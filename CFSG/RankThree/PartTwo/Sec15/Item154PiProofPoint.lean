@@ -16,6 +16,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item161Proof
 import CFSG.RankThree.PartTwo.Sec16.Item166Res4ProofOrders
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -51,7 +52,7 @@ theorem not_isLThreeEpsAt_two_of_card_a10 {X : Type} [Group X] (hX : Nat.card X 
   have h7 : 2 ^ 7 * (14175 * g) = 2 ^ (3 * n) * u := by
     rw [← hc]
     ring
-  have h73 := Item148Rank.eq_of_two_pow_mul_odd148 ((by decide : Odd 14175).mul hg') hu h7
+  have h73 := eq_of_pow_mul_odd ((by decide : Odd 14175).mul hg') hu h7
   omega
 
 theorem isoLThreePi_of_mem_scriptY4
@@ -154,13 +155,13 @@ theorem isoLThreePi_of_mem_scriptY4
       have ψ : ↥X ⧸ CFSG.pCore 2 ↥X ≃* ↥Le ⧸ aschbacherSolvableCore 3 ↥Le := eKX.symm.trans φ
       rcases (h.chosen136.2 e heΩ Le hLeA).1 with ⟨⟨χ⟩⟩ | ⟨p, e'', hp, he'', hiso⟩ | ⟨⟨χ⟩⟩ |
           ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
-      · exact KFacts.KS14.not_isLThreeEpsAt_j2 2 n (IsLThreeEpsAt.of_mulEquiv (ψ.trans χ) hε)
+      · exact KFacts.KS14.not_isLThreeEpsAt_j2 2 n (Main148.isLThreeEpsAt_congr148 (ψ.trans χ) hε)
       · exact hnpi (isoLThreePi_two_of_isoLThreePi (hp := hp) hXp hn he'' hε
-          (Proof1515.isoLThreePi_congr ψ.symm hiso))
+          (isoLThreePi_of_mulEquiv' ψ.symm hiso))
       · exact Item148Rank.not_isLThreeEpsAt_of_card_2520
           ((Nat.card_congr (ψ.trans χ).toEquiv).trans hA7) 2 n hε
-      · exact KFacts.KS14.not_isLThreeEpsAt_M22 2 n (IsLThreeEpsAt.of_mulEquiv (ψ.trans χ) hε)
-      · exact KFacts.KS14.not_isLThreeEpsAt_M12 2 n (IsLThreeEpsAt.of_mulEquiv (ψ.trans χ) hε)
+      · exact KFacts.KS14.not_isLThreeEpsAt_M22 2 n (Main148.isLThreeEpsAt_congr148 (ψ.trans χ) hε)
+      · exact KFacts.KS14.not_isLThreeEpsAt_M12 2 n (Main148.isLThreeEpsAt_congr148 (ψ.trans χ) hε)
     ·
       exact Item148Rank.not_isLThreeEpsAt_of_card_2520
         ((Nat.card_congr (eKX.symm.trans φ).toEquiv).trans hA7) 2 n hε
@@ -168,20 +169,20 @@ theorem isoLThreePi_of_mem_scriptY4
       have hKπ := hσ G A c L h X hX.1 hXs hYB B Q e K Le hP hkt.1 heΩ hLeA p f' e' hp hf' he'
         hiso hL3
       exact hnpi (isoLThreePi_two_of_isoLThreePi (hp := hp) hXp hn hf' hε
-        (Proof1515.isoLThreePi_congr eKX hKπ))
+        (isoLThreePi_of_mulEquiv' eKX hKπ))
     ·
       exact Item148Rank.not_isLThreeEpsAt_of_card_2520
         ((Nat.card_congr (eKX.symm.trans φ).toEquiv).trans hA7) 2 n hε
     ·
       have h7 : Sec4.IsoLThreePi ↥(img148 A X K) 7 1 := Or.inl ⟨by norm_num, ⟨φ⟩⟩
       exact hnpi (isoLThreePi_two_of_isoLThreePi (hp := hp7) hXp hn le_rfl hε
-        (Proof1515.isoLThreePi_congr eKX h7))
+        (isoLThreePi_of_mulEquiv' eKX h7))
   ·
     exact not_isLThreeEpsAt_two_of_card_a10
       ((Nat.card_congr (eJX.symm.trans φ).toEquiv).trans hA10) hn hε
   ·
     exact hnpi (isoLThreePi_two_of_isoLThreePi hXp hn (by omega) hε
-      (Proof1515.isoLThreePi_congr eJX hJπ))
+      (isoLThreePi_of_mulEquiv' eJX hJπ))
   ·
     exact hD4 G A c L h X hX.1 hXs hYB B Q e K Le hP hkt heA J hJ hKJ hAJ hD
 

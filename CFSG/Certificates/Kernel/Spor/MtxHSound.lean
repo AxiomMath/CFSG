@@ -5,6 +5,7 @@ public import CFSG.Sporadic.SuzOddCore.Arrays
 import CFSG.Certificates.Kernel.MtxKSound
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 

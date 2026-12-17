@@ -36,15 +36,15 @@ variable {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
 include h
 
 theorem sup_eq_top : commV L ⊔ commV (conjAutSub t L) = ⊤ := by
-  rw [← map_commV_conjAutSub]
+  rw [← map_commV_conj]
   exact h.hB.commV_sup_map
 
 theorem inf_fixV_Lt : commV (conjAutSub t L) ⊓ fixV Mp = ⊥ := by
   have htZ : (fixV Mp).map t.toMonoidHom = fixV Mp := by
-    rw [map_fixV_conjAutSub,
+    rw [map_fixV_conj,
       mem_normalizer_iff_conjAutSub.1 (h.hB.hD.hyp.Mp_normal h.hB.t_mem)]
   have h1 := congrArg (Subgroup.map t.toMonoidHom) h.hZ
-  rw [Subgroup.map_inf_eq _ _ _ (MulEquiv.injective _), map_commV_conjAutSub, htZ,
+  rw [Subgroup.map_inf_eq _ _ _ (MulEquiv.injective _), map_commV_conj, htZ,
     Subgroup.map_bot] at h1
   exact h1
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.E6FixP2Aut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -64,7 +66,7 @@ theorem e6fix_card_centralizer_outer {y : ↥Eam} (hy : y ∉ commutator ↥Eam)
   have hcard : ∀ (a : vStab cv0) (n : ℕ), Nat.card (centralizer ({a} : Set (vStab cv0))) = n →
       ∀ w : ↥Eam, IsConj w (vStabEam a) → Nat.card (centralizer ({w} : Set ↥Eam)) = n :=
     fun a n h w hw => by
-      rw [e6fix_card_centralizer_conj_eq hw, e6fix_card_centralizer_mulEquiv vStabEam a, h]
+      rw [natCard_centralizer_eq_of_isConj hw, card_centralizer_equiv vStabEam a, h]
   rcases isConj_of_outer_involution hρ hcl1 hcl2 hy hy2 with (h | h) | (h | h)
   · exact Or.inl (hcard _ _ hc1 y h)
   · exact Or.inl (hcard _ _ hc2 y h)

@@ -19,3 +19,13 @@ open CFSG.Monster.B.Co2.Native CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallF2.Nat
   Array.ofFn (n := 4060) fun i => ruHexAt ruBytesSigma (3 * i.val) 3
 
 end CFSG.Sporadic.RuSchreier
+
+end
+
+namespace CFSG.KD.LQT.C4143
+open CFSG.Sporadic.Ru.Native (ruData)
+set_option maxRecDepth 100000
+
+public theorem n_eq : (ruData ()).n = 4060 := rfl
+
+end CFSG.KD.LQT.C4143

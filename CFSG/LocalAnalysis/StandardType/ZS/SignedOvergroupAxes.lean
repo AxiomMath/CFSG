@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.ZS.Monomial
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -11,18 +13,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] {n : ℕ}
 
-private theorem two_ne_zero_zmod (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hp_dvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have hp_le : p ≤ 2 := Nat.le_of_dvd (by norm_num) hp_dvd
-  have hp_ge : 2 ≤ p := (Fact.out : p.Prime).two_le
-  exact hp (le_antisymm hp_le hp_ge)
-
-private theorem coord_basis_self (b : Module.Basis (Fin n) (ZMod p) U) (i : Fin n) :
-    b.coord i (b i) = 1 := by
-  rw [Module.Basis.coord_apply, Module.Basis.repr_self]
-  exact Finsupp.single_eq_same
-
 private theorem coord_basis_of_ne (b : Module.Basis (Fin n) (ZMod p) U) (i j : Fin n)
     (h : j ≠ i) : b.coord j (b i) = 0 := by
   rw [Module.Basis.coord_apply, Module.Basis.repr_self]
@@ -30,7 +20,7 @@ private theorem coord_basis_of_ne (b : Module.Basis (Fin n) (ZMod p) U) (i j : F
 
 private theorem finsupp_smul_apply (g : Fin n →₀ ZMod p) (c : ZMod p) (j : Fin n) :
     (c • g) j = c * g j := by
-  have h : (c • g) j = c • g j := Finsupp.smul_apply c g j
+  have h : (c • g) j = c • g j := smul_apply g c j
   rw [h, smul_eq_mul]
 
 private theorem diagMap_sign_apply (b : Module.Basis (Fin n) (ZMod p) U) (i : Fin n) (u : U) :
@@ -50,16 +40,6 @@ private theorem diagMap_sign_apply (b : Module.Basis (Fin n) (ZMod p) U) (i : Fi
     ring
   · rw [coord_basis_of_ne b i j hji, ite_eq_right hji, Units.val_one]
     ring
-
-private theorem diagMap_sign_mul_self (b : Module.Basis (Fin n) (ZMod p) U) (i : Fin n) :
-    diagMap p b (fun j => if j = i then (-1 : (ZMod p)ˣ) else 1) *
-      diagMap p b (fun j => if j = i then (-1 : (ZMod p)ˣ) else 1) = 1 := by
-  rw [diagMap_mul]
-  have h : (fun j => if j = i then (-1 : (ZMod p)ˣ) else 1) *
-      (fun j => if j = i then (-1 : (ZMod p)ˣ) else 1) = 1 := by
-    funext j
-    by_cases hji : j = i <;> simp [Pi.mul_apply, hji]
-  rw [h, diagMap_one]
 
 private theorem diagMap_sign_perm_mul_self (b f : Module.Basis (Fin n) (ZMod p) U) {i : Fin n}
     {σ : Equiv.Perm (Fin n)} {c : Fin n → ZMod p} (hc : ∀ k, c k ≠ 0)
@@ -89,7 +69,7 @@ private theorem row_pair_fixed (hp : p ≠ 2) (b f : Module.Basis (Fin n) (ZMod 
       c k • f (σ k))
     (hno : ∀ m (a : ZMod p), f m = a • b i → a = 0) :
     ∀ m, σ m = m → b.repr (f m) i = 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   intro m hm
   have hsub := diagMap_sign_apply (p := p) b i (f m)
   rw [hσ m, hm] at hsub
@@ -261,7 +241,7 @@ private theorem axis_perm_invariant (b f : Module.Basis (Fin n) (ZMod p) U)
   obtain ⟨τ, d, hd, hdτ⟩ := hmon _ (hperm σ)
   refine ⟨τ k, a * (d k)⁻¹, mul_ne_zero ha (inv_ne_zero (hd k)), ?_⟩
   have h1 : permMap p b σ (f k) = a • b (σ i) := by
-    rw [hk, map_smul, permMap_apply_basis]
+    rw [hk, map_smul, HdRo7C.hdRo7CGenAux_permMap_apply]
   have h2 : permMap p b σ (f k) = d k • f (τ k) := hdτ k
   rw [h2] at h1
   calc f (τ k) = (d k)⁻¹ • ((d k) • f (τ k)) := by rw [inv_smul_smul₀ (hd k)]
@@ -317,7 +297,7 @@ private theorem mem_span_pair_of_eq_i0 (hp : p ≠ 2)
     (hσk : σ k = k')
     (hk : b.repr (f k) i0 ≠ 0) :
     b i0 ∈ Submodule.span (ZMod p) ({f k, f k'} : Set U) := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hsub := diagMap_sign_apply (p := p) b i0 (f k)
   rw [hσ k, hσk] at hsub
   have heq : ((2 : ZMod p) * b.repr (f k) i0) • b i0 = f k - c k • f k' := by
@@ -344,7 +324,7 @@ private theorem tau_ne_k_of_mem_support (hp : p ≠ 2)
     (hno : ∀ (i m : Fin n) (a : ZMod p), f m = a • b i → a = 0)
     (hτk : τ k = k) :
     False := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hs : diagMap p b (fun l => if l = j then (-1 : (ZMod p)ˣ) else 1) (f k) = e k • f k := by
     rw [hτ k, hτk]
   have hsub := diagMap_sign_apply (p := p) b j (f k)
@@ -422,7 +402,7 @@ private theorem mem_span_pair_of_ne_i0 (hp : p ≠ 2)
     (hji : j ≠ i0) :
     b j ∈ Submodule.span (ZMod p) ({f k, f k'} : Set U) := by
   obtain ⟨τ, e, hτk', hs⟩ := signChange_moves_to_k' hp b f hmon hsgn hk hall hno hj hji
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hjk : b.repr (f k) j ≠ 0 := Finsupp.mem_support_iff.mp hj
   have hsub := diagMap_sign_apply (p := p) b j (f k)
   rw [hs] at hsub

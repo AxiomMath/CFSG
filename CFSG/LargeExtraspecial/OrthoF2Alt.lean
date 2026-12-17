@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -34,7 +39,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZM
     · conv_lhs => rw [← ht1 x hx]
       exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' t x
     · have e : t⁻¹ v - v = -(t (t⁻¹ v) - t⁻¹ v) := by
-        rw [apply_inv_apply]
+        rw [mul_inv_apply]
         abel
       rw [e]
       exact neg_mem (ht2 _)
@@ -110,8 +115,8 @@ theorem isElementaryAbelian_fixPerpGroup {U : Submodule (ZMod 2) V} (hU : ∀ u 
   have hsq : ∀ t : fixPerpGroup q U, t ^ 2 = 1 := by
     intro t
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
-    rw [pow_two, key, OneMemClass.coe_one, FunLike.coe_one_eq_id, id, vec_sub, ← add_assoc,
-      vec_add_self, zero_add]
+    rw [pow_two, key, OneMemClass.coe_one, FunLike.coe_one_eq_id, id, e_sub, ← add_assoc,
+      f2_add_self, zero_add]
   exact { is_comm := ⟨hcomm⟩
           exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one hsq }
 
@@ -169,10 +174,10 @@ theorem fixPerpGroup_mulEquiv [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.
       rw [← polarBilin_apply_apply]
       exact LinearMap.BilinForm.apply_toDual_symm_apply (hB := hq) (β x) y
     have hβsymm : ∀ x y, β x y = β y x := fun x y => by
-      rw [← hβalt.neg_eq, zmod2_neg]
+      rw [← hβalt.neg_eq, neg_zmod2]
     have hφU : ∀ x, φ x ∈ U := by
       intro x
-      rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q) U,
+      rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q) U,
         LinearMap.BilinForm.mem_orthogonal_iff]
       intro n hn
       rw [polarBilin_apply_apply, polar_comm, hφ, hβsymm, hβperp n hn]
@@ -185,7 +190,7 @@ theorem fixPerpGroup_mulEquiv [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.
     have hinv : Function.Involutive T := by
       intro x
       change (x + φ x) + φ (x + φ x) = x
-      rw [map_add, hφφ, add_zero, add_assoc, vec_add_self, add_zero]
+      rw [map_add, hφφ, add_zero, add_assoc, f2_add_self, add_zero]
     let t : V ≃ₗ[ZMod 2] V := LinearEquiv.ofInvolutive T hinv
     have htv : ∀ x, t x = x + φ x := fun x => rfl
     have ht : t ∈ fixPerpGroup q U := by

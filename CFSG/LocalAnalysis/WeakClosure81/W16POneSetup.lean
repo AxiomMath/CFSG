@@ -71,7 +71,7 @@ theorem le_conjSubgroup (h152 : Thm152 G) (c : Cfg161 M V₀ V U g) :
   have huD : ∀ d ∈ conjSubgroup V g, ⁅v, d⁆ ∈ V₀ := by
     intro d hd
     have hdT : d ∈ F11.CTilde M V₀ V := conj_le_cTilde c hd
-    have hmem : d * v * d⁻¹ * v⁻¹ ∈ V₀ := (FourteenTwo.mem_cTilde_iff_comm.1 hdT).2.2 v hv
+    have hmem : d * v * d⁻¹ * v⁻¹ ∈ V₀ := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hdT).2.2 v hv
     have hcomm : ⁅v, d⁆ = (d * v * d⁻¹ * v⁻¹)⁻¹ := by
       rw [commutatorElement_def]
       group
@@ -110,7 +110,7 @@ theorem commutator_mem (h152 : Thm152 G) (c : Cfg161 M V₀ V U g) :
   intro v hv a ha
   refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
   · have hdT : a ∈ F11.CTilde M V₀ V := conj_le_cTilde c ha
-    exact (FourteenTwo.mem_cTilde_iff_comm.1 hdT).2.2 v hv
+    exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hdT).2.2 v hv
   · have hvN : v ∈ normalizer (conjSubgroup V g : Set G) := by
       rw [← E3.conjSubgroup_normalizer V g, c.hyp.h6.normalizer_eq]
       exact le_conjSubgroup h152 c hv

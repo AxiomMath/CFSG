@@ -40,14 +40,9 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 
 namespace Fus
 
-theorem sh0_chk :
-    tabCheck sh0M sh0Code (buildTab sh0M sh0Code) (buildInv sh0M sh0Code)
-    (buildOne sh0M sh0Code) = true :=
-  Certificates.certificate5056
-
 @[expose] def sh0D : TabData ↥Sh0 :=
   mkTabData sh0M sh0Code sh0M_complete (buildTab sh0M sh0Code) (buildInv sh0M sh0Code)
-    (buildOne sh0M sh0Code) sh0_chk
+    (buildOne sh0M sh0Code) Certificates.certificate5056
 
 @[expose] def eng0 :
     Eng sh0D.n := engOf sh0D embHom0

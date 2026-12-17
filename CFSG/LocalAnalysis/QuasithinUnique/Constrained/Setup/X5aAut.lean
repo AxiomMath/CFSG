@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X35Basic
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -31,14 +32,6 @@ theorem two_gen_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (Θ : G ≃* G')
   · rw [← hmm D]; exact (Subgroup.map_lt_map_iff_of_injective hinj).mpr hD1
   · rw [← hmm D]; exact (Subgroup.map_lt_map_iff_of_injective hinj).mpr hD2
   · rw [← Subgroup.map_sup, hgen, hmm]
-
-theorem center_eq_bot_of_simple_of_noncomm {Q : Type*} [Group Q] (hQ : IsSimpleGroup Q)
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases hQ.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
 
 variable {K : Type} [Field K] (hK : Nat.card K = 9)
 
@@ -275,7 +268,7 @@ theorem exists_two_gen_overgroups_PSUThree
     rw [hinter, Subgroup.mem_bot] at hmem
     rw [hmem, orderOf_one] at hs4
     omega
-  have hZ := center_eq_bot_of_simple_of_noncomm hsimple hnc
+  have hZ := sd_center_eq_bot_of_simple hsimple hnc
   have hX₁ : (pointStab hK (coordLine hK 0)).map (toPSU hK) ≠ ⊤ := by
     intro hX
     apply hAne

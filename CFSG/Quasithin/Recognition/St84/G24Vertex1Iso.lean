@@ -12,6 +12,7 @@ import CFSG.GroupTheory.PGroup.ClassTwoFrameIso
 import CFSG.Quasithin.Recognition.St84.Gen.VertexIsoSpecial
 import CFSG.Quasithin.Recognition.St84.Gen.VertexIsoSylow
 public import CFSG.Quasithin.Background.HSL4Q13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -32,28 +33,6 @@ open CFSG.Quasithin.H.Q13 (om)
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G]
-
-private lemma mem_iff_of_restrict {G G' : Type*} [Group G] [Group G']
-    {P A : Subgroup G} {P' A' : Subgroup G'} (hA : A ≤ P) (ψ : ↥P ≃* ↥P')
-    (θ : ↥A ≃* ↥A') (hψ : ∀ a : ↥A, (ψ ⟨a, hA a.2⟩ : G') = θ a) (x : ↥P) :
-    (x : G) ∈ A ↔ (ψ x : G') ∈ A' := by
-  constructor
-  · intro hx
-    rw [show (ψ x : G') = θ ⟨x, hx⟩ from hψ ⟨x, hx⟩]
-    exact (θ ⟨x, hx⟩).2
-  · intro hx
-    let a : ↥A := θ.symm ⟨(ψ x : G'), hx⟩
-    have ha : (ψ ⟨a, hA a.2⟩ : G') = (ψ x : G') := by
-      rw [hψ a]
-      exact congrArg Subtype.val (θ.apply_symm_apply _)
-    have hxeq : (⟨a, hA a.2⟩ : ↥P) = x := ψ.injective (Subtype.ext ha)
-    have hxa : (x : G) = (a : G) := by rw [← hxeq]
-    rw [hxa]
-    exact a.2
-
-private theorem centerOf_le_self (X : Subgroup G) : centerOf X ≤ X := by
-  rw [centerOf]
-  exact inf_le_left
 
 section Abstract
 
@@ -80,7 +59,7 @@ private theorem abstract_eBasis [Finite G] (F : G24Frame1 L1 L2 S)
   refine isEBasisOf_of_card hmem (fun t => ?_) (fun t s => ?_) ?_ ?_
   · rw [← pow_two]
     exact hD.sq_eq_one_of_mem_centerOf_left (hmem t)
-  · exact hZc (z1Frame F.k z t) (hmem t) (z1Frame F.k z s) (centerOf_le_self _ (hmem s))
+  · exact hZc (z1Frame F.k z t) (hmem t) (z1Frame F.k z s) (GH74.QTGen4.DSGen4.dsa2_centerOf_le _ (hmem s))
   · intro y hy
     obtain ⟨u, hu⟩ := hspec.2.2.1 y hy
     rw [hu]
@@ -229,10 +208,6 @@ private theorem model_zb1_gen (hM : G24M.Facts) :
   · exact Subgroup.subset_closure ⟨0, rfl⟩
   · exact Subgroup.subset_closure ⟨1, rfl⟩
 
-private theorem model_zb1_mem (hM : G24M.Facts) (t : Fin 2) : G24M.zb1 t ∈ G24M.Z1 := by
-  rw [hM.Z1_eq]
-  exact Subgroup.subset_closure (by fin_cases t <;> simp [G24M.zb1])
-
 private theorem model_quotFrame (hM : G24M.Facts) :
     IsQuotFrame G24M.Q1 G24M.Z1 G24M.frame1 := by
   have : (G24M.Z1.subgroupOf G24M.Q1).Normal :=
@@ -243,7 +218,7 @@ private theorem model_quotFrame (hM : G24M.Facts) :
             (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hz)).2 x x.2))
   have hmem : ∀ i : Fin 8, G24M.frame1 i ∈ G24M.Q1 := fun i =>
     Subgroup.subset_closure ⟨Fin.castAdd 2 i, rfl⟩
-  refine isQuotFrame_of_card (centerOf_le_self _) hmem ?_ ?_ ?_
+  refine isQuotFrame_of_card (GH74.QTGen4.DSGen4.dsa2_centerOf_le _) hmem ?_ ?_ ?_
     (model_frame_gen hM) ?_
   · intro y hy i
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hy).2
@@ -256,13 +231,13 @@ private theorem model_quotFrame (hM : G24M.Facts) :
     norm_num
 
 private theorem model_eBasis (hM : G24M.Facts) : IsEBasisOf G24M.Z1 G24M.zb1 := by
-  have hmem := model_zb1_mem hM
+  have hmem := G24M.zb1_mem hM
   refine isEBasisOf_of_card hmem (fun t => ?_) (fun t s => ?_)
     (model_zb1_gen hM) ?_
   · rw [← pow_two]
     exact hM.sq_Z1 _ (hmem t)
   · exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (hmem t)).2
-      (G24M.zb1 s) (centerOf_le_self _ (hmem s))).symm
+      (G24M.zb1 s) (GH74.QTGen4.DSGen4.dsa2_centerOf_le _ (hmem s))).symm
   · rw [hM.card_Z1]
     norm_num
 

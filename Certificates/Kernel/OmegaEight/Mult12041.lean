@@ -8,7 +8,6 @@ public meta import Certificates.Kernel.OmegaEight.Mult12041Gen
 import Mathlib.Tactic.FinCases
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.Sporadic.SmallOddCore.CheckSpec

@@ -2,8 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Catalog
 public import CFSG.Assembly.Subnormal
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

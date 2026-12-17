@@ -4,6 +4,11 @@ public import CFSG.GH74.E2.ComponentsBridge
 public import CFSG.GH74.E2.Shapes
 public import CFSG.GH74.E2.Action
 public import CFSG.GH74.E2.FrattiniRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,42 +19,6 @@ open Subgroup
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_commute {A B : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have h := hcomm a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [h]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [hcomm a ha b hb, mul_inv_rev] }
-  have hAS : A ≤ S := fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩
-  have hBS : B ≤ S := fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩
-  exact sup_le hAS hBS hx
-
-theorem isPGroup_zpowers_two {t : G} (ht : orderOf t = 2) : IsPGroup 2 ↥(zpowers t) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht]; norm_num)
-
-theorem eq_one_or_eq_of_mem_zpowers {t x : G} (ht : orderOf t = 2) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h1 : t ^ k = t ^ (k % 2) := by
-    have := zpow_mod_orderOf t k
-    rw [ht] at this
-    simpa using this.symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h1, h, zpow_zero]
-  · right
-    rw [h1, h, zpow_one]
 
 end Aux
 
@@ -111,7 +80,7 @@ theorem false_of_two_components (hH : Hyp G) (hD : K0Data) {t : G} (ht : orderOf
       have h2 := rank_sup_add_inf_ge A B hA hB hcommAB
       rw [hr0] at h2
       have hQ : IsPGroup 2 ↥(A ⊔ B) := isPGroup_sup_of_commute A B hA hB hcommAB
-      have hE : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_two ht
+      have hE : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_orderOf_two ht
       have hQC : A ⊔ B ≤ Cen t := sup_le (hAK.trans hK.1) (hBK'.trans hK'.1)
       have hcommQE : ∀ q ∈ A ⊔ B, ∀ e ∈ zpowers t, q * e = e * q := by
         intro q hq e he
@@ -120,7 +89,7 @@ theorem false_of_two_components (hH : Hyp G) (hD : K0Data) {t : G} (ht : orderOf
         exact (Commute.zpow_left hc k).eq.symm
       have htQ : t ∉ A ⊔ B := by
         intro htm
-        obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcommAB htm
+        obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommAB htm
         have haK := hAK ha
         have hbK' := hBK' hb
         have ha1 : a = 1 := by
@@ -165,7 +134,7 @@ theorem false_of_two_components (hH : Hyp G) (hD : K0Data) {t : G} (ht : orderOf
       have hinf : (A ⊔ B) ⊓ zpowers t = ⊥ := by
         rw [eq_bot_iff]
         rintro x ⟨hxQ, hxE⟩
-        rcases eq_one_or_eq_of_mem_zpowers ht hxE with h | h
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hxE with h | h
         · exact h ▸ Subgroup.one_mem _
         · exact absurd (h ▸ hxQ) htQ
       have h3 := gen4_rank_add_le hgen (A ⊔ B) (zpowers t) hQ hE hcommQE

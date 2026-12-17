@@ -4,6 +4,7 @@ public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
 public import CFSG.RankThree.Classical2.SLnSemilinearRigidity
 public import CFSG.LieType.Steinberg.CentralExt.HermitianBasis
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -120,7 +121,7 @@ theorem matrix_graph_frobenius_unitary_descent (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   let K₂ : IntermediateField K Ω := Subfield.toIntermediateField
     (RingHom.eqLocusField (iterateFrobenius Ω ℓ (2 * f)) (RingHom.id Ω)) (fun x => by
       rw [RingHom.mem_eqLocusField, iterateFrobenius_def, RingHom.id_apply, ← map_pow,
-        pow_mul', pow_pow_eq_self (hKpow x) 2])
+        pow_mul', pow_pow_eq_self_of_pow_eq (hKpow x) 2])
   have hmemK₂ : ∀ c : Ω, c ∈ K₂ ↔ c ^ q ^ 2 = c := fun c => by
     change c ∈ RingHom.eqLocusField _ _ ↔ _
     rw [RingHom.mem_eqLocusField, iterateFrobenius_def, RingHom.id_apply, pow_mul']

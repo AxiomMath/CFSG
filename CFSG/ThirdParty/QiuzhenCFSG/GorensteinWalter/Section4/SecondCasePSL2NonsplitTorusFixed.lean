@@ -84,18 +84,6 @@ private lemma two_ne_zero_of_odd_card (K : Type u) [Field K] [Finite K]
     simpa [Nat.card_eq_fintype_card] using hdvd_card
   exact hodd.not_two_dvd_nat hprime_dvd
 
-/-- A coefficient automorphism acts on the projective image of a matrix by
-mapping the matrix entries. -/
-private lemma pgl2FieldAut_mk (K : Type u) [Field K]
-    (sigma : K ≃+* K) (A : GL (Fin 2) K) :
-    pgl2FieldAut K sigma (Matrix.ProjGenLinGroup.mk A) =
-      Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map sigma.toRingHom A) := by
-  rw [pgl2FieldAut_apply]
-  change pgl2RingEquiv sigma (QuotientGroup.mk' (Subgroup.center (GL (Fin 2) K)) A) =
-    QuotientGroup.mk' (Subgroup.center (GL (Fin 2) K))
-      (Matrix.GeneralLinearGroup.map sigma.toRingHom A)
-  rw [pgl2RingEquiv_mk]
-
 /-- The inverse of a general-linear matrix, as a matrix, cancels the matrix
 itself. -/
 private lemma inv_mul_self_matrix (K : Type u) [Field K]
@@ -292,7 +280,7 @@ private lemma moved_nonsplitTorus_element_inverted
 
   have hMk : pgl2FieldAut K sigma (Matrix.ProjGenLinGroup.mk N) =
       Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map sigma.toRingHom N) :=
-    pgl2FieldAut_mk K sigma N
+    ComponentClassification.CatalogueBLinearTwoFixed.pglFieldAut_mk K sigma N
   have hconjMk : Matrix.ProjGenLinGroup.mk M *
       Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map sigma.toRingHom N) *
         (Matrix.ProjGenLinGroup.mk M)⁻¹ = Matrix.ProjGenLinGroup.mk N := by

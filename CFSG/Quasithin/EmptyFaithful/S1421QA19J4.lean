@@ -8,6 +8,8 @@ public import CFSG.Quasithin.H13.J4TypeFinal
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -159,7 +161,7 @@ theorem core3J4ShapeThree_of_inputs
   have hcent : S1421.zbar L z hz ∈
       (Subgroup.center ↥(S : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L))).map
         (S : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L)).subtype := by
-    refine H13.J4.mem_center_map_iff.2 ⟨by rw [hSP]; exact hzb, fun y hy => ?_⟩
+    refine SteinbergBQ.mem_map_center_subtype.2 ⟨by rw [hSP]; exact hzb, fun y hy => ?_⟩
     rw [hSP] at hy
     exact Subgroup.mem_centralizer_singleton_iff.mp (hPle hy)
   obtain ⟨hord', S', hS'⟩ := H13.J4.twoCentral_of_mulEquiv hcent e rfl

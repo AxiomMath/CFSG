@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
 import CFSG.Open.StatedZModTwo
 public import CFSG.Quasithin.EmptyFaithful.R3cSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,20 +23,10 @@ theorem pRank_three_statedSL_two {K : Type} [Field K] [Finite K] {n : ℕ} (hK :
     CFSG.Open.pRank 3 (⊤ : Subgroup ↥(StatedSL 2 K)) = 1 := by
   refine le_antisymm (R3c.pRank_three_le_one_of_noElemNine (R3c.noElemNine_statedSL_two hK))
     (R3c.one_le_pRank_three_of_dvd ?_)
-  rw [R3c.card_statedSL_two_pow hK]
+  rw [SmithD321.card_statedSL_two hK]
   have h4 : 4 ^ n % 3 = 1 := by rw [Nat.pow_mod]; norm_num
   have : 3 ∣ 4 ^ n - 1 := by omega
   exact Dvd.dvd.mul_left this _
-
-theorem isPSL_two_of_statedSL {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]
-    (e : X ≃* ↥(StatedSL n (ZMod 2))) : IsPSL n 2 1 X :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two hn e
-
-theorem isSimpleGroup_of_quasisimple_of_center_eq_bot {X : Type*} [Group X]
-    (hq : CFSG.IsQuasisimple X) (hc : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have := hq.2.1
-  exact ((QuotientGroup.quotientBot (G := X)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hc.symm)).isSimpleGroup
 
 theorem not_isQuasisimple_statedSp_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     {X : Type} [Group X] (e : X ≃* ↥(StatedSp 2 K)) : ¬ CFSG.IsQuasisimple X := by
@@ -43,7 +36,7 @@ theorem not_isQuasisimple_statedSp_two {K : Type} [Field K] [Finite K] (hK : Nat
     Group.isPerfect_def.1 (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
   have h1 : Nat.card ↥(commutator ↥(StatedSp 2 K)) = 360 := by
     rw [Nat.card_congr (CFSG.SignalizerFunctorTheorem.NonLocal.commutatorSpTwoEquiv hK).toEquiv,
-      card_alternatingGroup_six]
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have h2 : Nat.card ↥(StatedSp 2 K) = 720 := by
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK,
       show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
@@ -72,19 +65,12 @@ theorem not_isQuasisimple_quasithinG2_two
   rw [hperf, h1] at h2
   omega
 
-theorem one_le_of_natCard_eq_two_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have := Finite.one_lt_card_iff_nontrivial.2 (inferInstance : Nontrivial K)
-    simp [hK] at this
-  · exact hn
-
 theorem exclusion_sp4 (hE : Ch11.SecA.FactA318Excl) {n : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ n) {X : Type} [Group X] [Finite X] (e : X ≃* ↥(StatedSp 2 K))
     (hq : CFSG.IsQuasisimple X) : A318Exclusion X := by
   have hn : 2 ≤ n := by
     by_contra hn
-    have h1 := one_le_of_natCard_eq_two_pow hK
+    have h1 := one_le_of_card_field hK
     obtain rfl : n = 1 := by omega
     exact not_isQuasisimple_statedSp_two (by simpa using hK) e hq
   obtain ⟨hz, -, hno⟩ := hE.1 K n hn hK
@@ -92,7 +78,7 @@ theorem exclusion_sp4 (hE : Ch11.SecA.FactA318Excl) {n : ℕ} {K : Type} [Field 
     have h1 := Subgroup.map_center_eq e
     rw [hz] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
-  have hXs := isSimpleGroup_of_quasisimple_of_center_eq_bot hq hXc
+  have hXs := S153G93D.isSimpleGroup_of_quasisimple_center hq hXc
   refine ⟨hXs, ((FFC.threeRank2_statedSp (K := K)).of_mulEquiv e.symm).pRank_two_le, ?_⟩
   intro Y _ s p k hp hk hY hmod f hf
   exact ((hno Y s p k hY).1 (e.toMonoidHom.comp f) (e.surjective.comp hf))
@@ -103,7 +89,7 @@ theorem exclusion_g2
     (e : X ≃* ↥(CFSG.Open.quasithinG2 K)) (hq : CFSG.IsQuasisimple X) : A318Exclusion X := by
   have hn : 2 ≤ n := by
     by_contra hn
-    have h1 := one_le_of_natCard_eq_two_pow hK
+    have h1 := one_le_of_card_field hK
     obtain rfl : n = 1 := by omega
     exact not_isQuasisimple_quasithinG2_two (by simpa using hK) e hq
   have : Group.IsPerfect X := hq.1
@@ -116,8 +102,8 @@ theorem exclusion_g2
     have h1 := Subgroup.map_center_eq e'
     rw [hz] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e'.injective).mp h1
-  have hXs := isSimpleGroup_of_quasisimple_of_center_eq_bot hq hXc
-  have := R3c.charP_two_of_natCard_eq_two_pow hK
+  have hXs := S153G93D.isSimpleGroup_of_quasisimple_center hq hXc
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine ⟨hXs, ((FFC.threeRank2_g2 K).of_mulEquiv e.symm).pRank_two_le, ?_⟩
   intro Y _ s p k hp hk hY hmod f hf
   exact ((hno Y s p k hY).2 (e'.toMonoidHom.comp f) (e'.surjective.comp hf))

@@ -15,11 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open CFSG.SectionRank
   CFSG.LieType.Chevalley CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
 
-theorem eltElement_neg_simpleRoot
-    {τ : Tag} {K : Type} [Field K] (j : Fin τ.rank) (c : K) :
-    (rootOperatorFamily τ).eltElement (-simpleRoot τ j) c = yElement j c :=
-  Subtype.ext ((rootOperatorFamily τ).eltUnit_neg_simple j c)
-
 section Dual
 
 variable {t : ReeTag} {K : Type} [Field K] [Finite K] [CharP K t.prime] {n : ℕ}

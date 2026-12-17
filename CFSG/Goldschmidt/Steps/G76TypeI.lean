@@ -12,6 +12,10 @@ import CFSG.Walter.W67.Section5.Sylow52
 import CFSG.Walter.W67.W1Basic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,39 +30,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 section Conj
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {K Y : Subgroup G} {y : K}
-    (h : (y : G) ∈ Subgroup.normalizer (Y : Set G)) :
-    y ∈ Subgroup.normalizer ((Y.subgroupOf K : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  change (k : G) ∈ Y ↔ ((y * k * y⁻¹ : K) : G) ∈ Y
-  push_cast
-  exact Subgroup.mem_normalizer_iff.mp h k
-
-omit [Finite G] in
-theorem conj_mem_normalizer_map {X : Subgroup G} {g : G} (c : G)
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    c * g * c⁻¹ ∈
-      Subgroup.normalizer ((X.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨g * y * g⁻¹, (hg y).mp hy, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  · rintro ⟨y, hy, hyx⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · have := (hg (g⁻¹ * y * g)).mpr (by simpa [mul_assoc] using hy)
-      exact this
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      have hx : x = (c * g * c⁻¹)⁻¹ * (c * y * c⁻¹) * (c * g * c⁻¹) := by
-        rw [hyx]; group
-      rw [hx]
-      group
 
 end Conj
 
@@ -112,7 +83,7 @@ theorem sylow_facts
   refine ⟨P, hPmap, by rw [hA₀]; exact hmapZ, ?_, ?_, r', r'.2, ?_, ?_, ?_⟩
   · rw [← hPmap, Subgroup.card_map_of_injective K.subtype_injective, hc64]
   · rw [← hPmap, ← Subgroup.map_commutator, hcomm, ← hA₀, hmapV]
-  · apply CFSG.Walter.mem_normalizer_of_conj_mem'
+  · apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have h1 := (Subgroup.mem_normalizer_iff.mp hr'N ⟨x, hx.2⟩).mp ((hmemP _).mpr hx)
     exact (hmemP _).mp h1
@@ -126,8 +97,8 @@ theorem sylow_facts
     set X' := X.subgroupOf K with hX'
     have hX'P : X' ≤ P := fun x hx => (hmemP x).mpr (hXT (Subgroup.mem_subgroupOf.mp hx))
     have hPX' : (P : Subgroup K) ≤ Subgroup.normalizer (X' : Set K) := fun p hp =>
-      mem_normalizer_subgroupOf (hTX ((hmemP p).mp hp))
-    have hr'X' : r' ∈ Subgroup.normalizer (X' : Set K) := mem_normalizer_subgroupOf hrX
+      uc22pwex_mem_normalizer_subgroupOf (hTX ((hmemP p).mp hp))
+    have hr'X' : r' ∈ Subgroup.normalizer (X' : Set K) := uc22pwex_mem_normalizer_subgroupOf hrX
     have hXK : X ≤ K := hXT.trans inf_le_right
     have hmapX : X'.map K.subtype = X := by
       rw [hX', Subgroup.subgroupOf_map_subtype, inf_of_le_left hXK]
@@ -145,20 +116,6 @@ end Sylow
 section Main
 
 variable {S : Sylow 2 G} {A : Subgroup G}
-
-omit [Finite G] in
-theorem conj_mem_centralizer {n c : G} (hn : n ∈ Subgroup.normalizer (A : Set G))
-    (hc : c ∈ Subgroup.centralizer (A : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' : n⁻¹ * x * n ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) x).mp hx
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp hc _ hx'
-  calc x * (n * c * n⁻¹) = n * ((n⁻¹ * x * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * x * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * x := by group
 
 omit [Finite G] in
 theorem mem_centralizer_of_decomp {K : Subgroup G}
@@ -314,8 +271,8 @@ theorem false_of_typeI
   have hCANb : Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (Kb : Set G) := by
     intro g hg
     have h1 : n⁻¹ * g * n⁻¹⁻¹ ∈ Subgroup.centralizer (A : Set G) :=
-      conj_mem_centralizer (Subgroup.inv_mem _ hnN) hg
-    have h2 := conj_mem_normalizer_map n (hCAN h1)
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hnN) hg
+    have h2 := k2_mem_normalizer_map_conj n (hCAN h1)
     have e1 : n * (n⁻¹ * g * n⁻¹⁻¹) * n⁻¹ = g := by group
     rwa [e1] at h2
   set T' := T.map (MulAut.conj n⁻¹).toMonoidHom with hT'def
@@ -324,13 +281,13 @@ theorem false_of_typeI
     intro Q hQ hTQ
     have h1 : T ≤ Q.map (MulAut.conj n).toMonoidHom := by
       calc T = T'.map (MulAut.conj n).toMonoidHom :=
-            (CFSG.Walter.map_conj_inv_map_conj n T).symm
+            (pairMap_conj_conj_inv n T).symm
         _ ≤ Q.map (MulAut.conj n).toMonoidHom := Subgroup.map_mono hTQ
     have h2 := hTmax _ (hQ.map _) h1
-    rw [← CFSG.Walter.map_conj_map_conj_inv n Q, h2]
+    rw [← wj_map_conj_map_conj_inv n Q, h2]
   have hT'C : T' ≤ Subgroup.centralizer (A : Set G) := by
     rintro _ ⟨t, ht, rfl⟩
-    exact conj_mem_centralizer (Subgroup.inv_mem _ hnN) (hSA ht)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hnN) (hSA ht)
   have hVT' : V ≤ T' := by
     intro v hv
     have hv' : n * v * n⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hnN v).mp (hVA hv)
@@ -344,32 +301,32 @@ theorem false_of_typeI
   set TKb := T ⊓ Kb with hTKbdef
   have hTKb : (T' ⊓ K).map (MulAut.conj n).toMonoidHom = TKb := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj n).injective, hT'def,
-      CFSG.Walter.map_conj_inv_map_conj]
+      pairMap_conj_conj_inv]
   have hTKb64 : Nat.card TKb = 64 := by
     rw [← hTKb, Subgroup.card_map_of_injective (MulAut.conj n).injective, hT'K64]
   set r' := n * r'' * n⁻¹ with hr'def
   have hr'N : r' ∈ Subgroup.normalizer (TKb : Set G) := by
     rw [← hTKb]
-    exact conj_mem_normalizer_map n hr''N
-  have hr'A : r' ∈ Subgroup.centralizer (A : Set G) := conj_mem_centralizer hnN hr''A
+    exact k2_mem_normalizer_map_conj n hr''N
+  have hr'A : r' ∈ Subgroup.centralizer (A : Set G) := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hnN hr''A
   have hr'X : ∀ X : Subgroup G, X ≤ TKb → TKb ≤ Subgroup.normalizer (X : Set G) →
       r' ∈ Subgroup.normalizer (X : Set G) → X ≤ Vb ∨ X = TKb := by
     intro X hX hTX hrX
     set X' := X.map (MulAut.conj n⁻¹).toMonoidHom with hX'
-    have hXX' : X'.map (MulAut.conj n).toMonoidHom = X := CFSG.Walter.map_conj_inv_map_conj n X
+    have hXX' : X'.map (MulAut.conj n).toMonoidHom = X := pairMap_conj_conj_inv n X
     have hX'le : X' ≤ T' ⊓ K := by
-      rw [← CFSG.Walter.map_conj_map_conj_inv n (T' ⊓ K), hTKb]
+      rw [← wj_map_conj_map_conj_inv n (T' ⊓ K), hTKb]
       exact Subgroup.map_mono hX
     have hTX' : T' ⊓ K ≤ Subgroup.normalizer (X' : Set G) := by
       intro t ht
       have h1 : n * t * n⁻¹ ∈ TKb := by
         rw [← hTKb]
         exact ⟨t, ht, rfl⟩
-      have h2 := conj_mem_normalizer_map n⁻¹ (hTX h1)
+      have h2 := k2_mem_normalizer_map_conj n⁻¹ (hTX h1)
       have e1 : n⁻¹ * (n * t * n⁻¹) * n⁻¹⁻¹ = t := by group
       rwa [e1] at h2
     have hrX' : r'' ∈ Subgroup.normalizer (X' : Set G) := by
-      have h2 := conj_mem_normalizer_map n⁻¹ hrX
+      have h2 := k2_mem_normalizer_map_conj n⁻¹ hrX
       have e1 : n⁻¹ * r' * n⁻¹⁻¹ = r'' := by rw [hr'def]; group
       rwa [e1] at h2
     rcases hr''X X' hX'le hTX' hrX' with h1 | h1
@@ -416,7 +373,7 @@ theorem false_of_typeI
     simpa [mul_assoc] using this
   have hNC : Subgroup.normalizer (K : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-    GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup K
+    normalizer_le_centralizer_normalizer K
   set Y := TKb ⊓ Subgroup.centralizer (K : Set G) with hYdef
   have hY2 : Nat.card Y ≤ 2 := by
     rcases hr'X Y inf_le_left (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf

@@ -18,6 +18,7 @@ public import CFSG.RankThree.PartOne.KC.LinearEndpointStatements
 public import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -75,7 +76,7 @@ theorem wGL_mem_gramSU {s : K} (hs : h.bar s = 1 + s) :
     exact wm_sq s
   · have h1 := congrArg Matrix.det (wm_sq s)
     rw [det_mul, det_one] at h1
-    exact K7a.eq_one_of_sq_eq_one (by rw [pow_two]; exact h1)
+    exact gmb_eq_one_of_sq_eq_one (by rw [pow_two]; exact h1)
 
 omit [CharP K 2] in
 theorem mem_range_orthGU {g : gramSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)}

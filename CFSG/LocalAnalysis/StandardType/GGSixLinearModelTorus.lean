@@ -46,7 +46,7 @@ theorem torusModel_of_sl (h4 : GGLinearRegularConjInput) (h5 : GGLinearTypeAkTri
   obtain ⟨P, hBsD, hW⟩ := exists_frame_of_sl hp hp5 hmp hf hpf hker hC hBsM hBsE hBsI hom hU
   set ψ' := ψ.comp (InnerDiagA.conjSL P⁻¹) with hψ'
   have hker' := LinTorus.ker_comp_conjSL_le hker P⁻¹
-  have hrange' : ψ'.range = ψ.range := LinTorus.range_comp_conjSL ψ P⁻¹
+  have hrange' : ψ'.range = ψ.range := LinSemisimple.range_comp_conjSL ψ P⁻¹
   have hC' : Subgroup.centralizer (ψ'.range : Set G) = ⊥ := by rw [hrange']; exact hC
   have hBs : rootTorus p ψ' = Bs := le_antisymm hW (le_rootTorus hker' hBsD hBsE.2)
   obtain ⟨y, hyM, hyo, hy⟩ := hyex

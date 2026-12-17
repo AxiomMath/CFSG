@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveRoot
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,15 +12,10 @@ open CFSG.Open CFSG.Quasithin CFSG.LocalAnalysis.RankThreeUC Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open scoped Pointwise
 
-theorem subgroupOf_map_subtype_eq {G : Type} [Group G] (L : Subgroup G) (C : Subgroup ↥L) :
-    (C.map L.subtype).subgroupOf L = C := by
-  apply Subgroup.map_subtype_inj.mp
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (Subgroup.map_subtype_le C)]
-
 theorem map_inf_comap_map_subtype {G X : Type} [Group G] [Group X] (L : Subgroup G)
     (f : ↥L →* X) (A : Subgroup X) (B : Subgroup ↥L) :
     ((((A.comap f ⊓ B).map L.subtype).subgroupOf L).map f) = A ⊓ B.map f := by
-  rw [subgroupOf_map_subtype_eq, inf_comm, Subgroup.map_inf_comap, inf_comm]
+  rw [TS16RYPG_subgroupOf_map, inf_comm, Subgroup.map_inf_comap, inf_comm]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -222,7 +218,7 @@ private theorem parabolicOf_map_inf_comap (c : Ctx23L D Ch) (hV : IsElemAbelian 
     (hQsyl : (c.sylowStar hV : Subgroup ↥(c.H hV)) ≤ Qstar) :
     ParabolicOf c.L ((Qstar.comap (c.phiL hV) ⊓ P.subgroupOf c.L).map c.L.subtype) := by
   refine parabolicOf_iff.mpr ⟨Subgroup.map_subtype_le _, ?_⟩
-  rw [subgroupOf_map_subtype_eq]
+  rw [TS16RYPG_subgroupOf_map]
   refine IsParabolicTwo.inf (hQpar.comap (c.phiL hV) (c.phiL_surjective hV))
     (parabolicOf_iff.mp hP.1.1).2 (sylowL c) ?_ ?_
   · rw [sylowL_coe]

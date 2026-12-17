@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvT2
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDescent
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,84 +16,11 @@ open scoped commutatorElement
 
 section Helpers
 
-private lemma isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hcomm, hsimple⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hcomm, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center Q)) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def,
-      hab ((QuotientGroup.mk' (Subgroup.center Q)) x), mul_inv_cancel_right, mul_inv_cancel]
-  rw [hcomm] at hle
-  have := hsimple
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
-
-private lemma perm_eq_one_of_comm_alt {n : ℕ} (hn : 4 ≤ n) (g : Equiv.Perm (Fin n))
-    (hg : ∀ y ∈ alternatingGroup (Fin n), g * y = y * g) : g = 1 := by
-  refine Equiv.ext fun a => ?_
-  rw [Equiv.Perm.one_apply]
-  by_contra hne
-  obtain ⟨b, hb⟩ : (({a, g a} : Finset (Fin n))ᶜ).Nonempty := by
-    rw [← Finset.card_pos, Finset.card_compl, Fintype.card_fin]
-    have := Finset.card_le_two (a := a) (b := g a)
-    omega
-  obtain ⟨c, hc⟩ : (({a, g a, b} : Finset (Fin n))ᶜ).Nonempty := by
-    rw [← Finset.card_pos, Finset.card_compl, Fintype.card_fin]
-    have := Finset.card_le_three (a := a) (b := g a) (c := b)
-    omega
-  have hb' : b ≠ a ∧ b ≠ g a := by simpa using hb
-  have hc' : c ≠ a ∧ c ≠ g a ∧ c ≠ b := by simpa using hc
-  have hab : a ≠ b := fun h => hb'.1 h.symm
-  have hac : a ≠ c := fun h => hc'.1 h.symm
-  have hxA : Equiv.swap a b * Equiv.swap b c ∈ alternatingGroup (Fin n) := by
-    rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap hab,
-      Equiv.Perm.sign_swap (fun h => hc'.2.2 h.symm)]
-    decide
-  have hxa : (Equiv.swap a b * Equiv.swap b c) a = b := by
-    rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hab hac, Equiv.swap_apply_left]
-  have hxga : (Equiv.swap a b * Equiv.swap b c) (g a) = g a := by
-    rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hb'.2.symm hc'.2.1.symm,
-      Equiv.swap_apply_of_ne_of_ne hne hb'.2.symm]
-  have h1 : g ((Equiv.swap a b * Equiv.swap b c) a) = (Equiv.swap a b * Equiv.swap b c) (g a) := by
-    have := congrArg (fun π : Equiv.Perm (Fin n) => π a) (hg _ hxA)
-    simpa only [Equiv.Perm.mul_apply] using this
-  rw [hxa, hxga] at h1
-  exact hb'.1 (g.injective h1)
-
-private lemma two_mul_card_alt (n : ℕ) (hn : 2 ≤ n) :
-    2 * Nat.card (alternatingGroup (Fin n)) = n.factorial := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [two_mul_nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_perm,
-    Fintype.card_fin]
-
-private lemma alt_deg_eq {n m : ℕ} (hn : 5 ≤ n) (hm : 5 ≤ m)
-    (e : alternatingGroup (Fin n) ≃* alternatingGroup (Fin m)) : n = m := by
-  have hc : Nat.card (alternatingGroup (Fin n)) = Nat.card (alternatingGroup (Fin m)) :=
-    Nat.card_congr e.toEquiv
-  have h1 := two_mul_card_alt n (by omega)
-  have h2 := two_mul_card_alt m (by omega)
-  have hf : n.factorial = m.factorial := by omega
-  exact (Nat.factorial_inj (by omega)).1 hf
-
 private lemma card_alt_le (n : ℕ) : Nat.card (alternatingGroup (Fin n)) ≤ n.factorial := by
   have h : Nat.card (alternatingGroup (Fin n)) ≤ Nat.card (Equiv.Perm (Fin n)) :=
     Subgroup.card_le_card_group _
   rwa [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin n)), Fintype.card_perm, Fintype.card_fin]
     at h
-
-private lemma card_alt_ge {m : ℕ} (hm : 5 ≤ m) : 60 ≤ Nat.card (alternatingGroup (Fin m)) := by
-  have h := two_mul_card_alt m (by omega)
-  have hf : (5 : ℕ).factorial ≤ m.factorial := Nat.factorial_le hm
-  have h5 : (5 : ℕ).factorial = 120 := by decide
-  omega
 
 private lemma false_of_alt_four_simple {G : Type*} [Group G] {n : ℕ} (hn : n = 4)
     (e : G ≃* alternatingGroup (Fin n)) (hs : IsSimpleGroup G) : False := by
@@ -108,27 +36,12 @@ private lemma false_of_alt_four_simple {G : Type*} [Group G] {n : ℕ} (hn : n =
   rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin] at hp
   norm_num [Nat.factorial] at hp
 
-private lemma alt_six_nonabelian : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩,
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 3, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩, ?_⟩
-  intro h
-  have h' := congrArg Subtype.val h
-  revert h'
-  decide
-
 private lemma quasisimple_of_alt_six_quotient {K : Type*} [Group K] (hperf : commutator K = ⊤)
     (e : (K ⧸ Subgroup.center K) ≃* alternatingGroup (Fin 6)) : CFSG.IsQuasisimple K := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨Group.isPerfect_def.mpr hperf, e.isSimpleGroup, ?_⟩
   obtain ⟨a, b, hab⟩ := alt_six_nonabelian
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
-private lemma isChevTwo_of_mulEquiv {Y Z : Type} [Group Y] [Group Z] (e : Y ≃* Z)
-    (h : IsChevTwo Y) : IsChevTwo Z := by
-  rcases h with ⟨d, hd, ⟨eY⟩⟩ | ⟨n, hn, ⟨eY⟩⟩ | ⟨d, hd, ⟨eY⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans eY⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans eY⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans eY⟩⟩)
 
 end Helpers
 
@@ -141,8 +54,8 @@ theorem alt_hyp28Three (hAC : AltNotChevTwo) (h : IvSetting m p M D L) (k : ℕ)
     (e : (↥(barX p M L) ⧸ Subgroup.center ↥(barX p M L)) ≃* ↥(alternatingGroup (Fin (k * p + 4))))
     (hR : ActsLikeSubRootFourCQ (barX p M (gammaD D)) (barX p M L) (k * p + 4) e) :
     Hyp28Three (CFSG.pCore 2 ↥M) (L.subgroupOf M) ((gammaD D).subgroupOf M) := by
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   have hcomp : IsComponentOf (tl M L) ⊤ := isComponentOf_tl hp hp2 h.hyp h.hL h.hn h.hnc h.hQ
   have hΓM : gammaD D ≤ M := gammaD_le h.hyp
   have hΓN : gammaD D ≤ Subgroup.normalizer (L : Set G) := gammaD_le_normalizer hp h.hyp h.hL h.hn
@@ -175,10 +88,10 @@ theorem alt_hyp28Three (hAC : AltNotChevTwo) (h : IvSetting m p M D L) (k : ℕ)
   have hact' : ActsLikeCQ (tl M (gammaD D)) (tl M L) eT (V.map (MulAut.conj :
       ↥(alternatingGroup (Fin (k * p + 4))) →* _)) :=
     (actsLikeCQ_tl_iff_bar h e _ hΓM hΓN).2 hact
-  have hq : CFSG.IsQuasisimple ↥(tl M L) := isQuasisimple_of_open hcomp.2.2
+  have hq : CFSG.IsQuasisimple ↥(tl M L) := Quasithin.B1Red.isQuasisimple_of_open hcomp.2.2
   refine ⟨⟨hq, k * p + 4, hn5, ⟨eT⟩⟩, ?_, k * p + 4, eT, V₄, V, hV₄, hVV₄, hact'⟩
   rintro ⟨-, hchev⟩
-  exact hAC (k * p + 4) hn5 hnot.1 hnot.2.1 hnot.2.2 (isChevTwo_of_mulEquiv eT hchev)
+  exact hAC (k * p + 4) hn5 hnot.1 hnot.2.1 hnot.2.2 (AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr eT hchev)
 
 theorem not_concl28b_of_hyp28Three {X : Type} [Group X] (W K S : Subgroup X) [W.Normal] :
     Hyp28Three W K S → Concl28b W K S → False := by
@@ -317,8 +230,8 @@ theorem alt_hyp28Four (hM : AltSixSevenCentre) (h : IvSetting m p M D L)
         ↥CFSG.QuasithinUnique.A6Models.pgl29)) :
     Hyp28Four (CFSG.pCore 2 ↥M) (L.subgroupOf M) ((gammaD D).subgroupOf M) := by
   obtain ⟨⟨e6⟩, -, hcard, ⟨eP⟩⟩ := hd
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   have hcomp : IsComponentOf (tl M L) ⊤ := isComponentOf_tl hp hp2 h.hyp h.hL h.hn h.hnc h.hQ
   have hperfT : commutator ↥(tl M L) = ⊤ := hcomp.2.2.1
   have hΓM : gammaD D ≤ M := gammaD_le h.hyp
@@ -431,7 +344,7 @@ theorem prime_eq_three_of_concl28c (h : IvSetting m p M D L) (k : ℕ)
     (e : (↥(barX p M L) ⧸ Subgroup.center ↥(barX p M L)) ≃* ↥(alternatingGroup (Fin (k * p + 4))))
     (hc : Concl28c (CFSG.pCore 2 ↥M) (L.subgroupOf M) ((gammaD D).subgroupOf M)) : p = 3 := by
   obtain ⟨e7, -⟩ := hc
-  have hp : p.Prime := prime_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
   have hcard : Nat.card (alternatingGroup (Fin (k * p + 4))) = Nat.card (alternatingGroup (Fin 7)) :=
     Nat.card_congr (((psiHat h).trans e).symm.trans e7).toEquiv
   have h1 := two_mul_card_alt (k * p + 4) (by omega)

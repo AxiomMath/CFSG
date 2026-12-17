@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Facts
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,12 +49,6 @@ theorem eq_of_j2CentFacts {E' : Subgroup X} (h : J2CentFacts X t E) (h' : J2Cent
   have hp : IsPGroup 2 ↥E := IsPGroup.of_card (n := 5) (by rw [h.card_E]; norm_num)
   exact Subgroup.eq_of_le_of_card_ge (h'.two_core E h.E_le h.E_normal hp)
     (by rw [h.card_E, h'.card_E])
-
-private theorem card_le_of_forall_mem_finset {A : Subgroup X} (F : Finset X)
-    (hF : ∀ a ∈ A, a ∈ F) : Nat.card A ≤ F.card :=
-  calc Nat.card A = (A : Set X).ncard := Nat.card_coe_set_eq _
-    _ ≤ (F : Set X).ncard := Set.ncard_le_ncard (fun a ha => hF a ha) F.finite_toSet
-    _ = F.card := Set.ncard_coe_finset F
 
 theorem card_le_four_of_forall_eq_mul {A : Subgroup X}
     (h : ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, x ≠ 1 → y ≠ 1 → z ≠ 1 → y ≠ x → z ≠ x → z ≠ y → z = x * y) :
@@ -143,7 +138,7 @@ theorem card_elemAbelian_le_four_of_normalized (h : J2CentFacts X t E)
   by_cases hAE : A ≤ E
   · exact h'.card_ea_le A hAE hAe
   exfalso
-  obtain ⟨c, hcA, hcE⟩ := IsConcreteLE.not_le_iff_exists.1 hAE
+  obtain ⟨c, hcA, hcE⟩ := not_le_iff_exists_mem_notMem.1 hAE
   have hcC := hA hcA
   have hc2 : c * c = 1 := by rw [← pow_two]; exact hAe.2 c hcA
   have htt := mul_self_eq_one_of_j2CentFacts h

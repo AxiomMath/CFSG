@@ -37,3 +37,13 @@ set_option maxRecDepth 400000
   CFSG.ComponentClassification.RankTwoSporadic.M12.m12DW
 
 end
+
+namespace CertificateChecks.KernelCensus.M12K
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 1000000
+
+public theorem hperm : allN 12 (fun j => permOK 24 5 (mask 5) (24 * 5) (M12C.S j) (M12C.SI j)) = true := by
+  quickRfl
+
+end CertificateChecks.KernelCensus.M12K

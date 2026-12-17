@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs245b
 import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenDataAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,10 +67,10 @@ theorem inf_centralizer_le_pCoreOf (hO : GLAPPrimeCore 3 X = ⊥) {P K : Subgrou
     K ⊓ Subgroup.centralizer (K : Set X) ≤ pCoreOf 3 (P ⊔ K) := by
   refine Inputs245b.le_pCoreOf_of_le_normalizer (inf_le_left.trans le_sup_right) (sup_le ?_ ?_) ?_
   · intro g hg
-    exact Inputs245.mem_normalizer_inf (hPK hg) (Inputs245b.mem_normalizer_centralizer (hPK hg))
+    exact mem_normalizer_inf_of_mem (hPK hg) (mem_normalizer_centralizer_of_mem_normalizer (hPK hg))
   · intro g hg
-    exact Inputs245.mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (Inputs245b.mem_normalizer_centralizer (Subgroup.le_normalizer hg))
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hg))
   · have hZp := Inputs245b.isPGroup_center_of_component Nat.prime_three hO hK
     intro x
     obtain ⟨k, hk⟩ := hZp ⟨⟨x, x.2.1⟩, Subgroup.mem_center_iff.2 fun g =>

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KE
 public import CFSG.Quasithin.EmptyFaithful.S143IC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,11 +29,11 @@ theorem Counter.mem_Ac_inf_qOf_of_centralizes {u : G} (hu : u ∈ uOfL22 T M)
   have hE₀U : E₀ ≤ uOfL22 T M := c.Ac_inf_qOf_le_uOfL22 hrW hrV hr2
   have hE₀card : Nat.card E₀ = 8 := c.card_inf_qOf_Ac hrW hrV hr2
   have hE₀comm : ∀ a ∈ E₀, ∀ b ∈ E₀, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha.1 hb.1
+    comm_of_sq (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha.1 hb.1
   have hfix : ∀ e ∈ E₀, u * e * u⁻¹ = e := fun e he => by
     rw [hcomm e he]; group
   have hunorm : u ∈ Subgroup.normalizer (E₀ : Set G) := by
-    refine mem_normalizer_of_conj_mem (fun e he => ?_) (fun e he => ?_)
+    refine mem_normalizer_of_both (fun e he => ?_) (fun e he => ?_)
     · rw [hfix e he]; exact he
     · have : u⁻¹ * e * u = e := by
         calc u⁻¹ * e * u = u⁻¹ * (u * e * u⁻¹) * u := by rw [hfix e he]
@@ -66,8 +68,8 @@ theorem Counter.mem_Ac_inf_qOf_of_centralizes {u : G} (hu : u ∈ uOfL22 T M)
     obtain ⟨k, rfl⟩ := hw
     obtain ⟨k', rfl⟩ := hw'
     exact ((Commute.refl u).zpow_zpow k k').eq
-  obtain ⟨e₁, he₁, w₁, hw₁, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hzle).1 ha
-  obtain ⟨e₂, he₂, w₂, hw₂, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hzle).1 hb
+  obtain ⟨e₁, he₁, w₁, hw₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzle).1 ha
+  obtain ⟨e₂, he₂, w₂, hw₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzle).1 hb
   calc e₁ * w₁ * (e₂ * w₂) = e₁ * (w₁ * e₂) * w₂ := by group
     _ = e₁ * (e₂ * w₁) * w₂ := by rw [hwe w₁ hw₁ e₂ he₂]
     _ = (e₁ * e₂) * (w₁ * w₂) := by group
@@ -122,13 +124,13 @@ theorem Setup.faithful_on_E {u : G} (hu : u ∈ uOfL22 T M) (hne : cmat z a r r1
   have hcz : Commute u z := (Subgroup.mem_centralizer_iff.mp huH z hS.z_mem).symm
   have hca : Commute u a := by
     have : u * a * u⁻¹ = a := by
-      apply hB.coordsOf_inj (conj_mem_of_mem_normalizer huN hS.a_A) hS.a_A
+      apply hB.coordsOf_inj (conj_mem_of_norm huN hS.a_A) hS.a_A
       rw [hB.coordsOf_e1, ← cmat_r1]
       exact h1
     exact mul_inv_eq_iff_eq_mul.mp this
   have hcr : Commute u r := by
     have : u * r * u⁻¹ = r := by
-      apply hB.coordsOf_inj (conj_mem_of_mem_normalizer huN (c.r_mem_Ac hrW hrV hr2))
+      apply hB.coordsOf_inj (conj_mem_of_norm huN (c.r_mem_Ac hrW hrV hr2))
         (c.r_mem_Ac hrW hrV hr2)
       rw [hB.coordsOf_e2, ← cmat_r2]
       exact h2

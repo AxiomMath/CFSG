@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZA1
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -62,7 +64,7 @@ theorem plus_card_center_le :
     obtain ⟨c, hc⟩ := mem_scalars.mp hx'
     have hc2 : c * c = 1 := by
       have h := map_spinAction Q x v₀
-      rw [hc, map_smul_eq_sq] at h
+      rw [hc, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h
       have h' : (c ^ 2 - 1) * Q v₀ = 0 := by rw [sub_mul, h, one_mul, sub_self]
       linear_combination (mul_eq_zero.mp h').resolve_right hv₀
     rcases mul_self_eq_one_iff.mp hc2 with rfl | rfl

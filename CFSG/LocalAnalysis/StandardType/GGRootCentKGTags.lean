@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.StandardType.GGSixStepTwoDefs
 import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummand
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -89,11 +91,11 @@ theorem ggRCSImg_pCoreOf {r : G} (M : Subgroup G) :
   classical
   let N := Subgroup.centralizer ({r} : Set G)
   let Q := pCoreOf 2 (N ⊓ M)
-  have hQM : Q ≤ M := (pCoreOf_le' 2 (N ⊓ M)).trans inf_le_right
-  have hQN : Q ≤ N := (pCoreOf_le' 2 (N ⊓ M)).trans inf_le_left
+  have hQM : Q ≤ M := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (N ⊓ M)).trans inf_le_right
+  have hQN : Q ≤ N := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (N ⊓ M)).trans inf_le_left
   have hle : ggRCSImg r Q ≤ pCoreOf 2 (ggRCSImg r M) := by
     refine le_pCoreOf_of_normalized 2 (ggRCSImg_mono r hQM) (ggRCSImg_isPGroup r
-      (isPGroup_pCoreOf' 2 (N ⊓ M))) ?_
+      (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 (N ⊓ M))) ?_
     have hnorm : ((ggRCSImg r Q).subgroupOf (ggRCSImg r M)).Normal := by
       refine ggRCSImg_normal r hQM ?_
       intro x hx
@@ -104,8 +106,8 @@ theorem ggRCSImg_pCoreOf {r : G} (M : Subgroup G) :
     exact (Subgroup.mem_normalizer_iff.mp (hnorm' hx) q).mp hq
   refine le_antisymm ?_ hle
   let T := pCoreOf 2 (ggRCSImg r M)
-  have hT2 : IsPGroup 2 T := isPGroup_pCoreOf' 2 (ggRCSImg r M)
-  have hTV : T ≤ ggRCSImg r M := pCoreOf_le' 2 (ggRCSImg r M)
+  have hT2 : IsPGroup 2 T := ASVolI.burnsideI25b_pCoreOf_isPGroup 2 (ggRCSImg r M)
+  have hTV : T ≤ ggRCSImg r M := LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (ggRCSImg r M)
   let K : Subgroup ↥N := (M.subgroupOf N) ⊓ (T.comap (QuotientGroup.mk'
     (CFSG.Assembly.pCore 2 ↥N)))
   have hKA : K ≤ M.subgroupOf N := inf_le_left
@@ -121,7 +123,7 @@ theorem ggRCSImg_pCoreOf {r : G} (M : Subgroup G) :
         ((M.subgroupOf N).inv_mem hx), ?_⟩
       have hπxV : (QuotientGroup.mk' (CFSG.Assembly.pCore 2 ↥N)) x ∈ ggRCSImg r M :=
         Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-      have h := conj_mem_pCoreOf' 2 hπxV hk.2
+      have h := ASVolI.burnsideI25b_pCoreOf_conj_mem 2 hπxV hk.2
       simpa [map_mul, map_inv] using h
     · intro hk
       refine ⟨?_, ?_⟩
@@ -132,7 +134,7 @@ theorem ggRCSImg_pCoreOf {r : G} (M : Subgroup G) :
         simpa [hkeq] using hkM'
       · have hπx : (QuotientGroup.mk' (CFSG.Assembly.pCore 2 ↥N)) x⁻¹ ∈ ggRCSImg r M :=
           Subgroup.mem_map.mpr ⟨x⁻¹, (M.subgroupOf N).inv_mem hx, rfl⟩
-        have h := conj_mem_pCoreOf' 2 hπx hk.2
+        have h := ASVolI.burnsideI25b_pCoreOf_conj_mem 2 hπx hk.2
         have h' : (QuotientGroup.mk' (CFSG.Assembly.pCore 2 ↥N))
             (x⁻¹ * (x * k * x⁻¹) * x) ∈ T := by
           simpa [map_mul, map_inv] using h
@@ -146,7 +148,7 @@ theorem ggRCSImg_pCoreOf {r : G} (M : Subgroup G) :
       exact k.2.2
     have hrange2 : IsPGroup 2 ↥f.range := IsPGroup.to_le hT2 hfr
     have hP2 : IsPGroup 2 ↥(CFSG.Assembly.pCore 2 ↥N) := by
-      have h := (isPGroup_pCoreOf' 2 N).comap_of_injective N.subtype N.subtype_injective
+      have h := (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 N).comap_of_injective N.subtype N.subtype_injective
       rw [show pCoreOf 2 N = (CFSG.Assembly.pCore 2 ↥N).map N.subtype from rfl,
         Subgroup.comap_map_eq_self_of_injective N.subtype_injective] at h
       exact h
@@ -156,7 +158,7 @@ theorem ggRCSImg_pCoreOf {r : G} (M : Subgroup G) :
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
         QuotientGroup.eq_one_iff] at hk
       exact hk
-    have hcard := ggRCSS_card_eq_range_mul_ker f
+    have hcard := card_le_card_mul_of_hom f
     obtain ⟨a, ha⟩ := hrange2.exists_card_eq
     obtain ⟨b, hb⟩ := hker2.exists_card_eq
     refine IsPGroup.of_card (n := a + b) ?_
@@ -371,7 +373,7 @@ theorem ggRootCentStructKGInput_of_tags (hSP : GGSchreierPerfectInput)
   let C₀ := G₀ ⊓ C
   let Q := pCoreOf 2 (C ⊓ M)
   let Q₀ := pCoreOf 2 C₀
-  have hQ0C₀ : Q₀ ≤ C₀ := pCoreOf_le' 2 C₀
+  have hQ0C₀ : Q₀ ≤ C₀ := LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 C₀
   have hQ0C : Q₀ ≤ C := hQ0C₀.trans inf_le_right
   have hQ0G₀ : Q₀ ≤ G₀ := hQ0C₀.trans inf_le_left
   have hQ0M : Q₀ ≤ M := hQ0G₀.trans Subgroup.le_normalizer
@@ -384,7 +386,7 @@ theorem ggRootCentStructKGInput_of_tags (hSP : GGSchreierPerfectInput)
       obtain ⟨K, hKC, hKperf, hKmap⟩ :=
         ggRCS_perfect_lift (M := M) (G₀ := ψ.range) hMle hSch hPV hPperf
       rw [hrange] at hKC
-      have hKbot : K = ⊥ := CFSG.SeitzReduction.perfect_eq_bot_of_le hsol hKperf hKC
+      have hKbot : K = ⊥ := perfect_eq_bot_of_le hsol hKperf hKC
       rw [← hKmap, hKbot]
       simp
     · simp
@@ -416,11 +418,11 @@ theorem ggRootCentStructKGInput_of_tags (hSP : GGSchreierPerfectInput)
           have h := hconj x⁻¹ ((C ⊓ M).inv_mem hx) (x * y * x⁻¹) hy
           rwa [show x⁻¹ * (x * y * x⁻¹) * (x⁻¹)⁻¹ = y from by group] at h
     have hQ0ge : Q ≤ Q₀ := by
-      refine le_pCoreOf_of_normalized 2 ?_ (isPGroup_pCoreOf' 2 (C ⊓ M)) ?_
+      refine le_pCoreOf_of_normalized 2 ?_ (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 (C ⊓ M)) ?_
       · change Q ≤ G₀ ⊓ C
-        exact le_inf hQle ((pCoreOf_le' 2 (C ⊓ M)).trans inf_le_left)
+        exact le_inf hQle ((LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 (C ⊓ M)).trans inf_le_left)
       · intro x hx q hq
-        exact conj_mem_pCoreOf' 2 (show x ∈ C ⊓ M from
+        exact ASVolI.burnsideI25b_pCoreOf_conj_mem 2 (show x ∈ C ⊓ M from
           ⟨hx.2, Subgroup.le_normalizer hx.1⟩) hq
     have hQeqQ : Q = Q₀ := le_antisymm hQ0ge hQ0le
     have hPC : pCoreOf 2 C ≤ Q₀ := by
@@ -471,7 +473,7 @@ theorem ggRootCentStructKGInput_of_tags (hSP : GGSchreierPerfectInput)
         have hG0sub : IsSubnormal G₀ M :=
           ggIsSubnormal_of_normal Subgroup.le_normalizer
             ((Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl)
-        exact ggIsSubnormal_trans hYsn (ggIsSubnormal_inf hG0sub C)
+        exact IsSubnormal.trans hYsn (IsSubnormal.inf hG0sub C)
       have hpcore : pCoreOf 2 (ggRCSImg r M) = ggRCSImg r Q₀ := by
         rw [ggRCSImg_pCoreOf M, show pCoreOf 2 (C ⊓ M) = Q₀ from hQeqQ]
       have hQZ' : Q₀ ⊓ Subgroup.centralizer (Q₀ : Set G) ≤ pCoreOf 2 C := by
@@ -496,7 +498,7 @@ theorem ggRootCentStructKGInput_of_tags (hSP : GGSchreierPerfectInput)
       have hQ0nY' : (Q₀.subgroupOf Y).Normal := by
         refine ⟨fun n hn g => ?_⟩
         rw [Subgroup.mem_subgroupOf] at hn ⊢
-        exact conj_mem_pCoreOf' 2 (hYC₀ g.2) hn
+        exact ASVolI.burnsideI25b_pCoreOf_conj_mem 2 (hYC₀ g.2) hn
       refine ⟨ggRCSImg_mono r hYM, ggRCSImg_isSubnormal r hYsub,
         ggRCSImg_perfect r hYC hYperf, ?_, ?_, ?_, ?_⟩
       · rw [hpcore]

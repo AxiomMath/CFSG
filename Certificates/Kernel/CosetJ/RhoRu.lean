@@ -19,7 +19,6 @@ import all CFSG.LieType.Multipliers.CoverWords
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Rudvalis
 public import Certificates.Kernel.LocalComp.SurjGen
-public import CFSG.Certificates.Kernel.SurjKSound
 meta import CFSG.Sporadic.Recognition.RuMultiplierData
 meta import Certificates.Data.CFSGNative.Bridge.SurjD
 public import CFSG.Certificates.CosetTableCompactColumns
@@ -28,6 +27,8 @@ public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Certificates.SeededRelations
 public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.Sporadic.Presentation.Common
+import CFSG.Certificates.Kernel.SurjKWordsProved
+public import Certificates.Data.Kernel.SurjK
 
 set_option maxRecDepth 400000
 
@@ -53,7 +54,7 @@ open CFSG.Monster.B.Co2 (Rep eqA_iff rep_idA getElem!_ofFn_nat allLt_iff toLette
 
 instance : NeZero gc := ⟨by decide⟩
 
-private theorem gc_eq : gc = 3 := by decide
+public theorem gc_eq : gc = 3 := by decide
 
 theorem W0_eq : W0 = KernelCosetJ.decodeW gc CFSG.KD.OrdRu.rels := eq_decodeW Ru.w0_eq
 
@@ -73,7 +74,7 @@ theorem surj_words :
   quickRfl
 
 theorem ruP0_eq : ruP0 = toLetters gc CertificateChecks.KernelCosetJ.RuSurjT.W.toArray[0]! := by
-  have h := CFSG.KC.SurjK.wordsK_sound surj_words
+  have h := CFSG.KC.SurjK.wordsK_sound_proved surj_words
   rw [← CertificateChecks.KernelCosetJ.RuSurjT.eq] at h
   have e : CFSG.Sporadic.Bridge.SurjD.Native.ruSpec.surjWords =
       CFSG.Sporadic.Bridge.SurjD.Native.parseWords

@@ -14,10 +14,6 @@ theorem isSylowTwoOf_Ugrp :
   cert.isSylowTwoOf_top (rawIsEnc 22) cert_check (k := 7) (m := 3465) (by decide) (by decide)
     (by omega)
 
-theorem card_Mgrp : Nat.card ↥Mgrp = 443520 :=
-  cert.card_m (rawIsEnc 22) (LatCert.closedOK_of_check cert_check)
-    (LatCert.sizesOK_of_check cert_check)
-
 theorem card_L6 : Nat.card ↥L6 = 5760 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe l6_le_M).toEquiv]
   exact ext6.1
@@ -60,8 +56,8 @@ theorem Ugrp_le_L6 : Ugrp ≤ L6 := by
   have hPc : Nat.card ↥(P₀.map L6.subtype) = 2 ^ 7 := by
     rw [Subgroup.card_map_of_injective L6.subtype_injective, hP₀]
   have hPs : CFSG.QuasithinUnique.IsSylowTwoOf (P₀.map L6.subtype) ⊤ :=
-    isSylowTwoOf_top_of_card hPc (m := 3465) (by rw [card_Mgrp]; norm_num) (by decide)
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hPs isSylowTwoOf_Ugrp
+    isSylowTwoOf_top_of_card hPc (m := 3465) (by rw [A38c14.card_Mgrp]; norm_num) (by decide)
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hPs isSylowTwoOf_Ugrp
   have hUY : Ugrp ≤ L6.map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
     exact Subgroup.map_mono (Subgroup.map_subtype_le P₀)
@@ -109,7 +105,7 @@ theorem normalizer_L6_le (hs : IsSimpleGroup ↥Mgrp) :
       rw [hcardN]; rfl
     exact (Subgroup.eq_of_le_of_card_ge hLN (by rw [h3, card_L6])).ge
   · have h4 : Nat.card ↥(Subgroup.normalizer (L6 : Set ↥Mgrp)) = Nat.card ↥Mgrp := by
-      rw [hcardN, card_Mgrp]; rfl
+      rw [hcardN, A38c14.card_Mgrp]; rfl
     have htop : Subgroup.normalizer (L6 : Set ↥Mgrp) = ⊤ := Subgroup.eq_top_of_card_eq _ h4
     have : L6.Normal := Subgroup.normalizer_eq_top_iff.1 htop
     exfalso
@@ -118,7 +114,7 @@ theorem normalizer_L6_le (hs : IsSimpleGroup ↥Mgrp) :
       rw [h, Subgroup.card_bot] at this
       omega
     · have := card_L6
-      rw [h, Subgroup.card_top, card_Mgrp] at this
+      rw [h, Subgroup.card_top, A38c14.card_Mgrp] at this
       omega
 
 theorem hexad_of_sylow (hs : IsSimpleGroup ↥Mgrp)
@@ -128,11 +124,11 @@ theorem hexad_of_sylow (hs : IsSimpleGroup ↥Mgrp)
       (∀ x ∈ Subgroup.normalizer (B : Set ↥Mgrp), x ∈ B) ∧
       ∃ f : ↥B →* ↥(alternatingGroup (Fin 6)), Function.Surjective f ∧
         ∀ a ∈ f.ker, ∀ b ∈ f.ker, a * b = b * a := by
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf isSylowTwoOf_Ugrp hP
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq isSylowTwoOf_Ugrp hP
   set σ : ↥Mgrp ≃* ↥Mgrp := MulAut.conj g with hσ
   have hL6idx : L6.index = 77 := by
     have h := Subgroup.card_mul_index L6
-    rw [card_L6, card_Mgrp] at h
+    rw [card_L6, A38c14.card_Mgrp] at h
     omega
   have hBidx : (L6.map σ.toMonoidHom).index = 77 :=
     (Subgroup.index_map_equiv L6 σ).trans hL6idx
@@ -143,7 +139,7 @@ theorem hexad_of_sylow (hs : IsSimpleGroup ↥Mgrp)
     rw [hBidx] at hQidx
     have hQcard : Nat.card ↥Q = 5760 := by
       have h := Subgroup.card_mul_index Q
-      rw [hQidx, card_Mgrp] at h
+      rw [hQidx, A38c14.card_Mgrp] at h
       omega
     set Q' : Subgroup ↥Mgrp := Q.map σ.symm.toMonoidHom with hQ'
     have hUQ' : Ugrp ≤ Q' := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Section228Uv
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -232,7 +233,7 @@ theorem t331_d2_sq_eq (h : F.IsD D dD) :
     have hy2A : y ^ 2 ∈ F.A := by
       rw [hy]
       exact F.A.pow_mem (F.A.inv_mem F.dA.b.2) 2
-    exact mul_comm_mem_of_isMulCommutative (D := F.A) hx2A hy2A
+    exact suzPlane_mul_comm_of_mem (S := F.A) hx2A hy2A
   have hXXY : x ^ 2 * (x ^ 2 * y ^ 2) = y ^ 2 := by
     rw [← mul_assoc, hx2sq, one_mul]
   have hYXY : y ^ 2 * (x ^ 2 * y ^ 2) = x ^ 2 := by
@@ -347,7 +348,7 @@ theorem t331_d2_sq_eq (h : F.IsD D dD) :
       rw [← hu_bh, hxy, hufix]
     exact hahb_ne (hah_eq.trans hxy.symm)
   have hcomm_ab : Commute (dD.a : G) (dD.b : G) :=
-    mul_comm_mem_of_isMulCommutative (D := D) dD.a.2 dD.b.2
+    suzPlane_mul_comm_of_mem (S := D) dD.a.2 dD.b.2
   have hLHS : ab ^ 2 * ab ^ 2 = ah * bh := by
     calc ab ^ 2 * ab ^ 2
         = ab ^ (2 + 2) := (pow_add ab 2 2).symm
@@ -401,7 +402,7 @@ theorem t331_d2_mem_A (h : F.IsD D dD) :
   have hxyD : x * y ∈ D := h.A_le hxyA
   have hxy_sq : (x * y) * (x * y) = x ^ 2 * y ^ 2 := by
     have hxy_comm : x * y = y * x :=
-      mul_comm_mem_of_isMulCommutative (D := F.A) hxA hyA
+      suzPlane_mul_comm_of_mem (S := F.A) hxA hyA
     calc (x * y) * (x * y) = x * (y * x) * y := by group
       _ = x * (x * y) * y := by rw [hxy_comm]
       _ = (x * x) * (y * y) := by group
@@ -409,7 +410,7 @@ theorem t331_d2_mem_A (h : F.IsD D dD) :
   have hd2sq : d2 * d2 = x ^ 2 * y ^ 2 := by
     simpa [d2, x, y] using t331_d2_sq_eq (dD := dD) h
   have hcomm : Commute d2 (x * y) :=
-    mul_comm_mem_of_isMulCommutative (D := D) hd2D hxyD
+    suzPlane_mul_comm_of_mem (S := D) hd2D hxyD
   have hcomm_inv : Commute d2 (x * y)⁻¹ := hcomm.inv_right
   have hz2 : (d2 * (x * y)⁻¹) * (d2 * (x * y)⁻¹) = 1 := by
     calc (d2 * (x * y)⁻¹) * (d2 * (x * y)⁻¹)

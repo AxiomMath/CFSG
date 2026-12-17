@@ -4,6 +4,7 @@ public import Certificates.Kernel.HN1408.SylSGlue
 public import Certificates.Kernel.HN1408.SylCen441691
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.EnumBaseSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem x_syGen {j : ℕ} (hj : j < 5) : x (syGen j) = elemW (sWords.getD j []) 
   obtain ⟨hlt, he⟩ := syGen_spec hj
   have hr := R.rep _ hlt
   rw [he] at hr
-  exact perm_eq_of_rep hr (gen_rep j hj).2
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hr (gen_rep j hj).2
 
 theorem syCenPt_iff {i : ℕ} (hi : i < 2048) :
     syCenPt 5 i = true ↔ ∀ j < 5, x i * elemW (sWords.getD j []) =
@@ -67,10 +68,6 @@ theorem card_filter_range (n : ℕ) (f : ℕ → Bool) :
       simp [hf]
     · rw [ite_eq_right hf, ih]
       simp [Bool.eq_false_iff.2 hf]
-
-theorem card_subgroup_eq_ncard {G : Type*} [Group G] (H : Subgroup G) :
-    Nat.card H = (H : Set G).ncard :=
-  Nat.card_coe_set_eq _
 
 theorem card_center_S : Nat.card ↥(wordSubgroup sWords ⊓
     centralizer (wordSubgroup sWords : Set (Equiv.Perm (Fin 1408)))) = 4 := by
@@ -110,7 +107,7 @@ theorem card_center_S : Nat.card ↥(wordSubgroup sWords ⊓
 
 theorem card_wordSubgroup_S : Nat.card ↥(wordSubgroup sWords) = 2 ^ 11 := by
   obtain ⟨x, R⟩ := exists_recS
-  rw [card_of_mem_iff R.mem R.inj]
+  rw [card_of_tab R.mem R.inj]
   norm_num
 
 end CFSG.KD.HN1408.SylSG

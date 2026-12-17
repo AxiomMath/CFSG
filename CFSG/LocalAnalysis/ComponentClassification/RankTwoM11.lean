@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoM11Aut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoM11Local
 public import CFSG.GH74.E2.BlackBoxesStdM11
-public import CFSG.LocalAnalysis.ComponentClassification.AS76bBasic
 public import Certificates.Certificate110
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import CFSG.GH74.SectionalRank
@@ -11,6 +10,10 @@ public import CFSG.GH74.Statements
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -93,24 +96,16 @@ theorem not_odd_card_of_orderOf_eq_two [Finite G] {H : Subgroup G} {x : G} (hx :
   rw [h2] at hdvd
   exact Nat.not_even_iff_odd.mpr hodd (even_iff_two_dvd.mpr hdvd)
 
-theorem mul_self_eq_one_of_orderOf_eq_two {x : G} (h2 : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← h2, pow_orderOf_eq_one]
-
-theorem ne_one_of_orderOf_eq_two {x : G} (h2 : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at h2
-  omega
-
 theorem one_lt_pRank_of_commute [Finite G] {H : Subgroup G} {u v : G} (huH : u ∈ H)
     (hvH : v ∈ H) (hu2 : orderOf u = 2) (hv2 : orderOf v = 2) (hne : u ≠ v)
     (hc : u * v = v * u) : 1 < CFSG.pRank 2 H := by
-  have hu' : (⟨u, huH⟩ : H) * ⟨u, huH⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
-  have hv' : (⟨v, hvH⟩ : H) * ⟨v, hvH⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hv2)
+  have hu' : (⟨u, huH⟩ : H) * ⟨u, huH⟩ = 1 := Subtype.ext (mul_self_of_orderOf_eq_two hu2)
+  have hv' : (⟨v, hvH⟩ : H) * ⟨v, hvH⟩ = 1 := Subtype.ext (mul_self_of_orderOf_eq_two hv2)
   have hc' : (⟨u, huH⟩ : H) * ⟨v, hvH⟩ = ⟨v, hvH⟩ * ⟨u, huH⟩ := Subtype.ext hc
   have hmem : 2 ∈ {r | ∃ E : Subgroup H, IsElementaryAbelian 2 E ∧ Nat.card E = 2 ^ r} :=
     ⟨kleinOf _ _ hu' hv' hc', isElementaryAbelian_kleinOf,
-      (card_kleinOf (fun h => ne_one_of_orderOf_eq_two hu2 (congrArg Subtype.val h))
-        (fun h => ne_one_of_orderOf_eq_two hv2 (congrArg Subtype.val h))
+      (card_kleinOf (fun h => fendel_ne_one hu2 (congrArg Subtype.val h))
+        (fun h => fendel_ne_one hv2 (congrArg Subtype.val h))
         (fun h => hne (congrArg Subtype.val h))).trans (by norm_num)⟩
   have hbdd : BddAbove {r | ∃ E : Subgroup H, IsElementaryAbelian 2 E ∧ Nat.card E = 2 ^ r} := by
     refine ⟨Nat.card H, fun r hr => ?_⟩
@@ -121,10 +116,6 @@ theorem one_lt_pRank_of_commute [Finite G] {H : Subgroup G} {u v : G} (huH : u �
   have := le_csSup hbdd hmem
   unfold CFSG.pRank
   omega
-
-theorem standardComponentIsStandard_of_isStandardSubgroup {L : Subgroup G}
-    (h : IsStandardSubgroup L) : standardComponentIsStandard L :=
-  CFSG.isStandardSubgroup_iff_standardComponentIsStandard.1 h
 
 theorem standardComponentOddCore_eq_bot [Finite G] (hsimple : IsSimpleGroup G)
     (heven : Even (Nat.card G)) : standardComponentOddCore G = ⊥ := by
@@ -141,17 +132,13 @@ theorem mem_normalizer_of_commute [Finite G] {L : Subgroup G} (h : IsStandardSub
     (hx : x * u = u * x) : x ∈ normalizer (centralizer (L : Set G) : Set G) :=
   h.standardComponentIsStandard.mem_normalizer_centralizer_of_commute hu hu2 hx
 
-theorem mem_map_conj_iff {A : Subgroup G} {g x : G} :
-    x ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ A := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem centralizer_map_conj_le (A : Subgroup G) (g : G) :
     centralizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≤
       (centralizer (A : Set G)).map (MulAut.conj g).toMonoidHom := by
   intro x hx
-  rw [mem_map_conj_iff, mem_centralizer_iff]
+  rw [CGT.Foote81L6.TStruct.mem_map_conj, mem_centralizer_iff]
   intro a ha
-  have h := mem_centralizer_iff.mp hx (g * a * g⁻¹) (mem_map_conj_iff.mpr (by group; exact ha))
+  have h := mem_centralizer_iff.mp hx (g * a * g⁻¹) (CGT.Foote81L6.TStruct.mem_map_conj.mpr (by group; exact ha))
   calc a * (g⁻¹ * x * g) = g⁻¹ * ((g * a * g⁻¹) * x) * g := by group
     _ = g⁻¹ * (x * (g * a * g⁻¹)) * g := by rw [h]
     _ = g⁻¹ * x * g * a := by group
@@ -161,7 +148,7 @@ theorem conj_mem_normalizer_map {A : Subgroup G} {n : G} (hn : n ∈ normalizer 
     g * n * g⁻¹ ∈ normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff]
   intro x
-  rw [mem_map_conj_iff, mem_map_conj_iff, (mem_normalizer_iff.mp hn) (g⁻¹ * x * g)]
+  rw [CGT.Foote81L6.TStruct.mem_map_conj, CGT.Foote81L6.TStruct.mem_map_conj, (mem_normalizer_iff.mp hn) (g⁻¹ * x * g)]
   constructor <;> intro h <;> convert h using 1 <;> group
 
 theorem pow_two_eq_one_of_lemma32 [Finite G] {K : Subgroup G}
@@ -194,19 +181,6 @@ theorem exists_conj_mem_of_isSylowOf [Finite G] {X T : Subgroup G} (hT : IsSylow
     exact Subgroup.smul_mem_pointwise_smul w (MulAut.conj x) _ (hP hw)
   refine ⟨x, x.2, ⟨_, hmem ⟨u, hu⟩ (mem_kleinOf.mpr (Or.inr (Or.inl rfl))), rfl⟩,
     ⟨_, hmem ⟨v, hv⟩ (mem_kleinOf.mpr (Or.inr (Or.inr (Or.inl rfl)))), rfl⟩⟩
-
-theorem orderOf_mul_eq_two {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
-    (hne : x ≠ y) : orderOf (x * y) = 2 := by
-  refine orderOf_eq_prime ?_ ?_
-  · calc (x * y) ^ 2 = x * (y * x) * y := by rw [pow_two]; group
-      _ = x * (x * y) * y := by rw [hxy]
-      _ = x * x * (y * y) := by group
-      _ = 1 := by rw [hx, hy, one_mul]
-  · intro h
-    apply hne
-    calc x = x * (y * y) := by rw [hy, mul_one]
-      _ = x * y * y := by group
-      _ = y := by rw [h, one_mul]
 
 theorem false_of_orderFour [Finite G] {K B : Subgroup G}
     (hB : ∀ n ∈ normalizer (B : Set G), ∃ y ∈ B, y⁻¹ * n ∈ centralizer (B : Set G))
@@ -242,8 +216,8 @@ theorem false_of_orderFour [Finite G] {K B : Subgroup G}
   rw [inv_mul_cancel_left] at hka hkb
   have hkc : ∀ x ∈ B, x * k = k * x := fun x hx => mem_centralizer_iff.mp hka x hx
   have hlc : ∀ x ∈ B, x * l = l * x := fun x hx => mem_centralizer_iff.mp hkb x hx
-  have hu1 := mul_self_eq_one_of_orderOf_eq_two hu2
-  have hv1 := mul_self_eq_one_of_orderOf_eq_two hv2
+  have hu1 := mul_self_of_orderOf_eq_two hu2
+  have hv1 := mul_self_of_orderOf_eq_two hv2
   obtain ⟨ha2, hk2⟩ := hsplit ha hka hu1
   obtain ⟨hb2, hl2⟩ := hsplit hb hkb hv1
   have ha1 : a ≠ 1 := by
@@ -280,7 +254,7 @@ theorem false_of_orderFour [Finite G] {K B : Subgroup G}
         _ = a * a * (k * l) := by group
         _ = k * l := by rw [ha2, one_mul]
     exact hnot _ (K.mul_mem hu hv) (by rw [hkl]; exact mul_mem hka hkb)
-      (orderOf_mul_eq_two hu1 hv1 hc hne)
+      (OddTranspositions.PartThree.CentralSymSplit.orderOf_mul_eq_two hu1 hv1 hc hne)
   obtain ⟨c, hcB, hca, h2, h4⟩ := hloc a ha b hb ha2 ha1 hb2 hb1 hab' hab
   have hcu : c * (a * k) = a * k * c := by
     calc c * (a * k) = c * a * k := by group
@@ -308,9 +282,9 @@ theorem hyp31_of_m11 {G : Type} [Group G] [Finite G] (hsimple : IsSimpleGroup G)
     (hu : u ∈ centralizer (A : Set G)) (hv : v ∈ centralizer (A : Set G)) : AS76b.Hyp31 A := by
   have heven : Even (Nat.card G) :=
     even_iff_two_dvd.mpr ((even_iff_two_dvd.mp hstd.2.1).trans (Subgroup.card_subgroup_dvd_card _))
-  refine ⟨standardComponentIsStandard_of_isStandardSubgroup hstd, hypII_of_equiv e,
+  refine ⟨IsStandardSubgroup.standardComponentIsStandard hstd, hypII_of_equiv e,
     standardComponentOddCore_eq_bot hsimple heven,
-    by rw [← AS76b.pRank_type_eq_open]; exact one_lt_pRank_of_commute hu hv hu2 hv2 hne hc,
+    by rw [← SectionRank.pRank_coe_eq_openPRank]; exact one_lt_pRank_of_commute hu hv hu2 hv2 hne hc,
     fun hN => ?_⟩
   rcases hsimple.eq_bot_or_eq_top_of_normal A with h | h
   · apply hstd.2.2.2.2 1
@@ -324,7 +298,7 @@ theorem hyp31_of_m11 {G : Type} [Group G] [Finite G] (hsimple : IsSimpleGroup G)
       rw [h, Subgroup.coe_top, Subgroup.centralizer_univ] at hu
       exact hu
     rw [hcenter, Subgroup.mem_bot] at huc
-    exact ne_one_of_orderOf_eq_two hu2 huc
+    exact fendel_ne_one hu2 huc
 
 theorem aschbacherStandardM11_of (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) :
     CFSG.GH74.E2.AschbacherStandardM11 := by
@@ -355,8 +329,8 @@ theorem aschbacherStandardM11_of (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three
     pow_two_eq_one_of_lemma32 hR hw h4
   have hodd' : Odd (Nat.card ↥(K ⊓ centralizer (B : Set G))) :=
     hodd.of_dvd_nat (Subgroup.card_dvd_of_le (inf_le_inf_left _ hCB))
-  have hu1 := mul_self_eq_one_of_orderOf_eq_two hu2
-  have hv1 := mul_self_eq_one_of_orderOf_eq_two hv2
+  have hu1 := mul_self_of_orderOf_eq_two hu2
+  have hv1 := mul_self_of_orderOf_eq_two hv2
   have hu' : g⁻¹ * u * g ∈ rightConjugate K g := by
     rw [mem_rightConjugate_iff, show g * (g⁻¹ * u * g) * g⁻¹ = u by group]
     exact hu

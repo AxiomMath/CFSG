@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.R3c21Aux
 public import CFSG.HardMathSupport.Solomon.Coordinator.FixSubgroupInf
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -44,7 +46,7 @@ theorem exists_common_eigvec_of_mul_self_eq_one [CharP k 2] {U : GL (Fin 3) k} (
       noncomm_ring
     rw [this, h2M, zero_mul, sub_zero, hU2', sub_self]
   have hN2 : Matrix.toLin' N * Matrix.toLin' N = 0 := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hNN, map_zero]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hNN, Matrix.mulVecLin_zero]
   have hR1 := finrank_range_eq_one_of_mul_self_eq_zero (Module.finrank_fin_fun k) hN0 hN2
   obtain ⟨⟨v, hvR⟩, hv0, hall⟩ := finrank_eq_one_iff'.1 hR1
   have hv0' : v ≠ 0 := fun h => hv0 (Subtype.ext h)
@@ -54,7 +56,7 @@ theorem exists_common_eigvec_of_mul_self_eq_one [CharP k 2] {U : GL (Fin 3) k} (
   have hMvR : (M : Matrix (Fin 3) (Fin 3) k) *ᵥ v ∈ LinearMap.range (Matrix.toLin' N) := by
     obtain ⟨w, hw⟩ := hvR
     refine ⟨(M : Matrix (Fin 3) (Fin 3) k) *ᵥ w, ?_⟩
-    rw [Matrix.toLin'_apply] at hw ⊢
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     rw [← hw, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hMN]
   obtain ⟨c, hc⟩ := hall ⟨_, hMvR⟩
   have hc' : (M : Matrix (Fin 3) (Fin 3) k) *ᵥ v = c • v := (congrArg Subtype.val hc).symm
@@ -178,14 +180,6 @@ theorem exists_pow_of_diag_eq {a b : Fin 3 → k} {i j : Fin 3} (hij : i ≠ j) 
       field_simp
     rw [this, hr, div_pow]
     field_simp
-
-theorem eq_scalar_of_conj_eq_scalar {P A : GL (Fin 3) k} {c : kˣ}
-    (h : P * A * P⁻¹ = GeneralLinearGroup.scalar (Fin 3) c) :
-    A = GeneralLinearGroup.scalar (Fin 3) c := by
-  calc A = P⁻¹ * (P * A * P⁻¹) * P := by group
-    _ = P⁻¹ * (GeneralLinearGroup.scalar (Fin 3) c * P) := by rw [h, mul_assoc]
-    _ = GeneralLinearGroup.scalar (Fin 3) c := by
-        rw [GeneralLinearGroup.scalar_commute c P, ← mul_assoc, inv_mul_cancel, one_mul]
 
 theorem card_le_three_of_le_linearAutGroup [Finite k] [CharP k 2] (h3 : 3 ∣ Nat.card k - 1)
     {E : Subgroup (MulAut (projectiveSL 3 k))} (hE : IsElemAbelian 3 E)
@@ -664,7 +658,7 @@ theorem glaPLayer_ne_bot_of_diagonal [Finite k] [CharP k 2] {σ : k ≃+* k} {f�
   have h3J : 3 ∣ Nat.card φ.range := by
     rw [← Nat.card_congr eJ.toEquiv]
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (F := k₀) Nat.prime_three h3
+    obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := k₀) Nat.prime_three h3
     have hζ3 : ζ ^ 3 = 1 := hζ.pow_eq_one
     have hζ6 : (ζ ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hζ3, one_pow]
     let t3 : Matrix.SpecialLinearGroup (Fin 2) k₀ := ⟨diagonal ![ζ, ζ ^ 2], by
@@ -701,21 +695,13 @@ end Core
 
 section Reduction
 
-theorem fixSubgroup_conj {G : Type*} [Group G] (g a : MulAut G) :
-    fixSubgroup (g * a * g⁻¹) = (fixSubgroup a).map g.toMonoidHom := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_map_equiv, mem_fixSubgroup]
-  show g (a (g.symm x)) = x ↔ a (g.symm x) = g.symm x
-  exact ⟨fun h => (g.symm_apply_apply _).symm.trans (congrArg g.symm h),
-    fun h => by rw [h, MulEquiv.apply_symm_apply]⟩
-
 theorem glaPLayer_ne_bot_of_conj {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (g a b : MulAut G)
     (h : GLAPLayer p (fixSubgroup (g * a * g⁻¹) ⊓ fixSubgroup (g * b * g⁻¹)) ≠ ⊥) :
     GLAPLayer p (fixSubgroup a ⊓ fixSubgroup b) ≠ ⊥ := by
   intro hbot
   apply h
-  rw [fixSubgroup_conj, fixSubgroup_conj,
+  rw [LevelLieG2E.fixSubgroup_conj_map, LevelLieG2E.fixSubgroup_conj_map,
     ← Subgroup.map_inf_eq _ _ _ (g.injective : Function.Injective g.toMonoidHom),
     ← glaPLayer_map_eq_of_injective hp _ g.injective, hbot, Subgroup.map_bot]
 
@@ -889,7 +875,7 @@ theorem glaPLayer_ne_bot_of_fieldAut_conjAut [Finite k] [CharP k 2] {σ : k ≃+
   have hσM : GeneralLinearGroup.map (σ : k →+* k) M' =
       M' * GeneralLinearGroup.scalar (Fin 3) lam := by
     rw [← hlam, mul_inv_cancel_left]
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (F := k₀) Nat.prime_three h3
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := k₀) Nat.prime_three h3
   have hζk : IsPrimitiveRoot (ζ : k) 3 := hζ.map_of_injective k₀.subtype.injective
   have hμ3 : ∀ x : k, x ^ 3 = 1 → σ x = x := by
     intro x hx
@@ -910,7 +896,7 @@ theorem glaPLayer_ne_bot_of_fieldAut_conjAut [Finite k] [CharP k 2] {σ : k ≃+
     have e1 : Matrix.trace ((GeneralLinearGroup.map (σ : k →+* k) M' : GL (Fin 3) k) :
         Matrix (Fin 3) (Fin 3) k) = σ (Matrix.trace (M' : Matrix (Fin 3) (Fin 3) k)) := by
       rw [Matrix.trace_fin_three, Matrix.trace_fin_three, map_add, map_add]
-      simp only [Matrix.GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom]
+      simp only [Matrix.GeneralLinearGroup.map_apply, RingHom.coe_coe]
     rw [← e1, hσM, Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
       ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul,
       smul_eq_mul]
@@ -928,7 +914,7 @@ theorem glaPLayer_ne_bot_of_fieldAut_conjAut [Finite k] [CharP k 2] {σ : k ≃+
   have hmem : ∀ i j, (M' : Matrix (Fin 3) (Fin 3) k) i j ∈ k₀ := by
     intro i j
     have := congrArg (fun g : GL (Fin 3) k => (g : Matrix (Fin 3) (Fin 3) k) i j) hσM'
-    simp only [Matrix.GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom] at this
+    simp only [Matrix.GeneralLinearGroup.map_apply, RingHom.coe_coe] at this
     exact RingHom.mem_eqLocusField.mpr this
   obtain ⟨M₀, hM₀⟩ := exists_gl_subfield hmem
   have hmapinj : Function.Injective (GeneralLinearGroup.map (n := Fin 3) k₀.subtype) := by
@@ -967,7 +953,7 @@ theorem glaPLayer_ne_bot_of_fieldAut_conjAut [Finite k] [CharP k 2] {σ : k ≃+
     (show (d₀ i' : k) = d₀ j' from hdij') (show (d₀ i' : k) ≠ d₀ l' from fun h => hdl' h.symm)
   have hσQ : GeneralLinearGroup.map (σ : k →+* k) Q = Q := by
     ext i j
-    simp only [hQ, Matrix.GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom]
+    simp only [hQ, Matrix.GeneralLinearGroup.map_apply, RingHom.coe_coe]
     exact hσk₀ _ ((R : Matrix (Fin 3) (Fin 3) k₀) i j).2
   have hfconj : LinearFlag.conjAut 3 k Q * fieldAut 3 k σ * (LinearFlag.conjAut 3 k Q)⁻¹ =
       fieldAut 3 k σ := by
@@ -1132,15 +1118,6 @@ section SLevel
     ∀ T : Subgroup S, IsPGroup 2 T → T ≠ ⊥ → (∀ α ∈ A, T.map α.toMonoidHom = T) →
       ∃ F ≤ A, Nat.card F = 3 ^ 2 ∧ IsGood 3 F
 
-theorem fixSubgroup_mulAutCongr {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (β : MulAut S) : fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* S') := by
-  ext x
-  rw [mem_fixSubgroup]
-  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
-  rw [mem_fixSubgroup]
-  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
-  exact e.eq_symm_apply.symm
-
 theorem isGood_map_mulAutCongr {S S' : Type} [Group S] [Group S'] [Finite S] [Finite S']
     (e : S ≃* S') {F : Subgroup (MulAut S)} (hF : IsGood 3 F) :
     IsGood 3 (F.map (MulAut.congr e).toMonoidHom) := by
@@ -1153,7 +1130,7 @@ theorem isGood_map_mulAutCongr {S S' : Type} [Group S] [Group S'] [Finite S] [Fi
       have hx' : x ∈ fixSubgroup (MulAut.congr e f) :=
         Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hx (MulAut.congr e f))
           (Subgroup.mem_map_of_mem _ hf)
-      rw [fixSubgroup_mulAutCongr] at hx'
+      rw [HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr] at hx'
       obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx'
       have hyeq : y = e.symm x := by
         rw [← hyx]
@@ -1164,7 +1141,7 @@ theorem isGood_map_mulAutCongr {S S' : Type} [Group S] [Group S'] [Finite S] [Fi
       refine Subgroup.mem_iInf.2 fun g => Subgroup.mem_iInf.2 fun hg => ?_
       obtain ⟨f, hf, rfl⟩ := Subgroup.mem_map.1 hg
       show e y ∈ fixSubgroup (MulAut.congr e f)
-      rw [fixSubgroup_mulAutCongr]
+      rw [HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
       exact Subgroup.mem_map_of_mem _ (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hy f) hf)
   unfold IsGood at hF ⊢
   rw [key, ← glaPLayer_map_eq_of_injective Nat.prime_three e.toMonoidHom e.injective]
@@ -1267,7 +1244,7 @@ theorem goodSubThree_projectiveSL [CharP k 2] {e : ℕ} (he : Even e) (he1 : 1 �
     norm_num at hA27
   obtain ⟨B, hBA, hBcard, t, -, ht, hBt⟩ :=
     exists_hyperplane_fix_involution Nat.prime_three (by norm_num) hA hA1 hT2 hT hAT
-  have hB : IsElemAbelian 3 B := isElemAbelian_mono hA hBA
+  have hB : IsElemAbelian 3 B := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hBA
   have h3k : 3 ∣ Nat.card k - 1 := by
     obtain ⟨m, rfl⟩ := he
     have h4 : 2 ^ (m + m) % 3 = 1 := by
@@ -1276,7 +1253,7 @@ theorem goodSubThree_projectiveSL [CharP k 2] {e : ℕ} (he : Even e) (he1 : 1 �
     rw [hK]
     omega
   have hBL : Nat.card (B ⊓ linearAutGroup 3 k : Subgroup (MulAut (projectiveSL 3 k))) ≤ 3 :=
-    card_le_three_of_le_linearAutGroup h3k (isElemAbelian_mono hB inf_le_left) inf_le_right ht
+    card_le_three_of_le_linearAutGroup h3k (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB inf_le_left) inf_le_right ht
       (fun e he => hBt e (Subgroup.mem_inf.1 he).1)
   have hBf := card_le_three_mul_card_inf_linear Nat.prime_two he1 hK (B := B)
     (fun b hb => hB.2 b hb)

@@ -4,6 +4,12 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SU3Base
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Quasithin.EmptyFaithful.T1521SU3Out
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,37 +18,6 @@ namespace CFSG.Quasithin.U31521
 open CFSG.Open CFSG.Quasithin CFSG.ProperTwoGeneratedCore.RootCenter
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.OutStructure
 open CFSG.QuasithinUnique
-
-theorem eq_of_sq_eq_one_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have := Fintype.ofFinite C
-  by_contra hxy
-  have h := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl <;> simp [*]
-  have h3 : ({1, x, y} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hxy
-    · simp [hx1.symm, hy1.symm]
-  have := Finset.card_le_card hsub
-  omega
-
-theorem mem_of_pow_eq_one_of_mem_normalizer_aux {K : Type*} [Group K] (P : Sylow 2 K) {g : K}
-    (hg : g ∈ Subgroup.normalizer ((P : Subgroup K) : Set K)) {k : ℕ} (hk : g ^ 2 ^ k = 1) :
-    g ∈ (P : Subgroup K) := by
-  have hpg : IsPGroup 2 (Subgroup.zpowers g) := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-    exact IsPGroup.of_card ((Nat.card_zpowers g).trans hj)
-  have hHN : Subgroup.zpowers g ≤ Subgroup.normalizer ((P : Subgroup K) : Set K) :=
-    (Subgroup.zpowers_le (H := Subgroup.normalizer ((P : Subgroup K) : Set K))).mpr hg
-  have h := (P.maximal_isPGroup.eq_of_le
-    (hpg.to_sup_of_normal_right' P.isPGroup hHN) le_sup_right).symm
-  have hmem : g ∈ Subgroup.zpowers g ⊔ (P : Subgroup K) :=
-    Subgroup.mem_sup_left (Subgroup.mem_zpowers g)
-  rwa [h] at hmem
 
 theorem card_eq_of_isSylowTwoOf {G : Type*} [Group G] [Finite G] {H P : Subgroup G}
     (h : IsSylowTwoOf P H) : Nat.card P = 2 ^ (Nat.card H).factorization 2 := by
@@ -100,16 +75,6 @@ theorem map_center_aux {γ : MulAut X} (hγ : γ ∈ autStab R) {u : X} (hu : u 
 
 end Stab
 
-theorem factorization_two_pow_mul_odd {a m : ℕ} (hm : Odd m) :
-    (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := hm.pos.ne'
-  have hnd : ¬ 2 ∣ m := fun h => by
-    have := Nat.odd_iff.mp hm
-    omega
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
-
 section Zc
 
 variable {X : Type} [Group X] [Finite X]
@@ -156,13 +121,13 @@ theorem centralizes_center_of_sq_eq_one {n : ℕ} (hn : 2 ≤ n)
     rw [Subgroup.normal_subgroupOf_iff hcRN]
     rintro _ γ ⟨r, hr, rfl⟩ hγ
     refine ⟨γ r, (mem_autStab.mp hγ r).2 hr, ?_⟩
-    exact (mul_conj_mul_inv γ r).symm
+    exact (Fischer.mul_conj_mul_inv γ r).symm
   have hcRp : IsPGroup 2 cR := R.isPGroup.map (MulAut.conj : X →* MulAut X)
   have hβp : IsPGroup 2 (Subgroup.zpowers β) := by
     have hk : β ^ 2 ^ 1 = 1 := by simpa using hβ2
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
     exact IsPGroup.of_card ((Nat.card_zpowers β).trans hj)
-  obtain ⟨Ŝ, hŜ, hβŜ⟩ := A4.exists_isSylowTwoOf_ge
+  obtain ⟨Ŝ, hŜ, hβŜ⟩ := Loc442Q.exists_sylowTwo_ge
     ((Subgroup.zpowers_le (H := Nh)).mpr hβ) hβp
   have hβS : β ∈ Ŝ := hβŜ (Subgroup.mem_zpowers β)
   have hcRS : cR ≤ Ŝ := A4.le_of_normal_of_isSylowTwoOf hŜ hcRN hcRnorm hcRp
@@ -217,7 +182,7 @@ theorem centralizes_center_of_sq_eq_one {n : ℕ} (hn : 2 ≤ n)
       apply hinj
       rw [map_pow, map_one]
       exact hk'
-    exact ⟨x, mem_of_pow_eq_one_of_mem_normalizer_aux R hxN hxk, rfl⟩
+    exact ⟨x, mem_sylow_of_mem_normalizer R hxN hxk, rfl⟩
   have hcyc : IsCyclic (Ŝ.map Θ) := cyclic_map_outer_of_isPGroup hn hX hŜ.2.1
   obtain ⟨a₀, ha₀, ha₀R⟩ : ∃ a₀ ∈ Ŝ ⊓ A, a₀ ∉ cR := by
     by_contra hcon

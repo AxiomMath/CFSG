@@ -31,7 +31,7 @@ theorem residualNotChevOdd_holds : HypA2.ResidualNotChevOdd := by
   · rcases Nat.lt_or_ge m 9 with hlt | hge
     · obtain rfl : m = 8 := by omega
       have hc : Nat.card S = 20160 := by
-        rw [OddStandard.AltStdSec.card_eq_of_equiv_alt (by norm_num) e]
+        rw [card_of_alt (by norm_num) e]
         decide
       exact ComponentClassification.HarrisLit.T1.SporRow.not_oddLieOrder_L34
         (hc ▸ oddLieOrder_card hO hr hr2 hY)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithCurtisChevAmb
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.Quasithin.Background.SmithCurtisDatum
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -12,12 +13,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped Pointwise
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem conj_mem_subgroupOf {M : Type*} [Group M] {A S : Subgroup M} {g x : A}
-    (h : (g : M) * x * (g : M)⁻¹ ∈ S) : g * x * g⁻¹ ∈ S.subgroupOf A := h
-
-theorem conj_inv_mem_subgroupOf {M : Type*} [Group M] {A S : Subgroup M} {g x : A}
-    (h : (g : M)⁻¹ * x * g ∈ S) : g⁻¹ * x * g ∈ S.subgroupOf A := h
 
 theorem heckeDeg_subgroupOf {M : Type*} [Group M] {A U : Subgroup M} (hU : U ≤ A) (g : A) :
     heckeDeg (U.subgroupOf A) g = heckeDeg U (g : M) := by
@@ -64,10 +59,6 @@ variable (τ K) in
 @[expose] def torusPart
     (i : Fin τ.rank) (g : adjointGroup τ K) : adjointGroup τ K :=
   if h : ∃ c : Kˣ, (g : ModGL τ K) = xUnit τ K i c then dC τ K i (-h.choose) else 1
-
-theorem negUnipotent_le_adjointGroup'
-    : negUnipotent τ K ≤ adjointGroup τ K :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
 
 theorem torus_conj_mem_rootSubgroup
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
@@ -132,7 +123,7 @@ variable (τ K) in
   isPGroup_U := ((positive_root_triangularity.{0, 0} τ).2 K p).2.1.of_equiv
     (Subgroup.subgroupOfEquivOfLe posUnipotent_le_adjointGroup).symm
   isPGroup_L := ((positive_root_triangularity.{0, 0} τ).2 K p).2.2.2.of_equiv
-    (Subgroup.subgroupOfEquivOfLe negUnipotent_le_adjointGroup').symm
+    (Subgroup.subgroupOfEquivOfLe LieType.Chevalley.negUnipotent_le_adjointGroup).symm
   U_inf_L := by
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 hx
@@ -150,11 +141,11 @@ variable (τ K) in
   H_normQ i h hh q hq := conj_mem_subgroupOf
     (torus_conj_mem_rootSpan (S := {γ | IsRoot τ γ ∧ height γ < 0 ∧ γ ≠ -Pi.single i 1})
       (fun γ hγ => hγ.1) hh hq)
-  X_le i x hx := rootSubgroup_single_le i hx
+  X_le i x hx := QuasithinUnique.K1.simpleRootSubgroup_le_posUnipotent i hx
   X_ne_bot i := by
     intro h
     have hx : xC τ K i 1 ∈ (rootSubgroup τ K (Pi.single i 1)).subgroupOf (adjointGroup τ K) :=
-      xUnit_mem_rootSubgroup i 1
+      SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i 1
     rw [h, Subgroup.mem_bot] at hx
     have h1 : xUnit τ K i (1 : K) = xUnit τ K i 0 := by
       rw [xUnit_zero]
@@ -173,7 +164,7 @@ variable (τ K) in
   X_normUs i x hx v hv := by
     have hn := (Subgroup.normal_subgroupOf_iff (posComplement_le (K := K) i)).1
       (simple_positive_root_complement τ K i).2.1
-    exact conj_mem_subgroupOf (hn _ _ hv (rootSubgroup_single_le i hx))
+    exact conj_mem_subgroupOf (hn _ _ hv (QuasithinUnique.K1.simpleRootSubgroup_le_posUnipotent i hx))
   n_normUs i v hv := by
     have h := (simple_Weyl_positive_complement τ K i 1).1
     refine conj_mem_subgroupOf ?_
@@ -198,7 +189,7 @@ variable (τ K) in
     obtain ⟨w₁, hw₁⟩ := hw
     obtain ⟨y, hy, q, hq, e⟩ := negUnipotent_eq_mul hw₁ i hl
     have hl' : l = ⟨y, rootSubgroup_le_adjointGroup _ hy⟩ *
-        ⟨q, negUnipotent_le_adjointGroup' (negComplement_le i hq)⟩ := Subtype.ext e
+        ⟨q, LieType.Chevalley.negUnipotent_le_adjointGroup (negComplement_le i hq)⟩ := Subtype.ext e
     rw [hl']
     exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hq)
   X_normQ i x hx q hq := by
@@ -221,7 +212,7 @@ variable (τ K) in
     refine conj_mem_subgroupOf ?_
     change weylElt τ K i 1 * (y : ModGL τ K) * (weylElt τ K i 1)⁻¹ ∈ _
     rw [← hc, weylElt_conj_yUnit]
-    exact xUnit_mem_rootSubgroup i _
+    exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i _
   n_sq i := weylElt_sq_mem_torus i
   n_normH i h hh := conj_mem_subgroupOf (weylElt_mem_normalizer_torus' i hh)
   phi_mem i x hx hx1 := by
@@ -236,7 +227,7 @@ variable (τ K) in
     obtain ⟨c, hc⟩ := exists_unit_of_mem hx hx1
     rw [torusPart_eq hc]
     refine ⟨yC τ K i ((c⁻¹ : Kˣ) : K), rootSubgroup_neg_single_le i (yUnit_mem_rootSubgroup i _),
-      xC τ K i (-((c⁻¹ : Kˣ) : K)), rootSubgroup_single_le i (xUnit_mem_rootSubgroup i _), ?_⟩
+      xC τ K i (-((c⁻¹ : Kˣ) : K)), QuasithinUnique.K1.simpleRootSubgroup_le_posUnipotent i (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i _), ?_⟩
     refine Subtype.ext ?_
     change (x : ModGL τ K) * weylElt τ K i 1 = yUnit τ K i ((c⁻¹ : Kˣ) : K) *
       torusElt τ K i (-c) * xUnit τ K i (-((c⁻¹ : Kˣ) : K))
@@ -245,8 +236,8 @@ variable (τ K) in
   psi_spec i x hx hx1 := by
     obtain ⟨c, hc⟩ := exists_unit_of_mem hx hx1
     rw [torusPart_eq hc]
-    refine ⟨xC τ K i (-((c⁻¹ : Kˣ) : K)), xUnit_mem_rootSubgroup i _,
-      xC τ K i (-((c⁻¹ : Kˣ) : K)), rootSubgroup_single_le i (xUnit_mem_rootSubgroup i _), ?_⟩
+    refine ⟨xC τ K i (-((c⁻¹ : Kˣ) : K)), SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i _,
+      xC τ K i (-((c⁻¹ : Kˣ) : K)), QuasithinUnique.K1.simpleRootSubgroup_le_posUnipotent i (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i _), ?_⟩
     refine Subtype.ext ?_
     change weylElt τ K i 1 * (x : ModGL τ K) * weylElt τ K i 1 =
       xUnit τ K i (-((c⁻¹ : Kˣ) : K)) * weylElt τ K i 1 * torusElt τ K i (-c) *
@@ -283,7 +274,7 @@ variable (τ K) in
   cover g := by
     obtain ⟨w₁, hw₁⟩ := hw
     obtain ⟨l, hl, w, h, hh, u, hu, e⟩ := cover_amb hw₁ g.2
-    refine ⟨⟨l, negUnipotent_le_adjointGroup' hl⟩, hl, w,
+    refine ⟨⟨l, LieType.Chevalley.negUnipotent_le_adjointGroup hl⟩, hl, w,
       ⟨h, (triangular_borel_structure.{0, 0} τ K).2.2.2.2.2.2.2.2.2.2.2 K |>.1
         (Subgroup.mem_sup_left hh)⟩, hh, ⟨u, posUnipotent_le_adjointGroup hu⟩, hu,
       Subtype.ext e⟩

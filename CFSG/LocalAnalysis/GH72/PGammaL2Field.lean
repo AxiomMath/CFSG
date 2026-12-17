@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.PGammaL2Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,14 +20,9 @@ open CFSG.GorensteinWalter (PSL2 PGL2 PGammaL2 IsOddPrimePower pGammaL2PSLRange)
 
 section Arithmetic
 
-theorem pow_eq_self_of_odd {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p : ℕ} (hp : Odd p) : ε ^ p = ε := by
-  rcases hε with rfl | rfl
-  · exact one_pow p
-  · exact hp.neg_one_pow
-
 theorem geom_sum_mul_sub_eq {x ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p : ℕ} (hp : Odd p) :
     (∑ i ∈ range p, x ^ i * ε ^ (p - 1 - i)) * (x - ε) = x ^ p - ε := by
-  rw [geom_sum₂_mul, pow_eq_self_of_odd hε hp]
+  rw [geom_sum₂_mul, eps_pow_of_odd hε hp]
 
 theorem odd_geom_sum {x ε : ℤ} (hx : Odd x) (hε : ε = 1 ∨ ε = -1) {p : ℕ} (hp : Odd p) :
     Odd (∑ i ∈ range p, x ^ i * ε ^ (p - 1 - i)) := by
@@ -59,23 +61,13 @@ theorem card_inf_centralizer_of_psl2 {X : Type*} [Group X] [Finite X] {J : Subgr
   have ht : orderOf (e ⟨a, haJ⟩) = 2 := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact ha
   have hft : f (e ⟨a, haJ⟩) = a := by simp [f]
   obtain ⟨m, hm, ⟨eC⟩⟩ := CFSG.ABGDGroups.psl2_centralizer_involution_dihedral hF hε hε1 ht
-  have hmap := CFSG.ABGDGroups.map_inf_centralizer_of_injective f hf ⊤ (e ⟨a, haJ⟩)
+  have hmap := map_inf_centralizer_singleton f hf ⊤ (e ⟨a, haJ⟩)
   rw [top_inf_eq, ← MonoidHom.range_eq_map, hfr, hft] at hmap
-  have h3 : 3 ≤ Nat.card F := three_le_of_isOddPrimePower hF
+  have h3 : 3 ≤ Nat.card F := ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hF
   have : NeZero m := ⟨by rintro rfl; rcases hε1 with rfl | rfl <;> omega⟩
   rw [← hmap, card_map_of_injective hf, Nat.card_congr eC.toEquiv, DihedralGroup.nat_card]
   push_cast
   exact hm
-
-theorem mem_centralizer_zpowers_iff {G : Type*} [Group G] {g z : G} :
-    z ∈ centralizer ((zpowers g : Subgroup G) : Set G) ↔ z * g = g * z := by
-  constructor
-  · intro h
-    exact (mem_centralizer_iff.mp h g (mem_zpowers g)).symm
-  · intro h
-    rw [mem_centralizer_iff]
-    rintro _ ⟨n, rfl⟩
-    exact ((Commute.zpow_left h.symm n)).eq
 
 theorem card_inf_centralizer_inf_centralizer_eq
     {X : Type} [Group X] [Finite X] {J V U : Subgroup X} {r k : ℕ}
@@ -93,7 +85,7 @@ theorem card_inf_centralizer_inf_centralizer_eq
     omega
   obtain ⟨ι, E, S, hd, hcore, -, hUE⟩ := exists_isLinearDecomposition_sup hr hq e hV hVJ hUJ hU
     hUV hfaith
-  set u' : ↥(J ⊔ U) := ⟨u, mem_sup_right hu⟩ with hu'def
+  set u' : ↥(J ⊔ U) := ⟨u, Subgroup.mem_sup_right hu⟩ with hu'def
   have hE₀E : zpowers u' ≤ E := by
     rw [zpowers_le, ← hUE]
     exact hu
@@ -111,24 +103,24 @@ theorem card_inf_centralizer_inf_centralizer_eq
       omega
     exact ⟨r, j, Fact.out, (Fact.out : r.Prime).odd_of_ne_two hr, Nat.one_le_iff_ne_zero.mpr hj0,
       hj⟩
-  obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (odd_of_isOddPrimePower hq₀)
+  obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (GH74.GLS.IVK.odd_of_isOddPrimePower hq₀)
   refine ⟨Nat.card F₀, ε, hcardF, hq₀, hε, hε1, ?_⟩
   set D₀ := CFSG.ABGDGroups.linearCore ι ⊓
     centralizer ((zpowers u' : Subgroup ↥(J ⊔ U)) : Set ↥(J ⊔ U)) with hD₀def
-  have haH : a ∈ J ⊔ U := mem_sup_left (hVJ ha)
+  have haH : a ∈ J ⊔ U := Subgroup.mem_sup_left (hVJ ha)
   have hau : a * u = u * a := mem_centralizer_iff.mp (hUV hu) a ha
   have haD : (⟨a, haH⟩ : ↥(J ⊔ U)) ∈ D₀ := by
-    refine ⟨?_, mem_centralizer_zpowers_iff.mpr (Subtype.ext hau)⟩
+    refine ⟨?_, Walter.J1Props.mem_centralizer_zpowers_iff.mpr (Subtype.ext hau)⟩
     rw [hcore]
     exact hVJ ha
-  have ha2 : orderOf a = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV ha) ha1
+  have ha2 : orderOf a = 2 := orderOf_eq_prime (kleinFour_sq hV ha) ha1
   have ht : orderOf (ψ ⟨⟨a, haH⟩, haD⟩) = 2 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, Subgroup.orderOf_mk]
     exact ha2
   obtain ⟨m, hm, ⟨eC⟩⟩ := CFSG.ABGDGroups.psl2_centralizer_involution_dihedral hq₀ hε hε1 ht
-  have h3 : 3 ≤ Nat.card F₀ := three_le_of_isOddPrimePower hq₀
+  have h3 : 3 ≤ Nat.card F₀ := ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hq₀
   have : NeZero m := ⟨by rintro rfl; rcases hε1 with rfl | rfl <;> omega⟩
-  have hmapψ := CFSG.ABGDGroups.map_inf_centralizer_of_injective ψ.toMonoidHom ψ.injective ⊤
+  have hmapψ := map_inf_centralizer_singleton ψ.toMonoidHom ψ.injective ⊤
     (⟨⟨a, haH⟩, haD⟩ : D₀)
   rw [top_inf_eq, map_top_of_surjective _ ψ.surjective, top_inf_eq] at hmapψ
   have hcard1 : Nat.card ↥(centralizer ({(⟨⟨a, haH⟩, haD⟩ : D₀)} : Set D₀)) = 2 * m := by
@@ -148,7 +140,7 @@ theorem card_inf_centralizer_inf_centralizer_eq
       have hza' : (z : X) * a = a * z := mem_centralizer_singleton_iff.mp hza
       have hzu' : (z : X) * u = u * z := mem_centralizer_singleton_iff.mp hzu
       have hzD : z ∈ D₀ :=
-        ⟨by rw [hcore]; exact hzJ, mem_centralizer_zpowers_iff.mpr (Subtype.ext hzu')⟩
+        ⟨by rw [hcore]; exact hzJ, Walter.J1Props.mem_centralizer_zpowers_iff.mpr (Subtype.ext hzu')⟩
       exact ⟨⟨z, hzD⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext (Subtype.ext hza')), rfl⟩
     · rintro ⟨⟨w, hwD⟩, hwa, rfl⟩
       have hwa' : (⟨w, hwD⟩ : D₀) * ⟨⟨a, haH⟩, haD⟩ = ⟨⟨a, haH⟩, haD⟩ * ⟨w, hwD⟩ :=
@@ -159,7 +151,7 @@ theorem card_inf_centralizer_inf_centralizer_eq
         rw [hcore] at this
         exact this
       have hwu : (w : X) * u = u * w :=
-        congrArg Subtype.val (mem_centralizer_zpowers_iff.mp hwD.2)
+        congrArg Subtype.val (Walter.J1Props.mem_centralizer_zpowers_iff.mp hwD.2)
       show (w : X) ∈ J ⊓ centralizer ({a} : Set X) ⊓ centralizer ({u} : Set X)
       exact ⟨⟨hwJ, mem_centralizer_singleton_iff.mpr hwa''⟩, mem_centralizer_singleton_iff.mpr hwu⟩
   have hcardK : Nat.card ↥(J ⊓ centralizer ({a} : Set X) ⊓ centralizer ({u} : Set X)) = 2 * m := by
@@ -173,25 +165,10 @@ section Configuration
 
 variable {X : Type} [Group X] [Finite X] {J V : Subgroup X}
 
-theorem exists_orderOf_eq_of_isPGroup_ne_bot {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {K : Subgroup G} (hK : IsPGroup p K) (hK1 : K ≠ ⊥) :
-    ∃ x ∈ K, orderOf x = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd : p ∣ Nat.card K := by
-    obtain ⟨n, hn⟩ := hK.exists_card_eq
-    have hn0 : n ≠ 0 := by
-      rintro rfl
-      rw [pow_zero] at hn
-      exact hK1 (Subgroup.card_eq_one.mp hn)
-    rw [hn]
-    exact dvd_pow_self p hn0
-  obtain ⟨⟨x, hx⟩, hxp⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  exact ⟨x, hx, by rwa [Subgroup.orderOf_mk] at hxp⟩
-
 theorem modEq_four_pow {q₀ : ℕ} {ε : ℤ} (hε : (q₀ : ℤ) ≡ ε [ZMOD 4]) (hε1 : ε = 1 ∨ ε = -1)
     {p : ℕ} (hp : Odd p) : ((q₀ ^ p : ℕ) : ℤ) ≡ ε [ZMOD 4] := by
   push_cast
-  rw [← pow_eq_self_of_odd hε1 hp]
+  rw [← eps_pow_of_odd hε1 hp]
   exact hε.pow p
 
 theorem not_dvd_card_inf_centralizer_of_isMaxInvIn
@@ -203,7 +180,7 @@ theorem not_dvd_card_inf_centralizer_of_isMaxInvIn
   intro hpa
   have : Fact p.Prime := ⟨hp⟩
   have hJL : IsL2PGL2OrA7OrV4 J := Or.inl (Or.inr ⟨r, k, inferInstance, hr, hq, ⟨e⟩⟩)
-  have ha2 : orderOf a = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV ha) ha1
+  have ha2 : orderOf a = 2 := orderOf_eq_prime (kleinFour_sq hV ha) ha1
   obtain ⟨W, hWs, hWall⟩ := exists_isSylowOf_inf_centralizer_forall_le hJL hp hp2 (hVJ ha) ha2
   have hW1 : W ≠ ⊥ := by
     intro hW
@@ -235,7 +212,7 @@ theorem not_dvd_card_inf_centralizer_of_isMaxInvIn
     calc x * a * x⁻¹ = a * x * x⁻¹ := by rw [← h]
       _ = a := by group)
   have hVW : V ≤ normalizer (W : Set X) := fun v hv => hconj v (le_normalizer (hVJ hv)) (by
-    rw [mul_comm_of_mem_kleinFour hV hv ha]
+    rw [kleinFour_mul_comm hV hv ha]
     group)
   have hVP : V ≤ normalizer (P : Set X) := fun v hv =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx =>
@@ -251,7 +228,7 @@ theorem not_dvd_card_inf_centralizer_of_isMaxInvIn
   have hPWeq := hmax.2.2.2 (P ⊔ W) hPWle hPWp hVPW le_sup_left
   have hWP : W ≤ P := hPWeq ▸ le_sup_right
   have hPJbot : P ⊓ J = ⊥ := inf_eq_bot_of_odd_of_le_centralizer_kleinFour hr hq e hV hVJ
-    (odd_card_of_isPGroup hp hp2 hP) hPV
+    (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hP) hPV
   apply hW1
   rw [eq_bot_iff, ← hPJbot]
   exact le_inf hWP (hWs.le.trans inf_le_left)
@@ -290,12 +267,12 @@ theorem card_inf_centralizer_eq_mul
   have hεq : (Nat.card (GaloisField r k) : ℤ) ≡ ε [ZMOD 4] := by
     rw [GaloisField.card r k hk, hqq₀]
     exact modEq_four_pow hε hε1 hpodd
-  have ha2 : orderOf a = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV ha) ha1
+  have ha2 : orderOf a = 2 := orderOf_eq_prime (kleinFour_sq hV ha) ha1
   have hC := card_inf_centralizer_of_psl2 hF e hεq hε1 (hVJ ha) ha2
   rw [GaloisField.card r k hk, hqq₀] at hC
   refine ⟨q₀, ε, hqq₀, hε, hε1, hD, ?_, ?_, ?_⟩
-  · exact odd_geom_sum (by exact_mod_cast odd_of_isOddPrimePower hq₀) hε1 hpodd
-  · exact one_lt_geom_sum (by exact_mod_cast three_le_of_isOddPrimePower hq₀) hε1 hpodd hp3
+  · exact odd_geom_sum (by exact_mod_cast GH74.GLS.IVK.odd_of_isOddPrimePower hq₀) hε1 hpodd
+  · exact one_lt_geom_sum (by exact_mod_cast ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hq₀) hε1 hpodd hp3
   · rw [hC, hD, geom_sum_mul_sub_eq hε1 hpodd]
     push_cast
     ring
@@ -311,10 +288,10 @@ theorem exists_isSylowOf_inf_centralizer_eq_bot
       IsSylowOf t T (J ⊓ centralizer ({a} : Set X)) ∧ T ≠ ⊥ ∧
       normalizer (J : Set X) ⊓ centralizer ({a} : Set X) ≤ normalizer (T : Set X) ∧
       P ⊓ centralizer (T : Set X) = ⊥ := by
-  have hPodd := odd_card_of_isPGroup hp hp2 hP
+  have hPodd := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hP
   have hJL : IsL2PGL2OrA7OrV4 J := Or.inl (Or.inr ⟨r, k, inferInstance, hr, hq, ⟨e⟩⟩)
-  have ha2 : orderOf a = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV ha) ha1
-  obtain ⟨u, hu, hup⟩ := exists_orderOf_eq_of_isPGroup_ne_bot hp hP hP1
+  have ha2 : orderOf a = 2 := orderOf_eq_prime (kleinFour_sq hV ha) ha1
+  obtain ⟨u, hu, hup⟩ := CFSG.exists_orderOf_eq_prime hp hP hP1
   obtain ⟨q₀, ε, hqq₀, hε, hε1, hD, hσodd, hσ1, hn⟩ :=
     card_inf_centralizer_eq_mul hr hq e hV hVJ hPJ hPodd hPV hfaith hu hp hp2 hup ha ha1
   set σ := ∑ i ∈ range p, (q₀ : ℤ) ^ i * ε ^ (p - 1 - i) with hσdef
@@ -363,7 +340,7 @@ theorem exists_isSylowOf_inf_centralizer_eq_bot
         _ = a * (g * z * g⁻¹) := by rw [hga']
     exact hTall _ hle (hTs.isPGroup.map _) ⟨y, hy, rfl⟩
   · by_contra hne
-    obtain ⟨w, ⟨hwP, hwT⟩, hwp⟩ := exists_orderOf_eq_of_isPGroup_ne_bot hp
+    obtain ⟨w, ⟨hwP, hwT⟩, hwp⟩ := CFSG.exists_orderOf_eq_prime hp
       (hP.to_le inf_le_left) hne
     obtain ⟨q₁, ε₁, hqq₁, hε₁, hε₁1, hD₁, -, -, -⟩ :=
       card_inf_centralizer_eq_mul hr hq e hV hVJ hPJ hPodd hPV hfaith hwP hp hp2 hwp ha ha1
@@ -394,11 +371,11 @@ theorem inf_centralizer_eq_bot_of_isMaxInvIn
     (hfaith : (J ⊔ U) ⊓ centralizer (J : Set X) = ⊥) {W : Subgroup X} (hW : IsMaxInvIn p V J W)
     (hW1 : W ≠ ⊥) : U ⊓ centralizer (W : Set X) = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hUodd := odd_card_of_isPGroup hp hp2 hU
+  have hUodd := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hU
   have hJL : IsL2PGL2OrA7OrV4 J := Or.inl (Or.inr ⟨r, k, inferInstance, hr, hq, ⟨e⟩⟩)
   obtain ⟨a, ha, ha1, hWs, -⟩ := exists_isSylowOf_of_isMaxInvIn hJL hV hVJ hp hp2 hW
   by_contra hne
-  obtain ⟨w, ⟨hwU, hwW⟩, hwp⟩ := exists_orderOf_eq_of_isPGroup_ne_bot hp (hU.to_le inf_le_left) hne
+  obtain ⟨w, ⟨hwU, hwW⟩, hwp⟩ := CFSG.exists_orderOf_eq_prime hp (hU.to_le inf_le_left) hne
   obtain ⟨q₀, ε, -, -, -, hD, -, -, hn⟩ :=
     card_inf_centralizer_eq_mul hr hq e hV hVJ hUJ hUodd hUV hfaith hwU hp hp2 hwp ha ha1
   set n := Nat.card ↥(J ⊓ centralizer ({a} : Set X)) with hndef

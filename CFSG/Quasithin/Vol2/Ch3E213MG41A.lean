@@ -11,51 +11,16 @@ open CFSG.ClassicalGroups.Alternating (symplecticTransvection symplecticTransvec
 
 variable {k : Type} [Field k]
 
-theorem act_add (g : antiSp k) (u v : Fin 4 → k) : natAct g (u + v) = natAct g u + natAct g v :=
-  Matrix.mulVec_add _ _ _
-
-theorem act_smul (g : antiSp k) (r : k) (v : Fin 4 → k) : natAct g (r • v) = r • natAct g v :=
-  Matrix.mulVec_smul _ _ _
-
 theorem act_zero (g : antiSp k) : natAct g 0 = 0 :=
   Matrix.mulVec_zero _
 
-theorem act_act_inv (g : antiSp k) (x : Fin 4 → k) : natAct g (natAct g⁻¹ x) = x := by
-  rw [← natAct_mul, mul_inv_cancel, natAct_one]
-
-theorem act_inv_act (g : antiSp k) (x : Fin 4 → k) : natAct g⁻¹ (natAct g x) = x := by
-  rw [← natAct_mul, inv_mul_cancel, natAct_one]
-
 theorem act_injective (g : antiSp k) : Function.Injective (natAct g) := fun x y h => by
   rw [← act_inv_act g x, h, act_inv_act]
-
-theorem natLin_apply' (g : antiSp k) (x : Fin 4 → k) : natLin g x = natAct g x :=
-  Matrix.toLin'_apply _ _
-
-theorem act_single_apply (g : antiSp k) (i j : Fin 4) :
-    natAct g (Pi.single j 1) i = glMat (g : GL (Fin 4) k) i j := by
-  simp [natAct]
 
 theorem ext_act {g h : antiSp k} (H : ∀ x, natAct g x = natAct h x) : g = h := by
   apply antiSp_ext
   ext i j
   rw [← act_single_apply, ← act_single_apply, H]
-
-theorem bil_apply (x y : Fin 4 → k) :
-    spBil x y = x 0 * y 3 + x 1 * y 2 + x 2 * y 1 + x 3 * y 0 :=
-  minorForm_apply x y
-
-theorem bil_symm (x y : Fin 4 → k) : spBil x y = spBil y x := by
-  rw [bil_apply, bil_apply]
-  ring
-
-theorem bil_act (g : antiSp k) (x y : Fin 4 → k) :
-    spBil (natAct g x) (natAct g y) = spBil x y := by
-  have hJ : (glMat (g : GL (Fin 4) k)).transpose * minorJ k * glMat (g : GL (Fin 4) k) =
-      minorJ k := mem_antiSp.mp g.2
-  simp only [spBil, natAct, Matrix.toBilin'_apply']
-  rw [← Matrix.vecMul_transpose _ x, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-    Matrix.mulVec_mulVec, hJ]
 
 theorem bil_act_inv (g : antiSp k) (x y : Fin 4 → k) :
     spBil (natAct g⁻¹ x) y = spBil x (natAct g y) := by
@@ -80,15 +45,12 @@ theorem eq_zero_of_bil_eq_zero {v : Fin 4 → k} (h : ∀ x, spBil x v = 0) : v 
 
 theorem toLin'_sub_one_apply (g : antiSp k) (x : Fin 4 → k) :
     Matrix.toLin' (glMat (g : GL (Fin 4) k) - 1) x = natAct g x - x := by
-  rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
   rfl
 
 section CharTwo
 
 variable [CharP k 2]
-
-theorem bil_self (x : Fin 4 → k) : spBil x x = 0 :=
-  minorForm_isAlt x
 
 theorem bil_add_smul_self (x v : Fin 4 → k) (r : k) : spBil (x + r • v) v = spBil x v := by
   rw [LinearMap.map_add₂, LinearMap.map_smul₂, bil_self, smul_zero, add_zero]

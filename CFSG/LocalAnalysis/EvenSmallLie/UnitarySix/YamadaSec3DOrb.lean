@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3YFacts
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DHyp2
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DHyp4
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -420,7 +421,7 @@ theorem d_card_sing : {S : Set G | ∃ a ∈ (sec3DData e t).A₁, a * a = 1 ∧
     by_contra hne
     have hne' : i.val ≠ j.val := fun h => hne (Fin.ext h)
     obtain ⟨h1, h2⟩ := sing_spec.2.1 i.val i.2 j.val j.2 hne'
-    rcases Yamada.eq_one_or_eq_of_mem_zpowers hz2 hij with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hij with h | h
     · rw [inv_mul_eq_one] at h
       exact h1 (gw_injective (hlt i) (hlt j) h)
     · have e1 : gw e singReps[j] = gw e singReps[i] * gw e [14] := by

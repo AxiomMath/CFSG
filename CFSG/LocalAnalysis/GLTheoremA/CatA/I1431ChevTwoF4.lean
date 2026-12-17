@@ -24,7 +24,7 @@ theorem card_ne_of_f42CompType {Q : Type} [Group Q] (h : F42CompType Q) :
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (le_refl 1) (by rw [hF]; norm_num)
-  have hZ := CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two (K := F) 3
+  have hZ := RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) 3
   rw [Nat.card_congr e.toEquiv, hZ,
     show Nat.card (StatedSp 3 F ⧸ (⊥ : Subgroup (StatedSp 3 F))) = Nat.card (StatedSp 3 F) from
       Nat.card_congr QuotientGroup.quotientBot.toEquiv,
@@ -41,7 +41,7 @@ theorem nonempty_centerQuot_equiv_psimple {S : Type} [Group S] [Finite S] {J : S
     exact ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
   have hker : (QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)).ker ≤ Subgroup.center ↥J := by
     rw [QuotientGroup.ker_mk']
-    rcases normal_le_center_or_eq_top' hq (GLAPPrimeCore 3 ↥J) with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (GLAPPrimeCore 3 ↥J) with h | h
     · exact h
     · exfalso
       obtain ⟨a, b, hab⟩ := hPn
@@ -79,7 +79,7 @@ theorem u42FieldTwoAt_F4 : U42FieldTwoAt fun d => ∃ q, d = .F4 q := by
     CompShape.of_congr isoInvariant_f42CompType e' (compShape_F4_two hK _ hpow hne)
   have hlay := hsh.layer _ hJ.1 (glaPComponent_perfect hJ)
   have hJc := (glaPComponent_isComponent_of_le_layer hJ hlay).1
-  have h25920 : Nat.card (PSimple 3 J) = 25920 := I1431Z.card_eq_of_u4two hT
+  have h25920 : Nat.card (PSimple 3 J) = 25920 := CatB.U48.card_of_isU4two hT
   have : Nontrivial (PSimple 3 J) := by
     rw [← Finite.one_lt_card_iff_nontrivial, h25920]
     norm_num

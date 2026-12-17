@@ -68,7 +68,7 @@ theorem mem_of_maximal {n : ℕ} {X : Subgroup (Perm (Fin n))}
   have hτA : τ ∈ alternatingGroup (Fin n) := mem_alternatingGroup_of_pow_three hτ3
   have hY : X ⊔ Subgroup.zpowers τ = X := by
     refine hmax _ (sup_le hX (Subgroup.zpowers_le.2 hτA)) ?_ le_sup_left
-    refine hXel.sup_of_commute (isElemAbelian_zpowers hτ3) fun a ha b hb => ?_
+    refine hXel.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hτ3) fun a ha b hb => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (show Commute a τ from hc a ha) k).eq
   rw [← hY]
@@ -170,13 +170,13 @@ theorem permA {n r m : ℕ} (hr : 2 ≤ r) (hm : 0 < m) (hn : n = m * 3 ^ r + 4)
   have hσ3c : σ.IsThreeCycle := by
     have hprime : (orderOf σ).Prime := by rw [hσord]; exact Nat.prime_three
     obtain ⟨k, hk⟩ := Perm.cycleType_prime_order hprime
-    have hsupp : σ.support.card ≤ 4 := by
-      calc σ.support.card = (σ.support : Set (Fin n)).ncard := (Set.ncard_coe_finset _).symm
+    have hsupp : σ.supportFinset.card ≤ 4 := by
+      calc σ.supportFinset.card = (σ.supportFinset : Set (Fin n)).ncard := (Set.ncard_coe_finset _).symm
         _ ≤ Ω₀.ncard := Set.ncard_le_ncard (fun j hj => by
             by_contra h
-            exact (Perm.mem_support.1 (Finset.mem_coe.1 hj)) (hσfix j h)) (Set.toFinite _)
+            exact (Perm.mem_supportFinset_iff.1 (Finset.mem_coe.1 hj)) (hσfix j h)) (Set.toFinite _)
         _ = 4 := hΩ₀
-    have hcard : σ.support.card = σ.cycleType.sum := (Perm.sum_cycleType σ).symm
+    have hcard : σ.supportFinset.card = σ.cycleType.sum := (Perm.sum_cycleType σ).symm
     rw [hk, hσord, Multiset.sum_replicate, smul_eq_mul] at hcard
     have hk0 : k = 0 := by omega
     subst hk0

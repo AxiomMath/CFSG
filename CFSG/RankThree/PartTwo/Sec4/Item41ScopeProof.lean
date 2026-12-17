@@ -6,6 +6,11 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndMain
 import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -29,8 +34,8 @@ theorem not_mem_center_of_orderOf_eq_three {G : Type} [Group G] [Finite G]
     (g : G ⧸ oddCore G) ∉ center (G ⧸ oddCore G) := by
   intro hc
   have hZ2 : IsPGroup 2 (center (G ⧸ oddCore G)) :=
-    isPGroup_two_center_of_oddCore_eq_bot
-      (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot G)
+    QuasithinUnique.isPGroup_two_center_of_oddCore_eq_bot
+      (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot G)
   obtain ⟨k, hk⟩ := hZ2 ⟨(g : G ⧸ oddCore G), hc⟩
   have h1 : (g : G ⧸ oddCore G) ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
@@ -94,13 +99,13 @@ theorem star_of_central_involution_narrow41 (h3 : Item4_1PRankLargePrime) {G : T
   have : IsSimpleGroup ((G ⧸ oddCore G) ⧸ center (G ⧸ oddCore G)) := hq.2.1
   have hSq : IsQuasisimple ((G ⧸ oddCore G) ⧸ center (G ⧸ oddCore G)) :=
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hq.2.2).1
-  have hlayer := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple
+  have hlayer := WholeGroup.layer_eq_top_of_isQuasisimple
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hSq)
   have hSrank : ∀ q : ℕ, q.Prime → CFSG.pRank q ((G ⧸ oddCore G) ⧸ center (G ⧸ oddCore G)) =
       CFSG.Open.pRank q (⊤ : Subgroup ((⊤ : Subgroup H) ⧸ φ.ker.subgroupOf ⊤)) := by
     intro q hq'
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
-    exact (pRank_congr_mulEquiv hq'.one_lt e).symm
+    exact (ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hq'.one_lt e).symm
   have hHrank : ∀ q : ℕ, q.Prime → q ≠ 2 → CFSG.Open.pRank q (⊤ : Subgroup H) ≤ localRank q G :=
     fun q hq' hq2 => by
       rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
@@ -126,7 +131,7 @@ theorem star_of_central_involution_narrow41 (h3 : Item4_1PRankLargePrime) {G : T
         have hmem : φ (x : H) = 1 := x.2
         exact (QuotientGroup.eq_one_iff (((x : H) : G) : G ⧸ oddCore G)).mp hmem
       exact not_mem_center_of_orderOf_eq_three hO hxo hxc
-    rw [← pRank_congr_mulEquiv (p := 3) (by norm_num)
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv (p := 3) (by norm_num)
         (QuotientGroup.quotientKerEquivOfSurjective φ hφ),
       CFSG.GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd Nat.prime_three _ hker,
       CFSG.SectionRank.pRank_eq_open_pRank_top]
@@ -141,12 +146,12 @@ theorem quasisimpleCensus_of_narrow41 (h1 : Item4_1LargePrime) (h2 : Item4_1Thre
   have hX : SectionFourHyp (G ⧸ oddCore G) :=
     Item41Narrow.sectionFourHyp_quotient h1 hG (oddCore G) hO hq
   have hZ2 : IsPGroup 2 (center (G ⧸ oddCore G)) :=
-    isPGroup_two_center_of_oddCore_eq_bot (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot G)
+    QuasithinUnique.isPGroup_two_center_of_oddCore_eq_bot (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot G)
   have hZnt : Nontrivial (center (G ⧸ oddCore G)) :=
     ⟨⟨⟨z, hz⟩, 1, fun h => hz1 (congrArg Subtype.val h)⟩⟩
   have hm2 : CFSG.pRank 2 (G ⧸ oddCore G) = 3 := by
     rw [CFSG.GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd Nat.prime_two _
-      (fun hd => (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore G))
+      (fun hd => (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G))
         (even_iff_two_dvd.mpr hd)), CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact hm3
   obtain ⟨hstar, hstar3⟩ := star_of_central_involution_narrow41 h3 hG hO hq hz hz1 hz2

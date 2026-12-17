@@ -68,12 +68,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -120,7 +118,13 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.W2Lemma26A
-public import Certificates.Certificate7233Base
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.E2TwoProofY
 
 public section
 
@@ -295,23 +299,10 @@ open ChE CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
         IsElemAbelianOfRank p 2 (twoResidual (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H))) ∨
         IsPOnePlusTwo p (twoResidual (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H))))
 
-private theorem e21_map_pCoreOf_subgroupOf {Γ : Type} [Group Γ] {H K : Subgroup Γ} (hKH : K ≤ H) :
-    (pCoreOf 2 (K.subgroupOf H)).map H.subtype = pCoreOf 2 K := by
-  let e : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH
-  have h1 := CFSG.pCore_map_iso 2 e
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← h1, Subgroup.map_map]
-  congr 1
-
-private theorem e21_mem_pCoreOf_subgroupOf {Γ : Type} [Group Γ] {H K : Subgroup Γ} (hKH : K ≤ H)
-    (x : ↥H) : x ∈ pCoreOf 2 (K.subgroupOf H) ↔ (x : Γ) ∈ pCoreOf 2 K := by
-  rw [← e21_map_pCoreOf_subgroupOf hKH]
-  exact (Subgroup.mem_map_iff_mem H.subtype_injective).symm
-
 private theorem e21_pCoreOf_le_of_subgroupOf {Γ : Type} [Group Γ] {H M : Subgroup Γ}
     (hMH : M ≤ H) (hle : pCoreOf 2 (M.subgroupOf H) ≤ CFSG.Open.pCore 2 ↥H) :
     pCoreOf 2 M ≤ pCoreOf 2 H := by
-  rw [← e21_map_pCoreOf_subgroupOf hMH]
+  rw [← F6.map_pCoreOf_subgroupOf hMH]
   exact Subgroup.map_mono hle
 
 private theorem e21_hR_transport {Γ : Type} [Group Γ] {H T M : Subgroup Γ}
@@ -333,7 +324,7 @@ private theorem e21_hR_transport {Γ : Type} [Group Γ] {H T M : Subgroup Γ}
   · right
     refine ⟨⟨t, hTH ht⟩, Subgroup.mem_subgroupOf.2 ht, fun j hj => ?_, fun ht' => ?_⟩
     · rw [CFSG.Quasithin.B6.kerIn_subgroupOf_top] at hj ⊢
-      rw [e21_mem_pCoreOf_subgroupOf hKH]
+      rw [L139L42.mem_pCoreOf_subgroupOf_iff hKH]
       have hj' : (j : Γ) ∈ kerIn M H := Subgroup.mem_subgroupOf.1 hj
       simpa using hJ (j : Γ) hj'
     · apply htH
@@ -396,17 +387,10 @@ end E23
     kerIn M H = ⊥ → V ≠ ⊥ → IsElemAbelian 2 V → V ≤ T → T ≤ Subgroup.normalizer (V : Set Γ) →
     V ≤ pCoreOf 2 M → ¬ IsL33Exception H V → ∃ I : Subgroup Γ, IsInIHTV H T M V I
 
-private theorem e27_nParam_star_of_kerIn_eq_bot {Γ : Type} [Group Γ] [Finite Γ] {M H : Subgroup Γ}
-    (hJ : kerIn M H = ⊥) : E1.nParam (⊤ : Subgroup (E2.StarQuot M H)) = E1.nParam H := by
-  have h0 : (kerIn M H).subgroupOf H = ⊥ := by rw [hJ]; simp
-  rw [E1.Eleven.nParam_top_mulEquiv
-      ((QuotientGroup.quotientMulEquivOfEq h0).trans (QuotientGroup.quotientBot (G := ↥H))),
-    ← E1.nParam_subgroupOf H]
-
 private theorem e27_isInIHTV_of_isInIHTVC {Γ : Type} [Group Γ] [Finite Γ] {H T M V I : Subgroup Γ}
     (hJ : kerIn M H = ⊥) (h : ASInputs.IsInIHTVC H T M V I) : IsInIHTV H T M V I := by
   obtain ⟨h1, ⟨g, hg, hgen⟩, h3, h4, k, hk, hc⟩ := h
-  refine ⟨h1, ⟨g⁻¹, I.inv_mem hg, ?_⟩, h3, h4, k, e27_nParam_star_of_kerIn_eq_bot hJ ▸ hk, hc⟩
+  refine ⟨h1, ⟨g⁻¹, I.inv_mem hg, ?_⟩, h3, h4, k, E2.nParam_star_of_kerIn_eq_bot hJ ▸ hk, hc⟩
   have e : B6.conjSub g V = conjSubgroup V g⁻¹ := by
     ext x
     rw [B6.mem_conjSub, mem_conjSubgroup_iff, inv_inv]
@@ -656,14 +640,6 @@ section E216
 open scoped IsMulCommutative
 open CFSG.LocalAnalysis.GorensteinLyons (J_inl_inl J_inr_inr J_inl_inr J_inr_inl)
 
-private theorem e216_q8_center : ∀ u : QuaternionGroup 2,
-    (∀ v : QuaternionGroup 2, v * u = u * v) → u = 1 ∨ u = QuaternionGroup.a 2 := by
-  decide
-
-private theorem e216_d8_center : ∀ u : DihedralGroup 4,
-    (∀ v : DihedralGroup 4, v * u = u * v) → u = 1 ∨ u = DihedralGroup.r 2 := by
-  decide
-
 private theorem e216_comm_closure {Γ : Type} [Group Γ] {x y z : Γ} (hxz : x * z = z * x)
     (hyz : y * z = z * y) : ∀ g ∈ Subgroup.closure ({x, y} : Set Γ), g * z = z * g := by
   have h : Subgroup.closure ({x, y} : Set Γ) ≤ Subgroup.centralizer ({z} : Set Γ) := by
@@ -721,17 +697,11 @@ private theorem e216_centerOf_of_equiv {Γ G : Type} [Group Γ] [Group G] {S : S
   · intro hg
     exact (Subgroup.zpowers_le.mpr hzmem) hg
 
-private theorem e216_sq_eq_one {Γ : Type} [Group Γ] {z : Γ} (hz2 : orderOf z = 2) : z ^ 2 = 1 := by
-  rw [← hz2]; exact pow_orderOf_eq_one z
-
-private theorem e216_ne_one {Γ : Type} [Group Γ] {z : Γ} (hz2 : orderOf z = 2) : z ≠ 1 := by
-  intro h; rw [h, orderOf_one] at hz2; exact absurd hz2 (by norm_num)
-
 private theorem e216_dih_aux {Γ : Type} [Group Γ] [Finite Γ] {x y z : Γ} (hz2 : orderOf z = 2)
     (hcomm : ⁅x, y⁆ = z) (hx : x ^ 2 = 1) (hy : y ^ 2 = z) :
     Nonempty (↥(Subgroup.closure ({x, y} : Set Γ)) ≃* DihedralGroup 4) := by
-  have hz1 : z ≠ 1 := e216_ne_one hz2
-  have hzz : z ^ 2 = 1 := e216_sq_eq_one hz2
+  have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one hz2
+  have hzz : z ^ 2 = 1 := OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz2
   have h0 : x * y * x⁻¹ = z * y := by
     rw [← hcomm, commutatorElement_def]; group
   have hrel : x * y * x⁻¹ = y⁻¹ := by
@@ -759,7 +729,7 @@ private theorem e216_dih_aux {Γ : Type} [Group Γ] [Finite Γ] {x y z : Γ} (hz
 private theorem e216_dih_one {Γ : Type} [Group Γ] [Finite Γ] {x y z : Γ} (hz2 : orderOf z = 2)
     (hcomm : ⁅x, y⁆ = z) (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) :
     Nonempty (↥(Subgroup.closure ({x, y} : Set Γ)) ≃* DihedralGroup 4) := by
-  have hz1 : z ≠ 1 := e216_ne_one hz2
+  have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one hz2
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← sq, hx])
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq, hy])
   have hxyz : (x * y) ^ 2 = z := by
@@ -781,7 +751,7 @@ private theorem e216_dih_one {Γ : Type} [Group Γ] [Finite Γ] {x y z : Γ} (hz
   have hord : orderOf (x * y) = 4 := by
     have h4 : orderOf (x * y) = 2 ^ (1 + 1) := orderOf_eq_prime_pow (p := 2) (n := 1) (by
         rw [pow_one, hxyz]; exact hz1) (by
-        rw [show 2 ^ (1 + 1) = 2 * 2 from rfl, pow_mul, hxyz, e216_sq_eq_one hz2])
+        rw [show 2 ^ (1 + 1) = 2 * 2 from rfl, pow_mul, hxyz, OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz2])
     rw [h4]; norm_num
   obtain ⟨e⟩ := CFSG.RankThree.Literature.nonempty_closure_mulEquiv_dihedralGroup
     (ρ := x * y) (σ := x) hx hrel hsn
@@ -812,8 +782,8 @@ private theorem e216_pair {Γ : Type} [Group Γ] [Finite Γ] {x y z : Γ} (hz2 :
     (¬ (x ^ 2 = z ∧ y ^ 2 = z) ∧
         Nonempty (↥(Subgroup.closure ({x, y} : Set Γ)) ≃* DihedralGroup 4) ∧
         CFSG.Quasithin.centerOf (Subgroup.closure ({x, y} : Set Γ)) = Subgroup.zpowers z) := by
-  have hz1 : z ≠ 1 := e216_ne_one hz2
-  have hzz : z * z = 1 := by rw [← sq]; exact e216_sq_eq_one hz2
+  have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one hz2
+  have hzz : z * z = 1 := by rw [← sq]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz2
   have hcS : ∀ g ∈ Subgroup.closure ({x, y} : Set Γ), g * z = z * g :=
     e216_comm_closure hxz hyz
   have hzS : z ∈ Subgroup.closure ({x, y} : Set Γ) := by
@@ -828,11 +798,11 @@ private theorem e216_pair {Γ : Type} [Group Γ] [Finite Γ] {x y z : Γ} (hz2 :
     have hyy : y * y = z := by rw [← sq]; exact hy
     obtain ⟨e⟩ := CFSG.Quasithin.H13.Q8Pow.nonempty_closure_mulEquiv_q8 hxx hyy hz1 hzz hcomm
     exact Or.inl ⟨hx, hy, ⟨e⟩, e216_centerOf_of_equiv hzS hz1 hcS e
-      (fun u hu => e216_q8_center u hu)⟩
+      (fun u hu => q8_center u hu)⟩
   · have hD : ∀ e : ↥(Subgroup.closure ({x, y} : Set Γ)) ≃* DihedralGroup 4,
         CFSG.Quasithin.centerOf (Subgroup.closure ({x, y} : Set Γ)) = Subgroup.zpowers z := by
       intro e
-      exact e216_centerOf_of_equiv hzS hz1 hcS e (fun u hu => e216_d8_center u hu)
+      exact e216_centerOf_of_equiv hzS hz1 hcS e (fun u hu => dihedral_center u hu)
     refine Or.inr ⟨hQ, ?_⟩
     rcases hx2 with hx | hx <;> rcases hy2 with hy | hy
     · obtain ⟨e⟩ := e216_dih_one hz2 hcomm hx hy
@@ -847,14 +817,6 @@ private theorem e216_pair {Γ : Type} [Group Γ] [Finite Γ] {x y z : Γ} (hz2 :
       rw [hS] at e0
       exact ⟨⟨e0⟩, hD (Classical.choice ⟨e0⟩)⟩
     · exact absurd ⟨hx, hy⟩ hQ
-
-private theorem e216_mem_zpowers_two {Γ : Type} [Group Γ] {z g : Γ} (hz2 : orderOf z = 2)
-    (hg : g ∈ Subgroup.zpowers z) : g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h2 : (k % ((orderOf z : ℕ) : ℤ)) = k % 2 := by rw [hz2]; norm_num
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [← zpow_mod_orderOf, h2, h, zpow_zero]
-  · right; rw [← zpow_mod_orderOf, h2, h, zpow_one]
 
 private theorem e216_comm_closure_gen {Γ : Type} [Group Γ] {x : Γ} {S : Set Γ}
     (hS : ∀ s ∈ S, s * x = x * s) : ∀ h ∈ Subgroup.closure S, h * x = x * h := by
@@ -987,7 +949,7 @@ private theorem e216_commPair {Γ : Type} [Group Γ] [Finite Γ] {X : Subgroup �
       have := Subgroup.commutator_mem_commutator a.2 b.2
       rw [hcomm, hfr, hZ] at this
       exact this
-    rcases e216_mem_zpowers_two hz2 hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 hmem with h | h
     · left
       apply Subtype.ext
       simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] at h ⊢
@@ -1052,7 +1014,7 @@ private theorem e216_main {Γ : Type} [Group Γ] [Finite Γ] {X : Subgroup Γ} (
     rw [hZ, ← hc] at h2'
     exact ⟨h1, h2'⟩
   have hpair := fun i => e216_pair hz2 (hxz i) (hyz i) (hAC_same i)
-    (e216_mem_zpowers_two hz2 (hsq i).1) (e216_mem_zpowers_two hz2 (hsq i).2)
+    (eq_one_or_eq_of_mem_zpowers_two hz2 (hsq i).1) (eq_one_or_eq_of_mem_zpowers_two hz2 (hsq i).2)
   have hm : m ≠ 0 := by
     rintro rfl
     have hcen : ∀ g : X, g ∈ Subgroup.center X := fun g => by
@@ -1094,7 +1056,7 @@ private theorem e216_main {Γ : Type} [Group Γ] [Finite Γ] {X : Subgroup Γ} (
         intro g hg
         have hg' := e216_center_mem g hg
         rw [hZ] at hg'
-        rcases e216_mem_zpowers_two hz2 hg' with h | h
+        rcases eq_one_or_eq_of_mem_zpowers_two hz2 hg' with h | h
         · have : g = 1 := Subtype.ext h
           rw [this]; exact Y.one_mem
         · have : g = ⟨z, hzX⟩ := Subtype.ext h

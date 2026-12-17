@@ -2,19 +2,20 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3L42L5Fix
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
 namespace CFSG.Quasithin.L139L42
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-open CFSG.QuasithinUnique.Vol2Native.A312L (stabilizer_entries
-  mem_stabilizer_flagSpace_of_entries eq_zero_or_eq_one_of_card_two)
+open CFSG.QuasithinUnique.Vol2Native.A312L (stabilizer_entries mem_stabilizer_flagSpace_of_entries)
 
 variable {F : Type*} [Field F] [Finite F]
 
 theorem ringEquiv_apply_of_card_two (hF : Nat.card F = 2) (σ : F ≃+* F) (c : F) : σ c = c := by
-  rcases eq_zero_or_eq_one_of_card_two hF c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_natCard_two hF c with rfl | rfl
   · exact map_zero σ
   · exact map_one σ
 
@@ -22,7 +23,7 @@ theorem det_eq_one_of_card_two (hF : Nat.card F = 2) (A : GL (Fin 5) F) :
     (A : Matrix (Fin 5) (Fin 5) F).det = 1 := by
   have hne : (A : Matrix (Fin 5) (Fin 5) F).det ≠ 0 :=
     ((Matrix.isUnit_iff_isUnit_det (A : Matrix (Fin 5) (Fin 5) F)).mp A.isUnit).ne_zero
-  exact (eq_zero_or_eq_one_of_card_two hF _).resolve_left hne
+  exact (eq_zero_or_eq_one_of_natCard_two hF _).resolve_left hne
 
 @[expose] noncomputable def toSL (hF : Nat.card F = 2) (A : GL (Fin 5) F) :
     SpecialLinearGroup (Fin 5) F :=
@@ -112,7 +113,7 @@ theorem exists_conj_of_preserves (hF : Nat.card F = 2) {i : ℕ} (hi : i = 1 ∨
         have := congrFun h1 0
         simp at this
       have hw00 : w 0 = 1 := by
-        rcases eq_zero_or_eq_one_of_card_two hF (w 0) with h | h
+        rcases eq_zero_or_eq_one_of_natCard_two hF (w 0) with h | h
         · exact absurd (funext fun k => by
             by_cases hk : k = 0
             · rw [hk, h]; rfl
@@ -149,7 +150,7 @@ theorem exists_conj_of_preserves (hF : Nat.card F = 2) {i : ℕ} (hi : i = 1 ∨
         have := congrFun this 4
         simp at this
       have hu44 : u 4 = 1 := by
-        rcases eq_zero_or_eq_one_of_card_two hF (u 4) with h | h
+        rcases eq_zero_or_eq_one_of_natCard_two hF (u 4) with h | h
         · exact absurd (funext fun k => by
             by_cases hk : k = 4
             · rw [hk, h]; rfl

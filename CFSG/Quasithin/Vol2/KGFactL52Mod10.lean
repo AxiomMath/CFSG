@@ -8,6 +8,7 @@ import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Adapters.StatedSLTwoField
 
 public section
 
@@ -284,10 +285,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff x).symm
-
 @[expose] noncomputable def conjL {L : Subgroup G} {t : G}
     (ht : t ∈ Subgroup.normalizer (L : Set G)) : ↥L ≃* ↥L where
   toFun x := ⟨t * x * t⁻¹, (Subgroup.mem_normalizer_iff.mp ht x).mp x.2⟩
@@ -322,11 +319,11 @@ theorem j4L5BlockInner_of_noConj {L V : Subgroup G} (hPSL : IsPSL 5 2 1 (ModO2 L
     rw [← Units.val_eq_one, hρL_coe, eMat_eq_one_iff, hvV, ← hC]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
   have hker : CFSG.pCore 2 ↥L ≤ ρL.ker := fun x hx =>
-    (hρL_one x).mpr ((mem_pCore_iff_mem_pCoreOf x).mp hx)
+    (hρL_one x).mpr ((szN4_mem_pCore_iff x).mp hx)
   set ρbar : ModO2 L →* GL (Fin 10) (ZMod 2) := QuotientGroup.lift (CFSG.pCore 2 ↥L) ρL hker
     with hρbar
   have hρbar_mk : ∀ x : ↥L, ρbar (x : ModO2 L) = ρL x := fun x => QuotientGroup.lift_mk _ _ _
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two hPSL
+  obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hPSL
   set ρ : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2) →* GL (Fin 10) (ZMod 2) :=
     ρbar.comp e.symm.toMonoidHom with hρ
   have hρ_apply : ∀ x, ρ x = ρbar (e.symm x) := fun x => rfl
@@ -402,7 +399,7 @@ theorem j4L5BlockInner_of_noConj {L V : Subgroup G} (hPSL : IsPSL 5 2 1 (ModO2 L
   have h2 : (conjL htL y' * (⟨y, hy⟩ : ↥L)⁻¹ : ↥L) ∈ CFSG.pCore 2 ↥L := by
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, h1, QuotientGroup.mk_inv,
       mul_inv_cancel]
-  rw [mem_pCore_iff_mem_pCoreOf] at h2
+  rw [szN4_mem_pCore_iff] at h2
   convert h2 using 1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_conjL, hy']
   group

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221Y1
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221Y0Eq
 public import CFSG.Quasithin.EmptyFaithful.S14117Star
 public import CFSG.Quasithin.EmptyFaithful.S152Y02
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -16,18 +18,6 @@ open CFSG.Quasithin.S15223
 variable {G : Type} [Group G] [Finite G]
 
 section Generic
-
-theorem inf_eq_bot_of_card_three {K : Type*} [Group K] {A B : Subgroup K} (hA : Nat.card A = 3)
-    (hB : Nat.card B = 3) (hne : A ≠ B) : A ⊓ B = ⊥ := by
-  have : Finite A := Nat.finite_of_card_ne_zero (by omega)
-  have : Finite B := Nat.finite_of_card_ne_zero (by omega)
-  by_contra hbot
-  have hd : Nat.card ↥(A ⊓ B) ∣ 3 := hA ▸ Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
-  · exact hbot (Subgroup.card_eq_one.mp h1)
-  · have e1 : A ⊓ B = A := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h3, hA])
-    have e2 : A ⊓ B = B := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h3, hB])
-    exact hne (e1.symm.trans e2)
 
 theorem card_sup_eq_nine {K : Type*} [Group K] {A B E : Subgroup K} (hA : Nat.card A = 3)
     (hB : Nat.card B = 3) (hE : Nat.card E = 9) (hAE : A ≤ E) (hBE : B ≤ E) (hne : A ≠ B) :
@@ -88,11 +78,11 @@ theorem exists_sylow_three_of_card_nine {V X : Subgroup G}
   · obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
     have h1 := Subgroup.relIndex_mul_card (X ⊓ Subgroup.centralizer (V : Set G)) X
     rw [inf_of_le_left (inf_le_left : X ⊓ Subgroup.centralizer (V : Set G) ≤ X),
-      ← card_autOn_eq_relIndex hXV, h9, hk] at h1
+      ← AutOn.card_autOn_eq_relIndex hXV, h9, hk] at h1
     have hfac : (Nat.card X).factorization 3 = 2 := by
       rw [← h1, Nat.factorization_mul (by norm_num) (by positivity)]
       have e9 : (9 : ℕ) = 3 ^ 2 := by norm_num
-      rw [e9, Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      rw [e9, add_apply, Nat.Prime.factorization_pow Nat.prime_three,
         Nat.Prime.factorization_pow Nat.prime_two]
       simp
     rw [hD.card_eq, hfac]
@@ -191,13 +181,13 @@ theorem isThreePrimeGroup_of_caseIII (h : S152Y.Data T Mc M) (hs : Setting152 T 
   have hXV : yOf152 T Mc M ⊔ Y₁ ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     sup_le (hYM.trans hMV) (hY₁M.trans hMV)
   have hX9 : Nat.card (autOn (yOf152 T Mc M ⊔ Y₁) (V154 T Mc M)) = 9 := by
-    rw [autOn_sup (hYM.trans hMV) (hY₁M.trans hMV)]
+    rw [H13.S127.Mod.autOn_sup (hYM.trans hMV) (hY₁M.trans hMV)]
     exact card_sup_eq_nine hY3 hY₁card hE9 hE_Y hE₁ hne
   have h2 := isPGroup_two_sup_inf_centralizer hMV hYM hYn hY₁M hYC hY₁C hbot
   obtain ⟨D, hDX, hD3, hD9, hDC⟩ := exists_sylow_three_of_card_nine hXV h2 hX9
   have hDM : D ≤ M := hDX.trans (sup_le hYM hY₁M)
   have hexp : ∀ a ∈ autOn (yOf152 T Mc M ⊔ Y₁) (V154 T Mc M), a ^ 3 = 1 := by
-    rw [autOn_sup (hYM.trans hMV) (hY₁M.trans hMV)]
+    rw [H13.S127.Mod.autOn_sup (hYM.trans hMV) (hY₁M.trans hMV)]
     refine pow_eq_one_of_mem_sup (fun a ha => ?_) (fun b hb => ?_) (fun a ha b hb => ?_)
     · have := pow_card_eq_one' (G := autOn (yOf152 T Mc M) (V154 T Mc M)) (x := ⟨a, ha⟩)
       rw [hY3] at this
@@ -220,7 +210,7 @@ theorem isThreePrimeGroup_of_caseIII (h : S152Y.Data T Mc M) (hs : Setting152 T 
     exact h3
   have hCvN : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf_centralizer' Subgroup.le_normalizer hMV
+    le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer hMV
   refine isThreePrimeGroup_of_sylow inf_le_left hCvN hDM hD3 hD9 hDe ?_ hSyl
   exact le_bot_iff.mp (hDC ▸ inf_le_inf_left D (inf_le_right : M ⊓ Subgroup.centralizer
     (V154 T Mc M : Set G) ≤ Subgroup.centralizer (V154 T Mc M : Set G)))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Harada75Heis
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

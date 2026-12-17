@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Fi24Syl.Defs
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -118,8 +119,8 @@ theorem packL_sound {A : List ℕ} (hA : ∀ x ∈ A, x < 3) :
   rw [hp]
   refine ⟨canon_pk hg (by norm_num), ?_⟩
   funext i j
-  rw [mat7_apply, lane_pk hg' (idx_lt i.isLt j.isLt)]
-  obtain ⟨e1, e2⟩ := dm_eq (d := 7) (i := i.val) j.isLt
+  rw [mat7_apply, lane_pk hg' (lt_mul_of_lt i.isLt j.isLt)]
+  obtain ⟨e1, e2⟩ := Ord.dm_eq (d := 7) (i := i.val) j.isLt
   change ((A.getD (7 * ((7 * i.val + j.val) % 7) + (7 * i.val + j.val) / 7) 0 : ℕ) : ZMod 3) =
     ((A.getD (7 * j.val + i.val) 0 : ℕ) : ZMod 3)
   rw [e1, e2]
@@ -144,8 +145,8 @@ theorem nOf_sound {M : ℕ} (hM : C7 M) : C7 (nOf M) ∧ mat7 (nOf M) = mat7 M -
   refine ⟨canon_pk hg (by norm_num), ?_⟩
   funext i j
   rw [mat7_apply, lane_pk (fun t ht => Nat.lt_of_lt_of_le (hg t ht) (by norm_num))
-    (idx_lt i.isLt j.isLt), Matrix.sub_apply, mat7_apply, Matrix.one_apply]
-  obtain ⟨e1, e2⟩ := dm_eq (d := 7) (i := i.val) j.isLt
+    (lt_mul_of_lt i.isLt j.isLt), Matrix.sub_apply, mat7_apply, Matrix.one_apply]
+  obtain ⟨e1, e2⟩ := Ord.dm_eq (d := 7) (i := i.val) j.isLt
   simp only [hf, e1, e2, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul]
   by_cases h : i = j
   · subst h

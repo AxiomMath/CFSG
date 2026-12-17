@@ -17,6 +17,10 @@ public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.GLS.IVK.L2.Fixed
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 
 public section
 
@@ -167,7 +171,7 @@ theorem mem_zpowers_of_fixes_range (σ : F ≃+* F) (hodd : Odd (orderOf σ))
     have := hβ _ (hmem 0 1 (by decide) a ha)
     rw [hβτ, psl2FieldAut_tvPSL] at this
     exact tvPSL_injective 0 1 (by decide) this
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 (ringEquiv_mem_zpowers_of_fixes σ z.right hfixτ)
+  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 (Solomon.Coordinator.l3bf_mem_zpowers_of_fixes σ z.right hfixτ)
   exact Subgroup.mem_zpowers_iff.2 ⟨n, by rw [hβτ, ← hn, map_zpow]⟩
 
 end Stabilizer
@@ -191,7 +195,7 @@ theorem fieldCoreAt_of_outer {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (hpF : ¬ p 
   let α : D →* (F ≃+* F) :=
     ((SemidirectProduct.rightHom : PGammaL2 F →* (F ≃+* F)).comp Ψ.symm.toMonoidHom).comp
       D.subtype
-  have hle := card_le_mul_card_ker' hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
+  have hle := card_le_mul_card_ker hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
   obtain ⟨y, hyker, hy1⟩ : ∃ y ∈ α.ker, y ≠ 1 := by
     by_contra hno
     push Not at hno
@@ -204,7 +208,7 @@ theorem fieldCoreAt_of_outer {p : ℕ} (hp : p.Prime) (hp5 : 5 < p) (hpF : ¬ p 
   have hy1' : (y : MulAut (PSL2 F)) ≠ 1 := fun h => hy1 (Subtype.ext h)
   have hyin : (y : MulAut (PSL2 F)) ∈ innerAut (PSL2 F) :=
     mem_innerAut_of_right_eq_one hp hp2 hyp (MonoidHom.mem_ker.1 hyker)
-  obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
   obtain ⟨σ, h, hσ, hxh⟩ := exists_outer_data hp hp2 (hD.2 x hxD) hxin
   have hcomm : (y : MulAut (PSL2 F)) * x = x * y :=
     congrArg Subtype.val (hD.1.is_comm.comm y ⟨x, hxD⟩)

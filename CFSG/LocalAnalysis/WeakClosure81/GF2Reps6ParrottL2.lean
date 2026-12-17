@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.D2Offenders
 public import CFSG.Quasithin.Background.FixVLattice
 public import CFSG.Quasithin.Background.InvolutionQuadratic
 public import CFSG.Quasithin.Background.OddCoprimeFixV
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -98,8 +100,8 @@ theorem mem_commV_of_fixed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {t τ : MulAut
       exact mem_zpowers_pow_iff.mpr hτodd
     have hafix : a ∈ fixV (Subgroup.zpowers τ) := by
       rw [← hzp]
-      exact mem_fixV_zpowers_iff.mpr (by simpa [pow_two, MulAut.mul_apply] using h4)
-    have ha1 : a = 1 := hfree a (hAle haA) (mem_fixV_zpowers_iff.mp hafix)
+      exact Quasithin.mem_fixV_zpowers_iff_apply.mpr (by simpa [pow_two, MulAut.mul_apply] using h4)
+    have ha1 : a = 1 := hfree a (hAle haA) (Quasithin.mem_fixV_zpowers_iff_apply.mp hafix)
     rw [Subgroup.mem_bot, ← hxv, ← haeq, ha1, map_one]
   have hAτcard : Nat.card (A.map τ.toMonoidHom) = Nat.card A :=
     Subgroup.card_map_of_injective τ.injective
@@ -149,16 +151,16 @@ theorem commV_le_of_parrott [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L Y : Subgro
       rw [commV, Subgroup.closure_le]
       rintro _ ⟨s, hs, x, rfl⟩
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-      rcases CommVZ4.zpow_eq_one_or_self_of_sq ht n with h | h
+      rcases zpow_sq_eq ht n with h | h
       · rw [h]
         simp only [MulAut.one_apply, mul_inv_cancel]
         exact (fixV (Subgroup.zpowers u)).one_mem
       · rw [h]
-        exact mem_fixV_zpowers_iff.mpr (htu x)
+        exact Quasithin.mem_fixV_zpowers_iff_apply.mpr (htu x)
     exact (hle hw) u (Subgroup.mem_zpowers u)
   have hCa : ∀ c : V, τ c = c → t c = c := by
     intro c hc
-    have hcF : c ∈ fixV (Subgroup.zpowers τ) := mem_fixV_zpowers_iff.mpr hc
+    have hcF : c ∈ fixV (Subgroup.zpowers τ) := Quasithin.mem_fixV_zpowers_iff_apply.mpr hc
     have hτinv : τ⁻¹ c = c := hcF τ⁻¹ (Subgroup.inv_mem _ (Subgroup.mem_zpowers τ))
     have hw : t c * c⁻¹ ∈ commV (Subgroup.zpowers t) :=
       Subgroup.subset_closure ⟨t, Subgroup.mem_zpowers t, c, rfl⟩
@@ -171,7 +173,7 @@ theorem commV_le_of_parrott [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L Y : Subgro
       rw [h1, hc]
     have hsup : t c * c⁻¹ ∈ fixV (Y ⊔ Subgroup.zpowers τ) :=
       FixVLat.mem_fixV_sup (fun y hy => hY y hy _ hw)
-        (fun z hz => (mem_fixV_zpowers_iff.mpr hτw) z hz)
+        (fun z hz => (Quasithin.mem_fixV_zpowers_iff_apply.mpr hτw) z hz)
     have hL : t c * c⁻¹ ∈ fixV L := fixV_anti hgen₁ hsup
     rw [hfix] at hL
     have h1 : t c * c⁻¹ = 1 := Subgroup.mem_bot.mp hL
@@ -188,7 +190,7 @@ theorem commV_le_of_parrott [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L Y : Subgro
     obtain ⟨⟨e', he'⟩, ⟨c, hc⟩, hvec⟩ := Subgroup.mem_sup'.mp hv
     have hcF : c ∈ fixV (Subgroup.zpowers τ) := hc.2
     have he'V : e' ∈ commV (Subgroup.zpowers τ) := by rwa [commV_eq_commSub]
-    have htc : t c = c := hCa c (mem_fixV_zpowers_iff.mp hcF)
+    have htc : t c = c := hCa c (Quasithin.mem_fixV_zpowers_iff_apply.mp hcF)
     have hte' : t e' = e' := by
       have h : t e' * t c = e' * c := by rw [← map_mul, hvec, htv]
       rw [htc] at h
@@ -204,7 +206,7 @@ theorem commV_le_of_parrott [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L Y : Subgro
       fun w hw => commV_apply_mem_of_mem (Subgroup.mem_zpowers τ) hw
     have hfree : ∀ w ∈ commV (Subgroup.zpowers τ), τ w = w → w = 1 := by
       intro w hw hτw
-      have hwF : w ∈ fixV (Subgroup.zpowers τ) := mem_fixV_zpowers_iff.mpr hτw
+      have hwF : w ∈ fixV (Subgroup.zpowers τ) := Quasithin.mem_fixV_zpowers_iff_apply.mpr hτw
       have hmem : w ∈ commV (Subgroup.zpowers τ) ⊓ fixV (Subgroup.zpowers τ) := ⟨hw, hwF⟩
       rw [hτfixbot] at hmem
       exact Subgroup.mem_bot.mp hmem
@@ -218,7 +220,7 @@ theorem commV_le_of_parrott [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L Y : Subgro
       have h1 : u (c * e) = u c * e := by rw [map_mul, hu_fix e he]
       have h2 : u c * e = c * e := by rw [← h1, ← hvec, huv]
       exact mul_right_cancel h2
-    have htc : t c = c := hCa c (mem_fixV_zpowers_iff.mp hcF)
+    have htc : t c = c := hCa c (Quasithin.mem_fixV_zpowers_iff_apply.mp hcF)
     have hcMem : c ∈ fixV (Subgroup.closure ({t, u, τ} : Set (MulAut V))) := by
       intro x hx
       induction hx using Subgroup.closure_induction with
@@ -242,7 +244,7 @@ theorem commV_le_of_parrott [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L Y : Subgro
   rw [commV, Subgroup.closure_le]
   rintro _ ⟨s, hs, x, rfl⟩
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  rcases CommVZ4.zpow_eq_one_or_self_of_sq hu n with h | h
+  rcases zpow_sq_eq hu n with h | h
   · rw [h]
     simp only [MulAut.one_apply, mul_inv_cancel]
     exact (commV (Subgroup.zpowers t)).one_mem

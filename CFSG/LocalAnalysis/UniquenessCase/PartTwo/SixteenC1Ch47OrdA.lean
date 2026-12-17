@@ -19,16 +19,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16c1_subgroupOf_pCoreOf (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K :=
-  Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-
-omit [Finite G] in
-private theorem s16c1_mk_eq_one_iff {K : Subgroup G} (k : ↥K) :
-    (k : Bar2 K) = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [QuotientGroup.eq_one_iff, ← s16c1_subgroupOf_pCoreOf K, Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
 theorem s16c1_orders_of_cases {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V) (_hz : z ∈ V)
     (hcases : ∀ h ∈ centralizer ({z} : Set G), ∀ w ∈ V,
       w ∉ pCoreOf 2 (centralizer ({z} : Set G)) →
@@ -45,7 +35,7 @@ theorem s16c1_orders_of_cases {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V) 
   have hwV : (w' : G) ∈ V := Subgroup.mem_subgroupOf.mp hw'sub
   have hwQ : (w' : G) ∉ pCoreOf 2 H := by
     intro hmem
-    have h1 : (w' : Bar2 H) = 1 := (s16c1_mk_eq_one_iff w').mpr hmem
+    have h1 : (w' : Bar2 H) = 1 := (He16.mk_eq_one_iff_mem_pCoreOf' w').mpr hmem
     exact hv1 (by rw [← hw'v]; exact h1)
   obtain ⟨α, hα⟩ := QuotientGroup.mk'_surjective (N := CFSG.pCore 2 ↥H) a
   obtain ⟨β, hβ⟩ := QuotientGroup.mk'_surjective (N := CFSG.pCore 2 ↥H) b
@@ -87,7 +77,7 @@ theorem s16c1_orders_of_cases {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V) 
       rw [h1]
       exact hcomm
     have hcomm1 : ⁅v, π x'⁆ = 1 := by
-      have h2 : π ⁅w', x'⁆ = 1 := (s16c1_mk_eq_one_iff (⁅w', x'⁆)).mpr hmem
+      have h2 : π ⁅w', x'⁆ = 1 := (He16.mk_eq_one_iff_mem_pCoreOf' (⁅w', x'⁆)).mpr hmem
       rw [map_commutatorElement π w' x', hw'v] at h2
       exact h2
     have hcommute : Commute v (π x') := commutatorElement_eq_one_iff_mul_comm.mp hcomm1
@@ -101,7 +91,7 @@ theorem s16c1_orders_of_cases {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V) 
     have hmem : (((w' * x') ^ d : ↥H) : G) ∈ pCoreOf 2 H := by
       simpa only [Subgroup.coe_pow, Subgroup.coe_mul] using hdmem
     have h2 : (v * π x') ^ d = 1 := by
-      have h3 : π ((w' * x') ^ d) = 1 := (s16c1_mk_eq_one_iff _).mpr hmem
+      have h3 : π ((w' * x') ^ d) = 1 := (He16.mk_eq_one_iff_mem_pCoreOf' _).mpr hmem
       rw [map_pow, map_mul, hw'v] at h3
       exact h3
     have hdvd : orderOf (v * π x') ∣ d := orderOf_dvd_of_pow_eq_one h2
@@ -112,19 +102,6 @@ theorem s16c1_orders_of_cases {V : Subgroup G} {z : G} (hV : IsElemAbelian 2 V) 
         rw [h] <;> simp
     · rcases (Nat.dvd_prime (by norm_num : Nat.Prime 17)).mp hdvd with h | h <;>
         rw [h] <;> simp
-
-private theorem s16c1_mQuot_uOne_eq_one {V : Subgroup G} (hV : IsElemAbelian 2 V) {z : G}
-    (hcard : Nat.card ↥V = 2 * Nat.card ↥(uOne V z)) :
-    E3.mQuot V (uOne V z) = 1 := by
-  have hV2 : IsPGroup 2 V := fun y => ⟨1, Subtype.ext (by simpa using hV.2 y y.2)⟩
-  have hcard' : Nat.card ↥V = 2 ^ E3.mQuot V (uOne V z) * Nat.card ↥(uOne V z) :=
-    E3.card_eq_two_pow_mul (U := uOne V z) hV2 (inf_le_left : uOne V z ≤ V)
-  have hmul : 2 ^ E3.mQuot V (uOne V z) * Nat.card ↥(uOne V z) =
-      2 * Nat.card ↥(uOne V z) := by
-    rw [← hcard']; exact hcard
-  have h2 : 2 ^ E3.mQuot V (uOne V z) = 2 :=
-    Nat.eq_of_mul_eq_mul_right Nat.card_pos hmul
-  exact Nat.pow_right_injective (a := 2) (by norm_num) (by simpa using h2)
 
 theorem s16c1_inCalO_one' {D : Data G} {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {z h : G}
     (hQM : pCoreOf 2 (centralizer ({z} : Set G)) ≤ D.M)

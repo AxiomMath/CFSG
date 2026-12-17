@@ -195,3 +195,35 @@ theorem involution_product_extended_centralizer_localization {G : Type*} [Group 
       rw [← hk, hpow, hg, inv_pow]
 
 end CFSG.LyonsUnitaryFour
+
+end
+
+namespace CFSG.Semidihedral.Principal.LargePrimeTorus
+
+open CFSG.LyonsUnitaryFour in
+public theorem extendedCentralizer_le_normalizer_zpowers {G : Type*} [Group G] (x : G) :
+    extendedCentralizer x ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
+  intro g hg
+  have hy : Subgroup.zpowers (g⁻¹ * x * g) = Subgroup.zpowers x := by
+    rcases (mem_extendedCentralizer x g).mp hg with h | h
+    · rw [h]
+    · rw [h, Subgroup.zpowers_inv]
+  have hconj : ∀ k : ℤ, (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
+    intro k
+    have h := conj_zpow (i := k) (a := g⁻¹) (b := x)
+    rwa [inv_inv] at h
+  rw [Subgroup.mem_normalizer_iff'']
+  intro h
+  constructor
+  · intro hh
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
+    rw [← hy]
+    exact Subgroup.mem_zpowers_iff.mpr ⟨k, hconj k⟩
+  · intro hh
+    rw [← hy] at hh
+    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
+    rw [hconj k] at hk
+    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
+    simpa using hk
+
+end CFSG.Semidihedral.Principal.LargePrimeTorus

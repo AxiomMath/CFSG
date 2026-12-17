@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsSubnormal
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 
@@ -56,13 +57,6 @@ theorem split [IsSimpleGroup L] (ψ : G →* G') (hψ : Function.Surjective ψ)
     have hl : l ∈ (ψ.ker.subgroupOf H).map f := by rw [h1]; trivial
     obtain ⟨m, hm, rfl⟩ := hl
     exact ⟨⟨⟨m.1, hm⟩, m.2⟩, rfl⟩
-
-theorem subsingleton_of_surj {H : Type*} [Group H] (f : H →* L) (hf : Function.Surjective f)
-    (h : ∀ x, f x = 1) : Subsingleton L := by
-  refine ⟨fun a b => ?_⟩
-  obtain ⟨x, rfl⟩ := hf a
-  obtain ⟨y, rfl⟩ := hf b
-  rw [h x, h y]
 
 theorem alt_of_perm {β : Type*} [Fintype β] [DecidableEq β] [IsSimpleGroup L]
     (hL : ¬ Group.IsSolvable L) (h : IsSubnormalQuotient (Equiv.Perm β) L) :

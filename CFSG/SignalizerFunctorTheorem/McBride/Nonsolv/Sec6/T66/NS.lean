@@ -4,6 +4,7 @@ public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.GroupBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T65
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,14 +31,14 @@ theorem mem_msig_thetaNs_of_mem_nsSet (h : Counterexample p A θ) {X : Subgroup 
         rw [← h.isFunctor.inf_centralizer_self ha ha1]
         exact hd
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hDY ⟨hD hdD, hd.2⟩, ?_⟩
-      exact mem_normalizer_centralizer_singleton
+      exact LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_singleton_of_mem_centralizer
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha) hd.2)
     ·
       intro a' ha'
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hAY ha', ?_⟩
-      refine mem_normalizer_centralizer_singleton ?_
+      refine LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_singleton_of_mem_centralizer ?_
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_mem_of_isMulCommutative h.elemAbelian.1 ha' ha
+      exact szb_comm_of_isMulComm h.elemAbelian.1 ha' ha
     · refine ⟨hel, hypB_mono inf_le_left hB, ?_⟩
       have hle : Y ⊓ Subgroup.centralizer {a} ⊓ Subgroup.centralizer (A : Set G) ≤
           Y ⊓ Subgroup.centralizer (A : Set G) :=

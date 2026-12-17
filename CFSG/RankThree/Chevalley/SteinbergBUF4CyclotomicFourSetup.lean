@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergBUF4B2QuarticDescent
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -15,7 +16,7 @@ theorem torusRootChar_baseChangeGL {τ : Tag} {L Ω : Type} [Field L] [Field Ω]
     torusRootChar (baseChangeGL ι g) α = ι (torusRootChar g α) := by
   by_cases hα : IsRoot τ α
   · rw [torusRootChar, torusRootChar, dite_eq_left hα, dite_eq_left hα,
-      rootVec_eq_single_of_isRoot hα, rootVec_eq_single_of_isRoot hα, baseChangeGL_apply_single,
+      Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, baseChangeGL_apply_single,
       Finsupp.mapRange_apply]
   · rw [torusRootChar_of_not_isRoot _ hα, torusRootChar_of_not_isRoot _ hα, map_one]
 
@@ -62,10 +63,10 @@ theorem exists_rootDiagUnit_of_conj {p : ℕ} (hp : p.Prime) {x₀ : ModGL Tag.F
   constructor
   · rintro ⟨hβ, h1⟩
     refine ⟨hβ, ?_⟩
-    rw [hc, torusRootChar_rootDiagUnit c hβ, h1, Units.val_one]
+    rw [hc, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c hβ, h1, Units.val_one]
   · rintro ⟨hβ, h1⟩
     refine ⟨hβ, ?_⟩
-    rw [hc, torusRootChar_rootDiagUnit c hβ] at h1
+    rw [hc, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c hβ] at h1
     exact Units.val_eq_one.1 h1
 
 end Element
@@ -75,8 +76,8 @@ theorem canonicalRep_conj_eq_of_charTwo {M : Type} [Field M] [CharP M 2]
     canonicalRep (coxeterSystem Tag.F4) M u * canonicalRep (coxeterSystem Tag.F4) M w *
         (canonicalRep (coxeterSystem Tag.F4) M u)⁻¹ =
       canonicalRep (coxeterSystem Tag.F4) M (u * w * u⁻¹) := by
-  rw [EvenF4QPlus.canonicalRep_inv_of_charTwo, ← EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    ← EvenF4QPlus.canonicalRep_mul_of_charTwo]
+  rw [EvenF4QPlus.canonicalRep_inv_of_charTwo, ← StandardType.KG87B.canonicalRep_mul_two,
+    ← StandardType.KG87B.canonicalRep_mul_two]
 
 theorem smul_eq_of_weylAct_eq {v w' : WeylGroup Tag.F4}
     (h : ∀ z ∈ Submodule.span ℝ (ofLattice '' parabolicRoots Tag.F4 {f4Index 1, f4Index 2}),
@@ -195,3 +196,59 @@ theorem exists_levi_fixed_data (h4 : Module.finrank K M = 4) (σ : M ≃+* M)
 end Levi
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.RankThree.Chevalley.EvenF4CyclotomicThree
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open EvenF4QPlus
+open scoped Pointwise commutatorElement
+variable {L : Type} {Ω : Type} [Field L] [Field Ω] (ι : L →+* Ω)
+
+public theorem exists_rootDiagUnit_of_conj_parabolic {p : ℕ} (hp : p.Prime) {x₀ : ModGL Tag.F4 L}
+    (hx₀ : x₀ ∈ torusGroup Tag.F4 L) (hxp : orderOf (baseChangeGL ι x₀) = p)
+    (u : WeylGroup Tag.F4) {J : Set (Fin Tag.F4.rank)}
+    (hu : (fun α => u • α) '' {α | IsRoot Tag.F4 α ∧ torusRootChar (baseChangeGL ι x₀) α = 1} =
+      parabolicRoots Tag.F4 J) :
+    ∃ c : Fin Tag.F4.rank → Lˣ,
+      canonicalRep (coxeterSystem Tag.F4) L u * x₀ * (canonicalRep (coxeterSystem Tag.F4) L u)⁻¹ =
+        rootDiagUnit Tag.F4 c ∧ c ^ p = 1 ∧ c ≠ 1 ∧ rootCharKernel c = parabolicRoots Tag.F4 J := by
+  set y₀ := canonicalRep (coxeterSystem Tag.F4) L u * x₀ *
+    (canonicalRep (coxeterSystem Tag.F4) L u)⁻¹ with hy₀
+  have hy₀H : y₀ ∈ torusGroup Tag.F4 L :=
+    (Subgroup.mem_normalizer_iff.1 (canonicalRep_mem_normalizer u) x₀).1 hx₀
+  have hinj := baseChangeGL_injective (τ := Tag.F4) ι
+  have hord : orderOf y₀ = p := by
+    rw [hy₀, ← MulAut.conj_apply, ← MulEquiv.coe_toMonoidHom,
+      orderOf_injective _ (MulAut.conj _).injective x₀, ← orderOf_injective _ hinj x₀, hxp]
+  obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy₀H
+  have hcp : c ^ p = 1 := rootDiagUnit_injective (by
+    rw [← rootDiagUnit_pow, ← hc, ← hord, pow_orderOf_eq_one, rootDiagUnit_one])
+  have hc1 : c ≠ 1 := fun h1 => by
+    rw [h1, rootDiagUnit_one] at hc
+    rw [hc, orderOf_one] at hord
+    exact hp.one_lt.ne hord
+  have hker₀ : {β | IsRoot Tag.F4 β ∧ torusRootChar y₀ β = 1} = parabolicRoots Tag.F4 J := by
+    rw [← hu]
+    have e := survivingRoots_canonicalRep_conj (L := L) hx₀ u
+    rw [← hy₀] at e
+    rw [e]
+    congr 1
+    ext α
+    simp only [Set.mem_ofPred_eq, torusRootChar_baseChangeGL, map_eq_one_iff _ ι.injective]
+  refine ⟨c, hc, hcp, hc1, ?_⟩
+  rw [← hker₀]
+  ext β
+  constructor
+  · rintro ⟨hβ, h1⟩
+    refine ⟨hβ, ?_⟩
+    rw [hc, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c hβ, h1, Units.val_one]
+  · rintro ⟨hβ, h1⟩
+    refine ⟨hβ, ?_⟩
+    rw [hc, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c hβ] at h1
+    exact Units.val_eq_one.1 h1
+
+end CFSG.RankThree.Chevalley.EvenF4CyclotomicThree

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOrthFrameCore
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDL1OBlock
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -31,14 +32,6 @@ structure QTwoDL1ONormChart {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
 
 variable {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
 
-private theorem p9uONrm_trans_conj_mul {K : Type*} [Field K] {V W : Type*}
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] (e : V ≃ₗ[K] W)
-    (f g : W ≃ₗ[K] W) :
-    e.trans ((f * g).trans e.symm) =
-      (e.trans (f.trans e.symm)) * (e.trans (g.trans e.symm)) := by
-  ext x
-  simp only [LinearEquiv.trans_apply, mul_apply_eq_comp, LinearEquiv.apply_symm_apply]
-
 private def p9uONrm_conjHom {K : Type*} [Field K] {V W : Type*} [AddCommGroup V]
     [Module K V] [AddCommGroup W] [Module K W] (e : V ≃ₗ[K] W) :
     (W ≃ₗ[K] W) →* (V ≃ₗ[K] V) where
@@ -46,7 +39,7 @@ private def p9uONrm_conjHom {K : Type*} [Field K] {V W : Type*} [AddCommGroup V]
   map_one' := by
     ext x
     simp only [LinearEquiv.trans_apply, FunLike.coe_one_eq_id, id, LinearEquiv.symm_apply_apply]
-  map_mul' f g := p9uONrm_trans_conj_mul e f g
+  map_mul' f g := CFSG.p9uOCnt_trans_conj_mul e f g
 
 private theorem p9uONrm_commSpace_conj {K : Type*} [Field K] {V W : Type*}
     [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] (e : V ≃ₗ[K] W)
@@ -57,12 +50,12 @@ private theorem p9uONrm_commSpace_conj {K : Type*} [Field K] {V W : Type*}
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨g (e v) - e v, sub_mem_commSpace g _, ?_⟩
-    simp only [map_sub, LinearEquiv.trans_apply, LinearEquiv.coe_coe,
+    simp only [map_sub, LinearEquiv.trans_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hy
     refine ⟨e.symm w, ?_⟩
-    simp only [map_sub, LinearEquiv.trans_apply, LinearEquiv.coe_coe,
+    simp only [map_sub, LinearEquiv.trans_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply]
 
 private theorem p9uONrm_commSpace_conj_symm {K : Type*} [Field K] {V W : Type*}
@@ -74,12 +67,12 @@ private theorem p9uONrm_commSpace_conj_symm {K : Type*} [Field K] {V W : Type*}
   constructor
   · rintro ⟨w, rfl⟩
     refine ⟨(e.trans (g.trans e.symm)) (e.symm w) - e.symm w, sub_mem_commSpace _ _, ?_⟩
-    simp only [map_sub, LinearEquiv.trans_apply, LinearEquiv.coe_coe,
+    simp only [map_sub, LinearEquiv.trans_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply]
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
     refine ⟨e v, ?_⟩
-    rw [LinearEquiv.coe_coe]
+    rw [LinearEquiv.coe_toLinearMap]
     rw [map_sub, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
       LinearEquiv.apply_symm_apply]
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscR10E24
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -75,14 +76,6 @@ theorem linear_pair_psl3 {n : ℕ} (hadm : StatedLieAdmissible .PSL n 3 1)
     have k₂ := longRootSet_two_subset (F := GaloisField 3 1) hn ⟨_, hi₂⟩
     exact absurd ((Set.mem_singleton_iff.mp k₁).trans (Set.mem_singleton_iff.mp k₂).symm) hne
 
-private theorem map_equiv_symm_map3 {G H : Type} [Group G] [Group H] (φ : G ≃* H)
-    (R : Subgroup G) : (R.map φ.toMonoidHom).map φ.symm.toMonoidHom = R := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem unitary_pair_psu3 {n : ℕ} (hadm : StatedLieAdmissible .PSU n 3 1)
     {R₁ R₂ : Subgroup (Generic.modelUniv .PSU n 3 1 Nat.prime_three).K}
     (hR₁ : R₁ ∈ longestFundamental (Generic.modelUniv .PSU n 3 1 Nat.prime_three).D)
@@ -111,15 +104,15 @@ theorem unitary_pair_psu3 {n : ℕ} (hadm : StatedLieAdmissible .PSU n 3 1)
   · exfalso
     apply hne
     have h12 : R₁.map φ.toMonoidHom = R₂.map φ.toMonoidHom := by
-      rw [hi₁.eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp2),
-        hi₂.eq_longRootGroupSU (two_ne_zero_of_charP_ne_two hp2), hne']
+      rw [hi₁.eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2),
+        hi₂.eq_longRootGroupSU (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2), hne']
     exact Subgroup.map_injective φ.injective h12
   · rcases commute_or_unitaryBlockStandardPair hF hp2 hn3 hi₁ hi₂ hcφ hne' with h | ⟨-, h⟩
     · exact absurd (fun x hx y hy => φ.injective (by
         rw [map_mul, map_mul]
         exact h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩)) hnc
     · have h' := unitaryBlockStandardPair_map h φ.symm.toMonoidHom φ.symm.injective
-      rw [map_equiv_symm_map3, map_equiv_symm_map3] at h'
+      rw [map_symm_map_equiv, map_symm_map_equiv] at h'
       exact ⟨_, h'⟩
 
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (IsHyperbolicPlane planeGroup IsLongRootSp2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.Defs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -43,21 +44,6 @@ theorem gLAPPrimeCoreOf_inf_le [Finite G] {p : ℕ} (hp : p.Prime) (K H : Subgro
     le_sSup (show N ∈ {N : Subgroup ↥(K ⊓ H) | N.Normal ∧ Nat.Coprime p (Nat.card N)} from
       ⟨hN, hcop⟩) hyN, rfl⟩
 
-omit [Group G] in
-theorem centralizer_ne_top_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ∃ a b : G, a * b ≠ b * a) {x : G} (hx : x ≠ 1) :
-    Subgroup.centralizer ({x} : Set G) ≠ ⊤ := by
-  intro h
-  have hx' : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ Subgroup.centralizer ({x} : Set G) := h ▸ Subgroup.mem_top g
-    exact (Subgroup.mem_centralizer_iff.1 this x rfl).symm
-  rcases (inferInstance : (Subgroup.center G).Normal).eq_bot_or_eq_top with h1 | h1
-  · exact hx (Subgroup.mem_bot.1 (h1 ▸ hx'))
-  · obtain ⟨a, b, hab⟩ := hna
-    exact hab (Subgroup.mem_center_iff.1 (h1 ▸ Subgroup.mem_top a) b).symm
-
 theorem isBalancedWrt_of_localDelta [Finite G] {p k : ℕ} (hp : p.Prime) {B : Subgroup G}
     (hB : IsElemAbelian p B) (hnc : ∀ x : G, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≠ ⊤)
     (hin : ∀ H : Subgroup G, H ≠ ⊤ → B ≤ H → ∀ E : Subgroup G, E ≤ B → IsElemAbelian p E →
@@ -70,7 +56,7 @@ theorem isBalancedWrt_of_localDelta [Finite G] {p k : ℕ} (hp : p.Prime) {B : S
   have hBH : B ≤ Subgroup.centralizer ({x} : Set G) := fun b hb =>
     Subgroup.mem_centralizer_iff.2 fun z hz => by
       rw [Set.mem_singleton_iff.1 hz]
-      exact elemAbelian_comm hB hx hb
+      exact StandardType.a8nr_comm_of_mem hB hx hb
   refine hin _ (hnc x hx1) hBH D hDB hDel hDcard ?_
   simp only [Subgroup.mem_iInf]
   intro e he he1
@@ -92,3 +78,30 @@ theorem prop21_of_inputs (h3 : CFSG.LocalAnalysis.GLTheoremB.Input19Delta)
     h2 G hS.kProper p hS.prime hp5 B hB H hH hBH E hEB hE hcard
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isSCp_gLBConj_of_mem {p : ℕ} {M A : Subgroup G} {y : G} (hy : y ∈ M)
+    (hA : IsSCp p M A) : IsSCp p M (GLBConj y A) := by
+  refine ⟨?_, CFSG.SectionRank.isElemAbelian_map hA.2.1 _, ?_⟩
+  · calc GLBConj y A ≤ GLBConj y M := gLBConj_mono y hA.1
+      _ = M := GLTheoremA.I155X.glbConj_eq_self_of_mem hy
+  · intro E hEM hE hAE
+    have hE' : GLBConj y⁻¹ E ≤ M := by
+      calc GLBConj y⁻¹ E ≤ GLBConj y⁻¹ M := gLBConj_mono _ hEM
+        _ = M := GLTheoremA.I155X.glbConj_eq_self_of_mem (M.inv_mem hy)
+    have hA' : A ≤ GLBConj y⁻¹ E := by
+      have h := gLBConj_mono y⁻¹ hAE
+      rwa [gLBConj_inv_gLBConj] at h
+    have heq : GLBConj y⁻¹ E = A :=
+      hA.2.2 _ hE' (CFSG.SectionRank.isElemAbelian_map hE _) hA'
+    calc E = GLBConj y (GLBConj y⁻¹ E) := (gLBConj_gLBConj_inv y E).symm
+      _ = GLBConj y A := by rw [heq]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround

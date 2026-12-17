@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteenL2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qu
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -17,23 +20,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 namespace TwelveNineteen
-
-private theorem card_sup_mul_card_inf {X : Type*} [Group X] {A N : Subgroup X}
-    (hAN : A ≤ normalizer (N : Set X)) :
-    Nat.card (A ⊔ N : Subgroup X) * Nat.card (A ⊓ N : Subgroup X) =
-      Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 theorem exists_conj_le_normalizer_sup {p : ℕ} [Fact p.Prime] {H N R S T : Subgroup G}
     (hNH : N ≤ H) (hHN : H ≤ normalizer (N : Set G)) (hHR : H ≤ normalizer (R : Set G))
@@ -55,11 +41,11 @@ theorem exists_conj_le_normalizer_sup {p : ℕ} [Fact p.Prime] {H N R S T : Subg
     have hyK : y⁻¹ * m ∈ K := ⟨hyH, hSRn ⟨hyn, hyH⟩⟩
     have hm' : m = y * (y⁻¹ * m) := by group
     rw [hm']
-    exact (K ⊔ N).mul_mem (mem_sup_right hy) (mem_sup_left hyK)
-  have hprod := card_sup_mul_card_inf hKN
+    exact (K ⊔ N).mul_mem (Subgroup.mem_sup_right hy) (Subgroup.mem_sup_left hyK)
+  have hprod := card_sup_mul_card_inf_of_normalizes hKN
   rw [hsup] at hprod
   have hRK : R ≤ K ⊓ N :=
-    le_inf (fun r hr => ⟨hNH (hRN hr), Subgroup.le_normalizer (mem_sup_right hr)⟩) hRN
+    le_inf (fun r hr => ⟨hNH (hRN hr), Subgroup.le_normalizer (Subgroup.mem_sup_right hr)⟩) hRN
   have e1 := relIndex_mul_card (H := K) (K := H)
   rw [inf_eq_left.2 hKH] at e1
   have e2 := relIndex_mul_card (H := R) (K := N)
@@ -85,7 +71,7 @@ theorem exists_conj_le_normalizer_sup {p : ℕ} [Fact p.Prime] {H N R S T : Subg
     rcases (Nat.Prime.dvd_mul Nat.prime_two).1 h2 with h | h
     · exact hBi h
     · exact hKodd h
-  obtain ⟨k, hkH, hk⟩ := UC6.exists_conj_le_of_isSylowOf hBH hTH hT
+  obtain ⟨k, hkH, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hBH hTH hT
   refine ⟨k, hkH, fun x hx => ?_⟩
   have hA' : S.map (MulAut.conj k).toMonoidHom ⊔ R =
       (S ⊔ R).map (MulAut.conj k).toMonoidHom := by
@@ -149,9 +135,9 @@ theorem not_two_dvd_relIndex (D : Data G) (h613 : UC6.R6_13 D) {p : ℕ} {P P₀
   have hSM : S ≤ D.M := hSP.trans hH.sylow.le
   have hSp : IsPGroup p S := hH.sylow.isPGroup.to_le hSP
   obtain ⟨hCM, -⟩ := uc22p22qk_frob_unpack D hfrob
-  have hMR : D.M ≤ normalizer (R : Set G) := uc22p22qu_M_le_normalizer_R D.M
+  have hMR : D.M ≤ normalizer (R : Set G) := AGLEmbeddingD2.le_normalizer_twoCore D.M
   have hMQ : D.M ≤ normalizer (Q : Set G) := fun m hm =>
-    uc22p22qk_mem_normalizer fun q hq =>
+    mem_normalizer_of_forall_conj_mem fun q hq =>
       RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_conj_mem hq hm
   have hCodd : ¬ 2 ∣ Nat.card C := by
     intro h2
@@ -161,7 +147,7 @@ theorem not_two_dvd_relIndex (D : Data G) (h613 : UC6.R6_13 D) {p : ℕ} {P P₀
     rw [hc] at hodd
     exact (Nat.not_odd_iff_even.2 even_two) hodd
   have hRC : R ⊓ C = ⊥ := hfrob.2.2.2.2.2.2.1
-  have hprod := card_sup_mul_card_inf (hCM.trans hMR)
+  have hprod := card_sup_mul_card_inf_of_normalizes (hCM.trans hMR)
   rw [inf_comm, hRC, Subgroup.card_bot, mul_one] at hprod
   have e1 := relIndex_mul_card (H := R) (K := C ⊔ R)
   rw [inf_eq_left.2 le_sup_right, hprod] at e1
@@ -170,13 +156,13 @@ theorem not_two_dvd_relIndex (D : Data G) (h613 : UC6.R6_13 D) {p : ℕ} {P P₀
   have hQRC : Q ≤ C ⊔ R := by
     intro q hq
     obtain ⟨r, hr, d, hd, rfl⟩ := uc22p22qu_Q_le D hfrob q hq
-    exact (C ⊔ R).mul_mem (mem_sup_right hr) (mem_sup_left hd)
+    exact (C ⊔ R).mul_mem (Subgroup.mem_sup_right hr) (Subgroup.mem_sup_left hd)
   have hQodd : ¬ 2 ∣ R.relIndex Q := by
     intro h2
     apply hCodd
     rw [← hRCi, ← relIndex_mul_relIndex R Q (C ⊔ R) hRQ hQRC]
     exact dvd_mul_of_dvd_left h2 _
-  have hprod2 := card_sup_mul_card_inf (hSM.trans hMQ)
+  have hprod2 := card_sup_mul_card_inf_of_normalizes (hSM.trans hMQ)
   have e2 := relIndex_mul_card (H := Q) (K := S ⊔ Q)
   rw [inf_eq_left.2 le_sup_right] at e2
   have hNQodd : ¬ 2 ∣ Q.relIndex (S ⊔ Q) := by
@@ -227,7 +213,7 @@ theorem exists_permutes (D : Data G) (hstd : Sigma23Std D) (h613 : UC6.R6_13 D) 
   have hMN : D.M ≤ normalizer ((S ⊔ Q : Subgroup G) : Set G) := by
     rw [hNeq]
     exact CFSG.Quasithin.A1a.le_normalizer_sup (uc22p22qu_P0Q_normal D hH hsolv hwc) h4b
-  have hMR : D.M ≤ normalizer (R : Set G) := uc22p22qu_M_le_normalizer_R D.M
+  have hMR : D.M ≤ normalizer (R : Set G) := AGLEmbeddingD2.le_normalizer_twoCore D.M
   obtain ⟨k, hkM, hTk⟩ := exists_conj_le_normalizer_sup hNM hMN hMR hRN
     (not_two_dvd_relIndex D h613 hH) (uc22p22qu_isSylowOf_sup hSM hSp) D.sylowM.le
     D.sylowM.isPGroup
@@ -242,7 +228,7 @@ theorem exists_permutes (D : Data G) (hstd : Sigma23Std D) (h613 : UC6.R6_13 D) 
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_pow, hE.2 s hs, map_one]
   · rwa [Subgroup.card_map_of_injective hinj]
-  · exact permutes_of_le_normalizer_sup (uc22p22e_pCoreOf_le_T D) hTk (hXM.trans hMR)
+  · exact permutes_of_le_normalizer_sup (UC22.uc22p22c_pCoreOf_le_T D) hTk (hXM.trans hMR)
 
 end TwelveNineteen
 

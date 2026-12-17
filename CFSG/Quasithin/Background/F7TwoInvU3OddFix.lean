@@ -67,7 +67,7 @@ theorem diagonal_of_isometry_stable {D : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
   have hfz : D (.inr (.inr 0)) (.inr (.inl 0)) = 0 := h2.resolve_left hκ₁
   have hez : D (.inl 0) (.inr (.inl 0)) = 0 := h3.resolve_left hκ₃
   refine ⟨fun i => D i i, ?_⟩
-  refine u3_hyp3_matrix_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
+  refine GH74.GLS.IVK.Proofs2.Lemma41dU3.matrix_ext_hyp ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
     simp [hee, hze, hfe, hef, hzf, hff, hfz, hez]
 
 theorem conj_mulVec_of_stable {A P : GL (HypIndex 1 1) K} (σ : K ≃+* K)

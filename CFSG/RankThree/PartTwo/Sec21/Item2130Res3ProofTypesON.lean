@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofLocal
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res3ProofON
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -58,7 +59,7 @@ theorem false_of_tripleCover_ON
   have hBe : ∀ x ∈ A ⊓ L, x ^ 3 = 1 := fun x hx => hAe.2 x hx.1
   obtain ⟨k, hk3, hkc⟩ := exists_pow_conj_of_isPGroup hBe hb'B hw₀B hw₀c
   set w := w₀ ^ k with hw
-  have hwB := pow_conj_eq_of_conj_eq hw₀B k
+  have hwB := opx3_pow_cent hw₀B k
   have hwb : w * b = b * w := by
     have h1 := hwB b hC.b_mem
     calc w * b = w * b * w⁻¹ * w := by group

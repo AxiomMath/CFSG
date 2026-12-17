@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68b
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +48,7 @@ theorem sec68_closure [Finite G] (h34c : Asc82Lemma34c) (h36 : Asc82Lemma36) (hM
       rw [← hyeq]
       exact hBL hyB
     have hv2 : orderOf ((n * m) * t * (n * m)⁻¹) = 2 := by
-      simpa only [inv_inv, hS.involution] using orderOf_conjugate_eq t ((n * m)⁻¹)
+      simpa only [inv_inv, hS.involution] using GF2Type.CenterFour.orderOf_conj_eq' t ((n * m)⁻¹)
     exact sec66_not_mem h34c h36 hM hF hS hL6 (g := (n * m)⁻¹)
       (by simpa only [inv_inv] using hvL) (by simpa only [inv_inv] using hv2)
   · exact ⟨b, hb, hyb⟩

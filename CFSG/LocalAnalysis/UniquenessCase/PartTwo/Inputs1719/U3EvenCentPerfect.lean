@@ -14,7 +14,7 @@ theorem u3EvenCentPerfect : U3EvenCentPerfect := by
   intro X _ _ n r hX hr hr3 A P hA hP hrP hAP
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX
-  have hn : 2 ≤ n := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hX
+  have hn : 2 ≤ n := UC22.InS3.two_le_of_lieModel_psu3 hX
   have h : UnitaryFieldData 2 n K := unitaryFieldDataOfCard hK
   have : Finite (unitarySU 2 n K 3) :=
     CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts.model3U4_finite_group h

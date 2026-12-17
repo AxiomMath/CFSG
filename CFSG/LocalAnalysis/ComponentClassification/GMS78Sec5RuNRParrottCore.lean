@@ -10,12 +10,6 @@ open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G]
 
-theorem exists_isSylowOf_ge_of_le [Finite G] {p : ℕ} [Fact p.Prime] {Q K : Subgroup G}
-    (hQK : Q ≤ K) (hQ : IsPGroup p Q) : ∃ P : Subgroup G, IsSylowOf p P K ∧ Q ≤ P := by
-  obtain ⟨P, hP⟩ := (hQ.comap_subtype : IsPGroup p (Q.subgroupOf K)).exists_le_sylow
-  exact ⟨(P : Subgroup K).map K.subtype, ⟨P, rfl⟩,
-    fun x hx => ⟨⟨x, hQK hx⟩, hP (mem_subgroupOf.mpr hx), rfl⟩⟩
-
 theorem isSylowOf_of_maximal [Finite G] {p : ℕ} [Fact p.Prime] {Q K : Subgroup G}
     (hQK : Q ≤ K) (hQ : IsPGroup p Q)
     (hmax : ∀ P : Subgroup G, IsPGroup p P → P ≤ K → Q ≤ P → P = Q) : IsSylowOf p Q K := by

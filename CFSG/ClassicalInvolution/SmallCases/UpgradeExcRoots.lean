@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.OddToralInvolutionFixedComponents
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,27 +14,13 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 
 variable {τ : Tag}
 
-theorem sl2_neg_one_eq_HSL {K : Type} [Field K] : (-1 : SL2 K) = HSL (-1) := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
-theorem ringChar_ne_two_of_odd_card {K : Type} [Field K] [Finite K] (hK : Odd (Nat.card K)) :
-    ringChar K ≠ 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  intro h2
-  have := FiniteField.even_card_iff_char_two.mp h2
-  rw [Nat.card_eq_fintype_card] at hK
-  obtain ⟨k, hk⟩ := hK
-  omega
-
 theorem act_rootVec_of_involution {K : Type} [Field K] [Finite K] (hK : Odd (Nat.card K))
     {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (hδ : IsRoot τ δ)
     {s : ModGL τ K} (hs : s ∈ rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ))
     (hs2 : s * s = 1) (hs1 : s ≠ 1) :
     (s : Module.End K (RootModule τ K)) (rootVec τ K δ) =
       (((-1 : Kˣ) ^ corootPair γ δ : Kˣ) : K) • rootVec τ K δ := by
-  have hring : ringChar K ≠ 2 := ringChar_ne_two_of_odd_card hK
+  have hring : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   obtain ⟨w, j, hw⟩ := isRoot_iff_exists_smul_single.1 hγ
   obtain ⟨e, he⟩ := exists_mulEquiv_rootSubgroup_sup hring hw
   subst hw
@@ -53,7 +40,7 @@ theorem act_rootVec_of_involution {K : Type} [Field K] [Finite K] (hK : Odd (Nat
   set n := canonicalRep (coxeterSystem τ) K w with hn_def
   have hsval : s = n * torusElt τ K j (-1) * n⁻¹ := by
     have h1 := he x
-    rw [hxdef, hxneg, sl2_neg_one_eq_HSL, simpleRootSL2_HSL] at h1
+    rw [hxdef, hxneg, Balance.Bootstrap.neg_one_eq_HSL, simpleRootSL2_HSL] at h1
     exact h1
   have hn := mapsRootLines_canonicalRep (τ := τ) (R := K) w
   have hu : IsRoot τ (w⁻¹ • δ) := IsRoot.smul hδ w⁻¹
@@ -62,7 +49,7 @@ theorem act_rootVec_of_involution {K : Type} [Field K] [Finite K] (hK : Odd (Nat
   rw [smul_inv_smul] at hc₂
   have hd := torusElt_rootVec (τ := τ) (R := K) j (-1) hu
   have hv0 : rootVec τ K δ ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hδ]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hδ]
     exact Finsupp.single_ne_zero.mpr one_ne_zero
   have hnn : ((c₁ : K) * c₂) = 1 := by
     have h1 : (n : Module.End K (RootModule τ K)) (((n⁻¹ : (Module.End K (RootModule τ K))ˣ) :
@@ -141,13 +128,13 @@ theorem rootDiagUnit_act_rootVec {K : Type} [Field K] (b : Fin τ.rank → Kˣ) 
     (hβ : IsRoot τ β) :
     ((rootDiagUnit τ b : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K β) =
       ((rootChar b β : Kˣ) : K) • rootVec τ K β := by
-  rw [rootVec_eq_single_of_isRoot hβ]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ]
   exact rootDiag_single_inr b ⟨β, hβ⟩
 
 theorem exists_involution_mem_rootPair {K : Type} [Field K] [Finite K] (hK : Odd (Nat.card K))
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
     ∃ s : ModGL τ K, s ∈ rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ) ∧ s * s = 1 ∧ s ≠ 1 := by
-  have hring : ringChar K ≠ 2 := ringChar_ne_two_of_odd_card hK
+  have hring : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   obtain ⟨w, j, hw⟩ := isRoot_iff_exists_smul_single.1 hγ
   obtain ⟨e, -⟩ := exists_mulEquiv_rootSubgroup_sup hring hw
   refine ⟨((e (-1) : ↥(rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ))) : ModGL τ K),
@@ -167,7 +154,7 @@ theorem not_two_lt_ncard_componentRoots {K : Type} [Field K] [Finite K]
       a = rootDiagUnit τ b) :
     ¬ 2 < (componentRoots (maskChar (signTupleBits b)) i).ncard := by
   intro h2
-  have hring := ringChar_ne_two_of_odd_card hK
+  have hring := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   obtain ⟨⟨γ, hγk⟩, rfl⟩ := Quotient.exists_rep i
   have hΨ := isRootComponent_componentRoots (χ := maskChar (signTupleBits b)) ⟦⟨γ, hγk⟩⟧
   have hγΨ : γ ∈ componentRoots (maskChar (signTupleBits b)) ⟦⟨γ, hγk⟩⟧ := ⟨hγk, rfl⟩
@@ -196,7 +183,7 @@ theorem not_two_lt_ncard_componentRoots {K : Type} [Field K] [Finite K]
     have hχ : rootChar b β = 1 := hβker.2
     rw [hz, h3, hχ, hodd.neg_one_zpow] at h1
     have hv0 : rootVec τ K β ≠ 0 := by
-      rw [rootVec_eq_single_of_isRoot hβr]
+      rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβr]
       exact Finsupp.single_ne_zero.mpr one_ne_zero
     have h4 : ((1 : Kˣ) : K) = (((-1 : Kˣ)) : K) := smul_left_injective K hv0 h1
     have h5 : (2 : K) = 0 := by

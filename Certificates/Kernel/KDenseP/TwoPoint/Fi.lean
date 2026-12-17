@@ -112,18 +112,6 @@ theorem rel5556 :
     rwa [wordLin_nil] at e
   · exact ((kd_tp3% CFSG.KD.TP.c6058 33).1 _ (List.mem_map_of_mem List.mem_cons_self)).trans wordLin_nil
 
-theorem c6055 :
-    wordLin (fiRelW rels[55]!) = 1 ∧ wordLin (fiRelW rels[56]!) = 1 := rel5556
-
-theorem c6056 :
-    wordLin (fiRelW rels[55]!) = 1 ∧ wordLin (fiRelW rels[56]!) = 1 := rel5556
-
-theorem c6057 :
-    wordLin (fiRelW rels[55]!) = 1 ∧ wordLin (fiRelW rels[56]!) = 1 := rel5556
-
-theorem c6058 :
-    wordLin (fiRelW rels[55]!) = 1 ∧ wordLin (fiRelW rels[56]!) = 1 := rel5556
-
 theorem c6059 :
     ∀ i ∈ [0, 1, 2, 3, 4, 5, 6, 7, 9],
       wordLin (s4WGamma ++ fiWU[i]!) = wordLin (fiWU[i]! ++ s4WGamma) := by

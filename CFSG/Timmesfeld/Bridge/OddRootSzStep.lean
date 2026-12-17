@@ -39,7 +39,7 @@ private theorem closure_ne_top_of_isMaxOrbit [Finite G] (h : Hyp G D) {c : G}
     IsPGroup.of_card (n := 1) (by
       rw [Nat.card_zpowers, h.setup.oddT.orderOf_eq_two hc, pow_one])
   have hmem : c ∈ CFSG.pCore 2 G :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hZnormal hZ2
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hZnormal hZ2
       (Subgroup.mem_zpowers c)
   rw [h.o2] at hmem
   have hc1 : c = 1 := Subgroup.mem_bot.mp hmem
@@ -170,8 +170,8 @@ private theorem sqOut_map_rootGen_pCore [Finite G] (h : Hyp G D) {c : G} {E : Se
         (CFSG.pCore_isPGroup (p := 2) (G := H)) hyH hs,
       OddLocal.commute_iff_of_mem_pCore hsetupH.oddT
         (CFSG.pCore_isPGroup (p := 2) (G := H)) heEH hs]
-    have h1 := commute_coe_iff (u := yH) (v := s)
-    have h2 := commute_coe_iff (u := (⟨e, heH⟩ : H)) (v := s)
+    have h1 := commute_coe_iff_of_subgroup (u := yH) (v := s)
+    have h2 := commute_coe_iff_of_subgroup (u := (⟨e, heH⟩ : H)) (v := s)
     exact h1.symm.trans ((hy.2 (s : G) hsD).trans h2)
   have himage : ∀ x : X, πX x ∈ K' := by
     intro x
@@ -231,7 +231,7 @@ private theorem not_sqOut_quotient_pCore [Finite G] (IH : NoSzBelow (Nat.card G)
     refine ⟨⟨e, heH⟩, heEH, ⟨v, hvH⟩, hrE hv, ?_, ?_, ?_⟩
     · intro h'
       exact hve (congrArg Subtype.val h').symm
-    · exact (commute_coe_iff (H := H)).mp
+    · exact (commute_coe_iff_of_subgroup (H := H)).mp
         (commute_of_mem_rootSet heD (mem_rootSet_self heD) hv)
     · change (e * v : G) ∈ E
       exact hrE hev
@@ -256,7 +256,7 @@ private theorem not_sqOut_quotient_pCore [Finite G] (IH : NoSzBelow (Nat.card G)
     lt_of_le_of_lt (Nat.card_le_card_of_surjective π (QuotientGroup.mk'_surjective Q)) hHG
   have hO2K : CFSG.pCore 2 (H ⧸ Q) = ⊥ := CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
   have hneπ : ¬ Commute (π ⟨e, heH⟩) (π ⟨f, hfH⟩) :=
-    fun hc => hef ((commute_coe_iff (H := H)).mpr
+    fun hc => hef ((commute_coe_iff_of_subgroup (H := H)).mpr
       ((OddLocal.commute_iff_of_mem_pCore hsetupH.oddT
         (CFSG.pCore_isPGroup (p := 2) (G := H)) heEH hfEH).mp hc))
   have hHypK : Hyp (H ⧸ Q) Ē := ⟨hsetupK, hO2K, hmeetsK, hconnK⟩
@@ -437,7 +437,7 @@ private theorem psu3_rootSet_image_mem_center [Finite G] (h : Hyp G D) {c : G} {
   have hrcomm : Commute ebar rbar := by
     rw [hebar_eq]
     have hc : Commute e r := commute_of_mem_rootSet heD (mem_rootSet_self heD) hr
-    exact ((commute_coe_iff (H := H)).mp hc).map π
+    exact ((commute_coe_iff_of_subgroup (H := H)).mp hc).map π
   have hrT : rbar ∈ (T : Subgroup K) :=
     mem_sylow_of_commute_involution hB T hebarT hebar1 hebaresq hr_sq hrcomm
   have hrZ : (⟨rbar, hrT⟩ : (T : Subgroup K)) ∈ Subgroup.center (T : Subgroup K) :=

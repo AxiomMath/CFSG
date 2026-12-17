@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.B433Alt.FixLab
 public import CFSG.Certificates.Kernel.YModel.SchCard
+import CFSG.Mathlib.Data.Bool.Basic
 
 set_option maxRecDepth 100000
 
@@ -83,7 +84,7 @@ theorem testBit_planeAt (X i r : ℕ) (hr : r < 2 ^ 15) :
   unfold planeAt
   rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, wid_eq,
     show CFSG.KC.B4A.ones (2 ^ 15) = Nat.sub (Nat.shiftLeft 1 (2 ^ 15)) 1 from rfl,
-    testBit_ones_sub hr, Bool.and_true, Nat.mul_comm, Nat.add_comm]
+    CFSG.allOnes_bit hr, Bool.and_true, Nat.mul_comm, Nat.add_comm]
 
 theorem rel_planes : (∀ u < 12, planeAt (ptPlanes CFSG.KD.B4AX.RA) u =
       Nat.shiftLeft 1 (CFSG.KD.B4AX.RA.getD u 0)) ∧
@@ -140,7 +141,7 @@ theorem stab_rel : (nodeSub 33).map rho432F ≤ relStab := by
   obtain ⟨hpt, hpl⟩ := rel_planes
   have hc := rel_ok i hi
   unfold CFSG.KD.B4AX.relChk at hc
-  rw [andB_iff, hgi] at hc
+  rw [B433Alt.stL_andB_eq_true, hgi] at hc
   have hw := wList_lt (rw_stab_lt _ h5 hs)
   set σ := (CFSG.KD.B4AX.RS.getD i (0, [])).2
   set ρg := rho432F (evalWord (yGen 4 3 2) (wList (CFSG.KD.B4A.RW (g % 8192))))
@@ -187,7 +188,7 @@ theorem wit_not_mem {i : ℕ} (hi : i < 12) :
   obtain ⟨hw, hτ, hu, hb⟩ := hub_data.2.1 i hi
   have hc := wit_ok i hi
   unfold CFSG.KD.B4AX.witChk at hc
-  simp only [andB_iff] at hc
+  simp only [B433Alt.stL_andB_eq_true] at hc
   obtain ⟨hhub, hbit, hfa, hfb⟩ := hc
   have hl := rho_dpW jComm hτ hw hhub
   set L := lab ⟨CFSG.KD.B4AX.WW.getD i 0, hw⟩
@@ -225,7 +226,7 @@ theorem hubsOK_spec : ∀ {H : List (ℕ × List ℕ)}, CFSG.KD.B4AX.hubsOK H = 
   | [], _, _, hh => absurd hh (by simp)
   | h' :: H, hH, h, hh => by
     change CFSG.KC.B4A.andB (hubOK CFSG.KD.YMY432F.Nf h'.1 h'.2) (CFSG.KD.B4AX.hubsOK H) = true at hH
-    rw [andB_iff] at hH
+    rw [B433Alt.stL_andB_eq_true] at hH
     rcases List.mem_cons.1 hh with rfl | hh
     · exact hH.1
     · exact hubsOK_spec hH.2 h hh
@@ -235,7 +236,7 @@ theorem node_spec {k : ℕ} (hk : k < 22) :
     popc 15 (Xs k) = CFSG.KD.B4AX.NX.getD k 0 := by
   have h := node_ok k hk
   unfold CFSG.KD.B4AX.nodeChk at h
-  rw [andB_iff] at h
+  rw [B433Alt.stL_andB_eq_true] at h
   exact ⟨hubsOK_spec h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem testBit_stuck {j r : ℕ} (h : (CFSG.KD.B4AX.stuckSet j).testBit r = true) :

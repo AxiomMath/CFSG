@@ -128,6 +128,7 @@ def phiBH (j : ℕ)
     (hj : j < 13) : Fin (tsz j) × stabB (j + 1) → stabB j :=
   fun x => ⟨thT j x.1 * x.2, (stabB j).mul_mem (thT_mem_stabBH h hj x.1.2) (stabB_succ_le j x.2.2)⟩
 
+set_option maxRecDepth 100000 in
 theorem phiB_injectiveH {j : ℕ}
     (hj : j < 13) : Function.Injective (phiBH h j hj) := by
   rintro ⟨k, s⟩ ⟨k', s'⟩ he
@@ -206,6 +207,7 @@ theorem exists_prodFromH :
     · rw [prodFrom, Function.update_self, prodFrom_congr f (j + 1) (k' := k')
         fun i hi => Function.update_of_ne (by omega) _ _, ← he, mul_inv_cancel_left]
 
+set_option maxRecDepth 100000 in
 theorem prodFrom_injH :
     ∀ (f j : ℕ), j + f = 13 → ∀ (k k' : ℕ → ℕ),
     (∀ i, j ≤ i → i < 13 → k i < tsz i) → (∀ i, j ≤ i → i < 13 → k' i < tsz i) →

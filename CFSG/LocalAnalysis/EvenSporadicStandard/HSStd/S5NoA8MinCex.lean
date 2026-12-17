@@ -107,7 +107,7 @@ theorem eq_of_below {A M : Subgroup H} (hcex : HSMinCex H A) [M.Normal]
         card_eq_of_isSporadic hq₁ hcex.sporadic
       have hle : Nat.card (↥K₁ ⧸ center ↥K₁) ≤ 2 :=
         (Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)).trans hK₁card
-      obtain ⟨a, b, hab⟩ := Transfer.exists_noncomm_of_quasisimple_open hcex.standard.1
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hcex.standard.1
       exact hab (Prop13.commute_of_card_le_two (hqcard ▸ hle) a b)
     · exact Subgroup.subgroupOf_eq_top.1 hT
   have hginj : Function.Injective
@@ -160,7 +160,7 @@ theorem hsMinCexProp13_of_lemma15 (h15 : FS79Lemma15Hered) :
     Prop13.exists_isCompIn_of_involution_at (h15 H hcex.below.uHered) hcex.kProper hO hA ht htC
   have hMt : IsCompIn (M.map (MulAut.conj t).toMonoidHom) ⊤ := hM.map_conj (Subgroup.mem_top t)
   have hAE : A ≤ layerIn (⊤ : Subgroup H) :=
-    hAM.trans (sup_le (le_layerIn_of_isCompIn hM) (le_layerIn_of_isCompIn hMt))
+    hAM.trans (sup_le (ThmU.IsCompIn.le_layerIn hM) (ThmU.IsCompIn.le_layerIn hMt))
   have hcen : ∀ B : Subgroup H, IsCompIn B ⊤ → center ↥B = ⊥ := fun B hB =>
     Prop13.center_eq_bot_of_isCompIn hA hO hAn hAE hB
   have hsimple : ∀ B : Subgroup H, IsCompIn B ⊤ → IsSimpleGroup ↥B := fun B hB =>
@@ -174,7 +174,7 @@ theorem hsMinCexProp13_of_lemma15 (h15 : FS79Lemma15Hered) :
     le_antisymm
       (layerIn_le_iff.2 fun Z hZ => (hall Z hZ).elim (fun h => h ▸ le_sup_left)
         (fun h => h ▸ le_sup_right))
-      (sup_le (le_layerIn_of_isCompIn hM) (le_layerIn_of_isCompIn hMt))
+      (sup_le (ThmU.IsCompIn.le_layerIn hM) (ThmU.IsCompIn.le_layerIn hMt))
   by_cases hMtM : M.map (MulAut.conj t).toMonoidHom = M
   ·
     have hMn : M.Normal := by
@@ -223,7 +223,7 @@ theorem hsMinCexProp13_of_lemma15 (h15 : FS79Lemma15Hered) :
       mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC x hx)
     have hA1 : A ≠ ⊥ := by
       intro h
-      obtain ⟨a, b, hab⟩ := Transfer.exists_noncomm_of_quasisimple_open hA.1
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hA.1
       rw [Subgroup.eq_bot_iff_forall] at h
       apply hab
       apply Subtype.ext
@@ -306,7 +306,7 @@ theorem card_sylow_eq_two_of_ne_top {A : Subgroup H}
     rcases hsimple.eq_bot_or_eq_top_of_normal (center ↥(commutator H)) with h | h
     · exact h
     · exfalso
-      obtain ⟨a, b, hab⟩ := Transfer.exists_noncomm_of_quasisimple_open hcex.standard.1
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hcex.standard.1
       have ha : (⟨(a : H), hAM a.2⟩ : ↥(commutator H)) ∈ center ↥(commutator H) := by
         rw [h]
         exact Subgroup.mem_top _
@@ -329,7 +329,7 @@ theorem false_of_genQuaternion [IsSimpleGroup H]
     (thm24_1 : Sol78Thm24_1Use) (hlie : Hyp.OddLieCompNotSporadic) {A : Subgroup H}
     (hcex : HSMinCex H A) (S : Sylow 2 (centralizer (A : Set H)))
     (hq : IsGenQuaternion ↥(S : Subgroup ↥(centralizer (A : Set H)))) : False := by
-  obtain ⟨a, b, hab⟩ := Transfer.exists_noncomm_of_quasisimple_open hcex.standard.1
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hcex.standard.1
   have hnab : ∃ x y : H, x * y ≠ y * x :=
     ⟨a, b, fun h => hab (Subtype.ext h)⟩
   have hfs : FStarSimple (⊤ : Subgroup H) := fStarSimple_top H hnab
@@ -345,7 +345,7 @@ theorem card_sylow_eq_two_of_simple
     [IsSimpleGroup H] (thm24_1 : Sol78Thm24_1Use)
     (hlie : Hyp.OddLieCompNotSporadic) {A : Subgroup H} (hcex : HSMinCex H A)
     (S : Sylow 2 (centralizer (A : Set H))) : Nat.card S = 2 := by
-  obtain ⟨a, b, hab⟩ := Transfer.exists_noncomm_of_quasisimple_open hcex.standard.1
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hcex.standard.1
   have hnab : ∃ x y : H, x * y ≠ y * x :=
     ⟨a, b, fun h => hab (Subtype.ext h)⟩
   have hcyc : IsCyclic ↥(S : Subgroup ↥(centralizer (A : Set H))) := by

@@ -1,19 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusLat
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.StandardType
-
-private lemma c2slomqmtc_injective_four {α : Type*} {v0 v1 v2 v3 : α}
-    (h01 : v0 ≠ v1) (h02 : v0 ≠ v2) (h03 : v0 ≠ v3)
-    (h12 : v1 ≠ v2) (h13 : v1 ≠ v3) (h23 : v2 ≠ v3) :
-    Function.Injective ![v0, v1, v2, v3] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all
 
 private lemma c2slomqmtc_inOrbit_single {l m h : ℕ} (hl : 3 ≤ l) {z p c : Fin l}
     (hzp : z ≠ p) (hzc : z ≠ c) {A B : ZMod m} {e e' : ℤ}
@@ -94,7 +89,7 @@ theorem omq_minus_exists_four_two_coord {l : ℕ} (hl : 3 ≤ l) {m h : ℕ} (hm
         add_zero] at hc
       exact hAneg hc
     refine ⟨u, ?_, ?_, ?_⟩
-    · exact c2slomqmtc_injective_four
+    · exact vec_injective
         (fun hh => hv01 (Prod.ext_iff.mp hh).1)
         (fun hh => hv02 (Prod.ext_iff.mp hh).1)
         (fun hh => hv03 (Prod.ext_iff.mp hh).1)
@@ -181,7 +176,7 @@ theorem omq_minus_exists_four_two_coord {l : ℕ} (hl : 3 ≤ l) {m h : ℕ} (hm
         zero_add] at hc
       exact hBneg hc
     refine ⟨u, ?_, ?_, ?_⟩
-    · exact c2slomqmtc_injective_four
+    · exact vec_injective
         (fun hh => hv01 (Prod.ext_iff.mp hh).1)
         (fun hh => hv02 (Prod.ext_iff.mp hh).1)
         (fun hh => hv03 (Prod.ext_iff.mp hh).1)

@@ -31,22 +31,11 @@ theorem binds_ofFn {n w kS nb BP : Nat} {PS PS' : Nat → Nat} {base : Array Nat
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn,
     Nat.eq_of_beq_eq_true (allN_spec hPS j hj)]
 
-theorem ofFn_get {n w kS : Nat} {PS : Nat → Nat} {j : Nat} (hj : j < kS) :
-    (Array.ofFn (n := kS) fun j => unpack n w (PS j.val))[j]! = unpack n w (PS j) := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-
-theorem rep_of_perm {n w p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
-    Rep n (unpack n w p) (permOfArr n (unpack n w p)) ∧
-      isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
-  have h' := invEqK_sound h
-  rw [h'.1]
-  exact ⟨(rep_permOfArr h'.2).1, h'.2⟩
-
 theorem mem_P {p q : Nat}
     (hc : Fi22X.cn p = true) (hs : Fi22X.siftP p = true)
     (hp : permOK 3510 12 (mask 12) (3510 * 12) p q = true) :
     permOfArr 3510 (unpack 3510 12 p) ∈ fi22P :=
-  (fi22InP_iff (rep_of_perm hp).1).1
+  (fi22InP_iff (Fi24C.rep_of_perm hp).1).1
     (Fi22C2066.fi22InP_of (PS := fun _ => p) (j := 0) (g := unpack 3510 12 p) rfl hc hs)
 
 noncomputable abbrev SA (n w kS : Nat) (PS : Nat → Nat) : Array (Array Nat) :=
@@ -90,7 +79,7 @@ theorem orig2 {n w kS : Nat} {PS : Nat → Nat} {a b : Array Nat} (hk : 2 ≤ kS
     (#[a, b] : Array (Array Nat)).size = 2 ∧
       ∀ k < 2, (#[a, b] : Array (Array Nat))[k]! = (SA n w kS PS)[k]! := by
   refine ⟨rfl, fun k hk' => ?_⟩
-  rw [ofFn_get (by omega)]
+  rw [Fi24C.ofFn1_get (by omega)]
   interval_cases k
   · exact ha
   · exact hb
@@ -141,7 +130,7 @@ theorem p2S : fo22P2Strong = SP2 := by
   · rw [Fo22T.p2_eq]
     decide +kernel
   · have hk3 : k < 3 := hk
-    rw [rows2 k hk3, ofFn_get (by omega)]
+    rw [rows2 k hk3, Fi24C.ofFn1_get (by omega)]
 
 theorem sepP7
     {G : Equiv.Perm (Fin 3510)} (hG : G ∈ fi22P)
@@ -169,7 +158,7 @@ theorem closure_le_P {kS : Nat}
   rintro _ ⟨j, hj, rfl⟩
   have hj' : j < kS := by simpa using hj
   obtain ⟨h1, -, h3⟩ := by simpa only [bAnd_iff] using allN_spec hc j hj'
-  rw [ofFn_get hj']
+  rw [Fi24C.ofFn1_get hj']
   exact mem_P h1 (allN_spec hs j hj') h3
 
 theorem sepN3x :

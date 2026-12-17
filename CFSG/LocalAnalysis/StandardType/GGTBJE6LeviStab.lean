@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate13724
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.WeylCharStab
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6FiveAux.Steinberg
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeLangInner
@@ -21,10 +20,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -35,8 +32,9 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -68,9 +66,9 @@ theorem e6_root_eq_of_modp
     rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm c c']
     ring
   have hcc : iform c c = 2 :=
-    CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) (by decide) hc
+    TableBExcTwo.iform_self_eq_two_of_isRoot (τ := Tag.E6) (by decide) hc
   have hcc' : iform c' c' = 2 :=
-    CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two (τ := Tag.E6) (by decide) hc'
+    TableBExcTwo.iform_self_eq_two_of_isRoot (τ := Tag.E6) (by decide) hc'
   have hcross : |iform c' c| ≤ 2 := by
     have h1 := ggTBJ_e6_abs_corootPair_le hc hc'
     have h2 := corootPair_mul hc' c
@@ -201,7 +199,7 @@ theorem mem_closure_rootReflection_of_fix_E6
     · refine le_antisymm (fun w hw => ?_) (kernelReflectionGroup_le a)
       refine mem_kernelReflectionGroup_of_coprime hp ha hw ?_
       have hcard : orderOf w ∣ 51840 := by
-        rw [← CFSG.RankThree.E6.card_weylGroup_E6]
+        rw [← HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6]
         exact orderOf_dvd_natCard w
       refine Nat.Coprime.coprime_dvd_left hcard ?_
       have h51840 : (51840 : ℕ) = 2 ^ 7 * 3 ^ 4 * 5 := by norm_num

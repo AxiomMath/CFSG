@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSplit
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames.Chart
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLift
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -31,19 +33,11 @@ variable {F : Type} [Field F] (σ : F ≃+* F) {n : ℕ}
 
 theorem conjTrAdd_apply (A : Matrix (Fin n) (Fin n) F) : conjTrAdd σ n A = conjTr σ A := rfl
 
-theorem conjTr_smul_eq (c : F) (A : Matrix (Fin n) (Fin n) F) :
-    conjTr σ (c • A) = σ c • conjTr σ A := by
-  ext i j
-  simp [conjTr]
-
 theorem conjTr_eq_of_mul_self {D : Matrix (Fin n) (Fin n) F} (hD : D * D = 1)
     (hu : conjTr σ D * D = 1) : conjTr σ D = D := by
   calc conjTr σ D = conjTr σ D * (D * D) := by rw [hD, Matrix.mul_one]
     _ = (conjTr σ D * D) * D := (Matrix.mul_assoc _ _ _).symm
     _ = D := by rw [hu, Matrix.one_mul]
-
-theorem map_inv_two (σ : F ≃+* F) : σ (2 : F)⁻¹ = (2 : F)⁻¹ := by
-  rw [map_inv₀, map_ofNat]
 
 theorem conjTr_eMinus {D : Matrix (Fin n) (Fin n) F} (h : conjTr σ D = D) :
     conjTr σ (eMinus D) = eMinus D := by
@@ -359,7 +353,7 @@ theorem open_isQuasisimple_su (hF : Nat.card F = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
   rcases Nat.lt_or_ge k 3 with h | h
   · obtain rfl : k = 2 := by omega
     obtain ⟨e⟩ := nonempty_sl2_mulEquiv_su_two (K := F) (p := p) (f := f) hF
-    exact Components.quasisimple_of_equiv e.symm
+    exact Open.IsQuasisimple.of_mulEquiv e.symm
       (isQuasisimple_specialLinearGroup_two (by rw [card_fixedSubfield hF]; omega))
   · have hnq : (k, p ^ f) ≠ (3, 2) := fun h' => by
       have := congrArg Prod.snd h'
@@ -368,7 +362,7 @@ theorem open_isQuasisimple_su (hF : Nat.card F = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
     have hq' := isQuasisimple_statedSU_of_card hF h hnq
     let e : Su F p f k ≃* CFSG.Assembly.LowTwoRank.StatedSU k (p ^ f) F :=
       MulEquiv.subgroupCongr (SUid_eq_statedSU hF k)
-    exact open_isQuasisimple (isQuasisimple_of_mulEquiv e.symm hq'.1)
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LocalCores.isQuasisimple_of_mulEquiv e.symm hq'.1)
 
 theorem subsingleton_su_of_le_one {a : ℕ} (ha : a ≤ 1) : Subsingleton (Su F p f a) := by
   have := subsingleton_sl_of_le_one (F := F) ha
@@ -410,7 +404,7 @@ theorem isLongRootSU2_of_isClassicalMember (hF : Nat.card F = (p ^ f) ^ 2) (hp2 
     rintro rfl
     simp at hq
   have : NeZero f := ⟨hf⟩
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hodd : Odd (Nat.card (GaloisField p f)) := by
     rw [GaloisField.card p f hf]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
@@ -419,7 +413,7 @@ theorem isLongRootSU2_of_isClassicalMember (hF : Nat.card F = (p ^ f) ^ 2) (hp2 
     rwa [h.orderOf_eq_two, pow_two] at this
   have hz1 : z ≠ 1 := h.ne_one
   have hLz : ∀ x ∈ L, x * z = z * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
   obtain ⟨a, ha, g, hg, hAm, hAp⟩ := exists_longRootGroupSU_data hF h2 (by omega) hzz
   set Am : Subgroup (Su F p f n) := longRootGroupSU F p f (suMat z) with hAmdef
   set Ap : Subgroup (Su F p f n) := longRootGroupSU F p f (-suMat z) with hApdef
@@ -444,10 +438,10 @@ theorem isLongRootSU2_of_isClassicalMember (hF : Nat.card F = (p ^ f) ^ 2) (hp2 
     have : Subsingleton Am := eAm.surjective.subsingleton
     exact hz1 (congrArg Subtype.val (Subsingleton.elim (⟨z, hzAm⟩ : Am) 1))
   have hAmq : CFSG.Open.IsQuasisimple ↥Am :=
-    Components.quasisimple_of_equiv eAm.symm (open_isQuasisimple_su hF hq ha2)
+    Open.IsQuasisimple.of_mulEquiv eAm.symm (open_isQuasisimple_su hF hq ha2)
   have hBq : Ap = ⊥ ∨ CFSG.Open.IsQuasisimple ↥Ap := by
     by_cases hb2 : 2 ≤ n - a
-    · exact Or.inr (Components.quasisimple_of_equiv eAp.symm (open_isQuasisimple_su hF hq hb2))
+    · exact Or.inr (Open.IsQuasisimple.of_mulEquiv eAp.symm (open_isQuasisimple_su hF hq hb2))
     · left
       have hsub : Subsingleton (Su F p f (n - a)) := subsingleton_su_of_le_one (by omega)
       have : Subsingleton Ap := eAp.surjective.subsingleton

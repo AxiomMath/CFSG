@@ -492,22 +492,11 @@ theorem exists_prime_pow_of_card_eq_sq {F : Type} [Field F] [Finite F] {q : ℕ}
   obtain ⟨f, -, hf⟩ := (Nat.dvd_prime_pow hpp).1 hq
   exact ⟨p, f, ⟨hpp⟩, hp, hf⟩
 
-theorem two_ne_zero_of_odd_card {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : ringChar F = 2 :=
-    CharP.ringChar_of_prime_eq_zero Nat.prime_two (by exact_mod_cast h2)
-  have h0 := FiniteField.even_card_iff_char_two.1 hchar
-  rw [← Nat.card_eq_fintype_card] at h0
-  have h1 : Even (Nat.card F) := Nat.even_iff.2 h0
-  exact (Nat.not_even_iff_odd.2 h) h1
-
 theorem prime_ne_two_of_odd_card {F : Type} [Field F] [Finite F] {p : ℕ} [CharP F p]
     (h : Odd (Nat.card F)) : p ≠ 2 := by
   rintro rfl
   have h2 : ((2 : ℕ) : F) = 0 := CharP.cast_eq_zero F 2
-  exact two_ne_zero_of_odd_card h (by exact_mod_cast h2)
+  exact ClassicalInvolution.Models.two_ne_zero_of_odd_natCard h (by exact_mod_cast h2)
 
 theorem nonempty_sl2_equiv_uni_H2 {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
     [CharP F p] (hF : Nat.card F = (p ^ f) ^ 2) :
@@ -525,3 +514,98 @@ noncomputable def lin_sl2_equiv_H2 (F : Type) [Field F] :
 end Identification
 
 end CFSG.GH74.L5U5
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open CFSG.GH74.L5U5
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem blk4_entry (X Y : Matrix (Fin 2) (Fin 2) F) (a b : Fin 4) :
+    blk4 X Y a b = fromBlocks X 0 0 Y (e4.symm a) (e4.symm b) := rfl
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.TwinFr
+open CFSG
+open CFSG.GH74.L5U5
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem trace_blk4 (X Y : Matrix (Fin 2) (Fin 2) F) : (blk4 X Y).trace = X.trace + Y.trace := by
+  have h : (blk4 X Y).trace = (fromBlocks X 0 0 Y).trace := by
+    have := Equiv.sum_comp (finSumFinEquiv (m := 2) (n := 2)) (fun i => (blk4 X Y) i i)
+    simp only [Matrix.trace, Matrix.diag]
+    rw [← this]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp [blk4, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.diagBlock, reindex_apply]
+  rw [h]
+  simp [Matrix.trace, Fintype.sum_sum_type, Matrix.fromBlocks]
+
+end CFSG.ClassicalInvolution.Q3.TA3.TwinFr
+
+namespace CFSG.GH74.Generic.S1
+open Matrix
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.L5U5
+open CFSG.Assembly.LowTwoRank
+open Subgroup
+open CFSG.GH74.Generic
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem det_stated_eq_one (g : ↥(StatedSL 4 F)) :
+    (((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)).det = 1 := by
+  have h1 : (g : GL (Fin 4) F) ∈ detOne F 4 := by
+    rw [← statedSL_eq_detOne]
+    exact g.2
+  rw [mem_detOne] at h1
+  exact h1
+
+end CFSG.GH74.Generic.S1
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.TwinFr
+open CFSG
+open CFSG.GH74.L5U5
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem blk4_transpose (X Y : Matrix (Fin 2) (Fin 2) F) : (blk4 X Y)ᵀ = blk4 Xᵀ Yᵀ := by
+  rw [blk4_eq_reindex, blk4_eq_reindex]
+  simp only [Matrix.coe_reindexAlgEquiv, Matrix.transpose_reindex, fromBlocks_transpose,
+    transpose_zero]
+
+end CFSG.ClassicalInvolution.Q3.TA3.TwinFr
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open CFSG.GH74.L5U5
+
+public theorem e4s0 : e4.symm (0 : Fin 4) = Sum.inl 0 := rfl
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open CFSG.GH74.L5U5
+
+public theorem e4s2 : e4.symm (2 : Fin 4) = Sum.inr 0 := rfl
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open CFSG.GH74.L5U5
+
+public theorem e4s1 : e4.symm (1 : Fin 4) = Sum.inl 1 := rfl
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open CFSG.GH74.L5U5
+
+public theorem e4s3 : e4.symm (3 : Fin 4) = Sum.inr 1 := rfl
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock

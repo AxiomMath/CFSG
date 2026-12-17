@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TWWAdjB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

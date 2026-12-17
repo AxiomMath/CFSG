@@ -217,7 +217,7 @@ theorem exists_cfg_of_normalizer {G : Type} [Group G] [Finite G] {M X : Subgroup
 
 theorem exists_cfg_six {G : Type} [Group G] [Finite G] {M X : Subgroup G}
     (S : Setting G M X 6) : Nonempty (Cfg G M X 6) :=
-  exists_cfg_of_normalizer S (by norm_num) normalizerIsSym_six
+  exists_cfg_of_normalizer S (by norm_num) CFSG.RankThree.PartTwo.Sec19.SolEven.Six.normalizerIsSym
 
 theorem exists_cfg_of_setting {G : Type} [Group G] [Finite G] {M X : Subgroup G} {n : ℕ}
     (S : Setting G M X n) : Nonempty (Cfg G M X n) :=

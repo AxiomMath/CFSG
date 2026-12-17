@@ -85,10 +85,6 @@ theorem coe_diagGL_inv (τ : Fin 3 → Kˣ) :
     (((diagGL τ)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       diagonal fun i => (((τ i)⁻¹ : Kˣ) : K) := rfl
 
-theorem dElt_one : dElt (1 : Kˣ) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [dElt]
-
 theorem levi_diagGL (τ : Fin 3 → Kˣ) : levi (diagGL τ) = block fun i => dElt (τ i) := by
   apply Subtype.ext
   apply Units.ext
@@ -105,7 +101,7 @@ theorem dSlot_eq_levi (l : Fin 3) (c : Kˣ) : dSlot l c = levi (diagGL (Pi.mulSi
   · subst hil
     simp
   · rw [Pi.mulSingle_apply, Pi.mulSingle_apply, ite_eq_right hil, ite_eq_right hil]
-    exact dElt_one.symm
+    exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_3.torus_diag_one.symm
 
 theorem zeta_eq_levi_diagGL (c : Kˣ) : zeta c = levi (diagGL fun _ => c) := by
   rw [zeta]

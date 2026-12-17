@@ -11,7 +11,6 @@ public import CFSG.Sporadic.J2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.M24ThreeLocal
 public import CFSG.Quasithin.Background.RonanE114M24
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 public import CFSG.Quasithin.Background.RonanE114HeMain
 public import CFSG.Sporadic.He.Simple
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtM23ExclLat
@@ -64,7 +63,6 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1He
 public import CFSG.Quasithin.Vol2.KGFactAutSylowSpor
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -80,6 +78,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -117,7 +119,7 @@ theorem sporadicNine_J2
       (fun α hα => map_eq_of_unique_card (j2CtxA.S_le_Y 2) unique_Y2 α hα)
       (eN.trans CFSG.Sporadic.J2.nativeEquiv) hSyl
   have hexp : ∀ g : CFSG.Blueprint.NativeSporadic.J2, g ^ 9 = 1 → g ^ 3 = 1 := by
-    obtain ⟨x, y, -, hx, hy, -, hzx, hzy, hQ, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, -, hzx, hzy, hQ, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     intro g hg
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     set Q := Subgroup.closure ({x, y} : Set CFSG.Blueprint.NativeSporadic.J2) with hQdef
@@ -201,7 +203,7 @@ theorem sporadicNine_He
         · rw [h3, h4, inf_comm])
       (eN.trans CFSG.Sporadic.He.heEquivJ) hSyl
   have hexp : ∀ g : CFSG.Blueprint.NativeSporadic.He, g ^ 9 = 1 → g ^ 3 = 1 := by
-    obtain ⟨x, y, -, hx, hy, -, hzx, hzy, hQ, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, -, hzx, hzy, hQ, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     intro g hg
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     set Q := Subgroup.closure ({x, y} : Set CFSG.Blueprint.NativeSporadic.He) with hQdef
@@ -334,13 +336,13 @@ theorem sporadicNine_J4
     rfl
   set P₀ : Subgroup ↥Hj := X.comap starHom.rangeRestrict with hP₀def
   have hP₀ : Nat.card P₀ = 9 * 2 ^ 21 := by
-    rw [hP₀def, CFSG.Quasithin.RonanE43.card_comap_of_surjective _
+    rw [hP₀def, card_comap_of_surjective _
       starHom.rangeRestrict_surjective, MonoidHom.ker_rangeRestrict, hker, hX]
     ring
   set P : Subgroup ↥J := P₀.map Hj.subtype with hPdef
   have hP : Nat.card P = 9 * 2 ^ 21 := by
     rw [hPdef, Subgroup.card_map_of_injective Hj.subtype_injective, hP₀]
-  have hJ : Nat.card ↥J = 86775571046077562880 := card_J j4Facts
+  have hJ : Nat.card ↥J = 86775571046077562880 := Sporadic.J4.J4Facts.cardJ j4Facts
   have hPi : ¬ 2 ∣ P.index := by
     have h1 := Subgroup.card_mul_index P
     rw [hP, hJ] at h1

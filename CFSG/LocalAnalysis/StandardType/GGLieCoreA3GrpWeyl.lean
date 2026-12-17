@@ -43,7 +43,7 @@ theorem ggLie_canonicalRep_mul
     canonicalRep (coxeterSystem (langTag .E6)) GGL (x * y) =
       canonicalRep (coxeterSystem (langTag .E6)) GGL x *
         canonicalRep (coxeterSystem (langTag .E6)) GGL y := by
-  exact CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo x y
+  exact KG87B.canonicalRep_mul_two x y
 
 theorem ggLie_lang_step
     (a : Fin 2 → Fin (langTag .E6).rank → GGLˣ) (u x : WeylGroup (langTag .E6))

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Quot
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3Shadow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Structb
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct3
 
 public section
 
@@ -113,16 +114,10 @@ theorem u3_phi_injective {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : IsU3Nor
   rw [hbot, Subgroup.mem_bot] at this
   exact Subtype.ext this
 
-theorem u3s_img_J_eq (x : G) (J : Subgroup G) :
-    l34Img x J J =
-      (r1sBar x J).map (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := by
-  unfold l34Img l34Hom r1sBar
-  rw [Subgroup.map_map]
-
 theorem u3s_phi_range (x : G) (J : Subgroup G) :
     ((QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore).comp (r1sBar x J).subtype).range =
       l34Img x J J := by
-  rw [u3s_img_J_eq, MonoidHom.range_comp, Subgroup.range_subtype]
+  rw [a6s_img_J_eq, MonoidHom.range_comp, Subgroup.range_subtype]
 
 theorem u3_quot_data (_hS : Setting G) (_hU0 : FullCoreLocal G) (_hp : 3 ∈ rankThreeSigmaA G)
     {P : Sylow 3 G} {M : Subgroup G} (_hM : IsCoreMaxLocal 3 P M) {x : G}
@@ -137,7 +132,7 @@ theorem u3_quot_data (_hS : Setting G) (_hU0 : FullCoreLocal G) (_hp : 3 ∈ ran
   have hbot := u3_bar_inf_reducedCentralizer_eq_bot hJ
   set q : GenericReduced 3 x →* L34Quot x J := QuotientGroup.mk' D.normalCore with hq
   have hker : q.ker = D := by rw [hq, QuotientGroup.ker_mk', hcore]
-  rw [u3s_img_J_eq]
+  rw [a6s_img_J_eq]
   refine ⟨hJbn.map q (QuotientGroup.mk'_surjective _), ?_, ?_⟩
   · rw [eq_bot_iff]
     intro z hz

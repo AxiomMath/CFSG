@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.PartIII.Symp.Transvection
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -148,13 +149,13 @@ theorem four_mul_ncard_quadratic_perp [Finite V]
     exact hv0 (hnd v fun y => by rw [QuadraticMap.polar_comm]; exact h y)
   have hK := two_mul_ncard_perp Q (zmod_two_eq_one_of_ne_zero hu)
   have hvv : QuadraticMap.polar Q v v = 0 := by
-    rw [QuadraticMap.polar_self, two_nsmul, zmod2_add_self]
+    rw [QuadraticMap.polar_self, two_nsmul, two_add_self]
   have himg : (fun x => x + v) '' {w | Q w = 0 ∧ QuadraticMap.polar Q w v = 0} =
       {w | Q w = 1 ∧ QuadraticMap.polar Q w v = 0} := by
     have hQ : ∀ w, QuadraticMap.polar Q w v = 0 → Q (w + v) = Q w + 1 := fun w hw => by
       have := quadratic_add_add Q w v
       rw [hv, hw, add_zero] at this
-      rw [← this, ← add_assoc, zmod2_add_self, zero_add]
+      rw [← this, ← add_assoc, two_add_self, zero_add]
     ext y
     constructor
     · rintro ⟨x, ⟨hx0, hxv⟩, rfl⟩

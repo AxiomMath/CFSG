@@ -89,7 +89,7 @@ theorem exists_langSetup_ofFrobenius {τ : Tag}
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved τ (AlgebraicClosure K) D
   have hK0 : ((Nat.card K : ℕ) : AlgebraicClosure K) = 0 := by
     rw [← map_natCast (algebraMap K (AlgebraicClosure K)), Nat.card_eq_fintype_card,
-      FiniteField.cast_card_eq_zero K, map_zero]
+      Nat.cast_card_eq_zero K, map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : AlgebraicClosure K) = 0 :=
     ⟨by rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
         exact FiniteField.isPrimePow_card K, hK0⟩

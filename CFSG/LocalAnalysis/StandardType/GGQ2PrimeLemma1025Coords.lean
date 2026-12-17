@@ -70,7 +70,7 @@ theorem lem1025_ncard_perm_fixing (S : Finset (Fin 7)) :
       Set.range (Equiv.Perm.ofSubtype : Equiv.Perm {a : Fin 7 // a ∉ S} →* Equiv.Perm (Fin 7)) := by
     ext σ
     rw [← MonoidHom.coe_range, SetLike.mem_coe, Equiv.Perm.mem_range_ofSubtype_iff]
-    simp only [Set.mem_ofPred_eq, Set.subset_def, Finset.mem_coe, Equiv.Perm.mem_support]
+    simp only [Set.mem_ofPred_eq, Set.subset_def, Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
     exact ⟨fun h a ha hS => ha (h a hS), fun h a hS => by_contra fun ha => h a ha hS⟩
   rw [hrange, ← Set.image_univ, Set.ncard_image_of_injective _ Equiv.Perm.ofSubtype_injective,
     Set.ncard_univ, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_subtype_compl]

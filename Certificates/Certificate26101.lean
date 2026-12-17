@@ -2,9 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3HCheck
 import Certificates.Kernel.Sporadic.OddCore.Outer26101F
-import Certificates.Certificate2236
-import Certificates.Certificate2237
-import Certificates.Certificate24602
 import Certificates.Certificate24603
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components

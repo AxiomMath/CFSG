@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.TitsSimplicity.Core
 public import CFSG.LieType.Steinberg.CentralExt.BorelIndex
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,24 +16,6 @@ open CFSG.StandardType
 open CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg CFSG.LieType.TitsSimplicity
 open scoped commutatorElement
-
-theorem steinbergAut_neg_single_mem_roots {K : Type*} [Group K] {D : UniversalRootDatum K}
-    (i : Fin D.rank) :
-    -Pi.single i 1 ∈ D.roots := by
-  have := weylAction_mem_roots D.isFiniteType
-    ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i)
-    ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i)
-  rwa [weylAction_simple_single] at this
-
-theorem mem_normalizer_of_mem_H {K : Type*} [Group K] {D : UniversalRootDatum K}
-    {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
-    (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
-      (weylAction D.isFiniteType) D.roots D.rootGroup n H)
-    {k : Fin D.rank} {h : K} (hh : h ∈ H k) {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) :
-    h ∈ Subgroup.normalizer (D.rootGroup γ : Set K) := by
-  refine Subgroup.mem_normalizer_iff.2 fun x => ⟨hct.H_conj_mem k γ hγ h hh x, fun hx => ?_⟩
-  have := hct.H_conj_mem k γ hγ h⁻¹ (inv_mem hh) _ hx
-  simpa [mul_assoc] using this
 
 theorem n_notMem_normalizer {K : Type*} [Group K] {D : UniversalRootDatum K}
     {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
@@ -48,7 +33,7 @@ theorem n_notMem_normalizer {K : Type*} [Group K] {D : UniversalRootDatum K}
   have h2 : n i * x * (n i)⁻¹ ∈ negUnipotent D := by
     have := (actsAs_n hct i).conj_mem hsi hx
     rw [weylAction_simple_single] at this
-    exact rootGroup_le_negUnipotent (steinbergAut_neg_single_mem_roots i)
+    exact rootGroup_le_negUnipotent (SeitzReduction.F4Pilot.neg_single_mem_roots i)
       (by rw [ht_neg, ht_single]; exact neg_one_lt_zero) this
   have h3 : n i * x * (n i)⁻¹ = 1 := by
     have : n i * x * (n i)⁻¹ ∈ S ⊓ negUnipotent D := ⟨h1, h2⟩
@@ -98,7 +83,7 @@ theorem mem_H_of_mem_rankOne {K : Type*} [Group K] {D : UniversalRootDatum K}
       have e : u = h⁻¹ * (h * u) := by group
       rw [e]
       exact mul_mem
-        (inv_mem (mem_normalizer_of_mem_H hct hh (steinbergAut_neg_single_mem_roots i))) h₂
+        (inv_mem (LieType.Steinberg.mem_normalizer_rootGroup hct hh (SeitzReduction.F4Pilot.neg_single_mem_roots i))) h₂
     rw [hext.eq_one_of_mem_normalizer i u hu hun, mul_one]
     exact hh
   · exfalso
@@ -109,7 +94,7 @@ theorem mem_H_of_mem_rankOne {K : Type*} [Group K] {D : UniversalRootDatum K}
       have e : n i = u⁻¹ * (u * n i * h * v) * v⁻¹ * h⁻¹ := by group
       rw [e]
       exact mul_mem (mul_mem (mul_mem (inv_mem (hXn u hu)) h₁) (inv_mem (hXn v hv)))
-        (inv_mem (mem_normalizer_of_mem_H hct hh hsi))
+        (inv_mem (LieType.Steinberg.mem_normalizer_rootGroup hct hh hsi))
     refine n_notMem_normalizer hct hext i ?_ le_rfl hn
     exact eq_bot_iff.2 ((inf_le_inf_right _ (rootGroup_le_posUnipotent hsi (ht_single_pos i))).trans
       (posUnipotent_inf_negUnipotent hext).le)
@@ -194,38 +179,6 @@ theorem steinbergAut_le_of_map_le {K : Type*} [Group K] [Finite K] {G : Type*} [
   rw [this]
   exact Subgroup.mul_mem_sup hx hk
 
-theorem steinbergAut_map_inf_of_ker_le {K : Type*} [Group K] {G : Type*} [Group G] (ψ : K →* G)
-    {P Q : Subgroup K} (h : ψ.ker ≤ P) : (P ⊓ Q).map ψ = P.map ψ ⊓ Q.map ψ := by
-  refine le_antisymm (Subgroup.map_inf_le _ _ _) ?_
-  rintro _ ⟨⟨p, hp, rfl⟩, ⟨q, hq, hpq⟩⟩
-  have hk : p⁻¹ * q ∈ ψ.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hpq, inv_mul_cancel]
-  have hqP : q ∈ P := by
-    have := mul_mem hp (h hk)
-    rwa [mul_inv_cancel_left] at this
-  exact ⟨q, ⟨hqP, hq⟩, hpq⟩
-
-theorem nrep_conj_mem_posUnipotent_of_forall_isRightDescent {K : Type*} [Group K]
-    {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
-    (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
-      (weylAction D.isFiniteType) D.roots D.rootGroup n H)
-    {w₀ : (coxeterMatrix D.isFiniteType).Group}
-    (hw₀ : ∀ i, ((coxeterMatrix D.isFiniteType).toCoxeterSystem).IsRightDescent w₀ i) {u : K}
-    (hu : u ∈ negUnipotent D) :
-    nrep hct w₀ * u * (nrep hct w₀)⁻¹ ∈ posUnipotent D :=
-  conj_mem_of_forall_mem (P := {γ | γ ∈ D.roots ∧ ht γ < 0}) (X := D.rootGroup)
-    (fun _ hγ _ hy => rootGroup_le_posUnipotent
-    (weylAction_mem_roots _ w₀ hγ.1) (by
-      have h := ht_weylAction_neg hw₀ (OfCartan.neg_mem_roots D.isFiniteType hγ.1)
-        (by rw [ht_neg]; linarith [hγ.2])
-      rw [map_neg, ht_neg] at h
-      linarith)
-    ((actsAs_nrep hct w₀).conj_mem hγ.1 hy)) hu
-
-theorem steinbergAut_card_map_conj {K : Type*} [Group K] (S : Subgroup K) (g : K) :
-    Nat.card (S.map (MulAut.conj g).toMonoidHom) = Nat.card S :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem map_conj_nrep_posUnipotent {K : Type*} [Group K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
     (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
@@ -240,9 +193,9 @@ theorem map_conj_nrep_posUnipotent {K : Type*} [Group K]
     rintro _ ⟨u, hu, rfl⟩
     exact nrep_conj_mem_posUnipotent_of_forall_isRightDescent hct hw₀ hu
   refine Subgroup.eq_of_le_of_card_ge h1 ?_
-  calc Nat.card (negUnipotent D) = _ := (steinbergAut_card_map_conj _ (nrep hct w₀)).symm
+  calc Nat.card (negUnipotent D) = _ := (card_map_conj _ (nrep hct w₀)).symm
     _ ≤ Nat.card (posUnipotent D) := Subgroup.card_le_of_le h2
-    _ = _ := (steinbergAut_card_map_conj _ _).symm
+    _ = _ := (card_map_conj _ _).symm
 
 theorem map_conj_nrep_negUnipotent {K : Type*} [Group K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
@@ -258,9 +211,9 @@ theorem map_conj_nrep_negUnipotent {K : Type*} [Group K]
     rintro _ ⟨u, hu, rfl⟩
     exact nrep_conj_mem_posUnipotent_of_forall_isRightDescent hct hw₀ hu
   refine Subgroup.eq_of_le_of_card_ge h2 ?_
-  calc Nat.card (posUnipotent D) = _ := (steinbergAut_card_map_conj _ (nrep hct w₀)).symm
+  calc Nat.card (posUnipotent D) = _ := (card_map_conj _ (nrep hct w₀)).symm
     _ ≤ Nat.card (negUnipotent D) := Subgroup.card_le_of_le h1
-    _ = _ := (steinbergAut_card_map_conj _ _).symm
+    _ = _ := (card_map_conj _ _).symm
 
 theorem mem_negUnipotent_iff {K : Type*} [Group K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
@@ -376,25 +329,6 @@ theorem ggTorus_eq_iSup {K : Type*} [Group K]
       ⟨_, PsiDiag.mem_borel_of_mem_ggTorus hct hext hh', by simp [mul_assoc]⟩⟩
   rwa [borel_inf_negBorel hct hBU hw₀] at hmem
 
-theorem steinbergAut_map_conj_mul' {K : Type*} [Group K] (S : Subgroup K) (a b : K) :
-    S.map (MulAut.conj (a * b)).toMonoidHom =
-      (S.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem steinbergAut_map_conj_of_mem_normalizer {K : Type*} [Group K] {S : Subgroup K} {g : K}
-    (hg : g ∈ Subgroup.normalizer (S : Set K)) : S.map (MulAut.conj g).toMonoidHom = S := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hg y).1 hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).1 hx
-    simpa using this
-
 theorem steinbergAut_iSup_le_normalizer_negUnipotent {K : Type*} [Group K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
     (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
@@ -462,20 +396,20 @@ theorem exists_eq_map_conj_negUnipotent {K : Type*} [Group K]
       ((actsAs_nrep hct w).conj_mem hγ.1 hy)) hu
   obtain ⟨w₀, hw₀⟩ := exists_forall_isRightDescent (D := D)
   have hcard : Nat.card (negUnipotent D) = Nat.card (posUnipotent D) := by
-    rw [← map_conj_nrep_posUnipotent hct hw₀, steinbergAut_card_map_conj]
+    rw [← map_conj_nrep_posUnipotent hct hw₀, card_map_conj]
   have heq : (posUnipotent D).map (MulAut.conj (nrep hct w)).toMonoidHom = negUnipotent D :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, steinbergAut_card_map_conj])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, card_map_conj])
   have hb₁' : b₁ ∈ (borel D H : Set K) := hb₁
   rw [coe_borel hct, Set.mem_mul] at hb₁'
   obtain ⟨t, ht, u, hu, rfl⟩ := hb₁'
   have hv : t * u * t⁻¹ ∈ posUnipotent D :=
     (Subgroup.mem_normalizer_iff.1 (borel_le_normalizer_posUnipotent hct (iSup_le_borel ht)) u).1 hu
   refine ⟨t * u * t⁻¹, hv, ?_⟩
-  rw [steinbergAut_map_conj_mul', steinbergAut_map_conj_mul',
-    steinbergAut_map_conj_of_mem_normalizer
+  rw [map_conj_mul_eq, map_conj_mul_eq,
+    map_conj_eq_of_mem_normalizer'
     (borel_le_normalizer_posUnipotent hct hb₂), heq,
-    show t * u = t * u * t⁻¹ * t by group, steinbergAut_map_conj_mul',
-    steinbergAut_map_conj_of_mem_normalizer
+    show t * u = t * u * t⁻¹ * t by group, map_conj_mul_eq,
+    map_conj_eq_of_mem_normalizer'
       (steinbergAut_iSup_le_normalizer_negUnipotent hct ht), mul_inv_cancel_right]
 
 theorem forall_isRightDescent_of_length_le {K : Type*} [Group K] {D : UniversalRootDatum K}
@@ -563,7 +497,7 @@ theorem negUnipotent_eq_sup {K : Type*} [Group K]
       exact le_sup_right
     by_cases h2 : γ = -(2 • Pi.single i 1)
     · subst h2
-      have := hext.two_smul_le _ (steinbergAut_neg_single_mem_roots i)
+      have := hext.two_smul_le _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
         (by rw [smul_neg]; exact hγ.1)
       rw [smul_neg] at this
       exact this.trans le_sup_right
@@ -571,14 +505,14 @@ theorem negUnipotent_eq_sup {K : Type*} [Group K]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
     exact ⟨h1, h2⟩
   · exact sup_le (negUnipotentExcept_le_negUnipotent i)
-      (rootGroup_le_negUnipotent (steinbergAut_neg_single_mem_roots i) (ht_neg_single_neg i))
+      (rootGroup_le_negUnipotent (SeitzReduction.F4Pilot.neg_single_mem_roots i) (ht_neg_single_neg i))
 
 theorem rootGroup_neg_single_le_normalizer {K : Type*} [Group K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
     (hext : SteinbergExtras D n H) (i : Fin D.rank) :
     D.rootGroup (-Pi.single i 1) ≤ Subgroup.normalizer (negUnipotentExcept D i : Set K) :=
   le_normalizer_iSup₂ fun x hx γ hγ y hy => by
-    have hc := hext.commutator_mem _ (steinbergAut_neg_single_mem_roots i) γ hγ.1.1
+    have hc := hext.commutator_mem _ (SeitzReduction.F4Pilot.neg_single_mem_roots i) γ hγ.1.1
       ((RootSystem.ofCartan D.isFiniteType D.divisible).linIndepPair_of_mem_negExcept
         (Or.inr rfl) hγ) x hx y hy
     have hle : ⨆ ε ∈ openCone D.roots (-Pi.single i 1) γ, D.rootGroup ε ≤
@@ -675,7 +609,7 @@ theorem mem_borel_or_mem_bruhatCell_of_mem_minParabolic {K : Type*} [Group K]
     refine sup_le (fun x hx => Or.inl (rootGroup_le_borel
       ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i) (ht_single_pos i) hx))
       fun x hx => ?_
-    have hy := (actsAs_n hct i).inv_conj_mem (steinbergAut_neg_single_mem_roots i) hx
+    have hy := (actsAs_n hct i).inv_conj_mem (SeitzReduction.F4Pilot.neg_single_mem_roots i) hx
     rw [((coxeterMatrix D.isFiniteType).toCoxeterSystem).inv_simple, map_neg,
       weylAction_simple_single, neg_neg] at hy
     have hyS : (n i)⁻¹ * x * n i ∈ S := hBS (rootGroup_le_borel
@@ -717,7 +651,7 @@ theorem minParabolic_inf_negUnipotent {K : Type*} [Group K]
         have := (actsAs_n hct i).conj_mem
           ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i) hu'
         rw [weylAction_simple_single] at this
-        exact rootGroup_le_negUnipotent (steinbergAut_neg_single_mem_roots i)
+        exact rootGroup_le_negUnipotent (SeitzReduction.F4Pilot.neg_single_mem_roots i)
           (ht_neg_single_neg i) this
       have h2 : n i * y⁻¹ * (n i)⁻¹ ∈ negUnipotent D :=
         negUnipotentExcept_le_negUnipotent i (conj_n_mem_negUnipotentExcept hct i (inv_mem hy))
@@ -730,23 +664,7 @@ theorem minParabolic_inf_negUnipotent {K : Type*} [Group K]
       exact notMem_negUnipotent_mul_n hct hext i
         (mul_mem (inv_mem hb) (inv_mem (iSup_le_borel (sq_n_mem_iSup hct i)))) h3
   · exact le_inf (le_sup_of_le_right le_sup_right)
-      (rootGroup_le_negUnipotent (steinbergAut_neg_single_mem_roots i) (ht_neg_single_neg i))
-
-theorem n_notMem_borel {K : Type*} [Group K]
-    {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
-    (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
-      (weylAction D.isFiniteType) D.roots D.rootGroup n H)
-    (hext : SteinbergExtras D n H) (i : Fin D.rank) : n i ∉ borel D H := fun h =>
-  n_notMem_normalizer hct hext i (posUnipotent_inf_negUnipotent hext)
-    (rootGroup_le_posUnipotent ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i)
-      (ht_single_pos i)) (borel_le_normalizer_posUnipotent hct h)
-
-theorem n_mem_bruhatCell {K : Type*} [Group K]
-    {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
-    (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
-      (weylAction D.isFiniteType) D.roots D.rootGroup n H) (i : Fin D.rank) :
-    n i ∈ bruhatCell hct ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) :=
-  ⟨1, one_mem _, 1, one_mem _, by rw [nrep_simple]; group⟩
+      (rootGroup_le_negUnipotent (SeitzReduction.F4Pilot.neg_single_mem_roots i) (ht_neg_single_neg i))
 
 theorem minParabolic_le {K : Type*} [Group K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
@@ -756,7 +674,7 @@ theorem minParabolic_le {K : Type*} [Group K]
     borel D H ⊔ rankOne D.rootGroup i ≤ P := by
   have hα := (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
   refine sup_le hP (sup_le ((rootGroup_le_borel hα (ht_single_pos i)).trans hP) fun x hx => ?_)
-  have hy := (actsAs_n hct i).inv_conj_mem (steinbergAut_neg_single_mem_roots i) hx
+  have hy := (actsAs_n hct i).inv_conj_mem (SeitzReduction.F4Pilot.neg_single_mem_roots i) hx
   rw [((coxeterMatrix D.isFiniteType).toCoxeterSystem).inv_simple, map_neg,
     weylAction_simple_single, neg_neg] at hy
   have e : x = n i * ((n i)⁻¹ * x * n i) * (n i)⁻¹ := by group
@@ -770,7 +688,7 @@ theorem eq_of_n_mem_minParabolic {K : Type*} [Group K]
     (hext : SteinbergExtras D n H) {i j : Fin D.rank}
     (h : n j ∈ borel D H ⊔ rankOne D.rootGroup i) : j = i := by
   rcases mem_borel_or_mem_bruhatCell_of_mem_minParabolic hct hext i h with h' | h'
-  · exact absurd h' (n_notMem_borel hct hext j)
+  · exact absurd h' (AGLEmbeddingD2.Tits.GN516.CardPar.cpNotMemBorel hct hext j)
   · exact ((coxeterMatrix D.isFiniteType).toCoxeterSystem).simple_injective
       (eq_of_mem_bruhatCell hct hext (n_mem_bruhatCell hct j) h')
 
@@ -791,7 +709,7 @@ theorem minParabolic_atoms {K : Type*} [Group K]
     by_contra hc
     push Not at hc
     exact hP.2 (le_borel_of_forall_n_notMem hct hext hP.1 hc)
-  refine ⟨fun i => lt_of_le_of_ne le_sup_left fun h => n_notMem_borel hct hext i (h ▸ hnP i),
+  refine ⟨fun i => lt_of_le_of_ne le_sup_left fun h => AGLEmbeddingD2.Tits.GN516.CardPar.cpNotMemBorel hct hext i (h ▸ hnP i),
     fun i P hBP hPP => ?_, fun P hP => ?_, fun i j hij => ?_⟩
   · by_cases hPB : P = borel D H
     · exact Or.inl hPB
@@ -907,7 +825,7 @@ theorem rootGroup_single_le_centralizer {K : Type*} [Group K]
       simp [hik] at this
       omega
   have hc := hext.commutator_mem _ ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i)
-    _ (steinbergAut_neg_single_mem_roots k) hlin x hx y hy
+    _ (SeitzReduction.F4Pilot.neg_single_mem_roots k) hlin x hx y hy
   rw [hempty] at hc
   simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot, Subgroup.mem_bot] at hc
   rw [commutatorElement_eq_one_iff_mul_comm] at hc
@@ -922,7 +840,7 @@ theorem steinbergAut_not_map_le_centralizer {K : Type*} [Group K]
       Subgroup.centralizer (((D.rootGroup (-Pi.single i 1)).map ψ : Subgroup G) : Set G) := by
   intro hc
   have hsi := (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
-  have hXn := hX _ (steinbergAut_neg_single_mem_roots (D := D) i)
+  have hXn := hX _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) i)
   have key : ∀ x ∈ D.rootGroup (Pi.single i 1), ∀ y ∈ D.rootGroup (-Pi.single i 1),
       x * y * x⁻¹ ∈ D.rootGroup (-Pi.single i 1) := by
     intro x hx y hy
@@ -981,7 +899,7 @@ theorem inv_n_mul_mem_H {K : Type*} [Group K]
     simp [mul_assoc]
   refine mem_H_of_mem_rankOne hct hext j (mul_mem (inv_mem (hct.n_mem j)) hy) ?_ ?_
   · refine hmemN _ _ ?_
-    rw [hmap, h₁, hninv _ (steinbergAut_neg_single_mem_roots j), hss, map_neg,
+    rw [hmap, h₁, hninv _ (SeitzReduction.F4Pilot.neg_single_mem_roots j), hss, map_neg,
       weylAction_simple_single,
       neg_neg]
   · refine hmemN _ _ ?_

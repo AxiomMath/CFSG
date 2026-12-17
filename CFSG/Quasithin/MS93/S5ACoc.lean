@@ -11,19 +11,6 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.Quasithin.JonesParshall CFSG.Quasithin
 
 variable {F : Type} [Field F]
 
-theorem statedSp_eq_jpSp4 [CharP F 2] : StatedSp 2 F = Explicit.sp4 F := by
-  have hneg : (-1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
-    ext i j
-    rw [Matrix.neg_apply]
-    exact CharTwo.neg_eq _
-  have hJ : (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
-      Explicit.spJ F := by
-    rw [hneg]
-    rfl
-  unfold StatedSp
-  rw [hJ]
-  exact Subgroup.closure_eq (Explicit.sp4 F)
-
 section Sqf
 
 variable [Fintype F] [CharP F 2]
@@ -146,7 +133,7 @@ variable [Fintype F] [CharP F 2]
 theorem exists_eq_sqf {k : ℕ} (hF : Fintype.card F = 2 ^ k) (hk : 1 ≤ k) {φ : Sp4 F → V4 F}
     (hφ : ∀ g h, φ (g * h) = φ g + mat g *ᵥ φ h) :
     ∃ (B : F) (m : V4 F), ∀ g, φ g = B • sqf (mat g) + (mat g *ᵥ m - m) := by
-  have hsp := statedSp_eq_jpSp4 (F := F)
+  have hsp := statedSp_eq_sp4' (F := F)
   rcases Nat.lt_or_ge 1 k with hk2 | hk1
   · let ι : ↥(Explicit.sp4 F) → Sp4 F := fun g => ⟨g, by rw [hsp]; exact g.2⟩
     let f : ↥(Explicit.sp4 F) → (Ix → F) := fun g => φ (ι g)
@@ -166,7 +153,7 @@ theorem exists_eq_sqf {k : ℕ} (hF : Fintype.card F = 2 ^ k) (hk : 1 ≤ k) {φ
     subst hk1'
     have hF2 : Fintype.card F = 2 := by rw [hF, pow_one]
     let e : F ≃+* ZMod 2 := (ZMod.ringEquivOfPrime F Nat.prime_two hF2).symm
-    have hsp2 := statedSp_eq_jpSp4 (F := ZMod 2)
+    have hsp2 := statedSp_eq_sp4' (F := ZMod 2)
     let ι₂ : ↥(Explicit.sp4 (ZMod 2)) → Sp4 F := fun h =>
       ⟨glIxRingEquiv e.symm h, by rw [hsp]; exact glIxRingEquiv_mem e.symm h.2⟩
     let θ : Sp4 F → ↥(Explicit.sp4 (ZMod 2)) := fun g =>

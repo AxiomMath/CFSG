@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeBlock
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -78,7 +80,7 @@ theorem exists_conj_eq_g0 (hK : Nat.card K = 2) {g : Matrix (Fin (m + 2)) (Fin (
         have : z ∈ U ⊓ W := ⟨hzU, hz⟩
         rwa [hUW, Submodule.mem_bot] at this
       rw [hz0, add_zero] at hyz
-      rcases eq_zero_or_eq_one_of_card hK c with hc | hc
+      rcases eq_zero_or_one_of_card_two hK c with hc | hc
       · rw [hc, zero_smul] at hyz
         exact hu0 hyz.symm
       · rw [hc, one_smul] at hyz
@@ -91,7 +93,7 @@ theorem exists_conj_eq_g0 (hK : Nat.card K = 2) {g : Matrix (Fin (m + 2)) (Fin (
     rw [coe_basisOfLinearIndependentOfCardEqFinrank]
   set e := Pi.basisFun K (Fin (m + 2)) with he
   have hmat : LinearMap.toMatrix bb bb f = (g0 m K : Matrix (Fin (m + 2)) (Fin (m + 2)) K) := by
-    have h01 := fin_zero_ne_one' (m := m)
+    have h01 := Fin.zero_ne_one (n := m)
     ext i j
     rw [LinearMap.toMatrix_apply, coe_g0_apply']
     refine Fin.cases ?_ (fun j' => Fin.cases ?_ (fun k => ?_) j') j
@@ -102,19 +104,19 @@ theorem exists_conj_eq_g0 (hK : Nat.card K = 2) {g : Matrix (Fin (m + 2)) (Fin (
       by_cases hi : i = 1
       · subst hi
         simp
-      · simp [hi, Ne.symm hi]
+      · simp [hi]
     · have h1 : f (bb 1) = bb 0 + bb 1 := by
         simp only [hbb]
         exact hf2 u hu
       rw [Fin.succ_zero_eq_one, h1, map_add, Basis.repr_self, Basis.repr_self,
-        Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply]
+        add_apply, Finsupp.single_apply, Finsupp.single_apply]
       by_cases hi0 : i = 0
       · subst hi0
         simp [h01, Ne.symm h01]
       · by_cases hi1 : i = 1
         · subst hi1
-          simp [h01, Ne.symm h01]
-        · simp [hi0, hi1, Ne.symm hi0, Ne.symm hi1, Ne.symm h01]
+          simp [Ne.symm h01]
+        · simp [hi0, hi1, Ne.symm h01]
     · have h1 : f (bb k.succ.succ) = bb k.succ.succ := by
         rw [hbb]
         exact (hmemW _).mp (wb k).2
@@ -123,10 +125,6 @@ theorem exists_conj_eq_g0 (hK : Nat.card K = 2) {g : Matrix (Fin (m + 2)) (Fin (
         intro h
         exact Fin.succ_ne_zero k (Fin.succ_injective _ (h.trans Fin.succ_zero_eq_one.symm))
       rw [h1, Basis.repr_self, Finsupp.single_apply, ite_eq_right hne0, ite_eq_right hne1]
-      by_cases hi : i = k.succ.succ
-      · subst hi
-        simp
-      · simp [hi, Ne.symm hi]
   have hfe : LinearMap.toMatrix e e f = g := by
     rw [he, LinearMap.toMatrix_eq_toMatrix', hf]
     exact LinearMap.toMatrixAlgEquiv'_toLinAlgEquiv' g

@@ -27,7 +27,7 @@ variable {G : Type} [Group G] [Finite G]
 
 private theorem uc22s213_three_thousand_lt_card_u3 {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
     (hX : LieModel X .PSU 3 2 n) : 3600 < Nat.card X := by
-  have hc := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three
+  have hc := GH74.Generic.S1.kl5_card_mul_gcd_psu_three
     (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX)
   have hQ : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num

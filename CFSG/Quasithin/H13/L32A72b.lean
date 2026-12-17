@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A72a
 public import CFSG.Quasithin.H13.L32AL24
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,14 +30,11 @@ structure Ctx72 (G : Type) [Group G] [Finite G] (T L V : Subgroup G) (l₀ : G) 
   h71 : ⁅pCoreOf 2 (hz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G), kz T V⁆ ≤ fsuU T V
 
 omit [Finite G] in
-theorem v_le_fsuU {T V : Subgroup G} : V ≤ fsuU T V := le_conjClosure V _
-
-omit [Finite G] in
 theorem u0_le_fsuU {T V : Subgroup G} : u0 T V ≤ fsuU T V := centralizerMod_le_left _ _ _
 
 omit [Finite G] in
 theorem sup_u0_le_fsuU {T V : Subgroup G} : V ⊔ u0 T V ≤ fsuU T V :=
-  sup_le v_le_fsuU u0_le_fsuU
+  sup_le L1447.V_le_U u0_le_fsuU
 
 namespace Ctx72
 
@@ -58,11 +56,11 @@ theorem normalizer_sup {m : G} (hm : m ∈ L) (hmU : m ∈ Subgroup.normalizer (
     exact Subgroup.mem_inf.mpr ⟨hm, hmU⟩
   have hmH : m ∈ hz T V := by
     have := (Subgroup.mem_inf.mp hmN).2
-    rwa [normalizer_eq_centralizer_of_card_two hV1] at this
-  rw [← conjSub_eq_self_iff, conjSub, Subgroup.map_sup,
-    show V.map (MulAut.conj m).toMonoidHom = V from conjSub_eq_self_iff.mpr hmV,
+    rwa [CFSG.normalizer_eq_centralizer_of_card_two hV1] at this
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub, Subgroup.map_sup,
+    show V.map (MulAut.conj m).toMonoidHom = V from ASVolI.burnsideF437_conjSub_eq_iff.mpr hmV,
     show (u0 T V).map (MulAut.conj m).toMonoidHom = u0 T V from
-      conjSub_eq_self_iff.mpr (hz_le_normalizer_u0 C.hyp C.hMod hmH)]
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_u0 C.hyp C.hMod hmH)]
 
 theorem le_centerOf : conjClosure (V ⊔ u0 T V) L ≤ centerOf (sL T L V) := by
   refine conjClosure_le_centerOf C.setting C.hF C.h13322 C.hMod C.mem C.ne sup_u0_le_fsuU
@@ -70,7 +68,7 @@ theorem le_centerOf : conjClosure (V ⊔ u0 T V) L ≤ centerOf (sL T L V) := by
   have hxα : x ∈ conjSub l₀ (fsuU T V) := by
     rw [← C.cap] at hx
     exact (Subgroup.mem_inf.mp hx).2
-  exact F7.isElemAbelian_comm
+  exact StandardType.a8nr_comm_of_mem
     (F7.isElemAbelian_conjSub (isElemAbelian_fsuU_of C.hyp C.hMod)) hxα hy
 
 theorem commutator_eq :
@@ -140,7 +138,7 @@ theorem inf_eq : conjClosure (V ⊔ u0 T V) L ⊓ fsuU T V = V ⊔ u0 T V := by
   have hxU : x ∈ Subgroup.normalizer (fsuU T V : Set G) := by
     have hxH : x ∈ hz T V := oTwoUpper_le _ (l1_le_kz C.hyp C.hMod hxL1)
     exact le_normalizer_conjClosure V _ (by
-      rwa [normalizer_eq_centralizer_of_card_two (C.hMod G T L V C.hyp.hyp C.hyp.fsu).2.2.2.1])
+      rwa [CFSG.normalizer_eq_centralizer_of_card_two (C.hMod G T L V C.hyp.hyp C.hyp.fsu).2.2.2.1])
   have hxR : x ∈ Subgroup.normalizer (R : Set G) := le_normalizer_conjClosure _ _ hxL
   have hxN := C.normalizer_sup hxL hxU
   have h4 := (relIndex_sup_u0 C.hyp C.hMod C.h63 C.hF).2
@@ -216,13 +214,13 @@ theorem l1_le_trivSub :
     intro x
     constructor
     · intro hx
-      rw [F7.isElemAbelian_comm hUe (v_le_fsuU hv) (u0_le_fsuU hx), mul_inv_cancel_right]
+      rw [StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U hv) (u0_le_fsuU hx), mul_inv_cancel_right]
       exact hx
     · intro hx
       have hxU : x ∈ fsuU T V := by
-        have := mul_mem (mul_mem (inv_mem (v_le_fsuU hv)) (u0_le_fsuU hx)) (v_le_fsuU hv)
+        have := mul_mem (mul_mem (inv_mem (L1447.V_le_U hv)) (u0_le_fsuU hx)) (L1447.V_le_U hv)
         rwa [show v⁻¹ * (v * x * v⁻¹) * v = x by group] at this
-      rwa [F7.isElemAbelian_comm hUe (v_le_fsuU hv) hxU, mul_inv_cancel_right] at hx
+      rwa [StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U hv) hxU, mul_inv_cancel_right] at hx
   refine (Subgroup.closure_le _).mpr ?_
   rintro y ⟨hyLN, m, hm, hym⟩
   have hyL : y ∈ L := (Subgroup.mem_inf.mp hyLN).1
@@ -251,14 +249,14 @@ theorem l1_le_trivSub :
     have hc := (Subgroup.mem_inf.mp hyu).1
     have hyuU : y * u * y⁻¹ ∈ fsuU T V :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V _ (by
-        rw [normalizer_eq_centralizer_of_card_two
+        rw [CFSG.normalizer_eq_centralizer_of_card_two
           (C.hMod G T L V C.hyp.hyp C.hyp.fsu).2.2.2.1]
         exact oTwoUpper_le _ hyK)) u).mp (u0_le_fsuU hu)
     show y * (v * u) * y⁻¹ * (v * u)⁻¹ ∈ V
     have e : y * (v * u) * y⁻¹ * (v * u)⁻¹ =
         (y * v * y⁻¹) * ((y * u * y⁻¹ * u⁻¹) * v⁻¹) := by
-      have h1 : u * v = v * u := F7.isElemAbelian_comm hUe (u0_le_fsuU hu) (v_le_fsuU hv)
-      have h2 := F7.isElemAbelian_comm hUe hyuU (v_le_fsuU hv)
+      have h1 : u * v = v * u := StandardType.a8nr_comm_of_mem hUe (u0_le_fsuU hu) (L1447.V_le_U hv)
+      have h2 := StandardType.a8nr_comm_of_mem hUe hyuU (L1447.V_le_U hv)
       calc y * (v * u) * y⁻¹ * (v * u)⁻¹ = (y * v * y⁻¹) * (y * u * y⁻¹) * u⁻¹ * v⁻¹ := by
             group
         _ = (y * v * y⁻¹) * ((y * u * y⁻¹ * u⁻¹) * v⁻¹) := by group

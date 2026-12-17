@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitComponents
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Model2
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,7 +41,7 @@ theorem zpowers_t_inf_e₂K₃ (h : d.Hyp) : zpowers d.t ⊓ (zpowers d.e₂ ⊔
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxt, hxM⟩ := mem_inf.1 hx
-  rcases CFSG.LocalAnalysis.SteinbergBK.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two h.t_two
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements h.t_two
       hxt with h1 | h1
   · rw [h1]
     exact one_mem _

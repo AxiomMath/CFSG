@@ -1,8 +1,7 @@
 module
 
-public import Certificates.Certificate14963
-public import Certificates.Certificate14964
-public import Certificates.Certificate14965
+import Certificates.Kernel.HNClsL.Glue
+public import CFSG.Sporadic.HNOddCore.InvDefs
 
 public section
 
@@ -21,14 +20,14 @@ open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNOddCore
 
 theorem hn_class_a_check :
     HNClassFacts (jR aJ) 125 7 :=
-  Certificates.certificate14963
+  CertificateChecks.KernelHNClsL.factsA
 
 theorem hn_class_b_check :
     HNClassFacts (jR t4J) 25 5 :=
-  Certificates.certificate14964
+  CertificateChecks.KernelHNClsL.factsB
 
 theorem hn_class_c_check :
     HNClassFacts t1R 25 3 :=
-  Certificates.certificate14965
+  CertificateChecks.KernelHNClsL.factsC
 
 end CFSG.RankThree.PartOne.SPOR

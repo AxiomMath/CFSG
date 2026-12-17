@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NW1
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NQ0
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,7 +46,7 @@ theorem card_E0 : Nat.card (S.E0 I.yi I.ki) = 8 := by
 theorem mem_normalizer_E0 {n : X} {c : Fin 4 → V4} (hn : I.Mat n c)
     (hc : ∀ a b d : Fin 2, (lin c (a, b, 0, d)).2.2.1 = 0) :
     n ∈ normalizer (S.E0 I.yi I.ki : Set X) :=
-  mem_normalizer_of_conj_mem fun e he => by
+  mem_normalizer_of_forall fun e he => by
     obtain ⟨a, b, d, rfl⟩ := (I.mem_E0_iff).mp he
     rw [hn.conj]
     exact I.wV_mem_E0' (hc a b d)
@@ -54,9 +55,9 @@ theorem E0_le_Q0 (w₁ w₂ : X) : S.E0 I.yi I.ki ≤ S.Q0 I.yi I.ki w₁ w₂ :
   le_sup_left.trans le_sup_left
 
 theorem w₁_mem_Q0 (w₁ w₂ : X) : w₁ ∈ S.Q0 I.yi I.ki w₁ w₂ :=
-  mem_sup_left (mem_sup_right (mem_zpowers w₁))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers w₁))
 
-theorem w₂_mem_Q0 (w₁ w₂ : X) : w₂ ∈ S.Q0 I.yi I.ki w₁ w₂ := mem_sup_right (mem_zpowers w₂)
+theorem w₂_mem_Q0 (w₁ w₂ : X) : w₂ ∈ S.Q0 I.yi I.ki w₁ w₂ := Subgroup.mem_sup_right (mem_zpowers w₂)
 
 theorem Q0_le_closure (w₁ w₂ : X) : S.Q0 I.yi I.ki w₁ w₂ ≤ closure {S.z, I.yi, I.ki, w₁, w₂} := by
   refine sup_le (sup_le (closure_mono ?_) (zpowers_le.mpr (subset_closure (by simp))))
@@ -96,9 +97,9 @@ theorem mem_M₁_iff {x : X} :
 
 theorem w₂_normalizer_M₁ :
     w₂ ∈ normalizer ((S.E0 I.yi I.ki ⊔ zpowers w₁ : Subgroup X) : Set X) := by
-  refine mem_normalizer_of_conj_mem fun m hm => ?_
+  refine mem_normalizer_of_forall fun m hm => ?_
   rcases R.mem_M₁_iff.mp hm with h | h
-  · exact mem_sup_left ((mem_normalizer_iff.mp R.w₂_normalizer m).mp h)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp R.w₂_normalizer m).mp h)
   · rw [R.mem_M₁_iff]
     right
     have hγ : w₂ * w₁ * w₂⁻¹ = I.wV γ * w₁ := by
@@ -116,7 +117,7 @@ theorem w₂_normalizer_M₁ :
 theorem mem_Q0_iff {x : X} : x ∈ S.Q0 I.yi I.ki w₁ w₂ ↔
     ∃ a b : Fin 2, ∃ e ∈ S.E0 I.yi I.ki, x = w₂ ^ (b : ℕ) * w₁ ^ (a : ℕ) * e := by
   have hQ : S.Q0 I.yi I.ki w₁ w₂ = (S.E0 I.yi I.ki ⊔ zpowers w₁) ⊔ zpowers w₂ := rfl
-  rw [hQ, mem_sup_zpowers_iff R.w₂_normalizer_M₁ (mem_sup_left R.w₂_sq_mem)]
+  rw [hQ, mem_sup_zpowers_iff R.w₂_normalizer_M₁ (Subgroup.mem_sup_left R.w₂_sq_mem)]
   constructor
   · rintro (h | h) <;> rcases R.mem_M₁_iff.mp h with h' | h'
     · exact ⟨0, 0, x, h', by simp⟩
@@ -125,8 +126,8 @@ theorem mem_Q0_iff {x : X} : x ∈ S.Q0 I.yi I.ki w₁ w₂ ↔
     · exact ⟨1, 1, w₁⁻¹ * (w₂⁻¹ * x), h', by simp⟩
   · rintro ⟨a, b, e, he, rfl⟩
     fin_cases a <;> fin_cases b
-    · left; exact mem_sup_left (by simpa using he)
-    · right; exact mem_sup_left (by simpa using he)
+    · left; exact Subgroup.mem_sup_left (by simpa using he)
+    · right; exact Subgroup.mem_sup_left (by simpa using he)
     · left; exact R.mem_M₁_iff.mpr (Or.inr (by simpa using he))
     · right; exact R.mem_M₁_iff.mpr (Or.inr (by simpa [mul_assoc] using he))
 
@@ -143,7 +144,7 @@ theorem w₂_not_mem : w₂ ∉ S.E0 I.yi I.ki ⊔ zpowers w₁ := by
 
 theorem card_Q0 : Nat.card (S.Q0 I.yi I.ki w₁ w₂) = 32 := by
   have hQ : S.Q0 I.yi I.ki w₁ w₂ = (S.E0 I.yi I.ki ⊔ zpowers w₁) ⊔ zpowers w₂ := rfl
-  rw [hQ, card_sup_zpowers R.w₂_normalizer_M₁ (mem_sup_left R.w₂_sq_mem) R.w₂_not_mem,
+  rw [hQ, card_sup_zpowers R.w₂_normalizer_M₁ (Subgroup.mem_sup_left R.w₂_sq_mem) R.w₂_not_mem,
     card_sup_zpowers R.w₁_normalizer R.w₁_sq_mem R.w₁_not_mem, I.card_E0]
 
 end QRel

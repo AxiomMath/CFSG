@@ -59,7 +59,7 @@ theorem qhatStar_acts_of_lt (h316 : Theorem316Statement)
     with hVM
   obtain ⟨s, hs, hsn⟩ := c.exists_t
   have htS : conjAct VM ⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩ ∈ autOn T VM :=
-    Setup.mem_autOn_iff.2 ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩
   have htn := c.not_mem_normalizer hA37 hs hsn
   have hMp := c.autOn_L₀_eq hA37 hA38 hs hsn
   obtain ⟨_, hq⟩ := qhat_VM h316 c
@@ -78,10 +78,10 @@ theorem qhatStar_acts_of_lt (h316 : Theorem316Statement)
   have haN := qhatStar_le_normalizer_of_d321 hA21 hB42 h9 h36 h37 hB56 h38 hA23 hSzF hB htop h3L
     hA ha
   have hU : u ∈ commV (autOn L VM) := by
-    rw [Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM]
+    rw [commV_autOn_eq1527d c.L_le_NVM]
     exact Subgroup.mem_subgroupOf.2 hu
   have h1 := B15P4.map_commV_mem haN u hU
-  rw [Vol2.Ch11.SecC.B51.commV_autOn c.L_le_NVM] at h1
+  rw [commV_autOn_eq1527d c.L_le_NVM] at h1
   exact Subgroup.mem_subgroupOf.1 h1
 
 end Ctx

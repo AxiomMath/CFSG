@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubCore
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Unitary
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -114,7 +115,7 @@ theorem i1429SubUni_holds : I1429SubLieAt SubIsUni := by
   have hβ' : orderOf (MulAut.congr e' β) = 3 := by rw [MulEquiv.orderOf_eq]; exact hord
   have hout' : MulAut.congr e' β ∉ (MulAut.conj : primeFormP h
       ((1 : GL (Fin (n + 1)) K) : Matrix (Fin (n + 1)) (Fin (n + 1)) K) →* _).range := fun hin =>
-    hout ((congr_mem_range_conj_iff e' β).1 hin)
+    hout ((congr_mem_range_iff e' β).1 hin)
   have : Finite (primeFormP h ((1 : GL (Fin (n + 1)) K) : Matrix (Fin (n + 1)) (Fin (n + 1)) K)) :=
     Finite.of_equiv S e'.toEquiv
   obtain ⟨hI', ⟨eI⟩⟩ := component_transport e' rfl hI

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
 import CFSG.Quasithin.EmptyFaithful.S14113bFStar
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B4Models
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -92,32 +93,6 @@ end SecHom
 
 section GenFitting
 
-theorem fitting_map_le {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (CFSG.ComponentClassification.Fitting.subgroup G).map e.toMonoidHom ≤
-      CFSG.ComponentClassification.Fitting.subgroup H := by
-  apply Subgroup.map_le_iff_le_comap.mpr
-  apply sSup_le
-  intro c hc
-  have : c.Normal := hc.1
-  have : Group.IsNilpotent c := hc.2
-  have : (c.map e.toMonoidHom).Normal :=
-    Subgroup.Normal.map inferInstance e.toMonoidHom e.surjective
-  have : Group.IsNilpotent (c.map e.toMonoidHom) :=
-    (Group.isNilpotent_congr (e.subgroupMap c)).mp inferInstance
-  exact Subgroup.map_le_iff_le_comap.mp
-    (CFSG.ComponentClassification.Fitting.maximal (c.map e.toMonoidHom))
-
-theorem genFitting_map_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (CFSG.ComponentClassification.GeneralizedFitting.subgroup G).map e.toMonoidHom =
-      CFSG.ComponentClassification.GeneralizedFitting.subgroup H := by
-  simp only [CFSG.ComponentClassification.GeneralizedFitting.subgroup.eq_sup]
-  rw [Subgroup.map_sup, CFSG.ComponentClassification.Layer.equiv_invariant e]
-  congr 1
-  apply le_antisymm (fitting_map_le e)
-  intro x hx
-  have h2 := fitting_map_le e.symm (Subgroup.mem_map_of_mem e.symm.toMonoidHom hx)
-  exact ⟨e.symm x, h2, e.apply_symm_apply x⟩
-
 end GenFitting
 
 section GenFittingSec
@@ -154,8 +129,8 @@ theorem isQuasisimple_autSec (hq : CFSG.IsQuasisimple ↥L) :
     CFSG.IsQuasisimple ↥(autSec L W U) := by
   have e := secEquiv L hLW hLU hfaith
   exact B1Red.isQuasisimple_of_open
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm
-      (B1Red.isQuasisimple_to_open hq))
+    (Open.IsQuasisimple.of_mulEquiv e.symm
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq))
 
 theorem sqtk_autSec (hM : SQTKGroup ↥L) : SQTKGroup ↥(autSec L W U) := by
   have e := secEquiv L hLW hLU hfaith
@@ -225,7 +200,7 @@ theorem isIrrSec_autSec (hCW : C < W)
     XMod.IsIrrSec ↥(autSec L W C) (⊥ : Subgroup (Sec W C)) ⊤ := by
   refine ⟨?_, fun J' hJ' _ _ => ?_⟩
   ·
-    obtain ⟨w, hwW, hwC⟩ := IsConcreteLE.exists_of_lt hCW
+    obtain ⟨w, hwW, hwC⟩ := exists_mem_notMem_of_lt hCW
     refine lt_of_le_of_ne bot_le fun h => ?_
     have : (QuotientGroup.mk (⟨w, hwW⟩ : ↥W) : Sec W C) ∈ (⊤ : Subgroup (Sec W C)) := trivial
     rw [← h, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at this
@@ -276,3 +251,82 @@ end Irr
 end B5
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+public theorem s16h_mem_autSec_range {L : Subgroup (MulAut W)} {Z U : Subgroup W}
+    (hLU : L ≤ stabSub U) (hLZ : L ≤ stabSub Z) {g : MulAut (Sec U Z)} :
+    g ∈ autSec L U Z ↔ ∃ a : ↥L, CFSG.Quasithin.B5.secHom L hLU hLZ a = g := by
+  rw [← CFSG.Quasithin.B5.map_secHom_eq_autSec L hLU hLZ (le_refl L),
+    Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, MonoidHom.mem_range]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.B69
+variable {V : Type} [CommGroup V]
+
+public theorem autSec_sup_conj {L A : Subgroup (MulAut V)} {W U : Subgroup V}
+    (hAnL : A ≤ Subgroup.normalizer (L : Set (MulAut V))) (hMW : L ⊔ A ≤ stabSub W)
+    (hMU : L ⊔ A ≤ stabSub U) {ψ φ : MulAut (Sec W U)} (hψ : ψ ∈ autSec (L ⊔ A) W U)
+    (hφ : φ ∈ autSec L W U) : ψ * φ * ψ⁻¹ ∈ autSec L W U := by
+  have hmapL := B5.map_secHom_eq_autSec (L ⊔ A) hMW hMU (le_sup_left : L ≤ L ⊔ A)
+  rw [← B5.range_secHom (L ⊔ A) hMW hMU] at hψ
+  obtain ⟨m, rfl⟩ := hψ
+  rw [← hmapL] at hφ ⊢
+  obtain ⟨l₀, hl₀, rfl⟩ := Subgroup.mem_map.1 hφ
+  refine Subgroup.mem_map.2 ⟨m * l₀ * m⁻¹, ?_, by simp only [map_mul, map_inv]⟩
+  rw [Subgroup.mem_subgroupOf] at hl₀ ⊢
+  have hmN : (m : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) :=
+    (sup_le Subgroup.le_normalizer hAnL) m.2
+  exact (Subgroup.mem_normalizer_iff.1 hmN _).1 hl₀
+
+end CFSG.Quasithin.B69
+
+namespace CFSG.Quasithin.H13.A6.SzSec
+open CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_autSec_le_normalizer {L Y : Subgroup (MulAut W)} {V C : Subgroup W}
+    (hLV : L ≤ stabSub V) (hLC : L ≤ stabSub C) (hYV : Y ≤ stabSub V) (hYC : Y ≤ stabSub C)
+    (hYL : Y ≤ Subgroup.normalizer (L : Set (MulAut W))) :
+    autSec Y V C ≤ Subgroup.normalizer ((autSec L V C : Subgroup (MulAut (Sec V C))) :
+      Set (MulAut (Sec V C))) := by
+  set X' : Subgroup (MulAut W) := stabSub V ⊓ stabSub C with hX'
+  have hX'V : X' ≤ stabSub V := inf_le_left
+  have hX'C : X' ≤ stabSub C := inf_le_right
+  rw [← B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hYV hYC),
+    ← B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hLV hLC)]
+  refine le_trans (Subgroup.map_mono ?_) (Subgroup.le_normalizer_map _)
+  intro y hy
+  rw [Subgroup.mem_normalizer_iff]
+  intro g
+  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
+  exact Subgroup.mem_normalizer_iff.mp (hYL (Subgroup.mem_subgroupOf.mp hy)) (g : MulAut W)
+
+end CFSG.Quasithin.H13.A6.SzSec
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+public theorem s16h_secIncl_image_stable {L : Subgroup (MulAut W)} (Z I U : Subgroup W)
+    (_hIU : I ≤ U) (hLI : L ≤ stabSub I) (hLZ : L ≤ stabSub Z) (hLU : L ≤ stabSub U) :
+    ∀ g ∈ autSec L U Z, ∀ x ∈ (I.subgroupOf U).map (QuotientGroup.mk' (Z.subgroupOf U)),
+      g x ∈ (I.subgroupOf U).map (QuotientGroup.mk' (Z.subgroupOf U)) := by
+  intro g hg x hx
+  obtain ⟨a, rfl⟩ := (s16h_mem_autSec_range hLU hLZ).mp hg
+  obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
+  have huI : (u : W) ∈ I := Subgroup.mem_subgroupOf.mp hu
+  have haU : (a : MulAut W) (u : W) ∈ U := (hLU a.2 (u : W)).2 u.2
+  have haI : (a : MulAut W) (u : W) ∈ I := (hLI a.2 (u : W)).2 huI
+  rw [show QuotientGroup.mk' (Z.subgroupOf U) u = QuotientGroup.mk u from rfl,
+    CFSG.Quasithin.B5.secHom_mk]
+  exact Subgroup.mem_map.mpr ⟨⟨_, haU⟩, Subgroup.mem_subgroupOf.mpr haI, rfl⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

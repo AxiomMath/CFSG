@@ -8,15 +8,12 @@ namespace CFSG.KC.LQT.M24Snd
 
 open CFSG.KC.LQT.M24
 
-private theorem aux_isetl_nilK_iff (l : List ℕ) : nilK l = true ↔ l = [] := by
-  cases l <;> simp [nilK]
-
 theorem inclK_spec (xs ys : List ℕ) (h : inclK xs ys = true) : ∀ x ∈ xs, x ∈ ys := by
   intro x hx
   rcases diffS_cover xs ys x hx with hy | hd
   · exact hy
   · unfold inclK at h
-    have hn := (aux_isetl_nilK_iff _).mp h
+    have hn := (aux_sort_nilK_iff _).mp h
     rw [hn] at hd
     simp at hd
 

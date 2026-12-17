@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A729
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -53,7 +55,7 @@ theorem false_of_isElemAbelianOfRank_F4
     Subtype.ext (by simpa using hE.2 w w.2)
   set XV := autOn (tildeOf (fsuV1 T V) H) (tildeOf (fsuV1 T V) (conjClosure V H)) with hXV
   have hker : CFSG.pCore 2 ↥H ≤ (FixR.rho h91).ker := fun x hx =>
-    MonoidHom.mem_ker.mpr ((FixR.rho_eq_one_iff h91 x).mpr ((mem_pCoreOf_iff x).mpr hx))
+    MonoidHom.mem_ker.mpr ((FixR.rho_eq_one_iff h91 x).mpr ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x).mpr hx))
   set ρ := QuotientGroup.lift (CFSG.pCore 2 ↥H) (FixR.rho h91) hker with hρdef
   have hρ : ∀ x : ↥H, ρ (QuotientGroup.mk' (CFSG.pCore 2 ↥H) x) = FixR.rho h91 x := fun _ => rfl
   have hinj : Function.Injective ρ := by
@@ -62,7 +64,7 @@ theorem false_of_isElemAbelianOfRank_F4
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) z
     rw [MonoidHom.mem_ker, hρ] at hz
     rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact (mem_pCoreOf_iff x).mp ((FixR.rho_eq_one_iff h91 x).mp hz)
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x).mp ((FixR.rho_eq_one_iff h91 x).mp hz)
   have hmemX : ∀ z, ρ z ∈ XV := by
     intro z
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) z

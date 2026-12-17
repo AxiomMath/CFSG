@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkExcNonsTor
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcNonsOrders
 public import CFSG.LocalAnalysis.StandardType.GGKGForkWeylSeven
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.E78Sylow
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -71,18 +72,6 @@ private theorem ggKGE7n_not_dvd_2903040 {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ 
   · have : p ≤ 7 := Nat.le_of_dvd (by norm_num) h
     omega
 
-private theorem ggKGE7n_prime_cases {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
-    p = 5 ∨ p = 7 ∨ 11 ≤ p := by
-  by_cases h : p < 11
-  · interval_cases p
-    · exact Or.inl rfl
-    · exact absurd hp (by norm_num)
-    · exact Or.inr (Or.inl rfl)
-    · exact absurd hp (by norm_num)
-    · exact absurd hp (by norm_num)
-    · exact absurd hp (by norm_num)
-  · omega
-
 private theorem ggKGE7n_toral_of_weyl
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ Nat.card K + 1) {m : ℕ} (hm : m ≤ 4)
@@ -105,7 +94,7 @@ theorem excSCTorusInput_E7_nonsplit
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ Nat.card K + 1) :
     ExcSCTorusInput .E7 K p 6 := by
-  rcases ggKGE7n_prime_cases hp hp5 with h5 | h7 | h11
+  rcases five_seven_or_eleven_le hp hp5 with h5 | h7 | h11
   · subst p
     have hord : (Nat.card (adjointGroup .E7 K)).factorization 5 ≤
         7 * padicValNat 5 (Nat.card K + 1) + 1 := by
@@ -152,7 +141,7 @@ theorem excSCTorusInput_E7_nonsplit
       have hdvd : p ∣ Nat.card (CFSG.LieType.Chevalley.WeylGroup .E7) := by
         rw [← hw]
         exact orderOf_dvd_natCard w
-      rw [CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7'] at hdvd
+      rw [NoOffExc.card_weyl_E7] at hdvd
       exact ggKGE7n_not_dvd_2903040 hp h11 hdvd
     exact ggKGE7n_toral_of_weyl hp hp5 hpq (m := 0) (by norm_num) hord hW
 

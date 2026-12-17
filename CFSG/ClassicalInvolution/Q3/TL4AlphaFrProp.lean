@@ -23,14 +23,9 @@ theorem alphaOf_conj_eq {z u g : G} (hgz : g * z * g⁻¹ = z)
       alphaOf (Subgroup.closure ({u, z} : Set G)) := by
   have h1 : Subgroup.closure ({g * u * g⁻¹, z} : Set G) =
       conjSub g (Subgroup.closure ({u, z} : Set G)) := by
-    rw [T7A.conjSub_closure_pair, hgz]
+    rw [Asc77.conjSub_closure_pair, hgz]
   rw [h1, alphaOf_conjSub]
   exact mem_normalizer_iff_conjSub_eq.mp hgN
-
-theorem conj_eq_of_mem_centralizer {z g : G} (hg : g ∈ Subgroup.centralizer ({z} : Set G)) :
-    g * z * g⁻¹ = z := by
-  rw [mul_inv_eq_iff_eq_mul]
-  exact Subgroup.mem_centralizer_singleton_iff.mp hg
 
 end Conj
 
@@ -68,7 +63,7 @@ theorem alphaOf_eq_of_secImg_conj (hL : TightLargeHypR r n Y Rd Sd z) {A M : Sub
     Subgroup.mul_mem _ (hO ⟨ν, hν, rfl⟩) hgN
   rw [hm.eq hm']
   exact alphaOf_conj_eq
-    (conj_eq_of_mem_centralizer (Subgroup.mul_mem _ hνz hgz)) hcN
+    (t_conj_of_mem_C (Subgroup.mul_mem _ hνz hgz)) hcN
 
 theorem alphaOf_eq_of_linkConn (hH : TightHyp51TriR r n) (hL : TightLargeHypR r n Y Rd Sd z)
     {A : Subgroup Y} {a : Y}
@@ -123,7 +118,7 @@ theorem alphaOf_eq_of_linkConn (hH : TightHyp51TriR r n) (hL : TightLargeHypR r 
           Subgroup.normalizer (alphaOf (Subgroup.closure ({m₁, z} : Set Y)) : Set Y) := by
         rw [e2]
         exact hO ⟨ν, hν, rfl⟩
-      rw [e1, alphaOf_conj_eq (conj_eq_of_mem_centralizer hνz) hνN, e2]
+      rw [e1, alphaOf_conj_eq (t_conj_of_mem_C hνz) hνN, e2]
   exact fun J hJ u hu =>
     (key _ (hconn _ ⟨A, hA, rfl⟩ _ ⟨J, hJ, rfl⟩)).2 J hJ rfl u hu
 

@@ -25,7 +25,7 @@ theorem le_O23In_of_pow_mem' {G : Type} [Group G] [Finite G] {C R V : Subgroup G
     have hRn' : (R.subgroupOf C).Normal := (normal_subgroupOf_iff hRC).2 hRn
     have hR2' : IsPGroup 2 ↥(R.subgroupOf C) :=
       hR2.of_equiv (Subgroup.subgroupOfEquivOfLe hRC).symm
-    exact CFSG.EvenSporadicStandard.TwoFi22.DS81.Glue.le_pCore_of_normal hRn' hR2'
+    exact Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly hRn' hR2'
   intro v hv
   refine ⟨⟨v, hVC hv⟩, mem_comap.2 ?_, rfl⟩
   have hnorm : (V.subgroupOf C).Normal := (normal_subgroupOf_iff hVC).2 hVn
@@ -38,7 +38,7 @@ theorem le_O23In_of_pow_mem' {G : Type} [Group G] [Finite G] {C R V : Subgroup G
     change (QuotientGroup.mk' (CFSG.pCore 2 ↥C) y) ^ 3 ^ k = 1
     rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact hRle (mem_subgroupOf.2 (by simpa using hk))
-  exact CFSG.EvenSporadicStandard.TwoFi22.DS81.Glue.le_pCore_of_normal hnorm' hp
+  exact Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly hnorm' hp
     (mem_map_of_mem _ (mem_subgroupOf.2 hv))
 
 theorem pow_three_mem_of_mem_sup {G : Type} [Group G] {R : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
@@ -184,7 +184,7 @@ theorem toMb_c_mem_O23In :
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
       · rintro _ ⟨y, hy, rfl⟩
-        exact mem_sup_left (hRn y n hy hn)
+        exact Subgroup.mem_sup_left (hRn y n hy hn)
       · rw [MonoidHom.map_zpowers, zpowers_le]
         obtain ⟨m, hm, rfl⟩ := hMz hn
         have hmM := D.G13_le_M hm
@@ -217,13 +217,13 @@ theorem toMb_c_mem_O23In :
           ((D.toMb ⟨m, D.G13_le_normalizer hOut hTw hm⟩ : ↥D.Mb) : MulAut ↥D.E)⁻¹ ∈ _
         rw [hγ, ← Subgroup.coe_inv, ← Subgroup.coe_mul, ← Subgroup.coe_mul, e1, Subgroup.coe_mul,
           Subgroup.coe_zpow]
-        refine mul_mem (mem_sup_left ⟨D.toMb ⟨q, hqN⟩, ?_, rfl⟩)
-          (mem_sup_right (zpow_mem (mem_zpowers _) k))
-        exact D.toMb_mem_img hqN (mem_sup_left hqG)
+        refine mul_mem (Subgroup.mem_sup_left ⟨D.toMb ⟨q, hqN⟩, ?_, rfl⟩)
+          (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) k))
+        exact D.toMb_mem_img hqN (Subgroup.mem_sup_left hqG)
     exact hle ⟨v, hv, rfl⟩
   have hV : ∀ v ∈ R ⊔ zpowers γ, ∃ k : ℕ, v ^ 3 ^ k ∈ R := fun v hv =>
     ⟨1, by rw [pow_one]; exact pow_three_mem_of_mem_sup hγ3 hγR hv⟩
-  exact le_O23In_of_pow_mem' hRC hRn hR2 hVC hVn hV (mem_sup_right (mem_zpowers γ))
+  exact le_O23In_of_pow_mem' hRC hRn hR2 hVC hVn hV (Subgroup.mem_sup_right (mem_zpowers γ))
 
 theorem exists_todd_std (hM : CFSG.CGT.T75P.M24SylowInput)
     (hJ : MathieuSmallIrr24) :

@@ -72,11 +72,11 @@ noncomputable def sl4R1 (a b c d : 𝔽₃) : Subgroup SL(4, 𝔽₃) :=
 
 theorem isLongRootSL2_sl4R0 (a b c d : 𝔽₃) :
     IsLongRootSL2 (show 2 ≤ 4 by norm_num) (sl4R0 a b c d) (sl4Inv0 a b c d) :=
-  (isLongRootSL2_range_blockSL two_ne_zero_three (by omega : 0 + 2 ≤ 4)).conj (sl4U a b c d)
+  (isLongRootSL2_range_blockSL two_ne_zero_gf3 (by omega : 0 + 2 ≤ 4)).conj (sl4U a b c d)
 
 theorem isLongRootSL2_sl4R1 (a b c d : 𝔽₃) :
     IsLongRootSL2 (show 2 ≤ 4 by norm_num) (sl4R1 a b c d) (sl4Inv1 a b c d) :=
-  (isLongRootSL2_range_blockSL two_ne_zero_three (by omega : 2 + 2 ≤ 4)).conj (sl4U a b c d)
+  (isLongRootSL2_range_blockSL two_ne_zero_gf3 (by omega : 2 + 2 ≤ 4)).conj (sl4U a b c d)
 
 
 theorem mem_fund_of_isLongRootSL2_four {R : Subgroup SL(4, 𝔽₃)} {i : SL(4, 𝔽₃)}
@@ -90,7 +90,7 @@ theorem mem_fund_of_isLongRootSL2_four {R : Subgroup SL(4, 𝔽₃)} {i : SL(4, 
 theorem card_fund_psl4_ge :
     162 ≤ Nat.card {R : Subgroup SL(4, 𝔽₃) //
       R ∈ fundamentalSubgroups .PSL (modelUniv .PSL 4 3 1 Nat.prime_three).D} := by
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   let f : (𝔽₃ × 𝔽₃ × 𝔽₃ × 𝔽₃) ⊕ (𝔽₃ × 𝔽₃ × 𝔽₃ × 𝔽₃) →
       {R : Subgroup SL(4, 𝔽₃) //
         R ∈ fundamentalSubgroups .PSL (modelUniv .PSL 4 3 1 Nat.prime_three).D} :=

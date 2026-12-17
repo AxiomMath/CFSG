@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023AOdd2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023AOdd1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,16 +15,6 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {X N : Subgroup G} (hXN : ∀ g ∈ X, ∀ n ∈ N, g * n * g⁻¹ ∈ N) :
-    X ≤ Subgroup.normalizer (N : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hXN g hg h, fun hh => ?_⟩
-  have := hXN g⁻¹ (X.inv_mem hg) _ hh
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem mem_sup_cover {N : Subgroup G} (Y : Subgroup G) (hYN : Y ≤ Subgroup.normalizer (N : Set G))
@@ -38,7 +31,7 @@ theorem cover_normal {X N : Subgroup G}
   set Ts : Subgroup G := (P : Subgroup ↥N).map N.subtype with hTs
   set Y : Subgroup G := X ⊓ Subgroup.centralizer (Ts : Set G) with hY
   have hYN : Y ≤ Subgroup.normalizer (N : Set G) :=
-    fun y hy => le_normalizer_of_conj_mem hXN hy.1
+    fun y hy => le_normalizer_of_conj hXN hy.1
   intro g hg y hy
   obtain ⟨n, hn, hmn⟩ := exists_mul_mem_normalizer hXN P hg
   set m : G := n * g with hm
@@ -132,7 +125,7 @@ theorem B_le_cover (hc : Ctx B x L) (F : TD4Rank (PQuot 3 L)) {b₀ : G} (hb₀ 
       have : (⟨b', hb'N⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ 3 = 1 := Subtype.ext hb'3
       rw [this, map_one]
     rw [hρb', rho_inner, ← map_pow] at h1
-    have h2 := mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hc.hZ, Subgroup.mem_bot, ← QuotientGroup.mk_pow] at h2
     have h3 := (mk_eq_iff L (l ^ 3) 1).1 (by rw [QuotientGroup.mk_one]; exact h2)
     have h4 : ((l : G) ^ 3) ∈ GLAPPrimeCoreOf 3 L := by simpa using Subgroup.inv_mem _ h3
@@ -141,21 +134,21 @@ theorem B_le_cover (hc : Ctx B x L) (F : TD4Rank (PQuot 3 L)) {b₀ : G} (hb₀ 
     set a : ↥(cx x) := ⟨(l : G), hlX⟩ with ha
     set w' : ↥(cx x) := ⟨w, hwX⟩ with hw'
     have hcomm : a * w' * a⁻¹ * w'⁻¹ ∈ GLAPPrimeCore 3 ↥(cx x) := by
-      rw [← mem_core_iff]
+      rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
       show (l : G) * w * (l : G)⁻¹ * w⁻¹ ∈ _
       have h := hwk.2 (l : G) l.2
       rw [commutatorElement_def] at h
       exact hc.hOL h
     have h1 : (a * w') ^ 3 ∈ GLAPPrimeCore 3 ↥(cx x) := by
-      rw [← mem_core_iff]
+      rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
       show ((l : G) * w) ^ 3 ∈ _
       rw [hlb, hb'3]
       exact Subgroup.one_mem _
     have h2 : a ^ 3 ∈ GLAPPrimeCore 3 ↥(cx x) := by
-      rw [← mem_core_iff]
+      rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
       exact hl3
     have := cube_mem_of_comm (GLAPPrimeCore 3 ↥(cx x)) hcomm h1 h2
-    rw [← mem_core_iff] at this
+    rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff] at this
     exact this
   obtain ⟨i, n, hn, hwin⟩ := hc.lemmaW hwX hwk hw3
   have hb'Y : b' ∈ Yh := by

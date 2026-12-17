@@ -19,20 +19,6 @@ open scoped commutatorElement
 
 section Abstract
 
-theorem fixSubgroup_sq_of_cube {G : Type*} [Group G] (x : MulAut G) (hx : x ^ 3 = 1) :
-    fixSubgroup (x ^ 2) = fixSubgroup x := by
-  ext g
-  rw [mem_fixSubgroup, mem_fixSubgroup]
-  constructor
-  · intro h
-    have h4 : x = x ^ 2 * x ^ 2 := by
-      rw [← pow_add]
-      calc x = x ^ 3 * x := by rw [hx, one_mul]
-        _ = x ^ (2 + 2) := by rw [← pow_succ]
-    rw [h4, MulAut.mul_apply, h, h]
-  · intro h
-    rw [pow_two, MulAut.mul_apply, h, h]
-
 theorem glaPComponent_derived_of_simple {C : Type*} [Group C] [Finite C] {M T : Subgroup C}
     (hT : ⁅M, M⁆ = T) (hs : IsSimpleGroup ↥T) (hnc : ∃ x y : ↥T, x * y ≠ y * x)
     (h3 : 3 ∣ Nat.card T) :
@@ -130,7 +116,7 @@ theorem e6_fix_unique_component {K : Type} [Field K] [Finite K] (hK : Nat.card K
       have hy2 : fieldActor (t := TwistTag.E6) σ (T ^ 2) =
           (fieldActor (t := TwistTag.E6) σ T) ^ 2 :=
         map_pow (fieldActorHom (t := TwistTag.E6) σ) T 2
-      rw [hy2, fixSubgroup_sq_of_cube _ hy3]
+      rw [hy2, LocalAnalysis.GLTheoremA.LevelLieG2E.fixSubgroup_sq _ hy3]
     · rw [h]
   rw [hfix]
   set C := twistedE6RootGroup K σ with hC
@@ -179,7 +165,7 @@ theorem e6_fix_unique_component {K : Type} [Field K] [Finite K] (hK : Nat.card K
         ⟨(eJC.trans eJ.symm).trans eDCQ.symm⟩⟩
     exact hx ▸ orderOf_dvd_natCard x
   obtain ⟨hcomp, huniq⟩ := glaPComponent_derived_of_simple hder' hs hnc h3
-  exact ⟨J.subgroupOf C, hcomp, huniq, MovingAround.Claims126.isQuasisimple_of_simple hs hnc,
+  exact ⟨J.subgroupOf C, hcomp, huniq, LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hs hnc,
     isLieQuot_of_simple_mulEquiv hs hnc (d := ⟨.twistedE6 q₂, hv₂⟩) ⟨hq₂p, hq₂e⟩ e⟩
 
 theorem e6Fixed : FourUFixed IsTwE6EightIndex FieldAutTwE6 Bal209TwoIndex := by
@@ -195,7 +181,7 @@ theorem e6Fixed : FourUFixed IsTwE6EightIndex FieldAutTwE6 Bal209TwoIndex := by
   rw [← hε] at hT hTu
   obtain ⟨T', hT', hT'u, ⟨eT⟩⟩ := uniqComp_of_congr ε φ hT hTu
   have hT'q : CFSG.Open.IsQuasisimple ↥T' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eT.symm hTq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eT.symm hTq
   obtain ⟨J₀, hJ₀, hJ₀u, hJ₀q, ⟨eJ⟩⟩ := uniqComp_lift hK.2.2 ha hT' hT'u hT'q
   refine ⟨J₀, hJ₀, hJ₀u, hJ₀q, ?_⟩
   obtain ⟨d, hd, ⟨ψ⟩⟩ := hTL

@@ -5,6 +5,8 @@ public import CFSG.Fischer.T46Simple
 public import CFSG.Fischer.TransvectionPoints
 public import CFSG.Fischer.Uniq.Xi
 public import Certificates.Data.CFSGNative.Fischer.HyperovalSearch
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Misc.PolarMath
 
 public section
 
@@ -35,24 +37,24 @@ theorem tvP_apply_eq_self_iff {x y : Fin 693} : tvP x y = y ↔ perp x y := by
   rw [← tvP_comm_iff_perp]
   constructor
   · intro h
-    have h1 := tvP_conj x y
+    have h1 := KD.Misc.Polar.tvP_conj' x y
     rw [h] at h1
     calc tvP x * tvP y = tvP x * tvP y * tvP x * tvP x := by
           rw [mul_assoc (tvP x * tvP y), tvP_mul_self, mul_one]
       _ = tvP y * tvP x := by rw [h1]
   · intro h
     apply tvP_injective
-    rw [← tvP_conj, h, mul_assoc, tvP_mul_self, mul_one]
+    rw [← KD.Misc.Polar.tvP_conj', h, mul_assoc, tvP_mul_self, mul_one]
 
 theorem tvP_eq_conj (p q : Fin 693) : tvP (tvP p q) = tvP p * tvP q * (tvP p)⁻¹ := by
-  rw [tvP_inv, tvP_conj]
+  rw [tvP_inv, KD.Misc.Polar.tvP_conj']
 
 theorem perp_tvP (x a b : Fin 693) : perp (tvP x a) (tvP x b) ↔ perp a b := by
   rw [← tvP_comm_iff_perp, ← tvP_comm_iff_perp, tvP_eq_conj, tvP_eq_conj]
   exact conj_commute_iff _ _ _
 
 theorem tvP_apply_tvP (p a b : Fin 693) : tvP p (tvP a b) = tvP (tvP p a) (tvP p b) := by
-  rw [← tvP_conj, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, tvP_tvP]
+  rw [← KD.Misc.Polar.tvP_conj', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, tvP_tvP]
 
 theorem t46G_mem_closure_tvP (z : ℤ) : t46G z ∈ Subgroup.closure (Set.range tvP) := by
   by_cases hz : z.natAbs - 1 < 46
@@ -60,9 +62,9 @@ theorem t46G_mem_closure_tvP (z : ℤ) : t46G z ∈ Subgroup.closure (Set.range 
     have hc : c ∈ uPts := tvGens_facts.2 _ hz
     obtain ⟨hc1, hc2, hc3, hc4⟩ := mem_uPts.1 hc
     set v := vecOfCode c
-    have hcv : codeOf v = c := codeOf_vecOfCode hc1
+    have hcv : codeOf v = c := KC.Misc.Lines.codeOf_vecOfCode' hc1
     have hv0 : v ≠ 0 := fun h => hc2 (by rw [← hcv, h]; decide)
-    have hiso : hermStd v v = 0 := (code_eq_zero_iff _).1 (by rw [← hermC_codeOf, hcv]; exact hc3)
+    have hiso : hermStd v v = 0 := (AGLEmbedding.code_val_eq_zero_iff _).1 (by rw [← hermC_codeOf, hcv]; exact hc3)
     have hlt := ptIdx_lt ptsFacts hv0 hiso
     have hnorm : normV v = v := by
       apply codeOf_injective
@@ -88,12 +90,6 @@ theorem T46_eq_closure :
   · rw [Subgroup.closure_le]
     rintro _ ⟨p, rfl⟩
     exact tvP_mem p
-
-theorem perm_apply_inv_self {α : Type*} (g : Equiv.Perm α) (x : α) : g (g⁻¹ x) = x := by
-  rw [Equiv.Perm.inv_def, Equiv.apply_symm_apply]
-
-theorem perm_inv_apply_self {α : Type*} (g : Equiv.Perm α) (x : α) : g⁻¹ (g x) = x := by
-  rw [Equiv.Perm.inv_def, Equiv.symm_apply_apply]
 
 structure IsPolarAut (g : Equiv.Perm (Fin 693)) : Prop where
   map_perp : ∀ a b, perp (g a) (g b) ↔ perp a b

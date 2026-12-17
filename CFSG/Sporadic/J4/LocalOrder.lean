@@ -390,6 +390,4 @@ theorem card_Hj_N : Nat.card Hj = 501397585920 := by
 
 end Chain
 
-theorem card_Hj (hF : J4Facts) : Nat.card Hj = 501397585920 := hF.cardHj
-
 end CFSG.Sporadic.J4

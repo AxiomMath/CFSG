@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Main
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110d
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.Assembly.LargeEvenGLABridge
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -89,13 +90,13 @@ theorem mul_comm_of_largeEvenInduces {G : Type} [Group G] [Finite G] {p : ℕ}
     (hwind : LargeEvenInduces θ (conjRel b) (MulAut.conj w)) :
     x * w = w * x := by
   have hdb : d * b = b * d :=
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hS.elem hS.d_mem hS.b_mem
+    RankThreeUC.S15.tiPair_comm hS.elem hS.d_mem hS.b_mem
   have h1 := largeEvenInduces_mul hdN hbN hdb hxind hwind
   have h2 := largeEvenInduces_mul hbN hdN hdb.symm hwind hxind
   rw [← hdb] at h2
   have huniq : MulAut.conj x * MulAut.conj w = MulAut.conj w * MulAut.conj x :=
     largeEvenInduces_unique h1 h2 (conjRel_total (Subgroup.mul_mem _ hdN hbN))
-  refine CFSG.mulAutConj_injective_of_center_eq_bot hZ ?_
+  refine conj_injective_of_center_bot hZ ?_
   rw [map_mul, map_mul]
   exact huniq
 
@@ -113,9 +114,9 @@ theorem indAut_of_adjointModel {G : Type} [Group G] [Finite G] {p : ℕ}
       hS.prime hS.pcomp
   have hpL : p ∣ Nat.card ↥L := hpJ.trans (Subgroup.card_dvd_of_le hJleL)
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hLself : GLAPComponent p L L := glaPComponent_self_of_dvd_card hS.prime hS.qs hpL
   have hperfL : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hS.qs.1
   have hdin : InducesInnerMod p L d := inducesInnerMod_of_mem_not_shape hS hshape hS.d_mem
@@ -173,10 +174,10 @@ theorem indAut_of_adjointModel {G : Type} [Group G] [Finite G] {p : ℕ}
           eAd (QuotientGroup.mk (QuotientGroup.mk l'))
         rw [← map_inv, ← map_mul, ← map_mul, h3]
       have hxp : x ^ p = 1 :=
-        pow_eq_one_of_conj_pow_eq_one' (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot)
+        pow_eq_one_of_conj_pow (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot)
           (largeEvenInduces_pow_eq_one hdN hxind (hS.elem.2 d hS.d_mem))
       have hwp : w ^ p = 1 :=
-        pow_eq_one_of_conj_pow_eq_one' (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot)
+        pow_eq_one_of_conj_pow (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot)
           (largeEvenInduces_pow_eq_one hbN hwind (hS.elem.2 b hS.b_mem))
       have hxw : x * w = w * x :=
         mul_comm_of_largeEvenInduces hS θ hdN hbN

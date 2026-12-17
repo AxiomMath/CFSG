@@ -94,16 +94,6 @@ theorem qTwoChartHub_exists_perm_of_embedding (ε0 ε : Fin m ↪ Fin (n + 1)) :
   exact Equiv.Perm.exists_extending_pair (ε0 : Fin m → Fin (n + 1))
     (ε : Fin m → Fin (n + 1)) ε0.injective ε.injective
 
-theorem qTwoChartHub_exists_perm_pair {a b i j : Fin (n + 1)} (hab : a ≠ b) (hij : i ≠ j) :
-    ∃ π : Equiv.Perm (Fin (n + 1)), π a = i ∧ π b = j := by
-  refine ⟨Equiv.swap (Equiv.swap a i b) j * Equiv.swap a i, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne (by
-      intro h
-      exact hab (Eq.symm ((Equiv.swap a i).injective (by rw [← h, Equiv.swap_apply_left])))
-      ) hij
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
 theorem qTwoChartHub_exists_blk (S : QTwoChartSetting B Bs x L D J 𝒦 m n)
     (ψ : Su F0 2 1 m →* G) (ε0 : Fin m ↪ Fin (n + 1))
     (hunique : ∀ {g g' : G} {π π' : Equiv.Perm (Fin (n + 1))} {T T' : Finset (Fin m)},

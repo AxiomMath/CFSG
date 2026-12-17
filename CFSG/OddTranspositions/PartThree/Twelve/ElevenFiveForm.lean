@@ -265,7 +265,7 @@ theorem exists_fiveForm_eq_zero_of_nondeg {k : ℕ} {ε : Bool}
       have hi : v i + w i = 0 := by simpa using congrFun h0 i
       exact eq_neg_of_add_eq_zero_right hi
     have hvw' : fiveForm k ε v (-v) = 0 := by rw [hw_eq] at hvw; exact hvw
-    have hneg := fiveForm_neg_right k ε v v
+    have hneg := fiveForm_neg_right' k ε v v
     have h2 : -fiveForm k ε v v = 0 := hneg ▸ hvw'
     exact hv (neg_eq_zero.mp h2)
   · rw [fiveForm_self_add, hvw, hw, mul_zero, add_zero]
@@ -821,7 +821,7 @@ theorem fiveReflOf_mul_mem_fiveReflectionGroupIn_of_b_eq {k : ℕ} {ε π : Bool
         have h2 : fiveForm k ε (b' • s') (y - x) = b' := by
           rw [fiveForm_smul_left, fiveForm_comm k ε s' (y - x), hss', mul_one]
         dsimp only [z]
-        rw [fiveForm_add_left, h1, h2, zero_add]
+        rw [fiveForm_add_left', h1, h2, zero_add]
       rw [hy_eq, fiveForm_add_right, hz_x, hzs, zero_add]
     have hz : fiveForm k ε z z ≠ 0 := by rw [hQz]; exact hx
     have hzπ : IsSquare (fiveForm k ε z z) ↔ (!π) = true := by rw [hQz]; exact hxπ
@@ -861,11 +861,11 @@ theorem fiveReflOf_mul_mem_fiveReflectionGroupIn_of_not_eq {k : ℕ} {ε π : Bo
       have hnyW : -y ∈ W := W.neg_mem hyW
       have hny : fiveForm k ε (-y) (-y) = fiveForm k ε x x := by
         calc fiveForm k ε (-y) (-y) = - fiveForm k ε y (-y) := fiveForm_neg_left k ε y (-y)
-          _ = - (- fiveForm k ε y y) := congrArg Neg.neg (fiveForm_neg_right k ε y y)
+          _ = - (- fiveForm k ε y y) := congrArg Neg.neg (fiveForm_neg_right' k ε y y)
           _ = fiveForm k ε y y := neg_neg _
           _ = fiveForm k ε x x := hy
       have hbn : fiveForm k ε x (-y) = fiveForm k ε x x := by
-        calc fiveForm k ε x (-y) = - fiveForm k ε x y := fiveForm_neg_right k ε x y
+        calc fiveForm k ε x (-y) = - fiveForm k ε x y := fiveForm_neg_right' k ε x y
           _ = - (- fiveForm k ε x x) := congrArg Neg.neg hb'
           _ = fiveForm k ε x x := neg_neg _
       have hres := fiveReflOf_mul_mem_fiveReflectionGroupIn_of_b_eq hW hxW hnyW hx hxπ hny hbn
@@ -919,11 +919,11 @@ theorem exists_fiveReflOf_not_fixing {k : ℕ} {ε π : Bool}
       have hbx : fiveForm k ε u x = 0 := horth x (Submodule.subset_span hmemx)
       have hbxs : fiveForm k ε u xs = 0 := horth xs (Submodule.subset_span hmemxs)
       have hb : b = 0 := by
-        rw [← hab, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, hxQ, mul_zero,
+        rw [← hab, fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, hxQ, mul_zero,
           fiveForm_comm k ε xs x, hxxs, mul_one, zero_add] at hbx
         exact hbx
       have ha : a = 0 := by
-        rw [← hab, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, hxxs, mul_one,
+        rw [← hab, fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, hxxs, mul_one,
           hxs0, mul_zero, add_zero] at hbxs
         exact hbxs
       rw [← hab, hb, ha, zero_smul, zero_smul, add_zero]
@@ -1105,7 +1105,7 @@ theorem exists_fiveForm_singular_polar_ne_zero_pair {k : ℕ} {ε : Bool}
     abel
   · rw [fiveForm_add_right, fiveForm_smul_right, hxs, mul_zero, add_zero]
     exact hxu
-  · rw [fiveForm_add_left, fiveForm_smul_left, hxy0, mul_zero, add_zero,
+  · rw [fiveForm_add_left', fiveForm_smul_left, hxy0, mul_zero, add_zero,
       fiveForm_comm k ε u y]
     exact hyu
 

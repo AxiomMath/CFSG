@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.J1.CardEq
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +41,7 @@ open CFSG.Walter.J1 CFSG.QuasithinUnique
     have : x = h.t := e.symm.injective hxt
     rwa [← this]
   centralizer_eq := by
-    have := CFSG.centralizer_singleton_map e.symm h.t
+    have := map_centralizer_singleton_eq e.symm h.t
     rw [← this, h.centralizer_eq, Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl
   iso := (Subgroup.equivMapOfInjective h.F e.symm.toMonoidHom e.symm.injective).symm.trans h.iso

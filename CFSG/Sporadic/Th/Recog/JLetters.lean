@@ -22,15 +22,15 @@ theorem imgGL_mem_J {k : ℕ} (_hk : k < 8) : Bridge.Th.imgGL k ∈ J := by
   have hcard : Nat.card Bridge.Th.φ.range ≤ Nat.card J := by
     have hfinP : Finite Bridge.Th.pres.Group := by
       change Finite TauCeti.SporadicName.Th.Group
-      exact CFSG.Sporadic.Presentation.Th.finite_card_le.1
+      exact Certificates.certificate9131.1
     let := hfinP
     have h1 : Nat.card Bridge.Th.φ.range ≤ Nat.card Bridge.Th.pres.Group :=
       Nat.card_le_card_of_surjective Bridge.Th.φ.rangeRestrict
         (MonoidHom.rangeRestrict_surjective _)
     have h2 : Nat.card Bridge.Th.pres.Group ≤ 90745943887872000 := by
       change Nat.card TauCeti.SporadicName.Th.Group ≤ 90745943887872000
-      exact CFSG.Sporadic.Presentation.Th.finite_card_le.2
-    exact h1.trans (h2.trans Bridge.Th.card_J.symm.le)
+      exact Certificates.certificate9131.2
+    exact h1.trans (h2.trans Max3.natCard_J.symm.le)
   have heq : J = Bridge.Th.φ.range := Subgroup.eq_of_le_of_card_ge hJ hcard
   rw [heq]
   exact Bridge.Th.imgGL_mem_range k
@@ -108,14 +108,14 @@ theorem hswJ_rel : ∀ w : List (Fin 8 × Bool),
 
 theorem wprod_hswWord (i : Fin 8) : wprod gJ (hswWord i) = hswJ i := by
   unfold hswWord hswJ cJ
-  rw [wprod_append, wprod_append, wprod_cons, wprod_nil, mul_one, wprod_invRev]
+  rw [wprod_append, wprod_append, wprod_cons, wprod_nil, mul_one, OddStandard.ChengHeld.Model.wprod_invRev]
   change (wprod gJ cWord * gJ i) * (wprod gJ cWord)⁻¹ =
     wprod gJ cWord * gJ i * (wprod gJ cWord)⁻¹
   group
 
 theorem wprod_hswWordInv (i : Fin 8) : wprod gJ (hswWordInv i) = (hswJ i)⁻¹ := by
   unfold hswWordInv hswJ cJ
-  rw [wprod_append, wprod_append, wprod_cons, wprod_nil, mul_one, wprod_invRev]
+  rw [wprod_append, wprod_append, wprod_cons, wprod_nil, mul_one, OddStandard.ChengHeld.Model.wprod_invRev]
   change (wprod gJ cWord * (gJ i)⁻¹) * (wprod gJ cWord)⁻¹ =
     (wprod gJ cWord * gJ i * (wprod gJ cWord)⁻¹)⁻¹
   group
@@ -173,7 +173,7 @@ theorem rowsMatrix_rowsL (i : Fin 6) : rowsMatrix (rowsL i) = toMat (lJ i) := by
 theorem rowsMatrix_rowsLInv (i : Fin 6) : rowsMatrix (rowsLInv i) = toMat ((lJ i)⁻¹) := by
   unfold rowsLInv lJ
   rw [rowsMatrix_wRowsArr (g := hswJ)]
-  · rw [wprod_invRev]
+  · rw [OddStandard.ChengHeld.Model.wprod_invRev]
   · intro j
     rw [rowsHswArr_get]
     exact rowsMatrix_rowsHsw j

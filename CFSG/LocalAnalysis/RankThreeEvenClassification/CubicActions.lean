@@ -3,6 +3,7 @@ module
 public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantPairing
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ClassTwoPairing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

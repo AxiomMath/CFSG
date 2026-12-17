@@ -15,9 +15,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 
 variable {p f : ℕ} {K : Type} [Field K] {r ε : ℕ}
 
-theorem finrank_hypIndex_fun : finrank K (HypIndex r ε → K) = 2 * r + ε := by
-  rw [Module.finrank_fintype_fun_eq_card, card_hypIndex]
-
 theorem hyp_fixed_pComponent_quasisimple (h : UnitaryFieldData p f K) (hp : p ≠ 2)
     (hr : 1 ≤ r) (hε : ε ≤ 1) (hn : 3 ≤ 2 * r + ε) (β : MulAut (hypPSU h r ε))
     (hβ : orderOf β = 2) (ℓ : ℕ) (hℓ : ℓ.Prime)
@@ -31,7 +28,7 @@ theorem hyp_fixed_pComponent_quasisimple (h : UnitaryFieldData p f K) (hp : p �
     intro g
     rw [← hβeq]
     exact semilinearAutHom_apply h hr hε _ g
-  have hdim : finrank K (HypIndex r ε → K) = 2 * r + ε := finrank_hypIndex_fun
+  have hdim : finrank K (HypIndex r ε → K) = 2 * r + ε := UnitaryHigher.finrank_hypIndex_fun
   rcases hσ with rfl | hσ
   ·
     set a : sesqProjUnitary h (hypForm h r ε) :=
@@ -54,7 +51,7 @@ theorem hyp_fixed_pComponent_quasisimple (h : UnitaryFieldData p f K) (hp : p �
       (by rw [hdim]; omega) (hypForm_isSymm h) (hypForm_separatingLeft h)).1 a ha ℓ hℓ
     exact CatalogueBProjectiveInvolution.pComponent_quasisimple_of_equiv ℓ
       ((fixedEquivInf _ (hypModelEquiv h) β (MulAut.conj a) he).trans
-        (MulEquiv.subgroupCongr (by rw [fixedSubgroup_conj]))) hfix M hM
+        (MulEquiv.subgroupCongr (by rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))) hfix M hM
   ·
     obtain ⟨c, hc0, hAc⟩ := hbar hσ
     have hτB := hypForm_semilinearMatrixMap h hA

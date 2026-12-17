@@ -49,7 +49,7 @@ theorem lemma12_9_8_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
         exact hk
       · exact (h1297 G T L V _ hcx i Vi (by omega) hlt' hVi hk).2
     have hgl : g * l⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
-      SteinbergBS.mem_normalizer_of_conjugate_eq
+      LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         (hkg.symm.trans (SteinbergBS.conjugate_of_mem_normalizer hkV))
     apply hg
     have h1 := mul_mem (hNV hgl) (Subgroup.le_normalizer hl)
@@ -69,7 +69,7 @@ theorem lemma12_9_8_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
     have hkU : CFSG.conjugate V k ≤ u128 V V₁ := by
       intro y hy
       have h1 := mem_conjClosure (Z := V) (H := Subgroup.normalizer (V₁ : Set G)) (inv_mem hk)
-        (SteinbergBS.mem_conjugate_iff.1 hy)
+        (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
       rwa [inv_inv, show k⁻¹ * (k * y * k⁻¹) * k = y by group] at h1
     have hlV := hLV hl
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -80,9 +80,9 @@ theorem lemma12_9_8_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForS
       le_conjClosure V _ ((Subgroup.mem_normalizer_iff.1 hlV x).1 hx)
     have hy' : l * y * l⁻¹ ∈ u128 V V₁ := by
       apply hkU
-      rw [hkg, SteinbergBS.mem_conjugate_iff,
+      rw [hkg, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
         show g * l⁻¹ * (l * y * l⁻¹) * (g * l⁻¹)⁻¹ = g * y * g⁻¹ by group]
-      exact SteinbergBS.mem_conjugate_iff.1 hy
+      exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
     have h1 := congrArg Subtype.val
       (mul_comm' (⟨_, hy'⟩ : ↥(u128 V V₁)) (⟨_, hx'⟩ : ↥(u128 V V₁)))
     simp only [Subgroup.coe_mul] at h1

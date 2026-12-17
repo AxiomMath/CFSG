@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenFaithful
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TypeDet
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -16,27 +21,6 @@ omit [Finite G] in
 private theorem omegaOneCenterOf_le_eGrp (H T : Subgroup G) :
     omegaOneCenterOf T ≤ eGrp H T := le_conjClosure _ _
 
-private theorem omegaOneCenterOf_ne_bot' {T : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
-    omegaOneCenterOf T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).2 hT1
-  have hZ : Nontrivial (Subgroup.center ↥T) := hT.center_nontrivial
-  obtain ⟨n, hn, hcard⟩ := ((hT.to_subgroup (Subgroup.center ↥T)).nontrivial_iff_card).1 hZ
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center ↥T) 2
-    (by rw [hcard]; exact dvd_pow_self 2 hn.ne')
-  intro hbot
-  have hmem : ((z : ↥T) : G) ∈ omegaOneCenterOf T := by
-    apply Subgroup.subset_closure
-    refine ⟨⟨(z : ↥T).2, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩, ?_⟩
-    · exact congrArg Subtype.val (Subgroup.mem_center_iff.1 z.2 ⟨h, hh⟩)
-    · have h2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-      have h3 := congrArg (fun w : Subgroup.center ↥T => ((w : ↥T) : G)) h2
-      simpa using h3
-  rw [hbot, Subgroup.mem_bot] at hmem
-  have hz1 : z = 1 := Subtype.ext (Subtype.ext hmem)
-  rw [hz1, orderOf_one] at hz
-  exact absurd hz (by norm_num)
-
 omit [Finite G] in
 private theorem eGrp_facts {V H T : Subgroup G} (_hV7 : Hyp7 V) (hH0 : IsCalH0 V H)
     (hT : IsSylowIn 2 T (H ⊓ normalizer (V : Set G))) :
@@ -47,22 +31,22 @@ private theorem eGrp_facts {V H T : Subgroup G} (_hV7 : Hyp7 V) (hH0 : IsCalH0 V
     have hO2T : pCoreOf 2 H ≤ T := pCoreOf_le_of_isCalH hH hT
     have hC : omegaOneCenterOf T ≤ omegaOneCenterOf (pCoreOf 2 H) := by
       intro c hc
-      have hcT : c ∈ T := omegaOneCenterOf_le T hc
+      have hcT : c ∈ T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T hc
       have hcC : ∀ y ∈ T, y * c = c * y := fun y hy =>
         mem_centralizer_of_mem_omegaOneCenterOf hc hy
       have hcCen : c ∈ centralizer (pCoreOf 2 H : Set G) :=
         Subgroup.mem_centralizer_iff.mpr fun y hy => hcC y (hO2T hy)
       have hcO2 : c ∈ pCoreOf 2 H := hH.2.1 ⟨hTH.le hcT, hcCen⟩
       exact mem_omegaOneCenterOf hcO2 (fun y hy => hcC y (hO2T hy))
-        ((B2F.isElemAbelian_omegaOneCenterOf T).2 c hc)
+        ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian T).2 c hc)
     unfold eGrp
     refine conjClosure_le fun h hh c hc => ?_
     have hHnorm : H ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 H) : Set G) :=
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) H).trans
         (normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 H))
     exact (Subgroup.mem_normalizer_iff.mp (hHnorm hh) c).1 (hC hc)
-  exact ⟨CFSG.Open.IsElemAbelian.mono (B2F.isElemAbelian_omegaOneCenterOf (pCoreOf 2 H)) hEO,
-    hEO.trans ((omegaOneCenterOf_le _).trans (CFSG.openPCoreOf_le 2 H)),
+  exact ⟨CFSG.Open.IsElemAbelian.mono (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 H)) hEO,
+    hEO.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (CFSG.openPCoreOf_le 2 H)),
     le_normalizer_conjClosure _ _⟩
 
 private def oTwoSet (N K : Subgroup G) : Set (Subgroup G) :=
@@ -73,22 +57,22 @@ private theorem oTwoMod_eq_iSup (N K : Subgroup G) :
     oTwoMod N K = ⨆ W ∈ oTwoSet N K, W := rfl
 
 omit [Finite G] in
-private theorem le_oTwoMod_of {N K W : Subgroup G} (hNW : N ≤ W) (hWK : W ≤ K)
+public theorem le_oTwoMod_of {N K W : Subgroup G} (hNW : N ≤ W) (hWK : W ≤ K)
     (hWnorm : (W.subgroupOf K).Normal)
     (hpow : ∀ w ∈ W, ∃ k : ℕ, w ^ 2 ^ k ∈ N) : W ≤ oTwoMod N K :=
   le_iSup₂ (f := fun W (_ : W ∈ oTwoSet N K) => W) W ⟨hNW, hWK, hWnorm, hpow⟩
 
 omit [Finite G] in
-private theorem le_oTwoMod {N K : Subgroup G} (hNK : N ≤ K)
+public theorem le_oTwoMod {N K : Subgroup G} (hNK : N ≤ K)
     (hN : (N.subgroupOf K).Normal) : N ≤ oTwoMod N K :=
   le_oTwoMod_of le_rfl hNK hN (fun w hw => ⟨0, by simpa using hw⟩)
 
 omit [Finite G] in
-private theorem oTwoMod_le {N K : Subgroup G} : oTwoMod N K ≤ K :=
+public theorem oTwoMod_le {N K : Subgroup G} : oTwoMod N K ≤ K :=
   iSup₂_le fun _ hW => hW.2.1
 
 omit [Finite G] in
-private theorem normal_oTwoMod {N K : Subgroup G} (_hNK : N ≤ K)
+public theorem normal_oTwoMod {N K : Subgroup G} (_hNK : N ≤ K)
     (_hN : (N.subgroupOf K).Normal) : ((oTwoMod N K).subgroupOf K).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le]
   have hle : K ≤ ⨅ x : oTwoSet N K, Subgroup.normalizer ((x : Subgroup G) : Set G) := by
@@ -142,7 +126,7 @@ private theorem conj_mem_oTwoSet {N K : Subgroup G} {h : G}
     exact hk
 
 omit [Finite G] in
-private theorem normalizer_oTwoMod {N K : Subgroup G} :
+public theorem normalizer_oTwoMod {N K : Subgroup G} :
     Subgroup.normalizer (N : Set G) ⊓ Subgroup.normalizer (K : Set G) ≤
       Subgroup.normalizer (oTwoMod N K : Set G) := by
   have hsup : (⨆ x : oTwoSet N K, (x : Subgroup G)) = oTwoMod N K :=
@@ -181,7 +165,7 @@ private theorem normalizer_oTwoMod {N K : Subgroup G} :
     simpa [mul_assoc] using h
 
 omit [Finite G] in
-private theorem exists_pow_mem_oTwoMod {N K : Subgroup G} (hN : (N.subgroupOf K).Normal)
+public theorem exists_pow_mem_oTwoMod {N K : Subgroup G} (hN : (N.subgroupOf K).Normal)
     {n : G} (hn : n ∈ oTwoMod N K) : ∃ k : ℕ, n ^ 2 ^ k ∈ N := by
   have : (N.subgroupOf K).Normal := hN
   have hnK : n ∈ K := oTwoMod_le hn
@@ -258,15 +242,6 @@ private theorem relIndex_eq_pow_two_of_pow_mem {C N : Subgroup G} (_hCN : C ≤ 
   change Nat.card Q = 2 ^ k
   exact hk
 
-private theorem cGrp_normal_subgroupOf_K {V H T A L K : Subgroup G} {i : ℕ}
-    (h : Sit813 V H T i A L K) : ((cGrp H T).subgroupOf K).Normal := by
-  have hc := h.concl813
-  have hCH : cGrp H T ≤ H := hc.comp.2.1.trans hc.comp.2.2.1
-  have hKH : K ≤ H := hc.sub_L.trans hc.comp.2.2.1
-  have hHnorm : H ≤ Subgroup.normalizer (cGrp H T : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mp hc.comp.1
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hc.ge_C).mpr (hKH.trans hHnorm)
-
 private theorem cenTMod_mem_normalizer {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) {t : G} (ht : t ∈ cenTMod (cGrp H T) L T) :
     t ∈ normalizer (K : Set G) := by
@@ -278,7 +253,7 @@ private theorem cenTMod_mem_normalizer {V H T A L K : Subgroup G} {i : ℕ}
   rw [h3]
   exact h2
 
-private theorem mem_rGrp_iff {H T K : Subgroup G} {t : G} :
+public theorem mem_rGrp_iff {H T K : Subgroup G} {t : G} :
     t ∈ rGrp H T K ↔ t ∈ T ∧ t ∈ normalizer (K : Set G) ∧
       ∀ k ∈ K, t * k * t⁻¹ * k⁻¹ ∈ oTwoMod (cGrp H T) K := by
   have hnk : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le
@@ -324,23 +299,14 @@ private theorem mem_rGrp_iff {H T K : Subgroup G} {t : G} :
   · rintro ⟨htT, htK, htC⟩
     exact Subgroup.subset_closure ⟨htT, htK, htC⟩
 
-private theorem rGrp_le_T {H T K : Subgroup G} : rGrp H T K ≤ T :=
+public theorem rGrp_le_T {H T K : Subgroup G} : rGrp H T K ≤ T :=
   fun _ ht => (mem_rGrp_iff.mp ht).1
 
 private theorem rGrp_le_normalizer {H T K : Subgroup G} :
     rGrp H T K ≤ normalizer (K : Set G) :=
   fun _ ht => (mem_rGrp_iff.mp ht).2.1
 
-private theorem Sit813.card_A {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H T i A L K) :
-    Nat.card A = 4 := by
-  obtain ⟨-, g, hAg, -⟩ := h.mem
-  have hV : IsElemAbelian 2 V := h.minCex.hyp.hyp7.1
-  have hAab : IsElemAbelian 2 A := (isElemAbelian_conjSubgroup' hV g).mono hAg
-  have hA2 : IsPGroup 2 ↥A := CFSG.Open.IsElemAbelian.isPGroup hAab
-  rw [card_eq_two_pow_of_isPGroup hA2, h.concl812.2.2.1]
-  norm_num
-
-private theorem sit813_section_simple {V H T A L K : Subgroup G} {i : ℕ}
+public theorem sit813_section_simple {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) :
     ∃ (X : Type) (_ : Group X) (φ : ↥K →* X), Function.Surjective φ ∧
       (∀ k : ↥K, φ k = 1 ↔ (k : G) ∈ oTwoMod (cGrp H T) K) ∧
@@ -349,7 +315,7 @@ private theorem sit813_section_simple {V H T A L K : Subgroup G} {i : ℕ}
   let : Group X := hXgrp
   have hX' : CFSG.Blueprint.LieModel X .PSL 2 2 2 := hX
   have hXs : IsSimpleGroup X :=
-    CFSG.ComponentClassification.FooteLit.isSimpleGroup_of_lieModel_psl_two hX'
+    Blueprint.LieModel.isSimpleGroup_psl_two hX'
   have hXcard : Nat.card X = 60 := by
     rw [CFSG.SeitzReduction.RankOne.card_of_lieModel_PSL_two_two hX',
       show CFSG.Open.ordA 1 (2 ^ 2) = 60 by decide]
@@ -441,7 +407,7 @@ private theorem sit813_KN4 {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H 
   obtain ⟨X, hXgrp, φ, hφ, hker, -, hXcard, -⟩ := sit813_section_simple h
   let : Group X := hXgrp
   have : ((oTwoMod (cGrp H T) K).subgroupOf K).Normal :=
-    normal_oTwoMod h.concl813.ge_C (cGrp_normal_subgroupOf_K h)
+    normal_oTwoMod h.concl813.ge_C (Sit813.cGrp_normal h)
   have hker_eq : φ.ker = (oTwoMod (cGrp H T) K).subgroupOf K := by
     ext x
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
@@ -450,23 +416,6 @@ private theorem sit813_KN4 {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H 
   have hcard : Nat.card (↥K ⧸ φ.ker) = Nat.card X := Nat.card_congr e.toEquiv
   change ((oTwoMod (cGrp H T) K).subgroupOf K).index = 60
   rw [Subgroup.index_eq_card, ← hker_eq, hcard, hXcard]
-
-omit [Finite G] in
-private theorem relIndex_inf_eq_of_sup_eq {B R S : Subgroup G} (hBS : B ≤ S) (hRS : R ≤ S)
-    (hsup : B ⊔ R = S) (hRn : (R.subgroupOf S).Normal) :
-    (B ⊓ R).relIndex B = R.relIndex S := by
-  have : (R.subgroupOf S).Normal := hRn
-  have hsup' : (B.subgroupOf S) ⊔ (R.subgroupOf S) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hBS hRS, hsup]
-    exact Subgroup.subgroupOf_self S
-  have h1 := Subgroup.relIndex_sup_right (H := B.subgroupOf S) (K := R.subgroupOf S)
-  rw [hsup', Subgroup.relIndex_top_right] at h1
-  have h2 : (R.subgroupOf S).relIndex (B.subgroupOf S) = R.relIndex B :=
-    Subgroup.relIndex_subgroupOf hBS
-  calc (B ⊓ R).relIndex B = R.relIndex B := Subgroup.inf_relIndex_left (H := B) (K := R)
-    _ = (R.subgroupOf S).relIndex (B.subgroupOf S) := h2.symm
-    _ = (R.subgroupOf S).index := h1.symm
-    _ = R.relIndex S := rfl
 
 private theorem inf_K_T_le_normalizer_rGrp {H T K : Subgroup G}
     (hNnormK : ((oTwoMod (cGrp H T) K).subgroupOf K).Normal) :
@@ -510,7 +459,7 @@ private theorem A_le_sup_inf_sGrp {V H T A L K : Subgroup G} {i : ℕ}
   have ha_eq : a = k * t * c := by rw [hcdef]; group
   have htR : t ∈ rGrp H T K :=
     mem_rGrp_iff.mpr ⟨ht.1, cenTMod_mem_normalizer h ht, fun k' hk' =>
-      le_oTwoMod hc.ge_C (cGrp_normal_subgroupOf_K h) (ht.2 k' (hc.sub_L hk'))⟩
+      le_oTwoMod hc.ge_C (Sit813.cGrp_normal h) (ht.2 k' (hc.sub_L hk'))⟩
   have htH : t ∈ H := hTH ht.1
   have hc' : t * c * t⁻¹ ∈ cGrp H T :=
     (Subgroup.mem_normalizer_iff.mp (hCHnorm htH) c).1 hcC
@@ -526,7 +475,7 @@ private theorem A_le_sup_inf_sGrp {V H T A L K : Subgroup G} {i : ℕ}
 private theorem A_le_normalizer_rGrp {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) : A ≤ normalizer (rGrp H T K : Set G) := by
   have hNnormK : ((oTwoMod (cGrp H T) K).subgroupOf K).Normal :=
-    normal_oTwoMod h.concl813.ge_C (cGrp_normal_subgroupOf_K h)
+    normal_oTwoMod h.concl813.ge_C (Sit813.cGrp_normal h)
   have hKTR : K ⊓ T ≤ normalizer (rGrp H T K : Set G) :=
     inf_K_T_le_normalizer_rGrp hNnormK
   have hSleT : sGrp H T A K ≤ T := sup_le rGrp_le_T h.mem.1
@@ -554,7 +503,7 @@ theorem Sit813.cGrp_le_normalizer {V H T A L K : Subgroup G} {i : ℕ}
   refine (inf_le_inf_left H (Subgroup.centralizer_le
     (show ({(z : G)} : Set G) ⊆ (eGrp H T : Set G) from
       Set.singleton_subset_iff.mpr hzE))).trans ?_
-  exact hyp.centr z (omegaOneCenterOf_le T hzZ)
+  exact hyp.centr z (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T hzZ)
     (fun t ht => (mem_centralizer_of_mem_omegaOneCenterOf hzZ ht).symm) hz1
 
 theorem Sit813.not_le_centralizer_omegaOneCenter {V H T A L K : Subgroup G} {i : ℕ}
@@ -579,7 +528,7 @@ theorem Sit813.not_le_centralizer_omegaOneCenter {V H T A L K : Subgroup G} {i :
     (le_inf hKH (hK.trans (Subgroup.centralizer_le
       (show ({(z : G)} : Set G) ⊆ (omegaOneCenterOf T : Set G) from
         Set.singleton_subset_iff.mpr hzZ)))).trans
-      (hyp.centr z (omegaOneCenterOf_le T hzZ)
+      (hyp.centr z (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T hzZ)
         (fun t ht => (mem_centralizer_of_mem_omegaOneCenterOf hzZ ht).symm) hz1)
   have hone : (K ⊓ normalizer (V : Set G)).relIndex K = 1 :=
     Subgroup.relIndex_eq_one.mpr (le_inf le_rfl hKM)
@@ -615,12 +564,12 @@ theorem Sit813.exists_mul_of_mem {V H T A L K : Subgroup G} {i : ℕ}
   refine ⟨k, ⟨hkK, hkM⟩, t, ?_, (k * t)⁻¹ * a, hcC, by group⟩
   rw [mem_rGrp_iff]
   exact ⟨ht.1, cenTMod_mem_normalizer h ht, fun k' hk' =>
-    le_oTwoMod h.concl813.ge_C (cGrp_normal_subgroupOf_K h) (ht.2 k' (h.concl813.sub_L hk'))⟩
+    le_oTwoMod h.concl813.ge_C (Sit813.cGrp_normal h) (ht.2 k' (h.concl813.sub_L hk'))⟩
 
 theorem Sit813.oTwoMod_le_normalizer {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) : oTwoMod (cGrp H T) K ≤ normalizer (V : Set G) := by
   have hc := h.concl813
-  have hCnormK : ((cGrp H T).subgroupOf K).Normal := cGrp_normal_subgroupOf_K h
+  have hCnormK : ((cGrp H T).subgroupOf K).Normal := Sit813.cGrp_normal h
   set N : Subgroup G := oTwoMod (cGrp H T) K with hNdef
   set K1 : Subgroup G := K ⊓ normalizer (V : Set G) with hK1def
   set D : Subgroup G := K1 ⊔ N with hDdef
@@ -691,7 +640,7 @@ theorem Sit813.inf_rGrp_eq {V H T A L K : Subgroup G} {i : ℕ}
     K ⊓ rGrp H T K = T ⊓ oTwoMod (cGrp H T) K := by
   have hc := h.concl813
   have hNnormK : ((oTwoMod (cGrp H T) K).subgroupOf K).Normal :=
-    normal_oTwoMod hc.ge_C (cGrp_normal_subgroupOf_K h)
+    normal_oTwoMod hc.ge_C (Sit813.cGrp_normal h)
   have hNleK : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le
   have hKNnorm : K ≤ normalizer (oTwoMod (cGrp H T) K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNleK).mp hNnormK
@@ -838,7 +787,7 @@ theorem Sit813.isSylowIn_sup_iff {V H T A L K : Subgroup G} {i : ℕ}
   have hPdvd : 2 ^ pe ∣ Nat.card ↥N := hpe ▸ Subgroup.card_dvd_of_le (inf_le_right : T ⊓ N ≤ N)
   have hpeN : pe ≤ (Nat.card ↥N).factorization 2 :=
     (Nat.prime_two.pow_dvd_iff_le_factorization hNpos).1 hPdvd
-  have hAcard : Nat.card ↥A = 2 ^ 2 := by rw [Sit813.card_A h]; norm_num
+  have hAcard : Nat.card ↥A = 2 ^ 2 := by rw [Sit813.card_A_eq_four h]; norm_num
   have hRdvd : Nat.card ↥(A ⊓ rGrp H T K) ∣ 2 ^ 2 :=
     hAcard ▸ Subgroup.card_dvd_of_le (inf_le_left : A ⊓ rGrp H T K ≤ A)
   obtain ⟨re, hre, hr⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hRdvd
@@ -870,17 +819,7 @@ theorem Sit813.isSylowIn_sup_iff {V H T A L K : Subgroup G} {i : ℕ}
 private theorem cenTMod_mem_rGrp {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) {t : G} (ht : t ∈ cenTMod (cGrp H T) L T) : t ∈ rGrp H T K :=
   mem_rGrp_iff.mpr ⟨ht.1, cenTMod_mem_normalizer h ht, fun k' hk' =>
-    le_oTwoMod h.concl813.ge_C (cGrp_normal_subgroupOf_K h) (ht.2 k' (h.concl813.sub_L hk'))⟩
-
-private theorem exists_decomp_not_mem_oTwoMod {V H T A L K : Subgroup G} {i : ℕ}
-    (h : Sit813 V H T i A L K) :
-    ∃ x₀ ∈ A, ∃ k₀ ∈ K, ∃ t ∈ cenTMod (cGrp H T) L T,
-      (k₀ * t)⁻¹ * x₀ ∈ cGrp H T ∧ k₀ ∉ oTwoMod (cGrp H T) K := by
-  have hb := h.concl813.b_not_le
-  push Not at hb
-  obtain ⟨x₀, hx₀, hx₀'⟩ := hb
-  obtain ⟨k₀, hk₀, t, ht, hc⟩ := h.concl813.a_le x₀ hx₀
-  exact ⟨x₀, hx₀, k₀, hk₀, t, ht, hc, fun hk₀N => hx₀' k₀ hk₀N t ht hc⟩
+    le_oTwoMod h.concl813.ge_C (Sit813.cGrp_normal h) (ht.2 k' (h.concl813.sub_L hk'))⟩
 
 private theorem exists_conj_not_mem_normalizer {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) {k₀ : G} (hk₀ : k₀ ∈ K)
@@ -890,7 +829,7 @@ private theorem exists_conj_not_mem_normalizer {V H T A L K : Subgroup G} {i : �
   push Not at hcon
   have hNK : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le
   have hNnormK : ((oTwoMod (cGrp H T) K).subgroupOf K).Normal :=
-    normal_oTwoMod h.concl813.ge_C (cGrp_normal_subgroupOf_K h)
+    normal_oTwoMod h.concl813.ge_C (Sit813.cGrp_normal h)
   have hKN : K ≤ normalizer (oTwoMod (cGrp H T) K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mp hNnormK
   let B : Subgroup G :=
@@ -957,9 +896,9 @@ theorem Sit813.inf_centralizer_uGrp {V H T A L K : Subgroup G} {i : ℕ}
   obtain ⟨-, g, hAg, -⟩ := h.mem
   have hTM : T ≤ normalizer (V : Set G) := hyp.sylow.le.trans inf_le_right
   have hKnormC : K ≤ normalizer (cGrp H T : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hc.ge_C).mp (cGrp_normal_subgroupOf_K h)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hc.ge_C).mp (Sit813.cGrp_normal h)
   have step1 : ∃ x₀ ∈ A, ∃ k ∈ K, k * x₀ * k⁻¹ ∉ normalizer (V : Set G) := by
-    obtain ⟨x₀, hx₀, k₀, hk₀, t, ht, hcC, hk₀N⟩ := exists_decomp_not_mem_oTwoMod h
+    obtain ⟨x₀, hx₀, k₀, hk₀, t, ht, hcC, hk₀N⟩ := Sit813.exists_decomp_not_mem_oTwoMod h
     obtain ⟨k, hk, hkM⟩ := exists_conj_not_mem_normalizer h hk₀ hk₀N
     refine ⟨x₀, hx₀, k, hk, fun hmem => hkM ?_⟩
     set c : G := (k₀ * t)⁻¹ * x₀ with hcdef
@@ -1018,23 +957,6 @@ theorem Sit813.inf_centralizer_uGrp {V H T A L K : Subgroup G} {i : ℕ}
     (le_normalizer_conj_iff hV hTI).mpr hVN
   exact hle (hconj x₀ hx₀)
 
-private theorem le_normalizer_inf_centralizer {K X : Subgroup G}
-    (hX : K ≤ normalizer (X : Set G)) :
-    K ≤ normalizer ((K ⊓ centralizer (X : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  refine Subgroup.mem_normalizer_fintype fun y hy => ?_
-  obtain ⟨hyK, hyC⟩ := Subgroup.mem_inf.mp hy
-  refine Subgroup.mem_inf.mpr ⟨K.mul_mem (K.mul_mem hg hyK) (K.inv_mem hg), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have hz' : g⁻¹ * z * g ∈ X := by
-    have h1 := (Subgroup.mem_normalizer_iff.mp (hX (K.inv_mem hg)) z).1 hz
-    simpa using h1
-  have hcomm := Subgroup.mem_centralizer_iff.mp hyC _ hz'
-  calc z * (g * y * g⁻¹) = g * ((g⁻¹ * z * g) * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * z * g)) * g⁻¹ := by rw [hcomm]
-    _ = (g * y * g⁻¹) * z := by group
-
 theorem Sit813.inf_rGrp_eq_bot_of_module {V H T A L K W : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) (hWab : IsElemAbelian 2 W)
     (hWK : K ≤ normalizer (W : Set G)) (hWA : A ≤ normalizer (W : Set G))
@@ -1045,12 +967,12 @@ theorem Sit813.inf_rGrp_eq_bot_of_module {V H T A L K W : Subgroup G} {i : ℕ}
   have hc := h.concl813
   have hV : IsElemAbelian 2 V := h.minCex.hyp.hyp7.1
   obtain ⟨-, g, hAg, -⟩ := h.mem
-  have hAab : IsElemAbelian 2 A := (isElemAbelian_conjSubgroup' hV g).mono hAg
+  have hAab : IsElemAbelian 2 A := (Quasithin.conjSubgroup_isElemAbelian hV g).mono hAg
   have hNK : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le
   have hNW' : ∀ n ∈ oTwoMod (cGrp H T) K, ∀ w ∈ W, n * w = w * n := fun n hn w hw =>
     Subgroup.mem_centralizer_iff.mp (hNW hw) n hn
   have com : ∀ u ∈ W, ∀ v ∈ W, u * v = v * u := fun u hu v hv =>
-    E1.commute_of_isElemAbelian hWab hu hv
+    StandardType.a8nr_comm_of_mem hWab hu hv
   have sq : ∀ u ∈ W, u * u = 1 := fun u hu => by
     have h1 := hWab.2 u hu
     rwa [pow_two] at h1
@@ -1103,11 +1025,11 @@ theorem Sit813.inf_rGrp_eq_bot_of_module {V H T A L K W : Subgroup G} {i : ℕ}
   have hconjW0 : ∀ g ∈ K, ∀ w ∈ W ⊓ centralizer ({x} : Set G),
       g * w * g⁻¹ ∈ W ⊓ centralizer ({x} : Set G) := fun g hg w hw =>
     (Subgroup.mem_normalizer_iff.mp (hKW0 hg) w).1 hw
-  obtain ⟨x₀, hx₀, k₀, hk₀, t, ht, hcC, hk₀N⟩ := exists_decomp_not_mem_oTwoMod h
+  obtain ⟨x₀, hx₀, k₀, hk₀, t, ht, hcC, hk₀N⟩ := Sit813.exists_decomp_not_mem_oTwoMod h
   obtain ⟨c, hcdef⟩ : ∃ c, c = (k₀ * t)⁻¹ * x₀ := ⟨_, rfl⟩
   rw [← hcdef] at hcC
   have hx₀eq : x₀ = k₀ * t * c := by rw [hcdef]; group
-  have hcN : c ∈ oTwoMod (cGrp H T) K := le_oTwoMod hc.ge_C (cGrp_normal_subgroupOf_K h) hcC
+  have hcN : c ∈ oTwoMod (cGrp H T) K := le_oTwoMod hc.ge_C (Sit813.cGrp_normal h) hcC
   have hcW : ∀ w ∈ W, c * w * c⁻¹ = w := fun w hw => by
     rw [hNW' c hcN w hw]
     group
@@ -1287,29 +1209,6 @@ theorem Sit813.inf_rGrp_eq_bot_of_module {V H T A L K W : Subgroup G} {i : ℕ}
     have h1 : y ∈ K ⊓ centralizer (W : Set G) := by rw [hDK]; exact hy
     exact (Subgroup.mem_inf.mp h1).2
 
-private theorem mem_normalizer_inf {X Y : Subgroup G} {g : G}
-    (hX : g ∈ normalizer (X : Set G)) (hY : g ∈ normalizer (Y : Set G)) :
-    g ∈ normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  obtain ⟨hnX, hnY⟩ := Subgroup.mem_inf.mp hn
-  exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hX n).1 hnX,
-    (Subgroup.mem_normalizer_iff.mp hY n).1 hnY⟩
-
-private theorem mem_normalizer_centralizer {N : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (N : Set G)) :
-    g ∈ normalizer ((centralizer (N : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have hg' : g⁻¹ ∈ normalizer (N : Set G) := (normalizer (N : Set G)).inv_mem hg
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro n hn
-  have hn' : g⁻¹ * n * g ∈ N := by
-    have h1 := (Subgroup.mem_normalizer_iff.mp hg' n).1 hn
-    simpa using h1
-  have hcomm := Subgroup.mem_centralizer_iff.mp hz _ hn'
-  calc n * (g * z * g⁻¹) = g * ((g⁻¹ * n * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * n * g)) * g⁻¹ := by rw [hcomm]
-    _ = (g * z * g⁻¹) * n := by group
-
 theorem Sit813.inf_rGrp_eq_bot_of_not_le_centralizer {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K)
     (hK : ¬ K ≤ centralizer
@@ -1322,7 +1221,7 @@ theorem Sit813.inf_rGrp_eq_bot_of_not_le_centralizer {V H T A L K : Subgroup G} 
   have hAH : A ≤ H := h.mem.1.trans (isSylowIn_of_isCalH h.calH0.1 hyp.sylow).le
   have hKN : K ≤ normalizer (oTwoMod (cGrp H T) K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le).mp
-      (normal_oTwoMod hc.ge_C (cGrp_normal_subgroupOf_K h))
+      (normal_oTwoMod hc.ge_C (Sit813.cGrp_normal h))
   have hCH : H ≤ normalizer (cGrp H T : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hc.comp.2.1.trans hc.comp.2.2.1)).mp hc.comp.1
   have hAN : A ≤ normalizer (oTwoMod (cGrp H T) K : Set G) := fun a ha =>
@@ -1330,8 +1229,8 @@ theorem Sit813.inf_rGrp_eq_bot_of_not_le_centralizer {V H T A L K : Subgroup G} 
   refine Sit813.inf_rGrp_eq_bot_of_module h
     (W := eGrp H T ⊓ centralizer (oTwoMod (cGrp H T) K : Set G)) (hEab.mono inf_le_left)
     ?_ ?_ inf_le_right hK ?_
-  · exact fun k hk => mem_normalizer_inf (hHE (hKH hk)) (mem_normalizer_centralizer (hKN hk))
-  · exact fun a ha => mem_normalizer_inf (hHE (hAH ha)) (mem_normalizer_centralizer (hAN ha))
+  · exact fun k hk => mem_normalizer_inf_C (hHE (hKH hk)) (mem_normalizer_centralizer_of (hKN hk))
+  · exact fun a ha => mem_normalizer_inf_C (hHE (hAH ha)) (mem_normalizer_centralizer_of (hAN ha))
   · intro a ha ha1
     have h1 := (eight_thirteen_faithful hyp.hyp7 h.calH0 hyp.sylow h.mem h.notLe).2 a ha ha1
     rw [inf_right_comm, h1, inf_right_comm]
@@ -1347,7 +1246,7 @@ theorem Sit813.isSylowIn_oTwoMod_of_isSylowIn_inf {V H T A L K : Subgroup G} {i 
     IsSylowIn 2 (T ⊓ oTwoMod (cGrp H T) K) (oTwoMod (cGrp H T) K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := hT.inf_normal oTwoMod_le
-    (normal_oTwoMod h.concl813.ge_C (cGrp_normal_subgroupOf_K h))
+    (normal_oTwoMod h.concl813.ge_C (Sit813.cGrp_normal h))
   rw [inf_assoc, inf_of_le_right oTwoMod_le] at h1
   exact h1
 
@@ -1357,7 +1256,7 @@ theorem Sit813.oTwoMod_le_centralizer_omegaOneCenter {V H T A L K : Subgroup G} 
     oTwoMod (cGrp H T) K ≤ centralizer (omegaOneCenterOf T : Set G) := by
   intro n hn
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hCnormK : ((cGrp H T).subgroupOf K).Normal := cGrp_normal_subgroupOf_K h
+  have hCnormK : ((cGrp H T).subgroupOf K).Normal := Sit813.cGrp_normal h
   have hCD : cGrp H T ≤ oTwoMod (cGrp H T) K := le_oTwoMod h.concl813.ge_C hCnormK
   have hDK : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le
   have hDnormC : ((cGrp H T).subgroupOf (oTwoMod (cGrp H T) K)).Normal :=

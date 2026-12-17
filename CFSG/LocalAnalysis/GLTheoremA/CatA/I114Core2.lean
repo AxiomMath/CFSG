@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Core1
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Cent
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -28,14 +29,6 @@ theorem pow_mul_mem_of_normalizes {t p : Y} {P : Subgroup Y}
     refine ⟨t⁻¹ * q * t * p, P.mul_mem hc hp, ?_⟩
     rw [pow_succ, hqe, pow_succ]
     group
-
-theorem eq_one_of_cube_and_two_pow {x : Y} (h3 : x ^ 3 = 1) {J : ℕ} (hJ : x ^ 2 ^ J = 1) :
-    x = 1 := by
-  have hg : x ^ Nat.gcd 3 (2 ^ J) = 1 := (pow_gcd_eq_one (a := x)).2 ⟨h3, hJ⟩
-  have hcop : Nat.gcd 3 (2 ^ J) = 1 :=
-    Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right J (by norm_num))
-  rw [hcop, pow_one] at hg
-  exact hg
 
 theorem exists_normal_two_subgroup {Y : Type} [Group Y] [Finite Y] {B K P T : Subgroup Y} {t : Y}
     (hKP : ElemCommute K P) (hZ : Nat.card (Subgroup.center ↥K) = 3)
@@ -191,7 +184,7 @@ theorem exists_normal_two_subgroup {Y : Type} [Group Y] [Finite Y] {B K P T : Su
       have := congrArg Subtype.val hnN
       simpa using this
     have hv1 : (n'' : Y) = 1 :=
-      eq_one_of_cube_and_two_pow (hZ3 _ (Subgroup.mem_subgroupOf.1 hn'')) hv
+      eq_one_of_pow_three_of_pow_two_pow (hZ3 _ (Subgroup.mem_subgroupOf.1 hn'')) hv
     have hgp : g = p''.1 := by
       have := congrArg Subtype.val heq
       simp only [Subgroup.coe_mul] at this

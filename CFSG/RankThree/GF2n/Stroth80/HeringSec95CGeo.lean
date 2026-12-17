@@ -15,14 +15,6 @@ namespace HS9
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-theorem conj_mem95 {S : Subgroup G} {x : G} (g : G) (hx : x ∈ S) :
-    g * x * g⁻¹ ∈ conjSubgroup g S := by
-  rw [mem_conjSubgroup]
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rw [e]
-  exact hx
-
-omit [Finite G] in
 theorem conj_inv_mem95 {S : Subgroup G} {x : G} (g : G) (hx : x ∈ S) :
     g⁻¹ * x * g ∈ conjSubgroup g⁻¹ S := by
   rw [mem_conjSubgroup, inv_inv]
@@ -35,8 +27,8 @@ theorem comm_CN_Q_mem_Wt (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} 
     ⁅y, a⁆ ∈ Wt Q (Vt M (LB M Q B) B Z t) := by
   have hchi := stroth91c_of_34 h34 G M Q Z B hc n t hs (Rt M (LB M Q B) t)
     (Vt M (LB M Q B) B Z t) (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl
-  have hSec : SecHyp (Rt M (LB M Q B) t) Q Z := n12l3_secHyp hc (fun r hr => hc.Rt_le_M t hr)
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hSec : SecHyp (Rt M (LB M Q B) t) Q Z := sec7ctr_secHyp hc (fun r hr => hc.Rt_le_M t hr)
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   exact n12l3_comm_mem_W hSec hchi (hc.Vt_le_Q t) (n12l3_Z_le_W hc t) hZV (Ctx.mem_CN.mp hy).1
     (Ctx.mem_CN.mp hy).2 ha
 
@@ -50,7 +42,7 @@ theorem Z_le_conj_Vt (hc : Ctx M Q Z B) {t z : G} (hzM : z ∈ M) :
     Z ≤ conjSubgroup z (Vt M (LB M Q B) B Z t) := fun ζ hζ => by
   rw [mem_conjSubgroup]
   have := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (M.inv_mem hzM)) ζ).mp hζ
-  exact sec39_Z_le_Vt (by simpa using this)
+  exact aux_Z_le_Vt (by simpa using this)
 
 section Conj
 
@@ -111,7 +103,7 @@ theorem conj_inv_Vt_le_Wt (h34 : Stroth34Statement) (hs : Sec9Hyp hc n t)
     have e : z⁻¹ * (z * x * z⁻¹) * z⁻¹⁻¹ = x := by group
     rwa [e] at h1
   · have hzv : z * v * z⁻¹ ∈ Wt Q (Vt M (LB M Q B) B Z t) :=
-      conj_Vt_le_Wt h34 hs hcen hzM hzN (conj_mem95 z hv)
+      conj_Vt_le_Wt h34 hs hcen hzM hzN (Tim78.mul_mul_inv_mem_conjSubgroup z hv)
     have h := Subgroup.mem_centralizer_iff.mp hzv.2 (z * x * z⁻¹) hx'
     have e1 : z * x * z⁻¹ * (z * v * z⁻¹) = z * (x * v) * z⁻¹ := by group
     have e2 : z * v * z⁻¹ * (z * x * z⁻¹) = z * (v * x) * z⁻¹ := by group
@@ -183,7 +175,7 @@ theorem Coord95.cent_eq_inf (C : Coord95 hc t K) (h34 : Stroth34Statement)
   have ht : t ∈ LB M Q B := hs.mem
   have hxR : z * y * z⁻¹ ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hxL
   have hSV : (⁅Vt M (LB M Q B) B Z t, Subgroup.zpowers (z * y * z⁻¹)⁆ ⊔ Z : Subgroup G) ≤
-      Vt M (LB M Q B) B Z t := sup_le (comm_zpowers_le_Vt hc ht hxR) sec39_Z_le_Vt
+      Vt M (LB M Q B) B Z t := sup_le (comm_zpowers_le_Vt hc ht hxR) aux_Z_le_Vt
   have hSz : (⁅Vt M (LB M Q B) B Z t, Subgroup.zpowers (z * y * z⁻¹)⁆ ⊔ Z : Subgroup G) ≤
       conjSubgroup z (Vt M (LB M Q B) B Z t) :=
     sup_le (comm_Vt_le_conj h34 h91b hs hr hcen hzM hzN hy) (Z_le_conj_Vt hc hzM)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -32,7 +34,7 @@ theorem compOK_j3A (y : ↥j3P)
   have : Finite ↥(closure (Set.range j3tD)) :=
     Nat.finite_of_card_ne_zero (by rw [j3t_derived.2]; norm_num)
   have hnab : ∃ a b : ↥(closure (Set.range j3tD)), a * b ≠ b * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
+    Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [j3t_derived.2]; norm_num)
   have hsh : ShapeRkAt 3 TypeThree (fun _ _ => True) y := by
     refine shapeRkAt_of_subgroup_data Nat.prime_three typeThree_of_equiv
@@ -78,10 +80,10 @@ theorem compOK_j3P (k : ↥j3P) (hk : orderOf k = 3) : CompOK 3 k := by
     rcases hc with rfl | rfl
     · refine compOK_j3A y ?_
       rw [hy]
-      exact CFSG.Quasithin.Kleidman.centralizer_pow_eq (j3tReps_spec (c := 0) (by norm_num)).2 he
+      exact centralizer_pow_eq_of_pow_three (j3tReps_spec (c := 0) (by norm_num)).2 he
     · refine compOK_j3B y ?_
       rw [hy]
-      exact CFSG.Quasithin.Kleidman.centralizer_pow_eq (j3tReps_spec (c := 1) (by norm_num)).2 he
+      exact centralizer_pow_eq_of_pow_three (j3tReps_spec (c := 1) (by norm_num)).2 he
   have hconj := CompOK.of_mulEquiv Nat.prime_three (MulAut.conj K₀) hok
   have hk' : (MulAut.conj K₀) y = k := by
     rw [MulAut.conj_apply]
@@ -103,7 +105,7 @@ theorem row_J3_three
   have : IsSimpleGroup ↥j3P := @MulEquiv.isSimpleGroup _ _ _ _ inferInstance e.symm
   have hc' : Nat.card ↥j3P = 50232960 := (Nat.card_congr e.toEquiv).symm.trans hc
   exact row_of_model hOut (e.symm.trans (hbr .J3).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc']; norm_num))
+    (Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc']; norm_num))
     compOK_j3P
 
 end CFSG.HardMathSupport.Dickson.I271.I1416J3

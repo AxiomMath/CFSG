@@ -7,14 +7,14 @@ public section
 namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup CFSG.ComponentClassification
-open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner centerQuotient_conj)
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
 
 variable (L : Type*) [Group L]
 
 theorem inner_le_ker_outerOfCenterQuotient : inner L ≤ (outerOfCenterQuotient L).ker := by
   rintro _ ⟨x, rfl⟩
-  rw [MonoidHom.mem_ker, outerOfCenterQuotient, MonoidHom.comp_apply, centerQuotient_conj]
+  rw [MonoidHom.mem_ker, outerOfCenterQuotient, MonoidHom.comp_apply, PerfectAutomorphisms.centerQuotientHom_conj]
   exact (QuotientGroup.eq_one_iff _).2 ⟨_, rfl⟩
 
 @[expose] noncomputable def outerCenterQuotientHom : Outer L →* Outer (L ⧸ center L) :=

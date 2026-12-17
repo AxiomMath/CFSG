@@ -17,14 +17,14 @@ theorem rkIdx_fixV_zpowers_of_intertwine {V W : Type*} [CommGroup V] [CommGroup 
     rw [Subgroup.mem_map_equiv]
     constructor
     · intro hw
-      rw [mem_fixV_zpowers_iff]
+      rw [mem_fixV_zpowers_iff_apply]
       apply e.injective
-      rw [h (e.symm w), e.apply_symm_apply, (mem_fixV_zpowers_iff).mp hw]
+      rw [h (e.symm w), e.apply_symm_apply, (mem_fixV_zpowers_iff_apply).mp hw]
     · intro hw
-      rw [mem_fixV_zpowers_iff]
+      rw [mem_fixV_zpowers_iff_apply]
       calc t₀ w = t₀ (e (e.symm w)) := by rw [e.apply_symm_apply]
         _ = e (t (e.symm w)) := (h (e.symm w)).symm
-        _ = e (e.symm w) := by rw [(mem_fixV_zpowers_iff).mp hw]
+        _ = e (e.symm w) := by rw [(mem_fixV_zpowers_iff_apply).mp hw]
         _ = w := e.apply_symm_apply w
   rw [hfix]
   unfold rkIdx
@@ -39,7 +39,7 @@ theorem rkIdx_fixV_zpowers_of_masks {n : ℕ} (u : MulAut (Wn n)) (P : ℕ → B
     have hcard : Nat.card (fixV (Subgroup.zpowers u)) =
         ((List.range (2 ^ n)).filter P).length :=
       (MaskCoords.std n).card_eq _ _ (fun m hm => by
-        rw [mem_fixV_zpowers_iff]
+        rw [mem_fixV_zpowers_iff_apply]
         exact hP m hm)
     rw [(MaskCoords.std n).rkIdx_of_card hcard, hk, Nat.log_pow (by norm_num : 1 < 2)]
 

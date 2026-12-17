@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.HSType15e
 public import CFSG.Quasithin.Recognition.L34AmalgamIso
 public import CFSG.Quasithin.Recognition.HSType129g
 public import CFSG.Quasithin.Recognition.HSType15c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -91,7 +94,7 @@ theorem pow_three_eq_one_of_sylow_E9 {G : Type*} [Group G] [Finite G] {C : Subgr
   have hcardP₀ : Nat.card P₀ = 9 := by
     have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers w : Set G) :=
       (Subgroup.zpowers_le).mpr hxN
-    have := card_sup_mul_card_inf_of_le_normalizer hXN
+    have := card_sup_mul_card_inf_of_normalizes hXN
     rw [hXW, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hx3, hw3] at this
     exact this
   have hP₀C : P₀ ≤ C := sup_le ((Subgroup.zpowers_le).mpr hx) ((Subgroup.zpowers_le).mpr hw)
@@ -130,7 +133,7 @@ theorem pow_three_eq_one_of_sylow_E9 {G : Type*} [Group G] [Finite G] {C : Subgr
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq ↥C (hp'p.toSylow hidx1) (hP₀p.toSylow hidx2)
   have hcp : c * p' * c⁻¹ ∈ P₀.subgroupOf C := by
     have h1 : c * p' * c⁻¹ ∈ (c • hp'p.toSylow hidx1 : Sylow 3 ↥C) := by
-      rw [HSSetting.mem_smul_sylow', show c⁻¹ * (c * p' * c⁻¹) * c = p' by group]
+      rw [mem_smul_sylow_iff_inv_mul_mul_mem, show c⁻¹ * (c * p' * c⁻¹) * c = p' by group]
       exact Subgroup.mem_zpowers _
     rw [hc] at h1
     exact h1
@@ -217,7 +220,7 @@ theorem exists_mulEquiv_L34
   have hrtL₁ : r * t * r⁻¹ ∈ M.L1 :=
     M.L1.mul_mem (M.L1.mul_mem (M.RX_le_L1 hrRX) htL₁) (M.L1.inv_mem (M.RX_le_L1 hrRX))
   have ht₂L₂ : t₂ ∈ L₂ := by
-    rw [hL₂, mem_map_conj_iff, ht₂, show g⁻¹ * (g * (r * t * r⁻¹) * g⁻¹) * g = r * t * r⁻¹ by
+    rw [hL₂, mem_map_conj_iff', ht₂, show g⁻¹ * (g * (r * t * r⁻¹) * g⁻¹) * g = r * t * r⁻¹ by
       group]
     exact hrtL₁
   have ht₂L₁ : t₂ ∉ M.L1 := by

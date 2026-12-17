@@ -4,6 +4,16 @@ public import Certificates.Data.Kernel.SporSch.LyMat
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Sporadic.Schreier.LyCheckCover
 import CFSG.Certificates.Kernel.Spor.OrdCanon
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Char
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -15,30 +25,21 @@ open CFSG.KC.Ord CFSG.KS.Ord CFSG.Sporadic.He.Native
   Array.ofFn (n := d) fun i => Array.ofFn (n := d) fun j =>
     Nat.land (Nat.shiftRight X (S * i.val + w * j.val)) (2 ^ w - 1)
 
-theorem ofFn_get! {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) {i : Nat} (h : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, h⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using h), Array.getElem_ofFn]
-
-theorem land_eq (a b : Nat) : Nat.land a b = a &&& b := rfl
-
 theorem unpackL_get {d w S X i j : Nat} (hi : i < d) (hj : j < d) :
     ((unpackL d w S X)[i]!)[j]! = X / 2 ^ (S * i + w * j) % 2 ^ w := by
   unfold unpackL
-  rw [ofFn_get! _ hi, ofFn_get! _ hj, land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change X >>> (S * i + w * j) % 2 ^ w = _
   rw [Nat.shiftRight_eq_div_pow]
-
-theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
 
 theorem cfacts {p w S d T L H CM RM ONE LV HV : Nat}
     (hc : constsOK p w S d T L H CM RM ONE LV HV = true) :
     2 ≤ p ∧ S = d * w ∧ 0 < w ∧ p ≤ 2 ^ w := by
   unfold constsOK at hc
-  obtain ⟨hp2, hc⟩ := andB_true' hc
-  obtain ⟨hS, hc⟩ := andB_true' hc
-  obtain ⟨-, hc⟩ := andB_true' hc
-  obtain ⟨hT, -⟩ := andB_true' hc
+  obtain ⟨hp2, hc⟩ := Mat3.andB_true3 hc
+  obtain ⟨hS, hc⟩ := Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := Mat3.andB_true3 hc
+  obtain ⟨hT, -⟩ := Mat3.andB_true3 hc
   have hp : 2 ≤ p := Nat.le_of_ble_eq_true hp2
   have hT' : p * 2 ^ T ≤ 2 ^ (w - 1) := by
     have h : p <<< T ≤ 1 <<< (w - 1) := Nat.le_of_ble_eq_true hT
@@ -71,11 +72,6 @@ theorem fold_sum (n : Nat) (g : Nat → Nat) :
 theorem ordMat_apply (p d w S M : Nat) (i j : Fin d) :
     ordMat p d w S M i j = ((M / 2 ^ (S * i.val + w * j.val) % 2 ^ w : Nat) : ZMod p) := rfl
 
-theorem eq_of_cast {p a b : Nat} (ha : a < p) (hb : b < p) (h : (a : ZMod p) = (b : ZMod p)) :
-    a = b := by
-  rw [ZMod.natCast_eq_natCast_iff'] at h
-  rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h
-
 theorem mod_of_cast {p a b : Nat} (ha : a < p) (h : (a : ZMod p) = (b : ZMod p)) : a = b % p := by
   rw [ZMod.natCast_eq_natCast_iff'] at h
   rwa [Nat.mod_eq_of_lt ha] at h
@@ -97,7 +93,7 @@ theorem mulR_eqL {p w S d T L H CM RM ONE LV HV X Y : Nat}
   rw [Matrix.mul_apply] at hik
   simp only [ordMat_apply] at hik
   unfold dot
-  rw [fold_sum, land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [fold_sum, raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change _ = mulR p w S d T L H CM RM X Y >>> (S * i.val + w * k.val) % 2 ^ w
   rw [Nat.shiftRight_eq_div_pow]
   subst hS
@@ -106,7 +102,7 @@ theorem mulR_eqL {p w S d T L H CM RM ONE LV HV X Y : Nat}
   rw [hik, Nat.cast_sum, Finset.sum_range]
   refine Finset.sum_congr rfl fun j _ => ?_
   unfold col
-  rw [ofFn_get! _ j.isLt, unpackL_get i.isLt j.isLt, unpackL_get j.isLt k.isLt, Nat.cast_mul]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ j.isLt, unpackL_get i.isLt j.isLt, unpackL_get j.isLt k.isLt, Nat.cast_mul]
 
 theorem idM_eqL {p w S d T L H CM RM ONE LV HV : Nat}
     (hc : constsOK p w S d T L H CM RM ONE LV HV = true) :
@@ -119,22 +115,18 @@ theorem idM_eqL {p w S d T L H CM RM ONE LV HV : Nat}
   refine congrArg Array.ofFn (funext fun i => congrArg Array.ofFn (funext fun k => ?_))
   have hik := congrFun (congrFun h1 i) k
   rw [ordMat_apply, Matrix.one_apply] at hik
-  rw [land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change _ = ONE >>> (S * i.val + w * k.val) % 2 ^ w
   rw [Nat.shiftRight_eq_div_pow]
   subst hS
   symm
-  refine eq_of_cast (canon_ent c1 i.isLt k.isLt) (by split <;> omega) ?_
+  refine twNat_eq (canon_ent c1 i.isLt k.isLt) (by split <;> omega) ?_
   rw [hik]
   by_cases h : i = k
   · subst h
     simp
   · have h' : i.val ≠ k.val := fun e => h (Fin.ext e)
     simp [h, h']
-
-theorem testBit_ent (X b w r : Nat) :
-    (X / 2 ^ b % 2 ^ w).testBit r = (decide (r < w) && X.testBit (r + b)) := by
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
 
 theorem canon_ext {p d w X Y : Nat} (hX : Canon p d w X) (hY : Canon p d w Y)
     (h : ∀ i < d, ∀ j < d, X / 2 ^ (d * w * i + w * j) % 2 ^ w =
@@ -220,14 +212,9 @@ theorem beq_eqL {p w S d T L H CM RM ONE LV HV X Y : Nat}
 @[expose] def invF (p d : Nat) (X : Array (Array Nat)) : Array (Array Nat) :=
   ((List.range d).foldl (stepS p d) (initG p d X)).map fun row => row.extract d (2 * d)
 
-theorem ite_pure_yieldL {β : Type} (q : Prop) [Decidable q] (a b : β) :
-    (if q then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if q then a else b)) := by
-  split <;> rfl
-
 theorem invM_eq_invF (p d : Nat) (X : Array (Array Nat)) : invM p d X = invF p d X := by
   unfold invM
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yieldL,
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
     List.forIn_pure_yield_eq_foldl, pure_bind]
   have h1 : ∀ a b : Nat, [a:b].size = b - a := fun a b => by simp [Std.Legacy.Range.size]
   simp only [h1, Nat.sub_zero, ← List.range_eq_range']
@@ -246,10 +233,6 @@ theorem get_setR {α : Type} [Inhabited α] (A : Array α) (i : Nat) (x : α) {j
   · subst h
     simp
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
-
-theorem get_mapR {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β) {j : Nat}
-    (hj : j < a.size) : (a.map f)[j]! = f a[j]! := by
-  rw [getElem!_pos (a.map f) j (by simpa using hj), getElem!_pos a j hj, Array.getElem_map]
 
 theorem piv_fold (p d c : Nat) (A : Array (Array Nat)) (l : List Nat) (p0 : Nat)
     (hl : ∀ r ∈ l, r < d) :
@@ -454,7 +437,7 @@ theorem scale_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array 
   have hsz : (A[c]!).size = 2 * d := (hB.2 c hc).1
   have hcj : ∀ j < 2 * d, ((scaleR p c A)[c]!)[j]! = (A[c]!)[j]! * iv % p := by
     intro j hj
-    rw [hrow c hc, ite_eq_left rfl, get_mapR _ _ (by omega)]
+    rw [hrow c hc, ite_eq_left rfl, getElem!_map_lt _ _ (by omega)]
   have hz : ∀ r < d, ∀ j < 2 * d, zE p (scaleR p c A) r j =
       if r = c then zE p A r j * (iv : ZMod p) else zE p A r j := by
     intro r hr j hj
@@ -472,7 +455,7 @@ theorem scale_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array 
     split_ifs with h
     · subst h
       refine ⟨by rw [Array.size_map, hsz], fun j hj => ?_⟩
-      rw [get_mapR _ _ (by omega)]
+      rw [getElem!_map_lt _ _ (by omega)]
       exact Nat.mod_lt _ (by omega)
     · exact hB.2 r hr
   · have e : ∀ k ∈ Finset.range d, zE p (scaleR p c A) r (d + k) * Xm k j =
@@ -497,12 +480,12 @@ theorem scale_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array 
     · simpa using h
   · rw [hrow r hr]
     by_cases h : r = c
-    · rw [ite_eq_left h, get_mapR _ _ (by omega), ← h, hD r hr k hk, ite_eq_right (by omega)]
+    · rw [ite_eq_left h, getElem!_map_lt _ _ (by omega), ← h, hD r hr k hk, ite_eq_right (by omega)]
       simp
     · rw [ite_eq_right h]
       exact hD r hr k hk
   · rw [hcj c (by omega)]
-    refine eq_of_cast (Nat.mod_lt _ (by omega)) (by omega) ?_
+    refine twNat_eq (Nat.mod_lt _ (by omega)) (by omega) ?_
     rw [ZMod.natCast_mod, Nat.cast_mul, hinv, Nat.cast_one]
 
 theorem elim_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array Nat)} (hp2 : 2 ≤ p)
@@ -522,7 +505,7 @@ theorem elim_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array N
     by_cases h : r ≠ c ∧ (A[r]!)[c]! ≠ 0
     · rw [ite_eq_left ⟨hr, h⟩, ite_eq_left h]
       unfold newRow
-      rw [ofFn_get! _ hj]
+      rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
     · rw [ite_eq_right (fun h' => h ⟨h'.2.1, h'.2.2⟩), ite_eq_right h]
   have hz : ∀ r < d, ∀ j < 2 * d, zE p M r j =
       zE p A r j - (if r = c then 0 else zE p A r c) * zE p A c j := by
@@ -548,7 +531,7 @@ theorem elim_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array N
     split_ifs with h
     · unfold newRow
       refine ⟨by simp, fun j hj => ?_⟩
-      rw [ofFn_get! _ hj]
+      rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
       exact Nat.mod_lt _ (by omega)
     · exact hB.2 r hr
   refine ⟨hBM, fun r hr j hj => ?_, fun v hv => ?_, fun r hr k hk => ?_⟩
@@ -577,7 +560,7 @@ theorem elim_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array N
     exact h
   · have hlt : (M[r]!)[k]! < p := (hBM.2 r hr).2 k (by omega)
     have hd : (if r = k then 1 else 0) < p := by split_ifs <;> omega
-    refine eq_of_cast hlt hd ?_
+    refine twNat_eq hlt hd ?_
     have hzk := hz r hr k (by omega)
     unfold zE at hzk
     rw [hzk]
@@ -636,7 +619,7 @@ theorem piv_exists {p d c : Nat} {A : Array (Array Nat)} (hp2 : 2 ≤ p) (hc : c
   have h := hI v hv c hc
   simp only [v, ite_true] at h
   have h' : ((1 : Nat) : ZMod p) = ((0 : Nat) : ZMod p) := by simpa using h
-  have := eq_of_cast (by omega) (by omega) h'
+  have := twNat_eq (by omega) (by omega) h'
   omega
 
 theorem step_inv {p d c : Nat} {Xm : Nat → Nat → ZMod p} {A : Array (Array Nat)} (hp : p.Prime)
@@ -662,11 +645,11 @@ theorem init_inv {p d : Nat} (hp2 : 2 ≤ p) (X : Array (Array Nat))
       if j < d then (X[r]!)[j]! % p else if j - d = r then 1 else 0 := by
     intro r hr j hj
     unfold initG
-    rw [ofFn_get! _ hr, ofFn_get! _ hj]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   refine ⟨⟨by simp [initG], fun r hr => ⟨?_, fun j hj => ?_⟩⟩, fun r hr j hj => ?_,
     fun v hv => ?_, fun r _ k hk => absurd hk (Nat.not_lt_zero k)⟩
   · unfold initG
-    rw [ofFn_get! _ hr]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr]
     simp
   · rw [hent r hr j hj]
     split_ifs
@@ -793,14 +776,14 @@ theorem invM_spec {p d : Nat} (hp : p.Prime) {X : Array (Array Nat)} {y : Nat �
       have hlt := (hB.2 i hi).2 (d + k) (by omega)
       rw [getElem!_pos A i hiA] at hv hlt
       rw [getElem!_pos (A[i]) (d + k) hkA] at hv hlt
-      exact eq_of_cast hlt (hy i hi k hk) hv
+      exact twNat_eq hlt (hy i hi k hk) hv
 
 theorem unpackL_ofFn (d w S X : Nat) : unpackL d w S X =
     Array.ofFn (n := d) fun i => Array.ofFn (n := d) fun j =>
       X / 2 ^ (S * i.val + w * j.val) % 2 ^ w := by
   unfold unpackL
   refine congrArg Array.ofFn (funext fun i => congrArg Array.ofFn (funext fun k => ?_))
-  rw [land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change X >>> (S * i.val + w * k.val) % 2 ^ w = _
   rw [Nat.shiftRight_eq_div_pow]
 
@@ -831,9 +814,6 @@ theorem invM_eqL {p w S d T L H CM RM ONE LV HV X Y : Nat} (hpr : p.Prime)
   rw [← e]
   simp [Fin.ext_iff]
 
-theorem strictN_valL (y : Nat) (k : Nat → Nat) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem powM_eqL {p w S d T L H CM RM ONE LV HV M : Nat}
     (hc : constsOK p w S d T L H CM RM ONE LV HV = true)
     (hM : validM p (d * S) L H M = true) (e : Nat) :
@@ -845,7 +825,7 @@ theorem powM_eqL {p w S d T L H CM RM ONE LV HV M : Nat}
     obtain ⟨h1, h2⟩ := ih
     have e1 : powR p w S d T L H CM RM ONE M (e + 1) =
         mulR p w S d T L H CM RM (powR p w S d T L H CM RM ONE M e) M :=
-      strictN_valL (powR p w S d T L H CM RM ONE M e) (fun a => mulR p w S d T L H CM RM a M)
+      QMdlK.strictN_q (powR p w S d T L H CM RM ONE M e) (fun a => mulR p w S d T L H CM RM a M)
     have e2 : powM p d (unpackL d w S M) (e + 1) =
         mulM p d (powM p d (unpackL d w S M) e) (unpackL d w S M) := rfl
     rw [e1, e2, h1]
@@ -854,7 +834,7 @@ theorem powM_eqL {p w S d T L H CM RM ONE LV HV M : Nat}
 theorem wordR_cons (p w S d T L H CM RM : Nat) (G GI : Nat → Nat) (X : Nat) (l : Int)
     (ws : List Int) : wordR p w S d T L H CM RM G GI X (l :: ws) =
       wordR p w S d T L H CM RM G GI (mulR p w S d T L H CM RM X (letterR G GI l)) ws :=
-  strictN_valL (mulR p w S d T L H CM RM X (letterR G GI l))
+  QMdlK.strictN_q (mulR p w S d T L H CM RM X (letterR G GI l))
     (fun X => wordR p w S d T L H CM RM G GI X ws)
 
 open CFSG.Sporadic.LySchreier.Native in
@@ -912,13 +892,6 @@ theorem wordFromM_eqL {w S T L H CM RM ONE LV HV : Nat} {G GI : Nat → Nat}
     rw [e1, e2, hl1, m1]
     exact ih _ m2
 
-theorem nIf_eqL (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bAnd_eqL (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 @[expose] def digV (c : Nat) : Nat :=
   nIf(bAnd(Nat.ble (nat_lit 48) c, Nat.ble c (nat_lit 57)), Nat.sub c (nat_lit 48), nat_lit 0)
 
@@ -930,7 +903,7 @@ theorem pay0 (p d w S : Nat) (ch : Char) (cs : List Char) (idx M : Nat) :
   have e : payRunP p d w S (ch :: cs) 0 idx M = CFSG.KC.Enum.strictN (Char.toNat ch) (fun c =>
       Bool.rec (motive := fun _ => Nat) (payRunP p d w S cs 0 idx M) (payRunP p d w S cs 1 idx M)
         (Nat.beq c 10)) := rfl
-  rw [e, strictN_valL, nIf_eqL]
+  rw [e, QMdlK.strictN_q, nIf_eq]
   simp only [Nat.beq_eq]
 
 theorem pay1 (p d w S : Nat) (ch : Char) (cs : List Char) (idx M : Nat) :
@@ -947,7 +920,7 @@ theorem pay1 (p d w S : Nat) (ch : Char) (cs : List Char) (idx M : Nat) :
           (fun M' => CFSG.KC.Enum.strictN (Nat.succ idx) (fun idx' =>
             payRunP p d w S cs (nat_lit 1) idx' M')))
         (payRunP p d w S cs 1 idx M) (CFSG.KS.SporSch.wsK c)) := rfl
-  rw [e, strictN_valL, nIf_eqL, strictN_valL, strictN_valL, nIf_eqL]
+  rw [e, QMdlK.strictN_q, nIf_eq, QMdlK.strictN_q, QMdlK.strictN_q, nIf_eq]
   simp only [Nat.blt_eq]
   rfl
 
@@ -1032,14 +1005,9 @@ theorem entL_put {d w S M v t t' : Nat} (hS : w * d ≤ S) (ht : t < d * d) (ht'
 @[expose] def esL (cs : List Char) : List Nat :=
   (cs.filter fun c => !wsChar c).map fun c => if '0' ≤ c && c ≤ '9' then c.toNat - '0'.toNat else 0
 
-theorem char_beqL (c d : Char) : (c == d) = (c.toNat == d.toNat) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [beq_iff_eq, beq_iff_eq]
-  exact Char.toNat_inj.symm
-
 theorem wsK_eq (c : Char) : CFSG.KS.SporSch.wsK c.toNat = wsChar c := by
   unfold CFSG.KS.SporSch.wsK wsChar
-  rw [char_beqL, char_beqL, char_beqL, char_beqL]
+  rw [beq_char, beq_char, beq_char, beq_char]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
@@ -1068,7 +1036,7 @@ theorem wsK_eq (c : Char) : CFSG.KS.SporSch.wsK c.toNat = wsChar c := by
 theorem digV_eq (c : Char) :
     digV c.toNat = if '0' ≤ c && c ≤ '9' then c.toNat - '0'.toNat else 0 := by
   unfold digV
-  rw [nIf_eqL, bAnd_eqL]
+  rw [nIf_eq, KC.C690.gcBA]
   have e1 : ('0' : Char).toNat = 48 := rfl
   have e2 : ('9' : Char).toNat = 57 := rfl
   have l1 : ('0' ≤ c) ↔ 48 ≤ c.toNat := by rw [← e1]; exact UInt32.le_iff_toNat_le

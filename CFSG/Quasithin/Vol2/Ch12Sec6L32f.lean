@@ -12,23 +12,6 @@ section Case3
 
 variable {Q : Type} [Group Q]
 
-theorem eq_bot_or_eq_of_isSubnormal {P N : Subgroup Q} (h : IsSubnormal P N) :
-    IsSimpleGroup ↥N → P = ⊥ ∨ P = N := by
-  induction h with
-  | refl => intro _; right; rfl
-  | step hle hn hsub ih =>
-    intro hs
-    rcases ih hs with hM | hM
-    · left
-      exact le_bot_iff.1 (hM ▸ hle)
-    · subst hM
-      rcases hn.eq_bot_or_eq_top with h0 | h0
-      · left
-        rw [Subgroup.subgroupOf_eq_bot, disjoint_iff, inf_of_le_left hle] at h0
-        exact h0
-      · right
-        exact le_antisymm hle ((Subgroup.subgroupOf_eq_top).1 h0)
-
 theorem le_alt_prod_bot {P : Subgroup (Perm (Fin 5) × Perm (Fin 3))} (hP : ⁅P, P⁆ = P) :
     P ≤ (alternatingGroup (Fin 5)).prod ⊥ := by
   have h1 : ⁅(⊤ : Subgroup (Perm (Fin 5) × Perm (Fin 3))), ⊤⁆ ≤
@@ -75,7 +58,7 @@ theorem alt5_of_case3 {H K : Subgroup G} (hK : K ∈ cComp H)
   have hA5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hs : IsSimpleGroup ↥((alternatingGroup (Fin 5)).prod (⊥ : Subgroup (Perm (Fin 3)))) :=
     altProdBotEquiv.isSimpleGroup
-  rcases eq_bot_or_eq_of_isSubnormal hsub hs with h0 | h0
+  rcases LocalAnalysis.GLTheoremA.SFM5.isSubnormal_bot_or_eq hsub hs with h0 | h0
   · exact absurd h0 (ne_bot_of_mem_cComp hC)
   · exact ⟨(((S126.star H K).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr h0)).trans altProdBotEquiv⟩

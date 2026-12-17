@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockDet
 public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigidityDescent
 public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigidityTransvection
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -20,7 +21,7 @@ theorem smul_mem_of_stable {S : Submodule K V} (hS : ∀ v ∈ S, x v ∈ S) (c 
     ((c • u : primaryComponent x.toLinearMap r) : V) ∈ S := by
   obtain ⟨f, rfl⟩ := AdjoinRoot.mk_surjective c
   rw [coe_mk_smul_primaryComponent]
-  exact aeval_apply_mem_of_forall_mem (f := x.toLinearMap) hS f hu
+  exact aeval_apply_mem (f := x.toLinearMap) hS f hu
 
 theorem pair_linearIndependent [Fact (Irreducible r)] {S₁ S₂ : Submodule K V}
     (hS₁ : ∀ v ∈ S₁, x v ∈ S₁) (hS₂ : ∀ v ∈ S₂, x v ∈ S₂) (hdisj : Disjoint S₁ S₂)

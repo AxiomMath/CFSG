@@ -22,7 +22,7 @@ theorem exists_conj_data (hn' : n = 5 ∨ n = 7) (h : IsAConfigW n x K T Q S a)
   have hKN : K ≤ NW x := h.K_le_C.trans (centralizer_le_NW x)
   have hxN : x ∈ NW x := centralizer_le_NW x (mem_centralizer_singleton_iff.2 rfl)
   have hQS : IsSylowOf 2 Q (centralizer (K : Set G)) := isSylowOf_Q_centralizer hn' h
-  have hKq : IsQuasisimple ↥K := isQuasisimple_of_isCompIn' h.terminal.2.1
+  have hKq : IsQuasisimple ↥K := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn h.terminal.2.1
   have hOK := mem_pPrimeCore_of_le hKN (pPrimeCoreOf_le_NW h)
   obtain ⟨eb0⟩ := equiv_map_piO hOK
   obtain ⟨ekbar⟩ := h.kbar

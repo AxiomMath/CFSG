@@ -8,23 +8,20 @@ public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.SCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+import Certificates.Kernel.Sporadic.OddCore.HN2091
 
 @[expose] public noncomputable section
 
@@ -81,17 +78,6 @@ theorem regsRep_inv_step {arr : Array (Array ℕ)} {perm : ℕ → Equiv.Perm X}
   · rw [Function.update_of_ne hrb, Array.getElem!_set!_ne _ _ _ _ (Ne.symm hrb)]
     exact hr r hr'
 
-theorem progRun_snd_inv (n : Nat) (arr : Array (Array Nat)) (a b d : Nat)
-    (rest : List (Bool × ℕ × ℕ × ℕ)) :
-    (progRun n arr ((false, a, b, d) :: rest)).2 =
-      (pisInv n arr[a]! (pinvCand n arr[a]!) &&
-        (progRun n (arr.set! b (pinvCand n arr[a]!)) rest).2) := rfl
-
-theorem progRun_fst_inv (n : Nat) (arr : Array (Array Nat)) (a b d : Nat)
-    (rest : List (Bool × ℕ × ℕ × ℕ)) :
-    (progRun n arr ((false, a, b, d) :: rest)).1 =
-      (progRun n (arr.set! b (pinvCand n arr[a]!)) rest).1 := rfl
-
 theorem regsRep_progRun : ∀ (prog : List (Bool × ℕ × ℕ × ℕ)) (arr : Array (Array ℕ))
     (perm : ℕ → Equiv.Perm X), (∀ t ∈ prog, t.2.1 < 11 ∧ t.2.2.1 < 11 ∧ t.2.2.2 < 11) →
     RegsRep arr perm → (progRun hnsData.n arr prog).2 = true →
@@ -146,11 +132,6 @@ theorem prep_g6c :
   rw [g6cJ, map_mul]
   exact prep_pcomp (prep_seedWordArr _ (by decide)) (prep_hWord (by decide))
 
-theorem prep_a0J :
-    PRep hnsData.n (natTab (hnsData.orbit ()).alpha) (permJ aJ) := by
-  rw [permJ_aJ]
-  exact prep_a0
-
 theorem x0_fix_t6 :
     jR aJ • x0 = x0 := by
   rw [jR_smul]
@@ -188,7 +169,7 @@ theorem orbit6_parts :
     InvData.o6Lists.size = 2 ∧ InvData.o6Lists.map Array.size = #[7700, 1100] ∧
     orbitOK InvData.f6Arr.size InvData.s6Perms InvData.o6Lists[0]! = true ∧
     orbitOK InvData.f6Arr.size InvData.s6Perms InvData.o6Lists[1]! = true := by
-  have h := orbits_cert
+  have h := CertificateChecks.KernelSpor.HN2091.orbits
   unfold orbitChecks at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, -⟩, -⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h

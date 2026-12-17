@@ -53,7 +53,7 @@ theorem suzRow_of_facts {z : ℕ} (hz : z = 3 ∨ z = 9) (hAD : KDAltDown) (hb :
   | alternating n hn => exact (suzRow_alt_of_facts hAD hn e hcore).elim
   | lie idx =>
     exact (suzRow_lie_of_facts hz1 hb hD hInn h65 hL2 idx e hcore hq
-      (isPGroup_center_pQuot Nat.prime_three K) (MulEquiv.refl _) hineq).elim
+      (l227_isPGroup_center_pQuot Nat.prime_three K) (MulEquiv.refl _) hineq).elim
   | sporadic t =>
     rcases suzRow_spor_of_rows hOrd hOut hCo3 hLy hTh hFi23 hFi24 hB hMon hFi22 hCo1 e hcore with
       rfl | ⟨rfl, hZ⟩ | ⟨rfl, hZ⟩
@@ -61,7 +61,7 @@ theorem suzRow_of_facts {z : ℕ} (hz : z = 3 ∨ z = 9) (hAD : KDAltDown) (hb :
     · rw [hZ, Subgroup.card_bot, one_mul] at hineq
       have h12 := card_center_dvd_twelve hSpM hq .Fi22 e
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      have hpg := (IsPGroup.iff_card).1 (isPGroup_center_pQuot Nat.prime_three K)
+      have hpg := (IsPGroup.iff_card).1 (l227_isPGroup_center_pQuot Nat.prime_three K)
       rcases hz with rfl | rfl
       · exact Or.inr (Or.inl ⟨⟨.sporadic .Fi22, rfl, ⟨e⟩⟩, rfl,
           eq_three_of_dvd_twelve h12 hpg hineq⟩)

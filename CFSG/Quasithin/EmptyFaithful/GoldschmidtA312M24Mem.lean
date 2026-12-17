@@ -49,11 +49,6 @@ theorem range_le_of_gens {H : Type} [Group H] (gens : Set G)
     rw [map_inv]
     exact P.inv_mem hxP
 
-theorem card_eq_range_mul_ker {A H : Type*} [Group A] [Group H] (ρ : A →* H) :
-    Nat.card A = Nat.card ρ.range * Nat.card ρ.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ).toEquiv, mul_comm]
-
 theorem perfectCore_eq_self_of_le_ker {Z : Subgroup G} {H : Type} [Group H] [Finite H]
     (ρ : ↥Z →* H) (hperf : perfectCore ρ.range = ρ.range) {V : Subgroup G}
     (hVA : V ≤ perfectCore Z) (hVker : ρ.ker ≤ V.subgroupOf Z) : perfectCore Z = Z := by

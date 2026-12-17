@@ -167,7 +167,7 @@ theorem exists_rational_e6_root_pair_conj
     (Omega := Omega) w Psi hPsi (hRoot beta hbeta) hbeta (hNeg beta hbeta)
   have hAspan : (rootSL2 .E7 Omega beta).range = A := by
     change (rootSL2 .E7 Omega beta).range = rootSpan .E7 Omega {beta, -beta}
-    rw [range_rootSL2_of_isRoot (hRoot beta hbeta), rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq (hRoot beta hbeta), rootSpan, iSup_insert, iSup_singleton]
   rw [hAspan] at hN
   obtain ⟨g, hg, hAg⟩ := LieKnownR2.ExcPos.exists_conj_e6_rootSpan_pair
     (Omega := Omega) w Psi hPsi hbeta hgamma

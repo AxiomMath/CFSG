@@ -42,7 +42,7 @@ public theorem CFSG.corollary_13_3_a
     section13_prime_mem_tau13_of_cyclic_sylow_E
       (G := G) hM hE P hPne hPcyc
   refine ⟨?_, ?_⟩
-  · exact hA_le_M.trans section13_le_normalizer_msigma
+  · exact hA_le_M.trans CFSG.section12_le_normalizer_msigma
   · intro X hX
     rcases (by simpa [section12PrimeOrderSubgroups, A] using hX) with ⟨hXA, hXcard⟩
     rcases hXcard with ⟨q, hXcard⟩
@@ -51,7 +51,7 @@ public theorem CFSG.corollary_13_3_a
     have hXne : X ≠ ⊥ := section13_ne_bot_of_prime_order (G := G) hXcard
     have hXM : X ≤ M := hXA.trans hA_le_M
     have hnormX_ne_top : Subgroup.normalizer (X : Set G) ≠ ⊤ :=
-      section13_normalizer_ne_top_of_ne_bot_le_maximal hM hXM hXne
+      CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hXM hXne
     rcases section9_exists_maximalSubgroupsContaining_of_ne_top
         (G := G) hnormX_ne_top with
       ⟨Mstar, hMstar⟩
@@ -73,29 +73,6 @@ public theorem CFSG.corollary_13_3_a
     intro a ha
     exact ((Subgroup.mem_centralizer_iff.mp (hA_cent ha)) y ⟨hy.1, hyMstar⟩).symm
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section13_ambientDerivedSubgroup_le_of_le
-    {H K : Subgroup G} (hHK : H ≤ K) :
-    ambientDerivedSubgroup H ≤ ambientDerivedSubgroup K := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-  let f : H →* K := H.subtype.codRestrict K (fun h => hHK h.property)
-  have hyK : f y ∈ derivedSubgroup K := by
-    exact (Subgroup.map_derivedSeries_le_derivedSeries f 1) (Subgroup.mem_map_of_mem f hy)
-  change ((y : H) : G) ∈ ambientDerivedSubgroup K
-  exact Subgroup.mem_map_of_mem K.subtype hyK
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section13_prime_mem_derivedSubgroup_of_mem_ambientDerived
-    {M : Subgroup G} {p : Nat.Primes}
-    (hp : p ∈ subgroupPrimeSet (ambientDerivedSubgroup M)) :
-    p ∈ subgroupPrimeSet (derivedSubgroup M) := by
-  let e : derivedSubgroup M ≃* ambientDerivedSubgroup M :=
-    Subgroup.equivMapOfInjective (f := M.subtype) (derivedSubgroup M) M.subtype_injective
-  have hcard : Nat.card (ambientDerivedSubgroup M) = Nat.card (derivedSubgroup M) :=
-    (Nat.card_congr e.toEquiv).symm
-  simpa [subgroupPrimeSet, hcard] using hp
-
 omit [IsMinCE G] in
 private theorem CFSG.section13_isPiSubgroup_tau1_compl_of_le_ambientDerived
     {M X : Subgroup G}
@@ -107,8 +84,8 @@ private theorem CFSG.section13_isPiSubgroup_tau1_compl_of_le_ambientDerived
   have hpDambient : p ∈ subgroupPrimeSet (ambientDerivedSubgroup M) :=
     section8_subgroupPrimeSet_mono hXD (by simpa [subgroupPrimeSet] using hpX)
   have hpD : p ∈ subgroupPrimeSet (derivedSubgroup M) :=
-    section13_prime_mem_derivedSubgroup_of_mem_ambientDerived
-      (G := G) (M := M) hpDambient
+    CFSG.section12_prime_mem_derivedSubgroup_of_mem_ambientDerived_local
+      (G := G) (H := M) hpDambient
   rcases (by simpa [section12Tau1Primes] using hpτ1) with
     ⟨_hp_not_sigma, hp_notD, _hrank⟩
   exact hp_notD hpD
@@ -146,7 +123,7 @@ public theorem CFSG.section13_tau3_of_prime_order_le_E3
   have hqE₃ : q.val ∣ Nat.card E₃ :=
     hqX.trans (Subgroup.card_dvd_of_le hXE₃)
   have hcardE₃sub : Nat.card (E₃.subgroupOf E) = Nat.card E₃ :=
-    natCard_subgroupOf_eq E₃ E hE₃E
+    CFSG.rankThree_card_subgroupOf_eq E₃ E hE₃E
   exact hHallE₃.p_in_pi_of_p_dvd_card q (by simpa [hcardE₃sub] using hqE₃)
 
 /-- Corollary 13.3(b): `E₃` acts in a prime manner on `M_σ`. -/
@@ -166,7 +143,7 @@ public theorem CFSG.corollary_13_3_b
   have hE₃derived : E₃ ≤ ambientDerivedSubgroup E := (lemma_12_1_b hM hEdata).1
   have hE₃norm : section10NormalIn E₃ E := (lemma_12_1_b hM hEdata).2
   refine ⟨?_, ?_⟩
-  · exact hE₃_le_M.trans section13_le_normalizer_msigma
+  · exact hE₃_le_M.trans CFSG.section12_le_normalizer_msigma
   · intro X hX
     rcases (by simpa [section12PrimeOrderSubgroups] using hX) with ⟨hXE₃, hXcard⟩
     rcases hXcard with ⟨q, hXcard⟩
@@ -180,7 +157,7 @@ public theorem CFSG.corollary_13_3_b
         (G := G) (M := M) (E := E) (E₃ := E₃) (X := X) (q := q)
         ⟨hE₃E, hHallE₃⟩ hXE₃ hXcard
     have hnormX_ne_top : Subgroup.normalizer (X : Set G) ≠ ⊤ :=
-      section13_normalizer_ne_top_of_ne_bot_le_maximal hM hXM hXne
+      CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hXM hXne
     rcases section9_exists_maximalSubgroupsContaining_of_ne_top
         (G := G) hnormX_ne_top with
       ⟨Mstar, hMstar⟩
@@ -191,7 +168,7 @@ public theorem CFSG.corollary_13_3_b
     have hE₃_le_Mstar : E₃ ≤ Mstar := hE₃E.trans hE_le_Mstar
     have hE₃_le_inf : E₃ ≤ E ⊓ Mstar := le_inf hE₃E hE₃_le_Mstar
     have hE₃_le_derived_star : E₃ ≤ ambientDerivedSubgroup Mstar :=
-      hE₃derived.trans (section13_ambientDerivedSubgroup_le_of_le hE_le_Mstar)
+      hE₃derived.trans (CFSG.section10_ambientDerivedSubgroup_le_of_le hE_le_Mstar)
     have hE₃πc : IsPiSubgroup (G := G) (section12Tau1Primes Mstar)ᶜ E₃ :=
       section13_isPiSubgroup_tau1_compl_of_le_ambientDerived
         (G := G) (M := Mstar) (X := E₃) hE₃_le_derived_star

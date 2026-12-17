@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F429.Defs
 public import CFSG.Milestones.ASVolI.F4TISets
 public import CFSG.Milestones.ASVolI.A3Aut.Core
 public import CFSG.Milestones.ASVolI.F429.Base
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -76,7 +77,7 @@ theorem burnsideF429_sbar_le [Finite E] [Gp.Normal] {T : Subgroup E}
 
 theorem burnsideF429_mem_of_odd [Finite E] [Gp.Normal] (hodd : Odd Gp.index) {x : E} {k : ℕ}
     (hx : x ^ 2 ^ k = 1) : x ∈ Gp :=
-  burnsideF4d_two_elt_mem hodd hx
+  mem_of_two_pow_eq_one_of_odd_index hodd hx
 
 theorem burnsideF429_le_of_odd [Finite E] [Gp.Normal] (hodd : Odd Gp.index) {P : Subgroup E}
     (hP : IsPGroup 2 P) : P ≤ Gp := by
@@ -180,18 +181,6 @@ theorem burnsideF429_normalizer_sbar_inf (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) :
     burnsideAut_le_of_sylow hS hS1 ((pCoreOf_le 2 _).trans inf_le_left) (pCoreOf_isPGroup 2 _)
   rw [le_antisymm hS2 hS1, hB]
 
-theorem burnsideF429_normalizer_sbar_le (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) :
-    Subgroup.normalizer ((pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) : Subgroup E) : Set E) ≤ M₁ ⊓ M₂ := by
-  have := hyp.normal
-  intro x hx
-  obtain ⟨n, hn, h, hh, rfl⟩ := hyp.split x
-  have hhN := burnsideF429_le_normalizer_pCore_inf (Gp := Gp) (M₁ ⊓ M₂) hh
-  have hnN : n ∈ Subgroup.normalizer ((pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) : Subgroup E) : Set E) := by
-    have : n = n * h * h⁻¹ := by group
-    rw [this]
-    exact Subgroup.mul_mem _ hx (Subgroup.inv_mem _ hhN)
-  exact (M₁ ⊓ M₂).mul_mem (burnsideF429_normalizer_sbar_inf hyp ⟨hn, hnN⟩).2 hh
-
 theorem burnsideF429_pCore_le_normalizer_sbar (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {M : Subgroup E}
     (hM : M₁ ⊓ M₂ ≤ M) :
     pCoreOf 2 M ≤ Subgroup.normalizer ((pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) : Subgroup E) : Set E) := by
@@ -258,7 +247,7 @@ theorem burnsideF429_C4_of_key (hyp : HypF_4_4 κ 2 f Gp M₁ M₂)
       pCoreOf 2 (Gp ⊓ M) ≤ pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) := fun hM =>
     F7.isSylowTwoOf_pCoreOf_le (burnsideF429_sylowBar_inf hyp hM)
   have hOi : ∀ {M : Subgroup E}, M₁ ⊓ M₂ ≤ M → pCoreOf 2 M ≤ M₁ ⊓ M₂ := fun hM =>
-    (burnsideF429_pCore_le_normalizer_sbar hyp hM).trans (burnsideF429_normalizer_sbar_le hyp)
+    (burnsideF429_pCore_le_normalizer_sbar hyp hM).trans (burnsideF4j_normalizer_S_le hyp)
   exact ⟨burnsideF429_pCore_eq_of_le (step _ (pCoreOf_le 2 _) inf_le_right le_rfl),
     burnsideF429_pCore_eq_of_le
       (step _ (hOi inf_le_left) (inf_le_right.trans inf_le_left) (hQi inf_le_left)),

@@ -11,6 +11,9 @@ import CFSG.RankThree.OddKernel.EvenMinimalCover
 import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -275,7 +278,7 @@ theorem exists_isPGroup_le_centralizer_AA (c : Ctx812 G) {p : ℕ}
       c.S.M.mul_mem (c.hyp81.1 hxinvL) m.2
     have hnN : x⁻¹ * (m : G) ∈ N := by
       refine Subgroup.mem_inf.mpr ⟨hnM, ?_⟩
-      refine CFSG.RankThree.PartOne.mem_normalizer_of_conj_subset fun s hs => ?_
+      refine mem_normalizer_of_forall fun s hs => ?_
       have hms : (m : G) * s * (m : G)⁻¹ ∈ S₂ := ⟨s, hs, rfl⟩
       have h := (hxconj ((m : G) * s * (m : G)⁻¹)).mp hms
       have hEq : (x⁻¹ * (m : G)) * s * (x⁻¹ * (m : G))⁻¹ =
@@ -356,7 +359,7 @@ theorem exists_isPGroup_le_centralizer_AA (c : Ctx812 G) {p : ℕ}
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact hNrankOpen
   have hQrank : CFSG.pRank p (↥c.S.M ⧸ (c.L).subgroupOf c.S.M) ≤ 1 :=
-    CFSG.Quasithin.H13.Ch4.L436.pRank_le_one_of_surjective' hpp hp2 φ hφ hNrank
+    RankThree.OddKernel.pRank_le_one_of_surjective hpp hp2 φ hφ hNrank
   have hQrank' : CFSG.Open.pRank p (⊤ : Subgroup (↥c.S.M ⧸ (c.L).subgroupOf c.S.M)) ≤ 1 := by
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact hQrank

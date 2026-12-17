@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscE187B2f
 public import CFSG.ClassicalInvolution.Asc77.WP1Logic
 public import CFSG.ClassicalInvolution.Asc77.AscE187EndC
 public import CFSG.ClassicalInvolution.Asc77.AscE187P1d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +32,7 @@ theorem E187C.part2_of {S' : Sylow 2 G} {z : G} (hcI : ConjInvariant Ω) (hK : K
   by_contra hg
   have hz2' : orderOf (g * z * g⁻¹) = 2 := by
     rw [orderOf_conj_mul_inv_eq]
-    exact orderOf_eq_two_of_sq hz.ne_one hz.sq
+    exact orderOf_eq_two_of_involution hz.ne_one hz.sq
   have hv : IsPGroup 2 (Subgroup.zpowers (g * z * g⁻¹)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2']; norm_num)
   obtain ⟨h₁, hh₁H, hh₁⟩ := exists_conj_mem_of_sylow_le hSH hgt hv

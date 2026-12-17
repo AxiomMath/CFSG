@@ -169,7 +169,7 @@ private theorem gRank_fold {G : Mats} (hc : G.c = rep 1 128 112) (hrm : G.rm = 2
       · exact absurd (Nat.eq_of_beq_eq_true h) hX0
     rw [hb]
     dsimp only
-    rw [CFSG.KC.J4Q.strictN_eq, CFSG.KC.J4Q.strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     have hv : rowJ G.rm X t = g t := by
       rw [hrm]
       apply Nat.eq_of_testBit_eq
@@ -224,7 +224,7 @@ private theorem gRank_fold {G : Mats} (hc : G.c = rep 1 128 112) (hrm : G.rm = 2
       · exact absurd (Nat.eq_of_beq_eq_true h) hv0
     rw [hb']
     dsimp only
-    rw [CFSG.KC.J4Q.strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     obtain ⟨p, hlb, hpt, -⟩ := lowBit_spec hv0
     have hp112 : p < 112 := by
       by_contra hp
@@ -242,12 +242,12 @@ private theorem gRank_fold {G : Mats} (hc : G.c = rep 1 128 112) (hrm : G.rm = 2
       change ((L / 2 ^ p) &&& rep 1 128 112).testBit (128 * i + j) = _
       rw [Nat.testBit_and, Nat.testBit_div_two_pow, hc']
       by_cases hi : i < 112
-      · rw [ite_eq_left hi, ite_eq_left hi, one_bit]
+      · rw [ite_eq_left hi, ite_eq_left hi, J4Q.one_bit]
         by_cases hj0 : j = 0
         · subst hj0
           rw [Nat.add_zero, hL i p (by omega)]
           cases (gL i).testBit p <;> simp
-        · cases (gL i).testBit p <;> simp [hj0, one_bit]
+        · cases (gL i).testBit p <;> simp [hj0, J4Q.one_bit]
       · rw [ite_eq_right hi, ite_eq_right hi]
         simp
     have hxe := fld_eq (by omega : 0 < 128) hx
@@ -366,7 +366,7 @@ theorem gRank_spec {G : Mats} (hc : G.c = rep 1 128 112) (hrm : G.rm = 2 ^ 112 -
     · rintro ⟨i, rfl⟩
       exact ⟨i.val, i.isLt, (hrow i.val i.isLt).symm⟩
   unfold gRank
-  rw [h, Nat.zero_add, Matrix.rank_eq_finrank_span_row]
+  rw [h, Nat.zero_add, ← Matrix.finrank_span_range_row]
   unfold rkS
   rw [hset]
   rfl
@@ -385,14 +385,14 @@ theorem fixDim_add_rank (A : Matrix (Fin 112) (Fin 112) (ZMod 2)) :
       intro x
       simp
     rw [e, e2, ← Matrix.rank_transpose A]
-    rfl
+    exact Matrix.finrank_range_mulVecLin _
   unfold QT2.fixDim
   omega
 
 theorem packMs_cons (x : Nat) (l : List Nat) :
     packMs (x :: l) = Nat.lor x (Nat.shiftLeft (packMs l) 14336) := by
   change strictN (packMs l) (fun p => Nat.lor x (Nat.shiftLeft p (nat_lit 14336))) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 set_option exponentiation.threshold 16384 in
 theorem testBit_getP (P m i : Nat) :

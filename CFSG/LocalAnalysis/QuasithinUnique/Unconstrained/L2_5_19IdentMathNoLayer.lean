@@ -12,7 +12,6 @@ public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
@@ -43,21 +42,19 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+import CFSG.Batteries.Data.List.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -70,10 +67,6 @@ open scoped commutatorElement
 section Spec
 
 variable {n : ℕ}
-
-theorem tblEq_symm' {S T : Table} (h : tblEq n S T = true) : tblEq n T S = true := by
-  rw [tblEq_iff] at h ⊢
-  exact fun i hi => (h i hi).symm
 
 theorem exists_mem_memT {L : List Table} {x : Table} (h : memT n x L = true) :
     ∃ y ∈ L, tblEq n x y = true := by
@@ -90,25 +83,25 @@ theorem exists_normal_selfcentralizing (hn : n < 2 ^ 32) (Q : RawSchreierDatum n
   have hmem : ∀ g, g ∈ (enumeration Q).reverse ↔ g ∈ Q.originalSubgroup := fun g => by
     rw [List.mem_reverse, mem_enumeration_iff Q hQ]
   have hKrep : ∀ q ∈ Q.originalSubgroup, ∃ T ∈ allTables Q, Rep n T q := fun q hq => by
-    obtain ⟨T, hT, hTq⟩ := exists_mem_of_forall₂_left hA q ((hmem q).2 hq)
+    obtain ⟨T, hT, hTq⟩ := forall₂_mem_right hA q ((hmem q).2 hq)
     exact ⟨T, hT, hTq⟩
   have hErep : ∀ T ∈ E, ∃ g ∈ Q.originalSubgroup, Rep n T g := fun T hT => by
     obtain ⟨k, hk, hTk⟩ := exists_mem_memT (hEK T hT)
-    obtain ⟨g, hg, hkg⟩ := exists_mem_of_forall₂_right hA k hk
+    obtain ⟨g, hg, hkg⟩ := forall₂_mem_left hA k hk
     exact ⟨g, (hmem g).1 hg, rep_of_tblEq hkg hTk⟩
   let S : Set (Equiv.Perm (Fin n)) := {g | ∃ T ∈ E, Rep n T g}
   have hSmul : ∀ {g g' : Equiv.Perm (Fin n)}, g ∈ S → g' ∈ S → g * g' ∈ S := by
     rintro g g' ⟨T, hT, hTg⟩ ⟨T', hT', hTg'⟩
     obtain ⟨T'', hT'', heq⟩ := exists_mem_memT ((hEcl T hT).2 T' hT')
-    exact ⟨T'', hT'', rep_of_tblEq (Rep.compT hTg hTg') (tblEq_symm' heq)⟩
+    exact ⟨T'', hT'', rep_of_tblEq (Rep.compT hTg hTg') (EvenSporadicStandard.RuStd.B2.tblEq_symm heq)⟩
   have hSinv : ∀ {g : Equiv.Perm (Fin n)}, g ∈ S → g⁻¹ ∈ S := by
     rintro g ⟨T, hT, hTg⟩
     obtain ⟨hio, hmem'⟩ := (hEcl T hT).1
     obtain ⟨T', hT', heq⟩ := exists_mem_memT hmem'
-    exact ⟨T', hT', rep_of_tblEq (Rep.inv_of_invOK hTg hio) (tblEq_symm' heq)⟩
+    exact ⟨T', hT', rep_of_tblEq (Rep.inv_of_invOK hTg hio) (EvenSporadicStandard.RuStd.B2.tblEq_symm heq)⟩
   have hS1 : (1 : Equiv.Perm (Fin n)) ∈ S := by
     obtain ⟨T, hT, heq⟩ := exists_mem_memT hid
-    exact ⟨T, hT, rep_of_tblEq (Rep.idT hn) (tblEq_symm' heq)⟩
+    exact ⟨T, hT, rep_of_tblEq (Rep.idT hn) (EvenSporadicStandard.RuStd.B2.tblEq_symm heq)⟩
   let F : Subgroup (Equiv.Perm (Fin n)) :=
     { carrier := S
       mul_mem' := fun ha hb => hSmul ha hb
@@ -119,7 +112,7 @@ theorem exists_normal_selfcentralizing (hn : n < 2 ^ 32) (Q : RawSchreierDatum n
   · intro g hg
     obtain ⟨T, hT, hTg⟩ := (hFS g).1 hg
     obtain ⟨g', hg', hTg'⟩ := hErep T hT
-    rw [rep_unique hTg hTg']
+    rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hTg hTg']
     exact hg'
   · intro q hq e he
     obtain ⟨Tq, hTq, hTqq⟩ := hKrep q hq
@@ -127,26 +120,26 @@ theorem exists_normal_selfcentralizing (hn : n < 2 ^ 32) (Q : RawSchreierDatum n
     obtain ⟨hqi, hqe⟩ := hnorm Tq hTq
     obtain ⟨T', hT', heq⟩ := exists_mem_memT (hqe T hT)
     have hrep := Rep.compT (Rep.compT hTqq hTe) (Rep.inv_of_invOK hTqq hqi)
-    exact (hFS _).2 ⟨T', hT', rep_of_tblEq hrep (tblEq_symm' heq)⟩
+    exact (hFS _).2 ⟨T', hT', rep_of_tblEq hrep (EvenSporadicStandard.RuStd.B2.tblEq_symm heq)⟩
   · intro e he
     obtain ⟨T, hT, hTe⟩ := (hFS e).1 he
     have h4 := hpow T hT
     have hrep := Rep.powT hn hTe 4
     have h1 : Rep n (powT n 4 T) (1 : Equiv.Perm (Fin n)) := rep_of_tblEq (Rep.idT hn) h4
-    exact rep_unique hrep h1
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hrep h1
   · intro q hq hqc
     obtain ⟨Tq, hTq, hTqq⟩ := hKrep q hq
     have hc := hcent Tq hTq
     by_cases hall : (E.all fun e => commT n Tq e) = true
     · rw [hall] at hc
       obtain ⟨T', hT', heq⟩ := exists_mem_memT (by simpa using hc)
-      exact (hFS q).2 ⟨T', hT', rep_of_tblEq hTqq (tblEq_symm' heq)⟩
+      exact (hFS q).2 ⟨T', hT', rep_of_tblEq hTqq (EvenSporadicStandard.RuStd.B2.tblEq_symm heq)⟩
     · exfalso
       apply hall
       refine List.all_eq_true.2 fun T hT => ?_
       obtain ⟨g, hg, hTg⟩ := hErep T hT
       have hgF : g ∈ F := (hFS g).2 ⟨T, hT, hTg⟩
-      exact (commT_iff hTqq hTg).2 (hqc g hgF)
+      exact (OddStandard.commT_iff hTqq hTg).2 (hqc g hgF)
 
 end Spec
 

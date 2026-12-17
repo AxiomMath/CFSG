@@ -29,7 +29,7 @@ theorem exists_normalizer_of_not_sylow {H : Type*} [Group H] [Finite H] {P : Sub
     exact this
   have : Group.IsNilpotent ↥(S : Subgroup H) := IsPGroup.isNilpotent S.isPGroup
   obtain ⟨s, hsn, hsH⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine ⟨(s : H), ?_, fun hs => hsH hs, ?_⟩
   · rw [Subgroup.mem_normalizer_iff]
     intro y

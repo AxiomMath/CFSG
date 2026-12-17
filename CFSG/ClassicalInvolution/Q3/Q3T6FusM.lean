@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreSec
 public import CFSG.ClassicalInvolution.AschTight.S19MFactM2
 public import CFSG.ClassicalInvolution.AschTight.S19FCore
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,7 +26,7 @@ theorem factM2Gen {p e : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {E : Type} [Group E
     ∃ L ∈ Ω, IsUniqueInvolution L x := by
   have hadm := M.admissible
   have : Finite (modelUniv t k p e' Fact.out).K :=
-    ModelFacts.finite_modelUniv hp2 Fact.out (ih8_isFundTag_mf M.isFundTag) hadm
+    ModelFacts.finite_modelUniv hp2 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag) hadm
   have hker : Odd (Nat.card M.ψ.ker) :=
     S19M.odd_natCard_ker M.ker_le_center (S19M.factM3 p e' Fact.out hp2 t k ht hadm)
   obtain ⟨y, hy, hy1, rfl⟩ := S19M.exists_involution_lift M.surj hker hx hx1
@@ -101,7 +102,7 @@ theorem isSimpleGroup_of_ih8Model [Finite E] [Nontrivial E] (hp2 : p ≠ 2) {t :
     exact le_bot_iff.mp this
   · right
     have hMtop : M' = ⊤ := by
-      refine eq_top_of_perfect_of_sup_center hq.1 ?_
+      refine eq_top_of_sup_center hq.1 ?_
       rw [eq_top_iff]
       intro x _
       have hx : (QuotientGroup.mk' _ x : _ ⧸ Subgroup.center _) ∈ M'.map (QuotientGroup.mk' _) := by

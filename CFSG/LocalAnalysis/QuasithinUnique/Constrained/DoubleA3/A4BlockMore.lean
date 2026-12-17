@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -80,7 +82,7 @@ theorem IsA4Block.eq_or_eq_of_le_sup [Finite G] {L U U₂ X : Subgroup G} (h : I
     (hUU₂ : ∀ u ∈ U, ∀ v ∈ U₂, u * v = v * u) (hL₂ : ∀ l ∈ L, ∀ v ∈ U₂, l * v = v * l)
     (hX : X ≤ U ⊔ U₂) (hX4 : Nat.card X = 4) (hU₂4 : Nat.card U₂ = 4)
     (hLX : L ≤ normalizer (X : Set G)) : X = U ∨ X = U₂ := by
-  have hUN : U ≤ normalizer (U₂ : Set G) := C5.le_normalizer_of_commute hUU₂
+  have hUN : U ≤ normalizer (U₂ : Set G) := shift_le_normalizer_of_comm hUU₂
   obtain ⟨c, hcL, hc3, hcN, hcfp, hLc⟩ := h.exists_c
   have hLUN : L ≤ normalizer (U : Set G) := by
     rw [hLc]; exact sup_le Subgroup.le_normalizer (zpowers_le.mpr hcN)
@@ -111,7 +113,7 @@ theorem IsA4Block.eq_or_eq_of_le_sup [Finite G] {L U U₂ X : Subgroup G} (h : I
       calc c * u * c⁻¹ = u * (u⁻¹ * (c * u * c⁻¹)) := by group
         _ = u := by rw [← hw, h1]; group
     have hLN : L ≤ normalizer ((X ⊓ U : Subgroup G) : Set G) := fun g hg =>
-      C5.mem_normalizer_inf (hLX hg) (hLUN hg)
+      mem_normalizer_inf_of_mem (hLX hg) (hLUN hg)
     have hUle : U ≤ X ⊓ U := h.le_of_mem hLN ⟨hwX, hwU⟩ hwU hw1
     exact (Subgroup.eq_of_le_of_card_ge (le_trans hUle inf_le_left)
       (by rw [hX4, h.card_U])).symm
@@ -136,7 +138,7 @@ theorem IsA4Block.eq_of_le_sup [Finite G] {L U L₂ U₂ M : Subgroup G} (hL : I
   obtain ⟨c', hc'M, hc'3, hc'N, hc'fp, hMc⟩ := hM.exists_c
   have hc'mem : c' ∈ ((L ⊔ L₂ : Subgroup G) : Set G) := hMle hc'M
   rw [Subgroup.coe_mul_of_left_le_normalizer_right L L₂
-    (C5.le_normalizer_of_commute hcomm)] at hc'mem
+    (shift_le_normalizer_of_comm hcomm)] at hc'mem
   obtain ⟨a, ha, b, hb, hab0⟩ := hc'mem
   have hab : a * b = c' := hab0
   have hb1 : b = 1 := by

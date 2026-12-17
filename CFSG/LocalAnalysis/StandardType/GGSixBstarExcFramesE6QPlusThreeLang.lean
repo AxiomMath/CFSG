@@ -25,6 +25,7 @@ public import CFSG.RankThree.PartOne.KE6.Phi3Torus
 public import CFSG.RankThree.PartOne.KE6.Phi6Arith
 public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -39,12 +40,6 @@ section Certs
 section E6Rho
 
 open CFSG.RankThree.E6
-
-private theorem permLattice_e6Rho_invol (v : Fin Tag.E6.rank → ℤ) :
-    permLattice e6Rho (permLattice e6Rho v) = v := by
-  have hs : e6Rho.symm = e6Rho := by decide
-  have h := permLattice_symm_permLattice (τ := Tag.E6) e6Rho v
-  rwa [hs] at h
 
 end E6Rho
 
@@ -81,14 +76,14 @@ theorem e6W0_mul_self :
     e6W0 * e6W0 = 1 := by
   apply FaithfulSMul.eq_of_smul_eq_smul (α := Fin Tag.E6.rank → ℤ)
   intro v
-  rw [mul_smul, e6W0_smul, e6W0_smul, permLattice_neg, neg_neg, permLattice_e6Rho_invol,
+  rw [mul_smul, e6W0_smul, e6W0_smul, permLattice_neg, neg_neg, RankThree.E6.permLattice_e6Rho_e6Rho,
     one_smul]
 
 theorem eqpN_mul_self
     (L : Type) [Field L] [CharP L 2] : eqpN L * eqpN L = 1 := by
   change canonicalRep (coxeterSystem Tag.E6) L e6W0 *
     canonicalRep (coxeterSystem Tag.E6) L e6W0 = 1
-  rw [← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, e6W0_mul_self,
+  rw [← KG87B.canonicalRep_mul_two, e6W0_mul_self,
     canonicalRep_one (coxeterSystem Tag.E6) L]
 
 theorem centralizer_e6W0 :
@@ -119,7 +114,7 @@ theorem card_centralizer_e6W0 :
     Nat.card (Subgroup.centralizer ({e6W0} : Set (WeylGroup Tag.E6))) = 1152 := by
   rw [centralizer_e6W0]
   exact (Nat.card_congr (foldedWeylEquiv TwistTag.E6).toEquiv).trans
-    CFSG.RankThree.PartOne.K133H.card_weylGroup_F4
+    Monster.B.Geometry.card_f4WeylGroup
 
 theorem exists_lang_eqpN
     (K : Type) [Field K] [Finite K] [CharP K 2] (h3 : 3 ∣ Nat.card K + 1)
@@ -140,7 +135,7 @@ theorem exists_lang_eqpN
     intro hev
     have hmod : (2 ^ (f : ℕ) + 1) % 3 = 0 :=
       Nat.dvd_iff_mod_eq_zero.mp (by simpa only [hq] using h3)
-    rw [Nat.add_mod, CFSG.Timmesfeld.ExceptionalOrders.two_pow_mod_three,
+    rw [Nat.add_mod, ltrsm6_two_pow_mod_three,
       ite_eq_left hev] at hmod
     norm_num at hmod
   obtain ⟨g0, hg0adj, hg0⟩ :=

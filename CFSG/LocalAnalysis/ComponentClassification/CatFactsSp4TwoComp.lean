@@ -78,19 +78,11 @@ theorem isSolvable_Lsub_of_card_three [Finite K] (hK : Nat.card K = 3) :
   have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
   exact Group.isSolvable_of_isSolvable_injective (f := eP.toMonoidHom) eP.injective
 
-theorem two_ne_zero_of_odd_card [Finite K] (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  apply Ring.two_ne_zero
-  intro h
-  have := (FiniteField.even_card_iff_char_two (F := K)).mp h
-  rw [← Nat.card_eq_fintype_card] at this
-  exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_iff.mpr this)
-
 theorem pComponent_centralizer_u2 [Finite K] (hodd : Odd (Nat.card K))
     {M : Subgroup (StatedProj (StatedSp 2 K))} (hMX : M ≤ centralizer {u2 K})
     (hM : CFSG.IsPComponent 2 (M.subgroupOf (centralizer {u2 K}))) :
     M = Lsub K ∧ 5 ≤ Nat.card K := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hperf := commutator_eq_of_isPComponent hMX hM
   have hne := ne_bot_of_isPComponent hM
   have hML := perfect_le_L h2 hMX hperf

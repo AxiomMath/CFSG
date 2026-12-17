@@ -29,16 +29,6 @@ theorem subgroupOf_conjSubgroup (H A : Subgroup G) (x : ↥H) :
   simp only [Subgroup.mem_subgroupOf, mem_conjSubgroup]
   rfl
 
-theorem pCoreOf_top_subgroupOf (X : Subgroup G) :
-    pCoreOf 2 (⊤ : Subgroup X) = (pCoreOf 2 X).subgroupOf X := by
-  have h1 : pCoreOf 2 (⊤ : Subgroup X) = CFSG.pCore 2 ↥X := by
-    rw [pCoreOf]
-    change (CFSG.pCore 2 (⊤ : Subgroup X)).map
-      (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X).toMonoidHom = CFSG.pCore 2 ↥X
-    exact CFSG.pCore_map_iso 2 (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X)
-  rw [h1]
-  exact (CFSG.openPCoreOf_subgroupOf 2 X).symm
-
 variable [Finite G]
 
 
@@ -61,7 +51,7 @@ theorem tim79a_seven_three_four_ti_inH {V H E J : Subgroup G}
     have := subgroupOf_conjSubgroup H V g⁻¹
     rw [Subgroup.coe_inv] at this
     exact this.symm
-  have hO : pCoreOf 2 (⊤ : Subgroup ↥H) = (pCoreOf 2 H).subgroupOf H := pCoreOf_top_subgroupOf H
+  have hO : pCoreOf 2 (⊤ : Subgroup ↥H) = (pCoreOf 2 H).subgroupOf H := LocalAnalysis.WeakClosure81.pCoreOf_top_subgroupOf H
   have hV' : IsElemAbelian 2 (V.subgroupOf H) :=
     CFSG.Open.IsElemAbelian.comap hV H.subtype_injective
   have hTI' : IsTI (V.subgroupOf H) := by

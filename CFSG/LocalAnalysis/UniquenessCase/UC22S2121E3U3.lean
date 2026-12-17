@@ -69,8 +69,8 @@ theorem uc22s2121e3u3_false (he : CFSG.Open.evenRank G ≤ 3) {D : Data G}
       ← pRank_bar2_eq_of_odd hr hr2,
       CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt (e₂.trans e₁.symm)]
     exact h2r
-  have hC₁ := PartTwo.s13_barImage_isComponent hL
-  have hcomm := PartTwo.s13_components_commute hns (PartTwo.s13_barImage_isComponent hK) hC₁
+  have hC₁ := uc22p22l_barImage_isComponent hL
+  have hcomm := PartTwo.s13_components_commute hns (uc22p22l_barImage_isComponent hK) hC₁
     hne.symm
   have hdisj : barImage D.M L ⊓ barImage D.M K = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left _ hcomm).trans

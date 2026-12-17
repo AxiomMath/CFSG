@@ -41,16 +41,16 @@ public theorem proposition111_nilpotent_normal_coprime_core_commute
   have hSnormal : (S : Subgroup H).Normal :=
     Group.IsNilpotent.sylow_normal hHnil r S
   have hpCoreEq : pCore r H = R.subgroupOf H :=
-    (proposition102_normal_sylow_eq_pCore hr S hSnormal).trans hRsubeq.symm
+    (lemma104_normal_sylow_eq_pCore hr S hSnormal).trans hRsubeq.symm
   have hBcard : Nat.card (B.subgroupOf H) = Nat.card B :=
-    natCard_subgroupOf_eq B H hBH
+    rankThree_card_subgroupOf_eq B H hBH
   have hBcop' : Nat.Coprime r (Nat.card (B.subgroupOf H)) := by
     rw [hBcard]
     exact hBcop
   have hBcore : B.subgroupOf H ≤ pPrimeCore r H :=
     le_sSup ⟨hBnormal, hBcop'⟩
   have hprod :=
-    proposition102_nilpotent_internalDirectProduct_pCore_pPrimeCore
+    External.nilpotent_internalDirectProduct_pCore_pPrimeCore
       r hr hHnil
   intro x hxR
   rw [Subgroup.mem_centralizer_iff]

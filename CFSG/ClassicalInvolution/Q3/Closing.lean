@@ -7,6 +7,7 @@ import CFSG.Adapters.GeneralizedFitting
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.ClassicalInvolution.Q3.Split
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -52,10 +53,10 @@ theorem oddLieType_or_isSporadic_of_aschbacherCIT3 (hCIT : AschbacherCIT3) {G : 
     CFSG.ComponentClassification.OddCore.subnormal_corefree hO H hHsub
   have hJ' : IsSubnormal (J.subgroupOf H) (Subgroup.centralizer ({(⟨z, hzH⟩ : H)} : Set H)) := by
     have h1 : IsSubnormal J (Subgroup.centralizer ({z} : Set G) ⊓ H) := by
-      have := isSubnormal_inf hJ H
+      have := IsSubnormal.inf hJ H
       rwa [inf_eq_left.mpr hJH] at this
     rw [← subgroupOf_centralizer_inf hzH]
-    exact isSubnormal_subgroupOf h1 H
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h1 H
   have hw' : classicalInvolutionWitness (J.subgroupOf H) :=
     classicalInvolutionWitness_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJH).symm hw
   have hsol' : Group.IsSolvable (J.subgroupOf H) :=
@@ -79,7 +80,7 @@ theorem oddLieType_or_isSporadic_of_aschbacherCIT3 (hCIT : AschbacherCIT3) {G : 
 theorem centralizer_fstar_eq_bot_and_oddCore_eq_bot {G : Type} [Group G] [Finite G]
     [IsSimpleGroup (genFittingFStar G)] (hFnonab : ∃ a b : genFittingFStar G, a * b ≠ b * a) :
     Subgroup.centralizer (genFittingFStar G : Set G) = ⊥ ∧ classicalInvolutionOddCore G = ⊥ := by
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hFc : IsComponentOf (genFittingFStar G) ⊤ :=
     isComponentOf_top_of_normal_simple _ hFnonab
   have hC : Subgroup.centralizer (genFittingFStar G : Set G) = ⊥ := by
@@ -95,7 +96,7 @@ theorem centralizer_fstar_eq_bot_and_oddCore_eq_bot {G : Type} [Group G] [Finite
   have : Group.IsSolvable (classicalInvolutionOddCore G) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ComponentClassification.OddCore.odd_card G)
   have hsub : IsSubnormal (classicalInvolutionOddCore G) ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
     (genFittingFStar G) (classicalInvolutionOddCore G) hFc hsub
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer, hC] at hcomm
@@ -104,7 +105,7 @@ theorem centralizer_fstar_eq_bot_and_oddCore_eq_bot {G : Type} [Group G] [Finite
 theorem partOneSolvable_of_aschbacherCIT3 (h : AschbacherCIT3) : PartOneSolvable := by
   intro G _ _ _ hFnonab z hz J hzJ hJ _ _ hw hsol
   obtain ⟨hC, hO⟩ := centralizer_fstar_eq_bot_and_oddCore_eq_bot hFnonab
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   exact oddLieType_or_isSporadic_of_aschbacherCIT3 h (genFittingFStar G) hFnonab hC hO hz hzJ hJ
     hsol hw
 
@@ -187,7 +188,7 @@ theorem conclusion_of_component (h0 : ModelClauseZero) (hM : M11Facts) {G : Type
     have : Group.IsPerfect (modelUniv t n 3 1 Nat.prime_three).K := ⟨hperf⟩
     have hGperf : Group.IsPerfect G := Group.IsPerfect.ofSurjective (f := ψ) hsurj
     refine Or.inl ⟨⟨hGperf.commutator_eq_top, hsimple⟩, Or.inl ⟨t, n, 3, 1, Nat.prime_three,
-        by norm_num, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel⟩⟩
+        by norm_num, hadm, Blueprint.LieModel.of_mulEquiv e hmodel⟩⟩
   · obtain ⟨R, hR, rfl⟩ := hKfund
     have hR' : R = ⊤ := hR
     subst hR'
@@ -239,7 +240,7 @@ theorem inClass3_conjugates_of_closure {G : Type} [Group G] [Finite G] {K : Subg
     have hKN : K ≤ ⨆ L ∈ Set.range (fun g : G => conjSub g K), L :=
       le_iSup₂_of_le K ⟨1, conjSub_one K⟩ le_rfl
     have hsub : IsSubnormal (⨆ L ∈ Set.range (fun g : G => conjSub g K), L) ⊤ :=
-      isSubnormal_of_normal_subgroupOf le_top inferInstance
+      Quasithin.A3.subnormal_of_normal le_top inferInstance
     exact eq_top_iff.mpr (hcl ▸ subnormalClosure_le hKN hsub)
   classical := by
     rintro _ ⟨g, rfl⟩
@@ -256,7 +257,7 @@ theorem aschbacherCIT3_of_cit3Inductive (h : CIT3Inductive) (h0 : ModelClauseZer
   have hKrange : K ≤ (D.hom i).range := hKR.le.trans (Subgroup.map_le_range _ _)
   have := D.range_normal i
   have hsub : IsSubnormal (D.hom i).range ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hsurj : Function.Surjective (D.hom i) := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hcl]
     exact subnormalClosure_le hKrange hsub

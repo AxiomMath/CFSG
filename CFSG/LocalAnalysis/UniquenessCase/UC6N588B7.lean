@@ -15,7 +15,7 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Perm
 @[expose] def altA (T : Finset (Fin 10)) : Subgroup A10 := (alternatingGroup.ofSubtype T).range
 
 theorem mem_altA {T : Finset (Fin 10)} {x : A10} :
-    x ∈ altA T ↔ (x : Perm (Fin 10)).support ⊆ T :=
+    x ∈ altA T ↔ (x : Perm (Fin 10)).supportFinset ⊆ T :=
   alternatingGroup.mem_range_ofSubtype_iff T x
 
 noncomputable def altAEquiv (T : Finset (Fin 10)) : alternatingGroup ↥T ≃* altA T :=
@@ -33,9 +33,9 @@ theorem card_altA (T : Finset (Fin 10)) (hT : 2 ≤ T.card) :
     Fintype.card_coe]
 
 theorem commute_of_disjoint_support {x y : A10}
-    (h : Disjoint (x : Perm (Fin 10)).support (y : Perm (Fin 10)).support) : x * y = y * x := by
+    (h : Disjoint (x : Perm (Fin 10)).supportFinset (y : Perm (Fin 10)).supportFinset) : x * y = y * x := by
   apply Subtype.ext
-  exact ((Equiv.Perm.disjoint_iff_disjoint_support.2 h).commute).eq
+  exact ((Equiv.Perm.disjoint_iff_disjoint_supportFinset.2 h).commute).eq
 
 theorem commute_altA {T T' : Finset (Fin 10)} (hTT : Disjoint T T') {x y : A10}
     (hx : x ∈ altA T) (hy : y ∈ altA T') : x * y = y * x :=
@@ -49,10 +49,10 @@ theorem altA_inf_eq_bot {T T' : Finset (Fin 10)} (hTT : Disjoint T T') :
   rw [mem_bot]
   have h1 := mem_altA.1 hx
   have h2 := mem_altA.1 hx'
-  have h3 : (x : Perm (Fin 10)).support = ∅ :=
+  have h3 : (x : Perm (Fin 10)).supportFinset = ∅ :=
     Finset.subset_empty.1 (fun y hy => (Finset.disjoint_left.1 hTT (h1 hy) (h2 hy)).elim)
   apply Subtype.ext
-  exact Equiv.Perm.support_eq_empty_iff.1 h3
+  exact Equiv.Perm.supportFinset_eq_empty_iff.1 h3
 
 @[expose] def T6 : Finset (Fin 10) := {0, 1, 2, 3, 4, 5}
 
@@ -124,34 +124,34 @@ theorem mem_altA_T6_iff {σ : A10} : (∀ x ∈ altA T4, x * σ = σ * x) ↔ σ
   constructor
   · intro h
     let τ : Perm (Fin 10) := swap 0 1 * swap 2 3 * swap 4 5
-    have hτ : τ.support = T6 := by decide +kernel
-    have hF : 4 ≤ τ.supportᶜ.card := by rw [hτ]; decide
+    have hτ : τ.supportFinset = T6 := by decide +kernel
+    have hF : 4 ≤ τ.supportFinsetᶜ.card := by rw [hτ]; decide
     let L : Subgroup (Perm (Fin 10)) := (altA T4).map (alternatingGroup (Fin 10)).subtype
-    have hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x := by
+    have hL : ∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x := by
       intro l
       constructor
       · rintro ⟨y, hy, rfl⟩
         refine ⟨y.2, fun x hx => ?_⟩
         rw [hτ] at hx
         by_contra hne
-        have h1 := mem_altA.1 hy (Equiv.Perm.mem_support.2 hne)
+        have h1 := mem_altA.1 hy (Equiv.Perm.mem_supportFinset_iff.2 hne)
         exact Finset.disjoint_left.1 T6_T4 hx h1
       · rintro ⟨hl, hfix⟩
         refine ⟨⟨l, hl⟩, mem_altA.2 fun x hx => ?_, rfl⟩
         by_contra hx4
         have hcov : ∀ y : Fin 10, y ∉ T4 → y ∈ T6 := by decide
-        have hx6 : x ∈ τ.support := by
+        have hx6 : x ∈ τ.supportFinset := by
           rw [hτ]
           exact hcov x hx4
-        exact Equiv.Perm.mem_support.1 hx (hfix x hx6)
+        exact Equiv.Perm.mem_supportFinset_iff.1 hx (hfix x hx6)
     have hfix := CFSG.ComponentClassification.CatFactsSmall.fix_of_commute_alt hF hL
       (σ := (σ : Perm (Fin 10))) (by
         rintro _ ⟨y, hy, rfl⟩
         exact congrArg Subtype.val (h y hy))
     refine mem_altA.2 fun x hx => ?_
     by_contra hx6
-    have : x ∉ τ.support := by rw [hτ]; exact hx6
-    exact Equiv.Perm.mem_support.1 hx (hfix x this)
+    have : x ∉ τ.supportFinset := by rw [hτ]; exact hx6
+    exact Equiv.Perm.mem_supportFinset_iff.1 hx (hfix x this)
   · intro hσ x hx
     exact commute_altA T6_T4.symm hx hσ
 
@@ -170,7 +170,7 @@ theorem fix_of_commute_a₁ {σ : A10} (hc : σ * a₁ = a₁ * σ) (h12 : σ ^ 
   have h12' : (σ : Perm (Fin 10)) ^ 12 = 1 := by simpa using congrArg Subtype.val h12
   have hcomm : Commute (σ : Perm (Fin 10)) c := hc'
   have h0 : ((σ : Perm (Fin 10)) 0 : ℕ) < 5 := by
-    have hmem : (0 : Fin 10) ∈ c.support := by rw [hcdef]; decide
+    have hmem : (0 : Fin 10) ∈ c.supportFinset := by rw [hcdef]; decide
     have := CFSG.ComponentClassification.CatFactsSmall.mem_support_of_commute hc'.symm hmem
     revert this
     rw [hcdef]
@@ -215,11 +215,11 @@ theorem fix_of_commute_a₁ {σ : A10} (hc : σ * a₁ = a₁ * σ) (h12 : σ ^ 
 @[expose] def T7 : Finset (Fin 10) := {3, 4, 5, 6, 7, 8, 9}
 
 theorem exists_isThreeCycle_disjoint {σ : Perm (Fin 10)} (hσ : σ.IsThreeCycle) :
-    ∃ τ : Perm (Fin 10), τ.IsThreeCycle ∧ τ.support ⊆ T7 ∧ Disjoint σ.support τ.support := by
+    ∃ τ : Perm (Fin 10), τ.IsThreeCycle ∧ τ.supportFinset ⊆ T7 ∧ Disjoint σ.supportFinset τ.supportFinset := by
   classical
-  have hcard : 3 ≤ (T7 \ σ.support).card := by
-    have h1 := Finset.le_card_sdiff σ.support T7
-    have h2 : σ.support.card = 3 := hσ.card_support
+  have hcard : 3 ≤ (T7 \ σ.supportFinset).card := by
+    have h1 := Finset.le_card_sdiff σ.supportFinset T7
+    have h2 : σ.supportFinset.card = 3 := hσ.card_supportFinset
     have h3 : T7.card = 7 := by decide
     omega
   obtain ⟨t, hts, htc⟩ := Finset.exists_subset_card_eq hcard
@@ -230,13 +230,13 @@ theorem exists_isThreeCycle_disjoint {σ : Perm (Fin 10)} (hσ : σ.IsThreeCycle
   · rw [hτs]
     exact Finset.disjoint_of_subset_right hts Finset.disjoint_sdiff
 
-theorem commute_t₀ {τ : Perm (Fin 10)} (hτ : τ.support ⊆ T7) :
+theorem commute_t₀ {τ : Perm (Fin 10)} (hτ : τ.supportFinset ⊆ T7) :
     τ * (t₀ : Perm (Fin 10)) = (t₀ : Perm (Fin 10)) * τ := by
-  have hd : Disjoint τ.support (t₀ : Perm (Fin 10)).support := by
-    have h1 : (t₀ : Perm (Fin 10)).support = {0, 1, 2} := by decide +kernel
+  have hd : Disjoint τ.supportFinset (t₀ : Perm (Fin 10)).supportFinset := by
+    have h1 : (t₀ : Perm (Fin 10)).supportFinset = {0, 1, 2} := by decide +kernel
     rw [h1]
     exact Finset.disjoint_of_subset_left hτ (by decide)
-  exact ((Equiv.Perm.disjoint_iff_disjoint_support.2 hd).commute).eq
+  exact ((Equiv.Perm.disjoint_iff_disjoint_supportFinset.2 hd).commute).eq
 
 theorem eq_top_of_threeCycles {T : Subgroup A10}
     (hT : ∀ σ : A10, (σ : Perm (Fin 10)).IsThreeCycle → σ ∈ T) : T = ⊤ := by

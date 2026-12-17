@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem nonempty_fusionZStar_equiv_center (K : Type*) [Group K] :
-    Nonempty (K ⧸ Open.fusionZStar K ≃* (K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) := by
-  have hmapZ : (centralPreimage (pPrimeCore 2 K)).map (QuotientGroup.mk' (pPrimeCore 2 K)) =
-      center (K ⧸ pPrimeCore 2 K) :=
-    map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) _
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq (TBLit.fusionZStar_eq_centralPreimage K)).trans
-    ((QuotientGroup.quotientQuotientEquivQuotient (pPrimeCore 2 K)
-      (centralPreimage (pPrimeCore 2 K)) (le_centralPreimage _)).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq hmapZ))⟩
-
 theorem exists_involution_of_isL34Type {J : Subgroup G}
     (hJ : GrSLit.IsL34Type (J ⧸ Open.fusionZStar J)) : ∃ s ∈ J, orderOf s = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -47,13 +37,13 @@ theorem mem_normalizer_of_le_pComponent {K J : Subgroup G} (hK : IsPComponent 2 
     (hg : g ∈ normalizer (J : Set G)) : g ∈ normalizer (K : Set G) := by
   have hJg : J ≤ conjugate K g := by
     intro y hy
-    rw [UnbalancedLayer.mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     exact hJK ((mem_normalizer_iff.mp hg y).mp hy)
   have heq := eq_of_isPComponent_of_involution hK (UnbalancedLayer.isPComponent_conjugate hK g)
     hJK hJg hJ hs hs2
   rw [mem_normalizer_iff]
   intro y
-  rw [← UnbalancedLayer.mem_conjugate_iff, ← heq]
+  rw [← SolAltLit.mem_conjugate_iff_conj, ← heq]
 
 theorem commutator_eq_of_involution_mem {K X : Subgroup G} (hK : IsPComponent 2 K)
     (hXK : X ≤ normalizer (K : Set G)) {s : G} (hs : s ∈ ⁅K, X⁆) (hs2 : orderOf s = 2) :
@@ -104,14 +94,14 @@ theorem exists_unbalanced_almostSimple_of_hull_pointed {K D : Subgroup G} {x : G
     exact hx
   have hDy : D.subgroupOf H ≤ centralizer {yH} := by
     intro d hd
-    refine mem_centralizer_singleton.mpr (Subtype.ext ?_)
-    exact mem_centralizer_singleton.mp (hDx (mem_subgroupOf.mp hd))
+    refine cen_mem_iff.mpr (Subtype.ext ?_)
+    exact cen_mem_iff.mp (hDx (mem_subgroupOf.mp hd))
   have hDn' : ((D.subgroupOf H).subgroupOf (centralizer {yH})).Normal := by
     rw [normal_subgroupOf_iff hDy]
     intro d c hd hc
     rw [mem_subgroupOf] at hd ⊢
     have hcx : (c : G) ∈ centralizer ({x} : Set G) :=
-      mem_centralizer_singleton.mpr (congrArg Subtype.val (mem_centralizer_singleton.mp hc))
+      cen_mem_iff.mpr (congrArg Subtype.val (cen_mem_iff.mp hc))
     exact hDn c ⟨hcx, hHN c.2⟩ d hd
   have hDodd' : Nat.Coprime 2 (Nat.card (D.subgroupOf H)) := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hDH).toEquiv]
@@ -182,7 +172,7 @@ theorem exists_unbalanced_almostSimple_of_hull_pointed {K D : Subgroup G} {x : G
     rw [← orderOf_injective _ α.range.subtype_injective]
     exact hαy
   have hzodd : CFSG.oddCore (centralizer ({α.rangeRestrict yH} : Set α.range)) ≠ ⊥ := by
-    rw [TBLit.oddCore_eq_pPrimeCore_two]
+    rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact ne_bot_of_le_map_subtype hαD hαDcore
   exact ⟨α.range, inferInstance, inferInstance, eF.isSimpleGroup, hnonab,
     ⟨eF.trans (TBLit.hullSectionEquiv hKH)⟩, α.rangeRestrict yH, hz2, hzodd,

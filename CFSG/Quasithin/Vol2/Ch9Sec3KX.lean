@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113FourA7
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrL
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5
 public import CFSG.Quasithin.Vol2.Ch9Sec3Facts
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,19 +38,6 @@ theorem mem_normalizer_sup_of_map_le {G : Type*} [Group G] [Finite G] {A C : Sub
     exact sup_le hA hC
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
     (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge)
-
-theorem mem_normalizer_of_mem_centralizer {G : Type*} [Group G] {A : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.centralizer (A : Set G)) : x ∈ Subgroup.normalizer (A : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun a => ⟨fun ha => ?_, fun ha => ?_⟩
-  · have h := Subgroup.mem_centralizer_iff.mp hx a ha
-    rw [← h, mul_inv_cancel_right]
-    exact ha
-  · have h := Subgroup.mem_centralizer_iff.mp hx _ ha
-    have e : a = x * a * x⁻¹ := by
-      have h2 : x * a = x * (x * a * x⁻¹) := by rw [← h]; group
-      exact mul_left_cancel h2
-    rw [e]
-    exact ha
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -82,7 +71,7 @@ theorem exists_conj_of_mem_V1 (h2 : n = 2) (h1 : zQ T I = fsuV T I) {D : Subgrou
   set q := Units.mk0 (c / c₀) (div_ne_zero hc0 hc₀) with hq
   obtain ⟨d, hdD, hdL, hψd⟩ := exists_mem_of_diag hdiag (q ^ 2) (q ^ 2)
   have hq4 : ((q ^ 2 : Fˣ) : F) * ((q ^ 2 : Fˣ) : F) = c / c₀ := by
-    have h3 := pow_three_eq_one_of_card_four hK4 q
+    have h3 := burnsideB4h_unq_pow_three hK4 q
     have : (q ^ 2) * (q ^ 2) = q := by
       calc q ^ 2 * q ^ 2 = q ^ 3 * q := by group
         _ = q := by rw [h3, one_mul]
@@ -276,7 +265,7 @@ theorem false_of_pCoreOf_ne_bot (h36 : A36ForSQTK)
     obtain ⟨d, hd, z, hz, rfl⟩ := hc.exists_conj_of_mem_V1 h2 h1 hdiag hv
     exact Subgroup.subset_closure ⟨d, hDX hd, z, hz, rfl⟩
   have hKC : ¬ K ≤ Subgroup.centralizer (VX : Set G) := fun hle => hKV fun k hk =>
-    mem_normalizer_of_mem_centralizer (Subgroup.centralizer_le hV₁VX (hle hk))
+    mem_normalizer_of_mem_centralizer' (Subgroup.centralizer_le hV₁VX (hle hk))
   have hJT : thompsonJ T ≤ T := thompsonJ_le_self T
   have hperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hKc
   have hTHs : IsSylowTwoOf T H := CFSG.Quasithin.isSylowTwoOf_of_quasithinIsSylowTwo hfsu.sylow hTH

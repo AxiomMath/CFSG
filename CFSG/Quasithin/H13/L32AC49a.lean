@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC48b
 public import CFSG.Quasithin.H13.L32AC47g
 public import CFSG.Quasithin.H13.L32AC47h
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,7 +44,7 @@ theorem mem_pCoreOf_of_comm (h28 : Lemma14_7_28) (S : Setting147 G T L V H) {K :
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hKn
   have hKbn : Kb.Normal := hK'n.map _ (QuotientGroup.mk'_surjective _)
   have hZb : Subgroup.center ↥Kb = ⊥ := by
-    have hc := card_center_eq_of_mulEquiv ((cStarEquiv K).trans e)
+    have hc := card_center_congr ((cStarEquiv K).trans e)
     rw [hZ, Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc.symm
   have hC := centralizer_eq_bot h28 S hcK hL1K hKbn hZb

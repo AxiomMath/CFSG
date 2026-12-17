@@ -17,10 +17,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
 variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
   {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
 
-private theorem lk0xlqroots_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
 private def lk0xlqroots_cast (n : ℕ) : (Fin n → ℤ) →ₗ[ℤ] (Fin n → ℚ) where
   toFun v := fun i => (v i : ℚ)
   map_add' v w := by ext i; simp
@@ -31,19 +27,19 @@ private def lk0xlqroots_cast (n : ℕ) : (Fin n → ℤ) →ₗ[ℤ] (Fin n → 
     rfl
 
 omit [CharP Omega 2] in
-private theorem lk0xlqroots_p_pos (A : K0LangMark Omega lab p R I phi) : 0 < p := by
+public theorem lk0xlqroots_p_pos (A : K0LangMark Omega lab p R I phi) : 0 < p := by
   obtain ⟨N⟩ := k0Normal_nonempty A
   exact N.zero_lt
 
 omit [CharP Omega 2] in
-private theorem lk0xlqroots_nodes_proper
+public theorem lk0xlqroots_nodes_proper
     (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     (j : Fin A.row.D.orbits.length) :
     ∃ i < (k0DiagOf A.row.T).marks.length, i ∉ lqNodes A P j := by
   by_contra h
   simp only [not_exists, not_and, not_not] at h
   have hnb := lq_nodes_basic A P j
-  have hsum := ggKacShVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
+  have hsum := k0patVecs_sum (k0DiagOf A.row.T).marks p A.row.s A.row.s_mem
   have hzero : (∑ i : Fin (k0DiagOf A.row.T).marks.length,
       (k0DiagOf A.row.T).marks.getD i.val 0 * A.row.s.getD i.val 0) = 0 := by
     apply Finset.sum_eq_zero
@@ -63,7 +59,7 @@ theorem lq_compRank (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
   have hc : ∀ x ∈ lqNodes A P j, x < (k0DiagOf A.row.T).marks.length := by
     intro x hx
     have h := hbs.2.2 x hx
-    rw [lk0xlqroots_marks_length A.row.T, A.tau_eq]
+    rw [GGK0MarkedKacIface1587.k0Kac_marks_length A.row.T, A.tau_eq]
     exact h.1
   have hproper := lk0xlqroots_nodes_proper A P j
   have hind : LinearIndependent ℚ
@@ -127,7 +123,7 @@ theorem lq_rankOne_iff (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ hbs.1
     have hx_lt : x < (k0DiagOf A.row.T).marks.length := by
       have h := hbs.2.2 x hx
-      rw [lk0xlqroots_marks_length A.row.T, A.tau_eq]
+      rw [GGK0MarkedKacIface1587.k0Kac_marks_length A.row.T, A.tau_eq]
       exact h.1
     let i0 : Fin A.row.diagram.marks.length := ⟨x, hx_lt⟩
     let α0 : Fin A.tau.rank → ℤ := A.nodeMap (Pi.single i0 1)
@@ -179,7 +175,7 @@ theorem lq_rankOne_iff (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     have hx' : (P.orbitNodes j).headD [] = [x] := by simpa only [lqNodes] using hx
     have hx_lt : x < (k0DiagOf A.row.T).marks.length := by
       have h := hbs.2.2 x (by rw [hx]; simp)
-      rw [lk0xlqroots_marks_length A.row.T, A.tau_eq]
+      rw [GGK0MarkedKacIface1587.k0Kac_marks_length A.row.T, A.tau_eq]
       exact h.1
     let i0 : Fin A.row.diagram.marks.length := ⟨x, hx_lt⟩
     let α0 : Fin A.tau.rank → ℤ := A.nodeMap (Pi.single i0 1)

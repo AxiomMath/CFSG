@@ -29,8 +29,6 @@ public import CFSG.Fischer.UnitaryAction
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryDiag
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryFamily
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedAKit
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryFlag
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
@@ -52,14 +50,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicProof
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.RankThree.PartOne.CTP.StrongPClassification
 public import CFSG.RankThree.PartOne.KC.OrthogonalHighWittFixedSpace
@@ -69,14 +59,8 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.RuLOdd
 public import CFSG.Sporadic.Schreier.RuZClass
@@ -93,116 +77,38 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.Ree.Model.JTHyp
 public import CFSG.YGroups.DCE.B433Check
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1001Base
-public import Certificates.Certificate1002
 public import Certificates.Certificate10027
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1007Base
-public import Certificates.Certificate1008
-public import Certificates.Certificate1009
-public import Certificates.Certificate1009Base
 public import Certificates.Certificate1010
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
 public import Certificates.Certificate1011
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1014Base
-public import Certificates.Certificate1015
-public import Certificates.Certificate1017
-public import Certificates.Certificate1018
-public import Certificates.Certificate1018Base
-public import Certificates.Certificate1019
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2154
-public import Certificates.Certificate2160
-public import Certificates.Certificate2166
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
 public import Certificates.Certificate2195
-public import Certificates.Certificate2198
-public import Certificates.Certificate2207
 public import Certificates.Certificate2211
-public import Certificates.Certificate2213
 public import Certificates.Certificate2215
 public import Certificates.Certificate2216
-public import Certificates.Certificate2216Base
 public import Certificates.Certificate2217
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2225Base
-public import Certificates.Certificate2233
-public import Certificates.Certificate2233Base
 public import Certificates.Certificate2234
-public import Certificates.Certificate2235
-public import Certificates.Certificate2238
-public import Certificates.Certificate2239
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2246
-public import Certificates.Certificate2251
 public import Certificates.Certificate2254
-public import Certificates.Certificate2254Base
-public import Certificates.Certificate2255
-public import Certificates.Certificate2274
 public import Certificates.Certificate2293
-public import Certificates.Certificate2294
-public import Certificates.Certificate2304
-public import Certificates.Certificate2305
-public import Certificates.Certificate2308
 public import Certificates.Certificate2323
 public import Certificates.Certificate3
-public import Certificates.Certificate3037
-public import Certificates.Certificate3037Base
-public import Certificates.Certificate3038
-public import Certificates.Certificate3038Base
 public import Certificates.Certificate3046
-public import Certificates.Certificate3119
-public import Certificates.Certificate3148
-public import Certificates.Certificate3148Base
-public import Certificates.Certificate3150
-public import Certificates.Certificate3150Base
-public import Certificates.Certificate3151
-public import Certificates.Certificate3151Base
-public import Certificates.Certificate3152
-public import Certificates.Certificate3152Base
-public import Certificates.Certificate3153
-public import Certificates.Certificate3153Base
-public import Certificates.Certificate3154
-public import Certificates.Certificate3154Base
 public import Certificates.Certificate3157
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -216,6 +122,48 @@ public import Certificates.Certificate9
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.Sporadic.HeldB.CertPBridgeCheckInputs
+public import CFSG.Sporadic.Schreier.RuCheckIsoInputs
+public import CFSG.Sporadic.SuzOddCore.GammaStab
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import Certificates.Data.CFSGNative.Fi22.LH
+public import Certificates.Data.CFSGNative.Fi23.Tr
+public import CFSG.Certificates.KernelBound
+public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
+public import CFSG.Sporadic.Fi23.InvCertInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.J1CountCheckInputs
+public import CFSG.Sporadic.Schreier.J4SProfile
+public meta import CFSG.Sporadic.Schreier.J4SProfile
+public import CFSG.Sporadic.Schreier.M11Data
+public import CFSG.Sporadic.Schreier.M24Data
+public meta import CFSG.Sporadic.Schreier.M24Data
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+public meta import CFSG.Sporadic.Schreier.PairJ2Cert
+public import CFSG.Sporadic.Schreier.PairJ2FaithfulInputs
+public import CFSG.Sporadic.Schreier.PairJ3Check
+public meta import CFSG.Sporadic.Schreier.PairJ3Check
+public import CFSG.Sporadic.Schreier.PairJ3FaithfulCheckInputs
+public import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
+public import CFSG.Sporadic.Schreier.PairHeCheck
+public meta import CFSG.Sporadic.Schreier.PairHeCheck
 
 public section
 
@@ -816,7 +764,7 @@ theorem i2020UniInner : I2020UniInner := by
       rw [toLinU_apply, Matrix.GeneralLinearGroup.coe_toLin] at hdet
       rwa [show Matrix.mulVecLin ((t : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
           Matrix.toLin' ((t : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) from rfl,
-        LinearMap.det_toLin'] at hdet
+        Matrix.toLin'_apply', Matrix.det_mulVecLin] at hdet
     exact hdet'
   have he_toLin : ∀ g : gB, toLinSU h n (e g) = toLinU h n g := by
     intro g

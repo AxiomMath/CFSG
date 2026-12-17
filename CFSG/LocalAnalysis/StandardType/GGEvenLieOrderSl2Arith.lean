@@ -26,6 +26,9 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -34,40 +37,9 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 open CFSG.Open
 
-private theorem toNat_sq_sub_neg_one_sq (q : ℕ) :
-    ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow 2 q hq
-    rw [show ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) by
-      push_cast [h1]; ring]
-    exact Int.toNat_natCast _
-
-private theorem toNat_pow_sub_neg_one_pow_of_odd {q k : ℕ} (hk : Odd k) :
-    ((q : ℤ) ^ k - (-1 : ℤ) ^ k).toNat = q ^ k + 1 := by
-  rw [hk.neg_one_pow, sub_neg_eq_add]
-  rw [show (q : ℤ) ^ k + 1 = ((q ^ k + 1 : ℕ) : ℤ) by push_cast; ring]
-  exact Int.toNat_natCast _
-
-private theorem gcd_two_eq_one_of_even {q : ℕ} (hq : Even q) (h1 : 1 ≤ q) :
-    Nat.gcd 2 (q - 1) = 1 :=
-  Nat.coprime_two_left.mpr (Nat.Even.sub_odd h1 hq odd_one)
-
-private theorem gcd_four_eq_one_of_odd {n : ℕ} (hn : Odd n) : Nat.gcd 4 n = 1 := by
-  have h : Nat.Coprime (2 ^ 2 : ℕ) n :=
-    (Nat.coprime_pow_left_iff (n := 2) (by norm_num) 2 n).mpr (Nat.coprime_two_left.mpr hn)
-  simpa using h
-
 private theorem odd_pow_sub_one {q k : ℕ} (hq : Even q) (hk : k ≠ 0) (h1 : 1 ≤ q) :
     Odd (q ^ k - 1) :=
   Nat.Even.sub_odd (Nat.one_le_pow k q h1) (hq.pow_of_ne_zero hk) odd_one
-
-private theorem odd_pow_add_one {q k : ℕ} (hq : Even q) (hk : k ≠ 0) :
-    Odd (q ^ k + 1) :=
-  (hq.pow_of_ne_zero hk).add_odd odd_one
-
-private theorem sub_one_dvd_pow_sub_one (q k : ℕ) : q - 1 ∣ q ^ k - 1 :=
-  Nat.sub_one_dvd_pow_sub_one q k
 
 private theorem sl2_dvd_pow_mul_div {q e g P : ℕ} (he : e ≠ 0) (hg : g ∣ P)
     (hA : q ^ 2 - 1 ∣ P / g) : q * (q ^ 2 - 1) ∣ q ^ e * P / g := by
@@ -96,7 +68,7 @@ private theorem sl2_dvd_ordA {k q : ℕ} (hk : 1 ≤ k) (hq : Even q) (hq2 : 2 �
   · subst hk1
     unfold ordA
     have hg : Nat.gcd (1 + 1) (q - 1) = 1 := by
-      simpa using gcd_two_eq_one_of_even hq (by omega)
+      simpa using CFSG.gcd_two_sub_one_of_even hq (by omega)
     have hprod : (∏ i ∈ Finset.Icc 2 (1 + 1), (q ^ i - 1)) = q ^ 2 - 1 := by
       rw [show (1 : ℕ) + 1 = 2 from rfl, Finset.Icc_self, Finset.prod_singleton]
     have he1 : 1 * (1 + 1) / 2 = 1 := by norm_num
@@ -111,7 +83,7 @@ private theorem sl2_dvd_ordA {k q : ℕ} (hk : 1 ≤ k) (hq : Even q) (hq2 : 2 �
       rw [hPdef, hP'def, ← Finset.mul_prod_erase _ _ h2mem]
     have hg' : Nat.gcd (k + 1) (q - 1) ∣ P' :=
       (Nat.gcd_dvd_right _ _).trans
-        ((sub_one_dvd_pow_sub_one q 3).trans (Finset.dvd_prod_of_mem _ h3mem))
+        ((Nat.sub_one_dvd_pow_sub_one q 3).trans (Finset.dvd_prod_of_mem _ h3mem))
     have hg : Nat.gcd (k + 1) (q - 1) ∣ P := by
       rw [hsplit]; exact dvd_mul_of_dvd_right hg' _
     have hA : q ^ 2 - 1 ∣ P / Nat.gcd (k + 1) (q - 1) := by
@@ -130,9 +102,9 @@ private theorem sl2_dvd_ordTwistedA {k q : ℕ} (hk : 2 ≤ k) (_hq2 : 2 ≤ q) 
   have h3mem : 3 ∈ (Finset.Icc 2 (k + 1)).erase 2 :=
     Finset.mem_erase.mpr ⟨by norm_num, Finset.mem_Icc.mpr ⟨by omega, by omega⟩⟩
   have hsplit : P = (q ^ 2 - 1) * P' := by
-    rw [hPdef, hP'def, ← Finset.mul_prod_erase _ _ h2mem, toNat_sq_sub_neg_one_sq]
+    rw [hPdef, hP'def, ← Finset.mul_prod_erase _ _ h2mem, toNat_sq]
   have hf3 : ((q : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat = q ^ 3 + 1 :=
-    toNat_pow_sub_neg_one_pow_of_odd (by decide : Odd 3)
+    toNat_odd (by decide : Odd 3)
   have h31 : q + 1 ∣ q ^ 3 + 1 := by
     simpa using (show Odd 3 by decide).nat_add_dvd_pow_add_pow q 1
   have hg' : Nat.gcd (k + 1) (q + 1) ∣ P' := by
@@ -150,7 +122,7 @@ private theorem sl2_dvd_ordTwistedA {k q : ℕ} (hk : 2 ≤ k) (_hq2 : 2 ≤ q) 
 
 private theorem sl2_dvd_ordBC {k q : ℕ} (hk : 1 ≤ k) (hq : Even q) (hq2 : 2 ≤ q) :
     q * (q ^ 2 - 1) ∣ ordBC k q := by
-  have hg : Nat.gcd 2 (q - 1) = 1 := gcd_two_eq_one_of_even hq (by omega)
+  have hg : Nat.gcd 2 (q - 1) = 1 := CFSG.gcd_two_sub_one_of_even hq (by omega)
   have h1mem : 1 ∈ Finset.Icc 1 k := Finset.mem_Icc.mpr ⟨le_rfl, hk⟩
   unfold ordBC
   rw [hg, Nat.div_one]
@@ -160,7 +132,7 @@ private theorem sl2_dvd_ordBC {k q : ℕ} (hk : 1 ≤ k) (hq : Even q) (hq2 : 2 
 private theorem sl2_dvd_ordD {k q : ℕ} (hk : 2 ≤ k) (hq : Even q) (hq2 : 2 ≤ q) :
     q * (q ^ 2 - 1) ∣ ordD k q := by
   have hg : Nat.gcd 4 (q ^ k - 1) = 1 :=
-    gcd_four_eq_one_of_odd (odd_pow_sub_one hq (by omega) (by omega))
+    Timmesfeld.ClassicalOrders.gcd_four_eq_one (odd_pow_sub_one hq (by omega) (by omega))
   have h1mem : 1 ∈ Finset.Icc 1 (k - 1) := Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
   unfold ordD
   rw [mul_assoc, hg, Nat.div_one]
@@ -171,7 +143,7 @@ private theorem sl2_dvd_ordD {k q : ℕ} (hk : 2 ≤ k) (hq : Even q) (hq2 : 2 �
 private theorem sl2_dvd_ordTwistedD {k q : ℕ} (hk : 2 ≤ k) (hq : Even q) (_hq2 : 2 ≤ q) :
     q * (q ^ 2 - 1) ∣ ordTwistedD k q := by
   have hg : Nat.gcd 4 (q ^ k + 1) = 1 :=
-    gcd_four_eq_one_of_odd (odd_pow_add_one hq (by omega))
+    Timmesfeld.ClassicalOrders.gcd_four_eq_one (odd_pow_add_one hq (by omega))
   have h1mem : 1 ∈ Finset.Icc 1 (k - 1) := Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩
   unfold ordTwistedD
   rw [mul_assoc, hg, Nat.div_one]
@@ -186,7 +158,7 @@ private theorem sl2_dvd_ordE6 (q : ℕ) : q * (q ^ 2 - 1) ∣ ordE6 q := by
   have hsplit : P = (q ^ 2 - 1) * P' := by
     rw [hPdef, hP'def]; ac_rfl
   have hg' : Nat.gcd 3 (q - 1) ∣ P' := by
-    refine (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_pow_sub_one q 5).trans ?_)
+    refine (Nat.gcd_dvd_right _ _).trans ((Nat.sub_one_dvd_pow_sub_one q 5).trans ?_)
     rw [hP'def]
     exact dvd_mul_of_dvd_right dvd_rfl _
   have hg : Nat.gcd 3 (q - 1) ∣ P := by
@@ -223,7 +195,7 @@ private theorem sl2_dvd_ordTwistedE6 (q : ℕ) : q * (q ^ 2 - 1) ∣ ordTwistedE
 
 private theorem sl2_dvd_ordE7 {q : ℕ} (hq : Even q) (hq2 : 2 ≤ q) :
     q * (q ^ 2 - 1) ∣ ordE7 q := by
-  have hg : Nat.gcd 2 (q - 1) = 1 := gcd_two_eq_one_of_even hq (by omega)
+  have hg : Nat.gcd 2 (q - 1) = 1 := CFSG.gcd_two_sub_one_of_even hq (by omega)
   unfold ordE7
   rw [hg, Nat.div_one]
   rw [show q ^ 63 * (q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) * (q ^ 10 - 1)
@@ -268,11 +240,11 @@ theorem evenLieOrder_sl2_dvd_of_label {lab : LargeEvenLabel} (hlab : LargeEvenIn
   simp only at hn hlab hc h1 h2 h3
   have hEvenN : Even (2 ^ n) := even_iff_two_dvd.mpr (dvd_pow_self 2 (by omega))
   have h2N : 2 ≤ 2 ^ n := by
-    have h := one_lt_pow' (show (1 : ℕ) < 2 by norm_num) (by omega : n ≠ 0)
+    have h := one_lt_pow (show (1 : ℕ) < 2 by norm_num) (by omega : n ≠ 0)
     omega
   have hEven2N : Even (2 ^ (2 * n)) := even_iff_two_dvd.mpr (dvd_pow_self 2 (by omega))
   have h22N : 2 ≤ 2 ^ (2 * n) := by
-    have h := one_lt_pow' (show (1 : ℕ) < 2 by norm_num) (by omega : 2 * n ≠ 0)
+    have h := one_lt_pow (show (1 : ℕ) < 2 by norm_num) (by omega : 2 * n ≠ 0)
     omega
   cases t
   case A =>

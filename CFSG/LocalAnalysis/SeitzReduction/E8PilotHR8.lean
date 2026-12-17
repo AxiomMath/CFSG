@@ -68,7 +68,7 @@ theorem neighbour_overgroup_E7_of_pPrimeCore_eq_bot (hcat : E7CatalogueClauses) 
       F4Pilot.isComponent_subgroupOf_subgroupOf
         (F4Pilot.map_fixedSubgroup_normalizerMonoidHom Kc hsN) hDcomp
     have hD'7 : LieModel D' .E7 0 2 f :=
-      LieType.CurtisTits.lieModel_of_mulEquiv (F4Pilot.subgroupOfSubgroupOfEquiv hDK hDfix).symm
+      LieModel.of_mulEquiv (F4Pilot.subgroupOfSubgroupOfEquiv hDK hDfix).symm
         hD7
     have hcatK := hsec Kc hKc
     have hsK : s ∉ Kc := fun hsK =>
@@ -94,7 +94,7 @@ theorem lieModel_E7_map_oddCore {G : Type} [Group G] {H D : Subgroup G} (hDH : D
   have hsimple : IsSimpleGroup (D.subgroupOf H) := (subgroupOfEquivOfLe hDH).isSimpleGroup
   obtain ⟨φ⟩ := F4Pilot.nonempty_mulEquiv_map_of_isSimpleGroup (QuotientGroup.mk' (oddCore H))
     hsimple hne
-  exact LieType.CurtisTits.lieModel_of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hD7
+  exact LieModel.of_mulEquiv ((subgroupOfEquivOfLe hDH).symm.trans φ) hD7
 
 theorem neighbour_overgroup_E8 (hcat : E7CatalogueClauses) {G : Type} [Group G] [Finite G]
     (hKP : CFSG.Assembly.KProper Catalog G) {X : Subgroup G}

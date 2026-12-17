@@ -155,7 +155,7 @@ theorem stmt12_2_17_of
     have := conjSub_le_weakClosureW0 (T := T) (V := V) (g := 1) (by rw [conjSub_one]; exact hVT)
     rwa [conjSub_one] at this
   obtain ⟨M', hM', hWM'⟩ :=
-    CFSG.Quasithin.exists_maxTwoLocal_ge (L := Subgroup.normalizer (weakClosureW0 T V : Set G))
+    NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (weakClosureW0 T V : Set G))
       ⟨weakClosureW0 T V, hW1, h2W, rfl⟩
   obtain ⟨-, ⟨-, huniq⟩, -⟩ :=
     h323 G T L hH.simple hH.nonabelian hH.qtke hH.sylow hH.maximal hH.faithful hH.quasisimple

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.CoreBasic
 import Mathlib.Tactic.Linarith
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -232,7 +234,7 @@ theorem _root_.CFSG.LieType.Steinberg.RootGroupData.le_normalizer_stSub
     {A : Subgroup (StGroup Φ D.X)} {P : Set (ι → ℤ)}
     (h : ∀ x ∈ A, ∀ γ ∈ P, ∀ y ∈ D.stRoot γ, x * y * x⁻¹ ∈ D.stSub P) :
     A ≤ Subgroup.normalizer (D.stSub P : Set (StGroup Φ D.X)) := by
-  refine le_normalizer_of_map_conj_le fun x hx => ?_
+  refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
   conv_lhs => rw [stSub_eq_iSup]
   simp only [Subgroup.map_iSup]
   exact iSup₂_le fun γ hγ => map_conj_le_iff.2 fun y hy => h x hx γ hγ y hy

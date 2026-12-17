@@ -105,3 +105,21 @@ structure R9 where
     (fun p => decide (p.1 ≠ 1 ∧ p.2 ≠ 1 ∧ (p.1 * p.2) ^ 2 ≠ 1 ∧ (p.1 * p.2) ^ 4 = 1))
 
 end CFSG.QuasithinUnique.Unc25K1
+
+end
+
+namespace CFSG.KC.LQT.R
+open CFSG.QuasithinUnique.Unc25K1
+
+public theorem rr_mul (x y : S3) : rr (x * y) = rmul (rr x) (rr y) := by
+  simp [rr, rmul, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three]
+
+end CFSG.KC.LQT.R
+
+namespace CFSG.KC.LQT.R
+open CFSG.QuasithinUnique.Unc25K1
+
+public theorem rr_one : rr 1 = rone := by
+  simp [rr, rone]
+
+end CFSG.KC.LQT.R

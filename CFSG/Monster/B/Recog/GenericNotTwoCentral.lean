@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Monster.B.Recog.GenericTransferExtremal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -12,20 +15,6 @@ namespace CFSG.Monster.B.Recog
 namespace NotTwoCentral
 
 variable {G : Type*} [Group G]
-
-theorem inv_conj_mem_of_mem_normalizer {X : Subgroup G} {x y : G}
-    (hx : x ∈ Subgroup.normalizer (X : Set G)) (hy : y ∈ X) : x⁻¹ * y * x ∈ X :=
-  (Subgroup.mem_normalizer_iff.1 hx (x⁻¹ * y * x)).2 (by
-    rwa [show x * (x⁻¹ * y * x) * x⁻¹ = y by group])
-
-theorem conj_mem_center_of_mem_normalizer {X : Subgroup G} {x z : G}
-    (hx : x ∈ Subgroup.normalizer (X : Set G)) (hzX : z ∈ X) (hz : ∀ y ∈ X, z * y = y * z) :
-    x * z * x⁻¹ ∈ X ∧ ∀ y ∈ X, x * z * x⁻¹ * y = y * (x * z * x⁻¹) := by
-  refine ⟨(Subgroup.mem_normalizer_iff.1 hx z).1 hzX, fun y hy => ?_⟩
-  have hy' := hz _ (inv_conj_mem_of_mem_normalizer hx hy)
-  calc x * z * x⁻¹ * y = x * (z * (x⁻¹ * y * x)) * x⁻¹ := by group
-    _ = x * ((x⁻¹ * y * x) * z) * x⁻¹ := by rw [hy']
-    _ = y * (x * z * x⁻¹) := by group
 
 theorem conj_mem_center_inf_commutator {X : Subgroup G} {x u : G}
     (hx : x ∈ Subgroup.normalizer (X : Set G))
@@ -69,7 +58,7 @@ theorem exists_mem_normalizer_of_even [Finite G] {X L : Subgroup G} (hX2 : IsPGr
     simp only [hXcard, hY, pow_succ] at h'
     have := Nat.two_pow_pos n
     omega
-  obtain ⟨y, hyY, hyX⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyY, hyX⟩ := exists_mem_notMem_of_lt hlt
   have hN := Subgroup.normal_of_index_eq_two hidx
   refine ⟨y, y.2, ?_, fun h => hyX (Subgroup.mem_subgroupOf.2 h), Y.map L.subtype,
     fun _ ⟨w, _, hw⟩ => hw ▸ w.2, ?_, ?_⟩
@@ -213,7 +202,7 @@ theorem false_of_sylow_of_extremal {G : Type*} [Group G] [Finite G] (T : Sylow 2
     Subgroup.centralizer {g * β * g⁻¹} ≤ Subgroup.centralizer {g * β * g⁻¹})
   have h3 : Nat.card (Subgroup.centralizer {g * β * g⁻¹}) =
       Nat.card (Subgroup.centralizer {β}) := by
-    have e := TransferExtremal.centralizer_conj_eq_map β g⁻¹
+    have e := centralizer_conj_singleton β g⁻¹
     rw [inv_inv] at e
     rw [e, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have h4 := Subgroup.relIndex_mul_card X (Subgroup.centralizer {β})

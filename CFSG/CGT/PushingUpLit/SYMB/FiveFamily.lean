@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SYMB.BlockJoin
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -37,22 +39,22 @@ theorem stab_triple (hs : ∀ t ∈ T', t.IsSwap) (hc : ∀ t ∈ T', ∀ t' ∈
     ∀ s ∈ T', s ∈ setStab ({x, t x, c} : Finset (Fin n)) := by
   classical
   intro s hsT
-  have e1 : t = Equiv.swap x (t x) := eq_swap_of_isSwap_apply_ne (hs t h.mem) h.moves
+  have e1 : t = Equiv.swap x (t x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t h.mem) h.moves
   by_cases hst : s = t
   · subst hst
     refine mem_setStab_of_support_subset fun y hy => ?_
-    rw [e1, Equiv.Perm.support_swap h.moves.symm] at hy
+    rw [e1, Equiv.Perm.supportFinset_swap h.moves.symm] at hy
     simp only [Finset.mem_insert, Finset.mem_singleton] at hy ⊢
     rcases hy with rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
   · refine mem_setStab_of_disjoint ?_
     have hd := disjoint_support_of_commute (hs s hsT) (hs t h.mem) (hc s hsT t h.mem) hst
-    have hcs : c ∉ s.support := fun h' => (Equiv.Perm.mem_support.1 h') (h.fixed s hsT)
+    have hcs : c ∉ s.supportFinset := fun h' => (Equiv.Perm.mem_supportFinset_iff.1 h') (h.fixed s hsT)
     rw [Finset.disjoint_left]
     intro y hy hyΩ
     simp only [Finset.mem_insert, Finset.mem_singleton] at hyΩ
-    rw [e1, Equiv.Perm.support_swap h.moves.symm] at hd
+    rw [e1, Equiv.Perm.supportFinset_swap h.moves.symm] at hd
     rcases hyΩ with rfl | rfl | rfl
     · exact Finset.disjoint_left.1 hd hy (by simp)
     · exact Finset.disjoint_left.1 hd hy (by simp)

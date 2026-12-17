@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.Cited.SuzukiCases
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicTorusNormalizerQuotientsSupport
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -31,22 +33,6 @@ theorem card_centralizer_alternatingGroup_five {x : alternatingGroup (Fin 5)} (h
   simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 variable {A : Type} [Group A] [Finite A]
-
-omit [Finite A] in
-theorem commute_of_mem_sup {V W : Subgroup A} (hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
-    (hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) (hVW : ∀ v ∈ V, ∀ w ∈ W, v * w = w * v)
-    {x y : A} (hx : x ∈ V ⊔ W) (hy : y ∈ V ⊔ W) : x * y = y * x := by
-  have hVc : V ≤ Subgroup.centralizer (W : Set A) := fun v hv =>
-    Subgroup.mem_centralizer_iff.mpr fun w hw => (hVW v hv w hw).symm
-  obtain ⟨v₁, hv₁, w₁, hw₁, rfl⟩ :=
-    CFSG.Semidihedral.Principal.exists_mul_eq_of_mem_sup_of_le_centralizer hVc hx
-  obtain ⟨v₂, hv₂, w₂, hw₂, rfl⟩ :=
-    CFSG.Semidihedral.Principal.exists_mul_eq_of_mem_sup_of_le_centralizer hVc hy
-  calc v₁ * w₁ * (v₂ * w₂) = (v₁ * v₂) * (w₁ * w₂) := by
-        rw [mul_assoc, ← mul_assoc w₁, ← hVW v₂ hv₂ w₁ hw₁, mul_assoc, mul_assoc]
-    _ = (v₂ * v₁) * (w₂ * w₁) := by rw [hVab v₁ hv₁ v₂ hv₂, hWab w₁ hw₁ w₂ hw₂]
-    _ = v₂ * w₂ * (v₁ * w₁) := by
-        rw [mul_assoc, ← mul_assoc v₁, hVW v₁ hv₁ w₂ hw₂, mul_assoc, mul_assoc]
 
 theorem exists_preimage_centralizer {O : Subgroup A} [O.Normal] (hOodd : Odd (Nat.card O))
     {t : A} (ht : orderOf t = 2) (q : A ⧸ O)
@@ -126,7 +112,7 @@ theorem le_pPrimeCore_of_kleinFour_sylow
           _ = c * ((b : A) * a) * c⁻¹ := by group
       simpa using h'
   set O := CFSG.pPrimeCore 2 A with hOdef
-  have hOodd : Odd (Nat.card O) := CFSG.Walter.Suzuki.odd_card_pPrimeCore
+  have hOodd : Odd (Nat.card O) := ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
   set π := QuotientGroup.mk' O with hπ
   have hCX : ∀ q : A ⧸ O, q * π t = π t * q → q ∈ (V ⊔ W).map π := by
     intro q hq
@@ -135,7 +121,7 @@ theorem le_pPrimeCore_of_kleinFour_sylow
   have hoddmem : ∀ z ∈ (V ⊔ W).map π, Odd (orderOf z) → z ∈ W.map π := by
     rintro z ⟨d, hd, rfl⟩ hzodd
     obtain ⟨v, hv, w, hw, rfl⟩ :=
-      CFSG.Semidihedral.Principal.exists_mul_eq_of_mem_sup_of_le_centralizer hVc hd
+      GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hVc hd
     set m := orderOf (π (v * w)) with hm
     have hvw : Commute (π v) (π w) := by
       change π v * π w = π w * π v
@@ -214,7 +200,7 @@ theorem le_pPrimeCore_of_kleinFour_sylow
       exact pow_orderOf_eq_one t
     have ht2 : (π t) ^ 2 = 1 := by rw [← map_pow, ht2', map_one]
     have hC4 : Nat.card (Subgroup.centralizer ({π t} : Set (A ⧸ O))) = 4 := by
-      have hmap := CFSG.centralizer_singleton_map e (π t)
+      have hmap := map_centralizer_singleton_eq e (π t)
       have h := card_centralizer_alternatingGroup_five (x := e (π t))
         (fun h => ht1 (e.injective (by rw [h, map_one])))
         (by rw [← map_pow, ht2, map_one])

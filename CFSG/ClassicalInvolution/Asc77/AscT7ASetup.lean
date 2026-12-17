@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscE189Basic
 public import CFSG.ClassicalInvolution.Asc77.AscSix63
 public import CFSG.ClassicalInvolution.Asc77.AscSteps182
 public import CFSG.ClassicalInvolution.Asc77.AscSteps185
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,26 +18,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
 namespace T7A
-
-omit [Finite G] in
-theorem sq_eq_of_orderOf_four {K : Subgroup G} {z u : G} (hz : IsUniqueInvolution K z)
-    (hu : u ∈ K) (hu4 : orderOf u = 4) : u * u = z := by
-  have h1 : (u * u) * (u * u) = 1 := by
-    have : u ^ 4 = 1 := by rw [← hu4]; exact pow_orderOf_eq_one u
-    calc u * u * (u * u) = u ^ 4 := by simp [pow_succ, mul_assoc]
-      _ = 1 := this
-  rcases hz.unique (u * u) (K.mul_mem hu hu) h1 with h | h
-  · exfalso
-    have : u ^ 2 = 1 := by rw [pow_two]; exact h
-    have h2 := orderOf_dvd_of_pow_eq_one this
-    rw [hu4] at h2
-    omega
-  · exact h
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_four {u : G} (hu4 : orderOf u = 4) :
-    IsPGroup 2 (Subgroup.zpowers u) :=
-  IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hu4]; norm_num)
 
 theorem not_mem_inf_of_orderOf_four (hΩ : HypOmegaMod p f Ω) {K K' : Subgroup G}
     (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) {u : G} (hu4 : orderOf u = 4) (huK : u ∈ K)
@@ -63,7 +44,7 @@ theorem exists_twinSylow (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p 
   have hTsyl : IsSylow2In T J := hΩ.isSylow2In_of_mem_RSet_of_le hp hJΩ hT hTJ
   have hT2 : IsPGroup 2 ↥T := hTsyl.2.1
   have hT8 : 8 ≤ Nat.card T := hΩ.eight_le_of_mem_RSet hp hT
-  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_le_normalizer hz hTN
+  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hz hTN
   have hTN' : T ≤ Subgroup.normalizer (K' : Set G) :=
     hΩ.le_normalizer_of_le_centralizer hp hq hK'Ω hJΩ hJneK'.symm hzK' hTJ hT2 (by omega) hTc
   obtain ⟨R, hRsyl, hRfix⟩ := exists_sylow_normalized hT2 hTN
@@ -135,8 +116,8 @@ theorem exists_twinFrameData (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMo
   obtain ⟨u₂, hu₂R', hu₂4⟩ := hΩ.exists_orderOf_eq_four_of_mem_RSet hp hR'set
   have hu₁K : u₁ ∈ K := hRsyl.1 hu₁R
   have hu₂K' : u₂ ∈ K' := hR'syl.1 hu₂R'
-  have hsq₁ : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hz hu₁K hu₁4
-  have hsq₂ : u₂ * u₂ = z := T7A.sq_eq_of_orderOf_four hzK' hu₂K' hu₂4
+  have hsq₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hu₁K hu₁4
+  have hsq₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hu₂K' hu₂4
   have hc : u₁ * u₂ = u₂ * u₁ := hRR' u₁ hu₁R u₂ hu₂R'
   have hu₁K' : u₁ ∉ K' := fun h => T7A.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hu₁4 hu₁K h
   have hu₂K : u₂ ∉ K := fun h => T7A.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hu₂4 h hu₂K'

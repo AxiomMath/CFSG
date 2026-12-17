@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.A2Lemma
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldTorus
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 set_option linter.unusedSectionVars false
 
@@ -27,7 +28,7 @@ theorem cubeDescent_of_card_two (σ : K ≃+* K) (h2 : Nat.card (fixSubfield σ)
   intro b d _
   refine ⟨1, ?_⟩
   have hb : (((b : (fixSubfield σ)ˣ) : fixSubfield σ) : K) = 1 := by
-    rcases CFSG.LieType.SeitzGeneration.ExcOuterLeOne.zero_or_one_of_mem_card_two h2
+    rcases zero_or_one_of_mem_card_two h2
         (((b : (fixSubfield σ)ˣ) : fixSubfield σ).2) with h | h
     · exact absurd (Subtype.ext h) b.ne_zero
     · exact h
@@ -188,3 +189,23 @@ theorem eq_one_of_central_fixed_E6 (σ : K ≃+* K) (hcube : CubeDescent σ) {x 
 end Fixed
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh
+open CFSG.LieType.SeitzGeneration
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem cubeDescent_of_not_dvd {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
+    (h : ¬ 3 ∣ Nat.card (fixSubfield σ) - 1) : ExcWideThree.CubeDescent σ := by
+  intro b d _
+  have hcop : (Nat.card (fixSubfield σ)ˣ).Coprime 3 := by
+    rw [Nat.card_units]
+    exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h)
+  refine ⟨(powCoprime hcop).symm b, ?_⟩
+  have h1 := (powCoprime hcop).apply_symm_apply b
+  rw [powCoprime_apply] at h1
+  exact h1.symm
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHigh

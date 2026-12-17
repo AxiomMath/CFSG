@@ -12,6 +12,7 @@ import CFSG.RankThree.GF2n.Tim81.Sec6.S61Odd
 import CFSG.Timmesfeld.Bridge.RootStructR2ManySection
 import CFSG.Quasithin.Vol2.KGFactInspPerf
 import CFSG.Timmesfeld.Bridge.SchurNarrowTransport
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -181,26 +182,6 @@ private theorem submodule_eq_bot_or_top_of_isIrreducible {ρ : Representation (Z
     rw [show (⊤ : Subrepresentation ρ).toSubmodule = (⊤ : Submodule (ZMod 2) W) from rfl] at h'
     simpa [X] using h'
 
-private theorem card_lt_of_submodule_ne_top [Finite W] {U : Submodule (ZMod 2) W}
-    (hU : U ≠ ⊤) : Nat.card ↥U < Nat.card W := by
-  have h : (↑U : Set W) ⊂ Set.univ := by
-    rw [Set.ssubset_iff_subset_ne]
-    exact ⟨Set.subset_univ _, by simpa using hU⟩
-  simpa using Set.Finite.card_lt_card (Set.toFinite (Set.univ : Set W)) h
-
-private theorem card_quotient_lt_of_ne_bot [Finite W] {U : Submodule (ZMod 2) W}
-    (hU : U ≠ ⊥) : Nat.card (W ⧸ U) < Nat.card W := by
-  have hne : ∃ x : W, x ∈ U ∧ x ≠ 0 := by
-    simpa [Submodule.eq_bot_iff] using hU
-  obtain ⟨x, hx, hx0⟩ := hne
-  have : Nontrivial ↥U := ⟨⟨x, hx⟩, ⟨0, U.zero_mem⟩, fun h => hx0 (congrArg Subtype.val h)⟩
-  have : Finite ↥U := Subtype.finite
-  have h1 : 1 < Nat.card ↥U := Finite.one_lt_card
-  have h2 := Submodule.card_eq_card_quotient_mul_card U
-  have h3 : Nat.card (W ⧸ U) < Nat.card (W ⧸ U) * Nat.card ↥U :=
-    (Nat.lt_mul_iff_one_lt_right Nat.card_pos).2 h1
-  simpa [h2, mul_comm] using h3
-
 end RepresentationLemmas
 
 private theorem exists_moved_vector {K W : Type*} [Group K] [AddCommGroup W]
@@ -231,8 +212,8 @@ theorem SU3ModuleBound.false_of_invariant_submodule (hSU3 : SU3ModuleBound) {K :
   have hU' : ∀ g v, v ∈ U → ρ g v ∈ U := fun g v hv =>
     (hU g) (Submodule.mem_map.mpr ⟨v, hv, rfl⟩)
   let Xs : Subrepresentation ρ := { toSubmodule := U, apply_mem_toSubmodule := hU' }
-  have hcardU : Nat.card ↥U < Nat.card W := card_lt_of_submodule_ne_top hUtop
-  have hcardQ : Nat.card (W ⧸ U) < Nat.card W := card_quotient_lt_of_ne_bot hUbot
+  have hcardU : Nat.card ↥U < Nat.card W := natCard_lt_of_ne_top hUtop
+  have hcardQ : Nat.card (W ⧸ U) < Nat.card W := TIModule.natCard_quotient_lt_of_ne_bot hUbot
   have hcard' : Nat.card W = (2 ^ f) ^ 6 := hcard
   have hntTop : ∃ x ∈ (⊤ : Subgroup K), ∃ w, ρ x w ≠ w := by
     obtain ⟨x, w, hw⟩ := hnt
@@ -875,7 +856,7 @@ private theorem irredSpan (hS : Sec7Hyp M V n f) (hD : L2Datum M V A B h)
     Subgroup.le_normalizer_of_normal]
   have harg : ⁅C.subgroupOf R0, Esec⁆ = (⁅C, P0⁆).subgroupOf R0 := by
     rw [show Esec = (fiveP0 M V A B).subgroupOf (fiveR0 M V A B) from D.core.base.hE]
-    exact CFSG.GroupTheory.commutator_subgroupOf_eq
+    exact qd46_commutator_subgroupOf
       (le_iSup₂_of_le C ⟨hC.1, hC.2⟩ le_rfl) hS7
   rw [harg]
 

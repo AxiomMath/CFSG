@@ -16,19 +16,6 @@ section Core
 
 variable {G : Type} [Group G]
 
-theorem oTwoIn_le_centralizerModCore (X : Subgroup G) : oTwoIn X ≤ centralizerModCore X := by
-  intro g hg
-  refine ⟨Subgroup.le_normalizer (oTwoIn_le X hg), fun x hx => ?_⟩
-  have h1 : x * g⁻¹ * x⁻¹ ∈ oTwoIn X :=
-    conj_mem_oTwoIn (Subgroup.le_normalizer hx) (inv_mem hg)
-  have e : g * x * g⁻¹ * x⁻¹ = g * (x * g⁻¹ * x⁻¹) := by group
-  rw [e]
-  exact mul_mem hg h1
-
-theorem centralizerModCore_le_normalizer (X : Subgroup G) :
-    centralizerModCore X ≤ Subgroup.normalizer (X : Set G) :=
-  fun _ hg => hg.1
-
 theorem le_normalizer_of_le_centralizerModCore {X D : Subgroup G} (hOD : oTwoIn X ≤ D)
     (hDC : D ≤ centralizerModCore X) : X ≤ Subgroup.normalizer (D : Set G) := by
   have key : ∀ x ∈ X, ∀ d ∈ D, x * d * x⁻¹ ∈ D := by
@@ -64,12 +51,6 @@ theorem normalizer_le_normalizer_centralizerModCore (X : Subgroup G) :
   refine ⟨key s hs c, fun hc => ?_⟩
   have := key s⁻¹ (inv_mem hs) _ hc
   simpa [mul_assoc] using this
-
-theorem isSylowOf_of_le_of_le {S K K' : Subgroup G} (hS : IsSylowOf 2 S K) (hSK' : S ≤ K')
-    (hK'K : K' ≤ K) : IsSylowOf 2 S K' :=
-  ⟨hSK', hS.2.1, fun h2 => hS.2.2 (by
-    rw [← Subgroup.relIndex_mul_relIndex S K' K hSK' hK'K]
-    exact dvd_mul_of_dvd_left h2 _)⟩
 
 theorem pRank_conjugate (S : Subgroup G) (k : G) :
     pRank 2 ↥(conjugate S k) = pRank 2 ↥S :=

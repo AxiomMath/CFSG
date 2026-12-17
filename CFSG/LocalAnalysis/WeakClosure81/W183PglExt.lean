@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183PglGrp
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,10 +14,6 @@ abbrev W183PglVec : Type := Multiplicative (Fin 3 → ZMod 2)
 section Module
 
 variable {I : Type} [CommGroup I]
-
-private theorem w183Pgl_exists_axis_vec :
-    ∀ v : Fin 3 → ZMod 2, v ≠ 0 → ∃ f : Fin 3 → ZMod 2, f ≠ 0 ∧ f ⬝ᵥ v = 0 := by
-  decide +kernel
 
 private theorem w183Pgl_exists_dual_one :
     ∀ f : Fin 3 → ZMod 2, f ≠ 0 → ∃ w : Fin 3 → ZMod 2, f ⬝ᵥ w = 1 := by
@@ -294,7 +291,7 @@ theorem w183Pgl_exists_section (hI : ∀ x : I, x ^ 2 = 1) (σ : GL (Fin 3) (ZMo
         (t : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1 + vecMulVec v f ∧
           f ⬝ᵥ Multiplicative.toAdd (π i) = 1 := by
     intro v hv
-    obtain ⟨f, hf, hfv⟩ := w183Pgl_exists_axis_vec v hv
+    obtain ⟨f, hf, hfv⟩ := exists_flag_dual v hv
     obtain ⟨t, ht⟩ := w183Pgl_transvection_exists v f hfv
     obtain ⟨w, hw⟩ := w183Pgl_exists_dual_one f hf
     obtain ⟨i, hi⟩ := hπ (Multiplicative.ofAdd w)

@@ -31,23 +31,6 @@ private theorem uniFourRank_center_eq_bot {K : Type} [Field K] [Finite K] {f : �
   CFSG.StandardType.TableBUE.center_proj_eq_bot (K := K) (n := f) (d := 4) hK
     (by norm_num) (by simp)
 
-private theorem uniFourRank_conj_injective {G : Type} [Group G]
-    (h : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro x y hxy
-  have hz : x * y⁻¹ ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : MulAut.conj (x * y⁻¹) = 1 := by
-      rw [map_mul, map_inv, hxy, mul_inv_cancel]
-    have h2 : MulAut.conj (x * y⁻¹) g = g := by rw [h1]; rfl
-    rw [MulAut.conj_apply] at h2
-    have h3 : (x * y⁻¹) * g = g * (x * y⁻¹) := by
-      calc (x * y⁻¹) * g = (x * y⁻¹) * g * (x * y⁻¹)⁻¹ * (x * y⁻¹) := by group
-        _ = g * (x * y⁻¹) := by rw [h2]
-    exact h3.symm
-  rw [h, Subgroup.mem_bot] at hz
-  exact mul_inv_eq_one.mp hz
-
 private theorem uniFourRank_isElemAbelian_comap {G : Type} [Group G] {A : Subgroup (MulAut G)}
     {f : G →* MulAut G} (hf : Function.Injective f) (hA : IsElemAbelian 3 A) :
     IsElemAbelian 3 (A.comap f) := by
@@ -107,7 +90,7 @@ theorem uni_four_rank_of_dvd_sub_one {K : Type} [Field K] [Finite K] [CharP K 2]
       (f := f) rfl hf hK (hĀI a ha)
   have hcenter : Subgroup.center (PSUg 4 K (2 ^ f)) = ⊥ := uniFourRank_center_eq_bot hK
   have hinj : Function.Injective (MulAut.conj : PSUg 4 K (2 ^ f) →* MulAut (PSUg 4 K (2 ^ f))) :=
-    uniFourRank_conj_injective hcenter
+    conj_inj_of_center_bot hcenter
   let Esub : Subgroup (PSUg 4 K (2 ^ f)) :=
     Ā.comap (MulAut.conj : PSUg 4 K (2 ^ f) →* MulAut (PSUg 4 K (2 ^ f)))
   have hEmap : Esub.map (MulAut.conj : PSUg 4 K (2 ^ f) →* MulAut (PSUg 4 K (2 ^ f))) = Ā := by

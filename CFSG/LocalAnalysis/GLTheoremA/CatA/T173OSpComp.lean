@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenRed
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,7 +48,7 @@ theorem le_stdLayer_of_perfect {p : ℕ} (hℓ : 1 ≤ ℓ) (hp : p.Prime) (hp2 
     (x : ↥(StatedSp ℓ F)) (hx : x ^ p = 1) {X : Subgroup ↥(StatedSp ℓ F)}
     (hXc : X ≤ Subgroup.centralizer ({x} : Set ↥(StatedSp ℓ F))) (hXp : ⁅X, X⁆ = X) :
     X ≤ stdLayer x := by
-  have hfix := CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj x
+  have hfix := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x
   have h := perfectInLayer_conj_statedSp hℓ hp hp2 x hx X (by rwa [hfix]) hXp
   simpa [stdLayer, hfix] using h
 
@@ -317,7 +318,7 @@ theorem fixes_plane_of_perfect
       rw [Subgroup.coe_mul, spEnd_mul, mul_apply_eq_comp, hb', map_smul, ha']
       simp [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_comm]
   have hone : χ ⟨k, hk⟩ = 1 :=
-    CFSG.CGT.PushingUpLit.CGT6.perfect_map_eq_one χ hmul ⟨k, hk⟩
+    perfect_map_eq_one χ hmul ⟨k, hk⟩
   constructor
   · have h1 : (spEnd k (Pi.single (Sum.inl i) 1)) (Sum.inl i) = 1 := by
       have := congrArg (fun q : Fˣ × Fˣ => ((q.1 : Fˣ) : F)) hone

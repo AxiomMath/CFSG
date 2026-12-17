@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34Case2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,21 +18,6 @@ namespace S34
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 variable {δ δ' : Geo H M}
-
-omit [Finite G] in
-theorem c3_stab_le_normalizer_Cb (δ : Geo H M) :
-    stab δ ≤ Subgroup.normalizer (Cb δ : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn δ hg) x
-  have h2 := Subgroup.mem_normalizer_iff.mp
-    (normalizer_le_normalizer_centralizer _ (le_normalizer_oTwoRes _ hg)) x
-  constructor
-  · intro hx
-    exact ⟨h1.mp hx.1, h2.mp hx.2⟩
-  · intro hx
-    exact ⟨h1.mpr hx.1, h2.mpr hx.2⟩
 
 theorem c3_comm_le_Vn (hG : Glob H M S) (hp : PD δ δ') :
     ⁅Vn δ ⊓ Qv δ', Vn δ'⁆ ≤ Vn δ := by
@@ -63,7 +49,7 @@ theorem c3_rk_le (hG : Glob H M S) (hp : PD δ δ') (hZ : Zv δ' ≤ Vn δ) {y :
   have hys : y ∈ stab δ := (pd_Vn_le_stab hG hp).2 hy
   have h := secIdx_le_of_comm (V := Vn δ) (C := Cb δ) (A₀ := Vn δ ⊓ Qv δ') (Z := Zv δ')
     (y := y) (isElemAbelian_Vn' hG δ) (stab_le_normalizer_Vn δ hys)
-    (c3_stab_le_normalizer_Cb δ hys) (Cb_le_Vn δ) inf_le_left hZ (fun a ha =>
+    (stab_le_normalizer_Cb δ hys) (Cb_le_Vn δ) inf_le_left hZ (fun a ha =>
       comm_Vn_Qv_le hG hp.vδ' (Subgroup.commutator_mem_commutator hy ha.2))
   refine h.trans (Nat.mul_le_mul_left _ ?_)
   have hle : Zv δ ⊓ Zv δ' ≤ Zv δ' ⊓ Cb δ :=
@@ -74,7 +60,7 @@ theorem c3_relIndex_Qv_le_eight (hG : Glob H M S) {δ ν : Geo H M} (hδ : vtype
     (hν : ν ∈ nbrs δ) {K : Subgroup G} (hK : K ≤ stab δ) (hKe : IsElemAbelian 2 K) :
     (K ⊓ Qv ν).relIndex K ≤ 8 := by
   have hA := hG.amalg
-  have h4 : (K ⊓ Qv δ).relIndex K ≤ 4 := klein_le_four (quot_stab_five hA hδ) hK hKe
+  have h4 : (K ⊓ Qv δ).relIndex K ≤ 4 := relIndex_le_four_of_elemAbelian (quot_stab_five hA hδ) hK hKe
   have hνs : vtype ν = true := by
     have := vtype_ne_of_adj (show (graph (H ⊔ M) H M).Adj δ ν from hν)
     cases h : vtype ν
@@ -110,13 +96,13 @@ theorem c3_Zv_inf_le_two (hG : Glob H M S) (hirr : IrrSecSec) (_h15 : Hss15Sec)
   have hA := hG.amalg
   have hZA : Zv ν ≤ Vn δ := Zv_le_Vn_of_mem_nbrs hν
   have hKX : Zv ν ≤ stab δ' := hZA.trans (pd_Vn_le_stab hG hp).1
-  have hKe : IsElemAbelian 2 (Zv ν) := isElemAbelian_mono (isElemAbelian_Vn' hG δ) hZA
+  have hKe : IsElemAbelian 2 (Zv ν) := RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_Vn' hG δ) hZA
   have hrk : ∀ g ∈ Zv ν, rk δ' g ≤ 8 := by
     intro g hg
     have hgs : g ∈ stab δ' := hKX hg
     have h := secIdx_le_of_comm (V := Vn δ') (C := Cb δ') (A₀ := Vn δ' ⊓ Qv ν)
       (Z := ⊥) (y := g) (isElemAbelian_Vn' hG δ') (stab_le_normalizer_Vn δ' hgs)
-      (c3_stab_le_normalizer_Cb δ' hgs) (Cb_le_Vn δ') inf_le_left bot_le (fun a ha => by
+      (stab_le_normalizer_Cb δ' hgs) (Cb_le_Vn δ') inf_le_left bot_le (fun a ha => by
         have hc := Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA ν hg).2 a ha.2
         refine Subgroup.mem_bot.mpr ?_
         rw [← hc]
@@ -136,13 +122,6 @@ theorem c3_Zv_inf_le_two (hG : Glob H M S) (hirr : IrrSecSec) (_h15 : Hss15Sec)
   have h1 := NG.rk_gt hG hirr hng hp.vδ' (hKX hg) ⟨hgo, hgQ, Or.inl hsq⟩
   have h2 := hrk g hg
   omega
-
-theorem c3_relIndex_le_two_of_card {E K : Subgroup G} (hEK : E ≤ K)
-    (h : Nat.card K ≤ 2 * Nat.card E) : E.relIndex K ≤ 2 := by
-  have hm := Subgroup.relIndex_mul_card E K
-  rw [inf_eq_left.mpr hEK] at hm
-  have hpos : 0 < Nat.card E := Nat.card_pos
-  exact Nat.le_of_mul_le_mul_right (hm.le.trans h) hpos
 
 theorem c3_E_le_two (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H M)
     (hp : PD δ δ') :
@@ -167,7 +146,7 @@ theorem c3_E_le_two (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng :
   have hcomm : ⁅Zv ν, Subgroup.zpowers y⁆ = Zv δ := (aon_edge hG hp.vδ hν ⟨hyν, hyδ⟩).2 hyQ
   have hZνA : Zv ν ≤ Vn δ := Zv_le_Vn_of_mem_nbrs hν
   have hcard := card_comm_le (V := Zv ν) (A₀ := Zv ν ⊓ Qv δ') (Z := Zv δ ⊓ Zv δ') (y := y)
-    (isElemAbelian_mono (isElemAbelian_Vn' hG δ) hZνA) (stab_le_normalizer_Zv hA ν hyν)
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_Vn' hG δ) hZνA) (stab_le_normalizer_Zv hA ν hyν)
     inf_le_left (inf_le_left.trans (Zv_le_Zv_nbr hG hp.vδ hν)) (fun a ha => by
       refine ⟨?_, ?_⟩
       · have h1 := comm_Vn_Qv_le hG hp.vδ (Subgroup.commutator_mem_commutator (hZνA ha.1) hy.2)
@@ -179,8 +158,8 @@ theorem c3_E_le_two (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng :
   have h91 := c3_Zv_inf_le_two hG hirr h15 hng hp hν
   have hc : Nat.card (Zv δ) ≤ 2 * Nat.card ↥(Zv δ ⊓ Zv δ') :=
     hcard.trans (Nat.mul_le_mul_right _ h91)
-  refine ⟨c3_relIndex_le_two_of_card inf_le_left hc, ?_⟩
-  refine c3_relIndex_le_two_of_card inf_le_right ?_
+  refine ⟨relIndex_le_two_of_card inf_le_left hc, ?_⟩
+  refine relIndex_le_two_of_card inf_le_right ?_
   rw [← card_Zv_eq_of_vtype hG hp.vδ hp.vδ']
   exact hc
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MOS7
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.Quasithin.Vol2.Ch3E213MOS3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_inf_eq_and_hall {X : Type*} [Group X] {D T₀ V₀ : Subgroup X} 
     intro hle
     rw [Subgroup.relIndex_eq_one.mpr hle, one_mul, h2] at hmul
     omega
-  obtain ⟨v, hv, hvD⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨v, hv, hvD⟩ := not_le_iff_exists_mem_notMem.mp hnle
   refine ⟨w, hw, hw2, hall, v, hv, hvD, fun g hg => ?_⟩
   have hgv : g * v * g⁻¹ ∈ V₀ := (Subgroup.mem_normalizer_iff.mp (hVn hg) v).mp hv
   have hgvD : g * v * g⁻¹ ∉ D := fun h => hvD (by
@@ -169,7 +170,7 @@ theorem false_of_Pt_le (hF : L2Field F) {e : K ≃* L2 F} (N : L2Notation e)
     have htn : Subgroup.zpowers N.t ≤ Subgroup.normalizer (N.P : Set (MulAut K)) :=
       (Subgroup.zpowers_le).mpr (le_normalizer_P N N.t_mem)
     have hg' : g ∈ N.P ⊔ Subgroup.zpowers N.t := by rw [hPt]; exact hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := E2P.exists_mul_of_mem_sup_of_le_normalizer' htn hg'
+    obtain ⟨a, ha, b, hb, rfl⟩ := sixK_mem_sup_factor htn hg'
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have htc : Commute N.t w := by
       show N.t * w = w * N.t

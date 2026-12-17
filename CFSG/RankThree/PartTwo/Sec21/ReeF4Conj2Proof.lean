@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2ProofDesc
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2ProofSylow
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4ThreeLocalProofCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

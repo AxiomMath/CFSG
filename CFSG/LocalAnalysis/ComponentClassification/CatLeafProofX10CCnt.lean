@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CVal
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516PumpTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,23 +15,13 @@ open CFSG Subgroup CFSG.ComponentClassification.GSThmB
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have h := Pump516.mem_normalizer_sSup (S := {A, B}) (t := g) (by
-    intro K hK
-    rcases Set.mem_insert_iff.mp hK with rfl | hK
-    · exact hA
-    · rw [Set.mem_singleton_iff.mp hK]
-      exact hB)
-  rwa [sSup_pair] at h
-
 variable [Finite G]
 
 omit [Finite G] in
 theorem layer_le_normalizer_sup {A B : Subgroup G} (hA : layer G ≤ normalizer (A : Set G))
     (hB : layer G ≤ normalizer (B : Set G)) :
     layer G ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_sup (hA hg) (hB hg)
+  fun _ hg => mem_normalizer_sup' (hA hg) (hB hg)
 
 omit [Finite G] in
 theorem mem_normalizer_layer (g : G) : g ∈ normalizer ((layer G : Subgroup G) : Set G) := by
@@ -39,7 +31,7 @@ theorem mem_normalizer_layer (g : G) : g ∈ normalizer ((layer G : Subgroup G) 
 
 theorem not_mem_layer {t : G} {W : Subgroup G} (hW : IsComponent W)
     (hne : W.map (MulAut.conj t).toMonoidHom ≠ W) : t ∉ layer G := fun htE =>
-  hne (X10CV.map_conj_eq_of_mem_normalizer (Pump516.layer_le_normalizer hW htE))
+  hne (map_conj_eq_of_mem_normalizer' (LocalCores.layer_le_normalizer hW htE))
 
 theorem nu_le_card (p : ℕ) [Fact p.Prime] (X : Subgroup G) :
     padicValNat p (Nat.card X) ≤ padicValNat p (Nat.card G) :=
@@ -63,7 +55,7 @@ theorem nu_add_diag {t : G} (ht : t * t = 1) {W M X : Subgroup G}
   have hWX' : W ≤ normalizer (X' : Set G) :=
     (le_centralizer_iff.mp hX'W).trans (centralizer_le_normalizer _)
   have hW'X' : W' ≤ normalizer (X' : Set G) := fun g hg =>
-    mem_normalizer_sup (hWtX hg) (le_normalizer hg)
+    mem_normalizer_sup' (hWtX hg) (le_normalizer hg)
   have hMX' : M ≤ normalizer (X' : Set G) := hMW.trans (sup_le hWX' hW'X')
   have h1 := X10CV.nu_sup_add_nu_inf 2 hWX'
   have h2 := X10CV.nu_add_le 2 (A := W) (hMW.trans (sup_le_sup_left le_sup_right W)) hMX'
@@ -136,6 +128,6 @@ theorem isPGroup_center_of_isComponent (hO : pPrimeCore 2 G = ⊥) {L : Subgroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : pPrimeCore 2 L = ⊥ := by
     rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hL.2, hO, bot_subgroupOf]
-  exact ⟨h1, TBLit.center_isPGroup_two_of_pPrimeCore_eq_bot h1⟩
+  exact ⟨h1, Sol78.center_isPGroup_two h1⟩
 
 end CFSG.ComponentClassification.CatLeafProof.X10CC

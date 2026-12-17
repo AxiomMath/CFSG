@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DComp
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DSylow
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DCal
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -145,11 +146,6 @@ theorem phase1_comps (hK : GLAPComponent 3 X K) (hBX : B ≤ X) (hy : y ∈ B) :
 end A
 
 
-theorem coprime_card_core (p : ℕ) (X : Subgroup G) : Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p X)) := by
-  have := coprime_card_gLAPPrimeCore_aux p ↥X
-  unfold GLAPPrimeCoreOf
-  rwa [Subgroup.card_map_of_injective X.subtype_injective]
-
 theorem pgroup_inf_core_eq_bot {p : ℕ} [hp : Fact p.Prime] {R : Subgroup G} (X : Subgroup G)
     (hR : IsPGroup p ↥R) : R ⊓ GLAPPrimeCoreOf p X = ⊥ := by
   have hd := Subgroup.disjoint_of_coprime_natCard (H := R) (K := GLAPPrimeCoreOf p X) (by
@@ -182,13 +178,6 @@ end Q
 section Q2
 
 variable {X B K : Subgroup G} {y : G}
-
-theorem mem_normalizer_sup {A C : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at hA hC ⊢
-  have : GLBConj g (A ⊔ C) = GLBConj g A ⊔ GLBConj g C := by
-    unfold GLBConj; exact Subgroup.map_sup _ _ _
-  rw [this, hA, hC]
 
 theorem cj_inv_inf {R K : Subgroup G} (hy : y ∈ Subgroup.normalizer (R : Set G)) :
     cj y⁻¹ (R ⊓ K) = R ⊓ GLBConj y K := by
@@ -253,7 +242,7 @@ theorem phase1_sylow (hB : IsElemAbelian 3 B) (hBX : B ≤ X) (hK : GLAPComponen
     sup_le n31 n32
   have hK3n : GLBConj y (GLBConj y K) ≤
       Subgroup.normalizer ((K ⊔ GLBConj y K : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_sup (n13 hg) (n23 hg)
+    fun g hg => mem_normalizer_sup_of (n13 hg) (n23 hg)
   have hcomm12_3 : ∀ s ∈ (R ⊓ K) ⊔ (R ⊓ GLBConj y K), ∀ t ∈ R ⊓ GLBConj y (GLBConj y K),
       s * t = t * s := by
     intro s hs t ht

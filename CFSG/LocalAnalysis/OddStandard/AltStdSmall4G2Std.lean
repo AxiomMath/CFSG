@@ -366,7 +366,7 @@ variable {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ}
 theorem kap_mem_KA (c : Config G L Q n θ z) (h : LevelDatum θ c.hn8 z m A) (t : sylowT) :
     ModIso.kap θ c.hn8 (t : GL (Fin 3) (ZMod 2)) ∈ KA L z A :=
   Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨DU_le_normalizer c h (kap_mem_DU θ c.hn8 t),
-    L_le_centralizer_z c (ModIso.kap_mem_L θ c.hn8 _)⟩, mem_sup_left (ModIso.kap_mem_L θ c.hn8 _)⟩
+    L_le_centralizer_z c (ModIso.kap_mem_L θ c.hn8 _)⟩, Subgroup.mem_sup_left (ModIso.kap_mem_L θ c.hn8 _)⟩
 
 @[expose] noncomputable def kapN (c : Config G L Q n θ z) (h : LevelDatum θ c.hn8 z m A) :
     sylowT →* normalizer (A : Set G) :=

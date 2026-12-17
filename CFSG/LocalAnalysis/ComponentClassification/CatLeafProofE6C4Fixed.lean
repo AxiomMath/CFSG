@@ -82,7 +82,7 @@ theorem rootGenerated_recognition
       exact exists_e6_sp4 hp hp2 hK (commute_e6_sl2_two_four K))
   let e := MulEquiv.subgroupCongr (iSup_e6C4Rho_range_eq hK2)
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
 
 theorem oddLieCentralQuotient_rootGenerated

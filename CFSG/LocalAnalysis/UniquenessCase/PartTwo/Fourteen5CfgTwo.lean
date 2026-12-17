@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen5CfgComp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -11,19 +12,14 @@ open CFSG.ComponentClassification (Layer.subgroup)
 
 variable {K : Type} [Group K] [Finite K]
 
-theorem le_centralizer_of_isComponentOf {J J' : Subgroup K} (hJ : IsComponentOf J ⊤)
-    (hJ' : IsComponentOf J' ⊤) (hne : J ≠ J') : J' ≤ centralizer (J : Set K) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.ComponentClassification.LocalComponents.commute_of_ne J' J hJ' hJ hne.symm)
-
 omit [Finite K] in
 theorem map_conj_eq_or_swap {J₁ J₂ : Subgroup K} (hJ₁ : IsComponentOf J₁ ⊤)
     (hJ₂ : IsComponentOf J₂ ⊤) (hne : J₁ ≠ J₂)
     (hJu : ∀ J' : Subgroup K, IsComponentOf J' ⊤ → J' = J₁ ∨ J' = J₂) (k : K) :
     (J₁.map (MulAut.conj k).toMonoidHom = J₁ ∧ J₂.map (MulAut.conj k).toMonoidHom = J₂) ∨
       (J₁.map (MulAut.conj k).toMonoidHom = J₂ ∧ J₂.map (MulAut.conj k).toMonoidHom = J₁) := by
-  have h₁ := isComponentOf_map_conj hJ₁ k
-  have h₂ := isComponentOf_map_conj hJ₂ k
+  have h₁ := RankThreeUC.S15.isComponentOf_conj_aux hJ₁ k
+  have h₂ := RankThreeUC.S15.isComponentOf_conj_aux hJ₂ k
   have hdistinct : J₁.map (MulAut.conj k).toMonoidHom ≠ J₂.map (MulAut.conj k).toMonoidHom :=
     fun h => hne (Subgroup.map_injective (f := (MulAut.conj k).toMonoidHom)
       (MulAut.conj k).injective h)
@@ -160,22 +156,22 @@ theorem false_of_inf_eq (c : Cfg145 M X₁ X₂ P) {J₁ J₂ : Subgroup K} (hJ�
   · have hX₁J₁ : X₁ ≤ J₁ := hZ₁ ▸ inf_le_right
     have hX₂J₂ : X₂ ≤ J₂ := hZ₂ ▸ inf_le_right
     have hJ₂M : J₂ ≤ M :=
-      (le_centralizer_of_isComponentOf hJ₁ hJ₂ hne).trans
+      (GLTheoremB.MovingAround.Claims139.le_centralizer_of_ne_comp hJ₁ hJ₂ hne).trans
         ((Subgroup.centralizer_le (fun x hx => hX₁J₁ hx)).trans
           ((Subgroup.centralizer_le_normalizer (X₁ : Set K)).trans c.normalizer_left_le))
     have hJ₁M : J₁ ≤ M :=
-      (le_centralizer_of_isComponentOf hJ₂ hJ₁ hne.symm).trans
+      (GLTheoremB.MovingAround.Claims139.le_centralizer_of_ne_comp hJ₂ hJ₁ hne.symm).trans
         ((Subgroup.centralizer_le (fun x hx => hX₂J₂ hx)).trans
           ((Subgroup.centralizer_le_normalizer (X₂ : Set K)).trans c.normalizer_right_le))
     exact false_of_sup_le c hJ₁ hJ₂ hne hJu hJ₁M hJ₂M
   · have hX₂J₁ : X₂ ≤ J₁ := hZ₁ ▸ inf_le_right
     have hX₁J₂ : X₁ ≤ J₂ := hZ₂ ▸ inf_le_right
     have hJ₂M : J₂ ≤ M :=
-      (le_centralizer_of_isComponentOf hJ₁ hJ₂ hne).trans
+      (GLTheoremB.MovingAround.Claims139.le_centralizer_of_ne_comp hJ₁ hJ₂ hne).trans
         ((Subgroup.centralizer_le (fun x hx => hX₂J₁ hx)).trans
           ((Subgroup.centralizer_le_normalizer (X₂ : Set K)).trans c.normalizer_right_le))
     have hJ₁M : J₁ ≤ M :=
-      (le_centralizer_of_isComponentOf hJ₂ hJ₁ hne.symm).trans
+      (GLTheoremB.MovingAround.Claims139.le_centralizer_of_ne_comp hJ₂ hJ₁ hne.symm).trans
         ((Subgroup.centralizer_le (fun x hx => hX₁J₂ hx)).trans
           ((Subgroup.centralizer_le_normalizer (X₁ : Set K)).trans c.normalizer_left_le))
     exact false_of_sup_le c hJ₁ hJ₂ hne hJu hJ₁M hJ₂M

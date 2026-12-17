@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HallQ8Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -193,14 +196,6 @@ theorem sq_cz_mem_K (h : Q8Cfg D c) {x : G} (hx : x ∈ D) (hx2 : x * x = cz c) 
   exact cz_ne_one' h (hx2.symm.trans (refl_data h hx hK).1)
 
 omit [Finite G] in
-theorem le_normalizer_of_norm {w : G} (hD : ∀ d ∈ D, d * w * d⁻¹ ∈ zpowers w) :
-    D ≤ normalizer (zpowers w : Set G) := by
-  refine le_normalizer_of_forall fun p hp v hv => ?_
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hv
-  rw [← conj_zpow]
-  exact zpow_mem (hD p hp) i
-
-omit [Finite G] in
 theorem zpowers_cjS_cy {g w : G} (hg : g⁻¹ * cy c * g = w) :
     cjS (zpowers (cy c)) g = zpowers w := by
   rw [cjS, MonoidHom.map_zpowers]
@@ -218,7 +213,7 @@ theorem c2 (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hDS : D �
   have hcj := zpowers_cjS_cy hg
   have hDN : D ≤ normalizer ((cjS (zpowers (cy c)) g : Subgroup G) : Set G) := by
     rw [hcj]
-    exact le_normalizer_of_norm hnorm
+    exact le_normalizer_zpowers hnorm
   have := lemmaW h hS hDS hVD hSV hDN
   rw [hcj] at this
   exact this (mem_zpowers w)
@@ -244,14 +239,14 @@ theorem cc (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hDS : D �
       normalizer ((cjS (zpowers (cy c)) k : Subgroup G) : Set G) := by
     rw [hcj]
     refine sup_le ?_ Subgroup.le_normalizer
-    refine le_normalizer_of_forall fun p hp v hv => ?_
+    refine le_normalizer_of_conj fun p hp v hv => ?_
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hp
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
     have : Commute (q ^ i) (w ^ j) := (hqc.zpow_left i).zpow_right j
     rw [this.eq, mul_inv_cancel_right]
     exact zpow_mem (mem_zpowers w) j
   obtain ⟨t, htV, hRt⟩ := exists_conj_sylow hS hSV k hR2 hRN
-  have hqS : t * q * t⁻¹ ∈ S := mem_cjS.mp (hRt (mem_sup_left (mem_zpowers q)))
+  have hqS : t * q * t⁻¹ ∈ S := mem_cjS.mp (hRt (Subgroup.mem_sup_left (mem_zpowers q)))
   have hwV : t * w * t⁻¹ ∈ zpowers (cy c) := by
     have : w ∈ cjS (zpowers (cy c)) k := by
       rw [hcj]

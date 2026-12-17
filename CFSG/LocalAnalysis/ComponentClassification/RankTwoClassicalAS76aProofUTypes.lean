@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUCommute
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUBlocks
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,14 +19,6 @@ open scoped MatrixGroups commutatorElement
 section SUTwo
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
-
-theorem nonempty_SL2_equiv_statedSU_two (hK : Nat.card K = (2 ^ f) ^ 2) :
-    Nonempty (SL(2, CFSG.LieType.Steinberg.fixedSubfield K 2 f) ≃* StatedSU 2 (2 ^ f) K) := by
-  obtain ⟨ζ, hζ0, hζ⟩ := CFSG.LieType.BorelTits.exists_unitaryInvolution_eq_neg hK
-  obtain ⟨P, hP⟩ := CFSG.LieType.Universal.Unitary.exists_wittMatrix hK 2
-  exact ⟨((CFSG.LieType.Steinberg.hypEquiv hζ0 hζ).trans
-    (CFSG.LieType.Universal.Unitary.conjEquiv P hP)).trans
-      (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK 2))⟩
 
 theorem exists_finset_fixedSubfield (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
     ∃ s : Finset (CFSG.LieType.Steinberg.fixedSubfield K 2 f), s.card = 4 := by
@@ -49,36 +46,30 @@ theorem exists_norm_one_ne_one (hK : Nat.card K = (2 ^ f) ^ 2) :
 
 theorem commutator_statedSU_two (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
     commutator (StatedSU 2 (2 ^ f) K) = ⊤ := by
-  obtain ⟨e⟩ := nonempty_SL2_equiv_statedSU_two hK
+  obtain ⟨e⟩ := OddTranspositions.PartFour.nonempty_mulEquiv_statedSU_two hK
   have : Group.IsPerfect SL(2, CFSG.LieType.Steinberg.fixedSubfield K 2 f) :=
     CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_fixedSubfield hK hf)
   exact (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective).commutator_eq_top
-
-theorem ne_three_two_of_two_le {k : ℕ} (hf : 2 ≤ f) : (k, 2 ^ f) ≠ (3, 2) := by
-  intro h
-  have h2 : 2 ^ f = 2 := (Prod.mk.inj h).2
-  have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
 
 theorem commutator_statedSU (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) {k : ℕ} (hk : 2 ≤ k) :
     commutator (StatedSU k (2 ^ f) K) = ⊤ := by
   rcases (show k = 2 ∨ 3 ≤ k by omega) with rfl | hk3
   · exact commutator_statedSU_two hK hf
   · exact (CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hK hk3
-      (ne_three_two_of_two_le hf)).commutator_eq_top
+      (pair_ne hf)).commutator_eq_top
 
 theorem isQuasisimple_statedSU_of_two_le (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) {k : ℕ}
     (hk : 2 ≤ k) : CFSG.IsQuasisimple (StatedSU k (2 ^ f) K) := by
   rcases (show k = 2 ∨ 3 ≤ k by omega) with rfl | hk3
-  · obtain ⟨e⟩ := nonempty_SL2_equiv_statedSU_two hK
+  · obtain ⟨e⟩ := OddTranspositions.PartFour.nonempty_mulEquiv_statedSU_two hK
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e
       (isQuasisimple_SL le_rfl (exists_finset_fixedSubfield hK hf))
   · exact (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hK hk3
-      (ne_three_two_of_two_le hf)).1
+      (pair_ne hf)).1
 
 theorem center_statedSU_two_eq_bot (hK : Nat.card K = (2 ^ f) ^ 2) :
     center (StatedSU 2 (2 ^ f) K) = ⊥ := by
-  obtain ⟨e⟩ := nonempty_SL2_equiv_statedSU_two hK
+  obtain ⟨e⟩ := OddTranspositions.PartFour.nonempty_mulEquiv_statedSU_two hK
   have := charP_fixedSubfield hK
   rw [← Subgroup.map_center_eq e, center_SL2_eq_bot', Subgroup.map_bot]
 
@@ -88,7 +79,7 @@ theorem odd_card_center_statedSU (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) 
   · rw [center_statedSU_two_eq_bot hK, Subgroup.card_bot]
     exact odd_one
   · rw [(CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hK hk3
-      (ne_three_two_of_two_le hf)).2,
+      (pair_ne hf)).2,
       (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (by omega)).2.2]
     have hodd : Odd (2 ^ f + 1) := (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
     exact Odd.of_dvd_nat hodd (Nat.gcd_dvd_right _ _)
@@ -127,11 +118,6 @@ end Bar
 section Centralizer
 
 variable {K : Type} [Field K] [CharP K 2] {k f : ℕ}
-
-omit [CharP K 2] in
-theorem unitaryFieldData_of_card (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
-    UnitaryFieldData 2 f K :=
-  ⟨Nat.prime_two, hf, by rw [hK, ← pow_mul, mul_comm]⟩
 
 theorem commute_of_uProj_commute {n : ℕ} (hn : 1 ≤ n) {g x : StatedSU n (2 ^ f) K}
     (hx : x * x = 1) (h : uProj K n f g * uProj K n f x = uProj K n f x * uProj K n f g) :

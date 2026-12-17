@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClLift
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,12 +26,12 @@ theorem ggNotExcThree_gl {D : Type} [Field D] [Finite D] [CharP D 2] {m : ℕ}
       (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hg.1 hg.2)
     obtain ⟨k, hk⟩ := hder
     have hXM : X ≤ M :=
-      ClNonsplit.le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hXq) le_top hk
+      ClNonsplit.le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hXq) le_top hk
     have hMX : M ≤ X := by
-      rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hq, hX,
+      rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq, hX,
         SpecialLinearGroup.range_toGL_eq_ker_det]
       exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
-    obtain ⟨a, ha1, ha⟩ := exists_card_eq_two_pow D
+    obtain ⟨a, ha1, ha⟩ := spHomTriv_card D
     rw [le_antisymm hMX hXM, hX, ggCQ_range_toGL (by omega), ha]
     exact ggAKFG_ordSL_good hg.1 ha1
   · exfalso
@@ -52,7 +53,7 @@ theorem ggNotExcThree_alt {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
   · subst hd
     exfalso
     have : Subsingleton (GL (Fin 0) D) := ⟨fun a b => Units.ext (Subsingleton.elim _ _)⟩
-    obtain ⟨a, b, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     exact hab (Subsingleton.elim _ _)
   have : NeZero d := ⟨hd.ne'⟩
   obtain ⟨H, hH⟩ := hT.exists_gram_id h1
@@ -77,9 +78,9 @@ theorem ggNotExcThree_alt {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
       (by omega) (Or.inl hD))
   obtain ⟨k, hk⟩ := hder
   have hUM : matUnitary hT ≤ M :=
-    ClNonsplit.le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hqU) le_rfl hk
+    ClNonsplit.le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqU) le_rfl hk
   have hMeq : M = matUnitary hT := le_antisymm hMle hUM
-  obtain ⟨a, -, ha⟩ := exists_card_eq_two_pow D
+  obtain ⟨a, -, ha⟩ := spHomTriv_card D
   have ha2 : 2 ≤ a := by
     by_contra hlt
     have h3 : 2 ^ a ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -180,10 +181,10 @@ theorem ggNotExcThree_herm {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eSU.symm hqX
   obtain ⟨k, hk⟩ := hder
   have hXM : gramSU hE G ≤ M :=
-    ClNonsplit.le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hXq) hSU hk
+    ClNonsplit.le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hXq) hSU hk
   have hMX : M ≤ gramSU hE G := by
     intro x hx
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hq] at hx
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq] at hx
     have hx' : x ∈ ⁅matUnitary hT, matUnitary hT⁆ := Subgroup.commutator_mono hMle hMle hx
     have hxU : x ∈ matUnitary hT := Subgroup.commutator_le_self _ hx'
     have hxdet : x ∈ (Matrix.GeneralLinearGroup.det : GL (Fin d) D →* Dˣ).ker :=

@@ -237,7 +237,7 @@ theorem card_le_two_of_isSmallGroup152 {X : Type*} [Group X] (hX : IsSmallGroup1
     norm_num
   · have hc20 : Nat.card X = 20 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_sz_zero_eq_twenty
+      exact CFSG.Quasithin.card_sz_zero
     have : Finite X := Nat.finite_of_card_ne_zero (by rw [hc20]; norm_num)
     refine card_le_two_of_card_twenty hc20 ?_ hE hE2
     intro N hN hNp

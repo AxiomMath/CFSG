@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroReflShape
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLLabel
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -182,18 +184,9 @@ private theorem czHForm_target {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
     fin_cases k <;> simp
   exact ⟨r4, h4mem, fun v => by rw [h4, hw4eq]⟩
 
-private lemma zmod_half_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p)⁻¹ * 2 = 1 :=
-  inv_mul_cancel₀ (zmod_two_ne_zero hp2)
-
-private lemma zmod_half_four {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p)⁻¹ * 4 = 2 := by
-  rw [show (4 : ZMod p) = 2 * 2 by ring, ← mul_assoc, inv_mul_cancel₀ (zmod_two_ne_zero hp2),
-    one_mul]
-
 private lemma zmod_half_sum_four {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     (2 : ZMod p)⁻¹ * (1 + 1 + 1 + 1) = 2 := by
-  rw [show (1 : ZMod p) + 1 + 1 + 1 = 4 by ring, zmod_half_four hp2]
+  rw [show (1 : ZMod p) + 1 + 1 + 1 = 4 by ring, two_inv_mul_four hp2]
 
 private def czHvec (p : ℕ) [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (e : Fin 4 → V) : Fin 4 → V :=
@@ -220,7 +213,7 @@ private theorem czHvec_alpha_pair {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
   have hd' : ∀ a b, φ a (e b) = if a = b then 1 else 0 := hd
   intro i j
   fin_cases i <;> fin_cases j <;>
-    simp [czAlpha, czHvec, hd', CartanMatrix.F₄, zmod_half_two hp2, zmod_half_sum_four hp2] <;>
+    simp [czAlpha, czHvec, hd', CartanMatrix.F₄, inv_two_mul_two hp2, zmod_half_sum_four hp2] <;>
     ring
 
 private theorem czHForm_czW3_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -486,7 +479,7 @@ private theorem ggCZ_weyl_closure (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)
     rw [h1, map_one]
     exact one_ne_zero
   have hind : LinearIndependent (ZMod p) (czHvec p e) :=
-    linearIndependent_of_det_ne_zero (czHvec p e) (czAlpha p φ) hdet
+    alg_linearIndependent_of_det_ne_zero (czHvec p e) (czAlpha p φ) hdet
   have hM : GGIsWeylMatrix (CoxeterMatrix.F₄) := by
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 4), ?_⟩))))
     exact (CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)).symm

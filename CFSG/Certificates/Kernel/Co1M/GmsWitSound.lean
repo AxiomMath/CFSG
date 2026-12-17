@@ -23,6 +23,10 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.F2WordSound
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -30,25 +34,16 @@ namespace CFSG.KC.GmsPath
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1M CFSG.KC.Co1F2
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
-
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
 theorem l1K_true (Q : Nat) (O : Nat → Bool) (w : Nat) :
     l1K Q O w = true ↔ w ≠ 0 ∧ qK Q w = false ∧ O w = false := by
   unfold l1K
-  rw [andB_eq, andB_eq, notB_eq, notB_eq, notB_eq, beq_dec]
+  rw [andB_eq, andB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, cen_beq]
   simp
 
 theorem l3K_true (Q : Nat) (O : Nat → Bool) (w : Nat) :
     l3K Q O w = true ↔ w ≠ 0 ∧ qK Q w = false ∧ O w = true := by
   unfold l3K
-  rw [andB_eq, andB_eq, notB_eq, notB_eq, beq_dec]
+  rw [andB_eq, andB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, cen_beq]
   simp
 
 theorem applyK_eq (Ms path : List Nat) (v : Nat) :
@@ -110,8 +105,8 @@ theorem dual_spec {CM DM : Nat} {GS : List Nat} (h : dualK CM DM GS = true)
     (hlen : 16 ≤ GS.length) {x : Nat} (hx : x < 2 ^ 24) (hor : ∀ g ∈ GS, parF (x &&& g) = false) :
     vmF 24 DM x >>> 16 < 256 ∧ Xc CM (vmF 24 DM x >>> 16) = x := by
   unfold dualK at h
-  simp only [allN_iff, andB_eq, Bool.and_eq_true, Nat.beq_eq, pw2_eq, beqB_eq, beq_iff_eq,
-    land_eq] at h
+  simp only [allN_iff, andB_eq, Bool.and_eq_true, Nat.beq_eq, KS.SporSch.PF2.pw2_eq, beqB_eq, beq_iff_eq,
+    CFSG.raw_land] at h
   have hinv : ∀ z < 2 ^ 24, vmF 24 CM (vmF 24 DM z) = z :=
     addN_agree (f := fun z => vmF 24 CM (vmF 24 DM z)) (g := id)
       (fun a b => by simp only [vmF_xor]) (fun _ _ => rfl) (fun i hi => (h i hi).1)
@@ -122,10 +117,10 @@ theorem dual_spec {CM DM : Nat} {GS : List Nat} (h : dualK CM DM GS = true)
       (fun a b => by simp only [Nat.and_xor_distrib_right, parF_xor])
       (fun i hi => by
         have := (h i hi).2.2 k hk
-        rw [bit_eq] at this
+        rw [F2W.bit_eq] at this
         exact this)
   have hy : vmF 24 DM x < 16777216 := by
-    have := vmF_lt 24 DM x
+    have := KS.SporSch.PF2.vmF_lt 24 DM x
     simpa using this
   have hlow : ∀ k < 16, (vmF 24 DM x).testBit k = false := fun k hk => by
     rw [hbit k hk x hx]
@@ -173,15 +168,15 @@ theorem pair_spec {M2 M4 SH : Nat} (hS : shiftK M4 SH = true) (h : pairK M2 M4 S
   unfold pairK at h
   rw [allN_iff] at h
   have ka := h a ha
-  rw [orB_eq, notB_eq, h1, Bool.not_true, Bool.false_or, allN_iff] at ka
+  rw [HeAutK.oB_eq, O8.PA.ctNotB_eq, h1, Bool.not_true, Bool.false_or, allN_iff] at ka
   have kb := ka b hb
   have h3' : bit M2 (Nat.xor a b) = true := h3
-  rw [orB_eq, orB_eq, notB_eq, notB_eq, h2, h3', Bool.not_true, Bool.false_or, Bool.false_or,
+  rw [HeAutK.oB_eq, HeAutK.oB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, h2, h3', Bool.not_true, Bool.false_or, Bool.false_or,
     Nat.beq_eq] at kb
   have kt := congrArg (fun x => Nat.testBit x g) kb
   simp only [Nat.zero_testBit] at kt
   change (M4 &&& (shK SH a &&& (shK SH b &&& shK SH (a ^^^ b)))).testBit g = false at kt
-  rw [Nat.testBit_and, Nat.testBit_and, Nat.testBit_and, ← bit_eq, ← bit_eq, ← bit_eq, ← bit_eq,
+  rw [Nat.testBit_and, Nat.testBit_and, Nat.testBit_and, ← F2W.bit_eq, ← F2W.bit_eq, ← F2W.bit_eq, ← F2W.bit_eq,
     hs a ha, hs b hb, hs _ hab, ← Nat.xor_assoc, h4, h5, h6, h7] at kt
   exact Bool.noConfusion kt
 

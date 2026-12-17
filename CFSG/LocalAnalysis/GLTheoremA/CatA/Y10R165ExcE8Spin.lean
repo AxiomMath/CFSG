@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Four
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8TwoLow
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

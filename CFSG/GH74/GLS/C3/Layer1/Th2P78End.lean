@@ -10,6 +10,9 @@ public import CFSG.GH74.GLS.Balance.CompSwap
 public import CFSG.GroupTheory.CentralizerSup
 public import CFSG.GroupTheory.InvolutionPow
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -77,7 +80,7 @@ theorem pRank_le_pRank_mulAut_kBar {H K : Subgroup G} (hH : IsPGroup 2 ↥H)
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) (hcen : CenterlessBar K)
     (hZ : (Subgroup.center ↥H).map H.subtype ≤ K) :
     pRank 2 ↥H ≤ pRank 2 (MulAut (kBar K)) := by
-  exact CFSG.RankThree.PartOne.Quotient36.pRank_le_of_injective' one_lt_two _
+  exact ComponentClassification.FooteLit.pRank_le_pRank_of_injective one_lt_two _
     (barAct_comp_inclusion_injective hH hHK hcen hZ)
 
 theorem false_of_pRank_four_of_pRank_mulAut_le_three {H K F : Subgroup G}
@@ -110,25 +113,6 @@ theorem false_of_pRank_four_of_A7 {H K F : Subgroup G} (hH : IsPGroup 2 ↥H)
 
 
 variable {X : Type} [Group X]
-
-theorem inf_components_eq_bot_of_ne [Finite X] {J K : Subgroup X}
-    (hJ : IsComponent J) (hK : IsComponent K) (hne : J ≠ K)
-    (hZJ : Subgroup.center J = ⊥) : J ⊓ K = ⊥ := by
-  have hcomm : ⁅J, K⁆ = ⊥ :=
-    (CFSG.LocalCores.distinct_components_commute hJ hK).resolve_left hne
-  have hKcent : K ≤ Subgroup.centralizer (J : Set X) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp (by rwa [Subgroup.commutator_comm] at hcomm)
-  refine eq_bot_iff.2 fun x hx => ?_
-  obtain ⟨hxJ, hxK⟩ := Subgroup.mem_inf.mp hx
-  have hxcent : x ∈ Subgroup.centralizer (J : Set X) := hKcent hxK
-  have hxZ : (⟨x, hxJ⟩ : ↥J) ∈ Subgroup.center ↥J := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    change (y : X) * x = x * (y : X)
-    exact Subgroup.mem_centralizer_iff.mp hxcent (y : X) y.2
-  rw [hZJ, Subgroup.mem_bot] at hxZ
-  exact Subtype.ext_iff.mp hxZ
 
 section Support
 
@@ -394,12 +378,12 @@ theorem le_normalizer_of_isComponent_of_four_le_card_commutator
       have hcomp : J.map (MulAut.conj ((g : X) * f)).toMonoidHom =
           (J.map (MulAut.conj (g : X)).toMonoidHom).map (MulAut.conj f).toMonoidHom := by
         rw [hFcomm (g : X) g.2 f hfF]
-        exact (CFSG.GroupTheory.map_conj_map_conj f (g : X) J).symm
+        exact (ct2_map_map f (g : X) J).symm
       change J.map (MulAut.conj ((g : X) * f)).toMonoidHom = J
       rw [hcomp, hgK, hKdef]
       calc (J.map (MulAut.conj f).toMonoidHom).map (MulAut.conj f).toMonoidHom
           = J.map (MulAut.conj (f * f)).toMonoidHom :=
-            CFSG.GroupTheory.map_conj_map_conj f f J
+            ct2_map_map f f J
         _ = J := by
           rw [hf2]
           ext x
@@ -593,7 +577,7 @@ theorem le_normalizer_of_isPCompIn_of_four_le_card_commutator
     rw [Subgroup.mem_bot]
     exact hcen z fun w => (Subgroup.mem_center_iff.mp hz w).symm
   have hZJb : Subgroup.center (J'.map π) = ⊥ := by
-    obtain ⟨e0⟩ := CFSG.OddStandard.Solomon75.nonempty_quotPPrimeCore_equiv
+    obtain ⟨e0⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr
       (Subgroup.subgroupOfEquivOfLe hJ.1)
     let e1 := CFSG.ComponentClassification.CatalogueBHeldSmallCore.subnormalCoreQuotientEquivImage
       2 J' hsub
@@ -613,8 +597,8 @@ theorem le_normalizer_of_isPCompIn_of_four_le_card_commutator
     have : IsElementaryAbelian 2 F' := hFel'
     exact IsElementaryAbelian.map (p := 2) π
   have hb0F0 : b0 ∈ Subgroup.normalizer (F0 : Set Q) := by
-    have h := CFSG.GroupTheory.map_subgroupOf_le_normalizer
-      (M := H0) (B := Subgroup.zpowers b) (X := F) π (Subgroup.zpowers_le.mpr hbF)
+    have h := Quasithin.J4L4.map_le_normalizer_map
+      (H := H0) (P := Subgroup.zpowers b) (B := F) π (Subgroup.zpowers_le.mpr hbF)
     exact h (Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers b)))
   have hb'H0 : b ∈ H0 := hJ.1 hbJ
   have hzpow : (Subgroup.zpowers b).subgroupOf H0 = Subgroup.zpowers b' := by
@@ -729,7 +713,7 @@ theorem center_sup_zpowers_eq_centralizer {F : Subgroup G} {b : G}
     obtain ⟨hxZ, hxC⟩ := Subgroup.mem_inf.mp hx
     rw [Subgroup.mem_zpowers_iff] at hxZ
     obtain ⟨k, rfl⟩ := hxZ
-    rcases CFSG.GroupTheory.zpow_eq_one_or_self_of_mul_self_eq_one hb2sq k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hb2sq k with h | h
     · rw [Subgroup.mem_bot, h]
     · exfalso
       exact absurd (h ▸ hxC) hb_not_cent

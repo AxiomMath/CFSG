@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section162Basic
 public import CFSG.GH74.Uniqueness.Bender.Commuting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem BenderSub.mk_mem_rootCenter
     QuotientGroup.mk' (center ↥F) ⟨w, hwF⟩ ∈ Bender.rootCenter (T : Subgroup (↥F ⧸ center ↥F)) ∧
       QuotientGroup.mk' (center ↥F) ⟨w, hwF⟩ ≠ 1 := by
   obtain ⟨t, hc⟩ := hB.bender.exists_benderCore T
-  have hodd := A2.odd_card_center_of_benderSub hB
+  have hodd := Cor166.benderSub_odd_card_center hB
   have hw2 : orderOf (⟨w, hwF⟩ : ↥F) = 2 := by
     rw [Subgroup.orderOf_mk]
     exact S.invariant.1 w hwZ
@@ -47,7 +49,7 @@ theorem BenderSub.exists_mem_of_mem_rootCenter
   have hgM : (g : X) ∈ M :=
     (A2.mk_mem_normalizer_iff S hB hT g).mp (Bender.le_borel _ (Bender.rootCenter_le _ hx))
   set k := Nat.card (center ↥F) with hk
-  have hodd : Odd k := A2.odd_card_center_of_benderSub hB
+  have hodd : Odd k := Cor166.benderSub_odd_card_center hB
   have hxx : QuotientGroup.mk' (center ↥F) g * QuotientGroup.mk' (center ↥F) g = 1 :=
     hc.center_sq _ hx
   have hpow : QuotientGroup.mk' (center ↥F) (g ^ k) = QuotientGroup.mk' (center ↥F) g := by
@@ -81,7 +83,7 @@ theorem ZDSetup.lemma162_unitary
       ∀ v : MulAut ↥F, v * v = 1 → (∀ x : ↥F, (x : X) = z ∨ (x : X) = t → v x = x) →
         ∀ x : ↥F, (x : X) ∈ fZero Z M F t → v x = x := by
   set π := QuotientGroup.mk' (center ↥F) with hπ
-  have hodd := A2.odd_card_center_of_benderSub hB
+  have hodd := Cor166.benderSub_odd_card_center hB
   obtain ⟨T, hT⟩ := hB.borel
   have hK := hB.bender
   have hn2 : 2 ≤ n := hK.two_le.2
@@ -103,8 +105,8 @@ theorem ZDSetup.lemma162_unitary
     apply le_antisymm
     · have hle : F₀ ≤ (Lb.comap π).map F.subtype := by
         refine fZero_le_of (fun w hwZ hwM hwF => ⟨⟨w, hwF⟩, ?_, rfl⟩) ⟨t', ?_, rfl⟩
-        · exact mem_sup_left (hB.mk_mem_rootCenter S hT hwZ hwM hwF).1
-        · exact mem_sup_right (mem_zpowers _)
+        · exact Subgroup.mem_sup_left (hB.mk_mem_rootCenter S hT hwZ hwM hwF).1
+        · exact Subgroup.mem_sup_right (mem_zpowers _)
       rintro _ ⟨x, rfl⟩
       obtain ⟨y, hy, hyx⟩ := hle x.2
       have hyx' : y = Subgroup.inclusion hF₀F x := Subtype.ext hyx
@@ -164,13 +166,13 @@ theorem ZDSetup.lemma162_unitary
       have hdcart : π d' ∈ Bender.cartan (T : Subgroup (↥F ⧸ center ↥F)) (π t') := by
         refine mem_inf.mpr ⟨(A2.mk_mem_normalizer_iff S hB hT d').mpr hdM, ?_⟩
         rw [Bender.mem_conjugate_iff_mul_inv]
-        have h1 : t * d * t⁻¹ ∈ M := mem_conjugate_iff.mp hdMt
+        have h1 : t * d * t⁻¹ ∈ M := Bender.mem_conjugate_iff_mul_inv.mp hdMt
         have h2 : π (t' * d' * t'⁻¹) ∈ Bender.borel (T : Subgroup (↥F ⧸ center ↥F)) :=
           (A2.mk_mem_normalizer_iff S hB hT (t' * d' * t'⁻¹)).mpr h1
         rwa [map_mul, map_mul, map_inv] at h2
       have hwLb : π w' ∈ Lb := by
         rw [← hL3]
-        apply mem_sup_right
+        apply Subgroup.mem_sup_right
         have h1 : π w' = ⁅π t', π d'⁆ := map_commutatorElement π t' d'
         rw [h1, Subgroup.commutator_comm]
         exact Subgroup.commutator_mem_commutator (mem_zpowers _) hdcart
@@ -217,7 +219,7 @@ theorem ZDSetup.lemma162_unitary
         have h1 := congrArg (Subgroup.inclusion hF₀F) hg₀
         rw [hincl, map_one] at h1
         exact inv_eq_one.mp h1
-      have hc1 : c = 1 := eq_one_of_mem_of_sq_eq_one hodd hcZ hcc1
+      have hc1 : c = 1 := eq_one_of_mul_self_of_odd hodd hcZ hcc1
       have hwf : w' = f' := by rw [hw'eq, hc1, mul_one]
       have hmem : (w' : X) ∈ F₀ := by
         rw [hwf]

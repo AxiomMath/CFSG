@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 import CFSG.Adapters.LinearCatalogStated
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.U33Proved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -114,26 +118,6 @@ theorem false_of_A6_U33_aux_star {X : Type} [Group X] [Finite X] {T : Subgroup X
     rw [hcen, Subgroup.mem_bot] at hz
     exact hz1 (Subtype.ext hz)
 
-theorem false_of_A6_U33_aux_inf_center {X : Type} [Group X] [Finite X] {T U : Subgroup X}
-    (hT : IsPGroup 2 T) (hUT : U ≤ T) (hUn : T ≤ Subgroup.normalizer (U : Set X)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ Subgroup.centralizer (T : Set X)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : X) ∈ Subgroup.centralizer (T : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : X) ∈ U ⊓ (T ⊓ Subgroup.centralizer (T : Set X)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem false_of_A6_U33_aux_Z1 {X : Type} [Group X] [Finite X] {T : Subgroup X}
     (hX : GNSetting X T) {U : Subgroup X} [hUn : U.Normal] (hUV : U ≤ gnV T) (hU : U ≠ ⊥) :
     ∃ z ∈ U ⊓ CFSG.Quasithin.omegaOneCenterOf T, z ≠ 1 := by
@@ -150,33 +134,10 @@ theorem false_of_A6_U33_aux_Z1 {X : Type} [Group X] [Finite X] {T : Subgroup X}
       have := hUn.conj_mem _ hx t⁻¹
       simpa [mul_assoc] using this⟩
   obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (false_of_A6_U33_aux_inf_center hX.sylow.2.1 hUT hTn hU)
+    (inf_center_ne_bot' hX.sylow.2.1 hUT hTn hU)
   refine ⟨z, ⟨hz.1, ?_⟩, fun h => hz1 (Subtype.ext h)⟩
   unfold CFSG.Quasithin.omegaOneCenterOf CFSG.Quasithin.omegaOneOf CFSG.Quasithin.centerOf
   exact Subgroup.subset_closure ⟨⟨hz.2.1, hz.2.2⟩, hexp z (hUV hz.1)⟩
-
-theorem false_of_A6_U33_aux_lift {A B : Type*} [Group A] [Group B] [Finite A] {p : ℕ}
-    [Fact p.Prime] (φ : A →* B) {H : Subgroup A} {Q : Subgroup B} (hQ : IsPGroup p Q)
-    (hQH : Q ≤ H.map φ) : ∃ P : Subgroup A, P ≤ H ∧ IsPGroup p P ∧ P.map φ = Q := by
-  set W := H ⊓ Q.comap φ
-  let ψ : W →* Q := (φ.comp W.subtype).codRestrict Q fun w => w.2.2
-  have hψ : Function.Surjective ψ := by
-    rintro ⟨q, hq⟩
-    obtain ⟨a, ha, rfl⟩ := hQH hq
-    exact ⟨⟨a, ha, hq⟩, rfl⟩
-  obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow p W))
-  have htop : ((T.mapSurjective hψ : Sylow p Q) : Subgroup Q) = ⊤ :=
-    ((T.mapSurjective hψ).maximal_isPGroup.eq_of_le (hQ.to_subgroup ⊤) le_top)
-  rw [Sylow.coe_mapSurjective] at htop
-  refine ⟨(T : Subgroup W).map W.subtype, (Subgroup.map_subtype_le _).trans inf_le_left,
-    T.isPGroup.map _, le_antisymm ?_ ?_⟩
-  · rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact w.2.2
-  · intro q hq
-    obtain ⟨w, hw, hwq⟩ : (⟨q, hq⟩ : Q) ∈ (T : Subgroup W).map ψ := by
-      rw [htop]
-      exact Subgroup.mem_top _
-    exact ⟨w, ⟨w, hw, rfl⟩, congrArg Subtype.val hwq⟩
 
 theorem false_of_A6_U33_aux_pElement_map {X Y : Type*} [Group X] [Finite X] [Group Y]
     (φ : X →* Y) (hφ : Function.Surjective φ) (P : Subgroup Y) :
@@ -190,7 +151,7 @@ theorem false_of_A6_U33_aux_pElement_map {X Y : Type*} [Group X] [Finite X] [Gro
   have hFP : Subgroup.zpowers y ≤ (P.comap φ).map φ := by
     rw [Subgroup.map_comap_eq_self_of_surjective hφ]
     exact Subgroup.zpowers_le.2 hyP
-  obtain ⟨B, hBP, hB, hBF⟩ := false_of_A6_U33_aux_lift φ hF hFP
+  obtain ⟨B, hBP, hB, hBF⟩ := exists_isPGroup_map_eq_of_le_map φ hF hFP
   have hyB : y ∈ B.map φ := by rw [hBF]; exact Subgroup.mem_zpowers y
   obtain ⟨b, hb, rfl⟩ := hyB
   refine ⟨b, Subgroup.subset_closure ⟨hBP hb, ?_⟩, rfl⟩
@@ -505,10 +466,6 @@ theorem false_of_A6_U33_aux_arith (t : ℕ) : t * (t ^ 2 - 1) ≠ 360 ∧ t * (t
   · push Not at hc
     interval_cases t <;> omega
 
-theorem false_of_A6_U33_aux_card_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 theorem false_of_A6_U33_aux_chev {S : Type} [Group S]
     (hbig : Nonempty (S ≃* alternatingGroup (Fin 6)) ∨ IsUThreeThree S)
     (hcen : Subgroup.center S = ⊥) :
@@ -519,7 +476,7 @@ theorem false_of_A6_U33_aux_chev {S : Type} [Group S]
     rcases hbig with ⟨⟨e⟩⟩ | h
     · left
       rw [Nat.card_congr e.toEquiv]
-      exact card_alternatingGroup_six
+      exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     · right
       exact (small1522_simple_center_aux5 h).2
   have hcardQ : Nat.card (S ⧸ Subgroup.center S) = 360 ∨ Nat.card (S ⧸ Subgroup.center S) = 6048 := by
@@ -538,7 +495,7 @@ theorem false_of_A6_U33_aux_chev {S : Type} [Group S]
       rcases hcardQ with h | h
       · exact h2.1 (hc ▸ h)
       · exact h2.2 (hc ▸ h)
-    · rw [Nat.card_congr e.toEquiv, false_of_A6_U33_aux_card_five] at hcardQ
+    · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hcardQ
       omega
 
 theorem false_of_A6_U33_aux_no_ten (σ : Equiv.Perm (Fin 6)) : orderOf σ ≠ 10 := by
@@ -584,7 +541,7 @@ theorem false_of_A6_U33_aux_three (hU33 : U33NoOrderFourteen) {Y : Type} [Group 
   · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     refine false_of_A6_U33_aux_three_of_order (a := 3) (b := 2) (r := 5) (by norm_num) ?_
       (by decide) ?_ hS₀ hP
-    · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+    · rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       norm_num
     · intro g hg hg10
       refine false_of_A6_U33_aux_no_ten ((e ⟨g, hg⟩ : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) ?_
@@ -708,7 +665,7 @@ theorem false_of_A6_U33_of_u33_gen (hU33 : U33NoOrderFourteen) (k542 : K542) {G 
     intro x hx
     refine ⟨Subgroup.subset_normalClosure hx, ?_⟩
     have hxc := CFSG.Quasithin.A4.centerOf_le_centralizer _
-      (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf _ hx)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx)
     exact Subgroup.centralizer_le (inf_le_left : T.subgroupOf M ⊓ Subgroup.normalizer (L : Set ↥M) ≤
       T.subgroupOf M) hxc
   have hZcent : pElementSubgroup 2 (P'.comap (toStar (T.subgroupOf M))) ≤

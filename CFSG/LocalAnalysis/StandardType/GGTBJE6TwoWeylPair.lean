@@ -116,7 +116,7 @@ theorem pairWeyl_mem_rationalComponent
   have hKperf : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ := by
     rw [← commutator_def]
     exact Group.IsPerfect.commutator_eq_top
-  have hres := map_fix_le_rationalComponent S i ψ hψS hψA (MonoidHom.id X) hψF ⊤
+  have hres := tw_map_fix_le_rationalComponent S i ψ hψS hψA (MonoidHom.id X) hψF ⊤
     (fun _ _ => rfl) hKperf
   have hWfix : Matrix.SpecialLinearGroup.map Fr WSL = WSL := by
     ext i j

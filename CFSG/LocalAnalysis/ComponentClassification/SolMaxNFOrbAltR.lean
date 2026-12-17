@@ -26,24 +26,24 @@ theorem signalizerCaseOneConjugateOutsideAltRInput_holds
       Subtype.ext (show g⁻¹ * 1 * g = 1 by group)
     rw [h1, map_one]
   have hσsq : ρ ⟨g⁻¹ * a * g, hHN hs⟩ ^ 2 = 1 := by rw [sq]; exact hσ2
-  obtain ⟨q, hq⟩ := Perm.two_dvd_card_support hσsq
-  have hσc : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card ≤ n := by
-    have := Finset.card_le_univ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support
+  obtain ⟨q, hq⟩ := Perm.two_dvd_card_supportFinset hσsq
+  have hσc : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card ≤ n := by
+    have := Finset.card_le_univ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset
     rwa [Fintype.card_fin] at this
-  have hσpos : 0 < (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card :=
-    Finset.card_pos.mpr (Finset.nonempty_of_ne_empty fun h => hσ1 (Perm.support_eq_empty_iff.mp h))
+  have hσpos : 0 < (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card :=
+    Finset.card_pos.mpr (Finset.nonempty_of_ne_empty fun h => hσ1 (Perm.supportFinset_eq_empty_iff.mp h))
   obtain ⟨k, hk⟩ := hodd
-  by_cases h5f : 5 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card ∧
-      ((ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card < 6 →
-        9 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card)
+  by_cases h5f : 5 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card ∧
+      ((ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card < 6 →
+        9 ≤ n - (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card)
   · exact S.false_of_five_fix hn h33 h35 hT13 hML hSch hMH hMpc hHN hsup hρ hQK hQ2 hA hNT ha ha1
       hs hs2 hxM hxo hx2 hx4 hxf hx' hx'5 h5f.1 h5f.2
-  by_cases h114 : n = 11 ∧ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 4
+  by_cases h114 : n = 11 ∧ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 4
   · obtain ⟨h11, h4⟩ := h114
     subst h11
     exact S.false_of_conj_four_eleven h33 h35 hT13 hML hSch hPump hN1 hMH hMpc hJM hHN hsup hρ
       hQK hQ2 hA hNT ha hs hs2 h4
-  by_cases h118 : n = 11 ∧ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 8
+  by_cases h118 : n = 11 ∧ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 8
   · obtain ⟨h11, h8⟩ := h118
     subst h11
     exact S.false_of_conj_eight_eleven h33 h35 hT13 hML hSch hPump hN1 hMH hMpc hJM hHN hsup hρ
@@ -53,7 +53,7 @@ theorem signalizerCaseOneConjugateOutsideAltRInput_holds
     intro z hz
     apply hNa
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers']
     exact hz
   exact false_of_four_fix_orbit hρ hn ⟨k, hk⟩ (hCa.trans hHN) (hHN hs) hs2 hxM hxo hx2 hxf
     (hHN hx') hx'5 (by omega) (by omega)

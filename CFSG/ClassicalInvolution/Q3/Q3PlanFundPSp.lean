@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanSplit
 public import CFSG.ClassicalInvolution.Q3.Q3PlanTags
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -42,18 +44,6 @@ end Sp
 
 section Main
 
-private theorem natCard_galoisField_three : Nat.card (GaloisField 3 1) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
-
-private theorem two_ne_zero_galoisField_three : (2 : GaloisField 3 1) ≠ 0 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  intro h0
-  have : ringChar (GaloisField 3 1) ∣ 2 := ringChar.dvd (by simpa using h0)
-  rw [ringChar.eq (GaloisField 3 1) 3] at this
-  omega
-
 theorem open_isQuasisimple_statedSp_three {a : ℕ} (ha : 2 ≤ a) :
     CFSG.Open.IsQuasisimple (StatedSp a (GaloisField 3 1)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -62,7 +52,7 @@ theorem open_isQuasisimple_statedSp_three {a : ℕ} (ha : 2 ≤ a) :
     have := congrArg Prod.snd h'
     simp only at this
     omega⟩
-  exact open_isQuasisimple
+  exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
     (CFSG.LieType.Universal.Symplectic.isQuasisimple_of_admissible a (GaloisField 3 1) hadm hcard)
 
 theorem isLongRootSp2_of_isClassicalMember3 {m : ℕ}
@@ -70,8 +60,8 @@ theorem isLongRootSp2_of_isClassicalMember3 {m : ℕ}
     (h : IsClassicalMember3 L z) (hO : classicalInvolutionOddCore L = ⊥) : IsLongRootSp2 L z := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set F := GaloisField 3 1 with hFdef
-  have hF3 : Nat.card F = 3 := natCard_galoisField_three
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_galoisField_three
+  have hF3 : Nat.card F = 3 := Q3Z.natCard_galoisField_three
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_gf3
   obtain ⟨eL⟩ := h.nonempty_equiv_sl2 hO
   let e : SL(2, ZMod 3) ≃* L := eL.symm
   obtain ⟨e3⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three hF3
@@ -82,7 +72,7 @@ theorem isLongRootSp2_of_isClassicalMember3 {m : ℕ}
   obtain ⟨S, g, hg⟩ := exists_mul_eq_stdInv h2 hzz
   have hzg : z = g * stdInv F S * g⁻¹ := by rw [← hg]; group
   have hLC : ∀ x ∈ L, x * z = z * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
   have hLsup : L ≤ longRootGroup z ⊔ complGroup z := fun x hx => by
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_commute h2 hzz (hLC x hx)
     exact Subgroup.mul_mem_sup ha hb
@@ -94,7 +84,7 @@ theorem isLongRootSp2_of_isClassicalMember3 {m : ℕ}
   have hBC : complGroup z ≤ Subgroup.centralizer ({z} : Set (StatedSp m F)) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_mem_complGroup h2 hzz hx)
   have hsub : IsSubnormal L (longRootGroup z ⊔ complGroup z) := by
-    have := isSubnormal_inf h.subnormal (longRootGroup z ⊔ complGroup z)
+    have := IsSubnormal.inf h.subnormal (longRootGroup z ⊔ complGroup z)
     rwa [inf_eq_left.mpr hLsup, inf_eq_right.mpr (sup_le hAC hBC)] at this
   have hzA : z ∈ longRootGroup z := mem_longRootGroup_self h2 hzz
   have hSa : 1 ≤ S.card := by
@@ -113,7 +103,7 @@ theorem isLongRootSp2_of_isClassicalMember3 {m : ℕ}
     · rcases Nat.lt_or_ge b 1 with hb0 | hb1
       · left
         obtain rfl : b = 0 := by omega
-        have : Subsingleton (StatedSp 0 F) := subsingleton_statedSp_zero
+        have : Subsingleton (StatedSp 0 F) := LocalAnalysis.WeakClosure81.wc85s0_subsingleton_statedSp_zero
         exact eAp.surjective.subsingleton
       · right
         right
@@ -121,19 +111,19 @@ theorem isLongRootSp2_of_isClassicalMember3 {m : ℕ}
         exact ⟨e3.symm.trans ((longBlockEquivOne (K := F)).trans eAp)⟩
     · right
       left
-      exact ⟨CFSG.ComponentClassification.Components.quasisimple_of_equiv eAp.symm
+      exact ⟨Open.IsQuasisimple.of_mulEquiv eAp.symm
         (open_isQuasisimple_statedSp_three hb),
         (CenterExp.of_mulEquiv eAp.symm
           (centerExp_statedSp b 1 F (by rw [hF3]; norm_num))).isPGroup⟩
   have hLA : L ≤ longRootGroup z :=
     le_of_isSubnormal_of_commute hcomm hinf e hLsup hsub hB h.mem hz1 hzA
   have hLA' : IsSubnormal L (longRootGroup z) := by
-    have := isSubnormal_inf h.subnormal (longRootGroup z)
+    have := IsSubnormal.inf h.subnormal (longRootGroup z)
     rwa [inf_eq_left.mpr hLA, inf_eq_right.mpr hAC] at this
   have hS1 : S.card = 1 := by
     by_contra hne
     exact not_isQuasisimple_of_member3 e hLA hLA'
-      (CFSG.ComponentClassification.Components.quasisimple_of_equiv eAm.symm
+      (Open.IsQuasisimple.of_mulEquiv eAm.symm
         (open_isQuasisimple_statedSp_three (by omega)))
   have hcard : Nat.card (longRootGroup z) = 24 := by
     have h1 := Nat.card_congr eAm.toEquiv
@@ -152,7 +142,7 @@ theorem isLongRootSp2_of_isClassicalMember3 {m : ℕ}
 theorem classicalMembersFundamental3Tag_PSp : ClassicalMembersFundamental3Tag .PSp := by
   intro n hp hFT hadm L z hL hO
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  obtain ⟨P, hP, hLP⟩ := (exists_isLongRootSp2_iff two_ne_zero_galoisField_three L).mp
+  obtain ⟨P, hP, hLP⟩ := (exists_isLongRootSp2_iff two_ne_zero_gf3 L).mp
     ⟨z, isLongRootSp2_of_isClassicalMember3 hL hO⟩
   exact (mem_fundamentalSubgroups_PSp_iff hadm L).mpr ⟨P, hP, hLP⟩
 

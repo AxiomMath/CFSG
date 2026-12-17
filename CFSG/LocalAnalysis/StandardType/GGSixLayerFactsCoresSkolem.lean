@@ -111,27 +111,28 @@ theorem IsInvol.map_smul_of_rho (hT : IsInvol T)
 
 @[expose] noncomputable def phiOf (hT : IsInvol T)
     (hρ : ∀ c, T (Matrix.scalar (Fin d) c) = Matrix.scalar (Fin d) (ρ c))
-    (hρ2 : ∀ c, ρ (ρ c) = c) : Matrix (Fin d) (Fin d) D ≃ₐ[D] Matrix (Fin d) (Fin d) D where
-  toFun x := ct ρ (T x)
-  invFun y := T (ct ρ y)
-  left_inv x := by
-    show T (ct ρ (ct ρ (T x))) = x
-    rw [ct_ct ρ hρ2, hT.invol]
-  right_inv y := by
-    show ct ρ (T (T (ct ρ y))) = y
-    rw [hT.invol, ct_ct ρ hρ2]
-  map_mul' x y := by
-    show ct ρ (T (x * y)) = ct ρ (T x) * ct ρ (T y)
-    rw [hT.map_mul, ct_mul]
-  map_add' x y := by
-    show ct ρ (T (x + y)) = ct ρ (T x) + ct ρ (T y)
-    rw [hT.map_add, ct_add]
-  commutes' c := by
-    show ct ρ (T (algebraMap D (Matrix (Fin d) (Fin d) D) c)) =
-      algebraMap D (Matrix (Fin d) (Fin d) D) c
-    have hc : algebraMap D (Matrix (Fin d) (Fin d) D) c = Matrix.scalar (Fin d) c := by
-      rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
-    rw [hc, hρ, ct_scalar, hρ2]
+    (hρ2 : ∀ c, ρ (ρ c) = c) : Matrix (Fin d) (Fin d) D ≃ₐ[D] Matrix (Fin d) (Fin d) D :=
+  AlgEquiv.ofCommutes
+    { toFun x := ct ρ (T x)
+      invFun y := T (ct ρ y)
+      left_inv x := by
+        show T (ct ρ (ct ρ (T x))) = x
+        rw [ct_ct ρ hρ2, hT.invol]
+      right_inv y := by
+        show ct ρ (T (T (ct ρ y))) = y
+        rw [hT.invol, ct_ct ρ hρ2]
+      map_mul' x y := by
+        show ct ρ (T (x * y)) = ct ρ (T x) * ct ρ (T y)
+        rw [hT.map_mul, ct_mul]
+      map_add' x y := by
+        show ct ρ (T (x + y)) = ct ρ (T x) + ct ρ (T y)
+        rw [hT.map_add, ct_add] }
+    fun c => by
+      show ct ρ (T (algebraMap D (Matrix (Fin d) (Fin d) D) c)) =
+        algebraMap D (Matrix (Fin d) (Fin d) D) c
+      have hc : algebraMap D (Matrix (Fin d) (Fin d) D) c = Matrix.scalar (Fin d) c := by
+        rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
+      rw [hc, hρ, ct_scalar, hρ2]
 
 theorem phiOf_apply (hT : IsInvol T)
     (hρ : ∀ c, T (Matrix.scalar (Fin d) c) = Matrix.scalar (Fin d) (ρ c))
@@ -168,8 +169,8 @@ theorem exists_conj_phiOf (hT : IsInvol T)
   change LinearMap.toMatrix' (Matrix.toLin' (ct ρ (T x))) =
     LinearMap.toMatrix' ((L : (Fin d → D) →ₗ[D] (Fin d → D)) ∘ₗ Matrix.toLin' x ∘ₗ
       (L.symm : (Fin d → D) →ₗ[D] (Fin d → D))) at h3
-  rw [LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp,
-    LinearMap.toMatrix'_toLin'] at h3
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin,
+    LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin] at h3
   rw [h3, Matrix.mul_assoc]
   rfl
 

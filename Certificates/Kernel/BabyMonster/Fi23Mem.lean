@@ -2,8 +2,6 @@ module
 
 public import Certificates.Kernel.BabyMonster.MemChain
 public import Certificates.Kernel.BabyMonster.Chain2
-public import CFSG.Certificates.Kernel.BabyMonster.Five.All
-public import CFSG.Certificates.Kernel.BabyMonster.Seeds.All
 public import CFSG.Certificates.Kernel.BabyMonster.Fi23.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Fi23.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Fi23.Check8
@@ -128,12 +126,6 @@ theorem mem_of_conj {R C X : Matrix (Fin 4370) (Fin 4370) (ZMod 2)} (hR : R ∈ 
     rw [← h, ← hu, Units.inv_mul_cancel_left]
   rw [hX]
   exact Submonoid.mul_mem _ hinv (Submonoid.mul_mem _ hC hR)
-
-theorem conj1 {A B C D : List Nat} (wA : wfMat A = true) (wB : wfMat B = true)
-    (wC : wfMat C = true) (wD : wfMat D = true) (h : AllStrips2 [B] [D] A C) :
-    sm A * sm B = sm C * sm D := by
-  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D]) (by simp [wB]) (by simp [wD])
-    wA wC h
 
 theorem fi23_mem_seeds : sm Fi23.U ∈ S0 ∧ sm Fi23.V ∈ S0 := by
   have hA1 : sm Seeds.A1 ∈ S0 := Submonoid.subset_closure (Set.mem_insert _ _)

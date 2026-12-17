@@ -10,6 +10,10 @@ import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.RankThree.Classical.EvenSurvivingScalarRank
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofLie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -59,7 +63,7 @@ theorem card_barImage_U_le_two_of_plus (h : PairFacts A E U c L)
       (by norm_num)) with hσ
   set Φ : MulAut (lBar L) ≃* Equiv.Perm (Fin 9) := (MulAut.congr e₀).trans σ.symm with hΦ
   have hT := ks211S9CentE9 ((barImage L E).map Φ.toMonoidHom) ((barImage L U).map Φ.toMonoidHom)
-    (Sec4.Item462Proof.isElemAbelian_map' _ (isElemAbelian_barImage_E h))
+    (StandardType.ExcFrames.isElemAbelian_map_frame _ (isElemAbelian_barImage_E h))
     (by rw [Subgroup.card_map_of_injective Φ.injective, card_barImage_E h])
     ((isPGroup_barImage_U h).map _) (by
       rintro _ ⟨a, ha, rfl⟩
@@ -78,14 +82,14 @@ theorem exists_elemAbelian_le_of_alternating (h : PairFacts A E U c L)
     isInnerAut_of_pow_three e₀ τ ((isElemAbelian_barImage_A h).2 τ hτ)
   set B := (barImage L A).comap (MulAut.conj : lBar L →* MulAut (lBar L)) with hB
   have hBe : IsElemAbelian 3 B :=
-    isElemAbelian_comap_of_injective (conj_injective_of_center_eq_bot hZ)
+    AGLEmbedding.isElemAbelian_comap_of_injective (conj_injective_of_center_bot hZ)
       (isElemAbelian_barImage_A h)
   have hBc : Nat.card B = Nat.card (barImage L A) := card_comap_conj hZ hAi
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨S, -, hSe, hSc⟩ := CFSG.RankThree.Classical2.exists_elemAbelian_lift (G := L)
     (aschbacherSolvableCore 3 L) (KFacts.not_three_dvd_card_aschbacherSolvableCore L) hBe
   refine ⟨S.map L.subtype, Subgroup.map_subtype_le _,
-    Sec4.Item462Proof.isElemAbelian_map' _ hSe, ?_⟩
+    StandardType.ExcFrames.isElemAbelian_map_frame _ hSe, ?_⟩
   rw [Subgroup.card_map_of_injective L.subtype_injective, hSc, hBc, card_barImage_A h]
 
 theorem c_not_mem (h : PairFacts A E U c L) (hZ : Subgroup.center (lBar L) = ⊥) : c ∉ L := by
@@ -106,13 +110,6 @@ theorem c_not_mem (h : PairFacts A E U c L) (hZ : Subgroup.center (lBar L) = ⊥
   rw [h3] at h4
   exact KFacts.not_three_dvd_card_aschbacherSolvableCore L h4
 
-theorem mem_normalizer_sup_of {M : Type*} [Group M] [Finite M] {H₁ H₂ : Subgroup M} {g : M}
-    (h₁ : ∀ x ∈ H₁, g * x * g⁻¹ ∈ H₁ ⊔ H₂) (h₂ : ∀ x ∈ H₂, g * x * g⁻¹ ∈ H₁ ⊔ H₂) :
-    g ∈ Subgroup.normalizer ((H₁ ⊔ H₂ : Subgroup M) : Set M) := by
-  have hle : H₁ ⊔ H₂ ≤ (H₁ ⊔ H₂).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun x hx => h₁ x hx) (fun x hx => h₂ x hx)
-  exact Subgroup.mem_normalizer_fintype fun x hx => hle hx
-
 theorem false_of_rank_four (hG : TheoremFourHyp G) (h : PairFacts A E U c L)
     (hR : U ⊓ Sec4.thetaQuotCentralizer L ≠ ⊥) {P : Subgroup G} (hPL : P ≤ L)
     (hPe : IsElemAbelian 3 P) (hP27 : Nat.card P = 27) (hcP : c ∉ P) : False := by
@@ -122,9 +119,9 @@ theorem false_of_rank_four (hG : TheoremFourHyp G) (h : PairFacts A E U c L)
   set R := U ⊓ Sec4.thetaQuotCentralizer L with hRdef
   set M := θ ⊔ R with hM
   have : (aschbacherSolvableCore 3 L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic L
+    Sec14.Ronan148B.PS.theta_characteristic L
   have hNθ : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (θ : Set G) :=
-    SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L _
+    normalizer_le_normalizer_map_characteristic L _
   have hRN : R ≤ Subgroup.normalizer (θ : Set G) := (inf_le_left.trans h.UN).trans hNθ
   obtain ⟨hQe, hQc⟩ := Sec6.isElemAbelian_sup_zpowers_three hPe hcP h.c3 fun β hβ =>
     Subgroup.mem_centralizer_singleton_iff.mp (h.L_le_centralizer (hPL hβ))
@@ -162,7 +159,7 @@ theorem false_of_rank_four (hG : TheoremFourHyp G) (h : PairFacts A E U c L)
     intro h3
     have hdvd : Nat.card M ∣ Nat.card R * Nat.card θ := by
       rw [hM, sup_comm]
-      exact Dvd.intro _ (Sec6.card_sup_mul_card_inf hRN)
+      exact Dvd.intro _ (Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hRN)
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp (h3.trans hdvd) with h2 | h2
     · exact hR3 h2
     · exact hθ3 h2
@@ -180,7 +177,7 @@ theorem false_of_rank_four (hG : TheoremFourHyp G) (h : PairFacts A E U c L)
   set S' := (S : Subgroup M).map M.subtype with hS'
   have hS'2 : IsPGroup 2 S' := S.isPGroup.map M.subtype
   have h4 : 4 ≤ CFSG.Assembly.pRank 3 (Subgroup.normalizer (S' : Set G)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨Q, hQS, hQe, by rw [hQc, hP27]; norm_num⟩
   have h5 := CFSG.RankThree.Classical.pRank_le_localRank (G := G) (p := 3) (by norm_num)
     (⟨S', hSne, hS'2, rfl⟩ : CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (S' : Set G)))
@@ -234,7 +231,7 @@ theorem item211LieMinusA9_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) :
   set ψ : alternatingGroup (Fin 9) →* MulAut (lBar L) :=
     (MulAut.conj : lBar L →* MulAut (lBar L)).comp e₀.symm.toMonoidHom with hψ
   have hψi : Function.Injective ψ :=
-    (conj_injective_of_center_eq_bot hZ).comp e₀.symm.injective
+    (conj_injective_of_center_bot hZ).comp e₀.symm.injective
   have hψr : ψ.range = Inn := by
     ext τ
     constructor
@@ -245,7 +242,7 @@ theorem item211LieMinusA9_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) :
   have hInnL : Inn ≤ barImage L L := by
     rintro _ ⟨z, rfl⟩
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective z
-    exact mem_barImage_iff.mpr ⟨l, Subgroup.le_normalizer l.2, l.2, barAct_of_mem l.2⟩
+    exact mem_barImage_iff.mpr ⟨l, Subgroup.le_normalizer l.2, l.2, Hering214Even.barAct_of_mem_split l.2⟩
   have hWi : W ≤ ψ.range := hψr ▸ inf_le_right
   have hEr : barImage L E ≤ ψ.range := hψr ▸ hEi
   have hUr : barImage L U ≤ ψ.range := hψr ▸ hUi
@@ -254,9 +251,9 @@ theorem item211LieMinusA9_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) :
       Subgroup.centralizer ((W.comap ψ : Subgroup (alternatingGroup (Fin 9))) :
         Set (alternatingGroup (Fin 9))) := by
     refine le_trans ?_ (le_centralizer_of_fourGroup_alternating _ _ _
-      (isElemAbelian_comap_of_injective hψi (isElemAbelian_barImage_E h))
-      (isElemAbelian_comap_of_injective hψi (isElemAbelian_barImage_U h))
-      ((card_comap_of_le_range hψi hUr).trans (card_barImage_U_of_minus h hM)) ?_
+      (AGLEmbedding.isElemAbelian_comap_of_injective hψi (isElemAbelian_barImage_E h))
+      (AGLEmbedding.isElemAbelian_comap_of_injective hψi (isElemAbelian_barImage_U h))
+      ((card_comap_eq_of_le_range hψi hUr).trans (card_barImage_U_of_minus h hM)) ?_
       (comap_commutator_of_le_range hψi hUr hEr hUeq.symm)
       ((hR2.to_le inf_le_left).comap_of_injective ψ hψi) ?_ ?_)
     · intro b hb
@@ -282,7 +279,7 @@ theorem item211LieMinusA9_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) :
       refine Subgroup.mem_normalizer_fintype fun x hx => ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp hgR x).mp hx.1
       · obtain ⟨y, hy⟩ := hx.2
-        rw [← hy, KFacts.mul_mulAutConj_mul_inv]
+        rw [← hy, Fischer.mul_conj_mul_inv]
         exact ⟨_, rfl⟩
   apply barImage_V_ne_bot h
   rw [← hVeq, Subgroup.commutator_eq_bot_iff_le_centralizer]

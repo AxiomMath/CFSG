@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79aSec23Inv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +48,7 @@ theorem false_of_le_rootGroup (hd : Sec23Data V H)
   have he₂ : g * e₁ * g⁻¹ ∈ Dtilde V H := hH.conj_mem g he₁
   have h4 : orderOf (d * (g * e₁ * g⁻¹)) = 4 := by
     rw [← hg, show g * d₁ * g⁻¹ * (g * e₁ * g⁻¹) = g * (d₁ * e₁) * g⁻¹ by group,
-      CFSG.Timmesfeld.orderOf_conj_eq, h41]
+      Monster.GMS.orderOf_conj_aux, h41]
   obtain ⟨y, hy⟩ := isConj_iff.mp (hH.isConj hdD he₂)
   set π := QuotientGroup.mk' (Subgroup.center (Xbar V H)) with hπ
   obtain ⟨ŷ, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center (Xbar V H)) y

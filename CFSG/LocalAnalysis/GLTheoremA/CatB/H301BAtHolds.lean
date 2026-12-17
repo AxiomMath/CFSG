@@ -66,7 +66,7 @@ theorem i301BAt_holds
   rcases hd with rfl | hd
   · rw [show K = ⊥ from hK]
     exact bot_le
-  · exact le_sup_of_le_left (hd.1.trans ((S8.L89.glaPLayer_le p _).trans inf_le_left))
+  · exact le_sup_of_le_left (hd.1.trans ((GLTheoremB.MovingAround.Lemma138.glaPLayer_le_self p _).trans inf_le_left))
 
 end CFSG.LocalAnalysis.GLTheoremA.H301B
 

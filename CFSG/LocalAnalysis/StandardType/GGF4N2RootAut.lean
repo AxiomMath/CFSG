@@ -55,8 +55,14 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCTField
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldNormalizePSL
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.EmptyFaithful.ModGSolv
-public import CFSG.Sporadic.McL
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Units.Hom
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -69,12 +75,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {F : Type} [Field F] [CharP F 2] [Finite F]
 
-private lemma mulAut_conj_mul_conj {G : Type} [Group G] (a : MulAut G) (g : G) :
-    a * MulAut.conj g = MulAut.conj (a g) * a := by
-  ext x
-  change a (g * x * g⁻¹) = a g * a x * (a g)⁻¹
-  rw [map_mul, map_mul, map_inv]
-
 private lemma centralizer_conj_eq_fixAut {G : Type} [Group G]
     (hZ : Subgroup.center G = ⊥) (r : G) :
     Subgroup.centralizer ({MulAut.conj r} : Set (MulAut G)) =
@@ -86,7 +86,7 @@ private lemma centralizer_conj_eq_fixAut {G : Type} [Group G]
     have h1 : MulAut.conj (a r) = MulAut.conj r := by
       have h2 : MulAut.conj (a r) * a = MulAut.conj r * a := by
         calc
-          MulAut.conj (a r) * a = a * MulAut.conj r := (mulAut_conj_mul_conj a r).symm
+          MulAut.conj (a r) * a = a * MulAut.conj r := (mulAut_mul_conj_eq a r).symm
           _ = MulAut.conj r * a := h
       exact mul_right_cancel h2
     exact CFSG.Fischer.mulAutConj_injective hZ h1
@@ -229,7 +229,7 @@ private theorem pCoreOf_fixAut_conj_le_inner
   have h2 := Subgroup.map_mono h1 (f := T.subtype)
   rw [Subgroup.map_subgroupOf_eq_of_le
       (H := CFSG.Open.pCoreOf 2 (T ⊓ CFSG.Fischer.fixAut r)) (K := T)
-      ((GGRootNorm.pCoreOf_le (T ⊓ CFSG.Fischer.fixAut r)).trans inf_le_left),
+      ((RCKC1.rckGL1_pCoreOf_le (T ⊓ CFSG.Fischer.fixAut r)).trans inf_le_left),
     hψrange, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hInn] at h2
   exact h2
 
@@ -332,7 +332,7 @@ theorem rootAut_pCoreOf_fixes_rootR
   intro a ha v hv
   have hle := pCoreOf_fixAut_le_inner_of_mem_rootR (F := F) hF T hInn hr hr1
   have hinner : a ∈ CFSG.Fischer.innerAut (SpecialLinearGroup (Fin 4) F) := hle ha
-  have hfix : a ∈ CFSG.Fischer.fixAut r := (GGRootNorm.pCoreOf_le _ ha).2
+  have hfix : a ∈ CFSG.Fischer.fixAut r := (RCKC1.rckGL1_pCoreOf_le _ ha).2
   obtain ⟨s, hs⟩ := CFSG.Fischer.mem_innerAut.mp hinner
   rw [rootR] at hr hv
   obtain ⟨t, ht⟩ :=
@@ -391,8 +391,8 @@ private theorem psl6_pCoreOf_fixAut_conj_le_inner
           (g * KGPSL.rootInvPSL 5 F (by omega) * g⁻¹)) ≤
       CFSG.Fischer.innerAut (PSL6 F) := by
   have hZ : Subgroup.center (PSL6 F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot
-      (n := 6) (k := F) (by omega)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot'
+      (n := 6) (K := F) (by omega)
   have hFbig : 4 ≤ Nat.card F := by rw [hF]
   let ψ0 : PSL6 F →* MulAut (PSL6 F) :=
     (MulAut.conj : PSL6 F →* MulAut (PSL6 F)).comp (MulAut.conj g).toMonoidHom
@@ -514,7 +514,7 @@ private theorem psl6_pCoreOf_fixAut_conj_le_inner
   have h2 := Subgroup.map_mono h1 (f := T.subtype)
   rw [Subgroup.map_subgroupOf_eq_of_le
       (H := CFSG.Open.pCoreOf 2 (T ⊓ CFSG.Fischer.fixAut r)) (K := T)
-      ((GGRootNorm.pCoreOf_le (T ⊓ CFSG.Fischer.fixAut r)).trans inf_le_left),
+      ((RCKC1.rckGL1_pCoreOf_le (T ⊓ CFSG.Fischer.fixAut r)).trans inf_le_left),
     hψrange, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hInn] at h2
   exact h2
 
@@ -656,7 +656,7 @@ theorem psl6_rootAut_pCoreOf_fixes
   intro a ha v hv
   have hle := pCoreOf_fixAut_le_inner_of_mem_projectiveRoot (F := F) hF i j hij T hInn hr hr1
   have hinner : a ∈ CFSG.Fischer.innerAut (projectiveSL 6 F) := hle ha
-  have hfix : a ∈ CFSG.Fischer.fixAut r := (GGRootNorm.pCoreOf_le _ ha).2
+  have hfix : a ∈ CFSG.Fischer.fixAut r := (RCKC1.rckGL1_pCoreOf_le _ ha).2
   obtain ⟨s, hs⟩ := CFSG.Fischer.mem_innerAut.mp hinner
   obtain ⟨x, hxroot, hxr⟩ := Subgroup.mem_map.mp hr
   obtain ⟨y, hyroot, hyr⟩ := Subgroup.mem_map.mp hv
@@ -872,7 +872,7 @@ theorem minusRootAut_pCoreOf_fixes_longRoot {F : Type} [Field F] [Finite F] [Cha
     have h2 := Subgroup.map_mono h1 (f := T.subtype)
     rw [Subgroup.map_subgroupOf_eq_of_le
         (H := CFSG.Assembly.pCoreOf 2 (T ⊓ CFSG.Fischer.fixAut r)) (K := T)
-        ((GGRootNorm.pCoreOf_le (T ⊓ CFSG.Fischer.fixAut r)).trans
+        ((RCKC1.rckGL1_pCoreOf_le (T ⊓ CFSG.Fischer.fixAut r)).trans
           (inf_le_left : T ⊓ CFSG.Fischer.fixAut r ≤ T))] at h2
     rw [hψrange] at h2
     rw [Subgroup.map_subgroupOf_eq_of_le
@@ -881,7 +881,7 @@ theorem minusRootAut_pCoreOf_fixes_longRoot {F : Type} [Field F] [Finite F] [Cha
   intro a ha v hv
   have hinner : a ∈ CFSG.Fischer.innerAut S := hle ha
   obtain ⟨s, hs⟩ := CFSG.Fischer.mem_innerAut.mp hinner
-  have hfixr : a r = r := CFSG.Fischer.mem_fixAut.mp (GGRootNorm.pCoreOf_le _ ha).2
+  have hfixr : a r = r := CFSG.Fischer.mem_fixAut.mp (RCKC1.rckGL1_pCoreOf_le _ ha).2
   have hconj_fix : MulAut.conj s r = r := by rw [hs]; exact hfixr
   have hcoe : ∀ u : F,
       (↑(Frm.longRoot (i := i0) (j := j0) hij0 true true (.ofAdd u)) : CliffordAlgebra Q) =
@@ -939,13 +939,6 @@ open CFSG.Open CFSG.Assembly
 open CFSG.ClassicalGroups.SpecialLinear CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted
 open CFSG.LieType.Universal.Spin.Twisted (minusFrame)
-
-private lemma mulEquiv_map_ne_one {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') {x : S} (hx : x ≠ 1) : e x ≠ 1 := by
-  intro h
-  apply hx
-  apply e.injective
-  simpa using h
 
 private lemma map_mem_of_map_eq {S S' : Type} [Group S] [Group S']
     (e : S ≃* S') {R : Subgroup S} {R' : Subgroup S'}
@@ -1878,7 +1871,7 @@ theorem sl6_exists_quotient_aut_of_center_kernel [CharP F 2] (hF : Nat.card F = 
   have hβker : ψ.ker.map β.toMonoidHom = ψ.ker :=
     sl6_ker_map_eq_of_le_center hF ψ hψ hker β
   obtain ⟨βQ, hβQ⟩ :=
-    CFSG.Quasithin.ModG.exists_aut_of_ker ψ hψ β hβker
+    exists_aut_of_ker ψ hψ β hβker
   refine ⟨βQ, ?_⟩
   apply MonoidHom.ext
   intro x
@@ -1953,7 +1946,7 @@ theorem sl4_pointwiseCentralizer_coordSL3_solvable
   have hOutPcard : Nat.card (Outer P) ≤ 4 := Nat.le_of_dvd (by norm_num)
     (CFSG.OddStandard.AltStdSec.card_outer_dvd_four hF)
   let : Group.IsSolvable (Outer P) :=
-    CFSG.ComponentClassification.CatalogueSchreierAlternating.solvable_of_card_le_four hOutPcard
+    solvable_of_card_le_four hOutPcard
   let : Group.IsSolvable (Outer S) :=
     CFSG.ComponentClassification.OuterAutomorphisms.solvable_of_equiv
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSLFourEquivSL F)
@@ -1971,7 +1964,7 @@ theorem sl4_perfect_action_fixing_coordSL3_eq_one
   let : Group.IsSolvable C := sl4_pointwiseCentralizer_coordSL3_solvable F hF i₀
   let f : P →* C := α.codRestrict C (fun g => CFSG.Glauberman.mem_pointwiseCentralizer.mpr (hfix g))
   exact congrArg Subtype.val
-    (CFSG.LocalAnalysis.GLTheoremA.T123CB.eq_one_of_perfect_of_isSolvable f g)
+    (eq_one_of_perfect_of_isSolvable f g)
 
 theorem sl4_pointwiseCentralizer_actualSL3_solvable
     (F : Type) [Field F] [Finite F] [CharP F 2]
@@ -2373,7 +2366,7 @@ theorem sigma_eq_refl_of_root_linear
       Matrix (Fin 6) (Fin 6) F4) 0 1) h
     have hleft : ((rootTransvection 1 : SL6F4) :
         Matrix (Fin 6) (Fin 6) F4) 0 1 = 1 := by
-      simp [rootTransvection, SpecialLinearGroup.transvection_coe]
+      simp [rootTransvection]
     have hright : (((1 : SL6F4) : Matrix (Fin 6) (Fin 6) F4) 0 1) = 0 := by
       simp
     rw [hleft, hright] at hentry
@@ -2382,7 +2375,7 @@ theorem sigma_eq_refl_of_root_linear
     intro h
     have h' : fieldDetectionBeta A σ ε (rootTransvection 1) =
         fieldDetectionBeta A σ ε 1 := by
-      simpa using h
+      simp at h
     exact htv1 ((fieldDetectionBeta A σ ε).injective h')
   have hDne : D ≠ 0 := by
     intro hD

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -30,17 +32,6 @@ theorem layerHom_ker_iff (a : A) :
     calc a * (x : A) * a⁻¹ = (x * a) * a⁻¹ := by rw [← this]
       _ = x := by group
 
-omit [Finite A] in
-theorem mem_normalizer_of_both {S : Subgroup A} {g : A} (h1 : ∀ x ∈ S, g * x * g⁻¹ ∈ S)
-    (h2 : ∀ x ∈ S, g⁻¹ * x * g ∈ S) : g ∈ normalizer (S : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact h1 h
-  · intro hg
-    have := h2 _ hg
-    simpa [mul_assoc] using this
-
 theorem X_inf_ker_eq_bot {zb : A} {p : ℕ} {X : Subgroup A} (hd : CellData zb p X) :
     X ⊓ (layerHom A).ker = ⊥ := by
   classical
@@ -56,7 +47,7 @@ theorem X_inf_ker_eq_bot {zb : A} {p : ℕ} {X : Subgroup A} (hd : CellData zb p
       have := Subgroup.mem_centralizer_iff.mp hx' g hg
       calc g * x * g⁻¹ = (x * g) * g⁻¹ := by rw [this]
         _ = x := by group
-    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     · rw [hc x hx]; exact hx
     · have := hc x hx
       have hc' : ∀ x ∈ X₁, g⁻¹ * x * g = x := by
@@ -68,13 +59,13 @@ theorem X_inf_ker_eq_bot {zb : A} {p : ℕ} {X : Subgroup A} (hd : CellData zb p
       rw [hc' x hx]; exact hx
   have hXle : X ≤ normalizer (X₁ : Set A) := by
     intro g hg
-    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     · exact ⟨X.mul_mem (X.mul_mem hg hx.1) (X.inv_mem hg), (layerHom A).normal_ker.conj_mem x hx.2 g⟩
     · exact ⟨X.mul_mem (X.mul_mem (X.inv_mem hg) hx.1) (by simpa using hg),
         by simpa using (layerHom A).normal_ker.conj_mem x hx.2 g⁻¹⟩
   have hzle : zpowers zb ≤ normalizer (X₁ : Set A) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     · exact ⟨(Subgroup.mem_normalizer_iff.mp hzN x).mp hx.1,
         (layerHom A).normal_ker.conj_mem x hx.2 zb⟩
     · have hzN' : zb⁻¹ ∈ normalizer (X : Set A) := (normalizer (X : Set A)).inv_mem hzN
@@ -104,7 +95,7 @@ theorem layerHom_injective_of_aut {zb : A} {p : ℕ} {X : Subgroup A} (hd : Cell
   classical
   rw [injective_iff_map_eq_one]
   intro a ha
-  have hKn : (layer A).Normal := layer_normal
+  have hKn : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hKker : ∀ k ∈ layer A, layerHom A k = 1 → k = 1 := by
     intro k hk h1
     have hk' : k ∈ centralizer ((layer A : Subgroup A) : Set A) := (layerHom_ker_iff k).mp h1
@@ -227,7 +218,7 @@ theorem ftwo_L34_transport {zb : A} {p : ℕ} {X : Subgroup A} (hd : CellData zb
       exact (hcom k zb).mpr (Subgroup.mem_centralizer_singleton_iff.mp h1.2)
   ·
     have e1 := Subgroup.equivMapOfInjective (layer A ⊓ centralizer ({zb} : Set A)) (layerHom A) hinj
-    exact Transport.isL2_of_mulEquiv (e1.trans (MulEquiv.subgroupCongr hJ)).symm hL2
+    exact P27.QId.isL2_of_mulEquiv (e1.trans (MulEquiv.subgroupCongr hJ)).symm hL2
   ·
     ext a
     rw [Subgroup.mem_inf]

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowDihedral
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J1
 public import CFSG.Quasithin.Background.E3AParamCard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +28,7 @@ theorem w4Thm11_1Row_J1_holds : W4Thm11_1Row .J1 := by
   · show 8 ≤ E3.mParam Y
     have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
     exact W4Row.le_mParam_of_dihedral hW hO2 (fun t ht _ => hYL.le ht) e (p := 19)
-      (by norm_num) (by rw [card_walterJ1]; norm_num) (by rw [orderOf_two_zmod_19]; norm_num)
+      (by norm_num) (by rw [card_walterJ1]; norm_num) (by rw [orderOf_two_zmod_nineteen]; norm_num)
       walterJ1_dihedral
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

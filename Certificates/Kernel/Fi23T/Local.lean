@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Fi23T.Far
 public import Certificates.Kernel.Fi23T.Misc
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,7 +21,7 @@ open CFSG.Sporadic.Fi23.Native (trData cData tauAct dTable genTables PBits pBit 
   trLetters cGens rRoot failC commTreeP domWit ncWit pMaps trFind pKey starPts starPhiPos inTreeB
   treeActTab)
 open CFSG.Sporadic.Th.Native (ap Table none32 allIn parAll)
-open CFSG.Sporadic.Th (Rep idx_of_lt allIn_eq_true ap_ofFn parAll_eq_true_of)
+open CFSG.Sporadic.Th (Rep idx_of_lt ap_ofFn)
 open CFSG.Perm.Native (treeBFS treeOK)
 
 theorem cGens_eq : cGens = #[1, 32, 37, 39, 49, 52, 53, 59, 64] := rfl
@@ -27,8 +29,6 @@ theorem cGens_eq : cGens = #[1, 32, 37, 39, 49, 52, 53, 59, 64] := rfl
 theorem cGens_size : cGens.size = 9 := rfl
 
 theorem cGens_mem : ∀ l < 9, cGens[l]! ∈ cgL := by decide
-
-theorem cgL_lt : ∀ x ∈ cgL, x < 31671 := by decide
 
 theorem lv9 : ∀ l ∈ Array.range cGens.size, l < 9 := fun l hl => by
   rw [Array.mem_range, cGens_size] at hl
@@ -53,13 +53,13 @@ theorem inc_of {Hh : ℕ → ℕ} {rl rp c : ℕ} (h : listK Hh rl rp c 31671 = 
   unfold trIncOK
   rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, hList_size,
     hList_get _ _ _ (by omega)]
-  refine ⟨⟨rfl, allIn_eq_true.2 fun k _ hk => ?_⟩, (h1 _ (by omega)).1⟩
+  refine ⟨⟨rfl, CFSG.KS.PK.mth_allIn_iff.2 fun k _ hk => ?_⟩, (h1 _ (by omega)).1⟩
   rw [decide_eq_true_eq, hList_get _ _ _ (by omega), hList_get _ _ _ (by omega)]
   exact h2 k (by omega)
 
 theorem mem_of {xs : Array ℕ} (hxs : ∀ x ∈ xs, x < 31671) : trMemOK (pOf (pZero ()) xs) xs = true := by
   unfold trMemOK
-  refine allIn_eq_true.2 fun x _ _ => ?_
+  refine CFSG.KS.PK.mth_allIn_iff.2 fun x _ _ => ?_
   rw [beq_iff_eq, pBit_pOf0 hxs]
 
 section
@@ -96,7 +96,7 @@ theorem O0_T0 {x : Fin 31671} (hx : x ∈ O0) : x ∈ T0 := by
 theorem cg_O0 {x : ℕ} (hx : x ∈ cgL) : fp x ∈ O0 := by
   obtain ⟨l, hl, rfl⟩ := mem_reg cg_eq hx
   have h := allN_iff.1 cg_in l hl
-  exact (memS_O0 (cgL_lt _ (reg_mem cg_eq hl))).1 h
+  exact (memS_O0 (cg_lt _ (reg_mem cg_eq hl))).1 h
 
 theorem cg_pres {x : ℕ} (hx : x ∈ cgL) : presK G H 2 1080 [x] = true := by
   simp only [cgL, List.mem_cons, List.mem_nil_iff, or_false] at hx
@@ -115,8 +115,8 @@ theorem tau_O0 {x : ℕ} (hx : x ∈ cgL) : tau (fp x) • O0 = O0 := by
   have h := presO (ltr_of (w := [x]) (fun p hp => by
     rw [List.mem_singleton] at hp
     rw [hp]
-    exact cgL_lt x hx)) (cg_pres hx)
-  rwa [wP_cons, wP_nil, mul_one, lP_pt (cgL_lt x hx)] at h
+    exact cg_lt x hx)) (cg_pres hx)
+  rwa [wP_cons, wP_nil, mul_one, lP_pt (cg_lt x hx)] at h
 
 theorem tau_O0_iff {x : ℕ} (hx : x ∈ cgL) (y : Fin 31671) : tau (fp x) y ∈ O0 ↔ y ∈ O0 := by
   rw [← Equiv.Perm.smul_def]
@@ -127,7 +127,7 @@ theorem star_ok' : trStarOK orbLit (dTable orbLit) (genTables orbLit (-2))
     (starPts (dTable orbLit)) (starPhiPos ()) (pOf (pZero ()) (cData ())) = true := by
   unfold trStarOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq]
-  refine ⟨⟨⟨by decide, by decide⟩, ?_⟩, allIn_eq_true.2 fun u _ hu => ?_⟩
+  refine ⟨⟨⟨by decide, by decide⟩, ?_⟩, CFSG.KS.PK.mth_allIn_iff.2 fun u _ hu => ?_⟩
   · rw [CertificateChecks.KernelFi23C.dTable_star _ (by decide)]
     have h := fc_moved
     rw [Bool.not_eq_true'] at h
@@ -154,18 +154,18 @@ theorem letters_get {l : ℕ} (hl : l < 9) :
     (trLetters orbLit (dTable orbLit) (genTables orbLit (-2)))[l]! =
       treeActTab orbLit (dTable orbLit) (genTables orbLit (-2)) cGens[l]! := by
   unfold trLetters
-  exact map_get _ _ (by rw [cGens_size]; exact hl)
+  exact CFSG.arr_map_get! _ _ (by rw [cGens_size]; exact hl)
 
 theorem ap_letters {l x : ℕ} (hl : l < 9) (hx : x < 31671) :
     ap (trLetters orbLit (dTable orbLit) (genTables orbLit (-2)))[l]! x = cJ G cGens[l]! x := by
-  have hg := cgL_lt _ (cGens_mem l hl)
+  have hg := cg_lt _ (cGens_mem l hl)
   rw [letters_get hl, ap_tab hg hx, cJ_val hg hx]
 
 theorem letters_lt : ∀ l ∈ Array.range cGens.size, ∀ x < 31671,
     ap (trLetters orbLit (dTable orbLit) (genTables orbLit (-2)))[l]! x < 31671 := by
   intro l hl x hx
   rw [ap_letters (lv9 l hl) hx]
-  exact CertificateChecks.KernelFi23C.cJ_lt (cgL_lt _ (cGens_mem _ (lv9 l hl))) hx
+  exact CertificateChecks.KernelFi23C.cJ_lt (cg_lt _ (cGens_mem _ (lv9 l hl))) hx
 
 theorem lv9_32 : ∀ l ∈ Array.range cGens.size, l < 2 ^ 32 := fun l hl =>
   (lv9 l hl).trans (by norm_num)
@@ -210,15 +210,15 @@ theorem gens_ok' : trGensOK (pOf (pZero ()) (cData ())) (pOf (pZero ()) (trData 
     lv9_32 letters_lt
   have hB1 := CFSG.KC.VecK.treeBFS_spec (n := 31671) (root := rRoot ()) (by norm_num)
     (by decide) lv9_32 letters_lt
-  refine ⟨⟨⟨⟨by unfold trLetters; rw [Array.size_map], allIn_eq_true.2 fun l _ hl => ?_⟩, hB0.ok⟩,
-    hB1.ok⟩, allIn_eq_true.2 fun x _ hx => ?_⟩
+  refine ⟨⟨⟨⟨by unfold trLetters; rw [Array.size_map], CFSG.KS.PK.mth_allIn_iff.2 fun l _ hl => ?_⟩, hB0.ok⟩,
+    hB1.ok⟩, CFSG.KS.PK.mth_allIn_iff.2 fun x _ hx => ?_⟩
   · rw [cGens_size] at hl
     have hm := cGens_mem l hl
-    have hg := cgL_lt _ hm
+    have hg := cg_lt _ hm
     rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, cB_iff hg]
     refine ⟨⟨hg, cg_O0 hm⟩, ?_⟩
     unfold pMaps
-    refine allIn_eq_true.2 fun y _ hy => ?_
+    refine CFSG.KS.PK.mth_allIn_iff.2 fun y _ hy => ?_
     rw [beq_iff_eq, letters_get hl, ap_tab hg hy]
     refine Bool.eq_iff_iff.2 ?_
     rw [cB_iff (Fin.isLt _), cB_iff hy, fp_of, tau_O0_iff hm]
@@ -356,7 +356,7 @@ theorem comm_ok : trCommOK orbLit (dTable orbLit) (genTables orbLit (-2)) (pOf (
   unfold trCommOK
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨ct_size, ct_facts.1.trans ct_size⟩, by rw [ct_facts.2.2.1, cData_get0]⟩,
-    (cB_iff (by norm_num)).2 zero_O0⟩, allIn_eq_true.2 fun k hk1 hk => ?_⟩,
+    (cB_iff (by norm_num)).2 zero_O0⟩, CFSG.KS.PK.mth_allIn_iff.2 fun k hk1 hk => ?_⟩,
     Array.all_eq_true'.2 fun x hx => ?_⟩
   · rw [← ct_size] at hk
     obtain ⟨p1, p2⟩ := ct_facts.2.2.2.2.2.1 k (by omega) hk
@@ -404,7 +404,7 @@ theorem dom_wit {f : ℕ} (hf : f < 31671) (hT : fp f ∉ T0) :
     rw [cData_mem (Fin.isLt _), fp_of, ← cl_O0 hg, ← Equiv.Perm.smul_def]
     exact Finset.smul_mem_smul_finset hy
   have hconj : ∀ y : Fin 31671, tau (g y) (fp f) = g (tau y (fp 2)) := fun y => by
-    rw [tsys.conj g hgA, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hgf, perm_inv_apply]
+    rw [tsys.conj g hgA, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hgf, CFSG.pinv_apply_self]
   refine ⟨⟨(g (fp 37)).val, hO _ (cg_O0 (by decide)), ?_⟩, ⟨(g (fp 0)).val,
     hO _ zero_O0, ?_⟩⟩
   · rw [tauAct_eq (Fin.isLt _) hf, fp_of, hconj, e37, hgf, fp_val hf]
@@ -426,7 +426,7 @@ noncomputable abbrev NW : Array ℕ := Array.ofFn (n := 31671) fun f =>
 theorem dom_ok' : trDomOK orbLit (dTable orbLit) (genTables orbLit (-2)) (pOf (pZero ()) (cData ()))
     (pOf (pZero ()) (trData ())) DW NW = true := by
   unfold trDomOK
-  refine allIn_eq_true.2 fun f _ hf => ?_
+  refine CFSG.KS.PK.mth_allIn_iff.2 fun f _ hf => ?_
   rw [Bool.or_eq_true]
   by_cases hb : pBit (pOf (pZero ()) (trData ())) f = true
   · exact Or.inl hb
@@ -470,7 +470,7 @@ theorem cs_ok' : trCsOK orbLit (dTable orbLit) (genTables orbLit (-2)) (pOf (pZe
   simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, Bool.not_eq_true']
   refine ⟨⟨⟨⟨⟨⟨⟨by decide, by norm_num⟩, by norm_num⟩, (tB_iff (by norm_num)).2
     ((memS_T0 (by norm_num)).1 a1)⟩, nO 71 (by norm_num) a2⟩, (tB_iff (by norm_num)).2
-    ((memS_T0 (by norm_num)).1 b1)⟩, nO 92 (by norm_num) b2⟩, allIn_eq_true.2 fun y _ hy => ?_⟩
+    ((memS_T0 (by norm_num)).1 b1)⟩, nO 92 (by norm_num) b2⟩, CFSG.KS.PK.mth_allIn_iff.2 fun y _ hy => ?_⟩
   rw [beq_iff_eq, tauAct_eq (by norm_num) hy, tauAct_eq (by norm_num) hy]
   refine Bool.eq_iff_iff.2 ?_
   rw [cB_iff (Fin.isLt _), cB_iff (Fin.isLt _), fp_of, fp_of, ← mem_tau, ← mem_tau, h7192]
@@ -478,7 +478,7 @@ theorem cs_ok' : trCsOK orbLit (dTable orbLit) (genTables orbLit (-2)) (pOf (pZe
 theorem maps_of {T : Table} {g : Equiv.Perm (Fin 31671)} (hT : Rep 31671 T g) {k j : ℕ}
     (h : vS j = g • vS k) : pMaps T orb.sets[k]! orb.sets[j]! = true := by
   unfold pMaps
-  refine allIn_eq_true.2 fun x _ hx => ?_
+  refine CFSG.KS.PK.mth_allIn_iff.2 fun x _ hx => ?_
   have hTx : ap T x = (g (fp x)).val := by
     rw [hT x hx, idx_of_lt _ hx, fp_eq hx]
     rfl
@@ -493,9 +493,9 @@ theorem orbit_ok : trOrbitOK orbLit.alpha orbLit.beta (pZero ()) (pOf (pZero ())
   simp only [Bool.and_eq_true, beq_iff_eq]
   obtain ⟨c1, c2, c3⟩ := closed
   refine ⟨⟨⟨⟨⟨⟨⟨⟨size_eq, c1.trans size_eq⟩, c2.trans size_eq⟩, orb_facts.2.2.1.trans size_eq⟩,
-    orb_facts.2.2.2.1.trans size_eq⟩, allIn_eq_true.2 fun x _ _ => by rw [beq_iff_eq, orb_facts.2.1]⟩,
-    parAll_eq_true_of fun k hk => ?_⟩, allIn_eq_true.2 fun k hk1 hk => ?_⟩,
-    parAll_eq_true_of fun k hk => ?_⟩
+    orb_facts.2.2.2.1.trans size_eq⟩, CFSG.KS.PK.mth_allIn_iff.2 fun x _ _ => by rw [beq_iff_eq, orb_facts.2.1]⟩,
+    CFSG.KC.VecK.parAll_of fun k hk => ?_⟩, CFSG.KS.PK.mth_allIn_iff.2 fun k hk1 hk => ?_⟩,
+    CFSG.KC.VecK.parAll_of fun k hk => ?_⟩
   · have hk' : k < orb.sets.size := by rw [size_eq]; exact hk
     obtain ⟨h1, h2⟩ := pa_vS k hk'
     obtain ⟨h3, h4⟩ := pb_vS k hk'

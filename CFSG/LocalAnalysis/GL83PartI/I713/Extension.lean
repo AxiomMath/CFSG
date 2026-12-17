@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GL83PartI.I_7_13
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG.Open CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {p : ℕ}
 
-theorem isElemAbelian_of_le {G : Type*} [Group G] {E F : Subgroup G} (hF : IsElemAbelian p F)
-    (hEF : E ≤ F) : IsElemAbelian p E := by
-  exact CFSG.Open.IsElemAbelian.mono hF hEF
-
 theorem pRank_top_le_add_pRank_quotient {G : Type*} [Group G] [Finite G] (hp : p.Prime)
     (N : Subgroup G) [N.Normal] :
     pRank p (⊤ : Subgroup G) ≤ pRank p N + pRank p (⊤ : Subgroup (G ⧸ N)) := by
@@ -24,7 +22,7 @@ theorem pRank_top_le_add_pRank_quotient {G : Type*} [Group G] [Finite G] (hp : p
   have hEp : IsPGroup p E := IsPGroup.of_card hcard
   obtain ⟨a, ha⟩ := (hEp.to_le (inf_le_left : E ⊓ N ≤ E)).exists_card_eq
   have haN : a ≤ pRank p N :=
-    CFSG.SectionRank.le_pRank hp.one_lt inf_le_right (isElemAbelian_of_le hE inf_le_left) ha
+    CFSG.SectionRank.le_pRank hp.one_lt inf_le_right (CFSG.StandardType.kgLangInnerAux_isElemAbelian_of_le hE inf_le_left) ha
   obtain ⟨b, hb⟩ := (hEp.map (QuotientGroup.mk' N)).exists_card_eq
   have hbQ : b ≤ pRank p (⊤ : Subgroup (G ⧸ N)) :=
     CFSG.SectionRank.le_pRank hp.one_lt le_top (CFSG.SectionRank.isElemAbelian_map hE _) hb
@@ -65,21 +63,38 @@ theorem pRank_mulAut_le {K : Type*} [Group K] [Finite K] (hp : p.Prime)
     (∃ a b : K, a * b ≠ b * a) → IsCatalogGroup K → pRank p (⊤ : Subgroup K) ≤ 1 →
       pRank p (⊤ : Subgroup (Outer K)) ≤ 1
 
-theorem center_eq_bot_of_simple {K : Type*} [Group K] [IsSimpleGroup K]
-    (hnonab : ∃ a b : K, a * b ≠ b * a) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have hb : b ∈ Subgroup.center K := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
 theorem i_7_13_1_of_outerClause (h : I713OuterClause) : GL83.I_7_13_1 := by
   intro p hp hp2 K _ _ hs hnonab hcat hK
   have hout := h p hp hp2 K hs hnonab hcat hK
   refine ⟨hout, ?_⟩
   have := hs
-  have := pRank_mulAut_le hp (center_eq_bot_of_simple (K := K) hnonab)
+  have := pRank_mulAut_le hp (CFSG.GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (G := K) hnonab)
   omega
 
 end GL83.I713
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s15_Three_pRank_le_add {M N : Subgroup G} (hNM : N ≤ M)
+    [(N.subgroupOf M).Normal] {p : ℕ} (hp : p.Prime) :
+    CFSG.Open.pRank p M ≤ CFSG.Open.pRank p N +
+      CFSG.Open.pRank p (⊤ : Subgroup (↥M ⧸ N.subgroupOf M)) := by
+  have hN : CFSG.Open.pRank p (N.subgroupOf M) = CFSG.Open.pRank p N := by
+    calc CFSG.Open.pRank p (N.subgroupOf M)
+        = CFSG.Open.pRank p (⊤ : Subgroup ↥(N.subgroupOf M)) :=
+          CFSG.SectionRank.pRank_eq_pRank_top_subgroup _
+      _ = CFSG.Open.pRank p (⊤ : Subgroup ↥N) :=
+          CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt
+            (Subgroup.subgroupOfEquivOfLe hNM)
+      _ = CFSG.Open.pRank p N := (CFSG.SectionRank.pRank_eq_pRank_top_subgroup N).symm
+  have h1 := GL83.I713.pRank_top_le_add_pRank_quotient (G := ↥M) hp (N.subgroupOf M)
+  rw [hN] at h1
+  rwa [CFSG.SectionRank.pRank_eq_pRank_top_subgroup M]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

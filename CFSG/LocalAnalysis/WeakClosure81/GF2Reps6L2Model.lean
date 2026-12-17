@@ -54,7 +54,7 @@ theorem l2OuterFacts_pGammaL2 {K : Type} [Field K] [Finite K]
   by_cases hβlin : β.right = 1
   · set β₀ : PGL2 K := β.left with hβ₀_def
     have hβinl : β = SemidirectProduct.inl β₀ := by
-      simpa [β₀] using eq_inl_of_right_eq_one hβlin
+      simpa [β₀] using ComponentClassification.HSDihedral.Model.eq_inl_of_right hβlin
     have hβ₀J : β₀ ∉ pslRange K := by
       intro hmem
       apply hβI

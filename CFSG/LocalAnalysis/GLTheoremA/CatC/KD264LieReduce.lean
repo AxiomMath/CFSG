@@ -70,7 +70,7 @@ theorem kd264_coreHyp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hmap := CFSG.SectionRank.isElemAbelian_map hT (kd264Rho hBN e)
     rwa [← MonoidHom.range_eq_map] at hmap
   have hZ : IsPGroup p (Subgroup.center ↥K) :=
-    isPGroup_center_of_pPrimeCore_eq_bot hp hcore
+    HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hcore
   have hnot := level_four_quotient hM hH hp hp2 hq hZ hlevel
   have hnotChev : ¬ IsChevSimple p (TauCeti.CFSGIndex.lie d).Group := by
     rintro (h | h)

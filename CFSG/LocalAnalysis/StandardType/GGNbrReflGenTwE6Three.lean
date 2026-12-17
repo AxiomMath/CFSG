@@ -65,37 +65,6 @@ theorem ggReflGenerated_of_ggTorusReflGenW_card {p r : ℕ} {B Bs : Subgroup G} 
       (ggTorusTBGroup_of_nbr_card hcfg hr3 hnb hK θ hN hBsI hr))
 
 omit [Finite G] in
-theorem exists_innerDiagDatum_of_labelAll (hRig : GGLabelRigidInput) {Bs K : Subgroup G}
-    (hInnK : GGInnerDiagOn Bs K) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (hhas : GGHasLabel lab (↥K ⧸ Subgroup.center ↥K)) {P : LargeEvenRawCont}
-    (hP : LargeEvenLabelAll lab P) (hN : Bs ≤ Subgroup.normalizer (K : Set G)) :
-    ∃ (R : Type) (_ : Group R) (θ : K ⧸ Subgroup.center K ≃* R) (I F : Set (MulAut R)),
-      (∀ (b : G) (hb : b ∈ Bs), ggLAut K θ ⟨b, hN hb⟩ ∈ I) ∧ P R I F := by
-  have hmark := ggInnerDiagOn_relabel hRig hInnK hlab hhas
-  have hmark' := largeEvenMarking_and_labelAll (S := fun lab' => lab' = lab) (P' := P)
-    (fun lab' _ h' => by rw [h']; exact hP)
-    (fun lab' R _ I F θ hPmark => hPmark.1) hmark
-  obtain ⟨-, lab', hlab', hraw'⟩ := hmark'
-  obtain ⟨R, _, I, F, -, -, θ, hPθ⟩ := largeEvenRawDatum_exists hraw'
-  obtain ⟨⟨-, hN', hind⟩, hPP⟩ := hPθ
-  refine ⟨R, ‹Group R›, θ, I, F, ?_, hPP⟩
-  intro b hb
-  obtain ⟨φ, hφI, hindφ⟩ := hind b⁻¹ (Bs.inv_mem hb)
-  have hφeq : φ = ggLAut K θ ⟨b⁻¹⁻¹,
-      (Subgroup.normalizer (K : Set G)).inv_mem (hN' (Bs.inv_mem hb))⟩ :=
-    eq_ggLAut_of_induces K θ (hN' (Bs.inv_mem hb)) hindφ
-  have hb_eq : (⟨b⁻¹⁻¹, (Subgroup.normalizer (K : Set G)).inv_mem
-      (hN' (Bs.inv_mem hb))⟩ : Subgroup.normalizer (K : Set G)) = ⟨b, hN hb⟩ :=
-    Subtype.ext (inv_inv b)
-  rw [hφeq, hb_eq] at hφI
-  exact hφI
-
-theorem largeEvenSplit_of_twE6BadLabel {p : ℕ} {lab : LargeEvenLabel}
-    (h : GGTwE6BadLabel p lab) : LargeEvenSplit p lab := by
-  obtain ⟨ht, rfl, hd⟩ := h
-  exact Or.inr (Or.inl ⟨by simp [LargeEvenUntwisted, ht], by simp [ht], hd⟩)
-
-omit [Finite G] in
 theorem ggInnerDiagOnLab_of_twE6BadMarking (hRig : GGLabelRigidInput) {p : ℕ}
     {Bs K : Subgroup G} (hInnK : GGInnerDiagOn Bs K)
     (hbad : LargeEvenMarking ↥K fun lab _ _ _ _ _ => GGTwE6BadLabel p lab) :
@@ -121,7 +90,7 @@ theorem ggNbrReflGen_of_twE6Three (hR : GGTwE6ThreeNbrRankInput) (hW : GGTwE6Thr
   have h5 := hR G 3 B Bs x L D J hcfg rfl y K hnb hInnL hN
     (ggTorusSelfCent_ggGamma hN hcfg.2.1.2.2.2)
   obtain ⟨R, _, θ, I, F, hBsI, hWR⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas (hW lab hlab hbl) hN
+    exists_datum_of_label hRig hInnK hlab hhas (hW lab hlab hbl) hN
   exact ggReflGenerated_of_ggTorusReflGenW_card hcfg (by norm_num) hNoTr hnb hInnK.1 θ hN hBsI
     h5 hWR hZ
 

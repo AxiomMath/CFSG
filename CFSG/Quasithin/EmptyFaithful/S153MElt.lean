@@ -5,6 +5,11 @@ public import CFSG.Quasithin.EmptyFaithful.S153LKsA
 public import CFSG.Quasithin.EmptyFaithful.S1565M14
 import CFSG.Open.MatrixFixedVectors
 public import CFSG.Quasithin.EmptyFaithful.S1565M7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.B4Models_3
 
 public section
 
@@ -33,21 +38,6 @@ private theorem false_of_card_small {L : Type} [Group L] [Finite L]
       nlinarith
     subst hc
     omega
-
-private theorem card_statedSL_two_of_two {K : Type} [Field K] [Finite K] (h : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 2 K) = 6 := by
-  rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 2 K).toEquiv,
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num), h]
-  decide
-
-private theorem card_statedSL_three_of_two {K : Type} [Field K] [Finite K] (h : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 3 K) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two h
-
-private theorem card_statedSp_two_of_two {K : Type} [Field K] [Finite K] (h : Nat.card K = 2) :
-    Nat.card ↥(StatedSp 2 K) = 720 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, h]
-  decide
 
 private theorem false_of_realizes {V : Type} [CommGroup V]
     [Finite V] {L : Subgroup (MulAut V)} (hK : S153L.KsCover ↥L) {ι : Type} [Fintype ι]
@@ -140,7 +130,7 @@ theorem ffNatShape_elt {V : Type} [CommGroup V] [Finite V]
   ·
     obtain ⟨π, hπ⟩ := hR
     have h2 : 2 ≤ m :=
-      two_le_of_realizes hK hm hπ (fun h => Or.inl (card_statedSL_two_of_two h))
+      two_le_of_realizes hK hm hπ (fun h => Or.inl (GroupTheory.card_statedSL_two_eq_six_ba3s h))
     have hbin : BinaryNaturalSL L (commV L) (commV L ⊓ fixV L) 2 m :=
       ⟨K, inferInstance, inferInstance, hm, π, by rw [inf_comm]; exact hπ⟩
     obtain ⟨b, hb, r, hr, hbr, hreg⟩ := natfree_sl2_of_two_le h2 hbin S
@@ -148,7 +138,7 @@ theorem ffNatShape_elt {V : Type} [CommGroup V] [Finite V]
   ·
     obtain ⟨π, hπ⟩ := hR
     have h2 : 2 ≤ m :=
-      two_le_of_realizes hK hm hπ (fun h => Or.inr (Or.inl (card_statedSL_three_of_two h)))
+      two_le_of_realizes hK hm hπ (fun h => Or.inr (Or.inl (H13.A6.A6B51.card_statedSL_three_of_two h)))
     have hbin : BinaryNaturalSL L (commV L) (commV L ⊓ fixV L) 3 m :=
       ⟨K, inferInstance, inferInstance, hm, π, by rw [inf_comm]; exact hπ⟩
     obtain ⟨b, hb, r, hr, hbr, hreg⟩ := natfree_sl3_of_two_le h2 hbin S
@@ -162,9 +152,9 @@ theorem ffNatShape_elt {V : Type} [CommGroup V] [Finite V]
     obtain ⟨b, hb, r, hr, hbr, hreg⟩ := natfree_sp4_of_two_le h2 hbin S
     exact ⟨b, hb, r, hr, hbr, regular_inf_comm hreg⟩
   ·
-    have : CharP K 2 := SzN15.charP_two_of_card hm
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hm
     have h2 : 2 ≤ m := two_le_of_realizes hK hm (hreal 0)
-      (fun h => Or.inr (Or.inl (card_statedSL_three_of_two h)))
+      (fun h => Or.inr (Or.inl (H13.A6.A6B51.card_statedSL_three_of_two h)))
     obtain ⟨ω, hω1, hodd⟩ := exists_unit_odd_order_ne_one hm h2
     have hω2 : ω ^ 2 ≠ 1 := by
       intro h2'
@@ -203,16 +193,6 @@ theorem ffNatShape_elt {V : Type} [CommGroup V] [Finite V]
 
 section Strong
 
-private theorem card_eq_card_ker_mul_card_range {G Q : Type} [Group G] [Group Q] (f : G →* Q) :
-    Nat.card G = Nat.card ↥f.ker * Nat.card ↥f.range := by
-  rw [← Subgroup.card_mul_index f.ker, Subgroup.index_ker]
-
-private theorem card_natAct_fixed_le {K : Type} [Field K] [Finite K] (g : ↥(StatedSL 2 K))
-    (hg : g ≠ 1) :
-    Nat.card {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x} ≤ Nat.card K :=
-  (Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)).le.trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le fun h => hg (Subtype.ext (Units.ext h)))
-
 private theorem card_elemAbelian_le_field {V : Type} [CommGroup V] [Finite V]
     {L : Subgroup (MulAut V)} {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m)
     {π : ↥(StatedSL 2 K) →* ↥L} (hπ : Function.Surjective π) {A : Subgroup (MulAut V)}
@@ -233,7 +213,7 @@ private theorem card_elemAbelian_le_field {V : Type} [CommGroup V] [Finite V]
     omega
   have hodd : Odd (Nat.card K ^ 2 - 1) := by
     rw [hK, ← pow_mul]
-    exact S153L.ks_odd_two_pow_sub_one (by omega)
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   have hcop : Nat.Coprime (2 ^ k) (Nat.card K ^ 2 - 1) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   rw [hk, hcard] at hdvd
@@ -255,7 +235,7 @@ theorem not_strong_of_natural_sl2 {V : Type} [CommGroup V] [Finite V] (hV : ∀ 
   have hZU : fixV L ⊓ commV L ≤ commV L := inf_le_right
   have hCU : fixV A ⊓ commV L ≤ commV L := inf_le_right
   have hUcard : Nat.card ↥(commV L) = Nat.card ↥(fixV L ⊓ commV L) * Nat.card K ^ 2 := by
-    have h1 := card_eq_card_ker_mul_card_range β
+    have h1 := elation_count_card β
     have h2 : β.range = ⊤ := MonoidHom.range_eq_top.mpr hβs
     have h3 : Nat.card ↥β.range = Nat.card K ^ 2 := by
       rw [h2, Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_fun]
@@ -305,13 +285,13 @@ theorem not_strong_of_natural_sl2 {V : Type} [CommGroup V] [Finite V] (hV : ∀ 
     refine le_trans (Nat.card_le_card_of_injective
       (fun x : ↥φ.range => (⟨x.1, hmem x⟩ :
         {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x})) ?_)
-      (card_natAct_fixed_le g hg1)
+      (R3c23.card_fixed_le_field g hg1)
     intro x y h
     have h1 : x.1 = y.1 := congrArg (fun z : {x : Multiplicative (Fin 2 → K) //
       natAct (StatedSL 2 K) g x = x} => z.1) h
     exact Subtype.ext h1
   have hCcard : Nat.card ↥(fixV A ⊓ commV L) ≤ Nat.card ↥(fixV L ⊓ commV L) * Nat.card K := by
-    rw [card_eq_card_ker_mul_card_range φ]
+    rw [elation_count_card φ]
     exact Nat.mul_le_mul hφker hφrange
   have hAcard : Nat.card ↥A ≤ Nat.card K := card_elemAbelian_le_field hK hsurj hAL hA2
   calc Nat.card ↥A * Nat.card ↥(fixV A ⊓ commV L)

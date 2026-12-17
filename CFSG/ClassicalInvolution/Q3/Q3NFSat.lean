@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3KCSat
 public import CFSG.ClassicalInvolution.Q3.Q3NFMain
+import CFSG.ClassicalInvolution.Q3.Q3NHVertex
 
 public section
 
@@ -61,7 +62,7 @@ theorem exactCovers3_of_fixed (hfr : FuzzyFrame3 Ω A) {a : G} (haA : a ∈ A)
         modOddIn Y (exactCore3 a K) ≤ (D.hom i).range := by
     intro j hnc
     refine ⟨J j, ⟨(hJ j).1, z j, hzA j, (hJ j).2⟩, hAt j haA, ?_⟩
-    exact le_range_of_not_centralizes D (hΦ (hKΦ j)) (m := π ⟨z j, hAY (hzA j)⟩)
+    exact Q3NH.le_range_of_not_centralizes' D (hΦ (hKΦ j)) (m := π ⟨z j, hAY (hzA j)⟩)
       ⟨⟨z j, hAY (hzA j)⟩, Subgroup.mem_subgroupOf.mpr (hzK j), rfl⟩ hnc
   by_cases hc₀ : ∀ q ∈ (D.hom i).range, π ⟨z 0, hAY (hzA 0)⟩ * q = q * π ⟨z 0, hAY (hzA 0)⟩
   swap
@@ -139,7 +140,7 @@ theorem exactCoversFixed3_of_saturated (hΩ : InClass3 Ω) (hfr : FuzzyFrame3 Ω
     conjSub_mem_tqMembers3 hΩc (Subgroup.inv_mem _ hoC) hJ'tq
   have hex : exactCore3 a (conjSub o⁻¹ J') = conjSub o⁻¹ (exactCore3 a J') := by
     have := exactCore3_conjSub o⁻¹ a J'
-    rwa [conj_eq_of_mem_centralizer_singleton (Subgroup.inv_mem _ hoC)] at this
+    rwa [t_conj_of_mem_C (Subgroup.inv_mem _ hoC)] at this
   refine ⟨conjSub o⁻¹ J', ⟨hKtq.1, w, hwA, hK''⟩, hKtq.2, ?_⟩
   rw [hex]
   refine le_trans ?_ hMbar

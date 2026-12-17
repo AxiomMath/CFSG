@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.RankThree.PartTwo.Late.Uniqueness
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
 
 public section
 
@@ -99,14 +100,6 @@ theorem pRank_subgroupOf_le (p : ℕ) (hp : p.Prime) {X : Subgroup G} (K : Subgr
   CFSG.RankThreeEvenClassification.Helpers.pRank_le_map_of_injective p hp X.subtype
     X.subtype_injective K
 
-theorem pRank_le_localRank_of_isTwoLocal {p : ℕ} (hp : p.Prime) {M : Subgroup G}
-    (hM : CFSG.Assembly.IsTwoLocal M) :
-    CFSG.Open.pRank p M ≤ CFSG.Assembly.RankThreeEven.localRank p G := by
-  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨M, hM, rfl⟩
-  rintro _ ⟨Z, -, rfl⟩
-  exact (CFSG.RankThreeEvenClassification.Helpers.pRank_le_card p hp Z).trans
-    (Subgroup.card_le_card_group Z)
-
 theorem gamma_subgroupOf_le {X A : Subgroup G} (A' : Subgroup X) (hA' : A'.map X.subtype = A) :
     (gamma 2 A').map X.subtype ≤ gamma 2 A ⊓ X := by
   refine le_inf ?_ (Subgroup.map_subtype_le _)
@@ -160,7 +153,7 @@ theorem ctx444_subgroupOf {A M X : Subgroup G} (h : Sec18Std G A M) (hAX : A ≤
         _ ≤ CFSG.Open.pRank 3 M :=
             CFSG.RankThreeEvenClassification.Helpers.pRank_mono 3 Nat.prime_three inf_le_right
         _ ≤ CFSG.Assembly.RankThreeEven.localRank 3 G :=
-            pRank_le_localRank_of_isTwoLocal Nat.prime_three h.mem_scriptM.1.1
+            PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal Nat.prime_three h.mem_scriptM.1.1
         _ = 3 := h.toTheoremFourHyp.localRank_three
     · have hsub : A.subgroupOf X ≤ (X ⊓ M).subgroupOf X := fun x hx =>
         Subgroup.mem_subgroupOf.mpr ⟨x.2, sec18Std_le h (Subgroup.mem_subgroupOf.mp hx)⟩

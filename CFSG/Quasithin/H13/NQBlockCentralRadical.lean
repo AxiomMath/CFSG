@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQBlockCanonicalWitnesses
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -429,7 +430,7 @@ theorem sylow_two_of_relIndex_two {L : Type*} [Group L] [Finite L] {F N : Subgro
     exact h1.symm
   have hcardS : Nat.card ((P : Subgroup N).map N.subtype) = 2 := by
     rw [card_map_of_injective N.subtype_injective, P.card_eq_multiplicity, hcardN,
-      Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd
         (fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)), add_zero, pow_one]
@@ -492,7 +493,7 @@ theorem radical_centralizer {L : Type*} [Group L] {F N S : Subgroup L} [F.Normal
       have hfF' : f ∈ ⁅F, F⁆ := by
         rw [← hCF]
         exact mem_inf.mpr ⟨hf, hft⟩
-      exact mul_mem (mem_sup_left hfF') (mem_sup_right hu)
+      exact mul_mem (Subgroup.mem_sup_left hfF') (Subgroup.mem_sup_right hu)
     · refine sup_le (le_inf (hFF.trans ?_) (hFZ.trans (center_le_centralizer _)))
         (le_inf ?_ hSt)
       · rw [hNFS]
@@ -591,7 +592,7 @@ theorem fitting_sup_eq_top {L : Type*} [Group L] [Group.IsPerfect L] {F N S J : 
       rw [← mem_centralizer_singleton_iff.mp (hJt hj), mul_inv_cancel_right]
     have e : t * (f * j) * t⁻¹ = (t * f * t⁻¹) * (t * j * t⁻¹) := by group
     rw [e, hjt]
-    exact mul_mem (mem_sup_left ((inferInstance : F.Normal).conj_mem f hf t)) (mem_sup_right hj)
+    exact mul_mem (Subgroup.mem_sup_left ((inferInstance : F.Normal).conj_mem f hf t)) (Subgroup.mem_sup_right hj)
   have htinv : t⁻¹ = t := (eq_inv_of_mul_eq_one_left ht2).symm
   have htnorm : t ∈ normalizer (K : Set L) := by
     rw [mem_normalizer_iff]
@@ -810,7 +811,7 @@ theorem two_core_free_radical_Sylow_involution_has_central_radical_centralizer
     rwa [hFS, mem_bot] at h1)
   have htN : t ∈ CFSG.solvableRadical L := by
     rw [hNFS]
-    exact mem_sup_right ht
+    exact Subgroup.mem_sup_right ht
   have ht2 : t * t = 1 := by
     have h1 := orderOf_dvd_natCard (⟨t, ht⟩ : S)
     rw [hS2, Subgroup.orderOf_mk] at h1

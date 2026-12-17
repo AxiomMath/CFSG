@@ -202,3 +202,32 @@ theorem orderIs_iff {M : Type*} [Monoid M] [DecidableEq M] (g : M) {m : ℕ} (hm
     · exact Or.inr (h2 k hk h)
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.KS.PK
+open CFSG.Sporadic.Schreier
+variable {n : Nat}
+
+public theorem buildStrong_prefix (S : List (Equiv.Perm (Fin n))) (ws : List (List Int)) :
+    ∃ T, buildStrong S ws = S ++ T := by
+  induction ws generalizing S with
+  | nil => exact ⟨[], by simp [buildStrong]⟩
+  | cons w ws ih =>
+    obtain ⟨T, hT⟩ := ih (S ++ [tab (evalCodes S w)])
+    exact ⟨tab (evalCodes S w) :: T, by simp [buildStrong, hT]⟩
+
+end CFSG.KS.PK
+
+namespace CertificateChecks.KernelSporSch.M12MOC
+open CFSG
+open CFSG.Sporadic
+open CFSG.Sporadic.Schreier
+set_option maxRecDepth 400000
+
+public theorem getD_map_eval (ws : List (List Int)) (S : List (Equiv.Perm (Fin 24))) (j : Nat) :
+    (ws.map (evalCodes S)).getD j 1 = evalCodes S (ws.getD j []) := by
+  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
+  cases ws[j]? <;> rfl
+
+end CertificateChecks.KernelSporSch.M12MOC

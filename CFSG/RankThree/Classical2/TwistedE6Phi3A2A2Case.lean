@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2A2
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -11,25 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.E6
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open Matrix
 open scoped Matrix MatrixGroups Pointwise commutatorElement
-
-theorem le_map_perfectResidual {G : Type*} [Group G] {P Y : Subgroup G}
-    (hP : Group.IsPerfect P) (hPY : P ≤ Y) : P ≤ (CFSG.perfectResidual Y).map Y.subtype := by
-  have hint : Group.IsPerfect (P.subgroupOf Y) := by
-    apply Subgroup.isPerfect_iff.mpr
-    have hmap := Subgroup.map_commutator (P.subgroupOf Y) (P.subgroupOf Y) Y.subtype
-    rw [Subgroup.map_subgroupOf_eq_of_le hPY, Subgroup.isPerfect_iff.mp hP] at hmap
-    apply Subgroup.map_injective Y.subtype_injective
-    exact hmap.trans (Subgroup.map_subgroupOf_eq_of_le hPY).symm
-  have hle : P.subgroupOf Y ≤ CFSG.perfectResidual Y := by
-    apply le_iInf
-    intro m
-    induction m with
-    | zero => exact le_top
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ, ← Subgroup.isPerfect_iff.mp hint]
-      exact Subgroup.commutator_mono ih ih
-  have h2 := Subgroup.map_mono (f := Y.subtype) hle
-  rwa [Subgroup.map_subgroupOf_eq_of_le hPY] at h2
 
 theorem map_perfectResidual_le {G : Type*} [Group G] (Y : Subgroup G) :
     (CFSG.perfectResidual Y).map Y.subtype ≤ ⁅⁅Y, Y⁆, ⁅Y, Y⁆⁆ := by
@@ -119,7 +103,7 @@ theorem exists_eq_scalar_of_discrepancy (M : GL (Fin 3) Ω) (g : SL(3, Ω)) (S :
       g * Matrix.SpecialLinearGroup.transvection hij 1 * g⁻¹ ∈ S) :
     ∃ c : Ω, (M : Matrix (Fin 3) (Fin 3) Ω) = scalar (Fin 3) c := by
   refine exists_eq_scalar_of_commute_conj M (Matrix.SpecialLinearGroup.toGL g) fun i j hij => ?_
-  obtain ⟨k, hki, hkj⟩ := exists_ne_and_ne (le_refl 3) i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne (le_refl 3) i j
   have hik : i ≠ k := Ne.symm hki
   have hkj' : k ≠ j := hkj
   have hcomm := Matrix.SpecialLinearGroup.commutatorElement_transvection hik hkj' hij
@@ -546,7 +530,7 @@ theorem phi3_A2A2_case [IsAlgClosure K Ω] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
   let E : ↥ψ.range ≃* ↥⁅Y, Y⁆ := (Subgroup.equivMapOfInjective ψ.range F hF).trans
     (MulEquiv.subgroupCongr (by rw [← MonoidHom.range_comp]; exact hrange))
   have hqsP : CFSG.IsQuasisimple ↥⁅Y, Y⁆ :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv E hqs9
+    LocalCores.isQuasisimple_of_mulEquiv E hqs9
   have hidx : ⁅Y, Y⁆.relIndex Y = (ψ.range.subgroupOf (fixSubgroup θ)).index := by
     rw [← hrange, ← hYf, MonoidHom.range_comp, Subgroup.relIndex_map_map_of_injective _ _ hF]
     rfl
@@ -566,7 +550,7 @@ theorem phi3_A2A2_case [IsAlgClosure K Ω] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
     exact le_inf (inf_le_left.trans (hCR.trans hRG)) inf_le_right
   have hHN : torusGroup Tag.E6 Ω ≤
       Subgroup.normalizer (rootSpan Tag.E6 Ω (torusRootKernel x) : Set (ModGL Tag.E6 Ω)) :=
-    torusGroup_le_normalizer_rootSpan fun α hα => hα.1
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 fun α hα => hα.1
   have hD'Y : ⁅phi3CStar K σ Ω g ⊓ Subgroup.centralizer {x},
       phi3CStar K σ Ω g ⊓ Subgroup.centralizer {x}⁆ ≤ Y := by
     refine le_inf ?_ ?_
@@ -640,7 +624,7 @@ theorem phi3_A2A2_case [IsAlgClosure K Ω] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf 
     exact mul_mem hh hzH
   refine ⟨⟨k₂, hk₂, ψ', hrange, fun A => (hψ'1 A).trans (hker9 A), by rw [hker']; exact hcardker9,
       ⟨(QuotientGroup.quotientKerEquivRange ψ').trans (MulEquiv.subgroupCongr hrange)⟩⟩,
-    fun a ha b hb => ?_, ?_, (natCard_center_eq_of_mulEquiv E.symm).trans hcardcenter9, hqsP,
+    fun a ha b hb => ?_, ?_, (card_center_congr E.symm).trans hcardcenter9, hqsP,
     hPC, hres, hC6, fun y hy => ⟨hC6 ⟨hDle hy.1, hy.2⟩, hCR hy.1.1⟩⟩
   · have h := Subgroup.commutator_mem_commutator ha hb
     rwa [commutatorElement_def] at h

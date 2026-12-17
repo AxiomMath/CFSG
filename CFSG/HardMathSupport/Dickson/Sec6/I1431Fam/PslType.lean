@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Transfer
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +63,7 @@ theorem not_isTypeL2_specialLinear (hO : CFSG.ComponentClassification.CatLeaf.Li
     have := congrArg (CFSG.ComponentClassification.RankTwoClassical.statedProjEquiv m E) h
     simpa using this
   exact not_typeL2_of_lieModel hO hadm hmodel (by decide) (by simp; omega)
-    (center_eq_bot_of_simple hnab) hr h2
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr h2
 
 section Block
 
@@ -127,14 +129,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Loca
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem nontrivial_of_isQuasisimple' {Y : Type*} [Group Y] (hY : Open.IsQuasisimple Y) :
-    Nontrivial Y := by
-  by_contra h
-  rw [not_nontrivial_iff_subsingleton] at h
-  have hs2 : Subsingleton (Y ⧸ Subgroup.center Y) :=
-    (QuotientGroup.mk'_surjective (Subgroup.center Y)).subsingleton
-  exact (not_nontrivial_iff_subsingleton.2 hs2) hY.2.toNontrivial
-
 theorem isTypeL2_of_barX_eq {X J N : Subgroup G} (hJ : GLAPComponent 3 X J) (hNX : N ≤ X)
     (hNn : ∀ c ∈ X, ∀ n ∈ N, c * n * c⁻¹ ∈ N) (hNq : CFSG.IsQuasisimple N)
     (hbar : barX 3 X J = barX 3 X N) {q : ℕ} (hq : IsTypeL2 q (barOf 3 J)) :
@@ -152,7 +146,7 @@ theorem isTypeL2_of_barX_eq {X J N : Subgroup G} (hJ : GLAPComponent 3 X J) (hNX
     exact h1
   have hnt : Nontrivial ↥(barX 3 X N) := by
     rw [← hbar]
-    exact nontrivial_of_isQuasisimple' ((isQuasisimple_barX_iff Nat.prime_three hJ.2.1).2 hJQ)
+    exact ComponentClassification.Quasisimple.nontrivial ((isQuasisimple_barX_iff Nat.prime_three hJ.2.1).2 hJQ)
   have hρs : Function.Surjective (barXHom 3 hNX) := barXHom_surjective 3 hNX
   have hcentral : (barXHom 3 hNX).ker ≤ Subgroup.center ↥N := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hNq (barXHom 3 hNX).normal_ker with h | h

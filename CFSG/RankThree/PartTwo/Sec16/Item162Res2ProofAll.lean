@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item162Res2ProofTenL
 import CFSG.RankThree.PartTwo.Sec16.Item162ResProofConf
 import CFSG.RankThree.PartTwo.Sec16.Item162StepsProofTools
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsQProof
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -116,7 +117,7 @@ theorem false_of_conf162 {A : Subgroup G} {c : G} {L Y₁ Y₂ S : Subgroup G}
       have hL'A : L' ∈ lA A c' := (map_conj_mem_lA_iff hyW).mpr h.mem_lA
       have hL'Y₁ : L' ≤ Y₁ := by
         have := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hLY₁
-        rwa [Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyY)] at this
+        rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyY)] at this
       obtain ⟨φL'⟩ := nonempty_a7_of_map_conj (w := y) rfl ⟨φL⟩
       have h' : Sec15R G A c' L' := sec15R_of_point h hc'Ω hL'A
       have hm' : MeetsY4 A (lB A) L' Y₂ := Res162.meetsY4_of_alternating_ten h' hΩ3 hY₂ φ₂
@@ -139,7 +140,7 @@ theorem false_of_conf162 {A : Subgroup G} {c : G} {L Y₁ Y₂ S : Subgroup G}
       obtain ⟨X, hX, hXLY⟩ := hconf.meets₂
       have heq : Y₁ = Y₂ := Proof162.eq_of_le_normalizer_of_mem_scriptY4 hY₁ hY₂.prop hX
         ((hXLY.trans inf_le_left).trans hLY₁) (hXLY.trans inf_le_right) hY₁N
-      exact hconf.maxCE.1.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one, heq]⟩
+      exact hconf.maxCE.1.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one, heq]⟩
 
 end Res162b
 

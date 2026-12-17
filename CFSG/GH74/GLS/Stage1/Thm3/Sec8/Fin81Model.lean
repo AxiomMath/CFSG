@@ -49,15 +49,6 @@ theorem dRefl_mul_sw2_sq : (dRefl F * sw2 F) * (dRefl F * sw2 F) = -1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem dgen_one_one' : (dgen (1 : Fˣ) 1 : GL (Fin 2) F) = 1 := by
-  apply Units.ext
-  simp [coe_dgen, ← Matrix.diagonal_one]
-
-theorem sc2_eq_dgen' (c : Fˣ) : (sc2 c : GL (Fin 2) F) = dgen c c := by
-  apply Units.ext
-  rw [coe_dgen]
-  simp [sc2, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_fin_two]
-
 end Swap
 
 section Diag
@@ -82,7 +73,7 @@ theorem ipow_two {i : Fˣ} (hii : i * i = -1) : ipow i 2 = -1 := by
   diagGL (dgen (ipow i a) (ipow i b)) (dgen (ipow i c) (ipow i d))
 
 theorem ipDiag_zero (i : Fˣ) : (ipDiag i 0 0 0 0 : GL (Fin 4) F) = 1 := by
-  simp only [ipDiag, ipow_zero, dgen_one_one', diagGL_one]
+  simp only [ipDiag, ipow_zero, Stage2.Final.ModelBlock.dgen_one_one, diagGL_one]
 
 theorem ipDiag_mul {i : Fˣ} (hi4 : i ^ 4 = 1) (a b c d a' b' c' d' : ZMod 4) :
     (ipDiag i a b c d : GL (Fin 4) F) * ipDiag i a' b' c' d' =
@@ -98,7 +89,7 @@ theorem ipDiag_inv {i : Fˣ} (hi4 : i ^ 4 = 1) (a b c d : ZMod 4) :
 
 theorem ipDiag_scalar (i : Fˣ) (a : ZMod 4) :
     (ipDiag i a a a a : GL (Fin 4) F) = Matrix.GeneralLinearGroup.scalar (Fin 4) (ipow i a) := by
-  rw [scalar4_eq, ipDiag, sc2_eq_dgen']
+  rw [scalar4_eq, ipDiag, Stage2.Final.ModelBlock.sc2_eq_dgen]
 
 theorem ipDiag_mem_K4 {i : Fˣ} (hi4 : i ^ 4 = 1) (M : ModelData F)
     (hdg : ∀ a b : ℕ, (dgen (i ^ a) (i ^ b) : GL (Fin 2) F) ∈ M.U2) (a b c d : ZMod 4)
@@ -114,7 +105,7 @@ theorem ipDiag_mem_K4 {i : Fˣ} (hi4 : i ^ 4 = 1) (M : ModelData F)
 
 theorem yGL_eq_ipDiag {i : Fˣ} (hii : i * i = -1) :
     (yGL F : GL (Fin 4) F) = ipDiag i 2 2 0 0 := by
-  rw [ipDiag, ipow_two hii, ipow_zero, dgen_one_one', ← sc2_eq_dgen', sc2_neg_one, yGL]
+  rw [ipDiag, ipow_two hii, ipow_zero, Stage2.Final.ModelBlock.dgen_one_one, ← Stage2.Final.ModelBlock.sc2_eq_dgen, sc2_neg_one, yGL]
 
 end Diag
 
@@ -332,7 +323,7 @@ theorem exists_M128_embedding_uni {F : Type} [Field F] [Finite F] {p f : ℕ} [F
     rw [hm, pow_mul, hi4, _root_.one_pow]
   have hF' : Nat.card F = p ^ (2 * f) := by rw [hF, ← pow_mul, mul_comm]
   have h2 : (2 : F) ≠ 0 :=
-    CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow (Fact.out : p.Prime) hp2 hF'
+    two_ne_zero_of_card_eq (Fact.out : p.Prime) hp2 hF'
   have hpow : ∀ a : ℕ, (i ^ a) ^ (p ^ f + 1) = 1 := fun a => by
     rw [← pow_mul, mul_comm, pow_mul, hiq, _root_.one_pow]
   exact exists_M128_embedding (ModelData.uni hF) h2 hii

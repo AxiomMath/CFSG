@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.H156Ind2
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -12,36 +13,23 @@ open CFSG.Quasithin.H158U CFSG.Quasithin.H158T CFSG.Quasithin.H.Coc24 CFSG.Quasi
   CFSG.Quasithin.H.ModChk CFSG.Quasithin.H.LU CFSG.Monster.Code CFSG.Quasithin CFSG.Open
   CFSG.Quasithin.H.ZTrans CFSG.Quasithin.H.Coc CFSG.ASVolI.ChH
 
-theorem img11_mono {A B : Subgroup (Equiv.Perm (Fin 24))} (h : A ≤ B) : img11 A ≤ img11 B :=
-  Subgroup.map_mono fun _x hx => h hx
-
-theorem card_GL3 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
-
-theorem card_GL2 : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_two, ZMod.card]
-
 section Cnt
 
 
-theorem H_le_good' : img11 stabUTP ≤ GoodSub := H_le_good
-
 @[expose] noncomputable def Psi :
     ↥(img11 stabUTP) →* GL (Fin 3) (ZMod 2) × GL (Fin 2) (ZMod 2) :=
-  Psi0.comp (Subgroup.inclusion H_le_good')
+  Psi0.comp (Subgroup.inclusion CFSG.Quasithin.H156.H_le_good)
 
-theorem Psi_apply (g : ↥(img11 stabUTP)) : Psi g = Psi0 (Subgroup.inclusion H_le_good' g) := rfl
+theorem Psi_apply (g : ↥(img11 stabUTP)) : Psi g = Psi0 (Subgroup.inclusion CFSG.Quasithin.H156.H_le_good g) := rfl
 
 theorem Psi_spec (g : ↥(img11 stabUTP)) : PsiSpec g.1 (Psi g).1 (Psi g).2 := by
   rw [Psi_apply]
-  exact Psi0_spec (Subgroup.inclusion H_le_good' g)
+  exact Psi0_spec (Subgroup.inclusion CFSG.Quasithin.H156.H_le_good g)
 
 theorem Psi_eq {g : ↥(img11 stabUTP)} {a : GL (Fin 3) (ZMod 2)} {c : GL (Fin 2) (ZMod 2)}
     (h : PsiSpec g.1 a c) : Psi g = (a, c) := by
   rw [Psi_apply]
-  exact Psi0_eq (g := Subgroup.inclusion H_le_good' g) h
+  exact Psi0_eq (g := Subgroup.inclusion CFSG.Quasithin.H156.H_le_good g) h
 
 theorem H_stab_UT {g : MulAut W11} (hg : g ∈ img11 stabUTP) : g ∈ stabSub UT :=
   (H_le_good hg).1
@@ -107,7 +95,7 @@ theorem H_inf_Ntriv : img11 stabUTP ⊓ Ntriv = img11 trQ := by
     rw [MonoidHom.mem_ker, Psi2_eq_one_iff, Subgroup.mem_subgroupOf]
     exact ⟨fun h => ⟨g.2, h⟩, fun h => h.2⟩
   have h1 := Subgroup.card_ker_mul_card_range Psi2
-  rw [MonoidHom.range_eq_top_of_surjective _ Psi2_surjective, Subgroup.card_top, card_GL2,
+  rw [MonoidHom.range_eq_top_of_surjective _ Psi2_surjective, Subgroup.card_top, natCard_GL_two,
     card_H, hker] at h1
   have hc : Nat.card ↥(img11 stabUTP ⊓ Ntriv) = 10752 := by
     have := Nat.card_congr (Subgroup.subgroupOfEquivOfLe
@@ -167,7 +155,7 @@ theorem Psi_surjective : Function.Surjective Psi := by
   rw [card_H, hk] at h1
   have hr : Nat.card ↥Psi.range = 1008 := by omega
   have hcard : Nat.card (GL (Fin 3) (ZMod 2) × GL (Fin 2) (ZMod 2)) = 1008 := by
-    rw [Nat.card_prod, card_GL3, card_GL2]
+    rw [Nat.card_prod, card_GL_three_two, natCard_GL_two]
   have := Subgroup.eq_top_of_card_eq Psi.range (hr.trans hcard.symm)
   exact MonoidHom.range_eq_top.1 this
 

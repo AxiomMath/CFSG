@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Block
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Baum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,23 +14,6 @@ open CFSG.Open hiding StatedSL StatedSp
 open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin Equiv
 
 variable {G : Type} [Group G]
-
-theorem mem_conj_map {X : Subgroup G} {k x : G} :
-    x ∈ X.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * x * k ∈ X := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem conj_mem_conj_map {X : Subgroup G} {k x : G} (hx : x ∈ X) :
-    k * x * k⁻¹ ∈ X.map (MulAut.conj k).toMonoidHom := by
-  rw [mem_conj_map]
-  simpa [mul_assoc] using hx
-
-theorem mem_normalizer_of_conj {H : Subgroup G} {g : G} (h₁ : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h₂ : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h₁ x, fun hx => ?_⟩
-  have := h₂ _ hx
-  simpa [mul_assoc] using this
 
 theorem conj_map_le_iff {X Y : Subgroup G} {k : G} :
     X.map (MulAut.conj k).toMonoidHom ≤ Y ↔ ∀ x ∈ X, k * x * k⁻¹ ∈ Y := by
@@ -76,13 +61,6 @@ theorem W_ne_bot (_hs : Setting T M L W F n) : W ≠ ⊥ := by
   rw [h, Subgroup.card_bot] at h1
   omega
 
-omit [Finite G] in
-theorem T_le_normalizer_S (T : Subgroup G) : T ≤ Subgroup.normalizer (baum T : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
-
-omit [Finite G] in
-theorem S_le_T (T : Subgroup G) : baum T ≤ T := inf_le_left
-
 theorem W_le_Q (hs : Setting T M L W F n) :
     W ≤ baum T ⊓ Subgroup.centralizer (W : Set G) := by
   refine le_inf hs.hB.le_baum fun w hw => ?_
@@ -98,7 +76,7 @@ theorem QC_le_Q (hs : Setting T M L W F n) :
 theorem Q_le (hs : Setting T M L W F n) :
     baum T ⊓ Subgroup.centralizer (W : Set G) ≤ W ⊔ (T ⊓ Subgroup.centralizer (L : Set G)) := by
   rw [← hs.O2, ← hs.CTW]
-  exact inf_le_inf_right _ (S_le_T T)
+  exact inf_le_inf_right _ (YG.AppD.baum_le_S' T)
 
 theorem mem_decomp (hs : Setting T M L W F n) {q : G}
     (hq : q ∈ baum T ⊓ Subgroup.centralizer (W : Set G)) :
@@ -117,7 +95,7 @@ theorem mem_decomp (hs : Setting T M L W F n) {q : G}
 theorem W_inf_QC (hs : Setting T M L W F n) :
     W ⊓ (baum T ⊓ Subgroup.centralizer (L : Set G)) = ⊥ := by
   rw [eq_bot_iff, ← hs.disj]
-  exact inf_le_inf_left _ (inf_le_inf_right _ (S_le_T T))
+  exact inf_le_inf_left _ (inf_le_inf_right _ (YG.AppD.baum_le_S' T))
 
 theorem commutator_mem (hs : Setting T M L W F n) {q l : G}
     (hq : q ∈ baum T ⊓ Subgroup.centralizer (W : Set G)) (hl : l ∈ L) :
@@ -144,7 +122,7 @@ theorem L_le_normalizer_Q (hs : Setting T M L W F n) :
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (hs.W_le_Q h1)) hq
   intro l hl
-  refine mem_normalizer_of_conj (key l hl) fun q hq => ?_
+  refine mem_normalizer_of_conj' (key l hl) fun q hq => ?_
   have := key l⁻¹ (L.inv_mem hl) q hq
   simpa using this
 
@@ -155,7 +133,7 @@ theorem T_le_normalizer_Q (hs : Setting T M L W F n) :
       t * q * t⁻¹ ∈ baum T ⊓ Subgroup.centralizer (W : Set G) := by
     intro t ht q hq
     refine Subgroup.mem_inf.mpr
-      ⟨(Subgroup.mem_normalizer_iff.mp (T_le_normalizer_S T ht) q).mp hq.1, ?_⟩
+      ⟨(Subgroup.mem_normalizer_iff.mp (CGT.PushingUpLit.BHS7.le_normalizer_baum T ht) q).mp hq.1, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have htW := hs.sup_le_normalizer (Subgroup.mem_sup_right ht)
@@ -167,7 +145,7 @@ theorem T_le_normalizer_Q (hs : Setting T M L W F n) :
       _ = t * (q * (t⁻¹ * w * t)) * t⁻¹ := by rw [h1]
       _ = t * q * t⁻¹ * w := by group
   intro t ht
-  refine mem_normalizer_of_conj (key t ht) fun q hq => ?_
+  refine mem_normalizer_of_conj' (key t ht) fun q hq => ?_
   have := key t⁻¹ (T.inv_mem ht) q hq
   simpa using this
 
@@ -179,7 +157,7 @@ theorem normalizer_Q_le (hs : Setting T M L W F n) :
     apply hs.W_ne_bot
     rw [eq_bot_iff, ← hb]
     exact hs.W_le_Q
-  · exact hs.hyp.sylow.1.to_le (inf_le_left.trans (S_le_T T))
+  · exact hs.hyp.sylow.1.to_le (inf_le_left.trans (YG.AppD.baum_le_S' T))
 
 theorem rho_eq_one_iff (_hs : Setting T M L W F n) (s : ↥(L ⊔ T)) (hsS : (s : G) ∈ baum T) :
     F.ρ s = 1 ↔ (s : G) ∈ baum T ⊓ Subgroup.centralizer (W : Set G) := by
@@ -218,7 +196,7 @@ theorem exists_conj_not_le (hs : Setting T M L W F n) :
       rw [e]
       exact Subgroup.inv_mem _ hy
   have hNSU : NS ≤ Subgroup.normalizer (U₀ : Set G) := fun k hk =>
-    mem_normalizer_of_conj (hNU k hk) fun x hx => by
+    mem_normalizer_of_conj' (hNU k hk) fun x hx => by
       have := hNU k⁻¹ (NS.inv_mem hk) x hx
       simpa using this
   have hLU : ∀ l ∈ L, ∀ x ∈ U₀, l * x * l⁻¹ ∈ U₀ := by
@@ -228,7 +206,7 @@ theorem exists_conj_not_le (hs : Setting T M L W F n) :
     rw [e]
     exact U₀.mul_mem (U₀.inv_mem (hWU h1)) hx
   have hLN : L ≤ Subgroup.normalizer (U₀ : Set G) := fun l hl =>
-    mem_normalizer_of_conj (hLU l hl) fun x hx => by
+    mem_normalizer_of_conj' (hLU l hl) fun x hx => by
       have := hLU l⁻¹ (L.inv_mem hl) x hx
       simpa using this
   have hU₀ne : U₀ ≠ ⊥ := by
@@ -237,7 +215,7 @@ theorem exists_conj_not_le (hs : Setting T M L W F n) :
     rw [eq_bot_iff, ← hb]
     exact hWU
   have hU₀2 : IsPGroup 2 U₀ :=
-    hs.hyp.sylow.1.to_le (hU₀Q.trans (inf_le_left.trans (S_le_T T)))
+    hs.hyp.sylow.1.to_le (hU₀Q.trans (inf_le_left.trans (YG.AppD.baum_le_S' T)))
   exact hs.NS (hNSU.trans (hs.hyp.normalizer_le_of_le hs.h432 hU₀ne hU₀2 hLN))
 
 end Setting

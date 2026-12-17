@@ -5,6 +5,7 @@ public import CFSG.Open.FischerThreeTranspositionMilestoneDefs
 import CFSG.Fischer.Classification.O4Minus2S5
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesForms
 import CFSG.LargeExtraspecial.S12InspP4Ord
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -33,7 +34,7 @@ private theorem exists_tvFamily (hnd : ∀ x, (∀ y, polar Q x y = 0) → x = 0
   obtain ⟨φ, hφ⟩ := hmod
   refine ⟨fun u hu => φ.symm ⟨orthTransvectionGL Q u, tv_mem_group hu⟩, fun u hu => ?_,
     fun u hu u' hu' => ?_, fun u hu u' hu' h => ?_⟩
-  · exact (hφ _).mpr (by rw [MulEquiv.apply_symm_apply]; exact tv_mem hu)
+  · exact (hφ _).mpr (by rw [MulEquiv.apply_symm_apply]; exact Fischer.Classification.orthTransvectionGL_mem_fischerTransvections_aux hu)
   · refine Iff.trans ?_ (tv_commute_iff hnd hu hu')
     show φ.symm _ * φ.symm _ = φ.symm _ * φ.symm _ ↔ _
     rw [← map_mul, ← map_mul, φ.symm.injective.eq_iff]
@@ -307,7 +308,7 @@ private theorem permOrStar_of_orthModel_aux (hP : Pair G {x | IsConj t x}) {m : 
     rw [he] at h1
     exact ⟨5, φ.trans e, h1⟩
   · have hQ : (polarBilin Q).Nondegenerate :=
-      CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall hnd
+      nondegenerate_polarBilin hnd
     rcases CFSG.HardMathSupport.Solomon.Coordinator.mclt_exists_basis_quadratic Q hQ
         (by omega : 1 ≤ m) (Module.finrank_fin_fun _) with ⟨b, hb⟩ | ⟨b, hb⟩
     · rcases (by omega : m = 3 ∨ 4 ≤ m) with rfl | hm4

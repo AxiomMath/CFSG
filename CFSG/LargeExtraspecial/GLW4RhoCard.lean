@@ -97,7 +97,7 @@ theorem card_W₀_le (e : Basis (Fin 4) (ZMod 2) C.At) {s : S.O} (hN : gram C e 
 
 theorem card_le_of_isPGroup_N (e : Basis (Fin 4) (ZMod 2) C.At) {s : S.O}
     (hN : gram C e s = N) {P : Subgroup (C.At ≃ₗ[ZMod 2] C.At)} (hP : IsPGroup 2 P)
-    (hiso : P ≤ LinearMap.BilinForm.isometryGroup (C.formOf s)) : Nat.card P ≤ 32 := by
+    (hiso : P ≤ LinearMap.isometryGroup (C.formOf s)) : Nat.card P ≤ 32 := by
   classical
   let mat : (C.At ≃ₗ[ZMod 2] C.At) → Mat := fun φ =>
     LinearMap.toMatrix e e (φ : C.At →ₗ[ZMod 2] C.At)
@@ -106,7 +106,7 @@ theorem card_le_of_isPGroup_N (e : Basis (Fin 4) (ZMod 2) C.At) {s : S.O}
     simp only [mat, Basis.equivFun_apply]
     exact LinearMap.toMatrix_mulVec_repr e e _ a
   have hsingle : ∀ j : Fin 4, e.equivFun (e j) = Pi.single j 1 := fun j => by
-    rw [Basis.equivFun_apply, Basis.repr_self, Finsupp.single_eq_pi_single]
+    rw [Basis.equivFun_apply, Basis.repr_self, Finsupp.coe_single]
   have hinv : ∀ φ : C.At ≃ₗ[ZMod 2] C.At, ∃ g', g' * mat φ = 1 := fun φ =>
     ⟨mat φ.symm, by
       simp only [mat]
@@ -114,7 +114,7 @@ theorem card_le_of_isPGroup_N (e : Basis (Fin 4) (ZMod 2) C.At) {s : S.O}
       convert LinearMap.toMatrix_id e
       exact LinearMap.ext fun a => φ.symm_apply_apply a⟩
   have hisoN : ∀ φ ∈ P, IsoN (mat φ) := fun φ hφ => isoN_of_forall fun u v => by
-    have h1 := (LinearMap.BilinForm.mem_isometryGroup_iff.mp (hiso hφ)) (e.equivFun.symm u)
+    have h1 := (LinearMap.mem_isometryGroup_iff.mp (hiso hφ)) (e.equivFun.symm u)
       (e.equivFun.symm v)
     rw [formOf_eq_bN e hN, formOf_eq_bN e hN, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply, ← hcol, ← hcol, LinearEquiv.apply_symm_apply,

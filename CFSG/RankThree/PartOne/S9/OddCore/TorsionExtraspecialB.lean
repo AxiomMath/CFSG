@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.S9.OddCore.TorsionInflate
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMFrattiniGeneratorBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -102,7 +106,7 @@ theorem le_centralizer_of_critical (hET32 : ExtraspecialThirtyTwoFixedRankTwoAct
   have : W.Characteristic := hWchar
   set W' : Subgroup G := W.map C.subtype with hW'
   have hW'n : W'.Normal :=
-    CFSG.LocalAnalysis.GorensteinLyons.map_subtype_normal_of_characteristic C W
+    normal_map_subtype_of_characteristic C W
   have hW'C : W' ≤ C := Subgroup.map_subtype_le W
   have hW'Q : W' ≤ Q := hW'C.trans inf_le_left
   have hDW' : ∀ k ∈ D, ∀ l ∈ W', k * l = l * k := fun k hk l hl =>
@@ -125,7 +129,7 @@ theorem le_centralizer_of_critical (hET32 : ExtraspecialThirtyTwoFixedRankTwoAct
     exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.1 h2 u hu)
   have hXexp : ∀ x ∈ D ⊔ W', x ^ q = 1 := by
     intro x hx
-    obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hDW' hx
+    obtain ⟨k, hk, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hDW' hx
     rw [(show Commute k l from hDW' k hk l hl).mul_pow, hDexp k hk, hW'exp l hl, one_mul]
   have hXcl : ⁅⁅D ⊔ W', D ⊔ W'⁆, D ⊔ W'⁆ = ⊥ :=
     commutator_commutator_sup_eq_bot hDW'bot hDcl hW'cl
@@ -138,9 +142,9 @@ theorem le_centralizer_of_critical (hET32 : ExtraspecialThirtyTwoFixedRankTwoAct
       CFSG.pRank q ↥((D ⊔ W') ⊓ Subgroup.centralizer ({r} : Set G)) ≤ 2 := fun r hr hr1 =>
     (OddCore37.pRank_le_of_le hq (inf_le_inf_right _ hXQ)).trans (hrank r hr hr1)
   obtain ⟨-, -, hshape⟩ := fixedRankTwo_of_order_five hET32 hq hq2 hq5 hA hAR hR hR32 ha
-    (sup_le (le_normalizer_of_forall fun _ _ y hy => (inferInstance : (D ⊔ W').Normal).conj_mem
+    (sup_le (le_normalizer_of_forall_conj fun _ _ y hy => (inferInstance : (D ⊔ W').Normal).conj_mem
         y hy _)
-      (le_normalizer_of_forall fun _ _ y hy => (inferInstance : (D ⊔ W').Normal).conj_mem
+      (le_normalizer_of_forall_conj fun _ _ y hy => (inferInstance : (D ⊔ W').Normal).conj_mem
         y hy _))
     (hQp.to_le hXQ) hXexp hXcl hRX hrankX
   have hXD : D ⊔ W' = D := by

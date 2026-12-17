@@ -17,20 +17,16 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2FactorizationOffender
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Background.B2FactorizationSum
 public import CFSG.Quasithin.Background.B4Statement
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -41,13 +37,12 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -212,7 +207,7 @@ theorem exists_noncommuting_conj :
       exact hcomm g hg h hh a ha b hb
   have hle : xOf V H ≤ inSubgroup (pCore 2) H :=
     Tim78.le_inSubgroup_pCore (xOf_le_H hc.V_le_H) (H_le_normalizer_xOf V H)
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hX)
+      (Quasithin.G92.isPGroup_two_of_elem hX)
   exact hc.notLe ((le_xOf ⟨1, H.one_mem, (conjSubgroup_one V).symm⟩).trans hle)
 
 theorem inf_centralizer_xOf_eq_bot : V ⊓ Subgroup.centralizer (xOf V H : Set G) = ⊥ := by
@@ -235,10 +230,10 @@ theorem wOf_inf_centralizer_xOf_eq_bot :
     wOf V H ⊓ Subgroup.centralizer (xOf V H : Set G) = ⊥ := by
   by_contra hne
   have hC2 : IsPGroup 2 (wOf V H ⊓ Subgroup.centralizer (xOf V H : Set G) : Subgroup G) :=
-    (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian).to_le inf_le_left
+    (Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian).to_le inf_le_left
   have hPC : P ≤ Subgroup.normalizer
       ((wOf V H ⊓ Subgroup.centralizer (xOf V H : Set G) : Subgroup G) : Set G) := fun p hp =>
-    mem_normalizer_inf (H_le_normalizer_wOf V H (hc.PleH hp))
+    ABGLocalTools.mem_normalizer_inf (H_le_normalizer_wOf V H (hc.PleH hp))
       (mem_normalizer_centralizer (H_le_normalizer_xOf V H (hc.PleH hp)))
   have := SignalizerFunctorTheorem.Glauberman.Steps678.inf_centralizer_ne_bot Nat.prime_two
     hc.isPGroup_P hC2 hne hPC

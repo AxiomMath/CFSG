@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.FRRee
 import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInn2
 import CFSG.RankThree.PartOne.RF4.Descent
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -58,7 +59,7 @@ private theorem twF4FixedData {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K
     ((ReeTag.F4.reeGamma (fixSubfield σ) b).equivMapOfInjective _
       (baseChangeGL_injective (τ := ReeTag.F4.tag) (fixSubfield σ).subtype)).symm
   have : IsSimpleGroup (ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb1 hkcard
+    StandardType.gff_isSimpleGroup_reeGamma hb1 hkcard
   have hsC : IsSimpleGroup (signalizerFixedSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)) :=
     eC.isSimpleGroup
   have hcardC : 2 ^ 36 ∣ Nat.card (signalizerFixedSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)) := by
@@ -80,7 +81,7 @@ private theorem twF4FixedData {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K
     have := Nat.le_of_dvd (by norm_num) hcardC
     norm_num at this
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
-  exact ⟨hsC, FR.Res.nonab_of_simple hsC hnp,
+  exact ⟨hsC, nonab_of_simple hsC hnp,
     CFSG.SignalizerFunctorTheorem.CatalogBridge.nonLocalized_largeRee_of_simple hK σ hsC hcardC⟩
 
 theorem twF4Lang {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K] [CharP K F4.prime]
@@ -100,7 +101,7 @@ theorem twF4Lang {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K] [CharP
   set α' : MulAut (F4.reeGamma K a) := MulAut.congr e f with hα'
   have hα'p : α' ^ p = 1 := by rw [hα', ← map_pow, hfp, map_one]
   have hα'inn : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma K a) :=
-    fun h => hnot (((congr_mem_inner_iff e f).mp h))
+    fun h => hnot (((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e f).mp h))
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK
   obtain ⟨⟨x, β⟩, hxβ, -⟩ := hNF α'
   have hΨα : Ψ ⟨x, β⟩ = α' := by rw [hΨ x β]; exact hxβ.symm

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -215,15 +216,6 @@ open CFSG.RankThree.FFModules (fixSub)
 
 variable {Mg : Type} [Group Mg] [Finite Mg]
 
-omit [Finite Mg] in
-theorem odd_orderOf_of_mem_pGroup_uc6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup Mg}
-    (hP : IsPGroup p P) {z : Mg} (hz : z ∈ P) : Odd (orderOf z) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hP ⟨z, hz⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk]
-  exact (hp.odd_of_ne_two hp2).pow
-
 variable (Q₀ : Subgroup Mg) [Q₀.Normal] [IsElementaryAbelian 2 (↥Q₀ ⧸ frattini ↥Q₀)]
 
 theorem eq_one_of_odd_of_rep_eq_one_uc6 (hQ : IsPGroup 2 Q₀)
@@ -262,7 +254,7 @@ theorem k47_transport_uc6 (hK : UCK.K47) (hMg : CFSG.Open.IsKGroup Mg)
     rw [MonoidHom.mem_ker, map_mul, ← hab, ← map_mul, inv_mul_cancel, map_one]
   have hXp : IsPGroup p X := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hXcard)
   have hPodd : ∀ z ∈ P, Odd (orderOf z) := fun z hz =>
-    odd_orderOf_of_mem_pGroup_uc6 hp hp2 hP hz
+    odd_orderOf_of_isPGroup hp hp2 hP hz
   have hPN : ∀ z ∈ P, z ∈ N → z = 1 := fun z hz hzN =>
     eq_one_of_odd_of_rep_eq_one_uc6 Q₀ hQ hchar (hPodd z hz) hzN
   set D : Subgroup (Mg ⧸ N) := X.map (QuotientGroup.mk' N) with hD

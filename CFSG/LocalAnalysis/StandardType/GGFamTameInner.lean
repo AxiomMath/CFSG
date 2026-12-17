@@ -52,7 +52,7 @@ private theorem famInner_four_le
   obtain ⟨f, hf1, hker, hf2⟩ :=
     fam_rationalComponent_eq_range_componentRootSpan S hρ i hs hmin σ z hnorm hz hsL
   rw [le_antisymm hf1 (hf2 (Subgroup.isPerfect_iff.1 hperfC))]
-  exact isQuasisimple_range_of_ker_le_center hQS f hker
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker hQS f hker
 
 private theorem famInner_small_tame
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ} (S : LangSetup τ L p₀)
@@ -137,7 +137,7 @@ private theorem famInner_small_tame
     ⁅C, C⁆ (Subgroup.commutator_le_self _ |>.trans le_rfl) hY
   have hperfD : ⁅⁅C, C⁆, ⁅C, C⁆⁆ = ⁅C, C⁆ := Subgroup.isPerfect_iff.1 hDQ.1
   rw [le_antisymm hf1 (hf2 hperfD)]
-  exact isQuasisimple_range_of_ker_le_center hDQ f hker
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker hDQ f hker
 
 theorem langFamTame_inner
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]

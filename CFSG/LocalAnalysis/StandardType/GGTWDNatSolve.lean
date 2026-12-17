@@ -13,11 +13,6 @@ open Certificates.TwoDepSmallN Certificates.DepASmall Certificates.TwoDepSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nD1_getD_map_range {α : Type*} (f : ℕ → α) (d : α) {n c : ℕ} (hc : c < n) :
-    (((List.range n).map f).getD c d) = f c := by
-  rw [List.getD_eq_getElem _ _ (by rw [List.length_map, List.length_range]; exact hc),
-    List.getElem_map, List.getElem_range]
-
 private lemma l05nD1_NA_toZ {p N : ℕ} [Fact p.Prime] (i : Fin (N - 1)) :
     ggDepANToZ p N (ggDepANA p N i.val) = ggDepAα p N i := by
   rw [l05nNC_toZ_A (p := p) (N := N) (i := i.val) (by omega)]
@@ -44,7 +39,7 @@ theorem ggTWDSolH_complete {p N : ℕ} [Fact p.Prime] (pos : GGTWPos) (tgt : ℕ
     · right
       have hJ : ggTWInJ N pos c := (ggTWNInJ_iff pos c).mp hb
       have hclt : c < N - 1 := List.mem_range.mp hc
-      rw [l05nD1_getD_map_range (fun c => ggDepANA p N c) [] hclt]
+      rw [getD_map_range (fun c => ggDepANA p N c) [] hclt]
       apply beq_iff_eq.mpr
       have hv' := hv ⟨c, hclt⟩ hJ
       have hcast := ggDepANDot_cast (p := p) (N := N) (ggDepANA p N c)
@@ -94,7 +89,7 @@ theorem ggTWDSolH_sound {p N : ℕ} [Fact p.Prime] {pos : GGTWPos} {tgt : ℕ �
   · have hmod : ggDepANDot p (ggDepANA p N c.val) (ggTWNDecode p N k)
         = tgt c.val % p := by
       have h := beq_iff_eq.mp heq
-      rwa [l05nD1_getD_map_range (fun c => ggDepANA p N c) [] hclt] at h
+      rwa [getD_map_range (fun c => ggDepANA p N c) [] hclt] at h
     have hz : ((ggDepANDot p (ggDepANA p N c.val) (ggTWNDecode p N k) : ℕ) : ZMod p)
         = ((tgt c.val : ℕ) : ZMod p) := by
       rw [hmod, ZMod.natCast_mod]
@@ -131,7 +126,7 @@ theorem ggTWDSolA_complete {p N : ℕ} [Fact p.Prime] (pos : GGTWPos) (tgt : ℕ
     · right
       have hJ : ggTWInJ N pos c := (ggTWNInJ_iff pos c).mp hb
       have hclt : c < N - 1 := List.mem_range.mp hc
-      rw [l05nD1_getD_map_range (fun c => ggDepANH p N c) [] hclt]
+      rw [getD_map_range (fun c => ggDepANH p N c) [] hclt]
       apply beq_iff_eq.mpr
       have hv' := hv ⟨c, hclt⟩ hJ
       have hcast := ggDepANDot_cast (p := p) (N := N) (ggTWNDecode p N k)
@@ -181,7 +176,7 @@ theorem ggTWDSolA_sound {p N : ℕ} [Fact p.Prime] {pos : GGTWPos} {tgt : ℕ �
   · have hmod : ggDepANDot p (ggTWNDecode p N k) (ggDepANH p N c.val)
         = tgt c.val % p := by
       have h := beq_iff_eq.mp heq
-      rwa [l05nD1_getD_map_range (fun c => ggDepANH p N c) [] hclt] at h
+      rwa [getD_map_range (fun c => ggDepANH p N c) [] hclt] at h
     have hz : ((ggDepANDot p (ggTWNDecode p N k) (ggDepANH p N c.val) : ℕ) : ZMod p)
         = ((tgt c.val : ℕ) : ZMod p) := by
       rw [hmod, ZMod.natCast_mod]

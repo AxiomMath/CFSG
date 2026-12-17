@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Basic
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Core
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Vt
+import CFSG.Mathlib.Algebra.Module.Torsion.Basic
 
 public section
 

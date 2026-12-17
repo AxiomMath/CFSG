@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1WordsOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,16 +25,6 @@ theorem e1_typeB_sing : ∀ v : Fin 64, e1Sing v → e1Gen false false v = true 
 theorem e1_typeB_facts : e1Sing 20 ∧ e1Gen false false 20 = true ∧ c3Mul 20 40 = 60 ∧
     ∀ v w : Fin 64, (v = 28 ∨ v = 52) → (w = 28 ∨ w = 52) → v = w ∨ v = c3Mul w 40 := by decide
 
-theorem pow_conj_mem_of_conj_mem {M : Type*} [Group M] {K : Subgroup M} {g : M}
-    (hg : ∀ s ∈ K, g * s * g⁻¹ ∈ K) (j : ℕ) : ∀ s ∈ K, g ^ j * s * (g ^ j)⁻¹ ∈ K := by
-  induction j with
-  | zero => intro s hs; simpa using hs
-  | succ j ih =>
-    intro s hs
-    have h := hg _ (ih s hs)
-    rwa [show g * (g ^ j * s * (g ^ j)⁻¹) * g⁻¹ = g ^ (j + 1) * s * (g ^ (j + 1))⁻¹ by group]
-      at h
-
 namespace CaseC3BCD
 
 variable {G : Type} [Group G] {T Q P₁ S : Subgroup G} {e u y x m : G}
@@ -51,7 +42,7 @@ theorem commute_of_odd_typeC {gf gef : Bool} (hgg : (gf && gef) = false)
     rw [← pow_succ, Nat.sub_add_cancel hk.pos, hgk])).symm
   have hgR' : ∀ s ∈ e1RBar Z u m y x, g⁻¹ * s * g⁻¹⁻¹ ∈ e1RBar Z u m y x := by
     rw [hginv]
-    exact pow_conj_mem_of_conj_mem hgR (k - 1)
+    exact conj_pow_mem hgR (k - 1)
   obtain ⟨v₁, hv₁, hv₁g, hv₁e⟩ := hb.exists_conj_sing hgR hlab hs₀ hs₀g
   have hv₁c : ∀ w, e1Sing w → e1Gen gf gef w = true → c3Mul v₁ w = c3Mul w v₁ := by
     intro w hw hwg
@@ -114,7 +105,7 @@ theorem commute_of_odd_typeB
       rw [← hv₂e, ← hv₁e, pow_two]
       group
     refine hb.commute_of_odd hk (by rw [← pow_mul, mul_comm, pow_mul, hgk, one_pow])
-      (pow_conj_mem_of_conj_mem hgR 2) hr hrr hr1 hrz ?_
+      (conj_pow_mem hgR 2) hr hrr hr1 hrz ?_
     rcases hv₂A with h | h
     · exact Or.inl (by rw [hconj2, h])
     · exact Or.inr (by rw [hconj2, h, hb.caseC3Word_mul, h2060])

@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.V5Transitivity
 public import CFSG.LocalAnalysis.ABGTheoremB.V6Tools
 import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,46 +22,6 @@ section Tools
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  rw [mem_map_conj_iff]
-  have := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) y
-  rw [inv_inv] at this
-  exact this.symm
-
-theorem normalizer_le_normalizer_centralizer_self (A : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  apply le_normalizer_of_conj_mem
-  intro g hg c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro t ht
-  have ht' : g⁻¹ * t * g ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) t).mp ht
-    simpa using this
-  have h := hc _ ht'
-  calc t * (g * c * g⁻¹) = g * (g⁻¹ * t * g * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * t * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * t := by group
-
-theorem normalizer_le_normalizer_oddCoreIn_self [Finite G] (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (oddCoreIn H : Set G) := by
-  apply le_normalizer_of_conj_mem
-  intro g hg y hy
-  have hHg : H.map (MulAut.conj g).toMonoidHom = H := map_conj_eq_of_mem_normalizer hg
-  have hKH : (oddCoreIn H).map (MulAut.conj g).toMonoidHom ≤ H :=
-    (Subgroup.map_mono (oddCoreIn_le H)).trans hHg.le
-  have hHK : H ≤ Subgroup.normalizer
-      (((oddCoreIn H).map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-    rw [normalizer_map_conj]
-    calc H = H.map (MulAut.conj g).toMonoidHom := hHg.symm
-      _ ≤ _ := Subgroup.map_mono (le_normalizer_oddCoreIn H)
-  have hodd : Odd (Nat.card ((oddCoreIn H).map (MulAut.conj g).toMonoidHom)) := by
-    rw [card_map_conj]
-    exact odd_card_oddCoreIn H
-  exact le_oddCoreIn hKH hHK hodd ⟨y, hy, rfl⟩
-
 end Tools
 
 variable {G : Type*} [Group G] [Finite G]
@@ -66,9 +33,9 @@ theorem exists_isSylowOf_C {σ : Setting G} (hσ : σ.IsValid) (hCs : CStructure
   have : Fact σ.p.Prime := ⟨hp⟩
   have hD2 : IsPGroup 2 σ.D := σ.S.isPGroup.to_le σ.D_le_S
   have hDC : σ.D ≤ Subgroup.normalizer (σ.C : Set G) :=
-    inf_le_right.trans (normalizer_le_normalizer_centralizer_self σ.T)
+    inf_le_right.trans (normalizer_le_centralizer_normalizer σ.T)
   have hDO : σ.D ≤ Subgroup.normalizer (oddCoreIn σ.C : Set G) :=
-    hDC.trans (normalizer_le_normalizer_oddCoreIn_self σ.C)
+    hDC.trans (normalizer_le_normalizer_oddCoreIn_v3 σ.C)
   obtain ⟨P, hP, hDP⟩ := exists_isSylowOf_normalized_of_odd hp hD2 hDO (odd_card_oddCoreIn σ.C)
   refine ⟨P, isSylowOf_iff.mpr ⟨hP.le.trans (oddCoreIn_le σ.C), hP.isPGroup, ?_⟩, hDP⟩
   rw [← Subgroup.relIndex_mul_relIndex P (oddCoreIn σ.C) σ.C hP.le (oddCoreIn_le σ.C)]
@@ -81,7 +48,7 @@ theorem exists_isSylowOf_C {σ : Setting G} (hσ : σ.IsValid) (hCs : CStructure
   have h0 : (oddCoreIn σ.C).relIndex σ.C = (oddCoreIn σ.C).relIndex
       (oddCoreIn σ.C ⊔ (σ.D ⊓ Subgroup.centralizer (σ.T : Set G))) := by
     rw [hCs.C_eq]
-  rw [h0, sup_comm, relIndex_sup_right_of_le_normalizer hF₀O]
+  rw [h0, sup_comm, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hF₀O]
   intro hdvd
   have h2 := hdvd.trans (Subgroup.relIndex_dvd_card _ _)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hF₀2
@@ -137,7 +104,7 @@ private theorem choice_facts (hσ : σ.IsValid) (hJ : σ.IsV21Layer J) (h41 : σ
   have hUcore : pPrimeCoreIn σ.p (U ⊔ W) = ⊥ :=
     pPrimeCoreIn_sup_eq_bot_of_le hp hUp hWp hUK.2 hVU hVcore
   have hUWH := le_normalizer_thompsonCenter_of_odd hp hp2 hUp hWp hWodd hUK.2 hUcore
-  have hNUH := normalizer_le_normalizer_thompsonCenter_self U
+  have hNUH := normalizer_le_normalizer_thompsonCenter U
   have hUne : U ≠ ⊥ := fun h => hPne (le_bot_iff.mp (h ▸ hPU))
   exact ⟨hUmaxK, hSmax, hSsyl, hUsig, hUcore, hUWH, hUK.1.2.2.1.trans hNUH, hNUH,
     isPLocal_normalizer_thompsonCenter hp hUp hUne, hUne⟩
@@ -203,7 +170,7 @@ theorem propV61 {G : Type} [Group G] [Finite G] {σ : Setting G} (hσ : σ.IsVal
   obtain ⟨W, hW⟩ := hJ31.nonempty
   obtain ⟨P, hP, hDP⟩ := exists_isSylowOf_C hσ hCs
   have hPne : P ≠ ⊥ :=
-    ne_bot_of_isSylowOf hp hP (hHyp.dvd_CL.trans (Subgroup.card_dvd_of_le inf_le_left))
+    Setting.ne_bot_of_isSylowOf_of_dvd_nc hp hP (hHyp.dvd_CL.trans (Subgroup.card_dvd_of_le inf_le_left))
   obtain ⟨V, hVsig, hPV, hVcore, ⟨K₁₀, hK₁₀, hVK₁₀⟩, d, -, K₂₀, hK₂₀, hVK₂₀⟩ :=
     propV51 hσ hII hJ hJ41 hJ31 hJ33 h32 h71 h81 hHyp W hW P hP hDP
   have hK₂₀' : K₂₀ ∈ σ.familyMstar σ.p := mem_familyMstar_of_mem_familyM h83 hHyp d hK₂₀
@@ -300,7 +267,7 @@ theorem propV61 {G : Type} [Group G] [Finite G] {σ : Setting G} (hσ : σ.IsVal
     have htK : t ∈ K₂ ⊓ pPrimeCoreIn σ.p H₂ := ⟨hDK₂ (σ.T_le_D hσ htT), htX⟩
     have htO : t ∈ oddCoreIn K₂ :=
       pPrimeCoreIn_le_oddCoreIn hcon₂ (inf_pPrimeCoreIn_le_of_sup_eq hp hK₂fac htK)
-    have hbot := inf_eq_bot_of_two_of_odd hT2 (odd_card_oddCoreIn K₂)
+    have hbot := RankThree.OddKernel.inf_eq_bot_of_odd hT2 (odd_card_oddCoreIn K₂)
     have : t ∈ σ.T ⊓ oddCoreIn K₂ := ⟨htT, htO⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact ht1 this
@@ -314,7 +281,7 @@ theorem propV61 {G : Type} [Group G] [Finite G] {σ : Setting G} (hσ : σ.IsVal
   obtain ⟨c, -, hc⟩ := propV52 hσ hJ hJ41 (h45 J hJ) hJ31 hJ33 hHyp W hW P hP hDP V hVsig hPV
     hVcore U₁ hU₁glob U₂ hU₂glob hVU₁ hVU₂
   have hH₂eq : H₁.map (MulAut.conj c).toMonoidHom = H₂ := by
-    rw [hH₁, hH₂, ← hc, thompsonCenter_map_conj, normalizer_map_conj]
+    rw [hH₁, hH₂, ← hc, thompsonCenter_map_conj, burnsideJ4NP_normalizer_map_conj]
   have hQ₁ : IsQGroup H₁ :=
     (σ.familyL_properties hσ hII hp hHyp.dvd_ON hH₁mem).1.1
   have e : H₁ ≃* H₂ :=

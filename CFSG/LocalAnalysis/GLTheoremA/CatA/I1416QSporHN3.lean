@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporHN3
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -32,7 +33,7 @@ theorem qcompOK_s1 (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge
   have hnp : ¬ (Nat.card ↥L1J).Prime := by
     rw [hcard]
     norm_num
-  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥L1J) hnp
+  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥L1J) hnp
   have h3 : 3 ∣ Nat.card ↥L1J := by
     rw [hcard]
     norm_num
@@ -62,7 +63,7 @@ theorem qcompOK_three_JH (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrder
     have : Nat.card JH ≠ 0 := by rw [card_JH]; norm_num
     exact Nat.finite_of_card_ne_zero this
   have hs3 : QCompOK 3 (sJ 2) :=
-    qcompOK_of_pConstrained Nat.prime_three (pConstrainedShape_of_hn3bRChecks hn3bR_checks)
+    qcompOK_of_pConstrained Nat.prime_three (pConstrainedShape_of_hn3bRChecks CertificateChecks.KernelSporSch.HN17380.facts17380)
   rcases (order_three_classes k).1 hk3 with h | h
   · obtain ⟨g, hg⟩ := isConj_iff.1 h
     have := QCompOK.of_mulEquiv Nat.prime_three (MulAut.conj g) (qcompOK_s1 hb)
@@ -87,7 +88,7 @@ theorem qrow_HN_three
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.HNSchreier.fam_hn_certified_simplicity.2 e.symm
   have hpr : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ a c : ↥JH, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥JH _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥JH _ hfin hs hpr
   have b : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := e.symm.trans (hbr .HN).some
   exact @qrow_of_model .HN 3 ↥JH _ hfin hs hOut b hnc (qcompOK_three_JH hb)
 

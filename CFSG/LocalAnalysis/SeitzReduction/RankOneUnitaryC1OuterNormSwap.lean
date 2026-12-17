@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGlobalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem norm_exists_conj (hS : U3C1OuterStepHyp G L f t T R₂ D d V 1)
   have htt : t * t = 1 := by rw [← sq, h.sq_eq_one]
   have hT₁U₁ : szT₁ L T ≤ U₁ := le_sup_left.trans hL.sup_le_U₁
   have hgT : ∀ s ∈ T, g * s * g⁻¹ ∈ U ⊔ T := fun s hs =>
-    (mem_normalizer_iff.mp hgN s).mp (mem_sup_right hs)
+    (mem_normalizer_iff.mp hgN s).mp (Subgroup.mem_sup_right hs)
   have hx2 : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
     rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, htt, mul_one,
       mul_inv_cancel]
@@ -39,7 +40,7 @@ theorem norm_exists_conj (hS : U3C1OuterStepHyp G L f t T R₂ D d V 1)
     rw [Commute.mul_pow hwt.symm 2, h.sq_eq_one, hw2, one_mul]
   have htwS : t * w ∉ szT₁ L T ⊔ zpowers t := fun hm => hwS (by
     rw [show w = t⁻¹ * (t * w) by group]
-    exact mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) hm)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) hm)
   have htwV : ∀ r ∈ V, t * w * r * (t * w)⁻¹ = r⁻¹ := fun r hr => by
     rw [show t * w * r * (t * w)⁻¹ = t * (w * r * w⁻¹) * t⁻¹ by group, hwV r hr]
     exact hS.conf.inv r hr
@@ -52,7 +53,7 @@ theorem norm_exists_conj (hS : U3C1OuterStepHyp G L f t T R₂ D d V 1)
         h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hw'T hwT (by rw [hw'2]; exact one_mem _)
           (by rw [hw2]; exact one_mem _) hw'S hwS
       obtain ⟨a, ha, z, hz, haz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hM
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
       · rw [hz1, mul_one] at haz
         refine hL.muOneCent_exists_conj_eq hS hc hμV hK hμ hwT hw2 hwS hwV hgT ?_
         rw [show g * t * g⁻¹ * w⁻¹ = (g * t * g⁻¹ * w'⁻¹) * (w' * w⁻¹) by group, ← haz]
@@ -69,12 +70,12 @@ theorem norm_not_mem_of_conj_eq
     g ∉ U ⊔ T := by
   intro hgS
   have htT := (hS.start.start_of_card_sylow hS.card_sylow).1
-  have h1 := hL.muOne_comm_mem_U₁ hS g hgS t (mem_sup_right htT)
+  have h1 := hL.muOne_comm_mem_U₁ hS g hgS t (Subgroup.mem_sup_right htT)
   rw [hg] at h1
   have h2 : w * t⁻¹ ∈ szT₁ L T := hL.muOne_mem_T₁_of_mem_T hS h1 (mul_mem hwT (inv_mem htT))
   apply hwS
   rw [show w = w * t⁻¹ * t by group]
-  exact mul_mem (mem_sup_left h2) (mem_sup_right (mem_zpowers t))
+  exact mul_mem (Subgroup.mem_sup_left h2) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem norm_mem_T_of_commute (hS : U3C1OuterStepHyp G L f t T R₂ D d V 1) {P : Subgroup G}
     (hP2 : IsPGroup 2 P) (hTP : T ≤ P) {z : G} (hzP : z ∈ P) (hz : z * t = t * z) : z ∈ T := by
@@ -87,7 +88,7 @@ theorem norm_mem_T_of_commute (hS : U3C1OuterStepHyp G L f t T R₂ D d V 1) {P 
   have hHP : T ⊔ zpowers z ≤ P := sup_le hTP (zpowers_le.mpr hzP)
   have heq := hTsyl.eq_of_le le_sup_left hH (hP2.to_le hHP)
   rw [← heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem norm_exists_swap
     (hS : U3C1OuterStepHyp G L f t T R₂ D d V 1) (hL : U3C1OuterLevelData G L f t T D V U U₁ 1)
@@ -131,7 +132,7 @@ theorem norm_swap_facts
     · exact Or.inl hgS
     right
     obtain ⟨c, hcT, hc⟩ := hL.norm_exists_conj hS hμV hwT hw2 hwS hwV hP2 hSP hgN hgP hgS
-    have hcS : c ∈ U ⊔ T := mem_sup_left (hL.U₁_le ((le_sup_left.trans hL.sup_le_U₁) hcT))
+    have hcS : c ∈ U ⊔ T := Subgroup.mem_sup_left (hL.U₁_le ((le_sup_left.trans hL.sup_le_U₁) hcT))
     set z := s⁻¹ * c * g with hz
     have hzt : z * t = t * z := by
       have e : z * t * z⁻¹ = t := by
@@ -144,7 +145,7 @@ theorem norm_swap_facts
       (mul_mem (mul_mem (inv_mem hsP) (hSP hcS)) hgP) hzt
     have e : g * s⁻¹ = c⁻¹ * (s * z * s⁻¹) := by rw [hz]; group
     rw [e]
-    exact mul_mem (inv_mem hcS) ((mem_normalizer_iff.mp hsN z).mp (mem_sup_right hzT))
+    exact mul_mem (inv_mem hcS) ((mem_normalizer_iff.mp hsN z).mp (Subgroup.mem_sup_right hzT))
 
 end U3C1OuterLevelData
 
@@ -163,7 +164,7 @@ theorem u3C1OuterMuOneNormInput_of_swap
   intro G _ _ L f t T R₂ D d V U U₁ hS hL hμV hnS w hwT hw2 hwS hwV hsq g hgN hP hg
   obtain ⟨P, hP2, hSP, hgP⟩ := hP
   obtain ⟨c, hcT, h1, h2⟩ := hL.norm_exists_swap hS hμV hwT hw2 hwS hwV hP2 hSP hgN hgP hg
-  have hcS : c ∈ U ⊔ T := mem_sup_left (hL.U₁_le ((le_sup_left.trans hL.sup_le_U₁) hcT))
+  have hcS : c ∈ U ⊔ T := Subgroup.mem_sup_left (hL.U₁_le ((le_sup_left.trans hL.sup_le_U₁) hcT))
   exact hW G L f t T R₂ D d V U U₁ hS hL hμV hnS w hwT hw2 hwS hwV hsq (g * c⁻¹)
     (mul_mem hgN (Subgroup.le_normalizer (inv_mem hcS))) ⟨P, hP2, hSP, mul_mem hgP (hSP (inv_mem hcS))⟩
     h1 h2

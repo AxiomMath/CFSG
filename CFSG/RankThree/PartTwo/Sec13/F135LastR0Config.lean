@@ -49,7 +49,7 @@ theorem normalizer_A_le_normalizer_L {G : Type} [Group G] [Finite G] {A : Subgro
     have h3 := Subgroup.card_dvd_of_le hle
     rw [h9, hD.card_zpowers] at h3
     norm_num at h3
-  obtain ⟨d, hdAL, hdc⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨d, hdAL, hdc⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hdA : d ∈ A := (Subgroup.mem_inf.mp hdAL).1
   have hdL : d ∈ L := (Subgroup.mem_inf.mp hdAL).2
   intro g hg
@@ -58,53 +58,11 @@ theorem normalizer_A_le_normalizer_L {G : Type} [Group G] [Finite G] {A : Subgro
   exact normalizer_inf_le_of_mem hD.mem_thetaComponentsAt hD.le_normalizer
     hD.sectionCentralizer_eq hdA hdL hdc hgi
 
-theorem inf_thetaQuotCentralizer_eq {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G}
-    {L : Subgroup G} (hD : Sec13Data G A c L) :
-    A ⊓ Sec4.thetaQuotCentralizer L = Subgroup.zpowers c := by
-  have hnorm : ∀ {l : G}, l ∈ L → ∀ {t : G}, t ∈ inSubgroup (aschbacherSolvableCore 3) L →
-      l * t * l⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
-    intro l hl t ht
-    have hN : (aschbacherSolvableCore 3 L).Normal := by
-      have := Sec4.aschbacherSolvableCore_characteristic L
-      infer_instance
-    unfold inSubgroup at ht ⊢
-    obtain ⟨t', ht', rfl⟩ := Subgroup.mem_map.mp ht
-    refine Subgroup.mem_map.mpr ⟨(⟨l, hl⟩ : L) * t' * (⟨l, hl⟩ : L)⁻¹, hN.conj_mem t' ht' _, ?_⟩
-    simp
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨hxA, hxq⟩ := Subgroup.mem_inf.mp hx
-    rw [Sec6.mem_thetaQuotCentralizer_iff] at hxq
-    obtain ⟨-, hxθ⟩ := hxq
-    have hx' : x ∈ Late.sectionCentralizer A L ((aschbacherSolvableCore 3 L).map L.subtype) := by
-      show x ∈ A ∧ ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ (aschbacherSolvableCore 3 L).map L.subtype
-      refine ⟨hxA, fun l hl => ?_⟩
-      have h1 := hnorm hl (hxθ l hl)
-      have e : l * (l⁻¹ * (x * l * x⁻¹)) * l⁻¹ = x * l * x⁻¹ * l⁻¹ := by group
-      rw [e] at h1
-      exact h1
-    rw [hD.sectionCentralizer_eq] at hx'
-    exact hx'
-  · intro hx
-    have hxA : x ∈ A := Subgroup.zpowers_le.mpr hD.mem_A hx
-    refine Subgroup.mem_inf.mpr ⟨hxA, ?_⟩
-    rw [Sec6.mem_thetaQuotCentralizer_iff]
-    refine ⟨hD.le_normalizer hxA, fun l hl => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hlc : Commute l c := Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer hl)
-    have hcomm : Commute (c ^ k) l := hlc.symm.zpow_left k
-    have e : c ^ k * l * (c ^ k)⁻¹ = l := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact hcomm.eq
-    rw [e, inv_mul_cancel]
-    exact Subgroup.one_mem _
-
 theorem mem_of_pow_three_of_commute {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G}
     {L : Subgroup G} (hD : Sec13Data G A c L) {g : G} (hg : g ^ 3 = 1)
     (hcomm : ∀ a ∈ A, a * g = g * a) : g ∈ A := by
   have hB : CFSG.Assembly.IsElemAbelian 3 (A ⊔ Subgroup.zpowers g) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hD.isElemAbelian (CFSG.Open.isElemAbelian_zpowers hg)
+    CFSG.Open.IsElemAbelian.sup_of_commute hD.isElemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hg)
       (fun a ha b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact ((show Commute a g from hcomm a ha).zpow_right k).eq)

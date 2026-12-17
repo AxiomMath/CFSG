@@ -15,7 +15,7 @@ theorem map_solvableRadical_eq_center {V : Subgroup X} [V.Normal] (hV : Group.Is
     (hQ : CFSG.IsQuasisimple (X ⧸ V)) :
     (CFSG.solvableRadical X).map (QuotientGroup.mk' V) = Subgroup.center (X ⧸ V) := by
   have hRs : Group.IsSolvable ↥(CFSG.solvableRadical X) := A3.solvableRadical_isSolvable
-  have hVR : V ≤ CFSG.solvableRadical X := A3.le_solvableRadical inferInstance hV
+  have hVR : V ≤ CFSG.solvableRadical X := Timmesfeld.Bridge.le_solvableRadical' inferInstance hV
   have hnt : Nontrivial (X ⧸ V) := CFSG.LocalCores.isQuasisimple_nontrivial hQ
   apply le_antisymm
   · have hN : ((CFSG.solvableRadical X).map (QuotientGroup.mk' V)).Normal :=
@@ -55,7 +55,7 @@ theorem map_solvableRadical_eq_center {V : Subgroup X} [V.Normal] (hV : Group.Is
         intro c hc
         have h1 : QuotientGroup.mk' V (c : X) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hc)
         exact ⟨⟨c, (QuotientGroup.eq_one_iff (c : X)).mp h1⟩, rfl⟩)
-    have hCR : C ≤ CFSG.solvableRadical X := A3.le_solvableRadical hCn hCs
+    have hCR : C ≤ CFSG.solvableRadical X := Timmesfeld.Bridge.le_solvableRadical' hCn hCs
     calc Subgroup.center (X ⧸ V)
         = C.map (QuotientGroup.mk' V) :=
           (Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective V) _).symm
@@ -64,7 +64,7 @@ theorem map_solvableRadical_eq_center {V : Subgroup X} [V.Normal] (hV : Group.Is
 theorem solvableRadical_quotient_equiv {V : Subgroup X} [V.Normal] (hV : Group.IsSolvable ↥V)
     (hQ : CFSG.IsQuasisimple (X ⧸ V)) :
     Nonempty ((X ⧸ CFSG.solvableRadical X) ≃* ((X ⧸ V) ⧸ Subgroup.center (X ⧸ V))) := by
-  have hVR : V ≤ CFSG.solvableRadical X := A3.le_solvableRadical inferInstance hV
+  have hVR : V ≤ CFSG.solvableRadical X := Timmesfeld.Bridge.le_solvableRadical' inferInstance hV
   have hmap := map_solvableRadical_eq_center hV hQ
   exact ⟨(QuotientGroup.quotientQuotientEquivQuotient V (CFSG.solvableRadical X) hVR).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hmap)⟩
@@ -73,7 +73,7 @@ theorem solvableRadical_eq_of_simple {V : Subgroup X} [V.Normal] (hV : Group.IsS
     (hs : IsSimpleGroup (X ⧸ V)) (hna : ∃ a b : X ⧸ V, a * b ≠ b * a) :
     CFSG.solvableRadical X = V := by
   have hQ : CFSG.IsQuasisimple (X ⧸ V) := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna |>.1
-  have hVR : V ≤ CFSG.solvableRadical X := A3.le_solvableRadical inferInstance hV
+  have hVR : V ≤ CFSG.solvableRadical X := Timmesfeld.Bridge.le_solvableRadical' inferInstance hV
   refine le_antisymm (fun x hx => ?_) hVR
   have h1 : QuotientGroup.mk' V x ∈ (CFSG.solvableRadical X).map (QuotientGroup.mk' V) :=
     ⟨x, hx, rfl⟩

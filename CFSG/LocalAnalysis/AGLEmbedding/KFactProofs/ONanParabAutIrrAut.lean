@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrAbs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrStruct
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrQuot
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrPow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +28,7 @@ theorem exists_torus_mul {J S T : Subgroup G} (hS2 : IsPGroup 2 S) (hSJ : S ≤ 
   set P := perfectJoin J with hP
   have hJP : J ≤ Subgroup.normalizer (P : Set G) := le_normalizer_perfectJoin J
   have hT' : T ≤ Subgroup.normalizer ((P ⊔ S : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_sup (hJP (hTJ ht)) (hTS ht)
+    i183_mem_normalizer_sup (hJP (hTJ ht)) (hTS ht)
   intro x hx
   have hEq' : T ⊔ S ⊔ P = T ⊔ (P ⊔ S) := by rw [sup_assoc, sup_comm S P]
   have h1 : x ∈ T ⊔ (P ⊔ S) := by
@@ -111,7 +115,7 @@ theorem noIrr_aut {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       exact mul_mem h1 h2
     have e1 : y * MulAut.conj x * y⁻¹ * (MulAut.conj x ^ k)⁻¹ =
         MulAut.conj (y x * (x ^ k)⁻¹) := by
-      rw [aut_mul_conj_mul_inv, map_mul, map_inv, map_pow]
+      rw [Fischer.mul_conj_mul_inv, map_mul, map_inv, map_pow]
     rw [show cj x = MulAut.conj x from rfl, e1]
     exact map_twoCore_le cj (le_refl _) ⟨_, hz, rfl⟩
   exact noIrrAction hp2 hU hZ hirr hrank hyU hself hUJ hyJ hS2' hSJ' hTJ' hTc' hTodd' hTS' hgen'

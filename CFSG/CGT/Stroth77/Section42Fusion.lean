@@ -2,16 +2,17 @@ module
 
 public import CFSG.CGT.Stroth76.SylowCw
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Thompson
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.CGT.Stroth77.Stroth42
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_pow' (g x : G) (k : ℕ) : (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
-  simpa using conj_pow (a := g⁻¹) (b := x) (i := k)
 
 omit [Finite G] in
 theorem isConj_of_conj_eq {g x y : G} (h : g⁻¹ * x * g = y) : IsConj y x :=
@@ -49,13 +50,6 @@ theorem exists_pow_eq_of_even {x z : G} {j k : ℕ} (hxz : x ^ 2 ^ j = z) (hz2 :
       pow_mul, hxz, pow_succ, pow_mul, sq, hz2, one_pow, one_mul]
   · rw [← pow_mul, show 2 * (2 ^ v * q) * 2 ^ (v + 1 + d) = 2 ^ (v + 1 + d + 1) * (2 ^ v * q) by
       ring, pow_mul, hx1, one_pow]
-
-omit [Finite G] in
-theorem mul_self_mem_of_relIndex {S U : Subgroup G} (hU : U.relIndex S = 2) {y : G}
-    (hyS : y ∈ S) : y * y ∈ U := by
-  have h := Subgroup.sq_mem_of_index_two (H := U.subgroupOf S) hU ⟨y, hyS⟩
-  rw [Subgroup.mem_subgroupOf] at h
-  simpa [sq] using h
 
 omit [Finite G] in
 theorem mul_self_mem_of_mul_mem {D : Subgroup G} {uv y : G}
@@ -96,7 +90,7 @@ theorem exists_conj_pow_eq {D U P : Subgroup G} {y z : G} {l : ℕ} (hPU : P ≤
     ∃ p ∈ U, (p⁻¹ * y * p) ^ 2 ^ l = z := by
   obtain ⟨p, hpP, hp⟩ := h3 _ hD (mul_self_eq_one_of_isConj hconj hz2) (ne_one_of_isConj hconj hz1)
     hconj
-  exact ⟨p, hPU hpP, by rw [conj_pow', hp]⟩
+  exact ⟨p, hPU hpP, by rw [Wreathed.BrauerWong.inv_conj_pow, hp]⟩
 
 omit [Finite G] in
 theorem conj_not_mem {D U P : Subgroup G} {x z uv : G} {j : ℕ} (hPU : P ≤ U) (hj : 1 ≤ j)
@@ -108,7 +102,7 @@ theorem conj_not_mem {D U P : Subgroup G} {x z uv : G} {j : ℕ} (hPU : P ≤ U)
     (h6 : ∀ y ∈ U, y * uv ∈ D → y * y = 1 → ¬ IsConj y z) (g : G) : g⁻¹ * x * g ∉ U := by
   intro hyU
   have hrz : IsConj ((g⁻¹ * x * g) ^ 2 ^ j) z := by
-    rw [conj_pow', hxz]; exact isConj_of_conj_eq rfl
+    rw [Wreathed.BrauerWong.inv_conj_pow, hxz]; exact isConj_of_conj_eq rfl
   have hrD := pow_mem_of_mul_self hj huvD huv hz2 (U.mul_mem hyU hyU) (h5 _ hyU) h6 hrz
   obtain ⟨p, hpU, hp⟩ := exists_conj_pow_eq hPU hz2 hz1 h3 hrD hrz
   have hy'U : p⁻¹ * (g⁻¹ * x * g) * p ∈ U := U.mul_mem (U.mul_mem (U.inv_mem hpU) hyU) hpU
@@ -133,7 +127,7 @@ theorem false_of_harada [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a
   have hk : x ^ (2 * k) ≠ 1 := by
     rintro h1; apply hgU; rw [hy, h1]; simp
   obtain ⟨l, hlj, hl, hlj'⟩ := exists_pow_eq_of_even hxz hz2 hz1 hk
-  have hrz : IsConj (y ^ 2 ^ l) z := by rw [hy, conj_pow', hl]; exact isConj_of_conj_eq rfl
+  have hrz : IsConj (y ^ 2 ^ l) z := by rw [hy, Wreathed.BrauerWong.inv_conj_pow, hl]; exact isConj_of_conj_eq rfl
   rcases Nat.eq_zero_or_pos l with rfl | hl1
   · rw [pow_zero, pow_one] at hrz
     exact h6' y hgS hgU (mul_self_eq_one_of_isConj hrz hz2) hrz
@@ -146,7 +140,7 @@ theorem false_of_harada [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a
     have hy'U : p⁻¹ * y * p ∉ U := fun h' => hgU (by
       have := U.mul_mem (U.mul_mem hpU h') (U.inv_mem hpU)
       rwa [show p * (p⁻¹ * y * p) * p⁻¹ = y by group] at this)
-    exact h8 _ hy'S hy'U l hl1 hp (by rw [conj_pow', hy, conj_pow', hlj']; group)
+    exact h8 _ hy'S hy'U l hl1 hp (by rw [Wreathed.BrauerWong.inv_conj_pow, hy, Wreathed.BrauerWong.inv_conj_pow, hlj']; group)
 
 theorem exists_conj_le_centralizer (S : Sylow 2 G) {D P : Subgroup G} {z : G}
     (hD : IsMulCommutative D) (hDS : D ≤ S)
@@ -185,7 +179,7 @@ theorem exists_conj_le_centralizer (S : Sylow 2 G) {D P : Subgroup G} {z : G}
             (MulAut.conj g).toMonoidHom b' * (MulAut.conj g).toMonoidHom a'
           rw [← map_mul, ← map_mul, show a' * b' = b' * a' from
             congrArg Subtype.val (hD.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩)]
-        · exact Stroth76.card_map_conj g D
+        · exact LocalAnalysis.GLTheoremA.H1017.card_map_conj g D
       rw [Subgroup.mem_normalizer_iff]
       intro d
       refine ⟨fun hd => ?_, fun hd => ?_⟩
@@ -194,7 +188,7 @@ theorem exists_conj_le_centralizer (S : Sylow 2 G) {D P : Subgroup G} {z : G}
         obtain ⟨d', hd', he⟩ := hd
         have he' : g * d' * g⁻¹ = g * d * g⁻¹ := he
         rwa [← mul_left_cancel (mul_right_cancel he')]
-    obtain ⟨c, hcN, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+    obtain ⟨c, hcN, hc⟩ := Asc75.exists_conj_le_sylow
       (Subgroup.normalizer (D : Set G)) S hSD R hRN hRp
     have hz'D : c * z * c⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hcN z).mp hzD
     have hz'z : IsConj (c * z * c⁻¹) z := isConj_of_conj_eq (g := c⁻¹) (by group)
@@ -221,7 +215,7 @@ theorem exists_conj_le_centralizer (S : Sylow 2 G) {D P : Subgroup G} {z : G}
           _ = p⁻¹ * c * z * (p⁻¹ * c)⁻¹ * (p⁻¹ * c * r * (p⁻¹ * c)⁻¹) := by group
           _ = z * (p⁻¹ * c * r * (p⁻¹ * c)⁻¹) := by rw [hw]
     have h1 : Nat.card R ≤ Nat.card Q₁ := by
-      rw [← Stroth76.card_map_conj (p⁻¹ * c) R]
+      rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj (p⁻¹ * c) R]
       exact Subgroup.card_le_of_le hle
     have h2 : Nat.card Q₁ < Nat.card R := Subgroup.card_lt_of_lt hRgt
     omega
@@ -269,6 +263,6 @@ theorem not_isConj_of_e16 (S : Sylow 2 G) {D P : Subgroup G} {z y : G}
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     calc k⁻¹ * e * k⁻¹⁻¹ * (k⁻¹ * e * k⁻¹⁻¹) = k⁻¹ * (e * e) * k := by group
       _ = 1 := by rw [hE'2 e he]; group
-  · rw [Stroth76.card_map_conj, hE', Stroth76.card_map_conj, hE16]
+  · rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, hE', LocalAnalysis.GLTheoremA.H1017.card_map_conj, hE16]
 
 end CFSG.CGT.Stroth77.Stroth42

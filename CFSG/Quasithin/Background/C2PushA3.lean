@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C2PushY
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -116,7 +117,7 @@ theorem le_of_forall_eq_mul_prod_of_isPGroup_three {K M₀ : Subgroup X} (hK : C
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hBP : ∀ i, B i ≤ pCoreOf 3 (⊤ : Subgroup X) := by
     intro i
-    have hsub : IsSubnormal (B i) ⊤ := A3.subnormal_top_iff.mpr (hBsub i)
+    have hsub : IsSubnormal (B i) ⊤ := IsSubnormal.top_iff.mpr (hBsub i)
     have h1 : B i ≤ pCoreOf 3 (B i) :=
       le_pCoreOf_of_le_normalizer 3 le_rfl Subgroup.le_normalizer (hB3 i)
     exact h1.trans (A4.pCoreOf_le_of_subnormal 3 hsub)
@@ -174,7 +175,7 @@ theorem le_of_isBlock2_card_three {M R H L : Subgroup G} (hL : L ∈ cComp M)
   have hLY : L ≤ Y := (le_conjClosure L R).trans le_sup_left
   have hLY' : L ∈ cComp Y := cComp_mem_of_le hL hLY hYM
   have hKc : CFSG.IsComponent (imageOTwoQuot Y L) := isComponent_imageOTwoQuot hLY' hLq
-  have hOR : pCoreOf 2 Y ≤ R := B6.pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOR : pCoreOf 2 Y ≤ R := pCoreOf_le_of_isSylowTwoOf hsyl
   have hOY : pCoreOf 2 Y ≤ Y ⊓ H := le_inf (hOR.trans hRY) (hOR.trans hRH)
   have hB3 : ∀ i, IsPGroup 3 (imageOTwoQuot Y (Lb i)) := by
     intro i

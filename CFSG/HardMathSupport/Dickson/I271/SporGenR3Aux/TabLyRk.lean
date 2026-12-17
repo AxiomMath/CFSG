@@ -3,7 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabLyA
 public import CFSG.Sporadic.Recognition.LyonsAS44Delta
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInner
-public import Certificates.Certificate6109
+import Certificates.Kernel.McLAS.F6109
 
 public section
 
@@ -85,14 +85,14 @@ theorem tabLy_eq_conj (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃)
       Subgroup.center ↥(centralizer ({(x₁ : G)} : Set G))))))
     {β : MulAut ↥(centralizer ({(x₁ : G)} : Set G))} (hβ : β ^ 3 = 1) :
     ∃ g : ↥(centralizer ({(x₁ : G)} : Set G)), β = MulAut.conj g := by
-  have hq := tabLy_quasisimple D S
+  have hq := Sporadic.LyI301.isQuasisimple_centralizer D S
   have hβ' : centerDescend ↥(centralizer ({(x₁ : G)} : Set G)) β ^ 3 = 1 := by
     rw [← map_pow, hβ, map_one]
   obtain ⟨gq, hgq⟩ := mem_innerAut_of_pow_eq_one' hO hβ'
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective gq
   refine ⟨g, ?_⟩
   have h1 : centerDescend ↥(centralizer ({(x₁ : G)} : Set G)) (β * (MulAut.conj g)⁻¹) = 1 := by
-    rw [map_mul, map_inv, CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj, ← hgq,
+    rw [map_mul, map_inv, RankThree.PartTwo.KFacts.centerDescend_conj, ← hgq,
       mul_inv_cancel]
   exact mul_inv_eq_one.1 (eq_one_of_centerDescend_eq_one hq h1)
 
@@ -100,7 +100,7 @@ theorem tabLy_eq_conj (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃)
 theorem tabLy_conj_A3 (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃)
     {g : ↥(centralizer ({(x₁ : G)} : Set G))} (hg : orderOf (projQ (x₁ : G) g) = 3) :
     ∃ m a : ↥(centralizer ({(x₁ : G)} : Set G)), a ∈ tabLyA3 x₁ x₂ x₃ ∧ g = m * a * m⁻¹ := by
-  obtain ⟨R, T, A, Y, F⟩ := D.exists_lyAFacts Certificates.certificate6109 S
+  obtain ⟨R, T, A, Y, F⟩ := D.exists_lyAFacts CertificateChecks.KernelMcLAS.nrmCheck_true S
   have hx₁mem : ∀ k : ℤ, (x₁ : G) ^ k ∈ Subgroup.closure ({(x₁ : G), (x₂ : G), (x₃ : G)} : Set G) :=
     fun k => Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) k
   have hx₂mem : (x₂ : G) ∈ Subgroup.closure ({(x₁ : G), (x₂ : G), (x₃ : G)} : Set G) :=

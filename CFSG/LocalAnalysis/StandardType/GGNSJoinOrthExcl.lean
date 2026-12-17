@@ -48,8 +48,8 @@ theorem nsOrthExclInputOf_holds {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop}
     rw [hb_eq, map_mul, map_mul, map_inv]
   have hconjON : CFSG.StandardType.OrthF3.OrthReflOfNorm Q c (ggLin (p := 3) ι b) := by
     rw [hb_eq']
-    exact nsOrth_class_conj haON (ggLin (p := 3) ι g) hgO
-  have huniq : c = -c := nsOrth_refl_class_unique hconjON hbON
+    exact OrthF3.OrthReflOfNorm.conj haON (ggLin (p := 3) ι g) hgO
+  have huniq : c = -c := OrthF3.orthReflOfNorm_unique hconjON hbON
   have hc0 : c = 0 := by
     have h2 : (2 : ZMod 3) * c = 0 := by
       rw [two_mul]

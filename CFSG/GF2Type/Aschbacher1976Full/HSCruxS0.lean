@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSBadLocal2
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCGen
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GF2Type.Aschbacher1976Full.WidthCore
 
 public section
 
@@ -19,7 +22,7 @@ theorem cruxS0_holds :
   obtain ⟨⟨_, _, hz, hsymp⟩, hZ4⟩ := hset
   have hF2 : IsPGroup 2 ↥(Fz z) := hsymp.1
   obtain ⟨Z, A, hD⟩ := Width.exists_Z4Data hZ4
-  obtain ⟨g, rfl⟩ := exists_conj hconj
+  obtain ⟨g, rfl⟩ := exists_inv_conj hconj
   obtain ⟨hk4, hk2⟩ := gen_props hD hz hF2 (IsConj.refl z) hk
   have hkZ : k ∈ Z := (ZF_z hD hz hF2) ▸ (hk ▸ mem_zpowers k)
   have hZu : ZF (g⁻¹ * z * g) = zpowers (g⁻¹ * k * g) := by
@@ -35,13 +38,13 @@ theorem cruxS0_holds :
       _ = g * (g⁻¹ * z * g * k) * g⁻¹ := by rw [huk]
       _ = z * (g * k * g⁻¹) := by group
   have hkxk : k * x * k⁻¹ ∈ zpowers x := by
-    rw [← hZu, ZF_conj hD hz hF2 g, Width.mem_conjugate_iff]
+    rw [← hZu, ZF_conj_eq hD hz hF2 g, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have := Width.Z_conj_mem hD hz hc hkZ
     convert this using 1
     rw [hxdef]
     group
   have hord : orderOf (k * x * k⁻¹) = 4 := by
-    have := Bad.orderOf_conj_inv x k⁻¹
+    have := CenterFour.orderOf_conj_eq' x k⁻¹
     rwa [inv_inv, hx4] at this
   rcases Bad.eq_or_eq_inv_of_mem_zpowers hx4 hord hkxk with h | h
   · have hkx : k * x = x * k := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.CentralLift.DefiningTools
 public import CFSG.RankThree.Classical.SiegelRadical
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -75,7 +76,7 @@ theorem siegelRadicalSp_inf_leviUnipotent : siegelRadicalSp r F ⊓ leviUnipoten
 theorem leviUnipotent_le_normalizer [Finite F] :
     leviUnipotent r F ≤ Subgroup.normalizer (siegelRadicalSp r F : Set (StatedSp r F)) := by
   rintro _ ⟨A, -, rfl⟩
-  exact mem_normalizer_of_conj_mem fun x hx => leviSp_conj_mem_siegelRadicalSp _ hx
+  exact mem_normalizer_of_forall fun x hx => leviSp_conj_mem_siegelRadicalSp _ hx
 
 theorem unipotent_eq_sup : unipotent r F = siegelRadicalSp r F ⊔ leviUnipotent r F := by
   apply le_antisymm
@@ -105,19 +106,6 @@ theorem unipotent_eq_sup : unipotent r F = siegelRadicalSp r F ⊔ leviUnipotent
       rw [coe_leviSL, blockMat, Matrix.mul_zero]
       congr 2
       rw [Matrix.SpecialLinearGroup.coe_inv, inv_def, A.2, Ring.inverse_one, one_smul]
-
-theorem subsingleton_specialLinearGroup (hr : r ≤ 1) :
-    Subsingleton (SpecialLinearGroup (Fin r) F) := by
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hr with rfl | rfl
-  · exact ⟨fun A B => Subtype.ext (Subsingleton.elim _ _)⟩
-  · refine ⟨fun A B => Subtype.ext ?_⟩
-    ext i j
-    fin_cases i
-    fin_cases j
-    have hA := A.2
-    have hB := B.2
-    rw [det_fin_one] at hA hB
-    exact hA.trans hB.symm
 
 theorem siegelMat_pow (B : Matrix (Fin r) (Fin r) F) (n : ℕ) :
     CFSG.RankThree.Classical.siegelMat B ^ n = CFSG.RankThree.Classical.siegelMat (n • B) := by
@@ -184,7 +172,7 @@ theorem symplectic_perfect_ker_eq_bot {p f : ℕ} (hp : p.Prime) (hp3 : 3 < p) [
   obtain ⟨hRel, -⟩ := siegel_radical_sp hp hF r
   have hlift : ∃! β : SpecialLinearGroup (Fin r) F →* E, π.comp β = leviSL := by
     rcases Nat.lt_or_ge r 2 with hr | hr
-    · have := subsingleton_specialLinearGroup (F := F) (r := r) (by omega)
+    · have := ClassicalInvolution.ModelFacts.subsingleton_sl_of_le_one (F := F) (a := r) (by omega)
       refine ⟨1, MonoidHom.ext fun A => ?_, fun β _ => MonoidHom.ext fun A => ?_⟩
       · rw [Subsingleton.elim A 1, map_one, map_one]
       · rw [Subsingleton.elim A 1, map_one, map_one]

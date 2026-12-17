@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3A
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3C
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,13 +25,13 @@ theorem false_of_odd_finrank [Finite K] [FiniteDimensional K V] (hK : Nat.card K
     simp [hg]
   have h2 := congrArg LinearMap.det h1
   rw [LinearMap.det_comp, LinearMap.det_smul, LinearMap.det_id, hodd.neg_one_pow, mul_one] at h2
-  exact sq_ne_neg_one hK _ h2
+  exact Q3T.mul_self_ne_neg_one_of_card_three hK _ h2
 
-private theorem exists_mem_eq_one [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 3)
+public theorem exists_mem_eq_one [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 3)
     {P : Submodule K V} (hP : PolarNondegOn Q P) (h2 : 2 ≤ Module.finrank K P) :
     ∃ v ∈ P, Q v = 1 := by
   have hodd : Odd (Nat.card K) := by rw [hK]; decide
-  have : Invertible (2 : K) := invertibleOfNonzero (OrthQ8.two_ne_zero' hK)
+  have : Invertible (2 : K) := invertibleOfNonzero (CFSG.two_ne_zero_of_card_three hK)
   obtain ⟨v, hv, hQv⟩ := ModelFacts.exists_mem_eq_unit hodd
     (QuadraticMap.nondegenerate_polar_iff.mp (nondegenerate_polarBilin_restrict hP)) h2 1
   exact ⟨v, hv, by rwa [Units.val_one] at hQv⟩
@@ -38,7 +40,7 @@ private theorem exists_regular_orth [FiniteDimensional K V] (h2 : (2 : K) ≠ 0)
     (hP : PolarNondegOn Q P) {v : V} (hvP : v ∈ P) (hv : Q v = 1) :
     ∃ P' : Submodule K V, (∀ x, x ∈ P' ↔ x ∈ P ∧ polar Q v x = 0) ∧ PolarNondegOn Q P' ∧
       Module.finrank K P ≤ Module.finrank K P' + 1 := by
-  have hvv : polar Q v v = 2 := by rw [polar_self_eq_two_mul, hv]; ring
+  have hvv : polar Q v v = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hv]; ring
   let φ : P →ₗ[K] K := (polarBilin Q v).domRestrict P
   let P' : Submodule K V := (LinearMap.ker φ).map P.subtype
   have hmem : ∀ x, x ∈ P' ↔ x ∈ P ∧ polar Q v x = 0 := by
@@ -78,7 +80,7 @@ private theorem exists_orthoQuad_of_isometry [Finite K] [FiniteDimensional K V]
     (hn : 8 ≤ Module.finrank K V) {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hg : ∀ v, g (g v) = -v) (hgF : ∀ v ∈ F.perp, g v ∈ F.perp) :
     ∃ w₀ w₂ : V, w₀ ∈ F.perp ∧ w₂ ∈ F.perp ∧ OrthoQuad Q w₀ (g w₀) w₂ (g w₂) := by
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h2 : (2 : K) ≠ 0 := CFSG.two_ne_zero_of_card_three hK
   have hPn : PolarNondegOn Q F.perp := ModelFacts.polarNondegOn_perp hQ F
   have hdim := ModelFacts.finrank_perp_add_four F
   have hgQ : ∀ v, Q (g v) = Q v := fun v => map_of_mem hgO v
@@ -126,7 +128,7 @@ theorem exists_frame_commute_swap [Finite K] [FiniteDimensional K V] (hK : Nat.c
     (hg : ∀ v, g (g v) = -v) (hgF : ∀ v ∈ F.perp, g v ∈ F.perp) :
     ∃ G : Frame Q, G.span ≤ F.perp ∧ ∀ b : SL(2, K), g * G.swap.La b = G.swap.La b * g := by
   obtain ⟨w₀, w₂, h₀, h₂, ho⟩ := exists_orthoQuad_of_isometry hK hQ hn hgO hg hgF
-  have h3 := three_eq_zero hK
+  have h3 := three_eq_zero_of_card hK
   exact ⟨ho.frame h3, ho.span_le h3 h₀ (hgF _ h₀) h₂ (hgF _ h₂),
     commute_swap_La_of_orthoQuad h3 hgO hg ho⟩
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.Asc72YTri
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -41,22 +44,6 @@ theorem mulEquiv_of_card_center_le_four {B : Type*} [Group B] [Finite B] (hB : I
 
 namespace CentralQuot
 
-theorem odd_card_center {Y : Type} [Group Y] [Finite Y] (h : CFSG.pCore 2 Y = ⊥) :
-    Odd (Nat.card (Subgroup.center Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hodd
-  rw [Nat.not_odd_iff_even] at hodd
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp hodd)
-  have hx1 : (x : Y) ≠ 1 := by
-    intro h1
-    have : x = 1 := Subtype.ext h1
-    rw [this, orderOf_one] at hx
-    omega
-  have hxx : (x : Y) * x = 1 := by
-    have h2 : orderOf (x : Y) = 2 := by rw [Subgroup.orderOf_coe, hx]
-    rw [← pow_two, ← h2, pow_orderOf_eq_one]
-  exact hx1 (eq_one_of_mem_center h x.2 hxx)
-
 variable {X : Type} [Group X] [Finite X] {z : X} [(Subgroup.zpowers z).Normal]
 
 theorem mem_zpowers_of_mem_zStar (hzz : z * z = 1) (hO2 : CFSG.pCore 2 X ≤ Subgroup.zpowers z)
@@ -70,8 +57,8 @@ theorem mem_zpowers_of_mem_zStar (hzz : z * z = 1) (hO2 : CFSG.pCore 2 X ≤ Sub
   have hodd : Odd (orderOf (mk z y)) := by
     have h1 := orderOf_dvd_natCard (⟨mk z y, hyc⟩ : Subgroup.center (X ⧸ Subgroup.zpowers z))
     rw [Subgroup.orderOf_mk] at h1
-    exact Odd.of_dvd_nat (odd_card_center hO2') h1
-  have h1 := eq_one_of_isPGroup_of_odd (hT.map (mk z)) ⟨y, hyT, rfl⟩ hodd
+    exact Odd.of_dvd_nat (GroupTheory.odd_card_center_of_pCore hO2') h1
+  have h1 := Quasithin.F53Push.eq_one_of_odd_of_mem (hT.map (mk z)) ⟨y, hyT, rfl⟩ hodd
   exact (QuotientGroup.eq_one_iff y).mp h1
 
 section Count
@@ -114,7 +101,7 @@ theorem card_center_sylow_le (T : Sylow 2 X) (hzT : z ∈ T) (Q : Sylow 2 (X ⧸
     rcases involution_cases hzc hzz hS hzE hdisc ha hb hab hc habz hO2 htt' with h | h | h
     · exfalso
       apply hx1
-      rcases (mem_zpowers_of_mul_self hzz).mp h with rfl | rfl
+      rcases (mem_zpowers_sq hzz).mp h with rfl | rfl
       · exact map_one π
       · exact hπz
     · exact ⟨t, ⟨h, htT⟩, rfl⟩

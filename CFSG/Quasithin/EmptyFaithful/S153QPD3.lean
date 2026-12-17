@@ -171,16 +171,9 @@ theorem exists_le_stabilizer_of_ne_top {A : Subgroup (SpecialLinearGroup (Fin n)
   obtain ⟨hle, hiff⟩ :=
     (linear_unitriangular_overgroup_subflag_containment (n := n) (K := K)).1 A hVA
   have hne : borelOvergroupCuts A ≠ ∅ := fun he => hAt (hiff.mp he)
-  obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
   obtain ⟨hi1, hin, -⟩ := id hi
   exact ⟨i, hi1, hin, fun g hg => mem_flagStabilizer.mp (hle hg) i hi⟩
-
-theorem mulVec_mem_of_mem_stabilizer {W : Submodule K (Fin n → K)} {g : SpecialLinearGroup (Fin n) K}
-    (hg : g ∈ stabilizer W) {w : Fin n → K} (hw : w ∈ W) :
-    (g : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W := by
-  have : (g : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W.map (mulVecLin (g : Matrix (Fin n) (Fin n) K)) :=
-    ⟨w, hw, rfl⟩
-  rwa [mem_stabilizer.mp hg] at this
 
 end Overgroup
 
@@ -220,7 +213,7 @@ theorem false_of_normalizes_sl4 (hF : Nat.card F = 2) {Y : Type} [Group Y] [Fini
       exact absurd (Nat.Prime.dvd_of_dvd_pow (by norm_num) h3) (by norm_num)
     have hmem : ι a ∈ stabilizer (flagSpace 4 F i) := hAi (Subgroup.mem_sup_left ⟨a, rfl⟩)
     refine false_of_stable_four hF (g := ((ι a : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F))
-      ?_ ?_ (W := flagSpace 4 F i) (fun w hw => mulVec_mem_of_mem_stabilizer hmem hw) ?_ ?_
+      ?_ ?_ (W := flagSpace 4 F i) (fun w hw => StandardType.GGLinRad.stabilizer_mulVec_mem hmem hw) ?_ ?_
     · rw [← Matrix.SpecialLinearGroup.coe_pow, hga5, Matrix.SpecialLinearGroup.coe_one]
     · exact fun h => hga1 (Subtype.ext h)
     · rw [finrank_flagSpace hi4.le]; exact hi1

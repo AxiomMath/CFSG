@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC30b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ACSk3
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -22,7 +23,7 @@ variable {G : Type} [Group G] [CFSG.GH74.QTGen4.Finite4 G] {T L V H : Subgroup G
 theorem T_le_normalizer_l1_F4 (h1332 : Stmt13_3_2_F4) (S : Setting147 G T L V H) :
     T ≤ Subgroup.normalizer (l1 T L V : Set G) := by
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := S.hyp.normalizes_F4 (stmt13_3_2_two_of_F4 h1332)
-  have h := A5.le_normalizer_oTwoRes_of_le_normalizer (F7.le_normalizer_inf hTL
+  have h := A5.le_normalizer_oTwoRes_of_le_normalizer (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTL
     ((U3.T_le_normalizer_fsuV1 T V).trans Subgroup.le_normalizer))
   rwa [oTwoRes_eq_oTwoUpper] at h
 
@@ -37,7 +38,7 @@ theorem lemma14_7_47_l32_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hl1H : l1 T L V ≤ H := le_sup_left.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hL3 := relIndex_l1_F4 h1222 h1332 h1334 S.hyp
   have hTl1 := T_le_normalizer_l1_F4 h1332 S
 

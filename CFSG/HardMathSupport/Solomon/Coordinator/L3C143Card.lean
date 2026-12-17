@@ -25,10 +25,6 @@ theorem card_psu_three_eight {K : Type} [Field K] (hK : Nat.card K = 8 ^ 2) :
   rw [h, show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
   norm_num
 
-theorem card_statedSU_three_of' {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) :
-    Nat.card ↥(StatedSU 3 q K) = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) :=
-  CFSG.SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK
-
 theorem le_of_cube_dvd {r k : ℕ} (hr3 : r % 3 ≠ 0) (hd : r ^ 3 ∣ 3 ^ k * 5515776) :
     r ^ 3 ∣ 5515776 := by
   have hc : Nat.Coprime (r ^ 3) (3 ^ k) :=
@@ -77,7 +73,7 @@ theorem exc_card_absurd {Jb : Type} [Group Jb] (hq : CFSG.Open.IsQuasisimple Jb)
     · omega
   · have hcard : Nat.card Jb = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_statedSU_three_of' hc
+      exact SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hc
     have hpos : 2 ≤ q := by omega
     have h2 : q = 2 := by
       refine eq_two_of_cube_dvd h9 (le_of_cube_dvd (k := k) (by omega) ?_) hpos

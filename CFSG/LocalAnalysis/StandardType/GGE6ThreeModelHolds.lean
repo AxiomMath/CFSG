@@ -47,7 +47,7 @@ theorem modelSCr_of_good {R : Type} [Group R] (hAL : GGAbelianLift) (D : FrameDa
     GGE6ThreeModelSCr R I := by
   intro L' _ _ ψ hψ hker hperf A hA hAI h5 hsc
   have : Finite R := Finite.of_surjective ψ hψ
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hD.center
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hD.center
   let ρ : MulAut L' →* MulAut R := BstarDesc.descAut hψ hZ
   have hρ : ∀ a l, ρ a (ψ l) = ψ (a l) := fun a l => BstarDesc.descAut_apply hψ hZ a l
   have hρinj : Function.Injective ρ := BstarDesc.descAut_injective hψ hZ hperf
@@ -91,7 +91,7 @@ theorem modelSCr_of_good {R : Type} [Group R] (hAL : GGAbelianLift) (D : FrameDa
       (Nat.Coprime.pow_right k hodd.coprime_two_right).dvd_of_dvd_mul_left hk
     rcases (Nat.dvd_prime Nat.prime_three).1 h3 with h | h
     exacts [Or.inl h, Or.inr h]
-  have hZb := BstarDesc.ker_eq_center hψb hkerb hD.center
+  have hZb := ComponentClassification.RankTwoL3Four.ker_eq_center hψb hkerb hD.center
   let ρb := BstarDesc.descAut hψb hZb
   have hρb : ∀ a l, ρb a (U63TB.psi1 hker' l) = U63TB.psi1 hker' (a l) := fun a l =>
     BstarDesc.descAut_apply hψb hZb a l

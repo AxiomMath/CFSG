@@ -5,6 +5,9 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GH74.Generic.Context
 public import CFSG.GH74.Generic.GKFTables
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
@@ -87,10 +90,10 @@ theorem psp4_cover_of_griess (hGA : GriessMultipliersAllModels) {p f : ℕ} (hp 
         have hmem := negOneSp_mem_ker F
         rw [hbot, Subgroup.mem_bot] at hmem
         have hne1 : (-1 : F) ≠ 1 :=
-          Ring.neg_one_ne_one_of_char_ne_two (ringChar_ne_two_of_card_eq hp hp2 hcard)
+          Ring.neg_one_ne_one_of_char_ne_two (ringChar_ne_two_of_card hp hp2 hcard)
         exact negOneSp_ne_one F hne1 hmem
       · exact h2''
-    obtain ⟨α, hαs, hαc⟩ := exists_lift_of_odd_index hS₀ hK.1 (pSp 2 F) (pSp_surjective 2 F)
+    obtain ⟨α, hαs, hαc⟩ := RankThree.PerfectCover.exists_lift_of_odd_index hS₀ hK.1 (pSp 2 F) (pSp_surjective 2 F)
       (pSp_ker 2 F).le (centralQuotientMap e) (centralQuotientMap_surjective e)
       (centralQuotientMap_ker e).le (by rw [centralQuotientMap_ker e]; exact h2) 1 odd_one
       (by rw [hcardM, hpk, mul_one])

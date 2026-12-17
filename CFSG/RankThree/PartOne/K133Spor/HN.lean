@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K133Spor.Bridge
 public import CFSG.RankThree.PartOne.KS.Arith
 public import CFSG.Sporadic.HNSchreier.FullAut
 public import CFSG.Sporadic.Bridge.HNSurj
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms TauCeti
   ∀ (T : Type) [Group T] [Finite T], Nonempty (T ≃* NativeSporadic.Carrier .HN) →
     ∀ (D V : Subgroup T), IsElementaryAbelian 5 D → Nat.card D = 25 → IsElementaryAbelian 2 V →
       Nat.card V = 4 → ¬ ∀ d ∈ D, ∀ v ∈ V, d * v = v * d
-
-theorem hn_card_outer_aux :
-    Nat.card (Outer (NativeSporadic.Carrier .HN)) = 2 :=
-  CFSG.Sporadic.HNSchreier.card_outer_HN
-
-theorem hn_card_aux :
-    Nat.card (NativeSporadic.Carrier .HN) = 273030912000000 :=
-  CFSG.Sporadic.HNSchreier.card_HN
 
 theorem not_sq_dvd_card_HN_aux {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp5 : p ≠ 5) :
     ¬ p ^ 2 ∣ 273030912000000 := by
@@ -40,15 +33,15 @@ theorem goodResV_hn
     (hp : p.Prime) (h5 : 5 ≤ p) : GoodResV p X := by
   have hout : Nat.card (Outer X) = 2 := by
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
-    exact hn_card_outer_aux
+    exact SPOR.card_outer_HN
   by_cases hp5 : p = 5
   · subst hp5
     have hnd : ¬ 5 ∣ Nat.card (Outer X) := by rw [hout]; norm_num
-    have hZ : Subgroup.center X = ⊥ := CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab
+    have hZ : Subgroup.center X = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
     intro Ē hE hc ⟨Cb, hCĒ, hCc, Kb, hKs, hKn, hpK, ⟨V, hVK, hVel, hVc⟩, hfix⟩
     exfalso
     have : Fact (Nat.Prime 5) := ⟨hp⟩
-    have hC : IsElementaryAbelian 5 Cb := isElementaryAbelian_of_le hE hCĒ
+    have hC : IsElementaryAbelian 5 Cb := AlphaTheory.isElementaryAbelian_of_le_alpha hE hCĒ
     obtain ⟨C, hCe, hCcard, hCmap⟩ := exists_pullback_inner hZ hC
       (hCĒ.trans (le_inner_of_isPGroup_of_not_dvd_outer hp hnd (IsElementaryAbelian.isPGroup 5 Ē)))
     refine hK X ⟨e⟩ C V hCe (hCcard.trans hCc) hVel hVc fun c hc' v hv => ?_
@@ -59,7 +52,7 @@ theorem goodResV_hn
   · refine (goodRes_of_not_sq_dvd ?_).toGoodResV
     have hcardX : Nat.card X = 273030912000000 := by
       rw [Nat.card_congr e.toEquiv]
-      exact hn_card_aux
+      exact SPOR.hn_card
     exact CFSG.RankThree.PartOne.not_sq_dvd_card_mulAut_of_outer_le hnab (MulEquiv.refl X)
       (N := 273030912000000) (k := 2) hcardX (by rw [hout]) hp (by omega)
       (not_sq_dvd_card_HN_aux hp (by omega) hp5)

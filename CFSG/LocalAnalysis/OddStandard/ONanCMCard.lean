@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONanDefs
 public import Certificates.Certificate6145
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Certificates.Kernel.ONanCMKSound
 
 public section
 
@@ -20,9 +21,6 @@ theorem compTab_ap {n : ℕ} (s t : Tab) {i : ℕ} (hi : i < n) :
     ap (compTab n s t) i = ap s (ap t i) := by
   rw [compTab, ap_ofFn _ hi]
 
-theorem idTab_ap {n i : ℕ} (hi : i < n) : ap (idTab n) i = i := by
-  rw [idTab, ap_ofFn _ hi]
-
 @[expose] def Rep (t : Tab) (g : Equiv.Perm (Fin 480)) : Prop :=
   ∀ x : Fin 480, ap t x = g x
 
@@ -31,7 +29,7 @@ theorem Rep.comp {t u : Tab} {g h : Equiv.Perm (Fin 480)} (ht : Rep t g) (hu : R
   rw [compTab_ap t u x.2, hu x, ht (h x), Equiv.Perm.mul_apply]
 
 theorem rep_id : Rep (idTab 480) 1 := fun x => by
-  rw [idTab_ap x.2]
+  rw [CMK.ap_idTab x.2]
   rfl
 
 theorem Rep.unique {t : Tab} {g h : Equiv.Perm (Fin 480)} (hg : Rep t g) (hh : Rep t h) :
@@ -80,9 +78,9 @@ theorem letters_inv (h : cmLettersOK = true) {i : ℕ} (hi : i < 6) {p : ℕ} (h
   obtain ⟨h1, h2⟩ := letters_comp h hi
   refine ⟨?_, ?_⟩
   · have := congrArg (fun T => ap T p) h1
-    rwa [compTab_ap _ _ hp, idTab_ap hp] at this
+    rwa [compTab_ap _ _ hp, CMK.ap_idTab hp] at this
   · have := congrArg (fun T => ap T p) h2
-    rwa [compTab_ap _ _ hp, idTab_ap hp] at this
+    rwa [compTab_ap _ _ hp, CMK.ap_idTab hp] at this
 
 @[expose] noncomputable def letterPerm (c : ℕ) : Equiv.Perm (Fin 480) := tabPerm cmLetters[c]!
 

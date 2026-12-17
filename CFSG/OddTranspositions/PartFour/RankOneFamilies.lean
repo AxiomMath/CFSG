@@ -10,6 +10,8 @@ import CFSG.OddTranspositions.PartFour.Fourteen.ModelUnitary
 import CFSG.OddTranspositions.PartFour.Fourteen.Table
 import CFSG.LieType.SuzukiSubgroups.Facts
 import CFSG.Timmesfeld.Bridge.RootSetsConn3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -19,15 +21,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72
 open CFSG.Timmesfeld.Bridge.OddTransp CFSG.Timmesfeld.Connectivity
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
-
-private theorem rankOneFamilies_dvd_of_two_pow_sub_one_dvd {f g : ℕ}
-    (h : 2 ^ f - 1 ∣ 2 ^ g - 1) : f ∣ g := by
-  have hg : Nat.gcd (2 ^ f - 1) (2 ^ g - 1) = 2 ^ f - 1 := Nat.gcd_eq_left h
-  rw [Nat.pow_sub_one_gcd_pow_sub_one] at hg
-  have h1 : (2 ^ Nat.gcd f g - 1) + 1 = (2 ^ f - 1) + 1 := congrArg (· + 1) hg
-  rw [Nat.sub_add_cancel Nat.one_le_two_pow, Nat.sub_add_cancel Nat.one_le_two_pow] at h1
-  have hgf : Nat.gcd f g = f := Nat.pow_right_injective le_rfl h1
-  exact hgf ▸ Nat.gcd_dvd_right f g
 
 private theorem rankOneFamilies_pow_of_dvd_sq_sub_one {m f j' : ℕ} (hf : Odd f) (hj' : 0 < j')
     (hm : m = 2 ^ (2 * j')) (hdiv : 2 ^ f - 1 ∣ m ^ 2 - 1) :
@@ -40,7 +33,7 @@ private theorem rankOneFamilies_pow_of_dvd_sq_sub_one {m f j' : ℕ} (hf : Odd f
       rw [← pow_mul]
       congr 1
       ring] at hdiv
-  have hfj : f ∣ 4 * j' := rankOneFamilies_dvd_of_two_pow_sub_one_dvd hdiv'
+  have hfj : f ∣ 4 * j' := suz_field_two_pow hdiv'
   have hfj' : f ∣ j' := hcop.dvd_of_dvd_mul_left hfj
   obtain ⟨t, ht⟩ := hfj'
   have htpos : 0 < t := Nat.pos_of_ne_zero fun h0 => by rw [h0, mul_zero] at ht; omega
@@ -256,7 +249,7 @@ theorem meetsSq_of_isSymplecticTransvection_two_imageClass
       (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 f s) :
     MeetsSq D := by
   obtain ⟨e⟩ := nonempty_mulEquiv_psl2Model_of_isSymplecticTransvection_two
-    (center_eq_bot_quotient_H hC) hf hsp
+    (PartThree.center_Hbar_eq_bot hC) hf hsp
   exact meetsSq_of_mulEquiv_psl2Model_imageClass h87 h89 h113 hC hrad hW hMZ hf e
 
 theorem meetsSq_of_isUnitaryTransvection_two_imageClass
@@ -269,7 +262,7 @@ theorem meetsSq_of_isUnitaryTransvection_two_imageClass
       (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 f s) :
     MeetsSq D := by
   obtain ⟨e⟩ := nonempty_mulEquiv_psl2Model_of_isUnitaryTransvection_two
-    (center_eq_bot_quotient_H hC) hf hut
+    (PartThree.center_Hbar_eq_bot hC) hf hut
   exact meetsSq_of_mulEquiv_psl2Model_imageClass h87 h89 h113 hC hrad hW hMZ hf e
 
 theorem meetsSq_of_isUnitaryTransvection_three_imageClass
@@ -283,7 +276,7 @@ theorem meetsSq_of_isUnitaryTransvection_three_imageClass
       (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 3 f s) :
     MeetsSq D := by
   classical
-  have hZ := center_eq_bot_quotient_H hC
+  have hZ := PartThree.center_Hbar_eq_bot hC
   have hX := isBenderGroup_of_isUnitaryTransvection_three hZ hf hut
   have hHns : ¬ Group.IsSolvable (Halpha D hC.alpha) :=
     not_isSolvable_Halpha_of_isBenderGroup hC hX

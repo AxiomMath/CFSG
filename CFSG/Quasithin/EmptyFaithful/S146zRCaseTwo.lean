@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zRElem
 public import CFSG.Quasithin.EmptyFaithful.S146zQAut
 public import CFSG.Quasithin.EmptyFaithful.SBc15C2Aut
 public import CFSG.Quasithin.EmptyFaithful.S146zRQFour
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7
   CFSG.Quasithin.GoldS146P
 
 section CaseTwo
-
-theorem q_not_solvable_of_simple {L : Type*} [Group L] [IsSimpleGroup L]
-    (hnc : ∃ a b : L, a * b ≠ b * a) : ¬ Group.IsSolvable L := by
-  intro hs
-  obtain ⟨a, b, hab⟩ := hnc
-  have hn : (commutator L).Normal := inferInstance
-  rcases hn.eq_bot_or_eq_top with h | h
-  · apply hab
-    have h1 : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊥ := h
-    have h2 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1 (Subgroup.mem_top a)
-    exact (Subgroup.mem_centralizer_iff.mp h2 b (Subgroup.mem_top b)).symm
-  · have : Group.IsPerfect L := ⟨h⟩
-    have : Nontrivial L := ⟨⟨a * b, b * a, hab⟩⟩
-    exact Group.IsPerfect.not_isSolvable L hs
 
 theorem q_ker_eq_pCore_of_surjective {K L : Type*} [Group K] [Finite K] [Group L] [IsSimpleGroup L]
     (hnc : ∃ a b : L, a * b ≠ b * a) (θ : K →* L) (hθ : Function.Surjective θ)
@@ -92,11 +79,11 @@ theorem q_stage14614C2 (h12 : Stage14612PartP) (h36 : A36ForSQTK) (hlist : SQTKL
   obtain ⟨eK⟩ := q_oTwoQuot_equiv_image (subnormal_of_mem_cComp hK₁)
   let e1 : ↥(imageOTwoQuot (mcOf T) K₁) ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2) :=
     eK.symm.trans e₀
-  have hNn : (imageOTwoQuot (mcOf T) K₁).Normal := q_normal_image_of_normal hK₁G hnorm
+  have hNn : (imageOTwoQuot (mcOf T) K₁).Normal := normal_image_of_normalizes hK₁G hnorm
   have hZ := q_forall_comm_eq_one_of_equiv hnc e1
   obtain ⟨E, hE, hEel, hEc⟩ := q_exists_elemAbelian_image h12 S hred hmax
   have hEN : E ≤ imageOTwoQuot (mcOf T) K₁ :=
-    hE.trans (q_image_mono (hKz ▸ le_conjClosure _ _))
+    hE.trans (imageOTwoQuot_mono (hKz ▸ le_conjClosure _ _))
   have hcen0 := q_centralizer_eq_bot h36 hlist iS S hred hmax (imageOTwoQuot (mcOf T) K₁) hZ
     ⟨E, hEN, hEel, hEc⟩ (fun h => absurd h (by norm_num))
   have hcen : ∀ x : OTwoQuot (mcOf T), (∀ y ∈ imageOTwoQuot (mcOf T) K₁, x * y = y * x) →

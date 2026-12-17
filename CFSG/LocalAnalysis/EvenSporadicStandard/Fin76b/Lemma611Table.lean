@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611Wreath
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,13 +25,6 @@ structure KleinPair (α t : K) : Prop where
   αt : α ≠ t
 
 def kleinMap (α t : K) (v : ZMod 2 × ZMod 2) : K := α ^ v.1.val * t ^ v.2.val
-
-theorem pow_eq_pow_mod_two {x : K} (hx : x * x = 1) (n : ℕ) : x ^ n = x ^ (n % 2) := by
-  conv_lhs => rw [← Nat.div_add_mod n 2, pow_add, pow_mul, sq, hx, one_pow, one_mul]
-
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 @[simp] theorem kleinMap_zero (α t : K) : kleinMap α t 0 = 1 := by simp [kleinMap]
 
@@ -58,7 +55,7 @@ theorem kleinMap_add (v w : ZMod 2 × ZMod 2) :
 
 theorem kleinMap_eq_one {u : ZMod 2 × ZMod 2} (hu : kleinMap α t u = 1) : u = 0 := by
   obtain ⟨a, b⟩ := u
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · rfl
   · rw [kleinMap_zero_one] at hu
     exact absurd hu h.t1
@@ -121,7 +118,7 @@ theorem comm_mul_of (h : KleinPair α t) {a b g : K} {u u' : ZMod 2 × ZMod 2}
 
 theorem comm_pow_val {x g : K} {u : ZMod 2 × ZMod 2} (hx : x * g * x⁻¹ * g⁻¹ = kleinMap α t u)
     (e : ZMod 2) : x ^ e.val * g * (x ^ e.val)⁻¹ * g⁻¹ = kleinMap α t (e • u) := by
-  rcases zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · simp
   · simpa using hx
 
@@ -162,8 +159,8 @@ theorem exists_kleinMap_eq_of_mem (h : KleinPair α t) {x : K}
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
     exact (Commute.zpow_zpow hc i j).eq
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hcent hx
-  rcases mem_zpowers_sq_eq_one h.α2 ha with rfl | rfl <;>
-    rcases mem_zpowers_sq_eq_one h.t2 hb with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.α2 ha with rfl | rfl <;>
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t2 hb with rfl | rfl
   · exact ⟨0, by simp [kleinMap]⟩
   · exact ⟨(0, 1), by simp [kleinMap]⟩
   · exact ⟨(1, 0), by simp [kleinMap]⟩
@@ -171,7 +168,7 @@ theorem exists_kleinMap_eq_of_mem (h : KleinPair α t) {x : K}
 
 theorem kleinMap_mem (α t : K) (v : ZMod 2 × ZMod 2) :
     kleinMap α t v ∈ (zpowers α ⊔ zpowers t : Subgroup K) :=
-  mul_mem (pow_mem (mem_sup_left (mem_zpowers α)) _) (pow_mem (mem_sup_right (mem_zpowers t)) _)
+  mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers α)) _) (pow_mem (Subgroup.mem_sup_right (mem_zpowers t)) _)
 
 theorem table_inj : ∀ e e' : ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2,
     wsum 0 (1, 1) 0 (0, 1) e = wsum 0 (1, 1) 0 (0, 1) e' →

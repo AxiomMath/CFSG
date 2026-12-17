@@ -101,8 +101,8 @@ theorem isDoubleCoverOfAlt_quot_iff_of_covers {F K : Subgroup X} (hFK : F ≤ K)
     (hcov : F.subgroupOf K ⊔ pPrimeCore 2 ↥K = ⊤) (n : ℕ) :
     IsDoubleCoverOfAlt (↥F ⧸ pPrimeCore 2 ↥F) n ↔ IsDoubleCoverOfAlt (↥K ⧸ pPrimeCore 2 ↥K) n := by
   obtain ⟨e⟩ := nonempty_quot_mulEquiv_of_covers hFK hcov
-  exact ⟨CFSG.GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr e,
-    CFSG.GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr e.symm⟩
+  exact ⟨IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e,
+    IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e.symm⟩
 
 theorem le_of_covers_of_normalized {L E K' : Subgroup X} (hEL : E ≤ L)
     (hcov : E.subgroupOf L ⊔ pPrimeCore 2 ↥L = ⊤) (hL : primeResidual 2 ↥L = ⊤)
@@ -130,5 +130,54 @@ theorem le_of_covers_of_normalized {L E K' : Subgroup X} (hEL : E ≤ L)
   exact hcl hy'
 
 end Cover
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem bc_cov {E K : Subgroup X} (hEK : E ≤ K)
+    (hcov : E.subgroupOf K ⊔ pPrimeCore 2 ↥K = ⊤) : K = oddCoreOf K ⊔ E :=
+  ((covers_subgroupOf_iff hEK).1 hcov).symm.trans (sup_comm _ _)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75.Sec6FusIIIProof
+
+public theorem eq_top_of_isPComponent {G : Type} [Group G] [Finite G] (hG : IsQuasisimple G)
+    {K : Subgroup G} (hK : IsPComponent 2 K) : K = ⊤ := by
+  obtain ⟨hsub, hq⟩ := isPComponent_two_iff.1 hK
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hG hsub with h | h
+  · exact h
+  · exfalso
+    refine not_commutator_le_of_odd hq (R := ⊥) (by simp) ?_
+    rw [Subgroup.commutator_le]
+    intro a ha b hb
+    rw [Subgroup.mem_bot]
+    exact commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 (h ha) b).symm
+
+end CFSG.OddStandard.Solomon75.Sec6FusIIIProof
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem ctl_isPCompIn_oTwoPrimeOf {H A : Subgroup X} (hAH : A ≤ H)
+    (hA : (A.subgroupOf H).IsSubnormal) (hq : IsTwoGenQuasi ↥(oTwoPrimeOf A)) :
+    IsPCompIn 2 H (oTwoPrimeOf A) := by
+  have hEH : oTwoPrimeOf A ≤ H := (oTwoPrimeOf_le A).trans hAH
+  refine ⟨hEH, isPComponent_two_iff.2 ⟨?_, (isTwoGenQuasi_subgroupOf_iff hEH).2 hq⟩⟩
+  exact isSubnormal_subgroupOf_of_normal_of_subnormal hAH (oTwoPrimeOf_le A) hA
+    (normal_subgroupOf_oTwoPrimeOf A)
 
 end CFSG.OddStandard.Solomon75

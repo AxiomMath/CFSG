@@ -119,28 +119,6 @@ theorem eq_of_starImg_eq (hp : p.Prime) {J J' : Subgroup G} (hJ : IsPComponentIn
     _ = (J'.subgroupOf H).map H.subtype := by rw [hsub]
     _ = J' := Subgroup.map_subgroupOf_eq_of_le hJ'.1
 
-private theorem relPPrimeCore_eq_map' (hp : p.Prime) (C : Subgroup G) :
-    relPPrimeCore p C = (primeComplementCore (G := ↥C) p).map C.subtype := by
-  have : Fact p.Prime := ⟨hp⟩
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    obtain ⟨hNC, hNn, hNc⟩ := hN
-    have h1 : N.subgroupOf C ≤ primeComplementCore (G := ↥C) p := by
-      refine le_sSup ⟨hNn, ?_⟩
-      rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
-      exact hNc
-    calc N = (N.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hNC).symm
-      _ ≤ _ := Subgroup.map_mono h1
-  · refine le_sSup ⟨?_, ?_, ?_⟩
-    · rintro _ ⟨y, -, rfl⟩
-      exact y.2
-    · show (Subgroup.comap C.subtype
-          ((primeComplementCore (G := ↥C) p).map C.subtype)).Normal
-      rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-      infer_instance
-    · rw [Subgroup.card_map_of_injective C.subtype_injective]
-      exact CFSG.pPrimeCore_coprime_card
-
 theorem pCore_le_centralizer_layer (hp : p.Prime) (H : Subgroup G) :
     CFSG.pCore p (StarGroup p H) ≤
       centralizer (CFSG.layer (StarGroup p H) : Set (StarGroup p H)) := by
@@ -165,7 +143,7 @@ theorem centralizer_pCore_sup_layer_le (hp : p.Prime) (H : Subgroup G) :
       CFSG.pCore p (StarGroup p H) ⊔ CFSG.layer (StarGroup p H) := by
     rw [CFSG.generalizedFitting.eq_sup, CFSG.Fitting_eq_pcore (StarGroup p H) p hO]
   rw [← hgf, ← CFSG.Fitting_eq_pcore (StarGroup p H) p hO]
-  exact CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup (G := StarGroup p H)
+  exact Quasithin.G8.centralizer_generalizedFitting_le_fitting (H := StarGroup p H)
 
 theorem layer_inf_centralizer_le_pCore (hp : p.Prime) (H : Subgroup G) :
     CFSG.layer (StarGroup p H) ⊓

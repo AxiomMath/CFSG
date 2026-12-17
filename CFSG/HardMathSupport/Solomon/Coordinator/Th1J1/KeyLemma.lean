@@ -6,6 +6,9 @@ public import CFSG.Goldschmidt.Steps.G75Basic
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DSylow
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Triple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -230,14 +233,6 @@ private theorem eq_bot_of_transvection {W X : Subgroup G} (hWX : W ≤ X) (hX : 
     le_antisymm hA hB
   exact Subgroup.eq_bot_of_card_eq W (card_eq_one_of_arith hq hq7 hcpos hn hD hC)
 
-private theorem mem_normalizer_of_conj_mem_fin {V : Subgroup G} {b : G}
-    (h : ∀ v ∈ V, b * v * b⁻¹ ∈ V) : b ∈ Subgroup.normalizer (V : Set G) := by
-  have hle : V.map (MulAut.conj b).toMonoidHom ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj b).injective).ge)
-
 omit [Finite G] in
 private theorem conj_eq_of_mul_inv_mem {U : Subgroup G} {g g' : G}
     (hg' : g' ∈ Subgroup.normalizer (U : Set G))
@@ -249,30 +244,12 @@ private theorem conj_eq_of_mul_inv_mem {U : Subgroup G} {g g' : G}
     _ = (g' * u * g'⁻¹) * (g * g'⁻¹) * (g * g'⁻¹)⁻¹ := by rw [← hc]
     _ = g' * u * g'⁻¹ := by group
 
-omit [Finite G] in
-private theorem pow_conj_eq {U : Subgroup G} {g y' : G}
-    (hy'U : y' ∈ Subgroup.normalizer (U : Set G))
-    (h : ∀ u ∈ U, g * u * g⁻¹ = y' * u * y'⁻¹) :
-    ∀ n : ℕ, ∀ u ∈ U, g ^ n * u * (g ^ n)⁻¹ = y' ^ n * u * (y' ^ n)⁻¹ := by
-  intro n
-  induction n with
-  | zero => intro u hu; simp
-  | succ n ih =>
-    intro u hu
-    have hv : y' ^ n * u * (y' ^ n)⁻¹ ∈ U :=
-      (Subgroup.mem_normalizer_iff.1 (pow_mem hy'U n) u).1 hu
-    calc g ^ (n + 1) * u * (g ^ (n + 1))⁻¹
-        = g * (g ^ n * u * (g ^ n)⁻¹) * g⁻¹ := by group
-      _ = g * (y' ^ n * u * (y' ^ n)⁻¹) * g⁻¹ := by rw [ih u hu]
-      _ = y' * (y' ^ n * u * (y' ^ n)⁻¹) * y'⁻¹ := h _ hv
-      _ = y' ^ (n + 1) * u * (y' ^ (n + 1))⁻¹ := by group
-
 private theorem mem_normalizer_commutator_zpowers {A U : Subgroup G} (hAU : A ≤ U) {t y y' : G}
     (ht : t ∈ Subgroup.normalizer (A : Set G)) (hyU : y ∈ Subgroup.normalizer (U : Set G))
     (hy' : y' ∈ Subgroup.zpowers y)
     (h : ∀ u ∈ U, (t * y * t⁻¹) * u * (t * y * t⁻¹)⁻¹ = y' * u * y'⁻¹) :
     t ∈ Subgroup.normalizer ((⁅A, Subgroup.zpowers y⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_mem_fin
+  apply mem_normalizer_of_forall_conj_mem
   intro w hw
   have hmem : t * w * t⁻¹ ∈
       (⁅A, Subgroup.zpowers y⁆ : Subgroup G).map (MulAut.conj t).toMonoidHom :=
@@ -288,7 +265,7 @@ private theorem mem_normalizer_commutator_zpowers {A U : Subgroup G} (hAU : A �
   obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hz')
   have hvA : t * a * t⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 ht a).1 ha
   have hy'U : y' ∈ Subgroup.normalizer (U : Set G) := Subgroup.zpowers_le.2 hyU hy'
-  have hpow := pow_conj_eq hy'U h n
+  have hpow := forall_conj_pow_eq hy'U h n
   have hvU : (t * a * t⁻¹)⁻¹ ∈ U := inv_mem (hAU hvA)
   have key : ⁅t * a * t⁻¹, (t * y * t⁻¹) ^ n⁆ = ⁅t * a * t⁻¹, y' ^ n⁆ := by
     rw [commutatorElement_def, commutatorElement_def]
@@ -334,7 +311,7 @@ private theorem core_contradiction {S U E₀ : Subgroup G} {e y : G} {q m : ℕ}
       conj_eq_of_mul_inv_mem (inv_mem hUy) (by simpa using hey) hu
     rw [h1, inv_inv]
   have hyX₀ : y ∈ Subgroup.normalizer (X₀ : Set G) := by
-    apply mem_normalizer_of_conj_mem_fin
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     obtain ⟨hxU, hxE⟩ := (hmemX₀ x).1 hx
     refine (hmemX₀ _).2 ⟨(Subgroup.mem_normalizer_iff.1 hUy x).1 hxU, fun a ha => ?_⟩
@@ -347,7 +324,7 @@ private theorem core_contradiction {S U E₀ : Subgroup G} {e y : G} {q m : ℕ}
     calc a * (y * x * y⁻¹) = (a * (y * x * y⁻¹) * a⁻¹) * a := by group
       _ = (y * x * y⁻¹) * a := by rw [h1]
   have heX₀ : e ∈ Subgroup.normalizer (X₀ : Set G) := by
-    apply mem_normalizer_of_conj_mem_fin
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     obtain ⟨hxU, hxE⟩ := (hmemX₀ x).1 hx
     refine (hmemX₀ _).2 ⟨(Subgroup.mem_normalizer_iff.1 hUe x).1 hxU, fun a ha => ?_⟩
@@ -355,7 +332,7 @@ private theorem core_contradiction {S U E₀ : Subgroup G} {e y : G} {q m : ℕ}
     have hax : Commute a x := hxE a ha
     exact ((hae.mul_right hax).mul_right hae.inv_right).eq
   set W : Subgroup G := ⁅X₀, Subgroup.zpowers y⁆ with hW
-  have hWX : W ≤ X₀ := CFSG.Goldschmidt.G75.commutator_zpowers_le_self hyX₀
+  have hWX : W ≤ X₀ := commutator_zpowers_le_self hyX₀
   have hyW : y ∈ Subgroup.normalizer (W : Set G) :=
     mem_normalizer_commutator_zpowers hX₀U hyX₀ hUy (Subgroup.mem_zpowers y)
       (fun u _ => by group)
@@ -415,7 +392,7 @@ private theorem core_contradiction {S U E₀ : Subgroup G} {e y : G} {q m : ℕ}
     rw [hWbot] at h1
     exact hcommy x (hX₀U hx) (Subgroup.mem_bot.1 h1)
   set W₂ : Subgroup G := ⁅U, Subgroup.zpowers y⁆ with hW₂
-  have hW₂U : W₂ ≤ U := CFSG.Goldschmidt.G75.commutator_zpowers_le_self hUy
+  have hW₂U : W₂ ≤ U := commutator_zpowers_le_self hUy
   have hW₂ne : W₂ ≠ ⊥ := by
     intro h
     apply hyU
@@ -486,25 +463,6 @@ private theorem exists_transvection_data {Q : Type} [Group Q] [Finite Q] {X Eb :
   · rw [← conj_pow, hec, inv_pow]
 
 omit [Finite G] in
-private theorem normal_centralizer_subgroupOf {R U : Subgroup G}
-    (hUn : R ≤ Subgroup.normalizer (U : Set G)) :
-    ((Subgroup.centralizer (U : Set G)).subgroupOf R).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have hg : (g : G) ∈ Subgroup.normalizer (U : Set G) := hUn g.2
-  rw [Subgroup.mem_centralizer_iff] at hn ⊢
-  intro u hu
-  have hv : (g : G)⁻¹ * u * g ∈ U := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) u).1 hu
-    simpa using this
-  have key := hn _ hv
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  calc u * ((g : G) * n * (g : G)⁻¹)
-      = (g : G) * (((g : G)⁻¹ * u * g) * n) * (g : G)⁻¹ := by group
-    _ = (g : G) * (n * ((g : G)⁻¹ * u * g)) * (g : G)⁻¹ := by rw [key]
-    _ = (g : G) * n * (g : G)⁻¹ * u := by group
-
-omit [Finite G] in
 private theorem card_bar_eq' {R K X : Subgroup G} [(K.subgroupOf R).Normal] (hXR : X ≤ R) :
     Nat.card (bar R K X) = K.relIndex X := by
   let f : ↥X →* ↥(bar R K X) :=
@@ -530,11 +488,6 @@ private theorem card_bar_eq' {R K X : Subgroup G} [(K.subgroupOf R).Normal] (hXR
     rw [← hker]
     exact h5.trans Subgroup.index_bot
   exact h4.symm
-
-omit [Finite G] in
-private theorem barPre_le_aux {R K : Subgroup G} [(K.subgroupOf R).Normal] (A : Subgroup G)
-    (E : Subgroup (↥R ⧸ K.subgroupOf R)) : barPre R K A E ≤ A :=
-  fun _ ha => (mem_barPre_iff.1 ha).1
 
 omit [Finite G] in
 private theorem exists_two_pow_eq_one_of_mem_bar {R K S : Subgroup G} [(K.subgroupOf R).Normal]
@@ -605,7 +558,7 @@ private theorem exists_comm_not_mem {R S L C E : Subgroup G} [(C.subgroupOf R).N
       rintro r _ ⟨k, hk, rfl⟩
       exact ⟨r * k * r⁻¹, hN.conj_mem k hk r, by simp⟩
     intro r hr
-    exact Sec7.mem_normalizer_of_conj_mem (key ⟨r, hr⟩)
+    exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (key ⟨r, hr⟩)
       (fun y hy => by simpa using key ⟨r, hr⟩⁻¹ y hy)
   have hKp : ∀ k ∈ K, ∃ n : ℕ, k ^ (2 ^ n) ∈ C := by
     rintro _ ⟨x, hx, rfl⟩
@@ -616,7 +569,7 @@ private theorem exists_comm_not_mem {R S L C E : Subgroup G} [(C.subgroupOf R).N
     have h1 : QuotientGroup.mk' (C.subgroupOf R) (x ^ 2 ^ n) = 1 := by
       rw [map_pow]
       exact hn
-    have := (mk_eq_one_iff _).1 h1
+    have := (f2_mk_eq_one _).1 h1
     simpa using this
   have hKC := hCred K hKR hKn hKp
   intro e he
@@ -642,7 +595,7 @@ theorem jOneOf_le_centralizer_of_reduced {R S L H U : Subgroup G}
     jOneOf S ≤ Subgroup.centralizer (U : Set G) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hCN := normal_centralizer_subgroupOf hUn
+  have hCN := Quasithin.Vol2.Ch11.SecS.C11AmS.S12.ZN2.centralizer_normal hUn
   refine iSup₂_le fun E hE => ?_
   obtain ⟨hES, hEab, hEcard⟩ := hE
   have hmax : ∀ A : Subgroup G, A ≤ S → IsElemAbelian 2 A →
@@ -706,13 +659,13 @@ theorem jOneOf_le_centralizer_of_reduced {R S L H U : Subgroup G}
       simp only [map_mul, map_inv, heπ, hyπ]
       rw [heyb]
       simp
-    have h2 := (mk_eq_one_iff _).1 h1
+    have h2 := (f2_mk_eq_one _).1 h1
     simpa using h2
   have hyU : ¬ ∀ u ∈ U, (y : G) * u = u * y := by
     intro hall
     have hyC : (y : G) ∈ Subgroup.centralizer (U : Set G) :=
       Subgroup.mem_centralizer_iff.2 fun u hu => (hall u hu).symm
-    have h1 := (mk_eq_one_iff y).2 hyC
+    have h1 := (f2_mk_eq_one y).2 hyC
     rw [hyπ] at h1
     rw [h1, orderOf_one] at hyord
     exact hq.one_lt.ne' hyord.symm
@@ -727,9 +680,9 @@ theorem jOneOf_le_centralizer_of_reduced {R S L H U : Subgroup G}
     omega
   exact core_contradiction (S := S) (U := U)
     (E₀ := barPre R (Subgroup.centralizer (U : Set G)) E F) (e := (e : G)) (y := (y : G))
-    (q := q) (m := m) (hUH.trans hHS) hU ((barPre_le_aux _ _).trans hES)
-    (hEab.mono (barPre_le_aux _ _)) (hUn e.2) (hUn y.2)
-    (fun a ha => hUn (hSR (hES (barPre_le_aux _ _ ha)))) (hEab.mul_self_eq_one heE)
-    (fun a ha => hEab.comm (barPre_le_aux _ _ ha) heE) hE₀y hey hq hq7 hyP hyU hmax hE₀card
+    (q := q) (m := m) (hUH.trans hHS) hU ((barPre_le _ _).trans hES)
+    (hEab.mono (barPre_le _ _)) (hUn e.2) (hUn y.2)
+    (fun a ha => hUn (hSR (hES (barPre_le _ _ ha)))) (hEab.mul_self_eq_one heE)
+    (fun a ha => hEab.comm (barPre_le _ _ ha) heE) hE₀y hey hq hq7 hyP hyU hmax hE₀card
 
 end CFSG.HardMathSupport.Solomon.Coordinator.I28_8.Th1J1

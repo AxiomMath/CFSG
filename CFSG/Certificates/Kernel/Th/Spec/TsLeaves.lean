@@ -8,9 +8,6 @@ namespace CFSG.KC.Th.Spec
 
 open CFSG.KC.Th CFSG.KC.Th.Gen
 
-theorem tsAndB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true :=
-  ⟨fun h => ⟨andB_left h, andB_right h⟩, fun h => by rw [h.1]; exact h.2⟩
-
 theorem eq_of_eqN' {a b : ℕ} (h : eqN a b = true) : a = b := Nat.eq_of_beq_eq_true h
 
 theorem ne_of_neN' {a b : ℕ} (h : neN a b = true) : a ≠ b := by
@@ -364,7 +361,7 @@ structure TsLeaves (D : TsData) : Prop where
     D.sf3 = 2458
 
 theorem tsChk_leaves {D : TsData} (h : tsChk D = true) : TsLeaves D := by
-  simp only [tsChk, tsAndB_eq_true] at h
+  simp only [tsChk, stAndB] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨x0, x1⟩, ⟨x2, x3⟩⟩, ⟨⟨x4, x5⟩, ⟨x6, -⟩⟩⟩, ⟨⟨-, ⟨-, ⟨x12, x13⟩⟩⟩, ⟨⟨x14, x15⟩,
       ⟨x16, ⟨x17, x18⟩⟩⟩⟩⟩, ⟨⟨⟨⟨x19, x20⟩, ⟨x21, ⟨x22, x23⟩⟩⟩, ⟨⟨x24, x25⟩, ⟨x26, ⟨x27, x28⟩⟩⟩⟩,
       -⟩⟩, -⟩, -⟩, -⟩, ⟨-, ⟨-, ⟨⟨-, ⟨⟨⟨-, ⟨x571, ⟨x572, x573⟩⟩⟩, ⟨⟨x574, x575⟩, ⟨x576, ⟨x577,

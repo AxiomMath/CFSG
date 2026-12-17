@@ -15,13 +15,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ}
 
-private theorem fld_fixSubgroup_inv {K : Type} [Group K] (α : MulAut K) :
-    fixSubgroup α⁻¹ = fixSubgroup α := by
-  ext y
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.inv_apply,
-    MulEquiv.symm_apply_eq, eq_comm]
-
 theorem fld_card_pSimple_le (hp : p.Prime) {X J : Subgroup Ω} {x : Ω}
     (hN : x ∈ Subgroup.normalizer (X : Set Ω)) (hxp : IsPGroup p (Subgroup.zpowers x))
     (hJ : GLAPComponent p (X ⊓ cx x) J) :
@@ -87,7 +80,7 @@ theorem fld_fieldKind_of_fieldOn (hp : p.Prime) {X : Subgroup Ω} {x : Ω} (hSc 
     (Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center (PQuot p X)))
       (QuotientGroup.mk'_surjective _)).commutator_eq_top
   obtain ⟨hN, hmk⟩ := hF
-  have hmk' := FP.canon_marking_and_labelAll_simple'
+  have hmk' := I2015.largeEvenMarking_and_all
     (P' := fun _ R _ I F =>
       CFSG.StandardType.GGRawInnField p R I F ∧ CFSG.StandardType.GGRawFieldCentral R I F)
     (fun lab hlab => ((MI.canonRawInnAny hp.one_lt.ne' hlab).and (FP.canonRawFieldCentral hlab)).mono
@@ -126,7 +119,7 @@ theorem fld_chevAut_ne_one (hp : p.Prime) {X : Subgroup Ω} {x : Ω} (hSc : GLAP
   have hq : CFSG.Open.IsQuasisimple (PQuot p X) := isQuasisimple_pQuot_of_glaPComponent hp hSc
   have hcen : Subgroup.center (PSimple p X) = ⊥ := Y10F.center_centerQuot_eq_bot hq
   obtain ⟨hN, hmk⟩ := hF
-  have hmk' := FP.canon_marking_and_labelAll_simple'
+  have hmk' := I2015.largeEvenMarking_and_all
     (P' := fun _ R _ I F =>
       CFSG.StandardType.GGRawInnField p R I F ∧ CFSG.StandardType.GGRawFieldCentral R I F)
     (fun lab hlab => ((MI.canonRawInnAny hp.one_lt.ne' hlab).and (FP.canonRawFieldCentral hlab)).mono
@@ -155,7 +148,7 @@ theorem fld_transfer_isQuasisimple (hp : p.Prime) (hp2 : p ≠ 2) {X J : Subgrou
     (e : PSimple p X ≃* (TauCeti.CFSGIndex.lie d).Group)
     (hN : x ∈ Subgroup.normalizer (X : Set Ω)) (hxp : x ^ p = 1) (hne : chevAut p X ⟨x, hN⟩ ≠ 1)
     (hJ : GLAPComponent p (X ⊓ cx x) J) : CFSG.Open.IsQuasisimple ↥(chevTransfer p X J) := by
-  have hxp' : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hxp
+  have hxp' : IsPGroup p (Subgroup.zpowers x) := ggIsPGroup_zpowers hxp
   have hJ' := glaPComponent_chevTransfer hp hN hxp' hJ
   obtain ⟨hsimple, hna⟩ := chev_pSimple_simple_nonabelian hp hSc
   have hpil := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCent
@@ -212,7 +205,7 @@ theorem fld_canon_of_lieModel (hp : p.Prime) (hp2 : p ≠ 2) {X J : Subgroup Ω}
       canonLabel labX = fldClassicalLabel t n (p * f) := by
   have hN := hF.1
   obtain ⟨labX, hFK, hnot⟩ := fld_fieldKind_of_fieldOn hp hSc hF
-  have hxp' : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hxp
+  have hxp' : IsPGroup p (Subgroup.zpowers x) := ggIsPGroup_zpowers hxp
   have hq := fld_transfer_isQuasisimple hp hp2 hSc hd e hN hxp (fld_chevAut_ne_one hp hSc hF) hJ
   have hJ' := glaPComponent_chevTransfer hp hN hxp' hJ
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer hp hN hxp' hJ
@@ -222,7 +215,7 @@ theorem fld_canon_of_lieModel (hp : p.Prime) (hp2 : p ≠ 2) {X J : Subgroup Ω}
   have hα : ((chevAut p X ⟨x, hN⟩)⁻¹) ^ p = 1 := by
     rw [inv_pow, chevAut_pow_eq_one p X hN hxp, inv_one]
   have hJα : GLAPComponent p (fixSubgroup (chevAut p X ⟨x, hN⟩)⁻¹) (chevTransfer p X J) := by
-    rw [fld_fixSubgroup_inv]
+    rw [I1431C2.fixSubgroup_inv_eq']
     exact hJ'
   obtain ⟨h1, h2, h3⟩ := T158Inn.t158Inn_fldPiece (PSimple p X) p (chevAut p X ⟨x, hN⟩)⁻¹
     (chevTransfer p X J) labX labJ hp hp2 hcen hFK hnot hα hlabJ hJα
@@ -244,7 +237,7 @@ theorem fld_lieModel_of_fieldOn (hp : p.Prime) (hp2 : p ≠ 2) {X J : Subgroup �
     CFSG.Blueprint.LieModel (PSimple p X) t n 2 (p * f) := by
   have hbig : 20160 < Nat.card (PSimple p X) :=
     lt_of_lt_of_le (fld_card_gt_of_lieModel hr hm)
-      (fld_card_pSimple_le hp hF.1 (isPGroup_zpowers_of_pow_eq_one hxp) hJ)
+      (fld_card_pSimple_le hp hF.1 (ggIsPGroup_zpowers hxp) hJ)
   obtain ⟨d, hd, ⟨e⟩⟩ := fld_exists_char2_index hchev hbig
   obtain ⟨labX, hFK, hcan⟩ := fld_canon_of_lieModel hp hp2 hSc hxp hF hd e hJ hr hm
   have hcen : Subgroup.center (PSimple p X) = ⊥ :=
@@ -254,7 +247,7 @@ theorem fld_lieModel_of_fieldOn (hp : p.Prime) (hp2 : p ≠ 2) {X J : Subgroup �
     fld_markParams_of_canonLabel (fld_range_mul hp.two_le hr) hcan
   unfold CFSG.StandardType.MarkedModel at hM
   rw [hpar.1, hpar.2.1, hpar.2.2.1, hpar.2.2.2] at hM
-  exact CFSG.Blueprint.LieModel.of_quotient_center hcen hM
+  exact GH74.E2.lieModel_of_center_bot hcen hM
 
 end Bridge
 

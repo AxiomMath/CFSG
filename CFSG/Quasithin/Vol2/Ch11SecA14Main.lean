@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA14
 public import CFSG.Quasithin.Vol2.Ch11SecA14Gen
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,10 +33,10 @@ theorem mem_normalizer_L_of_perm (h1113 : Stmt11_1_3) (hD : FactDeltaSp4) (hD' :
   obtain ⟨hc1, hc2, -⟩ := stmt11_1_3_conj h1113 h hU₂ (lOf_le L U₁ hx)
   obtain ⟨-, -, hc3⟩ := stmt11_1_3_conj h1113 h hU₂ (lOf_le L U₁ hy)
   have hK := isCComponent_map_equiv (MulAut.conj g) hc1
-  rw [map_conj_normalizer, hxy] at hK
+  rw [shapeConj_map_normalizer, hxy] at hK
   have hKC : ¬ (LOf L (U₂.map (MulAut.conj x).toMonoidHom)).map (MulAut.conj g).toMonoidHom ≤
       Subgroup.centralizer ((U₂.map (MulAut.conj y).toMonoidHom : Subgroup G) : Set G) := by
-    rw [← hxy, ← map_conj_centralizer]
+    rw [← hxy, ← shapeConj_map_centralizer]
     intro hle
     exact hc2 ((Subgroup.map_le_map_iff_of_injective (MulAut.conj g).injective).mp hle)
   rw [hc3 _ hK hKC]
@@ -51,12 +55,12 @@ theorem exists_conj_of_mem_normalizer (hF : NatFacts) (hD : FactDeltaSp4) (hD' :
   set R := (T ⊓ LOf L U₁).map (MulAut.conj g).toMonoidHom
   have hR : QuasithinUnique.IsSylowTwoOf R (LOf L U₁) := by
     refine ⟨?_, hS.2.1.map _, ?_⟩
-    · rw [← map_conj_eq_of_mem_normalizer hgL]
+    · rw [← map_conj_eq_self hgL]
       exact Subgroup.map_mono hS.1
     · have := hS.2.2
       rwa [← Subgroup.relIndex, ← Subgroup.relIndex_map_map_of_injective
         (f := (MulAut.conj g).toMonoidHom) _ _ (MulAut.conj g).injective,
-        map_conj_eq_of_mem_normalizer hgL] at this
+        map_conj_eq_self hgL] at this
   obtain ⟨y, hy, hyR⟩ := A4.exists_conj_of_isSylowTwoOf hS hR
   have hyN : y ∈ Subgroup.normalizer (LOf L U₁ : Set G) := Subgroup.le_normalizer hy
   have hy1 : y⁻¹ ∈ Subgroup.normalizer (U₁ : Set G) :=
@@ -64,13 +68,13 @@ theorem exists_conj_of_mem_normalizer (hF : NatFacts) (hD : FactDeltaSp4) (hD' :
   have hy3 : y⁻¹ ∈ Subgroup.normalizer (U₃ : Set G) := Subgroup.inv_mem _ (hL13 hy)
   set U := U₂.map (MulAut.conj (y⁻¹ * g)).toMonoidHom
   have hU1 : U₁ ≤ U := by
-    rw [← map_conj_eq_of_mem_normalizer (Subgroup.mul_mem _ hy1 hg1)]
+    rw [← map_conj_eq_self (Subgroup.mul_mem _ hy1 hg1)]
     exact Subgroup.map_mono h12
   have hU3 : U ≤ U₃ := by
-    rw [← map_conj_eq_of_mem_normalizer (Subgroup.mul_mem _ hy3 hg3)]
+    rw [← map_conj_eq_self (Subgroup.mul_mem _ hy3 hg3)]
     exact Subgroup.map_mono h23
   have hidx : U₁.relIndex U = 2 ^ n := by
-    rw [← map_conj_eq_of_mem_normalizer (Subgroup.mul_mem _ hy1 hg1),
+    rw [← map_conj_eq_self (Subgroup.mul_mem _ hy1 hg1),
       Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj (y⁻¹ * g)).toMonoidHom) _ _
         (MulAut.conj _).injective]
     have e1 := IsVi.relIndex_eq hU₁
@@ -82,7 +86,7 @@ theorem exists_conj_of_mem_normalizer (hF : NatFacts) (hD : FactDeltaSp4) (hD' :
     intro t ht
     rw [mem_normalizer_map_conj]
     have hR' : y * t * y⁻¹ ∈ R := (hyR _).mpr (by simpa [mul_assoc] using ht)
-    rw [mem_map_conj] at hR'
+    rw [mem_conj_map] at hR'
     have hs : g⁻¹ * (y * t * y⁻¹) * g ∈ Subgroup.normalizer (U₂ : Set G) :=
       IsVi.le_normalizer hU₂ (Subgroup.mem_inf.mp hR').1
     convert hs using 1
@@ -91,7 +95,7 @@ theorem exists_conj_of_mem_normalizer (hF : NatFacts) (hD : FactDeltaSp4) (hD' :
   refine ⟨y, hy, ?_⟩
   have e : U.map (MulAut.conj y).toMonoidHom = U₂.map (MulAut.conj g).toMonoidHom := by
     simp only [U]
-    rw [map_conj_mul, show y * (y⁻¹ * g) = g by group]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, show y * (y⁻¹ * g) = g by group]
   rw [← e, heq]
 
 theorem stmt11_1_4_of (h331 : Stmt3_3_1) (hF : NatFacts) (h1102 : Stmt11_0_2)
@@ -122,14 +126,14 @@ theorem stmt11_1_4_of (h331 : Stmt3_3_1) (hF : NatFacts) (h1102 : Stmt11_0_2)
     intro g hg
     obtain ⟨hg3, -, hgc⟩ := hg
     refine mem_normalizer_L_of_perm h1113 hD hD' h1102 h hk hV₁ hV₂ hV₃ fun x hx => ⟨x, hx, ?_⟩
-    apply map_conj_eq_of_mem_normalizer
+    apply map_conj_eq_self
     refine mem_normalizer_of_map_le ?_
     rintro _ ⟨u, hu, rfl⟩
     have hu3 : u ∈ V₃ := by
-      rw [← map_conj_eq_of_mem_normalizer (hL1N3 hx)]
+      rw [← map_conj_eq_self (hL1N3 hx)]
       exact Subgroup.map_mono h23 hu
     have h1 : V₁ ≤ V₂.map (MulAut.conj x).toMonoidHom := by
-      rw [← map_conj_eq_of_mem_normalizer (hL1N1 hx)]
+      rw [← map_conj_eq_self (hL1N1 hx)]
       exact Subgroup.map_mono h12
     have e : (MulAut.conj g).toMonoidHom u = (g * u * g⁻¹ * u⁻¹) * u := by
       simp [mul_assoc]
@@ -141,7 +145,7 @@ theorem stmt11_1_4_of (h331 : Stmt3_3_1) (hF : NatFacts) (h1102 : Stmt11_0_2)
     have hpc : (pCoreOf 2 (LOf L V₁)).map (MulAut.conj g).toMonoidHom = pCoreOf 2 (LOf L V₁) := by
       have := Ch10.SecA.pCoreOf_conjugate (LOf L V₁) g⁻¹
       simp only [CFSG.conjugate, inv_inv] at this
-      rw [← this, map_conj_eq_of_mem_normalizer hgL]
+      rw [← this, map_conj_eq_self hgL]
     have hO : g ∈ Subgroup.normalizer (pCoreOf 2 (LOf L V₁) : Set G) :=
       mem_normalizer_of_map_le (le_of_eq hpc)
     have hg1 : g ∈ Subgroup.normalizer (V₁ : Set G) := by
@@ -165,8 +169,8 @@ theorem stmt11_1_4_of (h331 : Stmt3_3_1) (hF : NatFacts) (h1102 : Stmt11_0_2)
     refine mem_normalizer_L_of_perm h1113 hD hD' h1102 h hk hV₁ hV₂ hV₃ fun x hx =>
       ⟨g * x * g⁻¹ * y, Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp hgL x).mp hx) hy,
         ?_⟩
-    rw [map_conj_mul, show g * x = (g * x * g⁻¹) * g by group, ← map_conj_mul, hgy,
-      map_conj_mul]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, show g * x = (g * x * g⁻¹) * g by group, ← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, hgy,
+      LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
     simp only [mul_inv_cancel_right]
 
 end CFSG.Quasithin.Vol2.Ch11.SecA

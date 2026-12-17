@@ -18,12 +18,6 @@ namespace CFSG.RankThree.PartOne.N143.T2
 open CFSG CFSG.Assembly CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (localRank projSU)
 
-theorem nativeM22_card_eq : Nat.card Blueprint.NativeSporadic.M22 = 443520 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M22.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M22.toNative_surjective).trans hle)
-    CFSG.Sporadic.Bridge.M22.le_card_native
-
 theorem pRank_three_le_two_A6 :
     CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin 6))) ≤ 2 :=
   (CFSG.Quasithin.H13.A7.section_rank_alternating_odd_prime_rank.2.1).le
@@ -39,7 +33,7 @@ theorem pRank_three_le_two_M22 :
   have hP : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hP
   have hdvd : Nat.card E ∣ 443520 := by
-    rw [← nativeM22_card_eq]
+    rw [← KFacts.KS14.card_nativeM22]
     exact Subgroup.card_subgroup_dvd_card E
   have hj2 : j ≤ 2 := by
     by_contra hc

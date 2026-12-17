@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Fischer.Classification.PartIII.U.MinusFive
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -43,10 +45,6 @@ theorem diagF3_single {n : ℕ} (δ : ZMod 3) (i j : Fin n) :
       · subst hk; simp [hij]
       · simp [hk]
 
-theorem sq_eq_one_of_ne_zero {a : ZMod 3} (ha : a ≠ 0) : a ^ 2 = 1 := by
-  rw [sq]
-  exact mul_self_of_ne_zero ha
-
 theorem exists_isometry_restrict_diagF3 {n : ℕ} (hn : 1 ≤ n) {δ : ZMod 3} (hδ : δ ≠ 0)
     {v : Fin (n + 1) → ZMod 3} (hv : diagF3 (n + 1) δ v v = 1)
     {f' : LinearMap.BilinForm (ZMod 3) (Fin n → ZMod 3)} (hf' : IsF3Form f')
@@ -80,7 +78,7 @@ theorem exists_isometry_restrict_diagF3 {n : ℕ} (hn : 1 ≤ n) {δ : ZMod 3} (
   simp only [Fin.cons_succ] at hdet
   rw [prod_diagF3Entry hn, prod_diagF3Entry (by omega)] at hdet
   have hP : (Matrix.of fun i j => B j i).det ≠ 0 := fun h => hδ'0 (by rw [hdet, h]; ring)
-  rw [sq_eq_one_of_ne_zero hP, one_mul] at hdet
+  rw [StandardType.GGQ2Frame.PlaneRaw.pcg_sq_pow hP, one_mul] at hdet
   exact ⟨e', fun x y => by rw [he', hdet]⟩
 
 theorem exists_norm_perp_of_dual (hf : IsF3Form f) {k : ℕ} (hk : k + 1 < m)

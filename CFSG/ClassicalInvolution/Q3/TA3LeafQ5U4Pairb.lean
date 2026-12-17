@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U4Pair
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4Nc
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U4T2
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -65,26 +66,26 @@ theorem ker_pairHom :
 theorem isSimpleGroup_range_pairHom :
     IsSimpleGroup ((QuotientGroup.mk' (scal p f K)).comp (pairHom h hP)).range := by
   have : Finite K := h.finite
-  exact L4U4.isSimpleGroup_range_of_ker_eq_center (four_le_card h) _ (ker_pairHom h hP)
+  exact L4U4.isSimpleGroup_range_of_ker_eq_center (SeitzReduction.UnitaryPilot.four_le_card_of_unitaryFieldData h) _ (ker_pairHom h hP)
 
 theorem isPerfect_range_pairHom :
     Group.IsPerfect ((QuotientGroup.mk' (scal p f K)).comp (pairHom h hP)).range := by
   have : Finite K := h.finite
-  exact L4U4.isPerfect_range_of_ker_eq_center (four_le_card h) _ (ker_pairHom h hP)
+  exact L4U4.isPerfect_range_of_ker_eq_center (SeitzReduction.UnitaryPilot.four_le_card_of_unitaryFieldData h) _ (ker_pairHom h hP)
 
 theorem noOddNormal_range_pairHom :
     NoOddNormal ((QuotientGroup.mk' (scal p f K)).comp (pairHom h hP)).range := by
   have : Finite K := h.finite
   have := isSimpleGroup_range_pairHom h hP
   have := isPerfect_range_pairHom h hP
-  exact noOddNormal_of_isSimpleGroup Q5L4.exists_ne_comm_of_perfect
+  exact noOddNormal_of_isSimpleGroup exists_mul_ne_of_isPerfect
 
 include h in
 theorem isBD_cP_of_comm_pair (hp2 : p ≠ 2) {X : unitarySU p f K 4} {l : K} (hl0 : l ≠ 0)
     (hX : cP P X = X1 l) {c : unitarySU p f K 4} (hc : c * X = X * c) : IsBD (cP P c) := by
   have hm := congrArg (cP P) hc
   rw [cP_mul, cP_mul, hX] at hm
-  exact isBD_of_comm_X1 (two_ne_zero_of_odd h hp2) hl0 hm
+  exact isBD_of_comm_X1 (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) hl0 hm
 
 include h in
 @[expose] noncomputable def ulHomPair (hp2 : p ≠ 2) {X : unitarySU p f K 4} {l : K}

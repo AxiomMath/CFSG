@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -11,10 +13,6 @@ section DihedralHom
 
 variable {G : Type*} [Group G]
 
-theorem t2H_dih_pow_val_add {c : G} {n : ℕ} [NeZero n] (hc : c ^ n = 1) (i j : ZMod n) :
-    c ^ (i + j).val = c ^ i.val * c ^ j.val := by
-  rw [ZMod.val_add, ← pow_add, ← pow_eq_pow_mod _ hc]
-
 theorem t2H_dih_pow_val_zero {c : G} {n : ℕ} [NeZero n] : c ^ (0 : ZMod n).val = 1 := by
   rw [ZMod.val_zero, pow_zero]
 
@@ -22,17 +20,6 @@ theorem t2H_dih_pow_val_neg {c : G} {n : ℕ} [NeZero n] (hc : c ^ n = 1) (i : Z
     c ^ (-i).val = (c ^ i.val)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
   rw [← t2H_dih_pow_val_add hc, neg_add_cancel, t2H_dih_pow_val_zero]
-
-theorem t2H_dih_pow_val_sub {c : G} {n : ℕ} [NeZero n] (hc : c ^ n = 1) (i j : ZMod n) :
-    c ^ (j - i).val = c ^ (-i).val * c ^ j.val := by
-  rw [← t2H_dih_pow_val_add hc, neg_add_eq_sub]
-
-theorem t2H_dih_conj_pow {c y : G} (hy : y * y = 1) (hyc : y * c * y = c⁻¹) (k : ℕ) :
-    y * c ^ k * y = (c ^ k)⁻¹ := by
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h : (y * c * y⁻¹) ^ k = y * c ^ k * y⁻¹ := conj_pow
-  rw [hyi, hyc, inv_pow] at h
-  exact h.symm
 
 @[expose] def t2H_dihHom {n : ℕ} [NeZero n] {c y : G} (hc : c ^ n = 1) (hy : y * y = 1)
     (hyc : y * c * y = c⁻¹) : DihedralGroup n →* G where
@@ -48,7 +35,7 @@ theorem t2H_dih_conj_pow {c y : G} (hy : y * y = 1) (hyc : y * c * y = c⁻¹) (
       rw [t2H_dih_pow_val_neg hc]
       calc c ^ i.val * y = y * (y * c ^ i.val * y) := by
             rw [← mul_assoc, ← mul_assoc, hy, one_mul]
-        _ = y * (c ^ i.val)⁻¹ := by rw [t2H_dih_conj_pow hy hyc]
+        _ = y * (c ^ i.val)⁻¹ := by rw [dihedral_t_pow hy hyc]
     rintro (i | i) (j | j)
     · simp only [DihedralGroup.r_mul_r]
       exact t2H_dih_pow_val_add hc i j
@@ -60,7 +47,7 @@ theorem t2H_dih_conj_pow {c y : G} (hy : y * y = 1) (hyc : y * c * y = c⁻¹) (
       rw [t2H_dih_pow_val_add hc, mul_assoc]
     · simp only [DihedralGroup.sr_mul_sr]
       show c ^ (j - i).val = y * c ^ i.val * (y * c ^ j.val)
-      rw [t2H_dih_pow_val_sub hc, t2H_dih_pow_val_neg hc, ← mul_assoc, t2H_dih_conj_pow hy hyc]
+      rw [t2H_dih_pow_val_sub hc, t2H_dih_pow_val_neg hc, ← mul_assoc, dihedral_t_pow hy hyc]
 
 theorem t2H_dihHom_r {n : ℕ} [NeZero n] {c y : G} (hc : c ^ n = 1) (hy : y * y = 1)
     (hyc : y * c * y = c⁻¹) (i : ZMod n) :

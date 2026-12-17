@@ -154,7 +154,7 @@ theorem lemma1445Two_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   set K := oTwoUpper H with hKdef
   have hKH : K ≤ H := oTwoUpper_le H
   have hTS := h.isSylowTwoOf_l32nH hV
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTS
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTS
   refine ⟨imageOTwoQuot H K, ?_, hKel, hK9, ?_⟩
   ·
     have hKn : (K.subgroupOf H).Normal :=
@@ -184,7 +184,7 @@ theorem lemma1445Two_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
       exact ⟨_, hy1, rfl⟩
     · exact fun x hx => ⟨hQT hx.2, hx.1⟩
   have hTN : T ≤ Subgroup.normalizer (K : Set G) := hTS.1.trans (le_normalizer_oTwoUpper H)
-  have hprod := L32NSet14.card_sup_mul_card_inf hTN
+  have hprod := L32A.TJ1.card_sup_mul_card_inf hTN
   have hsup : T ⊔ K = H := by rw [sup_comm, ← hHKT]
   rw [hsup, hTK, hT64] at hprod
   have hKcard := card_eq_card_imageOTwoQuot_mul H K hKH

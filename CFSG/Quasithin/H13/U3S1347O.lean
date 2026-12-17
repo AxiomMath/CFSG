@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.U3S1347N
 public import CFSG.Quasithin.H13.U3S1347E
 public import CFSG.Quasithin.H13.U3S1347M
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -21,11 +24,11 @@ theorem s1347_Z_eq {H₁ H₂ : Subgroup G}
   intro z hz
   rw [← hsup] at hz
   have hn : cZ T H₂ ≤ normalizer (cZ T H₁ : Set G) :=
-    Vol2.Ch11.SecC.le_normalizer_of_commute fun a ha b hb =>
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb =>
       s1347_Z_comm (mem_inf.1 ha).1 (mem_inf.1 hb).1
-  obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hn hz
-  rcases eq_one_or_eq_of_card_two hc₁ hu hu1 ha with rfl | rfl <;>
-    rcases eq_one_or_eq_of_card_two hc₂ hv hv1 hb with rfl | rfl
+  obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hn hz
+  rcases Goldschmidt.eq_one_or_eq_of_card_eq_two hc₁ hu hu1 ha with rfl | rfl <;>
+    rcases Goldschmidt.eq_one_or_eq_of_card_eq_two hc₂ hv hv1 hb with rfl | rfl
   · left; rw [mul_one]
   · right; right; left; rw [one_mul]
   · right; left; rw [mul_one]
@@ -92,7 +95,7 @@ theorem s1347_concl_ii (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
   have hJ : thompsonJ T ≤ pCoreOf 2 (H₁ ⊔ H₂) := by
     rw [← s1347_T_inf_centralizer S h hH₀]
     exact iSup₂_le fun A hA => le_inf hA.1 (hmod.2 A hA)
-  have hJeq := B6.thompsonJ_eq_of_le hJ (pCoreOf_two_le_of_isSylowTwoOf hsyl₀)
+  have hJeq := GammaExtra.thompsonJ_eq_of_le hJ (F53Push.pCoreOf_le_of_sylow hsyl₀)
   have hJN : H₁ ⊔ H₂ ≤ normalizer (thompsonJ T : Set G) := by
     rw [← hJeq]
     exact (le_normalizer_pCoreOf 2 (H₁ ⊔ H₂)).trans (normalizer_le_normalizer_thompsonJ _)

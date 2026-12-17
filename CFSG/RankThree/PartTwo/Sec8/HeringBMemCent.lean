@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.HeringBMemWt3
 public import CFSG.RankThree.PartTwo.Sec8.HeringBMemWt12
 public import CFSG.RankThree.PartTwo.Sec8.HeringBMemA9
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem cent_model {E Q : Subgroup H6} {v z : H6}
   have hcinj : Function.Injective c := (MulAut.conj x⁻¹).injective
   have hcxy : ∀ y, c y = x⁻¹ * y * x := fun y => by simp [hc]
   have hEA : E.map c = baseA zH :=
-    eq_baseA_of_le_wreathW hf h81 hx (Item812Res5.isElemAbelian_map_hom c hE)
+    eq_baseA_of_le_wreathW hf h81 hx (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map c hE)
       (by rw [Subgroup.card_map_of_injective hcinj, hE27])
   have hvA : c v ∈ baseA zH := hEA ▸ ⟨v, hv, rfl⟩
   obtain ⟨w, hw⟩ := (mem_baseA_iff hf).mp hvA
@@ -108,7 +109,7 @@ theorem kF812U3Cent_holds : KF812U3Cent := by
         (Subgroup.normalizer (K : Set M)).map f := fun K =>
       (Subgroup.map_equiv_normalizer_eq K e').symm
     have hEa : CFSG.Assembly.IsElemAbelian 3 (E.map f) :=
-      Item812Res5.isElemAbelian_map_hom f hE
+      HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map f hE
     have hQv' : Q.map f ≤ Subgroup.centralizer ({f v} : Set H6) := by
       rintro _ ⟨q, hq, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]

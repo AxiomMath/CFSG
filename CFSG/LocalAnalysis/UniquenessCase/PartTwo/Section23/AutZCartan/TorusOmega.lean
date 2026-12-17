@@ -11,14 +11,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -37,6 +34,9 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinear
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -64,7 +64,7 @@ theorem lineTorus_omegaPlus [Finite K] [CharP K 2] (m : ℕ) [NeZero m] :
     LineTorus (StatedOmega (StatedQuadPlus m K)) (Pi.single (Sum.inl 0) 1) := by
   intro c
   have hodd : Odd (Nat.card K - 1) :=
-    CFSG.RankThree.GF2n.Stroth80.Sec715Torus.odd_card_sub_one_of_charTwo
+    CFSG.odd_card_sub_one
   let t : Fin m → Kˣ := Pi.mulSingle 0 c
   let d : Fin m ⊕ Fin m → Kˣ := torusEntPlus m K t
   have ht : ∀ j, t j ^ (Nat.card K - 1) = 1 := by
@@ -104,7 +104,7 @@ theorem lineTorus_omegaMinus [Finite K] [CharP K 2] {m : ℕ} (hm : 2 ≤ m) (b 
       (Pi.single (Sum.inl ⟨0, by omega⟩) 1) := by
   intro c'
   have hodd : Odd (Nat.card K - 1) :=
-    CFSG.RankThree.GF2n.Stroth80.Sec715Torus.odd_card_sub_one_of_charTwo
+    CFSG.odd_card_sub_one
   let d : Fin (m - 1) → Kˣ := Pi.mulSingle (⟨0, by omega⟩ : Fin (m - 1)) c'
   have hd : ∀ j, d j ^ (Nat.card K - 1) = 1 := by
     simpa [d] using

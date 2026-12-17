@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -8,17 +9,9 @@ namespace CFSG.Quasithin.H13.GM22
 
 open Equiv
 
-theorem perm5_isSwap_of_odd_involution {σ : Perm (Fin 5)} (h2 : σ * σ = 1)
-    (hs : Perm.sign σ = -1) : σ.IsSwap := by
-  have key : ∀ σ : Perm (Fin 5), σ * σ = 1 → Perm.sign σ = -1 →
-      ∃ x y : Fin 5, x ≠ y ∧ σ = swap x y := by
-    decide +kernel
-  obtain ⟨x, y, hxy, h⟩ := key σ h2 hs
-  exact ⟨x, y, hxy, h⟩
-
 theorem perm5_normal_eq_top (K : Subgroup (Perm (Fin 5))) [K.Normal] {τ : Perm (Fin 5)}
     (hτ : τ ∈ K) (h2 : τ * τ = 1) (hs : Perm.sign τ = -1) : K = ⊤ := by
-  obtain ⟨x, y, hxy, rfl⟩ := perm5_isSwap_of_odd_involution h2 hs
+  obtain ⟨x, y, hxy, rfl⟩ := isSwap_of_mul_self_of_sign h2 hs
   rw [eq_top_iff, ← Perm.closure_isSwap, Subgroup.closure_le]
   rintro σ ⟨a, b, hab, rfl⟩
   obtain ⟨c, hc⟩ := isConj_iff.mp (Perm.isConj_swap hxy hab)

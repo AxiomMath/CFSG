@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKB1
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts15c
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -125,12 +127,12 @@ theorem factPointTorusSL3_holds : Ch11.SecA.FactPointTorusSL3 := by
       rwa [hhB, ginv_f_rho hf g B w₀, hgw₀] at h1
     set l := ((B : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0]) 0 with hl
     have hBl : (B : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] = ![l, 0, 0] :=
-      vec3_eq (by simp [hl]) (by simp [hBe.1]) (by simp [hBe.2])
+      vec3_ext (by simp [hl]) (by simp [hBe.1]) (by simp [hBe.2])
     have hl0 : l ≠ 0 := by
       intro h0
       have h1 : (B : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] = 0 := by
         rw [hBl, h0]
-        exact vec3_eq (by simp) (by simp) (by simp)
+        exact vec3_ext (by simp) (by simp) (by simp)
       have h2 := ginv_g_mulVec B ![1, 0, 0]
       rw [h1, Matrix.mulVec_zero] at h2
       simpa using congrFun h2 0
@@ -139,9 +141,9 @@ theorem factPointTorusSL3_holds : Ch11.SecA.FactPointTorusSL3 := by
     · have e1 : ((dSL3 (ζ ^ k)⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) :
           Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] = l⁻¹ • ![1, 0, 0] := by
         rw [dSL3_mulVec, hk]
-        exact vec3_eq (by simp) (by simp) (by simp)
+        exact vec3_ext (by simp) (by simp) (by simp)
       rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, e1, Matrix.mulVec_smul, hBl]
-      exact vec3_eq (by simp [hl0]) (by simp) (by simp)
+      exact vec3_ext (by simp [hl0]) (by simp) (by simp)
     · rw [hhB, hdpow k, ← dSL3_inv, ← Subgroup.coe_inv, ← Subgroup.coe_mul, ← map_inv,
         ← map_mul]
       congr 2
@@ -165,12 +167,12 @@ theorem factPointTorusSL3_holds : Ch11.SecA.FactPointTorusSL3 := by
         v ∉ Z → ∃ s : K, s ≠ 0 ∧ ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) :
           Matrix (Fin 3) (Fin 3) K) *ᵥ f v = ![s, 0, 0] := by
       intro v h1 h2 hvZ
-      refine ⟨_, ?_, vec3_eq rfl (by simpa using h1) (by simpa using h2)⟩
+      refine ⟨_, ?_, vec3_ext rfl (by simpa using h1) (by simpa using h2)⟩
       intro h0
       apply hvZ
       rw [← hf.ker]
       have h3 : ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
-          f v = 0 := vec3_eq (by rw [Pi.zero_apply]; exact h0) (by simpa using h1)
+          f v = 0 := vec3_ext (by rw [Pi.zero_apply]; exact h0) (by simpa using h1)
             (by simpa using h2)
       have h4 := congrArg (fun x => (g : Matrix (Fin 3) (Fin 3) K) *ᵥ x) h3
       simpa only [g_ginv_mulVec, Matrix.mulVec_zero] using h4
@@ -182,7 +184,7 @@ theorem factPointTorusSL3_holds : Ch11.SecA.FactPointTorusSL3 := by
         f ((((rho3 π (g * dSL3 ζ * g⁻¹) : ↥H) : MulAut W) ^ k) u) =
         ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ f w := by
       rw [hdpow k, ginv_f_rho hf g _ u, hsu, htw, dSL3_mulVec, hk]
-      exact vec3_eq (by simp [hs0]) (by simp) (by simp)
+      exact vec3_ext (by simp [hs0]) (by simp) (by simp)
     have h2 := congrArg (fun x => (g : Matrix (Fin 3) (Fin 3) K) *ᵥ x) h1
     simpa only [g_ginv_mulVec] using h2
 

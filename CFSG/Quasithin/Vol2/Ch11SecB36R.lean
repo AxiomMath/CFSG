@@ -133,7 +133,7 @@ theorem lt_rParam_VM (hFV : FactsVM) (h612 : ASInputs.AS_E_6_12) (h331 : Stmt3_3
     rw [hUm', hzm] at hadd
     have h0 : E3.mQuot (W ⊓ Subgroup.centralizer ({z} : Set G)) U = 0 := by omega
     exact (E3.mQuot_eq_zero_iff
-      ((B2F.isPGroup_of_isElemAbelian hfl.elemW).to_le inf_le_left) hUz).mp h0
+      ((G92.isPGroup_two_of_elem hfl.elemW).to_le inf_le_left) hUz).mp h0
   obtain ⟨l, hl, hlU⟩ := hFV.rootInv G L V W ⊤ T V₁ V₂ n hfl z ⟨Subgroup.mem_top _, hzN⟩
     hz2 hzC hzm
   have hlM : l ∈ M := Subgroup.le_normalizer hl

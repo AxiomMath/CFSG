@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2Cen
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2Inst
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2YThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -52,7 +54,7 @@ theorem three_data (hsh : G2Shape z S r₁ 3 L₁ L₂) :
     · intro x hx
       obtain ⟨k, hk⟩ := hx
       have hxL : (x : CentralizerBar z) ∈ L₁ ⊔ L₂ := by rw [hsup]; exact x.2
-      obtain ⟨a, ha, b, hb, hab⟩ := L26.exists_mul_of_mem_sup_of_commute hcomm hxL
+      obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hxL
       have hk' : ((x : CentralizerBar z)) ^ (2 ^ k) = 1 := by
         have := congrArg Subtype.val hk
         simpa using this

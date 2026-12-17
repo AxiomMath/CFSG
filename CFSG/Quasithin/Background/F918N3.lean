@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1417Blocks
 public import CFSG.Quasithin.Background.F918N1
 public import CFSG.Quasithin.Background.F918N2
 public import CFSG.Quasithin.Background.F918N4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,24 +15,7 @@ open scoped Matrix commutatorElement
 
 section Generic
 
-private theorem n3_commutator_central {G : Type*} [Group G] {H : Subgroup G} {z a b : G}
-    (hz : ∀ y ∈ H, z * y = y * z) (ha : a ∈ H) (hb : b ∈ H) : ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have h1 := hz (a * b * a⁻¹) (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha))
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * b * (z * a)⁻¹ * b⁻¹ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * z * z⁻¹ * b⁻¹ := by rw [h1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 variable {W : Type} [CommGroup W]
-
-private theorem n3_mem_stabSub_of_map_eq {U : Subgroup W} {g : MulAut W}
-    (h : U.map g.toMonoidHom = U) : g ∈ stabSub U :=
-  CFSG.Quasithin.S1417.mem_stabSub_of_map_eq h
-
-private theorem n3_mem_stabSub_sup {A B : Subgroup W} {g : MulAut W} (hA : g ∈ stabSub A)
-    (hB : g ∈ stabSub B) : g ∈ stabSub (A ⊔ B) := by
-  apply n3_mem_stabSub_of_map_eq
-  rw [Subgroup.map_sup, map_eq_of_mem_stabSub hA, map_eq_of_mem_stabSub hB]
 
 private theorem n3_map_le_of_le_sup {X : Subgroup (MulAut W)} {V C : Subgroup W}
     (hcomm : commSub V X = V) (hCf : C ≤ fixV X) {t : MulAut W}
@@ -125,7 +109,7 @@ private theorem n3_mem_stab_sec_of {VT C V : Subgroup W} (hCV : C ≤ VT) (g : s
   induction q using QuotientGroup.induction_on with
   | H u =>
     rw [quotHom_mk, n3_mk_mem_sec35Img hCV, n3_mk_mem_sec35Img hCV]
-    exact n3_mem_stabSub_sup hgV hgC u
+    exact H13.L8211.sup_mem_stabSub hgV hgC u
 
 private theorem n3_map_le_sup_of_mem_stab {VT C V : Subgroup W} (hCV : C ≤ VT) (hVT : V ≤ VT)
     (g : stabSub VT) (hg : resHom VT g ∈ stabSub (C.subgroupOf VT))
@@ -181,11 +165,6 @@ private theorem n3_L_le_Mp (hD : D3Std M Mp T L V) : L ≤ Mp := by
   rw [hD.hyp.Mp_eq]
   exact le_conjClosure L T
 
-private theorem n3_T_le_normalizer (hD : D3Std M Mp T L V) :
-    T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-  rw [hD.hyp.Mp_eq]
-  exact le_normalizer_conjClosure L T
-
 private theorem n3_dict (hD : D3Std M Mp T L V) (g : stabSub (orbSup T V))
     (hgT : (g : MulAut W) ∈ T)
     (hg : resHom (orbSup T V) g ∈ stabSub ((orbSup T V ⊓ fixV Mp).subgroupOf (orbSup T V))) :
@@ -196,11 +175,11 @@ private theorem n3_dict (hD : D3Std M Mp T L V) (g : stabSub (orbSup T V))
   · intro h
     have hle := n3_map_le_sup_of_mem_stab inf_le_left (le_orbSup T V) g hg h
     have hcomm : commSub V Mp = V := (mem_irrPlus_top_iff.mp hD.hyp.irr).2.1
-    have hle' := n3_map_le_of_le_sup hcomm inf_le_right (n3_T_le_normalizer hD hgT) hle
+    have hle' := n3_map_le_of_le_sup hcomm inf_le_right (n2_hTX hD hgT) hle
     have heq : V.map (g : MulAut W).toMonoidHom = V :=
       Subgroup.eq_of_le_of_card_ge hle'
         (Subgroup.card_map_of_injective (g : MulAut W).injective).ge
-    exact n3_mem_stabSub_of_map_eq heq
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16e_twoO_mem_stabSub heq
   · intro hgV
     exact n3_mem_stab_sec_of inf_le_left g hg hgV
       ((le_sup_right.trans ((n1_sup_le_stabSub_sec hD.hyp).trans inf_le_right)) hgT)

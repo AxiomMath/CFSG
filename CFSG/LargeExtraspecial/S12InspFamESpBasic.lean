@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -11,35 +13,8 @@ namespace CFSG.LargeExtraspecial.S12InspSp
 
 open CFSG.Open CFSG.Fischer.Classification Matrix LinearMap.BilinForm
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem add_self_zmod2 (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-theorem eq_of_add_eq_zero_zmod2 {a c : ZMod 2} (h : a + c = 0) : a = c := by
-  revert a c
-  decide
-
-theorem add_self_vec {ι : Type} (z : ι → ZMod 2) : z + z = 0 := by
-  funext i
-  exact add_self_zmod2 (z i)
-
-theorem eq_of_add_eq_zero_vec {ι : Type} {x z : ι → ZMod 2} (h : x + z = 0) : x = z := by
-  calc x = x + (z + z) := by rw [add_self_vec, add_zero]
-    _ = (x + z) + z := by rw [add_assoc]
-    _ = z := by rw [h, zero_add]
-
 theorem add_add_self_left {ι : Type} (x z : ι → ZMod 2) : x + z + x = z := by
-  rw [add_comm x z, add_assoc, add_self_vec, add_zero]
-
-theorem b_symm {ι : Type} {b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)}
-    (halt : ∀ x, b x x = 0) (x y : ι → ZMod 2) : b x y = b y x := by
-  have h := halt (x + y)
-  rw [add_left, add_right, add_right, halt x, halt y, zero_add, add_zero] at h
-  exact eq_of_add_eq_zero_zmod2 h
+  rw [add_comm x z, add_assoc, add_self_pi, add_zero]
 
 theorem exists_b_eq_one {ι : Type} {b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) {v : ι → ZMod 2}
@@ -49,7 +24,7 @@ theorem exists_b_eq_one {ι : Type} {b : LinearMap.BilinForm (ZMod 2) (ι → ZM
   apply hv
   refine hnd v fun y => ?_
   rw [b_symm halt]
-  exact (zmod_two_cases _).resolve_right (h y)
+  exact (zmod2_cases _).resolve_right (h y)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)}
 
@@ -100,10 +75,10 @@ section Transvection
 variable (halt : ∀ x, b x x = 0)
 
 @[expose] noncomputable def tr (w : ι → ZMod 2) : SpG b :=
-  ⟨sympTransvectionGL b halt w, sympTransvectionGL_mem_fischerMatrixGroup w⟩
+  ⟨sympTransvectionGL b halt w, Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup_aux w⟩
 
 theorem act_tr (w x : ι → ZMod 2) : act (tr halt w) x = x + b x w • w :=
-  sympTransvectionGL_mulVec w x
+  Fischer.Classification.sympTransvectionGL_mulVec_aux w x
 
 end Transvection
 
@@ -124,7 +99,7 @@ variable (b) in
     obtain ⟨c, hc⟩ := hg (act g⁻¹ y) (by rw [b_act_left hv', hy])
     rw [act_act_inv] at hc
     refine ⟨c, ?_⟩
-    calc act g⁻¹ y = act g⁻¹ y + c • v + c • v := by rw [add_assoc, add_self_vec, add_zero]
+    calc act g⁻¹ y = act g⁻¹ y + c • v + c • v := by rw [add_assoc, add_self_pi, add_zero]
       _ = y + c • v := by rw [← hc]
 
 theorem mem_rad {v : ι → ZMod 2} {g : SpG b} :
@@ -143,7 +118,7 @@ theorem act_eq_of_mem_centralizer {c : SpG b} (hc : c ∈ Subgroup.centralizer {
   have e := congrArg (fun g => act g y₀) (Subgroup.mem_centralizer_singleton_iff.1 hc)
   simp only [act_mul, ht, hy₀, one_smul, act_add] at e
   have e' : act c v = b (act c y₀) v • v := add_left_cancel e
-  rcases zmod_two_cases (b (act c y₀) v) with h0 | h1
+  rcases zmod2_cases (b (act c y₀) v) with h0 | h1
   · exfalso
     apply hv
     rw [h0, zero_smul] at e'

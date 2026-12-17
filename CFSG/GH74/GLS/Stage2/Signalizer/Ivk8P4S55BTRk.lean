@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTStmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenAct
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55EL3Hbar
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem false_of_rankCellK (hInv : InvSec) {F : (Y : Type) → [Group Y] → Pro
   have hs : IsSimpleGroup (↥J ⧸ center ↥J) := hJ.1.2.1
   obtain ⟨hbad, hrank⟩ := hR (↥J ⧸ center ↥J) hs hF
   obtain ⟨hJn, hJC, -⟩ := EL3.hbarComp_of_bad hInv h.ctx H hJ hbad
-  have hZ : center ↥J = ⊥ := EL3.center_eq_bot_of_centralizer_eq_bot hJC
+  have hZ : center ↥J = ⊥ := kdSporC_center_eq_bot hJC
   set E : Subgroup (HBar H) := barIn H (E16 z t Q₁) with hE
   have hEel := barIn_E16_elem h hd
   have hinj := actYHom_injective hJC hZ

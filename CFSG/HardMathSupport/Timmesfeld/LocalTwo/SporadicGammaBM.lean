@@ -17,7 +17,7 @@ theorem sporadicTwoPairHolds_B_seven_of_oPrime
   refine sporadicTwoPairHolds_of_gamma hB Nat.prime_seven sporGammaOneAt_B_seven ?_ ?_ hO
   · intro S _ _ _ ⟨e⟩
     exact innerAut_eq_top_of_mulEquiv e
-      (innerAut_eq_top_of_allInner CFSG.RankThree.PartOne.SPOR.allInner_B)
+      (SporadicBalance.innerAut_eq_top_of_forall CFSG.RankThree.PartOne.SPOR.allInner_B)
   · rw [hBM.1]
     norm_num
 

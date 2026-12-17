@@ -1,10 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Elts
-public import CFSG.RankThree.PartTwo.Sec21.FF81F4Inv
-public import CFSG.RankThree.PartTwo.Sec21.FF81F4CenCard
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Easy
 public import Certificates.Kernel.F4Syl3.Pres
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import Certificates.Certificate799601
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,11 +25,11 @@ section L3
 
 
 theorem card_cen_tE : Nat.card (Subgroup.centralizer ({tE} : Set F42C)) = cenRoot :=
-  card_cen_tE_cert
+  CFSG.KC.F4Inv.card_cen_tE'
 
 theorem card_cen_of_long (k : Fin 12) :
     Nat.card (Subgroup.centralizer ({f4Rep (ZMod 2) [f4PairLong k]} : Set F42C)) = cenRoot :=
-  (card_cen_isConj (long_conj_tE k)).symm.trans card_cen_tE
+  (natCard_centralizer_eq_of_isConj (CFSG.KC.F4Inv.long_conj k)).symm.trans card_cen_tE
 
 theorem pos_cases : ∀ i : Fin 24, ∃ k : Fin 12, 24 + (i : ℕ) = f4PairLong k ∨
     24 + (i : ℕ) = f4PairShort k := by decide
@@ -47,14 +48,8 @@ theorem card_cen_rootElt (i : Fin 24) :
       rw [hk]
     have hr := h24.trans hphi.symm
     rw [hr]
-    exact (card_cen_aut (f4DescPhi (ZMod 2)) _).trans (card_cen_of_long k)
+    exact (card_centralizer_mulAut (f4DescPhi (ZMod 2)) _).trans (card_cen_of_long k)
 
-
-theorem card_center_congr {A B : Type*} [Group A] [Group B] (φ : A ≃* B) :
-    Nat.card (Subgroup.center B) = Nat.card (Subgroup.center A) := by
-  have h := Subgroup.map_center_eq φ
-  rw [← h]
-  exact Subgroup.card_map_of_injective (f := (φ : A →* B)) φ.injective
 
 theorem orderOf_rootElt (i : Fin 24) : orderOf (rootElt i) = 2 := by
   have hne : rootElt i ≠ 1 := by
@@ -87,7 +82,7 @@ theorem L3_C {U : Subgroup F42C} (hU : Nat.card ↥U = 2 ^ 24) :
   · have e1 : ↥Q₀ ≃* ↥U :=
       (Subgroup.equivMapOfInjective Q₀ (MulAut.conj k).toMonoidHom (MulAut.conj k).injective).trans
         (MulEquiv.subgroupCongr hk)
-    rw [card_center_congr e1, card_center_Q₀]
+    rw [natCard_center_congr e1, card_center_Q₀]
   · apply le_antisymm
     · intro x hx
       rw [← hk] at hx
@@ -103,7 +98,7 @@ theorem L3_C {U : Subgroup F42C} (hU : Nat.card ↥U = 2 ^ 24) :
         exact ⟨rootElt i, rootElt_mem i, rfl⟩
       · rw [orderOf_injective (MulAut.conj k).toMonoidHom (MulAut.conj k).injective]
         exact orderOf_rootElt i
-      · have h := card_cen_aut (MulAut.conj k) (rootElt i)
+      · have h := card_centralizer_mulAut (MulAut.conj k) (rootElt i)
         rw [card_cen_rootElt] at h
         exact h
     · exact (Subgroup.closure_le U).2 fun u hu => hu.1
@@ -138,7 +133,7 @@ theorem aut_swaps (α : MulAut F42C)
 theorem classes_of_cen {x : F42C} (hx : orderOf x = 2)
     (hcx : Nat.card (Subgroup.centralizer ({x} : Set F42C)) = cenRoot) :
     (∃ c, c * tE * c⁻¹ = x) ∨ (∃ c, c * uE * c⁻¹ = x) :=
-  (conj_tE_or_uE x hx hcx).imp isConj_iff.1 isConj_iff.1
+  (CFSG.KC.F4Inv.classes_of_cen' x hx hcx).imp isConj_iff.1 isConj_iff.1
 
 theorem L1b_C (α : MulAut F42C) (hα : α ∉ (MulAut.conj : F42C →* MulAut F42C).range)
     {u v : F42C} (hu : orderOf u = 2) (hv : orderOf v = 2)

@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Local.TrivialComplementaryCoreMaximalSylow
 import CFSG.FeitThompson.Local.FittingSupportExcludesNormalCore
 import CFSG.FeitThompson.Definitions.AlphaPrimesOfAFiniteGroup
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG.FeitThompson
 

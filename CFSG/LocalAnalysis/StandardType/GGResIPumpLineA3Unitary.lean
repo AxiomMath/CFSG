@@ -230,7 +230,7 @@ theorem exists_four_eigenspace_of_component_twA3
       · exact MulEquiv.apply_symm_apply _ x
   have hcomp : CFSG.Assembly.IsComponentOf (Q.map e.toMonoidHom)
       (fixSubgroup (primeFormConjHom h (idGram K 6) A)) := by
-    have h' := isComponentOf_map_mulEquiv' e hQ
+    have h' := SporadicShape.gk1_isComponentOf_map_mulEquiv e hQ
     rwa [hHmap] at h'
   have hcompOpen : CFSG.Open.IsComponentOf (Q.map e.toMonoidHom)
       (fixSubgroup (primeFormConjHom h (idGram K 6) A)) :=
@@ -302,11 +302,11 @@ theorem exists_four_eigenspace_of_component_twA3
           GL (Fin 6) K)) : Matrix (Fin 6) (Fin 6) K) =
         (t : K) • Matrix.toLin' ((d' : GL (Fin 6) K) :
           Matrix (Fin 6) (Fin 6) K) := by
-      rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.toLin'_mul]
-      have hscalar : Matrix.toLin' (Matrix.scalar (Fin 6) (t : K)) =
+      rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
+      have hscalar : (Matrix.scalar (Fin 6) (t : K)).mulVecLin =
           (t : K) • (LinearMap.id : Module.End K (Fin 6 → K)) := by
         ext v
-        simp [Matrix.toLin'_apply, Matrix.scalar_apply, Matrix.mulVec_diagonal]
+        simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
       rw [hscalar]
       ext v
       simp
@@ -379,7 +379,7 @@ theorem largeEvenLabelAll_twA5_notDvdSCJ (n : ℕ) (hn1 : 1 ≤ n) (hpq : 3 ∣ 
     hJ'perf fJ hfJsurj hfJker
   have hJlab : GGHasLabel (⟨.twA, 3, n⟩ : LargeEvenLabel)
       ((J'.map ψ) ⧸ Subgroup.center (J'.map ψ)) :=
-    ggHasLabel_of_mulEquiv eJ.symm hJ'lab
+    ggTP_hasLabel_of_mulEquiv eJ.symm hJ'lab
   obtain ⟨M, hMgu, hφeq⟩ := TableB.exists_eq_projConj hS hφI
   let δ' : MulAut (PSUg 6 K (2 ^ n)) :=
     TableB.projConj (LargeEvenSUGroup (Fin 6) K (2 ^ n)) ⟨M, hS hMgu⟩

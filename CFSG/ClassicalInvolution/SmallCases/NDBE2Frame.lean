@@ -81,12 +81,6 @@ theorem comm_of_isUniqueInvolution {B : Subgroup X} {w : X}
   · calc w * y = (y * w * y⁻¹) * y := by rw [h1]
       _ = y * w := by group
 
-theorem commutator_eq_self {B : Subgroup X} (h : CFSG.Open.IsQuasisimple ↥B) : ⁅B, B⁆ = B := by
-  have h1 := congrArg (Subgroup.map B.subtype) h.1
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h1
-  exact h1
-
 end Group
 
 end Exotic
@@ -177,7 +171,7 @@ theorem not_mem_trivialOnQuot (C : ExoticCtx p f K z) {N : Subgroup G}
   have hcen := oddQuotMk_centralizes_modOdd_exactCore hw C.X.hc2 hN.2 htq haC hq
   have hU := C.X.isUniqueInvolution_modOdd hN hw
   have e := RouteD.G2D4.eq_of_central_involutions (RouteD.G2D4.g2d4SharedInvolution p) C.hS.odd
-    C.tag₁ (C.D.admissible C.i₁) (C.psi C.i₁) C.psi_injective hNQ (commutator_eq_self hq) haQ
+    C.tag₁ (C.D.admissible C.i₁) (C.psi C.i₁) C.psi_injective hNQ (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq) haQ
     ha2 ha1 hcen hU.mem hU.ne_one (comm_of_isUniqueInvolution hU)
   exact hne e.symm
 

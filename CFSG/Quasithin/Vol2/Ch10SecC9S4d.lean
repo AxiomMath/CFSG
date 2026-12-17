@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC9Ctx
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4b
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +33,7 @@ theorem L_not_le_centralizer (hC : Subgroup.centralizer (VI T L I J w : Set G) �
   intro hL
   apply c.not_le
   have hJN : J ≤ Subgroup.normalizer (Subgroup.centralizer (VI T L I J w : Set G) : Set G) :=
-    fun j hj => mem_normalizer_centralizer' (le_normalizer_VI T L I J w (Subgroup.mem_sup_left hj))
+    fun j hj => mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_VI T L I J w (Subgroup.mem_sup_left hj))
   have hle : conjClosure L J ≤ Subgroup.centralizer (VI T L I J w : Set G) := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨h, hh, l, hl, rfl⟩
@@ -53,12 +56,12 @@ theorem not_thompsonJ_le_centralizer
   have hsimp : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
     SecA.isSimpleGroup_of_not_normal h37 h38 hyp.fsu.simple hyp.fsu.nonabelian hyp.fsu.qtke
       hyp.fsu.faithful hyp.not_normal
-  have hLperf : ⁅L, L⁆ = L := commutator_self_of_local hyp.fsu.faithful.1
+  have hLperf : ⁅L, L⁆ = L := SecA.perfect_L hyp.fsu.faithful.1
   have hNV : ∀ x ∈ J ⊔ Tw, x ∈ Subgroup.normalizer (Subgroup.centralizer (V' : Set G) : Set G) :=
-    fun x hx => mem_normalizer_centralizer' (le_normalizer_VI T L I J w hx)
+    fun x hx => mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_VI T L I J w hx)
   have hLC : L ⊓ Subgroup.centralizer (V' : Set G) ≤ pCoreOf 2 L := by
     rcases le_pCoreOf_or_eq_of_normal hLperf hsimp inf_le_left (fun l hl =>
-      mem_normalizer_inf' (Subgroup.le_normalizer hl) (hNV l (Subgroup.mem_sup_left (c.le hl))))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hl) (hNV l (Subgroup.mem_sup_left (c.le hl))))
       with h | h
     · exact h
     · refine absurd (fun l hl => ?_) (c.L_not_le_centralizer hC)
@@ -84,7 +87,7 @@ theorem not_thompsonJ_le_centralizer
     rw [pow_add, pow_mul, hxm]
   have hLTw : L ⊔ Tw ≤ J ⊔ Tw := sup_le_sup_right c.le _
   have hXn : L ⊔ Tw ≤ Subgroup.normalizer (X : Set G) := fun x hx =>
-    mem_normalizer_inf' (Subgroup.le_normalizer hx) (hNV x (hLTw hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hNV x (hLTw hx))
   have hXO : X ≤ pCoreOf 2 (L ⊔ Tw) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2) inf_le_left hXn hX2
   have hJT : thompsonJ T ≤ Tw := le_inf (B6.thompsonJ_le T) c.claim.2.2.2.2.1
@@ -96,7 +99,7 @@ theorem not_thompsonJ_le_centralizer
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 _)).mpr
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans inf_le_left
-  have hJeq : thompsonJ (pCoreOf 2 (L ⊔ Tw)) = thompsonJ T := B6.thompsonJ_eq_of_le hJP hPT
+  have hJeq : thompsonJ (pCoreOf 2 (L ⊔ Tw)) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJP hPT
   have hLN : L ⊔ Tw ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
     rw [← hJeq]
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans
@@ -117,7 +120,7 @@ theorem not_thompsonJ_le_centralizer
         rw [h, Subgroup.mem_bot] at this
         exact this)
     intro h
-    have hAb : A = ⊥ := le_bot_iff.mp (h ▸ le_thompsonJ_of_isMaxElemAbelian hA)
+    have hAb : A = ⊥ := le_bot_iff.mp (h ▸ CGT.PushingUpLit.T2K.le_thompsonJ' hA)
     rw [hAb, Subgroup.card_bot] at hcard
     omega
   have hNM : Subgroup.normalizer (thompsonJ T : Set G) ≤ fsuM T L := by
@@ -127,12 +130,12 @@ theorem not_thompsonJ_le_centralizer
       (hyp.fsu.sylow.1.to_le (B6.thompsonJ_le T))
   set K := (J ⊔ Tw) ⊓ Subgroup.centralizer (V' : Set G) with hK
   have hKn : J ⊔ Tw ≤ Subgroup.normalizer (K : Set G) := fun x hx =>
-    mem_normalizer_inf' (Subgroup.le_normalizer hx) (hNV x hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hNV x hx)
   have hSylK : IsSylowTwoOf (Tw ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal c.isSylowTwoOf_sup inf_le_left hKn
   have hJK : thompsonJ T ≤ Tw ⊓ K := le_inf hJT (le_inf (hJT.trans le_sup_right) hJ)
   have hJeq2 : thompsonJ (Tw ⊓ K) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le hJK (inf_le_left.trans inf_le_left)
+    GammaExtra.thompsonJ_eq_of_le hJK (inf_le_left.trans inf_le_left)
   apply c.not_le
   intro j hj
   obtain ⟨n, hn, k', hk', rfl⟩ := exists_mul_of_sylow inf_le_left hKn inf_le_right hSylK.2.1

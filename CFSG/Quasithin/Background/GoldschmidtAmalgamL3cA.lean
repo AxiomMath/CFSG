@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Sz
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Weak
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cRot
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,10 +18,6 @@ namespace F6
 namespace GoldAmL3c
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-theorem conj_mem_pCoreOf_left {h : D} (hh : h ∈ A) {q : D} (hq : q ∈ pCoreOf 2 A) :
-    h * q * h⁻¹ ∈ pCoreOf 2 A :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 A hh) q).mp hq
 
 section YFacts
 
@@ -62,7 +59,7 @@ theorem Gen3.conj_ne_of_ne_one {y : D} (hyA : y ∈ A) (hy3 : orderOf y = 3) {v 
       _ = z * (c⁻¹ * y * c) := by group
   have hwA : c⁻¹ * y * c ∈ A := A.mul_mem (A.mul_mem (A.inv_mem hcA) hyA) hcA
   have hwT := inf_normalizer_zpowers_le g.hyp.gold g.hyp.natural
-    ⟨hwA, mem_normalizer_zpowers_of_mul_comm hw⟩
+    ⟨hwA, normalizer_zpowers_of_commute hw⟩
   have hord : orderOf (c⁻¹ * y * c) = 3 := by
     have e : c⁻¹ * y * c = (MulAut.conj c⁻¹).toMonoidHom y := by simp
     rw [e, ← hy3]
@@ -110,7 +107,7 @@ theorem Gen3.conj_cases {y : D} (hyA : y ∈ A) (hy3 : orderOf y = 3) {h : D} (h
   have hyT := g.hyp.gold.vertex_left.not_mem_of_orderOf hy3
   have hy2T := g.hyp.gold.vertex_left.sq_not_mem_of_orderOf hy3
   have hTU : ∀ t ∈ A ⊓ B, conjSub t (conjClosure V B) = conjClosure V B := fun t ht =>
-    conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V B ht.2)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V B ht.2)
   rcases coset_decomp g.hyp.gold.relIndex_left hyA hyT hy2T hh with
     ht | ⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩
   · exact Or.inl (hTU h ht)
@@ -119,7 +116,7 @@ theorem Gen3.conj_cases {y : D} (hyA : y ∈ A) (hy3 : orderOf y = 3) {h : D} (h
 
 theorem Gen3.conjSub_ne {y : D} (hyA : y ∈ A) (hy3 : orderOf y = 3) :
     conjSub y (conjClosure V B) ≠ conjClosure V B := fun hEq =>
-  g.hyp.not_mem_normalizer_conjClosure hyA hy3 (mem_normalizer_of_conjSub_eq hEq)
+  g.hyp.not_mem_normalizer_conjClosure hyA hy3 (SBc13.mem_normalizer_of_conjSub_eq_self hEq)
 
 theorem Gen3.conj_elem (hU : Nat.card (conjClosure V B) = 8) {h : D} (hh : h ∈ A) {w : D}
     (hw : w ∈ conjSub h (conjClosure V B)) (hwV : w ∉ V) :
@@ -139,7 +136,7 @@ theorem Gen3.conj_elem (hU : Nat.card (conjClosure V B) = 8) {h : D} (hh : h ∈
         _ = h * (v * a₁) * h⁻¹ := by rw [hveq]
         _ = (h * v * h⁻¹) * (h * a₁ * h⁻¹) := by group
     have hea : h * a₁ * h⁻¹ ∈ pCoreOf 2 A :=
-      conj_mem_pCoreOf_left hh (g.hyp.conjClosure_le_pCoreOf_left g.a₁_mem_U)
+      LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two hh (g.hyp.conjClosure_le_pCoreOf_left g.a₁_mem_U)
     rw [e1]
     exact g.V_comm_QA (g.conj_mem_V hh hv) hea
 

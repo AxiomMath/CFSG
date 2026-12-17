@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -28,10 +29,10 @@ theorem tau_fixes_of_commute (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
   obtain ⟨dB, hdB⟩ := exists_scalar_of_commute_conj hn hne hgB
   have hmA : idAct' h n hn hne Ψ ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (dA : K) • ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-    rw [hdA, scalar_coe_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
+    rw [hdA, val_scalar_gl, Matrix.mul_smul, Matrix.mul_one]
   have hmB : idAct' h n hn hne Ψ ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (dB : K) • ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-    rw [hdB, scalar_coe_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
+    rw [hdB, val_scalar_gl, Matrix.mul_smul, Matrix.mul_one]
   have hmc : idAct' h n hn hne Ψ ((c : K) • (1 : Matrix (Fin n) (Fin n) K)) =
       (τ (c : K)) • (1 : Matrix (Fin n) (Fin n) K) := by
     rw [hΨ, idAct'_psi_apply]
@@ -48,7 +49,7 @@ theorem tau_fixes_of_commute (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
       ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
         ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * ((c : K) • (1 : Matrix (Fin n) (Fin n) K)) := by
     have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) hAB
-    simp only [Units.val_mul, scalar_coe_eq_smul_one] at this
+    simp only [Units.val_mul, val_scalar_gl] at this
     exact this
   have hφ := congrArg (idAct' h n hn hne Ψ) hAB'
   rw [map_mul, map_mul, map_mul, hmA, hmB, hmc] at hφ

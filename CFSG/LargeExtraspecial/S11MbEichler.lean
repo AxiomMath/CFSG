@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Radical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -21,7 +25,7 @@ theorem polar_sub_self_eq {l : V ≃ₗ[ZMod 2] V} (hl : l ∈ orthogonalGroup q
   have h1 : polar q (l x - x) x = -q (l x - x) := by
     rw [polar, sub_add_cancel, hiso]
     ring
-  rw [h1, zmod2_neg]
+  rw [h1, neg_zmod2]
 
 theorem polar_sub_comm {l : V ≃ₗ[ZMod 2] V} (hl : l ∈ orthogonalGroup q) (hll : l * l = 1)
     (x y : V) : polar q (l x - x) y = polar q (l y - y) x := by
@@ -59,35 +63,18 @@ theorem polar_sub_eq_zero_of_le {l : V ≃ₗ[ZMod 2] V} (hl : l ∈ orthogonalG
   · exact (hZ _ _).mpr (by rw [hsymm]; exact (hZ _ _).mp (h11 hx'))
   · exact (hZ _ _).mpr (by rw [hsymm]; exact (hZ _ _).mp (h22 hx'))
 
-theorem finrank_sup_span_singleton [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V}
-    {x : V} (hx : x ∉ U) : finrank (ZMod 2) ↥(U ⊔ (ZMod 2) ∙ x) = finrank (ZMod 2) U + 1 := by
-  have h1 := Submodule.finrank_sup_add_finrank_inf_eq U ((ZMod 2) ∙ x)
-  have h2 : U ⊓ (ZMod 2) ∙ x = ⊥ := by
-    rw [eq_bot_iff]
-    rintro v ⟨hvU, hvx⟩
-    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hvx
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
-    · rw [zero_smul]
-      exact Submodule.zero_mem _
-    · rw [one_smul] at hvU
-      exact absurd hvU hx
-  have h3 : finrank (ZMod 2) ((ZMod 2) ∙ x) = 1 :=
-    finrank_span_singleton fun h => hx (h ▸ U.zero_mem)
-  rw [h2, finrank_bot] at h1
-  omega
-
 theorem exists_le_sup_span_pair [FiniteDimensional (ZMod 2) V] {H T : Submodule (ZMod 2) V}
     (hTH : T ≤ H) (hdim : finrank (ZMod 2) H ≤ finrank (ZMod 2) T + 2) :
     ∃ x₁ ∈ H, ∃ x₂ ∈ H, H ≤ T ⊔ Submodule.span (ZMod 2) {x₁, x₂} := by
   by_cases h1 : H ≤ T
   · exact ⟨0, H.zero_mem, 0, H.zero_mem, h1.trans le_sup_left⟩
-  obtain ⟨x₁, hx₁H, hx₁T⟩ := IsConcreteLE.not_le_iff_exists.mp h1
+  obtain ⟨x₁, hx₁H, hx₁T⟩ := not_le_iff_exists_mem_notMem.mp h1
   have hspan : ∀ y : V, Submodule.span (ZMod 2) {x₁, y} = (ZMod 2) ∙ x₁ ⊔ (ZMod 2) ∙ y :=
     fun y => by rw [Submodule.span_insert]
   by_cases h2 : H ≤ T ⊔ (ZMod 2) ∙ x₁
   · refine ⟨x₁, hx₁H, x₁, hx₁H, h2.trans ?_⟩
     rw [hspan, sup_idem]
-  obtain ⟨x₂, hx₂H, hx₂T⟩ := IsConcreteLE.not_le_iff_exists.mp h2
+  obtain ⟨x₂, hx₂H, hx₂T⟩ := not_le_iff_exists_mem_notMem.mp h2
   refine ⟨x₁, hx₁H, x₂, hx₂H, ?_⟩
   have e : T ⊔ Submodule.span (ZMod 2) {x₁, x₂} = (T ⊔ (ZMod 2) ∙ x₁) ⊔ (ZMod 2) ∙ x₂ := by
     rw [hspan, sup_assoc]
@@ -96,7 +83,7 @@ theorem exists_le_sup_span_pair [FiniteDimensional (ZMod 2) V] {H T : Submodule 
     exact sup_le (sup_le hTH ((Submodule.span_singleton_le_iff_mem _ _).mpr hx₁H))
       ((Submodule.span_singleton_le_iff_mem _ _).mpr hx₂H)
   have hd : finrank (ZMod 2) H ≤ finrank (ZMod 2) ↥(T ⊔ Submodule.span (ZMod 2) {x₁, x₂}) := by
-    rw [e, finrank_sup_span_singleton hx₂T, finrank_sup_span_singleton hx₁T]
+    rw [e, ComponentClassification.OutcomeLocal.finrank_sup_span_of_notMem hx₂T, ComponentClassification.OutcomeLocal.finrank_sup_span_of_notMem hx₁T]
     omega
   exact (Submodule.eq_of_le_of_finrank_le hle hd).ge
 
@@ -106,12 +93,12 @@ theorem exists_le_sup_span_singleton [FiniteDimensional (ZMod 2) V]
     ∃ x ∈ H, H ≤ T ⊔ (ZMod 2) ∙ x := by
   by_cases h1 : H ≤ T
   · exact ⟨0, H.zero_mem, h1.trans le_sup_left⟩
-  obtain ⟨x, hxH, hxT⟩ := IsConcreteLE.not_le_iff_exists.mp h1
+  obtain ⟨x, hxH, hxT⟩ := not_le_iff_exists_mem_notMem.mp h1
   refine ⟨x, hxH, ?_⟩
   have hle : T ⊔ (ZMod 2) ∙ x ≤ H :=
     sup_le hTH ((Submodule.span_singleton_le_iff_mem _ _).mpr hxH)
   have hd : finrank (ZMod 2) H ≤ finrank (ZMod 2) ↥(T ⊔ (ZMod 2) ∙ x) := by
-    rw [finrank_sup_span_singleton hxT]
+    rw [ComponentClassification.OutcomeLocal.finrank_sup_span_of_notMem hxT]
     omega
   exact (Submodule.eq_of_le_of_finrank_le hle hd).ge
 
@@ -132,13 +119,13 @@ theorem card_le_four_of_le_pointRadical [FiniteDimensional (ZMod 2) V]
   have hq1 : ∀ u, polar q c u = 0 → eichler q c u ∈ A → eichler q c u ≠ 1 → q u = 1 := by
     intro u hu hA' h1
     have hu' : u ∉ (ZMod 2) ∙ c := fun h => h1 ((eichler_eq_one_iff hq hc0 hc hu).mpr h)
-    rcases zmod2_eq_zero_or_eq_one (q u) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q u) with h | h
     · exact absurd ((eichler_type_of_not_mem_span hq hc0 hc hu hu').2.1 h) (hA2 _ hA' h1)
     · exact h
   have hrep : ∀ l ∈ A, ∃ u, polar q c u = 0 ∧ l = eichler q c u := fun l hl =>
     (mem_pointRadical_iff hq hc0 hc).mp (hA hl)
   have hsq : ∀ u, polar q c u = 0 → eichler q c u * eichler q c u = 1 := fun u hu => by
-    rw [eichler_mul hu hu, vec_add_self, eichler_zero_right]
+    rw [eichler_mul hu hu, f2_add_self, eichler_zero_right]
   by_contra hcard
   push Not at hcard
   have hcA : Nat.card (A : Set (V ≃ₗ[ZMod 2] V)) = Nat.card A := rfl
@@ -233,7 +220,7 @@ theorem card_le_eight [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondegen
     have hvan := polar_sub_eq_zero_of_le hlO (hAinv l l.2) hx₁ hx₂ hle
       (fun x hx => hP _ (hAP l l.2 x ((hmemH x).mp hx))) (hβT l l.2) hl0
     refine mem_pointRadical.mpr ⟨hlO, hAc l l.2, fun x hx => ?_, fun v => ?_⟩
-    · rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q) ((ZMod 2) ∙ c)]
+    · rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q) ((ZMod 2) ∙ c)]
       refine LinearMap.BilinForm.mem_orthogonal_iff.mpr fun x' hx' => ?_
       change q.polarBilin x' ((l : V ≃ₗ[ZMod 2] V) x - x) = 0
       rw [polarBilin_apply_apply, polar_comm]

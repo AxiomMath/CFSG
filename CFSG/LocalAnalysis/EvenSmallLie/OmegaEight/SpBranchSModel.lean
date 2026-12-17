@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchCode
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Data
 public import Mathlib.Algebra.Group.MinimalAxioms
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import Certificates.Kernel.OmegaEight.SM3870
 
 public section
 
@@ -26,28 +28,6 @@ theorem sMt_size : sMt.size = 262144 := by
   have h := sRange_check
   simp only [sRangeCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.1.1.2
-
-theorem sA_lt {g e : ℕ} (hg : g < 512) (he : e < 128) : sA g e < 128 := by
-  have h := sRange_check
-  simp only [sRangeCheck, Bool.and_eq_true, beq_iff_eq] at h
-  have hidx : g * 128 + e < sAct.size := by rw [sAct_size]; omega
-  have := (Array.all_eq_true.1 h.1.1.2) _ hidx
-  rw [sA, getElem!_pos sAct _ hidx]
-  simpa using this
-
-theorem sM_lt {g h : ℕ} (hg : g < 512) (hh : h < 512) : sM g h < 512 := by
-  have h' := sRange_check
-  simp only [sRangeCheck, Bool.and_eq_true, beq_iff_eq] at h'
-  have hidx : g * 512 + h < sMt.size := by rw [sMt_size]; omega
-  have := (Array.all_eq_true.1 h'.1.2) _ hidx
-  rw [sM, getElem!_pos sMt _ hidx]
-  simpa using this
-
-theorem sGinv_lt {g : ℕ} (hg : g < 512) : sGinv[g]! < 512 := by
-  have h := sRange_check
-  simp only [sRangeCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
-    decide_eq_true_eq] at h
-  exact h.2 g hg
 
 theorem sM_assoc {i j k : ℕ} (hi : i < 512) (hj : j < 512) (hk : k < 512) :
     sM (sM i j) k = sM i (sM j k) := by
@@ -93,24 +73,21 @@ theorem eq_of_parts {c : ℕ} (hc : c < 65536) : c = eP c + 128 * gP c := by
 
 theorem sMul_eq (c d : ℕ) : sMul c d = (eP c ^^^ sA (gP c) (eP d)) + 128 * sM (gP c) (gP d) := rfl
 
-theorem xor_lt128 {a b : ℕ} (ha : a < 128) (hb : b < 128) : a ^^^ b < 128 :=
-  Nat.xor_lt_two_pow (n := 7) ha hb
-
 theorem eP_sMul (c d : ℕ) : eP (sMul c d) = eP c ^^^ sA (gP c) (eP d) := by
   rw [sMul_eq, eP, Nat.add_mul_mod_self_left]
-  exact Nat.mod_eq_of_lt (xor_lt128 (eP_lt c) (sA_lt (gP_lt c) (eP_lt d)))
+  exact Nat.mod_eq_of_lt (xor_lt128 (eP_lt c) (CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt c) (eP_lt d)))
 
 theorem gP_sMul (c d : ℕ) : gP (sMul c d) = sM (gP c) (gP d) := by
   rw [sMul_eq, gP]
-  have h1 := xor_lt128 (eP_lt c) (sA_lt (gP_lt c) (eP_lt d))
-  have h2 := sM_lt (gP_lt c) (gP_lt d)
+  have h1 := xor_lt128 (eP_lt c) (CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt c) (eP_lt d))
+  have h2 := CertificateChecks.KernelO8.SM3870.sM_lt' (gP_lt c) (gP_lt d)
   rw [Nat.add_mul_div_left _ _ (by norm_num : 0 < 128), Nat.div_eq_of_lt h1, zero_add,
     Nat.mod_eq_of_lt h2]
 
 theorem sMul_lt (c d : ℕ) : sMul c d < 65536 := by
   rw [sMul_eq]
-  have h1 := xor_lt128 (eP_lt c) (sA_lt (gP_lt c) (eP_lt d))
-  have h2 := sM_lt (gP_lt c) (gP_lt d)
+  have h1 := xor_lt128 (eP_lt c) (CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt c) (eP_lt d))
+  have h2 := CertificateChecks.KernelO8.SM3870.sM_lt' (gP_lt c) (gP_lt d)
   omega
 
 theorem ext_parts {c d : ℕ} (hc : c < 65536) (hd : d < 65536) (he : eP c = eP d)
@@ -120,7 +97,7 @@ theorem ext_parts {c d : ℕ} (hc : c < 65536) (hd : d < 65536) (he : eP c = eP 
 theorem sMul_assoc (a b c : ℕ) : sMul (sMul a b) c = sMul a (sMul b c) := by
   refine ext_parts (sMul_lt _ _) (sMul_lt _ _) ?_ ?_
   · rw [eP_sMul, eP_sMul, eP_sMul, eP_sMul, gP_sMul, sA_add (gP_lt a) (eP_lt b)
-      (sA_lt (gP_lt b) (eP_lt c)), sA_mul (gP_lt a) (gP_lt b) (eP_lt c), Nat.xor_assoc]
+      (CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt b) (eP_lt c)), sA_mul (gP_lt a) (gP_lt b) (eP_lt c), Nat.xor_assoc]
   · rw [gP_sMul, gP_sMul, gP_sMul, gP_sMul, sM_assoc (gP_lt a) (gP_lt b) (gP_lt c)]
 
 theorem sMul_zero_left {c : ℕ} (hc : c < 65536) : sMul 0 c = c := by
@@ -132,17 +109,17 @@ theorem sInv_eq (c : ℕ) : sInv c = sA (sGinv[gP c]!) (eP c) + 128 * sGinv[gP c
 
 theorem eP_sInv (c : ℕ) : eP (sInv c) = sA (sGinv[gP c]!) (eP c) := by
   rw [sInv_eq, eP, Nat.add_mul_mod_self_left]
-  exact Nat.mod_eq_of_lt (sA_lt (sGinv_lt (gP_lt c)) (eP_lt c))
+  exact Nat.mod_eq_of_lt (CertificateChecks.KernelO8.SM3870.sA_lt' (CertificateChecks.KernelO8.SM3870.sGinv_lt' (gP_lt c)) (eP_lt c))
 
 theorem gP_sInv (c : ℕ) : gP (sInv c) = sGinv[gP c]! := by
   rw [sInv_eq, gP, Nat.add_mul_div_left _ _ (by norm_num : 0 < 128),
-    Nat.div_eq_of_lt (sA_lt (sGinv_lt (gP_lt c)) (eP_lt c)), zero_add,
-    Nat.mod_eq_of_lt (sGinv_lt (gP_lt c))]
+    Nat.div_eq_of_lt (CertificateChecks.KernelO8.SM3870.sA_lt' (CertificateChecks.KernelO8.SM3870.sGinv_lt' (gP_lt c)) (eP_lt c)), zero_add,
+    Nat.mod_eq_of_lt (CertificateChecks.KernelO8.SM3870.sGinv_lt' (gP_lt c))]
 
 theorem sInv_lt (c : ℕ) : sInv c < 65536 := by
   rw [sInv_eq]
-  have h1 := sA_lt (sGinv_lt (gP_lt c)) (eP_lt c)
-  have h2 := sGinv_lt (gP_lt c)
+  have h1 := CertificateChecks.KernelO8.SM3870.sA_lt' (CertificateChecks.KernelO8.SM3870.sGinv_lt' (gP_lt c)) (eP_lt c)
+  have h2 := CertificateChecks.KernelO8.SM3870.sGinv_lt' (gP_lt c)
   omega
 
 theorem sMul_inv_left (c : ℕ) : sMul (sInv c) c = 0 := by

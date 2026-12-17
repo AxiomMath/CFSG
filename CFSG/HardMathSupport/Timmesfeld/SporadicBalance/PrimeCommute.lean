@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.HNCoverAbstract
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  rw [← h]
-  rfl
 
 theorem not_dvd_card_centralizer_of_not_commute [Finite G] {q : ℕ} [Fact q.Prime]
     (hq : ¬ q ^ 2 ∣ Nat.card G) {u : G} (hu : orderOf u = q) {x : G}
@@ -24,13 +21,13 @@ theorem not_dvd_card_centralizer_of_not_commute [Finite G] {q : ℕ} [Fact q.Pri
   have hw' : orderOf (w : G) = q := by rw [Subgroup.orderOf_coe]; exact hw
   obtain ⟨g, k, hgk⟩ := CFSG.RankThree.PartOne.HNRed.exists_conj_pow_of_orderOf_prime hq hu hw'
   have hxw : (w : G) * x = x * w := mem_centralizer_singleton_iff.1 w.2
-  have huk : orderOf (u ^ k) = q := by rw [← hgk, orderOf_conj_eq, hw']
+  have huk : orderOf (u ^ k) = q := by rw [← hgk, Monster.GMS.orderOf_conj_aux, hw']
   have hc : g * x * g⁻¹ * u ^ k = u ^ k * (g * x * g⁻¹) := by
     rw [← hgk]
     calc g * x * g⁻¹ * (g * w * g⁻¹) = g * (x * w) * g⁻¹ := by group
       _ = g * (w * x) * g⁻¹ := by rw [hxw]
       _ = g * w * g⁻¹ * (g * x * g⁻¹) := by group
-  exact hno _ (orderOf_conj_eq g x)
+  exact hno _ (Monster.GMS.orderOf_conj_aux g x)
     (CFSG.RankThree.PartOne.HNRed.commute_of_commute_pow hu huk hc)
 
 theorem smul_eq_of_commute_of_ncard_lt {X : Type*} [MulAction G X] {p : ℕ} (hp : p.Prime)

@@ -15,10 +15,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCen
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.OddTranspositions.O4PairTenWidth
 public import CFSG.OddTranspositions.Width
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,16 +62,8 @@ theorem oddCore_le_center_of_isBenderGroup
   · exfalso
     have hdvd := Subgroup.card_map_dvd (CFSG.oddCore K) (QuotientGroup.mk' (Subgroup.center K))
     rw [h, Subgroup.card_top] at hdvd
-    have hodd : Odd (Nat.card (CFSG.oddCore K)) := CFSG.ABGLocalTools.odd_card_oddCore
+    have hodd : Odd (Nat.card (CFSG.oddCore K)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
     exact (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hodd hdvd)) (even_card_of_isBenderGroup hB)
-
-omit [Finite K] in
-theorem mem_of_pow_two_pow_mem_of_odd {M : Subgroup K} {x : K} {k : ℕ} (hxk : x ^ 2 ^ k ∈ M)
-    (hodd : Odd (orderOf x)) : x ∈ M := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd))
-  rw [← hm]
-  exact M.pow_mem hxk m
 
 omit [Finite K] in
 theorem mem_pCore_of_mem_center {p : ℕ} {x : K} (hx : x ∈ Subgroup.center K)
@@ -85,7 +75,7 @@ theorem mem_pCore_of_mem_center {p : ℕ} {x : K} (hx : x ∈ Subgroup.center K)
 omit [Finite K] in
 theorem mem_oddCore_of_mem_center {x : K} (hx : x ∈ Subgroup.center K)
     (hodd : Odd (orderOf x)) : x ∈ CFSG.oddCore K :=
-  CFSG.ABGLocalTools.le_oddCore_of_normal
+  ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal
     (Subgroup.normal_of_le_center ((Subgroup.zpowers_le).mpr hx))
     (by rwa [Nat.card_zpowers]) (Subgroup.mem_zpowers x)
 
@@ -128,7 +118,7 @@ theorem pCore_split {E₀ : Set K} (hS : Setup K E₀)
   set R := CFSG.Quasithin.pResidual 2 K with hR
   have hOZ : O ≤ Z := oddCore_le_center_of_isBenderGroup hB
   have hPZ : P ≤ Z := hrad ▸ CFSG.pCore_le_solvableRadical 2 K
-  have hOodd : Odd (Nat.card O) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hOodd : Odd (Nat.card O) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hP2 : IsPGroup 2 P := CFSG.pCore_isPGroup
   have hPO : P ⊓ O = ⊥ := by
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
@@ -148,11 +138,11 @@ theorem pCore_split {E₀ : Set K} (hS : Setup K E₀)
   have hEn : E.Normal := Subgroup.normal_of_le_center hEc
   have hE2 : IsPGroup 2 E := CFSG.GroupTheory.isPGroup_two_map_mk_oddCore_of_le_center le_rfl
   have hB' : CFSG.BenderSuzuki.IsBenderGroup ((K ⧸ O) ⧸ E) :=
-    isBenderGroup_of_mulEquiv (QuotientGroup.quotientQuotientEquivQuotient O Z hOZ) hB
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (QuotientGroup.quotientQuotientEquivQuotient O Z hOZ) hB
   have hS' : Setup (K ⧸ O) (π '' E₀) := by
     refine hS.map π hπs fun d hd h1 => ?_
     have hdO : d ∈ O := (QuotientGroup.eq_one_iff d).mp h1
-    exact CFSG.Timmesfeld.Connectivity.not_mem_of_odd_card hOodd (hS.oddT.orderOf_eq_two hd) hdO
+    exact Goldschmidt.LemmaX.not_mem_of_odd_card hOodd (hS.oddT.orderOf_eq_two hd) hdO
   have hcompl := isCompl_commutator_of_isBenderGroup hS' hEc hE2 hB'
   have hEcard : Nat.card E ≤ 2 := card_le_two_of_isBenderGroup hS' hEc hE2 hB'
   have hcommmap : (commutator K).map π = commutator (K ⧸ O) := by
@@ -176,7 +166,7 @@ theorem pCore_split {E₀ : Set K} (hS : Setup K E₀)
     refine le_iInf fun N => le_iInf fun _ => le_iInf fun hNp => ?_
     intro x hx
     obtain ⟨k, hk⟩ := hNp x
-    refine mem_of_pow_two_pow_mem_of_odd hk ?_
+    refine mem_of_pow_mem_of_odd hk ?_
     rw [← Subgroup.orderOf_mk x hx]
     exact Odd.of_dvd_nat hOodd (orderOf_dvd_natCard _)
   have hperf : ⁅commutator K, commutator K⁆ = commutator K := by
@@ -233,9 +223,6 @@ theorem pCore_split {E₀ : Set K} (hS : Setup K E₀)
 end Abstract
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
-
-theorem setup_DstarH (hC : HypothesisC D) : Setup (Halpha D hC.alpha) (DstarH hC) :=
-  ⟨DstarH_isClass hC, DstarH_isOddTransp hC, DstarH_closure_eq_top hC⟩
 
 theorem Halpha_pCore_split (hC : HypothesisC D) (hH : Th91Hyp D hC) :
     (CFSG.pCore 2 (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype ≤

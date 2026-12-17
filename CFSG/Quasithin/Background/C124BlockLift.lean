@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C124Core
 public import CFSG.Quasithin.Background.C124L2PBasic
 public import CFSG.Quasithin.Background.C124Z3Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -33,7 +34,7 @@ variable {X T V L R : Subgroup G} {m : ℕ} {hV : IsElemAbelian 2 V}
 
 include E
 
-theorem hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian E.red.2.2.1
+theorem hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem E.red.2.2.1
 
 theorem pCoreOf_L_le_Q : pCoreOf 2 L ≤ pCoreOf 2 X :=
   le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans E.hLX)
@@ -41,7 +42,7 @@ theorem pCoreOf_L_le_Q : pCoreOf 2 L ≤ pCoreOf 2 X :=
 
 theorem comm_V_L_le : ⁅V, L⁆ ≤ pCoreOf 2 L := by
   have h1 : ⁅V, L⁆ ≤ V :=
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing V L E.hLN
+    commutator_le_of_normalized V L E.hLN
   have h2 : ⁅V, L⁆ ≤ L := Subgroup.commutator_le.2 fun v hv l hl => by
     have hvn : v ∈ Subgroup.normalizer (L : Set G) := E.normal (E.red.1 hv)
     have := (Subgroup.mem_normalizer_iff.1 hvn l).1 hl

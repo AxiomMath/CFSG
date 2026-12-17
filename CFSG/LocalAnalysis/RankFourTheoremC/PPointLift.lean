@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -43,16 +44,5 @@ theorem exists_normalizing_lift {C : Type} [Group C] [Finite C] {p : ℕ} [Fact 
   have h1 : c * (γ * w * γ⁻¹) * c⁻¹ ∈ W := hcE ⟨γ * w * γ⁻¹, ⟨w, hw, rfl⟩, rfl⟩
   rw [hoc]
   simpa [mul_assoc] using h1
-
-theorem mem_zpowers_of_pow_three_of_isCyclic {D : Type*} [Group D] [Finite D] [IsCyclic D]
-    {z c : D} (hz : orderOf z = 3) (hc : c ^ 3 = 1) : c ∈ zpowers z := by
-  by_cases hc1 : c = 1
-  · rw [hc1]
-    exact one_mem _
-  have hco : orderOf c = 3 := orderOf_eq_prime hc hc1
-  have h : zpowers z = zpowers c :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, hz, hco])
-  rw [h]
-  exact mem_zpowers c
 
 end CFSG.LocalAnalysis.RankFourTheoremC

@@ -17,11 +17,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-theorem isPGroup_autOn_of {T V : Subgroup G} (hT : IsPGroup 2 ↥T) : IsPGroup 2 ↥(autOn T V) := by
-  unfold autOn
-  exact (hT.comap_of_injective _ (Subgroup.normalizer (V : Set G)).subtype_injective).map _
-
 theorem fixed_autOn_eq_bot [IsMulCommutative ↥(fsuV T I)] (h : Hyp11 G T L I n)
     (hcV : fsuV T I ⊓ Subgroup.centralizer (L : Set G) = ⊥) :
     XMod.fixed ↥(autOn L (fsuV T I)) (⊤ : Subgroup ↥(fsuV T I)) = ⊥ := by
@@ -32,7 +27,7 @@ theorem fixed_autOn_eq_bot [IsMulCommutative ↥(fsuV T I)] (h : Hyp11 G T L I n
     rw [mem_fixV]
     intro a ha
     exact hv.2 ⟨a, ha⟩
-  rw [fixV_autOn hLV, Subgroup.mem_subgroupOf] at hv'
+  rw [SecA.fixV_autOn_eq_subgroupOf hLV, Subgroup.mem_subgroupOf] at hv'
   have h1 : (v : G) ∈ fsuV T I ⊓ Subgroup.centralizer (L : Set G) := ⟨v.2, hv'⟩
   rw [hcV] at h1
   exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp h1))
@@ -57,8 +52,8 @@ theorem exists_b4Hyp (h1102 : Stmt11_0_2) (h8 : Ch10.TmpL6_3_2_2_eight) (h : Hyp
   obtain ⟨_, hirr, -⟩ := h1102 G T L I n h
   obtain ⟨htop, hIrr⟩ := top_mem_irrPlus_autOn hLV
     ⟨le_rfl, hirr.2.1, hirr.2.2.1, hirr.2.2.2.1, hirr.2.2.2.2.1, hirr.2.2.2.2.2⟩
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowTwoOf_ge (SecS.autOn_le_normalizer (V := fsuV T I) h.normal)
-    (isPGroup_autOn_of h.fsu.sylow.1)
+  obtain ⟨S, hS, hTS⟩ := B5.G2D.exists_sylow_le (L1296.autOn_le_normalizer (V := fsuV T I) h.normal)
+    (H13.autOn_isPGroup h.fsu.sylow.1)
   have hsec : Sec328 (autOn L (fsuV T I)) S :=
     { sq := fun v => Subtype.ext (by simpa using (SecA.isElemAbelian_fsuV h).2 v v.2)
       quasi := hq
@@ -89,15 +84,15 @@ theorem le_ffJ_of_offender [IsMulCommutative ↥(fsuV T I)] (h : Hyp11 G T L I n
   have hoff := isFFStarOffender_autOn h hTS hA hAV
   have hAN : autOn A (fsuV T I) ≤
       Subgroup.normalizer (autOn L (fsuV T I) : Set (MulAut ↥(fsuV T I))) :=
-    (SecA.autOn_mono hA.1).trans (hTS.trans hsec.norm)
-  rcases SecC.B51.commutator_eq_or_eq_bot hsec.quasi hAN with h1 | h1
+    (SBc17.autOn_mono_left hA.1).trans (hTS.trans hsec.norm)
+  rcases commutator_eq_or_eq_bot1527d hsec.quasi hAN with h1 | h1
   · exact B1Red.K_le_ffJ le_sup_left hoff h1
   · exfalso
     apply hoff.2.1
     rw [eq_bot_iff]
     intro x hx
     have hx2 : ∃ k : ℕ, x ^ 2 ^ k = 1 :=
-      (isPGroup_autOn_of (h.fsu.sylow.1.to_le hA.1)) ⟨x, hx⟩ |>.imp fun k hk =>
+      (H13.autOn_isPGroup (h.fsu.sylow.1.to_le hA.1)) ⟨x, hx⟩ |>.imp fun k hk =>
         congrArg Subtype.val hk
     obtain ⟨k, hk⟩ := hx2
     refine Subgroup.mem_bot.mpr (hsec.eq_one (fun l hl => ?_) hk)

@@ -15,6 +15,10 @@ import Mathlib.Algebra.Ring.Commute
 import Mathlib.Data.Nat.Cast.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NormNum
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -30,11 +34,6 @@ variable {G : Type*} [Group G] {K : Type*} [Field K] [Finite K] [CharP K 2] (D :
     ∃ (b : ZMod N) (e : ℕ), 2 * b = 2 ^ j ∧ e < 2 ∧
       ∀ a, a ∈ C ↔ IsSWt b a ∧ negCount b a % 2 = e
 
-private theorem isUnit_two_zmod {N : ℕ} (hN : Odd N) : IsUnit (2 : ZMod N) := by
-  have h2 : ((2 : ℕ) : ZMod N) = 2 := by norm_num
-  rw [← h2, ZMod.isUnit_iff_coprime]
-  exact Nat.coprime_two_left.mpr hN
-
 private theorem neZero_natCard_units {K : Type*} [Field K] [Finite K] :
     NeZero (Nat.card Kˣ) :=
   ⟨Nat.card_ne_zero.mpr ⟨⟨1⟩, inferInstance⟩⟩
@@ -44,7 +43,7 @@ namespace IsWtClass
 theorem isSmallClass {N : ℕ} {j : ℕ} {C : Finset (Fin 4 → ZMod N)}
     (hN3 : 3 ≤ N) (hN : Odd N) [NeZero N] (h : IsWtClass N j C) :
     IsSmallClass N ((2 : ZMod N) ^ j) C := by
-  have h2 : IsUnit (2 : ZMod N) := isUnit_two_zmod hN
+  have h2 : IsUnit (2 : ZMod N) := two_isUnit hN
   rcases h with hV | ⟨b, e, hb, he, hS⟩
   · have hC : C = Finset.univ.filter fun a => IsVWt ((2 : ZMod N) ^ j) a := by
       ext a
@@ -103,7 +102,7 @@ theorem of_three {N : ℕ} {j : ℕ} {C : Finset (Fin 4 → ZMod N)}
     rw [hV a]
     exact isVWt_pm_one_iff (two_pow_eq_one_or_neg_one j) (two_pow_eq_one_or_neg_one j')
   · right
-    have hunit : IsUnit ((2 : ZMod 3) ^ j) := (isUnit_two_zmod ⟨1, by norm_num⟩).pow j
+    have hunit : IsUnit ((2 : ZMod 3) ^ j) := (two_isUnit ⟨1, by norm_num⟩).pow j
     have hbunit : IsUnit b :=
       isUnit_of_mul_isUnit_right (x := (2 : ZMod 3)) (y := b) (by rw [hb]; exact hunit)
     have hb0 : b ≠ 0 := hbunit.ne_zero
@@ -155,14 +154,14 @@ theorem exists_rootForm (hK : 4 ≤ Nat.card K)
       IsRootForm D ρ (fun α => rootOp D ρ α (2 ^ j)) j := by
   have : NeZero (Nat.card Kˣ) := neZero_natCard_units
   have hN3 : 3 ≤ Nat.card Kˣ := three_le_natCard_units hK
-  have hNodd : Odd (Nat.card Kˣ) := odd_natCard_units K
+  have hNodd : Odd (Nat.card Kˣ) := odd_card_units_of_charTwo K
   have hCw : ∀ a, a ∈ wts D ρ ↔ D.wtSpace ρ a ≠ ⊥ := fun a => mem_wts D ρ (a := a)
   obtain ⟨l, hl, hWt⟩ : ∃ l, 2 ^ l < Nat.card Kˣ ∧ IsWtClass (Nat.card Kˣ) l (wts D ρ) := by
     rcases wts_classification D ρ hK hirr hnt hdim with ⟨l, hl, h⟩ | ⟨b, l, e, hl, hb, he, h⟩
     · exact ⟨l, hl, Or.inl h⟩
     · exact ⟨l, hl, Or.inr ⟨b, e, hb, he, h⟩⟩
   rcases card_eq_four_or_eight_le hK with h4 | h8
-  · have hN : Nat.card Kˣ = 3 := card_units_eq_three h4
+  · have hN : Nat.card Kˣ = 3 := nat_card_units_of_card_four h4
     have hC : IsSmallClass (Nat.card Kˣ) 1 (wts D ρ) := by
       have h := IsWtClass.isSmallClass hN3 hNodd (IsWtClass.of_three hN hWt 0)
       simpa using h
@@ -199,7 +198,7 @@ theorem exists_isNormalForm (hK : 4 ≤ Nat.card K)
   have hCw : ∀ a, a ∈ wts D ρ ↔ D.wtSpace ρ a ≠ ⊥ := fun a => mem_wts D ρ (a := a)
   obtain ⟨j, hl, hWt, hform⟩ := exists_rootForm D ρ hK hirr hnt hdim
   have hC : IsSmallClass (Nat.card Kˣ) ((2 : ZMod (Nat.card Kˣ)) ^ j) (wts D ρ) :=
-    IsWtClass.isSmallClass (three_le_natCard_units hK) (odd_natCard_units K) hWt
+    IsWtClass.isSmallClass (three_le_natCard_units hK) (odd_card_units_of_charTwo K) hWt
   obtain ⟨T, hmem, hspan, hact⟩ := exists_normalForm (C := wts D ρ)
     (σ := (2 : ZMod (Nat.card Kˣ)) ^ j) (E := fun α => rootOp D ρ α (2 ^ j)) (j := j)
     hK hCw hC hform (fun α hα _ _ hx => rootOp_two_pow_mem_wtSpace D ρ hα j hx) hirr
@@ -222,7 +221,7 @@ theorem finrank_eq_eight_and_rootForm (hK : 4 ≤ Nat.card K)
   have hCw : ∀ a, a ∈ wts D ρ ↔ D.wtSpace ρ a ≠ ⊥ := fun a => mem_wts D ρ (a := a)
   obtain ⟨j, hl, hWt, hform⟩ := exists_rootForm D ρ hK hirr hnt hdim
   have hC : IsSmallClass (Nat.card Kˣ) ((2 : ZMod (Nat.card Kˣ)) ^ j) (wts D ρ) :=
-    IsWtClass.isSmallClass (three_le_natCard_units hK) (odd_natCard_units K) hWt
+    IsWtClass.isSmallClass (three_le_natCard_units hK) (odd_card_units_of_charTwo K) hWt
   obtain ⟨hfin, -, hrange⟩ := finrank_eq_eight_and_finrank_range (C := wts D ρ)
     (σ := (2 : ZMod (Nat.card Kˣ)) ^ j) (E := fun α => rootOp D ρ α (2 ^ j)) (j := j)
     hK hCw hC hform (fun α hα _ _ hx => rootOp_two_pow_mem_wtSpace D ρ hα j hx) hirr
@@ -236,7 +235,7 @@ theorem exists_eq_smul_of_commute (hK : 4 ≤ Nat.card K)
   have : NeZero (Nat.card Kˣ) := neZero_natCard_units
   obtain ⟨j, C, b, _, hWt, hnf⟩ := exists_isNormalForm D ρ hK hirr hnt hdim
   have hC : IsSmallClass (Nat.card Kˣ) ((2 : ZMod (Nat.card Kˣ)) ^ j) C :=
-    IsWtClass.isSmallClass (three_le_natCard_units hK) (odd_natCard_units K) hWt
+    IsWtClass.isSmallClass (three_le_natCard_units hK) (odd_card_units_of_charTwo K) hWt
   exact hnf.exists_eq_smul hC hT
 
 end CFSG.LieType.D4Small.D4Datum

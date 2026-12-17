@@ -65,20 +65,6 @@ theorem coeff_toPolyK : ∀ (l : List F3P) (i : ℕ),
     rw [toPolyK_cons, coeff_add, coeff_C_succ, zero_add, coeff_X_mul, coeff_toPolyK l i]
     simp
 
-theorem sum_map_range {S : Type*} [AddCommMonoid S] (g : ℕ → S) (n : ℕ) :
-    ((List.range n).map g).sum = ∑ i ∈ Finset.range n, g i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih,
-      Finset.sum_range_succ]; simp
-
-theorem prod_map_range {S : Type*} [CommMonoid S] (g : ℕ → S) (n : ℕ) :
-    ((List.range n).map g).prod = ∏ i ∈ Finset.range n, g i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.range_succ, List.map_append, List.prod_append, ih,
-      Finset.prod_range_succ]; simp
-
 section
 
 variable {T : Tab} (hm : PE.IsMul ι r (mulT T))

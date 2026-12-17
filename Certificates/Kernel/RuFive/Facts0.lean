@@ -4,6 +4,9 @@ public import Certificates.Kernel.RuFive.FactsQ
 public import Certificates.Kernel.RuFive.K0
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -17,16 +20,12 @@ open CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Sporadic.RuSchreier CFSG.
 open CFSG.Certificates CFSG.Certificates.Native
 
 
-theorem lit3_0 (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[0]! = a := rfl
-theorem lit3_1 (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[1]! = b := rfl
-theorem lit3_2 (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[2]! = c := rfl
-
 theorem cgens_eq (k : Nat) (hk : k < 3) : ruFiveC0Gens[k]! = unpack 4060 12 (F (64 + k)) := by
   rw [ruFiveC0Gens]
   interval_cases k
-  · exact (lit3_0 _ _ _).trans (arr_eq 64 (by norm_num))
-  · exact (lit3_1 _ _ _).trans (arr_eq 65 (by norm_num))
-  · exact (lit3_2 _ _ _).trans (arr_eq 66 (by norm_num))
+  · exact (CFSG.lit3_0 _ _ _).trans (arr_eq 64 (by norm_num))
+  · exact (CFSG.lit3_1 _ _ _).trans (arr_eq 65 (by norm_num))
+  · exact (CFSG.lit3_2 _ _ _).trans (arr_eq 66 (by norm_num))
 
 @[expose] noncomputable def gpC (k : Nat) : Equiv.Perm (Fin 4060) := gp (64 + k)
 
@@ -40,7 +39,7 @@ theorem cg_mem : ∀ k < 3, gpC k ∈ ruP := fun k hk => gp_mem _ (by omega)
 
 theorem ctree : TreeOK 3 1000 C0.P C0.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kCTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem cedges : ∀ i < 1000, ∀ k < 3, CE i k < 1000 ∧
     treeArr 4060 ruFiveC0Gens C0.P C0.L (CE i k) =
@@ -81,7 +80,7 @@ theorem c_mem {k : Nat} (hk : k < 1000) : treePerm gpC C0.P C0.L k ∈ ruP :=
   (trQ_spec ctree hmul cg_mem (fun k hk => iff_of_true (cg_mem k hk) rfl) (fun _ _ => by decide)
     1000 k hk.le hk).1
 
-theorem csk_lt : ∀ j < 1000, C0.SK j < 1000 := sk_lt fun j hj => by
+theorem csk_lt : ∀ j < 1000, C0.SK j < 1000 := CFSG.sk_lt fun j hj => by
   have h := Orb.allN_iff.1 kCSort j hj
   unfold sortAtK at h
   rw [bAnd_iff, bAnd_iff, Nat.blt_eq] at h
@@ -90,9 +89,9 @@ theorem csk_lt : ∀ j < 1000, C0.SK j < 1000 := sk_lt fun j hj => by
 theorem agens_eq (k : Nat) (hk : k < 3) : ruFiveA0Gens[k]! = unpack 4060 12 (F (70 + k)) := by
   rw [ruFiveA0Gens]
   interval_cases k
-  · exact (lit3_0 _ _ _).trans (arr_eq 70 (by norm_num))
-  · exact (lit3_1 _ _ _).trans (arr_eq 71 (by norm_num))
-  · exact (lit3_2 _ _ _).trans (arr_eq 72 (by norm_num))
+  · exact (CFSG.lit3_0 _ _ _).trans (arr_eq 70 (by norm_num))
+  · exact (CFSG.lit3_1 _ _ _).trans (arr_eq 71 (by norm_num))
+  · exact (CFSG.lit3_2 _ _ _).trans (arr_eq 72 (by norm_num))
 
 @[expose] noncomputable def gpA (k : Nat) : Equiv.Perm (Fin 4060) := gp (70 + k)
 
@@ -106,7 +105,7 @@ theorem ag_mem : ∀ k < 3, gpA k ∈ ruP := fun k hk => gp_mem _ (by omega)
 
 theorem atree : TreeOK 3 125 A0.P A0.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kATree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem aedges : ∀ i < 125, ∀ k < 3, AE i k < 125 ∧
     treeArr 4060 ruFiveA0Gens A0.P A0.L (AE i k) =
@@ -244,7 +243,7 @@ theorem normal0 : normalOK 4060 ruFiveC0Gens ruFiveA0Gens ruFiveKeys ruFiveC0Cer
     obtain ⟨h1, h3⟩ := h
     refine any_mem (by rw [c_size]; exact h1) ?_
     exact eqA_R (ags l hl3) (c_rep h1) (ag l hl3) (c_repF h1) (ag_mem l hl3) (c_mem h1)
-      (eqOnL_symm h3)
+      (KernelHeLoc.FiveL.eqOnL_symm h3)
   · have hk3 : k < 3 := hk
     intro l hl
     have hl3 : l < 3 := hl
@@ -263,7 +262,7 @@ theorem normal0 : normalOK 4060 ruFiveC0Gens ruFiveA0Gens ruFiveKeys ruFiveC0Cer
       exact this
     have hP : gpC k * gpA l * (gpC k)⁻¹ ∈ ruP :=
       ruP.mul_mem (ruP.mul_mem (cg_mem k hk3) (ag_mem l hl3)) (ruP.inv_mem (cg_mem k hk3))
-    exact eqA_R hc (a_rep h1) hcf (a_repF h1) hP (a_mem h1) (eqOnL_symm h2)
+    exact eqA_R hc (a_rep h1) hcf (a_repF h1) hP (a_mem h1) (KernelHeLoc.FiveL.eqOnL_symm h2)
   · have hl3 : l < 3 := hl
     exact (sift0_iff (ags l hl3)).2 (ag_mem l hl3)
 
@@ -273,12 +272,12 @@ theorem zcent0 : zCentOK 4060 ruFiveA0Gens ruFiveC0Cert ruFiveA0Cert ruFiveLines
   have hx := kXinA
   rw [bAnd_iff, Nat.blt_eq] at hx
   refine ⟨any_mem (by rw [a_size]; exact hx.1)
-    (eqA_R x0_rep (a_rep hx.1) x0_repF (a_repF hx.1) x0_mem (a_mem hx.1) (eqOnL_symm hx.2)),
+    (eqA_R x0_rep (a_rep hx.1) x0_repF (a_repF hx.1) x0_mem (a_mem hx.1) (KernelHeLoc.FiveL.eqOnL_symm hx.2)),
     fun c hc => ?_⟩
   rw [c_size] at hc
   have hz := Orb.allN_iff.1 kZ0 c hc
   unfold zAt0 at hz
-  rw [CFSG.KS.SporSch.strictB_val] at hz
+  rw [CFSG.KS.PF.strictB_eqP] at hz
   rw [Bool.or_eq_true]
   by_cases hw : ZW0.getD c 0 < 100
   · rw [show Nat.blt (ZW0.getD c 0) 100 = true from Nat.blt_eq.mpr hw] at hz

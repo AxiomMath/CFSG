@@ -13,12 +13,6 @@ universe u
 
 variable {K : Type u} [Field K] {d : ℕ}
 
-theorem scalarMatrixLinearEquiv (c : Kˣ) (v : Fin d → K) :
-    matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) c) v = (c : K) • v := by
-  rw [matrixLinearEquiv_apply, GeneralLinearGroup.coe_scalar]
-  funext i
-  exact Matrix.mulVec_diagonal (fun _ => (c : K)) v i
-
 @[expose] def derivedPointAction (Q : QuadraticForm K (Fin d → K)) :
     matrixDerived Q →* Equiv.Perm (Points Q) :=
   (similarityPointAction Q).comp (matrixDerivedInclusion Q)

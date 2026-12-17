@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm4.L98c
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Hat
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
 public import CFSG.GH74.GLS.Stage1.Thm4.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -61,19 +62,6 @@ section ZStar
 
 variable {G : Type} [Group G] {K : Subgroup G}
 
-theorem conj_eq_one_iff {H : Type} [Group H] (c : H) : MulAut.conj c = 1 ↔ c ∈ center H := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have h1 := congrArg (fun f : MulAut H => f g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    calc c * g * c⁻¹ = g * c * c⁻¹ := by rw [← h g]
-      _ = g := by group
-
 theorem mem_zStar_iff_hat_mem_center (k : ↥K) :
     (k : G) ∈ zStar K ↔ hatMk K k ∈ center (HatT K) := by
   have hkN : (k : G) ∈ normalizer (K : Set G) := Subgroup.le_normalizer k.2
@@ -81,7 +69,7 @@ theorem mem_zStar_iff_hat_mem_center (k : ↥K) :
     unfold zStar cSec
     simp [k.2]
   rw [h1, ← phi_eq_one_iff K hkN, phi_of_mem K k.2]
-  exact conj_eq_one_iff _
+  exact mulAut_conj_eq_one_iff _
 
 theorem zStar_conj {s : G} (hs : s ∈ normalizer (K : Set G)) {n : G} (hn : n ∈ zStar K) :
     s * n * s⁻¹ ∈ zStar K := by
@@ -329,7 +317,7 @@ theorem step9_8_q1_thm : Step9_8_Q1 := by
   intro G _ _ Lh _ z t S K hstd _hr1
   obtain ⟨n, hn8, -, hLn⟩ := hstd.cover
   obtain ⟨e⟩ := hstd.K_rigid.2
-  have hcov : IsDoubleCoverOfAlt (HatT K) n := isDoubleCoverOfAlt_congr e.symm hLn
+  have hcov : IsDoubleCoverOfAlt (HatT K) n := IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e.symm hLn
   have hKz : K ≤ Cz z := hstd.K_rigid.1.1.2.2.1
   have hz : z ∈ K := hstd.z_mem
   have hz2 : orderOf z = 2 := hstd.z_ord

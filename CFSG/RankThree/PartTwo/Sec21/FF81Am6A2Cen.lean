@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81Am6A2Class
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6RefS
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Sp62.Glue899102
 
 @[expose] public section
 
@@ -20,52 +23,10 @@ section Cen
 
 variable {H : Type*} [Group H]
 
-theorem cen_pow_two_eq {x : H} (hx : x ^ 3 = 1) :
-    Subgroup.centralizer ({x ^ 2} : Set H) = Subgroup.centralizer {x} := by
-  have hxx : (x ^ 2) ^ 2 = x := by
-    calc (x ^ 2) ^ 2 = x ^ 3 * x := by rw [← pow_mul, pow_succ]
-      _ = x := by rw [hx, one_mul]
-  ext y
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    rw [← hxx]
-    exact Commute.pow_right (show Commute y (x ^ 2) from h) 2
-  · intro h
-    exact Commute.pow_right (show Commute y x from h) 2
-
 theorem cen_eq_of_sq {a x : H} (hx : x ^ 3 = 1) (h : a = x ^ 2) :
     Subgroup.centralizer ({a} : Set H) = Subgroup.centralizer {x} := by
   rw [h]
-  exact cen_pow_two_eq hx
-
-theorem map_conj_cen (g a : H) :
-    (Subgroup.centralizer ({a} : Set H)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * a * g⁻¹} : Set H) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    calc g * y * g⁻¹ * (g * a * g⁻¹) = g * (y * a) * g⁻¹ := by group
-      _ = g * (a * y) * g⁻¹ := by rw [hy]
-      _ = g * a * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    calc g⁻¹ * x * g * a = g⁻¹ * (x * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * x) * g := by rw [hx]
-      _ = a * (g⁻¹ * x * g) := by group
-
-theorem card_cen_cen_conj (g a t : H) :
-    Nat.card ↥(Subgroup.centralizer ({g * a * g⁻¹} : Set H) ⊓ Subgroup.centralizer {t}) =
-      Nat.card ↥(Subgroup.centralizer ({a} : Set H) ⊓ Subgroup.centralizer {g⁻¹ * t * g}) := by
-  have h : (Subgroup.centralizer ({a} : Set H) ⊓ Subgroup.centralizer {g⁻¹ * t * g}).map
-      (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * a * g⁻¹} : Set H) ⊓ Subgroup.centralizer {t} := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_cen, map_conj_cen]
-    congr 2
-    group
-  rw [← h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
+  exact centralizer_sq_eq hx
 
 end Cen
 
@@ -103,7 +64,7 @@ theorem card_Dsub : Nat.card Dsub = 36 :=
 
 theorem cen_K4s_eq : Subgroup.centralizer (K4s : Set H6) =
     Subgroup.centralizer {zH 0 * zH 1 ^ 2} ⊓ Subgroup.centralizer {sigH} := by
-  rw [K4s, Subgroup.centralizer_closure, centralizer_pair']
+  rw [K4s, Subgroup.centralizer_closure, centralizer_pair]
 
 theorem Dsub_le : Dsub ≤ Subgroup.centralizer (K4s : Set H6) := by
   obtain ⟨-, hc1, hc2, hc3, hc4⟩ := dGroup_parts
@@ -144,16 +105,6 @@ theorem card_cen_cen_table (l : List (List ℕ × List ℕ)) (hl : l.all pairChe
       (Subgroup.mem_centralizer_singleton_iff.1 hxR), fun hcm =>
         Subgroup.mem_centralizer_singleton_iff.2 (commute_of_commutes6 hx hct hcm)⟩)
 
-theorem lsAElt_two : aElt 2 = zH 2 := by
-  have h : aVec 2 = ![0, 0, 1] := by
-    ext i
-    fin_cases i <;> rfl
-  rw [aElt, h]
-  simp only [vecElt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  rw [show (0 : ZMod 3).val = 0 from rfl, show (1 : ZMod 3).val = 1 from rfl, pow_zero,
-    pow_zero, one_mul, one_mul, pow_one]
-
 theorem count_110 {a t : H6} {ct : List ℕ} (ha : mat6 a = dec6 (vecCode 1 1 0))
     (hct : mat6 t = dec6 ct) :
     Nat.card ↥(Subgroup.centralizer {a} ⊓ Subgroup.centralizer {t}) =
@@ -163,7 +114,7 @@ theorem count_110 {a t : H6} {ct : List ℕ} (ha : mat6 a = dec6 (vecCode 1 1 0)
     simp
   refine card_cen_cen_table (centGens 3) (pairs_spec.2.2.2 3) (centOrder 3) (cent_spec 3).2.1 ?_ hct
   rw [ha']
-  exact (centSub_eq 3).trans (by rw [lsAElt_three])
+  exact (centSub_eq 3).trans (by rw [Sp6Transv.aElt_three])
 
 theorem count_001 {a t : H6} {ct : List ℕ} (ha : mat6 a = dec6 (vecCode 0 0 1))
     (hct : mat6 t = dec6 ct) :
@@ -174,7 +125,7 @@ theorem count_001 {a t : H6} {ct : List ℕ} (ha : mat6 a = dec6 (vecCode 0 0 1)
     simp
   refine card_cen_cen_table (centGens 2) (pairs_spec.2.2.2 2) (centOrder 2) (cent_spec 2).2.1 ?_ hct
   rw [ha']
-  exact (centSub_eq 2).trans (by rw [lsAElt_two])
+  exact (centSub_eq 2).trans (by rw [Sp6Transv.aElt_two])
 
 theorem count_111 {a t : H6} {ct : List ℕ} (ha : mat6 a = dec6 (vecCode 1 1 1))
     (hct : mat6 t = dec6 ct) :
@@ -275,10 +226,6 @@ theorem mat6_w112_code : mat6 (zH 0 * zH 1 * zH 2 ^ 2) = dec6 (vecCode 1 1 2) :=
   have h := mat6_pow_mul 1 1 2
   simpa using h
 
-theorem mat6_w111_code : mat6 (zH 0 * zH 1 * zH 2) = dec6 (vecCode 1 1 1) := by
-  have h := mat6_pow_mul 1 1 1
-  simpa using h
-
 theorem spec_220 {a t : H6} {ct : List ℕ} (hca : mat6 a = dec6 (vecCode 2 2 0))
     (hct : mat6 t = dec6 ct) :
     cenCount (vecCode 2 2 0) ct =
@@ -300,10 +247,10 @@ theorem spec_222 {a t : H6} {ct : List ℕ} (hca : mat6 a = dec6 (vecCode 2 2 2)
     cenCount (vecCode 2 2 2) ct =
       Nat.card ↥(Subgroup.centralizer {a} ⊓ Subgroup.centralizer {t}) := by
   have hx3 : (zH 0 * zH 1 * zH 2) ^ 3 = 1 :=
-    cube_eq_one_of_code mat6_w111_code (by decide +kernel)
+    cube_eq_one_of_code KD.Sp62.T899102.mat6_z012 (by decide +kernel)
   have hsq : a = (zH 0 * zH 1 * zH 2) ^ 2 :=
-    eq_sq_of_code mat6_w111_code hca (by decide +kernel)
-  rw [cenCount_222, cen_eq_of_sq hx3 hsq, count_111 mat6_w111_code hct]
+    eq_sq_of_code KD.Sp62.T899102.mat6_z012 hca (by decide +kernel)
+  rw [cenCount_222, cen_eq_of_sq hx3 hsq, count_111 KD.Sp62.T899102.mat6_z012 hct]
 
 theorem spec_221 {a t : H6} {ct : List ℕ} (hca : mat6 a = dec6 (vecCode 2 2 1))
     (hct : mat6 t = dec6 ct) :
@@ -397,7 +344,7 @@ theorem classify_K2 {a t : H6} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) (ht2 : t * t = 
   · have key : ∀ (u : H6) (c : List ℕ), mat6 u = dec6 c →
         found (closureT a2K2Gens) (indexMap (closureT a2K2Gens)) c = true → u ∈ K2star := by
       intro u c hu hf
-      obtain ⟨k, hk, hck⟩ := found_spec hf
+      obtain ⟨k, hk, hck⟩ := CFSG.RankThree.PartTwo.Census.Carrier.G2Three.found_spec hf
       have hmem : c ∈ closureT (k2Pairs.map Prod.fst) := by
         show c ∈ closureT a2K2Gens
         rw [← hck, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hk, Option.getD_some]

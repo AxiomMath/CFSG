@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.RankThree.PartTwo.Sec14.Item1417
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem isCentralProductA6Covers_sup {a : G} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1)
   have hXC : X ≤ C := sup_le hK₁C hK₂C
   have hK₁X : K₁ ≤ X := le_sup_left
   have hK₂X : K₂ ≤ X := le_sup_right
-  obtain ⟨hTs, hT3⟩ := Sec6.theta_solvable_and_not_dvd C
+  obtain ⟨hTs, hT3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime C
   have hTX : ∀ x : ↥X, (x : G) ∈ T → x ∈ θX := fun x hx =>
     subgroupOf_le_theta (hXC.trans (Sec6.le_normalizer_theta C)) hTs hT3
       (show x ∈ T.subgroupOf X from hx)

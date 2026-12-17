@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKS9Kan
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Chain5
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Chain6
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -98,9 +100,9 @@ theorem nk_s9c_caseB (hSch : NKLeafSchurL32) (hSL3 : NKLeafSL3Rep)
     hKs3 σ hσ hkerρ hK₀perf hnorm hQ
   have hran : ∀ x : K₀, P * ρK x * P⁻¹ ∈ (s9cJ hn).range := fun x =>
     (hPiff (ρK x)).mp ⟨⟨x, hKN x.2⟩, rfl⟩
-  have : Finite Ks := Nat.finite_of_card_ne_zero (by rw [s9c_card_of_IsPSL3 hKs3]; norm_num)
-  obtain ⟨θ, hθ, hθsurj, hθker⟩ := s9c_theta_of_card σ hσ (s9c_card_of_IsPSL3 hKs3) ρK hkerρ P
-    (s9cJ hn) (s9cJ_injective hn) s9_card_SL3_F2 hran
+  have : Finite Ks := Nat.finite_of_card_ne_zero (by rw [SBc11.card_of_isPSL_three_two hKs3]; norm_num)
+  obtain ⟨θ, hθ, hθsurj, hθker⟩ := s9c_theta_of_card σ hσ (SBc11.card_of_isPSL_three_two hKs3) ρK hkerρ P
+    (s9cJ hn) (s9cJ_injective hn) E9P2.FinL3.card_sl3 hran
   let φ : ZMod 2 →+* E := ZMod.castHom (dvd_refl 2) E
   have hφ : ∀ a : ZMod 2, φ a = ((a.val : ℕ) : E) := fun a => by
     rw [show φ a = (ZMod.cast a : E) from rfl, ZMod.cast_eq_val]
@@ -191,7 +193,7 @@ theorem nk_s9_chain_main (hSch : NKLeafSchurL32) (hSL3 : NKLeafSL3Rep)
       obtain ⟨m, hm⟩ := s9c_pow_two_eq_one (x : GL (Fin d) E) r hnil
       refine ⟨m, Subtype.ext ?_⟩
       simpa using hm
-    have : Finite Ks := Nat.finite_of_card_ne_zero (by rw [s9c_card_of_IsPSL3 hKs3]; norm_num)
-    exact s9c_false_of_pgroup σ hσ hpg (s9c_card_of_IsPSL3 hKs3)
+    have : Finite Ks := Nat.finite_of_card_ne_zero (by rw [SBc11.card_of_isPSL_three_two hKs3]; norm_num)
+    exact s9c_false_of_pgroup σ hσ hpg (SBc11.card_of_isPSL_three_two hKs3)
 
 end CFSG.Quasithin.H13.L829NK

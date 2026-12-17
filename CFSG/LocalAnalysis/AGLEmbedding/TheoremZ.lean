@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreePair
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.NoXBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,8 +18,8 @@ theorem normalizer_le_of_forall_maxTwoLocal_eq {G : Type*} [Group G] [Finite G]
     (hCT : C ≤ T) (hC : C ≠ ⊥) (hchar : (C.subgroupOf T).Characteristic) :
     Subgroup.normalizer (C : Set G) ≤ H := by
   have hTC : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := T) (C.subgroupOf T)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := T) (C.subgroupOf T)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCT] at h
   obtain ⟨H', hle, hmax⟩ := CFSG.PreuniquenessRankFour.Helpers.exists_maximal_twoLocal
     (⟨C, hC, hT.to_le hCT, rfl⟩ : IsTwoLocal (Subgroup.normalizer (C : Set G)))
@@ -65,7 +66,7 @@ theorem false_of_normal_inf_le_sup (h : AGLPair p M H R) {X T D : Subgroup G}
       hQcore (h.charTwo.1 ⟨hDM hx.1, Subgroup.centralizer_le hQcore hx.2⟩)
     obtain ⟨Y, hYD, hYsub, hYX, -⟩ := hCGT G D T hK hchar ⟨hTN.trans hND, hT2, hTD⟩ hne
     exact hD2 M Y h.maxTwoLocal_M (hYD.trans hDM)
-      (isSubnormal_of_isSubnormal_of_normal hYsub hDM
+      (StandardType.TableCRes.isSubnormal_of_normal_trans hYsub hDM
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hDM).mpr hMD)) hYX
   have hDH' : D ≤ H :=
     calc D = cgsIn D T := hcgs.symm
@@ -109,7 +110,7 @@ theorem false_of_unique_over (h : AGLPair p M H R) {X J : Subgroup G}
   have hT1 : T ≠ ⊥ := fun hbot => CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_pCoreOf_ne_bot H
     h.maxTwoLocal_H.1 (le_bot_iff.mp (hbot ▸ hST))
   have hJT : J ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun j hj t ht => ?_
+    refine le_normalizer_of_forall_conj fun j hj t ht => ?_
     have hc := hNJ (Subgroup.commutator_mem_commutator ((GLBPrimeCore p H).inv_mem (hTN ht)) hj)
     rw [commutatorElement_def, inv_inv] at hc
     have e : j * t * j⁻¹ = t * (t⁻¹ * j * t * j⁻¹) := by group

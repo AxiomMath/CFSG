@@ -76,7 +76,7 @@ theorem proper_centric_radical_subgroups (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 G
     exact hTS.not_ge
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := S) (T.subgroupOf S) hlt
   rw [normalizer_subgroupOf_eq hTS'] at hgrow
-  obtain ⟨y, hyN, hyT⟩ := IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨y, hyN, hyT⟩ := exists_mem_notMem_of_lt hgrow
   exact hyT (Subgroup.mem_subgroupOf.mpr (hNS ⟨y.2, Subgroup.mem_subgroupOf.mp hyN⟩))
 
 end CFSG.Semidihedral.Local

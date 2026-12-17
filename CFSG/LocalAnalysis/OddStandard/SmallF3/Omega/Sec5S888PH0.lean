@@ -68,3 +68,43 @@ theorem elt3_order (hq : Sec5B517Quad K z) (i : Fin 4) : orderOf (elt3 hq i) = 3
   α (elt3 hq i)
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+
+public lemma w1_alpha_mem_centralizer_planeV_iff
+    {H X : Type} [Group H] [Group X] {z : H} {K : Fin 4 → Subgroup H} {α : H →* X}
+    (hS : PlaneSetup z K α) {x : H} :
+    α x ∈ centralizer (planeV hS.quad α : Set X) ↔
+      ∀ q ∈ Sec5B517Q8 hS.quad, x * q * x⁻¹ * q⁻¹ ∈ zpowers z := by
+  constructor
+  · intro hx q hq
+    have hqV : α q ∈ planeV hS.quad α := Subgroup.mem_map.mpr ⟨q, hq, rfl⟩
+    have hcomm : α q * α x = α x * α q :=
+      (Subgroup.mem_centralizer_iff.mp hx) (α q) hqV
+    rw [← hS.ker, MonoidHom.mem_ker]
+    rw [show α (x * q * x⁻¹ * q⁻¹) = α x * α q * (α x)⁻¹ * (α q)⁻¹ by
+      simp only [map_mul, map_inv]]
+    rw [← hcomm]
+    group
+  · intro h
+    rw [Subgroup.mem_centralizer_iff]
+    intro v hv
+    obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hv
+    have hker : x * q * x⁻¹ * q⁻¹ ∈ α.ker := by
+      rw [hS.ker]
+      exact h q hq
+    have h1 : α (x * q * x⁻¹ * q⁻¹) = 1 := MonoidHom.mem_ker.mp hker
+    have h2 : α (x * q * x⁻¹) = α q := by
+      have h1' := h1
+      rw [show α (x * q * x⁻¹ * q⁻¹) = α (x * q * x⁻¹) * (α q)⁻¹ by
+        simp only [map_mul, map_inv]] at h1'
+      exact mul_inv_eq_one.mp h1'
+    rw [show α (x * q * x⁻¹) = α x * α q * (α x)⁻¹ by
+      simp only [map_mul, map_inv]] at h2
+    have h3 := congrArg (· * α x) h2
+    simpa [mul_assoc] using h3.symm
+
+end CFSG.OddStandard.SmallF3.Omega

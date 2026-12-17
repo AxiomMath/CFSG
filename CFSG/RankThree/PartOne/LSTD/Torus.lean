@@ -38,18 +38,9 @@ theorem torusElt_pow (i j : Fin n) (u : Kˣ) (m : ℕ) :
 
 end TorusElt
 
-theorem exists_pow_eq_of_pow_five {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 5) {u : Kˣ} (hu : u ^ 5 = 1) :
-    ∃ m < 5, ζ ^ m = u := by
-  have hζK : IsPrimitiveRoot (ζ : K) 5 := IsPrimitiveRoot.coe_units_iff.mpr hζ
-  have hu' : (u : K) ^ 5 = 1 := by
-    have := congrArg (fun w : Kˣ => (w : K)) hu
-    simpa using this
-  obtain ⟨m, hm, hmu⟩ := hζK.eq_pow_of_pow_eq_one hu'
-  exact ⟨m, hm, Units.ext (by simpa using hmu)⟩
-
 theorem bar_mul_eq_one (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f + 1) {u : Kˣ}
     (hu : u ^ 5 = 1) : hU.bar (u : K) * (u : K) = 1 :=
-  KCUnitaryPlane.bar_eq_inv_of_pow_eq_one hU h5 (by
+  GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one hU h5 (by
     have := congrArg (fun w : Kˣ => (w : K)) hu
     simpa using this)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.Full3A
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.ThreeB
+import CFSG.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 
@@ -44,7 +45,7 @@ theorem map_congr_conj_inv_map (h : C0 σ) (E : Subgroup (MulAut (C0 σ))) :
   have hid : ∀ y : MulAut (C0 σ),
       (MulAut.congr (MulAut.conj h⁻¹)) ((MulAut.congr (MulAut.conj h)) y) = y := by
     intro y
-    rw [CFSG.RankThree.PartTwo.Sec19.congr_apply_eq, CFSG.RankThree.PartTwo.Sec19.congr_apply_eq]
+    rw [mulAut_congr_eq, mulAut_congr_eq]
     simp [map_inv]
     group
   ext z
@@ -74,7 +75,7 @@ theorem cen_le_closure_model_odd (P : D4ParOdd ℓ f X σ) {E : Subgroup (MulAut
     set E' : Subgroup (MulAut (C0 σ)) := E.map (MulAut.congr φ).toMonoidHom with hE'
     have hE'ab : IsElemAbelian 3 E' := CFSG.Open.IsElemAbelian.map hE _
     have hcj : ∀ k : C0 σ, (MulAut.congr φ) (MulAut.conj k) = MulAut.conj (g * k * g⁻¹) :=
-      fun k => CFSG.RankThree.PartTwo.Sec4.E27.congr_conj_conj g k
+      fun k => congr_conj_conj g k
     have hx'E : MulAut.conj (g * x * g⁻¹) ∈ E' := ⟨MulAut.conj x, hx, hcj x⟩
     have hb'E : MulAut.conj (g * b * g⁻¹) ∈ E' := ⟨MulAut.conj b, hbE, hcj b⟩
     have hx'1 : g * x * g⁻¹ ≠ 1 := fun h1 =>
@@ -99,7 +100,7 @@ theorem cen_le_closure_model_odd (P : D4ParOdd ℓ f X σ) {E : Subgroup (MulAut
     have hb : E'.map (MulAut.congr (MulAut.conj g⁻¹)).toMonoidHom = E :=
       map_congr_conj_inv_map g E
     have hc : (MulAut.congr (MulAut.conj g⁻¹)) (MulAut.conj (g * x * g⁻¹)) = MulAut.conj x := by
-      rw [CFSG.RankThree.PartTwo.Sec4.E27.congr_conj_conj]
+      rw [congr_conj_conj]
       congr 1
       group
     rw [cen_map_conj_odd σ g x, hb, hc] at hback

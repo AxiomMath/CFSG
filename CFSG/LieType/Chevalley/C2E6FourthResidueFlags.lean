@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.C2E6FourthResidueOrder
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 

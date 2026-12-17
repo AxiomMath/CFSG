@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -88,16 +89,10 @@ noncomputable def prodEquivMulProdInf (H K : Subgroup G) :
     ((Equiv.sigmaCongrRight fun y => (Equiv.subtypeEquivRight (fun x => by
         simp [Subtype.ext_iff])).trans (fiberEquivInfOfMem H K y)).trans (Equiv.sigmaEquivProd _ _))
 
-theorem natCard_mul_mul_natCard_inf (H K : Subgroup G) :
-    Nat.card ((H : Set G) * (K : Set G)) * Nat.card (H ⊓ K : Subgroup G)
-      = Nat.card H * Nat.card K := by
-  rw [← Nat.card_prod, ← Nat.card_prod,
-    Nat.card_eq_of_bijective _ (prodEquivMulProdInf H K).bijective]
-
 theorem natCard_mul_eq_natCard_mul_natCard_div_natCard_inf [Finite G] (H K : Subgroup G) :
     Nat.card ((H : Set G) * (K : Set G))
       = Nat.card H * Nat.card K / Nat.card (H ⊓ K : Subgroup G) :=
-  (Nat.div_eq_of_eq_mul_left Nat.card_pos (natCard_mul_mul_natCard_inf H K).symm).symm
+  (Nat.div_eq_of_eq_mul_left Nat.card_pos (card_setMul_mul_card_inf H K).symm).symm
 
 theorem ncard_mul_eq_natCard_mul_natCard_div_natCard_inf [Finite G] (H K : Subgroup G) :
     ((H : Set G) * (K : Set G)).ncard

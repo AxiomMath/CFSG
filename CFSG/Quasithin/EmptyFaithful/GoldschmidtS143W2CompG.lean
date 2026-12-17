@@ -24,31 +24,6 @@ omit [Finite G] in
 theorem isQuasisimple_of_isComponentIn (hL : IsComponentIn L H) : CFSG.IsQuasisimple ↥L :=
   CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hL.1) hL.2.1
 
-omit [Finite G] in
-theorem ne_bot_of_isComponentIn (hL : IsComponentIn L H) : L ≠ ⊥ := by
-  intro h
-  have : Nontrivial ↥L :=
-    CFSG.LocalCores.isQuasisimple_nontrivial (isQuasisimple_of_isComponentIn hL)
-  rw [h] at this
-  exact not_nontrivial _ this
-
-theorem pCoreOf_le_centralizer_of_isComponentIn (hL : IsComponentIn L H) :
-    pCoreOf 2 H ≤ Subgroup.centralizer (L : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hRs : Group.IsSolvable (CFSG.pCore 2 ↥H) := by
-    have := (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).isNilpotent
-    infer_instance
-  have hcomm := (CFSG.LocalCores.component_solvable_centralizer hRs
-    (Subgroup.Normal.isSubnormal (CFSG.pCore_normal (p := 2) (G := ↥H)))).1 _ hL.2
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hcomm
-  intro p hp
-  rw [pCoreOf_eq_map_pCore] at hp
-  obtain ⟨p', hp', rfl⟩ := hp
-  refine Subgroup.mem_centralizer_iff.mpr fun l hl => ?_
-  have hl' : (⟨l, hL.1 hl⟩ : ↥H) ∈ L.subgroupOf H := Subgroup.mem_subgroupOf.mpr hl
-  have := Subgroup.mem_centralizer_iff.mp (hcomm hl') p' hp'
-  exact (congrArg Subtype.val this).symm
-
 end Comp
 
 section NoComp

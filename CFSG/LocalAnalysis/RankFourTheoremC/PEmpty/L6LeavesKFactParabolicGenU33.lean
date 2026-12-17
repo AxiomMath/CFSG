@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
 public import CFSG.Quasithin.Background.C22PfG
 public import CFSG.Quasithin.Background.SmithC27RCaseIIG2Iso
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
 
 public section
 
@@ -49,12 +52,12 @@ theorem hasParGen_of_isPSU_three_three
   set Γ₀ := ↥(adjointGroup Tag.G2 (ZMod 2)) with hΓ₀
   have hcardΓ : Nat.card Γ₀ = 12096 := by
     rw [hΓ₀, ← Nat.card_congr eA.toEquiv,
-      SmithC27.card_quasithinG2' (n := 1) (by rw [hF, pow_one]), hF]
+      Quasithin.card_quasithinG2_1527d (n := 1) (by rw [hF, pow_one]), hF]
     norm_num
   have hcardC : Nat.card (commutator Γ₀) = 6048 := by
     rw [← Nat.card_congr (commutatorEquiv eA).toEquiv,
       ← Nat.card_congr (commutatorSubgroupEquiv (quasithinG2 (ZMod 2))).toEquiv]
-    exact SBc11.card_of_isPSU_three_three hD
+    exact Vol2.Ch11.SecA.card_of_isPSU_three hD
   have hcardq : Nat.card (Γ₀ ⧸ commutator Γ₀) = 2 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator Γ₀)
     rw [hcardΓ, hcardC] at h
@@ -77,7 +80,7 @@ theorem hasParGen_of_isPSU_three_three
       rw [hbot, Subgroup.mem_bot] at ha2
       exact Subtype.ext ha2
     have hle := Nat.card_le_card_of_injective _ hinj
-    rw [hcardq, hQi, card_subgroupOf_of_le hradA, card_radical_G2_zmod_two] at hle
+    rw [hcardq, hQi, natCard_subgroupOf_eq_natCard_of_le hradA, card_radical_G2_zmod_two] at hle
     omega
   let eΔ : ↥(commutator Γ₀) ≃* CFSG.Open.PSU3 3 1 :=
     ((commutatorEquiv eA).symm.trans (commutatorSubgroupEquiv (quasithinG2 (ZMod 2))).symm).trans

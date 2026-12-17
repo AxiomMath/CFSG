@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenPlaneDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsFine
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Layer
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.Gen
 open CFSG.Open
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (eq_of_isComponentOf_of_perfect_le
-  le_of_perfect_of_solvable_quotient fixSubgroupCongrEquiv eq_bot_or_top_of_isSubnormal')
+  le_of_perfect_of_solvable_quotient fixSubgroupCongrEquiv)
 open scoped commutatorElement
 
 @[expose] def CompsNormal (C : Type*) [Group C] : Prop :=
@@ -40,7 +41,7 @@ theorem compsNormal_of_normal_quasisimple {C : Type} [Group C] [Finite C] (J : S
   have hJc : IsComponentOf J ⊤ :=
     ⟨le_top, IsSubnormal.step le_top ((Subgroup.normal_subgroupOf_iff le_top).2
       fun h k hh _ => hJ.conj_mem h hh k) (IsSubnormal.refl _),
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hq⟩
+      T263.DX.open_of_native hq⟩
   obtain rfl := eq_of_isComponentOf_of_perfect_le hJc
     (fun P _ hP => le_of_perfect_of_solvable_quotient hsol hP) hK
   exact hJ
@@ -55,7 +56,7 @@ theorem compsNormal_fixSubgroup_of_le {S : Type} [Group S] [Finite S] {β : MulA
 
 theorem compsNormal_of_isSimpleGroup {C : Type*} [Group C] [IsSimpleGroup C] : CompsNormal C := by
   intro K hK
-  rcases eq_bot_or_top_of_isSubnormal' hK.2.1 with rfl | rfl <;> infer_instance
+  rcases IsSubnormal.eq_bot_or_top hK.2.1 with rfl | rfl <;> infer_instance
 
 theorem compsNormal_fixSubgroup_of_derived_eq_simple {S : Type} [Group S] [Finite S]
     {δ : MulAut S} {J : Subgroup S} (hder : ⁅fixSubgroup δ, fixSubgroup δ⁆ = J)
@@ -82,7 +83,7 @@ theorem compsNormal_fixSubgroup_of_derived_eq_simple {S : Type} [Group S] [Finit
     rw [e]
     exact Subgroup.commutator_mem_commutator (y⁻¹).2 (x⁻¹).2
   exact compsNormal_fixSubgroup_of_le hJC
-    (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnc)
+    (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc)
     hsol
 
 theorem compsNormal_fixSubgroup_of_congr {S G : Type*} [Group S] [Group G] (e : S ≃* G)

@@ -4,6 +4,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_3
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_6
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_7_Core
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.kerRepresentation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Analysis.Complex.Norm
+import CFSG.Mathlib.Analysis.InnerProductSpace.Rayleigh
+import CFSG.Mathlib.Analysis.InnerProductSpace.Semisimple
+import CFSG.Mathlib.LinearAlgebra.Semisimple
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
 
 namespace CFSG
 end CFSG
@@ -152,44 +158,7 @@ universe u v
 
 open Section1 Section2 Section3
 
-private theorem signed_irreducible_of_irreducible_pf44
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section3.IsSignedIrreducibleCharacter χ := by
-  exact ⟨1, Or.inl rfl, χ, hχ, by simp⟩
-
-private theorem sign_mul_self_eq_one_pf44
-    {ε : ℂ} (hε : Section1.IsSign ε) :
-    ε * ε = 1 := by
-  rcases hε with rfl | rfl <;> norm_num
-
-private theorem subgroupInKernel'_of_eq_pf44
-    {G : Type*} [Group G]
-    {phi psi : Section1.ClassFunction G} {A : Subgroup G}
-    (hEq : phi = psi) (hA : Section1.subgroupInKernel' phi A) :
-    Section1.subgroupInKernel' psi A := by
-  intro a
-  rw [← hEq]
-  exact hA a
-
-private theorem subgroupInKernel'_subgroupRestriction_iff_pf44
-    {G : Type*} [Group G]
-    (H A : Subgroup G) (hAH : A ≤ H) (phi : Section1.ClassFunction G) :
-    Section1.subgroupInKernel' (Section1.subgroupRestriction H phi) (A.subgroupOf H) ↔
-      Section1.subgroupInKernel' phi A := by
-  have hdegree :
-      Section1.degree (Section1.subgroupRestriction H phi) = Section1.degree phi := by
-    simp [Section1.degree, Section1.subgroupRestriction]
-  constructor
-  · intro h a
-    simpa [Section1.subgroupRestriction, hdegree] using
-      h ⟨⟨(a : G), hAH a.2⟩, a.2⟩
-  · intro h a
-    simpa [Section1.subgroupRestriction, hdegree] using
-      h ⟨((a : A.subgroupOf H) : H), a.2⟩
-
-private theorem subgroupInKernel'_characterInflationByHom_mk'_pf44
+public theorem subgroupInKernel'_characterInflationByHom_mk'_pf44
     {L : Type*} [Group L] {K : Subgroup L} [K.Normal]
     (chi : (L ⧸ K) →* ℂˣ) :
     Section1.subgroupInKernel'
@@ -202,7 +171,7 @@ private theorem subgroupInKernel'_characterInflationByHom_mk'_pf44
     simp [Section1.degree, Section1.characterInflationByHom]
   simp [Section1.characterInflationByHom, hkq, hdeg]
 
-private theorem characterInflationByHom_mk'_injective_pf44
+public theorem characterInflationByHom_mk'_injective_pf44
     {L : Type*} [Group L] {K : Subgroup L} [K.Normal] :
     Function.Injective
       (fun chi : (L ⧸ K) →* ℂˣ =>
@@ -215,7 +184,7 @@ private theorem characterInflationByHom_mk'_injective_pf44
     using hval
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem characterInflationByHom_mk'_isIrreducibleCharacterOnGroup_pf44
+public theorem characterInflationByHom_mk'_isIrreducibleCharacterOnGroup_pf44
     {L : Type u} [Group L] [Finite L] {K : Subgroup L} [K.Normal]
     (chi : (L ⧸ K) →* ℂˣ) :
     Section1.IsIrreducibleCharacterOnGroup
@@ -248,170 +217,7 @@ private theorem characterInflationByHom_mk'_isIrreducibleCharacterOnGroup_pf44
               (Section1.representationTwistByCharacter_character lambda rho0).symm
   exact ⟨1, rho, hρirr, hchar⟩
 
-private theorem complex_norm_eq_one_of_pow_eq_one_pf44
-    {z : ℂ} {n : ℕ} (hn : n ≠ 0) (hz : z ^ n = 1) :
-    ‖z‖ = 1 := by
-  have hpow : ‖z‖ ^ n = (1 : ℝ) := by
-    simpa [hz] using (norm_pow z n).symm
-  have habs_pow : |(‖z‖ : ℝ) ^ n| = 1 := by
-    rw [hpow, abs_one]
-  have habs : |(‖z‖ : ℝ)| = 1 :=
-    (abs_pow_eq_one (‖z‖ : ℝ) hn).mp habs_pow
-  simpa [abs_of_nonneg (norm_nonneg z)] using habs
-
-private theorem complex_eq_one_of_pow_eq_one_of_one_le_re_pf44
-    {z : ℂ} {n : ℕ} (hn : n ≠ 0) (hz : z ^ n = 1) (hre : 1 ≤ z.re) :
-    z = 1 := by
-  have hnorm : ‖z‖ = 1 := complex_norm_eq_one_of_pow_eq_one_pf44 hn hz
-  have hre_le : z.re ≤ 1 := by
-    simpa [hnorm] using Complex.re_le_norm z
-  have hre_eq : z.re = 1 := le_antisymm hre_le hre
-  have hnormSq : z.re * z.re + z.im * z.im = 1 := by
-    have h := Complex.normSq_eq_norm_sq z
-    rw [Complex.normSq_apply, hnorm] at h
-    norm_num at h
-    exact h
-  have him_sq : z.im * z.im = 0 := by
-    nlinarith
-  have him : z.im = 0 := mul_self_eq_zero.mp him_sq
-  exact Complex.ext (by simp [hre_eq]) (by simp [him])
-
-private theorem eigenspace_finrank_pos_pf44
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} (μ : f.Eigenvalues) :
-    0 < Module.finrank ℂ (f.eigenspace (μ : ℂ)) := by
-  have hμ : f.HasEigenvalue (μ : ℂ) :=
-    Module.End.hasEigenvalue_of_hasGenEigenvalue μ.property
-  rcases hμ.exists_hasEigenvector with ⟨v, hv⟩
-  rw [Module.finrank_pos_iff_exists_ne_zero]
-  refine ⟨⟨v, ?_⟩, ?_⟩
-  · rw [Module.End.mem_eigenspace_iff]
-    exact hv.apply_eq_smul
-  · intro hzero
-    have hvzero : v = 0 := by
-      simpa using congrArg Subtype.val hzero
-    exact hv.2 hvzero
-
-private theorem finite_order_eq_one_of_trace_eq_finrank_pf44
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (f : Module.End ℂ V) {n : ℕ} (hn : n ≠ 0) (hpow : f ^ n = 1)
-    (htrace : LinearMap.trace ℂ V f = (Module.finrank ℂ V : ℂ)) :
-    f = 1 := by
-  classical
-  let m : f.Eigenvalues → ℝ :=
-    fun μ => (Module.finrank ℂ (f.eigenspace (μ : ℂ)) : ℝ)
-  have htrace_one :
-      LinearMap.trace ℂ V f =
-        ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) := by
-    simpa [m] using
-      (Section1.trace_pow_eq_sum_eigenvalues (f := f) (n := n) (k := 1) hn hpow)
-  have htrace_zero :
-      (Module.finrank ℂ V : ℂ) =
-        ∑ μ : f.Eigenvalues, (m μ : ℂ) := by
-    have h0 :=
-      Section1.trace_pow_eq_sum_eigenvalues (f := f) (n := n) (k := 0) hn hpow
-    simpa [m, LinearMap.trace_id] using h0
-  have hsum_complex :
-      ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) =
-        ∑ μ : f.Eigenvalues, (1 : ℂ) * (m μ : ℂ) := by
-    rw [← htrace_one, htrace, htrace_zero]
-    simp
-  have hsum_real :
-      ∑ μ : f.Eigenvalues, (μ : ℂ).re * m μ =
-        ∑ μ : f.Eigenvalues, (1 : ℝ) * m μ := by
-    have h := congrArg Complex.re hsum_complex
-    simpa [Complex.re_sum, Complex.re_mul_ofReal] using h
-  have hle :
-      ∀ μ ∈ (Finset.univ : Finset f.Eigenvalues),
-        (μ : ℂ).re * m μ ≤ (1 : ℝ) * m μ := by
-    intro μ hμ
-    have hμpow : (μ : ℂ) ^ n = 1 :=
-      Section1.eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
-    have hnorm : ‖(μ : ℂ)‖ = 1 :=
-      complex_norm_eq_one_of_pow_eq_one_pf44 hn hμpow
-    have hre_le : (μ : ℂ).re ≤ 1 := by
-      simpa [hnorm] using Complex.re_le_norm (μ : ℂ)
-    exact mul_le_mul_of_nonneg_right hre_le (by positivity : 0 ≤ m μ)
-  have heq_each :
-      ∀ μ : f.Eigenvalues, (μ : ℂ).re * m μ = (1 : ℝ) * m μ := by
-    intro μ
-    exact (Finset.sum_eq_sum_iff_of_le hle).mp (by simpa using hsum_real) μ
-      (Finset.mem_univ μ)
-  have heigen_eq_one : ∀ μ : f.Eigenvalues, (μ : ℂ) = 1 := by
-    intro μ
-    have hpos_nat : 0 < Module.finrank ℂ (f.eigenspace (μ : ℂ)) :=
-      eigenspace_finrank_pos_pf44 μ
-    have hpos : 0 < m μ := by
-      dsimp [m]
-      exact_mod_cast hpos_nat
-    have hre_eq : (μ : ℂ).re = 1 := by
-      have h := heq_each μ
-      nlinarith
-    have hμpow : (μ : ℂ) ^ n = 1 :=
-      Section1.eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
-    exact complex_eq_one_of_pow_eq_one_of_one_le_re_pf44 hn hμpow (by linarith)
-  have htop :
-      f.eigenspace (1 : ℂ) = ⊤ := by
-    have hsemi : f.IsSemisimple := Section1.end_isSemisimple_of_pow_eq_one f hn hpow
-    have hiSup := Section1.eigenspace_iSup_eq_top_over_eigenvalues (f := f) hsemi
-    apply top_unique
-    rw [← hiSup]
-    refine iSup_le ?_
-    intro μ
-    simp [heigen_eq_one μ]
-  ext v
-  have hv : v ∈ f.eigenspace (1 : ℂ) := by
-    rw [htop]
-    exact Submodule.mem_top
-  rw [Module.End.mem_eigenspace_iff] at hv
-  simpa using hv
-
-private theorem subgroupInRepresentationKernel_of_subgroupInKernel'_character_pf44
-    {G V : Type*} [Group G] [Finite G]
-    [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : Representation ℂ G V) (A : Subgroup G)
-    (hV : Section1.subgroupInKernel' ρ.character A) :
-    Section1.subgroupInRepresentationKernel ρ A := by
-  intro a
-  have hn : orderOf (a : G) ≠ 0 := Nat.ne_of_gt (orderOf_pos (a : G))
-  have hpow : (ρ (a : G)) ^ orderOf (a : G) = 1 := by
-    rw [← MonoidHom.map_pow, pow_orderOf_eq_one, MonoidHom.map_one]
-  have htrace : LinearMap.trace ℂ V (ρ (a : G)) = (Module.finrank ℂ V : ℂ) := by
-    have hchar := hV a
-    rw [Section1.degree] at hchar
-    change ρ.character (a : G) = ρ.character (1 : G) at hchar
-    simpa [Representation.character] using hchar
-  exact finite_order_eq_one_of_trace_eq_finrank_pf44 (ρ (a : G)) hn hpow htrace
-
-private theorem exists_ne_one_mem_of_natCard_ne_one_pf44
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (hH : Nat.card H ≠ 1) :
-    ∃ x : G, x ∈ H ∧ x ≠ 1 := by
-  have hH_ne_bot : H ≠ ⊥ := by
-    intro hbot
-    apply hH
-    simp [hbot]
-  rcases Subgroup.ne_bot_iff_exists_ne_one.mp hH_ne_bot with ⟨x, hx1⟩
-  exact ⟨x, x.2, by simpa using hx1⟩
-
-private theorem w2_le_K_of_hypothesis_4_2_pf44
-    {L : Type u} [Group L] [Finite L]
-    {K W1 W2 W : Subgroup L}
-    (h42 : hypothesis_4_2_statement K W1 W2 W) :
-    W2 ≤ K := by
-  rcases h42 with ⟨_hsemi, _hHall, _hcyc1, hcard1, _hcyc2, _hcard2,
-      hcent, _hW1, _hW2, _hW, _hodd⟩
-  rcases exists_ne_one_mem_of_natCard_ne_one_pf44 W1 hcard1 with ⟨x, hxW1, hx1⟩
-  have hcentx : Section2.centralizerIn K x = W2 := by
-    exact hcent ⟨x, hxW1⟩ (by
-      intro hxsub
-      exact hx1 (Subtype.ext_iff.mp hxsub))
-  intro z hz
-  have hz' : z ∈ Section2.centralizerIn K x := by
-    simpa [hcentx] using hz
-  exact (Subgroup.mem_inf.mp hz').1
-
-private theorem normal_K_of_hypothesis_4_2_pf44
+public theorem normal_K_of_hypothesis_4_2_pf44
     {L : Type u} [Group L] [Finite L]
     {K W1 W2 W : Subgroup L}
     (h42 : hypothesis_4_2_statement K W1 W2 W) :
@@ -427,7 +233,7 @@ private theorem normal_K_of_hypothesis_4_2_pf44
   simpa [Section2.conjBy, mul_assoc] using
     K.mul_mem (K.mul_mem hh hwk) (K.inv_mem hh)
 
-private theorem natCard_quotient_K_eq_natCard_W1_pf44
+public theorem natCard_quotient_K_eq_natCard_W1_pf44
     {L : Type u} [Group L] [Finite L]
     {K W1 W2 W : Subgroup L}
     (hKnorm : K.Normal)
@@ -473,7 +279,7 @@ private theorem natCard_quotient_K_eq_natCard_W1_pf44
       _ = y := by simp [hxy_inv]
   exact (Nat.card_congr (Equiv.ofBijective q ⟨hq_inj, hq_surj⟩)).symm
 
-private theorem isCyclic_quotient_K_of_hypothesis_4_2_pf44
+public theorem isCyclic_quotient_K_of_hypothesis_4_2_pf44
     {L : Type u} [Group L] [Finite L]
     {K W1 W2 W : Subgroup L}
     (hKnorm : K.Normal)
@@ -521,7 +327,7 @@ private theorem isCyclic_quotient_ker_of_hypothesis_4_2_pf44
       (normal_K_of_hypothesis_4_2_pf44 h42) h42
   exact isCyclic_of_surjective q hq_surj
 
-private theorem irreducible_eq_principal_of_both_kernels_pf44
+public theorem irreducible_eq_principal_of_both_kernels_pf44
     {L : Type u} [Group L] [Finite L]
     {W1 W2 W : Subgroup L}
     (h31 : Section3.hypothesis_3_1_statement W1 W2 W)
@@ -535,12 +341,12 @@ private theorem irreducible_eq_principal_of_both_kernels_pf44
   rcases hψ with ⟨n, ρ, hρirr, hchar⟩
   have hkerRep1 :
       Section1.subgroupInRepresentationKernel ρ (W1.subgroupOf W) :=
-    subgroupInRepresentationKernel_of_subgroupInKernel'_character_pf44
-      ρ (W1.subgroupOf W) (subgroupInKernel'_of_eq_pf44 hchar hker1)
+    Section1.subgroupInRepresentationKernel_of_subgroupInKernel'_character
+      ρ (W1.subgroupOf W) (Section1.subgroupInKernel'_of_eq hchar hker1)
   have hkerRep2 :
       Section1.subgroupInRepresentationKernel ρ (W2.subgroupOf W) :=
-    subgroupInRepresentationKernel_of_subgroupInKernel'_character_pf44
-      ρ (W2.subgroupOf W) (subgroupInKernel'_of_eq_pf44 hchar hker2)
+    Section1.subgroupInRepresentationKernel_of_subgroupInKernel'_character
+      ρ (W2.subgroupOf W) (Section1.subgroupInKernel'_of_eq hchar hker2)
   ext x
   rcases hDirect.mul_surjective (x : L) x.2 with ⟨a, ha, b, hb, hmul⟩
   let aW : W := ⟨a, hDirect.left_le ha⟩
@@ -604,7 +410,7 @@ private theorem subgroupRestriction_isIrreducibleCharacterOnGroup_of_kernel_cont
     Section1.IsIrreducibleCharacterOnGroup (Section1.subgroupRestriction W χ) := by
   rcases hχ with ⟨n, ρ, hρirr, rfl⟩
   have hkerRep : Section1.subgroupInRepresentationKernel ρ K :=
-    subgroupInRepresentationKernel_of_subgroupInKernel'_character_pf44 ρ K hkerK
+    Section1.subgroupInRepresentationKernel_of_subgroupInKernel'_character ρ K hkerK
   have hKleKer : K ≤ ρ.ker := by
     intro k hk
     exact hkerRep ⟨k, hk⟩
@@ -640,13 +446,13 @@ private theorem subgroupRestriction_kernel_W2_of_kernel_containing_K_pf44
     {χ : Section1.ClassFunction L}
     (hkerK : Section1.subgroupInKernel' χ K) :
     Section1.subgroupInKernel' (Section1.subgroupRestriction W χ) (W2.subgroupOf W) := by
-  have hW2leK : W2 ≤ K := w2_le_K_of_hypothesis_4_2_pf44 h42
+  have hW2leK : W2 ≤ K := w2_le_K_of_hypothesis_4_2 h42
   rcases h42 with ⟨_hsemi, _hHall, _hcyc1, _hcard1, _hcyc2, _hcard2,
       _hcent, _hW1, hW2, _hW, _hodd⟩
   have hW2ker : Section1.subgroupInKernel' χ W2 := by
     intro x
     exact hkerK ⟨x, hW2leK x.2⟩
-  exact (subgroupInKernel'_subgroupRestriction_iff_pf44 W W2 hW2 χ).mpr hW2ker
+  exact (Section1.subgroupInKernel'_subgroupRestriction_iff W W2 hW2 χ).mpr hW2ker
 
 private theorem proposition_4_4_forward_restriction_to_W
     {L : Type u} [Group L] [Finite L]
@@ -676,7 +482,7 @@ private theorem proposition_4_4_forward_restriction_to_W
     omega_column_eq_base_of_right_kernel_pf44
       (W1 := W1) (W2 := W2) (W := W)
       (I := I) (J := J) (i0 := i0) (j0 := j0)
-      h31 hω (subgroupInKernel'_of_eq_pf44 hres hresKer)
+      h31 hω (Section1.subgroupInKernel'_of_eq hres hresKer)
   refine ⟨i, ?_⟩
   simpa [hj] using hres
 
@@ -715,7 +521,7 @@ private theorem proposition_4_4_forward_uniqueness
   have hchiEq :
       χ = Section3.sigmaOfPF35 ω χpf (ω i j0) := by
     exact huniq (hω.irreducible i j0)
-      (signed_irreducible_of_irreducible_pf44 hχ) hchiV
+      (signed_irreducible_of_irreducible_pf43 hχ) hchiV
   have hpiV :
       ∀ x : L, ∀ hx : x ∈ Section3.cyclicTISet W1 W2 W,
         (deltaSign j0 • piChar i j0) x =
@@ -736,7 +542,7 @@ private theorem proposition_4_4_forward_uniqueness
           (deltaSign j0 * deltaSign j0) *
             ω i j0 ⟨x, Section3.cyclicTISet_subset W1 W2 W hx⟩ := by ring
       _ = ω i j0 ⟨x, Section3.cyclicTISet_subset W1 W2 W hx⟩ := by
-        rw [sign_mul_self_eq_one_pf44 (hsign j0)]
+        rw [sign_mul_self_eq_one_pf43 (hsign j0)]
         simp
   have hpiEq :
       deltaSign j0 • piChar i j0 = Section3.sigmaOfPF35 ω χpf (ω i j0) := by
@@ -801,7 +607,7 @@ private theorem proposition_4_4_reverse_exhaustion
     Monoid.neZero_exponent_of_finite (G := L ⧸ K)
   have hRoots : HasEnoughRootsOfUnity ℂ (Monoid.exponent (L ⧸ K)) := by
     let : NeZero (Monoid.exponent (L ⧸ K)) := hExpNeZero
-    exact Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent (L ⧸ K))
+    exact complex_hasEnoughRootsOfUnity (Monoid.exponent (L ⧸ K))
   have hcard_quot : Nat.card ((L ⧸ K) →* ℂˣ) = Nat.card (L ⧸ K) := by
     let : CommGroup (L ⧸ K) := by
       simpa using hQcyc.commGroup
@@ -857,7 +663,7 @@ private theorem proposition_4_4_reverse_exhaustion
   obtain ⟨chi, hchi⟩ := hbij.surjective i
   have hEq : inflated chi = piChar i j0 := by
     simpa [f, hchi] using hf_spec chi
-  exact subgroupInKernel'_of_eq_pf44 hEq
+  exact Section1.subgroupInKernel'_of_eq hEq
     (subgroupInKernel'_characterInflationByHom_mk'_pf44 (K := K) chi)
 
 /-- PF `(4.4)`: every base-column character has degree one. -/
@@ -888,7 +694,7 @@ public theorem proposition_4_4_baseColumn_degree_one
     Monoid.neZero_exponent_of_finite (G := L ⧸ K)
   have hRoots : HasEnoughRootsOfUnity ℂ (Monoid.exponent (L ⧸ K)) := by
     let : NeZero (Monoid.exponent (L ⧸ K)) := hExpNeZero
-    exact Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent (L ⧸ K))
+    exact complex_hasEnoughRootsOfUnity (Monoid.exponent (L ⧸ K))
   have hcard_quot : Nat.card ((L ⧸ K) →* ℂˣ) = Nat.card (L ⧸ K) := by
     let : CommGroup (L ⧸ K) := by
       simpa using hQcyc.commGroup

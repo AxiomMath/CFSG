@@ -11,12 +11,9 @@ public import CFSG.LieType.Chevalley.GraphFixedE6DiagonalCubes
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
-public import Certificates.Certificate13720
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 
 public section
 
@@ -94,12 +91,12 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_E8Five
     obtain ⟨g, hg⟩ := hinner ha
     refine ⟨eR g, ?_⟩
     rw [← hg]
-    exact (mulAut_congr_conj eR g).symm
+    exact (congr_conj_eq eR g).symm
   let A : Subgroup (adjointGroup .E8 K) := E'.comap (MulAut.conj :
     adjointGroup .E8 K →* MulAut (adjointGroup .E8 K))
   have hconj : Function.Injective (MulAut.conj : adjointGroup .E8 K →*
       MulAut (adjointGroup .E8 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    conj_injective_of_center_bot center_adjointGroup_eq_bot
   have hAmap : A.map (MulAut.conj : adjointGroup .E8 K →*
       MulAut (adjointGroup .E8 K)) = E' := Subgroup.map_comap_eq_self hE'range
   have hA : IsElemAbelian 5 A := (hE.map (MulAut.congr eR).toMonoidHom).comap hconj
@@ -228,12 +225,12 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_E8Three
     obtain ⟨g, hg⟩ := hinner ha
     refine ⟨eR g, ?_⟩
     rw [← hg]
-    exact (mulAut_congr_conj eR g).symm
+    exact (congr_conj_eq eR g).symm
   let A : Subgroup (adjointGroup .E8 K) := E'.comap (MulAut.conj :
     adjointGroup .E8 K →* MulAut (adjointGroup .E8 K))
   have hconj : Function.Injective (MulAut.conj : adjointGroup .E8 K →*
       MulAut (adjointGroup .E8 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    conj_injective_of_center_bot center_adjointGroup_eq_bot
   have hAmap : A.map (MulAut.conj : adjointGroup .E8 K →*
       MulAut (adjointGroup .E8 K)) = E' := Subgroup.map_comap_eq_self hE'range
   have hA : IsElemAbelian 3 A := (hE.map (MulAut.congr eR).toMonoidHom).comap hconj
@@ -288,7 +285,7 @@ theorem largeEvenLabelAll_E8Three_lift_and_fullFixedSolvable {n : ℕ}
       Group.IsSolvable ↥(ggFixedSubgroup E)) ?_ hQ
   intro K _ _ hK
   have : CharP K 2 := charP_two_of_card hK
-  refine ⟨E8ThreeWNorm.ggTorusLift_E8_three_seven, ?_⟩
+  refine ⟨TableBExcTwo.ggTorusLift_E8Two, ?_⟩
   intro E hEI hE hcard hNPC
   apply ggFixedSubgroup_isSolvable_of_recipe_E8Three (K := K) ?_ E hEI hE hcard hNPC
   rwa [hK]

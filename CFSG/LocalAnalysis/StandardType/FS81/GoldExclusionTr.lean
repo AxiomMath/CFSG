@@ -9,27 +9,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 
 open CFSG.Open
 
-theorem mem_normalizer_subgroupOf_iff {X : Type} [Group X] {A M : Subgroup X} (hAM : A ≤ M)
-    (n : M) :
-    n ∈ Subgroup.normalizer ((A.subgroupOf M : Subgroup M) : Set M) ↔
-      (n : X) ∈ Subgroup.normalizer (A : Set X) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hn x
-    constructor
-    · intro hx
-      have := (hn ⟨x, hAM hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx)
-      simpa [Subgroup.mem_subgroupOf] using this
-    · intro hx
-      have hxM : x ∈ M := by
-        have h1 : (n : X)⁻¹ * ((n : X) * x * (n : X)⁻¹) * (n : X) ∈ M :=
-          M.mul_mem (M.mul_mem (M.inv_mem n.2) (hAM hx)) n.2
-        simpa [mul_assoc] using h1
-      have := (hn ⟨x, hxM⟩).mpr (by simpa [Subgroup.mem_subgroupOf] using hx)
-      simpa [Subgroup.mem_subgroupOf] using this
-  · intro hn h
-    simpa [Subgroup.mem_subgroupOf] using hn (h : X)
-
 theorem le_normalizer_of_fusionStronglyClosed {X : Type} [Group X] {A P : Subgroup X}
     (hAP : A ≤ P) (hcl : fusionStronglyClosed (A : Set X) P) :
     P ≤ Subgroup.normalizer (A : Set X) := by

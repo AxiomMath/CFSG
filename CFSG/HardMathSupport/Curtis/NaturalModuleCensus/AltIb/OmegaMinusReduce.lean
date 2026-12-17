@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ResidualTwistedD.E
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Blocks
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ResidualTwistedD.FlagSpinM
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.StatedOmegaScalars
 
 public section
 
@@ -46,7 +47,7 @@ theorem omega_mk_injective (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hr : 1 �
   intro A hA
   rw [MonoidHom.mem_ker, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
     Subgroup.mem_subgroupOf] at hA
-  exact (Subgroup.mem_bot).2 (eq_one_of_mem_statedScalars_statedOmega_two' hirr (n := r + 1)
+  exact (Subgroup.mem_bot).2 (eq_one_of_mem_statedScalars_statedQuadMinus_omega hirr (n := r + 1)
     (by omega) hA)
 
 noncomputable def omegaProjEquiv (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hr : 1 ≤ r) :
@@ -235,7 +236,7 @@ theorem a1_lift (hJH : J ≤ H)
   let e := Subgroup.subgroupOfEquivOfLe hXH
   refine hA1 (X.subgroupOf H) (fun y hy => Subgroup.mem_subgroupOf.2
     (hXJ (Subgroup.mem_subgroupOf.1 hy)))
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv e hq) ?_
+    (Open.IsQuasisimple.of_mulEquiv e hq) ?_
   rwa [Nat.card_congr e.toEquiv]
 
 theorem a2_lift (hJH : J ≤ H)
@@ -255,8 +256,8 @@ theorem a2_lift (hJH : J ≤ H)
   refine hA2 (X₁.subgroupOf H) (X₂.subgroupOf H)
     (fun y hy => Subgroup.mem_subgroupOf.2 (h₁ (Subgroup.mem_subgroupOf.1 hy)))
     (fun y hy => Subgroup.mem_subgroupOf.2 (h₂ (Subgroup.mem_subgroupOf.1 hy)))
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv e₁ hq₁)
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv e₂ hq₂) ?_
+    (Open.IsQuasisimple.of_mulEquiv e₁ hq₁)
+    (Open.IsQuasisimple.of_mulEquiv e₂ hq₂) ?_
     (by rwa [Nat.card_congr e₁.toEquiv]) (by rwa [Nat.card_congr e₂.toEquiv])
     (noAp_center_quotient_of_surjective e₁.toMonoidHom e₁.surjective hn₁)
     (noAp_center_quotient_of_surjective e₂.toMonoidHom e₂.surjective hn₂)
@@ -267,10 +268,6 @@ theorem a2_lift (hJH : J ≤ H)
     (Subgroup.mem_subgroupOf.1 hz))
 
 end Lift
-
-theorem isElemAbelian_map_hom {p : ℕ} {G G' : Type} [Group G] [Group G'] (θ : G →* G')
-    {E : Subgroup G} (h : IsElemAbelian p E) : IsElemAbelian p (E.map θ) :=
-  CFSG.Open.IsElemAbelian.map h _
 
 theorem altIbBarCell_twistedD_of_flagCell (h : TwistedDFlagCell) :
     AltIbBarCell (IsLieOf IdxTwistedD) := by
@@ -335,7 +332,7 @@ theorem altIbBarCell_twistedD_of_flagCell (h : TwistedDFlagCell) :
     have h2 := hιJ _ (hfix _ h1)
     simpa [ι] using h2
   refine h r F b c hirr hr hF p hp57 S hS (a1_lift hJH hA1) (a2_lift hJH hA2) (ι x) hxΩ hxp'
-    hfix' (V.map ι) (E.map ι) ?_ ?_ ?_ (Subgroup.map_mono hEV) (isElemAbelian_map_hom ι hEel) ?_
+    hfix' (V.map ι) (E.map ι) ?_ ?_ ?_ (Subgroup.map_mono hEV) (StandardType.ggK1Sa_isElemAbelian_map ι hEel) ?_
   · rintro _ ⟨v, hv, rfl⟩
     exact hιJ v (hVJ hv)
   · rintro _ ⟨v, hv, rfl⟩

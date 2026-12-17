@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedQuotient
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -14,15 +15,6 @@ section Reduced
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem exists_sylow_map_subtype_eq_inf {p : ℕ} [Fact p.Prime] (K : Subgroup Y) [K.Normal]
-    (Rb : Sylow p Y) :
-    ∃ T : Sylow p K, (T : Subgroup K).map K.subtype = (Rb : Subgroup Y) ⊓ K := by
-  have hR : CFSG.ABGLocalTools.IsSylowOf p (Rb : Subgroup Y) ⊤ :=
-    CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨le_top, Rb.isPGroup, by
-      rw [Subgroup.relIndex_top_right]
-      exact Rb.not_dvd_index⟩
-  exact hR.inf_of_le_normalizer le_top (Subgroup.normalizer_eq_top (H := K)).ge
-
 theorem centralizer_sylow_inf_le_of_psl2GF (hKL1 : KFactL2UnipotentCentralizer)
     {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 1 ≤ n) {K : Subgroup Y} (hKn : K.Normal)
     (hK : Nonempty (K ≃* PSL2GF p n)) (hC : Subgroup.centralizer (K : Set Y) = ⊥)
@@ -30,7 +22,7 @@ theorem centralizer_sylow_inf_le_of_psl2GF (hKL1 : KFactL2UnipotentCentralizer)
     Subgroup.centralizer ((((Rb : Subgroup Y) ⊓ K : Subgroup Y)) : Set Y) ≤
       (Rb : Subgroup Y) ⊓ K := by
   obtain ⟨e⟩ := hK
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨T, hT⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   have hTmem : ∀ t ∈ (T : Subgroup K), (t : Y) ∈ (Rb : Subgroup Y) ⊓ K := fun t ht =>
     hT ▸ Subgroup.mem_map_of_mem K.subtype ht
   have hes : Function.Surjective (e : K →* PSL2GF p n) := e.surjective
@@ -80,7 +72,7 @@ theorem card_dvd_of_isPGroup_of_psl2GF (hKL2 : KFactL2AutPCard) {p n : ℕ} [Fac
   let f : Y →* MulAut (PSL2GF p n) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := K))
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, hC]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, hC]
   have hf : Function.Injective f := (MulAut.congr e).injective.comp hinj
   have h := hKL2 p n hp2 hn (A.map f) (hA.map f)
   rwa [Subgroup.card_map_of_injective hf] at h
@@ -89,7 +81,7 @@ theorem isElemAbelian_sylow_inf_of_psl2GF {p n : ℕ} [Fact p.Prime] (hn : 1 ≤
     {K : Subgroup Y} [K.Normal] (e : K ≃* PSL2GF p n) (Rb : Sylow p Y) :
     IsElemAbelian p ((Rb : Subgroup Y) ⊓ K) ∧
       Nat.card ((Rb : Subgroup Y) ⊓ K : Subgroup Y) = p ^ n := by
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨T, hT⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   have hes : Function.Surjective (e : K →* PSL2GF p n) := e.surjective
   obtain ⟨hUab, hUcard⟩ := psl2GF_sylow p n hn (T.mapSurjective hes)
   rw [Sylow.coe_mapSurjective] at hUab hUcard
@@ -108,7 +100,7 @@ theorem inf_le_normalizer_of_psl2GF {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (
     (hN : Subgroup.normalizer (((Rb : Subgroup Y) ⊓ K : Subgroup Y) : Set Y) ≤ Y₀)
     (hKY₀ : ¬ K ≤ Y₀) :
     Y₀ ⊓ K ≤ Subgroup.normalizer (((Rb : Subgroup Y) ⊓ K : Subgroup Y) : Set Y) := by
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨T, hT⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   have hes : Function.Surjective (e : K →* PSL2GF p n) := e.surjective
   have hB : IsCoatom (Subgroup.normalizer ((T : Subgroup K) : Set K)) := by
     have h := psl2GF_borelCoatom p n hp2 hn (T.mapSurjective hes)

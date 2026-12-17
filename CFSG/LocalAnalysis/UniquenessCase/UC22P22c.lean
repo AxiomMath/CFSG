@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6R2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataThree
 import CFSG.RankThree.FFModules.ChiefFactors
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Goldschmidt.Steps.G75Basic
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -14,12 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4 Setup4)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem uc22p22c_layer_le (H : Subgroup G) : rankThreeLayer H ≤ H := by
-  refine sSup_le ?_
-  rintro L ⟨hL, _⟩
-  exact hL
 
 theorem uc22p22c_hyp612_of_sigma2 (hS : Standing G) (S : Setup G) :
     ∀ p ∈ (PartTwo.Three.dataOfSetup hS S).sig2, ∃ P P₀ : Subgroup G,
@@ -36,7 +34,7 @@ theorem uc22p22c_hyp612_of_sigma2 (hS : Standing G) (S : Setup G) :
     intro hdvd
     exact Q.not_dvd_index (hdvd.trans (Subgroup.relIndex_dvd_index_of_le hQM))
   · intro hle
-    exact hnl ((uc22p22c_layer_le _).trans hle)
+    exact hnl ((RankThreeTheoremC.rankThreeLayer_le _).trans hle)
 
 omit [Finite G] in
 theorem uc22p22c_layerFour_le (H : Subgroup G) : uniqueFourLayer H ≤ H := by
@@ -96,55 +94,16 @@ theorem uc22p22c_hyp612_of_sigma2_four (hS : Standing4 G) (hU : uniqueFourUnique
 
 theorem uc22p22c_mem_Z {D : Data G} {x : G} :
     x ∈ D.Z ↔ x ∈ D.T ∧ (∀ k ∈ D.T, k * x = x * k) ∧ x ^ 2 = 1 :=
-  CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff
-
-omit [Finite G] in
-theorem uc22p22c_elem_mono {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F :=
-  ⟨⟨⟨fun a b => by
-    have h := hE.1.is_comm.comm (⟨a, hFE a.2⟩ : E) ⟨b, hFE b.2⟩
-    have h2 := congrArg Subtype.val h
-    exact Subtype.ext h2⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-
-omit [Finite G] in
-theorem uc22p22c_isPGroup_of_elem {E : Subgroup G} (hE : IsElemAbelian 2 E) : IsPGroup 2 E := by
-  intro g
-  refine ⟨1, ?_⟩
-  have := hE.2 (g : G) g.2
-  exact Subtype.ext (by simpa using this)
+  CGT.PushingUp.mem_omegaOneCenterIn_iff
 
 theorem uc22p22c_U_facts (D : Data G) :
     D.U ≤ pCoreOf 2 D.M ⊓ centralizer (pCoreOf 2 D.M : Set G) ∧ IsElemAbelian 2 D.U :=
   uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM
 
-theorem uc22p22c_pCoreOf_le_T (D : Data G) : pCoreOf 2 D.M ≤ D.T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := D.sylowM.exists_sylow_eq_subgroupOf
-  have h := CFSG.fitting_pCore_le_sylow S
-  rw [hS] at h
-  exact Subgroup.map_le_iff_le_comap.2 h
-
 theorem uc22p22c_normalizer_V (D : Data G) {V : Subgroup G} (hVne : V ≠ ⊥)
     (hel : IsElemAbelian 2 V) (hVM : D.M ≤ normalizer (V : Set G)) :
     normalizer (V : Set G) = D.M :=
-  normalizer_eq_of_isMaxTwoLocal D.maxLocal hVne (uc22p22c_isPGroup_of_elem hel) hVM
-
-theorem uc22p22c_exists_fixed {V T : Subgroup G} (hV : IsPGroup 2 V) (hVne : V ≠ ⊥)
-    (hT : IsPGroup 2 T) (hTV : T ≤ normalizer (V : Set G)) :
-    ∃ v ∈ V, v ≠ 1 ∧ ∀ t ∈ T, t * v * t⁻¹ = v := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial V := (Subgroup.nontrivial_iff_ne_bot V).2 hVne
-  let φ : ↥T →* MulAut ↥V := V.normalizerMonoidHom.comp (Subgroup.inclusion hTV)
-  let : MulAction ↥T ↥V := MulAction.compHom ↥V φ
-  have hdvd : 2 ∣ Nat.card V := by
-    obtain ⟨n, hn0, hn⟩ := hV.nontrivial_iff_card.1 inferInstance
-    rw [hn]
-    exact dvd_pow_self 2 hn0.ne'
-  have h1 : (1 : ↥V) ∈ MulAction.fixedPoints ↥T ↥V := fun t => map_one (φ t)
-  obtain ⟨b, hb, hb1⟩ := hT.exists_fixed_point_of_prime_dvd_card_of_fixed_point ↥V hdvd h1
-  refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun t ht => ?_⟩
-  have := hb ⟨t, ht⟩
-  exact congrArg Subtype.val this
+  normalizer_eq_of_isMaxTwoLocal D.maxLocal hVne (WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hel) hVM
 
 theorem uc22p22c_not_isTI (D : Data G) {V : Subgroup G} (hVne : V ≠ ⊥) (hel : IsElemAbelian 2 V)
     (hVM : D.M ≤ normalizer (V : Set G)) (hVT : V ≤ D.T)
@@ -152,13 +111,13 @@ theorem uc22p22c_not_isTI (D : Data G) {V : Subgroup G} (hVne : V ≠ ⊥) (hel 
   intro hTI
   have hTM : D.T ≤ normalizer (V : Set G) := D.sylowM.le.trans hVM
   obtain ⟨v, hvV, hv1, hvT⟩ :=
-    uc22p22c_exists_fixed (uc22p22c_isPGroup_of_elem hel) hVne D.sylowM.isPGroup hTM
+    exists_ne_one_forall_conj_eq (WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hel) hVne D.sylowM.isPGroup hTM
   have hvZ : v ∈ D.Z := by
     refine uc22p22c_mem_Z.2 ⟨hVT hvV, fun k hk => ?_, hel.2 v hvV⟩
     have := hvT k hk
     calc k * v = (k * v * k⁻¹) * k := by group
       _ = v * k := by rw [this]
-  obtain ⟨g, hgC, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hC
+  obtain ⟨g, hgC, hgM⟩ := not_le_iff_exists_mem_notMem.1 hC
   have hcomm : v * g = g * v := mem_centralizer_iff.1 hgC v hvZ
   have hvc : v ∈ V ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup g V := by
     refine ⟨hvV, CFSG.CGT.Timmesfeld75.mem_conjSubgroup.2 ?_⟩
@@ -420,65 +379,6 @@ theorem uc22p22c_hyp11 (D : Data G) {V : Subgroup G} (hW : InCalW D.M D.T V)
     (hTI : ¬ CFSG.CGT.Timmesfeld75.IsTI V) : F11.Hyp11 D ⊥ V :=
   ⟨Or.inr ⟨rfl, hW⟩, hTI, fun h => absurd h (by rw [Subgroup.card_bot]; omega)⟩
 
-omit [Finite G] in
-theorem uc22p22c_cTilde_bot (M V : Subgroup G) :
-    F11.CTilde M ⊥ V = M ⊓ centralizer (V : Set G) := by
-  ext x
-  simp only [F11.CTilde, Subgroup.mem_iInf, Subgroup.mem_inf]
-  constructor
-  · intro h
-    refine ⟨(h 1 V.one_mem).1, mem_centralizer_iff.2 fun v hv => ?_⟩
-    have h2 : x * v * x⁻¹ * v⁻¹ ∈ (⊥ : Subgroup G) := (h v hv).2.2
-    rw [Subgroup.mem_bot] at h2
-    calc v * x = (x * v * x⁻¹ * v⁻¹) * (v * x) := by rw [h2]; group
-      _ = x * v := by group
-  · rintro ⟨hxM, hxC⟩ v hv
-    refine ⟨hxM, ?_, ?_⟩
-    · rw [Subgroup.mem_normalizer_iff]
-      intro h
-      simp [Subgroup.mem_bot]
-    · have h := mem_centralizer_iff.1 hxC v hv
-      rw [Subgroup.mem_bot]
-      calc x * v * x⁻¹ * v⁻¹ = (x * v) * x⁻¹ * v⁻¹ := rfl
-        _ = (v * x) * x⁻¹ * v⁻¹ := by rw [← h]
-        _ = 1 := by group
-
-omit [Finite G] in
-theorem uc22p22c_isSubnormal_le {H K : Subgroup G} (h : CFSG.Open.IsSubnormal H K) : H ≤ K := by
-  induction h with
-  | refl H => exact le_rfl
-  | step hHM _ _ ih => exact hHM.trans ih
-
-theorem uc22p22c_exists_prime_ge_five {n : ℕ} (hn : 3 ≤ n) :
-    ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ 2 ^ n - 1 := by
-  obtain ⟨m, hm⟩ : ∃ m, 2 ^ n = 8 * 2 ^ m :=
-    ⟨n - 3, by rw [show n = 3 + (n - 3) by omega, pow_add]; norm_num⟩
-  have hm1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  by_contra hcon
-  push Not at hcon
-  have hpos : 2 ^ n - 1 ≠ 0 := by omega
-  have hall : ∀ {d : ℕ}, d.Prime → d ∣ 2 ^ n - 1 → d = 3 := by
-    intro d hd hdvd
-    have hd5 : d < 5 := by
-      by_contra h
-      exact hcon d hd (by omega) hdvd
-    have hodd : ¬ 2 ∣ 2 ^ n - 1 := by omega
-    interval_cases d
-    · exact absurd hd Nat.not_prime_zero
-    · exact absurd hd Nat.not_prime_one
-    · exact absurd hdvd hodd
-    · rfl
-    · exact absurd hd (by norm_num)
-  have hpow := Nat.eq_prime_pow_of_unique_prime_dvd hpos hall
-  have hmod : ∀ k : ℕ, 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-    intro k
-    induction k with
-    | zero => left; rfl
-    | succ k ih => rw [pow_succ]; omega
-  have h := hmod (2 ^ n - 1).primeFactorsList.length
-  rw [← hpow] at h
-  omega
-
 @[expose] def R613Rank (D : Data G) : Prop :=
   ∀ V : Subgroup G, D.M ≤ normalizer (V : Set G) → D.M ⊓ centralizer (V : Set G) = pCoreOf 2 D.M →
     ∀ (p : ℕ) (P P₀ : Subgroup G), UC6.Hyp612 D p P P₀ →
@@ -493,7 +393,7 @@ theorem s22_8_of (D : Data G) (Ch : Choice2011 G) (h111 : F11.R111 D) (hV : S22_
   intro h1930 c
   obtain ⟨hVU1, hVU2⟩ := uc22p22c_U_facts D
   have hVO : c.V ≤ pCoreOf 2 D.M := c.hVU.trans (hVU1.trans inf_le_left)
-  have hel : IsElemAbelian 2 c.V := uc22p22c_elem_mono hVU2 c.hVU
+  have hel : IsElemAbelian 2 c.V := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVU2 c.hVU
   have hVT : c.V ≤ D.T := hVO.trans (uc22p22c_pCoreOf_le_T D)
   have hTI := uc22p22c_not_isTI D c.hVne hel c.hVM hVT c.hC
   have hH11 := uc22p22c_hyp11 D (hV h1930 c).1 hTI
@@ -506,7 +406,7 @@ theorem s22_8_of (D : Data G) (Ch : Choice2011 G) (h111 : F11.R111 D) (hV : S22_
       obtain ⟨P, P₀, hP⟩ := hhyp612 p h
       have hsolv : Group.IsSolvable D.M := (h613 p P P₀ hP).1.2.1
       have hker := h112 ⊥ c.V hH11 ⟨p, h⟩
-      rw [uc22p22c_cTilde_bot] at hker
+      rw [cTilde_bot] at hker
       obtain ⟨r, hr, hr5, hrdvd⟩ := uc22p22c_exists_prime_ge_five (hn3 c)
       have hrπ : r ∈ piSet c.B0 := by
         rw [c.hpi]
@@ -516,7 +416,7 @@ theorem s22_8_of (D : Data G) (Ch : Choice2011 G) (h111 : F11.R111 D) (hV : S22_
       have hbB : (x : G) ∈ c.B0 := x.2
       have hbr : orderOf (x : G) = r := by rw [Subgroup.orderOf_coe]; exact hx
       have hbM : (x : G) ∈ D.M := c.hBM hbB
-      have hLC : c.L ≤ centralizer (D.Z : Set G) := uc22p22c_isSubnormal_le c.hL.2
+      have hLC : c.L ≤ centralizer (D.Z : Set G) := uc22p22a_le_of_isSubnormal c.hL.2
       have hbZ : (x : G) ∈ centralizer (D.Z : Set G) := hLC (c.hLge (c.hB0.1 hbB))
       exact uc22p22c_core D hel hVT c.hVM hker hsolv hbM hbZ hr hr5 hbr
         (hT c.V c.hVM hker p P P₀ hP)

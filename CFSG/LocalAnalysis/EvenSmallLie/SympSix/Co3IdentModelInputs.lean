@@ -33,7 +33,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier.Co3
 
 @[expose] def hKey (t : Array ℕ) : ℕ := keyOf [0, 1] t
 
-irreducible_def hBFS : Array (Array ℕ) × Array ℕ × Array ℕ × Array ℕ := Id.run do
+@[irreducible] def hBFS : Array (Array ℕ) × Array ℕ × Array ℕ × Array ℕ := Id.run do
   let mut HL : Array (Array ℕ) := #[idA 276]
   let mut par : Array ℕ := #[0]
   let mut lab : Array ℕ := #[0]
@@ -49,6 +49,8 @@ irreducible_def hBFS : Array (Array ℕ) × Array ℕ × Array ℕ × Array ℕ 
           lab := lab.push i
           pos := pos.set! k HL.size
   return (HL, par, lab, pos)
+
+alias hBFS_def := hBFS.eq_def
 
 @[expose] def hList : Array (Array ℕ) := hBFS.1
 @[expose] def hPar : Array ℕ := hBFS.2.1

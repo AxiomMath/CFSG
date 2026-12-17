@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss26D12Count
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,21 +12,6 @@ open CFSG.Open CFSG.Quasithin.F7 CFSG.Quasithin.F53Push CosetGeom
 open CFSG.QuasithinUnique (IsSylowTwoOf)
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of {g : G} {B C : Subgroup G}
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((B ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hB hC ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hB x).mp hx.1, (hC x).mp hx.2⟩, fun hx => ⟨(hB x).mpr hx.1, (hC x).mpr hx.2⟩⟩
-
-theorem mem_normalizer_sup_of {g : G} {B C : Subgroup G}
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) :=
-  mem_normalizer_of_cj_le (by
-    have : cj g (B ⊔ C) = cj g B ⊔ cj g C := Subgroup.map_sup _ _ _
-    rw [this, cj_eq_of_mem_normalizer hB, cj_eq_of_mem_normalizer hC])
 
 namespace SitSigma
 
@@ -64,7 +50,7 @@ theorem omegaOneCenter_le_Qv (hA : F53Amalgam H M S) (h : SitSigma δ μ X)
     refine h.not_edge_le_normalizer_sup hA hQ0 ?_
     rw [← heq]
     intro e he
-    refine mem_normalizer_sup_of ?_ ?_
+    refine SBc2.mem_normalizer_sup ?_ ?_
     · exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (stab δ)) he.1
     · exact A4.normalizer_le_normalizer_omegaOneCenterOf (Qv μ ⊓ X) (hPn he.2)
 
@@ -155,7 +141,7 @@ theorem conj_le_core (hBau : BaumannS3 G) (hA : F53Amalgam H M S) (h : SitSigma 
   have hev : 2 ∣ Nμ.relIndex (stab μ) := two_dvd_relIndex hy h1 h2 h4'
   have hyN : y ∈ Subgroup.normalizer (Nμ : Set G) := mem_normalizer_of_le hy h4'
   have hEQ : ¬ stab δ ⊓ stab μ ≤ Subgroup.normalizer (Q : Set G) := fun hE =>
-    h.not_edge_le_normalizer_sup hA hQ0 fun e he => mem_normalizer_sup_of (hE he)
+    h.not_edge_le_normalizer_sup hA hQ0 fun e he => SBc2.mem_normalizer_sup (hE he)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (stab δ) he.1)
   obtain ⟨s, hsE, hsQ⟩ : ∃ s ∈ stab δ ⊓ stab μ, s ∉ Subgroup.normalizer (Q : Set G) := by
     by_contra hcon
@@ -223,7 +209,7 @@ theorem conj_le_core (hBau : BaumannS3 G) (hA : F53Amalgam H M S) (h : SitSigma 
     rwa [this] at hyN
   have hyQμ : y ∈ Subgroup.normalizer (Qv μ : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (stab μ) hy
-  have hyTQ := mem_normalizer_sup_of hyT hyQμ
+  have hyTQ := SBc2.mem_normalizer_sup hyT hyQμ
   have hQμE : Qv μ ≤ stab δ ⊓ stab μ := by
     rw [inf_comm]; exact Qv_le_inf hA h.adj.symm
   have hTE : T₀ ⊔ Qv μ ≤ stab δ ⊓ stab μ := sup_le hT₀E hQμE

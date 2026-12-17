@@ -9,6 +9,12 @@ public import CFSG.HardMathSupport.Kantor79.OverlappingLongRoot
 public import CFSG.HardMathSupport.Kantor79.DisjointLongRoot
 public import CFSG.GroupTheory.InvariantSubgroup
 import CFSG.Quasithin.Background.G1Module
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -107,7 +113,7 @@ private theorem map_add_smul_self [CharP K 2] {m : ℕ} (hm : 2 ≤ m)
     F (x + μ • x) = F x + F (μ • x) := by
   by_cases hμ1 : μ = 1
   · subst hμ1
-    rw [one_smul, vec_add_self', h0, ← two_smul K (F x), CharTwo.two_eq_zero, zero_smul]
+    rw [one_smul, add_self_of_char_two, h0, ← two_smul K (F x), CharTwo.two_eq_zero, zero_smul]
   obtain ⟨z, hz⟩ := exists_independent_of_ne_zero hm hx
   have hA : LinearIndependent K ![x + μ • x, z] := by
     rw [LinearIndependent.pair_iff]
@@ -176,12 +182,12 @@ theorem swap_mulVec [CharP K 2] {c d α β : Fin m → K} (hαd : α ⬝ᵥ d = 
       ((tvSL d α hαd * tvSL c β hβc * tvSL d α hαd : SL(m, K)) :
         Matrix (Fin m) (Fin m) K) *ᵥ c = d := by
   have h1 : ((tvSL d α hαd : SL(m, K)) : Matrix (Fin m) (Fin m) K) *ᵥ c = c + d := by
-    rw [coe_tvSL, one_add_vecMulVec_mulVec, hαc, one_smul]
+    rw [coe_tvSL, transv_mulVec, hαc, one_smul]
   have h2 : ((tvSL c β hβc : SL(m, K)) : Matrix (Fin m) (Fin m) K) *ᵥ (c + d) = d := by
-    rw [coe_tvSL, one_add_vecMulVec_mulVec, dotProduct_add, hβc, hβd, zero_add, one_smul,
-      add_comm c d, add_assoc, vec_add_self', add_zero]
+    rw [coe_tvSL, transv_mulVec, dotProduct_add, hβc, hβd, zero_add, one_smul,
+      add_comm c d, add_assoc, add_self_of_char_two, add_zero]
   have h3 : ((tvSL d α hαd : SL(m, K)) : Matrix (Fin m) (Fin m) K) *ᵥ d = d := by
-    rw [coe_tvSL, one_add_vecMulVec_mulVec, hαd, zero_smul, add_zero]
+    rw [coe_tvSL, transv_mulVec, hαd, zero_smul, add_zero]
   refine ⟨h1, ?_⟩
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, h1, h2, h3]
@@ -190,7 +196,7 @@ theorem map_conjSubgroup_eq {L : Type*} [Group L] {V : Type*} [AddCommGroup V] [
     (ρ : L →* (V ≃ₗ[K] V)) (T : Subgroup L) (g : L) :
     (CFSG.CGT.Timmesfeld75.conjSubgroup g T).map ρ =
       CFSG.ClassicalGroups.Orthogonal.SiegelRT1.conjSubgroup (ρ g) (T.map ρ) :=
-  (CFSG.GroupTheory.map_conjSubgroup ρ T g).symm
+  (LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 ρ T g).symm
 
 end SL
 
@@ -308,12 +314,12 @@ theorem SLSetting.injOn_axis (hs : SLSetting Qf ρ) (α : Fin m → K) :
 omit [FiniteDimensional K V] [CharP K 2] in
 theorem SLSetting.card_map_center [Finite K] (hs : SLSetting Qf ρ) {c : Fin m → K}
     (hc : c ≠ 0) : Nat.card ((tvCenterSL c).map ρ) = Nat.card K ^ (m - 1) := by
-  rw [card_map_of_injOn ρ (hs.injOn_center c), card_tvCenterSL hc]
+  rw [card_map_eq_of_injOn' ρ (hs.injOn_center c), card_tvCenterSL hc]
 
 omit [FiniteDimensional K V] [CharP K 2] in
 theorem SLSetting.card_map_axis [Finite K] (hs : SLSetting Qf ρ) {α : Fin m → K}
     (hα : α ≠ 0) : Nat.card ((tvAxisSL α).map ρ) = Nat.card K ^ (m - 1) := by
-  rw [card_map_of_injOn ρ (hs.injOn_axis α), card_tvAxisSL hα]
+  rw [card_map_eq_of_injOn' ρ (hs.injOn_axis α), card_tvAxisSL hα]
 
 omit [CharP K 2] [FiniteDimensional K V] in
 theorem map_center_mulVec (ρ : SL(m, K) →* (V ≃ₗ[K] V)) (g : SL(m, K)) (c : Fin m → K) :

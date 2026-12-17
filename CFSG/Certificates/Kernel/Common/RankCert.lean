@@ -18,7 +18,7 @@ theorem rank_of_cert {n k : ℕ} (hk : k ≤ n) {M P Q : Matrix (Fin n) (Fin n) 
     rw [← hPQ]
     rfl
   have hrk : M.rank = Module.finrank (ZMod 2) (LinearMap.range M.vecMulLinear) := by
-    rw [Matrix.rank_eq_finrank_span_row, range_vecMulLinear]
+    rw [← Matrix.finrank_span_range_row, range_vecMulLinear]
   have hlow : k ≤ Module.finrank (ZMod 2) (LinearMap.range M.vecMulLinear) := by
     have hli : LinearIndependent (ZMod 2) (fun i : {i : Fin n // i.val < k} =>
         (⟨Q i, P i, hrow i⟩ : LinearMap.range M.vecMulLinear)) :=
@@ -39,7 +39,7 @@ theorem rank_of_cert {n k : ℕ} (hk : k ≤ n) {M P Q : Matrix (Fin n) (Fin n) 
       simpa [A, h] using e
     · simp [A, h]
   have hAr : n - k ≤ A.rank := by
-    rw [Matrix.rank_eq_finrank_span_row]
+    rw [← Matrix.finrank_span_range_row]
     have hmem : ∀ i : {i : Fin n // k ≤ i.val},
         P i ∈ Submodule.span (ZMod 2) (Set.range A.row) := by
       intro i

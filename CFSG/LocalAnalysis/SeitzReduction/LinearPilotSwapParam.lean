@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotLeviFactPiece
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwap
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -21,20 +24,10 @@ theorem fixAll_prodCongr {S S' : Type*} [Group S] [Group S'] {ι' : Type*} (γ :
   simp only [mem_fixAll, mem_prod, h, Prod.mk.injEq]
   exact ⟨fun h => ⟨fun i => (h i).1, fun i => (h i).2⟩, fun h i => ⟨h.1 i, h.2 i⟩⟩
 
-theorem derivedSeriesOf_subgroup_prod {M₁ M₂ : Type*} [Group M₁] [Group M₂] (H : Subgroup M₁)
-    (H' : Subgroup M₂) (k : ℕ) :
-    CFSG.Quasithin.derivedSeriesOf (H.prod H') k =
-      (CFSG.Quasithin.derivedSeriesOf H k).prod (CFSG.Quasithin.derivedSeriesOf H' k) := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_succ,
-      CFSG.Quasithin.derivedSeriesOf_succ, ih, commutator_prod_prod]
-
 theorem perfectCore_subgroup_prod {M₁ M₂ : Type*} [Group M₁] [Group M₂] (H : Subgroup M₁)
     (H' : Subgroup M₂) : perfectCore (H.prod H') = (perfectCore H).prod (perfectCore H') := by
   ext x
-  simp only [perfectCore, derivedSeriesOf_subgroup_prod, mem_iInf, mem_prod, forall_and]
+  simp only [perfectCore, F4Pilot.derivedSeriesOf_prod, mem_iInf, mem_prod, forall_and]
 
 variable {G : Type*} [Group G]
 
@@ -62,26 +55,6 @@ section SL2
 
 variable {K : Type*} [Field K]
 
-theorem center_specialLinearGroup_two_eq_bot [CharP K 2] :
-    center (SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hc1 : c = 1 := CharTwo.sq_injective (by simpa using hc)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcA, hc1]
-  simp [Matrix.one_apply]
-
-theorem isSimpleGroup_specialLinearGroup_two [CharP K 2] (hK : 4 ≤ Nat.card K) :
-    IsSimpleGroup (SpecialLinearGroup (Fin 2) K) := by
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hK
-  have e : SpecialLinearGroup (Fin 2) K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
-    QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq center_specialLinearGroup_two_eq_bot.symm)
-  exact e.isSimpleGroup
-
 variable {n : ℕ}
 
 @[expose] noncomputable def blockSpecialLinearEquivOfCardTwo {I : Finset (Fin n)}
@@ -92,7 +65,7 @@ variable {n : ℕ}
 
 theorem isSimpleGroup_blockSpecialLinear_of_card_two [CharP K 2] {I : Finset (Fin n)}
     (hI : I.card = 2) (hK : 4 ≤ Nat.card K) : IsSimpleGroup (blockSpecialLinear (K := K) I) := by
-  have := isSimpleGroup_specialLinearGroup_two hK
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo hK
   exact (blockSpecialLinearEquivOfCardTwo hI).symm.isSimpleGroup
 
 end SL2
@@ -274,7 +247,7 @@ theorem map_prod_eq_fst_sup_snd (I : Finset (Fin n)) :
     have h : ((x, y) : blockSpecialLinear (K := K) N × blockSpecialLinear (K := K) N) =
         (x, 1) * (1, y) := by ext <;> simp
     rw [h, map_mul]
-    exact mul_mem (mem_sup_left ⟨x, hx, rfl⟩) (mem_sup_right ⟨y, hy, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x, hx, rfl⟩) (Subgroup.mem_sup_right ⟨y, hy, rfl⟩)
   · refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
       exact ⟨(x, 1), ⟨hx, one_mem _⟩, rfl⟩
@@ -332,13 +305,6 @@ section Factors
 variable {G : Type*} [Group G] {L : Subgroup G} {n : ℕ} {K : Type*} [Field K]
   {e : L ≃* LinearFlag.projectiveSL n K} {t : G} {X : Subgroup G} {N : Finset (Fin n)}
 
-theorem exists_mul_ne_mul_of_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (h : ∃ a b : B, a * b ≠ b * a) : ∃ a b : A, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨φ.symm a, φ.symm b, fun h' => hab ?_⟩
-  have := congrArg φ h'
-  simpa using this
-
 theorem exists_mul_ne_mul_blockSpecialLinear_of_card_two [Finite K] [CharP K 2]
     {I : Finset (Fin n)} (hI : I.card = 2) (hK : 4 ≤ Nat.card K) :
     ∃ a b : blockSpecialLinear (K := K) I, a * b ≠ b * a := by
@@ -362,12 +328,12 @@ theorem isSimpleGroup_snd [CharP K 2] {I : Finset (Fin n)} (hIN : I ⊆ N) (hne 
 
 theorem exists_mul_ne_mul_fst [Finite K] [CharP K 2] {I : Finset (Fin n)} (hIN : I ⊆ N)
     (hne : I ≠ N) (hI : I.card = 2) (hK : 4 ≤ Nat.card K) : ∃ a b : P.fst I, a * b ≠ b * a :=
-  exists_mul_ne_mul_of_mulEquiv (P.fstEquiv hIN hne)
+  nonabelian_of_mulEquiv (P.fstEquiv hIN hne)
     (exists_mul_ne_mul_blockSpecialLinear_of_card_two hI hK)
 
 theorem exists_mul_ne_mul_snd [Finite K] [CharP K 2] {I : Finset (Fin n)} (hIN : I ⊆ N)
     (hne : I ≠ N) (hI : I.card = 2) (hK : 4 ≤ Nat.card K) : ∃ a b : P.snd I, a * b ≠ b * a :=
-  exists_mul_ne_mul_of_mulEquiv (P.sndEquiv hIN hne)
+  nonabelian_of_mulEquiv (P.sndEquiv hIN hne)
     (exists_mul_ne_mul_blockSpecialLinear_of_card_two hI hK)
 
 end SwapNeighbourParam

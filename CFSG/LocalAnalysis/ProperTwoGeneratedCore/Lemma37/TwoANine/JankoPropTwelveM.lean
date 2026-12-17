@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveCenter
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,20 +19,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve
 open Subgroup CFSG.Semidihedral.Principal.PrimewiseScalar
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-theorem exists_mem_ne_one_mem_centralizer {p : ℕ} [Fact p.Prime] {P X : Subgroup G}
-    (hP : IsPGroup p P) (hXP : X ≤ P) (hnorm : P ≤ normalizer (X : Set G)) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ x ∈ centralizer (P : Set G) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have : (X.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hXP).mpr hnorm
-  have hY : X.subgroupOf P ≠ ⊥ := by
-    rw [Ne, Subgroup.subgroupOf_eq_bot, disjoint_of_le_iff_left_eq_bot hXP]
-    exact hX
-  obtain ⟨⟨a, haX, haZ⟩, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hY)
-  refine ⟨a, haX, fun h1 => ha1 (Subtype.ext (Subtype.ext h1)), ?_⟩
-  exact Subgroup.mem_centralizer_iff.mpr fun g hg =>
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp haZ ⟨g, hg⟩)
 
 namespace Hyp
 
@@ -34,14 +29,14 @@ theorem F_le_normalizer_M (_h : Hyp fr) : fr.F ≤ normalizer (fr.M : Set G) :=
 
 theorem card_centralizer_P₁ (h : Hyp fr) :
     Nat.card (centralizer (fr.P₁ : Set G)) = 3 ^ 5 * 720 := by
-  rw [h.p10.centralizer_P₁, sup_comm, card_sup_of_inf_eq_bot h.F_le_normalizer_M
+  rw [h.p10.centralizer_P₁, sup_comm, card_sup_mul h.F_le_normalizer_M
     (by rw [inf_comm]; exact h.p10.M_inf_F), fr.card_F, h.p10.card_M]
   ring
 
 theorem card_centralizer_of_isConj_s₁ (h : Hyp fr) {y : G} (hy : IsConj y fr.s₁) :
     Nat.card (centralizer ({y} : Set G)) = 3 ^ 5 * 720 := by
   obtain ⟨c, rfl⟩ := isConj_iff.mp hy.symm
-  have := card_centralizer_inf_conj c fr.s₁ fr.s₁
+  have := card_inf_conj c fr.s₁ fr.s₁
   rw [inf_idem, inf_idem, ← h.centralizer_P₁_eq] at this
   rw [this, h.card_centralizer_P₁]
 
@@ -70,7 +65,7 @@ theorem orbit_s₁_M (h : Hyp fr) {g₀ : G} (hg₀ : g₀ ∈ normalizer (fr.M 
     by_cases hxP : x ∈ fr.P₁
     · have hx1 : x ≠ 1 := fun h1 => hxMb (h1 ▸ one_mem _)
       rw [fr.P₁_eq] at hxP
-      rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers fr.orderOf_s₁ hxP with h1 | h1 | h1
+      rcases mem_zpowers_three fr.orderOf_s₁ hxP with h1 | h1 | h1
       · exact absurd h1 hx1
       · exact ⟨1, one_mem _, by rw [h1]; group⟩
       · exact ⟨fr.t, htM, by rw [h1, h.t_conj_s₁]⟩
@@ -79,7 +74,7 @@ theorem orbit_s₁_M (h : Hyp fr) {g₀ : G} (hg₀ : g₀ ∈ normalizer (fr.M 
       have hyP : g₀ * fr.s₁ * g₀⁻¹ ∉ fr.P₁ := by
         intro hyP
         apply hg₀P
-        refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun w hw => ?_
+        refine mem_normalizer_of_forall fun w hw => ?_
         rw [fr.P₁_eq] at hw hyP ⊢
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
         rw [← conj_zpow]
@@ -89,7 +84,7 @@ theorem orbit_s₁_M (h : Hyp fr) {g₀ : G} (hg₀ : g₀ ∈ normalizer (fr.M 
 
 theorem factorization_card_normalizer_M : (162 * (3 ^ 5 * 720) : ℕ).factorization 3 = 11 := by
   rw [show (162 * (3 ^ 5 * 720) : ℕ) = 3 ^ 11 * 160 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -98,7 +93,7 @@ theorem normalizer_M (h : Hyp fr) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine le_antisymm ?_ h.normalizer_P₁_le_normalizer_M
   by_contra hne
-  obtain ⟨g₀, hg₀, hg₀P⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨g₀, hg₀, hg₀P⟩ := not_le_iff_exists_mem_notMem.mp hne
   set NM := normalizer (fr.M : Set G)
   have hcard : Nat.card NM = 162 * (3 ^ 5 * 720) := by
     have := card_conj_orbit_mul NM fr.s₁
@@ -130,7 +125,7 @@ theorem normalizer_M (h : Hyp fr) :
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hyC b hb)
   by_cases hyMb : y ∈ fr.Mbar
   · have := h.card_le_of_isConj_s₃ (h.p11.isConj_of_mem_Mbar y hyMb hy1)
-      (hB'C.trans (by rw [← centralizer_zpowers]; exact Subgroup.centralizer_le_normalizer _))
+      (hB'C.trans (by rw [← centralizer_zpowers']; exact Subgroup.centralizer_le_normalizer _))
       hB'3
     rw [hB'card] at this
     exact absurd this (by norm_num)
@@ -155,7 +150,7 @@ theorem s₂_mem_I (h : Hyp fr) : fr.s₂ ∈ fr.I := (le_sup_left : fr.E ≤ fr
 theorem map_conj_M_ne_I (h : Hyp fr) (k : G) : fr.M.map (MulAut.conj k).toMonoidHom ≠ fr.I := by
   intro hk
   have hmem : fr.s₂ ∈ fr.M.map (MulAut.conj k).toMonoidHom := hk ▸ h.s₂_mem_I
-  rw [CFSG.Walter.J1.mem_map_conj] at hmem
+  rw [mem_map_conj_iff'] at hmem
   have hw1 : k⁻¹ * fr.s₂ * k ≠ 1 := by
     intro h1
     have := fr.orderOf_s₂
@@ -183,7 +178,7 @@ theorem U_le_normalizer_I (h : Hyp fr) : fr.U ≤ normalizer (fr.I : Set G) := b
     · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hBc]
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       change g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹)
-      exact conj_mul_comm g (hBa a ha b hb)
+      exact commute_conj g (hBa a ha b hb)
   have hM𝒜 : fr.M ∈ 𝒜 := ⟨h.M_le_N, h.p10.card_M, h.p10.M_comm⟩
   have hI𝒜 : fr.I ∈ 𝒜 := ⟨h.I_le_N, h.p11.card_I, h.p11.I_comm⟩
   set O := {D : Subgroup G | ∃ g ∈ fr.U, fr.M.map (MulAut.conj g).toMonoidHom = D}
@@ -198,10 +193,10 @@ theorem U_le_normalizer_I (h : Hyp fr) : fr.U ≤ normalizer (fr.I : Set G) := b
   have hIO : ∀ g ∈ fr.U, fr.I.map (MulAut.conj g).toMonoidHom ∉ O := by
     rintro g hg ⟨k, hk, hkI⟩
     apply h.map_conj_M_ne_I (g⁻¹ * k)
-    rw [CFSG.Walter.J1.map_conj_mul, hkI, CFSG.Walter.J1.map_conj_inv_map_conj]
+    rw [map_conj_mul_eq, hkI, conj_conj_inv]
   have hIO' : fr.I ∉ O := by
     have := hIO 1 (one_mem _)
-    rwa [CFSG.Walter.J1.map_conj_one] at this
+    rwa [map_conj_one'] at this
   by_contra hne
   have hIu : fr.I.map (MulAut.conj u).toMonoidHom ≠ fr.I := fun he =>
     hne (Subgroup.mem_normalizer_iff_map_conj_eq.mpr he)
@@ -228,7 +223,7 @@ theorem centralizer_I (h : Hyp fr) : centralizer (fr.I : Set G) = fr.I := by
   have hzI : zpowers z ⊓ fr.I = ⊥ := disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by
     rw [hz2, h.p11.card_I]; norm_num))
   have hIz : Nat.card (fr.I ⊔ zpowers z : Subgroup G) = 2 * 3 ^ 5 := by
-    rw [sup_comm, card_sup_of_inf_eq_bot (Subgroup.zpowers_le.mpr h.z_mem_normalizer_I) hzI, hz2,
+    rw [sup_comm, card_sup_mul (Subgroup.zpowers_le.mpr h.z_mem_normalizer_I) hzI, hz2,
       h.p11.card_I]
   have hzC : z ∉ centralizer (fr.I : Set G) := by
     intro hzC

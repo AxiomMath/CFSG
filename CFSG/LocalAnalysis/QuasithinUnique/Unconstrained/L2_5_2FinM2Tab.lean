@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinTbl
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinM2Abs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -37,15 +39,6 @@ variable {n : ℕ}
 @[expose] def spanT (n : ℕ) : List (List ℕ) → List (List ℕ)
   | [] => [List.range n]
   | e :: l => spanT n l ++ (spanT n l).map (mulT e)
-
-theorem getD_mem_or {α : Type*} (l : List α) (i : ℕ) (d : α) :
-    l.getD i d ∈ l ∨ l.getD i d = d := by
-  by_cases h : i < l.length
-  · left
-    rw [List.getD_eq_getElem _ _ h]
-    exact List.getElem_mem h
-  · right
-    exact List.getD_eq_default _ _ (not_lt.mp h)
 
 theorem bfs_prop (R : List ℕ → Prop) {op : List ℕ → List ℕ → List ℕ} {d : List ℕ}
     {gens : List (List ℕ)} {start : List ℕ} (par : List (ℕ × ℕ)) (hstart : R start)
@@ -170,11 +163,6 @@ theorem elemAb_tabSubM {M : Subgroup (Perm (Fin n))} {E : List (List ℕ)} {h : 
     show tbl ((x : Perm (Fin n)) * (x : Perm (Fin n))) = tbl (1 : Perm (Fin n))
     rw [tbl_mul, tbl_one]
     exact hsq _ hx
-
-theorem mem_normalizer_of_forall {Γ : Type*} [Group Γ] [Finite Γ] {E : Subgroup Γ} {g : Γ}
-    (h : ∀ e ∈ E, g * e * g⁻¹ ∈ E) : g ∈ Subgroup.normalizer (E : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact map_eq_of_forall_mem (MulAut.conj g) h
 
 theorem centralizer_tables {M : Subgroup (Perm (Fin n))} {a : Perm (Fin n)} (ha : a ∈ M)
     {cl Hl : List (List ℕ)} (hclnd : cl.Nodup) (hHnd : Hl.Nodup)

@@ -221,7 +221,7 @@ theorem existsUnique_canonical_basis (V : Submodule K (Fin n → K))
 
 theorem isUnit_of_rank_eq {S : Matrix (Fin k) (Fin k) K} (h : S.rank = k) : IsUnit S := by
   have htop : LinearMap.range S.mulVecLin = ⊤ :=
-    Submodule.eq_top_of_finrank_eq (by rw [Module.finrank_fin_fun]; exact h)
+    Submodule.eq_top_of_finrank_eq (by rw [Module.finrank_fin_fun]; exact (finrank_range_mulVecLin S).trans h)
   exact mulVec_injective_iff_isUnit.mp
     (LinearMap.injective_iff_surjective.mpr (LinearMap.range_eq_top.mp htop))
 
@@ -246,8 +246,7 @@ theorem submatrix_mul_id {l m o : ℕ} (A : Matrix (Fin l) (Fin m) K)
 
 theorem rank_eq_finrank_span_col (U : Matrix (Fin n) (Fin k) K) :
     U.rank = Module.finrank K (Submodule.span K (Set.range U.col)) := by
-  show Module.finrank K (LinearMap.range U.mulVecLin) = _
-  rw [range_mulVecLin]
+  rw [finrank_span_range_col]
 
 theorem exists_pivots_of_rank {U : Matrix (Fin n) (Fin k) K} (hU : Uᵀ.IsReducedRowEchelon)
     (hUr : U.rank = k) :
@@ -339,7 +338,7 @@ theorem selfAdjoint_factorization_converse (hFsymm : Fᵀ = F) (hF : IsUnit F)
       rw [Matrix.mul_assoc, Matrix.mul_assoc]
       exact range_mul_le _ _
     refine Submodule.eq_of_le_of_finrank_eq hle ?_
-    change (U * S * Uᵀ * F).rank = U.rank
+    rw [finrank_range_mulVecLin, finrank_range_mulVecLin]
     rw [hrank, hUr]
 
 theorem selfAdjoint_factorization_pair_unique (hFsymm : Fᵀ = F) (hF : IsUnit F)
@@ -436,7 +435,7 @@ theorem canonical_selfadjoint_rank_factorization {F : Matrix (Fin n) (Fin n) K}
               (W.submatrix p' id * S * (W.submatrix p' id)ᵀ)ᵀ =
                 W.submatrix p' id * S * (W.submatrix p' id)ᵀ ∧
               IsUnit (W.submatrix p' id * S * (W.submatrix p' id)ᵀ) := by
-  have hV : Module.finrank K (LinearMap.range E.mulVecLin) = k := hrank
+  have hV : Module.finrank K (LinearMap.range E.mulVecLin) = k := (finrank_range_mulVecLin E).trans hrank
   have hUspec : ∀ U : Matrix (Fin n) (Fin k) K,
       Submodule.span K (Set.range U.col) = LinearMap.range E.mulVecLin →
         U.rank = k ∧ LinearMap.range U.mulVecLin = LinearMap.range E.mulVecLin := fun U hspan =>
@@ -463,7 +462,7 @@ theorem canonical_selfadjoint_rank_factorization {F : Matrix (Fin n) (Fin n) K}
       rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
     have hWr : ((g : Matrix (Fin n) (Fin n) K) * U).rank = k := by
       rw [rank_mul_eq_right_of_isUnit_det _ _ (isUnit_det_of_right_inverse h1), hUr]
-    refine ⟨existsUnique_canonical_basis _ hWr, fun U' hU' hU'span p' hp' => ?_⟩
+    refine ⟨existsUnique_canonical_basis _ ((finrank_range_mulVecLin _).trans hWr), fun U' hU' hU'span p' hp' => ?_⟩
     have hU'W : LinearMap.range U'.mulVecLin =
         LinearMap.range ((g : Matrix (Fin n) (Fin n) K) * U).mulVecLin := by
       rw [range_mulVecLin, hU'span]

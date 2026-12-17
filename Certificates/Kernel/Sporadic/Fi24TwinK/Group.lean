@@ -111,10 +111,7 @@ theorem wr_lt : ∀ r < 3, ∀ l ∈ wr r, l < 26 := by decide +kernel
 @[expose] noncomputable def xr (r : ℕ) : R := jR (wordElt (wr r))
 
 theorem cls_inv (k : Fin 306936) : (cls k)⁻¹ = cls k :=
-  inv_eq_of_mul_eq_one_right (cls_mul_self k)
-
-theorem hconj : ∀ (g : R) (i : Fin 306936), cls (g • i) = g * cls i * g⁻¹ :=
-  CFSG.Sporadic.Fi24.cls_smul_R
+  inv_eq_of_mul_eq_one_right (CFSG.Sporadic.Fi24.cls_mul_cls k)
 
 variable (hB : Bridge) {r : ℕ} (hT : TwinN r)
 include hB hT
@@ -245,7 +242,7 @@ omit hB hT in
 theorem third_eq {x y : ℕ × ℕ} (hx : EntryOK r x) (hy : EntryOK r y) :
     cls (pf (pt (F r) (ent x.2 y.1))) = cls (pf (pt (F r) x.1)) *
       cls (pf (pt (F r) y.1)) * cls (pf (pt (F r) x.1)) := by
-  rw [← hx.2.2 y.1 hy.1, hconj, cls_inv]
+  rw [← hx.2.2 y.1 hy.1, Sporadic.Fi24.cls_smul_R, cls_inv]
 
 omit hB hT in
 theorem entry_step (x y : ℕ × ℕ) (hx : EntryOK r x) (hy : EntryOK r y) :
@@ -272,7 +269,7 @@ theorem entry_init : ∀ e ∈ c0 r, EntryOK r e := by
       rw [hT.F0, ← root_eq, ← lP_zero hT]
       exact letter_act hB hT h0 hi
     · obtain ⟨j, hj, rfl⟩ := c0_mem_aux (lt r) (lenL (hc r)) (bp r) 0 e he
-      rw [Nat.zero_add, lenL_eq]
+      rw [Nat.zero_add, KS.Fi24ThreeO.lenL_length]
       have hjl : (hc r).length + j < (lt r).length := by
         rw [hT.lt_len, hT.bw_len]; omega
       refine ⟨(hT.bp_pts j hj).1, fun i hi => letter_lt hT hjl hi, fun i hi => ?_⟩
@@ -315,7 +312,7 @@ theorem entry_twin (hr : r < 3) {e : ℕ × ℕ} (he : e ∈ (cl r).tail) :
     rw [h]
     refine (ent_eq_iff hT hT.m_pos (hT0 0 hT.m_pos) (T0_act hB hT hT.m_pos)).1 ?_
     rw [hT.F0, ← root_eq]
-    exact (comm_iff _ _).1 rfl
+    exact (CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).1 rfl
   refine ⟨?_, pf_fix hB hT hr h1, ?_, ?_, ?_⟩
   · rw [root_eq, ← hT.F0]
     exact pf_fix hB hT hr hT.m_pos
@@ -325,14 +322,14 @@ theorem entry_twin (hr : r < 3) {e : ℕ × ℕ} (he : e ∈ (cl r).tail) :
     exact hp0 (pt_inj hT h1 hT.m_pos this.symm)
   · intro h
     apply r1
-    exact (ent_eq_iff hT h1 (hT0 _ h1) (T0_act hB hT h1)).1 ((comm_iff _ _).1 h)
+    exact (ent_eq_iff hT h1 (hT0 _ h1) (T0_act hB hT h1)).1 ((CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).1 h)
   · intro c hc hc0 hcp
     obtain ⟨i, hi, hci⟩ := (fix_iff hB hT hr c).1 hc
     have hcpf : c = pf (pt (F r) i) := by rw [hci, pf_of]
     subst hcpf
     have hi0 : i ≠ 0 := fun h => hc0 (by rw [h, hT.F0]; rfl)
     have hip : i ≠ e.1 := fun h => hcp (by rw [h])
-    rw [eq_comm, comm_iff, eq_comm (a := cls (pf (pt (F r) i)) * cls (pf (pt (F r) e.1))), comm_iff,
+    rw [eq_comm, CertificateChecks.KernelFi24G2g.cls_comm_iff, eq_comm (a := cls (pf (pt (F r) i)) * cls (pf (pt (F r) e.1))), CertificateChecks.KernelFi24G2g.cls_comm_iff,
       ent_eq_iff hT hi (hT0 i hi) (T0_act hB hT hi), ent_eq_iff hT hi (h2 i hi) (h3 i hi)]
     exact r2 i hi hi0 hip
 
@@ -344,7 +341,7 @@ variable (hB : Bridge) {r : ℕ} (hT : TwinN r)
 
 theorem root_act (hB : Bridge) (y : Fin 306936) :
     (cls CFSG.Sporadic.Fi24.root • y).val = cP NW NT [26] y.val := by
-  rw [cls_root, tR_val hB]
+  rw [CFSG.Sporadic.Fi24.cls_root, tR_val hB]
   change _ = CF NW NT 26 y.val
   unfold CF
   rw [ite_eq_left rfl]
@@ -409,7 +406,7 @@ theorem cover' (hr : r < 3) {a : Fin 306936} (ha : xr r • a = a) :
 
 theorem twin_smul' (hr : r < 3) {h : R} (hh : h ∈ H r) {a b : Fin 306936}
     (hab : TabFi23.Twin cls (xr r) a b) : TabFi23.Twin cls (xr r) (h • a) (h • b) :=
-  TabFi23.twin_smul hconj (H_comm hB hT hr h hh) hab
+  TabFi23.twin_smul Sporadic.Fi24.cls_smul_R (H_comm hB hT hr h hh) hab
 
 theorem twin0_in (hr : r < 3) {b : Fin 306936}
     (h : TabFi23.Twin cls (xr r) CFSG.Sporadic.Fi24.root b) :
@@ -420,7 +417,7 @@ theorem twin0_in (hr : r < 3) {b : Fin 306936}
   have hnT : cP NW NT [26] b.val ≠ b.val := by
     intro e
     apply hnc
-    refine (comm_iff _ _).2 (Fin.ext ?_)
+    refine (CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).2 (Fin.ext ?_)
     rw [root_act hB, e]
   have htest : ∀ W ∈ xt r, cP NW NT [26] (cP NW NT (invC W) (pt (F r) i)) =
       cP NW NT (invC W) (pt (F r) i) := by
@@ -441,9 +438,9 @@ theorem twin0_in (hr : r < 3) {b : Fin 306936}
       rw [← e, ← root_act hB, hct]
     have hrow' := hrow t htf ht0 htb
     have h1 : cls t * cls CFSG.Sporadic.Fi24.root = cls CFSG.Sporadic.Fi24.root * cls t :=
-      ((comm_iff _ _).2 hct).symm
+      ((CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).2 hct).symm
     have h2 := hrow'.1 h1
-    have h3 : cls t • b = b := (comm_iff _ _).1 h2
+    have h3 : cls t • b = b := (CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).1 h2
     have h4 := (TF_iff hB hWl b).2 h3
     rw [hbi]
     exact h4.2
@@ -551,7 +548,7 @@ theorem inv_line (hB : Bridge) (d : Fin 306936) (h : cls d * sA * cls d = sA⁻�
     rw [sA_inv, mul_smul, mul_smul, sA, mul_smul, mul_smul] at e
     rw [hB.cls, hB.cls, hB.cls, hB.cls, hB.cls, hB.cls] at e
     unfold CFSG.KC.Fi24ThreeAK.sK CFSG.KC.Fi24ThreeAK.sKi
-    rw [CFSG.KS.Fi24NetPt.strictN_eq, CFSG.KS.Fi24NetPt.strictN_eq, hie]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, hie]
     exact e
   have hmem : (g • d).val ∈ CFSG.KD.Fi24ThreeAK.reps := by rw [hrv]; exact hrep
   have hreps : CFSG.KD.Fi24ThreeAK.reps = [1, 2, 3, 5, 13] := rfl
@@ -602,7 +599,7 @@ theorem hK2 (hr : r < 3) (a b a' b' : Fin 306936) (hab : TabFi23.Twin cls (xr r)
     apply Fin.ext
     rw [hgv, ← he', pf_val (pt_lt hT (entry_ok hB hT _ (nthP_mem hj)).1), g1]
     rfl
-  have hcu : ∀ y, cls (u • y) = u * cls y * u⁻¹ := fun y => hconj u y
+  have hcu : ∀ y, cls (u • y) = u * cls y * u⁻¹ := fun y => Sporadic.Fi24.cls_smul_R u y
   have hsA : cls (u • a') * cls (u • b') = sA := by
     rw [hcu, hcu]
     calc u * cls a' * u⁻¹ * (u * cls b' * u⁻¹) = u * (cls a' * cls b') * u⁻¹ := by group
@@ -611,14 +608,14 @@ theorem hK2 (hr : r < 3) (a b a' b' : Fin 306936) (hab : TabFi23.Twin cls (xr r)
       _ = sA := by rw [← hcu, ← hcu, hua, hub]; rfl
   set d := u • a'
   have hb' : cls (u • b') = cls d * sA := by
-    rw [← hsA, ← mul_assoc, cls_mul_self, one_mul]
+    rw [← hsA, ← mul_assoc, CFSG.Sporadic.Fi24.cls_mul_cls, one_mul]
   have hinv : cls d * sA * cls d = sA⁻¹ := by
-    have h2 := cls_mul_self (u • b')
+    have h2 := CFSG.Sporadic.Fi24.cls_mul_cls (u • b')
     rw [hb'] at h2
     have : cls d * sA * cls d * sA = 1 := by rw [← h2]; group
     exact eq_inv_of_mul_eq_one_left this
   have hb'' : cls b' = cls a' * (cls a * cls b) := by
-    rw [← he, ← mul_assoc, cls_mul_self, one_mul]
+    rw [← he, ← mul_assoc, CFSG.Sporadic.Fi24.cls_mul_cls, one_mul]
   have hnc : cls a * cls b ≠ cls b * cls a := hab.2.2.2.1
   have hthird : (u • (cls a • b)).val = 73618 := by
     rw [← mul_smul, show u * cls a = cls (u • a) * u by rw [hcu]; group, mul_smul, hua, hub,
@@ -628,21 +625,21 @@ theorem hK2 (hr : r < 3) (a b a' b' : Fin 306936) (hab : TabFi23.Twin cls (xr r)
   · have : a' = a := smul_left_cancel u (Fin.ext (by rw [h0, hua]))
     subst this
     refine Or.inl ⟨rfl, CFSG.Sporadic.Fi24.cls_injective ?_⟩
-    rw [hb'', ← mul_assoc, cls_mul_self, one_mul]
+    rw [hb'', ← mul_assoc, CFSG.Sporadic.Fi24.cls_mul_cls, one_mul]
   · have : a' = b := smul_left_cancel u (Fin.ext (by rw [h0, hub]; rfl))
     refine Or.inr (Or.inl ⟨this, CFSG.Sporadic.Fi24.cls_injective ?_⟩)
     have e3 : cls a * cls b * (cls a * cls b) * (cls a * cls b) = 1 := cls_cube hnc
-    rw [hb'', this, hconj, cls_inv]
+    rw [hb'', this, Sporadic.Fi24.cls_smul_R, cls_inv]
     calc cls b * (cls a * cls b) = (cls a)⁻¹ * (cls a * cls b * (cls a * cls b) * (cls a * cls b)) *
           ((cls b)⁻¹ * (cls a)⁻¹) := by group
       _ = (cls a)⁻¹ * ((cls b)⁻¹ * (cls a)⁻¹) := by rw [e3, mul_one]
       _ = cls a * cls b * cls a := by rw [cls_inv, cls_inv, mul_assoc]
   · have hc : a' = cls a • b := smul_left_cancel u (Fin.ext (by rw [h0, hthird]))
     refine Or.inr (Or.inr ⟨hc, CFSG.Sporadic.Fi24.cls_injective ?_⟩)
-    rw [hb'', hc, hconj, cls_inv]
+    rw [hb'', hc, Sporadic.Fi24.cls_smul_R, cls_inv]
     calc cls a * cls b * cls a * (cls a * cls b) = cls a * cls b * (cls a * cls a) * cls b := by
           group
-      _ = cls a := by rw [cls_mul_self, mul_one, mul_assoc, cls_mul_self, mul_one]
+      _ = cls a := by rw [CFSG.Sporadic.Fi24.cls_mul_cls, mul_one, mul_assoc, CFSG.Sporadic.Fi24.cls_mul_cls, mul_one]
 
 end Two
 
@@ -924,7 +921,7 @@ theorem c0_Q (hr : r < 3) : ∀ e ∈ cl r, EntryOK r e ∧
               cls (pf (pt (F r) x.1)))
             = cls CFSG.Sporadic.Fi24.root * cls (pf (pt (F r) x.1)) * cls (pf (pt (F r) y.1)) *
               (cls CFSG.Sporadic.Fi24.root * cls CFSG.Sporadic.Fi24.root) *
-              cls (pf (pt (F r) x.1)) := by rw [cls_mul_self]; group
+              cls (pf (pt (F r) x.1)) := by rw [CFSG.Sporadic.Fi24.cls_mul_cls]; group
           _ = _ := by group
       rw [e, map_mul, map_mul, map_inv]
       exact (Q hB hT hr).mul_mem ((Q hB hT hr).mul_mem qx' ((Q hB hT hr).inv_mem qy')) qx'
@@ -935,7 +932,7 @@ theorem c0_Q (hr : r < 3) : ∀ e ∈ cl r, EntryOK r e ∧
       have e : (⟨_, hm⟩ : C r) = 1 := by
         apply Subtype.ext
         change cls CFSG.Sporadic.Fi24.root * cls (pf (pt (F r) 0)) = 1
-        rw [hT.F0, ← root_eq, cls_mul_self]
+        rw [hT.F0, ← root_eq, CFSG.Sporadic.Fi24.cls_mul_cls]
       rw [e, map_one]
       exact (Q hB hT hr).one_mem
     · obtain ⟨j, hj, rfl⟩ := c0_mem_aux (lt r) (lenL (hc r)) (bp r) 0 _ he
@@ -972,7 +969,7 @@ theorem twin_Q (hr : r < 3) {a b : Fin 306936} (hab : TabFi23.Twin cls (xr r) a 
       (⟨h, hC⟩)⁻¹ * ⟨_, hmC⟩ * ⟨h, hC⟩ := by
     apply Subtype.ext
     change cls a * cls b = h⁻¹ * (cls CFSG.Sporadic.Fi24.root * cls (pf (pt (F r) e.1))) * h
-    rw [← ha0, ← hbe, hconj, hconj]
+    rw [← ha0, ← hbe, Sporadic.Fi24.cls_smul_R, Sporadic.Fi24.cls_smul_R]
     group
   rw [eq, map_mul, map_mul, map_inv]
   exact (norm_H hB hT hr hh _ hq).2

@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,17 +20,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem ggF4_normalizer_inf_le (H K : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ⊓ Subgroup.normalizer (K : Set G) ≤
-      Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have h1 := Subgroup.mem_normalizer_iff.mp hm.1 z
-  have h2 := Subgroup.mem_normalizer_iff.mp hm.2 z
-  simp only [Subgroup.mem_inf]
-  exact ⟨fun h => ⟨h1.mp h.1, h2.mp h.2⟩, fun h => ⟨h1.mpr h.1, h2.mpr h.2⟩⟩
 
 theorem ggF4_false_of_pow_le {p k m : ℕ} (hp : p.Prime) (hk : k < 4) (h4 : p ^ 4 ≤ m)
     (hm : m ≤ p ^ k) : False :=
@@ -64,14 +61,6 @@ theorem ggF4_normalizerMonoidHom_injective (hC : Subgroup.centralizer (G₀ : Se
   ext x
   simp
 
-theorem ggF4_normalizerMonoidHom_of_mem (g : G₀) :
-    G₀.normalizerMonoidHom ⟨g, Subgroup.le_normalizer g.2⟩ = MulAut.conj g := by
-  have hφapp : ∀ (m : Subgroup.normalizer (G₀ : Set G)) (h : G₀),
-      ((G₀.normalizerMonoidHom m h : G₀) : G) = (m : G) * h * (m : G)⁻¹ := fun _ _ => rfl
-  ext h
-  rw [MulAut.conj_apply, hφapp]
-  rfl
-
 theorem ggF4_card_le_two_of_inf_eq_bot (hC : Subgroup.centralizer (G₀ : Set G) = ⊥)
     (hQ : ∀ Q : Subgroup (MulAut G₀), IsPGroup 2 Q →
       Q ⊓ (MulAut.conj : G₀ →* MulAut G₀).range = ⊥ → Nat.card Q ≤ 2)
@@ -90,7 +79,7 @@ theorem ggF4_card_le_two_of_inf_eq_bot (hC : Subgroup.centralizer (G₀ : Set G)
   rintro σ ⟨⟨u, hu, rfl⟩, ⟨g, hg⟩⟩
   have hug : u = ⟨g, Subgroup.le_normalizer g.2⟩ := by
     apply hφ
-    rw [← hg, ggF4_normalizerMonoidHom_of_mem]
+    rw [← hg, CFSG.normalizerMonoidHom_conj]
   have hu1 : (u : G) ∈ U ⊓ G₀ := ⟨hu, by rw [hug]; exact g.2⟩
   rw [hUG, Subgroup.mem_bot] at hu1
   have hu1' : u = 1 := Subtype.ext hu1
@@ -107,14 +96,14 @@ theorem ggF4_exists_involution_of_even [Finite G] (hC : Subgroup.centralizer (G�
   set φ := G₀.normalizerMonoidHom
   have hφ : Function.Injective φ := ggF4_normalizerMonoidHom_injective hC
   set K := (MulAut.conj : G₀ →* MulAut G₀).range
-  have hKn : K.Normal := ggSix_conj_range_normal
+  have hKn : K.Normal := mulAut_conj_range_normal
   have hKmap : (G₀.subgroupOf N).map φ = K := by
     ext σ
     constructor
     · rintro ⟨m, hm, rfl⟩
-      exact ⟨⟨m, hm⟩, (ggF4_normalizerMonoidHom_of_mem ⟨(m : G), hm⟩).symm⟩
+      exact ⟨⟨m, hm⟩, (CFSG.normalizerMonoidHom_conj ⟨(m : G), hm⟩).symm⟩
     · rintro ⟨g, rfl⟩
-      exact ⟨⟨g, Subgroup.le_normalizer g.2⟩, g.2, ggF4_normalizerMonoidHom_of_mem g⟩
+      exact ⟨⟨g, Subgroup.le_normalizer g.2⟩, g.2, CFSG.normalizerMonoidHom_conj g⟩
   set X' := (X.subgroupOf N).map φ
   have hKX : K ≤ X' := by
     rw [← hKmap]
@@ -241,7 +230,7 @@ theorem ggSixStepThreeCFourInput_of_inputs (hA : GGF4AutInput) (hI : GGF4InnerDi
   have hpq : p ∣ 2 ^ f - 1 := by
     by_contra hnot
     have hBR : B ≤ Subgroup.normalizer ((U ⊓ G₀ : Subgroup G) : Set G) := fun b hb =>
-      ggF4_normalizer_inf_le U G₀ ⟨hBU hb, Subgroup.le_normalizer (hBG₀ hb)⟩
+      normalizer_inf_le_normalizer_inf U G₀ ⟨hBU hb, Subgroup.le_normalizer (hBG₀ hb)⟩
     exact ggF4_false_of_pow_le hpp (by norm_num) hcardB
       (hL G n f ψ G₀ hcfg p hpp hp2 hnot (U ⊓ G₀) inf_le_right hUG (hU2.to_le inf_le_left) B
         hBG₀ hBR hBel)
@@ -261,7 +250,7 @@ theorem ggSixStepThreeCFourInput_of_inputs (hA : GGF4AutInput) (hI : GGF4InnerDi
     ⟨G₀.mul_mem (G₀.mul_mem hgG₀ (hBsG₀ hbBs)) (G₀.inv_mem hgG₀),
       Subgroup.mem_centralizer_singleton_iff.mpr hgs⟩
   have heodd : Odd (orderOf (g * b * g⁻¹)) := by
-    rw [ggSix_orderOf_conj, ggF4_orderOf_eq_of_elemAbelian hpp hBs.2.1 hbBs hb1]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ggF4_orderOf_eq_of_elemAbelian hpp hBs.2.1 hbBs hb1]
     exact hpp.odd_of_ne_two hp2
   set H := Subgroup.normalizer (Subgroup.zpowers s : Set G) with hH
   have hYO := hO G n f ψ G₀ hcfg hf s hsM hsG₀ hs2
@@ -273,12 +262,12 @@ theorem ggSixStepThreeCFourInput_of_inputs (hA : GGF4AutInput) (hI : GGF4InnerDi
   have hYH : G₀ ⊓ Subgroup.centralizer {s} ≤ H :=
     inf_le_right.trans (ggSix_centralizer_le_normalizer_zpowers s)
   have hcent := hE G n f ψ G₀ hcfg hf s hsM hsG₀ hs2 (g * b * g⁻¹) heY heodd
-    (CFSG.Assembly.pCoreOf 2 H) (ggSix_pCoreOf_isPGroup 2 H)
-    (hYH.trans (ggSix_le_normalizer_pCoreOf 2 H)) hfix
+    (CFSG.Assembly.pCoreOf 2 H) (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
+    (hYH.trans (RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H)) hfix
   have heP : g * b * g⁻¹ ∈ CFSG.Assembly.pCoreOf 2 H :=
     hchar H (ggSix_isTwoLocal_normalizer_zpowers hs2)
       ⟨hYH heY, Subgroup.mem_centralizer_iff.mpr hcent⟩
-  have he1 := ggSix_eq_one_of_mem_of_odd (ggSix_pCoreOf_isPGroup 2 H) heP heodd
+  have he1 := eq_one_of_odd_of_mem (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H) heP heodd
   apply hb1
   calc b = g⁻¹ * (g * b * g⁻¹) * g := by group
     _ = 1 := by rw [he1]; group

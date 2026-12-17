@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkA5Three
 public import CFSG.GH74.GLS.C3.Layer1.BkL114A5
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,37 +14,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.Th2 CFSG.GH74.
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem isSylowOf_two_sup_of_odd [Finite G] {R N : Subgroup G} (hR : IsPGroup 2 ↥R)
-    (hRN : R ≤ normalizer (N : Set G)) (hN : Odd (Nat.card ↥N)) : IsSylowOf 2 R (R ⊔ N) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN2 : ¬ 2 ∣ Nat.card ↥N := by
-    rintro ⟨c, hc⟩
-    rw [hc] at hN
-    exact (Nat.not_even_iff_odd.2 hN) ⟨c, by ring⟩
-  obtain ⟨k, hk⟩ := hR.exists_card_eq
-  have hbot : N ⊓ R = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have h1 : orderOf z ∣ Nat.card ↥N := Subgroup.orderOf_dvd_natCard _ hz.1
-    have h2 : orderOf z ∣ Nat.card ↥R := Subgroup.orderOf_dvd_natCard _ hz.2
-    rw [hk] at h2
-    have hcop : Nat.Coprime (orderOf z) 2 := Nat.coprime_two_right.2 (Odd.of_dvd_nat hN h1)
-    have h3 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k hcop) h2
-    exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 h3)
-  have h := CFSG.GH74.GLS.C3.Layer1.P34.card_mul_inf N R
-  rw [← Subgroup.coe_mul_of_right_le_normalizer_left N R hRN, hbot, Subgroup.card_bot,
-    mul_one] at h
-  have hcard : Nat.card ↥(R ⊔ N) = Nat.card ↥N * Nat.card ↥R := by
-    rw [sup_comm]
-    exact h
-  refine isSylowOf_of_card le_sup_left ?_
-  rw [hcard, hk, Nat.factorization_mul (Nat.card_pos).ne' (by positivity), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two]
-  have : (Nat.card ↥N).factorization 2 = 0 := by
-    exact Nat.factorization_eq_zero_of_not_dvd hN2
-  rw [this]
-  simp
 
 
 theorem frattini_odd [Finite G] {R N : Subgroup G} (hR : IsPGroup 2 ↥R)
@@ -73,19 +44,9 @@ theorem frattini_odd [Finite G] {R N : Subgroup G} (hR : IsPGroup 2 ↥R)
   simpa [mul_assoc] using this
 
 
-theorem mem_normalizer_of_conj_le [Finite G] {Z : Subgroup G} {k : G}
-    (h : ∀ z ∈ Z, k * z * k⁻¹ ∈ Z) : k ∈ normalizer (Z : Set G) := by
-  have hle : Th2.cj k Z ≤ Z := by
-    rintro _ ⟨z, hz, rfl⟩
-    simpa [MulAut.conj_apply] using h z hz
-  have hcard : Nat.card ↥Z ≤ Nat.card ↥(Th2.cj k Z) := by
-    unfold Th2.cj
-    rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
-  exact Th2.mem_normalizer_of_cj_eq (Subgroup.eq_of_le_of_card_ge hle hcard)
-
 theorem aconfigW_C_le_normalizer [Finite G] {n : ℕ} {x : G} {K T Q S : Subgroup G} {a : G}
     (h : IsAConfigW n x K T Q S a) : centralizer ({x} : Set G) ≤ normalizer (K : Set G) :=
-  fun c hc => mem_normalizer_of_two_sided (fun w hw => h.normalInC c hc w hw) (fun w hw => by
+  fun c hc => mem_normalizer_of_conj' (fun w hw => h.normalInC c hc w hw) (fun w hw => by
     simpa using h.normalInC c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) w hw)
 
 
@@ -104,7 +65,7 @@ theorem aconfigW_five_K_normalizes_sup [Finite G] {x : G} {K T Q S : Subgroup G}
   have hRN := aconfigW_five_R_le_normalizer_W h
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hRN] at hz
   obtain ⟨r, hr, w₀, hw₀, rfl⟩ := hz
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm hr
+  obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm hr
   obtain ⟨p', hp', w₁, hw₁, hpp'⟩ := hP p hp
   have hkq : k * q * k⁻¹ = ⁅k, q⁆ * q := by
     simp only [commutatorElement_def]
@@ -135,14 +96,14 @@ theorem aconfigW_five_w [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
   obtain ⟨ι, hιinj, hιcard, hι⟩ := inf_embeds_alt5 hT2 (aconfigW_inf_sylow h) e5
   obtain ⟨hRel, hRcard⟩ := aconfigW_five_R h
   have hR2 : IsPGroup 2 ↥((T ⊓ K) ⊔ Q) := CFSG.IsElementaryAbelian.isPGroup 2 _
-  have hWodd : Odd (Nat.card ↥(pPrimeCoreOf 2 K)) := TwoThin.card_pPrimeCoreOf_odd K
+  have hWodd : Odd (Nat.card ↥(pPrimeCoreOf 2 K)) := Stage2.Signalizer.L52Two.odd_card_O K
   have hRN := aconfigW_five_R_le_normalizer_W h
   have hRT : (T ⊓ K) ⊔ Q ≤ T := sup_le inf_le_left h.Q_le_T
   have hψW : ∀ (k : G) (hk : k ∈ K), k ∈ pPrimeCoreOf 2 K → ψ ⟨k, hKC hk⟩ = 1 := by
     intro k hk hkW
     rw [hψK k hk]
     have : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 :=
-      (QuotientGroup.eq_one_iff _).2 (Setup91.mem_pPrimeCoreOf_iff.1 hkW).2
+      (QuotientGroup.eq_one_iff _).2 (Bg.Iii2.mem_pPrimeCoreOf_iff.1 hkW).2
     rw [this, map_one]
     rfl
   have hψ1 : ∀ (k : G) (hk : k ∈ K), ψ ⟨k, hKC hk⟩ = 1 → k ∈ pPrimeCoreOf 2 K := by
@@ -151,7 +112,7 @@ theorem aconfigW_five_w [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     have h2 : e5 (QuotientGroup.mk (⟨k, hk⟩ : ↥K)) = 1 := Subtype.ext h1
     have h3 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 :=
       e5.injective (h2.trans (map_one e5).symm)
-    exact Setup91.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h3⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h3⟩
   have hψι : ∀ (p : G) (hp : p ∈ T ⊓ K), ψ ⟨p, hTC hp.1⟩ =
       ((ι ⟨p, hp⟩ : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) := by
     intro p hp
@@ -199,9 +160,9 @@ theorem aconfigW_five_w [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
     rw [h2]
     group
   have hk₀N : (k' : G) ∈ normalizer ((((T ⊓ K) ⊔ Q) ⊔ pPrimeCoreOf 2 K : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_le (aconfigW_five_K_normalizes_sup h hk₀K hP₀)
+    mem_normalizer_of_forall_conj_mem (aconfigW_five_K_normalizes_sup h hk₀K hP₀)
   obtain ⟨w₀, hw₀, hnorm⟩ := frattini_odd hR2 hRN hWodd hk₀N
-  have hw₀K : w₀ ∈ K := (Setup91.mem_pPrimeCoreOf_iff.1 hw₀).1
+  have hw₀K : w₀ ∈ K := (Bg.Iii2.mem_pPrimeCoreOf_iff.1 hw₀).1
   have hwK : w₀ * (k' : G) ∈ K := K.mul_mem hw₀K hk₀K
   have hψw : ψ ⟨w₀ * (k' : G), hKC hwK⟩ = (g : Equiv.Perm (Fin 5)) := by
     have e1 : (⟨w₀ * (k' : G), hKC hwK⟩ : ↥(centralizer ({x} : Set G))) =

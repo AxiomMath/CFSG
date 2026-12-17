@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Co1Seven.Forest
 public import CFSG.Certificates.Kernel.Co1Three.TermSound
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -21,10 +23,10 @@ theorem cedgeK_sound {TS E : Nat → Nat} {GN : List Nat} {c pc q : Nat}
             (Nat.beq (mulWK X (E c)) (mulWK (E pc) X))
             (Nat.beq (Nat.land q 1) 0))
         (Nat.blt g (lenL GN))) = true := h
-  simp only [strictB_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at h'
+  simp only [KS.PackFld.strictB_eqP, bIf_iff, Bool.false_eq_true, and_false, or_false] at h'
   obtain ⟨hg, h2⟩ := h'
-  rw [Nat.blt_eq, lenL_eq] at hg
-  rw [getL_eq] at h2
+  rw [Nat.blt_eq, Co1Sub.lenL_eq_length] at hg
+  rw [Sporadic.Co1.Module.Odd.getL73] at h2
   refine ⟨_, hg, ?_⟩
   rcases h2 with ⟨-, h3⟩ | ⟨-, h3⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true h3)
@@ -49,7 +51,7 @@ theorem cforFromK_sound {TS E : Nat → Nat} {GN : List Nat} {N : Nat} {RT : Lis
                   (Nat.beq (Nat.succ (depK DP pc)) d))
                 (Nat.blt 0 pc))
             (memK c RT) (Nat.beq d 0))) = true := h
-    simp only [strictB_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at h'
+    simp only [KS.PackFld.strictB_eqP, bIf_iff, Bool.false_eq_true, and_false, or_false] at h'
     obtain ⟨h3, h4⟩ := h'
     by_cases hc : c' = c
     · subst hc

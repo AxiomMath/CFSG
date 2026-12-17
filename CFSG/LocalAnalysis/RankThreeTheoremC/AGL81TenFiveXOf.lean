@@ -211,15 +211,6 @@ theorem commutator_mem_of_cfg {p : ℕ} {P : Sylow p G} {M H Q : Subgroup G}
   rw [map_mul, map_mul, map_mul, map_inv, map_inv, hc]
   group
 
-theorem pCoreOf_le_pCoreOf_of_isSubnormal {A B : Subgroup G} (h : IsSubnormal A B) :
-    pCoreOf 2 A ≤ pCoreOf 2 B := by
-  have hn : ((pCoreOf 2 A).subgroupOf A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 A)).mpr
-      (localGroup_le_normalizer_pCoreOf 2 A)
-  exact CFSG.AGLEmbedding.SubnormalCommute.le_pCoreOf_of_isSubnormal
-    (IsSubnormal.step (CFSG.LieType.BorelTits.pCoreOf_le 2 A) hn h)
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A)
-
 omit [Finite G] in
 theorem isQuasisimple_of_isTwoPrimeComponent_self {I₀ : Subgroup G}
     (h : IsTwoPrimeComponent I₀ I₀) : Open.IsQuasisimple (↥I₀ ⧸ CFSG.pCore 2 ↥I₀) := by
@@ -385,7 +376,7 @@ theorem agl81TenFiveXCfg_three (h1031 : AGL81TenThreeOneAt G) (h98 : AGL81NineEi
       have h1 := IsCZeroMember.cube_mem kFactSUThreeTwoShape_holds hb g hg
       rw [hO2] at h1
       rw [← hV]
-      exact pCoreOf_le_pCoreOf_of_isSubnormal hsub2 h1
+      exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hsub2 h1
     have hIsub : IsSubnormal I (H ⊓ M) := by
       refine IsSubnormal.step hII₀ ?_ hI₀sub
       exact (Subgroup.normal_subgroupOf_iff_le_normalizer hII₀).mpr

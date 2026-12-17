@@ -50,7 +50,7 @@ theorem noninner_plane_data {p ℓ f n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h�
     obtain ⟨σ, -, -, htop, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ hf hK
     exact isCyclic_iff_exists_zpowers_eq_top.mpr ⟨σ, htop⟩
   have hAcap := card_inf_inner_eq_prime hn hp hcop hcyc hAE hAcard hAH
-  obtain ⟨a0, ha0A, ha0H⟩ := IsConcreteLE.not_le_iff_exists.mp hAH
+  obtain ⟨a0, ha0A, ha0H⟩ := not_le_iff_exists_mem_notMem.mp hAH
   have ha01 : a0 ≠ 1 := fun h => ha0H (h ▸ one_mem _)
   have ha0ord : orderOf a0 = p := orderOf_eq_prime (hpA a0 ha0A) ha01
   have hnotD : ∀ a ∈ A, a ∉ innSL n K → a ∉ linearAutGroup n K := fun a ha haH haD =>

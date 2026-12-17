@@ -8,6 +8,8 @@ import CFSG.OddTranspositions.PartThree.Ten.WreathEndgame
 import CFSG.OddTranspositions.FusionStep
 import CFSG.Timmesfeld.Bridge.Asc72ZQuot
 import CFSG.OddTranspositions.SecondKindCoset
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +53,7 @@ theorem eq_one_of_mem_center_of_pCore_eq_bot {H : Type*} [Group H]
   have hnorm : (Subgroup.zpowers m).Normal :=
     Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hm)
   have hdd : m ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two, hmm]
-  have hp : IsPGroup 2 (Subgroup.zpowers m) := CentralQuot.isPGroup_zpowers_of_pow hdd
+  have hp : IsPGroup 2 (Subgroup.zpowers m) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hdd
   have hle : Subgroup.zpowers m ≤ CFSG.pCore 2 H := le_sSup ⟨hnorm, hp⟩
   rw [hQ] at hle
   exact Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers m))

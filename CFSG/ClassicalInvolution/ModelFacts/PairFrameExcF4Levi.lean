@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcF4Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Levi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -33,7 +34,7 @@ theorem eq_or_iform_eq_zero_of_even_F4 {σ : Fin (Tag.rank .F4) → ℤ} (hσ : 
     by_contra h
     have := iform_self_pos h
     omega
-  have hσ2 := iform_self_isRoot_F4 hσ
+  have hσ2 := LieType.SeitzGeneration.ExcHighThree.f4_iform_self hσ
   have hcs := iform_sq_le thetaF4 σ
   rw [iform_thetaF4_self] at hcs
   by_cases h4 : iform thetaF4 σ = 4

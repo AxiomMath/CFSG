@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaEquality2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -62,7 +63,7 @@ theorem pow_le_relIndex_centralizerMod_between {H U W A : Subgroup G} (hUH : U �
   induction h with
   | refl =>
     rw [pow_zero]
-    exact Nat.one_le_iff_ne_zero.mpr (D15Proof.relIndex_ne_zero _ _)
+    exact Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)
   | @central N L n hstep _ hser ih =>
     have hLN : L ≤ N := hstep.2.2.1.le
     have hCL : centralizerMod W N A ⊓ L = centralizerMod W L A := by
@@ -74,7 +75,7 @@ theorem pow_le_relIndex_centralizerMod_between {H U W A : Subgroup G} (hUH : U �
     calc k ^ n ≤ (centralizerMod W L A).relIndex L := ih
       _ = (centralizerMod W N A).relIndex L := by rw [← hCL, Subgroup.inf_relIndex_right]
       _ ≤ (centralizerMod W N A).relIndex N :=
-          Subgroup.relIndex_le_of_le_right hLN (D15Proof.relIndex_ne_zero _ _)
+          Subgroup.relIndex_le_of_le_right hLN (relIndex_ne_zero_of_finite' _ _)
   | @noncentral N L n hstep hnc hser ih =>
     have hLN : L ≤ N := hstep.2.2.1.le
     have hWL : W ≤ L := hser.le
@@ -103,7 +104,7 @@ theorem pow_le_relIndex_centralizerMod_between {H U W A : Subgroup G} (hUH : U �
       calc k ^ n ≤ (centralizerMod W L A).relIndex L := ih
         _ = (centralizerMod W N A).relIndex L := by rw [← hCL, Subgroup.inf_relIndex_right]
         _ ≤ (centralizerMod W N A).relIndex (centralizerMod L N A) :=
-            Subgroup.relIndex_le_of_le_right hLD (D15Proof.relIndex_ne_zero _ _)
+            Subgroup.relIndex_le_of_le_right hLD (relIndex_ne_zero_of_finite' _ _)
     have h2 : k ≤ (centralizerMod L N A).relIndex N := hk L N hWL hstep hnc
     calc k ^ (n + 1) = k ^ n * k := pow_succ _ _
       _ ≤ (centralizerMod W N A).relIndex (centralizerMod L N A) *
@@ -154,7 +155,7 @@ theorem l2_chiefFactor_card_of_quadratic {H Q S X Lo Hi : Subgroup G} {m : ℕ} 
       rw [hCx, hfact, pow_two] at hmul
       exact Nat.eq_of_mul_eq_mul_right hpowpos (by rw [hmul])
     rw [← hcx]
-    exact Subgroup.relIndex_le_of_le_right hCSle (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_right hCSle (relIndex_ne_zero_of_finite' _ _)
   have hD : ∀ v ∈ Hi, v * x * v⁻¹ * x⁻¹ ∈ centralizerMod Lo Hi S := by
     intro v hv
     have hvQ : v ∈ Q := hHiQ hv
@@ -219,10 +220,10 @@ theorem relIndex_centralizerMod_le_of_section {Z Q Lo Hi A : Subgroup G} (hZLo :
     exact ⟨hyHi, hHiLo hyHi, fun a ha => hZLo (hy a ha)⟩
   calc (centralizerMod Lo Hi A).relIndex Hi
       ≤ (centralizerMod Z Q A ⊓ Hi).relIndex Hi :=
-        Subgroup.relIndex_le_of_le_left hle (D15Proof.relIndex_ne_zero _ _)
+        Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite' _ _)
     _ = (centralizerMod Z Q A).relIndex Hi := Subgroup.inf_relIndex_right _ _
     _ ≤ (centralizerMod Z Q A).relIndex Q :=
-        Subgroup.relIndex_le_of_le_right hHiQ (D15Proof.relIndex_ne_zero _ _)
+        Subgroup.relIndex_le_of_le_right hHiQ (relIndex_ne_zero_of_finite' _ _)
 
 theorem chiefSeriesBetween_count_le_one_of_displacement {H Q W : Subgroup G} {m c : ℕ} {x : G}
     (hm : 2 ≤ m) (hL2 : IsL2Quot m (oTwoQuot ↥H)) (hQ : IsPGroup 2 Q) (hQH : Q ≤ H)

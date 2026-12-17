@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelSetting
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeN
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4FamilyConj
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -36,7 +37,7 @@ omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] [Finite K] [FiniteDimensi
 theorem movedSpace_rhoE_apply (g : ↥(elementaryGroup QN)) (a b : N) :
     movedSpace (rhoE ρ ((g : N ≃ₗ[K'] N) a) ((g : N ≃ₗ[K'] N) b)) =
       (movedSpace (rhoE ρ a b)).map (ρ g : V →ₗ[K] V) := by
-  rw [rhoE_conj_elementary, movedSpace_conj]
+  rw [rhoE_conj_elementary, SiegelRT1.movedSpace_mul_mul_inv]
 
 omit [FiniteDimensional K' N] [Finite K] [FiniteDimensional K V] [CharP K 2] in
 private theorem exists_map_eq_of_isFlag (hs : OmegaSetting QN Qf ρ) {e f p p' u v : N}

@@ -46,7 +46,7 @@ theorem b53_of_offender (Hs Js Bs : Subgroup (MulAut V))
         simpa [mul_assoc] using h1
       have hoffJ : IsFFStarOffender Js (B1.conjAut h Bs) :=
         ⟨hle, hoff.2.1, hoff.2.2.1, hoff.2.2.2⟩
-      exact B6.le_ffJ hoffJ (B1.mem_conjAut.mpr (by simpa [mul_assoc] using hb))
+      exact B19.le_ffJ hoffJ (B1.mem_conjAut.mpr (by simpa [mul_assoc] using hb))
     rwa [← hJgen] at hle
   exact ⟨hJne, hO2J, hffJ, ↥Js, inferInstance, inferInstance, ⊥, inferInstance, hSQ,
     ⟨(QuotientGroup.quotientBot).symm⟩⟩

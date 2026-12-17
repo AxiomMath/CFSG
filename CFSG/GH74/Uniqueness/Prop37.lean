@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Prop36
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,15 +20,6 @@ theorem commutator_eq_sq_of_inverts {t x : X} (hx : t * x * t⁻¹ = x⁻¹) :
   calc x * t * x⁻¹ * t⁻¹ = x * (t * x * t⁻¹)⁻¹ := by group
     _ = x * (x⁻¹)⁻¹ := by rw [hx]
     _ = x * x := by rw [inv_inv]
-
-omit [Finite X] in
-theorem odd_orderOf_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup X}
-    (hP : IsPGroup p P) {x : X} (hx : x ∈ P) : Odd (orderOf x) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk]
-  exact (hp.odd_of_ne_two hp2).pow
 
 theorem IsProductDisconnected.isZStarIn_of_le_inf_conjugate (hZ : IsInvariantInvolutionSet Z)
     (h : IsProductDisconnected Z M) {t : X} (ht : t ∈ Z) (htM : t ∉ M) {W : Subgroup X}
@@ -106,7 +99,7 @@ theorem IsProductDisconnected.prop37c (hZ : IsInvariantInvolutionSet Z)
   · have hcomm := commutator_mem_pPrimeCoreIn
       (h.isZStarIn_of_le_inf_conjugate hZ ht htM hW htW) htW (hPW hx.1)
     rw [commutator_eq_sq_of_inverts hx.2] at hcomm
-    exact mem_of_mul_self_mem_of_odd_orderOf (odd_orderOf_of_isPGroup hp hp2 hPp hx.1) hcomm
+    exact mem_of_sq_mem_of_odd (odd_orderOf_of_isPGroup hp hp2 hPp hx.1) hcomm
   · have htD : t ∈ normalizer ((M ⊓ conjugate M t : Subgroup X) : Set X) :=
       mem_normalizer_inf_conjugate (hZ.mul_self_eq_one ht)
     obtain ⟨Q, hQ, hPQ, htQ⟩ := h.prop37a hZ ht htM hp hp2 le_rfl htD (hPW.trans hW) hPp htP

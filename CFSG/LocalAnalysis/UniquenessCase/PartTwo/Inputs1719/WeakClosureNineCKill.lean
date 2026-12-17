@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCStmt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBFive
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,8 +49,8 @@ theorem Lb_le_H : Lb ≤ killH Lb Tb A := (le_orbJoin Lb _).trans le_sup_left
 
 theorem H_le_normalizer_R : killH Lb Tb A ≤ normalizer (killR Lb Tb A : Set X) := by
   refine sup_le ((le_centralizer_iff.mp inf_le_right).trans (centralizer_le_normalizer _)) ?_
-  exact fun s hs => mem_normalizer_inf (le_normalizer hs)
-    (mem_normalizer_centralizer (mem_inf.mp hs).2)
+  exact fun s hs => seven_twelve_root_mem_normalizer_inf (le_normalizer hs)
+    (CFSG.mem_normalizer_centralizer_of_mem (mem_inf.mp hs).2)
 
 theorem A_le_S (hA : A ≤ tcT1 Lb Tb) : A ≤ killS Lb Tb A := by
   refine le_inf (hA.trans inf_le_left) (le_normalizer_orbJoin fun d hd a ha => ?_)
@@ -89,7 +91,7 @@ theorem isSylowIn_R :
   have hn : ((killH Lb Tb A ⊓ centralizer (killP Lb Tb A : Set X)).subgroupOf
       (killH Lb Tb A)).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun h hh =>
-      mem_normalizer_inf (le_normalizer hh) (mem_normalizer_centralizer (H_le_normalizer_P hh))
+      seven_twelve_root_mem_normalizer_inf (le_normalizer hh) (CFSG.mem_normalizer_centralizer_of_mem (H_le_normalizer_P hh))
   have h := (isSylowIn_S (A := A) c).inf_normal inf_le_left hn
   rwa [← inf_assoc, inf_eq_left.mpr (le_sup_right : killS Lb Tb A ≤ killH Lb Tb A)] at h
 
@@ -137,11 +139,11 @@ theorem cP {Q : Subgroup X} (hQH : Q ≤ killH Lb Tb A)
     have hconjH : conjSubgroup Lb d ≤ killH Lb Tb A := (conj_le_orbJoin hd).trans le_sup_left
     exact le_centralizer_conj c d
       (inf_le_right.trans (orbJoin_le_normalizer_conj c killCore_le_T (killCore_le_T hd)))
-      (fun l hl => mem_normalizer_inf (hQ (hconjH hl)) (H_le_normalizer_P (hconjH hl)))
+      (fun l hl => seven_twelve_root_mem_normalizer_inf (hQ (hconjH hl)) (H_le_normalizer_P (hconjH hl)))
       (h2.to_le inf_le_left)
   refine le_inf hQS fun q hq => mem_centralizer_iff.mpr fun x hx => ?_
   have hmem : x * q * x⁻¹ * q⁻¹ ∈ Q ⊓ killP Lb Tb A := by
-    refine mem_inf.mpr ⟨mul_mem ((mem_normalizer_iff.mp (hQ (mem_sup_left hx)) q).mp hq)
+    refine mem_inf.mpr ⟨mul_mem ((mem_normalizer_iff.mp (hQ (Subgroup.mem_sup_left hx)) q).mp hq)
       (inv_mem hq), ?_⟩
     have h1 : q * x⁻¹ * q⁻¹ ∈ killP Lb Tb A :=
       (mem_normalizer_iff.mp (H_le_normalizer_P (hQH hq)) x⁻¹).mp (inv_mem hx)
@@ -163,7 +165,7 @@ theorem cY (hA : A ≤ tcT1 Lb Tb) (hA2 : Nat.card (barSub π A) = 2) {Y : Subgr
   have hPM := P_le_of_normal c hA hA2 hHM hAM
   have hYC : Y ≤ centralizer (killP Lb Tb A : Set X) := fun y hy =>
     mem_centralizer_iff.mpr fun x hx => by
-      have h1 : x * y * x⁻¹ * y⁻¹ ∈ killR Lb Tb A := (hmem x (mem_sup_left hx)).mp (hPM hx) y hy
+      have h1 : x * y * x⁻¹ * y⁻¹ ∈ killR Lb Tb A := (hmem x (Subgroup.mem_sup_left hx)).mp (hPM hx) y hy
       have h2 : x * y * x⁻¹ * y⁻¹ ∈ killP Lb Tb A := by
         have := (mem_normalizer_iff.mp (H_le_normalizer_P (hYH hy)) x⁻¹).mp (inv_mem hx)
         simpa [mul_assoc] using mul_mem hx this

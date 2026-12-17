@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtCaseA
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 

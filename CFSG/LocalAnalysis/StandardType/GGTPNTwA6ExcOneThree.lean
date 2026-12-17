@@ -55,10 +55,6 @@ private theorem tw13_e8_check :
     ∀ D ∈ ggKacTable .E8 false 3 1, ∀ o ∈ D.orbits, o.qs = true →
       ¬ (o.lab.tag = .twA ∧ o.lab.rank = 6) := by decide +kernel
 
-private theorem tw13_row_twA6_E7 : GGTablePRow 3 ⟨.twA, 6, 1⟩ ⟨.E7, 0, 1⟩ := by
-  unfold GGTablePRow
-  simp
-
 theorem ggTwA6ExcOneThree_holds
     (hBS : GGK0ExcBS) : GGTwA6ExcOneThreeRK := by
   intro p hp hp2 X _ _ A Ab σ J n hd hk labJ labX hΛJ hΛX hr hhJ hhX
@@ -110,7 +106,7 @@ theorem ggTwA6ExcOneThree_holds
     rw [hlabo'] at hΛo hlabo
     refine ⟨⟨.twA, 6, 1⟩, ⟨.E7, 0, 1⟩, hΛo, hΛX, ?_, hlabo, hhX⟩
     rw [hp3]
-    exact tw13_row_twA6_E7
+    exact ggDelUExc_row_twA6_E7
   ·
     have hty' : ggKacTypeOfLabel labX = some (.E8, false) := by
       obtain ⟨tx, rx, nx⟩ := labX

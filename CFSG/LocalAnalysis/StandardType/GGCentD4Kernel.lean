@@ -8,7 +8,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacShape
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcPin
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompAlcove
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacD
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUFrame
@@ -16,6 +15,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -156,15 +156,6 @@ private theorem d1a_compRank_parabolic :
     _ = C.card := compRank_rootsOf kacE6 facts_E6 ⟨none, hnone⟩
     _ = 4 := hCcard
 
-private theorem d1a_eqvGen_map {α β : Type*} {R : α → α → Prop} {R' : β → β → Prop} (f : α → β)
-    (hf : ∀ x y, R x y → R' (f x) (f y)) {x y : α} (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R' (f x) (f y) := by
-  induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (hf x y h)
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
-
 private theorem d1a_eqvGen_mem {S : Set (Fin Tag.E6.rank → ℤ)} {a b : Fin Tag.E6.rank → ℤ}
     (h : Relation.EqvGen (fun x y => x ∈ S ∧ y ∈ S ∧ iform x y ≠ 0) a b) :
     a ∈ S ↔ b ∈ S := by
@@ -180,7 +171,7 @@ private theorem d1a_eqvGen_image
     (h : Relation.EqvGen (fun x y => x ∈ S ∧ y ∈ S ∧ iform x y ≠ 0) a b) :
     Relation.EqvGen (fun x y => x ∈ (fun α => v • α) '' S ∧
       y ∈ (fun α => v • α) '' S ∧ iform x y ≠ 0) (v • a) (v • b) := by
-  refine d1a_eqvGen_map (fun x => v • x) ?_ h
+  refine eqvGen_map' (fun x => v • x) ?_ h
   intro x y hxy
   exact ⟨⟨x, hxy.1, rfl⟩, ⟨y, hxy.2.1, rfl⟩, by rw [iform_smul]; exact hxy.2.2⟩
 
@@ -225,29 +216,8 @@ private theorem d1a_subsingleton_of_smul_image
   have hab := d1a_eqvGen_image v (hconn a0 b0 ha0 hb0)
   rw [← hker] at hab
   have hsub := d1a_eqvGen_subtype (S := kernelRoots χ) hab hmem_a hmem_b
-  exact d1a_eqvGen_map (fun x : kernelRoots χ => x)
+  exact eqvGen_map' (fun x : kernelRoots χ => x)
     (fun x y hxy => by rwa [dotProduct_mulVec_eq_iform]) hsub
-
-private theorem d1a_applyWord_eq_prod_smul (l : List (Fin Tag.E6.rank)) (x : X3) :
-    applyWord l x = (l.map (simple Tag.E6)).prod • x := by
-  induction l with
-  | nil => simp [applyWord]
-  | cons i l ih =>
-    show dualRefl i (applyWord l x) = _
-    rw [List.map_cons, List.prod_cons, mul_smul, ← ih, ← simple_smul_X3]
-
-private theorem d1a_kerRoots_smul (w : WeylGroup Tag.E6) (x : X3) :
-    kerRoots (w • x) = (fun α : Fin Tag.E6.rank → ℤ => w • α) '' kerRoots x := by
-  ext α
-  constructor
-  · intro hα
-    refine ⟨w⁻¹ • α, ⟨IsRoot.smul hα.1 w⁻¹, ?_⟩,
-      by change w • (w⁻¹ • α) = α; exact smul_inv_smul w α⟩
-    have h := hα.2
-    rw [pairVec_smul] at h
-    exact h
-  · rintro ⟨β, hβ, rfl⟩
-    exact ⟨IsRoot.smul hβ.1 w, by rw [pairVec_smul_self, hβ.2]⟩
 
 theorem ntpD4_kernel
     {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ) (ha3 : ∀ i, a i ^ 3 = 1)
@@ -276,10 +246,10 @@ theorem ntpD4_kernel
     exact ⟨fun h => ⟨h.1, (hxchar α).1 h.2⟩, fun h => ⟨h.1, (hxchar α).2 h.2⟩⟩
   obtain ⟨k, l, hl⟩ := exists_word_to_rep x hx0
   set w : WeylGroup Tag.E6 := (l.map (simple Tag.E6)).prod with hwdef
-  have hw : w • x = reps k := (d1a_applyWord_eq_prod_smul l x).symm.trans hl
+  have hw : w • x = reps k := (applyWord_eq_prod_smul l x).symm.trans hl
   have hk4 : k = 4 := by
     have h1 : (kerRoots (reps k)).ncard = 24 := by
-      rw [← hw, d1a_kerRoots_smul,
+      rw [← hw, kerRoots_smul,
         Set.ncard_image_of_injective (f := fun α : Fin Tag.E6.rank → ℤ => w • α) _
           (MulAction.injective w), ← hkerx]
       exact hker
@@ -291,7 +261,7 @@ theorem ntpD4_kernel
     exact h k hrep
   have hw4 : w • x = reps 4 := by rw [hw, hk4]
   have hker4 : kerRoots (reps 4) = (fun α => w • α) '' kerRoots x := by
-    rw [← hw4]; exact d1a_kerRoots_smul w x
+    rw [← hw4]; exact kerRoots_smul w x
   have hkerx4 : kerRoots x = (fun α => w⁻¹ • α) '' kerRoots (reps 4) := by
     rw [hker4, Set.image_image]
     rw [show (fun α : Fin Tag.E6.rank → ℤ => w⁻¹ • (w • α)) = fun α => α from

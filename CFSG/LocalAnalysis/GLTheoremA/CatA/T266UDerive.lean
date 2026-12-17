@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T266U6Facts
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T266G2Derive
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T266UDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +26,7 @@ omit [Finite G] in
 theorem map_inf_centralizer_single (X : Subgroup G) (S : Subgroup X) (y : X) :
     (S ⊓ Subgroup.centralizer ({y} : Set X)).map X.subtype =
       S.map X.subtype ⊓ Subgroup.centralizer ({(y : G)} : Set G) := by
-  rw [Subgroup.map_inf_eq _ _ _ X.subtype_injective, Y10F.map_centralizer_singleton_subtype, ← inf_assoc,
+  rw [Subgroup.map_inf_eq _ _ _ X.subtype_injective, H81.map_subtype_centralizer, ← inf_assoc,
     inf_eq_left.2 (Y10F.map_subtype_le S)]
 
 end Helper
@@ -52,7 +56,7 @@ theorem i266U6_of_fact (n : ℕ) (hF : T266U6Fact n) (hDisj : T266G2NotU6)
   have hKY : K ≤ Y := hY ▸ le_sup_left
   have hBY : B ≤ Y := hY ▸ le_sup_right
   have hYX : Y ≤ X := hY ▸ sup_le hK.1 hBX
-  have hYN : Y ≤ Subgroup.normalizer (K : Set G) := hY ▸ sup_le_normalizer_of hBN
+  have hYN : Y ≤ Subgroup.normalizer (K : Set G) := hY ▸ sup_le_normalizer_L hBN
   have hKBtop : K.subgroupOf Y ⊔ B.subgroupOf Y = ⊤ := by
     rw [← Subgroup.subgroupOf_sup hKY hBY, ← hY, Subgroup.subgroupOf_self]
   have hi : Function.Injective Y.subtype := Y.subtype_injective
@@ -88,17 +92,17 @@ theorem i266U6_of_fact (n : ℕ) (hF : T266U6Fact n) (hDisj : T266G2NotU6)
       (T171.normal_subgroupOf_of_le_normalizer Y hKY hYN)
       (T171.isQuasisimple_subgroupOf Y hKY hKq)
       (glaPPrimeCore_subgroupOf_eq_bot hKY hO)
-      (IsPGroup.iff_card.mp (I2611.isPGroup_center_pQuot' Nat.prime_three (K.subgroupOf Y)))
+      (IsPGroup.iff_card.mp (l227_isPGroup_center_pQuot Nat.prime_three (K.subgroupOf Y)))
       ((T171.catalogIs_pSimple_subgroupOf Y hKY).1 hU)
       (T171.isElemAbelian_subgroupOf Y hBY hB)
       hKBtop hrank' hBc'
       ((T171.innDiagOn_subgroupOf_iff Y hBY hKY).2 hInnB) hAT hAE0
-  have hB3 : IsPGroup 3 B := isPGroup_of_isElemAbelian hB
+  have hB3 : IsPGroup 3 B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have hE₀B : E₀.map Y.subtype ≤ B :=
     (Subgroup.map_mono hE₀A).trans (Subgroup.map_subgroupOf_eq_of_le hBY).le
   have hcardE : Nat.card B ≤ 3 * Nat.card (E₀.map Y.subtype) := by
     rw [Subgroup.card_map_of_injective hi]
-    calc Nat.card B = Nat.card (B.subgroupOf Y) := (Y10F.card_subgroupOf hBY).symm
+    calc Nat.card B = Nat.card (B.subgroupOf Y) := (toAConfig_aux_card hBY).symm
       _ ≤ 3 * Nat.card E₀ := hcard
   have hlayE : GLAPLayer 3 (K ⊓ Subgroup.centralizer ((E₀.map Y.subtype : Subgroup G) : Set G)) ≠ ⊥ :=
     (layer_ne_bot_map_iff hKY E₀).2 hlay
@@ -120,7 +124,7 @@ theorem i266U6_of_fact (n : ℕ) (hF : T266U6Fact n) (hDisj : T266G2NotU6)
   · refine ⟨T'.map Y.subtype, ?_, hT'2.map Y.subtype, le_normalizer_map Y hBY hT'N, ?_, ?_⟩
     · have h1 := Subgroup.map_mono (f := Y.subtype) hT'C
       rwa [map_inf_centralizer_single Y, Subgroup.map_subgroupOf_eq_of_le hKY] at h1
-    · rw [← map_subgroupOf_self hBY, ← Subgroup.map_commutator]
+    · rw [← map_subgroupOf_subtype hBY, ← Subgroup.map_commutator]
       intro h0
       exact hT'comm ((Subgroup.map_eq_bot_iff_of_injective _ hi).1 h0)
     · exact ⟨fun e => hT'Q.false ((Subgroup.equivMapOfInjective T' Y.subtype hi).trans e)⟩

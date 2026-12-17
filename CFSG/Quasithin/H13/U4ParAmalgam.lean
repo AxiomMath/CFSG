@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F1Amalgam
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,47 +16,12 @@ variable {Y : Type} [Group Y]
 @[expose] def IsMaxIn (A Y₀ : Subgroup Y) : Prop :=
   A < Y₀ ∧ ∀ A' : Subgroup Y, A ≤ A' → A' ≤ Y₀ → A' = A ∨ A' = Y₀
 
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup Y} {x : Y}
-    (hx : x ∈ Subgroup.normalizer (H : Set Y)) : H.map (MulAut.conj x).toMonoidHom = H := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hx z).mp hz
-  · intro hy
-    refine ⟨x⁻¹ * y * x, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) y).mp hy
-    simpa [mul_assoc] using this
-
-theorem map_conj_inv_map_conj (H : Subgroup Y) (x : Y) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id H
-  ext y
-  simp [mul_assoc]
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup Y} {x : Y}
-    (hx : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hx]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← hx] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hzy
-    have : z = y := by
-      have := congrArg (fun w => x⁻¹ * w * x) hzy
-      simpa [mul_assoc] using this
-    rwa [← this]
-
 theorem IsMaxIn.map_conj {A Y₀ : Subgroup Y} (hA : IsMaxIn A Y₀) {x : Y}
     (hx : x ∈ Subgroup.normalizer (Y₀ : Set Y)) :
     IsMaxIn (A.map (MulAut.conj x).toMonoidHom) Y₀ := by
   set e := MulEquiv.mapSubgroup (MulAut.conj x)
   have he : ∀ H : Subgroup Y, H.map (MulAut.conj x).toMonoidHom = e H := fun H => rfl
-  have hY : e Y₀ = Y₀ := map_conj_eq_of_mem_normalizer hx
+  have hY : e Y₀ = Y₀ := map_conj_eq_self hx
   rw [he]
   refine ⟨lt_of_lt_of_eq (e.strictMono hA.1) hY, fun A' hA' hA'Y => ?_⟩
   have h1 : A ≤ e.symm A' := by
@@ -69,19 +36,6 @@ theorem IsMaxIn.map_conj {A Y₀ : Subgroup Y} (hA : IsMaxIn A Y₀) {x : Y}
     rw [h3, h]
   · right
     rw [h3, h, hY]
-
-theorem mem_normalizer_inf {T Y₀ : Subgroup Y} [Y₀.Normal] {x : Y}
-    (hx : x ∈ Subgroup.normalizer (T : Set Y)) :
-    x ∈ Subgroup.normalizer ((T ⊓ Y₀ : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨hyT, hyY⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hx y).mp hyT, ‹Y₀.Normal›.conj_mem y hyY x⟩
-  · rintro ⟨hyT, hyY⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.mp hx y).mpr hyT, ?_⟩
-    have := ‹Y₀.Normal›.conj_mem _ hyY x⁻¹
-    simpa [mul_assoc] using this
 
 theorem mem_normalizer_inf_normalizer {H Y₀ : Subgroup Y} [Y₀.Normal] {x : Y}
     (hx : x ∈ Subgroup.normalizer (H : Set Y)) :
@@ -98,19 +52,6 @@ theorem mem_normalizer_inf_normalizer {H Y₀ : Subgroup Y} [Y₀.Normal] {x : Y
     simp only [inv_inv, ← mul_assoc, inv_mul_cancel, one_mul] at h1 h2
     simp only [mul_assoc, inv_mul_cancel, mul_one] at h1 h2
     exact ⟨h1, h2⟩
-
-theorem commutator_le_of_index_le_two [Finite Y] {Y₀ : Subgroup Y} (hidx : Y₀.index ≤ 2) :
-    ⁅(⊤ : Subgroup Y), (⊤ : Subgroup Y)⁆ ≤ Y₀ := by
-  have hpos : Y₀.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases (by omega : Y₀.index = 1 ∨ Y₀.index = 2) with h1 | h2
-  · rw [Subgroup.index_eq_one.mp h1]
-    exact le_top
-  · rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def, mul_assoc, ← mul_inv_rev,
-      Subgroup.mul_mem_iff_of_index_two h2, Subgroup.inv_mem_iff,
-      Subgroup.mul_mem_iff_of_index_two h2, Subgroup.mul_mem_iff_of_index_two h2]
-    tauto
 
 theorem perfectCore_eq_of_index_le_two [Finite Y] {Y₀ M P : Subgroup Y} (hidx : Y₀.index ≤ 2)
     (hPM : P ≤ M) (hMP : M ⊓ Y₀ ≤ P) : perfectCore M = perfectCore P := by
@@ -152,7 +93,7 @@ theorem eq_normalizer_of_isYAmalgamPair [Finite Y] {Y₀ : Subgroup Y} [Y₀.Nor
     intro R hR1 hR2 hRY
     have h0 : R ⊓ Y₀ = ⊥ := by
       have hnorm : Y₀ ≤ Subgroup.normalizer ((R ⊓ Y₀ : Subgroup Y) : Set Y) := fun y hy =>
-        mem_normalizer_inf (Y₀ := Y₀) (hRY hy)
+        LocalAnalysis.RankThreeTheoremC.SmallRankE3.p622Klein_normalizer_inf (Y₀ := Y₀) (hRY hy)
       rcases hsimple (R ⊓ Y₀) inf_le_right hnorm with h | h
       · exact h
       · exfalso
@@ -238,13 +179,13 @@ theorem eq_normalizer_of_isYAmalgamPair [Finite Y] {Y₀ : Subgroup Y} [Y₀.Nor
     intro i x hx
     have hxB : x ∈ Subgroup.normalizer
         ((Y₀ ⊓ Subgroup.normalizer ((T ⊓ Y₀ : Subgroup Y) : Set Y) : Subgroup Y) : Set Y) :=
-      mem_normalizer_inf_normalizer (Y₀ := Y₀) (mem_normalizer_inf (Y₀ := Y₀) hx)
-    have hBx := map_conj_eq_of_mem_normalizer hxB
+      mem_normalizer_inf_normalizer (Y₀ := Y₀) (LocalAnalysis.RankThreeTheoremC.SmallRankE3.p622Klein_normalizer_inf (Y₀ := Y₀) hx)
+    have hBx := map_conj_eq_self hxB
     have hmaxx := (hPmax i).map_conj (hnormY x)
     obtain ⟨j, hj⟩ := hPuniq _ hmaxx (by rw [← hBx]; exact Subgroup.map_mono (hBP i))
     by_cases hij : i = j
     · subst hij
-      exact mem_normalizer_of_map_conj_eq hj
+      exact mem_normalizer_of_map_conj_eq_self hj
     · exfalso
       have hcases : (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) := by
         fin_cases i <;> fin_cases j <;> simp_all
@@ -252,7 +193,7 @@ theorem eq_normalizer_of_isYAmalgamPair [Finite Y] {Y₀ : Subgroup Y} [Y₀.Nor
       · exact hswap x hj
       · apply hswap x⁻¹
         rw [← hj]
-        exact map_conj_inv_map_conj _ x
+        exact StandardType.ggQ2s08t1c_map_conj_map_conj_inv _ x
   have hLne : Subgroup.normalizer ((P 0 : Subgroup Y) : Set Y) ≠
       Subgroup.normalizer ((P 1 : Subgroup Y) : Set Y) := by
     intro h

@@ -5,6 +5,7 @@ public import CFSG.Open.LocalVocabulary
 public import CFSG.Sporadic.HN.F5Group
 public import Certificates.Kernel.Ly3085.FiberCount
 public import Certificates.Kernel.Ly3085.FiberGlue
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 @[expose] public noncomputable section
 
@@ -18,9 +19,9 @@ open Matrix MulAction
 theorem restrArr_lt (X : Mat) {t : ℕ} (ht : t < 49) : (restrArr X)[t]! < 5 := by
   unfold restrArr
   simp only
-  rw [CFSG.KS.SporSch.LyM.ofFn_get! _ ht]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht]
   unfold mulXU
-  rw [CFSG.KS.SporSch.LyM.ofFn_get! _ (by omega), CFSG.KS.SporSch.LyM.ofFn_get! _ (by omega)]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega), CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
   exact Nat.mod_lt _ (by norm_num)
 
 theorem ofArr_eq (ra : Array ℕ) : CFSG.KD.LyOm.ofArr ra =
@@ -60,12 +61,12 @@ theorem beta2_fixed
       stabilizer (lyH hseed) (fm CFSG.KD.LyOm.BE2) := by
     intro j hj
     obtain ⟨h1, h2⟩ := bAnd_true (hb j hj)
-    have cR := sVld_sound hSC h1
+    have cR := CentPf.sVld' hSC h1
     have eR := ra_facts hseed hj
     obtain ⟨cT, eT⟩ := CFSG.KS.LyOm.Pack.sTr_sound cR
     have m1 := smul7 cBE cR
     have m2 := smul7 cT m1.1
-    have e := beq_eq h2
+    have e := Nat.eq_of_beq_eq_true h2
     have hconj : (restr7 hseed (aStar hseed (j + 2)))ᵀ * smM CFSG.KD.LyOm.BE2 * restr7 hseed (aStar hseed (j + 2)) =
         smM CFSG.KD.LyOm.BE2 := by
       rw [← eR, ← eT, Matrix.mul_assoc, ← m1.2, ← m2.2, e]

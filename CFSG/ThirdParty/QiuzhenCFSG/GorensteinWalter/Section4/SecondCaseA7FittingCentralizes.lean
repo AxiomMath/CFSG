@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.A7SylowCentralizer
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -64,22 +66,6 @@ private def conjOnEquiv {G : Type u} [Group G]
   MulEquiv.ofBijective (conjOn E M f hf hE) ⟨
     (Function.LeftInverse.injective (conjOn_left E M f hf hE)),
     (fun y => ⟨conjOnInv E M f hf hE y, conjOn_right E M f hf hE y⟩)⟩
-
-private theorem map_center_local {E : Type u} [Group E] (e : E ≃* E) :
-    (Subgroup.center E).map e.toMonoidHom = Subgroup.center E := by
-  apply le_antisymm
-  · rintro z ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hxy := Subgroup.mem_center_iff.mp hx (e.symm y)
-    simpa [map_mul] using congrArg e hxy
-  · intro z hz
-    refine Subgroup.mem_map.mpr ⟨e.symm z, ?_, ?_⟩
-    · rw [Subgroup.mem_center_iff]
-      intro y
-      have hxy := Subgroup.mem_center_iff.mp hz (e y)
-      simpa [map_mul] using congrArg e.symm hxy
-    · simp
 
 private theorem conjOn_pow {G : Type u} [Group G]
     (E M : Subgroup G) (f : G) (hf : f ∈ M)
@@ -155,103 +141,6 @@ private theorem quotient_conj_pow_eq_one {G : Type u} [Group G] [Finite G]
       _ = (x : G) := by simp [hn]
   rw [hpow']
   simp
-
-private theorem monoidHom_eq_one_of_perfect_abelian_local
-    {A B : Type u} [Group A] [Group B]
-    (hA : Group.IsPerfect A) (hB : IsMulCommutative B) (f : A →* B) :
-    f = 1 := by
-  apply MonoidHom.ext
-  intro x
-  have hx : x ∈ ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ := by
-    have htop : Group.IsPerfect (↥(⊤ : Subgroup A)) := by
-      let : Group.IsPerfect A := hA
-      infer_instance
-    have hcomm : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤ :=
-      (Subgroup.isPerfect_iff (H := (⊤ : Subgroup A))).mp htop
-    rw [hcomm]
-    trivial
-  rw [Subgroup.commutator_def] at hx
-  refine Subgroup.closure_induction (p := fun y _hy => f y = 1) ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rcases hy with ⟨g₁, _hg₁, g₂, _hg₂, rfl⟩
-    rw [map_commutatorElement]
-    exact (commutatorElement_eq_one_iff_mul_comm).2
-      ((IsMulCommutative.is_comm (M := B)).comm (f g₁) (f g₂))
-  · simp
-  · intro a b _ha _hb ha hb
-    rw [map_mul, ha, hb, mul_one]
-  · intro a _ha ha
-    rw [map_inv, ha, inv_one]
-
-private theorem central_automorphism_eq_one_local
-    {E : Type u} [Group E]
-    (hperf : Group.IsPerfect E) (α β : E ≃* E)
-    (hdelta : ∀ x : E, α x * (β x)⁻¹ ∈ Subgroup.center E) :
-    α = β := by
-  apply MulEquiv.ext
-  intro x
-  let : Bracket E E := commutatorElement
-  have hcomm : ∀ a b : E, α ⁅a, b⁆ = β ⁅a, b⁆ := by
-    intro a b
-    have hza := Subgroup.mem_center_iff.mp (hdelta a)
-    have hzb := Subgroup.mem_center_iff.mp (hdelta b)
-    have ha : α a = (α a * (β a)⁻¹) * β a := by group
-    have hb : α b = (α b * (β b)⁻¹) * β b := by group
-    have htarget : ⁅α a, α b⁆ = ⁅β a, β b⁆ := by
-      rw [show α a = (α a * (β a)⁻¹) * β a by group,
-        show α b = (α b * (β b)⁻¹) * β b by group]
-      -- the two deviations are central, so they disappear from the commutator
-      let za : E := α a * (β a)⁻¹
-      let zb : E := α b * (β b)⁻¹
-      have hza_center : za ∈ Subgroup.center E := by simpa [za] using hdelta a
-      have hzb_center : zb ∈ Subgroup.center E := by simpa [zb] using hdelta b
-      have hleft : ∀ z x y : E, z ∈ Subgroup.center E →
-        ⁅z * x, y⁆ = ⁅x, y⁆ := by
-        intro z x y hz
-        rw [commutatorElement_mul_left_eq_conj_mul]
-        have hzy : ⁅z, y⁆ = 1 := by
-          rw [commutatorElement_eq_one_iff_mul_comm]
-          exact (Subgroup.mem_center_iff.mp hz y).symm
-        have hzc : z * ⁅x, y⁆ * z⁻¹ = ⁅x, y⁆ := by
-          rw [(Subgroup.mem_center_iff.mp hz ⁅x, y⁆).symm]
-          simp
-        rw [hzy, hzc]
-        simp
-      have hright : ∀ z x y : E, z ∈ Subgroup.center E →
-        ⁅x, y * z⁆ = ⁅x, y⁆ := by
-        intro z x y hz
-        rw [commutatorElement_mul_right_eq_mul_conj]
-        have hxy : ⁅x, z⁆ = 1 := by
-          rw [commutatorElement_eq_one_iff_mul_comm]
-          exact Subgroup.mem_center_iff.mp hz x
-        have hzc : z * ⁅x, y⁆ * z⁻¹ = ⁅x, y⁆ := by
-          rw [(Subgroup.mem_center_iff.mp hz ⁅x, y⁆).symm]
-          simp
-        rw [hxy]
-        simp [mul_assoc]
-      rw [hleft za (β a) (zb * β b) hza_center]
-      rw [show zb * β b = β b * zb by
-        exact (Subgroup.mem_center_iff.mp hzb_center (β b)).symm]
-      rw [hright zb (β a) (β b) hzb_center]
-    simpa only [map_commutatorElement] using htarget
-  have hx : x ∈ ⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆ := by
-    have htop : Group.IsPerfect (↥(⊤ : Subgroup E)) := by
-      let : Group.IsPerfect E := hperf
-      infer_instance
-    have hcommtop : ⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆ = ⊤ :=
-      (Subgroup.isPerfect_iff (H := (⊤ : Subgroup E))).mp htop
-    rw [hcommtop]
-    trivial
-  rw [Subgroup.commutator_def] at hx
-  refine Subgroup.closure_induction (p := fun y _hy => α y = β y) ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rcases hy with ⟨a, _ha, b, _hb, rfl⟩
-    exact hcomm a b
-  · simp
-  · intro a b _ha _hb ha hb
-    rw [map_mul, ha, hb, map_mul]
-  · intro a _ha ha
-    rw [map_inv, ha, map_inv]
 
 private theorem orderOf_element_dvd_of_conj_pow_eq_one
     {Q : Type u} [Group Q]
@@ -404,7 +293,7 @@ public theorem secondCase_a7_odd_subgroup_centralizes_component
     exact (QuotientGroup.eq_one_iff (N := Subgroup.center E)
       (α x * x⁻¹)).mp hqcomm
   have hαeq : α = MulEquiv.refl E :=
-    central_automorphism_eq_one_local inferInstance α (MulEquiv.refl E) hdelta
+    perfect_central_automorphism_eq inferInstance α (MulEquiv.refl E) hdelta
   intro x hxE
   have hαx := congrArg (fun ψ : E ≃* E => ψ ⟨x, hxE⟩) hαeq
   have hαx' : f * x * f⁻¹ = x := by
@@ -583,7 +472,7 @@ public theorem secondCase_a7_odd_subgroup_centralizes_component_of_reflection
     exact (QuotientGroup.eq_one_iff (N := Subgroup.center E)
       (α x * x⁻¹)).mp hqcomm
   have hαeq : α = MulEquiv.refl E :=
-    central_automorphism_eq_one_local inferInstance α (MulEquiv.refl E) hdelta
+    perfect_central_automorphism_eq inferInstance α (MulEquiv.refl E) hdelta
   intro x hxE
   have hαx := congrArg (fun ψ : E ≃* E => ψ ⟨x, hxE⟩) hαeq
   have hαx' : f * x * f⁻¹ = x := by

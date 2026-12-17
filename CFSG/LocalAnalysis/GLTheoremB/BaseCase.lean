@@ -19,7 +19,7 @@ theorem le_normalizer_pCoreOf (r : ℕ) (X : Subgroup G) :
     X ≤ Subgroup.normalizer (pCoreOf r X : Set G) := by
   have : (CFSG.Open.pCore r ↥X).Characteristic := CFSG.LieType.BorelTits.pCore_characteristic r
   exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.Open.pCore r ↥X))
 
 theorem pCoreOf_inf_le {r : ℕ} [Fact r.Prime] [Finite G] (A Z : Subgroup G) :
@@ -196,7 +196,7 @@ theorem normalizer_le_of_hyperplane (hS : GLStanding G m p) {B M K : Subgroup G}
     rw [Nat.sub_add_cancel (by omega)]
     exact hS.card_eq hB
   have hKcard := card_eq_of_index_eq hp hKB hidx hB'
-  have hKel : IsElemAbelian p K := isElemAbelian_mono hB.1.1 hKB
+  have hKel : IsElemAbelian p K := RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hKB
   have h3 : 3 ≤ pRank p K := by
     have := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hKel hKcard
     omega
@@ -209,7 +209,7 @@ theorem lemma91_i (hS : GLStanding G m p) {B M : Subgroup G} (hB : IsBOneMax p B
   have : Fact p.Prime := ⟨hp⟩
   have := hS.nontrivial hB
   have hBC : B ≤ Subgroup.centralizer ({b} : Set G) := fun b' hb' =>
-    Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hB.1.1 hb' hb)
+    Subgroup.mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hB.1.1 hb' hb)
   have hBY : B ≤ Subgroup.normalizer
       (GLAPPrimeCoreOf p (Subgroup.centralizer ({b} : Set G)) : Set G) :=
     hBC.trans (le_normalizer_glaPPrimeCoreOf p _)
@@ -256,7 +256,7 @@ theorem lemma92_of_inputs (h91 : Lemma91ii) (i1 : Input19Delta) (i2 : Input19_1_
     rw [Nat.sub_add_cancel (by omega)]
     exact hS.card_eq hB
   have hKcard := card_eq_of_index_eq hp hK.1 hK.2 hB'
-  have hKel : IsElemAbelian p K := isElemAbelian_mono hB.1.1 hK.1
+  have hKel : IsElemAbelian p K := RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hK.1
   obtain ⟨E, hEK, hEel, hEcard⟩ := exists_le_isElemAbelian_card hKel (n := 3)
     (by rw [hKcard]; exact pow_dvd_pow p (by omega))
   have hEB : E ≤ B := hEK.trans hK.1
@@ -318,7 +318,7 @@ theorem lemma94_of_lemma91ii_lemma92 (h91 : Lemma91ii) (h92 : Lemma92) : Lemma94
     exact ⟨hT.1.to_le (gammaInf_le T), hT.2.1.trans (normalizer_le_normalizer_gammaInf T),
       le_iInf fun n => (hit (n + 1)).2.2.1, (gammaInf_le T).trans hT.2.2.2⟩
   have hBcD : B ≤ Subgroup.centralizer (D : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => elemAbelian_comm hel (hDB hd) hb
+    Subgroup.mem_centralizer_iff.2 fun d hd => StandardType.a8nr_comm_of_mem hel (hDB hd) hb
   have hSS : sigmaStar D ≤ M := iSup_le fun d => iSup_le fun hd => iSup_le fun hd1 =>
     (pCoreOf_two_le_glaPPrimeCoreOf hp hp2 _).trans (lemma91_i hS hB hM (hDB hd))
   have hOp : ¬ p ∣ Nat.card (pCoreOf 2 M) := by
@@ -396,3 +396,180 @@ theorem theoremTwoBase_of_prop98 (h : Prop98) : TheoremTwoBase := by
 end Setting
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KU6D0
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem not_dvd_card_O [Finite G] (J : Subgroup G) : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 J) :=
+  not_dvd_card_glaPPrimeCoreOf Nat.prime_three J
+
+end CFSG.LocalAnalysis.GLTheoremA.KU6D0
+
+namespace CFSG.LocalAnalysis.GLTheoremB
+open CFSG.Open
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55Ns.inf_gLAPPrimeCoreOf_le {p : ℕ} (hp : p.Prime) {H A : Subgroup G} (hHA : H ≤ A) :
+    H ⊓ GLAPPrimeCoreOf p A ≤ GLAPPrimeCoreOf p H := by
+  set O := GLAPPrimeCoreOf p A with hO
+  set N0 : Subgroup ↥H := O.subgroupOf H with hN0
+  have hnorm : N0.Normal := by
+    refine ⟨fun n hn h' => ?_⟩
+    show ((h' * n * h'⁻¹ : ↥H) : G) ∈ O
+    have := (Subgroup.mem_normalizer_iff.1
+      (le_normalizer_glaPPrimeCoreOf p A (hHA h'.2)) (n : G)).1 hn
+    simpa using this
+  have hdvd : Nat.card N0 ∣ Nat.card O := by
+    have h1 : N0.map H.subtype = H ⊓ O := by
+      rw [hN0, ← Subgroup.inf_subgroupOf_right O H]
+      rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_right : O ⊓ H ≤ H)]
+      exact inf_comm _ _
+    have h2 : Nat.card (N0.map H.subtype) = Nat.card N0 :=
+      Subgroup.card_map_of_injective H.subtype_injective
+    rw [← h2, h1]
+    exact Subgroup.card_dvd_of_le inf_le_right
+  have hcop : Nat.Coprime p (Nat.card N0) :=
+    (Nat.Prime.coprime_iff_not_dvd hp).2 fun hd =>
+      not_dvd_card_glaPPrimeCoreOf hp A (hd.trans hdvd)
+  have hle : N0 ≤ GLAPPrimeCore p ↥H := le_sSup ⟨hnorm, hcop⟩
+  intro x hx
+  exact ⟨⟨x, hx.1⟩, hle ((Subgroup.mem_subgroupOf).2 hx.2), rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremB
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem y5x_conj_mem_primeCore {K : Subgroup G} {h o : G} (hh : h ∈ K)
+    (ho : o ∈ GLAPPrimeCoreOf 3 K) : h * o * h⁻¹ ∈ GLAPPrimeCoreOf 3 K :=
+  (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf 3 K hh) o).1 ho
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S10
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem beta_inf_core_le {H C : Subgroup G} (hHC : H ≤ C) :
+    H ⊓ GLAPPrimeCoreOf 3 C ≤ GLAPPrimeCoreOf 3 H := by
+  set K : Subgroup G := H ⊓ GLAPPrimeCoreOf 3 C with hK
+  have hnorm : (K.subgroupOf H).Normal := by
+    refine ⟨fun n hn h => ?_⟩
+    rw [Subgroup.mem_subgroupOf] at hn ⊢
+    obtain ⟨hnH, hnO⟩ := hn
+    refine ⟨?_, ?_⟩
+    · have := H.mul_mem (H.mul_mem h.2 hnH) (H.inv_mem h.2)
+      simpa using this
+    · have := (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf 3 C (hHC h.2)) (n : G)).1 hnO
+      simpa using this
+  have hcop : Nat.Coprime 3 (Nat.card (K.subgroupOf H)) := by
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : K ≤ H)).toEquiv]
+    refine Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le (inf_le_right : K ≤ _)) ?_
+    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2
+      (not_dvd_card_glaPPrimeCoreOf Nat.prime_three C)
+  have hle : K.subgroupOf H ≤ GLAPPrimeCore 3 ↥H := le_sSup ⟨hnorm, hcop⟩
+  intro x hx
+  exact ⟨⟨x, hx.1⟩, hle ((Subgroup.mem_subgroupOf).2 hx), rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.S10
+
+namespace CFSG.LocalAnalysis.GLTheoremA.L62
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ}
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.le_glaPPrimeCoreOf_of_inf (hp : p.Prime) {A I : Subgroup G}
+    (hAI : A ≤ Subgroup.normalizer (GLAPPrimeCoreOf p I : Set G)) :
+    A ⊓ GLAPPrimeCoreOf p I ≤ GLAPPrimeCoreOf p A := by
+  set O := GLAPPrimeCoreOf p I with hO
+  set N0 : Subgroup ↥A := O.subgroupOf A with hN0
+  have hnorm : N0.Normal := by
+    refine ⟨fun n hn h' => ?_⟩
+    show ((h' * n * h'⁻¹ : ↥A) : G) ∈ O
+    have := (Subgroup.mem_normalizer_iff.1 (hAI h'.2) (n : G)).1 hn
+    simpa using this
+  have hdvd : Nat.card N0 ∣ Nat.card O := by
+    have h1 : N0.map A.subtype = A ⊓ O := by
+      rw [hN0, ← Subgroup.inf_subgroupOf_right O A]
+      rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_right : O ⊓ A ≤ A)]
+      exact inf_comm _ _
+    have h2 : Nat.card (N0.map A.subtype) = Nat.card N0 :=
+      Subgroup.card_map_of_injective A.subtype_injective
+    rw [← h2, h1]
+    exact Subgroup.card_dvd_of_le inf_le_right
+  have hcop : Nat.Coprime p (Nat.card N0) :=
+    (Nat.Prime.coprime_iff_not_dvd hp).2 fun hd =>
+      not_dvd_card_glaPPrimeCoreOf hp I (hd.trans hdvd)
+  have hle : N0 ≤ GLAPPrimeCore p ↥A := le_sSup ⟨hnorm, hcop⟩
+  intro x hx
+  exact ⟨⟨x, hx.1⟩, hle ((Subgroup.mem_subgroupOf).2 hx.2), rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.L62
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1420
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.GLTheoremA.H1420
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1420
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.I113.not_dvd_card_glaPPrimeCore {G : Type} [Group G] [Finite G] (K : Subgroup G) :
+    ¬ 3 ∣ Nat.card (GLAPPrimeCore 3 ↥K) := by
+  have h := not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
+  unfold GLAPPrimeCoreOf at h
+  rwa [Subgroup.card_map_of_injective K.subtype_injective] at h
+
+end CFSG.LocalAnalysis.GLTheoremA.H1420
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.UniquenessMaximal.ia_le_glbCore_of_coprime {B Y : Subgroup G} (hS : GLStanding G 4 3) (hB : IsBOneMax 3 B)
+    (hBY : B ≤ Subgroup.normalizer (Y : Set G)) (hY : ¬ 3 ∣ Nat.card Y) :
+    Y ≤ GLBCore 3 3 B := by
+  have hp := hS.prime
+  have : Fact (Nat.Prime 3) := ⟨hp⟩
+  have := hS.nontrivial hB
+  have hB' : Nat.card B = 3 ^ ((4 - 1) + 1) := hS.card_eq hB
+  refine (le_iSup_inf_centralizer_hyperplane hB.1.1 hBY hY).trans (iSup₂_le fun K hK => ?_)
+  have hKcard := card_eq_of_index_eq hp hK.1 hK.2 hB'
+  have hKel : IsElemAbelian 3 K := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hK.1
+  have h3 : 3 ≤ Open.pRank 3 K := by
+    have := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hKel hKcard
+    omega
+  exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
+    (ia_normalizer_le_glbCore hK.1 h3))
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem glaPPrimeCoreOf_le_glbCore {B K : Subgroup G} (hS : GLStanding G 4 3) (hB : IsBOneMax 3 B)
+    (hBN : B ≤ Subgroup.normalizer (K : Set G)) : GLAPPrimeCoreOf 3 K ≤ GLBCore 3 3 B :=
+  ia_le_glbCore_of_coprime hS hB (le_normalizer_glaPPrimeCoreOf_of_le_normalizer hBN)
+    (not_dvd_card_glaPPrimeCoreOf hS.prime K)
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal

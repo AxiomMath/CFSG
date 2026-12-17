@@ -13,14 +13,10 @@ namespace CFSG.LieType.ChevTwo
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo IsChevIndexTwo)
 open CFSG.LieType.BorelTits
 
-theorem characteristic_two_of_isChevIndexTwo {i : TauCeti.LieTypeIndex} (h : IsChevIndexTwo i) :
-    i.characteristic = 2 := by
-  cases i <;> simp_all [IsChevIndexTwo]
-
 theorem holdsTits_alternating_six : HoldsTits (alternatingGroup (Fin 6)) 2 := by
   have hK : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
   obtain ⟨e₃⟩ := CFSG.StandardType.nonempty_largeEvenSpGroup_equiv_sympFour hK
-  obtain ⟨e₄⟩ := CFSG.StandardType.nonempty_commutator_equiv e₃
+  obtain ⟨e₄⟩ := nonempty_commutator_mulEquiv e₃
   obtain ⟨eA⟩ : Nonempty (commutator ↥(CFSG.Assembly.LargeEvenSpGroup (ZMod 2) 2) ≃* alternatingGroup (Fin 6)) :=
     ⟨e₄.trans CFSG.ComponentClassification.PresentationLocal.commutatorEquivAlternating⟩
   have hΓ : Holds ↥(CFSG.Assembly.LargeEvenSpGroup (ZMod 2) 2) 2 := holds_statedSp 2 (ZMod 2) 2
@@ -62,7 +58,7 @@ theorem holdsTits_of_psu_three_three {S : Type} [Group S] [Finite S]
     CFSG.Blueprint.LieModel.statedClassicalModel hL (by simp [CFSG.Blueprint.classicalTags])
   obtain ⟨φ⟩ := CFSG.ClassicalInvolution.Upgrade.statedClassicalModel_unique
     (by norm_num : (3 : ℕ) ≠ 2) hS hC
-  obtain ⟨ψ⟩ := CFSG.StandardType.nonempty_commutator_subgroup_equiv
+  obtain ⟨ψ⟩ := commutator_subgroup_equiv
     (CFSG.Blueprint.Chevalley.adjointGroup .G2 (ZMod 2))
   have hSord : Nat.card S = 6048 := by
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hS
@@ -92,7 +88,7 @@ theorem holdsTits_two_of_isChevTwo {S : Type} [Group S] [Finite S] (_hs : IsSimp
     exact holdsTits_of_lieModel_two hL
   · rcases hn with rfl | rfl | rfl
     · exact holdsTits_of_lieModel_two
-        (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e)
+        (OddStandard.Seitz77.lieModel_of_alt e)
     · exact HoldsTits.of_mulEquiv e.symm holdsTits_alternating_six
     · exact holdsTits_of_lieModel_two
         (CFSG.StandardType.ChevTwo.lieModel_psl_four_two_of_alternating_eight e)

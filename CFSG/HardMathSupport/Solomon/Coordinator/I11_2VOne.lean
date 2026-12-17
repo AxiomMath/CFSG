@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VBar
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma26
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -27,10 +28,10 @@ theorem input11_2One_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Typ
   rcases hcase with ⟨-, -, -, hL2⟩ | ⟨-, ht5, h3' | ⟨h9, hSU, hC, hrk⟩⟩
   · exact Or.inl (i112f_isLTwoOddPow_of_mulEquiv e.symm hL2)
   · refine Or.inr (Or.inl ⟨?_, i112v_exc_of_mulEquiv e.symm ht5⟩)
-    rw [i112f_card_center]
+    rw [card_center_eq_card_inf_centralizer]
     exact h3'
-  · refine Or.inr (Or.inr ⟨?_, i112v_isSUThreeTwoPow_of_mulEquiv e.symm hSU, ?_, ?_⟩)
-    · rw [i112f_card_center]
+  · refine Or.inr (Or.inr ⟨?_, LocalAnalysis.GLTheoremA.I113.isSUThreeTwoPow_of_mulEquiv e.symm hSU, ?_, ?_⟩)
+    · rw [card_center_eq_card_inf_centralizer]
       exact h9
     · rw [map_subtype_center]
       exact hC

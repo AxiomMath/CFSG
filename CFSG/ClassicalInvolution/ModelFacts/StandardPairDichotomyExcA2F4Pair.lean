@@ -54,16 +54,11 @@ public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcF4Main
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
@@ -91,10 +86,24 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -141,7 +150,7 @@ theorem rootTorusSL2_corootDiagF4 {β : Fin (Tag.rank .F4) → ℤ} (hβ : IsRoo
     rw [rootDiag_rootVec _ (isRoot_single .F4 i), hs]
   rw [h2] at h1
   have hne : rootVec .F4 K (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .F4 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .F4 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective K hne h1
   have h4 : 2 * iform β (Pi.single i 1) / iform β β = iform β (Pi.single i 1) / 2 := by
@@ -313,7 +322,7 @@ theorem isPartnerF4_of_isPartner {K : Type} [Field K] {δ : Fin (Tag.rank .F4) �
     exact_mod_cast this
   rw [iform_thetaF4_self] at h2
   have hl : iform δ δ = 4 := by
-    rcases iform_self_isRoot_F4 hδ with h | h <;> omega
+    rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hδ with h | h <;> omega
   refine ⟨hδ, hl, ?_⟩
   rw [IsPartner, lenSq, hform, hform] at hp
   have h3 : c * (2 * (iform thetaF4 δ : ℚ)) = c * (-4) := by
@@ -481,7 +490,7 @@ theorem linearBlockStandardPair_theta_deltaF4 [NeZero e] (hp2 : p ≠ 2)
       stdRankOne (f4Datum (GaloisField p e)) deltaF4 :=
     eq_of_mem_longestFundamental_F4 hp2 hadm (map_conj_mem_longestFundamental ν hRδ') hRδ₀
       (c := dδ₀) ⟨dδ', hdδ', hνd⟩ hdδ₀ (orderOf_signDiagF4 hK hδ₀.1 hδ₀.2.1)
-  have hpair := linearBlockStandardPair_map_conj hW' ν
+  have hpair := StandardType.ggLinearBlockPair_map_conj hW' ν
   rw [map_conj_stdRankOne_theta_F4 hK hνθ, hν_R] at hpair
   exact ⟨_, hpair⟩
 
@@ -519,8 +528,8 @@ theorem linearBlockStandardPair_of_split_F4 [NeZero e] (hp2 : p ≠ 2)
           signDiagF4 (GaloisField p e) thetaF4) * (u : ModGL .F4 (GaloisField p e))⁻¹ := by
         rw [hu]
       _ = _ := by group
-  have hfin := linearBlockStandardPair_map_conj hW₁ u⁻¹
-  rw [map_conj_stdRankOne_theta_F4 hK huinv, ← hR₂u, a2_map_conj_inv_map_conj] at hfin
+  have hfin := StandardType.ggLinearBlockPair_map_conj hW₁ u⁻¹
+  rw [map_conj_stdRankOne_theta_F4 hK huinv, ← hR₂u, map_conj_inv_map_conj_eq] at hfin
   exact ⟨_, hfin⟩
 
 end Split

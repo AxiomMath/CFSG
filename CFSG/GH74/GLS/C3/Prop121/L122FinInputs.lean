@@ -8,7 +8,11 @@ public meta import Mathlib.Algebra.Group.End
 public meta import Mathlib.GroupTheory.Perm.Sign
 public meta import Mathlib.GroupTheory.Perm.Basic
 public meta import Mathlib.GroupTheory.Perm.Fin
-public meta import Mathlib.GroupTheory.Perm.Support
+public meta import Mathlib.GroupTheory.Perm.Support.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 public meta import Mathlib.GroupTheory.Perm.Cycle.Type
 public meta import Mathlib.Logic.Equiv.Fin.Basic
@@ -40,7 +44,7 @@ open Equiv Perm
             if (List.finRange 7).all (fun i => (List.finRange 7).all fun j =>
                 decide (i = j) || !(decide (swap i j * a = a * swap i j ∧ swap i j * b = b * swap i j))
                   || inV a b (σ * swap i j * σ⁻¹ * (swap i j)⁻¹)) then
-              decide (σ.support.card = 3)
+              decide (σ.supportFinset.card = 3)
             else true
           else true
       else true

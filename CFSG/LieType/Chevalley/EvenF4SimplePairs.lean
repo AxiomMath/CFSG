@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.PairStabilizerNativePart1
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.F4AdjointCert
 public import CFSG.LieType.Ree.Duality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -15,13 +19,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Ree
 open CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint
 
 section
-
-private theorem f4_repsCheck_local : CFSG.LieType.Chevalley.RootOps.repsCheck Tag.F4 CFSG.LieType.Chevalley.RootOps.f4Reps = true := by
-  decide +kernel
-
-private theorem f4_coverCheck_local :
-    CFSG.LieType.Chevalley.RootOps.coverCheck Tag.F4 CFSG.LieType.Chevalley.RootOps.f4Reps CFSG.LieType.Chevalley.RootOps.f4Cover = true := by
-  decide +kernel
 
 private lemma no_root_supported_pair_check :
     ∀ i j : Fin Tag.F4.rank, i ≠ j →
@@ -69,7 +66,7 @@ private theorem f4_simple_ringComm {K : Type} [CommRing K]
     simp [simpleRoot, Ne.symm hij] at h'
   exact CFSG.LieType.Chevalley.RootOps.ringCommContained_of_checks (R := K) (τ := Tag.F4)
     (CFSG.LieType.Chevalley.RootOps.dataChecks_F4).valid (CFSG.LieType.Chevalley.RootOps.dataChecks_F4).tab
-    f4_repsCheck_local f4_coverCheck_local i (simpleRoot Tag.F4 j) hβ hne
+    CertificateChecks.Batch68.f4_repsCheck CertificateChecks.Batch68.f4_coverCheck i (simpleRoot Tag.F4 j) hβ hne
 
 public theorem f4_nonadjacent_xUnit_commute {K : Type} [Field K] [CharP K 2]
     {i j : Fin Tag.F4.rank} (hij : i ≠ j)
@@ -217,14 +214,6 @@ private lemma xUnit_mem_simplePos (i : Fin Tag.F4.rank) (c : K) :
       simplePosSubgroup Tag.F4 K i :=
   (mem_simplePosSubgroup (τ := Tag.F4) (K := K)).2 ⟨c, rfl⟩
 
-private lemma commute_simplePos_of_nonadjacent
-    {i j : Fin Tag.F4.rank} (hij : i ≠ j)
-    (hna : ¬(i.val + 1 = j.val ∨ j.val + 1 = i.val)) :
-    ∀ x ∈ simplePosSubgroup Tag.F4 K i,
-      ∀ y ∈ simplePosSubgroup Tag.F4 K j, Commute x y :=
-  f4_nonadjacent_simplePos_commute
-    (K := K) hij hna
-
 private lemma adjacent_not_commute
     {i j : Fin Tag.F4.rank}
     (hadj : i.val + 1 = j.val ∨ j.val + 1 = i.val) :
@@ -265,7 +254,7 @@ public theorem f4_even_simplePos_commute_iff
   · intro h hadj
     exact adjacent_not_commute hadj h
   · intro hna
-    exact commute_simplePos_of_nonadjacent hij hna
+    exact f4_nonadjacent_simplePos_commute hij hna
 
 
 public theorem f4_even_simple_pair_perm
@@ -533,7 +522,7 @@ private theorem f4_borelGroup_lt_parabolicSubgroup {J : Set (Fin Tag.F4.rank)} (
 
 private theorem f4_nonempty_of_borelGroup_lt {J : Set (Fin Tag.F4.rank)}
     (h : borelGroup Tag.F4 K < parabolicSubgroup Tag.F4 K J) : J.Nonempty := by
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   rintro rfl
   rw [f4_parabolicSubgroup_empty] at h
   exact lt_irrefl _ h
@@ -621,7 +610,7 @@ private theorem f4_parabolicSubgroup_singleton_inf_negUnipotent (i : Fin Tag.F4.
       exact ⟨0, by rw [yUnit_zero, this]⟩
     · obtain ⟨⟨b, u⟩, ⟨hb, hu⟩, rfl⟩ :=
         (f4_bijOn_bruhatCell (K := K) (simple Tag.F4 i)).surjOn hvw
-      rw [inversionSet_simple, rootSpan_singleton, coe_rootSubgroup_single] at hu
+      rw [inversionSet_simple, Quasithin.SmithCurtis.Chev.rootSpan_singleton, coe_rootSubgroup_single] at hu
       obtain ⟨c, rfl⟩ := hu
       simp only [canonicalRep_simple] at hvV ⊢
       by_cases hc : c = 0
@@ -769,7 +758,7 @@ private theorem f4_isPGroup_and_not_dvd_index [Finite K] (p : ℕ) [Fact p.Prime
   have hqcard : Nat.card K = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
   set N := {α : Fin Tag.F4.rank → ℤ | IsRoot Tag.F4 α ∧ 0 < height α}.ncard
   have hXs : Nat.card (X.subgroupOf (adjointGroup Tag.F4 K)) = Nat.card K ^ N := by
-    rw [card_subgroupOf_of_le hXC, hX]
+    rw [natCard_subgroupOf_eq_natCard_of_le hXC, hX]
   refine ⟨IsPGroup.of_card (n := (n : ℕ) * N) (by rw [hXs, hqcard, ← pow_mul]),
     fun hdvd => ?_⟩
   have hmul := Subgroup.card_mul_index (X.subgroupOf (adjointGroup Tag.F4 K))
@@ -819,8 +808,8 @@ public theorem f4_exists_conj_mul_unipotentPair [Finite K] (p : ℕ) [Fact p.Pri
     obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (adjointGroup Tag.F4 K) PU S
     have hSc : (S : Subgroup (adjointGroup Tag.F4 K)) =
         UC.map (MulAut.conj c).toMonoidHom := by
-      rw [← hc, coe_smul_sylow_eq_map, hPU]
-    rw [hSc, map_conj_subgroupOf hUC] at hS ⊢
+      rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hPU]
+    rw [hSc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hUC] at hS ⊢
     have hamb : posUnipotent Tag.F4 K ⊓
         (posUnipotent Tag.F4 K).map (MulAut.conj (c : ModGL Tag.F4 K)).toMonoidHom = ⊥ := by
       refine eq_bot_iff.2 fun x hx => ?_
@@ -845,21 +834,21 @@ public theorem f4_exists_conj_mul_unipotentPair [Finite K] (p : ℕ) [Fact p.Pri
         (negUnipotent Tag.F4 K).map (MulAut.conj u).toMonoidHom := by
       rw [← hbb, map_conj_mul, map_conj_mul, map_conj_posUnipotent_of_mem_borelGroup hb',
         map_conj_canonicalRep_longest hw₀, map_conj_mul,
-        CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (torusGroup_le_normalizer_negUnipotent hh)]
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (torusGroup_le_normalizer_negUnipotent hh)]
     refine ⟨⟨u, hUC hu⟩, hu, ?_⟩
-    rw [hmapc, map_conj_subgroupOf hVC]
+    rw [hmapc, Timmesfeld.Bridge.map_conj_subgroupOf_eq hVC]
   have hkey' : ∀ S : Sylow p (adjointGroup Tag.F4 K),
       (∃ u ∈ UC, (S : Subgroup (adjointGroup Tag.F4 K)) =
         VC.map (MulAut.conj u).toMonoidHom) → UC ⊓ S = ⊥ := by
     rintro S ⟨u, hu, hS⟩
-    rw [hS, ← map_conj_self hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
+    rw [hS, ← map_conj_self_of_mem hu, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, hUV,
       Subgroup.map_bot]
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (adjointGroup Tag.F4 K) PU (α • PU)
   have hαU : UC.map α.toMonoidHom = UC.map (MulAut.conj c).toMonoidHom := by
-    rw [← hPU, ← coe_mulAut_smul_sylow, ← coe_smul_sylow_eq_map, hc]
+    rw [← hPU, ← coe_mulAut_smul_sylow, ← Glauberman.sylow_smul_subgroup_eq_map_conj, hc]
   set α₁ := (MulAut.conj c)⁻¹ * α with hα₁
   have hα₁U : UC.map α₁.toMonoidHom = UC := by
-    rw [map_mulAut_mul, hαU, ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+    rw [map_mul_toMonoidHom, hαU, ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
   have hS : UC ⊓ ((α₁ • PV : Sylow p (adjointGroup Tag.F4 K)) :
       Subgroup (adjointGroup Tag.F4 K)) = ⊥ := by
     rw [coe_mulAut_smul_sylow, hPV, ← hα₁U, ← Subgroup.map_inf_eq _ _ _ α₁.injective, hUV,
@@ -867,8 +856,8 @@ public theorem f4_exists_conj_mul_unipotentPair [Finite K] (p : ℕ) [Fact p.Pri
   obtain ⟨u, hu, hu'⟩ := hkey _ hS
   rw [coe_mulAut_smul_sylow, hPV] at hu'
   refine ⟨c * u, (MulAut.conj u)⁻¹ * α₁, ⟨?_, ?_⟩, ?_⟩
-  · rw [map_mulAut_mul, hα₁U, ← map_inv, map_conj_self (inv_mem hu)]
-  · rw [map_mulAut_mul, hu', ← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+  · rw [map_mul_toMonoidHom, hα₁U, ← map_inv, map_conj_self_of_mem (inv_mem hu)]
+  · rw [map_mul_toMonoidHom, hu', ← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
   · rw [hα₁, map_mul]
     group
 

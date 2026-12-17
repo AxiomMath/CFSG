@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddAssemblyHolds
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporLie
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -26,7 +27,7 @@ theorem false_of_oddLie
     (hadm : StatedLieAdmissible τ n p f) (hJ : CFSG.Blueprint.LieModel J τ n p f) {α : MulAut J}
     (hα : orderOf α = 2) {K : Subgroup (fixedSubgroup α)} (hK : CFSG.IsComponent K)
     (hcard : Nat.card (K ⧸ Subgroup.center K) = 443520) : False := by
-  rcases CFSG.ComponentClassification.CatLeafProof.gls3OddLieAutComponentsInput_holds J τ n p f
+  rcases SeitzReduction.gls3OddLieAutComponentsInput J τ n p f
       hadm.1 hp2 hadm hJ α hα K hK with ⟨τ', n', f', -, hmodel⟩ | ⟨-, -, -, hmodel⟩
   · exact not_oddLieOrder_443520
       (hcard ▸ oddLieOrder_of_lieModel hadm.1 hp2 hmodel)

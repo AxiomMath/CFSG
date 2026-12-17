@@ -21,7 +21,7 @@ theorem rank_vecMulVec_eq_one {u w : Fin n → K} (hu : u ≠ 0) (hw : w ≠ 0) 
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hw
   rw [Nat.one_le_iff_ne_zero]
   intro h0
-  rw [rank_eq_finrank_span_cols, Submodule.finrank_eq_zero] at h0
+  rw [← finrank_span_range_col, Submodule.finrank_eq_zero] at h0
   have hcol : (vecMulVec u w).col j ∈ Submodule.span K (Set.range (vecMulVec u w).col) :=
     Submodule.subset_span ⟨j, rfl⟩
   rw [h0, Submodule.mem_bot] at hcol

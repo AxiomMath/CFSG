@@ -23,16 +23,6 @@ theorem IsSectionFun.sub_herm {n : ℕ} {γ : (Fin n → K) → K} (h : IsSectio
   · simp only [h.2 x x' hx0 hx hx0' hx' hxx', herm_add_right, herm_smul_right]
     ring
 
-theorem K_cases (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω + 1 := by
-  obtain ⟨x, rfl⟩ := eF4.surjective c
-  have hx : x = 0 ∨ x = 1 ∨ x = CFSG.Fischer.F4.ω ∨ x = CFSG.Fischer.F4.ω + 1 := by
-    revert x; decide
-  rcases hx with rfl | rfl | rfl | rfl
-  · exact Or.inl (map_zero _)
-  · exact Or.inr (Or.inl (map_one _))
-  · exact Or.inr (Or.inr (Or.inl rfl))
-  · exact Or.inr (Or.inr (Or.inr (by rw [map_add, map_one]; rfl)))
-
 noncomputable abbrev v3 (a b c : K) : Fin 3 → K := ![a, b, c]
 
 theorem herm_v3 (a b c a' b' c' : K) :
@@ -119,7 +109,7 @@ theorem eq_zero_of_section {δ : (Fin 3 → K) → K} (hδ : IsSectionFun δ)
     have h3' : δ (v3 1 (ω + 1) 0) = 0 :=
       (mul_eq_zero.1 hstep).resolve_left hω0
     intro c hc
-    rcases K_cases c with rfl | rfl | rfl | rfl
+    rcases LargeExtraspecial.AS35N.K_cases' c with rfl | rfl | rfl | rfl
     · exact (hc rfl).elim
     · exact h1
     · exact h2

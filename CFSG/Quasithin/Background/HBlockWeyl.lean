@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InSL2
 public import CFSG.Quasithin.Background.HA5Weyl
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,13 +24,6 @@ structure WeylData (K S : Subgroup G) (y w : G) : Prop where
   w_mem : w ∈ K
   w_not : w ∉ Subgroup.normalizer (S : Set G)
   inv : ∀ j : ℕ, w * y ^ j * w⁻¹ * y ^ j ∈ pCoreOf 2 K
-
-theorem exists_odd_pow [Finite G] (x : G) : ∃ k : ℕ, Odd (orderOf (x ^ 2 ^ k)) := by
-  obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (n := orderOf x) (orderOf_pos x).ne'
-  refine ⟨a, ?_⟩
-  rw [orderOf_pow' x (by positivity), hn, Nat.gcd_mul_right_left,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
 
 section SL2
 
@@ -238,16 +233,6 @@ theorem mem_normalizer_iff_of_surjective {X : Type*} [Group X] {K S : Subgroup G
         simpa [mul_assoc] using this
       exact ⟨fun h => absurd (hSK h) hg, fun h => absurd (hSK h) hg'⟩
 
-omit [Finite G] in
-theorem eq_one_of_odd_of_mem {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    (Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
-      hodd.not_two_dvd_nat)).symm
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one hk'))
-
 theorem y5_mem_normalizer :
     (⟨y5, y5_alt⟩ : Alt5) ∈ Subgroup.normalizer (kleinStd : Set Alt5) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -358,7 +343,7 @@ theorem exists_weylData_alt5 {K S : Subgroup G} (h : IsAltType K 5) (hS : IsSylo
         rw [map_pow, hαℓ', ← pow_mul, mul_comm, pow_mul, hy₀3, one_pow]
       have hmem := hpK _ hα3
       rw [SubgroupClass.coe_pow] at hmem
-      exact eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hmem
+      exact F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hmem
         (Odd.of_dvd_nat hodd' (orderOf_pow_dvd 3))
     have hne : (ℓ' : G) ≠ 1 := by
       intro h1

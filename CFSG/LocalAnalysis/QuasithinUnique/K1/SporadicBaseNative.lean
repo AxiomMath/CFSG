@@ -101,3 +101,14 @@ instance (n : Nat) (B : List Nat) (T : Array (Array Nat)) (qp : List (Nat × Nat
   unfold BaseCertS; infer_instance
 
 end CFSG.QuasithinUnique.K1.SporadicPerm
+
+end
+
+namespace CFSG.KC.LQT.FS.Reg
+open CFSG.QuasithinUnique.K1.SporadicPerm
+variable {n : Nat}
+
+public theorem img_range' {i : Nat} (hi : i < n) : img (Array.range n) i = i := by
+  simp [img, hi]
+
+end CFSG.KC.LQT.FS.Reg

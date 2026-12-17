@@ -84,7 +84,7 @@ theorem ffModuleTheorem_of
   | alternating n hn => exact Or.inr ⟨n, hn, ⟨e⟩⟩
   | lie d =>
     by_cases hc : IsClassicalTwoOrG2 (TauCeti.CFSGIndex.lie d).Group
-    · exact Or.inl (Proving.isClassicalTwoOrG2_of_mulEquiv e.symm hc)
+    · exact Or.inl (AGLEmbedding.isClassicalTwoOrG2_of_iso e.symm hc)
     · by_cases hd : d.1.characteristic = 2
       · by_cases hq : IsSQTKExceptionalTwoIndex d.1
         · exact absurd hFF (noFFModule_of_noIrrFFOffender (noIrrFFOffender_exceptional_two d hq)

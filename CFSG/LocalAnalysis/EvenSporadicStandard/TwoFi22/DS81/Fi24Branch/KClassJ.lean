@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Fi22.InvFix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
 open Subgroup CFSG.Sporadic.Fi22
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem mul_comm_of_sq_eq_one_mul {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1)
-    (hy : y ^ 2 = 1) (hxy : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hy)
-  have hxy' : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hxy)
-  calc x * y = (x * y)⁻¹ := hxy'.symm
-    _ = y * x := by rw [mul_inv_rev, hx', hy']
 
 section Pair
 
@@ -80,7 +74,7 @@ theorem conjPt_eight_comm : conjPt 8 ≠ a ∧ a * conjPt 8 = conjPt 8 * a := by
     have h := pow_orderOf_eq_one (conjPt 8)
     rwa [orderOf_of_mem_D hD8] at h
   have hcomm : a * conjPt 8 = conjPt 8 * a :=
-    mul_comm_of_sq_eq_one_mul (G := ↥J) (x := a) (y := conjPt 8) a_sq hc8 h2
+    mul_comm_of_sq (D := ↥J) (a := a) (b := conjPt 8) a_sq hc8 h2
   have hne : conjPt 8 ≠ a := by
     intro h
     apply h1

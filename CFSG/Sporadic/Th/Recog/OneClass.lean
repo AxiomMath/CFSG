@@ -175,7 +175,7 @@ theorem exists_isSylow_le_H (S : ThSetting G) :
     have hnil : Group.IsNilpotent P := hP.isNilpotent
     have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent
     have hgrowth : IP < Subgroup.normalizer (IP : Set P) := hnc IP hIPlt
-    obtain ⟨x, hxN, hxnotIP⟩ := _root_.IsConcreteLE.exists_of_lt hgrowth
+    obtain ⟨x, hxN, hxnotIP⟩ := _root_.exists_mem_notMem_of_lt hgrowth
     have hxNormT : (x : G) ∈ Subgroup.normalizer (T : Set G) := by
       have hxsub : x ∈ (Subgroup.normalizer (T : Set G)).subgroupOf P := by
         rw [Subgroup.subgroupOf_normalizer_eq hTP]
@@ -619,7 +619,7 @@ private theorem R_not_le_Q (Fd : FibreData S) {h₁ : S.toSetting.Q} {g₀ : G}
     simpa [uQM, vQM] using h'
   have huv_eq_z : ⁅u, v⁆ = S.toSetting.zQ := by
     have hc := (S.toSetting.mem_center_Q_iff).mp
-      (commutatorElement_mem_center S.toSetting.extraspecial u v)
+      (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center S.toSetting.extraspecial u v)
     rcases hc with h1 | hz
     · exfalso
       exact huv (commutatorElement_eq_one_iff_commute.mp h1)
@@ -650,7 +650,7 @@ private theorem R_not_le_Q (Fd : FibreData S) {h₁ : S.toSetting.Q} {g₀ : G}
     rw [hcommG, huv_eq_z]
     simpa using hg₀z
   have hcenter : ⁅uH, vH⁆ ∈ Subgroup.center S.Q :=
-    commutatorElement_mem_center S.ext uH vH
+    LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center S.ext uH vH
   have hzcenter : (⟨S.z, S.z_mem_Q⟩ : S.Q) ∈ Subgroup.center S.Q := by
     rw [Subgroup.mem_center_iff]
     intro g

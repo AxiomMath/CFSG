@@ -44,7 +44,7 @@ theorem ggTablePRow_fieldTwo {p : ℕ} {labJ labK : LargeEvenLabel} (hp : p.Prim
     have h9 : p ∣ 3 ^ 2 := by norm_num at hp9 ⊢; exact hp9
     exact Or.inl ⟨hpr3 (hp.dvd_of_dvd_pow h9), rfl⟩
 
-private theorem two_le_n_of_ggLabelIso {p : ℕ} {lab labJ labK : LargeEvenLabel}
+public theorem two_le_n_of_ggLabelIso {p : ℕ} {lab labJ labK : LargeEvenLabel}
     (hrow : GGTablePRow p labJ labK) (hiso : GGLabelIso lab labJ) (h2 : 2 ≤ lab.n) :
     2 ≤ labJ.n := by
   rcases hiso with rfl | ⟨-, -, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
@@ -105,7 +105,7 @@ theorem ggNbr_label_J_of_tcj_onLabel (hTCJ : GGTCJKnown) {G : Type} [Group G] [F
   obtain ⟨labJ, hlabJ, hdvd, hhasJ⟩ :=
     hTC ↥L ψ hψsurj hψker hLperf _ hep hφe (J.subgroupOf L) hJcomp
   refine ⟨lab, labJ, hlab, hS, hhas, hlabJ, hdvd, ?_⟩
-  exact ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
+  exact ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
     (Subgroup.map_center_eq _)) hhasJ
 
 theorem ggNbr_fieldRow_of_not_labelOk (hRig : GGLabelRigidInput) (hTCJ : GGTCJKnown)

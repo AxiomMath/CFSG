@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearAssemblyChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -14,24 +16,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem normalizer_ne_top_of_isPGroup_two [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
-    {V : Subgroup G} (hV2 : IsPGroup 2 V) (hV1 : V ≠ ⊥) : normalizer (V : Set G) ≠ ⊤ := by
-  intro htop
-  have hVn : V.Normal := normalizer_eq_top_iff.mp htop
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal V with h | h
-  · exact hV1 h
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hG2 : IsPGroup 2 G := by
-      rw [h] at hV2
-      exact hV2.of_equiv Subgroup.topEquiv
-    have hZ : Subgroup.center G ≠ ⊥ :=
-      (Subgroup.nontrivial_iff_ne_bot _).mp hG2.center_nontrivial
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h' | h'
-    · exact hZ h'
-    · obtain ⟨a, b, hab⟩ := hnab
-      have hb : b ∈ Subgroup.center G := by rw [h']; exact mem_top b
-      exact hab (Subgroup.mem_center_iff.mp hb a)
 
 theorem Endings.Setting.isPGroup {L T : Subgroup G} {f : ℕ} {t : G}
     (hS : Endings.Setting G L f t T) : IsPGroup 2 T := by
@@ -62,7 +46,7 @@ theorem psl2_gmsHasRegularNormal_of_setting (hGold : Goldschmidt1974)
   have hV2 : IsPGroup 2 (T ⊓ L ⊔ zpowers t : Subgroup G) :=
     hS.isPGroup.to_le (sup_le inf_le_left (zpowers_le.mpr htT))
   have hV1 : T ⊓ L ⊔ zpowers t ≠ ⊥ := fun e => ht1 (by
-    have : t ∈ T ⊓ L ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have : t ∈ T ⊓ L ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     rwa [e, mem_bot] at this)
   have hY := normalizer_ne_top_of_isPGroup_two hnab hV2 hV1
   have hcat : ∀ S : Subgroup (Equiv.Perm (gmsRootConjugates (T ⊓ L ⊔ zpowers t) (zpowers t))),
@@ -74,7 +58,7 @@ theorem psl2_gmsHasRegularNormal_of_setting (hGold : Goldschmidt1974)
   · exact hE
   · subst hf3
     exact absurd (h0.exists_normal_index_two_of_projectiveEight h3 hproj)
-      (Endings.not_exists_normal_index_two hnab)
+      (not_exists_normal_index_two hnab)
 
 theorem LinearPushChain.eq_of_gms28Result (hGold : Goldschmidt1974) {L T : Subgroup G} {f : ℕ}
     {t d : G} {C : ℕ → Subgroup G} (hS : Endings.Setting G L f t T)
@@ -108,18 +92,18 @@ theorem LinearPushChain.eq_of_gms28Result (hGold : Goldschmidt1974) {L T : Subgr
     mem_centralizer_iff.mp (h.base_le_centralizer ha) t (Set.mem_singleton t)
   have hC2Tr : C 2 ≤ Tr := by
     intro x hx
-    refine mem_inf.mpr ⟨GMS28.mem_normalizer_of_conj_mem_of_finite fun v hv => ?_,
+    refine mem_inf.mpr ⟨mem_normalizer_of_forall_conj_mem fun v hv => ?_,
       mem_centralizer_iff.mpr fun a ha => (hcomm x hx a ha).symm⟩
     obtain ⟨a, ha, rfl | rfl⟩ := Endings.exists_eq_or_eq_mul_of_mem_sup_zpowers htt htUn hv
     · rw [hcomm x hx a ha, mul_inv_cancel_right]
-      exact mem_sup_left ha
+      exact Subgroup.mem_sup_left ha
     · have hxt : x * t * x⁻¹ * t⁻¹ ∈ T ⊓ L := h.base ▸ h.comm_t 1 le_rfl le_rfl x hx
       have e : x * (a * t) * x⁻¹ = (x * a * x⁻¹) * (x * t * x⁻¹ * t⁻¹) * t := by group
       rw [e, hcomm x hx a ha, mul_inv_cancel_right]
-      exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_left hxt)) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left hxt)) (Subgroup.mem_sup_right (mem_zpowers t))
   have htTr : zpowers t ≤ Tr := by
     rw [zpowers_le]
-    refine mem_inf.mpr ⟨le_normalizer (mem_sup_right (mem_zpowers t)),
+    refine mem_inf.mpr ⟨le_normalizer (Subgroup.mem_sup_right (mem_zpowers t)),
       mem_centralizer_iff.mpr fun a ha => (hAt a ha).symm⟩
   have hHle : C 2 ⊔ zpowers t ≤ Tr := sup_le hC2Tr htTr
   have htC2 : t ∉ C 2 := h.t_not_mem
@@ -134,7 +118,7 @@ theorem LinearPushChain.eq_of_gms28Result (hGold : Goldschmidt1974) {L T : Subgr
       rw [mul_one] at hk
       have heq : C 2 = C 2 ⊔ zpowers t :=
         Subgroup.eq_of_le_of_card_ge le_sup_left hk.le
-      exact htC2 (heq ▸ mem_sup_right (mem_zpowers t))
+      exact htC2 (heq ▸ Subgroup.mem_sup_right (mem_zpowers t))
     rw [hk, hTrcard, h.card 2 le_rfl]
     have : 2 ≤ k := by omega
     calc 2 * 2 ^ f * 2 ^ f = 2 * 2 ^ (f * 2) := by ring
@@ -144,10 +128,10 @@ theorem LinearPushChain.eq_of_gms28Result (hGold : Goldschmidt1974) {L T : Subgr
   obtain ⟨hyU, -, hdV₁, hdV, hdt, -, hdy⟩ := hR.torus
   have htC2n : zpowers t ≤ normalizer (C 2 : Set G) := zpowers_le.mpr (h.t_norm 2 le_rfl)
   have hdC2 : d' ∈ normalizer (C 2 : Set G) := by
-    refine GMS28.mem_normalizer_of_conj_mem_of_finite fun c hc => ?_
+    refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
     have hzV₁ : d' * c * d'⁻¹ ∈ C 2 ⊔ zpowers t := by
       rw [← hV₁H]
-      exact (mem_normalizer_iff.mp hdV₁ c).mp (hV₁H ▸ mem_sup_left hc)
+      exact (mem_normalizer_iff.mp hdV₁ c).mp (hV₁H ▸ Subgroup.mem_sup_left hc)
     obtain ⟨u, hu, hzu | hzu⟩ := Endings.exists_eq_or_eq_mul_of_mem_sup_zpowers htt htC2n hzV₁
     · rw [← hzu]
       exact hu
@@ -167,12 +151,12 @@ theorem LinearPushChain.eq_of_gms28Result (hGold : Goldschmidt1974) {L T : Subgr
       have huA : u ∈ T ⊓ L := h.mem_base_of_commute le_rfl hu hut
       have hzV : d' * c * d'⁻¹ ∈ T ⊓ L ⊔ zpowers t := by
         rw [← hzu]
-        exact mul_mem (mem_sup_left huA) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left huA) (Subgroup.mem_sup_right (mem_zpowers t))
       have hcV : c ∈ T ⊓ L ⊔ zpowers t := by
         have := (mem_normalizer_iff.mp hdV c).mpr hzV
         exact this
       obtain ⟨a, ha, rfl | rfl⟩ := Endings.exists_eq_or_eq_mul_of_mem_sup_zpowers htt htUn hcV
-      · rw [hdy a (mem_sup_left ha)]
+      · rw [hdy a (Subgroup.mem_sup_left ha)]
         exact h.base_le (by omega) le_rfl ((mem_normalizer_iff.mp hyU a).mp ha)
       · exfalso
         apply htC2

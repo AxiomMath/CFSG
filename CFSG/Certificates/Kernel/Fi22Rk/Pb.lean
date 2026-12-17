@@ -104,7 +104,7 @@ theorem pbStep_cases {q l c : Nat} (h : pbStep MUK LK EK PLK q l c ≠ 0) :
         nIf(bAnd(Nat.beq (edge EK q l) c, bAnd(Nat.beq (LK c) (ps (LK q) (MUK l)),
           bAnd(Nat.beq (parP PLK c) q, Nat.beq (labP PLK c) l))), c + 1, 0)) := by
     unfold pbStep
-    rw [hc', hq, strictN_eq, strictN_eq]
+    rw [hc', hq, CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   rw [e1] at h ⊢
   cases hj : Nat.blt (edge EK q l) c
   · rw [hj] at h
@@ -132,7 +132,7 @@ theorem R_zero : R MUK LK EK PLK 0 = 1 := rfl
 theorem R_succ (q : Nat) : R MUK LK EK PLK (q + 1) =
     pbStep MUK LK EK PLK q 1 (pbStep MUK LK EK PLK q 0 (R MUK LK EK PLK q)) := by
   change strictN (pbStep MUK LK EK PLK q 0 (R MUK LK EK PLK q)) (pbStep MUK LK EK PLK q 1) = _
-  rw [strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
 
 theorem pbStep_ge {q l c : Nat} (h : pbStep MUK LK EK PLK q l c ≠ 0) :
     c ≤ pbStep MUK LK EK PLK q l c ∧ pbStep MUK LK EK PLK q l c ≤ c + 1 := by
@@ -220,7 +220,7 @@ theorem run_facts : LK 0 = pidn 243 8 ∧ PLK 0 = 0 ∧
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, fun k hk => ?_,
     distinctK_inj h4, Nat.eq_of_beq_eq_true h5⟩
   have := allN_spec h3 k hk
-  rwa [strictB_eq] at this
+  rwa [CFSG.KS.PF.strictB_eqP] at this
 
 include h in
 theorem PP_L {k : Nat} (hk : k < 81) : PP 243 8 (LK k) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanS7Def
 import all CFSG.ClassicalInvolution.Phan.PhanH5Frames
 public import CFSG.ClassicalInvolution.Phan.PhanS7Ctx
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -55,18 +56,6 @@ section Emb
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K]
 
-theorem emb_add (a b : W7 F) : emb (K := K) (a + b) = emb a + emb b := by
-  funext s
-  simp [emb]
-
-theorem emb_sub (a b : W7 F) : emb (K := K) (a - b) = emb a - emb b := by
-  funext s
-  simp [emb]
-
-theorem emb_smul (c : F) (a : W7 F) : emb (K := K) (c • a) = algebraMap F K c • emb a := by
-  funext s
-  simp [emb]
-
 theorem emb_mk7 (x0 x1 x2 y0 y1 y2 z : F) :
     emb (K := K) (mk7 x0 x1 x2 y0 y1 y2 z) = mk7 (algebraMap F K x0) (algebraMap F K x1)
       (algebraMap F K x2) (algebraMap F K y0) (algebraMap F K y1) (algebraMap F K y2)
@@ -78,12 +67,6 @@ theorem emb_mk7 (x0 x1 x2 y0 y1 y2 z : F) :
   · simp [emb, mk7]
 
 theorem alg_two : algebraMap F K (2 : F) = 2 := map_ofNat _ 2
-
-theorem two_ne_zero_of (h2 : (2 : F) ≠ 0) : (2 : K) ≠ 0 := by
-  intro h
-  apply h2
-  apply (algebraMap F K).injective
-  rw [alg_two, h, map_zero]
 
 theorem fr0_f₁ (h2 : (2 : F) ≠ 0) :
     (fr0 h2).f₁ = mk7 (1 / 2) (-(1 / 2)) 0 (1 / 2) (1 / 2) 0 0 := by
@@ -110,7 +93,7 @@ theorem iK_apply (h2 : (2 : F) ≠ 0) (X : Matrix (Fin 2) (Fin 2) K) :
 theorem extK_La0_iK (h2 : (2 : F) ≠ 0) (A : SL(2, F)) (X : Matrix (Fin 2) (Fin 2) K) :
     extK (La0 h2 A).toLinearMap (iK h2 X) =
       iK h2 ((A : Matrix (Fin 2) (Fin 2) F).map (algebraMap F K) * X) := by
-  simp only [iK_apply, map_add, map_smul, extK_emb, LinearEquiv.coe_coe]
+  simp only [iK_apply, map_add, map_smul, extK_emb, LinearEquiv.coe_toLinearMap]
   rw [La0, La_e₁, La_f₁, La_e₂, La_f₂]
   simp only [emb_add, emb_sub, emb_smul, smul_add, smul_sub]
   simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply]
@@ -119,7 +102,7 @@ theorem extK_La0_iK (h2 : (2 : F) ≠ 0) (A : SL(2, F)) (X : Matrix (Fin 2) (Fin
 variable (D : KDat F K)
 
 theorem vXi_eq_iK (h2 : (2 : F) ≠ 0) : vXi D = iK h2 !![1, -D.θ; D.θ, 1] := by
-  have h : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ (two_ne_zero_of h2)
+  have h : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ (CFSG.two_ne_zero_of h2)
   rw [iK_apply, fr0_e₁_eq, fr0_f₁, fr0_e₂_eq, fr0_f₂]
   simp only [emb_mk7]
   funext s
@@ -134,7 +117,7 @@ theorem vXi_eq_iK (h2 : (2 : F) ≠ 0) : vXi D = iK h2 !![1, -D.θ; D.θ, 1] := 
     linear_combination (-D.θ) * h
 
 theorem vE2_eq_iK (h2 : (2 : F) ≠ 0) : vE2 D = iK h2 !![1, -D.θ; -D.θ, -1] := by
-  have h : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ (two_ne_zero_of h2)
+  have h : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ (CFSG.two_ne_zero_of h2)
   rw [iK_apply, fr0_e₁_eq, fr0_f₁, fr0_e₂_eq, fr0_f₂]
   simp only [emb_mk7]
   funext s
@@ -173,11 +156,6 @@ theorem coords_P (h2 : (2 : F) ≠ 0) (s z : F) :
   fin_cases i <;> fin_cases j
   all_goals simp [Frame.coords_apply, fr0_e₁_eq, fr0_e₂_eq, fr0_f₁, fr0_f₂, polar_mk7]
   all_goals first | linear_combination s * h | linear_combination z * h
-
-theorem theta_ne : D.θ ≠ 0 := by
-  intro h
-  have h1 : (-1 : K) = 0 := by rw [← D.theta_sq, h]; ring
-  exact one_ne_zero (neg_eq_zero.mp h1)
 
 end Emb
 

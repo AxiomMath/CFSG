@@ -165,7 +165,7 @@ theorem asch5_4Dynkin_of_asch5_4 (h54 : Asch5_4) : Asch5_4Dynkin := by
     rw [hN, Set.mem_singleton_iff] at hX
     exact hX ▸ hYX
   set S := T.subgroupOf H with hSdef
-  have hS : IsSylowIn 2 S ⊤ := isSylowIn_subgroupOf_top hT
+  have hS : IsSylowIn 2 S ⊤ := RonanE111.e2_sylow_subgroupOf_top hT
   have hRs : Group.IsSolvable ↥(CFSG.solvableRadical ↥H) :=
     CFSG.SignalizerFunctorTheorem.Nonsolvable.isSolvable_solvableRadical
   set R := CFSG.solvableRadical ↥H with hRdef

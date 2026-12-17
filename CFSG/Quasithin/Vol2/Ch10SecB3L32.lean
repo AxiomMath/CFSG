@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB3Gen
 public import CFSG.Quasithin.Vol2.Ch10SecB3Ind
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,30 +49,14 @@ theorem odd_prime_dvd_of_L32 {Q : Type*} [Group Q] (e : Q ≃* L32.Γ) :
   · exact absurd ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h) hr2
   · exact h
 
-theorem eq_one_of_mem_of_odd {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have h1 : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
-  rcases j with _ | j
-  · exact orderOf_eq_one_iff.mp (by simpa using hj)
-  · exact absurd (hj ▸ Nat.even_pow.mpr ⟨even_two, by omega⟩) (Nat.not_even_iff_odd.mpr hodd)
-
 variable [Finite G] {T L I : Subgroup G}
-
-theorem le_fsuM_of_le (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {X : Subgroup G}
-    (hX : fsuL0 T L ⊔ T ≤ X) (hX2 : pCoreOf 2 X ≠ ⊥) : X ≤ fsuM T L := by
-  obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hX2
-  have h := (isUniqueM_L0T h331 hyp).2 M' ⟨hM'.1, hX.trans hM'.2⟩
-  rw [← h]
-  exact hM'.2
 
 theorem not_le_of_isHStar (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {H : Subgroup G}
     (hH : IsHStar T (fsuM T L) H) : ¬ L ≤ H := by
   intro hLH
   have hL0 : fsuL0 T L ≤ H := conjClosure_le fun s hs l hl =>
     H.mul_mem (H.mul_mem (hH.1.1 hs) (hLH hl)) (H.inv_mem (hH.1.1 hs))
-  exact hH.2.1 (le_fsuM_of_le h331 hyp (sup_le hL0 hH.1.1) hH.1.2)
+  exact hH.2.1 (le_fsuM_of_L0T h331 hyp (sup_le hL0 hH.1.1) hH.1.2)
 
 structure Ctx3 (T L I H B : Subgroup G) (t : G) (Ψ : ↥(fsuL0 T L) →* L32.Γ × L32.Γ)
     (α : MulAut L32.Γ) (ψ : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* L32.Γ) : Prop where
@@ -144,7 +129,7 @@ theorem isMax_preIn_inf_L {t : G} {Ψ : ↥(fsuL0 T L) →* L32.Γ × L32.Γ} {�
       obtain ⟨l, hl, rfl⟩ := hsurj a
       exact ⟨⟨l, hl⟩, hJ.le ⟨(hmem l hl).mpr ha, hl⟩, rfl⟩
     have hlt : A < A' := by
-      obtain ⟨j, hjJ, hjn⟩ := IsConcreteLE.exists_of_lt hJ
+      obtain ⟨j, hjJ, hjn⟩ := exists_mem_notMem_of_lt hJ
       have hjL := hJL hjJ
       refine lt_of_le_of_ne hAA' fun h => hjn ⟨(hmem j hjL).mpr ?_, hjL⟩
       rw [h]
@@ -218,7 +203,7 @@ theorem classify' (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) :
       rw [T0_eq_preIn_gen c.hyp.fsu.sylow c.hC, ← h, ← hY]
       exact c.le_Y hb
     have h2 : IsPGroup 2 (T0 T L) := c.hyp.fsu.sylow.1.to_le inf_le_left
-    exact hb1 (Subtype.ext (eq_one_of_mem_of_odd h2 hbT0 (c.odd_of_mem hb)))
+    exact hb1 (Subtype.ext (F53Push.eq_one_of_odd_of_mem h2 hbT0 (c.odd_of_mem hb)))
   · exact h
 
 theorem eq_two (c : Ctx3 T L I H B t Ψ α ψ) {n : ℕ} (hn : 2 ≤ n) {b₀ : G} (hb₀ : b₀ ∈ B)
@@ -243,7 +228,7 @@ theorem eq_two (c : Ctx3 T L I H B t Ψ α ψ) {n : ℕ} (hn : 2 ≤ n) {b₀ : 
   rw [← map_pow, c.hC.ker] at h12
   have hO : IsPGroup 2 (pCoreOf 2 (fsuL0 T L)) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hodd : Odd (orderOf (b₀ ^ 12)) := (c.odd_of_mem hb₀).of_dvd_nat (orderOf_pow_dvd 12)
-  have h1 : b₀ ^ 12 = 1 := eq_one_of_mem_of_odd hO (by simpa using h12) hodd
+  have h1 : b₀ ^ 12 = 1 := F53Push.eq_one_of_odd_of_mem hO (by simpa using h12) hodd
   have hd : 2 ^ n - 1 ∣ 12 := ho ▸ orderOf_dvd_of_pow_eq_one h1
   have hle : 2 ^ n - 1 ≤ 12 := Nat.le_of_dvd (by norm_num) hd
   have hn3 : n ≤ 3 := by
@@ -310,7 +295,7 @@ theorem sup_eq_Y (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) :
         rw [T0_eq_preIn_gen c.hyp.fsu.sylow c.hC, ← h, ← hY'']
         exact Subgroup.mem_sup_right (hBO hb)
       have h2 : IsPGroup 2 (T0 T L) := c.hyp.fsu.sylow.1.to_le inf_le_left
-      exact hb1 (Subtype.ext (eq_one_of_mem_of_odd h2 hbT0 (c.odd_of_mem hb)))
+      exact hb1 (Subtype.ext (F53Push.eq_one_of_odd_of_mem h2 hbT0 (c.odd_of_mem hb)))
     · rcases hA with rfl | rfl
       · exact h
       · exact absurd (h ▸ hA''A) pa_not_le_pb
@@ -337,7 +322,7 @@ theorem isMax (c : Ctx3 T L I H B t Ψ α ψ) (hB1 : B ≠ ⊥) :
     set f : G ≃* G := MulAut.conj t⁻¹ with hf
     have hLmap : L.map f.toMonoidHom = CFSG.conjugate L t := by
       ext x
-      rw [SecA.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       constructor
       · rintro ⟨l, hl, rfl⟩
         simpa [hf, MulAut.conj_apply, mul_assoc] using hl

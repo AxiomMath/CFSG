@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Core
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 

@@ -201,7 +201,7 @@ theorem false_of_hat627 (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
   have hgen : Subgroup.closure {y : ↥L | orderOf y = 3} = ⊤ := by
     by_contra hne
     have := R3c2.normal_closure_orderOf_eq (X := ↥L) 3
-    have hle := CFSG.Quasithin.Vol2.Ch11.SecA.le_center_of_normal_ne_top hq hne
+    have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hq hne
     obtain ⟨x, y, hx1, hx3, hy3, -, hyx⟩ := h3r
     have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
     have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)

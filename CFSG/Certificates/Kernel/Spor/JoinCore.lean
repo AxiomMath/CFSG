@@ -27,6 +27,7 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -73,7 +74,7 @@ theorem testBit_foldr {C j b : Nat} {Fc : Nat → Nat} (m : Nat)
 theorem pg_joinOf {c n₀ w j i : Nat} (hn : 0 < n₀) {Fc : Nat → Nat}
     (hlt : ∀ t < c, Fc (c * j + t) < 2 ^ (w * n₀)) (hi : i < c * n₀) :
     pg w (mask w) (joinOf c (w * n₀) Fc j) i = pg w (mask w) (Fc (c * j + i / n₀)) (i % n₀) := by
-  rw [CFSG.KC.Pack.mask_eq, CFSG.KC.Pack.pg_eq, CFSG.KC.Pack.pg_eq]
+  rw [KC.L34Syl.SB.mask_eq, CFSG.KC.Pack.pg_eq, CFSG.KC.Pack.pg_eq]
   apply Nat.eq_of_testBit_eq
   intro k
   rw [Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow,
@@ -112,14 +113,6 @@ theorem hexT_get {d m off : Nat} {s : String} {i : Nat} (hi : i < m) :
     simp [CFSG.Sporadic.SmallOddCore.Native.natArr, CFSG.Sporadic.SmallOddCore.Native.hexT, hi]
   rw [getElem!_pos _ i hs]
   simp [CFSG.Sporadic.SmallOddCore.Native.natArr, CFSG.Sporadic.SmallOddCore.Native.hexT]
-
-theorem hexTable_get {d m off : Nat} {s : String} {i : Nat} (hi : i < m) :
-    (CFSG.Monster.B.Co2.Native.hexTable d m off s)[i]! =
-      CFSG.Monster.B.Co2.Native.hexAt s.toUTF8 (d * (off + i)) d := by
-  have hs : i < (CFSG.Monster.B.Co2.Native.hexTable d m off s).size := by
-    simp [CFSG.Monster.B.Co2.Native.hexTable, hi]
-  rw [getElem!_pos _ i hs]
-  simp [CFSG.Monster.B.Co2.Native.hexTable]
 
 theorem n₀_pos {cs : List Char} {d n₀ w N : Nat} {Fc : Nat → Nat}
     (hx : CFSG.KC.Misc.HexFlat.hexFlat cs d n₀ w N Fc = true) : 0 < n₀ := by

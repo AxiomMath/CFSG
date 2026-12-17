@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltData
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltDataPerm
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SurvivorBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,7 +57,7 @@ theorem D2AlmostSimple.nonempty_altModel (h : D2AlmostSimple p X R A X₀ K) (hp
   set Y : Subgroup (Perm (Fin (2 * p))) := X₀.map ι with hYdef
   have hN : ∀ a ∈ A, a ≠ 1 → Subgroup.centralizer ({a} : Set X) ≤ X₀ := fun a haA ha1 g hg =>
     h.normalizer_le_of_le_A (Subgroup.zpowers a) (Subgroup.zpowers_le.mpr haA)
-      (by rwa [Ne, Subgroup.zpowers_eq_bot]) (centralizer_singleton_le_normalizer_zpowers _ hg)
+      (by rwa [Ne, Subgroup.zpowers_eq_bot]) (ggSix_centralizer_le_normalizer_zpowers _ hg)
   have hAlt : ∀ a ∈ A, a ≠ 1 → ∀ O O' : Finset (Fin (2 * p)), (∀ x, ι a x ≠ x ↔ x ∈ O') →
       Disjoint O O' → altOn O ≤ Y := by
     intro a haA ha1 O O' hsO' hdis g hg
@@ -226,7 +229,7 @@ theorem B_perfect (M : D2AltModel p A X₀ K e) (hp5 : 5 ≤ p) : ⁅M.B, M.B⁆
 
 theorem mem_normalizer_B [Finite X] (M : D2AltModel p A X₀ K e) {y : X} (hy : y ∈ X₀) :
     y ∈ Subgroup.normalizer (M.B : Set X) :=
-  AltData.mem_normalizer_of_conj_mem fun x hx => M.mem_B_iff.mpr (by
+  mem_normalizer_of_forall fun x hx => M.mem_B_iff.mpr (by
     rw [map_mul, map_mul, map_inv]
     exact M.conj_mem_sup hy hx)
 
@@ -273,7 +276,7 @@ theorem D2AlmostSimple.exists_swap_elem (h : D2AlmostSimple p X R A X₀ K)
     rw [map_mul, map_mul, map_inv, hk, map_pow, mul_inv_eq_iff_eq_mul]
     exact hσ₂
   have hAc : ∀ u v : A, u * v = v * u := isMulCommutative_iff.1 h.elem.1
-  refine ⟨k, AltData.mem_normalizer_of_conj_mem fun x hx => ?_, hk₁, hk₂, ?_⟩
+  refine ⟨k, mem_normalizer_of_forall fun x hx => ?_, hk₁, hk₂, ?_⟩
   · obtain ⟨i, j, rfl⟩ := M.exists_zpow_eq hAc hx
     have : (k : X) * (M.a₁ ^ i * M.a₂ ^ j) * (k : X)⁻¹ =
         ((k : X) * M.a₁ * (k : X)⁻¹) ^ i * ((k : X) * M.a₂ * (k : X)⁻¹) ^ j := by
@@ -334,19 +337,6 @@ end ReducedAlmostSimple2
 section Lift
 
 variable {p : ℕ} [Fact p.Prime] {H A : Subgroup G}
-
-theorem AltData.eq_of_mk_eq (hA : IsPGroup p A) {x y : H} (hx : (x : G) ∈ A) (hy : (y : G) ∈ A)
-    (hxy : QuotientGroup.mk' (primeComplementCore (G := H) p) x =
-      QuotientGroup.mk' (primeComplementCore (G := H) p) y) : x = y := by
-  have hker : x⁻¹ * y ∈ primeComplementCore (G := H) p := by
-    rw [← QuotientGroup.ker_mk' (primeComplementCore (G := H) p), MonoidHom.mem_ker, map_mul,
-      map_inv, hxy, inv_mul_cancel]
-  have hA' : IsPGroup p (A.subgroupOf H) := hA.comap_subtype
-  have hmem : x⁻¹ * y ∈ A.subgroupOf H ⊓ primeComplementCore (G := H) p :=
-    ⟨Subgroup.mem_subgroupOf.mpr (by simpa using A.mul_mem (A.inv_mem hx) hy), hker⟩
-  rw [inf_eq_bot_of_isPGroup Fact.out hA' (primeComplementCore_coprime p),
-    Subgroup.mem_bot] at hmem
-  exact inv_mul_eq_one.mp hmem
 
 theorem AltData.exists_normalizer_lift (hAH : A ≤ H) (hA : IsPGroup p A)
     {k : H ⧸ primeComplementCore (G := H) p}
@@ -426,12 +416,12 @@ theorem D2Escape.perfect_of_alt [Fact p.Prime] (h : D2Escape p P M A H R)
   have hπt : ∀ y : H, π (t * y * t⁻¹) = k * π y * k⁻¹ := fun y => by
     rw [map_mul, map_mul, map_inv, htk]
   have hconj₀ : t * c₀' * t⁻¹ = c₁' := by
-    refine AltData.eq_of_mk_eq hAp ?_ hc₁A ?_
+    refine AGLEmbedding.eq_of_map_eq_of_isPGroup hAp ?_ hc₁A ?_
     · have := (Subgroup.mem_normalizer_iff.mp htN c₀).mp hc₀A
       simpa using this
     · rw [hπt, hc₀π, hc₁π, hk₁]
   have hconj₁ : t * c₁' * t⁻¹ = c₀' ^ g := by
-    refine AltData.eq_of_mk_eq hAp ?_ ?_ ?_
+    refine AGLEmbedding.eq_of_map_eq_of_isPGroup hAp ?_ ?_ ?_
     · have := (Subgroup.mem_normalizer_iff.mp htN c₁).mp hc₁A
       simpa using this
     · simpa using A.pow_mem hc₀A g
@@ -444,7 +434,7 @@ theorem D2Escape.perfect_of_alt [Fact p.Prime] (h : D2Escape p P M A H R)
       Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hx)
     obtain ⟨i, j, hij⟩ := Mo.exists_zpow_eq hAc hπx
     have hxeq : (⟨x, hxH⟩ : H) = c₀' ^ i * c₁' ^ j := by
-      refine AltData.eq_of_mk_eq hAp hx ?_ ?_
+      refine AGLEmbedding.eq_of_map_eq_of_isPGroup hAp hx ?_ ?_
       · simpa using A.mul_mem (A.zpow_mem hc₀A i) (A.zpow_mem hc₁A j)
       · rw [hij, map_mul, map_zpow, map_zpow, hc₀π, hc₁π]
     have hx' : x = c₀ ^ i * c₁ ^ j := by simpa using congrArg Subtype.val hxeq

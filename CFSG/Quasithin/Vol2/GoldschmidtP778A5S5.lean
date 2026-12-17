@@ -5,6 +5,7 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -116,8 +117,6 @@ theorem sign_sA : Perm.sign sA = -1 := by unfold sA; decide
 theorem sign_c3 : Perm.sign c3 = 1 := by unfold c3; decide
 theorem c3_mem_r1 : c3 ∈ r1list := by simp [r1list]
 
-theorem pow_four_of_two_power : ∀ x : Perm (Fin 5), x ^ 8 = 1 → x ^ 4 = 1 := by decide +kernel
-
 theorem pow_four_of_exists_two_power (x : Perm (Fin 5)) (h : ∃ k : ℕ, x ^ 2 ^ k = 1) :
     x ^ 4 = 1 := by
   obtain ⟨k, hk⟩ := h
@@ -137,7 +136,7 @@ theorem pow_four_of_exists_two_power (x : Perm (Fin 5)) (h : ∃ k : ℕ, x ^ 2 
   have h3 : orderOf x ∣ 8 := by
     rw [hjx]
     exact (pow_dvd_pow 2 hj3 : 2 ^ j ∣ 2 ^ 3)
-  exact pow_four_of_two_power x (orderOf_dvd_iff_pow_eq_one.mp h3)
+  exact pow_four_of_pow_eight x (orderOf_dvd_iff_pow_eq_one.mp h3)
 
 theorem card_eq_four_of_two_power {n k : ℕ} (hk : n = 2 ^ k) (hn : 2 < n) (hd : n ∣ 60 ∨ n ∣ 12) :
     n = 4 := by

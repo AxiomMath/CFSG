@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7S23H02
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24HHyp51
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24V01
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23A01
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -80,12 +82,12 @@ theorem le_gamma2_of_sylow
   refine Subgroup.mul_mem _ ?_ ?_
   · have hiL : i ∈ L := Q3T8.Asc77.ExactLayer.exactCore_le_left e L hi
     have hiC : i ∈ Subgroup.centralizer ({e} : Set G) :=
-        Q3T8.Asc77.ExactLayer.exactCore_le_centralizer e L hi
+        Q3T7P24.exactCore_le_centralizer e L hi
     have hzi : z * i = i * z := hzL.commute_of_mem hiL
     have hiz : i ∈ Subgroup.centralizer ({z} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hzi.symm
     have hie : e * i = i * e := (Subgroup.mem_centralizer_singleton_iff.mp hiC).symm
-    exact le_gamma2 hAB hA ⟨hiz, T7B.mem_centralizer_closure_pair hzi hie⟩
+    exact le_gamma2 hAB hA ⟨hiz, mem_centralizer_closure_pair hzi hie⟩
   · exact Q3T8.Asc77.T7K.oddCore_le_gamma2 hs hd
       (CFSG.ClassicalInvolution.Balance.oddCoreIn_le_of_isSubnormal
         (Q3T8.Asc77.T7A.isSubnormal_centralizer hΩ hLΩ hzL) hn)
@@ -114,7 +116,7 @@ theorem centralizer_z_le_gamma2
     · exact huB
     · exact hzB
   have hcz : z * c₀ = c₀ * z := (Subgroup.mem_centralizer_singleton_iff.mp hc₀).symm
-  exact le_gamma2 hAB hA ⟨hc₀, T7B.mem_centralizer_closure_pair hcomm.symm hcz⟩
+  exact le_gamma2 hAB hA ⟨hc₀, mem_centralizer_closure_pair hcomm.symm hcz⟩
 end T7K
 end Asc77
 
@@ -425,7 +427,7 @@ theorem exists_decomp
   have huRR' : u ∈ R ⊔ R' := by
     rw [← heq]
     exact ⟨hWS hd.huW, hd.hu⟩
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huRR'
+  obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huRR'
   have hu2' : (a * b) * (a * b) = 1 := by rw [hab]; exact hd.hu2
   have hsq := Q3T8.Asc77.T7K.sq_eq_of_mul_involution hs hR hR' hc ha hb hu2' (by rw [hab]; exact
       hd.hu1)
@@ -435,7 +437,7 @@ theorem exists_decomp
   obtain ⟨hRW, -, hcyc, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D hΩ hd.hW hRD hKΩ hR
   have haW : a ∈ W := by
     by_contra haW
-    obtain ⟨v, hv, hv2⟩ := Thompson.exists_sq_ne_one hcyc (by omega)
+    obtain ⟨v, hv, hv2⟩ := skel_exists_sq_ne hcyc (by omega)
     have hvKW : v ∈ K ⊓ W := by rw [← hRW]; exact hv
     have hinv : a * v * a⁻¹ = v⁻¹ :=
       Q3CL.Thompson.conj_eq_inv_of_mem_inf_W hΩ hd.hW hKΩ hRD hR ha haW hvKW

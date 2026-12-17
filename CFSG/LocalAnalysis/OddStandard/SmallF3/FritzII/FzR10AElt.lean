@@ -1,9 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10ADef
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Shared.Mathlib.Tactic.NormNum.Inv
 
 public section
 
@@ -13,17 +16,10 @@ open Certificates.FzR10A
 
 variable {G : Type} [Group G] {P : Subgroup G} {a b : G}
 
-private theorem fzrAux_addP_lo (p q : ℕ) : addP p q % 8 = (p % 8 + q % 8) % 8 := by
+public theorem fzrAux_addP_lt (p q : ℕ) : addP p q < 64 := by
   simp only [addP]; omega
 
-private theorem fzrAux_addP_hi (p q : ℕ) :
-    addP p q / 8 % 8 = (p / 8 % 8 + q / 8 % 8) % 8 := by
-  simp only [addP]; omega
-
-private theorem fzrAux_addP_lt (p q : ℕ) : addP p q < 64 := by
-  simp only [addP]; omega
-
-private theorem fzrAux_subP_lt (p q : ℕ) : subP p q < 64 := by
+public theorem fzrAux_subP_lt (p q : ℕ) : subP p q < 64 := by
   simp only [subP]; omega
 
 private theorem fzrAux_addP_subP_zero (n : ℕ) (_hn : n < 64) : addP n (subP 0 n) = 0 := by
@@ -86,14 +82,6 @@ theorem fzr_a_elt_div (hB : FzR10ABasis P a b) {n m : ℕ} (hn : n < 64) (hm : m
     fzrAElt a b n * (fzrAElt a b m)⁻¹ = fzrAElt a b (subP n m) := by
   rw [fzr_a_elt_inv hB hm, fzr_a_elt_mul hB hn (fzrAux_subP_lt 0 m),
       fzrAux_addP_subP_eq_subP n m hn hm]
-
-theorem fzr_a_elt_eq_iff (hB : FzR10ABasis P a b) {n m : ℕ} (hn : n < 64) (hm : m < 64) :
-    fzrAElt a b n = fzrAElt a b m ↔ n = m := by
-  constructor
-  · intro h
-    exact hB.inj n m hn hm h
-  · intro h
-    rw [h]
 
 theorem fzr_a_elt_eq_one_iff (hB : FzR10ABasis P a b) {n : ℕ} (hn : n < 64) :
     fzrAElt a b n = 1 ↔ n = 0 := by

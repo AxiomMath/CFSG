@@ -18,27 +18,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module
 
-private theorem lup10j_card_Bs {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    {x y : G} {L H : Subgroup G} (M : GGQTwoAmbModel p Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hbas : M.toLin.Basis) : Nat.card Bs = p ^ 5 := by
-  have h1 : Nat.card Bs = Nat.card M.V := Nat.card_congr M.model.toEquiv
-  have h3 : Fintype.card M.ι = Module.finrank (ZMod p) M.V := hbas.2
-  have h2 : Module.finrank (ZMod p) M.V = 5 := by
-    rw [← h3, Fintype.card_congr e.symm, Fintype.card_fin]
-  have : Module.Finite (ZMod p) M.V := Module.finite_of_finrank_pos (by rw [h2]; norm_num)
-  rw [h1, Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod, h2]
-
-private theorem lup10j_lieModel_of_hasLabel_twA3 {R : Type} [Group R]
-    (hR : GGHasLabel ⟨.twA, 3, 1⟩ R) : Blueprint.LieModel R .PSU 4 2 1 := by
-  unfold GGHasLabel CFSG.StandardType.LargeEvenRawDatum at hR
-  obtain ⟨K, hKfield, hKfinite, hKcard, ⟨e⟩⟩ := hR
-  let : Field K := hKfield
-  let : Finite K := hKfinite
-  have hK' : Nat.card K = (2 ^ 1) ^ 2 := by simpa using hKcard
-  refine Blueprint.LieModel.of_mulEquiv e.symm (Or.inl ⟨by decide, ?_⟩)
-  exact statedClassicalModel_unitary 4 1 hK'
-    ⟨Nat.prime_two, by norm_num, by norm_num, by decide⟩
-
 private theorem lup10j_catalogIs_of_hasLabel_twA3 {R : Type} [Group R]
     (hR : GGHasLabel ⟨.twA, 3, 1⟩ R) :
     CFSG.Yardstones.Md0ec50421ce4.catalogIs R CFSG.LocalAnalysis.GLTheoremA.S9.isU4two := by
@@ -94,7 +73,7 @@ theorem lup10d_labelCore_of_labelJ
   have h3J : 3 ∣ Nat.card J := E6QTwo.three_dvd_card_of_hasLabel_twA3 hJ
   have hZ2 : Nat.card (Subgroup.center ↥J) ∣ 2 := by
     have hlie : Blueprint.LieModel (↥J ⧸ Subgroup.center ↥J) .PSU 4 2 1 :=
-      lup10j_lieModel_of_hasLabel_twA3 hJ
+      lieModel_PSU4_of_hasLabel_twA3 hJ
     obtain ⟨-, ⟨eM⟩⟩ := CFSG.LieType.Multipliers.U42.multiplier_PSU_four_two _ hlie
     have hperf : Group.IsPerfect ↥J := ⟨hJq.1⟩
     have hdvd := CFSG.AGLEmbedding.card_center_dvd_card_griessHopfMultiplier hperf
@@ -117,7 +96,7 @@ theorem lup10d_labelCore_of_labelJ
       (Nat.card (Subgroup.center (↥J ⧸ LargeEvenPPrimeCore 3 ↥J))) :=
     ((by norm_num : Nat.Coprime 3 2).of_dvd_right hZ2).of_dvd_right hdvd
   have hNL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hS.1.2.2.1.1
   have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBs.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hNJ : Bs ≤ Subgroup.normalizer (J : Set G) :=

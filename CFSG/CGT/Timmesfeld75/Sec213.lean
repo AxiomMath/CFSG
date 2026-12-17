@@ -5,6 +5,10 @@ public import CFSG.CGT.Timmesfeld75.StrongClosureCentral
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 import CFSG.CGT.Timmesfeld75.Sec3Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -21,27 +25,6 @@ structure Hyp213 {K : Type*} [Group K] (T : Subgroup K) : Prop where
 section OddCore
 
 variable {K : Type*} [Group K]
-
-theorem odd_card_sup_of_le_normalizer {A B : Subgroup K}
-    (hBA : B ≤ Subgroup.normalizer (A : Set K)) (hA : Odd (Nat.card A)) (hB : Odd (Nat.card B)) :
-    Odd (Nat.card (A ⊔ B : Subgroup K)) := by
-  rw [sup_comm]
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hBA
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBA
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient B A hBA
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (B ⊔ A)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : A ≤ B ⊔ A)).toEquiv]
-  exact (Odd.of_dvd_nat hB (Subgroup.card_quotient_dvd_card _)).mul hA
-
-theorem conjSubgroup_sup (g : K) (A B : Subgroup K) :
-    conjSubgroup g (A ⊔ B) = conjSubgroup g A ⊔ conjSubgroup g B :=
-  Subgroup.map_sup _ _ _
-
-theorem le_normalizer_of_forall_conj {M R : Subgroup K} (h : ∀ m ∈ M, ∀ r ∈ R, m * r * m⁻¹ ∈ R) :
-    M ≤ Subgroup.normalizer (R : Set K) := fun m hm =>
-  Subgroup.mem_normalizer_iff.2 fun r =>
-    ⟨h m hm r, fun hr => by simpa [mul_assoc] using h m⁻¹ (M.inv_mem hm) _ hr⟩
 
 variable {T : Subgroup K}
 
@@ -66,12 +49,12 @@ theorem Hyp213.eq_bot_of_odd_of_le [Finite K] (h : Hyp213 T) {M : Subgroup K} (h
   have hsup : ∀ {Q₁ Q₂ : Subgroup K}, p Q₁ → p Q₂ → p (Q₁ ⊔ Q₂) := by
     rintro Q₁ Q₂ ⟨h1M, h1n, h1o⟩ ⟨h2M, h2n, h2o⟩
     refine ⟨sup_le h1M h2M, fun m hm => mem_normalizer_iff_conjSubgroup_eq.2 ?_,
-      odd_card_sup_of_le_normalizer (h2M.trans h1n) h1o h2o⟩
-    rw [conjSubgroup_sup, mem_normalizer_iff_conjSubgroup_eq.1 (h1n hm),
+      ZStar.TransferReduction.odd_card_sup_of_le_normalizer (h2M.trans h1n) h1o h2o⟩
+    rw [conjSubgroup_sup_eq_sup, mem_normalizer_iff_conjSubgroup_eq.1 (h1n hm),
       mem_normalizer_iff_conjSubgroup_eq.1 (h2n hm)]
   have hconj : ∀ {Q : Subgroup K}, p Q → ∀ g : K, p (conjSubgroup g Q) := by
     rintro Q ⟨hQM, hQn, hQo⟩ g
-    refine ⟨fun x hx => ?_, fun m hm => ?_, by rw [card_conjSubgroup]; exact hQo⟩
+    refine ⟨fun x hx => ?_, fun m hm => ?_, by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]; exact hQo⟩
     · have := hM.conj_mem _ (hQM (mem_conjSubgroup.1 hx)) g
       simpa [mul_assoc] using this
     · have hgm : g⁻¹ * m * g ∈ M := by simpa using hM.conj_mem m hm g⁻¹
@@ -132,7 +115,7 @@ theorem conj_eq_of_commute [Finite K] (hT : IsWC T) {M : Subgroup K} (hM : M.Nor
       exact hc.symm)
   have hP : IsPGroup 2 ↥(Subgroup.zpowers a' ⊔ T) :=
     IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self ha'2)
-      (isPGroup_two_of_isElemAbelian hT.1) (Subgroup.zpowers_le.2 hzN)
+      (Quasithin.G92.isPGroup_two_of_elem hT.1) (Subgroup.zpowers_le.2 hzN)
   set u := a⁻¹ * a' with hu
   have huP : u ∈ Subgroup.zpowers a' ⊔ T :=
     Subgroup.mul_mem _ (Subgroup.mem_sup_right (T.inv_mem ha))
@@ -153,7 +136,7 @@ theorem conj_eq_of_commute [Finite K] (hT : IsWC T) {M : Subgroup K} (hM : M.Nor
     exact M.mul_mem h1 (M.inv_mem hm)
   have hucomm : ∀ t ∈ T, u * t = t * u := by
     intro t ht
-    have h1 : ⁅u, t⁆ ∈ T := comm_mem_of_mem_normalizer hun ht
+    have h1 : ⁅u, t⁆ ∈ T := commutator_mem_of_normalizes hun ht
     have h2 : ⁅u, t⁆ ∈ M := by
       have := M.mul_mem hum (hM.conj_mem u⁻¹ (M.inv_mem hum) t)
       simpa [commutatorElement_def, mul_assoc] using this

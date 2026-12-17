@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.LemmaGDefs
 
 import CFSG.LocalAnalysis.OddStandard.SwapPartner.UTstar
 import CFSG.LocalAnalysis.OddStandard.SwapPartner.LemmaGCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -138,7 +140,7 @@ theorem exists_eq_mul_sigma_of_card_eq (F : UFrame z ι ιd) {B : Subgroup G} (h
     rw [← hk]
     exact (hcq.zpow_left k).eq
   have hcardT : Nat.card ↥(Subgroup.zpowers (z * ι τ₀) ⊔ Siggrp ι) = 80640 := by
-    rw [card_sup_of_commute hcommT (u_inf_x2_Siggrp F), Nat.card_zpowers, u_x2_orderOf F,
+    rw [card_sup_of_comm hcommT (u_inf_x2_Siggrp F), Nat.card_zpowers, u_x2_orderOf F,
       u_card_Siggrp F]
   have hcommB : ∀ d ∈ Subgroup.zpowers (z * ι τ₀), ∀ b ∈ B, d * b = b * d := by
     intro d hd b hb
@@ -154,7 +156,7 @@ theorem exists_eq_mul_sigma_of_card_eq (F : UFrame z ι ιd) {B : Subgroup G} (h
     · exact Subgroup.mem_bot.mpr h
     · exact absurd (h ▸ ht2) hx
   have hcardB' : Nat.card ↥(Subgroup.zpowers (z * ι τ₀) ⊔ B) = 80640 := by
-    rw [card_sup_of_commute hcommB hDQB, Nat.card_zpowers, u_x2_orderOf F, hcard]
+    rw [card_sup_of_comm hcommB hDQB, Nat.card_zpowers, u_x2_orderOf F, hcard]
   have hB'T : Subgroup.zpowers (z * ι τ₀) ⊔ B = Subgroup.zpowers (z * ι τ₀) ⊔ Siggrp ι := by
     have : Finite ↥(Subgroup.zpowers (z * ι τ₀) ⊔ Siggrp ι) :=
       Nat.finite_of_card_ne_zero (by rw [hcardT]; norm_num)
@@ -163,7 +165,7 @@ theorem exists_eq_mul_sigma_of_card_eq (F : UFrame z ι ιd) {B : Subgroup G} (h
   have hs_mem : ι (liftS8 ρ) ∈ Subgroup.zpowers (z * ι τ₀) ⊔ B := by
     rw [hB'T]
     exact Subgroup.mem_sup_right ((mem_Siggrp_iff).mpr ⟨ρ, rfl⟩)
-  obtain ⟨d, hd, b, hb, hdbs⟩ := (mem_sup_iff_of_commute hcommB).mp hs_mem
+  obtain ⟨d, hd, b, hb, hdbs⟩ := (reduce_mem_sup_of_commute hcommB).mp hs_mem
   rcases u_zpowers_x2 F hd with hd1 | hdx2
   · refine ⟨b, hb, Or.inl ?_⟩
     rw [hd1, one_mul] at hdbs

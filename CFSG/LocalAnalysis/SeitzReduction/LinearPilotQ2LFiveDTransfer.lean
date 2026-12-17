@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTransfer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -9,25 +11,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem_of_lt_of_isPGroup_two {P R : Subgroup G}
-    (hP : IsPGroup 2 P) (hRP : R < P) :
-    ∃ x ∈ P, x ∉ R ∧ x ∈ normalizer (R : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : R.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hRP.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ R.subgroupOf P := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyR⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt)
-  refine ⟨y, y.2, fun h => hyR (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (R : Set G)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hRP.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
 
 @[expose] noncomputable def sylowOfCardMax {C Q₀ : Subgroup G} (hQ₀C : Q₀ ≤ C) (hQ₀ : IsPGroup 2 Q₀)
     {k : ℕ} (hcard : Nat.card Q₀ = k)
@@ -141,17 +124,17 @@ theorem not_two_dvd_index_of_fusion_control {M Q : Subgroup G} {t : G} (htQ : t 
     intro P hP hTP
     by_contra hne
     obtain ⟨d, hdP, hdT, hdN⟩ :=
-      exists_mem_normalizer_not_mem_of_lt_of_isPGroup_two hP (lt_of_le_of_ne hTP (Ne.symm hne))
+      LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hP (lt_of_le_of_ne hTP (Ne.symm hne))
     have hdM : d ∈ M :=
       mem_of_mem_normalizer_of_fusion_control hTM hQT htQ hQ hQt hQmax hfus hNQ hdN
     have hRp : IsPGroup 2 ((T ⊔ zpowers d).comap M.subtype) :=
       (hP.to_le (sup_le hTP (zpowers_le.2 hdP))).comap_of_injective _ M.subtype_injective
     have hle : (T₀ : Subgroup M) ≤ (T ⊔ zpowers d).comap M.subtype := fun x hx =>
-      mem_comap.2 (mem_sup_left ⟨x, hx, rfl⟩)
+      mem_comap.2 (Subgroup.mem_sup_left ⟨x, hx, rfl⟩)
     have heq := (T₀.maximal_isPGroup.eq_of_le hRp hle).symm
     apply hdT
     have hmem : (⟨d, hdM⟩ : M) ∈ (T ⊔ zpowers d).comap M.subtype :=
-      mem_comap.2 (mem_sup_right (mem_zpowers d))
+      mem_comap.2 (Subgroup.mem_sup_right (mem_zpowers d))
     rw [heq] at hmem
     exact ⟨⟨d, hdM⟩, hmem, rfl⟩
   let S : Sylow 2 G :=

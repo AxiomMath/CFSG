@@ -16,6 +16,11 @@ import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.Foundations.NilpotentHomImageNilpotent
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 public section
 
@@ -49,13 +54,9 @@ theorem exponent_conj_smul (g : X) (S : Subgroup X) :
     Monoid.exponent ↥(MulAut.conj g • S) = Monoid.exponent ↥S :=
   (Monoid.exponent_eq_of_mulEquiv (Subgroup.equivSMul (MulAut.conj g) S)).symm
 
-theorem exponent_subgroupOf {A L : Subgroup X} (h : A ≤ L) :
-    Monoid.exponent ↥(A.subgroupOf L) = Monoid.exponent ↥A :=
-  Monoid.exponent_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h)
-
 theorem isMulCommutative_map_subtype (K : Subgroup X) {S : Subgroup ↥K}
     (h : IsMulCommutative ↥S) : IsMulCommutative ↥(S.map K.subtype) :=
-  isMulCommutative_of_mulEquiv
+  Proofs.isMulComm_of_mulEquiv
     (Subgroup.equivMapOfInjective S K.subtype K.subtype_injective).symm
 
 theorem isHallSubgroup_compl_primeFactors_of_isComplement' {H E : Subgroup X}
@@ -142,24 +143,12 @@ section HallCore
 
 variable {G : Type*} [Group G]
 
-theorem hallCoreOf_eq_hallCoreIn (M : Subgroup G) :
-    hallCoreOf M = CFSG.FeitThompson.Prep09.hallCoreIn M := (rfl)
-
-theorem subgroupOf_hallCoreOf (M : Subgroup G) :
-    (hallCoreOf M).subgroupOf M = hallCore ↥M := by
-  rw [hallCoreOf_eq]
-  exact Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-
 theorem relIndex_hallCoreOf (M : Subgroup G) :
     (hallCoreOf M).relIndex M = (hallCore ↥M).index := by
-  rw [Subgroup.relIndex, subgroupOf_hallCoreOf]
-
-theorem natCard_hallCoreOf (M : Subgroup G) :
-    Nat.card ↥(hallCoreOf M) = Nat.card ↥(hallCore ↥M) := by
-  rw [hallCoreOf_eq, Subgroup.card_subtype]
+  rw [Subgroup.relIndex, hallCoreOf_subgroupOf]
 
 theorem normal_subgroupOf_hallCoreOf (M : Subgroup G) : ((hallCoreOf M).subgroupOf M).Normal := by
-  rw [subgroupOf_hallCoreOf]; exact hallCore_normal
+  rw [hallCoreOf_subgroupOf]; exact hallCore_normal
 
 theorem le_normalizer_hallCoreOf (M : Subgroup G) :
     M ≤ normalizer ((hallCoreOf M : Subgroup G) : Set G) := by
@@ -168,12 +157,6 @@ theorem le_normalizer_hallCoreOf (M : Subgroup G) :
 theorem isNilpotent_hallCoreOf [Finite G] (M : Subgroup G) :
     Group.IsNilpotent ↥(hallCoreOf M) := by
   rw [hallCoreOf_eq]; exact isNilpotent_map _ _
-
-theorem hallCoreOf_ne_bot [Finite G] {M : Subgroup G} (hMI : IsTypeI M) : hallCoreOf M ≠ ⊥ := by
-  intro hbot
-  refine hMI.hallCore_ne_bot ?_
-  rw [← subgroupOf_hallCoreOf M, hbot]
-  simp
 
 theorem coprime_natCard_relIndex_hallCoreOf [Finite G] (M : Subgroup G) :
     Nat.Coprime (Nat.card ↥(hallCoreOf M)) ((hallCoreOf M).relIndex M) := by
@@ -197,12 +180,12 @@ theorem inf_centralizer_singleton_eq_bot_of_isFixedPointFreeOn {A B : Subgroup G
     (h : IsFixedPointFreeOn A B) {b : G} (hb : b ∈ B) (hb1 : b ≠ 1) :
     A ⊓ centralizer ({b} : Set G) = ⊥ := by
   have h' := h b hb hb1
-  rwa [centralizerIn_eq, centralizer_coe_zpowers] at h'
+  rwa [centralizerIn_eq, centralizer_zpowers_om] at h'
 
 theorem isFixedPointFreeOn_of_inf_centralizer_singleton_eq_bot {A B : Subgroup G}
     (h : ∀ b ∈ B, b ≠ 1 → A ⊓ centralizer ({b} : Set G) = ⊥) : IsFixedPointFreeOn A B := by
   intro b hb hb1
-  rw [centralizerIn_eq, centralizer_coe_zpowers]
+  rw [centralizerIn_eq, centralizer_zpowers_om]
   exact h b hb hb1
 
 end HallCore
@@ -218,7 +201,7 @@ theorem exists_witnesses {M D : Subgroup G} (hMI : IsTypeI M) [Group.IsSolvable 
       ∀ k ∈ hallCoreOf M, k ≠ 1 → centralizerIn D (zpowers k) ≤ D₁ := by
   obtain ⟨U, hU, -⟩ := hMI.exists_isFrobeniusType
   have hcompl : (hallCore ↥M).IsComplement' (D.subgroupOf M) := by
-    rw [← subgroupOf_hallCoreOf M]
+    rw [← hallCoreOf_subgroupOf M]
     exact isComplement'_subgroupOf_of_coe_mul_coe_eq hsd.coe_eq_mul.symm hsd.inf_eq_bot
   obtain ⟨D₀', hD₀', D₁', hD₁', hexp, hfree, hcomm, hcent⟩ :=
     exists_exponent_eq_and_isMulCommutative_of_isComplement' hU hcompl
@@ -232,16 +215,16 @@ theorem exists_witnesses {M D : Subgroup G} (hMI : IsTypeI M) [Group.IsSolvable 
   · rw [exponent_map_subtype, hexp, exponent_subgroupOf hDM]
   · intro d hd hd1
     obtain ⟨d', hd'mem, rfl⟩ := hd
-    rw [centralizerIn_eq, centralizer_coe_zpowers]
+    rw [centralizerIn_eq, centralizer_zpowers_om]
     have key := hfree d' hd'mem (fun hc => hd1 (by rw [hc]; rfl))
-    rw [← subgroupOf_hallCoreOf M] at key
+    rw [← hallCoreOf_subgroupOf M] at key
     exact (inf_centralizer_singleton_subgroupOf_eq_bot_iff (hallCoreOf_le M) d').1 key
   · intro k hk hk1 y hy
-    rw [centralizerIn_eq, centralizer_coe_zpowers] at hy
+    rw [centralizerIn_eq, centralizer_zpowers_om] at hy
     have hyM : y ∈ M := hDM hy.1
     have hkM : k ∈ M := hallCoreOf_le M hk
     have hk' : (⟨k, hkM⟩ : ↥M) ∈ hallCore ↥M := by
-      rw [← subgroupOf_hallCoreOf M]; exact mem_subgroupOf.2 hk
+      rw [← hallCoreOf_subgroupOf M]; exact mem_subgroupOf.2 hk
     have hk1' : (⟨k, hkM⟩ : ↥M) ≠ 1 := fun hc => hk1 (by simpa using Subtype.ext_iff.1 hc)
     have hcomm' : y * k = k * y := mem_centralizer_singleton_iff.1 hy.2
     exact ⟨⟨y, hyM⟩,
@@ -282,13 +265,13 @@ theorem not_isFixedPointFree_of_elementaryAbelianPRank_eq_two {M K P B : Subgrou
     intro u hu hu1
     exact (inf_centralizer_singleton_subgroupOf_eq_bot_iff hKM u).2
       (hfree (u : G) (mem_subgroupOf.1 hu) fun hc => hu1 (Subtype.ext hc))
-  have hcardK' : Nat.card ↥K' = Nat.card ↥K := natCard_subgroupOf_of_le hKM
+  have hcardK' : Nat.card ↥K' = Nat.card ↥K := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKM
   have hfactB : (Nat.card ↥B').factorization p = (Nat.card ↥M).factorization p := by
     have hmulcard : Nat.card ↥K' * Nat.card ↥B' = Nat.card ↥M := hcompl.card_mul_card
     have h0 : (Nat.card ↥K').factorization p = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by rwa [hcardK'])
     have hEq := congrArg (fun n : ℕ => n.factorization p) hmulcard
-    simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       h0] at hEq
     simpa using hEq
   obtain ⟨S⟩ : Nonempty (Sylow p ↥B') := inferInstance
@@ -301,7 +284,7 @@ theorem not_isFixedPointFree_of_elementaryAbelianPRank_eq_two {M K P B : Subgrou
   have hQcard : Nat.card ↥Q = p ^ (Nat.card ↥M).factorization p := by
     rw [hQ, Subgroup.card_subtype, hScard]
   have hPcard' : Nat.card ↥(P.subgroupOf M) = p ^ (Nat.card ↥M).factorization p := by
-    rw [natCard_subgroupOf_of_le hPM, hPcard]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPM, hPcard]
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥M)
     (Sylow.ofCard Q hQcard) (Sylow.ofCard (P.subgroupOf M) hPcard')
   have hgeq : MulAut.conj g • Q = P.subgroupOf M := by
@@ -349,7 +332,7 @@ theorem FPF_type_i_supporting_group_configuration
   have hCKx : hallCoreOf M ⊓ centralizer ({x} : Set G) ≠ ⊥ := by
     intro hbot
     refine hCK ?_
-    rw [centralizerIn_eq, centralizer_coe_zpowers, hbot]
+    rw [centralizerIn_eq, centralizer_zpowers_om, hbot]
     exact bot_le
   have hDJ : M ⊓ N ≤ hallCoreOf N := by
     have _ := hMsolv
@@ -365,7 +348,7 @@ theorem FPF_type_i_supporting_group_configuration
       hD₁comm ?_ hp hpK hPsyl.1 hPsyl.2 hPbot hPH hxP hx1 hCKx
     intro k hk hk1
     have h := hD₁cent k hk hk1
-    rwa [centralizerIn_eq, centralizer_coe_zpowers] at h
+    rwa [centralizerIn_eq, centralizer_zpowers_om] at h
   have hEcyc := frobenius_complement_isCyclic_and_two_mul_natCard_le (π := _) hG.odd_natCard hp
     (isNilpotent_hallCoreOf N) (hallCoreOf_le N) (normal_subgroupOf_hallCoreOf N)
     (isHallSubgroup_subgroupOf_primeFactors (hallCoreOf_le N)

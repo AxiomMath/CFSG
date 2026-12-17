@@ -67,7 +67,7 @@ theorem lemma17_2_of (h31 : Lemma31Narrow) : Lemma17_2 := by
     (no_commuting_distinct_involutions_sylow_iff Q).mpr hncQ
   have hle1 := pRank_le_one_of_noCommuting hncY
   have hge1 : 1 ≤ CFSG.pRank 2 ↥Y := by
-    have hel := CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers (p := 2) hz2'
+    have hel := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hz2'
     have hcard : Nat.card ↥(zpowers z) = 2 ^ 1 := by rw [Nat.card_zpowers, hz2, pow_one]
     have := CFSG.GH74.Uniqueness.SU.SU1.le_pRank (p := 2) one_lt_two (H := Y) (E := zpowers z)
       (Subgroup.zpowers_le.2 hzY) hel hcard

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419CoverL3U3
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Rank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -305,20 +307,6 @@ theorem glP_mul_glD {ω : Kˣ} (hω : (ω : K) ^ 3 = 1) :
     Matrix.GeneralLinearGroup.coe_scalar, heisP_mul_heisD hω, Matrix.mul_assoc,
     Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul, Units.val_pow_eq_pow_val]
 
-theorem glScalar_comm (u : Kˣ) (g : GL (Fin 3) K) :
-    g * Matrix.GeneralLinearGroup.scalar (Fin 3) u =
-      Matrix.GeneralLinearGroup.scalar (Fin 3) u * g := by
-  ext1
-  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  exact (Matrix.scalar_commute (u : K) (fun r' => Commute.all _ _) _).eq.symm
-
-theorem eq_one_of_glScalar_eq_one {u : Kˣ} (h : Matrix.GeneralLinearGroup.scalar (Fin 3) u = 1) :
-    u = 1 := by
-  have h2 := congrArg (fun g : GL (Fin 3) K => ((g : Matrix (Fin 3) (Fin 3) K) 0 0)) h
-  simp only [Matrix.GeneralLinearGroup.coe_scalar, Units.val_one, Matrix.one_apply_eq] at h2
-  rw [Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h2
-  exact Units.ext h2
-
 theorem exists_elemAbelian_nine_statedProj {H : Subgroup (GL (Fin 3) K)} {ω : Kˣ}
     (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) (hω3 : (ω : K) ^ 3 = 1)
     (hD : glD hω3 ∈ H) (hP : glP ∈ H) (hZ : Matrix.GeneralLinearGroup.scalar (Fin 3) (ω ^ 2) ∈ H) :
@@ -345,7 +333,7 @@ theorem exists_elemAbelian_nine_statedProj {H : Subgroup (GL (Fin 3) K)} {ω : K
   have hz1 : z ≠ 1 := by
     intro h
     have h2 : Matrix.GeneralLinearGroup.scalar (Fin 3) (ω ^ 2) = 1 := congrArg Subtype.val h
-    have h3 : ω ^ 2 = 1 := eq_one_of_glScalar_eq_one h2
+    have h3 : ω ^ 2 = 1 := eq_one_of_scalar_eq_one h2
     apply hω1
     calc ω = ω ^ 3 * (ω ^ 2)⁻¹ := by group
       _ = 1 := by rw [hω, h3]; group
@@ -447,13 +435,6 @@ theorem three_dvd_two_pow_sub_one {n : ℕ} (hn : n % 2 = 0) : 3 ∣ 2 ^ n - 1 :
   rw [pow_mul]
   simpa using Nat.sub_dvd_pow_sub_pow 4 1 m
 
-theorem three_dvd_two_pow_add_one {n : ℕ} (hn : n % 2 = 1) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 1 := ⟨n / 2, by omega⟩
-  have h2 : 2 ^ (2 * m + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  omega
-
 theorem l3u3_order {X : Type} [Group X] (h : L3U3 X) : L3U3Order (Nat.card X) := by
   rcases l3u3_cases h with ⟨n, hn, K, _, _, hK, ⟨e⟩⟩ | ⟨n, hn, hn1, K, _, _, hK, ⟨e⟩⟩
   · have h3 : 3 ∣ Nat.card K - 1 := by
@@ -464,7 +445,7 @@ theorem l3u3_order {X : Type} [Group X] (h : L3U3 X) : L3U3Order (Nat.card X) :=
     refine ⟨n, Or.inl ⟨hn, ?_⟩⟩
     rw [Nat.card_congr e.toEquiv, mul_comm, hc, hK, ← pow_mul, ← pow_mul, mul_comm n 3,
       mul_comm n 2]
-  · have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one (by omega)
+  · have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one_of_odd (by omega)
     have hL := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center ↥(StatedSU 3 (2 ^ n) K))
     rw [CFSG.Open.StatedCenterThree.card_center_statedSU_three hK h3,
@@ -472,15 +453,6 @@ theorem l3u3_order {X : Type} [Group X] (h : L3U3 X) : L3U3Order (Nat.card X) :=
     refine ⟨n, Or.inr ⟨hn, hn1, ?_⟩⟩
     rw [Nat.card_congr e.toEquiv, mul_comm, ← hL, ← pow_mul, ← pow_mul, mul_comm n 3,
       mul_comm n 2, mul_assoc]
-
-theorem exists_elemAbelian_nine_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ E : Subgroup B, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9) :
-    ∃ E : Subgroup A, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨E, hE, hc⟩ := h
-  refine ⟨E.map e.symm.toMonoidHom,
-    CFSG.HardMathSupport.Dickson.Sec6.isElemAbelian_map_up34 _ e.symm.injective hE, ?_⟩
-  rw [Subgroup.card_map_of_injective e.symm.injective]
-  exact hc
 
 theorem exists_cube_root_of_unity {K : Type} [Field K] [Finite K] (h : 3 ∣ Nat.card K - 1) :
     ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ (ω : K) ^ 3 = 1 := by
@@ -505,7 +477,7 @@ theorem l3u3_elem9 {X : Type} [Group X] (h : L3U3 X) :
       rw [hK]
       exact three_dvd_two_pow_sub_one (by omega)
     obtain ⟨ω, hω3, hω1, hωK⟩ := exists_cube_root_of_unity h3
-    refine exists_elemAbelian_nine_of_mulEquiv
+    refine Quasithin.H13.A6.A6E9.exists_nine_of_mulEquiv
       (e.trans (CFSG.LocalAnalysis.GLTheoremA.H1419.projective_of_sl3 (MulEquiv.refl _))) ?_
     refine exists_elemAbelian_nine_statedProj hω3 hω1 hωK ?_ ?_ ?_
     · exact Subgroup.subset_closure (by rw [Set.mem_ofPred_eq, coe_glD, det_heisD hωK])
@@ -513,16 +485,16 @@ theorem l3u3_elem9 {X : Type} [Group X] (h : L3U3 X) :
     · refine Subgroup.subset_closure (det_glScalar ?_)
       rw [← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hω3, one_pow]
   · have hq0 : (2 : ℕ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-    have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one (by omega)
+    have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one_of_odd (by omega)
     have h3' : 3 ∣ Nat.card K - 1 := by
       rw [hK]
-      exact h3.trans (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.succ_dvd_sq_sub_one
+      exact h3.trans (succ_dvd_sq_sub_one
         (Nat.one_le_two_pow))
     obtain ⟨ω, hω3, hω1, hωK⟩ := exists_cube_root_of_unity h3'
     have hωq : (ω : K) ^ (2 ^ n + 1) = 1 := by
       obtain ⟨m, hm⟩ := h3
       rw [hm, pow_mul, hωK, one_pow]
-    refine exists_elemAbelian_nine_of_mulEquiv
+    refine Quasithin.H13.A6.A6E9.exists_nine_of_mulEquiv
       (e.trans (CFSG.LocalAnalysis.GLTheoremA.H1419.projective_of_su hK hq0 h3
         (MulEquiv.refl _))) ?_
     refine exists_elemAbelian_nine_statedProj hω3 hω1 hωK ?_ ?_ ?_

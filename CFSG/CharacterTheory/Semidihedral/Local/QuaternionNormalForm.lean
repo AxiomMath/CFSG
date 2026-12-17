@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -14,27 +15,14 @@ section NormalForm
 
 variable {H : Type*} [Group H] {m : ℕ} [NeZero m] {x y : H}
 
-theorem pow_val_add_of_pow_eq_one (hx : x ^ (2 * m) = 1) (i j : ZMod (2 * m)) :
-    x ^ (i + j).val = x ^ i.val * x ^ j.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hx, pow_add]
-
-theorem pow_val_neg_of_pow_eq_one (hx : x ^ (2 * m) = 1) (i : ZMod (2 * m)) :
-    x ^ (-i).val = (x ^ i.val)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← pow_val_add_of_pow_eq_one hx, neg_add_cancel, ZMod.val_zero,
-    pow_zero]
-
 theorem pow_val_sub_of_pow_eq_one (hx : x ^ (2 * m) = 1) (i j : ZMod (2 * m)) :
     x ^ (j - i).val = x ^ j.val * (x ^ i.val)⁻¹ := by
-  rw [sub_eq_add_neg, pow_val_add_of_pow_eq_one hx, pow_val_neg_of_pow_eq_one hx]
+  rw [sub_eq_add_neg, val_add_pow hx, EvenSporadicStandard.RuStd.S2.val_neg_pow hx]
 
 omit [NeZero m] in
 theorem pow_val_natCast_of_pow_eq_one (hx : x ^ (2 * m) = 1) (k : ℕ) :
     x ^ ((k : ZMod (2 * m))).val = x ^ k := by
   rw [ZMod.val_natCast, ← pow_eq_pow_mod _ hx]
-
-theorem conj_pow_of_conj_eq_inv (hyx : y * x * y⁻¹ = x⁻¹) (k : ℕ) :
-    y * x ^ k * y⁻¹ = (x ^ k)⁻¹ := by
-  rw [← conj_pow, hyx, inv_pow]
 
 @[expose] def normalFormFun (x y : H) : QuaternionGroup m → H
   | a i => x ^ i.val
@@ -57,13 +45,13 @@ theorem normalFormFun_mul (hx : x ^ (2 * m) = 1) (hy2 : y ^ 2 = x ^ m)
     ((Commute.pow_pow_self x p q).inv_left).eq
   rcases g with i | i <;> rcases h with j | j
   · show x ^ (i + j).val = x ^ i.val * x ^ j.val
-    exact pow_val_add_of_pow_eq_one hx i j
+    exact val_add_pow hx i j
   · show y * x ^ (j - i).val = x ^ i.val * (y * x ^ j.val)
     rw [pow_val_sub_of_pow_eq_one hx, ← mul_assoc (x ^ i.val), hxy, mul_assoc, hcomm]
   · show y * x ^ (i + j).val = y * x ^ i.val * x ^ j.val
-    rw [pow_val_add_of_pow_eq_one hx, mul_assoc]
+    rw [val_add_pow hx, mul_assoc]
   · show x ^ ((m : ZMod (2 * m)) + j - i).val = y * x ^ i.val * (y * x ^ j.val)
-    rw [pow_val_sub_of_pow_eq_one hx, pow_val_add_of_pow_eq_one hx,
+    rw [pow_val_sub_of_pow_eq_one hx, val_add_pow hx,
       pow_val_natCast_of_pow_eq_one hx]
     calc x ^ m * x ^ j.val * (x ^ i.val)⁻¹ = y ^ 2 * ((x ^ i.val)⁻¹ * x ^ j.val) := by
           rw [hy2, hcomm, mul_assoc]
@@ -153,3 +141,74 @@ theorem quaternion_normal_form_isomorphism (hm : 1 ≤ m) {x y : H}
   exact ⟨rfl, rfl⟩
 
 end CFSG.Semidihedral.Local
+
+end
+
+namespace CFSG.Semidihedral.AllPrime
+variable {G : Type*} [Group G]
+
+public theorem qdd_mul_self (V : Subgroup G) [IsKleinFour V] {a : G} (ha : a ∈ V) :
+    a * a = 1 := by
+  have h := Monoid.pow_exponent_eq_one (⟨a, ha⟩ : V)
+  rw [IsKleinFour.exponent_two, pow_two] at h
+  exact congrArg Subtype.val h
+
+end CFSG.Semidihedral.AllPrime
+
+namespace CFSG.Semidihedral.AllPrime
+open CFSG.Semidihedral
+variable {G : Type*} [Group G]
+
+end CFSG.Semidihedral.AllPrime
+
+namespace CFSG.RankThree.GF2n.Parrott
+open QuaternionGroup
+
+public theorem _root_.CFSG.GF2Type.Aschbacher1976Full.LeafQ8.q8_central {h : QuaternionGroup 2} (hh : ∀ k : QuaternionGroup 2, h * k = k * h) :
+    h = 1 ∨ h = a 2 := by
+  have h1 := hh (a 1)
+  have h2 := hh (xa 0)
+  revert h1 h2
+  revert h
+  decide
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.Wreathed.ComponentCoverConfinement
+open scoped Classical Pointwise
+variable {G : Type} [Group G]
+
+public theorem eq_one_of_sq_eq_one_of_odd {v : G} (hv : Odd (orderOf v)) (h : v ^ 2 = 1) : v = 1 := by
+  have h1 : orderOf v ∣ 2 := orderOf_dvd_of_pow_eq_one h
+  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h1 | h1
+  · exact orderOf_eq_one_iff.mp h1
+  · rw [h1] at hv
+    exact absurd hv (by decide)
+
+end CFSG.Wreathed.ComponentCoverConfinement
+
+namespace CFSG.Quasithin.S143.InspW2
+
+public theorem center_eq_bot_of_simple {L : Type*} [Group L] [Finite L] (hs : IsSimpleGroup L)
+    (hnp : ¬ (Nat.card L).Prime) : Subgroup.center L = ⊥ := by
+  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
+  · exact h
+  · exfalso
+    have hcomm : ∀ x y : L, x * y = y * x := fun x y =>
+      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x
+    let _ : CommGroup L := { (inferInstance : Group L) with mul_comm := hcomm }
+    exact hnp (IsSimpleGroup.prime_card (α := L))
+
+end CFSG.Quasithin.S143.InspW2
+
+namespace CFSG.Quasithin.RonanE43
+
+public theorem map_map_symm {X : Type*} [Group X] (α : MulAut X) (H : Subgroup X) :
+    (H.map α.toMonoidHom).map α.symm.toMonoidHom = H := by
+  rw [Subgroup.map_map]
+  have : α.symm.toMonoidHom.comp α.toMonoidHom = MonoidHom.id X := by
+    ext x
+    simp
+  rw [this, Subgroup.map_id]
+
+end CFSG.Quasithin.RonanE43

@@ -27,7 +27,7 @@ theorem psu6_two_inner_card
     (hAI : ∀ a ∈ A, ∃ x ∈ UnitaryI K 1 6, ∀ l : L', x (ψ l) = ψ (a l))
     (hcard : 3 ^ 4 ≤ Nat.card A) (hsc : GGTorusSelfCent 3 A) :
     Nat.card ↥(ggAutomizer (MulAut.conj : L' →* MulAut L').range A) = 720 := by
-  have hA3 : IsPGroup 3 A := CFSG.StandardType.Line63.H5.isPGroup_three_of_isElemAbelian hA
+  have hA3 : IsPGroup 3 A := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hA
   obtain ⟨ψb, hψbmk, hψbs, hkerb, hperfb, hoddb, hAb, hcardAb, hAIb⟩ :=
     six_package hK hψ hker hperf hA hAI
   let Ab : Subgroup (MulAut (Qt L')) := A.map (qAutHom L')

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Gen
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltUtil
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAComponentSelf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -93,7 +94,7 @@ theorem kd264_gen_core {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime) 
       (H := (⊥ : Subgroup Y)) (L := C) (n := 3) (by simp)
       (by rw [hc]; exact pow_dvd_pow p hc3) bot_le
     have hEB : E ≤ B := hEC.trans hCle
-    refine ⟨E, hEB, CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hB hEB, hEcard, ?_⟩
+    refine ⟨E, hEB, GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hEB, hEcard, ?_⟩
     have hKE : K ⊓ Subgroup.centralizer (E : Set Y) = K := by
       refine inf_eq_left.2 fun k hk => Subgroup.mem_centralizer_iff.2 fun w hw => ?_
       have hwK := (hEC hw).2
@@ -103,7 +104,7 @@ theorem kd264_gen_core {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime) 
     intro hbot
     have hle : K ≤ GLAPLayer p K := le_sSup hcomp
     rw [hbot] at hle
-    exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hcomp (le_bot_iff.1 hle)
+    exact GLTheoremB.MovingAround.glaPComponent_ne_bot' hcomp (le_bot_iff.1 hle)
   ·
     have hk1 : 1 ≤ 3 - c := by omega
     have hk2 : 3 - c ≤ 2 := by omega
@@ -115,10 +116,10 @@ theorem kd264_gen_core {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime) 
     have hEB : E ≤ B := Subgroup.map_subtype_le _
     have hEcard : Nat.card E = p ^ 3 := by
       rw [hEdef, Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-        card_comap_eq_mul ψ F hFA, hFcard, ← hkerC, hc, ← pow_add]
+        card_comap_eq ψ F hFA, hFcard, ← hkerC, hc, ← pow_add]
       congr 1
       omega
-    refine ⟨E, hEB, CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hB hEB, hEcard, ?_⟩
+    refine ⟨E, hEB, GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hEB, hEcard, ?_⟩
     have hpsiE := psiImage_comap hp hp2 hZT hin K hK e B hB' F hFA
     refine glaPLayer_ne_bot_of_comp K hK e hp hp2 hZT hin B hB' E hEB (J0 := J0) ?_
     rw [hpsiE]

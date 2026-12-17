@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDefs
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorLayer
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -16,19 +18,6 @@ open CFSG.QuasithinUnique.Setup.Family (IsComp IsBestOffender)
 section Action
 
 variable {Γ : Type} [Group Γ] {V : Subgroup Γ} [V.Normal]
-
-theorem conjNormal_eq_one_iff (g : Γ) :
-    (MulAut.conjNormal : Γ →* MulAut ↥V) g = 1 ↔ g ∈ centralizer (V : Set Γ) := by
-  rw [mem_centralizer_iff]
-  constructor
-  · intro h v hv
-    have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : Γ)) h
-    simp only [MulAut.one_apply, MulAut.conjNormal_apply] at h1
-    calc v * g = g * v * g⁻¹ * g := by rw [h1]
-      _ = g * v := by group
-  · intro h
-    refine MulEquiv.ext fun v => Subtype.ext ?_
-    rw [MulAut.conjNormal_apply, MulAut.one_apply, ← h v v.2, mul_inv_cancel_right]
 
 theorem eq_bot_of_normal_of_isPGroup_range
     (hVO : CFSG.pCore 2 (Γ ⧸ centralizer (V : Set Γ)) = ⊥) (N : Subgroup (MulAut ↥V))
@@ -95,20 +84,14 @@ theorem autOn_top_eq_range :
   have hVN : (⊤ : Subgroup Γ) ≤ normalizer (V : Set Γ) :=
     (normalizer_eq_top_iff.mpr inferInstance).ge
   ext φ
-  rw [CFSG.QuasithinUnique.Setup.mem_autOn_iff]
+  rw [CGT.PushingUpLit.BHS.mem_autOn_iff]
   constructor
   · rintro ⟨g, -, rfl⟩
     refine ⟨g, MulEquiv.ext fun v => Subtype.ext ?_⟩
-    rw [MulAut.conjNormal_apply, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [MulAut.conjNormal_apply, F95gens_conjAct_apply]
   · rintro ⟨g, rfl⟩
     refine ⟨⟨g, hVN (mem_top g)⟩, mem_top g, MulEquiv.ext fun v => Subtype.ext ?_⟩
-    rw [MulAut.conjNormal_apply, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
-
-omit [V.Normal] in
-theorem charTwo_top_of_isCharacteristicP (hchar : CFSG.IsCharacteristicP 2 Γ) :
-    CFSG.QuasithinUnique.CharTwo (⊤ : Subgroup Γ) := by
-  rw [CFSG.QuasithinUnique.charTwo_iff_internal]
-  exact CFSG.LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv topEquiv.symm hchar
+    rw [MulAut.conjNormal_apply, F95gens_conjAct_apply]
 
 end Action
 

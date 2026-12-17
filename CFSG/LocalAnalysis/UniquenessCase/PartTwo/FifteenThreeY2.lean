@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeY
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -95,43 +97,15 @@ private theorem s15_Three_map_barImage11 (D : Data G) {V₀ V : Subgroup G} (hV 
         congrArg (actTil V₀ V hV) (Subtype.ext rfl)]
       exact hgψ
 
-private theorem s15_Three_iSup_subgroupOf {A : Type} [Group A] {S : Subgroup A}
-    {ι : Sort*} (H : ι → Subgroup A) (hH : ∀ i, H i ≤ S) :
-    (⨆ i, H i).subgroupOf S = ⨆ i, (H i).subgroupOf S := by
-  apply Subgroup.map_injective (Subgroup.subtype_injective S)
-  rw [Subgroup.subgroupOf_map_subtype, Subgroup.map_iSup]
-  rw [show (⨆ i, map S.subtype ((H i).subgroupOf S)) = ⨆ i, H i by
-    apply iSup_congr
-    intro i
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (hH i)]]
-  exact inf_eq_left.2 (iSup_le hH)
-
-private theorem s15_Three_isComponentOf_map_mulEquiv_apply {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) {L H : Subgroup A} (h : CFSG.Open.IsComponentOf L H) :
-    CFSG.Open.IsComponentOf (L.map e.toMonoidHom) (H.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map e.toMonoidHom h.2.1,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective e.toMonoidHom e.injective).symm
-      h.2.2⟩
-
-private theorem s15_Three_map_mulEquiv_map_symm {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (K : Subgroup A) : (K.map e.toMonoidHom).map e.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map, show e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A from by
-    ext x; simp, Subgroup.map_id]
-
-private theorem s15_Three_map_symm_map {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (K : Subgroup B) : (K.map e.symm.toMonoidHom).map e.toMonoidHom = K := by
-  rw [Subgroup.map_map, show e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id B from by
-    ext x; simp, Subgroup.map_id]
-
-private theorem s15_Three_isComponentOf_map_mulEquiv {A B : Type} [Group A] [Group B]
+public theorem s15_Three_isComponentOf_map_mulEquiv {A B : Type} [Group A] [Group B]
     (e : A ≃* B) {L H : Subgroup A} :
     CFSG.Open.IsComponentOf (L.map e.toMonoidHom) (H.map e.toMonoidHom) ↔
       CFSG.Open.IsComponentOf L H := by
-  refine ⟨fun h => ?_, s15_Three_isComponentOf_map_mulEquiv_apply e⟩
-  have h' := s15_Three_isComponentOf_map_mulEquiv_apply e.symm h
-  rwa [s15_Three_map_mulEquiv_map_symm e L, s15_Three_map_mulEquiv_map_symm e H] at h'
+  refine ⟨fun h => ?_, WeakClosure81.fourFive_isComponentOf_map e⟩
+  have h' := WeakClosure81.fourFive_isComponentOf_map e.symm h
+  rwa [map_symm_map_equiv e L, map_symm_map_equiv e H] at h'
 
-private theorem s15_Three_isComponentOf_subgroupOf {A : Type} [Group A] {S L H : Subgroup A}
+public theorem s15_Three_isComponentOf_subgroupOf {A : Type} [Group A] {S L H : Subgroup A}
     (hLS : L ≤ S) (hHS : H ≤ S) :
     CFSG.Open.IsComponentOf (L.subgroupOf S) (H.subgroupOf S) ↔ CFSG.Open.IsComponentOf L H := by
   constructor
@@ -150,34 +124,34 @@ private theorem s15_Three_isComponentOf_subgroupOf {A : Type} [Group A] {S L H :
       rwa [Subgroup.comap_subtype, Subgroup.comap_subtype] at h'
     · exact CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLS) h.2.2
 
-private theorem s15_Three_layer_map_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
+public theorem s15_Three_layer_map_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (H : Subgroup A) :
     rankThreeLayer (H.map e.toMonoidHom) = (rankThreeLayer H).map e.toMonoidHom := by
   apply le_antisymm
   · refine sSup_le fun K hK => ?_
     have hK' : CFSG.Open.IsComponentOf (K.map e.symm.toMonoidHom) H := by
       refine (s15_Three_isComponentOf_map_mulEquiv e).1 ?_
-      rwa [s15_Three_map_symm_map e K]
+      rwa [WeakClosure81.w183finSp44Pair_map_map_symm e K]
     have hle : K.map e.symm.toMonoidHom ≤ rankThreeLayer H := by
       rw [rankThreeLayer]
       exact le_sSup hK'
     have hle2 := Subgroup.map_mono (f := e.toMonoidHom) hle
-    rwa [s15_Three_map_symm_map e K] at hle2
+    rwa [WeakClosure81.w183finSp44Pair_map_map_symm e K] at hle2
   · rw [Subgroup.map_le_iff_le_comap]
     apply sSup_le
     intro L hL
     have hle : L.map e.toMonoidHom ≤ rankThreeLayer (H.map e.toMonoidHom) := by
       rw [rankThreeLayer]
-      exact le_sSup (s15_Three_isComponentOf_map_mulEquiv_apply e hL)
+      exact le_sSup (WeakClosure81.fourFive_isComponentOf_map e hL)
     exact (Subgroup.map_le_iff_le_comap).1 hle
 
-private theorem s15_Three_layer_subgroupOf {A : Type} [Group A] {S H : Subgroup A} (hHS : H ≤ S) :
+public theorem s15_Three_layer_subgroupOf {A : Type} [Group A] {S H : Subgroup A} (hHS : H ≤ S) :
     rankThreeLayer (H.subgroupOf S) = (rankThreeLayer H).subgroupOf S := by
   have hsub : (rankThreeLayer H).subgroupOf S =
       ⨆ L : {L : Subgroup A // CFSG.Open.IsComponentOf L H},
         (L : Subgroup A).subgroupOf S := by
     rw [rankThreeLayer, sSup_eq_iSup']
-    exact s15_Three_iSup_subgroupOf (S := S)
+    exact s16h_iSup_subgroupOf (S := S)
       (H := fun L : {L : Subgroup A // CFSG.Open.IsComponentOf L H} => (L : Subgroup A))
       (fun L => L.2.1.trans hHS)
   rw [hsub, rankThreeLayer, sSup_eq_iSup']
@@ -209,7 +183,7 @@ private theorem s15_Three_barSub_iSup₂ (hV : IsElemAbelian 2 V) (X : G → Sub
     barSub V₀ V hV (⨆ m ∈ S, X m) = ⨆ m ∈ S, barSub V₀ V hV (X m) := by
   rw [← iSup_subtype'' S X, ← iSup_subtype'' S (fun m => barSub V₀ V hV (X m))]
   unfold barSub
-  rw [s15_Three_iSup_subgroupOf (S := stabTil V₀ V) (H := fun m : S => X m.1)
+  rw [s16h_iSup_subgroupOf (S := stabTil V₀ V) (H := fun m : S => X m.1)
     (fun m => hX m.1 m.2)]
   rw [Subgroup.map_iSup]
 
@@ -258,7 +232,7 @@ theorem s15_Three_xstar_eq (h1217 : R1217 D) (h : Hyp151 D V₀ V L) (hV : IsEle
     (s15_Three_barSub_star_iff D h1217 h hpreM hX'M).1 (hbar_pre.trans hbar_X'.symm)
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V h.isElemAbelian L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp125 h.isElemAbelian)
+      (s15_LP_le_normalizer_v1Sub h.hyp125 h.isElemAbelian)
   have hgen1 : ∀ m ∈ D.M,
       conjSubgroup K₀ m ≤ stabTil (v1Sub D.M V₀ V h.isElemAbelian L) V :=
     fun m hm => (hconjM m hm).trans hMs1
@@ -268,52 +242,11 @@ theorem s15_Three_xstar_eq (h1217 : R1217 D) (h : Hyp151 D V₀ V L) (hV : IsEle
     exact s15_Three_barSub_iSup₂ h.isElemAbelian (fun m => conjSubgroup K₀ m) D.M hgen1
   exact hstar.trans hbar_X'star
 
-omit [Finite G] in
-private theorem s15_Three_conjSubgroup_le {K M : Subgroup G} (hK : K ≤ M) {m : G} (hm : m ∈ M) :
-    conjSubgroup K m ≤ M := by
-  intro x hx
-  rw [conjSubgroup, Subgroup.mem_map] at hx
-  obtain ⟨k, hk, rfl⟩ := hx
-  show (MulAut.conj m⁻¹) k ∈ M
-  rw [MulAut.conj_apply, inv_inv]
-  exact M.mul_mem (M.mul_mem (M.inv_mem hm) (hK hk)) hm
-
-private theorem s15_Three_barSub_conj2 {W₀ : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hMs : D.M ≤ stabTil W₀ V) (hK : K₀ ≤ D.M) {m : G} (hm : m ∈ D.M) :
-    barSub W₀ V hV (conjSubgroup K₀ m) =
-      (barSub W₀ V hV K₀).map
-        (MulAut.conj (actTil W₀ V hV ⟨m⁻¹, hMs (D.M.inv_mem hm)⟩)).toMonoidHom :=
-  TwelveTwentyThree.barSub_map_conj (V₀ := W₀) (V := V) hV (hK.trans hMs) (hMs (D.M.inv_mem hm))
-
 private theorem s15_Three_preBarSub_mono (hV : IsElemAbelian 2 V)
     {Xbar Ybar : Subgroup (MulAut (Vtil V₀ V hV))} (h : Xbar ≤ Ybar) :
     preBarSub D.M V₀ V hV Xbar ≤ preBarSub D.M V₀ V hV Ybar := by
   unfold preBarSub
   exact inf_le_inf_left _ (Subgroup.map_mono (Subgroup.comap_mono h))
-
-private theorem s15_Three_map_conj_subgroupOf {H : Type} [Group H] {S K : Subgroup H}
-    (hK : K ≤ S) {φ : H} (hφ : φ ∈ S) :
-    (K.map (MulAut.conj φ).toMonoidHom).subgroupOf S =
-      (K.subgroupOf S).map (MulAut.conj (⟨φ, hφ⟩ : ↥S)).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subgroup.mem_map]
-  constructor
-  · rintro ⟨k, hk, hkx⟩
-    refine ⟨⟨k, hK hk⟩, Subgroup.mem_subgroupOf.2 hk, ?_⟩
-    apply Subtype.ext
-    simpa [MulAut.conj_apply] using hkx
-  · rintro ⟨k, hk, hkx⟩
-    refine ⟨(k : H), Subgroup.mem_subgroupOf.1 hk, ?_⟩
-    simpa [MulAut.conj_apply] using congrArg Subtype.val hkx
-
-private theorem s15_Three_map_conj_comp {A B : Type} [Group A] [Group B] (f : A ≃* B)
-    (K : Subgroup A) (g : A) :
-    ((K.map f.toMonoidHom).map (MulAut.conj (f g)).toMonoidHom) =
-      (K.map (MulAut.conj g).toMonoidHom).map f.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, map_mul]
 
 private theorem s15_Three_preBarSub_conj_mem (hV : IsElemAbelian 2 V) (h : Hyp151 D V₀ V L)
     (Xbar : Subgroup (MulAut (Vtil V₀ V hV)))
@@ -391,7 +324,7 @@ private theorem s15_Three_xbar_subgroupOf_iSup (h : Hyp151 D V₀ V L) (hV : IsE
         ((barSub V₀ V hV K₀).subgroupOf (Mbar D.M V₀ V hV)).map
           (MulAut.conj (ψ m)).toMonoidHom := by
     intro m
-    rw [s15_Three_barSub_conj2 hV hMs hK0M m.2,
+    rw [s15_ThreeC_barSub_conj_eq hV hMs hK0M m.2,
       s15_Three_map_conj_subgroupOf (K := barSub V₀ V hV K₀)
         (barSub_mono V₀ V hV hK0M)
         (actTil_mem_barSub V₀ V hV (D.M.inv_mem m.2) (hMs (D.M.inv_mem m.2)))]
@@ -409,11 +342,11 @@ private theorem s15_Three_xbar_subgroupOf_iSup (h : Hyp151 D V₀ V L) (hV : IsE
       intro m
       exact le_iSup₂ (f := fun m (_ : m ∈ D.M) => f m) m.1 m.2
   rw [hXbar]
-  have hsub := @s15_Three_iSup_subgroupOf (MulAut (Vtil V₀ V hV)) _
+  have hsub := @s16h_iSup_subgroupOf (MulAut (Vtil V₀ V hV)) _
     (Mbar D.M V₀ V hV) {m // m ∈ D.M} (fun m : {m // m ∈ D.M} => f m.1)
     (fun m => by
       show f m.1 ≤ Mbar D.M V₀ V hV
-      exact barSub_mono V₀ V hV (s15_Three_conjSubgroup_le hK0M m.2))
+      exact barSub_mono V₀ V hV (WeakClosure81.nineTwoA_conjSubgroup_le_of_le hK0M m.2))
   rw [hsub]
   have hcongr : (⨆ m : {m // m ∈ D.M},
         (barSub V₀ V hV (conjSubgroup K₀ m.1)).subgroupOf (Mbar D.M V₀ V hV)) =
@@ -473,7 +406,7 @@ private theorem s15_Three_barImage11_iSup (h : Hyp151 D V₀ V L) (hV : IsElemAb
     rw [Subgroup.subgroupOf_self] at hh
     exact hh
   have hLbar_comp : CFSG.Open.IsComponentOf Lbar ⊤ := by
-    have hh := s15_Three_isComponentOf_map_mulEquiv_apply (e := e.symm) hKsub_comp
+    have hh := WeakClosure81.fourFive_isComponentOf_map (e := e.symm) hKsub_comp
     rw [Subgroup.map_top_of_surjective _ e.symm.surjective] at hh
     exact hh
   refine ⟨Lbar, hLbar_comp, ?_⟩
@@ -482,23 +415,23 @@ private theorem s15_Three_barImage11_iSup (h : Hyp151 D V₀ V L) (hV : IsElemAb
   apply le_antisymm
   · apply iSup_le
     intro y
-    have hcomp := s15_Three_map_conj_comp e.symm Ksub (e (e.symm y))
+    have hcomp := conj_map e.symm Ksub (e (e.symm y))
     rw [e.apply_symm_apply y] at hcomp
     have hcomp' : (Lbar.map (MulAut.conj (e.symm y)).toMonoidHom).map e.toMonoidHom =
         Ksub.map (MulAut.conj y).toMonoidHom := by
       rw [hLbardef, hcomp,
-        s15_Three_map_symm_map e (Ksub.map (MulAut.conj y).toMonoidHom)]
+        WeakClosure81.w183finSp44Pair_map_map_symm e (Ksub.map (MulAut.conj y).toMonoidHom)]
     rw [← hcomp']
     exact le_iSup (fun g : F11.MBar11 D.M V₀ V =>
       (Lbar.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom) (e.symm y)
   · apply iSup_le
     intro g
-    have hcomp := s15_Three_map_conj_comp e.symm Ksub (e g)
+    have hcomp := conj_map e.symm Ksub (e g)
     rw [e.symm_apply_apply g] at hcomp
     have hcomp' : (Lbar.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom =
         Ksub.map (MulAut.conj (e g)).toMonoidHom := by
       rw [hLbardef, hcomp,
-        s15_Three_map_symm_map e (Ksub.map (MulAut.conj (e g)).toMonoidHom)]
+        WeakClosure81.w183finSp44Pair_map_map_symm e (Ksub.map (MulAut.conj (e g)).toMonoidHom)]
     rw [hcomp']
     exact le_iSup (fun h : ↥S => Ksub.map (MulAut.conj h).toMonoidHom) (e g)
 

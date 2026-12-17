@@ -3,6 +3,16 @@ module
 public import CFSG.LocalAnalysis.GH72.MaxInvariant
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 public import CFSG.LocalAnalysis.GH72.Sec4M0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -17,30 +27,6 @@ section Basic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isMaxInvIn_ge {p : ℕ} {A H R : Subgroup G} (hRH : R ≤ H) (hR : IsPGroup p R)
-    (hAR : A ≤ normalizer (R : Set G)) : ∃ P, IsMaxInvIn p A H P ∧ R ≤ P := by
-  set 𝓢 : Set (Subgroup G) :=
-    {Q | Q ≤ H ∧ IsPGroup p Q ∧ A ≤ normalizer (Q : Set G) ∧ R ≤ Q} with h𝓢
-  have hne : 𝓢.Nonempty := ⟨R, hRH, hR, hAR, le_rfl⟩
-  obtain ⟨P, ⟨hPH, hPp, hAP, hRP⟩, hmax⟩ :=
-    Set.exists_max_image 𝓢 (fun Q : Subgroup G => Nat.card Q) (Set.toFinite _) hne
-  refine ⟨P, ⟨hPH, hPp, hAP, fun Q hQH hQp hAQ hPQ => ?_⟩, hRP⟩
-  exact (eq_of_le_of_card_ge hPQ (hmax Q ⟨hQH, hQp, hAQ, hRP.trans hPQ⟩)).symm
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {R K : Subgroup G} (hRK : R ≤ K)
-    (hR : IsPGroup p R) : ∃ Q, ABGLocalTools.IsSylowOf p Q K ∧ R ≤ Q := by
-  obtain ⟨T, hT⟩ := (hR.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(T : Subgroup K).map K.subtype, ⟨T, rfl⟩, fun r hr => ⟨⟨r, hRK hr⟩, hT hr, rfl⟩⟩
-
-theorem exists_map_conj_eq_of_isSylowOf {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (h : ABGLocalTools.IsSylowOf p P K) (h' : ABGLocalTools.IsSylowOf p P' K) :
-    ∃ k ∈ K, P.map (MulAut.conj k).toMonoidHom = P' := by
-  obtain ⟨k, hk, hkx⟩ := h.exists_mem_conj h'
-  refine ⟨k, hk, ?_⟩
-  ext x
-  rw [mem_map_conj, hkx]
-
 theorem isSylowOf_of_isMaxInvIn {p : ℕ} (hp : p.Prime) {A H P W : Subgroup G}
     (hA : IsPGroup 2 A) (hP : IsMaxInvIn p A H P) (hPW : P ≤ W) (hWH : W ≤ H)
     (hW : Odd (Nat.card W)) (hAW : A ≤ normalizer (W : Set G)) :
@@ -51,7 +37,7 @@ theorem isSylowOf_of_isMaxInvIn {p : ℕ} (hp : p.Prime) {A H P W : Subgroup G}
   let _action := SignalizerFunctor.Helpers.conjugationAction A W hAW
   obtain ⟨Q, hPQ, hQ⟩ := SignalizerFunctor.Helpers.invariant_sylow_containing 2 p
     Nat.prime_two hp hA hcop (P.subgroupOf W) hPp.comap_subtype
-    (SignalizerFunctor.Helpers.normalized_subgroup_invariant_subgroup A W P hAW hAP)
+    (SignalizerFunctor.Helpers.normalized_subgroupOf_invariant A W P hAW hAP)
   set Q' : Subgroup G := (Q : Subgroup W).map W.subtype with hQ'
   have hPQ' : P ≤ Q' := by
     rw [hQ', ← map_subgroupOf_eq_of_le hPW]
@@ -70,9 +56,9 @@ theorem le_sup_inf_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A L J P
     (hA : IsPGroup 2 A) (hAL : A ≤ L) (hJL : J ≤ normalizer (L : Set G)) (hPJ : P ≤ J)
     (hPp : IsPGroup p P) (hAP : A ≤ normalizer (P : Set G)) :
     P ≤ (P ⊓ L) ⊔ (P ⊓ centralizer (A : Set G)) := by
-  have hN : Odd (Nat.card ↥(P ⊓ L)) := odd_card_of_isPGroup hp hp2 (hPp.to_le inf_le_left)
+  have hN : Odd (Nat.card ↥(P ⊓ L)) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 (hPp.to_le inf_le_left)
   have hAN : A ≤ normalizer ((P ⊓ L : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_inf (hAP ha) (le_normalizer (hAL ha))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAP ha) (le_normalizer (hAL ha))
   intro x hx
   have hx' : ∀ a ∈ A, x⁻¹ * (a * x * a⁻¹) ∈ P ⊓ L := by
     intro a ha
@@ -92,58 +78,6 @@ theorem le_sup_inf_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A L J P
   have e : x = (x * n) * n⁻¹ := by group
   rw [e, sup_comm]
   exact mul_mem_sup hxn (inv_mem hn)
-
-theorem odd_card_of_forall_odd_orderOf {W : Subgroup G} (h : ∀ w ∈ W, Odd (orderOf w)) :
-    Odd (Nat.card W) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := W) 2 h2
-  have := h w w.2
-  rw [Subgroup.orderOf_coe, hw] at this
-  exact absurd this (by decide)
-
-theorem odd_card_sup {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G))
-    (hA : Odd (Nat.card A)) (hN : Odd (Nat.card N)) : Odd (Nat.card ↥(A ⊔ N)) := by
-  refine odd_card_of_forall_odd_orderOf fun x hx => ?_
-  obtain ⟨a, ha, n, hn, rfl⟩ := mem_sup_of_le_normalizer hAN hx
-  have key : ∀ j : ℕ, (a * n) ^ j * (a ^ j)⁻¹ ∈ N := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have e : (a * n) ^ (j + 1) * (a ^ (j + 1))⁻¹ =
-          ((a * n) ^ j * (a ^ j)⁻¹) * (a ^ (j + 1) * n * (a ^ (j + 1))⁻¹) := by
-        rw [pow_succ, pow_succ]
-        group
-      rw [e]
-      exact mul_mem ih ((mem_normalizer_iff.1 (pow_mem (hAN ha) (j + 1)) n).1 hn)
-  have h1 : (a * n) ^ orderOf a ∈ N := by simpa [pow_orderOf_eq_one] using key (orderOf a)
-  have h2 : Odd (orderOf a) := Odd.of_dvd_nat hA (Subgroup.orderOf_dvd_natCard A ha)
-  have h3 : Odd (orderOf ((a * n) ^ orderOf a)) :=
-    Odd.of_dvd_nat hN (Subgroup.orderOf_dvd_natCard N h1)
-  have h4 : orderOf (a * n) ∣ orderOf a * orderOf ((a * n) ^ orderOf a) := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [pow_mul, pow_orderOf_eq_one]
-  exact Odd.of_dvd_nat (h2.mul h3) h4
-
-theorem isSylowOf_sup_of_odd {A N : Subgroup G} (hA : IsPGroup 2 A)
-    (hAN : A ≤ normalizer (N : Set G)) (hN : Odd (Nat.card N)) :
-    ABGLocalTools.IsSylowOf 2 A (A ⊔ N) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hAN1 : A ⊓ N = ⊥ := eq_bot_iff.2 fun x hx =>
-    (mem_bot).2 (eq_one_of_mem_of_mem hA hN (mem_inf.1 hx).1 (mem_inf.1 hx).2)
-  have hcard : Nat.card ↥(A ⊔ N) = Nat.card A * Nat.card N := by
-    rw [sup_comm]
-    rw [CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hAN (by rw [inf_comm]; exact hAN1),
-      mul_comm]
-  refine isSylowOf_of_forall_card_le le_sup_left hA fun R hR hR2 => ?_
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hR2
-  have hdvd : Nat.card R ∣ Nat.card A * Nat.card N := hcard ▸ card_dvd_of_le hR
-  have hcop : Nat.Coprime (Nat.card R) (Nat.card N) := by
-    rw [hk]
-    exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hN)
-  exact Nat.le_of_dvd Nat.card_pos (hcop.dvd_of_dvd_mul_right hdvd)
 
 end Basic
 
@@ -172,20 +106,20 @@ theorem exists_decomp_of_isMaxInvIn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨-, hPp, hAP, hmax⟩ := hP
   have hL₁L₂ : L₁ ≤ centralizer (L₂ : Set X) := le_centralizer_iff.1 hLc
   have hJL : J ≤ normalizer ((L₁ ⊔ L₂ : Subgroup X) : Set X) := fun j hj =>
-    mem_normalizer_sup (hJL₁ hj) (hJL₂ hj)
+    mem_normalizer_sup_of_mem (hJL₁ hj) (hJL₂ hj)
   have hAL : A ≤ L₁ ⊔ L₂ := sup_le_sup hV₁L hV₂L
   have hdec := le_sup_inf_centralizer hp hp2 hV hAL hJL hPJ hPp hAP
   set R : Subgroup X := P ⊓ (L₁ ⊔ L₂) with hR
   have hRp : IsPGroup p R := hPp.to_le inf_le_left
   have hAR : A ≤ normalizer (R : Set X) := fun a ha =>
-    mem_normalizer_inf (hAP ha) (hJL ((hAL.trans (sup_le hL₁J hL₂J)) ha))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAP ha) (hJL ((hAL.trans (sup_le hL₁J hL₂J)) ha))
   have hRJ : R ≤ J := inf_le_left.trans hPJ
   have hproj : ∀ {M₁ M₂ : Subgroup X}, M₁ ≤ J → M₂ ≤ J → J ≤ normalizer (M₂ : Set X) →
       M₂ ≤ centralizer (M₁ : Set X) → M₁ ⊓ M₂ = ⊥ → IsPGroup p ↥((R ⊔ M₂) ⊓ M₁) := by
     intro M₁ M₂ hM₁J hM₂J hJM₂ hMc hMi y
     obtain ⟨y, hy⟩ := y
     obtain ⟨hy₁, hy₂⟩ := mem_inf.1 hy
-    obtain ⟨r, hr, m, hm, hrm⟩ := mem_sup_of_le_normalizer (hRJ.trans hJM₂) hy₁
+    obtain ⟨r, hr, m, hm, hrm⟩ := gmh_exists_mul_of_mem_sup (hRJ.trans hJM₂) hy₁
     obtain ⟨k, hk⟩ := hRp ⟨r, hr⟩
     have hrk : r ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hcomm : Commute y m⁻¹ := mem_centralizer_iff.1 (hMc (inv_mem hm)) y hy₂
@@ -202,28 +136,28 @@ theorem exists_decomp_of_isMaxInvIn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hV₁A : V₁ ≤ A := le_sup_left
   have hV₂A : V₂ ≤ A := le_sup_right
   have hV₁R₁ : V₁ ≤ normalizer (((R ⊔ L₂) ⊓ L₁ : Subgroup X) : Set X) := fun v hv =>
-    mem_normalizer_inf (mem_normalizer_sup (hAR (hV₁A hv)) (hJL₂ (hL₁J (hV₁L hv))))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_sup_of_mem (hAR (hV₁A hv)) (hJL₂ (hL₁J (hV₁L hv))))
       (le_normalizer (hV₁L hv))
   have hV₂R₂ : V₂ ≤ normalizer (((R ⊔ L₁) ⊓ L₂ : Subgroup X) : Set X) := fun v hv =>
-    mem_normalizer_inf (mem_normalizer_sup (hAR (hV₂A hv)) (hJL₁ (hL₂J (hV₂L hv))))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_sup_of_mem (hAR (hV₂A hv)) (hJL₁ (hL₂J (hV₂L hv))))
       (le_normalizer (hV₂L hv))
   have hRR : R ≤ ((R ⊔ L₂) ⊓ L₁) ⊔ ((R ⊔ L₁) ⊓ L₂) := by
     intro r hr
     obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ :=
-      mem_sup_of_le_normalizer (hL₁L₂.trans (centralizer_le_normalizer _)) (mem_inf.1 hr).2
+      gmh_exists_mul_of_mem_sup (hL₁L₂.trans (centralizer_le_normalizer _)) (mem_inf.1 hr).2
     have h1 : l₁ ∈ (R ⊔ L₂) ⊓ L₁ := by
       refine mem_inf.2 ⟨?_, hl₁⟩
       have e : l₁ = (l₁ * l₂) * l₂⁻¹ := by group
       rw [e]
-      exact mul_mem (mem_sup_left hr) (mem_sup_right (inv_mem hl₂))
+      exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (inv_mem hl₂))
     have h2 : l₂ ∈ (R ⊔ L₁) ⊓ L₂ := by
       refine mem_inf.2 ⟨?_, hl₂⟩
       have e : l₂ = l₁⁻¹ * (l₁ * l₂) := by group
       rw [e]
-      exact mul_mem (mem_sup_right (inv_mem hl₁)) (mem_sup_left hr)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hl₁)) (Subgroup.mem_sup_left hr)
     exact mul_mem_sup h1 h2
-  obtain ⟨Q₁, hQ₁, hRQ₁⟩ := exists_isMaxInvIn_ge (inf_le_right : (R ⊔ L₂) ⊓ L₁ ≤ L₁) hR₁p hV₁R₁
-  obtain ⟨Q₂, hQ₂, hRQ₂⟩ := exists_isMaxInvIn_ge (inf_le_right : (R ⊔ L₁) ⊓ L₂ ≤ L₂) hR₂p hV₂R₂
+  obtain ⟨Q₁, hQ₁, hRQ₁⟩ := exists_isMaxInvIn_ge_of_le (inf_le_right : (R ⊔ L₂) ⊓ L₁ ≤ L₁) hR₁p hV₁R₁
+  obtain ⟨Q₂, hQ₂, hRQ₂⟩ := exists_isMaxInvIn_ge_of_le (inf_le_right : (R ⊔ L₁) ⊓ L₂ ≤ L₂) hR₂p hV₂R₂
   have hQ₂Q₁ : Q₂ ≤ centralizer (Q₁ : Set X) :=
     (hQ₂.1.trans hLc).trans (centralizer_le (SetLike.coe_subset_coe.2 hQ₁.1))
   have hQp : IsPGroup p ↥(Q₁ ⊔ Q₂) :=
@@ -231,7 +165,7 @@ theorem exists_decomp_of_isMaxInvIn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hCQ : J ⊓ centralizer (A : Set X) ≤ normalizer ((Q₁ ⊔ Q₂ : Subgroup X) : Set X) := by
     intro g hg
     obtain ⟨hgJ, hgA⟩ := mem_inf.1 hg
-    exact mem_normalizer_sup
+    exact mem_normalizer_sup_of_mem
       (F9₁ Q₁ hQ₁ (mem_inf.2 ⟨hJL₁ hgJ, centralizer_le (SetLike.coe_subset_coe.2 hV₁A) hgA⟩))
       (F9₂ Q₂ hQ₂ (mem_inf.2 ⟨hJL₂ hgJ, centralizer_le (SetLike.coe_subset_coe.2 hV₂A) hgA⟩))
   have hAQ : A ≤ normalizer ((Q₁ ⊔ Q₂ : Subgroup X) : Set X) := by
@@ -239,8 +173,8 @@ theorem exists_decomp_of_isMaxInvIn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (hV₁L.trans hL₁L₂).trans (centralizer_le (SetLike.coe_subset_coe.2 hQ₂.1))
     have hV₂Q₁ : V₂ ≤ centralizer (Q₁ : Set X) :=
       (hV₂L.trans hLc).trans (centralizer_le (SetLike.coe_subset_coe.2 hQ₁.1))
-    refine sup_le (fun v hv => mem_normalizer_sup (hQ₁.2.2.1 hv)
-      (centralizer_le_normalizer _ (hV₁Q₂ hv))) (fun v hv => mem_normalizer_sup
+    refine sup_le (fun v hv => mem_normalizer_sup_of_mem (hQ₁.2.2.1 hv)
+      (centralizer_le_normalizer _ (hV₁Q₂ hv))) (fun v hv => mem_normalizer_sup_of_mem
       (centralizer_le_normalizer _ (hV₂Q₁ hv)) (hQ₂.2.2.1 hv))
   have hRQ : R ≤ Q₁ ⊔ Q₂ := hRR.trans (sup_le_sup hRQ₁ hRQ₂)
   have hPN : P ≤ normalizer ((Q₁ ⊔ Q₂ : Subgroup X) : Set X) :=
@@ -248,10 +182,10 @@ theorem exists_decomp_of_isMaxInvIn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (le_inf (inf_le_left.trans hPJ) inf_le_right |>.trans hCQ))
   have hQP : Q₁ ⊔ Q₂ ≤ P := by
     have h := hmax (P ⊔ (Q₁ ⊔ Q₂)) le_top (hPp.to_sup_of_normal_right' hQp hPN)
-      (fun a ha => mem_normalizer_sup (hAP ha) (hAQ ha)) le_sup_left
+      (fun a ha => mem_normalizer_sup_of_mem (hAP ha) (hAQ ha)) le_sup_left
     rw [← h]
     exact le_sup_right
-  obtain ⟨Q₀, hQ₀, hPQ₀⟩ := exists_isSylowOf_ge
+  obtain ⟨Q₀, hQ₀, hPQ₀⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge
     (le_inf (inf_le_left.trans hPJ) inf_le_right : P ⊓ centralizer (A : Set X) ≤
       J ⊓ centralizer (A : Set X)) (hPp.to_le inf_le_left)
   refine ⟨Q₁, Q₂, Q₀, hQ₁, hQ₂, hQ₀, ?_⟩
@@ -260,7 +194,7 @@ theorem exists_decomp_of_isMaxInvIn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (le_centralizer_iff.1 (hQ₀.le.trans inf_le_right)).trans (centralizer_le_normalizer _)
   have hPle : P ≤ (Q₁ ⊔ Q₂) ⊔ Q₀ := hdec.trans (sup_le_sup hRQ hPQ₀)
   exact hmax _ le_top (hQp.to_sup_of_normal_left' hQ₀.isPGroup hQ₀N)
-    (fun a ha => mem_normalizer_sup (hAQ ha) (hAQ₀ ha)) hPle
+    (fun a ha => mem_normalizer_sup_of_mem (hAQ ha) (hAQ₀ ha)) hPle
 
 theorem exists_conj_of_factors {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {J L₁ L₂ V₁ V₂ : Subgroup X} (hV₁L : V₁ ≤ L₁) (hV₂L : V₂ ≤ L₂) (hL₁J : L₁ ≤ J)
@@ -287,10 +221,10 @@ theorem exists_conj_of_factors {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨u₁, hu₁, hu₁Q⟩ := F10₁ Q₁ Q₁' hQ₁ hQ₁'
   obtain ⟨u₂, hu₂, hu₂Q⟩ := F10₂ Q₂ Q₂' hQ₂ hQ₂'
   have hL₁L₂ : L₁ ≤ centralizer (L₂ : Set X) := le_centralizer_iff.1 hLc
-  have hu₁A : u₁ ∈ normalizer (A : Set X) := mem_normalizer_sup (mem_inf.1 hu₁).2
+  have hu₁A : u₁ ∈ normalizer (A : Set X) := mem_normalizer_sup_of_mem (mem_inf.1 hu₁).2
     (centralizer_le_normalizer _ (centralizer_le (SetLike.coe_subset_coe.2 hV₂L)
       (hL₁L₂ (mem_inf.1 hu₁).1)))
-  have hu₂A : u₂ ∈ normalizer (A : Set X) := mem_normalizer_sup
+  have hu₂A : u₂ ∈ normalizer (A : Set X) := mem_normalizer_sup_of_mem
     (centralizer_le_normalizer _ (centralizer_le (SetLike.coe_subset_coe.2 hV₁L)
       (hLc (mem_inf.1 hu₂).1))) (mem_inf.1 hu₂).2
   set u := u₁ * u₂ with hu
@@ -298,30 +232,30 @@ theorem exists_conj_of_factors {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have huA : u ∈ normalizer (A : Set X) := mul_mem hu₁A hu₂A
   have hcen : ∀ {g : X} {Q : Subgroup X}, g ∈ centralizer (Q : Set X) →
       Q.map (MulAut.conj g).toMonoidHom = Q := fun hg =>
-    mem_normalizer_iff_map_conj_eq'.1 (centralizer_le_normalizer _ hg)
+    mem_normalizer_iff_map.1 (centralizer_le_normalizer _ hg)
   have hQu : (Q₁ ⊔ Q₂).map (MulAut.conj u).toMonoidHom = Q₁' ⊔ Q₂' := by
-    rw [hu, ← map_conj_map_conj, Subgroup.map_sup, Subgroup.map_sup,
+    rw [hu, ← Subgroup.map_conj_map_conj, Subgroup.map_sup, Subgroup.map_sup,
       hcen (centralizer_le (SetLike.coe_subset_coe.2 hQ₁.1) (hLc (mem_inf.1 hu₂).1)), hu₂Q,
       hu₁Q, hcen (centralizer_le (SetLike.coe_subset_coe.2 hQ₂'.1)
         (hL₁L₂ (mem_inf.1 hu₁).1))]
   have hCu : (J ⊓ centralizer (A : Set X)).map (MulAut.conj u).toMonoidHom =
       J ⊓ centralizer (A : Set X) :=
-    mem_normalizer_iff_map_conj_eq'.1 (mem_normalizer_inf (le_normalizer huJ)
-      (mem_normalizer_centralizer huA))
+    mem_normalizer_iff_map.1 (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer huJ)
+      (mem_normalizer_centralizer_of_mem huA))
   have hQ₀u : ABGLocalTools.IsSylowOf p (Q₀.map (MulAut.conj u).toMonoidHom)
       (J ⊓ centralizer (A : Set X)) := by
     have h := isSylowOf_map_hom hQ₀ (MulAut.conj u).toMonoidHom
     rwa [hCu] at h
-  obtain ⟨v, hv, hvQ⟩ := exists_map_conj_eq_of_isSylowOf hQ₀u hQ₀'
+  obtain ⟨v, hv, hvQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.ElevenNine.exists_conj_map_eq_of_isSylowOf hQ₀u hQ₀'
   obtain ⟨hvJ, hvA⟩ := mem_inf.1 hv
   have hvQ' : (Q₁' ⊔ Q₂').map (MulAut.conj v).toMonoidHom = Q₁' ⊔ Q₂' := by
     rw [Subgroup.map_sup,
-      mem_normalizer_iff_map_conj_eq'.1 (F9₁ Q₁' hQ₁' (mem_inf.2 ⟨hJL₁ hvJ,
+      mem_normalizer_iff_map.1 (F9₁ Q₁' hQ₁' (mem_inf.2 ⟨hJL₁ hvJ,
         centralizer_le (SetLike.coe_subset_coe.2 (le_sup_left : V₁ ≤ A)) hvA⟩)),
-      mem_normalizer_iff_map_conj_eq'.1 (F9₂ Q₂' hQ₂' (mem_inf.2 ⟨hJL₂ hvJ,
+      mem_normalizer_iff_map.1 (F9₂ Q₂' hQ₂' (mem_inf.2 ⟨hJL₂ hvJ,
         centralizer_le (SetLike.coe_subset_coe.2 (le_sup_right : V₂ ≤ A)) hvA⟩))]
   refine ⟨v * u, mem_inf.2 ⟨mul_mem hvJ huJ, mul_mem (centralizer_le_normalizer _ hvA) huA⟩, ?_⟩
-  rw [← map_conj_map_conj, ← hP₁, ← hP₂, Subgroup.map_sup, hQu, Subgroup.map_sup, hvQ', hvQ]
+  rw [← Subgroup.map_conj_map_conj, ← hP₁, ← hP₂, Subgroup.map_sup, hQu, Subgroup.map_sup, hvQ', hvQ]
 
 end Factors
 
@@ -336,7 +270,7 @@ theorem bar_map_conj {C P : Subgroup G} {g : G} (hg : g ∈ C) :
   ext y
   constructor
   · rintro ⟨⟨x, hxC⟩, hx, rfl⟩
-    have hx' : g⁻¹ * x * g ∈ P := mem_map_conj.1 hx
+    have hx' : g⁻¹ * x * g ∈ P := mem_map_conj_iff'.1 hx
     have hC : g⁻¹ * x * g ∈ C := mul_mem (mul_mem (inv_mem hg) hxC) hg
     refine ⟨QuotientGroup.mk' (CFSG.oddCore C) ⟨g⁻¹ * x * g, hC⟩, ⟨⟨_, hC⟩, hx', rfl⟩, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
@@ -346,7 +280,7 @@ theorem bar_map_conj {C P : Subgroup G} {g : G} (hg : g ∈ C) :
     group
   · rintro ⟨_, ⟨⟨x, hxC⟩, hx, rfl⟩, rfl⟩
     have hC : g * x * g⁻¹ ∈ C := mul_mem (mul_mem hg hxC) (inv_mem hg)
-    refine ⟨⟨g * x * g⁻¹, hC⟩, conj_mem_map_conj hx, ?_⟩
+    refine ⟨⟨g * x * g⁻¹, hC⟩, conj_mem_map hx, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
     rfl
 
@@ -365,12 +299,12 @@ theorem isMaxInvIn_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C K A P : Subgr
   have hPW : P ≤ W := fun x hx =>
     mem_inf.2 ⟨hPK hx, memQh (hKC (hPK hx)) (hPQ (mk_mem_bar (hKC (hPK hx)) hx))⟩
   have hWodd : Odd (Nat.card W) := by
-    refine odd_card_of_forall_odd_orderOf fun w hw => ?_
+    refine GH74.Generic.S45.odd_card_of_forall_odd_orderOf fun w hw => ?_
     obtain ⟨hwK, ⟨⟨w', hw'C⟩, hw'Q, hw'⟩⟩ := mem_inf.1 hw
     have hwC : w ∈ C := hKC hwK
     have e : (⟨w', hw'C⟩ : C) = ⟨w, hwC⟩ := Subtype.ext hw'
     rw [e] at hw'Q
-    have hq : Odd (orderOf (π ⟨w, hwC⟩)) := Odd.of_dvd_nat (odd_card_of_isPGroup hp hp2 hQp)
+    have hq : Odd (orderOf (π ⟨w, hwC⟩)) := Odd.of_dvd_nat (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hQp)
       (Subgroup.orderOf_dvd_natCard Q hw'Q)
     set m := orderOf (π ⟨w, hwC⟩)
     have h1 : w ^ m ∈ O C := by
@@ -398,10 +332,10 @@ theorem isMaxInvIn_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C K A P : Subgr
         rfl
       rw [e]
       exact h
-    exact fun a ha => mem_normalizer_of_conj_mem (key a ha) (fun x hx => by
+    exact fun a ha => mem_normalizer_of_both (key a ha) (fun x hx => by
       simpa using key a⁻¹ (inv_mem ha) x hx)
   have hAW : A ≤ normalizer (W : Set G) := fun a ha =>
-    mem_normalizer_inf (le_normalizer (hAK ha)) (hAQh ha)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hAK ha)) (hAQh ha)
   have hPsyl := isSylowOf_of_isMaxInvIn hp hA hP' hPW inf_le_left hWodd hAW
   have hWQ : bar C W = Q := by
     apply le_antisymm
@@ -438,7 +372,7 @@ theorem exists_conj_of_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C K A P₁ 
   set N : Subgroup G := K ⊓ O C with hN
   have hNodd : Odd (Nat.card N) := odd_card_of_le inf_le_right (card_O_odd C)
   have hKN : K ≤ normalizer (N : Set G) := fun x hx =>
-    mem_normalizer_inf (le_normalizer hx) (le_normalizer_O C (hKC hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx) (G4c.le_normalizer_O C (hKC hx))
   have hAN : A ≤ normalizer (N : Set G) := hAK.trans hKN
   have hAk : A.map (MulAut.conj k).toMonoidHom ≤ A ⊔ N := by
     rintro _ ⟨a, ha, rfl⟩
@@ -461,24 +395,24 @@ theorem exists_conj_of_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C K A P₁ 
     rw [e]
     exact mul_mem_sup ha' hNmem
   have hNk : N.map (MulAut.conj k).toMonoidHom = N :=
-    mem_normalizer_iff_map_conj_eq'.1 (hKN hkK)
+    mem_normalizer_iff_map.1 (hKN hkK)
   have hANk : (A ⊔ N).map (MulAut.conj k).toMonoidHom = A ⊔ N := by
     refine eq_of_le_of_card_ge ?_ ?_
     · rw [Subgroup.map_sup, hNk]
       exact sup_le hAk le_sup_right
     · rw [card_map_of_injective (MulAut.conj k).injective]
-  have hAsyl := isSylowOf_sup_of_odd hA hAN hNodd
+  have hAsyl := GH74.GLS.C3.Layer1.Bk.isSylowOf_two_sup_of_odd hA hAN hNodd
   have hAksyl : ABGLocalTools.IsSylowOf 2 (A.map (MulAut.conj k).toMonoidHom) (A ⊔ N) := by
     have h := isSylowOf_map_hom hAsyl (MulAut.conj k).toMonoidHom
     rwa [hANk] at h
-  obtain ⟨c, hc, hcA⟩ := exists_map_conj_eq_of_isSylowOf hAsyl hAksyl
+  obtain ⟨c, hc, hcA⟩ := LocalAnalysis.UniquenessCase.PartTwo.ElevenNine.exists_conj_map_eq_of_isSylowOf hAsyl hAksyl
   have hcK : c ∈ K := (sup_le hAK inf_le_left) hc
   set k' := c⁻¹ * k with hk'
   have hk'K : k' ∈ K := mul_mem (inv_mem hcK) hkK
   have hk'A : k' ∈ normalizer (A : Set G) := by
-    rw [mem_normalizer_iff_map_conj_eq', hk', ← map_conj_map_conj, ← hcA, map_conj_map_conj,
-      inv_mul_cancel, map_conj_one]
-  obtain ⟨a, ha, n, hn, rfl⟩ := mem_sup_of_le_normalizer hAN hc
+    rw [mem_normalizer_iff_map, hk', ← Subgroup.map_conj_map_conj, ← hcA, Subgroup.map_conj_map_conj,
+      inv_mul_cancel, map_conj_one']
+  obtain ⟨a, ha, n, hn, rfl⟩ := gmh_exists_mul_of_mem_sup hAN hc
   have hP₁' : bar C (P₁.map (MulAut.conj k').toMonoidHom) = bar C P₂ := by
     have hk'C : k' ∈ C := hKC hk'K
     have haC : a ∈ C := hKC (hAK ha)
@@ -492,14 +426,14 @@ theorem exists_conj_of_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C K A P₁ 
         simp only [hk', Subgroup.coe_mul, InvMemClass.coe_inv]
         group
       rw [e, map_mul, map_mul, map_inv, map_inv, hn1, inv_one, one_mul]
-    rw [bar_map_conj hk'C, he, ← map_conj_map_conj, hyP]
-    exact mem_normalizer_iff_map_conj_eq'.1
+    rw [bar_map_conj hk'C, he, ← Subgroup.map_conj_map_conj, hyP]
+    exact mem_normalizer_iff_map.1
       (inv_mem (bar_le_normalizer_bar h₂.2.2.1 (mk_mem_bar haC ha)))
   set P₁' := P₁.map (MulAut.conj k').toMonoidHom with hP₁'def
   have hP₁'max : IsMaxInvIn p A K P₁' := by
     have h := IsMaxInvIn.map h₁ (MulAut.conj k')
-    rwa [mem_normalizer_iff_map_conj_eq'.1 hk'A,
-      mem_normalizer_iff_map_conj_eq'.1 (le_normalizer hk'K)] at h
+    rwa [mem_normalizer_iff_map.1 hk'A,
+      mem_normalizer_iff_map.1 (le_normalizer hk'K)] at h
   have hP₁'W : P₁' ≤ P₂ ⊔ N := by
     intro x hx
     have hxK : x ∈ K := hP₁'max.1 hx
@@ -514,9 +448,9 @@ theorem exists_conj_of_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C K A P₁ 
     exact mul_mem_sup hx₂' hNmem
   have hWK : P₂ ⊔ N ≤ K := sup_le h₂.1 inf_le_left
   have hWodd : Odd (Nat.card ↥(P₂ ⊔ N)) :=
-    odd_card_sup (h₂.1.trans hKN) (odd_card_of_isPGroup hp hp2 h₂.2.1) hNodd
+    odd_card_sup_of_le_normalizer (h₂.1.trans hKN) (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 h₂.2.1) hNodd
   have hAW : A ≤ normalizer ((P₂ ⊔ N : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_sup (h₂.2.2.1 ha) (hAN ha)
+    mem_normalizer_sup_of_mem (h₂.2.2.1 ha) (hAN ha)
   have hs₁ := isSylowOf_of_isMaxInvIn hp hA hP₁'max hP₁'W hWK hWodd hAW
   have hs₂ := isSylowOf_of_isMaxInvIn hp hA h₂ le_sup_left hWK hWodd hAW
   obtain ⟨c', hc', hc'P⟩ := ABGTheoremB.exists_conj_eq_of_isSylowOf_normalized_of_coprime
@@ -525,7 +459,7 @@ theorem exists_conj_of_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C K A P₁ 
   obtain ⟨hc'W, hc'A⟩ := mem_inf.1 hc'
   refine ⟨c' * k', mem_inf.2 ⟨mul_mem (hWK hc'W) hk'K,
     mul_mem (centralizer_le_normalizer _ hc'A) hk'A⟩, ?_⟩
-  rw [← map_conj_map_conj, ← hP₁'def, hc'P]
+  rw [← Subgroup.map_conj_map_conj, ← hP₁'def, hc'P]
 
 end Bar
 

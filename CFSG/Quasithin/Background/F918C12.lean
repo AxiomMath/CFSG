@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918P2
 public import CFSG.Quasithin.Vol2.Ch11SecA11Cases2
 public import CFSG.Quasithin.Vol2.Ch10SecAModels
 public import CFSG.RankThree.ThinCatalog.FiveModels
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Open
 section Realizes
 
 variable {V : Type*} [CommGroup V]
-
-theorem realizesVia_injective_of_faithful {D : FFModel} (hD : D.Faithful) {H : Subgroup (MulAut V)}
-    {U Z : Subgroup V} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) : Function.Injective π :=
-  CFSG.Quasithin.FFModel.RealizesVia.injective_of_faithful_on hD h
-
-theorem card_eq_of_realizesVia_faithful_sec {D : FFModel} (hD : D.Faithful) {H : Subgroup (MulAut V)}
-    {U Z : Subgroup V} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) :
-    Nat.card ↥H = Nat.card D.Gam :=
-  (Nat.card_congr (Equiv.ofBijective π ⟨realizesVia_injective_of_faithful hD h, h.1⟩)).symm
 
 theorem card_dvd_of_realizesVia {D : FFModel} {H : Subgroup (MulAut V)} {U Z : Subgroup V}
     {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) : Nat.card ↥H ∣ Nat.card D.Gam := by
@@ -99,7 +91,7 @@ theorem not_binaryNaturalSz_l32 {L : Subgroup (MulAut W)}
   have h3 : 3 ∣ Nat.card (CFSG.Blueprint.suzukiGroup a K) := by
     rw [hcard] at hdvd
     exact (show 3 ∣ 168 by norm_num).trans hdvd
-  exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel (p := 2) (f := f)
+  exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card (p := 2) (f := f)
     ⟨rfl, a, ha, K, hK, hKf, hf, hc, ⟨MulEquiv.refl _⟩⟩ h3
 
 theorem not_alternatingNatural_five_l32 {L : Subgroup (MulAut W)} {U Z : Subgroup W}
@@ -128,3 +120,18 @@ theorem modFiveA_l32 {Mp L : Subgroup (MulAut W)} {V : Subgroup W}
 end ModFiveAL32
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V]
+
+public theorem three_dvd_card_of_binaryNaturalSL_two {L : Subgroup (MulAut V)} {U Z : Subgroup V}
+    {a : ℕ} (h : BinaryNaturalSL L U Z 2 a) : 3 ∣ Nat.card ↥L := by
+  obtain ⟨K, _, _, hK, π, hπ⟩ := h
+  rw [card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ]
+  exact Vol2.Ch10.SecC.C10KH.three_dvd_card_statedSL_two hK
+
+end CFSG.Quasithin.H13

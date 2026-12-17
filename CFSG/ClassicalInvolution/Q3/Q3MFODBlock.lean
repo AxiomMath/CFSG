@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3NMBlocks
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Aut
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Center
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Split
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -130,7 +131,7 @@ theorem glLin_inj {ι : Type} [Fintype ι] [DecidableEq ι] {M N : GL ι F}
     (h : glLin M = glLin N) : (M : Matrix ι ι F) = (N : Matrix ι ι F) := by
   have : Matrix.toLin' (M : Matrix ι ι F) = Matrix.toLin' (N : Matrix ι ι F) :=
     LinearMap.ext fun v => by
-      simpa [glLin_apply, Matrix.toLin'_apply] using LinearEquiv.congr_fun h v
+      simpa [glLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using LinearEquiv.congr_fun h v
   exact Matrix.toLin'.injective this
 
 theorem blockGL_mul (A B : GL (Fin 4) F) : blockGL (A * B) = blockGL A * blockGL B :=
@@ -204,7 +205,7 @@ theorem exists_blockGL_of_comm (h2 : (2 : F) ≠ 0)
   have hMD : M * diagonal (dsign F) = diagonal (dsign F) * M := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hD, hMv]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hD, hMv]
     exact LinearEquiv.congr_fun hc v
   rw [← fromBlocks_toBlocks M, diagonal_dsign, fromBlocks_multiply, fromBlocks_multiply,
     fromBlocks_inj] at hMD
@@ -269,7 +270,7 @@ theorem blockGL_scalar_sq (hF : Nat.card F = 3) {B : GL (Fin 4) F} {c : F}
     have := congr_fun (congr_fun h1 0) 0
     simp at this
   have hcc : c * c = 1 := by
-    rcases cases_of_card_three hF c with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF c with h | h | h
     · exact absurd h hc0
     · rw [h, one_mul]
     · rw [h]; ring

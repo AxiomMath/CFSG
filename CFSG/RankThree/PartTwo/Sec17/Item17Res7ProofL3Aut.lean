@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -96,7 +98,7 @@ theorem ks17L3AutCent : KS17L3AutCent := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h9 : (Nat.card X).factorization 3 = 2 :=
     Sec13.Item138Proof.factorization_card_three_eq_two le_rfl hiso (by simp; omega)
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model le_rfl hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi le_rfl hiso
   have := hK.finite
   have : Finite (Matrix.ProjGenLinGroup (Fin 3) K) := by
     unfold Matrix.ProjGenLinGroup
@@ -107,7 +109,7 @@ theorem ks17L3AutCent : KS17L3AutCent := by
   obtain ⟨dM, cM, hdM, hcM, hdc, hdo, hco, hcd⟩ := Sec19.Step1915WProof.exists_heisPair hK hq hτ hτ1
   set E := Subgroup.zpowers dM ⊔ Subgroup.zpowers cM with hE
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   set S₀ := Sylow.ofCard E (by rw [hE9, h9M]; norm_num) with hS₀

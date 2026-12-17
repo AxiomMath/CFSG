@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocTransport
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Red
 public import CFSG.Quasithin.EmptyFaithful.ModHJ4Odd
 public import CFSG.Quasithin.Background.A312SporGen
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -63,7 +64,7 @@ theorem a312Case_of_cases (hO : J4OvergroupLocal) (hHj : J4Case Hj)
     {B : Subgroup J} (hB : B ∈ lFamily P0) (hBtop : B ≠ ⊤) : A312Case B ⊤ := by
   have hF : J4Facts := j4Facts
   have hYtop := sup_ne_top hq hB hBtop
-  have hns := A312S.not_isSolvable_sup hB
+  have hns := A312Ru.not_isSolvable_join hB
   have hshape : J4Shape ↥B := by
     rcases hO _ le_sup_right hYtop hns with h | h | h
     · exact hHj B hB h

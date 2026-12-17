@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28Proof
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -118,7 +119,7 @@ theorem sup_eq (h : FData F U x) {t : Y} (ht : t ∈ F) (htU : t ∉ U) : U ⊔ 
     intro h9'
     have : U = U ⊔ zpowers t :=
       Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [h9', h.U_card])
-    exact htU (this ▸ mem_sup_right (mem_zpowers t))
+    exact htU (this ▸ Subgroup.mem_sup_right (mem_zpowers t))
   have hc : Nat.card (U ⊔ zpowers t : Subgroup Y) = 3 ^ 3 := by
     obtain ⟨i, hi, hc⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h27
     rw [hc] at h9 hne ⊢

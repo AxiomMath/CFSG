@@ -8,30 +8,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine
 
 open Equiv Subgroup
 
-theorem cycleType_eq_of_sq_eq_one {g : alternatingGroup (Fin 9)} (hg : g ^ 2 = 1) (hg1 : g ≠ 1) :
-    (g : Perm (Fin 9)).cycleType = {2, 2} ∨ (g : Perm (Fin 9)).cycleType = {2, 2, 2, 2} := by
-  have h2 : (g : Perm (Fin 9)) ^ 2 = 1 := by
-    rw [← Subgroup.coe_pow, hg, OneMemClass.coe_one]
-  have h1 : (g : Perm (Fin 9)) ≠ 1 := fun h => hg1 (Subtype.ext h)
-  have hsign : Perm.sign (g : Perm (Fin 9)) = 1 := Perm.mem_alternatingGroup.mp g.2
-  obtain ⟨k, hk⟩ : ∃ k, (g : Perm (Fin 9)).cycleType = Multiset.replicate k 2 :=
-    ⟨_, Perm.cycleType_of_pow_prime_eq_one h2⟩
-  have hsum := Perm.sum_cycleType_le (g : Perm (Fin 9))
-  rw [hk, Multiset.sum_replicate, smul_eq_mul, Fintype.card_fin] at hsum
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact h1 (Perm.cycleType_eq_zero.mp hk)
-  rw [Perm.sign_of_cycleType, hk, Multiset.sum_replicate, Multiset.card_replicate,
-    smul_eq_mul] at hsign
-  have hk4 : k ≤ 4 := by omega
-  have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk0
-  rw [hk]
-  interval_cases k
-  · exact absurd hsign (by decide)
-  · exact Or.inl rfl
-  · exact absurd hsign (by decide)
-  · exact Or.inr rfl
-
 private theorem aNineSylowWordPerm_commute : ∀ v : Fin 64,
     aNineSylowWordPerm v * (aNineSylowGenA : Perm (Fin 9)) =
         (aNineSylowGenA : Perm (Fin 9)) * aNineSylowWordPerm v →
@@ -79,7 +55,7 @@ theorem cycleType_eq_of_orderOf_eq_two (e : J ⧸ center J ≃* alternatingGroup
     exact absurd hx (by norm_num)
   have hp1 : proj e x ≠ 1 := fun h =>
     (hJ.mem_center_iff.mp ((proj_eq_one_iff e).mp h)).elim hx1 hxz
-  rcases cycleType_eq_of_sq_eq_one (by rw [← map_pow, hx2, map_one]) hp1 with h | h
+  rcases Sporadic.Th.Recog.FibreData.cycleType_eq_two_two_or_two_two_two_two (by rw [← map_pow, hx2, map_one]) hp1 with h | h
   · exact absurd (hx2.symm.trans (hJ.sq_eq_zbar_of_cycleType_two_two e h))
       (Ne.symm hJ.zbar_ne_one)
   · exact h

@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528SMain
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528URows
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528UTr
 public import CFSG.Quasithin.H13.U4ParExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
 
 public section
 
@@ -30,30 +36,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem normalizer_le_normalizer_centerOf_self (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (centerOf X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro z
-  simp only [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨hzX, hzc⟩
-    refine ⟨(hg z).mp hzX, fun y hy => ?_⟩
-    have hy' : g⁻¹ * y * g ∈ X := by
-      refine (hg (g⁻¹ * y * g)).mpr ?_
-      rw [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-      exact hy
-    have h1 := hzc _ hy'
-    calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = g * z * g⁻¹ * y := by group
-  · rintro ⟨hzX, hzc⟩
-    refine ⟨(hg z).mpr hzX, fun y hy => ?_⟩
-    have h1 := hzc _ ((hg y).mp hy)
-    calc y * z = g⁻¹ * ((g * y * g⁻¹) * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h1]
-      _ = z * y := by group
 
 theorem commutator_sup_le_of_pairs {A B N : Subgroup G}
     (hN : A ⊔ B ≤ Subgroup.normalizer (N : Set G)) (hAA : ∀ a ∈ A, ∀ a' ∈ A, ⁅a, a'⁆ ∈ N)
@@ -97,9 +79,9 @@ theorem commutator_sup_le_of_pairs {A B N : Subgroup G}
 theorem mem_or_exists_of_mem_sup_zpowers {Q : Subgroup G} {t : G}
     (htN : t ∈ Subgroup.normalizer (Q : Set G)) (ht2 : t ^ 2 = 1) {x : G}
     (hx : x ∈ Q ⊔ Subgroup.zpowers t) : x ∈ Q ∨ ∃ q ∈ Q, x = t * q := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_normalizes
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_prod
     ((Subgroup.zpowers_le).mpr htN) (by rwa [sup_comm] at hx)
-  rcases eq_one_or_eq_of_mem_zpowers ht2 ha with rfl | rfl
+  rcases mem_zpowers_of_sq ht2 ha with rfl | rfl
   · left
     rw [one_mul]
     exact hb
@@ -117,16 +99,16 @@ theorem commutator_sup_zpowers_eq {Q : Subgroup G} {t : G}
     refine commutator_sup_le_of_pairs (sup_le hQZ ((Subgroup.zpowers_le).mpr htZ))
       (fun a ha a' ha' => hQQ ▸ Subgroup.commutator_mem_commutator ha ha') ?_ ?_
     · intro a ha b hb
-      rcases eq_one_or_eq_of_mem_zpowers ht2 hb with rfl | rfl
+      rcases mem_zpowers_of_sq ht2 hb with rfl | rfl
       · rw [commutatorElement_one_right]
         exact one_mem _
       · rw [← commutatorElement_inv]
         exact inv_mem (htQ a ha)
     · intro b hb b' hb'
-      rcases eq_one_or_eq_of_mem_zpowers ht2 hb with rfl | rfl
+      rcases mem_zpowers_of_sq ht2 hb with rfl | rfl
       · rw [commutatorElement_one_left]
         exact one_mem _
-      · rcases eq_one_or_eq_of_mem_zpowers ht2 hb' with rfl | rfl
+      · rcases mem_zpowers_of_sq ht2 hb' with rfl | rfl
         · rw [commutatorElement_one_right]
           exact one_mem _
         · rw [commutatorElement_self]
@@ -285,7 +267,7 @@ theorem stmt5_2_8_U4_of
     rw [inf_eq_left.mpr le_sup_left] at h1
     have h2 : Nat.card ↥(Q ⊔ Subgroup.zpowers t) ≤ 2 * Nat.card Q := by
       rw [sup_comm]
-      refine (card_sup_le_mul_of_normalizes ((Subgroup.zpowers_le).mpr htN)).trans ?_
+      refine (v_card_sup_le ((Subgroup.zpowers_le).mpr htN)).trans ?_
       rw [Nat.card_zpowers, ht2]
     have hpos : 0 < Nat.card Q := Nat.card_pos
     by_contra hgt
@@ -353,7 +335,7 @@ theorem stmt5_2_8_U4_of
     have hKhZ : Kh ≤ Subgroup.normalizer (centerOf Q : Set G) := by
       by_cases hnt : ∀ y ∈ Q, t * y * t⁻¹ * y⁻¹ ∈ centerOf Q
       · rw [← commutator_sup_zpowers_eq htN ht2' hQQ hnt]
-        exact le_normalizer_commutator_of hKhR hKhR
+        exact A5.le_normalizer_commutator hKhR hKhR
       · rw [← centerOf_sup_zpowers_eq htN ht2' hQQ htZ hnt]
         exact hKhR.trans (normalizer_le_normalizer_centerOf_self _)
     obtain ⟨x, hxG₂, hx3, hxk⟩ : ∃ x ∈ sec52G2 M H D L₂, orderOf x = 3 ∧
@@ -365,7 +347,7 @@ theorem stmt5_2_8_U4_of
     rw [← hcore] at hxk
     have hR11 : Nat.card (pCoreOf 2 Kh) ≤ 2 ^ 11 := by
       rw [hReq, sup_comm]
-      refine (card_sup_le_mul_of_normalizes ((Subgroup.zpowers_le).mpr htN)).trans ?_
+      refine (v_card_sup_le ((Subgroup.zpowers_le).mpr htN)).trans ?_
       rw [Nat.card_zpowers, ht2, hQcard]
       norm_num
     have hZ4 : Nat.card (centerOf Q) = 4 := hZq.trans (by norm_num)
@@ -506,9 +488,9 @@ theorem stmt5_2_8_U4_of
       fun hN ⟨e'⟩ => (Nat.card_congr e'.toEquiv).trans hN
     have h11 : 11 ∣ Nat.card ↥(modO2Image H' Kh) := by
       rcases hMJ with hX | hX | hX | hX
-      · rw [card_of_isSporadic_M22' hX]
+      · rw [Vol2.Ch10.A312C.card_m22 hX]
         norm_num
-      · rw [card_hatM22 hX]
+      · rw [card_hat_M22 hX]
         norm_num
       · rw [hsp11 (s := .M23) (N := 10200960) CFSG.Sporadic.Schreier.m23_card hX]
         norm_num

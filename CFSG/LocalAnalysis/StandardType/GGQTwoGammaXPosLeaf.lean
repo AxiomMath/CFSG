@@ -16,28 +16,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-private theorem ggQ2xp_g1_stable {G : Type} [Group G] {Bs : Subgroup G} {x : G} (hx : x ∈ Bs)
-    {u : ↥Bs} (hu : Subgroup.zpowers (u : G) = Subgroup.zpowers x) {φ : MulAut ↥Bs}
-    (hφu : φ u ∈ Subgroup.zpowers u) :
-    φ ⟨x, hx⟩ ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  obtain ⟨r, hr⟩ := Subgroup.mem_zpowers_iff.mp hφu
-  have hxmem : x ∈ Subgroup.zpowers (u : G) := by
-    rw [hu]
-    exact Subgroup.mem_zpowers x
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxmem
-  have hux : (⟨x, hx⟩ : ↥Bs) = u ^ k := by
-    apply Subtype.ext
-    rw [Subgroup.coe_zpow, hk]
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨r, ?_⟩
-  calc (⟨x, hx⟩ : ↥Bs) ^ r = (u ^ k) ^ r := by rw [hux]
-    _ = u ^ (k * r) := (zpow_mul u k r).symm
-    _ = u ^ (r * k) := by rw [mul_comm]
-    _ = (u ^ r) ^ k := zpow_mul u r k
-    _ = (φ u) ^ k := by rw [hr]
-    _ = φ (u ^ k) := (map_zpow φ u k).symm
-    _ = φ ⟨x, hx⟩ := by rw [← hux]
-
 theorem ggQ2_finrank_of_not_e6Heart {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {y : G}
     {K : Subgroup G} (hnb : GGNbr 3 B x D J y K) (M : GGQTwoModel 3 Bs x y D L J K)
@@ -144,11 +122,11 @@ theorem ggQ2_gammaX_of_detModel_of_not_e6Heart (hLB : GGLBalanceInput) (hP : GGS
   obtain ⟨hfd, h4, hx0, hdimeq⟩ := ggQ2_finrank_of_not_e6Heart hS hnb M hE6
   have hfix1 := (ggQ2_fixed_lin M).1
   intro φ hφ hφu
-  have hφx : φ ⟨x, M.hx⟩ ∈ Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) := ggQ2xp_g1_stable M.hx hu hφu
+  have hφx : φ ⟨x, M.hx⟩ ∈ Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) := ggQ2xa_x_stable M.hx hu hφu
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer L Bs : Set (MulAut ↥Bs)) :=
     ggQ2_lineStab_normalizes_L hLB hP hH hAJS M.hx hφ hφx
   have hparL : M.parabL {k | k ≠ M.a} = (ggAutomizer L Bs).map (ggLin (p := 3) M.model) := by
-    rw [ggQ2_parabL_eq_map, ← M.automizer_L]
+    rw [ggQ2fd_parabL_eq, ← M.automizer_L]
   let T : M.V ≃ₗ[ZMod 3] M.V := ggLin (p := 3) M.model φ
   have hTnorm : T ∈ Subgroup.normalizer
       (M.parabL {k | k ≠ M.a} : Set (M.V ≃ₗ[ZMod 3] M.V)) := by

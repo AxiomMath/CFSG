@@ -22,35 +22,6 @@ namespace Bal209TwoAux
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_le_card (p : ℕ) [Fact p.Prime] (H : Subgroup G) :
-    CFSG.Open.pRank p H ≤ Nat.card G := by
-  unfold CFSG.Open.pRank
-  apply csSup_le'
-  rintro k ⟨F, -, -, hF⟩
-  have h1 : Nat.card F ≤ Nat.card G := Subgroup.card_le_card_group F
-  have h2 : k < p ^ k := Nat.lt_pow_self (Fact.out : p.Prime).one_lt
-  calc k ≤ p ^ k := h2.le
-    _ = Nat.card F := hF.symm
-    _ ≤ Nat.card G := h1
-
-theorem card_eq_pow_pRank {p : ℕ} (hp : p.Prime) {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) : Nat.card E = p ^ CFSG.Open.pRank p E := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (CFSG.Open.IsElemAbelian.isPGroup hE)
-  have hbound : ∀ k ∈ {k | ∃ F : Subgroup G, F ≤ E ∧ CFSG.Open.IsElemAbelian p F ∧
-      Nat.card F = p ^ k}, k ≤ n := by
-    rintro k ⟨F, hFE, -, hF⟩
-    have h1 : Nat.card F ≤ Nat.card E := Subgroup.card_le_of_le hFE
-    rw [hF, hn] at h1
-    exact (pow_le_pow_iff_right₀ hp.one_lt).1 h1
-  have hpR : CFSG.Open.pRank p E = n := by
-    apply le_antisymm
-    · unfold CFSG.Open.pRank
-      exact csSup_le' hbound
-    · unfold CFSG.Open.pRank
-      exact le_csSup ⟨n, hbound⟩ ⟨E, le_rfl, hE, hn⟩
-  rw [hpR, hn]
-
 theorem le_glaTwoLocalRank_of_elemAb {p : ℕ} (hp : p.Prime) {U E : Subgroup G} (hU : U ≠ ⊥)
     (hUp : IsPGroup 2 U) (hEN : E ≤ Subgroup.normalizer (U : Set G))
     (hE : CFSG.Open.IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
@@ -74,29 +45,6 @@ theorem le_glaTwoLocalRank_of_elemAb {p : ℕ} (hp : p.Prime) {U E : Subgroup G}
     unfold CFSG.Open.twoLocalPrimeRank
     exact le_csSup hbdd2 ⟨Subgroup.normalizer (U : Set G), ⟨U, hU, hUp, rfl⟩, rfl⟩
   exact h1.trans h2
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_centralizer {K U : Subgroup G} (hUK : U ≤ K) {g : G}
-    (hg : g ∈ Subgroup.centralizer (K : Set G)) : g ∈ Subgroup.normalizer (U : Set G) := by
-  have hcomm : ∀ x ∈ K, x * g = g * x := fun x hx => Subgroup.mem_centralizer_iff.1 hg x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : g * h * g⁻¹ = h := by
-      rw [← hcomm h (hUK hh), mul_inv_cancel_right]
-    rw [e]
-    exact hh
-  · intro hh
-    have hu : (g * h * g⁻¹) * g = g * (g * h * g⁻¹) := hcomm _ (hUK hh)
-    have h1 : g⁻¹ * (g * h * g⁻¹) * g = h := by group
-    have h2 : g⁻¹ * (g * h * g⁻¹) * g = g * h * g⁻¹ := by
-      calc g⁻¹ * (g * h * g⁻¹) * g = g⁻¹ * ((g * h * g⁻¹) * g) := mul_assoc _ _ _
-        _ = g⁻¹ * (g * (g * h * g⁻¹)) := by rw [hu]
-        _ = (g⁻¹ * g) * (g * h * g⁻¹) := (mul_assoc _ _ _).symm
-        _ = g * h * g⁻¹ := by rw [inv_mul_cancel, one_mul]
-    rw [← h1, h2]
-    exact hh
 
 def pairHom (C Q : Subgroup G) (hcomm : ∀ c ∈ C, ∀ q ∈ Q, c * q = q * c) :
     (↥C × ↥Q) →* G where
@@ -153,18 +101,6 @@ theorem exists_elemAb_normalizer {p : ℕ} [Fact p.Prime] {C Q U : Subgroup G}
     have hz : z ^ p = 1 := Prod.ext (by simpa using hz1) (by simpa using hz2)
     rw [hz, map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
-
-omit [Finite G] in
-theorem not_isCyclic_of_card {p : ℕ} (hp : p.Prime) {A : Subgroup G}
-    (hA : CFSG.Open.IsElemAbelian p A) (hcard : p ^ 2 ≤ Nat.card A) : ¬ IsCyclic ↥A := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have hord : orderOf g = Nat.card A := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := Subtype.ext (by simpa using hA.2 (g : G) g.2)
-  have hle : orderOf g ≤ p := Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hgp)
-  have h2 := hp.two_le
-  rw [hord] at hle
-  nlinarith
 
 end Bal209TwoAux
 

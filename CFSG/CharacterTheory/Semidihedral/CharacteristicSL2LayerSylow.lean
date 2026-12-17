@@ -35,7 +35,7 @@ theorem twoRank_le_one_of_unique_involution [Finite H]
   change Nat.card E ≤ 2 at hle
   rw [hcard] at hle
   by_contra hn
-  have hlarge : 2 ^ 2 ≤ 2 ^ rank := pow_le_pow_right' (by omega) (by omega)
+  have hlarge : 2 ^ 2 ≤ 2 ^ rank := pow_le_pow_right (by omega) (by omega)
   norm_num at hlarge
   omega
 
@@ -189,7 +189,7 @@ theorem original_layer_field_card_and_two_part [Finite H]
     rw [h, mul_zero] at hcard
     exact Nat.card_pos.ne' hcard
   have hfactor : (Nat.card F ^ 2 - 1).factorization 2 = k := by
-    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' hnonzero, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' hnonzero, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, zero_add] at hLtwo
     exact hLtwo
   exact ⟨hcard, hfactor, by rw [hfactor]⟩

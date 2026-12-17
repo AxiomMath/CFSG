@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Data.Nat.Prime.Int
+import CFSG.Mathlib.Algebra.Group.Int.Defs
 
 public section
 
@@ -65,27 +66,6 @@ theorem mem_zpowers_of_pow_three_eq_one {Q : Subgroup G} [Finite Q] (hQ : IsCycl
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 (hle (mem_zpowers _))
   exact mem_zpowers_iff.2 ⟨k, by simpa using congrArg Subtype.val hk⟩
 
-theorem three_pow_dvd_three_mul_sub_one {b : ℕ} {m : ℤ} (h : (3 : ℤ) ^ b ∣ m ^ 3 - 1) :
-    (3 : ℤ) ^ b ∣ 3 * (m - 1) := by
-  rcases Nat.eq_zero_or_pos b with rfl | hb
-  · simp
-  have h3 : (3 : ℤ) ∣ m - 1 := by
-    have h1 : (3 : ℤ) ∣ m ^ 3 - 1 := (dvd_pow_self 3 hb.ne').trans h
-    have h2 : (3 : ℤ) ∣ (m - 1) ^ 3 := by
-      have e : (m - 1) ^ 3 = (m ^ 3 - 1) - 3 * (m * (m - 1)) := by ring
-      rw [e]
-      exact dvd_sub h1 (dvd_mul_right 3 _)
-    exact Int.prime_three.dvd_of_dvd_pow h2
-  obtain ⟨t, ht⟩ := h3
-  have hco : IsCoprime ((3 : ℤ) ^ b) (1 + 3 * (t + t ^ 2)) :=
-    IsCoprime.pow_left ⟨-(t + t ^ 2), 1, by ring⟩
-  have e : m ^ 3 - 1 = 3 * (m - 1) * (1 + 3 * (t + t ^ 2)) := by
-    have hm : m = 1 + 3 * t := by omega
-    subst hm
-    ring
-  rw [e] at h
-  exact hco.dvd_of_dvd_mul_right h
-
 theorem commutator_pow_three_of_isCyclic {Q : Subgroup G} (hQ : IsCyclic Q)
     (hQp : IsPGroup 3 Q) {y : G} (hyQ : y ∈ normalizer (Q : Set G)) (hy3 : y ^ 3 = 1)
     {c : G} (hc : c ∈ Q) : ⁅y, c⁆ ^ 3 = 1 := by
@@ -140,22 +120,6 @@ theorem isPGroup_zpowers_of_pow_eq_one {p n : ℕ} {g : G} (hg : g ^ p ^ n = 1) 
   refine ⟨n, Subtype.ext ?_⟩
   change (g ^ k) ^ p ^ n = 1
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
-theorem pow_three_eq_one_of_mem_zpowers {z u : G} (hz : z ^ 3 = 1) (hu : u ∈ zpowers z) :
-    u ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hu
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]
-
-theorem mem_normalizer_of_pow_three {A : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
-    (h : ∀ a ∈ A, x * a * x⁻¹ ∈ A) : x ∈ normalizer (A : Set G) := by
-  refine mem_normalizer_iff.2 fun a => ⟨h a, fun ha => ?_⟩
-  have e : a = x * (x * (x * a * x⁻¹) * x⁻¹) * x⁻¹ := by
-    have : x * (x * (x * a * x⁻¹) * x⁻¹) * x⁻¹ = x ^ 3 * a * (x ^ 3)⁻¹ := by
-      simp only [pow_succ, pow_zero, one_mul, mul_inv_rev, mul_assoc]
-    rw [this, hx3]
-    group
-  rw [e]
-  exact h _ (h _ ha)
 
 theorem zpowers_eq_of_forall_pow_three_ne {Q : Subgroup G} [Finite Q] (hQ : IsCyclic Q)
     (hQp : IsPGroup 3 Q) {c : G} (hc : c ∈ Q) (hnc : ∀ q ∈ Q, q ^ 3 ≠ c) : zpowers c = Q := by

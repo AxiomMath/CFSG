@@ -6,6 +6,8 @@ import CFSG.RankThree.GF2n.Stroth78.Sec2Conj
 public import CFSG.RankThree.GF2n.Tim79a34Natural
 public import CFSG.RankThree.GF2n.Tim79aSpPair
 import CFSG.RankThree.GF2n.Tim79a34Lemma13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,7 +39,7 @@ theorem qpCfg_centralizer_le {M V Q P H : Subgroup G} {n : ℕ}
     Subgroup.mem_centralizer_iff.mp hg r (Set.mem_singleton r)
   by_cases hW : r ∈ wOf V H
   · have hreq : r = cfg.aG :=
-      l13_eq_of_natCard_two hVW (Subgroup.mem_inf.mpr ⟨hrV, hW⟩)
+      eq_of_card_two hVW (Subgroup.mem_inf.mpr ⟨hrV, hW⟩)
         (Subgroup.mem_inf.mpr ⟨haV, haW⟩) hr haG1
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
@@ -136,7 +138,7 @@ theorem qpCfg_exists_conj {M V Q P H : Subgroup G} {n : ℕ}
       fun h => hw₀ (hinj w₁ 0 (h.trans h0.symm))
     have ha1 : cfg.aG ≠ 1 := fun h => cfg.ne (hinj a 0 (h.trans h0.symm))
     have hVW : Nat.card ↥(V ⊓ wOf V H) = 2 := hH.module.trans hH.q_two
-    have heq := l13_eq_of_natCard_two hVW
+    have heq := eq_of_card_two hVW
       (Subgroup.mem_inf.mpr ⟨huV, (Additive.toMul (ψ w₁)).2⟩)
       (Subgroup.mem_inf.mpr ⟨qpCfg_aG_mem_V cfg, (Additive.toMul (ψ a)).2⟩) hu1 ha1
     exact hw₁a (hinj w₁ a heq)

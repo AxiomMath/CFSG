@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeDefs
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5LayerMain
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimOne
 import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5ClassPg
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,29 +15,6 @@ open CFSG.Open CFSG.Assembly CFSG.StandardType CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.RankThree.PartOne.KCUnitaryModel CFSG.StandardType.Line63.H5
 open CFSG.StandardType.TypeA.PGLTor
-
-theorem pow_eq_one_of_mem_isElemAbelian {G : Type*} [Group G] {p : ℕ} {A : Subgroup G}
-    (hA : IsElemAbelian p A) {a : G} (ha : a ∈ A) : a ^ p = 1 :=
-  hA.2 a ha
-
-theorem not_three_dvd_two_pow_sub_one {n : ℕ} (hpq : 3 ∣ 2 ^ n + 1) :
-    ¬ 3 ∣ 2 ^ n - 1 := by
-  intro hd
-  have hsub := Nat.dvd_sub hpq hd
-  have hpos : 0 < 2 ^ n := pow_pos (by norm_num) n
-  have hdiff : (2 : ℕ) ^ n + 1 - (2 ^ n - 1) = 2 := by omega
-  rw [hdiff] at hsub
-  norm_num at hsub
-
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  have h2 : 2 ∣ 2 ^ n := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-    exact ⟨2 ^ k, by rw [pow_succ]; ring⟩
-  obtain ⟨m, hm⟩ := h2
-  have hpos : 2 ≤ 2 ^ n := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  exact ⟨m - 1, by omega⟩
 
 theorem mem_primeFormUnitary_of_pow_three_eq_one {K : Type} [Field K] {n : ℕ}
     (h : UnitaryFieldData 2 n K) (hpq : 3 ∣ 2 ^ n + 1) {M : GL (Fin 6) K}
@@ -84,12 +63,12 @@ theorem mem_primeFormUnitary_of_pow_three_eq_one {K : Type} [Field K] {n : ℕ}
     exact mul_right_cancel₀ hμ0 (by rw [one_mul]; exact h)
   have hdvd6 : orderOf μ ∣ 6 := orderOf_dvd_iff_pow_eq_one.mpr hμ6
   have hdvdq : orderOf μ ∣ 2 ^ n - 1 := orderOf_dvd_iff_pow_eq_one.mpr hμq'
-  have hoddq : Odd (2 ^ n - 1) := odd_two_pow_sub_one hn
+  have hoddq : Odd (2 ^ n - 1) := odd_two_pow_sub_one' hn
   have hnot2 : ¬ 2 ∣ 2 ^ n - 1 := by
     rintro ⟨m, hm⟩
     obtain ⟨k, hk⟩ := hoddq
     omega
-  have hnot3 : ¬ 3 ∣ 2 ^ n - 1 := not_three_dvd_two_pow_sub_one hpq
+  have hnot3 : ¬ 3 ∣ 2 ^ n - 1 := not_three_dvd_two_pow_sub_one_of_add_one hpq
   have hle : orderOf μ ≤ 6 := Nat.le_of_dvd (by norm_num) hdvd6
   have hμ1 : μ = 1 := by
     interval_cases h : orderOf μ

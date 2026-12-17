@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L514CL2
 import CFSG.Quasithin.EmptyFaithful.SzPS8S6Class
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -40,30 +43,8 @@ theorem l2fld_isQuasisimple_psl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat
       exact Subgroup.mem_bot.1 this)
   obtain ⟨hq, hz⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna
   let e := CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F
-  exact ⟨isQuasisimple_open_of_mulEquiv e.symm (isQuasisimple_open hq),
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Ns.center_eq_bot_of_mulEquiv' e.symm hz⟩
-
-theorem l2fld_three_dvd_card_psl2 {F : Type} [Field F] [Finite F] :
-    3 ∣ Nat.card (StatedProj (StatedSL 2 F)) := by
-  have h := l514c_card_psl2 (F := F)
-  set q := Nat.card F with hq
-  have hq1 : 1 ≤ q := Nat.card_pos
-  have h3 : 3 ∣ q * (q ^ 2 - 1) := by
-    have hm : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases hm with hm | hm | hm
-    · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero hm) _
-    · refine Dvd.dvd.mul_left ?_ _
-      have : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hm]
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq1
-      omega
-    · refine Dvd.dvd.mul_left ?_ _
-      have : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hm]
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq1
-      omega
-  rw [← h] at h3
-  have hc : Nat.Coprime 3 (Nat.gcd 2 (q - 1)) :=
-    Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 2 _) (by norm_num)
-  exact hc.dvd_of_dvd_mul_right h3
+  exact ⟨Open.IsQuasisimple.of_mulEquiv e.symm (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq),
+    GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hz⟩
 
 theorem l2fld_isSolvable_psl2_of_card_le_three {F : Type} [Field F] [Finite F] (h : Nat.card F ≤ 3) :
     Group.IsSolvable (StatedProj (StatedSL 2 F)) := by

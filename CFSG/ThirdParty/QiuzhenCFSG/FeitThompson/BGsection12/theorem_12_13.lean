@@ -288,7 +288,7 @@ private theorem CFSG.section12_malpha_centralizer_omegaOneCenter_le_mstar_of_sha
   have hfix_top :
       (⨆ (a : Q ⧸ ZQ) (_ : a ≠ 1),
         fixedPointSubgroup (↥(Subgroup.zpowers a)) K) = ⊤ := by
-    simpa using proposition_1_16_a (G := K) (A := Q ⧸ ZQ) p.val hKcop hquot_noncyc
+    simpa using CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := K) (A := Q ⧸ ZQ) p.val hKcop hquot_noncyc
   have hfixed_map_le :
       ∀ a : Q ⧸ ZQ, ∀ ha : a ≠ 1,
         (fixedPointSubgroup (↥(Subgroup.zpowers a)) K).map K.subtype ≤ Mstar := by
@@ -599,7 +599,7 @@ private theorem CFSG.section12_nonabelian_pSubgroup_unique_of_rankTwo_maximal
       have hPπ : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ P := by
         intro q hqP
         have hq_mem : q ∈ ({p} : Set Nat.Primes) :=
-          section8_isPiSubgroup_singleton_of_isPGroup (G := G) hPp q hqP
+          CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hPp q hqP
         simpa using (show q ∉ section10SigmaPrimes M from by
           intro hqσ
           exact hpnot (by simpa using hq_mem ▸ hqσ))
@@ -609,7 +609,7 @@ private theorem CFSG.section12_nonabelian_pSubgroup_unique_of_rankTwo_maximal
       have hPπ : IsPiSubgroup (G := G) (section10SigmaPrimes Mstar)ᶜ P := by
         intro q hqP
         have hq_mem : q ∈ ({p} : Set Nat.Primes) :=
-          section8_isPiSubgroup_singleton_of_isPGroup (G := G) hPp q hqP
+          CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hPp q hqP
         simpa using (show q ∉ section10SigmaPrimes Mstar from by
           intro hqσ
           exact hpnot (by simpa using hq_mem ▸ hqσ))

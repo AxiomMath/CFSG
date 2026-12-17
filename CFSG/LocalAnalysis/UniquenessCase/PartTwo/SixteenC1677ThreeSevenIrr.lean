@@ -28,22 +28,6 @@ theorem s168e3_seven_exists_transp (h : s16e_d3_Ctx A L 2 Δ σ) {U : Subgroup (
   have hdec := s168e3_seven_dec h hUL hU7 hUk
   exact ⟨s, hσi, hσk, hsU, s168e3_seven_inv_line h hdec hs2 hsU hij hσk hσi⟩
 
-private theorem s168e3_seven_comm_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-private theorem s168e3_seven_pow_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) (x : X) : x ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_pow, map_one]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp
-
 theorem s168e3_seven_irred (h : s16e_d3_Ctx A L 2 Δ σ) {U : Subgroup (MulAut W)}
     (hUL : U ≤ L) (hU7 : Nat.card U = 7)
     (hUA : ∀ g ∈ A, U.map (MulAut.conj g).toMonoidHom = U) : False := by
@@ -70,10 +54,10 @@ theorem s168e3_seven_irred (h : s16e_d3_Ctx A L 2 Δ σ) {U : Subgroup (MulAut W
   exact s168e3_seven_lines_false (L := L) (U := U) (C₀ := L ⊓ centSub (Δ 0))
     (C₁ := L ⊓ centSub (Δ 1)) (C₂ := L ⊓ centSub (Δ 2))
     (fun x hx y hy => by
-      have := s168e3_seven_comm_of_elem h.elem ⟨x, hx⟩ ⟨y, hy⟩
+      have := s16e_comm_of_elem h.elem ⟨x, hx⟩ ⟨y, hy⟩
       exact congrArg Subtype.val this)
     (fun x hx => by
-      have := s168e3_seven_pow_of_elem h.elem ⟨x, hx⟩
+      have := s16h_dc_pow_eq_one_of_elem h.elem ⟨x, hx⟩
       exact congrArg Subtype.val this)
     hUL inf_le_left inf_le_left (s168e3_seven_dec h hUL hU7 (hUk 2))
     (fun x hx hx1 => hUk 1 x hx (Subgroup.mem_inf.1 hx1).2)

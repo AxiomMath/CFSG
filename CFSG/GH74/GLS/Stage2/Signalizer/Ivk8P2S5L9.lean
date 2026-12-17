@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Cmm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4aStmt
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Stmt18
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -32,7 +36,7 @@ theorem Fpi_le_XDR (hB12 : Bender12) (h184 : Lemma18_4ac) (h171 : Prop17_1) (h11
     (hYn : ∀ v ∈ Vof M E, v ∈ normalizer (Y : Set G)) (hzY : z ∈ normalizer (Y : Set G))
     (hF1 : Fpi (piF' M) Y ⊓ M = ⊥) : Fpi (piF' M) Y ≤ XDR M D := by
   have hp : p.Prime := hctx.prime
-  obtain ⟨hinv, hodd⟩ := inverts_F1 hF.hMz (mul_self_eq_one_of_orderOf hF.hz2) hzY hF1
+  obtain ⟨hinv, hodd⟩ := inverts_F1 hF.hMz (mul_self_eq_one_of_orderOf_eq_two hF.hz2) hzY hF1
   have hσ' : ∀ q ∈ piF' M, q.Prime := fun q hq => prime_of_mem_piF' hq
   refine (Fpi_le_iSup_Op hσ' Y).trans (iSup₂_le fun q hq => ?_)
   have hqp : q ≠ p := by
@@ -107,7 +111,7 @@ theorem member_le_XDR (hB12 : Bender12) (h183 : Lemma18_3a) (h184 : Lemma18_4ac)
   obtain ⟨-, hYtop, hYn, hYz, hF1, -⟩ := hY
   have hzY : z ∈ normalizer (Y : Set G) := z_mem_normalizer_of_comm hYz
   rw [h5]
-  refine sup_le (Em_le_of_forall_comp fun J hJ => ?_)
+  refine sup_le (P2S4.Em_le_of_comps_le fun J hJ => ?_)
     (Fpi_le_XDR hB12 h184 h171 h1123 hctx hF hDE hDc hYn hzY hF1)
   exact comp_le_XDR hB12 h183 h184 h186 h171 hctx hF hDE hDc hYn hYM hYtop hJ
 

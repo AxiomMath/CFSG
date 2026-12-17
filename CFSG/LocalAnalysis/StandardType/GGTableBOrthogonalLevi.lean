@@ -142,7 +142,7 @@ theorem IsPairTorus.ne (h : IsPairTorus e δ ζ) (a : Fin 1 ⊕ Fin 1)
 
 omit [Fintype ι'] [DecidableEq ι'] in
 theorem IsPairTorus.reindex_eq (h : IsPairTorus e δ ζ) {g : GL ι K}
-    (hg : g ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K))) :
+    (hg : g ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K))) :
     Matrix.reindex e e (g : Matrix ι ι K) =
       Matrix.fromBlocks (Matrix.reindex e e (g : Matrix ι ι K)).toBlocks₁₁ 0 0
         (Matrix.diagonal fun a =>
@@ -165,8 +165,8 @@ theorem IsPairTorus.reindex_eq (h : IsPairTorus e δ ζ) {g : GL ι K}
 
 omit [DecidableEq ι'] in
 theorem IsPairTorus.toBlocks_mul (h : IsPairTorus e δ ζ) {g g' : GL ι K}
-    (hg : g ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)))
-    (hg' : g' ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K))) :
+    (hg : g ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)))
+    (hg' : g' ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K))) :
     (Matrix.reindex e e ((g * g' : GL ι K) : Matrix ι ι K)).toBlocks₁₁ =
         (Matrix.reindex e e (g : Matrix ι ι K)).toBlocks₁₁ *
           (Matrix.reindex e e (g' : Matrix ι ι K)).toBlocks₁₁ ∧
@@ -182,7 +182,7 @@ theorem toBlocks₁₁_one' :
   rw [← Matrix.fromBlocks_one, Matrix.toBlocks_fromBlocks₁₁]
 
 @[expose] noncomputable def IsPairTorus.resGL (h : IsPairTorus e δ ζ) :
-    Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)) →* GL ι' K where
+    Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)) →* GL ι' K where
   toFun g :=
     { val := (Matrix.reindex e e ((g : GL ι K) : Matrix ι ι K)).toBlocks₁₁
       inv :=
@@ -206,7 +206,7 @@ theorem toBlocks₁₁_one' :
     exact (h.toBlocks_mul g.2 g'.2).1
 
 theorem IsPairTorus.coe_resGL (h : IsPairTorus e δ ζ)
-    (g : Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K))) :
+    (g : Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K))) :
     ((h.resGL g : GL ι' K) : Matrix ι' ι' K) =
       (Matrix.reindex e e ((g : GL ι K) : Matrix ι ι K)).toBlocks₁₁ :=
   rfl
@@ -214,7 +214,7 @@ theorem IsPairTorus.coe_resGL (h : IsPairTorus e δ ζ)
 
 omit [Fintype ι'] [DecidableEq ι'] in
 theorem IsPairTorus.reindex_eq' (h : IsPairTorus e δ ζ) {g : GL ι K}
-    (hg : g ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K))) :
+    (hg : g ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K))) :
     Matrix.reindex e e (g : Matrix ι ι K) =
       Matrix.fromBlocks (Matrix.reindex e e (g : Matrix ι ι K)).toBlocks₁₁ 0 0
         (Matrix.reindex e e (g : Matrix ι ι K)).toBlocks₂₂ := by
@@ -226,8 +226,8 @@ theorem IsPairTorus.reindex_eq' (h : IsPairTorus e δ ζ) {g : GL ι K}
 
 omit [Fintype ι'] [DecidableEq ι'] in
 theorem IsPairTorus.toBlocks₂₂_commute (h : IsPairTorus e δ ζ) {g g' : GL ι K}
-    (hg : g ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)))
-    (hg' : g' ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K))) :
+    (hg : g ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)))
+    (hg' : g' ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K))) :
     (Matrix.reindex e e (g : Matrix ι ι K)).toBlocks₂₂ *
         (Matrix.reindex e e (g' : Matrix ι ι K)).toBlocks₂₂ =
       (Matrix.reindex e e (g' : Matrix ι ι K)).toBlocks₂₂ *
@@ -244,10 +244,10 @@ theorem toBlocks₂₂_one' :
   rw [← Matrix.fromBlocks_one, Matrix.toBlocks_fromBlocks₂₂]
 
 theorem IsPairTorus.commutator_eq (h : IsPairTorus e δ ζ)
-    (g g' : Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K))) :
-    ((g * g' * g⁻¹ * g'⁻¹ : Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K))) : GL ι K) =
+    (g g' : Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K))) :
+    ((g * g' * g⁻¹ * g'⁻¹ : Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K))) : GL ι K) =
       embHom e (h.resGL g * h.resGL g' * (h.resGL g)⁻¹ * (h.resGL g')⁻¹) := by
-  set D : Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)) →
+  set D : Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)) →
       Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) K := fun x =>
     (Matrix.reindex e e ((x : GL ι K) : Matrix ι ι K)).toBlocks₂₂ with hD
   have hDmul : ∀ x y, D (x * y) = D x * D y := fun x y => (h.toBlocks_mul x.2 y.2).2
@@ -269,7 +269,7 @@ theorem IsPairTorus.resGL_mem_orthGroup (h : IsPairTorus e δ ζ) {Q : (ι → K
     {Q' : (ι' → K) → K}
     (hQ : ∀ v : ι → K, Q v = Q' (fun x => v (e.symm (Sum.inl x))) +
       v (e.symm (Sum.inr (Sum.inl 0))) * v (e.symm (Sum.inr (Sum.inr 0))))
-    (g : Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)))
+    (g : Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)))
     (hgO : (g : GL ι K) ∈ LargeEvenOrthGroup Q) : h.resGL g ∈ LargeEvenOrthGroup Q' := by
   apply TableBSymp.mem_orthGroup_of_isometry
   intro w
@@ -289,13 +289,13 @@ theorem IsPairTorus.resGL_mem_orthGroup (h : IsPairTorus e δ ζ) {Q : (ι → K
   simpa [hv] using h1
 
 theorem IsPairTorus.embHom_mem_centralizer (h : IsPairTorus e δ ζ) (x : GL ι' K) :
-    embHom e x ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)) := by
+    embHom e x ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)) := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   apply Units.ext
   apply (Matrix.reindex e e).injective
-  have hd : Matrix.reindex e e ((TauCeti.diagGL δ : GL ι K) : Matrix ι ι K) =
+  have hd : Matrix.reindex e e ((Matrix.GeneralLinearGroup.diagonal δ : GL ι K) : Matrix ι ι K) =
       Matrix.fromBlocks 1 0 0 (Matrix.diagonal fun a => ((δ (e.symm (Sum.inr a)) : Kˣ) : K)) := by
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     ext z w
     rcases z with x | a <;> rcases w with y | b <;>
       simp [Matrix.diagonal_apply, Matrix.one_apply, h.rest]
@@ -307,8 +307,8 @@ theorem IsPairTorus.commutator_mem_map_embHom_omega (h : IsPairTorus e δ ζ)
     {Q : (ι → K) → K} {Q' : (ι' → K) → K}
     (hQ : ∀ v : ι → K, Q v = Q' (fun x => v (e.symm (Sum.inl x))) +
       v (e.symm (Sum.inr (Sum.inl 0))) * v (e.symm (Sum.inr (Sum.inr 0))))
-    {g g' : GL ι K} (hg : g ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)))
-    (hg' : g' ∈ Subgroup.centralizer ({TauCeti.diagGL δ} : Set (GL ι K)))
+    {g g' : GL ι K} (hg : g ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)))
+    (hg' : g' ∈ Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal δ} : Set (GL ι K)))
     (hgO : g ∈ LargeEvenOrthGroup Q) (hg'O : g' ∈ LargeEvenOrthGroup Q) :
     g * g' * g⁻¹ * g'⁻¹ ∈ (LargeEvenOmega Q').map (embHom e) := by
   have := h.commutator_eq ⟨g, hg⟩ ⟨g', hg'⟩

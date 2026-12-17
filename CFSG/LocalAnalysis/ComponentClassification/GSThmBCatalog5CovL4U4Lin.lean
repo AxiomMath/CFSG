@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelector
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrders
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -20,25 +23,6 @@ instance innIn_normal : (innIn G).Normal := by
   have : (MulAut.conj : N →* MulAut N).range.Normal := OuterAutomorphisms.inner_normal N
   exact Subgroup.Normal.subgroupOf this G
 
-theorem conj_injective_of_center_eq_bot (hZ : center N = ⊥) :
-    Function.Injective (MulAut.conj : N →* MulAut N) := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hc : y ∈ center N := by
-    rw [mem_center_iff]
-    intro x
-    have h1 := congrArg (fun φ : MulAut N => φ x) hy
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * y = (y * x * y⁻¹) * y := by rw [h1]
-      _ = y * x := by group
-  rw [hZ, mem_bot] at hc
-  exact hc
-
-theorem conj_apply_mulAut (σ : MulAut N) (n : N) :
-    MulAut.conj (σ n) = σ * MulAut.conj n * σ⁻¹ := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem centralizer_innIn (hZ : center N = ⊥)
     (hInn : (MulAut.conj : N →* MulAut N).range ≤ G) :
     centralizer (innIn G : Set G) = ⊥ := by
@@ -51,14 +35,14 @@ theorem centralizer_innIn (hZ : center N = ⊥)
   have h1 := congrArg (fun γ : G => (γ : MulAut N)) (mem_centralizer_iff.mp hg _ hmem)
   simp only [Subgroup.coe_mul] at h1
   have h2 : MulAut.conj ((g : MulAut N) n) = MulAut.conj n := by
-    rw [conj_apply_mulAut, ← h1, mul_inv_cancel_right]
-  rw [conj_injective_of_center_eq_bot hZ h2]
+    rw [StandardType.conj_apply_mulAut, ← h1, mul_inv_cancel_right]
+  rw [conj_inj_of_center_bot hZ h2]
   rfl
 
 @[expose] noncomputable def innInEquiv (hZ : center N = ⊥)
     (hInn : (MulAut.conj : N →* MulAut N).range ≤ G) : innIn G ≃* N :=
   (subgroupOfEquivOfLe hInn).trans
-    (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)).symm
+    (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).symm
 
 theorem innIn_simple_nonabelian (hZ : center N = ⊥)
     (hInn : (MulAut.conj : N →* MulAut N).range ≤ G) [IsSimpleGroup N] :
@@ -94,7 +78,7 @@ theorem cf23L4U4O8Comp_psl4 {N : Type} [Group N] [Finite N] {p f : ℕ} (hp : p.
       ∃ s t : ℕ, s.Prime ∧ s ≠ 2 ∧ 1 ≤ t ∧ 5 ≤ s ^ t ∧
         Blueprint.LieModel (J ⧸ center J) .PSL 2 s t) :
     Blueprint.LieModel (J ⧸ center J) .PSL 2 p (2 * f) := by
-  obtain ⟨k, _, _, hk, ⟨e⟩⟩ := RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hN
+  obtain ⟨k, _, _, hk, ⟨e⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hN
   have : IsSimpleGroup (projectiveSL 4 k) :=
     OutcomeLocal.isSimpleGroup_projectiveSL (k := k) (n := 4) (by norm_num)
   have : IsSimpleGroup N := e.isSimpleGroup
@@ -124,7 +108,7 @@ theorem cf23L4U4O8Comp_psl4 {N : Type} [Group N] [Finite N] {p f : ℕ} (hp : p.
     exact Or.inl ⟨hclass, hstated⟩
   · obtain ⟨-, -, -, -, -, hps, hts, -, -, -⟩ :=
       OddSelector.faithful_odd_higher_linear_socle_selector_core hWs hWnab hCW hα hJN hL hstd
-        (p := s) (f := t) hs2 (Or.inl (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hm))
+        (p := s) (f := t) hs2 (Or.inl (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm))
         (fun _ => Or.inr hodd) (le_refl 4) hp hp2 hf hk ((innInEquiv G hZ hInn).trans e)
     subst hps hts
     exact hm

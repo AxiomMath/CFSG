@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineSixLowDim.KFact.L3.Defs
 public import CFSG.RankThree.PartOne.N1322.Pure
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6Aut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -39,32 +41,11 @@ private lemma injective_or_eq_smul_one {H : Subgroup (GL (Fin 3) (ZMod q))}
       simpa using this
     exact sub_eq_zero.mp hN0
 
-private lemma exists_cube_root (hq3 : q % 3 = 1) :
-    ∃ ω : ZMod q, ω ^ 2 + ω + 1 = 0 := by
-  have hdvd : 3 ∣ Fintype.card (ZMod q)ˣ := by
-    rw [ZMod.card_units]
-    have := Nat.div_add_mod q 3
-    have h1 : 1 ≤ q := (Fact.out : q.Prime).one_lt.le
-    exact ⟨q / 3, by omega⟩
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card 3 hdvd
-  refine ⟨u, ?_⟩
-  have h3 : (u : ZMod q) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  have h1 : (u : ZMod q) ≠ 1 := by
-    intro h
-    have : u = 1 := Units.ext h
-    rw [this, orderOf_one] at hu
-    exact absurd hu (by norm_num)
-  have : ((u : ZMod q) - 1) * ((u : ZMod q) ^ 2 + u + 1) = 0 := by
-    linear_combination h3
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr h1)
-
 private lemma mem_center_of_pow_three (hq3 : q % 3 = 1) {H : Subgroup (GL (Fin 3) (ZMod q))}
     (hirr : IsIrreducibleMatrixRep H.subtype) {c : GL (Fin 3) (ZMod q)}
     (hc : ∀ h ∈ H, c * h = h * c) (hc3 : c ^ 3 = 1) :
     c ∈ Subgroup.center (GL (Fin 3) (ZMod q)) := by
-  obtain ⟨ω, hω⟩ := exists_cube_root hq3
+  obtain ⟨ω, hω⟩ := exists_root_zmod hq3
   set M := (c : Matrix (Fin 3) (Fin 3) (ZMod q)) with hMdef
   have hM : ∀ h ∈ H, M * (h : Matrix (Fin 3) (Fin 3) (ZMod q)) = h * M := fun h hh => by
     rw [hMdef, ← Matrix.GeneralLinearGroup.coe_mul, hc h hh, Matrix.GeneralLinearGroup.coe_mul]
@@ -177,14 +158,6 @@ private lemma mem_center_of_commute_alt6 (hq3 : q % 3 = 1) {H : Subgroup (GL (Fi
   have hb1 : b ^ Nat.gcd 3 n = 1 := pow_gcd_eq_one.mpr ⟨hb3, hbn⟩
   rw [hcop, pow_one] at hb1
   exact (hψ _).mp hb1
-
-private lemma five_le_of_mod_three (hq3 : q % 3 = 1) : 5 ≤ q := by
-  have h2 := (Fact.out : q.Prime).two_le
-  by_contra h
-  interval_cases q
-  · simp at hq3
-  · simp at hq3
-  · exact absurd (Fact.out : (4 : ℕ).Prime) (by decide)
 
 private lemma commute_of_mul_scalar {g z x w : GL (Fin 3) (ZMod q)}
     (hz : ∀ y : GL (Fin 3) (ZMod q), z * y = y * z) (hw : ∀ y : GL (Fin 3) (ZMod q), w * y = y * w)

@@ -34,7 +34,6 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepProofO3
 import CFSG.RankThree.PartTwo.Sec18.Item189StepProofO2Direct
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectI
 import Certificates.Certificate43
-import Certificates.Certificate3119
 public import Certificates.Certificate310101
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIJ1
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIL2Even
@@ -206,10 +205,8 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalsOpposite
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Defs
 public import CFSG.LieType.Steinberg.CentralExt.G2ThreeMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.GriessTriality
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeCensus
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD42Spec
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeIdent
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.MonsterCaseThreeAssembly
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FF
@@ -258,9 +255,7 @@ public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Main
 public import CFSG.RankThree.PartOne.SEITZ4.SpPair
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Maximal
-public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1129
 public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1130
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofSAlt
 public import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofChooseG
@@ -289,7 +284,6 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofTools
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofE27
 public import CFSG.RankThree.PartTwo.Sec8.Standing
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
-public import Certificates.Certificate14950
 public import Certificates.Kernel.J4Count.Prim
 import CFSG.Assembly.CompletedOddCoreElimination
 import CFSG.CGT.Foote81L6.TStruct.DihSub
@@ -335,7 +329,7 @@ theorem item204One_of_sec18
       (Sec4.Census.coverCenterThreeRest_of
           ComponentClassification.TBLit.griessMultipliersAllModels_holds)
   have h422 : Sec4.Item4_22 := KFacts.rank3II_4_22_of_items_noItem41 h45
-    Sec11.Close.closed_tBLitGriessMultipliersAllModels Sec11.Close.closed_sec4Item4_3
+    CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
   have h1812 : Sec18.Item181_2 := Sec18.item181_2_holds
   have h1811 : Sec18.Item181_1 := Sec18.rank3II_18_1_1_of h4441
   have h1813 : Sec18.Item181_3 :=

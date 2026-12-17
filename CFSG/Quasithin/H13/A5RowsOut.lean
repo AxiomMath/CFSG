@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A5Facts1321b
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationTwelveOut
 public import CFSG.Quasithin.Background.HL42Aut
 public import CFSG.Quasithin.H13.VolIAutSLFive
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 public section
 
@@ -52,27 +54,18 @@ theorem mem_inner_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
   exact (Subgroup.mem_map_iff_mem (f := (MulAut.congr e).toMonoidHom)
     (MulAut.congr e).injective).mp h1
 
-theorem center_sl_two_eq_bot (n : ℕ) [NeZero n] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  refine center_sl_eq_bot fun r hr => ?_
-  have h01 : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by decide
-  rcases h01 r with rfl | rfl
-  · rw [zero_pow (NeZero.ne n)] at hr
-    exact absurd hr (by decide)
-  · rfl
-
 theorem RowType.mem_inner
     {X : Type} [Group X] [Finite X] (h : RowType X) {α : MulAut X}
     (hα : α ^ 3 = 1) : α ∈ inner X := by
   rcases h with h | h | h | h <;> obtain ⟨e⟩ := h
   · exact A10.mem_inner_of_pow_three e hα
   · exact mem_inner_of_mulEquiv e (fun β hβ => mem_inner_of_pow_three_of_card_le
-      (center_sl_two_eq_bot 4) H.L4.card_mulAut_SL_four hβ) hα
+      (center_sl_zmodTwo_eq_bot 4) H.L4.card_mulAut_SL_four hβ) hα
   · exact mem_inner_of_mulEquiv e (fun β hβ => mem_inner_of_pow_three_of_card_le
-      (center_sl_two_eq_bot 5) VolI.autSLFiveTwo_holds hβ) hα
-  · have : Finite U33G := u33Pres_finite_card_le.1
+      (center_sl_zmodTwo_eq_bot 5) VolI.autSLFiveTwo_holds hβ) hα
+  · have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
     exact mem_inner_of_mulEquiv e (fun β hβ => mem_inner_of_pow_three_of_card_le
-      center_u33Pres_eq_bot (by rw [card_u33Pres]; exact card_mulAut_u33Pres_le) hβ) hα
+      LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G (by rw [card_u33Pres]; exact card_mulAut_u33Pres_le) hβ) hα
 
 theorem factOutRows1321
     : FactOutRows1321 := by

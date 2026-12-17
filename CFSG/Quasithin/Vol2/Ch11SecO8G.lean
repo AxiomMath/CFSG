@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO8F
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Ord
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Quasithin
 theorem factAStarSylow_holds : FactAStarSylow := by
   intro W _ _ hW n hn Hs Ks hKH hHN ⟨F, _, _, hF, ⟨e⟩⟩ h2 hO A hA
   have hAK := O8S.le_of_mem_aSet hW (by omega) hF hHN e hKH h2 hO hA
-  have hP := O8S.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hP := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hA.2.2.1
   refine ⟨hAK, hP, ?_⟩
   have hcardK : Nat.card ↥Ks = 2 ^ n * (2 ^ (2 * n) - 1) := by
     rw [Nat.card_congr e.toEquiv,
@@ -26,8 +27,8 @@ theorem factAStarSylow_holds : FactAStarSylow := by
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv
   have hmul := Subgroup.index_mul_card (A.subgroupOf Ks)
   rw [hsub, hcardA, hcardK] at hmul
-  have hodd : Odd (2 ^ (2 * n) - 1) := SecA.odd_two_pow_sub_one (by omega)
-  have hmn : E3.mQuot A ⊥ ≤ n := B51.le_of_two_pow_dvd hodd (Dvd.intro_left _ hmul)
+  have hodd : Odd (2 ^ (2 * n) - 1) := odd_two_pow_sub_one' (by omega)
+  have hmn : E3.mQuot A ⊥ ≤ n := StandardType.ggAKFG_le_of_two_pow_dvd hodd (Dvd.intro_left _ hmul)
   have hnm : n ≤ E3.mQuot A ⊥ := by
     rw [hcardA] at hle
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hle

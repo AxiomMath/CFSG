@@ -201,7 +201,7 @@ private theorem perm_pow_eq_one_of_monomial_pow_eq_one {n : ℕ} (f : Module.Bas
   obtain ⟨d', hd'⟩ := pow_eq_diagMap_mul_permMap f d σ k
   have key : diagMap p f d' * permMap p f (σ ^ k) = diagMap p f 1 * permMap p f 1 := by
     rw [← hd', h, diagMap_one, permMap_one, mul_one]
-  exact (eq_of_diagMap_mul_permMap_eq f key).2
+  exact (diagMap_mul_permMap_eq f key).2
 
 private theorem swap_mul_swap_pow_six {n : ℕ} {a b c d : Fin n}
     (hab : a ≠ b) (hcd : c ≠ d) :

@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
-public import Certificates.Certificate17264
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import Certificates.Kernel.J2Cover.Ivg17264Facts
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2InvertsGenNative
 
 public section
 
@@ -114,6 +115,6 @@ theorem invertsGenModel_of_check (hc : ivgCheck = true) :
 
 theorem invertsGenModel_holds :
     InvertsGenModel :=
-  invertsGenModel_of_check Certificates.certificate17264
+  invertsGenModel_of_check CertificateChecks.KernelJ2Cover.KF17260.ivg
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2KFact

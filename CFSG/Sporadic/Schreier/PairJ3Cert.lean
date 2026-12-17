@@ -16,7 +16,7 @@ public meta import CFSG.Sporadic.Schreier.PairText
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Sporadic.Schreier.PairJ3CertInputs
-public import Certificates.Certificate2236
+import Certificates.Kernel.SporSch.PairJ3.Cert2236
 
 public noncomputable section
 
@@ -24,9 +24,6 @@ namespace CFSG.Sporadic.Schreier
 
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.PairText CFSG.Sporadic.Schreier.PairF2
-
-theorem j3CertOK_eq : j3CertOK = true :=
-  Certificates.certificate2236
 
 theorem j3CertOK_parts :
     j3Monomials.length = 3240 ∧
@@ -40,7 +37,7 @@ theorem j3CertOK_parts :
     j3Merges.map Prod.fst = [1, 4, 7, 8, 26, 47, 205] ∧
     j3Merges.map (fun m => m.2.length) = [6154, 6154, 6154, 6154, 6154, 6154, 6154] ∧
     ∀ m ∈ j3Merges, ∀ t ∈ m.2, t.1 < 2 ∧ t.2.1 < 6156 ∧ t.2.2 < 6156 := by
-  have h := j3CertOK_eq
+  have h := CertificateChecks.KernelSporSch.PJ3Cert.certOK
   simp only [j3CertOK, j3CertOKWith, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h

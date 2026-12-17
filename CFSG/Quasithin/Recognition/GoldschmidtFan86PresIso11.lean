@@ -1,8 +1,11 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86PresIsoLink
-public import CFSG.Quasithin.Recognition.GoldschmidtFan86PresBound
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86PresIsoBase
+public import Certificates.Certificate4220
+public import Certificates.Certificate4221
+public import Certificates.Certificate4222
+public import Certificates.Certificate4223
 
 public section
 
@@ -78,12 +81,12 @@ theorem exists_presEquiv11
       ∀ i, φ (PresentedGroup.of i) = PresP1.gen x w za y z i :=
     exists_mulEquiv_presented
       (lift_eq_one_of_words (PresP1.gen x w za y z) (PresP1.lift_rels h1)) (closure_gen1 hgA)
-      card_p1_le.1 card_p1_le.2 hA
+      Certificates.certificate4220.1 Certificates.certificate4220.2 hA
   obtain ⟨φB, hφB⟩ : ∃ φ : PG 14 p2Words ≃* B,
       ∀ i, φ (PresentedGroup.of i) = PresP2.gen xb t w1 w2 ub zm ym za' i :=
     exists_mulEquiv_presented
       (lift_eq_one_of_words (PresP2.gen xb t w1 w2 ub zm ym za') (PresP2.lift_rels h2 h3))
-      (closure_gen2 hgB) card_p2_le.1 card_p2_le.2 hB
+      (closure_gen2 hgB) Certificates.certificate4222.1 Certificates.certificate4222.2 hB
   have eA : ∀ i, φA (presLinkA i) = linkA w za y z i := by
     intro i
     have := map_linkA φA.toMonoidHom (PresentedGroup.of PresP1.gw) (PresentedGroup.of PresP1.gza)

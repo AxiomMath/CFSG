@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.TwoTorusField
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.SL2Odd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -78,7 +81,7 @@ theorem mkPSL_noncomm (h2 : (2 : K) ≠ 0) {E D : Matrix (Fin 2) (Fin 2) K}
       have : (2 : K) * (B : Matrix (Fin 2) (Fin 2) K).trace = 0 := by linear_combination -h3
       exact (mul_eq_zero.1 this).resolve_left h2
     refine ⟨-1, ?_⟩
-    have := mat2_mul_self (B : Matrix (Fin 2) (Fin 2) K)
+    have := cayley_hamilton_two (B : Matrix (Fin 2) (Fin 2) K)
     rw [h2', zero_smul, Matrix.SpecialLinearGroup.det_coe, one_smul, zero_sub] at this
     rw [this, neg_one_smul]
 
@@ -107,7 +110,7 @@ variable {K : Type} [Field K]
 theorem pow_two_mul_eq_one_of_center {A : SpecialLinearGroup (Fin 2) K} {k : ℕ}
     (h : A ^ k ∈ Subgroup.center (SpecialLinearGroup (Fin 2) K)) : A ^ (2 * k) = 1 := by
   rw [mul_comm, pow_mul, sq]
-  exact center_sq_eq_one h
+  exact center_mul_self h
 
 theorem sq_scalar_of_pow_two_center {A : SpecialLinearGroup (Fin 2) K}
     (h : A ^ 2 ∈ Subgroup.center (SpecialLinearGroup (Fin 2) K)) :
@@ -230,7 +233,7 @@ theorem subfield_alternative_false {p m f : ℕ} [Fact p.Prime] (hm0 : 0 < m) (h
       ⟨mkPSL K A, hmem⟩ A A rfl rfl hs hs
     have htr2 : Matrix.trace ((A * A : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
         s * s - 2 := by
-      rw [Matrix.SpecialLinearGroup.coe_mul, mat2_mul_self, Matrix.SpecialLinearGroup.det_coe,
+      rw [Matrix.SpecialLinearGroup.coe_mul, cayley_hamilton_two, Matrix.SpecialLinearGroup.det_coe,
         one_smul, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one]
       simp [hsdef]
     rw [htr2] at h
@@ -351,7 +354,7 @@ theorem eq_top_of_torus_pair {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2
     · have := hxe e 4 (by norm_num) h; omega
   ·
     exfalso
-    rcases CFSG.RankThree.PartOne.SEITZ2.alternating_five_orders (e x) with h | h | h
+    rcases alt_five_orders (e x) with h | h | h
     · have := hxe e 2 (by norm_num) h; omega
     · have := hxe e 3 (by norm_num) h; omega
     · have := hxe e 5 (by norm_num) h; omega

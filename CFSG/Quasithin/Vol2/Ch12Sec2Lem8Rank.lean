@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Families
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -9,15 +11,11 @@ namespace CFSG.Quasithin.H13.Rank8
 
 open CFSG.Open CFSG.SectionRank CFSG.Assembly.LowTwoRank Matrix Polynomial
 
-theorem pow_eq_pow_mod_three {G : Type*} [Monoid G] {x : G} (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one]
-
 theorem two_le_pRank_three_of {G : Type*} [Group G] [Finite G] {x y : G} (hx : x ^ 3 = 1)
     (hy : y ^ 3 = 1) (hxy : x * y = y * x) (hx1 : x ≠ 1) (h0 : y ≠ 1) (h1 : x ≠ y)
     (h2 : x ^ 2 ≠ y) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine CFSG.QuasithinUnique.Vol2Native.two_le_pRank_of_gens hx hy hxy hx1 fun n hn => ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n hn => ?_
   rw [pow_eq_pow_mod_three hx] at hn
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h | h | h <;> rw [h] at hn
   · exact h0 (by rw [← hn, pow_zero])
@@ -219,7 +217,7 @@ theorem two_le_pRank_su_three_three {F : Type} [Field F] [Finite F] (hF : Nat.ca
   have hP : Nat.card P = 27 := by
     rw [Sylow.card_eq_multiplicity, hcard]
     rw [show (6048 : ℕ) = 3 ^ 3 * 224 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three]
+      (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_three]
     simp [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 224)]
   have hP2 : IsPGroup 3 P := P.isPGroup
   have hPnt : Nontrivial (Subgroup.center P) := by

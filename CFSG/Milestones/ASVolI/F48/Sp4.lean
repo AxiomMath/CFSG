@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.L3
 public import CFSG.Milestones.ASVolI.F4Native
 public import CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -62,11 +63,6 @@ theorem burnsideF48_spH_mul' {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) :
     burnsideF48_spH a⁻¹ b⁻¹ * burnsideF48_spH a b = 1 := by
   have := burnsideF48_spH_mul (inv_ne_zero ha) (inv_ne_zero hb)
   rwa [inv_inv, inv_inv] at this
-
-open Matrix in
-theorem burnsideF48_E_transpose : (!![0, 0; 0, 1] : Matrix (Fin 2) (Fin 2) K)ᵀ = !![0, 0; 0, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem burnsideF48_spN_mul : burnsideF48_spN K * burnsideF48_spNinv K = 1 := by
   simp only [burnsideF48_spN, burnsideF48_spNinv, Matrix.fromBlocks_multiply, zero_mul, mul_zero,
@@ -557,7 +553,7 @@ private theorem burnsideF48_sp_keym {p f : ℕ} {H : Type} [Group H]
           ChF.ClassicalRoots.coordinateSpace (if b then ChF.ClassicalRoots.flagTwo .Sp4
             else ChF.ClassicalRoots.flagOne .Sp4)) :=
     Iff.rfl
-  rw [h1, burnsideF4h_cl_mem_rawStabilizer, mem_stabilizer,
+  rw [h1, ChF.burnsideF4c_mem_rawStabilizer, mem_stabilizer,
     burnsideF4h_cl_map_eq_iff _
       (C := (((x⁻¹ : StatedSp 2 marking.field) : GL (Fin 2 ⊕ Fin 2) marking.field) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) marking.field))
@@ -642,7 +638,7 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.
 theorem burnsideF48_concl_Sp4 (hF : F_4_5) (hcompat : ChF.NativeChartCompatibilityGoal)
     {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .Sp4 p f Gp M₁ M₂) (hq : 4 ≤ p ^ f) : ChF.F48Concl .Sp4 p f Gp M₁ M₂ := by
-  have hP := burnsideF48_parabolics_of_compat hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   have hp := ChF.burnsideF4a_prime_of_isGenLie hyp.model
   have hm := burnsideF48_three_le_m .Sp4
   have hL : ChF.GLKind.Sp4.IsLie :=

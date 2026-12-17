@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Coordinates
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -90,18 +92,6 @@ theorem matrix_two_eq_of_mul_self {M : Matrix (Fin 2) (Fin 2) (ZMod 3)} (hdet : 
     ext i j
     fin_cases i <;> fin_cases j <;> simp [ha, hb, hc, hd]
 
-theorem sl2_three_eq_of_mul_self {g h : SL(2, ZMod 3)} (hg : g * g = 1) (hg1 : g ≠ 1)
-    (hh : h * h = 1) (hh1 : h ≠ 1) : g = h := by
-  have key : ∀ x : SL(2, ZMod 3), x * x = 1 → x ≠ 1 →
-      (x : Matrix (Fin 2) (Fin 2) (ZMod 3)) = -1 := by
-    intro x hx hx1
-    have hM : (x : Matrix (Fin 2) (Fin 2) (ZMod 3)) * x = 1 := by
-      simpa using congrArg Subtype.val hx
-    rcases matrix_two_eq_of_mul_self x.2 hM with h1 | h1
-    · exact absurd (Subtype.ext h1) hx1
-    · exact h1
-  exact Subtype.ext ((key g hg hg1).trans (key h hh hh1).symm)
-
 theorem sl2_three_exists_involution : ∃ z : SL(2, ZMod 3), z * z = 1 ∧ z ≠ 1 := by
   have hdet : (-1 : Matrix (Fin 2) (Fin 2) (ZMod 3)).det = 1 := by
     rw [Matrix.det_fin_two]
@@ -113,28 +103,6 @@ theorem sl2_three_exists_involution : ∃ z : SL(2, ZMod 3), z * z = 1 ∧ z ≠
   simp at this
   revert this
   decide
-
-theorem oPrimeResidual_three_normal (X : Type*) [Group X] :
-    (CFSG.GH74.GLS.oPrimeResidual 3 X).Normal := by
-  constructor
-  intro n hn g
-  unfold CFSG.GH74.GLS.oPrimeResidual at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨k, hk⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨k, ?_⟩
-    rw [conj_pow, hk]
-    group
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
 
@@ -348,7 +316,7 @@ theorem exists_coords_sl2 (H : Hyp A c L d K) {S T : Subgroup G}
       exact ⟨w₀, Subgroup.mem_subgroupOf.mpr hs₀T, rfl⟩
   have hT' : IsSylowOf 3 T (W ⊓ Subgroup.centralizer ({d} : Set G)) :=
     hTD.isSylowOf.of_le (le_inf hTW hTD.le_d)
-      (inf_le_inf_left _ fun x hx => mem_normalizer_zpowers_of_mem_centralizer hx)
+      (inf_le_inf_left _ fun x hx => mem_normalizer_zpowers_uc6b hx)
   have hT'W : IsSylowOf 3 (T.subgroupOf W)
       ((W ⊓ Subgroup.centralizer ({d} : Set G)).subgroupOf W) := by
     rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff W, Subgroup.subgroupOf_map_subtype,
@@ -395,7 +363,7 @@ theorem exists_central_involution (H : Hyp A c L d K) {S T : Subgroup G}
   obtain ⟨V, _, _, f, hV, ⟨e⟩, w₀, hrU⟩ := H.exists_coords_sl2 hSD hTD
   set ψ := wAction (G := G) f with hψ
   set O := CFSG.GH74.GLS.oPrimeResidual 3 ↥ψ.range with hO
-  have hOn : O.Normal := oPrimeResidual_three_normal _
+  have hOn : O.Normal := LocalAnalysis.GLTheoremB.MovingAround.InputsMisc8.oRes_normal _
   obtain ⟨z, hz, hz1⟩ := sl2_three_exists_involution
   set xb₀ : O := e.symm z with hxb₀
   have hxb₀sq : xb₀ * xb₀ = 1 := by rw [hxb₀, ← map_mul, hz, map_one]

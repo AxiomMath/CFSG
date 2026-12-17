@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamTriDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Model
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -22,7 +23,7 @@ theorem innDiagOn_of_triModel
   let := hKf
   let := hKfin
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   let J' : Subgroup (TriGrp K σ) := (J.subgroupOf L).map (piCenterQuot θ)
   have hwstab : MulAut.conj w ∈ CFSG.GroupActions.subgroupStabAut J' :=
     conj_mem_subgroupStabAut hS hbN θ hwind
@@ -38,7 +39,7 @@ theorem innDiagOn_of_triModel
   have hLM : CFSG.Blueprint.LieModel (PSimple p J) t ν 2 g :=
     Or.inl ⟨by rcases ht with rfl | rfl <;> decide, hmodel'⟩
   have hqJ : CFSG.IsQuasisimple (PQuot p J) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open
+    Quasithin.B1Red.isQuasisimple_of_open
       (isQuasisimple_pQuot_of_glaPComponent hS.prime hS.pcomp)
   exact innDiagOn_of_lieModel hS.b_norm hqJ hLM
     (by rintro ⟨h1, -⟩; rcases ht with rfl | rfl <;> exact absurd h1 (by decide))

@@ -11,29 +11,6 @@ open scoped MatrixGroups Pointwise TensorProduct commutatorElement
 
 /-! # Lemma 6.5 infrastructure from BG Section 6 -/
 
-public theorem CFSG.lemma_6_5_conjBy_mul
-    {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    H.conjBy (a * b) = (H.conjBy b).conjBy a := by
-  simpa using Subgroup.conjBy_mul H a b
-
-public theorem CFSG.lemma_6_5_conjBy_eq_of_mem_normalizer
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (G := G) H) :
-    H.conjBy g = H := by
-  simpa using conjBy_eq_of_mem_normalizer_local (H := H) hg
-
-theorem CFSG.lemma_6_5_mem_normalizer_of_conjBy_eq
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (G := G) H := by
-  simpa using mem_normalizer_of_conjBy_eq_local (H := H) hg
-
-
-theorem CFSG.lemma_6_5_conjBy_inv_mul_cancel
-    {G : Type*} [Group G] (H : Subgroup G) {a b : G}
-    (h : H.conjBy a = H.conjBy b) :
-    H.conjBy (a⁻¹ * b) = H := by
-  simpa using Subgroup.conjBy_inv_mul_cancel H h
 
 public theorem CFSG.lemma_6_5_centralizerIn_le_normalizer
     {G : Type*} [Group G] (K H : Subgroup G) :
@@ -259,29 +236,29 @@ public theorem CFSG.lemma_6_5_c_core
     have hcop_N_H : Nat.Coprime (Nat.card N) (Nat.card H) := by
       exact Nat.Coprime.of_dvd_left (Subgroup.card_dvd_of_le (show N ≤ K from inf_le_left)) hcop.symm
     have hcop_cards_sub : Nat.Coprime (Nat.card Nsub) (Nat.card Hsub) := by
-      simpa [Nsub, Hsub, natCard_subgroupOf_eq N L hN_le_L, natCard_subgroupOf_eq H L hH_le_L] using
+      simpa [Nsub, Hsub, CFSG.rankThree_card_subgroupOf_eq N L hN_le_L, CFSG.rankThree_card_subgroupOf_eq H L hH_le_L] using
         hcop_N_H
     have hcop_index_sub : Nat.Coprime (Nat.card Nsub) Nsub.index := by
-      simpa [hcomp_H.symm.index_eq_card, Hsub, natCard_subgroupOf_eq H L hH_le_L] using
+      simpa [hcomp_H.symm.index_eq_card, Hsub, CFSG.rankThree_card_subgroupOf_eq H L hH_le_L] using
         hcop_cards_sub
     let π : Set Nat.Primes := { p | p.val ∣ Nat.card H }
     have hhall_H : IsHallSubgroup π Hsub := by
       refine isHallSubgroup_of (G := L) (π := π) (H := Hsub) ?_ ?_
       · intro p hp_dvd
         change p.val ∣ Nat.card H
-        simpa [Hsub, natCard_subgroupOf_eq H L hH_le_L] using hp_dvd
+        simpa [Hsub, CFSG.rankThree_card_subgroupOf_eq H L hH_le_L] using hp_dvd
       · intro p hp_in hp_dvd_idx
         have hp_dvd_Nsub : p.val ∣ Nat.card Nsub := by
           simpa [hcomp_H.index_eq_card] using hp_dvd_idx
         have hp_dvd_N : p.val ∣ Nat.card N := by
-          simpa [Nsub, natCard_subgroupOf_eq N L hN_le_L] using hp_dvd_Nsub
+          simpa [Nsub, CFSG.rankThree_card_subgroupOf_eq N L hN_le_L] using hp_dvd_Nsub
         have hp_dvd_K : p.val ∣ Nat.card K :=
           dvd_trans hp_dvd_N (Subgroup.card_dvd_of_le (show N ≤ K from inf_le_left))
         exact (Nat.not_coprime_of_dvd_of_dvd p.2.one_lt hp_in hp_dvd_K) hcop
     have hcard_Hksub : Nat.card Hksub = Nat.card H := by
       calc
         Nat.card Hksub = Nat.card (H.conjBy k) := by
-          exact natCard_subgroupOf_eq (H.conjBy k) L hHk_le_L
+          exact CFSG.rankThree_card_subgroupOf_eq (H.conjBy k) L hHk_le_L
         _ = Nat.card H := hcard_Hk
     have hhall_Hk : IsHallSubgroup π Hksub := by
       refine isHallSubgroup_of (G := L) (π := π) (H := Hksub) ?_ ?_
@@ -292,7 +269,7 @@ public theorem CFSG.lemma_6_5_c_core
         have hp_dvd_Nsub : p.val ∣ Nat.card Nsub := by
           simpa [hcomp_Hk.index_eq_card] using hp_dvd_idx
         have hp_dvd_N : p.val ∣ Nat.card N := by
-          simpa [Nsub, natCard_subgroupOf_eq N L hN_le_L] using hp_dvd_Nsub
+          simpa [Nsub, CFSG.rankThree_card_subgroupOf_eq N L hN_le_L] using hp_dvd_Nsub
         have hp_dvd_K : p.val ∣ Nat.card K :=
           dvd_trans hp_dvd_N (Subgroup.card_dvd_of_le (show N ≤ K from inf_le_left))
         exact (Nat.not_coprime_of_dvd_of_dvd p.2.one_lt hp_in hp_dvd_K) hcop
@@ -304,13 +281,13 @@ public theorem CFSG.lemma_6_5_c_core
     obtain ⟨n, hnNsub, h, hhHsub, hnh_eq⟩ :=
       (Subgroup.mem_sup_of_normal_left (s := Nsub) (t := Hsub) (x := w0)).1 hw0_sup
     have hhN : h ∈ Subgroup.normalizer (G := L) Hsub := Subgroup.le_normalizer hhHsub
-    have hh_conj : Hsub.conjBy h = Hsub := lemma_6_5_conjBy_eq_of_mem_normalizer (H := Hsub) hhN
+    have hh_conj : Hsub.conjBy h = Hsub := CFSG.conjBy_eq_of_mem_normalizer_local (H := Hsub) hhN
     have hn : Hksub = Hsub.map (MulAut.conj n).toMonoidHom := by
       calc
         Hksub = Hsub.map (MulAut.conj w0).toMonoidHom := hw0
         _ = Hsub.map (MulAut.conj (n * h)).toMonoidHom := by rw [hnh_eq]
         _ = Hsub.conjBy (n * h) := rfl
-        _ = (Hsub.conjBy h).conjBy n := lemma_6_5_conjBy_mul Hsub n h
+        _ = (Hsub.conjBy h).conjBy n := Subgroup.conjBy_mul Hsub n h
         _ = Hsub.conjBy n := by rw [hh_conj]
         _ = Hsub.map (MulAut.conj n).toMonoidHom := rfl
     have hHsub_map : Hsub.map L.subtype = H := by
@@ -344,9 +321,9 @@ public theorem CFSG.lemma_6_5_c_core
     rw [Subgroup.mem_centralizer_iff]
     intro h hhH
     have hc_conj : H.conjBy c = H := by
-      simpa [c] using lemma_6_5_conjBy_inv_mul_cancel H hw_conj
+      simpa [c] using Subgroup.conjBy_inv_mul_cancel H hw_conj
     have hcN : c ∈ Subgroup.normalizer (G := G) H :=
-      lemma_6_5_mem_normalizer_of_conjBy_eq hc_conj
+      CFSG.mem_normalizer_of_conjBy_eq_local hc_conj
     have hchH : c * h * c⁻¹ ∈ H :=
       ((Subgroup.mem_normalizer_iff).1 hcN h).1 hhH
     have hcommH : c * h * c⁻¹ * h⁻¹ ∈ H :=

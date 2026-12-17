@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SpecialLinear.CurtisDatum
 public import CFSG.LieType.SpecialLinear.Block222.Borel.Graph
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,13 +49,6 @@ theorem hdiag_inv (s : Fin m) (u : Fˣ) :
   apply inv_eq_of_mul_eq_one_right
   rw [← hdiag_mul, mul_inv_cancel, hdiag_one]
 
-theorem hdiag_matrix (s : Fin m) (u : Fˣ) :
-    ((hdiag m F s u : SpecialLinearGroup (Fin (m + 1)) F) :
-        Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
-      Matrix.diagonal (fun i => if i = s.castSucc then (u : F)
-        else if i = s.succ then ((u⁻¹ : Fˣ) : F) else 1) := by
-  rw [hdiag, SpecialLinearGroup.diag2nUnit_coe]
-
 theorem revGL_conj_diagonal (d : Fin n → F) :
     LinearFlag.permMatrix n F Fin.revPerm * Matrix.diagonal d *
         LinearFlag.permMatrix n F Fin.revPerm =
@@ -76,9 +70,9 @@ theorem succ_rev (s : Fin m) :
 theorem borelGraph_hdiag (s : Fin m) (u : Fˣ) :
     borelGraph (m + 1) F (hdiag m F s u) = hdiag m F (Fin.rev s) u := by
   apply Subtype.ext
-  rw [coe_borelGraph, revGL_inv F (m + 1), coe_revGL, hdiag_inv, hdiag_matrix,
+  rw [coe_borelGraph, revGL_inv F (m + 1), coe_revGL, hdiag_inv, hdiag_coe',
     Matrix.diagonal_transpose,
-    revGL_conj_diagonal, hdiag_matrix]
+    revGL_conj_diagonal, hdiag_coe']
   congr 1
   funext i
   simp only [Fin.rev_eq_iff, castSucc_rev, succ_rev, inv_inv]
@@ -146,24 +140,10 @@ theorem weylRep_inv_charTwo [CharP F 2] (s : Fin m) :
     (weylRep m F s)⁻¹ = weylRep m F s :=
   inv_eq_of_mul_eq_one_right (weylRep_mul_self_charTwo m F s)
 
-theorem swap_mul_perm_mul_inv {α : Type*} [DecidableEq α] (σ : Equiv.Perm α) (a b : α) :
-    σ * Equiv.swap a b * σ⁻¹ = Equiv.swap (σ a) (σ b) := by
-  ext i
-  by_cases h1 : i = σ a
-  · subst h1
-    simp
-  · by_cases h2 : i = σ b
-    · subst h2
-      simp
-    · have h1' : σ.symm i ≠ a := fun h => h1 (by rw [← h, σ.apply_symm_apply])
-      have h2' : σ.symm i ≠ b := fun h => h2 (by rw [← h, σ.apply_symm_apply])
-      simp [Equiv.Perm.mul_apply, Equiv.swap_apply_def, h2, h1', h2']
-      exact h1
-
 theorem revPerm_swap_conj (a b : Fin (m + 1)) :
     Fin.revPerm * Equiv.swap a b * Fin.revPerm =
       Equiv.swap (Fin.rev a) (Fin.rev b) := by
-  have h := swap_mul_perm_mul_inv (σ := (Fin.revPerm : Equiv.Perm (Fin (m + 1)))) a b
+  have h := conjugate_swap (g := (Fin.revPerm : Equiv.Perm (Fin (m + 1)))) a b
   have hinv : (Fin.revPerm : Equiv.Perm (Fin (m + 1)))⁻¹ = Fin.revPerm := Fin.revPerm_symm
   rw [hinv] at h
   simpa [Fin.revPerm_apply] using h

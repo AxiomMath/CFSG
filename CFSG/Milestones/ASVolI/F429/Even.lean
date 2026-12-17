@@ -68,7 +68,7 @@ theorem burnsideF429_c2_L3 {f : ℕ} (hyp : HypF_4_4 .L3 2 f Gp M₁ M₂) (hf :
 theorem burnsideF429_c2_Sp4 {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) (hf : 2 ≤ f)
     {T : Subgroup E} (hT : ChF.IsSylowOf 2 T (M₁ ⊓ M₂)) : burnsideF429_C2 .Sp4 f Gp M₁ M₂ hyp T :=
   ⟨(burnsideF429_c2ab_Sp4 hyp hf hT).1, (burnsideF429_c2ab_Sp4 hyp hf hT).2,
-    fun _ ht hts htt => Or.inl (burnsideF429_c2c_Sp4 hyp hT ht hts htt)⟩
+    fun _ ht hts htt => Or.inl (burnsideF429_c2c_Sp4_aux hyp hT ht hts htt)⟩
 
 theorem burnsideF429_even_cases {κ : GLKind} {f : ℕ} (hyp : HypF_4_4 κ 2 f Gp M₁ M₂)
     (hκ : κ.IsLie) (hodd : ¬ Odd Gp.index) :

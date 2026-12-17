@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeA2BlockTwist
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveInner
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeSCShapeBridge
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBExcE6ThreeAd
 
 public noncomputable section
 
@@ -19,21 +20,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 section Helpers
 
-
-private theorem zetaVec_mem_cubeRootTuples {Ω : Type} [Field Ω] {ζ : Ωˣ} (hζ : ζ ^ 3 = 1)
-    (v : Fin Tag.E6.rank → ZMod 3) : zetaVec ζ hζ v ∈ cubeRootTuples Ω := by
-  rw [mem_cubeRootTuples]
-  intro i
-  rw [zetaVec_apply, ← pow_mul, mul_comm, pow_mul, hζ, one_pow]
-
-private theorem rootDiagUnit_mem_thetaFixed_of_cube {Ω : Type} [Field Ω] [IsAlgClosed Ω]
-    (Fr : Ω →+* Ω) {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (h3 : 3 ∣ q + 1)
-    {b : Fin Tag.E6.rank → Ωˣ} (hb : ∀ i, b i ^ 3 = 1) :
-    rootDiagUnit Tag.E6 b ∈ thetaFixed Fr := by
-  rw [mem_thetaFixed]
-  refine ⟨torusGroup_le_adjointGroup_E6 (rootDiagUnit_mem_torusGroup b), ?_⟩
-  simpa [TwistedDiag.theta, TwistedDiag.n0] using
-    (conj_twistE6_rootDiagUnit_of_cube (Fr := Fr) hFr h3 b hb)
 
 private theorem exists_three_six_thetaFixed {Ω : Type} [Field Ω] [IsAlgClosed Ω]
     {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (h3 : 3 ∣ q + 1)

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Five
 public import CFSG.Quasithin.H13.L32NLem14324p
 public import CFSG.Quasithin.Vol2.Ch1Chief
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,25 +16,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 
 namespace L14324
-
-theorem card_SL_two_zmod (r : ℕ) [Fact r.Prime] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod r)) = r * (r ^ 2 - 1) := by
-  let := Fintype.ofFinite (ZMod r)
-  have hq : 1 < Fintype.card (ZMod r) := Fintype.one_lt_card
-  have hc : Fintype.card (ZMod r) = r := ZMod.card r
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    show Fintype.card (ZMod r) ^ 2 - Fintype.card (ZMod r) =
-      Fintype.card (ZMod r) * (Fintype.card (ZMod r) - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm, hc]
-
-theorem ne_40320 (r : ℕ) : r * (r ^ 2 - 1) ≠ 40320 := by
-  intro h
-  rcases (by omega : r ≤ 34 ∨ 35 ≤ r) with hr | hr
-  · interval_cases r <;> norm_num at h
-  · have h1 : 35 ^ 2 - 1 ≤ r ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hr 2) 1
-    have h2 : 35 * (35 ^ 2 - 1) ≤ r * (r ^ 2 - 1) := Nat.mul_le_mul hr h1
-    rw [h] at h2
-    norm_num at h2
 
 section Abstract
 
@@ -218,7 +201,7 @@ theorem inj_of_a36 (φ : Q →* (V ≃ₗ[ZMod 2] V)) {Kb : Subgroup Q}
     exact h1.symm
   obtain ⟨hconc, ⟨-, -, hcase, -, -⟩, -⟩ := hstrong
   have hFR : CFSG.fittingSubgroup X ≤ R :=
-    A3.le_solvableRadical inferInstance inferInstance
+    Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
   have hno3 : ¬ (N ≤ Subgroup.center X ∧ Nat.card N = 3) := by
     rintro ⟨hNZ, hN3⟩
     have hker : ∀ c, φX c = 1 → ∀ w, c * w = w * c := fun c hc w =>
@@ -305,7 +288,7 @@ theorem inj_of_a36 (φ : Q →* (V ≃ₗ[ZMod 2] V)) {Kb : Subgroup Q}
     · obtain ⟨r, hr, -, χ₀, hχ₀, hχker⟩ := exists_sl2_surjection_of_case34 h34
       have : Fact r.Prime := ⟨hr⟩
       have h1 := Subgroup.card_ker_mul_card_of_surjective hχ₀
-      rw [hχker, card_SL_two_zmod, hcardX, hR2] at h1
+      rw [hχker, card_sl2_zmod, hcardX, hR2] at h1
       have hpos : 0 < Nat.card (CFSG.fittingSubgroup X) := Nat.card_pos
       have h2 : r * (r ^ 2 - 1) = 40320 := by
         have : Nat.card (CFSG.fittingSubgroup X) * (r * (r ^ 2 - 1)) =

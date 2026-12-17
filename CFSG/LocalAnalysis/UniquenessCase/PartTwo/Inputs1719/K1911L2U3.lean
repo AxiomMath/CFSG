@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.K1911L2Sq
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.K1911U3Sub
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.BorelOvergroupHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -17,11 +20,11 @@ theorem card_isU3_torus_factor {X : Type} [Group X] {n : ℕ} (h : IsU3 X n)
       ((2 ^ n) ^ 3 * (2 ^ n + 1) ^ 2 * ((2 ^ n) ^ 2 - 2 ^ n + 1)) := by
   have hcop : Nat.Coprime 3 (2 ^ n + 1) :=
     (Nat.prime_three.coprime_iff_not_dvd).2
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S898.not_three_dvd_two_pow_add_one_of_even heven)
+      (not_three_dvd_two_pow_add_one_of_even heven)
   have hgcd : Nat.gcd 3 (2 ^ n + 1) = 1 := Nat.Coprime.gcd_eq_one hcop
   rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19.card_of_isU3 h, hgcd, Nat.div_one,
-    CFSG.Quasithin.Ch1Four.sq_sub_one_eq,
-    CFSG.Quasithin.Ch1Four.cube_add_one_eq (Nat.one_le_two_pow (n := n))]
+    lv_sq_sub_one,
+    cube_add_one_factor (Nat.one_le_two_pow (n := n))]
   ring
 
 theorem coprime_two_pow_sub_one_sq_sub_add_one {n : ℕ} (_hn : 1 ≤ n) :
@@ -126,11 +129,11 @@ theorem torusFixedConcl_l2_u3_prod {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] 
   have : IsSimpleGroup Y₁ := CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isSimpleGroup hb₁
   have : IsSimpleGroup Y₂ := CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isSimpleGroup hb₂
   have hZ₁ : Subgroup.center Y₁ = ⊥ :=
-    CFSG.BenderSuzuki.center_eq_bot_of_isSimpleGroup_of_not_commutative inferInstance (by
+    center_eq_bot_of_isSimpleGroup' inferInstance (by
       obtain ⟨a, b, hab⟩ := CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.exists_not_commute hb₁
       exact fun h => hab ((commute_iff_eq a b).mpr (h a b)))
   have hZ₂ : Subgroup.center Y₂ = ⊥ :=
-    CFSG.BenderSuzuki.center_eq_bot_of_isSimpleGroup_of_not_commutative inferInstance (by
+    center_eq_bot_of_isSimpleGroup' inferInstance (by
       obtain ⟨a, b, hab⟩ := CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.exists_not_commute hb₂
       exact fun h => hab ((commute_iff_eq a b).mpr (h a b)))
   intro A t hAcard ht hinv Q hQ hQB

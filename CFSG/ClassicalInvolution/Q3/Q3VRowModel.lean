@@ -12,9 +12,6 @@ open CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
   (isHyperbolicPlane_stdPlane longBlock planeGroup_stdPlane stdPlane)
 
-theorem statedLieAdmissible_psp_rank {n : ℕ} (hn : 2 ≤ n) : StatedLieAdmissible .PSp n 3 1 :=
-  ⟨Nat.prime_three, le_rfl, hn, fun h => by simpa using congrArg Prod.snd h⟩
-
 
 theorem finite_psp_rank (n : ℕ) : Finite (modelUniv .PSp n 3 1 Nat.prime_three).K :=
   inferInstanceAs (Finite (StatedSp n (GaloisField 3 1)))

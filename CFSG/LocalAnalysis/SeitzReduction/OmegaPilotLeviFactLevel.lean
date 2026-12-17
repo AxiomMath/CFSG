@@ -23,15 +23,11 @@ variable {F : Type} [Field F] {k m : ℕ}
 
 section Levi
 
-theorem statedQuadPlus_eq_dotProduct (w : Fin k ⊕ Fin k → F) :
-    StatedQuadPlus k F w = (w ∘ Sum.inl) ⬝ᵥ (w ∘ Sum.inr) :=
-  rfl
-
 theorem statedQuadPlus_fromBlocks_mulVec (A B : Matrix (Fin k) (Fin k) F)
     (v : Fin k ⊕ Fin k → F) :
     StatedQuadPlus k F (fromBlocks A 0 0 B *ᵥ v) =
       (v ∘ Sum.inl) ⬝ᵥ ((Aᵀ * B) *ᵥ (v ∘ Sum.inr)) := by
-  rw [statedQuadPlus_eq_dotProduct, fromBlocks_mulVec]
+  rw [LocalAnalysis.GLTheoremA.I107L.quad_eq_dot, fromBlocks_mulVec]
   have h1 : (A *ᵥ v ∘ Sum.inl + (0 : Matrix (Fin k) (Fin k) F) *ᵥ v ∘ Sum.inr ⊕ᵥ
       ((0 : Matrix (Fin k) (Fin k) F) *ᵥ v ∘ Sum.inl + B *ᵥ v ∘ Sum.inr)) ∘ Sum.inl =
       A *ᵥ (v ∘ Sum.inl) := by
@@ -106,7 +102,7 @@ theorem mem_omegaLeviGL_of_isometry {y : GL (Fin k ⊕ Fin k) F}
   have hN : (M.toBlocks₁₁)ᵀ * M.toBlocks₂₂ = 1 := by
     ext i j
     have h := hiso (Sum.elim (Pi.single i 1) (Pi.single j 1))
-    rw [hMb, statedQuadPlus_fromBlocks_mulVec, statedQuadPlus_eq_dotProduct] at h
+    rw [hMb, statedQuadPlus_fromBlocks_mulVec, LocalAnalysis.GLTheoremA.I107L.quad_eq_dot] at h
     simp only [Sum.elim_comp_inl, Sum.elim_comp_inr, mulVec_single_one, single_dotProduct,
       one_mul] at h
     have h' : ((M.toBlocks₁₁)ᵀ * M.toBlocks₂₂) i j = (Pi.single j (1 : F) : Fin k → F) i := h

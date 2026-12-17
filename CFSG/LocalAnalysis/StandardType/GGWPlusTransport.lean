@@ -1,51 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBMeta
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
-
-private theorem mulAut_conj_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private theorem mulAut_congr_trans {A B C : Type*} [Group A] [Group B] [Group C]
-    (θ : A ≃* B) (e : B ≃* C) (φ : MulAut A) :
-    MulAut.congr (θ.trans e) φ = MulAut.congr e (MulAut.congr θ φ) := by
-  ext x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_trans_apply]
-
-private theorem range_conj_map_congr {R R' : Type*} [Group R] [Group R'] (e : R ≃* R') :
-    (MulAut.conj : R →* MulAut R).range.map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : R' →* MulAut R').range := by
-  apply le_antisymm
-  · rintro y ⟨z, ⟨r, rfl⟩, rfl⟩
-    exact ⟨e r, (mulAut_conj_congr e r).symm⟩
-  · rintro y ⟨r, rfl⟩
-    exact ⟨MulAut.conj (e.symm r), ⟨e.symm r, rfl⟩, by
-      simpa using mulAut_conj_congr e (e.symm r)⟩
-
-private theorem map_centralizer_eq_of_mulEquiv {G G' : Type*} [Group G] [Group G']
-    (f : G ≃* G') (S : Subgroup G) :
-    (Subgroup.centralizer (S : Set G)).map f.toMonoidHom =
-      Subgroup.centralizer ((S.map f.toMonoidHom : Subgroup G') : Set G') := by
-  apply le_antisymm
-  · rintro y ⟨z, hz, rfl⟩
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    rintro h ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hz s hs]
-  · intro y hy
-    rw [show y = f.toMonoidHom (f.symm y) from (f.apply_symm_apply y).symm,
-      Subgroup.mem_map_iff_mem (f := f.toMonoidHom) f.injective]
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro s hs
-    apply f.injective
-    rw [map_mul, map_mul, f.apply_symm_apply]
-    exact Subgroup.mem_centralizer_iff.mp hy (f.toMonoidHom s) ⟨s, hs, rfl⟩
 
 theorem ggWPlusTableB_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     {I : Set (MulAut R)} {I' : Set (MulAut R')} (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I')
@@ -56,7 +19,7 @@ theorem ggWPlusTableB_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R'] (
   have hgg : ggLAut L' (θ.trans e) = f.toMonoidHom.comp (ggLAut L' θ) := by
     ext g x
     exact DFunLike.congr_fun
-      (mulAut_congr_trans θ e (centerQuotAut L' (L'.normalizerMonoidHom g))) x
+      (congr_trans_apply θ e (centerQuotAut L' (L'.normalizerMonoidHom g))) x
   have hInn : (MulAut.conj : R' →* MulAut R').range =
       ((MulAut.conj : R →* MulAut R).range).map f.toMonoidHom :=
     (range_conj_map_congr e).symm
@@ -83,7 +46,7 @@ theorem ggWPlusTableB_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R'] (
       Subgroup.centralizer (ggLAutImage L' (θ.trans e) E) =
       ((MulAut.conj : R →* MulAut R).range ⊔
         Subgroup.centralizer (ggLAutImage L' θ E)).map f.toMonoidHom := by
-    rw [Subgroup.map_sup, hInn, himg, map_centralizer_eq_of_mulEquiv f (ggLAutImage L' θ E)]
+    rw [Subgroup.map_sup, hInn, himg, map_centralizer_of_equiv f (ggLAutImage L' θ E)]
   have hpel' : ∀ a ∈ A.map f.toMonoidHom, (∃ k : ℕ, a ^ p ^ k = 1) →
       a ∈ (MulAut.conj : R' →* MulAut R').range ⊔
         Subgroup.centralizer (ggLAutImage L' (θ.trans e) E) := by
@@ -95,7 +58,7 @@ theorem ggWPlusTableB_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R'] (
   have hE₁A' : E₁.map f.toMonoidHom ≤ A.map f.toMonoidHom := Subgroup.map_mono hE₁A
   have hAM₁' : A.map f.toMonoidHom ⊓
       Subgroup.centralizer (ggLAutImage L' (θ.trans e) E) ≤ M₁.map f.toMonoidHom := by
-    rw [himg, ← map_centralizer_eq_of_mulEquiv f (ggLAutImage L' θ E),
+    rw [himg, ← map_centralizer_of_equiv f (ggLAutImage L' θ E),
       ← Subgroup.map_inf A (Subgroup.centralizer (ggLAutImage L' θ E)) f.toMonoidHom
         f.injective]
     exact Subgroup.map_mono hAM₁

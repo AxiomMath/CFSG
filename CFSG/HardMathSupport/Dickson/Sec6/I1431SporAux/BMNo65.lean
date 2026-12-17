@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteen
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Reduce
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -110,7 +111,7 @@ theorem noOrder65_B : NoOrder 65 NativeSporadic.B := by
   intro g hg
   have hfin : Finite NativeSporadic.B := CFSG.Monster.B.Pinned.finite_B
   have hp2 : ¬ 13 ^ 2 ∣ Nat.card NativeSporadic.B := by
-    rw [CFSG.RankThree.OddKernel.card_B_eq]
+    rw [ComponentClassification.CatLeaf.card_nativeB']
     norm_num
   have P := b13_parts
   have inv : ∀ {t : NativeSporadic.B}, t * t = 1 → t ≠ 1 →
@@ -119,7 +120,7 @@ theorem noOrder65_B : NoOrder 65 NativeSporadic.B := by
     have h2' : orderOf t = 2 := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime (by rw [pow_two]; exact h1) h2
-    exact babyInv_zero_of_rank_1860 h2' h3
+    exact BSeven.babyInv_zero_of_rank_1860 h2' h3
   have i1 := inv P.mul_self_t1 P.ne_one_t1 P.rank_t1
   have i2 := inv P.mul_self_t2 P.ne_one_t2 P.rank_t2
   have i5 := inv P.mul_self_t5 P.ne_one_t5 P.rank_t5

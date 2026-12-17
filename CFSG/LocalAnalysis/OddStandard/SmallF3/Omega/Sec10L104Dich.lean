@@ -19,7 +19,7 @@ theorem sec10L104_K0_normalizes_K1 {K1 K2 N K0 : Subgroup G}
     ∀ k ∈ K0, ∀ x ∈ K1, k * x * k⁻¹ ∈ K1 := by
   intro k hk x hx
   obtain ⟨n, hn, k', hk', rfl⟩ := hdec k hk
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hc12 hk'
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hc12 hk'
   have hbx : b * x = x * b := (hc12 x hx b hb).symm
   have hax : a * x * a⁻¹ ∈ K1 := K1.mul_mem (K1.mul_mem ha hx) (K1.inv_mem ha)
   have hn1 : n * (a * x * a⁻¹) = (a * x * a⁻¹) * n := hNc n hn _ ((le_sup_left : K1 ≤ K1 ⊔ K2) hax)

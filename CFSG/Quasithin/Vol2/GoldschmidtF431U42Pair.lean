@@ -12,16 +12,13 @@ namespace CFSG.Quasithin.H13.F431.U42
 open CFSG.Quasithin CFSG.Open U42F431
 open scoped Pointwise
 
-theorem chkMisc_spec : chkMisc = true :=
-  Certificates.certificate4161.2.2.2.2.2.2.2.1
-
 theorem misc_spec :
     comp (comp (comp (tpTab.getD 31 []) (tpTab.getD 5 [])) (tpTab.getD 36 [])) (tpTab.getD 44 []) =
       yL ∧
     (∃ k < 5, Tl.contains (comp (comp (DL 1) (gTL k)) (evalW (invW (DW.getD 1 [])))) = false) ∧
     (∃ k < 5, Tl.contains (comp (comp (DL 2) (gTL k)) (evalW (invW (DW.getD 2 [])))) = false) ∧
     (∀ p ∈ L0, Tl.contains (tpTab.getD p []) = true) := by
-  have h := chkMisc_spec
+  have h := Certificates.chkMisc_true
   simp only [chkMisc, Bool.and_eq_true, beq_iff_eq, List.any_eq_true, List.all_eq_true,
     List.mem_range, Bool.not_eq_true', and_assoc] at h
   exact h

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OuterLinearDescent
 public import CFSG.RankThree.PartOne.KC.LinearNoninnerPlaneInner
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -33,16 +34,6 @@ section Lift
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem conjAut_toGL (X : SpecialLinearGroup (Fin n) K) :
-    conjAut n K (SpecialLinearGroup.toGL X) = MulAut.conj (proj n K X) := by
-  ext y
-  obtain ⟨Y, rfl⟩ := proj_surjective n K y
-  rw [conjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  apply SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, map_mul,
-    map_mul, map_inv]
-
 theorem exists_rational_lift [Finite K] {ℓ e p : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (he : 1 ≤ e)
     (hK : Nat.card K = ℓ ^ e) (σ : K ≃+* K) (hσ : orderOf σ = p) (hn : 1 ≤ n)
     {g : projectiveSL n K} (hg : fieldAut n K σ g = g) :
@@ -72,7 +63,7 @@ theorem exists_rational_lift [Finite K] {ℓ e p : ℕ} (hp : p.Prime) (hℓ : �
     exact zero_ne_one h1
   obtain ⟨c', hc'0, hc'⟩ := exists_rational_smul hp hℓ he hK σ hσ hX0 hXσ
   refine ⟨GeneralLinearGroup.scalar (Fin n) (Units.mk0 c' hc'0) * SpecialLinearGroup.toGL X, ?_, ?_⟩
-  · rw [map_mul, conjAut_scalar, one_mul, conjAut_toGL]
+  · rw [map_mul, conjAut_scalar, one_mul, LocalAnalysis.RankFourTheoremC.l212in_conjAut_toGL]
   · have hcoe : ((GeneralLinearGroup.scalar (Fin n) (Units.mk0 c' hc'0) *
         SpecialLinearGroup.toGL X : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
         c' • (X : Matrix (Fin n) (Fin n) K) := by
@@ -107,7 +98,7 @@ theorem exists_normalized_lift [Finite K] {k : Subfield K} {p : ℕ} (hp : p.Pri
   set δ : Kˣ := GeneralLinearGroup.det Ĝ₀ with hδ
   have hδp : δ ^ p = c ^ n := by
     have h2 := congrArg GeneralLinearGroup.det hc
-    rw [det_scalar_gl_units, map_pow] at h2
+    rw [ggK1Al_det_scalar_units, map_pow] at h2
     exact h2.symm
   have hδσ : σ (δ : K) = δ := by
     have h2 : σ (Ĝ₀ : Matrix (Fin n) (Fin n) K).det = (Ĝ₀ : Matrix (Fin n) (Fin n) K).det := by

@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.NoE27Sp4
 public import CFSG.Adapters.LinearCatalogStated
 public import CFSG.Quasithin.Background.F918G2
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -55,10 +57,6 @@ theorem Shape.not_abelian_nine_equiv (h : Shape K) (e : K ≃* M) {A : Subgroup 
     intro h1
     exact ha3 (e.symm.injective (by rw [h1, map_one]))
 
-omit [Finite K] in
-theorem three_dvd_card_of_equiv (e : K ≃* M) (h : 3 ∣ Nat.card M) : 3 ∣ Nat.card K := by
-  rwa [Nat.card_congr e.toEquiv]
-
 theorem three_dvd_of_witness [Finite M] (e : K ≃* M) (hM : Witness M) : 3 ∣ Nat.card K := by
   obtain ⟨E, -, hE, -⟩ := hM.of_mulEquiv e.symm
   have h := Subgroup.card_subgroup_dvd_card E
@@ -80,7 +78,7 @@ namespace ClassicalArith
 theorem three_dvd_psl {q n : ℕ} (hq : ¬ 3 ∣ q) (hn : 2 ≤ n) :
     3 ∣ lieOrderNumerator .PSL n q := by
   simp only [lieOrderNumerator]
-  exact Dvd.dvd.mul_left ((dvd_sq_sub_one_of_not_dvd hq).trans
+  exact Dvd.dvd.mul_left ((rest_three_dvd_sq_sub_one hq).trans
     (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) (Finset.mem_Icc.2 ⟨le_rfl, hn⟩))) _
 
 theorem three_dvd_psu {q n : ℕ} (hq : ¬ 3 ∣ q) (hn : 2 ≤ n) :
@@ -89,12 +87,12 @@ theorem three_dvd_psu {q n : ℕ} (hq : ¬ 3 ∣ q) (hn : 2 ≤ n) :
   have h := Finset.dvd_prod_of_mem (fun i => if Even i then q ^ i - 1 else q ^ i + 1)
     (Finset.mem_Icc.2 ⟨le_rfl, hn⟩)
   simp only [even_two, ↓reduceIte] at h
-  exact Dvd.dvd.mul_left ((dvd_sq_sub_one_of_not_dvd hq).trans h) _
+  exact Dvd.dvd.mul_left ((rest_three_dvd_sq_sub_one hq).trans h) _
 
 theorem three_dvd_psp {q n : ℕ} (hq : ¬ 3 ∣ q) (hn : 1 ≤ n) :
     3 ∣ lieOrderNumerator .PSp n q := by
   simp only [lieOrderNumerator]
-  exact Dvd.dvd.mul_left ((three_dvd_even hq 1).trans
+  exact Dvd.dvd.mul_left ((ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 1).trans
     (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) (Finset.mem_Icc.2 ⟨le_rfl, hn⟩))) _
 
 theorem orderOf_neg_card_zmod_three {q : ℕ} (hq : q % 3 = 1) : orderOf (-(q : ZMod 3)) = 2 := by
@@ -209,7 +207,7 @@ theorem familyAt_A (r : ℕ) (q : PrimePower) (hq : q.p = 2) : FamilyAt (.A r q)
       have hm0 : q.p ^ q.exponent - 1 ≠ 0 := by omega
       have hS := hSh (three_dvd_of_factorization hK0 hm0 hfac h1)
       have h9 := nine_dvd_of_factorization hK0 hm0 hfac hS.dvd27
-      obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd_card_sub_one (F := F) (d := 9)
+      obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd_card_sub_one (K := F) (d := 9)
         (by rw [hF]; exact h9)
       obtain ⟨A, hA, hc, h27, a, ha, ha3⟩ := exists_abelian_nine hζ (StatedSL 3 F)
         fun u _ hprod => by
@@ -233,7 +231,7 @@ theorem familyAt_A (r : ℕ) (q : PrimePower) (hq : q.p = 2) : FamilyAt (.A r q)
         (by rw [hF, orderOf_card_zmod_three hmod]; norm_num))
   ·
     by_cases h1 : 3 ∣ q.p ^ q.exponent - 1
-    · obtain ⟨ω, hω⟩ := exists_orderOf_eq_of_dvd_card_sub_one (F := F) (d := 3)
+    · obtain ⟨ω, hω⟩ := exists_orderOf_eq_of_dvd_card_sub_one (K := F) (d := 3)
         (by rw [hF]; exact h1)
       obtain ⟨E, hE, hEc⟩ := exists_elemAbelian_four_projDiag Nat.prime_three (n := 4 + 1)
         (by norm_num) (Or.inr (by norm_num)) hω (StatedSL (4 + 1) F) fun u _ _ hprod => by

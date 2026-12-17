@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
 public import CFSG.RankThree.PartOne.AUTSL.OmegaForm
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 

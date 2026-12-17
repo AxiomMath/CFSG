@@ -12,20 +12,25 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -35,27 +40,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem card_mulAut_le_six_of_card_four {V : Type*} [Group V] [Finite V] (hV : Nat.card V = 4) :
-    Nat.card (MulAut V) ≤ 6 ∧ Finite (MulAut V) := by
-  classical
-  let f : MulAut V → Equiv.Perm {v : V // v ≠ 1} := fun a =>
-    Equiv.Perm.subtypePerm a.toEquiv (by intro v; simp)
-  have hf : Function.Injective f := by
-    intro a b hab
-    ext v
-    by_cases hv : v = 1
-    · simp [hv]
-    · exact congrArg Subtype.val (DFunLike.congr_fun hab ⟨v, hv⟩)
-  have : Fintype V := Fintype.ofFinite V
-  have hthree : Nat.card {v : V // v ≠ 1} = 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl]
-    have hone : Fintype.card {v : V // v = 1} = 1 := by simp
-    rw [hone, ← Nat.card_eq_fintype_card, hV]
-  refine ⟨?_, Finite.of_injective f hf⟩
-  calc Nat.card (MulAut V) ≤ Nat.card (Equiv.Perm {v : V // v ≠ 1}) :=
-        Nat.card_le_card_of_injective f hf
-    _ = 6 := by rw [Nat.card_perm, hthree]; rfl
 
 variable [Finite G] {T M L : Subgroup G}
 
@@ -77,9 +61,6 @@ theorem almostSpecialHyp_g1 (h : Hyp1281Two G T M L) :
       (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) :=
   h.almostSpecialHyp h.isHz_centralizer
 
-theorem uOfL22_le_T (h : Hyp1281Two G T M L) : uOfL22 T M ≤ T :=
-  h.almostSpecialHyp_g1.G22_three.1
-
 theorem T_le_normalizer_uOfL22 (h : Hyp1281Two G T M L) :
     T ≤ Subgroup.normalizer (uOfL22 T M : Set G) :=
   h.almostSpecialHyp_g1.G22_three.2
@@ -91,10 +72,6 @@ theorem g1_le_normalizer_uOfL22 (_h : Hyp1281Two G T M L) :
 
 omit [Finite G] in
 theorem VZ_le_uOfL22 (T M : Subgroup G) : VZ T M ≤ uOfL22 T M := le_conjClosure _ _
-
-omit [Finite G] in
-theorem omegaOneCenter_le_VZ (T M : Subgroup G) : quasithinOmegaOneCenter T ≤ VZ T M :=
-  le_conjClosure _ _
 
 theorem uOfL22_le_g1 (h : Hyp1281Two G T M L) :
     uOfL22 T M ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
@@ -196,9 +173,9 @@ theorem LT_le_normalizer_VZ (h : Hyp1281Two G T M L) :
   (sup_le h.le h.inM.2).trans h.isTwoReducedIn.1.2.1
 
 theorem card_autOn_LT (h : Hyp1281Two G T M L) : Nat.card (autOn (L ⊔ T) (VZ T M)) = 6 := by
-  rw [card_autOn_eq_relIndex h.LT_le_normalizer_VZ, h.centralizer]
+  rw [AutOn.card_autOn_eq_relIndex h.LT_le_normalizer_VZ, h.centralizer]
   have hsub : (pCoreOf 2 (L ⊔ T)).subgroupOf (L ⊔ T) = CFSG.Open.pCore 2 ↥(L ⊔ T) :=
-    map_subtype_subgroupOf' (CFSG.Open.pCore 2 ↥(L ⊔ T))
+    map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 ↥(L ⊔ T))
   show ((pCoreOf 2 (L ⊔ T)).subgroupOf (L ⊔ T)).index = 6
   rw [hsub]
   exact h.card_OTwoQuot
@@ -456,7 +433,7 @@ theorem uOfL22_le_normalizer_wOfU (h : Hyp1281Two G T M L) :
     uOfL22 T M ≤ Subgroup.normalizer (wOfU T M : Set G) := by
   intro u hu
   have h1 : u ∈ Subgroup.normalizer (Subgroup.centralizer (VZ T M : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer'' _ (h.uOfL22_le_normalizer_VZ hu)
+    normalizer_le_centralizer_normalizer _ (h.uOfL22_le_normalizer_VZ hu)
   have h2 : u ∈ Subgroup.normalizer (uOfL22 T M : Set G) := Subgroup.le_normalizer hu
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h2, h1⟩
 
@@ -464,7 +441,7 @@ theorem T_le_normalizer_wOfU (h : Hyp1281Two G T M L) :
     T ≤ Subgroup.normalizer (wOfU T M : Set G) := by
   intro t ht
   have h1 : t ∈ Subgroup.normalizer (Subgroup.centralizer (VZ T M : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer'' _ (h.inM.2.trans h.isTwoReducedIn.1.2.1 ht)
+    normalizer_le_centralizer_normalizer _ (h.inM.2.trans h.isTwoReducedIn.1.2.1 ht)
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h.T_le_normalizer_uOfL22 ht, h1⟩
 
 theorem mem_wOfU_or_inv_mul_mem (h : Hyp1281Two G T M L) {u u' : G} (hu : u ∈ uOfL22 T M)

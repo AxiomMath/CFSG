@@ -2,38 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin
 
 namespace R3c18
-
-theorem odd_pow_two_mod_three {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem exists_frob_pow {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) :
-    ∃ j : ℕ, ∀ x : K, σ x = x ^ (2 ^ j) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, hf⟩ := FiniteField.card K 2
-  obtain ⟨σ₀, hσ₀, -, hgen, -, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      (F := K) Nat.prime_two (n := (f : ℕ)) f.pos (by rw [Nat.card_eq_fintype_card, hf.2])
-  have hmem : σ ∈ Subgroup.zpowers σ₀ := by rw [hgen]; exact Subgroup.mem_top σ
-  have : Finite (K ≃+* K) := Finite.of_injective (fun τ : K ≃+* K => (τ : K → K)) DFunLike.coe_injective
-  have hfin : IsOfFinOrder σ₀ := isOfFinOrder_of_finite σ₀
-  obtain ⟨j, hj⟩ := (hfin.mem_powers_iff_mem_zpowers).2 hmem
-  have key : ∀ (m : ℕ) (x : K), (σ₀ ^ m) x = x ^ (2 ^ m) := by
-    intro m
-    induction m with
-    | zero => intro x; simp
-    | succ m ih =>
-      intro x
-      rw [pow_succ, RingAut.mul_apply, hσ₀, ih, ← pow_mul, pow_succ 2 m, mul_comm]
-  exact ⟨j, fun x => by rw [← hj]; exact key j x⟩
 
 theorem pow_iter_frob {K : Type} [Field K] (σ : K ≃+* K) {t : ℕ} (ht : ∀ x : K, σ x = x ^ t) (n : ℕ)
     (x : K) : (σ ^ n) x = x ^ (t ^ n) := by
@@ -69,7 +44,7 @@ theorem isCube_of_prod_pow {G : Type*} [CommGroup G] [Finite G] [IsCyclic G] {t 
     have h2 : t % 3 = 2 := by omega
     have : t ^ n % 3 = 2 := by
       rw [Nat.pow_mod, h2]
-      exact odd_pow_two_mod_three hn
+      exact two_pow_mod_three_odd hn
     omega
   set S : ℕ := ∑ i ∈ Finset.range n, t ^ i with hS
   have hSmod : S % 3 = n % 3 := by

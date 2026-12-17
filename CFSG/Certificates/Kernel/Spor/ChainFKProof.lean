@@ -8,6 +8,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Prelude
 
 public section
 
@@ -69,7 +70,7 @@ theorem memFull3_proved {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
     refine ⟨by simp; omega, fun j hj x hx => ?_⟩
     simp only [Nat.mul_eq] at hj
     unfold stepX
-    rw [nIf_v]
+    rw [nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -89,7 +90,7 @@ theorem memFull3_proved {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
     unfold allInvSteps
     rw [getElem!_pos _ i (by simp [hb]; exact hi), Array.getElem_ofFn]
     unfold levInvSteps invX
-    rw [hl, nIf_v]
+    rw [hl, nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -155,7 +156,7 @@ theorem memFull3_proved {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
       trInvK (PAR l) (LAB l) (invX F FI (IDX l) (LEN l)) (Mr l) k p < n :=
     fun l hl k hk p hpn => trInvK_lt (hm l hl) (hIlt l hl) _ _ _ hk hpn
   unfold siftFull3 at hsift
-  simp only [strictB_v, bAnd_iff] at hsift
+  simp only [KC.C690.gcSB, bAnd_iff] at hsift
   obtain ⟨s0, s1, s2, s3⟩ := hsift
   have k0lt := Nat.blt_eq.mp s0
   have k1lt := Nat.blt_eq.mp s1

@@ -16,14 +16,6 @@ theorem rhoTFrame_piSU_scalarGL (c : F4ˣ) :
     exact Subtype.ext (scalarGL_central c w).symm
   exact MonoidHom.mem_ker.1 (center_le_ker hz)
 
-private theorem rhoTFrame_card_ker_le :
-    Nat.card piSU.ker ≤ 3 := by
-  have h1 := card_SU0_eq
-  rw [range_piSU, card_T46] at h1
-  have h2 := card_SU0_mul_three_le
-  have h3 := card_GU0_le
-  omega
-
 theorem rhoTFrame_ker_scalar
     {g : SU0} (h : piSU g = 1) :
     ∃ c : F4, c ≠ 0 ∧ ((g : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) = c • 1 := by

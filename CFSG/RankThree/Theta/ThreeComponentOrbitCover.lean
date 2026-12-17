@@ -7,6 +7,11 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -94,47 +99,6 @@ theorem mem_center_iff_mem_centralizer (K : Subgroup G) (m : K) :
   exact ⟨fun h => mem_map_of_mem _ h, fun ⟨m', hm', he⟩ => by
     rwa [show m = m' from Subtype.ext he.symm]⟩
 
-theorem map_conj_eq_of_mem_normalizer {L : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (L : Set G)) : L.map (MulAut.conj g).toMonoidHom = L := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hg x).1 hx
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp [mul_assoc]⟩
-    simpa using (mem_normalizer_iff.1 (inv_mem hg) y).1 hy
-
-theorem mem_normalizer_of_map_conj_le {D : Subgroup G} {g : G}
-    (h1 : D.map (MulAut.conj g).toMonoidHom ≤ D) (h2 : D.map (MulAut.conj g⁻¹).toMonoidHom ≤ D) :
-    g ∈ normalizer (D : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h1 (mem_map_of_mem _ hy), fun hy => ?_⟩
-  have h := h2 (mem_map_of_mem _ hy)
-  simpa [mul_assoc] using h
-
-theorem mem_centralizer_sup {H K : Subgroup G} {x : G} (hH : x ∈ centralizer (H : Set G))
-    (hK : x ∈ centralizer (K : Set G)) : x ∈ centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have hle : H ⊔ K ≤ centralizer ({x} : Set G) := sup_le
-    (fun h hh => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hH h hh))
-    (fun h hh => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hK h hh))
-  exact mem_centralizer_iff.2 fun h hh => mem_centralizer_singleton_iff.1 (hle hh)
-
-theorem apply_mem_center_iff {H K : Type*} [Group H] [Group K] (e : H ≃* K) (x : H) :
-    e x ∈ center K ↔ x ∈ center H := by
-  constructor
-  · intro h
-    rw [mem_center_iff] at h ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e g)
-  · intro h
-    rw [mem_center_iff] at h ⊢
-    intro g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, h g]
-
 theorem exists_eq_insert_pair_of_ncard_eq_three {α : Type*} {s : Set α} {a : α} (ha : a ∈ s)
     (hs : s.ncard = 3) : ∃ b c, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ s = {a, b, c} := by
   obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Set.ncard_eq_three.1 hs
@@ -156,8 +120,8 @@ variable {L L₁ L₂ : Subgroup G} (c10 : L₁ ≤ centralizer (L : Set G))
       fun m n => mem_centralizer_iff.1 (c21 n.2) m m.2)
     fun a bc => mem_centralizer_iff.1
       (mul_mem (c10 bc.1.2) (c20 bc.2.2) : (bc.1 : G) * bc.2 ∈ centralizer (L : Set G)) a a.2)
-    _ fun x => mul_mem (mem_sup_left (mem_sup_left x.1.2))
-      (mul_mem (mem_sup_left (mem_sup_right x.2.1.2)) (mem_sup_right x.2.2.2))
+    _ fun x => mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left x.1.2))
+      (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right x.2.1.2)) (Subgroup.mem_sup_right x.2.2.2))
 
 include c10 c20 c21 in
 theorem coe_tripleMul (l : L × L₁ × L₂) :
@@ -214,7 +178,7 @@ theorem coe_tripleMul_mem_centralizer_iff (l : L × L₁ × L₂) :
     have hm : ∀ x : G, x ∈ centralizer (L : Set G) → x ∈ centralizer (L₁ : Set G) →
         x ∈ centralizer (L₂ : Set G) →
         x ∈ centralizer ((L ⊔ L₁ ⊔ L₂ : Subgroup G) : Set G) := fun x a b c =>
-      mem_centralizer_sup (mem_centralizer_sup a b) c
+      FeitThompson.mem_centralizer_sup (FeitThompson.mem_centralizer_sup a b) c
     exact mul_mem (mul_mem (hm _ hc0 (c01 h₀) (c02 h₀)) (hm _ (c10 h₁) hc1 (c12 h₁)))
       (hm _ (c20 h₂) (c21 h₂) hc2)
 
@@ -232,19 +196,19 @@ theorem map_center_sup_three :
       ((mem_center_iff_mem_centralizer _ _).1 hd)
     change (tripleMul c10 c20 c21 l : G) ∈ _
     rw [coe_tripleMul]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left
       ((LocalCores.mem_map_center_iff L).2 ⟨l.1.2, h.1⟩)))
-      (mem_sup_left (mem_sup_right ((LocalCores.mem_map_center_iff L₁).2 ⟨l.2.1.2, h.2.1⟩))))
-      (mem_sup_right ((LocalCores.mem_map_center_iff L₂).2 ⟨l.2.2.2, h.2.2⟩))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right ((LocalCores.mem_map_center_iff L₁).2 ⟨l.2.1.2, h.2.1⟩))))
+      (Subgroup.mem_sup_right ((LocalCores.mem_map_center_iff L₂).2 ⟨l.2.2.2, h.2.2⟩))
   · have hD : ∀ x : G, x ∈ L ⊔ L₁ ⊔ L₂ → x ∈ centralizer (L : Set G) →
         x ∈ centralizer (L₁ : Set G) → x ∈ centralizer (L₂ : Set G) →
         x ∈ (center (L ⊔ L₁ ⊔ L₂ : Subgroup G)).map (L ⊔ L₁ ⊔ L₂).subtype := fun x hx a b c =>
-      (LocalCores.mem_map_center_iff _).2 ⟨hx, mem_centralizer_sup (mem_centralizer_sup a b) c⟩
+      (LocalCores.mem_map_center_iff _).2 ⟨hx, FeitThompson.mem_centralizer_sup (FeitThompson.mem_centralizer_sup a b) c⟩
     refine sup_le (sup_le ?_ ?_) ?_ <;> intro x hx <;>
       obtain ⟨hxK, hxc⟩ := (LocalCores.mem_map_center_iff _).1 hx
-    · exact hD x (mem_sup_left (mem_sup_left hxK)) hxc (c01 hxK) (c02 hxK)
-    · exact hD x (mem_sup_left (mem_sup_right hxK)) (c10 hxK) hxc (c12 hxK)
-    · exact hD x (mem_sup_right hxK) (c20 hxK) (c21 hxK) hxc
+    · exact hD x (Subgroup.mem_sup_left (Subgroup.mem_sup_left hxK)) hxc (c01 hxK) (c02 hxK)
+    · exact hD x (Subgroup.mem_sup_left (Subgroup.mem_sup_right hxK)) (c10 hxK) hxc (c12 hxK)
+    · exact hD x (Subgroup.mem_sup_right hxK) (c20 hxK) (c21 hxK) hxc
 
 include c10 c20 c21 in
 theorem ker_tripleMul_le :
@@ -284,7 +248,7 @@ theorem exists_quotient_center_mulEquiv (e₁ : L₁ ≃* L) (e₂ : L₂ ≃* L
       rw [show ν l = (QuotientGroup.mk l.1, QuotientGroup.mk (e₁ l.2.1),
           QuotientGroup.mk (e₂ l.2.2)) from rfl, Prod.mk_eq_one, Prod.mk_eq_one,
         QuotientGroup.eq_one_iff, QuotientGroup.eq_one_iff, QuotientGroup.eq_one_iff,
-        apply_mem_center_iff, apply_mem_center_iff]
+        mem_center_iff_equiv, mem_center_iff_equiv]
     have hμl : μ' l = 1 ↔ l.1 ∈ center L ∧ l.2.1 ∈ center L₁ ∧ l.2.2 ∈ center L₂ := by
       rw [show μ' l = (QuotientGroup.mk (μ l) : _ ⧸ center (L ⊔ L₁ ⊔ L₂ : Subgroup G)) from rfl,
         QuotientGroup.eq_one_iff, mem_center_iff_mem_centralizer,
@@ -421,28 +385,6 @@ theorem isComponent_of_mem_thetaComponents {p : ℕ} (hp : p.Prime)
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot) hL.2.2, hL.2.1⟩
 
-theorem center_map_le_pCore_three (hθ : aschbacherSolvableCore 3 G = ⊥) {K : Subgroup G}
-    (hK : IsComponent K) : (center K).map K.subtype ≤ pCore 3 G := by
-  have hr : ∀ r : ℕ, r.Prime → r ≠ 3 → pCore r G = ⊥ := fun r hr hr3 => le_bot_iff.1
-    (hθ ▸ (solvable_prime_complement_core_characterization Nat.prime_three).2.2.2.2.2.2 r hr hr3)
-  have hF : fittingSubgroup G ≤ pCore 3 G := by
-    rw [LocalCores.fittingSubgroup_eq_iSup_pCore]
-    refine iSup_le fun r => ?_
-    by_cases h : (r : ℕ) = 3
-    · rw [h]
-    · rw [hr r (Nat.prime_of_mem_primeFactors r.2) h]
-      exact bot_le
-  have : (layer G).Characteristic := LocalCores.layer_characteristic
-  set N : Subgroup G := layer G ⊓ centralizer (layer G : Set G) with hN
-  have hNc : IsMulCommutative N :=
-    ⟨⟨fun a b => Subtype.ext (mem_centralizer_iff.1 b.2.2 a a.2.1)⟩⟩
-  have hNF : N ≤ fittingSubgroup G :=
-    LocalCores.fitting_characteristic.2.2 N inferInstance inferInstance
-  refine le_trans ?_ (hNF.trans hF)
-  intro z hz
-  exact (LocalCores.mem_map_center_iff (layer G)).1
-    (LocalCores.center_component_le_center_layer hK hz)
-
 theorem center_isPGroup_and_dvd (hθ : aschbacherSolvableCore 3 G = ⊥) {K : Subgroup G}
     (hK : IsComponent K) (hZK : center K ≠ ⊥) :
     IsPGroup 3 (center K) ∧ 3 ∣ Nat.card (K ⧸ center K) := by
@@ -474,13 +416,6 @@ theorem exists_mem_not_centralizer_cube {K : Subgroup G} (h3 : 3 ∣ Nat.card (K
   · have h1 : ((k ^ 3 : K) : K ⧸ center K) = 1 := by
       rw [QuotientGroup.mk_pow, ← ht, pow_orderOf_eq_one]
     exact (hkc _).1 ((QuotientGroup.eq_one_iff _).1 h1)
-
-theorem exists_orderOf_eq_two_of_not_isSolvable {K : Type*} [Group K] [Finite K]
-    (hK : ¬ Group.IsSolvable K) : ∃ u : K, orderOf u = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine exists_prime_orderOf_dvd_card' 2 ?_
-  by_contra h
-  exact hK (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)))
 
 
 theorem orbit_three_components (hθ : aschbacherSolvableCore 3 G = ⊥)
@@ -523,8 +458,8 @@ theorem orbit_three_components (hθ : aschbacherSolvableCore 3 G = ⊥)
   have hstab : MulAction.stabilizer A L = (normalizer (L : Set G)).subgroupOf A := by
     ext a
     rw [MulAction.mem_stabilizer_iff, mem_subgroupOf]
-    exact ⟨fun h => mem_normalizer_of_map_conj_eq_self h,
-      fun h => map_conj_eq_of_mem_normalizer h⟩
+    exact ⟨fun h => mem_normalizer_of_map_conj_eq' h,
+      fun h => map_conj_eq_of_mem_normalizer' h⟩
   refine ⟨?_, hLc, hstab, hOK⟩
   have hidx := MulAction.index_stabilizer A L
   obtain ⟨j, hj⟩ := hA.index (MulAction.stabilizer A L)
@@ -541,7 +476,7 @@ theorem orbit_three_components (hθ : aschbacherSolvableCore 3 G = ⊥)
       have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hLc.1
       have : Group.IsPerfect L := hLc.1.1
       exact Group.IsPerfect.not_isSolvable L
-    obtain ⟨u, hu⟩ := exists_orderOf_eq_two_of_not_isSolvable hLns
+    obtain ⟨u, hu⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.exists_involution_of_not_solvable hLns
     let ι := ↥(MulAction.orbit A L \ {L})
     let : Fintype ι := Fintype.ofFinite ι
     have hι : ∀ i : ι, (i : Subgroup G) ∈ MulAction.orbit A L ∧ (i : Subgroup G) ≠ L :=
@@ -671,7 +606,7 @@ theorem theta_free_three_component_orbit_central_cover_reduction
       exact sup_le (sup_le (hmapO b L (MulAction.mem_orbit_self L)) (hmapO b L₁ hL₁O))
         (hmapO b L₂ hL₂O)
     intro a ha
-    exact mem_normalizer_of_map_conj_le (hmapD ⟨a, ha⟩) (hmapD ⟨a⁻¹, inv_mem ha⟩)
+    exact Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le (hmapD ⟨a, ha⟩) (hmapD ⟨a⁻¹, inv_mem ha⟩)
   have hperf : Group.IsPerfect (L ⊔ L₁ ⊔ L₂ : Subgroup G) := by
     rw [isPerfect_iff]
     refine le_antisymm (commutator_le_self _) ?_

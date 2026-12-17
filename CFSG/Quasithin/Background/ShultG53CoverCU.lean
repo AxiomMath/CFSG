@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.ShultG53CoverCT
 public import CFSG.Quasithin.Background.ShultG53CoverBasic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_good_vector (k : Fin 2) (W : Md ↥(alternatingGroup (Fin 6)))
     have ha : L3E k a ∈ Hx k := ρk_L3E k a
     have h2 : L3E k a * L3E k a ∈ Hx k := mul_mem_Hx ha ha
     have h3 := hadd _ h2 _ ha
-    rw [L3E_cube, map_one, one_apply_eq_self, sub_self, hadd _ ha _ ha, add_self_zmod2,
+    rw [L3E_cube, map_one, one_apply_eq_self, sub_self, hadd _ ha _ ha, add_self_V,
       zero_add] at h3
     exact sub_eq_zero.mp h3.symm
   have hfix_w' : ∀ h ∈ Hx k, W.ρ h w' = w' := by
@@ -148,7 +149,7 @@ theorem exists_good_vector (k : Fin 2) (W : Md ↥(alternatingGroup (Fin 6)))
     rw [e3, ← hz]
     have e4 : z + (z + z + z) = (z + z) + (z + z) := by abel
     rw [e4]
-    exact add_self_zmod2 _
+    exact add_self_V _
 
 theorem perfect_aux (k : Fin 2) (C : Md ↥(alternatingGroup (Fin 6)))
     (π : ↥(Nk k 0) →+ C.carrier) (hs : Function.Surjective π)
@@ -201,7 +202,7 @@ theorem perfect_aux (k : Fin 2) (C : Md ↥(alternatingGroup (Fin 6)))
       exact h2
     have h1 := hall (tE k) (y0P k)
     have h2 := ρk_tE_y0 k
-    rw [h1, add_self_zmod2] at h2
+    rw [h1, add_self_V] at h2
     exact x0_ne_zero k h2.symm
   obtain ⟨n, hn5, hPn⟩ := eq_chain_of_invSub (Nk k) (chain_isTop k) (Nk_five k) hPinv hP0
   have hcases : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 := by omega

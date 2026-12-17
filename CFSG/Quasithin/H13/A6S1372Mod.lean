@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372Twelve
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem mem_autSec_iff (hYU : Y ≤ Subgroup.normalizer (U : Set G))
   rw [mem_autSec_iff_secHom (autOn_le_stab (hFY.trans hYC))]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    obtain ⟨n, hnF, hn⟩ := Setup.mem_autOn_iff.1 hg
+    obtain ⟨n, hnF, hn⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hg
     refine ⟨⟨n, hFY hnF⟩, hnF, ?_⟩
     unfold secAct
     rw [MonoidHom.comp_apply]
@@ -188,8 +189,8 @@ omit hNS h13315 h1356two hH hab in
 theorem le_normalizer_U0 :
     H ≤ Subgroup.normalizer ((conjClosure S.V3 H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) :
       Subgroup G) : Set G) := fun _ hh =>
-  F7.mem_normalizer_inf (le_normalizer_conjClosure _ _ hh)
-    (InternalSec.le_normalizer_centralizer (le_normalizer_pCoreOf 2 H) hh)
+  ABGLocalTools.mem_normalizer_inf (le_normalizer_conjClosure _ _ hh)
+    (CFSG.le_normalizer_centralizer_of_le (le_normalizer_pCoreOf 2 H) hh)
 
 theorem mem_QH_iff_plus (hNU : ¬ LieModel G .PSU 4 3 1)
     (hhat : ¬ IsHatA6 L) (hLem : Lem1374One) {h : G} (hh : h ∈ H) :
@@ -276,9 +277,9 @@ theorem exists_isFFStarMin_A_plus
   have hV : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
   have hA := C.isA2_A_plus hNS h13315 h1356two hH hab hhat hNU hna h13314 hLem
-  have hr := (rAV_le_one_iff (Bridge.sec_sq_eq_one hV _ _) hA).2
+  have hr := (rAV_le_one_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hA).2
     (C.card_sec_le_A_plus hNS h13315 h1356two hH hab hhat hNU hna hLem)
-  obtain ⟨B, hBA, hB, -⟩ := B1_4_4_le (Bridge.sec_sq_eq_one hV _ _) hA hr
+  obtain ⟨B, hBA, hB, -⟩ := B1_4_4_le (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hA hr
   obtain ⟨B', hB', hB'B⟩ := B1Red.exists_isFFStarMin_below hB
   exact ⟨B', hB', hB'B.trans hBA⟩
 

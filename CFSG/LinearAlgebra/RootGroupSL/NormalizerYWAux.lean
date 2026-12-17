@@ -138,7 +138,7 @@ theorem exists_linearEquiv_det_eq [Finite k] (hX : 0 < Module.finrank k X) (u : 
     have hfun : ((b.equiv (b.unitsSMul w) (Equiv.refl ι) : X ≃ₗ[k] X) : X →ₗ[k] X) ∘ b =
         b.unitsSMul w := by
       funext j
-      simp only [Function.comp_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply]
+      simp only [Function.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply]
       rfl
     rw [hfun, Module.Basis.toMatrix_unitsSMul]
     rfl
@@ -176,16 +176,6 @@ theorem le_normalizer_pCoreOf (p : ℕ)
   exact ⟨hforward g hg x, fun hx => by
     have h := hforward g⁻¹ (H.inv_mem hg) (g * x * g⁻¹) hx
     rwa [show g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ = x from by group] at h⟩
-
-omit [Finite E] in
-theorem eq_one_of_pow_two_pow_eq_one [CharP E 2] {x : E} {n : ℕ}
-    (h : x ^ 2 ^ n = 1) : x = 1 := by
-  have h2 : (x + 1) ^ 2 ^ n = 0 := by
-    rw [add_pow_char_pow (R := E) (p := 2) (n := n) (x := x) (y := 1), h, one_pow]
-    exact CharTwo.add_self_eq_zero 1
-  have h3 : x + 1 = 0 := eq_zero_of_pow_eq_zero h2
-  rw [← CharTwo.add_self_eq_zero (1 : E)] at h3
-  exact add_right_cancel h3
 
 omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
 theorem yMap_mul_mem {u v : SpecialLinearGroup k (DSpace E X)}

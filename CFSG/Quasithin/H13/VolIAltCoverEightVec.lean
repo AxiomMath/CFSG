@@ -85,10 +85,6 @@ theorem evenP8_eq : ∀ x ∈ evenP8, ∃ a ∈ lifts123Eight, ∃ b ∈ lifts34
 
 theorem evenP8_allOnes : ∀ x ∈ evenP8, ∀ y ∈ evenP8, x * allOnes 8 ≠ y := by decide +kernel
 
-theorem allOnes_eight_mem : allOnes 8 ∈ coreMod 8 := by
-  rw [mem_coreMod]
-  decide
-
 theorem orderOf_allOnes_eight : orderOf (allOnes 8) = 2 :=
   orderOf_eq_prime (by decide) (by decide)
 
@@ -120,10 +116,10 @@ theorem mk_eq_mk_iff_eight {m m' : ↥(coreMod 8)} :
     · rw [h, inv_mul_cancel]
       exact ⟨one_mem _, one_mem _⟩
     · rw [h, inv_mul_cancel_left]
-      exact ⟨mem_zpowers _, allOnes_eight_mem⟩
+      exact ⟨mem_zpowers _, S126L1a.allOnes_mem⟩
 
 theorem card_dnQuot_eight : Nat.card (DnQuot 8) = 64 := by
-  have hle : zpowers (allOnes 8) ≤ coreMod 8 := zpowers_le.2 allOnes_eight_mem
+  have hle : zpowers (allOnes 8) ≤ coreMod 8 := zpowers_le.2 S126L1a.allOnes_mem
   have hN : Nat.card ((zpowers (allOnes 8) ⊓ coreMod 8).subgroupOf (coreMod 8)) = 2 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv, inf_eq_left.2 hle,
       Nat.card_zpowers, orderOf_allOnes_eight]

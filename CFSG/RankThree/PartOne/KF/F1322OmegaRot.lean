@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.OrthogonalForms
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -136,12 +137,6 @@ theorem ringChar_zmod_ne_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : ringChar
   rw [ZMod.ringChar_zmod_n]
   exact hp2
 
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at this
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp this)
-
 theorem card_filter_one_add_mul_sq_eq_zero {N : ZMod p} (hN : N ≠ 0) (hp2 : p ≠ 2) :
     (Finset.univ.filter fun m : ZMod p => 1 + N * m ^ 2 = 0).card =
       if IsSquare (-N) then 2 else 0 := by
@@ -189,7 +184,7 @@ theorem card_conic {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0) (hp2 : p ≠ 2) 
     (conic a b).card = if IsSquare (-(a * b)) then p - 1 else p + 1 := by
   have hN : a * b ≠ 0 := mul_ne_zero ha hb
   set N := a * b with hNdef
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2 : (2 : ZMod p) ≠ 0 := CFSG.two_ne_zero_of_ne_two hp2
   have hmem : ((-1 : ZMod p), (0 : ZMod p)) ∈ conic a b := by
     rw [mem_conic]
     simp
@@ -308,7 +303,7 @@ theorem conic_of_pow_six {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0) (hp2 : p �
     (h : α ^ 2 + a * b * β ^ 2 = 1) (h6 : rot a b α β ^ 6 = 1) :
     (β = 0 ∧ α ^ 2 = 1) ∨ (4 * α ^ 2 = 1 ∧ 4 * (a * b) * β ^ 2 = 3) := by
   have hN : a * b ≠ 0 := mul_ne_zero ha hb
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2 : (2 : ZMod p) ≠ 0 := CFSG.two_ne_zero_of_ne_two hp2
   rw [rot_pow_six, ← rot_zero_zero a b] at h6
   have e00 := congrFun (congrFun h6 0) 0
   have e10 := congrFun (congrFun h6 1) 0
@@ -360,7 +355,7 @@ theorem natCard_soGL_two_le_six {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0) (hp
     (h6 : ∀ y ∈ soGL (Matrix.diagonal ![a, b]), y ^ 6 = 1) :
     Nat.card (soGL (Matrix.diagonal ![a, b])) ≤ 6 := by
   classical
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2 : (2 : ZMod p) ≠ 0 := CFSG.two_ne_zero_of_ne_two hp2
   have hN : a * b ≠ 0 := mul_ne_zero ha hb
   rw [natCard_soGL_two_eq ha]
   set A : Finset (ZMod p) := Finset.univ.filter fun α => 4 * α ^ 2 = 1 with hA

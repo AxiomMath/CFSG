@@ -75,7 +75,7 @@ theorem twoGen_shape_of_hom {C : Type} [Group C] [Finite C] {A M : Subgroup G} {
   · have hN : (T.comap f).Normal := ⟨fun n hn c => by
       rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
       exact conj_mem_twoGen (hfA c) (hfM c) hn⟩
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (T.comap f) with hZ | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (T.comap f) with hZ | htop
     ·
       right
       have hcomm : ∀ x ∈ T, ∀ y ∈ T, Commute x y := by
@@ -656,7 +656,7 @@ theorem exists_unitary_untwist {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -752,7 +752,7 @@ theorem ratTwo_shape_suN {τ : Tag} {K : Type} [Field K] [Finite K] {p₀ : ℕ}
     rw [MonoidHom.mem_ker, hε, mul_one, ← pinnedX_zero τ (AlgebraicClosure K) (σ _ _)] at h1
     exact Units.ne_zero _ (pinnedX_injective τ (AlgebraicClosure K) _ h1)
   have hkerZ : ψ.ker ≤ Subgroup.center SL(ν, AlgebraicClosure K) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
       (isQuasisimple_specialLinearGroup hν) ψ.ker with h | h
     · exact h
     · exact absurd h hker

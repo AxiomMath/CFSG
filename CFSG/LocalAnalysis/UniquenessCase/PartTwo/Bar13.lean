@@ -16,10 +16,6 @@ open CFSG.RankThree.PartOne (pElementSubgroup)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem s13_Bar13_opp_le (p : ℕ) (X : Subgroup G) : Opp p X ≤ X :=
-  (Subgroup.closure_le X).2 fun _ hx => hx.1
-
-omit [Finite G] in
 theorem s13_Bar13_opp_conjInv (p : ℕ) {M X : Subgroup G}
     (hX : ∀ g ∈ M, ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
     ∀ g ∈ M, ∀ x ∈ Opp p X, g * x * g⁻¹ ∈ Opp p X := by
@@ -57,32 +53,10 @@ theorem s13_Bar13_barPreimage_conjInv {M : Subgroup G} {Y : Subgroup (Bar2 M)} (
   · rfl
 
 omit [Finite G] in
-theorem s13_barPreimage_le (M : Subgroup G) (Y : Subgroup (Bar2 M)) : barPreimage M Y ≤ M := by
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem s13_barImage_barPreimage (M : Subgroup G) (Y : Subgroup (Bar2 M)) :
-    barImage M (barPreimage M Y) = Y := by
-  show ((((Y.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥M))).map M.subtype).subgroupOf M).map
-      (QuotientGroup.mk' (CFSG.pCore 2 ↥M))) = Y
-  rw [show ((Y.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥M))).map M.subtype).subgroupOf M
-      = Y.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) from
-        Subgroup.comap_map_eq_self_of_injective M.subtype_injective _,
-    Subgroup.map_comap_eq_self_of_surjective
-      (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥M)) Y]
-
-omit [Finite G] in
 theorem s13_barImage_self (M : Subgroup G) : barImage M M = ⊤ := by
   show ((M.subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M))) = ⊤
   rw [Subgroup.subgroupOf_self,
     Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥M))]
-
-omit [Finite G] in
-theorem s13_barImage_sup {M A B : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) :
-    barImage M (A ⊔ B) = barImage M A ⊔ barImage M B := by
-  show (((A ⊔ B).subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M))) = _
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-  rfl
 
 omit [Finite G] in
 theorem s13_barImage_cMStar (M X : Subgroup G) :
@@ -121,11 +95,11 @@ theorem s13_barImage_Sp (M : Subgroup G) {p : ℕ} (hp : p.Prime) :
 
 omit [Finite G] in
 theorem s13_Lp_le (M : Subgroup G) (p : ℕ) : Lp M p ≤ M :=
-  (s13_Bar13_opp_le p (OTwoEIn M)).trans (s13_barPreimage_le M _)
+  (F09.opp_le_self p (OTwoEIn M)).trans (s13_barPreimage_le M _)
 
 omit [Finite G] in
 theorem s13_Sp_le (M : Subgroup G) (p : ℕ) : Sp M p ≤ M :=
-  (s13_Bar13_opp_le p (cMStar M (Lp M p))).trans (s13_barPreimage_le M _)
+  (F09.opp_le_self p (cMStar M (Lp M p))).trans (s13_barPreimage_le M _)
 
 omit [Finite G] in
 theorem s13_Lp_normal (M : Subgroup G) (p : ℕ) : ((Lp M p).subgroupOf M).Normal := by
@@ -154,7 +128,7 @@ theorem s13_barImage_Lp_le_layer (M : Subgroup G) (p : ℕ) :
     barImage M (Lp M p) ≤ CFSG.layer (Bar2 M) := by
   calc barImage M (Lp M p)
       ≤ barImage M (OTwoEIn M) :=
-        Subgroup.map_mono (Subgroup.subgroupOf_mono M (s13_Bar13_opp_le p (OTwoEIn M)))
+        Subgroup.map_mono (Subgroup.subgroupOf_mono M (F09.opp_le_self p (OTwoEIn M)))
     _ = CFSG.layer (Bar2 M) := by
         rw [show OTwoEIn M = barPreimage M (CFSG.layer (Bar2 M)) from rfl]
         exact s13_barImage_barPreimage M (CFSG.layer (Bar2 M))

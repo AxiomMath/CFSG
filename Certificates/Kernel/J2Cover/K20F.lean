@@ -24,7 +24,7 @@ theorem fusionBitF_eq (aC fP fI : Nat → Nat) (fR : Array Nat) (i : Nat) :
 theorem fusP_lt {i : Nat} (hi : i < 4725) : pg 13 (mask 13) FPP i < 128 := by
   have h := CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) LMB.all i hi
   unfold lamTK at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h
   have key : ∀ c d : Bool, Bool.rec (motive := fun _ => Bool) false d c = true → c = true := by
     intro c d
     cases c <;> simp

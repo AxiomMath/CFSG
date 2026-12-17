@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalCentral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -92,7 +94,7 @@ theorem mem_sup_of_mem_sup_centralizer (h : Setting G L n) (d : Cyc L Q z) {c : 
   have hkQ : k ∈ Q := by
     rw [← cent_inf_eq h d]
     exact ⟨hk, hkC⟩
-  exact mul_mem (mem_sup_left hl) (mem_sup_right hkQ)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hkQ)
 
 theorem fullPair_analysis (h : Setting G L n) (d : Cyc L Q z) {g : G}
     (hg : g ∉ normalizer (L : Set G)) {T : Subgroup G}
@@ -104,9 +106,9 @@ theorem fullPair_analysis (h : Setting G L n) (d : Cyc L Q z) {g : G}
   have h' := h.conj g
   have d' := d.conj g
   have hTK' : T ≤ centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) := by
-    rw [centralizer_conjugate]
+    rw [GF2Type.CenterFour.cj_centralizer_sub]
     exact hTK
-  obtain ⟨a, d₂⟩ := Cyc.of_card d' hTK' hTp (by rw [hTcard, card_conjugate])
+  obtain ⟨a, d₂⟩ := Cyc.of_card d' hTK' hTp (by rw [hTcard, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
   have hTz : ∀ t ∈ T, t * z = z * t := fun t ht =>
     mem_centralizer_iff.1 (hQT d.mem) t ht
   have hTC : T ≤ centralizer ({z} : Set G) := fun t ht => mem_centralizer_singleton_iff.2 (hTz t ht)
@@ -117,7 +119,7 @@ theorem fullPair_analysis (h : Setting G L n) (d : Cyc L Q z) {g : G}
     rw [orderOf_pow_of_dvd (by norm_num) (by rw [ht₀]; norm_num), ht₀]
     norm_num
   have ha_eq : t₀ ^ 2 = a :=
-    eq_of_orderOf_eq_two_of_isCyclic d₂.cyclic (pow_mem ht₀T 2) d₂.mem ht₀sq d₂.order
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic d₂.cyclic (pow_mem ht₀T 2) d₂.mem ht₀sq d₂.order
   have haLQ : a ∈ L ⊔ Q := ha_eq ▸ sq_mem_sup h d (hTC ht₀T)
   have hsq : ∀ t ∈ T, ∀ y ∈ L, y * a = a * y → t * y ^ 2 = y ^ 2 * t := by
     intro t ht y _ hya
@@ -149,7 +151,7 @@ theorem fullPair_analysis (h : Setting G L n) (d : Cyc L Q z) {g : G}
     rw [orderOf_pow_of_dvd (by norm_num) (by rw [hq₀]; norm_num), hq₀]
     norm_num
   have hz_eq : q₀ ^ 2 = z :=
-    eq_of_orderOf_eq_two_of_isCyclic d.cyclic (pow_mem hq₀Q 2) d.mem hq₀sq d.order
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic d.cyclic (pow_mem hq₀Q 2) d.mem hq₀sq d.order
   have hq₀a : q₀ ∈ centralizer ({a} : Set G) := by
     rw [mem_centralizer_singleton_iff]
     exact (mem_centralizer_iff.1 (hQT hq₀Q) a d₂.mem).symm

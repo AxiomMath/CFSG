@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X35Interface
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,47 +31,6 @@ open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X35 CFSG.Quasithin
       Nat.card A₀ * Nat.card (fixV A₀) < Nat.card W
 
 
-theorem map_center_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    show e g' * e x = e x * e g'
-    rw [← map_mul, ← map_mul, hx g']
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [Subgroup.mem_center_iff] at hy ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy (e g)
-
-theorem quasisimple_range_centerQuotientEquiv {Q H : Type*} [Group Q] [Group H]
-    (hQ : CFSG.IsQuasisimple Q) (ρ : Q →* H) (h0 : ρ.range ≠ ⊥) :
-    CFSG.IsQuasisimple ρ.range ∧
-      Nonempty ((ρ.range ⧸ Subgroup.center ρ.range) ≃* (Q ⧸ Subgroup.center Q)) := by
-  have hker : ρ.ker ≤ Subgroup.center Q := by
-    rcases quasisimple_normal_subgroups hQ ρ.normal_ker with h | h
-    · exact absurd (by rw [MonoidHom.range_eq_bot_iff, ← MonoidHom.ker_eq_top_iff]; exact h) h0
-    · exact h
-  obtain ⟨hqs, -, hmap⟩ := quasisimple_central_quotient hQ hker
-  let e₁ : Q ⧸ ρ.ker ≃* ρ.range := QuotientGroup.quotientKerEquivRange ρ
-  refine ⟨(isQuasisimple_congr e₁).1 hqs, ⟨?_⟩⟩
-  have hc : (Subgroup.center (Q ⧸ ρ.ker)).map e₁.toMonoidHom = Subgroup.center ρ.range :=
-    map_center_mulEquiv e₁
-  have h1 : (Q ⧸ ρ.ker) ⧸ Subgroup.center (Q ⧸ ρ.ker) ≃* ρ.range ⧸ Subgroup.center ρ.range :=
-    QuotientGroup.congr _ _ e₁ hc
-  have h2 : (Q ⧸ ρ.ker) ⧸ (Subgroup.center Q).map (QuotientGroup.mk' ρ.ker) ≃* Q ⧸ Subgroup.center Q :=
-    QuotientGroup.quotientQuotientEquivQuotient ρ.ker (Subgroup.center Q) hker
-  have h3 : (Q ⧸ ρ.ker) ⧸ Subgroup.center (Q ⧸ ρ.ker) ≃*
-      (Q ⧸ ρ.ker) ⧸ (Subgroup.center Q).map (QuotientGroup.mk' ρ.ker) :=
-    QuotientGroup.quotientMulEquivOfEq hmap
-  exact h1.symm.trans (h3.trans h2)
-
 
 theorem no_even_unitary_three_component (hSec : ActorComponentSection)
     (hN : EvenUnitaryThreeNoOffender) {V : Type} [CommGroup V] [Finite V]
@@ -82,7 +42,7 @@ theorem no_even_unitary_three_component (hSec : ActorComponentSection)
     hSec V H T M E hA hns L hL
   have hqL : CFSG.IsQuasisimple L :=
     (isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hL.1)).mp hL.2.1
-  obtain ⟨hq0, ⟨e⟩⟩ := quasisimple_range_centerQuotientEquiv hqL ρ h0
+  obtain ⟨hq0, ⟨e⟩⟩ := Family.quasisimple_range_centerQuotientEquiv hqL ρ h0
   have hf : 2 ≤ f := by
     obtain ⟨-, h1, -, h3⟩ := hmodel.1
     by_contra hlt

@@ -80,7 +80,7 @@ theorem statedClassicalModel_typeB_odd (r : ℕ) (q : PrimePower) (hv : (LieType
     StatedClassicalModel G .POmegaOdd r q.p q.exponent := by
   refine ⟨⟨q.prime_p, q.exponent_pos, hr, hp⟩,
     ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩), inferInstance,
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, ?_,
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, ?_,
     ⟨e.trans (Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hp hr)⟩⟩
   rw [ValidLieTypeIndex.card_fixedField]
   simp [ValidLieTypeIndex.fieldOrder]

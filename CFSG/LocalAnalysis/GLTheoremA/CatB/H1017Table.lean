@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017SylowQ
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,15 +12,12 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.Coordinator (sporOrd SporadicOrdersTable)
 open scoped commutatorElement Pointwise
 
-theorem isPGroup_of_elemAbelian {X : Type} [Group X] {p : ℕ} {F : Subgroup X}
-    (hF : IsElemAbelian p F) : IsPGroup p F := fun g => ⟨1, Subtype.ext (by simpa using hF.2 g g.2)⟩
-
 theorem elemAbelian_card_le_sq_of_cubic {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     (h4 : ¬ p ^ 4 ∣ Nat.card X) {x y : X} (hz : ⁅x, y⁆ ≠ 1)
     (hcard : Nat.card (Subgroup.closure ({x, y} : Set X)) = p ^ 3)
     (E : Subgroup X) (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ 2 := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (isPGroup_of_elemAbelian hE)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   rw [hm]
   refine Nat.pow_le_pow_right hp.pos ?_
   by_contra hlt
@@ -66,8 +64,8 @@ theorem twoRankLe_two_of_bound {s : TauCeti.SporadicName} {p : ℕ} (hp : p.Prim
   subst hi
   obtain ⟨b⟩ := hX
   let φ : K ≃* X := e.trans b.symm
-  exact glaTwoLocalRank_le_of_card_le hp fun R E _ _ _ hE => by
-    have h := hb (E.map φ.toMonoidHom) (isElemAbelian_map' _ hE)
+  exact twoLocalRank_le_of_elemAbelian_bound hp fun R E _ _ _ hE => by
+    have h := hb (E.map φ.toMonoidHom) (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hE)
     rwa [Subgroup.card_map_of_injective φ.injective] at h
 
 theorem twoRankLe_two_of_cubic {s : TauCeti.SporadicName} {p : ℕ} (hp : p.Prime) {X : Type}
@@ -84,8 +82,8 @@ theorem twoRankLe_two_of_order (hOrd : SporadicOrdersTable) {s : TauCeti.Sporadi
   subst hi
   have hK : Nat.card K = sporOrd s := (Nat.card_congr e.toEquiv).trans (hOrd s)
   have : Fact p.Prime := ⟨hp⟩
-  exact glaTwoLocalRank_le_of_card_le hp fun R E _ _ _ hE => by
-    obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (isPGroup_of_elemAbelian hE)
+  exact twoLocalRank_le_of_elemAbelian_bound hp fun R E _ _ _ hE => by
+    obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
     rw [hm]
     refine Nat.pow_le_pow_right hp.pos ?_
     by_contra hlt
@@ -122,19 +120,6 @@ structure I1017HardRows : Prop where
   mseven : TwoRankLe 7 .M 2
   mthirteen : TwoRankLe 13 .M 2
 
-theorem prime_mem_of_dvd_prod {p : ℕ} (hp : p.Prime) :
-    ∀ L : List (ℕ × ℕ), (∀ x ∈ L, x.1.Prime) → p ∣ (L.map fun x => x.1 ^ x.2).prod →
-      p ∈ L.map Prod.fst
-  | [], _, h => absurd (Nat.le_of_dvd one_pos (by simpa using h)) (by have := hp.two_le; omega)
-  | x :: L, hL, h => by
-    rw [List.map_cons, List.prod_cons] at h
-    rcases (Nat.Prime.dvd_mul hp).1 h with h1 | h1
-    · have := (Nat.prime_dvd_prime_iff_eq hp (hL x (List.mem_cons_self))).1
-        (hp.dvd_of_dvd_pow h1)
-      simp [this]
-    · exact List.mem_cons_of_mem _ (prime_mem_of_dvd_prod hp L
-        (fun y hy => hL y (List.mem_cons_of_mem _ hy)) h1)
-
 @[expose] def table3Names : List TauCeti.SporadicName :=
   [.ONan, .HN, .Ly, .Co1, .Co2, .Co3, .Fi22, .Fi23, .Fi24Prime, .B, .Th, .M, .Suz]
 
@@ -147,7 +132,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
   have hpd : p ∣ sporOrd s := (dvd_pow_self p (by norm_num)).trans hd
   cases s with
   | M11 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 4), (3, 2), (5, 1), (11, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 4), (3, 2), (5, 1), (11, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 4), (3, 2), (5, 1), (11, 1)]).prod = sporOrd .M11 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -157,7 +142,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | M12 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 6), (3, 3), (5, 1), (11, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 6), (3, 3), (5, 1), (11, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 6), (3, 3), (5, 1), (11, 1)]).prod = sporOrd .M12 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -167,7 +152,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | M22 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 7), (3, 2), (5, 1), (7, 1), (11, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 7), (3, 2), (5, 1), (7, 1), (11, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 7), (3, 2), (5, 1), (7, 1), (11, 1)]).prod = sporOrd .M22 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -178,7 +163,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | M23 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 7), (3, 2), (5, 1), (7, 1), (11, 1), (23, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 7), (3, 2), (5, 1), (7, 1), (11, 1), (23, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 7), (3, 2), (5, 1), (7, 1), (11, 1), (23, 1)]).prod = sporOrd .M23 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -190,7 +175,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | M24 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 10), (3, 3), (5, 1), (7, 1), (11, 1), (23, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 10), (3, 3), (5, 1), (7, 1), (11, 1), (23, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 10), (3, 3), (5, 1), (7, 1), (11, 1), (23, 1)]).prod = sporOrd .M24 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -202,7 +187,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | J1 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 3), (3, 1), (5, 1), (7, 1), (11, 1), (19, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 3), (3, 1), (5, 1), (7, 1), (11, 1), (19, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 3), (3, 1), (5, 1), (7, 1), (11, 1), (19, 1)]).prod = sporOrd .J1 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -214,7 +199,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | J2 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 7), (3, 3), (5, 2), (7, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 7), (3, 3), (5, 2), (7, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 7), (3, 3), (5, 2), (7, 1)]).prod = sporOrd .J2 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -224,7 +209,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | J3 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 7), (3, 5), (5, 1), (17, 1), (19, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 7), (3, 5), (5, 1), (17, 1), (19, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 7), (3, 5), (5, 1), (17, 1), (19, 1)]).prod = sporOrd .J3 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -235,7 +220,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | J4 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 21), (3, 3), (5, 1), (7, 1), (11, 3), (23, 1), (29, 1), (31, 1), (37, 1), (43, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 21), (3, 3), (5, 1), (7, 1), (11, 3), (23, 1), (29, 1), (31, 1), (37, 1), (43, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 21), (3, 3), (5, 1), (7, 1), (11, 3), (23, 1), (29, 1), (31, 1), (37, 1), (43, 1)]).prod = sporOrd .J4 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -251,7 +236,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | HS =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 9), (3, 2), (5, 3), (7, 1), (11, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 9), (3, 2), (5, 3), (7, 1), (11, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 9), (3, 2), (5, 3), (7, 1), (11, 1)]).prod = sporOrd .HS by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -262,7 +247,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | McL =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 7), (3, 6), (5, 3), (7, 1), (11, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 7), (3, 6), (5, 3), (7, 1), (11, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 7), (3, 6), (5, 3), (7, 1), (11, 1)]).prod = sporOrd .McL by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -273,7 +258,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | He =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 10), (3, 3), (5, 2), (7, 3), (17, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 10), (3, 3), (5, 2), (7, 3), (17, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 10), (3, 3), (5, 2), (7, 3), (17, 1)]).prod = sporOrd .He by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -284,7 +269,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact Or.inr (Or.inr hc.heseven)
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Ru =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 14), (3, 3), (5, 3), (7, 1), (13, 1), (29, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 14), (3, 3), (5, 3), (7, 1), (13, 1), (29, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 14), (3, 3), (5, 3), (7, 1), (13, 1), (29, 1)]).prod = sporOrd .Ru by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -296,7 +281,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Suz =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 13), (3, 7), (5, 2), (7, 1), (11, 1), (13, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 13), (3, 7), (5, 2), (7, 1), (11, 1), (13, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 13), (3, 7), (5, 2), (7, 1), (11, 1), (13, 1)]).prod = sporOrd .Suz by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -308,7 +293,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | ONan =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 9), (3, 4), (5, 1), (7, 3), (11, 1), (19, 1), (31, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 9), (3, 4), (5, 1), (7, 3), (11, 1), (19, 1), (31, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 9), (3, 4), (5, 1), (7, 3), (11, 1), (19, 1), (31, 1)]).prod = sporOrd .ONan by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -321,7 +306,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Co1 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 21), (3, 9), (5, 4), (7, 2), (11, 1), (13, 1), (23, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 21), (3, 9), (5, 4), (7, 2), (11, 1), (13, 1), (23, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 21), (3, 9), (5, 4), (7, 2), (11, 1), (13, 1), (23, 1)]).prod = sporOrd .Co1 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -334,7 +319,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Co2 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 18), (3, 6), (5, 3), (7, 1), (11, 1), (23, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 18), (3, 6), (5, 3), (7, 1), (11, 1), (23, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 18), (3, 6), (5, 3), (7, 1), (11, 1), (23, 1)]).prod = sporOrd .Co2 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -346,7 +331,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Co3 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 10), (3, 7), (5, 3), (7, 1), (11, 1), (23, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 10), (3, 7), (5, 3), (7, 1), (11, 1), (23, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 10), (3, 7), (5, 3), (7, 1), (11, 1), (23, 1)]).prod = sporOrd .Co3 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -358,7 +343,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Fi22 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 17), (3, 9), (5, 2), (7, 1), (11, 1), (13, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 17), (3, 9), (5, 2), (7, 1), (11, 1), (13, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 17), (3, 9), (5, 2), (7, 1), (11, 1), (13, 1)]).prod = sporOrd .Fi22 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -370,7 +355,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Fi23 =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 18), (3, 13), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (23, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 18), (3, 13), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (23, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 18), (3, 13), (5, 2), (7, 1), (11, 1), (13, 1), (17, 1), (23, 1)]).prod = sporOrd .Fi23 by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -384,7 +369,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Fi24Prime =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 21), (3, 16), (5, 2), (7, 3), (11, 1), (13, 1), (17, 1), (23, 1), (29, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 21), (3, 16), (5, 2), (7, 3), (11, 1), (13, 1), (17, 1), (23, 1), (29, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 21), (3, 16), (5, 2), (7, 3), (11, 1), (13, 1), (17, 1), (23, 1), (29, 1)]).prod = sporOrd .Fi24Prime by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -399,7 +384,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | HN =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 14), (3, 6), (5, 6), (7, 1), (11, 1), (19, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 14), (3, 6), (5, 6), (7, 1), (11, 1), (19, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 14), (3, 6), (5, 6), (7, 1), (11, 1), (19, 1)]).prod = sporOrd .HN by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -411,7 +396,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Ly =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 8), (3, 7), (5, 6), (7, 1), (11, 1), (31, 1), (37, 1), (67, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 8), (3, 7), (5, 6), (7, 1), (11, 1), (31, 1), (37, 1), (67, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 8), (3, 7), (5, 6), (7, 1), (11, 1), (31, 1), (37, 1), (67, 1)]).prod = sporOrd .Ly by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -425,7 +410,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | Th =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 15), (3, 10), (5, 3), (7, 2), (13, 1), (19, 1), (31, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 15), (3, 10), (5, 3), (7, 2), (13, 1), (19, 1), (31, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 15), (3, 10), (5, 3), (7, 2), (13, 1), (19, 1), (31, 1)]).prod = sporOrd .Th by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -438,7 +423,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | B =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 41), (3, 13), (5, 6), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (31, 1), (47, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 41), (3, 13), (5, 6), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (31, 1), (47, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 41), (3, 13), (5, 6), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1), (31, 1), (47, 1)]).prod = sporOrd .B by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -455,7 +440,7 @@ theorem table_cases (hOrd : SporadicOrdersTable) (hc : I1017CubicRows) (hh : I10
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
     · exact absurd hd (by norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster])
   | M =>
-    have hmem := prime_mem_of_dvd_prod hp [(2, 46), (3, 20), (5, 9), (7, 6), (11, 2), (13, 3), (17, 1), (19, 1), (23, 1), (29, 1), (31, 1), (41, 1), (47, 1), (59, 1), (71, 1)] (by norm_num)
+    have hmem := mem_of_prime_dvd_prod_pow hp [(2, 46), (3, 20), (5, 9), (7, 6), (11, 2), (13, 3), (17, 1), (19, 1), (23, 1), (29, 1), (31, 1), (41, 1), (47, 1), (59, 1), (71, 1)] (by norm_num)
       (by rw [show (List.map (fun x : ℕ × ℕ => x.1 ^ x.2) [(2, 46), (3, 20), (5, 9), (7, 6), (11, 2), (13, 3), (17, 1), (19, 1), (23, 1), (29, 1), (31, 1), (41, 1), (47, 1), (59, 1), (71, 1)]).prod = sporOrd .M by
         norm_num [sporOrd, CFSG.Open.orderJ3, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON, CFSG.Open.orderCo1, CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy, CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]]; exact hpd)
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hmem

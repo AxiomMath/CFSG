@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Degen
 public import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoEven
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoAutomorphism
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -156,7 +158,7 @@ theorem psl_two_k1 : PSLTwoK1 := by
       (pslEquivCoordinateG k).symm.trans (KCRootAxis.slEquivPSL k).symm
     have hsimple : IsSimpleGroup (KCRootAxis.SL₂ k) := KCRootAxis.sl2_isSimpleGroup h4k
     have hnab : ∃ x y : KCRootAxis.SL₂ k, x * y ≠ y * x :=
-      exists_noncomm_of_perfect (KCRootAxis.sl2_isPerfect h4k).commutator_eq_top
+      exists_mul_ne_of_perfect (KCRootAxis.sl2_isPerfect h4k).commutator_eq_top
     have hXmodel : LieModel (KCRootAxis.SL₂ k) .PSL 2 2 m :=
       (lieModel_classical_iff (by decide)).mpr
         ⟨⟨Nat.prime_two, hm1, le_refl 2, fun hc => by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IClass
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4ITwist
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4ITwModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagAdapt
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -117,22 +118,6 @@ theorem relPos_symm (E F : FlagK K n) : relPos F E = (relPos E F)⁻¹ := by
   rw [hpos]
   exact (q2cFP_permRk_inv (relPos E F) j i).symm
 
-private lemma q2cFP_card_filter_fin_lt {m : ℕ} (hm : m ≤ n) :
-    (Finset.univ.filter fun k : Fin n => k.val < m).card = m := by
-  have himage : (Finset.univ.filter fun k : Fin n => k.val < m) =
-      Finset.univ.image (fun r : Fin m => (⟨r.val, lt_of_lt_of_le r.isLt hm⟩ : Fin n)) := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · intro hk
-      exact ⟨⟨k.val, hk⟩, rfl⟩
-    · rintro ⟨r, -, rfl⟩
-      exact r.isLt
-  rw [himage, Finset.card_image_of_injective]
-  · simp
-  · intro a b h
-    exact Fin.ext (by simpa using congrArg Fin.val h)
-
 private lemma q2cFP_permRk_one (i j : ℕ) (hi : i ≤ n) (hj : j ≤ n) :
     permRk (1 : Equiv.Perm (Fin n)) i j = min i j := by
   unfold permRk
@@ -143,7 +128,7 @@ private lemma q2cFP_permRk_one (i j : ℕ) (hi : i ≤ n) (hj : j ≤ n) :
     intro k _
     simp only [Equiv.Perm.one_apply]
     omega]
-  exact q2cFP_card_filter_fin_lt (by omega : min i j ≤ n)
+  exact q2cFM_card_fin_lt (by omega : min i j ≤ n)
 
 theorem relPos_self (E : FlagK K n) : relPos E E = 1 := by
   rw [← hasPos_iff]

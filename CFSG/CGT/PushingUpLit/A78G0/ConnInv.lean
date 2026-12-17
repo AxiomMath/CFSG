@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78G0.Cliques
 public import CFSG.CGT.PushingUpLit.A78S4.Cross
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -58,7 +61,7 @@ theorem cent_le_normalizer_J_of_le {u : G} (hu : u ∈ V ⊓ W) (huZ : u ∉ Z)
     Subgroup.centralizer ({u} : Set G) ≤ Subgroup.normalizer ((V ⊔ W : Subgroup G) : Set G) := by
   obtain ⟨D⟩ := h.pair.side₁.nat
   have hLC := h.pair.side₁.cent_L D hu huZ
-  refine le_normalizer_of_conj' fun c hc j hj => ?_
+  refine le_normalizer_of_conj fun c hc j hj => ?_
   have hcL : c ∈ Subgroup.normalizer (L₁ : Set G) := h.M_le_normalizer_L (hC hc)
   have h1 : c * j * c⁻¹ ∈ L₁ := conj_mem_of_mem_normalizer' hcL (h.J_le_L hj)
   have hj' : j ∈ L₁ ⊓ Subgroup.centralizer ({u} : Set G) := by

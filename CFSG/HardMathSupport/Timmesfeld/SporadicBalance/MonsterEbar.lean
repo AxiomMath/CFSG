@@ -35,32 +35,6 @@ theorem rhoG_mem (q : Model.Pauli) : rhoG q ∈ rhoQ.subgroupOf Gmat := by
   rw [Subgroup.mem_subgroupOf, coe_rhoG]
   exact mem_rhoQ.2 ⟨_, rfl⟩
 
-theorem toC_inj_of_lt {a b : ℕ} (ha : a < 4096) (hb : b < 4096) (h : toC a = toC b) : a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  by_cases hi : i < 12
-  · have := congrArg (fun c => basisC.repr c ⟨i, hi⟩) h
-    simp only [repr_toC_apply] at this
-    exact boolZ_injective this
-  · have h12 : 4096 ≤ 2 ^ i := by
-      calc 4096 = 2 ^ 12 := by norm_num
-        _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (not_lt.1 hi)
-    rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le ha h12),
-      Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hb h12)]
-
-theorem toD_inj_of_lt {d e : ℕ} (hd : d < 4096) (he : e < 4096) (h : toD d = toD e) : d = e := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  by_cases hi : i < 12
-  · have := congrArg (fun δ => pair (basisC ⟨i, hi⟩) δ) h
-    simp only [pair_basisC_toD] at this
-    exact boolZ_injective this
-  · have h12 : 4096 ≤ 2 ^ i := by
-      calc 4096 = 2 ^ 12 := by norm_num
-        _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (not_lt.1 hi)
-    rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hd h12),
-      Nat.testBit_eq_false_of_lt (lt_of_lt_of_le he h12)]
-
 theorem eq_of_rhoG_eq {x y : Model.Pauli} (hx : validB x = true) (hy : validB y = true)
     (h : rhoG x = rhoG y) : x = y := by
   have h1 : rhoEquiv (pauliQ x) = rhoEquiv (pauliQ y) := by
@@ -73,8 +47,8 @@ theorem eq_of_rhoG_eq {x y : Model.Pauli} (hx : validB x = true) (hy : validB y 
   have ha : toC a = toC b := congrArg SpinCoord.a h2
   have hd : toD d = toD e := congrArg SpinCoord.δ h2
   have hs' : s = t := boolZ_injective hs
-  have ha' : a = b := toC_inj_of_lt hx.1 hy.1 ha
-  have hd' : d = e := toD_inj_of_lt hx.2 hy.2 hd
+  have ha' : a = b := CFSG.Monster.AxisCount.toC_inj hx.1 hy.1 ha
+  have hd' : d = e := AxisCount.toD_inj hx.2 hy.2 hd
   rw [hs', ha', hd']
 
 theorem validB_mul {x y : Model.Pauli} (hx : validB x = true) (hy : validB y = true) :
@@ -124,3 +98,27 @@ theorem exists_rhoG_eq (e : rhoQ.subgroupOf Gmat) :
   exact ⟨t, congrArg Subtype.val ht⟩
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEbar
+
+end
+
+namespace CertificateChecks.KernelKDenseP.E11
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.Generated
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEbar
+set_option maxRecDepth 100000
+
+public theorem conj_z {x : Gmat} {T D T' D' : Model.Pauli} (hT : x * rhoG T = rhoG T' * x)
+    (hD : x * rhoG D = rhoG D' * x)
+    (h : D.mul T = Model.Pauli.mul (true, 0, 0) (T.mul D))
+    (h' : D'.mul T' = Model.Pauli.mul (true, 0, 0) (T'.mul D')) :
+    x * rhoG (true, 0, 0) = rhoG (true, 0, 0) * x := by
+  have e1 : x * rhoG (T.mul D) = rhoG (T'.mul D') * x := by
+    rw [rhoG_mul, rhoG_mul, ← mul_assoc, hD, mul_assoc, hT, mul_assoc]
+  have e2 : x * rhoG (D.mul T) = rhoG (D'.mul T') * x := by
+    rw [rhoG_mul, rhoG_mul, ← mul_assoc, hT, mul_assoc, hD, mul_assoc]
+  rw [h, h', rhoG_mul (true, 0, 0) (T.mul D), rhoG_mul (true, 0, 0) (T'.mul D'), ← mul_assoc,
+    e1, mul_assoc, mul_assoc] at e2
+  exact mul_left_cancel e2
+
+end CertificateChecks.KernelKDenseP.E11

@@ -59,7 +59,7 @@ theorem rankThreeGamma_le_of_mem_conjSetOf {D : Data G} {V₀ V L : Subgroup G} 
     (hXK : X ≤ K) (hXp : IsPGroup 3 X) : rankThreeGamma 1 3 X ≤ D.M := by
   obtain ⟨u, huM, rfl⟩ := hK
   have hMu : D.M.map (MulAut.conj u).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer huM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer huM)
   have hKC : L.map (MulAut.conj u).toMonoidHom ∈ calC D.M :=
     UC6S846.calC_map D.M _ hMu hC.memL
   have h7K : IsL2Over17 (Bar2 (L.map (MulAut.conj u).toMonoidHom)) 7 :=

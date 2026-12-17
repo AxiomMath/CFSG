@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Wreathed.SameFieldUnitaryCharacters
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchCharacter
 public import CFSG.CharacterTheory.BrauerLinearThree.QOneLemmaOne
 public import CFSG.CharacterTheory.Wreathed.SameFieldUnitaryLocal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -14,18 +16,6 @@ namespace CFSG.Wreathed.SameFieldUnitary
 open CFSG.Wreathed.ActualProjectiveLayer CFSG.Wreathed.OriginalStationarityCoverageCriterion
   CFSG.Wreathed.SmallerRecognitionOriginalField CFSG.Wreathed.CyclicCentralSL2Extension
   CFSG.Wreathed.CentralSL2 CFSG.TwoRankLowerBound.Helpers
-
-theorem exists_conj_mem_of_card_eq {X : Type*} [Group X] [Finite X] {r : ℕ} [Fact r.Prime]
-    (H : Subgroup X) (hH : Nat.card H = r ^ (Nat.card X).factorization r) {y : X}
-    (hy : IsPGroup r (Subgroup.zpowers y)) : ∃ g : X, g⁻¹ * y * g ∈ H := by
-  obtain ⟨Q, hQ⟩ := hy.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (Sylow.ofCard H hH) Q
-  have hyQ : y ∈ (Q : Subgroup X) := hQ (Subgroup.mem_zpowers y)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hyQ
-  refine ⟨g, ?_⟩
-  have hmem : (MulAut.conj g)⁻¹ • y ∈ H := hyQ
-  rw [MulAut.smul_def, ← map_inv, MulAut.conj_apply, inv_inv] at hmem
-  exact hmem
 
 section Model
 
@@ -65,7 +55,7 @@ theorem card_centralizer_of_pElement {p f : ℕ} (hp : p.Prime) (hF : Nat.card F
         intro h0
         rw [h0] at hcop
         exact hp.one_lt.ne' ((Nat.coprime_zero_right _).mp hcop)),
-      Finsupp.add_apply, hp.factorization_pow, Finsupp.single_eq_same,
+      add_apply, hp.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.Prime.coprime_iff_not_dvd hp).mp hcop h),
       add_zero]
   have hU : Nat.card (unipotentSubgroup F b m hm heven) =
@@ -315,12 +305,6 @@ theorem card_two_subgroup_dvd
     exact hpodd.pow
   exact (Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hodd)).dvd_of_dvd_mul_left hdvd
 
-theorem basis_character_mem_blocksIrr {X : Type} [Group X] [Fintype X]
-    (basis : FiniteIrreducibleCharacterBasis X) (l : basis.index) :
-    (basis.representation l).character ∈ CFSG.BlocksIrr X :=
-  ⟨(basis.representation l).vector, inferInstance, inferInstance, inferInstance,
-    (basis.representation l).representation, basis.irreducible l, rfl⟩
-
 open CFSG.Semidihedral.Principal in
 theorem character_eq_zero_of_full_part {X : Type} [Group X] [Fintype X]
     (basis : FiniteIrreducibleCharacterBasis X) (l : basis.index) {r d M : ℕ} (hr : r.Prime)
@@ -361,7 +345,7 @@ theorem exists_irr_degree_cube
   obtain ⟨A, -, -, -, -, hA, -, -, -⟩ := unitary_principal_characters_of_localHyp n hn S e p f hp
     hp2 hf hloc rfl hq3 ideal basis (LinearLocalTwistMoment.principalCharacterLabel basis)
     (LinearLocalTwistMoment.principalCharacterLabel_character basis)
-  exact ⟨_, basis_character_mem_blocksIrr basis A, by rw [hA]; push_cast; ring⟩
+  exact ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis A, by rw [hA]; push_cast; ring⟩
 
 theorem card_centralizer_dvd
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
@@ -427,7 +411,7 @@ theorem card_centralizer_dvd
     rw [hA0 u hpu, add_zero] at h1
     rw [← h2, ← h1]
   have h3 := CFSG.Semidihedral.UnitaryBranch.card_centralizer_mul_dvd_of_character_eq_one
-    (basis_character_mem_blocksIrr basis χ) (d := q ^ 3 + 1) (by rw [hχ, hqdef]; push_cast; ring)
+    (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ) (d := q ^ 3 + 1) (by rw [hχ, hqdef]; push_cast; ring)
     hχu
   rw [hGq] at h3
   have h4 : Nat.card (Subgroup.centralizer {u}) ∣ r * 2 ^ n * q ^ 3 * (q - 1) :=

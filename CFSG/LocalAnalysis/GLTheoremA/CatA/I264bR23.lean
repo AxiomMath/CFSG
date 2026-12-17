@@ -30,7 +30,7 @@ theorem rank23_data (hR : Rank23At Y) {K B : Subgroup Y} (h : KHyp 3 K B)
     rw [← Subgroup.map_center_eq e1, hZP, Subgroup.map_bot]
   refine ⟨hZP, hZ, fun E T hEK hE hTK hT2 hTne hET => ?_⟩
   have hTO : ¬ T ≤ GLAPPrimeCoreOf 3 K := by
-    rw [glaPPrimeCoreOf_eq_bot_p h.core]
+    rw [S2019.glaPPrimeCoreOf_eq_bot h.core]
     exact fun hle => hTne (le_bot_iff.1 hle)
   exact (hrank E T hEK hE hTK hT2 hTO hET).1
 
@@ -47,7 +47,7 @@ theorem hin_of_cube_inner {K B : Subgroup Y} (h : KHyp 3 K B)
   obtain ⟨l, hlK, hl⟩ := hind
   refine ⟨l⁻¹, K.inv_mem hlK, fun x hx => ?_⟩
   have := hl x hx
-  rw [glaPPrimeCoreOf_eq_bot_p h.core, Subgroup.mem_bot] at this
+  rw [S2019.glaPPrimeCoreOf_eq_bot h.core, Subgroup.mem_bot] at this
   have h2 : b * x * b⁻¹ = l⁻¹ * x * l := by
     have h3 : (l⁻¹ * x * l)⁻¹ * (b⁻¹⁻¹ * x * b⁻¹) = 1 := by simpa using this
     have h4 : b⁻¹⁻¹ * x * b⁻¹ = l⁻¹ * x * l := by

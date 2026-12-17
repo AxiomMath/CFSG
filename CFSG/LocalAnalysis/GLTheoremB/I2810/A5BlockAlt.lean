@@ -54,7 +54,7 @@ theorem a7_gen_A5_aux {V₄ : Subgroup ↥(alternatingGroup (Fin 7))} (hV₄ : I
   · intro v hv
     rw [alternatingGroup.mem_range_ofSubtype_iff]
     intro i hi
-    rw [Equiv.Perm.mem_support] at hi
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi
     rw [hmems]
     refine ⟨fun hiy => hi ?_, fun hiz => hi ?_⟩
     · subst hiy; exact (hfix _).2 (Or.inr (Or.inl rfl)) v hv
@@ -122,7 +122,7 @@ theorem a7_gen_A5_aux {V₄ : Subgroup ↥(alternatingGroup (Fin 7))} (hV₄ : I
         rw [alternatingGroup.mem_range_ofSubtype_iff]
         intro i hi
         by_contra hi'
-        rw [Equiv.Perm.mem_support] at hi
+        rw [Equiv.Perm.mem_supportFinset_iff] at hi
         apply hi
         have hix : i ≠ x := fun h' => hi' (h' ▸ hxs)
         have hip : i ≠ p := fun h' => hi' (h' ▸ hps)

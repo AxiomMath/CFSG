@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152NWreath
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem pCore_le_subgroupOf {H T : Subgroup G} (hT : IsSylowTwoOf T H) :
     CFSG.Open.pCore 2 ↥H ≤ T.subgroupOf H := by
   intro x hx
   have : (x : G) ∈ pCoreOf 2 H := ⟨x, hx, rfl⟩
-  exact B6.pCoreOf_two_le_of_isSylowTwoOf hT this
+  exact pCoreOf_le_of_isSylowTwoOf hT this
 
 theorem ker_mk_le_subgroupOf {H T : Subgroup G} (hT : IsSylowTwoOf T H) :
     (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H)).ker ≤ T.subgroupOf H := by

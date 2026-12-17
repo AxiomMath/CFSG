@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaFacts
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAut
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutFixed
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutSimple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,7 +37,7 @@ theorem map_binCast_mul_self {X : Matrix (Fin 6) (Fin 6) (ZMod 2)} (hX : IsBinIn
 theorem det_eq_one_of_isBinInvol {X : Matrix (Fin 6) (Fin 6) (ZMod 2)} (hX : IsBinInvol X) :
     X.det = 1 := by
   have h1 : X.det * X.det = 1 := by rw [← det_mul, hX.mul_self, det_one]
-  rcases zmod_two_cases X.det with h0 | h0
+  rcases zmod2_cases X.det with h0 | h0
   · rw [h0, zero_mul] at h1
     exact absurd h1 zero_ne_one
   · exact h0
@@ -192,7 +193,7 @@ theorem bOmega_hermitian {ω : F} (hω : ω ^ 2 + ω + 1 = 0) :
     ((bOmega ω).map h.bar)ᵀ = bOmega ω := by
   have h3 := omega_pow_three h hω
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [bOmega, bar_eq_sq h]
+  fin_cases i <;> fin_cases j <;> simp [bOmega, UnitaryFourCover.bar_apply_two h]
   linear_combination ω * h3
 
 theorem bOmega_add_map {ω : F} (hω : ω ^ 2 + ω + 1 = 0) :
@@ -200,7 +201,7 @@ theorem bOmega_add_map {ω : F} (hω : ω ^ 2 + ω + 1 = 0) :
   have h3 := omega_pow_three h hω
   have h2 := two_eq_zero h
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [bOmega, bOne, bar_eq_sq h]
+  fin_cases i <;> fin_cases j <;> simp [bOmega, bOne, UnitaryFourCover.bar_apply_two h]
   · linear_combination hω - h2
   · linear_combination hω + ω * h3 - h2
 

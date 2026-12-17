@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.DSGen4.Defs
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabA
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabB
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34Levi
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -118,7 +120,7 @@ theorem parabE_orderOf_dMat {F : Type} [Field F] [Finite F] [CharP F 2] (hq : Na
     orderOf (proj 3 F (CFSG.QuasithinUnique.Fin257.L3.dMat ω 1)) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   apply orderOf_eq_prime
-  · rw [← map_pow, CFSG.QuasithinUnique.Fin257.L3.dMat_pow, unit_pow_three_of_card_four hq ω,
+  · rw [← map_pow, CFSG.QuasithinUnique.Fin257.L3.dMat_pow, StandardType.USixTwo.cube_unit_eq_one hq ω,
       one_pow, CFSG.QuasithinUnique.Fin257.L3.dMat_one, map_one]
   · intro h
     obtain ⟨c, -, h1, h2⟩ := CFSG.QuasithinUnique.Fin257.L3.proj_dMat_eq_one h
@@ -176,7 +178,7 @@ theorem parabE_eq_one_of_commute_V2 {F : Type} [Field F] [CharP F 2] {ω : Fˣ} 
   have hc0 : c = 0 := by
     have hsq : (ω : F) * (ω : F) - 1 ≠ 0 := by
       intro h0
-      apply CFSG.Quasithin.H13.F431.L3.P3.unit_ne_one_sq hω
+      apply unit_ne_one_sq hω
       linear_combination h0
     have h' : ((ω : F) * (ω : F) - 1) * c = 0 := by linear_combination h2
     exact (mul_eq_zero.mp h').resolve_left hsq
@@ -204,7 +206,7 @@ theorem parabE_eq_one_of_commute_V1 {F : Type} [Field F] [CharP F 2] {ω : Fˣ} 
       _ = proj 3 F (CFSG.QuasithinUnique.Fin257.L3.dMat ω 1) * (xP a * wP c) *
             (proj 3 F (CFSG.QuasithinUnique.Fin257.L3.dMat ω 1))⁻¹ := by group
       _ = xP a * wP c := hconj
-  obtain ⟨h1, h2⟩ := xP_mul_wP_inj key
+  obtain ⟨h1, h2⟩ := QuasithinUnique.Fin257.L3.xP_wP_inj key
   have hω' : (ω : F) ≠ 1 := fun h => hω (Units.ext (by rw [Units.val_one]; exact h))
   have ha : a = 0 := by
     have h' : ((ω : F) - 1) * a = 0 := by linear_combination h1
@@ -212,7 +214,7 @@ theorem parabE_eq_one_of_commute_V1 {F : Type} [Field F] [CharP F 2] {ω : Fˣ} 
   have hc0 : c = 0 := by
     have hsq : (ω : F) * (ω : F) - 1 ≠ 0 := by
       intro h0
-      apply CFSG.Quasithin.H13.F431.L3.P3.unit_ne_one_sq hω
+      apply unit_ne_one_sq hω
       linear_combination h0
     have h' : ((ω : F) * (ω : F) - 1) * c = 0 := by linear_combination h2
     exact (mul_eq_zero.mp h').resolve_left hsq

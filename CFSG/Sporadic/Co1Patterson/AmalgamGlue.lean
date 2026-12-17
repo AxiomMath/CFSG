@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Co1Patterson.AmalgamIso
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,10 +35,8 @@ section Cent
 
 variable {G : Type*} [Group G]
 
-theorem mem_cent_iff {x y : G} : x ∈ C[y] ↔ x * y = y * x := mem_centralizer_singleton_iff
-
 theorem mem_cent_conj_iff (c x y : G) : x ∈ C[y] ↔ c * x * c⁻¹ ∈ C[c * y * c⁻¹] := by
-  rw [mem_cent_iff, mem_cent_iff]
+  rw [mem_cent_iff', mem_cent_iff']
   constructor
   · intro h
     calc c * x * c⁻¹ * (c * y * c⁻¹) = c * (x * y) * c⁻¹ := by group
@@ -51,7 +50,7 @@ theorem mem_cent_conj_iff (c x y : G) : x ∈ C[y] ↔ c * x * c⁻¹ ∈ C[c * 
     simpa using this
 
 theorem mem_cent_inf_mul_iff (x a e : G) : x ∈ C[a] ⊓ C[e] ↔ x ∈ C[e] ⊓ C[a * e] := by
-  simp only [mem_inf, mem_cent_iff]
+  simp only [mem_inf, mem_cent_iff']
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨h2, ?_⟩
@@ -75,14 +74,14 @@ theorem IsoOn.inf_cent (hA : IsoOn A H H') {y : G} (hy : y ∈ H) :
     IsoOn A (H ⊓ C[y]) (H' ⊓ C[A y]) := by
   refine hA.restrict inf_le_left (fun x hx => mem_inf.2 ⟨hA.map_mem x hx.1, ?_⟩)
     (fun x hx => ?_)
-  · rw [mem_cent_iff, ← hA.map_mul x hx.1 y hy, ← hA.map_mul y hy x hx.1,
-      (mem_cent_iff.1 hx.2)]
+  · rw [mem_cent_iff', ← hA.map_mul x hx.1 y hy, ← hA.map_mul y hy x hx.1,
+      (mem_cent_iff'.1 hx.2)]
   · obtain ⟨z, hz, rfl⟩ := hA.surjOn x hx.1
     refine ⟨z, mem_inf.2 ⟨hz, ?_⟩, rfl⟩
-    rw [mem_cent_iff]
+    rw [mem_cent_iff']
     refine hA.injOn (H.mul_mem hz hy) (H.mul_mem hy hz) ?_
     rw [hA.map_mul z hz y hy, hA.map_mul y hy z hz]
-    exact mem_cent_iff.1 hx.2
+    exact mem_cent_iff'.1 hx.2
 
 end Cent
 

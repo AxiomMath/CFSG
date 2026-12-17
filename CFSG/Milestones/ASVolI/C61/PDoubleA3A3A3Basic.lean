@@ -4,6 +4,9 @@ public import CFSG.Milestones.ASVolI.C61.PDoubleA3Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Block
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,11 +45,11 @@ theorem center_L0 (h : A3A3 T M H S L s) :
   rw [h.join] at hg hc
   have hg' : g ∈ ((L ⊔ conjR L s : Subgroup G) : Set G) := hg
   rw [Subgroup.coe_mul_of_left_le_normalizer_right L (conjR L s)
-    (C5.le_normalizer_of_commute h.comm_elem)] at hg'
+    (shift_le_normalizer_of_comm h.comm_elem)] at hg'
   obtain ⟨a, ha, b, hb, hab0⟩ := hg'
   have hab : a * b = g := hab0
   have ha1 : a = 1 := h.isA4.center_L a ha (fun l hl => by
-    have h1 := hc l (mem_sup_left hl)
+    have h1 := hc l (Subgroup.mem_sup_left hl)
     have h2 : b * l = l * b := (h.comm_elem l hl b hb).symm
     have h3 : a * l * b = l * a * b := by
       calc a * l * b = a * (l * b) := by group
@@ -56,7 +59,7 @@ theorem center_L0 (h : A3A3 T M H S L s) :
         _ = l * a * b := by rw [← hab]; group
     exact mul_right_cancel h3)
   have hb1 : b = 1 := h.isA4s.center_L b hb (fun l hl => by
-    have h1 := hc l (mem_sup_right hl)
+    have h1 := hc l (Subgroup.mem_sup_right hl)
     have h2 : a * l = l * a := h.comm_elem a ha l hl
     have h3 : a * (b * l) = a * (l * b) := by
       calc a * (b * l) = g * l := by rw [← hab]; group
@@ -72,7 +75,7 @@ theorem V_isPGroup (h : A3A3 T M H S L s) : IsPGroup 2 ↥(blockU L ⊔ blockU2 
   have hAs := h.isA4s
   have hUU : ∀ a ∈ blockU L, ∀ b ∈ blockU2 L s, a * b = b * a := fun a ha b hb =>
     h.comm_elem a (hA.le ha) b (hAs.le hb)
-  have hUN : blockU L ≤ normalizer (blockU2 L s : Set G) := C5.le_normalizer_of_commute hUU
+  have hUN : blockU L ≤ normalizer (blockU2 L s : Set G) := shift_le_normalizer_of_comm hUU
   intro g
   have hg : (g : G) ∈ ((blockU L ⊔ blockU2 L s : Subgroup G) : Set G) := g.2
   rw [Subgroup.coe_mul_of_left_le_normalizer_right (blockU L) (blockU2 L s) hUN] at hg
@@ -99,15 +102,15 @@ theorem le_normalizer_V (h : A3A3 T M H S L s) :
   rw [h.join]
   refine sup_le ?_ ?_
   · intro g hg
-    exact C1.mem_normalizer_sup (C1.le_normalizer_blockU L hg)
-      (C5.le_normalizer_of_commute (fun u hu a ha => h.comm_elem u hu a (hULs ha)) hg)
+    exact mem_normalizer_sup' (C1.le_normalizer_blockU L hg)
+      (shift_le_normalizer_of_comm (fun u hu a ha => h.comm_elem u hu a (hULs ha)) hg)
   · intro g hg
     have hgN : g ∈ normalizer (blockU2 L s : Set G) := by
       have := C5.conjSubgroup_mono (C1.le_normalizer_blockU L) s
       rw [C5.conjSubgroup_normalizer] at this
       exact this hg
-    exact C1.mem_normalizer_sup
-      (C5.le_normalizer_of_commute (fun u hu a ha => (h.comm_elem a (hUL ha) u hu).symm) hg) hgN
+    exact mem_normalizer_sup'
+      (shift_le_normalizer_of_comm (fun u hu a ha => (h.comm_elem a (hUL ha) u hu).symm) hg) hgN
 
 theorem isSylowTwoOf_V (h : A3A3 T M H S L s) :
     IsSylowTwoOf (blockU L ⊔ blockU2 L s) (conjJoin S L) := by
@@ -117,14 +120,14 @@ theorem isSylowTwoOf_V (h : A3A3 T M H S L s) :
   have hULs : blockU2 L s ≤ conjR L s := hAs.le
   have hUU : ∀ a ∈ blockU L, ∀ b ∈ blockU2 L s, a * b = b * a := fun a ha b hb =>
     h.comm_elem a (hUL ha) b (hULs hb)
-  have hUN : blockU L ≤ normalizer (blockU2 L s : Set G) := C5.le_normalizer_of_commute hUU
+  have hUN : blockU L ≤ normalizer (blockU2 L s : Set G) := shift_le_normalizer_of_comm hUU
   have hVL0 : blockU L ⊔ blockU2 L s ≤ conjJoin S L := by
     rw [h.join]; exact sup_le (hUL.trans le_sup_left) (hULs.trans le_sup_right)
   have hbot : blockU L ⊓ blockU2 L s = ⊥ :=
     le_bot_iff.mp ((inf_le_inf hUL hULs).trans (le_of_eq h.inf_Ls))
   have hcardL0 : Nat.card ↥(conjJoin S L) = 144 := by
     rw [h.join]
-    have := C5.card_sup_mul_card_inf_of_le_normalizer (C5.le_normalizer_of_commute h.comm_elem)
+    have := C5.card_sup_mul_card_inf_of_le_normalizer (shift_le_normalizer_of_comm h.comm_elem)
     rw [h.inf_Ls, Subgroup.card_bot, mul_one, hA.card_L, hAs.card_L] at this
     omega
   have hcardV : Nat.card ↥(blockU L ⊔ blockU2 L s) = 16 := by
@@ -142,7 +145,7 @@ theorem blockU0_eq (h : A3A3 T M H S L s) (hU0 : blockU0 S L = pCoreOf 2 (conjJo
     blockU0 S L = blockU L ⊔ blockU2 L s := by
   have hVL0 : blockU L ⊔ blockU2 L s ≤ conjJoin S L := h.isSylowTwoOf_V.le
   have hVp : blockU L ⊔ blockU2 L s ≤ pCoreOf 2 (conjJoin S L) :=
-    le_pCoreOf_of_normalizes hVL0 h.le_normalizer_V h.V_isPGroup
+    GroupTheory.le_pCoreOf_of_le_normalizer' hVL0 h.le_normalizer_V h.V_isPGroup
   have hle : pCoreOf 2 (conjJoin S L) ≤ blockU L ⊔ blockU2 L s :=
     h.isSylowTwoOf_V.le_of_normalizes (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _)
       (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _)

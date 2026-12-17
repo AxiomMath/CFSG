@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInLink
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInOrth
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage0Close
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,7 +91,7 @@ theorem levi_of {ε : Eps} {H₀ : Subgroup G} (hS : ShapeSplit t L H₀) {U Q P
       rw [← hw1, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, e]
       simp
     obtain ⟨v₁, hv₁⟩ := Model.exists_psiTM_apply hzR
-    refine ⟨(ψ v₁)⁻¹ * h, (hmemX _).2 ⟨mul_mem (inv_mem (mem_sup_left
+    refine ⟨(ψ v₁)⁻¹ * h, (hmemX _).2 ⟨mul_mem (inv_mem (Subgroup.mem_sup_left
       (hR.U_le_P (hR.Q_le_U (hR.ψ_mem v₁))))) (hNQ h hhH hhQ),
       mul_mem (inv_mem (hψC v₁)) hhC, ?_⟩, fun v => ?_⟩
     · have e : (⟨(ψ v₁)⁻¹ * h, mul_mem (inv_mem (hψC v₁)) hhC⟩ : centralizer ({t} : Set G)) =
@@ -117,19 +119,19 @@ theorem inputs_of_outerLink {ε : Eps} (hK : StepK t L) {H₀ : Subgroup G}
     have := hfw _ hy
     rwa [hinv, show x₀ * (x₀ * y * x₀) * x₀ = x₀ * x₀ * y * (x₀ * x₀) by group, hsq, one_mul,
       mul_one] at this⟩
-  have hx₀L : x₀ ∉ L := fun h => hO.not_mem (mem_sup_left h)
+  have hx₀L : x₀ ∉ L := fun h => hO.not_mem (Subgroup.mem_sup_left h)
   have hUQ : U ≤ normalizer (Q : Set G) := hF.U_le_P.trans hR.P_le_normalizer
   have hPL : ∀ y ∈ H₀, y ∈ L ⊔ zpowers t → y ∈ L := fun y hy hyN =>
     (hS.sup_inf_eq hS.L_le).le ⟨hyN, hy⟩
   have hNQ : ∀ h ∈ H₀, h ∈ normalizer (Q : Set G) → h ∈ P ⊔ zpowers x₀ := by
     intro h hh hhQ
     rcases hO.normalizer_Q h (hS.le_centralizer hh) hhQ with h1 | h1
-    · exact mem_sup_left (hR.P_eq ▸ ⟨hPL h hh h1, hhQ⟩)
+    · exact Subgroup.mem_sup_left (hR.P_eq ▸ ⟨hPL h hh h1, hhQ⟩)
     · have h3 : h * x₀⁻¹ ∈ normalizer (Q : Set G) := mul_mem hhQ (inv_mem hx₀Q)
       have h2 : h * x₀⁻¹ ∈ P := hR.P_eq ▸ ⟨hPL _ (mul_mem hh (inv_mem hx₀)) h1, h3⟩
       have e : h = h * x₀⁻¹ * x₀ := by group
       rw [e]
-      exact mul_mem (mem_sup_left h2) (mem_sup_right (mem_zpowers x₀))
+      exact mul_mem (Subgroup.mem_sup_left h2) (Subgroup.mem_sup_right (mem_zpowers x₀))
   have hOrth := inducesOrth_of_refl hR hF.cent_Q hS.L_le hx₀ hsq hO.act
   refine ⟨⟨hS, hR, ⟨sup_le (hF.U_le_L.trans hS.L_le) (zpowers_le.2 hx₀), le_sup_left,
     isPGroup_sup_zpowers hF.U_pgroup hsq hO.normalizes_U, sup_le hUQ (zpowers_le.2 hx₀Q),
@@ -155,7 +157,7 @@ theorem exists_inputs_c_plus [Finite G] (hK : StepK t L) (hZ : center L = ⊥)
   have hF := hO.link
   refine ⟨m, hm, hC', U, Q, P, a, ψ, p, u, inputs_of_outerLink hK hC.split
     (OmegaEight.involutionsInOddPart_of_center_eq_bot hZ hL) hO
-    (mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left hm)) hC'.b_sq
+    (mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left hm)) hC'.b_sq
     (card_U_plus hZ hL hF.U_le_L hF.U_max hF.U_pgroup)
     (hK.shapeC_sylow hC' hF.U_le_L hF.U_max)⟩
 
@@ -170,7 +172,7 @@ theorem exists_inputs_d_plus [Finite G] (hK : StepK t L) (hZ : center L = ⊥)
   have hF := hO.link
   refine ⟨m, hm, hD', U, Q, P, a, ψ, p, u, inputs_of_outerLink hK hD.split
     (OmegaEight.involutionsInOddPart_of_center_eq_bot hZ hL) hO
-    (mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left (mem_sup_left hm))) hD'.b_sq
+    (mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left (Subgroup.mem_sup_left hm))) hD'.b_sq
     (card_U_plus hZ hL hF.U_le_L hF.U_max hF.U_pgroup)
     (hK.shapeD_sylow hD' hF.U_le_L hF.U_max)⟩
 
@@ -183,7 +185,7 @@ theorem exists_inputs_c_minus [Finite G] (hK : StepK t L)
   have hF := hO.link
   refine ⟨m, hm, hC', U, Q, P, a, ψ, p, u, inputs_of_outerLink hK hC.split
     (OmegaEightMinus.involutionsInOddPart_of_lieModel_minus hL) hO
-    (mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left hm)) hC'.b_sq
+    (mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left hm)) hC'.b_sq
     (card_U_minus hL hF.U_le_L hF.U_max hF.U_pgroup)
     (hK.shapeC_sylow hC' hF.U_le_L hF.U_max)⟩
 
@@ -212,7 +214,7 @@ theorem Inputs.Zset_cases_minus [Finite G] {H₀ U Q P : Subgroup G}
 theorem Inputs.x₀_mem_normalizer {ε : Eps} {H₀ U Q P : Subgroup G} {a : G} {ψ : V6 → G}
     {p u : Fin 6 → G} {x₀ : G} (hI : Inputs ε t L H₀ U Q P a ψ p u x₀) :
     x₀ ∈ normalizer (Q : Set G) :=
-  hI.setting.data.le_normalizer (mem_sup_right (mem_zpowers x₀))
+  hI.setting.data.le_normalizer (Subgroup.mem_sup_right (mem_zpowers x₀))
 
 theorem Inputs.normalizer_E {ε : Eps} (hK : StepK t L) {H₀ U Q P : Subgroup G} {a : G}
     {ψ : V6 → G} {p u : Fin 6 → G} {x₀ : G} (hI : Inputs ε t L H₀ U Q P a ψ p u x₀) :
@@ -220,7 +222,7 @@ theorem Inputs.normalizer_E {ε : Eps} (hK : StepK t L) {H₀ U Q P : Subgroup G
       P ⊔ zpowers x₀ ⊔ zpowers t := by
   have hS := hI.setting
   have htE : t ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-    le_normalizer (mem_sup_right (mem_zpowers t))
+    le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))
   have hEL : (Q ⊔ zpowers t : Subgroup G) ⊓ L = Q := by
     refine le_antisymm (fun x ⟨hxE, hxL⟩ => ?_) (le_inf le_sup_left hS.rad.Q_le_L)
     obtain ⟨v, rfl | rfl⟩ := hS.mem_E_iff.1 hxE
@@ -228,8 +230,8 @@ theorem Inputs.normalizer_E {ε : Eps} (hK : StepK t L) {H₀ U Q P : Subgroup G
     · exact absurd (by simpa using L.mul_mem hxL (L.inv_mem (hS.rad.Q_le_L (hS.rad.ψ_mem v))))
         hK.not_mem
   have hx₀E : x₀ ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_sup hI.x₀_mem_normalizer
-      (mem_normalizer_zpowers (hS.shape.commute_of_mem hI.outer.mem))
+    mem_normalizer_sup' hI.x₀_mem_normalizer
+      (normalizer_zpowers_of_commute (hS.shape.commute_of_mem hI.outer.mem))
   have key : ∀ h ∈ H₀, h ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) →
       h ∈ P ⊔ zpowers x₀ := by
     intro h hh hhN
@@ -246,12 +248,12 @@ theorem Inputs.normalizer_E {ε : Eps} (hK : StepK t L) {H₀ U Q P : Subgroup G
     rw [hS.shape.centralizer_eq] at hgC
     obtain ⟨h, hh, e | e⟩ := (hS.shape.mem_sup_iff le_rfl).1 hgC
     · rw [e] at hgN ⊢
-      exact mem_sup_left (key h hh hgN)
+      exact Subgroup.mem_sup_left (key h hh hgN)
     · rw [e] at hgN ⊢
       have hhN : h ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) := by
         have := mul_mem hgN (inv_mem htE)
         rwa [mul_inv_cancel_right] at this
-      exact mul_mem (mem_sup_left (key h hh hhN)) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left (key h hh hhN)) (Subgroup.mem_sup_right (mem_zpowers t))
   · refine sup_le (sup_le (fun x hx => ⟨hS.shape.le_centralizer (hS.shape.L_le
       (hS.rad.P_le_L hx)), hS.P_le_normalizer_E hx⟩) (zpowers_le.2 ⟨hS.shape.le_centralizer
       hI.outer.mem, hx₀E⟩)) (zpowers_le.2 ⟨mem_centralizer_singleton_iff.2 rfl, htE⟩)

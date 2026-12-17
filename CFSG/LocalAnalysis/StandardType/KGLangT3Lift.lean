@@ -8,8 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTriD4LineWeylStruct
 public import CFSG.LocalAnalysis.StandardType.KGLangS1ALinTransfer
 public import CFSG.LocalAnalysis.StandardType.KGLangS1ALinTypeDet
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,56 +20,6 @@ open CFSG CFSG.Assembly
 
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
-
-private lemma l02qj7b_conj_injective {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro x y hxy
-  have h : ∀ z, x * z * x⁻¹ = y * z * y⁻¹ := fun z => by
-    have := congrArg (fun e : MulAut G => e z) hxy
-    simpa [MulAut.conj_apply] using this
-  have hcomm : ∀ z, z * (y⁻¹ * x) = (y⁻¹ * x) * z := by
-    intro z
-    have hz := h z
-    calc z * (y⁻¹ * x) = y⁻¹ * (y * z * y⁻¹) * x := by group
-      _ = y⁻¹ * (x * z * x⁻¹) * x := by rw [← hz]
-      _ = (y⁻¹ * x) * z := by group
-  have hmem : y⁻¹ * x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    exact hcomm
-  have h1 : y⁻¹ * x = 1 := by
-    rw [hZ, Subgroup.mem_bot] at hmem
-    exact hmem
-  calc x = y * (y⁻¹ * x) := by group
-    _ = y := by rw [h1, mul_one]
-
-private lemma l02qj7b_conj_mul_conj {G : Type*} [Group G] (φ : MulAut G) (y : G) :
-    MulAut.conj (φ y) = φ * MulAut.conj y * φ⁻¹ := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_assoc]
-
-private theorem l02qj7b_slKerEquiv_conjNormal {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (h : LargeEvenSLGroup (Fin d) K) :
-    TypeA.slKerEquiv d K (MulAut.conjNormal A h) =
-      slConjugation d K A (TypeA.slKerEquiv d K h) := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have hc : ∀ h : LargeEvenSLGroup (Fin d) K,
-      Matrix.SpecialLinearGroup.toGL (TypeA.slKerEquiv d K h) = (h : GL (Fin d) K) :=
-    fun h => Units.ext (TypeA.coe_slKerEquiv h)
-  rw [toGL_slConjugation, hc, hc, MulAut.conjNormal_apply]
-
-private theorem l02qj7b_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (x : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A x) =
-      LinearFlag.conjAut d K A (TypeA.recipeEquiv d K x) := by
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [TableB.linConjAut_mk]
-  rw [show (TypeA.recipeEquiv d K) (↑(MulAut.conjNormal A h)) =
-      LinearFlag.proj d K (TypeA.slKerEquiv d K (MulAut.conjNormal A h))
-    from TypeA.recipeEquiv_mk (MulAut.conjNormal A h)]
-  rw [show (TypeA.recipeEquiv d K) (↑h) = LinearFlag.proj d K (TypeA.slKerEquiv d K h)
-    from TypeA.recipeEquiv_mk h]
-  rw [LinearFlag.conjAut_proj, l02qj7b_slKerEquiv_conjNormal]
 
 private theorem l02qj7b_commute_transfer {F₀ E : Type} [Field F₀] [Finite F₀] [Field E]
     [Finite E] (hcard : Nat.card E = Nat.card F₀)
@@ -90,19 +40,19 @@ private theorem l02qj7b_commute_transfer {F₀ E : Type} [Field F₀] [Finite F�
     have h1 : τF.symm (LinearFlag.conjAut 3 F₀ M x) =
         TableB.linConjAut (Fin 3) F₀ M (τF.symm x) := by
       apply τF.injective
-      rw [MulEquiv.apply_symm_apply, l02qj7b_recipeEquiv_linConjAut, MulEquiv.apply_symm_apply]
+      rw [MulEquiv.apply_symm_apply, kgLangS1ALinContAux_recipeEquiv_linConjAut, MulEquiv.apply_symm_apply]
     change τE (ψ (τF.symm (LinearFlag.conjAut 3 F₀ M x))) =
       LinearFlag.conjAut 3 E g (τE (ψ (τF.symm x)))
-    rw [h1, hM, l02qj7b_recipeEquiv_linConjAut]
+    rw [h1, hM, kgLangS1ALinContAux_recipeEquiv_linConjAut]
   have hN' : ∀ x, ψ' (LinearFlag.conjAut 3 F₀ N x) = LinearFlag.conjAut 3 E h (ψ' x) := by
     intro x
     have h1 : τF.symm (LinearFlag.conjAut 3 F₀ N x) =
         TableB.linConjAut (Fin 3) F₀ N (τF.symm x) := by
       apply τF.injective
-      rw [MulEquiv.apply_symm_apply, l02qj7b_recipeEquiv_linConjAut, MulEquiv.apply_symm_apply]
+      rw [MulEquiv.apply_symm_apply, kgLangS1ALinContAux_recipeEquiv_linConjAut, MulEquiv.apply_symm_apply]
     change τE (ψ (τF.symm (LinearFlag.conjAut 3 F₀ N x))) =
       LinearFlag.conjAut 3 E h (τE (ψ (τF.symm x)))
-    rw [h1, hN, l02qj7b_recipeEquiv_linConjAut]
+    rw [h1, hN, kgLangS1ALinContAux_recipeEquiv_linConjAut]
   exact kgLangS1A_commute_transfer (d := 3) (by norm_num) hcard ψ' hM' hN' hgh
 
 theorem kgLangT3_E_le_component {n : ℕ} (hn : 2 ≤ n) (_hev : Even n) (K : Type) [Field K]
@@ -160,10 +110,10 @@ theorem kgLangT3_E_le_component {n : ℕ} (hn : 2 ≤ n) (_hev : Even n) (K : Ty
   let x : TriD4LineX k K := D.Θ ⟨x₀, hx₀C⟩
   obtain ⟨gx, cx, hx, hx_eq⟩ := triD4LineMk_surjective k K x
   have hα₀e₁ : α₀ e₁ = e₁ := by
-    apply l02qj7b_conj_injective hZ
+    apply conj_injective_of_center_bot hZ
     have hcommA : α₀ * MulAut.conj e₁ = MulAut.conj e₁ * α₀ :=
       hocomm α₀ hα₀A (MulAut.conj e₁) (mem_triD4LineE.mp he₁)
-    rw [l02qj7b_conj_mul_conj α₀ e₁, hcommA, mul_assoc, mul_inv_cancel, mul_one]
+    rw [conj_apply_eq α₀ e₁, hcommA, mul_assoc, mul_inv_cancel, mul_one]
   have hα₀J : ∀ j : ↥J₀, (α₀ j : GGTriD4R n K) = x₀ * (j : GGTriD4R n K) * x₀⁻¹ := by
     intro j
     rcases houter' with hout | hout

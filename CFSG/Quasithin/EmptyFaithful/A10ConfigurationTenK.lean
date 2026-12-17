@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationNineK
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationTenModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -293,8 +294,8 @@ theorem exists_c3 [Finite G] {ℓ : Bool} (hF : E.Frame ℓ)
   have hcK : (c₀ : G) ∈ E.K := c₀.2.1
   have hct : (c₀ : G) * E.t = E.t * c₀ := E.mem_Y.1 c₀.2.2
   generalize (c₀ : G) = c at hc3o hcK hct
-  have hc3 : c ^ 3 = 1 := c_pow_three hc3o
-  have hc1 : c ≠ 1 := c_ne_one hc3o
+  have hc3 : c ^ 3 = 1 := cube_eq_one_of_orderOf hc3o
+  have hc1 : c ≠ 1 := r1f2_ne_one hc3o
   obtain ⟨σ, hσ⟩ := E.exists_acts hF hcK
   have hσ3 : σ ^ 3 = 1 := by
     have h3 : E.Acts ℓ (c * c * c) (σ * σ * σ) := E.acts_mul (E.acts_mul hσ hσ) hσ

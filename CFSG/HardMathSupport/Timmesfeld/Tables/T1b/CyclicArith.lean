@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -63,28 +64,6 @@ theorem exists_pow_eq_of_pow_sq_eq {Z : Type*} [CommGroup Z] [Finite Z] [IsCycli
   have : (a * p : ℤ) = G * c := hc
   have e : (a * (p : ℤ)) = (n * Nat.gcdA n N + N * Nat.gcdB n N) * c := by rw [this, hbez]
   linear_combination e
-
-private theorem exists_pow_eq_of_pow_eq_one {G : Type*} [CommGroup G] [Finite G] [IsCyclic G]
-    {n m : ℕ} (hcard : Nat.card G = n * m) {x : G} (hx : x ^ m = 1) : ∃ t : G, t ^ n = x := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := G)
-  have hord : orderOf g = n * m := (orderOf_eq_card_of_forall_mem_zpowers hg).trans hcard
-  have hm : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card G := Nat.card_pos
-    rw [hcard] at this
-    simp at this
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 (hg x)
-  have h1 : (orderOf g : ℤ) ∣ j * m := by
-    rw [orderOf_dvd_iff_zpow_eq_one, zpow_mul, zpow_natCast]
-    exact hx
-  rw [hord] at h1
-  push_cast at h1
-  have h2 : (n : ℤ) ∣ j := by
-    have hm' : (m : ℤ) ≠ 0 := by exact_mod_cast hm
-    rw [mul_comm (n : ℤ) m, mul_comm j m] at h1
-    exact (mul_dvd_mul_iff_left hm').1 h1
-  obtain ⟨k, rfl⟩ := h2
-  exact ⟨g ^ k, by rw [← zpow_natCast, ← zpow_mul, mul_comm]⟩
 
 theorem fixed_unit_isPow {K : Type*} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2)
     (σ : K ≃+* K) (hσ : orderOf σ = p) (hpK : p ∣ Nat.card K - 1) :

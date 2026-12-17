@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSix610
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,14 +23,6 @@ theorem conjSub_le_of_le_of_mem {A S : Subgroup G} (hA : A ≤ S) {s : G} (hs : 
 theorem conjSub_inf_of_mem_inf_normalizer {K S : Subgroup G} {q : G}
     (hq : q ∈ S ⊓ Subgroup.normalizer (K : Set G)) : conjSub q (K ⊓ S) = K ⊓ S := by
   rw [conjSub_inf, mem_normalizer_iff_conjSub_eq.mp hq.2, conjSub_eq_self_of_mem hq.1]
-
-theorem isSylow2In_map_subtype [Finite G] (K : Subgroup G) (P : Sylow 2 ↥K) :
-    IsSylow2In ((P : Subgroup ↥K).map K.subtype) K := by
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map _, fun V' hV'K hV'2 hle => ?_⟩
-  have hQV : (P : Subgroup ↥K) ≤ V'.subgroupOf K := fun x hx => hle ⟨x, hx, rfl⟩
-  have hcomap : V'.subgroupOf K = (P : Subgroup ↥K) :=
-    (P.maximal_isPGroup.right hV'2.comap_subtype hQV).antisymm hQV
-  rw [← Subgroup.map_subgroupOf_eq_of_le hV'K, hcomap]
 
 @[expose] noncomputable def sylowOfIsSylow2In {V K : Subgroup G} (h : IsSylow2In V K) :
     Sylow 2 ↥K where
@@ -228,7 +221,7 @@ theorem eta_inf_mem_of_cyc66 (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMo
   obtain ⟨R₁, hR₁, hXR₁⟩ := IsSylow2In.exists_ge hX2 (inf_le_left : K ⊓ W ≤ K)
   have hR₁card : Nat.card R₁ = 2 * Nat.card V₀ := by rw [← hR₀card, hR₁.natCard_eq hR₀K]
   have hV₀X : V₀ ≤ K ⊓ W := le_inf hV₀K hV₀W
-  rcases eq_or_eq_of_natCard_eq_two_mul hV₀X hXR₁ hR₁card with hX | hX
+  rcases eq_or_eq_of_between hV₀X hXR₁ hR₁card with hX | hX
   · rw [hX]
     exact hV₀η
   · exfalso

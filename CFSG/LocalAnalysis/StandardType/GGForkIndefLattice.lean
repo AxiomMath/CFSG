@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.StandardType.GGFixedRealizedConfig
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelProofFork
 public import CFSG.LocalAnalysis.StandardType.GGTBWInputDefs
 public import CFSG.LocalAnalysis.StandardType.GGReflClosedIndep
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Dimension.Basic
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
 
 public section
 
@@ -47,22 +52,6 @@ structure GGExtDatum {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgrou
   pair : ∀ i j, α' i (h' j) = (X i j : ZMod p)
   indep : LinearIndependent (ZMod p) h'
   diag : ∀ j, X j j = 2
-
-private theorem latw_single_cast {p : ℕ} {N : Type} [DecidableEq N] (k i : N) :
-    (((Pi.single k (1 : ℤ) : N → ℤ) i : ℤ) : ZMod p) =
-      (Pi.single k (1 : ZMod p) : N → ZMod p) i := by
-  rw [Pi.single_apply, Pi.single_apply]
-  by_cases h : i = k
-  · rw [ite_eq_left h, ite_eq_left h]; exact Int.cast_one
-  · rw [ite_eq_right h, ite_eq_right h]; exact Int.cast_zero
-
-private theorem latw_single_smul_sum {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {N : Type} [Fintype N] [DecidableEq N] (k : N) (v : N → V) :
-    ∑ i, ((Pi.single k (1 : ZMod p) : N → ZMod p) i) • v i = v k := by
-  refine (Fintype.sum_eq_single k ?_).trans ?_
-  · intro i hi
-    rw [Pi.single_apply, ite_eq_right hi, zero_smul]
-  · rw [Pi.single_apply, ite_eq_left rfl, one_smul]
 
 private theorem latw_single_mul_sum {p : ℕ} {N : Type} [Fintype N] [DecidableEq N]
     (k : N) (f : N → ZMod p) :
@@ -306,15 +295,7 @@ theorem ggExtDatum_word {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (X : Matrix (Option Λ) (Option Λ) ℤ) : Set (Option Λ → ℤ) :=
   {v | ∃ (ψ : List Λ) (i : Λ), v = ggSWord X (ψ.map some) (Pi.single (some i) 1)}
 
-private theorem latc_prod_inv_eq_reverse_prod {M : Type} [Group M] (l : List M)
-    (h : ∀ x ∈ l, x⁻¹ = x) : l.prod⁻¹ = l.reverse.prod := by
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-    rw [List.prod_cons, mul_inv_rev, List.reverse_cons, List.prod_append, List.prod_cons,
-      List.prod_nil, mul_one, h a (by simp), ih (fun x hx => h x (by simp [hx]))]
-
-private theorem latc_gen_refl {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
+public theorem latc_gen_refl {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] {Λ : Type}
     {X : Matrix (Option Λ) (Option Λ) ℤ} {φ' : Option Λ → MulAut ↥Bs} {h' : Option Λ → V}
     {α' : Option Λ → Module.Dual (ZMod p) V} {ι : Additive ↥Bs ≃+ V}
@@ -326,7 +307,7 @@ private theorem latc_gen_refl {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs 
   exact ggIsReflection_of_eq_reflection hp2 ι hfx
     (ggLin_eq_reflection ι hfx (hD.lin o))
 
-private theorem latc_exists_word {G : Type} [Group G] {Bs : Subgroup G} {p : ℕ} {Λ : Type}
+public theorem latc_exists_word {G : Type} [Group G] {Bs : Subgroup G} {p : ℕ} {Λ : Type}
     {φ' : Option Λ → MulAut ↥Bs} (hgen : ∀ i : Λ, GGIsReflection p (φ' (some i)))
     {w : MulAut ↥Bs} (hw : w ∈ Subgroup.closure (Set.range fun i : Λ => φ' (some i))) :
     ∃ ψ : List Λ, w = (ψ.map fun i => φ' (some i)).prod := by
@@ -350,18 +331,6 @@ private theorem latc_exists_word {G : Type} [Group G] {Bs : Subgroup G} {p : ℕ
     rintro x ⟨i, rfl⟩
     exact ⟨[i], by simp⟩
   exact hle hw
-
-private theorem latc_linearIndependent_coeff {V : Type} [AddCommGroup V] {p : ℕ}
-    [Module (ZMod p) V] {Λ : Type} [Fintype Λ] {h' : Option Λ → V}
-    (hind : LinearIndependent (ZMod p) h') {a b : Option Λ → ZMod p}
-    (h : ∑ j, a j • h' j = ∑ j, b j • h' j) : a = b := by
-  funext j
-  have h0 : ∑ i, (a - b) i • h' i = 0 := by
-    simp only [Pi.sub_apply, sub_smul]
-    rw [Finset.sum_sub_distrib, h, sub_self]
-  have h1 := (Fintype.linearIndependent_iff.mp hind (a - b)) h0 j
-  have h2 : a j - b j = 0 := by simpa [Pi.sub_apply] using h1
-  exact sub_eq_zero.mp h2
 
 private theorem latc_mem_ggFixG {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] {Λ : Type} [Fintype Λ]
@@ -504,14 +473,14 @@ private theorem latc_not_conj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
       have h := hpoint d
       rw [hβd, hgd, zero_smul] at h
       exact h
-    exact hd0 ((smul_eq_zero.mp h2d).resolve_left (zmod_two_ne_zero (p := p) hp2))
+    exact hd0 ((smul_eq_zero.mp h2d).resolve_left (two_ne_zero_of_ne_two (p := p) hp2))
   let r0 : ZMod p := (2 : ZMod p)⁻¹ * g d
   have hr0 : r0 ≠ 0 :=
-    mul_ne_zero (inv_ne_zero (zmod_two_ne_zero (p := p) hp2)) hgd0
+    mul_ne_zero (inv_ne_zero (two_ne_zero_of_ne_two (p := p) hp2)) hgd0
   have hdv : d = r0 • v := by
     have h := hpoint d
     rw [hβd] at h
-    have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero (p := p) hp2
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two (p := p) hp2
     calc d = (2 : ZMod p)⁻¹ • ((2 : ZMod p) • d) := by
             rw [smul_smul, inv_mul_cancel₀ h2, one_smul]
       _ = (2 : ZMod p)⁻¹ • (g d • v) := by rw [h]
@@ -569,5 +538,37 @@ theorem ggFork_false_of_lattice {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
   exact ggCell_false_of_witness (Fact.out : p.Prime) h847 hW hψ hr (hReal k) hxmem hnot
 
 end Datum
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem r4p_alpha_eq_zero {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
+    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] {N : Type}
+    {ι : Additive ↥Bs ≃+ V} {X : Matrix N N ℤ} {φ' : N → MulAut ↥Bs} {h' : N → V}
+    {α' : N → Module.Dual (ZMod p) V} (hD : GGExtDatum ι X φ' h' α') {x : G} (hx : x ∈ Bs)
+    {H : Subgroup G} (hH : H ≤ Subgroup.centralizer ({x} : Set G)) {o : N}
+    (hφ : φ' o ∈ ggAutomizer H Bs) :
+    α' o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) = 0 := by
+  obtain ⟨g, hgH, -, hgval⟩ := mem_ggAutomizer_iff.mp hφ
+  have hcomm : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.mp (hH hgH)
+  have hgx : g * x * g⁻¹ = x := by
+    rw [hcomm]
+    group
+  have hfix : φ' o ⟨x, hx⟩ = ⟨x, hx⟩ := by
+    apply Subtype.ext
+    rw [hgval ⟨x, hx⟩, hgx]
+  have hlin := hD.lin o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs)))
+  have hfix' : ggLin (p := p) ι (φ' o) (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) =
+      ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs)) :=
+    (ggLin_fix_iff ι (φ' o) ⟨x, hx⟩).mp hfix
+  rw [hfix'] at hlin
+  have hzero : α' o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) • h' o = 0 :=
+    sub_eq_self.mp hlin.symm
+  rcases smul_eq_zero.mp hzero with h | h
+  · exact h
+  · exact absurd h (hD.indep.ne_zero o)
 
 end CFSG.StandardType

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMLeaves
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Fuse
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem b3BLeaf_of_rep
         Nat.card (Subgroup.centralizer ({y} : Set NativeSporadic.B)) := by
     intro y hxy
     obtain ⟨c, hc⟩ := isConj_iff.1 hxy
-    have := natCard_centralizer_mulEquiv (MulAut.conj c) x
+    have := card_centralizer_equiv (MulAut.conj c) x
     rw [MulAut.conj_apply, hc] at this
     exact this.symm
   fin_cases i

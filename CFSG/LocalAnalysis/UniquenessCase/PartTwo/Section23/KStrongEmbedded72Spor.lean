@@ -118,7 +118,7 @@ theorem kf7_l34_case {p : ℕ} (hp : p.Prime) (hp3 : p = 3)
   have hsol : Group.IsSolvable (Subgroup.normalizer ((T : Subgroup ↥K) : Set ↥K)) :=
     (CFSG.AGLEmbedding.KFactProofs.SmallGamma.smallGammaData_of_isLinThreeFour hLinK T).solvable
   have hout : Group.IsSolvable (Outer ↥K) := by
-    refine CFSG.GH74.GLS.IVK.GHInv.isSolvable_of_card_dvd_two_pow_mul_three_pow
+    refine HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three
       (a := 2) (b := 1) ?_
     have h := CFSG.EvenSporadicStandard.HSStd.InvCent.Harada.card_outer_L34 hLieK
     norm_num at h ⊢

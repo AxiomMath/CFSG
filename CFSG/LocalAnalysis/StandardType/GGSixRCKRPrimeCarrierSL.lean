@@ -21,6 +21,7 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -34,12 +35,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Solomon.Coordinator.LieComp
   CFSG.RankThree.Classical2 CFSG.LieType.Steinberg.Adjoint
 open scoped MatrixGroups
-
-theorem carrierSL_natCast_ne_zero {L : Type} [Field L] [CharP L 2] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : (p : L) ≠ 0 := by
-  intro h
-  have h2 : 2 ∣ p := (CharP.cast_eq_zero_iff L 2 p).mp h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2).symm
 
 theorem carrierSL_fieldEquiv {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 0 < n)
     (hK : Nat.card K = 2 ^ n) : Nonempty (GaloisField 2 n ≃+* K) := by
@@ -257,7 +252,7 @@ theorem rckCarrierSL_holds :
   intro τ p₀ S a hT p hp hp2 hTp i h hq hkind h2 hn hQS
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp
-      (carrierSL_natCast_ne_zero hp hp2) hTp i h2 hn
+      (natCast_ne_zero_of_odd hp hp2) hTp i h2 hn
   have hνr := carrierSL_nu_eq i hν hψ hκ hnorm hΨ hn
   obtain ⟨π, hπ⟩ := splitShape_of_twistKind_inner S hT i hkind hν hψ hκ hnorm hΨ
   have hh : 0 < h := carrierSL_exp_pos S hq
@@ -268,7 +263,7 @@ theorem rckCarrierSL_holds :
   have hhs : 0 < h * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) :=
     Nat.mul_pos hh hs0
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hKfin, hKcard⟩ := finite_card_fixSubfield (L := GGL) (r := 2)
+  obtain ⟨hKfin, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := GGL) (r := 2)
     (n := h * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)) hhs σQ hσQ
   obtain ⟨e⟩ := carrierSL_fieldEquiv hhs hKcard
   have hQ2 : 2 ≤ 2 ^ (h * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)) := by

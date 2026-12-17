@@ -40,15 +40,14 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGNbrLangS1KGFieldUni
 import CFSG.LocalAnalysis.StandardType.KGLangS1AUniInput
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTransport
 import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGLabel
 import CFSG.Quasithin.EmptyFaithful.R3c18Q
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -111,10 +110,10 @@ theorem ggNbrLangAxisOuterOn_s1Uni (hsub : GGNbrSubcomponentInput)
   have hBsab : IsElemAbelian p Bs := hBstar.2.1
   have hS1A : KGLangAxisS1UniInput := kgLangAxisS1UniInput_holds
   refine NbrLangTypeA.ggMarkingAll_mono ?_
-    (ggRegKG_markingAll_and
-      (ggRegKG_markingAll_and
-        (ggRegKG_markingAll_and
-          (ggRegKG_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
+    (ggL45_markingAll_and
+      (ggL45_markingAll_and
+        (ggL45_markingAll_and
+          (ggL45_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
             (ggRegKG_markingAll_guard (S := fun _ lab => lab.tag = .twA)
               (P := GGRawInnField p) (p := p)
               (fun lab hlab hs => ggRawInnFieldOn_typeA p hp hp2 lab hlab (Or.inr hs)) ↥K))
@@ -181,7 +180,7 @@ theorem ggNbrLangAxisOuterOn_s1Uni (hsub : GGNbrSubcomponentInput)
       constructor
       · rintro ⟨-, hk⟩
         apply Subtype.ext
-        rw [normalizerMonoidHom_coe]
+        rw [nmh_coe]
         have hkC : (k : G) * x = x * (k : G) :=
           Subgroup.mem_centralizer_singleton_iff.mp hk
         calc x * (k : G) * x⁻¹ = (k : G) * x * x⁻¹ := by rw [← hkC]
@@ -189,7 +188,7 @@ theorem ggNbrLangAxisOuterOn_s1Uni (hsub : GGNbrSubcomponentInput)
       · intro hk
         refine ⟨k.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
         have h2 := congrArg Subtype.val hk
-        rw [normalizerMonoidHom_coe] at h2
+        rw [nmh_coe] at h2
         calc (k : G) * x = (x * (k : G) * x⁻¹) * x := by rw [h2]
           _ = x * (k : G) := by group
     have h := ggIsComponentOf_subgroupOf hJc inf_le_left
@@ -266,7 +265,7 @@ theorem ggNbrLangAxisOuterOn_s1Uni (hsub : GGNbrSubcomponentInput)
     have h' : p ∣ (2 ^ nj) ^ p + 1 := by
       rw [← h2pow]
       exact hsplit
-    exact CFSG.Quasithin.R3c18.dvd_add_one_of_dvd_pow_add_one hp h'
+    exact dvd_succ_of_dvd_pow_succ hp h'
   have hlabel' : LargeEvenRecipeUnitary (lab.rank + 1) (2 ^ nj)
       (fun R' _ _ _ => Nonempty (↥J₀R ⧸ Subgroup.center ↥J₀R ≃* R')) := by
     dsimp only [GGHasLabel, LargeEvenRawDatum] at hlabel
@@ -275,7 +274,7 @@ theorem ggNbrLangAxisOuterOn_s1Uni (hsub : GGNbrSubcomponentInput)
   obtain ⟨E, hEfield, -, hEcard, ⟨iso⟩⟩ := hlabel'
   let : Field E := hEfield
   have hE : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 nj E :=
-    unitaryFieldData_of_card hn1 hEcard
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hEcard
   let σ : ↥J ⧸ Subgroup.center ↥J ≃*
       LargeEvenProj (LargeEvenSUGroup (Fin (lab.rank + 1)) E (2 ^ nj)) := e'.trans iso
   obtain ⟨E', hE'field, m', hE'data, θJ, At, hAt, hAtJ⟩ :=

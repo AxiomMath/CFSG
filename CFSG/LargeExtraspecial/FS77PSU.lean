@@ -34,7 +34,7 @@ theorem factorization_card_timmesfeldPSU_of_one_le {m : ℕ} (hm : 1 ≤ m) :
       omega
   have hfac := factorization_card_unitarySU_two_one hm
   rw [hSZ, Nat.factorization_mul (left_ne_zero_of_mul hSU0) (right_ne_zero_of_mul hSU0),
-    Finsupp.add_apply, hodd, add_zero] at hfac
+    add_apply, hodd, add_zero] at hfac
   rw [Nat.card_congr (S14.timmesfeldPSUEquiv hm).toEquiv]
   exact hfac
 

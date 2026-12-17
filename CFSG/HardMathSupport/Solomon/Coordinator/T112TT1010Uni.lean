@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TT1010Lin
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyCover3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

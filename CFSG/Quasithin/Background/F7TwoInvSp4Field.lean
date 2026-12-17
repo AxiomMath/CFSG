@@ -31,14 +31,6 @@ theorem sp4_fieldSp_sp4LowRoot [CharP K 2] (σ : K ≃+* K) (i : Fin 3) (c : K) 
     Matrix.map_smul' _ _ _ (map_mul σ), sp4SymE_map]
   simp
 
-theorem sp4_fieldSp_torusHom (σ : K ≃+* K) (τ : Fin 2 → Kˣ) :
-    fieldSp 2 K σ (torusHom τ) = torusHom (fun i => Units.map (σ : K →* K) (τ i)) := by
-  refine statedSp_ext ?_
-  rw [coe_fieldSp, coe_torusHom, coe_torusHom, Matrix.diagonal_map (map_zero σ)]
-  congr 1
-  funext x
-  rcases x with i | i <;> simp
-
 theorem sp4UpRoot_zero_injective {s s' : K} (h : sp4UpRoot 0 s = sp4UpRoot 0 s') : s = s' := by
   have h1 := congrFun₂ (congrArg (fun z : StatedSp 2 K => ((z : GL (Fin 2 ⊕ Fin 2) K) :
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) h) (Sum.inl 0) (Sum.inr 0)

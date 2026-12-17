@@ -61,13 +61,6 @@ section UniSylowThree
 
 variable {X : Type} [Group X] {p f : ℕ}
 
-theorem bar_one_apply' {K : Type} [Field K] (h : UnitaryFieldData p f K) (i j : Fin 3) :
-    h.bar ((1 : Matrix (Fin 3) (Fin 3) K) j i) = (1 : Matrix (Fin 3) (Fin 3) K) i j := by
-  by_cases hij : i = j
-  · subst hij
-    simp
-  · simp [hij, Ne.symm hij]
-
 theorem uni_sylow_three (hp2 : p ≠ 2) (h3 : p ^ f % 4 = 3) (hX : StatedClassicalModel X .PSU 3 p f)
     {R : Subgroup X} (hR : IsPGroup 2 R) (hmax : ∀ T : Subgroup X, IsPGroup 2 T → R ≤ T → T ≤ R) :
     ∃ z : R, (∀ y : R, y * z = z * y) ∧ orderOf z = ordProj[2] (p ^ f + 1) := by
@@ -78,7 +71,7 @@ theorem uni_sylow_three (hp2 : p ≠ 2) (h3 : p ^ f % 4 = 3) (hX : StatedClassic
   have hdet : (1 : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := by rw [Matrix.det_one]; exact one_ne_zero
   set D := (StatedScalars (Fin 3) K).subgroupOf (SUgram hU.bar (1 : Matrix (Fin 3) (Fin 3) K)) with hD
   have hmodels := odd_unitary_three_exact_coordinate_and_Sylow_models hU hp2 (G₀ := 1)
-    (bar_one_apply' hU) hdet D le_rfl
+    (Quasithin.SteinbergCD.bar_one_apply hU) hdet D le_rfl
   obtain ⟨⟨P, hP⟩, -, -, -, h3part, -⟩ := hmodels
   obtain ⟨⟨l, hl, hlo⟩, hall⟩ := h3part h3
   obtain ⟨u, v, τ, -, -, -, hvu, huv, hou, hov, hτ2, -, -, hφ, hnf, hW2, -, hinj, hWbar2, hWbarcard⟩ :=
@@ -159,7 +152,7 @@ theorem uni_sylow_one (hp2 : p ≠ 2) (h1 : p ^ f % 4 = 1) (hX : StatedClassical
   have hdet : (1 : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := by rw [Matrix.det_one]; exact one_ne_zero
   set D := (StatedScalars (Fin 3) K).subgroupOf (SUgram hU.bar (1 : Matrix (Fin 3) (Fin 3) K)) with hD
   have hmodels := odd_unitary_three_exact_coordinate_and_Sylow_models hU hp2 (G₀ := 1)
-    (bar_one_apply' hU) hdet D le_rfl
+    (Quasithin.SteinbergCD.bar_one_apply hU) hdet D le_rfl
   obtain ⟨-, -, -, -, -, h1part⟩ := hmodels
   obtain ⟨⟨z, hz⟩, ⟨M, hM⟩, hall⟩ := h1part h1
   obtain ⟨u, τ, -, -, hou, hτ2, hτu, hφ, hnf, hW2, -, hinj, hWbar2, hWbarcard⟩ := hall M hM z hz
@@ -222,7 +215,7 @@ theorem uni_model_card (hp2 : p ≠ 2) (hX : StatedClassicalModel X .PSU 3 p f) 
   have hdet : (1 : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := by rw [Matrix.det_one]; exact one_ne_zero
   set D := (StatedScalars (Fin 3) K).subgroupOf (SUgram hU.bar (1 : Matrix (Fin 3) (Fin 3) K)) with hD
   obtain ⟨-, -, -, ⟨-, hcard⟩, -, -⟩ := odd_unitary_three_exact_coordinate_and_Sylow_models hU hp2
-    (G₀ := 1) (bar_one_apply' hU) hdet D le_rfl
+    (G₀ := 1) (Quasithin.SteinbergCD.bar_one_apply hU) hdet D le_rfl
   exact ⟨Finite.of_equiv _ ψ.symm.toEquiv, by rw [Nat.card_congr ψ.toEquiv]; exact hcard⟩
 
 end UniCard

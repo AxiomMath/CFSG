@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.Generation
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -86,11 +87,6 @@ theorem InvData.restrict2_nondeg (h : InvData B τ) : (B.restrict (eig2 τ)).Non
       exact ⟨x₂, hx₂, x₁, hx₁, add_comm _ _⟩)
     (fun _ hx _ hy => by rw [← h.alt.neg_eq]; rw [h.orth hy hx, neg_zero])
 
-
-omit [FiniteDimensional F V] in
-theorem gl_apply_inv_apply' (g : LinearMap.GeneralLinearGroup F V) (x : V) :
-    (g : V →ₗ[F] V) (((g⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
 
 omit [FiniteDimensional F V] in
 theorem conj_transvection (hB : B.IsAlt) {g : LinearMap.GeneralLinearGroup F V}

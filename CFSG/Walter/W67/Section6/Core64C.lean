@@ -3,6 +3,10 @@ module
 public import CFSG.Walter.W67.Section6.Core64B
 public import CFSG.Walter.W67.Section5.P56K3c
 public import CFSG.Walter.W67.Section6.Core62G
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -110,7 +114,7 @@ theorem not_comm_of_inv
     exact (Commute.zpow_left (show Commute x u from hux.symm) i).eq
   have huN : u ∈ N := Subgroup.centralizer_le_normalizer _ huC
   have hJN : s.J ∈ N := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [← conj_zpow, hJx]
@@ -195,7 +199,7 @@ theorem inf_centralizer_ne_bot
     rw [this, h1]
     group
   have htN : t ∈ Subgroup.normalizer (s.fr.E : Set G) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     rw [← hgen] at hz ⊢
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
@@ -237,7 +241,7 @@ theorem no_real_global :
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
   obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_J s hto)
   set x' := c * x * c⁻¹ with hx'
-  have hx'7 : orderOf x' = 7 := by rw [hx', orderOf_conj_mul, hx7]
+  have hx'7 : orderOf x' = 7 := by rw [hx', Monster.GMS.orderOf_conj_aux, hx7]
   have hJx' : s.J * x' * s.J⁻¹ = x'⁻¹ := by
     rw [← hc, hx']
     calc c * t * c⁻¹ * (c * x * c⁻¹) * (c * t * c⁻¹)⁻¹ = c * (t * x * t⁻¹) * c⁻¹ := by group
@@ -249,7 +253,7 @@ theorem no_real_global :
   have hxr : IsPGroup 7 (Subgroup.zpowers x') :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx'7, pow_one])
   have hJN : s.J ∈ Subgroup.normalizer ((Subgroup.zpowers x' : Subgroup G) : Set G) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [← conj_zpow, hJx']
@@ -318,12 +322,12 @@ theorem no_real_global :
       calc x'' = s.J * x'' * s.J⁻¹ := by rw [← hc]; group
         _ = x''⁻¹ := hJx''
     have hx2 : x'' ^ 2 = 1 := by rw [pow_two]; nth_rw 2 [this]; exact mul_inv_cancel _
-    have h7 : orderOf x'' = 7 := by rw [hx'', orderOf_conj_mul, hx'7]
+    have h7 : orderOf x'' = 7 := by rw [hx'', Monster.GMS.orderOf_conj_aux, hx'7]
     have := orderOf_dvd_of_pow_eq_one hx2
     rw [h7] at this
     norm_num at this
   have hlt : s.fr.E < S' := lt_of_le_of_ne hES' (fun h => hx''E (h ▸ hx''S'))
-  obtain ⟨w, hwS', hwE, hwN⟩ := Sec56.exists_mem_normalizer_of_lt hS'r hlt
+  obtain ⟨w, hwS', hwE, hwN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hS'r hlt
   have hJw : s.J * w * s.J⁻¹ ≠ w := by
     intro hJw
     have hwH : w ∈ s.H := by
@@ -342,7 +346,7 @@ theorem no_real_global :
       (s.commute_J (s.fr.E_le_H he)))
   obtain ⟨hzY, hz1, hJz⟩ := Sec64.inv_of_not_comm (Q := S' ⊓ Subgroup.normalizer
       (s.fr.E : Set G)) s.J_mul_J
-    (Sec54.mem_normalizer_inf hJS' (Subgroup.le_normalizer hJN'))
+    (mem_normalizer_inf_C hJS' (Subgroup.le_normalizer hJN'))
     (Subgroup.mem_inf.mpr ⟨hwS', hwN⟩) hJw
   obtain ⟨hzS', hzN⟩ := Subgroup.mem_inf.mp hzY
   obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.mp hS'r) ⟨_, hzS'⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B4Models
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -63,13 +64,6 @@ theorem natData_of_binaryNatural (h : BinaryNaturalSL H U Z 2 e) : NatData H U Z
         (Multiplicative.toAdd (quotTopBot (Multiplicative (Fin 2 → K)) (β'' u))))
     rw [key, ← hm, quotTopBot_mk, quotTopBot_mk]
     rfl
-
-theorem sl2_eq_one_of_mulVec {K : Type} [Field K] (γ : Matrix.SpecialLinearGroup (Fin 2) K)
-    (h : ∀ w : Fin 2 → K, (γ : Matrix (Fin 2) (Fin 2) K).mulVec w = w) : γ = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simp at this
-  rw [this, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply, Pi.single_apply]
 
 theorem NatData.injective_of {K : Type} [Field K] {π : Matrix.SpecialLinearGroup (Fin 2) K →* ↥H}
     {β : ↥U →* Multiplicative (Fin 2 → K)} (hβs : Function.Surjective β)

@@ -44,7 +44,7 @@ theorem card_fixV_autSec_mul [Finite V] {B : Subgroup (MulAut V)} {W U : Subgrou
     Nat.card (fixV (autSec B W U)) * Nat.card U = Nat.card (fixSec B W U) := by
   set F := (fixSec B W U).subgroupOf W with hF
   set q := QuotientGroup.mk' (U.subgroupOf W) with hq
-  have h1 := B1More.card_map_mul_card_inf_ker F q
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom F q
   have hmap : F.map q = fixV (autSec B W U) := by
     ext s
     obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective s
@@ -141,7 +141,7 @@ theorem card_fixSec_nat {L : Subgroup (MulAut V)} {W U : Subgroup V}
     (hBL : B ≤ L) :
     Nat.card (fixSec B W U) = Nat.card U * Nat.card (fixK ((B.subgroupOf L).comap π)) := by
   set F := (fixSec B W U).subgroupOf W with hF
-  have h1 := B1More.card_map_mul_card_inf_ker F f
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom F f
   have hmap : F.map f = mulSub (fixK ((B.subgroupOf L).comap π)) := by
     ext x
     obtain ⟨w, rfl⟩ := hfs x
@@ -183,7 +183,7 @@ theorem card_fixV_autSec_nat {L : Subgroup (MulAut V)} {W U : Subgroup V}
 theorem card_sec_nat {W U : Subgroup V} (hUW : U ≤ W) (f : ↥W →* Multiplicative (Fin 3 → K))
     (hfs : Function.Surjective f) (hfk : ∀ w : ↥W, f w = 1 ↔ (w : V) ∈ U) [Finite K] :
     Nat.card (Sec W U) = Nat.card K ^ 3 := by
-  have h1 := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥W) f
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥W) f
   have hmap : (⊤ : Subgroup ↥W).map f = ⊤ := by
     rw [← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 hfs]
   have hk : (⊤ : Subgroup ↥W) ⊓ f.ker = U.subgroupOf W := by

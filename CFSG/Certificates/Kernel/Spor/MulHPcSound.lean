@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.MulHQISound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -35,11 +36,6 @@ theorem pcomp_id_p {p : Nat} (hp : canonK n w (mask w) (n * w) p = true) :
     PF.eq_of_fields hw0 (PF.pcomp_shr _ _ hn32 hw0) hp0 fun i hi => ?_⟩
   · rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw hi]
   · rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw (hpr i hi)]
-
-theorem shl_one (r : Nat) : Nat.shiftLeft 1 r = 2 ^ r := by
-  have h := Nat.shiftLeft_eq 1 r
-  rw [Nat.one_mul] at h
-  exact h
 
 theorem pc_closed {m : Nat} {N : Nat → Nat} (h0 : N 0 = pidn n w)
     (hc0 : canonK n w (mask w) (n * w) (N 0) = true)
@@ -133,7 +129,7 @@ theorem pcT_spec {m : Nat} {T P : Nat → Nat} {r i : Nat}
     (h : pcTK n w m T P r i = true) :
     pcNK T P (2 ^ r + i) = pcomp n w m (pcNK T P i) (pcNK T P (2 ^ r)) := by
   unfold pcTK at h
-  rw [strictB_eq, shl_one] at h
+  rw [strictB_eq, shlOne] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem pcR_spec {K : Nat} {T P A B : Nat → Nat} {r : Nat}
@@ -144,13 +140,13 @@ theorem pcR_spec {K : Nat} {T P A B : Nat → Nat} {r : Nat}
       ∀ s < r, ∃ b < 2 ^ r, pcomp n w (mask w) (pcNK T P (2 ^ r)) (pcNK T P (2 ^ s)) =
         pcomp n w (mask w) (pcNK T P b) (pcNK T P (2 ^ r)) := by
   unfold pcRK at h0
-  rw [strictB_eq, strictB_eq, shl_one, bAnd_eq, Bool.and_eq_true, strictB_eq, bAnd_eq,
+  rw [strictB_eq, strictB_eq, shlOne, bAnd_eq, Bool.and_eq_true, strictB_eq, bAnd_eq,
     Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at h0
   obtain ⟨hc, ha, hsq, -⟩ := h0
   refine ⟨hc, ⟨_, Nat.blt_eq.mp ha, Nat.eq_of_beq_eq_true hsq⟩, fun s hs' => ?_⟩
   have h1 := hs s hs'
   unfold pcRK at h1
-  rw [strictB_eq, strictB_eq, shl_one, bAnd_eq, Bool.and_eq_true, strictB_eq, bAnd_eq,
+  rw [strictB_eq, strictB_eq, shlOne, bAnd_eq, Bool.and_eq_true, strictB_eq, bAnd_eq,
     Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at h1
   have h2 := allN_iff.1 h1.2.2.2 (s - 4 * (s / 4)) (by omega)
   have e : Nat.add (4 * (s / 4)) (s - 4 * (s / 4)) = s := by
@@ -163,7 +159,7 @@ theorem pcR_spec {K : Nat} {T P A B : Nat → Nat} {r : Nat}
     subst hc
     exact h
   have h3 := key _ _ (Nat.blt_eq.mpr hs') h2
-  rw [strictB_eq, bAnd_eq, Bool.and_eq_true, shl_one] at h3
+  rw [strictB_eq, bAnd_eq, Bool.and_eq_true, shlOne] at h3
   exact ⟨_, Nat.blt_eq.mp h3.1, Nat.eq_of_beq_eq_true h3.2⟩
 
 theorem pcM_spec {k cnt p : Nat} {T G P S U PP : Nat → Nat}

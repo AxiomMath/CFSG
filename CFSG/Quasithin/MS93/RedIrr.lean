@@ -134,7 +134,7 @@ theorem eq_bot_or_eq_of_tripleA6Six [Finite G] {L U : Subgroup G} (hU : IsElemAb
   have hHhat : IsHat ↥(autI hU L) ↥(alternatingGroup (Fin 6)) := by
     obtain ⟨K, hK, hKf, Γ₀, -, -, hhat, -, π, hπ⟩ := h6
     have hinj : Function.Injective π :=
-      FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+      FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     exact IsHat.of_mulEquiv (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩) hhat
   have hp : Group.IsPerfect ↥(autI hU L) := by
     have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hperf

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08HCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3HE32
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -53,27 +55,6 @@ theorem wordElt_mem_of_forall {G : Type*} [Group G] (H : Subgroup G) {gs : List 
     · rw [List.getD_eq_default _ _ h]
       exact H.one_mem
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] (J : Subgroup G) [Finite J] (g : G)
-    (h : ∀ x ∈ J, g * x * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  let f : J → J := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := fun y y' hyy => by
-    have := congrArg Subtype.val hyy
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := Finite.surjective_of_injective hinj ⟨g * n * g⁻¹, hn⟩
-  have h1 : g * (y : G) * g⁻¹ = g * n * g⁻¹ := congrArg Subtype.val hy
-  simp only [mul_left_inj, mul_right_inj] at h1
-  rw [← h1]
-  exact y.2
-
-theorem mulAut_mul_conj_mul_inv {Y : Type*} [Group Y] (α : MulAut Y) (z : Y) :
-    α * MulAut.conj z * α⁻¹ = MulAut.conj (α z) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem mem_innerImage_top_iff {Y : Type*} [Group Y] (α : MulAut Y) :
     α ∈ innerImage Y ⊤ ↔ ∃ z : Y, MulAut.conj z = α := by
   simp only [innerImage, Subgroup.mem_map, Subgroup.mem_top, true_and]
@@ -83,7 +64,7 @@ theorem conj_mem_innerImage_iff {Y : Type*} [Group Y] (g α : MulAut Y) :
   have key : ∀ (g α : MulAut Y), α ∈ innerImage Y ⊤ → g * α * g⁻¹ ∈ innerImage Y ⊤ := by
     intro g α hα
     obtain ⟨z, rfl⟩ := (mem_innerImage_top_iff α).1 hα
-    rw [mulAut_mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
     exact (mem_innerImage_top_iff _).2 ⟨_, rfl⟩
   refine ⟨fun h => ?_, key g α⟩
   have := key g⁻¹ _ h

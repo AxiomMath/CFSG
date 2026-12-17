@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvL2OddSmallAlg
 public import CFSG.Quasithin.Background.F7TwoInvL2OddNonsplit
 public import CFSG.Dihedral.Glauberman.DicksonMaxNode
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -70,13 +71,13 @@ theorem exists_mem_invXiAut_orderOf_seven [Finite K] (hK : IsOddPrimePower (Nat.
   set B : SL(2, K) := lowerUnipSL (t * ν⁻¹) * (unip t)⁻¹ with hB
   have hB01 : (B : Matrix (Fin 2) (Fin 2) K) 0 1 = -t := by
     rw [hB, unip_neg]
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
   have hB00 : (B : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := by
     rw [hB, unip_neg]
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
   have hB11 : (B : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 - t * ν⁻¹ * t := by
     rw [hB, unip_neg]
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
     ring
   have hCH := sl2_mul_self B
   rw [hB00, hB11, hst, show (1 : K) + (1 - 3) = -1 by ring, neg_smul, one_smul] at hCH

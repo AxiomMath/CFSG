@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.PrimeTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,16 +11,6 @@ open CFSG.Open
 namespace CFSG.SignalizerFunctorTheorem
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mcBrideHypothesisB_two_of_coprime (H : Subgroup G) (h : Nat.Coprime 2 (Nat.card H)) :
-    signalizerMcBrideHypothesisB 2 H := by
-  refine ⟨Nat.prime_two, h, fun K L hKH _ _ _ hnc => ?_⟩
-  exfalso
-  have : Group.IsSolvable H := isSolvable_of_coprime_two H h
-  have : Group.IsSolvable K :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKH)
-  obtain ⟨x, y, hxy⟩ := hnc
-  exact hxy (IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance x y)
 
 theorem two_signalizer_completion (A : Subgroup G) (hA : IsElemAbelian 2 A)
     (hrank : 8 ≤ Nat.card A) (θ : G → Subgroup G)
@@ -62,13 +54,13 @@ theorem two_signalizer_completion (A : Subgroup G) (hA : IsElemAbelian 2 A)
   refine ⟨Nat.coprime_two_left.mp hWcop, hWA, fun a ha ha1 => ?_, fun Y hY hYc => hWmax Y hY ?_,
     hWsol (isSignalizerFunctor_elementValues Nat.prime_two hθ).2⟩
   · have hz := zpowers_mem_E1 Nat.prime_two hA ha ha1
-    rw [← centralizer_zpowers, hWcent _ hz,
+    rw [← centralizer_zpowers', hWcent _ hz,
       elementValues_eq Nat.prime_two hθ hz (Subgroup.mem_zpowers a) ha1]
   · intro S hS
     obtain ⟨a, haS, ha1⟩ := exists_ne_one_of_mem_E1 Nat.prime_two hS
     have hSa : Subgroup.zpowers a = S :=
-      eq_zpowers_of_card_eq_prime Nat.prime_two (by rw [hS.2, pow_one]) haS ha1
-    rw [elementValues_eq Nat.prime_two hθ hS haS ha1, ← hSa, centralizer_zpowers]
+      zpowers_eq_of_card_prime Nat.prime_two (by rw [hS.2, pow_one]) haS ha1
+    rw [elementValues_eq Nat.prime_two hθ hS haS ha1, ← hSa, centralizer_zpowers']
     exact hYc a (hS.1 haS) ha1
 
 end CFSG.SignalizerFunctorTheorem

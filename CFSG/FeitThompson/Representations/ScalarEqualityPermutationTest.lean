@@ -13,6 +13,12 @@ import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Representations.HallCosetInDetectedCoreSupport
 import CFSG.FeitThompson.Representations.CoordinateKernelPermutationCharacterNorm
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.FeitThompson.Representations.FrobeniusReciprocityClassFunctions
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -581,14 +587,6 @@ private theorem conj_smul_normal_eq {H : Subgroup L} [H.Normal] (g : L) :
   · simpa [mul_assoc] using ‹H.Normal›.conj_mem _ (mem_conj_smul_iff.1 hz) g
   · simpa [mul_assoc] using ‹H.Normal›.conj_mem z hz g⁻¹
 
-private theorem conj_smul_self_eq {X : Subgroup L} {x : L} (hx : x ∈ X) :
-    MulAut.conj x • X = X := by
-  refine le_antisymm (fun z hz => ?_) (fun z hz => mem_conj_smul_iff.2 ?_)
-  · have h2 : x * (x⁻¹ * z * x) * x⁻¹ ∈ X :=
-      X.mul_mem (X.mul_mem hx (mem_conj_smul_iff.1 hz)) (X.inv_mem hx)
-    simpa [mul_assoc] using h2
-  · exact X.mul_mem (X.mul_mem (X.inv_mem hx) hz) hx
-
 private theorem conj_smul_eq_of_commutator_le {U Y : Subgroup L} (hYU : Y ≤ U) (hc : ⁅U, U⁆ ≤ Y)
     {u : L} (hu : u ∈ U) : MulAut.conj u • Y = Y := by
   have key : ∀ v ∈ U, ∀ y ∈ Y, v⁻¹ * y * v ∈ Y := by
@@ -625,7 +623,7 @@ private theorem sup_inf_sup_of_disjoint {H U U0 Y : Subgroup L} [H.Normal] (hd :
   subst hmem
   exact hzv ▸ Subgroup.mul_mem_sup hh1 (Subgroup.mem_inf.2 ⟨hv, hw⟩)
 
-private theorem conj_smul_autFixer {V : Type*} [Group V] (ρ : L →* MulAut V) (S : Set V) (g : L) :
+public theorem conj_smul_autFixer {V : Type*} [Group V] (ρ : L →* MulAut V) (S : Set V) (g : L) :
     MulAut.conj g • autFixer ρ S = autFixer ρ (ρ g '' S) := by
   have key : ∀ (x : L) (v : V), ρ (g⁻¹ * x * g) v = v ↔ ρ x (ρ g v) = ρ g v := fun x v => by
     rw [map_mul, map_mul, map_inv]
@@ -636,13 +634,13 @@ private theorem conj_smul_autFixer {V : Type*} [Group V] (ρ : L →* MulAut V) 
   exact ⟨fun h w hw => by obtain ⟨v, hv, rfl⟩ := hw; exact (key x v).1 (h v hv),
     fun h v hv => (key x v).2 (h (ρ g v) ⟨v, hv, rfl⟩)⟩
 
-private theorem lineFixer_eq_inf_autFixer (H H0 U : Subgroup L) [H.Normal] [H0.Normal]
+public theorem lineFixer_eq_inf_autFixer (H H0 U : Subgroup L) [H.Normal] [H0.Normal]
     (Ei : Subgroup (↥H ⧸ H0.subgroupOf H)) :
     lineFixer H H0 U Ei
       = U ⊓ autFixer (conjQuotientAut H H0) (Ei : Set (↥H ⧸ H0.subgroupOf H)) := by
   ext x; rw [mem_lineFixer, Subgroup.mem_inf, mem_autFixer]; rfl
 
-private theorem conj_smul_lineFixer {H H0 U : Subgroup L} [H.Normal] [H0.Normal]
+public theorem conj_smul_lineFixer {H H0 U : Subgroup L} [H.Normal] [H0.Normal]
     {Ei Ej : Subgroup (↥H ⧸ H0.subgroupOf H)} {g : L}
     (hU : MulAut.conj g • U = U) (hE : Subgroup.map (conjQuotientAut H H0 g) Ei = Ej) :
     MulAut.conj g • lineFixer H H0 U Ei = lineFixer H H0 U Ej := by
@@ -651,18 +649,6 @@ private theorem conj_smul_lineFixer {H H0 U : Subgroup L} [H.Normal] [H0.Normal]
   congr 2
   rw [← hE, Subgroup.coe_map]
   rfl
-
-private theorem map_coe_mulAut_mul {Q : Type*} [Group Q] (σ τ : MulAut Q) (S : Subgroup Q) :
-    Subgroup.map ((σ * τ : MulAut Q) : Q →* Q) S
-      = Subgroup.map ((σ : Q →* Q)) (Subgroup.map ((τ : Q →* Q)) S) := by
-  rw [Subgroup.map_map]
-  exact congrFun (congrArg Subgroup.map (MonoidHom.ext fun x => rfl)) S
-
-private theorem map_coe_mulAut_one {Q : Type*} [Group Q] (S : Subgroup Q) :
-    Subgroup.map ((1 : MulAut Q) : Q →* Q) S = S := by
-  ext x
-  simp only [Subgroup.mem_map]
-  exact ⟨fun ⟨y, hy, h⟩ => h ▸ hy, fun h => ⟨x, h, rfl⟩⟩
 
 private theorem map_conjQuotientAut_pow_Eline {q : ℕ} {H H0 : Subgroup L} [H.Normal] [H0.Normal]
     {Eline : ZMod q → Subgroup (↥H ⧸ H0.subgroupOf H)} (b : L)
@@ -683,17 +669,11 @@ private theorem extendByZero_eq_it [Finite L] (X : Subgroup L) (f : X → ℂ) (
     rw [InductionTransitivity.extendByZero_apply_coe, extendByZero_apply_coe]
   · rw [InductionTransitivity.extendByZero_of_notMem _ _ h, extendByZero_of_notMem _ _ h]
 
-private theorem indClassFun_eq_it [Fintype L] (X : Subgroup L) (f : X → ℂ) :
-    InductionTransitivity.indClassFun X f = indClassFun X f := by
-  funext g
-  rw [InductionTransitivity.indClassFun_apply, indClassFun_eq_sum_extendByZero]
-  exact congrArg _ (Finset.sum_congr rfl fun x _ => extendByZero_eq_it X f _)
-
 private theorem cfInner_indClassFun_one_self_eq_sum [Fintype L] (I : Subgroup L) :
     cfInner (indClassFun I (1 : I → ℂ)) (indClassFun I (1 : I → ℂ))
       = (Nat.card L : ℂ)⁻¹ * ((Nat.card I : ℂ)⁻¹ ^ 2 * ((Nat.card L : ℂ)
         * ∑ g : L, (Nat.card (I ⊓ MulAut.conj g • I : Subgroup L) : ℂ))) := by
-  rw [cfInner_def, ← indClassFun_eq_it, sum_mul_conj_indClassFun_one]
+  rw [cfInner_def, ← AbelianInertiaBlock.inductionTransitivity_indClassFun_eq, sum_mul_conj_indClassFun_one]
 
 private theorem sum_card_inf_conj_of_normalizing [Fintype L] {K B I N : Subgroup L}
     (hKB : K.IsComplement' B) (hKI : ∀ k ∈ K, MulAut.conj k • I = I)
@@ -743,7 +723,7 @@ private theorem conj_smul_sup_lineFixer_eq {p q : ℕ} {K H U B H0 : Subgroup L}
   have hKn : K ≤ Subgroup.normalizer ((H ⊔ U0 : Subgroup L) : Set L) := by
     rw [← hc.sup_H_U]
     refine sup_le (fun h hh => ?_) (fun u hu => ?_)
-    · exact conj_smul_eq_iff_mem_normalizer.2 (conj_smul_self_eq ((le_sup_left : H ≤ H ⊔ U0) hh))
+    · exact conj_smul_eq_iff_mem_normalizer.2 (Subgroup.conj_smul_eq_self_of_mem ((le_sup_left : H ≤ H ⊔ U0) hh))
     · refine conj_smul_eq_iff_mem_normalizer.2 ?_
       rw [Subgroup.smul_sup, conj_smul_normal_eq, conj_smul_eq_of_commutator_le hU0U hcomm hu]
   exact conj_smul_eq_iff_mem_normalizer.1 (hKn hk)

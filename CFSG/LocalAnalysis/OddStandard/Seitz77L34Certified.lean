@@ -1,9 +1,9 @@
 module
 
-public import Certificates.Certificate6123
-public import Certificates.Certificate6124
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Cent
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Outer
+import Certificates.Kernel.Misc.Perm.Fuse.Facts
+import Certificates.Kernel.Misc.Perm.SylCent.Facts
 
 public section
 
@@ -18,7 +18,7 @@ theorem centralizer_V_le_of_certificate
     (e : ↥A ⧸ center ↥A ≃* ↥PSL3Four.S) (hV : IsSylowOf 2 V A) :
     normalizer (A : Set G) ⊓ centralizer (V : Set G) ≤
       (V ⊓ centralizer (V : Set G)) ⊔ centralizer (A : Set G) :=
-  centralizer_V_le hA e hV Certificates.certificate6123
+  centralizer_V_le hA e hV CertificateChecks.KernelMisc.SylCent.facts
 
 theorem outer_involution_cases_of_certificate
     {G : Type*} [Group G] {B : Subgroup G}
@@ -30,7 +30,7 @@ theorem outer_involution_cases_of_certificate
         (IsSimpleGroup ↥(centralizerBar B y) ∧
           (∃ a b : ↥(centralizerBar B y), a * b ≠ b * a) ∧
           (Nat.card ↥(centralizerBar B y) = 60 ∨ Nat.card ↥(centralizerBar B y) = 168))) :=
-  outer_involution_cases hB hZ e Certificates.certificate6124 hy hy2 hout
+  outer_involution_cases hB hZ e CertificateChecks.KernelMisc.Fuse.facts hy hy2 hout
 
 theorem exists_perfect_involution_of_outer_of_certificate
     {G : Type*} [Group G] [Finite G] {B : Subgroup G}
@@ -40,6 +40,6 @@ theorem exists_perfect_involution_of_outer_of_certificate
     (hns : ¬ Group.IsSolvable ↥(B ⊓ centralizer ({y} : Set G))) :
     ∃ D : Subgroup G, D ≤ B ⊓ centralizer ({y} : Set G) ∧ ⁅D, D⁆ = D ∧
       ∃ c ∈ D, c * c = 1 ∧ c ≠ 1 :=
-  exists_perfect_involution_of_outer hB hZ e Certificates.certificate6124 hy hy2 hout hns
+  exists_perfect_involution_of_outer hB hZ e CertificateChecks.KernelMisc.Fuse.facts hy hy2 hout hns
 
 end CFSG.OddStandard.Seitz77

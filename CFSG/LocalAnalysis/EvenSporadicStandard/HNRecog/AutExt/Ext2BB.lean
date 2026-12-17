@@ -46,7 +46,7 @@ theorem exists_iso_2BB (h : F5Std a z) (h' : F5Std a' z') {α : G → G'}
     · exact ⟨w, hwS, n, hn, by rw [hyn]⟩
     · exact ⟨a, haS, n, hn, by rw [hyn]⟩
     · exact ⟨w * a, hawS, n, hn, by rw [hyn]⟩
-  obtain ⟨η, hη, hηw, hηa, hηout⟩ := exists_eta_Gz h hw.1 (IsConj.refl a) hwx
+  obtain ⟨η, hη, hηw, hηa, hηout⟩ := exists_eta_Gz_of_std h hw.1 (IsConj.refl a) hwx
   rw [Gxy_comm w a] at hηout
   have hout : ∀ ψ₁ ψ₂ : G → G,
       IsIsoOn (derivedOf (Gxy a w)) (derivedOf (Gxy a w)) ψ₁ →

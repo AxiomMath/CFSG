@@ -73,7 +73,7 @@ theorem ree_rawActionAt_of_witness {R : Type} [Group R] {I : Set (MulAut R)}
       (D.equivMapOfInjective e.toMonoidHom e.injective)
   let eqc : (C ⧸ Subgroup.center C) ≃* (E ⧸ Subgroup.center E) :=
     QuotientGroup.congr _ _ ec (Subgroup.map_center_eq ec)
-  exact (su3NoA1Eight_holds f h.2.1 K hU E hE (ggHasLabel_of_mulEquiv eqc hlabel)).elim
+  exact (su3NoA1Eight_holds f h.2.1 K hU E hE (StandardType.ggTP_hasLabel_of_mulEquiv eqc hlabel)).elim
 
 theorem noSetupAt_twF4_labelAll {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (htag : lab.tag = .twF4) :

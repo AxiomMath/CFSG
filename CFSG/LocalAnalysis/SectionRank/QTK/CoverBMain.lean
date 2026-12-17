@@ -13,11 +13,6 @@ namespace CFSG.SectionRank.QTK.CoverB
 
 open Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
-theorem lieModel_of_statedClassicalModel {S : Type} [Group S] {t : StatedLieTag} {n p f : ℕ}
-    (hm : StatedClassicalModel S t n p f) : LieModel S t n p f := by
-  refine Or.inl ⟨?_, hm⟩
-  cases t <;> first | exact hm.2.elim | simp [classicalTags]
-
 theorem tablePrime_of_dvd
     {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) {t : StatedLieTag}
     {n ℓ f : ℕ} (hm : LieModel (K ⧸ center K) t n ℓ f) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
@@ -43,7 +38,7 @@ theorem qtkSimpleList_of_cover
   · exact Or.inl ⟨n, hn, le_nine_of_alt he e, ⟨e⟩⟩
   · have hZ : ∀ r : ℕ, r.Prime → r ≠ 2 → r ∣ Nat.card (center ↥Y) → TablePrime t n p f r :=
       fun r hr hr2 hrZ =>
-        tablePrime_of_dvd hq (lieModel_of_statedClassicalModel hm) hr hr2 hrZ
+        tablePrime_of_dvd hq (HardMathSupport.Foote.FamilyReduction.lieModel_of_classical hm) hr hr2 hrZ
     by_cases hp2 : p = 2
     · subst hp2
       exact qtkSimpleList_of_cover_even_classical he hm hZ

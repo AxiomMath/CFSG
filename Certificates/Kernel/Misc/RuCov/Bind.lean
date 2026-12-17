@@ -11,26 +11,25 @@ public import CFSG.Certificates.Kernel.Spor.PK.Perm.WordAppend
 import CFSG.Certificates.Kernel.Common.NatVal
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -82,8 +81,8 @@ theorem p7229a : Nat.beq (CFSG.KS.Raw.wordAccC 4060 12 P7229b (gen2 RuG.A0 RuG.A
 
 theorem ch7229p_word : CFSG.KS.Raw.wordK 4060 12 (mask 12) (pidn 4060 12) (gen2 RuG.A0 RuG.A1)
     (gen2 RuG.A0I RuG.A1I) (otherAW.getD 0 []) = HR 12 := by
-  rw [← List.take_append_drop 228 (otherAW.getD 0 []), CFSG.KS.Raw.wordK_append,
-    ← List.take_append_drop 114 ((otherAW.getD 0 []).take 228), CFSG.KS.Raw.wordK_append]
+  rw [← List.take_append_drop 228 (otherAW.getD 0 []), KernelSpor.CF24.wordK_append,
+    ← List.take_append_drop 114 ((otherAW.getD 0 []).take 228), KernelSpor.CF24.wordK_append]
   simp only [CFSG.KS.Raw.wordK_eq_C]
   rw [p7229c, p7229b]
   exact Nat.eq_of_beq_eq_true p7229a

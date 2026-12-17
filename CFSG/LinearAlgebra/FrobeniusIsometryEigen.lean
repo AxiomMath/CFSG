@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.FrobeniusIsometryQuadratic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -17,7 +18,7 @@ noncomputable def avg (n : ℕ) (z : V ≃ₗ[K] V) : V →ₗ[K] V :=
 
 theorem avg_apply (n : ℕ) (z : V ≃ₗ[K] V) (v : V) :
     avg n z v = ∑ i ∈ Finset.range n, (z ^ i) v := by
-  simp only [avg, LinearMap.sum_apply, LinearEquiv.coe_coe]
+  simp only [avg, LinearMap.sum_apply, LinearEquiv.coe_toLinearMap]
 
 theorem one_apply' (v : V) : (1 : V ≃ₗ[K] V) v = v := rfl
 
@@ -213,7 +214,7 @@ theorem exists_eigen_normalizer (Q : QuadraticForm K V)
   have := Fact.mk hp
   set q := Fintype.card K with hq_def
   have hpK : (p : K) ≠ 0 := by
-    rw [FrobeniusIsometry.natCast_eq_one_of_odd (hp.odd_of_ne_two hp2)]
+    rw [natCast_eq_one_of_odd (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   have hq1 : ¬ p ∣ q ^ 1 - 1 := fun h => hq2 (h.trans (by
     simpa only [pow_one, one_pow] using Nat.sub_dvd_pow_sub_pow q 1 2))

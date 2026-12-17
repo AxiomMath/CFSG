@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3325
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 namespace CFSG.Quasithin.H13
@@ -165,10 +168,10 @@ theorem stmt3_3_25_of_F4
     have hDR : D ≤ Subgroup.normalizer (R : Set G) := by
       intro d hdD
       have h1 : (X ⊔ T).map (MulAut.conj d).toMonoidHom = X ⊔ T := by
-        rw [Subgroup.map_sup, A38.map_conj_eq_iff.mpr (hDX hdD),
-          A38.map_conj_eq_iff.mpr (h.DN hdD)]
+        rw [Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hDX hdD),
+          LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (h.DN hdD)]
       exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (X ⊔ T)
-        (A38.map_conj_eq_iff.mp h1)
+        (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1)
     refine ⟨hDX, hDR, fun R₀ hR₀ hR₀R hLT => ?_⟩
     exact h.not_le_normalizer h38 h39 hR₀ (hR₀R.trans hRLT) hLT
   have part1 : IsAltBlockType L 6 ∨ IsG2Block L ∨ IsLnBlock L 3 := by
@@ -179,8 +182,8 @@ theorem stmt3_3_25_of_F4
       have hPSL : ¬ IsPSL 3 2 1 ↥(autOn L (vPlus L T)) := by
         intro hP
         have h1 := h.card_autOn_dvd hTL
-        rw [Vol2.Ch11.SecA.card_of_isPSL (by norm_num) hP,
-          Vol2.Ch11.SecA.card_of_isHat hH.2.1, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
+        rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hP,
+          Ch1Four.card_of_isHat' hH.2.1, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
           Fintype.card_fin] at h1
         revert h1
         decide
@@ -194,7 +197,7 @@ theorem stmt3_3_25_of_F4
             exact ⟨ha A hA, hA.2.1, fun B hB hBe => hA.2.2 B (hB.trans hQR) hBe⟩
           · intro hA
             refine ⟨hA.1.trans hQR, hA.2.1, fun B hB hBe => ?_⟩
-            obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian R
+            obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian R
             exact (hA₀.2.2 B hB hBe).trans (hA.2.2 A₀ (ha A₀ hA₀) hA₀.2.1)
         have hQ2 : IsPGroup 2 ↥R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
         have hRne : R ≠ ⊥ := fun hb' => h.toSetup331.pCoreOf_ne_bot (le_bot_iff.mp (by
@@ -202,13 +205,13 @@ theorem stmt3_3_25_of_F4
           exact hQR))
         refine hno (thompsonJ R) (thompsonJ_ne_bot' hQ2 hRne)
           (iSup₂_le fun A hA => hA.1) (fun g hg => ?_) (fun d hdD => ?_)
-        · refine mem_normalizer_thompsonJ fun A hA => ?_
+        · refine CGT.PushingUpLit.T2K.mem_normalizer_thompsonJ_of_forall fun A hA => ?_
           have h1 := (isMaxElemAbelian_map_mulEquiv (MulAut.conj g)).mpr ((hAQ A).mp hA)
-          rw [A38.map_conj_eq_iff.mpr (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hg)] at h1
+          rw [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hg)] at h1
           exact (hAQ _).mpr h1
-        · refine mem_normalizer_thompsonJ fun A hA => ?_
+        · refine CGT.PushingUpLit.T2K.mem_normalizer_thompsonJ_of_forall fun A hA => ?_
           have h1 := (isMaxElemAbelian_map_mulEquiv (MulAut.conj d)).mpr hA
-          rwa [A38.map_conj_eq_iff.mpr (hDR hdD)] at h1
+          rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hDR hdD)] at h1
       have hVQ' := hb hTC
       obtain ⟨h1, h2, h3⟩ := hc hVQ'
       have hCV' : T ⊓ Subgroup.centralizer (vPlus L T : Set G) = vPlus L T := by rw [hCV, hVQ']
@@ -239,7 +242,7 @@ theorem stmt3_3_25_of_F4
     have hF : frattini ↥(qL L T) = ⊥ :=
       (Subgroup.map_eq_bot_iff_of_injective _ (qL L T).subtype_injective).mp (le_bot_iff.mp hFQ)
     have hQe : IsElemAbelian 2 (qL L T) :=
-      isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
+      ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
     have hQab : ∀ a ∈ qL L T, ∀ b ∈ qL L T, a * b = b * a := fun a ha b hb => by
       have := hQe.1
       exact setLike_mul_comm ha hb

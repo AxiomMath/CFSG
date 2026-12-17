@@ -43,7 +43,7 @@ public theorem secondCase_linear_equationEight_relIndex_le_p
   · have hF_full : od.F = centralizerIn c.FU (od.s : G) := by
       have hfull := full_fixed_subgroups_of_nilpotent_normalizer_eq
         c.U c.FU w.M od.F od.B (od.s : G)
-        (fittingSubgroupOf_isNilpotent c.U)
+        (OddStandard.HigherRank.YamadaG23.litFit_nilpotent c.U)
         (fittingSubgroupOf_isNormalIn c.U)
         od.F_fixed od.B_fixed od.F_normalizer
       exact hfull.1

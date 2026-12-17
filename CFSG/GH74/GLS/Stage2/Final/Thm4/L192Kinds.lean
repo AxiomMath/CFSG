@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10One
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Three
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +38,7 @@ theorem generic_case {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S)
     (𝒦 : Subgroup (CentralizerBar z)) (hdet : HDet z 𝒦) : LBar z ≤ 𝒦 := by
   obtain ⟨U, hUS, h4, hnorm⟩ := exists_normal_four_S ctx
   have hUL : U ≤ LC z := ctx.data.base.four_le U hUS h4 hnorm
-  have hUC : U ≤ Cen z := hUL.trans (LC_le_Cen z)
+  have hUC : U ≤ Cen z := hUL.trans (Stage1.Main.lc_le_cen z)
   have h4bar := isFour_barOf z hUC h4
   refine (ctx.LBar_le_commutator hr hUS h4 hnorm).trans
     (commutator_top_le_of_hdet hdet (barOf_le_LBar hUL) (isFour_orderOf h4bar) ?_)
@@ -100,7 +102,7 @@ theorem g2_three_case {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S) (hg 
     ∀ c ∈ LBar z, (∃ a : ℕ, orderOf c = 2 ^ a) → c ∈ 𝒦 := by
   obtain ⟨U, hUS, h4, hnorm⟩ := exists_normal_four_S ctx
   have hUL : U ≤ LC z := hg.base.four_le U hUS h4 hnorm
-  have hUC : U ≤ Cen z := hUL.trans (LC_le_Cen z)
+  have hUC : U ≤ Cen z := hUL.trans (Stage1.Main.lc_le_cen z)
   obtain ⟨r₁, r₂, L₁, L₂, hsh⟩ := hg.shape
   have hsh' := hsh
   obtain ⟨hodd₁, hodd₂, hgt₁, hprod, m₁, m₂, -⟩ := hsh
@@ -160,7 +162,7 @@ theorem g2_three_case {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S) (hg 
     · rw [hbs]
       exact 𝒦.mul_mem (hZ₂K s hsL hsc) ((inferInstance : 𝒦.Normal).conj_mem' _ (hcl l⁻¹) l)
   intro c hc ⟨e, he⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hsup ▸ hc)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsup ▸ hc)
   have hab : (a * b) ^ (2 ^ e) = 1 := by rw [← he]; exact pow_orderOf_eq_one _
   have hb8 : b ^ 8 = 1 := by
     have h1 : a ^ (2 ^ e) * b ^ (2 ^ e) = 1 := by
@@ -227,7 +229,7 @@ theorem m12_case {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S) (hM : Sta
     omega
   have hzbζ : zb = ζ := by
     have := hcen' zb hzbW (fun g _ => Subgroup.mem_center_iff.mp hzbc g)
-    rcases mem_zpowers_involution hζsq this with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hζsq this with h1 | h1
     · exact absurd h1 hzb1
     · exact h1
   have hζK : ζ ∈ 𝒦 := by
@@ -243,7 +245,7 @@ theorem m12_case {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S) (hM : Sta
   have hsqK : ∀ w ∈ WBar z, w ^ 2 ∈ 𝒦 := by
     intro w hw
     rw [← hsup] at hw
-    obtain ⟨a, ha, b, hb, rfl⟩ := Local.exists_mul_of_mem_sup_of_commute hcommAB hw
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcommAB hw
     rw [(show Commute a b from hcommAB a ha b hb).mul_pow]
     have h1 : a ^ 2 ∈ 𝒦 := by
       rcases cenA (a ^ 2) (A.pow_mem ha 2) (fun g hg => sq_central_of_q8 hAq ha hg) with h | h

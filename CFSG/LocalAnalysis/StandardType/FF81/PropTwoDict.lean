@@ -79,7 +79,7 @@ theorem exists_bCoordModel_cases {G : Type} [Group G] [Finite G]
   have hautm : ∀ m : Fin 7 → Bool, (m = mA ∨ m = mB ∨ m = mC ∨ m = mD ∨ m = mE) →
       (cfgOf Γ).1 = m → autOrder (GGFF.Bt b z) = 96 * lineCount m := by
     intro m hm hcm
-    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, vecCount m hm]
+    rw [haut, hcard, hOm m hcm, Set.ncard_coe_finset, Certificates.vecCount m hm]
     ring
   have hcol : ∀ (n : G) (hn : n ∈ Nor (GGFF.Bt b z)) (i : Fin 4),
       ((ρU β ⟨n, hn⟩ : GL4) : Mat) *ᵥ e i = cvG β (n * xs b z i * n⁻¹) := fun n hn i => by
@@ -101,10 +101,10 @@ theorem exists_bCoordModel_cases {G : Type} [Group G] [Finite G]
         exact ⟨n, hn, hcol n hn⟩ }
   refine ⟨Γ, cvG β, hM, ?_⟩
   rcases cfgOf_good hyp with hA | ⟨hB, hW⟩ | ⟨hC, -⟩ | hD | hE
-  · exact Or.inl ⟨hA, by rw [hautm mA (Or.inl rfl) hA, lineCount_mA]⟩
-  · exact Or.inr ⟨hB, hW, by rw [hautm mB (by simp) hB, lineCount_mB]⟩
+  · exact Or.inl ⟨hA, by rw [hautm mA (Or.inl rfl) hA, Certificates.Kernel.C899051.lineCount_mA]⟩
+  · exact Or.inr ⟨hB, hW, by rw [hautm mB (by simp) hB, Certificates.Kernel.C899051.lineCount_mB]⟩
   · exact absurd hC h5.1
-  · exact absurd (by rw [hautm mD (by simp) hD, lineCount_mD]) (h.autOrder_ne_1440 hN hchar)
+  · exact absurd (by rw [hautm mD (by simp) hD, Certificates.Kernel.C899051.lineCount_mD]) (h.autOrder_ne_1440 hN hchar)
   · exact absurd hE h5.2
 
 theorem BCoordModel.cv_xs_pow {G : Type} [Group G] {K : Subgroup G} {b : G} {z : Fin 3 → K}

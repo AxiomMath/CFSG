@@ -59,7 +59,7 @@ theorem rankOneNode_of_rankOneRels {D : UniversalRootDatum K} {i : Fin D.rank} {
         rw [SetLike.mem_coe, hya]
         exact Subgroup.commutator_mem_commutator hh
           (hL ▸ Subgroup.subset_closure (Or.inr ⟨_, rfl⟩))
-    exact le_antisymm (commutator_self_le _) (hL.le.trans key)
+    exact le_antisymm (Subgroup.commutator_le_self _) (hL.le.trans key)
   ·
     have : Fact p.Prime := ⟨hp⟩
     have hcard : p ∣ Nat.card kˣ := by

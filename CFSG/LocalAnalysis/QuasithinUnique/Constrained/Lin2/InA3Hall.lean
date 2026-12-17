@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,13 +19,6 @@ open CFSG.Open CFSG.Quasithin Matrix MatrixGroups
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem isSylowTwoOf_of_le_of_le {P C A : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.isPGroup, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by rw [← h1]; exact Dvd.dvd.mul_right hdvd _
-  exact h2
 
 theorem mem_of_isSylowTwoOf_of_le_normalizer [Finite G] {P C : Subgroup G}
     (hP : IsSylowTwoOf P C) (hn : C ≤ Subgroup.normalizer (P : Set G)) {w : G} (hwC : w ∈ C)
@@ -44,22 +41,6 @@ theorem mem_of_isSylowTwoOf_of_le_normalizer [Finite G] {P C : Subgroup G}
   rw [hPeq] at hQeq
   have hwQ' : w ∈ Q := hwQ (Subgroup.mem_zpowers w)
   rwa [hQeq] at hwQ'
-
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {A P : Subgroup G} (hPA : P ≤ A) {a : A}
-    (h : a ∈ Subgroup.normalizer ((P.subgroupOf A : Subgroup A) : Set A)) :
-    (a : G) ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro y
-  constructor
-  · intro hy
-    have := (h ⟨y, hPA hy⟩).mp hy
-    exact this
-  · intro hy
-    have hyA : y ∈ A := by
-      have h1 : (a : G) * y * (a : G)⁻¹ ∈ A := hPA hy
-      have h2 := A.mul_mem (A.mul_mem (A.inv_mem a.2) h1) a.2
-      simpa [mul_assoc] using h2
-    exact (h ⟨y, hyA⟩).mpr hy
 
 end Generic
 
@@ -124,7 +105,7 @@ theorem inf_le_normalizer_of_isLin2Type {A P X : Subgroup G} {n : ℕ} (hn : 0 <
   have hPX' : P.subgroupOf A ≤ X.subgroupOf A := fun y hy => hPX hy
   have key := le_normalizer_of_surjective_sl2 hcard hn α hαs hP2 hP.2.2 hker hPX' hX
   intro x hx
-  exact mem_normalizer_of_mem_normalizer_subgroupOf hP.le (a := ⟨x, hx.1⟩) (key hx.2)
+  exact GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hP.le (n := ⟨x, hx.1⟩) (key hx.2)
 
 end Ambient
 
@@ -135,11 +116,11 @@ variable {G : Type*} [Group G] [Finite G]
 theorem isSylowTwoOf_sup_of_commuting {A B P₁ P₂ : Subgroup G}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hP₁ : IsSylowTwoOf P₁ A) (hP₂ : IsSylowTwoOf P₂ B)
     (hinf : A ⊓ B ≤ P₁ ⊓ P₂) : IsSylowTwoOf (P₁ ⊔ P₂) (A ⊔ B) := by
-  have hAB' : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_commute hAB
+  have hAB' : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_elementwise_commute hAB
   have hPP : P₂ ≤ Subgroup.normalizer (P₁ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => hAB a (hP₁.le ha) b (hP₂.le hb)
-  have h1 := card_sup_mul_card_inf (A := B) (B := A) hAB'
-  have h2 := card_sup_mul_card_inf (A := P₂) (B := P₁) hPP
+    le_normalizer_of_elementwise_commute fun a ha b hb => hAB a (hP₁.le ha) b (hP₂.le hb)
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := B) (K := A) hAB'
+  have h2 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := P₂) (K := P₁) hPP
   have hinfeq : A ⊓ B = P₁ ⊓ P₂ := le_antisymm hinf (inf_le_inf hP₁.le hP₂.le)
   rw [sup_comm, inf_comm, hinfeq] at h1
   rw [sup_comm, inf_comm] at h2
@@ -176,8 +157,8 @@ theorem isSylowTwoOf_sup_of_commuting {A B P₁ P₂ : Subgroup G}
 theorem conj_mem_of_commuting {A B P X : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hP : IsSylowTwoOf P A) (hPX : P ≤ X) (hAX : A ⊓ X ≤ Subgroup.normalizer (P : Set G))
     {k : G} (hk : k ∈ A ⊔ B) (hkX : k ∈ X) {p : G} (hp : p ∈ P) : k * p * k⁻¹ ∈ P := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer
-    (le_normalizer_of_commute hAB)).mp hk
+  obtain ⟨a, ha, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+    (le_normalizer_of_elementwise_commute hAB)).mp hk
   have hpA : p ∈ A := hP.le hp
   have hbp : b * p = p * b := (hAB p hpA b hb).symm
   have e : a * b * p * (a * b)⁻¹ = a * p * a⁻¹ := by
@@ -192,7 +173,7 @@ theorem conj_mem_of_commuting {A B P X : Subgroup G} (hAB : ∀ a ∈ A, ∀ b �
     refine ⟨e, ?_⟩
     have : p ^ 2 ^ e = 1 := congrArg Subtype.val he
     rw [conj_pow, this]; group
-  exact mem_of_isSylowTwoOf_of_le_normalizer (isSylowTwoOf_of_le_of_le hP (le_inf hP.le hPX)
+  exact mem_of_isSylowTwoOf_of_le_normalizer (SmithC27.isSylowTwoOf_of_le_of_le'' hP (le_inf hP.le hPX)
     inf_le_left) hAX ⟨hxA, hxX⟩ h2
 
 theorem sup_inf_le_normalizer_of_commuting {A B P₁ P₂ X : Subgroup G}
@@ -201,10 +182,10 @@ theorem sup_inf_le_normalizer_of_commuting {A B P₁ P₂ X : Subgroup G}
     (hBX : B ⊓ X ≤ Subgroup.normalizer (P₂ : Set G)) :
     (A ⊔ B) ⊓ X ≤ Subgroup.normalizer ((P₁ ⊔ P₂ : Subgroup G) : Set G) := by
   have hPP : P₂ ≤ Subgroup.normalizer (P₁ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => hAB a (hP₁.le ha) b (hP₂.le hb)
+    le_normalizer_of_elementwise_commute fun a ha b hb => hAB a (hP₁.le ha) b (hP₂.le hb)
   have hBA : ∀ b ∈ B, ∀ a ∈ A, b * a = a * b := fun b hb a ha => (hAB a ha b hb).symm
-  refine le_normalizer_of_conj_mem fun k hk y hy => ?_
-  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := (mem_sup_iff_of_le_normalizer hPP).mp hy
+  refine le_normalizer_of_forall_conj fun k hk y hy => ?_
+  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hPP).mp hy
   have e : k * (p₁ * p₂) * k⁻¹ = (k * p₁ * k⁻¹) * (k * p₂ * k⁻¹) := by group
   rw [e]
   refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)
@@ -332,7 +313,7 @@ theorem sylow_and_normalizer_double (hcs : ConstrainedSetting G T M H S L) {n : 
         exact M.mul_mem (M.mul_mem (M.inv_mem htM) hxM) htM
       simpa [mul_assoc] using h1
     have h2 : x₀ ∈ Subgroup.normalizer (P₁ : Set G) := hF1 ⟨hx₀, hx₀M⟩
-    rw [hP₂def, normalizer_map_equiv]
+    rw [hP₂def, HSType.normalizer_map_mulEquiv]
     exact ⟨x₀, h2, rfl⟩
   have hinf : L ⊓ L₂ ≤ P₁ ⊓ P₂ := by
     rintro x ⟨hxL, hxL₂⟩
@@ -374,7 +355,7 @@ theorem lin2HallExists : Lin2HallExists := by
   obtain ⟨hsyl, hN⟩ := lin2_sylow_and_normalizer hcs hn hlin
   have hPK : conjJoin S L ⊓ S ≤ conjJoin S L ⊓ M := inf_le_inf_left _ (S_le_M hcs)
   have hsylK : IsSylowTwoOf (conjJoin S L ⊓ S) (conjJoin S L ⊓ M) :=
-    isSylowTwoOf_of_le_of_le hsyl hPK inf_le_left
+    SmithC27.isSylowTwoOf_of_le_of_le'' hsyl hPK inf_le_left
   obtain ⟨D, hD⟩ := exists_hall_of_normal_sylow hsylK hN
   exact ⟨D, hD, fun d hd => hN (hD.1 hd)⟩
 

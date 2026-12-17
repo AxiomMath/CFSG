@@ -142,16 +142,16 @@ theorem isThreeCycle_of_commute {p q : Perm (Fin 10)} (hp : p ^ 5 = 1) (hp1 : p 
   have hoq : orderOf q = 3 := orderOf_eq_prime hq hq1
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order (σ := p) (by rw [hop]; exact Nat.prime_five)
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (σ := q) (by rw [hoq]; exact Nat.prime_three)
-  have hsp : p.support.card = (m + 1) * 5 := by
+  have hsp : p.supportFinset.card = (m + 1) * 5 := by
     rw [← Equiv.Perm.sum_cycleType, hm, hop, Multiset.sum_replicate, smul_eq_mul]
-  have hsq : q.support.card = (n + 1) * 3 := by
+  have hsq : q.supportFinset.card = (n + 1) * 3 := by
     rw [← Equiv.Perm.sum_cycleType, hn, hoq, Multiset.sum_replicate, smul_eq_mul]
   have hdisj := disjoint_of_commute (by simp) hp hq hpq
-  have hcard : p.support.card + q.support.card ≤ 10 := by
-    rw [← Finset.card_union_of_disjoint (Equiv.Perm.disjoint_iff_disjoint_support.1 hdisj)]
-    simpa using Finset.card_le_univ (p.support ∪ q.support)
+  have hcard : p.supportFinset.card + q.supportFinset.card ≤ 10 := by
+    rw [← Finset.card_union_of_disjoint (Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 hdisj)]
+    simpa using Finset.card_le_univ (p.supportFinset ∪ q.supportFinset)
   have hn0 : n = 0 := by omega
-  rw [← card_support_eq_three_iff, hsq, hn0]
+  rw [← card_supportFinset_eq_three_iff, hsq, hn0]
 
 def u8 : Perm (Fin 8) := swap 0 1 * swap 1 2 * swap 2 3 * swap 3 4
 
@@ -391,8 +391,8 @@ theorem embed_contains_stabilizer (φ : alternatingGroup (Fin 8) →* Perm (Fin 
   set s₀ : alternatingGroup (Fin 8) := ⟨c8, c8_mem⟩
   have hs₀ : IsThreeCycle (s₀ : Perm (Fin 8)) := c8_isThreeCycle
   have h3 : IsThreeCycle (φ s₀) := isThreeCycle_map hφ hs₀
-  obtain ⟨x₀, hx₀s⟩ := h3.isCycle.nonempty_support
-  have hx₀ : φ s₀ x₀ ≠ x₀ := Perm.mem_support.1 hx₀s
+  obtain ⟨x₀, hx₀s⟩ := h3.isCycle.nonempty_supportFinset
+  have hx₀ : φ s₀ x₀ ≠ x₀ := Perm.mem_supportFinset_iff.1 hx₀s
   obtain ⟨hn8, hK⟩ := restr_range_eq φ x₀ hφ hs₀ hx₀
   have hO : (orb φ x₀).ncard = 8 := by rw [← Nat.card_coe_set_eq]; exact hn8
   have hOc : (orb φ x₀)ᶜ.ncard = 2 := by
@@ -419,11 +419,11 @@ theorem embed_contains_stabilizer (φ : alternatingGroup (Fin 8) →* Perm (Fin 
       · by_contra h
         exact hnot.2 (hin b h)
     · exfalso
-      have hsub : (φ s).support ⊆ {a, b} := fun z hz => by
-        have := hout z (hout' z (Perm.mem_support.1 hz))
+      have hsub : (φ s).supportFinset ⊆ {a, b} := fun z hz => by
+        have := hout z (hout' z (Perm.mem_supportFinset_iff.1 hz))
         simpa using this
       have hc := Finset.card_le_card hsub
-      rw [h3s.card_support] at hc
+      rw [h3s.card_supportFinset] at hc
       have h2 : ({a, b} : Finset (Fin 10)).card ≤ 2 := Finset.card_le_two
       omega
   have hfix : ∀ s : alternatingGroup (Fin 8), φ s a = a ∧ φ s b = b := by

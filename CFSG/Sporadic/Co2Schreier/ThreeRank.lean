@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Schreier.ThreeSylow
 public import CFSG.Sporadic.Co2Schreier.ThreeSix
+import Certificates.Kernel.SporSch.Co2M.P0Facts
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem eq_locZ_of_isElemAbelian_locC
       _ = c * (x * u) * c⁻¹ := by rw [hxu]
       _ = c * x * c⁻¹ * (c * u * c⁻¹) := by group
   have hmarked : ∀ m, m = 56 ∨ m = 1 ∨ m = 20 → m ∈ p0MarkedIdx := by
-    rintro m (rfl | rfl | rfl) <;> rw [p0Marked_check] <;> decide
+    rintro m (rfl | rfl | rfl) <;> rw [CertificateChecks.KernelSporSch.Co2M.marked] <;> decide
   have hQ : u' ∈ locQ := mem_locQ_of_commute hu'C hu'2 (hcomm 56 (hmarked 56 (by simp)))
     (hcomm 1 (hmarked 1 (by simp))) (hcomm 20 (hmarked 20 (by simp)))
   have hcz : c * locZ = locZ * c :=

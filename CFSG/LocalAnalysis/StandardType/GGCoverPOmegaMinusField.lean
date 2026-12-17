@@ -21,7 +21,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.SmithB42G2FNat
 import CFSG.Quasithin.Background.SmithB42G2FOff
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -29,7 +28,7 @@ import CFSG.Quasithin.Vol2.Ch11StatementsF
 import CFSG.Quasithin.Vol2.Ch11StatementsG
 import CFSG.Quasithin.Vol2.Ch11StatementsH
 import CFSG.Quasithin.Vol2.Ch11StatementsInputs
-import Certificates.Certificate8026Base
+import Certificates.Certificate7014
 
 public section
 
@@ -90,7 +89,7 @@ private theorem frobPow_pow_eq_one (hn4 : 4 ≤ r)
   obtain ⟨hnd, hT3⟩ := regular_coordinateQuadMinus r K b c hn4 hirr
   have hAP := coordinate_minus_point_action_properties r K b c hn4 hirr
   have hQne : ∃ v, Qm r hn4 b c v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (by omega : 0 < 2 * r) _ hnd
+    cM1_exists_Q_ne_zero (by omega : 0 < 2 * r) _ hnd
   refine RecipeFieldOmega.eq_one_of_conjAct_eq_one hnd hT3 hAP hQne ?_ ?_
   · rw [SubmonoidClass.coe_pow]
     exact (frobPow_isIsoPair hn4 hirr F).pow (p ^ v)

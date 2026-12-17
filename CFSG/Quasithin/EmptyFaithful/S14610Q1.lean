@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14610Q0
 public import CFSG.Quasithin.EmptyFaithful.T1531InspBasic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -16,7 +17,7 @@ theorem oTwoUpper_eq_sup_of_isGoldschmidtTripleIn {I I₁ I₂ : Subgroup G}
   have h := F6.twoResidual_top_eq hT.subgroupOf
   have h₁ : I₁ ≤ I := hT.1 ▸ le_sup_left
   have h₂ : I₂ ≤ I := hT.1 ▸ le_sup_right
-  rw [F6.twoResidual_eq_oTwoUpper, F6.twoResidual_eq_oTwoUpper, F6.twoResidual_eq_oTwoUpper] at h
+  rw [H13.twoResidual_eq_oTwoUpper_bridge, H13.twoResidual_eq_oTwoUpper_bridge, H13.twoResidual_eq_oTwoUpper_bridge] at h
   have e : oTwoUpper (⊤ : Subgroup ↥I) = (oTwoUpper I).subgroupOf I := by
     rw [← Subgroup.subgroupOf_self I]
     exact oTwoUpper_subgroupOf (le_refl I)
@@ -46,7 +47,7 @@ theorem concl14610List_of_core {T M H : Subgroup G} {u : G} {I I₂ : Subgroup G
   eq_residual := rfl
   eq_sup := by
     have h := sup_twoResidual_eq hsyl
-    rw [F6.twoResidual_eq_oTwoUpper, sup_comm] at h
+    rw [H13.twoResidual_eq_oTwoUpper_bridge, sup_comm] at h
     exact h.symm
   gen := oTwoUpper_eq_sup_of_isGoldschmidtTripleIn hT
   shape := hc.shape

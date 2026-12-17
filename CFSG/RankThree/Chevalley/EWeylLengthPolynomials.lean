@@ -9,15 +9,6 @@ namespace CFSG.RankThree.Chevalley
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Timmesfeld.ExceptionalOrders
 open Polynomial
 
-instance instFintypeWeylGroupE6EWeylLengthPolynomials : Fintype (WeylGroup .E6) :=
-  Fintype.ofFinite _
-
-instance instFintypeWeylGroupE7EWeylLengthPolynomials : Fintype (WeylGroup .E7) :=
-  Fintype.ofFinite _
-
-instance instFintypeWeylGroupE8EWeylLengthPolynomials : Fintype (WeylGroup .E8) :=
-  Fintype.ofFinite _
-
 theorem geom_mul_geom_pow {R : Type*} [CommSemiring R] (x : R) (m n : ℕ) :
     (∑ i ∈ Finset.range m, x ^ i) * ∑ j ∈ Finset.range n, x ^ (m * j) =
       ∑ k ∈ Finset.range (m * n), x ^ k := by
@@ -127,3 +118,29 @@ theorem E8_weyl_length_polynomial :
     rw [Nat.card_eq_fintype_card, h]
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.StandardType.NoOffExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem card_weyl_E8 : Nat.card (WeylGroup .E8) = 696729600 := by
+  have h := CFSG.RankThree.Chevalley.sum_length_E8_eq 1
+  simp at h
+  rw [Nat.card_eq_fintype_card]
+  exact h
+
+end CFSG.StandardType.NoOffExc
+
+namespace CFSG.StandardType.NoOffExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem card_weyl_E7 : Nat.card (WeylGroup .E7) = 2903040 := by
+  have h := CFSG.RankThree.Chevalley.sum_length_E7_eq 1
+  simp at h
+  rw [Nat.card_eq_fintype_card]
+  exact h
+
+end CFSG.StandardType.NoOffExc

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2KG
 public import CFSG.Quasithin.Background.KG82CoverParab
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22LowIndexCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,33 +12,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H.L34Cov CFSG.ComponentClassification.PSL3Four
   CFSG.LieType.BorelTits MulAction
 open scoped commutatorElement
-
-theorem card_eq_map_mul_ker {G G' : Type*} [Group G] [Group G'] (f : G →* G') (H : Subgroup G) :
-    Nat.card ↥H = Nat.card ↥(H.map f) * Nat.card ↥(H ⊓ f.ker) := by
-  have h := Subgroup.card_mul_index (f.domRestrict H).ker
-  rw [Subgroup.index_ker] at h
-  have h1 : (f.domRestrict H).range = H.map f := by
-    ext b
-    simp [Subgroup.mem_map]
-  have h3 : Nat.card ↥(f.domRestrict H).ker = Nat.card ↥(H ⊓ f.ker) := by
-    rw [MonoidHom.ker_domRestrict, ← Subgroup.card_map_of_injective H.subtype_injective,
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  rw [h1, h3] at h
-  rw [← h, mul_comm]
-
-theorem exists_of_card_two {G : Type*} [Group G] {Z : Subgroup G} (hZ : Nat.card ↥Z = 2) :
-    ∃ z ∈ Z, z ≠ 1 ∧ z * z = 1 ∧ ∀ x ∈ Z, x = 1 ∨ x = z := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥Z)).1 hZ
-  have : Finite ↥Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  refine ⟨y, y.2, fun h => hy (Subtype.ext h), ?_, fun x hx => ?_⟩
-  · have h1 : y ^ Nat.card ↥Z = 1 := pow_card_eq_one'
-    rw [hZ, sq] at h1
-    exact congrArg Subtype.val h1
-  · by_cases h1 : x = 1
-    · exact Or.inl h1
-    · right
-      have := huniq ⟨x, hx⟩ (fun h => h1 (congrArg Subtype.val h))
-      exact congrArg Subtype.val this
 
 theorem dbl_of_iso {G T : Type*} [Group G] [Group T] {Z : Subgroup G} [Z.Normal]
     (hZc : Z ≤ Subgroup.center G) {z : G} (hzZ : z ∈ Z) (hz1 : z ≠ 1) (hz2 : z * z = 1)
@@ -63,13 +37,13 @@ theorem ker_eq_of_dbl {G T : Type*} [Group G] [Group T] {π : G →* T} {z : G} 
 theorem card_map_of_dbl {G T : Type*} [Group G] [Group T] {π : G →* T} {z : G} (h : Dbl π z)
     {Z P : Subgroup G} (hZz : ∀ x, x ∈ Z ↔ x = 1 ∨ x = z) (hZ : Nat.card ↥Z = 2) (hZP : Z ≤ P) :
     Nat.card ↥P = 2 * Nat.card ↥(P.map π) := by
-  rw [card_eq_map_mul_ker π P, ker_eq_of_dbl h hZz, inf_eq_right.2 hZP, hZ, mul_comm]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π P, ker_eq_of_dbl h hZz, inf_eq_right.2 hZP, hZ, mul_comm]
 
 theorem kg82CoverL34_holds :
     KG82CoverL34 := by
   intro K _ _ hq hZ hpsl P hZP hP
   obtain ⟨ψ⟩ := exact_model.2.2.2.1 _ hpsl
-  obtain ⟨z, hzZ, hz1, hz2, hZz⟩ := exists_of_card_two hZ
+  obtain ⟨z, hzZ, hz1, hz2, hZz⟩ := exists_of_card_eq_two hZ
   have hd := dbl_of_iso le_rfl hzZ hz1 hz2 hZz ψ
   have hZz' : ∀ x, x ∈ Subgroup.center K ↔ x = 1 ∨ x = z := fun x =>
     ⟨hZz x, by rintro (rfl | rfl); exacts [Subgroup.one_mem _, hzZ]⟩
@@ -267,14 +241,14 @@ theorem mem_commutator_of_m22
   have hYN : ∀ y ∈ Y, ∃ n ∈ ⁅Y, Y⁆, y = n ∨ y = n * z := by
     set Y' := Y.subgroupOf X with hY'
     have hcY : Nat.card ↥Y = 1920 := by
-      rw [card_eq_map_mul_ker πM Y, inf_eq_right.2 hkerY, card_ker_of_dbl hdM, hY,
+      rw [LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker πM Y, inf_eq_right.2 hkerY, card_ker_of_dbl hdM, hY,
         Subgroup.map_comap_eq_self_of_surjective hdM.surj, hcardY]
     have hkerY' : πX.ker ≤ Y' := fun x hx => by
       rcases hdX.ker x hx with rfl | rfl
       · exact Y'.one_mem
       · exact hzY
     have hcY' : Nat.card ↥(Y'.map πX) = 960 := by
-      have h1 := card_eq_map_mul_ker πX Y'
+      have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker πX Y'
       rw [inf_eq_right.2 hkerY', card_ker_of_dbl hdX,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYX).toEquiv, hcY] at h1
       omega
@@ -296,16 +270,10 @@ theorem mem_commutator_of_m22
 
 end M22
 
-theorem map_pCoreOf_subgroupOf {G : Type*} [Group G] {X P : Subgroup G} (hPX : P ≤ X) :
-    (pCoreOf 2 (P.subgroupOf X)).map X.subtype = pCoreOf 2 P := by
-  have e := map_pCore_mulEquiv 2 (Subgroup.subgroupOfEquivOfLe hPX)
-  rw [pCoreOf, pCoreOf, Subgroup.map_map, ← e, Subgroup.map_map]
-  rfl
-
 theorem kg82CoverM22_holds :
     KG82CoverM22 := by
   intro K _ _ hq hZ hm22 X hZX hpsl P hZP hPX hP
-  obtain ⟨z, hzZ, hz1, hz2, hZz⟩ := exists_of_card_two hZ
+  obtain ⟨z, hzZ, hz1, hz2, hZz⟩ := exists_of_card_eq_two hZ
   obtain ⟨eM⟩ := hm22
   obtain ⟨ψX⟩ := exact_model.2.2.2.1 _ hpsl
   have hdM := dbl_of_iso le_rfl hzZ hz1 hz2 hZz eM
@@ -358,7 +326,7 @@ theorem kg82CoverM22_holds :
   have hmain := commutator_pCoreOf_eq hdX hzc' triple_S isConj_S hzP' hpd
   have hPmap : (P.subgroupOf X).map X.subtype = P := Subgroup.map_subgroupOf_eq_of_le hPX
   calc ⁅pCoreOf 2 P, P⁆ = (⁅pCoreOf 2 (P.subgroupOf X), P.subgroupOf X⁆).map X.subtype := by
-        rw [Subgroup.map_commutator, map_pCoreOf_subgroupOf hPX, hPmap]
-    _ = pCoreOf 2 P := by rw [hmain, map_pCoreOf_subgroupOf hPX]
+        rw [Subgroup.map_commutator, L14331.map_pCoreOf_subgroupOf' hPX, hPmap]
+    _ = pCoreOf 2 P := by rw [hmain, L14331.map_pCoreOf_subgroupOf' hPX]
 
 end CFSG.Quasithin.H13

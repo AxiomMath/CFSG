@@ -23,16 +23,16 @@ theorem S43_Tstar_of_commTheta
   have hC := hct G b L B K b₁ b₂ h
   have := isElemAb_E h
   have hET : Subgroup.closure ({b, b₁} : Set G) ≤ Nor (Op 2 (Nor V)) := fun e he =>
-    FF79.L41.mem_nor_of_forall (fun z hz => Tstar_B_inv hA h hV z hz e (E_le_B h he))
+    StandardType.GGFF.mem_nor_of_conj_mem (fun z hz => Tstar_B_inv hA h hV z hz e (closure_pair_le h he))
   have hgen := B_gen_centralizers (E := Subgroup.closure ({b, b₁} : Set G)) (X := Op 2 (Nor V))
     (card_E_ge h) (FF79.L41.Op_isPGroup _) hET
   refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => ?_)
   rcases E_four h ha ha1 with h1 | h1 | h1 | h1
-  · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans (tstar_cen_b hA h hV)
-  · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans
+  · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans (tstar_cen_b hA h hV)
+  · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans
       (hR G b L B K b₁ b₂ h V hV hVne)
-  · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans (tstar_cen_bb₁ h23 hA h hC hV)
-  · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans (tstar_cen_bb₁sq h23 hA h hC hV)
+  · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans (tstar_cen_bb₁ h23 hA h hC hV)
+  · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans (tstar_cen_bb₁sq h23 hA h hC hV)
 
 theorem S43_odd_of_commTheta
     (h23 : FF84_2_3)

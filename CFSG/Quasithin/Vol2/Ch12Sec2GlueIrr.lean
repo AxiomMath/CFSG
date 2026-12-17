@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Inputs
 public import CFSG.Quasithin.Vol2.Ch1Chief
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,21 +17,6 @@ section A142
 
 variable {G : Type} [Group G] {L J K : Subgroup G}
 
-theorem le_normalizer_commutator (hJ : L ≤ Subgroup.normalizer (J : Set G))
-    (hK : L ≤ Subgroup.normalizer (K : Set G)) :
-    L ≤ Subgroup.normalizer ((⁅J, K⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hJ hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hK hh)]
-
-theorem commutator_le_self (hJ : L ≤ Subgroup.normalizer (J : Set G)) : ⁅J, L⁆ ≤ J := by
-  rw [Subgroup.commutator_le]
-  intro j hj l hl
-  have h1 : l * j⁻¹ * l⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (hJ hl) j⁻¹).mp (J.inv_mem hj)
-  rw [commutatorElement_def, show j * l * j⁻¹ * l⁻¹ = j * (l * j⁻¹ * l⁻¹) by group]
-  exact J.mul_mem hj h1
-
 theorem le_normalizer_self' : L ≤ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer
 
 theorem commutator_commutator_eq (hO2 : ∀ N : Subgroup G, N ≤ L → (N.subgroupOf L).Normal →
@@ -40,10 +26,10 @@ theorem commutator_commutator_eq (hO2 : ∀ N : Subgroup G, N ≤ L → (N.subgr
   set K₁ := ⁅J, L⁆ with hK₁
   set K₂ := ⁅K₁, L⁆ with hK₂
   have hLK₁ : L ≤ Subgroup.normalizer (K₁ : Set G) :=
-    le_normalizer_commutator hJ le_normalizer_self'
+    le_normalizer_commutator_of hJ le_normalizer_self'
   have hLK₂ : L ≤ Subgroup.normalizer (K₂ : Set G) :=
-    le_normalizer_commutator hLK₁ le_normalizer_self'
-  refine le_antisymm (commutator_le_self hLK₁) ?_
+    le_normalizer_commutator_of hLK₁ le_normalizer_self'
+  refine le_antisymm (burnsideC121_commutator_le hLK₁) ?_
   let N : Subgroup G :=
     { carrier := {l | l ∈ L ∧ ∀ j ∈ J, ⁅j, l⁆ ∈ K₂}
       one_mem' := ⟨L.one_mem, fun j _ => by rw [commutatorElement_one_right]; exact K₂.one_mem⟩
@@ -103,8 +89,8 @@ theorem exists_irrPlusBase [Finite G] {R : Subgroup G}
     J ≤ R ∧ L ≤ Subgroup.normalizer (J : Set G) ∧ ⁅J, L⁆ = J ∧ J ≠ ⊥
   have hP : ∀ J : Subgroup G, J ≤ R → L ≤ Subgroup.normalizer (J : Set G) → ⁅J, L⁆ ≠ ⊥ →
       P ⁅J, L⁆ := fun J hJR hLJ hc =>
-    ⟨(commutator_le_self hLJ).trans hJR, le_normalizer_commutator hLJ le_normalizer_self',
-      commutator_commutator_eq hO2 hLJ fun c hc' => hR2 c ((commutator_le_self hLJ).trans hJR hc'),
+    ⟨(burnsideC121_commutator_le hLJ).trans hJR, le_normalizer_commutator_of hLJ le_normalizer_self',
+      commutator_commutator_eq hO2 hLJ fun c hc' => hR2 c ((burnsideC121_commutator_le hLJ).trans hJR hc'),
       hc⟩
   obtain ⟨I, hPI, hmin⟩ := (wellFounded_lt (α := Subgroup G)).has_min {J | P J}
     ⟨_, hP R le_rfl hLR hne⟩
@@ -118,10 +104,10 @@ theorem exists_irrPlusBase [Finite G] {R : Subgroup G}
     · left
       exact le_antisymm (le_inf hJI ((Subgroup.commutator_eq_bot_iff_le_centralizer).mp hc)) hCJ
     · right
-      have hJ'I : ⁅J, L⁆ ≤ I := (commutator_le_self hLJ).trans hJI
+      have hJ'I : ⁅J, L⁆ ≤ I := (burnsideC121_commutator_le hLJ).trans hJI
       have heq : ⁅J, L⁆ = I :=
         hJ'I.eq_or_lt.resolve_right (hmin _ (hP J (hJI.trans hIR) hLJ hc))
-      exact le_antisymm hJI (heq ▸ commutator_le_self hLJ)
+      exact le_antisymm hJI (heq ▸ burnsideC121_commutator_le hLJ)
 
 end A142
 

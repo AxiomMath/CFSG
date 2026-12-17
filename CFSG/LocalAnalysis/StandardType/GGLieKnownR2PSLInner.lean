@@ -12,7 +12,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Classes
@@ -99,7 +98,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -112,11 +110,18 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -132,7 +137,7 @@ open scoped commutatorElement
       y n * n⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set K)) ⊔ Subgroup.center K) →
     ∃ k : K, y = MulAut.conj k
 
-private theorem lr2z_rootNormInnerZ_map_mulEquiv {K K' : Type*} [Group K] [Group K']
+public theorem lr2z_rootNormInnerZ_map_mulEquiv {K K' : Type*} [Group K] [Group K']
     (e : K ≃* K') {R : Subgroup K} (h : GGRootNormInnerZ R) :
     GGRootNormInnerZ (R.map e.toMonoidHom) := by
   intro y' hy'2 hy'R hy'mod
@@ -163,7 +168,7 @@ private theorem lr2z_rootNormInnerZ_map_mulEquiv {K K' : Type*} [Group K] [Group
       y n * n⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set K)) ⊔ Subgroup.center K := by
     intro n hn
     have hen : e n ∈ Subgroup.normalizer ((R.map e.toMonoidHom : Subgroup K') : Set K') := by
-      rw [GGRootNorm.normalizer_map_mulEquiv e R, Subgroup.mem_map_equiv]
+      rw [normalizer_map_equiv e R, Subgroup.mem_map_equiv]
       simpa using hn
     have hmod := hy'mod (e n) hen
     have hcenter : (Subgroup.center K).map e.toMonoidHom = Subgroup.center K' := by
@@ -173,8 +178,8 @@ private theorem lr2z_rootNormInnerZ_map_mulEquiv {K K' : Type*} [Group K] [Group
           ((R.map e.toMonoidHom : Subgroup K') : Set K')) ⊔ Subgroup.center K' =
         ((pCoreOf 2 (Subgroup.normalizer (R : Set K)) ⊔
           Subgroup.center K).map e.toMonoidHom) := by
-      rw [GGRootNorm.normalizer_map_mulEquiv e R,
-        GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (R : Set K)),
+      rw [normalizer_map_equiv e R,
+        SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e (Subgroup.normalizer (R : Set K)),
         ← hcenter, ← Subgroup.map_sup]
     rw [hmapcenter] at hmod
     rw [Subgroup.mem_map_equiv] at hmod
@@ -184,32 +189,7 @@ private theorem lr2z_rootNormInnerZ_map_mulEquiv {K K' : Type*} [Group K] [Group
     rwa [heq] at hmod
   obtain ⟨k, hk⟩ := h y hy2 hyR hymod
   refine ⟨e k, ?_⟩
-  rw [← hycongr, hk, GGRootNorm.congr_conj]
-
-private theorem lr2z_datumElt_proof_irrel {k E V : Type} [Field k] [Field E] [Algebra k E]
-    [AddCommGroup V] [Module k V] [Module.Finite k V]
-    (ι : E →ₗ[k] V) (π : V →ₗ[k] E) (h1 h2 : ∀ t, π (ι t) = 0) (t : E) :
-    datumElt ι π h1 t = datumElt ι π h2 t := by
-  apply Subtype.ext
-  apply LinearEquiv.ext
-  intro v
-  rfl
-
-private theorem lr2z_datumRoot_congr {k E V : Type} [Field k] [Field E] [Algebra k E]
-    [AddCommGroup V] [Module k V] [Module.Finite k V]
-    {ι ι' : E →ₗ[k] V} {π π' : V →ₗ[k] E}
-    (h : ∀ t, π (ι t) = 0) (h' : ∀ t, π' (ι' t) = 0) (hι : ι = ι') (hπ : π = π') :
-    datumRoot ι π h = datumRoot ι' π' h' := by
-  cases hι
-  cases hπ
-  unfold datumRoot
-  apply congrArg Subgroup.closure
-  ext g
-  constructor
-  · rintro ⟨t, ht⟩
-    exact ⟨t, by rw [← lr2z_datumElt_proof_irrel ι π h h' t]; exact ht⟩
-  · rintro ⟨t, ht⟩
-    exact ⟨t, by rw [lr2z_datumElt_proof_irrel ι π h h' t]; exact ht⟩
+  rw [← hycongr, hk, congr_conj_eq]
 
 private theorem lr2z_rootSL_congr {k X : Type} [Field k] [AddCommGroup X] [Module k X]
     [Module.Finite k X] (ex : X ≃ₗ[k] k) :
@@ -361,45 +341,6 @@ theorem ggRootNormInnerZ_specialLinear {m g : ℕ}
   rw [hsub, ← hgoal]
   exact hI'
 
-private theorem lr2h1_eq_one_of_forall_mul_inv_mem_center {S : Type*} [Group S]
-    [Group.IsPerfect S] {τ : MulAut S} (h : ∀ s : S, s⁻¹ * τ s ∈ Subgroup.center S) :
-    τ = 1 := by
-  let z : S →* S :=
-    { toFun := fun s => s⁻¹ * τ s
-      map_one' := by simp
-      map_mul' := fun s t => by
-        have ht := Subgroup.mem_center_iff.mp (h s)
-        calc (s * t)⁻¹ * τ (s * t) = t⁻¹ * (s⁻¹ * τ s) * τ t := by
-              rw [map_mul]
-              group
-          _ = s⁻¹ * τ s * (t⁻¹ * τ t) := by
-              rw [ht t⁻¹]
-              group }
-  have hzc : ∀ s, z s ∈ Subgroup.center S := h
-  have hcomm : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ ≤ z.ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    have hab := Subgroup.mem_center_iff.mp (hzc a) (z b)
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact hab.symm
-  have htop : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ = ⊤ := Group.IsPerfect.commutator_eq_top
-  rw [htop] at hcomm
-  refine MulEquiv.ext fun s => ?_
-  have hs : z s = 1 := hcomm (Subgroup.mem_top s)
-  change s⁻¹ * τ s = 1 at hs
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.mp hs).symm
-
-private theorem lr2h1_eq_of_mul_inv_mem_center {S : Type*} [Group S] [Group.IsPerfect S]
-    {τ σ : MulAut S} (h : ∀ s : S, (τ s)⁻¹ * σ s ∈ Subgroup.center S) : τ = σ := by
-  have hω : σ * τ⁻¹ = 1 := by
-    apply lr2h1_eq_one_of_forall_mul_inv_mem_center
-    intro u
-    have := h (τ⁻¹ u)
-    simpa using this
-  exact (mul_inv_eq_one.mp hω).symm
-
 private theorem lr2h1_map_eq_self_of_le_center_cyclic {K : Type*} [Group K] [Finite K]
     [IsCyclic (Subgroup.center K)] (ŷ : MulAut K) {N : Subgroup K}
     (hN : N ≤ Subgroup.center K) : N.map ŷ.toMonoidHom = N := by
@@ -437,7 +378,7 @@ private noncomputable def lr2h1_centralQuotEquiv {H H' : Type*} [Group H] [Group
       QuotientGroup.ker_mk']
   have hker : χ.ker = Subgroup.center H := by
     rw [hkerχ]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.comap_center_of_surjective
+    exact u3main_comap_center_of_surjective
       hH ψ hψ hk
   (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective χ hχ)
@@ -470,10 +411,10 @@ theorem exists_lift_mulAut_specialLinear {m g : ℕ} (hm : 2 ≤ m) (_hg : 1 ≤
     exact hker
   have hm3 : 3 ≤ m + 1 := by omega
   have hperf : Group.IsPerfect K :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hm3
+    ClassicalModels.specialLinear_isPerfect_of_three_le hm3
   have hQperf : Group.IsPerfect Q := hperf.ofSurjective hq
   have : IsCyclic (Subgroup.center K) :=
-    CFSG.LieType.Steinberg.isCyclic_center_specialLinearGroup (m + 1) (GaloisField 2 g)
+    isCyclic_center_SL (m + 1) (GaloisField 2 g)
   have hcomm : commutator K = ⊤ := hperf.commutator_eq_top
   let e0 : K ⧸ Subgroup.center K ≃* Q ⧸ Subgroup.center Q :=
     lr2h1_centralQuotEquiv hcomm q hq hkerq
@@ -589,41 +530,11 @@ theorem exists_lift_mulAut_specialLinear {m g : ℕ} (hm : 2 ≤ m) (_hg : 1 ≤
       exact (hybar_mk x).symm.trans (hmod x)
     rw [QuotientGroup.eq] at hx
     simpa using hx
-  have hy : y = ŷ' := lr2h1_eq_of_mul_inv_mem_center hcenter
+  have hy : y = ŷ' := eq_of_forall_inv_mul_mem_center hcenter
   refine ⟨ŷ, fun s => ?_⟩
   have hs : y (q s) = ŷ' (q s) := congrArg (fun f : MulAut Q => f (q s)) hy
   change y (q s) = q (ŷ s)
   rw [hs, hŷ'_mk s]
-
-private theorem lr2h2_eq_one_of_forall_mul_inv_mem_center {S : Type*} [Group S]
-    [Group.IsPerfect S] {τ : MulAut S} (h : ∀ s : S, τ s * s⁻¹ ∈ Subgroup.center S) :
-    τ = 1 := by
-  let z : S →* S :=
-    { toFun := fun s => τ s * s⁻¹
-      map_one' := by simp
-      map_mul' := fun s t => by
-        have ht : (τ t * t⁻¹) * s⁻¹ = s⁻¹ * (τ t * t⁻¹) :=
-          ((Subgroup.mem_center_iff.mp (h t)) s⁻¹).symm
-        calc τ (s * t) * (s * t)⁻¹
-            = τ s * (τ t * t⁻¹) * s⁻¹ := by rw [map_mul]; group
-          _ = τ s * ((τ t * t⁻¹) * s⁻¹) := by group
-          _ = τ s * (s⁻¹ * (τ t * t⁻¹)) := by rw [ht]
-          _ = (τ s * s⁻¹) * (τ t * t⁻¹) := by group }
-  have hzc : ∀ s, z s ∈ Subgroup.center S := h
-  have hcomm : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ ≤ z.ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    have hab := (Subgroup.mem_center_iff.mp (hzc a)) (z b)
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact hab.symm
-  have htop : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ = ⊤ := Group.IsPerfect.commutator_eq_top
-  rw [htop] at hcomm
-  refine MulEquiv.ext fun s => ?_
-  have hs : z s = 1 := hcomm (Subgroup.mem_top s)
-  change τ s * s⁻¹ = 1 at hs
-  rw [MulAut.one_apply]
-  exact eq_of_mul_inv_eq_one hs
 
 theorem lift_mulAut_unique_specialLinear {m g : ℕ} (hm : 2 ≤ m) (_hg : 1 ≤ g)
     {X : Type} [Group X] [Finite X]
@@ -632,7 +543,7 @@ theorem lift_mulAut_unique_specialLinear {m g : ℕ} (hm : 2 ≤ m) (_hg : 1 ≤
     {y₁ y₂ : MulAut (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 g))}
     (h : ∀ s, φ.rangeRestrict (y₁ s) = φ.rangeRestrict (y₂ s)) : y₁ = y₂ := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 g)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   let δ : MulAut (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 g)) := y₁ * y₂⁻¹
   have hδ : δ = 1 := by
     refine lr2h2_eq_one_of_forall_mul_inv_mem_center fun s => ?_
@@ -679,40 +590,6 @@ theorem normalizer_pCore_map_specialLinear {m g : ℕ}
   have hP := map_pCoreOf_eq_of_odd_central_ker hker' hodd' hM
   rw [hN] at hP
   exact ⟨hN.symm, hP.symm⟩
-
-private theorem lr2h2_eq_one_of_mem_inf_of_isPGroup_two_of_odd_card {G : Type*} [Group G]
-    {K R : Subgroup G} (hKodd : Odd (Nat.card K)) (hR : IsPGroup 2 R)
-    {x : G} (hxR : x ∈ R) (hxK : x ∈ K) : x = 1 := by
-  obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp hR) ⟨x, hxR⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf x ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hxK
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (hKodd.coprime_two_left.pow_left k) hk hdvd)
-
-private theorem lr2h2_le_of_isPGroup_le_sup_of_odd_central {G : Type*} [Group G]
-    {K R S : Subgroup G} [K.Normal] (hKc : K ≤ Subgroup.center G) (hKodd : Odd (Nat.card K))
-    (hR : IsPGroup 2 R) (hS : IsPGroup 2 S) (hSR : S ≤ R ⊔ K) : S ≤ R := by
-  intro g hgS
-  obtain ⟨j, hj⟩ := hS ⟨g, hgS⟩
-  have hgj : g ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  obtain ⟨r, hrR, z, hzK, hrz⟩ := (Subgroup.mem_sup_of_normal_right (s := R) (t := K)).mp (hSR hgS)
-  have hcomm : Commute r z := Subgroup.mem_center_iff.mp (hKc hzK) r
-  have hpow : (r * z) ^ 2 ^ j = r ^ 2 ^ j * z ^ 2 ^ j := hcomm.mul_pow _
-  have hrp : r ^ 2 ^ j * z ^ 2 ^ j = 1 := by rw [← hpow, hrz, hgj]
-  have hzpowR : z ^ 2 ^ j ∈ R := by
-    have hz : z ^ 2 ^ j = (r ^ 2 ^ j)⁻¹ := eq_inv_of_mul_eq_one_right hrp
-    rw [hz]
-    exact R.inv_mem (R.pow_mem hrR _)
-  have hzpowK : z ^ 2 ^ j ∈ K := K.pow_mem hzK _
-  have hzpow1 : z ^ 2 ^ j = 1 :=
-    lr2h2_eq_one_of_mem_inf_of_isPGroup_two_of_odd_card hKodd hR hzpowR hzpowK
-  have hz1 : z = 1 := by
-    have hdvd1 : orderOf z ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hzpow1
-    have hdvd2 : orderOf z ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hzK
-    exact orderOf_eq_one_iff.mp
-      (Nat.eq_one_of_dvd_coprimes (hKodd.coprime_two_left.pow_left j) hdvd1 hdvd2)
-  rw [← hrz, hz1, mul_one]
-  exact hrR
 
 theorem lift_map_eq_of_map_eq_specialLinear {m g : ℕ}
     {X : Type} [Group X] [Finite X]

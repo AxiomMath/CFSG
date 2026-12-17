@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3AMLY3Gen
 public import CFSG.ClassicalInvolution.Q3.Q3AMLYShape
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuTab
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundPSU3
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -161,8 +162,8 @@ theorem layer_isSimple_of_m11 {Ω : Set (Subgroup G)} {K : Subgroup G} {z : G}
   have hinj : Function.Injective (castHom hc (D.hom 0)) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact (castHom_ker_le_center hc (D.hom 0) (D.ker_le_center 0)).trans
-      (Q3.center_m11_eq_bot Q3.m11Facts).le
-  have : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := Q3.m11Facts.1
+      (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
+  have : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := MilestoneAssembly.m11Facts.1
   exact (MulEquiv.ofBijective _ ⟨hinj, hsurj⟩).symm.isSimpleGroup
 
 theorem thinY_of_top [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : Subgroup G}

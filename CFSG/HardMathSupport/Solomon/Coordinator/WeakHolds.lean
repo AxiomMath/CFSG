@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.WeakModel
 public import CFSG.HardMathSupport.Solomon.Coordinator.U38Main
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LpEpsMain
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.HardMathSupport.Timmesfeld.Coordinator
-
-theorem w3_pp_eq_eight {p e : ℕ} (hp : p.Prime) (he : p ^ e = 8) : p = 2 ∧ e = 3 := by
-  have he0 : e ≠ 0 := by
-    rintro rfl
-    norm_num at he
-  have hp2 : p = 2 := by
-    have hd : p ∣ 2 ^ 3 := by
-      rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← he]
-      exact dvd_pow_self p he0
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
-  subst hp2
-  refine ⟨rfl, Nat.pow_right_injective le_rfl ?_⟩
-  change 2 ^ e = 2 ^ 3
-  rw [he]
 
 theorem u38_isLocallyBalancedAbs' {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
     (hp : p = 2) (hf : f = 3) : IsLocallyBalancedAbs 3 2 (primeFormP h (idGram K 3)) := by
@@ -68,7 +55,7 @@ theorem weakLThreeEpsThree_holds : WeakLThreeEpsThree := by
       rw [← TauCeti.PrimePower.card_def]
       exact Nat.dvd_of_mod_eq_zero hQ
     by_cases h8 : Q.p ^ Q.exponent = 8
-    · obtain ⟨hp2, he3⟩ := w3_pp_eq_eight Q.prime_p h8
+    · obtain ⟨hp2, he3⟩ := prime_pow_eq_eight Q.prime_p h8
       exact isWeaklyLocallyBalancedAbs_of_mulEquiv e'
         (i1910_weakAbs_of_abs (u38_isLocallyBalancedAbs' h hp2 he3))
     · exact isWeaklyLocallyBalancedAbs_of_mulEquiv e'
@@ -104,7 +91,7 @@ theorem u3EightTwoBalanceThree_holds : U3EightTwoBalanceThree := by
   subst hd
   obtain ⟨K, _, h, -, ⟨e'⟩⟩ := unitary_catalogue_model 2 Q hv e
   have h8 : Q.p ^ Q.exponent = 8 := by rw [← TauCeti.PrimePower.card_def]; exact hQ8
-  obtain ⟨hp2, he3⟩ := w3_pp_eq_eight Q.prime_p h8
+  obtain ⟨hp2, he3⟩ := prime_pow_eq_eight Q.prime_p h8
   exact IsLocallyBalancedAbs.of_mulEquiv e' (u38_isLocallyBalancedAbs' h hp2 he3)
 
 end CFSG.HardMathSupport.Solomon.Coordinator

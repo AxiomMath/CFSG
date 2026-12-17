@@ -112,20 +112,6 @@ theorem s16_Mod_commSub_zpowers_map {W W' : Type} [CommGroup W] [CommGroup W'] (
     exact ⟨t' ^ k, Subgroup.zpow_mem_zpowers t' k, π w, Subgroup.mem_top _,
       by simp only [map_mul, map_inv, hpow]⟩
 
-private lemma s16_Mod_stabSub_map {W : Type} [CommGroup W] (e t : MulAut W)
-    (U : Subgroup W) :
-    t ∈ stabSub (U.map e.toMonoidHom) ↔ (e⁻¹ * t * e) ∈ stabSub U := by
-  rw [mem_stabSub, mem_stabSub]
-  constructor
-  · intro h u
-    have h1 := h (e u)
-    rw [Subgroup.mem_map_equiv] at h1
-    simpa [MulAut.mul_apply, MulAut.coe_inv] using h1
-  · intro h v
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-    have h1 := h (e.symm v)
-    simpa [MulAut.mul_apply, MulAut.coe_inv] using h1
-
 private lemma s16_Mod_commSub_map {W : Type} [CommGroup W] (e t : MulAut W)
     (U : Subgroup W) :
     commSub (U.map e.toMonoidHom) (Subgroup.zpowers t) =
@@ -197,7 +183,7 @@ theorem s16_Mod_transvection_summand {W : Type} [CommGroup W] [Finite W]
       intro u hu
       rw [Subgroup.mem_inf, ker_commHom] at hu
       obtain ⟨huX, hufix⟩ := hu
-      have htu : t u = u := mem_fixV_zpowers_iff.mp hufix
+      have htu : t u = u := Quasithin.mem_fixV_zpowers_iff_apply.mp hufix
       have huY : u ∈ Y := by
         rw [hYdef]
         exact Subgroup.mem_map.mpr ⟨u, huX, by simpa using htu⟩

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aNormalizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Rank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Sub
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -29,7 +34,7 @@ variable {F : Type} [Field F] {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
 
 theorem eq_one_of_commutes_sq_one (ρ : Representation (ZMod 2) SL(3, F) U) (hirr : ρ.IsIrreducible)
     (a : U ≃ₗ[ZMod 2] U) (hcomm : ∀ x u, a (ρ x u) = ρ x (a u)) (hsq : a * a = 1) : a = 1 := by
-  have hnt : Nontrivial U := ((isIrreducible_iff ρ).mp hirr).1
+  have hnt : Nontrivial U := ((SL2Modules.isIrreducible_iff ρ).mp hirr).1
   let c : U →ₗ[ZMod 2] U := a.toLinearMap - 1
   let cI : Representation.IntertwiningMap ρ ρ :=
     { toLinearMap := c
@@ -41,9 +46,9 @@ theorem eq_one_of_commutes_sq_one (ρ : Representation (ZMod 2) SL(3, F) U) (hir
     have h1 : a (a u) = u := by
       have := LinearEquiv.congr_fun hsq u
       simpa using this
-    simp only [c, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, h1]
-    have h2 := add_self_eq_zero_of_zmod_two u
-    have h3 := add_self_eq_zero_of_zmod_two (a u)
+    simp only [c, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub, h1]
+    have h2 := f2_add_self u
+    have h3 := f2_add_self (a u)
     calc u - a u - (a u - u) = (u + u) - (a u + a u) := by abel
       _ = 0 := by rw [h2, h3, sub_zero]
   rcases hirr.bijective_or_eq_zero cI with hb | h0
@@ -131,18 +136,6 @@ theorem finrank_range_add_finrank_fixOf_le {U : Type*} [AddCommGroup U] [Module 
   have h2 := Submodule.finrank_mono hle
   omega
 
-omit [Fintype F] in
-theorem descendAut_conj (t : SL(3, F)) :
-    descendAut 3 F (MulAut.conj t) = MulAut.conj (proj 3 F t) := by
-  ext q
-  obtain ⟨x, rfl⟩ := proj_surjective 3 F q
-  rw [descendAut_proj, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
-theorem pow_eq_self_of_sq {G : Type*} [Group G] {p : G} (hp : p * p = 1) {k : ℕ} (hk : Odd k) :
-    p ^ k = p := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [pow_succ, pow_mul, sq, hp, one_pow, one_mul]
-
 theorem self_dual_full_normalizer_no_offender (h6 : SelfDualInvolutionRank) {f : ℕ} (hf : 2 ≤ f)
     {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 2 ^ f)
     {U : Type} [AddCommGroup U] [Module (ZMod 2) U] [Finite U]
@@ -168,7 +161,7 @@ theorem self_dual_full_normalizer_no_offender (h6 : SelfDualInvolutionRank) {f :
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((inferInstance : IsMulCommutative A).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hAcard : Nat.card A = 2 ^ Module.finrank (ZMod 2) (Additive A) := by
-    have h1 := natCard_eq_two_pow_finrank (Additive A)
+    have h1 := Quasithin.H.SL3Rep.natCard_eq_two_pow (Additive A)
     rwa [Nat.card_congr (Additive.toMul : Additive A ≃ A)] at h1
   set m := Module.finrank (ZMod 2) (Additive A) with hm
   let Φ : A →* MulAut (projectiveSL 3 F) := normalizerHom ρ hker A hA
@@ -259,10 +252,10 @@ theorem self_dual_full_normalizer_no_offender (h6 : SelfDualInvolutionRank) {f :
         simpa using h3
       have hproj : proj 3 F (y ^ k) = proj 3 F y := by
         rw [map_pow]
-        exact pow_eq_self_of_sq hpp hkodd
+        exact pow_odd_of_mul_self_eq_one hpp hkodd
       have ht1 : y ^ k ≠ 1 := fun h => hp1 (by rw [← hproj, h, map_one])
       have hdesc : descendAut 3 F (MulAut.conj (y ^ k)) = Φ a := by
-        rw [descendAut_conj, hproj, hp]
+        rw [HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320.descend_conj, hproj, hp]
       have hb := intertwines_psi ρ (Φ a) (MulAut.conj (y ^ k)) hdesc (a : U ≃ₗ[ZMod 2] U)
         (hΦind a)
       set t := y ^ k with ht
@@ -306,9 +299,9 @@ theorem self_dual_full_normalizer_no_offender (h6 : SelfDualInvolutionRank) {f :
   obtain ⟨a, haA, ha⟩ := hkey
   have hfix := finrank_range_add_finrank_fixOf_le (A := A) haA
   have hcard1 : Nat.card {u : U // ∀ a ∈ A, a u = u} = 2 ^ Module.finrank (ZMod 2) (fixOf A) := by
-    rw [← natCard_eq_two_pow_finrank]
+    rw [← Quasithin.H.SL3Rep.natCard_eq_two_pow]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun u => mem_fixOf.symm)
-  rw [hAcard, hcard1, natCard_eq_two_pow_finrank U, ← pow_add]
+  rw [hAcard, hcard1, Quasithin.H.SL3Rep.natCard_eq_two_pow U, ← pow_add]
   exact Nat.pow_lt_pow_right (by norm_num) (by omega)
 
 end Main

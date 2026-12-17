@@ -5,6 +5,7 @@ public import CFSG.LieType.SpecialLinear.ExteriorModel.AdjointHeart
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.QuadraticDescent
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.AdjointHeartUnitary
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.EndFieldModel
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -71,10 +72,10 @@ theorem card_le_of_slModelRep_adjoint (hm : 2 ≤ m) (ε : Fin f → Finset (Fin
         (y : GL (Fin (m + 1)) F) * (x : GL (Fin (m + 1)) F)
       rw [← hxa, ← hxb]
       have hcomm : a * b = b * a := by
-        have ha' : a⁻¹ = a := inv_eq_of_mul_self_eq_one (hP a ha)
-        have hb' : b⁻¹ = b := inv_eq_of_mul_self_eq_one (hP b hb)
+        have ha' : a⁻¹ = a := inv_eq_of_sq (hP a ha)
+        have hb' : b⁻¹ = b := inv_eq_of_sq (hP b hb)
         have hab : (a * b)⁻¹ = a * b :=
-          inv_eq_of_mul_self_eq_one (hP (a * b) (P.mul_mem ha hb))
+          inv_eq_of_sq (hP (a * b) (P.mul_mem ha hb))
         calc a * b = (a * b)⁻¹ := hab.symm
           _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
           _ = b * a := by rw [ha', hb']

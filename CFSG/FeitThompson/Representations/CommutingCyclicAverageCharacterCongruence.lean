@@ -171,15 +171,10 @@ theorem exists_int_inv_card_mul_sum_of_mem_span_Irr {C : Type*} [Group C] [Finty
       push_cast
       ring
 
-theorem cfInner_principalClassFun_right {C : Type*} [Fintype C] (Θ : C → ℂ) :
-    cfInner Θ (1 : C → ℂ) = (Nat.card C : ℂ)⁻¹ * ∑ y : C, Θ y := by
-  rw [cfInner_def]
-  simp
-
 theorem exists_int_cfInner_one_of_mem_span_Irr {C : Type*} [Group C] [Fintype C]
     {Θ : C → ℂ} (hΘ : Θ ∈ Submodule.span ℤ (Irr C)) :
     ∃ m : ℤ, cfInner Θ (1 : C → ℂ) = (m : ℂ) := by
-  rw [cfInner_principalClassFun_right]
+  rw [cfInner_one_right]
   exact exists_int_inv_card_mul_sum_of_mem_span_Irr hΘ
 
 theorem prime_dvd_sub_of_forall_apply_eq [Finite G] {p : ℕ} (hp : p.Prime) {x g : G}

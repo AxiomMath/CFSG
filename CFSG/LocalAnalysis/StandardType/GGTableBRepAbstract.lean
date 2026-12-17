@@ -3,22 +3,11 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWFrobAux
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem mulAut_mul_conj_mul_inv {R : Type} [Group R] (f : MulAut R) (g : R) :
-    f * MulAut.conj g * f⁻¹ = MulAut.conj (f g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply]
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-private theorem mulAut_conj_mul {R : Type} [Group R] (t : MulAut R) (y : R) :
-    t * MulAut.conj y = MulAut.conj (t y) * t := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply]
-  rw [map_mul, map_mul, map_inv]
 
 theorem ggTableB_representative_of_conj_fixed {R : Type} [Group R] {I : Set (MulAut R)}
     (hinn : ∀ ρ : R, MulAut.conj ρ ∈ I) (f : MulAut R) (S : Set (MulAut R)) (c : MulAut R)
@@ -33,7 +22,7 @@ theorem ggTableB_representative_of_conj_fixed {R : Type} [Group R] {I : Set (Mul
       rw [hc_inv]
       rw [show MulAut.conj g⁻¹ * f * MulAut.conj g * f⁻¹
             = MulAut.conj g⁻¹ * (f * MulAut.conj g * f⁻¹) by group]
-      rw [mulAut_mul_conj_mul_inv]
+      rw [mul_conj_mul_inv]
       rw [← map_mul]
     rw [hmem]
     exact hinn (g⁻¹ * f g)
@@ -78,7 +67,7 @@ theorem ggTableB_absorption_of_conj_diag {R : Type} [Group R] {I : Set (MulAut R
       rw [hc_inv]
       rw [show MulAut.conj g * t * MulAut.conj g⁻¹
             = MulAut.conj g * (t * MulAut.conj g⁻¹) by group]
-      rw [mulAut_conj_mul]
+      rw [mulAut_mul_conj_eq]
       group
     rw [hkey]
     group

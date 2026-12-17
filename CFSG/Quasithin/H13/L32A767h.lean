@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A767d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,7 +19,7 @@ theorem pCoreOf_hz_le_dK : pCoreOf 2 (hz T V) ≤ dK T V := by
   have hle : kz T V ⊓ pCoreOf 2 (hz T V) ≤ pCoreOf 2 (kz T V) := by
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun x hx => ?_)
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
-    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
+    exact mem_normalizer_inf_of (Subgroup.le_normalizer hx)
       (le_normalizer_pCoreOf 2 _ (oTwoUpper_le _ hx))
   refine hle (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
   · rw [show q * k * q⁻¹ * k⁻¹ = (q * k * q⁻¹) * k⁻¹ by group]
@@ -55,8 +56,8 @@ theorem isSylowTwoOf_R1_dK (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : T
     ⟨hQR (inf_dK_le h hMod h63 ⟨hTH hx.1, hx.2⟩), hx.2⟩
   have hRD : R ⊓ D = T ⊓ D := le_antisymm (inf_le_inf hRT le_rfl) hDT
   refine ⟨le_sup_right, pCoreOf_isPGroup 2 _, ?_⟩
-  have e1 := L32NSet14.card_sup_mul_card_inf (hRT.trans hTD)
-  have e2 := L32NSet14.card_sup_mul_card_inf hTD
+  have e1 := TJ1.card_sup_mul_card_inf (hRT.trans hTD)
+  have e2 := TJ1.card_sup_mul_card_inf hTD
   have i1 := Subgroup.relIndex_mul_card R (R ⊔ D)
   have i2 := Subgroup.relIndex_mul_card T (T ⊔ D)
   rw [inf_eq_left.mpr le_sup_left] at i1 i2

@@ -50,13 +50,6 @@ theorem apply_mulVec_of_mem_isometryCore {ι : Type} [Fintype ι] [DecidableEq �
     rwa [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
       Matrix.one_mulVec, eq_comm] at this
 
-theorem statedOmega_le_isometryCore {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (Q₀ : (ι → K) → K) : StatedOmega Q₀ ≤ CFSG.MatrixModel.isometryCore Q₀ :=
-  open Matrix in
-  Subgroup.commutator_le.mpr fun _g₁ h₁ _g₂ h₂ => Subgroup.mul_mem _
-    (Subgroup.mul_mem _ (Subgroup.mul_mem _ h₁ h₂) (Subgroup.inv_mem _ h₁))
-    (Subgroup.inv_mem _ h₂)
-
 theorem uniqueElemSylow_statedOmega_of_isometryCore {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Finite K] {Q₀ : (ι → K) → K} {p k : ℕ} [Fact p.Prime] (hp : ¬ p ∣ 2)
     (hsq : ∀ g : GL ι K, (∀ v, Q₀ (Matrix.mulVec (g : Matrix ι ι K) v) = Q₀ v) →
@@ -66,7 +59,7 @@ theorem uniqueElemSylow_statedOmega_of_isometryCore {ι : Type} [Fintype ι] [De
   open Matrix in
   refine (UniqueElemSylow.subgroup_of_pow_mem
     ((StatedOmega Q₀).subgroupOf (CFSG.MatrixModel.isometryCore Q₀)) hp (fun g => ?_)
-    h).of_mulEquiv (Subgroup.subgroupOfEquivOfLe (statedOmega_le_isometryCore Q₀))
+    h).of_mulEquiv (Subgroup.subgroupOfEquivOfLe (LocalAnalysis.RankFourTheoremC.crossExcCl_statedOmega_le Q₀))
   rw [Subgroup.mem_subgroupOf, Subgroup.coe_pow]
   exact hsq g.1 (apply_mulVec_of_mem_isometryCore g.2)
 
@@ -75,7 +68,7 @@ theorem sq_eq_one_of_scalar_mem_statedOmega {ι : Type} [Fintype ι] [DecidableE
     {w : ι → K} (hw : Q₀ w ≠ 0) {c : Kˣ}
     (hc : Matrix.GeneralLinearGroup.scalar ι c ∈ StatedOmega Q₀) : c ^ 2 = 1 := by
   open Matrix in
-  have h1 := apply_mulVec_of_mem_isometryCore (statedOmega_le_isometryCore Q₀ hc) w
+  have h1 := apply_mulVec_of_mem_isometryCore (LocalAnalysis.RankFourTheoremC.crossExcCl_statedOmega_le Q₀ hc) w
   have h2 : ((GeneralLinearGroup.scalar ι c : GL ι K) : Matrix ι ι K) *ᵥ w = (c : K) • w := by
     rw [GeneralLinearGroup.coe_scalar]
     ext i

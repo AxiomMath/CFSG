@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofL3Type
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofRee
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -35,15 +36,6 @@ theorem five_dvd_card_thetaQuot {G : Type} [Group G] [Finite G] {X K : Subgroup 
     exact Subgroup.card_subgroup_dvd_card
       ((QuotientGroup.mk' (aschbacherSolvableCore 3 X)).comp (K.subgroupOf X).subtype).range
   exact hK5.trans (h1 ▸ h2)
-
-theorem odd_of_three_dvd_two_pow_add_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ho
-  · exfalso
-    have : (2 ^ (k + k) + 1) % 3 = 2 := by
-      rw [← two_mul, pow_mul]
-      norm_num [Nat.add_mod, Nat.pow_mod]
-    omega
-  · exact ho
 
 theorem not_five_dvd_card_unitary_three {n : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 n K)
     (h3 : 3 ∣ 2 ^ n + 1) :

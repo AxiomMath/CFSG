@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.FTL.Fit
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,7 +48,7 @@ theorem fourCaseOne_of_inputs (hS : SchreierFor InCatalog) (h112 : InSec11Two)
   set E := inSubgroup perfectResidual (L ⊓ centralizer ({f} : Set G)) with hE
   have hEp : Group.IsPerfect ↥E := EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hEcomm : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.mp hEp
-  have hEL : E ≤ L := (inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hEL : E ≤ L := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hLF : L ∈ thetaComponentFamily p A :=
     mem_thetaComponentFamily_iff.mpr ⟨c, hcA, sit.c_ne_one, sit.L_mem.2⟩
   have hAL : A ≤ normalizer (L : Set G) :=
@@ -55,7 +58,7 @@ theorem fourCaseOne_of_inputs (hS : SchreierFor InCatalog) (h112 : InSec11Two)
   have hAE : A ≤ normalizer (E : Set G) := fun x hx =>
     SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
       (L ⊓ centralizer ({f} : Set G))
-      (FourSeed.mem_normalizer_inf' (hAL hx) (Subgroup.le_normalizer (hAf hx)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAL hx) (Subgroup.le_normalizer (hAf hx)))
   have hdp : d ^ p = 1 := sit.pow_eq_one hdA
   have hordd : orderOf d = p := orderOf_eq_prime hdp sit.d_ne_one
   have hdE : d ∈ E :=
@@ -103,7 +106,7 @@ theorem fourCaseOne_of_inputs (hS : SchreierFor InCatalog) (h112 : InSec11Two)
       (Subgroup.commutator_mono le_rfl ((zpowers_le.mpr hdE).trans hEK)).trans hR₀move
     have hU2 : IsPGroup 2 U := hR₀2.to_le hURle
     have hAU : A ≤ normalizer (U : Set G) := fun x hx =>
-      FourSeed.mem_normalizer_commutator (hAR hx) (hAd hx)
+      mem_normalizer_commutator' (hAR hx) (hAd hx)
     have hUA0 : ⁅U, A⁆ = ⊥ :=
       FourSeed.commutator_centralized_of_le_theta sit.setup hfA hf1 hK₀ hUΘ hU2 hAU
     have hUd : ⁅U, zpowers d⁆ = ⊥ :=
@@ -158,7 +161,7 @@ theorem fourCaseOne_of_inputs (hS : SchreierFor InCatalog) (h112 : InSec11Two)
     congr 1
     omega
   have hAZ : A ≤ normalizer (⁅R₀, E⁆ : Subgroup G) := fun x hx =>
-    FourSeed.mem_normalizer_commutator (hAR hx) (hAE hx)
+    mem_normalizer_commutator' (hAR hx) (hAE hx)
   have hEZ : E ≤ normalizer (⁅R₀, E⁆ : Subgroup G) := Subgroup.normalizer_commutator_ge_right R₀ E
   set Z : Subgroup G := ⁅R₀, E⁆ with hZ
   have hZΘ : Z ≤ Θ := (Subgroup.commutator_mono le_rfl hEK).trans hR₀move
@@ -169,7 +172,7 @@ theorem fourCaseOne_of_inputs (hS : SchreierFor InCatalog) (h112 : InSec11Two)
   have hpZ : ¬ p ∣ Nat.card ↥Z := fun h => hΘp (h.trans (Subgroup.card_dvd_of_le hZΘ))
   have hO2 : inSubgroup (pCore 2) Z = ⊥ := by
     by_contra hne
-    have hT2 : IsPGroup 2 (inSubgroup (pCore 2) Z) := SteinbergBY.isPGroup_inSubgroup_pCore 2 Z
+    have hT2 : IsPGroup 2 (inSubgroup (pCore 2) Z) := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 Z
     have hAT : A ≤ normalizer (inSubgroup (pCore 2) Z : Set G) := fun x hx =>
       SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 Z (hAZ hx)
     have hET : E ≤ normalizer (inSubgroup (pCore 2) Z : Set G) := fun x hx =>
@@ -183,7 +186,7 @@ theorem fourCaseOne_of_inputs (hS : SchreierFor InCatalog) (h112 : InSec11Two)
     have hs2 : s ≠ 2 := by
       rintro rfl
       exact hMne hO2
-    have hMq : IsPGroup s (inSubgroup (pCore s) Z) := SteinbergBY.isPGroup_inSubgroup_pCore s Z
+    have hMq : IsPGroup s (inSubgroup (pCore s) Z) := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore s Z
     have hsp : s ≠ p := by
       rintro rfl
       have : Fact s.Prime := ⟨hs⟩

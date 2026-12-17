@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.Arr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.CertCheck
-public import Certificates.Certificate450210
+import CFSG.Certificates.Kernel.RouteP.M24DefMath
+import Certificates.Kernel.RouteP.M24Def.Glue
+import CFSG.Shared.Certificates.Data.RouteP.M24Defect
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
 
 open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu CFSG.Sporadic.Bridge
   CFSG.Sporadic.Bridge.TwoGen Certificates.RouteP.M24Defect
-
-theorem W11_mul_self (w : W11) : w * w = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp [CharTwo.add_self_eq_zero]
 
 noncomputable def maskOf (w : W11) : ℕ := (toW_surj 11 w).choose
 
@@ -40,10 +37,6 @@ theorem toW_actM_matA {h : ↥AutPerm} {a : Array ℕ} (ha : HasArr (h : Equiv.P
 theorem bp_dualAct_matA (a : Array ℕ) (m w : ℕ) :
     bp (dualAct (matA a) m) w = bp m (actM (matA a) w) :=
   bp_dualAct (length_matOf 11 _) m w
-
-theorem actM_matA_eq (a : Array ℕ) {w : ℕ} (hw : w < 2 ^ 11) :
-    actM (matA a) w = act11 a w :=
-  actM_matOf (xorLin_act11 a) 11 w hw
 
 theorem forall₂_map_eq {α β γ : Type*} {R : α → β → Prop} {f : β → γ} {g : α → γ}
     (h : ∀ a b, R a b → f b = g a) {l : List α} {l' : List β} (hl : List.Forall₂ R l l') :
@@ -89,7 +82,7 @@ theorem sum_bp_contribs (tab : Array (List (ℕ × Bool))) (ψ : ℕ → ℕ) (h
   | [] => by simp [xorMasks, bp_zero_right]
   | e :: E => by
     simp only [List.map_cons, List.sum_cons, xorMasks, bp_xor_right]
-    rw [bp_dualAct_matA, actM_matA_eq _ (hψ _), sum_bp_contribs tab ψ hψ m E]
+    rw [bp_dualAct_matA, KC.M24Def.actM_matA _ (hψ _), sum_bp_contribs tab ψ hψ m E]
 
 section Soundness
 
@@ -160,13 +153,13 @@ theorem hsys_of_defectData (hrels : relsOK = true) (hL : treeLetters (treeTab ()
     rw [h1']
   have hl : bp (fpart (treeTab ()) p m) (defMask D i) =
       bp m (act11 (wordA (tword (treeTab ()) p)) (defMask D i)) := by
-    rw [fpart, bp_dualAct_matA, actM_matA_eq _ (defMask_lt D i)]
+    rw [fpart, bp_dualAct_matA, KC.M24Def.actM_matA _ (defMask_lt D i)]
   exact hl.trans (h2.trans (sum_bp_contribs (treeTab ()) (psiMask D) (psiMask_lt D) m _).symm)
 
 theorem exists_changeLifts (hq : D.q = qFun) (htr : D.tr = trFun) :
     ∃ z : ℕ → N, (∀ i, X.π (z i) = 1) ∧
       ∀ r ∈ relWords, X.eT (wordProd (fun i => z i * D.xt i) r) = X₀.eT (wordProd D.xt₀ r) := by
-  have hcheck : checkAll () = true := Certificates.certificate450210
+  have hcheck : checkAll () = true := CertificateChecks.KernelM24Def.checkAll_true
   obtain ⟨hrels, -, hL, -⟩ := checkAll_spec hcheck
   obtain ⟨z, hz⟩ := exists_lam_of_checkAll hcheck (defMask D) (psiMask D)
     (fun p i m _ _ _ hi _ => hsys_of_defectData D hrels hL hq htr p hi m)

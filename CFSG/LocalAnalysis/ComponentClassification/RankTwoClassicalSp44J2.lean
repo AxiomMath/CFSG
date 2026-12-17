@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSp44J2Tests
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSp44Defs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalJ2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,23 +28,10 @@ open scoped commutatorElement
     (∃ f ∈ centralizer (Λ : Set X₀), orderOf f = 3 ∧ f ∈ normalizer (V : Set X₀) ∧
       f ∉ centralizer (V : Set X₀))
 
-private theorem map_centralizer_singleton {X₀ X₁ : Type*} [Group X₀] [Group X₁] (e : X₀ ≃* X₁)
-    (x : X₀) :
-    (centralizer ({x} : Set X₀)).map e.toMonoidHom = centralizer ({e x} : Set X₁) := by
-  ext y
-  obtain ⟨y, rfl⟩ := e.surjective y
-  rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact h.map e.toMonoidHom
-  · intro h
-    simpa using h.map e.symm.toMonoidHom
-
 theorem SimpleIn.of_equiv {X₀ X₁ : Type*} [Group X₀] [Group X₁] (e : X₀ ≃* X₁) {x : X₀}
     (h : SimpleIn (e x)) : SimpleIn x := by
   obtain ⟨H, hH, hcard, hsimp⟩ := h
-  have hC := map_centralizer_singleton e x
+  have hC := map_centralizer_singleton_eq e x
   refine ⟨H.map e.symm.toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     have hy' := hH hy
@@ -58,7 +50,7 @@ theorem A4cd.of_equiv {X₀ X₁ : Type*} [Group X₀] [Group X₁] (e : X₀ �
       ⟨k, by rw [← map_pow, hk, map_one]⟩ (by simp [MulAut.congr_apply, hβz])
     apply (MulAut.congr e).injective
     rw [h1, map_one]
-  · rw [RankTwoClassical.centralizer_map_equiv e Λ] at hfΛ
+  · rw [centralizer_map_mulEquiv_toMonoidHom e Λ] at hfΛ
     obtain ⟨f₀, hf₀, rfl⟩ := hfΛ
     simpa using hf₀
   · rw [MulEquiv.orderOf_eq]
@@ -68,7 +60,7 @@ theorem A4cd.of_equiv {X₀ X₁ : Type*} [Group X₀] [Group X₁] (e : X₀ �
     simpa using hf₀
   · intro hmem
     apply hfV
-    rw [RankTwoClassical.centralizer_map_equiv e V]
+    rw [centralizer_map_mulEquiv_toMonoidHom e V]
     exact ⟨e.symm f, hmem, by simp⟩
 
 private theorem exists_mem_map_conj_eq {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -102,54 +94,6 @@ private theorem exists_mem_map_conj_eq {G : Type*} [Group G] [Finite G] {p : ℕ
     simp [mul_assoc]
   · exact ((card_map_of_injective (f := (MulAut.conj (c : G)).toMonoidHom)
       (MulAut.conj (c : G)).injective).trans hcard).le
-
-private theorem commutator_closure_le {G : Type*} [Group G] {S : Set G} {N : Subgroup G}
-    (hN : closure S ≤ normalizer (N : Set G)) (hc : ∀ s ∈ S, ∀ t ∈ S, ⁅s, t⁆ ∈ N) :
-    ⁅closure S, closure S⁆ ≤ N := by
-  have hconj : ∀ g ∈ closure S, ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (mem_normalizer_iff.mp (hN hg) n).mp hn
-  have h1 : ∀ s ∈ S, ∀ b ∈ closure S, ⁅s, b⁆ ∈ N := by
-    intro s hs b hb
-    induction hb using closure_induction with
-    | mem t ht => exact hc s hs t ht
-    | one => simp
-    | mul b₁ b₂ hb₁ _ ih₁ ih₂ =>
-      have e : ⁅s, b₁ * b₂⁆ = ⁅s, b₁⁆ * (b₁ * ⁅s, b₂⁆ * b₁⁻¹) := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact mul_mem ih₁ (hconj b₁ hb₁ _ ih₂)
-    | inv b hb' ih =>
-      have e : ⁅s, b⁻¹⁆ = b⁻¹ * ⁅s, b⁆⁻¹ * b⁻¹⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact hconj _ (inv_mem hb') _ (inv_mem ih)
-  rw [commutator_le]
-  intro a ha b hb
-  induction ha using closure_induction with
-  | mem s hs => exact h1 s hs b hb
-  | one => simp
-  | mul a₁ a₂ ha₁ _ ih₁ ih₂ =>
-    have e : ⁅a₁ * a₂, b⁆ = a₁ * ⁅a₂, b⁆ * a₁⁻¹ * ⁅a₁, b⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact mul_mem (hconj a₁ ha₁ _ ih₂) ih₁
-  | inv a ha' ih =>
-    have e : ⁅a⁻¹, b⁆ = a⁻¹ * ⁅a, b⁆⁻¹ * a⁻¹⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact hconj _ (inv_mem ha') _ (inv_mem ih)
-
-private theorem mem_of_pow_eq_one_of_coprime {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
-    {n : ℕ} (hn : Nat.Coprime n N.index) {g : G} (hg : g ^ n = 1) : g ∈ N := by
-  have h1 : orderOf (g : G ⧸ N) ∣ n :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hg, QuotientGroup.mk_one])
-  have h2 : orderOf (g : G ⧸ N) ∣ N.index := orderOf_dvd_natCard _
-  have h3 := (Nat.Coprime.coprime_dvd_left h1 hn).eq_one_of_dvd h2
-  rwa [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
 
 theorem j2A4Check_parts (hc : j2A4Check = true) : j2A4Elts = true ∧ j2A4Orb = true := by
   simpa only [j2A4Check, Bool.and_eq_true] using hc
@@ -433,7 +377,7 @@ theorem exists_conj_std
     omega
   obtain ⟨-, -, hHcard, -, h2H⟩ := stdH_facts hs hz hk
   have hV₁H : V.map (MulAut.conj u).toMonoidHom ≤ subOf j2StdH := fun v hv =>
-    h2H v (hV' hv) (two_of_mem (hV2.map _) hv)
+    h2H v (hV' hv) (exists_pow_two_pow_eq_one (hV2.map _) hv)
   have hV₁4 : Nat.card (V.map (MulAut.conj u).toMonoidHom) = 4 := by
     obtain ⟨n, hn⟩ := (hV2.map (MulAut.conj u).toMonoidHom).exists_card_eq
     have hdvd := card_dvd_of_le hV₁H
@@ -513,10 +457,10 @@ theorem exists_conj_std
       (commA_of_commute ht r1 hc1.symm))
   have hCRcomm : ⁅subOf j2A4CR, subOf j2A4CR⁆ ≤ subOf j2A4L := by
     rw [subOf_eq_closure_gElt j2A4CR hspecCR]
-    refine commutator_closure_le ?_ ?_
+    refine commutator_le_of_gens ?_ ?_
     · rw [closure_le]
       rintro _ ⟨k, hk, rfl⟩
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine mem_normalizer_of_forall fun v hv => ?_
       have hle : subOf j2A4L ≤ (subOf j2A4L).comap
           (MulAut.conj (gElt j2A4CR hspecCR k hk)).toMonoidHom := by
         refine subOf_le_of j2A4L hspecL fun l hl => ?_
@@ -655,7 +599,7 @@ theorem a4cd_std
     rw [hF1] at h2
     exact absurd h2 (by decide)
   ·
-    refine mem_normalizer_of_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     have hle : subOf j2A4RGens ≤ (subOf j2A4RGens).comap (MulAut.conj f₀).toMonoidHom := by
       refine subOf_le_of j2A4RGens hspecR fun i hi => ?_
       rw [mem_comap]
@@ -703,7 +647,7 @@ theorem j2A4Facts_of_check
     (hV2.map _) (by rw [card_map_of_injective (f := e.toMonoidHom) e.injective]; exact hV4)
     (by rw [card_map_of_injective (f := e.toMonoidHom) e.injective]; exact hΛ)
     (by rw [← map_commutator, hper])
-    (by rw [RankTwoClassical.centralizer_map_equiv e Λ]; exact map_mono hVΛ)
+    (by rw [centralizer_map_mulEquiv_toMonoidHom e Λ]; exact map_mono hVΛ)
   obtain ⟨hc', hd'⟩ := A4cd.of_equiv e hcd
   exact ⟨fun x hx hx5 => SimpleIn.of_equiv e (ha (e x) ⟨x, hx, rfl⟩
     (by rw [MulEquiv.orderOf_eq, hx5])), hc', hd'⟩

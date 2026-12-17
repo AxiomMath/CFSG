@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Three
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Irr
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerParab2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -74,7 +79,7 @@ theorem exists_irreducible_pair {S K₁ K₂ : Subgroup Γ} {t z₁ : Γ} (hL₁
       _ = a₃⁻¹ := by rw [hza₁, ha₃]; group
   obtain ⟨d, hdD, i, hdi⟩ := transitive_three hL₂ (z := ⟨z₂, hz₂K⟩) (Subtype.ext hz₂2)
     (fun h => hz₂1 (congrArg Subtype.val h)) (D := (S ⊓ K₂).subgroupOf K₂)
-    (isSylowTwoOf_subgroupOf_top' hD₂)
+    (isSylowTwoOf_subgroupOf_top'' hD₂)
     (fun d hd => Subtype.ext (hz₂c d (Subgroup.mem_subgroupOf.1 hd)))
     (a := ⟨a₂, ha₂K⟩) (a' := ⟨a₃, ha₃K⟩) (Subtype.ext (by simpa using ha₂3))
     (fun h => ha₂1 (congrArg Subtype.val h)) (Subtype.ext (by simpa using ha₃3))
@@ -112,7 +117,7 @@ theorem exists_irreducible_pair {S K₁ K₂ : Subgroup Γ} {t z₁ : Γ} (hL₁
     rw [hP₁, hmap, ht'a₁]
   have hP₂t' : P₂.map (MulAut.conj t').toMonoidHom = P₁ := by
     rw [hP₂, hmap, ht'a₂]
-    exact zpowers_eq_of_mem ha₁3 ha₁1 (by rw [← pow_mul, mul_comm, pow_mul, ha₁3, one_pow]) hai1
+    exact zpowers_eq_of_mem_zpowers_of_cube_eq_one ha₁3 ha₁1 (by rw [← pow_mul, mul_comm, pow_mul, ha₁3, one_pow]) hai1
       (Subgroup.pow_mem _ (Subgroup.mem_zpowers a₁) i)
   set Ā := P₁ ⊔ P₂ with hĀ
   have hcomm : ∀ x ∈ P₁, ∀ y ∈ P₂, x * y = y * x := fun x hx y hy => hc x (hP₁K hx) y (hP₂K hy)
@@ -131,15 +136,15 @@ theorem exists_irreducible_pair {S K₁ K₂ : Subgroup Γ} {t z₁ : Γ} (hL₁
     rw [← hc x (hP₁K hx) z₂ hz₂K]
     group
   have hz₁N : z₁ ∈ Subgroup.normalizer (Ā : Set Γ) := by
-    refine mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     rw [hĀ, Subgroup.map_sup, hP₁, hP₂, hmap, hmap, hza₁, Subgroup.zpowers_inv,
       hz₁y a₂ (Subgroup.mem_zpowers a₂)]
   have hz₂N : z₂ ∈ Subgroup.normalizer (Ā : Set Γ) := by
-    refine mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     rw [hĀ, Subgroup.map_sup, hP₁, hP₂, hmap, hmap, hza₂, Subgroup.zpowers_inv,
       hz₂x a₁ (Subgroup.mem_zpowers a₁)]
   have ht'N : t' ∈ Subgroup.normalizer (Ā : Set Γ) := by
-    refine mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     rw [hĀ, Subgroup.map_sup, hP₁t', hP₂t', sup_comm]
   set T₀ : Subgroup Γ := Subgroup.closure ({z₁, z₂, t'} : Set Γ) with hT₀
   have hT₀S : T₀ ≤ S := by
@@ -163,9 +168,9 @@ theorem exists_irreducible_pair {S K₁ K₂ : Subgroup Γ} {t z₁ : Γ} (hL₁
     exact orderOf_eq_prime ha₂3 ha₂1
   have hcard : Nat.card Ā = 9 := by
     have hd' : P₁ ⊓ P₂ = ⊥ := eq_bot_iff.2 (hd ▸ inf_le_inf hP₁K hP₂K)
-    rw [hĀ, card_sup_eq_mul hcomm hd', hP₁c, hP₂c]
+    rw [hĀ, card_sup_of_comm hcomm hd', hP₁c, hP₂c]
   have hdec : ∀ c ∈ Ā, ∃ x ∈ P₁, ∃ y ∈ P₂, x * y = c := fun c hc' =>
-    exists_mul_of_mem_sup hcomm hc'
+    mem_sup_of_comm hcomm hc'
   have hinv : ∀ a ∈ Ā, (z₁ * z₂) * a * (z₁ * z₂)⁻¹ * a = 1 := by
     intro a ha
     obtain ⟨x, hx, y, hy, rfl⟩ := hdec a ha

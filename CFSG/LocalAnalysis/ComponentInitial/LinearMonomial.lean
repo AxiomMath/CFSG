@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -24,13 +25,6 @@ variable {G : Type*} [CommGroup G] {r : ℕ}
 @[simp] theorem monomialHom_apply (M : Matrix (Fin r) (Fin r) ℤ) (t : Fin r → G) (i : Fin r) :
     monomialHom M t i = ∏ j, t j ^ M i j := rfl
 
-theorem zpow_finsetSum (a : G) {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
-    a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, zpow_add, ih]
-
 end Monomial
 
 theorem index_range_toLin'_eq_natAbs_det {r : ℕ} (M : Matrix (Fin r) (Fin r) ℤ)
@@ -48,7 +42,7 @@ theorem index_range_toLin'_eq_natAbs_det {r : ℕ} (M : Matrix (Fin r) (Fin r) �
       Matrix.toLin' M := by
     ext v i
     rfl
-  rw [hcomp, LinearMap.det_toLin'] at h
+  rw [hcomp, Matrix.toLin'_apply', Matrix.det_mulVecLin] at h
   exact h.symm
 
 theorem index_range_monomialHom_dvd (K : Type*) [Field K] [Finite K] {r : ℕ}
@@ -79,9 +73,9 @@ theorem index_range_monomialHom_dvd (K : Type*) [Field K] [Finite K] {r : ℕ}
     rintro _ ⟨n, rfl⟩
     refine ⟨Additive.toMul (ψ n), ?_⟩
     ext i
-    simp only [monomialHom_apply, Matrix.toLin'_apply, ψ, AddMonoidHom.coe_mk,
+    simp only [monomialHom_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ψ, AddMonoidHom.coe_mk,
       ZeroHom.coe_mk, toMul_ofMul, Matrix.mulVec, dotProduct]
-    rw [zpow_finsetSum]
+    rw [zpow_finset_sum]
     refine congrArg Units.val (Finset.prod_congr rfl fun j _ => ?_)
     rw [← zpow_mul, mul_comm]
   have hidx : (monomialHom (G := Kˣ) M).range.index = (H.comap ψ).index := by

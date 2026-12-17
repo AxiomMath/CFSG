@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelPkg
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBUni
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelDft
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309ModelOrd
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,10 +35,6 @@ theorem monPermGL_mem_primeFormUnitary (σ : Perm (Fin 5)) :
 theorem diagHom_mem_primeFormUnitary {d : Fin 5 → Kˣ} (hd : ∀ i, hU.norm (d i : K) = 1) :
     diagHom 5 d ∈ primeFormUnitary hU ((1 : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) :=
   diagGL_mem_primeFormUnitary hU d hd
-
-theorem norm_pow' (a : K) (n : ℕ) : hU.norm (a ^ n) = (hU.norm a) ^ n := by
-  unfold UnitaryFieldData.norm
-  rw [map_pow, mul_pow]
 
 theorem scalar_mem_iff (z : Kˣ) :
     GeneralLinearGroup.scalar (Fin 5) z ∈
@@ -196,7 +193,7 @@ theorem pkg_uni {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y} {x z : Y} {L : 
     refine mul_mem (diagHom_mem_primeFormUnitary hU fun i => ?_)
       (monPermGL_mem_primeFormUnitary hU _)
     change hU.norm (((ζ0 : Kˣ) ^ (Multiplicative.toAdd (m.left i)).val : Kˣ) : K) = 1
-    rw [Units.val_pow_eq_pow_val, norm_pow' hU, hN, one_pow]
+    rw [Units.val_pow_eq_pow_val, RankThree.PartTwo.Sec4.WitnessU4.unitaryNorm_pow hU, hN, one_pow]
   · exact inv_mem hW
   · rw [inv_inv]
     exact dftGL_conj (ζ0 : Kˣ) hζ h5 lam⁻¹ hc0

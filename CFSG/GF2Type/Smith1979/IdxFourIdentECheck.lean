@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.IdxFourIdentEData
 public import CFSG.GF2Type.Smith1979.IdxFourIdentFL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,7 +116,7 @@ theorem candidates_E {H : Subgroup G12} (hR0 : R0 ≤ H) (a b : Fin 4) (s : ZMod
   have hok := List.all_eq_true.1 cands_okE k hk
   have hZr : HasRows (Umat a b * Delta0 s * (permE (Equiv.swap 0 1)) ^ ε.val) (zRowsE k) := by
     have hU := (Umat_hasRows a b).mul (Delta0_hasRows s)
-    rcases MonAux.zmod2_cases ε with rfl | rfl
+    rcases CFSG.zmod2_cases ε with rfl | rfl
     · have h0 : k.eps = 0 := he
       rw [zRowsE, ite_eq_left h0, ha, hb, hs, ZMod.natCast_zmod_val, ZMod.val_zero, pow_zero, mul_one]
       exact hU

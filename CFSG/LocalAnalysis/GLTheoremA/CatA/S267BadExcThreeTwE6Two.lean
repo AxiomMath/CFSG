@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeTwE6Central
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeTwE6VtwHolds
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcE6One
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,15 +27,15 @@ theorem card_le_three_mul_card_inf_twInndiag (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f))
     {A : Subgroup (MulAut ↥(twistedE6RootGroup K σ))} (hA : IsElemAbelian 3 A) :
     Nat.card A ≤ 3 * Nat.card ↥(A ⊓ (twistedE6Inn K σ ⊔ twistedE6Diag K σ)) := by
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have : Finite (RingAut K) :=
     Finite.of_injective (fun δ : RingAut K => (δ : K → K)) fun _ _ h => RingEquiv.ext (congrFun h)
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hℓ hf K hK σ hσ
-  have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Θ A
+  have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Θ A
   rw [hker] at h
   have h1 : Nat.card (A.map Θ) ≤ 3 := by
-    refine CFSG.LocalAnalysis.RankFourTheoremC.card_le_of_isCyclic_of_pow_eq_one (by norm_num)
+    refine card_le_of_isCyclic (by norm_num)
       fun y => ?_
     obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 y.2
     apply Subtype.ext

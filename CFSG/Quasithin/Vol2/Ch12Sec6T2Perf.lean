@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,17 +19,6 @@ theorem map_eq_bot_of_perfect {Γ Δ : Type*} [Group Γ] [Group Δ] [Finite Δ] 
   exact (isSolvable_iff_perfectCore_eq_bot _).1 hs
 
 variable {G : Type*} [Group G]
-
-theorem perfect_subgroupOf {K W : Subgroup G} (hK : ⁅K, K⁆ = K) (hKW : K ≤ W) :
-    ⁅K.subgroupOf W, K.subgroupOf W⁆ = K.subgroupOf W := by
-  apply Subgroup.map_injective W.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKW, hK]
-
-theorem isSolvable_of_isPGroup {Δ : Type*} [Group Δ] [Finite Δ] {B : Subgroup Δ}
-    (hB : IsPGroup 2 B) : Group.IsSolvable B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hB.isNilpotent
-  infer_instance
 
 theorem le_of_two_mod [Finite G] {K N : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hKN : K ≤ Subgroup.normalizer (N : Set G))
@@ -51,7 +41,7 @@ theorem le_of_two_mod [Finite G] {K N : Subgroup G} (hK : ⁅K, K⁆ = K)
     rw [hφk, ← map_pow]
     have : (⟨q, hqW⟩ : ↥W) ^ 2 ^ m = 1 := Subtype.ext (by simpa using hm)
     rw [this, map_one]
-  have hbot := map_eq_bot_of_perfect (perfect_subgroupOf hK hKN) φ (isSolvable_of_isPGroup hp)
+  have hbot := map_eq_bot_of_perfect (d321d_perfect_subgroupOf hK hKN) φ (isSolvable_of_isPGroup hp)
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
   intro k hk
   exact hbot (show (⟨k, hKN hk⟩ : ↥W) ∈ K.subgroupOf W from hk)
@@ -95,7 +85,7 @@ theorem le_normalizer_of_relIndex_le_four [Finite G] {K P : Subgroup G} (hK : �
   have hcore : K.subgroupOf X ≤ N'.normalCore := by
     have : Group.IsSolvable (Equiv.Perm (↥X ⧸ N')) := Equiv.Perm.isSolvable hidx
     rw [Subgroup.normalCore_eq_ker]
-    have h := map_eq_bot_of_perfect (perfect_subgroupOf hK hKX)
+    have h := map_eq_bot_of_perfect (d321d_perfect_subgroupOf hK hKX)
       (MulAction.toPermHom ↥X (↥X ⧸ N')) inferInstance
     rwa [Subgroup.map_eq_bot_iff] at h
   have h3 : ∀ p ∈ P, ∀ k ∈ K, p⁻¹ * k * p ∈ Subgroup.normalizer (K : Set G) := by

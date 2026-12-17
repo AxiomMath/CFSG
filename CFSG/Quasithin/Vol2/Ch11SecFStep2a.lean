@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Conj
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.Quasithin.Vol2.Ch11SecFBasic
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

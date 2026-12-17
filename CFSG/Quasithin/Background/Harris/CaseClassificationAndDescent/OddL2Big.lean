@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.Weig
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.OddL2Rank
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.AutRank
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -171,16 +173,6 @@ theorem g93Hyp_of_oneCompSetting [Finite V] {Γ A L : Subgroup (GLV V)} {m : ℕ
   ⟨h.quotient, h.A_le, h.A_elem, h.A_card, h.bound, h.L_comp, h.L_comm, h.L_comp.1,
     h.L_normal, h.L_irr, Or.inl rfl⟩
 
-theorem oddL2Big_orderOf_two_11 : orderOf (2 : ZMod 11) = 10 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem oddL2Big_orderOf_two_13 : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 section
 variable [Finite V] {Γ A L : Subgroup (GLV V)} {m : ℕ}
 
@@ -205,9 +197,9 @@ theorem false_of_oddL2Big_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : p
       interval_cases p <;> first | omega | (exfalso; norm_num at hp)
     have hord := orderOf_two_le_finrank_of_dvd_card L hp2 hdvd
     rcases hp1113 with rfl | rfl
-    · rw [oddL2Big_orderOf_two_11] at hord
+    · rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_11] at hord
       omega
-    · rw [oddL2Big_orderOf_two_13] at hord
+    · rw [orderOf_two_zmod_thirteen] at hord
       omega
 
 theorem false_of_oddL2Big_sq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h9 : p ^ 2 ≠ 9)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7WreathE
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_involution_c0 (e : L ⧸ pPrimeCore 2 L ≃* alternatingGroup (Fi
         (by rw [hn, Nat.card_zpowers, A.orderOf_t]; norm_num)
       intro κ hκ
       rw [← heq] at hκ
-      exact eq_one_or_eq_of_mem_zpowers ht2 hκ
+      exact mem_zpowers_of_sq ht2 hκ
     by_cases hR : ∀ g : A.T, A.ψ g ∈ R0
     · exact absurd (A.gen4_of_range_le hH (by rw [hn]; norm_num) hR) hnot
     push Not at hR

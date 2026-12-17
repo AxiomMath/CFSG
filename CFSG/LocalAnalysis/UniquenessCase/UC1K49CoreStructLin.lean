@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -554,7 +555,7 @@ theorem e2_eq (Z : Module.End (ZMod 2) V) (hZ : Z ^ 3 = 1) :
   have hlin : ∀ a : V, Z a = a → (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) a = a := by
     intro a ha
     simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, ha,
-      add_assoc, add_self_eq_zero_zmod2, add_zero]
+      add_assoc, f2_add_self, add_zero]
   have hmul : (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) * (1 - Z) = 0 := by
     rw [show (1 + Z + Z ^ 2 : Module.End (ZMod 2) V) * (1 - Z) = 1 - Z ^ 3 by
       noncomm_ring, hZ, sub_self]

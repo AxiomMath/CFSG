@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearBasic
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoCriteria
 import CFSG.Milestones.ASVolI.F411.aL3Core
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -71,7 +72,7 @@ theorem centralizer_projUnitriangular_le (p : ℕ) [Fact p.Prime] [CharP F p] :
         proj 3 F (SpecialLinearGroup.transvection hlt.ne (1 : F)) := by
       rw [map_mul, map_mul, map_inv, ← h1]
       group
-    have h3 := proj_injOn_unitriangular 3 (conj_mem_unitriangular hM hT) hT h2
+    have h3 := proj_injOn_unitriangular 3 (Quasithin.H13.conj_mem_unitriangular_ch615 hM hT) hT h2
     have h4 : M * SpecialLinearGroup.transvection hlt.ne (1 : F) =
         SpecialLinearGroup.transvection hlt.ne (1 : F) * M := by
       calc M * SpecialLinearGroup.transvection hlt.ne (1 : F)
@@ -205,7 +206,7 @@ theorem mulAut_eq_bot_of_le_normalizer_projUnitriangular (p : ℕ) [Fact p.Prime
       MulAut.conj u ∈ normalizer (V : Set (MulAut (projectiveSL 3 F)))) : V = ⊥ := by
   have hp : p.Prime := Fact.out
   have hZ : center (projectiveSL 3 F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)
   obtain ⟨S, hS⟩ := exists_sylow_projUnitriangular (K := F) p (n := 3) (by norm_num)
   have hUp : IsPGroup p (projUnitriangular 3 F) := by
     rw [← hS]

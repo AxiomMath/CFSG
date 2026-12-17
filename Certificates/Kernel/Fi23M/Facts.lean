@@ -16,7 +16,7 @@ import Certificates.Kernel.Sporadic.BrChain
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import CFSG.F3.SepSpec
-public import CFSG.Sporadic.Fi23.CertificateBase
+public meta import Certificates.Data.CFSGNative.Fi23.Certificate
 
 public section
 
@@ -56,16 +56,6 @@ theorem invsOK_of {RB' : Nat → Nat} {mul : Nat → Nat → Nat} {vld : Nat →
 theorem hinv : invsOK RB MUL VLD (nat_lit 2) ONE = true :=
   invsOK_of (all2 (p := fun g => andB (VLD (RB (Nat.add (Nat.succ (nat_lit 2)) g)))
     (Nat.beq (MUL (RB (Nat.succ g)) (RB (Nat.add (Nat.succ (nat_lit 2)) g))) ONE) = true) iv0 iv1)
-
-theorem seed3_sound1 {d f N LO RM CI ONE UP lb len M St : Nat} {F : Nat → Nat}
-    {cs : List Char} {Cs : List Nat}
-    (hr : Nat.beq (decRun3 F lb len d N RM M Cs (nat_lit 1)) St = true)
-    (hd : seedDone d (valid3 N LO) M St = true)
-    (hc : consts3OK d f N LO RM CI ONE UP = true)
-    (hb : CFSG.KS.Bytes.bytesEqK cs F lb len = true)
-    (hCs : Cs = List.range ((len + lb - 1) / lb)) :
-    CFSG.Blueprint.NativeSporadic.decode 3 d 1 (String.ofList cs) = mat3 d N M :=
-  CFSG.KS.Dec3.seed3_sound hc hb hCs hr hd
 
 theorem vld1 : VLD (RB 1) = true := by quickRfl
 
@@ -213,24 +203,6 @@ theorem A_sq : mA * mA = 1 := by
   rw [e3] at h
   rw [mA_eq]
   exact h.symm
-
-theorem matrixFacts : MatrixFacts := by
-  refine ⟨A_sq, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have h := rel_one 0 (by norm_num)
-    rw [pr0, wordMat_cons, wordMat_cons, wordMat_one, let3] at h
-    exact h
-  · have h := rel_one 1 (by norm_num)
-    rw [pr1, wordMat_rep, ← mat_good 2 (by norm_num), mat_E] at h
-    exact h
-  · have h := rel_one 2 (by norm_num)
-    rw [pr2, wordMat_append, ← mat_good 1 (by norm_num), mat_D] at h
-    exact h
-  · rw [mA_eq]
-    exact ne_one canon_RB1 nA
-  · rw [mB_eq]
-    exact ne_one canon_RB2 nB
-  · rw [← mat_D]
-    exact ne_one (good 1 (by norm_num)).1 nD
 
 theorem prodFacts : mat3 253 64009 (RS 8) * mat3 253 64009 (RS 8) = 1 ∧
     mat3 253 64009 (RS 8) ≠ 1 ∧

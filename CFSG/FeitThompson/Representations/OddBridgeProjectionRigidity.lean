@@ -35,7 +35,7 @@ theorem cfInner_self_eq_sum_add (he : IsOrthonormalFamily e) (f : G → ℂ) :
     cfInner f f = (∑ r, cfInner f (e r) * conj (cfInner f (e r)))
       + cfInner (f - ∑ r, cfInner f (e r) • e r) (f - ∑ r, cfInner f (e r) • e r) := by
   have hgram : ∀ p q : ι, cfInner (e p) (e q) = if p = q then (1 : ℂ) else 0 :=
-    IntegralBlockProjection.cfInner_of_isOrthonormalFamily he
+    IsOrthonormalFamily.cfInner_eq_ite he
   set c : ι → ℂ := fun r => cfInner f (e r) with hc
   have h1 : cfInner (∑ r, c r • e r) f = ∑ r, c r * conj (c r) := by
     rw [cfInner_sum_smul_left]
@@ -61,7 +61,7 @@ theorem cfInner_eq_sub_ite_of_sum_smul_eq (he : IsOrthonormalFamily e) {f : G �
     (hproj : ∑ r, cfInner f (e r) • e r = (a : ℂ) • (∑ r, e r) - (n : ℂ) • e r₁) (s : ι) :
     cfInner f (e s) = ((a - if s = r₁ then (n : ℤ) else 0 : ℤ) : ℂ) := by
   have hgram : ∀ p q : ι, cfInner (e p) (e q) = if p = q then (1 : ℂ) else 0 :=
-    IntegralBlockProjection.cfInner_of_isOrthonormalFamily he
+    IsOrthonormalFamily.cfInner_eq_ite he
   have hsum : ∀ s : ι, cfInner (∑ r, e r) (e s) = 1 := by
     intro s
     rw [cfInner_sum_left, Finset.sum_congr rfl fun r _ => hgram r s]

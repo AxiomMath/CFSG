@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylow
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcToralRank
 public import CFSG.LocalAnalysis.StandardType.GGLatRootBridge
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE8Model
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -28,7 +29,7 @@ variable {τ : Tag} {K : Type} [Field K]
     (hfullp : ∀ a : Fin τ.rank → Kˣ, (∀ i, a i ^ p = 1) → rootDiagUnit τ a ∈ torusGroup τ K) :
     Multiplicative (Fin τ.rank → ZMod p) →* ↥(adjointGroup τ K) :=
   ((rootDiagUnitHom τ K).comp (chevTorusExp τ ζ hζ)).codRestrict (adjointGroup τ K) fun f =>
-    torusGroup_le_adjointGroup (hfullp _ fun i => by
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hfullp _ fun i => by
       change (ζ ^ (Multiplicative.toAdd f i).val) ^ p = 1
       rw [← pow_mul, mul_comm, pow_mul, hζ, one_pow])
 
@@ -117,7 +118,7 @@ theorem ggTBJX_stdModel
     rw [Nat.card_congr s.toEquiv, ← hcardE, hcardp]
   have hk : k = τ.rank := Nat.pow_right_injective hp.two_le (by
     change p ^ k = p ^ τ.rank
-    rw [← CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod k]
+    rw [← SectionRank.OddCover.card_multiplicative_zmod k]
     exact hcardA)
   subst hk
   set χ : Multiplicative (Fin τ.rank → ZMod p) →* ↥(adjointGroup τ K) :=
@@ -223,7 +224,7 @@ theorem ggTBJX_typeFacts
     refine ⟨?_, TableBExc.card_torusPow_E6 hp hp3' hpq,
       TableBExc.ggExcToralRankInput_E6_of_ne_three hp hp2 hp3' hpq,
       TableBExc.fullp_E6 hp.one_lt ((Nat.coprime_primes Nat.prime_three hp).2 (Ne.symm hp3'))⟩
-    rw [det_cartan_E6]
+    rw [CFSG.LieType.Chevalley.det_cartan_E6]
     have h3 : ((3 : ℤ) : ZMod p) ≠ 0 := by
       intro h
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h
@@ -235,7 +236,7 @@ theorem ggTBJX_typeFacts
         hp2 hpq,
       CFSG.LocalAnalysis.GLTheoremA.S267.BadExc.rootDiagUnit_mem_torusGroup_E7_of_pow_eq_one hp
         hp2⟩
-    rw [det_cartan_E7]
+    rw [CFSG.LieType.Chevalley.det_cartan_E7]
     have h2 : ((2 : ℤ) : ZMod p) ≠ 0 := by
       intro h
       rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h
@@ -246,7 +247,7 @@ theorem ggTBJX_typeFacts
       CFSG.LocalAnalysis.GLTheoremA.S267.BadExc.ggExcToralRankInput_of_odd_dvd (Or.inr rfl) hp
         hp2 hpq,
       fun a _ => CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_mem_torusGroup_E8 a⟩
-    rw [det_cartan_E8, Int.cast_one]
+    rw [CFSG.LieType.Chevalley.det_cartan_E8, Int.cast_one]
     exact isUnit_one
 
 end CFSG.StandardType

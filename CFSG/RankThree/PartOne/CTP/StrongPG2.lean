@@ -19,10 +19,10 @@ theorem rootVec_coeff {ε : Fin τ.rank → ℤ} (hε : IsRoot τ ε) (γ : Fin 
     rootVec τ K γ (Sum.inr ⟨ε, hε⟩) = if γ = ε then 1 else 0 := by
   classical
   by_cases hγ : IsRoot τ γ
-  · rw [rootVec_eq_single_of_isRoot hγ, Finsupp.single_apply]
+  · rw [Chevalley.rootVec_eq_basisVec_of_isRoot hγ, Finsupp.single_apply]
     by_cases h : γ = ε
     · subst h; simp
-    · simp [h]
+    · simp [h, Ne.symm h]
   · have : γ ≠ ε := fun h => hγ (h ▸ hε)
     simp [rootVec, hγ, this]
 
@@ -54,9 +54,9 @@ theorem xOp_rootVec_coeff {i j : Fin τ.rank} (hij : i ≠ j) {ε : Fin τ.rank 
     apply hnot
     have := (hint (-1)).2 ⟨by omega, by omega⟩
     simpa [sub_eq_add_neg] using this
-  rw [xOp_rootVec_of_ne' K i c (isRoot_single τ j) h₁ h₂, hdown, Finsupp.finsetSum_apply,
+  rw [xOp_rootVec_of_ne' K i c (isRoot_single τ j) h₁ h₂, hdown, sum_apply,
     Finset.sum_eq_single 1]
-  · rw [Finsupp.smul_apply, rootVec_coeff hroot]
+  · rw [smul_apply, rootVec_coeff hroot]
     simp
   · intro k _ hk
     have hne : (Pi.single j 1 + (k : ℤ) • Pi.single i 1 : Fin τ.rank → ℤ) ≠
@@ -65,7 +65,7 @@ theorem xOp_rootVec_coeff {i j : Fin τ.rank} (hij : i ≠ j) {ε : Fin τ.rank 
       have := congrFun h i
       simp [Ne.symm hij] at this
       exact hk (by exact_mod_cast this)
-    rw [Finsupp.smul_apply, rootVec_coeff hroot]
+    rw [smul_apply, rootVec_coeff hroot]
     simp only [hne, ↓reduceIte, smul_zero]
   · intro h
     exfalso
@@ -106,7 +106,7 @@ theorem xUnit_G2_not_commute :
   have hne : g0 ≠ g1 := by decide
   have hne' : g1 ≠ g0 := by decide
   have key := congrArg (fun v : RootModule Tag.G2 K => v (Sum.inr ⟨_, g2_root_01⟩)) h
-  simp only [xOp_hVec', map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply,
+  simp only [xOp_hVec', map_add, map_smul, add_apply, smul_apply,
     smul_eq_mul] at key
   have h1 : (Pi.single g0 1 : Fin Tag.G2.rank → ℤ) ≠ Pi.single g0 1 + Pi.single g1 1 := by
     intro h
@@ -150,8 +150,8 @@ theorem isPGroup_closure_xUnit (τ : Tag) (i j : Fin τ.rank) :
   refine (hU.comap_subtype (K := adjointGroup τ K)).to_le ?_
   rw [Subgroup.closure_le]
   rintro _ (rfl | rfl)
-  · exact xUnit_mem_posUnipotent i 1
-  · exact xUnit_mem_posUnipotent j 1
+  · exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1
+  · exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent j 1
 
 theorem hasNoncommPair_adjointG2 : HasNoncommPair p (adjointGroup Tag.G2 K) := by
   refine ⟨⟨xUnit Tag.G2 K g0 1, xUnit_mem_adjointGroup g0 1⟩,

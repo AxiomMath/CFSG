@@ -17,11 +17,11 @@ theorem setReflection_e6QpC (m : Fin 15) :
     isRoot_iff_mem_artifactRoots.2 (hmem β hβ).1
   have hcomm : {β | β ∈ e6QpC m}.Pairwise fun β γ => Commute (rootReflection β)
       (rootReflection γ) := fun β hβ γ hγ hne =>
-    commute_rootReflection_of_iform_eq_zero (hroot β hβ) (hroot γ hγ) (horth β hβ γ hγ hne)
+    LieType.Chevalley.rootReflection_commute (hroot β hβ) (hroot γ hγ) (horth β hβ γ hγ hne)
   rw [setReflection_eq_list_prod (List.finite_toSet _) hcomm hnd (fun β => Iff.rfl),
     e6Longest_qp]
   refine ext_single fun i => ?_
-  rw [wordProd_smul, ← hact i]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← hact i]
   have key : ∀ l : List (Fin Tag.E6.rank → ℤ), (∀ β ∈ l, IsRoot Tag.E6 β) →
       ∀ v, (l.map rootReflection).prod • v = l.foldr (fun β v => v - corootPair β v • β) v := by
     intro l hl v

@@ -154,7 +154,9 @@ theorem exists_adapted_symplectic_basis (h3 : (3 : K) ≠ 0) :
   · exact ⟨0, Basis.empty V, fun x => isEmptyElim x, fun x => isEmptyElim x⟩
   obtain ⟨e, f, hfe, hge, hgf⟩ := exists_invariant_hyperbolic_pair hB hnd h3 hiso hg3
   set Z := B.orthogonal (Submodule.span K {e, f}) with hZ
-  have hZn : finrank K Z + 2 = n := hn ▸ hB.finrank_orthogonal_span_pair_add_two hfe
+  have hZn : finrank K Z + 2 = n :=
+    hn ▸ hB.finrank_orthogonal_span_pair_add_two
+      (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one hB hfe).ne_zero
   have hspan : ∀ p ∈ Submodule.span K {e, f}, g p ∈ Submodule.span K {e, f} := by
     intro p hp
     obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 hp

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecB6Odd
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.Quasithin.Vol2.Ch10SecB6Pair
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H13
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-theorem fittingSubgroup_le_pCore_sup_oddCore' (X : Type) [Group X] [Finite X] :
-    CFSG.fittingSubgroup X ≤ CFSG.pCore 2 X ⊔ CFSG.oddCore X :=
-  CFSG.WholeGroup.fittingSubgroup_le_pCore_two_sup_oddCore
 
 theorem isQuasisimple_of_not_charTwo {H K : Subgroup G} (hKc : K ∈ cComp H)
     (hO : A37.oddCoreOf K = ⊥) (hnc : ¬ CharTwo K) : CFSG.IsQuasisimple ↥K := by
@@ -25,7 +22,7 @@ theorem isQuasisimple_of_not_charTwo {H K : Subgroup G} (hKc : K ∈ cComp H)
     apply hnc
     have hF : CFSG.generalizedFitting ↥K ≤ CFSG.pCore 2 ↥K := by
       rw [CFSG.generalizedFitting, hE, sup_bot_eq]
-      refine (fittingSubgroup_le_pCore_sup_oddCore' ↥K).trans ?_
+      refine (Vol2Native.fittingSubgroup_le_pCore_sup_oddCore ↥K).trans ?_
       rw [hO', sup_bot_eq]
     intro x hx
     obtain ⟨hxK, hxC⟩ := hx
@@ -103,7 +100,7 @@ theorem pCore_modO2Image_ne_bot (h37 : Vol2Native.A37ForSQTKCat)
     · exact (SecA.conjugate_le_fsuL0 ht).trans (SecA.fsuL0_le_fsuM T L)
   have hVX : ⁅fsuVM T L I, X⁆ ≤ pCoreOf 2 X := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_
-      (SecA.le_normalizer_commutator (hXM.trans hMN) Subgroup.le_normalizer)
+      (A5.le_normalizer_commutator (hXM.trans hMN) Subgroup.le_normalizer)
       ((SecA.isPGroup_fsuVM hyp).to_le
         (Subgroup.le_normalizer_iff_commutator_le_left.mp (hXM.trans hMN)))
     rw [Subgroup.commutator_comm]

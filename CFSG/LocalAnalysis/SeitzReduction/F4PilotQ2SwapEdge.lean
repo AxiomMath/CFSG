@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapCT
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,21 +55,6 @@ end Sylow
 section Swap
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem inf_eq_bot_of_isPGroup_two_of_odd {H : Type*} [Group H] [Finite H] {A T : Subgroup H}
-    (hA : IsPGroup 2 A) (hT : Odd (Nat.card T)) : A ⊓ T = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  rw [mem_bot]
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hA) ⟨y, hy.1⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf y ∣ Nat.card T := Subgroup.orderOf_dvd_natCard T hy.2
-  rw [hk] at hdvd
-  have hodd : Odd (2 ^ k) := Odd.of_dvd_nat hT hdvd
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact orderOf_eq_one_iff.1 hk
-  · exact absurd hodd (Nat.not_odd_iff_even.2 (Nat.even_pow.2 ⟨even_two, Nat.succ_ne_zero k⟩))
 
 theorem odd_card_centralizer_inf_centralizer_of_swapParam {t : G} {D X : Subgroup G}
     (P : SwapParam t D) (hrange : P.Ψ.range = centralizerPerfectCore X)
@@ -127,7 +116,7 @@ theorem odd_card_centralizer_inf_centralizer_of_swapParam {t : G} {D X : Subgrou
     have hU'p : IsPGroup 2 U' := hU.map f
     have hcard' : Nat.card U' = Nat.card U := Subgroup.card_map_of_injective hfinj
     have hdisj : U' ⊓ oddCore H = ⊥ :=
-      inf_eq_bot_of_isPGroup_two_of_odd hU'p CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
+      RankThree.OddKernel.inf_eq_bot_of_odd hU'p CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
     have hV : IsPGroup 2 (U'.map π) := hU'p.map π
     have hVC : U'.map π ≤ centralizer ((D.subgroupOf H).map π : Set (H ⧸ oddCore H)) := by
       rintro _ ⟨u, hu, rfl⟩
@@ -250,8 +239,8 @@ theorem odd_card_centralizer_inf_centralizer_nonsplit_F4_two {t : G} (hw : F4Wor
     Odd (Nat.card (centralizer (subgroupToG e X₀ : Set G) ⊓
       centralizer (centralizerPerfectCore (subgroupToG e X₀) : Set G) : Subgroup G)) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have hX₀' : Nat.card X₀ = Nat.card K + 1 := by rw [hX₀, hK2]
   have htX : t ∈ centralizer (subgroupToG e X₀ : Set G) :=

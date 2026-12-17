@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T6
 public import CFSG.LocalAnalysis.GLTheoremA.S10.YS09Cat
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 
@@ -54,7 +56,7 @@ theorem td4NotL3_holds
       · have hdchar : (⟨LieTypeIndex.A 2 q2, hv2⟩ : ValidLieTypeIndex).1.characteristic = 2 := by
           rw [LieTypeIndex.characteristic_A]
           exact hq2p
-        exact CatDistinct.td4_odd_not_even catDistinctCtx_holds q1 hv1 hq1 e1 ⟨.A 2 q2, hv2⟩ hdchar e2
+        exact CatDistinct.td4_odd_not_even CatDistinct.ctx_holds q1 hv1 hq1 e1 ⟨.A 2 q2, hv2⟩ hdchar e2
     | _ => exact hP2.elim
   | _ => exact hP1.elim
 

@@ -10,10 +10,6 @@ open CFSG.CGT.PushingUpLit.CGT6 Subgroup
 
 variable {V : Type} [CommGroup V] {K K' Y : Subgroup (MulAut V)} {t : MulAut V}
 
-theorem conj_mem (h : DiagPre K K' Y t) {k : MulAut V} (hk : k ∈ K) : t * k * t⁻¹ ∈ K' := by
-  rw [h.Kconj]
-  exact ⟨k, hk, by simp [MulAut.conj_apply]⟩
-
 noncomputable def delta (h : DiagPre K K' Y t) : K →* MulAut V where
   toFun k := (k : MulAut V) * (t * k * t⁻¹)
   map_one' := by simp

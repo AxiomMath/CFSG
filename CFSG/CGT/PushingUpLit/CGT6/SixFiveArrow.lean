@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.EightOneBlocksStruct
 public import CFSG.Milestones.AT_alternating_automorphism_permutation
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,10 +25,10 @@ theorem range_ofSubtype_compl {k : ℕ} (F : Finset (Fin k)) :
   constructor
   · intro h i hi
     by_contra hne
-    have := h (Equiv.Perm.mem_support.mpr hne)
+    have := h (Equiv.Perm.mem_supportFinset_iff.mpr hne)
     simp [hi] at this
   · intro h x hx
-    have hne := Equiv.Perm.mem_support.mp hx
+    have hne := Equiv.Perm.mem_supportFinset_iff.mp hx
     simp only [Finset.mem_compl]
     exact fun hxF => hne (h x hxF)
 
@@ -61,7 +63,7 @@ theorem altStab_map_of_range_eq {m k : ℕ} (hm : m = 5 ∨ 7 ≤ m) {F₂ : Fin
     intro g
     have h1 : εe (α g) = c (θe g) := by simp [α]
     exact congrArg Subtype.val h1
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hm α
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hm α
   have hkey : ∀ (g : alternatingGroup (Fin m)) (i : Fin m),
       ((θ g : alternatingGroup (Fin k)) : Equiv.Perm (Fin k)) ((e (σ i) : ↥(F₂ᶜ)) : Fin k) =
         ((e (σ ((g : Equiv.Perm (Fin m)) i)) : ↥(F₂ᶜ)) : Fin k) := by
@@ -109,12 +111,6 @@ theorem altStab_map_of_range_eq {m k : ℕ} (hm : m = 5 ∨ 7 ≤ m) {F₂ : Fin
       rw [hkey] at h1
       exact hinj h1
 
-theorem natCard_alt (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n ! / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp
-
 theorem natCard_alt_small (n : ℕ) (hn : n < 2) : Nat.card (alternatingGroup (Fin n)) = 1 := by
   have : Subsingleton (Fin n) := by
     rcases Nat.lt_succ_iff.mp hn |>.eq_or_lt with rfl | h
@@ -132,9 +128,9 @@ theorem alt_card_le {a b : ℕ} (ha : 5 ≤ a)
     (h : Nat.card (alternatingGroup (Fin a)) ≤ Nat.card (alternatingGroup (Fin b))) : a ≤ b := by
   by_contra hba'
   have hba : b < a := not_le.mp hba'
-  rw [natCard_alt a (by omega)] at h
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt a (by omega)] at h
   by_cases hb : 2 ≤ b
-  · rw [natCard_alt b hb] at h
+  · rw [Quasithin.Vol2.Ch10.SecA.card_alt b hb] at h
     have h1 : b ! < a ! := (Nat.factorial_lt (by omega)).mpr hba
     have h2 : 2 ∣ a ! := Nat.dvd_factorial (by norm_num) (by omega)
     have h3 : 2 ∣ b ! := Nat.dvd_factorial (by norm_num) hb
@@ -166,13 +162,13 @@ theorem deg_ne_six {Y : Type} [Group Y] [Finite Y] (hY : InClassX Y) {m : ℕ}
     (iso : (Y ⧸ pCore 2 Y) ≃* alternatingGroup (Fin m)) : m ≠ 6 := by
   rintro rfl
   have h360 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [natCard_alt 6 (by norm_num)]
+    rw [Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
   have hQ : Nat.card (Y ⧸ pCore 2 Y) = 360 := by rw [Nat.card_congr iso.toEquiv, h360]
   rcases hY.2 with ⟨a, ha, iso', -⟩ | ⟨b, hb, iso', -⟩
   · have h1 : Nat.card (Y ⧸ pCore 2 Y) = Nat.card (alternatingGroup (Fin (2 * a + 1))) :=
       Nat.card_congr iso'.toEquiv
-    rw [hQ, natCard_alt (2 * a + 1) (by omega)] at h1
+    rw [hQ, Quasithin.Vol2.Ch10.SecA.card_alt (2 * a + 1) (by omega)] at h1
     have h2 : 2 ∣ (2 * a + 1)! := Nat.dvd_factorial (by norm_num) (by omega)
     have h5 : (5 : ℕ)! = 120 := by norm_num [Nat.factorial]
     have h7 : (7 : ℕ)! = 5040 := by norm_num [Nat.factorial]

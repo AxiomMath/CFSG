@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2AmbModelOfLin
 public import CFSG.LocalAnalysis.StandardType.GGQ2CensusBridge
 public import CFSG.LocalAnalysis.StandardType.GGQ2CensusFrameReal
 import CFSG.LocalAnalysis.StandardType.GGQTwoNoTwoNodeKSide
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -131,13 +132,13 @@ private theorem ggQ2CensusFrame_zpowers_ne {G : Type} [Group G] {x y : G} {D : S
   have h1 : y ∉ Subgroup.zpowers x := by
     intro h
     have hDx : D = Subgroup.zpowers x := by
-      rw [hD, closure_pair_eq_sup, sup_eq_left.mpr (Subgroup.zpowers_le.mpr h)]
+      rw [hD, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, sup_eq_left.mpr (Subgroup.zpowers_le.mpr h)]
     rw [hDx, Nat.card_zpowers, hox] at hcard
     norm_num at hcard
   refine ⟨h1, ?_⟩
   intro h
   have hDy : D = Subgroup.zpowers y := by
-    rw [hD, closure_pair_eq_sup, sup_eq_right.mpr (Subgroup.zpowers_le.mpr h)]
+    rw [hD, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, sup_eq_right.mpr (Subgroup.zpowers_le.mpr h)]
   rw [hDy, Nat.card_zpowers, hoy] at hcard
   norm_num at hcard
 
@@ -381,7 +382,7 @@ theorem ggQ2CensusFrame_commonModel {G : Type} [Group G] [Finite G] {B Bs : Subg
   have hDJ : LargeEvenStdSub 3 B x L D J := hS.1.1.2.2
   have hpJ : 3 ∣ Nat.card J := hP G 3 B x L D J hI hDJ
   have hBsN : Bs ≤ Subgroup.normalizer (ggG0 3 B x L D J : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.2.2
+    ggInnerDiagOn_le_normalizer hS.1.2.2.2.2
   obtain ⟨b, hbD, hbz, hvecz, hnbr⟩ :=
     ggQ2CensusFrame_nbr real hmov hLB hI hDJ hpJ hBs hBsN hxBs hjadm hjcomp hcand hzx hzU
   obtain ⟨W, hWL, hWK, hfixx, hfixy⟩ := hW
@@ -440,7 +441,7 @@ private theorem ggQ2CensusFrame_caseB {G : Type} [Group G] [Finite G] {B Bs : Su
   have hDJ : LargeEvenStdSub 3 B x L D J := hS.1.1.2.2
   have hpJ : 3 ∣ Nat.card J := hP G 3 B x L D J hI hDJ
   have hBsN : Bs ≤ Subgroup.normalizer (ggG0 3 B x L D J : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.2.2
+    ggInnerDiagOn_le_normalizer hS.1.2.2.2.2
   obtain ⟨b, hbD, hbz, hvecz, hnbr⟩ :=
     ggQ2CensusFrame_nbr real hmov hLB hI hDJ hpJ hBs hBsN hxBs hjadm hjcomp hcand hzx hzU
   have hrowK : GGQTwoTwoNodeRowAt 3 (real.component k) J :=

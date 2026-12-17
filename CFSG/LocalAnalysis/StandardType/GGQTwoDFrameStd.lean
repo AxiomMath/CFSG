@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDCoxEven
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -50,13 +51,13 @@ private def plq_dval (m : ℕ) (t j : Fin m) : ZMod 3 :=
   else 0
 
 private lemma plq_dval_eq_cartan (m : ℕ) (hm : 4 ≤ m) (t j : Fin m) :
-    plq_dval m t j = ((CartanMatrix.D m t j : ℤ) : ZMod 3) := by
-  rw [plq_dval, CartanMatrix.D, Matrix.of_apply]
+    plq_dval m t j = (((CartanMatrix.D m).submatrix Fin.rev Fin.rev t j : ℤ) : ZMod 3) := by
+  rw [plq_dval, D_apply']
   push_cast
   by_cases hij : t = j
   · simp [hij]
-  · rw [ite_eq_right hij, ite_eq_right (show ¬ (m ≤ 2) by omega)]
-    split_ifs <;> norm_num
+  · rw [ite_eq_right hij, ite_eq_right (fun h => hij (Fin.ext h)),
+      ite_eq_right (show ¬ (m ≤ 2) by omega)]
 
 theorem dFormAB_apply (m : ℕ) (ε : Bool) (a b : Fin m) (v : DVec m) :
     dFormAB m ε a b v = v a - dSgn ε * v b := by
@@ -262,7 +263,8 @@ private lemma plq_dRootForm_dRoot_dval (m : ℕ) (hm : 4 ≤ m) (t j : Fin m) :
       · exact absurd (Fin.ext (by omega : t.val = j.val)) hij
 
 theorem dRootForm_dRoot (m : ℕ) (hm : 4 ≤ m) (t j : Fin m) :
-    dRootForm m t (dRoot m j) = ((CartanMatrix.D m t j : ℤ) : ZMod 3) := by
+    dRootForm m t (dRoot m j) =
+      (((CartanMatrix.D m).submatrix Fin.rev Fin.rev t j : ℤ) : ZMod 3) := by
   rw [plq_dRootForm_dRoot_dval m hm t j, plq_dval_eq_cartan m hm t j]
 
 theorem dRoot_linearIndependent (m : ℕ) (hm : 4 ≤ m) :
@@ -271,7 +273,7 @@ theorem dRoot_linearIndependent (m : ℕ) (hm : 4 ≤ m) :
   rw [Fintype.linearIndependent_iff]
   intro g hg
   let A : Matrix (Fin m) (Fin m) (ZMod 3) :=
-    (CartanMatrix.D m).map (Int.castRingHom (ZMod 3))
+    ((CartanMatrix.D m).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))
   have hA : Matrix.mulVec A g = 0 := by
     funext t
     have h := congrArg (dRootForm m t) hg
@@ -280,15 +282,21 @@ theorem dRoot_linearIndependent (m : ℕ) (hm : 4 ≤ m) :
     calc
       ∑ i, A t i * g i = ∑ i, g i * dRootForm m t (dRoot m i) := by
         refine Finset.sum_congr rfl fun i _ => ?_
-        have hA' : A t i = ((CartanMatrix.D m t i : ℤ) : ZMod 3) := by
+        have hA' : A t i = (((CartanMatrix.D m).submatrix Fin.rev Fin.rev t i : ℤ) : ZMod 3) := by
           simp [A, Matrix.map_apply]
         rw [hA', dRootForm_dRoot m hm t i]
         ring
       _ = 0 := by simpa only [smul_eq_mul] using h
   have hdet : A.det ≠ 0 := by
-    have hmap := RingHom.map_det (Int.castRingHom (ZMod 3)) (CartanMatrix.D m)
-    rw [CartanMatrix.D_det (by omega)] at hmap
-    have hAeq : A = (Int.castRingHom (ZMod 3)).mapMatrix (CartanMatrix.D m) := rfl
+    have hmap := RingHom.map_det (Int.castRingHom (ZMod 3))
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev)
+    have hdetD : ((CartanMatrix.D m).submatrix Fin.rev Fin.rev).det = 4 := by
+      rw [show (CartanMatrix.D m).submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D m).submatrix Fin.revPerm Fin.revPerm from rfl,
+        Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
+    rw [hdetD] at hmap
+    have hAeq : A =
+        (Int.castRingHom (ZMod 3)).mapMatrix ((CartanMatrix.D m).submatrix Fin.rev Fin.rev) := rfl
     rw [hAeq, ← hmap]
     have hfour : ((4 : ℤ) : ZMod 3) ≠ 0 := by
       intro h

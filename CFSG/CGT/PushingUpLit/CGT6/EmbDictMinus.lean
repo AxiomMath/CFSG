@@ -201,7 +201,7 @@ theorem embDictMinus_holds : EmbDictMinus := by
   · rw [shortU_le_center_iff]
     intro u hu
     have huU : (u : G) ∈ ⁅oTwoIn A, A⁆ := coe_mem_U ⟨u, hu⟩
-    obtain ⟨q, hq, hqu⟩ := SixThree.U_le_oTwoIn A huU
+    obtain ⟨q, hq, hqu⟩ := SixThree.commutator_oTwoIn_le A huU
     have hqu' : q = u := Subtype.ext hqu
     refine ⟨hqu' ▸ hq, fun r hr => ?_⟩
     exact Subtype.ext (hZ _ huU (r : G) ⟨r, hr, rfl⟩)

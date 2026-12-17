@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.FOCD.Bridge
 import CFSG.RankThree.PartOne.KF.F128Cls
 import CFSG.RankThree.PartOne.S11c.SpFourNoComponent
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimePrimeCentralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,7 +96,7 @@ theorem noCompOf_of_inner_fixed {p : ℕ} {T : Type} [Group T] (hp : p.Prime)
     exact hb
   have hord := orderOf_eq_prime hβp hβ1
   have h2 := h (MulAut.conj b) ⟨b, rfl⟩ hord
-  rw [CFSG.RankThree.CAInnerDefining.eqLocus_conj_eq_centralizer] at h2
+  rw [eqLocus_mulAut_conj] at h2
   exact h2 L
 
 theorem noCompOf_psl {n p f : ℕ} {T : Type} [Group T] [Finite T] (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -142,7 +144,7 @@ theorem innerComp_classical {t : StatedLieTag} {n p f : ℕ} {T : Type} [Group T
   · have hnab : ∃ a b : T, a * b ≠ b * a := by
       by_contra h
       exact hcomm fun a b => by_contra fun h' => h ⟨a, b, h'⟩
-    have hZ := center_eq_bot_of_nonab hs hnab
+    have hZ := center_eq_bot_of_simple' hs hnab
     rcases ht with rfl | rfl | rfl | ht
     · exact noCompOf_psl hp hp5 hZ hLR hmod
     · exact noCompOf_psu hp hp5 hZ hLR hmod

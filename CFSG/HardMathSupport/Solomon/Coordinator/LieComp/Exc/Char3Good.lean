@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,28 +25,20 @@ section Transfer
 
 variable {S : Type} [Group S]
 
-theorem coprime_three_card_inf_ker_subtype (H : Subgroup S) (A : Subgroup ↥H) :
-    Nat.Coprime 3 (Nat.card ↥(A ⊓ H.subtype.ker)) := by
-  rw [(MonoidHom.ker_eq_bot_iff _).2 H.subtype_injective, inf_bot_eq, Subgroup.card_bot]
-  exact Nat.coprime_one_right 3
-
-private theorem map_subtype_top_eq (H : Subgroup S) : (⊤ : Subgroup ↥H).map H.subtype = H := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem exists_glaPComponent_top_of_subgroup [Finite S] {H J : Subgroup S}
     (hJ : GLAPComponent 3 H J) : ∃ K : Subgroup ↥H, GLAPComponent 3 (⊤ : Subgroup ↥H) K := by
   have : Finite ↥H := Subtype.finite
   have hJ' : GLAPComponent 3 ((⊤ : Subgroup ↥H).map H.subtype) J := by
-    rwa [map_subtype_top_eq]
+    rwa [map_top_subtype]
   obtain ⟨K, hK, -⟩ := exists_glaPComponent_map_eq Nat.prime_three H.subtype
-    (coprime_three_card_inf_ker_subtype H ⊤) hJ'
+    (coprime_ker_subtype H ⊤) hJ'
   exact ⟨K, hK⟩
 
 theorem glaPComponent_map_subtype_of_top [Finite S] {H : Subgroup S} {K : Subgroup ↥H}
     (hK : GLAPComponent 3 (⊤ : Subgroup ↥H) K) : GLAPComponent 3 H (K.map H.subtype) := by
   have : Finite ↥H := Subtype.finite
-  have h := glaPComponent_map Nat.prime_three H.subtype (coprime_three_card_inf_ker_subtype H ⊤) hK
-  rwa [map_subtype_top_eq] at h
+  have h := glaPComponent_map Nat.prime_three H.subtype (coprime_ker_subtype H ⊤) hK
+  rwa [map_top_subtype] at h
 
 end Transfer
 
@@ -58,7 +52,7 @@ theorem Char3Good.of_simple [IsSimpleGroup C] (hnc : ∃ a b : C, a * b ≠ b * 
   left
   let e : ↥(⊤ : Subgroup C) ≃* C := Subgroup.topEquiv
   refine ⟨⊤, inferInstance, e.isSimpleGroup_congr.2 inferInstance, ?_,
-    isChevSimple_congr e.symm hchev, ⟨fun f => hA6.false (e.symm.trans f)⟩, ?_⟩
+    LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e.symm hchev, ⟨fun f => hA6.false (e.symm.trans f)⟩, ?_⟩
   · obtain ⟨a, b, hab⟩ := hnc
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   · have : Subsingleton (C ⧸ (⊤ : Subgroup C)) := QuotientGroup.subsingleton_quotient_top
@@ -78,7 +72,7 @@ theorem Char3Good.of_mulEquiv [Finite C] (e : C ≃* C') (h : Char3Good C') : Ch
     let eN : ↥N ≃* ↥M :=
       (N.equivMapOfInjective (e : C →* C') e.injective).trans (MulEquiv.subgroupCongr hNM)
     let eQ : C ⧸ N ≃* C' ⧸ M := QuotientGroup.congr N M e hNM
-    refine ⟨N, inferInstance, eN.isSimpleGroup_congr.2 hMs, ?_, isChevSimple_congr eN.symm hMchev,
+    refine ⟨N, inferInstance, eN.isSimpleGroup_congr.2 hMs, ?_, LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' eN.symm hMchev,
       ⟨fun f => hMA6.false (eN.symm.trans f)⟩,
       Group.isSolvable_of_isSolvable_injective (f := eQ.toMonoidHom) eQ.injective⟩
     obtain ⟨a, b, hab⟩ := hMnc
@@ -146,7 +140,7 @@ theorem lieCompExport_or_noThreeComponents_of_char3Good {S : Type} [Group S] [Fi
       obtain ⟨a, b, hab⟩ := hMnc
       exact ⟨eJ a, eJ b, fun h => hab (eJ.injective (by simpa using h))⟩
     refine lieCompExport_of_normal_quasisimple hJC
-      (LieSemisimple.isQuasisimple_of_isSimpleGroup hJs hJnc) hsolJ
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hJs hJnc) hsolJ
       ⟨↥M, inferInstance, inferInstance, lieFactorData_of_simple hMnc hMchev, eJ.toMonoidHom,
         eJ.surjective, ?_⟩ ?_
     · intro x hx

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorusFix
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem even_finrank_of_nondegOn [CharP K 2] {W : Submodule K V} [FiniteDimensio
     (B := LinearMap.BilinForm.restrict (polarBilin Q) W) (fun x => ?_)
     ⟨fun x hx => ?_, fun x hx => ?_⟩
   · change polar Q (x : V) x = 0
-    exact OrdPNsOm.polar_self_charTwo _
+    exact ChoiceTwoOm.polar_self_eq_zero _
   · refine Subtype.ext (hW x x.2 fun n hn => ?_)
     have h1 := hx ⟨n, hn⟩
     change polar Q (x : V) n = 0 at h1
@@ -210,7 +211,7 @@ theorem false_of_plane (hQ : (polarBilin Q).Nondegenerate) (hfix : ∀ x, cE x =
     abel
   have hhΩ : h ∈ orthDerived Q := conj_mem_orthDerived hgO (hAΩ hy₀A)
   have hhp : h ^ p = 1 := by
-    rw [hh, conj_pow, hy₀, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, mul_one,
+    rw [hh, conj_pow, hy₀, ← map_pow, pow_eq_one_of_fin, map_one, mul_one,
       mul_inv_cancel]
   have hhA := hmax h hhΩ hhp hcomm
   have k1 : h a' = a' := hAfix h hhA a' ha'

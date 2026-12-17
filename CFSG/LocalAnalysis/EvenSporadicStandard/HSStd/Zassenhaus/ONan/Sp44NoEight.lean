@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21HSp44
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCLinearDegree
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -24,7 +25,7 @@ theorem pow_four_eq_one_of_pow_eight_eq_one {K : Type*} [Field K] [CharP K 2] {�
   have hnil : IsNilpotent (X - 1) := by
     refine ⟨2 ^ 3, ?_⟩
     rw [sub_pow_char_pow_of_commute 2 3 (Commute.one_right X), hX, one_pow, sub_self]
-  have hd' := CFSG.ComponentClassification.UnbalancedGS.LinearDegree.pow_card_eq_zero_of_isNilpotent
+  have hd' := pow_card_eq_zero_of_isNilpotent
     hnil
   rw [hι] at hd'
   have h0 : X ^ 4 = 1 := by

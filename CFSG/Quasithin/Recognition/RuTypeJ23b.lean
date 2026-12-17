@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ23a
 public import CFSG.Quasithin.Recognition.RuTypeSL3c
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,9 +52,6 @@ theorem exists_fixed_mem_coset {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact 
   have h : y⁻¹ * (x * (y * n) * x⁻¹) = n := congrArg Subtype.val hn
   calc x * (y * n) * x⁻¹ = y * (y⁻¹ * (x * (y * n) * x⁻¹)) := by group
     _ = y * n := by rw [h]
-
-theorem orderOf_conj_eq (a x : G) : orderOf (a * x * a⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq a (show a * x = a * x * a⁻¹ * a by group)).symm
 
 theorem exists_nat_zpow {x : G} {n : ℕ} (hn : 0 < n) (hx : x ^ n = 1) (k : ℤ) :
     ∃ m : ℕ, x ^ k = x ^ m := by
@@ -107,9 +106,9 @@ theorem exists_conj_Y7 {P P' : Subgroup G} (hP : P ≤ M.Y7) (hP' : P' ≤ M.Y7)
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 7 ∣ 2 by norm_num),
       Nat.Prime.factorization_self (show Nat.Prime 7 by norm_num)]
   let S1 : Sylow 7 M.Y7 := Sylow.ofCard (P.subgroupOf M.Y7) (by
-    rw [card_subgroupOf_of_le hP, h7, hfact, pow_one])
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hP, h7, hfact, pow_one])
   let S2 : Sylow 7 M.Y7 := Sylow.ofCard (P'.subgroupOf M.Y7) (by
-    rw [card_subgroupOf_of_le hP', h7', hfact, pow_one])
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hP', h7', hfact, pow_one])
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq M.Y7 S1 S2
   refine ⟨y, y.2, fun x hx => ?_⟩
   have hmem : (⟨x, hP hx⟩ : M.Y7) ∈ (S1 : Subgroup M.Y7) := Subgroup.mem_subgroupOf.mpr hx
@@ -150,7 +149,7 @@ theorem exists_B_B7 : ∃ (b c : M.L), M.θ b = SL3.b0 ∧ M.θ c = SL3.c0 ∧ (
   have hcard' : Nat.card (Subgroup.zpowers (c' : G)) = 7 := by
     rw [Nat.card_zpowers]
     show orderOf ((b₁ : G) * c * (b₁ : G)⁻¹) = 7
-    rw [orderOf_conj_eq, hord]
+    rw [Monster.GMS.orderOf_conj_aux, hord]
   obtain ⟨y, hyY, hy⟩ := M.exists_conj_Y7 (M.zpowers_le_Y7 hc'θ) (M.zpowers_le_Y7 hcθ) hcard'
     hcard
   obtain ⟨hyL, hyθ⟩ := mem_pullL.mp hyY
@@ -489,7 +488,7 @@ theorem lemma_J23_2 (g : G) : g * M.z * g⁻¹ ∉ M.S0 := by
       _ = g⁻¹ * M.cel * g * (g⁻¹ * (g * M.z * g⁻¹) * g) := by group
   have hdvd := Subgroup.orderOf_dvd_natCard (ruH M.T) hH
   have hord : orderOf (g⁻¹ * (M.cel : G) * g) = 7 := by
-    rw [show g⁻¹ * (M.cel : G) * g = g⁻¹ * (M.cel : G) * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq,
+    rw [show g⁻¹ * (M.cel : G) * g = g⁻¹ * (M.cel : G) * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux,
       M.orderOf_cel]
   rw [hord, M.toRuData.card_H] at hdvd
   norm_num at hdvd
@@ -497,3 +496,78 @@ theorem lemma_J23_2 (g : G) : g * M.z * g⁻¹ ∉ M.S0 := by
 end RuDataM
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_fixC0_inv {G : Type} [Group G] [Finite G] (M : RuDataM G)
+    {B : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hB : B ∈ SL3.fixC0List) :
+    ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1 := by
+  obtain ⟨x, hx, hxχ⟩ := M.exists_S0_χ hB
+  exact ⟨⟨x, (M.mem_S0.mp hx).1⟩, by rw [← hxχ, ofAdd_toAdd], M.S0_elem.2 x hx⟩
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_R1_le_H {G : Type} [Group G] [Finite G] (M : RuDataM G) :
+    M.R1 ≤ ruH M.T := by
+  have hSH : ruS M.L ≤ ruH M.T := M.toRuData.S_le_T.trans M.toRuData.T_le_H
+  have hQH : ruQ M.T ≤ ruH M.T := pCoreOf_le 2 _
+  rw [← M.Q_sup_S]
+  exact sup_le hQH hSH
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_E_sub_Z {G : Type} [Group G] [Finite G] (M : RuDataM G)
+    {A : Matrix (Fin 3) (Fin 3) (ZMod 2)} (htr : A.trace = 0)
+    (hA : A * A = 0 ∨ A * A * A + A + 1 = 0) :
+    ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1 := by
+  rcases hA with h0 | h3
+  · by_cases hA0 : A = 0
+    · subst hA0
+      exact ⟨1, by simp, by simp⟩
+    · obtain ⟨g, hg⟩ := burnsideJ28_nilp_conj A htr h0 hA0
+      have hB : IsTraceZero (stAct g A) := by
+        unfold IsTraceZero
+        rw [SL3.trace_stAct]
+        exact htr
+      have := burnsideJ28_zq_conj M (burnsideJ28_row0_inv M hB hg) g⁻¹
+      rwa [← SL3.stAct_mul, inv_mul_cancel, SL3.stAct_one] at this
+  · obtain ⟨g, hg⟩ := burnsideJ28_cubic_conj A h3
+    have := burnsideJ28_zq_conj M (burnsideJ28_fixC0_inv M hg) g⁻¹
+    rwa [← SL3.stAct_mul, inv_mul_cancel, SL3.stAct_one] at this
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_φ_R1 {G : Type} [Group G] [Finite G] (M : RuDataM G) {x : G}
+    (hx : x ∈ M.R1) : M.φ ⟨x, burnsideJ28_R1_le_H M hx⟩ ∈ Sigma.U0 := by
+  have hSH : ruS M.L ≤ ruH M.T := M.toRuData.S_le_T.trans M.toRuData.T_le_H
+  have hQH : ruQ M.T ≤ ruH M.T := pCoreOf_le 2 _
+  have hR : (M.R1.subgroupOf (ruH M.T)).map M.φ = ((ruS M.L).subgroupOf (ruH M.T)).map M.φ := by
+    rw [← M.Q_sup_S, Subgroup.subgroupOf_sup hQH hSH, Subgroup.map_sup]
+    have : ((ruQ M.T).subgroupOf (ruH M.T)).map M.φ = ⊥ := by
+      rw [← M.φ_ker]
+      exact (Subgroup.map_eq_bot_iff _).mpr le_rfl
+    rw [this, bot_sup_eq]
+  have hmem : M.φ ⟨x, burnsideJ28_R1_le_H M hx⟩ ∈ (M.R1.subgroupOf (ruH M.T)).map M.φ :=
+    ⟨⟨x, burnsideJ28_R1_le_H M hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
+  rw [hR] at hmem
+  obtain ⟨⟨s, hsH⟩, hs, he⟩ := hmem
+  rw [← he]
+  exact M.φ_S_mem (Subgroup.mem_subgroupOf.mp hs)
+
+end CFSG.ASVolI

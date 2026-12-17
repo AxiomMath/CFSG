@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtE5TwoStab
 public import CFSG.Quasithin.Background.GoldschmidtE1Transfer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -54,7 +55,7 @@ theorem twoResidual_le_iSup_of_normal {j : ℕ} {H Y T S A K : Subgroup G}
     intro x
     simp only [hQdef, Subgroup.mem_inf]
     rw [Subgroup.mem_normalizer_iff.1 (hKQf hk) x, Subgroup.mem_normalizer_iff.1 (hKY hk) x]
-  have hA₁ : A₁ ∈ wFam j S Q := ⟨inf_le_right, B2F.isElemAbelian_mono inf_le_left hA.2.1,
+  have hA₁ : A₁ ∈ wFam j S Q := ⟨inf_le_right, Fan86.Sigma3.elem_mono inf_le_left hA.2.1,
     fun B hBS hB => (hA.2.2 B (hBS.trans hSY) hB).trans hAcard⟩
   set W := wGen j S Q with hWdef
   have hA₁W : A₁ ≤ W := le_wGen hA₁
@@ -63,7 +64,7 @@ theorem twoResidual_le_iSup_of_normal {j : ℕ} {H Y T S A K : Subgroup G}
   have hKW : K ≤ Subgroup.normalizer (W : Set G) := le_normalizer_wGen j hKQ
   have hDA : D ≤ A := omegaOneCenterOf_le_of_isMaxElemAbelian hAmax
   have hDK : D ≤ K := hDA.trans hAK
-  have hDel : IsElemAbelian 2 D := B2F.isElemAbelian_omegaOneCenterOf _
+  have hDel : IsElemAbelian 2 D := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hDW : D ≤ Subgroup.centralizer (W : Set G) := fun d hd =>
     Subgroup.mem_centralizer_iff.2 fun w hw => mem_centralizer_of_mem_omegaOneCenterOf hd (hWJ hw)
   set X := K ⊓ Subgroup.centralizer (W : Set G) ⊓ quotStab Q W with hXdef
@@ -113,7 +114,7 @@ theorem twoResidual_le_iSup_of_normal {j : ℕ} {H Y T S A K : Subgroup G}
       · exact Or.inl h
       · exact Or.inr h
     have hD2 : IsPGroup 2 (D.subgroupOf K) :=
-      (B2F.isPGroup_of_isElemAbelian hDel).of_equiv (Subgroup.subgroupOfEquivOfLe hDK).symm
+      (G92.isPGroup_two_of_elem hDel).of_equiv (Subgroup.subgroupOfEquivOfLe hDK).symm
     have hXK' : twoResidual (X.subgroupOf K) ≤
         Subgroup.centralizer (CFSG.Open.pCore 2 ↥K : Set ↥K) := by
       intro y hy
@@ -167,12 +168,12 @@ theorem twoResidual_le_iSup_of_normal {j : ℕ} {H Y T S A K : Subgroup G}
         (fun w hw => (Subgroup.mem_centralizer_iff.1 (hDW hd) w hw)) (hDel.2 d hd)
     have hKE : K ≤ Subgroup.normalizer (E : Set G) :=
       hKW.trans (normalizer_le_normalizer_omegaOneCenterOf W)
-    have hEel : IsElemAbelian 2 E := B2F.isElemAbelian_omegaOneCenterOf W
+    have hEel : IsElemAbelian 2 E := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian W
     have hEA₁ : IsElemAbelian 2 (E ⊔ A₁) :=
       B2F.isElemAbelian_sup_of_commute hEel hA₁.2.1 fun e he a ha =>
         (mem_centralizer_of_mem_omegaOneCenterOf he (hA₁W ha)).symm
     have hEA₁S : E ⊔ A₁ ≤ S :=
-      sup_le (((omegaOneCenterOf_le W).trans hWQ).trans hQS) (inf_le_left.trans hAS)
+      sup_le (((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le W).trans hWQ).trans hQS) (inf_le_left.trans hAS)
     have hrelE : A₁.relIndex E ≤ 2 ^ j := by
       have h3 := Subgroup.relIndex_mul_card A₁ (E ⊔ A₁)
       have e : A₁ ⊓ (E ⊔ A₁) = A₁ := inf_eq_left.2 le_sup_right

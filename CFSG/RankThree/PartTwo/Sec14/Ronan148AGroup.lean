@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofComp
 import CFSG.RankThree.PartTwo.Sec14.Ronan148NCentTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,11 +29,11 @@ theorem eq_of_le_sup_centralizer_of_three {J X Y A : Subgroup Γ} {e : Γ}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set D : Subgroup Γ := X ⊓ Subgroup.centralizer (J : Set Γ)
   have hAD : A ≤ Subgroup.normalizer (D : Set Γ) := fun a ha =>
-    CFSG.RankThree.PartTwo.Sec14.Ronan148N.mem_normalizer_inf148 (hAX ha)
-      (CFSG.RankThree.PartTwo.Sec14.Ronan148N.mem_normalizer_centralizer148 (hAJ ha))
+    mem_normalizer_inf_of_mem (hAX ha)
+      (mem_normalizer_centralizer_of_mem (hAJ ha))
   have hD3 : ¬ 3 ∣ Nat.card D := by
     intro h3D
-    have hmod := CFSG.RankThree.PartTwo.Sec6.card_inf_centralizer_modEq hA hAD
+    have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hA hAD
     have h3C : 3 ∣ Nat.card (D ⊓ Subgroup.centralizer (A : Set Γ) : Subgroup Γ) :=
       Nat.modEq_zero_iff_dvd.mp (hmod.trans (Nat.modEq_zero_iff_dvd.mpr h3D))
     obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' 3 h3C
@@ -55,11 +57,11 @@ theorem eq_of_le_sup_centralizer_of_three {J X Y A : Subgroup Γ} {e : Γ}
     obtain ⟨j, hj, c, hc, rfl⟩ :=
       CFSG.RankThree.PartTwo.Sec14.Item148Res5.mem_sup_centralizer_iff.mp (hXJC hx)
     have hjN : j ∈ Subgroup.normalizer (Subgroup.centralizer (J : Set Γ) : Set Γ) :=
-      CFSG.RankThree.PartTwo.Sec14.Ronan148N.mem_normalizer_centralizer148
+      mem_normalizer_centralizer_of_mem
         (Subgroup.le_normalizer hj)
     have hcN : c ∈ Subgroup.normalizer (Subgroup.centralizer (J : Set Γ) : Set Γ) :=
       Subgroup.le_normalizer hc
-    exact CFSG.RankThree.PartTwo.Sec14.Ronan148N.mem_normalizer_inf148
+    exact mem_normalizer_inf_of_mem
       (Subgroup.le_normalizer hx) (mul_mem hjN hcN)
   have hPbot : pPrimeCoreOf 3 X = ⊥ := by
     refine hY3 (pPrimeCoreOf 3 X)
@@ -80,33 +82,5 @@ theorem eq_of_le_sup_centralizer_of_three {J X Y A : Subgroup Γ} {e : Γ}
   have hc1 : c = 1 := Subgroup.mem_bot.mp (hDbot hcD)
   rw [← hjc, hc1, mul_one]
   exact hj
-
-theorem card_zpowers_sup_zpowers_le {x y : Γ} (hxy : x * y = y * x) (hx : x ^ 3 = 1)
-    (hy : y ^ 3 = 1) :
-    Nat.card (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup Γ) ≤ 9 := by
-  have hc : Commute x y := hxy
-  have hyC : y ∈ Subgroup.centralizer (Subgroup.zpowers x : Set Γ) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (SetLike.mem_coe.mp ha)
-    exact hc.zpow_left k
-  have hN : Subgroup.zpowers y ≤ Subgroup.normalizer (Subgroup.zpowers x : Set Γ) :=
-    Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer (Subgroup.zpowers x : Set Γ) hyC)
-  have hprod := Subgroup.coe_mul_of_right_le_normalizer_left (Subgroup.zpowers x)
-    (Subgroup.zpowers y) hN
-  have hsurj : Function.Surjective (fun p : ↥(Subgroup.zpowers x) × ↥(Subgroup.zpowers y) =>
-      (⟨(p.1 : Γ) * (p.2 : Γ), mul_mem (Subgroup.mem_sup_left p.1.2)
-        (Subgroup.mem_sup_right p.2.2)⟩ :
-          ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup Γ))) := by
-    rintro ⟨g, hg⟩
-    have hg' : g ∈ (↑(Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup Γ) : Set Γ) := hg
-    rw [hprod] at hg'
-    obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp hg'
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_prod, Nat.card_zpowers, Nat.card_zpowers] at hle
-  have hx3 : orderOf x ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hx)
-  have hy3 : orderOf y ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hy)
-  exact le_trans hle (le_trans (Nat.mul_le_mul hx3 hy3) (by norm_num))
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148A

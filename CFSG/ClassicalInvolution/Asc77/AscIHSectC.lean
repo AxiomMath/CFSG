@@ -124,7 +124,7 @@ theorem TransSection.of_simple (hΩ : HypOmegaMod p f Ω) (hne : Ω.Nonempty)
   obtain ⟨K, hK⟩ := hne
   obtain ⟨z, hz⟩ := hΩ.classical K hK
   exact { hyp := hΩ
-          oddCore := ih8_oddCore_eq_bot_of_simple hz.orderOf_eq_two
+          oddCore := Generic.oddCore_eq_bot_of_simple hz.orderOf_eq_two
           gen := ih8_omegaGen_eq_top hΩ.conjInvariant hK (ih8_member_ne_bot hz)
           trans := htrans
           aEmpty := hA }

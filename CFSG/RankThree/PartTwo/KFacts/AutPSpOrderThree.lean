@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoGeneration
 import CFSG.RankThree.Classical.SemilinearFixedBasis
 import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -30,7 +33,7 @@ theorem exists_isUnit_det_fixed_index {ℓ e : ℕ} (hℓ : ℓ.Prime) (he : 1 �
     (AddEquiv.piCongrRight fun _ => σ.toAddEquiv).trans Aeq.toAddEquiv
   have hT : ∀ v, T v = A' *ᵥ (σ ∘ v) := fun v => by
     change Aeq (fun i => σ (v i)) = _
-    rw [← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+    rw [← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
     rfl
   have hTfun : (⇑T) = fun w : ι → k => A' *ᵥ (σ ∘ w) := funext hT
   have ha : ∀ (c : k) (v : ι → k), T (c • v) = σ c • T v := fun c v => by
@@ -59,27 +62,6 @@ theorem exists_isUnit_det_fixed_index {ℓ e : ℕ} (hℓ : ℓ.Prime) (he : 1 �
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [Matrix.map_apply, Module.Basis.toMatrix_apply, Pi.basisFun_repr]
     rfl
-
-omit [DecidableEq ι] in
-theorem map_mul_ringEquiv' (σ : k ≃+* k) (X Y : Matrix ι ι k) :
-    (X * Y).map σ = X.map σ * Y.map σ :=
-  Matrix.map_mul (f := (σ : k →+* k))
-
-omit [Fintype ι] in
-theorem map_one_ringEquiv' (σ : k ≃+* k) : (1 : Matrix ι ι k).map σ = 1 :=
-  Matrix.map_one _ (map_zero σ) (map_one σ)
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem map_smul_ringEquiv' (σ : k ≃+* k) (a : k) (X : Matrix ι ι k) :
-    (a • X).map σ = σ a • X.map σ := by
-  ext i j
-  simp
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem map_map_ringEquiv' (σ τ : k ≃+* k) (X : Matrix ι ι k) :
-    (X.map τ).map σ = X.map ⇑(σ * τ) := by
-  rw [Matrix.map_map]
-  rfl
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem eq_one_of_smul_eq_self' {a : k} {X : Matrix ι ι k} (hX : X ≠ 0) (h1 : a • X = X) :
@@ -115,9 +97,9 @@ theorem exists_mul_map_eq_scalar_mul_of_orderOf_eq_three_index [Finite k] [Nonem
     exact not_isUnit_zero hu
   have hcfix : σ (c : k) = c := by
     have h1 : (M * M.map σ * M.map ⇑(σ * σ)).map σ = M.map σ * M.map ⇑(σ * σ) * M := by
-      rw [map_mul_ringEquiv', map_mul_ringEquiv', map_map_ringEquiv' σ σ,
-        map_map_ringEquiv' σ (σ * σ), ← mul_assoc σ σ σ, hσσσ, hone]
-    rw [hN, map_smul_ringEquiv', map_one_ringEquiv'] at h1
+      rw [map_mul_ringEquiv', map_mul_ringEquiv', map_map_ringEquiv σ σ,
+        map_map_ringEquiv σ (σ * σ), ← mul_assoc σ σ σ, hσσσ, hone]
+    rw [hN, map_smul_ringEquiv, map_one_ringEquiv] at h1
     have h2 : M * (σ (c : k) • (1 : Matrix ι ι k)) = (c : k) • M := by
       rw [h1, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hN, Matrix.smul_mul, Matrix.one_mul]
     rw [Matrix.mul_smul, Matrix.mul_one] at h2
@@ -149,7 +131,7 @@ theorem exists_mul_map_eq_scalar_mul_of_orderOf_eq_three_index [Finite k] [Nonem
     have hv : σ ∘ (σ ∘ (σ ∘ v)) = v := funext fun i => hσx (v i)
     have e1 : A' * (A'.map σ * (A'.map σ).map σ) =
         (d⁻¹ * σ d⁻¹ * σ (σ d⁻¹)) • (M * M.map σ * M.map ⇑(σ * σ)) := by
-      rw [hA', map_smul_ringEquiv', map_smul_ringEquiv', map_map_ringEquiv' σ σ M]
+      rw [hA', map_smul_ringEquiv, map_smul_ringEquiv, map_map_ringEquiv σ σ M]
       simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
       congr 1
       ring
@@ -181,23 +163,6 @@ end Index
 section Symplectic
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem dotProduct_formJ_mulVec_self (v : Fin r ⊕ Fin r → K) : v ⬝ᵥ (formJ r K *ᵥ v) = 0 := by
-  simp only [formJ, dotProduct, Fintype.sum_sum_type, Matrix.mulVec, Matrix.fromBlocks_apply₁₁,
-    Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-    Matrix.zero_apply, zero_mul, Finset.sum_const_zero, zero_add, add_zero, Matrix.neg_apply,
-    neg_mul, Finset.sum_neg_distrib, Matrix.one_apply, ite_mul, one_mul, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true, mul_neg]
-  rw [← sub_eq_add_neg, sub_eq_zero]
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
-theorem formJ_map (σ : K ≃+* K) : (formJ r K).map σ = formJ r K := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [formJ, Matrix.one_apply]
-
-theorem formJ_eq_neg_J : formJ r K = -Matrix.J (Fin r) K := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;> simp [formJ, Matrix.J]
 
 theorem scalar_mem_gsp (c : Kˣ) : GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c ∈ gsp r K := by
   refine ⟨c * c, ?_⟩
@@ -322,7 +287,7 @@ theorem exists_gsp_mul_map_eq_scalar_mul [Finite K] (hr : 1 ≤ r) {σ : K ≃+*
   obtain ⟨μ, hμ⟩ : ∃ μ : K, μ = (d₁ : K) * d₁ * ((μA⁻¹ : Kˣ) : K) := ⟨_, rfl⟩
   have hBσ : B.map σ = μ • B := by
     have e1 : (Xᵀ * J * X).map σ = (X.map σ)ᵀ * J * X.map σ := by
-      rw [map_mul_ringEquiv', map_mul_ringEquiv', ← Matrix.transpose_map, hJ, formJ_map]
+      rw [map_mul_ringEquiv', map_mul_ringEquiv', ← Matrix.transpose_map, hJ, LocalAnalysis.ComponentInitial.SymplecticHigher.formJ_map]
     have e2 : Xᵀ * Miᵀ * J * (Mi * X) = ((μA⁻¹ : Kˣ) : K) • (Xᵀ * J * X) := by
       calc Xᵀ * Miᵀ * J * (Mi * X) = Xᵀ * (Miᵀ * J * Mi) * X := by
             simp only [Matrix.mul_assoc]
@@ -346,7 +311,7 @@ theorem exists_gsp_mul_map_eq_scalar_mul [Finite K] (hr : 1 ≤ r) {σ : K ≃+*
     have h1 : ((B.map σ).map σ).map σ = B := by
       ext i j
       simp [hσx]
-    rw [hBσ, map_smul_ringEquiv', hBσ, smul_smul, map_smul_ringEquiv', hBσ, smul_smul] at h1
+    rw [hBσ, map_smul_ringEquiv, hBσ, smul_smul, map_smul_ringEquiv, hBσ, smul_smul] at h1
     have h2 := eq_one_of_smul_eq_self' hB0 h1
     rw [← h2, map_mul]
     ring
@@ -382,7 +347,7 @@ theorem exists_gsp_mul_map_eq_scalar_mul [Finite K] (hr : 1 ≤ r) {σ : K ≃+*
   obtain ⟨B', hB'⟩ : ∃ B' : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K, B' = bt 0 • B :=
     ⟨_, rfl⟩
   have hB'σ : B'.map σ = B' := by
-    rw [hB', map_smul_ringEquiv', hBσ, smul_smul,
+    rw [hB', map_smul_ringEquiv, hBσ, smul_smul,
       show σ (bt 0) * μ = bt 0 by rw [mul_comm]; exact hμt]
   have hk₀mem : ∀ x, x ∈ k₀ ↔ σ x = x := fun x => by
     rw [← SetLike.mem_coe, hk₀]

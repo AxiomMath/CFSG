@@ -5,6 +5,11 @@ import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.ClassicalInvolution.Orders.Classical
 import CFSG.CGT.Foote82.T66.Overgroup
 public import CFSG.CGT.Foote82.T66.CaseII513End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -13,18 +18,6 @@ namespace CFSG.CGT.Foote82
 open CFSG.Open CFSG.Quasithin.G11 CFSG.RankThree.PartTwo CFSG.PGLModel
 
 namespace CaseII
-
-theorem nontrivial_of_isQuasisimple' {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  obtain ⟨x, y, hxy⟩ := hsimple.exists_pair_ne
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact ⟨a, b, fun hab => hxy (by rw [hab])⟩
-
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
 
 theorem ordBC_two_three : ordBC 2 (3 ^ 1) = 25920 := by
   decide
@@ -75,7 +68,7 @@ theorem eq_component (hHE : HH G L v ≤ layerIn G) (h2E : ¬ 2 ^ 7 ∣ Nat.card
           Subgroup.mem_subgroupOf.2 hx
         rw [h, Subgroup.mem_bot] at this
         exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-      have h1 := card_sup_mul_card_inf hHN
+      have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hHN
       rw [hinf, Subgroup.card_bot, mul_one] at h1
       have hdvd : Nat.card ↥(HH G L v) * Nat.card ↥K ∣ Nat.card ↥(layerIn G) := by
         rw [← h1]
@@ -89,7 +82,7 @@ theorem eq_component (hHE : HH G L v ≤ layerIn G) (h2E : ¬ 2 ^ 7 ∣ Nat.card
         exact (Nat.mul_dvd_mul (show 2 ^ 6 ∣ 25920 by norm_num) h2').trans hdvd
       have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hKodd
       have hq : CFSG.Open.IsQuasisimple ↥K := hK.2.2
-      have : Nontrivial ↥K := nontrivial_of_isQuasisimple' hq
+      have : Nontrivial ↥K := ComponentClassification.Quasisimple.nontrivial hq
       have : Group.IsPerfect ↥K := Group.isPerfect_def.2 hq.1
       exact Group.IsPerfect.not_isSolvable ↥K hsolv
     · intro x hx
@@ -134,7 +127,7 @@ theorem prop514 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG2 : Ca
   obtain ⟨g, d⟩ := c.exists_gd hG1
   obtain ⟨T, hTH₁, hT2, hTc, hzT, huT⟩ := d.exists_T
   have hmaxT := c.sylow_T hs haut hG1 h513 d hTH₁ hT2 hTc hzT huT
-  have hTc' : Nat.card ↥T = 2 ^ 7 := by rw [hTc, c.card_H₁, factorization_51840]
+  have hTc' : Nat.card ↥T = 2 ^ 7 := by rw [hTc, c.card_H₁, factorization_E6_two]
   have hTG : T ≤ G := hTH₁.trans c.H₁_le_G
   have hzE := c.z_not_mem_layerIn h513 hTH₁ hT2 hzT hmaxT
   have hGc := c.card_G_eq hzE
@@ -155,7 +148,7 @@ theorem prop514 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG2 : Ca
   obtain ⟨K, hK, hEK⟩ := c.eq_component hHE h2E
   have hEq : CFSG.IsQuasisimple ↥(layerIn G) := by
     rw [hEK]
-    exact isQuasisimple_of_open' hK.2.2
+    exact Quasithin.B1Red.isQuasisimple_of_open hK.2.2
   have hmaxE : ∀ Y : Subgroup (GLV V), Y ≤ layerIn G → IsPGroup 2 ↥Y → Nat.card ↥Y ≤ 2 ^ 6 := by
     intro Y hYE hY2
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hY2
@@ -183,7 +176,7 @@ theorem prop514 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG2 : Ca
     set TΩ := (TH : Subgroup ↥(HH G L v)).map c.phi.toMonoidHom with hTΩ
     have hTΩc : Nat.card ↥TΩ = 2 ^ (Nat.card ↥(omegaMinusTwo 2)).factorization 2 := by
       rw [hTΩ, Subgroup.card_map_of_injective (f := c.phi.toMonoidHom) c.phi.injective,
-        Sylow.card_eq_multiplicity, c.card_H, card_omega]
+        Sylow.card_eq_multiplicity, c.card_H, MC2.card_omegaMinusTwo_two]
     obtain ⟨e₂⟩ := hG2.2 (Sylow.ofCard TΩ hTΩc) Q
     exact ⟨((e₁.trans ((TH : Subgroup ↥(HH G L v)).equivMapOfInjective _
       (HH G L v).subtype_injective).symm).trans
@@ -204,9 +197,9 @@ theorem prop514 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG2 : Ca
   have hEH : layerIn G = HH G L v := by
     have hCE : G ⊓ Subgroup.centralizer (layerIn G : Set (GLV V)) ≤
         (Subgroup.center ↥(layerIn G)).map (layerIn G).subtype := fun x hx =>
-      mem_center_map_iff.2 ⟨c.centralizer_layerIn_le hzE hx, fun p hp =>
+      Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨c.centralizer_layerIn_le hzE hx, fun p hp =>
         Subgroup.mem_centralizer_iff.1 hx.2 p hp⟩
-    rcases h511b V G (layerIn G) L z ℓ₀ (layerIn_le G) hnorm hidx hCE hEq c.odd_card_center_layerIn
+    rcases h511b V G (layerIn G) L z ℓ₀ (BranchB.layerIn_le G) hnorm hidx hCE hEq c.odd_card_center_layerIn
         c.z_mem_G c.orderOf_z c.isComponentOf_Cz hL (c.isAltNaturalModule hs) hirrE ℓ₀.2 hord hfin
         hsylE with h | h | h
     · exfalso

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A767u
 public import CFSG.Quasithin.H13.L32A767c
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

@@ -43,7 +43,7 @@ theorem exists_minusCoords {W : Type} [CommGroup W] [Finite W] {H : Subgroup (Mu
   obtain ⟨-, K, hK, hKfin, b, c, hKcard, hirr, hR⟩ := hN
   let : Field K := hK
   let : Finite K := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   refine ⟨K, inferInstance, inferInstance, inferInstance, b, c, hKcard, hirr, ?_⟩
   let Γ : Subgroup (GL ιM K) := StatedOmega (StatedQuadMinus 2 K b c)
   have hRΓ : (CFSG.Quasithin.FFModel.nat Γ).Realizes H ⊤ ⊥ := hR
@@ -209,7 +209,7 @@ theorem exists_minusCoords {W : Type} [CommGroup W] [Finite W] {H : Subgroup (Mu
     intro A hA v
     rw [CFSG.LieType.Universal.Spin.coe_quadMinus 2 K b c]
     exact CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-      (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore
+      (RankFourTheoremC.crossExcCl_statedOmega_le
         (StatedQuadMinus 2 K b c) hA) v
   refine ⟨e, hH, ?_, hfixEq⟩
   rintro _ ⟨t, ht, rfl⟩

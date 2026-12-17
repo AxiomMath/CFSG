@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineBasic
 public import CFSG.LocalAnalysis.GL83PartI.I713.Extension
 public import CFSG.LocalAnalysis.SectionRank.PRankIndex
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -75,7 +77,7 @@ theorem isTI_of_cover_bot {D : Data G} {V : Subgroup G} (hV : InCalV D.M V)
   have hCA : ∀ t ∈ V, t ≠ 1 → centralizer ({t} : Set G) ≤ D.M := by
     intro t ht ht1
     obtain ⟨X, -, hU, hXt⟩ := hcov t ht ht1
-    obtain ⟨N, hNmax, hCN⟩ := uc22p22u_exists_isMaxTwoLocal
+    obtain ⟨N, hNmax, hCN⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le
       (uc22p22u_isTwoLocal_centralizer ht1 (hV.2.2.2.2 t ht))
     have hmem : N ∈ calMOf X := ⟨hNmax, hXt.trans hCN⟩
     rw [hU] at hmem
@@ -173,7 +175,7 @@ theorem pRank_centralizer_ge_two_of_mem_V0 {D : Data G} {V₀ V : Subgroup G}
   have hEcard27 : Nat.card E = 27 := by rw [hEcard, h3M]; norm_num
   have hEV₀ : E ≤ normalizer (V₀ : Set G) := hEM.trans hMV₀
   have : ((E ⊓ centralizer (V₀ : Set G)).subgroupOf E).Normal :=
-    ElevenFourteen.normal_inf_centralizer_subgroupOf hEV₀
+    centralizer_inf_normal hEV₀
   have hcyc : IsCyclic (↥E ⧸ (E ⊓ centralizer (V₀ : Set G)).subgroupOf E) :=
     ElevenFourteen.isCyclic_quotient_of_card_le_four Nat.prime_three (by norm_num)
       hEel.isPGroup hEV₀ hcard4
@@ -227,7 +229,7 @@ theorem gap17_21_M22_of (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D V₀ V
       obtain ⟨X, hX, hXel, hXcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num)
         (D.M ⊓ centralizer ({u} : Set G))
       refine ⟨X, hX.trans inf_le_left, hXel.isPGroup, ?_, hX.trans inf_le_right⟩
-      refine uc22p22n_not_isCyclic_of_card Nat.prime_three hXel ?_
+      refine s16k_not_isCyclic_of_elemAbelian Nat.prime_three hXel ?_
       rw [hXcard]
       exact Nat.pow_le_pow_right (by norm_num) h2
     · let x : IntMod V hV.isElemAbelian :=
@@ -245,7 +247,7 @@ theorem gap17_21_M22_of (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D V₀ V
       obtain ⟨X, hX, hXel, hXcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num)
         (D.M ⊓ centralizer ({u} : Set G))
       refine ⟨X, hX.trans inf_le_left, hXel.isPGroup, ?_, hX.trans inf_le_right⟩
-      refine uc22p22n_not_isCyclic_of_card Nat.prime_three hXel ?_
+      refine s16k_not_isCyclic_of_elemAbelian Nat.prime_three hXel ?_
       rw [hXcard]
       exact Nat.pow_le_pow_right (by norm_num) hC2
   have hcovU : ∀ u ∈ V, u ≠ 1 → ∃ X : Subgroup G, X ≤ D.M ∧ UniqueMax D.M X ∧

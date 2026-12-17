@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigBoundA
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLiftField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -144,7 +145,7 @@ theorem le_add_four_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
     have hle : J ⊓ (pPrimeCore 2 ↥M).map M.subtype ≤ (pPrimeCore 2 ↥J).map J.subtype := by
       refine le_pPrimeCore_map inf_le_left ?_ ?_
       · intro g hg
-        exact inf_mem_normalizer' (le_normalizer hg)
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg)
           (le_normalizer_pPrimeCore (le_normalizer (hJM hg)))
       · have h1 : Nat.card ↥(J ⊓ (pPrimeCore 2 ↥M).map M.subtype) ∣
             Nat.card ↥((pPrimeCore 2 ↥M).map M.subtype) := card_dvd_of_le inf_le_right
@@ -179,17 +180,17 @@ theorem le_add_four_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
     change π x ∈ A'
     rw [hπx]
     exact ha
-  have hcardc : Nat.card ↥(σ.supportᶜ : Finset (Fin m)) = m - 4 := by
+  have hcardc : Nat.card ↥(σ.supportFinsetᶜ : Finset (Fin m)) = m - 4 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin,
       hσcard]
-  have : Nontrivial ↥(σ.supportᶜ : Finset (Fin m)) := by
+  have : Nontrivial ↥(σ.supportFinsetᶜ : Finset (Fin m)) := by
     rw [← Finite.one_lt_card_iff_nontrivial]
     omega
-  have : IsSimpleGroup (alternatingGroup ↥(σ.supportᶜ : Finset (Fin m))) :=
+  have : IsSimpleGroup (alternatingGroup ↥(σ.supportFinsetᶜ : Finset (Fin m))) :=
     alternatingGroup.isSimpleGroup (by omega)
   have : IsSimpleGroup ↥A' := MulEquiv.isSimpleGroup (fixAltEquiv σ).symm
   have hA'na : ∃ a b : ↥A', a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt_nonabelian_of_card (Ω := ↥(σ.supportᶜ : Finset (Fin m)))
+    obtain ⟨a, b, hab⟩ := alt_nonabelian_of_card (Ω := ↥(σ.supportFinsetᶜ : Finset (Fin m)))
       (by omega)
     refine ⟨fixAltEquiv σ a, fixAltEquiv σ b, fun h => hab ?_⟩
     apply (fixAltEquiv σ).injective
@@ -261,8 +262,8 @@ theorem le_add_four_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
       · change π x ∈ fixAlt σ
         rw [mem_fixAlt]
         intro ω hω
-        rw [Finset.mem_compl, Perm.notMem_support]
-        rw [Perm.mem_support] at hω
+        rw [Finset.mem_compl, Perm.notMem_supportFinset_iff]
+        rw [Perm.mem_supportFinset_iff] at hω
         by_contra hσω
         exact hω (hτJ x hxJ ω fun h => hσω (hσfix ω h))
       · apply Subtype.ext
@@ -271,7 +272,7 @@ theorem le_add_four_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
         group
     have hJup : Group.IsPerfect ↥(Ju.subgroupOf M) := by
       have : Group.IsPerfect ↥Ju := (Subgroup.isPerfect_iff).mpr
-        (UnbalancedCorr.commutator_eq_of_isPComponent hJuC.1 hJuC.2)
+        (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJuC.1 hJuC.2)
       exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hJuM).symm.toMonoidHom)
         (subgroupOfEquivOfLe hJuM).symm.surjective
     have h1 := HarrisLit.le_perfectResidual_map hJuV hJup

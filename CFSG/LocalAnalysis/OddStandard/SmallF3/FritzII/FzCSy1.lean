@@ -33,7 +33,7 @@ theorem fzc_sy1_of {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
   have hRV : fzR t x₁ x₂ ≤ l41V S t x₁ x₂ := hq.R_le_V
   have hlamV : lam ∈ l41V S t x₁ x₂ := by
     rw [hq.V_eq]
-    exact mem_sup_right (mem_zpowers lam)
+    exact Subgroup.mem_sup_right (mem_zpowers lam)
   have hlamP : lam ∉ fzP t x₁ x₂ rho := fun hl => hq.lam_not_mem_R (hPR hl)
   have hl2P : lam * lam ∈ fzP t x₁ x₂ rho := by
     rw [hlam2]
@@ -54,7 +54,7 @@ theorem fzc_sy1_of {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
     rw [inf_eq_left.mpr hMV, hM, hVc] at h1
     omega
   have htV : t ∈ l41V S t x₁ x₂ := hRV (hKR hctx.hyp.mem_twoCore)
-  have htt : t * t = 1 := S4A.t_mul_self hctx.hyp
+  have htt : t * t = 1 := S4B.p12a_hyp_t_sq hctx.hyp
   obtain ⟨x, hx⟩ :=
     fzr_transfer (fzr_nonabelian_of_wreath hctx.wreath) hV hMV hrel htV htt
   have hP2 : IsPGroup 2 (fzP t x₁ x₂ rho) := hV.1.to_le (hPR.trans hRV)

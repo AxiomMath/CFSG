@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthModel
 public import CFSG.RankThree.GF2n.Stroth80.GlobalModelData
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -35,11 +36,6 @@ theorem singTensor_iff (q : QuadraticForm K (ι → K)) (w : (ι → K) × (ι �
 section Char2
 
 variable [CharP K 2]
-
-private theorem seg_two : (2 : K) = 0 := CharTwo.two_eq_zero
-
-private theorem seg_add_self {V : Type*} [AddCommGroup V] [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, seg_two, zero_smul]
 
 private theorem seg_polar_self (q : QuadraticForm K (ι → K)) (v : ι → K) :
     QuadraticMap.polar q v v = 0 := by
@@ -108,10 +104,10 @@ private theorem seg_mem_of_singular (q : QuadraticForm K (ι → K)) (s y y' : �
       hx's, hys, hy's]
     simp
   have hid : x = z + y + q x' • y' + a • y + b • y' := by
-    have e1 := seg_add_self (K := K) y
-    have e2 := seg_add_self (K := K) (q x' • y')
-    have e3 := seg_add_self (K := K) (a • y)
-    have e4 := seg_add_self (K := K) (b • y')
+    have e1 := MinuscT.add_self_eq_zero_of_charTwo (K := K) y
+    have e2 := MinuscT.add_self_eq_zero_of_charTwo (K := K) (q x' • y')
+    have e3 := MinuscT.add_self_eq_zero_of_charTwo (K := K) (a • y)
+    have e4 := MinuscT.add_self_eq_zero_of_charTwo (K := K) (b • y')
     calc x = x + (a • y + a • y) + (b • y' + b • y') + (y + y) + (q x' • y' + q x' • y') := by
           rw [e1, e2, e3, e4]; simp
       _ = z + y + q x' • y' + a • y + b • y' := by rw [hz, hx']; abel
@@ -903,9 +899,9 @@ private theorem seg_rigid_core [Fintype ι] {q : QuadraticForm K (ι → K)} (hn
     exact congrArg Prod.fst (hF.bij.1 h0)
   have ho_inj : Function.Injective o := by
     intro x y hxy
-    have h1 : o (x + y) = 0 := by rw [ho_add, hxy]; exact seg_add_self (K := K) _
+    have h1 : o (x + y) = 0 := by rw [ho_add, hxy]; exact MinuscT.add_self_eq_zero_of_charTwo (K := K) _
     have h3 := ho_ker _ h1
-    calc x = x + (y + y) := by rw [seg_add_self (K := K), add_zero]
+    calc x = x + (y + y) := by rw [MinuscT.add_self_eq_zero_of_charTwo (K := K), add_zero]
       _ = (x + y) + y := by rw [add_assoc]
       _ = y := by rw [h3, zero_add]
   have ho_surj : Function.Surjective o := by

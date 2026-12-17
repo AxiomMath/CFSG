@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48LayerY
 public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 public import CFSG.Adapters.TauCetiExceptional.EvenD4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

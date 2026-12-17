@@ -89,28 +89,12 @@ theorem isLThreeFour_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (h : 
   obtain ⟨F, hF, hFin, hcard, ⟨f⟩⟩ := h
   exact ⟨F, hF, hFin, hcard, ⟨e.trans f⟩⟩
 
-theorem pRank_mulAut_le_two_of_l34 {K : Type} [Group K] [Finite K] (hperf : commutator K = ⊤)
-    (h : IsLThreeFour (K ⧸ Subgroup.center K)) : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut K)) ≤ 2 :=
-  (CFSG.SectionRank.pRank_top_le_of_injective (by norm_num) (quotientCenterAut' K)
-    (quotientCenterAut'_injective hperf)).trans (pRank_mulAut_le_two_of_isLThreeFour h)
-
 section Quasi
 
 variable {K : Type} [Group K]
 
 noncomputable def equivCenterQuot (hZ : Subgroup.center K = ⊥) : K ≃* K ⧸ Subgroup.center K :=
   QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-
-theorem isSimpleGroup_of_center_eq_bot (hq : CFSG.Open.IsQuasisimple K) (hZ : Subgroup.center K = ⊥) :
-    IsSimpleGroup K := by
-  have := hq.2
-  exact MulEquiv.isSimpleGroup (equivCenterQuot hZ)
-
-theorem exists_noncomm_of_quasisimple (hq : CFSG.Open.IsQuasisimple K) : ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨x, y, fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
 
 theorem mem_fixedPoints_zpowers {S : Type*} [Group S] {f : MulAut S} {s : S} (hs : f s = s) :
     s ∈ fixedPoints (Subgroup.zpowers f) := by
@@ -167,7 +151,7 @@ theorem seitzHyperGamma_eq_top_of_seitz (h2 : KFactSeitzRankTwo) (h3 : Seitz2310
   interval_cases k
   · exact seitzHyperGamma_eq_top_of_plane h2 hp hp2 hZ d e hpd
       (not_d2Exc d e (hex.imp_right And.left) hL34) hE hk
-  · exact h3 p hp hp2 K (isSimpleGroup_of_center_eq_bot hq hZ) (exists_noncomm_of_quasisimple hq) d
+  · exact h3 p hp hp2 K (HardMathSupport.Dickson.Sec6.isSimpleGroup_of_quasisimple_of_center_bot_lin hq hZ) (UniquenessCase.UC22.uc22p20g_nonab_of_quasisimple hq) d
       ⟨(equivCenterQuot hZ).trans e⟩ hpd
       (fun h => hL34 ⟨h.1, isLThreeFour_congr (equivCenterQuot hZ).symm h.2⟩) E hE hk hex
 
@@ -277,7 +261,7 @@ theorem le_glbCore_of_centGenI {p : ℕ} (hp : p.Prime) {B E K : Subgroup Y} (hE
     K ≤ GLBCore p 2 B := by
   refine h.trans (iSup_le fun A => ?_)
   obtain ⟨hAE, hAc⟩ := A.2
-  have hAel : IsElemAbelian p A.1 := elem_mono hE hAE
+  have hAel : IsElemAbelian p A.1 := IsElemAbelian.mono hE hAE
   have hA2 : p ^ 2 ≤ Nat.card A.1 := by
     have h1 : p * p ^ 2 ≤ p * Nat.card A.1 := by
       calc p * p ^ 2 = p ^ 3 := by ring
@@ -292,7 +276,7 @@ theorem le_glbCore_of_centGenI_central {p : ℕ} (hp : p.Prime) {B E C K : Subgr
     (hCK : C ≤ Subgroup.centralizer (K : Set Y)) (hEC : E ⊓ C = ⊥) (hC : C ≠ ⊥)
     (hE2 : p ^ 2 ≤ Nat.card E) (h : K ≤ centGenI p E K) : K ≤ GLBCore p 2 B := by
   have : Fact p.Prime := ⟨hp⟩
-  have hCel : IsElemAbelian p C := elem_mono hB hCB
+  have hCel : IsElemAbelian p C := IsElemAbelian.mono hB hCB
   have hCp : p ≤ Nat.card C := by
     obtain ⟨c, hc⟩ := GL83.CompFam.exists_card_eq_pow hCel
     rcases Nat.eq_zero_or_pos c with h0 | h0
@@ -305,7 +289,7 @@ theorem le_glbCore_of_centGenI_central {p : ℕ} (hp : p.Prime) {B E C K : Subgr
   obtain ⟨hAE, hAc⟩ := A.2
   have hAC : A.1 ⊓ C = ⊥ := le_bot_iff.1 (hEC ▸ inf_le_inf_right C hAE)
   have hcomm : ∀ x ∈ A.1, ∀ y ∈ C, x * y = y * x := fun x hx y hy =>
-    elem_comm hB (hEB (hAE hx)) (hCB hy)
+    IsElemAbelian.comm hB (hEB (hAE hx)) (hCB hy)
   have hDB : A.1 ⊔ C ≤ B := sup_le (hAE.trans hEB) hCB
   have hAp : p ≤ Nat.card A.1 := by
     have h1 : p * p ≤ p * Nat.card A.1 := by
@@ -314,7 +298,7 @@ theorem le_glbCore_of_centGenI_central {p : ℕ} (hp : p.Prime) {B E C K : Subgr
         _ ≤ p * Nat.card A.1 := hAc
     exact Nat.le_of_mul_le_mul_left h1 hp.pos
   have hD2 : p ^ 2 ≤ Nat.card (A.1 ⊔ C : Subgroup Y) := by
-    rw [card_sup_of_commute_of_inf_eq_bot hcomm hAC, pow_two]
+    rw [Quasithin.H13.S126L26.card_sup_of_comm hcomm hAC, pow_two]
     exact Nat.mul_le_mul hAp hCp
   have hle : K ⊓ Subgroup.centralizer (A.1 : Set Y) ≤
       Subgroup.centralizer ((A.1 ⊔ C : Subgroup Y) : Set Y) := by
@@ -328,16 +312,16 @@ theorem le_glbCore_of_centGenI_central {p : ℕ} (hp : p.Prime) {B E C K : Subgr
     intro g hg
     exact Subgroup.mem_centralizer_singleton_iff.1 (hsub hg)
   exact hle.trans ((Subgroup.centralizer_le_normalizer _).trans
-    (normalizer_le_glbCore hDB (two_le_pRank_of_card hp (elem_mono hB hDB) hD2)))
+    (normalizer_le_glbCore hDB (two_le_pRank_of_card hp (IsElemAbelian.mono hB hDB) hD2)))
 
 theorem pow_succ_mul_le {p : ℕ} (hp : p.Prime) {B K : Subgroup Y} (hB : IsElemAbelian p B) {a : ℕ}
     (h : p ^ a * Nat.card (cen B K) < Nat.card (stab B K)) :
     p ^ (a + 1) * Nat.card (cen B K) ≤ Nat.card (stab B K) := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨s, hs⟩ : ∃ s, Nat.card (stab B K) = p ^ s :=
-    GL83.CompFam.exists_card_eq_pow (elem_mono hB inf_le_left)
+    GL83.CompFam.exists_card_eq_pow (IsElemAbelian.mono hB inf_le_left)
   obtain ⟨c, hc⟩ : ∃ c, Nat.card (cen B K) = p ^ c :=
-    GL83.CompFam.exists_card_eq_pow (elem_mono hB inf_le_left)
+    GL83.CompFam.exists_card_eq_pow (IsElemAbelian.mono hB inf_le_left)
   rw [hs, hc, ← pow_add] at h ⊢
   have h1 := (Nat.pow_lt_pow_iff_right hp.one_lt).1 h
   exact Nat.pow_le_pow_right hp.pos (by omega)
@@ -346,16 +330,16 @@ theorem exists_faithful {p : ℕ} (hp : p.Prime) {B K : Subgroup Y} (hB : IsElem
     (hk : p ^ k * Nat.card (cen B K) ≤ Nat.card (stab B K)) :
     ∃ E : Subgroup Y, E ≤ stab B K ∧ E ⊓ Subgroup.centralizer (K : Set Y) = ⊥ ∧ Nat.card E = p ^ k := by
   have : Fact p.Prime := ⟨hp⟩
-  have hNel : IsElemAbelian p (stab B K) := elem_mono hB inf_le_left
+  have hNel : IsElemAbelian p (stab B K) := IsElemAbelian.mono hB inf_le_left
   obtain ⟨B₁, hB₁N, hB₁C, hB₁sup⟩ := InputsSeitz.exists_complement_elem hp hNel (cen_le_stab B K)
   have hcomm : ∀ x ∈ B₁, ∀ y ∈ cen B K, x * y = y * x := fun x hx y hy =>
-    elem_comm hNel (hB₁N hx) (cen_le_stab B K hy)
+    IsElemAbelian.comm hNel (hB₁N hx) (cen_le_stab B K hy)
   have hcard : Nat.card (stab B K) = Nat.card B₁ * Nat.card (cen B K) := by
-    rw [← card_sup_of_commute_of_inf_eq_bot hcomm hB₁C, hB₁sup]
+    rw [← Quasithin.H13.S126L26.card_sup_of_comm hcomm hB₁C, hB₁sup]
   have hle : p ^ k ≤ Nat.card B₁ := by
     rw [hcard] at hk
     exact Nat.le_of_mul_le_mul_right hk Nat.card_pos
-  obtain ⟨j, hj⟩ := GL83.CompFam.exists_card_eq_pow (elem_mono hNel hB₁N)
+  obtain ⟨j, hj⟩ := GL83.CompFam.exists_card_eq_pow (IsElemAbelian.mono hNel hB₁N)
   have hkj : k ≤ j := (Nat.pow_le_pow_iff_right hp.one_lt).1 (by rw [← hj]; exact hle)
   obtain ⟨E₀, hE₀⟩ := Sylow.exists_subgroup_card_pow_prime p
     (show p ^ k ∣ Nat.card B₁ by rw [hj]; exact pow_dvd_pow p hkj)
@@ -467,13 +451,13 @@ theorem input23_19ChevCore_of_seitz (h2 : KFactSeitzRankTwo)
       (pow_succ_mul_le hp hB hsmall)
   have hL34 : ¬ (p = 3 ∧ IsLThreeFour (↥K ⧸ Subgroup.center ↥K)) := by
     rintro ⟨rfl, h⟩
-    have h1 := pRank_mulAut_le_two_of_l34 hK.2.2.1 h
+    have h1 := Claims1245.pRank_mulAut_le_two_of_modCenter hK.2.2.1 h
     omega
   by_cases hgood : ¬ ExcIndex p d.1
   · obtain ⟨E, hEN, hEC, hEcard⟩ := exists_faithful hp hB h3le
     have hEB : E ≤ B := hEN.trans inf_le_left
     have hENK : E ≤ Subgroup.normalizer (K : Set X) := hEN.trans inf_le_right
-    have hEel : IsElemAbelian p E := elem_mono hB hEB
+    have hEel : IsElemAbelian p E := IsElemAbelian.mono hB hEB
     have hgen := seitzHyperGamma_eq_top_of_seitz h2 h3 hR hp hp2 hK.2.2 d ⟨e⟩ hpd hL34
       (isElemAbelian_autIm hEel K)
       (by rw [card_autIm hENK hEC, hEcard]; exact Nat.pow_le_pow_right hp.pos (by norm_num))
@@ -486,7 +470,7 @@ theorem input23_19ChevCore_of_seitz (h2 : KFactSeitzRankTwo)
       ((Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hp.pos (by norm_num))).trans h3le)
     have hE₂B : E₂ ≤ B := hE₂N.trans inf_le_left
     have hE₂NK : E₂ ≤ Subgroup.normalizer (K : Set X) := hE₂N.trans inf_le_right
-    have hE₂el : IsElemAbelian p E₂ := elem_mono hB hE₂B
+    have hE₂el : IsElemAbelian p E₂ := IsElemAbelian.mono hB hE₂B
     have hgen := seitzHyperGamma_eq_top_of_plane h2 hp hp2 hZ d e hpd hnd
       (isElemAbelian_autIm hE₂el K) (by rw [card_autIm hE₂NK hE₂C, hE₂card])
     have hE₂cen : E₂ ⊓ cen B K = ⊥ :=
@@ -582,9 +566,9 @@ theorem rank3CuRes_of_seitz (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple) 
   have hstab : stab (barX 3 (Cg u) B) (barX 3 (Cg u) Kc) = barX 3 (Cg u) B := inf_eq_left.2 hBtN
   have hcen3 : Nat.card (cen (barX 3 (Cg u) B) (barX 3 (Cg u) Kc)) ≤ 3 := by
     obtain ⟨c, hc⟩ : ∃ c, Nat.card (cen (barX 3 (Cg u) B) (barX 3 (Cg u) Kc)) = 3 ^ c :=
-      GL83.CompFam.exists_card_eq_pow (elem_mono hBtel inf_le_left)
+      GL83.CompFam.exists_card_eq_pow (IsElemAbelian.mono hBtel inf_le_left)
     have hcr : c ≤ 1 :=
-      (CFSG.SectionRank.le_pRank (by norm_num) le_rfl (elem_mono hBtel inf_le_left) hc).trans hcen
+      (CFSG.SectionRank.le_pRank (by norm_num) le_rfl (IsElemAbelian.mono hBtel inf_le_left) hc).trans hcen
     rw [hc]
     calc 3 ^ c ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) hcr
       _ = 3 := by norm_num
@@ -596,13 +580,13 @@ theorem rank3CuRes_of_seitz (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple) 
       _ = 3 ^ 4 := by norm_num
       _ ≤ 3 ^ CFSG.Open.pRank 3 B := Nat.pow_le_pow_right (by norm_num) hB4
   have hL34b : ¬ IsLThreeFour (barOf 3 Kc ⧸ Subgroup.center (barOf 3 Kc)) := fun h => by
-    have h1 := pRank_mulAut_le_two_of_l34 (Lemma1313.isQuasisimple_barOf_of_pComp hKc).1 h
+    have h1 := Claims1245.pRank_mulAut_le_two_of_modCenter (Lemma1313.isQuasisimple_barOf_of_pComp hKc).1 h
     omega
   by_cases hgood' : ¬ ExcIndex 3 i.1
   · obtain ⟨Ee, hEN, hEC, hEcard⟩ := exists_faithful hp hBtel h3le
     have hEB : Ee ≤ barX 3 (Cg u) B := hEN.trans inf_le_left
     have hENK := hEN.trans inf_le_right
-    have hEel : IsElemAbelian 3 Ee := elem_mono hBtel hEB
+    have hEel : IsElemAbelian 3 Ee := IsElemAbelian.mono hBtel hEB
     have hL34 : ¬ (3 = 3 ∧
         IsLThreeFour (↥(barX 3 (Cg u) Kc) ⧸ Subgroup.center ↥(barX 3 (Cg u) Kc))) :=
       fun h => hL34b (isLThreeFour_congr (Lemma1315b.centerQuotEquiv eK) h.2)
@@ -620,7 +604,7 @@ theorem rank3CuRes_of_seitz (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple) 
       ((Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by norm_num))).trans h3le)
     have hE₂B : E₂ ≤ barX 3 (Cg u) B := hE₂N.trans inf_le_left
     have hE₂NK := hE₂N.trans inf_le_right
-    have hE₂el : IsElemAbelian 3 E₂ := elem_mono hBtel hE₂B
+    have hE₂el : IsElemAbelian 3 E₂ := IsElemAbelian.mono hBtel hE₂B
     have hgen := seitzHyperGamma_eq_top_of_plane h2 hp (by norm_num) hZt i eZ hpi3 hnd
       (isElemAbelian_autIm hE₂el _) (by rw [card_autIm hE₂NK hE₂C, hE₂card])
     have hE₂cen : E₂ ⊓ cen (barX 3 (Cg u) B) (barX 3 (Cg u) Kc) = ⊥ :=

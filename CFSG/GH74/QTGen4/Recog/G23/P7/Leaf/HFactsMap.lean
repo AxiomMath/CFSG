@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Defs
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HFactsSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,11 +60,6 @@ theorem map_normalizer_inf_range (ι : X →* G) (hι : Function.Injective ι) (
         rw [this]
         simp only [map_mul, map_inv]
 
-theorem map_cent_single (ι : X →* G) (hι : Function.Injective ι) (u : X) :
-    Subgroup.centralizer ({ι u} : Set G) ⊓ ι.range =
-      (Subgroup.centralizer ({u} : Set X)).map ι := by
-  rw [← map_centralizer_inf_range ι hι, Set.image_singleton]
-
 theorem map_norm_zpowers (ι : X →* G) (hι : Function.Injective ι) (u : X) :
     Subgroup.normalizer (Subgroup.zpowers (ι u) : Set G) ⊓ ι.range =
       (Subgroup.normalizer (Subgroup.zpowers u : Set X)).map ι := by
@@ -77,18 +73,6 @@ theorem map_cent_set (ι : X →* G) (hι : Function.Injective ι) (S : Subgroup
 theorem map_norm_set (ι : X →* G) (hι : Function.Injective ι) (S : Subgroup X) :
     Subgroup.normalizer (S.map ι : Set G) ⊓ ι.range = (Subgroup.normalizer (S : Set X)).map ι := by
   rw [← map_normalizer_inf_range ι hι, Subgroup.coe_map]
-
-theorem isElemAbelian_map (ι : X →* G) {p : ℕ} {E : Subgroup X} (h : IsElemAbelian p E) :
-    IsElemAbelian p (E.map ι) := by
-  obtain ⟨hc, hp⟩ := h
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨x, hx, hxu⟩ := u.2
-    obtain ⟨y, hy, hyv⟩ := v.2
-    apply Subtype.ext
-    show (u : G) * v = v * u
-    rw [← hxu, ← hyv, ← map_mul, ← map_mul, setLike_mul_comm (s := E) hx hy]
-  · obtain ⟨x, hx, rfl⟩ := hz
-    rw [← map_pow, hp x hx, map_one]
 
 end HFactsAux
 

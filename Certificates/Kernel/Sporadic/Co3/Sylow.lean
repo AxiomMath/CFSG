@@ -39,7 +39,6 @@ theorem zhi : Co3Text.hiOK Co3Z = true := by quickRfl
 theorem zR : allN 276 (fun i => Nat.blt (pg 9 (mask 9) Co3Z i) 276) = true := by quickRfl
 theorem zsq : sqIdK 276 9 (mask 9) (276 * 9) (pidn 276 9) Co3Z = true := by quickRfl
 theorem zne : neIdK 276 9 (mask 9) (276 * 9) (pidn 276 9) Co3Z = true := by quickRfl
-theorem zcan : canonK 276 9 (mask 9) (276 * 9) Co3Z = true := by quickRfl
 theorem center : center3K 276 9 (mask 9) (276 * 9) (pidn 276 9) Co3T.S Co3T.LR Co3T.TR 8 Co3Z =
     true := by quickRfl
 

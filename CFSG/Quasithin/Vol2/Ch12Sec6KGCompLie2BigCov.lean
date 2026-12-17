@@ -9,6 +9,7 @@ public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Open.StatedAPI
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerFinal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,14 +34,6 @@ section SL3
 
 variable {K : Type} [Field K]
 
-theorem pow_three_of_mem_center_sl3 {A : Matrix.SpecialLinearGroup (Fin 3) K}
-    (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K)) : A ^ 3 = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have hm : (A : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by rw [← hrA, ← map_pow, hr, map_one]
-  exact Subtype.ext (by
-    rw [Matrix.SpecialLinearGroup.coe_pow, hm, Matrix.SpecialLinearGroup.coe_one])
-
 end SL3
 
 theorem false_of_autConf_sl3 {M : Type} [Group M] {f : ℕ} (hf : 3 ≤ f) (hM : IsSL3 (2 ^ f) M)
@@ -55,23 +48,19 @@ theorem false_of_autConf_sl3 {M : Type} [Group M] {f : ℕ} (hf : 3 ≤ f) (hM :
     e.trans (specialLinearGroupEquivStatedSL 3 K).symm
   have hZ : Odd (Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K))) :=
     odd_card_of_pow_three fun z => Subtype.ext (by
-      rw [Subgroup.coe_pow, pow_three_of_mem_center_sl3 z.2, Subgroup.coe_one])
+      rw [Subgroup.coe_pow, Setup.Family.center_cube z.2, Subgroup.coe_one])
   have hadm : StatedLieAdmissible .PSL 3 2 f := ⟨Nat.prime_two, by omega, by norm_num, by simp,
     by simp⟩
   exact false_of_autConf_psl3 hf
     (CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient 2 K hadm hK)
     ((h.map e').descend le_rfl hZ)
 
-theorem det_eq_one_of_mem_statedSU {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    (hg : g ∈ StatedSU n q K) : (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hg
-
 theorem pow_three_of_mem_center_su3 {q : ℕ} {K : Type} [Field K]
     (hZc : Subgroup.center (StatedSU 3 q K) = (StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 q K))
     {z : StatedSU 3 q K} (hz : z ∈ Subgroup.center (StatedSU 3 q K)) : z ^ 3 = 1 := by
   rw [hZc, Subgroup.mem_subgroupOf] at hz
   obtain ⟨c, hc⟩ := hz
-  have hdet := det_eq_one_of_mem_statedSU z.2
+  have hdet := Open.StatedAPI.det_of_mem_statedSU z.2
   rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
     Fin.prod_univ_three] at hdet
   apply Subtype.ext

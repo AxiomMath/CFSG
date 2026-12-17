@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35VBlock
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcPlumbAsm
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 
 public section
 
@@ -19,28 +20,6 @@ open CFSG.StandardType.RecipeExcLang (inndiagGroup)
 
 section Hom
 
-
-theorem l3u3Plumb_mem_range_twistedE6InndiagConj {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : Type}
-    [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 2) (σ : K ≃+* K)
-    (hσ : ∀ c, σ c = c ^ (p ^ f)) {β : MulAut ↥(twistedE6RootGroup K σ)}
-    (hβ : β ∈ innAutDerived ↥(twistedE6RootGroup K σ)) :
-    β ∈ (twistedE6InndiagConj K σ).range := by
-  classical
-  obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -⟩, -⟩ :=
-    twisted_E6_all_characteristic_exact_automorphism_normal_form hp hf K hK σ hσ
-  have hKf : Nat.card K = p ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
-  have hcyc : IsCyclic (RingAut K) :=
-    (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic hp K hKf).2
-  have hΘ : innAutDerived ↥(twistedE6RootGroup K σ) ≤ Θ.ker := by
-    refine sup_le ?_ ?_
-    · rw [hker]
-      exact le_sup_left
-    · rw [commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact hcyc.isMulCommutative.is_comm.comm _ _
-  rw [range_twistedE6InndiagConj, ← hker]
-  exact hΘ hβ
 
 end Hom
 
@@ -60,7 +39,7 @@ theorem not_l3u3Pumpup_twE6 (hres : ∀ k, Char2L3U3 Tag.E6 k) (q : TauCeti.Prim
   let e' : S ≃* ↥(twistedE6RootGroup K σ) := e.trans eK
   have hp' := hp.of_congr e'
   obtain ⟨hβ3, hβ1, hno⟩ := (l3u3Pumpup_iff _).1 hp'
-  obtain ⟨h, hh⟩ := l3u3Plumb_mem_range_twistedE6InndiagConj q.prime_p q.exponent_pos hK σ hσ
+  obtain ⟨h, hh⟩ := T263.DX.mem_range_twistedE6InndiagConj_of_mem_innAutDerived q.prime_p q.exponent_pos hK σ hσ
     ((mem_innAutDerived_congr e').2 hβ)
   have hp1 : h ^ 3 = 1 :=
     twistedE6InndiagConj_injective q.prime_p q.exponent_pos hK σ hσ

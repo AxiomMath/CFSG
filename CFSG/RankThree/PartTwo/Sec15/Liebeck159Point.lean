@@ -5,9 +5,6 @@ public import CFSG.RankThree.PartTwo.Sec15.HypR
 public import CFSG.RankThree.PartTwo.Sec4.Statements
 public import CFSG.RankThree.PartTwo.Sec4.Notation
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item133
@@ -33,8 +30,14 @@ import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.RankThree.PartTwo.Sec14.Item148StepCases
 import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
-import Certificates.Certificate2201
-import Certificates.Certificate2202
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+meta import CFSG.Sporadic.Schreier.M22
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
 
 public section
 
@@ -53,7 +56,7 @@ private theorem mul_conj_inv_mem_centralizer {A : Subgroup G}
     (ha : a ∈ A) : a * (w * a⁻¹ * w⁻¹) ∈ Subgroup.centralizer ({w} : Set G) := by
   obtain ⟨φ, hφ, hφk⟩ : ∃ φ : MulAut A, (∀ x : A, ((φ x : A) : G) = w * (x : G) * w⁻¹) ∧
       φ ^ 3 ^ k = 1 := by
-    refine ⟨A.normalizerMonoidHom ⟨w, hwA⟩, fun x => Sec4.normalizerMonoidHom_apply_coe hwA x, ?_⟩
+    refine ⟨A.normalizerMonoidHom ⟨w, hwA⟩, fun x => StandardType.GGRootNorm.coe_normalizerMonoidHom hwA x, ?_⟩
     rw [← map_pow]
     have h1 : (⟨w, hwA⟩ : Subgroup.normalizer (A : Set G)) ^ 3 ^ k = 1 :=
       Subtype.ext (by simpa using hwk)
@@ -132,7 +135,7 @@ theorem isoLThreePi_two_of_ctx159 {A L₀ L : Subgroup G} {c₀ : G} (ctx : Ctx1
   rcases ctx.types with hL3 | ⟨⟨ψ⟩⟩ | ⟨⟨ψ⟩⟩
   · obtain ⟨p, f, hp, hf, hπ⟩ := hL3
     exact Proof154Pi.isoLThreePi_two_of_isoLThreePi hperf hk hf hε
-      (Proof1511.isoLThreePi_of_mulEquiv e.symm hπ)
+      (isoLThreePi_of_mulEquiv' e.symm hπ)
   · have hcard : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 :=
       (Nat.card_congr (e.trans ψ).toEquiv).trans
         KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
@@ -168,7 +171,7 @@ theorem ctx159_point {A L₀ L : Subgroup G} {c₀ c : G} (ctx : Ctx159 G A c₀
     have hmapB : (A ⊓ L₀).map (MulAut.conj w).toMonoidHom = A ⊓ L₀ :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (ctx.normalizer_le_inf hw)
     have h1 := Subgroup.map_inf_eq A L₀ (MulAut.conj w).toMonoidHom (MulAut.conj w).injective
-    rw [Proof1511.map_conj_eq_self hw, hmapB] at h1
+    rw [map_conj_eq_self hw, hmapB] at h1
     exact h1.symm
   have hcL : c ∉ L := hR.hypS.2.2 c hΩ L hL
   have h9 : Nat.card (A ⊓ L : Subgroup G) = 9 := by
@@ -213,7 +216,7 @@ theorem commutator_mem_inf {A L₀ : Subgroup G} {c₀ c w : G} (ctx : Ctx159 G 
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (ctx.normalizer_le_inf hx)
   have hsup : A = Subgroup.zpowers c ⊔ (A ⊓ L₀) := by
     have h := congrArg (fun H : Subgroup G => H.map (MulAut.conj x).toMonoidHom) hsup₀
-    rw [Subgroup.map_sup, Proof1511.map_conj_eq_self hx, hmapB, ← hcx] at h
+    rw [Subgroup.map_sup, map_conj_eq_self hx, hmapB, ← hcx] at h
     exact h
   have hinf : A ⊓ Subgroup.centralizer ({w} : Set G) = A ⊓ L₀ :=
     IsW159.inf_centralizer_eq hw h27 h9

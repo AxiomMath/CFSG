@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74Symm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBOm6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -87,7 +89,7 @@ theorem sec74_C_final [Finite G] (hP : Asc82Tab6P) (hF : Asc82AutFacts) {t : G} 
     exact hctx.z_mem_L
   have hzg2 : orderOf zg = 2 := by
     show orderOf (g⁻¹ * z * g) = 2
-    rw [orderOf_conj_inv g z]
+    rw [orderOf_kconj g z]
     exact hz2
   have hzg4 : InducesTypeSome (CFSG.conjugate L g) zg 6 1 4 1 :=
     inducesTypeSome_conjugate hz4 g

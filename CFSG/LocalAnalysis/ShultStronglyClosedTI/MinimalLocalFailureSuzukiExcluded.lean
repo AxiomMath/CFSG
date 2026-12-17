@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPrimeSylow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPairPrime
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairHullRegularComplement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -13,10 +15,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
 open CFSG.Blueprint
 open CFSG.ShultStronglyClosedTI.ProperPairModel
 
-theorem two_pow_odd_mod_three (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem suzuki_norm_mod_nine {q : ℕ} (hq : q % 3 = 2) : (q ^ 2 - q + 1) % 9 = 3 := by
   obtain ⟨b, rfl⟩ : ∃ b, q = 3 * b + 2 := ⟨q / 3, by omega⟩
   have h1 : (3 * b + 2) ^ 2 - (3 * b + 2) + 1 = 9 * (b ^ 2 + b) + 3 := by
@@ -25,12 +23,6 @@ theorem suzuki_norm_mod_nine {q : ℕ} (hq : q % 3 = 2) : (q ^ 2 - q + 1) % 9 = 
     omega
   rw [h1]
   omega
-
-theorem factorization_eq_one_of_dvd_of_not_sq_dvd {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0)
-    (h1 : p ∣ n) (h2 : ¬ p ^ 2 ∣ n) : n.factorization p = 1 := by
-  have hpos := hp.factorization_pos_of_dvd hn h1
-  by_contra hne
-  exact h2 ((hp.pow_dvd_iff_le_factorization hn).mpr (by omega))
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -79,7 +71,7 @@ theorem suzuki_branch_false_of_conclusions
     have hv : (Nat.card (minimalLocalFailurePairActionPointHull H z) ^ 2 -
         Nat.card (minimalLocalFailurePairActionPointHull H z) + 1).factorization 19 = 1 := by
       rw [hN]
-      exact factorization_eq_one_of_dvd_of_not_sq_dvd h19 (by norm_num) (by norm_num)
+      exact factorization_eq_one h19 (by norm_num) (by norm_num)
         (by norm_num)
     rw [hcard, hv, hq8] at hmod
     exact absurd hmod (by decide)
@@ -98,7 +90,7 @@ theorem suzuki_branch_false_of_conclusions
     obtain ⟨-, hcard, hmod, -⟩ := hcong 3 h3 h3N h3B default
     have hv : (Nat.card (minimalLocalFailurePairActionPointHull H z) ^ 2 -
         Nat.card (minimalLocalFailurePairActionPointHull H z) + 1).factorization 3 = 1 :=
-      factorization_eq_one_of_dvd_of_not_sq_dvd h3 (by omega) h3N (by norm_num; omega)
+      factorization_eq_one h3 (by omega) h3N (by norm_num; omega)
     rw [hcard, hv, pow_one] at hmod
     have h1 := (Nat.modEq_iff_dvd' (by norm_num : 1 ≤ 3)).mp hmod.symm
     have h2 := Nat.le_of_dvd (by norm_num) h1

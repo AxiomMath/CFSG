@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalancePow
 public import CFSG.ClassicalInvolution.Asc77.WP3L52Comp
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,14 +19,6 @@ namespace FrameVertex
 section Abstract
 
 variable {S H : Type} [Group S] [Group H]
-
-theorem eq_one_of_perfect_center {K G : Type*} [Group K] [Group.IsPerfect K] [Group G]
-    (f : K →* Subgroup.center G) : f = 1 := by
-  have hp : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hs : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  ext x
-  have h1 : (⟨f x, x, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-  simpa using congrArg Subtype.val h1
 
 theorem mem_center_of_commutators_central [Group.IsPerfect S] {s : S}
     (h : ∀ t : S, ⁅s, t⁆ ∈ Subgroup.center S) : s ∈ Subgroup.center S := by

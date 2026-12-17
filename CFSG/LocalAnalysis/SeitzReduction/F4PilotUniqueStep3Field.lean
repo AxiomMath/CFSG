@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Basic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsE6
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainOdd
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,8 +54,8 @@ theorem exists_injective_comp_fixedFieldInclusion_eq {G : Type} [Group G] [Finit
       ∀ x : adjointGroup .F4 (fixSubfield σ),
         Φ (fixedFieldInclusion σ x) = ((e.symm x : L) : G) := by
   have : CharP K₂ ReeTag.F4.prime := ‹CharP K₂ 2›
-  have : Finite (fixSubfield σ) := finite_of_natCard_eq_two_pow hk
-  have : CharP (fixSubfield σ) ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hk
+  have : Finite (fixSubfield σ) := finite_of_card_eq_two_pow hk
+  have : CharP (fixSubfield σ) ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hk
   have : Finite (ModGL .F4 (fixSubfield σ)) := finite_modGL
   set α := normalizerMulAut eM ⟨t, htM⟩ with hα
   have hα2 : α ^ 2 = 1 := normalizerMulAut_sq_eq_one eM ht htM

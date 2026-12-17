@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldGlue
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.DicksonNonLocal
 public import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
 import CFSG.GroupTheory.ABGDGroups.LinearStructure
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

@@ -3,7 +3,9 @@ module
 public import Certificates.Data.Kernel.P0VisLen
 public import Aesop.BuiltinRules
 public import Mathlib.Algebra.Group.Nat.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.Finiteness.Attr

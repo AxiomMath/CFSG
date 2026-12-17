@@ -4,6 +4,7 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 namespace CFSG
 end CFSG
@@ -69,3 +70,23 @@ public inductive IsSimpleBenderGroup (G : Type u) [Group G] : Prop
   | isPSU3 (n : ℕ) (_ : 2 ≤ n) (e : G ≃* PSU3Model n)
 
 end CFSG.Theory.Comparator
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem S57.card_sup_le {N H : Subgroup G} (hLE : H ≤ Subgroup.normalizer (N : Set G)) :
+    Nat.card ↥(N ⊔ H) ≤ Nat.card N * Nat.card H := by
+  have h := Set.natCard_mul_le (s := (N : Set G)) (t := (H : Set G))
+  rw [← Subgroup.coe_mul_of_right_le_normalizer_left N H hLE] at h
+  exact h
+
+end CFSG.RankThree.PartTwo.Sec21.FF81
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.CoverExclusion
+
+public theorem mul_ne_one_of_ne {G : Type*} [Group G] {v v' : G} (hv : v * v = 1) (h : v ≠ v') :
+    v * v' ≠ 1 := fun h' =>
+  h ((inv_eq_of_mul_eq_one_right hv).symm.trans (inv_eq_of_mul_eq_one_right h'))
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.CoverExclusion

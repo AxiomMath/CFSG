@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Misc.G23
 public import CFSG.Certificates.Kernel.Misc.Spec.ArrF2
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Char
 
 public section
 
@@ -43,39 +45,14 @@ theorem afterNL_eq (cs : List ℕ) : afterNL cs = (cs.dropWhile fun c => c != 10
       !(c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12)).map fun c =>
     if 48 ≤ c ∧ c ≤ 57 then c - 48 else 0
 
-theorem ofNat_toNat_cases (c : ℕ) :
-    ((Char.ofNat c).toNat = c ∨ (Char.ofNat c).toNat = 0) ∧
-      (c < 128 → (Char.ofNat c).toNat = c) := by
-  unfold Char.ofNat
-  split
-  · exact ⟨Or.inl rfl, fun _ => rfl⟩
-  · rename_i h
-    exact ⟨Or.inr rfl, fun hc => absurd (Or.inl (by omega)) h⟩
-
-theorem ofNat_eq_char {c : ℕ} {d : Char} (hd : 0 < d.toNat) (hd' : d.toNat < 128) :
-    Char.ofNat c = d ↔ c = d.toNat := by
-  rw [← Char.toNat_inj]
-  obtain ⟨h1, h2⟩ := ofNat_toNat_cases c
-  constructor
-  · intro h
-    omega
-  · intro h
-    rw [h, Char.ofNat_toNat]
-
-theorem ne_nl_ofNat (c : ℕ) : (Char.ofNat c != '\n') = (c != 10) := by
-  rw [Bool.eq_iff_iff]
-  simp only [bne_iff_ne, ne_eq]
-  rw [ofNat_eq_char (d := '\n') (by decide) (by decide)]
-  rfl
-
 theorem wsChar_ofNat (c : ℕ) :
     wsChar (Char.ofNat c) = (c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12) := by
   rw [Bool.eq_iff_iff]
   simp only [wsChar, Bool.or_eq_true, beq_iff_eq]
-  rw [ofNat_eq_char (d := ' ') (by decide) (by decide),
-    ofNat_eq_char (d := '\t') (by decide) (by decide),
-    ofNat_eq_char (d := '\n') (by decide) (by decide),
-    ofNat_eq_char (d := '\r') (by decide) (by decide)]
+  rw [KS.PK.F42Parse.ofNat_eq_char (d := ' ') (by decide) (by decide),
+    KS.PK.F42Parse.ofNat_eq_char (d := '\t') (by decide) (by decide),
+    KS.PK.F42Parse.ofNat_eq_char (d := '\n') (by decide) (by decide),
+    KS.PK.F42Parse.ofNat_eq_char (d := '\r') (by decide) (by decide)]
   obtain ⟨h1, h2⟩ := ofNat_toNat_cases c
   have e1 : ' '.toNat = 32 := rfl
   have e2 : '\t'.toNat = 9 := rfl
@@ -83,23 +60,6 @@ theorem wsChar_ofNat (c : ℕ) :
   have e4 : '\r'.toNat = 13 := rfl
   rw [e1, e2, e3, e4]
   omega
-
-theorem digit_ofNat (c : ℕ) :
-    (if (decide ('0' ≤ Char.ofNat c) && decide (Char.ofNat c ≤ '9')) = true then
-        (Char.ofNat c).toNat - '0'.toNat else 0) = if 48 ≤ c ∧ c ≤ 57 then c - 48 else 0 := by
-  obtain ⟨h1, h2⟩ := ofNat_toNat_cases c
-  have e0 : '0'.toNat = 48 := rfl
-  have e9 : '9'.toNat = 57 := rfl
-  have hc : ((decide ('0' ≤ Char.ofNat c) && decide (Char.ofNat c ≤ '9')) = true) ↔
-      (48 ≤ c ∧ c ≤ 57) := by
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Char.le_def, UInt32.le_iff_toNat_le,
-      Char.toNat_val]
-    rw [e0, e9]
-    omega
-  by_cases h : 48 ≤ c ∧ c ≤ 57
-  · rw [ite_eq_left (hc.2 h), ite_eq_left h, e0]
-    omega
-  · rw [ite_eq_right (fun h' => h (hc.1 h')), ite_eq_right h]
 
 theorem decodeEntries_ofList (cs : List ℕ) :
     decodeEntries (String.ofList (cs.map Char.ofNat)) = payloadEntries cs := by
@@ -109,7 +69,7 @@ theorem decodeEntries_ofList (cs : List ℕ) :
   rw [h1, List.dropWhile_map, ← List.map_drop, List.filter_map, List.map_map]
   have e1 : ((fun x : Char => x != '\n') ∘ Char.ofNat) = fun c : ℕ => c != 10 := by
     funext c
-    exact ne_nl_ofNat c
+    exact KS.PK.F42Parse.ne_nl_ofNat c
   have e2 : ((fun c : Char => !wsChar c) ∘ Char.ofNat) =
       fun c : ℕ => !(c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12) := by
     funext c
@@ -118,7 +78,7 @@ theorem decodeEntries_ofList (cs : List ℕ) :
       c.toNat - '0'.toNat else 0) ∘ Char.ofNat) =
       fun c : ℕ => if 48 ≤ c ∧ c ≤ 57 then c - 48 else 0 := by
     funext c
-    exact digit_ofNat c
+    exact KS.PK.F42Parse.digit_ofNat c
   rw [e1, e2, e3]
 
 @[expose] noncomputable def decR (l : List ℕ) : ℕ → ℕ → ℕ :=
@@ -286,7 +246,7 @@ theorem pkMat_decodeK (cs : List ℕ) :
   have hrows : ((rowsOf 4 27 (String.ofList (cs.map Char.ofNat)))[R.val / 2]!)[C.val / 2]! =
       G.getD k0 0 % 4 := by
     unfold rowsOf
-    rw [ofFn_getElem! _ hi, ofFn_getElem! _ hk]
+    rw [getElem!_ofFn_lt _ hi, getElem!_ofFn_lt _ hk]
     simp only [List.getElem?_toArray, decodeEntries_ofList]
     rw [← hG, List.getD_eq_getElem?_getD, hk0, Nat.mul_comm]
   have hentry : toM (CFSG.LieType.Multipliers.G23.blowUp

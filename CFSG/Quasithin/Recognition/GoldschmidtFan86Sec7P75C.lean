@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Arc
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Base
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Rot
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Sq
+import CFSG.Mathlib.Algebra.Group.Action.Defs
 
 public section
 
@@ -83,7 +84,7 @@ theorem mem_nbrStab_of_dist_two (h65 : Fan65 F) (h71a : Fan71a F L) (h71c : Fan7
   have hne : (xe L P ^ j)⁻¹ • w ≠ P.vert 4 := by
     intro h
     have hfix : (xe L P ^ j) • P.vert 4 = P.vert 4 :=
-      zpow_smul_of_smul_eq (MulAction.mem_stabilizer_iff.1 hxs) j
+      eZpow_fix (MulAction.mem_stabilizer_iff.1 hxs) j
     rw [inv_smul_eq_iff, hfix] at h
     rw [h, SimpleGraph.dist_self] at hw
     omega

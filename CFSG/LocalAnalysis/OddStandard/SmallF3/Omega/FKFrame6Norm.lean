@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2GenRefl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma fk_fr_eq_one_of_isSquare_units {a : (ZMod 3)ˣ} (ha : IsSquare a) : a = 1 := by
-  obtain ⟨b, rfl⟩ := ha
-  rcases aux_units_zmod3 b with h | h <;> rw [h] <;> decide
 
 theorem fk_fr_norm_eq (hQ : Q.Nondegenerate) {u v : V} (hu : Q u ≠ 0) (hv : Q v ≠ 0)
     (h : reflOf Q u hu * reflOf Q v hv ∈ omegaGroup hQ) : Q u = Q v := by
@@ -36,7 +33,7 @@ theorem fk_fr_norm_eq (hQ : Q.Nondegenerate) {u v : V} (hu : Q u ≠ 0) (hv : Q 
   have hp : unitOfInvertible (Q u) * unitOfInvertible (Q v) = 1 :=
     fk_fr_eq_one_of_isSquare_units hsq
   have hbb : unitOfInvertible (Q v) * unitOfInvertible (Q v) = 1 := by
-    rcases aux_units_zmod3 (unitOfInvertible (Q v)) with h' | h' <;> rw [h'] <;> decide
+    rcases units_three (unitOfInvertible (Q v)) with h' | h' <;> rw [h'] <;> decide
   have hab : unitOfInvertible (Q u) = unitOfInvertible (Q v) := by
     calc unitOfInvertible (Q u)
         = unitOfInvertible (Q u) *

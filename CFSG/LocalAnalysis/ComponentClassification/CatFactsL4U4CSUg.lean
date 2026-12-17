@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSUf
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLf
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSUe
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem centerSylow_U4 {G : Type} [Group G] [Finite G] {N : Subgroup G} {α : G}
   classical
   obtain ⟨hNn, hC, hα2, hJα, -, hstd, hRM, hRα, hRS, hτα, hτJ, hτR, -⟩ := hcfg
   have : N.Normal := hNn
-  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   have : Finite K := h.finite
   set Φ := AZ.actE eU with hΦ
@@ -75,7 +77,7 @@ theorem centerSylow_U4 {G : Type} [Group G] [Finite G] {N : Subgroup G} {α : G}
     have hdet : ((Yα : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = 1 :=
       ((mem_unitarySU_iff h).1 Yα.2).1
     have h1 := congrArg Matrix.det hAP
-    rw [Matrix.det_mul, Matrix.det_mul, hdet, one_mul, det_X1] at h1
+    rw [Matrix.det_mul, Matrix.det_mul, hdet, one_mul, OCU.det_X1'] at h1
     have hP0 : (P : Matrix (Fin 4) (Fin 4) K).det ≠ 0 :=
       ((Matrix.isUnit_iff_isUnit_det _).1 P.isUnit).ne_zero
     exact (mul_right_eq_self₀.mp h1.symm).resolve_right hP0
@@ -163,9 +165,9 @@ theorem centerSylow_U4 {G : Type} [Group G] [Finite G] {N : Subgroup G} {α : G}
     have := congrArg Subtype.val h2
     simpa using this
   obtain ⟨c₁, hc₁, hc₁R⟩ := AltCent.exists_conj_le hRM hRα hRS (zpowers_le.mpr huM)
-    (CSL.isPGroup_zpowers hu8)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hu8)
   obtain ⟨c₂, hc₂, hc₂R⟩ := AltCent.exists_conj_le hRM hRα hRS (zpowers_le.mpr hwM)
-    (CSL.isPGroup_zpowers hw2)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hw2)
   have hc₁N : c₁ ∈ N := (mem_inf.1 (mem_inf.1 hc₁).1).1
   have hc₂N : c₂ ∈ N := (mem_inf.1 (mem_inf.1 hc₂).1).1
   have hc₁α : c₁ * α = α * c₁ := mem_centralizer_singleton_iff.mp (mem_inf.1 hc₁).2

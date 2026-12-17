@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.FOC.PSLSetup
 public import CFSG.RankThree.PartOne.S11d.LayerDecomp
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,34 +16,6 @@ open CFSG.RankThree.PartOne.KCLinPlane
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 section Solvable
-
-theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
-    [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  classical
-  have := Fintype.ofFinite ι
-  choose k hk using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup k, ?_⟩⟩
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      intro x _
-      simp [Subgroup.mem_pi]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      exact (Subgroup.commutator_mono ih ih).trans (Subgroup.commutator_pi_pi_le _ _)
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' := hle _ hx
-  rw [Subgroup.mem_pi] at hx'
-  funext i
-  have h1 : Subgroup.derivedSeries (G i) (Finset.univ.sup k) = ⊥ := by
-    rw [eq_bot_iff]
-    calc Subgroup.derivedSeries (G i) (Finset.univ.sup k) ≤ Subgroup.derivedSeries (G i) (k i) :=
-          Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (Finset.mem_univ i))
-      _ = ⊥ := hk i
-  exact Subgroup.mem_bot.mp (h1 ▸ hx' i (Set.mem_univ i))
 
 theorem isSolvable_GL_of_small {k : ℕ} {F : Type} [Field F] [Finite F]
     (h : k ≤ 1 ∨ (k = 2 ∧ Nat.card F ≤ 3)) : Group.IsSolvable (GL (Fin k) F) := by

@@ -64,14 +64,9 @@ theorem xor_lt {v w m : ℕ} (hv : v < 2 ^ m) (hw : w < 2 ^ m) : v ^^^ w < 2 ^ m
 theorem toVec_mulVecK (k v : ℕ) : toVec 12 (mulVecK k v) = toMatK k *ᵥ toVec 12 v := by
   rw [mulVecK, toVec_bmulVec, toMat_rowsOf]
 
-theorem bitsOf_lt (n : ℕ) (f : ℕ → Bool) : bitsOf n f < 2 ^ n :=
-  Nat.lt_pow_two_of_testBit _ fun i hi => by
-    rw [testBit_bitsOf]
-    simp [show ¬ i < n by omega]
-
 theorem mulVecK_lt (k v : ℕ) : mulVecK k v < 4096 := by
   rw [mulVecK, bmulVec]
-  exact bitsOf_lt 12 _
+  exact UnitarySix.YamadaPar.bitsOf_lt 12 _
 
 theorem mulVecK_xor (k v w : ℕ) : mulVecK k (v ^^^ w) = mulVecK k v ^^^ mulVecK k w := by
   apply toVec_injOn (mulVecK_lt _ _)

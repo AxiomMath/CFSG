@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Wreath
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -211,14 +212,6 @@ section AutQuot
 
 variable {K : Type*} [Group K]
 
-theorem s11_commutator_mul_central {d d' z z' : K} (hz : z ∈ center K)
-    (hz' : z' ∈ center K) : ⁅d * z, d' * z'⁆ = ⁅d, d'⁆ := by
-  have h1 : Commute z (d' * z') := (mem_center_iff.1 hz _).symm
-  have h2 : Commute d z' := (mem_center_iff.1 hz' _)
-  rw [commutatorElement_mul_left_eq_conj_mul, h1.commutator_eq,
-    commutatorElement_mul_right_eq_mul_conj, h2.commutator_eq]
-  simp
-
 theorem s11_eq_of_forall_mem_center (hK : commutator K = ⊤) (φ ψ : K →* K)
     (h : ∀ g, (φ g)⁻¹ * ψ g ∈ center K) : φ = ψ := by
   have hle : commutator K ≤ MonoidHom.eqLocus φ ψ := by
@@ -229,7 +222,7 @@ theorem s11_eq_of_forall_mem_center (hK : commutator K = ⊤) (φ ψ : K →* K)
     have e1 : ψ g = φ g * ((φ g)⁻¹ * ψ g) := by group
     have e2 : ψ g' = φ g' * ((φ g')⁻¹ * ψ g') := by group
     show φ ⁅g, g'⁆ = ψ ⁅g, g'⁆
-    rw [map_commutatorElement, map_commutatorElement, e1, e2, s11_commutator_mul_central hg hg']
+    rw [map_commutatorElement, map_commutatorElement, e1, e2, commutatorElement_mul_center hg hg']
   rw [hK] at hle
   ext g
   exact hle (mem_top g)

@@ -75,7 +75,7 @@ theorem sec7_card_inf_conj_of_tame (h34 : Stroth34Statement) (hZV : Sec7ZVStatem
   have hf : Module.finrank K (LinearMap.range ((T : M₀.E →ₗ[K] M₀.E) - 1)) = 8 := by
     have h1 : Nat.card ↥(⁅Q, Subgroup.zpowers x⁆ ⊔ Z) = Nat.card ↥(Vt M (LB M Q B) B Z t) := by
       have e : (⁅Q, Subgroup.zpowers x⁆ ⊔ Z) = conjSubgroup g (Vt M (LB M Q B) B Z t) := hUtx
-      rw [e, card_conjSubgroup]
+      rw [e, natCard_conjSubgroup]
     rw [h1, hVc, ← hKZ] at hcard
     have hpos : 0 < Nat.card K := Nat.card_pos
     have h2 : Nat.card K ^ (2 * 4) = Nat.card K ^ Module.finrank K
@@ -115,7 +115,7 @@ theorem sec7_card_inf_conj_of_tame (h34 : Stroth34Statement) (hZV : Sec7ZVStatem
   have hd4 : 4 ≤ Module.finrank K ↥(U ⊓ LinearMap.range ((T : M₀.E →ₗ[K] M₀.E) - 1)) := by
     omega
   have hZV' : Z ≤ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-    le_inf sec39_Z_le_Vt (hc.Z_le_conjSubgroup sec39_Z_le_Vt hg)
+    le_inf aux_Z_le_Vt (hc.Z_le_conjSubgroup aux_Z_le_Vt hg)
   have hcardInf := M₀.card_eq (inf_le_left.trans hVQ) hZV'
   have himg : ∀ e, e ∈ M₀.img (Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t)) ↔
       e ∈ U ⊓ LinearMap.range ((T : M₀.E →ₗ[K] M₀.E) - 1) := by
@@ -129,7 +129,7 @@ theorem sec7_card_inf_conj_of_tame (h34 : Stroth34Statement) (hZV : Sec7ZVStatem
     · rintro ⟨hU', hR⟩
       obtain ⟨y, hyQ, rfl⟩ := M₀.π_surj e
       have hyV : y ∈ Vt M (LB M Q B) B Z t :=
-        (M₀.mem_img_iff sec39_Z_le_Vt hyQ).mp (mem_imgSub.mp hU')
+        (M₀.mem_img_iff aux_Z_le_Vt hyQ).mp (mem_imgSub.mp hU')
       have hyU : y ∈ Ut Q Z x :=
         (M₀.mem_img_iff (le_sup_right : Z ≤ ⁅Q, Subgroup.zpowers x⁆ ⊔ Z) hyQ).mp
           ((hrange _).mpr hR)

@@ -27,7 +27,7 @@ private theorem so2_mem_decFY {F : Array ℕ} {r : Fin 480} :
     r ∈ decFY F ↔ (r : ℕ) ∈ F.toList := by
   simp [decFY]
 
-private theorem so2_validFY_iff {F : Array ℕ} :
+public theorem so2_validFY_iff {F : Array ℕ} :
     validFY F = true ↔ (∀ x ∈ F.toList, x < 480) ∧ F.toList.Pairwise (· < ·) := by
   have hadj : (∀ i < F.size - 1, F[i]! < F[i + 1]!) ↔ F.toList.Pairwise (· < ·) := by
     rw [List.pairwise_iff_getElem]

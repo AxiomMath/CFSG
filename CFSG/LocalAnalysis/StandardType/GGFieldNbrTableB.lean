@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldNbr
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
 public import CFSG.LocalAnalysis.StandardType.GGInnLocal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -69,7 +70,7 @@ theorem centralizer_le_normalizer_stdSub {p : ℕ} {B : Subgroup G} {x : G} {L D
     Subgroup.centralizer_le hDJ.1
   rw [hDJ.2.2.2.2.1]
   exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-    (mem_normalizer_inf_centralizer (mem_normalizer_of_sstar hS hnc (hCx hg)) (hCD hg))
+    (l94_normalizes_inf (mem_normalizer_of_sstar hS hnc (hCx hg)) (hCD hg))
 
 theorem exists_mem_bstar_inf_of_not_dvd {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hcfg : GGConfig p B Bs x L D J)
@@ -118,7 +119,7 @@ theorem inf_centralizer_le_of_twoSubgroup {p : ℕ} (hp : p.Prime) {B Bs J T : S
     Bs ⊓ Subgroup.centralizer (J : Set G) ≤ B := by
   rintro e ⟨heBs, heJ⟩
   have hEBs : B ⊔ Subgroup.zpowers e ≤ Bs := sup_le hBBs (Subgroup.zpowers_le.mpr heBs)
-  have hE : IsElemAbelian p (B ⊔ Subgroup.zpowers e) := TableB.isElemAbelian_mono hBs hEBs
+  have hE : IsElemAbelian p (B ⊔ Subgroup.zpowers e) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs hEBs
   have heT : e ∈ Subgroup.normalizer (T : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hTJ heJ)
   have hET : B ⊔ Subgroup.zpowers e ≤ Subgroup.normalizer (T : Set G) :=

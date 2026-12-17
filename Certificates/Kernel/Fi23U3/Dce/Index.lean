@@ -12,6 +12,7 @@ public import Certificates.Kernel.Fi23U3.Dce.Chain
 public import CFSG.Certificates.Kernel.TwistDce2.ChainSound
 public import CFSG.Certificates.Kernel.TwistDce3.TupleSound
 public import CFSG.Certificates.Kernel.TwistDce.Cover
+import CFSG.Shared.Init.Data.List.Range
 
 public section
 
@@ -19,17 +20,11 @@ namespace CFSG.KD.Fi23Dce3
 
 open CFSG.KC.TwDce2 CFSG.Certificates.TwDce CFSG.Certificates.CosetEnumeration CFSG.KC.YModel
 open CFSG.Certificates.TwDce2 (chainB_sound chainLens)
-open CFSG.Certificates.TwDce2.Words (kandB_iff)
 open CFSG.KC.LaneChain (getN getL colDat)
 
 @[expose] noncomputable def recBool (r : ℕ) : Bool :=
   (wList (RW r)).all (fun c => decide (c < 12)) &&
     (wList (wInv INVM (RW r)) == (wList (RW r)).reverse.map (ivL INVM))
-
-private theorem range'_join {f : ℕ → Bool} {s m n : ℕ} (h1 : (List.range' s m).all f = true)
-    (h2 : (List.range' (s + m) n).all f = true) : (List.range' s (m + n)).all f = true := by
-  rw [← List.range'_append_1, List.all_append, h1, h2]
-  rfl
 
 theorem rec_bool_0 : (List.range' 0 5502).all recBool = true := by
   quickRfl
@@ -57,13 +52,13 @@ theorem rec_bool_7 : (List.range' 38514 5496).all recBool = true := by
 
 theorem rec_bool : (List.range 44010).all recBool = true := by
   rw [List.range_eq_range']
-  exact range'_join (s := 0) (m := 5502) (n := 38508) rec_bool_0 <|
-    range'_join (s := 5502) (m := 5502) (n := 33006) rec_bool_1 <|
-    range'_join (s := 11004) (m := 5502) (n := 27504) rec_bool_2 <|
-    range'_join (s := 16506) (m := 5502) (n := 22002) rec_bool_3 <|
-    range'_join (s := 22008) (m := 5502) (n := 16500) rec_bool_4 <|
-    range'_join (s := 27510) (m := 5502) (n := 10998) rec_bool_5 <|
-    range'_join (s := 33012) (m := 5502) (n := 5496) rec_bool_6 <|
+  exact all_range'_split (a := 0) (m := 5502) (k := 38508) rec_bool_0 <|
+    all_range'_split (a := 5502) (m := 5502) (k := 33006) rec_bool_1 <|
+    all_range'_split (a := 11004) (m := 5502) (k := 27504) rec_bool_2 <|
+    all_range'_split (a := 16506) (m := 5502) (k := 22002) rec_bool_3 <|
+    all_range'_split (a := 22008) (m := 5502) (k := 16500) rec_bool_4 <|
+    all_range'_split (a := 27510) (m := 5502) (k := 10998) rec_bool_5 <|
+    all_range'_split (a := 33012) (m := 5502) (k := 5496) rec_bool_6 <|
     rec_bool_7
 
 theorem rec_ok : ∀ r < 44010, (∀ c ∈ wList (RW r), c < 12) ∧
@@ -157,7 +152,7 @@ theorem wVal_gWord {G : Type*} [Group G] {y : ℕ → G} (hy : ∀ c < 12, y (iv
 theorem isStabOf_sound {n k g : ℕ} (h : isStabOf RD n k g = true) :
     g < n ∧ 3 ≤ dKind (RD g) ∧ dKind (RD g) < 5 ∧ dN1 (RD g) = k ∧ dN2 (RD g) = k := by
   unfold isStabOf isEq at h
-  simp only [kandB_iff, Nat.blt_eq, Nat.ble_eq,
+  simp only [KC.KDenseP.rpAnd, Nat.blt_eq, Nat.ble_eq,
     CFSG.Certificates.TwDce.Words.sB_eq] at h
   obtain ⟨h1, ⟨h2, h3⟩, h4, h5⟩ := h
   exact ⟨h1, h2, h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
@@ -227,7 +222,7 @@ theorem stabs_sound {k : ℕ} : ∀ {L : List ℕ}, (List.rec (motive := fun _ =
   | [], _, c, hc => absurd hc List.not_mem_nil
   | d :: L, h, c, hc => by
     change CFSG.KC.andB (isStabOf RD 44010 k (Nat.shiftRight d 1)) _ = true at h
-    rw [kandB_iff] at h
+    rw [KC.KDenseP.rpAnd] at h
     rcases List.mem_cons.1 hc with rfl | hc
     · have e : Nat.shiftRight c 1 = c / 2 := by
         rw [show Nat.shiftRight c 1 = c >>> 1 from rfl, Nat.shiftRight_eq_div_pow, pow_one]
@@ -237,7 +232,7 @@ theorem stabs_sound {k : ℕ} : ∀ {L : List ℕ}, (List.rec (motive := fun _ =
 
 theorem cg_stab {i : ℕ} (hi : i < 34) : ∀ c ∈ getL CG i,
     isStabOf RD 44010 (getN DS i) (c / 2) = true :=
-  stabs_sound (kandB_iff.1 (stab_i hi)).1
+  stabs_sound (KC.KDenseP.rpAnd.1 (stab_i hi)).1
 
 theorem fiT_sq : fiT * fiT = 1 := by
   have h := evalWord_codes t6_mem
@@ -351,7 +346,7 @@ variable [Finite Q]
 theorem card_Kg_ge {i : ℕ} (hi : i < 34) : getN CN i ≤ Nat.card (A.Kg i) := by
   have hs := chainB_sound (G := Q) A.xq A.pt A.pt_one A.pt_mul fb_lt A.hxFB (A.Kg i)
     (fun c hc => ⟨gens_ok i hi c hc, Subgroup.subset_closure ⟨c, hc, rfl⟩⟩) (lens_ok i hi)
-    (kandB_iff.1 (stab_i hi)).2
+    (KC.KDenseP.rpAnd.1 (stab_i hi)).2
   have : Nonempty {g : Q // g ∈ A.Kg i ∧ ∀ b ∈ getLL CB i,
       A.pt g (colDat 11 b / 2) = colDat 11 b / 2} :=
     ⟨⟨1, Subgroup.one_mem _, fun b _ => A.pt_one _⟩⟩
@@ -364,7 +359,7 @@ theorem pt_eq_one {q : Q} (hq : ∀ i < NB, A.pt q (CFSG.KC.TwDce.fld BS (16 * i
     CFSG.KC.TwDce.fld BS (16 * i) 65535) : q = 1 := by
   have hch : chainB FB 54 (getLL CW 0) (getLL CB 0) (getLL CS 0) (getLL CT 0)
       (gRegs INVM RW (getL CG 0)) 8748 = true := by
-    have h := (kandB_iff.1 (stab_i (i := 0) (by norm_num))).2
+    have h := (KC.KDenseP.rpAnd.1 (stab_i (i := 0) (by norm_num))).2
     rwa [cn0] at h
   have hs := chainB_sound (G := Q) A.xq A.pt A.pt_one A.pt_mul fb_lt A.hxFB ⊤
     (fun c hc => ⟨gens_ok 0 (by norm_num) c hc, Subgroup.mem_top _⟩) (lens_ok 0 (by norm_num)) hch

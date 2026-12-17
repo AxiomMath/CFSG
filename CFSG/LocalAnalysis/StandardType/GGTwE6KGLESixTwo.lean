@@ -34,7 +34,7 @@ private theorem false_of_dvd_card_fixed {K : Type} [Field K] [Finite K] (hK : Na
     {J₁ : Subgroup (E6Rec K)} (hJ : J₁ ≤ ggFix s) {p : ℕ} (hp : p = 13 ∨ p = 73)
     (hdvd : p ∣ Nat.card J₁) : False := by
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-  obtain ⟨y, rfl⟩ := chevIDImage_subset_inn_of_subsingleton
+  obtain ⟨y, rfl⟩ := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two
     (LargeEvenChevH (LargeEvenCartanE 6) K false) hsI
   let e : E6Rec K ≃* adjointGroup .E6 K := recipeChevEquiv .E6 K
   have hy3 : y ^ 3 = 1 := by

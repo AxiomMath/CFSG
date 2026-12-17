@@ -13,11 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16c167_isPSL_of_isL3 {X : Type} [Group X] (h : IsL3 X 1) : IsPSL 3 2 1 X := by
-  rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · exact h
-  all_goals exact absurd h0 (by norm_num)
-
 theorem s16c167_insp18_case9 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hS : Setting16 D ⊥ V L) {A : Subgroup G} {g : G} {Δ : Set (Subgroup G)}
     (hC : Concl1617 D ⊥ V hV L A g Δ) (hc2 : ¬ Case168_2 D ⊥ V hV L)
@@ -26,10 +21,10 @@ theorem s16c167_insp18_case9 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian
   have hΔ : Δ = wConj D.M ⊥ V hV L := h910 (Or.inl h9)
   obtain ⟨-, hL3, hs15, hsum, -⟩ := h9
   have hM : D.M ≤ normalizer (V : Set G) := hS.hyp16.hyp125.normalizer_eq.ge
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hL : IsPSL 3 2 1 ↥(barSub ⊥ V hV L) := by
     show IsPSL 3 2 1 ↥(lBar ⊥ V hV L)
-    exact s16c167_isPSL_of_isL3 hL3
+    exact s16n9b_isPSL_of_isL3 hL3
   have hsum' : SumOfNat (fun H U Z => BinaryNaturalSL H U Z 3 1)
       (barSub ⊥ V hV L)
       (commSub (⊤ : Subgroup (Vtil (⊥ : Subgroup G) V hV)) (barSub ⊥ V hV L)) ⊥ 3 := by
@@ -52,7 +47,7 @@ theorem s16c167_insp18_case9 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian
   have hmem : ∀ I ∈ Δ,
       imgTil ⊥ V hV I ∈ conjSubs (Mbar D.M ⊥ V hV) (commSub ⊤ (barSub ⊥ V hV L)) :=
     fun I hI => hcj ▸ Set.mem_image_of_mem _ hI
-  have hk3 : D.k + 1 ≤ 3 := by have := s16c167_k_le_two D; omega
+  have hk3 : D.k + 1 ≤ 3 := by have := TwelveSeven.k_le_two D; omega
   refine s16c167_insp18_of_tilde D hM hle ?_ ?_ ?_ ?_ ?_ ?_
   · show D.k + 1 ≤ E3.mParam (Mbar D.M ⊥ V hV)
     exact le_trans hk3 h4

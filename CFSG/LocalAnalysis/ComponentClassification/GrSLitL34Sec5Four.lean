@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Root
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitConn
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGWCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -36,31 +37,6 @@ theorem exists_involution_lift {X : Type*} [Group X] [Finite X] (H : Subgroup X)
     Nat.Coprime.pow_left k pPrimeCore_coprime_card
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
-theorem card_zpowers_sup_eq {G : Type*} [Group G] [Finite G] {x : G} (hx : x * x = 1)
-    {H : Subgroup G} (hxH : x ∈ normalizer (H : Set G)) (hxn : x ∉ H) :
-    Nat.card ↥(zpowers x ⊔ H) = 2 * Nat.card H := by
-  have hle := card_zpowers_sup_le hx hxH
-  have hdvd : Nat.card H ∣ Nat.card ↥(zpowers x ⊔ H) := card_dvd_of_le le_sup_right
-  have hlt : Nat.card H < Nat.card ↥(zpowers x ⊔ H) := by
-    apply card_lt_of_lt
-    refine lt_of_le_of_ne le_sup_right fun h => hxn ?_
-    rw [h]
-    exact mem_sup_left (mem_zpowers x)
-  obtain ⟨c, hc⟩ := hdvd
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  rw [hc] at hle hlt ⊢
-  have hc1 : 1 < c := by
-    by_contra h
-    push Not at h
-    interval_cases c <;> simp_all
-  have hc2 : c ≤ 2 := by
-    by_contra h
-    push Not at h
-    have : Nat.card H * 3 ≤ Nat.card H * c := Nat.mul_le_mul_left _ h
-    omega
-  have : c = 2 := by omega
-  rw [this, mul_comm]
-
 theorem exists_four_inf_centralizer {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (h : IsL34Type (↥L ⧸ Open.fusionZStar ↥L)) :
     ∃ W : Subgroup G, W ≤ L ∧ IsElemTwo W ∧ Nat.card W = 4 ∧
@@ -68,7 +44,7 @@ theorem exists_four_inf_centralizer {G : Type} [Group G] [Finite G] {L : Subgrou
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Lbar := ↥L ⧸ pPrimeCore 2 ↥L with hLbar
   obtain ⟨e₁⟩ := nonempty_quotient_center_equiv_fusionZStar ↥L
-  obtain ⟨ψ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel h
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel h
   set π : Lbar →* PSL3Four.S :=
     (e₁.trans ψ).toMonoidHom.comp (QuotientGroup.mk' (center Lbar)) with hπdef
   have hπ : Function.Surjective π :=
@@ -160,7 +136,7 @@ theorem exists_four_inf_centralizer {G : Type} [Group G] [Finite G] {L : Subgrou
     · exact hw₂ne (Subtype.ext h1)
     · exact hne (by rw [← hfw₁, ← hfw₂, Subtype.ext h1])
   have hcard : Nat.card W = 4 := by
-    rw [hWdef, card_zpowers_sup_eq hw₂G hw₂N hw₂n, Nat.card_zpowers, ho₁]
+    rw [hWdef, L34Facts.card_zpowers_sup_eq hw₂G hw₂N hw₂n, Nat.card_zpowers, ho₁]
   refine ⟨W, hWL, hW, hcard, ?_⟩
   rw [eq_bot_iff]
   rintro x ⟨hxW, hxC⟩

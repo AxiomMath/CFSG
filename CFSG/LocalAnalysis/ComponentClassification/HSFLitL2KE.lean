@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KThree
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -21,10 +25,10 @@ theorem closure_four_eq (a b c d : G) :
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_zpowers _)))
-    · exact mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _)))
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   · refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_ <;> rw [zpowers_le] <;>
       exact subset_closure (by simp)
 
@@ -39,11 +43,6 @@ theorem exists_pow_mem_of_mem_sup {P : Subgroup G} {u g : G} (hu : u ^ 2 = 1)
   rcases mem_or_mul_mem_of_mem_sup_zpowers hu hN hg with h | h
   · exact ⟨0, by norm_num, by simpa using h⟩
   · exact ⟨1, by norm_num, by simpa using h⟩
-
-theorem pow_inv_of_sq {u : G} (hu : u ^ 2 = 1) {e : ℕ} (he : e < 2) : (u ^ e)⁻¹ = u ^ e := by
-  interval_cases e
-  · simp
-  · rw [pow_one, inv_eq_iff_mul_eq_one, ← pow_two, hu]
 
 theorem mem_closure_four {a b c d : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c ^ 2 = 1)
     (hd : d ^ 2 = 1) (hab : a * b = b * a) (hac : a * c = c * a) (had : a * d = d * a)
@@ -60,7 +59,7 @@ theorem mem_closure_four {a b c d : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c
     (sup_le (zpowers_le.mpr (mc hac)) (zpowers_le.mpr (mc hbc))) hgl
   obtain ⟨j, hj, hgj⟩ := exists_pow_mem_of_mem_sup hb (zpowers_le.mpr (mc hab)) hgk
   have hi : ∃ i : ℕ, i < 2 ∧ g * d ^ l * c ^ k * b ^ j = a ^ i := by
-    rcases eq_one_or_eq_of_mem_zpowers ha hgj with h | h
+    rcases mem_zpowers_of_sq ha hgj with h | h
     · exact ⟨0, by norm_num, by rw [h, pow_zero]⟩
     · exact ⟨1, by norm_num, by rw [h, pow_one]⟩
   obtain ⟨i, hi, hgi⟩ := hi
@@ -180,7 +179,7 @@ theorem T_le_normalizer_L2E (C : A.CaseK) {w : X} (hw : w ∈ A.R) :
     A.T ≤ normalizer (L2E S.z w t C.k : Set X) := by
   intro g hg
   obtain ⟨hgk, hgz, hgw⟩ := S.commute_of_mem_T C hg
-  refine mem_normalizer_of_conj_mem fun e he => ?_
+  refine mem_normalizer_of_forall fun e he => ?_
   have hle : L2E S.z w t C.k ≤ (L2E S.z w t C.k).comap (MulAut.conj g).toMonoidHom := by
     rw [L2E, closure_le]
     intro s hs

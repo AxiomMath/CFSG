@@ -35,7 +35,7 @@ theorem twentySeven_dvd_fixedSubgroup_odd_q1 {p f : ℕ} (hp : p.Prime) (hp5 : 5
   · rw [hφ]
     exact twentySeven_dvd_cocycle_q1 ellQ1Lower hp hp2 hp3 hf hq hK σ hσ g hg
   · have := twentySeven_dvd_cocycle_q1 ellQ1Lower hp hp2 hp3 hf hq hK σ hσ g hg
-    rwa [← hφ, oddFixedSubgroup_inv] at this
+    rwa [← hφ, E6Descent.fixedSubgroup_inv_eq] at this
 
 theorem twentySeven_dvd_fixedSubgroup_trialityD4_q1_model {p f : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hf : 1 ≤ f) (hq : (p ^ f) % 3 = 1) (K : Type) [Group K] [Finite K]
@@ -47,7 +47,7 @@ theorem twentySeven_dvd_fixedSubgroup_trialityD4_q1_model {p f : ℕ} (hp : p.Pr
   have hcard' : Nat.card K' = (p ^ f) ^ 3 := hcard
   have hβ3 : MulAut.congr e α ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hβout : MulAut.congr e α ∉ inner (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr e α]
   exact twentySeven_dvd_fixedSubgroup_odd_q1 hp hp5 hf hq hcard' hσ hβ3 hβout
 

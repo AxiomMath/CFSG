@@ -39,7 +39,7 @@ theorem sl_hfam (hF : Nat.card F = 2) (hm : 3 ≤ m) {Y : Type} [Group Y] [Finit
           ↥((rankOne (rootDatum m F).rootGroup i ⊔ rankOne (rootDatum m F).rootGroup j).map π)) := by
   subst hM
   have hinj := borelQuotient_injective_of_one h
-  have hH := borelQuotient_torus_eq_bot_of_one h
+  have hH := McLaughlin.TightPairAndPureRank.borelQuotient_torus_eq_bot h
   let a : Fin m := ⟨0, by omega⟩
   let b : Fin m := ⟨1, by omega⟩
   let c : Fin m := ⟨2, by omega⟩

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeSwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwap
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeGen
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -16,14 +19,10 @@ section Coherent
 variable {G : Type*} [Group G] {L : Subgroup G} {K : Type} [Field K] {n : ℕ}
   {e : L ≃* StatedSp n K} {t : G}
 
-theorem compl_pair_nonempty (hn : 3 ≤ n) (a b : Fin n) : ({a, b}ᶜ : Finset (Fin n)).Nonempty := by
-  obtain ⟨c, hca, hcb⟩ := exists_ne_ne_of_three_le hn a b
-  exact ⟨c, mem_compl_pair_iff'.2 ⟨hca, hcb⟩⟩
-
 theorem compl_triple_nonempty (hn : 4 ≤ n) (a b c : Fin n) :
     ({a, b, c}ᶜ : Finset (Fin n)).Nonempty := by
   classical
-  rw [Finset.nonempty_iff_ne_empty, Ne, Finset.compl_eq_empty_iff]
+  rw [← Finset.ne_empty_iff_nonempty, Ne, Finset.compl_eq_empty_iff]
   intro h
   have h1 := Finset.card_insert_le a ({b, c} : Finset (Fin n))
   have h2 := Finset.card_insert_le b ({c} : Finset (Fin n))
@@ -126,12 +125,6 @@ section Factors
 variable {G : Type*} [Group G] {L : Subgroup G} {K : Type} [Field K] {n : ℕ}
   {e : L ≃* StatedSp n K} {t : G}
 
-theorem sup_le_centralizer_sup {X Y Z W : Subgroup G} (hXZ : X ≤ centralizer (Z : Set G))
-    (hXW : X ≤ centralizer (W : Set G)) (hYZ : Y ≤ centralizer (Z : Set G))
-    (hYW : Y ≤ centralizer (W : Set G)) : X ⊔ Y ≤ centralizer ((Z ⊔ W : Subgroup G) : Set G) := by
-  rw [le_centralizer_iff]
-  exact sup_le (le_centralizer_iff.1 (sup_le hXZ hYZ)) (le_centralizer_iff.1 (sup_le hXW hYW))
-
 theorem sndF_le_centralizer_fstF_of_coherent [CharP K 2] (hn : 4 ≤ n)
     {Q : ∀ k : Fin n, SwapNeighbourParam e t k}
     (hQ : ∀ k l : Fin n, (Q k).fstF (spBlock K ({k, l}ᶜ : Finset (Fin n))) =
@@ -141,7 +134,7 @@ theorem sndF_le_centralizer_fstF_of_coherent [CharP K 2] (hn : 4 ≤ n)
   by_cases hkl : k = l
   · subst hkl
     exact (Q k).sndF_le_centralizer_fstF _ _
-  obtain ⟨m, hmk, hml⟩ := exists_ne_ne_of_three_le (by omega) k l
+  obtain ⟨m, hmk, hml⟩ := exists_ne_ne (by omega) k l
   have hle : ∀ a b : Fin n, spBlock K ({a, b}ᶜ : Finset (Fin n)) ≤
       spBlock K ({a}ᶜ : Finset (Fin n)) :=
     fun a b => spBlock_mono (Finset.compl_subset_compl.2 (by simp))
@@ -197,7 +190,7 @@ theorem exists_swapFactors_neighbourCore [Finite G] [Finite K] [CharP K 2]
       rw [hmapA l]
       exact sndF_le_centralizer_fstF_of_coherent hn hQ k l
   have hnonempty : ∀ k : Fin n, ({k}ᶜ : Finset (Fin n)).Nonempty := fun k => by
-    obtain ⟨c, hc, -⟩ := exists_ne_ne_of_three_le (by omega) k k
+    obtain ⟨c, hc, -⟩ := exists_ne_ne (by omega) k k
     exact ⟨c, mem_compl_singleton_iff'.2 hc⟩
   have hperf : ⁅⨆ k, A k, ⨆ k, A k⁆ = ⨆ k, A k :=
     LinearPilot.commutator_iSup_eq_of_forall A fun k =>

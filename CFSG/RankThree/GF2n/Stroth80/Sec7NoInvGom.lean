@@ -29,10 +29,8 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.Code.Weights
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.B4Statement
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
@@ -55,13 +53,12 @@ public import CFSG.RankThree.GF2n.SupIndepDecomp
 public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -222,12 +219,6 @@ theorem leviE0_polar : polar (quadPlus 3 K) (Pi.single (Sum.inl 0) 1 : Fin 3 ⊕
     (Pi.single (Sum.inr 0) 1) = 1 := by
   rw [show ⇑(quadPlus 3 K) = StatedQuadPlus 3 K from coe_quadPlus 3 K]
   simp [QuadraticMap.polar, StatedQuadPlus, Pi.single_apply]
-
-omit [Finite K] [CharP K 2] in
-theorem leviE0_ne : (Pi.single (Sum.inl 0) 1 : Fin 3 ⊕ Fin 3 → K) ≠ 0 := by
-  intro h
-  have := congrFun h (Sum.inl 0)
-  simp at this
 
 omit [Finite K] [CharP K 2] in
 theorem leviE0'_ne : (Pi.single (Sum.inr 0) 1 : Fin 3 ⊕ Fin 3 → K) ≠ 0 := by

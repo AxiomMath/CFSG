@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymAY
 import CFSG.RankThree.PartTwo.KFacts.K71Coprime
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -135,7 +136,7 @@ theorem commutator_sec11YA_eq {a : G} {Y A : Subgroup G}
     exact Subgroup.map_mono le_sup_left
   apply le_antisymm
   · rw [hM, ← Subgroup.map_commutator]
-    exact Subgroup.map_mono (Item1116Proof.commutator_sup_le_of_comm hA'Y' hA'c)
+    exact Subgroup.map_mono (commutator_sup_le_of_comm hA'Y' hA'c)
   · have : Group.IsPerfect (Y'.map π) := Group.IsPerfect.map π
     calc Y'.map π = ⁅Y'.map π, Y'.map π⁆ := Subgroup.commutator_eq_self.symm
       _ ≤ ⁅sec11YA a Y A, sec11YA a Y A⁆ := Subgroup.commutator_mono hYM hYM
@@ -175,11 +176,6 @@ theorem mem_sup_theta_iff {a : G} {Y A B : Subgroup G}
   rw [h3, hcomm, toSec_coe]
   exact Iff.rfl
 
-theorem not_three_dvd_card_thetaG (a : G) : ¬ 3 ∣ Nat.card (sym1119Theta a) := by
-  unfold sym1119Theta
-  rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact KFacts.not_three_dvd_card_aschbacherSolvableCore _
-
 theorem split_of_equiv {a : G} {Y A : Subgroup G}
     (hY : Y ∈ thetaComponentsAt 3 a) (hAC : A ≤ Subgroup.centralizer ({a} : Set G))
     (hAY : A ≤ Subgroup.normalizer (Y : Set G)) (hA : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u)
@@ -197,7 +193,7 @@ theorem split_of_equiv {a : G} {Y A : Subgroup G}
     have hdvd : orderOf a ∣ Nat.card (sym1119Theta a) :=
       Subgroup.orderOf_dvd_natCard (sym1119Theta a) h
     rw [h3] at hdvd
-    exact not_three_dvd_card_thetaG a hdvd
+    exact not_three_dvd_card_sym1119Theta a hdvd
   have hψa : ψ a₀ ≠ 1 := by
     intro h1
     apply haθ

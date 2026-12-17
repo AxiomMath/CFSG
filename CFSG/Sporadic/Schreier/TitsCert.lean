@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Sporadic.Schreier.TitsCertCheck
 public import CFSG.Sporadic.Schreier.TitsChain
 public import Mathlib.GroupTheory.GroupAction.Transitive
+public import Certificates.Certificate2264
 
 public noncomputable section
 
@@ -31,16 +31,16 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 
 @[expose] def titsBeta (j : Fin 8775) : Fin 1755 := finPt 1755 titsBetaArr[(j : ℕ)]!
 
-theorem titsGenArrs_size : titsGenArrs.size = 4 := titsChains_check.1
+theorem titsGenArrs_size : titsGenArrs.size = 4 := Certificates.certificate2264.1
 
 theorem titsAmbientArrs_size :
-    titsAmbientArrs.size = 14 := titsChains_check.2.1
+    titsAmbientArrs.size = 14 := Certificates.certificate2264.2.1
 
 theorem titsDerivedArrs_size :
-    titsDerivedArrs.size = 13 := titsChains_check.2.2.1
+    titsDerivedArrs.size = 13 := Certificates.certificate2264.2.2.1
 
 theorem titsPerfectArrs_size :
-    titsPerfectArrs.size = 12 := titsChains_check.2.2.2.1
+    titsPerfectArrs.size = 12 := Certificates.certificate2264.2.2.2.1
 
 @[expose] def titsQA : RawSchreierDatum 1755 :=
   RawSchreierDatum.ofArrays 1755 (by norm_num) titsAmbientArrs 4
@@ -61,15 +61,15 @@ theorem titsPerfectArrs_size :
 
 theorem titsGen_rep
     {i : ℕ} (hi : i < 4) : Rep 1755 titsGenArrs[i]! (titsGen i) :=
-  rep_of_allPermsOK titsChains_check.2.2.2.2.1 (by rw [titsGenArrs_size]; exact hi)
+  rep_of_allPermsOK Certificates.certificate2264.2.2.2.2.1 (by rw [titsGenArrs_size]; exact hi)
 
 theorem titsGen_inv {i : ℕ} (hi : i < 4) :
     isInvA 1755 titsGenArrs[i]! (invCand 1755 titsGenArrs[i]!) = true :=
-  isInvA_of_allPermsOK titsChains_check.2.2.2.2.1 (by rw [titsGenArrs_size]; exact hi)
+  isInvA_of_allPermsOK Certificates.certificate2264.2.2.2.2.1 (by rw [titsGenArrs_size]; exact hi)
 
 theorem titsDArr_rep
     {j : ℕ} (hj : j < 2) : Rep 1755 (titsDArr j) (titsDGen j) := by
-  obtain ⟨hu, hv, hu', hv', -⟩ := titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj
+  obtain ⟨hu, hv, hu', hv', -⟩ := Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj
   exact rep_commArr (rep_wordArr (by rw [titsGenArrs_size]) (fun i hi => titsGen_rep hi)
     (fun i hi => titsGen_inv hi) hu) (rep_wordArr (by rw [titsGenArrs_size])
       (fun i hi => titsGen_rep hi) (fun i hi => titsGen_inv hi) hv) hu' hv'
@@ -85,38 +85,38 @@ theorem titsEArr_rep
   have hdi : ∀ i < 2, isInvA 1755 titsDArrs[i]! (invCand 1755 titsDArrs[i]!) = true :=
     fun i hi => by
       rw [titsDArrs_get hi]
-      exact (titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 i hi).2.2.1
-  obtain ⟨hr, hs, -, hr', hs', -⟩ := titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 j hj
+      exact (Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 i hi).2.2.1
+  obtain ⟨hr, hs, -, hr', hs', -⟩ := Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 j hj
   have hsz : 2 ≤ titsDArrs.size := by simp [titsDArrs]
   exact rep_commArr (rep_wordArr hsz hd hdi hr) (rep_wordArr hsz hd hdi hs) hr' hs'
 
 theorem titsAmbient_perm
     {i : ℕ} (hi : i < 4) : permOfArr 1755 titsAmbientArrs[i]! = titsGen i :=
-  eq_of_eqA (rep_of_allPermsOK titsChains_check.2.2.2.2.2.1 (by rw [titsAmbientArrs_size]; omega))
-    (titsGen_rep hi) (titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi)
+  eq_of_eqA (rep_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.1 (by rw [titsAmbientArrs_size]; omega))
+    (titsGen_rep hi) (Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi)
 
 theorem titsDerived_perm
     {j : ℕ} (hj : j < 2) : permOfArr 1755 titsDerivedArrs[j]! = titsDGen j :=
-  eq_of_eqA (rep_of_allPermsOK titsChains_check.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega))
-    (titsDArr_rep hj) (titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj).2.2.2.2
+  eq_of_eqA (rep_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega))
+    (titsDArr_rep hj) (Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj).2.2.2.2
 
 theorem titsPerfect_perm
     {j : ℕ} (hj : j < 2) : permOfArr 1755 titsPerfectArrs[j]! = titsEGen j :=
-  eq_of_eqA (rep_of_allPermsOK titsChains_check.2.2.2.2.2.2.2.1
+  eq_of_eqA (rep_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.2.1
     (by rw [titsPerfectArrs_size]; omega))
-    (titsEArr_rep hj) (titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 j hj).2.2.2.2.2
+    (titsEArr_rep hj) (Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 j hj).2.2.2.2.2
 
 theorem titsQA_valid : ValidSchreier titsQA :=
-  (valid_ofArrays titsChains_check.2.2.2.2.2.1 (by norm_num : 0 < 4)
-    titsChains_check.2.2.2.2.2.2.2.2.1).1
+  (valid_ofArrays Certificates.certificate2264.2.2.2.2.2.1 (by norm_num : 0 < 4)
+    Certificates.certificate2264.2.2.2.2.2.2.2.2.1).1
 
 theorem titsQD_valid : ValidSchreier titsQD :=
-  (valid_ofArrays titsChains_check.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
-    titsChains_check.2.2.2.2.2.2.2.2.2.1).1
+  (valid_ofArrays Certificates.certificate2264.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
+    Certificates.certificate2264.2.2.2.2.2.2.2.2.2.1).1
 
 theorem titsQE_valid : ValidSchreier titsQE :=
-  (valid_ofArrays titsChains_check.2.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
-    titsChains_check.2.2.2.2.2.2.2.2.2.2.1).1
+  (valid_ofArrays Certificates.certificate2264.2.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
+    Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.1).1
 
 theorem titsQA_original : titsQA.originalSubgroup = titsA := by
   have hf : (fun i : Fin 4 => permOfArr 1755 titsAmbientArrs[(i : ℕ)]!) =
@@ -140,19 +140,19 @@ theorem titsQE_original : titsQE.originalSubgroup = titsE := by
   rfl
 
 theorem card_titsA : Nat.card titsA = 35942400 := by
-  rw [← titsQA_original, titsQA, card_ofArrays titsChains_check.2.2.2.2.2.1 (by norm_num : 0 < 4)
-    titsChains_check.2.2.2.2.2.2.2.2.1, titsChains_check.2.2.2.2.2.2.2.2.2.2.2.1]
+  rw [← titsQA_original, titsQA, card_ofArrays Certificates.certificate2264.2.2.2.2.2.1 (by norm_num : 0 < 4)
+    Certificates.certificate2264.2.2.2.2.2.2.2.2.1, Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.1]
   rfl
 
 theorem card_titsD : Nat.card titsD = 17971200 := by
-  rw [← titsQD_original, titsQD, card_ofArrays titsChains_check.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
-    titsChains_check.2.2.2.2.2.2.2.2.2.1, titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.1]
+  rw [← titsQD_original, titsQD, card_ofArrays Certificates.certificate2264.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
+    Certificates.certificate2264.2.2.2.2.2.2.2.2.2.1, Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.1]
   rfl
 
 theorem card_titsE : Nat.card titsE = 17971200 := by
-  rw [← titsQE_original, titsQE, card_ofArrays titsChains_check.2.2.2.2.2.2.2.1
-    (by norm_num : 0 < 4) titsChains_check.2.2.2.2.2.2.2.2.2.2.1,
-    titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
+  rw [← titsQE_original, titsQE, card_ofArrays Certificates.certificate2264.2.2.2.2.2.2.2.1
+    (by norm_num : 0 < 4) Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.1,
+    Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
   rfl
 
 theorem titsQD_base_zero
@@ -175,10 +175,10 @@ theorem titsD_pretransitive :
     show 0 < (finList 1755 titsDerivedBase).length
     decide
   have hfull : ((rawLevels 1755 titsDerivedArrs (baseArr 1755 titsDerivedBase))[0]!).pts.size =
-      1755 := levelSize_of_orbitSizes titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.1 (by decide)
+      1755 := levelSize_of_orbitSizes Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.1 (by decide)
   obtain ⟨g, hg, hgx⟩ : ∃ g ∈ titsQD.originalSubgroup, g (titsQD.base.get ⟨0, h0⟩) = x :=
-    exists_mem_ofArrays_apply_base titsChains_check.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
-      titsChains_check.2.2.2.2.2.2.2.2.2.1 h0 hfull x
+    exists_mem_ofArrays_apply_base Certificates.certificate2264.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
+      Certificates.certificate2264.2.2.2.2.2.2.2.2.2.1 h0 hfull x
   rw [titsQD_base_zero h0] at hgx
   rw [titsQD_original] at hg
   exact ⟨⟨g, hg⟩, hgx⟩
@@ -226,12 +226,12 @@ theorem CERT_Tits_Schreier_validity :
     decide
   · rw [titsQE, RawSchreierDatum.ofArrays_base_toList]
     decide
-  · exact (orbitSizes_ofArrays titsChains_check.2.2.2.2.2.1 (by norm_num : 0 < 4)
-      titsChains_check.2.2.2.2.2.2.2.2.1).trans titsChains_check.2.2.2.2.2.2.2.2.2.2.2.1
-  · exact (orbitSizes_ofArrays titsChains_check.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
-      titsChains_check.2.2.2.2.2.2.2.2.2.1).trans titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.1
-  · exact (orbitSizes_ofArrays titsChains_check.2.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
-      titsChains_check.2.2.2.2.2.2.2.2.2.2.1).trans titsChains_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  · exact (orbitSizes_ofArrays Certificates.certificate2264.2.2.2.2.2.1 (by norm_num : 0 < 4)
+      Certificates.certificate2264.2.2.2.2.2.2.2.2.1).trans Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.1
+  · exact (orbitSizes_ofArrays Certificates.certificate2264.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
+      Certificates.certificate2264.2.2.2.2.2.2.2.2.2.1).trans Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.1
+  · exact (orbitSizes_ofArrays Certificates.certificate2264.2.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
+      Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.1).trans Certificates.certificate2264.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsGen_mem_titsA {i : ℕ} (hi : i < 4) : titsGen i ∈ titsA :=
   Subgroup.subset_closure ⟨⟨i, hi⟩, rfl⟩
@@ -255,8 +255,8 @@ theorem titsE_le_titsD : titsE ≤ titsD :=
 
 theorem titsT_mem_titsD {i : ℕ} (hi : i < 13) : titsT i ∈ titsD := by
   rw [← titsQD_original]
-  exact strong_mem_ofArrays titsChains_check.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
-    titsChains_check.2.2.2.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; exact hi)
+  exact strong_mem_ofArrays Certificates.certificate2264.2.2.2.2.2.2.1 (by norm_num : 0 < 4)
+    Certificates.certificate2264.2.2.2.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; exact hi)
 
 theorem titsT_eq_strongOf {i : ℕ} (hi : i < 13) :
     titsT i = strongOf 2 titsDGen titsDerivedDerivations i := by
@@ -265,9 +265,9 @@ theorem titsT_eq_strongOf {i : ℕ} (hi : i < 13) :
       (baseArr 1755 titsDerivedBase) (wordsArr 2 titsDerivedArrs.size titsDerivedDerivations) 4 =
         true := by
     rw [titsDerivedArrs_size]
-    exact titsChains_check.2.2.2.2.2.2.2.2.2.1
+    exact Certificates.certificate2264.2.2.2.2.2.2.2.2.2.1
   have hi' : i < titsDerivedArrs.size := by simpa [titsDerivedArrs_size] using hi
-  have h := strong_eq_strongOf hk titsChains_check.2.2.2.2.2.2.1 hc i hi'
+  have h := strong_eq_strongOf hk Certificates.certificate2264.2.2.2.2.2.2.1 hc i hi'
   rw [titsT, h]
   have key : ∀ j,
       strongOf 2 (fun i => permOfArr 1755 titsDerivedArrs[i]!) titsDerivedDerivations j =
@@ -282,3 +282,17 @@ theorem titsT_eq_strongOf {i : ℕ} (hi : i < 13) :
   exact key i
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC6.TitsCore
+open Subgroup
+open CFSG.Sporadic.Schreier.Tits (titsD)
+
+public theorem factorization_three : (Nat.card titsD).factorization 3 = 3 := by
+  rw [CFSG.Sporadic.Schreier.Tits.card_titsD, show (17971200 : ℕ) = 3 ^ 3 * 665600 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC6.TitsCore

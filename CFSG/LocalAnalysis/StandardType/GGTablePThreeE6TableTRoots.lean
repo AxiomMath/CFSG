@@ -10,8 +10,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CFSG.LieType.Che
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open Certificates.Data.E6TableT
 
-private lemma rank_e6 : Tag.E6.rank = 6 := rfl
-
 private lemma length_basisVec (i : Nat) : (basisVec i).length = 6 := by
   simp [basisVec]
 
@@ -33,7 +31,7 @@ private lemma ofFn_pi_single (i : Fin Tag.E6.rank) :
     rw [dite_eq_right hk, List.getElem?_eq_none (by simpa using hk6)]
     rfl
 
-private lemma length_row (i : Fin Tag.E6.rank) : (cartan.getD i.val []).length = 6 := by
+public lemma length_row (i : Fin Tag.E6.rank) : (cartan.getD i.val []).length = 6 := by
   fin_cases i <;> decide +kernel
 
 private lemma length_scalarMul (a : Int) (v : Vec) : (scalarMul a v).length = v.length := by
@@ -42,7 +40,7 @@ private lemma length_scalarMul (a : Int) (v : Vec) : (scalarMul a v).length = v.
 private lemma scalarMul_eq_map (a : Int) (v : Vec) :
     scalarMul a v = v.map (fun x => a * x) := rfl
 
-private lemma cartan_eq_row (i j : Fin Tag.E6.rank) :
+public lemma cartan_eq_row (i j : Fin Tag.E6.rank) :
     Tag.E6.cartan i j = (cartan.getD i.val []).getD j.val 0 := by
   fin_cases i <;> fin_cases j <;> decide +kernel
 
@@ -63,10 +61,10 @@ private lemma zipWith_mul_ofFn (i : Fin Tag.E6.rank) (γ : Fin Tag.E6.rank → �
     List.zipWith (· * ·) (cartan.getD i.val []) (List.ofFn γ) =
       List.ofFn (fun j : Fin Tag.E6.rank => (cartan.getD i.val []).getD j.val 0 * γ j) := by
   apply List.ext_getElem
-  · rw [List.length_zipWith, List.length_ofFn, List.length_ofFn, length_row i, rank_e6]
+  · rw [List.length_zipWith, List.length_ofFn, List.length_ofFn, length_row i, NTPlane.rank_e6]
     rfl
   · intro k _ h2
-    have hk6 : k < 6 := by simpa [List.length_ofFn, rank_e6] using h2
+    have hk6 : k < 6 := by simpa [List.length_ofFn, NTPlane.rank_e6] using h2
     rw [List.getElem_zipWith, List.getElem_ofFn, List.getElem_ofFn]
     dsimp only
     rw [List.getD_eq_getElem (cartan.getD i.val []) 0 (by rw [length_row i]; exact hk6)]
@@ -195,6 +193,7 @@ private lemma closure_sound {fuel : Nat} {acc frontier : List Vec}
   | zero => exact ha
   | succ fuel ih =>
       rw [Certificates.Data.E6TableT.closure]
+      simp only []
       split
       · assumption
       · rename_i hne

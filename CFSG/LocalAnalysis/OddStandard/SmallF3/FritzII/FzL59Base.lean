@@ -120,3 +120,32 @@ structure Fz59Base {G : Type} [Group G] [Finite G] (t tau lam rho x₁ x₂ a₁
   even : 2 ^ 10 ∣ Nat.card (fz59N3 t x₁ x₂)
 
 end CFSG.OddStandard.SmallF3.FritzII
+
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem fz59crit_cell_sq {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (c : Fz59Cell) :
+    fz59CellElt b c ^ 2 = b c.1 0 ^ 2 := by
+  obtain ⟨i, k⟩ := c
+  fin_cases k
+  · rfl
+  · exact (hb.quat i).2.1
+  · exact ((hb.quat i).mul_left.2.1).symm
+
+end CFSG.OddStandard.SmallF3.FritzII
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+
+public theorem fz59u_tr_inj {ω ω' : Fin 3 → Fin 3} (h : fz59Tr ω = fz59Tr ω') : ω = ω' := by
+  funext i
+  have hi : (i, ω i) ∈ fz59Tr ω' := by
+    rw [← h]
+    simp [fz59Tr]
+  simp [fz59Tr] at hi
+  exact hi.symm
+
+end CFSG.OddStandard.SmallF3.FritzII

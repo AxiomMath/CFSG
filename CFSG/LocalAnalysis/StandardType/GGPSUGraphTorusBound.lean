@@ -35,20 +35,6 @@ private theorem psuC3_mat_ne_zero {f n : ℕ} {K : Type} [Field K] [Finite K] [C
   have : Nonempty (Fin n) := ⟨⟨0, by have := S.four_le; omega⟩⟩
   exact IsUnit.ne_zero ⟨psuC3_subHom B u, psuC3_subHom_coe B u⟩
 
-private theorem psuC3_J_mul_J (n : ℕ) (K : Type) [Field K] :
-    psuJ n K * psuJ n K = (1 : Matrix (Fin n) (Fin n) K) := by
-  simpa [psuJ, AutPSU.coe_gramJ] using
-    (CFSG.LieType.Universal.Unitary.antidiag_mul_self (F := K) n)
-
-private theorem psuC3_J_inv (n : ℕ) (K : Type) [Field K] :
-    (psuJ n K)⁻¹ = psuJ n K := by
-  exact Matrix.inv_eq_right_inv (psuC3_J_mul_J n K)
-
-private theorem psuC3_dag_eq {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-    (a : Matrix (Fin n) (Fin n) K) :
-    psuDag h a = psuJ n K * (a.map h.bar)ᵀ * psuJ n K := by
-  simp only [psuDag, formAdj, psuC3_J_inv]
-
 private theorem psuC3_map_det {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (a : Matrix (Fin n) (Fin n) K) : (a.map h.bar).det = h.bar a.det := by
   exact (RingHom.map_det h.bar a).symm
@@ -57,8 +43,8 @@ private theorem psuC3_dag_det {f n : ℕ} {K : Type} [Field K] (h : UnitaryField
     (a : Matrix (Fin n) (Fin n) K) :
     (psuDag h a).det = h.bar a.det := by
   have hJ : (psuJ n K).det * (psuJ n K).det = 1 := by
-    rw [← Matrix.det_mul, psuC3_J_mul_J, Matrix.det_one]
-  rw [psuC3_dag_eq h a, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose,
+    rw [← Matrix.det_mul, psuLayer0a_J_mul_J, Matrix.det_one]
+  rw [psuLayer0a_dag_apply h a, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose,
     psuC3_map_det h a]
   calc (psuJ n K).det * h.bar a.det * (psuJ n K).det
       = h.bar a.det * ((psuJ n K).det * (psuJ n K).det) := by ring
@@ -81,42 +67,6 @@ private theorem psuC3_det_theta {f n : ℕ} {K : Type} [Field K] (h : UnitaryFie
   rw [mul_assoc, mul_comm (h.bar a.det) ((X : Matrix (Fin n) (Fin n) K).det)⁻¹,
     ← mul_assoc, mul_inv_cancel₀ hd, one_mul]
 
-private theorem psuC3_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
-  have hgen : ∀ a ∈ psuAlg B, a * (B : Matrix (Fin n) (Fin n) K) =
-      (B : Matrix (Fin n) (Fin n) K) * a := by
-    intro a ha
-    refine Algebra.adjoin_induction
-      (p := fun x _ => x * (B : Matrix (Fin n) (Fin n) K) =
-        (B : Matrix (Fin n) (Fin n) K) * x) ?_ ?_ ?_ ?_ ha
-    · rintro x ⟨s, hs, rfl⟩
-      rw [Set.mem_singleton_iff] at hs
-      subst hs
-      rfl
-    · intro r
-      rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_mul, Matrix.mul_smul,
-        Matrix.one_mul, Matrix.mul_one]
-    · intro x y hx hy hpx hpy
-      rw [add_mul, mul_add, hpx, hpy]
-    · intro x y hx hy hpx hpy
-      rw [Matrix.mul_assoc x y (B : Matrix (Fin n) (Fin n) K), hpy,
-        ← Matrix.mul_assoc x (B : Matrix (Fin n) (Fin n) K) y, hpx,
-        Matrix.mul_assoc (B : Matrix (Fin n) (Fin n) K) x y]
-  intro a ha b hb
-  refine Algebra.adjoin_induction (p := fun x _ => a * x = x * a) ?_ ?_ ?_ ?_ hb
-  · rintro x ⟨s, hs, rfl⟩
-    rw [Set.mem_singleton_iff] at hs
-    subst hs
-    exact hgen a ha
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-      Matrix.mul_one, Matrix.one_mul]
-  · intro x y hx hy hpx hpy
-    rw [mul_add, add_mul, hpx, hpy]
-  · intro x y hx hy hpx hpy
-    rw [← Matrix.mul_assoc a x y, hpx, Matrix.mul_assoc x a y, hpy,
-      ← Matrix.mul_assoc x y a]
-
 private noncomputable def psuC3_psiMonoid {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B) :
     (psuAlg B) →* (psuAlg B) where
@@ -134,7 +84,7 @@ private noncomputable def psuC3_psiMonoid {f n : ℕ} {K : Type} [Field K] [Fini
       psuPsi h X ((a : Matrix (Fin n) (Fin n) K)) *
         psuPsi h X ((b : Matrix (Fin n) (Fin n) K))
     rw [Subalgebra.coe_mul, psuPsi_mul]
-    exact psuC3_comm B _ (psuGraph_star_mem S _ b.2).2 _
+    exact psuCPF_comm B _ (psuGraph_star_mem S _ b.2).2 _
       (psuGraph_star_mem S _ a.2).2
 
 private noncomputable def psuC3_psiUnit {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -169,7 +119,7 @@ private def psuC3_F1 {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     have hdmem : psuDag h (psuC3_mat B t) ∈ psuAlg B :=
       (psuGraph_star_mem S _ htmem).1
     have hpt : psuC3_mat B t * psuDag h (psuC3_mat B t) = 1 := by
-      rw [psuC3_comm B _ htmem _ hdmem]
+      rw [psuCPF_comm B _ htmem _ hdmem]
       exact ht
     have hti : (((t⁻¹ : (psuAlg B)ˣ) : psuAlg B) : Matrix (Fin n) (Fin n) K) *
         psuC3_mat B t = 1 := by
@@ -231,7 +181,7 @@ private theorem psuC3_units_mul_comm {n : ℕ} {K : Type} [Field K] {B : GL (Fin
     (u v : (psuAlg B)ˣ) : u * v = v * u := by
   apply Units.ext
   apply Subtype.ext
-  exact psuC3_comm B (u : psuAlg B) (u : psuAlg B).2 (v : psuAlg B) (v : psuAlg B).2
+  exact psuCPF_comm B (u : psuAlg B) (u : psuAlg B).2 (v : psuAlg B) (v : psuAlg B).2
 
 private theorem psuC3_mul_mul_mul_comm {n : ℕ} {K : Type} [Field K] {B : GL (Fin n) K}
     (a b c d : (psuAlg B)ˣ) : (a * b) * (c * d) = (a * c) * (b * d) := by
@@ -283,7 +233,7 @@ private noncomputable def psuC3_toXJ {f n : ℕ} {K : Type} [Field K]
     rw [AutPSU.XJ, mem_gramSU]
     refine ⟨?_, ?_⟩
     · have h1 : psuDag h (psuC3_mat B t) =
-          psuJ n K * ((psuC3_mat B t).map h.bar)ᵀ * psuJ n K := psuC3_dag_eq h _
+          psuJ n K * ((psuC3_mat B t).map h.bar)ᵀ * psuJ n K := psuLayer0a_dag_apply h _
       have h2 : psuJ n K * ((psuC3_mat B t).map h.bar)ᵀ * psuJ n K * psuC3_mat B t = 1 := by
         rw [← h1]; exact hun
       have h4 : psuJ n K * (psuJ n K * ((psuC3_mat B t).map h.bar)ᵀ * psuJ n K *
@@ -292,7 +242,7 @@ private noncomputable def psuC3_toXJ {f n : ℕ} {K : Type} [Field K]
           psuC3_mat B t) =
           (psuJ n K * psuJ n K) * (((psuC3_mat B t).map h.bar)ᵀ * psuJ n K *
             psuC3_mat B t) := by noncomm_ring
-      rw [h5, psuC3_J_mul_J, Matrix.one_mul] at h4
+      rw [h5, psuLayer0a_J_mul_J, Matrix.one_mul] at h4
       show ((↑(psuC3_subHom B t) : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * psuJ n K *
           (↑(psuC3_subHom B t) : Matrix (Fin n) (Fin n) K) = psuJ n K
       rw [psuC3_subHom_coe]
@@ -308,7 +258,7 @@ private theorem psuC3_mem_chat {f n : ℕ} {K : Type} [Field K]
   refine ⟨1, ?_⟩
   change ((t : psuAlg B) : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
     (1 : K) • ((B : Matrix (Fin n) (Fin n) K) * ((t : psuAlg B) : Matrix (Fin n) (Fin n) K))
-  rw [psuC3_comm B _ (t : psuAlg B).2 _ (Algebra.subset_adjoin ⟨B, rfl, rfl⟩), one_smul]
+  rw [psuCPF_comm B _ (t : psuAlg B).2 _ (Algebra.subset_adjoin ⟨B, rfl, rfl⟩), one_smul]
 
 private theorem psuC3_theta_exists {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
@@ -421,7 +371,7 @@ private noncomputable def psuC3_unitOfUnitary {f n : ℕ} {K : Type} [Field K] [
     (by
       apply Subtype.ext
       rw [Subalgebra.coe_mul, Subalgebra.coe_one]
-      exact (psuC3_comm B t ht.1 (psuDag h t) (psuGraph_star_mem S t ht.1).1).trans ht.2)
+      exact (psuCPF_comm B t ht.1 (psuDag h t) (psuGraph_star_mem S t ht.1).1).trans ht.2)
     (by
       apply Subtype.ext
       rw [Subalgebra.coe_mul, Subalgebra.coe_one]

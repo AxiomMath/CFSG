@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Proving.LBLayerConj
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -22,18 +24,6 @@ theorem glaPrimeCoreOf_top_eq_bot [Finite Y] {p : ℕ} (hp : p.Prime)
   rw [h] at hle
   exact eq_bot_iff.2 hle
 
-theorem isPGroup_three_zpowers {x : Y} (hx3 : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  refine fun g => ⟨1, ?_⟩
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, Subgroup.coe_one, pow_one, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hx3, one_zpow]
-
-theorem isKGroup_open_of_catalog {X : Type} [Group X] (h : CFSG.IsKGroup X) :
-    CFSG.Open.IsKGroup X :=
-  CFSG.KCore.KGroupAllSimple.kGroupNonab h
-
 theorem lemma27_input14_5_of_second (hS : LocalBalance.Input14_5Second) :
     LocalBalance.Lemma27Ns.Input14_5 := by
   intro Y _ _ hK hcore x hx3
@@ -44,7 +34,7 @@ theorem lemma27_input14_5_of_second (hS : LocalBalance.Input14_5Second) :
         rw [Set.mem_singleton_iff.1 hh, mul_one, one_mul]
     rw [hC, glaPrimeCoreOf_top_eq_bot Nat.prime_three hcore, Subgroup.commutator_bot_right]
   · have hQne : Subgroup.zpowers x ≠ ⊥ := fun h => hx1 (Subgroup.zpowers_eq_bot.1 h)
-    have hN := hS Y (isKGroup_open_of_catalog hK) hcore (Subgroup.zpowers x) hQne
+    have hN := hS Y (CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hK) hcore (Subgroup.zpowers x) hQne
       (isPGroup_three_zpowers hx3)
     exact eq_bot_iff.2
       ((Subgroup.commutator_mono (glaPLayer_centralizer_le_normalizer Nat.prime_three hx3)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81JRankOne
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -46,7 +48,7 @@ theorem const_or_weight [CharP K 2] [Finite K] {D : Type*} (u : Kˣ → V) (r : 
     have h1 : Nat.card K = Nat.card Kˣ + 1 := Nat.card_eq_card_units_add_one K
     have h2 : ((Nat.card K : ℕ) : K) = 0 := by
       rw [Nat.card_eq_fintype_card]
-      exact FiniteField.cast_card_eq_zero K
+      exact Nat.cast_card_eq_zero K
     rw [h1, Nat.cast_add, Nat.cast_one] at h2
     have h3 : ((Nat.card Kˣ : ℕ) : K) = -1 := eq_neg_of_add_eq_zero_left h2
     rw [h3, CharTwo.neg_eq]
@@ -225,30 +227,6 @@ theorem weights_trivial {v₀ : V} (S : Setup0 A v₀) {I : Finset (Fin 6)} (hI 
   rw [A.weight_I S.h0 hξ hI d hd v hv]
   simp only [MonoidHom.one_apply, Units.val_one, one_smul]
 
-omit [CharP K 2] in
-private theorem zC_unip_sq [CharP K 2] {W : Submodule K (Fin 6 → K)} {g : GL (Fin 6) K}
-    (hg : g ∈ UnipGL K W) : g * g = 1 := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_one]
-  refine Matrix.ext_iff_mulVec.2 fun v => ?_
-  rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec]
-  obtain ⟨-, h1, h2⟩ := mem_UnipGL_iff.1 hg
-  have hn : (g : Matrix (Fin 6) (Fin 6) K).mulVec v - v ∈ W := h1 v
-  have hfix := h2 _ hn
-  rw [Matrix.mulVec_sub] at hfix
-  have hz : ∀ x : Fin 6 → K, x + x = 0 := fun x => by
-    funext i
-    exact CharTwo.add_self_eq_zero (x i)
-  have h3 : (g : Matrix (Fin 6) (Fin 6) K).mulVec ((g : Matrix (Fin 6) (Fin 6) K).mulVec v) - v =
-      0 := by
-    have e : (g : Matrix (Fin 6) (Fin 6) K).mulVec ((g : Matrix (Fin 6) (Fin 6) K).mulVec v) - v =
-        ((g : Matrix (Fin 6) (Fin 6) K).mulVec ((g : Matrix (Fin 6) (Fin 6) K).mulVec v) -
-          (g : Matrix (Fin 6) (Fin 6) K).mulVec v) +
-          ((g : Matrix (Fin 6) (Fin 6) K).mulVec v - v) := by
-      abel
-    rw [e, hfix, hz]
-  exact sub_eq_zero.1 h3
-
 theorem fix_I0_of_X_fix {v₀ : V} (S : Setup0 A v₀)
     (h : ∀ t, A.X t (A.act (pm K (Equiv.swap 0 3)) v₀) = A.act (pm K (Equiv.swap 0 3)) v₀) :
     A.act (pm K (Equiv.swap 0 3)) v₀ ∈ A.Fix (Wc K I0) := by
@@ -267,7 +245,7 @@ theorem fix_I0_of_X_fix {v₀ : V} (S : Setup0 A v₀)
   have hstab' : ∀ w ∈ Wc K I1, (u' : Matrix (Fin 6) (Fin 6) K).mulVec w ∈ Wc K I1 := hstab
   have hdet' : (u' : Matrix (Fin 6) (Fin 6) K).det = 1 := (mem_UnipGL_iff.1 hu').1
   have hinv' : ∀ v ∈ A.Fix (Wc K I1), A.act u' v = v :=
-    A.act_invol_fix hdet' (zC_unip_sq hu') hstab' (A.finrank_Fix_Wc S.h0 hI1card)
+    A.act_invol_fix hdet' (rkB2_unip_sq hu') hstab' (A.finrank_Fix_Wc S.h0 hI1card)
   obtain ⟨T', hT'def⟩ : ∃ T' : GL (Fin 6) K,
       T' = transvGL K 0 3 (by decide) (-((u : Matrix (Fin 6) (Fin 6) K) 0 3)) := ⟨_, rfl⟩
   have hu_eq : u = u' * T' := by
@@ -284,36 +262,10 @@ theorem fix_I0_of_X_fix {v₀ : V} (S : Setup0 A v₀)
   rw [hu_eq, A.act_mul u' T' hdet' hdetT', mul_apply_eq_comp, hT'v1, hinv' _ hv1I1]
 
 omit [CharP K 2] in
-private theorem zE_exists_s (hq : 4 ≤ Nat.card K) : ∃ s : K, s ≠ 0 ∧ s ≠ 1 := by
-  classical
-  have hfin : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hcon
-  have hcon' : ∀ s : K, s ≠ 0 → s = 1 := fun s hs => by
-    by_contra h1
-    exact hcon ⟨s, hs, h1⟩
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := by
-    intro s _
-    by_cases hs : s = 0
-    · simp [hs]
-    · simp [hcon' s hs]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  omega
-
-omit [CharP K 2] in
-private theorem zE_add_one_ne_zero [CharP K 2] {s : K} (hs : s ≠ 1) : s + 1 ≠ 0 := by
-  intro h
-  apply hs
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  linear_combination h - h2
-
-omit [CharP K 2] in
 private theorem zE_X_fix [CharP K 2] (v : V) (hq : 4 ≤ Nat.card K)
     (hc : ∀ t : K, t ≠ 0 → A.X t v = A.X 1 v) : ∀ t : K, A.X t v = v := by
-  obtain ⟨s, hs0, hs1⟩ := zE_exists_s hq
-  have e1 : A.X (s + 1) v = A.X 1 v := hc _ (zE_add_one_ne_zero hs1)
+  obtain ⟨s, hs0, hs1⟩ := stab9_exists_mu hq
+  have e1 : A.X (s + 1) v = A.X 1 v := hc _ (add_one_ne_zero_of_ne_one hs1)
   have e2 : A.X s v = A.X 1 v := hc s hs0
   have e3 : A.X (s + 1) v = A.X s (A.X 1 v) := by
     rw [A.X_add, mul_apply_eq_comp]

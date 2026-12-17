@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.Transfer.YoshidaParity
 public import Mathlib.GroupTheory.IsPerfect
+import Mathlib.GroupTheory.IndexNormal
 
 
 public section

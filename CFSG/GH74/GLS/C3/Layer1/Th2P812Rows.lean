@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2ConnRows
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.C3.Layer1.Th2CaseI
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,31 +35,8 @@ theorem isElementaryAbelian_omega1_of_comm {Z : Subgroup G}
       refine ⟨Z.inv_mem haZ, ?_⟩
       calc a⁻¹ * a⁻¹ = (a * a)⁻¹ := by group
         _ = 1 := by rw [ha]; simp
-  exact C3.Layer1.Back.isElementaryAbelian_of_forall
+  exact Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
     (fun u hu v hv => hZ u (hle hu) v (hle hv)) hsq
-
-theorem exists_central_involution [Finite G] {H : Subgroup G} (hH : IsPGroup 2 ↥H) (hne : H ≠ ⊥) :
-    ∃ z ∈ H, orderOf z = 2 ∧ ∀ h ∈ H, z * h = h * z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set Z : Subgroup G := H ⊓ centralizer (H : Set G) with hZ
-  have hZH : Z ≤ H := inf_le_left
-  have hZne : Z ≠ ⊥ := by
-    intro hZbot
-    have hnt : Nontrivial ↥H := by
-      rw [← Subgroup.nontrivial_iff_ne_bot] at hne
-      exact hne
-    have := hH.center_nontrivial
-    obtain ⟨c, hc1⟩ := exists_ne (1 : Subgroup.center ↥H)
-    have hcZ : (c : ↥H).1 ∈ Z := by
-      refine Subgroup.mem_inf.2 ⟨(c : ↥H).2, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
-      have := Subgroup.mem_center_iff.1 c.2 ⟨h, hh⟩
-      exact congrArg Subtype.val this
-    rw [hZbot, Subgroup.mem_bot] at hcZ
-    apply hc1
-    apply Subtype.ext
-    exact Subtype.ext hcZ
-  obtain ⟨u, huZ, hu2⟩ := exists_involution_mem (hH.to_le hZH) hZne
-  exact ⟨u, huZ.1, hu2, fun h hh => (Subgroup.mem_centralizer_iff.1 huZ.2 h hh).symm⟩
 
 theorem exists_char_elem [Finite G] {H : Subgroup G} (hH : IsPGroup 2 ↥H) (hne : H ≠ ⊥) :
     ∃ V : Subgroup G, V ≤ H ∧ CFSG.IsElementaryAbelian 2 ↥V ∧ V ≠ ⊥ ∧
@@ -70,7 +48,7 @@ theorem exists_char_elem [Finite G] {H : Subgroup G} (hH : IsPGroup 2 ↥H) (hne
     Subgroup.mem_centralizer_iff.1 hb.2 a ha.1
   refine ⟨omega1 Z, ?_, isElementaryAbelian_omega1_of_comm hZc, ?_, ?_⟩
   · exact ((Subgroup.closure_le H).2 fun u hu => hZH hu.1)
-  · obtain ⟨z, hzH, hz2, hzc⟩ := exists_central_involution hH hne
+  · obtain ⟨z, hzH, hz2, hzc⟩ := exists_central_involution_of_isPGroup hH hne
     intro hbot
     have hzZ : z ∈ Z := Subgroup.mem_inf.2 ⟨hzH, Subgroup.mem_centralizer_iff.2 fun h hh =>
       (hzc h hh).symm⟩
@@ -163,7 +141,7 @@ theorem isS_of_isE_rank [Finite G] (hG : C3Hyp G) {X A : Subgroup G} (hAX : A �
       refine ⟨fun a ha z hz => ?_, eq_bot_iff.2 fun z hz => ?_⟩
       · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hz
         exact (Commute.zpow_right (hucomm a ha) m).eq
-      · rcases mem_zpowers_two hu2' hz.2 with h0 | h0
+      · rcases eq_one_or_eq_of_mem_zpowers_two hu2' hz.2 with h0 | h0
         · simp [h0]
         · exact absurd (h0 ▸ hz.1) huA
     have hrk := hcd.pRank_sup hAel hzel le_rfl le_rfl
@@ -178,7 +156,7 @@ theorem two_le_pRank_of_isS [Finite G] {Q E : Subgroup G} (hQ : IsPGroup 2 ↥Q)
   obtain ⟨hEQ, hEel, hEeq⟩ := hE
   obtain ⟨W, hWQ, hWel, hW4⟩ := Th2.CaseI.exists_elemAbelian_four hrk
   have hQne : Q ≠ ⊥ := Th2.CaseI.ne_bot_of_one_le_pRank (by omega)
-  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution hQ hQne
+  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution_of_isPGroup hQ hQne
   have hzE : z ∈ E := by
     rw [hEeq]
     refine Subgroup.subset_closure ⟨Subgroup.mem_inf.2 ⟨hzQ, Subgroup.mem_centralizer_iff.2 fun e he =>
@@ -201,7 +179,7 @@ theorem two_le_pRank_of_isS [Finite G] {Q E : Subgroup G} (hQ : IsPGroup 2 ↥Q)
     rw [hEeq]
     refine Subgroup.subset_closure ⟨Subgroup.mem_inf.2 ⟨hWQ hw, Subgroup.mem_centralizer_iff.2 fun e he => ?_⟩, hwsq⟩
     rw [← hzp] at he
-    rcases mem_zpowers_two hz2 he with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 he with h0 | h0
     · rw [h0]; simp
     · rw [h0]
       exact hzc w (hWQ hw)

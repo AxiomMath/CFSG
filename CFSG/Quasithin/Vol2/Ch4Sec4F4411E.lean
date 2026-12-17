@@ -6,6 +6,8 @@ public import CFSG.Walter.J1Props.Hyp
 public import CFSG.Walter.Models
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Adapters.RankTwoModelTransports
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,14 +43,14 @@ theorem perfCentral_psl2_odd {p e : ℕ} [Fact p.Prime] (hp3 : 3 < p) (he : 1 �
   · have : NeZero z := ⟨fun hz0 => by
       rw [hz0, mul_zero] at hz
       exact Nat.card_pos.ne' hz⟩
-    have := CFSG.Walter.isSolvable_dihedralGroup' z
+    have := isSolvable_dihedralGroup z
     exact commutator_eq_bot_of_solvable hY hYU (isSolvable_of_mulEquiv eH)
   · have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
     exact commutator_eq_bot_of_solvable hY hYU (isSolvable_of_mulEquiv eH)
   · have : Group.IsSolvable (Equiv.Perm (Fin 4)) := Equiv.Perm.isSolvable (by simp)
     exact commutator_eq_bot_of_solvable hY hYU (isSolvable_of_mulEquiv eH)
   · have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-    rw [eq_bot_of_normalizer_simple hU eH (not_isPGroup_two_of_dvd Nat.prime_three (by norm_num)
+    rw [eq_bot_of_normalizer_simple hU eH (ggRCSS_not_isPGroup_two Nat.prime_three (by norm_num)
       (by rw [nat_card_alternatingGroup, Nat.card_fin]; decide)), commutator_bot_left]
   · have : N.Normal := hN
     exact commutator_eq_bot_of_solvable hY hYU

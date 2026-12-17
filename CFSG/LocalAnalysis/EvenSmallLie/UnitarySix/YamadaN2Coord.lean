@@ -117,7 +117,7 @@ theorem shapeCheck_spec :
       bmul 18 18 (vBits j) (vBits j) = id18 ∧ subBits w0pC w0pC (vBits j) = n0Bits2 j ∧
       subBits w1C w1C (vBits j) = n1Bits2 j) ∧
     (∀ z < 4, ∀ m < 4, lay1B (yBits z m) = true ∧ blk1Bits (yBits z m) = candBlock z m) := by
-  have h := shapeCheck_eq_true
+  have h := CertificateChecks.Batch3701.shapeCheck_eq_true_5
   simp only [shapeCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, fun m hm => ⟨(h6 m hm).1.1, (h6 m hm).1.2, (h6 m hm).2⟩,

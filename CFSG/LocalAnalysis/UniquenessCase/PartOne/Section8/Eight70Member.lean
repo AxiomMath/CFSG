@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69Setup
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 import CFSG.LocalAnalysis.UniquenessCase.UC6R869NS
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data calC)
 variable {G : Type} [Group G] [Finite G]
 
 open scoped commutatorElement
-
-omit [Finite G] in
-private lemma eight70_card_eq_sixty_of_alt5 {H : Subgroup G}
-    (h : Nonempty (↥H ≃* alternatingGroup (Fin 5))) : Nat.card ↥H = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
 
 omit [Finite G] in
 private lemma eight70_center_eq_bot_of_alt5 {H : Subgroup G}
@@ -43,7 +37,7 @@ private lemma eight70_not_isPGroup_two_of_alt5 {H : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro hp
   have h3 : 3 ∣ Nat.card ↥H := by
-    rw [eight70_card_eq_sixty_of_alt5 h]
+    rw [sec127_card_alt5 h]
     norm_num
   obtain ⟨n, hn⟩ := hp.exists_card_eq
   rw [hn] at h3
@@ -61,7 +55,7 @@ private lemma eight70_not_isMulCommutative_of_alt5 {H : Subgroup G}
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   have hp : (Nat.card ↥H).Prime := (Group.is_simple_iff_prime_card).mp hsimple
-  rw [eight70_card_eq_sixty_of_alt5 h] at hp
+  rw [sec127_card_alt5 h] at hp
   norm_num at hp
 
 private lemma eight70_pRank_alt5_le_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -408,7 +402,7 @@ private lemma eight70_not_quasisimple {X X₁ X₂ : Subgroup G}
       intro x hx
       rw [Subgroup.mem_bot]
       exact Subgroup.disjoint_def.mp hdisj hx (hX₁ hx)
-    have hcard : Nat.card ↥X₁ = 60 := eight70_card_eq_sixty_of_alt5 h₁
+    have hcard : Nat.card ↥X₁ = 60 := sec127_card_alt5 h₁
     rw [hX₁bot] at hcard
     simp at hcard
   · have hXleX₁ : X ≤ X₁ := (Subgroup.subgroupOf_eq_top).mp htop
@@ -417,7 +411,7 @@ private lemma eight70_not_quasisimple {X X₁ X₂ : Subgroup G}
       have h : X₁ ⊓ X₂ = X₂ := inf_eq_right.mpr hle
       rw [hinf] at h
       exact h.symm
-    have hcard : Nat.card ↥X₂ = 60 := eight70_card_eq_sixty_of_alt5 h₂
+    have hcard : Nat.card ↥X₂ = 60 := sec127_card_alt5 h₂
     rw [hX₂bot] at hcard
     simp at hcard
 
@@ -543,7 +537,7 @@ theorem eight70_member {D : Data G} {L X X₁ X₂ : Subgroup G} (hyp : Hyp869 D
           calc X₁ ≤ X := hX₁le
             _ ≤ L := hXL
             _ = ⊥ := hLbot
-        have hcard : Nat.card ↥X₁ = 60 := eight70_card_eq_sixty_of_alt5 h₁
+        have hcard : Nat.card ↥X₁ = 60 := sec127_card_alt5 h₁
         rw [hX₁bot] at hcard
         simp at hcard
       · exact hk

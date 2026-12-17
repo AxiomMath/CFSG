@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagResidualE9
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagResidualGen
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Mathieu
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -124,7 +125,7 @@ theorem A9M_ne_one : A9M ≠ 1 := by decide +kernel
 theorem B9M_ne : B9M ≠ 1 ∧ B9M ≠ A9M ∧ B9M ≠ A9M ^ 2 := by decide +kernel
 
 theorem B9M_not_mem_zpowers : B9M ∉ Subgroup.zpowers A9M := fun h => by
-  rcases eq_one_or_eq_or_eq_sq_of_mem_zpowers A9M_pow_three h with h1 | h1 | h1
+  rcases mem_zpowers_of_pow_three A9M_pow_three h with h1 | h1 | h1
   · exact B9M_ne.1 h1
   · exact B9M_ne.2.1 h1
   · exact B9M_ne.2.2 h1
@@ -221,7 +222,7 @@ end E16
 
 theorem residualData_M22 : ResidualData NativeSporadic.M22 :=
   ⟨(fam_m22_simplicity).2.2, ⟨m22a, m22b, by decide +kernel⟩, by
-    rw [CFSG.RankThree.PartTwo.Sec4.Census.card_m22_eq]; norm_num, exists_e16_M22,
+    rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num, exists_e16_M22,
     exists_e9_M22⟩
 
 end CFSG.RankThree.PartTwo.Sec4.ResidualGen

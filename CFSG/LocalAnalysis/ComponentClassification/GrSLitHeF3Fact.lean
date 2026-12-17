@@ -1,8 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeF3Check
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZModel
+import Certificates.Kernel.CF23L34.HeF3Glue
+public import Certificates.Data.GrSLitHeF3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -20,7 +22,7 @@ theorem heF3_model :
     ∃ w₁ ∈ heK0, ∃ w₂ ∈ heK0, w₁ * w₁ = 1 ∧ w₂ * w₂ = 1 ∧ w₁ * w₂ = w₂ * w₁ ∧
       w₁ ∉ heZ0 ∧ w₂ ∉ heZ0 ∧ w₁ * w₂ ∉ heZ0 := by
   obtain ⟨h11, h22, h12, n1a, n1b, n1c, n1d, n2a, n2b, n2c, n2d, n3a, n3b, n3c, n3d⟩ :=
-    heF3_check
+    CertificateChecks.KernelLC.HeF3.check22705
   set w₁ : Equiv.Perm (Fin 8330) := (heGSEC [2, 4, 2, 4] : Equiv.Perm (Fin 8330)) with hw₁
   set w₂ : Equiv.Perm (Fin 8330) := (heGSEC [1] : Equiv.Perm (Fin 8330)) with hw₂
   have hT1 : TabRep heF3W1Tab w₁ := by
@@ -39,7 +41,7 @@ theorem heF3_model :
   have hZ : ∀ {t : CFSG.PSL3Four.Native.Tab} {p : Equiv.Perm (Fin 8330)}, TabRep t p →
       t ≠ idTab 8330 → t ≠ heGen 0 → t ≠ heZUTab → t ≠ heZT0UTab → p ∉ heZ0 := by
     intro t p hp ha hb hc hd hpZ
-    rw [heZ0, LocalAnalysis.ComponentInitial.mem_map_center_iff] at hpZ
+    rw [heZ0, Quasithin.SteinbergBQ.mem_map_center_subtype] at hpZ
     obtain ⟨hpK, hpc⟩ := hpZ
     rcases eq_of_comm_heK0 (mem_inf.mp (gsFixedLayer_le_inf heP _ hpK)).1
       (fun k hk => (hpc k hk).symm) with h | h | h | h

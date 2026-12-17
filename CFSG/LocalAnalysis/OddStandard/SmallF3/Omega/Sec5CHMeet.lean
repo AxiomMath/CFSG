@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888F7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,18 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-theorem sec5c_card_le_two {G : Type} [Group G] (C : Subgroup G) (z : G)
-    (h : ∀ p ∈ C, p = 1 ∨ p = z) : Nat.card ↥C ≤ 2 := by
-  have hsub : (C : Set G) ⊆ ({1, z} : Set G) := fun p hp => by
-    rcases h p hp with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  have h1 : Nat.card ↥C ≤ Nat.card ↥({1, z} : Set G) := Nat.card_mono (Set.toFinite _) hsub
-  have h2 : Nat.card ↥({1, z} : Set G) ≤ 2 := by
-    rw [Nat.card_coe_set_eq]
-    exact (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
-  exact h1.trans h2
 
 theorem asc82Fact512H_meet_holds : ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G),
     IsOm6Z2 L → ∀ t : G, orderOf t = 2 → centerIn L = zpowers t →

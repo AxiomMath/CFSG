@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerS3Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,8 +30,8 @@ theorem fix_iSup_of_fix {ι : Type*} {x : V ≃ₗ[k] V} {U : ι → Submodule k
 theorem commutator_mem_of_sup {X : Type*} [Group X] {L A : Subgroup X}
     (hAL : A ≤ Subgroup.normalizer (L : Set X)) (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     {x y : X} (hx : x ∈ L ⊔ A) (hy : y ∈ L ⊔ A) : ⁅x, y⁆ ∈ L := by
-  obtain ⟨l, hl, a, ha, rfl⟩ := mem_sup_mul hAL hx
-  obtain ⟨l', hl', a', ha', rfl⟩ := mem_sup_mul hAL hy
+  obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup hAL hx
+  obtain ⟨l', hl', a', ha', rfl⟩ := exists_mul_of_sup hAL hy
   have hc : a * a' = a' * a := hA a ha a' ha'
   have hc' : a' * a⁻¹ = a⁻¹ * a' := (Commute.inv_right (show Commute a' a from hc.symm)).eq
   have key : ⁅l * a, l' * a'⁆ = l * (a * l' * a⁻¹) * (a' * l⁻¹ * a'⁻¹) * l'⁻¹ := by

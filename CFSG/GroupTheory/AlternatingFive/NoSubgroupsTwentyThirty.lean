@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import CFSG.Dihedral.Glauberman.DicksonMaxB
 public import CFSG.Timmesfeld.RankOne.SL2
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

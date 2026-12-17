@@ -8,10 +8,6 @@ namespace CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer DihedralGroup
 
-theorem pow_fin_add {G : Type*} [Group G] {g : G} (hg : g ^ 2 = 1) (a b : Fin 2) :
-    g ^ ((a + b : Fin 2) : ℕ) = g ^ (a : ℕ) * g ^ (b : ℕ) := by
-  fin_cases a <;> fin_cases b <;> simp [← pow_two, hg]
-
 namespace A7Base
 
 variable {X : Type} [Group X] [Finite X] (S : A7Base X)
@@ -145,7 +141,7 @@ theorem eq_xy_mul_of_mem_E_xy {j : X} (hj : j ∈ S.E (S.x * S.y)) (hjB : j ∉ 
   have htB : S.t ∈ S.B := subset_closure (by simp)
   have hkB : S.k ∈ S.B := subset_closure (by simp)
   have hf : S.t ^ (c : ℕ) * S.k ^ (d : ℕ) ∈ (zpowers S.t ⊔ zpowers S.k : Subgroup X) :=
-    mul_mem (mem_sup_left (pow_mem (mem_zpowers _) _)) (mem_sup_right (pow_mem (mem_zpowers _) _))
+    mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _)) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))
   fin_cases b
   · exfalso
     apply hjB

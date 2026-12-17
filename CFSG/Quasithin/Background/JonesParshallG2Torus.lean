@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallG2Module
 public import CFSG.Quasithin.Background.JonesParshallSL3Perfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public noncomputable section
 
@@ -89,15 +91,6 @@ theorem fixed_eq_zero {a b e : F} (h : a * b * e = 1) (ha : a ≠ 1) (hb : b ≠
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hx)
   rw [q6_eta w, k ha h1, k hb h2, k he h3, k hbe h4, k hae h5, k hab h6, q6_zero]
 
-theorem sq_ne_one {c : F} (hc1 : c ≠ 1) : c ^ 2 ≠ 1 := by
-  intro h
-  apply hc1
-  have : (c + 1) ^ 2 = 0 := by rw [add_sq_F, one_pow, h, CharTwo.add_self_eq_zero]
-  exact CharTwo.add_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
-
-omit [CharP F 2] in
-theorem inv_ne_one' {c : F} (hc1 : c ≠ 1) : c⁻¹ ≠ 1 := fun h => hc1 (inv_eq_one.mp h)
-
 theorem fix_of_commute {ψ : ↥(cayleyGroup F) → (Ix3 → F)} (hψ : ψ ∈ Z1A (g2Act (F := F)))
     {g g' : ↥(cayleyGroup F)} (hc : g' * g = g * g') (h0 : ψ g' = 0) :
     g2Act g' (ψ g) = ψ g := by
@@ -121,7 +114,7 @@ theorem torus_eq_zero {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (s : Fˣ × Fˣ) :
   set c' : Fˣ := Units.mk0 c hc0
   have hfix := hψ.conj_fix (s := (c', c')) (g := g2T s) (by rw [← map_mul, ← map_mul, mul_comm])
   rw [g2T_apply] at hfix
-  have hcc : c * c ≠ 1 := by rw [← sq]; exact sq_ne_one hc1
+  have hcc : c * c ≠ 1 := by rw [← sq]; exact sq_ne_one_of_ne_one hc1
   have hci : c * (c * c)⁻¹ = c⁻¹ := by field_simp
   refine fixed_eq_zero _ hc1 hc1 (inv_ne_one' hcc) (by rw [hci]; exact inv_ne_one' hc1)
     (by rw [hci]; exact inv_ne_one' hc1) hcc hfix
@@ -242,11 +235,11 @@ theorem gN_eq_zero {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) : ψ gN = 0 := by
       (ψ gN) = ψ gN := by
     have := sub_eq_zero.mp e.symm
     exact this.symm
-  have hcc : c * c ≠ 1 := by rw [← sq]; exact sq_ne_one hc1
+  have hcc : c * c ≠ 1 := by rw [← sq]; exact sq_ne_one_of_ne_one hc1
   refine fixed_eq_zero _ hcc (by rw [hci]; exact inv_ne_one' hc1)
     (by rw [hci]; exact inv_ne_one' hc1) ?_ ?_ ?_ hfix
   · rw [hci, ← mul_inv]
-    exact inv_ne_one' (by rw [← sq]; exact sq_ne_one hc1)
+    exact inv_ne_one' (by rw [← sq]; exact sq_ne_one_of_ne_one hc1)
   · rw [hci]
     intro h
     exact hc1 (by field_simp at h; exact h)

@@ -3,14 +3,9 @@ module
 public import CFSG.Sporadic.SmallOddCore.McL
 public import CFSG.Sporadic.SmallOddCore.AutCount
 public import CFSG.Sporadic.SmallOddCore.CountSplit
-public import CFSG.Sporadic.SmallOddCore.McLCountA
 public import CFSG.Sporadic.Schreier.PairMcLPairs
 public meta import CFSG.Sporadic.SmallOddCore.McLWords
 public meta import CFSG.Sporadic.Schreier.PairMcLCheck
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2245
 public import Certificates.Kernel.Census.McLN
 public import CFSG.Certificates.Kernel.Spor.PrimSound
@@ -21,6 +16,8 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Certificates.Kernel.Spor.PackFld
+public import CFSG.Sporadic.SmallOddCore.McLWords
 
 public section
 
@@ -30,9 +27,6 @@ namespace CertificateChecks.KernelSpor.P2288
 
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative CFSG.Sporadic.SmallOddCore
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.Monster.B.Co2.Native
-
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 @[expose] noncomputable def evPK (pat : List Bool) (p : Nat) : Nat :=
   List.rec (motive := fun _ => Nat → Nat) (fun p => p)
@@ -70,18 +64,11 @@ theorem pg_lt {p x : Nat} (hp : canonK 275 9 (mask 9) (275 * 9) p = true) (hx : 
   simp only [bAnd_iff] at hp
   exact Eq.mp Nat.blt_eq (allN_spec hp.2.2 x hx)
 
-theorem evR_cons (t : Array Nat) (w : List (Array Nat)) (p : Nat) :
-    evR (t :: w) p = evR w t[p]! := rfl
-
-theorem evR_append (u v : List (Array Nat)) (p : Nat) : evR (u ++ v) p = evR v (evR u p) := by
-  unfold evR
-  rw [List.foldl_append]
-
 theorem evPK_cons (b : Bool) (pat : List Bool) (p : Nat) :
     evPK (b :: pat) p = pg 9 (mask 9) (nIf(b, CertificateChecks.KernelCensus.McLS.F 1,
       CertificateChecks.KernelCensus.McLS.F 0)) (evPK pat p) := by
   change strictN (evPK pat p) _ = _
-  rw [sN]
+  rw [QMdlK.strictN_q]
 
 theorem ev_eq : ∀ (pat : List Bool) (p : Nat), p < 275 →
     evR (patW PairMcL.wA PairMcL.wB pat) p = evPK pat p ∧ evPK pat p < 275
@@ -92,19 +79,19 @@ theorem ev_eq : ∀ (pat : List Bool) (p : Nat), p < 275 →
         patW PairMcL.wA PairMcL.wB pat ++ (if b then PairMcL.wB else PairMcL.wA) := by
       unfold patW
       simp
-    rw [hw, evR_append, ih1, evPK_cons]
+    rw [hw, CFSG.Sporadic.Schreier.evR_append, ih1, evPK_cons]
     cases b
     · have h0 := canonF (j := 0) (by norm_num)
       refine ⟨?_, pg_lt h0 ih2⟩
       change evR [mclStrongArrs[0]!] (evPK pat p) = _
-      rw [evR_cons, CertificateChecks.KernelCensus.McLK.mclStrongArrs_get 0 (by norm_num),
-        CFSG.KC.Misc.PairCount.unpack_get ih2]
+      rw [Dec.evR_cons, KernelThFamC.K19766.strong_eq 0 (by norm_num),
+        SporSch.unpack_getT ih2]
       rfl
     · have h1 := canonF (j := 1) (by norm_num)
       refine ⟨?_, pg_lt h1 ih2⟩
       change evR [mclStrongArrs[1]!] (evPK pat p) = _
-      rw [evR_cons, CertificateChecks.KernelCensus.McLK.mclStrongArrs_get 1 (by norm_num),
-        CFSG.KC.Misc.PairCount.unpack_get ih2]
+      rw [Dec.evR_cons, KernelThFamC.K19766.strong_eq 1 (by norm_num),
+        SporSch.unpack_getT ih2]
       rfl
 
 theorem pow_eq (pat : List Bool) : ∀ (e p : Nat), p < 275 →
@@ -114,7 +101,7 @@ theorem pow_eq (pat : List Bool) : ∀ (e p : Nat), p < 275 →
     obtain ⟨ih1, ih2⟩ := pow_eq pat e p hp
     have hs : powPK pat (e + 1) p = evPK pat (powPK pat e p) := by
       change strictN (powPK pat e p) (fun q => evPK pat q) = _
-      rw [sN]
+      rw [QMdlK.strictN_q]
     rw [evPow, ih1, hs]
     exact ev_eq pat _ ih2
 

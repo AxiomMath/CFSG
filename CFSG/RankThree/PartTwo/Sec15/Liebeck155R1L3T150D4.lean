@@ -7,31 +7,16 @@ import CFSG.RankThree.Chevalley.SteinbergBTTrialityCanonicalField
 import CFSG.LocalAnalysis.SteinbergBMEvenG2FixedNoNormalSL2
 import CFSG.Timmesfeld.Orders.Bang
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4 CFSG.Timmesfeld
 
 namespace CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L3T150
-
-private theorem exists_pow_sq_eq_one {G : Type*} [Group G] {t : G} {m : ℕ} (htm : t ^ 2 ^ m = 1)
-    (ht1 : t ≠ 1) : ∃ i : ℕ, (t ^ i) ^ 2 = 1 ∧ t ^ i ≠ 1 := by
-  induction m with
-  | zero =>
-    rw [pow_zero, pow_one] at htm
-    exact absurd htm ht1
-  | succ m ih =>
-    by_cases h : t ^ 2 ^ m = 1
-    · exact ih h
-    · refine ⟨2 ^ m, ?_, h⟩
-      rw [← pow_mul, ← pow_succ]
-      exact htm
-
-private theorem mulAut_pow_apply_of_apply_eq {G : Type*} [Group G] {t : MulAut G} {x : G}
-    (hx : t x = x) (i : ℕ) : (t ^ i) x = x := by
-  induction i with
-  | zero => rw [pow_zero, MulAut.one_apply]
-  | succ i ih => rw [pow_succ, MulAut.mul_apply, hx, ih]
 
 private theorem exists_prime_dvd_linear_not_dvd_triality {e : ℕ} (he : 1 ≤ e) :
     ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ∣ (2 ^ (2 * e)) ^ 3 * (((2 ^ (2 * e)) ^ 2 - 1) * ((2 ^ (2 * e)) ^ 3 - 1))
@@ -118,17 +103,13 @@ private theorem card_eqLocus_of_conj
   have hσ₀ : ∀ c : LieType.Chevalley.fixSubfield δ,
       (LieType.Chevalley.fixSubfieldRestrict σ δ).toRingHom c = c ^ ((2 ^ e) ^ 2) :=
     fun c => Subtype.ext (by
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hres, hσ, SubmonoidClass.coe_pow,
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hres, hσ, SubmonoidClass.coe_pow,
         ← pow_mul, mul_comm 2 e])
   obtain ⟨hJcard, -, -⟩ := LieType.Chevalley.triality_both_orientations_exact_finite_order 2 e
     Nat.prime_two he (LieType.Chevalley.fixSubfield δ) (by rw [hcard₀, ← pow_mul, mul_comm]) 2
     (Or.inr rfl) (LieType.Chevalley.fixSubfieldRestrict σ δ).toRingHom hσ₀
   rw [hcardS, LieType.Chevalley.trialityFieldImage,
     Subgroup.card_map_of_injective (LieType.Chevalley.baseChangeGL_injective _), hJcard]
-
-private theorem two_pow_two_mul_mod_three (e : ℕ) : 2 ^ (2 * e) % 3 = 1 := by
-  rw [pow_mul]
-  norm_num [Nat.pow_mod]
 
 theorem noTwoCentAut_of_survD4
     {S : Type} [Group S] [Finite S] {σ : MulAut S}
@@ -141,7 +122,7 @@ theorem noTwoCentAut_of_survD4
   intro t ⟨m, htm⟩ htK
   by_contra ht1
   obtain ⟨i, hi2, hi1⟩ := exists_pow_sq_eq_one htm ht1
-  have hi : ∀ k ∈ K, (t ^ i) k = k := fun k hk => mulAut_pow_apply_of_apply_eq (htK k hk) i
+  have hi : ∀ k ∈ K, (t ^ i) k = k := fun k hk => Quasithin.F112Crit.autPow_apply_eq (htK k hk) i
   by_cases hin : KFacts.IsInnerAut (t ^ i)
   ·
     obtain ⟨s, hs⟩ := hin

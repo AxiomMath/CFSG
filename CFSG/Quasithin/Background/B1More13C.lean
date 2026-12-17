@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B1MoreTwelve
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,8 +25,8 @@ theorem conjClosure_inf_pCoreOf_twelveM {T K : Subgroup (MulAut V)} (hK3 : Nat.c
   have hQ2 : IsPGroup 2 ↥(pCoreOf 2 (twelveM T K)) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (twelveM T K)
   obtain ⟨j, hj⟩ := hQ2 ⟨x, hx.2⟩
-  exact B19Aux.eq_one_of_odd_orderOf_of_pow
-    (B1Red.odd_orderOf_of_isPGroup_three (B1Red.isPGroup_conjClosure hK3 hsub) hx.1) (k := j)
+  exact eq_one_of_odd_orderOf
+    (B1Red.odd_orderOf_of_isPGroup_three (B1Red.isPGroup_conjClosure hK3 hsub) hx.1) (n := j)
     (congrArg Subtype.val hj)
 
 omit [Finite V] in

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14IdentBBlocks
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypes
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 

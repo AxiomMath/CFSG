@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6D8
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Phi
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -35,7 +36,7 @@ theorem A3A3K.rK_eq (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
   have hRT : baum S ⊓ K ≤ T :=
     inf_le_left.trans (inf_le_left.trans hcs.le_T)
   have hR2 : IsPGroup 2 ↥(baum S ⊓ K) := hT2.to_le hRT
-  have hcardK : Nat.card ↥K = 360 := (Nat.card_congr e₀.toEquiv).trans card_alt6'
+  have hcardK : Nat.card ↥K = 360 := (Nat.card_congr e₀.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hdvd : Nat.card ↥(baum S ⊓ K) ∣ 8 := by
     obtain ⟨n, hn⟩ := hR2.exists_card_eq
     have h1 : Nat.card ↥(baum S ⊓ K) ∣ 360 :=

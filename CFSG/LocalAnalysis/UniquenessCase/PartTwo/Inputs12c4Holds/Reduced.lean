@@ -26,9 +26,9 @@ private theorem isTwoReducedIn_of {M V : Subgroup G} (hV : InCalV M V)
   have hMW : M ≤ Subgroup.normalizer (W : Set G) :=
     hMN.trans (B2F.normalizer_le_normalizer_centralizer V)
   have hMM : M ≤ Subgroup.normalizer (M : Set G) := fun x hx => Subgroup.le_normalizer hx
-  have hMC : M ≤ Subgroup.normalizer (C : Set G) := B2F.le_normalizer_inf hMM hMW
+  have hMC : M ≤ Subgroup.normalizer (C : Set G) := SteinbergBV.ConstantRank.le_normalizer_inf hMM hMW
   have hDC : D ≤ Subgroup.normalizer (C : Set G) := hDM.trans hMC
-  have hMK : M ≤ Subgroup.normalizer (K : Set G) := B2F.le_normalizer_sup hDN hMC
+  have hMK : M ≤ Subgroup.normalizer (K : Set G) := A1a.le_normalizer_sup hDN hMC
   have hKC : K ≤ Subgroup.normalizer (C : Set G) := hKM.trans hMC
   have : (C.subgroupOf D).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hDC
   have : (C.subgroupOf K).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hKC

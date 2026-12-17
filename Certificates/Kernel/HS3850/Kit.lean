@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.Misc.RuInvCov
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutNative
 public import CFSG.Sporadic.SmallOddCore.HSLocalCheckInputs
+import CFSG.Shared.Certificates.Kernel.Misc.RuInvCov
 
 public section
 
@@ -32,21 +33,9 @@ theorem beq_pc' {p q : Nat} (hp : Cn p) (hq : Cn q) :
     (unpack 3850 12 p == unpack 3850 12 q) = Nat.beq p q :=
   CFSG.KS.PEnum.beq_unpack hp hq
 
-theorem idTab_idn : idTab 3850 = unpack 3850 12 idn := idTab_unp (by decide)
-
-theorem countP_nfix (n w p : Nat) :
-    ((List.range n).countP fun x => (unpack n w p)[x]! == x) = nfix n w p := by
-  unfold nfix
-  rw [CFSG.KC.Misc.RuInv.P.foldN_count, List.countP_eq_length_filter]
-  congr 1
-  apply List.filter_congr
-  intro x hx
-  rw [CFSG.KC.BfsPin.unpack_getElem!, ite_eq_left (List.mem_range.1 hx), Bool.eq_iff_iff, beq_iff_eq,
-    Nat.beq_eq]
-
 theorem fixedCount_fx (p : Nat) :
     CFSG.ComponentClassification.J2Cover.fixedCount 3850 (unpack 3850 12 p) = fx p :=
-  countP_nfix 3850 12 p
+  CertificateChecks.KernelSporSch.J3KT.countP_fix 3850 12 p
 
 theorem wordTabS_unp {gs : Array Tab} {L : Nat → Nat} (ls : List Nat)
     (h : ∀ l ∈ ls, gs[l]! = unpack 3850 12 (L l) ∧ Cn (L l)) :

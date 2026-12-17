@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y57E
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54R
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y57B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,16 +15,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private lemma card_subgroup_pi {ι : Type*} [Fintype ι] {A : ι → Type*} [∀ i, Group (A i)]
-    (H : ∀ i, Subgroup (A i)) :
-    Nat.card ↥(Subgroup.pi Set.univ H) = ∏ i, Nat.card ↥(H i) := by
-  calc Nat.card ↥(Subgroup.pi Set.univ H)
-      = Nat.card {f : ∀ i, A i // ∀ i, f i ∈ H i} :=
-        Nat.card_congr (Equiv.subtypeEquivRight (fun f => by rw [Subgroup.mem_pi]; simp))
-    _ = Nat.card (Π i, ↥(H i)) :=
-        Nat.card_congr (Equiv.subtypePiEquivPi (p := fun i z => z ∈ H i))
-    _ = ∏ i, Nat.card ↥(H i) := Nat.card_pi
 
 private lemma ker_pow_pi {ι : Type*} [Fintype ι] {A : ι → Type*} [∀ i, CommGroup (A i)]
     (k : ℕ) :

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecKGBCb
 public import CFSG.Quasithin.Vol2.Ch11SecKGBCe
 public import CFSG.Quasithin.Vol2.Ch11SecKGBCf
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -23,17 +24,17 @@ theorem factBorelComm_holds : FactBorelComm := by
       e.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
         (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
           3 K))
-    obtain ⟨Q, rfl⟩ := C10KG.exists_sylow_of_isSylowTwoOf hS
+    obtain ⟨Q, rfl⟩ := QA24.exists_sylow_two_of_top hS
     refine C10KG.isPGroup_commutator_of_mulEquiv φ e' Q ?_
     exact C10KG.isPGroup_commutator_l3 (e'.toMonoidHom.comp φ) (e'.surjective.comp hφ)
-      ((C10KG.ker_comp_mulEquiv φ e').symm ▸ hZ) ((C10KG.ker_comp_mulEquiv φ e').symm ▸ hodd)
+      ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e').symm ▸ hZ) ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e').symm ▸ hodd)
       (Q.mapSurjective (f := e'.toMonoidHom) e'.surjective)
   · have := Fintype.ofFinite K
     have : CharP K 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-    obtain ⟨Q, rfl⟩ := C10KG.exists_sylow_of_isSylowTwoOf hS
+    obtain ⟨Q, rfl⟩ := QA24.exists_sylow_two_of_top hS
     refine C10KG.isPGroup_commutator_of_mulEquiv φ e Q ?_
     exact C10KG.isPGroup_commutator_sp4 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
-      ((C10KG.ker_comp_mulEquiv φ e).symm ▸ hZ) ((C10KG.ker_comp_mulEquiv φ e).symm ▸ hodd)
+      ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e).symm ▸ hZ) ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e).symm ▸ hodd)
       (Q.mapSurjective (f := e.toMonoidHom) e.surjective)
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

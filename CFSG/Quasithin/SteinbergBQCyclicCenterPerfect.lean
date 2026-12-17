@@ -1,19 +1,11 @@
 module
 
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.SteinbergBQ
-
-theorem eq_one_of_perfect_of_isSolvable {B M : Type*} [Group B] [Group M] [Group.IsPerfect B]
-    [Group.IsSolvable M] (f : B →* M) (b : B) : f b = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra hnt
-    rw [not_subsingleton_iff_nontrivial] at hnt
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  exact congrArg Subtype.val (Subsingleton.elim (⟨f b, ⟨b, rfl⟩⟩ : f.range) 1)
 
 theorem cyclic_sylow_center_rank_two_core_centralizes_perfect_subgroups {H : Type*} [Group H]
     [Finite H] (T : Sylow 2 H) (Q : Subgroup H) [Q.Normal] (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥)

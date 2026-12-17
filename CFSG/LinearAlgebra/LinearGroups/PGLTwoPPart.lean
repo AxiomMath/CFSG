@@ -5,6 +5,8 @@ import CFSG.Dihedral.Glauberman.DicksonMaxList
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -114,7 +116,7 @@ theorem not_dvd_card_of_comm_permutes_noncyclic_two {p : ℕ} [Fact p.Prime] (hp
       (fun h => hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
         (Nat.prime_three.dvd_of_dvd_pow h)).symm)
   have hq1 : 1 ≤ Nat.card E := Nat.one_le_iff_ne_zero.mpr Nat.card_pos.ne'
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hE
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hE
   have hpE : p ∣ Nat.card E := hE ▸ dvd_pow_self p hf0
   have hnot : ∀ n : ℕ, Nat.Coprime (Nat.card E) n → ¬ p ∣ n := fun n hn hpn =>
     hp.not_dvd_one (hn.gcd_eq_one ▸ Nat.dvd_gcd hpE hpn)
@@ -134,8 +136,8 @@ theorem not_dvd_card_of_comm_permutes_noncyclic_two {p : ℕ} [Fact p.Prime] (hp
     have hpz : p ∣ z := ((Nat.Prime.dvd_mul hp).1 hpH).resolve_left fun h =>
       hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
     rcases hz with hz | hz
-    · exact (hnot _ (CFSG.Glauberman.Dickson.hq_coprime_split_order _ hq1) (hpz.trans hz)).elim
-    · exact (hnot _ (CFSG.Glauberman.Dickson.hq_coprime_nonsplit_order _ hq1)
+    · exact (hnot _ (hq_coprime_split_order _ hq1) (hpz.trans hz)).elim
+    · exact (hnot _ (hq_coprime_nonsplit_order _ hq1)
         (hpz.trans hz)).elim
   ·
     refine (h3 ?_).elim

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Cat3Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5Setting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,20 +16,11 @@ open scoped Pointwise
 private abbrev B35 : Subgroup Z35 :=
   (⊤ : Subgroup (Multiplicative (ZMod 3))).prod (alternatingGroup (Fin 5))
 
-private lemma zmod3_pow_three (z : Multiplicative (ZMod 3)) : z ^ 3 = 1 := by
-  revert z; decide
-
-private lemma card_mult_zmod3 : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  rw [Nat.card_eq_fintype_card]; exact ZMod.card 3
-
-private lemma card_alternating_five : Nat.card (↥(alternatingGroup (Fin 5))) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]; decide
-
 private lemma card_B35 : Nat.card B35 = 180 := by
   have h := Nat.card_congr (Subgroup.prodEquiv
     (⊤ : Subgroup (Multiplicative (ZMod 3))) (alternatingGroup (Fin 5))).toEquiv
   rw [Nat.card_prod, Subgroup.card_top] at h
-  rw [card_mult_zmod3, card_alternating_five] at h
+  rw [wreath_card_zmod_three, card_alternatingGroup_fin_five] at h
   norm_num at h ⊢
   exact h
 
@@ -119,7 +113,7 @@ theorem threeA5OrS5_of_normal_z35 {M : Subgroup Z35} (hM : M.Normal) (h9 : 9 ∣
       by_cases hz : z = 1
       · subst hz; exact one_mem M
       · exact hord (z, 1) (by
-          rw [Prod.orderOf, orderOf_eq_prime (p := 3) (zmod3_pow_three z) hz, orderOf_one,
+          rw [Prod.orderOf, orderOf_eq_prime (p := 3) (pow_three_eq_one_of_multiplicative_zmod z) hz, orderOf_one,
             Nat.lcm_one_right])
     · rw [Subgroup.map_le_iff_le_comap, ← Equiv.Perm.closure_three_cycles_eq_alternating,
         Subgroup.closure_le]

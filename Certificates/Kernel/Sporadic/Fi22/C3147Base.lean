@@ -13,7 +13,6 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 public import CFSG.Certificates.InvariantQuadratic
 public import CFSG.Monster.B.Fischer.Fi22FaithfulBase
-public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckBase
 
 @[expose] public section
 

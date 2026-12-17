@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitCent
 public import CFSG.Quasithin.Background.Harris.Ln2.PermRank
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderOrbits
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.NineCore
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -132,7 +135,7 @@ theorem two_mul_card_fixV_lt_of_fpf (hV : ∀ v : V, v ^ 2 = 1) (hn : 9 ≤ n)
       _ = (x₁ : MulAut V) * (x₂ : MulAut V) ^ 2 := by rw [g₁, g₂, hinv]
   have hcc : Nat.card (fixV (Subgroup.zpowers ((x₁ : MulAut V) * (x₂ : MulAut V) ^ 2))) =
       Nat.card (fixV (Subgroup.zpowers ((x₁ : MulAut V) * (x₂ : MulAut V)))) := by
-    rw [← hconj, card_fixV_zpowers_conj]
+    rw [← hconj, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj]
   rw [f₁, Subgroup.card_bot, one_mul, ← hcc] at hcard
   have hainv : (a : MulAut V)⁻¹ = a := by
     rw [inv_eq_iff_mul_eq_one, ← pow_two, ha2]
@@ -148,10 +151,10 @@ theorem two_mul_card_fixV_lt_of_fpf (hV : ∀ v : V, v ^ 2 = 1) (hn : 9 ≤ n)
   have hle : fixV (Subgroup.zpowers (a : MulAut V)) ⊓ fixV (Subgroup.zpowers y) ≤
       fixV (Subgroup.zpowers (y * (a : MulAut V))) := fun w hw => by
     obtain ⟨hw1, hw2⟩ := Subgroup.mem_inf.1 hw
-    rw [mem_fixV_zpowers_iff] at hw1 hw2 ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw1 hw2 ⊢
     rw [MulAut.mul_apply, hw1, hw2]
   have hcy : Nat.card (fixV (Subgroup.zpowers y)) =
-      Nat.card (fixV (Subgroup.zpowers (a : MulAut V))) := card_fixV_zpowers_conj _ _
+      Nat.card (fixV (Subgroup.zpowers (a : MulAut V))) := LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj _ _
   have hsup := CFSG.Quasithin.card_sup_mul_card_inf (fixV (Subgroup.zpowers (a : MulAut V)))
     (fixV (Subgroup.zpowers y))
   have hsupV : Nat.card ↥(fixV (Subgroup.zpowers (a : MulAut V)) ⊔ fixV (Subgroup.zpowers y)) ≤
@@ -332,10 +335,10 @@ theorem ten_core {ψ : ↥H →* Perm (Fin 10)} (hV : ∀ v : V, v ^ 2 = 1)
     have heu : (e : Perm (Fin 10)) u = u := by
       change ((e₁ : Perm (Fin 10))⁻¹ * e₂) u = u
       rw [Perm.mul_apply, ← show (e₁ : Perm (Fin 10)) u = (e₂ : Perm (Fin 10)) u from hfu,
-        perm_inv_apply_apply]
+        ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     have hep : (e : Perm (Fin 10)) p = p := by
       change ((e₁ : Perm (Fin 10))⁻¹ * e₂) p = p
-      rw [Perm.mul_apply, ← hfp, perm_inv_apply_apply]
+      rw [Perm.mul_apply, ← hfp, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     obtain ⟨b, hbB, hbe⟩ := hmemE e e.2
     have hb1 : b ≠ 1 := by
       rintro rfl

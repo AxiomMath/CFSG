@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolutionData
 public meta import CFSG.LocalAnalysis.OddStandard.MathieuInvolutionData
-public import CFSG.Sporadic.M23.M23Group
-public meta import CFSG.Sporadic.M23.M23Group
 public meta import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M12
@@ -12,12 +10,11 @@ public import CFSG.Sporadic.Schreier.M22
 public meta import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.M23Base
 public meta import CFSG.Sporadic.Schreier.M23Base
-public import CFSG.Sporadic.Schreier.M23CheckBase
-public meta import CFSG.Sporadic.Schreier.M23CheckBase
 public meta import CFSG.Sporadic.Schreier.M24Base
 public import CFSG.Sporadic.Schreier.M24Base
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 

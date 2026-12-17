@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.KGLieGeneric
 public import CFSG.Quasithin.H13.A5LieRows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -83,10 +84,6 @@ theorem false_of_nat [Finite V] (hV2 : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (Mu
     calc 16 < 8 ^ 2 := by norm_num
       _ ≤ Nat.card K ^ 2 := Nat.pow_le_pow_left hK 2
       _ ≤ Nat.card K ^ Fintype.card ι := Nat.pow_le_pow_right (by omega) hι
-
-theorem eight_le_two_pow {n : ℕ} (hn : 3 ≤ n) : 8 ≤ 2 ^ n :=
-  calc 8 = 2 ^ 3 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
 theorem factLieSL2Row1321_holds : A5.FactLieSL2Row1321 := by
   intro V _ _ hV2 G L v hB4 hc n hn h

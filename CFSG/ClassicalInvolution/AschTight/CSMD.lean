@@ -19,7 +19,7 @@ theorem mem_omegaNbr_of_commuting_sylow (ht : S19R.TightStdDelta p f K z) {g : G
   refine ⟨⟨g, rfl⟩, fun h => hg (conjSubgroup_eq_self_iff.mp h), P₂,
     ⟨conjSubgroup g K, ⟨g, rfl⟩, T, hT.symm⟩, hP₂.1, ?_⟩
   intro y hy
-  rw [normalizer_eq_centralizer_of_tight ht, Subgroup.mem_centralizer_singleton_iff]
+  rw [S19R.TightStdDelta.normEq ht, Subgroup.mem_centralizer_singleton_iff]
   exact (hcomm z hzP₁ y hy).symm
 
 theorem commutingSylowForcesCommuting_of_tightD (ht : S19R.TightStd p f K z) :
@@ -55,7 +55,7 @@ theorem conjSubgroup_sylow_eq_of_tightD (ht : S19R.TightStd p f K z) (Q : Sylow 
   by_cases hg : g ∈ Subgroup.normalizer (K : Set G)
   ·
     have hgz : g ∈ Subgroup.centralizer ({z} : Set G) := by
-      rw [← normalizer_eq_centralizer_of_tight ht']
+      rw [← S19R.TightStdDelta.normEq ht']
       exact hg
     have hz' : z ∈ conjSubgroup g ((Q : Subgroup K).map K.subtype) := by
       have h := mem_conjSubgroup_of_mem (g := g) hzQ

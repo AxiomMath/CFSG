@@ -184,15 +184,6 @@ theorem relIndex_Cb_Vn : (Cb δ).relIndex (Vn δ) = 16 := by
   rw [← h]
   exact card_orth
 
-omit c [Finite G] in
-theorem le_normalizer_of_forall' {K U : Subgroup G} (h : ∀ k ∈ K, ∀ u ∈ U, k * u * k⁻¹ ∈ U) :
-    K ≤ Subgroup.normalizer (U : Set G) := fun g hg => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have h1 := h g⁻¹ (K.inv_mem hg) _ hx
-  rwa [inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1
-
 omit [Finite G] in
 theorem mem_fixSecIn_iff {A : Subgroup G} (hA : A ≤ stab δ) (x : ↥(Vn δ)) :
     (x : G) ∈ fixSecIn A (Cb δ) (Vn δ) ↔ c.π x ∈ fixW orth (c.bar A) := by
@@ -227,7 +218,7 @@ theorem img_fixSecIn {A : Subgroup G} (hA : A ≤ stab δ) :
 
 omit c [Finite G] in
 theorem fixSecIn_le_Vn (A : Subgroup G) : fixSecIn A (Cb δ) (Vn δ) ≤ Vn δ :=
-  F53B3.N37.fixSecIn_le A _ _
+  S43.Even.EvenMod.fixSecIn_le A _ _
 
 omit [Finite G] in
 theorem relIndex_fixSecIn {A : Subgroup G} (hA : A ≤ stab δ) :
@@ -309,3 +300,22 @@ end S35.Ch2
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.L16
+open scoped commutatorElement
+open CosetGeom
+open F53
+open Equiv
+open S35.Ch2
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem isPGroup_bar2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hA : A ≤ stab δ)
+    (h : IsPGroup 2 A) : IsPGroup 2 (c.bar A) := by
+  have h1 : IsPGroup 2 (A.subgroupOf (stab δ)) :=
+    h.of_equiv (Subgroup.subgroupOfEquivOfLe hA).symm
+  exact h1.map c.θ
+
+end CFSG.Quasithin.F53.Stellmacher.S35.L16

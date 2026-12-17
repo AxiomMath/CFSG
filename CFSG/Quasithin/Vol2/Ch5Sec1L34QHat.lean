@@ -114,7 +114,7 @@ theorem two_lt_qhatInt
     le_normalizer_conjClosure_of_le hTtKt hI₀.2.2.1
   have hTtVT : Tt ≤ Subgroup.normalizer (conjClosure I₀ Tt : Set _) :=
     le_normalizer_conjClosure I₀ Tt
-  have hVTab : IsElemAbelian 2 (conjClosure I₀ Tt) := isElemAbelian_mono hU hVTU
+  have hVTab : IsElemAbelian 2 (conjClosure I₀ Tt) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU hVTU
   have : IsMulCommutative ↥(conjClosure I₀ Tt) := hVTab.1
   obtain ⟨V₀, hV₀, -⟩ := exists_isIrrPlusIn_sectionIso hVTab.2 hKtVT hTtVT hTtKt hTt2
     ⟨le_conjClosure I₀ Tt, hI₀.2⟩
@@ -135,7 +135,7 @@ theorem two_lt_qhatInt
     rw [← hV₀.2.2.2.1, Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact Subgroup.le_centralizer_iff.mp
       (hc.trans (Subgroup.centralizer_le (le_conjClosure V₀ Tt)))
-  have hWab : IsElemAbelian 2 (conjClosure V₀ Tt) := isElemAbelian_mono hU hWU
+  have hWab : IsElemAbelian 2 (conjClosure V₀ Tt) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU hWU
   have htail := two_lt_qhatInt_of_irrPlusIn hD hB hSHt hTtsyl hKtHt hHtKt hHt hV₀ hWab
     (s.pCoreOf_autOn_eq_bot hWU hHtW hKtW h5114 h521 hnot)
     (s.lieModel_autOn hWU hHtW hKtW h5114 h521 hnot)
@@ -160,7 +160,7 @@ theorem two_lt_qhatInt
     intro x hx u
     obtain ⟨g, hgY, rfl⟩ := Subgroup.mem_map.mp hx
     rw [Subgroup.mem_subgroupOf] at hgY
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjAct_coe_apply]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply]
     have h1 := Subgroup.mem_normalizer_iff.mp (hHtW hgY) (u : SecQuot _ _)
     exact ⟨fun h => h1.mpr h, fun h => h1.mp h⟩
   have hfaith : autOn Ht Ut ⊓ centSub ((conjClosure V₀ Tt).subgroupOf Ut) = ⊥ := by
@@ -173,7 +173,7 @@ theorem two_lt_qhatInt
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
       have h1 := congrArg Subtype.val (hφC ⟨w, hWU hw⟩ hw)
-      rw [conjAct_coe_apply] at h1
+      rw [AutOn.coe_conjAct_apply] at h1
       have h2 := congrArg (· * tmk Z₁ h) h1
       simpa [mul_assoc] using h2.symm
     have hhO := s.mem_pCoreOf_of_mem_centralizer h5114 hHtW hKtW hh h.2 hc
@@ -181,7 +181,7 @@ theorem two_lt_qhatInt
       (secMk_mem_secImg (A := Subgroup.normalizer (Z₁ : Set G)) (B := Z₁) (x := h) hhO)
     rw [Subgroup.mem_bot]
     ext u
-    rw [conjAct_coe_apply, MulAut.one_apply]
+    rw [AutOn.coe_conjAct_apply, MulAut.one_apply]
     have hcu := Subgroup.mem_centralizer_iff.mp hcU (u : SecQuot _ _) u.2
     rw [← hcu, mul_inv_cancel_right]
   have hcommA : commSub ((conjClosure V₀ Tt).subgroupOf Ut) A ≠ ⊥ := by

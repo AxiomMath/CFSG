@@ -101,9 +101,9 @@ theorem closure_fixUnion_of_shape49 [Finite K] [CharP K 2] (hq3 : 3 < 2 ^ f)
     exact hζ1 (eq_one_of_smul_eq ((g : GL (Fin 5) K) * (e : GL (Fin 5) K)) (by
       simpa only [Units.val_mul] using h3))
   have hρe1 : ρ e ≠ 1 := fun h1 =>
-    hnec (commute_of_mem_ker h hq3 (MonoidHom.mem_ker.mpr h1) g)
+    hnec (CFSG.RankThree.PartOne.CTP.U5Heis.commute_of_mem_ker h hq3 (MonoidHom.mem_ker.mpr h1) g)
   have hρg1 : ρ g ≠ 1 := fun h1 =>
-    hnec (commute_of_mem_ker h hq3 (MonoidHom.mem_ker.mpr h1) e).symm
+    hnec (CFSG.RankThree.PartOne.CTP.U5Heis.commute_of_mem_ker h hq3 (MonoidHom.mem_ker.mpr h1) e).symm
   let Sx : Set (primeFormUnitary h (idGram K 5)) := {x | ρ x ∈ A' ∧ ρ x ≠ 1}
   have hD₀Sx : D₀ ∈ Sx := by
     refine ⟨⟨ρ e, heA, (hconj e).symm⟩, ?_⟩

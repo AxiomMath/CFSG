@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Sylow
 public import CFSG.FeitThompson.Foundations.NormalHallContainsPiSubgroups
 public import CFSG.FeitThompson.Definitions.TISubsetWithItsExactNormalizer
 import CFSG.FeitThompson.Foundations.OrbitStabilizerIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -53,45 +55,14 @@ theorem eq_one_of_conj_eq_inv_of_odd {g z : G} {m : ℕ} (hgz : g * z * g⁻¹ =
   · exact orderOf_eq_one_iff.1 h3
   · rw [h3] at hz; exact absurd hz (by decide)
 
-theorem normalizer_sdiff_singleton_one (Q : Subgroup G) :
-    Subgroup.normalizer ((Q : Set G) \ {1}) = Subgroup.normalizer (Q : Set G) := by
-  ext g
-  simp only [Subgroup.mem_set_normalizer_iff, Set.mem_sdiff, Set.mem_singleton_iff,
-    SetLike.mem_coe]
-  refine ⟨fun hg u => ?_, fun hg u =>
-    ⟨fun hu => ⟨(hg u).1 hu.1, by simpa [conj_eq_one_iff] using hu.2⟩,
-      fun hu => ⟨(hg u).2 hu.1, by simpa [conj_eq_one_iff] using hu.2⟩⟩⟩
-  by_cases hu1 : u = 1
-  · subst hu1; simp
-  · exact ⟨fun hu => ((hg u).1 ⟨hu, hu1⟩).1,
-      fun hu => ((hg u).2 ⟨hu, by simpa [conj_eq_one_iff] using hu1⟩).1⟩
-
 theorem setOf_isConj_eq_orbit_conjAct (z : G) :
     {g : G | IsConj g z} = MulAction.orbit (ConjAct G) z := by
   ext g; simp [ConjAct.mem_orbit_conjAct]
 
-theorem natCard_stabilizer_conjAct (z : G) :
-    Nat.card (MulAction.stabilizer (ConjAct G) z) =
-      Nat.card (Subgroup.centralizer ({z} : Set G)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv ConjAct.ofConjAct.toEquiv fun x => ?_)
-  simp only [MulAction.mem_stabilizer_iff, ConjAct.smul_def,
-    Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
-  set c := ConjAct.ofConjAct x with hc
-  refine ⟨fun hx => ?_, fun hx => by rw [hx, mul_assoc, mul_inv_cancel, mul_one]⟩
-  calc c * z = c * z * c⁻¹ * c := by group
-    _ = z * c := by rw [hx]
-
-theorem natCard_setOf_isConj_mul_natCard_centralizer (z : G) :
-    Nat.card {g : G | IsConj g z} * Nat.card (Subgroup.centralizer ({z} : Set G)) =
-      Nat.card G := by
-  rw [setOf_isConj_eq_orbit_conjAct, ← natCard_stabilizer_conjAct,
-    natCard_orbit_mul_natCard_stabilizer]
-  exact Nat.card_congr ConjAct.ofConjAct.toEquiv
-
 theorem natCard_setOf_isConj_eq_index_centralizer [Finite G] (z : G) :
     Nat.card {g : G | IsConj g z} = (Subgroup.centralizer ({z} : Set G)).index := by
   refine Nat.eq_of_mul_eq_mul_right Nat.card_pos
-    ((natCard_setOf_isConj_mul_natCard_centralizer z).trans ?_)
+    ((card_setOf_isConj_mul_card_centralizer z).trans ?_)
   rw [← Subgroup.card_mul_index (Subgroup.centralizer ({z} : Set G)), mul_comm]
 
 namespace IsTINormalCentralSection
@@ -135,12 +106,12 @@ theorem isTIWithNormalizer : IsTIWithNormalizer (((P : Subgroup G) : Set G) \ {1
     exact ⟨w, w.2, by simpa using hw⟩
   one_notMem := by simp
   normalizer_eq := by
-    rw [normalizer_sdiff_singleton_one]; exact hs.normalizer_eq
+    rw [normalizer_diff_one]; exact hs.normalizer_eq
   disjoint_conj_image g hg := by
     have hg' : g⁻¹ ∉ L := fun hc => hg (by simpa using inv_mem hc)
     have hkey : (fun x => (g⁻¹)⁻¹ * x * g⁻¹) '' (((P : Subgroup G) : Set G) \ {1}) =
         MulAut.conj g '' (((P : Subgroup G) : Set G) \ {1}) :=
-      Set.image_congr' (fun x => by simp)
+      Set.image_congr' rfl (fun x => by simp)
     rw [Set.disjoint_iff_inter_eq_empty, ← hkey]
     exact hs.ti g⁻¹ hg'
 
@@ -217,7 +188,7 @@ theorem natCard_setOf_isConj_eq (hz : z ∈ Z) (hz1 : z ≠ 1) :
     Nat.card {g : G | IsConj g z} = Nat.card G / h := by
   refine (Nat.div_eq_of_eq_mul_left hs.h_pos ?_).symm
   rw [← hs.natCard_centralizer_eq hz hz1]
-  exact (natCard_setOf_isConj_mul_natCard_centralizer z).symm
+  exact (card_setOf_isConj_mul_card_centralizer z).symm
 
 theorem n_pos : 0 < Nat.card G / h := by
   obtain ⟨z, hz, hz1⟩ := hs.exists_mem_Z_ne_one

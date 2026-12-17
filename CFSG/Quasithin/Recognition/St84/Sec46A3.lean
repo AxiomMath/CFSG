@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.Sec6Cover
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec46W1
 public import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
 public import CFSG.Quasithin.Recognition.St84.Sec4Nat16Quot
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -71,7 +73,7 @@ private theorem oTwoRes_le_dsConjClosure {L Q T : Subgroup G} (hQ : IsPGroup 2 Q
       _ ≤ M ⊔ Q := sup_le_sup_right (le_dsConjClosure L T) _
   rw [oTwoRes_eq_oTwoUpper]
   refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  exact CFSG.Quasithin.E1.exists_pow_mem_of_mem_sup hQ (hQL.trans hLNM)
+  exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hQ (hQL.trans hLNM)
     (by rw [hMQ]; exact hx)
 
 private theorem Z_three_eq_sup_of_Z_one_eq (X : Setup Γ G)
@@ -372,10 +374,10 @@ private theorem T_le_L_one_and_commutator_le
   have hZm2Gi1 : X.Z (-2) ≤ X.Gi 1 := hm2.Z_le_Gi (by norm_num)
   have hZ4Gi1 : X.Z 4 ≤ X.Gi 1 := h4.Z_le_Gi (by norm_num)
   have hZm2L1 : X.Z (-2) ≤ X.L 1 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi (-2)) |>.to_le (X.Z_le_Q (-2)))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-2)) |>.to_le (X.Z_le_Q (-2)))
       hZm2Gi1
   have hZ4L1 : X.Z 4 ≤ X.L 1 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 4) |>.to_le (X.Z_le_Q 4)) hZ4Gi1
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 4) |>.to_le (X.Z_le_Q 4)) hZ4Gi1
   have hL1normZ1 : X.L 1 ≤ Subgroup.normalizer (X.Z 1 : Set G) := by
     intro x hx
     exact (Subgroup.mem_inf.mp (hNatZ1.normal hx)).1
@@ -430,7 +432,7 @@ theorem caseA_5b (X : Setup Γ G) (A : X.CaseA) :
   refine ⟨hGi1N, ?_⟩
   set C : Subgroup G := dsCentMod (X.L 1) A1 (X.Z 1) with hC
   have hO2C : oTwoRes (X.L 1) ≤ C :=
-    (oTwoRes_le_dsConjClosure (pCoreOf_isPGroup' (X.Gi 1)) hL1eq).trans
+    (oTwoRes_le_dsConjClosure (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) hL1eq).trans
       (dsConjClosure_le_dsCentMod hTL1 hL1N hL1normZ1 hTA1)
   have hcommA1O2 : ⁅A1, oTwoRes (X.L 1)⁆ ≤ X.Z 1 := by
     rw [Subgroup.commutator_comm, Subgroup.commutator_le]
@@ -561,7 +563,7 @@ private theorem Q_inf_Q_le_D_sup_Z_one_of_solvable (X : Setup Γ G)
     X.Q 0 ⊓ X.Q 2 ≤ (X.Q 1 ⊓ Subgroup.centralizer (X.Ki 1 : Set G)) ⊔ X.Z 1 := by
   set A1 : Subgroup G := X.Q 0 ⊓ X.Q 2 with hA1
   have hA1Gi : A1 ≤ X.Gi 1 := hA1Q1.trans (X.Q_le_Gi 1)
-  have hA1p : IsPGroup 2 A1 := (pCoreOf_isPGroup' (X.Gi 1)).to_le hA1Q1
+  have hA1p : IsPGroup 2 A1 := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le hA1Q1
   have : Finite ↥A1 := finite_of_le_stabilizer X.hyp hA1Gi
   have : Finite ↥(X.Ki 1) :=
     finite_of_le_stabilizer X.hyp (inf_le_right.trans (X.L_le_Gi 1))
@@ -655,7 +657,7 @@ private theorem D_card_eq (X : Setup Γ G) (A : X.CaseA)
       D (X.Z 1) hZnormD hdisj
   have hDp : IsPGroup 2 D := by
     rw [hD]
-    exact (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+    exact (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
   obtain ⟨kd, hkd⟩ := (IsPGroup.iff_card (p := 2)).mp hDp
   have hcard_eq : Nat.card ↥(X.Q 0 ⊓ X.Q 2) = Nat.card ↥D * Nat.card ↥(X.Z 1) := by
     rw [hA1eq, hsupcard]
@@ -960,7 +962,7 @@ private theorem inf_Z_one_ne_bot_of_le_Q (X : Setup Γ G) {N : Subgroup G} (hN :
   have hSnil : Group.IsNilpotent ↥S := (X.isPGroup_edgeSylow 1).isNilpotent
   have hcenter : N.subgroupOf S ⊓ Subgroup.center ↥S ≠ ⊥ :=
     Group.IsNilpotent.inf_center_ne_bot_of_normal (G := ↥S) (H := N.subgroupOf S) hNne
-  obtain ⟨x, hx, hxne⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hcenter
+  obtain ⟨x, hx, hxne⟩ := CFSG.exists_ne_one_of_ne_bot hcenter
   have hxN : (x : G) ∈ N := Subgroup.mem_subgroupOf.mp hx.1
   have hxcentS : (x : G) ∈ Subgroup.centralizer (S : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -993,7 +995,7 @@ private theorem A1_elem_of_decomp (X : Setup Γ G) (A : X.CaseA)
     exact le_inf (X.Z_le_Q_of_lt A.b₁ (j := 0) (by norm_num))
       (X.Z_le_Q_of_lt A.b₁ (j := 2) (by norm_num))
   have hDle : D ≤ A1 := by rw [hA1eq]; exact le_sup_left
-  have hA1p : IsPGroup 2 A1 := (pCoreOf_isPGroup' (X.Gi 1)).to_le hAQ1
+  have hA1p : IsPGroup 2 A1 := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le hAQ1
   have : Finite ↥A1 :=
     finite_of_le_stabilizer X.hyp (hAQ1.trans (X.Q_le_Gi 1))
   have : Fact (IsPGroup 2 ↥A1) := ⟨hA1p⟩
@@ -1072,7 +1074,7 @@ private theorem A1_eq_D_sup_Z1 (X : Setup Γ G) (A : X.CaseA) (W : X.CaseAW1Hyp)
     rw [hA1]
     exact (Subgroup.commutator_mono le_rfl hK1O2).trans h5b2
   have hA1solv : Group.IsSolvable ↥A1 := by
-    have hA1p : IsPGroup 2 A1 := (pCoreOf_isPGroup' (X.Gi 1)).to_le hA1Q1
+    have hA1p : IsPGroup 2 A1 := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le hA1Q1
     have : Finite ↥A1 := finite_of_le_stabilizer X.hyp (hA1Q1.trans (X.Q_le_Gi 1))
     have : Group.IsNilpotent ↥A1 := hA1p.isNilpotent
     infer_instance

@@ -76,7 +76,7 @@ theorem burnsideF4m_F436U5_B_holds : burnsideF4m_F436U5_B := by
   have hTb' : CFSG.QuasithinUnique.IsSylowTwoOf Tb (M₁ ⊓ M₂) := hTb
   obtain ⟨c, hc, hle⟩ := CFSG.Quasithin.F7.isSylowTwoOf_exists_conj_le hTb'
     ((Subgroup.zpowers_le (H := M₁ ⊓ M₂)).mpr ⟨hsM1, hsM2⟩)
-    (CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow hs2)
+    (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hs2)
   have hsc : s ∈ CFSG.Quasithin.conjSub c Tb := hle (Subgroup.mem_zpowers s)
   rw [CFSG.Quasithin.mem_conjSub] at hsc
   refine ⟨c⁻¹ * s * c, hsc, ⟨c⁻¹ * (a : E)⁻¹, by rw [hsdef]; group⟩, ?_⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.LSTD.ClsA
 public import CFSG.RankThree.PartOne.LSTD.ClsB
 public import CFSG.RankThree.PartOne.LSTD.PermW
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -34,9 +35,6 @@ theorem conjBy_le_centralizer (g : P) {X : Subgroup P} {x : P}
   calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
     _ = g * (x * y) * g⁻¹ := by rw [hc]
     _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-
-theorem card_conjBy (g : P) (X : Subgroup P) : Nat.card ↥(conjBy g X) = Nat.card ↥X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 end Conj
 
@@ -83,13 +81,13 @@ theorem classify_b [Finite K] (hζ : ∃ ζ : Kˣ, IsPrimitiveRoot ζ 5)
   have hXc' := conjBy_le_centralizer g hXc
   rw [hconj] at hXc'
   have hXcard' : Nat.card ↥(conjBy g X) = Nat.card ↥(unitarySU 2 f K 3) := by
-    rw [card_conjBy, hXcard]
+    rw [CTP.card_conjBy, hXcard]
   rcases hρ with hA | hB
   · obtain ⟨t, ht, h1, hxt⟩ := projU_tSU_eq_bB hU h5 hw hA
     refine ⟨ρ.symm, ?_, ?_⟩
     · rw [← hg, hconj, hxt]
       exact projU_bB_mem_Jfun hU h5 ht
-    · rw [← hg, Kbar_eq_range hU (two_le_of_five_dvd h5)]
+    · rw [← hg, Kbar_eq_range hU (two_le_of_dvd_five h5)]
       rw [hxt] at hXc'
       exact eq_range_of_bB hU h5 ht h1 (conjBy g X) hX' hXc' hXcard'
   · exact (false_of_B5 hU h5 hw hB (conjBy g X) hX' hXc' hXcard').elim

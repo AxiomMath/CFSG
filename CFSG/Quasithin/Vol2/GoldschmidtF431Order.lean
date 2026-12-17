@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,12 +25,12 @@ theorem thompsonPairCount_eq_of_hom {u z w : G} {u' z' w' : G'} (hu : orderOf u 
     thompsonPairCount u z w = thompsonPairCount u' z' w' := by
   have hG : ∀ p ∈ thompsonPairs u z w,
       p.1 ∈ Subgroup.centralizer ({w} : Set G) ∧ p.2 ∈ Subgroup.centralizer ({w} : Set G) :=
-    fun p hp => mem_centralizer_of_mem_thompsonPairs (mul_self_eq_one_of_orderOf_eq_two hu)
-      (mul_self_eq_one_of_orderOf_eq_two hz) (mul_self_eq_one_of_orderOf_eq_two hw) hp
+    fun p hp => mem_centralizer_of_mem_thompsonPairs (mul_self_of_orderOf_eq_two hu)
+      (mul_self_of_orderOf_eq_two hz) (mul_self_of_orderOf_eq_two hw) hp
   have hG' : ∀ p ∈ thompsonPairs u' z' w',
       p.1 ∈ Subgroup.centralizer ({w'} : Set G') ∧ p.2 ∈ Subgroup.centralizer ({w'} : Set G') :=
-    fun p hp => mem_centralizer_of_mem_thompsonPairs (mul_self_eq_one_of_orderOf_eq_two hu')
-      (mul_self_eq_one_of_orderOf_eq_two hz') (mul_self_eq_one_of_orderOf_eq_two hw') hp
+    fun p hp => mem_centralizer_of_mem_thompsonPairs (mul_self_of_orderOf_eq_two hu')
+      (mul_self_of_orderOf_eq_two hz') (mul_self_of_orderOf_eq_two hw') hp
   have hw0 : w ∈ Subgroup.centralizer ({w} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
   have hordψ : ∀ x : Subgroup.centralizer ({w} : Set G), orderOf (ψ x) = orderOf (x : G) := by
@@ -37,8 +39,8 @@ theorem thompsonPairCount_eq_of_hom {u z w : G} {u' z' w' : G'} (hu : orderOf u 
   let f : thompsonPairs u z w → thompsonPairs u' z' w' := fun p =>
     ⟨(ψ ⟨p.1.1, (hG p.1 p.2).1⟩, ψ ⟨p.1.2, (hG p.1 p.2).2⟩), by
       obtain ⟨h1, h2, h3⟩ := mem_thompsonPairs.1 p.2
-      have o1 : orderOf p.1.1 = 2 := by rw [← orderOf_eq_of_isConj h1]; exact hu
-      have o2 : orderOf p.1.2 = 2 := by rw [← orderOf_eq_of_isConj h2]; exact hz
+      have o1 : orderOf p.1.1 = 2 := by rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h1]; exact hu
+      have o2 : orderOf p.1.2 = 2 := by rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h2]; exact hz
       refine mem_thompsonPairs.2 ⟨(hψu ⟨p.1.1, _⟩ o1).mp h1, (hψz ⟨p.1.2, _⟩ o2).mp h2, ?_⟩
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h3
       refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
@@ -59,8 +61,8 @@ theorem thompsonPairCount_eq_of_hom {u z w : G} {u' z' w' : G'} (hu : orderOf u 
       have hq2' : q.2 ∈ ψ.range := by rw [hψr]; exact hq2
       obtain ⟨a, ha⟩ := hq1'
       obtain ⟨b, hb⟩ := hq2'
-      have o1 : orderOf (ψ a) = 2 := by rw [ha, ← orderOf_eq_of_isConj h1]; exact hu'
-      have o2 : orderOf (ψ b) = 2 := by rw [hb, ← orderOf_eq_of_isConj h2]; exact hz'
+      have o1 : orderOf (ψ a) = 2 := by rw [ha, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h1]; exact hu'
+      have o2 : orderOf (ψ b) = 2 := by rw [hb, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h2]; exact hz'
       have oa : orderOf (a : G) = 2 := by rw [← hordψ]; exact o1
       have ob : orderOf (b : G) = 2 := by rw [← hordψ]; exact o2
       have hconj1 : IsConj u (a : G) := (hψu a oa).mpr (by rw [ha]; exact h1)

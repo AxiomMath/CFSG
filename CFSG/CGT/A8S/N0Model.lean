@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.A8S.N0Distinct
 public import Certificates.Certificate21198
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -15,11 +16,6 @@ instance n0Model_finitePG : Finite (PG 5 relsN0A8) := Certificates.certificate21
 namespace N0
 
 @[expose] def n0Gen (i : Fin 5) : Equiv.Perm (Fin 8) := a8Perm (Fin.castSucc i)
-
-theorem lift_mk_cons {α H : Type*} [Group H] (f : α → H) (a : α × Bool) (w : List (α × Bool)) :
-    FreeGroup.lift f (FreeGroup.mk (a :: w)) =
-      cond a.2 (f a.1) (f a.1)⁻¹ * FreeGroup.lift f (FreeGroup.mk w) := by
-  simp only [FreeGroup.lift_mk, List.map_cons, List.prod_cons]
 
 theorem n0Gen_lin : ∀ (i : Fin 5) (b : Bool) (y : Fin 8), i.val < 2 →
     ((cond b (n0Gen i) (n0Gen i)⁻¹) y).val =
@@ -110,18 +106,15 @@ theorem n0_forall_of_card_le (h : Nat.card (PG 5 relsN0A8) ≤ 1344)
 
 end N0
 
-theorem finite_pg_relsN0A8 : Finite (PG 5 relsN0A8) :=
-  Certificates.certificate21198.1
-
 theorem card_pg_relsN0A8 : Nat.card (PG 5 relsN0A8) = 1344 := by
-  have := finite_pg_relsN0A8
+  have := CFSG.CGT.A8S.n0Model_finitePG
   have hle := Certificates.certificate21198.2
   exact (Nat.card_congr (Equiv.ofBijective _ (N0.mk_n0Word_bijective hle))).symm.trans
     (Nat.card_fin 1344)
 
 theorem n0_forall (x : PG 5 relsN0A8) :
     ∃ k, x = PresentedGroup.mk _ (FreeGroup.mk (n0Word k)) := by
-  have := finite_pg_relsN0A8
+  have := CFSG.CGT.A8S.n0Model_finitePG
   exact N0.n0_forall_of_card_le card_pg_relsN0A8.le x
 
 theorem n0Perm_injective : Function.Injective n0Perm := by

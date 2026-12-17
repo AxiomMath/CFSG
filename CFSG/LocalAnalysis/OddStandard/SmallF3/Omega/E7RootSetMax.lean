@@ -3,8 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.E7RootSetDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IOrd
 public import CFSG.Certificates.SuborbitCoatom
-public import Certificates.Certificate709545
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.E7RootSetFacts
+import Certificates.Kernel.E7Orbit.Glue
+public import Certificates.Certificate709545Base
 
 public section
 
@@ -60,7 +61,7 @@ theorem hGrp_le (hfix : ∀ j, rootSetV.image (hV j) = rootSetV) :
 theorem isCoatom_of_cert
     (hStab : Nat.card (MulAction.stabilizer (omegaGroup hQ) rootSetV) = 1451520) :
     IsCoatom (MulAction.stabilizer (omegaGroup hQ) rootSetV) := by
-  obtain ⟨p, c, r, hinj, hp0, hL, hW, hc0, hsz, hfix⟩ := Certificates.certificate709545
+  obtain ⟨p, c, r, hinj, hp0, hL, hW, hc0, hsz, hfix⟩ := CertificateChecks.KernelE7Orbit.orbit_facts
   have hΩ : Nat.card (omegaGroup hQ) = 4585351680 :=
     natCard_omegaGroup_seven hQ (Module.finrank_fin_fun (ZMod 3))
   have : Finite (omegaGroup hQ) := Nat.finite_of_card_ne_zero (by rw [hΩ]; norm_num)

@@ -29,7 +29,7 @@ theorem fiveShape_of_not_invariant (hA37 : A37ForSQTK)
     (S : Setting146 G T M) {L : Subgroup G} (hL : L ∈ cComp (mcOf T))
     (hs : IsSimpleGroup (KBar L)) (hTL : ¬ T ≤ Subgroup.normalizer (L : Set G)) :
     FiveShape (KBar L) := by
-  obtain ⟨s, hsT, hsN⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+  obtain ⟨s, hsT, hsN⟩ := not_le_iff_exists_mem_notMem.mp hTL
   have hF := hypF918_of_setting146 hA37 hA38 S hL hs
   have hH : SQTKGroup ↥(conjClosure L T ⊔ T) :=
     S.sqtkGroup_of_isHTM (S.isHTM_conjClosure_sup hA37 hA38 hL)

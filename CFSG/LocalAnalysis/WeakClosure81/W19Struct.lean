@@ -14,29 +14,12 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mBarGT_card_le {M V₀ V : Subgroup G} {n : ℕ} (h : MBarGT M V₀ V n) :
-    2 ^ (n + 1) ≤ Nat.card V := by
-  classical
-  by_cases hex : ∃ m ∈ M, ¬ CentralizesMod V₀ V m ∧ CentralizesMod V₀ V (m * m)
-  · obtain ⟨m, hm, h1, h2⟩ := hex
-    have h3 := h.1 m hm h1 h2
-    have hpos : 0 < Nat.card (centMod V₀ V m) := by
-      have : Nonempty (centMod V₀ V m) := ⟨⟨1, V.one_mem, by simp⟩⟩
-      exact Nat.card_pos
-    calc 2 ^ (n + 1) ≤ 2 ^ (n + 1) * Nat.card (centMod V₀ V m) :=
-          Nat.le_mul_of_pos_right _ hpos
-      _ ≤ Nat.card V := h3
-  · push Not at hex
-    have h3 := h.2 (fun m hm h2 => by_contra fun h1 => hex m hm h1 h2)
-    calc 2 ^ (n + 1) ≤ 2 ^ (n + 1) * Nat.card V₀ := Nat.le_mul_of_pos_right _ Nat.card_pos
-      _ ≤ Nat.card V := h3
-
 namespace MinCex193
 
 variable {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {X : Subgroup G}
 
 theorem isPGroup_V (c : MinCex193 D V₀ V p X) : IsPGroup 2 V :=
-  B2F.isPGroup_of_isElemAbelian c.setting.isElemAbelian
+  G92.isPGroup_two_of_elem c.setting.isElemAbelian
 
 theorem V₀_le_V (c : MinCex193 D V₀ V p X) : V₀ ≤ V := c.setting.pair.le
 

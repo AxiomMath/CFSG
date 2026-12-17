@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 import Mathlib.LinearAlgebra.Matrix.CharP
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.RankThree.PartOne.K133
 open Matrix
 
 variable {F : Type*} [Field F]
-
-theorem sq_eq_trace_smul_sub_det (N : Matrix (Fin 2) (Fin 2) F) :
-    N * N = N.trace • N - N.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace, Matrix.det_fin_two] <;> ring
 
 theorem no_anticommute (n11 n12 n21 a b c d ε : F) (h2 : (2 : F) ≠ 0) (hε : ε * ε = 1)
     (hN : n11 * n11 + n12 * n21 = 0) (hdet : a * d - b * c = 1)
@@ -86,7 +82,7 @@ theorem sq_eq_zero_of_pow_eq_zero {p : ℕ} (hp : 0 < p) (N : Matrix (Fin 2) (Fi
   have hdet : N.det = 0 := by
     have h1 : N.det ^ p = 0 := by rw [← Matrix.det_pow, hN]; simp
     exact pow_eq_zero_iff hp.ne' |>.1 h1
-  have hsq : N * N = N.trace • N := by rw [sq_eq_trace_smul_sub_det, hdet]; simp
+  have hsq : N * N = N.trace • N := by rw [cayley_hamilton_two, hdet]; simp
   have hpow : ∀ k : ℕ, N ^ (k + 1) = N.trace ^ k • N := by
     intro k
     induction k with
@@ -209,11 +205,6 @@ theorem unip_commutant_pow {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2)
 
 open scoped MatrixGroups
 
-theorem scalar_eq_smul_one (r : F) :
-    (Matrix.scalar (Fin 2) r : Matrix (Fin 2) (Fin 2) F) = r • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  simp [Matrix.scalar_apply, Matrix.diagonal_apply, Matrix.one_apply]
-
 theorem sl2_mem_center_iff (Z : SpecialLinearGroup (Fin 2) F) :
     Z ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) ↔
       ∃ r : F, r * r = 1 ∧ (Z : Matrix (Fin 2) (Fin 2) F) = r • (1 : Matrix (Fin 2) (Fin 2) F) := by
@@ -223,12 +214,12 @@ theorem sl2_mem_center_iff (Z : SpecialLinearGroup (Fin 2) F) :
     refine ⟨r, ?_, ?_⟩
     · rw [Fintype.card_fin] at hr
       rw [← sq]; exact hr
-    · rw [← hZ, scalar_eq_smul_one]
+    · rw [← hZ, scalar_fin_two_eq_smul_one]
   · rintro ⟨r, hr, hZ⟩
     refine ⟨r, ?_, ?_⟩
     · rw [Fintype.card_fin, sq]; exact hr
     · ext1
-      rw [hZ, scalar_eq_smul_one]
+      rw [hZ, scalar_fin_two_eq_smul_one]
 
 theorem psl2_centralizer_pow [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2)
     (x y : CFSG.GorensteinWalter.PSL2 F) (hx1 : x ≠ 1) (hxp : x ^ p = 1) (hxy : x * y = y * x) :

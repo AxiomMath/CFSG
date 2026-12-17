@@ -8,6 +8,9 @@ import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLie
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -47,7 +50,7 @@ theorem rf4_u3_level {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
     (F := GaloisField 2 (2 * (2 * 1 + 1))) (f := 2 * 1 + 1) hF (by norm_num)
   let H := StatedSU 3 (2 ^ (2 * 1 + 1)) (GaloisField 2 (2 * (2 * 1 + 1)))
   have hqO : CFSG.Open.IsQuasisimple ↥H :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hq.1
+    T263.DX.open_of_native hq.1
   have hPerf : Group.IsPerfect ↥H := ⟨hqO.1⟩
   have hSimpProj : IsSimpleGroup (StatedProj H) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU
@@ -88,7 +91,7 @@ theorem rf4_downLe_three (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4.prim
     DownLe 3 2 (ReeTag.F4.reeGamma K 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hsimp : IsSimpleGroup (ReeTag.F4.reeGamma K 1) :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 le_rfl hK
+    StandardType.gff_isSimpleGroup_reeGamma le_rfl hK
   have : Finite (ReeTag.F4.reeGamma K 1) := Subtype.finite
   have hΓ := (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion
     1 K hK).1
@@ -96,7 +99,7 @@ theorem rf4_downLe_three (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4.prim
     rw [hΓ]
     norm_num
   have hnc : ∃ a b : ReeTag.F4.reeGamma K 1, a * b ≠ b * a := by
-    apply rf4_nonab_of_not_prime
+    apply exists_noncomm_of_simple_not_prime
     intro hp
     have h2 : 2 ∣ Nat.card (ReeTag.F4.reeGamma K 1) := by
       rw [hΓ]
@@ -114,7 +117,7 @@ theorem rf4_downLe_three (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4.prim
     · exact rf4_u3_level hK y (orderOf_eq_prime hy3 hy1) I hI
     · rw [show MulAut.conj g * ReeTag.F4.reeGammaFieldAut K 1 σ * (MulAut.conj g)⁻¹ =
           MulAut.congr (MulAut.conj g : ReeTag.F4.reeGamma K 1 ≃* ReeTag.F4.reeGamma K 1)
-            (ReeTag.F4.reeGammaFieldAut K 1 σ) from (rf4_congr_self _ _).symm] at hI
+            (ReeTag.F4.reeGammaFieldAut K 1 σ) from (congr_self_eq _ _).symm] at hI
       exact rf4_claim_congr Nat.prime_three
         (MulAut.conj g : ReeTag.F4.reeGamma K 1 ≃* ReeTag.F4.reeGamma K 1) _
         (rf4_claim_field hK Nat.prime_three (by norm_num) (by norm_num) (Or.inl rfl) σ hσ) I hI

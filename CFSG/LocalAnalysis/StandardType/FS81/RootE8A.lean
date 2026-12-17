@@ -13,12 +13,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 open CFSG.Open CFSG.Assembly
 open scoped Matrix
 
-private theorem Basis3.vec_zmod_smul {G : Type} [Group G] {k : ℕ} (B : Basis3 G k)
-    (c : ZMod 3) (u : Coords k) : B.vec (c • u) = B.vec u ^ c.val := by
-  rw [show c • u = c.val • u by
-    rw [← Nat.cast_smul_eq_nsmul (ZMod 3), ZMod.natCast_zmod_val]]
-  exact B.vec_nsmul c.val u
-
 private noncomputable def Basis3.coordAddHom {k : ℕ} (u : Fin 3 → Coords k) :
     (Fin 3 → ZMod 3) →+ Coords k where
   toFun p := p 0 • u 0 + p 1 • u 1 + p 2 • u 2
@@ -57,7 +51,7 @@ private theorem Basis3.range_coordHom {G : Type} [Group G] {k : ℕ} (B : Basis3
     rw [show Basis3.coordAddHom u (Multiplicative.toAdd p) =
         Multiplicative.toAdd p 0 • u 0 + Multiplicative.toAdd p 1 • u 1 +
           Multiplicative.toAdd p 2 • u 2 from rfl]
-    rw [B.vec_add, B.vec_add, Basis3.vec_zmod_smul, Basis3.vec_zmod_smul, Basis3.vec_zmod_smul]
+    rw [B.vec_add, B.vec_add, Basis3.vec_smul', Basis3.vec_smul', Basis3.vec_smul']
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _
       (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
       (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _))
@@ -216,7 +210,7 @@ private theorem exists_nontriv_of_card_nine (F : AddSubgroup (Coords 3))
       Nat.card_le_card_of_injective (Set.inclusion hle) (Set.inclusion_injective hle)
     rw [hF, hcl] at hlecard
     omega
-  obtain ⟨w, hwF, hwcl⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨w, hwF, hwcl⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   refine ⟨v, v.2, hvne', w, hwF, ?_⟩
   intro a ha
   apply hwcl
@@ -226,19 +220,9 @@ private theorem exists_nontriv_of_card_nine (F : AddSubgroup (Coords 3))
   exact AddSubgroup.nsmul_mem _ (AddSubgroup.subset_closure (Set.mem_singleton (v : Coords 3)))
     a.val
 
-private theorem isElemAbelian_span {G : Type} [Group G] {k : ℕ} (B : Basis3 G k) :
-    IsElemAbelian 3 B.span := by
-  rw [Basis3.span]
-  refine IsElemAbelian.closure_of_commute ?_ ?_
-  · rintro a ⟨i, rfl⟩ b ⟨j, rfl⟩
-    exact (B.comm i j).eq
-  · rintro a ⟨i, rfl⟩
-    rw [← B.ord i]
-    exact pow_orderOf_eq_one (B.b i)
-
 theorem isElemAbelian_s79A {G : Type} [Group G] {r : Row} (B : Basis3 G (r.n + 1)) :
     IsElemAbelian 3 (s79A r B) := by
-  have hspan := isElemAbelian_span B
+  have hspan := Basis3.isElemAbelian_span B
   cases r with
   | D6 =>
       show IsElemAbelian 3 (s79A Row.D6 B)

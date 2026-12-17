@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusP42Perm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4CentCard
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -42,7 +44,7 @@ theorem theta_bL (k : Fin 16) :
 theorem bG_injective : Function.Injective (bG θ) := by
   intro k l h
   have h1 : bL θ k = bL θ l := Subtype.ext h
-  apply bEl_injective
+  apply CertificateChecks.Batch36404.bEl_injective'
   rw [← theta_bL θ k, ← theta_bL θ l, h1]
 
 theorem eq_bL_of_mem {l : L} (h : ((θ l : alternatingGroup (Fin 9)) : Perm (Fin 9)) ∈ bBar) :
@@ -102,12 +104,12 @@ theorem vElt_true (k : Fin 16) : vElt θ z (k, true) = bG θ k * z := by
 omit [Finite G] in
 theorem vElt_mem (ω : Om) : vElt θ z ω ∈ vSub θ z := by
   obtain ⟨k, b⟩ := ω
-  have hb : bG θ k ∈ vSub θ z := mem_sup_left ((mem_bSub_iff θ).2 ⟨k, rfl⟩)
+  have hb : bG θ k ∈ vSub θ z := Subgroup.mem_sup_left ((mem_bSub_iff θ).2 ⟨k, rfl⟩)
   cases b
   · rw [vElt_false]
     exact hb
   · rw [vElt_true]
-    exact mul_mem hb (mem_sup_right (mem_zpowers z))
+    exact mul_mem hb (Subgroup.mem_sup_right (mem_zpowers z))
 
 omit [Finite G] in
 theorem conj_vElt {g : G} {k l : Fin 16} (hk : g * bG θ k * g⁻¹ = bG θ l) (hz : g * z * g⁻¹ = z)
@@ -277,7 +279,7 @@ theorem exists_wit_act (c : Config G L Q 9 θ z) (j : Fin 11) :
   have hact : ∀ k b, (l : G) * vElt θ z (k, b) * (l : G)⁻¹ = vElt θ z (piTab j k, b) :=
     fun k b => conj_vElt (hk k) hz b
   refine ⟨l, ?_, hact⟩
-  apply mem_normalizer_of_forall_conj
+  apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
   intro v hv
   obtain ⟨⟨k, b⟩, rfl⟩ := (mem_vSub_iff c).1 hv
   rw [hact]
@@ -321,7 +323,7 @@ theorem mem_normalizer_vSub_iff (c : Config G L Q 9 θ z) {y : G}
       rw [h2]
       exact mul_mem (inv_mem (bG_mem θ l)) hyL
   · intro h
-    apply mem_normalizer_of_forall_conj
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro v hv
     obtain ⟨⟨k, b⟩, rfl⟩ := (mem_vSub_iff c).1 hv
     obtain ⟨l, hl⟩ := h k
@@ -387,7 +389,7 @@ theorem fusP42_holds : FusP42 := by
     intro y hy
     rw [mem_subgroupOf, mem_centralizer_iff] at hy
     rw [mem_subgroupOf, mem_inf, mem_centralizer_singleton_iff]
-    exact ⟨y.2, (hy z (mem_sup_right (mem_zpowers z))).symm⟩
+    exact ⟨y.2, (hy z (Subgroup.mem_sup_right (mem_zpowers z))).symm⟩
   have hidx : ((centralizer (vSub θ z : Set G)).subgroupOf N).index =
       36 * ((normalizer (vSub θ z : Set G) ⊓ centralizer ({z} : Set G)).subgroupOf N).index := by
     rw [← relIndex_mul_index hKS, relIndex_subgroupOf inf_le_left,

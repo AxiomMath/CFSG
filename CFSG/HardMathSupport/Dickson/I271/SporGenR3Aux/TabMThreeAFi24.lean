@@ -3,9 +3,11 @@ module
 public import CFSG.Sporadic.Bridge.Fi24Surj
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAY442
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAWords
-public import Certificates.Certificate17593
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all CFSG.Sporadic.Bridge.Common
+import Certificates.Kernel.Fi24.Bridge
+import Certificates.Kernel.Sporadic.Fi24KM.Words
+public import Certificates.Data.TabMThreeAFi24
 
 public section
 
@@ -88,7 +90,7 @@ private theorem presentation_eq' :
 theorem card_fi24Prime_le :
     Finite TauCeti.Sporadic.fi24PrimePresentation.Group ∧
       Nat.card TauCeti.Sporadic.fi24PrimePresentation.Group ≤ 1255205709190661721292800 := by
-  have h := CFSG.Sporadic.Presentation.Fi24Prime.finite_card_le_exact
+  have h := CertificateChecks.KernelFi24.fi24Prime
   revert h
   show Finite TauCeti.SporadicName.Fi24Prime.presentation.Group ∧
       Nat.card TauCeti.SporadicName.Fi24Prime.presentation.Group ≤ 1255205709190661721292800 →
@@ -112,7 +114,7 @@ theorem kmX_mem_J
     (k : ℕ) : kmX k ∈ J := by
   by_cases hk : k < 11
   · rw [← range_presHom_kmX]
-    exact ⟨presGen _ k, presHom_presGen _ _ _ (by rw [generatorCount_eq]; exact hk)⟩
+    exact ⟨presGen _ k, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact hk)⟩
   · rw [kmX_of_ge k (Nat.not_lt.1 hk)]
     exact J.one_mem
 
@@ -160,7 +162,7 @@ theorem kmEquiv_symm_kmJ
     {i : ℕ} (hi : i < 11) :
     (kmEquiv.symm (kmJ i) : Fi24AutomorphismGroup) = kmGen 0 * kmGen (i + 1) := by
   have hg : i < TauCeti.Sporadic.fi24PrimePresentation.generatorCount := by
-    rw [generatorCount_eq]
+    rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]
     exact hi
   have h1 : (MulEquiv.ofBijective _ presHom_kmJ_bijective).symm (kmJ i) =
       presGen TauCeti.Sporadic.fi24PrimePresentation i := by
@@ -169,10 +171,6 @@ theorem kmEquiv_symm_kmJ
   rw [kmEquiv, MulEquiv.symm_trans_apply, MulEquiv.symm_symm, h1, presGen, dite_eq_left hg,
     kmGen_of_lt (by norm_num), kmGen_of_lt (by omega)]
   exact TauCeti.Sporadic.coe_fi24PrimeGroupMulEquivCommutator_of ⟨i, hi⟩
-
-theorem km_wordProd_append {G : Type*} [Group G] (x : ℕ → G) (v w : List (ℕ × Bool)) :
-    wordProd x (v ++ w) = wordProd x v * wordProd x w := by
-  simp [wordProd, List.map_append, List.prod_append]
 
 theorem km_letter_false
     {x : ℕ} (hx : x < 12) :
@@ -243,12 +241,12 @@ theorem kmJ_kmRels :
   intro v hv
   apply Subtype.ext
   rw [coe_wordProd]
-  exact (Certificates.certificate17593 kmX kmX_val).1 v hv
+  exact (CertificateChecks.KernelSpor.Fi24KM.km_words kmX kmX_val).1 v hv
 
 theorem kmJ_kmMoves :
     ∀ v ∈ kmMoves (), wordProd kmJ v ≠ 1 := by
   intro v hv h
-  apply (Certificates.certificate17593 kmX kmX_val).2 v hv
+  apply (CertificateChecks.KernelSpor.Fi24KM.km_words kmX kmX_val).2 v hv
   have h' := congrArg Subtype.val h
   rw [coe_wordProd] at h'
   exact h'

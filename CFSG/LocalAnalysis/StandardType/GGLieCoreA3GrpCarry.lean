@@ -57,8 +57,8 @@ private theorem ggLieGC_root_pair
   have hne : γ ≠ -ε' := by
     intro he
     have h2 : iform γ ε' = -2 := by
-      rw [he, CFSG.LieType.Chevalley.SimplyLacedCover.iform_neg_left,
-        CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hε']
+      rw [he, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst,
+        TableBExcTwo.iform_self_eq_two_of_isRoot hτ hε']
     omega
   have hδ : IsRoot (langTag .E6) (γ + ε') :=
     isRoot_add_of_iform_neg hγ hε' hne (by omega)
@@ -73,16 +73,16 @@ private theorem ggLieGC_root_pair
     have h8 : iform γ γ = 8 := by
       rw [hg, CFSG.LieType.Steinberg.Adjoint.iform_smul_left,
         CFSG.LieType.Steinberg.Adjoint.iform_smul_right,
-        CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hε']
+        TableBExcTwo.iform_self_eq_two_of_isRoot hτ hε']
       norm_num
     have h2 : iform γ γ = 2 :=
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hγ
+      TableBExcTwo.iform_self_eq_two_of_isRoot hτ hγ
     omega
   · abel
   · rw [CFSG.LieType.Steinberg.Adjoint.iform_add_left,
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_neg_right,
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_neg_right, hif,
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_self_eq_two hτ hε']
+      HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd,
+      HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hif,
+      TableBExcTwo.iform_self_eq_two_of_isRoot hτ hε']
     norm_num
 
 private theorem ggLieGC_pinnedX_mem_ratPoints
@@ -184,9 +184,9 @@ theorem ggLie_weyl_carry
   · have h2 : (2 : GGL) = 0 := by
       have : CharP GGL 2 := inferInstance
       exact_mod_cast CharP.cast_eq_zero GGL 2
-    have hc₀ := canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
+    have hc₀ := RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
       hβ₀ 1
-    have hc₀' := canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
+    have hc₀' := RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
       (IsRoot.neg hβ₀) 1
     rw [hwβ₀] at hc₀
     have hm₀ : w₃ • (-β₀) = -ψ₀ := by rw [smul_neg, hwβ₀]
@@ -204,9 +204,9 @@ theorem ggLie_weyl_carry
   · have h2 : (2 : GGL) = 0 := by
       have : CharP GGL 2 := inferInstance
       exact_mod_cast CharP.cast_eq_zero GGL 2
-    have hc₁ := canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
+    have hc₁ := RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
       hβ₁ 1
-    have hc₁' := canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
+    have hc₁' := RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two (τ := langTag .E6) (K := GGL) h2 w₃
       (IsRoot.neg hβ₁) 1
     rw [hwβ₁] at hc₁
     have hm₁ : w₃ • (-β₁) = -ψ₁ := by rw [smul_neg, hwβ₁]

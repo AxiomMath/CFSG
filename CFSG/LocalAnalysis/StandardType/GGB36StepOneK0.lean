@@ -42,56 +42,6 @@ private local instance (priority := high) ltqS1_decEqGGKacDatum : DecidableEq GG
         else isFalse (by intro h; injection h with _ h2' _; exact h2 h2')
       else isFalse (by intro h; injection h with h1' _ _; exact h1 h1')
 
-private theorem ltqS1_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k + 1, ?_⟩
-      rw [pow_succ]; omega
-    · left
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k - 1, ?_⟩
-      rw [pow_succ]; omega
-
-private theorem ltqS1_kacRE {lab : LargeEvenLabel} (_hΛ : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : GGKacRE lab 3 := by
-  refine ⟨by norm_num, by norm_num, ltqS1_three_dvd lab.n, ?_⟩
-  rcases htag with h | h
-  · exact Or.inr (Or.inl ⟨Or.inl h, Or.inl rfl⟩)
-  · exact Or.inr (Or.inl ⟨Or.inr h, Or.inl rfl⟩)
-
-private theorem ltqS1_rank_zero {lab : LargeEvenLabel} (hΛ : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : lab.rank = 0 := by
-  rcases htag with h | h
-  · unfold LargeEvenInLambda2 at hΛ
-    rw [h] at hΛ
-    exact hΛ.2
-  · unfold LargeEvenInLambda2 at hΛ
-    rw [h] at hΛ
-    exact hΛ.2
-
-private theorem ltqS1_label_eq {lab : LargeEvenLabel} (hΛ : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : lab = ⟨lab.tag, 0, lab.n⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  have hr : r = 0 := ltqS1_rank_zero hΛ htag
-  subst hr
-  rfl
-
-private theorem ltqS1_rig {labX : LargeEvenLabel} (htag : labX.tag = .E6 ∨ labX.tag = .twE6) :
-    ∀ l : LargeEvenLabel, LargeEvenInLambda2 l → GGLabelIso labX l → l = labX := by
-  intro l _ hiso
-  obtain ⟨tx, rx, nx⟩ := labX
-  obtain ⟨t, r, n⟩ := l
-  rcases htag with h | h <;>
-    (subst h
-     unfold GGLabelIso at hiso
-     rcases hiso with h | h | h | h | h | h | h | h <;> simp_all)
-
 private theorem ltqS1_labOrd_eq_card
     {lab : LargeEvenLabel} (hΛ : LargeEvenInLambda2 lab)
     {X : Type} [Group X] [Finite X] (h : GGHasLabel lab X) :
@@ -409,7 +359,7 @@ theorem ggB36StepOne_of_K0REMult
       have hfixl : l ∈ ggAutFixedSubgroup δ := hJ0comp.1 hl
       simpa [ggAutFixedSubgroup] using hfixl)
     exact hσne hδ1
-  have hlabL_eq : labL = ⟨labL.tag, 0, labL.n⟩ := ltqS1_label_eq hΛL htagL
+  have hlabL_eq : labL = ⟨labL.tag, 0, labL.n⟩ := ltqE6c_label_eq hΛL htagL
   have hJLabel : GGB36JLabel labL o.lab := by
     obtain ⟨T, tw, hTtw, hD'mem⟩ := hValid
     rcases htagL with hE6 | hTw
@@ -493,7 +443,7 @@ theorem ggB36StepOne_of_K0REMult
           · exact absurd (h.trans hlabL_e.symm) hself
   refine ⟨o.lab, hJLabel, hΛo, ?_⟩
   have hJL : J ≤ L := hDJ.1.2.2.2.2.2.1.1.trans inf_le_left
-  exact ggHasLabel_of_mulEquiv
+  exact ggTP_hasLabel_of_mulEquiv
     (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL) (Subgroup.map_center_eq _))
     hlabel_J0
 

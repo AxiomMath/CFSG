@@ -164,11 +164,6 @@ private theorem adAct_modelHomE6_wordOf (y : SylowModelE6) (x : Fin Tag.E6.rank 
     adAct Tag.E6 3 (modelHomE6 y) x = adWord Tag.E6 3 (m6c_wordOf y) x := by
   rw [modelHomE6_wordOf, adWord_eq_adAct]
 
-private theorem m6c_modelHomE6_single (i : Fin 3) :
-    modelHomE6 (SemidirectProduct.inl (Multiplicative.ofAdd (Pi.single i 1))) = gE6 i := by
-  rw [gE6, modelHomE6, modelHom_inl, modelN_single, ZMod.val_one, pow_one]
-  fin_cases i <;> rfl
-
 private def modelStab (x : Fin Tag.E6.rank → ZMod 3) : Subgroup SylowModelE6 where
   carrier := {y | adAct Tag.E6 3 (modelHomE6 y) x = x}
   one_mem' := by
@@ -315,7 +310,7 @@ theorem exists_pairing_witness
       SemidirectProduct.inl (Multiplicative.ofAdd (Pi.single i 1)) ∉ A' := by
     intro i hmem
     exact hg i (by
-      rw [← hmap, ← m6c_modelHomE6_single i]
+      rw [← hmap, ← E6NonToralThree.modelHomE6_inl_single_one i]
       exact Subgroup.mem_map_of_mem _ hmem)
   obtain ⟨⟨s, hsA⟩, hs1'⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hA'1
   have hs1 : s ≠ 1 := fun h => hs1' (Subtype.ext h)

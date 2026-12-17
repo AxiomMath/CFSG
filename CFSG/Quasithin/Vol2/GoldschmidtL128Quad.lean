@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHat
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -51,7 +54,7 @@ theorem eps_mul [Finite G] {V₁ : Subgroup G} (hV : Nat.card V₁ = 2) {x y : G
   · rw [hx1, one_mul, eps_of_eq_one rfl, zero_add]
   by_cases hy1 : y = 1
   · rw [hy1, mul_one, eps_of_eq_one rfl, add_zero]
-  have hxy : x = y := SteinbergBS.eq_of_card_le_two hV.le hx hy hx1 hy1
+  have hxy : x = y := eq_of_mem_of_card_le_two hV.le hx hy hx1 hy1
   subst hxy
   have h2 : x ^ 2 = 1 := by
     have h := pow_card_eq_one' (G := ↥V₁) (x := ⟨x, hx⟩)
@@ -121,7 +124,7 @@ theorem exists_quadratic [Finite G] (hV : Nat.card V₁ = 2) (hVc : V₁ ≤ cen
   · intro x v
     obtain ⟨a, ha, rfl⟩ := D.π_surj v
     simp only
-    rw [D.ρ_π x a ha, hq _ (conj_mem x.2 ha), hq a ha]
+    rw [D.ρ_π x a ha, hq _ (conj_mem_of_mem_normalizer' x.2 ha), hq a ha]
     have e : ((x : G) * a * (x : G)⁻¹) ^ 2 = (x : G) * a ^ 2 * (x : G)⁻¹ := by
       simp only [pow_two]; group
     rw [e, eps_conj]

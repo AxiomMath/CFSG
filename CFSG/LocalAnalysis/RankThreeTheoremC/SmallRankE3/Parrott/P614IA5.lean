@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IA5Pe
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614ICommon
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IIndex
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +23,7 @@ structure A5Std (H S K : Subgroup G) (z : G) (f : ↥(K ⊔ S) →* Perm (Fin 5)
   ker : ∀ y : ↥(K ⊔ S), f y = 1 ↔ (y : G) ∈ pCoreOf 2 H
   z_eq : ∀ hz : z ∈ K ⊔ S, f ⟨z, hz⟩ = cA
 
-theorem z_mem_KS (h618 : Stage618 M H K z) : z ∈ K ⊔ S := mem_sup_left (z_mem_K h618)
+theorem z_mem_KS (h618 : Stage618 M H K z) : z ∈ K ⊔ S := Subgroup.mem_sup_left (z_mem_K h618)
 
 theorem exists_a5Std (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) (hA : A5Case H S K) :
     ∃ f : ↥(K ⊔ S) →* Perm (Fin 5), A5Std H S K z f := by
@@ -57,7 +60,7 @@ theorem KS_le_H (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) : K ⊔ S ≤ 
   sup_le h618.comp.le (S_le_H hyp)
 
 theorem A5Std.sign_K (h618 : Stage618 M H K z) {k : G} (hk : k ∈ K) :
-    Perm.sign (f ⟨k, mem_sup_left hk⟩) = 1 := by
+    Perm.sign (f ⟨k, Subgroup.mem_sup_left hk⟩) = 1 := by
   set K' : Subgroup ↥(K ⊔ S) := K.subgroupOf (K ⊔ S)
   have hK' : ⁅K', K'⁆ = K' := by
     apply map_injective (subtype_injective (K ⊔ S))
@@ -67,7 +70,7 @@ theorem A5Std.sign_K (h618 : Stage618 M H K z) {k : G} (hk : k ∈ K) :
     rw [← hK']
     exact (commutator_mono le_top le_top).trans
       (Group.Abelianization.commutator_le_ker (Perm.sign.comp f))
-  have hmem : (⟨k, mem_sup_left hk⟩ : ↥(K ⊔ S)) ∈ K' := hk
+  have hmem : (⟨k, Subgroup.mem_sup_left hk⟩ : ↥(K ⊔ S)) ∈ K' := hk
   exact hle hmem
 
 theorem exists_mul_of_mem_KS (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) {y : G}
@@ -78,60 +81,60 @@ theorem exists_mul_of_mem_KS (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) {
   exact ⟨k, hk, s, hs, rfl⟩
 
 theorem pow_eight_S (hyp : Hyp P M x z H S) {s : G} (hs : s ∈ S) :
-    f ⟨s, mem_sup_right hs⟩ ^ 8 = 1 := by
+    f ⟨s, Subgroup.mem_sup_right hs⟩ ^ 8 = 1 := by
   obtain ⟨n, hn⟩ := isPGroup_S hyp ⟨s, hs⟩
-  refine pow_eight_eq_one (k := n) ?_
+  refine pow_eight_of_pow (k := n) ?_
   rw [← map_pow]
-  have : (⟨s, mem_sup_right hs⟩ : ↥(K ⊔ S)) ^ 2 ^ n = 1 :=
+  have : (⟨s, Subgroup.mem_sup_right hs⟩ : ↥(K ⊔ S)) ^ 2 ^ n = 1 :=
     Subtype.ext (by simpa using congrArg Subtype.val hn)
   rw [this, map_one]
 
 theorem A5Std.conj_S (hf : A5Std H S K z f) (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
     {s : G} (hs : s ∈ S) :
-    cA * f ⟨s, mem_sup_right hs⟩ * cA⁻¹ =
-      f ⟨z * s * z⁻¹, mem_sup_right ((mem_normalizer_iff.1 (z_mem_normalizer_S hyp) s).1 hs)⟩ := by
+    cA * f ⟨s, Subgroup.mem_sup_right hs⟩ * cA⁻¹ =
+      f ⟨z * s * z⁻¹, Subgroup.mem_sup_right ((mem_normalizer_iff.1 (z_mem_normalizer_S hyp) s).1 hs)⟩ := by
   rw [← hf.z_eq (z_mem_KS h618), ← map_inv, ← map_mul, ← map_mul]
   rfl
 
 theorem A5Std.eq_sA_of_sign (hf : A5Std H S K z f) (hyp : Hyp P M x z H S)
     (h618 : Stage618 M H K z) {s : G} (hs : s ∈ S)
-    (hsg : Perm.sign (f ⟨s, mem_sup_right hs⟩) = -1) :
-    f ⟨s, mem_sup_right hs⟩ = sA := by
+    (hsg : Perm.sign (f ⟨s, Subgroup.mem_sup_right hs⟩) = -1) :
+    f ⟨s, Subgroup.mem_sup_right hs⟩ = sA := by
   have hzs : z * s * z⁻¹ ∈ S := (mem_normalizer_iff.1 (z_mem_normalizer_S hyp) s).1 hs
   refine eq_sA_of_odd _ (pow_eight_S (f := f) hyp hs) hsg ?_
   rw [hf.conj_S hyp h618 hs, ← map_mul]
   exact pow_eight_S (f := f) hyp (S.mul_mem hs hzs)
 
 theorem A5Std.exists_sA (hf : A5Std H S K z f) (hyp : Hyp P M x z H S)
-    (h618 : Stage618 M H K z) : ∃ s, ∃ hs : s ∈ S, f ⟨s, mem_sup_right hs⟩ = sA := by
+    (h618 : Stage618 M H K z) : ∃ s, ∃ hs : s ∈ S, f ⟨s, Subgroup.mem_sup_right hs⟩ = sA := by
   by_contra hcon
   push Not at hcon
-  have heven : ∀ s, ∀ hs : s ∈ S, Perm.sign (f ⟨s, mem_sup_right hs⟩) = 1 := by
+  have heven : ∀ s, ∀ hs : s ∈ S, Perm.sign (f ⟨s, Subgroup.mem_sup_right hs⟩) = 1 := by
     intro s hs
-    rcases Int.units_eq_one_or (Perm.sign (f ⟨s, mem_sup_right hs⟩)) with h | h
+    rcases Int.units_eq_one_or (Perm.sign (f ⟨s, Subgroup.mem_sup_right hs⟩)) with h | h
     · exact h
     · exact (hcon s hs (hf.eq_sA_of_sign hyp h618 hs h)).elim
   obtain ⟨y, hy⟩ := hf.surj (swap 0 1)
   obtain ⟨k, hk, s, hs, hks⟩ := exists_mul_of_mem_KS hyp h618 y.2
-  have hy' : y = ⟨k, mem_sup_left hk⟩ * ⟨s, mem_sup_right hs⟩ := Subtype.ext hks
+  have hy' : y = ⟨k, Subgroup.mem_sup_left hk⟩ * ⟨s, Subgroup.mem_sup_right hs⟩ := Subtype.ext hks
   have := congrArg Perm.sign hy
   rw [hy', map_mul, map_mul, A5Std.sign_K h618 hk, heven s hs, sign_swap01] at this
   exact absurd this (by decide)
 
 theorem A5Std.mem_or (hf : A5Std H S K z f) (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
-    {s : G} (hs : s ∈ S) : f ⟨s, mem_sup_right hs⟩ = 1 ∨ f ⟨s, mem_sup_right hs⟩ = sA := by
-  rcases Int.units_eq_one_or (Perm.sign (f ⟨s, mem_sup_right hs⟩)) with h | h
+    {s : G} (hs : s ∈ S) : f ⟨s, Subgroup.mem_sup_right hs⟩ = 1 ∨ f ⟨s, Subgroup.mem_sup_right hs⟩ = sA := by
+  rcases Int.units_eq_one_or (Perm.sign (f ⟨s, Subgroup.mem_sup_right hs⟩)) with h | h
   · left
     obtain ⟨s₁, hs₁, hs₁A⟩ := hf.exists_sA hyp h618
     have hss : s * s₁ ∈ S := S.mul_mem hs hs₁
-    have hsg : Perm.sign (f ⟨s * s₁, mem_sup_right hss⟩) = -1 := by
-      have e : (⟨s * s₁, mem_sup_right hss⟩ : ↥(K ⊔ S)) =
-          ⟨s, mem_sup_right hs⟩ * ⟨s₁, mem_sup_right hs₁⟩ := rfl
+    have hsg : Perm.sign (f ⟨s * s₁, Subgroup.mem_sup_right hss⟩) = -1 := by
+      have e : (⟨s * s₁, Subgroup.mem_sup_right hss⟩ : ↥(K ⊔ S)) =
+          ⟨s, Subgroup.mem_sup_right hs⟩ * ⟨s₁, Subgroup.mem_sup_right hs₁⟩ := rfl
       rw [e, map_mul, map_mul, h, hs₁A, sign_sA]
       rfl
     have h2 := hf.eq_sA_of_sign hyp h618 hss hsg
-    have e : (⟨s * s₁, mem_sup_right hss⟩ : ↥(K ⊔ S)) =
-        ⟨s, mem_sup_right hs⟩ * ⟨s₁, mem_sup_right hs₁⟩ := rfl
+    have e : (⟨s * s₁, Subgroup.mem_sup_right hss⟩ : ↥(K ⊔ S)) =
+        ⟨s, Subgroup.mem_sup_right hs⟩ * ⟨s₁, Subgroup.mem_sup_right hs₁⟩ := rfl
     rw [e, map_mul, hs₁A] at h2
     exact mul_right_cancel (h2.trans (one_mul sA).symm)
   · exact Or.inr (hf.eq_sA_of_sign hyp h618 hs h)
@@ -157,7 +160,7 @@ theorem a5X_le_H (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) : a5X S K f �
 theorem A5Std.S_le_a5X (hf : A5Std H S K z f) (hyp : Hyp P M x z H S)
     (h618 : Stage618 M H K z) : S ≤ a5X S K f := by
   intro s hs
-  refine mem_a5X.2 ⟨mem_sup_right hs, ?_⟩
+  refine mem_a5X.2 ⟨Subgroup.mem_sup_right hs, ?_⟩
   rcases hf.mem_or hyp h618 hs with h | h
   · rw [h]
     exact one_mem _
@@ -178,7 +181,7 @@ theorem A5Std.pCoreOf_a5X (hf : A5Std H S K z f) (hyp : Hyp P M x z H S)
     have h2 : ∀ v ∈ pCoreOf 2 (a5X S K f), ∀ hv : v ∈ K ⊔ S, f ⟨v, hv⟩ ^ 8 = 1 := by
       intro v hv hvKS
       obtain ⟨n, hn⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (a5X S K f) ⟨v, hv⟩
-      refine pow_eight_eq_one (k := n) ?_
+      refine pow_eight_of_pow (k := n) ?_
       rw [← map_pow]
       have : (⟨v, hvKS⟩ : ↥(K ⊔ S)) ^ 2 ^ n = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val hn)
@@ -258,9 +261,9 @@ theorem A5Std.relIndex_core_S (hf : A5Std H S K z f) (hyp : Hyp P M x z H S)
   refine ⟨⟨s₁, hs₁⟩, fun b => ?_⟩
   rw [mem_subgroupOf, mem_subgroupOf]
   have hb := hf.mem_or hyp h618 b.2
-  have e : (⟨((b * ⟨s₁, hs₁⟩ : ↥S) : G), mem_sup_right (b * ⟨s₁, hs₁⟩).2⟩ : ↥(K ⊔ S)) =
-      ⟨b, mem_sup_right b.2⟩ * ⟨s₁, mem_sup_right hs₁⟩ := rfl
-  rw [← hf.ker ⟨b, mem_sup_right b.2⟩, ← hf.ker ⟨_, mem_sup_right (b * ⟨s₁, hs₁⟩).2⟩, e,
+  have e : (⟨((b * ⟨s₁, hs₁⟩ : ↥S) : G), Subgroup.mem_sup_right (b * ⟨s₁, hs₁⟩).2⟩ : ↥(K ⊔ S)) =
+      ⟨b, Subgroup.mem_sup_right b.2⟩ * ⟨s₁, Subgroup.mem_sup_right hs₁⟩ := rfl
+  rw [← hf.ker ⟨b, Subgroup.mem_sup_right b.2⟩, ← hf.ker ⟨_, Subgroup.mem_sup_right (b * ⟨s₁, hs₁⟩).2⟩, e,
     map_mul, hs₁A]
   rcases hb with h | h
   · rw [h, one_mul]
@@ -310,12 +313,12 @@ theorem A5Std.false_of_char (hf : A5Std H S K z f) (hyp : Hyp P M x z H S)
     obtain ⟨y, hy⟩ := hf.surj σ
     exact ⟨y, hXC (mem_a5X_of (by rw [hy]; exact hσ)), hy⟩
   have hcL : cA ∈ L := ⟨⟨z, z_mem_KS h618⟩,
-    normalizer_le_normalizer_of_char hCS hCchar (z_mem_normalizer_S hyp),
+    normalizer_le_normalizer_of_characteristic hCS hCchar (z_mem_normalizer_S hyp),
     hf.z_eq (z_mem_KS h618)⟩
   have hL : L = ⊤ := eq_top_of_mem hcL (hmem dA dA_mem_stab01) (hmem sA sA_mem_stab01)
   refine h618.comp.not_le fun k hk => ?_
-  obtain ⟨y, hyC, hyk⟩ := (hL ▸ mem_top (f ⟨k, mem_sup_left hk⟩) : f ⟨k, mem_sup_left hk⟩ ∈ L)
-  have h1 : f (y⁻¹ * ⟨k, mem_sup_left hk⟩) = 1 := by rw [map_mul, map_inv, hyk, inv_mul_cancel]
+  obtain ⟨y, hyC, hyk⟩ := (hL ▸ mem_top (f ⟨k, Subgroup.mem_sup_left hk⟩) : f ⟨k, Subgroup.mem_sup_left hk⟩ ∈ L)
+  have h1 : f (y⁻¹ * ⟨k, Subgroup.mem_sup_left hk⟩) = 1 := by rw [map_mul, map_inv, hyk, inv_mul_cancel]
   have h2 : (y : G)⁻¹ * k ∈ M := core_le_M hyp ((hf.ker _).1 h1)
   have h3 : (y : G) ∈ M := hCM hyC
   simpa using M.mul_mem h3 h2
@@ -357,8 +360,8 @@ theorem stage620iii_of_a5Case (h283 : GL83.I_28_3_S3) (hyp : Hyp P M x z H S)
     relIndex_centralizer_eq_four (isPGroup_core hyp) (z_pow_three hyp)
       (H_le_normalizer_core hyp (z_mem_H hyp)) (exists_core_not_comm hyp)
       (hf.card_commutator h283 hyp h618).le
-  refine ⟨by rw [centralizer_zpowers_eq]; exact hcore, ?_⟩
-  rw [centralizer_zpowers_eq]
+  refine ⟨by rw [centralizer_zpowers']; exact hcore, ?_⟩
+  rw [centralizer_zpowers']
   calc (centralizer ({z} : Set G)).relIndex S
       ≤ (centralizer ({z} : Set G)).relIndex (pCoreOf 2 H) * (pCoreOf 2 H).relIndex S :=
         relIndex_centralizer_le_mul z (core_le_S hyp)

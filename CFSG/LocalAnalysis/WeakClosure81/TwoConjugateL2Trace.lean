@@ -166,11 +166,6 @@ theorem trace_sq_add_trace_add_one_of_pow_five_eq_one [CharP F 2]
 
 end Traces
 
-theorem alternatingFive_pow_cases (g : alternatingGroup (Fin 5)) :
-    g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  revert g
-  decide +kernel
-
 section Fields
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -264,21 +259,6 @@ theorem one_add_div_sq_ne_zero {x y : F} (hy : y ≠ 0) (hxy : x ≠ y) : 1 + (x
   have h' := mul_self_eq_zero.mp h1
   have h3 : x / y = 1 := by linear_combination h' - h2
   rwa [div_eq_one_iff_eq hy] at h3
-
-omit [CharP F 2] in
-theorem card_sl2 : Nat.card (SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have h := Matrix.card_SL_field (𝔽 := F) 2
-  rw [Fin.prod_univ_two] at h
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one] at h
-  rw [h, Nat.card_eq_fintype_card (α := F)]
-  have hq : 2 ≤ Fintype.card F := Fintype.one_lt_card
-  apply Nat.div_eq_of_eq_mul_left (by omega)
-  have e1 : Fintype.card F ^ 2 - Fintype.card F = Fintype.card F * (Fintype.card F - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [e1]
-  ring
 
 end Fields
 

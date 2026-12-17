@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.W67.Section6.Core62B
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontrivial
 public import CFSG.Walter.W67.Section6.Core62A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,8 +39,8 @@ theorem false_of_sylow_P₀ {r : ℕ} [Fact r.Prime] {P₀ M M₁ : Subgroup G} 
     rw [← hM]
     intro g hg
     have h1 : g * x₀ * g⁻¹ ∈ P₀ := (Subgroup.mem_normalizer_iff.mp hg x₀).mp hx₀
-    have hz := zpowers_eq_of_cyclic hP₀c h1 hx₀ (orderOf_conj_mul g x₀)
-    apply JT.mem_normalizer_of_conj_mem
+    have hz := zpowers_eq_of_cyclic hP₀c h1 hx₀ (Monster.GMS.orderOf_conj_aux g x₀)
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow, ← hz]
@@ -57,7 +60,7 @@ theorem false_of_sylow_P₀ {r : ℕ} [Fact r.Prime] {P₀ M M₁ : Subgroup G} 
   have hPP₀ : (P : Subgroup G) = P₀ := Sylow.coe_ofCard _ _
   have hab : ∀ a ∈ (P : Subgroup G), ∀ b ∈ (P : Subgroup G), a * b = b * a := by
     rw [hPP₀]
-    exact comm_of_isCyclic hP₀c
+    exact comm_of_isCyclic_subgroup hP₀c
   have htop := hallPResidual_normalizer_eq_top hperf P (weaklyClosedIn_self P)
     (Or.inl (engelSymbol_eq_one_of_comm hr3 hab))
   rw [hPP₀] at htop
@@ -261,7 +264,7 @@ theorem exists_sylow : ∃ S : Subgroup G, P₀ ⊔ P₁ ≤ S ∧ IsPGroup r S 
     exact ⟨⟨x, Subgroup.le_normalizer hx⟩, this hx, rfl⟩
   have hR'r : IsPGroup r R' := R.isPGroup.map _
   have hJR' : J ∈ Subgroup.normalizer (R' : Set G) := by
-    apply JT.mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp hR y).mp hy
     exact ⟨_, this, rfl⟩

@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Transvection
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,54 +17,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma conj_sup_mem {X Y Z : Subgroup G} {g : G} (hX : ∀ x ∈ X, g * x * g⁻¹ ∈ Z)
-    (hY : ∀ x ∈ Y, g * x * g⁻¹ ∈ Z) : ∀ x ∈ X ⊔ Y, g * x * g⁻¹ ∈ Z := by
-  have h : X ⊔ Y ≤ Z.comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun x hx => by simpa [MulAut.conj_apply] using hX x hx)
-      (fun x hx => by simpa [MulAut.conj_apply] using hY x hx)
-  intro x hx
-  simpa [MulAut.conj_apply] using h hx
-
-omit [Finite G] in
-private lemma mem_normalizer_sup {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ Subgroup.normalizer (X : Set G) →
-      g ∈ Subgroup.normalizer (Y : Set G) → ∀ x ∈ X ⊔ Y, g * x * g⁻¹ ∈ X ⊔ Y := by
-    intro g hX hY
-    exact conj_sup_mem
-      (fun x hx => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hX x).1 hx))
-      (fun x hx => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hY x).1 hx))
-  refine Sec7.mem_normalizer_of_conj_mem (key hX hY) (fun x hx => ?_)
-  simpa using key (inv_mem hX) (inv_mem hY) x hx
-
-omit [Finite G] in
-private lemma mem_normalizer_inf {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hX h, hY h]
-
-omit [Finite G] in
-private lemma mem_normalizer_centralizer {X : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ Subgroup.normalizer (X : Set G) →
-      ∀ c ∈ Subgroup.centralizer (X : Set G), g * c * g⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have hh' : g⁻¹ * h * g ∈ X := by
-      simpa using (Subgroup.mem_normalizer_iff.1 (inv_mem hg) h).1 hh
-    have e1 := Subgroup.mem_centralizer_iff.1 hc _ hh'
-    calc h * (g * c * g⁻¹) = g * ((g⁻¹ * h * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [e1]
-      _ = g * c * g⁻¹ * h := by group
-  refine Sec7.mem_normalizer_of_conj_mem (fun x hx => key hX x hx) (fun x hx => ?_)
-  simpa using key (inv_mem hX) x hx
 
 omit [Finite G] in
 private lemma conj_mem_nu {m : ℕ} {H : Subgroup G} {g : G}
@@ -87,7 +44,7 @@ private lemma mem_normalizer_nu {m : ℕ} {H : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     g ∈ Subgroup.normalizer ((⨆ (B : Subgroup G) (_ : B ≤ H ∧ IsElemAbelian 2 B ∧
       2 ^ (m - 1) ≤ Nat.card B), B : Subgroup G) : Set G) := by
-  refine Sec7.mem_normalizer_of_conj_mem (fun x hx => conj_mem_nu hg hx) (fun x hx => ?_)
+  refine OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => conj_mem_nu hg hx) (fun x hx => ?_)
   simpa using conj_mem_nu (inv_mem hg) hx
 
 omit [Finite G] in
@@ -108,7 +65,7 @@ omit [Finite G] in
 private lemma mem_normalizer_omega {C : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (C : Set G)) :
     g ∈ Subgroup.normalizer ((Subgroup.closure {c | c ∈ C ∧ c ^ 2 = 1} : Subgroup G) : Set G) := by
-  refine Sec7.mem_normalizer_of_conj_mem (fun x hx => conj_mem_omega hg hx) (fun x hx => ?_)
+  refine OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => conj_mem_omega hg hx) (fun x hx => ?_)
   simpa using conj_mem_omega (inv_mem hg) hx
 
 omit [Finite G] in
@@ -198,7 +155,7 @@ private lemma exists_M {S P A A₀ : Subgroup G} (hPS : P ≤ S) (hAS : A ≤ S)
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (Subgroup.mem_centralizer_iff.1 hcC.2 a (hA₀𝔑 ha)) k).eq
     have hE : IsElemAbelian 2 (A₀ ⊔ Subgroup.zpowers c) :=
-      IsElemAbelian.sup_of_commute (hA.mono hA₀A) (isElemAbelian_zpowers hc2) hcomm
+      IsElemAbelian.sup_of_commute (hA.mono hA₀A) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc2) hcomm
     have hES : A₀ ⊔ Subgroup.zpowers c ≤ S :=
       sup_le (hA₀A.trans hAS) (Subgroup.zpowers_le.2 (hHsS hcC.1))
     have hcard : 2 ^ (m - 1) ≤ Nat.card (A₀ ⊔ Subgroup.zpowers c : Subgroup G) :=
@@ -209,12 +166,12 @@ private lemma exists_M {S P A A₀ : Subgroup G} (hPS : P ≤ S) (hAS : A ≤ S)
   refine ⟨omegaOneZ Ω, isElemAbelian_omegaOneZ Ω, ?_, ?_, ?_⟩
   · intro z hz
     refine Subgroup.subset_closure ⟨?_, (isElemAbelian_omegaOneZ _).2 z hz⟩
-    exact Sec7.mem_centerOf_iff'.2 ⟨hZΩ hz, fun w hw =>
+    exact RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.2 ⟨hZΩ hz, fun w hw =>
       (Subgroup.mem_centralizer_iff.1 (omegaOneZ_le_centralizer _ hz) w (hΩJ hw)).symm⟩
   · intro g hg
     have h1 : g ∈ Subgroup.normalizer (𝔑 : Set G) := mem_normalizer_nu hg
     have h2 : g ∈ Subgroup.normalizer (C₀ : Set G) :=
-      mem_normalizer_inf hg (mem_normalizer_centralizer h1)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hg (mem_normalizer_centralizer_of_mem_normalizer h1)
     have h3 : g ∈ Subgroup.normalizer (Ω : Set G) := mem_normalizer_omega h2
     have h4 := Sec7.normalizer_le_normalizer_tripleOf Ω 2 h3
     rwa [Sec7.tripleOf_two] at h4
@@ -252,7 +209,7 @@ theorem centralizer_omegaOneZ_jOneOf {S P A A₀ : Subgroup G} {y e : G}
   rw [CFSG.SectionRank.pRank_coe_eq_openPRank] at hAcard
   have hAHs : A ≤ Subgroup.normalizer ((P ⊔ A₀ : Subgroup G) : Set G) := by
     intro a ha
-    refine mem_normalizer_sup (hAP ha) (Sec7.mem_normalizer_of_conj_mem (fun x hx => ?_)
+    refine mem_normalizer_sup_of_mem (hAP ha) (OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => ?_)
       (fun x hx => ?_))
     · rw [hA.comm ha (hA₀A hx), mul_assoc, mul_inv_cancel, mul_one]; exact hx
     · rw [hA.comm (inv_mem ha) (hA₀A hx), mul_assoc, inv_mul_cancel, mul_one]; exact hx
@@ -260,14 +217,14 @@ theorem centralizer_omegaOneZ_jOneOf {S P A A₀ : Subgroup G} {y e : G}
     le_sup_left.trans Subgroup.le_normalizer
   have hyHs : y ∈ Subgroup.normalizer ((P ⊔ A₀ : Subgroup G) : Set G) := by
     have hyP' : y⁻¹ ∈ Subgroup.normalizer (P : Set G) := inv_mem hyP
-    refine Sec7.mem_normalizer_of_conj_mem (conj_sup_mem (fun x hx => ?_) (fun a ha => ?_))
+    refine OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (conj_mem_sup_of_conj_mem (fun x hx => ?_) (fun a ha => ?_))
       (fun x hx => ?_)
     · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hyP x).1 hx)
     · have hp := hA₀y a⁻¹ (inv_mem ha)
       have h : y * a * y⁻¹ = a * (a⁻¹ * y * a⁻¹⁻¹ * y⁻¹) := by group
       rw [h]
       exact mul_mem (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left hp)
-    · have key := conj_sup_mem (g := y⁻¹) (X := P) (Y := A₀) (Z := P ⊔ A₀)
+    · have key := conj_mem_sup_of_conj_mem (g := y⁻¹) (A := P) (B := A₀) (C := P ⊔ A₀)
         (fun x hx => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hyP' x).1 hx))
         (fun a ha => by
           have hp := (Subgroup.mem_normalizer_iff.1 hyP' _).1 (hA₀y a ha)

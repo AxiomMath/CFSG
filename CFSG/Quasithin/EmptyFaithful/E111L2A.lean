@@ -4,6 +4,8 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.Quasithin.EmptyFaithful.E22PL2Psl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.R37Dihedral
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -23,18 +25,6 @@ theorem dihedral_central_of_comm {n : ℕ} {w a b : DihedralGroup n} (hab : a * 
     | exact absurd (by linear_combination -ha) hab
     | exact absurd (by linear_combination hb) hab
     | exact absurd (by linear_combination hb - ha) hab
-
-theorem dihedral_noncomm {m : ℕ} (hm : 2 ≤ m) :
-    (r 1 : DihedralGroup (2 ^ m)) * sr 0 ≠ sr 0 * r 1 := by
-  simp only [r_mul_sr, sr_mul_r, ne_eq, sr.injEq, zero_sub, zero_add]
-  intro h
-  have h2 : ((2 : ℕ) : ZMod (2 ^ m)) = 0 := by
-    push_cast
-    linear_combination -h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have h4 : 2 ^ 2 ∣ 2 ^ m := pow_dvd_pow 2 hm
-  have := Nat.le_of_dvd (by norm_num) (h4.trans h2)
-  norm_num at this
 
 theorem og_psl2 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {P H : Subgroup (PSL2 (ZMod p))} {m : ℕ}
     (hm : 2 ≤ m) (eP : ↥P ≃* DihedralGroup (2 ^ m)) (hPH : P ≤ H) {z : PSL2 (ZMod p)}
@@ -147,11 +137,6 @@ theorem isKleinFour_of_sq {H : Type*} [Group H] (h4 : Nat.card H = 4) (hsq : ∀
     omega
   · exact h
 
-theorem isKleinFour_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h : IsKleinFour Y) :
-    IsKleinFour X :=
-  ⟨by rw [Nat.card_congr e.toEquiv]; exact h.card_four,
-    by rw [Monoid.exponent_eq_of_mulEquiv e]; exact h.exponent_two⟩
-
 private def k4Set : Finset (Equiv.Perm (Fin 4)) :=
   {1, Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.swap 0 2 * Equiv.swap 1 3,
     Equiv.swap 0 3 * Equiv.swap 1 2}
@@ -259,21 +244,9 @@ theorem klein_three {G : Type*} [Group G] {R U V W : Subgroup G} (f : ↥R ≃* 
   · exact Or.inl (hinj U V hUR hVR (h1.trans h2.symm))
   · exact Or.inl (hinj U V hUR hVR (h1.trans h2.symm))
 
-theorem kleinFour_comm {G : Type*} [Group G] {V : Subgroup G} (hV : IsKleinFour ↥V) {x y : G}
-    (hx : x ∈ V) (hy : y ∈ V) : x * y = y * x := by
-  have h1 : x * y * (x * y) = 1 := congrArg Subtype.val (hV.mul_self ⟨x * y, V.mul_mem hx hy⟩)
-  have h2 : x * x = 1 := congrArg Subtype.val (hV.mul_self ⟨x, hx⟩)
-  have h3 : y * y = 1 := congrArg Subtype.val (hV.mul_self ⟨y, hy⟩)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [inv_eq_of_mul_eq_one_right h2, inv_eq_of_mul_eq_one_right h3]
-
 section Model
 
 variable {p : ℕ} [Fact p.Prime] {L : Type} [Group L]
-
-theorem isOddPrimePower_zmod (hp2 : p ≠ 2) : IsOddPrimePower (Nat.card (ZMod p)) :=
-  ⟨p, 1, Fact.out, (Fact.out : p.Prime).odd_of_ne_two hp2, le_rfl, by simp⟩
 
 theorem isPerfect_of_equiv (e : L ≃* PSL2 (ZMod p)) (hp7 : 7 ≤ p) : Group.IsPerfect L := by
   have := psl2_isPerfect_of_card_gt_three (ZMod p) (by rw [Nat.card_zmod]; omega)
@@ -316,7 +289,7 @@ theorem centralizer_kleinFour_of_equiv
   · intro v hv
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact kleinFour_comm hV hw hv
+    exact kleinFour_mul_comm hV hw hv
 
 theorem normalizer_surjective_of_equiv [Finite L] (e : L ≃* PSL2 (ZMod p)) (hp7 : 7 ≤ p)
     (hp8 : p % 8 = 1 ∨ p % 8 = 7) {V : Subgroup L} (hV : IsKleinFour ↥V) :

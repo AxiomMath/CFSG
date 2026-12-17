@@ -9,16 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster
 
 open CFSG CFSG.Monster.Existence CFSG.Blueprint CFSG.AGLEmbedding
 
-theorem isPerfect_of_isSimpleGroup_card_not_prime {X : Type} [Group X] [Finite X]
-    [IsSimpleGroup X] (h : ¬ (Nat.card X).Prime) : Group.IsPerfect X := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h1 | h1
-  · exfalso
-    have hc : IsMulCommutative X := (commutator_eq_bot_iff X).mp h1
-    let : CommGroup X := { ‹Group X› with mul_comm := fun a b => hc.is_comm.comm a b }
-    exact h IsSimpleGroup.prime_card
-  · exact h1
-
 theorem PerfectCoreOf.toCell {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {H : Subgroup G} (h : PerfectCoreOf p H) (hp : ¬ p ^ 2 ∣ Nat.card H) :
     PerfectCoreCell p H := by

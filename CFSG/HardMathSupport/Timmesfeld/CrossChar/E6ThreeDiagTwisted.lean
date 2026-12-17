@@ -13,21 +13,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.Blueprint CFSG.Blu
   CFSG.LieType.Steinberg.Minuscule CFSG.LieType.Steinberg.Isogeny
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-theorem rootDiagUnit_mem_adjointGroup_of_isAlgClosed
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
-    (a : Fin τ.rank → Lˣ) : rootDiagUnit τ a ∈ adjointGroup τ L := by
-  refine rootDiagUnit_mem_adjointGroup_of_roots fun j => ?_
-  have hd : 0 < τ.cartan.det := det_cartan_pos τ
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq ((a j : Lˣ) : L) (n := τ.cartan.det.toNat)
-    (by omega)
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by omega)] at hz
-    exact (a j).ne_zero hz.symm
-  refine ⟨Units.mk0 z hz0, ?_⟩
-  rw [show τ.cartan.det = ((τ.cartan.det.toNat : ℕ) : ℤ) by omega, zpow_natCast]
-  exact Units.ext (by simpa using hz)
-
 section Lift
 
 
@@ -131,9 +116,9 @@ theorem map_twistedE6InndiagGL_le_twistedFixedGroup {ℓ f : ℕ} (hℓ : ℓ.Pr
     hℓ hf K hK σ.toRingHom hσ (AlgebraicClosure K) Fr hFr).1 ?_
   rintro _ ⟨_, ⟨u, rfl⟩, rfl⟩
   change baseChangeGL ι (rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u)) ∈ _
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   refine (mem_twistedFixedGroup_iff_twistHom TwistTag.E6 (AlgebraicClosure K) Fr).2
-    ⟨rootDiagUnit_mem_adjointGroup_of_isAlgClosed _, twistHom_rootDiagUnit fun i => ?_⟩
+    ⟨StandardType.ExcFrames.rootDiagUnit_mem_adjointGroup _, twistHom_rootDiagUnit fun i => ?_⟩
   rw [compatDiag_perm]
   refine Units.ext ?_
   simp only [Units.coe_map]

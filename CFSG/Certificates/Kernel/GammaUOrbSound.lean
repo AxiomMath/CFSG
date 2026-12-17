@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.GammaUNormSound
 public import CFSG.Certificates.Kernel.GammaUSigmaSoundBase
 public import CFSG.GF2Type.Smith1979.GammaU.StepAOrbitFacts
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -81,16 +84,6 @@ theorem f0k_zero_iff (m n : Nat) : f0k m n = 0 ↔ f0 (vecOf m) (vecOf n) = 0 :=
   rw [f0_vecOf, f0k_eq]
   by_cases hb : f0b m n <;> simp [hb]
 
-theorem testBit_of_land {m p : Nat} (h : Nat.land (Nat.shiftRight m p) 1 = 1) :
-    m.testBit p = true := by
-  rw [Nat.shiftRight_eq', Nat.land_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow] at h
-  rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
-  exact h
-
-theorem z2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem bits5 (a b c d e : ZMod 2) :
     a.val + 2 * b.val + 4 * c.val + 8 * d.val + 16 * e.val < 32 ∧
       ((Nat.land (Nat.shiftRight (a.val + 2 * b.val + 4 * c.val + 8 * d.val + 16 * e.val) 0) 1 :
@@ -106,16 +99,6 @@ theorem bits5 (a b c d e : ZMod 2) :
   revert a b c d e
   decide
 
-theorem f0_add_left (x y z : V12) : f0 (x + y) z = f0 x z + f0 y z := by
-  unfold f0
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ => by
-    simp only [Pi.add_apply]
-    ring
-
-theorem f0_add_right (x y z : V12) : f0 x (y + z) = f0 x y + f0 x z := by
-  rw [FLCheck.f0_comm, f0_add_left, FLCheck.f0_comm y, FLCheck.f0_comm z]
-
 theorem f0_smul_right (c : ZMod 2) (x y : V12) : f0 x (c • y) = c * f0 x y := by
   rw [FLCheck.f0_comm, FLCheck.f0_smul_left, FLCheck.f0_comm]
 
@@ -125,23 +108,14 @@ theorem f0_self (x : V12) : f0 x x = 0 := by
   rw [mul_comm (x (hi i))]
   exact CharTwo.add_self_eq_zero _
 
-theorem f0_zero_right (x : V12) : f0 x 0 = 0 := by simp [f0]
-
-theorem vec_add_self (x : V12) : x + x = 0 := by
-  rw [← vec_sub_eq_add, sub_self]
-
 @[expose] noncomputable def B0 : LinearMap.BilinForm (ZMod 2) V12 :=
-  LinearMap.mk₂ (ZMod 2) f0 f0_add_left (fun c x y => by rw [FLCheck.f0_smul_left, smul_eq_mul])
-    f0_add_right (fun c x y => by rw [f0_smul_right, smul_eq_mul])
+  LinearMap.mk₂ (ZMod 2) f0 CFSG.GF2Type.Smith1979.GammaU.StepA.f0_add_left (fun c x y => by rw [FLCheck.f0_smul_left, smul_eq_mul])
+    GF2Type.Smith1979.IdxFour.f0_add_right' (fun c x y => by rw [f0_smul_right, smul_eq_mul])
 
 theorem B0_nondeg : B0.Nondegenerate :=
   ⟨fun x h => eq_zero_of_f0 h, fun y h => eq_zero_of_f0 fun x => by
     rw [FLCheck.f0_comm]
     exact h x⟩
-
-theorem f0_map {g : GL} (hg : g ∈ gammaU) (x y : V12) : f0 (g x) (g y) = f0 x y := by
-  rw [← polar_q0, ← polar_q0]
-  simp only [QuadraticMap.polar, ← map_add, hg.1]
 
 theorem finrank_V12 : finrank (ZMod 2) V12 = 12 := Module.finrank_fin_fun (ZMod 2)
 
@@ -158,7 +132,7 @@ theorem perp_span_of {S : Set V12} {z : V12} (h : ∀ s ∈ S, f0 s z = 0) :
   induction hn using Submodule.span_induction with
   | mem s hs => exact h s hs
   | zero => exact FLCheck.f0_zero_left z
-  | add x y _ _ ihx ihy => rw [f0_add_left, ihx, ihy, add_zero]
+  | add x y _ _ ihx ihy => rw [CFSG.GF2Type.Smith1979.GammaU.StepA.f0_add_left, ihx, ihy, add_zero]
   | smul c x _ ih => rw [FLCheck.f0_smul_left, ih, mul_zero]
 
 theorem ts_span {S : Set V12} (hq : ∀ s ∈ S, q0 s = 0) (hf : ∀ s ∈ S, ∀ t ∈ S, f0 s t = 0) :
@@ -198,7 +172,7 @@ theorem finrank_sup_single {W : Sub} {y : V12} (hy : y ∉ W) :
     intro z hz
     obtain ⟨hz1, hz2⟩ := Submodule.mem_inf.1 hz
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz2
-    rcases z2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · simp
     · rw [one_smul] at hz1
       exact absurd hz1 hy
@@ -247,14 +221,14 @@ theorem nb_le {D : Sub} (hD : ∀ x ∈ D, q0 x = 0) {y y' : V12} (hy : q0 y = 0
     rw [hD _ hz, hy, hy', zero_add, zero_add] at h
     exact h.symm
   have hfz : f0 y' (y + y') = 0 := by
-    rw [f0_add_right, FLCheck.f0_comm, hyy', f0_self, add_zero]
+    rw [GF2Type.Smith1979.IdxFour.f0_add_right', FLCheck.f0_comm, hyy', f0_self, add_zero]
   have hfa' : f0 y' a = 0 := by
     have h := f0_eq_zero_of_mem hD hz ha
-    rw [f0_add_left, hfa, zero_add] at h
+    rw [CFSG.GF2Type.Smith1979.GammaU.StepA.f0_add_left, hfa, zero_add] at h
     exact h
   refine mem_nb.2 ⟨a + c • (y + y'), D.add_mem ha (D.smul_mem c hz), ?_, c, ?_⟩
-  · rw [f0_add_right, f0_smul_right, hfa', hfz, mul_zero, add_zero]
-  · rw [smul_add, add_assoc, add_assoc, vec_add_self, add_zero]
+  · rw [GF2Type.Smith1979.IdxFour.f0_add_right', f0_smul_right, hfa', hfz, mul_zero, add_zero]
+  · rw [smul_add, add_assoc, add_assoc, GUA.vec_add_self, add_zero]
 
 theorem nb_congr {D : Sub} (hD : ∀ x ∈ D, q0 x = 0) {y y' : V12} (hy : q0 y = 0)
     (hy' : q0 y' = 0) (hz : y + y' ∈ D) : nb D y = nb D y' :=
@@ -267,12 +241,12 @@ theorem nb_map {D : Sub} {y : V12} {g : GL} (hg : g ∈ gammaU) :
   constructor
   · rintro ⟨z, hz, rfl⟩
     obtain ⟨a, ha, hfa, c, rfl⟩ := mem_nb.1 hz
-    refine ⟨g a, Submodule.mem_map_of_mem ha, by rw [f0_map hg, hfa], c, ?_⟩
+    refine ⟨g a, Submodule.mem_map_of_mem ha, by rw [StepA.f0_gammaU hg, hfa], c, ?_⟩
     simp
   · rintro ⟨a, ha, hfa, c, rfl⟩
     obtain ⟨b, hb, rfl⟩ := Submodule.mem_map.1 ha
     refine ⟨b + c • y, mem_nb.2 ⟨b, hb, ?_, c, rfl⟩, ?_⟩
-    · rw [← f0_map hg]
+    · rw [← StepA.f0_gammaU hg]
       exact hfa
     · simp
 
@@ -320,7 +294,7 @@ theorem xs_lt : ∀ {L : List Nat}, (∀ v ∈ L, v < 4096) → ∀ m, xs L m < 
     norm_num
   | b :: L, hL, m => by
     rw [xs_cons, Nat.xor_eq]
-    refine xor_lt ?_ (xs_lt (fun v hv => hL v (List.mem_cons_of_mem b hv)) _)
+    refine xor_lt_4096 ?_ (xs_lt (fun v hv => hL v (List.mem_cons_of_mem b hv)) _)
     cases Nat.beq (Nat.land m 1) 1
     · change 0 < 4096
       norm_num
@@ -337,7 +311,7 @@ theorem exists_xs : ∀ (L : List Nat), ∀ x ∈ spanOf L, ∃ m < 2 ^ L.length
     have hlen : 2 ^ (b :: L).length = 2 * 2 ^ L.length := by
       rw [List.length_cons, pow_succ]
       ring
-    rcases z2_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · exact ⟨2 * m, by omega, by rw [xs_cons_even, zero_smul, zero_add]⟩
     · exact ⟨2 * m + 1, by omega, by rw [xs_cons_odd, vecOf_xor, one_smul]⟩
 
@@ -360,8 +334,8 @@ theorem finrank_xs : ∀ (L : List Nat), (∀ v ∈ L, v < 4096) →
       have := hm (2 * m' + 1) (by omega) (by omega)
       rw [xs_cons_odd] at this
       apply this
-      apply vecOf_inj (xor_lt (hlt b List.mem_cons_self) (xs_lt hL m')) (by norm_num)
-      rw [vecOf_xor, he, vecOf_zero, vec_add_self]
+      apply vecOf_inj (xor_lt_4096 (hlt b List.mem_cons_self) (xs_lt hL m')) (by norm_num)
+      rw [vecOf_xor, he, vecOf_zero, GUA.vec_add_self]
     rw [finrank_spanOf_cons hnot, finrank_xs L hL hm', List.length_cons]
 
 theorem spanOf_append_le (L : List Nat) (y : Nat) :
@@ -379,7 +353,7 @@ theorem mem_nb_of_xs {B : List Nat} {y m : Nat}
   obtain ⟨d, hd, e, he, hde⟩ := Submodule.mem_sup.1 (spanOf_append_le B y (xs_mem (B ++ [y]) m))
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 he
   refine mem_nb.2 ⟨d, hd, ?_, c, hde⟩
-  rw [← hde, f0_add_left, FLCheck.f0_smul_left, f0_self, mul_zero, add_zero] at hf
+  rw [← hde, CFSG.GF2Type.Smith1979.GammaU.StepA.f0_add_left, FLCheck.f0_smul_left, f0_self, mul_zero, add_zero] at hf
   rw [FLCheck.f0_comm]
   exact hf
 
@@ -523,7 +497,7 @@ theorem treeW_spec {GG : List Nat} {SM : Nat}
       Nat.testBit_two_pow, Bool.or_eq_true, decide_eq_true_eq] at hn
     rcases hn with hn | rfl
     · exact hm n hn
-    · obtain ⟨g, hgg, hgx⟩ := hm _ (testBit_of_land hp)
+    · obtain ⟨g, hgg, hgx⟩ := hm _ (bit_of_fld1 hp)
       obtain ⟨U, hUP, hU⟩ := hGG _ hg
       exact ⟨U * g, mul_mem hU hgg, by rw [mul_apply_eq_comp, hgx, hUP.apply_code, hap]⟩
 
@@ -595,7 +569,7 @@ theorem nb_rec {r : List Nat} (hr : recOK SG R r = true) (hri : nthD 0 r 0 < 6) 
     rw [heq] at hjf
     have e : (h : V12 →ₗ[ZMod 2] V12) (vecOf (nthD 0 (nthD [] R (nthD 0 r 3)) j)) =
         vecOf (xs (nthD [] R (nthD 0 r 0) ++ [nthD 0 r 2]) (nthD 0 r (Nat.add 4 j))) := by
-      rw [LinearEquiv.coe_coe, ← hhx, heq]
+      rw [LinearEquiv.coe_toLinearMap, ← hhx, heq]
     rw [SetLike.mem_coe, e]
     exact mem_nb_of_xs (by rw [f0_vecOf_k, hjf, Nat.cast_zero])
   · rw [LinearEquiv.finrank_map_eq, (hrep _ hrj).finrank]
@@ -632,7 +606,7 @@ theorem nb_rep (hrecs : ∀ i < 6, ∃ rs, repOK SG R i rs = true) {ri : Nat} (h
   rw [hr0, hBe] at hya' hyb
   have hyq' : q0 (vecOf (nthD 0 r 2)) = 0 := (q0k_zero_iff _).1 hyq
   have hz : y + vecOf (nthD 0 r 2) ∈ spanOf B := hB.mem_of_perp fun i hi => by
-    rw [f0_add_right]
+    rw [GF2Type.Smith1979.IdxFour.f0_add_right']
     rcases (by omega : i < 5 ∨ i = 5) with hi5 | rfl
     · have e1 := hyb i hi5
       rw [hr1] at e1
@@ -668,7 +642,7 @@ theorem InS.maxA {D : Sub} (hD : InS R D) : MaxA D := by
   obtain ⟨hg, hfix⟩ := hMg h hh
   refine ⟨fun x hx => ?_, ?_, ?_⟩
   · obtain ⟨z, hz, rfl⟩ := Submodule.mem_map.1 hx
-    rw [LinearEquiv.coe_coe, hg.1]
+    rw [LinearEquiv.coe_toLinearMap, hg.1]
     exact (hrep ri hri).ts z hz
   · rw [LinearEquiv.finrank_map_eq, (hrep ri hri).finrank]
   · rw [← hfix]
@@ -684,7 +658,7 @@ theorem nb_S {D : Sub} (hD : InS R D) {y : V12} (hy : q0 y = 0)
     rw [(inv_mem hg).1]
     exact hy
   have hf' : f0 (h⁻¹ y) (vecOf 3072) = 0 := by
-    rw [← f0_map hg, hyy, hfix]
+    rw [← StepA.f0_gammaU hg, hyy, hfix]
     exact hya
   have hD' : h⁻¹ y ∉ spanOf (nthD [] R ri) := fun hm => hyD (by
     rw [← hyy]
@@ -714,7 +688,7 @@ theorem reach (n : ℕ) : ∀ D D' : Sub, InS R D → MaxA D' →
     by_cases hle : D' ≤ D
     · rw [Submodule.eq_of_le_of_finrank_eq hle (by rw [hD'.2.1, hDm.2.1])]
       exact hD
-    obtain ⟨y, hyD', hyD⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+    obtain ⟨y, hyD', hyD⟩ := not_le_iff_exists_mem_notMem.1 hle
     have hy : q0 y = 0 := hD'.1 y hyD'
     have hya : f0 y (vecOf 3072) = 0 := f0_eq_zero_of_mem hD'.1 hyD' hD'.2.2
     refine ih (nb D y) D' (nb_S hMg hN2 hD hy hya hyD) hD' ?_
@@ -782,7 +756,7 @@ theorem orbFacts_of {TH : Nat} {SG GG : List Nat} {R : List (List Nat)} {SM : Na
       have e := Nat.eq_of_beq_eq_true h
       cases hb : Nat.beq (codeOf v) 0
       · rw [hb, hqk] at e
-        exact testBit_of_land e
+        exact bit_of_fld1 e
       · exact absurd (Nat.eq_of_beq_eq_true hb) hn0
     have hinit : ∀ n, (Nat.shiftLeft 1 3072).testBit n = true →
         ∃ g ∈ gammaU, g (vecOf 3072) = vecOf n := by

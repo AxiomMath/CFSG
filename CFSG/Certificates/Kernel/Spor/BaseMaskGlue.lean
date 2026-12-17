@@ -41,7 +41,7 @@ theorem testBit_foldr_lor (f : Nat → Nat) (L : List Nat) (s q : Nat) :
 
 theorem hasBit_maskK (I : Nat → Nat) (o len q : Nat) :
     hasBit (maskK I o len) q = true ↔ ∃ e < len, r32 I (o + e) = q := by
-  rw [CFSG.KS.Raw.Orb.hasBit_eq]
+  rw [PK.hasBit_eq]
   unfold maskK
   rw [CFSG.KS.Raw.Orb.foldN_eq]
   refine (testBit_foldr_lor (fun e => r32 I (o + e)) (List.range len) 0 q).trans ?_

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK10H
 public import CFSG.Quasithin.Vol2.Ch11SecBK10A
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,20 +28,7 @@ theorem map_unip_one (σ : K ≃+* K) :
   rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [sl2UpperUnipotent]
 
-theorem ringAut_mul_apply (σ τ : K ≃+* K) (x : K) : (σ * τ) x = σ (τ x) := rfl
-
-theorem pow_apply_eq {σ : K ≃+* K} {x : K} (h : σ x = x) (n : ℕ) : (σ ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, ringAut_mul_apply, h, ih]
-
 variable [Finite K] [CharP K 2]
-
-theorem two_dvd_card : 2 ∣ Nat.card K := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.ne_zero
 
 theorem torusRigidAt_psl2 : TorusRigidAt (PSL2 K) (psl2UpperUnipotentSubgroup K) := by
   classical
@@ -66,10 +55,10 @@ theorem torusRigidAt_psl2 : TorusRigidAt (PSL2 K) (psl2UpperUnipotentSubgroup K)
       apply lower_eq_zero_of_conj_mem
       have h1 := (hSs s hs (psl2QuotientMap K (sl2UpperUnipotent 1))).mp
         ((mem_unip_iff _).mpr (by simp [sl2UpperUnipotent]))
-      rw [hG, MulAut.mul_apply, psl2FieldAut_mk, map_unip_one] at h1
+      rw [hG, MulAut.mul_apply, Walter.W67.Borel5.fieldAut_quotientMap, map_unip_one] at h1
       exact h1
     have hsY : s (psl2QuotientMap K Y) = psl2QuotientMap K (conjSL G Y) := by
-      rw [hG, MulAut.mul_apply, psl2FieldAut_mk, map_diagHom (hufix _ hσ), pglAction_mk]
+      rw [hG, MulAut.mul_apply, Walter.W67.Borel5.fieldAut_quotientMap, map_diagHom (hufix _ hσ), pglAction_mk]
     rw [hsY, ← map_inv, ← map_mul, mem_unip_iff]
     obtain ⟨h00, h10, h11⟩ := conjSL_diagHom G hGU u
     exact unitriangular_mul_inv Y (conjSL G Y) hY10 h10 (by rw [h00, hY00]) (by rw [h11, hY11])
@@ -100,8 +89,8 @@ theorem torusRigidAt_psl2 : TorusRigidAt (PSL2 K) (psl2UpperUnipotentSubgroup K)
   obtain ⟨H, hH⟩ := exists_rep β
   set τ := galPart β with hτ
   have hfix : conjSL H (SpecialLinearGroup.map τ.toRingHom Y') = Y' := by
-    apply psl2QuotientMap_injective
-    rw [← pglAction_mk, ← psl2FieldAut_mk, ← MulAut.mul_apply, ← hH]
+    apply Walter.psl2QuotientMap_injective_of_charTwo
+    rw [← pglAction_mk, ← Walter.W67.Borel5.fieldAut_quotientMap, ← MulAut.mul_apply, ← hH]
     exact hβy'
   have htau : τ ((u : K) + ((u⁻¹ : Kˣ) : K)) = (u : K) + ((u⁻¹ : Kˣ) : K) := by
     have h1 := congrArg (fun A : SL(2, K) => Matrix.trace (A : Matrix (Fin 2) (Fin 2) K)) hfix
@@ -133,7 +122,7 @@ theorem torusRigidAt_psl2 : TorusRigidAt (PSL2 K) (psl2UpperUnipotentSubgroup K)
     have h1 : τ = (τ ^ 2) ^ (m + 1) := by
       rw [← pow_mul, show 2 * (m + 1) = r + 1 by omega, pow_succ, hτr, one_mul]
     rw [h1]
-    exact pow_apply_eq hτ2 _
+    exact fixed_pow hτ2 _
   have hτK₀ : ∀ z ∈ FixedPoints.subfield Γ₀ K, τ z = z := by
     intro z hz
     by_cases hz0 : z = 0

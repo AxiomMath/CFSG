@@ -22,7 +22,6 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 import CFSG.Certificates.Kernel.Common.Each
 public import CFSG.Certificates.Kernel.Common.ForallTree
-public import CFSG.Sporadic.Presentation.ONan
 import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import CFSG.Sporadic.Bridge.Common
 public import Mathlib
@@ -82,19 +81,18 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate3085Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -116,7 +114,7 @@ theorem on_simple_data {Y : Type} [Group Y] (h : IsSporadic Y .ONan) :
   have hY : Finite Y := Finite.of_equiv _ e'.symm.toEquiv
   have hs : IsSimpleGroup Y := @MulEquiv.isSimpleGroup _ _ _ _ hsimple e'
   have := hs.toNontrivial
-  exact ⟨hY, hs, exists_noncommute_of_center_eq_bot (center_eq_bot_of_isSporadic_on ⟨e⟩)⟩
+  exact ⟨hY, hs, exists_mul_ne_of_center_eq_bot (center_eq_bot_of_isSporadic_on ⟨e⟩)⟩
 
 theorem on_outTwo {Y : Type} [Group Y] (h : IsSporadic Y .ONan) : OutTwo Y := by
   obtain ⟨e⟩ := on_equiv_Pv h
@@ -126,7 +124,7 @@ theorem on_outTwo {Y : Type} [Group Y] (h : IsSporadic Y .ONan) : OutTwo Y := by
 theorem on_not_dvd_card_centralizer {Y : Type} [Group Y] (h : IsSporadic Y .ONan) {a : Y}
     (ha : orderOf a = 2) : ¬ 11 ∣ Nat.card ↥(centralizer ({a} : Set Y)) := by
   obtain ⟨e⟩ := on_equiv_Pv h
-  rw [card_centralizer_of_mulEquiv e a,
+  rw [card_centralizer_congr e a,
     pv_card_centralizer _ (by rw [MulEquiv.orderOf_eq]; exact ha)]
   norm_num
 

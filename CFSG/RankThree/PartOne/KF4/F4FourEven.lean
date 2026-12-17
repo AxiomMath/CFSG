@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KF4.F4FourData
 public import CFSG.RankThree.PartOne.KF4.B2Even
 public import CFSG.RankThree.PartOne.KF4.EvenCore
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -166,7 +168,7 @@ theorem f4_four_perx_even (K : Type) [Field K] [Finite K] {f : ℕ} [CharP K 2]
       hg0C hg0 hperf hp hordW hS hSn P hPfin hPq hPQ hPR hPadj hPnorm hPcent hx c hcS hkerZ
   have hkd := f4Four_kernel_of_fixed Fr hFr hp hp3 hb hap hb1
   have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   rcases hkd with hA | ⟨v, hSeq, hrot⟩
   ·
     have hspan : rootSpan .F4 L (rootCharKernel b) = ⊥ := by
@@ -334,11 +336,6 @@ theorem f4_four_perx_even (K : Type) [Field K] [Finite K] {f : ℕ} [CharP K 2]
     · exact inf_centralizer_derived_eq_center_map hZ'
 
 
-theorem odd_sq_add_one_of_two_pow {f : ℕ} (hf : 1 ≤ f) : Odd ((2 ^ f) ^ 2 + 1) := by
-  have h : Even (2 ^ f) := Nat.even_pow.2 ⟨even_two, by omega⟩
-  have h2 : Even ((2 ^ f) ^ 2) := Nat.even_pow.2 ⟨h, by norm_num⟩
-  exact h2.add_one
-
 section Main
 
 
@@ -365,7 +362,7 @@ theorem f4_four_main_even (K : Type) [Field K] [Finite K] {f : ℕ} [CharP K 2] 
   obtain ⟨g0, hg0C, hg0, hperf, hT, hconj⟩ := f4_four_frame K hf hK hp hp3 hΦ L n hnm hnW
   have hqodd : Odd ((Nat.card K) ^ 2 + 1) := by
     rw [hK]
-    exact odd_sq_add_one_of_two_pow hf
+    exact odd_two_pow_sq_add_one hf
   have hsolv : ∀ x : adjointGroup .F4 K, orderOf x = p →
       ∀ V : Subgroup (Subgroup.centralizer ({x} : Set (adjointGroup .F4 K))), V.Normal →
         Group.IsSolvable V → Odd (Nat.card V) := by
@@ -399,7 +396,7 @@ theorem f4_four_main_even (K : Type) [Field K] [Finite K] {f : ℕ} [CharP K 2] 
   have hC : Subgroup.center (adjointGroup .F4 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .F4 K) :=
     A.comap (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) = A := by

@@ -10,6 +10,9 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Background.F918J1
 public import CFSG.Quasithin.Background.F918L1
 public import CFSG.Quasithin.Background.F918L2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -25,10 +28,6 @@ theorem three_dvd_card_of_isPSL_three_two {X : Type} [Group X] (h : IsPSL 3 2 1 
     3 ∣ Nat.card X := by
   rw [(CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl]
   decide
-
-theorem three_dvd_card_of_isPSL_two_two {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
-    3 ∣ Nat.card X :=
-  CFSG.Open.StatedAPI.three_dvd_card_of_statedClassicalModel_psl_two_two h
 
 end Orders3
 
@@ -172,7 +171,7 @@ theorem d38_center_eq_bot (hD : D31 M Mp T L V)
       rw [Subgroup.commutator_comm] at hc
       exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc).trans
         (Subgroup.centralizer_le hZL)
-  have hZMp : Z ≤ Mp := hZL.trans (insp5a_sec_L_le_Mp hD)
+  have hZMp : Z ≤ Mp := hZL.trans (n1_L_le_Mp hD)
   have hle : Z ≤ pCoreOf 2 Mp :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hZMp
       (hMpc.trans (Subgroup.centralizer_le_normalizer _)) (h2.map L.subtype)
@@ -197,18 +196,6 @@ end Shape
 section Transport
 
 variable {W : Type} [CommGroup W]
-
-theorem conjAutSub_mul (a b : MulAut W) (X : Subgroup (MulAut W)) :
-    conjAutSub (a * b) X = conjAutSub a (conjAutSub b X) := by
-  ext x
-  simp only [mem_conjAutSub_iff]
-  have : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
-  rw [this]
-
-theorem map_commV_conjAutSub (g : MulAut W) (X : Subgroup (MulAut W)) :
-    (commV X).map g.toMonoidHom = commV (conjAutSub g X) := by
-  rw [commV_eq_commSub, commV_eq_commSub, ← commSub_conjBy, map_top_toMonoidHom]
-  rfl
 
 theorem stabSub_map_eq (g : MulAut W) (V : Subgroup W) :
     stabSub (V.map g.toMonoidHom) = conjBy g (stabSub V) := by
@@ -243,13 +230,6 @@ theorem centSub_map_eq (g : MulAut W) (V : Subgroup W) :
     have h2 := congrArg g h1
     simpa using h2
 
-theorem map_map_inv_aut (g : MulAut W) (V : Subgroup W) :
-    (V.map g.toMonoidHom).map g⁻¹.toMonoidHom = V := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id V
-  ext v
-  simp
-
 variable [Finite W]
 
 theorem two_mul_rk_autSub_le_map {X B : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
@@ -259,7 +239,7 @@ theorem two_mul_rk_autSub_le_map {X B : Subgroup (MulAut W)} {V : Subgroup W} {t
     2 * rk ↥(autSub B (V.map t.toMonoidHom)) ≤
       rk ↥(V.map t.toMonoidHom) - rk ↥(V.map t.toMonoidHom ⊓ fixV B) := by
   set V' := V.map t.toMonoidHom with hV'
-  have hVV : V'.map t⁻¹.toMonoidHom = V := map_map_inv_aut t V
+  have hVV : V'.map t⁻¹.toMonoidHom = V := map_map_inv t V
   have hA2 : IsA2 X (conjBy t⁻¹ B) :=
     IsA2.conjBy ⟨hBX, ne_bot_of_commSub_ne_bot hne, hB⟩ (X.inv_mem htX)
   have hB₁V : conjBy t⁻¹ B ≤ stabSub V := by
@@ -345,7 +325,7 @@ theorem d38_conj_pair (hD : D31 M Mp T L V) {t : MulAut W}
     htn (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
   have hN := insp5a_Mp_le_normalizer hD htT htn hMp hL38
   have hN' := insp5a_Mp_le_normalizer hD' (T.inv_mem htT) htn' hMp' hL38'
-  have hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := insp5a_sec_T_le_normalizer hD
+  have hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := n1_T_le_normalizer hD
   intro g hg
   have hg' : g ∈ ((Mp ⊔ T : Subgroup (MulAut W)) : Set (MulAut W)) := hg
   rw [Subgroup.coe_mul_of_right_le_normalizer_left Mp T hTn] at hg'
@@ -357,7 +337,7 @@ theorem d38_conj_pair (hD : D31 M Mp T L V) {t : MulAut W}
     apply hne
     have := congrArg (conjAutSub s⁻¹) h
     rwa [conjAutSub_inv_conjAutSub, conjAutSub_inv_conjAutSub] at this
-  rw [conjAutSub_mul, conjAutSub_mul]
+  rw [conjAutSub_mul_d36, conjAutSub_mul_d36]
   rcases insp5a_conj_cases hD htT hMp hL38 s hs with h1 | h1 <;>
     rcases insp5a_conj_cases hD' (T.inv_mem htT) hMp' hL38' s hs with h2 | h2
   · exact Or.inl ⟨by rw [h1, hmL], by rw [h2, hmL']⟩
@@ -382,7 +362,7 @@ theorem autSub_top_eq_map (X : Subgroup (MulAut W)) :
   · rintro ⟨g, hg, rfl⟩
     exact ⟨g, hg, by ext u; rfl⟩
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, mem_stabSub_top x⟩, hx, by ext u; rfl⟩
+    exact ⟨⟨x, InternalSec.mem_stabSub_top x⟩, hx, by ext u; rfl⟩
 
 theorem qhatOf_autSub_top (X : Subgroup (MulAut W)) :
     qhatOf (autSub X (⊤ : Subgroup W)) = qhatOf X := by
@@ -413,7 +393,7 @@ theorem d38_two_le_of_eq
     ((2 : ℚ) : WithTop ℚ) ≤ qhatOf (autSub (Mp ⊔ T) (orbSup T V)) := by
   have h3 : ¬ 3 ∣ Nat.card ↥L := by
     obtain ⟨n, hn⟩ := hsz
-    exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hn
+    exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hn
   have hL38 : A38Types ↥L := Or.inr (Or.inl hsz)
   have hVT : V = orbSup T V := by
     by_contra hne
@@ -445,7 +425,7 @@ theorem d38_two_le_of_concl
     ((2 : ℚ) : WithTop ℚ) ≤ qhatOf (autSub (Mp ⊔ T) (orbSup T V)) := by
   have h3 : ¬ 3 ∣ Nat.card ↥L := by
     obtain ⟨n, hn⟩ := hsz
-    exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hn
+    exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hn
   have hL38 : A38Types ↥L := Or.inr (Or.inl hsz)
   obtain ⟨hV0, ⟨hsum0, -⟩, hqU, hU⟩ := hc
   have hUV : commSub (orbSup T V) L = V := hU.resolve_right fun h =>
@@ -469,7 +449,7 @@ theorem d38_two_le_of_concl
   have h2sec := two_le_qhatOf_autSec_of_suzuki hB45 hF hexpV hQ hS hsK hszK hqV
   have h2V := h2sec.trans (hQ.qhatOf_autSec_le hexpV)
   have hV'c : V.map t.toMonoidHom = commV (conjAutSub t L) := by
-    rw [← hcomm, map_commV_conjAutSub]
+    rw [← hcomm, map_commV_conj]
   have hmapV : ∀ g ∈ Mp ⊔ T, (V.map g.toMonoidHom = V ∧
       (V.map t.toMonoidHom).map g.toMonoidHom = V.map t.toMonoidHom) ∨
       (V.map g.toMonoidHom = V.map t.toMonoidHom ∧
@@ -478,12 +458,12 @@ theorem d38_two_le_of_concl
     rcases d38_conj_pair hD.hyp htT htn hMp hL38 g hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
       constructor
-      · rw [← hcomm, map_commV_conjAutSub, h1]
-      · rw [hV'c, map_commV_conjAutSub, h2]
+      · rw [← hcomm, map_commV_conj, h1]
+      · rw [hV'c, map_commV_conj, h2]
     · right
       constructor
-      · rw [← hcomm, map_commV_conjAutSub, h1, ← hV'c, hcomm]
-      · rw [hV'c, map_commV_conjAutSub, h2, hcomm]
+      · rw [← hcomm, map_commV_conj, h1, ← hV'c, hcomm]
+      · rw [hV'c, map_commV_conj, h2, hcomm]
   have hsum : V ⊔ V.map t.toMonoidHom = ⊤ := by
     rw [eq_top_iff, ← htop]
     refine orbSup_le fun s hs => ?_
@@ -497,7 +477,7 @@ theorem d38_two_le_of_concl
     rw [hUV] at hsum0
     exact ⟨hxV, (hsum0.2 ⟨Subgroup.mem_sup_left hxV, Subgroup.mem_sup_left hxV'⟩).2⟩
   have hV2 : 2 + rk ↥(V ⊓ fixV Mp) ≤ rk ↥V := by
-    have hLMp : L ≤ Mp := insp5a_sec_L_le_Mp hD.hyp
+    have hLMp : L ≤ Mp := n1_L_le_Mp hD.hyp
     refine two_add_rk_le_of_commSub_eq hD.hyp.exp inf_le_left (insp5a_le_stabSub hD.hyp)
       (fun x hx l hl => hx.2 l (hLMp hl))
       (insp5a_V_facts hD.hyp htT htn hMp hV0 hL38).2.2 fun h => ?_
@@ -533,13 +513,13 @@ theorem d38Top_of
   obtain ⟨hLs, hszL⟩ := d38_simple_sz hD.hyp hcases hsz
   have h3 : ¬ 3 ∣ Nat.card ↥L := by
     obtain ⟨n, hn⟩ := hszL
-    exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hn
+    exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hn
   rcases hcases with hMp | ⟨t, htT, htn, hMp⟩
   · exact d38_two_le_of_eq h35 hB45 hA21 hF hD hMp hLs hszL
   · have hlt : V < orbSup T V := by
       refine lt_of_le_of_ne (le_orbSup T V) fun hVT => ?_
       rcases h37 W M Mp T L V hD hVT t htT htn hMp with ⟨n, hn, -⟩ | ⟨hn, -⟩
-      · exact h3 (three_dvd_card_of_isPSL_two_two (isPSL_of_autSub_top (hVT.trans htop) hn))
+      · exact h3 (Vol2.Ch11.SecA.C10KH.three_dvd_card_of_isPSL (isPSL_of_autSub_top (hVT.trans htop) hn))
       · exact h3 (three_dvd_card_of_isPSL_three_two (isPSL_of_autSub_top (hVT.trans htop) hn))
     rcases h36 W M Mp T L V hD hlt t htT htn hMp with hc | hc
     · exact d38_two_le_of_concl hB45 hA21 hF hD htop htT htn hMp hszL hc

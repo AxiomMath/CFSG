@@ -7,6 +7,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3S
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,33 +19,9 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Na
 
 section Lists
 
-theorem exists_of_mem_right_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {b : β}, b ∈ l₂ → ∃ a ∈ l₁, R a b
-  | _, _, .nil, b, hb => by simp at hb
-  | _, _, .cons hab hr, b, hb => by
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨a, ha, h⟩ := exists_of_mem_right_forall₂ hr hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, h⟩
-
-theorem exists_of_mem_left_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {a : α}, a ∈ l₁ → ∃ b ∈ l₂, R a b
-  | _, _, .nil, a, ha => by simp at ha
-  | _, _, .cons hab hr, a, ha => by
-    rcases List.mem_cons.1 ha with rfl | ha
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨b, hb, h⟩ := exists_of_mem_left_forall₂ hr ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, h⟩
-
 end Lists
 
 variable {n : ℕ}
-
-theorem tblEq_eq_iff {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T h) :
-    tblEq n S T = true ↔ g = h :=
-  ⟨fun e => rep_unique hS (rep_of_tblEq hT e), by
-    rintro rfl
-    exact tblEq_iff.2 fun i hi => (hS i hi).trans (hT i hi).symm⟩
 
 theorem forall₂_candAllT (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) {Tss : List (List Table)}
     (hTss : levelTables Q = Tss) {uT : Table} {u : Equiv.Perm (Fin n)} (hu : Rep n uT u) :
@@ -56,26 +34,10 @@ theorem forall₂_candAllT (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) {Tss : Lis
     (fun T g hT => by
       have hux := Rep.compT hu hT
       have hsq := Rep.compT hux hux
-      rw [tblEq_eq_iff hsq (Rep.idT hn)])
+      rw [KS.Tbl.tblEq_iff_eq hsq (Rep.idT hn)])
     (forall₂_levelTables hn Q) (Rep.idT hn) (acc := []) (accG := []) List.Forall₂.nil
   simp only [one_mul, List.map_id', List.append_nil] at h
   exact h
-
-theorem not_mem_pGroup_of_pow_ne_one {M : Type*} [Group M] {G N : Subgroup M} {p k : ℕ} [Fact p.Prime]
-    (hk : ¬ p ^ (k + 1) ∣ Nat.card G) (hN : IsPGroup p ↥N) {z : M} (hzN : z ∈ N) (hzG : z ∈ G)
-    (hz : z ^ (p ^ k) ≠ 1) : False := by
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp hN) ⟨z, hzN⟩
-  have hj' : orderOf z = p ^ j := by rwa [Subgroup.orderOf_mk] at hj
-  have hdvd : orderOf z ∣ Nat.card G := by
-    have := orderOf_dvd_natCard (⟨z, hzG⟩ : ↥G)
-    rwa [Subgroup.orderOf_mk] at this
-  rw [hj'] at hdvd
-  have hjk : j ≤ k := by
-    by_contra hlt
-    exact hk ((pow_dvd_pow p (by omega : k + 1 ≤ j)).trans hdvd)
-  apply hz
-  rw [← orderOf_dvd_iff_pow_eq_one, hj']
-  exact pow_dvd_pow p hjk
 
 theorem f3S_core' {G : Subgroup (Equiv.Perm (Fin n))} {u : Equiv.Perm (Fin n)} (_hu2 : u * u = 1)
     {p N : ℕ} (hp : p.Prime) (hk : ¬ p ^ (N + 1) ∣ Nat.card G) (ogP : List (Equiv.Perm (Fin n)))
@@ -105,10 +67,10 @@ theorem f3S_core' {G : Subgroup (Equiv.Perm (Fin n))} {u : Equiv.Perm (Fin n)} (
   have hconjG : ∀ g ∈ ogP, g * x * g⁻¹ ∈ G := fun g hg =>
     G.mul_mem (G.mul_mem (hogG g hg) hxG) (G.inv_mem (hogG g hg))
   have key : ∀ z, z ∈ N' → z ∈ G → z ^ (p ^ N) ≠ 1 → False := fun z hzN hzG hz =>
-    not_mem_pGroup_of_pow_ne_one hk hpg hzN hzG hz
+    not_pGroup_of_pow hk hpg hzN hzG hz
   simp only [witnessOK, Bool.or_eq_true, List.any_eq_true, Bool.not_eq_true'] at hw
   rcases hw with ⟨a, ha, hfa⟩ | ⟨a, ha, b, hb, hfb⟩
-  · obtain ⟨g, hg, hra⟩ := exists_of_mem_left_forall₂ hWT ha
+  · obtain ⟨g, hg, hra⟩ := exists_of_forall₂ hWT ha
     have hF : List.Forall₂ (Rep n) [T, a.1, T, a.2] [x, g, x, g⁻¹] :=
       .cons hTx (.cons hra.1 (.cons hTx (.cons hra.2 .nil)))
     have h1 := powFixW_iff perm_faithful hF (p ^ N)
@@ -120,8 +82,8 @@ theorem f3S_core' {G : Subgroup (Equiv.Perm (Fin n))} {u : Equiv.Perm (Fin n)} (
       simp only [List.prod_cons, List.prod_nil]; group
     rw [hz] at hne
     exact key _ (N'.mul_mem hxN (hconjN g hg)) (G.mul_mem hxG (hconjG g hg)) hne
-  · obtain ⟨g₁, hg₁, hr₁⟩ := exists_of_mem_left_forall₂ hWT ha
-    obtain ⟨g₂, hg₂, hr₂⟩ := exists_of_mem_left_forall₂ hWT hb
+  · obtain ⟨g₁, hg₁, hr₁⟩ := exists_of_forall₂ hWT ha
+    obtain ⟨g₂, hg₂, hr₂⟩ := exists_of_forall₂ hWT hb
     have hF : List.Forall₂ (Rep n) [T, a.1, T, a.2, b.1, T, b.2] [x, g₁, x, g₁⁻¹, g₂, x, g₂⁻¹] :=
       .cons hTx (.cons hr₁.1 (.cons hTx (.cons hr₁.2 (.cons hr₂.1 (.cons hTx (.cons hr₂.2 .nil))))))
     have h1 := powFixW_iff perm_faithful hF (p ^ N)
@@ -160,7 +122,7 @@ theorem f3S_core (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier 
   have hxmem : x ∈ ((enumeration Q).filter fun h => decide ((u * h) * (u * h) = 1)).reverse := by
     rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff Q hQ]
     exact ⟨hxG, hxsq⟩
-  obtain ⟨T, hT, hTx⟩ := exists_of_mem_right_forall₂ (forall₂_candAllT hn Q hTss hu) hxmem
+  obtain ⟨T, hT, hTx⟩ := exists_mem_of_forall₂ (forall₂_candAllT hn Q hTss hu) hxmem
   exact ⟨T, hT, hTx⟩
 
 theorem f3S_of_rowOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
@@ -174,7 +136,7 @@ theorem f3S_of_rowOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchre
   obtain ⟨⟨⟨⟨hu2T, hodd⟩, hord⟩, hogT⟩, hcand⟩ := h
   have hu2 : u * u = 1 := by
     have := Rep.compT (rep_toTable hn u) (rep_toTable hn u)
-    exact (tblEq_eq_iff this (Rep.idT hn)).1 hu2T
+    exact (KS.Tbl.tblEq_iff_eq this (Rep.idT hn)).1 hu2T
   have hcardG : Nat.card G = Q.orderCertificate := (Q.orderCertificate_eq_card hQ).symm
   have hk : ¬ r.prime ^ (r.pexp + 1) ∣ Nat.card G := by
     rw [hcardG]
@@ -289,7 +251,7 @@ theorem f3S_of_rowOKT (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchr
   set G := Q.originalSubgroup with hG
   simp only [rowOKT, Bool.and_eq_true, List.all_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hu2T, hodd⟩, hord⟩, hgenT⟩, hogT⟩, hcand⟩ := h
-  have hu2 : u * u = 1 := (tblEq_eq_iff (Rep.compT hu hu) (Rep.idT hn)).1 hu2T
+  have hu2 : u * u = 1 := (KS.Tbl.tblEq_iff_eq (Rep.compT hu hu) (Rep.idT hn)).1 hu2T
   have hcardG : Nat.card G = NG := (Q.orderCertificate_eq_card hQ).symm.trans hNG
   have hk : ¬ r.prime ^ (r.pexp + 1) ∣ Nat.card G := by
     rw [hcardG]
@@ -297,7 +259,7 @@ theorem f3S_of_rowOKT (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchr
     exact hord (Nat.mod_eq_zero_of_dvd hd)
   have hgenC : ∀ g ∈ gG, u * g = g * u := by
     intro g hg
-    obtain ⟨t, ht, hrt⟩ := exists_of_mem_left_forall₂ (hgT.flip) hg
+    obtain ⟨t, ht, hrt⟩ := exists_of_forall₂ (hgT.flip) hg
     exact eq_of_commT hu hrt (hgenT t ht).2
   have hgI := forall₂_inv_of_invOK hgT (fun t ht => (hgenT t ht).1)
   set ogT := r.oddWords.map (evalT n gT (gT.map (invT n))) with hogT'
@@ -315,7 +277,7 @@ theorem f3S_of_rowOKT (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchr
     exact commute_evalCodes hgenC w
   have hogO : ∀ g ∈ ogP, Odd (orderOf g) := by
     intro g hg
-    obtain ⟨T, hT, hTg⟩ := exists_of_mem_right_forall₂ hrepog hg
+    obtain ⟨T, hT, hTg⟩ := exists_mem_of_forall₂ hrepog hg
     have h1 := (powFixW_iff perm_faithful (List.Forall₂.cons hTg List.Forall₂.nil)
       r.oddExp).1 (hogT T hT).2
     simp only [List.prod_cons, List.prod_nil, mul_one] at h1

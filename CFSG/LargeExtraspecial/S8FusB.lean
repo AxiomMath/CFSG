@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S8FusA
 public import CFSG.LargeExtraspecial.S5Fus
 public import CFSG.LargeExtraspecial.S6Six
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,26 +22,6 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
-theorem commSpace_conj (x t : S.O) :
-    commSpace ((x * t * x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) =
-      (commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)).map (x : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap := by
-  ext v
-  rw [mem_commSpace, Submodule.mem_map]
-  constructor
-  · rintro ⟨w, rfl⟩
-    refine ⟨(t : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) -
-      ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w, sub_mem_commSpace _ _, ?_⟩
-    change (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (_ - _) = _
-    rw [map_sub, apply_inv_apply_O]
-    rfl
-  · rintro ⟨_, hu, rfl⟩
-    obtain ⟨w, rfl⟩ := mem_commSpace.mp hu
-    refine ⟨(x : S.Qt ≃ₗ[ZMod 2] S.Qt) w, ?_⟩
-    change (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((t : S.Qt ≃ₗ[ZMod 2] S.Qt)
-      (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) w))) - _ = _
-    rw [inv_apply_apply_O, map_sub]
-    rfl
-
 theorem commSpace_le_Wt_of_fix {t τ : S.O}
     (hτV : ∀ v ∈ Vt S g t, (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v) :
     commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ≤ Wt S g t := by
@@ -47,33 +30,6 @@ theorem commSpace_le_Wt_of_fix {t τ : S.O}
   refine mem_Wt.mpr fun v hv => ?_
   rw [polar_sub_right, ← hτV v hv,
     TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup τ.2, hτV v hv, sub_self]
-
-theorem apply_cl_eq_of_mem_normalizer (H : Hyp4 S g) {x : S.O} (hxN : x ∈ normalizer
-    (S.Lbar g : Set S.O)) :
-    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) := by
-  have hfix : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) ∈ fixSub S (S.Lbar g) := by
-    refine (mem_fixSub S).mpr fun l hl => ?_
-    have hl' : x⁻¹ * l * x ∈ S.Lbar g := (mem_normalizer_iff''.mp hxN l).mp hl
-    have ha : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar g) := by
-      rw [H.fixSub_eq]; exact Submodule.mem_span_singleton_self _
-    have h1 := (mem_fixSub S).mp ha _ hl'
-    change ((x⁻¹ * l * x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _ = _ at h1
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h1
-    calc (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) =
-        (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
-          ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt)
-            (S.cl (g * S.z * g⁻¹))))) := (apply_inv_apply_O x _).symm
-      _ = (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by rw [h1]
-  rw [H.fixSub_eq, Submodule.mem_span_singleton] at hfix
-  obtain ⟨c, hc⟩ := hfix
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
-  · exfalso
-    rw [zero_smul] at hc
-    have := congrArg (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) hc
-    rw [map_zero, inv_apply_apply_O] at this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this.symm
-  · rw [one_smul] at hc
-    exact hc.symm
 
 section Alpha
 
@@ -105,7 +61,7 @@ theorem le_sup_of_fusion_alpha {τ : S.O} (hτL : τ ∈ S.Lbar g)
   rw [Nbar_mul, Vt_mul] at hfixB
   have hV1W : V1 ≤ Wt S g t := commSpace_le_Wt_of_fix hτV
   have hLV1 : ∀ l ∈ S.Lbar g, ∀ w ∈ V1, (l : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ V1 := fun l hl w hw =>
-    apply_mem_commSpace_of_commute (Lbar_comm S H.conj_mem hl hτL) hw
+    S7.apply_mem_commSpace_of_comm (Setting.Lbar_comm S H.conj_mem hl hτL) hw
   have hspan : (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) ≤ V1 :=
     (Submodule.span_singleton_le_iff_mem _ _).mpr haτ
   have key : ∀ u ∈ V1, u ∈ Vt S g t → u ∉ S.clSub (S.QG ⊓ S.Qa g) → False := by
@@ -123,9 +79,9 @@ theorem le_sup_of_fusion_alpha {τ : S.O} (hτL : τ ∈ S.Lbar g)
       intro v hv
       by_cases hvP : v ∈ S.clSub (S.QG ⊓ S.Qa g)
       · exact hsub v hv hvP
-      · have hb1 : beta H C ht ht1 hVQ (aV ht) ⟨u, huV⟩ = 1 := zmod2_eq_one_of_ne_zero
+      · have hb1 : beta H C ht ht1 hVQ (aV ht) ⟨u, huV⟩ = 1 := zmod_two_eq_one
           fun h0 => huP ((beta_aV_eq_zero_iff H C ht ht1 hVQ _).mp h0)
-        have hb2 : beta H C ht ht1 hVQ (aV ht) ⟨v, hv⟩ = 1 := zmod2_eq_one_of_ne_zero
+        have hb2 : beta H C ht ht1 hVQ (aV ht) ⟨v, hv⟩ = 1 := zmod_two_eq_one
           fun h0 => hvP ((beta_aV_eq_zero_iff H C ht ht1 hVQ _).mp h0)
         have hb3 : beta H C ht ht1 hVQ (aV ht) (⟨v, hv⟩ - ⟨u, huV⟩) = 0 := by
           rw [map_sub, hb1, hb2, sub_self]
@@ -155,7 +111,7 @@ theorem le_sup_of_fusion_alpha {τ : S.O} (hτL : τ ∈ S.Lbar g)
         S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp
         (Lbar_apply_sub_mem_span' (H.mul h).conj_mem hβ.1 hy.1)
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul] at hc
         exact absurd (sub_eq_zero.mp hc.symm) hyβ
       · rw [one_smul] at hc
@@ -164,7 +120,7 @@ theorem le_sup_of_fusion_alpha {τ : S.O} (hτL : τ ∈ S.Lbar g)
     have hyα2 : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) α - α ∈ S.clSub (S.QG ⊓ S.Qa g) :=
       sub_mem (Nbar_apply_mem_clSub H.conj_mem H.conj_ne (cl_a_mem_Vt ht) hy.2 hα.1) hα.1
     have huV1 : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (α + β) - (α + β) ∈ V1 :=
-      sub_mem (apply_mem_commSpace_of_commute (hBτ y hy) hw) hw
+      sub_mem (S7.apply_mem_commSpace_of_comm (hBτ y hy) hw) hw
     have e : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (α + β) - (α + β) =
         ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) α - α) + S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
       rw [← hyb, map_add]; abel
@@ -182,10 +138,10 @@ theorem fusion_alpha
   by_contra hcon
   push Not at hcon
   have htt := mul_self_of_mem_Lbar S H.conj_mem ht
-  have hτtc : τ * t = t * τ := Lbar_comm S H.conj_mem hτA.1 ht
+  have hτtc : τ * t = t * τ := Setting.Lbar_comm S H.conj_mem hτA.1 ht
   have hcN : ∀ n ∈ Nbar S g t, n * τ = τ * n := by
     intro n hn
-    rcases eq_one_or_eq_of_mem_zpowers htt (hNc n hn τ hτA.2) with h1 | h1
+    rcases mem_zpowers_involution htt (hNc n hn τ hτA.2) with h1 | h1
     · calc n * τ = n * τ * n⁻¹ * τ⁻¹ * (τ * n) := by group
         _ = τ * n := by rw [h1, one_mul]
     · exfalso
@@ -194,10 +150,10 @@ theorem fusion_alpha
         _ = t * τ := by rw [h1]
         _ = τ * t := hτtc.symm
   obtain ⟨y, hyM, hyN, hyτ⟩ := S5.exists_mem_normalizer_conj H C hxM
-    (fun l hl => Lbar_comm S H.conj_mem ht hl)
-    (fun l hl => by rw [← hxτ]; exact Lbar_comm S H.conj_mem hτA.1 hl)
+    (fun l hl => Setting.Lbar_comm S H.conj_mem ht hl)
+    (fun l hl => by rw [← hxτ]; exact Setting.Lbar_comm S H.conj_mem hτA.1 hl)
   rw [← hxτ] at hyτ
-  have hya := apply_cl_eq_of_mem_normalizer H hyN
+  have hya := S4.fix_of_mem_normalizer H hyN
   have hyia : ((y⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
       S.cl (g * S.z * g⁻¹) := by
     conv_lhs => rw [← hya]
@@ -236,7 +192,7 @@ theorem fusion_alpha
     obtain ⟨l, hl, hld⟩ := exists_mem_Lbar_sub_sub_mem H C ht ht1 hVQ hpol hE hQa
       (u := ⟨v₀, hv₀⟩) (d := ⟨d, hdV⟩) hv₀P hdP
     have h1 : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (v₀ + α₀) - (v₀ + α₀) ∈ V1 :=
-      sub_mem (apply_mem_commSpace_of_commute (Lbar_comm S H.conj_mem hl hτA.1) hw₀) hw₀
+      sub_mem (S7.apply_mem_commSpace_of_comm (Setting.Lbar_comm S H.conj_mem hl hτA.1) hw₀) hw₀
     have h2 := Lbar_apply_sub_mem_span' H.conj_mem hα₀.1 hl
     have hspan : (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) ≤ V1 :=
       (Submodule.span_singleton_le_iff_mem _ _).mpr haV1

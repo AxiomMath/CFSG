@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC43d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC43c
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -24,7 +25,7 @@ theorem nonempty_quotCenter_autK_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_
     Nonempty ((cStar K ⧸ Subgroup.center (cStar K)) ≃*
       (↥C.autK ⧸ Subgroup.center ↥C.autK)) := by
   refine quotCenter_mulEquiv_of_central_ker C.autKSurj C.autKSurj_surjective ?_ ?_
-  · rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple C.hq C.autKSurj.ker
+  · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy C.hq C.autKSurj.ker
       with h | h
     · exact h
     · exfalso
@@ -39,10 +40,10 @@ theorem nonempty_quotCenter_autK_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_
 
 theorem odd_card_center_autK_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4)
     (h1334 : A6.Stmt13_3_4_F4) : Odd (Nat.card (Subgroup.center ↥C.autK)) := by
-  refine odd_card_center_of_pCore_eq_bot ?_
+  refine SteinbergCD.odd_card_center_of_pCore_eq_bot ?_
   have h := C.pCoreOf_autK_F4 h1222 h1332 h1334
   rw [pCoreOf, Subgroup.map_eq_bot_iff_of_injective _ C.autK.subtype_injective] at h
-  rw [A3.pCore_eq_openCore]
+  rw [Open.pCore_eq_pCore]
   exact h
 
 theorem card_autK_of_isPSU_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4)

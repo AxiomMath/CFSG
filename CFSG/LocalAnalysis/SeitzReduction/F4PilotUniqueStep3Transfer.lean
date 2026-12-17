@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Normalizer
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainOdd
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -14,73 +20,6 @@ open CFSG.Quasithin (perfectCore)
 section Central
 
 variable {M : Type*} [Group M]
-
-theorem commutatorElement_commute_of_mul_inv_mem_center {x y τ : M}
-    (hx : x * τ * x⁻¹ * τ⁻¹ ∈ center M) (hy : y * τ * y⁻¹ * τ⁻¹ ∈ center M) :
-    x * y * x⁻¹ * y⁻¹ * τ = τ * (x * y * x⁻¹ * y⁻¹) := by
-  set a := x * τ * x⁻¹ * τ⁻¹ with ha
-  set b := y * τ * y⁻¹ * τ⁻¹ with hb
-  have hxτ : x * τ * x⁻¹ = a * τ := by rw [ha]; group
-  have hyτ : y * τ * y⁻¹ = b * τ := by rw [hb]; group
-  have hxτ' : x⁻¹ * τ * x = a⁻¹ * τ := by
-    have h1 : τ = x⁻¹ * (a * τ) * x := by rw [← hxτ]; group
-    have hcomm : x⁻¹ * a = a * x⁻¹ := (mem_center_iff.1 hx x⁻¹)
-    calc x⁻¹ * τ * x = x⁻¹ * (a⁻¹ * (a * τ)) * x := by group
-      _ = a⁻¹ * (x⁻¹ * (a * τ) * x) := by
-          have : x⁻¹ * a⁻¹ = a⁻¹ * x⁻¹ := (mem_center_iff.1 (inv_mem hx) x⁻¹)
-          calc x⁻¹ * (a⁻¹ * (a * τ)) * x = (x⁻¹ * a⁻¹) * (a * τ) * x := by group
-            _ = (a⁻¹ * x⁻¹) * (a * τ) * x := by rw [this]
-            _ = a⁻¹ * (x⁻¹ * (a * τ) * x) := by group
-      _ = a⁻¹ * τ := by rw [← h1]
-  have hyτ' : y⁻¹ * τ * y = b⁻¹ * τ := by
-    have h1 : τ = y⁻¹ * (b * τ) * y := by rw [← hyτ]; group
-    have : y⁻¹ * b⁻¹ = b⁻¹ * y⁻¹ := (mem_center_iff.1 (inv_mem hy) y⁻¹)
-    calc y⁻¹ * τ * y = (y⁻¹ * b⁻¹) * (b * τ) * y := by group
-      _ = (b⁻¹ * y⁻¹) * (b * τ) * y := by rw [this]
-      _ = b⁻¹ * (y⁻¹ * (b * τ) * y) := by group
-      _ = b⁻¹ * τ := by rw [← h1]
-  have ca : ∀ z : M, a * z = z * a := fun z => (mem_center_iff.1 hx z).symm
-  have cb : ∀ z : M, b * z = z * b := fun z => (mem_center_iff.1 hy z).symm
-  have key : x * y * x⁻¹ * y⁻¹ * τ * (x * y * x⁻¹ * y⁻¹)⁻¹ = τ := by
-    calc x * y * x⁻¹ * y⁻¹ * τ * (x * y * x⁻¹ * y⁻¹)⁻¹
-        = x * y * x⁻¹ * (y⁻¹ * τ * y) * x * y⁻¹ * x⁻¹ := by group
-      _ = x * y * x⁻¹ * (b⁻¹ * τ) * x * y⁻¹ * x⁻¹ := by rw [hyτ']
-      _ = x * y * (x⁻¹ * b⁻¹ * x) * (x⁻¹ * τ * x) * y⁻¹ * x⁻¹ := by group
-      _ = x * y * b⁻¹ * (a⁻¹ * τ) * y⁻¹ * x⁻¹ := by
-          rw [hxτ']
-          have : x⁻¹ * b⁻¹ * x = b⁻¹ := by
-            have hc := (mem_center_iff.1 (inv_mem hy) x)
-            calc x⁻¹ * b⁻¹ * x = x⁻¹ * (b⁻¹ * x) := by group
-              _ = x⁻¹ * (x * b⁻¹) := by rw [hc]
-              _ = b⁻¹ := by group
-          rw [this]
-      _ = b⁻¹ * a⁻¹ * (x * (y * τ * y⁻¹) * x⁻¹) := by
-          have h1 : y * b⁻¹ = b⁻¹ * y := (mem_center_iff.1 (inv_mem hy) y)
-          have h2 : x * b⁻¹ = b⁻¹ * x := (mem_center_iff.1 (inv_mem hy) x)
-          have h3 : y * a⁻¹ = a⁻¹ * y := (mem_center_iff.1 (inv_mem hx) y)
-          have h4 : x * a⁻¹ = a⁻¹ * x := (mem_center_iff.1 (inv_mem hx) x)
-          calc x * y * b⁻¹ * (a⁻¹ * τ) * y⁻¹ * x⁻¹
-              = x * (y * b⁻¹) * a⁻¹ * τ * y⁻¹ * x⁻¹ := by group
-            _ = x * (b⁻¹ * y) * a⁻¹ * τ * y⁻¹ * x⁻¹ := by rw [h1]
-            _ = (x * b⁻¹) * (y * a⁻¹) * τ * y⁻¹ * x⁻¹ := by group
-            _ = (b⁻¹ * x) * (a⁻¹ * y) * τ * y⁻¹ * x⁻¹ := by rw [h2, h3]
-            _ = b⁻¹ * (x * a⁻¹) * y * τ * y⁻¹ * x⁻¹ := by group
-            _ = b⁻¹ * (a⁻¹ * x) * y * τ * y⁻¹ * x⁻¹ := by rw [h4]
-            _ = b⁻¹ * a⁻¹ * (x * (y * τ * y⁻¹) * x⁻¹) := by group
-      _ = b⁻¹ * a⁻¹ * (x * (b * τ) * x⁻¹) := by rw [hyτ]
-      _ = b⁻¹ * a⁻¹ * (b * (x * τ * x⁻¹)) := by
-          have h5 : x * b = b * x := (mem_center_iff.1 hy x)
-          calc b⁻¹ * a⁻¹ * (x * (b * τ) * x⁻¹) = b⁻¹ * a⁻¹ * ((x * b) * τ * x⁻¹) := by group
-            _ = b⁻¹ * a⁻¹ * ((b * x) * τ * x⁻¹) := by rw [h5]
-            _ = b⁻¹ * a⁻¹ * (b * (x * τ * x⁻¹)) := by group
-      _ = b⁻¹ * a⁻¹ * (b * (a * τ)) := by rw [hxτ]
-      _ = τ := by
-          calc b⁻¹ * a⁻¹ * (b * (a * τ)) = b⁻¹ * (a⁻¹ * b) * a * τ := by group
-            _ = b⁻¹ * (b * a⁻¹) * a * τ := by rw [← cb a⁻¹]
-            _ = τ := by group
-  calc x * y * x⁻¹ * y⁻¹ * τ =
-        x * y * x⁻¹ * y⁻¹ * τ * (x * y * x⁻¹ * y⁻¹)⁻¹ * (x * y * x⁻¹ * y⁻¹) := by group
-    _ = τ * (x * y * x⁻¹ * y⁻¹) := by rw [key]
 
 variable [Finite M]
 
@@ -113,7 +52,7 @@ theorem map_perfectCore_centralizer_mk (X₀ : Subgroup M) :
     rw [mem_centralizer_iff]
     intro τ hτ
     rw [commutatorElement_def]
-    exact (commutatorElement_commute_of_mul_inv_mem_center (hmemZ x hx τ hτ)
+    exact (commutator_mul_comm_of_mem_center (hmemZ x hx τ hτ)
       (hmemZ y hy τ hτ)).symm
   have hPP : perfectCore P = perfectCore (centralizer (X₀ : Set M)) := by
     apply le_antisymm
@@ -125,28 +64,6 @@ theorem map_perfectCore_centralizer_mk (X₀ : Subgroup M) :
         _ ≤ centralizer (X₀ : Set M) := hcomm
     · exact CFSG.Quasithin.perfectCore_mono hle
   rw [← hPP, CFSG.Quasithin.map_perfectCore, hPmap]
-
-omit [Finite M] in
-theorem eq_top_of_sup_center_eq_top_of_perfect' [Group.IsPerfect M] {S : Subgroup M}
-    (h : S ⊔ center M = ⊤) : S = ⊤ := by
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := M), commutator_def,
-    Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨b, hb, d, hd, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  have key : a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-    calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-        = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hc' b]
-      _ = a * b * (c * d * c⁻¹) * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (d * c * c⁻¹) * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hc' d]
-      _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [hd' a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [commutatorElement_def, key]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 end Central
 
@@ -186,8 +103,8 @@ theorem mem_normalizer_of_quotAut_map_eq {G : Type} [Group G] [Finite G] {L : Su
       ((L.map (MulAut.conj g⁻¹).toMonoidHom).subgroupOf (pieceSpan e)).map
         (QuotientGroup.mk' (center (pieceSpan e)))) :
     g ∈ normalizer (pieceSpan e : Set G) := by
-  have : Finite K := finite_of_natCard_eq_two_pow hK
-  have : CharP K ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hK
+  have : Finite K := finite_of_card_eq_two_pow hK
+  have : CharP K ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hK
   have : Finite (ModGL .F4 K) := finite_modGL
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
@@ -312,7 +229,7 @@ theorem mem_normalizer_of_quotAut_map_eq {G : Type} [Group G] [Finite G] {L : Su
       rw [← map_mul, ← map_mul, this]
     · have hperf : ⁅pieceCore e J.1, pieceCore e J.1⁆ = pieceCore e J.1 :=
         commutator_centralizerPerfectCore _
-      rw [← map_commutator, commutator_subgroupOf_eq h1, hperf]
+      rw [← map_commutator, FeitThompson.commutator_subgroupOf_eq h1, hperf]
   set X : {J : Finset (Fin (Tag.rank .F4)) // J.card ≤ 2} → Subgroup (pieceSpan e) :=
     fun J => (((leviTorus K (nodePermPow m J.1)).subgroupOf (adjointGroup .F4 K)).map
       (MulAut.conj c).toMonoidHom).map ιs with hX
@@ -349,7 +266,7 @@ theorem mem_normalizer_of_quotAut_map_eq {G : Type} [Group G] [Finite G] {L : Su
       rw [hmap, Subgroup.comap_top, hπ, QuotientGroup.ker_mk'] at h1
       exact h1.symm
     have : Group.IsPerfect (pieceSpan e) := isPerfect_pieceSpan e
-    exact eq_top_of_sup_center_eq_top_of_perfect' hsup
+    exact eq_top_of_sup_center_eq_top_of_perfect hsup
   set a : G := ((e.symm c : L) : G) with ha
   set y : G := g⁻¹ * a with hy
   have hXY : ∀ J : {J : Finset (Fin (Tag.rank .F4)) // J.card ≤ 2},
@@ -394,7 +311,7 @@ theorem mem_normalizer_of_quotAut_map_eq {G : Type} [Group G] [Finite G] {L : Su
   have heq : (pieceSpan e).map (MulAut.conj y).toMonoidHom = pieceSpan e :=
     (Subgroup.eq_of_le_of_card_ge hG₀le
       (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj y).injective))).symm
-  have hyN : y ∈ normalizer (pieceSpan e : Set G) := mem_normalizer_iff_map_conj_toMonoidHom.2 heq
+  have hyN : y ∈ normalizer (pieceSpan e : Set G) := mem_normalizer_iff_map.2 heq
   have haN : a ∈ normalizer (pieceSpan e : Set G) := le_normalizer (hLG₀ (e.symm c).2)
   have hg : g = a * y⁻¹ := by
     rw [hy]

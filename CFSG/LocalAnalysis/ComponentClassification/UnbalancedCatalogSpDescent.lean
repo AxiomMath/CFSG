@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticDescent
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpRadical
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -12,12 +14,6 @@ open SymplecticFlag SymplecticHigher CatalogueBAlternatingIsometry CatalogueBSym
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 namespace SpChain
-
-theorem ringAut_pow_apply_of_sq {K : Type*} [Field K] {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ 2)
-    (n : ℕ) (c : K) : (φ ^ n) c = c ^ 2 ^ n := by
-  induction n with
-  | zero => rw [pow_zero, RingAut.one_apply, pow_zero, pow_one]
-  | succ n ih => rw [pow_succ', RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ]
 
 theorem ringEquiv_involution_facts {K : Type*} [Field K] {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) {σ : K ≃+* K} (hσσ : σ * σ = 1) (hσ1 : σ ≠ 1) :

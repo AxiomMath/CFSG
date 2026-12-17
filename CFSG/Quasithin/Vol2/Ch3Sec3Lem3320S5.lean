@@ -37,7 +37,7 @@ theorem le_of_subnormal_of_le_sup {K₀ L M N : Subgroup G} (h : IsSubnormal L M
       intro k hk
       have hk' := hK₀LN hk
       rw [sup_comm] at hk'
-      obtain ⟨n, hn, l, hl, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hLN).mp hk'
+      obtain ⟨n, hn, l, hl, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hLN).mp hk'
       have hnM' : n ∈ M' := by
         have := M'.mul_mem (hK₀M' hk) (M'.inv_mem (hle hl))
         simpa using this
@@ -172,7 +172,7 @@ theorem isSolvable_B₀ (hB : IsB₀ X T D B₀) : Group.IsSolvable ↥B₀ := b
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsub : IsSubnormal B₀ (X ⊔ T ⊔ D) :=
     A3.subnormal_of_normal hB.le (Subgroup.normal_subgroupOf_of_le_normalizer hB.nor)
-  have hsyl := A312.isSylowTwoOf_inf_of_subnormal hsub H.isSylowTwoOf_B
+  have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub H.isSylowTwoOf_B
   obtain ⟨-, hT₀, -⟩ := H.T₀_eq hB.le hB.nor hB.inf hB.max
   have hTB : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((T ⊓ B₀ : Subgroup G) : Set G) := by
     rw [hT₀]

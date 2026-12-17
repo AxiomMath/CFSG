@@ -76,3 +76,29 @@ theorem nonempty_candidate_equiv_tits (d : TitsLieIndex) :
     (card_fixedField_tits d)
 
 end CFSG.TauCetiBridge.ReeF4
+
+end
+
+namespace CFSG.RankThree.PartOne.KF132
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open TauCeti
+open CFSG.TauCetiBridge.ReeF4
+
+public theorem nonempty_candidate_equiv_reeF4_of_card
+    (d : ReeF4LieIndex) {K : Type} [Field K] [Finite K] [CharP K 2]
+    (hK : Nat.card K = 2 ^ (2 * d.toSuzukiReeIndex.halfExponent + 1)) :
+    Nonempty (FixedPointCandidate d.steinberg ≃*
+      FixedPointCandidate (reeF K d.toSuzukiReeIndex.halfExponent)) := by
+  have hSS : ∀ g, d.steinberg (d.steinberg g) =
+      TauCeti.F4ShortRoot.PrimeField.frobenius (2 * d.toSuzukiReeIndex.halfExponent + 1)
+        d.1.Closure g := fun g => by
+    rw [d.steinberg_steinberg, ReeF4LieIndex.frobenius_def,
+      d.toSuzukiReeIndex.fieldExponent_eq_two_mul_halfExponent_add_one]
+  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
+  obtain ⟨φ⟩ : Nonempty (K →ₐ[ZMod 2] d.1.Closure) := ⟨IsAlgClosed.lift⟩
+  let _ : Algebra K d.1.Closure := φ.toRingHom.toAlgebra
+  exact nonempty_candidate_equiv (zerosInAdjoint_reeF4 d) (isReeSteinberg_reeF4 d) hSS hK
+
+end CFSG.RankThree.PartOne.KF132

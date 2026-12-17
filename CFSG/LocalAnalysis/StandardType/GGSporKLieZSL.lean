@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKLieZGLWedd
 public import CFSG.LocalAnalysis.StandardType.GGSporKLieZQuot
 import CFSG.GroupTheory.PCore.NormalPCoreOf
 import CFSG.Quasithin.AppendixH.H9.H92.CoreRad.PCoreOfBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,7 +47,7 @@ private lemma l937z_sl_normal {K : Type} [Field K] (n : ℕ) (x : GL (Fin n) K) 
   have : (StatedSL n K).Normal := by
     rw [l937z_sl_eq_det_ker n]
     infer_instance
-  exact Subgroup.le_normalizer_inf Subgroup.le_normalizer (by
+  exact section13_le_normalizer_inf Subgroup.le_normalizer (by
     rw [Subgroup.normalizer_eq_top (StatedSL n K)]
     exact le_top)
 

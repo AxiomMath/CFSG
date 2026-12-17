@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmal
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFixedTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalInvolutionRepresentation
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Transport
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 
@@ -20,12 +21,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalScalarSquare (orthogonalOp
 section Transfer
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ}
-
-theorem omega_finite_orthogonalGroup (Q : QuadraticForm K (Fin d → K)) :
-    Finite (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-  Finite.of_injective (fun g : TauCeti.QuadraticMap.orthogonalGroup Q =>
-    ((g.val : (Fin d → K) ≃ₗ[K] (Fin d → K)) : (Fin d → K) → (Fin d → K)))
-    (fun _a _b h => Subtype.ext (LinearEquiv.coe_injective h))
 
 theorem omega_linear_fixed_card_ge (hd : 0 < d) (Q : QuadraticForm K (Fin d → K))
     (hQ : Q.polarBilin.Nondegenerate) (g : similarityPairs Q) (hg : g.val.right = 1) :

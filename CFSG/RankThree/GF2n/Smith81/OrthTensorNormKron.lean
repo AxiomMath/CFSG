@@ -100,7 +100,7 @@ theorem kronMap_comp_permMap (k : Fin n → Matrix (Fin 2) (Fin 2) K) (π : Equi
     kronMap k ∘ₗ (permMap π : Cube n K ≃ₗ[K] Cube n K).toLinearMap =
       (permMap π : Cube n K ≃ₗ[K] Cube n K).toLinearMap ∘ₗ kronMap (fun i => k (π i)) := by
   refine LinearMap.ext fun T => funext fun x => ?_
-  simp only [LinearMap.comp_apply, kronMap_apply, LinearEquiv.coe_coe, permMap_apply]
+  simp only [LinearMap.comp_apply, kronMap_apply, LinearEquiv.coe_toLinearMap, permMap_apply]
   let e : (Fin n → Fin 2) ≃ (Fin n → Fin 2) := Equiv.arrowCongr π.symm (Equiv.refl _)
   refine Fintype.sum_equiv e _ _ (fun y => ?_)
   have h1 : (e y) = y ∘ π := by

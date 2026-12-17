@@ -72,3 +72,19 @@ theorem Lsp_smul (hB : B.IsAlt) {v : V} {s : K} (hs : s ≠ 0) :
   rw [mem_Lsp, mem_Lsp, pointRadical_smul hB hs]
 
 end CFSG.ClassicalGroups.Alternating
+
+end
+
+namespace CFSG.StandardType.RealKGSpRoot
+open CFSG.ClassicalGroups.Alternating
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+
+omit [CharP F 2] in
+public theorem finite_gsp (B : LinearMap.BilinForm F V) : Finite (Gsp B) := by
+  have : Finite V := Module.finite_of_finite F
+  exact Finite.of_injective (fun g : Gsp B => g.app) fun g h hgh => by
+    apply Subtype.ext
+    apply Units.ext
+    exact LinearMap.ext fun v => congrFun hgh v
+
+end CFSG.StandardType.RealKGSpRoot

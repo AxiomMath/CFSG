@@ -89,7 +89,7 @@ theorem theta_le_pPrimeCoreOf_of_subset {a : G} {𝒳 : Set (Subgroup G)}
     inSubgroup (aschbacherSolvableCore 3) (sSup 𝒳) ≤
       pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
   set C := Subgroup.centralizer ({a} : Set G) with hC
-  refine (theta_sSup_le h𝒳).trans (le_pPrimeCoreOf (Sec17.Proof171Steps.theta_le C)
+  refine (theta_sSup_le h𝒳).trans (le_pPrimeCoreOf (RonanStep131b.s1gen_theta_le C)
     (Sec17.Proof171Steps.le_normalizer_theta C) ?_)
   rw [inSubgroup, Subgroup.card_map_of_injective C.subtype_injective]
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
@@ -130,6 +130,6 @@ theorem inf_pPrimeCoreOf_eq_theta {a : G} {𝒳 : Set (Subgroup G)}
     obtain ⟨L', -, rfl⟩ := h𝒳 hL
     exact Subgroup.map_subtype_le L'
   exact le_antisymm (inf_pPrimeCoreOf_le_theta hXC hno)
-    (le_inf (Sec17.Proof171Steps.theta_le _) (theta_le_pPrimeCoreOf_of_subset h𝒳))
+    (le_inf (RonanStep131b.s1gen_theta_le _) (theta_le_pPrimeCoreOf_of_subset h𝒳))
 
 end CFSG.RankThree.PartTwo.Sec15.Liebeck156

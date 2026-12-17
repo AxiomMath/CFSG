@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -11,29 +15,14 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
-private theorem sigmaC2_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-
-private theorem sigmaC2_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by
-  decide
-
 private abbrev swapA5 : A5WrTwo := ⟨1, Multiplicative.ofAdd (1 : ZMod 2)⟩
 
 private theorem swapA5_mul_self : swapA5 * swapA5 = 1 := by
   apply RegularWreathProduct.ext
   · funext q
-    rcases coord_cases q with rfl | rfl <;>
-      simp [swapA5, RegularWreathProduct.mul_def, sigmaC2_mul_self]
-  · simp [swapA5, RegularWreathProduct.mul_def, sigmaC2_mul_self]
+    rcases zmodTwo_cases q with rfl | rfl <;>
+      simp [swapA5, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
+  · simp [swapA5, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
 
 private abbrev centBase (x y : alternatingGroup (Fin 5)) : Subgroup A5WrTwo :=
   Subgroup.centralizer ({A5WrTwo.baseEmb (x, y)} : Set A5WrTwo)
@@ -42,29 +31,6 @@ private def centBaseHom (x y : alternatingGroup (Fin 5)) :
     ↥(centBase x y) →* Multiplicative (ZMod 2) :=
   (RegularWreathProduct.rightHom : A5WrTwo →* Multiplicative (ZMod 2)).comp
     (centBase x y).subtype
-
-private theorem natCard_prod_subgroup {G N : Type*} [Group G] [Group N]
-    (H : Subgroup G) (K : Subgroup N) :
-    Nat.card ↥(H.prod K) = Nat.card ↥H * Nat.card ↥K := by
-  have h : Nat.card ↥(H.prod K) = Nat.card (↥H × ↥K) :=
-    Nat.card_congr
-      { toFun := fun p =>
-          (⟨p.1.1, (Subgroup.mem_prod.mp p.2).1⟩, ⟨p.1.2, (Subgroup.mem_prod.mp p.2).2⟩)
-        invFun := fun q => ⟨(q.1.1, q.2.1), Subgroup.mem_prod.mpr ⟨q.1.2, q.2.2⟩⟩
-        left_inv := fun _ => Subtype.ext rfl
-        right_inv := fun _ => Prod.ext (Subtype.ext rfl) (Subtype.ext rfl) }
-  rw [h, Nat.card_prod]
-
-private theorem baseEmb_right (p : alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
-    (A5WrTwo.baseEmb p).right = 1 := by
-  have hmem : A5WrTwo.baseEmb p ∈ A5WrTwo.baseEmb.range := MonoidHom.mem_range.mpr ⟨p, rfl⟩
-  rw [A5WrTwo.range_baseEmb, A5WrTwo.commutator_eq_ker] at hmem
-  exact hmem
-
-private theorem baseEmb_conj (p q : alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
-    A5WrTwo.baseEmb p * A5WrTwo.baseEmb q * (A5WrTwo.baseEmb p)⁻¹ =
-      A5WrTwo.baseEmb (p * q * p⁻¹) := by
-  rw [← map_mul, ← map_inv, ← map_mul]
 
 private theorem baseEmb_mul_swap_conj (g h x y : alternatingGroup (Fin 5)) :
     (A5WrTwo.baseEmb (g, h) * swapA5) * A5WrTwo.baseEmb (x, y) *
@@ -84,7 +50,7 @@ private theorem exists_baseEmb_mul_swap_of_right_eq (g : A5WrTwo)
       g = A5WrTwo.baseEmb p * swapA5 := by
   have hgs : (g * swapA5).right = 1 := by
     rw [RegularWreathProduct.mul_right, hg]
-    simpa [swapA5] using sigmaC2_mul_self
+    simpa [swapA5] using ofAdd_one_mul_self
   have hmem : g * swapA5 ∈ A5WrTwo.baseEmb.range := by
     rw [A5WrTwo.range_baseEmb, A5WrTwo.commutator_eq_ker]
     exact hgs
@@ -149,7 +115,7 @@ private theorem card_ker_centBaseHom (x y : alternatingGroup (Fin 5)) :
     Subgroup.subgroupOf_map_subtype]
   rw [(A5WrTwo.range_baseEmb.trans A5WrTwo.commutator_eq_ker).symm, inf_comm,
     centBase_inf_range, Subgroup.card_map_of_injective A5WrTwo.baseEmb_injective]
-  exact natCard_prod_subgroup _ _
+  exact card_subgroup_prod _ _
 
 private theorem card_range_centBaseHom_of_isConj (x y : alternatingGroup (Fin 5))
     (hxy : IsConj x y) : Nat.card ↥(centBaseHom x y).range = 2 := by
@@ -170,11 +136,11 @@ private theorem card_range_centBaseHom_of_isConj (x y : alternatingGroup (Fin 5)
     refine MonoidHom.mem_range.mpr ⟨⟨w, hw⟩, ?_⟩
     change w.right = Multiplicative.ofAdd (1 : ZMod 2)
     dsimp only [w]
-    rw [RegularWreathProduct.mul_right, baseEmb_right, one_mul]
+    rw [RegularWreathProduct.mul_right, CSide.gsb_baseEmb_right, one_mul]
   have htop : (centBaseHom x y).range = ⊤ := by
     rw [eq_top_iff]
     intro r _
-    rcases coord_cases r with rfl | rfl
+    rcases zmodTwo_cases r with rfl | rfl
     · exact (centBaseHom x y).range.one_mem
     · exact hmem
   rw [htop, Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
@@ -200,7 +166,7 @@ private theorem card_range_centBaseHom_of_not_isConj (x y : alternatingGroup (Fi
   have hbot : (centBaseHom x y).range = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro r hr
-    rcases coord_cases r with h | h
+    rcases zmodTwo_cases r with h | h
     · exact h
     · rw [h] at hr
       exact absurd hr hnotmem

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndSwap
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotFourOrth
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeOrthSwap
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -36,7 +40,7 @@ theorem false_of_involution_pair_sp_of_three_le [Finite K] [CharP K 2] (hn : 3 �
       f * (n * (n + 1) / 2) + f' * n ^ 2 ≤ f * n ^ 2 + 1 + f.factorization 2 → False := by
     intro f' hf'2 hf'1 h
     have hvf' : f.factorization 2 = 1 + f'.factorization 2 := by
-      rw [← hf'2, Nat.factorization_mul two_ne_zero (by omega), Finsupp.add_apply,
+      rw [← hf'2, Nat.factorization_mul two_ne_zero (by omega), add_apply,
         Nat.Prime.factorization_self Nat.prime_two]
     have hvf'' : f'.factorization 2 < f' := Nat.factorization_lt 2 (by omega)
     have h5 : f * (n * (n + 1) / 2) = f' * n ^ 2 + f' * n := by
@@ -88,7 +92,7 @@ theorem false_of_mem_normalizer_factors_of_three_le (hset : SeitzSetting G L) {n
     (htA : t ∈ normalizer (A : Set G))
     (htB : t ∈ normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) : False := by
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp hn e)
   have hZL : center L = ⊥ := hset.center_eq_bot
@@ -119,7 +123,7 @@ theorem false_of_mem_normalizer_factors_of_three_le (hset : SeitzSetting G L) {n
       (Nat.card (fixedSubgroup θB)).factorization 2 ≤ f * n ^ 2 + 1 + f.factorization 2 := by
     have h1 := (Nat.factorization_le_iff_dvd (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
       Nat.card_pos.ne').2 hC1 2
-    rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at h1
+    rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at h1
     omega
   set PA := perfectCore CA with hPA
   set PB := perfectCore CB with hPB
@@ -151,7 +155,7 @@ theorem unique_of_swapFactors_of_three_le (hset : SeitzSetting G L) {n f : ℕ} 
         normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) →
       g ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp hn e)
@@ -183,14 +187,14 @@ theorem unique_of_swapFactors_of_three_le (hset : SeitzSetting G L) {n f : ℕ} 
       obtain ⟨φA, hφAs, hφAZ⟩ :=
         LinearPilot.exists_surjective_conjugate_of_linearSwapDiag h₁₂ hδ hsurj h
       refine false_of_mem_normalizer_factors_of_three_le hset hn hKc e ht hKt hφAs hφAZ hoddA
-        (h⁻¹ * t * h) ?_ (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hAA) ?_
+        (h⁻¹ * t * h) ?_ (mem_normalizer_iff_map.2 hAA) ?_
       · rw [hBconj]
         exact hAB
       · rw [hBconj]
-        exact F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hBB
+        exact mem_normalizer_iff_map.2 hBB
     ·
       have hAB' : CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) h = CFSG.conjugate G₁ h :=
-        F4Pilot.map_conj_toMonoidHom_inj.1 (hBA'.trans hAA.symm)
+        Timmesfeld.RankOne.map_conj_inj.1 (hBA'.trans hAA.symm)
       rw [hAB'] at hAB
       exact hbA (by rw [← hpA, commutator_eq_bot_iff_le_centralizer.2 hAB])
   ·
@@ -213,7 +217,7 @@ theorem unique_of_swapFactors_of_three_le (hset : SeitzSetting G L) {n f : ℕ} 
           ≤ (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom :=
             map_mono hAle
         _ = G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom :=
-            F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 htG₀
+            mem_normalizer_iff_map.1 htG₀
     have hle : CFSG.conjugate (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom) h ≤
         G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
       rw [hM]
@@ -234,7 +238,7 @@ theorem false_of_swapRow_three_of_siegel (hset : SeitzSetting G L) {f : ℕ}
     (hparam : ∀ k : Fin 3, Nonempty (SwapNeighbourParam e t k)) (S : SiegelSwapParam e t) :
     False := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hcomm := commute_pieceCore_zero_two_swap_three hset hK4 e htC ht (k := 0) (by decide)
     (hparam 0).some (hparam 2).some
   obtain ⟨G₁, hq, h₁₂, hsup, hδ, hsurj⟩ :=
@@ -268,7 +272,7 @@ theorem false_of_swapRow_three (hcat : LinearPilot.SLmCatalogueClausesAt 3)
     (e : L ≃* StatedSp 3 K) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hparam : ∀ k : Fin 3, Nonempty (SwapNeighbourParam e t k)) : False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨S⟩ := nonempty_siegelSwapParam_of_swapNeighbourParam hcat hdet hsplit hset hKc hf
     le_rfl e htC ht (hparam 2).some
   exact false_of_swapRow_three_of_siegel hset hKc hf e ht hKt hparam S

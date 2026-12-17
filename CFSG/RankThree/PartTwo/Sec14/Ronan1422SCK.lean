@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SBar
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.RankThree.PartTwo.Sec8.Item83ProofAfter
 
 public section
 
@@ -29,8 +33,8 @@ theorem B_bar_facts (h : Cfg A c L R S J) :
   have hA : IsE27 A := h.pt.std.isE27
   obtain ⟨-, -, hAR, -⟩ := h.pt.R_facts h.R_mem
   have hB : CFSG.Open.IsElemAbelian 3 (A ⊓ L) :=
-    Sec4.Ronan431.isElemAbelian_of_le hA.1 inf_le_left
-  refine ⟨CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hB) _, ?_,
+    LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA.1 inf_le_left
+  refine ⟨CFSG.SectionRank.isElemAbelian_map (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hB) _, ?_,
     img148_mono (B_le_K hAR)⟩
   have hBMA : A ⊓ L ≤ M ⊔ A := inf_le_left.trans le_sup_right
   rw [img148, card_map_eq_of_ker148, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBMA).toEquiv,
@@ -39,7 +43,7 @@ theorem B_bar_facts (h : Cfg A c L R S J) :
   rw [mk'_ker148_eq_one_iff] at h1
   apply Subtype.ext
   have hx3 : (x : G) ^ 3 = 1 := hA.1.2 _ (Subgroup.mem_subgroupOf.mp hx).1
-  exact eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 M) h1 (k := 1)
+  exact eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 M) h1 (k := 1)
     (by rw [pow_one]; exact hx3)
 
 theorem eq_one_of_mem_B_of_commute (h : Cfg A c L R S J)
@@ -53,7 +57,7 @@ theorem eq_one_of_mem_B_of_commute (h : Cfg A c L R S J)
     alternatingGroup.isSimpleGroup (by simp)
   have hZ6 : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ := by
     have : Nontrivial (alternatingGroup (Fin 6)) := hsimple6.toNontrivial
-    obtain ⟨a, b, hab⟩ := Main148.exists_ne_comm_of_isPerfect isPerfect_alternatingGroup_six
+    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect CFSG.alternatingGroup_six_isPerfect
     rcases (Subgroup.center (alternatingGroup (Fin 6))).normal_of_characteristic.eq_bot_or_eq_top
       with h0 | h0
     · exact h0

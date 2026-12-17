@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32ACSk10
 public import CFSG.Quasithin.H13.L32AC32h
 public import CFSG.Quasithin.H13.L32AC32b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,29 +17,17 @@ section Congr
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isG2_congr' {p e : ℕ} (φ : X ≃* Y) (h : IsG2 p e X) : IsG2 p e Y := by
-  obtain ⟨hadm, K, f, hfin, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, f, hfin, hK, ⟨φ.symm.trans e'⟩⟩
-
-theorem is3D4_congr' {p e : ℕ} (φ : X ≃* Y) (h : Is3D4 p e X) : Is3D4 p e Y := by
-  obtain ⟨hadm, K, f, hfin, hK, σ, hσ, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, f, hfin, hK, σ, hσ, ⟨φ.symm.trans e'⟩⟩
-
-theorem is2F4_congr' {e : ℕ} (φ : X ≃* Y) (h : Is2F4 e X) : Is2F4 e Y := by
-  obtain ⟨hadm, a, ha, K, f, hfin, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, a, ha, K, f, hfin, hK, ⟨φ.symm.trans e'⟩⟩
-
 theorem isLieChar2_congr {n : ℕ} (φ : X ≃* Y) (h : A315.IsLieChar2 n X) :
     A315.IsLieChar2 n Y := by
   rcases h with h | h | h | h | h | h | h | h
   · exact Or.inl (isPSL_congr φ h)
   · exact Or.inr (Or.inl (isPSL_congr φ h))
-  · exact Or.inr (Or.inr (Or.inl (isPSU_congr φ h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (isPSp4_congr φ h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (isG2_congr' φ h)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (is3D4_congr' φ h))))))
+  · exact Or.inr (Or.inr (Or.inl (IsPSU.of_mulEquiv φ h)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (IsPSp4.of_mulEquiv φ h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsG2.of_mulEquiv φ h)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Is3D4.of_mulEquiv φ h))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (isSz_congr φ h)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (is2F4_congr' φ h)))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Is2F4.of_mulEquiv φ h)))))))
 
 noncomputable def centerQuotEquiv (φ : X ≃* Y) :
     X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y :=
@@ -48,30 +39,11 @@ section Normalizer
 
 variable {Y : Type*} [Group Y]
 
-theorem mem_normalizer_subgroupOf_iff {N A : Subgroup Y} (hAN : A ≤ N) (g : ↥N) :
-    g ∈ Subgroup.normalizer ((A.subgroupOf N : Subgroup ↥N) : Set ↥N) ↔
-      (g : Y) ∈ Subgroup.normalizer (A : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    constructor
-    · intro hy
-      exact (h ⟨y, hAN hy⟩).mp hy
-    · intro hy
-      have hyN : y ∈ N := by
-        have h1 : (g : Y) * y * (g : Y)⁻¹ ∈ N := hAN hy
-        have e : y = (g : Y)⁻¹ * ((g : Y) * y * (g : Y)⁻¹) * g := by group
-        rw [e]
-        exact N.mul_mem (N.mul_mem (N.inv_mem g.2) h1) g.2
-      exact (h ⟨y, hyN⟩).mpr hy
-  · intro h y
-    exact h y
-
 theorem normalizer_subgroupOf_eq {N A : Subgroup Y} (hAN : A ≤ N) :
     Subgroup.normalizer ((A.subgroupOf N : Subgroup ↥N) : Set ↥N) =
       (Subgroup.normalizer (A : Set Y) ⊓ N).subgroupOf N := by
   ext g
-  rw [mem_normalizer_subgroupOf_iff hAN, Subgroup.mem_subgroupOf]
+  rw [mem_normalizer_subgroupOf_iff_coe_mem hAN, Subgroup.mem_subgroupOf]
   exact ⟨fun h => ⟨h, g.2⟩, fun h => h.1⟩
 
 end Normalizer
@@ -95,7 +67,7 @@ theorem kst_props {K : Subgroup G} (hK : K ∈ cComp H) (hq : CFSG.IsQuasisimple
   obtain ⟨φ⟩ := nonempty_cStar_equiv_kst (H := H) hK
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv φ hq, ?_,
     isLieChar2_congr (centerQuotEquiv φ) hLie⟩
-  rw [← card_center_eq_of_mulEquiv φ]
+  rw [← card_center_congr φ]
   exact odd_card_center_cStar K
 
 theorem relIndex_T_l1T (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
@@ -155,7 +127,7 @@ theorem l1T_le_normalizer_szS1 (hN1 : LieSylowOver3) (h1222 : Stmt12_2_2) (h1332
         (isSylowTwoOf_subgroupOf hS) (fun x hx => hSY hx)
         (by rw [Subgroup.relIndex_subgroupOf hYK]; exact h3)
       intro y hy
-      exact (mem_normalizer_subgroupOf_iff hS.le ⟨y, hYK hy⟩).mp
+      exact (mem_normalizer_subgroupOf_iff_coe_mem hS.le ⟨y, hYK hy⟩).mp
         (h (show (⟨y, hYK hy⟩ : ↥Kb) ∈ Y₀.subgroupOf Kb from hy))
   set P := ((Subgroup.normalizer (S₁ : Set (↥H ⧸ CFSG.pCore 2 ↥H))).comap
     (QuotientGroup.mk' (CFSG.pCore 2 ↥H))).map H.subtype with hP

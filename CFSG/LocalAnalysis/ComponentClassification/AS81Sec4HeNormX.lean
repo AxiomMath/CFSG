@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeCompl
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModels
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step46
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,33 +29,6 @@ theorem mem_map_comap_iff (f : ↥H ≃* ↥K) (Y : Subgroup G) (p : P) :
     exact ⟨q.2, mem_subgroupOf.mp hq⟩
   · rintro ⟨hp, h⟩
     exact ⟨⟨p, hp⟩, mem_subgroupOf.mpr h, rfl⟩
-
-theorem card_map_comap (f : ↥H ≃* ↥K) {Y : Subgroup G} (hYK : Y ≤ K) :
-    Nat.card (((Y.subgroupOf K).comap f.toMonoidHom).map H.subtype) = Nat.card Y := by
-  rw [card_map_of_injective H.subtype_injective, comap_equiv_eq_map_symm',
-    card_map_of_injective f.symm.injective]
-  exact Nat.card_congr (subgroupOfEquivOfLe hYK).toEquiv
-
-theorem card_centralizer_subtype (h : ↥H) :
-    Nat.card (centralizer ({h} : Set ↥H)) = Nat.card (H ⊓ centralizer ({(h : P)} : Set P) :
-      Subgroup P) := by
-  have heq : (centralizer ({h} : Set ↥H)).map H.subtype =
-      H ⊓ centralizer ({(h : P)} : Set P) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp hy).map H.subtype)⟩
-    · rintro ⟨hxH, hx⟩
-      refine ⟨⟨x, hxH⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-      simpa using (mem_centralizer_singleton_iff.mp hx).eq
-  rw [← heq, card_map_of_injective H.subtype_injective]
-
-theorem mem_normalizer_of_forall [Finite P] {H₀ : Subgroup P} {c : P}
-    (h : ∀ x ∈ H₀, c * x * c⁻¹ ∈ H₀) : c ∈ normalizer (H₀ : Set P) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  refine eq_of_le_of_card_ge ?_ (le_of_eq (card_map_of_injective (MulAut.conj c).injective).symm)
-  rintro _ ⟨x, hx, rfl⟩
-  exact h x hx
 
 end Transport
 
@@ -89,7 +67,7 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
       (∀ n : ↥heN0, (n : Equiv.Perm (Fin 64)) ∈ hexaT ↔ (f n : G) ∈ X) ∧
       (∀ n : ↥heN0, (n : Equiv.Perm (Fin 64)) ∈ heP12 ↔ (f n : G) ∈ iX z X) ∧
       ∃ d : ↥heN0, ∀ (t : Equiv.Perm (Fin 64)) (ht : t ∈ hexaT),
-        ((f (d * ⟨t, mem_sup_left ht⟩ * d⁻¹) : ↥(AS76b.oUpperTwoPrime (normalizer (X : Set G)))) :
+        ((f (d * ⟨t, Subgroup.mem_sup_left ht⟩ * d⁻¹) : ↥(AS76b.oUpperTwoPrime (normalizer (X : Set G)))) :
           G) = ι.symm ⟨t, ht⟩ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hXL : X ≤ AS76b.oUpperTwoPrime (normalizer (X : Set G)) :=
@@ -101,12 +79,12 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
     constructor
     · intro hn
       have h1 := hfT n hn
-      rw [show (⟨(n : Equiv.Perm (Fin 64)), mem_sup_left hn⟩ : ↥heN0) = n from rfl] at h1
+      rw [show (⟨(n : Equiv.Perm (Fin 64)), Subgroup.mem_sup_left hn⟩ : ↥heN0) = n from rfl] at h1
       rw [h1]
       exact (ι.symm ⟨n, hn⟩).2
     · intro hn
       have h1 := hfT (ι ⟨f n, hn⟩) (ι ⟨f n, hn⟩).2
-      have h2 : f ⟨(ι ⟨f n, hn⟩ : Equiv.Perm (Fin 64)), mem_sup_left (ι ⟨f n, hn⟩).2⟩ = f n := by
+      have h2 : f ⟨(ι ⟨f n, hn⟩ : Equiv.Perm (Fin 64)), Subgroup.mem_sup_left (ι ⟨f n, hn⟩).2⟩ = f n := by
         apply Subtype.ext
         rw [h1, show (⟨(ι ⟨f n, hn⟩ : Equiv.Perm (Fin 64)), (ι ⟨f n, hn⟩).2⟩ : ↥hexaT) =
           ι ⟨f n, hn⟩ from rfl, MulEquiv.symm_apply_apply]
@@ -119,7 +97,7 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
     have h1 : ι ⟨z, hzX⟩ = 1 := Subtype.ext h
     rw [← map_one ι] at h1
     exact hz1 (congrArg Subtype.val (ι.injective h1))
-  have hft : (f ⟨t, mem_sup_left ht⟩ : G) = z := by
+  have hft : (f ⟨t, Subgroup.mem_sup_left ht⟩ : G) = z := by
     rw [hfT t ht, show (⟨t, ht⟩ : ↥hexaT) = ι ⟨z, hzX⟩ from rfl, MulEquiv.symm_apply_apply]
   rcases hM.orbit t ht ht1 with ⟨m, hm, hmt⟩ | ⟨m₅, hm₅, hm₅t, hm₅o⟩
   swap
@@ -128,16 +106,16 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
         Subgroup (Equiv.Perm (Fin 64))) := by
       rw [← hm₅o]
       exact Subgroup.orderOf_dvd_natCard _
-        ⟨mem_sup_right hm₅, mem_centralizer_singleton_iff.mpr hm₅t⟩
+        ⟨Subgroup.mem_sup_right hm₅, mem_centralizer_singleton_iff.mpr hm₅t⟩
     have h2 : Nat.card (heN0 ⊓ centralizer ({t} : Set (Equiv.Perm (Fin 64))) :
         Subgroup (Equiv.Perm (Fin 64))) =
         Nat.card (AS76b.oUpperTwoPrime (normalizer (X : Set G)) ⊓
           centralizer ({z} : Set G) : Subgroup G) := by
-      have e1 := card_centralizer_subtype (⟨t, mem_sup_left ht⟩ : ↥heN0)
-      have e2 := card_centralizer_subtype (f ⟨t, mem_sup_left ht⟩)
-      have e3 := map_centralizer_singleton_eq f (⟨t, mem_sup_left ht⟩ : ↥heN0)
-      have e4 : Nat.card ((centralizer ({⟨t, mem_sup_left ht⟩} : Set ↥heN0)).map f.toMonoidHom) =
-          Nat.card (centralizer ({⟨t, mem_sup_left ht⟩} : Set ↥heN0)) :=
+      have e1 := card_centralizer_singleton (⟨t, Subgroup.mem_sup_left ht⟩ : ↥heN0)
+      have e2 := card_centralizer_singleton (f ⟨t, Subgroup.mem_sup_left ht⟩)
+      have e3 := map_centralizer_singleton_eq f (⟨t, Subgroup.mem_sup_left ht⟩ : ↥heN0)
+      have e4 : Nat.card ((centralizer ({⟨t, Subgroup.mem_sup_left ht⟩} : Set ↥heN0)).map f.toMonoidHom) =
+          Nat.card (centralizer ({⟨t, Subgroup.mem_sup_left ht⟩} : Set ↥heN0)) :=
         card_map_of_injective f.injective
       rw [hft] at e2
       rw [← e1, ← e4, e3, e2]
@@ -151,7 +129,7 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
   have ht0 : hexaT0P ∈ hexaT := by
     rw [← hmt]
     exact (mem_normalizer_iff.mp hmT t).mp ht
-  set c : ↥heN0 := ⟨m, mem_sup_right hm⟩ with hc
+  set c : ↥heN0 := ⟨m, Subgroup.mem_sup_right hm⟩ with hc
   have hf1 : ∀ n : ↥heN0, ((MulAut.conj c⁻¹).trans f) n = f (c⁻¹ * n * c) := fun n => by
     simp [MulEquiv.trans_apply]
   have hz : ∀ n : ↥heN0, (n : Equiv.Perm (Fin 64)) = hexaT0P ↔
@@ -161,13 +139,13 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
     rw [hf1]
     constructor
     · intro hn
-      have h1 : c⁻¹ * n * c = ⟨t, mem_sup_left ht⟩ := by
+      have h1 : c⁻¹ * n * c = ⟨t, Subgroup.mem_sup_left ht⟩ := by
         apply Subtype.ext
         simp only [coe_mul, coe_inv, hc, hn, ← hmt]
         group
       rw [h1, hft]
     · intro hn
-      have h1 : f (c⁻¹ * n * c) = f ⟨t, mem_sup_left ht⟩ := Subtype.ext (by rw [hn, hft])
+      have h1 : f (c⁻¹ * n * c) = f ⟨t, Subgroup.mem_sup_left ht⟩ := Subtype.ext (by rw [hn, hft])
       have h2 := congrArg Subtype.val (f.injective h1)
       simp only [coe_mul, coe_inv, hc] at h2
       rw [← hmt, ← h2]
@@ -207,7 +185,7 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
     rw [MulAut.conj_apply, inv_inv] at this
     exact this.symm
   ·
-    set n₀ : ↥heN0 := ⟨hexaT0P, mem_sup_left ht0⟩ with hn₀
+    set n₀ : ↥heN0 := ⟨hexaT0P, Subgroup.mem_sup_left ht0⟩ with hn₀
     have hfn₀ : ((((MulAut.conj c⁻¹).trans f) n₀ :
         ↥(AS76b.oUpperTwoPrime (normalizer (X : Set G)))) : G) = z := (hz n₀).mp rfl
     rw [hIeq]
@@ -228,7 +206,7 @@ theorem exists_normX_P12 (hF : HexaFacts) (hM : HeModelFacts) {X : Subgroup G} {
       have h3 := (commute_iff_of_mulEquiv ((MulAut.conj c⁻¹).trans f) n n₀).mpr h2
       exact congrArg Subtype.val h3
   ·
-    rw [hf1, show c⁻¹ * (c * ⟨t, mem_sup_left ht⟩ * c⁻¹) * c = ⟨t, mem_sup_left ht⟩ by group]
+    rw [hf1, show c⁻¹ * (c * ⟨t, Subgroup.mem_sup_left ht⟩ * c⁻¹) * c = ⟨t, Subgroup.mem_sup_left ht⟩ by group]
     exact hfT t ht
 
 theorem exists_normX (hF : HexaFacts) (hM : HeModelFacts) {X Y S₁ : Subgroup G} {z : G}
@@ -251,12 +229,12 @@ theorem exists_normX (hF : HexaFacts) (hM : HeModelFacts) {X Y S₁ : Subgroup G
       (∀ n : ↥heN0, (n : Equiv.Perm (Fin 64)) ∈ heP23 ↔
         (f n : G) ∈ AS76b.oUpperTwoPrime (normalizer (Y : Set G))) ∧
       ∃ d : ↥heN0, ∀ (t : Equiv.Perm (Fin 64)) (ht : t ∈ hexaT),
-        ((f (d * ⟨t, mem_sup_left ht⟩ * d⁻¹) : ↥(AS76b.oUpperTwoPrime (normalizer (X : Set G)))) :
+        ((f (d * ⟨t, Subgroup.mem_sup_left ht⟩ * d⁻¹) : ↥(AS76b.oUpperTwoPrime (normalizer (X : Set G)))) :
           G) = ι.symm ⟨t, ht⟩ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨f₁, hz, hT, hP, d₁, hd₁⟩ :=
     exists_normX_P12 hF hM ι ψ hψs hψk hequiv hX2 hX64 hzX hz1 hCz
-  have hIL : iX z X ≤ AS76b.oUpperTwoPrime (normalizer (X : Set G)) := oUpper_mono' inf_le_right
+  have hIL : iX z X ≤ AS76b.oUpperTwoPrime (normalizer (X : Set G)) := Asc75T4.oUpperTwoPrime_mono inf_le_right
   have hS₁L := hS₁I.trans hIL
   have hTN : heN0 ≤ normalizer (hexaT : Set (Equiv.Perm (Fin 64))) := sup_le le_normalizer hF.normT
   have hP12N : heP12 ≤ heN0 := inf_le_left
@@ -388,7 +366,7 @@ theorem exists_normX (hF : HexaFacts) (hM : HeModelFacts) {X Y S₁ : Subgroup G
       rw [hM.P23_eq] at this
       exact this.2
     obtain ⟨k, hk⟩ := hM.P23_gens a ha
-    refine (mem_map_comap_iff f₂ _ _).mpr ⟨hgN, mem_oUpper' (hconjY ⟨_, hgN⟩ hgF) (n := k) ?_⟩
+    refine (mem_map_comap_iff f₂ _ _).mpr ⟨hgN, AS76b.mem_oUpperTwoPrime (hconjY ⟨_, hgN⟩ hgF) (n := k) ?_⟩
     have h1 : (⟨permOfArr 64 a, hgN⟩ : ↥heN0) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
     have h2 : f₂ ((⟨permOfArr 64 a, hgN⟩ : ↥heN0) ^ 2 ^ k) = 1 := by rw [h1, map_one]
     rw [map_pow] at h2
@@ -412,8 +390,8 @@ theorem exists_normX (hF : HexaFacts) (hM : HeModelFacts) {X Y S₁ : Subgroup G
       simpa using h3
     rw [hM.P23_eq]
     exact ⟨n.2, hnF⟩
-  · rw [hf₂a, show c' * (c'⁻¹ * d₁ * ⟨t, mem_sup_left ht⟩ * (c'⁻¹ * d₁)⁻¹) * c'⁻¹ =
-      d₁ * ⟨t, mem_sup_left ht⟩ * d₁⁻¹ by group]
+  · rw [hf₂a, show c' * (c'⁻¹ * d₁ * ⟨t, Subgroup.mem_sup_left ht⟩ * (c'⁻¹ * d₁)⁻¹) * c'⁻¹ =
+      d₁ * ⟨t, Subgroup.mem_sup_left ht⟩ * d₁⁻¹ by group]
     exact hd₁ t ht
 
 end Norm

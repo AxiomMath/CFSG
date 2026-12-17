@@ -15,17 +15,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nL4o_coxeterMatrix_E6 :
-    CFSG.LieType.RootSystem.coxeterMatrix
-        (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6) =
-      CoxeterMatrix.E₆ :=
-  coxeterMatrix_eq_of_ggIntCartan
-    (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6)
-    (by
-      rw [show CFSG.Blueprint.Chevalley.Tag.cartan CFSG.Blueprint.Chevalley.Tag.E6 =
-          CartanMatrix.E 6 from CFSG.LieType.Chevalley.cartanE_eq 6]
-      exact ggIntCartan_E₆)
-
 theorem ggResE6DepShape_card_automizer
     {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs L J K : Subgroup G}
     (hS : GGResE6DepShape p Bs L J K) :
@@ -39,8 +28,8 @@ theorem ggResE6DepShape_card_automizer
   obtain ⟨fL, -⟩ := h11
   obtain ⟨fK, -⟩ := h12
   have hE6 : Nat.card CoxeterMatrix.E₆.Group = 51840 := by
-    rw [← l05nL4o_coxeterMatrix_E6]
-    exact NoOffExc.card_weyl_E6
+    rw [← tw_coxeterMatrixE6_eq]
+    exact HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   have cardML : Nat.card ML.Group = 51840 := by
     rw [heL]
     exact (Nat.card_congr (CoxeterMatrix.reindexGroupEquiv CoxeterMatrix.E₆ eL).toEquiv).trans hE6
@@ -57,8 +46,8 @@ theorem card_ggAutomizer_of_typeE6
     Nat.card (ggAutomizer X Bs) = 51840 := by
   obtain ⟨e, he⟩ := hM
   have hE6 : Nat.card CoxeterMatrix.E₆.Group = 51840 := by
-    rw [← l05nL4o_coxeterMatrix_E6]
-    exact NoOffExc.card_weyl_E6
+    rw [← tw_coxeterMatrixE6_eq]
+    exact HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   rw [← Nat.card_congr f.toEquiv, he]
   exact (Nat.card_congr (CoxeterMatrix.reindexGroupEquiv CoxeterMatrix.E₆ e).toEquiv).trans hE6
 

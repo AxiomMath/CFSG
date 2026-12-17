@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TWY24
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,7 +97,7 @@ theorem exists_bridges_group3 {u : ℕ} (hΩ : InClass3 Ω) (hex : ExactMembers3
       (locImg_injOn3 hΩ hex hP1 hO3 (hx _) (hx _) (by rw [hLR, hLR, h]))
   obtain ⟨T₁, hT₁, T₂, hT₂, hc, s₁, t₁, s₂, t₂, hnc, hT12⟩ := exists_bridges_spin3 hQ
     (u := u) hdim cq
-    (fun A hA B hB hl => exists_lin_of_map3 (not_three_dvd_card_center hY.cop)
+    (fun A hA B hB hl => Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center hY.cop)
       (spinAction (quadOdd (u + 6) 𝔽₃)) cq.ker_le (cq.pow3 A hA) (cq.pow3 B hB) hl)
     (R := fun a => R (jn a)) (Rtw := R (jn (u + 4))) (fun a ha => hRf _) (hRf _)
     (fun a ha => hadjR a (a + 1) (by omega) (by omega) (hadjn a ha))

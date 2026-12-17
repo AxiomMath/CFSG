@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -214,10 +215,10 @@ theorem fixed_component_of_socle_noComm {A : Type*} [Group A] {W : Subgroup A} [
     ∃ (ρ : A →* MulAut P) (X : Subgroup P), Function.Injective ρ ∧ inner P ≤ ρ.range ∧
       CFSG.Assembly.IsComponentOf X (fixedSubgroup (ρ a)) ∧ L.map ρ = X.map MulAut.conj ∧
       Nonempty (L ≃* X) ∧ NoCommQS (fixedSubgroup (ρ a)) X := by
-  have hcj := OddClassSelector.conj_injective hZ
+  have hcj := conj_injective_of_center_bot hZ
   obtain ⟨ρ, hinj, hρW, -, -⟩ := OutcomeLocal.socle_extension hCW θ hZ
   obtain ⟨hWimg, hCWimg, -⟩ := OutcomeLocal.socle_images hinj θ hρW a
-  have hL₁ := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hL
+  have hL₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hL
   rw [hCWimg] at hL₁
   obtain ⟨hX, hXmap⟩ := OddClassSelector.isComponentOf_comap_conj hcj hL₁
   refine ⟨ρ, (L.map ρ).comap MulAut.conj, hinj, ?_, hX, hXmap.symm, ⟨?_⟩, ?_⟩

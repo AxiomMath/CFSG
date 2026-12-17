@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotIso
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBSharedCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,12 +17,6 @@ namespace CFSG.ComponentClassification.GS82PumpInputs.P10
 
 open CFSG Subgroup GSThmB.HConfig LocalAnalysis.ComponentInitial
 open scoped commutatorElement
-
-theorem center_eq_bot_of_mulEquiv' {S T : Type*} [Group S] [Group T] (e : S ≃* T)
-    (h : center T = ⊥) : center S = ⊥ := by
-  have h1 : (center S).map e.toMonoidHom = center T := Subgroup.map_center_eq e
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
 theorem eq_one_of_central_of_centerless {Q : Type*} [Group Q] (S : Finset (Subgroup Q))
     (hcomm : ∀ A ∈ S, ∀ A' ∈ S, A ≠ A' → ⁅A, A'⁆ = ⊥) (hZ : ∀ A ∈ S, center ↥A = ⊥) :
@@ -51,8 +49,8 @@ theorem eq_one_of_central_of_centerless {Q : Type*} [Group Q] (S : Finset (Subgr
       have hmem : (⟨a, ha⟩ : ↥A) ∈ center ↥A := by
         rw [mem_center_iff]
         intro x
-        have h1 := hzc x (mem_sup_left x.2)
-        have hxe : (x : Q) * e = e * x := (commute_of_commutator_eq_bot' hAS' x.2 he).eq
+        have h1 := hzc x (Subgroup.mem_sup_left x.2)
+        have hxe : (x : Q) * e = e * x := (commute_of_comm hAS' x.2 he).eq
         apply Subtype.ext
         change (x : Q) * a = a * x
         have h2 : (x : Q) * a * e = a * x * e := by
@@ -68,7 +66,7 @@ theorem eq_one_of_central_of_centerless {Q : Type*} [Group Q] (S : Finset (Subgr
     show 1 * e = 1
     rw [one_mul]
     refine ih hcomm' hZ' e he fun y hy => ?_
-    have h1 := hzc y (mem_sup_right hy)
+    have h1 := hzc y (Subgroup.mem_sup_right hy)
     simpa using h1
 
 variable {H : Type} [Group H] [Finite H]
@@ -166,7 +164,7 @@ theorem center_ne_bot_of_mem_orbJoin {M X B K : Subgroup H} {w : H} (hXM : X ≤
   have hZL : ∀ L ∈ L₀, center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥ := by
     rintro L ⟨g, hg, rfl⟩
     let e : ↥K ≃* ↥(cj g K) := K.equivMapOfInjective _ (MulAut.conj g).injective
-    exact center_eq_bot_of_mulEquiv'
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv
       (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)).symm hZ
   have hLD : ∀ L ∈ L₀, L ≤ orbJoin B K := by
     rintro L ⟨g, hg, rfl⟩
@@ -186,10 +184,10 @@ theorem center_ne_bot_of_mem_orbJoin {M X B K : Subgroup H} {w : H} (hXM : X ≤
         (hmem L hL).2 (hmem L' hL').2 h).1
   have hOLD : ∀ L ∈ L₀, oL L ≤ oL D := fun L hL =>
     le_oL_of_normalized ((map_subtype_le _).trans (hLD L hL))
-      ((hDN L hL).trans (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L
+      ((hDN L hL).trans (normalizer_le_normalizer_map_characteristic L
         (pPrimeCore 2 ↥L))) (odd_card_oL L)
   have hNOD : D ≤ normalizer ((oL D : Subgroup H) : Set H) :=
-    le_normalizer.trans (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic D
+    le_normalizer.trans (normalizer_le_normalizer_map_characteristic D
       (pPrimeCore 2 ↥D))
   have hODL : ∀ L ∈ L₀, oL D ⊓ L ≤ oL L := by
     intro L hL
@@ -235,7 +233,7 @@ theorem center_ne_bot_of_mem_orbJoin {M X B K : Subgroup H} {w : H} (hXM : X ≤
     let e₁ : ↥L ⧸ pPrimeCore 2 ↥L ≃* ↥(img L) :=
       ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         (QuotientGroup.quotientKerEquivRange ψ)).trans (MulEquiv.subgroupCongr hrange)
-    exact center_eq_bot_of_mulEquiv' e₁.symm (hZL L hL)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e₁.symm (hZL L hL)
   have himgC : ∀ L ∈ L₀, ∀ L' ∈ L₀, img L ≠ img L' → ⁅img L, img L'⁆ = ⊥ := by
     intro L hL L' hL' hne
     have hLL' : L ≠ L' := fun h => hne (h ▸ rfl)
@@ -268,7 +266,7 @@ theorem center_ne_bot_of_mem_orbJoin {M X B K : Subgroup H} {w : H} (hXM : X ≤
     exact (Subtype.ext hd'd : d' = d) ▸ hd'
   have hMN : D ≤ normalizer ((oL M ⊓ D : Subgroup H) : Set H) := by
     intro x hx
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M (pPrimeCore 2 ↥M)
+    have h1 := normalizer_le_normalizer_map_characteristic M (pPrimeCore 2 ↥M)
       (le_normalizer (hXM (hDX hx)))
     have h2 : x ∈ normalizer (D : Set H) := le_normalizer hx
     rw [mem_normalizer_iff] at h1 h2 ⊢

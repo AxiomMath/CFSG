@@ -69,7 +69,7 @@ theorem ggB2der_rank_le_four {G : Type} [Group G] [Finite G] {L : Subgroup G} {x
     apply hx1
     rw [← hex, he1]
     rfl
-  obtain ⟨hab, hcard'⟩ := isElemAbelian_sup_zpowers_of_card hp hE' (k := k)
+  obtain ⟨hab, hcard'⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE' (k := k)
     (by rw [hE'card, hcard]) hx3 hxE hcomm
   have hxU : x ∈ Subgroup.centralizer (U.map L.subtype : Set G) := by
     rw [Subgroup.mem_centralizer_iff]

@@ -10,28 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.P54.Klein
 open CFSG Subgroup Assembly.LowTwoRank CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal
 open scoped commutatorElement
 
-theorem mem_center_of_forall_commutator_mem_center {P : Type*} [Group P]
-    [hP : Group.IsPerfect P] {y : P} (h : ∀ g, ⁅y, g⁆ ∈ center P) : y ∈ center P := by
-  let _ : CommGroup (center P) :=
-    { (inferInstance : Group (center P)) with
-      mul_comm := fun a b => Subtype.ext (mem_center_iff.mp b.2 a) }
-  let φ : P →* center P :=
-    { toFun := fun g => ⟨⁅y, g⁆, h g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by
-        change ⁅y, a * b⁆ = ⁅y, a⁆ * ⁅y, b⁆
-        have hb := mem_center_iff.mp (h b) a
-        have e : ⁅y, a * b⁆ = ⁅y, a⁆ * (a * ⁅y, b⁆ * a⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e, hb, mul_inv_cancel_right]) }
-  have hker : commutator P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [hP.commutator_eq_top] at hker
-  refine mem_center_iff.mpr fun g => ?_
-  have h2 : ⁅y, g⁆ = 1 := congrArg Subtype.val (hker (mem_top g))
-  rw [commutatorElement_eq_one_iff_mul_comm] at h2
-  exact h2.symm
-
 section Six
 
 variable {k W : Type} [Field k] [Finite k] [AddCommGroup W] [Module k W] [FiniteDimensional k W]
@@ -62,9 +40,9 @@ theorem lieModel_of_orthogonalSix_cover {J : Type} [Group J] {p f : ℕ} (hp : p
     ⟨isQuasisimple_commutator_orthogonalSix hodd Q₀ hQ₀ hdim,
       Subgroup.Normal.isSubnormal inferInstance⟩
   obtain ⟨e⟩ := nonempty_center_quot_equiv hJ hφ hker
-  exact ⟨fun hT => LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+  exact ⟨fun hT => Blueprint.LieModel.of_mulEquiv e.symm
       (CatLeafProof.X10Lin.centralModel_orthogonal_split_six hp hp2 hf hk Q₀ hQ₀ hdim hT hM).2,
-    fun hno => LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+    fun hno => Blueprint.LieModel.of_mulEquiv e.symm
       (CatLeafProof.X10Lin.centralModel_orthogonal_nonsplit_six hp hp2 hf hk Q₀ hQ₀ hdim hno
         hM).2⟩
 

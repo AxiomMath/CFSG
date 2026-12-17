@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.E6Div
 public import Certificates.Data.E6WeylMinors
 public import CFSG.Certificates.Kernel.E6WKSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -38,17 +40,15 @@ theorem exists_uv {vp ir rm : ℕ}
     have hj6 : (j : ℕ) < 6 := j.2
     have h1 := (hurep.2 j).2
     rw [getD_decodeT hj6, lane_mod_pow hj6] at h1
-    rw [← h1, (hg j (by omega)).2, root_single]
+    rw [← h1, (hg j (by omega)).2, Monster.B.E6.StdF4.certRoot_simple]
   subst hug
   refine ⟨n, hn, c, hc, fun j => ?_⟩
   rw [List.getD_eq_getElem _ _ hn, hpn]
   have hj6 : (j : ℕ) < 6 := j.2
   have hcj := hvrep.2 j
-  rw [getD_decodeT hj6, roots_length] at hcj
+  rw [getD_decodeT hj6, C2E6Std.length_e6Certificate] at hcj
   refine ⟨(hg _ hcj.1).1, ?_⟩
   rw [(hg _ hcj.1).2, hcj.2, mul_smul]
-
-theorem shl (x n : ℕ) : Nat.shiftLeft x n = x * 2 ^ n := Nat.shiftLeft_eq x n
 
 theorem en_eq (cs i j : ℕ) : en cs i j = cs / 2 ^ (24 * j + 4 * i) % 16 :=
   congrArg (· % 16) (Nat.shiftRight_eq_div_pow cs (24 * j + 4 * i))
@@ -66,7 +66,7 @@ theorem en_pack {a : ℕ → ℕ} (ha : ∀ k, a k < 16777216) {i j : ℕ} (hi :
   have h4 := ha 4
   have h5 := ha 5
   rw [en_eq]
-  simp only [shl]
+  simp only [k7_shl]
   interval_cases i <;> interval_cases j <;>
     simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceAdd] <;> omega
 
@@ -289,11 +289,11 @@ theorem exists_negRho {vp ir rm : ℕ}
   have hj : (j : ℕ) < 6 := j.2
   have hgj := hg j (by omega)
   have h1 := hneg j hj
-  rw [vecP_eq htab hgj.1, vecs_getD e6Certificate (by rw [roots_length]; exact hgj.1)] at h1
+  rw [vecP_eq htab hgj.1, vecs_getD e6Certificate (by rw [C2E6Std.length_e6Certificate]; exact hgj.1)] at h1
   have h2 := congrArg (fun l => l.getD i 0) h1
   beta_reduce at h2
   rw [List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact i.2), List.getElem_ofFn,
-    getD_range_map' _ _ hi, Fin.eta, hgj.2, root_single] at h2
+    getD_map_range _ _ hi, Fin.eta, hgj.2, Monster.B.E6.StdF4.certRoot_simple] at h2
   rw [weylMatrix_apply, Matrix.neg_apply, rho_entry, h2]
   split_ifs <;> simp
 

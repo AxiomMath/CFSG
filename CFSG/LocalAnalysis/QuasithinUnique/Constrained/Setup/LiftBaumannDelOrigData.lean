@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannOrigData
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannDelSpan
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannDelGen
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -96,7 +98,7 @@ theorem deleted_original_data
     rw [hKL, ctx.layer.K_eq]
     exact Subgroup.inv_mem _ hgK
   obtain ⟨φ, hφ, hφg⟩ := hgK'
-  obtain ⟨x, hxL, hxφ⟩ := mem_autOn_iff.1 hφ
+  obtain ⟨x, hxL, hxφ⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
   have hφg' : binPsi θ φ = g⁻¹ := hφg
   have := hVn
   have hψc : binPsi θ (MulAut.conjNormal (H := V) ((x : G)⁻¹)) = g := by
@@ -127,21 +129,21 @@ theorem deleted_original_data
       ((CFSG.conjugate (thompsonJ R) (x : G) : Subgroup G) : Set G)) =
       Nat.card ↥(fixGL ((autOn (thompsonJ R) V).map ψ)) := by
     rw [natCard_centralizer_eq θ (hnorm _), hconj, fixGL_conjSub]
-    exact natCard_map_linearEquiv g _
+    exact natCard_map_equiv g _
   have hcardL : Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) =
       Nat.card ↥(fixGL (oddGen ((autOn (⊤ : Subgroup G) V).map ψ))) := by
     rw [natCard_centralizer_eq θ (hnorm _), hKL]
   have hKcard := card_V_deleted ctx hdelF
   have hr1 : (V ⊓ Subgroup.centralizer (thompsonJ R : Set G)).relIndex V = 2 ^ (2 * r) := by
-    refine relIndex_eq_of_card ?_
+    refine relIndex_inf_eq_of_card_eq ?_
     rw [hVW, hcard, hcardJ]
   have hr2 : (V ⊓ Subgroup.centralizer
       ((CFSG.conjugate (thompsonJ R) (x : G) : Subgroup G) : Set G)).relIndex V =
         2 ^ (2 * r) := by
-    refine relIndex_eq_of_card ?_
+    refine relIndex_inf_eq_of_card_eq ?_
     rw [hVW, hcard, hcardJl]
   have hr3 : (V ⊓ Subgroup.centralizer (L : Set G)).relIndex V = 2 ^ (4 * r) := by
-    refine relIndex_eq_of_card ?_
+    refine relIndex_inf_eq_of_card_eq ?_
     rw [hVW, hKcard, hcardL, mul_comm]
   have hcodim : (V ⊓ Subgroup.centralizer (thompsonJ R : Set G)).relIndex V *
       (V ⊓ Subgroup.centralizer

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecE9A
 public import CFSG.Quasithin.Vol2.Ch10SecE9C
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LH
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,13 +16,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {H K₁ K₂ : Subgroup G}
   {φ : ↥(K₁ ⊔ K₂) →* (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) × (↥K₂ ⧸ CFSG.pCore 2 ↥K₂)}
-
-theorem pow_four_pow_eq {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1) (j : ℕ) :
-    x ^ (2 ^ j * 2 ^ j) = x := by
-  have h : 2 ^ j * 2 ^ j % 3 = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-  rw [← Nat.div_add_mod (2 ^ j * 2 ^ j) 3, h, pow_add, pow_mul, hx, one_pow, one_mul, pow_one]
 
 
 theorem exists_witness {X T T₁ : Subgroup G} (hc : C10P34.PairCtx H K₁ K₂ φ) {p : ℕ}
@@ -66,7 +61,7 @@ theorem exists_witness {X T T₁ : Subgroup G} (hc : C10P34.PairCtx H K₁ K₂ 
   have hyK : y ∈ K₁ ⊔ K₂ := Subgroup.pow_mem _ y₀.2 _
   have hφy : φ ⟨y, hyK⟩ = (a₁, a₂) := by
     have e : (⟨y, hyK⟩ : ↥(K₁ ⊔ K₂)) = y₀ ^ (2 ^ j * 2 ^ j) := Subtype.ext (by simp [hy])
-    rw [e, map_pow, hy₀, pow_four_pow_eq h3]
+    rw [e, map_pow, hy₀, LargeExtraspecial.AS35QTh.pow_four_pow_eq h3]
   have hy3 : y ^ 3 = 1 := by
     have h1 : φ (y₀ ^ 3) = 1 := by rw [map_pow, hy₀, h3]
     have h2 : ((y₀ ^ 3 : ↥(K₁ ⊔ K₂)) : G) ∈ pCoreOf 2 (K₁ ⊔ K₂) := hker _ h1
@@ -91,11 +86,11 @@ theorem exists_witness {X T T₁ : Subgroup G} (hc : C10P34.PairCtx H K₁ K₂ 
       intro z hz hg hh
       rw [map_conj_of_mem hyK hz hg, hφy, hconj z hz hh]
       rfl
-    refine C10P34.mem_normalizer_of_forall_conj_mem fun t ht => ?_
+    refine mem_normalizer_of_forall fun t ht => ?_
     have htK := hc.normal (hTH (hT₁T ht))
     have hcK : y * t * y⁻¹ * t⁻¹ ∈ K₁ ⊔ K₂ := by
       rw [show y * t * y⁻¹ * t⁻¹ = y * (t * y⁻¹ * t⁻¹) by group]
-      exact (K₁ ⊔ K₂).mul_mem hyK (conj_mem_of_mem_normalizer htK ((K₁ ⊔ K₂).inv_mem hyK))
+      exact (K₁ ⊔ K₂).mul_mem hyK (conj_mem_of_mem_normalizer' htK ((K₁ ⊔ K₂).inv_mem hyK))
     have hd : n * t * n⁻¹ * t⁻¹ ∈ T₁ :=
       T₁.mul_mem ((Subgroup.mem_normalizer_iff.mp hnT₁ t).mp ht) (T₁.inv_mem ht)
     have hdN : n * t * n⁻¹ * t⁻¹ ∈ Subgroup.normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) :=
@@ -106,14 +101,14 @@ theorem exists_witness {X T T₁ : Subgroup G} (hc : C10P34.PairCtx H K₁ K₂ 
     have hdS : ∀ x ∈ T ⊓ (K₁ ⊔ K₂), (n * t * n⁻¹ * t⁻¹) * x * (n * t * n⁻¹ * t⁻¹)⁻¹ ∈
         T ⊓ (K₁ ⊔ K₂) := fun x hx =>
       ⟨T.mul_mem (T.mul_mem (hT₁T hd) hx.1) (T.inv_mem (hT₁T hd)),
-        conj_mem_of_mem_normalizer hdN hx.2⟩
+        conj_mem_of_mem_normalizer' hdN hx.2⟩
     have hcd := Alike.comm hker hO hyN hnK htK hact
     have hdc : ∀ (z : G) (hz : z ∈ K₁ ⊔ K₂)
         (hz' : (n * t * n⁻¹ * t⁻¹) * z * (n * t * n⁻¹ * t⁻¹)⁻¹ ∈ K₁ ⊔ K₂),
         φ ⟨(n * t * n⁻¹ * t⁻¹) * z * (n * t * n⁻¹ * t⁻¹)⁻¹, hz'⟩ =
           φ ⟨y * t * y⁻¹ * t⁻¹, hcK⟩ * φ ⟨z, hz⟩ * (φ ⟨y * t * y⁻¹ * t⁻¹, hcK⟩)⁻¹ := by
       intro z hz hz'
-      have hcz := conj_mem_of_mem_normalizer (Subgroup.le_normalizer hcK) hz
+      have hcz := conj_mem_of_mem_normalizer' (Subgroup.le_normalizer hcK) hz
       rw [← hcd z hz hcz hz', map_conj_of_mem hcK hz hcz]
     have hcS := mem_of_conj_eq_inner hc.surj hker hZ hS
       (fun u hu k hk => mem_of_mem_normalizer_of_pow hSyl₁ hu hk)

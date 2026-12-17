@@ -1,22 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Subgroup
-
-private theorem w85g_eq_one_of_mul_self_eq_one_of_odd {Y : Type} [Group Y] {N : Subgroup Y}
-    (hN : Odd (Nat.card N)) {δ : Y} (hδ : δ ∈ N) (h : δ * δ = 1) : δ = 1 := by
-  have h2 : orderOf δ ∣ 2 := by
-    rw [← pow_two] at h
-    exact orderOf_dvd_of_pow_eq_one h
-  have hcard : orderOf δ ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hδ
-  have hcop : Nat.Coprime 2 (Nat.card N) := hN.coprime_two_right.symm
-  have hone : orderOf δ = 1 := Nat.eq_one_of_dvd_coprimes hcop h2 hcard
-  exact orderOf_eq_one_iff.mp hone
 
 theorem gap5Grp_eq_one_of_fixes_normal_odd {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y}
     [N.Normal] (hN : Odd (Nat.card N)) (hC : Subgroup.centralizer (N : Set Y) ≤ N)
@@ -60,7 +52,7 @@ theorem gap5Grp_eq_one_of_fixes_normal_odd {Y : Type} [Group Y] [Finite Y] {N : 
       rw [mul_one]
       exact hkey
     exact (mul_left_cancel hkey').symm
-  have hδ1 : δ = 1 := w85g_eq_one_of_mul_self_eq_one_of_odd hN hδN hδ2
+  have hδ1 : δ = 1 := eq_one_of_mul_self_of_odd hN hδN hδ2
   rw [hbk, hδ1, mul_one]
 
 theorem gap5Grp_mem_centralizer_of_involution {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y}
@@ -168,7 +160,7 @@ theorem gap5Grp_mem_centralizer_of_involution {Y : Type} [Group Y] [Finite Y] {N
         _ = w'' * w'' * (g * g) := by simp only [mul_assoc]
     have h2 : w'' * w'' * (g * g) = 1 := by rw [← h1]; exact hsq
     rwa [h0', mul_one] at h2
-  have hw''1 : w'' = 1 := w85g_eq_one_of_mul_self_eq_one_of_odd hN hw''N hsq'
+  have hw''1 : w'' = 1 := eq_one_of_mul_self_of_odd hN hw''N hsq'
   have htw''t : t * w'' * t = w := by
     show t * (t * w * t) * t = w
     calc
@@ -212,7 +204,7 @@ theorem gap5Grp_eq_one_of_central_odd_kernel {X Y : Type} [Group X] [Finite X] [
         _ = z * z := by rw [hx, one_mul]
     have hz2 : z * z = 1 := by
       rw [← hxz, ← haz, hx2]
-    have hz1 : z = 1 := w85g_eq_one_of_mul_self_eq_one_of_odd hodd hzmem hz2
+    have hz1 : z = 1 := eq_one_of_mul_self_of_odd hodd hzmem hz2
     rw [haz, hz1, mul_one]
   ext y
   change a y = y

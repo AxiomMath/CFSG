@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -15,7 +17,7 @@ theorem false_of_orderOf_four {Γ : Type*} [Group Γ] [Finite Γ] {X : Subgroup 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 2)
   have hfac : (Nat.card Γ).factorization 2 = n := by
-    rw [hΓ, Nat.factorization_mul (pow_ne_zero n two_ne_zero) hm0, Finsupp.add_apply,
+    rw [hΓ, Nat.factorization_mul (pow_ne_zero n two_ne_zero) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   let P : Sylow 2 Γ := Sylow.ofCard X (by rw [hX, hfac])
@@ -66,10 +68,6 @@ theorem false_of_two_pow_lt {Γ : Type*} [Group Γ] [Finite Γ] {X : Subgroup Γ
 
 variable {G : Type*} [Group G]
 
-theorem card_subgroupOf_of_le {X Γ : Subgroup G} (h : X ≤ Γ) :
-    Nat.card (X.subgroupOf Γ) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem sq_subgroupOf {X Γ : Subgroup G} (hsq : ∀ x ∈ X, x * x = 1) :
     ∀ x ∈ X.subgroupOf Γ, x * x = 1 := fun _ hx =>
   Subtype.ext (hsq _ (Subgroup.mem_subgroupOf.mp hx))
@@ -96,9 +94,6 @@ section Concl
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {B : LinearMap.BilinForm (ZMod 2) V} {Γ X : Subgroup (V ≃ₗ[ZMod 2] V)}
 
-theorem finite_gl : Finite (V ≃ₗ[ZMod 2] V) :=
-  Finite.of_injective (fun e => (e : V → V)) fun _ _ h => LinearEquiv.ext (congrFun h)
-
 theorem false_of_concl8 (hXΓ : X ≤ Γ) (hsq : ∀ x ∈ X, x * x = 1) {k : ℕ}
     (hk : Nat.card X = 2 ^ k) (h16 : 16 ≤ Nat.card X) (h8 : G112Concl8 B Γ X) : False := by
   have := finite_gl (V := V)
@@ -108,7 +103,7 @@ theorem false_of_concl8 (hXΓ : X ≤ Γ) (hsq : ∀ x ∈ X, x * x = 1) {k : �
     decide
   refine false_of_two_pow_le (X := X.subgroupOf Γ) (sq_subgroupOf hsq)
     (g := e.symm (Equiv.swap (0 : Fin 7) 3 * Equiv.swap 0 2 * Equiv.swap 0 1)) ?_ (k := k)
-    (by rw [card_subgroupOf_of_le hXΓ, hk]) (by rw [card_subgroupOf_of_le hXΓ]; omega) hΓ
+    (by rw [natCard_subgroupOf hXΓ, hk]) (by rw [natCard_subgroupOf hXΓ]; omega) hΓ
     (by decide)
   rw [MulEquiv.orderOf_eq, orderOf_c7]
 
@@ -124,7 +119,7 @@ theorem false_of_concl9 (hXΓ : X ≤ Γ) (hsq : ∀ x ∈ X, x * x = 1) {k : �
       decide
     refine false_of_two_pow_le (X := X.subgroupOf Γ) (sq_subgroupOf hsq)
       (g := e.symm (1, Equiv.swap (0 : Fin 5) 3 * Equiv.swap 0 2 * Equiv.swap 0 1)) ?_ (k := k)
-      (by rw [card_subgroupOf_of_le hXΓ, hk]) (by rw [card_subgroupOf_of_le hXΓ]; omega) hΓ
+      (by rw [natCard_subgroupOf hXΓ, hk]) (by rw [natCard_subgroupOf hXΓ]; omega) hΓ
       (by decide)
     rw [MulEquiv.orderOf_eq, Prod.orderOf, orderOf_one, orderOf_c5]
     rfl
@@ -134,7 +129,7 @@ theorem false_of_concl9 (hXΓ : X ≤ Γ) (hsq : ∀ x ∈ X, x * x = 1) {k : �
         Nat.card_eq_fintype_card, Fintype.card_fin, Nat.card_eq_fintype_card, Fintype.card_fin]
       decide
     exact false_of_two_pow_lt (X := X.subgroupOf Γ) (k := k)
-      (by rw [card_subgroupOf_of_le hXΓ, hk]) (by rw [card_subgroupOf_of_le hXΓ]; omega) hΓ
+      (by rw [natCard_subgroupOf hXΓ, hk]) (by rw [natCard_subgroupOf hXΓ]; omega) hΓ
       (by decide)
 
 theorem false_of_concl10 (hXΓ : X ≤ Γ) (hsq : ∀ x ∈ X, x * x = 1) {k : ℕ}
@@ -143,7 +138,7 @@ theorem false_of_concl10 (hXΓ : X ≤ Γ) (hsq : ∀ x ∈ X, x * x = 1) {k : �
   obtain ⟨-, hΓ, ⟨e⟩, -⟩ := h10
   refine false_of_two_pow_le (X := X.subgroupOf Γ) (sq_subgroupOf hsq)
     (g := ((e.symm a6Four : ↥(CFSG.Open.genFittingLayer ↥Γ)) : ↥Γ)) ?_ (k := k)
-    (by rw [card_subgroupOf_of_le hXΓ, hk]) (by rw [card_subgroupOf_of_le hXΓ]; omega)
+    (by rw [natCard_subgroupOf hXΓ, hk]) (by rw [natCard_subgroupOf hXΓ]; omega)
     (n := 4) (m := 135) (by rw [hΓ]; norm_num) (by decide)
   rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, orderOf_a6Four]
 

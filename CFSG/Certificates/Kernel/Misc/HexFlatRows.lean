@@ -16,15 +16,11 @@ open CFSG.KS.Text (hexV)
   ∀ j, a ≤ j → j < b → ∀ i < n, pg w (mask w) (F j) i = numA cs (d * (n * j + i)) d ∧
     ∀ s < d, d * (n * j + i) + s < cs.length ∧ hexV (Char.toNat cs[d * (n * j + i) + s]!) < 16
 
-theorem dropL_dropL_eq (cs : List Char) (x y : Nat) : dropL x (dropL y cs) = cs.drop (y + x) := by
-  simp only [dropL_eq, List.drop_drop]
-  all_goals (congr 1; omega)
-
 open CFSG.KS.PackFld in
 theorem rowsD_of_run {cs : List Char} {d n w a b x y : Nat} {F : Nat → Nat} (hd : 0 < d)
     (hn : 0 < n) (hab : a ≤ b) (hxy : y + x = d * (n * a))
     (h : run d n w b F (dropL x (dropL y cs)) a 0 0 0 0 = true) : RowsD cs d n w F a b := by
-  rw [dropL_dropL_eq, hxy] at h
+  rw [dropL_dropL, hxy] at h
   have T := tables (cs := cs) (F := F) (w := w) (N := b) (d := d) hd hn (b - a) a
     (by omega) h
   intro j h1 h2 i hi

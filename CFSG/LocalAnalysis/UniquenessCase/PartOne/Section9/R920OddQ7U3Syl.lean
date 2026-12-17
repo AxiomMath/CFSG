@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryOvergroup
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAut
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddCountSU
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U3.Root
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -65,7 +67,7 @@ theorem index_rootU : (rootU hF).index = ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) :
   (isPGroup_rootU hF).toSylow (by
     rw [index_rootU hF]
     have hf : f ≠ 0 := fun h0 => by
-      have := two_le_prime_pow_of_card hF
+      have := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
       rw [h0, pow_zero] at this
       omega
     exact not_dvd_sq_sub_one_mul (Fact.out : p.Prime) (pow_pos (Fact.out : p.Prime).pos f)

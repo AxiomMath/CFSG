@@ -180,7 +180,7 @@ private theorem isSolvable_L1_sup_S (hF : F112Hyp L1 L2 S) (h1 : VS3 L1) :
   have : Group.IsSolvable ↥S := by
     have : Group.IsNilpotent ↥S := hF.1.h1.pgroup.isNilpotent
     infer_instance
-  exact A3.isSolvable_sup_of_le_normalizer hF.1.h1.normalizes
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hF.1.h1.normalizes
 
 private theorem oTwoQuot_L1'_mulEquiv (hF : F112Hyp L1 L2 S) :
     Nonempty (oTwoQuot ↥L1 ≃* oTwoQuot ↥(L1 ⊔ pCoreOf 2 (L1 ⊔ bigB L1 L2 S))) := by
@@ -299,7 +299,7 @@ private theorem borelOf_perfectCore_sup_S_eq (hF : F112Hyp L1 L2 S) (hn : 2 ≤ 
 private theorem borelOf_L2_le_normalizer_L1' (hF : F112Hyp L1 L2 S) :
     borelOf L2 S ≤
       Subgroup.normalizer ((L1 ⊔ pCoreOf 2 (L1 ⊔ bigB L1 L2 S) : Subgroup G) : Set G) :=
-  F1.le_normalizer_sup hF.1.h1.borel_le
+  A1a.le_normalizer_sup hF.1.h1.borel_le
     (((le_sup_right : borelOf L2 S ≤ borelOf L1 S ⊔ borelOf L2 S).trans le_sup_left).trans
       ((le_sup_right : bigB L1 L2 S ≤ L1 ⊔ bigB L1 L2 S).trans
         (le_normalizer_pCoreOf 2 (L1 ⊔ bigB L1 L2 S))))
@@ -425,7 +425,7 @@ private theorem mem_cComp_perfectCore (hF : F112Hyp L1 L2 S) (hn : 2 ≤ n)
     S151S9U.mem_cComp_self_of_simple_quotient
       (ψ := QuotientGroup.mk' (CFSG.pCore 2 ↥(perfectCore L2)))
       (QuotientGroup.mk'_surjective _) hne hperf hker
-  exact SBd5.mem_cComp_sup' hmem (S_le_normalizer_perfectCore hF)
+  exact S151TC.mem_cComp_sup_of_normalizer hmem (S_le_normalizer_perfectCore hF)
 
 private theorem conjClosure_L1'_eq (hF : F112Hyp L1 L2 S) (h1 : VS3 L1)
     (hZ : S3L2ZData L1 L2 S Z) :

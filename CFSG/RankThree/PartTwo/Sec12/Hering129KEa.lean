@@ -22,11 +22,6 @@ theorem nonempty_range_mulEquiv {M₁ M₂ B₁ B₂ : Type*} [Group M₁] [Grou
       ((QuotientGroup.quotientKerEquivRange (f₂.comp α)).trans
         (MulEquiv.subgroupCongr hrange)))⟩
 
-theorem isPGroup_sup_of_le_normalizer {P : Type*} [Group P] [Finite P] {p : ℕ} [Fact p.Prime]
-    {F B : Subgroup P} (hF : IsPGroup p F) (hB : IsPGroup p B)
-    (hBF : B ≤ Subgroup.normalizer (F : Set P)) : IsPGroup p ↥(F ⊔ B) :=
-  hF.to_sup_of_normal_left' hB hBF
-
 theorem theta_le_of_sup_eq_top {H : Type*} [Group H] [Finite H] {Y A : Subgroup H} [Y.Normal]
     (hA : IsPGroup 3 A) (hYA : Y ⊔ A = ⊤) : aschbacherSolvableCore 3 H ≤ Y := by
   intro t ht

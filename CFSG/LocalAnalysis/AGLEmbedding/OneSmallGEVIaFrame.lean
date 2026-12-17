@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroFusion
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaOrder
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPFrame
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,41 +15,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_sup_zpowers_of_commute {A : Subgroup G} {z : G}
-    (hA : IsElemAbelian 3 A) (hz3 : z ^ 3 = 1) (hzA : ∀ a ∈ A, a * z = z * a) :
-    IsElemAbelian 3 (A ⊔ Subgroup.zpowers z) := by
-  have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  set k : Set G := (A : Set G) ∪ (Subgroup.zpowers z : Set G) with hk
-  have hcomm : k.Pairwise Commute := by
-    intro x hx y hy _
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact hAc x hx y hy
-    · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      exact Commute.zpow_right (hzA x hx) j
-    · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact Commute.zpow_left (hzA y hy).symm j
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      exact Commute.zpow_zpow_self z i j
-  have heq : A ⊔ Subgroup.zpowers z = Subgroup.closure k := Subgroup.sup_eq_closure _ _
-  refine ⟨heq ▸ Subgroup.isMulCommutative_closure hcomm, fun x hx => ?_⟩
-  rw [heq] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact hA.2 y hy
-    · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3, one_zpow]
-  | one => exact one_pow 3
-  | mul a b ha hb iha ihb =>
-    have hab : Commute a b := by
-      have := Subgroup.isMulCommutative_closure hcomm
-      exact congrArg Subtype.val (this.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    rw [hab.mul_pow, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
 
 theorem le_card_of_frame_81 {P R : Subgroup G} {z : G} (hP : IsPGroup 3 P) (hRP : R ≤ P)
     (hRcard : Nat.card R = 81) (hzR : z ∈ R) (hzp : orderOf z = 3)
@@ -87,7 +56,7 @@ theorem le_card_of_frame_81 {P R : Subgroup G} {z : G} (hP : IsPGroup 3 P) (hRP 
     intro hNP
     have hEN : E ≤ N := hNP ▸ hEP
     have hEnorm : E ≤ Subgroup.normalizer (R : Set G) := hEN.trans inf_le_right
-    have hc := card_sup_mul_card_inf_eq_of_le_normalizer hEnorm
+    have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hEnorm
     have hsup : Nat.card (R ⊔ E : Subgroup G) ≤ 243 :=
       (Subgroup.card_le_of_le (sup_le hRN hEN)).trans hNcard
     have hI : 27 ≤ Nat.card (R ⊓ E : Subgroup G) := by
@@ -107,7 +76,7 @@ theorem le_card_of_frame_81 {P R : Subgroup G} {z : G} (hP : IsPGroup 3 P) (hRP 
         (congrArg Subtype.val (hEel.1.is_comm.comm ⟨e, he⟩ ⟨z, hzE⟩))
       exact hno E hER hEel hE81
     ·
-      have hF := isElemAbelian_sup_zpowers_of_commute hIel hz3 (fun a ha => hRz a ha.1)
+      have hF := LocalAnalysis.GLTheoremB.MovingAround.Sec12c.join_zpowers_isElemAbelian hIel hz3 (fun a ha => hRz a ha.1)
       have hFR : (R ⊓ E) ⊔ Subgroup.zpowers z ≤ R := sup_le inf_le_left
         (Subgroup.zpowers_le.mpr hzR)
       have hinf : (R ⊓ E) ⊓ Subgroup.zpowers z = ⊥ := by

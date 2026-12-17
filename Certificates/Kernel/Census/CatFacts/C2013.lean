@@ -17,7 +17,7 @@ open CFSG.ComponentClassification.CatFactsSmall CFSG.ComponentClassification.Cat
   CFSG.GH74.KGroups CFSG.Certificates.Kernel.PkEnum Equiv Equiv.Perm
 
 theorem cycleType_inv8 {s : Perm (Fin 8)} (hs : s * s = 1) :
-    s.cycleType = Multiset.replicate (s.support.card / 2) 2 := by
+    s.cycleType = Multiset.replicate (s.supportFinset.card / 2) 2 := by
   have h2 : s ^ 2 = 1 := by rw [sq]; exact hs
   have h := cycleType_of_pow_prime_eq_one (p := 2) h2
   have hsum := sum_cycleType s
@@ -64,10 +64,10 @@ theorem rep_wit : repB 1 c[5, 6, 7] c[4, 5, 6] = true ∧
       (c[2, 6, 5] * c[3, 7, 4]) = true := by
   decide +kernel
 
-theorem rep_supp : (1 : Perm (Fin 8)).support.card = 0 ∧ (swap (0 : Fin 8) 1).support.card = 2 ∧
-    (swap (0 : Fin 8) 1 * swap 2 3).support.card = 4 ∧
-    (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5).support.card = 6 ∧
-    (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5 * swap 6 7).support.card = 8 := by
+theorem rep_supp : (1 : Perm (Fin 8)).supportFinset.card = 0 ∧ (swap (0 : Fin 8) 1).supportFinset.card = 2 ∧
+    (swap (0 : Fin 8) 1 * swap 2 3).supportFinset.card = 4 ∧
+    (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5).supportFinset.card = 6 ∧
+    (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5 * swap 6 7).supportFinset.card = 8 := by
   decide +kernel
 
 theorem rep_inv : (swap (0 : Fin 8) 1) * (swap 0 1) = 1 ∧
@@ -78,23 +78,23 @@ theorem rep_inv : (swap (0 : Fin 8) 1) * (swap 0 1) = 1 ∧
   decide +kernel
 
 theorem witP_of_rep {s r : Perm (Fin 8)} (hs : s * s = 1) (hr : r * r = 1) (hw : WitP r)
-    (hc : r.support.card = s.support.card) : WitP s := by
+    (hc : r.supportFinset.card = s.supportFinset.card) : WitP s := by
   have hconj : IsConj r s := by
     rw [isConj_iff_cycleType_eq, cycleType_inv8 hs, cycleType_inv8 hr, hc]
   obtain ⟨g, rfl⟩ := isConj_iff.1 hconj
   exact witP_conj hw g
 
 theorem wit8 {s : Perm (Fin 8)} (hs : s * s = 1) : WitP s := by
-  have hle : s.support.card ≤ 8 := (Finset.card_le_univ _).trans (by simp)
-  have hev : s.support.card % 2 = 0 := by
+  have hle : s.supportFinset.card ≤ 8 := (Finset.card_le_univ _).trans (by simp)
+  have hev : s.supportFinset.card % 2 = 0 := by
     have h := congrArg Multiset.sum (cycleType_inv8 hs)
     rw [sum_cycleType, Multiset.sum_replicate, smul_eq_mul] at h
     omega
   obtain ⟨w0, w1, w2, w3, w4⟩ := rep_wit
   obtain ⟨s0, s1, s2, s3, s4⟩ := rep_supp
   obtain ⟨i1, i2, i3, i4⟩ := rep_inv
-  have hcases : s.support.card = 0 ∨ s.support.card = 2 ∨ s.support.card = 4 ∨
-      s.support.card = 6 ∨ s.support.card = 8 := by omega
+  have hcases : s.supportFinset.card = 0 ∨ s.supportFinset.card = 2 ∨ s.supportFinset.card = 4 ∨
+      s.supportFinset.card = 6 ∨ s.supportFinset.card = 8 := by omega
   rcases hcases with h | h | h | h | h
   · exact witP_of_rep hs (mul_one 1) (witP_of_repB w0) (s0.trans h.symm)
   · exact witP_of_rep hs i1 (witP_of_repB w1) (s1.trans h.symm)

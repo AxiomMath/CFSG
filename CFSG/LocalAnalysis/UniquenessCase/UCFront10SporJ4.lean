@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporAt
 public import CFSG.Quasithin.H13.NQCatT513J4
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 

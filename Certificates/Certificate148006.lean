@@ -17,7 +17,7 @@ open CFSG.RankThree.PartTwo.Sec4.Ronan148R CFSG.ClassicalInvolution.Q3
 
 theorem m11_fix_base (g : NativeSporadic.M11) (h : ∀ i : Fin 11, i.val < 4 → g.1 i = i) :
     g = 1 := by
-  have hC := chain m11_hyp_kernel
+  have hC := chain CFSG.Sporadic.Mathieu.m11_hyp
   have step : ∀ i < 4, g ∈ lvl Native.m11Data m11a m11b i →
       g ∈ lvl Native.m11Data m11a m11b (i + 1) := by
     intro i hi hg
@@ -29,7 +29,7 @@ theorem m11_fix_base (g : NativeSporadic.M11) (h : ∀ i : Fin 11, i.val < 4 →
     rw [CFSG.Sporadic.Th.idx_of_lt g (show i < 11 by omega)]
     exact congrArg Fin.val (h ⟨i, by omega⟩ hi)
   have h0 : g ∈ lvl Native.m11Data m11a m11b 0 := by
-    rw [lvl_zero m11_hyp_kernel]
+    rw [lvl_zero CFSG.Sporadic.Mathieu.m11_hyp]
     trivial
   have h4 : g ∈ lvl Native.m11Data m11a m11b 4 :=
     step 3 (by norm_num) (step 2 (by norm_num) (step 1 (by norm_num) (step 0 (by norm_num) h0)))
@@ -54,7 +54,7 @@ theorem fourImages_bijective : Function.Bijective fourImages := by
       simp
     exact inv_mul_eq_one.1 hfix
   refine hinj.bijective_of_nat_card_le ?_
-  rw [card_m11_kernel, Nat.card_eq_fintype_card, Fintype.card_embedding_eq]
+  rw [CFSG.Sporadic.Mathieu.card_M11, Nat.card_eq_fintype_card, Fintype.card_embedding_eq]
   simp [Nat.descFactorial]
 
 theorem m11_fix_four (g : Equiv.Perm (Fin 11)) (hg : g ∈ NativeSporadic.M11) (p : Fin 4 ↪ Fin 11)
@@ -126,6 +126,6 @@ open CertificateChecks
 open CFSG.RankThree.PartTwo.Sec4.Ronan148R in
 theorem certificate148006 : mathieuNoFifteenCheck () = true := by
   simp only [mathieuNoFifteenCheck, Bool.and_eq_true, beq_iff_eq]
-  exact ⟨CertificateChecks.Batch148006.m11_no_fifteen, Certificates.certificate15068⟩
+  exact ⟨CertificateChecks.Batch148006.m11_no_fifteen, CertificateChecks.Batch15068.m12_no_fifteen_0⟩
 
 end Certificates

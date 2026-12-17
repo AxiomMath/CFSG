@@ -30,7 +30,7 @@ theorem tfaaLie_of_models (h : TFAaModels) : TFAaLie := by
     rw [glaTwoLocalRank_congr (by norm_num) e1]
     exact hw
   refine fieldBonus_of_mulEquiv (by norm_num) e1 H
-    (h _ t n p f hmod hm' hw' _ (isElemAbelian_map (MulAut.congr e1) hH) ?_)
+    (h _ t n p f hmod hm' hw' _ (LocalAnalysis.GLTheoremA.T123CB.isElemAbelian_map (MulAut.congr e1) hH) ?_)
   rw [Subgroup.card_map_of_injective (MulAut.congr e1).injective]
   exact hcard
 

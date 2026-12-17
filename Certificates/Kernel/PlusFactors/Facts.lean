@@ -5,7 +5,8 @@ public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.Misc.PermWitSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
-public import CFSG.Certificates.Kernel.BfsPinSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -15,13 +16,6 @@ open CFSG.OddTranspositions.PartThree CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.
   CFSG.KC.BfsPin CFSG.KC.PermWit CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
   CFSG.RankThree.Native
 local notation "AI" => CFSG.KS.Raw.Orb.allN_iff
-
-theorem any_range_of {m : ℕ} {f : ℕ → Bool} (i : ℕ) (hi : i < m) (h : f i = true) :
-    (List.range m).any f = true :=
-  List.any_eq_true.2 ⟨i, List.mem_range.2 hi, h⟩
-
-theorem and_of {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  simpa using h
 
 theorem or4 {a b c d : Bool} (h : (a || b || c || d) = true) :
     a = true ∨ b = true ∨ c = true ∨ d = true := by
@@ -36,8 +30,6 @@ theorem beqf {b : Bool} (h : (!b) = true) : (b == false) = true := by
   cases b <;> simp_all
 
 theorem kSz : szOK 60 6 = true := by decide +kernel
-
-theorem keysOK : ∀ p ∈ plusBase, p < 60 := by decide
 
 theorem nums : PE.ng = 60 ∧ PE.N = 7200 ∧ PA.ng = 2 ∧ PA.N = 60 ∧ PB.ng = 2 ∧ PB.N = 60 := by
   have h := kNums
@@ -59,19 +51,19 @@ theorem permE : ∀ k < PE.ng,
     permOK 60 6 (mask 6) (60 * 6) (PE.G k) (pinvS 60 6 (mask 6) (PE.G k)) = true := by
   intro k hk
   rw [nums.1] at hk
-  exact AI.1 (and_of (and_of kPerm).1).1 k hk
+  exact AI.1 (CFSG.and_of (CFSG.and_of kPerm).1).1 k hk
 
 theorem permA : ∀ k < PA.ng,
     permOK 60 6 (mask 6) (60 * 6) (PA.G k) (pinvS 60 6 (mask 6) (PA.G k)) = true := by
   intro k hk
   rw [nums.2.2.1] at hk
-  exact AI.1 (and_of (and_of kPerm).1).2 k hk
+  exact AI.1 (CFSG.and_of (CFSG.and_of kPerm).1).2 k hk
 
 theorem permB' : ∀ k < PB.ng,
     permOK 60 6 (mask 6) (60 * 6) (PB.G k) (pinvS 60 6 (mask 6) (PB.G k)) = true := by
   intro k hk
   rw [nums.2.2.2.2.1] at hk
-  exact AI.1 (and_of kPerm).2 k hk
+  exact AI.1 (CFSG.and_of kPerm).2 k hk
 
 theorem ppE : ∀ i < PE.N, PP 60 6 (PE.T i) := PP_pts PE.ok permE
 theorem ppA : ∀ i < PA.N, PP 60 6 (PA.T i) := PP_pts PA.ok permA
@@ -166,8 +158,8 @@ theorem sizeB : plusFactorsSizeB () = true := by
 theorem simpleA : plusFactorsSimpleA () = true := by
   have hN := nums.2.2.2.1
   refine conjSimpleOK_of_ctree (WT := WA) kSz keysOK enumA pinA
-    (fun i hi => AI.1 (and_of kPermT).1 i (by rw [hN] at hi; exact hi))
-    (Nat.eq_of_beq_eq_true (and_of kT0).1) (keyInj kKA) (fun k hk => ?_)
+    (fun i hi => AI.1 (CFSG.and_of kPermT).1 i (by rw [hN] at hi; exact hi))
+    (Nat.eq_of_beq_eq_true (CFSG.and_of kT0).1) (keyInj kKA) (fun k hk => ?_)
   rw [hN] at hk ⊢
   have h := AI.1 kTreeA k hk
   rw [Bool.or_eq_true] at h
@@ -176,8 +168,8 @@ theorem simpleA : plusFactorsSimpleA () = true := by
 theorem simpleB : plusFactorsSimpleB () = true := by
   have hN := nums.2.2.2.2.2
   refine conjSimpleOK_of_ctree (WT := WB) kSz keysOK enumB pinB
-    (fun i hi => AI.1 (and_of kPermT).2 i (by rw [hN] at hi; exact hi))
-    (Nat.eq_of_beq_eq_true (and_of kT0).2) (keyInj kKB) (fun k hk => ?_)
+    (fun i hi => AI.1 (CFSG.and_of kPermT).2 i (by rw [hN] at hi; exact hi))
+    (Nat.eq_of_beq_eq_true (CFSG.and_of kT0).2) (keyInj kKB) (fun k hk => ?_)
   rw [hN] at hk ⊢
   have h := AI.1 kTreeB k hk
   rw [Bool.or_eq_true] at h
@@ -196,10 +188,10 @@ theorem memGens : plusFactorsMemGens () = true := by
   refine ⟨fun k hk => ?_, fun k hk => ?_⟩
   · rw [bindA.1] at hk
     rw [bindA.2 k hk, any_pin pinE ppE (gA hk)]
-    exact AI.1 (and_of kMem).1 k hk
+    exact AI.1 (CFSG.and_of kMem).1 k hk
   · rw [bindB.1] at hk
     rw [bindB.2 k hk, any_pin pinE ppE (gB hk)]
-    exact AI.1 (and_of kMem).2 k hk
+    exact AI.1 (CFSG.and_of kMem).2 k hk
 
 theorem commGens : plusFactorsCommGens () = true := by
   unfold plusFactorsCommGens
@@ -228,7 +220,7 @@ theorem conjGens : plusFactorsConjGens () = true := by
   unfold plusFactorsConjGens
   simp only [CFSG.Monster.B.Co2.allLt_iff, Bool.and_eq_true]
   intro i hi
-  have hc := and_of (AI.1 kConj i hi)
+  have hc := CFSG.and_of (AI.1 kConj i hi)
   refine ⟨fun k hk => ?_, fun k hk => ?_⟩
   · rw [bindA.1] at hk
     rw [bindE.2 i hi, bindA.2 k hk, conj_PP (gE hi) (gA hk),
@@ -274,7 +266,7 @@ theorem invAll {k : ℕ} (hk : k < 7200) : invPt IE k = true := by
 theorem rowMem_of {x j : ℕ} (hx : PP 60 6 x) (hj : j < 60) (h : Nat.beq (PE.G j) x = true) :
     plusFactorsRowMem (unpack 60 6 x) = true := by
   unfold plusFactorsRowMem
-  refine any_range_of j hj ?_
+  refine CFSG.any_range_of j hj ?_
   rw [bindE.2 j hj, eqA_PP (gE hj) hx]
   exact h
 
@@ -283,9 +275,9 @@ theorem prodMem_of {x i j : ℕ} (hx : PP 60 6 x) (hi : i < 60) (hj : j < 60) (h
     (h : Nat.beq (pcomp 60 6 (mask 6) (PE.G i) (PE.G j)) x = true) :
     plusFactorsProdMem (unpack 60 6 x) = true := by
   unfold plusFactorsProdMem
-  refine any_range_of i hi (any_range_of j hj ?_)
+  refine CFSG.any_range_of i hi (CFSG.any_range_of j hj ?_)
   rw [bindE.2 i hi, bindE.2 j hj, compA_PP (gE hi) (gE hj),
-    eqA_PP ((gE hi).mul (gE hj)) hx, unpack_getElem!, ite_eq_left hj]
+    eqA_PP ((gE hi).mul (gE hj)) hx, WordF.getElem!_unpack, ite_eq_left hj]
   simp [hij, hpg, h]
 
 theorem enumMemA_of {x : ℕ} (hx : PP 60 6 x) (h : memT 60 PA.T x = true) :
@@ -313,26 +305,26 @@ theorem involutions : plusFactorsInvolutions () = true := by
   have h := invAll hk'
   refine of6 ?_
   rcases or4 h with ha | hb | hc | hd
-  · have h1 := (and_of ha).2
+  · have h1 := (CFSG.and_of ha).2
     rw [Bool.or_eq_true] at h1
     rcases h1 with h1 | h1
     · exact Or.inl (beqf h1)
     · exact Or.inr (Or.inl h1)
-  · obtain ⟨h12, h3⟩ := and_of hb
-    obtain ⟨h1, h2⟩ := and_of h12
+  · obtain ⟨h12, h3⟩ := CFSG.and_of hb
+    obtain ⟨h1, h2⟩ := CFSG.and_of h12
     have e1 := Nat.le_of_ble_eq_true h1
     have e2 := Nat.le_of_ble_eq_true h2
     exact Or.inr (Or.inr (Or.inl (rowMem_of hx (by omega) h3)))
-  · obtain ⟨h12, h345⟩ := and_of hc
-    obtain ⟨h1, h2⟩ := and_of h12
-    obtain ⟨h34, h5⟩ := and_of h345
-    obtain ⟨h3, h4⟩ := and_of h34
+  · obtain ⟨h12, h345⟩ := CFSG.and_of hc
+    obtain ⟨h1, h2⟩ := CFSG.and_of h12
+    obtain ⟨h34, h5⟩ := CFSG.and_of h345
+    obtain ⟨h3, h4⟩ := CFSG.and_of h34
     have e1 := Nat.le_of_ble_eq_true h1
     have e2 : IE k < 3661 := Nat.blt_eq.mp h2
     have hij : Nat.beq ((IE k - 61) % 60) ((IE k - 61) / 60) = false := by simpa using h3
     exact Or.inr (Or.inr (Or.inr (Or.inl (prodMem_of hx (by omega) (by omega)
       (Nat.ne_of_beq_eq_false hij) (Nat.eq_of_beq_eq_true h4) h5))))
-  · have h1 := (and_of hd).2
+  · have h1 := (CFSG.and_of hd).2
     rw [Bool.or_eq_true] at h1
     rcases h1 with h1 | h1
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (enumMemA_of hx h1)))))

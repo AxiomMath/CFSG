@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SKSympMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Symp
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,7 +46,7 @@ theorem sdFamModel_symp : SDFamModel t263GSymp := by
   have hne' : ¬ (r = 2 ∧ m = 1) := fun h => hne ⟨h.1, by rw [hE, h.2, pow_one]⟩
   obtain ⟨htag, hrank, -⟩ := K155XSp.l154s_tag_of_canonLabel hcanon hne'
   obtain ⟨K, instF, instFin, hK, hs, hna, θm, hindb⟩ := (sympRecipe_of_tag htag _).1 hraw
-  have : CharP K 2 := Y10GField.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hr1 : 1 ≤ lab.rank := by omega
   have : NeZero lab.rank := ⟨by omega⟩
   let θm' : ↥S ⧸ Subgroup.center ↥S ≃* StatedProj (StatedSp lab.rank K) := θm
@@ -72,8 +73,8 @@ theorem sdFamModel_symp : SDFamModel t263GSymp := by
   intro b hb
   obtain ⟨φ, hφI, hφ⟩ := hindb' (b : Ω) hb
   obtain ⟨s, rfl⟩ := sk_inner_of_mem_matConjImage hφI
-  rw [Orth.sdo_kd264Rho_congr (sd_hBN hSn B) θ b, Orth.sdo_rho_inner (sd_hBN hSn B) θm' b _ hφ,
-    Orth.sdo_congr_conj]
+  rw [Orth.sdo_kd264Rho_congr (CFSG.LocalAnalysis.GLTheoremA.T263.SD.sd_hBN hSn B) θ b, Orth.sdo_rho_inner (CFSG.LocalAnalysis.GLTheoremA.T263.SD.sd_hBN hSn B) θm' b _ hφ,
+    congr_conj']
   exact ⟨_, rfl⟩
 
 end Certs

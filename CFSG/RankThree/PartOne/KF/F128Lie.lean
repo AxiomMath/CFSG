@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S11d.FieldTransfer
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.RankThree.PartOne.S10.SectionTenFiveNormalPCoreWitness
 
 public section
 
@@ -85,25 +86,6 @@ theorem not_pGroup_le_fixSub
     simp only [charTwoOrder, mul_one] at hle
     omega
 
-theorem card_map_eq_of_injOn {C F : Type*} [Group C] [Group F] (θ : C →* F) (S : Subgroup C)
-    (hinj : ∀ x ∈ S, ∀ y ∈ S, θ x = θ y → x = y) : Nat.card (S.map θ) = Nat.card S := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun x : S => (⟨θ x, x, x.2, rfl⟩ : S.map θ)) ⟨?_, ?_⟩)
-  · intro x y hxy
-    exact Subtype.ext (hinj x x.2 y y.2 (congrArg Subtype.val hxy))
-  · rintro ⟨_, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-
-theorem le_pRank_of_card' {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H]
-    (E : Subgroup H) (hE : CFSG.IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
 variable {G : Type} [Group G]
 
 theorem sylow_moves_of_fixedFacts
@@ -138,13 +120,13 @@ theorem sylow_moves_of_fixedFacts
       rw [hj] at hdvd
       exact (dvd_pow_self p hj0).trans hdvd
   have hSbarcard : Nat.card Sbar = Nat.card S := by
-    rw [hSbar, card_map_eq_of_injOn πJ S₀ hinj]
+    rw [hSbar, EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn πJ S₀ hinj]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSJ).toEquiv
   have hJT : Nat.card ↥J = Nat.card (↥J ⧸ Subgroup.center ↥J) * Nat.card (Subgroup.center ↥J) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   have hfact : (Nat.card ↥J).factorization p =
       (Nat.card (↥J ⧸ Subgroup.center ↥J)).factorization p := by
-    rw [hJT, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hJT, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hZ, add_zero]
   have hSbarcard' : Nat.card Sbar =
       p ^ (Nat.card (↥J ⧸ Subgroup.center ↥J)).factorization p := by
@@ -183,11 +165,11 @@ theorem fieldAut_moves_sylow
     exact hJ
   have hLR2 : LocalRankLeTwo p (↥J ⧸ Subgroup.center ↥J) := by
     intro R hR hRc U _ _ _
-    have := le_pRank_of_card' hp.one_lt R hR hRc
+    have := le_pRank_of_elementaryAbelian hp.one_lt R hR hRc
     omega
   have hLRA : LocalRankAut p (↥J ⧸ Subgroup.center ↥J) α := by
     intro _ _ R hR hRc _ U _ _ _ _
-    have := le_pRank_of_card' hp.one_lt R hR hRc
+    have := le_pRank_of_elementaryAbelian hp.one_lt R hR hRc
     omega
   obtain ⟨t, n, f₀, hf₀, hM, hX⟩ := fieldAutT_of_inducesFieldAut hp hZ hu hap hfa
   have hs1 : ¬ (p : ℤ) ∣ 1 := by

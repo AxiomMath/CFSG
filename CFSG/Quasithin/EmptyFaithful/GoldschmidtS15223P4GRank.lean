@@ -13,15 +13,6 @@ namespace S15223P4.G
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_one_of_isPGroup_two_of_pow_three {T : Subgroup G} (hT : IsPGroup 2 T) {u : G}
-    (hu : u ∈ T) (h3 : u ^ 3 = 1) : u = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨u, hu⟩
-  have hk' : u ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have := pow_gcd_eq_one.mpr ⟨h3, hk'⟩
-  rwa [hcop.gcd_eq_one, pow_one] at this
-
 theorem exists_invariant_sylow {E W : Subgroup G} (hE3 : IsPGroup 3 E)
     (hEW : E ≤ Subgroup.normalizer (W : Set G)) :
     ∃ T : Subgroup G, T ≤ W ∧ (∃ T' : Sylow 3 ↥W, T = (T' : Subgroup ↥W).map W.subtype) ∧
@@ -139,7 +130,7 @@ theorem exists_mem_inf_of_rank {I W E : Subgroup G} (hrank : CFSG.Open.pRank 3 I
       intro x hx y hy
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (Commute.zpow_right (show Commute x v from hvE x hx) m).eq
-    have hsum := pRank_add_le_pRank_sup Nat.prime_three hc hBE
+    have hsum := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hc hBE
     have h2 : 2 ≤ CFSG.Open.pRank 3 E := CFSG.SectionRank.le_pRank (by norm_num) le_rfl hE hE9
     have hBel : IsElemAbelian 3 B :=
       isElemAbelian_zpowers_of_pow_eq_one (hv3 ▸ pow_orderOf_eq_one v)

@@ -95,3 +95,42 @@ theorem coefficientBlock_section_mask_mem {G : Type*} [Group G] [Fintype G]
     domain hsections function hfunction
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.Semidihedral.Principal.DefectFourOdd
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+
+public theorem odd_primeSectionUnion {G : Type*} [Group G] :
+    primeSectionUnion 2 {x : G | Odd (orderOf x)} := by
+  have hkey : ∀ (u v : G) (e : ℕ), orderOf u ∣ 2 ^ e → Nat.Coprime 2 (orderOf v) →
+      Commute u v → (u * v ∈ {x : G | Odd (orderOf x)} ↔ u = 1) := by
+    intro u v e hu hv huv
+    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hu
+    have hcop : Nat.Coprime (orderOf u) (orderOf v) := by
+      rw [hj]
+      exact Nat.Coprime.pow_left j hv
+    simp only [Set.mem_ofPred_eq]
+    rw [huv.orderOf_mul_eq_mul_orderOf_of_coprime hcop, Nat.odd_mul]
+    constructor
+    · rintro ⟨hodd, -⟩
+      rw [hj] at hodd
+      have hj0 : j = 0 := by
+        by_contra hne
+        obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hne
+        rw [pow_succ] at hodd
+        exact (Nat.not_even_iff_odd.mpr hodd) (even_two.mul_left _)
+      rw [hj0, pow_zero] at hj
+      exact orderOf_eq_one_iff.mp hj
+    · rintro rfl
+      exact ⟨by rw [orderOf_one]; exact odd_one, Nat.coprime_two_left.mp hv⟩
+  intro u₁ u₂ v₁ v₂ e₁ e₂ hu₁ hu₂ hv₁ hv₂ hc₁ hc₂ hconj
+  rw [hkey u₁ v₁ e₁ hu₁ hv₁ hc₁, hkey u₂ v₂ e₂ hu₂ hv₂ hc₂]
+  constructor
+  · rintro rfl
+    exact isConj_one_right.mp hconj
+  · rintro rfl
+    exact isConj_one_left.mp hconj
+
+end CFSG.Semidihedral.Principal.DefectFourOdd

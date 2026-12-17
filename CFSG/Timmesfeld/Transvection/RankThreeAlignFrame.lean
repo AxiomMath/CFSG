@@ -7,7 +7,7 @@ public section
 
 namespace CFSG.Timmesfeld.Transvection
 
-open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.NaturalModule RankThree
+open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.NaturalModule _root_.CFSG.Timmesfeld.Transvection.RankThree
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {Δ : Set (Subgroup G)} {r : ℕ} {P Q : Fin r → Subgroup G}

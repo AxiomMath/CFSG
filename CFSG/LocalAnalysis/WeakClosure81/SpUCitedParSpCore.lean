@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.WeakClosure81.SpUCitedParSpStd
 public import CFSG.LocalAnalysis.WeakClosure81.SpUCitedParMulEquiv
 import CFSG.LocalAnalysis.WeakClosure81.SpUFixFactSpRootEq
 import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKSymplectic
 
 public section
 
@@ -14,37 +18,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open scoped Pointwise
-
-private theorem spUCited_rank_sub_one_conj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type}
-    [Field F] {H : Subgroup (GL ι F)} (g h : ↥H) :
-    Matrix.rank (((↑(h * g * h⁻¹) : GL ι F) : Matrix ι ι F) - 1) =
-      Matrix.rank (((g : GL ι F) : Matrix ι ι F) - 1) := by
-  set A : Matrix ι ι F := ((h : GL ι F) : Matrix ι ι F) with hA
-  set B : Matrix ι ι F := ((g : GL ι F) : Matrix ι ι F) with hB
-  have hcoe : ((↑(h * g * h⁻¹) : GL ι F) : Matrix ι ι F) = A * B * A⁻¹ := by
-    rw [hA, hB, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
-      Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_mul,
-      Matrix.GeneralLinearGroup.coe_inv]
-  have hAC : A * A⁻¹ = 1 := by
-    rw [hA, ← Matrix.GeneralLinearGroup.coe_inv, ← Matrix.GeneralLinearGroup.coe_mul,
-      mul_inv_cancel, Matrix.GeneralLinearGroup.coe_one]
-  have hdetA : IsUnit A.det := by
-    rw [hA, ← Matrix.GeneralLinearGroup.val_det_apply]
-    exact (Matrix.GeneralLinearGroup.det (h : GL ι F)).isUnit
-  have hdetC : IsUnit A⁻¹.det := by
-    rw [hA, ← Matrix.GeneralLinearGroup.coe_inv, ← Matrix.GeneralLinearGroup.val_det_apply]
-    exact (Matrix.GeneralLinearGroup.det ((h⁻¹ : ↥H) : GL ι F)).isUnit
-  have hsub : A * B * A⁻¹ - 1 = A * (B - 1) * A⁻¹ := by
-    rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, hAC]
-  rw [hcoe, hsub, Matrix.rank_mul_eq_left_of_isUnit_det A⁻¹ (A * (B - 1)) hdetC,
-    Matrix.rank_mul_eq_right_of_isUnit_det A (B - 1) hdetA]
-
-private theorem spUCited_spEnd_injective_core {k : ℕ} {F : Type} [Field F]
-    (g : ↥(StatedSp k F)) : Function.Injective (spEnd g) := by
-  intro x y h
-  have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    one_apply_eq_self, one_apply_eq_self] at h1
 
 private theorem spUCited_flag_one_eq_core {r : ℕ} {K : Type} [Field K] (hr : 2 ≤ r) :
     flag r K 1 = Submodule.span K
@@ -65,25 +38,13 @@ private theorem spUCited_flag_one_eq_core {r : ℕ} {K : Type} [Field K] (hr : 2
       exact ⟨⟨0, by omega⟩, by simp, rfl⟩
   rw [flag, ite_eq_left (by omega), isoFlag, hset]
 
-private theorem spUCited_pointwise_conj {G : Type} [Group G] (S : Subgroup G) (g : G) :
-    MulAut.conj g • S = S.map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
-
-theorem spUCited_isSymplecticTransvectionIn_conj {k : ℕ} {F : Type} [Field F]
-    {g : ↥(StatedSp k F)} (hg : IsSymplecticTransvectionIn k g) (h : ↥(StatedSp k F)) :
-    IsSymplecticTransvectionIn k (h * g * h⁻¹) := by
-  unfold IsSymplecticTransvectionIn at hg ⊢
-  rw [spUCited_rank_sub_one_conj (H := StatedSp k F) g h]
-  exact hg
-
 theorem spUCited_exists_rootParabolic_statedSp {k : ℕ} {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hk : 2 ≤ k) (R : Subgroup ↥(StatedSp k F))
     (hR : Nat.card R = 2 ^ n) (hRt : ∀ x ∈ R, x ≠ 1 → IsSymplecticTransvectionIn k x)
     {Sy : Subgroup ↥(StatedSp k F)} (hSy : ∃ P : Sylow 2 ↥(StatedSp k F), (P : Subgroup _) = Sy)
     (hRSy : R ≤ Sy) (hSyR : Sy ≤ Subgroup.normalizer (R : Set ↥(StatedSp k F))) :
     ∃ X₂ Pα : Subgroup ↥(StatedSp k F), RootParabolic R Sy X₂ Pα 1 := by
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (Sylow 2 ↥(StatedSp k F)) :=
     Finite.of_injective
@@ -111,7 +72,7 @@ theorem spUCited_exists_rootParabolic_statedSp {k : ℕ} {F : Type} [Field F] [F
     change IsSymplecticTransvectionIn k (φ y)
     rw [show (φ : ↥(StatedSp k F) → ↥(StatedSp k F)) y = g * y * g⁻¹ from
       MulAut.conj_apply g y]
-    exact spUCited_isSymplecticTransvectionIn_conj (hRt y hy hy1) g
+    exact isSymplecticTransvectionIn_conj (hRt y hy hy1) g
   have hR'U : R.map φ.toMonoidHom ≤ unipotent k F := by
     rw [← hφSy]
     exact Subgroup.map_mono hRSy
@@ -132,7 +93,7 @@ theorem spUCited_exists_rootParabolic_statedSp {k : ℕ} {F : Type} [Field F] [F
       exact hmap
     have hspne : spEnd u a ≠ 0 := by
       intro h0
-      exact ha (spUCited_spEnd_injective_core u (by rw [h0, map_zero]))
+      exact ha (spUCited_spEnd_injective u (by rw [h0, map_zero]))
     obtain ⟨c, hc⟩ :=
       exists_smul_of_spUFixRootSp_eq (k := k) (F := F) (v := a) (w := spEnd u a)
         ha hspne hroot.symm

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,32 +11,6 @@ open CFSG.Open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem zpow_mem_pair {z : G} (hzz : z * z = 1) (i : ℤ) : z ^ i = 1 ∨ z ^ i = z := by
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' i
-  · left
-    rw [zpow_mul, zpow_two, hzz, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hzz, one_zpow, one_mul, zpow_one]
-
-theorem card_ge_of_lt {A₁ A₂ : Subgroup G} (h : A₁ < A₂) : 2 * Nat.card A₁ ≤ Nat.card A₂ := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le h.le
-  have hpos : 0 < Nat.card A₁ := Nat.card_pos
-  by_contra hlt
-  push Not at hlt
-  have hm1 : m < 2 := by
-    by_contra hm2
-    push Not at hm2
-    have : Nat.card A₁ * 2 ≤ Nat.card A₁ * m := Nat.mul_le_mul_left _ hm2
-    omega
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card A₂ := Nat.card_pos
-    omega
-  have hm' : m = 1 := by omega
-  rw [hm', mul_one] at hm
-  exact h.ne (Subgroup.eq_of_le_of_card_ge h.le hm.le)
 
 omit [Finite G] in
 theorem exists_pow_sq_mem {T : Subgroup G} (hT : IsPGroup 2 T) {z x : G} (hx : x ∈ T)
@@ -67,21 +42,6 @@ theorem exists_pow_sq_mem {T : Subgroup G} (hT : IsPGroup 2 T) {z x : G} (hx : x
     rw [this]
     exact hspec
 
-theorem eq_bot_of_commutator_eq_self {K S : Subgroup G} (hK : IsPGroup 2 K) (hSK : S ≤ K)
-    (h : ⁅S, K⁆ = S) : S = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent K := hK.isNilpotent
-  obtain ⟨n, hn⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries K).1 hnil
-  have hle : ∀ m : ℕ, S ≤ K.lowerCentralSeries m := by
-    intro m
-    induction m with
-    | zero => exact hSK
-    | succ m ih =>
-      rw [Subgroup.lowerCentralSeries_succ]
-      calc S = ⁅S, K⁆ := h.symm
-        _ ≤ ⁅K.lowerCentralSeries m, K⁆ := Subgroup.commutator_mono ih le_rfl
-  exact le_bot_iff.1 (hn ▸ hle n)
-
 theorem le_of_normalizer_le {T S : Subgroup G} (hT : IsPGroup 2 T) (hST : S ≤ T)
     (h : ∀ t ∈ T, t ∈ normalizer (S : Set G) → t ∈ S) : T ≤ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -93,9 +53,9 @@ theorem le_of_normalizer_le {T S : Subgroup G} (hT : IsPGroup 2 T) (hST : S ≤ 
     have : (⟨t, ht⟩ : T) ∈ S.subgroupOf T := htop ▸ mem_top _
     exact this
   have hnc := Group.normalizerCondition_of_isNilpotent (G := T) (S.subgroupOf T) hlt
-  obtain ⟨x, hxN, hxS⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨x, hxN, hxS⟩ := exists_mem_notMem_of_lt hnc
   have hxn : (x : G) ∈ normalizer (S : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro s hs
     have hs' : (⟨s, hST hs⟩ : T) ∈ S.subgroupOf T := hs
     have := (mem_normalizer_iff.1 hxN ⟨s, hST hs⟩).1 hs'

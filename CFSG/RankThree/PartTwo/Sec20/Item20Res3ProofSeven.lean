@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec18.SimsItem186HStatement
 import CFSG.RankThree.PartTwo.Sec18.Item182
 import CFSG.RankThree.PartTwo.Sec20.OneBasics
 public import CFSG.RankThree.PartTwo.Sec20.Alt20
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem pCoreOf_kTwenty_le_N_core {A M L N : Subgroup G} {c : G} {T : Subgroup G
   have hMK : M ≤ Subgroup.normalizer (kTwenty M c : Set G) := le_normalizer_normalClosureIn M c
   have hTM : T ≤ M := hT.sylow.le
   have hQT : CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) ≤ T :=
-    pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
+    CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
   refine (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 (kTwenty M c)).trans le_sup_left) ?_
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (kTwenty M c))).trans (hQT.trans hTN)

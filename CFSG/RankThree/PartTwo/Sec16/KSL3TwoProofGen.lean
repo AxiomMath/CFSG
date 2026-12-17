@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofIrr
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -181,22 +184,6 @@ section Frame
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
-theorem cyc_mul_diagonal_mul_inv (a b c : K) :
-    ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] *
-      ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![c, a, b] := by
-  rw [coe_cycThree, coe_cycThree_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal]
-
-theorem cyc_inv_mul_diagonal_mul (a b c : K) :
-    ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] *
-      ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![b, c, a] := by
-  rw [coe_cycThree, coe_cycThree_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal]
-
 theorem exists_cyc_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {y₁ y₂ : GL (Fin 3) K} (h1 : Type123 π (p ^ f) K y₁ 1) (hy₂ : y₂ ∈ slPi π 3 (p ^ f) K)
     {ζ : Kˣ} (hζ1 : ζ ≠ 1)
@@ -214,7 +201,7 @@ theorem exists_cyc_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     rwa [Units.val_pow_eq_pow_val, Units.val_one] at h
   have hζ1' : (ζ : K) ≠ 1 := fun h => hζ1 (Units.ext h)
   refine ⟨τ, hτ, hτ1, z₁, hz₁s, ?_⟩
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hζ3 with h | h | h
+  rcases Sec4.cube_root_cases hτ hτ1 hζ3 with h | h | h
   · exact absurd h hζ1'
   · obtain ⟨g, -, hgc, hgd⟩ := exists_heis_normal_form hK hq hτ hτ1 hy₂ hg₁ hz₁s hD h hζ
     exact ⟨g, hgd, Or.inl hgc⟩
@@ -238,7 +225,7 @@ theorem comap_invariant {W : Submodule K (Fin 3 → K)} (g : GL (Fin 3) K)
       (((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * A * (g : Matrix (Fin 3) (Fin 3) K)) *ᵥ
         v ∈ W.comap (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K)) := by
   intro v hv
-  rw [Submodule.mem_comap, Matrix.toLin'_apply] at hv ⊢
+  rw [Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
   have h1 : ((g : Matrix (Fin 3) (Fin 3) K) *
       (((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * A * (g : Matrix (Fin 3) (Fin 3) K))) =
         A * (g : Matrix (Fin 3) (Fin 3) K) := by
@@ -256,11 +243,11 @@ theorem invariant_of_comap {W : Submodule K (Fin 3 → K)} (g : GL (Fin 3) K)
   intro v hv
   have h1 : ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v ∈
       W.comap (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K)) := by
-    rw [Submodule.mem_comap, Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Units.val_mul,
+    rw [Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Units.val_mul,
       mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
     exact hv
   have h2 := hB _ h1
-  rw [Submodule.mem_comap, Matrix.toLin'_apply] at h2
+  rw [Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h2
   have h3 : ((g : Matrix (Fin 3) (Fin 3) K) * B *
       ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) *ᵥ v =
       (g : Matrix (Fin 3) (Fin 3) K) *ᵥ (B *ᵥ
@@ -492,7 +479,7 @@ theorem eq_bot_or_eq_top_of_inv_commute (hK : PiField π p f K) (hq : ModThree �
       have h2 := hC0 _ (hC0 v hv)
       rw [Matrix.mulVec_mulVec, ← Units.val_mul] at h2
       have hc3 : (cycThree⁻¹ : GL (Fin 3) K) * cycThree⁻¹ = cycThree := by
-        have h := cycThree_pow_three (K := K)
+        have h := RonanItem137PGL.cycThree_cube (K := K)
         calc (cycThree⁻¹ : GL (Fin 3) K) * cycThree⁻¹ =
             cycThree⁻¹ * cycThree⁻¹ * cycThree ^ 3 := by rw [h, mul_one]
           _ = cycThree := by group
@@ -502,7 +489,7 @@ theorem eq_bot_or_eq_top_of_inv_commute (hK : PiField π p f K) (hq : ModThree �
     rw [eq_bot_iff]
     intro w hw
     have h1 : ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ W₀ := by
-      rw [hW₀, Submodule.mem_comap, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hPQ,
+      rw [hW₀, Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hPQ,
         Matrix.one_mulVec]
       exact hw
     rw [h, Submodule.mem_bot] at h1
@@ -516,7 +503,7 @@ theorem eq_bot_or_eq_top_of_inv_commute (hK : PiField π p f K) (hq : ModThree �
     have h1 : ((g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ u ∈ W₀ := by
       rw [h]
       exact Submodule.mem_top
-    rw [hW₀, Submodule.mem_comap, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hPQ,
+    rw [hW₀, Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hPQ,
       Matrix.one_mulVec] at h1
     exact h1
 
@@ -655,7 +642,7 @@ theorem three_dvd_card_sup_model (hI : KSL3TwoIrrThree) (hK : PiField π 2 f K)
   have hû₁m : (û : Matrix (Fin 3) (Fin 3) K) * y₁ = y₁ * û := by
     rw [← Units.val_mul, ← Units.val_mul, hû₁]
   have hûns : û ∉ StatedScalars (Fin 3) K := fun h =>
-    hub1 (by rw [← hûmk]; exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr h)
+    hub1 (by rw [← hûmk]; exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr h)
   obtain ⟨vb, hvbV, hvb1⟩ : ∃ vb ∈ V, vb ≠ 1 := by
     obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hV1
     exact ⟨x, hx, fun h => hx1 (Subtype.ext h)⟩
@@ -665,12 +652,12 @@ theorem three_dvd_card_sup_model (hI : KSL3TwoIrrThree) (hK : PiField π 2 f K)
   have hvh₂m : (vh : Matrix (Fin 3) (Fin 3) K) * y₂ = y₂ * vh := by
     rw [← Units.val_mul, ← Units.val_mul, hvh₂]
   have hvhns : vh ∉ StatedScalars (Fin 3) K := fun h =>
-    hvb1 (by rw [← hvhmk]; exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr h)
+    hvb1 (by rw [← hvhmk]; exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr h)
   by_contra h3
   set J := U ⊔ V with hJ
   have hJS : J ≤ projImage (slPi π 3 (2 ^ f) K) := sup_le hUS hVS
   set Y := J.subgroupOf (projImage (slPi π 3 (2 ^ f) K)) with hY
-  have hYc : Nat.card Y = Nat.card J := Proof1617.card_subgroupOf_of_le hJS
+  have hYc : Nat.card Y = Nat.card J := natCard_subgroupOf hJS
   obtain ⟨Ĵ, -, e, he⟩ := exists_lift_model hK hq Y (by rw [hYc]; exact h3)
   have hĴc : Nat.card Ĵ = Nat.card J := by rw [Nat.card_congr e.toEquiv, hYc]
   have hlift : ∀ x ∈ J, ∃ a : Ĵ, ProjGenLinGroup.mk (a : GL (Fin 3) K) = x := by
@@ -684,7 +671,7 @@ theorem three_dvd_card_sup_model (hI : KSL3TwoIrrThree) (hK : PiField π 2 f K)
     intro W hW s hs v hv
     obtain ⟨a, ha⟩ := hlift _ hs
     have hsa : s * (a : GL (Fin 3) K)⁻¹ ∈ StatedScalars (Fin 3) K := by
-      rw [← KFacts.mk_eq_one_iff_mem_statedScalars', map_mul, map_inv, ha, mul_inv_cancel]
+      rw [← Sec4.mk_eq_one_iff_mem_statedScalars, map_mul, map_inv, ha, mul_inv_cancel]
     obtain ⟨c, hc⟩ := hsa
     have hs' : (s : Matrix (Fin 3) (Fin 3) K) =
         (c : K) • ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
@@ -738,7 +725,7 @@ open ProofKSL3Two ProofHess in
 theorem kS1620Gen_of (hI : KSL3TwoIrrThree) : KS1620Gen := by
   intro X _ _ n hn hn3 hX D hD hD9 b hbD hb1 r hr hr3 U V hUr hVr hU1 hV1 hUb hVb hDU hDV w hwD
     hwb
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model hn hX
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hX
   have h9K := not_nine_dvd_card_sub_one hK (not_two_pow_mod_nine hn3)
   set ψ : X →* ProjGenLinGroup (Fin 3) K :=
     (projImage (slPi π 3 (2 ^ n) K)).subtype.comp φ.toMonoidHom with hψ

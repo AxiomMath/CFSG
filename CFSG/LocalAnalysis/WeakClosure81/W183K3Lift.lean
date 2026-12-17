@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183Abs4
 import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6SigOdd
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitOddQuotient
 import CFSG.RankThree.PartTwo.Sec15.ONanKS1424CoreLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,7 +23,7 @@ private theorem w183K3Lift_ker_odd (hN : Odd (Nat.card ↥N)) :
 
 theorem card_map_mk_of_isPGroup (hN : Odd (Nat.card ↥N)) {A : Subgroup Y} (hA : IsPGroup 2 A) :
     Nat.card ↥(A.map (QuotientGroup.mk' N)) = Nat.card ↥A :=
-  CFSG.OddStandard.Solomon75.Sec6SigOdd.card_map_of_inf_ker
+  card_map_of_inf_ker
     (CFSG.OddStandard.Solomon75.Sec6SigOdd.inf_ker_eq_bot (w183K3Lift_ker_odd hN) hA)
 
 theorem exists_isPGroup_map_mk_eq (_hN : Odd (Nat.card ↥N)) {R : Subgroup (Y ⧸ N)}

@@ -69,7 +69,7 @@ theorem isHallTwoPrimeOf_conjSubgroup {D K : Subgroup G} (h : IsHallTwoPrimeOf D
     IsHallTwoPrimeOf (conjSubgroup D g) (conjSubgroup K g) := by
   obtain ⟨hDK, hodd, k, hk⟩ := h
   refine ⟨conjSubgroup_mono_left g hDK, ?_, k, ?_⟩
-  · rw [E3.card_conjSubgroup]; exact hodd
+  · rw [S153E.card_conjSubgroup153]; exact hodd
   · rw [E3.relIndex_conjSubgroup]; exact hk
 
 

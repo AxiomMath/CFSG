@@ -132,20 +132,6 @@ theorem oResidual_normal (p : ℕ) (Y : Type*) [Group Y] : (oResidual p Y).Norma
     rw [this]
     exact Subgroup.inv_mem _ iha
 
-theorem oResidual_le_of_isPGroup_quotient {Y : Type*} [Group Y] {N : Subgroup Y} [N.Normal]
-    (h : IsPGroup 2 (Y ⧸ N)) : oResidual 2 Y ≤ N := by
-  refine (Subgroup.closure_le N).mpr ?_
-  intro y hy
-  have hy' : Nat.Coprime (orderOf y) 2 := hy
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf).mp h (QuotientGroup.mk y)
-  have hd : orderOf (QuotientGroup.mk y : Y ⧸ N) ∣ orderOf y :=
-    orderOf_map_dvd (QuotientGroup.mk' N) y
-  rw [hk] at hd
-  have hcop : Nat.Coprime (2 ^ k) (orderOf y) := (Nat.Coprime.pow_left k (hy'.symm))
-  have h1 : 2 ^ k = 1 := Nat.Coprime.eq_one_of_dvd hcop hd
-  have hone : orderOf (QuotientGroup.mk y : Y ⧸ N) = 1 := by rw [hk, h1]
-  exact (QuotientGroup.eq_one_iff y).mp (orderOf_eq_one_iff.mp hone)
-
 theorem oPrimeResidual_normal (p : ℕ) (Y : Type*) [Group Y] : (oPrimeResidual p Y).Normal := by
   constructor
   intro n hn g

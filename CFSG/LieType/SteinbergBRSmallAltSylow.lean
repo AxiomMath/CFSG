@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,15 +35,6 @@ theorem card_finSubgroup {m : ℕ} (f : Fin 8 → Perm (Fin m)) (hmul : ∀ i j,
     (fun i => ⟨⟨f i, hsign i⟩, i, rfl⟩) ⟨fun i j h => hinj (congrArg (fun x => x.1.1) h),
       fun ⟨_, i, hi⟩ => ⟨i, Subtype.ext (Subtype.ext hi)⟩⟩
   rw [← Nat.card_congr e, Nat.card_fin]
-
-theorem card_alternating {m : ℕ} (hm : 2 ≤ m) :
-    2 * Nat.card (alternatingGroup (Fin m)) = m.factorial := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]
-
-theorem isPGroup_of_pow_four {G : Type*} [Group G] {H : Subgroup G}
-    (h : ∀ x ∈ H, x ^ 4 = 1) : IsPGroup 2 H :=
-  fun x => ⟨2, Subtype.ext (h x.1 x.2)⟩
 
 theorem normalizer_eq_of_isPGroup {G : Type*} [Group G] (P : Sylow 2 G)
     (h : IsPGroup 2 (normalizer ((P : Subgroup G) : Set G))) :
@@ -88,7 +81,7 @@ theorem exists_selfNormalizing_six :
   have hcard : Nat.card P = 8 := card_finSubgroup _ _ _ _ a6P_injective
     fun i => (mem_alternatingGroup).2 (a6P_sign i)
   have hA : Nat.card (alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by
-    have := card_alternating (m := 6) (by norm_num)
+    have := card_alt_two_mul_factorial (m := 6) (by norm_num)
     rw [show Nat.factorial 6 = 720 by decide] at this
     omega
   let S : Sylow 2 (alternatingGroup (Fin 6)) := Sylow.ofCard P (by
@@ -178,7 +171,7 @@ theorem exists_selfNormalizing_seven :
   have hcard : Nat.card P = 8 := card_finSubgroup _ _ _ _ a7P_injective
     fun i => (mem_alternatingGroup).2 (a7P_sign i)
   have hA : Nat.card (alternatingGroup (Fin 7)) = 2 ^ 3 * 315 := by
-    have := card_alternating (m := 7) (by norm_num)
+    have := card_alt_two_mul_factorial (m := 7) (by norm_num)
     rw [show Nat.factorial 7 = 5040 by decide] at this
     omega
   let S : Sylow 2 (alternatingGroup (Fin 7)) := Sylow.ofCard P (by
@@ -221,3 +214,26 @@ theorem isPGroup_outer_seven : IsPGroup 2 (Outer (alternatingGroup (Fin 7))) := 
   · exact IsPGroup.of_card (n := 1) (by rw [h2, pow_one])
 
 end CFSG.LieType.SteinbergBR.SmallAlt
+
+end
+
+namespace CFSG.Quasithin.H13
+
+public theorem exists_eq_conj_alt_six_ch615 (α : MulAut ↥(alternatingGroup (Fin 6)))
+    (hα : Odd (orderOf α)) : ∃ g, α = MulAut.conj g := by
+  have hP := CFSG.LieType.SteinbergBR.SmallAlt.isPGroup_outer_six
+  have hinn : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner
+      ↥(alternatingGroup (Fin 6)) := by
+    obtain ⟨k, hk⟩ := hP (QuotientGroup.mk'
+      (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(alternatingGroup (Fin 6))) α)
+    have hdvd := orderOf_map_dvd (QuotientGroup.mk'
+      (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(alternatingGroup (Fin 6)))) α
+    have h1 := Nat.Coprime.eq_one_of_dvd
+      (Nat.Coprime.pow_right k (hα.of_dvd_nat hdvd).coprime_two_right)
+      (orderOf_dvd_of_pow_eq_one hk)
+    rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
+    exact h1
+  obtain ⟨g, hg⟩ := hinn
+  exact ⟨g, hg.symm⟩
+
+end CFSG.Quasithin.H13

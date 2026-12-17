@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.DihedralAux
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -26,11 +27,6 @@ theorem torus_data (hodd : Odd (Nat.card F)) (δ : ℤ) (hδ : δ = 1 ∨ δ = -
   · obtain ⟨U, s, w, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ :=
       pgl2_nonsplit_torus_centralizer_data F hodd
     exact ⟨U, s, w, h1, by omega, h3, h4, h5, h6, h7, h8, h9, h10 hodd⟩
-
-theorem odd_of_isOddPrimePower {n : ℕ} (hF : IsOddPrimePower n) : Odd n := by
-  obtain ⟨p, f, -, hpodd, -, hq⟩ := hF
-  rw [hq]
-  exact hpodd.pow
 
 theorem pgl2_involution_centralizer_dihedral (hF : IsOddPrimePower (Nat.card F))
     (hq3 : 3 < Nat.card F) {ε : ℤ} (hε1 : ε = 1 ∨ ε = -1) (hε : (Nat.card F : ℤ) ≡ ε [ZMOD 4])
@@ -60,7 +56,7 @@ theorem pgl2_involution_centralizer_dihedral (hF : IsOddPrimePower (Nat.card F))
     have h4 : 4 ∣ Nat.card U := by omega
     have hsK : s ∈ K' := (DihedralAux.involution_mem_iff K' hidx U hUK hsU hs2 hs1).mpr h4
     have hsI : BenderSuzuki.PFAppendixIII.IsInvolution s := ⟨hs1, by rw [pow_two]; exact hs2⟩
-    obtain ⟨g, -, hg⟩ := pgl2_inner_involutions_conjugate hF hq3 (x := A) (y := s)
+    obtain ⟨g, -, hg⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hF hq3 (x := A) (y := s)
       (hcomm ▸ hAK) hAI (hcomm ▸ hsK) hsI
     obtain ⟨e1⟩ := DihedralAux.centralizer_equiv_of_conj hg
     obtain ⟨e2⟩ := CFSG.ABGDGroups.nonempty_mulEquiv_dihedral_of_reflected (T := U) hwU hw2 hinv

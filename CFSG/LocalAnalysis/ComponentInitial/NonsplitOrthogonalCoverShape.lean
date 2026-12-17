@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverComplement
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverPrimeCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,10 +27,6 @@ variable {r : ℕ}
 @[expose] def polarMat (w w' : (Fin r → ZMod 2) × (Fin r → ZMod 2)) :
     Matrix (Fin r) (Fin r) (ZMod 2) :=
   vecMulVec w.1 w'.2 + vecMulVec w'.2 w.1 + vecMulVec w.2 w'.1 + vecMulVec w'.1 w.2
-
-theorem zmod_two_mul_add_mul (a b : ZMod 2) : a * b + b * a = 0 := by
-  rw [mul_comm b a, ← two_mul]
-  exact mul_eq_zero_of_left (by decide) _
 
 theorem polarMat_mem (w w' : (Fin r → ZMod 2) × (Fin r → ZMod 2)) :
     polarMat w w' ∈ binaryAltMatrices r := by
@@ -78,15 +78,6 @@ theorem add_omegaMul_add_omegaMul (w : (Fin r → ZMod 2) × (Fin r → ZMod 2))
 end Polar
 
 section Generic
-
-theorem mem_commutator_of_mem_commutator {G : Type*} [Group G] {H : Subgroup G} {v : G}
-    (hv : v ∈ ⁅H, H⁆) : ∃ hvH : v ∈ H, (⟨v, hvH⟩ : H) ∈ commutator H := by
-  have heq : ⁅H, H⁆ = (commutator H).map H.subtype := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  rw [heq] at hv
-  obtain ⟨y, hy, rfl⟩ := hv
-  exact ⟨y.2, hy⟩
 
 theorem coe_mem_commutator {G : Type*} [Group G] {H : Subgroup G} {y : H}
     (hy : y ∈ commutator H) : (y : G) ∈ ⁅H, H⁆ := by
@@ -255,8 +246,8 @@ theorem mul_comm_of_mem_preV (hθ : Function.Surjective θ) (hsq : ∀ c, θ c =
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hta : t * a * t⁻¹ = ⁅t, a⁆ * a := by rw [commutatorElement_def]; group
     have htb : t * b * t⁻¹ = ⁅t, b⁆ * b := by rw [commutatorElement_def]; group
-    have h := LinearCover.conj_commutatorElement_eq t a b
-    rw [hta, htb, UnitaryOddCover.commutatorElement_central_mul (hcen a ha) (hcen b hb)] at h
+    have h := conj_commutatorElement_eq t a b
+    rw [hta, htb, ggCommutatorElement_center_mul (hcen a ha) (hcen b hb)] at h
     nth_rewrite 1 [← h]
     group
   have hTc : ∀ t' ∈ S.preV θ, t' * t = t * t' := fun t' ht' =>
@@ -274,15 +265,15 @@ theorem mul_comm_of_mem_preV (hθ : Function.Surjective θ) (hsq : ∀ c, θ c =
   have hinv : ∀ n ∈ S.preN θ, ⁅t, hh * n * hh⁻¹⁆ = ⁅t, n⁆ := by
     intro n hn
     have h1 : hh⁻¹ * t * hh = ⁅hh⁻¹, t⁆ * t := by rw [commutatorElement_def]; group
-    have h2 := LinearCover.conj_commutatorElement_eq hh (hh⁻¹ * t * hh) n
+    have h2 := conj_commutatorElement_eq hh (hh⁻¹ * t * hh) n
     rw [show hh * (hh⁻¹ * t * hh) * hh⁻¹ = t by group, h1,
       show ⁅⁅hh⁻¹, t⁆ * t, n⁆ = ⁅⁅hh⁻¹, t⁆ * t, 1 * n⁆ by rw [one_mul],
-      UnitaryOddCover.commutatorElement_central_mul htc (Subgroup.one_mem _),
-      UnitaryOddCover.conj_central (hcen n hn)] at h2
+      ggCommutatorElement_center_mul htc (Subgroup.one_mem _),
+      conj_central (hcen n hn)] at h2
     exact h2.symm
   have hmul : ∀ a ∈ S.preN θ, ∀ b ∈ S.preN θ, ⁅t, a * b⁆ = ⁅t, a⁆ * ⁅t, b⁆ := by
     intro a ha b hb
-    rw [LinearCover.commutatorElement_mul_right_eq, UnitaryOddCover.conj_central (hcen b hb)]
+    rw [commutatorElement_mul_right', conj_central (hcen b hb)]
   have hm1 := hconjM m hm
   have hm2 := hconjM _ hm1
   have hy : m * (hh * m * hh⁻¹) * (hh * (hh * m * hh⁻¹) * hh⁻¹) ∈ S.preV θ := by
@@ -375,12 +366,12 @@ theorem commutator_preN_spec (hr : 3 ≤ r) (hsq : ∀ c, θ c = 1 → c ^ 2 = 1
   obtain ⟨hel, -, hinf, -, -⟩ := binaryPolar_commutator_complement hr hCT hTZ πM hπMsurj hπT
     τM hτC act hactC hπact hτcomm
   refine ⟨eq_bot_iff.mpr fun x hx => ?_, fun v hv => ?_⟩
-  · obtain ⟨hxM, hxc⟩ := mem_commutator_of_mem_commutator hx.2
+  · obtain ⟨hxM, hxc⟩ := mem_commutator_of_mem hx.2
     have hxC : (⟨x, hxM⟩ : M) ∈ C' ⊓ commutator M :=
       ⟨Subgroup.mem_subgroupOf.mpr hx.1, hxc⟩
     rw [hinf, Subgroup.mem_bot] at hxC
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val hxC)
-  · obtain ⟨hvM, hvc⟩ := mem_commutator_of_mem_commutator hv
+  · obtain ⟨hvM, hvc⟩ := mem_commutator_of_mem hv
     exact congrArg Subtype.val (hel.2 _ hvc)
 
 include hC in
@@ -432,7 +423,7 @@ theorem mem_radComplement {hh : E} {hhh : θ hh = S.h} {y : E} :
       exact hy'
     exact coe_mem_commutator h
   · rintro ⟨hy, hn⟩
-    obtain ⟨hnM, hnc⟩ := mem_commutator_of_mem_commutator hn
+    obtain ⟨hnM, hnc⟩ := mem_commutator_of_mem hn
     refine ⟨⟨y, hy⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, MonoidHom.mem_ker]
     change Group.Abelianization.of _ * Group.Abelianization.of _ * Group.Abelianization.of _ = 1
@@ -444,7 +435,7 @@ include hθ hC in
 theorem eq_one_of_mem_radComplement (hr : 3 ≤ r) (hsq : ∀ c, θ c = 1 → c ^ 2 = 1) (hh : E)
     (hhh : θ hh = S.h) {c : E} (hc : c ∈ radComplement S θ hh hhh) (hc1 : θ c = 1) : c = 1 := by
   obtain ⟨-, hn⟩ := mem_radComplement.mp hc
-  have hconj : hh * c * hh⁻¹ = c := UnitaryOddCover.conj_central (hC hc1) hh
+  have hconj : hh * c * hh⁻¹ = c := conj_central (hC hc1) hh
   rw [hconj, hconj, show c * c * c = c ^ 2 * c by rw [sq], hsq c hc1, one_mul] at hn
   have hmem : c ∈ θ.ker ⊓ ⁅S.preN θ, S.preN θ⁆ := ⟨hc1, hn⟩
   rw [(commutator_preN_spec hθ hC hr hsq).1] at hmem
@@ -469,7 +460,7 @@ theorem exists_mem_radComplement (hsq : ∀ c, θ c = 1 → c ^ 2 = 1) (hh : E) 
   refine ⟨y * c, mem_radComplement.mpr ⟨mul_mem hy (preV_le_preN (ker_le_preV hc)), ?_⟩, ?_⟩
   · have hcc : ∀ z : E, hh * (z * c) * hh⁻¹ = hh * z * hh⁻¹ * c := fun z => by
       rw [show hh * (z * c) * hh⁻¹ = hh * z * hh⁻¹ * (hh * c * hh⁻¹) by group,
-        UnitaryOddCover.conj_central hcen]
+        conj_central hcen]
     rw [hcc, hcc, UnitaryOddCover.mul_central_three hcen, ← hvc, mul_assoc, ← pow_succ',
       show c ^ (3 + 1) = (c ^ 2) ^ 2 by rw [← pow_mul], hsq c hc, one_pow, mul_one]
     exact hv
@@ -546,7 +537,7 @@ theorem exists_lift_of_five_le [Finite E] (hr : 5 ≤ r) (h2 : IsPGroup 2 θ.ker
     S.ρ_injective.comp fun A B h => Subtype.ext (congrArg Units.val h)
   set R := ρ'.range with hR
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   have : Group.IsPerfect R := Group.IsPerfect.range _
   set F₀ := OrthogonalSplit.leviLift θ R with hF₀
   have : Group.IsPerfect F₀ := OrthogonalSplit.isPerfect_leviLift θ R hθ hC

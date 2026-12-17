@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusAmbient
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma51Cal
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma51Cover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_isPCompIn_above_of_comp {u s : X} {E : Subgroup X} (hu2 : u * u =
   have hED : E ≤ D := hEH.trans inf_le_right
   have huD : u ∈ D := Subgroup.mem_centralizer_singleton_iff.2 hus.symm
   set uD : ↥D := ⟨u, huD⟩ with huDdef
-  have hcen : centralizer ({uD} : Set ↥D) = Cu.subgroupOf D := centralizer_singleton_subgroup huD
+  have hcen : centralizer ({uD} : Set ↥D) = Cu.subgroupOf D := StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huD
   have hEC_D : E.subgroupOf D ≤ centralizer ({uD} : Set ↥D) := by
     rw [hcen]
     exact Subgroup.subgroupOf_mono D hECu

@@ -25,7 +25,7 @@ theorem td4_fixOddFree {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime
   · obtain ⟨ψ⟩ := equiv_modelUniv_d4 hp hp2 hf hm
     have hadm : StatedLieAdmissible .trialityD4 0 p f := ⟨Fact.out, hf, rfl⟩
     have hZ : center Y = ⊥ :=
-      center_eq_bot_of_mulEquiv_target ψ
+      center_bot_of_mulEquiv ψ
         (CFSG.ClassicalInvolution.RouteD.G2D4.center_modelUniv_g2d4_eq_bot hp2 (Or.inr rfl) 0 hf)
     have hO : InvOddCore Y :=
       invOddCore_of_equiv ψ (CFSG.ClassicalInvolution.Asc77.thm5IH_td4_oddCoreTrivial hp2 hadm)
@@ -53,7 +53,7 @@ theorem oddCoreCyclic_td4 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Pr
     obtain ⟨-, -, -, hcyc, -⟩ := odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
     exact hcyc
   have hmC : LieModel (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) .trialityD4 0 p f :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm
+    LieModel.of_mulEquiv e hm
   refine ⟨graphFixedRootGroup TwistTag.D4 M σ.toRingHom, inferInstance, inferInstance, e, ?_⟩
   exact oddCoreCyclic_of_outCyc_fix hcen (isCyclic_outer_of_hom Θ hΘker)
     fun α hα2 hα1 => td4_fixOddFree hp hp2 hf hmC α hα2 hα1

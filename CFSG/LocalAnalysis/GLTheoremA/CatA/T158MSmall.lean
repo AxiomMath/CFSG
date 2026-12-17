@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MAlt
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154AmbU
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416Chev2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Quot
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,7 +78,7 @@ theorem t158m_oddInner_u42 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   obtain ⟨hAut, hSc⟩ := CFSG.EvenSporadicStandard.M22Std.card_mulAut_of_lieModel_psu42 hmodel
   have hAutS : Nat.card (MulAut S) = 51840 := (Nat.card_congr (MulAut.congr e).toEquiv).trans hAut
   have hSS : Nat.card S = 25920 := (Nat.card_congr e.toEquiv).trans hSc
-  exact t158m_oddInner_of_card_two (chev_center_eq_bot_of_simple_nonabelian hna)
+  exact t158m_oddInner_of_card_two (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
     (by rw [hAutS, hSS])
 
 theorem t158m_chevAut_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {X L : Subgroup G} {y : G}
@@ -100,7 +102,7 @@ theorem t158m_false_of_L28 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
     (hlayer : GLAPLayer p (L ⊓ Subgroup.centralizer ({y} : Set G)) ≠ ⊥) : False := by
   have hyN := t158m_fgOn_normalizer hFG
   have hyp' : IsPGroup p (Subgroup.zpowers y) :=
-    isPGroup_of_isElemAbelian (t158m_elemAbelian_zpowers hyp)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThreeTheoremC.GL83P3U3RemarkAux.false_isElemAbelian_zpowers hyp)
   obtain ⟨M, hM⟩ := (CFSG.LocalAnalysis.GLTheoremA.S267.glaPLayer_ne_bot_iff p _).1 hlayer
   have : Finite (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group := Finite.of_equiv _ e.toEquiv
   have hα1 := t158m_chevAut_ne_one hp hL hchev hFG

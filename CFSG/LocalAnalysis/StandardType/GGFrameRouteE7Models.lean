@@ -145,10 +145,6 @@ theorem e7TwoSelfCentInput_of_frame
     exact hkE
   · exact congrArg Subtype.val (hE.1.is_comm.comm ⟨y, hy⟩ ⟨x, hx⟩)
 
-theorem e7TwoSelfCentInput :
-    E7TwoSelfCentInput :=
-  e7TwoSelfCentInput_of_frame
-
 @[expose] def GGPsiInput
     (m : ℕ) (t : StatedLieTag) : Prop :=
   ∀ (G : Type) [Group G] [Finite G], IsSimpleGroup G → IsEm m (⊤ : Subgroup G) →

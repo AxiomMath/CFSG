@@ -12,17 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t q tau lam rho u : G} {Z E X W R T : Subgroup G}
 
-private lemma fzbs3i_mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ y ∈ H, g * y * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    show g * y * g⁻¹ ∈ H
-    exact h y hy
-  · exact le_of_eq (Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
-      (MulAut.conj g).injective).symm
-
 theorem fzbs_card_P (hS : FzbsStr t q tau lam rho u Z E X W R T)
     (htP : t ∉ ⁅R, zpowers rho⁆) : Nat.card (⁅R, zpowers rho⁆ : Subgroup G) = 64 := by
   let P : Subgroup G := ⁅R, zpowers rho⁆
@@ -207,9 +196,9 @@ theorem fzbs_P_iso (hS : FzbsStr t q tau lam rho u Z E X W R T)
     have h' := isMulCommutative_iff.mp hcomm ⟨a, haP⟩ ⟨b, hbP⟩
     exact hne (congrArg Subtype.val h')
   have hrho_norm : rho ∈ Subgroup.normalizer (P : Set G) :=
-    fzbs3i_mem_normalizer_of_conj_mem (H := P) (g := rho) (fun y hy => fzbs_P_rho hS hy)
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (W := P) (g := rho) (fun y hy => fzbs_P_rho hS hy)
   have hlam_norm : lam ∈ Subgroup.normalizer (P : Set G) :=
-    fzbs3i_mem_normalizer_of_conj_mem (H := P) (g := lam) (fun y hy => fzbs_P_lam hS hy)
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (W := P) (g := lam) (fun y hy => fzbs_P_lam hS hy)
   have hfpf : P ⊓ centralizer ({rho} : Set G) = ⊥ := by
     apply le_antisymm
     · intro g hg

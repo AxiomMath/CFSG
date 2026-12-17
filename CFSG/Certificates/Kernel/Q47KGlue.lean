@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Q47KOSound
 import CFSG.Certificates.Kernel.Q47KRunSound
 import CFSG.Certificates.Kernel.FusYKSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -16,8 +19,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.HexaK
 open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.ComponentClassification.AS81.HeSylow
 open CFSG.ComponentClassification.AS81.Q47
 open CFSG.KLie.CT (anyN andB orB notB)
-
-theorem hsz64 : szOK 64 7 = true := by decide
 
 theorem all_bound {n w : Nat} {gs : List (Array Nat)} {G : Nat → Nat} (h : Bound n w gs G)
     {f : Array Nat → Bool} (hf : ∀ k < gs.length, f (unpack n w (G k)) = true) : gs.all f = true := by
@@ -67,11 +68,8 @@ theorem memTab_get (B : Array Nat) {x : Nat} (hx : x < 64) : (memTab B)[x]! = B.
   rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
 
 theorem unpack_lt {t x : Nat} (ht : PP 64 7 t) (hx : x < 64) : (unpack 64 7 t)[x]! < 64 := by
-  rw [unpack_getElem!, ite_eq_left hx]
+  rw [WordF.getElem!_unpack, ite_eq_left hx]
   exact ht.2.1 x hx
-
-theorem unpack_get64 {t x : Nat} (hx : x < 64) : (unpack 64 7 t)[x]! = pg 7 (mask 7) t x := by
-  rw [unpack_getElem!, ite_eq_left hx]
 
 abbrev Lt64 (A : Array Nat) : Prop := ∀ a ∈ A.toList, a < 64
 
@@ -79,19 +77,19 @@ theorem mapsInto_eq {t : Nat} {A : Array Nat} (B : Array Nat) (hA : Lt64 A) :
     mapsInto (unpack 64 7 t) A B = mapsK t A (maskOf B) := by
   unfold mapsInto mapsK
   refine HexaK.all_congr_mem fun a ha => ?_
-  rw [unpack_get64 (hA a ha), bit_maskOf, contains_eq]
+  rw [CertificateChecks.KernelLC.Q47.unpack_get47 (hA a ha), bit_maskOf, contains_eq]
 
 theorem mapsIntoM_eq {t : Nat} (ht : PP 64 7 t) {A : Array Nat} (B : Array Nat) (hA : Lt64 A) :
     mapsIntoM (unpack 64 7 t) A (memTab B) = mapsK t A (maskOf B) := by
   unfold mapsIntoM mapsK
   refine HexaK.all_congr_mem fun a ha => ?_
-  rw [memTab_get B (unpack_lt ht (hA a ha)), unpack_get64 (hA a ha), bit_maskOf, contains_eq]
+  rw [memTab_get B (unpack_lt ht (hA a ha)), CertificateChecks.KernelLC.Q47.unpack_get47 (hA a ha), bit_maskOf, contains_eq]
 
 theorem swapCheck_eq {t : Nat} (ht : PP 64 7 t) {W1 W2 : Array Nat} (h1 : Lt64 W1) (h2 : Lt64 W2) :
     swapCheckG W1 W2 (unpack 64 7 t) = swapK W1 W2 t := by
   unfold swapCheckG swapK
-  rw [mapsIntoM_eq ht _ h1, mapsIntoM_eq ht _ h2, mapsIntoM_eq ht _ h1, mapsIntoM_eq ht _ h2, orB_eq,
-    andB_eq, andB_eq]
+  rw [mapsIntoM_eq ht _ h1, mapsIntoM_eq ht _ h2, mapsIntoM_eq ht _ h1, mapsIntoM_eq ht _ h2, HeAutK.oB_eq,
+    CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and]
 
 theorem eight_lt {W : Array Nat} (h : eightCheck W = true) : Lt64 W := by
   unfold eightCheck at h
@@ -122,7 +120,7 @@ theorem addCheck_eq {t : Nat} : addCheck (unpack 64 7 t) = addK t := by
   have hu' := List.mem_range.1 hu
   have hv' := List.mem_range.1 hv
   have huv : u ^^^ v < 64 := Nat.xor_lt_two_pow (n := 6) hu' hv'
-  rw [unpack_get64 huv, unpack_get64 hu', unpack_get64 hv', beq_nat]
+  rw [CertificateChecks.KernelLC.Q47.unpack_get47 huv, CertificateChecks.KernelLC.Q47.unpack_get47 hu', CertificateChecks.KernelLC.Q47.unpack_get47 hv', beq_nat]
   rfl
 
 theorem isom_of {form : Array Nat} {t : Nat}
@@ -156,8 +154,8 @@ theorem transCheck_eq {LY : List Nat} {W : Array Nat} (hW : eightCheck W = true)
   have e : ∀ y ∈ LY, ((fun y : Array Nat => y[W[1]!]! == x) ∘ unpack 64 7) y =
       Nat.beq (pg 7 (mask 7) y W[1]!) x := fun y _ => by
     simp only [Function.comp_apply]
-    rw [unpack_get64 (get_lt64 hW (by decide)), beq_nat]
-  rw [orB_eq, beq_nat, List.any_map, HexaK.any_congr_mem e]
+    rw [CertificateChecks.KernelLC.Q47.unpack_get47 (get_lt64 hW (by decide)), beq_nat]
+  rw [HeAutK.oB_eq, beq_nat, List.any_map, KTabPack.any_congr_mem e]
 
 theorem evalWord_eq {GY : Nat → Nat} {yg : List (Array Nat)} {h : Nat} (bY : Bound 64 7 yg GY)
     (hyl : yg.length = 2) (pY : ∀ k < 2, PP 64 7 (GY k)) (ph : PP 64 7 h) :
@@ -173,7 +171,7 @@ theorem evalWord_eq {GY : Nat → Nat} {yg : List (Array Nat)} {h : Nat} (bY : B
     have hL : (yg ++ [unpack 64 7 h])[l - 1]! = unpack 64 7 (witL GY h (Nat.sub l 1)) ∧
         PP 64 7 (witL GY h (Nat.sub l 1)) := by
       unfold witL
-      rw [nIf_ite]
+      rw [nIf_eq]
       by_cases hl : l - 1 < 2
       · have hl' : Nat.blt (Nat.sub l 1) 2 = true := Nat.blt_eq.mpr hl
         rw [ite_eq_left hl', getElem!_pos _ _ (by simp; omega),
@@ -189,7 +187,7 @@ theorem evalWord_eq {GY : Nat → Nat} {yg : List (Array Nat)} {h : Nat} (bY : B
     have e2 : evalK (witL GY h) (l :: ws) =
         HexaK.mul 64 7 (witL GY h (Nat.sub l 1)) (evalK (witL GY h) ws) := by
       change strictN (evalK (witL GY h) ws) (fun acc => HexaK.mul 64 7 (witL GY h (Nat.sub l 1)) acc) = _
-      rw [strictN_eq']
+      rw [CFSG.KS.PF.strictN_eqP]
     rw [e1, e2, hL.1, e, compA_PP hL.2 p]
     exact ⟨rfl, hL.2.mul p⟩
 
@@ -201,7 +199,7 @@ theorem witCheck_of {GY : Nat → Nat} {yg : List (Array Nat)} {g u : Nat} {ws :
   have pY : ∀ k < 2, PP 64 7 (GY k) := fun k hk => PP_bound hsz64 bY (by omega)
   have ph : PP 64 7 (HexaK.mul 64 7 g u) := pg'.mul pu
   unfold witK at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   rw [compA_PP pg' pu]
   change witCheckG yg (unpack 64 7 (HexaK.mul 64 7 g u)) ws = true
   generalize HexaK.mul 64 7 g u = h' at h ph

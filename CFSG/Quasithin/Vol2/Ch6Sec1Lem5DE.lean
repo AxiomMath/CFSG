@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DD
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Quasithin.Background.C1GNC128
 
 public section
 
@@ -10,26 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem thompsonJ_le_baum_ch615 (R : Subgroup G) : thompsonJ R ≤ baum R :=
-  le_inf (B6.thompsonJ_le R) fun x hx => Subgroup.mem_centralizer_iff.mpr fun _ he =>
-    (Subgroup.mem_centralizer_iff.mp (mem_quasithinOmegaOneCenter_iff.mp he).2.1 x hx).symm
-
-theorem mem_normalizer_conjClosure_ch615 {A Y : Subgroup G} {b : G}
-    (hbA : b ∈ Subgroup.normalizer (A : Set G)) (hbY : b ∈ Subgroup.normalizer (Y : Set G)) :
-    b ∈ Subgroup.normalizer (conjClosure A Y : Set G) := by
-  apply mem_normalizer_of_conj_mem_ch6
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨y, hy, a, ha, rfl⟩ := hx
-    refine Subgroup.subset_closure ⟨b * y * b⁻¹, (Subgroup.mem_normalizer_iff.mp hbY y).mp hy,
-      b * a * b⁻¹, (Subgroup.mem_normalizer_iff.mp hbA a).mp ha, ?_⟩
-    group
-  | one => simp
-  | mul x y _ _ ihx ihy => simpa [mul_assoc] using (conjClosure A Y).mul_mem ihx ihy
-  | inv x _ ih => simpa [mul_assoc] using (conjClosure A Y).inv_mem ih
 
 omit [Finite G] in
 theorem borelL_le_normalizer_baumQ_ch615 {T L : Subgroup G} :
@@ -78,8 +60,8 @@ theorem borelL_le_normalizer_oTwoUpper_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T 
   have hS2 : IsPGroup 2 S := h.sylow.1.to_le hST
   have hJR : thompsonJ T ≤ R := c.thompsonJ_le_ch615
   have hJS : thompsonJ T ≤ S := by
-    rw [← B6.thompsonJ_eq_of_le hJR hRT]
-    exact thompsonJ_le_baum_ch615 R
+    rw [← GammaExtra.thompsonJ_eq_of_le hJR hRT]
+    exact C1GN.thompsonJ_le_baum R
   have hKH : K ≤ H := oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := le_normalizer_oTwoUpper H
   have hSK : S ≤ Subgroup.normalizer (K : Set G) := (hST.trans hTH).trans hHK
@@ -115,7 +97,7 @@ theorem borelL_le_normalizer_oTwoUpper_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T 
         mem_oTwoUpper_of_odd (Subgroup.mem_sup_left (Subgroup.subset_closure hx)) hx.2
   intro b hb
   have hbS : b ∈ Subgroup.normalizer (S : Set G) := borelL_le_normalizer_baumQ_ch615 hb
-  have h1 := mem_normalizer_conjClosure_ch615 hbS (hN hb)
+  have h1 := LocalAnalysis.WeakClosure81.mem_normalizer_conjClosure_of_mem_normalizer_A hbS (hN hb)
   rw [hcl] at h1
   rw [← hO]
   exact normalizer_le_normalizer_oTwoUpper _ h1

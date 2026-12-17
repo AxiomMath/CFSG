@@ -20,13 +20,6 @@ section Omega
 
 variable {G : Type*} [Group G]
 
-private theorem omega1_le (T : Subgroup G) : Omega1 T ≤ T :=
-  (Subgroup.closure_le T).mpr fun _ ht => ht.1
-
-private theorem mem_omega1 {T : Subgroup G} {t : G} (ht : t ∈ T) (ht2 : t ^ 2 = 1) :
-    t ∈ Omega1 T :=
-  Subgroup.mem_closure_of_mem ⟨ht, ht2⟩
-
 private theorem omega1_map {H : Type*} [Group H] {f : G →* H} (hf : Function.Injective f)
     (T : Subgroup G) : (Omega1 T).map f = Omega1 (T.map f) := by
   unfold Omega1
@@ -44,7 +37,7 @@ private theorem omega1_subgroupOf {K T : Subgroup G} (hT : T ≤ K) :
   apply Subgroup.map_injective K.subtype_injective
   rw [omega1_map K.subtype_injective, Subgroup.subgroupOf_map_subtype,
     Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hT,
-    inf_eq_left.mpr ((omega1_le T).trans hT)]
+    inf_eq_left.mpr ((models_omega1_le T).trans hT)]
 
 private theorem isMulCommutative_subgroupOf_iff {K H : Subgroup G} (hHK : H ≤ K) :
     IsMulCommutative (H.subgroupOf K) ↔ IsMulCommutative H := by
@@ -63,19 +56,6 @@ private theorem isMulCommutative_subgroupOf_iff {K H : Subgroup G} (hHK : H ≤ 
 end Omega
 
 section Simple
-
-private theorem goldschmidtSimpleType_congr {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L') : goldschmidtSimpleType L := by
-  unfold goldschmidtSimpleType at h ⊢
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, (Nat.card_congr e.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
 
 private theorem simple_facts (G : Type) [Group G] [Finite G] [IsSimpleGroup G]
     (hnab : ∃ a b : G, a * b ≠ b * a) :
@@ -123,7 +103,7 @@ theorem simpleConcl : S_simpleConcl := by
       (QuotientGroup.quotientBot.trans Subgroup.topEquiv)
   have htype : goldschmidtSimpleType ((⊤ : Subgroup G) ⧸ Subgroup.center (⊤ : Subgroup G)) ↔
       goldschmidtSimpleType G :=
-    ⟨goldschmidtSimpleType_congr e.symm, goldschmidtSimpleType_congr e⟩
+    ⟨ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e.symm, ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e⟩
   have hgen : CFSG.Open.pCore 2 G ⊔
       Subgroup.closure {t | t ∈ (S : Subgroup G) ⊓ goldschmidtLayer G ∧ t ^ 2 = 1} =
       Omega1 (S : Subgroup G) := by
@@ -172,13 +152,13 @@ theorem B3setup : S_B3setup := by
       rw [← Subgroup.subgroupOf_map_subtype, le_bot_iff.mp hle, Subgroup.map_bot]
     · exact h
   have hcard : Nat.card K < Nat.card G := by
-    obtain ⟨a, -, haK⟩ := IsConcreteLE.not_le_iff_exists.mp hAK
+    obtain ⟨a, -, haK⟩ := not_le_iff_exists_mem_notMem.mp hAK
     exact Finite.card_subtype_lt haK
   obtain ⟨htype, hAeq⟩ := (simpleConcl K hKnab T (A.subgroupOf K)).mp
     (hIH K hcard T (A.subgroupOf K) hA'T (isMulCommutative_subgroupOf hA.comm K) hA'cl hA'gen hOK)
   refine ⟨hA0, htype, ?_⟩
   rw [hT, omega1_subgroupOf inf_le_right, Subgroup.subgroupOf_inj,
-    inf_eq_left.mpr ((omega1_le ((S : Subgroup G) ⊓ K)).trans inf_le_right)] at hAeq
+    inf_eq_left.mpr ((models_omega1_le ((S : Subgroup G) ⊓ K)).trans inf_le_right)] at hAeq
   exact hAeq
 
 theorem N24_of (h11a : S_N11a) : S_N24 := by
@@ -190,14 +170,14 @@ theorem N24_of (h11a : S_N11a) : S_N24 := by
     rw [hT]
     exact (isMulCommutative_subgroupOf_iff inf_le_right).mpr hTab
   have hΩab : IsMulCommutative (Omega1 (T : Subgroup K)) :=
-    isMulCommutative_anti (omega1_le (T : Subgroup K))
+    isMulCommutative_anti (models_omega1_le (T : Subgroup K))
   have hel := (h11a K htype T hΩab).1 hTab'
   have hSKA : (S : Subgroup G) ⊓ K ≤ A := by
     intro t ht
     have ht2 : t ^ 2 = 1 := by
       have h := congrArg Subtype.val (hel ⟨t, ht.2⟩ ((hmemT _).mpr ht))
       simpa using h
-    have hΩ := mem_omega1 ht ht2
+    have hΩ := G310.mem_omega1 ht ht2
     rw [← hA0] at hΩ
     exact hΩ.1
   have hdec : ∀ g : G, ∃ k ∈ K, ∃ a ∈ A, k * a = g := fun g =>
@@ -273,8 +253,8 @@ theorem N25_of (h11a : S_N11a) : S_N25 := by
     apply le_antisymm
     · exact (Subgroup.closure_le _).mpr fun t ht => hD.omega_one t ht.1 ht.2
     · intro z hz
-      exact mem_omega1 (sylowCenter_le _ hz) (hD.sq_center z hz)
-  obtain ⟨a, haA, haK⟩ := IsConcreteLE.not_le_iff_exists.mp hAK
+      exact G310.mem_omega1 (sylowCenter_le _ hz) (hD.sq_center z hz)
+  obtain ⟨a, haA, haK⟩ := not_le_iff_exists_mem_notMem.mp hAK
   have hcomm : ∀ z ∈ sylowCenter ((S : Subgroup G) ⊓ K), a * z = z * a := by
     intro z hz
     rw [← hΩZ] at hz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FF10
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf2Dich
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem center_of_noTwin (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ u₁ u₂ 
   have hodd : Odd (Nat.card ↥(classicalInvolutionOddCore ↥H)) :=
     CFSG.ComponentClassification.OddCore.odd_card ↥H
   have hOq : TightOddFree (↥H ⧸ classicalInvolutionOddCore ↥H) :=
-    CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+    SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   have htHsq : tH * tH = 1 := Subtype.ext (Subtype.ext hbase.inv.sq)
   have hiso : ∀ g : ↥H ⧸ classicalInvolutionOddCore ↥H,
       (g * QuotientGroup.mk' (classicalInvolutionOddCore ↥H) tH * g⁻¹) *

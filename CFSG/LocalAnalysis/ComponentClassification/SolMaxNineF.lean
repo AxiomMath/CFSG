@@ -91,7 +91,7 @@ theorem IsPermAction.fixAlt_le_image_fiveClosure (hρ : IsPermAction θ ρ) [Fin
     {s z : X} (hsN : s ∈ normalizer (M : Set X)) (hs2 : IsPGroup 2 (zpowers s))
     (hzN : z ∈ normalizer (M : Set X)) (hz2 : z * z = 1) (hsz : s * z = z * s)
     (hzK : z ∈ UnbalancedLayer.coreActionKernel M)
-    (h5 : 5 ≤ r - (ρ ⟨s, hsN⟩).support.card) :
+    (h5 : 5 ≤ r - (ρ ⟨s, hsN⟩).supportFinset.card) :
     ∀ c ∈ fixAlt (ρ ⟨s, hsN⟩), (c : Perm (Fin r)) ∈
       ((fiveClosure M s z).subgroupOf (normalizer (M : Set X))).map ρ := by
   classical
@@ -101,7 +101,7 @@ theorem IsPermAction.fixAlt_le_image_fiveClosure (hρ : IsPermAction θ ρ) [Fin
   have hcom : ∀ c ∈ fixAlt σ, (c : Perm (Fin r)) * σ = σ * c := by
     intro c hc
     have hd : Perm.Disjoint (c : Perm (Fin r)) σ := by
-      rw [Perm.disjoint_iff_disjoint_support, Finset.disjoint_left]
+      rw [Perm.disjoint_iff_disjoint_supportFinset, Finset.disjoint_left]
       intro x hx hxσ
       exact (Finset.mem_compl.mp ((mem_fixAlt.mp hc) hx)) hxσ
     exact hd.commute.eq
@@ -125,8 +125,8 @@ theorem IsPermAction.fixAlt_le_image_fiveClosure (hρ : IsPermAction θ ρ) [Fin
     rfl
   have hcard : 5 ∣ Nat.card (fixAlt σ) := by
     rw [card_fixAlt (by omega)]
-    have h1 : 5 ∣ (r - σ.support.card).factorial := Nat.dvd_factorial (by norm_num) h5
-    have h2 : 2 ∣ (r - σ.support.card).factorial := Nat.dvd_factorial (by norm_num) (by omega)
+    have h1 : 5 ∣ (r - σ.supportFinset.card).factorial := Nat.dvd_factorial (by norm_num) h5
+    have h2 : 2 ∣ (r - σ.supportFinset.card).factorial := Nat.dvd_factorial (by norm_num) (by omega)
     obtain ⟨q, hq⟩ := h1
     omega
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩

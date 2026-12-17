@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_5_2R2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,25 +29,6 @@ theorem l2op_glapPrimeCore_eq_bot_of_mulEquiv {p : ℕ} {H H' : Type*} [Group H]
     (h _ ⟨hN.map _ e.surjective, ?_⟩)
   rwa [Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
 
-theorem l2op_mul_conj_mul_inv (f : MulAut K) (k : K) :
-    f * MulAut.conj k * f⁻¹ = MulAut.conj (f k) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem l2op_conj_injective (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx := congrArg (fun φ : MulAut K => φ x) hab
-    simp only [MulAut.conj_apply] at hx
-    calc x * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * b * b⁻¹ * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * b * b⁻¹ * a := by rw [hx]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
 theorem l2op_innerAut_inf_centralizer (hZ : Subgroup.center K = ⊥) (f : MulAut K) :
     innerAut K ⊓ Subgroup.centralizer ({f} : Set (MulAut K)) =
       (l2opFix f).map (MulAut.conj : K →* MulAut K) := by
@@ -55,12 +39,12 @@ theorem l2op_innerAut_inf_centralizer (hZ : Subgroup.center K = ⊥) (f : MulAut
     refine ⟨k, ?_, rfl⟩
     rw [mem_l2opFix]
     rw [Subgroup.mem_centralizer_singleton_iff] at hc
-    refine l2op_conj_injective hZ ?_
-    rw [← l2op_mul_conj_mul_inv, ← hc, mul_inv_cancel_right]
+    refine conj_injective_of_center_bot hZ ?_
+    rw [← Fischer.mul_conj_mul_inv, ← hc, mul_inv_cancel_right]
   · rintro ⟨k, hk, rfl⟩
     refine ⟨⟨k, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := l2op_mul_conj_mul_inv f k
+    have h := Fischer.mul_conj_mul_inv f k
     rw [mem_l2opFix.1 hk] at h
     calc MulAut.conj k * f = f * MulAut.conj k * f⁻¹ * f := by rw [h]
       _ = f * MulAut.conj k := by group
@@ -76,15 +60,15 @@ theorem l2op_isLocallyBalancedAbs_of_fix [Finite K] (hZ : Subgroup.center K = �
   · rw [l2op_innerAut_inf_centralizer hZ f, GLAPPrimeCoreOf,
       Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)]
     exact l2op_glapPrimeCore_eq_bot_of_mulEquiv
-      ((l2opFix f).equivMapOfInjective _ (l2op_conj_injective hZ)).symm hi
+      ((l2opFix f).equivMapOfInjective _ (conj_injective_of_center_bot hZ)).symm hi
   · intro y hy hcop
     refine hii y (fun x hx => ?_) hcop
     have hmem : MulAut.conj x ∈ innerAut K ⊓ Subgroup.centralizer ({f} : Set (MulAut K)) := by
       rw [l2op_innerAut_inf_centralizer hZ f]
       exact ⟨x, hx, rfl⟩
     have hcomm := (Subgroup.mem_centralizer_iff.1 hy) _ hmem
-    refine l2op_conj_injective hZ ?_
-    rw [← l2op_mul_conj_mul_inv, ← hcomm, mul_inv_cancel_right]
+    refine conj_injective_of_center_bot hZ ?_
+    rw [← Fischer.mul_conj_mul_inv, ← hcomm, mul_inv_cancel_right]
 
 theorem l2opFix_conj (c f : MulAut K) :
     l2opFix (c * f * c⁻¹) = (l2opFix f).map c.toMonoidHom := by

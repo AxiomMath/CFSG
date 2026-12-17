@@ -18,32 +18,6 @@ theorem orderThree_j4 :
   rw [CFSG.Sporadic.J4.card_J4]
   norm_num
 
-theorem center_J_eq_bot :
-    Subgroup.center J = ⊥ := by
-  have hF := j4Facts
-  have hM := hF.mat
-  have : IsSimpleGroup J := isSimpleGroup_J hF
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : J, a * b = b * a := fun a b => by
-      have hb : b ∈ Subgroup.center J := by
-        rw [h]
-        exact Subgroup.mem_top b
-      exact Subgroup.mem_center_iff.mp hb a
-    have hPn : P0.Normal := ⟨fun n hn g => by
-      have : g * n * g⁻¹ = n := by rw [hcomm g n]; group
-      rw [this]
-      exact hn⟩
-    have := hPn
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P0 with h0 | h0
-    · have := card_P0 hM hF
-      rw [h0, Subgroup.card_bot] at this
-      norm_num at this
-    · have := card_P0 hM hF
-      rw [h0, Subgroup.card_top, card_J hF] at this
-      norm_num at this
-
 theorem exists_inner_of_mem_T
     {A : Type} [Group A] [Finite A] {L P T : Subgroup A}
     [L.Normal] (hcfg : E9Config L P T) (Φ : ↥L ≃* ↥J) (hΦ : ∀ y : ↥L, Φ y ∈ P0 ↔ (y : A) ∈ T)
@@ -83,7 +57,7 @@ theorem exists_inner_of_mem_T
     rw [htm, map_one, MulAut.one_apply, MulEquiv.apply_symm_apply] at h1
     calc x * k ^ 2 ^ m = (k ^ 2 ^ m * x * (k ^ 2 ^ m)⁻¹) * k ^ 2 ^ m := by rw [← h1]
       _ = k ^ 2 ^ m * x := by group
-  rw [center_J_eq_bot, Subgroup.mem_bot] at hkm
+  rw [H13.KGT3J4.center_J_eq_bot, Subgroup.mem_bot] at hkm
   have hkN : k ∈ Subgroup.normalizer ((P0 : Subgroup J) : Set J) := by
     rw [Subgroup.mem_normalizer_iff]
     intro z
@@ -122,7 +96,7 @@ theorem noE9Config_j4 :
     obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 hT0p
     have hdvd : Nat.card (((T ⊓ L).subgroupOf L).map φ) ∣ Nat.card J :=
       Subgroup.card_subgroup_dvd_card _
-    rw [card_J hF, hj, show (86775571046077562880 : ℕ) = 2 ^ 21 * 41377816699065 by norm_num]
+    rw [J4Facts.cardJ hF, hj, show (86775571046077562880 : ℕ) = 2 ^ 21 * 41377816699065 by norm_num]
       at hdvd
     have h2 : 2 ^ j ∣ 2 ^ 21 :=
       (Nat.Coprime.pow_left j (by norm_num : Nat.Coprime 2 41377816699065)).dvd_of_dvd_mul_right

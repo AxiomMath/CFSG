@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Reduced
 public import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL613Sec
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291SCField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,19 +105,6 @@ theorem kd291_aux_T2_not_dvd {p : ℕ} (hp : p.Prime) :
   exact (Nat.Prime.coprime_iff_not_dvd hp).1
     (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_coprime (G := X) p)
 
-theorem kd291_aux_T2_centralizer_zpowers {G : Type*} [Group G] (g : G) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup G) : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  ext k
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hk
-    exact (hk g (Subgroup.mem_zpowers g)).symm
-  · intro hk h hh
-    have hh' : h ∈ Subgroup.zpowers g := hh
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh'
-    exact Commute.zpow_left (show Commute g k from hk.symm) n
-
 theorem kd291_aux_T2_cent_map {p : ℕ} (hp : p.Prime) {x : X} (hx : orderOf x = p) :
     (Subgroup.centralizer ({x} : Set X)).map
         (QuotientGroup.mk' (primeComplementCore (G := X) p)) =
@@ -128,8 +117,8 @@ theorem kd291_aux_T2_cent_map {p : ℕ} (hp : p.Prime) {x : X} (hx : orderOf x =
     (G := X) (H := X ⧸ primeComplementCore (G := X) p) p hp
     (QuotientGroup.mk' (primeComplementCore (G := X) p))
     (QuotientGroup.mk'_surjective _) (kd291_aux_T2_not_dvd (X := X) hp) (Subgroup.zpowers x) hZ
-  rw [MonoidHom.map_zpowers, kd291_aux_T2_centralizer_zpowers,
-    kd291_aux_T2_centralizer_zpowers] at hC
+  rw [MonoidHom.map_zpowers, centralizer_zpowers_om,
+    centralizer_zpowers_om] at hC
   exact hC
 
 theorem kd291_pRank_quot {p : ℕ} (hp : p.Prime) (P : Sylow p X) {n : ℕ}

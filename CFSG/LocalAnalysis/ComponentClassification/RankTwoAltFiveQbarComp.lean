@@ -165,7 +165,7 @@ theorem exists_conj_mem_of_component
   have hAW : ∀ x : K, (x : Y) ∈ A →
       (QuotientGroup.mk x : K ⧸ center K) ∈ W := by
     intro x hx
-    refine GoldType.mem_omega1 ?_ ?_
+    refine G310.mem_omega1 ?_ ?_
     · rw [hTLcoe]
       refine ⟨x, ?_, rfl⟩
       have hxS : (x : Y) ∈ (Sb : Subgroup Y) ⊓ K := ⟨hAS hx, x.2⟩

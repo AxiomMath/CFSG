@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 namespace CFSG.Quasithin.H13
@@ -57,7 +58,7 @@ theorem stmt3_3_28L32_of_F4
       rw [Subgroup.mem_bot] at hx
       rw [hx, one_pow]
     · obtain ⟨-, hF, -⟩ := h27 G T M L D h d hdD hdM hdV hTC
-      exact isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hF
+      exact ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hF
   have hQe : IsElemAbelian 2 (qL L T) := by
     rw [hQeq]
     exact B2F.isElemAbelian_sup_of_commute hred.2.1 hTCe fun a ha b hb =>

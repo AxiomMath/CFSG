@@ -41,6 +41,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -65,23 +68,14 @@ section Basic
 
 variable {u τ : R} {m : ℕ} {k : ℤ}
 
-theorem inv_eq_self_of_sq {τ : R} (hτ : τ ^ 2 = 1) : τ⁻¹ = τ :=
-  inv_eq_of_mul_eq_one_left (by rw [← sq, hτ])
-
 theorem tau_mul_zpow (hτ : τ ^ 2 = 1) (hτu : τ⁻¹ * u * τ = u ^ k) (j : ℤ) :
     τ * u ^ j = u ^ (k * j) * τ := by
-  have hi := inv_eq_self_of_sq hτ
+  have hi := inv_self_of_sq hτ
   have h1 : τ * u * τ⁻¹ = u ^ k := by rw [hi] at hτu ⊢; exact hτu
   have h2 : τ * u ^ j * τ⁻¹ = u ^ (k * j) := by
     rw [← conj_zpow, h1, ← zpow_mul]
   calc τ * u ^ j = τ * u ^ j * τ⁻¹ * τ := by rw [inv_mul_cancel_right]
     _ = u ^ (k * j) * τ := by rw [h2]
-
-theorem zpow_eq_zpow_iff {u : R} {m : ℕ} (hu : orderOf u = 2 ^ m) (a b : ℤ) :
-    u ^ a = u ^ b ↔ (2 : ℤ) ^ m ∣ b - a := by
-  rw [zpow_eq_zpow_iff_modEq, hu, Int.modEq_iff_dvd]
-  push_cast
-  rfl
 
 theorem pow_involution (hu : orderOf u = 2 ^ m) (hm : 1 ≤ m) {i : ℕ} (h : u ^ i * u ^ i = 1) :
     u ^ i = 1 ∨ u ^ i = u ^ (2 ^ (m - 1)) := by
@@ -191,7 +185,7 @@ theorem no_abelian_index_two [Finite R] {m : ℕ} {k : ℤ} (hm : 3 ≤ m)
     have h2 : 2 ^ m ≤ 2 ^ (m - 1) := Nat.le_of_dvd (by positivity) this
     have h3 : 2 ^ (m - 1) < 2 ^ m := Nat.pow_lt_pow_right (by norm_num) (by omega)
     omega
-  have hτi := inv_eq_self_of_sq hτ
+  have hτi := inv_self_of_sq hτ
   have final : ∀ x : R, x ∈ B → (x = τ ∨ x = u * τ) → u ^ 2 ∈ B → False := by
     intro x hxB hx hu2
     have hcomm := hab x hxB (u ^ 2) hu2

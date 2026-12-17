@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeFinal
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,7 +30,7 @@ include hGood hU hA9 hS in
 theorem tabCo1_centShapeRk_three_good
     (hb : Nonempty (CFSG.Blueprint.NativeSporadic.Suz ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group)) :
     CentShapeRk 3 Good (fun _ _ => True) ↥GA := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → True → True := fun _ _ _ _ _ h => h
   intro k hk1 hk3
@@ -49,10 +50,10 @@ theorem tabCo1_centShapeRk_three_good
         refine (Subgroup.closure_le _).2 ?_
         rintro _ ⟨j, ⟨hj1, hj7⟩, rfl⟩
         exact ⟨Subgroup.mem_centralizer_singleton_iff.2 (hxy j hj1 (by omega)).symm, mooreM_mem j⟩
-      obtain ⟨hs, hnab, hcardL⟩ := alt9_subgroup_data e
+      obtain ⟨hs, hnab, hcardL⟩ := LocalAnalysis.GLTheoremA.Fi24FiveRows.alt9_data e
       have hbound : Nat.card ↥(Subgroup.centralizer ({(x : GL24)} : Set GL24) ⊓ GA) ≤
           3 * Nat.card ↥L := by
-        rw [← card_centralizer_GA_eq_inf GA x, hcardL]
+        rw [← card_centralizer_sub GA x, hcardL]
         exact TabCo1ThreeDRoot.card_cent_threeD_root_le x h
       exact shapeRkAt_of_bound Nat.prime_three hGood hRk GA x L hLC hs hnab
         (by rw [hcardL]; norm_num) hx1 hx3 hbound (hGood _ _ e hA9) trivial

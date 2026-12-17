@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.RootHyperplaneGenerationR
 public import CFSG.LieType.SeitzGeneration.OrthCubeBlocks
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,10 +15,6 @@ open CFSG.Open CFSG.LieType.Chevalley
 section Lift
 
 variable {K S : Type*} [Group K] [Group S]
-
-theorem commute_of_mem_ker {ρ : K →* S} (hker : ρ.ker ≤ Subgroup.center K) {z : K}
-    (hz : z ∈ ρ.ker) (g : K) : Commute z g :=
-  ((Subgroup.mem_center_iff.1 (hker hz)) g).symm
 
 theorem exists_lift_pow_eq_one_of_conj_inv (ρ : K →* S) (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ Subgroup.center K) {p : ℕ} (hp : Odd p) {a n : S} (ha : a ^ p = 1)
@@ -131,33 +130,6 @@ theorem commute_lift_of_coprime (ρ : K →* S) (hker : ρ.ker ≤ Subgroup.cent
   calc x * g = (x * g * x⁻¹ * g⁻¹) * (g * x) := by group
     _ = g * x := by rw [← hc, hc1, one_mul]
 
-theorem eq_top_of_map_eq_top_of_perfect [Group.IsPerfect K] (ρ : K →* S)
-    (hker : ρ.ker ≤ Subgroup.center K) {H : Subgroup K} (h : H.map ρ = ⊤) : H = ⊤ := by
-  have hdec : ∀ g : K, ∃ h₀ ∈ H, ∃ z ∈ Subgroup.center K, g = h₀ * z := by
-    intro g
-    have : ρ g ∈ H.map ρ := by rw [h]; exact Subgroup.mem_top _
-    obtain ⟨h₀, hh₀, e⟩ := this
-    refine ⟨h₀, hh₀, h₀⁻¹ * g, hker ?_, by group⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv, e, inv_mul_cancel]
-  have hcomm : commutator K ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := hdec g₁
-    obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := hdec g₂
-    have c1 := Subgroup.mem_center_iff.mp hz₁
-    have c2 := Subgroup.mem_center_iff.mp hz₂
-    have e : a₁ * z₁ * (a₂ * z₂) * (a₁ * z₁)⁻¹ * (a₂ * z₂)⁻¹ = a₁ * a₂ * a₁⁻¹ * a₂⁻¹ := by
-      calc a₁ * z₁ * (a₂ * z₂) * (a₁ * z₁)⁻¹ * (a₂ * z₂)⁻¹
-          = a₁ * (z₁ * (a₂ * z₂)) * z₁⁻¹ * a₁⁻¹ * z₂⁻¹ * a₂⁻¹ := by group
-        _ = a₁ * (a₂ * z₂ * z₁) * z₁⁻¹ * a₁⁻¹ * z₂⁻¹ * a₂⁻¹ := by rw [← c1 (a₂ * z₂)]
-        _ = a₁ * a₂ * (z₂ * a₁⁻¹) * z₂⁻¹ * a₂⁻¹ := by group
-        _ = a₁ * a₂ * (a₁⁻¹ * z₂) * z₂⁻¹ * a₂⁻¹ := by rw [← c2 a₁⁻¹]
-        _ = a₁ * a₂ * a₁⁻¹ * a₂⁻¹ := by group
-    rw [commutatorElement_def, e]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha₁ ha₂) (H.inv_mem ha₁)) (H.inv_mem ha₂)
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := K)]
-  exact hcomm
-
 end Lift
 
 theorem exists_plane_of_two {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {e₁ e₂ : G}
@@ -243,11 +215,6 @@ theorem zpow_mul_zpow_pow_eq_one {G : Type*} [Group G] {p : ℕ} {x y : G} (hxy 
     mul_comm i, mul_comm j, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, hx, hy, one_zpow,
     one_zpow, one_mul]
 
-theorem zpow_eq_one_of_dvd_exp {G : Type*} [Group G] {p : ℕ} {x : G} (hx : x ^ p = 1)
-    {i : ℤ} (h : (p : ℤ) ∣ i) : x ^ i = 1 := by
-  obtain ⟨t, rfl⟩ := h
-  rw [zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem exists_hyperGen_of_cover {K S : Type*} [Group K] [Group S] [Finite K]
     [Group.IsPerfect K] (ρ : K →* S) (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ Subgroup.center K) {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : r.Prime)
@@ -278,7 +245,7 @@ theorem exists_hyperGen_of_cover {K S : Type*} [Group K] [Group S] [Finite K]
       rw [map_mul, map_mul, map_zpow, map_zpow, map_zpow, hzρ, one_zpow, one_mul, ha₁ρ, hb₁ρ,
         map_one] at h'
       obtain ⟨hj, hk⟩ := hind j k h'
-      rw [zpow_eq_one_of_dvd_exp ha₁p hj, zpow_eq_one_of_dvd_exp hb₁p hk, mul_one,
+      rw [CFSG.zpow_eq_one_of_dvd ha₁p hj, CFSG.zpow_eq_one_of_dvd hb₁p hk, mul_one,
         mul_one] at h
       refine ⟨?_, hj, hk⟩
       rw [← hzo]
@@ -311,7 +278,7 @@ theorem exists_hyperGen_of_cover {K S : Type*} [Group K] [Group S] [Finite K]
         have h' := congrArg ρ h
         rw [map_mul, map_zpow, map_zpow, hzρ, one_zpow, one_mul, hx₁ρ, map_one] at h'
         have hv : (p : ℤ) ∣ v := by rw [← hxo]; exact orderOf_dvd_iff_zpow_eq_one.2 h'
-        rw [zpow_eq_one_of_dvd_exp hx₁p hv, mul_one] at h
+        rw [CFSG.zpow_eq_one_of_dvd hx₁p hv, mul_one] at h
         refine ⟨?_, hv⟩
         rw [← hzo]
         exact orderOf_dvd_iff_zpow_eq_one.2 h)
@@ -335,7 +302,7 @@ theorem exists_hyperGen_of_cover {K S : Type*} [Group K] [Group S] [Finite K]
       exact (Subgroup.mem_centralizer_iff.1 hsB _ hxB)
     obtain ⟨u, v, rfl⟩ := hFgen f hf
     exact (((commute_of_mem_ker hker hzk s₁).zpow_left u).mul_left (hxs.zpow_left v)).eq
-  have htop := eq_top_of_map_eq_top_of_perfect ρ hker hmap
+  have htop := eq_top_of_map_eq_top_central ρ hker hmap
   show (⊤ : Subgroup K) ≤ Subgroup.closure _
   rw [htop]
 

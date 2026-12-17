@@ -40,7 +40,7 @@ theorem jLemmaF : JLemmaF := by
     · rw [pow_two, RingAut.mul_apply, h1, map_inv₀, map_pow, h1, inv_pow, inv_inv, ← pow_mul,
         pow_two]
   have hσf : (σ ^ 2) ^ f = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, aut_pow_card hf1 hK σ, one_pow]
+    rw [← pow_mul, mul_comm, pow_mul, Quasithin.H13.F431.L3.P3.autField_pow_eq_one hf1 hK σ, one_pow]
   have h1 := aut_pow_apply (σ ^ 2) hσ2 f
   rw [hσf, RingAut.one_apply] at h1
   have hk0 : 0 < k := by

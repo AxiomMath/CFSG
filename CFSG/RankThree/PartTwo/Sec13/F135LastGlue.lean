@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastGlueB
 public import CFSG.RankThree.PartTwo.Sec13.F135LastCore
 public import CFSG.RankThree.PartTwo.Sec13.F135LastKFacts
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofOneTwoSteps
+import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 
 public section
 
@@ -43,20 +44,20 @@ theorem false_of_cfg5 (hK26 : KFactTwoSix) (hK437 : KFactFourCubeSeven) (hMult :
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hyL : y ∈ L := dOf_le_L (hDpD (hYDp hy))
-    have h := L_le_centralizer hD hyL
+    have h := Sec13Data.le_centralizer hD hyL
     rw [Subgroup.mem_centralizer_iff] at h
     exact (h c rfl).symm
   let cM' : ↥(cM Y) := ⟨c, hc_mem⟩
   have hc3 : orderOf cM' = 3 := by
     rw [Subgroup.orderOf_mk]
-    exact orderOf_c hD
+    exact Sec13Data.orderOf_eq hD
   have hEp : IsPGroup p (eOf Dp Y) := isPGroup_eOf hcrit c5.z_mem Y
   set X : Subgroup G := Subgroup.centralizer ({c} : Set G) with hX
   set P₀ : Subgroup ↥(cM Y) := (CFSG.Open.pCoreOf p X).subgroupOf (cM Y) with hP₀
   have hP₀p : IsPGroup p P₀ := by
     intro s
     have hs : ((s : ↥(cM Y)) : G) ∈ CFSG.Open.pCoreOf p X := Subgroup.mem_subgroupOf.1 s.2
-    obtain ⟨k, hk⟩ := isPGroup_pCoreOf p X ⟨((s : ↥(cM Y)) : G), hs⟩
+    obtain ⟨k, hk⟩ := RankThreeEvenClassification.Helpers.pCoreOf_isPGroup p X ⟨((s : ↥(cM Y)) : G), hs⟩
     exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
   have hEP₀ : eOf Dp Y ≤ P₀ := by
     intro e he

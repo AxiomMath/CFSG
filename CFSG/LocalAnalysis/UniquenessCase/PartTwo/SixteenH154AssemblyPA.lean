@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritO2Hyp
 public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Good
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Seventeen
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -40,15 +41,6 @@ theorem s16h_two_le_pRank_of_isPOnePlusTwo {X : Type} [Group X] [Finite X]
     exact not_nontrivial_iff_subsingleton.mpr hsub hext.quotient_nontrivial
   exact hnc (by have := hcycX; infer_instance)
 
-private theorem s16h_v1Sub_eq_v0_of_odd_card (D : Data G) {V₀ V L : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) :
-    v1Sub D.M V₀ V hV L = V₀ := by
-  by_cases h0 : V₀ = ⊥
-  · subst h0
-    exact s16c167_v1Sub_eq_bot_of_inf_fixV D hV rfl
-      (s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd)
-  · exact v1Sub_of_ne_bot D.M V₀ V hV L h0
-
 theorem s16h_hyp154_of_central (D : Data G) (S : s16h_Std D)
     (h4 : 3 < CFSG.Open.evenRank G) (hσ : D.sig = D.sig1)
     {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L)
@@ -81,14 +73,14 @@ theorem s16h_hyp154_of_central (D : Data G) (S : s16h_Std D)
       (lBar V₀ V hV L) = ⊥ := s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd
   have hBB : s16h_BlockBound (Mbar D.M V₀ V hV) (lBar V₀ V hV L) q 1 := by
     intro E hE hEab
-    have hle := s16h_card_le_mul_cent_of_shape (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have hle := s16h_card_le_mul_cent_of_shape (s15_LP_vtil_sq_eq_one V₀ V hV)
       hqprime hq2 hq3 hfix hshape (hE.trans inf_le_right) hEab
     simpa using hle
-  have hv1 : v1Sub D.M V₀ V hV L ≤ V₀ := (s16h_v1Sub_eq_v0_of_odd_card D hV hodd).le
+  have hv1 : v1Sub D.M V₀ V hV L ≤ V₀ := (s16h_v1Sub_eq_of_odd_card_Z3 D hV hodd).le
   by_cases hs2 : s15 D.M V₀ V hV L = 2
   · obtain ⟨E, hEM, hEab, hEcard⟩ :=
       c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hqprime
-        (by rw [UC6.groupPRank_eq_pRank]; exact S.hx.three_le q hq)
+        (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact S.hx.three_le q hq)
     have hEn := s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 (by omega)
       (hqprime.odd_of_ne_two hq2) hEM hEab
     have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hBB hEM hEab hEn

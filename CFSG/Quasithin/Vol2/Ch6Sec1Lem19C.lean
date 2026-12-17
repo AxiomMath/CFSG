@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19M
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19R
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +55,7 @@ theorem commutator_inf_K2_mem {z : G} (hz : Z619 T L V H y z) {Y : Subgroup G}
     exact Subgroup.mul_mem _ h3 h1
   ·
     have hIz : ch619I T L V ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-      L619.le_normalizer_zpowers (L619.centralizer_le_centralizer_singleton hz.mem_ZS)
+      L619.le_normalizer_zpowers (cent_le_cent_of_mem hz.mem_ZS)
     exact le_normalizer_centralizerMod hIz Subgroup.le_normalizer
       (centralizer_ZS_le_normalizer_W hz.mem_ZS) (hXI hg)
 
@@ -136,7 +138,7 @@ theorem inf_K2_le_pCoreOf (h432 : Stmt4_3_2) {z : G} (hz : Z619 T L V H y z) {Y 
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (Subgroup.map_subtype_le R) ?_ (hR2.map _)
       intro g hg
-      refine mem_normalizer_of_forall_conj_mem_of_le fun u hu => ?_
+      refine od_mem_normalizer_of_conj_subset fun u hu => ?_
       obtain ⟨r, hr, rfl⟩ := hu
       exact ⟨⟨g, hg⟩ * r * ⟨g, hg⟩⁻¹, hRn.conj_mem r hr ⟨g, hg⟩, rfl⟩
     have hxR : x ∈ R := by

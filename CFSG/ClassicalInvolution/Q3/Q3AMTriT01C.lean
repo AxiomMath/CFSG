@@ -34,7 +34,7 @@ theorem pspTableLeaf_proved : PspTableLeaf := by
     CFSG.ComponentClassification.OddCore.quotient_corefree _
   have hnc : ∀ L ∈ layerFam Ω K z, ¬ Commutes L L := fun L hL => by
     obtain ⟨w, hw⟩ := hcl3.classical L hL
-    exact not_commutes_self_of_isClassicalMember3 hw
+    exact Q3W.not_commutes_self3 hw
   rcases table_dispatch D hcl3.conjInvariant hO hnc hJ₁ hJ₂ hne hcomm ha hb hab hzb hcen with
     hT | hDb | hSp | hL | hU | hO7 | hOm
   · exact Or.inr (Or.inr (Or.inr (Or.inr hT)))

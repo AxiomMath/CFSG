@@ -8,7 +8,6 @@ import CFSG.HardMathSupport.Solomon.Coordinator.I23_26Vac
 import CFSG.HardMathSupport.Timmesfeld.LinearRank.ProjRank
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
@@ -59,7 +58,6 @@ import Certificates.Certificate5
 import Certificates.Certificate6
 import Certificates.Certificate7
 import Certificates.Certificate8
-import Certificates.Certificate8026Base
 import Certificates.Certificate8046
 import Certificates.Certificate8049
 import Certificates.Certificate8052
@@ -68,6 +66,9 @@ import Certificates.Certificate96
 import Certificates.Certificate97
 import Certificates.Certificate98
 import Certificates.Certificate99
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -104,7 +105,7 @@ theorem largeEvenLabelAll_threeRankTwo_triD4 {lab : LargeEvenLabel}
   have hBinn := hBI.trans
     ((Subgroup.closure_le _).mpr (TableBExcSmallRest.chevIDImage_subset_inn_triD4 hn K hK))
   have h27 : Nat.card B < 3 ^ 3 :=
-    TableBExcSmallRest.card_lt_of_subset_inn (TableBExcSmallRest.center_eq_bot_of_mulEquiv e hZC)
+    TableBExcSmallRest.card_lt_of_subset_inn (GorensteinWalter.center_eq_bot_of_mulEquiv e hZC)
       (fun A hA => TableBExcSmallRest.card_lt_of_mulEquiv e
         (fun E hE => TableBExcSmallRanks.card_lt_of_isElemAbelian_triD4 hn K hK σ hσ hE) hA)
       (fun φ hφ => by obtain ⟨r, hr⟩ := hBinn hφ; exact ⟨r, hr⟩) hB
@@ -200,7 +201,7 @@ private theorem threeRankTwo_recipeUnitary_three {n : ℕ} (hn : 1 ≤ n) (K : T
         (LargeEvenGUSet (Fin 3) K (2 ^ n)))
       (LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin 3) K (2 ^ n)))) := by
   intro B hB hBI
-  have h := unitaryFieldData_of_card hn hK
+  have h := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   have hd : 1 ≤ 3 := by norm_num
   rw [← RecipeFieldSU.coe_recIU h hK hd, Subgroup.closure_eq] at hBI
   have h3 : 3 ∣ Nat.card Kˣ := by

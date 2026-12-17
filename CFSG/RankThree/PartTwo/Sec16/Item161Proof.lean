@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -61,7 +62,7 @@ theorem card_quot_pCore_eq_of_eq_sup {X K : Subgroup G} (hXK : X ≤ K)
     have hnorm : K ≤ Subgroup.normalizer ((P ⊔ D : Subgroup G) : Set G) := by
       calc K = X ⊔ D := hK
         _ ≤ Subgroup.normalizer ((P ⊔ D : Subgroup G) : Set G) :=
-          sup_le (le_normalizer_sup hXP (hXK.trans hKD))
+          sup_le (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hXP (hXK.trans hKD))
             ((le_sup_right : D ≤ P ⊔ D).trans Subgroup.le_normalizer)
     have hPD2 : IsPGroup 2 (P ⊔ D : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' hP2 hD2 (hPX.trans (hXK.trans hKD))
@@ -70,8 +71,8 @@ theorem card_quot_pCore_eq_of_eq_sup {X K : Subgroup G} (hXK : X ≤ K)
   have hXD : X ⊓ D = P := by
     refine le_antisymm ?_ (le_inf hPX hPD)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hXK.trans hKD)) (hD2.to_le inf_le_right)
-  have h1 := Sec6.card_sup_mul_card_inf (hXK.trans hKD)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hXK.trans hKD)) (hD2.to_le inf_le_right)
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hXK.trans hKD)
   rw [← hK, hXD] at h1
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥X)
@@ -87,12 +88,6 @@ theorem card_quot_pCore_eq_of_eq_sup {X K : Subgroup G} (hXK : X ≤ K)
     _ = Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) * Nat.card P * Nat.card D := h1
     _ = Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) * (Nat.card D * Nat.card P) := by ring
 
-private theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow' (by omega)).mpr even_two) odd_one
-
-private theorem odd_two_pow_add_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) :=
-  ((Nat.even_pow' (by omega)).mpr even_two).add_one
-
 theorem exists_card_mul_of_isLThreeEpsAt {X : Type} [Group X] {k : ℕ} (hk : 1 ≤ k)
     (hX : IsLThreeEpsAt X 2 k) :
     ∃ g u : ℕ, g ∣ 3 ∧ Odd u ∧ Nat.card X * g = 2 ^ (3 * k) * u := by
@@ -103,14 +98,14 @@ theorem exists_card_mul_of_isLThreeEpsAt {X : Type} [Group X] {k : ℕ} (hk : 1 
     rw [GaloisField.card 2 k (by omega), ← Nat.card_congr φ.toEquiv] at hc
     simp only [← pow_mul] at hc
     refine ⟨Nat.gcd 3 (2 ^ k - 1), (2 ^ (2 * k) - 1) * (2 ^ (3 * k) - 1), Nat.gcd_dvd_left 3 _,
-      (odd_two_pow_sub_one h2k).mul (odd_two_pow_sub_one h3k), ?_⟩
+      (odd_two_pow_sub_one' h2k).mul (odd_two_pow_sub_one' h3k), ?_⟩
     rw [mul_comm 3 k, mul_comm 2 k]
     exact hc
   · have hc := KFacts.KS14.card_projSU_three_mul_gcd 2 k hk
     rw [← Nat.card_congr φ.toEquiv] at hc
     simp only [← pow_mul] at hc
     refine ⟨Nat.gcd 3 (2 ^ k + 1), (2 ^ (2 * k) - 1) * (2 ^ (3 * k) + 1), Nat.gcd_dvd_left 3 _,
-      (odd_two_pow_sub_one h2k).mul (odd_two_pow_add_one h3k), ?_⟩
+      (odd_two_pow_sub_one' h2k).mul (odd_two_pow_add_one_of_pos h3k), ?_⟩
     rw [mul_comm 3 k, mul_comm 2 k]
     exact hc
 

@@ -8,6 +8,7 @@ import CFSG.GH74.GLS.Stage2.Local.P27.Leaf27DatumPlus
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cP27
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Psp4Datum
 public import CFSG.GH74.GLS.Stage2.Local.Prop27Cfg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,7 +64,7 @@ theorem l31_T1_conj {x : G} {T : Subgroup G}
   refine ⟨cmap g T₁, Subgroup.map_mono h1, ?_, ?_, ?_⟩
   · rw [P27.Jx_conj, ← Subgroup.map_inf T (Jx x) _ hinj, ← Subgroup.map_sup, h2]
   · rw [P27.Jx_conj, ← Subgroup.map_inf _ _ _ hinj, h3, Subgroup.map_bot]
-  · exact l31_isDihedral_of_equiv (Subgroup.equivMapOfInjective T₁ _ hinj).symm h4
+  · exact isDihedral_congr (Subgroup.equivMapOfInjective T₁ _ hinj).symm h4
 
 end Conj
 
@@ -87,7 +88,7 @@ theorem nonCentralT1_of_ctx
       exact ⟨xd, hDP.toDatumPlusQ.toDatumPlus⟩
     · subst hl4
       have hcl : IsClassicalKind (Kind.l4 ε) := Or.inr ⟨ε, rfl⟩
-      obtain ⟨g, hg⟩ := exists_conj_cen_of_central hcen hx.1
+      obtain ⟨g, hg⟩ := exists_conj_mem_cen hcen hx.1
       have hx'nc : IsNonCentralInvolution (g * x * g⁻¹) :=
         ⟨by rw [← hx.1]; exact (MulAut.conj g).orderOf_eq x, fun hc => hx.2
           (Stage2.Local.Prop28.isCentralInvolution_of_isConj' hc (isConj_iff.mpr ⟨g, rfl⟩).symm)⟩
@@ -101,7 +102,7 @@ theorem nonCentralT1_of_ctx
   obtain ⟨g, hg⟩ := isConj_iff.mp ((hC.classes x hx.1).resolve_left hncx)
   have hT₀ : IsSylowOf 2 (cmap g T₀) (centralizer ({x} : Set G)) := by
     have hcm : cmap g (centralizer ({xd} : Set G)) = centralizer ({g * xd * g⁻¹} : Set G) :=
-      Stage1.Thm2.Recip.map_centralizer_singleton_conj xd g
+      map_centralizer_singleton_conj xd g
     have := l31_isSylowOf_cmap hC.T_syl g
     rwa [hcm, hg] at this
   obtain ⟨c, hc, hTc⟩ := l31_exists_conj_sylow hT₀ hT

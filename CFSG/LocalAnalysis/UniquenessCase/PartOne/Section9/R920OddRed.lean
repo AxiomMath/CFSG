@@ -100,7 +100,7 @@ theorem exists_sl2_rep_of_not_le (S : Slice D L D₃ Y H q)
       ∀ g : SL(2, F), (orderOf g).Prime → orderOf g ≠ 2 → ∀ v : V, σ g v = v → v = 0 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hXY : Opp 3 Y ≤ Y := opp_le 3 Y
+  have hXY : Opp 3 Y ≤ Y := F09.opp_le_self 3 Y
   have hXH : Opp 3 Y ≤ H := hXY.trans hyp.2.1.1
   have hHK : CFSG.Open.IsKGroup ↥H :=
     CFSG.Open.IsKProper.isKGroup D.standing.kProper H S.H_ne_top

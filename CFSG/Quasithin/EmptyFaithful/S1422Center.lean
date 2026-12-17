@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -94,31 +97,6 @@ section Commuting
 
 variable {P : Type*} [Group P] {A B : Subgroup P}
 
-theorem mem_sup_of_commute (h : A ≤ Subgroup.centralizer (B : Set P)) {x : P} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    (Subgroup.mem_centralizer_iff.mp (h ha) b hb).symm
-  let S : Subgroup P :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have : b * a' = a' * b := (hcomm a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [this]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := by
-          have := hcomm a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-          exact this.symm
-        rw [mul_inv_rev, this] }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩) (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
 theorem card_sup_mul_card_inf_of_le_centralizer (h : A ≤ Subgroup.centralizer (B : Set P)) [Finite P] :
     Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
   have hcomm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b =>
@@ -192,7 +170,7 @@ theorem central_factor_left (h : A ≤ Subgroup.centralizer (B : Set P)) {a b : 
 theorem central_of_commutes (h : A ≤ Subgroup.centralizer (B : Set P)) (hgen : A ⊔ B = ⊤) {w : P}
     (hA : ∀ a ∈ A, w * a = a * w) (hB : ∀ b ∈ B, w * b = b * w) : ∀ y : P, w * y = y * w := by
   intro y
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h (hgen ▸ Subgroup.mem_top y)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' h (hgen ▸ Subgroup.mem_top y)
   calc w * (a * b) = (w * a) * b := by group
     _ = (a * w) * b := by rw [hA a ha]
     _ = a * (w * b) := by group
@@ -210,10 +188,6 @@ theorem inf_central (h : A ≤ Subgroup.centralizer (B : Set P)) {u : P} (hu : u
     exact (Subgroup.mem_centralizer_iff.mp (hBA hu.2) a ha).symm
   · have := Subgroup.mem_centralizer_iff.mp (h hu.1) b hb
     exact this.symm
-
-theorem exists_ne_one_of_card_two {X : Subgroup P} (h : Nat.card X = 2) : ∃ u ∈ X, u ≠ 1 := by
-  obtain ⟨w, hw⟩ := (Nat.card_eq_two_iff' (1 : X)).mp h
-  exact ⟨w, w.2, fun h1 => hw.1 (Subtype.ext h1)⟩
 
 theorem centerOrderTwo_of_commuting_two (h : A ≤ Subgroup.centralizer (B : Set P))
     (hgen : A ⊔ B = ⊤) (hA : CenterOrderTwo ↥A) (hB : CenterOrderTwo ↥B)
@@ -236,7 +210,7 @@ theorem centerOrderTwo_of_commuting_two (h : A ≤ Subgroup.centralizer (B : Set
     · exact absurd (congrArg Subtype.val h1) hu1
     · exact congrArg Subtype.val h1
   refine ⟨u, hu1, central_of_commutes h hgen huA huB, fun x hx => ?_⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h (hgen ▸ Subgroup.mem_top x)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' h (hgen ▸ Subgroup.mem_top x)
   have hca := central_factor_left h hb hx
   have hcb := central_factor_right h ha hx
   have ha' : (⟨a, ha⟩ : A) = 1 ∨ (⟨a, ha⟩ : A) = wa :=
@@ -299,7 +273,7 @@ theorem uci_of_cyclic_commuting (h : A ≤ Subgroup.centralizer (B : Set P)) (hg
     rw [hub]
     simpa using this
   refine ⟨u, hu1, hu2, central_of_commutes h hgen huA huB, fun x hx hx2 => ?_⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h (hgen ▸ Subgroup.mem_top x)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' h (hgen ▸ Subgroup.mem_top x)
   have hcb := central_factor_right h ha hx
   have hb' : (⟨b, hb⟩ : B) = 1 ∨ (⟨b, hb⟩ : B) = wb :=
     hwbu _ (fun y => Subtype.ext (hcb y y.2))
@@ -317,9 +291,6 @@ theorem uci_of_cyclic_commuting (h : A ≤ Subgroup.centralizer (B : Set P)) (hg
       (x := (⟨a * b, hxA⟩ : A)) (y := (⟨u, hu.1⟩ : A))
       (fun h1 => hx1 (congrArg Subtype.val h1)) (Subtype.ext hx2)
       (fun h1 => hu1 (congrArg Subtype.val h1)) (Subtype.ext hu2))
-
-theorem card_quaternion_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem uci_of_isZ4StarQ8 {P : Type*} [Group P] [Finite P] (h : IsZ4StarQ8 P) :
     UniqueCentralInvolution P := by
@@ -346,20 +317,6 @@ theorem uci_of_isSpecialPow {P : Type*} [Group P] {w : ℕ} (h : IsSpecialPow 2 
   (centerOrderTwo_of_card_center_two h.2.2).uci
 
 end Commuting
-
-theorem card_centerOf_eq_card_center {G : Type*} [Group G] (R : Subgroup G) :
-    Nat.card ↥(centerOf R) = Nat.card ↥(Subgroup.center ↥R) := by
-  have h : (Subgroup.center ↥R).map R.subtype = centerOf R := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact Subgroup.mem_inf.mpr ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun g hg =>
-        congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨g, hg⟩)⟩
-    · intro hx
-      exact ⟨⟨x, hx.1⟩, Subgroup.mem_center_iff.mpr fun g =>
-        Subtype.ext (Subgroup.mem_centralizer_iff.mp hx.2 g g.2), rfl⟩
-  rw [← h]
-  exact Nat.card_congr ((Subgroup.center ↥R).equivMapOfInjective _ R.subtype_injective).symm
 
 theorem uci_of_isAutM12Vertex {G : Type*} [Group G] {L : Subgroup G} (h : IsAutM12Vertex L) :
     UniqueCentralInvolution ↥(CFSG.Open.pCoreOf 2 L) :=
@@ -390,3 +347,9 @@ theorem exists_central_of_uci {G : Type*} [Group G] {K R : Subgroup G} (hn : K �
     exact this.symm
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.M12AmalAut
+
+end CFSG.Quasithin.M12AmalAut

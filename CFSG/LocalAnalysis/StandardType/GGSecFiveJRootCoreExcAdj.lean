@@ -43,7 +43,7 @@ private theorem jcoreE_adj_component
   have hF : ∀ b ∈ ({l} : Set (Fin τ.rank → Kˣ)), ∃ n : ℕ, b ^ p ^ n = 1 := fun b hb =>
     ⟨1, by rw [pow_one, Set.mem_singleton_iff.mp hb]; exact hl⟩
   rw [LayerPDivExc.centralizer_singleton_eq_famCentralizer hv] at hL
-  exact StepTwoToralExc.exists_eq_of_isComponentOf_subCoreFamily
+  exact LayerPDivExc.exists_eq_of_isComponentOf_of_subCoreFamily
     (LayerPDivExc.isSubCoreFamily_famCentralizer _ ht
       (exists_ggDer_famStabilizerSubgroup_le_reflection hp _ hF)) hL
 
@@ -63,7 +63,7 @@ private theorem jcoreE_rootLevi_le
         rootSpan τ K (componentRoots χ ⟦α⟧) := le_iSup₂_of_le β hβ le_rfl
     exact h1 (Subgroup.mem_subgroupOf.mp hg)
   have hα : (α : Fin τ.rank → ℤ) ∈ componentRoots χ ⟦α⟧ := ⟨α.2, rfl⟩
-  exact ⟨α, α.2.1, sup_le (hle _ hα) (hle _ (StepTwoToralExc.neg_mem_componentRoots' hα))⟩
+  exact ⟨α, α.2.1, sup_le (hle _ hα) (hle _ (ComponentClassification.ExcSelector.neg_mem_componentRoots hα))⟩
 
 theorem jcoreE_adj_rootLevi
     {τ : Tag} (F : RootOperatorFamily τ) {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}

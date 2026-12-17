@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedSLAux
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -79,22 +83,6 @@ section Conj
 
 variable {K : Type*} [Group K]
 
-theorem mulAut_mul_conj_mul_inv (σ : MulAut K) (k : K) :
-    σ * MulAut.conj k * σ⁻¹ = MulAut.conj (σ k) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply]
-
-theorem mulAut_conj_injective (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  refine (injective_iff_map_eq_one _).mpr fun k hk => ?_
-  have hk' : k ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun g => by
-    have h := DFunLike.congr_fun hk g
-    rw [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * k = k * g * k⁻¹ * k := by rw [h]
-      _ = k * g := by group
-  rw [hZ] at hk'
-  exact Subgroup.mem_bot.mp hk'
-
 end Conj
 
 section Image
@@ -107,7 +95,7 @@ theorem mk_eq_mk_iff_conjNormal_eq
       MulAut.conjNormal (H := K) (u : X) = MulAut.conjNormal (H := K) (v : X) := by
   rw [QuotientGroup.eq, ← Subgroup.mem_map_iff_mem E.subtype_injective, ← hEC,
     Subgroup.mem_inf, Subgroup.subtype_apply, and_iff_right (u⁻¹ * v).2,
-    ← ker_conjNormal_eq_centralizer, MonoidHom.mem_ker, Subgroup.coe_mul, Subgroup.coe_inv,
+    ← ker_conjNormal, MonoidHom.mem_ker, Subgroup.coe_mul, Subgroup.coe_inv,
     map_mul, map_inv, inv_mul_eq_one]
 
 theorem isElemAbelian_map_conjNormal {n : ℕ} (hEexp : ∀ x ∈ E, x ^ p = 1)
@@ -143,7 +131,7 @@ theorem card_map_conjNormal [Fact p.Prime] (hEcard : Nat.card E = p ^ 3)
       ring
     exact Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 2) h'
   have hmul := Subgroup.relIndex_mul_card (MulAut.conjNormal (H := K)).ker E
-  rw [Subgroup.relIndex_ker, ker_conjNormal_eq_centralizer, inf_comm, hEC,
+  rw [Subgroup.relIndex_ker, ker_conjNormal, inf_comm, hEC,
     Subgroup.card_map_of_injective E.subtype_injective, hZ, hEcard] at hmul
   have h' : Nat.card (E.map (MulAut.conjNormal (H := K))) * p = p ^ 2 * p := by
     rw [hmul]
@@ -172,7 +160,7 @@ theorem conjNormal_apply_mem_comap {g : X} (hg : g ∈ Subgroup.normalizer (E : 
     MulAut.conjNormal g k ∈ (E.map (MulAut.conjNormal (H := K))).comap MulAut.conj := by
   rw [Subgroup.mem_comap] at hk ⊢
   obtain ⟨x, hx, hxk⟩ := Subgroup.mem_map.mp hk
-  rw [← mulAut_mul_conj_mul_inv, ← hxk, ← map_inv, ← map_mul, ← map_mul]
+  rw [← Fischer.mul_conj_mul_inv, ← hxk, ← map_inv, ← map_mul, ← map_mul]
   exact Subgroup.mem_map_of_mem _ ((Subgroup.mem_normalizer_iff.mp hg x).mp hx)
 
 theorem map_conjNormal_sylow_le (hTI : KSylowTI p K) (U : Sylow p K)
@@ -198,7 +186,7 @@ theorem conjNormal_mem_normalizer [Finite X] (hTI : KSylowTI p K) (U : Sylow p K
         Set (MulAut K)) := by
   refine Subgroup.mem_normalizer_fintype fun n hn => ?_
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hn
-  rw [mulAut_mul_conj_mul_inv]
+  rw [Fischer.mul_conj_mul_inv]
   exact Subgroup.mem_map_of_mem _ (map_conjNormal_sylow_le hTI U hVU hV hg ⟨u, hu, rfl⟩)
 
 theorem conjNormal_mem_of_mem_secondDerived [Finite X] (hTI : KSylowTI p K)
@@ -251,7 +239,7 @@ theorem false_of_rankOneLieAutFacts {X : Type} [Group X] [Finite X] {p : ℕ} [F
   obtain ⟨hOut, hTI, hBor⟩ := hK
   have hne := map_conjNormal_inf_range_conj_ne_bot hOut hEcard hEexp hEC e
   have hVp : IsPGroup p ((E.map (MulAut.conjNormal (H := K))).comap MulAut.conj) :=
-    ((IsPGroup.of_card hEcard).map _).comap_of_injective _ (mulAut_conj_injective hZK)
+    ((IsPGroup.of_card hEcard).map _).comap_of_injective _ (conj_injective_of_center_bot hZK)
   have hV : (E.map (MulAut.conjNormal (H := K))).comap MulAut.conj ≠ ⊥ := by
     intro h
     apply hne
@@ -272,3 +260,10 @@ theorem false_of_rankOneLieAutFacts {X : Type} [Group X] [Finite X] {p : ℕ} [F
   exact neg_one_pow_prime_pow_ne_one hp2 k h
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent
+variable {K : Type} [Group K]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent

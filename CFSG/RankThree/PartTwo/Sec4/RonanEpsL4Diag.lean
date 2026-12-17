@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsGood
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHL4Blocks
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofProj
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -147,15 +148,6 @@ theorem l4E_units_blockdiag {c : GL (Fin 4) K} (h : BlockDiag2 (c : Matrix (Fin 
   apply Units.ext
   rw [Units.val_mul, coe_blkUp, coe_blkLow, hX, hY]
   exact l4E_blockdiag_eq _ h
-
-theorem l4E_det_conj (X B : GL (Fin 2) K) :
-    ((X * B * X⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det =
-      (B : Matrix (Fin 2) (Fin 2) K).det := by
-  have h : (GeneralLinearGroup.det : GL (Fin 2) K →* Kˣ) (X * B * X⁻¹) =
-      (GeneralLinearGroup.det : GL (Fin 2) K →* Kˣ) B := by
-    rw [map_mul, map_mul, map_inv, mul_right_comm, mul_inv_cancel, one_mul]
-  have h' := congrArg Units.val h
-  rwa [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.val_det_apply] at h'
 
 theorem l4E_conj_blkUp (X Y B : GL (Fin 2) K) :
     blkUp X * blkLow Y * blkUp B * (blkUp X * blkLow Y)⁻¹ = blkUp (X * B * X⁻¹) := by
@@ -328,7 +320,7 @@ theorem l4Eps_good_two_blocks [Finite K] {G : Subgroup (GL (Fin 4) K)}
       rw [hgeq]
       exact l4E_conj_blkUp X Y B
     have hdetM : ((X * B * X⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-      rw [l4E_det_conj]
+      rw [glTwoSol_det_conj]
       exact hQ₂det B hB
     have hsub : ((X * B * X⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
         ((g * blkUp B * g⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).submatrix
@@ -400,7 +392,7 @@ theorem l4Eps_good_two_blocks [Finite K] {G : Subgroup (GL (Fin 4) K)}
           rw [hgeq]
           exact l4E_conj_blkLow X Y B
         have hdetM : ((Y * B * Y⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-          rw [l4E_det_conj]
+          rw [glTwoSol_det_conj]
           exact hQ₂det B hB
         have hsub : ((Y * B * Y⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
             ((g * blkLow B * g⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).submatrix
@@ -832,7 +824,7 @@ theorem l4Eps_good_proj [Finite K] (G : Subgroup (GL (Fin 4) K))
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_center_iff.mp (hZ hg) A).symm
   refine GoodEps.map_of_central (projRestrict G) (projRestrict_surjective G) hZ h2 hC ?_
   apply GoodEps.of_map G.subtype G.subtype_injective
-  rw [RonanK429H.map_centralizer_singleton G.subtype G.subtype_injective A, Subgroup.range_subtype]
+  rw [k329o3f_centralizer_map G.subtype G.subtype_injective A, Subgroup.range_subtype]
   exact hgood A hA3 hA1
 
 end Proj

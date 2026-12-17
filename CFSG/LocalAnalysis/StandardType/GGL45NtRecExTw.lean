@@ -5,20 +5,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTriDiag
 public import CFSG.LocalAnalysis.StandardType.GGTwistedF4Diag
 public import CFSG.LocalAnalysis.StandardType.GGTriD4SchurHolds
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45FieldFixReeModel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem ggL45NtRecExTw_center_eq_bot_of_simple {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
 
 private theorem ggL45NtRecExTw_centerPrime_of_schur {p : ℕ} {R : Type} [Group R]
     (hp : p.Prime) (hZR : Subgroup.center R = ⊥)
@@ -68,7 +61,7 @@ theorem ggL45NtRecOn_exTw :
       exact ⟨r, hr.symm⟩
     ·
       exact ggL45NtRecExTw_centerPrime_of_schur hp
-        (ggL45NtRecExTw_center_eq_bot_of_simple hnab)
+        (center_eq_bot_of_nonabelian hnab)
         (ggTriD4SchurInput_holds n hn K hK hsimple)
   ·
     subst ht
@@ -97,7 +90,7 @@ theorem ggL45NtRecOn_exTw :
       exact ⟨r, hr.symm⟩
     ·
       refine ggL45NtRecExTw_centerPrime_of_schur hp
-        (ggL45NtRecExTw_center_eq_bot_of_simple hnab) ?_
+        (center_eq_bot_of_nonabelian hnab) ?_
       intro X _ _ hperf θ
       exact gff_center_eq_bot_ree (K := K) (a := (n - 1) / 2) ha hK hperf (θ.trans e)
 

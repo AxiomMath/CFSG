@@ -31,7 +31,7 @@ theorem exists_mul_ne_of_isCalL1 {X : Type} [Group X] [Finite X] (h : IsCalL1 X)
     exact CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_twistedB2 hSz
   ·
     have hm : StatedClassicalModel X .PSL 3 2 n := hL3.statedClassicalModel (by decide)
-    have : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+    have : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
     obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨eF⟩⟩ := hm
     have hcard : Nat.card X = Nat.card (StatedProj (StatedSL 3 F)) := Nat.card_congr eF.toEquiv
     have hord :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -11,7 +12,7 @@ open Subgroup CFSG.ComponentClassification.GHarris
 theorem card_normalizer_eq_of_card_eq_seven_GL32 {P : Subgroup (GL (Fin 3) (ZMod 2))}
     (hP : Nat.card P = 7) : Nat.card (normalizer (P : Set (GL (Fin 3) (ZMod 2)))) = 21 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have hs := isSimpleGroup_GL32_gh
+  have hs := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hidx : P.index = 24 := by
     have h := P.card_mul_index
     rw [hP, card_GL32_gh] at h

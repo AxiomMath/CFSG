@@ -49,7 +49,7 @@ theorem s21_15Two_of_r899C (D : Data G) (Ch : Choice2011 G) (h211 : S21_1 D Ch)
       (hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn))).trans
       (s21_15_pRank_le_three hSg hr hr2 hL hnot)
   have hk1 : (conjSetOf D.M L).ncard ≠ 1 := fun h =>
-    hne (uc22s217_conjClosure_eq_of_ncard_eq_one h)
+    hne (conjClosure_eq_self_of_ncard_eq_one h)
   have hk3' : (conjSetOf D.M L).ncard ≠ 3 := fun h =>
     h899 he L n hL hLS h fun s' r' hs' hsn' hr' hrs' =>
       s21_15_not_strong_of_torus h211 h1930 c hL hLS' hne hs' hsn' hr' hrs' htor

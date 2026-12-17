@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.S1549DA6Dict
 public import CFSG.Quasithin.Background.S1549DA6Grp
 public import CFSG.Quasithin.Background.S1549DA6Mod
 public import CFSG.Quasithin.Background.S1549DSMod
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,10 +22,10 @@ theorem b51Hyp_ffJ {X L S : Subgroup (MulAut V)}
   classical
   have hXn : X ≤ Subgroup.normalizer (L : Set (MulAut V)) := le_normalizer_of_conj hLn
   have hX2 : ∀ x ∈ X, ∃ e : ℕ, x ^ 2 ^ e ∈ L := fun x hx =>
-    C1Pack153.exists_pow_mem_of_mem_sup_two hS.2.1 (fun s hs => hXn (hS.1 hs)) (hXLS hx)
+    exists_two_pow_mem_of_mem_sup hS.2.1 (fun s hs => hXn (hS.1 hs)) (hXLS hx)
   set G₁ := ffJ X with hG₁
   have hG₁X : G₁ ≤ X := B6.ffJ_le X
-  have hLo := B1Red.isQuasisimple_to_open hLq
+  have hLo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq
   have hG₁n : ∀ y ∈ G₁, ∀ l ∈ L, y * l * y⁻¹ ∈ L := fun y hy l hl => hLn y (hG₁X hy) l hl
   have hG₁2 : ∀ y ∈ G₁, ∃ e : ℕ, y ^ 2 ^ e ∈ L := fun y hy => hX2 y (hG₁X hy)
   have hO2G₁ : pCoreOf 2 G₁ = ⊥ := by
@@ -32,8 +34,8 @@ theorem b51Hyp_ffJ {X L S : Subgroup (MulAut V)}
     rwa [hO2] at h1
   have hFstar : quasithinGenFitting G₁ = L :=
     InternalSec.quasithinGenFitting_eq_of_two_pow hLJ hG₁n hLo hG₁2 hO2G₁
-  refine ⟨?_, hLq, hLs, hLJ, hO2G₁, (InternalSec.ffJ_ffJ X).symm⟩
-  have hZL : centerOf G₁ ≤ L := (FFC.centerOf_le_genFitting G₁).trans hFstar.le
+  refine ⟨?_, hLq, hLs, hLJ, hO2G₁, (EmptyFaithfulMultiple.FFL.ffJ_ffJ X).symm⟩
+  have hZL : centerOf G₁ ≤ L := (C124.centerOf_le_genFitting' G₁).trans hFstar.le
   rw [hFstar, sup_eq_left.mpr hZL]
 
 theorem a6_endgame (hB51 : AsB51) (hB42 : AsB42) (hV : ∀ v : V, v ^ 2 = 1)
@@ -55,12 +57,12 @@ theorem a6_endgame (hB51 : AsB51) (hB42 : AsB42) (hV : ∀ v : V, v ^ 2 = 1)
   have hG₁X : G₁ ≤ X := B6.ffJ_le X
   have hirr := a6_irrPlus hB51 hV hB hLc
   have hAoff := hA.1
-  have hAG₁ : A ≤ G₁ := B6.le_ffJ hAoff
+  have hAG₁ : A ≤ G₁ := B19.le_ffJ hAoff
   have hA' : IsFFStarOffender G₁ A := ⟨hAG₁, hAoff.2⟩
   have hQp : IsPGroup 2 ↥(pCoreOf 2 (P₀ ⊔ S)) := pCoreOf_isPGroup 2 _
   have hQ₁p : IsPGroup 2 ↥(pCoreOf 2 (P₀ ⊔ S) ⊓ G₁) := hQp.to_inf_left
   have hAQ₁ : A ≤ pCoreOf 2 (P₀ ⊔ S) ⊓ G₁ := le_inf hAP hAG₁
-  obtain ⟨T, hT, hQ₁T⟩ := FFC.B59.exists_isSylowTwoOf_ge
+  obtain ⟨T, hT, hQ₁T⟩ := G2D.exists_sylow_le
     (inf_le_right : pCoreOf 2 (P₀ ⊔ S) ⊓ G₁ ≤ G₁) hQ₁p
   have hAT : A ≤ T := hAQ₁.trans hQ₁T
   obtain ⟨C, hC⟩ : ∃ C : Subgroup V, C = fixV L ⊓ commV L := ⟨_, rfl⟩

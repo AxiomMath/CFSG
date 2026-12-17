@@ -49,7 +49,7 @@ structure LiftHyp (ρ : L →* LGL 2 W) (A : Subgroup L) (Z : Submodule (ZMod 2)
 
 variable {ρ : L →* LGL 2 W} {A : Subgroup L} {Z : Submodule (ZMod 2) W}
 
-private lemma w16l_mem_zHat {x : VGL ρ} :
+public lemma w16l_mem_zHat {x : VGL ρ} :
     x ∈ zHat ρ Z ↔ ∃ z ∈ Z, x = SemidirectProduct.inl (Multiplicative.ofAdd z) := by
   unfold zHat
   rw [Subgroup.mem_map]
@@ -59,7 +59,7 @@ private lemma w16l_mem_zHat {x : VGL ρ} :
   · rintro ⟨z, hz, rfl⟩
     exact ⟨Multiplicative.ofAdd z, by simpa using hz, rfl⟩
 
-private lemma w16l_mem_aHatL {x : VGL ρ} :
+public lemma w16l_mem_aHatL {x : VGL ρ} :
     x ∈ aHatL ρ A ↔ ∃ a ∈ A, x = SemidirectProduct.inr a := by
   unfold aHatL
   rw [Subgroup.mem_map]
@@ -128,7 +128,7 @@ private lemma w16l_prodSet_le (hA : LiftHyp ρ A Z) : w16l_prodSet hA ≤ a1L ρ
   obtain ⟨z, hz, a, ha, rfl⟩ := hx
   exact mul_mem_sup ((w16l_mem_zHat).2 ⟨z, hz, rfl⟩) ((w16l_mem_aHatL).2 ⟨a, ha, rfl⟩)
 
-private lemma w16l_mem_a1L_iff (hA : LiftHyp ρ A Z) {x : VGL ρ} :
+public lemma w16l_mem_a1L_iff (hA : LiftHyp ρ A Z) {x : VGL ρ} :
     x ∈ a1L ρ Z A ↔ ∃ z ∈ Z, ∃ a ∈ A,
       x = SemidirectProduct.inl (Multiplicative.ofAdd z) * SemidirectProduct.inr a := by
   constructor
@@ -164,7 +164,7 @@ private lemma w16l_conj_trans_mem (hA : LiftHyp ρ A Z) (u : W) (l : L) {z : W} 
   · refine Z.add_mem hz ?_
     simpa only [neg_sub] using Z.neg_mem (hA.comm_le a ha ((ρ l).symm u))
   · have hρ : ρ (l * a * l⁻¹) u = ρ l (ρ a ((ρ l).symm u)) := w16l_rho_conj_apply l a u
-    simp only [map_add, map_sub, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [map_add, map_sub, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     rw [hρ]
     abel
 
@@ -190,11 +190,6 @@ private lemma w16l_conj_mem_representation (hA : LiftHyp ρ A Z) (u : W) (l : L)
     rw [MulAut.conj_apply, w16l_conj_gen]
   exact ⟨u + ρ l z - ρ (l * a * l⁻¹) u, w16l_conj_trans_mem hA u l hz ha,
     l * a * l⁻¹, by rw [Subgroup.mem_map]; exact ⟨a, ha, rfl⟩, hx'⟩
-
-theorem LiftHyp.mem_a1L_iff (hA : LiftHyp ρ A Z) {x : VGL ρ} :
-    x ∈ a1L ρ Z A ↔ ∃ z ∈ Z, ∃ a ∈ A,
-      x = SemidirectProduct.inl (Multiplicative.ofAdd z) * SemidirectProduct.inr a :=
-  w16l_mem_a1L_iff hA
 
 theorem LiftHyp.isElemAbelian_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) :
     IsElemAbelian 2 (a1L ρ Z A) := by
@@ -297,7 +292,7 @@ theorem LiftHyp.isTI_a1L [Finite L] [Finite W] (hA : LiftHyp ρ A Z) : IsTI (a1L
           change ρ a1 w - w ∈ Z.map ((ρ l : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W)
           rw [hρa, Submodule.mem_map]
           refine ⟨ρ a0 ((ρ l).symm w) - (ρ l).symm w, hA.comm_le a0 ha0 ((ρ l).symm w), ?_⟩
-          simp only [map_sub, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+          simp only [map_sub, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
         exact (Submodule.ne_bot_iff (Z ⊓ Z')).2
           ⟨ρ a1 w - w, ⟨hA.comm_le a1 ha1 w, hzZ'⟩, sub_ne_zero.2 hw⟩
       · exact (Submodule.ne_bot_iff (Z ⊓ Z')).2 ⟨z1, hmem, hz1zero⟩

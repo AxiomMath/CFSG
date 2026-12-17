@@ -17,6 +17,7 @@ public meta import CFSG.Open.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import Certificates.Kernel.Misc.Coset.C10011
 
 public section
 
@@ -48,10 +49,6 @@ theorem psi_s43 (i j : Fin 45) : psi (s43 i) j = tauFun i j := by
 theorem conj_s43 (g : PSp43) (j : Fin 45) : g * s43 j * g⁻¹ = s43 (psi g j) := by
   have hg : g ∈ Y43 := by rw [Y43_eq_top]; exact Subgroup.mem_top g
   rw [psi_apply, s43_s43Idx (conj_mem_range hg j).1]
-
-theorem card_PSp43 : Nat.card PSp43 = 25920 := by
-  rw [Nat.card_congr psp43EquivU2.toEquiv]
-  exact card_U2_four
 
 @[expose] noncomputable def xElt : PSp43 := s43 0
 
@@ -140,17 +137,13 @@ theorem relators_eval :
     exact rep_seq _
   exact wordProd_eq_one_of_relCheck hn (rep_tau 0) hxi (rep_seq bIdx) hyi relCheck_eq
 
-theorem card_le :
-    Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 25920 :=
-  Certificates.certificate10011.2
-
 theorem isPresentation_PSp43 :
     IsPresentation (fun i : Fin 2 => img2 xElt yElt i.val) (wordSet rels) :=
   IsPresentation.of_wordProd_of_card closure_xy
     (fun v hv => relators_eval v (by
       rw [checkWords, List.map_append]
       exact List.mem_append_left _ hv))
-    card_le (by rw [card_PSp43])
+    CertificateChecks.KernelMiscCoset.C10011.card_le (by rw [card_PSp43])
 
 theorem commWord_eval (i : Fin 2) :
     FreeGroup.lift (fun j : Fin 2 => img2 xElt yElt j.val)

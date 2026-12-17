@@ -51,7 +51,7 @@ private theorem tpbcc_core_of_support
 theorem tpbcCore_holds
     : TpbcCore := by
   intro p m n hp hp2 hm hn K _ _ hK x J E hx1 hxE hE hJ hlab hcomm
-  have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : CharP K 2 := hchar
   have : NeZero (m + 1) := ⟨by omega⟩
   obtain ⟨hxp, hxord⟩ := tpbcc_pow_orderOf hp hE hxE hx1

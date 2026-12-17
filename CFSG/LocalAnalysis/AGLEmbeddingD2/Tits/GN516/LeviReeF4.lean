@@ -99,7 +99,7 @@ theorem TwoParLevi.exists_of_equiv [Finite S'] (e : S ≃* S') {T P₁ P₂ : Su
     (h : TwoParLevi S T P₁ P₂) {T' : Subgroup S'} (hT' : IsSylowTwoOf T' ⊤) :
     ∃ P₁' P₂' : Subgroup S', TwoParLevi S' T' P₁' P₂' := by
   have h1 := h.map e
-  obtain ⟨g, hg⟩ := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.exists_conj_of_sylowTwo h1.tp.sylow hT'
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq h1.tp.sylow hT'
   rw [← hg]
   exact ⟨_, _, h1.map (MulAut.conj g)⟩
 

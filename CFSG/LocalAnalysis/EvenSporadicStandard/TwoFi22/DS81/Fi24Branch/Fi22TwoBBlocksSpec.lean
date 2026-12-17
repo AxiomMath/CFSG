@@ -3,7 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBBlocksAction
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.U42Basic
-public import Certificates.Certificate450107
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.Sporadic.Fi22.B450107
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBBlocksCheck
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public noncomputable section
 
@@ -115,7 +118,7 @@ theorem checkBlocks_spec
     exact hw10 _ (List.getElem_mem _)
   have hTrep : ∀ k : Fin 10, Rep 45 T[(k : ℕ)]! (blockTau k) := by
     intro k
-    rw [hT, tauArrs, getElem!_ofFn_arr _ k.2]
+    rw [hT, tauArrs, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ k.2]
     exact rep_wordA (gs := xyfN) (j := 3) hXrep hXirep _ (hlet3 k)
   have hTirep : ∀ k : Fin 10, Rep 45 Ti[(k : ℕ)]! (blockTau k)⁻¹ := fun k =>
     rep_inv_of_isInvA (hTrep k) (allLt_spec hTinv k.2)
@@ -153,22 +156,22 @@ theorem checkBlocks_spec
       · exact key 2
   have hSrep : ∀ k : Fin 10, Rep 3510 S[(k : ℕ)]! (cGen k) := by
     intro k
-    rw [hS, getElem!_ofFn_arr _ k.2]
+    rw [hS, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ k.2]
     exact rep_genArr k
   have hSirep : ∀ k : Fin 10, Rep 3510 Si[(k : ℕ)]! (cGen k)⁻¹ := by
     intro k
     have hk : (k : ℕ) < S.size := by simp [hS]
     rw [hSi, getElem!_pos (S.map (invCand 3510)) (k : ℕ) (by simpa using hk), Array.getElem_map,
-      ← getElem!_pos S (k : ℕ) hk, hS, getElem!_ofFn_arr _ k.2]
+      ← getElem!_pos S (k : ℕ) hk, hS, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ k.2]
     exact rep_fi22CentPerm_inv (cLine_lt k)
   have hqrep : ∀ j : Fin 10, Rep 3510 qa[(j : ℕ)]! (qGen j) := by
     intro j
-    rw [hqa, getElem!_ofFn_arr _ j.2]
+    rw [hqa, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ j.2]
     exact rep_wordA (gs := fun h => fi22CentPerm (cLine h)) (j := 10)
       (fun h hh => hSrep ⟨h, hh⟩) (fun h hh => hSirep ⟨h, hh⟩) _ (lettersOK_qWords j.2 hq)
   have hlab : ∀ p : Fin 3510, lab[(p : ℕ)]! = labelOf p := by
     intro p
-    rw [hlabdef, labelArr, getElem!_ofFn_arr _ p.2]
+    rw [hlabdef, labelArr, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ p.2]
   refine ⟨fun k p => blockOf_act hlab (hSrep k) (hTrep k) (allLt_spec hact k.2) p,
     fun p => blockOf_eq_of_arr hlab rep_t1Arr ht1 p,
     fun j p => blockOf_eq_of_arr hlab (hqrep j) (allLt_spec hqk j.2) p, ?_, hclos, hTrep⟩
@@ -221,7 +224,7 @@ theorem exists_rho :
     ∃ ρ : ↥Cbar →* Equiv.Perm (Fin 45), ρ.range = QA45.originalSubgroup ∧
       ρ.ker = Qbar.subgroupOf Cbar ∧
       ∀ (k : Fin 10) (hk : cGen k ∈ Cbar), ρ ⟨cGen k, hk⟩ = blockTau k := by
-  obtain ⟨hact, ht1, hq, hsurj, hclos, -⟩ := checkBlocks_spec Certificates.certificate450107
+  obtain ⟨hact, ht1, hq, hsurj, hclos, -⟩ := checkBlocks_spec CertificateChecks.KernelSpor.B450107.check
   obtain ⟨ρ, h1, h2, h3⟩ :=
     exists_block_hom cGen Cbar closure_cGen blockOf hsurj (fun k => blockTau k) hact
   have hrange : ρ.range = QA45.originalSubgroup := h3.trans hclos

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKRank3Omega
 import CFSG.Open.StatedZModTwo
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,13 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open Subgroup CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem s15k_cov_card_table (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod,
-    Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod _) ≃ _), Nat.card_zmod]
 
 private theorem s15k_cov_center_of_table (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type}
     [Group X] [Finite X] (hq : CFSG.Open.IsQuasisimple X)
@@ -33,7 +27,7 @@ private theorem s15k_cov_center_of_table (hGA : CFSG.Open.GriessAllModelsStateme
   have hcard : Nat.card (CFSG.Open.griessHopfMultiplier (X ⧸ center X)) =
       ((genericOrders t n 2 1).1 * (genericOrders t n 2 1).2) *
         ((exceptionalOrders t n 2 1).1 * (exceptionalOrders t n 2 1).2) := by
-    rw [Nat.card_congr e.toEquiv, s15k_cov_card_table]
+    rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
   have hne : ((genericOrders t n 2 1).1 * (genericOrders t n 2 1).2) *
       ((exceptionalOrders t n 2 1).1 * (exceptionalOrders t n 2 1).2) ≠ 0 := fun h0 => by
     rw [h0] at hord
@@ -41,7 +35,7 @@ private theorem s15k_cov_center_of_table (hGA : CFSG.Open.GriessAllModelsStateme
   have : Finite (CFSG.Open.griessHopfMultiplier (X ⧸ center X)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact hne)
   have h1 := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_center_dvd_hopf
-    (s15_Three_qs_of_open hq) (MulEquiv.refl (X ⧸ center X))
+    (Quasithin.E2.isQuasisimple_of_open hq) (MulEquiv.refl (X ⧸ center X))
   rw [hcard] at h1
   have h2 : Nat.card (center X) ∣ 4 := h1.trans hord
   have h3 : Nat.card (center X) = 1 := by
@@ -125,7 +119,7 @@ private theorem s15k_cov_center_alt {X : Type} [Group X] [Finite X]
     (hq : CFSG.Open.IsQuasisimple X) (hodd : Odd (Nat.card (center X))) {n : ℕ} (hn : 8 ≤ n)
     (e : X ⧸ center X ≃* alternatingGroup (Fin n)) : center X = ⊥ := by
   have hd := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.card_center_dvd_of_alt
-    (s15_Three_qs_of_open hq) (by omega : 5 ≤ n) e
+    (Quasithin.E2.isQuasisimple_of_open hq) (by omega : 5 ≤ n) e
   rw [CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup hn] at hd
   have h1 : Nat.card (center X) = 1 := by
     have hle : Nat.card (center X) ≤ 2 := Nat.le_of_dvd (by norm_num) hd

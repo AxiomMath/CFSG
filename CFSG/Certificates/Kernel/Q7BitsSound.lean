@@ -10,16 +10,6 @@ namespace CFSG.Certificates.Kernel.Q7Bits
 
 open CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
 
-theorem forceN_eq {β : Sort _} (y : Nat) (k : Nat → β) : forceN y k = k y := by
-  unfold forceN
-  cases h : Nat.beq y 0
-  · rfl
-  · rw [Nat.eq_of_beq_eq_true h]
-    rfl
-
-theorem forceV7_eq {β : Sort _} (v : N7) (k : N7 → β) : forceV7 v k = k v := by
-  simp only [forceV7, forceN_eq]
-
 @[expose] def VtxL (c : N7) (L : Nat) : Prop :=
   vtxF c (herN c c) (laneVec c L) (hDiag (laneVec c L)) = true
 
@@ -125,7 +115,7 @@ theorem rowCore_walks {c : N7} (hc : Lt49 c) (hc3 : c.x3 = 1) {rootL : Nat}
 theorem rowCheck_sound {row : Array Nat} {rootL : Nat} {lvls : List (List Nat)}
     (h : rowCheck row rootL lvls = true) : q7RowCheck row = true := by
   unfold rowCheck at h
-  rw [forceV7_eq] at h
+  rw [Rec.forceV7_eq] at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, hc3⟩, hff⟩, hl⟩, hr⟩, hcore⟩ := h
   have hc : Lt49 (rowN row) := ⟨h0, h1, h2, h3, h4, h5, h6⟩

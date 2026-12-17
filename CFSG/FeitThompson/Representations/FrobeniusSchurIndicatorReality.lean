@@ -43,11 +43,6 @@ theorem frobeniusSchurIndicator_one : frobeniusSchurIndicator (1 : G → ℂ) = 
   rw [frobeniusSchurIndicator_def]
   simp [Nat.card_eq_fintype_card, Finset.card_univ]
 
-omit [Group G] in
-theorem cfInner_one_right (f : G → ℂ) :
-    cfInner f (1 : G → ℂ) = (Nat.card G : ℂ)⁻¹ * ∑ g : G, f g := by
-  simp [cfInner_def]
-
 variable [FiniteDimensional ℂ V]
 
 theorem frobeniusSchurIndicator_character_eq_cfInner_sub (ρ : Representation ℂ G V) :

@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldNbrTableB
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -23,10 +25,6 @@ private def a8ja_etaSign : Fin 3 → (ZMod 7)ˣ := ![1, 1, -1]
 
 private theorem a8ja_etaSign_mem (i : Fin 3) : a8ja_etaSign i ∈ CoordSp.signs 7 := by
   fin_cases i <;> simp [a8ja_etaSign, CoordSp.mem_signs]
-
-private theorem a8ja_symm_zero (σ : Equiv.Perm (Fin 4)) (hσ : σ 0 = 0) : σ.symm 0 = 0 := by
-  have h := congrArg σ.symm hσ
-  simpa using h.symm
 
 private def a8ja_perm4Fun (π : Equiv.Perm (Fin 3)) : Fin 4 → Fin 4 :=
   Fin.cases 0 (fun i => (π.symm i).succ)
@@ -85,19 +83,11 @@ private theorem a8ja_perm4_symm_succ (π : Equiv.Perm (Fin 3)) (i : Fin 3) :
   exact (Equiv.symm_apply_eq (a8ja_perm4 π)).mpr (by
     rw [a8ja_perm4_succ, Equiv.symm_apply_apply])
 
-private theorem a8ja_vecMul_a8PermMat (σ : Equiv.Perm (Fin 4)) (v : Fin 4 → ZMod 7) (j : Fin 4) :
-    vecMul v (a8PermMat σ) j = v (σ.symm j) := by
-  have h : a8PermMat σ = σ.permMatrix (ZMod 7) := by
-    ext i j
-    simp [a8PermMat, Equiv.Perm.permMatrix, eq_comm]
-  rw [h, Matrix.vecMul_permMatrix]
-  rfl
-
 private theorem a8ja_vecMul_perm4 (π : Equiv.Perm (Fin 3)) (s : Fin 3 → ZMod 7) (k : ℕ) :
     vecMul (Fin.cons (k : ZMod 7) s : Fin 4 → ZMod 7) (a8PermMat (a8ja_perm4 π)) =
       Fin.cons (k : ZMod 7) (s ∘ π) := by
   funext j
-  rw [a8ja_vecMul_a8PermMat]
+  rw [om8_vecMul_a8PermMat]
   refine Fin.cases ?_ (fun i => ?_) j
   · rw [a8ja_perm4_symm_zero, Fin.cons_zero, Fin.cons_zero]
   · rw [a8ja_perm4_symm_succ, Fin.cons_succ, Fin.cons_succ]
@@ -107,7 +97,7 @@ private noncomputable def a8ja_permSuccFun (σ : Equiv.Perm (Fin 4)) (hσ : σ 0
     Fin 3 → Fin 3 :=
   fun i => Fin.pred (σ.symm i.succ) (by
     intro h
-    have h1 : σ.symm i.succ = σ.symm 0 := by rw [h, a8ja_symm_zero σ hσ]
+    have h1 : σ.symm i.succ = σ.symm 0 := by rw [h, om8_symm_zero σ hσ]
     exact Fin.succ_ne_zero i (σ.symm.injective h1))
 
 private theorem a8ja_permSuccFun_injective (σ : Equiv.Perm (Fin 4)) (hσ : σ 0 = 0) :
@@ -192,58 +182,6 @@ private theorem a8ja_vecMul_signThree (v : Fin 4 → ZMod 7) :
           Fin 4 → ZMod 7) 3)
     rw [show (3 : Fin 4) = (2 : Fin 3).succ from rfl, Fin.cons_succ]
     simp [a8SignThree, a8ja_etaSign, Matrix.vecMul, dotProduct, Matrix.diagonal]
-
-private theorem a8ja_centralizer_inf_eq {G : Type} [Group G] {L D : Subgroup G} {x y e : G}
-    {k : ℕ} (hD : D = Subgroup.closure ({x, y} : Set G)) (hy : y = e * x ^ k)
-    (hLx : L ≤ Subgroup.centralizer ({x} : Set G)) (_heL : e ∈ L) :
-    L ⊓ Subgroup.centralizer (D : Set G) = L ⊓ Subgroup.centralizer ({e} : Set G) := by
-  apply le_antisymm
-  · rintro l ⟨hlL, hlD⟩
-    refine ⟨hlL, ?_⟩
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    have hly : l * y = y * l := by
-      have h1 : l ∈ Subgroup.centralizer ({x, y} : Set G) := by
-        rwa [hD, Subgroup.centralizer_closure] at hlD
-      exact (Subgroup.mem_centralizer_iff.mp h1 y (by simp)).symm
-    have hlx : l * x = x * l := Subgroup.mem_centralizer_singleton_iff.mp (hLx hlL)
-    have he_eq : e = y * (x ^ k)⁻¹ := by rw [hy]; group
-    rw [he_eq]
-    exact (show Commute l y from hly).mul_right
-      (((show Commute l x from hlx).pow_right k).inv_right)
-  · rintro l ⟨hlL, hle⟩
-    refine ⟨hlL, ?_⟩
-    rw [hD, Subgroup.centralizer_closure]
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro g hg
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-    rcases hg with hgx | hgy
-    · rw [hgx]
-      exact (Subgroup.mem_centralizer_singleton_iff.mp (hLx hlL)).symm
-    · rw [hgy]
-      have hle' : l * e = e * l := Subgroup.mem_centralizer_singleton_iff.mp hle
-      have hlx : l * x = x * l := Subgroup.mem_centralizer_singleton_iff.mp (hLx hlL)
-      have hly : l * y = y * l := by
-        rw [hy]
-        exact (show Commute l e from hle').mul_right ((show Commute l x from hlx).pow_right k)
-      exact hly.symm
-
-private theorem a8ja_not_mem_zpowers {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} (hcfg : GGConfig 7 B Bs x L D J) {y : G} {K : Subgroup G}
-    (hnb : GGNbr 7 B x D J y K) : x ∉ Subgroup.zpowers y := by
-  intro hx
-  have hyBs : y ∈ Bs := hcfg.2.1.1 hnb.1.2.1
-  have hDle : D ≤ Subgroup.zpowers y := by
-    rw [hnb.2.1, Subgroup.closure_le]
-    rintro z hz
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
-    rcases hz with hzx | hzy
-    · rw [hzx]; exact hx
-    · rw [hzy]; exact Subgroup.mem_zpowers _
-  have hy7 : y ^ 7 = 1 := hcfg.2.1.2.1.2 y hyBs
-  have hord : orderOf y ≤ 7 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hy7)
-  have hle : Nat.card D ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
-  rw [hcfg.2.2.1.2.2.1, Nat.card_zpowers] at hle
-  omega
 
 private theorem a8ja_conjAut_perm {G : Type} [Group G] {Bs L J : Subgroup G} {x : G}
     (hxB : x ∈ Bs) (ιB : Additive ↥Bs ≃+ (Fin 4 → ZMod 7))
@@ -409,7 +347,7 @@ theorem ggA8Nbr_lSideSp
   obtain ⟨β, hβal, hβe⟩ := hβ
   have hb1 : CoordSp.frameHom ψ A₀ hζ (Multiplicative.ofAdd β) ≠ 1 := by
     rw [hβe]; exact he₀_ne
-  have hcent_eq := a8ja_centralizer_inf_eq hnb.2.1 hy_eq hLx he₀.2
+  have hcent_eq := om8_centralizer_inf_eq hnb.2.1 hy_eq hLx he₀.2
   have hcomp : CFSG.Assembly.IsComponentOf J
       (ψ.range ⊓ Subgroup.centralizer
         ({CoordSp.frameHom ψ A₀ hζ (Multiplicative.ofAdd β)} : Set G)) := by

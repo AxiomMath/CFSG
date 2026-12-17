@@ -51,7 +51,7 @@ theorem orbit_ne_of_rank_one_quasisimple {τ : Tag} {L : Type} [Field L] [IsAlgC
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S
   have : Fact r.Prime := ⟨hr⟩
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
@@ -66,7 +66,7 @@ theorem orbit_ne_of_rank_one_quasisimple {τ : Tag} {L : Type} [Field L] [IsAlgC
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom ta) i =
       (CFSG.LieType.Chevalley.rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom ta) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -85,7 +85,7 @@ theorem orbit_ne_of_rank_one_quasisimple {τ : Tag} {L : Type} [Field L] [IsAlgC
     Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
   have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-  exact LieComp.not_isSolvable_of_isQuasisimple hQS inferInstance
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQS inferInstance
 
 end TwE6UniqAbs
 

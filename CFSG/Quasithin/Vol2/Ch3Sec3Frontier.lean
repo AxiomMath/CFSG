@@ -18,12 +18,6 @@ theorem theorem311 :
     Theorem311Stmt :=
   theorem311Stmt_of_C58 theoremC58_proved
 
-theorem a312List :
-    Vol2Native.A312ListFactsCat :=
-  Vol2Native.A312L.a312ListFactsCat_of_residual Vol2Native.threeCoverFactCat
-    (A38c14.A312ResidualRest.toResidual
-      A38c17.a312ResidualRest2_holds.toRest3.toRest4.toRest10.toRest)
-
 end Frontier331
 
 end CFSG.Quasithin.H13

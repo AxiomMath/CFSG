@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidPoly
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem commute_coeff_one_two (ι : K →+* L) {q s : ℕ} (hq : 3 ≤ q) (hs : 
   set p := prodList q a b ks with hp
   set σ := ∑ k ∈ Finset.range s, q ^ k with hσdef
   set N := Fintype.card K - 1 with hNdef
-  have hσ : (q - 1) * σ + 1 = q ^ s := geom_sum_aux q s (by omega)
+  have hσ : (q - 1) * σ + 1 = q ^ s := geom_two_pow q s (by omega)
   have hNσ : N = (q - 1) * σ := by omega
   have hσ1 : 1 ≤ σ := by
     rw [hσdef]

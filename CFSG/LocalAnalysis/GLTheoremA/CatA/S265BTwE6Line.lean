@@ -76,7 +76,7 @@ theorem exists_twE6LineModel_of_glaPComponent_of_equiv {P : Type} [Group P] [Fin
   have hK3 : ringChar K ≠ 3 := by rw [ringChar.eq K 2]; decide
   obtain ⟨D⟩ := nonempty_twE6LineLang K σ 2 hK3 hσ (by rw [hK]; norm_num) le_rfl h hh1 hh3
   have hJe : GLAPComponent 3 (fixSubgroup (MulAut.congr e β)) (J.map e.toMonoidHom) := by
-    rw [CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr]
+    rw [kdc_fixSubgroup_congr]
     refine glaPComponent_map Nat.prime_three e.toMonoidHom ?_ hJ
     rw [(MonoidHom.ker_eq_bot_iff e.toMonoidHom).2 e.injective, inf_bot_eq, Subgroup.card_bot]
     exact Nat.coprime_one_right 3

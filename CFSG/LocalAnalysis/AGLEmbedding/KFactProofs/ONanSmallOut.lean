@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinTwo
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutPCard
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3InvolveCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFam
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -80,7 +82,7 @@ theorem autPInner_of_isSmallUnitary (hp : p.Prime) (hp2 : p ≠ 2) (hs : IsSimpl
     rw [hd]
     simpa using hqe
   refine autPInner_of_pInner (pInner_of_card_dvd hp T
-    (center_eq_bot_of_isSimpleGroup_nonabelian hnab) 1 (by simpa using hp.one_lt.ne') ?_)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) 1 (by simpa using hp.one_lt.ne') ?_)
   intro S hS
   have h := kFactUnitaryAutPCard K p d hp2 ⟨q, hqp, hd⟩ ⟨e⟩ S hS
   rw [hfe] at h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3IMain
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 
@@ -21,10 +22,10 @@ theorem sgnB_zero (v : D4Vec) : sgnB (fun _ => false) v = false := by
 
 theorem perm_cube (m : ℕ) (v : D4Vec) :
     permLattice (d4Rho ^ m) (permLattice (d4Rho ^ m) (permLattice (d4Rho ^ m) v)) = v := by
-  rw [← permLattice_mul', ← permLattice_mul']
+  rw [← LieType.Chevalley.permLattice_mul, ← LieType.Chevalley.permLattice_mul]
   have : d4Rho ^ m * d4Rho ^ m * d4Rho ^ m = 1 := by
-    rw [← pow_add, ← pow_add, show m + m + m = 3 * m by ring, pow_mul, d4Rho_pow_three, one_pow]
-  rw [this, permLattice_one']
+    rw [← pow_add, ← pow_add, show m + m + m = 3 * m by ring, pow_mul, CFSG.HardMathSupport.Lang.D4Three.d4Rho_pow_three', one_pow]
+  rw [this, StandardType.GGFinModel.permLattice_one_aux]
 
 theorem invariant_of_perm :
     ∀ m ∈ ({2, 4} : Finset ℕ), ∀ b : D4Idx → Bool, (∀ i, b ((d4Rho ^ m) i) = b i) →
@@ -34,15 +35,9 @@ theorem rA_isRoot : ∀ i : D4Idx, IsRoot Tag.D4 (rA i) := fun i => by
   have : ∀ i : D4Idx, rA i ∈ rootFinset Tag.D4 := by decide +kernel
   exact mem_rootFinset.1 (this i)
 
-theorem two_ne_zero_of_charThree [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h
-  have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K 3] at this
-  omega
-
 theorem neg_one_ne_one_of_charThree [CharP K 3] : (-1 : K) ≠ 1 := by
   intro h
-  apply two_ne_zero_of_charThree (K := K)
+  apply two_ne_zero_of_char3 (K := K)
   linear_combination -h
 
 theorem chev_card_le_inner_stable [CharP K 3] (α : MulAut ↥(adjointGroup Tag.D4 K))
@@ -98,7 +93,7 @@ theorem chev_card_le_inner_stable [CharP K 3] (α : MulAut ↥(adjointGroup Tag.
       have : (1 : K ≃+* K) (Multiplicative.toAdd q δ) = Multiplicative.toAdd q δ := rfl
       rw [this] at h'
       linear_combination -h'
-    exact (mul_eq_zero.1 h2).resolve_left (two_ne_zero_of_charThree (K := K))
+    exact (mul_eq_zero.1 h2).resolve_left (two_ne_zero_of_char3 (K := K))
   have : ∀ k, Fintype (UnitRoots Tag.D4 k) := fun k => Fintype.ofFinite _
   let Sset : ∀ k, Finset (UnitRoots Tag.D4 k) :=
     fun k => Finset.univ.filter fun δ => sgnB b δ.1 = false

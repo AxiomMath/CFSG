@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.F135LastParts
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Embed
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Shared.Foundations.Basic_4
 
 public section
 
@@ -66,23 +69,6 @@ theorem isPGroup_dPrime (hcrit : Crit135 L p C) {z : G} (hz : z ∈ L) :
     IsPGroup p (dPrime L p C z) :=
   IsPGroup.to_le isPGroup_dOf (dPrime_le_dOf hcrit hz)
 
-theorem L_le_centralizer (hD : Sec13Data G A c L) : L ≤ Subgroup.centralizer ({c} : Set G) :=
-  (CFSG.RankThree.PartOne.mem_thetaComponentsAt_iff.mp
-    (CFSG.RankThree.PartTwo.Sec13.lA_subset A c hD.mem_lA)).1
-
-theorem orderOf_c (hD : Sec13Data G A c L) : orderOf c = 3 :=
-  (Nat.card_zpowers c).symm.trans
-    (CFSG.RankThree.PartTwo.Sec13.zpowers_mem_omegaA_iff.mp hD.zpowers_mem_omegaA).2.1
-
-omit [Finite G] in
-theorem ga_isPGroup_subgroupOf {H : Subgroup G} (hH : IsPGroup p H) (K : Subgroup G) :
-    IsPGroup p (H.subgroupOf K) := by
-  intro s
-  have hsH : ((s : K) : G) ∈ H := Subgroup.mem_subgroupOf.mp s.2
-  obtain ⟨k, hk⟩ := hH ⟨((s : K) : G), hsH⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  simpa using congrArg Subtype.val hk
-
 theorem ga_isSubnormal_dOf_subgroupOf (hcrit : Crit135 L p C) {X : Subgroup G}
     (hLsub : (L.subgroupOf X).IsSubnormal) : ((dOf L p C).subgroupOf X).IsSubnormal := by
   have hle : (dOf L p C).subgroupOf X ≤ L.subgroupOf X := Subgroup.subgroupOf_mono X dOf_le_L
@@ -100,14 +86,14 @@ theorem ga_dOf_le_pCoreOf (hcrit : Crit135 L p C) {X : Subgroup G} (hdX : dOf L 
     ga_isSubnormal_dOf_subgroupOf hcrit hLsub
   have hp : IsPGroup p ((dOf L p C).subgroupOf X) := ga_isPGroup_subgroupOf isPGroup_dOf X
   have : Fact p.Prime := ⟨hcrit.prime⟩
-  have hle := CFSG.LocalAnalysis.RankThreeTheoremC.le_pCore_of_isSubnormal_of_isPGroup hS hp
+  have hle := LocalAnalysis.RankThreeTheoremC.thc_le_pCore hS hp
   calc dOf L p C = ((dOf L p C).subgroupOf X).map X.subtype :=
         (Subgroup.map_subgroupOf_eq_of_le hdX).symm
     _ ≤ (CFSG.pCore p X).map X.subtype := Subgroup.map_mono hle
 
 theorem dOf_le_pCoreOf (hD : Sec13Data G A c L) (hcrit : Crit135 L p C) :
     dOf L p C ≤ CFSG.Open.pCoreOf p (Subgroup.centralizer ({c} : Set G)) :=
-  ga_dOf_le_pCoreOf hcrit (le_trans dOf_le_L (L_le_centralizer hD))
+  ga_dOf_le_pCoreOf hcrit (le_trans dOf_le_L (Sec13Data.le_centralizer hD))
     (CFSG.RankThree.PartOne.isSubnormal_of_mem_thetaComponentsAt
       (CFSG.RankThree.PartTwo.Sec13.lA_subset A c hD.mem_lA))
 

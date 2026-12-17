@@ -34,7 +34,7 @@ theorem tab_node {j : ℕ} (hj : j < j2Prog.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using j2_valid)
+      interval_cases i <;> simp) (by simpa using LQT.C4142.valid)
   have hs : j < (j2Prog.foldl slpStepA #[(tab 315 ga).toArray, (tab 315 gb).toArray]).size := by
     rw [slp_size]
     simpa [Nat.add_comm] using hj
@@ -111,9 +111,9 @@ theorem j2K_sGens : genTabs 315 j2SgK = j2STabs ∧
       (slpTabsA (tab 315 ga).toArray (tab 315 gb).toArray j2Prog) j2Qp
       143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 := by
     rw [j2_ta', j2_tb']
-    exact j2_cert
+    exact LQT.C4142.cert
   have := sGens_of_baseCertS (n := 315) (List.range 315) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful ga gb j2Prog j2_valid j2Qp 143 181 185 183 187 j2Enum.1
+    base_of_faithful ga gb j2Prog LQT.C4142.valid j2Qp 143 181 185 183 187 j2Enum.1
     j2Enum.2.1 j2Enum.2.2 7 hc
   refine ⟨?_, this.2⟩
   rw [j2SgK, this.1, j2_ta', j2_tb']

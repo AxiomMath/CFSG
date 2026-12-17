@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Config
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,27 +14,6 @@ namespace L15422
 section Elementary
 
 variable {D : Type*} [Group D]
-
-theorem exists_ne_of_card_eq_four {E : Subgroup D} (hE : Nat.card E = 4) :
-    ∃ a ∈ E, ∃ b ∈ E, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  by_contra h
-  push Not at h
-  obtain ⟨a, ha, ha1⟩ : ∃ a ∈ E, a ≠ 1 := by
-    by_contra h'
-    push Not at h'
-    have hb : E = ⊥ := (Subgroup.eq_bot_iff_forall E).mpr h'
-    rw [hb, Subgroup.card_bot] at hE
-    omega
-  have hsub : (E : Set D) ⊆ {1, a} := by
-    intro x hx
-    by_cases hx1 : x = 1
-    · exact Or.inl hx1
-    · exact Or.inr (h x hx a ha hx1 ha1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, a} : Set D).ncard ≤ 2 :=
-    (Set.ncard_insert_le 1 {a}).trans (by rw [Set.ncard_singleton])
-  have h3 : (E : Set D).ncard = 4 := by rw [← Nat.card_coe_set_eq]; exact hE
-  omega
 
 theorem pow_three_eq_one_of_odd {M : Type*} [Group M] {k : ℕ} (hM : Nat.card M = 2 ^ k * 3)
     {g : M} (hg : Odd (orderOf g)) : g ^ 3 = 1 := by
@@ -89,7 +69,7 @@ theorem false_of_mulEquiv_center {T E : Subgroup D} {M : Type*} [Group M] (e : �
       a = 1 ∨ b = 1 ∨ a = b)
     (hET : E ≤ T) (hEc : E ≤ Subgroup.centralizer (T : Set D)) (hE : Nat.card E = 4)
     (hE2 : ∀ z ∈ E, z ^ 2 = 1) : False := by
-  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_ne_of_card_eq_four hE
+  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_nonid hE
   have hcen : ∀ x (hx : x ∈ E) (g : M), e ⟨x, hET hx⟩ * g = g * e ⟨x, hET hx⟩ := by
     intro x hx g
     obtain ⟨y, rfl⟩ := e.surjective g

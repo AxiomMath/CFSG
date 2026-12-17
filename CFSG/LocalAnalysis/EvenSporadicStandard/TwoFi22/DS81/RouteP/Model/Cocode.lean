@@ -29,16 +29,20 @@ theorem length_conjACols : conjACols.length = 11 := rfl
 
 theorem length_conjBCols : conjBCols.length = 11 := rfl
 
+set_option maxRecDepth 100000 in
 theorem actM_cocodeN_cocodeM : ∀ m < 2 ^ 11, actM cocodeNCols (actM cocodeMCols m) = m := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem actM_cocodeM_cocodeN : ∀ m < 2 ^ 11, actM cocodeMCols (actM cocodeNCols m) = m := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem actM_cocodeM_conjA : ∀ m < 2 ^ 11,
     actM cocodeMCols (actM conjACols m) = actM (matA aArr) (actM cocodeMCols m) := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem actM_cocodeM_conjB : ∀ m < 2 ^ 11,
     actM cocodeMCols (actM conjBCols m) = actM (matA bArr) (actM cocodeMCols m) := by
   decide +kernel

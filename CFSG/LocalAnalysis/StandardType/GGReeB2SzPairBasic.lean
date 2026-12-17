@@ -41,7 +41,7 @@ private theorem blockElt_one_smul_eq_foldr
     (ReeTag.F4.blockElt (fi 1)) • v =
       (ReeTag.F4.reeOrbitWord (fi 1)).foldr (reflect ReeTag.F4.tag) v := by
   change ((coxeterSystem ReeTag.F4.tag).wordProd (ReeTag.F4.reeOrbitWord (fi 1))) • v = _
-  rw [CFSG.LieType.Ree.wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 private theorem blockElt_zero_one_zero_smul_eq_foldr
     (v : Fin ReeTag.F4.tag.rank → ℤ) :
@@ -52,7 +52,7 @@ private theorem blockElt_zero_one_zero_smul_eq_foldr
       (coxeterSystem ReeTag.F4.tag).wordProd (ReeTag.F4.reeOrbitWord 1) *
       (coxeterSystem ReeTag.F4.tag).wordProd (ReeTag.F4.reeOrbitWord 0)) • v = _
   rw [mul_assoc, ← CoxeterSystem.wordProd_append, ← CoxeterSystem.wordProd_append,
-    CFSG.LieType.Ree.wordProd_smul]
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rfl
 
 private theorem blockElt_one_blockElt_zero_one_zero_root_check :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +15,7 @@ abbrev SL5 : Type := Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)
   carrier := {A | (A : Matrix (Fin 5) (Fin 5) (ZMod 2)).BlockTriangular b}
   one_mem' := blockTriangular_one
   mul_mem' := fun ha hb => ha.mul hb
-  inv_mem' := fun hx => C10P4F.inv_mem_of_mul_closed
+  inv_mem' := fun hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed
     (S := {A : SL5 | (A : Matrix (Fin 5) (Fin 5) (ZMod 2)).BlockTriangular b})
     blockTriangular_one (fun _ _ ha hb => ha.mul hb) hx
 
@@ -38,10 +39,6 @@ theorem mul_apply_five (M N : Matrix (Fin 5) (Fin 5) (ZMod 2)) (i j : Fin 5) :
       M i 4 * N 4 j := by
   simp [Matrix.mul_apply, Fin.sum_univ_five]
 
-theorem eq_one_of_mul_eq_one {a b : ZMod 2} (h : a * b = 1) : a = 1 := by
-  revert a b h
-  decide
-
 section Entries
 
 variable {x y : SL5}
@@ -62,7 +59,7 @@ theorem P2_diag (hx : x ∈ P2) :
     P2_zero hi (i := 4) (j := 0) (by decide), P2_zero hi (i := 2) (j := 1) (by decide),
     P2_zero hi (i := 3) (j := 1) (by decide), P2_zero hi (i := 4) (j := 1) (by decide),
     mul_zero, zero_mul, add_zero, zero_add, Matrix.one_apply_eq] at e00 e11
-  exact ⟨eq_one_of_mul_eq_one e00, eq_one_of_mul_eq_one e11⟩
+  exact ⟨zmod_two_eq_one_of_mul_eq_one e00, zmod_two_eq_one_of_mul_eq_one e11⟩
 
 theorem P2_entry01_mul (hx : x ∈ P2) (hy : y ∈ P2) :
     ((x * y : SL5) : Matrix (Fin 5) (Fin 5) (ZMod 2)) 0 1 =

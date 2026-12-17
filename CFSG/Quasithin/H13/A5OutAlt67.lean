@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115List
 public import CFSG.Quasithin.Background.Sp4InfAut6
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LieType.Steinberg.CentralExt.PerfectLift
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,17 +25,6 @@ open CFSG.QuasithinUnique.Ch1 Equiv
     induction q using QuotientGroup.induction_on with
     | H x => rfl
 
-theorem mem_of_index_two_of_odd_pow {X : Type*} [Group X] {H : Subgroup X} (h : H.index = 2)
-    {g : X} {m : ℕ} (hm : Odd m) (hg : g ^ m = 1) : g ∈ H := by
-  obtain ⟨k, rfl⟩ := hm
-  have hsq : g ^ 2 ∈ H := by
-    rw [pow_two]
-    exact Subgroup.mul_self_mem_of_index_two h g
-  have hk : (g ^ 2) ^ k ∈ H := H.pow_mem hsq k
-  have e : g ^ (2 * k + 1) = (g ^ 2) ^ k * g := by rw [pow_succ, pow_mul]
-  rw [e] at hg
-  exact ((Subgroup.mul_mem_iff_of_index_two h).mp (hg ▸ H.one_mem)).mp hk
-
 theorem sign_eq_one_of_pow_odd {n : ℕ} {σ : Perm (Fin n)} {m : ℕ} (hm : Odd m)
     (hσ : σ ^ m = 1) : Perm.sign σ = 1 := by
   have h1 : Perm.sign σ ^ m = 1 := by rw [← map_pow, hσ, map_one]
@@ -50,7 +40,7 @@ theorem exists_perm_of_odd {n : ℕ} (hn : n = 6 ∨ n = 7) (α : MulAut (altern
         σ * a * σ⁻¹ := by
   rcases hn with rfl | rfl
   · have hα : α ∈ Sp4Inf.conjAlt6.range :=
-      mem_of_index_two_of_odd_pow Sp4Inf.index_range_conjAlt6 hm hαm
+      mem_of_odd_pow_eq_one Sp4Inf.index_range_conjAlt6 hm hαm
     obtain ⟨σ, rfl⟩ := hα
     have hσm : σ ^ m = 1 := Sp4Inf.conjAlt6_injective (by rw [map_pow, hαm, map_one])
     exact ⟨σ, sign_eq_one_of_pow_odd hm hσm, fun a => Sp4Inf.coe_conjAlt6 σ a⟩

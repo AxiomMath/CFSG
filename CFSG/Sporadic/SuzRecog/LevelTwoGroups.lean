@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.LevelTwoComplex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Sporadic.L2.G7
 
 public section
 
@@ -25,7 +27,7 @@ theorem groupOK_parts :
     (∀ j < 162, commA t1Arr wPts[j]! = true → adjB nbr 0 (2835 + j) = true) ∧
     commA aPts[p1]! t1Arr = true ∧ bIdx < 2835 ∧ eqA 1782 aPts[bIdx]! bArr = true ∧
     adjB nbr bIdx cellReps[0]! = true := by
-  have h := group_check
+  have h := CertificateChecks.KernelSpor.L2G.groupOK_true
   simp only [groupOK, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   refine ⟨h1, fun y hy hadj => ?_, fun j hj e1 e2 e3 => ?_, fun j hj hc => ?_, h5, h6, h7, h8⟩
@@ -53,57 +55,11 @@ theorem aP_zero :
     aP 0 = suzInv 1 :=
   eq_of_eqA (rep_aP (by norm_num)) rep_t1 aOK_parts.2.1
 
-theorem rep_w0 : Rep 1782 w0Arr Model.w0 :=
-  (rep_permC basicOK_parts.2.2.2.2.2.2.2.1).1
-
 theorem wP_zero : wP 0 = Model.w0 :=
   eq_of_eqA (rep_wP (by norm_num)) rep_w0 vOK_parts.2.1
 
 theorem conj_eq_one {g a : Equiv.Perm (Fin 1782)} (h : g * a * g⁻¹ = 1) : a = 1 := by
   simpa [mul_assoc] using congrArg (fun x => g⁻¹ * x * g) h
-
-theorem coe_closure_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    ((Subgroup.closure {a, b} : Subgroup G) : Set G) = {1, a, b, a * b} := by
-  have h1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have h2 : a * b * a = b := by rw [mul_assoc, ← hab, ← mul_assoc, ha, one_mul]
-  have h3 : b * (a * b) = a := by rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]
-  have h4 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have h5 : a * b * (a * b) = 1 := by rw [← mul_assoc, h2, hb]
-  have h6 : b * a = a * b := hab.symm
-  have ia : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have ib : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  let K : Subgroup G :=
-    { carrier := {1, a, b, a * b}
-      one_mem' := Set.mem_insert _ _
-      mul_mem' := by
-        intro x y hx hy
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy ⊢
-        rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-          simp only [one_mul, mul_one, ha, hb, h1, h2, h3, h4, h5, h6, true_or, or_true]
-      inv_mem' := by
-        intro x hx
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-        rcases hx with rfl | rfl | rfl | rfl <;>
-          simp only [inv_one, ia, ib, mul_inv_rev, h6, true_or, or_true] }
-  have hK : Subgroup.closure {a, b} = K := by
-    refine Subgroup.closure_eq_of_le K ?_ ?_
-    · intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    · intro x hx
-      change x ∈ ({1, a, b, a * b} : Set G) at hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl | rfl | rfl
-      · exact one_mem _
-      · exact Subgroup.subset_closure (Set.mem_insert _ _)
-      · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-      · exact mul_mem (Subgroup.subset_closure (Set.mem_insert _ _))
-          (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
-  rw [hK]
-  rfl
 
 theorem w0_mul_self : Model.w0 * Model.w0 = 1 := by
   have h := rep_inv_of_isInvA rep_w0 basicOK_parts.2.2.2.2.2.2.2.1

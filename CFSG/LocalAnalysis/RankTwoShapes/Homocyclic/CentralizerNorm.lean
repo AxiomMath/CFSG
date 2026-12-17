@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.TwoRankLowerBound.PrincipalSectionIntertwining
 public import CFSG.CharacterTheory.TwoRankLowerBound.BlockSectionMask
 public import CFSG.CharacterTheory.Wreathed.WeightedCentralInvolutionSum
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.RankTwoShapes
 
 open CFSG.TwoRankLowerBound.Helpers CFSG.Wreathed
 open scoped BigOperators Classical
-
-theorem primary_regular_coprime_iff {G : Type*} [Group G] {p : ℕ}
-    (x y : G) (e : ℕ) (hx : orderOf x ∣ p ^ e) (hy : Nat.Coprime p (orderOf y))
-    (hxy : Commute x y) : Nat.Coprime p (orderOf (x * y)) ↔ x = 1 := by
-  have hcop : Nat.Coprime (orderOf x) (orderOf y) := (hy.pow_left e).of_dvd_left hx
-  rw [hxy.orderOf_mul_eq_mul_orderOf_of_coprime hcop, Nat.coprime_mul_iff_right]
-  constructor
-  · rintro ⟨h1, -⟩
-    exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (h1.pow_left e).symm hx)
-  · rintro rfl
-    simpa using hy
 
 @[expose] def centralizerSelf {G : Type*} [Group G] (u : G) :
     Subgroup.centralizer (Subgroup.zpowers u : Set G) :=
@@ -127,15 +117,6 @@ theorem mask_conjugatorCount_eq {G : Type*} [Group G] [Fintype G] (p : ℕ) (u :
     rintro rfl
     exact hD (inv_centralizerSelf_mem_inverseSection p u)
 
-theorem characterSubsetProjection_apply' {G : Type*} [Group G] [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) (support : Finset basis.index) (function : G → ℂ)
-    (element : G) :
-    characterSubsetProjection basis support function element =
-      ∑ label ∈ support, characterPairing function (basis.representation label).character *
-        (basis.representation label).character element := by
-  simp only [characterSubsetProjection, LinearMap.coe_mk, AddHom.coe_mk, Finset.sum_apply,
-    Pi.smul_apply, smul_eq_mul]
-
 theorem irreducible_character_central_mul_inv {G : Type*} [Group G] [Fintype G]
     (data : FiniteComplexRepresentation G) (hirreducible : data.IsIrreducible)
     (c : G) (hc : c ∈ Subgroup.center G) :
@@ -212,7 +193,7 @@ theorem principal_primary_column_centralizer_norm {G : Type*} [Group G] [Fintype
       ∑ label ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) principal,
         (basis.representation label).character u *
           starRingEnd ℂ ((basis.representation label).character u) := by
-    rw [characterSubsetProjection_apply']
+    rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
     apply Finset.sum_congr rfl
     intro label _
     rw [conjugatorCount_pairing, inv_inv, finite_character_conjugate_inverse]
@@ -243,7 +224,7 @@ theorem principal_primary_column_centralizer_norm {G : Type*} [Group G] [Fintype
         if h = (centralizerSelf u)⁻¹ then conjugatorCount u⁻¹ u⁻¹ else 0) (centralizerSelf u)⁻¹ =
       ∑ label ∈ coefficientBlock localBasis (localizedComplexIntegerRing ideal) localPrincipal,
         (localBasis.representation label).character 1 ^ 2 := by
-    rw [characterSubsetProjection_apply']
+    rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
     apply Finset.sum_congr rfl
     intro label _
     have hpair : characterPairing (fun h : Subgroup.centralizer (Subgroup.zpowers u : Set G) =>
@@ -305,13 +286,13 @@ theorem principal_block_degree_square_sum_of_normal_complement {H : Type*} [Grou
   rw [characterSubsetIdempotent_coeff] at hcoeff
   have hleft : (normalSubgroupAverage K complexUnit).coeff 1 = ((Nat.card K : ℂ))⁻¹ := by
     simp only [normalSubgroupAverage, Units.smul_def, MonoidAlgebra.coeff_smul,
-      MonoidAlgebra.coeff_sum, Finsupp.smul_apply, Finsupp.finsetSum_apply,
+      MonoidAlgebra.coeff_sum, smul_apply, sum_apply,
       MonoidAlgebra.coeff_single, Finsupp.single_apply, smul_eq_mul]
     rw [Finset.sum_eq_single (1 : K)]
     · simp [complexUnit]
     · intro k _ hk
       have hk' : (k : H) ≠ 1 := fun h => hk (Subtype.ext h)
-      rw [ite_eq_right hk']
+      rw [ite_eq_right hk'.symm]
     · intro h
       exact absurd (Finset.mem_univ _) h
   rw [hleft] at hcoeff
@@ -343,7 +324,7 @@ theorem card_quotient_eq_card_sylow_of_normal_complement {H : Type*} [Group H] [
   rw [Sylow.card_eq_multiplicity, Subgroup.card_eq_card_quotient_mul_card_subgroup N, hk]
   have hprime : prime.Prime := Fact.out
   have hNpos : Nat.card N ≠ 0 := Nat.card_pos.ne'
-  rw [Nat.factorization_mul (pow_ne_zero _ hprime.ne_zero) hNpos, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ hprime.ne_zero) hNpos, add_apply,
     hprime.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hprime).mp hcoprime),
     add_zero]

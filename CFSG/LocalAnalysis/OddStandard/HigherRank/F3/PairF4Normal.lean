@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalToral
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4C3
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

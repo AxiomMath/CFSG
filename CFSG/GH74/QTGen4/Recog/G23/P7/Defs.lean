@@ -219,3 +219,16 @@ structure VertexHyp (σ a b z : G) (M W : Subgroup G) (w₁ w₂ : G) : Prop whe
   w₂_not : w₂ ∉ M ⊓ Subgroup.centralizer (M : Set G)
 
 end CFSG.GH74.QTGen4.Recog.G23.P7
+
+end
+
+namespace CFSG.GH74.QTGen4.Recog.G23.P7.MS
+variable {G : Type} [Group G] {H : Subgroup G} {H₁ : Subgroup G} {H₂ : Subgroup G} {e : Fin 6 → G}
+
+public theorem letters_mem_H (hlets : HLetters H H₁ H₂ e) : e 4 ∈ H := by
+  have : e 4 ∈ Subgroup.closure (Set.range fun i : Fin 5 => e i.castSucc) := by
+    apply Subgroup.subset_closure
+    exact ⟨4, rfl⟩
+  rwa [hlets.gen] at this
+
+end CFSG.GH74.QTGen4.Recog.G23.P7.MS

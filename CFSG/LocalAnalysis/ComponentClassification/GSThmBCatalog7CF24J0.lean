@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24Lift
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7SuzCSZero
 public import Certificates.Certificate15030
 public import CFSG.Sporadic.HeldB.Common
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Sporadic.CF24.Glue
 
 public section
 
@@ -37,19 +40,16 @@ theorem perm_facts :
       (compA 1782 cf24EllArrs[j]! betaArr)) = true ∧
     cf24InO1 6 = true ∧ cf24InO1 (tArr 0)[6]! = false ∧ cf24InO1 betaArr[6]! = false ∧
     cf24InO1 tBetaArr[6]! = false := by
-  have h := cf24_perm_check
+  have h := CertificateChecks.KernelSpor.CF24.check
   unfold cf24PermCheck at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩,
     h15⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
 
-theorem size_cf24EllArrs : cf24EllArrs.size = 5 := by
-  simp [cf24EllArrs]
-
 theorem rep_ellArr {j : ℕ}
     (hj : j < 5) : Rep 1782 cf24EllArrs[j]! (ellPerm j) := by
-  have hs : (invInnerGenArrs 0).size = 22 := invInnerGenArrs_size0'
+  have hs : (invInnerGenArrs 0).size = 22 := EvenSporadicStandard.SuzN0.size_inner0
   have h1 := rep_invInnerGen (i := 0) (j := 1) (by norm_num) (by omega)
   have h2 := rep_invInnerGen (i := 0) (j := j + 2) (by norm_num) (by omega)
   have i1 := rep_inv_of_isInvA h1 (allLt_spec perm_facts.1 (show 1 < 7 by norm_num))
@@ -58,7 +58,7 @@ theorem rep_ellArr {j : ℕ}
   exact rep_compA (rep_compA (rep_compA h1 h2) i1) i2
 
 theorem ellPerm_mem {j : ℕ} (hj : j < 5) : ellPerm j ∈ invE 0 := by
-  have hs : (invInnerGenArrs 0).size = 22 := invInnerGenArrs_size0'
+  have hs : (invInnerGenArrs 0).size = 22 := EvenSporadicStandard.SuzN0.size_inner0
   have h1 := invInnerGen_mem (i := 0) (j := 1) (by norm_num) (by omega)
   have h2 := invInnerGen_mem (i := 0) (j := j + 2) (by norm_num) (by omega)
   rw [ellPerm, commutatorElement_def]
@@ -71,7 +71,7 @@ theorem J0_le_invE : J0 ≤ invE 0 := by
 
 theorem rho0_ell
     {j : ℕ} (hj : j < 5) : rho0 ⟨ellPerm j, ellPerm_mem hj⟩ = dperm j := by
-  have hs : (invInnerGenArrs 0).size = 22 := invInnerGenArrs_size0'
+  have hs : (invInnerGenArrs 0).size = 22 := EvenSporadicStandard.SuzN0.size_inner0
   have e : (⟨ellPerm j, ellPerm_mem hj⟩ : invE 0) =
       ⁅innerGenE (i := 0) (by norm_num) 1, innerGenE (i := 0) (by norm_num) (j + 2)⁆ := by
     apply Subtype.ext
@@ -111,15 +111,15 @@ theorem rho0_mem_suzD
   one_mem' := fun x => rfl
   inv_mem' := fun {a} ha x => by
     have := ha (a⁻¹ x)
-    rw [perm_apply_inv] at this
+    rw [perm_apply_inv_self] at this
     exact this.symm
 
 theorem J0_le_labStab :
     J0 ≤ labStab := by
   rw [J0, closure_le]
   rintro _ ⟨j, rfl⟩ x
-  have h := allBelow_eq_true.1 perm_facts.2.2.2.2.2.2.2.2.2.1 j j.2
-  have hx := allBelow_eq_true.1 h x x.2
+  have h := KS.BfsReplay.allBelow_iff.1 perm_facts.2.2.2.2.2.2.2.2.2.1 j j.2
+  have hx := KS.BfsReplay.allBelow_iff.1 h x x.2
   rw [beq_iff_eq, rep_ellArr j.2 x] at hx
   exact hx
 
@@ -159,16 +159,6 @@ theorem card_J0_le :
   calc Nat.card J0 ≤ Nat.card suzD := Nat.card_le_card_of_injective f hf
     _ = 20160 := card_suzD
 
-theorem commutatorElement_mul_of_commute {G : Type*} [Group G] {j j' v v' : G}
-    (h1 : Commute v j') (h2 : Commute v v') (h3 : Commute v' j) :
-    ⁅j * v, j' * v'⁆ = ⁅j, j'⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc j * v * (j' * v') * (j * v)⁻¹ * (j' * v')⁻¹ =
-      j * (v * j') * v' * v⁻¹ * j⁻¹ * v'⁻¹ * j'⁻¹ := by group
-    _ = j * j' * (v * v') * v⁻¹ * j⁻¹ * v'⁻¹ * j'⁻¹ := by rw [h1.eq]; group
-    _ = j * j' * (v' * j⁻¹) * v'⁻¹ * j'⁻¹ := by rw [h2.eq]; group
-    _ = j * j' * j⁻¹ * j'⁻¹ := by rw [h3.inv_right.eq]; group
-
 theorem beta_comm_J0
     {g : Equiv.Perm (Fin 1782)} (hg : g ∈ J0) :
     Commute betaPerm g := by
@@ -178,7 +168,7 @@ theorem beta_comm_J0
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
     exact (eq_of_eqA (rep_compA rep_betaPerm (rep_ellArr j.2))
       (rep_compA (rep_ellArr j.2) rep_betaPerm)
-      (allBelow_eq_true.1 perm_facts.2.2.2.2.2.2.2.2.2.2.1 j j.2)).symm
+      (KS.BfsReplay.allBelow_iff.1 perm_facts.2.2.2.2.2.2.2.2.2.2.1 j j.2)).symm
   exact (mem_centralizer_singleton_iff.1 (hle hg)).symm
 
 @[expose] def IsV (v : Equiv.Perm (Fin 1782)) : Prop :=
@@ -235,7 +225,7 @@ theorem component_le_J0
         j * ((j : Equiv.Perm (Fin 1782))⁻¹ * b) := by group
     have eb' : (b' : Equiv.Perm (Fin 1782)) =
         j' * ((j' : Equiv.Perm (Fin 1782))⁻¹ * b') := by group
-    rw [eb, eb', commutatorElement_mul_of_commute (isV_comm_J0 hv hj') (isV_comm hv hv')
+    rw [eb, eb', commutatorElement_mul_mul (isV_comm_J0 hv hj') (isV_comm hv hv')
       (isV_comm_J0 hv' hj)]
     rw [commutatorElement_def]
     exact J0.mul_mem (J0.mul_mem (J0.mul_mem hj hj') (J0.inv_mem hj)) (J0.inv_mem hj')
@@ -284,8 +274,8 @@ theorem eq_one_of_mem_center_J0
 
 theorem rep_ellWord {w : List ℤ}
     (hw : lettersOK 5 w = true) : Rep 1782 (wordArr 1782 cf24EllArrs w) (wordIn 5 ellPerm w) :=
-  rep_wordArr (by rw [size_cf24EllArrs]) (fun _ hi => rep_ellArr hi)
-    (fun _ hi => isInvA_of_allPermsOK perm_facts.2.1 (by rw [size_cf24EllArrs]; exact hi)) hw
+  rep_wordArr (by rw [CertificateChecks.KernelSpor.CF24.ellSize]) (fun _ hi => rep_ellArr hi)
+    (fun _ hi => isInvA_of_allPermsOK perm_facts.2.1 (by rw [CertificateChecks.KernelSpor.CF24.ellSize]; exact hi)) hw
 
 theorem wordIn_ell_mem (w : List ℤ) : wordIn 5 ellPerm w ∈ J0 :=
   wordIn_mem (fun i hi => Subgroup.subset_closure (k := Set.range fun j : Fin 5 => ellPerm j)

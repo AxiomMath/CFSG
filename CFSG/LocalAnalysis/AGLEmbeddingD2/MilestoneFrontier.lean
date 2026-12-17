@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerSylowFin
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.InvariantTwoInCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.LayerAutImageFinal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.TwoLocalSylow
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

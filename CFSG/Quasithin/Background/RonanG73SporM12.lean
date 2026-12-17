@@ -22,7 +22,7 @@ theorem sporadic_M12 {G L Γ A : Subgroup (GLV V)} {m : ℕ} [Finite ↥G] (h : 
     Module.finrank (ZMod 2) V = 10 ∧ IsPermCoreModule L NativeSporadic.M12 ∧
       Nonempty (↥G ≃* MulAut ↥NativeSporadic.M12) := by
   have : Finite (GLV V) :=
-    CFSG.Quasithin.Background.Harris.OrdinaryProofs.finite_GLV_of_finite (V := V)
+    SzG11S.M12Vec.finite_glv (V := V)
   obtain ⟨⟨hm4, hd10, hperm⟩, -, -⟩ := case0_M12 h hM
   refine ⟨hd10, hperm, ?_⟩
   obtain ⟨e⟩ := hM
@@ -37,7 +37,7 @@ theorem sporadic_M12 {G L Γ A : Subgroup (GLV V)} {m : ℕ} [Finite ↥G] (h : 
     exact f.injective (h1.trans (map_one f).symm)
   have hAL : ¬ A ≤ L := by
     intro hAL
-    have hAL' : IsElemAbelian 2 (A.subgroupOf L) := isElemAbelian_subgroupOf h.A_elem L
+    have hAL' : IsElemAbelian 2 (A.subgroupOf L) := CGT.T75I.isElemAbelian_comap_subtype h.A_elem L
     have hB := CFSG.SectionRank.isElemAbelian_map hAL' f.toMonoidHom
     have hcard : Nat.card ((A.subgroupOf L).map f.toMonoidHom) = 2 ^ 4 := by
       rw [Subgroup.card_map_of_injective f.injective,
@@ -50,7 +50,7 @@ theorem sporadic_M12 {G L Γ A : Subgroup (GLV V)} {m : ℕ} [Finite ↥G] (h : 
         have := hB.2 x hx
         rwa [← pow_two])
     exact absurd (hcard.symm.le.trans this) (by norm_num)
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.1 hAL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.1 hAL
   have haG : a ∈ G := hΓG (h.A_le haA)
   have hLn : (L.subgroupOf G).Normal :=
     (Subgroup.normal_subgroupOf_iff hLG).2 fun l g hl hg => hnorm g hg l hl

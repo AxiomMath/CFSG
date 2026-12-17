@@ -13,6 +13,8 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -138,95 +140,6 @@ public theorem K_commutes_of_injective_on {H H' : Type u} [Group H] [Group H']
   exact K.K_map f P hf
 
 /-! ## Sylow-theoretic infrastructure -/
-
-/-- If `N ⊴ G` and `S ∈ Syl_p G`, then `S ∩ N` (viewed as a subgroup of `N`) is a Sylow
-`p`-subgroup of `N`: it is a `p`-group (as a subgroup of `S`), and it is maximal among
-the `p`-subgroups of `N` because every `p`-subgroup `Q` of `N` is conjugate in `G` to a
-subgroup of `S`, hence (conjugating back into the normal subgroup `N`) to a subgroup of
-`S ∩ N`, so `|Q| ≤ |S ∩ N|`.  (Standard "Sylow ∩ normal = Sylow of normal".) -/
-private lemma sylow_subgroupOf_normal {p : ℕ} [Fact p.Prime] {G : Type*} [Group G]
-    [Finite G] (S : Sylow p G) (N : Subgroup G) [N.Normal] :
-    ∃ P : Sylow p (↥N), (P : Subgroup (↥N)).map N.subtype = (S : Subgroup G) ⊓ N := by
-  classical
-  let T : Subgroup (↥N) := (S : Subgroup G).subgroupOf N
-  have hT_map : T.map N.subtype = (S : Subgroup G) ⊓ N := by
-    simp [T, Subgroup.subgroupOf_map_subtype]
-  have hT_p : IsPGroup p T := by
-    intro x
-    let xs : ↥(S : Subgroup G) := ⟨x.1.1, x.2⟩
-    rcases (S.isPGroup xs) with ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa [Subgroup.coe_pow] using congrArg Subtype.val hn
-  have hT_max : ∀ {Q : Subgroup (↥N)}, IsPGroup p Q → T ≤ Q → Q = T := by
-    intro Q hQ hTQ
-    let QG : Subgroup G := Q.map N.subtype
-    have hQG_p : IsPGroup p QG := IsPGroup.map hQ N.subtype
-    obtain ⟨T', hQ_le_T'⟩ := IsPGroup.exists_le_sylow hQG_p
-    obtain ⟨x, hx⟩ : ∃ x : G, x • S = T' := MulAction.exists_smul_eq G S T'
-    have hQG_le_xS : QG ≤ ((x • S : Sylow p G) : Subgroup G) := by
-      simpa [hx] using hQ_le_T'
-    have hQGx_le_S : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ (S : Subgroup G) := by
-      calc
-        QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom
-            ≤ ((x • S : Sylow p G) : Subgroup G).map (MulAut.conj (x⁻¹ : G)).toMonoidHom :=
-              Subgroup.map_mono hQG_le_xS
-        _ = (S : Subgroup G) := by
-          have hxS_eq : ((x • S : Sylow p G) : Subgroup G) =
-              (S : Subgroup G).map (MulAut.conj (x : G)).toMonoidHom := by
-            rfl
-          rw [hxS_eq]
-          calc
-            ((S : Subgroup G).map (MulAut.conj (x : G)).toMonoidHom).map
-                (MulAut.conj (x⁻¹ : G)).toMonoidHom
-                = (S : Subgroup G).map
-                    ((MulAut.conj (x⁻¹ : G)).toMonoidHom.comp (MulAut.conj (x : G)).toMonoidHom) := by
-                      rw [Subgroup.map_map]
-            _ = (S : Subgroup G) := by
-              ext g
-              simp [MulAut.conj_apply, mul_assoc]
-    have hQGx_le_N : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ N := by
-      have hNinv : N.map (MulAut.conj (x⁻¹ : G)).toMonoidHom = N := by
-        have hxN : x⁻¹ ∈ Subgroup.normalizer (N : Set G) :=
-          (Subgroup.normalizer_eq_top_iff.mpr (inferInstance : N.Normal)) ▸ trivial
-        exact (Subgroup.mem_normalizer_iff_map_conj_eq).1 hxN
-      calc
-        QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom
-            ≤ N.map (MulAut.conj (x⁻¹ : G)).toMonoidHom := by
-              exact Subgroup.map_mono (by
-                intro y hy
-                rcases Subgroup.mem_map.mp hy with ⟨n, hn, rfl⟩
-                exact n.2)
-        _ = N := hNinv
-    have hQGx_le_T : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ T.map N.subtype := by
-      rw [hT_map]
-      exact le_inf hQGx_le_S hQGx_le_N
-    have hcard_Q_le_T : Nat.card Q ≤ Nat.card T := by
-      calc
-        Nat.card Q = Nat.card QG := by
-          symm
-          exact Subgroup.card_map_of_injective (K := Q) (f := N.subtype) N.subtype_injective
-        _ = Nat.card (QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom) := by
-          symm
-          exact Subgroup.card_map_of_injective (K := QG) (f := (MulAut.conj (x⁻¹ : G)).toMonoidHom)
-            (MulAut.conj (x⁻¹ : G)).injective
-        _ ≤ Nat.card (T.map N.subtype) := Subgroup.card_le_of_le hQGx_le_T
-        _ = Nat.card T := by
-          exact Subgroup.card_map_of_injective (K := T) (f := N.subtype) N.subtype_injective
-    have hTQ_map_le : T.map N.subtype ≤ QG := Subgroup.map_mono hTQ
-    have hcard_QT : Nat.card QG ≤ Nat.card (T.map N.subtype) := by
-      calc
-        Nat.card QG = Nat.card Q := by
-          exact Subgroup.card_map_of_injective (K := Q) (f := N.subtype) N.subtype_injective
-        _ ≤ Nat.card T := hcard_Q_le_T
-        _ = Nat.card (T.map N.subtype) := by
-          symm
-          exact Subgroup.card_map_of_injective (K := T) (f := N.subtype) N.subtype_injective
-    have hTQ_map_eq : T.map N.subtype = QG := Subgroup.eq_of_le_of_card_ge hTQ_map_le hcard_QT
-    apply (Subgroup.map_injective (f := N.subtype) N.subtype_injective)
-    simpa [QG] using hTQ_map_eq.symm
-  refine ⟨⟨T, hT_p, fun {Q} hQ hTQ => (hT_max hQ hTQ).le⟩, hT_map⟩
 
 /-- The Frattini argument: if `L ⊴ G` and `S ∈ Syl_p G`, then `G = L·N_G(L ∩ S)`; here
 `L ∩ S` is the Sylow `p`-subgroup of `L` supplied by `sylow_subgroupOf_normal`. -/
@@ -654,7 +567,7 @@ public theorem theorem5_2_step_I {p : ℕ} [Fact p.Prime] {G : Type u} [Group G]
     dsimp [L]
     infer_instance
   have hP_le_S : P ≤ (S : Subgroup G) := by
-    simpa [P] using pCore_le_sylow (G := G) S
+    simpa [P] using section9_pCore_le_sylow (G := G) S
   have hP_le_R : P ≤ R := by
     exact le_inf hP_le_S le_sup_left
   have hR_le_NR : R ≤ NR := by
@@ -1036,7 +949,7 @@ public theorem theorem5_2_step_III {p : ℕ} [Fact p.Prime] {G : Type u} [Group 
   let q : G →* G ⧸ P := QuotientGroup.mk' P
   have hq_surj : Function.Surjective q := QuotientGroup.mk'_surjective P
   have hP_le_S : P ≤ (S : Subgroup G) := by
-    simpa [P] using pCore_le_sylow (G := G) S
+    simpa [P] using section9_pCore_le_sylow (G := G) S
   obtain ⟨w₀, hw₀W, hw₀P⟩ := Set.not_subset.mp hWnotP
   let Sbar : Sylow p (G ⧸ P) := S.mapSurjective (f := q) hq_surj
   have hqw₀_ne : q w₀ ≠ 1 := by
@@ -1086,7 +999,7 @@ public theorem theorem5_2_step_III {p : ℕ} [Fact p.Prime] {G : Type u} [Group 
     have hTnormal : T.Normal := by
       exact Subgroup.normalizer_eq_top_iff.mp (by simpa [NT] using htop)
     have hT_le_P : T ≤ P := by
-      simpa [P] using le_pCore_of_normal_isPGroup (G := G) hTnormal hTp
+      simpa [P] using Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (G := G) hTnormal hTp
     apply hKbar_ne
     apply le_antisymm
     · intro y hy
@@ -1103,7 +1016,7 @@ public theorem theorem5_2_step_III {p : ℕ} [Fact p.Prime] {G : Type u} [Group 
     have hlt : NT < (⊤ : Subgroup G) := lt_top_iff_ne_top.mpr hNT_ne
     simpa using natCard_lt_of_subgroup_lt hlt
   have hquot_card : Nat.card (G ⧸ P) < Nat.card G :=
-    natCard_quotient_lt_natCard_of_ne_bot P (by simpa [P] using hP)
+    normal_quotient_card_strict P (by simpa [P] using hP)
   have htop_quot_card :
       Nat.card ((⊤ : Subgroup G) ⧸ P.subgroupOf (⊤ : Subgroup G)) < Nat.card G := by
     calc
@@ -1282,7 +1195,7 @@ public theorem theorem5_2_step_IV {p : ℕ} [Fact p.Prime] {G : Type u} [Group G
   let q : G →* G ⧸ P := QuotientGroup.mk' P
   have hq_surj : Function.Surjective q := QuotientGroup.mk'_surjective P
   have hP_le_S : P ≤ (S : Subgroup G) := by
-    simpa [P] using pCore_le_sylow (G := G) S
+    simpa [P] using section9_pCore_le_sylow (G := G) S
   let Sbar : Sylow p (G ⧸ P) := S.mapSurjective (f := q) hq_surj
   have hcomap_Sbar : (Sbar : Subgroup (G ⧸ P)).comap q = (S : Subgroup G) := by
     simpa [Sbar, q, QuotientGroup.ker_mk'] using

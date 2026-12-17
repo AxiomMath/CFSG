@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.Bar2TransferSL
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveLine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaPlusFourSquare
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20g
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -90,17 +91,17 @@ theorem s23_9_2_of (D : Data G) (Ch : Choice2011 G) (hE : UC22P20gExcFacts) (h20
     · have hn1 : 1 ≤ n := le_trans (by norm_num) hn2
       have hshape : IsL2 (c.H hV ⧸ CFSG.pCore 2 (c.H hV)) (2 * n) :=
         isL2_quotientPCore_of_isL2
-          (isL2_two_mul_of_isOmegaMinus_four hn1 hMinus4) hbotH
+          (KOB.isL2_of_isOmegaMinus_four hn1 hMinus4) hbotH
       obtain ⟨e⟩ := c.nonempty_bar2_mulEquiv hV hK hnat0 hS (Or.inl hshape)
-      exact Or.inr (Or.inr (Or.inl (IsOmegaMinus.of_mulEquiv e.symm hMinus4)))
+      exact Or.inr (Or.inr (Or.inl (PartTwo.s15_Three_isOmegaMinus_of_mulEquiv e.symm hMinus4)))
     · have hsq : IsL2Square ↥(c.H hV) n :=
         (isOmegaPlus_four_iff_isL2Square hn2).mp hPlus4
       have hshape : IsL2Square (c.H hV ⧸ CFSG.pCore 2 (c.H hV)) n :=
         isL2Square_quotientPCore_of_isL2Square hsq hbotH
       obtain ⟨e⟩ := c.nonempty_bar2_mulEquiv hV hK hnat0 hS (Or.inr hshape)
-      exact Or.inr (Or.inl (IsOmegaPlus.of_mulEquiv e.symm hPlus4))
+      exact Or.inr (Or.inl (PartTwo.s15_Three_isOmegaPlus_of_mulEquiv e.symm hPlus4))
     · obtain ⟨e⟩ := nonempty_bar2_mulEquiv_H_of_isSLn c hV hK hnat0 hS3 hSL3 hn3
-      exact Or.inr (Or.inr (Or.inr (IsSLn.of_mulEquiv e.symm hSL3)))
+      exact Or.inr (Or.inr (Or.inr (KAdjE.isSLn_of_mulEquiv_A01 e.symm hSL3)))
   · exact Or.inr (Or.inr (Or.inl hMinus))
   · have hcn : c.n = CFSG.Open.pRank 2 D.Z := hKN G c.L0 c.n n c.hn (Or.inr hPlusSq)
     have hn3 : 3 ≤ CFSG.Open.pRank 2 D.Z := hcn ▸ hn3c

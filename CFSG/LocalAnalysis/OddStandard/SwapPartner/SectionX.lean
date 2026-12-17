@@ -223,37 +223,6 @@ private lemma mk_zpow_eq_pow_of_mem {x w : G} {hw : w ∈ centralizer ({x} : Set
     Subtype.ext rfl
   rw [h, QuotientGroup.mk_zpow]
 
-private lemma mem_closure_pair_of_commute {M : Type*} [Group M] {x y z : M} (h : Commute x y) :
-    z ∈ Subgroup.closure ({x, y} : Set M) ↔ ∃ m n : ℤ, x ^ m * y ^ n = z := by
-  constructor
-  · intro hz
-    refine Subgroup.closure_induction (p := fun g _ => ∃ m n : ℤ, x ^ m * y ^ n = g)
-      ?_ ?_ ?_ ?_ hz
-    · rintro w (rfl | rfl)
-      · exact ⟨1, 0, by rw [zpow_one, zpow_zero, mul_one]⟩
-      · exact ⟨0, 1, by rw [zpow_zero, zpow_one, one_mul]⟩
-    · exact ⟨0, 0, by rw [zpow_zero, zpow_zero, mul_one]⟩
-    · rintro a b _ _ ⟨m, n, rfl⟩ ⟨p, q, rfl⟩
-      refine ⟨m + p, n + q, ?_⟩
-      have hxy : x ^ p * y ^ n = y ^ n * x ^ p := ((h.zpow_right n).zpow_left p).eq
-      calc x ^ (m + p) * y ^ (n + q)
-          = (x ^ m * x ^ p) * (y ^ n * y ^ q) := by rw [zpow_add, zpow_add]
-        _ = x ^ m * (x ^ p * y ^ n) * y ^ q := by group
-        _ = x ^ m * (y ^ n * x ^ p) * y ^ q := by rw [hxy]
-        _ = x ^ m * y ^ n * (x ^ p * y ^ q) := by group
-    · rintro a _ ⟨m, n, rfl⟩
-      refine ⟨-m, -n, ?_⟩
-      have hinv : (x ^ m)⁻¹ * (y ^ n)⁻¹ = (y ^ n)⁻¹ * (x ^ m)⁻¹ :=
-        ((h.zpow_right n).zpow_left m).inv_left.inv_right.eq
-      calc x ^ (-m) * y ^ (-n)
-          = (x ^ m)⁻¹ * (y ^ n)⁻¹ := by rw [zpow_neg, zpow_neg]
-        _ = (y ^ n)⁻¹ * (x ^ m)⁻¹ := hinv
-        _ = (x ^ m * y ^ n)⁻¹ := by rw [mul_inv_rev]
-  · rintro ⟨m, n, rfl⟩
-    exact Subgroup.mul_mem _
-      ((Subgroup.closure ({x, y} : Set M)).zpow_mem (Subgroup.subset_closure (by simp)) m)
-      ((Subgroup.closure ({x, y} : Set M)).zpow_mem (Subgroup.subset_closure (by simp)) n)
-
 theorem commutator_twoSecMap_Siggrp (hC : CentData z ι) :
     ⁅twoSecMap (z * ι τ₀) (Siggrp ι), twoSecMap (z * ι τ₀) (Siggrp ι)⁆ =
       twoSecMap (z * ι τ₀) (Agrp ι) := by

@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.SubnormalJoin
 public import CFSG.Walter.AStar.Subnormal
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem mem_pCore_three [Finite R] {X : Subgroup R} (hX : IsSymThree X) (hXs : I
     intro y hy
     rcases hy with h | h
     · rw [h]; exact Subgroup.le_normalizer (Subgroup.mem_zpowers a)
-    · rw [h]; exact mem_normalizer_zpowers_of_inv hinv
+    · rw [h]; exact mem_normalizer_zpowers_of_conj_inv hinv
   have hzX : zpowers a ≤ X := by rw [Subgroup.zpowers_le]; exact ha
   have hsub1 : IsSubnormal (zpowers a) X :=
     (IsSubnormal.iff_subgroupOf hzX).2

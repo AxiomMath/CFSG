@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoReflLin
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.CharP.LinearMaps
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -14,48 +16,6 @@ namespace CFSG.StandardType.ZS
   (∀ v, k v - v ∈ X) ∧ (∀ v ∈ X, k v - v ∈ W) ∧ ∀ v ∈ W, k v = v
 
 variable {K : Type*} [Field K] {U : Type*} [AddCommGroup U] [Module K U]
-
-private theorem coe_pow_toEnd (k : U ≃ₗ[K] U) (n : ℕ) :
-    ((k ^ n : U ≃ₗ[K] U) : U →ₗ[K] U) = (k : U →ₗ[K] U) ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
-
-private theorem eq_one_of_fixes_line {G : Subgroup (U ≃ₗ[K] U)}
-    (hG : QTwoLin.TransvectionFree G) {W : Submodule K U} (hW : Module.finrank K W = 1)
-    {g : U ≃ₗ[K] U} (hg : g ∈ G) (hfix : ∀ w ∈ W, g w = w) (hquot : ∀ v, g v - v ∈ W) :
-    g = 1 := by
-  have hWne : W ≠ ⊥ := by
-    intro hbot
-    rw [hbot, finrank_bot] at hW
-    exact Nat.zero_ne_one hW
-  obtain ⟨w₀, hw₀mem, hw₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWne
-  have hspan : W = Submodule.span K {w₀} :=
-    eq_span_singleton_of_mem_of_finrank_eq_one hW hw₀mem hw₀ne
-  let Φ : U →ₗ[K] (Submodule.span K {w₀}) :=
-    LinearMap.codRestrict (Submodule.span K {w₀}) ((g : U →ₗ[K] U) - 1) fun v => by
-      rw [← hspan]; simpa using hquot v
-  let ψ : U →ₗ[K] K :=
-    (LinearEquiv.toSpanNonzeroSingleton K U w₀ hw₀ne).symm.toLinearMap.comp Φ
-  have hψ : ∀ v, ψ v • w₀ = g v - v := by
-    intro v
-    have h := LinearEquiv.toSpanNonzeroSingleton_symm_apply_smul (R := K) (M := U) w₀ hw₀ne (Φ v)
-    simp only [ψ, LinearEquiv.coe_toLinearMap, LinearMap.comp_apply] at h ⊢
-    rw [h]
-    rfl
-  have hψ0 : ψ w₀ = 0 := by
-    have h := hψ w₀
-    rw [hfix w₀ hw₀mem, sub_self] at h
-    exact (smul_eq_zero.mp h).resolve_right hw₀ne
-  by_contra hgne
-  have hψne : ψ ≠ 0 := by
-    intro hzero
-    apply hgne
-    ext v
-    have h := hψ v
-    rw [hzero, LinearMap.zero_apply, zero_smul] at h
-    exact sub_eq_zero.mp h.symm
-  exact hG g hg ⟨w₀, ψ, hw₀ne, hψne, hψ0, fun v => by rw [hψ v]; abel⟩
 
 theorem commute_of_fixesFlag {G : Subgroup (U ≃ₗ[K] U)} (hG : QTwoLin.TransvectionFree G)
     {W X : Submodule K U} (hW : Module.finrank K W = 1) {s t : U ≃ₗ[K] U}
@@ -121,7 +81,7 @@ theorem pow_eq_one_of_fixesFlag {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Typ
     simp [N]
   suffices hpow : (k : Module.End (ZMod p) V) ^ p = 1 by
     refine LinearEquiv.toLinearMap_injective ?_
-    have hcoe := coe_pow_toEnd (K := ZMod p) (U := V) k p
+    have hcoe := coe_pow_eq (K := ZMod p) (V := V) k p
     rw [hcoe, hpow, LinearEquiv.coe_toLinearMap_one]
     rfl
   by_cases hV : Nontrivial V

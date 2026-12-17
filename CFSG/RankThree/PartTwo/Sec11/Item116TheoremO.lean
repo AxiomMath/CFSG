@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,33 +63,6 @@ theorem exists_commute_lift {p : ℕ} [Fact p.Prime] (N : Subgroup Γ) [N.Normal
   calc t * x.1 = t * x.1 * t⁻¹ * t := by group
     _ = x.1 * t := by rw [h]
 
-theorem commutator_eq_bot_of_isComponent_le_normalizer {J P : Subgroup Γ} (hJ : IsComponent J)
-    (hP : Group.IsSolvable P) (hJP : J ≤ Subgroup.normalizer (P : Set Γ)) : ⁅J, P⁆ = ⊥ := by
-  have hJM : J ≤ J ⊔ P := le_sup_left
-  have hPM : P ≤ J ⊔ P := le_sup_right
-  have hPn : (P.subgroupOf (J ⊔ P)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hPM).mpr (sup_le hJP Subgroup.le_normalizer)
-  have hPs : Group.IsSolvable (P.subgroupOf (J ⊔ P)) := by
-    have := hP
-    exact Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hPM).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hPM).injective
-  have h := (LocalCores.component_solvable_centralizer hPs hPn.isSubnormal).1 _
-    (LocalCores.component_overgroup hJ hJM)
-  have h2 := LocalCores.commutator_inf_eq_bot_of_subgroupOf hJM h
-  rwa [inf_eq_left.mpr hPM] at h2
-
-theorem inf_eq_bot_of_isPGroup_of_odd {P M : Subgroup Γ} (hP : IsPGroup 2 P)
-    (hM : Odd (Nat.card M)) : P ⊓ M = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (hP.to_le (inf_le_left : P ⊓ M ≤ P)).exists_card_eq
-  have hd : Nat.card (P ⊓ M : Subgroup Γ) ∣ Nat.card M := Subgroup.card_dvd_of_le inf_le_right
-  rcases k with _ | k
-  · exact Subgroup.eq_bot_of_card_eq _ (by simpa using hk)
-  · exfalso
-    have h2 : 2 ∣ Nat.card M := (dvd_pow_self 2 (Nat.succ_ne_zero k)).trans (hk ▸ hd)
-    exact (Nat.not_even_iff_odd.mpr hM) (even_iff_two_dvd.mpr h2)
-
 end General
 
 variable {G : Type} [Group G] [Finite G]
@@ -108,7 +84,7 @@ theorem exists_not_mem_zpowers_commutator_ne_bot (hchar : CFSG.Assembly.IsCharTw
       (by rw [Nat.card_zpowers, Nat.card_zpowers, he3, hc3])
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   refine inf_le_right.trans ?_
-  rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, heq]
+  rw [centralizer_singleton_eq_centralizer_zpowers, heq]
 
 theorem le_centralizer_of_split_thetaComponents {C T₀ Q : Subgroup G} {c : G}
     {Z Z' : Subgroup C} (hZ : Z ∈ thetaComponents 3 C) (hZ' : Z' ∈ thetaComponents 3 C)
@@ -190,7 +166,7 @@ theorem le_centralizer_of_split_thetaComponents {C T₀ Q : Subgroup G} {c : G}
   have hsolv : Group.IsSolvable (Q₁.map (QuotientGroup.mk' N)) := by
     have := (hQ₁2.map (QuotientGroup.mk' N)).isNilpotent
     infer_instance
-  have h5 := commutator_eq_bot_of_isComponent_le_normalizer hJ' hsolv hJN
+  have h5 := Quasithin.H13.NQBlock.commutator_eq_bot_of_component_le_normalizer hJ' hsolv hJN
   have hXQN : ⁅X, Q₁⁆ ≤ N := by
     rw [← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff, Subgroup.map_commutator, hXmap]
     exact h5
@@ -198,7 +174,7 @@ theorem le_centralizer_of_split_thetaComponents {C T₀ Q : Subgroup G} {c : G}
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp hXN
   have hbot : ⁅X, Q₁⁆ = ⊥ := by
-    rw [eq_bot_iff, ← inf_eq_bot_of_isPGroup_of_odd hQ₁2 hodd]
+    rw [eq_bot_iff, ← OddKernel.inf_eq_bot_of_odd hQ₁2 hodd]
     exact le_inf hXQ hXQN
   have hc₁Q : c₁ ∈ Subgroup.centralizer (Q₁ : Set C) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot hc₁X
@@ -229,12 +205,12 @@ theorem false_of_charTwo_split_thetaComponents (hchar : CFSG.Assembly.IsCharTwoT
   have hQN : Subgroup.centralizer (T₀ : Set G) ≤ Subgroup.normalizer
       (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (T₀ : Set G)) : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (T₀ : Set G))))
   have h := le_centralizer_of_split_thetaComponents hZ hZ' (fun h => hne (by rw [h])) hTY hcY'
     (hFT hcF) hT₀ hNodd (CFSG.pCore_isPGroup.map _) hQN
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer,
-    ← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    ← centralizer_singleton_eq_centralizer_zpowers]
   exact h
 
 end TheoremO

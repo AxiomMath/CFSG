@@ -28,11 +28,6 @@ theorem dual_mul_z_eq {k : G} (hτu : (τ : G) = u * S.z * u⁻¹)
     _ = u⁻¹ * S.z * u * S.z := by rw [hτu]; group
 
 omit [Finite G] in
-theorem commute_of_mem_Qa' {k x : G} (hx : x ∈ S.Qa k) :
-    x * (k * S.z * k⁻¹) = k * S.z * k⁻¹ * x :=
-  (S.conjBy k).z_comm_QG hx
-
-omit [Finite G] in
 theorem conj_mem_Qa_of_commute' {k x y : G} (hx : x ∈ S.Qa k)
     (hy : y * (k * S.z * k⁻¹) = k * S.z * k⁻¹ * y) : y * x * y⁻¹ ∈ S.Qa k := by
   have hyM : y ∈ (S.conjBy k).M := by
@@ -122,7 +117,7 @@ theorem Conf.commute_of_conj_mul_z (hCE : CentralExtInput.{u_G}) {k : G}
       rw [h1]
       exact ⟨⟨x, hx.2⟩, mem_subgroupOf.mpr hx, rfl⟩
     exact h2.2
-  obtain ⟨x', hx'', hx'eq⟩ := (S4.mem_Lbar S).mp (K'.timmesfeld_11_5 hy hCE hxN)
+  obtain ⟨x', hx'', hx'eq⟩ := (Setting.mem_Lbar_iff S).mp (K'.timmesfeld_11_5 hy hCE hxN)
   have hx'Q : (x' : G) ∈ S.Qa k := (mem_inf.mp hx'').1
   have hτ : (τ : G) = u * S.z * u⁻¹ := K.conj_eq
   have hx'τz : (x' : G) * ((τ : G) * S.z) = (τ : G) * S.z * x' := by

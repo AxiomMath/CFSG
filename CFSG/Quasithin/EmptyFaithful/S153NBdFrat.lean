@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153NBdGen
 public import CFSG.Quasithin.EmptyFaithful.S153NDef
 public import CFSG.Quasithin.Background.S1567Z4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,7 +59,7 @@ theorem bridgeD_core {C Te M K : Subgroup G} (hSE : IsSylowTwoOf (Te ⊓ C) C)
   have hSIC : Te ⊓ IN ≤ C := inf_le_right.trans hINC
   have hP : IsSylowTwoOf ((Te ⊓ IN).subgroupOf C) (N.comap φ) := by
     rw [← hINsub]
-    exact BridgeD.isSylowTwoOf_subgroupOf hSI hINC
+    exact H13.F431.TwoF4.sylowTwoOf_subgroupOf hSI hINC
   have hker' : φ.ker ≤ M.subgroupOf C := by
     intro x hx
     rw [hker] at hx
@@ -97,7 +98,7 @@ theorem bridgeD_frattini (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ 
     Subgroup.centralizer_le_normalizer _
   have hSE : IsSylowTwoOf (TE153 T E ⊓ Subgroup.centralizer (E : Set G))
       (Subgroup.centralizer (E : Set G)) :=
-    A4.isSylowTwoOf_inf_normal k.r2.sylow_GE hCN (S1567.normalizer_le_normalizer_CE E)
+    A4.isSylowTwoOf_inf_normal k.r2.sylow_GE hCN (normalizer_le_normalizer_CE E)
   have hJC : thompsonJ (TE153 T E) ≤ Subgroup.centralizer (E : Set G) :=
     (C1Pack153.thompsonJ_TE_le_centralizer k.c k.L k.r66).trans (Subgroup.centralizer_le k.L.le_V)
   exact bridgeD_core hSE hJTE hJC hPJ hN (inf_le_left.trans k.c.hyp.T_le)

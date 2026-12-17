@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13828f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -8,22 +12,6 @@ namespace CFSG.Quasithin.H13.A6
 
 open Matrix Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.LieType.BorelTits CFSG.Quasithin.F7 CFSG.Quasithin.CosetGeom
-
-theorem card_eq_card_map_mul {G H : Type*} [Group G] [Group H] (f : G →* H) (K : Subgroup G) :
-    Nat.card K = Nat.card (K.map f) * Nat.card ↥(f.ker ⊓ K) := by
-  rw [← Subgroup.relIndex_mul_card f.ker K, Subgroup.relIndex_ker]
-
-theorem card_toSubgroup {A : Type*} [AddGroup A] (S : AddSubgroup A) :
-    Nat.card ↥(AddSubgroup.toSubgroup S) = Nat.card S :=
-  Nat.card_congr
-    { toFun := fun x => ⟨Multiplicative.toAdd x.1, x.2⟩
-      invFun := fun x => ⟨Multiplicative.ofAdd x.1, x.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 namespace Setting4
 
@@ -232,9 +220,9 @@ theorem card_U0_le (D : S.LineData ρ β) (hgN : g ∈ Subgroup.normalizer (S.V2
       have e2 : x * y * x⁻¹ = y := by rw [hcomm x (hU'VH hx) y hy', mul_inv_cancel_right]
       rw [← e2]
       exact hy
-  have h1 := card_sup_mul_card_inf' hN
+  have h1 := card_sup_mul_card_inf_of_normalizes hN
   have hcard : Nat.card ↥U = 32 := D.hcard
-  have hcard' : Nat.card ↥U' = 32 := by rw [hU', CosetGeom.card_conjSub, hcard]
+  have hcard' : Nat.card ↥U' = 32 := by rw [hU', Loc442Q.card_conjSub_eq, hcard]
   have h2 := S.relIndex_U'_le hgN hcard
   have h3 := Subgroup.relIndex_mul_card (U' ⊓ U) U'
   rw [inf_eq_left.2 inf_le_left, hcard'] at h3
@@ -258,16 +246,16 @@ theorem map_gamma_U0 [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineData 
   have hw1 : S.w1 β ≠ 0 := ((pl_ne_zero_iff _ _).1 (S.pl_w1_w2_ne_zero D.hβk)).1
   have hR : Nat.card ↥(S.Rw β) = 8 := by rw [card_toSubgroup, card_plHom_range hw1]
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  have h1 := card_eq_card_map_mul γ (S.U0in g)
+  have h1 := card_eq_card_map_mul_card_ker_inf γ (S.U0in g)
   rw [hγ.ker_eq] at h1
   have hUin : S.UHin ⊓ S.U0in g = S.UHin := by
     refine inf_eq_left.2 fun x hx => Subgroup.mem_subgroupOf.2 ?_
     exact Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.1 hx)
   rw [hUin] at h1
   have h2 : Nat.card ↥(S.U0in g) = Nat.card ↥(S.U0 g) :=
-    card_subgroupOf_of_le (S.U0_le_VH D hgV hgN)
+    natCard_subgroupOf (S.U0_le_VH D hgV hgN)
   have h3 : Nat.card ↥S.UHin = 32 := by
-    rw [card_subgroupOf_of_le (conjClosure_mono S.V3_le_V le_rfl)]
+    rw [natCard_subgroupOf (conjClosure_mono S.V3_le_V le_rfl)]
     exact D.hcard
   have h4 := S.card_U0_le D hgN hgV
   rw [hR]
@@ -279,15 +267,15 @@ theorem card_U0 [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineData ρ β
     (hΘ : ∀ v, S.Theta ρ β D.hF (Multiplicative.toAdd (γ v)) = S.cls v) :
     Nat.card ↥(S.U0 g) = 256 := by
   have hgV := S.frame.L_le hgL
-  have h1 := card_eq_card_map_mul γ (S.U0in g)
+  have h1 := card_eq_card_map_mul_card_ker_inf γ (S.U0in g)
   rw [hγ.ker_eq, S.map_gamma_U0 D hgL hgN hgH hγ hΘ] at h1
   have hUin : S.UHin ⊓ S.U0in g = S.UHin := by
     refine inf_eq_left.2 fun x hx => Subgroup.mem_subgroupOf.2 ?_
     exact Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.1 hx)
   rw [hUin] at h1
   have hw1 : S.w1 β ≠ 0 := ((pl_ne_zero_iff _ _).1 (S.pl_w1_w2_ne_zero D.hβk)).1
-  rw [← card_subgroupOf_of_le (S.U0_le_VH D hgV hgN), h1, card_toSubgroup,
-    card_plHom_range hw1, card_subgroupOf_of_le (conjClosure_mono S.V3_le_V le_rfl),
+  rw [← natCard_subgroupOf (S.U0_le_VH D hgV hgN), h1, card_toSubgroup,
+    card_plHom_range hw1, natCard_subgroupOf (conjClosure_mono S.V3_le_V le_rfl),
     D.hcard]
 
 @[expose] noncomputable def Xs (β : ↥(conjClosure S.V3 S.G1) →* Multiplicative (Fin 4 → ZMod 2))
@@ -306,12 +294,12 @@ theorem Xs_le_VH : S.Xs β γ ≤ conjClosure V S.G1 := fun _ hx => (S.mem_Xs.1 
 
 theorem card_Xs (D : S.LineData ρ β) (hγ : S.IsGamma ρ γ) : Nat.card ↥(S.Xs β γ) = 1024 := by
   rw [Xs, Subgroup.card_map_of_injective (conjClosure V S.G1).subtype_injective]
-  have h1 := card_eq_card_map_mul γ
+  have h1 := card_eq_card_map_mul_card_ker_inf γ
     ((AddSubgroup.toSubgroup (plS (S.w1 β) (S.w2 β))).comap γ)
   rw [Subgroup.map_comap_eq_self_of_surjective hγ.surj,
     inf_eq_left.2 (MonoidHom.ker_le_comap γ _), hγ.ker_eq, card_toSubgroup,
     card_plS (S.pl_w1_w2_ne_zero D.hβk),
-    card_subgroupOf_of_le (conjClosure_mono S.V3_le_V le_rfl), D.hcard] at h1
+    natCard_subgroupOf (conjClosure_mono S.V3_le_V le_rfl), D.hcard] at h1
   exact h1
 
 theorem U0_le_Xs [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineData ρ β)
@@ -350,7 +338,7 @@ theorem rv_w1_mem_span (D : S.LineData ρ β) (hc3 : (c : G) * S.u1 * (c : G)⁻
   change S.bv β ⟨_, hcu⟩ = S.rv ρ c (S.w1 β) at h1
   obtain ⟨s₁, s₂, hs⟩ := S.bv_V3 D.hβk ⟨_, hcu⟩ hc3
   rw [← h1, hs]
-  rcases zmodTwo_cases s₁ with h | h <;> rcases zmodTwo_cases s₂ with h' | h' <;> simp [h, h']
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₁ with h | h <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s₂ with h' | h' <;> simp [h, h']
 
 theorem conjSub_U0_le_Xs [IsMulCommutative ↥(conjClosure V S.G1)] (D : S.LineData ρ β)
     (hgL : g ∈ L) (hgN : g ∈ Subgroup.normalizer (S.V2 : Set G)) (hgH : g ∉ S.G1)

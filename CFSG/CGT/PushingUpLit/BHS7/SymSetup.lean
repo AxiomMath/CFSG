@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS7.SymMax
 public import CFSG.CGT.PushingUpLit.BHS6.NestedSym
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightSetup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -20,18 +21,18 @@ theorem exists_unique_fixed_of_ncard {m : ℕ} {T' : Set (Equiv.Perm (Fin (2 * m
     ∃ c, (∀ t ∈ T', t c = c) ∧ ∀ x, (∀ t ∈ T', t x = x) → x = c := by
   classical
   have hfin : T'.Finite := Set.toFinite T'
-  set U : Finset (Fin (2 * m + 1)) := hfin.toFinset.biUnion Equiv.Perm.support with hU
+  set U : Finset (Fin (2 * m + 1)) := hfin.toFinset.biUnion Equiv.Perm.supportFinset with hU
   have hd : (↑hfin.toFinset : Set (Equiv.Perm (Fin (2 * m + 1)))).PairwiseDisjoint
-      Equiv.Perm.support := by
+      Equiv.Perm.supportFinset := by
     intro t ht t' ht' hne
     have ht1 := hfin.mem_toFinset.1 ht
     have ht2 := hfin.mem_toFinset.1 ht'
     exact disjoint_support_of_commute (hs t ht1) (hs t' ht2) (hc t ht1 t' ht2) hne
   have hUcard : U.card = 2 * m := by
     rw [hU, Finset.card_biUnion hd]
-    have h2 : ∑ t ∈ hfin.toFinset, t.support.card = ∑ t ∈ hfin.toFinset, 2 :=
+    have h2 : ∑ t ∈ hfin.toFinset, t.supportFinset.card = ∑ t ∈ hfin.toFinset, 2 :=
       Finset.sum_congr rfl fun t ht =>
-        Equiv.Perm.card_support_eq_two.2 (hs t (hfin.mem_toFinset.1 ht))
+        Equiv.Perm.card_supportFinset_eq_two.2 (hs t (hfin.mem_toFinset.1 ht))
     rw [h2, Finset.sum_const, smul_eq_mul, ← Set.ncard_eq_toFinset_card T' hfin, hcard]
     ring
   have hUc : Uᶜ.card = 1 := by
@@ -45,9 +46,9 @@ theorem exists_unique_fixed_of_ncard {m : ℕ} {T' : Set (Equiv.Perm (Fin (2 * m
     constructor
     · intro hx t ht
       by_contra hne
-      exact hx ⟨t, hfin.mem_toFinset.2 ht, Equiv.Perm.mem_support.2 hne⟩
+      exact hx ⟨t, hfin.mem_toFinset.2 ht, Equiv.Perm.mem_supportFinset_iff.2 hne⟩
     · rintro hx ⟨t, ht, hxt⟩
-      exact (Equiv.Perm.mem_support.1 hxt) (hx t (hfin.mem_toFinset.1 ht))
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hxt) (hx t (hfin.mem_toFinset.1 ht))
   refine ⟨c, (hfix c).1 hcmem, fun x hx => ?_⟩
   have : x ∈ Uᶜ := (hfix x).2 hx
   rw [hcU, Finset.mem_singleton] at this
@@ -73,9 +74,9 @@ theorem exists_altSetup_card (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTB
       Nat.card ↥(autOn (baum T) (pCoreOf 2 E)) = 2 ^ k := by
   classical
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBN : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
   have hBW : baum T ≤ Subgroup.normalizer (W : Set Γ) :=
     hBN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -91,7 +92,7 @@ theorem exists_altSetup_card (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTB
     fun e => actOn_mem_normalizer (le_refl E) hEW e
   have hNB : ∀ y : ↥(baum T),
       actOn W (baum T) hBW y ∈ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) := fun y =>
-    autOn_le_normalizer_autOn hBW hBN (by
+    H13.Ch9.autOn_le_normalizer hBW hBN (by
       rw [← range_actOn W (baum T) hBW]
       exact ⟨y, rfl⟩)
   let M : AltSetup E (2 * m + 1) :=

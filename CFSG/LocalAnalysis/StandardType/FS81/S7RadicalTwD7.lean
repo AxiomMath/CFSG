@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotCentralizerHigh
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.S7R120
 import CFSG.LocalAnalysis.StandardType.FS81.S7AutAt
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelIdent
@@ -12,6 +11,7 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7ModelCent
 import CFSG.LocalAnalysis.StandardType.FS81.Realized
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
 import CFSG.LocalAnalysis.StandardType.FS81.N7MainRecOut
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -60,7 +60,7 @@ theorem radTwD7_s79A_le
       (Subgroup.centralizer ({rootThree .E8 F (highRoot .E8)} :
         Set (adjointGroup .E8 F))).map ι' := by
     rw [← hι'_sθ, ← hι'_rangeY]
-    exact centralizer_singleton_inf_range_eq_map (M := adjointGroup .E8 F) ι' hι'_inj _
+    exact map_cent_single (M := adjointGroup .E8 F) ι' hι'_inj _
   have hzpow : ∀ x ∈ Subgroup.centralizer ({rootThree .E8 F (highRoot .E8)} :
       Set (adjointGroup .E8 F)),
       ∃ k : ℤ, ∃ d ∈ EPilot.perpLevi .E8 F,
@@ -233,7 +233,7 @@ theorem e8RadicalAt_twD7 :
     E8RadicalAt Row.twD7 := by
   intro G _ _ b₀ K E B Y h
   let F := GaloisField 2 1
-  have hK2 : Nat.card F = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card F = 2 := card_galoisField_two_one
   have hA : E8AutAt Row.twD7 := e8AutAt_twD7
   obtain ⟨ι, hι_inj, hι_range⟩ := exists_injective_hom_range_eq_of_isEm_eight h.isEm
   have hβE : b₀ * B.b 1 ∈ E := by

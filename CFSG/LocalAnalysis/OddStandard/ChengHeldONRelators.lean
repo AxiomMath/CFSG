@@ -3,16 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldDefs
 public import CFSG.Sporadic.Recognition.PresentedWords
 public import Certificates.Data.ChengHeldONRels
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.OddStandard.ChengHeld.ONSylow
 
 open CFSG.Sporadic.Recognition.PresentedWords
-
-theorem one_of_eq_mul_inv {G : Type*} [Group G] {a b c : G} (h : b = c) (e : a = b * c⁻¹) :
-    a = 1 := by
-  rw [e, h, mul_inv_cancel]
 
 theorem wprod_onRels {G : Type*} [Group G] {t pi tau mu lam ze xi z : G}
     (hf : Frame4 0 t pi tau mu lam ze xi) (hz2 : z * z = 1)

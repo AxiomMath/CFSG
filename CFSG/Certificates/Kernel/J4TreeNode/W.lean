@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.J4TreeNode.Node
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,7 +51,7 @@ theorem w_core {T : Tabs}
   refine ⟨hAH, ?_⟩
   have hwA : ∀ w ∈ wJ, w ∈ A := by
     intro w hw
-    obtain ⟨X, hX, hwX⟩ := forall₂_exists hW2 w hw
+    obtain ⟨X, hX, hwX⟩ := forall₂_mem_left hW2 w hw
     obtain ⟨m, -, hm⟩ := zip_all_mem hwm hwl.symm hX
     rw [pk_beq hwX (pk_prodMask hB2 m) hm, hAdef]
     exact nwFrom_mem (fun b hb => Subgroup.subset_closure hb) (Subgroup.one_mem _) m
@@ -61,13 +63,13 @@ theorem w_core {T : Tabs}
   have hAle : A ≤ Subgroup.closure {g | g ∈ wJ ++ cJ} := by
     rw [hAdef, Subgroup.closure_le]
     intro b hb
-    obtain ⟨X, hX, hbX⟩ := forall₂_exists hB2 b hb
+    obtain ⟨X, hX, hbX⟩ := forall₂_mem_left hB2 b hb
     obtain ⟨m, -, hm⟩ := zip_all_mem hbm hbl.symm hX
     rw [Bool.and_eq_true] at hm
     rw [pk_beq hbX (pk_prodMask hG2 m) hm.2]
     exact nwFrom_mem (fun g hg => Subgroup.subset_closure hg) (Subgroup.one_mem _) m
-  have hGlen : (wJ ++ cJ).length = (Wc ++ Cc).length := forall₂_length hG2
-  have hwlen : wJ.length = Wc.length := forall₂_length hW2
+  have hGlen : (wJ ++ cJ).length = (Wc ++ Cc).length := List.Forall₂.length_eq hG2
+  have hwlen : wJ.length = Wc.length := List.Forall₂.length_eq hW2
   apply le_antisymm
   · rw [Subgroup.closure_le]
     intro x hx
@@ -94,7 +96,7 @@ theorem w_core {T : Tabs}
       exact absurd hxt Bool.false_ne_true
   · rw [hWdef, Subgroup.closure_le]
     intro w hw
-    obtain ⟨X, hX, hwX⟩ := forall₂_exists hW2 w hw
+    obtain ⟨X, hX, hwX⟩ := forall₂_mem_left hW2 w hw
     obtain ⟨v, -, hv⟩ := zip_all_mem hwc hwcl.symm hX
     rw [Bool.and_eq_true, Bool.not_eq_true'] at hv
     refine Subgroup.subset_closure ⟨hwA w hw, ?_, fun h1 => ?_, is2AK_spec hv.2 hwX.2 hsx⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Lemma27
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem cstep26 (IH : Statement26 (Nat.card G - 1)) (h : HypCore S 𝒯) {P : Su
   have hQH : Q ≤ H := by
     obtain ⟨c, -, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf h.sylow
       hQ.isPGroup le_top
-    have hle := rightConjugate_mono (hc.trans hSH) c⁻¹
+    have hle := AschbacherTheorem3.rightConjugate_le_rightConjugate (hc.trans hSH) c⁻¹
     rw [rightConjugate_inv] at hle
     have hvc : v ∈ rightConjugate H c⁻¹ := hle hvQ
     rw [mem_rightConjugate_fusionGen_iff h.sylow h.closed hΓS hvΓ] at hvc
@@ -76,17 +77,17 @@ theorem cstep26 (IH : Statement26 (Nat.card G - 1)) (h : HypCore S 𝒯) {P : Su
     simpa [mul_assoc] using hq''
   obtain ⟨h₀, hh₀, hQS⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf
     (h.sylow.of_le hSH le_top) hQ.isPGroup hQH
-  refine ⟨h₀, hh₀, (rightConjugate_mono hAQ h₀).trans hQS, ?_⟩
+  refine ⟨h₀, hh₀, (AschbacherTheorem3.rightConjugate_le_rightConjugate hAQ h₀).trans hQS, ?_⟩
   set x' := h₀⁻¹ * x * h₀ with hx'def
   set Y := centralizer ({x'} : Set G) with hYdef
   have hYeq : Y = rightConjugate (centralizer ({x} : Set G)) h₀ :=
     (rightConjugate_centralizer_singleton x h₀).symm
   have hQ'Y : rightConjugate Q h₀ ≤ Y := by
     rw [hYeq]
-    exact rightConjugate_mono hQ.le h₀
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hQ.le h₀
   have hQ'syl : IsSylowOf 2 (rightConjugate Q h₀) Y := by
     rw [hYeq]
-    apply isSylowOf_of_card (rightConjugate_mono hQ.le h₀)
+    apply isSylowOf_of_card (AschbacherTheorem3.rightConjugate_le_rightConjugate hQ.le h₀)
     rw [rightConjugate_card, hQ.card_eq, rightConjugate_card]
   have hsyl : IsSylowOf 2 (S ⊓ Y) Y := by
     have := hQ'syl.eq_of_le (le_inf hQS hQ'Y) inf_le_right (h.sylow.isPGroup.to_le inf_le_left)
@@ -95,7 +96,7 @@ theorem cstep26 (IH : Statement26 (Nat.card G - 1)) (h : HypCore S 𝒯) {P : Su
   refine ⟨hsyl, ?_⟩
   set P' := rightConjugate P h₀ with hP'def
   have hP'Q : P' ≤ rightConjugate Q h₀ :=
-    rightConjugate_mono ((le_inf (h.le P hP) hPx).trans hAQ) h₀
+    AschbacherTheorem3.rightConjugate_le_rightConjugate ((le_inf (h.le P hP) hPx).trans hAQ) h₀
   have hP'S : P' ≤ S := hP'Q.trans hQS
   have hP'Y : P' ≤ Y := hP'Q.trans hQ'Y
   have hP'𝒯 : P' ∈ 𝒯 := hconj h₀ hP'S
@@ -165,11 +166,11 @@ theorem exists_normalizer_conj (hS : IsSylowOf 2 S ⊤) {P : Subgroup G} (hP2 : 
     (hP2.map _ : IsPGroup 2 (rightConjugate P w)) hPwC
   obtain ⟨e, -, he⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hS hQ.isPGroup
     le_top
-  have hPe : rightConjugate P e = P := hwc e ((rightConjugate_mono hPQ e).trans he)
+  have hPe : rightConjugate P e = P := hwc e ((AschbacherTheorem3.rightConjugate_le_rightConjugate hPQ e).trans he)
   have hPwce : rightConjugate P (w * c * e) = P := by
     apply hwc
     rw [← rightConjugate_mul, ← rightConjugate_mul]
-    exact (rightConjugate_mono hcle e).trans he
+    exact (AschbacherTheorem3.rightConjugate_le_rightConjugate hcle e).trans he
   have heN := (rightConjugate_eq_self_iff P e).mp hPe
   have hwceN := (rightConjugate_eq_self_iff P (w * c * e)).mp hPwce
   refine ⟨w * c, ?_, ?_⟩
@@ -202,7 +203,7 @@ theorem beta1 (IH : Statement26 (Nat.card G - 1)) (h : HypCore S 𝒯)
   have hbC : ∀ p ∈ P, p * b = b * p := by
     obtain ⟨-, T, hT, hbT⟩ := hbΓ
     have hTP : T ≠ P := fun h' => hbP (h' ▸ hbT)
-    exact fun p hp => (commute_of_commutator_eq_bot (h.comm T hT P hP hTP) hbT hp).symm
+    exact fun p hp => (comm_of_commutator_eq_bot (h.comm T hT P hP hTP) hbT hp).symm
   have hx1 : a * b ≠ 1 := by
     intro hx
     apply hbP
@@ -295,13 +296,13 @@ theorem beta1 (IH : Statement26 (Nat.card G - 1)) (h : HypCore S 𝒯)
     have hY : rightConjugate P' y ≤ centralizer ({h₀⁻¹ * (a * b) * h₀} : Set G) := by
       intro q hq
       rw [mem_centralizer_singleton_iff, hx']
-      have h1 : q * a' = a' * q := commute_of_commutator_eq_bot hc' hq ha'P'
+      have h1 : q * a' = a' * q := comm_of_commutator_eq_bot hc' hq ha'P'
       have h2 : q * b' = b' * q := by
         obtain ⟨-, T', hT', hb'T'⟩ := hb'Γ
         by_cases hTT : T' = rightConjugate P' y
         · subst hTT
           exact ((hshape.rightConjugate y).mem_center hb'T' hb'b' q hq)
-        · exact (commute_of_commutator_eq_bot (h.comm T' hT' _ hP'y𝒯 hTT) hb'T' hq).symm
+        · exact (comm_of_commutator_eq_bot (h.comm T' hT' _ hP'y𝒯 hTT) hb'T' hq).symm
       calc q * (a' * b') = (q * a') * b' := by group
         _ = (a' * q) * b' := by rw [h1]
         _ = a' * (q * b') := by group

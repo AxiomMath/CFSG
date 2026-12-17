@@ -2,19 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Hyp89
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Dickson
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 
 open Subgroup CFSG CFSG.LinearGroups
-
-theorem isPGroup_closure_one_pair_of_pow {Γ : Type*} [Group Γ] {p : ℕ} (hp : p.Prime) {y : Γ}
-    (hy : y ^ p = 1) : IsPGroup p ↥(closure ({1, y} : Set Γ)) := by
-  rw [Subgroup.closure_insert_one, ← Subgroup.zpowers_eq_closure]
-  rcases (Nat.dvd_prime hp).mp (orderOf_dvd_of_pow_eq_one hy) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 section Irreducible
 
@@ -171,7 +165,7 @@ theorem sl2Quot_of_nonPGroup_pair (hf : Hyp89 p ρ K a) {k : Γ}
     have hτa1 : τ a' = 1 := Units.ext h1
     rw [hrange, hτa1]
     have hp1 := (quadratic_linear_p_elements p (τ b') (hτq b' (by simp))).1
-    exact isPGroup_closure_one_pair_of_pow hf.prime hp1
+    exact isPGroup_closure_one_pair hf.prime hp1
   have hfinU : Finite U := Module.finite_of_finite (ZMod p)
   let τ' : ↥J →* Module.End (ZMod p) U :=
     (Units.coeHom (Module.End (ZMod p) U)).comp τ

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigGoodRight
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,12 +55,12 @@ theorem isGoodFor_of_reflTransGen_left (hq : QuasisimpleTwoPartInput)
     obtain ⟨hC, hD, hCX, hDX, hCDc⟩ := hCD
     have hCD'' : ¬ C ≤ D := fun hle => hCD' (Subgroup.eq_of_le_of_card_ge hle
       (by rw [hC.card_four, hD.card_four]))
-    obtain ⟨c, hcC, hcD⟩ := IsConcreteLE.not_le_iff_exists.mp hCD''
+    obtain ⟨c, hcC, hcD⟩ := not_le_iff_exists_mem_notMem.mp hCD''
     have hc1 : c ≠ 1 := fun h => hcD (h ▸ D.one_mem)
-    have hc2 : orderOf c = 2 := orderOf_eq_two_of_isKleinFour hC hcC hc1
+    have hc2 : orderOf c = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hC hcC hc1
     have hDK : D ≤ K := hDX.trans inf_le_left
     have hcK : c ∈ K := (hCX hcC).1
-    obtain ⟨hAe, hA8⟩ := isElemAbelian_sup_zpowers_two (isElemAbelian_of_isKleinFour hD) hc2 hcD
+    obtain ⟨hAe, hA8⟩ := isElemAbelian_sup_zpowers_two (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hD) hc2 hcD
       (hCDc hcC)
     have hAQ : D ⊔ zpowers c ≤ coreActionKernel K' :=
       sup_le (hDK.trans hKQ) (zpowers_le.mpr (hKQ hcK))
@@ -70,7 +72,7 @@ theorem isGoodFor_of_reflTransGen_left (hq : QuasisimpleTwoPartInput)
     have hWA : wGroup (D ⊔ zpowers c) V = wGroup D V :=
       (wGroup_eq_of_le_of_mem hq hR1 hG hN hK hK' hne hV hVK' hAQ hAV hAe hD le_sup_left hDK hD
         le_sup_left).symm
-    exact ⟨hx1, K, K', V, D ⊔ zpowers c, hPA, hWA.trans hWD, Or.inl (mem_sup_left hxF)⟩
+    exact ⟨hx1, K, K', V, D ⊔ zpowers c, hPA, hWA.trans hWD, Or.inl (Subgroup.mem_sup_left hxF)⟩
 
 @[expose] def GoodInvolutionsLeftDiscFor : Prop :=
   ∀ (G : Type) [Group G] [Finite G], SimpleAmbient G → ∀ N : Subgroup G, IsSolomonChoice N →
@@ -94,7 +96,7 @@ theorem goodInvolutionsLeftTwoFor_of_disc (hq : QuasisimpleTwoPartInput)
       F ≤ K ⊓ centralizer (U : Set G) ∧ g⁻¹ * x * g ∈ F ∧
       Relation.ReflTransGen (CommFourIn (K ⊓ centralizer (U : Set G))) E F
   · obtain ⟨g, hg, U, E, F, hU, hUY, hE, hEB, hEK, -, -, hxF, hEF⟩ := hc
-    have hg2 : orderOf (g⁻¹ * x * g) = 2 := by rw [orderOf_inv_mul_mul, hx2]
+    have hg2 : orderOf (g⁻¹ * x * g) = 2 := by rw [orderOf_kconj, hx2]
     have hg1 : g⁻¹ * x * g ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hg2; norm_num at hg2
     have hgood := isGoodFor_of_reflTransGen_left hq hR1 hG hN
       (sigPair_of_le_centralizer_right hP hU hUY) hE hEB hEK hEF hxF hg1

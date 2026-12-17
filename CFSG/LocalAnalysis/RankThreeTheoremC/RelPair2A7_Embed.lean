@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.RankThree.PartTwo.Sec4.T444.Lift
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating7
+import CFSG.Shared.Foundations.Basic_4
 
 public section
 
@@ -40,16 +41,6 @@ theorem a7AutEquiv_conj (e : L ≃* alternatingGroup (Fin 7)) (k : L) :
   simp [MulEquiv.ofBijective_apply, MulAut.conjNormal_apply, MulAut.conj_apply, MulAut.congr_apply,
     a7Emb_apply]
 
-theorem le_pCore_of_isSubnormal_of_isPGroup {X : Type} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {S : Subgroup X} (hS : S.IsSubnormal) (hp : IsPGroup p S) :
-    S ≤ CFSG.pCore p X := by
-  have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {q : Nat.Primes | q.val = p} hS
-  rw [← CFSG.pCore_eq_piCore ↥S p, ← CFSG.pCore_eq_piCore X p] at h
-  have htop : CFSG.pCore p ↥S = ⊤ :=
-    top_unique (le_sSup ⟨inferInstance, hp.of_equiv Subgroup.topEquiv.symm⟩)
-  rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h.le.trans inf_le_right
-
 theorem center_eq_bot_of_isComponent {X : Type} [Group X] [Finite X]
     (h3 : CFSG.pCore 3 X = ⊥) (h3' : CFSG.pPrimeCore 3 X = ⊥) {J : Subgroup X}
     (hJ : CFSG.IsComponent J) : Subgroup.center J = ⊥ := by
@@ -82,7 +73,7 @@ theorem center_eq_bot_of_isComponent {X : Type} [Group X] [Finite X]
   have hW1 : W = ⊥ := by
     by_cases hq3 : q = 3
     · subst hq3
-      refine le_bot_iff.mp (h3 ▸ le_pCore_of_isSubnormal_of_isPGroup
+      refine le_bot_iff.mp (h3 ▸ thc_le_pCore
         hWsub ?_)
       exact IsPGroup.of_card (n := 1) (by rw [hWcard]; simp)
     · refine le_bot_iff.mp (h3' ▸ CFSG.RankThree.PartTwo.Sec4.le_pPrimeCore_of_isSubnormal hWsub ?_)

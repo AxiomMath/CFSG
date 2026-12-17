@@ -24,14 +24,6 @@ private lemma y52_comm_le_C₂ {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33
   rw [hcomm]
   exact s.C₂.mul_mem ha (s.C₂.inv_mem hba)
 
-private lemma subgroupOf_commutator_eq {G : Type} [Group G] {H K M : Subgroup G}
-    (hH : H ≤ M) (hK : K ≤ M) :
-    (⁅H, K⁆).subgroupOf M = ⁅H.subgroupOf M, K.subgroupOf M⁆ := by
-  refine (Subgroup.map_subtype_inj (H := M)).mp ?_
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hH,
-    Subgroup.map_subgroupOf_eq_of_le hK,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le hH hK)]
-
 theorem y52_gen {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     s.C₂ = M2 s ⊔ zpowers s.t := by
   obtain ⟨k, hk⟩ := y52_exists_K hH
@@ -319,7 +311,7 @@ theorem y52_t_not_mem_M2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s 
     have hBbot : ((s.fr.B).subgroupOf s.X).map π = ⊥ :=
       (Subgroup.map_eq_bot_iff ((s.fr.B).subgroupOf s.X)).mpr hpiBker
     rw [M2, Subgroup.subgroupOf_sup hCNX hBX, Subgroup.map_sup,
-      subgroupOf_commutator_eq hC₂X hNX, Subgroup.map_commutator, hBbot, sup_bot_eq,
+      ggSubgroupOf_commutator hC₂X hNX, Subgroup.map_commutator, hBbot, sup_bot_eq,
       ← hCdef, ← hNdef]
   intro htM2
   apply hnot

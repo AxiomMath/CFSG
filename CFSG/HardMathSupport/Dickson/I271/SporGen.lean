@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporAssemble
 public import CFSG.HardMathSupport.Solomon.Proving.Fi22AutTables
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.PlaneKill
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -48,9 +49,9 @@ theorem p_sq_dvd_card_of_norm (hOut : SporadicOuterLeTwo) {p : ℕ} {K B : Subgr
   have hperf : commutator ↥K = ⊤ := hq.1
   have hsimple : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hnab : ∃ a b : ↥K ⧸ Subgroup.center ↥K, a * b ≠ b * a :=
-    exists_noncomm_of_isQuasisimple hq
+    LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
   have hcen : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ :=
-    Solomon.Proving.fi22_center_eq_bot hnab
+    center_eq_bot_of_nonabelian hnab
   have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       (↥K ⧸ Subgroup.center ↥K)) ≤ 2 := hOut _ hsimple hnab name ⟨e⟩
   have hmul := Solomon.Proving.fi22_card_mulAut hcen
@@ -141,7 +142,7 @@ theorem sporPair_of_planeKill {name : TauCeti.SporadicName} {p : ℕ}
   intro X _ _ _ K B hH hN hS _ _
   obtain ⟨e⟩ := hS
   have hq : CFSG.Open.IsQuasisimple ↥K := i116e_isQuasisimple hH.core hH.comp
-  obtain ⟨hR, hP⟩ := h (↥K ⧸ Subgroup.center ↥K) hq.2 (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+  obtain ⟨hR, hP⟩ := h (↥K ⧸ Subgroup.center ↥K) hq.2 (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   exact conclusion_of_planeKill hH hN hR hP
 
 structure SporGenPairs : Prop where

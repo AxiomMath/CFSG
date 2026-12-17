@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartTwo.Sec15.ThmCLemma7
 public import CFSG.RankThree.PartTwo.Sec15.ThmCLemma9
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,34 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem thmc_mem_center_of_comm {E : Type} [Group E] [Group.IsPerfect E] {x : E}
-    (hx : ∀ y : E, ⁅x, y⁆ ∈ Subgroup.center E) : x ∈ Subgroup.center E := by
-  have hmul : ∀ u v : E, ⁅x, u * v⁆ = ⁅x, u⁆ * ⁅x, v⁆ := by
-    intro u v
-    have hcv : u * ⁅x, v⁆ * u⁻¹ = ⁅x, v⁆ := by
-      rw [Subgroup.mem_center_iff.mp (hx v) u, mul_inv_cancel_right]
-    calc ⁅x, u * v⁆ = ⁅x, u⁆ * (u * ⁅x, v⁆ * u⁻¹) := by
-          simp only [commutatorElement_def]; group
-      _ = ⁅x, u⁆ * ⁅x, v⁆ := by rw [hcv]
-  have hinv : ∀ w : E, ⁅x, w⁻¹⁆ = ⁅x, w⁆⁻¹ := by
-    intro w
-    have h1 := hmul w w⁻¹
-    rw [mul_inv_cancel, commutatorElement_one_right] at h1
-    exact eq_inv_of_mul_eq_one_right h1.symm
-  have key : ∀ y z : E, Commute x ⁅y, z⁆ := by
-    intro y z
-    rw [← commutatorElement_eq_one_iff_commute, commutatorElement_def y z,
-      hmul (y * z * y⁻¹) z⁻¹, hmul (y * z) y⁻¹, hmul y z, hinv y, hinv z]
-    have hc : ⁅x, z⁆ * ⁅x, y⁆ = ⁅x, y⁆ * ⁅x, z⁆ := Subgroup.mem_center_iff.mp (hx y) _
-    rw [← hc]
-    group
-  have hTop : (⊤ : Subgroup E) ≤ Subgroup.centralizer ({x} : Set E) := by
-    rw [← Group.IsPerfect.commutator_eq_top (G := E)]
-    refine Subgroup.commutator_le.mpr fun y _ z _ => ?_
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (key y z).symm
-  exact Subgroup.mem_center_iff.mpr fun g =>
-    Subgroup.mem_centralizer_singleton_iff.mp (hTop (Subgroup.mem_top g))
 
 private theorem thmc_quot_center_equiv {X : Type} [Group X] [Group.IsPerfect X] {V N : Subgroup X}
     [V.Normal] [N.Normal] (hVN : V ≤ N)
@@ -100,17 +73,6 @@ private theorem thmc_twoMult_of_quot {X : Type} [Group X] [Group.IsPerfect X] {V
     TwoMultLeTwo ((X ⧸ V) ⧸ Subgroup.center (X ⧸ V)) := by
   obtain ⟨φ⟩ := thmc_quot_center_equiv hVN hZ
   exact thmc_twoMult_of_mulEquiv hS (φ.trans e)
-
-private theorem thmc_center_eq_bot {Q : Type} [Group Q] (hq : CFSG.IsQuasisimple Q)
-    (hs : IsSimpleGroup Q) : Subgroup.center Q = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, hsq, -⟩ := hq
-    have hnt : Nontrivial (Q ⧸ Subgroup.center Q) := hsq.toNontrivial
-    have hsub : Subsingleton (Q ⧸ Subgroup.center Q) := by
-      rw [h]; exact QuotientGroup.subsingleton_quotient_top
-    exact (not_nontrivial_iff_subsingleton.mpr hsub) hnt
 
 private theorem thmc_quot_center_nonempty {Q S : Type} [Group Q] [Group S]
     (hq : CFSG.IsQuasisimple Q) [IsSimpleGroup S] (e : Q ≃* S) :

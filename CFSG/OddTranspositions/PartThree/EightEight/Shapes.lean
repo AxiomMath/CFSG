@@ -67,7 +67,7 @@ theorem shape_of_derivedSeries_ne {G : Type} [Group G] [Finite G] {D : Set G}
     intro hHs
     have htop : CFSG.solvableRadical (Halpha D hC.alpha) = ⊤ := by
       have := hHs
-      exact top_le_iff.mp (CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+      exact top_le_iff.mp (Timmesfeld.Bridge.le_solvableRadical'
         (N := ⊤) Subgroup.normal_top inferInstance)
     have hone : ∀ x : X, x = 1 := by
       intro x
@@ -89,7 +89,7 @@ theorem shape_of_derivedSeries_ne {G : Type} [Group G] [Finite G] {D : Set G}
   have hsolv : ∀ N : Subgroup X, N.Normal → Group.IsSolvable N → N = ⊥ := by
     intro N hN hNs
     have hR : CFSG.solvableRadical X = ⊥ := solvableRadical_quotient_H hC
-    exact le_bot_iff.mp (hR ▸ CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    exact le_bot_iff.mp (hR ▸ Timmesfeld.Bridge.le_solvableRadical'
       hN hNs)
   have hdisc : CFSG.Timmesfeld.Connectivity.Disconnected E := by
     by_contra hconn

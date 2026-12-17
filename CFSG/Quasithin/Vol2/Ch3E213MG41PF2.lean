@@ -34,10 +34,10 @@ theorem exists_pullback (hσ : natAct σ (eOne k) = ρ) (Q : QuadraticForm k (Fi
   refine ⟨Q.comp (natLin σ⁻¹), fun x y => ?_, ?_, fun x => ?_⟩
   · have h := hQ (natAct σ⁻¹ x) (natAct σ⁻¹ y)
     rw [bil_act] at h
-    simp only [QuadraticMap.polar, QuadraticMap.comp_apply, natLin_apply', act_add] at h ⊢
+    simp only [QuadraticMap.polar, QuadraticMap.comp_apply, natLin_apply, act_add] at h ⊢
     exact h
-  · rw [QuadraticMap.comp_apply, natLin_apply', ← hσ, act_inv_act]
-  · rw [QuadraticMap.comp_apply, natLin_apply']
+  · rw [QuadraticMap.comp_apply, natLin_apply, ← hσ, act_inv_act]
+  · rw [QuadraticMap.comp_apply, natLin_apply]
 
 theorem mem_cenT_conjG {G₀ : Subgroup (antiSp k)} (hσ : natAct σ (eOne k) = ρ) {x : Fin 4 → k}
     (hx : x ∈ Refl.normC G₀) (hxρ : spBil x ρ = 0) : natAct σ⁻¹ x ∈ cenT (conjG σ G₀) :=
@@ -93,7 +93,7 @@ theorem split_at [Finite k]
           hpz (by rwa [mem_span_iff_proj hσ hz2, act_inv_act] at h)
         have hdiff : natAct σ z' - natAct σ z ∈ k ∙ ρ := by
           rw [mem_span_iff_proj hσ (by rw [LinearMap.map_sub₂, hz'2, hz2, sub_zero]),
-            act_sub_vec, act_inv_act, act_inv_act, proj_sub, hzz', sub_self]
+            natAct_sub, act_inv_act, act_inv_act, proj_sub, hzz', sub_self]
         exact act_injective σ (hfib _ hz1 _ hz'1 hz2 hxn' hdiff).symm
       obtain ⟨α, β, h⟩ := CaseA.mem_span hA hz₁ hz₂ (mem_cenT_conjG hσ hx hxρ) hcz
         (hpn x hxρ hxn) hfib'
@@ -122,7 +122,7 @@ theorem split_at [Finite k]
       obtain ⟨hx'1, hx'2⟩ := hcen' z' ⟨hz', hz'2⟩
       refine ⟨natAct σ z', hx'1, ?_⟩
       rw [mem_span_iff_proj hσ (by rw [LinearMap.map_sub₂, LinearMap.map_smul₂, hx'2, hxρ,
-        smul_zero, sub_zero]), act_sub_vec, act_inv_act, act_smul, proj_sub, proj_smul, hpz', hab]
+        smul_zero, sub_zero]), natAct_sub, act_inv_act, act_smul, proj_sub, proj_smul, hpz', hab]
       simp only [smul_add, smul_smul, mul_assoc, sub_self]
 
 end CFSG.Quasithin.Ch3E213M.G41.Big

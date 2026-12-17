@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.StandardType.GGL45NtExcPSatData
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcG2Three
 public import CFSG.LocalAnalysis.StandardType.GGL45NtLattice
 public import CFSG.LocalAnalysis.StandardType.GGL45NtDefs
-public import CFSG.Blueprint.SourceExceptionalRootData
 public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Frames
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
@@ -21,9 +20,7 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.RegularSolvable
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
@@ -56,22 +53,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -81,6 +67,12 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
 
 public section
 
@@ -199,7 +191,7 @@ theorem lemma44_frame_of_le
   have hFz : ∀ t, frobTwistGL τ L 2 e Q (rootDiagUnit τ t) = Q * rootDiagUnit τ t ^ q * Q⁻¹ := by
     intro t
     rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_eq_map, hFr,
-      CFSG.HardMathSupport.C14W1.rootDiagUnit_pow']
+      SmallExcC12.rootDiagUnit_pow_eq]
   have hap : ∀ i, a i ^ p = 1 := fun i => funext fun j => ha i j
   have hcopq : Nat.Coprime q p :=
     Nat.Coprime.pow_left e ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
@@ -215,7 +207,7 @@ theorem lemma44_frame_of_le
     intro i
     have h1 : C14Torus.tmap A (a i) ^ q = a i := by
       apply hinj
-      rw [← C14Torus.tmap_pow, ← hA, CFSG.HardMathSupport.C14W1.rootDiagUnit_pow', ← hFz]
+      rw [← C14Torus.tmap_pow, ← hA, SmallExcC12.rootDiagUnit_pow_eq, ← hFz]
       exact hfix i
     have h2 : C14Torus.tmap A (a i) ^ p = 1 := by
       rw [← C14Torus.tmap_pow, hap i, C14Torus.tmap_one]
@@ -233,7 +225,7 @@ theorem lemma44_frame_of_le
   have hAΨ : ∀ α ∈ familyKernel a, A *ᵥ α ∈ familyKernel a := by
     rintro α ⟨hα, hαa⟩
     refine ⟨hAroot α hα, fun i => ?_⟩
-    rw [← C14Torus.rootChar_tmap, hAa, C14Torus.rootChar_pow_left, hαa i, one_pow]
+    rw [← C14Torus.rootChar_tmap, hAa, LieType.Chevalley.rootChar_pow, hαa i, one_pow]
   have hn' : 0 < orderOf w₀ := orderOf_pos w₀
   obtain ⟨s, m', hpm', hsm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn'.ne' p hp.ne_one
   have hm'0 : 0 < m' := Nat.pos_of_ne_zero fun h => by rw [h, mul_zero] at hsm; omega
@@ -418,10 +410,10 @@ theorem lemma46_frame_gen
     have h1 : rootChar (a i) (A *ᵥ α) ^ q = 1 := by
       have := congrArg (fun t => rootChar t α) (hBfix i)
       rw [C14Torus.rootChar_tmap, hαa i, hB, Matrix.smul_mulVec,
-        C14Torus.rootChar_zsmul, zpow_natCast] at this
+        Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast] at this
       exact this
     have h2 : rootChar (a i) (A *ᵥ α) ^ p = 1 := by
-      rw [← C14Torus.rootChar_pow_left, hap i, C14Torus.rootChar_one_left]
+      rw [← LieType.Chevalley.rootChar_pow, hap i, RankThree.PartOne.KE.CTTorus.rootChar_one]
     have := pow_gcd_eq_one.2 ⟨h1, h2⟩
     rwa [hcopq, pow_one] at this
   set Ncl := AddSubgroup.closure (familyKernel a) with hNcl
@@ -441,12 +433,12 @@ theorem lemma46_frame_gen
     | mem x hx => exact hs x hx
     | zero => exact rootChar_zero s
     | add x y _ _ hx hy => rw [rootChar_add, hx, hy, one_mul]
-    | neg x _ hx => rw [C14Torus.rootChar_neg, hx, inv_one]
+    | neg x _ hx => rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hx, inv_one]
   obtain ⟨s, rfl, hs⟩ := hy
   have hsp : ∃ n : ℕ, s ^ p ^ n = 1 := by
     obtain ⟨n, hn⟩ := hyp
-    exact ⟨n, hinj (by rw [CFSG.HardMathSupport.C14W1.rootDiagUnit_pow', hn,
-      CFSG.HardMathSupport.C14W1.rootDiagUnit_one'])⟩
+    exact ⟨n, hinj (by rw [SmallExcC12.rootDiagUnit_pow_eq, hn,
+      LieType.Chevalley.rootDiagUnit_one])⟩
   have hsZ : s ∈ C14Torus.zp p Ncl := C14Torus.mem_zp.2 ⟨hchar s hs, hsp⟩
   have hsB : C14Torus.tmap B s = s := hinj (by rw [← hFd]; exact hyF)
   obtain ⟨ζ, hζ⟩ : ∃ ζ : Lˣ, IsPrimitiveRoot ζ p := by
@@ -473,44 +465,18 @@ theorem lemma46_frame_gen
     | succ i ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, hFd, ih]
   obtain ⟨hz₀c, n₀, hn₀⟩ := C14Torus.mem_zp.1 hz₀
   refine ⟨rootDiagUnit τ z₀, ⟨z₀, rfl, fun α hα => hz₀c α (AddSubgroup.subset_closure hα)⟩,
-    ⟨n₀, by rw [← CFSG.HardMathSupport.C14W1.rootDiagUnit_pow', hn₀,
-      CFSG.HardMathSupport.C14W1.rootDiagUnit_one']⟩, by rw [hit, hz₀F], ?_⟩
+    ⟨n₀, by rw [← SmallExcC12.rootDiagUnit_pow_eq, hn₀,
+      LieType.Chevalley.rootDiagUnit_one]⟩, by rw [hit, hz₀F], ?_⟩
   have hprod : ∀ n, ((List.range n).map fun i =>
       (endPow (frobTwistGL τ L 2 e Q) i) (rootDiagUnit τ z₀)).prod =
       rootDiagUnit τ (∏ i ∈ Finset.range n, C14Torus.tmap (B ^ i) z₀) := by
     intro n
     induction n with
-    | zero => simp [CFSG.HardMathSupport.C14W1.rootDiagUnit_one']
+    | zero => simp [LieType.Chevalley.rootDiagUnit_one]
     | succ n ih =>
       rw [List.range_succ, List.map_append, List.prod_append, ih, Finset.prod_range_succ,
-        CFSG.HardMathSupport.C14W1.rootDiagUnit_mul']
+        LieType.Chevalley.rootDiagUnit_mul]
       simp [hit]
   rw [hprod, hz₀prod]
-
-theorem familyKernel_pSaturated
-
-
-
-
-
-    {τ : Tag} {ι : Type} {K : Type} [Field K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h3 : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 → p ≠ 3) (h5 : τ = .E8 → p ≠ 5)
-    (hG2 : τ = .G2 → p ≠ 3) (a : ι → Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ)
-    (hv : p • v ∈ AddSubgroup.closure (familyKernel a)) :
-    v ∈ AddSubgroup.closure (familyKernel a) :=
-  CFSG.HardMathSupport.C14PSat.familyKernel_pSaturated hp hp2 h3 h5 hG2 a v hv
-
-theorem familyKernel_empty_G2_three
-
-
-
-
-
-
-    {K : Type} [Field K] {ι : Type}
-    (a : ι → Fin Tag.G2.rank → Kˣ) (ha : ∀ i j, a i j ^ 3 = 1)
-    (hcard : 9 ≤ Nat.card (Subgroup.closure (Set.range fun i => rootDiagUnit Tag.G2 (a i)))) :
-    familyKernel a = ∅ :=
-  CFSG.HardMathSupport.C14G2Three.familyKernel_empty_G2_three a ha hcard
 
 end CFSG.HardMathSupport.C14Exc

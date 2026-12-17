@@ -82,7 +82,7 @@ theorem isHMember_conjSubgroup_iff (a : G) {M V L : Subgroup G} :
     · intro hbot
       apply h1
       rw [hbot]
-      exact conjSubgroup_eq_bot_iff.mpr rfl
+      exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mpr rfl
     · intro x hx
       have h2' := conjSubgroup_mono (g := a⁻¹) h2
       simp only [CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel,
@@ -94,7 +94,7 @@ theorem isHMember_conjSubgroup_iff (a : G) {M V L : Subgroup G} :
     refine ⟨?_, ?_, ?_⟩
     · intro hbot
       apply h1
-      exact conjSubgroup_eq_bot_iff.mp hbot
+      exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp hbot
     · exact conjSubgroup_mono (g := a) h2
     · intro hle
       have h3' := conjSubgroup_mono (g := a⁻¹) hle
@@ -116,7 +116,7 @@ theorem mem_sigmaSet_iff (h : Hyp M V) {g : G} :
     have hP : conjSubgroup g' (Pc M V) = conjSubgroup g (Pc M V) := by
       rw [show g' = g * (g⁻¹ * g') by group,
         ← CGT.Timmesfeld75.conjSubgroup_conjSubgroup g (g⁻¹ * g') (Pc M V),
-        conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc hm)]
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc hm)]
     rwa [show hOf M V g' = hOf M V g by rw [hOf, hOf, hP]] at hH
   · intro hH
     exact ⟨g, rfl, hH⟩
@@ -130,7 +130,7 @@ theorem mem_sigmaSet_conjSubgroup_iff (a : G) {U : Subgroup G} :
     intro g
     unfold hOf
     rw [Pc_conjSubgroup,
-      conjSubgroup_sup a (Pc M V) (conjSubgroup (a⁻¹ * g * a) (Pc M V))]
+      CGT.Timmesfeld75.conjSubgroup_sup_eq_sup a (Pc M V) (conjSubgroup (a⁻¹ * g * a) (Pc M V))]
     simp only [CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
     rw [show a * (a⁻¹ * g * a) = g * a by group]
   constructor
@@ -210,14 +210,14 @@ theorem RootHyp.isHMember_hOf_conj_iff (h : RootHyp M V) {g : G} :
           congr 1
           group
       _ = conjSubgroup g M := by
-          rw [conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hgy)]
+          rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hgy)]
   constructor
   · rintro ⟨h1, -, h3⟩
     refine ⟨h1, le_sup_left, ?_⟩
     intro hle
     apply h3
     have hHy : conjSubgroup y (hOf M V g) = hOf M V g :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hyH)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hyH)
     have hle' := conjSubgroup_mono (g := y) hle
     rwa [hHy, hMy] at hle'
   · rintro ⟨h1, -, h3⟩
@@ -227,12 +227,12 @@ theorem RootHyp.isHMember_hOf_conj_iff (h : RootHyp M V) {g : G} :
     · intro hle
       apply h3
       have hHy : conjSubgroup y⁻¹ (hOf M V g) = hOf M V g :=
-        conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer ((hOf M V g).inv_mem hyH))
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer ((hOf M V g).inv_mem hyH))
       have hgy' : y⁻¹ * g ∈ M := by
         simpa [mul_inv_rev, inv_inv] using M.inv_mem hgy
       have hMy' : conjSubgroup y⁻¹ (conjSubgroup g M) = M := by
         rw [CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
-          conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hgy')]
+          LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hgy')]
       have hle' := conjSubgroup_mono (g := y⁻¹) hle
       rwa [hHy, hMy'] at hle'
 
@@ -262,15 +262,15 @@ theorem Sec5Hyp.conj_mem_sigmaSet (hS : Sec5Hyp M V) {m : G} (hm : m ∈ M) {U :
   obtain ⟨g, rfl, hH⟩ := hU
   have h := hS.toRootHyp
   have hMm : conjSubgroup m M = M :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm)
   have hVm : conjSubgroup m V = V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer hm)
   rw [CGT.Timmesfeld75.conjSubgroup_conjSubgroup m g V]
   refine (mem_sigmaSet_iff h.toHyp).mpr ?_
   have hHconj : hOf M V (m * g) = conjSubgroup m (hOf M V g) := by
     unfold hOf
-    rw [← CGT.Timmesfeld75.conjSubgroup_conjSubgroup m g (Pc M V), conjSubgroup_sup,
-      conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hm)]
+    rw [← CGT.Timmesfeld75.conjSubgroup_conjSubgroup m g (Pc M V), CGT.Timmesfeld75.conjSubgroup_sup_eq_sup,
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hm)]
   rw [hHconj]
   have := (isHMember_conjSubgroup_iff (M := M) (V := V) (L := hOf M V g) m).mpr hH
   rwa [hMm, hVm] at this
@@ -281,7 +281,7 @@ theorem Sec5Hyp.conj_inv_mem_sigmaSet_iff (hS : Sec5Hyp M V) {g : G} :
   rw [mem_sigmaSet_iff h.toHyp, mem_sigmaSet_iff h.toHyp]
   have hOf_inv : hOf M V g⁻¹ = conjSubgroup g⁻¹ (hOf M V g) := by
     unfold hOf
-    rw [conjSubgroup_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel,
+    rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel,
       conjSubgroup_one]
     exact sup_comm _ _
   have h1 : IsHMember M V (hOf M V g⁻¹) ↔
@@ -307,7 +307,7 @@ theorem IsL2Gen.symm {A B : Subgroup G} (h : IsL2Gen A B) : IsL2Gen B A := by
     exact h1.symm
   have hw2 : (wElt : SL(2, F)) * wElt = 1 := by
     rw [← eq_inv_iff_mul_eq_one]
-    apply sl2_ext <;>
+    apply SL_ext_entries <;>
       simp [CharTwo.neg_eq, inv_apply_00, inv_apply_01, inv_apply_10, inv_apply_11,
         wElt_apply_00, wElt_apply_01, wElt_apply_10, wElt_apply_11]
   have hltri : CGT.Timmesfeld75.conjSubgroup wElt (ltri F) = utri F := by

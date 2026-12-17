@@ -10,6 +10,9 @@ import CFSG.Quasithin.Vol2.Ch10SecA312AD
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -21,22 +24,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
   CFSG.Quasithin.SmithC27
 
 variable {G : Type} [Group G]
-
-theorem normal_zpowers_of_mem_center {z : G} (hz : z ∈ Subgroup.center G) :
-    (Subgroup.zpowers z).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have hxc : x ∈ Subgroup.center G := Subgroup.zpowers_le.mpr hz hx
-  have := Subgroup.mem_center_iff.mp hxc g
-  rwa [this, mul_inv_cancel_right]
-
-theorem isPGroup_zpowers_two {z : G} {n : ℕ} (hn : z ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.zpowers z) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  refine ⟨n, Subtype.ext ?_⟩
-  have h : (z ^ i) ^ 2 ^ n = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hn, one_zpow]
-  simpa using h
 
 theorem mem_of_mk_mem_map_of_two {Z : Subgroup G} [Z.Normal] (hZ : Z ≤ Subgroup.center G)
     {Q : Subgroup G} (hQ : IsPGroup 2 Q)
@@ -94,8 +81,8 @@ theorem exists_lift_two [Finite G] (Z : Subgroup G) [Z.Normal] (hZ : Z ≤ Subgr
   · rw [Subgroup.map_sup, hV₀V, hT', sup_bot_eq]
   · rintro z hz ⟨n, hn⟩
     have hz' : z ∈ CFSG.Open.pCore 2 G := by
-      have := normal_zpowers_of_mem_center (hZ hz)
-      exact CFSG.LieType.BorelTits.le_pCore (r := 2) (N := Subgroup.zpowers z) this (isPGroup_zpowers_two hn)
+      have := zpowers_normal_of_mem_center (hZ hz)
+      exact CFSG.LieType.BorelTits.le_pCore (r := 2) (N := Subgroup.zpowers z) this (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hn)
         (Subgroup.mem_zpowers z)
     exact Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hz, hz'⟩)
 
@@ -123,12 +110,12 @@ theorem isRadicalParabolic_top_of_quotient_central [Finite G] (Z : Subgroup G) [
   have hZU : ∀ z ∈ Z, (∃ n : ℕ, z ^ 2 ^ n = 1) → z ∈ U := by
     rintro z hz ⟨n, hn⟩
     have hzc : z ∈ Subgroup.center G := hZ hz
-    have hnorm := normal_zpowers_of_mem_center hzc
+    have hnorm := zpowers_normal_of_mem_center hzc
     have hle : Subgroup.zpowers z ≤ pCoreOf 2 (Subgroup.normalizer (U : Set G)) :=
       le_pCoreOf_of_le_normalizer 2
         ((Subgroup.zpowers_le.mpr hzc).trans (Subgroup.center_le_normalizer _))
         (by rw [Subgroup.normalizer_eq_top (H := Subgroup.zpowers z)]; exact le_top)
-        (isPGroup_zpowers_two hn)
+        (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hn)
     rw [← hUO]
     exact hle (Subgroup.mem_zpowers z)
   have hN := normalizer_eq_comap_normalizer_map_of_two hZ hU2 hZU
@@ -140,7 +127,7 @@ theorem isRadicalParabolic_top_of_quotient_central [Finite G] (Z : Subgroup G) [
       have hxc := Subgroup.mem_center_iff.mp (hZ (hUZ hx)) g
       rwa [hxc, mul_inv_cancel_right]⟩
     obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 2 G))
-    exact ⟨le_top, P, sylow_two_isSylowTwoOf_top P, by
+    exact ⟨le_top, P, H13.L32A.C.SkPf.isSylowTwoOf_sylow P, by
       rw [Subgroup.normalizer_eq_top (H := U)]; exact le_top⟩
   have hcore : pCoreOf 2 (⊤ ⊓ Subgroup.normalizer (U.map π : Set (G ⧸ Z))) = U.map π := by
     rw [top_inf_eq]
@@ -202,7 +189,7 @@ theorem evenLieType_of_g2_index
 
 theorem isPSL_three_two_of_statedPSL_two_seven {Y : Type} [Group Y] [Finite Y]
     (h : StatedClassicalModel Y .PSL 2 7 1) : CFSG.Quasithin.IsPSL 3 2 1 Y := by
-  have hs : IsSimpleGroup Y := CFSG.Quasithin.Vol2.Ch10.A312A.isSimpleGroup_of_stated h
+  have hs : IsSimpleGroup Y := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h
   have hc : Nat.card Y = 168 := by
     rw [CFSG.Quasithin.H13.QTESylow.card_of_statedPSL (by norm_num) h]
     decide
@@ -210,7 +197,7 @@ theorem isPSL_three_two_of_statedPSL_two_seven {Y : Type} [Group Y] [Finite Y]
   have hP : CFSG.Quasithin.IsPSL 3 2 1 (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
     CFSG.Quasithin.isPSL_three_two_iff.mpr ⟨MulEquiv.refl _⟩
   have hs' : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.Quasithin.Vol2.Ch10.A312A.isSimpleGroup_of_stated hP
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hP
   have hc' : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
     rw [CFSG.Quasithin.H13.QTESylow.card_of_statedPSL (by norm_num) hP]
     decide
@@ -235,7 +222,7 @@ theorem evenLieType_or_alt_six_or_psu_of_isClassicalTwoOrG2
   · rcases hd with ⟨q, hq, hdq⟩ | ⟨q, hq, hdq⟩
     · have hdq' : d = .A 1 q := hdq
       subst hdq'
-      have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have hm := Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hpe := (Nat.Prime.pow_eq_iff Nat.prime_seven).mp
         ((TauCeti.PrimePower.card_def q).symm.trans hq)
       rw [hpe.1, hpe.2] at hm

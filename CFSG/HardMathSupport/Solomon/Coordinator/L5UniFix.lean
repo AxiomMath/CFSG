@@ -17,8 +17,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -72,7 +70,7 @@ theorem exists_descent_primeFormP_five (h5 : 5 ∣ ℓ ^ f + 1)
   have hσ5 : σ ^ 5 = 1 := by rw [hσdef, ← map_pow, hb5, map_one]
   have hσo : orderOf σ = 5 := orderOf_eq_prime hσ5 hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hq
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq
       Nat.prime_five (by norm_num) b hbo σ rfl hσo
   obtain ⟨ζ, hζ, hζb⟩ := exists_primitiveRoot_five_norm h h5
   exact ⟨M, σ, ζ, hM, hζ, hζb,

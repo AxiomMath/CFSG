@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22Thm3
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bInputs
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -172,7 +173,7 @@ theorem commutator_le_or_isElemAbelian (h3 : AschbacherTheorem3.Theorem3Statemen
     normalizer_base_commutes R T hTR (disjoint_iff.mpr (by rw [inf_comm]; exact hRTb)) t ht r
       ⟨hRT hr, hr⟩
   have hTKbar : bar K T ⊓ bar K K = ⊥ := by
-    rw [← bar_inf_of_core_le (core_le K), hTKb, bar, Subgroup.bot_subgroupOf, Subgroup.map_bot]
+    rw [← bar_inf_of_core_le (AS76b.Lemma22Full.core_le K), hTKb, bar, Subgroup.bot_subgroupOf, Subgroup.map_bot]
   have hTbcard : Nat.card (bar K T) = Nat.card T := card_bar_of_isPGroup hT2 hTK
   have hSbcard : Nat.card (bar K (R ⊔ T)) = Nat.card T * Nat.card T := by
     rw [card_bar_of_isPGroup hS2 hSN, AschbacherTheorem3.card_sup_of_le_normalizer hTR hRTb,
@@ -202,7 +203,7 @@ theorem commutator_le_or_isElemAbelian (h3 : AschbacherTheorem3.Theorem3Statemen
     have htb : toBar K t' ∈ bar K T := toBar_mem_bar K ht
     have hkb : toBar K k' ∈ bar K K := toBar_mem_bar K hk
     have hc1 : ⁅toBar K t', toBar K k'⁆ ∈ bar K T := by
-      have hkN := h2 (mem_sup_left hkb)
+      have hkN := h2 (Subgroup.mem_sup_left hkb)
       have heq : ⁅toBar K t', toBar K k'⁆ =
           toBar K t' * (toBar K k' * (toBar K t')⁻¹ * (toBar K k')⁻¹) := by
         rw [commutatorElement_def]
@@ -228,7 +229,7 @@ theorem commutator_le_or_isElemAbelian (h3 : AschbacherTheorem3.Theorem3Statemen
       refine isElemAbelian_of_le_sup hTKbar hle hOel hOc (hO ▸ ?_)
       intro y hy
       obtain ⟨m, hm⟩ := (isPGroup_bar hT2) ⟨y, hy⟩
-      exact subset_closure ⟨mem_sup_right hy, m, by simpa using congrArg Subtype.val hm⟩
+      exact subset_closure ⟨Subgroup.mem_sup_right hy, m, by simpa using congrArg Subtype.val hm⟩
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun t ht => ?_⟩
     · let a' : normalizer (K : Set G) := ⟨a, hTK a.2⟩
       let b' : normalizer (K : Set G) := ⟨b, hTK b.2⟩
@@ -254,7 +255,7 @@ theorem commutator_le_or_isElemAbelian (h3 : AschbacherTheorem3.Theorem3Statemen
       rw [← bar_sup hKN hTK]
       exact isSylowOf_bar (isSylowOf_sup hR hT2 hTK hTR hTKb) (sup_le hKN hTK)
     have hRbar : bar K (R ⊔ T) ⊓ bar K K = bar K R := by
-      rw [← bar_inf_of_core_le (core_le K), sup_inf_eq hR.le hTR hTKb]
+      rw [← bar_inf_of_core_le (AS76b.Lemma22Full.core_le K), sup_inf_eq hR.le hTR hTKb]
     refine commutator_le_oddCoreIn_of_forall fun t ht k hk ⟨m, hm⟩ => ?_
     let t' : normalizer (K : Set G) := ⟨t, hTK ht⟩
     let k' : normalizer (K : Set G) := ⟨k, hKN hk⟩
@@ -268,12 +269,12 @@ theorem commutator_le_or_isElemAbelian (h3 : AschbacherTheorem3.Theorem3Statemen
       exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
     have hkS : toBar K k' ∈ bar K (R ⊔ T) := by
       have hzN : zpowers (toBar K k') ≤ normalizer (bar K (R ⊔ T) : Set (Bar K)) :=
-        (zpowers_le).mpr (hNW (mem_sup_left hkb))
+        (zpowers_le).mpr (hNW (Subgroup.mem_sup_left hkb))
       have h2' := (isPGroup_bar hS2).to_sup_of_normal_left' hk2 hzN
       have heq := hSyl.eq_of_le le_sup_left
-        (sup_le hSyl.le ((zpowers_le).mpr (mem_sup_left hkb))) h2'
+        (sup_le hSyl.le ((zpowers_le).mpr (Subgroup.mem_sup_left hkb))) h2'
       rw [← heq]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     have hkR : toBar K k' ∈ bar K R := by
       rw [← hRbar]
       exact ⟨hkS, hkb⟩

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFComp
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -14,38 +18,10 @@ section Elem
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem ggSup_card_eq_of_commute {A Z : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ z ∈ Z, a * z = z * a) (hAZ : A ⊓ Z = ⊥) :
-    Nat.card ↥(A ⊔ Z) = Nat.card A * Nat.card Z := by
-  set φ : A × Z →* G := A.subtype.noncommCoprod Z.subtype (fun a z => hcomm a a.2 z z.2)
-  have hφ : ∀ (a : A) (z : Z), φ (a, z) = (a : G) * z := fun _ _ => rfl
-  have hrange : φ.range = A ⊔ Z := (MonoidHom.noncommCoprod_range _ _ _).trans
-    (by rw [Subgroup.range_subtype, Subgroup.range_subtype])
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨a, z⟩ h
-    rw [hφ] at h
-    have ha : (a : G) = (z : G)⁻¹ := eq_inv_of_mul_eq_one_left h
-    have ha1 : (a : G) = 1 := by
-      have hmem : (a : G) ∈ A ⊓ Z := ⟨a.2, ha ▸ Z.inv_mem z.2⟩
-      rw [hAZ] at hmem
-      exact hmem
-    have hz1 : (z : G) = 1 := by
-      rw [ha1, one_mul] at h
-      exact h
-    exact Prod.ext (Subtype.ext ha1) (Subtype.ext hz1)
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
-
-omit [Finite G] in
-theorem ggIsElemAbelian_sup_of_commute {p : ℕ} {A Z : Subgroup G} (hA : IsElemAbelian p A)
-    (hZ : IsElemAbelian p Z) (hcomm : ∀ a ∈ A, ∀ z ∈ Z, a * z = z * a) :
-    IsElemAbelian p (A ⊔ Z) := CFSG.Open.IsElemAbelian.sup_of_commute hA hZ hcomm
-
 theorem ggCard_mul_card_le_of_commute {D S Bs : Subgroup G} (hD : D ≤ Bs) (hS : S ≤ Bs)
     (hcomm : ∀ x ∈ D, ∀ y ∈ S, x * y = y * x) (hDS : D ⊓ S = ⊥) :
     Nat.card D * Nat.card S ≤ Nat.card Bs := by
-  rw [← ggSup_card_eq_of_commute hcomm hDS]
+  rw [← card_sup_eq_mul hcomm hDS]
   exact Subgroup.card_le_of_le (sup_le hD hS)
 
 end Elem
@@ -87,10 +63,6 @@ theorem ggComponent_normal_of_forall {L₁ N : Subgroup G} (hL : IsComponentOf L
   have hmem : n * l * n⁻¹ ∈ L₁.map (MulAut.conj n).toMonoidHom :=
     ⟨l, hl, by simp [MulAut.conj_apply]⟩
   rwa [heq] at hmem
-
-omit [Finite G] in
-theorem ggIsElemAbelian_zpowers {p : ℕ} {b : G} (hb : b ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers b) := CFSG.Open.isElemAbelian_zpowers hb
 
 theorem ggStepTwo_normal_of_rank {p : ℕ} (hp : p.Prime) {Bs L₁ : Subgroup G} {b : G}
     (hBs : IsElemAbelian p Bs) (hb : b ∈ Bs) (hb1 : b ≠ 1)
@@ -142,10 +114,10 @@ theorem ggStepTwo_normal_of_rank {p : ℕ} (hp : p.Prime) {Bs L₁ : Subgroup G}
     · exact h
     · exfalso
       have hbmem : b ∈ Subgroup.zpowers y :=
-        mem_zpowers_of_orderOf_prime (hbo ▸ hp) (Subgroup.mem_inf.mp hy).2 hy1
+        mem_zpowers_of_prime (hbo ▸ hp) (Subgroup.mem_inf.mp hy).2 hy1
       exact hbA' (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mp hy).1 hbmem)
-  have hFel := ggIsElemAbelian_sup_of_commute hA'el (ggIsElemAbelian_zpowers (hBs.2 b hb)) hcomm
-  have hFcard := ggSup_card_eq_of_commute hcomm hinf
+  have hFel := LocalAnalysis.RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hA'el (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (hBs.2 b hb)) hcomm
+  have hFcard := card_sup_eq_mul hcomm hinf
   have hFX : (Bs ⊓ L₁).map (MulAut.conj n).toMonoidHom ⊔ Subgroup.zpowers b ≤
       Subgroup.centralizer {b} ⊓ Subgroup.centralizer (L₁ : Set G) :=
     sup_le (le_inf (hA'L.trans hLC) (hA'L.trans hcent)) (Subgroup.zpowers_le.mpr hbX)
@@ -282,7 +254,7 @@ theorem ggStepTwoContraryNormalizerInput_of_rank (h : GGStepTwoContraryRankInput
   have hL : IsComponentOf L₁ (Subgroup.centralizer {b}) :=
     ⟨hpair.le_centralizer, hsn, hpair.2.2.1.2.2⟩
   have hnorm := ggStepTwo_normal_of_rank hp hBsEl hpair.1 hpair.2.1 hL hA hbL hrank
-  exact fun g hg => hN (Subgroup.mem_inf.mpr ⟨hg, ggMem_normalizer_of_normal hL.1 hnorm hg⟩)
+  exact fun g hg => hN (Subgroup.mem_inf.mpr ⟨hg, mem_normalizer_of_normal_subgroupOf hL.1 hnorm hg⟩)
 
 theorem ggStepTwo_normalizer_le {G : Type} [Group G] {M L₁ : Subgroup G} {b e : G}
     (hfus : GGControlsStrongFusion M (Subgroup.zpowers e)) (he1 : e ≠ 1)

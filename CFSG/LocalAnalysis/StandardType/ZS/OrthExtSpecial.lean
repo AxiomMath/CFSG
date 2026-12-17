@@ -53,7 +53,7 @@ private theorem exists_isOrthOvergroup_of_mem_map_ne_of_transposition
   have hx_fk : xU (f k) = f m := by
     have h := congrArg (fun (g : HardMathSupport.Kantor79.commutatorSpace B ≃ₗ[ZMod p]
         HardMathSupport.Kantor79.commutatorSpace B) => (g (f k) : U)) hx_eq
-    simp only [restrictHom_apply, permMap_apply_basis, Equiv.swap_apply_left] at h
+    simp only [restrictHom_apply, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left] at h
     exact h
   have hxV : centralizerSpace (reflStab p H h) ⊓
       HardMathSupport.Kantor79.commutatorSpace B ≤

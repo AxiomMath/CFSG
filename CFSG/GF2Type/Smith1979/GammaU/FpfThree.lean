@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.Sigma
 public import CFSG.GF2Type.Smith1979.GammaU.Transport
 public import Certificates.Certificate16972
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,7 +18,7 @@ theorem combo_lt : ∀ {L : List ℕ}, (∀ a ∈ L, a < 4096) → ∀ m, combo 
   | [], _, _ => by norm_num [combo]
   | a :: L, hL, m => by
     rw [combo_cons]
-    refine xor_lt ?_ (combo_lt (fun b hb => hL b (List.mem_cons_of_mem a hb)) _)
+    refine xor_lt_4096 ?_ (combo_lt (fun b hb => hL b (List.mem_cons_of_mem a hb)) _)
     split_ifs
     · exact hL a List.mem_cons_self
     · norm_num
@@ -173,14 +174,6 @@ theorem eq_of_eqOn_sigma {τ ρ : V12 ≃ₗ[ZMod 2] V12} (hτ : ∀ x, q0 (τ x
   exact (inv_mul_eq_one.1 hg1).symm
 
 end
-
-theorem q0_theta0 (x : V12) : q0 (theta0 x) = q0 x := by
-  simp only [q0, theta0_lo, theta0_hi]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  generalize x (lo j) = a
-  generalize x (hi j) = b
-  revert a b
-  decide
 
 theorem thetaU_pow_three : thetaU ^ 3 = 1 :=
   LinearEquiv.ext fun x => by

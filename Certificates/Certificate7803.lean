@@ -10,6 +10,8 @@ public import Certificates.Kernel.D43.Rel3
 public import CFSG.Certificates.Kernel.D43.Tree3Sound
 public import CFSG.Certificates.Kernel.D43.OrbGlue
 public import CFSG.Milestones.ASVolI.F48.D43.Chain
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -20,11 +22,6 @@ namespace CertificateChecks.KernelD43.C7803
 theorem chunks1 {P : ℕ → Prop} (h : P 0) : ∀ c < 1, P c := fun c hc => by
   obtain rfl : c = 0 := by omega
   exact h
-
-theorem chunks2 {P : ℕ → Prop} (h0 : P 0) (h1 : P 1) : ∀ c < 2, P c := fun c hc => by
-  rcases (by omega : c = 0 ∨ c = 1) with rfl | rfl
-  · exact h0
-  · exact h1
 
 theorem mask_P1 : maskGroup chGen TW 131069 = burnsideF48d_P1 := by
   rw [maskGroup_eq (S := Finset.univ.filter fun j : Fin 17 => j ≠ 1) (by norm_num)
@@ -68,7 +65,7 @@ theorem small :
   have h := tree3Small
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h0, h2⟩, h3a⟩, h3b⟩, h5⟩, h6⟩, h7⟩ := h
-  exact ⟨chunks1 h0, chunks1 h2, chunks2 h3a h3b, chunks1 h5, chunks1 h6, chunks1 h7⟩
+  exact ⟨chunks1 h0, chunks1 h2, CFSG.chunks2 h3a h3b, chunks1 h5, chunks1 h6, chunks1 h7⟩
 
 theorem smallD :
     (∀ c < 1, disjChunk T3R 0 84 T3R T3Q 1 84 6804 c = true) ∧
@@ -79,7 +76,7 @@ theorem smallD :
   have h := disj3Small
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h0, h1⟩, h2a⟩, h2b⟩, h3⟩, h4⟩ := h
-  exact ⟨chunks1 h0, chunks1 h1, chunks2 h2a h2b, chunks1 h3, chunks1 h4⟩
+  exact ⟨chunks1 h0, chunks1 h1, CFSG.chunks2 h2a h2b, chunks1 h3, chunks1 h4⟩
 
 theorem fP6 : LevelOK T3R T3Q 0 0 84 6 131069 (by norm_num) :=
   treeFacts (C := 1) (by norm_num) _ small.1
@@ -415,7 +412,7 @@ theorem card_Bp_le : Nat.card ↥Bp ≤ 27634932 := by
     _ = 27634932 := by norm_num
 
 theorem card_Bp_ge : 27634932 ≤ Nat.card ↥Bp := by
-  have h := burnsideF48d_lvH_prod_le burnsideF48d_chain_cert.2 burnsideF48d_nestedB 0
+  have h := burnsideF48d_lvH_prod_le Certificates.certificate7802.2 burnsideF48d_nestedB 0
     (Nat.zero_le _)
   have e : ∏ l ∈ Finset.Ico 0 burnsideF48d_chainBL.length,
       (burnsideF48d_chainBL.getD l burnsideF48d_lv0).2.2 = 27634932 := by
@@ -549,7 +546,7 @@ theorem orbit_U_sub {r s : Fin 26572} {A : Finset (Fin 26572)}
     (hA : MulAction.orbit ↥burnsideF48d_P1 s = A) (hr : r ∈ MulAction.orbit ↥burnsideF48d_P1 s) :
     MulAction.orbit ↥burnsideF48d_U r ⊆ A := by
   rw [← hA, ← MulAction.orbit_eq_iff.2 hr]
-  exact orbit_subset_of_le U_le_P1 r
+  exact CFSG.orbit_subset_of_le U_le_P1 r
 
 theorem m186 : (186 : Fin 26572) ∈ MulAction.orbit ↥burnsideF48d_P1 (6 : Fin 26572) :=
   sub_P6 mems.1

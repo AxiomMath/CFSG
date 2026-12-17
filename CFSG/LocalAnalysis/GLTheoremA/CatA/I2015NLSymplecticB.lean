@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLSymplectic
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -103,13 +106,6 @@ private theorem sympE_data : ∀ x x' : Fin 2 ⊕ Fin 2, x' ≠ x → x' ≠ Sum
       (Pi.single (Sum.swap x) 1) = 1 := by
   decide
 
-private theorem sympCharP_two {k : Type} [Field k] (hk : Nat.card k = 2) : CharP k 2 := by
-  have : Finite k := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype k := Fintype.ofFinite k
-  have hk' : Fintype.card k = 2 := by rw [← Nat.card_eq_fintype_card]; exact hk
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime hk'
-
 private theorem sympCoeSingle (k : Subfield K) (ι : ZMod 2 →+* k) (b : Fin r ⊕ Fin r) :
     (fun a => ((ι ∘ (Pi.single b (1 : ZMod 2) : Fin r ⊕ Fin r → ZMod 2)) a : K)) =
       (Pi.single b 1 : Fin r ⊕ Fin r → K) := by
@@ -122,7 +118,7 @@ private theorem sympInvE2 (k : Subfield K) (hk : Nat.card k = 2)
     (x x' : Fin 2 ⊕ Fin 2) (h1 : x' ≠ x) (h2 : x' ≠ Sum.swap x) {w : Fin 2 ⊕ Fin 2 → K}
     (hw : w ∈ W) :
     spForm 2 K w (Pi.single x' 1) • (Pi.single x 1 : Fin 2 ⊕ Fin 2 → K) ∈ W := by
-  have := sympCharP_two hk
+  have := charP_two_of_card_two' hk
   let ι : ZMod 2 →+* k := ZMod.castHom (dvd_refl 2) k
   obtain ⟨d1, d2, d3, d4, d5, d6, d7, d8⟩ := sympE_data x x' h1 h2
   have key := sympInvE k W hW (ι ∘ Pi.single x 1) (ι ∘ Pi.single (Sum.swap x) 1)
@@ -192,7 +188,7 @@ theorem sympNonLocalizedCommutator [Finite K] (k : Subfield K) (hk : Nat.card k 
     NonLocalized ((proj 2 K).comp
       ((subfieldSpHom 2 k).comp (commutator (StatedSp 2 k)).subtype)).range := by
   classical
-  have : CharP K 2 := (RingHom.charP_iff k.subtype k.subtype.injective 2).mp (sympCharP_two hk)
+  have : CharP K 2 := (RingHom.charP_iff k.subtype k.subtype.injective 2).mp (charP_two_of_card_two' hk)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   let P := spProjData 2 K
@@ -257,23 +253,13 @@ section Witness
 
 variable {K : Type} [Field K] [Finite K]
 
-private theorem sympAlt6_noncomm : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  let p : Equiv.Perm (Fin 6) := Equiv.swap 0 1 * Equiv.swap 1 2
-  let q : Equiv.Perm (Fin 6) := Equiv.swap 0 1 * Equiv.swap 1 3
-  have hp : p ∈ alternatingGroup (Fin 6) :=
-    Equiv.Perm.mem_alternatingGroup.mpr (by decide +kernel)
-  have hq : q ∈ alternatingGroup (Fin 6) :=
-    Equiv.Perm.mem_alternatingGroup.mpr (by decide +kernel)
-  have hpq : p * q ≠ q * p := by decide +kernel
-  exact ⟨⟨p, hp⟩, ⟨q, hq⟩, fun h => hpq (congrArg Subtype.val h)⟩
-
 open CFSG.SignalizerFunctorTheorem.NonLocal in
 theorem sympNLWitnessTwo (σ : K ≃+* K) (hk : Nat.card (descentField σ) = 2) :
     NLWitness (fieldAut 2 K σ : MulAut (LargeEvenProj (LargeEvenSpGroup K 2))) := by
   have hs := isSimpleGroup_range_commutator_sp_two_two (descentField σ) hk
   have hna : ∃ x y : ↥((proj 2 K).comp ((subfieldSpHom 2 (descentField σ)).comp
       (commutator (StatedSp 2 (descentField σ))).subtype)).range, x * y ≠ y * x := by
-    obtain ⟨a, b, hab⟩ := sympAlt6_noncomm
+    obtain ⟨a, b, hab⟩ := GLTheoremB.Prop95Iv.alt_six_nonabelian
     let e := rangeCommutatorEquiv (descentField σ) hk
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul]; exact h))⟩
   refine nlWitness_of_nonLocalized (MulEquiv.refl (StatedProj (StatedSp 2 K))) hs hna

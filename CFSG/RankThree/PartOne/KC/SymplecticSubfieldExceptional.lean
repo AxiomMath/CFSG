@@ -13,11 +13,6 @@ open Matrix CFSG CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.ComponentClassification.PresentationLocal
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 
-theorem card_sympFour : Nat.card sympFour = 720 := by
-  rw [Nat.card_congr (Equiv.ofBijective omegaPerm ⟨omegaPerm_injective, omegaPerm_surjective⟩),
-    Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 section Fixed
 
 variable {K : Type} [Field K] [Finite K]
@@ -28,7 +23,7 @@ theorem card_spFixedGroup_of_card_two {p : ℕ} (hp : Odd p) {σ : K ≃+* K} (h
   have : NeZero (2 : ℕ) := ⟨two_ne_zero⟩
   rw [spFixedGroup_fieldAut_eq_range hp hσp, ← range_subfieldInj (r := 2) σ]
   rw [← Nat.card_congr (MonoidHom.ofInjective (subfieldInj_injective (r := 2) σ)).toEquiv,
-    Nat.card_congr (statedProjEquivSympFour hk2).toEquiv, card_sympFour]
+    Nat.card_congr (statedProjEquivSympFour hk2).toEquiv, Quasithin.H13.U43.card_sympFour]
 
 theorem exceptional_fixedGroup_prime_order {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = ℓ ^ f) (hp : p.Prime) (hp3 : 3 < p) {σ : K ≃+* K} (hσ : orderOf σ = p)
@@ -92,7 +87,7 @@ theorem noninner_plane_exceptional {ℓ f r p : ℕ} (O : SpOuter ℓ f r K) (h�
   have : NeZero (2 : ℕ) := ⟨two_ne_zero⟩
   have hp2 : p ≠ 2 := by omega
   have hcap := card_inf_inner_eq_prime O hr hp hp2 hcyc hAcard hAH
-  obtain ⟨a₀, ha₀A, ha₀H⟩ := IsConcreteLE.not_le_iff_exists.mp hAH
+  obtain ⟨a₀, ha₀A, ha₀H⟩ := not_le_iff_exists_mem_notMem.mp hAH
   obtain ⟨hpf, σ, hσ, h, -, hah⟩ := noninner_element_data O hp hp2 ha₀A ha₀H
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥(A ⊓ inner (StatedProj (StatedSp 2 K))))
     p (by rw [hcap])

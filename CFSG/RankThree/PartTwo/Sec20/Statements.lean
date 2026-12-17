@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Statements
 public import CFSG.RankThree.PartTwo.NotationBlocks
-public import CFSG.Foundations
 
 public section
 

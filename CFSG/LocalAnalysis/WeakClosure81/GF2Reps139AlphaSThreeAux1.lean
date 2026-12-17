@@ -14,7 +14,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -27,7 +26,6 @@ public import CFSG.GH74.KGroups.L3EpsOutExp
 public import CFSG.GH74.KGroups.L3EpsOuterLin
 public import CFSG.GroupTheory.CosetActionPerm
 public import CFSG.GroupTheory.FixVConj
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeCore
@@ -58,7 +56,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBetaCA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoDefs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoLem
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E12Map
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E13Eq
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443EIn
@@ -77,6 +74,8 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

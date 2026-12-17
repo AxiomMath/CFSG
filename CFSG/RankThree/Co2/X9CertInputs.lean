@@ -1,9 +1,7 @@
 module
 
 public import CFSG.RankThree.Co2.XSylowCert
-public import CFSG.RankThree.Co2.ClassesCert
 public meta import CFSG.RankThree.Co2.XSylowCert
-public meta import CFSG.RankThree.Co2.ClassesCert
 public meta import CFSG.RankThree.Co2.Rows
 public meta import CFSG.Monster.B.TwoA.Co2Inv.ConjCert
 public meta import CFSG.Monster.B.TwoA.Co2Inv.Data

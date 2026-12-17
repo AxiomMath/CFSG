@@ -74,14 +74,8 @@ theorem iotaW_act (σ : B3.LG 8) (w : B3.WV 8) :
     rw [e2]
     exact B5FinS8.qHom_alt σ _ (symm_mem_coreMod u)
 
-theorem alpha_injective : Function.Injective B5FinS8.alpha := fun x y h => by
-  apply B5FinS8.alphaHom_bijective.1
-  have h1 := congrArg B5FinS8.slEquiv h
-  rwa [B5FinS8.slEquiv_apply, B5FinS8.slEquiv_apply, B5FinS8.coe_alpha,
-    B5FinS8.coe_alpha] at h1
-
 @[expose] noncomputable def gA8 : ↥(alternatingGroup (Fin 8)) ≃* SL4 :=
-  (MulEquiv.ofBijective B5FinS8.alpha ⟨alpha_injective, B5FinS8.alpha_surjective⟩).trans
+  (MulEquiv.ofBijective B5FinS8.alpha ⟨Ch4.T4213N.alpha_injective, B5FinS8.alpha_surjective⟩).trans
     (specialLinearGroupEquivStatedSL 4 (ZMod 2)).symm
 
 theorem equiv_gA8 (σ : ↥(alternatingGroup (Fin 8))) :

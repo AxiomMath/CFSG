@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SL4ModClassSound
 public import Certificates.Data.Kernel.SL4ModNoneCerts
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -35,13 +36,13 @@ theorem nz_of_vec_ne_zero {x : ℕ} (h : vec x ≠ 0) : nz x = true := by
 theorem xorSelL_mem {X : Submodule (ZMod 2) (Fin 105 → ZMod 2)} (mask : ℕ) {L : List ℕ}
     (hL : ∀ i < L.length, vec (L.getD i 0) ∈ X) : vec (xorSelL mask L) ∈ X := by
   have := xorSel_mem (X := X) mask (L := L.toArray) fun i hi => by
-    rw [toArray_getElem!]
+    rw [arr_get]
     exact hL i (by simpa using hi)
   rwa [xorSel_eq, List.toList_toArray] at this
 
 theorem xorSelL_mem_spanB (mask : ℕ) (B : List ℕ) : vec (xorSelL mask B) ∈ spanB B.toArray :=
   xorSelL_mem mask fun i hi =>
-    Submodule.subset_span ⟨⟨i, by simpa using hi⟩, by simp only [toArray_getElem!]⟩
+    Submodule.subset_span ⟨⟨i, by simpa using hi⟩, by simp only [arr_get]⟩
 
 theorem mem_of_derivOKL {taus : Array (Array ℕ)} {X : Submodule (ZMod 2) (Fin 105 → ZMod 2)}
     (hX : IsTauInv taus X) {m : ℕ} (hm : vec m ∈ X) {L : List ℕ} {src : List (ℕ × ℕ)}
@@ -51,7 +52,7 @@ theorem mem_of_derivOKL {taus : Array (Array ℕ)} {X : Submodule (ZMod 2) (Fin 
     rw [derivOK_eq, List.toList_toArray, List.toList_toArray]
     exact h
   have := mem_of_derivOK hX hm h' t (by simpa using ht)
-  rwa [toArray_getElem!] at this
+  rwa [arr_get] at this
 
 theorem add_ones_mem_of_derivOK {taus : Array (Array ℕ)}
     {X : Submodule (ZMod 2) (Fin 105 → ZMod 2)} (hX : IsTauInv taus X) {m : ℕ}
@@ -86,7 +87,7 @@ theorem add_ones_mem_of_derivOKL {taus : Array (Array ℕ)}
     rw [derivOK_eq, List.toList_toArray, List.toList_toArray]
     exact h
   have := add_ones_mem_of_derivOK hX hm h' t (by simpa using ht)
-  rwa [toArray_getElem!] at this
+  rwa [arr_get] at this
 
 theorem xorGo_xor (c : ℕ) : ∀ (m : ℕ) (L : List ℕ) (acc : ℕ),
     xorGo m L (acc ^^^ c) = xorGo m L acc ^^^ c
@@ -159,11 +160,11 @@ theorem le_finrank_of_echOKL {Y : Submodule (ZMod 2) (Fin 105 → ZMod 2)} {N : 
     intro k hk
     obtain ⟨h1, h2, -, h4⟩ := hs k (by rw [List.length_take]; omega)
       (by rw [List.length_take]; omega)
-    rw [getD_take_of_lt piv hk] at h1
-    rw [getD_take_of_lt piv hk, getD_take_of_lt masks hk] at h2
+    rw [getD_take piv hk] at h1
+    rw [getD_take piv hk, getD_take masks hk] at h2
     refine ⟨h1, h2, fun j hj => ?_⟩
     have := h4 j hj
-    rwa [getD_take_of_lt piv (lt_trans hj hk), getD_take_of_lt masks hk] at this
+    rwa [getD_take piv (lt_trans hj hk), getD_take masks hk] at this
   have hli : LinearIndependent (ZMod 2)
       (fun k : Fin N => vec (xorSelL (masks.getD k.val 0) L)) := by
     rw [Fintype.linearIndependent_iff]

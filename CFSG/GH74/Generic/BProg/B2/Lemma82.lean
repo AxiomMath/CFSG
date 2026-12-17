@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B2.Defs
 public import CFSG.GH74.Generic.BProg.B2.Lemma82Gen
 public import CFSG.GH74.GLS.C3.Layer1.Back112A5
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,20 +15,11 @@ namespace CFSG.GH74.Generic.BProg.B2
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Uniqueness CFSG.ABGLocalTools
   CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgroup
 
-open CFSG.GH74.GLS.C3.Layer1.Back (mem_conjugate_iff' conjugate_le_conjugate' conjugate_inv_conjugate'
-  card_conjugate' pRank_conjugate' isElementaryAbelian_conjugate)
+open CFSG.GH74.GLS.C3.Layer1.Back (conjugate_le_conjugate' pRank_conjugate')
 
 variable {G : Type} [Group G]
 
 namespace Lemma82
-
-theorem mem_normalizer_of_forall {K : Subgroup G} {x : G} (h1 : ∀ n ∈ K, x * n * x⁻¹ ∈ K)
-    (h2 : ∀ n ∈ K, x⁻¹ * n * x ∈ K) : x ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨h1 n, fun hn => ?_⟩
-  have := h2 _ hn
-  rwa [show x⁻¹ * (x * n * x⁻¹) * x = n by group] at this
 
 theorem conj_mem_sup_of_mem_normalizer {A A' : Subgroup G} {x : G}
     (hA : x ∈ normalizer (A : Set G)) (hA' : x ∈ normalizer (A' : Set G)) :
@@ -35,25 +29,6 @@ theorem conj_mem_sup_of_mem_normalizer {A A' : Subgroup G} {x : G}
     · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hA a).1 ha)
     · exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 hA' a).1 ha)
   exact fun n hn => key hn
-
-theorem mem_normalizer_sup {A A' : Subgroup G} {x : G} (hA : x ∈ normalizer (A : Set G))
-    (hA' : x ∈ normalizer (A' : Set G)) : x ∈ normalizer ((A ⊔ A' : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_forall (conj_mem_sup_of_mem_normalizer hA hA') (fun n hn => ?_)
-  have := conj_mem_sup_of_mem_normalizer (inv_mem hA) (inv_mem hA') n hn
-  rwa [inv_inv] at this
-
-theorem le_normalizer_pPrimeCoreOf (M : Subgroup G) : M ≤ normalizer (pPrimeCoreOf 2 M : Set G) := by
-  have hnormal : (pPrimeCore 2 ↥M).Normal := pPrimeCore_normal
-  have key : ∀ m ∈ M, ∀ n ∈ pPrimeCoreOf 2 M, m * n * m⁻¹ ∈ pPrimeCoreOf 2 M := by
-    intro m hm n hn
-    obtain ⟨n0, hn0, rfl⟩ := Subgroup.mem_map.1 hn
-    exact Subgroup.mem_map.2 ⟨⟨m, hm⟩ * n0 * ⟨m, hm⟩⁻¹, hnormal.conj_mem n0 hn0 ⟨m, hm⟩, by simp⟩
-  intro m hm
-  exact mem_normalizer_of_forall (key m hm) (fun n hn => by simpa using key m⁻¹ (M.inv_mem hm) n hn)
-
-theorem odd_card_pPrimeCoreOf [Finite G] (M : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := by
-  rw [pPrimeCoreOf, Subgroup.card_map_of_injective M.subtype_injective]
-  exact Nat.coprime_two_left.1 pPrimeCore_coprime_card
 
 end Lemma82
 
@@ -73,10 +48,10 @@ theorem conjugate_le_normalizer_conjugate {K L : Subgroup G} (h : G)
     (hKL : K ≤ normalizer (L : Set G)) :
     conjugate K h ≤ normalizer (conjugate L h : Set G) := by
   intro x hx
-  have hx' : h * x * h⁻¹ ∈ normalizer (L : Set G) := hKL (mem_conjugate_iff'.1 hx)
+  have hx' : h * x * h⁻¹ ∈ normalizer (L : Set G) := hKL (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)
   rw [mem_normalizer_iff] at hx' ⊢
   intro n
-  rw [mem_conjugate_iff', mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have := hx' (h * n * h⁻¹)
   rw [show h * x * h⁻¹ * (h * n * h⁻¹) * (h * x * h⁻¹)⁻¹ = h * (x * n * x⁻¹) * h⁻¹ by group] at this
   exact this
@@ -84,12 +59,12 @@ theorem conjugate_le_normalizer_conjugate {K L : Subgroup G} (h : G)
 theorem centralizer_le_conjugate {E Z : Subgroup G} (h : G)
     (hZ : centralizer (conjugate E h⁻¹ : Set G) ≤ Z) : centralizer (E : Set G) ≤ conjugate Z h := by
   intro y hy
-  rw [mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   apply hZ
   rw [Subgroup.mem_centralizer_iff] at hy ⊢
   intro e₀ he₀
   have he : h⁻¹ * e₀ * h ∈ E := by
-    have := mem_conjugate_iff'.1 he₀
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 he₀
     rwa [inv_inv] at this
   have h1 := hy _ he
   calc e₀ * (h * y * h⁻¹) = h * ((h⁻¹ * e₀ * h) * y) * h⁻¹ := by group
@@ -159,10 +134,10 @@ theorem lemma82_core [Finite G] {M B : Subgroup G} {h : G} (S : Sym8A M B h) :
         centralizer (E : Set G) ≤ conjugate M h := by
   obtain ⟨-, -, ⟨⟨-, hBel, hBr⟩, -, hΓ⟩, -, D_le, B_le⟩ := S
   have hNM : pPrimeCoreOf 2 M ≤ M := Subgroup.map_subtype_le _
-  have hMN : M ≤ normalizer (pPrimeCoreOf 2 M : Set G) := le_normalizer_pPrimeCoreOf M
-  have hNodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := odd_card_pPrimeCoreOf M
+  have hMN : M ≤ normalizer (pPrimeCoreOf 2 M : Set G) := SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
+  have hNodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := Stage2.Signalizer.L52Two.odd_card_O M
   have hNhodd : Odd (Nat.card ↥(conjugate (pPrimeCoreOf 2 M) h)) := by
-    rw [card_conjugate']
+    rw [Stage1.Thm3.Sec8.conjugate_card]
     exact hNodd
   have h7 : ∀ E : Subgroup G, E ≤ conjugate B h → pRank 2 ↥B - 1 ≤ pRank 2 ↥E →
       centralizer (E : Set G) ≤ conjugate M h := by
@@ -170,7 +145,7 @@ theorem lemma82_core [Finite G] {M B : Subgroup G} {h : G} (S : Sym8A M B h) :
     apply centralizer_le_conjugate h
     have hE0 : conjugate E h⁻¹ ≤ B := by
       have := conjugate_le_conjugate' hE h⁻¹
-      rwa [conjugate_inv_conjugate'] at this
+      rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
     have hrk0 : pRank 2 ↥B - 1 ≤ pRank 2 ↥(conjugate E h⁻¹) := by
       rwa [pRank_conjugate']
     exact (centralizer_le_gammaKC hE0 hrk0).trans hΓ
@@ -178,7 +153,7 @@ theorem lemma82_core [Finite G] {M B : Subgroup G} {h : G} (S : Sym8A M B h) :
     (le_gammaKC_of_odd_normalized hBel hBr
       (B_le.trans (conjugate_le_normalizer_conjugate h hMN)) hNhodd).trans hΓ
   have h2 : pPrimeCoreOf 2 M ≤ conjugate M h := by
-    have hDel : CFSG.IsElementaryAbelian 2 ↥(conjugate B h) := isElementaryAbelian_conjugate hBel h
+    have hDel : CFSG.IsElementaryAbelian 2 ↥(conjugate B h) := T4.T4Basic.isElementaryAbelian_conjugate hBel h
     have hDr : 2 ≤ pRank 2 ↥(conjugate B h) := by rwa [pRank_conjugate']
     refine (le_iSup_centralizer_hyperplanes hDel hDr (D_le.trans hMN) hNodd).trans ?_
     refine iSup_le fun E => iSup_le fun hE => iSup_le fun hrk => ?_
@@ -188,7 +163,7 @@ theorem lemma82_core [Finite G] {M B : Subgroup G} {h : G} (S : Sym8A M B h) :
     sup_le (le_inf hNM h2) (le_inf h1 (conjugate_le_conjugate' hNM h))
   refine ⟨h1, h2, h3, ?_, ?_, h7⟩
   · intro x hx
-    exact mem_normalizer_sup (hMN hx.1) (conjugate_le_normalizer_conjugate h hMN hx.2)
+    exact mem_normalizer_sup_of_mem (hMN hx.1) (conjugate_le_normalizer_conjugate h hMN hx.2)
   · exact odd_card_sup_of_le_normalizer hNodd hNhodd (h1.trans hMN)
 
 theorem lemma82 [Finite G] {M B : Subgroup G} {h : G} (S : Sym8A M B h)
@@ -200,15 +175,15 @@ theorem lemma82 [Finite G] {M B : Subgroup G} {h : G} (S : Sym8A M B h)
         centralizer (E : Set G) ≤ conjugate M h := by
   obtain ⟨h1, h2, h3, h4, h5, h7⟩ := lemma82_core S
   refine ⟨h1, h2, h3, h4, h5, ?_, h7⟩
-  have hMN : M ≤ normalizer (pPrimeCoreOf 2 M : Set G) := le_normalizer_pPrimeCoreOf M
+  have hMN : M ≤ normalizer (pPrimeCoreOf 2 M : Set G) := SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
   intro hle
   have hle' : conjugate (pPrimeCoreOf 2 M) h ≤ pPrimeCoreOf 2 M := le_sup_right.trans hle
   have heq : conjugate (pPrimeCoreOf 2 M) h = pPrimeCoreOf 2 M :=
-    Subgroup.eq_of_le_of_card_ge hle' (by rw [card_conjugate'])
+    Subgroup.eq_of_le_of_card_ge hle' (by rw [Stage1.Thm3.Sec8.conjugate_card])
   have hhN : h ∈ normalizer (pPrimeCoreOf 2 M : Set G) := by
     rw [mem_normalizer_iff]
     intro n
-    have := mem_conjugate_iff' (H := pPrimeCoreOf 2 M) (g := h) (x := n)
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := pPrimeCoreOf 2 M) (g := h) (x := n)
     rwa [heq] at this
   have hle2 : normalizer (pPrimeCoreOf 2 M : Set G) ≤ M := by
     by_contra hlt

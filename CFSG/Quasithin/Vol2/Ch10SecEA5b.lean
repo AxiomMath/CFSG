@@ -11,21 +11,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Delta5 Equiv
 
 variable {W : Type*} [CommGroup W]
 
-theorem apply_mem_commV_of_commute {K : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : ∀ k ∈ K, g * k = k * g) {w : W} (hw : w ∈ commV K) : g w ∈ commV K := by
-  induction hw using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨k, hk, v, rfl⟩ := hy
-    rw [map_mul, map_inv]
-    have h1 : g (k v) = k (g v) := by
-      have := congrArg (fun φ : MulAut W => φ v) (hg k hk)
-      simpa only [MulAut.mul_apply] using this
-    rw [h1]
-    exact Subgroup.subset_closure ⟨k, hk, g v, rfl⟩
-  | one => rw [map_one]; exact Subgroup.one_mem _
-  | mul a b _ _ ha hb => rw [map_mul]; exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha => rw [map_inv]; exact Subgroup.inv_mem _ ha
-
 section Data
 
 variable {K : Subgroup (MulAut W)} (θ : ↥K ≃* Perm (Fin 5))
@@ -49,7 +34,7 @@ theorem fix_commV_of_commute
     {g : MulAut W} (hg : ∀ k ∈ K, g * k = k * g) {w : W} (hw : w ∈ commV K) : g w = w := by
   let g' : ↥(commV K) →* ↥(commV K) :=
     ((g.toMonoidHom).comp (commV K).subtype).codRestrict (commV K)
-      fun u => apply_mem_commV_of_commute hg u.2
+      fun u => apply_mem_commV_of_forall_commute hg u.2
   have hg' : ∀ u : ↥(commV K), ((g' u : ↥(commV K)) : W) = g u := fun _ => rfl
   let F : Multiplicative (evenWeight 5) →* Multiplicative (evenWeight 5) :=
     β.toMonoidHom.comp (g'.comp β.symm.toMonoidHom)

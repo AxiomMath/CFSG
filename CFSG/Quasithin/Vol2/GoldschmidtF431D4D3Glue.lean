@@ -88,12 +88,12 @@ end Data
 section Involutions
 
 @[expose] noncomputable def d3ZH : ↥(autStab d4H) :=
-  ⟨MulAut.conj d4z, conj_mem_autStab_of_mem ((mem_d4H_iff_mul_z d4z).2 rfl)⟩
+  ⟨MulAut.conj d4z, conj_mem_autStab ((mem_d4H_iff_comm d4z).2 rfl)⟩
 
 theorem d3ZH_val : ((d3ZH : ↥(autStab d4H)) : MulAut D) = MulAut.conj d4z := rfl
 
 @[expose] noncomputable def d3TH : ↥(autStab d4H) :=
-  ⟨MulAut.conj d4t, conj_mem_autStab_of_mem (Subgroup.mem_inf.1 (d4U_le_d4B d4t_mem_d4U)).1⟩
+  ⟨MulAut.conj d4t, conj_mem_autStab (Subgroup.mem_inf.1 (d4U_le_d4B d4t_mem_d4U)).1⟩
 
 end Involutions
 

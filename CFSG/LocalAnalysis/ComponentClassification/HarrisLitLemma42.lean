@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitDihedralD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem z_comm (hσ : Setup42 h hS w z) {s : X} (hs : s ∈ S) : s * z = z * s :
       _ = s * (z * (s⁻¹ * d * s)) * s⁻¹ := by rw [h2]
       _ = s * z * s⁻¹ * d := by group
   rw [hσ.center_D] at h1
-  rcases eq_one_or_eq_of_mem_zpowers hσ.z_order h1 with h2 | h2
+  rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order h1 with h2 | h2
   · exfalso
     have hz1 : z = 1 := by
       calc z = s⁻¹ * (s * z * s⁻¹) * s := by group
@@ -98,11 +99,11 @@ theorem X_le_center_T [Finite X] (hσ : Setup42 h hS w z) :
     exact inf_le_right
   rw [closure_le]
   rintro x (rfl | rfl | rfl)
-  · refine ⟨mem_sup_left (mem_sup_left (mem_zpowers x)), mem_centralizer_iff.mpr fun g hg => ?_⟩
+  · refine ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers x)), mem_centralizer_iff.mpr fun g hg => ?_⟩
     exact mem_centralizer_singleton_iff.mp (hS.le (hσ.T_le hg))
-  · refine ⟨mem_sup_right (pow_mem (mem_zpowers w) _), mem_centralizer_iff.mpr fun g hg => ?_⟩
+  · refine ⟨Subgroup.mem_sup_right (pow_mem (mem_zpowers w) _), mem_centralizer_iff.mpr fun g hg => ?_⟩
     exact mem_centralizer_singleton_iff.mp (hTu hg)
-  · refine ⟨mem_sup_left (mem_sup_right hσ.z_mem), mem_centralizer_iff.mpr fun g hg => ?_⟩
+  · refine ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hσ.z_mem), mem_centralizer_iff.mpr fun g hg => ?_⟩
     exact hσ.z_comm (hσ.T_le hg)
 
 theorem centralizer_D_le [Finite X] (hσ : Setup42 h hS w z) :
@@ -176,7 +177,7 @@ theorem center_T [Finite X] (hσ : Setup42 h hS w z) :
   refine le_antisymm (le_trans ?_ hσ.centralizer_D_le) hσ.X_le_center_T
   rintro x ⟨hxT, hxc⟩
   refine ⟨hσ.T_le hxT, mem_centralizer_iff.mpr fun d hd => ?_⟩
-  exact mem_centralizer_iff.mp hxc d (mem_sup_left (mem_sup_right hd))
+  exact mem_centralizer_iff.mp hxc d (Subgroup.mem_sup_left (Subgroup.mem_sup_right hd))
 
 theorem centralizer_D [Finite X] (hσ : Setup42 h hS w z) :
     S ⊓ centralizer ((S ⊓ L : Subgroup X) : Set X) = closure {t, w ^ (orderOf w / 2), z} := by
@@ -184,7 +185,7 @@ theorem centralizer_D [Finite X] (hσ : Setup42 h hS w z) :
   intro x hx
   have hx' := hσ.X_le_center_T hx
   refine ⟨hσ.T_le hx'.1, mem_centralizer_iff.mpr fun d hd => ?_⟩
-  exact mem_centralizer_iff.mp hx'.2 d (mem_sup_left (mem_sup_right hd))
+  exact mem_centralizer_iff.mp hx'.2 d (Subgroup.mem_sup_left (Subgroup.mem_sup_right hd))
 
 theorem centralizer_X [Finite X] (hσ : Setup42 h hS w z) :
     S ⊓ centralizer ((closure {t, w ^ (orderOf w / 2), z} : Subgroup X) : Set X) =
@@ -267,7 +268,7 @@ theorem involution_mem [Finite X] (hσ : Setup42 h hS w z) {x : X}
   have hwj : w ^ j = (w ^ (orderOf w / 2)) ^ c := by
     rw [hc, zpow_mul, zpow_natCast]
   rw [hwj]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right (zpow_mem (mem_zpowers _) c))
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) c))
 
 theorem le_X_of_normal [Finite X] (hσ : Setup42 h hS w z) {E : Subgroup X}
     (hET : E ≤ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w)

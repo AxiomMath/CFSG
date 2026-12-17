@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Core
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Q
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GStruct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem l34g_isSubnormal_of_le {H A B : Subgroup G} (hAB : A ≤ B)
-    (h : (H.subgroupOf B).IsSubnormal) : (H.subgroupOf A).IsSubnormal := by
-  have h' := h.comap (Subgroup.inclusion hAB)
-  have e : (H.subgroupOf B).comap (Subgroup.inclusion hAB) = H.subgroupOf A := by
-    ext a
-    simp [Subgroup.mem_subgroupOf]
-  rwa [e] at h'
 
 theorem asc82CommuteStep_of_facts (hO3 : Asc82FactO3Cent) (hC3 : Asc82FactCent3)
     (hM3 : Asc82SchurOdd3) (hNF : Asc82FactNoncentralFixed) : Asc82CommuteStep := by
@@ -53,7 +46,7 @@ theorem asc82CommuteStep_of_facts (hO3 : Asc82FactO3Cent) (hC3 : Asc82FactCent3)
       _ = (c * y) * x := (mul_assoc _ _ _).symm
   have hO := l34g_orb_of_component hData.component hData.inFStar hD.involution_x hxu hKu hxK
   set 𝒪 : Set (Subgroup G) := {J | ∃ t ∈ K ⊔ zpowers x, J = CFSG.conjugate I t} with h𝒪
-  have hIO : I ∈ 𝒪 := ⟨1, one_mem _, by ext g; rw [sec63P_mem_conjugate_iff]; simp⟩
+  have hIO : I ∈ 𝒪 := ⟨1, one_mem _, by ext g; rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]; simp⟩
   have hQE : ∀ q ∈ CFSG.inSubgroup (CFSG.pCore 2) K, ∀ e ∈ sSup 𝒪, q * e = e * q :=
     l34g_Q_centralizes (l34g_T_normalizes_Q hxK) (fun J hJ => hJ) hQI
   have hK3 : ∀ g ∈ K, ∃ n : ℕ, ∀ e ∈ sSup 𝒪, g ^ 3 ^ n * e = e * g ^ 3 ^ n := by
@@ -65,6 +58,6 @@ theorem asc82CommuteStep_of_facts (hO3 : Asc82FactO3Cent) (hC3 : Asc82FactCent3)
       centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G) := by
     refine sup_le hKcc fun e he => ⟨he.2, ?_⟩
     exact Subgroup.mem_centralizer_singleton_iff.2 (hQE y hyQ e he.1).symm
-  exact l34g_commute_core hO3 hC3 hNF hO hIO hK3 (l34g_isSubnormal_of_le hle hKsub)
+  exact l34g_commute_core hO3 hC3 hNF hO hIO hK3 (isSubnormal_subgroupOf_mono hle hKsub)
 
 end CFSG.OddStandard.SmallF3.Omega

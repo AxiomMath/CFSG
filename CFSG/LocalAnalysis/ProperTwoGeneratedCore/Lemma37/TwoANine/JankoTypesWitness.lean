@@ -120,3 +120,56 @@ theorem K_le : K e ≤ centralizer ({z} : Set G) :=
 end Lifts
 
 end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.Janko
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+open Equiv
+open Subgroup
+open Janko
+
+public theorem cycleType_ybar : (ybar : Perm (Fin 9)).cycleType = {2, 2} := by
+  rw [← multiset_replicate_two_two, cycleType_eq_replicate_iff_of_sq_eq_one (by decide)]
+  decide
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+open Equiv
+open Subgroup
+open Janko
+
+public theorem sbar₂_eq : sbar₂ = ebar₂ * ebar₃ :=
+  Subtype.ext (by decide)
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+open Equiv
+open Subgroup
+open Janko
+
+public theorem ebar₂_mem_Ebar : ebar₂ ∈ Ebar :=
+  subset_closure (by simp)
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+open Equiv
+open Subgroup
+open Janko
+
+public theorem ebar₃_mem_Ebar : ebar₃ ∈ Ebar :=
+  subset_closure (by simp)
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoF
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThree
+open Equiv
+open Subgroup
+open Janko
+
+public theorem sbar₁_mem_Ebar : sbar₁ ∈ Ebar :=
+  subset_closure (by simp)
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThree

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthChain
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Split
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSubgroupLeQCore
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthLift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,10 +17,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem isSubnormal_unary_of_isSubnormal {X J : Subgroup G} (hX : IsSubnormal X J) :
-    (X.subgroupOf J).IsSubnormal :=
-  hX.subgroupOf
-
 theorem centralizes_of_isSubnormal_pGroup [Finite G] {J X B : Subgroup G} (hXJ : X ≤ J)
     (hBJ : B ≤ J) (hBn : ∀ g ∈ J, ∀ b ∈ B, g * b * g⁻¹ ∈ B) (hsub : IsSubnormal X J)
     (hX : IsPGroup 3 X)
@@ -28,7 +25,7 @@ theorem centralizes_of_isSubnormal_pGroup [Finite G] {J X B : Subgroup G} (hXJ :
     ∀ x ∈ X, ∀ b ∈ B, x * b = b * x := by
   set D := CFSG.GorensteinWalter.qCoreOf J 3 with hD
   have hXD : X ≤ D := CFSG.GorensteinWalter.le_qCoreOf_of_isSubnormal_isPGroup J X 3 hXJ
-    (isSubnormal_unary_of_isSubnormal hsub) hX
+    (IsSubnormal.subgroupOf hsub) hX
   have hDn : CFSG.GorensteinWalter.IsNormalIn D J := CFSG.GorensteinWalter.qCoreOf_normal_in J 3
   have hDp : IsPGroup 3 D := CFSG.GorensteinWalter.qCoreOf_isPGroup J 3
   have hDB : D ⊓ B = ⊥ := by
@@ -228,10 +225,10 @@ theorem range_le_nM_of_isSubnormal [Finite F] [FiniteDimensional F V] (hF : Nat.
   have hP₀nP : ∀ g, P₀ g ∈ nP Q i := fun g => blockP_mem_nP h2 hii hi ⟨φ g, hφC g⟩
   have hM₀nM : ∀ g, M₀ g ∈ nM Q i := fun g => blockM_mem_nM h2 hii hi ⟨φ g, hφC g⟩
   have hPM : ∀ g, P₀ g * M₀ g = φ g := fun g => blockP_mul_blockM h2 hii ⟨φ g, hφC g⟩
-  have hAT : φ.range ≤ T := CFSG.ClassicalInvolution.isSubnormal_le hsub
+  have hAT : φ.range ≤ T := IsSubnormal.le hsub
   have hP₀T : ∀ g, P₀ g ∈ T := by
     intro g
-    obtain ⟨a, b, c, ha, hb, hc', rfl⟩ := sl2Three_exists_cubes g
+    obtain ⟨a, b, c, ha, hb, hc', rfl⟩ := sl3_three_factors g
     have key : ∀ x : SL(2, ZMod 3), x ^ 3 = 1 → P₀ x ∈ T := fun x hx =>
       hT3 _ (hP₀nP x).1 (hP₀nP x).2.1 (by rw [← map_pow, hx, map_one])
     rw [map_mul, map_mul]
@@ -281,7 +278,7 @@ theorem range_le_nM_of_isSubnormal [Finite F] [FiniteDimensional F V] (hF : Nat.
     exact hP₀T g
   let π : ↥T →* (V ≃ₗ[F] V) := (blockP h2 hii).comp (Subgroup.inclusion hTC)
   have hsubT : IsSubnormal (φ.range.subgroupOf T) ⊤ := by
-    have := CFSG.ClassicalInvolution.isSubnormal_subgroupOf hsub T
+    have := ComponentClassification.LBalance.subnormal_subgroupOf hsub T
     rwa [Subgroup.subgroupOf_self] at this
   have hmapX : (φ.range.subgroupOf T).map π = P₀.range := by
     ext x
@@ -295,7 +292,7 @@ theorem range_le_nM_of_isSubnormal [Finite F] [FiniteDimensional F V] (hF : Nat.
     · rintro ⟨g, rfl⟩
       exact ⟨⟨φ g, hAT ⟨g, rfl⟩⟩, Subgroup.mem_subgroupOf.mpr ⟨g, rfl⟩, rfl⟩
   have hsubX : IsSubnormal P₀.range π.range := by
-    have := CFSG.ComponentClassification.Components.chain_map π hsubT
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map π hsubT
     rwa [hmapX, ← MonoidHom.range_eq_map] at this
   have hJle : P₀.range ⊔ plusBlockSub Q hc ≤ π.range := by
     refine sup_le ?_ ?_
@@ -305,7 +302,7 @@ theorem range_le_nM_of_isSubnormal [Finite F] [FiniteDimensional F V] (hF : Nat.
       refine ⟨⟨b, hB'T hb⟩, ?_⟩
       exact blockP_eq_self h2 hii (g := ⟨b, hTC (hB'T hb)⟩) (hB'P hb)
   have hsubJ : IsSubnormal P₀.range (P₀.range ⊔ plusBlockSub Q hc) := by
-    have := CFSG.ClassicalInvolution.ModelFacts.isSubnormal_inf hsubX hJle
+    have := IsSubnormal.inf_of_le hsubX hJle
     rwa [inf_eq_left.mpr le_sup_left] at this
   have hnormP : ∀ x ∈ nP Q i,
       x ∈ Subgroup.normalizer ((plusBlockSub Q hc : Subgroup (V ≃ₗ[F] V)) : Set (V ≃ₗ[F] V)) := by

@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Smith81.LinCoord
 import CFSG.RankThree.GF2n.Smith81.LinGammaAlg
 import CFSG.RankThree.GF2n.Smith81.LinGammaCoord
 public import CFSG.RankThree.GF2n.Smith81.LinRank
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -27,7 +30,7 @@ theorem card_le_pow_of_lagrangian_fixed {ι : Type*} (B : LinearMap.BilinForm K 
       Nat.card K ^ ((finrank K W₁ - finrank K ↥(Kt ⊓ W₁)) * finrank K ↥(Kt ⊓ W₁)) := by
   classical
   have hBnd : B.Nondegenerate := LinGamma.nondeg_of B hK2 halt hnd
-  have hsymm := LinGamma.B_symm B hK2 halt
+  have hsymm := B_symm B hK2 halt
   have hKperp : B.orthogonal Kt = Kt := by
     have hle : Kt ≤ B.orthogonal Kt := fun v hv =>
       (LinearMap.BilinForm.mem_orthogonal_iff).mpr fun u hu => hKt u hu v hv
@@ -137,13 +140,6 @@ theorem B_eq_zero_of_Qf_eq_zero (M₀ : Tim79.QuadModel Q Z K γ) {P : M₀.E �
   have h := M₀.Qf_add u v
   rw [hP u hu, hP v hv, hP _ (hadd u v hu hv)] at h
   linear_combination -h
-
-theorem B_eq_of_Qf_eq (M₀ : Tim79.QuadModel Q Z K γ) (T : M₀.E ≃ₗ[K] M₀.E)
-    (hT : ∀ e, M₀.Qf (T e) = M₀.Qf e) (e f : M₀.E) : M₀.B (T e) (T f) = M₀.B e f := by
-  have h1 := M₀.Qf_add (T e) (T f)
-  have h2 := M₀.Qf_add e f
-  rw [← map_add, hT (e + f), hT e, hT f] at h1
-  linear_combination h2 - h1
 
 end Model
 
@@ -331,7 +327,7 @@ theorem lin_count_of_card_Kx {G : Type} [Group G] [Finite G]
     have := LinGamma.finrank_ker_of_isCompl N W₁ W₂ hcompl hN₁' hN₂' hfr₁ hfr₂
     omega
   have hC₁dim : finrank K ↥(W₁ ⊓ LinearMap.ker N) = m := by
-    have h := CFSG.RankThree.GF2n.finrank_map_add_finrank_inf_ker N W₁
+    have h := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker N W₁
     omega
   have hKZ : Z ≤ Kx Q Y := le_inf hZQ (Z_le_normalizer_X h12)
   have hKxQ : Kx Q Y ≤ Q := inf_le_left

@@ -197,14 +197,10 @@ theorem mem_torus_of_commute {S : Finset (Fin n)} {g : V n ≃ₗ[ZMod 2] V n} (
     (hc : ∀ i ∈ S, Commute g (rot n i)) : g ∈ torus n S :=
   mem_torus_of_fix_compl_of_commute (mem_supp.mp hg).2 hc
 
-private lemma invOf_Q_single (k : Fin n ⊕ Fin n) :
-    ⅟(Q n (Pi.single k (1 : ZMod 2))) = 1 := by
-  rw [invOf_eq_inv, Q_single, inv_one]
-
 private lemma crefl_inl_apply (i : Fin n) (v : V n) :
     crefl n (Sum.inl i) v =
       v + v (Sum.inr i) • Pi.single (Sum.inl i) (1 : ZMod 2) := by
-  rw [crefl, TauCeti.QuadraticMap.reflection_apply, polar_single_inl_apply, invOf_Q_single]
+  rw [crefl, TauCeti.QuadraticMap.reflection_apply, polar_single_inl_apply, rotation_invOf_Q_single]
   rw [ZModModule.sub_eq_add, one_mul]
 
 private lemma crefl_inl_apply_single_inl (i : Fin n) :

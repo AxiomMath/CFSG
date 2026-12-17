@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.AbelianQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,9 +31,6 @@ variable [Fintype G] [Fintype Ω]
     (hQab : ∀ x ∈ Q, ∀ y ∈ Q, x * y = y * x) (a x y : Ω) : Finset Ω :=
   Finset.univ.filter fun c => c ≠ x ∧ c ≠ y ∧ SameLevel Q j hQab a c x y
 
-theorem card_filter_mem (H : Subgroup G) : (Finset.univ.filter (· ∈ H)).card = Nat.card H := by
-  rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
-
 theorem sum_ite_ne (a : Ω) (n : ℕ) :
     ∑ x : Ω, (if x = a then 0 else n) = (Fintype.card Ω - 1) * n := by
   rw [Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const, smul_eq_mul,
@@ -56,7 +55,7 @@ theorem card_level_base {a b : Ω} (hQ : IsRootSubgroup Q a) (hb : b ≠ a)
       refine ⟨hQ.smul_ne (invSub_le hv) hx, ?_, v, hv, rfl⟩
       intro h
       exact hv1 (hQ.eq_one_of_smul_eq (invSub_le hv) hx h.symm)
-  rw [hset, Finset.card_image_of_injOn, Finset.card_erase_of_mem, card_filter_mem]
+  rw [hset, Finset.card_image_of_injOn, Finset.card_erase_of_mem, LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq]
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact (invSub Q j hQab).one_mem
   · intro v hv w hw hvw

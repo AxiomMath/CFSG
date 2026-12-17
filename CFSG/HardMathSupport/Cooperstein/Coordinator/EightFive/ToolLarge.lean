@@ -96,7 +96,7 @@ theorem largeK_le_normalizer :
 theorem largeK_le_stabSub (ψ : ↥H →* Perm (Fin n)) (ι : Fin m ↪ Fin n)
     (R' : Subgroup (Perm ↥(Set.range ι)ᶜ)) :
     largeK ψ ι R' ≤ stabSub (fixV (largeQ ψ ι R')) :=
-  le_stabSub_fixV largeK_le_normalizer
+  FixVLat.le_stabSub_fixV_of_le_normalizer largeK_le_normalizer
 
 theorem largeKappa_eq_one_fix {k : ↥(largeK ψ ι R')} (hk : largeKappa ψ ι R' k = 1)
     {w : V} (hw : w ∈ fixV (largeQ ψ ι R')) : (k : MulAut V) w = w :=

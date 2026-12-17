@@ -2,6 +2,10 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseOASurj
 public import CFSG.LargeExtraspecial.A2ModCfgSL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,14 +31,6 @@ theorem isConfig_comp {r r' : ℕ} {adj : Fin r → Fin r → Prop} {adj' : Fin 
   edge i j h := hX.edge (f i) (f j) ((hadj i j).mp h)
   nonadj i j hij h1 h2 := hX.nonadj (f i) (f j) (hf.ne hij) (fun h => h1 ((hadj i j).mpr h))
     (fun h => h2 ((hadj j i).mpr h))
-
-theorem eq_of_mem_zpowers {d x : G} (hd : d * d = 1) (hx : x ∈ Subgroup.zpowers d)
-    (hx1 : x ≠ 1) : x = d := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : d ^ (2 : ℤ) = 1 := by rw [zpow_two, hd]
-  obtain ⟨l, rfl | rfl⟩ := Int.even_or_odd' n
-  · exact absurd (by rw [_root_.zpow_mul, h2, _root_.one_zpow]) hx1
-  · rw [_root_.zpow_add, _root_.zpow_mul, h2, _root_.one_zpow, one_mul, zpow_one]
 
 theorem mul_self_and_ne_one_of_mem (hR : IsRootClass R) {E : Subgroup G} (hE : E ∈ R)
     {d : G} (hEd : E = Subgroup.zpowers d) : d * d = 1 ∧ d ≠ 1 := by
@@ -136,10 +132,10 @@ theorem exists_levi_zmodTwo [Finite G] (hR : IsRootClass R) (hiso : NoIsolated R
     obtain ⟨c1, c2, c3, c4⟩ := hX.nonadj i j hij h1 h2
     have hA := fun k => le_sup_left.trans (hle k)
     have hB := fun k => le_sup_right.trans (hle k)
-    exact ⟨(Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hA j)).2 c1,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hB j)).2 c2,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hA j)).2 c3,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hB j)).2 c4⟩
+    exact ⟨(RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hA j)).2 c1,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hB j)).2 c2,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hA j)).2 c3,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hB j)).2 c4⟩
   have hnt : ∃ k, ∃ a ∈ (A k).subgroupOf L, a ≠ 1 := by
     obtain ⟨a, ha, ha1⟩ := hR.exists_ne_one (hX.memA ⟨0, by omega⟩)
     refine ⟨⟨0, by omega⟩, ⟨a, le_sup_left.trans (hle _) ha⟩, ha, fun h => ha1 ?_⟩
@@ -196,26 +192,17 @@ theorem exists_levi_zmodTwo [Finite G] (hR : IsRootClass R) (hiso : NoIsolated R
     exact (congrArg (Subgroup.map L.subtype) (hΨB j)).trans
       (Subgroup.map_subgroupOf_eq_of_le (le_sup_right.trans (hle j)))
 
-theorem conj_eq_commutatorElement_mul {H : Type*} [Group H] (x y : H) :
-    x * y * x⁻¹ = ⁅x, y⁆ * y := by
-  rw [commutatorElement_def]
-  group
-
 section SL3
 
 variable {F : Type*} [Field F]
-
-private theorem h01 : (0 : Fin 3) ≠ 1 := by decide
-private theorem h02 : (0 : Fin 3) ≠ 2 := by decide
-private theorem h12 : (1 : Fin 3) ≠ 2 := by decide
 
 theorem sl3_conj_tv_one_zero :
     (CFSG.Timmesfeld.tv 0 2 (-1) * CFSG.Timmesfeld.tv 1 0 1 *
       (CFSG.Timmesfeld.tv 0 2 (-1))⁻¹ : SpecialLinearGroup (Fin 3) F) =
       CFSG.Timmesfeld.tv 1 2 1 * CFSG.Timmesfeld.tv 1 0 1 := by
-  rw [conj_eq_commutatorElement_mul, ← commutatorElement_inv, CFSG.Timmesfeld.tv_of_ne h01.symm,
-    CFSG.Timmesfeld.tv_of_ne h02, CFSG.Timmesfeld.tv_of_ne h12,
-    SpecialLinearGroup.commutatorElement_transvection h01.symm h02 h12, one_mul]
+  rw [conj_eq_commutator_mul, ← commutatorElement_inv, CFSG.Timmesfeld.tv_of_ne fin_three_zero_ne_one.symm,
+    CFSG.Timmesfeld.tv_of_ne fin_three_zero_ne_two, CFSG.Timmesfeld.tv_of_ne one_ne_two_three,
+    SpecialLinearGroup.commutatorElement_transvection fin_three_zero_ne_one.symm fin_three_zero_ne_two one_ne_two_three, one_mul]
   congr 1
   refine inv_eq_of_mul_eq_one_left ?_
   rw [← SpecialLinearGroup.transvection_add, add_neg_cancel,
@@ -225,17 +212,17 @@ theorem sl3_conj_tv_zero_one :
     (CFSG.Timmesfeld.tv 2 0 1 * CFSG.Timmesfeld.tv 0 1 1 *
       (CFSG.Timmesfeld.tv 2 0 1)⁻¹ : SpecialLinearGroup (Fin 3) F) =
       CFSG.Timmesfeld.tv 2 1 1 * CFSG.Timmesfeld.tv 0 1 1 := by
-  rw [conj_eq_commutatorElement_mul, CFSG.Timmesfeld.tv_of_ne h02.symm,
-    CFSG.Timmesfeld.tv_of_ne h01, CFSG.Timmesfeld.tv_of_ne h12.symm,
-    SpecialLinearGroup.commutatorElement_transvection h02.symm h01 h12.symm, mul_one]
+  rw [conj_eq_commutator_mul, CFSG.Timmesfeld.tv_of_ne fin_three_zero_ne_two.symm,
+    CFSG.Timmesfeld.tv_of_ne fin_three_zero_ne_one, CFSG.Timmesfeld.tv_of_ne one_ne_two_three.symm,
+    SpecialLinearGroup.commutatorElement_transvection fin_three_zero_ne_two.symm fin_three_zero_ne_one one_ne_two_three.symm, mul_one]
 
 theorem sl3_conj_tv_two_one :
     (CFSG.Timmesfeld.tv 0 2 1 * CFSG.Timmesfeld.tv 2 1 1 *
       (CFSG.Timmesfeld.tv 0 2 1)⁻¹ : SpecialLinearGroup (Fin 3) F) =
       CFSG.Timmesfeld.tv 0 1 1 * CFSG.Timmesfeld.tv 2 1 1 := by
-  rw [conj_eq_commutatorElement_mul, CFSG.Timmesfeld.tv_of_ne h02,
-    CFSG.Timmesfeld.tv_of_ne h12.symm, CFSG.Timmesfeld.tv_of_ne h01,
-    SpecialLinearGroup.commutatorElement_transvection h02 h12.symm h01, mul_one]
+  rw [conj_eq_commutator_mul, CFSG.Timmesfeld.tv_of_ne fin_three_zero_ne_two,
+    CFSG.Timmesfeld.tv_of_ne one_ne_two_three.symm, CFSG.Timmesfeld.tv_of_ne fin_three_zero_ne_one,
+    SpecialLinearGroup.commutatorElement_transvection fin_three_zero_ne_two one_ne_two_three.symm fin_three_zero_ne_one, mul_one]
 
 end SL3
 
@@ -256,7 +243,7 @@ theorem mul_mem_of_isConfig_adj [Finite G] (hR : IsRootClass R) (hiso : NoIsolat
     intro k x hx
     have hmem := Set.mem_range_self (f := fun t => ρ k (CFSG.Timmesfeld.tv 0 1 (t : F))) 1
     rw [Linear.range_tv_upper, (hρ k).2.1, SetLike.mem_coe, hx] at hmem
-    refine eq_of_mem_zpowers (mul_self_and_ne_one_of_mem hR (hX.memA k) hx).1 hmem fun h => ?_
+    refine eq_of_mem_zpowers_of_mul_self (mul_self_and_ne_one_of_mem hR (hX.memA k) hx).1 hmem fun h => ?_
     have h' := (hρ k).1 (h.trans (map_one (ρ k)).symm)
     rw [CFSG.Timmesfeld.tv_of_ne h10.symm, ← SpecialLinearGroup.transvection_coeff_zero
       h10.symm] at h'
@@ -266,7 +253,7 @@ theorem mul_mem_of_isConfig_adj [Finite G] (hR : IsRootClass R) (hiso : NoIsolat
     intro k x hx
     have hmem := Set.mem_range_self (f := fun t => ρ k (CFSG.Timmesfeld.tv 1 0 (t : F))) 1
     rw [Linear.range_tv_lower, (hρ k).2.2, SetLike.mem_coe, hx] at hmem
-    refine eq_of_mem_zpowers (mul_self_and_ne_one_of_mem hR (hX.memB k) hx).1 hmem fun h => ?_
+    refine eq_of_mem_zpowers_of_mul_self (mul_self_and_ne_one_of_mem hR (hX.memB k) hx).1 hmem fun h => ?_
     have h' := (hρ k).1 (h.trans (map_one (ρ k)).symm)
     rw [CFSG.Timmesfeld.tv_of_ne h10, ← SpecialLinearGroup.transvection_coeff_zero h10] at h'
     exact one_ne_zero (SpecialLinearGroup.transvection_injective h10 h')

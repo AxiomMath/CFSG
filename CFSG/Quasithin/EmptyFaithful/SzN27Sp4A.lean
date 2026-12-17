@@ -173,17 +173,6 @@ theorem conjEq_of_mul_eq {y : antiSp K} {b c b' c' : K}
   · rcases e32 with h | h <;> simp [h]
   · linear_combination e33
 
-omit [CharP K 2] in
-theorem symp_entry (y : antiSp K) (i j : Fin 4) :
-    glMat (y : GL (Fin 4) K) 0 i * glMat (y : GL (Fin 4) K) 3 j +
-      glMat (y : GL (Fin 4) K) 1 i * glMat (y : GL (Fin 4) K) 2 j +
-      glMat (y : GL (Fin 4) K) 2 i * glMat (y : GL (Fin 4) K) 1 j +
-      glMat (y : GL (Fin 4) K) 3 i * glMat (y : GL (Fin 4) K) 0 j =
-        if i.val + j.val = 3 then 1 else 0 := by
-  have h := congrFun (congrFun (mem_antiSp.mp y.2) i) j
-  rw [transpose_mul_minorJ_mul_apply, minorJ_apply] at h
-  exact h
-
 theorem upper_of_data {y : antiSp K} {b₀ c₀ b c b' c' : K} (hg : b₀ ≠ 0 ∨ c₀ ≠ 0)
     (hyg : y * uElt 0 b₀ c₀ 0 = uElt 0 b₀ c₀ 0 * y)
     (hv : y * uElt 0 b c 0 = uElt 0 b' c' 0 * y) (hne : b ≠ b' ∨ c ≠ c') :
@@ -302,7 +291,7 @@ theorem y_upper {V : Subgroup (antiSp K)} {y : antiSp K} {b₀ c₀ : K}
     by_contra hcon
     push Not at hcon
     obtain ⟨rfl, rfl⟩ := hcon
-    exact hx1 uElt_zero_eq_one
+    exact hx1 LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
   exact upper_of_data hg hxy hv hne
 
 end CFSG.Quasithin.SzN27.Sp4

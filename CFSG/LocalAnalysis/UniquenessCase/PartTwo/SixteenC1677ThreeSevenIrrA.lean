@@ -13,40 +13,16 @@ section Two
 variable {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (MulAut W)}
   {Δ : Fin (2 + 1) → Subgroup W} {σ : ↥A →* Equiv.Perm (Fin (2 + 1))}
 
-private theorem s168e3_seven_comm_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-private theorem s168e3_seven_pow_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) (x : X) : x ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_pow, map_one]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp
-
-private theorem s168e3_seven_card_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  have h1 : Nat.card X = Nat.card (Multiplicative (Fin n → ZMod p)) := Nat.card_congr e.toEquiv
-  rw [h1, show Nat.card (Multiplicative (Fin n → ZMod p)) = Nat.card (Fin n → ZMod p) from rfl,
-    Nat.card_fun]
-  simp [Nat.card_eq_fintype_card, Fintype.card_fin]
-
 omit [Finite W] in
 private theorem s168e3_seven_comm_mem (h : s16e_d3_Ctx A L 2 Δ σ) {a b : MulAut W}
     (ha : a ∈ L) (hb : b ∈ L) : a * b = b * a := by
-  have h1 := s168e3_seven_comm_of_elem h.elem ⟨a, ha⟩ ⟨b, hb⟩
+  have h1 := s16e_comm_of_elem h.elem ⟨a, ha⟩ ⟨b, hb⟩
   simpa using h1
 
 omit [Finite W] in
 private theorem s168e3_seven_pow_mem (h : s16e_d3_Ctx A L 2 Δ σ) {a : MulAut W}
     (ha : a ∈ L) : a ^ 7 = 1 := by
-  have h1 := s168e3_seven_pow_of_elem h.elem ⟨a, ha⟩
+  have h1 := s16h_dc_pow_eq_one_of_elem h.elem ⟨a, ha⟩
   simpa using h1
 
 private theorem s168e3_seven_card_Ck (h : s16e_d3_Ctx A L 2 Δ σ) (k : Fin (2 + 1)) :
@@ -118,7 +94,7 @@ theorem s168e3_seven_dec (h : s16e_d3_Ctx A L 2 Δ σ) {U : Subgroup (MulAut W)}
     ∀ x ∈ L, ∃ u ∈ U, ∃ c ∈ L ⊓ centSub (Δ k), x = u * c := by
   have hCk7 : Nat.card ↥(L ⊓ centSub (Δ k)) = 7 := s168e3_seven_card_Ck h k
   have hL49 : Nat.card ↥L = 49 := by
-    have h1 := s168e3_seven_card_elem h.elem
+    have h1 := He16.card_isElemAbelianOfRank h.elem
     norm_num at h1
     exact h1
   let f : ↥U × ↥(L ⊓ centSub (Δ k)) → ↥L := fun p =>

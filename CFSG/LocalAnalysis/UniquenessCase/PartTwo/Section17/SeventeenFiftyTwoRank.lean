@@ -10,7 +10,6 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GF2Type.Smith1979.IdxFourCoset
 public import CFSG.GroupTheory.PGroup.OmegaComm
 public import CFSG.GroupTheory.SylowNormalElements
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S3Asch
 public import CFSG.LargeExtraspecial.S5Defs
@@ -18,7 +17,6 @@ public import CFSG.LargeExtraspecial.S5Gen2
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5FusionTwoBasic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12b
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyTwo
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.Background.HSecQuot
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -48,6 +46,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.Timmesfeld.Bridge.RootSetsConn5
 public import CFSG.Timmesfeld.Moufang.Three
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -145,7 +144,7 @@ theorem Ctx17_42.false_of_u4_rank {D : Data G} {V₀ V L X : Subgroup G} {p n l 
     hR.le.trans Subgroup.le_normalizer
   have hRN : R ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hRL.trans (Subgroup.le_normalizer.trans
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf L))
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L))
   have hQr : ¬ r ∣ Nat.card (pCoreOf 2 L) :=
     CFSG.GroupTheory.not_dvd_card_of_isPGroup
       (CFSG.LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf L) hr hr2
@@ -181,7 +180,7 @@ theorem Ctx17_42.false_of_u4_rank {D : Data G} {V₀ V L X : Subgroup G} {p n l 
     exact dvd_pow_self p hkpos
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥S) p hpS
   have hzG : orderOf (z : G) = p := (Subgroup.orderOf_coe z).trans hz
-  have hzCen := mem_centOverO2_iff.mp (hSle z.2)
+  have hzCen := Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hSle z.2)
   refine false_of_two_le_pRank_inf_centralizer ctx h51 h76 hSg hr hrdvd hR hRr ?_
   have hHN : (D.M ⊓ Subgroup.centralizer (R : Set G)) ≤ Subgroup.normalizer (L : Set G) :=
     inf_le_left.trans hMN

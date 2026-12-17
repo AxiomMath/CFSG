@@ -13,36 +13,6 @@ open scoped Pointwise
 
 variable {r : ℕ} {K : Type*} [Field K]
 
-theorem mem_flag_iff_coord {i : ℕ} {v : Fin r ⊕ Fin r → K} :
-    v ∈ flag r K i ↔ (∀ k, v (.inr k) = 0) ∧ ∀ k : Fin r, i ≤ k → v (.inl k) = 0 := by
-  constructor
-  · intro hv
-    induction hv using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨j, hj, rfl⟩ := hx
-      refine ⟨fun k => by simp, fun k hk => ?_⟩
-      have hjk : j ≠ k := fun h => by
-        subst h
-        exact absurd hj (not_lt.2 hk)
-      simp [Ne.symm hjk]
-    | zero => exact ⟨fun k => rfl, fun k _ => rfl⟩
-    | add x y _ _ hx hy =>
-      exact ⟨fun k => by simp [hx.1 k, hy.1 k], fun k hk => by simp [hx.2 k hk, hy.2 k hk]⟩
-    | smul a x _ hx => exact ⟨fun k => by simp [hx.1 k], fun k hk => by simp [hx.2 k hk]⟩
-  · rintro ⟨h1, h2⟩
-    have hsum : v = ∑ j : Fin r, v (.inl j) • (Pi.single (Sum.inl j) (1 : K) :
-        Fin r ⊕ Fin r → K) := by
-      ext c
-      rcases c with c | c
-      · simp [Finset.sum_apply, Pi.single_apply]
-      · simp [Finset.sum_apply, h1 c]
-    rw [hsum]
-    refine Submodule.sum_mem _ fun j _ => ?_
-    by_cases hj : (j : ℕ) < i
-    · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, hj, rfl⟩)
-    · rw [h2 j (not_lt.1 hj), zero_smul]
-      exact zero_mem _
-
 theorem apply_eq_of_toMatrix' {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)}
     {A : GL (Fin r) K} {C : Matrix (Fin r) (Fin r) K}
     (hg : LinearMap.toMatrix' (g : (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) =
@@ -80,7 +50,7 @@ theorem mem_posBorel_iff {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r
     have hmem : g (Pi.single (Sum.inl j) 1) ∈ flag r K (j + 1) := by
       rw [← hF (j + 1)]
       exact Submodule.mem_map_of_mem (Submodule.subset_span ⟨j, Nat.lt_succ_self _, rfl⟩)
-    have h := (mem_flag_iff_coord.1 hmem).2 i hji
+    have h := (mem_flag.1 hmem).2 i hji
     rw [apply_eq_toMatrix'_mulVec, hgM, Matrix.mulVec_single_one, Matrix.col_apply,
       fromBlocks_apply₁₁] at h
     exact h
@@ -89,9 +59,9 @@ theorem mem_posBorel_iff {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r
     have hle : (flag r K i).map (g : (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) ≤
         flag r K i := by
       rintro _ ⟨v, hv, rfl⟩
-      rw [SetLike.mem_coe, mem_flag_iff_coord] at hv
+      rw [SetLike.mem_coe, mem_flag] at hv
       have hy : v ∘ Sum.inr = 0 := funext hv.1
-      rw [mem_flag_iff_coord]
+      rw [mem_flag]
       change (∀ k, g v (Sum.inr k) = 0) ∧ ∀ k : Fin r, i ≤ k → g v (Sum.inl k) = 0
       rw [apply_eq_of_toMatrix' hgM, hy, Matrix.mulVec_zero, Matrix.mulVec_zero, add_zero]
       refine ⟨fun k => rfl, fun k hk => ?_⟩

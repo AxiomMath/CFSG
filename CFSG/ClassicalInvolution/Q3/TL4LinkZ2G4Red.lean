@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3T
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl1521Mem
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1RB
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1RD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,13 +50,6 @@ theorem exists_moved (h : SPHyp A B r x) : ∃ b ∈ B, b * b ≠ 1 ∧ x b ≠ 
   refine ⟨a, ha, by rw [has]; exact hs1, fun hfix => ?_⟩
   exact hs1 (by rw [← has]; exact h.cB a ha hfix)
 
-private theorem mem_map_equiv_apply_iff {M N : Type} [Group M] [Group N] (e : M ≃* N)
-    {K : Subgroup M} {a : M} : e a ∈ K.map e.toMonoidHom ↔ a ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
-private theorem conj_apply_map (β x : MulAut S) (a : S) : (β * x * β⁻¹) (β a) = β (x a) := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]
-
 theorem map (h : SPHyp A B r x) (β : MulAut S) :
     SPHyp (A.map β.toMonoidHom) (B.map β.toMonoidHom) (β r) (β * x * β⁻¹) where
   quat := E3S3O.OM3.quatTwinDatum_map_mulEquiv β h.quat
@@ -79,7 +73,7 @@ theorem map (h : SPHyp A B r x) (β : MulAut S) :
     obtain ⟨b, hb, rfl⟩ := hy
     show (β * x * β⁻¹) (β b) ∈ _
     rw [conj_apply_map]
-    exact (mem_map_equiv_apply_iff β).mpr (h.normB b hb)
+    exact (lmap_mem_iff β).mpr (h.normB b hb)
   cB := by
     intro y hy hfix
     obtain ⟨b, hb, rfl⟩ := hy

@@ -47,6 +47,8 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Core
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -122,7 +124,7 @@ theorem exists_isElemAbelian_torus_statedSp {F : Type} [Field F] [Finite F] [Cha
       funext i
       exact Subtype.ext (by
         simpa using congrArg Subtype.val
-          (_root_.CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.rootsOfUnity_pow_eq_one'
+          (rootsOfUnity_pow_eq_one
             (x i) : (x i) ^ r = 1))
     have h := CFSG.SectionRank.isElemAbelian_map htop φ
     simpa [MonoidHom.range_eq_map] using h
@@ -132,16 +134,16 @@ theorem exists_isElemAbelian_torus_statedSp {F : Type} [Field F] [Finite F] [Cha
     intro h
     constructor
     · intro hh
-      have hga : φ a = leviSp (TauCeti.diagGL (incl a)) := rfl
+      have hga : φ a = leviSp (Matrix.GeneralLinearGroup.diagonal (incl a)) := rfl
       rw [hga]
-      exact leviSp_conj_mem (TauCeti.diagGL (incl a)) hh
+      exact leviSp_conj_mem (Matrix.GeneralLinearGroup.diagonal (incl a)) hh
     · intro hh
-      have h2 := leviSp_conj_mem (A := (TauCeti.diagGL (incl a))⁻¹)
-        (e := leviSp (TauCeti.diagGL (incl a)) * h * (leviSp (TauCeti.diagGL (incl a)))⁻¹) hh
+      have h2 := leviSp_conj_mem (A := (Matrix.GeneralLinearGroup.diagonal (incl a))⁻¹)
+        (e := leviSp (Matrix.GeneralLinearGroup.diagonal (incl a)) * h * (leviSp (Matrix.GeneralLinearGroup.diagonal (incl a)))⁻¹) hh
       rw [map_inv, inv_inv] at h2
-      have heq : h = (leviSp (TauCeti.diagGL (incl a)))⁻¹ *
-          (leviSp (TauCeti.diagGL (incl a)) * h * (leviSp (TauCeti.diagGL (incl a)))⁻¹) *
-            leviSp (TauCeti.diagGL (incl a)) := by group
+      have heq : h = (leviSp (Matrix.GeneralLinearGroup.diagonal (incl a)))⁻¹ *
+          (leviSp (Matrix.GeneralLinearGroup.diagonal (incl a)) * h * (leviSp (Matrix.GeneralLinearGroup.diagonal (incl a)))⁻¹) *
+            leviSp (Matrix.GeneralLinearGroup.diagonal (incl a)) := by group
       rw [heq]
       exact h2
 
@@ -194,7 +196,7 @@ private theorem le_evenRank_statedSp_of_markedModel {K F : Type} [Group K] [Fini
   exact le_evenRank_of_center_quotient (θ.trans φ) hr hr2 hrZ
     (spSiegel_ne_bot hℓ) (isPGroup_spSiegel ℓ) hE hEcard hEnorm
 
-private theorem rk2_low_bc_ge_aux {K : Type} [Group K] [Finite K] {lab : GLALabel}
+public theorem rk2_low_bc_ge_aux {K : Type} [Group K] [Finite K] {lab : GLALabel}
     (hK : Rk2IsLabel K lab) (htag : lab.tag = .B ∨ lab.tag = .C) (hn : 2 ≤ lab.n) :
     lab.rank ≤ evenRank K := by
   obtain ⟨hQ, hlab, hM⟩ := quasisimple_markedModel_of_isLabel hK
@@ -282,7 +284,7 @@ theorem exists_isElemAbelian_torus_quadPlus {F : Type} [Field F] [Finite F] [Cha
       funext i
       exact Subtype.ext (by
         simpa using congrArg Subtype.val
-          (_root_.CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.rootsOfUnity_pow_eq_one'
+          (rootsOfUnity_pow_eq_one
             (x i) : (x i) ^ r = 1))
     have h := CFSG.SectionRank.isElemAbelian_map htop φ
     simpa [MonoidHom.range_eq_map] using h
@@ -378,7 +380,7 @@ theorem posUnip_subgroupOf_nontrivial_isPGroup {F : Type} [Field F] [Finite F] [
     obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.mp hpos.2.1 (e x)
     exact ⟨n, by rw [← orderOf_injective e.toMonoidHom e.injective x]; exact hn⟩
 
-private theorem rk2_low_d_ge_aux {K : Type} [Group K] [Finite K] {lab : GLALabel}
+public theorem rk2_low_d_ge_aux {K : Type} [Group K] [Finite K] {lab : GLALabel}
     (hK : Rk2IsLabel K lab) (htag : lab.tag = .D) (hℓ4 : 4 ≤ lab.rank) (hn : 2 ≤ lab.n) :
     lab.rank ≤ evenRank K := by
   obtain ⟨hQ, hlab, hM⟩ := quasisimple_markedModel_of_isLabel hK
@@ -466,24 +468,14 @@ private theorem rk2_low_d_ge_aux {K : Type} [Group K] [Finite K] {lab : GLALabel
   exact le_evenRank_of_center_quotient (e.trans (φ₁.trans φ₂)) hr hr2 hZ hXne hX2 hE hEcard hEnorm
 
 
-theorem rk2_low_bc_ge {K : Type} [Group K] [Finite K] {lab : GLALabel}
-    (hK : Rk2IsLabel K lab) (htag : lab.tag = .B ∨ lab.tag = .C) (hn : 2 ≤ lab.n) :
-    lab.rank ≤ evenRank K :=
-  rk2_low_bc_ge_aux hK htag hn
-
-theorem rk2_low_d_ge {K : Type} [Group K] [Finite K] {lab : GLALabel}
-    (hK : Rk2IsLabel K lab) (htag : lab.tag = .D) (hℓ : 4 ≤ lab.rank) (hn : 2 ≤ lab.n) :
-    lab.rank ≤ evenRank K :=
-  rk2_low_d_ge_aux hK htag hℓ hn
-
 theorem rk2_low_bcd_ge {K : Type} [Group K] [Finite K] {lab : GLALabel}
     (hK : Rk2IsLabel K lab) (htag : lab.tag = .B ∨ lab.tag = .C ∨ lab.tag = .D)
     (hn : 2 ≤ lab.n) (hD : lab.tag = .D → 4 ≤ lab.rank) :
     lab.rank ≤ evenRank K := by
   rcases htag with hB | hC | hD'
-  · exact rk2_low_bc_ge hK (Or.inl hB) hn
-  · exact rk2_low_bc_ge hK (Or.inr hC) hn
-  · exact rk2_low_d_ge hK hD' (hD hD') hn
+  · exact rk2_low_bc_ge_aux hK (Or.inl hB) hn
+  · exact rk2_low_bc_ge_aux hK (Or.inr hC) hn
+  · exact rk2_low_d_ge_aux hK hD' (hD hD') hn
 
 
 private theorem le_evenRank_statedSp_q2_of_markedModel {K F : Type} [Group K] [Finite K]
@@ -550,7 +542,7 @@ theorem not_three_dvd_card_center_psp_q2 {K F : Type} [Group K] [Finite K]
     exact Nat.Prime.not_dvd_one Nat.prime_three (hdiv.trans hdvdZ)
 
 
-private theorem rk2_low_bc_one_aux {K : Type} [Group K] [Finite K] {lab : GLALabel}
+public theorem rk2_low_bc_one_aux {K : Type} [Group K] [Finite K] {lab : GLALabel}
     (hK : Rk2IsLabel K lab) (htag : lab.tag = .B ∨ lab.tag = .C) (hn : lab.n = 1) :
     lab.rank - 1 ≤ evenRank K := by
   obtain ⟨hQ, hlab, hM⟩ := quasisimple_markedModel_of_isLabel hK
@@ -596,10 +588,5 @@ private theorem rk2_low_bc_one_aux {K : Type} [Group K] [Finite K] {lab : GLALab
   exact le_evenRank_statedSp_q2_of_markedModel (F := F) (ℓ := lab.rank) hℓ2 e
     (not_three_dvd_card_center_psp_q2 hℓ2 hℓ3 hcard2 hQ e)
 
-
-theorem rk2_low_bc_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
-    (hK : Rk2IsLabel K lab) (htag : lab.tag = .B ∨ lab.tag = .C) (hn : lab.n = 1) :
-    lab.rank - 1 ≤ evenRank K :=
-  rk2_low_bc_one_aux hK htag hn
 
 end CFSG.LocalAnalysis.GLTheoremA

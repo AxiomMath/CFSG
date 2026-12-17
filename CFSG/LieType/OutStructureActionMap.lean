@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddOut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -53,7 +54,7 @@ theorem conjOuterHom_eq_one_of_mem {x : X} (hx : x ∈ L) :
       MulAut.conj (QuotientGroup.mk' (Subgroup.center ↥L) ⟨x, hx⟩) := by
     change centerQuotientHom ↥L (MulAut.conjNormal (H := L) (⟨x, hx⟩ : L)) = _
     rw [MulAut.conjNormal_val (H := L) (h := ⟨x, hx⟩)]
-    exact centerQuotient_conj (⟨x, hx⟩ : L)
+    exact ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj (⟨x, hx⟩ : L)
   rw [hconj]
   exact (QuotientGroup.eq_one_iff (N := inner (↥L ⧸ Subgroup.center ↥L)) _).mpr
     ⟨_, rfl⟩
@@ -63,7 +64,7 @@ theorem conjOuterHom_eq_one_of_mem_centralizer {x : X}
     conjOuterHom (L := L) x = 1 := by
   have hx' : MulAut.conjNormal (H := L) x = 1 := by
     rw [← MonoidHom.mem_ker,
-      CFSG.LargeEvenClassification.Helpers.conjNormal_ker_eq_centralizer L]
+      ker_conjNormal L]
     exact hx
   rw [conjOuterHom_apply, conjHom, MonoidHom.comp_apply, hx', map_one, map_one]
 
@@ -77,7 +78,7 @@ theorem sup_centralizer_le_ker_conjOuterHom :
 theorem ker_conjHom (hL : CFSG.IsComponent L) :
     (conjHom (L := L)).ker = Subgroup.centralizer (L : Set X) := by
   have : Group.IsPerfect ↥L := hL.1.1
-  rw [← CFSG.LargeEvenClassification.Helpers.conjNormal_ker_eq_centralizer L]
+  rw [← ker_conjNormal L]
   ext x
   rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
   constructor
@@ -104,7 +105,7 @@ theorem ker_conjOuterHom (hL : CFSG.IsComponent L) :
   obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥L) s
   have h1 : MulAut.conjNormal (H := L) x = MulAut.conjNormal (H := L) (l : X) := by
     apply centerQuotientHom_injective ↥L
-    rw [← hs, MulAut.conjNormal_val (H := L) (h := l), centerQuotient_conj l]
+    rw [← hs, MulAut.conjNormal_val (H := L) (h := l), ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj l]
   rw [h1]
   exact ⟨l, (MulAut.conjNormal_val (H := L) (h := l)).symm⟩
 

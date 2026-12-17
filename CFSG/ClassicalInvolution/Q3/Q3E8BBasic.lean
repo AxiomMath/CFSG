@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3E8Frame
 public import CFSG.ClassicalInvolution.Q3.Q3E8BCent
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6P1x
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.ClassicalInvolution.RouteD.TypeF4TwinP1
 
 public section
 
@@ -12,8 +15,6 @@ open CFSG.Open hiding StatedLieTag StatedLieAdmissible
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.RouteD
   CFSG.ClassicalInvolution.RouteD.Gaps CFSG.Assembly.LowTwoRank CFSG.LieType.Universal
   CFSG.LieType CFSG.LieType.RootSystem CFSG.LieType.CurtisTits CFSG.Timmesfeld
-open CFSG.ClassicalInvolution.RouteD.NonClassical (card_closure_insert_eq
-  eq_one_or_eq_of_mem_closure_singleton mem_closure_insert_involution)
 open CFSG.LieType.Steinberg.Adjoint (iform)
 open scoped MatrixGroups commutatorElement
 
@@ -28,7 +29,7 @@ theorem ETCtx3.mem_center_of_psi_mem_locImg (c : ETCtx3 .E7 0 Ω K z) {r : TypeE
     (hr : c.d.ψ r ∈ locImg Ω z K) : r ∈ Subgroup.center (TypeE8.K7 3 1) := by
   have hQ : c.d.ψ r ∈ c.d.Q₀ := c.locImg_self_le_Q₀ hr
   have := c.hY.perfK
-  refine mem_center_of_comm_mem_center fun s => c.d.ker_le ?_
+  refine CFSG.mem_center_of_forall_commutator_mem_center fun s => c.d.ker_le ?_
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact c.d.commutes _ hQ _ ⟨s, rfl⟩
 
@@ -138,7 +139,7 @@ theorem card_closure_triple3 (c : ETCtx3 .E7 0 Ω K z) (hB9 : TypeE8.E7FrameInvo
     exact c.locElt_mem_locImg_of_eq _ h.symm))
   have hN1 : w₁ ∉ Subgroup.closure ({w₂} : Set G) := by
     intro h
-    rcases eq_one_or_eq_of_mem_closure_singleton hw₂2 h with h1 | h1
+    rcases eq_one_or_eq_of_mem_closure_involution hw₂2 h with h1 | h1
     · exact hw₁1 h1
     · exact hw₁₂ne h1
   have hN2 : z ∉ Subgroup.closure (insert w₁ ({w₂} : Set G)) := by
@@ -147,25 +148,25 @@ theorem card_closure_triple3 (c : ETCtx3 .E7 0 Ω K z) (hB9 : TypeE8.E7FrameInvo
       intro s hs
       rw [Set.mem_singleton_iff.mp hs]
       exact hw₁₂) h with h1 | ⟨g', hg, hzg⟩
-    · rcases eq_one_or_eq_of_mem_closure_singleton hw₂2 h1 with h2 | h2
+    · rcases eq_one_or_eq_of_mem_closure_involution hw₂2 h1 with h2 | h2
       · exact hz1 h2
       · exact hz₂ h2
-    · rcases eq_one_or_eq_of_mem_closure_singleton hw₂2 hg with h2 | h2
+    · rcases eq_one_or_eq_of_mem_closure_involution hw₂2 hg with h2 | h2
       · rw [h2, one_mul] at hzg
         exact hz₁ hzg
       · rw [h2] at hzg
         exact hz₁₂ (hzg.trans hw₁₂.symm)
   have c1 : Nat.card (Subgroup.closure ({w₂} : Set G)) = 2 := by
-    have h := card_closure_insert_eq (S := (∅ : Set G)) hw₂2
+    have h := NonClassical.card_closure_insert_of_involution (S := (∅ : Set G)) hw₂2
       (fun s hs => absurd hs (Set.notMem_empty s))
       (by rw [Subgroup.closure_empty, Subgroup.mem_bot]; exact hw₂1)
     rwa [insert_empty_eq, Subgroup.closure_empty, Subgroup.card_bot, mul_one] at h
   have c2 : Nat.card (Subgroup.closure (insert w₁ ({w₂} : Set G))) = 4 := by
-    rw [card_closure_insert_eq hw₁2 (S := ({w₂} : Set G)) (by
+    rw [NonClassical.card_closure_insert_of_involution hw₁2 (S := ({w₂} : Set G)) (by
       intro s hs
       rw [Set.mem_singleton_iff.mp hs]
       exact hw₁₂) hN1, c1]
-  rw [card_closure_insert_eq hz2 (S := insert w₁ ({w₂} : Set G)) (by
+  rw [NonClassical.card_closure_insert_of_involution hz2 (S := insert w₁ ({w₂} : Set G)) (by
     rintro s (rfl | hs)
     · exact hzw₁
     · rw [Set.mem_singleton_iff.mp hs]

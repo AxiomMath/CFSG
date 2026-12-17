@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.TraceValues
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -66,7 +67,7 @@ theorem character_rat_of_pow_prime_pow (ρ : Representation ℂ G V) {m : ℕ} (
     have hσ' : (σ (AdjoinSimple.gen ℚ η) : ℂ) = η ^ (k : ℕ) := by rw [hσ]; simp
     have hσξ : σ ξE = ξE := by
       rw [galois_apply_of_pow_eq_one hη hσ' (Subtype.ext (by simpa using hξn))]
-      exact (pow_eq_pow_of_modEq (Subtype.ext (by simpa using hξ) : ξE ^ m = 1) hk2).trans
+      exact (scalarCyc_pow_eq_of_modEq (Subtype.ext (by simpa using hξ) : ξE ^ m = 1) hk2).trans
         (pow_one _)
     have hσc : σ c = c := by
       have := aeval_algHom_apply (σ : ℚ⟮η⟯ →ₐ[ℚ] ℚ⟮η⟯) ξE g
@@ -74,7 +75,7 @@ theorem character_rat_of_pow_prime_pow (ρ : Representation ℂ G V) {m : ℕ} (
       rw [hcg, ← this, hσξ]
     have h1 : (τ c : ℂ) = LinearMap.trace ℂ V (f ^ u) := galois_trace_eq hη hτ hfn
     have h2 : (σ c : ℂ) = LinearMap.trace ℂ V (f ^ (k : ℕ)) := galois_trace_eq hη hσ' hfn
-    have h3 : f ^ (k : ℕ) = f ^ u := pow_eq_pow_of_modEq hfe hk1
+    have h3 : f ^ (k : ℕ) = f ^ u := scalarCyc_pow_eq_of_modEq hfe hk1
     apply Subtype.ext
     rw [h1, ← h3, ← h2, hσc]
   have hbot : c ∈ (⊥ : IntermediateField ℚ ℚ⟮η⟯) := (IsGalois.mem_bot_iff_fixed c).mpr hfix

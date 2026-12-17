@@ -119,7 +119,7 @@ theorem Coord95.plane_facts {hc : Ctx M Q Z B} {n : ℕ} (C : Coord95 hc t K)
     have h3 : xR ∈ C.φ.ker := MonoidHom.mem_ker.mpr h2
     rw [C.hker, Subgroup.mem_subgroupOf] at h3
     exact h3
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVR : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ v ∈ Vt M (LB M Q B) B Z t,
       ρ * v * ρ⁻¹ ∈ Vt M (LB M Q B) B Z t := fun ρ hρ v hv =>
     (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hρ) v).mp hv

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OnePara
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG
 public import CFSG.Quasithin.Background.C1PackS15212A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +90,7 @@ theorem exists_transvection_mem (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : �
     intro hmem
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 hmem
     have h1 := congrArg (fun x : Additive ↥V => ((Additive.toMul x : ↥V) : G)) ht
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · simp only [zero_smul, toMul_zero, OneMemClass.coe_one, hb', toMul_ofMul] at h1
       exact hbV₁ (h1 ▸ V₁.one_mem)
     · simp only [one_smul, ha', hb', toMul_ofMul] at h1
@@ -107,7 +109,7 @@ theorem exists_transvection_mem (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : �
     intro x hx
     obtain ⟨t, ht⟩ := hτx (Additive.ofMul ⟨x, hx⟩)
     rw [mulAutOfLin_apply, ht]
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · simp
     · rw [one_smul, toMul_add, toMul_ofMul, ha', toMul_ofMul, Subgroup.coe_mul, hab x hx a haV,
         mul_inv_cancel_right]
@@ -264,7 +266,7 @@ theorem i128_inf_centralizer (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V 
   apply le_antisymm
   · exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
       ((le_inf Subgroup.le_normalizer
-        (hIN.trans (normalizer_le_normalizer_centralizer'' V₂))).trans
+        (hIN.trans (normalizer_le_centralizer_normalizer V₂))).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
       ((isPGroup_centralizer_p128 h1222 hs.hyp hs.v1 hs.le).to_le (inf_le_inf_right _ hIP))
   · refine le_inf (LieType.BorelTits.pCoreOf_le 2 _) ((LieType.BorelTits.le_pCoreOf_of_le_normalizer
@@ -280,7 +282,7 @@ theorem centralizer_le_normalizer_i128 {T L V : Subgroup G} {n : ℕ} {V₁ V₂
     (hs : Setting1282One G T L V n V₁ V₂) :
     Subgroup.centralizer (V₂ : Set G) ≤ Subgroup.normalizer (i128 T L V V₁ : Set G) := by
   have hPN : p128 T L V ≤ Subgroup.normalizer (Subgroup.centralizer (V₂ : Set G) : Set G) :=
-    (p128_le_normalizer le_rfl hs.v2).trans (normalizer_le_normalizer_centralizer'' V₂)
+    (p128_le_normalizer le_rfl hs.v2).trans (normalizer_le_centralizer_normalizer V₂)
   have hCU : Subgroup.centralizer (V₂ : Set G) ≤ Subgroup.normalizer (u128 V V₁ : Set G) :=
     (Subgroup.centralizer_le (show (V₁ : Set G) ⊆ V₂ from hs.le)).trans
       ((Subgroup.centralizer_le_normalizer _).trans (le_normalizer_conjClosure V _))
@@ -325,7 +327,7 @@ theorem oTwoUpper_i128 (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Subg
     {V₁ V₂ : Subgroup G} (hs : Setting1282One G T L V n V₁ V₂) :
     oTwoUpper (i128 T L V V₁) = oTwoUpper (p128 T L V) := by
   refine le_antisymm (oTwoUpper_mono (i128_le_p128 h1222 h12213 hs)) ?_
-  rw [← oTwoUpper_oTwoUpper (p128 T L V)]
+  rw [← S15221.oTwoUpper_idem_eq (p128 T L V)]
   refine oTwoUpper_mono ?_
   rw [i128_eq_sup h1222 h12213 hs]
   exact le_sup_left

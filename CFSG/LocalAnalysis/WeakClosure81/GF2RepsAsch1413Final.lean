@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch1413SpCaseII
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch1413SpEnd
 import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.ClassicalInvolution.PerfectCase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -43,7 +44,7 @@ theorem asch1413_sp4_false (h64o : Asch6_4Odd) (h64s : Asch6_4Seven)
   have hK5 : 5 ≤ Nat.card K := by omega
   subst hF
   have hLn : (genFittingFStar Q).Normal :=
-    CFSG.ClassicalInvolution.genFittingFStar_normal Q
+    G11.SzG11S.B5b.fstar_normal Q
   have hsimp := shape1413Prime_simple_nonab (Or.inr ⟨p, hp, hp5, hmodel⟩)
   have := hsimp.1
   have hcent : Subgroup.centralizer (genFittingFStar Q : Set Q) = ⊥ :=

@@ -31,7 +31,7 @@ theorem exists_closure_pair_eq {P Q : Subgroup G} {a : G} (hQP : Q ≤ P)
   by_cases hQa : Q ≤ Subgroup.zpowers a
   · refine ⟨c, c, ?_⟩
     rw [Set.pair_eq_singleton, ← Subgroup.zpowers_eq_closure, ← hcQ, inf_of_le_left hQa]
-  · obtain ⟨d, hdQ, hda⟩ := IsConcreteLE.not_le_iff_exists.mp hQa
+  · obtain ⟨d, hdQ, hda⟩ := not_le_iff_exists_mem_notMem.mp hQa
     have hc' : c ∈ Subgroup.closure {c, d} := Subgroup.subset_closure (Set.mem_insert c _)
     have hd' : d ∈ Subgroup.closure {c, d} :=
       Subgroup.subset_closure (Set.mem_insert_of_mem c (Set.mem_singleton d))

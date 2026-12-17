@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerNoncentral2_7End
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerNoncentral2_7Reduced
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactSections3
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.K1NoBMDefs
 
 public section
 
@@ -89,10 +90,6 @@ theorem centralizer_le_of_fused {z g : G} (hzZ : z ∈ (center D).map D.subtype)
 
 end NoncentralConfig
 
-theorem isElemAbelian_subgroupOf {Y : Type*} [Group Y] {p : ℕ} {H K : Subgroup Y}
-    (hE : IsElemAbelian p H) : IsElemAbelian p (H.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE K
-
 theorem commutator_le_of_map_eq_bot {Y : Type*} [Group Y] {O : Subgroup Y} [O.Normal]
     {B T : Subgroup Y}
     (h : ⁅B.map (QuotientGroup.mk' O), T.map (QuotientGroup.mk' O)⁆ = ⊥) : ⁅B, T⁆ ≤ O := by
@@ -105,17 +102,6 @@ theorem commutator_le_of_map_eq_bot {Y : Type*} [Group Y] {O : Subgroup Y} [O.No
       (Subgroup.mem_map_of_mem _ ht)
   rw [h, mem_bot] at hmem
   exact (QuotientGroup.eq_one_iff _).mp hmem
-
-omit [Finite G] in
-theorem notSecExcl3_of_noExcludedSection3' (hno : NoExcludedSection3 G) {H : Subgroup G}
-    {N : Subgroup H} [N.Normal] {L : Subgroup (H ⧸ N)} (hq : CFSG.Open.IsQuasisimple L)
-    (hZ : center L = ⊥) : NotSecExcl3 ↥L :=
-  notSecExcl3_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-    (hno H N L hq)
-
-theorem notBM_of_notSecExcl3' {K : Type} [Group K] (h : NotSecExcl3 K) : NotBM K :=
-  ⟨h .B (by simp [sectionExcludedNames3]), h .M (by simp [sectionExcludedNames3])⟩
 
 namespace NoncentralConfig
 
@@ -215,7 +201,7 @@ theorem centralizer_le_of_sylow (hD1 : TheoremD1 G) (K1 : StronglyEmbeddedRankTw
       rw [← hmap]
       exact ⟨w, hw, by rw [hmem]; rfl⟩
   have hBM : ∀ L : Subgroup (Y ⧸ O), IsComponentOf L ⊤ → center L = ⊥ → NotBM ↥L :=
-    fun L hL hZ => notBM_of_notSecExcl3' (notSecExcl3_of_noExcludedSection3' hno hL.2.2 hZ)
+    fun L hL hZ => notBM_of_notSecExcl3 (notSecExcl3_of_noExcludedSection3 hno hL.2.2 hZ)
   have hconc : centralizer ({u} : Set G) ≤ M := by
     refine hc.centralizer_le_of_commutator_le hD1 fun Tg hTg2 hTgY hBN => ?_
     set TY : Subgroup Y := Tg.subgroupOf Y with hTYdef

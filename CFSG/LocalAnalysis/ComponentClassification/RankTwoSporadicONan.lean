@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
 public import CFSG.Sporadic.ONOddCore.Involutions
 public import CFSG.LocalAnalysis.SteinbergBSONInvolutionLocalComponents
 public import CFSG.RankThree.Native.ONTripleRed
+import CFSG.Shared.RankThree.Native.ONTripleRed
 
 public section
 
@@ -163,16 +164,6 @@ theorem eq_one_or_eq_conj_of_fix {M L : Subgroup T} {z q s : T}
     exact hq2 hdd
 
 end Abstract
-
-theorem center_Pv :
-    center ↥Pv = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥Pv) with h | h
-  · exact h
-  · exfalso
-    apply r3e_on_involution_centralizer_pointwise_automorphisms_inner.2.1
-    ext x
-    have hx := mem_center_iff.mp (h ▸ mem_top zP) x
-    simp [MulAut.conj_apply, ← hx]
 
 theorem orderOf_zP :
     orderOf zP = 2 := by

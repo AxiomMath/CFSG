@@ -82,21 +82,6 @@ theorem exists_nonregular_plane (h154 : Node154) (hMod : KFU5Mod) (hAt : KFU5At)
     subst hp5eq
     exact centralizesE_of_mem_autFixedInG_five h M ht hb hb1
 
-theorem sq_dvd_card_of_noncyclic {p : ℕ} (hp : p.Prime) {B : Subgroup G}
-    (hB : IsElementaryAbelian p ↥B) (hnc : ¬ IsCyclic ↥B) : p ^ 2 ∣ Nat.card ↥B := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (IsElementaryAbelian.isPGroup p ↥B).exists_card_eq
-  rcases Nat.lt_or_ge k 2 with hk2 | hk2
-  · exfalso
-    apply hnc
-    interval_cases k
-    · have : Nat.card ↥B = 1 := by simpa using hk
-      have : Subsingleton ↥B := (Nat.card_eq_one_iff_unique.1 this).1
-      exact isCyclic_of_subsingleton
-    · exact isCyclic_of_prime_card (by simpa using hk)
-  · rw [hk]
-    exact pow_dvd_pow p hk2
-
 theorem normalizer_le_of_noncyclic (h154 : Node154) (h155 : Node155) (h158 : Node158)
     (h158E3 : S15K.Node158E3) (h159 : Node159Five) (hR : U5E.Reinst5) (hInn : KFInnLayerFive)
     (hKE : KF1510E) (hMod : KFU5Mod) (hAt : KFU5At) {p : ℕ} {A : Subgroup G} {c : G}
@@ -117,7 +102,7 @@ theorem normalizer_le_of_noncyclic (h154 : Node154) (h155 : Node155) (h158 : Nod
     Sec15FA.thompson_eq_of_node155 h155 h15 hF hout' hEQ hQW hQ
   have hWN : torusNormalizer E ≤ lieNormalizer p E := torusNormalizer_le_lieNormalizer hp E
   obtain ⟨D, hDB, hDE, hDcard, hDcen⟩ := exists_nonregular_plane h154 hMod hAt h15 hF hout
-  have hBel : IsElementaryAbelian p ↥B := Sec159.isElementaryAbelian_of_le hEel hBE
+  have hBel : IsElementaryAbelian p ↥B := AlphaTheory.isElementaryAbelian_of_le_alpha hEel hBE
   have hsq : p ^ 2 ∣ Nat.card ↥B := sq_dvd_card_of_noncyclic hp hBel hB
   obtain ⟨K, hKcard, -, hKB⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp (H := ⊥) (L := B)
     (n := 2) (by rw [Subgroup.card_bot]; exact one_dvd _) hsq bot_le

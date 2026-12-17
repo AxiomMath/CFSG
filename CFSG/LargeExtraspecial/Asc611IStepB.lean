@@ -65,10 +65,6 @@ theorem smul_invN {k : SUid frob m} (hke : k * e = e * k)
     (hkN : ∀ x, invN e (k • x) = invN e x) (z : Fin m → K) : k • invN e z = invN e z := by
   rw [← invN_smul_of_comm hke, hkN]
 
-theorem eq_of_add_eq_zero_vec {x z : Fin m → K} (h : x + z = 0) : x = z := by
-  have := congrArg (· + z) h
-  simpa [add_assoc, vec_add_self] using this
-
 theorem smul_eq_of_perp {k : SUid frob m} (hkN : ∀ x, invN e (k • x) = invN e x)
     {z : Fin m → K} (hz : ∀ b, invN e b = 0 → herm frob z b = 0) : k • z = z := by
   refine eq_of_add_eq_zero_vec (eq_zero_of_herm frob fun b => ?_)
@@ -78,7 +74,7 @@ theorem smul_eq_of_perp {k : SUid frob m} (hkN : ∀ x, invN e (k • x) = invN 
   have h2 : invN e (k⁻¹ • b + b) = 0 := by
     have := hkN (k⁻¹ • b)
     rw [smul_inv_smul] at this
-    rw [invN_add, ← this, vec_add_self]
+    rw [invN_add, ← this, Fischer.Classification.O2Mod.vadd_self]
   rw [herm_add_left, h1, ← herm_add_right, hz _ h2]
 
 section Steps
@@ -98,7 +94,7 @@ theorem smul_add_perp {q y : Fin m → K} (F : Frame2 e q y) {v : Fin m → K} (
     herm_shift_perp he S.normal S.noTransv hk hke h1 h2 (hkN a') h3 hb
   have h0 := hperp a F.iso haN hNa
   have hNav : invN e (a + v) = invN e a := by rw [invN_add, hv, add_zero]
-  rcases herm_self_eq_zero_or_one' (a + v) with h | h
+  rcases Fischer.Classification.Unitary.herm_self_eq_zero_or_one (a + v) with h | h
   · have h1 := hperp (a + v) h (isoN_add_ker he haN hv) (by rwa [hNav])
     have : k • v + v = (k • (a + v) + (a + v)) + (k • a + a) := by
       rw [smul_add]

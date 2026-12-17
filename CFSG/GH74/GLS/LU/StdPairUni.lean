@@ -32,7 +32,7 @@ theorem center_pow_three_su (hK : Nat.card K = (p ^ f) ^ 2) (k : Su K p f 3)
 theorem isLongRootSU2_of_involution (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
     {z : Su K p f 3} (hz : z * z = 1) (hz1 : z ≠ 1) :
     IsLongRootSU2 K p f (by omega : 2 ≤ 3) (longRootGroupSU K p f (suMat z)) z := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hI : suMat z * suMat z = 1 := by rw [← suMat_mul, hz, suMat_one]
   have hdim : finrank K (eigSpace (suMat z) (-1)) = 2 :=
     finrank_eigSpace_neg_one_eq_two_of_det h2 hI (det_suMat z)
@@ -56,7 +56,7 @@ theorem commutator_mem_longRootGroupSU (hp : p ≠ 2) {z : Su K p f 3} (hz : z *
     (hx : x ∈ Subgroup.centralizer ({z} : Set (Su K p f 3)))
     (hy : y ∈ Subgroup.centralizer ({z} : Set (Su K p f 3))) :
     ⁅x, y⁆ ∈ longRootGroupSU K p f (suMat z) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hcent : ∀ g ∈ Subgroup.centralizer ({z} : Set (Su K p f 3)),
       suToSL (unitaryInvolution K p f) 3 g ∈
         Subgroup.centralizer ({suToSL (unitaryInvolution K p f) 3 z} : Set SL(3, K)) := by
@@ -92,7 +92,7 @@ theorem eq_map_longRootGroupSU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {F
     {U : Subgroup X} (hU : U ≤ α.range) (eU : SL(2, F) ≃* U)
     (haU : ∀ u ∈ U, u * α z = α z * u) :
     U = (longRootGroupSU K p f (suMat z)).map α := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hI : suMat z * suMat z = 1 := by rw [← suMat_mul, hz, suMat_one]
   have hdim : finrank K (eigSpace (suMat z) (-1)) = 2 :=
     finrank_eigSpace_neg_one_eq_two_of_det h2 hI (det_suMat z)
@@ -141,7 +141,7 @@ theorem unitaryBlockStandardPair_of_central_involutions (hK : Nat.card K = (p ^ 
     (hb2 : orderOf b = 2) (haU : ∀ u ∈ U, u * a = a * u) (hbV : ∀ v ∈ V, v * b = b * v)
     (hab : a ≠ b) (hcomm : a * b = b * a) :
     UnitaryBlockStandardPair K p f α.range U V ∧ ∃ x ∈ U, x * b ≠ b * x := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have ha1 : a * a = 1 := by rw [← sq, ← ha2]; exact pow_orderOf_eq_one a
   have hb1 : b * b = 1 := by rw [← sq, ← hb2]; exact pow_orderOf_eq_one b
   obtain ⟨ta, hta2, htaa⟩ := exists_involution_lift α hker (center_pow_three_su hK) (hU ha) ha1

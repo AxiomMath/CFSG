@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GH72.Sec4A
 public import CFSG.LocalAnalysis.GH72.GWTwoExtension
 public import CFSG.LocalAnalysis.GH72.RelativeZJAmbient
 public import CFSG.LocalAnalysis.GH72.Alignment
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,27 +20,21 @@ section Generic
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem mem_normalizer_of_normal {H : Subgroup G} (hH : H.Normal) (g : G) :
-    g ∈ normalizer (H : Set G) := by
-  rw [normalizer_eq_top_iff.mpr hH]
-  exact mem_top g
-
-omit [Finite G] in
 private theorem normal_of_forall_map_cj {K : Subgroup G} (h : ∀ g : G, K.map (G4c.cj g) = K) :
     K.Normal :=
   normalizer_eq_top_iff.mp (eq_top_iff.mpr fun g _ => G4c.mem_normalizer_of_map_cj_eq (h g))
 
 theorem normal_O_of_normal {H : Subgroup G} (hH : H.Normal) : (O H).Normal :=
   normal_of_forall_map_cj fun g => by
-    rw [G4c.map_cj_O, G4c.map_cj_eq_of_mem_normalizer (mem_normalizer_of_normal hH g)]
+    rw [G4c.map_cj_O, G4c.map_cj_eq_of_mem_normalizer (normalizer_of_normal hH g)]
 
 theorem normal_O2_of_normal {H : Subgroup G} (hH : H.Normal) : (O2 H).Normal :=
   normal_of_forall_map_cj fun g => by
-    rw [G4c.map_cj_O2, G4c.map_cj_eq_of_mem_normalizer (mem_normalizer_of_normal hH g)]
+    rw [G4c.map_cj_O2, G4c.map_cj_eq_of_mem_normalizer (normalizer_of_normal hH g)]
 
 theorem O_eq_bot_of_normal (hO : CFSG.oddCore G = ⊥) {H : Subgroup G} (hH : H.Normal) :
     O H = ⊥ := by
-  have h := CFSG.ABGLocalTools.le_oddCore_of_normal (normal_O_of_normal hH) (G4c.odd_card_O H)
+  have h := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (normal_O_of_normal hH) (card_O_odd H)
   rwa [hO, le_bot_iff] at h
 
 omit [Finite G] in
@@ -101,7 +97,7 @@ theorem le_or_eq_bot_of_normal (hO : CFSG.oddCore G = ⊥) {P H K : Subgroup G} 
         rw [← hk2]
         exact (hsc.orderOf_eq h).symm
       exact hex _ hmem hord (hK.conj_mem _ k.2 h)
-    have h := CFSG.ABGLocalTools.le_oddCore_of_normal hK hodd
+    have h := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hK hodd
     rwa [hO, le_bot_iff] at h
 
 theorem exists_isL2OrA7_of_isSylowOf
@@ -137,7 +133,7 @@ theorem exists_isL2OrA7_of_isSylowOf
       rw [relIndex, subgroupOf, comap_map_eq_self_of_injective H.subtype_injective, hidx,
         pow_one]
     have hle := G4c.O2_le_of_relIndex (map_subtype_le N)
-      (CFSG.ABGLocalTools.le_normalizer_map_subtype H N) hrel
+      (le_normalizer_map_subtype' H N) hrel
     rw [hKH] at hle
     have htop : (⊤ : Subgroup H) ≤ N := by
       rw [← map_le_map_iff_of_injective H.subtype_injective, ← MonoidHom.range_eq_map,
@@ -148,13 +144,13 @@ theorem exists_isL2OrA7_of_isSylowOf
   obtain ⟨hodd, hF⟩ :=
     gw_commutator_form hOH h2H (hasDihedralSylowTwo_of_isSylowOf hPH hP)
   have := hH
-  have hFH : (⁅H, H⁆ : Subgroup G) ≤ H := G4c.commutator_le_of_le le_rfl le_rfl
+  have hFH : (⁅H, H⁆ : Subgroup G) ≤ H := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hPF : P ≤ ⁅H, H⁆ := by
     have h1 : P.subgroupOf H ≤ commutator H :=
       CFSG.pSubgroup_le_of_not_dvd_index Nat.prime_two inferInstance hodd.not_two_dvd_nat
         hPH.isPGroup.comap_subtype
     have h2 := map_mono (f := H.subtype) h1
-    rwa [map_subgroupOf_eq_of_le hPH.le, G4c.map_subtype_commutator] at h2
+    rwa [map_subgroupOf_eq_of_le hPH.le, Subgroup.map_subtype_commutator] at h2
   by_cases hFeq : (⁅H, H⁆ : Subgroup G) = H
   swap
   · exact red _ (lt_of_le_of_ne hFH hFeq) inferInstance (hPH.of_le hPF hFH)
@@ -172,12 +168,12 @@ theorem isIsolatedIn_sup_zpowers (S : Sylow 2 G) {P Q L : Subgroup G} (hinf : P 
     (hSL : (S : Subgroup G) ⊓ L ≤ P) (hL : L.Normal) {s : G} (hsQ : s ∈ Q)
     (hQS : Q ≤ S) (hs2 : orderOf s = 2) : IsIsolatedIn (L ⊔ zpowers s) s := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨mem_sup_right (mem_zpowers s), hs2, fun g hg hcomm => ?_⟩
+  refine ⟨Subgroup.mem_sup_right (mem_zpowers s), hs2, fun g hg hcomm => ?_⟩
   have hnorm : zpowers s ≤ normalizer (L : Set G) := by
     rw [normalizer_eq_top_iff.mpr hL]
     exact le_top
   obtain ⟨l, hl, n, hn, rfl⟩ :=
-    (CFSG.CGT.Foote81L6.mem_sup_iff_of_le_normalizer hnorm).mp hg
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hnorm).mp hg
   obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hn
   have hred : l * s ^ m * s * (l * s ^ m)⁻¹ = l * s * l⁻¹ := by group
   rw [hred] at hcomm ⊢
@@ -203,8 +199,8 @@ theorem isIsolatedIn_sup_zpowers (S : Sylow 2 G) {P Q L : Subgroup G} (hinf : P 
   obtain ⟨c, hc⟩ := exists_map_conj_le_sylow S hR
   have hcS : ∀ x ∈ zpowers k ⊔ zpowers s, c * x * c⁻¹ ∈ (S : Subgroup G) :=
     fun x hx => hc ⟨x, hx, rfl⟩
-  have hck : c * k * c⁻¹ ∈ (S : Subgroup G) := hcS k (mem_sup_left (mem_zpowers k))
-  have hcs : c * s * c⁻¹ ∈ (S : Subgroup G) := hcS s (mem_sup_right (mem_zpowers s))
+  have hck : c * k * c⁻¹ ∈ (S : Subgroup G) := hcS k (Subgroup.mem_sup_left (mem_zpowers k))
+  have hcs : c * s * c⁻¹ ∈ (S : Subgroup G) := hcS s (Subgroup.mem_sup_right (mem_zpowers s))
   have hsS : s ∈ (S : Subgroup G) := hQS hsQ
   have hcsQ : c * s * c⁻¹ ∈ Q :=
     (hsep s hsS _ hcs hs2 (isConj_iff.mpr ⟨c, rfl⟩)).mp hsQ
@@ -227,7 +223,7 @@ theorem mem_centralizer_of_isIsolatedIn {L : Subgroup G} (hL : L.Normal)
   set H' := L ⊔ zpowers s
   have hN : O H' ⊓ L = ⊥ := by
     have hLN : L ≤ normalizer ((O H' ⊓ L : Subgroup G) : Set G) :=
-      le_trans (le_inf ((le_sup_left : L ≤ H').trans (le_normalizer_O H')) le_normalizer)
+      le_trans (le_inf ((le_sup_left : L ≤ H').trans (G4c.le_normalizer_O H')) le_normalizer)
         inf_normalizer_le_normalizer_inf
     have hn : ((O H' ⊓ L).subgroupOf L).Normal := normal_subgroupOf_of_le_normalizer hLN
     rcases hn.eq_bot_or_eq_top with h | h
@@ -238,11 +234,11 @@ theorem mem_centralizer_of_isIsolatedIn {L : Subgroup G} (hL : L.Normal)
       exact (mem_bot).mpr (congrArg Subtype.val hx')
     · exfalso
       rw [subgroupOf_eq_top] at h
-      have hodd : Odd (Nat.card L) := G4c.odd_card_of_le (h.trans inf_le_left) (G4c.odd_card_O H')
+      have hodd : Odd (Nat.card L) := G4c.odd_card_of_le (h.trans inf_le_left) (card_O_odd H')
       exact (Nat.not_even_iff_odd.mpr hodd) heven
   rw [mem_centralizer_iff]
   intro h hh
-  have h1 : h * s * h⁻¹ * s⁻¹ ∈ O H' := hs.conj_mul_inv_mem_O (mem_sup_left hh)
+  have h1 : h * s * h⁻¹ * s⁻¹ ∈ O H' := hs.conj_mul_inv_mem_O (Subgroup.mem_sup_left hh)
   have h2 : h * s * h⁻¹ * s⁻¹ ∈ L := by
     rw [show h * s * h⁻¹ * s⁻¹ = h * (s * h⁻¹ * s⁻¹) by group]
     exact L.mul_mem hh (hL.conj_mem _ (L.inv_mem hh) s)
@@ -303,7 +299,7 @@ theorem not_isSylowOf_of_normal
     hL5.isAStarFactor le_rfl, hK5.isAStarFactor le_rfl⟩
   · exact le_bot_iff.mp (le_trans (inf_le_inf_left L hKC) hLC.le)
   · obtain ⟨a, ha, b, hb, rfl⟩ := hmem g hg
-    exact mul_mem (mem_sup_left (hPL.le ha)) (mem_sup_right (hQK.le hb))
+    exact mul_mem (Subgroup.mem_sup_left (hPL.le ha)) (Subgroup.mem_sup_right (hQK.le hb))
 
 end Generic
 
@@ -347,12 +343,12 @@ theorem not_normal_S₁_of_isKleinFour
   have h7 : IsL2OrA7 (𝔖.M₀ (𝔖.S₁ ⊔ V)) 7 :=
     isL2OrA7_of_mulEquiv (MulEquiv.ofBijective f ⟨hinj, hf⟩) hL
   have hM₀M : 𝔖.M₀ (𝔖.S₁ ⊔ V) ≤ 𝔖.M (𝔖.S₁ ⊔ V) :=
-    sup_le (G4c.commutator_le_of_le (G4c.O2_le _) (G4c.O2_le _)) (G4c.O_le _)
+    sup_le (Subgroup.commutator_le_of_le (G4c.O2_le _) (G4c.O2_le _)) (G4b.O_le_self _)
   refine 𝔖.mc.not_concl ⟨𝔖.S₁, 𝔖.M₀ (𝔖.S₁ ⊔ V), hn, hM₀n, ?_, ?_, Or.inr (Or.inr hV),
     h7.isAStarFactor (by norm_num)⟩
   · refine le_bot_iff.mp (le_trans ?_ (inf_centralizer_eq_bot_of_isL2OrA7 _ h7).le)
     refine le_inf inf_le_right fun x hx => mem_centralizer_iff.mpr fun m hm => ?_
-    have hxX : x ∈ 𝔖.X (𝔖.S₁ ⊔ V) := mem_inf.mpr ⟨mem_sup_left (mem_inf.mp hx).1, (mem_inf.mp hx).1⟩
+    have hxX : x ∈ 𝔖.X (𝔖.S₁ ⊔ V) := mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_inf.mp hx).1, (mem_inf.mp hx).1⟩
     exact (mem_centralizer_iff.mp (hM₀M hm) x hxX).symm
   · exact odd_index_of_sylow_le 𝔖.S (hd.sup_eq ▸ sup_le_sup_left hsyl.le _)
 

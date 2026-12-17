@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnKey
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -194,7 +195,7 @@ theorem eq_one_of_fix_isotropic [CharP K 3] (hG : HermGram h G) (hι : Fintype.c
     obtain ⟨α, hα⟩ := hD1 y hy
     rw [hα, act_smul, hbw, sub_self]
   have hN3 : (mx (b : GL ι K) - 1) ^ 3 = 0 := by
-    apply mat_eq_of_mulVec_eq
+    apply ext_mulVec
     intro v
     rw [Matrix.zero_mulVec]
     rw [pow_succ_mulVec, pow_succ_mulVec, pow_succ_mulVec, pow_zero, Matrix.one_mulVec,

@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S10SixC
 public import CFSG.LargeExtraspecial.S13Gen
 public import CFSG.LargeExtraspecial.S13TwoH
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g g₁ : G} {K : Subgroup S.O}
-
-theorem eq_of_add_eq_zero_zmod2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {v w : V}
-    (h : v + w = 0) : v = w := by
-  have h2 : w + w = 0 := by
-    rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-  calc v = v + w + w := by rw [add_assoc, h2, add_zero]
-    _ = w := by rw [h, zero_add]
 
 theorem exists_pt_add (H : Hyp4 S g) {h₁ h₂ : S.M}
     (h12 : S.cl ((h₂ : G) * g * S.z * ((h₂ : G) * g)⁻¹) ∈
@@ -41,8 +35,8 @@ theorem exists_pt_add (H : Hyp4 S g) {h₁ h₂ : S.M}
   have hcb : S.cl ((h₂ : G) * g * S.z * ((h₂ : G) * g)⁻¹) ∉
       (ZMod 2) ∙ S.cl ((h₁ : G) * g * S.z * ((h₁ : G) * g)⁻¹) := by
     intro h
-    rcases mem_span_cl_iff.mp h with h | h
-    · exact cl_conj_z_ne_zero S h₂Q (conj_ne_z' S h₂.2 H.conj_ne) h
+    rcases mem_span_singleton_iff.mp h with h | h
+    · exact Setting.cl_conj_z_ne_zero S h₂Q (conj_ne_z' S h₂.2 H.conj_ne) h
     · exact hne h
   obtain ⟨l, hl, hle⟩ := exists_Lbar_apply_eq_add h₁Q h₁z hc hcb
   obtain ⟨m, rfl⟩ := MonoidHom.mem_range.mp (S.Lbar_le_Mbar _ hl)

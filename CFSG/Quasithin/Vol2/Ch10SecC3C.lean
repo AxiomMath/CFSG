@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B4L3Syl
 public import CFSG.Quasithin.Background.HL3WrModel
 public import CFSG.Quasithin.Background.HSL3Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,11 +67,6 @@ theorem exists_ne_one_entry {c : ↥SL32} (hc : c ≠ 1) :
   push Not at h
   exact hc (Subtype.ext (Units.ext (Matrix.ext h)))
 
-theorem eq_one_of_ne_zero {z : ZMod 2} (hz : z ≠ 0) : z = 1 := by
-  rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) z with h | h
-  · exact absurd h hz
-  · exact h
-
 theorem eq_zero_of_fix_pair {c d D : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hcD : c * D = D)
     (hDd : D * dᵀ = D) {i j i' j' : Fin 3}
     (hij : c i j ≠ (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) i j)
@@ -79,9 +76,9 @@ theorem eq_zero_of_fix_pair {c d D : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hcD : c *
   have hN' : D * (d - 1)ᵀ = 0 := by
     rw [Matrix.transpose_sub, Matrix.transpose_one, Matrix.mul_sub, hDd, Matrix.mul_one, sub_self]
   have hNij : (c - 1) i j = 1 :=
-    eq_one_of_ne_zero (by rw [Matrix.sub_apply, sub_ne_zero]; exact hij)
+    zmod_two_eq_one (by rw [Matrix.sub_apply, sub_ne_zero]; exact hij)
   have hNij' : (d - 1) i' j' = 1 :=
-    eq_one_of_ne_zero (by rw [Matrix.sub_apply, sub_ne_zero]; exact hij')
+    zmod_two_eq_one (by rw [Matrix.sub_apply, sub_ne_zero]; exact hij')
   have hrow : ∀ k, k ≠ j' → D j k = 0 := by
     intro k hk
     have h := congrFun (congrFun hN i) k

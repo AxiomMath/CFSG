@@ -7,21 +7,14 @@ public import CFSG.LocalAnalysis.StandardType.GGTPNThmUTableCl
 public import CFSG.LocalAnalysis.StandardType.GGTPNThmULabel
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 public import CFSG.LocalAnalysis.StandardType.GGMultTableCl
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem cgen_not_dvd_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 :=
-  fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
-
-private theorem cgen_not_dvd_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 4 := by
-  intro h
-  have hle : p ≤ 4 := Nat.le_of_dvd (by norm_num) h
-  have hge : 2 ≤ p := hp.two_le
-  interval_cases p <;> norm_num at *
 
 private theorem cgen_dvd_sq_sub_one {p n : ℕ} (h : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1) :
     p ∣ 2 ^ (2 * n) - 1 := by
@@ -134,7 +127,7 @@ theorem cgen_genericCl_of_ggLabelIso {a b : LargeEvenLabel} {p : ℕ}
     obtain ⟨rfl, rfl, -⟩ := LargeEvenLabel.mk.injEq .. |>.mp h1
     obtain ⟨rfl, rfl, hn2⟩ := LargeEvenLabel.mk.injEq .. |>.mp h2
     subst hn2
-    exact ⟨hp, hp2, hdvd, by simp, by rintro ⟨-, hd, -⟩; exact cgen_not_dvd_four hp hp2 hd,
+    exact ⟨hp, hp2, hdvd, by simp, by rintro ⟨-, hd, -⟩; exact SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2 hd,
       by rintro ⟨hA, -⟩; simp at hA⟩
   · obtain ⟨h1, h2⟩ := hD3A3
     dsimp only at h1 h2
@@ -149,7 +142,7 @@ theorem cgen_genericCl_of_ggLabelIso {a b : LargeEvenLabel} {p : ℕ}
     obtain ⟨rfl, rfl, hn2⟩ := LargeEvenLabel.mk.injEq .. |>.mp h2
     subst hn2
     exact ⟨hp, hp2, hdvd, by simp, by rintro ⟨hA, -⟩; simp at hA,
-      by rintro ⟨-, hd, -⟩; exact cgen_not_dvd_four hp hp2 hd⟩
+      by rintro ⟨-, hd, -⟩; exact SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2 hd⟩
   · obtain ⟨h1, h2⟩ := hD2A1
     have hdiv := hfix h1 h2
     dsimp only at h1 h2
@@ -164,7 +157,7 @@ theorem cgen_genericCl_of_ggLabelIso {a b : LargeEvenLabel} {p : ℕ}
     obtain ⟨rfl, rfl, hn2⟩ := LargeEvenLabel.mk.injEq .. |>.mp h2
     subst hn2
     exact ⟨hp, hp2, Or.inl (cgen_dvd_sq_sub_one hdvd), by simp,
-      by rintro ⟨-, hd, -⟩; exact cgen_not_dvd_two hp hp2 hd,
+      by rintro ⟨-, hd, -⟩; exact not_dvd_two hp hp2 hd,
       by rintro ⟨hA, -⟩; simp at hA⟩
 
 theorem ggClGenRK_of_regime

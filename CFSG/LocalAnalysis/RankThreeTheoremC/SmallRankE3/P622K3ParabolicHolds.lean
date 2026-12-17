@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3Aux
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614KCRMain
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123c
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -83,7 +84,7 @@ theorem kFactParabolicSectionThree_holds : KFactParabolicSectionThree := by
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := mem_map.mp hx
     exact hHK₀ hy
-  · exact isSimpleSection_map_injective K.subtype K.subtype_injective hsec
+  · exact RankFourTheoremC.PEmpty.L6LeavesNS.s622IsSimpleSection_map K.subtype K.subtype_injective hsec
   · exact ⟨zK, hzH, rfl⟩
   · intro hzmem
     obtain ⟨y, hy, hyz⟩ := mem_map.mp hzmem

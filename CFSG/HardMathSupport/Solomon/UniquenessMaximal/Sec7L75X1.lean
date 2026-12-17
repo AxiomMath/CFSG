@@ -13,7 +13,7 @@ open scoped commutatorElement
 theorem eq_of_normal_perfect_of_quasisimple {Q : Type*} [Group Q] {I M : Subgroup Q}
     (hI : CFSG.Open.IsQuasisimple ↥I) (hMI : M ≤ I) (hn : (M.subgroupOf I).Normal)
     (hperf : ⁅M, M⁆ = M) (hM1 : M ≠ ⊥) : M = I := by
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hI
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hI
       (M.subgroupOf I) with hc | htop
   · exfalso
     refine hM1 ?_
@@ -26,19 +26,14 @@ theorem eq_of_normal_perfect_of_quasisimple {Q : Type*} [Group Q] {I M : Subgrou
     group
   · exact le_antisymm hMI (Subgroup.subgroupOf_eq_top.1 htop)
 
-private theorem isSubnormal_of_le_normalizer {Q : Type*} [Group Q] {C M : Subgroup Q}
-    (hMC : M ≤ C) (hn : C ≤ Subgroup.normalizer (M : Set Q)) : IsSubnormal M C :=
-  IsSubnormal.step hMC ((Subgroup.normal_subgroupOf_iff_le_normalizer hMC).2 hn)
-    (IsSubnormal.refl C)
-
 private theorem barX_mono_aux {Q : Type*} [Group Q] {C S T : Subgroup Q} (h : S ≤ T) :
     barX 3 C S ≤ barX 3 C T :=
   Subgroup.map_mono fun _ hx => (Subgroup.mem_subgroupOf).2 (h ((Subgroup.mem_subgroupOf).1 hx))
 
 private theorem isSubnormal_barX_top {Q : Type*} [Group Q] {C M : Subgroup Q}
     (hsn : IsSubnormal M C) : IsSubnormal (barX 3 C M) ⊤ := by
-  have h := isSubnormal_map' (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C))
-    (isSubnormal_comap' C.subtype hsn)
+  have h := IsSubnormal.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C))
+    (IsSubnormal.comap C.subtype hsn)
   have htop : (C.subgroupOf C).map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C)) = ⊤ := by
     rw [Subgroup.subgroupOf_self, Subgroup.map_top, MonoidHom.range_eq_top]
     exact QuotientGroup.mk'_surjective _
@@ -61,7 +56,7 @@ private theorem isQuasisimple_of_isLThreeFour {X : Type*} [Group X] (h : IsLThre
       rw [h, Subgroup.mem_bot] at hmem
       exact hab (commutatorElement_eq_one_iff_mul_comm.1 hmem)
     · exact h
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e
+  exact Open.IsQuasisimple.of_mulEquiv e
     (CFSG.ComponentClassification.Quasisimple.simple_of_perfect _)
 
 theorem glaPComponent_of_normal_generated {Q : Type*} [Group Q] [Finite Q] {C M : Subgroup Q}
@@ -70,10 +65,10 @@ theorem glaPComponent_of_normal_generated {Q : Type*} [Group Q] [Finite Q] {C M 
     (hL : IsLThreeFour (↥M ⧸ GLAPPrimeCore 3 ↥M)) : GLAPComponent 3 C M := by
   have hsn : IsSubnormal M C := isSubnormal_of_le_normalizer hMC hn
   refine ⟨hMC, hsn, ⟨le_top, isSubnormal_barX_top hsn, ?_⟩, ?_⟩
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (quotEquivBarX Nat.prime_three hMC hsn).symm (isQuasisimple_of_isLThreeFour hL)
   · intro J hJ hJsn heq
-    have hJM : IsSubnormal J M := isSubnormal_of_le_of_le hJsn hJ.le hMC
+    have hJM : IsSubnormal J M := Quasithin.A3.subnormal_of_le_of_le hJsn hJ.le hMC
     obtain ⟨M', hJM', hM'M, hM'ne, hM'n, -⟩ := isSubnormal_exists_normal hJM hJ.ne
     have hle : barX 3 C M ≤ barX 3 C M' := by
       have h2 : barX 3 C J = barX 3 C M := heq

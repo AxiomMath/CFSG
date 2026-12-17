@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.L5U5.Models
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -81,12 +83,9 @@ theorem mem_isoGL_J2m {a : GL (Fin 2) F} :
 theorem isoGL_J2m_eq_detOne : isoGL (J2m F) = detOne F 2 :=
   Subgroup.ext fun _ => mem_isoGL_J2m
 
-theorem blk4_transpose (X Y : Matrix (Fin 2) (Fin 2) F) : (blk4 X Y)ᵀ = blk4 Xᵀ Yᵀ :=
-  diagBlock_transpose X Y
-
 theorem diagGL_mem_isoGL_iff (a b : GL (Fin 2) F) :
     diagGL a b ∈ isoGL (blk4 (J2m F) (J2m F)) ↔ a ∈ isoGL (J2m F) ∧ b ∈ isoGL (J2m F) := by
-  rw [mem_isoGL, mem_isoGL, mem_isoGL, coe_diagGL, blk4_transpose, blk4_mul, blk4_mul]
+  rw [mem_isoGL, mem_isoGL, mem_isoGL, coe_diagGL, ClassicalInvolution.Q3.TA3.TwinFr.blk4_transpose, blk4_mul, blk4_mul]
   constructor
   · intro h
     exact blk4_inj h
@@ -355,13 +354,6 @@ theorem card_H2_sp : Nat.card ↥(ModelData.sp F).H2 = Nat.card F * (Nat.card F 
   rw [H2_sp_eq_U2]
   exact card_U2_sp
 
-theorem odd_card_of_two_ne_zero (h2 : (2 : F) ≠ 0) : Odd (Nat.card F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
-  have h := FiniteField.even_card_iff_char_two (F := F)
-  rw [← Nat.card_eq_fintype_card] at h
-  exact Nat.odd_iff.2 (by have := h.not.1 hchar; omega)
-
 theorem odd_index_sp (h2 : (2 : F) ≠ 0) :
     ∃ m : ℕ, Odd m ∧ Nat.card ↥(ModelData.sp F).K4 =
       2 * Nat.card ↥(Subgroup.centralizer ({(ModelData.sp F).yK} :
@@ -400,7 +392,7 @@ theorem exists_rho_sp (h2 : (2 : F) ≠ 0) :
       ((SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 2) F →* GL (Fin 2) F).comp
         (quatHom h)) g ∈ (ModelData.sp F).H2 := by
   obtain ⟨a, b, h⟩ :=
-    (odd_field_two_dimensional_quaternion_matrices (ringChar_ne_two_of_two_ne_zero h2)).1
+    (odd_field_two_dimensional_quaternion_matrices (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)).1
   refine ⟨a, b, h, fun g => ?_⟩
   refine ((ModelData.sp F).mem_H2 _).2 ⟨?_, (quatHom h g).2⟩
   rw [mem_U2_sp]
@@ -413,7 +405,7 @@ theorem exists_rho_sp' (h2 : (2 : F) ≠ 0) :
   refine ⟨(SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 2) F →* GL (Fin 2) F).comp
     (quatHom h), hρ, ?_, ?_⟩
   · exact SpecialLinearGroup.toGL_injective.comp
-      (quatHom_injective (ringChar_ne_two_of_two_ne_zero h2) h)
+      (quatHom_injective (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2) h)
   · apply Units.ext
     change ((quatHom h (QuaternionGroup.a 2) : Matrix (Fin 2) (Fin 2) F)) = _
     rw [quatHom_a_two h]

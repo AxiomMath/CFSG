@@ -2,6 +2,8 @@ module
 
 import CFSG.Quasithin.Background.A4V
 public import CFSG.Quasithin.MS93.S34DAsm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -41,20 +43,20 @@ theorem le_center_of_le_sup (h : PUHyp M T L) (hmin : PUMin M T L)
   set T₁ := T ⊓ Subgroup.centralizer (W : Set G) with hT₁
   have hT₁T : T₁ ≤ T := inf_le_left
   have hDU : Dq M L ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    (inf_le_left.trans (pCoreOf_le' M)).trans (le_normalizer_Uq h.le_normalizer)
+    (inf_le_left.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).trans (le_normalizer_Uq h.le_normalizer)
   have hUQ : Uq M T L ≤ Xq M := h.Uq_le_Xq
   have hgood : (L ⊔ T₁) ⊓ pCoreOf 2 M ≤ T₁ := by
     rintro x ⟨hxLT, hxQ⟩
     refine ⟨h.pCore_le hxQ, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
     obtain ⟨ℓ, hℓ, t, ht, rfl⟩ :=
-      S34D.exists_mul_of_mem_sup (hT₁T.trans (h.le.trans h.le_normalizer)) hxLT
-    obtain ⟨u, hu, d, hd, rfl⟩ := S34D.exists_mul_of_mem_sup hDU (hW hw)
-    have hxM : ℓ * t ∈ M := pCoreOf_le' M hxQ
+      SBd8.mem_sup_of_le_normalizer (hT₁T.trans (h.le.trans h.le_normalizer)) hxLT
+    obtain ⟨u, hu, d, hd, rfl⟩ := SBd8.mem_sup_of_le_normalizer hDU (hW hw)
+    have hxM : ℓ * t ∈ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hxQ
     have htw : u * d * t = t * (u * d) :=
       Subgroup.mem_centralizer_iff.mp ht.2 (u * d) hw
     have hdℓ : d * ℓ = ℓ * d := Subgroup.mem_centralizer_iff.mp hd.2 ℓ hℓ |>.symm
     have huZ : u ∈ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-      A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ (hUQ hu))
+      A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hUQ hu))
     have hux : u * (ℓ * t) = ℓ * t * u := (Subgroup.mem_centralizer_iff.mp huZ _ hxQ).symm
     have hud : u * d = d * u := (Subgroup.mem_centralizer_iff.mp huZ _ hd.1).symm
     have e1 : ⁅u * d, ℓ * t⁆ = ⁅u, ℓ⁆ := by

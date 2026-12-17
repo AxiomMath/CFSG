@@ -30,26 +30,6 @@ theorem exists_proj_eq_pow_eq_one_sp [Finite K] (hr : 1 ≤ r) {p : ℕ} (hp : p
           omega
       _ = 1 := by rw [hsq, one_pow]
 
-private theorem center_eq_bot_of_simple_perfect {T : Type*} [Group T] (hs : IsSimpleGroup T)
-    (hperf : Group.IsPerfect T) : Subgroup.center T = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    have hcomm : commutator T = ⊥ := by
-      rw [commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro g _
-      rw [Subgroup.mem_centralizer_iff]
-      intro k _
-      have : k ∈ Subgroup.center T := h ▸ Subgroup.mem_top k
-      exact (Subgroup.mem_center_iff.mp this g).symm
-    have htop : (⊤ : Subgroup T) = ⊥ := by rw [← hcomm]; exact hperf.commutator_eq_top.symm
-    obtain ⟨a, b, hab⟩ := exists_pair_ne T
-    have ha : a ∈ (⊥ : Subgroup T) := htop ▸ Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup T) := htop ▸ Subgroup.mem_top b
-    rw [Subgroup.mem_bot] at ha hb
-    exact hab (ha.trans hb.symm)
-
 theorem perfectInLayer_projSp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = ℓ ^ f) (hr : 2 ≤ r) (hne : ¬(r = 2 ∧ ℓ ^ f = 2)) (hp : p.Prime)
     (hp2 : p ≠ 2) (hpℓ : p ≠ ℓ) (β : MulAut (StatedProj (StatedSp r K))) (hβ : β ^ p = 1) :
@@ -79,7 +59,7 @@ theorem perfectInLayer_projSp {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
         simp only [MulAut.conj_apply, MulAut.one_apply] at h1
         calc g * t ^ p = t ^ p * g * (t ^ p)⁻¹ * t ^ p := by rw [h1]
           _ = t ^ p * g := by group
-      rw [center_eq_bot_of_simple_perfect hsimple hperf, Subgroup.mem_bot] at hc
+      rw [center_eq_bot_of_simple_perfect' hsimple hperf, Subgroup.mem_bot] at hc
       exact hc
     obtain ⟨x, hx, hxp⟩ := exists_proj_eq_pow_eq_one_sp (by omega) hp hp2 ht
     rw [← hx]

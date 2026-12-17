@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.SL2CharTwoFixedVector
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,21 +28,16 @@ theorem exists_eq_smul_of_mulVec_eq_self (x : Matrix.SpecialLinearGroup (Fin 2) 
   · rw [Matrix.sub_mulVec, hxe, Matrix.one_mulVec, sub_self]
   · rw [Matrix.sub_mulVec, hxv, Matrix.one_mulVec, sub_self]
 
-private theorem inv_mulVec_mulVec (x : Matrix.SpecialLinearGroup (Fin 2) K) (v : Fin 2 → K) :
-    (↑x⁻¹ : Matrix (Fin 2) (Fin 2) K) *ᵥ ((x : Matrix (Fin 2) (Fin 2) K) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
 theorem ne_zero_of_mulVec_eq_smul {x : Matrix.SpecialLinearGroup (Fin 2) K} {e : Fin 2 → K}
     (he : e ≠ 0) {c : K} (hx : (x : Matrix (Fin 2) (Fin 2) K) *ᵥ e = c • e) : c ≠ 0 := by
   rintro rfl
   rw [zero_smul] at hx
-  exact he (by rw [← inv_mulVec_mulVec x e, hx, Matrix.mulVec_zero])
+  exact he (by rw [← sl_mulVec_inv x e, hx, Matrix.mulVec_zero])
 
 theorem inv_mulVec_eq_inv_smul_of_mulVec_eq_smul {x : Matrix.SpecialLinearGroup (Fin 2) K}
     {e : Fin 2 → K} {c : K} (hc : c ≠ 0) (hx : (x : Matrix (Fin 2) (Fin 2) K) *ᵥ e = c • e) :
     (↑x⁻¹ : Matrix (Fin 2) (Fin 2) K) *ᵥ e = c⁻¹ • e := by
-  have h := inv_mulVec_mulVec x e
+  have h := sl_mulVec_inv x e
   rw [hx, Matrix.mulVec_smul] at h
   exact (eq_inv_smul_iff₀ hc).mpr h
 

@@ -29,7 +29,7 @@ theorem s16h_hyp154_of_component_two_e3
       CFSG.Open.pRank q (lBar V₀ V h.hyp151.isElemAbelian L) ≤ 1)
     (hs2 : s15 D.M V₀ V h.hyp151.isElemAbelian L = 2) : Hyp154 D V₀ V L := by
   have hV := h.hyp151.isElemAbelian
-  obtain ⟨hb, hc⟩ := s16h_H5_rows hJP (s15_Infra_vtil_sq_eq_one V₀ V hV)
+  obtain ⟨hb, hc⟩ := s16h_H5_rows hJP (s15_LP_vtil_sq_eq_one V₀ V hV)
     ht ht2 ht1 htr hW hcomp hthin
   have hBB2 : ∀ q ∈ D.sig,
       s16h_BlockBound (Mbar D.M V₀ V hV) (barSub V₀ V hV L) q 2 := fun q hq =>

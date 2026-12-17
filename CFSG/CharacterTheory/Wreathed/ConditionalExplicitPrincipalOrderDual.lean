@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Basic.Complex.BigOperators
 
 public section
 
@@ -50,28 +52,6 @@ section Dual
 
 variable {T : Type*} [Group T] [Finite T] (hcomm : ∀ a b : T, a * b = b * a)
 include hcomm
-
-theorem exists_hom_units_apply_ne_one {g : T} (hg : g ≠ 1) : ∃ θ : T →* ℂˣ, θ g ≠ 1 := by
-  let _ : CommGroup T := { (inferInstance : Group T) with mul_comm := hcomm }
-  obtain ⟨ψ, hψ⟩ := (AddChar.exists_apply_ne_zero (α := Additive T)
-    (a := Additive.ofMul g)).mpr (by simpa using hg)
-  refine ⟨(ψ.toMonoidHom).toHomUnits, ?_⟩
-  intro h
-  apply hψ
-  have h1 := congrArg Units.val h
-  exact h1
-
-omit hcomm in
-theorem units_eq_one_or_neg_one_of_sq {u : ℂˣ} (hu : u ^ 2 = 1) : u = 1 ∨ u = -1 := by
-  have h : ((u : ℂ) - 1) * ((u : ℂ) + 1) = 0 := by
-    have h1 := congrArg Units.val hu
-    rw [Units.val_pow_eq_pow_val, Units.val_one] at h1
-    linear_combination h1
-  rcases mul_eq_zero.mp h with h2 | h2
-  · left
-    exact Units.ext (by rw [Units.val_one]; linear_combination h2)
-  · right
-    exact Units.ext (by rw [Units.val_neg, Units.val_one]; linear_combination h2)
 
 omit hcomm in
 theorem exists_two_pow_orderOf_mul {M : Type*} [CommMonoid M] {a b : M} {i j : ℕ}

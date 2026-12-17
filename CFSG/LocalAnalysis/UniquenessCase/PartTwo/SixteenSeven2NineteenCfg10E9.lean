@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.FixVZPowersMem
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -112,7 +113,7 @@ theorem s16c167_e9_comps (hsq : ∀ v : V, v * v = 1) (hV : Nat.card V = 16)
         have h2c : (y ^ 2) c = c := by rwa [hy] at hyc
         have h3c : y ((y ^ 2) c) = c := by
           show y (y (y c)) = c
-          exact apply_cube_c4 hy3 c
+          exact apply_three hy3 c
         rw [h2c] at h3c
         exact h3c
     rw [eq_bot_iff]

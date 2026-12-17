@@ -10,55 +10,15 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTwo
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s1614e3_card_dvd_of_free {P X : Type*} [Group P] [MulAction P X] [Finite P]
-    [Finite X] (hfree : ∀ (g : P) (x : X), g • x = x → g = 1) : Nat.card P ∣ Nat.card X := by
-  classical
-  have := Fintype.ofFinite P
-  have := Fintype.ofFinite X
-  have hstab : ∀ x : X, MulAction.stabilizer P x = ⊥ := fun x => by
-    ext g
-    simp only [MulAction.mem_stabilizer_iff, Subgroup.mem_bot]
-    exact ⟨hfree g x, fun h => by rw [h, one_smul]⟩
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbitsQuotientStabilizer P X), Nat.card_sigma]
-  refine Finset.dvd_sum fun ω _ => ?_
-  rw [hstab]
-  exact (Nat.card_congr (QuotientGroup.quotientBot (G := P)).toEquiv).symm ▸ dvd_refl _
-
-private theorem s1614e3_closure_comm_exp' {G : Type*} [Group G] {p : ℕ} (S : Set G)
-    (hcomm : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hexp : ∀ a ∈ S, a ^ p = 1) :
-    (∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a) ∧
-      ∀ a ∈ Subgroup.closure S, a ^ p = 1 := by
-  have h1 : ∀ a ∈ Subgroup.closure S, ∀ b ∈ S, a * b = b * a := by
-    intro a ha b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {b} :=
-      (Subgroup.closure_le _).mpr fun x hx y hy => by
-        rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact hcomm y hb x hx
-    exact (Subgroup.mem_centralizer_iff.mp (hle ha) b rfl).symm
-  have h2 : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := by
-    intro a ha b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {a} :=
-      (Subgroup.closure_le _).mpr fun x hx y hy => by
-        rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact h1 y ha x hx
-    exact (Subgroup.mem_centralizer_iff.mp (hle hb) a rfl)
-  refine ⟨h2, fun a ha => ?_⟩
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hexp x hx
-  | one => exact one_pow p
-  | mul x y hx hy ihx ihy =>
-    have hc : Commute x y := h2 x hx y hy
-    rw [hc.mul_pow, ihx, ihy, mul_one]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 private theorem s1614e3_zpow_eq_nat_pow {T : Type} [CommGroup T] {x : MulAut T}
     (hx : orderOf x = 7) (m : ℤ) : x ^ m = x ^ ((m % 7).toNat) := by
@@ -87,15 +47,6 @@ private theorem s1614e3_mem_sup_zpowers_eq {T : Type} [CommGroup T]
   have h1 : u * v = ℓ ^ ((m % 7).toNat) * z ^ ((n % 7).toNat) := by
     rw [← hm, ← hn, s1614e3_zpow_eq_nat_pow hℓ m, s1614e3_zpow_eq_nat_pow hz n]
   exact huv.symm.trans h1
-
-private theorem s1614e3_pow_apply_mem {T : Type} [CommGroup T] {S : Subgroup T}
-    {φ : MulAut T} (h : ∀ s ∈ S, φ s ∈ S) (n : ℕ) : ∀ s ∈ S, (φ ^ n) s ∈ S := by
-  induction n with
-  | zero => intro s hs; simpa using hs
-  | succ n ih =>
-    intro s hs
-    rw [pow_succ, MulAut.mul_apply]
-    exact ih (φ s) (h s hs)
 
 @[reducible]
 private def s1614e3_smulNonzero {T : Type} [CommGroup T] {S : Subgroup T}
@@ -180,7 +131,7 @@ theorem s1614e3_row9_fixed_rank {T : Type} [CommGroup T] [Finite T] (hT : ∀ x 
     intro p hp s hs
     obtain ⟨i, j, rfl⟩ := s1614e3_mem_sup_zpowers_eq hℓ hz hℓz hp
     rw [MulAut.mul_apply]
-    exact s1614e3_pow_apply_mem hSℓ i _ (s1614e3_pow_apply_mem hSz j s hs)
+    exact stab_pow hSℓ i _ (stab_pow hSz j s hs)
   let X : Type := {s : T // s ∈ S ∧ s ≠ 1}
   let : MulAction ↥P X := s1614e3_smulNonzero P hPstab
   have hfree : ∀ (p : ↥P) (x : X), p • x = x → p = 1 := by
@@ -205,7 +156,7 @@ theorem s1614e3_row9_fixed_rank {T : Type} [CommGroup T] [Finite T] (hT : ∀ x 
     have hSg : ∀ s ∈ S, (ℓ ^ i * z ^ j) s ∈ S := by
       intro s hs
       rw [MulAut.mul_apply]
-      exact s1614e3_pow_apply_mem hSℓ i _ (s1614e3_pow_apply_mem hSz j s hs)
+      exact stab_pow hSℓ i _ (stab_pow hSz j s hs)
     have hg7 : (ℓ ^ i * z ^ j) ^ 7 = 1 := s1614e3_mul_pow_seven hℓz hℓ7 hz7 i j
     have hmod := s1614e3_card_fixV_modEq hT hSg hg7
     have hrk_ne1 : rk ↥(S ⊓ fixV (Subgroup.zpowers (ℓ ^ i * z ^ j))) ≠ 1 := by
@@ -215,7 +166,7 @@ theorem s1614e3_row9_fixed_rank {T : Type} [CommGroup T] [Finite T] (hT : ∀ x 
     have : 1 ≤ rk ↥(S ⊓ fixV (Subgroup.zpowers (ℓ ^ i * z ^ j))) :=
       Nat.pos_iff_ne_zero.2 hrk0
     omega
-  have hdvd : Nat.card ↥P ∣ Nat.card X := s1614e3_card_dvd_of_free hfree
+  have hdvd : Nat.card ↥P ∣ Nat.card X := card_dvd_of_free hfree
   have hX : Nat.card X = 511 := by
     let e : X ≃ {s : S // (s : T) ≠ 1} :=
       { toFun := fun x => ⟨⟨x.1, x.2.1⟩, x.2.2⟩
@@ -341,7 +292,7 @@ theorem s1614e3_row9_side {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T, x
       · rw [hx]; exact hc7
     intro x hx
     rw [← hclosure] at hx
-    exact (s1614e3_closure_comm_exp' ({a, c} : Set (MulAut T)) hcomm' hexp').2 x hx
+    exact (closure_comm_exp ({a, c} : Set (MulAut T)) hcomm' hexp').2 x hx
   have hBpg : IsPGroup 7 ↥B := by
     intro g
     refine ⟨1, ?_⟩
@@ -390,38 +341,6 @@ private def s1614e3_caseCom {T : Type} [CommGroup T] (φ : MulAut T) : T →* T 
 private theorem s1614e3_caseCom_apply {T : Type} [CommGroup T] (φ : MulAut T) (t : T) :
     s1614e3_caseCom φ t = φ t * t⁻¹ := rfl
 
-private theorem s1614e3_rk_le_commV {T : Type} [CommGroup T] [Finite T]
-    (hT : ∀ t : T, t ^ 2 = 1) {W : Subgroup T} {φ : MulAut T}
-    (hinj : ∀ w ∈ W, φ w = w → w = 1) :
-    rk ↥W ≤ rk ↥(commV (Subgroup.zpowers φ)) := by
-  have hmem : ∀ w : W, s1614e3_caseCom φ (w : T) ∈ commV (Subgroup.zpowers φ) := fun w =>
-    Subgroup.subset_closure ⟨φ, Subgroup.mem_zpowers φ, (w : T), rfl⟩
-  let f : ↥W →* ↥(commV (Subgroup.zpowers φ)) :=
-    ((s1614e3_caseCom φ).comp W.subtype).codRestrict _ hmem
-  have hf : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    intro w hw
-    have h1 : s1614e3_caseCom φ (w : T) = 1 := congrArg Subtype.val hw
-    rw [s1614e3_caseCom_apply, mul_inv_eq_one] at h1
-    exact Subtype.ext (hinj w w.2 h1)
-  have hcard : Nat.card ↥W ≤ Nat.card ↥(commV (Subgroup.zpowers φ)) :=
-    Nat.card_le_card_of_injective f hf
-  rw [card_eq_two_pow hT W, card_eq_two_pow hT] at hcard
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hcard
-
-private theorem s1614e3_map_conj_map_conj {T : Type} [CommGroup T]
-    (A : Subgroup (MulAut T)) (x y : MulAut T) :
-    (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      A.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-private theorem s1614e3_map_conj_one {T : Type} [CommGroup T]
-    (A : Subgroup (MulAut T)) :
-    A.map (MulAut.conj (1 : MulAut T)).toMonoidHom = A := by
-  ext z
-  simp [Subgroup.mem_map]
-
 theorem s1614e3_row9_split {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T, x ^ 2 = 1)
     {M A : Subgroup (MulAut T)} {g : MulAut T} (h : s16n9b_case9Two M A g)
     (hrank : s16n9b_case9Rank M A 3) (hW9 : rk ↥(commSub ⊤ A) = 9) {t : MulAut T} (htM : t ∈ M)
@@ -452,24 +371,24 @@ theorem s1614e3_row9_split {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T, 
         have h2 : w ∈ commSub ⊤ A ⊓ (commSub ⊤ A).map g.toMonoidHom := ⟨hw, h1⟩
         rw [h.inf] at h2
         exact Subgroup.mem_bot.1 h2
-      have hle := s1614e3_rk_le_commV hT hinj
+      have hle := s16n9b_case9_rk_le_commV hT hinj
       omega
   have hBφ : (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj t).toMonoidHom =
       A.map (MulAut.conj g).toMonoidHom := by
-    rw [s1614e3_map_conj_map_conj]
+    rw [burnsideK312_AS_map_conj_mul]
     rcases h.conj (t * g) (M.mul_mem htM h.mem) with h1 | h1
     · exfalso
       apply h.ne
       have h2 : A.map (MulAut.conj t⁻¹).toMonoidHom = A := by
         have := congrArg (fun X : Subgroup (MulAut T) =>
           X.map (MulAut.conj t⁻¹).toMonoidHom) hA
-        simp only [s1614e3_map_conj_map_conj, inv_mul_cancel,
-          s1614e3_map_conj_one] at this
+        simp only [burnsideK312_AS_map_conj_mul, inv_mul_cancel,
+          s16h_sl24_map_conj_one] at this
         exact this.symm
       calc A.map (MulAut.conj g).toMonoidHom
           = (A.map (MulAut.conj (t * g)).toMonoidHom).map
               (MulAut.conj t⁻¹).toMonoidHom := by
-            rw [s1614e3_map_conj_map_conj, inv_mul_cancel_left]
+            rw [burnsideK312_AS_map_conj_mul, inv_mul_cancel_left]
         _ = A.map (MulAut.conj t⁻¹).toMonoidHom := by rw [h1]
         _ = A := h2
     · exact h1
@@ -478,9 +397,9 @@ theorem s1614e3_row9_split {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T, 
   have hW't : ((commSub ⊤ A).map g.toMonoidHom).map t.toMonoidHom =
       (commSub ⊤ A).map g.toMonoidHom := by
     rw [← hgB, ← s15_Infra_commSub_top_map_conj _ t, hBφ]
-  have hstW : t ∈ stabSub (commSub ⊤ A) := s16n9b_case9_mem_stabSub_of_map_eq hWt
+  have hstW : t ∈ stabSub (commSub ⊤ A) := s16e_twoO_mem_stabSub hWt
   have hstW' : t ∈ stabSub ((commSub ⊤ A).map g.toMonoidHom) :=
-    s16n9b_case9_mem_stabSub_of_map_eq hW't
+    s16e_twoO_mem_stabSub hW't
   have hWinv : ∀ x ∈ Subgroup.zpowers t, ∀ w ∈ commSub ⊤ A, x w ∈ commSub ⊤ A :=
     fun x hx w hw => (mem_stabSub.1 ((Subgroup.zpowers_le).2 hstW hx) w).2 hw
   have hW'inv : ∀ x ∈ Subgroup.zpowers t, ∀ w ∈ (commSub ⊤ A).map g.toMonoidHom,
@@ -503,9 +422,9 @@ theorem s1614e3_row9_split {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T, 
           (MulAut.conj g⁻¹).toMonoidHom := by
       rw [ht']
       simp only [mul_assoc]
-      rw [← s1614e3_map_conj_map_conj A (t * g) g⁻¹,
-        ← s1614e3_map_conj_map_conj A g t]
-    rw [e1, hBφ, s1614e3_map_conj_map_conj, inv_mul_cancel, s1614e3_map_conj_one]
+      rw [← burnsideK312_AS_map_conj_mul A (t * g) g⁻¹,
+        ← burnsideK312_AS_map_conj_mul A g t]
+    rw [e1, hBφ, burnsideK312_AS_map_conj_mul, inv_mul_cancel, s16h_sl24_map_conj_one]
   have ht'W : ∀ w ∈ commSub ⊤ A, t ((MulEquiv.toMonoidHom g) w) =
       (MulEquiv.toMonoidHom g) (t' w) := by
     intro w _
@@ -526,7 +445,7 @@ theorem s1614e3_row9_split {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T, 
     group
   have hcommSub_eq : commSub ((commSub ⊤ A).map g.toMonoidHom) (Subgroup.zpowers t) =
       (commSub (commSub ⊤ A) (Subgroup.zpowers t')).map g.toMonoidHom := by
-    have := s15_Core_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers t') g
+    have := s15_Kbar_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers t') g
     rwa [hzp] at this
   have hrk_commSub : rk ↥(commSub ((commSub ⊤ A).map g.toMonoidHom)
         (Subgroup.zpowers t)) =
@@ -622,25 +541,6 @@ theorem s1614e3_row9_split {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T, 
         exact hle.trans hrk_commV
       omega
 
-private theorem s1614e3_commute_of_commutator_eq_bot {T : Type} [CommGroup T]
-    {A B : Subgroup (MulAut T)} (h : ⁅A, B⁆ = ⊥) {a b : MulAut T}
-    (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a := by
-  have h2 : a ∈ Subgroup.centralizer (B : Set (MulAut T)) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h) ha
-  exact (Subgroup.mem_centralizer_iff.mp h2 b hb).symm
-
-private theorem s1614e3_map_conj_mem_self {T : Type} [CommGroup T]
-    {X : Subgroup (MulAut T)} {a : MulAut T} (ha : a ∈ X) :
-    X.map (MulAut.conj a).toMonoidHom = X := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact X.mul_mem (X.mul_mem ha hy) (X.inv_mem ha)
-  · intro hx
-    refine Subgroup.mem_map.2 ⟨a⁻¹ * x * a, X.mul_mem (X.mul_mem (X.inv_mem ha) hx) ha, ?_⟩
-    change a * (a⁻¹ * x * a) * a⁻¹ = x
-    group
-
 private theorem s1614e3_map_conj_eq_of_comm {T : Type} [CommGroup T]
     {X : Subgroup (MulAut T)} {z : MulAut T} (h : ∀ x ∈ X, z * x = x * z) :
     X.map (MulAut.conj z).toMonoidHom = X := by
@@ -665,7 +565,7 @@ private theorem s1614e3_stab_commSub {T : Type} [CommGroup T]
     ∀ s ∈ commSub ⊤ X, a s ∈ commSub ⊤ X := by
   have hstab : (commSub ⊤ X).map a.toMonoidHom = commSub ⊤ X := by
     rw [← s15_Infra_commSub_top_map_conj X a, hmap]
-  have hmem : a ∈ stabSub (commSub ⊤ X) := s16n9b_case9_mem_stabSub_of_map_eq hstab
+  have hmem : a ∈ stabSub (commSub ⊤ X) := s16e_twoO_mem_stabSub hstab
   intro s hs
   exact (mem_stabSub.1 hmem s).2 hs
 
@@ -739,16 +639,16 @@ theorem s1614e3_row9_witness {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T
     rw [hL, hR] at h2
     exact h2
   have hstabW : ∀ s ∈ commSub ⊤ A, a₀ s ∈ commSub ⊤ A :=
-    s1614e3_stab_commSub (s1614e3_map_conj_mem_self ha₀A)
+    s1614e3_stab_commSub (s16n9b_map_conj_of_mem ha₀A)
   have hstabW'c : ∀ s ∈ commSub ⊤ (A.map (MulAut.conj g).toMonoidHom), c s ∈
       commSub ⊤ (A.map (MulAut.conj g).toMonoidHom) :=
-    s1614e3_stab_commSub (s1614e3_map_conj_mem_self hcAg)
+    s1614e3_stab_commSub (s16n9b_map_conj_of_mem hcAg)
   have hstabW'z : ∀ s ∈ commSub ⊤ (A.map (MulAut.conj g).toMonoidHom), z s ∈
       commSub ⊤ (A.map (MulAut.conj g).toMonoidHom) :=
     s1614e3_stab_commSub (s1614e3_map_conj_eq_of_comm (fun x hx => hzg z hzZ x hx))
   have hℓz : a₀ * z = z * a₀ := (hZcomm z hzZ a₀ ha₀A).symm
   have hcℓ : c * a₀ = a₀ * c :=
-    (s1614e3_commute_of_commutator_eq_bot h.comm ha₀A hcAg).symm
+    (w16f_comm_of_commutator_eq_bot h.comm ha₀A hcAg).symm
   have hcz : c * z = z * c := by
     have hzgZ : g⁻¹ * z * g ∈ Z := by
       have hh := hZnorm g⁻¹ (M.inv_mem h.mem)
@@ -780,7 +680,7 @@ theorem s1614e3_row9_witness {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T
     have haicent : ∀ y ∈ A, a₀ ^ i * y = y * a₀ ^ i := by
       intro y hy
       have h1 : Commute (c ^ m) y :=
-        (s1614e3_commute_of_commutator_eq_bot h.comm hy hcmAg).symm
+        (w16f_comm_of_commutator_eq_bot h.comm hy hcmAg).symm
       have h2 : Commute (z ^ j) y := hZcomm (z ^ j) hzjZ y hy
       have haeq : a₀ ^ i = c ^ m * (z ^ j)⁻¹ := by rw [hm]; group
       rw [haeq]
@@ -800,7 +700,7 @@ theorem s1614e3_row9_witness {T : Type} [CommGroup T] [Finite T] (hT : ∀ x : T
     have hcicent : ∀ y ∈ A.map (MulAut.conj g).toMonoidHom, c ^ i * y = y * c ^ i := by
       intro y hy
       have h1 : Commute (a₀ ^ m) y :=
-        s1614e3_commute_of_commutator_eq_bot h.comm hamA hy
+        w16f_comm_of_commutator_eq_bot h.comm hamA hy
       have h2 : Commute (z ^ j) y := hzg (z ^ j) hzjZ y hy
       have hceq : c ^ i = a₀ ^ m * (z ^ j)⁻¹ := by rw [hm]; group
       rw [hceq]

@@ -17,14 +17,14 @@ theorem y7c_K₂_comm_J (_c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
     (hne : K₂ ≠ K) : ∀ x ∈ K₂, ∀ j ∈ J, x * j = j * x := by
   have hJK' : J ≤ K := by simpa [hKt] using hJK
   intro x hx j hj
-  exact y7c_comm_of_components hK₂ hK hne x hx j (hJK' hj)
+  exact RankThree.GF2n.Stroth80.comm_of_ne_component hK₂ hK hne x hx j (hJK' hj)
 
 theorem y7c_M6_le_K (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent K)
     (hJK : J ≤ K ⊔ conjSub t K) (hKt : conjSub t K = K) (hK₂ : CFSG.IsComponent K₂)
     (hne : K₂ ≠ K) (hall : ∀ g : Γ, conjSub g K = K ∨ conjSub g K = K₂) : M6 ≤ K := by
   have hJK' : J ≤ K := by simpa [hKt] using hJK
   have hcomm : ∀ x ∈ K₂, ∀ k ∈ K, x * k = k * x :=
-    y7c_comm_of_components hK₂ hK hne
+    RankThree.GF2n.Stroth80.comm_of_ne_component hK₂ hK hne
   have hN_le : Subgroup.normalClosure (J : Set Γ) ≤ K ⊔ K₂ := by
     unfold Subgroup.normalClosure
     refine (Subgroup.closure_le (K := K ⊔ K₂)).mpr ?_

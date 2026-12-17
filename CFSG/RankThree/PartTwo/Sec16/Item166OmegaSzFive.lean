@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item134Residual
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.Quasithin.Background.PRankCommuteMod
 public import CFSG.RankThree.PartTwo.Sec16.Item166Res2ProofTheta
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -81,7 +82,7 @@ theorem exists_mem_thetaComponentsIn_of_suzukiModel
     intro h
     have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
     norm_num at h32
-  have hker := CFSG.RankThree.PartTwo.Sec13.ker_facts_of_injective f
+  have hker := ker_facts_of_injective f
     (CFSG.perfectResidual ↥K₀).subtype (CFSG.perfectResidual ↥K₀).subtype_injective
     (CFSG.pCore 2 ↥K₀) (fun y hy => by
       have hy' : (QuotientGroup.mk' (CFSG.pCore 2 ↥K₀)
@@ -107,7 +108,7 @@ theorem exists_mem_thetaComponentsIn_of_suzukiModel
   let eFinal : (↥K ⧸ aschbacherSolvableCore 3 ↥K) ≃* Q := eQuot.symm.trans eQ
   have hKSz : CFSG.Blueprint.SuzukiModel
       (↥K ⧸ aschbacherSolvableCore 3 ↥K) 2 m :=
-    suzukiModel_of_mulEquiv eFinal hSz
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv eFinal hSz
   have hKperf : Group.IsPerfect ↥K := by
     rw [hK]
     have hAperf : Group.IsPerfect ↥(CFSG.perfectResidual ↥K₀) :=
@@ -210,7 +211,7 @@ theorem false_of_orderOf_five_mem_sectionCentralizer (h : Sec17Std G A c L Y₀)
         rw [QuotientGroup.eq_iff_div_mem]
         have hmem : e * (y : G) * e⁻¹ * (y : G)⁻¹ ∈ Q := he.2 (y : G) y.2
         have hdiv : (y * ⟨e, heY⟩) / (⟨e, heY⟩ * y) ∈ CFSG.pCore 2 ↥Y₀ := by
-          rw [Step163Alt.mem_pCore_two_iff]
+          rw [Quasithin.szN4_mem_pCore_iff]
           have hcoe : (((y * ⟨e, heY⟩) / (⟨e, heY⟩ * y) : ↥Y₀) : G)
               = (e * (y : G) * e⁻¹ * (y : G)⁻¹)⁻¹ := by
             simp only [Subgroup.coe_div, Subgroup.coe_mul]
@@ -225,7 +226,7 @@ theorem false_of_orderOf_five_mem_sectionCentralizer (h : Sec17Std G A c L Y₀)
         exact Subgroup.mem_bot.mp hcen
       have h2 : (⟨e, heY⟩ : ↥Y₀) ∈ CFSG.pCore 2 ↥Y₀ :=
         (QuotientGroup.eq_one_iff (⟨e, heY⟩ : ↥Y₀)).mp h1
-      exact (Step163Alt.mem_pCore_two_iff ⟨e, heY⟩).mp h2
+      exact (Quasithin.szN4_mem_pCore_iff ⟨e, heY⟩).mp h2
     have hord : orderOf (⟨e, heY⟩ : ↥Y₀) = 5 := by
       rw [← Subgroup.orderOf_coe (⟨e, heY⟩ : ↥Y₀)]
       exact he5

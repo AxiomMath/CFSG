@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuLayer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuPf3A
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuPf3C
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuSetting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -93,8 +94,8 @@ theorem transY_of_witness (hT4 : Thm4RTwinBelow 3 n) {Y : Type} [Group Y] [Finit
     rw [(Q3CL.Thompson.inf_W_of_mem_D hΩ hW' ρa.hR ρa.hK ρa.hRK).1]; exact hwa
   have hvR : v ∈ ρb.R ⊓ W' := by
     rw [(Q3CL.Thompson.inf_W_of_mem_D hΩ hW' ρb.hR ρb.hK ρb.hRK).1]; exact hvb
-  have hw4 : orderOf w = 4 := orderOf_four_of_sq hw2 hza.sq hza.ne_one
-  have hv4 : orderOf v = 4 := orderOf_four_of_sq hv2 hza.sq hza.ne_one
+  have hw4 : orderOf w = 4 := l515S_orderOf_eq_four hw2 hza.sq hza.ne_one
+  have hv4 : orderOf v = 4 := l515S_orderOf_eq_four hv2 hza.sq hza.ne_one
   obtain ⟨ψ, hψ⟩ := perm_four_twin hP hW' hnc hab hac hbc cab cac hwR hvR hw4 hv4
   subst huv
   have huW : w * v ∈ W' := W'.mul_mem hwa.2 hvb.2

@@ -45,13 +45,6 @@ private theorem gu2a_isTotIso_sup {A B : Submodule F (Fin 6 → F)} (hA : IsTotI
   simp only [herm_add_left, herm_add_right, hA a₁ ha₁ b₁ hb₁, hAB a₁ ha₁ b₂ hb₂,
     hBA a₂ ha₂ b₁ hb₁, hB a₂ ha₂ b₂ hb₂, add_zero]
 
-private theorem gu2a_isTotIso_span {v : Fin 6 → F} (hv : herm σ v v = 0) :
-    IsTotIso σ (Submodule.span F {v}) := by
-  intro a ha b hb
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp ha
-  obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.mp hb
-  simp [herm_smul_left, herm_smul_right, hv]
-
 private theorem gu2a_exists_between (X : Submodule F (Fin 6 → F)) (m : ℕ) :
     ∀ S : Submodule F (Fin 6 → F), S ≤ X → finrank F ↥S + m ≤ finrank F ↥X →
       ∃ H : Submodule F (Fin 6 → F), S ≤ H ∧ H ≤ X ∧ finrank F ↥H = finrank F ↥S + m := by
@@ -65,7 +58,7 @@ private theorem gu2a_exists_between (X : Submodule F (Fin 6 → F)) (m : ℕ) :
       refine lt_of_le_of_ne hSX fun h => ?_
       rw [h] at hdim
       omega
-    obtain ⟨v, hvX, hvS⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, hvX, hvS⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hS' : S ⊔ Submodule.span F {v} ≤ X :=
       sup_le hSX (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hvX))
     have hfin := gu2a_finrank_sup_span hvS
@@ -148,7 +141,7 @@ theorem exists_adjacent_closer (hσ : IsUnitaryInvolution σ) {x y : Submodule F
     exact le_sup_left
   have hz_tot : IsTotIso σ z := by
     rw [hzdef]
-    exact gu2a_isTotIso_sup hHti (gu2a_isTotIso_span hy₀sq) hAB hBA
+    exact gu2a_isTotIso_sup hHti (lemmaB_isTotIso_span hy₀sq) hAB hBA
   have hz_fin : finrank F ↥z = 3 := by
     have h1 := gu2a_finrank_sup_span hy₀notH
     rw [hzdef]

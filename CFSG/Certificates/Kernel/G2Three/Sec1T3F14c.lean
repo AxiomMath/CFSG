@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3F11
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3F13
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3CSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Set.Defs
 
 public section
 
@@ -16,16 +19,13 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] {elt : ℕ → Γ} {P C V Q : ℕ}
 
-theorem f14c_bIf_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem f14c_recOr_iff (f : ℕ → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) false (fun t ih => bIf(f t, true, ih)) n = true ↔
       ∃ t < n, f t = true
   | 0 => by simp
   | n + 1 => by
     simp only
-    rw [f14c_bIf_eq]
+    rw [KS.ON.bIfE]
     split_ifs with hf
     · exact ⟨fun _ => ⟨n, by omega, hf⟩, fun _ => rfl⟩
     · rw [f14c_recOr_iff f n]
@@ -84,18 +84,18 @@ theorem f14c_upS_mset (X Zm : ℕ) {gs : List ℕ} (hgs : ∀ g ∈ gs, g < 128)
       nIf(bAnd(hasB X i, List.rec (motive := fun _ => Bool) true
           (fun g _ ih => bAnd(hasB Zm (commE P C V i g), ih)) gs),
         Nat.lor acc (Nat.shiftLeft 1 i), acc)) 128 := by
-    simp only [upS, strictN_eq]
+    simp only [upS, KS.Ord.strictN_eqO]
   rw [e, mset_recMaskId]
   ext x
   constructor
   · rintro ⟨i, hi, hc, rfl⟩
-    rw [bAnd_eq, Bool.and_eq_true, listRecAnd_iff] at hc
+    rw [C690.gcBA, Bool.and_eq_true, listRecAnd_iff] at hc
     refine ⟨⟨i, hi, hc.1, rfl⟩, fun g hg => ?_⟩
     rw [← commE_elt hR hi (hgs g hg), mem_mset_iff hR.inj (i := commE P C V i g) (atR_lt _ _)]
     exact hc.2 g hg
   · rintro ⟨⟨i, hi, hb, rfl⟩, hc⟩
     refine ⟨i, hi, ?_, rfl⟩
-    rw [bAnd_eq, Bool.and_eq_true, listRecAnd_iff]
+    rw [C690.gcBA, Bool.and_eq_true, listRecAnd_iff]
     refine ⟨hb, fun g hg => ?_⟩
     have := hc g hg
     rw [← commE_elt hR hi (hgs g hg),
@@ -128,7 +128,7 @@ theorem f14c_cycK_of_isCyclic [Finite Γ] {X : ℕ} {T : Subgroup Γ} (hX : mset
   unfold cycK
   rw [strictB_eq, strictB_eq, f14c_recOr_iff]
   refine ⟨i, hi, ?_⟩
-  rw [bAnd_eq, hb, Bool.true_and, not'_eq, Bool.not_eq_true', Bool.eq_false_iff]
+  rw [C690.gcBA, hb, Bool.true_and, not'_eq, Bool.not_eq_true', Bool.eq_false_iff]
   intro hp
   have hp' := congrArg elt (Nat.eq_of_beq_eq_true hp)
   rw [powE_elt hR hi, hR.one, he] at hp'
@@ -155,7 +155,7 @@ theorem f14c_isCyclic_of_cycK [Finite Γ] {X : ℕ} {T : Subgroup Γ} (hX : mset
   unfold cycK at hc
   rw [strictB_eq, strictB_eq, f14c_recOr_iff] at hc
   obtain ⟨i, hi, hc⟩ := hc
-  rw [bAnd_eq, Bool.and_eq_true, not'_eq, Bool.not_eq_true', Bool.eq_false_iff] at hc
+  rw [C690.gcBA, Bool.and_eq_true, not'_eq, Bool.not_eq_true', Bool.eq_false_iff] at hc
   obtain ⟨hb, hp⟩ := hc
   have hxT : elt i ∈ T := by
     rw [← SetLike.mem_coe, ← hX]
@@ -210,7 +210,7 @@ theorem f14c_z4K_spec {u v Jm : ℕ} (h : z4K P u v Jm = true) :
       Nat.rec (motive := fun _ => Nat) 0
         (fun c acc => Nat.lor acc (Nat.shiftLeft 1 (z4I P u v c))) 16 = Jm ∧ pop Jm = 16 := by
   unfold z4K at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨fun c hc d hd => ?_, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
   have := allBelow_spec h1 (by decide) (16 * c + d) (by omega)
@@ -254,13 +254,13 @@ theorem f14c_z4K_sound (hR : RealT elt P C V Q) {u v Jm : ℕ} (hu : u < 128) (h
     · rintro ⟨a, rfl⟩
       refine ⟨z4I P u v (f14c_z4Code a), hlt _, ?_, rfl⟩
       rw [hasB_eq]
-      refine (recLor_bit (fun k => Nat.shiftLeft 1 (z4I P u v k)) _ 16).2
+      refine (orRec_bit (fun k => Nat.shiftLeft 1 (z4I P u v k)) _ 16).2
         ⟨f14c_z4Code a, f14c_z4Code_lt a, ?_⟩
       change (1 <<< z4I P u v (f14c_z4Code a)).testBit _ = true
       rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
     · rintro ⟨k, -, hk, rfl⟩
       rw [hasB_eq] at hk
-      obtain ⟨t, ht, hb⟩ := (recLor_bit (fun k => Nat.shiftLeft 1 (z4I P u v k)) _ 16).1 hk
+      obtain ⟨t, ht, hb⟩ := (orRec_bit (fun k => Nat.shiftLeft 1 (z4I P u v k)) _ 16).1 hk
       change (1 <<< z4I P u v t).testBit k = true at hb
       rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq] at hb
       obtain ⟨a, ha⟩ := f14c_z4Code_surj ⟨t, ht⟩
@@ -390,11 +390,6 @@ theorem f14c_closure_invols (A : Set Γ) :
       exact one_mem _
     · exact subset_closure ⟨hy, h1, by rw [← pow_two]; exact h2⟩
 
-omit [Group Γ] in
-theorem f14c_setOf_two (u v : Γ) : {x | x ∈ [u, v]} = ({u, v} : Set Γ) := by
-  ext x
-  simp
-
 theorem f14c_isMaximalIn_iff [Finite Γ] {fr : Frame Γ} (hS2 : IsPGroup 2 fr.S)
     (hS64 : Nat.card fr.S = 64) (M : Subgroup Γ) :
     IsMaximalIn fr.S M ↔ M ≤ fr.S ∧ Nat.card M = 32 := by
@@ -451,7 +446,7 @@ theorem fact14_3_of_twin [Finite Γ] {fr : Frame Γ} {L RG OR N R : ℕ}
       Multiplicative (ZMod 4) × Multiplicative (ZMod 4)) ∧
     cen fr.B = omega1 (thompsonSubgroup fr.B) ∧
     ∀ y ∈ thompsonSubgroup fr.B, fr.h₀ * y * fr.h₀⁻¹ = y⁻¹ := by
-  obtain ⟨e1, e2, e3, e4, e5⟩ := f11_e1 hg
+  obtain ⟨e1, e2, e3, e4, e5⟩ := f14ab_gens hg
   have hinj := hR.inj
   have hSSs : fr.S ≤ fr.Sσ := by
     change closure ({fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀} : Set Γ) ≤
@@ -504,7 +499,7 @@ theorem fact14_3_of_twin [Finite Γ] {fr : Frame Γ} {L RG OR N R : ℕ}
   have cl2 : ∀ {u v : ℕ}, closure {x | ∃ g ∈ [u, v], elt g = x} = closure {elt u, elt v} := by
     intro u v
     rw [f13_setOf_eq_map, List.map_cons, List.map_cons, List.map_nil, f14c_setOf_two]
-  simp only [f14cK, bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [f14cK, C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
   set S := closK C [1, 2, 3, 4, 5] R with hSdef
   set Zm := closK C [atR Q 2] R with hZmdef
   set Bm := cenE P C S (mulE P 2 4) with hBmdef
@@ -611,7 +606,7 @@ theorem fact14_3_of_twin [Finite Γ] {fr : Frame Γ} {L RG OR N R : ℕ}
     have hpop : Nat.beq (pop (entL L k)) 32 = true := by
       rw [Nat.beq_eq, ← hcM, entL_eq, ← f11_card hR hkM]
     have := allBelow_spec hall32 (by omega) k hk
-    rw [f14c_bIf_eq, ite_eq_left (by rw [hsub, hpop, hcyc]; rfl)] at this
+    rw [KS.ON.bIfE, ite_eq_left (by rw [hsub, hpop, hcyc]; rfl)] at this
     apply SetLike.coe_injective
     rw [← hB, ← Nat.eq_of_beq_eq_true this, entL_eq, hkM]
   · apply SetLike.coe_injective

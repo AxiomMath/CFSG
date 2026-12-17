@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
 
 public section
 
@@ -27,7 +29,7 @@ theorem X₂_le_normalizer_A₂ (h : d.Hyp) : d.X₂ ≤ normalizer (d.A₂ : Se
   (h.S_le_NHA₂ (X₂_le_S' hx)).1
 
 theorem X₂_inf_A₂ (h : d.Hyp) : d.X₂ ⊓ d.A₂ = ⊥ := by
-  have e := card_sup_mul_card_inf_of_le_normalizer d.A₂ d.X₂ (h.X₂_le_normalizer_A₂)
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.A₂ d.X₂ (h.X₂_le_normalizer_A₂)
   rw [← d.S_eq_sup, d.card_S, d.card_A₂, card_X₂ (d := d)] at e
   have h1 : Nat.card (d.A₂ ⊓ d.X₂ : Subgroup G) = 1 := by omega
   rw [inf_comm]
@@ -77,11 +79,11 @@ theorem card_D₃_inf_D₂ (h : d.Hyp) : Nat.card (d.D₃ ⊓ d.D₂ : Subgroup 
   set T : Subgroup G := d.D₃ ⊓ d.D₂ with hT
   have hX : d.X₂ ≤ normalizer (T : Set G) := fun x hx =>
     h.D₃_le_normalizer_D₃_inf_D₂ (h.A₁_le_D₃ (X₂_le_A₁ hx))
-  have e := card_sup_mul_card_inf_of_le_normalizer T d.X₂ hX
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer T d.X₂ hX
   have hsup : T ⊔ d.X₂ = d.D₃ := by
     refine le_antisymm (sup_le inf_le_left (X₂_le_A₁.trans h.A₁_le_D₃)) fun x hx => ?_
     obtain ⟨x₂, hx₂, u, hu, rfl⟩ := h.exists_eq_mul_of_mem_D₃' hx
-    exact mul_mem (mem_sup_right hx₂) (mem_sup_left hu)
+    exact mul_mem (Subgroup.mem_sup_right hx₂) (Subgroup.mem_sup_left hu)
   have hinf : T ⊓ d.X₂ = ⊥ := by
     rw [eq_bot_iff, ← h.X₂_inf_D₂]
     exact fun x hx => Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2,
@@ -153,12 +155,12 @@ theorem S'_inf_Y (h : d.Hyp) : ⁅d.S, d.S⁆ ⊓ d.Y = d.F := by
     exact le_sup_right
 
 theorem card_S'Y (h : d.Hyp) : Nat.card (⁅d.S, d.S⁆ ⊔ d.Y : Subgroup G) = 2 ^ 10 := by
-  have e := card_sup_mul_card_inf_of_le_normalizer ⁅d.S, d.S⁆ d.Y h.Y_le_normalizer_commutator_S
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer ⁅d.S, d.S⁆ d.Y h.Y_le_normalizer_commutator_S
   rw [h.S'_inf_Y, card_commutator_S, h.card_Y', d.card_F] at e
   omega
 
 theorem card_SY (h : d.Hyp) : Nat.card (d.S ⊔ d.Y : Subgroup G) = 2 ^ 14 := by
-  have e := card_sup_mul_card_inf_of_le_normalizer d.Y d.S h.S_le_normalizer_Y
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.Y d.S h.S_le_normalizer_Y
   rw [inf_comm, h.S_inf_Y, sup_comm, h.card_Y', d.card_S, d.card_F] at e
   omega
 
@@ -220,7 +222,7 @@ theorem V₃_inf_SY_le (h : d.Hyp) : d.V₃ ⊓ (d.S ⊔ d.Y) ≤ ⁅d.S, d.S⁆
   obtain ⟨s, hs, y, hy, rfl⟩ : x ∈ (d.S : Set G) * (d.Y : Set G) := by
     rw [← hset]
     exact hxSY
-  exact mul_mem (mem_sup_left (h.mem_commutator_S_of_mul_mem_V₃ hs hy hxV)) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left (h.mem_commutator_S_of_mul_mem_V₃ hs hy hxV)) (Subgroup.mem_sup_right hy)
 
 theorem card_V₃_le (h : d.Hyp) : Nat.card d.V₃ ≤ 2 ^ 12 := by
   set P : Subgroup G := d.S ⊔ d.Y with hP
@@ -251,7 +253,7 @@ theorem D₁_inf_Y (h : d.Hyp) : d.D₁ ⊓ d.Y = d.V₂ := by
   refine le_antisymm (fun x hx => ?_) (le_inf h.V₂_le_D₁ h.V₂_le_Y)
   obtain ⟨hxD, hxY⟩ := Subgroup.mem_inf.1 hx
   have h1 : x ∈ d.D₁ ⊓ ((normalizer (d.S : Set G) ⊓ d.H) ⊔ d.Y) :=
-    Subgroup.mem_inf.2 ⟨hxD, mem_sup_right hxY⟩
+    Subgroup.mem_inf.2 ⟨hxD, Subgroup.mem_sup_right hxY⟩
   rw [h.sec4_11_4.1] at h1
   have hset := coe_mul_of_left_le_normalizer_right d.A₁ d.V₂ h.A₁_le_normalizer_V₂
   obtain ⟨a, ha, v, hv, rfl⟩ : x ∈ (d.A₁ : Set G) * (d.V₂ : Set G) := by
@@ -293,7 +295,7 @@ theorem card_D₃_inf_D₂_sup_Y (h : d.Hyp) :
     Nat.card (d.D₃ ⊓ d.D₂ ⊔ d.Y : Subgroup G) = 2 ^ 12 := by
   have hT : d.D₃ ⊓ d.D₂ ≤ normalizer (d.Y : Set G) := fun e he =>
     mem_normalizer_of_forall_comm fun y hy => (D₂_comm_Y' (Subgroup.mem_inf.1 he).2 hy).symm
-  have e := card_sup_mul_card_inf_of_le_normalizer d.Y (d.D₃ ⊓ d.D₂) hT
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.Y (d.D₃ ⊓ d.D₂) hT
   have hinf : d.Y ⊓ (d.D₃ ⊓ d.D₂) = d.V₂ := by
     refine le_antisymm (fun x hx => ?_) (le_inf h.V₂_le_Y (le_inf h.V₂_le_D₃
       (fun v hv => h.Y_le_D₂ (h.V₂_le_Y hv))))
@@ -333,7 +335,7 @@ theorem S₃_eq_S_sup_V₃ (h : d.Hyp)
     (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m⁻¹ * v⁻¹ ∈ d.W) : d.S₃ = d.S ⊔ d.V₃ := by
   have hN : d.S ≤ normalizer (d.V₃ : Set G) := fun g hg =>
     mem_normalizer_fintype fun x hx => h.conj_mem_V₃ (h.S_le_S₃ hg) hx
-  have e := card_sup_mul_card_inf_of_le_normalizer d.V₃ d.S hN
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.V₃ d.S hN
   rw [inf_comm, h.S_inf_V₃, sup_comm, card_commutator_S, h.card_V₃ hK, d.card_S] at e
   refine (Subgroup.eq_of_le_of_card_ge (sup_le h.S_le_S₃ V₃_le_S₃) ?_).symm
   rw [h.card_S₃]

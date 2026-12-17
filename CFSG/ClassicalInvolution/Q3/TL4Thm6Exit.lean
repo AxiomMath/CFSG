@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTools
 public import CFSG.ClassicalInvolution.Q3.TL4InductDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,19 +37,10 @@ theorem thm6Exit_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : FStarQuot X �
   · rw [hidx] at hi
     exact Or.inr ⟨⟨e.symm.trans e'⟩, hi⟩
 
-theorem center_eq_bot_of_simple {K : Type} [Group K] [IsSimpleGroup K]
-    (hnab : ∃ a b : K, a * b ≠ b * a) : Subgroup.center K = ⊥ := by
-  rcases (Subgroup.center K).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center K := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 noncomputable def fstarQuotEquiv {Y : Type} [Group Y] [IsSimpleGroup ↥(genFittingFStar Y)]
     (hnab : ∃ a b : ↥(genFittingFStar Y), a * b ≠ b * a) :
     FStarQuot Y ≃* ↥(genFittingFStar Y) :=
-  (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hnab)).trans
+  (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_nonabelian hnab)).trans
     QuotientGroup.quotientBot
 
 theorem lieModel_fstarQuot {Y : Type} [Group Y] [IsSimpleGroup ↥(genFittingFStar Y)]
@@ -71,7 +63,7 @@ theorem thm6Exit_of_fstarQuot {Y : Type} [Group Y] [Finite Y] (hQ : TightFStarQu
     exact hab (by simpa using congrArg (MulEquiv.subgroupCongr hF) h)
   obtain ⟨e₁⟩ := TA3.nonempty_fstarBar_equiv Y
   let e : FStarQuot (Y ⧸ TA3.fstarCenter Y) ≃* FStarQuot Y :=
-    ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hnab)).trans
+    ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_nonabelian hnab)).trans
       QuotientGroup.quotientBot).trans ((MulEquiv.subgroupCongr hF).trans e₁)
   refine thm6Exit_of_mulEquiv e ?_ h
   rw [hF]

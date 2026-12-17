@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Sporadic.ONVec.CertForm
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.Sporadic.ON.Native CFSG.ONSchreier.Native CFSG.Sporadic.Th.Native
 open CertificateChecks.KernelSpor
 
 variable (sigAll : ∀ s < 1023, sigS s = true) (ssortAll : ∀ s < 1023, ssortS s = true)
-
-theorem band {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
 
 theorem bl_eq : BL = CFSG.ONSchreier.Data.baseList := rfl
 
@@ -64,7 +61,7 @@ theorem hST : ((transpose 154 (sigRows (vorbit (digitsW CFSG.ONSchreier.Data.roo
   · have h := lensK
     simp only [bAnd_iff] at h
     exact Nat.eq_of_beq_eq_true h.2.2.2.2.2.2
-  · rw [getElem!_map' (by rw [rowsV_size]; exact hj), rowsV_get hj,
+  · rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [rowsV_size]; exact hj), rowsV_get hj,
       Nat.eq_of_beq_eq_true (allN_spec sigLK j hj)]
     rfl
 
@@ -99,14 +96,14 @@ theorem sig_ok : sigOK (sigsOf (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits)
   have h : sigOK (Array.ofFn (n := 245520) fun i => wOfK (key ONS.K i.val))
       (posOf (indexOf (Array.ofFn (n := 245520) fun i => wOfK (key ONS.K i.val))) nPts) = true := by
     unfold sigOK posOf
-    refine band (beq_iff_eq.mpr Array.size_ofFn) ?_
+    refine Bool.and_intro (beq_iff_eq.mpr Array.size_ofFn) ?_
     unfold CFSG.Sporadic.Th.Native.allIn
     rw [Nat.all_eq_finRange_all, List.all_eq_true]
     intro ⟨k, hk⟩ _
     have hk' : k < 245520 := Nat.lt_of_lt_of_le hk (Nat.sub_le _ _)
     have hi : 0 + k < 245520 := by omega
     have hidx := index_sound rfl hc hs (0 + k) hi (nPts ())
-    refine band ?_ (beq_iff_eq.mpr hidx)
+    refine Bool.and_intro ?_ (beq_iff_eq.mpr hidx)
     rw [getElem!_ofFn' hi]
     exact canon_sound (hc _ hi)
   rw [← sigs_eq sigAll] at h

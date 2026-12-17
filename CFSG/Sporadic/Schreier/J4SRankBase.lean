@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SRankCheckBase
 public import CFSG.Sporadic.Schreier.J4SThreeBase
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
@@ -15,6 +14,7 @@ public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.Schreier.J4SThreeDataInputs
 public meta import CFSG.Sporadic.Schreier.J4SKCentBase
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.Data.Array
 
 @[expose] public noncomputable section
 
@@ -37,7 +37,7 @@ theorem rowsMatrix_sub_one_row (X : Array ℕ) (r : Fin 112) :
 
 theorem three_le_rank_of_card {M : Matrix (Fin 112) (Fin 112) (ZMod 2)}
     (h : 8 ≤ Nat.card (Submodule.span (ZMod 2) (Set.range M))) : 3 ≤ M.rank := by
-  rw [Matrix.rank_eq_finrank_span_row]
+  rw [← Matrix.finrank_span_range_row]
   set R := Submodule.span (ZMod 2) (Set.range M)
   show 3 ≤ Module.finrank (ZMod 2) R
   have key : 2 ^ Module.finrank (ZMod 2) R = Nat.card R :=
@@ -58,7 +58,7 @@ theorem three_le_rank_of_rows3 {X : Array ℕ} (h : rows3OK X = true) :
   set b := X[1]! ^^^ 2
   set c := X[2]! ^^^ 4
   have hrow : ∀ (r : Fin 112), (rowsMatrix 112 X - 1) r = toVecD 112 (X[r.val]! ^^^ 2 ^ r.val) :=
-    fun r => by rw [rowsMatrix_sub_one_row, ← getElem!_eq_getD']
+    fun r => by rw [rowsMatrix_sub_one_row, ← KS.SporSch.J4B.get!_eq]
   have h0 : (rowsMatrix 112 X - 1) 0 = toVecD 112 a := hrow 0
   have h1 : (rowsMatrix 112 X - 1) 1 = toVecD 112 b := hrow 1
   have h2 : (rowsMatrix 112 X - 1) 2 = toVecD 112 c := hrow 2

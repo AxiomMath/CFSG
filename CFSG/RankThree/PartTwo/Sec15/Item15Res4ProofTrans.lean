@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 public import CFSG.RankThree.PartTwo.Sec14.Item14J2
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -22,27 +23,6 @@ namespace Proof15Res4
 open Proof152ResW
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
-
-omit [Finite G] in
-theorem isThreeCentralIn_of_isZCentral {L : Subgroup G} {d : G} (h : IsZCentral L d) :
-    ∃ hd : d ∈ L, ∃ S : Sylow 3 ↥L, (⟨d, hd⟩ : ↥L) ∈ (S : Subgroup ↥L) ∧
-      (S : Subgroup ↥L) ≤ Subgroup.centralizer {(⟨d, hd⟩ : ↥L)} := by
-  obtain ⟨S, ⟨S', rfl⟩, hZ⟩ := h
-  have hd : d ∈ (Subgroup.center ↥((S' : Subgroup ↥L).map L.subtype)).map
-      ((S' : Subgroup ↥L).map L.subtype).subtype := hZ ▸ Subgroup.mem_zpowers d
-  obtain ⟨z, hz, rfl⟩ := hd
-  obtain ⟨s, hs, hsz⟩ := z.2
-  have hdL : ((z : G)) ∈ L := hsz ▸ s.2
-  refine ⟨hdL, S', ?_, ?_⟩
-  · have : s = ⟨(z : G), hdL⟩ := Subtype.ext hsz
-    exact this ▸ hs
-  · intro t ht
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have htS : (t : G) ∈ (S' : Subgroup ↥L).map L.subtype := ⟨t, ht, rfl⟩
-    have hc := Subgroup.mem_center_iff.mp hz ⟨t, htS⟩
-    apply Subtype.ext
-    have := congrArg Subtype.val hc
-    simpa using this
 
 theorem exists_conj_of_case2 (hA : Late.IsE27 A) {c' d : G} (hc'A : c' ∈ A) (hc'1 : c' ≠ 1)
     (hdA : d ∈ A) (hd1 : d ≠ 1) (hdc : d ∉ Subgroup.zpowers c')
@@ -78,7 +58,7 @@ theorem exists_conj_of_case2 (hA : Late.IsE27 A) {c' d : G} (hc'A : c' ∈ A) (h
     intro w₁ h₁ w₂ h₂ y hy
     have hc := congrArg Subtype.val (hab.1.is_comm.comm ⟨_, hρ w₁ h₁⟩ ⟨_, hρ w₂ h₂⟩)
     have hcy := congrArg (fun σ : MulAut ↥A => ((σ ⟨y, hy⟩ : ↥A) : G)) hc
-    simpa [Sec4.normalizerMonoidHom_apply_coe] using hcy
+    simpa [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom] using hcy
   have hfin : (omegaA A).Finite := Set.toFinite _
   have hOF : orbitIn P F ⊆ omegaA A := by
     rcases hΩ with ⟨h, -⟩ | ⟨a, -, -, h, -⟩
@@ -193,7 +173,7 @@ theorem exists_conj_of_case2 (hA : Late.IsE27 A) {c' d : G} (hc'A : c' ∈ A) (h
       rw [← map_pow, show (⟨x, hPN hxP⟩ : ↥(Subgroup.normalizer (A : Set G))) ^ 3 =
         ⟨x ^ 3, pow_mem (hPN hxP) 3⟩ from Subtype.ext (by simp)] at h'
       exact h'
-    refine centralizer_singleton_le_normalizer_zpowers c' ?_
+    refine ggCentralizer_le_normalizer_zpowers c' ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc x ^ 3 * c' = x ^ 3 * c' * (x ^ 3)⁻¹ * x ^ 3 := by group
       _ = c' * x ^ 3 := by rw [hcent]
@@ -230,18 +210,18 @@ theorem exists_conj_of_case2 (hA : Late.IsE27 A) {c' d : G} (hc'A : c' ∈ A) (h
       simp
     rw [e, Subgroup.map_id, mul_one]
   intro b hb
-  rcases eq_of_mem_zpowers_of_pow_three hd3 hb with rfl | rfl | rfl
+  rcases mem_zpowers_cube hd3 hb with rfl | rfl | rfl
   · exact ⟨1, one_mem _, hF1⟩
-  · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₁D with h1 | h1 | h1
+  · rcases mem_zpowers_cube hd3 hb₁D with h1 | h1 | h1
     · exact absurd h1 hb₁1
     · exact ⟨x, hxP, h1 ▸ hb₁⟩
-    · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₂D with h2 | h2 | h2
+    · rcases mem_zpowers_cube hd3 hb₂D with h2 | h2 | h2
       · exact absurd h2 hb₂1
       · exact ⟨x * x, mul_mem hxP hxP, h2 ▸ hb₂⟩
       · exact absurd (h1.trans h2.symm) hb₁₂
-  · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₁D with h1 | h1 | h1
+  · rcases mem_zpowers_cube hd3 hb₁D with h1 | h1 | h1
     · exact absurd h1 hb₁1
-    · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₂D with h2 | h2 | h2
+    · rcases mem_zpowers_cube hd3 hb₂D with h2 | h2 | h2
       · exact absurd h2 hb₂1
       · exact absurd (h1.trans h2.symm) hb₁₂
       · exact ⟨x * x, mul_mem hxP hxP, h2 ▸ hb₂⟩
@@ -261,12 +241,12 @@ theorem step1515HJTrans_of
   have hcA := hD.mem_A
   have hc1 := hD.ne_one
   have hcL : c ∉ L := (j2_point_facts hD hJ).1
-  obtain ⟨hdL, S3, hdS, hSd⟩ := isThreeCentralIn_of_isZCentral hdZ
+  obtain ⟨hdL, S3, hdS, hSd⟩ := Proof15Res7.exists_sylow_of_isZCentral hdZ
   have hcd : c ∉ Subgroup.zpowers d := fun h => hcL (Subgroup.zpowers_le.mpr hdL h)
   have hdc : d ∉ Subgroup.zpowers c := by
     intro h
     apply hcd
-    rcases eq_of_mem_zpowers_of_pow_three (hA.1.2 c hcA) h with h1 | h1 | h1
+    rcases mem_zpowers_cube (hA.1.2 c hcA) h with h1 | h1 | h1
     · exact absurd h1 hd1
     · rw [h1]
       exact Subgroup.mem_zpowers c
@@ -292,7 +272,7 @@ theorem step1515HJTrans_of
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hD.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S3, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=

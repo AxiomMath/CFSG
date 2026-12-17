@@ -134,7 +134,7 @@ theorem sec8_hypPlane_iff (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ}
     have hkey : ⁅b, ĉ⁆ = 1 := (hperp ⁅ĉ, t⁆ hwV).mp hwQB b hb ĉ hĉQ hz
     exact hne hkey
   · intro hnsub
-    obtain ⟨d, hdC, hdQB⟩ := IsConcreteLE.not_le_iff_exists.mp hnsub
+    obtain ⟨d, hdC, hdQB⟩ := not_le_iff_exists_mem_notMem.mp hnsub
     have hdV : d ∈ Vt M (LB M Q B) B Z t := hV (Subgroup.mem_sup_left hdC)
     have hex : ¬ ∀ b ∈ B, ∀ y ∈ Q, ⁅y, t⁆ * d⁻¹ ∈ Z → ⁅b, y⁆ = 1 := fun h =>
       hdQB ((hperp d hdV).mpr h)
@@ -267,18 +267,6 @@ theorem sec8_inf_QB_eq_of_sup_eq_le_sup_comm {C C' : Subgroup G} (h : C ⊔ Z = 
   rw [← h, sup_comm] at h1
   exact h1
 
-theorem sec8_inf_QB_eq_of_sup_eq_comm_mem {C : Subgroup G} (hC : Ctx M Q Z C) {q x : G}
-    (hq : q ∈ Q) (hx : x ∈ Q ⊓ QB C) : q * x * q⁻¹ ∈ Q ⊓ QB C := by
-  obtain ⟨hxQ, -⟩ := Subgroup.mem_inf.mp hx
-  have hcomm : ⁅q, x⁆ ∈ Z := hC.hyp.toHyp79.comm_mem_V hq hxQ
-  have hZ : ⁅q, x⁆ ∈ Q ⊓ QB C :=
-    Subgroup.mem_inf.mpr ⟨hC.hyp.Z_normal.1 hcomm, hC.Z_le_QB.1 hcomm⟩
-  have e : q * x * q⁻¹ = ⁅q, x⁆ * x := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact Subgroup.mul_mem _ hZ hx
-
 theorem sec8_inf_QB_eq_of_sup_eq_normalizes {C : Subgroup G} (hC : Ctx M Q Z C) {q : G}
     (hq : q ∈ Q) : q ∈ Subgroup.normalizer ((Q ⊓ QB C : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -286,10 +274,10 @@ theorem sec8_inf_QB_eq_of_sup_eq_normalizes {C : Subgroup G} (hC : Ctx M Q Z C) 
   constructor
   · intro hx
     have hx' : x ∈ Q ⊓ QB C := hx
-    exact sec8_inf_QB_eq_of_sup_eq_comm_mem hC hq hx'
+    exact Ctx.conj_mem_inf hC hq hx'
   · intro hx
     have hx' : q * x * q⁻¹ ∈ Q ⊓ QB C := hx
-    have h2 := sec8_inf_QB_eq_of_sup_eq_comm_mem hC (Q.inv_mem hq) hx'
+    have h2 := Ctx.conj_mem_inf hC (Q.inv_mem hq) hx'
     have e : q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x := by group
     rw [e] at h2
     exact h2
@@ -301,7 +289,7 @@ theorem sec8_inf_QB_eq_of_sup_eq {C C' : Subgroup G} (hC : Ctx M Q Z C) (hC' : C
   subst hp
   have hpM : p ∈ M := hC.hyp.Q_normal.1 hpQ
   have hX : conjSubgroup p (Q ⊓ QB C) = Q ⊓ QB C :=
-    conjSubgroup_eq_self_iff.mpr (sec8_inf_QB_eq_of_sup_eq_normalizes hC hpQ)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (sec8_inf_QB_eq_of_sup_eq_normalizes hC hpQ)
   rw [QB_conj]
   calc Q ⊓ QB C = conjSubgroup p (Q ⊓ QB C) := hX.symm
     _ = conjSubgroup p Q ⊓ conjSubgroup p (QB C) := CFSG.RankThree.GF2n.conjSubgroup_inf p Q (QB C)
@@ -315,7 +303,7 @@ theorem sec8_LB_eq_of_sup_eq {C C' : Subgroup G} (hC : Ctx M Q Z C) (hC' : Ctx M
   have hpM : p ∈ M := hC.hyp.Q_normal.1 hpQ
   have hpLB : p ∈ LB M Q C := sec39_Q_le_LB hpQ
   have hn : conjSubgroup p (LB M Q C) = LB M Q C :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpLB)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpLB)
   rw [hC.LB_conj hpM, hn]
 
 theorem sec8_le_QB_iff_of_sup_eq_imp {C C' D D' : Subgroup G} (hC : Ctx M Q Z C)

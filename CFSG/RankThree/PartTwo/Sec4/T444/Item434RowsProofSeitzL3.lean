@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -69,7 +70,7 @@ theorem card_le_three_of_cyclic_sylow_of_outer {X S : Type} [Group X] [Finite X]
     rw [hZ, Subgroup.mem_bot] at hz'
     rw [Subgroup.mem_bot]
     simpa using congrArg ι hz'
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hZS
+  have hinj := conj_injective_of_center_bot hZS
   have hinn : E' ≤ (MulAut.conj : S →* MulAut S).range := fun α hα =>
     Item434Kit.mem_range_conj_of_pow_three hout (hE'3 α hα)
   set P : Subgroup S := E'.comap (MulAut.conj : S →* MulAut S) with hP

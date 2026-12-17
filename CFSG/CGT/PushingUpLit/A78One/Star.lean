@@ -55,7 +55,7 @@ theorem v0_le_normalizer_P' (c : CexCtx L M n T T' x) :
   have hV : t ∈ Subgroup.normalizer (blockU L : Set G) :=
     NatBlock.le_normalizer_blockU_of_le c.nM (c.sylow.le ht)
   have hC : t ∈ Subgroup.normalizer (Subgroup.centralizer (blockU L : Set G) : Set G) :=
-    mem_normalizer_centralizer hV
+    LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set hV
   have h1 := Subgroup.mem_normalizer_iff.1 hC p
   have h2 := Subgroup.mem_normalizer_iff.1
     (Subgroup.le_normalizer ht : t ∈ Subgroup.normalizer (T : Set G)) p
@@ -149,7 +149,7 @@ theorem star (c : CexCtx L M n T T' x) {D : Subgroup G}
   have hL0 := c.le_normalizer_of_isMax_P h0
   have hD' : IsMaxElemAbelian (cexP L T) (cj x D) := by
     have := cjx_isMax x h1
-    rwa [cjx_cj_inv] at this
+    rwa [cj_cj_inv] at this
   have hL1 := c.le_normalizer_of_isMax_P hD'
   have hLg : cj x⁻¹ L ≤ Subgroup.normalizer (D : Set G) := by
     have := T2Hyp.normalizer_map_conj_of_le (g := x⁻¹) hL1

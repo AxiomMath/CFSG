@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.F411.Cent
 public import CFSG.Milestones.ASVolI.F4Aut
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -141,13 +143,13 @@ theorem burnsideF411_twoF4Two_inner [CharP K 2] (hK : Nat.card K = 2)
   have hscope : Nat.card K = 2 ^ (2 * 0 + 1) := by rw [hK]; norm_num
   obtain ⟨-, -, -, ι, hιinj, hιidx, -⟩ := burnsideF4h_titsParentAssembly K hscope
   have hZfull : Subgroup.center (↥(reeGroup K 0) ⧸ Subgroup.center ↥(reeGroup K 0)) = ⊥ :=
-    burnsideF45_center_quotient_eq_bot (burnsideF4h_ree_center_trivial hscope)
+    center_quot_center_eq_bot (burnsideF4h_ree_center_trivial hscope)
   obtain ⟨Φ, -⟩ := burnsideF4h_tits_gammaEquiv hK
-  obtain ⟨Θ, -⟩ := burnsideF4h_tits_commutator_equiv (reeGroup K 0) Φ
+  obtain ⟨Θ, -⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ
   have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ :=
-    burnsideF4h_tits_center_eq_bot_of_equiv Θ burnsideF4h_tits_center_titsD
+    center_bot_of_mulEquiv Θ CFSG.Sporadic.Schreier.Tits.titsD_center
   have hZsmall : Subgroup.center (DerivedCentralQuotient (reeGroup K 0)) = ⊥ :=
-    burnsideF45_center_quotient_eq_bot hZ
+    center_quot_center_eq_bot hZ
   obtain ⟨eC, -⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0) _ rfl hZ
   have : IsSimpleGroup ↥titsD := titsD_simple
   have : IsSimpleGroup (DerivedCentralQuotient (reeGroup K 0)) := (eC.trans Θ).isSimpleGroup

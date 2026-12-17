@@ -47,7 +47,7 @@ theorem rpermK_sound {n w o o' : Nat} {F G : Nat → Nat}
       induction l with
       | nil => intro r; rfl
       | cons a l ih => intro r; rw [List.foldl_cons, ih]; simp
-    rw [CFSG.KS.Raw.invCand_eq_foldl, e, Array.size_replicate]
+    rw [KC.YModel.Sem.invCand_eq_foldl, e, Array.size_replicate]
   apply Array.ext
   · rw [hsz, size_rowArr]
   · intro j h1 _

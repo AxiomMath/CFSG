@@ -29,7 +29,7 @@ theorem rootSL2_WSL_mem_commutator_of_frame (hS : NegLangTwo S) {Ψ : Set (Fin �
     (hγ : γ ∈ frameRoots σ) :
     rootSL2 τ L γ WSL ∈ ⁅rootSpan τ L Ψ ⊓ S.Γ, rootSpan τ L Ψ ⊓ S.Γ⁆ := by
   obtain ⟨hq, hAlg, hρ⟩ := hS
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   have hν3 : 3 ≤ ν := by omega
   have hker : ψ.ker ≠ ⊤ := frame_ker_ne_top_of_isSLFrame (by omega) hψ
   have hkercenter : ψ.ker ≤ Subgroup.center SL(ν, L) := by
@@ -126,12 +126,12 @@ theorem exists_a2Hom_of_iform_eq_neg_one (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .
     · rw [h1]
       show rootSL2 Tag.E7 L (v • CFSG.RankThree.PartOne.KE.sigmaRoot 1 0 1) =
         rootSL2 Tag.E7 L α
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.e7FiveRoot01]
+      rw [HardMathSupport.Timmesfeld.CrossChar.e7_base_01]
       exact congrArg _ hv0
     · rw [h2]
       show rootSL2 Tag.E7 L (v • CFSG.RankThree.PartOne.KE.sigmaRoot 1 1 2) =
         rootSL2 Tag.E7 L γ
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.e7FiveRoot12]
+      rw [HardMathSupport.Timmesfeld.CrossChar.e7_base_12]
       exact congrArg _ hv1
   ·
     obtain ⟨u, -, hu0⟩ :=
@@ -157,7 +157,7 @@ theorem exists_a2Hom_of_iform_eq_neg_one (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .
     refine ⟨θ, ?_, ?_⟩
     · rw [h1]
       rw [CFSG.RankThree.PartOne.KE.sigmaRootE8_eq_smul (u * w) 0 1,
-        CFSG.RankThree.PartOne.KE.e8chainRoot13_values.1]
+        CertificateChecks.Batch1952.e8chainRoot13_values_13.1]
       have h0 : (Pi.single (CFSG.RankThree.PartOne.KE.e8Index 0) 1 :
           Fin Tag.E8.rank → ℤ) = CFSG.HardMathSupport.Timmesfeld.Torality.e8s 0 := by
         simp [CFSG.HardMathSupport.Timmesfeld.Torality.e8s,
@@ -166,7 +166,7 @@ theorem exists_a2Hom_of_iform_eq_neg_one (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .
       rw [h0, mul_smul, hw0 0 (by decide), hu0]
     · rw [h2]
       rw [CFSG.RankThree.PartOne.KE.sigmaRootE8_eq_smul (u * w) 1 2,
-        CFSG.RankThree.PartOne.KE.e8chainRoot13_values.2.1]
+        CertificateChecks.Batch1952.e8chainRoot13_values_13.2.1]
       have h0 : (Pi.single (CFSG.RankThree.PartOne.KE.e8Index 2) 1 :
           Fin Tag.E8.rank → ℤ) = CFSG.HardMathSupport.Timmesfeld.Torality.e8s 1 := by
         simp [CFSG.HardMathSupport.Timmesfeld.Torality.e8s,
@@ -223,11 +223,11 @@ theorem exists_slFrame_of_three_le_compRank (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
   have hβr : IsRoot τ β := simpleRoots_isRoot hβ
   have hγr : IsRoot τ γ := simpleRoots_isRoot hγ
   have hα2 : iform α α = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr hτ) hαr
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr hτ) hαr
   have hβ2 : iform β β = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr hτ) hβr
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr hτ) hβr
   have hγ2 : iform γ γ = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr hτ) hγr
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr hτ) hγr
   have hβα : iform β α = -1 := by rw [iform_comm, hαβ]
   have hγβ : iform γ β = -1 := by rw [iform_comm, hβγ]
   have hγα : iform γ α = 0 := by rw [iform_comm, hαγ]

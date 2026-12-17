@@ -14,6 +14,7 @@ public import CFSG.Certificates.Kernel.BabyMonster.Chain4Pair
 public import CFSG.Certificates.Kernel.BabyMonster.PairSound
 public import CFSG.Certificates.Kernel.Bounds.HSAlt.RelsTC
 public import Certificates.Kernel.BabyMonster.FiveM.Basic
+import CFSG.Mathlib.Algebra.Group.Units.Defs
 
 public section
 
@@ -100,18 +101,11 @@ theorem isUnit_ev {A B : M} (hA : A * A = 1) (hB : B ^ 5 = 1) : ∀ w, IsUnit (e
     rw [e]
     exact IsUnit.mul ⟨⟨B, B ^ 4, h4, h4'⟩, rfl⟩ (isUnit_ev hA hB w)
 
-theorem comm_of_isUnit {x y : M} (hu : IsUnit x) (h : x * y = 1) : y * x = 1 := by
-  obtain ⟨u, rfl⟩ := hu
-  have e : y = ↑u⁻¹ := by
-    calc y = ↑u⁻¹ * (↑u * y) := by rw [← mul_assoc, Units.inv_mul, one_mul]
-      _ = ↑u⁻¹ := by rw [h, mul_one]
-  rw [e, Units.inv_mul]
-
 theorem ev_of_rotate {A B : M} (hA : A * A = 1) (hB : B ^ 5 = 1) {w : List Bool} (m : ℕ)
     (h : ev A B (w.rotate m) = 1) : ev A B w = 1 := by
   rw [List.rotate_eq_drop_append_take_mod, ev_append] at h
   rw [← List.take_append_drop (m % w.length) w, ev_append]
-  exact comm_of_isUnit (isUnit_ev hA hB _) h
+  exact CFSG.comm_of_isUnit (isUnit_ev hA hB _) h
 
 @[expose] def RotOf (R C : List Bool) : Bool :=
   (List.range ((red 0 R).length + 1)).any fun m => (red 0 R).rotate m == C
@@ -160,28 +154,28 @@ theorem y1_s : stripMat FiveM.y1 * stripMat FiveM.s = stripMat FiveM.s * stripMa
 theorem ey1 : stripMat FiveM.y1 = MG1 * MG2 ^ 15 * MG1 ^ 3 := FiveM.y1_eq
 
 theorem e_y1p2 : stripMat y1p2 = (MG1 * MG2 ^ 15 * MG1 ^ 3) ^ 2 := by
-  rw [← mul1 FiveM.wf_y1 FiveM.wf_y1 (by bm_strips4 CFSG.KC.BM.HS.c_y1p2 69), ey1, sq]
+  rw [← E35.mulA FiveM.wf_y1 FiveM.wf_y1 (by bm_strips4 CFSG.KC.BM.HS.c_y1p2 69), ey1, sq]
 
 theorem e_y1p3 : stripMat y1p3 = (MG1 * MG2 ^ 15 * MG1 ^ 3) ^ 3 := by
-  rw [← mul1 wf_y1p2 FiveM.wf_y1 (by bm_strips4 CFSG.KC.BM.HS.c_y1p3 69), e_y1p2, ey1,
+  rw [← E35.mulA wf_y1p2 FiveM.wf_y1 (by bm_strips4 CFSG.KC.BM.HS.c_y1p3 69), e_y1p2, ey1,
     ← pow_succ]
 
 theorem e_y1p6 : stripMat y1p6 = (MG1 * MG2 ^ 15 * MG1 ^ 3) ^ 6 := by
-  rw [← mul1 wf_y1p3 wf_y1p3 (by bm_strips4 CFSG.KC.BM.HS.c_y1p6 69), e_y1p3, ← pow_add]
+  rw [← E35.mulA wf_y1p3 wf_y1p3 (by bm_strips4 CFSG.KC.BM.HS.c_y1p6 69), e_y1p3, ← pow_add]
 
 theorem e_y1p9 : stripMat y1p9 = (MG1 * MG2 ^ 15 * MG1 ^ 3) ^ 9 := by
-  rw [← mul1 wf_y1p6 wf_y1p3 (by bm_strips4 CFSG.KC.BM.HS.c_y1p9 69), e_y1p6, e_y1p3,
+  rw [← E35.mulA wf_y1p6 wf_y1p3 (by bm_strips4 CFSG.KC.BM.HS.c_y1p9 69), e_y1p6, e_y1p3,
     ← pow_add]
 
 theorem e_y1p12 : stripMat y1p12 = (MG1 * MG2 ^ 15 * MG1 ^ 3) ^ 12 := by
-  rw [← mul1 wf_y1p6 wf_y1p6 (by bm_strips4 CFSG.KC.BM.HS.c_y1p12 69), e_y1p6, ← pow_add]
+  rw [← E35.mulA wf_y1p6 wf_y1p6 (by bm_strips4 CFSG.KC.BM.HS.c_y1p12 69), e_y1p6, ← pow_add]
 
 theorem a_eq : MA = hsA MG1 MG2 := by
-  rw [← mul1 wf_y2 wf_y1p12 (by bm_strips4 CFSG.KC.BM.HS.c_a 69),
-    ← mul1 FiveM.wf_y FiveM.wf_y (by bm_strips4 CFSG.KC.BM.HS.c_y2 69), FiveM.y_eq, e_y1p12, hsA]
+  rw [← E35.mulA wf_y2 wf_y1p12 (by bm_strips4 CFSG.KC.BM.HS.c_a 69),
+    ← E35.mulA FiveM.wf_y FiveM.wf_y (by bm_strips4 CFSG.KC.BM.HS.c_y2 69), FiveM.y_eq, e_y1p12, hsA]
 
 theorem b_eq : MB = hsB MG1 MG2 := by
-  rw [← mul1 FiveM.wf_y wf_y1p9 (by bm_strips4 CFSG.KC.BM.HS.c_b 69), FiveM.y_eq, e_y1p9, hsB]
+  rw [← E35.mulA FiveM.wf_y wf_y1p9 (by bm_strips4 CFSG.KC.BM.HS.c_b 69), FiveM.y_eq, e_y1p9, hsB]
 
 theorem a_ne : MA ≠ 1 := notId_sound wf_a ne_a1
 
@@ -237,115 +231,115 @@ open CFSG.KC.BM.HS
 
 theorem e_x1 : stripMat x1 = ev MA MB wx1 := by
   rw [wx1, ev_ft]
-  exact (mul1 wf_a wf_b (by bm_strips4 CFSG.KC.BM.HS.c_x1 69)).symm
+  exact (E35.mulA wf_a wf_b (by bm_strips4 CFSG.KC.BM.HS.c_x1 69)).symm
 
 theorem e_x2 : stripMat x2 = ev MA MB wx2 := by
   rw [wx2, ev_snoc, ← e_x1]
-  exact (mul1 wf_x1 wf_b (by bm_strips4 CFSG.KC.BM.HS.c_x2 69)).symm
+  exact (E35.mulA wf_x1 wf_b (by bm_strips4 CFSG.KC.BM.HS.c_x2 69)).symm
 
 theorem e_n2 : stripMat n2 = ev MA MB wn2 := by
   rw [wn2, ev_snoc, ← e_x2]
-  exact (mul1 wf_x2 wf_b (by bm_strips4 CFSG.KC.BM.HS.c_n2 69)).symm
+  exact (E35.mulA wf_x2 wf_b (by bm_strips4 CFSG.KC.BM.HS.c_n2 69)).symm
 
 theorem e_n1 : stripMat n1 = ev MA MB wn1 := by
   rw [wn1, ev_snoc, ← e_n2]
-  exact (mul1 wf_n2 wf_b (by bm_strips4 CFSG.KC.BM.HS.c_n1 69)).symm
+  exact (E35.mulA wf_n2 wf_b (by bm_strips4 CFSG.KC.BM.HS.c_n1 69)).symm
 
 theorem e_h4 : stripMat h4 = ev MA MB w4 := by
   rw [w4, ev_append, ← e_x1]
-  exact (mul1 wf_x1 wf_x1 (by bm_strips4 CFSG.KC.BM.HS.c_h4 69)).symm
+  exact (E35.mulA wf_x1 wf_x1 (by bm_strips4 CFSG.KC.BM.HS.c_h4 69)).symm
 
 theorem e_h5 : stripMat h5 = ev MA MB w5 := by
   rw [w5, ev_append, ← e_h4]
-  exact (mul1 wf_h4 wf_h4 (by bm_strips4 CFSG.KC.BM.HS.c_h5 69)).symm
+  exact (E35.mulA wf_h4 wf_h4 (by bm_strips4 CFSG.KC.BM.HS.c_h5 69)).symm
 
 theorem e_h6 : stripMat h6 = ev MA MB w6 := by
   rw [w6, ev_append, ← e_h5]
-  exact (mul1 wf_h5 wf_h5 (by bm_strips4 CFSG.KC.BM.HS.c_h6 69)).symm
+  exact (E35.mulA wf_h5 wf_h5 (by bm_strips4 CFSG.KC.BM.HS.c_h6 69)).symm
 
 theorem e_h7 : stripMat h7 = ev MA MB w7 := by
   rw [w7, ev_append, ← e_x2]
-  exact (mul1 wf_x2 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h7 69)).symm
+  exact (E35.mulA wf_x2 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h7 69)).symm
 
 theorem e_h8 : stripMat h8 = ev MA MB w8 := by
   rw [w8, ev_append, ← e_h7]
-  exact (mul1 wf_h7 wf_h7 (by bm_strips4 CFSG.KC.BM.HS.c_h8 69)).symm
+  exact (E35.mulA wf_h7 wf_h7 (by bm_strips4 CFSG.KC.BM.HS.c_h8 69)).symm
 
 theorem e_h9 : stripMat h9 = ev MA MB w9 := by
   rw [w9, ev_append, ← e_n1, ← e_x1]
-  exact (mul1 wf_n1 wf_x1 (by bm_strips4 CFSG.KC.BM.HS.c_h9 69)).symm
+  exact (E35.mulA wf_n1 wf_x1 (by bm_strips4 CFSG.KC.BM.HS.c_h9 69)).symm
 
 theorem e_h10 : stripMat h10 = ev MA MB w10 := by
   rw [w10, ev_append, ← e_h9]
-  exact (mul1 wf_h9 wf_h9 (by bm_strips4 CFSG.KC.BM.HS.c_h10 69)).symm
+  exact (E35.mulA wf_h9 wf_h9 (by bm_strips4 CFSG.KC.BM.HS.c_h10 69)).symm
 
 theorem e_h11 : stripMat h11 = ev MA MB w11 := by
   rw [w11, ev_append, ← e_h10]
-  exact (mul1 wf_h10 wf_h10 (by bm_strips4 CFSG.KC.BM.HS.c_h11 69)).symm
+  exact (E35.mulA wf_h10 wf_h10 (by bm_strips4 CFSG.KC.BM.HS.c_h11 69)).symm
 
 theorem e_h12 : stripMat h12 = ev MA MB w12 := by
   rw [w12, ev_append, ← e_n1]
-  exact (mul1 wf_n1 wf_n1 (by bm_strips4 CFSG.KC.BM.HS.c_h12 69)).symm
+  exact (E35.mulA wf_n1 wf_n1 (by bm_strips4 CFSG.KC.BM.HS.c_h12 69)).symm
 
 theorem e_h13 : stripMat h13 = ev MA MB w13 := by
   rw [w13, ev_append, ← e_h12, ← e_h4]
-  exact (mul1 wf_h12 wf_h4 (by bm_strips4 CFSG.KC.BM.HS.c_h13 69)).symm
+  exact (E35.mulA wf_h12 wf_h4 (by bm_strips4 CFSG.KC.BM.HS.c_h13 69)).symm
 
 theorem e_h14 : stripMat h14 = ev MA MB w14 := by
   rw [w14, ev_append, ← e_h13]
-  exact (mul1 wf_h13 wf_h13 (by bm_strips4 CFSG.KC.BM.HS.c_h14 69)).symm
+  exact (E35.mulA wf_h13 wf_h13 (by bm_strips4 CFSG.KC.BM.HS.c_h14 69)).symm
 
 theorem e_h15 : stripMat h15 = ev MA MB w15 := by
   rw [w15, ev_append, ← e_n2, ← e_x2]
-  exact (mul1 wf_n2 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h15 69)).symm
+  exact (E35.mulA wf_n2 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h15 69)).symm
 
 theorem e_h16 : stripMat h16 = ev MA MB w16 := by
   rw [w16, ev_append, ← e_h15]
-  exact (mul1 wf_h15 wf_h15 (by bm_strips4 CFSG.KC.BM.HS.c_h16 69)).symm
+  exact (E35.mulA wf_h15 wf_h15 (by bm_strips4 CFSG.KC.BM.HS.c_h16 69)).symm
 
 theorem e_h17 : stripMat h17 = ev MA MB w17 := by
   rw [w17, ev_append, ← e_h16, ← e_h15]
-  exact (mul1 wf_h16 wf_h15 (by bm_strips4 CFSG.KC.BM.HS.c_h17 69)).symm
+  exact (E35.mulA wf_h16 wf_h15 (by bm_strips4 CFSG.KC.BM.HS.c_h17 69)).symm
 
 theorem e_h18 : stripMat h18 = ev MA MB w18 := by
   rw [w18, ev_append, ← e_h4, ← e_x2]
-  exact (mul1 wf_h4 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h18 69)).symm
+  exact (E35.mulA wf_h4 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h18 69)).symm
 
 theorem e_h19 : stripMat h19 = ev MA MB w19 := by
   rw [w19, ev_append, ← e_x2, ← e_x1]
-  exact (mul1 wf_x2 wf_x1 (by bm_strips4 CFSG.KC.BM.HS.c_h19 69)).symm
+  exact (E35.mulA wf_x2 wf_x1 (by bm_strips4 CFSG.KC.BM.HS.c_h19 69)).symm
 
 theorem e_h20 : stripMat h20 = ev MA MB w20 := by
   rw [w20, ev_append, ← e_n1, ← e_n2]
-  exact (mul1 wf_n1 wf_n2 (by bm_strips4 CFSG.KC.BM.HS.c_h20 69)).symm
+  exact (E35.mulA wf_n1 wf_n2 (by bm_strips4 CFSG.KC.BM.HS.c_h20 69)).symm
 
 theorem e_h21 : stripMat h21 = ev MA MB w21 := by
   rw [w21, ev_append, ← e_n1, ← e_h18]
-  exact (mul1 wf_n1 wf_h18 (by bm_strips4 CFSG.KC.BM.HS.c_h21 69)).symm
+  exact (E35.mulA wf_n1 wf_h18 (by bm_strips4 CFSG.KC.BM.HS.c_h21 69)).symm
 
 theorem e_h22 : stripMat h22 = ev MA MB w22 := by
   rw [w22, ev_append, ← e_h4, ← e_h21]
-  exact (mul1 wf_h4 wf_h21 (by bm_strips4 CFSG.KC.BM.HS.c_h22 69)).symm
+  exact (E35.mulA wf_h4 wf_h21 (by bm_strips4 CFSG.KC.BM.HS.c_h22 69)).symm
 
 theorem e_h23 : stripMat h23 = ev MA MB w23 := by
   rw [w23, ev_append, ← e_n2]
-  exact (mul1 wf_n2 wf_n2 (by bm_strips4 CFSG.KC.BM.HS.c_h23 69)).symm
+  exact (E35.mulA wf_n2 wf_n2 (by bm_strips4 CFSG.KC.BM.HS.c_h23 69)).symm
 
 theorem e_h24 : stripMat h24 = ev MA MB w24 := by
   rw [w24, ev_append, ← e_n1, ← e_x2]
-  exact (mul1 wf_n1 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h24 69)).symm
+  exact (E35.mulA wf_n1 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h24 69)).symm
 
 theorem e_h25 : stripMat h25 = ev MA MB w25 := by
   rw [w25, ev_append, ← e_h19, ← e_x2]
-  exact (mul1 wf_h19 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h25 69)).symm
+  exact (E35.mulA wf_h19 wf_x2 (by bm_strips4 CFSG.KC.BM.HS.c_h25 69)).symm
 
 theorem e_h26 : stripMat h26 = ev MA MB w26 := by
   rw [w26, ev_append, ← e_h22, ← e_h20]
-  exact (mul1 wf_h22 wf_h20 (by bm_strips4 CFSG.KC.BM.HS.c_h26 69)).symm
+  exact (E35.mulA wf_h22 wf_h20 (by bm_strips4 CFSG.KC.BM.HS.c_h26 69)).symm
 
 theorem e_h27 : stripMat h27 = ev MA MB w27 := by
   rw [w27, ev_append, ← e_h24, ← e_h4]
-  exact (mul1 wf_h24 wf_h4 (by bm_strips4 CFSG.KC.BM.HS.c_h27 69)).symm
+  exact (E35.mulA wf_h24 wf_h4 (by bm_strips4 CFSG.KC.BM.HS.c_h27 69)).symm
 
 end Nodes
 
@@ -383,10 +377,10 @@ section Rels
 
 open CFSG.KC.BM.HS
 
-theorem a_sq : MA * MA = 1 := one1 wf_a wf_a (by bm_strips4 CFSG.KC.BM.HS.rel0 69)
+theorem a_sq : MA * MA = 1 := E35.oneA wf_a wf_a (by bm_strips4 CFSG.KC.BM.HS.rel0 69)
 
 theorem b_five : MB ^ 5 = 1 := by
-  have e := mul1 (C := a) wf_n1 wf_b (by bm_strips4 CFSG.KC.BM.HS.rel1 69)
+  have e := E35.mulA (C := a) wf_n1 wf_b (by bm_strips4 CFSG.KC.BM.HS.rel1 69)
   have hn : stripMat n1 = MA * MB ^ 4 := by
     rw [e_n1, wn1, wn2, wx2, wx1, ev_n1]
   rw [hn, mul_assoc, ← pow_succ] at e
@@ -395,7 +389,7 @@ theorem b_five : MB ^ 5 = 1 := by
     _ = 1 := by rw [mul_assoc, e5, a_sq]
 
 theorem ab11 : ev MA MB wab11 = 1 := by
-  have e := mul1 (C := x1) wf_h6 wf_h5 (by bm_strips4 CFSG.KC.BM.HS.rel2 69)
+  have e := E35.mulA (C := x1) wf_h6 wf_h5 (by bm_strips4 CFSG.KC.BM.HS.rel2 69)
   rw [e_h6, e_h5, e_x1, ← ev_append] at e
   have hw : w6 ++ w5 = wab11 ++ wx1 := by decide +kernel
   rw [hw, ev_append] at e

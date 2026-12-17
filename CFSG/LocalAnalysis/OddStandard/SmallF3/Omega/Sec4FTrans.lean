@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FAct
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,19 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G} {A B : Subgroup G}
   {φ : (Fin 7 → ZMod 2) → G}
-
-theorem sec4F_exists_alt (i j : Fin 7) : ∃ σ ∈ alternatingGroup (Fin 7), σ i = j := by
-  by_cases hij : i = j
-  · exact ⟨1, one_mem _, by simp [hij]⟩
-  · have hex : ∀ i j : Fin 7, ∃ k l : Fin 7, k ≠ i ∧ k ≠ j ∧ l ≠ i ∧ l ≠ j ∧ k ≠ l := by
-      decide +kernel
-    obtain ⟨k, l, hki, hkj, hli, hlj, hkl⟩ := hex i j
-    refine ⟨Equiv.swap i j * Equiv.swap k l, ?_, ?_⟩
-    · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hij,
-        Equiv.Perm.sign_swap hkl]
-      decide
-    · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hki.symm hli.symm,
-        Equiv.swap_apply_left]
 
 theorem Sec4FSetup.exists_realizes_alt (h : Sec4FSetup t L S z A B φ) {σ : Equiv.Perm (Fin 7)}
     (hσ : σ ∈ alternatingGroup (Fin 7)) :

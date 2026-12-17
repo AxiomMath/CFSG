@@ -9,14 +9,6 @@ namespace CFSG.ClassicalInvolution.NDB.WC
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank
   CFSG.ClassicalInvolution.RouteD
 
-theorem conjSub_commutes {K : Type*} [Group K] {R S : Subgroup K} (h : Commutes R S) (g : K) :
-    Commutes (conjSub g R) (conjSub g S) := by
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  show g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹)
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [h a ha b hb]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
 variable {p : ℕ} [Fact p.Prime]
 
 theorem exists_commuting_partner {t : StatedLieTag} {n e : ℕ} (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
@@ -47,7 +39,7 @@ theorem exists_commuting_partner {t : StatedLieTag} {n e : ℕ} (hp2 : p ≠ 2) 
     obtain ⟨g, rfl⟩ :=
       ModelFacts.fundamentalSingleClass t n p e Fact.out hfund hadm hG2 hD4 R₀ hR₀ R hR
     refine ⟨conjSub g S₀, conjSub_mem_fundamentalSubgroups hS₀ g, fun h => hne ?_,
-      conjSub_commutes hc g⟩
+      Commutes.conjSub hc g⟩
     exact (conjSub_injective g h).symm
 
 end CFSG.ClassicalInvolution.NDB.WC

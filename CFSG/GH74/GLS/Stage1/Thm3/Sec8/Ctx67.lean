@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx63
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,24 +16,9 @@ open scoped commutatorElement Pointwise
 
 namespace Basic
 
-theorem two_val_mul_odd {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  have hb0 : b ≠ 0 := by rintro rfl; simp at hb
-  have h2 : ¬ 2 ∣ b := fun h => (Nat.not_even_iff_odd.2 hb) (even_iff_two_dvd.2 h)
-  rw [Nat.factorization_mul ha hb0]
-  simp [Nat.factorization_eq_zero_of_not_dvd h2]
-
-theorem two_val_pow_mul_odd (e : ℕ) {m : ℕ} (hm : Odd m) : (2 ^ e * m).factorization 2 = e := by
-  rw [two_val_mul_odd (by positivity) hm]
-  simp [Nat.Prime.factorization_pow Nat.prime_two]
-
-theorem card_statedSL_two (F : Type) [Field F] [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
 theorem two_val_statedSL (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
     (Nat.card (StatedSL 2 F)).factorization 2 = (Nat.card F ^ 2 - 1).factorization 2 := by
-  rw [card_statedSL_two]
+  rw [Open.StatedAPI.card_statedSL_two]
   have hF : Nat.card F ≠ 0 := Nat.card_pos.ne'
   have h2 : ¬ 2 ∣ Nat.card F := fun h => (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h)
   have hpos : Nat.card F ^ 2 - 1 ≠ 0 := by
@@ -80,9 +66,9 @@ theorem card_P_hat (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) {K : Sub
   refine ⟨e, hP, ?_⟩
   have h1 : Nat.card ↥K = Nat.card (HatT K) * Nat.card ↥(pPrimeCore 2 ↥K) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) := TwoThin.odd_card_pPrimeCore ↥K
-  have h2 : (Nat.card ↥K).factorization 2 = e := by rw [hKc]; exact Basic.two_val_pow_mul_odd e hm
-  rw [h1, Basic.two_val_mul_odd Nat.card_pos.ne' hodd] at h2
+  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥K)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K
+  have h2 : (Nat.card ↥K).factorization 2 = e := by rw [hKc]; exact two_val_pow_mul_odd e hm
+  rw [h1, factorization_two_mul_odd Nat.card_pos.ne' hodd] at h2
   exact h2
 
 omit [Finite G] in

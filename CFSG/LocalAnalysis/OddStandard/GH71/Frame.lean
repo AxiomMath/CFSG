@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.Setup
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10One
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812Quot
 public import CFSG.LocalAnalysis.OddStandard.GH71.AhatSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -13,26 +15,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
   CFSG.GH74.GLS.Stage2.Signalizer CFSG.GH74.GLS.Stage2.Bender.Thm2
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {U : Subgroup G} {g : G}
-    (h : ∀ x ∈ U, g * x * g⁻¹ ∈ U) : g ∈ normalizer (U : Set G) := by
-  have hle : U.map (MulAut.conj g).toMonoidHom ≤ U := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : U.map (MulAut.conj g).toMonoidHom = U :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have : x = y := by
-      have e : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      exact (mul_left_cancel (mul_right_cancel e)).symm
-    rw [this]; exact hy
 
 theorem exists_ctx71 {z : G} {S : Subgroup G} (hctx : Stage2Ctx G z Kind.ly S)
     (hcov : IsDoubleCoverOfAlt (CentralizerBar z) 11) : ∃ U u, Ctx71 G z S U u := by
@@ -44,7 +26,7 @@ theorem exists_ctx71 {z : G} {S : Subgroup G} (hctx : Stage2Ctx G z Kind.ly S)
       obtain ⟨n, -, hs⟩ := hs
       exact hs.one_class
   obtain ⟨U, hUS, hU4, hUn, hzU, hAut⟩ := exists_U_typeOne hctx hone
-  have hUn' : S ≤ normalizer (U : Set G) := fun s hs => mem_normalizer_of_conj_mem (hUn s hs)
+  have hUn' : S ≤ normalizer (U : Set G) := fun s hs => mem_normalizer_of_forall_conj_mem (hUn s hs)
   have hex : ∃ u ∈ U, u ≠ 1 ∧ u ≠ z := by
     by_contra hne
     push Not at hne
@@ -83,7 +65,7 @@ theorem frame (h : Ctx71 G z S U u) :
       · refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => e.injective ?_
         rw [map_pow, map_one]
         exact Monoid.exponent_dvd_iff_forall_pow_eq_one.1 hU.exponent_dvd_p _
-    exact isElementaryAbelian_map'' hUsub _
+    exact RankThree.PartOne.Equivariance.isElementaryAbelian_map hUsub _
   · rw [IVK812.card_barIn_two hUC hU2]
     exact h.U_four.2
 

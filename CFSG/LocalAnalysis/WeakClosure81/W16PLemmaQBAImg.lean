@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16PLemmaQA
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -21,8 +22,8 @@ omit [Finite G] in
 theorem isElemAbelian_map_subgroupOf (q : CfgLemmaQ M V₀ V h C) {K : Type} [Group K]
     (ψ : ↥(V₀ ⊔ conjSubgroup V₀ h) →* K) :
     IsElemAbelian 2 ((V₀.subgroupOf (V₀ ⊔ conjSubgroup V₀ h)).map ψ) :=
-  CFSG.RankThree.GF2n.Tim77.isElemAbelian_map'
-    (CFSG.RankThree.GF2n.Tim77.isElemAbelian_subgroupOf q.hyp.elemAbelian₀ _) ψ
+  ComponentClassification.RankTwoSporadic.isElemAbelian_map
+    (Inputs1719.r1fo_isElemAbelian_subgroupOf q.hyp.elemAbelian₀ _) ψ
 
 theorem card_map_subgroupOf_eq_relIndex (q : CfgLemmaQ M V₀ V h C) {K : Type} [Group K]
     (ψ : ↥(V₀ ⊔ conjSubgroup V₀ h) →* K)

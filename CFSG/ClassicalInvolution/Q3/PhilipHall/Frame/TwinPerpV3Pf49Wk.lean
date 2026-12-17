@@ -33,14 +33,14 @@ theorem weak_data_of_eta {Ω : Set (Subgroup Y)} {S₀ : Sylow 2 Y} {η : Set (S
     (∀ s ∈ (S₁ : Subgroup Y), ∀ a ∈ (⨆ U ∈ η, U : Subgroup Y), s * a * s⁻¹ ∈ (⨆ U ∈ η, U : Subgroup Y)) ∧
       ∀ n : Y, (∀ a ∈ (⨆ U ∈ η, U : Subgroup Y), n * a * n⁻¹ ∈ (S₁ : Subgroup Y)) →
         ∀ a ∈ (⨆ U ∈ η, U : Subgroup Y), n * a * n⁻¹ ∈ (⨆ U ∈ η, U : Subgroup Y) := by
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow S₀ S₁
+  obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S₁
   set W : Subgroup Y := ⨆ U ∈ η, U with hW
   have hUW : ∀ U ∈ η, U ≤ W := fun U hU => le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) U hU le_rfl
   have hx1 : ∀ U ∈ η, conjSub x⁻¹ U ∈ η := by
     refine hwc x⁻¹ fun U hU => ?_
     rw [conjSub_le_iff, inv_inv, hx]
     exact (hUW U hU).trans hWS₁
-  have e2 : conjSub x⁻¹ W = W := Disconnected.AschTight.Sec7.conjSub_iSup_eq_of_forall_mem hx1
+  have e2 : conjSub x⁻¹ W = W := S1911.conjSub_iSup_eq hx1
   have e3 : conjSub x W = W := by
     conv_lhs => rw [← e2]
     exact conjSub_conjSub_inv x W
@@ -50,7 +50,7 @@ theorem weak_data_of_eta {Ω : Set (Subgroup Y)} {S₀ : Sylow 2 Y} {η : Set (S
   · have hs₀ : x⁻¹ * s * x ∈ (S₀ : Subgroup Y) := by
       rw [← hx] at hs
       exact mem_conjSub_iff.mp hs
-    have e4 : conjSub (x⁻¹ * s * x) W = W := Disconnected.AschTight.Sec7.conjSub_iSup_eq_of_forall_mem (hinv _ hs₀)
+    have e4 : conjSub (x⁻¹ * s * x) W = W := S1911.conjSub_iSup_eq (hinv _ hs₀)
     have e5 : conjSub s W = W := by
       have : s = x * (x⁻¹ * s * x) * x⁻¹ := by group
       conv_lhs => rw [this]
@@ -63,7 +63,7 @@ theorem weak_data_of_eta {Ω : Set (Subgroup Y)} {S₀ : Sylow 2 Y} {η : Set (S
       rw [← hx] at h1
       have h2 := mem_conjSub_iff.mp h1
       simpa [MulAut.conj_apply, mul_assoc] using h2
-    have e6 : conjSub (x⁻¹ * n) W = W := Disconnected.AschTight.Sec7.conjSub_iSup_eq_of_forall_mem (hwc _ key)
+    have e6 : conjSub (x⁻¹ * n) W = W := S1911.conjSub_iSup_eq (hwc _ key)
     have e7 : conjSub n W = W := by
       have : n = x * (x⁻¹ * n) := by group
       conv_lhs => rw [this]

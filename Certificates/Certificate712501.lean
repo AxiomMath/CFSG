@@ -88,16 +88,12 @@ private theorem check_m : checkM = true := by
   rw [checkM, heart_roots, heart_rad, heart_good]
   decide +kernel
 
-private theorem e6_heart_check_0 : check () = true := by
+public theorem e6_heart_check_0 : check () = true := by
   rw [check_eq adj_ok z_ok, checkK_eq adj_ok sym_ok rows_ok]
   exact check_m
 
 end CertificateChecks.Batch712501
 
 namespace Certificates
-
-open Certificates.E6Heart in
-theorem certificate712501 : check () = true := by
-  exact CertificateChecks.Batch712501.e6_heart_check_0
 
 end Certificates

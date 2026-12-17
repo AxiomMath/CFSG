@@ -5,6 +5,9 @@ import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.Goldschmidt.Steps.Sec87d
 public import CFSG.Quasithin.Background.A4Reduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,29 +104,6 @@ theorem normal_of_charTwo_sylow_commutator_le [Finite G] {H J X : Subgroup G} (h
 
 section Proofs
 
-theorem le_normalizer_inf_of_normalizes {X A B : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hA hx) y,
-    Subgroup.mem_normalizer_iff.mp (hB hx) y]
-
-theorem normalizer_le_normalizer_centralizer (P : Subgroup G) :
-    Subgroup.normalizer (P : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.le_set_normalizer_iff.mpr fun g hg c hc => ?_
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc ⊢
-  intro p hp
-  have hp' : g⁻¹ * p * g ∈ P := by
-    have := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * p * g)).mpr (by simpa [mul_assoc] using hp)
-    exact this
-  have := hc _ hp'
-  calc p * (g * c * g⁻¹) = g * ((g⁻¹ * p * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * p * g)) * g⁻¹ := by rw [this]
-    _ = g * c * g⁻¹ * p := by group
-
 theorem pCoreOf_le_pCoreOf_of_sylow [Finite G] {T H X : Subgroup G} (hT : IsSylowTwoOf T X)
     (hTH : T ≤ H) (hHX : H ≤ X) : pCoreOf 2 X ≤ pCoreOf 2 H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -144,9 +124,9 @@ theorem stmt5_3_5_of (h531 : Stmt5_3_1) (hfacts : Stmt5_3_L3_facts) :
   obtain ⟨hCT, ⟨-, -, -, -, hSS⟩, -⟩ := hfacts G T M L V H B D L₂ n f hyp hty hf
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := hyp.T_le.trans hyp.normal
   have hTS : T ≤ Subgroup.normalizer (sec53S T L : Set G) :=
-    le_normalizer_inf_of_normalizes Subgroup.le_normalizer hTL
+    le_normalizer_inf' Subgroup.le_normalizer hTL
   have hTZ : T ≤ Subgroup.normalizer (sec53ZS T L : Set G) :=
-    hTS.trans (normalizer_le_normalizer_centerOf _)
+    hTS.trans (normalizer_le_normalizer_centerOf_self _)
   have hZS : sec53ZS T L ≤ sec53S T L := inf_le_left
   have hZ2 : IsPGroup 2 (sec53ZS T L) := hyp.sylow.1.to_le (hZS.trans inf_le_left)
   obtain ⟨z, hz, hz2⟩ := exists_involution_sec53ZS hyp.toHyp5_0_1
@@ -160,7 +140,7 @@ theorem stmt5_3_5_of (h531 : Stmt5_3_1) (hfacts : Stmt5_3_L3_facts) :
     charTwo_of_inH' hyp.qtke hyp.sylow ⟨hTZ, fun h0 => hZne (le_bot_iff.mp (h0 ▸ hZN))⟩
   have hCleN : Subgroup.centralizer (sec53ZS T L : Set G) ≤
       Subgroup.normalizer (sec53ZS T L : Set G) := Subgroup.centralizer_le_normalizer _
-  have hNC := normalizer_le_normalizer_centralizer (sec53ZS T L)
+  have hNC := normalizer_le_normalizer_CE (sec53ZS T L)
   have hCchar : CharTwo (Subgroup.centralizer (sec53ZS T L : Set G)) :=
     A4.charTwo_of_subnormal (A3.subnormal_of_normal hCleN
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hCleN).mpr hNC)) hCN2
@@ -188,7 +168,7 @@ theorem stmt5_3_5_of (h531 : Stmt5_3_1) (hfacts : Stmt5_3_L3_facts) :
     exact hNC.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   refine le_antisymm (hNS ▸ hNS') ?_
   rw [← hNS]
-  exact normalizer_le_normalizer_centerOf _
+  exact normalizer_le_normalizer_centerOf_self _
 
 @[expose] def omegaOneCenterOf (R : Subgroup G) : Subgroup G :=
   Subgroup.closure {x | x ∈ centerOf R ∧ x ^ 2 = 1}
@@ -215,13 +195,13 @@ private theorem normalizer_le_normalizer_omegaOneCenterOf (R : Subgroup G) :
     Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (omegaOneCenterOf R : Set G) := by
   rw [omegaOneCenterOf, Subgroup.le_normalizer_closure_iff]
   rintro h hh g ⟨hg, hg2⟩
-  refine Subgroup.subset_closure ⟨conj_mem_centerOf hh hg, ?_⟩
+  refine Subgroup.subset_closure ⟨F112R.St84.u4q_conj_mem_centerOf hh hg, ?_⟩
   rw [conj_pow, hg2, mul_one, mul_inv_cancel]
 
 theorem normalizer_pCoreOf_le_of_isUniqueM [Finite G] {X M V : Subgroup G} (hU : IsUniqueM X M)
     (hV : pCoreOf 2 M = V) (hV1 : V ≠ ⊥) : Subgroup.normalizer (V : Set G) ≤ M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_of_isUniqueM_of_isTwoLocal hU ⟨V, hV1, hV ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M,
+  refine Ch4.isUniqueM_le_of_isTwoLocal hU ⟨V, hV1, hV ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M,
     rfl⟩ (hU.1.2.trans ?_)
   rw [← hV]
   exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M
@@ -246,11 +226,11 @@ theorem stmt5_3_7_of (h531 : Stmt5_3_1) (hfacts : Stmt5_3_L3_facts) (hexc : Stmt
     exact hzne this
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := hT1
   have hTZ : T ≤ Subgroup.normalizer (sec53ZS T L : Set G) :=
-    (le_normalizer_inf_of_normalizes Subgroup.le_normalizer hTL).trans
-      (normalizer_le_normalizer_centerOf _)
+    (le_normalizer_inf' Subgroup.le_normalizer hTL).trans
+      (normalizer_le_normalizer_centerOf_self _)
   have hZT : sec53ZS T L ≤ T := inf_le_left.trans inf_le_left
   obtain ⟨w', hw'1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (CFSG.Goldschmidt.Sec8.inf_center_ne_bot' hyp.sylow.1 hZT hTZ hZne)
+    (inf_center_ne_bot' hyp.sylow.1 hZT hTZ hZne)
   obtain ⟨hwZ, hwT⟩ := Subgroup.mem_inf.mp w'.2
   set w : G := (w' : G) with hwdef
   have hw1 : w ≠ 1 := fun h => hw'1 (Subtype.ext h)

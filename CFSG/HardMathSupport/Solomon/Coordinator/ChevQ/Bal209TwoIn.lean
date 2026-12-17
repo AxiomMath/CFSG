@@ -6,6 +6,12 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoFrame
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoCriterion
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoFusion
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA_3
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -22,63 +28,6 @@ variable {Γ G : Type*} [Group Γ] [Group G]
 theorem ker_comm {π : Γ →* G} (hker : π.ker ≤ Subgroup.center Γ) {z : Γ} (hz : π z = 1)
     (g : Γ) : g * z = z * g :=
   Subgroup.mem_center_iff.1 (hker (MonoidHom.mem_ker.2 hz)) g
-
-theorem exists_lift_order_three (π : Γ →* G) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center Γ) {x w : G} (hx3 : x ^ 3 = 1) (hw : w * x * w⁻¹ = x⁻¹) :
-    ∃ y : Γ, π y = x ∧ y ^ 3 = 1 := by
-  obtain ⟨y, hy⟩ := hπ x
-  obtain ⟨v, hv⟩ := hπ w
-  obtain ⟨a, ha⟩ : ∃ a : Γ, a = y ^ 3 := ⟨_, rfl⟩
-  have haker : π a = 1 := by rw [ha, map_pow, hy, hx3]
-  obtain ⟨z, hz⟩ : ∃ z : Γ, z = v * y * v⁻¹ * y := ⟨_, rfl⟩
-  have hzker : π z = 1 := by
-    rw [hz, map_mul, map_mul, map_mul, map_inv, hv, hy, hw]
-    group
-  have hac : ∀ g : Γ, g * a = a * g := ker_comm hker haker
-  have hzc : ∀ g : Γ, g * z = z * g := ker_comm hker hzker
-  have hvy : v * y * v⁻¹ = z * y⁻¹ := by
-    rw [hz]; group
-  have hcomm_zy : Commute z y⁻¹ := (hzc y⁻¹).symm
-  have h1 : v * a * v⁻¹ = z ^ 3 * a⁻¹ := by
-    have : v * a * v⁻¹ = (v * y * v⁻¹) ^ 3 := by
-      rw [ha, conj_pow]
-    rw [this, hvy, hcomm_zy.mul_pow, inv_pow, ha]
-  have h2 : v * a * v⁻¹ = a := by
-    rw [hac v, mul_inv_cancel_right]
-  have h3 : a * a = z ^ 3 := by
-    have : a = z ^ 3 * a⁻¹ := h2.symm.trans h1
-    calc a * a = (z ^ 3 * a⁻¹) * a := by rw [← this]
-      _ = z ^ 3 := by group
-  obtain ⟨b, hb⟩ : ∃ b : Γ, b = z * a⁻¹ := ⟨_, rfl⟩
-  have hbker : π b = 1 := by rw [hb, map_mul, map_inv, hzker, haker]; simp
-  have hbc : ∀ g : Γ, g * b = b * g := ker_comm hker hbker
-  refine ⟨y * b, ?_, ?_⟩
-  · rw [map_mul, hy, hbker, mul_one]
-  · have hcb : Commute y b := hbc y
-    rw [hcb.mul_pow]
-    have hb3 : b ^ 3 = a⁻¹ := by
-      have hza : Commute z a⁻¹ := (hzc a⁻¹).symm
-      rw [hb, hza.mul_pow, ← h3]
-      group
-    rw [hb3, ← ha, mul_inv_cancel]
-
-theorem commutator_central_mul_left {z : Γ} (h : ∀ g, g * z = z * g) (a b : Γ) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have h1 : z * (a * b * a⁻¹) * z⁻¹ = a * b * a⁻¹ := by
-    rw [← h (a * b * a⁻¹)]; group
-  calc ⁅z * a, b⁆ = (z * (a * b * a⁻¹) * z⁻¹) * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = ⁅a, b⁆ := by rw [h1, commutatorElement_def]
-
-theorem commutator_central_mul_right {z : Γ} (h : ∀ g, g * z = z * g) (a b : Γ) :
-    ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  have h1 : z * (a * b * a⁻¹ * b⁻¹) * z⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-    rw [← h (a * b * a⁻¹ * b⁻¹)]; group
-  have h2 : a * z = z * a := h a
-  calc ⁅a, z * b⁆ = a * z * b * a⁻¹ * b⁻¹ * z⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = z * (a * b * a⁻¹ * b⁻¹) * z⁻¹ := by rw [h2]; group
-    _ = ⁅a, b⁆ := by rw [h1, commutatorElement_def]
 
 theorem commute_of_lift (π : Γ →* G) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center Γ) {x y w : G} (hxy : Commute x y)
@@ -291,7 +240,7 @@ theorem innerOneBalanceThree_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (e 
   have hψd3 : ψ d ^ 3 = 1 := by rw [← map_pow, hd3, map_one]
   have hψd1 : ψ d ≠ 1 := fun h1 => hd1 (hψ (h1.trans (map_one ψ).symm))
   have h0 := h (ψ d) hψd hψd3 hψd1 (H.map ψ) (hinn.trans (Subgroup.map_mono hH))
-  rw [← map_inf_centralizer_of_injective ψ hψ, ← map_glaPPrimeCoreOf_of_injective 3 ψ hψ] at h0
+  rw [← map_inf_centralizer_singleton ψ hψ, ← map_glaPPrimeCoreOf_of_injective 3 ψ hψ] at h0
   exact (Subgroup.map_eq_bot_iff_of_injective _ hψ).1 h0
 
 theorem pPrimeCore_le_center_of_quasisimple {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
@@ -388,27 +337,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 
 variable {X : Type} [Group X]
 
-theorem mem_centralizer_mul_iff {K : Subgroup X} {a z x : X}
-    (hz : z ∈ Subgroup.centralizer (K : Set X)) (hx : x ∈ K) :
-    x ∈ Subgroup.centralizer ({z * a} : Set X) ↔ x ∈ Subgroup.centralizer ({a} : Set X) := by
-  have hzx : z * x = x * z := (Subgroup.mem_centralizer_iff.1 hz x hx).symm
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : z * (x * a) = z * (a * x) := by
-      calc z * (x * a) = (z * x) * a := by group
-        _ = (x * z) * a := by rw [hzx]
-        _ = x * (z * a) := by group
-        _ = (z * a) * x := h
-        _ = z * (a * x) := by group
-    exact mul_left_cancel h1
-  · intro h
-    calc x * (z * a) = (x * z) * a := by group
-      _ = (z * x) * a := by rw [hzx]
-      _ = z * (x * a) := by group
-      _ = z * (a * x) := by rw [h]
-      _ = (z * a) * x := by group
-
 theorem glaPComponent_conj_centralizer [Finite X] {K : Subgroup X} {a g : X}
     (hg : g ∈ Subgroup.normalizer (K : Set X))
     (hga : g * a * g⁻¹ * a⁻¹ ∈ Subgroup.centralizer (K : Set X)) {J : Subgroup X}
@@ -452,12 +380,12 @@ theorem glaPComponent_conj_centralizer [Finite X] {K : Subgroup X} {a g : X}
       have h1 := (hconj x).1 hxc
       have e : g⁻¹ * a * g = (g⁻¹ * a * g * a⁻¹) * a := by group
       rw [e] at h1
-      exact (mem_centralizer_mul_iff hz'' hx).1 h1
+      exact (mem_centralizer_mul_iff_of_mem_centralizer hz'' hx).1 h1
     · rintro ⟨hx, hxc⟩
       refine ⟨hx, (hconj x).2 ?_⟩
       have e : g⁻¹ * a * g = (g⁻¹ * a * g * a⁻¹) * a := by group
       rw [e]
-      exact (mem_centralizer_mul_iff hz'' hx).2 hxc
+      exact (mem_centralizer_mul_iff_of_mem_centralizer hz'' hx).2 hxc
   rwa [heq] at h
 
 end Conj
@@ -488,11 +416,6 @@ theorem wSL_mul_c3_mul_inv (h2 : (2 : F) = 0) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_c3_sq]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [wSL, c3, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem u1_ne_one : (u1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simp [u1] at this
 
 theorem u1_mul_self (h2 : (2 : F) = 0) : (u1 : SL(2, F)) * u1 = 1 := by
   apply Subtype.ext
@@ -552,27 +475,13 @@ set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K]
 
-theorem WSL_mul_HSL_mul_inv {L : Type} [Field L] (w : Lˣ) :
-    (WSL : SL2 L) * HSL w * (WSL : SL2 L)⁻¹ = (HSL w)⁻¹ := by
-  have h1 : (HSL w)⁻¹ = HSL w⁻¹ := by
-    apply inv_eq_of_mul_eq_one_right
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two]
-  rw [h1, mul_inv_eq_iff_eq_mul]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [WSL, HSL, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem torusAB_one_snd (σ : K →+* K) {u : Kˣ} (hu : u ∈ normOne σ) :
     torusAB σ u 1 = ((orbitH TwistTag.E6 K σ orb0 (orbUnit σ orb0 u
       (by rw [orb0_card]; exact sigma_sq_of_normOne σ hu)) : adjointGroup TwistTag.E6.tag K) :
         ModGL TwistTag.E6.tag K) := by
   have hu2 : (σ ^ (TwistTag.E6.orbit orb0).card) (u : K) = u := by
     rw [orb0_card]; exact sigma_sq_of_normOne σ hu
-  have h0 := orbitH_two σ orb0 orb0_card (orbUnit σ orb0 u hu2)
+  have h0 := SeitzReduction.coe_orbitH_of_card_two σ orb0 orb0_card (orbUnit σ orb0 u hu2)
   rw [orb0_perm, orb0_min] at h0
   have hu0 : Units.map (orbitField TwistTag.E6 K σ orb0).subtype.toMonoidHom
       (orbUnit σ orb0 u hu2) = u := Units.ext rfl
@@ -601,7 +510,7 @@ theorem torusG_snd_one_ne_one (σ : K ≃+* K) {ω : Kˣ} (hω : ω ∈ normOne 
 
 theorem nonempty_fourData [Finite K] (hK : Nat.card K = 4) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2) :
     Nonempty (FourData ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) := by
-  have h2K : (2 : K) = 0 := TwE6FourRankAux.two_eq_zero_of_natCard hK
+  have h2K : (2 : K) = 0 := two_eq_zero_of_natCard hK
   have h2F : (2 : ↥(RingHom.eqLocusField σ.toRingHom (RingHom.id K))) = 0 := by
     apply (Subfield.subtype (RingHom.eqLocusField σ.toRingHom (RingHom.id K))).injective
     rw [map_ofNat, map_zero]

@@ -425,51 +425,6 @@ private theorem hdRo7DFixAux_res_injective {p : ℕ} [Fact p.Prime] {V : Type}
       exact heqV
   exact LinearMap.congr_fun hlin v
 
-private theorem hdRo7DFixAux_linWeyl_lift {p : ℕ} [Fact p.Prime] {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] (U : Submodule (ZMod p) V)
-    {H : Subgroup (V ≃ₗ[ZMod p] V)}
-    (hHK : H ≤ hdRo7SUReduceUAux_kerAug p U)
-    (h2 : (2 : ZMod p) ≠ 0)
-    (hresinj : Function.Injective (hdRo7SUReduceUAux_res U H hHK)) :
-    ZS.LinWeyl p (hdRo7SUReduceUAux_res U H hHK).range → ZS.LinWeyl p H := by
-  intro hR
-  obtain ⟨ι, M, hM, f, hf⟩ := hR
-  let res := hdRo7SUReduceUAux_res U H hHK
-  let eHom : ↥H →* ↥res.range :=
-    { toFun := fun g => ⟨res g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩
-      map_one' := by ext; rfl
-      map_mul' := by intro a b; ext; rfl }
-  have heHom : Function.Bijective eHom := by
-    constructor
-    · intro a b hab
-      apply hresinj
-      exact congrArg Subtype.val hab
-    · rintro ⟨r, hr⟩
-      obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hr
-      exact ⟨g, rfl⟩
-  let e : ↥H ≃* ↥res.range := MulEquiv.ofBijective eHom heHom
-  refine ⟨ι, M, hM, f.trans e.symm, ?_⟩
-  intro i
-  let gH : ↥H := e.symm (f (M.simple i))
-  let gV : V ≃ₗ[ZMod p] V := gH
-  have hres_e : res gH = (f (M.simple i)).1 :=
-    congrArg Subtype.val (MulEquiv.apply_symm_apply e (f (M.simple i)))
-  have hsq : gH * gH = 1 := by
-    apply hresinj
-    rw [map_mul, map_one, hres_e]
-    exact (hf i).1
-  have hsqV : gV * gV = 1 := by
-    change (gH : V ≃ₗ[ZMod p] V) * (gH : V ≃ₗ[ZMod p] V) = 1
-    simpa using congrArg Subtype.val hsq
-  have hfr : Module.finrank (ZMod p) (ggLinMove gV) = 1 := by
-    have hmap := hdRo7SUReduceUAux_move_map_restrict U gV (hHK gH.2) hsqV h2
-    rw [← hmap, Submodule.finrank_map_subtype_eq]
-    change Module.finrank (ZMod p) (ggLinMove (res gH)) = 1
-    rw [hres_e]
-    exact (hf i).2
-  have : ZS.IsRefl p gV := ⟨hsqV, hfr⟩
-  simpa [gV, gH] using this
-
 theorem d_fixWeyl_holds : DFixWeylLeaf := by
   intro p _ hp n hn V _ _ b H hPH hHC2
   subst p

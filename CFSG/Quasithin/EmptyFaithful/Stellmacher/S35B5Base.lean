@@ -41,16 +41,16 @@ variable {β l δ l0 γ : Geo H M} (h : Cfg H M β l δ l0 γ)
 include h
 
 omit [Finite G] in
-theorem vl : vtype l = true := vtype_nbr_S5 h.vβ h.l_nbr
+theorem vl : vtype l = true := S34.cii_vtype_true h.vβ h.l_nbr
 
 omit [Finite G] in
-theorem vl0 : vtype l0 = true := vtype_nbr_S5 h.vβ h.l0_nbr
+theorem vl0 : vtype l0 = true := S34.cii_vtype_true h.vβ h.l0_nbr
 
 omit [Finite G] in
-theorem vδ : vtype δ = false := vtype_nbr_S3 h.vl h.δ_nbr
+theorem vδ : vtype δ = false := Kleidman.F204.vtype_nbr_false h.vl h.δ_nbr
 
 omit [Finite G] in
-theorem vγ : vtype γ = false := vtype_nbr_S3 h.vl0 h.γ_nbr
+theorem vγ : vtype γ = false := Kleidman.F204.vtype_nbr_false h.vl0 h.γ_nbr
 
 theorem dist_δβ : dist δ β = 2 := dist_eq_two_iff.mpr ⟨l, h.l_nbr, h.δ_nbr, h.δ_ne⟩
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IR5A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4NL
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4ST2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IR4A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -71,15 +72,6 @@ private lemma z4j_mul_self_of_comm {a b : ↥(ctxNQ t tau x₁ x₂ rho)}
     _ = a * (a * b) * b := by rw [hab.symm]
     _ = (a * a) * (b * b) := by group
     _ = 1 := by rw [ha, hb, one_mul]
-
-omit [Finite G] in
-private lemma z4j_prod3_sq {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
-    (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    (a * b * c) * (a * b * c) = 1 := by
-  rw [show a * b * c = (a * b) * c from rfl, ← pow_two]
-  have hcomm : Commute (a * b) c := (show Commute a c from hac).mul_left (show Commute b c from hbc)
-  rw [hcomm.mul_pow, (show Commute a b from hab).mul_pow]
-  simp only [pow_two, ha, hb, hc, mul_one]
 
 include hz
 
@@ -219,7 +211,7 @@ theorem z4j_class (hN : Z4IOdd t tau x₁ x₂ rho Ng) :
     have ha2 : a * a = 1 := by
       apply Subtype.ext
       show (lam * t * tau) * (lam * t * tau) = (1 : G)
-      exact z4j_prod3_sq hz.lam_mul_self hz.t_mul_self hz.tau_mul_self
+      exact sq_three hz.lam_mul_self hz.t_mul_self hz.tau_mul_self
         hz.t_lam_comm.symm hz.tau_lam.symm hz.t_comm_tau
     have ha1 : a ≠ 1 := by
       intro h

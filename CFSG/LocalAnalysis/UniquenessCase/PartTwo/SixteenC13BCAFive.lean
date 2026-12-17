@@ -21,24 +21,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c13bcA_derived_normal {A : Type*} [Group A] {Mb F : Subgroup A}
-    (hFn : ∀ x ∈ Mb, ∀ f ∈ F, x * f * x⁻¹ ∈ F) :
-    ∀ m ∈ Mb, ∀ n ∈ ⁅F, F⁆, m * n * m⁻¹ ∈ ⁅F, F⁆ := by
-  intro m hm n hn
-  have key : ⁅F, F⁆ ≤ (⁅F, F⁆).comap (MulAut.conj m).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    have h : (MulAut.conj m).toMonoidHom ⁅a, b⁆ = ⁅m * a * m⁻¹, m * b * m⁻¹⁆ := by
-      simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply,
-        commutatorElement_def]
-      group
-    rw [h]
-    exact Subgroup.commutator_mem_commutator (hFn m hm a ha) (hFn m hm b hb)
-  have h := key hn
-  rw [Subgroup.mem_comap] at h
-  simpa [MulAut.conj_apply] using h
-
 private theorem s16c13bcA_card_derived {W : Type} [CommGroup W] [Finite W]
     {Mb : Subgroup (MulAut W)} {Q : Type} [Group Q] (hQ : _root_.commutator Q = ⊤)
     (e : ↥(Fstar Mb) ≃* Multiplicative (ZMod 3) × Q) :
@@ -99,7 +81,7 @@ theorem s16c13bcA_case168_5 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 
   have hLn : ∀ m ∈ Mbar D.M ⊥ V hV, ∀ l ∈ lBar ⊥ V hV L, m * l * m⁻¹ ∈ lBar ⊥ V hV L := by
     intro m hm l hl
     rw [hLeq] at hl ⊢
-    exact s16c13bcA_derived_normal hFn m hm l hl
+    exact normalized_commutator hFn m hm l hl
   obtain ⟨X, hXF, -, hXcard, hXn, hXc⟩ :=
     s16c1610_center_fstar (Mb := Mbar D.M ⊥ V hV) (p := 3) hQ e
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -130,7 +112,7 @@ theorem s16c13bcA_case168_5 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 
     fun w₁ w₂ h₁ h₂ o₁ o₂ => s16c13bcA_orbit_eq_of_odd hnat h₁ h₂ o₁ o₂
   obtain ⟨n₀, hn₀, -⟩ := s16c13bc_exists_fixed D h
   obtain ⟨n, hn1, hnP, hnodd⟩ := s16c13bcA_exists_fixed_odd_orbit
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) ⟨n₀, hn₀⟩ (H := lBar ⊥ V hV L)
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) ⟨n₀, hn₀⟩ (H := lBar ⊥ V hV L)
     (P := barSub ⊥ V hV (E3.wClos V D.k D.T)) (s16c13bcA_wBar_isPGroup D hV)
     (fun p hp l hl => hLn p (s16c13bcA_wBar_le_mbar D hV hp) l hl) hT
   have hnfix : n ∈ fixV (barSub ⊥ V h.isElemAbelian (E3.wClos V D.k D.T)) := mem_fixV.mpr hnP

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGXInLUDefs
 import CFSG.Assembly.GL83StatedBridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -48,14 +49,6 @@ private theorem diagGL_const_eq_scalar {n : ℕ} {K : Type} [Field K] (c : Kˣ) 
     lup8f_diagGL n K (fun _ => c) = Matrix.GeneralLinearGroup.scalar (Fin n) c := by
   apply Units.ext
   simp [lup8f_diagGL, Matrix.scalar_apply]
-
-private theorem conj_scalar_eq {n : ℕ} {K : Type} [Field K] (P : GL (Fin n) K) (c : Kˣ) :
-    P * Matrix.GeneralLinearGroup.scalar (Fin n) c * P⁻¹ =
-      Matrix.GeneralLinearGroup.scalar (Fin n) c := by
-  have hc : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ Subgroup.center (GL (Fin n) K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c, rfl⟩
-  rw [Subgroup.mem_center_iff.mp hc P, mul_assoc, mul_inv_cancel, mul_one]
 
 private theorem diagGL_mul_comm {n : ℕ} {K : Type} [Field K] (σ τ : Fin n → Kˣ) :
     lup8f_diagGL n K σ * lup8f_diagGL n K τ = lup8f_diagGL n K τ * lup8f_diagGL n K σ := by
@@ -373,7 +366,7 @@ theorem lup8f_frame_torus (hS : GGQTwoSetting p B Bs x L D J) (hxL : x ∈ L)
     · show (∏ i : Fin n, c) = 1
       rw [Finset.prod_const]
       simp [Finset.card_univ, hcn]
-    · rw [diagGL_const_eq_scalar, conj_scalar_eq]
+    · rw [diagGL_const_eq_scalar, l212in_conj_scalar]
       exact hc
 
 end CFSG.StandardType.GGXInL

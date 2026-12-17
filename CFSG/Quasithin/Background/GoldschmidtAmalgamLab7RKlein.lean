@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7RGrp
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -29,15 +31,6 @@ theorem isKleinFour_of_natural {H T V : Subgroup D} {z : D} (hn : IsNaturalAt H 
     omega
   · exact h
 
-theorem eq_mul_of_ne_all' {V : Subgroup D} [IsKleinFour ↥V] {n m x : D} (hn : n ∈ V) (hm : m ∈ V)
-    (hx : x ∈ V) (hn1 : n ≠ 1) (hm1 : m ≠ 1) (hnm : n ≠ m) (hx1 : x ≠ 1) (hxn : x ≠ n)
-    (hxm : x ≠ m) : x = n * m := by
-  have := IsKleinFour.eq_mul_of_ne_all (G := ↥V) (x := ⟨n, hn⟩) (y := ⟨m, hm⟩) (z := ⟨x, hx⟩)
-    (fun h => hn1 (congrArg Subtype.val h)) (fun h => hm1 (congrArg Subtype.val h))
-    (fun h => hnm (congrArg Subtype.val h)) (fun h => hx1 (congrArg Subtype.val h))
-    (fun h => hxn (congrArg Subtype.val h)) (fun h => hxm (congrArg Subtype.val h))
-  exact congrArg Subtype.val this
-
 variable [Finite D]
 
 theorem exists_moved_of_natural {A B V₂ : Subgroup D} {c : D} (h : GoldHyp A B)
@@ -47,7 +40,7 @@ theorem exists_moved_of_natural {A B V₂ : Subgroup D} {c : D} (h : GoldHyp A B
   have hnle : ¬ pCoreOf 2 A ≤ pCoreOf 2 A ⊓ pCoreOf 2 B := fun hle => by
     have := Subgroup.relIndex_eq_one.mpr hle
     omega
-  obtain ⟨a, haA, haR⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨a, haA, haR⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have haB : a ∉ pCoreOf 2 B := fun hb => haR ⟨haA, hb⟩
   have haTB : a ∈ B := (h.pCoreOf_left_le haA).2
   have hnc : a ∉ Subgroup.centralizer (V₂ : Set D) := fun hc => haB (by
@@ -56,7 +49,7 @@ theorem exists_moved_of_natural {A B V₂ : Subgroup D} {c : D} (h : GoldHyp A B
   refine ⟨a, haA, ?_⟩
   by_contra hall
   push Not at hall
-  exact hnc (Subgroup.mem_centralizer_iff.mpr fun n hnV => (mul_eq_of_conj_eq (hall n hnV)).symm)
+  exact hnc (Subgroup.mem_centralizer_iff.mpr fun n hnV => (CFSG.commute_of_conj_eq (hall n hnV)).symm)
 
 theorem fixed_point_free_of_natural {H T V : Subgroup D} {z : D} (hv : Vertex H T)
     (hn : IsNaturalAt H T z V) {y : D} (hy : y ∈ H) (hy3 : orderOf y = 3) :
@@ -95,7 +88,7 @@ theorem fixed_point_free_of_natural {H T V : Subgroup D} {z : D} (hv : Vertex H 
       have h3 : y * m * y⁻¹ = y * n * y⁻¹ := h.trans hyn.symm
       exact mul_left_cancel (mul_right_cancel h3))
     have hm' : y * m * y⁻¹ = n * m :=
-      eq_mul_of_ne_all' hnV hmV hσm hn1 hm1 (Ne.symm hmn) h1 h2 hne
+      kleinFour_eq_mul hnV hmV hσm hn1 hm1 (Ne.symm hmn) h1 h2 hne
     have h4 : y * (y * m * y⁻¹) * y⁻¹ = m := by
       rw [hm']
       calc y * (n * m) * y⁻¹ = (y * n * y⁻¹) * (y * m * y⁻¹) := by group
@@ -112,12 +105,12 @@ theorem fixed_point_free_of_natural {H T V : Subgroup D} {z : D} (hv : Vertex H 
     · rw [hxn]; exact hyn
     by_cases hxm : x = m
     · rw [hxm]; exact hfix
-    have hx_eq : x = n * m := eq_mul_of_ne_all' hnV hmV hx hn1 hm1 (Ne.symm hmn) hx1 hxn hxm
+    have hx_eq : x = n * m := kleinFour_eq_mul hnV hmV hx hn1 hm1 (Ne.symm hmn) hx1 hxn hxm
     rw [hx_eq]
     calc y * (n * m) * y⁻¹ = (y * n * y⁻¹) * (y * m * y⁻¹) := by group
       _ = n * m := by rw [hyn, hfix]
   have hyC : y ∈ Subgroup.centralizer (V : Set D) :=
-    Subgroup.mem_centralizer_iff.mpr fun x hx => (mul_eq_of_conj_eq (hall x hx)).symm
+    Subgroup.mem_centralizer_iff.mpr fun x hx => (CFSG.commute_of_conj_eq (hall x hx)).symm
   have hyQ : y ∈ pCoreOf 2 H := by
     rw [← hn.centralizer_eq]
     exact ⟨hy, hyC⟩

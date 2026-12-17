@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotBLift
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -46,7 +47,7 @@ theorem neighbour_data_minusPairTorus_of_four_le {f : ℕ} (hKc : Nat.card K = 2
     (LinearPilot.card_map_symm e _).symm ▸ odd_card_minusPairTorus hKc _ b c k,
     (F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e (centralizer_minusPairTorus hq _ b c k)
       (isHypCoord_coordinateQuadMinus _ b c k).pairTorusOf_le_centralizer_pairPerpOf
-      (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k)) hDk).symm,
+      (le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k)) hDk).symm,
     le_inf (LinearPilot.map_symm_le_centralizer_map_symm e
       ((isHypCoord_coordinateQuadMinus _ b c k).pairPerpOf_le_centralizer hq))
       (LinearPilot.map_symm_le_centralizer_singleton e _ htC),
@@ -61,7 +62,7 @@ theorem lieModel_map_minusPairPerp_four {f : ℕ} (hKc : Nat.card K = 2 ^ f) {b 
       e.symm.toMonoidHom).map L.subtype) :
     CFSG.Blueprint.LieModel D .PSU 4 2 f := by
   subst hDe
-  exact lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (LinearPilot.mapSymmMulEquiv e (minusPairPerp (K := K) (n := 4) _ b c k)).symm
     (lieModel_minusPairPerp_four hKc hirr k)
 
@@ -96,7 +97,7 @@ theorem neighbour_standard_minusPairTorus_of_four_le (hL : standardComponentIsSt
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) :=
   neighbour_standard_of_mulEquiv hL htC ht hK e (centralizer_minusPairTorus hq _ b c k)
     (isHypCoord_coordinateQuadMinus _ b c k).pairTorusOf_le_centralizer_pairPerpOf
-    (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k))
+    (le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k))
     (isQuasisimple_minusPairPerp_of_four_le hn hirr k)
     (fun _ hX hD _ hβ => eq_one_of_two_pow_fix_minusPairTorus hq hn hirr k hβ hX hD)
     hX htX hDe
@@ -128,7 +129,7 @@ theorem neighbour_standard_minusPairTorus_of_seitzSetting_of_four_le (hset : Sei
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact neighbour_standard_minusPairTorus_of_four_le hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_minus hset hn hKc hirr e htC ht) hq hn hirr k e hX htX hDe
@@ -145,7 +146,7 @@ theorem bLift_inputs_minusPairTorus_of_four_le (hset : SeitzSetting G L) {n f : 
       D = inSubgroup layer (L ⊓ centralizer (X : Set G)) ∧ CFSG.IsQuasisimple D ∧
       ∀ c ∈ centralizer (X : Set G) ⊓ centralizer ({t} : Set G) ⊓ centralizer (D : Set G),
         Odd (orderOf c) → c ∈ X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, -, -, -, -, hD, -, hDq, -⟩ :=
     neighbour_data_minusPairTorus_of_four_le hKc hq hn hirr k e htC hX hDe

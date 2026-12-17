@@ -21,7 +21,7 @@ theorem exists_lift_pow_two_pow {m : ℕ} (y : LinearFlag.projectiveSL 3 k) (hy 
   have h1 : s₀ ^ 2 ^ m ∈ LinearFlag.scalars 3 k := by
     rw [← LinearFlag.proj_eq_one_iff, map_pow]
     exact hy
-  have h3 : (s₀ ^ 2 ^ m) ^ 3 = 1 := SteinbergBQ.pow_three_eq_one_of_mem_scalars h1
+  have h3 : (s₀ ^ 2 ^ m) ^ 3 = 1 := LocalAnalysis.SteinbergCD.scalars_pow_three h1
   have h4 : (2 ^ m) ^ 2 % 3 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, Nat.pow_mod]
     norm_num
@@ -39,7 +39,7 @@ theorem mul_comm_of_proj_conj_eq {m : ℕ} {s : SL(3, k)} (hs : s ^ 2 ^ m = 1) (
   set z := s⁻¹ * (d * s * d⁻¹) with hzdef
   have hzc : Commute s z :=
     (Subgroup.mem_center_iff.mp (LinearFlag.scalars_le_center 3 k hz) s)
-  have hz3 : z ^ 3 = 1 := SteinbergBQ.pow_three_eq_one_of_mem_scalars hz
+  have hz3 : z ^ 3 = 1 := LocalAnalysis.SteinbergCD.scalars_pow_three hz
   have hdsd : d * s * d⁻¹ = s * z := by rw [hzdef, mul_inv_cancel_left]
   have hzn : z ^ 2 ^ m = 1 := by
     have h1 : (d * s * d⁻¹) ^ 2 ^ m = 1 := by rw [conj_pow, hs, mul_one, mul_inv_cancel]

@@ -17,31 +17,25 @@ theorem comm_refl_pTE : ∀ e : ZMod 8, dbit8 e = 0 → ∀ (u : (ZMod 8)ˣ) (b 
   revert e u b
   decide
 
-theorem dbit8_add_even : ∀ s e : ZMod 8, (s = 2 ∨ s = 6) → dbit8 e = 0 → dbit8 (s + e) = 0 := by
-  decide
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} (S : KDBase A C)
 
-theorem TE_le_C : S.TE ≤ centralizer ({t} : Set X) := (TE_le_T S).trans A.T_le_centralizer
+theorem TE_le_C : S.TE ≤ centralizer ({t} : Set X) := (KD8ab.TE_le_T S).trans A.T_le_centralizer
 
 theorem t_mem_TE : t ∈ S.TE := B_le_TE S (mem_B_t S)
 
 theorem k_mem_TE : S.k ∈ S.TE := B_le_TE S (mem_B_k S)
 
-theorem comm_tE {g : X} (hg : g ∈ S.TE) : g * t = t * g := comm_t (TE_le_T S hg)
+theorem comm_tE {g : X} (hg : g ∈ S.TE) : g * t = t * g := comm_t (KD8ab.TE_le_T S hg)
 
 theorem central_of_mem_B {g : X} (hg : g ∈ S.B) {h : X} (hh : h ∈ S.TE) : g * h = h * g :=
   comm_B_TE S hg hh
 
-theorem z_comm_of_mem_T {g : X} (hg : g ∈ S.TE) : S.z * g = g * S.z := z_comm S (TE_le_T S hg)
+theorem z_comm_of_mem_T {g : X} (hg : g ∈ S.TE) : S.z * g = g * S.z := z_comm S (KD8ab.TE_le_T S hg)
 
 theorem conj_mem_B_N {w : X} (hw : w ∈ normalizer (S.TE : Set X)) {b : X} (hb : b ∈ S.B) :
     w * b * w⁻¹ ∈ S.B :=
   conj_mem_B_of_mem_normalizer S hw hb
-
-theorem conj_z_eq {w : X} (hw : w ∈ normalizer (S.TE : Set X)) : w * S.z * w⁻¹ = S.z :=
-  conj_z_of_mem_normalizer S hw
 
 theorem mem_B_of_mem_E_inter {g : X} (hy : g ∈ S.E S.y) (hxy : g ∈ S.E (S.x * S.y)) :
     g ∈ S.B := by
@@ -132,8 +126,8 @@ theorem card_TE : Nat.card S.TE = 32 := by
       rcases Fin.exists_fin_two.mp ⟨a, rfl⟩ with rfl | rfl <;>
         rcases Fin.exists_fin_two.mp ⟨a', rfl⟩ with rfl | rfl
       · rfl
-      · exact absurd (by simpa using ha) (t_ne_one' (A := A)).symm
-      · exact absurd (by simpa using ha) (t_ne_one' (A := A))
+      · exact absurd (by simpa using ha) (L2K.t_ne_one (A := A)).symm
+      · exact absurd (by simpa using ha) (L2K.t_ne_one (A := A))
       · rfl
     rw [Subtype.ext hr, ha']
   have hsurj : Function.Surjective f := by

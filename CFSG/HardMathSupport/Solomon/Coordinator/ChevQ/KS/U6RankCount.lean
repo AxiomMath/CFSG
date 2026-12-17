@@ -76,8 +76,8 @@ theorem card_innerPart_ge {X : Type} [Group X] [Finite X] {K B : Subgroup X}
       Nat.card ↥(autImage B K) := by
     have h := card_actPre hperf (le_refl (autImage B K))
     rwa [actPre_autImage_eq hBN] at h
-  have hB3 := Bal209TwoAux.card_eq_pow_pRank Nat.prime_three hBel
-  have hC3 := Bal209TwoAux.card_eq_pow_pRank Nat.prime_three hCel
+  have hB3 := LocalAnalysis.GLTheoremB.MovingAround.Claims1116.card_eq_pow_pRank' Nat.prime_three hBel
+  have hC3 := LocalAnalysis.GLTheoremB.MovingAround.Claims1116.card_eq_pow_pRank' Nat.prime_three hCel
   have hP := card_autImage_le_three_mul hBN hx (hBel.2 x hx) hdec
   set c := CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X) : Subgroup X)
   set m := CFSG.Open.pRank 3 B

@@ -26,29 +26,6 @@ section CharTwo
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
 
-theorem weylElt_mul_canonicalRep_charTwo' (i : Fin τ.rank) (w : WeylGroup τ) :
-    weylElt τ K i 1 * canonicalRep (coxeterSystem τ) K w =
-      canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).simple i * w) := by
-  rw [weylElt_mul_canonicalRep]
-  split_ifs
-  · rfl
-  · rw [show (-1 : Kˣ) = 1 from Units.ext (CharTwo.neg_eq (1 : K)), torusElt_one, one_mul]
-
-theorem canonicalRep_wordProd_mul_charTwo' (ω : List (Fin τ.rank)) (v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).wordProd ω * v) =
-      (ω.map fun i => weylElt τ K i 1).prod * canonicalRep (coxeterSystem τ) K v := by
-  induction ω with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_mul, List.map_nil, List.prod_nil, one_mul]
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_assoc, ← weylElt_mul_canonicalRep_charTwo', ih,
-      List.map_cons, List.prod_cons, mul_assoc]
-
-theorem canonicalRep_mul_charTwo' (w v : WeylGroup τ) :
-    canonicalRep (coxeterSystem τ) K (w * v) =
-      canonicalRep (coxeterSystem τ) K w * canonicalRep (coxeterSystem τ) K v := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd_mul_charTwo', canonicalRep_wordProd hω]
-
 end CharTwo
 
 section Stab
@@ -108,11 +85,6 @@ theorem smul_single_neg_partner {w : WeylGroup .E6}
       have := hneg 2
       omega
 
-theorem weylElt_one_mul_self_charTwo (i : Fin Tag.E6.rank) :
-    weylElt .E6 K i 1 * weylElt .E6 K i 1 = 1 := by
-  rw [← canonicalRep_simple (coxeterSystem .E6) K i, ← canonicalRep_mul_charTwo',
-    CoxeterSystem.simple_mul_simple_self, canonicalRep_one]
-
 theorem canonicalRep_mem_yLeviF4_of_length :
     ∀ (n : ℕ) (w : WeylGroup .E6), (coxeterSystem .E6).length w = n →
       w ∈ parabolicWeylGroup .E6 nodes16 →
@@ -157,7 +129,7 @@ theorem canonicalRep_mem_yLeviF4_of_length :
     have hmem := ih (n - 1) (by omega) _ hlen1 (mul_mem hwJ hsi) hab'
     have e : w = w * simple .E6 1 * simple .E6 1 := by
       rw [mul_assoc, CoxeterSystem.simple_mul_simple_self, mul_one]
-    rw [e, canonicalRep_mul_charTwo', canonicalRep_simple]
+    rw [e, StandardType.KG87B.canonicalRep_mul_two, canonicalRep_simple]
     exact mul_mem hmem (weylElt_mem_yLeviF4 (Or.inl rfl))
   · subst h
     have hab' : ((w * simple .E6 3) • yAlphaAS = yAlphaAS ∧ (w * simple .E6 3) • yBetaAS = yBetaAS) ∨
@@ -168,7 +140,7 @@ theorem canonicalRep_mem_yLeviF4_of_length :
     have hmem := ih (n - 1) (by omega) _ hlen1 (mul_mem hwJ hsi) hab'
     have e : w = w * simple .E6 3 * simple .E6 3 := by
       rw [mul_assoc, CoxeterSystem.simple_mul_simple_self, mul_one]
-    rw [e, canonicalRep_mul_charTwo', canonicalRep_simple]
+    rw [e, StandardType.KG87B.canonicalRep_mul_two, canonicalRep_simple]
     exact mul_mem hmem (weylElt_mem_yLeviF4 (Or.inr rfl))
   all_goals
     obtain ⟨j, hij, hjJ, hsij⟩ : ∃ j : Fin Tag.E6.rank, ((i = 2 ∧ j = 4) ∨ (i = 4 ∧ j = 2)) ∧
@@ -212,12 +184,12 @@ theorem canonicalRep_mem_yLeviF4_of_length :
       rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · have e' : weylElt .E6 K 4 1 * weylElt .E6 K 2 1 =
             (weylElt .E6 K 2 1 * weylElt .E6 K 4 1)⁻¹ := by
-          rw [mul_inv_rev, inv_eq_of_mul_eq_one_left (weylElt_one_mul_self_charTwo 4),
-            inv_eq_of_mul_eq_one_left (weylElt_one_mul_self_charTwo 2)]
+          rw [mul_inv_rev, inv_eq_of_mul_eq_one_left (LocalAnalysis.GLTheoremA.Y10F.TwE6B.weylElt_one_sq_eq_one 4),
+            inv_eq_of_mul_eq_one_left (LocalAnalysis.GLTheoremA.Y10F.TwE6B.weylElt_one_sq_eq_one 2)]
         rw [e']
         exact inv_mem h24
       · exact h24
-    rw [e, canonicalRep_mul_charTwo', canonicalRep_mul_charTwo', canonicalRep_simple,
+    rw [e, StandardType.KG87B.canonicalRep_mul_two, StandardType.KG87B.canonicalRep_mul_two, canonicalRep_simple,
       canonicalRep_simple, mul_assoc]
     exact mul_mem hmem hji
 

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeList
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -131,20 +132,6 @@ theorem card_quot_center_of_surjective {Q R : Type*} [Group Q] [Group R] [Finite
   rw [hZmap]
   exact Subgroup.card_map_dvd _ _
 
-theorem two_pow_mul_odd_inj {a b O O' : ℕ} (hO : Odd O) (hO' : Odd O')
-    (h : 2 ^ a * O = 2 ^ b * O') : a = b ∧ O = O' := by
-  have hc₁ : Nat.Coprime (2 ^ a) O' := (Nat.coprime_two_left.2 hO').pow_left _
-  have hc₂ : Nat.Coprime (2 ^ b) O := (Nat.coprime_two_left.2 hO).pow_left _
-  have h1 : a ≤ b := by
-    have hdvd : 2 ^ a ∣ 2 ^ b * O' := ⟨O, h.symm⟩
-    exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hc₁.dvd_of_dvd_mul_right hdvd)
-  have h2 : b ≤ a := by
-    have hdvd : 2 ^ b ∣ 2 ^ a * O := ⟨O', h⟩
-    exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hc₂.dvd_of_dvd_mul_right hdvd)
-  have hab : a = b := le_antisymm h1 h2
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-
 theorem false_of_sl2_eq {q g z : ℕ} (hq : 4 ≤ q) (hg : g ∣ 3)
     (h : (q ^ 6 - 1) * g = (q ^ 2 - 1) * (q ^ 3 + 1) * z) : False := by
   have hq1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
@@ -210,14 +197,6 @@ theorem coprime_add_two {a b : ℕ} (ha : Odd a) (hba : b ∣ a) : Nat.Coprime (
     exact Nat.coprime_two_left.mpr ha
   exact Nat.Coprime.coprime_dvd_right hba hc
 
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h1 : 2 ^ k = 2 * 2 ^ (k - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have h2 : 1 ≤ 2 ^ (k - 1) := Nat.one_le_two_pow
-  exact ⟨2 ^ (k - 1) - 1, by omega⟩
-
 theorem sq_sub_one_dvd {x : ℕ} : x ^ 2 - 1 ∣ x ^ 4 - 1 ∧ x ^ 2 - 1 ∣ x ^ 6 - 1 :=
   ⟨Nat.pow_sub_one_dvd_pow_sub_one x (by norm_num), Nat.pow_sub_one_dvd_pow_sub_one x (by norm_num)⟩
 
@@ -225,7 +204,7 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
     {n : ℕ} (hn : 2 ≤ n) (hcard : Nat.card (X ⧸ Subgroup.center X) = ordTwistedA 2 (2 ^ n))
     (hodd : Odd (Nat.card (Subgroup.center X))) : False := by
   classical
-  obtain ⟨r, hr, hUr⟩ := L1295B.two_part_ordTwistedA_two (n := n) (by omega)
+  obtain ⟨r, hr, hUr⟩ := GroupTheory.two_part_ordTwistedA_two (e := n) (by omega)
   set q := 2 ^ n with hqdef
   have hq4 : 4 ≤ q := by
     calc 4 = 2 ^ 2 := by norm_num
@@ -286,8 +265,8 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
         Vol2.Ch10.SecA.card_SL_two_pow hK]
     have hodd' : Odd (4 ^ m - 1) := by
       rw [show (4 : ℕ) ^ m = 2 ^ (2 * m) by rw [pow_mul]; norm_num]
-      exact odd_two_pow_sub_one (by omega)
-    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hX2)
+      exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
+    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hX2)
     have h4 : q ^ 6 = 4 ^ m := by
       rw [hm3, hqdef, ← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
       ring_nf
@@ -299,10 +278,10 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
     have h1 : Nat.card X = 2 ^ (3 * m) * ((2 ^ (3 * m) - 1) * (2 ^ (2 * m) - 1)) := by
       rw [Nat.card_congr e.toEquiv,
         ← Nat.card_congr (specialLinearGroupEquivStatedSL 3 K).toEquiv,
-        Vol2.Ch10.SecA.card_SL_three_pow hK]
+        Vol2.Ch11.SecC.B51.card_SL3_eq_pow hK]
     have hodd' : Odd ((2 ^ (3 * m) - 1) * (2 ^ (2 * m) - 1)) :=
-      (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
-    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hX2)
+      (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
+    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hX2)
     have hmn : m = n := by omega
     subst hmn
     refine false_of_sl3_eq hq4 hg3 hodd (z := z) ?_
@@ -316,8 +295,8 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
     have h1 : Nat.card X = 2 ^ (4 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) := by
       rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_Sp4_pow hK]
     have hodd' : Odd ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) :=
-      (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
-    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hX2)
+      (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
+    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hX2)
     set s := 2 ^ m with hs
     have e2 : (2 : ℕ) ^ (2 * m) = s ^ 2 := by rw [hs, ← pow_mul, mul_comm]
     have e4 : (2 : ℕ) ^ (4 * m) = s ^ 4 := by rw [hs, ← pow_mul, mul_comm]
@@ -336,7 +315,7 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
           _ = (q ^ 2 - 1) * (q ^ 3 + 1) * z := by rw [hrg]
       rw [h2, show s ^ 4 - 1 + 2 = s ^ 4 + 1 by omega]
       exact ⟨(q ^ 2 - 1) * z, by ring⟩
-    have hodd4 : Odd (s ^ 4 - 1) := by rw [← e4]; exact odd_two_pow_sub_one (by omega)
+    have hodd4 : Odd (s ^ 4 - 1) := by rw [← e4]; exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
     have hc : Nat.Coprime (s ^ 4 - 1 + 2) ((s ^ 2 - 1) * (s ^ 4 - 1)) :=
       Nat.Coprime.mul_right (coprime_add_two hodd4 sq_sub_one_dvd.1)
         (coprime_add_two hodd4 dvd_rfl)
@@ -350,8 +329,8 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
     have e2 : (2 : ℕ) ^ (2 * m) = s ^ 2 := by rw [hs, ← pow_mul, mul_comm]
     have hodd' : Odd ((s ^ 6 - 1) * (s ^ 2 - 1)) := by
       rw [← e6, ← e2]
-      exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
-    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hX2)
+      exact (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
+    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hX2)
     have hqs : q ^ 3 = s ^ 6 := by rw [hq3, ← e6, hm3]
     have hs6 : 64 ≤ s ^ 6 := by
       have : 2 ≤ s := by
@@ -366,7 +345,7 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
           _ = (q ^ 2 - 1) * (q ^ 3 + 1) * z := by rw [hrg]
       rw [h2, show s ^ 6 - 1 + 2 = s ^ 6 + 1 by omega]
       exact ⟨(q ^ 2 - 1) * z, by ring⟩
-    have hodd6 : Odd (s ^ 6 - 1) := by rw [← e6]; exact odd_two_pow_sub_one (by omega)
+    have hodd6 : Odd (s ^ 6 - 1) := by rw [← e6]; exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
     have hc : Nat.Coprime (s ^ 6 - 1 + 2) ((s ^ 6 - 1) * (s ^ 2 - 1)) :=
       Nat.Coprime.mul_right (coprime_add_two hodd6 dvd_rfl)
         (coprime_add_two hodd6 sq_sub_one_dvd.2)
@@ -374,7 +353,7 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
     omega
   ·
     have h1 : Nat.card X ≤ 12096 := by
-      rw [Nat.card_congr e.toEquiv, ← U3.card_quasithinG2_two hK]
+      rw [Nat.card_congr e.toEquiv, ← C124.card_G2_two hK]
       exact Subgroup.card_le_card_group N
     omega
   ·
@@ -395,14 +374,14 @@ theorem false_of_b42Types_psu3 {X : Type} [Group X] [Finite X] (hX : Bridge.B42T
     · have h1 : Nat.card X = 20160 := by
         rw [Nat.card_congr e.toEquiv,
           ← Nat.card_congr (specialLinearGroupEquivStatedSL 4 K).toEquiv,
-          Vol2.Ch10.SecA.card_SL_four_of_two hK2]
+          card_sl_four hK2]
       omega
     · have h1 : Nat.card X = 2 ^ 10 * 9765 := by
         rw [Nat.card_congr e.toEquiv,
           ← Nat.card_congr (specialLinearGroupEquivStatedSL 5 K).toEquiv,
-          Vol2.Ch10.SecA.card_SL_five_of_two hK2]
+          card_sl_five hK2]
         norm_num
-      have := (two_pow_mul_odd_inj (by decide) hrz (h1.symm.trans hX2)).1
+      have := (two_pow_mul_odd_eq (by decide) hrz (h1.symm.trans hX2)).1
       omega
 
 end CFSG.Quasithin.H13.A6.A6S20

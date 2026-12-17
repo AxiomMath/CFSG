@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerEmbedBase
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Struct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -27,27 +28,20 @@ private theorem gS_eq_MG : GL62.gS = GL62.dg e12 * GL62.dg cyc3 * GL62.gG * GL62
   refine Units.ext ?_
   decide
 
-theorem cGL_mem_MS : GL62.cGL ∈ GL62.MS := by
-  have h1 := z0_mem_MS
-  have h2 := dg_mem_MS e12
-  have h3 := gS_mem_MS
-  rw [cGL_eq_MS]
-  exact mul_mem (mul_mem (mul_mem h1 h2) h3) (mul_mem (mul_mem h1 h2) h3)
-
 theorem cGL_mem_MG : GL62.cGL ∈ GL62.MG := by
-  have h1 : GL62.z₀ ∈ GL62.MG := mem_sup_left z0_mem_B₀
-  have h2 : GL62.dg cyc3 ∈ GL62.MG := mem_sup_left (dg_mem_B₀ _)
-  have h3 : GL62.gG ∈ GL62.MG := mem_sup_right (mem_zpowers _)
+  have h1 : GL62.z₀ ∈ GL62.MG := Subgroup.mem_sup_left GL62.z0_mem_B₀
+  have h2 : GL62.dg cyc3 ∈ GL62.MG := Subgroup.mem_sup_left (GL62.dg_mem_B₀ _)
+  have h3 : GL62.gG ∈ GL62.MG := Subgroup.mem_sup_right (mem_zpowers _)
   rw [cGL_eq_MG]
   exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem h1 h3)
     h2) h3) h1) h2) h2) h3) h2) h3
 
 theorem MS_le_MG : GL62.MS ≤ GL62.MG := by
   refine sup_le le_sup_left (zpowers_le.2 ?_)
-  have h1 : GL62.z₀ ∈ GL62.MG := mem_sup_left z0_mem_B₀
-  have h2 : GL62.dg e12 ∈ GL62.MG := mem_sup_left (dg_mem_B₀ _)
-  have h3 : GL62.dg cyc3 ∈ GL62.MG := mem_sup_left (dg_mem_B₀ _)
-  have h4 : GL62.gG ∈ GL62.MG := mem_sup_right (mem_zpowers _)
+  have h1 : GL62.z₀ ∈ GL62.MG := Subgroup.mem_sup_left GL62.z0_mem_B₀
+  have h2 : GL62.dg e12 ∈ GL62.MG := Subgroup.mem_sup_left (GL62.dg_mem_B₀ _)
+  have h3 : GL62.dg cyc3 ∈ GL62.MG := Subgroup.mem_sup_left (GL62.dg_mem_B₀ _)
+  have h4 : GL62.gG ∈ GL62.MG := Subgroup.mem_sup_right (mem_zpowers _)
   rw [gS_eq_MG]
   exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem
     (mul_mem (mul_mem h2 h3) h4) h1) h3) h2) h3) h4) h1) h3) h2) h4
@@ -112,7 +106,7 @@ theorem exists_frattini
     have h2 : c ^ k ∈ normalizer (P' : Set H) := le_normalizer (zpow_mem hcP' k)
     have h3 : d = d * c ^ (-k) * c ^ k := by group
     rw [h3]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right h2)
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
   rw [eq_top_iff, ← hfr]
   exact sup_le le_sup_left (hDle.trans (sup_le le_sup_right le_sup_left))
 
@@ -141,7 +135,7 @@ private theorem exists_mul_of_mem_cent {O : Subgroup G} (hOC : O ≤ centralizer
       rw [← h3]
       exact ho
   rw [sup_comm] at hx
-  exact (WF9.mem_sup_iff_of_le_normalizer hle).1 hx
+  exact (mem_sup_of_le_normalizer_he_kz hle).1 hx
 
 variable {hn : 8 ≤ n} {κ : GL (Fin 3) (ZMod 2) →* G} {E₀ : Subgroup G}
 
@@ -174,11 +168,11 @@ theorem mem_oddCoreOf_of_normalizes (hH : HData θ hn z T) (hc : ModIso.TCoords 
   have huT : t * ((ĉ : G) * t⁻¹ * (ĉ : G)⁻¹) ∈ T :=
     mul_mem ht ((mem_normalizer_iff.1 ĉ.2 _).1 (inv_mem ht))
   have hvO : o * ((ĉ : G) * o⁻¹ * (ĉ : G)⁻¹) ∈ O :=
-    mul_mem ho (ModIso.conj_mem_oddCoreOf' ĉ.2 (inv_mem ho))
+    mul_mem ho (conj_mem_oddCoreOf ĉ.2 (inv_mem ho))
   have hto : t * o = o * t := mem_centralizer_iff.1 (hOC ho) t ht
   have e1 : t⁻¹ * o⁻¹ = o⁻¹ * t⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hto]
   have e2 : t * ((ĉ : G) * o⁻¹ * (ĉ : G)⁻¹) = ((ĉ : G) * o⁻¹ * (ĉ : G)⁻¹) * t :=
-    mem_centralizer_iff.1 (hOC (ModIso.conj_mem_oddCoreOf' ĉ.2 (inv_mem ho))) t ht
+    mem_centralizer_iff.1 (hOC (conj_mem_oddCoreOf ĉ.2 (inv_mem ho))) t ht
   have hqvu : (y : G) * ĉ * (y : G)⁻¹ * (ĉ : G)⁻¹ =
       (o * ((ĉ : G) * o⁻¹ * (ĉ : G)⁻¹)) * (t * ((ĉ : G) * t⁻¹ * (ĉ : G)⁻¹)) := by
     rw [← hyot]
@@ -235,13 +229,13 @@ theorem exists_sl_compl (hH : HData θ hn z T) (hzz : z * z = 1) (hc : ModIso.TC
     exact Nat.Coprime.pow_left 6 (coprime_card_oddCoreOf _))))
   have hzN : z ∈ N := hH.n0.norm
   have hOnorm : ∀ g ∈ N, ∀ x ∈ O, g * x * g⁻¹ ∈ O := fun g hg x hx =>
-    ModIso.conj_mem_oddCoreOf' hg hx
+    conj_mem_oddCoreOf hg hx
   have hTnorm : ∀ g ∈ N, ∀ x ∈ T, g * x * g⁻¹ ∈ T := fun g hg x hx =>
     (mem_normalizer_iff.1 hg x).1 hx
   have hrange : ∀ h : N, ρ h ∈ (Hbar T).map Ψ.toMonoidHom := fun h => ⟨_, ⟨h, rfl⟩, rfl⟩
   have hcM : GL62.cGL ∈ (Hbar T).map Ψ.toMonoidHom := by
     rcases hX with h | h <;> rw [h]
-    · exact cGL_mem_MS
+    · exact HigherRank.YamadaG23.n24_cGL_mem_MS
     · exact cGL_mem_MG
   have hMnorm : (Hbar T).map Ψ.toMonoidHom ≤
       normalizer (zpowers GL62.cGL : Set (GL (Fin 6) (ZMod 2))) := by
@@ -278,7 +272,7 @@ theorem exists_sl_compl (hH : HData θ hn z T) (hzz : z * z = 1) (hc : ModIso.TC
   have hXpN : Xp ≤ N := sup_le hON hYGN
   have hXpC : ∀ x ∈ Xp, x ∈ centralizer (T : Set G) → x ∈ O := by
     intro x hx hxC
-    obtain ⟨o, ho, y, hy, rfl⟩ := (WF9.mem_sup_iff_of_le_normalizer hYGnO).1 hx
+    obtain ⟨o, ho, y, hy, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hYGnO).1 hx
     have hyC : y ∈ centralizer (T : Set G) := by
       have h := mul_mem (inv_mem (hOC ho)) hxC
       rwa [inv_mul_cancel_left] at h
@@ -298,7 +292,7 @@ theorem exists_sl_compl (hH : HData θ hn z T) (hzz : z * z = 1) (hc : ModIso.TC
     have h := hOnorm y (hYGN hy) o ho
     have h2 : y * o = (y * o * y⁻¹) * y := by group
     rw [h2]
-    exact mul_mem (mem_sup_left h) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right hy)
   obtain ⟨t, ht, x, hx, htx⟩ := hNT z hzN
   have hxz : x = t⁻¹ * z := by rw [← htx]; group
   have hx2 : (t⁻¹ * z) ^ 2 = 1 := by
@@ -335,8 +329,8 @@ theorem exists_sl_compl (hH : HData θ hn z T) (hzz : z * z = 1) (hc : ModIso.TC
     obtain ⟨t', ht', x, hx, rfl⟩ := hNT g hg
     have h1 : t' * x = (t' * s) * (s⁻¹ * x * s) * s⁻¹ := by group
     rw [h1]
-    refine mul_mem (mul_mem (mem_sup_right (hTC (mul_mem ht' hs))) (mem_sup_left ⟨x, hx, ?_⟩))
-      (mem_sup_right (hTC (inv_mem hs)))
+    refine mul_mem (mul_mem (Subgroup.mem_sup_right (hTC (mul_mem ht' hs))) (Subgroup.mem_sup_left ⟨x, hx, ?_⟩))
+      (Subgroup.mem_sup_right (hTC (inv_mem hs)))
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
 
 end CFSG.OddStandard.AltStdSmall4.Tower

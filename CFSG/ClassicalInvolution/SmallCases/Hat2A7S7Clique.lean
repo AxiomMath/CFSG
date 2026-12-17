@@ -25,10 +25,10 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K K' : Subgrou
 
 theorem exists_rep_a7 (hP : PartIHypG8 Ω) (hW : W ∈ WSet Ω) {M : Subgroup G} (hM : M ∈ Ω) :
     ∃ g : G, ∃ ρ : Rep Ω W, ρ.K = conjSub g M := by
-  obtain ⟨R, hR⟩ := MuTab.exists_sylow2In M
+  obtain ⟨R, hR⟩ := Sec7.exists_isSylow2In M
   obtain ⟨S', hWS'⟩ := exists_sylow_ge_of_mem_WSet hW
   obtain ⟨S₀, hS₀⟩ := hR.2.1.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₀ S'
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S'
   have hD : conjSub g R ∈ DSet Ω W := by
     refine Q3.Q3CL.Thompson.mem_DSet_of_le_sylow hP.hyp hW hWS'
       (RSet.conj hP.hyp.conjInvariant (mem_RSet_of_isSylow2In hM hR) g) ?_

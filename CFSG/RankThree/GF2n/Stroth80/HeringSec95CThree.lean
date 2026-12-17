@@ -218,7 +218,7 @@ theorem isTypeA2_of_conj95 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   by_contra hnA
   have hxL : z * y * z⁻¹ ∈ LB M Q B := by
     have : z * y * z⁻¹ ∈ conjSubgroup z (LB M Q B) :=
-      conj_mem95 z (Subgroup.mem_inf.mp hy).1
+      Tim78.mul_mul_inv_mem_conjSubgroup z (Subgroup.mem_inf.mp hy).1
     rwa [hzL] at this
   have := rank95_le_six h34 h91b hs hr hzM hy hxL hxN hnA
   omega

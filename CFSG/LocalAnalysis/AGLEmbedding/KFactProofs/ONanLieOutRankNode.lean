@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutRankLevi
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeRankOne
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem QuasiNode.of_equiv [Finite K] {D : UniversalRootDatum K} {i : Fin D.rank
     (hp : p.Prime) {G : Type*} [Group G] (e : ↥(rankOne D.rootGroup i) ≃* G)
     (hq : CFSG.Open.IsQuasisimple G) (hsq : p ^ 2 ∣ Nat.card G)
     (hc : ¬ p ∣ Nat.card ↥(Subgroup.center G)) : QuasiNode D p i where
-  quasisimple := Components.quasisimple_of_equiv e hq
+  quasisimple := Open.IsQuasisimple.of_mulEquiv e hq
   sq_dvd := (Nat.card_congr e.toEquiv) ▸ hsq
   center_coprime := fun hd => by
     have : Fact p.Prime := ⟨hp⟩
@@ -47,9 +48,9 @@ variable {k : Type} [Field k] [Finite k] [CharP k 2]
 omit [Finite k] in
 theorem sl2_isQuasisimple (h4 : 4 ≤ Nat.card k) :
     CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) k) := by
-  have := sl2_isSimpleGroup h4
+  have := Quasithin.H.Om4.sl2_isSimple h4
   exact ⟨(sl2_isPerfect h4).commutator_eq_top,
-    ((QuotientGroup.quotientMulEquivOfEq sl2_center_eq_bot).trans
+    ((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
       QuotientGroup.quotientBot).isSimpleGroup⟩
 
 theorem QuasiNode.of_equiv_sl2 {K : Type*} [Group K] [Finite K] {D : UniversalRootDatum K}
@@ -57,8 +58,8 @@ theorem QuasiNode.of_equiv_sl2 {K : Type*} [Group K] [Finite K] {D : UniversalRo
     (hpk : p ^ 2 ∣ Nat.card k ^ 2 - 1)
     (e : ↥(rankOne D.rootGroup i) ≃* Matrix.SpecialLinearGroup (Fin 2) k) : QuasiNode D p i :=
   QuasiNode.of_equiv hp e (sl2_isQuasisimple h4)
-    (by rw [card_sl2]; exact Dvd.dvd.mul_left hpk _)
-    (by rw [sl2_center_eq_bot, Subgroup.card_bot]; exact hp.not_dvd_one)
+    (by rw [card_specialLinearGroup_two]; exact Dvd.dvd.mul_left hpk _)
+    (by rw [center_SL2_eq_bot', Subgroup.card_bot]; exact hp.not_dvd_one)
 
 end SL2
 

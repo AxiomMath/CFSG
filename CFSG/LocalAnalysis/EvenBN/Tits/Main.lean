@@ -33,7 +33,7 @@ theorem bnFamily_Tits_of_exclusion (h : TitsCenterlessExclusion) :
     · exact (hodd (by rw [hk]; exact Nat.even_pow.2 ⟨even_two, by omega⟩)).elim
   let e : L ≃* L ⧸ center L :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have hmL : LieModel L .Tits 0 2 1 := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+  have hmL : LieModel L .Tits 0 2 1 := LieModel.of_mulEquiv e.symm hm
   exact h G L ⟨⟨inferInstance, hnonab, hK, hL, hcore, ⟨S, hS⟩⟩, hZ, hmL⟩
 
 end CFSG.LocalAnalysis.EvenBN.Tits

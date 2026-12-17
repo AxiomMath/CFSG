@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSURoot
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSLCoreCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,15 +19,6 @@ namespace AutPSU
 section Lift
 
 variable {X : Type*} [Group X] [Finite X] {Z : Subgroup X} [Z.Normal]
-
-omit [Finite X] [Z.Normal] in
-theorem eq_one_of_mem_of_pow (hZ : Odd (Nat.card Z)) {z : X} (hz : z ∈ Z) {a : ℕ}
-    (ha : z ^ 2 ^ a = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one ha
-  have h2 : orderOf z ∣ Nat.card Z := Subgroup.orderOf_dvd_natCard _ hz
-  have hcop : Nat.Coprime (2 ^ a) (Nat.card Z) :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hZ)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem exists_lift_of_odd (hZc : Z ≤ Subgroup.center X) (hZ : Odd (Nat.card Z))
     (Q : Subgroup (X ⧸ Z)) (hQ : IsPGroup 2 Q) :
@@ -67,7 +61,7 @@ theorem exists_lift_of_odd (hZc : Z ≤ Subgroup.center X) (hZ : Odd (Nat.card Z
       have := pow_card_eq_one' (G := S) (x := ⟨x, hxS⟩)
       exact congrArg Subtype.val this
     rw [Subgroup.mem_bot]
-    exact eq_one_of_mem_of_pow hZ hxZ hx
+    exact eq_one_of_mem_odd hZ hxZ hx
   have hSQ : S.map π = Q := by
     have hinj : Function.Injective (π.comp S.subtype) := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -101,7 +95,7 @@ theorem exists_lift_of_odd (hZc : Z ≤ Subgroup.center X) (hZ : Odd (Nat.card Z
   have hz1 : (s⁻¹ * x) ^ 2 ^ (a + k) = 1 := by
     rw [hcomm.mul_pow, inv_pow, pow_add, pow_mul, pow_mul, ha, one_pow, mul_one, ← pow_mul,
       mul_comm, pow_mul, hsk, one_pow, inv_one]
-  have hone := eq_one_of_mem_of_pow hZ hz hz1
+  have hone := eq_one_of_mem_odd hZ hz hz1
   rw [← inv_mul_eq_one.mp hone]
   exact hsS
 
@@ -141,7 +135,7 @@ theorem odd_card_normOneScalars (H : Subgroup (GL (Fin n) K)) :
     rw [hc, ← map_pow, pow_card_eq_one', map_one]
   have hdvd := orderOf_dvd_of_pow_eq_one hpow
   rw [hx] at hdvd
-  exact (Nat.not_even_iff_odd.mpr AutPSL.odd_card_units) (even_iff_two_dvd.mpr hdvd)
+  exact (Nat.not_even_iff_odd.mpr CGT.PushingUpLit.A78Sp4.odd_card_units) (even_iff_two_dvd.mpr hdvd)
 
 end Scalars
 

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellPropagation
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,26 +35,6 @@ theorem le_of_noPQuotient [Finite G] {p : ℕ} [Fact p.Prime] {Y D : Subgroup G}
       obtain ⟨k, hk⟩ := h x hx.1
       exact mem_of_not_dvd_orderOf_of_pow_mem hx.2 hk
 
-theorem exists_pow_mem_of_mem_sup_pGroup {p : ℕ} {L R : Subgroup G} (hR : IsPGroup p R)
-    (hRN : R ≤ normalizer (L : Set G)) {g : G} (hg : g ∈ L ⊔ R) : ∃ k : ℕ, g ^ p ^ k ∈ L := by
-  rw [sup_comm] at hg
-  obtain ⟨r, hr, l, hl, rfl⟩ := C5.mem_sup_of_le_normalizer hRN hg
-  obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
-  have hk' : r ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hpow : ∀ n : ℕ, ∃ l' ∈ L, (r * l) ^ n = r ^ n * l' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, one_mem _, by simp⟩
-    | succ n ih =>
-      obtain ⟨l', hl', he⟩ := ih
-      refine ⟨(r⁻¹ * l' * r) * l, mul_mem ?_ hl, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.mp (hRN (inv_mem hr)) l').mp hl'
-        simpa using this
-      · rw [pow_succ, he]
-        simp [pow_succ, mul_assoc]
-  obtain ⟨l', hl', he⟩ := hpow (p ^ k)
-  exact ⟨k, by rw [he, hk', one_mul]; exact hl'⟩
-
 theorem mem_normalizer_conjJoin {T Y : Subgroup G} {t : G} (ht : t ∈ T) :
     t ∈ normalizer ((conjJoin T Y : Subgroup G) : Set G) := by
   have key : ∀ t ∈ T, ∀ x ∈ conjJoin T Y, t * x * t⁻¹ ∈ conjJoin T Y := by
@@ -64,7 +49,7 @@ theorem mem_normalizer_conjJoin {T Y : Subgroup G} {t : G} (ht : t ∈ T) :
     · intro a b ha hb
       have := mul_mem ha hb
       simpa [mul_assoc] using this
-  exact mem_normalizer_of_conj_mem (key t ht)
+  exact mem_normalizer_of_both (key t ht)
     (fun x hx => by simpa using key t⁻¹ (T.inv_mem ht) x hx)
 
 theorem mem_normalizer_of_characteristic {R C : Subgroup G} (hC : (C.subgroupOf R).Characteristic)
@@ -87,7 +72,7 @@ theorem mem_normalizer_of_characteristic {R C : Subgroup G} (hC : (C.subgroupOf 
       Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx)
     rw [h1] at h2
     exact Subgroup.mem_subgroupOf.mp h2
-  exact mem_normalizer_of_conj_mem (key t ht)
+  exact mem_normalizer_of_both (key t ht)
     (fun x hx => by simpa using key t⁻¹ (inv_mem ht) x hx)
 
 theorem subgroupOf_isSubnormal_map_conj {H Y : Subgroup G} (g : G)
@@ -149,7 +134,7 @@ theorem normal_Sylow_part_block_centrality {X T N R P : Subgroup G} (hT : IsSylo
   have hTN : T ≤ normalizer (N : Set G) := fun t ht => hNn (hTX ht)
   have hRN : R ≤ normalizer (N : Set G) := fun r hr => hNn (hRX hr)
   have hTNR : T ≤ normalizer (NR : Set G) := fun t ht =>
-    C1.mem_normalizer_sup (hTN ht) (hRTn ht)
+    mem_normalizer_sup' (hTN ht) (hRTn ht)
   have hXNR : X ≤ normalizer (NR : Set G) := by
     rw [← hXNT]
     exact sup_le (fun n hn => Subgroup.le_normalizer (hNNR hn)) hTNR
@@ -167,7 +152,7 @@ theorem normal_Sylow_part_block_centrality {X T N R P : Subgroup G} (hT : IsSylo
     have := (Subgroup.mem_normalizer_iff.mp (hTN t.2) y).mp (hYN i hy)
     simpa using this
   have hTD : T ≤ normalizer (D : Set G) := fun t ht =>
-    mem_normalizer_iSup (fun i => conjJoin T (Y i)) (fun i => mem_normalizer_conjJoin ht)
+    fam_normalizer_iSup (fun i => conjJoin T (Y i)) (fun i => mem_normalizer_conjJoin ht)
   have hYD : ∀ i, Y i ≤ D := by
     intro i y hy
     refine Subgroup.mem_iSup_of_mem i
@@ -215,7 +200,7 @@ theorem normal_Sylow_part_block_centrality {X T N R P : Subgroup G} (hT : IsSylo
     have hle : ⁅Q, Y ⟨0, hs⟩⁆ ≤ ⁅Q, N⁆ := Subgroup.commutator_mono le_rfl (hYN ⟨0, hs⟩)
     rw [hQY0, h0, le_bot_iff] at hle
     exact blockU_ne_bot_of_isShort2 (hY ⟨0, hs⟩).1 hle
-  have hUQ : ⁅Q, N⁆ ≤ Q := commutator_le_left_of_normalizes (hNNR.trans hNRQ)
+  have hUQ : ⁅Q, N⁆ ≤ Q := comm_le_of_le_normalizer (hNNR.trans hNRQ)
   have hUab : ∀ a ∈ ⁅Q, N⁆, ∀ b ∈ ⁅Q, N⁆, a * b = b * a := by
     intro a ha b hb
     obtain ⟨-, hac, -⟩ := mem_centerTorsion_iff.mp (hQNW ha)

@@ -5,6 +5,8 @@ public import CFSG.Sporadic.J4.QT2LocUniq
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aJ4C
+import Certificates.Kernel.J4Count.StarsBase2
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -14,27 +16,13 @@ open CFSG.Open CFSG.Blueprint CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT
 open CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs CFSG.QuasithinUnique.Ch1.SporLat.M24
 
 theorem finite_J : Finite J :=
-  Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
-
-theorem isSylowTwoOf_P0 :
-    QuasithinUnique.IsSylowTwoOf P0 ⊤ := by
-  have hF := j4Facts
-  have hM := hF.mat
-  have := finite_J
-  refine QuasithinUnique.K1.isSylowTwoOf_top_iff.mpr
-    ⟨IsPGroup.of_card (card_P0 hM hF), fun h => ?_⟩
-  have h1 := Subgroup.card_mul_index P0
-  rw [card_P0 hM hF, card_J hF] at h1
-  norm_num at h1
-  have h2 : P0.index = 41377816699065 := by omega
-  rw [h2] at h
-  norm_num at h
+  Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ j4Facts]; norm_num)
 
 theorem le_P0_of_isPGroup
     {P : Subgroup J} (hP : IsPGroup 2 P)
     (hSP : P0 ≤ Subgroup.normalizer (P : Set J)) : P ≤ P0 := by
   have := finite_J
-  exact OE5.le_of_isPGroup isSylowTwoOf_P0 hP hSP
+  exact OE5.le_of_isPGroup J4Loc.isSylowTwoOf_P0 hP hSP
 
 theorem nonempty_quot_equiv_m24 :
     Nonempty (↥Hj ⧸ (Eg uJ 11).subgroupOf Hj ≃* CFSG.Blueprint.NativeSporadic.Carrier .M24) :=
@@ -58,8 +46,8 @@ theorem card_map_quot
   have h1 := Subgroup.card_mul_index
     ((Y.subgroupOf Hj).map (QuotientGroup.mk' ((Eg uJ 11).subgroupOf Hj)))
   have h2 := Subgroup.card_mul_index (Y.subgroupOf Hj)
-  rw [hidx, card_Hj_quotient] at h1
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYH).toEquiv, hY, card_Hj hF] at h2
+  rw [hidx, CertificateChecks.KernelJ4Count.Stars.card_Hj_quotient] at h1
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYH).toEquiv, hY, J4Facts.cardHj hF] at h2
   have h3 : a * (Y.subgroupOf Hj).index = 244823040 := by
     have h4 : 2 ^ 11 * (a * (Y.subgroupOf Hj).index) = 2 ^ 11 * 244823040 := by
       rw [show (2 : ℕ) ^ 11 * 244823040 = 501397585920 by norm_num, ← h2]
@@ -84,7 +72,7 @@ theorem not_le_Hj
       rw [← hm, ← card_P0 hM hF]
       exact Subgroup.card_dvd_of_le le_sup_right
     have h2 : 15 * 2 ^ m ∣ 86775571046077562880 := by
-      rw [← hm, ← card_J hF]
+      rw [← hm, ← J4Facts.cardJ hF]
       exact Subgroup.card_subgroup_dvd_card _
     have h1' : 2 ^ 21 ∣ 2 ^ m :=
       (Nat.Coprime.pow_left 21 (by norm_num : Nat.Coprime 2 15)).dvd_of_dvd_mul_left h1
@@ -103,7 +91,7 @@ theorem not_le_Hj
     refine QuasithinUnique.K1.isSylowTwoOf_top_iff.mpr ⟨IsPGroup.of_card hTc, fun h => ?_⟩
     have h1 := Subgroup.card_mul_index
       ((P0.subgroupOf Hj).map (QuotientGroup.mk' ((Eg uJ 11).subgroupOf Hj)))
-    rw [hTc, card_Hj_quotient] at h1
+    rw [hTc, CertificateChecks.KernelJ4Count.Stars.card_Hj_quotient] at h1
     norm_num at h1
     have h2 : ((P0.subgroupOf Hj).map
         (QuotientGroup.mk' ((Eg uJ 11).subgroupOf Hj))).index = 239085 := by omega
@@ -115,7 +103,7 @@ theorem not_le_Hj
       Subgroup.mem_subgroupOf.mpr ((le_sup_right : P0 ≤ B ⊔ P0) (Subgroup.mem_subgroupOf.mp hx))
   have hall : ∀ r ∈ m24Mems, r.order ≠ 15360 := by decide
   rcases m24_overgroups m24Lat_of_cert nonempty_quot_equiv_m24 hT hTY with h | ⟨r, hr, hrc, -⟩
-  · rw [h, Subgroup.card_top, card_Hj_quotient] at hYc
+  · rw [h, Subgroup.card_top, CertificateChecks.KernelJ4Count.Stars.card_Hj_quotient] at hYc
     norm_num at hYc
   · rw [hYc] at hrc
     exact hall r hr (by rw [← hrc]; norm_num)

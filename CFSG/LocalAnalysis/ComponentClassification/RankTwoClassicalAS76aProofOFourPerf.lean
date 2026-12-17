@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOFour
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFourSplitNormal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,16 +15,8 @@ section Determinant
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem exists_unit_sq_charTwo (δ : Kˣ) : ∃ c : Kˣ, c ^ 2 = δ := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) (δ : K)
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    simp at hr
-  exact ⟨Units.mk0 r hr0, Units.ext (by simp [hr, sq])⟩
-
 theorem rho_mem_specialImage_charTwo (z : equalDeterminants K) : rho z ∈ specialImage K := by
-  obtain ⟨c, hc⟩ := exists_unit_sq_charTwo (commonDeterminant z)⁻¹
+  obtain ⟨c, hc⟩ := exists_sq_unit (commonDeterminant z)⁻¹
   have hdet : ∀ c : Kˣ, commonDeterminant (scalarPair c) = c ^ 2 := fun c => by
     apply Units.ext
     simp [commonDeterminant, scalarPair, Matrix.GeneralLinearGroup.det, sq]

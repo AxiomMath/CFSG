@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5GL2
 public import CFSG.GH74.GLS.LU.StdPairLin
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,12 +33,6 @@ theorem det_conj_blk (Q : GL (Fin 3) K) (A : GL (Fin 2) K) :
     rw [← Units.val_mul, map_mul]
     congr 1
     group)
-
-theorem scalar_mul_comm₃ (c : Kˣ) (B : GL (Fin 3) K) :
-    GeneralLinearGroup.scalar (Fin 3) c * B = B * GeneralLinearGroup.scalar (Fin 3) c :=
-  Units.ext (by
-    rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar]
-    exact Matrix.scalar_commute _ (fun _ => Commute.all _ _) _)
 
 theorem toGL_blkP (Q : GL (Fin 3) K) (A : GL (Fin 2) K) :
     SpecialLinearGroup.toGL (blkP Q A) = Q * Lemma41aL3.blk A * Q⁻¹ :=
@@ -87,13 +83,13 @@ theorem exists_frame [Finite K] (hodd : Odd (Nat.card K)) {Y : Type} [Group Y]
   have hker : (proj 3 K).ker ≤ Subgroup.center (SpecialLinearGroup (Fin 3) K) := by
     rw [ker_proj, scalars_eq_center]
   have hZ : ∀ z ∈ (proj 3 K).ker, z ^ 3 = 1 := fun z hz =>
-    GH74.GLS.LU.center_pow_three z (hker hz)
+    center_pow_three z (hker hz)
   set u := e ⟨t, htN⟩ with hu
   have htt' : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have htt : (⟨t, htN⟩ : N) * ⟨t, htN⟩ = 1 := Subtype.ext htt'
   have hu2 : u * u = 1 := by rw [hu, ← map_mul, htt, map_one]
   obtain ⟨a, ha2, hau⟩ := GH74.GLS.LU.exists_involution_lift (proj 3 K) hker
-    (fun k hk => GH74.GLS.LU.center_pow_three k hk) (proj_surjective 3 K u) hu2
+    (fun k hk => center_pow_three k hk) (proj_surjective 3 K u) hu2
   have ha1 : a ≠ 1 := by
     rintro rfl
     rw [map_one, hu] at hau
@@ -171,7 +167,7 @@ theorem exists_frame [Finite K] (hodd : Odd (Nat.card K)) {Y : Type} [Group Y]
     have hblk : Lemma41aL3.blk (A : GL (Fin 2) K) = GeneralLinearGroup.scalar (Fin 3) c := by
       have e1 : Lemma41aL3.blk (A : GL (Fin 2) K) = Q⁻¹ * (Q * Lemma41aL3.blk A * Q⁻¹) * Q := by
         group
-      rw [e1, hcGL, mul_assoc, scalar_mul_comm₃ c Q, ← mul_assoc, inv_mul_cancel, one_mul]
+      rw [e1, hcGL, mul_assoc, km4_scalar_comm c Q, ← mul_assoc, inv_mul_cancel, one_mul]
     exact ⟨c, (blk_eq_scalar hblk).1, (blk_eq_scalar hblk).2⟩
 
 end CFSG.ClassicalInvolution.Q3.TA3.Q5L3

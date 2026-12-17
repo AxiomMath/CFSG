@@ -111,12 +111,12 @@ theorem map_conj_E_of_map_eq {gg : S.O} (hgM : gg ∈ S.Mbar)
     refine ⟨⟨gg * y, mul_mem hgM hyM, by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [S7.commSpace_conj, ← hY]
+    rw [commSpace_conj, ← hY]
     exact Submodule.map_mono heY
   · obtain ⟨⟨y, hyM, rfl⟩, hdY⟩ := hd
     refine ⟨gg⁻¹ * (y * t * y⁻¹) * gg⁻¹⁻¹, ⟨⟨gg⁻¹ * y, mul_mem (inv_mem hgM) hyM, by group⟩, ?_⟩,
       by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    rw [S7.commSpace_conj, ← map_inv_eq hY]
+    rw [commSpace_conj, ← map_inv_eq hY]
     exact Submodule.map_mono hdY
 
 end Bad4

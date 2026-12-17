@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk2
 public import CFSG.Quasithin.Background.C2Coprime
 public import CFSG.Quasithin.Background.B1MoreSevenA
 public import CFSG.Quasithin.Background.B2FactorizationR2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem centralizes_of_normalizes_blockA5 {X S L Y : Subgroup G} {p : ℕ} (hStd
   obtain ⟨α, hα, hαk, -⟩ := id h5
   obtain ⟨P, -⟩ := exists_a5pi hshort h5 α hα hαk
   have hmemQ : ∀ x : ↥L, P.α x = 1 ↔ (x : G) ∈ pCoreOf 2 L := fun x => by
-    rw [← MonoidHom.mem_ker, P.hαk, Lin2.mem_pCoreOf_iff_mem_pCore]
+    rw [← MonoidHom.mem_ker, P.hαk, RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   have hQS : pCoreOf 2 L ≤ S ⊓ L := pCoreOf_le_of_isSylowTwoOf hStd.sylowL
   have hKL : S ⊓ L ≤ L := inf_le_right
   have hker : P.α.ker ≤ (S ⊓ L).subgroupOf L := fun x hx =>

@@ -25,10 +25,4 @@ theorem central_mem_cover
   · exact absurd (congrArg Subtype.val h) hz1
   · exact h
 
-theorem factorization_two_177408000' : (177408000 : ℕ).factorization 2 = 11 := by
-  have h : (177408000 : ℕ) = 2 ^ 11 * 86625 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 end CFSG.EvenSporadicStandard.Solomon78

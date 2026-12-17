@@ -13,6 +13,8 @@ import Certificates.Kernel.Fi23Five.F3
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib
 public import CFSG.Sporadic.Fi23.Simple
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -28,11 +30,6 @@ local notation "T1" => starWordTab orbLit (dTable orbLit) (genTables orbLit (-2)
 
 local notation "pe" => wp eW
 local notation "pf" => wp fW
-
-theorem beq_eq_nbeq (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases e : Nat.beq a b
-  · exact beq_false_of_ne (Nat.ne_of_beq_eq_false e)
-  · exact beq_iff_eq.2 (Nat.eq_of_beq_eq_true e)
 
 theorem findSome_mem_congr {β : Type} {f g : Nat → Option β} :
     ∀ l : List Nat, (∀ x ∈ l, f x = g x) → l.findSome? f = l.findSome? g
@@ -231,7 +228,7 @@ theorem commB_eq {i j : Nat} (hi : i < 31671) (hj : j < 31671) :
   unfold commB cmK
   rw [tAf_treeAct (fun m hm => KernelFi23C.dTable_ap hm) (fun m hm => KernelFi23C.bi_ap hm) 200 i hi
     (dep_pt hi).1 j hj]
-  exact beq_eq_nbeq _ _
+  exact CFSG.KC.NatBuckets.beqN _ _
 
 theorem fixList_of {T : Table} {w L : List Nat} (hT : ∀ i < 31671, ap T i = wv H w i)
     (hk : fixK H w L = true) : fixList T = L := by
@@ -239,7 +236,7 @@ theorem fixList_of {T : Table} {w L : List Nat} (hT : ∀ i < 31671, ap T i = wv
   unfold fixList
   apply List.filter_congr
   intro i hi
-  rw [hT i (List.mem_range.1 hi), beq_eq_nbeq]
+  rw [hT i (List.mem_range.1 hi), CFSG.KC.NatBuckets.beqN]
 
 theorem lt_lE {i : Nat} (h : i ∈ lE) : i < 31671 := by
   rw [← fixK_spec fixE_ok] at h
@@ -341,7 +338,7 @@ theorem fix_main {a b : Nat} (ha : a < 5) (hb : b < 5) (hab : a + b ≠ 0) :
   obtain ⟨h5, k, hk0, hk5, hk⟩ := rep_pow a b ha hb hab
   have hf := fix_pow_iff h5 hk0 hk5 ⟨i, hi'⟩
   rw [← hk, Fin.ext_iff, Fin.ext_iff] at hf
-  rw [ap_five a b hi', ← wv_hp _ (repW_ok a b) i hi', beq_eq_nbeq]
+  rw [ap_five a b hi', ← wv_hp _ (repW_ok a b) i hi', CFSG.KC.NatBuckets.beqN]
   exact Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, Nat.beq_eq]; exact hf)
 
 theorem core_ok :

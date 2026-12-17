@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeGeoCard
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeSmall
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockModelDualPairPSp
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRootSubGeo
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -13,50 +15,6 @@ namespace CFSG.StandardType.RCKRP
 
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
-
-private theorem rckRPb3_J_transpose {F : Type} [Field F] [CharP F 2] (n : ℕ) :
-    (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).transpose =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.transpose, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem rckRPb3_J_mul_self {F : Type} [Field F] [CharP F 2] (n : ℕ) :
-    (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sum_type,
-      CharTwo.neg_eq]
-
-private theorem rckRPb3_J_isUnit_det {F : Type} [Field F] [CharP F 2] (n : ℕ) :
-    IsUnit (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).det :=
-  Matrix.isUnit_det_of_right_inverse (rckRPb3_J_mul_self n)
-
-private theorem rckRPb3_J_mulVec_inl {F : Type} [Field F] (n : ℕ)
-    (x : Fin n ⊕ Fin n → F) (i : Fin n) :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).mulVec x
-      (Sum.inl i) = x (Sum.inr i) := by
-  simp [Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]
-
-private theorem rckRPb3_J_mulVec_inr {F : Type} [Field F] (n : ℕ)
-    (x : Fin n ⊕ Fin n → F) (i : Fin n) :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).mulVec x
-      (Sum.inr i) = -x (Sum.inl i) := by
-  simp [Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]
-
-private theorem rckRPb3_J_alt {F : Type} [Field F] (n : ℕ)
-    (x : Fin n ⊕ Fin n → F) :
-    x ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).mulVec x = 0 := by
-  have h1 := rckRPb3_J_mulVec_inl n x
-  have h2 := rckRPb3_J_mulVec_inr n x
-  rw [dotProduct, Fintype.sum_sum_type]
-  simp only [h1, h2, mul_neg, Finset.sum_neg_distrib]
-  rw [Finset.sum_congr rfl (fun i _ => mul_comm (x (Sum.inl i)) (x (Sum.inr i)))]
-  simp
 
 private theorem rckRPb3_J_linearIndependent {F : Type} [Field F] (n : ℕ)
     {a₁ a₂ b₁ b₂ : Fin n ⊕ Fin n → F}
@@ -100,7 +58,7 @@ theorem rckRP_flaggedModel_PSp_dualPair
     RCKRPFlaggedModel (CFSG.Open.StatedSp n (GaloisField 2 f)).subtype
       (spForm n (GaloisField 2 f)) J' := by
   obtain ⟨k, ι, β₀, -, hlong, hcenter, hrange, a₁, a₂, b₁, b₂, h1, h2, h34, hflag, -⟩ :=
-    exists_blockModel_dualPair_PSp_explicit n f S hSU hS he hpair hdeg hJe
+    ClassicalPosition.bmDPS_dualPair_PSp_explicit_aux n f S hSU hS he hpair hdeg hJe
   have hq : CFSG.Assembly.IsQuasisimple ↥ι.range := by
     rw [hrange]
     exact hJe.2.2
@@ -115,8 +73,8 @@ theorem rckRP_flaggedModel_PSp_dualPair
       b hb m m'
   · exact ggLongRoot_mem_roots hlong
   · rw [hflag]
-    exact glGeoFlag_altSiegelGroup (rckRPb3_J_isUnit_det n) (rckRPb3_J_transpose n)
-      (rckRPb3_J_alt n) (rckRPb3_J_linearIndependent n h1 h2 h34.2.2.1 h34.2.2.2) h34.1
+    exact glGeoFlag_altSiegelGroup (rckRPdp_J_isUnit_det n) (rckRPdp_J_transpose n)
+      (rckRPdp_J_alt n) (rckRPb3_J_linearIndependent n h1 h2 h34.2.2.1 h34.2.2.2) h34.1
 
 theorem rckRP_modelII_PSp_dualPair
     (n f : ℕ) (hf : 1 ≤ f) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
@@ -138,7 +96,7 @@ theorem rckRP_modelII_PSp_dualPair
         e)⁆) :
     RCKRPModelII (RCKRPRootSubOf (ggU .PSp n f)) J' := by
   obtain ⟨k, ι, β₀, -, hlong, hcenter, hrange, a₁, a₂, b₁, b₂, h1, h2, h34, hflag, -⟩ :=
-    exists_blockModel_dualPair_PSp_explicit n f S hSU hS he hpair hdeg hJe
+    ClassicalPosition.bmDPS_dualPair_PSp_explicit_aux n f S hSU hS he hpair hdeg hJe
   have hq : CFSG.Assembly.IsQuasisimple ↥ι.range := by
     rw [hrange]
     exact hJe.2.2

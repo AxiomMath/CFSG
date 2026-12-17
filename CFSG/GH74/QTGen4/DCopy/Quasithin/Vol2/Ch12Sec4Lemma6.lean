@@ -51,7 +51,7 @@ theorem lemma12_4_6_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : 
     have h1 : (⟨x, hx⟩ : ↥S) ∈ (T ⊓ Subgroup.centralizer (E : Set G)).subgroupOf S :=
       h ▸ Subgroup.mem_top _
     exact h1
-  obtain ⟨s, hsN, hsR⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hRS')
+  obtain ⟨s, hsN, hsR⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hRS')
   have hsN' : (s : G) ∈ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]

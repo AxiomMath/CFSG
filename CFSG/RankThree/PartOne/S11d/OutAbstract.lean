@@ -386,14 +386,6 @@ end Abstract
 
 section FieldAut
 
-open CFSG.LocalAnalysis.ComponentInitial in
-theorem ringAut_comm (K : Type) [Field K] [Finite K] (σ τ : K ≃+* K) : σ * τ = τ * σ := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hℓ, hcard⟩ := FiniteField.card K (ringChar K)
-  have hK : Nat.card K = ringChar K ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
-  obtain ⟨-, hcyc⟩ := card_ringAut_and_isCyclic hℓ K hK
-  exact IsMulCommutative.is_comm.comm σ τ
-
 end FieldAut
 
 section Arith
@@ -547,7 +539,7 @@ theorem mem_sup_centralizer_iff (J : Subgroup G) {g : G} :
         (fun z hz => ⟨1, J.one_mem, z, hz, by simp⟩)
     exact hle hg
   · rintro ⟨j, hj, z, hz, rfl⟩
-    exact Subgroup.mul_mem _ (mem_sup_left hj) (mem_sup_right hz)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right hz)
 
 noncomputable def actionOnQuot (J : Subgroup G) :
     normalizer (J : Set G) →* MulAut (J ⧸ Subgroup.center J) :=
@@ -594,7 +586,7 @@ theorem actionOnQuot_mem_inner_iff (J : Subgroup G) [Group.IsPerfect J] {g : G}
         _ = j * y * j⁻¹ := by group
     show (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom J)
       (J.normalizerMonoidHom ⟨j * z, hg⟩) ∈ Inn (J ⧸ Subgroup.center J)
-    rw [hα, CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj]
+    rw [hα, ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj]
     exact ⟨_, rfl⟩
 
 variable {p : ℕ}
@@ -643,12 +635,12 @@ theorem commuting_pElements_of_outPChain (J : Subgroup G) [Group.IsPerfect J]
     have h1 := hmem hu hv m hm
     have : u = (u * v ^ m) * (v ^ (-m)) := by group
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_right h1) (mem_sup_left (zpow_mem (mem_zpowers v) _))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left (zpow_mem (mem_zpowers v) _))
   · right
     have h1 := hmem hv hu m hm
     have : v = (v * u ^ m) * (u ^ (-m)) := by group
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_right h1) (mem_sup_left (zpow_mem (mem_zpowers u) _))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left (zpow_mem (mem_zpowers u) _))
 
 theorem normalizer_power_of_outPNice (hp : p.Prime) (J : Subgroup G) [Group.IsPerfect J]
     (h : OutPNice p (J ⧸ Subgroup.center J)) {a x : G} (ha : a ∈ normalizer (J : Set G))
@@ -711,3 +703,65 @@ theorem normalizer_power_of_outPCentral (hp : p.Prime) (J : Subgroup G) [Group.I
 end Transfer
 
 end CFSG.RankThree.PartOne.OutStructure
+
+end
+
+namespace CFSG.RankThree.PartOne.K1214
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartOne.OutStructure
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.comparable_of_outPChain' {p : ℕ} (J : Subgroup G) [Group.IsPerfect J]
+    (h : OutPChain p (J ⧸ center J)) {P : Subgroup G} (hP : IsPGroup p P)
+    (hPN : P ≤ normalizer (J : Set G)) {u v : G} (hu : u ∈ P) (hv : v ∈ P) :
+    u ∈ zpowers v ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) ∨
+      v ∈ zpowers u ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) := by
+  obtain ⟨D, E, hID, hD2, hpE, hD4⟩ := h
+  set ρ := actionOnQuot J with hρ
+  have hρmem : ∀ {a : G} (ha : a ∈ normalizer (J : Set G)),
+      ρ ⟨a, ha⟩ ∈ Inn (J ⧸ center J) ↔ a ∈ J ⊔ centralizer (J : Set G) :=
+    fun ha => actionOnQuot_mem_inner_iff J ha
+  have hpow : ∀ {a : G} (ha : a ∈ P), ∃ k : ℕ, a ^ (p ^ k) = 1 := fun {a} ha => by
+    obtain ⟨k, hk⟩ := hP ⟨a, ha⟩
+    exact ⟨k, congrArg Subtype.val hk⟩
+  have hρpow : ∀ {a : G} (ha : a ∈ P) (k : ℕ), a ^ (p ^ k) = 1 →
+      (ρ ⟨a, hPN ha⟩) ^ (p ^ k) = 1 := fun {a} ha k hk => by
+    rw [← map_pow]
+    have : (⟨a, hPN ha⟩ : normalizer (J : Set G)) ^ (p ^ k) = 1 :=
+      Subtype.ext (by simpa using hk)
+    rw [this, map_one]
+  have hun := hPN hu
+  have hvn := hPN hv
+  obtain ⟨k, hk⟩ := hpow hu
+  obtain ⟨l, hl⟩ := hpow hv
+  have hαD : ∃ k : ℕ, (ρ ⟨u, hun⟩) ^ (p ^ k) ∈ D := ⟨k, by rw [hρpow hu k hk]; exact D.one_mem⟩
+  have hβD : ∃ k : ℕ, (ρ ⟨v, hvn⟩) ^ (p ^ k) ∈ D := ⟨l, by rw [hρpow hv l hl]; exact D.one_mem⟩
+  have hcrit : ∀ {a b : G} (ha : a ∈ P) (hb : b ∈ P) (m : ℤ),
+      ρ ⟨a, hPN ha⟩ * (ρ ⟨b, hPN hb⟩) ^ m ∈ D → a * b ^ m ∈ J ⊔ centralizer (J : Set G) := by
+    intro a b ha hb m hm
+    have hbm : b ^ m ∈ P := P.zpow_mem hb m
+    have hab : a * b ^ m ∈ P := P.mul_mem ha hbm
+    have himg : ρ ⟨a * b ^ m, hPN hab⟩ = ρ ⟨a, hPN ha⟩ * (ρ ⟨b, hPN hb⟩) ^ m := by
+      rw [← map_zpow, ← map_mul]
+      rfl
+    obtain ⟨j, hj⟩ := hpow hab
+    have hinner : ρ ⟨a * b ^ m, hPN hab⟩ ∈ Inn (J ⧸ center J) :=
+      hD2 _ (himg ▸ hm) j (hρpow hab j hj ▸ (Inn _).one_mem)
+    exact (hρmem _).mp hinner
+  have hP' : ∀ {a b : G}, a ∈ P → b ∈ P → ∀ m : ℤ, a * b ^ m ∈ J ⊔ centralizer (J : Set G) →
+      a ∈ zpowers b ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) := by
+    intro a b ha hb m h1
+    have hbm : b ^ m ∈ P := P.zpow_mem hb m
+    have hab : a * b ^ m ∈ P := P.mul_mem ha hbm
+    have : a = (a * b ^ m) * b ^ (-m) := by group
+    rw [this]
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ⟨hab, h1⟩) (Subgroup.mem_sup_left (zpow_mem (mem_zpowers b) _))
+  have hαE := hpE _ hαD
+  have hβE := hpE _ hβD
+  rcases hD4 _ hαE _ hβE hαD hβD with ⟨m, hm⟩ | ⟨m, hm⟩
+  · exact Or.inl (hP' hu hv m (hcrit hu hv m hm))
+  · exact Or.inr (hP' hv hu m (hcrit hv hu m hm))
+
+end CFSG.RankThree.PartOne.K1214

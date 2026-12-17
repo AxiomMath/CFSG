@@ -37,7 +37,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
@@ -47,7 +46,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FunHypOmegaHo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.OddLieFunHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Defs
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -399,7 +397,7 @@ theorem eq_modelFund_of_map_eq {p n e : ℕ} [hp : Fact p.Prime]
       refine le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => ?_)
         (CFSG.ClassicalInvolution.ModelFacts.fundPerfect_core t n p e hp2 hfund hadm (by omega) T hT)
       exact T.mul_mem (T.mul_mem (T.mul_mem ha hb) (T.inv_mem ha)) (T.inv_mem hb)
-    exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect φ hker
+    exact StandardType.TableCRes.tcPerfect_eq_of_map_eq φ hker
       (perf R hR) (perf S hS) he
   · obtain ⟨rfl, rfl⟩ := Nat.prime_three.pow_eq_iff.mp
       ((CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.eq_three_or_five_le_of_odd_prime_pow

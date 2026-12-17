@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LA6GrpMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

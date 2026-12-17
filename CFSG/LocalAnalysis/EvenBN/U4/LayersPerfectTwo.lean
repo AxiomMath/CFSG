@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersTwoTuple
 public import CFSG.LocalAnalysis.EvenBN.U4.RootF2Two
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -9,7 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (card_sup_mul_card_inf_eq)
 
 namespace Setting
 
@@ -27,7 +27,7 @@ theorem F2_sup_V2 (hS : Setting h L η t Q T) :
   set V := miyamotoRG h L η t Q ⊓ centralizer (miyamotoI2G h L η : Set G) with hV
   have hVN : V ≤ normalizer (miyamotoF2G h L η t Q : Set G) :=
     inf_le_left.trans hS.RG_le_normalizer_F2
-  have h1 := card_sup_mul_card_inf_eq hVN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hVN
   have hinf : miyamotoF2G h L η t Q ⊓ V = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     rw [← hS.F2_inf_centralizer_I2]

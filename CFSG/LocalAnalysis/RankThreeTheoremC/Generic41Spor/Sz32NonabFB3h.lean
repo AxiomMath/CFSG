@@ -88,7 +88,7 @@ theorem nf5_generation (h10 : KFactFieldGeneration5) (hc : NF5Cfg F Γ B R₀ x 
     have h' := congrArg e h
     simpa using h'
   have hcat : IsCatalogGroup ↥L :=
-    isCatalogGroup_isoInvariant e.symm
+    GLTheoremA.H248.isoInvariant_isCatalogGroup e.symm
       (hc.data.catalog L (Subgroup.center ↥L) inferInstance hq.2 hnq)
   have hzB : z ∈ B := nf5_z_mem_B hc.data hc.zgen
   have hz1 : z ≠ 1 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.Phan3B3Order
 public import CFSG.ClassicalInvolution.Phan.Phan3Sp4Pres
 public import CFSG.ClassicalInvolution.Phan.Phan3D4CT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -147,7 +148,7 @@ theorem b3CtNode_commutes : ∀ a ∈ b3CtNode π 0, ∀ b ∈ b3CtNode π 2, a 
       b3CtG π p.1 * b3CtG π p.2 = b3CtG π p.2 * b3CtG π p.1 := fun p hp =>
     eq_comm_of_wordVal_commWordN _ (wordVal_b3CtG_eq_one hc hnab π hπ
       (List.mem_append_right _ (commWordN_mem_b3CtCommRels p hp)))
-  refine commutes_closure ?_
+  refine LieType.Chevalley.closure_commute ?_
   intro s hs t ht
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs ht
   rcases hs with rfl | rfl <;> rcases ht with rfl | rfl

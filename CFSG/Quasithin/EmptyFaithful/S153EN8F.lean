@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EN8E
 public import CFSG.Quasithin.EmptyFaithful.S153EN8B
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -38,7 +41,7 @@ theorem barM_not_mem_N (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1) (hbd : barM cx hdM ∈ 
     (barM_ne_one c hdM hd3 hd1)
   obtain ⟨u, hu, hu1⟩ := exists_ne_one_commV₁ B
   have hu' : u ∈ fixV (Subgroup.zpowers (barM cx hdM)) :=
-    mem_fixV_zpowers_iff.2 (B.hS.L₂_fix₁ hbd hu)
+    mem_fixV_zpowers_iff_apply.2 (B.hS.L₂_fix₁ hbd hu)
   rw [hfix] at hu'
   exact hu1 (Subgroup.mem_bot.1 hu')
 
@@ -97,7 +100,7 @@ theorem exists_decomp (hdY : d ∈ Y153 Mc M) (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1)
   have haΩ : barM cx hdM ∈ N₁ ⊔ N₂ := by
     rw [← hΩ]
     exact convI_mem_autI hV hdI (S153E55.YU_le_normalizer_V cx hdI)
-  obtain ⟨a, ha, b, hb, hab⟩ := S1417.exists_mul_of_mem_sup_of_commute c.h53one.comm haΩ
+  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm c.h53one.comm haΩ
   have haI : a ∈ autI hV (Y153 Mc M ⊔ UH153 T M V₁ Mc) := by
     rw [hΩ]
     exact Subgroup.mem_sup_left ha
@@ -151,7 +154,7 @@ theorem centralizer_Q_le_V₁ (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1) (hbd : barM cx h
     rw [barM_apply_val]
     exact hdx
   have hmem : xt ∈ commV B.L₁ :=
-    (fix_iff_mem_commV₁ B.hS hbd (odd_orderOf_of_cube (barM_cube hdM hd3))
+    (fix_iff_mem_commV₁ B.hS hbd (odd_orderOf_of_pow_three (barM_cube hdM hd3))
       (barM_ne_one c hdM hd3 hd1) xt).1 hfix
   rw [← B.hV₁, mem_map_inclMod_iff]
   exact ⟨xt, hmem, rfl⟩

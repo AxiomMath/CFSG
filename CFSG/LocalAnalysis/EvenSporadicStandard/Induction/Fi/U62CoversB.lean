@@ -36,14 +36,6 @@ theorem mem_lvl_two_iff {g : CFSG.Sporadic.Fi23.J} :
     rw [chainBase_one, CFSG.Sporadic.Fi23.idx_eq_iff (by norm_num) (by norm_num), mul_inv_eq_iff_eq_mul]
     exact hd1
 
-theorem card_lvl_two : Nat.card (lvl 2) = 36787322880 := by
-  rw [chain_facts'.2.2 2 (by rw [chainBase_size]; norm_num), chainBase_size]
-  have hs : ∀ l ∈ Finset.Ico 2 6, trees[l]!.pts.size =
-      [31671, 3510, 25344, 288, 1260, 4].getD l 0 := fun l hl =>
-    tree_size_of (by obtain ⟨h1, h2⟩ := Finset.mem_Ico.mp hl; interval_cases l <;> rfl)
-  rw [Finset.prod_congr rfl hs]
-  decide
-
 theorem d_mem_lvl_two : CFSG.Sporadic.Fi23.d ∈ lvl 2 :=
   mem_lvl_two_iff.2 ⟨rfl, d1_commute.symm⟩
 

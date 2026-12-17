@@ -26,12 +26,6 @@ theorem twentySeven_dvd_fixedSubgroup_E6_unconditional {ℓ f : ℕ} [Fact ℓ.P
   exact e6DiagCase_unfolded K g a α (prime_dvd_of_diag_noninner .E6 (Or.inl rfl) K
     Nat.prime_three g a α hga hα3 hα).2 hga hα3 hα
 
-theorem twentySeven_dvd_fixedSubgroup_E6 {ℓ f : ℕ} [Fact ℓ.Prime]
-    (hf : 1 ≤ f) (K : Type) [Field K] (hK : Nat.card K = ℓ ^ f)
-    (α : MulAut (adjointGroup Tag.E6 K)) (hα3 : α ^ 3 = 1)
-    (hα : α ∉ inner (adjointGroup Tag.E6 K)) : 27 ∣ Nat.card (fixedSubgroup α) :=
-  twentySeven_dvd_fixedSubgroup_E6_unconditional hf K hK α hα3 hα
-
 end
 
 end CFSG.HardMathSupport.Lang.E6Descent

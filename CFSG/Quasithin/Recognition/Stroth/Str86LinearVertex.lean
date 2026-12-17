@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
 public import CFSG.Quasithin.EmptyFaithful.S152He3Chief
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -163,7 +164,7 @@ theorem l2ChiefSectionRep_irreducible (hstep : IsChiefStep H U L N) (hUH : U ≤
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := D14.le_normalizer_of_isNormalIn hstep.2.1
   have hHN : H ≤ Subgroup.normalizer (N : Set G) := D14.le_normalizer_of_isNormalIn hstep.1
   have hNL : N ≤ Subgroup.normalizer (L : Set G) := (hstep.1.1.trans hUH).trans hHL
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨?_, ?_⟩
   · have hntE : Nontrivial (Ch3z.chiefMod L N) := by
       obtain ⟨n, hnN, hnL⟩ := Set.exists_of_ssubset (SetLike.coe_ssubset_coe.mpr hstep.2.2.1)
@@ -401,5 +402,27 @@ theorem l2Sylow_sq_mem (hm2 : 2 ≤ m) (hL2 : IsL2Quot m (oTwoQuot ↥H))
     rw [map_mul, map_one, ht, CFSG.Timmesfeld.RankOne.upperElt_mul, CharTwo.add_self_eq_zero,
       CFSG.Timmesfeld.RankOne.upperElt_zero]
   · rw [hcard, CFSG.Timmesfeld.RankOne.card_upperUnipotent, GaloisField.card 2 m (by omega)]
+
+end CFSG.Quasithin.Stroth
+
+end
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Quasithin
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem chiefIota_eq_of_mul_inv_mem {L N : Subgroup G}
+    (hNL : N ≤ Subgroup.normalizer (L : Set G)) {u v : ↥N}
+    (h : (u : G) * (v : G)⁻¹ ∈ L) : Ch3z.chiefIota hNL u = Ch3z.chiefIota hNL v := by
+  have hmem : ((u * v⁻¹ : ↥N) : G) ∈ L := by simpa using h
+  have h1 : Ch3z.chiefIota hNL (u * v⁻¹) = 1 :=
+    (Ch3z.chiefIota_eq_one_iff hNL (u * v⁻¹)).mpr hmem
+  have hstep : u = (u * v⁻¹) * v := by group
+  calc Ch3z.chiefIota hNL u = Ch3z.chiefIota hNL ((u * v⁻¹) * v) :=
+        congrArg (Ch3z.chiefIota hNL) hstep
+    _ = Ch3z.chiefIota hNL (u * v⁻¹) * Ch3z.chiefIota hNL v := map_mul _ _ _
+    _ = Ch3z.chiefIota hNL v := by rw [h1, one_mul]
 
 end CFSG.Quasithin.Stroth

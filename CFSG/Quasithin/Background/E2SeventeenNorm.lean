@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2SeventeenSolv
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem eq_one_or_eq_of_card_eq_two {G : Type*} [Group G] {Z : Subgroup G}
   have hcard : Nat.card (Subgroup.zpowers a) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha2 ha1]
   have heq : Subgroup.zpowers a = Z := Subgroup.eq_of_le_of_card_ge hle (by rw [hZ, hcard])
-  exact eq_one_or_eq_of_mem_zpowers ha2 (heq ▸ hb)
+  exact mem_zpowers_of_sq ha2 (heq ▸ hb)
 
 theorem conj_eq_of_card_eq_two {G : Type*} [Group G] {Z : Subgroup G} (hZ : Nat.card Z = 2)
     (hZ2 : ∀ a ∈ Z, a ^ 2 = 1) {g : G} (hg : g ∈ Subgroup.normalizer (Z : Set G)) {a : G}
@@ -47,7 +48,7 @@ omit [Finite G] in
 theorem conj_x (d : DihedralPair H T V U x z) {u : G} (hu : u ∈ U) :
     x * (z * u * z⁻¹) * x⁻¹ = z⁻¹ * u * z := by
   have hxu : x * u * x⁻¹ = u := by
-    rw [isElemAbelian_comm d.elem d.xV (d.UV hu)]
+    rw [LocalAnalysis.RankThreeTheoremC.parity_comm d.elem d.xV (d.UV hu)]
     group
   have hxz' : x * z⁻¹ * x⁻¹ = z := by
     calc x * z⁻¹ * x⁻¹ = (x * z * x⁻¹)⁻¹ := by group
@@ -236,7 +237,7 @@ theorem dpZ_eq (d : DihedralPair H T V U x z) (hUQ : U ≤ pCoreOf 2 H)
       have := conj_mem_normalizer_cjSub z (d.TV (d.QT (d.zQ' q hq)))
       simpa [mul_assoc] using this
     have hqZ : q ∈ Subgroup.normalizer (dpZ V z : Set G) :=
-      B2F.le_normalizer_inf (Subgroup.zpowers_le.2 hqV) (Subgroup.zpowers_le.2 hqVz)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.2 hqV) (Subgroup.zpowers_le.2 hqVz)
         (Subgroup.mem_zpowers q)
     have h1 := conj_eq_of_card_eq_two hZ2 (fun a ha => d.elem.2 a ha.1) hqZ hζ
     calc q * ζ = (q * ζ * q⁻¹) * q := by group

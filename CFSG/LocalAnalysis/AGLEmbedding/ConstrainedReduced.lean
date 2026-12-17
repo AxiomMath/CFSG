@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

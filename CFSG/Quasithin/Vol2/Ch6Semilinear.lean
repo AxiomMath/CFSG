@@ -43,6 +43,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -102,12 +103,6 @@ theorem smul_eq_transvection_sum (a : F) (v : Fin 2 → F) :
   funext i
   fin_cases i <;> simp [Matrix.vecHead, Matrix.vecTail]
 
-theorem matrix_eq_of_mulVec_eq {B B' : Matrix (Fin 2) (Fin 2) F}
-    (h : ∀ w : Fin 2 → F, B.mulVec w = B'.mulVec w) : B = B' := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single] using this
-
 variable [Finite F]
 
 namespace NormalizesSL2
@@ -123,7 +118,7 @@ theorem surj (hg : NormalizesSL2 g) (B : Matrix.SpecialLinearGroup (Fin 2) F) :
   have hinj : Function.Injective ψ := by
     intro A A' h
     apply Subtype.ext
-    apply matrix_eq_of_mulVec_eq
+    apply mat_ext_of_mulVec
     intro v
     apply g.injective
     rw [hψ A v, hψ A' v, h]
@@ -154,7 +149,7 @@ theorem exists_matrix (hg : NormalizesSL2 g) (a : F) :
       Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   refine ⟨N, hN, fun B => ?_⟩
   obtain ⟨A, hA⟩ := surj hg B
-  apply matrix_eq_of_mulVec_eq
+  apply mat_ext_of_mulVec
   intro w
   obtain ⟨v, rfl⟩ := g.surjective w
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hA, ← hN, ← hN, ← hA]

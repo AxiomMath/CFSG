@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6DepKnownDefs
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpLattice
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

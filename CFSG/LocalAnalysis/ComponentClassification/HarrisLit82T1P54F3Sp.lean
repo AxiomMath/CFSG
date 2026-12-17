@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Sp
 public import CFSG.RankThree.PerfectCover.HopfCentralCovers
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54F3Spin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Odd
+import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 
 public noncomputable section
 
@@ -125,7 +126,7 @@ theorem rawF3_sp (hK3 : Nat.card K = 3) {m : ℕ} (hm : 1 ≤ m) {s : StatedSp (
       simp [Matrix.scalar_apply]
     rw [e0, e1] at e2
     exact h2 (by linear_combination -e2)
-  obtain ⟨eK⟩ := nonempty_sl2_equiv_zmod_three hK3
+  obtain ⟨eK⟩ := ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hK3
   obtain ⟨eL⟩ := hcl.nonempty_mulEquiv
   have hJ₁Z := inf_center_eq_bot_of_equiv_sl2 hodd eL hcl.mem hcl.orderOf_eq_two huZ
   obtain ⟨eC⟩ := nonempty_mulEquiv_complGroup_longInv h2 (0 : Fin (m + 1))
@@ -191,7 +192,7 @@ theorem rowSpThree (hG : GriessNativeTable) : RowSpThree := by
   obtain ⟨hqS, hZS, hcS⟩ := Sp.sp_facts_three (K := K) (m := m + 1) (by omega) hK3
   obtain ⟨-, ⟨eM⟩⟩ := hG _ .PSp (m + 1) 3 1 hlie0
   have hMcard : Nat.card (Open.griessHopfMultiplier (Y ⧸ center Y)) = 2 := by
-    rw [Nat.card_congr eM.toEquiv, card_generic_prod_exceptional]
+    rw [Nat.card_congr eM.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     have hex : exceptionalOrders .PSp (m + 1) 3 1 = (1, 1) := by
       unfold exceptionalOrders
       split <;> simp_all

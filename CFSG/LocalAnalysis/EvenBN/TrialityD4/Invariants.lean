@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenBN.TrialityD4.SylowCenters
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Bruhat
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -179,10 +184,6 @@ theorem nfc_bc_mul {g g' : X} (hg : g ∈ d.D) (hg' : g' ∈ d.D) :
     (by obtain ⟨b, c, w, hw, h⟩ := d.mem_D_iff_x₂_x₃.1 hg'; exact ⟨(b, c), w, hw, h⟩)
   exact key
 
-theorem mul_mul_inv_eq_of_commute {G : Type*} [Group G] {a b : G} (h : Commute a b) :
-    a * b * a⁻¹ = b := by
-  rw [h.eq, mul_inv_cancel_right]
-
 theorem nfc_ac_mul {g g' : X} (hg : g ∈ d.M) (hg' : g' ∈ d.M) :
     ((d.nfc (g * g')).1, (d.nfc (g * g')).2.2.1) =
       ((d.nfc g).1, (d.nfc g).2.2.1) + ((d.nfc g').1, (d.nfc g').2.2.1) := by
@@ -232,18 +233,13 @@ theorem comm_eq_one_of_M_Y {x y : X} (hx : x ∈ d.M) (hy : y ∈ d.Y) : ⁅x, y
   have h := commutator_mem_commutator hx hy
   rwa [d.commutator_M_Y, mem_bot] at h
 
-theorem commutatorElement_mul_right_conj {G : Type*} [Group G] (g h k : G) :
-    ⁅g, h * k⁆ = ⁅g, h⁆ * (h * ⁅g, k⁆ * h⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem comm_x₁_F (a c e : d.Γ) {y : X} (hy : y ∈ d.Y) :
     ⁅d.x₁ a, d.x₃ c * d.x₄ e * y⁆ =
       d.x₄ (d.qComm a c) * d.x₅ (d.e₅Comm a c + d.tr (a * e)) * d.x₆ (d.e₆Comm a c) := by
   have h1 : ⁅d.x₁ a, d.x₄ e * y⁆ = d.x₅ (d.tr (a * e)) := by
-    rw [commutatorElement_mul_right_conj, d.comm₁₄, d.comm_eq_one_of_M_Y (d.x₁_mem_M a) hy,
+    rw [commutatorElement_mul_right', d.comm₁₄, d.comm_eq_one_of_M_Y (d.x₁_mem_M a) hy,
       mul_one, mul_inv_cancel, mul_one]
-  rw [mul_assoc, commutatorElement_mul_right_conj, h1, mul_mul_inv_eq_of_commute (d.commute₃₅ c _),
+  rw [mul_assoc, commutatorElement_mul_right', h1, twDec_conj_eq_of_commute (d.commute₃₅ c _),
     d.comm₁₃, d.x₅_add]
   change d.x₄ (d.qComm a c) * d.x₅ (d.e₅Comm a c) * d.x₆ (d.e₆Comm a c) * d.x₅ (d.tr (a * e)) = _
   rw [mul_assoc _ (d.x₆ _), ← (d.commute₅₆ _ _).eq]
@@ -253,7 +249,7 @@ theorem F_elt_mul_self (c e : d.Γ) {y : X} (hy : y ∈ d.Y) :
     d.x₃ c * d.x₄ e * y * (d.x₃ c * d.x₄ e * y) = d.x₆ (d.tr (c * e)) := by
   have hw : d.x₄ e * y ∈ d.W := mul_mem (d.x₄_mem_W e) (d.Y_le_W hy)
   have h1 : ⁅d.x₃ c, d.x₄ e * y⁆ = d.x₆ (d.tr (c * e)) := by
-    rw [commutatorElement_mul_right_conj, d.comm₃₄,
+    rw [commutatorElement_mul_right', d.comm₃₄,
       d.comm_eq_one_of_M_Y (d.F_le_M (d.x₃_mem_F c)) hy, mul_one, mul_inv_cancel, mul_one]
   rw [mul_assoc (d.x₃ c), mul_mul_self_eq_commutatorElement (d.x₃_mul_self c), h1,
     d.mul_self_eq_one_of_mem_W hw, mul_one]
@@ -266,17 +262,17 @@ theorem comm_D_W (b : d.Γ₀) (c : d.Γ) {w : X} (hw : w ∈ d.W) (e : d.Γ) (f
   have hwz : ⁅w, d.x₄ e * d.x₅ f * d.x₆ g⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.2 (d.mul_comm_of_mem_W hw hz)
   have h3 : ⁅d.x₃ c, d.x₄ e * d.x₅ f * d.x₆ g⁆ = d.x₆ (d.tr (c * e)) := by
-    rw [mul_assoc, commutatorElement_mul_right_conj, d.comm₃₄,
+    rw [mul_assoc, commutatorElement_mul_right', d.comm₃₄,
       d.comm_eq_one_of_M_Y (d.F_le_M (d.x₃_mem_F c)) hy, mul_one, mul_inv_cancel, mul_one]
   have h25 : ⁅d.x₂ b, d.x₅ f * d.x₆ g⁆ = d.x₆ (b * f) := by
-    rw [commutatorElement_mul_right_conj, d.comm₂₅,
+    rw [commutatorElement_mul_right', d.comm₂₅,
       commutatorElement_eq_one_iff_commute.2 (d.commute₂₆ b g), mul_one, mul_inv_cancel, mul_one]
   have h2 : ⁅d.x₂ b, d.x₄ e * d.x₅ f * d.x₆ g⁆ = d.x₆ (b * f) := by
-    rw [mul_assoc, commutatorElement_mul_right_conj, h25,
+    rw [mul_assoc, commutatorElement_mul_right', h25,
       commutatorElement_eq_one_iff_commute.2 (d.commute₂₄ b e), one_mul,
-      mul_mul_inv_eq_of_commute (d.commute₄₆ e _)]
+      twDec_conj_eq_of_commute (d.commute₄₆ e _)]
   rw [commutatorElement_mul_left_eq_conj_mul, hwz, mul_one, mul_inv_cancel, one_mul,
-    commutatorElement_mul_left_eq_conj_mul, h3, h2, mul_mul_inv_eq_of_commute (d.commute₂₆ b _),
+    commutatorElement_mul_left_eq_conj_mul, h3, h2, twDec_conj_eq_of_commute (d.commute₂₆ b _),
     ← d.x₆_add]
 
 theorem card_span_mul_card_orth_eq {F V : Type*} [Field F] [Finite F] [AddCommGroup V]
@@ -323,15 +319,6 @@ theorem card_mul_card_bilinOrth_le {F V : Type*} [Field F] [Finite F] [AddCommGr
   refine le_trans (Nat.mul_le_mul_right _ ?_) (card_span_mul_card_orth_eq B hB S).le
   exact Nat.card_le_card_of_injective (fun s => ⟨s, Submodule.subset_span s.2⟩)
     fun a b h => Subtype.ext (congrArg Subtype.val h :)
-
-theorem card_eq_card_range_mul_card_ker {G H : Type*} [Group G] [Finite G] [Group H]
-    (φ : G →* H) : Nat.card G = Nat.card φ.range * Nat.card φ.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
-
-theorem card_toAddSubgroup'_eq {A : Type*} [AddCommGroup A] (T : Subgroup (Multiplicative A)) :
-    Nat.card (Subgroup.toAddSubgroup' T) = Nat.card T :=
-  Nat.card_congr (Equiv.subtypeEquiv Multiplicative.ofAdd (fun _ => Iff.rfl))
 
 theorem tr_add_eq_add (a b : d.Γ) : d.tr (a + b) = d.tr a + d.tr b := by
   apply Subtype.ext
@@ -401,8 +388,8 @@ theorem yamada_3_11_1 {A : Subgroup X} (hAD : A ≤ d.D)
         rfl }
   have hψ : ∀ g : A, Multiplicative.toAdd (ψ g) = ((d.nfc g).2.1, (d.nfc g).2.2.1) := fun _ => rfl
   set T₁ := Subgroup.toAddSubgroup' ψ.range with hT₁
-  have hcard := card_eq_card_range_mul_card_ker ψ
-  rw [← card_toAddSubgroup'_eq] at hcard
+  have hcard := GLTheoremA.CatB.card_eq_range_mul_ker ψ
+  rw [← card_toAdd] at hcard
   have hker : ∀ x : ψ.ker, (d.nfc x).2.1 = 0 ∧ (d.nfc x).2.2.1 = 0 := by
     intro x
     have h := congrArg Multiplicative.toAdd (MonoidHom.mem_ker.1 x.2)
@@ -467,7 +454,7 @@ theorem mem_W_of_commute_x₁_mul {s : d.Γ} (hs : s ≠ 0) {g n : X} (hg : g �
   set f := (d.nfc n).2.2.2.2.1
   set h := (d.nfc n).2.2.2.2.2
   have hb : b = 0 := by
-    rw [hnD, mul_assoc, commutatorElement_mul_right_conj] at hW
+    rw [hnD, mul_assoc, commutatorElement_mul_right'] at hW
     have h2 : d.x₂ b * ⁅d.x₁ s, d.x₃ c * (d.x₄ e * d.x₅ f * d.x₆ h)⁆ * (d.x₂ b)⁻¹ ∈ d.W :=
       (mem_normalizer_iff.1 (d.S_le_normalizer_W (d.U₂_le_S (d.x₂_mem_U₂ b))) _).1
         (d.commutator_S_F (commutator_mem_commutator hx₁ (mul_mem (d.x₃_mem_F c)
@@ -520,8 +507,8 @@ theorem card_le_of_elementary_le_S {E : Subgroup X} (hES : E ≤ d.S)
         rfl }
   have hφ : ∀ g : E, Multiplicative.toAdd (φ g) = (d.nfc g).1 := fun _ => rfl
   set SE := Subgroup.toAddSubgroup' φ.range with hSE
-  have hcard := card_eq_card_range_mul_card_ker φ
-  rw [← card_toAddSubgroup'_eq] at hcard
+  have hcard := GLTheoremA.CatB.card_eq_range_mul_ker φ
+  rw [← card_toAdd] at hcard
   have hkerD : ∀ x : φ.ker, (x : X) ∈ d.D := fun x => by
     have h := congrArg Multiplicative.toAdd (MonoidHom.mem_ker.1 x.2)
     rw [hφ] at h
@@ -838,14 +825,14 @@ theorem comm_M_of_mem_Y {a a' : d.Γ} {n n' : X} (hn : n ∈ d.F) (hn' : n' ∈ 
   have hY₁ : ⁅n, d.x₁ a'⁆ ∈ d.Y := by
     rw [← commutatorElement_inv]
     exact inv_mem h₁
-  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_conj,
-    commutatorElement_mul_right_conj,
-    mul_mul_inv_eq_of_commute (hcV _ (d.U₁_le_S (d.x₁_mem_U₁ a'))),
+  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right',
+    commutatorElement_mul_right',
+    twDec_conj_eq_of_commute (hcV _ (d.U₁_le_S (d.x₁_mem_U₁ a'))),
     commutatorElement_eq_one_iff_commute.2 (commute_of_add d.x₁_add a a'), one_mul,
-    mul_mul_inv_eq_of_commute (commutatorElement_eq_one_iff_commute.1
+    twDec_conj_eq_of_commute (commutatorElement_eq_one_iff_commute.1
       (d.comm_eq_one_of_M_Y (d.x₁_mem_M a') h₂)),
     show d.x₁ a * (⁅n, d.x₁ a'⁆ * ⁅n, n'⁆) * (d.x₁ a)⁻¹ = ⁅n, d.x₁ a'⁆ * ⁅n, n'⁆ from
-      mul_mul_inv_eq_of_commute (commutatorElement_eq_one_iff_commute.1
+      twDec_conj_eq_of_commute (commutatorElement_eq_one_iff_commute.1
         (d.comm_eq_one_of_M_Y (d.x₁_mem_M a) (mul_mem hY₁ (d.V_le_Y hV)))),
     ← commutatorElement_inv]
 

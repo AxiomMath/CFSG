@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.L32NModule
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Quasithin.Background.C1GNC128
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -15,32 +16,10 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem commutator_conjClosure_eq {K H : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    ⁅conjClosure K H, conjClosure K H⁆ = conjClosure K H := by
-  refine le_antisymm (commutator_le.mpr fun a ha b hb => ?_) (conjClosure_le fun h hh k hk => ?_)
-  · rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  · set Kh := K.map (MulAut.conj h).toMonoidHom with hKh_def
-    have hKh : Kh ≤ conjClosure K H := by
-      rintro _ ⟨k', hk', rfl⟩
-      exact mem_conjClosure hh hk'
-    have hperf : ⁅Kh, Kh⁆ = Kh := by rw [hKh_def, ← map_commutator, hK]
-    have hmem : h * k * h⁻¹ ∈ Kh := ⟨k, hk, rfl⟩
-    rw [← hperf] at hmem
-    exact commutator_mono hKh hKh hmem
-
 theorem oTwoRes_conjClosure {K H : Subgroup G} (hK : ⁅K, K⁆ = K) :
     oTwoRes (conjClosure K H) = conjClosure K H := by
   rw [oTwoRes_eq_oTwoUpper]
-  exact (eq_oTwoUpper_of_perfect (commutator_conjClosure_eq hK)).symm
-
-theorem eq_bot_of_perfect_of_le {A P : Subgroup G} (hA : Group.IsSolvable ↥A) (hP : ⁅P, P⁆ = P)
-    (hPA : P ≤ A) : P = ⊥ := by
-  have : Group.IsSolvable ↥P :=
-    Group.isSolvable_of_isSolvable_injective (f := inclusion hPA) (inclusion_injective hPA)
-  rw [← perfectCore_eq_self_of_perfect hP]
-  exact (isSolvable_iff_perfectCore_eq_bot P).mp this
+  exact (eq_oTwoUpper_of_perfect (L827X.LBCaseBGlue2.conjClosure_commutator_glue2 hK)).symm
 
 theorem ZV_le_VZ (S : A6.Setting134 G T L V) (H : Subgroup G) :
     V ⊓ centralizer (L : Set G) ≤ VZ T H :=
@@ -76,7 +55,7 @@ theorem not_le_of_mem_cComp (h1332 : Stmt13_3_2) (h1338 : A6.Stmt13_3_8)
     have h23 := (h1338 G T L L H (conjClosure K H) S.h13 S.h13.faithful hH hHM
       (oTwoRes_conjClosure (perfect_of_mem_cComp hK)) hYH (le_normalizer_conjClosure K H)
       hYM).2
-    exact ne_bot_of_mem_cComp hK (eq_bot_of_perfect_of_le (A5.isSolvable_of_isTwoThreeGroup h23)
+    exact ne_bot_of_mem_cComp hK (A6.A6O2F.eq_bot_of_perfect_le (A5.isSolvable_of_isTwoThreeGroup h23)
       (perfect_of_mem_cComp hK) (le_conjClosure K H))
   · push Not at hall
     obtain ⟨h, hh, k, hk, hkM⟩ := hall
@@ -98,7 +77,7 @@ theorem not_lieModel_PSU (h1332 : Stmt13_3_2) (h13316 : Stmt13_3_16)
   have hnA5 : ¬ quasithinO2QuotientIso K (alternatingGroup (Fin 5)) := by
     rw [quasithinO2QuotientIso_iff]
     rintro ⟨e⟩
-    have h1 := card_of_lieModel_PSU_three_three hU
+    have h1 := LieModel.card_psu_three_three hU
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin] at h1
     exact absurd h1 (by decide)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem isSubnormal_threeElement_join {G : Type*} [Group G] [Finite G] {R C : Su
     obtain ⟨r, hr, hnr⟩ := hxR
     exact hnr ((hρ1 x hxC).mp h r hr)
   have hBn := tl3_inn_sup_zpowers_normal eQ hPk hP1
-  have hInnN := tl3_inn_normal (M := R ⧸ oddCore R)
+  have hInnN := mulAut_conj_range_normal (K := R ⧸ oddCore R)
   set Inn := (MulAut.conj : (R ⧸ oddCore R) →* MulAut (R ⧸ oddCore R)).range with hInn
   set Z := Subgroup.zpowers P with hZ
   have hconjx : ∀ c ∈ C, c * x * c⁻¹ ∈ J ⊔ D := by

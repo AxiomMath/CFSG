@@ -16,7 +16,7 @@ theorem false_of_card_168 {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q} {m 
   have hdvd : Nat.card ↥B ∣ Nat.card ↥L := Subgroup.card_dvd_of_le hBL
   rw [ha, hL] at hdvd
   have h1 : oSL2 m ∣ 2 ^ 3 * 21 := dvd_of_mul_left_dvd hdvd
-  have hodd := odd_oSL2_arith (show 1 ≤ m by have := hD.two_le; omega)
+  have hodd := CFSG.Quasithin.Vol2.Ch11.SecA.odd_oSL2 (show 1 ≤ m by have := hD.two_le; omega)
   have h2 : oSL2 m ∣ 21 :=
     (Nat.Coprime.pow_right 3 (Nat.coprime_two_right.mpr hodd)).dvd_of_dvd_mul_left h1
   have h15 : 15 ≤ oSL2 m := by

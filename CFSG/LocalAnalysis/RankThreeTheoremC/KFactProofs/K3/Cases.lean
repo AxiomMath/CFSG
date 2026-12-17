@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.Invariant
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,26 +16,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 section Invariant
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem cc_map_conj_eq_iff (L : Subgroup H) (g : H) :
-    L.map (MulAut.conj g).toMonoidHom = L ↔ g ∈ normalizer (L : Set H) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MulEquiv.toMonoidHom_eq_coe]
-
-omit [Finite H] in
-theorem cc_map_conj_map (L : Subgroup H) (g q : H) :
-    (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj q).toMonoidHom =
-      L.map (MulAut.conj (q * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite H] in
-theorem cc_map_conj_one (L : Subgroup H) :
-    L.map (MulAut.conj (1 : H)).toMonoidHom = L := by
-  ext x
-  simp
 
 omit [Finite H] in
 theorem three_group_fixes_of_two {Q : Subgroup H} (hQ : IsPGroup 3 Q) {A B : Subgroup H}
@@ -99,7 +82,7 @@ theorem components_cases (hH : primeComplementCore (G := H) 3 = ⊥) (S : Sylow 
       intro x hx
       exact hcon x hx
     have hL₁ : IsComponentOf (L₀.map (MulAut.conj g).toMonoidHom) ⊤ :=
-      isComponentOf_map_conj hL₀ g
+      RankThreeUC.S15.isComponentOf_conj_aux hL₀ g
     have hne₁ : L₀.map (MulAut.conj g).toMonoidHom ≠ L₀ := by
       intro heq
       exact hgN ((cc_map_conj_eq_iff L₀ g).mp heq)
@@ -119,14 +102,14 @@ theorem components_cases (hH : primeComplementCore (G := H) 3 = ⊥) (S : Sylow 
         have hB : (L₀.map (MulAut.conj g).toMonoidHom).map (MulAut.conj q).toMonoidHom = L₀ ∨
             (L₀.map (MulAut.conj g).toMonoidHom).map (MulAut.conj q).toMonoidHom =
               L₀.map (MulAut.conj g).toMonoidHom := by
-          rw [cc_map_conj_map]
+          rw [UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
           exact hcov (q * g) (Subgroup.mul_mem _ hq hgS)
         exact three_group_fixes_of_two S.isPGroup hq (hcov q hq) hB
       apply hnot
       intro q hq
       exact (cc_map_conj_eq_iff L₀ q).mp (hfix q hq)
     have hL₂ : IsComponentOf (L₀.map (MulAut.conj h).toMonoidHom) ⊤ :=
-      isComponentOf_map_conj hL₀ h
+      RankThreeUC.S15.isComponentOf_conj_aux hL₀ h
     have hcover : ∀ K : Subgroup H, IsComponentOf K ⊤ →
         K = L₀ ∨ K = L₀.map (MulAut.conj g).toMonoidHom ∨
           K = L₀.map (MulAut.conj h).toMonoidHom := by
@@ -139,7 +122,7 @@ theorem components_cases (hH : primeComplementCore (G := H) 3 = ⊥) (S : Sylow 
     refine ⟨L₀, hL₀, ?_, hnot⟩
     intro K hK
     rcases hcover K hK with hK0 | hK1 | hK2
-    · exact ⟨1, Subgroup.one_mem _, by rw [hK0, cc_map_conj_one]⟩
+    · exact ⟨1, Subgroup.one_mem _, by rw [hK0, conj_map_one]⟩
     · exact ⟨g, hgS, hK1⟩
     · exact ⟨h, hhS, hK2⟩
 

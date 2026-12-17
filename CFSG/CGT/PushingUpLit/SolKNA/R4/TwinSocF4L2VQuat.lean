@@ -2,6 +2,8 @@ module
 
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Gam
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,8 +15,8 @@ variable {K : Type} [Field K]
 
 theorem pgl2_contra (h2 : (2 : K) ≠ 0) {c w : PGammaL2 K} (hcR : c.right = 1) (hwR : w.right = 1)
     (hc2 : c ^ 2 ≠ 1) (hc4 : c ^ 4 = 1) (hw : w * c * w⁻¹ = c⁻¹) (hww : w * w = c ^ 2) : False := by
-  have hce := eq_inl_of_right_eq_one hcR
-  have hwe := eq_inl_of_right_eq_one hwR
+  have hce := ComponentClassification.HSDihedral.Model.eq_inl_of_right hcR
+  have hwe := ComponentClassification.HSDihedral.Model.eq_inl_of_right hwR
   set c₀ := c.left
   set w₀ := w.left
   have hc2' : c₀ ^ 2 ≠ 1 := by
@@ -86,7 +88,7 @@ theorem quat_pgl2 [Finite K] (hK : IsOddPrimePower (Nat.card K)) (h2 : (2 : K) �
       rw [hc₁R]; exact hev _ (dvd_pow_self 2 (by omega))
     by_cases hβ1 : β = 1
     · exact pgl2_contra h2 hc1R hβ1 hc₁ne hc₁4 hBc (by rw [hc₁2]; exact hBB)
-    · have hβξ : β = ξ := eq_of_mul_self_eq_one hβ2 hξ2 hβ1 hξ1
+    · have hβξ : β = ξ := eq_of_mul_self_eq_one_of_isCyclic hβ2 hξ2 hβ1 hξ1
       have hwR : (X * B).right = 1 := by
         rw [SemidirectProduct.mul_right, ← hξ, ← hβ, hβξ, hξ2]
       refine pgl2_contra h2 hc1R hwR hc₁ne hc₁4 ?_ ?_
@@ -102,13 +104,6 @@ theorem quat_pgl2 [Finite K] (hK : IsOddPrimePower (Nat.card K)) (h2 : (2 : K) �
   have hc1R : c₁.right = 1 := by rw [hc₁R, hBR_ne, one_pow]
   exact pgl2_contra h2 hc1R hβ1 hc₁ne hc₁4 hBc (by rw [hc₁2]; exact hBB)
 
-theorem odd_mul_self_mod_eight {m : ℕ} (hm : Odd m) : (m * m) % 8 = 1 := by
-  have h : m % 8 = 1 ∨ m % 8 = 3 ∨ m % 8 = 5 ∨ m % 8 = 7 := by
-    obtain ⟨k, hk⟩ := hm
-    omega
-  rw [Nat.mul_mod]
-  rcases h with h | h | h | h <;> rw [h]
-
 theorem isSquare_neg_one_of_fieldAut [Finite K] (hK : IsOddPrimePower (Nat.card K))
     {σ : K ≃+* K} (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) : IsSquare (-1 : K) := by
   classical
@@ -120,7 +115,7 @@ theorem isSquare_neg_one_of_fieldAut [Finite K] (hK : IsOddPrimePower (Nat.card 
   let : Algebra (ZMod p) K := ZMod.algebra K p
   let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) := {
     toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
+      AlgEquiv.ofCommutes (e := sigma) (by
         intro x
         have h :
             (sigma.toRingHom.comp (algebraMap (ZMod p) K) :
@@ -143,7 +138,7 @@ theorem isSquare_neg_one_of_fieldAut [Finite K] (hK : IsOddPrimePower (Nat.card 
     rw [← FiniteField.pow_finrank_eq_natCard p K, hk, two_mul, pow_add]
   have hmod : Fintype.card K % 8 = 1 := by
     rw [← Nat.card_eq_fintype_card, hcard']
-    exact odd_mul_self_mod_eight hpodd.pow
+    exact odd_sq_mod_eight hpodd.pow
   rw [FiniteField.isSquare_neg_one_iff]
   omega
 

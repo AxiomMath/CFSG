@@ -140,8 +140,8 @@ theorem four_le_pRank_of_sl3_eight_product_cover
         (F := F₁) (q := 7) Nat.prime_seven hdvd).trans
         (CFSG.SectionRank.pRank_mono (p := 7) Nat.prime_seven.one_lt le_top)
     omega
-  rw [← CFSG.SectionRank.pRank_quotient_two_group (G := Y) (P := CFSG.pCore 2 Y)
-    (r := 7) (CFSG.pCore_isPGroup) Nat.prime_seven (by norm_num)]
+  rw [← Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (Y := Y) (N := CFSG.pCore 2 Y)
+    (p := 7) (CFSG.pCore_isPGroup) Nat.prime_seven (by norm_num)]
   exact hQrank
 
 end CFSG.GroupTheory

@@ -42,6 +42,10 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -53,24 +57,6 @@ open scoped Pointwise
 variable {X : Type*} [Group X]
 
 namespace ReciprocalFusion
-
-theorem card_sup_eq_mul_of_disjoint (A B : Subgroup X) (hnormal : B ≤ normalizer (A : Set X))
-    (hdisjoint : Disjoint A B) : Nat.card (A ⊔ B : Subgroup X) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↑(A ⊔ B) := fun z =>
-    ⟨(z.1 : X) * (z.2 : X), mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    exact mul_injective_of_disjoint hdisjoint (congrArg Subtype.val hxy)
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : X) ∈ (A : Set X) * (B : Set X) := by
-      rw [← coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    obtain ⟨a, ha, b, hb, hab⟩ := hz
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc Nat.card (A ⊔ B : Subgroup X) = Nat.card (A × B) :=
-        Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 theorem eq_one_or_eq_of_mem_zpowers [Finite X] {a x : X} (ha : orderOf a = 2)
     (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
@@ -103,7 +89,7 @@ theorem isKleinFour_closure_pair [Finite X] {a t : X} (ha : orderOf a = 2) (ht :
       · exact h
       · exact absurd h hne
   have hcard : Nat.card (closure {a, t}) = 4 := by
-    rw [hcl, card_sup_eq_mul_of_disjoint _ _ hnorm hdisj, Nat.card_zpowers, Nat.card_zpowers,
+    rw [hcl, lemma101_natCard_sup_eq_mul _ _ hnorm hdisj, Nat.card_zpowers, Nat.card_zpowers,
       ha, ht]
   have hsq : ∀ v : closure {a, t}, v ^ 2 = 1 := by
     rintro ⟨v, hv⟩
@@ -136,17 +122,6 @@ theorem isKleinFour_closure_pair [Finite X] {a t : X} (ha : orderOf a = 2) (ht :
     have := Nat.card_of_subsingleton (1 : closure {a, t})
     omega
   · exact h
-
-theorem mem_normalizer_closure_pair [Finite X] {a t g : X} (ha : g * a * g⁻¹ ∈ closure {a, t})
-    (ht : g * t * g⁻¹ ∈ closure {a, t}) : g ∈ normalizer (closure {a, t} : Set X) := by
-  apply mem_normalizer_fintype
-  intro n hn
-  have hle : closure {a, t} ≤ (closure {a, t}).comap (MulAut.conj g).toMonoidHom := by
-    rw [closure_le]
-    rintro x (rfl | rfl)
-    · simpa [MulAut.conj_apply] using ha
-    · simpa [MulAut.conj_apply] using ht
-  simpa [MulAut.conj_apply] using hle hn
 
 theorem normalizerMonoidHom_eq_one_of_commute {a t : X}
     (n : normalizer (closure {a, t} : Set X)) (ha : (n : X) * a = a * n)
@@ -381,7 +356,7 @@ theorem reciprocal_involution_fusion_four_normalizer [Finite X] {a : X} (ha : or
       rw [h2] at this
       exact congrArg Subtype.val this
     · apply eq_top_of_card_eq
-      rw [h6, CFSG.kleinFour_automorphism_card E]
+      rw [h6, kleinFourAut_card E]
   refine ⟨hsurj, ⟨?_⟩⟩
   exact ((QuotientGroup.quotientMulEquivOfEq (normalizerMonoidHom_ker E)).symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective ρ hsurj)).trans

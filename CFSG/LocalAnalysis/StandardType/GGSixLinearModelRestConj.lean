@@ -27,7 +27,7 @@ theorem mulVec_apply_of_isPermOf {A : Matrix (Fin (m + 1)) (Fin (m + 1)) F}
 
 theorem eq_zero_of_mulVec_eq_smul {A : Matrix (Fin (m + 1)) (Fin (m + 1)) F}
     {π : Equiv.Perm (Fin (m + 1))} (hA : IsPermOf A π) (hcyc : π.IsCycle)
-    (hsupp : π.support = Finset.univ) {c : F} (hc : c ≠ 0) {v : Fin (m + 1) → F}
+    (hsupp : π.supportFinset = Finset.univ) {c : F} (hc : c ≠ 0) {v : Fin (m + 1) → F}
     (hv : A *ᵥ v = c • v) {i₀ : Fin (m + 1)} (h0 : v i₀ = 0) : v = 0 := by
   have hstep : ∀ i, v i = 0 → v (π i) = 0 := by
     intro i hi
@@ -42,8 +42,8 @@ theorem eq_zero_of_mulVec_eq_smul {A : Matrix (Fin (m + 1)) (Fin (m + 1)) F}
       rw [pow_succ', Equiv.Perm.mul_apply]
       exact hstep _ ih
   funext l
-  have hi₀ : π i₀ ≠ i₀ := Equiv.Perm.mem_support.mp (by rw [hsupp]; exact Finset.mem_univ _)
-  have hl : π l ≠ l := Equiv.Perm.mem_support.mp (by rw [hsupp]; exact Finset.mem_univ _)
+  have hi₀ : π i₀ ≠ i₀ := Equiv.Perm.mem_supportFinset_iff.mp (by rw [hsupp]; exact Finset.mem_univ _)
+  have hl : π l ≠ l := Equiv.Perm.mem_supportFinset_iff.mp (by rw [hsupp]; exact Finset.mem_univ _)
   obtain ⟨k, hk⟩ := hcyc.exists_pow_eq hi₀ hl
   rw [Pi.zero_apply, ← hk]
   exact hpow k
@@ -58,7 +58,7 @@ theorem diagonal_mulVec_single (e : Fin (m + 1) → F) (l : Fin (m + 1)) :
 
 theorem injective_of_mul_eq_mul_diagonal {A : Matrix (Fin (m + 1)) (Fin (m + 1)) F}
     {π : Equiv.Perm (Fin (m + 1))} (hA : IsPermOf A π) (hcyc : π.IsCycle)
-    (hsupp : π.support = Finset.univ) (B : GL (Fin (m + 1)) F) {e : Fin (m + 1) → F}
+    (hsupp : π.supportFinset = Finset.univ) (B : GL (Fin (m + 1)) F) {e : Fin (m + 1) → F}
     (he : ∀ i, e i ≠ 0)
     (hAB : A * (B : Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
       (B : Matrix (Fin (m + 1)) (Fin (m + 1)) F) * diagonal e) : Function.Injective e := by

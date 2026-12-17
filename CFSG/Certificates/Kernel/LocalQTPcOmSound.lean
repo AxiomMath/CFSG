@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.LocalQT.PcOm
 public import CFSG.Certificates.Kernel.LocalQTPcWSound
 import Mathlib.Data.List.Sort
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtThreeDLocKer
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
@@ -47,7 +49,7 @@ theorem lstEqB_spec : ∀ {x y : List Nat}, lstEqB x y = true → x = y
   | a :: x, b :: y, h => by
     have e : lstEqB (a :: x) (b :: y) = bAnd(Nat.beq a b, lstEqB x y) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := bAnd_true h
+    obtain ⟨h1, h2⟩ := Benes.andB_true h
     rw [Nat.eq_of_beq_eq_true h1, lstEqB_spec h2]
 
 theorem nthL_eq : ∀ (l : List (List Nat)) (i : Nat), nthL l i = l.getD i []
@@ -77,11 +79,6 @@ theorem getD_toList_pn (a : Array (Array Nat)) (l : Nat) :
     Array.getD_eq_getD_getElem?, Array.getElem?_toList]
   cases a[l]? <;> rfl
 
-theorem getD_toList_row (a : Array Nat) (i : Nat) : a.toList.getD i 0 = a[i]! := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?,
-    Array.getElem?_toList]
-  rfl
-
 theorem omegaSpec_of_cp {n w : Nat} {Lc : Nat → Nat} {L : List (Array Nat)}
     (hL : ∀ l < L.length, Rep n w (Lc l) L[l]!) {Δ : List Nat} {O : OmegaData (List Nat)}
     (h0 : O.lbl[0]! = Δ) (hpos : 0 < O.lbl.size)
@@ -98,9 +95,9 @@ theorem omegaSpec_of_cp {n w : Nat} {Lc : Nat → Nat} {L : List (Array Nat)}
     have h2 := allN_spec h1 i hi
     unfold omAt at h2
     beta_reduce at h2
-    simp only [nthL_eq, nthN_eq, getD_toList_pn, getD_toList_row, getD_toList_lbl] at h2
-    obtain ⟨ha, hbc⟩ := bAnd_true h2
-    obtain ⟨hb, hc⟩ := bAnd_true hbc
+    simp only [nthL_eq, nthN_eq, getD_toList_pn, getD_toList, getD_toList_lbl] at h2
+    obtain ⟨ha, hbc⟩ := Benes.andB_true h2
+    obtain ⟨hb, hc⟩ := Benes.andB_true hbc
     refine ⟨by simpa [Nat.blt_eq] using ha, ?_⟩
     have hall := allL_spec hb
     rw [← lstEqB_spec hc, imgsK_eq]

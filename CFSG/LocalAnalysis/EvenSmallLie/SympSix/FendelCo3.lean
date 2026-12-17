@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.FendelData
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.FendelM12
 public import CFSG.Sporadic.Schreier.Co3First
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.LocalComp.FendelRest
+import Certificates.Kernel.LocalComp.FendelWit
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -16,7 +22,7 @@ theorem fendelMElts_spec
     {x : Array ℕ} (hx : x ∈ fendelMElts) :
     Rep 276 x (permOfArr 276 x) ∧ Rep 276 (invCand 276 x) (permOfArr 276 x)⁻¹ ∧
       permOfArr 276 x ∈ co3M := by
-  obtain ⟨h1, h2⟩ := fendel_check_elts x hx
+  obtain ⟨h1, h2⟩ := CertificateChecks.KernelLC.Fendel.elts x hx
   have hr := rep_permOfArr h1
   exact ⟨hr.1, hr.2, mem_co3M_of_sift hr.1 h2⟩
 
@@ -338,7 +344,7 @@ theorem fendelKappa_surjective
   have hker : m * fendelKtoM1 fendelZK * m⁻¹ * (fendelKtoM1 fendelZK)⁻¹ ∈ zpowers co3TtM1 := by
     rw [← co3Kappa1_ker, MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
     group
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two orderOf_co3TtM1 hker with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements orderOf_co3TtM1 hker with h1 | h1
   · have hmz : m * fendelKtoM1 fendelZK = fendelKtoM1 fendelZK * m := by
       rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
       exact h1
@@ -385,7 +391,7 @@ theorem fendelKappa_eq_one_iff
     co3Kappa1_ker]
   constructor
   · intro h
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two orderOf_co3TtM1 h with h3 | h3
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements orderOf_co3TtM1 h with h3 | h3
     · left
       apply Subtype.ext
       rw [← fendelKtoM1_coe, h3, OneMemClass.coe_one, OneMemClass.coe_one]
@@ -405,11 +411,6 @@ theorem fendelKappa_eq_one_iff
         rfl
       rw [h1]
       exact mem_zpowers _
-
-theorem co3T_le_M :
-    co3T ≤ co3M := fun x hx => by
-  rw [co3M_eq_centralizer]
-  exact mem_inf.2 ⟨co3T_le_P hx, co3T_le_centralizer_Z hx⟩
 
 theorem fendel_T_involution
     {x : Equiv.Perm (Fin 276)} (hx : x ∈ co3T) (h2 : x * x = 1)
@@ -435,7 +436,7 @@ theorem fendel_T_involution
   have hc'' : c < 2 := by
     have : (ChainArrays.lev 276 co3TArrs co3TBaseArr 2).pts.size = 2 := s2
     omega
-  have hok := fendelWit_check (⟨a, ha'⟩, ⟨b, hb'⟩, ⟨c, hc''⟩)
+  have hok := CertificateChecks.KernelLC.Fendel.witOK_all (⟨a, ha'⟩, ⟨b, hb'⟩, ⟨c, hc''⟩)
   simp only [fendelWitOK, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq,
     Bool.not_eq_true'] at hok
   have hne : eqA 276 (fendelTArr a b c) (idA 276) = false := by
@@ -457,29 +458,23 @@ theorem fendel_T_involution
     refine Or.inr ⟨⟨_, mem_co3M_of_sift hr.1 hs⟩, Or.inr ?_⟩
     exact eq_of_eqA (rep_compA hr.1 hrep) (rep_compA rep_co3Tt hr.1) he
 
-theorem factorization_2903040_two : Nat.factorization 2903040 2 = 10 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
-  have h : (2903040 : ℕ) = 2 ^ 10 * 2835 := by norm_num
-  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 theorem card_co3T_subgroupOf_M :
     Nat.card (co3T.subgroupOf co3M) = 1024 := by
-  rw [Nat.card_congr (subgroupOfEquivOfLe co3T_le_M).toEquiv, card_co3T]
+  rw [Nat.card_congr (subgroupOfEquivOfLe CertificateChecks.KernelSpor.Co3Nine.T_le_M).toEquiv, card_co3T]
 
 theorem fendel_co3_involutions
     (y : co3M) (hy : orderOf y = 2) :
     y = co3ZM ∨ IsConj fendelA y ∨ IsConj co3TtM y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTS : Nat.card (co3T.subgroupOf co3M) = 2 ^ (Nat.card co3M).factorization 2 := by
-    rw [card_co3T_subgroupOf_M, card_co3M, factorization_2903040_two]
+    rw [card_co3T_subgroupOf_M, card_co3M, EvenSporadicStandard.Co3Std.CentT.factorization_2903040_two]
     norm_num
   obtain ⟨P, hP⟩ := ((isPGroup_zpowers_iff y).2 ⟨1, by rw [hy, pow_one]⟩).exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conj_sylow_iff (Sylow.ofCard _ hTS) P
+  obtain ⟨g, hg⟩ := exists_conj_sylow (Sylow.ofCard _ hTS) P
   have hyT := (hg y).1 (hP (mem_zpowers y))
   rw [Sylow.coe_ofCard, mem_subgroupOf] at hyT
   have hx2 : g⁻¹ * y * g * (g⁻¹ * y * g) = 1 := by
-    have h := fendel_mul_self_eq_one hy
+    have h := mul_self_of_orderOf_eq_two hy
     calc g⁻¹ * y * g * (g⁻¹ * y * g) = g⁻¹ * (y * y) * g := by group
       _ = 1 := by rw [h]; group
   have hx1 : g⁻¹ * y * g ≠ 1 := by
@@ -590,7 +585,7 @@ theorem fendelBS_center
     have h1 := congrArg tauC (hc e (mem_subgroupOf.2 hs))
     rw [tauC_mul, tauC_mul, he] at h1
     exact h1.symm
-  rcases fendel_bfS_center _ hbT hcT with h | h
+  rcases CertificateChecks.KernelLC.Fendel.tb _ hbT hcT with h | h
   · exact Or.inl (tauC_injective (h.trans tauC_one.symm))
   · exact Or.inr (tauC_injective (h.trans tauC_zJ.symm))
 
@@ -694,7 +689,7 @@ theorem fendel_co3_sylow :
   · intro x hx hxc
     have hcomm : ∀ y ∈ co3T, (x : Equiv.Perm (Fin 276)) * y = y * x := by
       intro y hy
-      have h1 := hxc ⟨y, co3T_le_M hy⟩ (mem_subgroupOf.2 hy)
+      have h1 := hxc ⟨y, CertificateChecks.KernelSpor.Co3Nine.T_le_M hy⟩ (mem_subgroupOf.2 hy)
       have h2 := congrArg Subtype.val h1
       rw [Subgroup.coe_mul, Subgroup.coe_mul] at h2
       exact h2

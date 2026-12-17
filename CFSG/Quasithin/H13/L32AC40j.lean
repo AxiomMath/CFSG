@@ -14,21 +14,12 @@ open scoped MatrixGroups
 
 attribute [local instance] commGroupOfFact
 
-theorem sl24_center_eq_bot : Subgroup.center SL(2, F4) = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
-  have h1 : ∀ s : F4, s ^ 2 = 1 → s = 1 := by decide
-  rw [Fintype.card_fin] at hr
-  rw [h1 r hr, map_one] at hrg
-  exact Subgroup.mem_bot.mpr (Subtype.ext hrg.symm)
-
 theorem nonempty_sl24_equiv_alt5 :
     Nonempty (SL(2, F4) ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨e⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five F4
     (Or.inl (by rw [Nat.card_eq_fintype_card, F4.card]))
   let e₂ : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F4 ≃* SL(2, F4) :=
-    (QuotientGroup.quotientMulEquivOfEq sl24_center_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq center_sl24_eq_bot).trans QuotientGroup.quotientBot
   exact ⟨(e₂.symm.trans
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F4)).trans e⟩
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B1MoreNineA
 public import CFSG.Quasithin.Background.B1MoreSevenB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,14 +48,14 @@ theorem FA_odd [Finite V] (P : B19Loc G A) : ∀ f ∈ ⁅fittingOf G, A⁆, Odd
 
 theorem A_normalizes_FA (G A : Subgroup (MulAut V)) :
     A ≤ Subgroup.normalizer ((FAsub G A : Subgroup (MulAut V)) : Set (MulAut V)) :=
-  le_normalizer_of_conj fun _ ha _ hf => conj_mem_commutator ha hf
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun _ ha _ hf => conj_mem_commutator ha hf
 
 theorem conj_FA {a f : MulAut V} (ha : a ∈ A) (hf : f ∈ FAsub G A) :
     a * f * a⁻¹ ∈ FAsub G A :=
   conj_mem_commutator ha hf
 
 theorem FA_comm [Finite V] (P : B19Loc G A) : ⁅⁅fittingOf G, A⁆, A⁆ = ⁅fittingOf G, A⁆ := by
-  refine le_antisymm (commutator_le_of_normalizes (A_normalizes_FA G A)) ?_
+  refine le_antisymm (comm_le_of_le_normalizer (A_normalizes_FA G A)) ?_
   exact commutator_le_commutator_commutator (fun x hx => odd_orderOf_of_mem_fittingOf P.hO2 x hx)
     P.A_sq (fun a ha x hx => P.conj_fitting ha hx)
 
@@ -101,7 +103,7 @@ theorem W_le_C : Wsub G A ≤ Csub G A :=
   commSub_le_of_invariant fun _ hf _ hc => FA_inv_C hf _ hc
 
 theorem odd_card_FA [Finite V] (P : B19Loc G A) : Odd (Nat.card (FAsub G A)) :=
-  odd_card_of_forall_odd_orderOf P.FA_odd
+  Semidihedral.FixedCoreNontrivial.odd_card_of_forall_odd P.FA_odd
 
 theorem FA_faithful_C [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) {f : MulAut V}
     (hf : f ∈ FAsub G A) (hfix : ∀ c ∈ Csub G A, f c = c) : f = 1 := by
@@ -204,7 +206,7 @@ theorem commSub_W_A_ne_bot [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G 
 
 theorem offender_autSub_W [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) :
     IsFFStarOffender (autSub G (Wsub G A)) (autSub A (Wsub G A)) :=
-  B1_5_1 P.hA.1 (fun _ ha w hw => P.W_inv_A ha w hw) (P.commSub_W_A_ne_bot hV)
+  B7_1_1 P.hA.1 (fun _ ha w hw => P.W_inv_A ha w hw) (P.commSub_W_A_ne_bot hV)
 
 end B19Loc
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.HN.Local.TypeFacts
 public import CFSG.Sporadic.HN.Local.ClassCount
 public import CFSG.Sporadic.HN.Local.Involutions
+import Certificates.Kernel.HNLocal.Facts
+import Certificates.Kernel.HNLocal.Fix
 
 public section
 
@@ -57,8 +59,8 @@ theorem conj_t2_iff
   constructor
   · intro hc
     obtain ⟨c, hcc⟩ := isConj_iff.1 hc
-    have hsq : (h : J dHN) ^ 2 = 1 := by rw [← hcc, conj_pow, t2_sq, mul_one, mul_inv_cancel]
-    have hne : (h : J dHN) ≠ 1 := fun e => t2_ne_one (by rw [e] at hcc; exact conj_eq_one_iff.1 hcc)
+    have hsq : (h : J dHN) ^ 2 = 1 := by rw [← hcc, conj_pow, CertificateChecks.KernelHNLocal.t2_sq, mul_one, mul_inv_cancel]
+    have hne : (h : J dHN) ≠ 1 := fun e => CertificateChecks.KernelHNLocal.t2_ne_one (by rw [e] at hcc; exact conj_eq_one_iff.1 hcc)
     rcases involution_alt_type (thetaS_sq hsq) (thetaS_ne_one hne) (thetaS h).2 with h2 | h4 | h6
     · exact Or.inl h2
     · exfalso
@@ -81,8 +83,8 @@ theorem conj_t4_iff
   constructor
   · intro hc
     obtain ⟨c, hcc⟩ := isConj_iff.1 hc
-    have hsq : (h : J dHN) ^ 2 = 1 := by rw [← hcc, conj_pow, t4_sq, mul_one, mul_inv_cancel]
-    have hne : (h : J dHN) ≠ 1 := fun e => t4_ne_one (by rw [e] at hcc; exact conj_eq_one_iff.1 hcc)
+    have hsq : (h : J dHN) ^ 2 = 1 := by rw [← hcc, conj_pow, CertificateChecks.KernelHNLocal.t4_sq, mul_one, mul_inv_cancel]
+    have hne : (h : J dHN) ≠ 1 := fun e => CertificateChecks.KernelHNLocal.t4_ne_one (by rw [e] at hcc; exact conj_eq_one_iff.1 hcc)
     rcases involution_alt_type (thetaS_sq hsq) (thetaS_ne_one hne) (thetaS h).2 with h2 | h4 | h6
     · exact absurd (((conj_t2_iff h).2 (Or.inl h2)).trans hc.symm) not_isConj_t2_t4
     · exact h4
@@ -148,12 +150,12 @@ theorem stabilizer_rootPt : MulAction.stabilizer (J dHN) rootPt = stabHN := by
   exact Subtype.ext_iff
 
 noncomputable def Xc : Fin 1140000 → Vec dHN :=
-  type_certificate.2.2.2.2.2.choose
+  CertificateChecks.KernelHNLocal.facts6099.2.2.2.2.2.choose
 
 theorem Xc_spec :
     Function.Injective Xc ∧ (∀ k, Xc k ∈ MulAction.orbit (J dHN) rootV) ∧
       Nat.card {k // wG 12 • Xc k = Xc k} = 8800 ∧ Nat.card {k // wG 13 • Xc k = Xc k} = 800 :=
-  type_certificate.2.2.2.2.2.choose_spec
+  CertificateChecks.KernelHNLocal.facts6099.2.2.2.2.2.choose_spec
 
 theorem Xc_bijective :
     Function.Bijective (fun k => (⟨Xc k, Xc_spec.2.1 k⟩ : rootOrbit)) := by

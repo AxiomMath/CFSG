@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma34Solv
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusNPlus
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Core
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Desc
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem IsIntrinsicIn.mem_zStar_LPlusIn {H M : Subgroup X} {u : X} (h : IsIntrin
     refine ⟨⟨u, huH⟩, ?_, rfl⟩
     rw [LPlus_eq_pLayer_sup_NPlus]
     exact Subgroup.mem_sup_left ((le_sSup hM' : M.subgroupOf H ≤ pLayer ↥H 2) huM')
-  refine ⟨huY, Subgroup.le_normalizer huY, mem_normalizer_pPrimeCoreOf_of_mem huY, fun y hy => ?_⟩
+  refine ⟨huY, Subgroup.le_normalizer huY, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem huY, fun y hy => ?_⟩
   have hy' := hy
   obtain ⟨yG, hyG, rfl⟩ := hy
   have h1 : ⁅yG, (⟨u, huH⟩ : ↥H)⁆ ∈ pPrimeCore 2 ↥H := hL3 yG hyG
@@ -104,24 +105,12 @@ theorem IsIntrinsicIn.mem_zStar_LPlusIn {H M : Subgroup X} {u : X} (h : IsIntrin
   exact inf_pPrimeCoreOf_le_pPrimeCoreOf (LPlusIn_le H) ⟨h3, h2⟩
 
 omit [Finite X] in
-theorem aux_exists_mul_eq_of_mem_zStar_involution_zpow {t : X} (ht2 : t ^ 2 = 1) (k : ℤ) :
-    t ^ k = 1 ∨ t ^ k = t := by
-  have h2 : t ^ (2 : ℤ) = 1 := by exact_mod_cast ht2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    have hk : k = 2 * (k / 2) := by omega
-    rw [hk, zpow_mul, h2, one_zpow]
-  · right
-    have hk : k = 2 * (k / 2) + 1 := by omega
-    rw [hk, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-omit [Finite X] in
 theorem aux_exists_mul_eq_of_mem_zStar_involution_comm {t m : X}
     (ht2 : t ^ 2 = 1) (hm : m ∈ normalizer ((Subgroup.zpowers t : Subgroup X) : Set X)) :
     m * t = t * m := by
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1
     ((Subgroup.mem_normalizer_iff.1 hm t).1 (Subgroup.mem_zpowers t))
-  rcases aux_exists_mul_eq_of_mem_zStar_involution_zpow ht2 k with h | h
+  rcases rankBound_zpow_cases ht2 k with h | h
   · rw [h] at hk
     have h1 : t = 1 := by
       have h2 : m * t * m⁻¹ = 1 := hk.symm
@@ -165,7 +154,7 @@ theorem exists_mul_eq_of_mem_zStar_involution {K : Subgroup X} {t : X} (ht : t �
     rw [h1]
     exact Subgroup.mul_mem _
       (Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1
-        (mem_normalizer_pPrimeCoreOf_of_mem hc) o).1 ho))
+        (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hc) o).1 ho))
       (Subgroup.zpow_mem _ (hct c hc) k)
   have hsyl : IsSylowTwoIn (pPrimeCoreOf 2 K ⊔ Subgroup.zpowers t) (Subgroup.zpowers t) :=
     isSylowTwoIn_of_le_sup_odd le_sup_right (aux_isPGroup_zpowers_of_sq ht2)

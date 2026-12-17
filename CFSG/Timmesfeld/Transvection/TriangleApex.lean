@@ -135,13 +135,13 @@ theorem conjSub_mem_lineOf_E [Finite G] (hq : 4 ≤ Nat.card A) (hpts : PointsDe
     rw [h] at hAD
     exact S.tri.oppA.not_commuting (hΔ.root.ne_bot _ hE) hAD.symm
   have hEn := S.conjSub_E_mem_lineOf htY hq hpts hlines hD hDE hn
-  have h1 := conjSub_mem_lineOf_conjSub hΔ.root hC n
+  have h1 := conjSub_mem_lineOf hΔ.root hC n
   rw [hDn] at h1
   have hEnD : conjSub E n ≠ D := by
     intro h
     apply hDE'
     rw [← hDn] at h
-    exact (conjSub_injective n h).symm
+    exact (CaseH.conjSub_injective n h).symm
   have hEn' : conjSub E n ∈ lineOf Δ D E := lineOf_comm (Δ := Δ) E D ▸ hEn
   have h2 : lineOf Δ D (conjSub E n) = lineOf Δ D E :=
     lineOf_eq_of_mem_of_ne hΔ hpts hD.1 hE hDE' hDE hEn' hEnD

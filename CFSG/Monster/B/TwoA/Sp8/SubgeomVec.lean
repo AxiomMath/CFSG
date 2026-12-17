@@ -6,6 +6,7 @@ public import CFSG.Monster.B.TwoA.Sp8.SubgeomVecBase
 public import CFSG.Monster.B.TwoA.Sp8.QuadCosetC
 public import CFSG.Monster.B.TwoA.Base.Incidence
 public import CFSG.Monster.B.TwoA.Sp8.Normalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -18,13 +19,10 @@ open Module Submodule CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Mons
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 
-theorem Psi_zero_eq :
-    Psi 0 = 1 := map_one PsiHom
-
 theorem Psi_neg
     (v : V8) : Psi (-v) = (Psi v)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
-  rw [← Psi_add, neg_add_cancel, Psi_zero_eq]
+  rw [← Psi_add, neg_add_cancel, CFSG.Monster.B.TwoA.Sp8.Psi_zero']
 
 theorem Psi_inj
     {v w : V8} (h : Psi v = Psi w) : v = w :=
@@ -51,12 +49,12 @@ theorem Psi_conj
     exact A.mul_mem hv hw
   zero_mem' := by
     show Psi 0 ∈ A
-    rw [Psi_zero_eq]
+    rw [CFSG.Monster.B.TwoA.Sp8.Psi_zero']
     exact A.one_mem
   smul_mem' c v hv := by
     show Psi (c • v) ∈ A
     rcases zmod2_cases c with rfl | rfl
-    · rw [zero_smul, Psi_zero_eq]
+    · rw [zero_smul, CFSG.Monster.B.TwoA.Sp8.Psi_zero']
       exact A.one_mem
     · rwa [one_smul]
 
@@ -69,7 +67,7 @@ theorem mem_a8Vec
   mul_mem' := by
     rintro _ _ ⟨v, hv, rfl⟩ ⟨w, hw, rfl⟩
     exact ⟨v + w, W.add_mem hv hw, Psi_add v w⟩
-  one_mem' := ⟨0, W.zero_mem, Psi_zero_eq⟩
+  one_mem' := ⟨0, W.zero_mem, CFSG.Monster.B.TwoA.Sp8.Psi_zero'⟩
   inv_mem' := by
     rintro _ ⟨v, hv, rfl⟩
     exact ⟨-v, W.neg_mem hv, Psi_neg v⟩
@@ -283,10 +281,6 @@ theorem isotropic_a8Vec_Echain
     exact a8Vec_mono (Echain_mono h1 h4 (by norm_num))
   exact stdVec_four_isotropic.mono h
 
-theorem rhoX_mem_isometryGroup
-    (x : Xgrp) :
-    (rhoX x : V8 ≃ₗ[ZMod 2] V8) ∈ LinearMap.BilinForm.isometryGroup b0 := rhoX_mem_Sp x
-
 theorem a8Vec_conjSub_Echain
     (x : Xgrp) {i : ℕ} (h1 : 1 ≤ i) (h4 : i ≤ 4) :
     a8Vec (conjSub (x : Dfull) (Echain i)) =
@@ -298,7 +292,7 @@ theorem isotropic_a8Vec_conjSub
     IsTotallyIsotropic b0 (a8Vec (conjSub (x : Dfull) (Echain i))) ∧
       finrank (ZMod 2) (a8Vec (conjSub (x : Dfull) (Echain i))) = i := by
   rw [a8Vec_conjSub_Echain x h1 h4]
-  exact ⟨isTotallyIsotropic_map_isometry (rhoX_mem_isometryGroup x)
+  exact ⟨isTotallyIsotropic_map_isometry (CFSG.Monster.B.TwoA.Sp8.rhoX_mem_Sp x)
     (isotropic_a8Vec_Echain h1 h4),
     (LinearEquiv.finrank_map_eq _ _).trans (finrank_a8Vec_Echain h1 h4)⟩
 

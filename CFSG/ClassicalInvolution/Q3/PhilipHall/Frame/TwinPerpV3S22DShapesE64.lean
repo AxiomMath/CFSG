@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3S22DShapesAE7
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3S22DShapesE4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf63E64Slot
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -27,76 +28,6 @@ section Helpers
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
 
-theorem aeIdentOn_toHom_free {n : ℕ} {𝒜 : Set (Finset (Fin n))} {H : Subgroup (AEQ n)}
-    (hgen : pSpan Φ = ⊤) (I : AEIdentOn Φ n 𝒜 H) :
-    ∃ f : X →* AEQ n, f.range = H ∧ f.ker ≤ Subgroup.center X ∧
-      (∀ x : X, f x = I.φ ⟨x, hgen ▸ Subgroup.mem_top x⟩) ∧
-      ∀ L ∈ Φ, (L.subgroupOf (pSpan Φ)).map I.φ = L.map f := by
-  have hmem : ∀ x : X, x ∈ pSpan Φ := fun x => hgen ▸ Subgroup.mem_top x
-  let ε : X →* ↥(pSpan Φ) :=
-    { toFun := fun x => ⟨x, hmem x⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have hεinj : Function.Injective ε := fun x y h => congrArg Subtype.val h
-  have hεsurj : Function.Surjective ε := fun z => ⟨z.1, Subtype.ext rfl⟩
-  refine ⟨I.φ.comp ε, ?_, ?_, fun x => rfl, fun L hL => ?_⟩
-  · refine Eq.trans ?_ I.range_eq
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨ε x, rfl⟩
-    · rintro ⟨z, rfl⟩
-      obtain ⟨x, rfl⟩ := hεsurj z
-      exact ⟨x, rfl⟩
-  · intro x hx
-    have hx' : ε x ∈ I.φ.ker := hx
-    have hc := I.ker_le hx'
-    rw [Subgroup.mem_center_iff] at hc ⊢
-    intro g
-    exact hεinj (by rw [map_mul, map_mul]; exact hc (ε g))
-  · ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨z.1, Subgroup.mem_subgroupOf.mp hz, by
-        show I.φ (ε z.1) = I.φ z
-        rfl⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨ε x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
-
-theorem exists_induced_aut_free {G : Type} [Group G] (f : X →* G) (hf : Function.Surjective f)
-    (hNc : f.ker ≤ Subgroup.center X) (hZ : Subgroup.center G = ⊥) (α : MulAut X) :
-    ∃ β : MulAut G, ∀ x : X, β (f x) = f (α x) := by
-  have hle : f.ker.map α.toMonoidHom ≤ f.ker := by
-    rintro _ ⟨n, hn, rfl⟩
-    have hcen : α n ∈ Subgroup.center X := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have h1 := Subgroup.mem_center_iff.mp (hNc hn) (α.symm g)
-      calc g * α n = α (α.symm g * n) := by simp
-        _ = α (n * α.symm g) := by rw [h1]
-        _ = α n * g := by simp
-    have hc2 : f (α n) ∈ Subgroup.center G := by
-      rw [Subgroup.mem_center_iff]
-      intro g'
-      obtain ⟨g, rfl⟩ := hf g'
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hcen g]
-    rw [hZ, Subgroup.mem_bot] at hc2
-    exact hc2
-  have heq : f.ker.map α.toMonoidHom = f.ker :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective α.injective])
-  have heq' : f.ker.map (α : X →* X) = f.ker := heq
-  let e := QuotientGroup.quotientKerEquivOfSurjective f hf
-  refine ⟨e.symm.trans ((QuotientGroup.congr f.ker f.ker α heq').trans e), fun x => ?_⟩
-  have h1 : e.symm (f x) = (x : X ⧸ f.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  have h2 := QuotientGroup.congr_mk f.ker f.ker α heq' x
-  calc (e.symm.trans ((QuotientGroup.congr f.ker f.ker α heq').trans e)) (f x)
-      = e (QuotientGroup.congr f.ker f.ker α heq' (e.symm (f x))) := rfl
-    _ = e (QuotientGroup.congr f.ker f.ker α heq' (x : X ⧸ f.ker)) := by rw [h1]
-    _ = e (((α x : X)) : X ⧸ f.ker) := by rw [h2]
-    _ = f (α x) := rfl
-
 end Helpers
 
 end E64
@@ -117,7 +48,7 @@ theorem shapeNoRootE64_of_model (hmodel : E64AutModel) : TwinPerpV3.ShapeNoRootE
     have := hS.gen
     unfold omegaGen at this
     exact this
-  obtain ⟨f, hrange, hker, hfx, hmap⟩ := aeIdentOn_toHom_free hgen I
+  obtain ⟨f, hrange, hker, hfx, hmap⟩ := aeIdentOn_toHom hgen I
   have hlab : ∀ L ∈ Φ, ∃ α ∈ e64Sets, ∃ (h : α.card = 4) (b : Bool), L.map f = memBar α h b := by
     intro L hL
     obtain ⟨α, hα, h, b, hl⟩ := I.label L hL
@@ -128,10 +59,10 @@ theorem shapeNoRootE64_of_model (hmodel : E64AutModel) : TwinPerpV3.ShapeNoRootE
       exact ⟨α, h, b, hl⟩)
   have h8 : ∀ L ∈ Φ, Nat.card ↥L = 8 := by
     intro L hL
-    obtain ⟨e⟩ := hS.q8 L hL L (TL4.Vtx.isSylow2In_self (h2 L hL))
+    obtain ⟨e⟩ := hS.q8 L hL L (Sec13.e15b_isSylow2In_self (h2 L hL))
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hN2 : IsPGroup 2 f.ker :=
-    (TL4.Vtx.isPGroup_center_of_oddFree hS.oddFree).to_le hker
+    (Generic.isPGroup_center_of_corefree hS.oddFree).to_le hker
   have hz : ∀ K ∈ Φ, ∀ α ∈ e64Sets, ∀ (h : α.card = 4) (b : Bool), K.map f = memBar α h b →
       ∀ z : X, IsUniqueInvolution K z → f z = zBar α h := by
     intro K hK α hα h b hl z hzK

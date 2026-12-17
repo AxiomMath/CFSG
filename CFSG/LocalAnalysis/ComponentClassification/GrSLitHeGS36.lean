@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGSGen
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHe36Check
+import Certificates.Kernel.LocalComp.HeGS36Glue
+public import Certificates.Certificate22703
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 
 public noncomputable section
 
@@ -56,21 +58,21 @@ theorem gsFixedLayer_w1 :
 
 theorem rep_heGS36C_inv :
     Rep 8330 (CFSG.Monster.B.Co2.Native.invCand 8330 heGS36CTab) heGS36C⁻¹ := by
-  have h := permChk_spec heGS36_check.2.1
+  have h := permChk_spec Certificates.certificate22703.2.1
   rw [h.1.unique rep_heGS36C] at h
   exact h.2
 
 theorem heGS36C_conj : heGS36C * heGSKW (heDWords.getD 1 []) * heGS36C⁻¹ = heT1P := by
   have h1 := rep_comp rep_heGS36C (tabRep_heGSKTab (heDWords_lt 1)).2
   have h2 := rep_comp rep_heT1 rep_heGS36C
-  rw [heGS36_check.1] at h1
+  rw [Certificates.certificate22703.1] at h1
   rw [h1.unique h2, mul_inv_cancel_right]
 
 theorem tabRep_heGS36W1 : TabRep heGS36W1Tab heGS36W1 :=
-  tabRep_comp_of_rep (rep_comp rep_heGS36C (rep_heGen (k := 0) (by norm_num))) rep_heGS36C_inv
+  Sporadic.SuzRecog.C1Model.tabRep_comp' (rep_comp rep_heGS36C (rep_heGen (k := 0) (by norm_num))) rep_heGS36C_inv
 
 theorem tabRep_heGS36W2 : TabRep heGS36W2Tab heGS36W2 :=
-  tabRep_comp_of_rep tabRep_heGS36W1.2 rep_heT1
+  Sporadic.SuzRecog.C1Model.tabRep_comp' tabRep_heGS36W1.2 rep_heT1
 
 theorem heGS36W1_mem : heGS36W1 ∈ centralizerIn heP heT1P := by
   refine mem_centralizerIn.mpr ⟨mul_mem (mul_mem heGS36C_mem (heGenPerm_mem (by norm_num)))
@@ -108,7 +110,7 @@ theorem hfCW_heGS36Word_mem
     (hNle : N ≤ centralizerIn heP heT1P) (hNn : (N.subgroupOf (centralizerIn heP heT1P)).Normal)
     {p : ℕ} (hp : p < 4) (hx : hfCW heGSXWord ^ (3 + p / 2) ∈ N) :
     hfCW (heGS36Word p) ∈ N := by
-  obtain ⟨h01, h23, -⟩ := heGS36_check.2.2.1 p hp
+  obtain ⟨h01, h23, -⟩ := Certificates.certificate22703.2.2.1 p hp
   have hD := heGS36D_lt p hp
   have hinv : ∀ a b : ℕ, a < 4 → b < 4 → hfCTab (heGS36D p a ++ heGS36D p b) = idTab 8330 →
       hfCW (heGS36D p b) = (hfCW (heGS36D p a))⁻¹ := by
@@ -131,7 +133,7 @@ theorem hfCW_heGS36Word
     {p : ℕ} (hp : p < 4) :
     hfCW (heGS36Word p) = if p % 2 = 0 then heGS36W1 else heGS36W2 := by
   have hD := heGS36D_lt p hp
-  have hR := lt_of_mem_hfRep heGSXWord_lt (3 + p / 2)
+  have hR := lt_of_mem_hfRep CertificateChecks.KernelLC.HeGS36.lt9X (3 + p / 2)
   have hlt : ∀ j ∈ heGS36Word p, j < 9 := by
     simp only [heGS36Word, List.forall_mem_append]
     exact ⟨⟨⟨⟨⟨hD 0 (by norm_num), hR⟩, hD 1 (by norm_num)⟩, hD 2 (by norm_num)⟩, hR⟩,
@@ -141,7 +143,7 @@ theorem hfCW_heGS36Word
     split_ifs
     · exact tabRep_heGS36W1
     · exact tabRep_heGS36W2
-  rw [← (heGS36_check.2.2.1 p hp).2.2] at hT
+  rw [← (Certificates.certificate22703.2.2.1 p hp).2.2] at hT
   exact (tabRep_hfCTab hlt).perm_eq hT
 
 section Facts
@@ -156,7 +158,7 @@ theorem heGSKW_zero_mem : heGSKW (heDWords.getD 0 []) ∈ heK0 :=
 
 theorem heT1P_not_mem_centralizer_w1 :
     heT1P ∉ centralizer (gsFixedLayer heP heGS36W1 : Set (Equiv.Perm (Fin 8330))) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hnc, -⟩ := heGS_layer_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hnc, -⟩ := Certificates.certificate22701
   have hE0T := tabRep_heGSKTab (heDWords_lt 0)
   have hE1T := tabRep_heGSKTab (heDWords_lt 1)
   intro h
@@ -177,13 +179,13 @@ theorem heT1P_not_mem_centralizer_w1 :
 
 theorem heT1P_not_mem_centralizer_w2 :
     heT1P ∉ centralizer (gsFixedLayer heP heGS36W2 : Set (Equiv.Perm (Fin 8330))) := by
-  have hnc := heGS36_check.2.2.2.1
+  have hnc := Certificates.certificate22703.2.2.2.1
   have hE0T := tabRep_heGSKTab (heDWords_lt 0)
   have hE1T := tabRep_heGSKTab (heDWords_lt 1)
   have hG : TabRep heGSInit[5]!.1 (heGSG * heGSKW (heDWords.getD 0 []) * heGSG⁻¹) := by
     rw [heGSInit_get_ge (k := 5) (by norm_num) (by norm_num), show (5 : ℕ) % 5 = 0 from rfl]
     dsimp only
-    exact tabRep_comp_of_rep (rep_comp rep_heGSG hE0T.2) rep_heGSG_inv
+    exact Sporadic.SuzRecog.C1Model.tabRep_comp' (rep_comp rep_heGSG hE0T.2) rep_heGSG_inv
   intro h
   apply hnc
   rw [(hE1T.comp hG).eq_iff (hG.comp hE1T)]
@@ -203,7 +205,7 @@ theorem heT1P_not_mem_centralizer_w2 :
 
 theorem heldTwoBTwelveModel :
     HeldTwoBTwelveModel := by
-  refine ⟨hfCW heGSXWord, hfCW_mem_C1 heGSXWord_lt, heGSX_pow, heGS36W1, heGS36W1_mem, heGS36W2,
+  refine ⟨hfCW heGSXWord, hfCW_mem_C1 CertificateChecks.KernelLC.HeGS36.lt9X, heGSX_pow, heGS36W1, heGS36W1_mem, heGS36W2,
     heGS36W2_mem, ⟨heGS36C, heGS36C_mem, rfl⟩, heGS36W2_mem_conjClass, ?_,
     heT1P_not_mem_centralizer_w1, heT1P_not_mem_centralizer_w2, sup_gsFixedLayer_w⟩
   intro N hNle hNn hx
@@ -216,12 +218,12 @@ theorem heldTwoBTwelveModel :
   · exact ⟨hw 0 (by norm_num) h3, hw 1 (by norm_num) h3⟩
 
 theorem heldTwoAFourModel : HeldTwoAFourModel := by
-  obtain ⟨-, -, -, -, hu1, hut, -⟩ := heGS_layer_check
+  obtain ⟨-, -, -, -, hu1, hut, -⟩ := Certificates.certificate22701
   have hU := tabRep_heGSKTab (heGSComm2_lt heGSUComm)
   refine ⟨heGenPerm 0, mem_map_of_mem _ heGST0_mem_layer, (heGSU : Equiv.Perm (Fin 8330)),
     mem_map_of_mem _ heGSU_mem_layer, heGenPerm0_sq, ?_, heA0_ne_one, ?_, ?_, ?_⟩
   · rw [coe_heGSU]
-    exact ((hU.comp hU).eq_iff TabRep.idTab).1 heGS36_check.2.2.2.2
+    exact ((hU.comp hU).eq_iff TabRep.idTab).1 Certificates.certificate22703.2.2.2.2
   · intro h
     exact hu1 ((hU.eq_iff TabRep.idTab).2 (by rw [← coe_heGSU]; exact h))
   · intro h

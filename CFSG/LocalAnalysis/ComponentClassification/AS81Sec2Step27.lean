@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Kernel
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -326,9 +331,9 @@ theorem exists_sec2U (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQuot A))
     · exact ⟨1, h⟩
   have hEAT : E ⊓ A ≤ (E ⊔ F) ⊓ A := inf_le_inf_right A le_sup_left
   have hFAT : F ⊓ A ≤ (E ⊔ F) ⊓ A := inf_le_inf_right A le_sup_right
-  obtain ⟨i, hi⟩ := hrad (E ⊓ A) hEAT (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
+  obtain ⟨i, hi⟩ := hrad (E ⊓ A) hEAT (IsElemAbelian.mono hF.elemE inf_le_left)
     (card_inf_left hF hodd)
-  obtain ⟨j, hj⟩ := hrad (F ⊓ A) hFAT (AS76b.IsElemAbelian.mono hF.elemF inf_le_left)
+  obtain ⟨j, hj⟩ := hrad (F ⊓ A) hFAT (IsElemAbelian.mono hF.elemF inf_le_left)
     (card_inf_left hF.symm hodd)
   obtain ⟨a, b, ha, hb, hab3, hab0, hab1, habw⟩ := Sec2.exists_sq_eq_one_mul_torus c.card_k
   obtain ⟨a₀, rfl⟩ := hφs a
@@ -349,16 +354,16 @@ theorem exists_sec2U (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQuot A))
   have huA : u ∈ A := (a₁ * b₁).2
   have hnX : ∀ X : Subgroup G, X ≤ (E ⊔ F) ⊓ A → ∀ l : Fin 2,
       (X.subgroupOf A).map φ = projRad c.k l → u ∈ normalizer (X : Set G) :=
-    fun X hXT l hl => mem_normalizer_of_mem_normalizer_subgroupOf (hXT.trans inf_le_right)
+    fun X hXT l hl => OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf (hXT.trans inf_le_right)
       (mem_normalizer_of_map φ hkerZ hkerodd (T₀.isPGroup.to_le (hle X hXT)) (hl ▸ hnorm l))
   have hRu : u ∈ normalizer (R : Set G) := Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hRA hr) u huA).symm)
   have huE : u ∈ normalizer (E : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le]
-    exact mem_normalizer_sup (hnX _ hEAT i hi) hRu
+    exact mem_normalizer_sup_of_mem (hnX _ hEAT i hi) hRu
   have huF : u ∈ normalizer (F : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hF.R_le_F hF.F_le]
-    exact mem_normalizer_sup (hnX _ hFAT j hj) hRu
+    exact mem_normalizer_sup_of_mem (hnX _ hFAT j hj) hRu
   refine ⟨u, ⟨huA, (mem_normalizer_sec2S_of_mem hF huA huE huF).2.2⟩,
     by rw [hu, Subgroup.orderOf_coe, hu3], ?_⟩
   rw [← hi] at hw
@@ -401,14 +406,14 @@ theorem mem_normalizer_inf_of_orderOf_eq_three {u : G} (huA : u ∈ A)
       ((AschbacherTheorem3.rightConjugate_le_rightConjugate hX u).trans
         (le_of_eq ((rightConjugate_eq_self_iff _ u).mpr huT)))
       (AS76b.isElemAbelian_rightConjugate hXe u) (by rw [rightConjugate_card, hX16])
-      (inf_le_inf_right A le_sup_left) (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
+      (inf_le_inf_right A le_sup_left) (IsElemAbelian.mono hF.elemE inf_le_left)
       (card_inf_left hF hodd)
-      (inf_le_inf_right A le_sup_right) (AS76b.IsElemAbelian.mono hF.elemF inf_le_left)
+      (inf_le_inf_right A le_sup_right) (IsElemAbelian.mono hF.elemF inf_le_left)
       (card_inf_left hF.symm hodd) hne
   have h1 := hcases (E ⊓ A) (inf_le_inf_right A le_sup_left)
-    (AS76b.IsElemAbelian.mono hF.elemE inf_le_left) (card_inf_left hF hodd)
+    (IsElemAbelian.mono hF.elemE inf_le_left) (card_inf_left hF hodd)
   have h2 := hcases (F ⊓ A) (inf_le_inf_right A le_sup_right)
-    (AS76b.IsElemAbelian.mono hF.elemF inf_le_left) (card_inf_left hF.symm hodd)
+    (IsElemAbelian.mono hF.elemF inf_le_left) (card_inf_left hF.symm hodd)
   have hinj : ∀ X Y : Subgroup G, rightConjugate X u = rightConjugate Y u → X = Y :=
     fun X Y h => by
       have := congrArg (fun V => rightConjugate V u⁻¹) h
@@ -444,10 +449,10 @@ theorem sec2U_facts {u : G} (huA : u ∈ A ⊓ normalizer (sec2S A R E F : Set G
     (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hRA hr) u huA).symm)
   have huE' : u ∈ normalizer (E : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le]
-    exact mem_normalizer_sup hEA hRu
+    exact mem_normalizer_sup_of_mem hEA hRu
   have huF' : u ∈ normalizer (F : Set G) := by
     rw [eq_inf_sup_of_le_sup hRA hF.R_le_F hF.F_le]
-    exact mem_normalizer_sup hFA hRu
+    exact mem_normalizer_sup_of_mem hFA hRu
   exact ⟨huE', huF', inf_normalizer_le_normalizer_inf ⟨huE', huF'⟩,
     fun w hw h => eq_one_of_conj_eq_of_orderOf_eq_three hF hL hodd huA hu3 huE hw h⟩
 
@@ -455,7 +460,7 @@ theorem sec2U_mem_normalizer_sec2H {u : G} (huA : u ∈ A ⊓ normalizer (sec2S 
     (hu3 : orderOf u = 3) (huE : ∃ e ∈ E, u⁻¹ * e * u ≠ e) :
     u ∈ normalizer (sec2H E F : Set G) := by
   obtain ⟨huE, huF, -, -⟩ := sec2U_facts h11 hE16 hF hL hodd huA hu3 huE
-  exact mem_normalizer_sup (Sec2.normalizer_le_normalizer_sec2P E huE)
+  exact mem_normalizer_sup_of_mem (Sec2.normalizer_le_normalizer_sec2P E huE)
     (Sec2.normalizer_le_normalizer_sec2P F huF)
 
 theorem mem_of_commute_of_sec2U {u : G} (huA : u ∈ A ⊓ normalizer (sec2S A R E F : Set G))
@@ -464,7 +469,7 @@ theorem mem_of_commute_of_sec2U {u : G} (huA : u ∈ A ⊓ normalizer (sec2S A R
   obtain ⟨huEn, huF, -, hufix⟩ := sec2U_facts h11 hE16 hF hL hodd huA hu3 huE
   have hRA : R ≤ centralizer (A : Set G) := hF.sylowR.le
   obtain ⟨huZ, -, -⟩ := mem_normalizer_sec2S_of_mem hF huA.1 huEn huF
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_E hF.E_le he
+  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hF.R_le_E hF.E_le he
   have hur : u * r = r * u := mem_centralizer_iff.mp (hRA hr) u huA.1
   have hua : u * a * u⁻¹ = a := by
     have h1 : u * a * r = a * u * r := by
@@ -736,7 +741,7 @@ theorem mem_centralizer_sec2Z_of_forall {q : G}
         _ = (a⁻¹ * (q⁻¹ * a * q)) * a * ((b⁻¹ * (q⁻¹ * b * q)) * b) *
             ((a⁻¹ * (q⁻¹ * a * q)) * a)⁻¹ * ((b⁻¹ * (q⁻¹ * b * q)) * b)⁻¹ := by
             rw [← ha', ← hb']
-        _ = a * b * a⁻¹ * b⁻¹ := Sec2.commutator_mul_mul_of_commute (hcza _ hza a ha)
+        _ = a * b * a⁻¹ * b⁻¹ := commutator_mul_mul_of_commute (hcza _ hza a ha)
             (hcza _ hza b hb) (hcza _ hzb a ha) (hcza _ hzb b hb) (hcza _ hza _ (hZS hzb))
     calc a * b * a⁻¹ * b⁻¹ * q = q * (q⁻¹ * (a * b * a⁻¹ * b⁻¹) * q) := by group
       _ = q * (a * b * a⁻¹ * b⁻¹) := by rw [key]
@@ -792,7 +797,7 @@ theorem forall_mem_sec2S_of_forall_mem_F_of_mem {n : G}
     exact forall_mem_of_fix_E_of_mem h11 hE16 hF hL hodd hx hxS hh hhS h4 h4' hnZ hfixE hfixF hE'
       hFmem hv hvZ (hcen v hv.2)
   have hSx := (rightConjugate_inf_eq_and_sec2S_eq h11 hE16 hF hL hodd hx hxS).2
-  have hExmem : rightConjugate E x ∈ conjSet E H := ⟨x, mem_sup_right hx, rfl⟩
+  have hExmem : rightConjugate E x ∈ conjSet E H := ⟨x, Subgroup.mem_sup_right hx, rfl⟩
   have hExS : rightConjugate E x ≤ sec2S A R E F := hSx ▸ le_sup_right
   have hExN : rightConjugate E x ≤ normalizer (E : Set G) :=
     hExS.trans (sec2S_le_normalizer_left hF hL hodd)
@@ -838,7 +843,7 @@ theorem mem_sec2Z_of_fix_of_not_forall {n : G} (hnZ : n ∈ normalizer (sec2Z A 
     exact fun e he hfe => hL4.mem_of_fix_of_not_forall hnZ
       (fun i => inf_normalizer_le_normalizer_inf ⟨hfixE E' hE', hfixF _ (hWmem i)⟩) hnE' he hfe
   obtain ⟨hinf, hSx⟩ := rightConjugate_inf_eq_and_sec2S_eq h11 hE16 hF hL hodd hx hxS
-  have hExmem : rightConjugate E x ∈ conjSet E H := ⟨x, mem_sup_right hx, rfl⟩
+  have hExmem : rightConjugate E x ∈ conjSet E H := ⟨x, Subgroup.mem_sup_right hx, rfl⟩
   have hExS : rightConjugate E x ≤ sec2S A R E F := hSx ▸ le_sup_right
   have hExN : rightConjugate E x ≤ normalizer (E : Set G) :=
     hExS.trans (sec2S_le_normalizer_left hF hL hodd)
@@ -1001,7 +1006,7 @@ theorem forall_mem_normalizer_F_of_mem {n : G} (hnS : n ∈ normalizer (sec2S A 
     refine mem_sec2S_of_forall h11 hE16 hF hL hodd hx hxS hh hhS h4 h4' (mul_mem hnq hq)
       fun V hV => ?_
     have h1 := hfixE _ (hEinv V hV q⁻¹ (inv_mem hq))
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff, inv_inv] at h1
+    rw [← rightConjugate_normalizer, mem_rightConjugate_iff, inv_inv] at h1
     have e : n⁻¹ * q⁻¹ * n * q = n⁻¹ * (q⁻¹ * n * q) := by group
     rw [e]
     exact mul_mem (inv_mem (hfixE V hV)) h1
@@ -1064,7 +1069,7 @@ theorem exists_mem_conjSet_not_mem_normalizer {u : G}
     intro p hp
     have hVp : rightConjugate (sec2F0 A F h) p ∈ conjSet E H := by
       obtain ⟨θ, hθ, hθe⟩ := hF₀'mem
-      refine ⟨θ * p, mul_mem hθ (mem_sup_left hp), ?_⟩
+      refine ⟨θ * p, mul_mem hθ (Subgroup.mem_sup_left hp), ?_⟩
       rw [hθe, rightConjugate_mul]
     have h1 := (rightConjugate_eq_self_iff _ u).mpr (hall _ hVp)
     have h2 := hall _ hF₀'mem
@@ -1086,7 +1091,7 @@ theorem exists_mem_conjSet_not_mem_normalizer {u : G}
       simpa [mul_assoc] using this
     exact mem_centralizerMod_of_conj_mem h11 hE16 hF hL hodd (A.inv_mem huA) (inv_mem huE)
       (inv_mem huEF) hfix' hp h4
-  exact hhS (mem_sup_right (hP h hh))
+  exact hhS (Subgroup.mem_sup_right (hP h hh))
 
 
 theorem exists_sec2Y {u : G} (huA : u ∈ A ⊓ normalizer (sec2S A R E F : Set G))

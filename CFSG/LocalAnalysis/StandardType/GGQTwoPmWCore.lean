@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGIntCartanTwoLeafKer
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSwapAB
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphCommon
 public import CFSG.LocalAnalysis.StandardType.GGIntCartanLeafKer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin
 
 public section
 
@@ -134,7 +136,7 @@ theorem GGQ2Lin.root_linearIndependent_of_finrank {p : ℕ} [Fact p.Prime] (hp :
       intro h0
       have h3 := D.root_coroot_self i
       rw [h0, map_zero] at h3
-      exact zmod_two_ne_zero hp h3.symm
+      exact two_ne_zero_of_ne_two hp h3.symm
     exact (smul_eq_zero.mp h2).resolve_right hc
   have hrange : LinearMap.range Φ = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
@@ -340,7 +342,7 @@ theorem GGQ2Lin.card_le_finrank_of_not_e6Branch (D : GGQ2Lin 3) [FiniteDimension
     rw [Fintype.card_eq_sum_ones, Fintype.card_eq_sum_ones (α := {k // k ≠ c}),
       Fintype.sum_eq_add_sum_subtype_ne _ c]
   have hαa : ∀ j : {k // k ≠ D.a}, D.root j ua = 0 := GGQ2Lin.root_eq_zero_of_fix rfl D ua hfixa
-  have hαb : ∀ j : {k // k ≠ D.b}, D.root j ub = 0 := ggQ2g_alpha_fixed rfl D D.b ub hfixb
+  have hαb : ∀ j : {k // k ≠ D.b}, D.root j ub = 0 := ggQ2gc_alpha_xV rfl D D.b ub hfixb
   have hda := ggQ2pw_root_not_linearIndependent D D.a hua hαa (by have := hcard D.a; omega)
   have hdb := ggQ2pw_root_not_linearIndependent D D.b hub hαb (by have := hcard D.b; omega)
   have hext : ∀ (c : D.ι) (r : {k // k ≠ c} → ZMod 3), ∑ j, r j • D.root j = 0 →

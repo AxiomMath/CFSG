@@ -4,6 +4,9 @@ public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,18 +41,18 @@ theorem eq_one_of_commute_orderOf_seven {x t : Perm (Fin 10)} (hx : orderOf x = 
   classical
   have hcyc : x.IsCycle := Perm.isCycle_of_prime_order' (by rw [hx]; decide)
     (by rw [hx, Fintype.card_fin]; norm_num)
-  have hsupp : x.support.card = 7 := by rw [← hcyc.orderOf, hx]
+  have hsupp : x.supportFinset.card = 7 := by rw [← hcyc.orderOf, hx]
   have hct : x.cycleType = {7} := by rw [hcyc.cycleType, hsupp]
   set C := Subgroup.centralizer ({x} : Set (Perm (Fin 10))) with hC
   have hC42 : Nat.card C = 42 := by
     rw [hC, Perm.nat_card_centralizer, hct]
     simp [Fintype.card_fin, Nat.factorial]
-  have hcompl : 2 < (x.supportᶜ).card := by
+  have hcompl : 2 < (x.supportFinsetᶜ).card := by
     rw [Finset.card_compl, hsupp, Fintype.card_fin]
     norm_num
-  obtain ⟨p, hp, q, hq, hpq⟩ := Finset.one_lt_card.mp (by omega : 1 < (x.supportᶜ).card)
+  obtain ⟨p, hp, q, hq, hpq⟩ := Finset.one_lt_card.mp (by omega : 1 < (x.supportFinsetᶜ).card)
   have hdisj : Perm.Disjoint (swap p q) x := by
-    rw [Perm.disjoint_iff_disjoint_support, Perm.support_swap hpq]
+    rw [Perm.disjoint_iff_disjoint_supportFinset, Perm.supportFinset_swap hpq]
     rw [Finset.mem_compl] at hp hq
     rw [Finset.disjoint_left]
     intro a ha
@@ -103,76 +106,6 @@ theorem inf_centralizer_eq_bot {V : Subgroup (Perm (Fin 10))}
   exact Subgroup.mem_bot.mpr (eq_one_of_commute_orderOf_seven hx (hV htV)
     (Subgroup.mem_centralizer_singleton_iff.mp htc) hk')
 
-theorem card_modEq_card_inf_centralizer {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {D V : Subgroup G} (hD : IsPGroup p D)
-    (hDV : D ≤ normalizer (V : Set G)) :
-    Nat.card V ≡ Nat.card (V ⊓ centralizer (D : Set G) : Subgroup G) [MOD p] := by
-  classical
-  let _ : MulDistribMulAction D V :=
-    { smul := fun t k => ⟨t * k * t⁻¹, (Subgroup.mem_normalizer_iff.mp (hDV t.2) k).mp k.2⟩
-      one_smul := fun k => Subtype.ext (by change (1 : G) * k * 1⁻¹ = k; group)
-      mul_smul := fun s t k => Subtype.ext (by
-        change (s * t : G) * k * (s * t : G)⁻¹ = s * (t * k * (t : G)⁻¹) * (s : G)⁻¹
-        group)
-      smul_mul := fun t k l => Subtype.ext (by
-        change (t : G) * (k * l) * (t : G)⁻¹ = (t * k * (t : G)⁻¹) * (t * l * (t : G)⁻¹)
-        group)
-      smul_one := fun t => Subtype.ext (by change (t : G) * 1 * (t : G)⁻¹ = 1; group) }
-  have key := hD.card_modEq_card_fixedPoints V
-  have hfix : ∀ a : MulAction.fixedPoints D V, ∀ g : D, (g : G) * (a.1 : G) * (g : G)⁻¹ = a.1 :=
-    fun a g => congrArg Subtype.val (a.2 g)
-  have h1 : ∀ a : MulAction.fixedPoints D V, (a.1 : G) ∈ V ⊓ centralizer (D : Set G) := by
-    intro a
-    refine mem_inf.mpr ⟨a.1.2, mem_centralizer_iff.mpr fun g hg => ?_⟩
-    have h2 := hfix a ⟨g, hg⟩
-    calc g * (a.1 : G) = g * a.1 * g⁻¹ * g := by group
-      _ = (a.1 : G) * g := by rw [show g * (a.1 : G) * g⁻¹ = a.1 from h2]
-  have h3 : ∀ a : ↥(V ⊓ centralizer (D : Set G)),
-      (⟨(a : G), (mem_inf.mp a.2).1⟩ : V) ∈ MulAction.fixedPoints D V := by
-    intro a g
-    have hac : (a : G) ∈ centralizer (D : Set G) := (mem_inf.mp a.2).2
-    have hga := mem_centralizer_iff.mp hac g g.2
-    apply Subtype.ext
-    change (g : G) * (a : G) * (g : G)⁻¹ = a
-    calc (g : G) * (a : G) * (g : G)⁻¹ = (a : G) * g * (g : G)⁻¹ := by rw [← hga]
-      _ = a := by group
-  have heq : Nat.card (MulAction.fixedPoints D V) =
-      Nat.card (V ⊓ centralizer (D : Set G) : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun a => ⟨(a.1 : G), h1 a⟩
-        invFun := fun a => ⟨⟨(a : G), (mem_inf.mp a.2).1⟩, h3 a⟩
-        left_inv := fun a => rfl
-        right_inv := fun a => rfl }
-  rw [heq] at key
-  exact key
-
-theorem card_sup_mul_card_inf_of_normal {G : Type*} [Group G] (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
 theorem eq_bot_of_normalized {V K : Subgroup (Perm (Fin 10))}
     (hV : V ≤ alternatingGroup (Fin 10)) (hK : K ≤ alternatingGroup (Fin 10))
     (hV2 : IsPGroup 2 V) (hKV : K ≤ normalizer (V : Set (Perm (Fin 10)))) (hVK : V ⊓ K = ⊥)
@@ -184,7 +117,7 @@ theorem eq_bot_of_normalized {V K : Subgroup (Perm (Fin 10))}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 5) := ⟨by decide⟩
   have : Fact (Nat.Prime 7) := ⟨by decide⟩
-  have hsup := card_sup_mul_card_inf_of_le_normalizer hKV
+  have hsup := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKV
   rw [hVK, Subgroup.card_bot, mul_one] at hsup
   have hdvdA : Nat.card (V ⊔ K : Subgroup (Perm (Fin 10))) ∣ 1814400 := by
     have h1 := Subgroup.card_dvd_of_le (sup_le hV hK)
@@ -211,7 +144,7 @@ theorem eq_bot_of_normalized {V K : Subgroup (Perm (Fin 10))}
     have hD : IsPGroup 7 (zpowers x) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
     have hDV : zpowers x ≤ normalizer (V : Set (Perm (Fin 10))) := zpowers_le.mpr (hKV hxK)
-    have h1 := card_modEq_card_inf_centralizer hD hDV
+    have h1 := card_modEq_inf_centralizer hD hDV
     have h2 : V ⊓ centralizer ((zpowers x : Subgroup (Perm (Fin 10))) : Set (Perm (Fin 10))) =
         ⊥ := by
       rw [eq_bot_iff, ← inf_centralizer_eq_bot hV hV2 hx]
@@ -228,7 +161,7 @@ theorem eq_bot_of_normalized {V K : Subgroup (Perm (Fin 10))}
   ·
     exfalso
     have hDV : zpowers y ≤ normalizer (V : Set (Perm (Fin 10))) := zpowers_le.mpr (hKV hyK)
-    have h5 := card_modEq_card_inf_centralizer hy5 hDV
+    have h5 := card_modEq_inf_centralizer hy5 hDV
     set W := V ⊓ centralizer ((zpowers y : Subgroup (Perm (Fin 10))) : Set (Perm (Fin 10)))
       with hW
     have hWV : W ≤ V := inf_le_left

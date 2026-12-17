@@ -7,6 +7,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2Res
 public import CFSG.Sporadic.Schreier.M12OrderTwelve
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2DihB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,10 +25,10 @@ theorem resW_m12 :
     ResW fun L _ => Nonempty (L ≃* NativeSporadic.Carrier .M12) := by
   intro L _ _ _ ⟨e⟩ Gc _ _ ρ ž Ŝ Kh hin _
   have hZ : Subgroup.center L = ⊥ :=
-    center_eq_bot_of_mulEquiv e CFSG.Sporadic.Schreier.m12_center_eq_bot'
+    GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Sporadic.Schreier.m12_center_eq_bot'
   have hcard : Nat.card L = 95040 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Sporadic.Schreier.m12_card
+    exact CFSG.Sporadic.Mathieu.card_M12
   have h6 : 2 ^ 6 ∣ Nat.card L := ⟨1485, by rw [hcard]; norm_num⟩
   have hodd := odd_index_comap_conj hZ h6 hin
   have hOut : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer L) ≤ 2 := by
@@ -37,7 +40,7 @@ theorem resW_m12 :
     exact CFSG.Sporadic.Schreier.m12_mulAut_card
   have hinner := mem_conj_range_of_odd_index ρ hOut hodd
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, Insp7.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   obtain ⟨g, hg⟩ := exists_orderOf_twelve_of_z4StarSL23 hin.K_shape
   obtain ⟨l, hl⟩ := hinner (g : Gc)
   have hg' : orderOf (g : Gc) = 12 := by rw [Subgroup.orderOf_coe, hg]

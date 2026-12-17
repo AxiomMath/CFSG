@@ -24,17 +24,14 @@ variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
 theorem barEq_apply (c : K) : barEq h c = h.bar c := rfl
 
-theorem map_bar (τ : K ≃+* K) (c : K) : τ (h.bar c) = h.bar (τ c) := by
-  rw [h.bar_apply, h.bar_apply, map_pow]
-
 theorem eq_one_of_odd_of_fix {τ : K ≃+* K} {m : ℕ} (hm : Odd m) (hτm : τ ^ m = 1)
     (hfix : ∀ c, h.bar c = c → τ c = c) : τ = 1 := by
   have hroot : ∀ x, τ x = x ∨ τ x = h.bar x := by
     intro x
     have e1 := hfix (x + h.bar x) (by rw [map_add, h.bar_bar, add_comm])
     have e2 := hfix (x * h.bar x) (by rw [map_mul, h.bar_bar, mul_comm])
-    rw [map_add, map_bar] at e1
-    rw [map_mul, map_bar] at e2
+    rw [map_add, UnitaryHigher.map_bar_comm] at e1
+    rw [map_mul, UnitaryHigher.map_bar_comm] at e2
     have e3 : (τ x - x) * (τ x - h.bar x) = 0 := by
       linear_combination (τ x) * e1 - e2 - τ x * e1 + τ x * e1
     rcases mul_eq_zero.1 e3 with e | e
@@ -45,7 +42,7 @@ theorem eq_one_of_odd_of_fix {τ : K ≃+* K} {m : ℕ} (hm : Odd m) (hτm : τ 
     change τ (τ x) = x
     rcases hroot x with e | e
     · rw [e, e]
-    · rw [e, map_bar, e, h.bar_bar]
+    · rw [e, UnitaryHigher.map_bar_comm, e, h.bar_bar]
   obtain ⟨k, rfl⟩ := hm
   rw [pow_succ, pow_mul, sq, hsq, one_pow, one_mul] at hτm
   exact hτm
@@ -252,18 +249,6 @@ theorem exists_norm_one_sq_ne_one : ∃ ζ : K, ζ ≠ 0 ∧ h.norm ζ = 1 ∧ �
     have := Nat.le_of_dvd (by norm_num) hdvd
     have : 2 ≤ p ^ f := Nat.one_lt_pow (by have := h.one_le; omega) h.prime.one_lt
     omega
-
-theorem exists_norm_neg_one : ∃ μ : K, h.norm μ = -1 := by
-  obtain ⟨μ, hμ⟩ := h.normHom_surjective ⟨-1, by
-    rw [UnitaryFieldData.mem_fixedField, map_neg, map_one]⟩
-  exact ⟨μ, congrArg Subtype.val hμ⟩
-
-theorem exists_skew : ∃ η : K, η ≠ 0 ∧ h.bar η = -η := by
-  obtain ⟨η, hη, hη0⟩ := h.exists_mem_traceZero_ne_zero
-  refine ⟨η, hη0, ?_⟩
-  have := (h.mem_traceZero).1 hη
-  rw [UnitaryFieldData.trace] at this
-  linear_combination this
 
 theorem entries_of_commute_diag {i j : Fin n} {ζ : K} (hζ0 : ζ ≠ 0)
     (hζ2 : ζ ^ 2 ≠ 1) {D : Matrix (Fin n) (Fin n) K}

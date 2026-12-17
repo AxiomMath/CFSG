@@ -58,7 +58,7 @@ theorem ggSporKRest_sylow_le {W : Type} [Group W] [Finite W] {p : ℕ} {H E : Su
     by_contra hne
     have hlt : T' < (P : Subgroup W) := lt_of_le_of_ne hT'P (Ne.symm hne)
     have hgrow := CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup hPp hlt
-    obtain ⟨-, g, hg, hgnot⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hgrow
+    obtain ⟨-, g, hg, hgnot⟩ := lt_iff_le_and_exists_mem_notMem.mp hgrow
     have hgP : g ∈ (P : Subgroup W) := (Subgroup.mem_inf.mp hg).1
     have hgN : g ∈ Subgroup.normalizer (T' : Set W) := (Subgroup.mem_inf.mp hg).2
     have hmaple : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ T' := by

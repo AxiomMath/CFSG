@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.OrthAux.Layer
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.LieArith
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Split
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,22 +14,10 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Sol
   CFSG.ComponentClassification.CatLeaf
 open CFSG.HardMathSupport.Dickson.Sec6.I923
 
-theorem fixSubgroup_inv_eq {P : Type*} [Group P] (ψ : MulAut P) :
-    fixSubgroup ψ⁻¹ = fixSubgroup ψ := by
-  ext x
-  show ψ⁻¹ x = x ↔ ψ x = x
-  constructor
-  · intro h
-    calc ψ x = ψ (ψ⁻¹ x) := by rw [h]
-      _ = x := MulAut.apply_inv_self _ ψ x
-  · intro h
-    calc ψ⁻¹ x = ψ⁻¹ (ψ x) := by rw [h]
-      _ = x := MulAut.inv_apply_self _ ψ x
-
 theorem noL2Layer_inv_iff {P : Type} [Group P] (ψ : MulAut P) :
     NoL2Layer ψ⁻¹ ↔ NoL2Layer ψ := by
   unfold NoL2Layer
-  rw [fixSubgroup_inv_eq]
+  rw [Parrott.BGLOffEps.U38.fixSubgroup_inv]
 
 theorem noL2Layer_of_conj {P : Type} [Group P] [Finite P] (γ f : MulAut P)
     (h : NoL2Layer (γ * f * γ⁻¹)) : NoL2Layer f := by
@@ -107,21 +96,6 @@ theorem noL2Layer_of_card_dvd {P : Type} [Group P] [Finite P] (ψ : MulAut P) {N
   have h1 : Nat.card ↥A ∣ N := (Subgroup.card_dvd_of_le hAle).trans hN
   have h2 : Nat.card (barOf 3 A) ∣ Nat.card ↥A := Subgroup.card_quotient_dvd_card _
   exact not_typeL2_of_card_dvd hN0 (h2.trans h1) R hRN hcheck hr hT
-
-theorem isSimple_of_isQuasisimple_center_bot {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q)
-    (hZ : Subgroup.center Q = ⊥) : IsSimpleGroup Q ∧ ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, hs, a, b, hab⟩ := hq
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have := hs
-  refine ⟨e.symm.isSimpleGroup, e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul]
-  exact h
-
-theorem isSolvable_quotient_of_eq' {A : Type*} [Group A] {X Y : Subgroup A} [X.Normal]
-    [Y.Normal] (hXY : X = Y) (h : Group.IsSolvable (A ⧸ X)) : Group.IsSolvable (A ⧸ Y) := by
-  subst hXY
-  exact h
 
 theorem noL2Layer_of_equiv_normal_simple {P R : Type} [Group P] [Finite P] [Group R]
     (δ : MulAut P) (e : ↥(fixSubgroup δ) ≃* R) (S : Subgroup R) [S.Normal]

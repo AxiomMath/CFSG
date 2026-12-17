@@ -18,20 +18,6 @@ open CFSG.RankThree.Literature.FSmith InvolutionTrichotomy
 
 variable {G : Type*} [Group G]
 
-theorem center_map_equiv {K H : Type*} [Group K] [Group H] (e : K ≃* H) :
-    (center K).map e.toMonoidHom = center H := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
 section Image
 
 variable {K : Type*} [Group K] [Module (ZMod 2) (Additive (Group.Abelianization K))]

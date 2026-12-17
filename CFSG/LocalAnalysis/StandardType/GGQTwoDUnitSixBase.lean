@@ -19,6 +19,8 @@ import CFSG.Blueprint.LieModelAPI
 import CFSG.ClassicalGroups.Unitary.Finite
 import CFSG.ClassicalInvolution.Phan.Blocks
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -76,7 +78,7 @@ theorem commutator_inf_ker_eq_bot_of_psu5 {E P : Type} [Group E] [Finite E] [Gro
       Function.Surjective (ρ.comp (commutator E).subtype) := by
   have hsurj : Function.Surjective (ρ.comp (commutator E).subtype) := by
     rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, Subgroup.range_subtype]
-    exact CFSG.ComponentClassification.CentralExtensions.derived_map_eq_top ρ hρ
+    exact derived_map_eq_top ρ hρ
   have hperf : Group.IsPerfect ↥(commutator E) :=
     CFSG.ComponentClassification.CentralExtensions.derived_perfect ρ hρ hker
   have hker' : (ρ.comp (commutator E).subtype).ker ≤ Subgroup.center ↥(commutator E) := by
@@ -503,7 +505,7 @@ theorem ggQTwoDUnitSix_coords
     have hεσ : ((ε σ : ↥(ggAutomizer _ _)) : MulAut ↥(NsQuot.img _ f Bs)) =
         MulAut.congr τ ((φ₀ σ : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) := by
       rw [hφ₀, MulEquiv.apply_symm_apply]
-    rw [hεσ, congr_apply_tau, hβQ, hβQ]
+    rw [hεσ, CFSG.mulAut_congr_apply_apply, hβQ, hβQ]
     exact hperm σ s
   have hmodel : QTwoOrdModel (NsQuot.img _ f Bs) (NsQuot.img _ f L) ψ :=
     ⟨hbase.range, hbase.hyp.ker, fun b => by

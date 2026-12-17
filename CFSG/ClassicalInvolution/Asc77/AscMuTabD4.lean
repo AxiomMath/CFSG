@@ -15,7 +15,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 
 open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Disconnected
   CFSG.ClassicalInvolution.RouteD CFSG.ClassicalInvolution.RouteD.Exotic
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm)
 
 namespace MuTab
 
@@ -62,7 +61,7 @@ theorem commutes_nbrs_plus (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e)
   all_goals first
     | exact absurd rfl hBC
     | assumption
-    | exact commutes_symm ‹_›
+    | exact Commutes.symm ‹_›
 
 end Model
 
@@ -103,7 +102,7 @@ theorem muTab_dComp_ne_of_closed (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2) (hq 
         by_cases hBR : B' = R₀
         · exact Or.inl (by rw [hBR])
         · exact Or.inr ⟨B', hB', hBR, hClose T hT R₀ hR₀ B' hB' hTR hTB (Ne.symm hBR)
-            (commutes_symm hRT) hcTB, rfl⟩
+            (Commutes.symm hRT) hcTB, rfl⟩
   rcases key _ h1 with h | ⟨T, hT, hTR, hRT, hS⟩
   · exact hRS (M.muTab_map_inj hp2 hq hD4 hS₀ hR₀ h).symm
   · have := M.muTab_map_inj hp2 hq hD4 hS₀ hT hS
@@ -177,9 +176,9 @@ theorem shapeWyl_pOmegaPlus4 (M : Ih8Model p f Ω .POmegaPlus 4 e) (hΩ : HypOme
     have hcom : ∀ i j : Fin 4, i ≠ j → Commutes (Rk i) (Rk j) := by
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp [Rk] at hij ⊢ <;>
-        first | assumption | exact commutes_symm ‹_›
+        first | assumption | exact Commutes.symm ‹_›
     refine ⟨fun i => (Rk i).map M.ψ, fun i => M.map_mem (hRk i), fun i j h => ?_,
-      fun i j hij => ih8_commutes_map M.ψ (hcom i j hij)⟩
+      fun i j hij => RouteD.commutes_map M.ψ (hcom i j hij)⟩
     by_contra hij
     exact hneq i j hij (M.muTab_map_inj hp2 hq (by decide) (hRk i) (hRk j) h)
   · obtain ⟨R₁, hR₁, R₂, hR₂, W, hW⟩ := M.muTab_linearPair_pOmegaPlus hne

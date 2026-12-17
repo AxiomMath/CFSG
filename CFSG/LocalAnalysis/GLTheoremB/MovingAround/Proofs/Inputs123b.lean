@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts3
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsL2
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123c
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.FeitThompson.Local.PComplementControlSylowNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,18 +56,6 @@ theorem fixSub_equiv_psl2 (e : Y ≃* L2 (GaloisField 3 3)) {β : MulAut Y} (hβ
       ((CFSG.GH74.GLS.IVK.Proofs2.fixedSubgroupEquivOfConj h1).trans
         ((fixedSubgroupEquivL2 e σ hodd).trans (L2.equivPSL _)))⟩
 
-theorem le_normalizer_map_subtype {G : Type*} [Group G] {C : Subgroup G} {N : Subgroup ↥C}
-    (hN : N.Normal) : C ≤ Subgroup.normalizer ((N.map C.subtype : Subgroup G) : Set G) := by
-  have key : ∀ c : ↥C, ∀ x ∈ N.map C.subtype, (c : G) * x * (c : G)⁻¹ ∈ N.map C.subtype := by
-    rintro c _ ⟨n, hn, rfl⟩
-    exact ⟨c * n * c⁻¹, hN.conj_mem n hn c, by simp⟩
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key ⟨c, hc⟩ x, fun hx => ?_⟩
-  have := key (⟨c, hc⟩ : ↥C)⁻¹ _ hx
-  simpa [mul_assoc] using this
-
 theorem fixSub_struct (e : Y ≃* L2 (GaloisField 3 3)) [Finite Y] {β : MulAut Y} (hβ3 : β ^ 3 = 1)
     (hβ : fieldProj e β ≠ 1) {y₀ : Y} (hy₀ : β y₀ = y₀) (hy₀1 : y₀ ≠ 1) (hy₀3 : y₀ ^ 3 = 1) :
     Nat.card (fixSub β) = 12 ∧ Subgroup.center ↥(fixSub β) = ⊥ ∧
@@ -84,7 +76,7 @@ theorem fixSub_struct (e : Y ≃* L2 (GaloisField 3 3)) [Finite Y] {β : MulAut 
   have hV₁n : V₁.Normal :=
     (CFSG.RankThree.PartTwo.KFacts.psl2FourGroup_normal_of_card_three hF3).map _ φ.symm.surjective
   have hVle : V ≤ fixSub β := Subgroup.map_subtype_le _
-  have hVn : fixSub β ≤ Subgroup.normalizer (V : Set Y) := le_normalizer_map_subtype hV₁n
+  have hVn : fixSub β ≤ Subgroup.normalizer (V : Set Y) := FeitThompson.le_normalizer_map_subtype_of_normal hV₁n
   have hV2 : IsPGroup 2 ↥V :=
     (CFSG.RankThree.PartTwo.KFacts.isPGroup_psl2FourGroup.map φ.symm.toMonoidHom).map _
   have hVcard : Nat.card V = 4 := by
@@ -182,21 +174,6 @@ theorem eq_top_of_two_twelve (e₀ : Y ≃* PSL(2, GaloisField 3 3))
   · obtain ⟨m, hm, -⟩ := h
     rcases (Nat.dvd_prime Nat.prime_three).1 hm with h | h <;> omega
 
-theorem mem_normalizer_iSup' {G : Type*} [Group G] {ι : Sort*} {U : ι → Subgroup G} {g : G}
-    (h : ∀ i, g ∈ Subgroup.normalizer (U i : Set G)) :
-    g ∈ Subgroup.normalizer ((⨆ i, U i : Subgroup G) : Set G) := by
-  have key : ∀ g' : G, (∀ i, g' ∈ Subgroup.normalizer (U i : Set G)) →
-      (⨆ i, U i) ≤ (⨆ i, U i).comap (MulAut.conj g').toMonoidHom := by
-    intro g' hg'
-    refine iSup_le fun i x hx => ?_
-    show g' * x * g'⁻¹ ∈ ⨆ i, U i
-    exact le_iSup U i ((Subgroup.mem_normalizer_iff.1 (hg' i) x).1 hx)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g h hx, fun hx => ?_⟩
-  have := key g⁻¹ (fun i => inv_mem (h i)) hx
-  simpa [mul_assoc] using this
-
 theorem l27_top_le_iSup (Y : Type) [Group Y] (D : Type) [Group D]
     [Finite D] (ψ : D →* MulAut Y) (hψ : Function.Injective ψ) (hY : IsLTwoTwentySeven Y)
     (hDc : ∀ x y : D, x * y = y * x) (hD3 : ∀ x : D, x ^ 3 = 1) (hcard : 9 ≤ Nat.card D)
@@ -209,7 +186,7 @@ theorem l27_top_le_iSup (Y : Type) [Group Y] (D : Type) [Group D]
   set f : D →* (GaloisField 3 3 ≃+* GaloisField 3 3) := (fieldProj e).comp ψ with hf
   have hker : f.ker ≠ ⊥ := by
     intro hbot
-    have h1 := CFSG.RankThree.PartTwo.KFacts.card_eq_card_ker_mul_card_range f
+    have h1 := orth_card_eq_ker_mul_range f
     have h2 : Nat.card f.range ≤ 3 := (Subgroup.card_le_card_group _).trans
       CFSG.RankThree.PartTwo.KFacts.card_ringAut_galoisField_three_three.le
     rw [hbot, Subgroup.card_bot, one_mul] at h1
@@ -228,7 +205,7 @@ theorem l27_top_le_iSup (Y : Type) [Group Y] (D : Type) [Group D]
   have hfix : ∀ d : D, ψ d y₀ = y₀ := by
     intro d
     apply hinj
-    rw [Lemma113Claims.L2.conj_map_apply, hy₀, ← map_mul, ← map_inv, ← map_mul, hDc d d₀,
+    rw [StandardType.conj_apply_mulAut, hy₀, ← map_mul, ← map_inv, ← map_mul, hDc d d₀,
       mul_assoc, mul_inv_cancel, mul_one]
   obtain ⟨d₁, hd₁⟩ := hout
   have hout_fp : ∀ d : D, ψ d ∉ innerAut Y → ψ d ^ 3 = 1 ∧ fieldProj e (ψ d) ≠ 1 := by
@@ -274,7 +251,7 @@ theorem l27_top_le_iSup (Y : Type) [Group Y] (D : Type) [Group D]
   have hO_le : ∀ d : D, d ≠ 1 → pCoreOf 2 (fixSub (ψ d)) ≤ X₀ := fun d hd =>
     le_iSup_of_le d (le_iSup_of_le hd le_rfl)
   have hy₀N : y₀ ∈ Subgroup.normalizer (X₀ : Set Y) := by
-    refine mem_normalizer_iSup' fun d => mem_normalizer_iSup' fun _ => ?_
+    refine mem_normalizer_iSup fun d => mem_normalizer_iSup fun _ => ?_
     exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hfix d)
   have hXtop : X₀ ⊔ Subgroup.zpowers y₀ = ⊤ := by
     refine eq_top_of_two_twelve e₀ (C₁ := fixSub (ψ d₁)) (C₂ := fixSub (ψ (d₁ * d₀)))
@@ -294,14 +271,8 @@ end L27
 
 section Components
 
-open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (mem_gLAPPrimeCoreOf_iff gLAPPrimeCoreOf_le
-  barX_eq_iff_cov isQuasisimple_barOf)
-
-theorem quotientCenterAut'_conj {Q : Type*} [Group Q] (k : Q) :
-    quotientCenterAut' Q (MulAut.conj k) = MulAut.conj (QuotientGroup.mk k : Q ⧸ Subgroup.center Q) := by
-  ext x
-  induction x using QuotientGroup.induction_on with
-  | H y => rfl
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (mem_gLAPPrimeCoreOf_iff barX_eq_iff_cov
+  isQuasisimple_barOf)
 
 theorem mem_innerAut_of_quotientCenterAut' {Q : Type*} [Group Q] (hperf : commutator Q = ⊤)
     {α : MulAut Q} (h : quotientCenterAut' Q α ∈ innerAut (Q ⧸ Subgroup.center Q)) :
@@ -336,7 +307,7 @@ theorem input23_17_holds : Lemma123.Input23_17 := by
   set H : Subgroup G := ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1),
     GLAPPrimeCoreOf 3 (K ⊓ Subgroup.centralizer ({b} : Set G)) with hH
   have hHK : H ≤ K := iSup_le fun b => iSup_le fun _ => iSup_le fun _ =>
-    (gLAPPrimeCoreOf_le 3 _).trans inf_le_left
+    (ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 _).trans inf_le_left
   have hcore_le : ∀ b ∈ B, b ≠ 1 →
       GLAPPrimeCoreOf 3 (K ⊓ Subgroup.centralizer ({b} : Set G)) ≤ H := fun b hb hb1 =>
     le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl))
@@ -352,7 +323,7 @@ theorem input23_17_holds : Lemma123.Input23_17 := by
     CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥K) (p := 3)
   have hperf : commutator (barOf 3 K) = ⊤ := hq.1
   have hZ3 : IsPGroup 3 ↥(Subgroup.center (barOf 3 K)) :=
-    AltFacts2.isPGroup_center_of_core_eq_bot hp hO
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
   set ψ : ↥B →* MulAut (barOf 3 K ⧸ Subgroup.center (barOf 3 K)) :=
     (quotientCenterAut' (barOf 3 K)).comp ((barAut 3 K).comp (Subgroup.inclusion hBn)) with hψdef
   have hψ : Function.Injective ψ := injective_quotientCenter_barAut hperf hBn hfaith
@@ -423,7 +394,7 @@ theorem comap_le_pPrimeCore' {p : ℕ} (hp : p.Prime) {Cg Y : Type*} [Group Cg] 
       · exact h
       · exact absurd (h ▸ h3) hQ
     exact hker (x : Cg) (orderOf_eq_one_iff.1 h4) (by rw [hzord])
-  exact CFSG.le_pPrimeCore_of_normal_coprime hN hcop
+  exact ComponentInitial.le_pPrimeCore hN hcop
 
 theorem lift_core {p : ℕ} (hp : p.Prime) {K : Subgroup G} {d : G}
     (hdN : d ∈ Subgroup.normalizer (K : Set G)) (hdp : d ^ p = 1) {y : barOf p K}
@@ -437,7 +408,7 @@ theorem lift_core {p : ℕ} (hp : p.Prime) {K : Subgroup G} {d : G}
     rw [AltFacts2.fixSub_eq_fixedSub]
     exact AltFacts3.fixedSub_barAut_eq_p hp hdp hdN
   set Q : Subgroup (barOf p K) := GLAPPrimeCoreOf p (fixSub α) with hQ
-  have hyF : y ∈ fixSub α := gLAPPrimeCoreOf_le p _ hy
+  have hyF : y ∈ fixSub α := ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p _ hy
   rw [hF] at hyF
   obtain ⟨c', hc'C, hc'y⟩ := Subgroup.mem_map.1 hyF
   let c₀ : ↥C := ⟨(c' : G), Subgroup.mem_subgroupOf.1 hc'C⟩
@@ -459,7 +430,7 @@ theorem lift_core {p : ℕ} (hp : p.Prime) {K : Subgroup G} {d : G}
     have hmem : ρ x ∈ fixSub α := by
       rw [hF]
       exact ⟨⟨(x : G), hCK x.2⟩, Subgroup.mem_subgroupOf.2 x.2, rfl⟩
-    exact CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPPrimeCoreOf p _ hmem
+    exact le_normalizer_glaPPrimeCoreOf p _ hmem
   have hQp : ¬ p ∣ Nat.card Q := by
     intro h
     exact hp.one_lt.ne' (Nat.eq_one_of_dvd_coprimes
@@ -520,7 +491,7 @@ theorem barX_le_of_top_le {p : ℕ} (hp : p.Prime) {X K B : Subgroup G} (hK : GL
   set H : Subgroup G := ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1),
     GLAPPrimeCoreOf p (K ⊓ Subgroup.centralizer ({b} : Set G)) with hH
   have hHK : H ≤ K := iSup_le fun b => iSup_le fun _ => iSup_le fun _ =>
-    (gLAPPrimeCoreOf_le p _).trans inf_le_left
+    (ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p _).trans inf_le_left
   have hcore_le : ∀ b ∈ B, b ≠ 1 →
       GLAPPrimeCoreOf p (K ⊓ Subgroup.centralizer ({b} : Set G)) ≤ H := fun b hb hb1 =>
     le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl))
@@ -621,7 +592,7 @@ theorem input27_2_of_Q (h : Input27_2Q) : Lemma123.Input27_2 := by
     have hcNW : c ∈ Subgroup.normalizer (W : Set G) := hJW b hbB hb1 hcC
     have hcNK : c ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hcK
     have hconj : MulAut.conj y = barAut p K ⟨c, hcNK⟩ := by
-      rw [Lemma123.barAut_of_mem hcK hcNK, ← hcy]
+      rw [barAut_eq_conj_mk hcK hcNK, ← hcy]
       rfl
     rw [hconj]
     exact barAut_mem_normalizer_map hcNK hcNW
@@ -745,8 +716,8 @@ theorem input23_4_of_Q (h : Input23_4Q) : Lemma123.Input23_4 := by
     · left
       set H : Subgroup G := ⨆ (e : G) (_ : e ∈ B) (_ : e ≠ 1), Lemma123.Ke' p K e with hH
       have hKeK : ∀ e : G, Lemma123.Ke' p K e ≤ K := fun e =>
-        sup_le ((gLAPPrimeCoreOf_le p _).trans inf_le_left)
-          ((CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le p _).trans inf_le_left)
+        sup_le ((ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p _).trans inf_le_left)
+          ((HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p _).trans inf_le_left)
       have hHK : H ≤ K := iSup_le fun e => iSup_le fun _ => iSup_le fun _ => hKeK e
       have hKe_le : ∀ e ∈ B, e ≠ 1 → Lemma123.Ke' p K e ≤ H := fun e he he1 =>
         le_iSup_of_le e (le_iSup_of_le he (le_iSup_of_le he1 le_rfl))
@@ -759,7 +730,7 @@ theorem input23_4_of_Q (h : Input23_4Q) : Lemma123.Input23_4 := by
           obtain ⟨c, hcK, hcC, hcy⟩ := lift_core hp hbN hbp hy
           exact ⟨⟨c, hcK⟩, Subgroup.mem_subgroupOf.2 (hKe_le b hbB hb1 (Subgroup.mem_sup_left hcC)),
             hcy⟩
-        · refine (layer_fixSub_le hp hbN hbp).trans (barX_mono ?_)
+        · refine (layer_fixSub_le hp hbN hbp).trans (Lemma129.barX_mono129 ?_)
           exact le_sup_right.trans (hKe_le b hbB hb1)
       have hcov := (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.barX_eq_top_iff p hHK).1 htop
       exact ((barX_eq_iff_cov hp hK.2.1 hHK).2 hcov).ge
@@ -1016,7 +987,7 @@ theorem layer_le_C {p : ℕ} (hp : p.Prime) {m : ℕ} {B M E A : Subgroup G} {a 
   rcases h115 hSec ha ha1 hbA0 hb1 hJ hb2'
       (fun _ _ => not_isCompLocallyOTwoBalanced_mono (inf_le_right : E ⊓ A ≤ A) hb1') with hPM | ⟨A1, hA1, haA1⟩
   · rw [← hPQ]
-    exact barX_mono hPM
+    exact Lemma129.barX_mono129 hPM
   · exact absurd ⟨A1, hA1, haA1⟩ hnotD
 
 
@@ -1138,7 +1109,7 @@ theorem no_bad_C {p : ℕ} {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgrou
       rw [hzeq, map_one]
     have hzpow : (z : G) ^ p = 1 := hApow _ hzA.2
     have hzC : (z : G) ∈ Cg a := z.2
-    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := l119_isPGroup_zpowers hzpow
+    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := ggIsPGroup_zpowers hzpow
     have hzpow' : z ^ p = 1 := by
       apply Subtype.ext
       simpa using hzpow
@@ -1161,7 +1132,7 @@ theorem no_bad_C {p : ℕ} {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgrou
       obtain ⟨w, hw, rfl⟩ := hX
       have hwA : (w : G) ∈ E ⊓ A := Subgroup.mem_subgroupOf.1 hw
       have h1 := l119_barX_gLBConj (p := p) (C := Cg a) (g := (w : G)) w.2 hK.1
-      refine le_of_eq_of_le h1.symm (barX_mono ?_)
+      refine le_of_eq_of_le h1.symm (Lemma129.barX_mono129 ?_)
       exact le_iSup₂_of_le (w : G) hwA le_rfl
     unfold GLAPLayer
     refine sSup_le fun Q hQ => ?_

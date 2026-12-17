@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCentralFourModel
-public import Certificates.Certificate22209
+import Certificates.Kernel.LocalComp.L34Field.Final
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFieldCertInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,7 +17,7 @@ structure FieldParts : Prop where
   free : fieldFreeOK = true
 
 theorem fieldParts : FieldParts := by
-  have h := Certificates.certificate22209
+  have h := CertificateChecks.KernelLC.L34Field.fieldOK_true
   simp only [fieldOK, Bool.and_eq_true] at h
   exact ⟨h.1, h.2⟩
 
@@ -35,13 +37,13 @@ theorem exists_conj_T0_of_r2
     ∃ c ∈ S, c * r₂ = r₂ * c ∧ ∀ t, s⁻¹ * t * s ∈ T0 ↔ c⁻¹ * t * c ∈ T0 := by
   obtain ⟨k, hk, hb⟩ := exists_rep hs
   obtain ⟨b, hbB, rfl⟩ : ∃ b ∈ B0, s = wordPerm (wReps.getD k []) * b := ⟨_, hb, by group⟩
-  have hz := conj_normalizes_aux (B0_le_normalizer hbB) hr
+  have hz := conj_normalizes_aux' (B0_le_normalizer hbB) hr
   have hr2 : r₂⁻¹ = r₂ := inv_eq_of_mul_eq_one_right r₂_mul_self
   have hsyl := fieldParts.syl
-  simp only [syl2WitOK, allBelow_eq_true] at hsyl
+  simp only [syl2WitOK, KS.BfsReplay.allBelow_iff] at hsyl
   rcases Bool.or_eq_true _ _ ▸ hsyl k hk with hnot | hwit
   · exfalso
-    simp only [r2NotNormalizes, anyBelow_eq_true] at hnot
+    simp only [r2NotNormalizes, KS.MaxD2.anyBelow_iff] at hnot
     obtain ⟨i, hi, hni⟩ := hnot
     have hi' : i < wT₀.length := by rwa [size_wordTabs] at hi
     have hzrep := tabRep_r2Conj hk
@@ -59,7 +61,7 @@ theorem exists_conj_T0_of_r2
     have hci := tabRep_invTab_of_invOK hinv hcrep
     refine ⟨wordPerm e.2, wordPerm_mem _,
       ((hcrep.comp tabRep_r₂).eq_iff (tabRep_r₂.comp hcrep)).1 hcomm,
-      conj_iff_aux (B0_le_normalizer (B0.mul_mem ?_ hbB))⟩
+      conj_iff_aux' (B0_le_normalizer (B0.mul_mem ?_ hbB))⟩
     exact mem_of_found_enum enumerates_B0 (hci.comp (tabRep_wordTab _)) hfound
 
 theorem field_free
@@ -68,8 +70,8 @@ theorem field_free
     ∃ u ∈ T0, ∃ d ∈ Z0, t = u * r₂ * u⁻¹ * r₂ * d := by
   obtain ⟨k, hk, rfl⟩ := exists_tg ht
   have h := fieldParts.free
-  simp only [fieldFreeOK, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    anyBelow_eq_true, Bool.and_eq_true, List.any_eq_true] at h
+  simp only [fieldFreeOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
+    KS.MaxD2.anyBelow_iff, Bool.and_eq_true, List.any_eq_true] at h
   rcases h k hk with h' | ⟨m, hm, hinvm, z, hz, hzeq⟩
   · exfalso
     have h1 : (comp 42 (comp 42 (comp 42 r₂T (tgT k)) r₂T) (tgT k) == idTab 42) = true :=

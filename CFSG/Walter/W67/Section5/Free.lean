@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Module.Submodule.LinearMap
 
 public section
 
@@ -168,12 +169,6 @@ theorem cocycle_pow (ρ : X →* Module.End ℤ M) {c : X → M}
   | zero => simp [cocycle_one ρ hc]
   | succ i ih =>
     rw [pow_succ, hc, ih, sum_range_succ, LinearMap.add_apply, map_pow]
-
-omit [Finite M] in
-theorem coboundary_pow (g : Module.End ℤ M) (i : ℕ) (w : M) :
-    (∑ j ∈ range i, g ^ j) (g w - w) = (g ^ i) w - w := by
-  have := LinearMap.congr_fun (geom_sum_mul g i) w
-  simpa [mul_apply_eq_comp] using this
 
 theorem h1_eq_zero {p : ℕ} [hp : Fact p.Prime] [Finite X] [IsCyclic X]
     (ρ : X →* Module.End ℤ M) (hM : ∀ m : M, p • m = 0)

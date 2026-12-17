@@ -148,3 +148,33 @@ theorem mem_H_iff (x : Fin 24 → ZMod 2) : x ∈ H ↔ ∃ y ∈ H₆, l y = x 
   ![g 0, g 1, g 2, g 3, g 4, g 5, l v₁, l (α • v₁), l v₂, l (α • v₂), l v₃, l (α • v₃)]
 
 end CFSG.Monster.Code
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ltqS1_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
+  induction n with
+  | zero => left; norm_num
+  | succ n ih =>
+    rcases ih with h | h
+    · right
+      obtain ⟨k, hk⟩ := h
+      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
+      refine ⟨2 * k + 1, ?_⟩
+      rw [pow_succ]; omega
+    · left
+      obtain ⟨k, hk⟩ := h
+      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
+      refine ⟨2 * k - 1, ?_⟩
+      rw [pow_succ]; omega
+
+end CFSG.StandardType
+
+namespace CFSG.EvenSporadicStandard.TwoCo1
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem separate : ∀ i j : Fin 24, i ≠ j → ∃ k : Fin 12, B k i ≠ B k j := by decide
+
+end CFSG.EvenSporadicStandard.TwoCo1

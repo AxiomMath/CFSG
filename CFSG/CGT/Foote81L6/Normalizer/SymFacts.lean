@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Foote81L6.Normalizer.Hyp
 public import CFSG.CGT.Foote81L6.Normalizer.SymBasic
 public import CFSG.CGT.Foote81L6.Normalizer.GroupAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -133,7 +134,7 @@ theorem mem_pPrimeCore_of_commute (hn : n = 4 ∨ n = 5) (hφ : IsSymDirect d₀
   have hc1 : φ x * swap 2 3 = swap 2 3 * φ x := by rw [← hφ.map₁, ← map_mul, ← map_mul, h1]
   have h2 := perm_mul_self_of_commute hn (φ x) hc0 hc1
   have hodd : Odd (orderOf (φ x)) := hx.of_dvd_nat (orderOf_map_dvd φ x)
-  exact eq_one_of_pow_two_pow_of_odd (k := 1) (by rw [pow_one, pow_two]; exact h2) hodd
+  exact eq_one_of_two_pow_of_odd (k := 1) (by rw [pow_one, pow_two]; exact h2) hodd
 
 omit [Finite X] in
 theorem le_pPrimeCore_of_commute (hn : n = 4 ∨ n = 5) (hφ : IsSymDirect d₀ d₁ φ)
@@ -175,7 +176,7 @@ theorem mem_normalClosure_of_pow (hφ : IsSymDirect d₀ d₁ φ) {g : X} {k : �
     rw [this]
     exact Subgroup.inv_mem _ (Subgroup.pow_mem _ ha _)
   rw [hφ.inf_eq, Subgroup.mem_bot] at hok
-  have ho1 : o = 1 := eq_one_of_pow_two_pow_of_odd hok (odd_orderOf_of_mem_pPrimeCore ho)
+  have ho1 : o = 1 := eq_one_of_two_pow_of_odd hok (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core ho)
   rw [hga, ho1, mul_one]
   exact ha
 

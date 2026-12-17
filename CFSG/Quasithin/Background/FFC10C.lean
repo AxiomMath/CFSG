@@ -13,20 +13,6 @@ namespace B69
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem component_le_twoResidual {X L : Subgroup (MulAut V)} (hL : CFSG.Open.IsComponentOf L X) :
-    L ≤ twoResidual X := by
-  have hLperf : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hL.2.2.1
-  have hcomm : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.1 hLperf
-  have hperf : Group.IsPerfect ↥(L.subgroupOf X) := by
-    rw [Subgroup.isPerfect_iff]
-    apply Subgroup.map_injective X.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hL.1, hcomm]
-  have h1 : L.subgroupOf X ≤ twoResidual (⊤ : Subgroup ↥X) := B6.perfect_le_twoResidual
-  rw [B6.twoResidual_top_eq_subgroupOf] at h1
-  intro l hl
-  have := h1 (Subgroup.mem_subgroupOf.2 hl : (⟨l, hL.1 hl⟩ : ↥X) ∈ L.subgroupOf X)
-  exact Subgroup.mem_subgroupOf.1 this
-
 theorem map_mem_commV_of_offender (hV : ∀ v : V, v ^ 2 = 1) (hP4 : AsB15Part4)
     {X B L : Subgroup (MulAut V)} (hB : IsFFStarOffender X B) (hL : CFSG.Open.IsComponentOf L X) :
     ∀ b ∈ B, ∀ w ∈ commV L, b w ∈ commV L := by
@@ -82,7 +68,7 @@ theorem asB69GenByMin_of (hP4 : AsB15Part4) (hComp : AsB69Component) : AsB69GenB
   set N : Subgroup (MulAut V) := ffJP {A | IsFFStarMin X A} X with hNdef
   have hNX : N ≤ X := iSup₂_le fun A _ => iSup_le fun hAX => hAX
   have hNn : X ≤ Subgroup.normalizer (N : Set (MulAut V)) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (fun x hx => B1Red.ffJP_conj_mem hst hg hx)
+    r5e_mem_normalizer_of_conj (fun x hx => B1Red.ffJP_conj_mem hst hg hx)
       (fun x hx => by simpa using B1Red.ffJP_conj_mem hst (X.inv_mem hg) hx)
   have hPN : ∀ A : Subgroup (MulAut V), IsFFStarMin X A → A ≤ N := fun A hA =>
     B19.le_ffJP hA hA.1.1
@@ -106,12 +92,12 @@ theorem asB69GenByMin_of (hP4 : AsB15Part4) (hComp : AsB69Component) : AsB69GenB
       exact hA₀.1.2.1 (le_bot_iff.1 this)
     · exact hK
   set R : Subgroup (MulAut V) := X ⊓ centSub (vSigma X) with hRdef
-  have hXst : X ≤ stabSub (vSigma X) := B1.le_stabSub_of_invariant (vSigma_invariant X)
+  have hXst : X ≤ stabSub (vSigma X) := le_stabSub_of_forall (vSigma_invariant X)
   have hRn : X ≤ Subgroup.normalizer (R : Set (MulAut V)) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem
-      (fun x hx => ⟨X.mul_mem (X.mul_mem hg hx.1) (X.inv_mem hg), conj_mem_centSub (hXst hg) hx.2⟩)
+    r5e_mem_normalizer_of_conj
+      (fun x hx => ⟨X.mul_mem (X.mul_mem hg hx.1) (X.inv_mem hg), B15P4.conj_mem_centSub (hXst hg) hx.2⟩)
       (fun x hx => ⟨X.mul_mem (X.mul_mem (X.inv_mem hg) hx.1) hg, by
-        simpa using conj_mem_centSub (hXst (X.inv_mem hg)) hx.2⟩)
+        simpa using B15P4.conj_mem_centSub (hXst (X.inv_mem hg)) hx.2⟩)
   have hRN : R ≤ N := by
     refine le_trans ?_ hres
     rcases h.le_kerIn_or_twoResidual_le inf_le_left hRn with hJ | hK

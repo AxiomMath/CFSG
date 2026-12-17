@@ -11,7 +11,6 @@ public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
@@ -39,21 +38,20 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -68,29 +66,12 @@ theorem ordA_one_ne_44352000 (m : ℕ) : Open.ordA 1 m ≠ 44352000 :=
 theorem smallQ_of_equiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : Cov.SmallQ Y) :
     Cov.SmallQ Y' := by
   rcases h with ⟨p, f, hp, hp2, hf, hq, hm⟩ | ⟨⟨e7⟩⟩
-  · exact Or.inl ⟨p, f, hp, hp2, hf, hq, OddQuot.lieModel_of_equiv e hm⟩
+  · exact Or.inl ⟨p, f, hp, hp2, hf, hq, LieModel.of_mulEquiv e hm⟩
   · exact Or.inr ⟨e.symm.trans e7⟩
 
 @[expose] noncomputable def quotCenterEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ center A ≃* B ⧸ center B :=
   QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e)
-
-theorem t2_facts :
-    hsT2 ∈ hsP ∧ orderOf hsT2 = 2 := by
-  obtain ⟨-, -, -, hrows, -, -, -, -⟩ := hs_involution_centralizers
-  obtain ⟨-, ho, hout, -⟩ := hrows _ (List.mem_cons_of_mem _ List.mem_cons_self)
-  dsimp only at ho hout
-  simp only [Bool.false_eq_true, false_iff, not_not] at hout
-  exact ⟨hout, ho⟩
-
-theorem t2_mem :
-    hsT2 ∈ hsP := t2_facts.1
-
-theorem t2_mul_self :
-    hsT2 * hsT2 = 1 := by
-  have h1 : hsT2 ^ orderOf hsT2 = 1 := pow_orderOf_eq_one _
-  rw [t2_facts.2, sq] at h1
-  exact h1
 
 theorem yPerm_mem_P :
     yPerm ∈ hsP :=
@@ -130,14 +111,14 @@ theorem sq_lift
     rw [map_mul, Subgroup.coe_mul, hW, Subgroup.coe_one]
     calc g * hsT2 * g⁻¹ * (g * hsT2 * g⁻¹) = g * (hsT2 * hsT2) * g⁻¹ := by group
       _ = 1 := by rw [t2_mul_self]; group
-  rcases Cov.eq_one_or_eq_of_mem_zpowers ht2 hWW with h | h
+  rcases mem_zpowers_involution ht2 hWW with h | h
   · exfalso
     have hker' : ∀ e, ((ρ e : hsP) : Equiv.Perm (Fin 3850)) = 1 → e = 1 ∨ e = t := by
       intro e he
       have h2 : e ∈ zpowers t := by
         rw [← hker, MonoidHom.mem_ker]
         exact Subtype.ext he
-      exact Cov.eq_one_or_eq_of_mem_zpowers ht2 h2
+      exact mem_zpowers_involution ht2 h2
     have hιt : ((ρ t : hsP) : Equiv.Perm (Fin 3850)) = 1 := by
       have : t ∈ ρ.ker := hker ▸ mem_zpowers t
       rw [MonoidHom.mem_ker.mp this, Subgroup.coe_one]
@@ -162,7 +143,7 @@ theorem sq_lift
       rw [Nat.card_congr (subgroupOfEquivOfLe hDPP).toEquiv, hDcard]
     have hT2PP : hsT2 ∈ CFSG.QuasithinUnique.Id2519.UHS.PP := hPP ▸ t2_mem
     have hT2ne : hsT2 ≠ 1 := fun h1 => by
-      have h0 := t2_facts.2
+      have h0 := EvenSporadicStandard.HSStd.hsT2_mem_ord.2
       rw [h1, orderOf_one] at h0
       exact absurd h0 (by norm_num)
     obtain ⟨d, hd, hdc⟩ := CFSG.QuasithinUnique.Ch1.HSCover.exists_conj_hsC ⟨hsT2, hT2PP⟩

@@ -1,13 +1,13 @@
 
 module
 
-public import CFSG.Quasithin.Recognition.RuRank3RuIsoDataBase
 public import CFSG.Quasithin.Recognition.RuRank3TitsSyl
-public meta import CFSG.Quasithin.Recognition.RuRank3RuIsoDataBase
 public meta import CFSG.Quasithin.Recognition.RuRank3TitsSyl
 public meta import CFSG.Sporadic.Schreier.RuOrbit
 public meta import CFSG.Sporadic.Schreier.RuCheckChains
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
+public import CFSG.Quasithin.Recognition.RuRank3RuIsoDataInputs
+public meta import CFSG.Quasithin.Recognition.RuRank3RuIsoDataInputs
 
 public section
 

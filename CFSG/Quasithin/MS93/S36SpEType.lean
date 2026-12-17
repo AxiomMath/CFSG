@@ -5,6 +5,7 @@ public import CFSG.Quasithin.MS93.S32Types
 public import CFSG.Quasithin.MS93.SkTypes
 public import CFSG.Quasithin.MS93.S6Bridge
 public import CFSG.Quasithin.MS93.MSPBasic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,32 +17,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped Matrix
 
 section Orders
-
-theorem odd_two_pow_sub_one' {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  have h2 : 2 ≤ 2 ^ m := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have he : Even (2 ^ m) := Nat.even_pow.2 ⟨even_two, by omega⟩
-  obtain ⟨r, hr⟩ := he
-  exact ⟨r - 1, by omega⟩
-
-theorem two_pow_mul_odd_eq' {x y u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ x * u = 2 ^ y * v) : x = y ∧ u = v := by
-  have key : ∀ {x y u v : ℕ}, Odd u → Odd v → 2 ^ x * u = 2 ^ y * v → x ≤ y → x = y ∧ u = v := by
-    intro x y u v hu _ h hxy
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hxy
-    rw [pow_add, mul_assoc] at h
-    have h' : u = 2 ^ d * v := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · simp [h']
-    · exfalso
-      rw [h'] at hu
-      have : Even (2 ^ d * v) := (Nat.even_pow.2 ⟨even_two, by omega⟩).mul_right v
-      exact Nat.not_even_iff_odd.2 hu this
-  rcases le_total x y with hxy | hyx
-  · exact key hu hv h hxy
-  · obtain ⟨h1, h2⟩ := key hv hu h.symm hyx
-    exact ⟨h1.symm, h2.symm⟩
 
 theorem ordA_two_ne_ordBC_two {n k : ℕ} (hk : 2 ≤ k) : ordA 2 (2 ^ n) ≠ ordBC 2 (2 ^ k) := by
   intro h
@@ -55,14 +30,14 @@ theorem ordA_two_ne_ordBC_two {n k : ℕ} (hk : 2 ≤ k) : ordA 2 (2 ^ n) ≠ or
     · exact Or.inl h1
     · exact Or.inr h1
   apply card_sl3_ne_card_sp4 (n := n) hk hc
-  rw [ordA_two_eq, ordBC_two_two_pow (by omega)] at h
+  rw [Vol2.Ch11.SecB.ordA_two_eq_formula, GroupTheory.ordBC_two_two_pow (by omega)] at h
   rw [← h, Nat.mul_div_cancel' hg]
   ring
 
 theorem ordG2_ne_ordBC_two {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     ordG2 (2 ^ n) ≠ ordBC 2 (2 ^ k) := by
   intro h
-  rw [ordBC_two_two_pow hk] at h
+  rw [GroupTheory.ordBC_two_two_pow hk] at h
   unfold ordG2 at h
   simp only [← pow_mul] at h
   have hA : Odd ((2 ^ (n * 6) - 1) * (2 ^ (n * 2) - 1)) :=
@@ -73,7 +48,7 @@ theorem ordG2_ne_ordBC_two {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
       2 ^ (k * 4) * ((2 ^ (k * 2) - 1) * (2 ^ (k * 4) - 1)) := by
     rw [← h]
     ring
-  obtain ⟨hnk, huv⟩ := two_pow_mul_odd_eq' hA hB h'
+  obtain ⟨hnk, huv⟩ := CFSG.two_pow_mul_odd_eq hA hB h'
   obtain ⟨m, rfl, rfl⟩ : ∃ m, n = 2 * m ∧ k = 3 * m := ⟨n / 2, by omega, by omega⟩
   have e1 : 2 * m * 6 = 3 * m * 4 := by ring
   rw [e1] at huv
@@ -87,13 +62,6 @@ theorem ordG2_ne_ordBC_two {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     rw [mul_comm (2 ^ (3 * m * 4) - 1) (2 ^ (3 * m * 2) - 1), ← huv]
   have hlt : 2 ^ (2 * m * 2) < 2 ^ (3 * m * 2) := Nat.pow_lt_pow_right (by norm_num) (by omega)
   have h1 : 1 ≤ 2 ^ (2 * m * 2) := Nat.one_le_two_pow
-  omega
-
-theorem eq_of_ordBC_two_eq {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
-    (h : ordBC 2 (2 ^ n) = ordBC 2 (2 ^ k)) : n = k := by
-  obtain ⟨r, hr, hrn⟩ := two_part_ordBC_two hn
-  obtain ⟨s, hs, hsk⟩ := two_part_ordBC_two hk
-  have := (two_pow_mul_odd_eq' hr hs (hrn.symm.trans (h.trans hsk))).1
   omega
 
 end Orders
@@ -187,14 +155,6 @@ theorem card_lstar_of_isSp4DerSec (h : PUHyp M T L) {k : ℕ}
     rw [MonoidHom.mem_ker]
     exact eq_one_of_isSumOfNaturalModulesVia hnat
       (fun v hv => commute_of_mem_pCore h.L_le h.le_normalizer hy (h.Uq_le_Xq hv))
-
-theorem card_quot_center_imL {F : Type} [CommGroup F] {ρ : ↥M →* MulAut F}
-    (hρ : S38E.IsIrrRep L ρ) (h : PUHyp M T L) :
-    Nat.card (↥(S38E.IsIrrRep.imL L ρ) ⧸ Subgroup.center ↥(S38E.IsIrrRep.imL L ρ)) =
-      Nat.card (S32.Lstar L) :=
-  (Nat.card_congr (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple h.quasisimple
-    (hρ.quotHom_surjective h) (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple
-      h.quasisimple (hρ.quotHom_ne_one h))).toEquiv).symm
 
 end Lstar
 

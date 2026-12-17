@@ -258,7 +258,7 @@ theorem a_le_normalizer_diag_77 (hK : IsComponentOf K Y) (hA : A ∈ E3.aSet k Y
   intro a ha
   have ha' : a ∈ normalizerInA A K ⊔ D := hAD ▸ ha
   obtain ⟨b, hbB, d, hdD, hbd⟩ :=
-    (CFSG.SignalizerFunctorTheorem.McBride.mem_sup_iff_of_commute hcommBD).mp ha'
+    (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcommBD).mp ha'
   rw [← hbd]
   exact (Subgroup.normalizer _).mul_mem (hBnorm hbB) (hDnorm hdD)
 

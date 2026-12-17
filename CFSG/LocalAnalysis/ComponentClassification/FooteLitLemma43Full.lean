@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma41Main
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma43
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,7 +87,7 @@ theorem foote_lemma_4_1_of_counterexample (hLB : FooteLBalanceInput)
   choose K hK using hex
   have hVp : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
   have hVL₀ : V ≤ oddResidualIn (A ⊓ centralizer (E : Set G)) := fun v hv =>
-    mem_oddResidualIn (hVA hv) (exists_orderOf_eq_two_pow hVp hv)
+    mem_oddResidualIn (hVA hv) (orderOf_eq_two_pow_of_isPGroup hVp hv)
   have hVK : ∀ b ∈ E, b ≠ 1 → V ≤ K b := fun b hb hb1 =>
     hVL₀.trans ((oddResidualIn_mono (inf_le_inf_left A (Subgroup.centralizer_le
       (Set.singleton_subset_iff.mpr hb)))).trans (hK b hb hb1).2.2)
@@ -104,7 +105,7 @@ theorem foote_lemma_4_1_of_counterexample (hLB : FooteLBalanceInput)
       (by rw [hrank2 _ hBF])
     rcases hBfam with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, -, hL⟩
     · exact Or.inl ⟨e₁.trans e7⟩
-    · exact Or.inr ⟨p, f, hp, hp2, hf, LieType.CurtisTits.lieModel_of_mulEquiv e₁.symm hL⟩
+    · exact Or.inr ⟨p, f, hp, hp2, hf, Blueprint.LieModel.of_mulEquiv e₁.symm hL⟩
   have hKs : ∀ b ∈ E, b ≠ 1 → ∀ v ∈ V, v ≠ 1 →
       Group.IsSolvable ↥(K b ⊓ centralizer ({v} : Set G)) := by
     intro b hb hb1 v hv hv1

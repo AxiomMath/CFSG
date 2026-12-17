@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalSylowCentralizerCoverage
 public import CFSG.CharacterTheory.Wreathed.OriginalNonstationaryWreathAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 namespace CFSG.Wreathed.OriginalStationarityCoverageCriterion
@@ -102,20 +103,6 @@ theorem core_Sylow_centralizer_absorption {X : Type u} [Group X] [Finite X]
   rw [← hfactor]
   exact sup_le_sup hDcore le_rfl
 
-theorem map_centralizer_of_equiv {X : Type u} {Y : Type v} [Group X] [Group Y]
-    (f : X ≃* Y) (A : Subgroup X) :
-    (Subgroup.centralizer (A : Set X)).map f.toMonoidHom =
-      Subgroup.centralizer ((A.map f.toMonoidHom) : Set Y) := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image (A : Set X) f.toMonoidHom
-  · intro g hg
-    refine Subgroup.mem_map.mpr ⟨f.symm g, ?_, f.apply_symm_apply g⟩
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro a ha
-    apply f.injective
-    simpa only [map_mul, f.apply_symm_apply] using
-      Subgroup.mem_centralizer_iff.mp hg (f a) (Subgroup.mem_map_of_mem _ ha)
-
 theorem ambientSylow_conjugation {X : Type u} [Group X] {ell : ℕ}
     (N : Subgroup X) (r : CFSG.oddCore N) (P : Sylow ell (CFSG.oddCore N)) :
     ambientSylow N (r • P) = (ambientSylow N P).map
@@ -133,23 +120,6 @@ theorem map_kernel_conjugate {X : Type u} {Y : Type v} [Group X] [Group Y]
   ext a
   simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
     MulAut.conj_apply, map_mul, map_inv, hr, one_mul, inv_one, mul_one]
-
-theorem kernel_conjugation_coverage_image {X : Type u} {Y : Type v}
-    [Group X] [Group Y] (pi : X →* Y) {r : X} (hr : pi r = 1)
-    (A : Subgroup X) (M : Subgroup Y) :
-    ((Subgroup.centralizer ((A.map (MulAut.conj r).toMonoidHom) : Set X)) ⊓
-      M.comap pi).map pi = (Subgroup.centralizer (A : Set X) ⊓ M.comap pi).map pi := by
-  have hV : (M.comap pi).map (MulAut.conj r).toMonoidHom = M.comap pi := by
-    ext g
-    rw [Subgroup.mem_map_equiv]
-    change pi ((MulAut.conj r).symm g) ∈ M ↔ pi g ∈ M
-    simp only [MulAut.conj_symm_apply, map_mul, map_inv, hr, inv_one, one_mul, mul_one]
-  calc
-    _ = ((Subgroup.centralizer (A : Set X) ⊓ M.comap pi).map
-        (MulAut.conj r).toMonoidHom).map pi := by
-      rw [Subgroup.map_inf _ _ (MulAut.conj r).toMonoidHom (MulAut.conj r).injective,
-        map_centralizer_of_equiv, hV]
-    _ = _ := map_kernel_conjugate pi hr _
 
 
 theorem ambientOddCore_map_equiv {X : Type u} {Y : Type v} [Group X] [Group Y]
@@ -430,7 +400,7 @@ theorem original_failed_coverage_core_centralizer
       Subgroup.center S := by
     rw [originalSylowCentralizer_eq_ambient n hn S e P] at hCP
     exact (Subgroup.comap_mono hCQP).trans hCP
-  let : IsCyclic (Subgroup.center S) := original_Sylow_center_isCyclic n hn S e
+  let : IsCyclic (Subgroup.center S) := OriginalNonstationaryWreathAction.original_sylow_center_isCyclic n hn S e
   have hcyclic : IsCyclic ((Subgroup.centralizer (B : Set G)).subgroupOf (S : Subgroup G)) :=
     Subgroup.isCyclic_of_le hCQ
   have hCZ : (S : Subgroup G) ⊓ Subgroup.centralizer (B : Set G) ≤ Z := by

@@ -29,13 +29,6 @@ private theorem commutator_mul_mul_three {G : Type*} [Group G] (x a b c : G) :
   simp only [commutatorElement_def]
   group
 
-omit [Finite K] in
-private theorem pinnedX_mem_U2 {γ : Fin TwistTag.D4.tag.rank → ℤ} (hγ : IsRoot TwistTag.D4.tag γ)
-    (h2 : 2 ≤ height γ) (c : K) :
-    pinnedX TwistTag.D4.tag K γ c ∈ heightSeries TwistTag.D4.tag K 2 :=
-  pinnedX_mem_rootSpan (S := {α | IsRoot TwistTag.D4.tag α ∧ 0 < height α ∧ 2 ≤ height α})
-    ⟨hγ, by omega, h2⟩ c
-
 private theorem coordC_list_prod : ∀ l : List (ModGL TwistTag.D4.tag K),
     (∀ x ∈ l, x ∈ heightSeries TwistTag.D4.tag K 2) → coordC l.prod = (l.map coordC).sum
   | [], _ => by
@@ -116,13 +109,13 @@ theorem exists_nested_commutator_coord : ∃ ε₀ : K, (ε₀ = 1 ∨ ε₀ = -
     intro y hy
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hy
     rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact pinnedX_mem_U2 hA0B k0 _
-    · exact pinnedX_mem_U2 hA01B k01 _
-    · exact pinnedX_mem_U2 hA1B k1 _
-    · exact pinnedX_mem_U2 isRoot_rootC kC _
-    · exact pinnedX_mem_U2 hA13B k13 _
-    · exact pinnedX_mem_U2 hA03B k03 _
-    · exact pinnedX_mem_U2 hA3B k3 _
+    · exact pinnedX_mem_heightSeries hA0B k0 _
+    · exact pinnedX_mem_heightSeries hA01B k01 _
+    · exact pinnedX_mem_heightSeries hA1B k1 _
+    · exact pinnedX_mem_heightSeries isRoot_rootC kC _
+    · exact pinnedX_mem_heightSeries hA13B k13 _
+    · exact pinnedX_mem_heightSeries hA03B k03 _
+    · exact pinnedX_mem_heightSeries hA3B k3 _
   rw [hprod]
   refine ⟨Subgroup.list_prod_mem _ hmemL, ?_⟩
   rw [coordC_list_prod _ hmemL]

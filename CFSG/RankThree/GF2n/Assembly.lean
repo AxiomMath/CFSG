@@ -18,14 +18,6 @@ theorem catalog_of_statedClassicalModel {t : StatedLieTag} {n p f : ℕ}
     (h : StatedClassicalModel G t n p f) : Catalog G :=
   Or.inr (Or.inr (Or.inl ⟨t, n, p, f, h⟩))
 
-theorem catalog_of_alternating {k : ℕ} (hk : 5 ≤ k)
-    (h : Nonempty (G ≃* alternatingGroup (Fin k))) : Catalog G :=
-  Or.inr (Or.inl ⟨k, hk, h⟩)
-
-theorem catalog_of_isSporadic {s : TauCeti.SporadicName} (h : NativeSporadic.IsSporadic G s) :
-    Catalog G :=
-  Or.inr (Or.inr (Or.inr (Or.inr ⟨s, h⟩)))
-
 theorem catalog_of_gf2TypeList (h : GF2TypeList G) : Catalog G := by
   rcases h with ⟨n, -, h⟩ | ⟨n, -, h⟩ | ⟨s, n, -, -, h⟩ | ⟨s, -, h⟩ | ⟨p, f, m, -, -, -, -, -, h⟩ |
     ⟨s, n, -, h⟩ | ⟨k, hk, h⟩ | ⟨s, -, h⟩
@@ -35,19 +27,19 @@ theorem catalog_of_gf2TypeList (h : GF2TypeList G) : Catalog G := by
   · exact lieModel_catalog G _ _ _ _ h
   · exact lieModel_catalog G _ _ _ _ h
   · exact lieModel_catalog G _ _ _ _ h
-  · refine catalog_of_alternating ?_ h
+  · refine ComponentClassification.StandardRecognition.CatalogRoute.catalog_of_alternating ?_ h
     rcases hk with rfl | rfl | rfl <;> norm_num
-  · exact catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
 
 theorem catalog_of_listGroup (h : ListGroup G) : Catalog G := by
   rcases h with ⟨m, s, -, -, h⟩ | ⟨s, -, h⟩ | ⟨s, -, -, h⟩ | ⟨k, hk, -, h⟩ | h | h | h
   · exact catalog_of_statedClassicalModel h
   · exact catalog_of_statedClassicalModel h
   · exact lieModel_catalog G _ _ _ _ h
-  · exact catalog_of_alternating (by omega) h
-  · exact catalog_of_isSporadic h
-  · exact catalog_of_isSporadic h
-  · exact catalog_of_isSporadic h
+  · exact ComponentClassification.StandardRecognition.CatalogRoute.catalog_of_alternating (by omega) h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
+  · exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
 
 theorem catalog_of_strothSmithList {f : ℕ} (h : StrothSmithList G f) : Catalog G := by
   rcases h with h | ⟨s, m, -, -, h⟩ | ⟨s, -, h⟩
@@ -81,7 +73,7 @@ theorem ne_bot_of_maximal {M B : Subgroup G} (hM : IsPLocal 2 M)
     have := Subgroup.mem_center_iff.mp hx' y'
     simpa using congrArg Subtype.val this.symm
   have hNZ : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (Z : Set G) := fun g hg =>
-    mem_normalizer_map_subtype_of_characteristic hg (Subgroup.center P)
+    Monster.Existence.StdOdd.mem_normalizer_map_characteristic hg (Subgroup.center P)
   set E := RankThree.PartTwo.Source.omegaSubgroup Z hZc 2 with hEdef
   have hEab : Assembly.IsElemAbelian 2 E := by
     refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => hx.2⟩
@@ -121,7 +113,7 @@ theorem card_eq_two_or_four_le {M B : Subgroup G} (hM : IsPLocal 2 M)
       Assembly.IsElemAbelian 2 W) B) : Nat.card B = 2 ∨ 4 ≤ Nat.card B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hB1 := ne_bot_of_maximal hM hB
-  obtain ⟨k, hk⟩ := (PartTwo.Sec5.isPGroup_of_isElemAbelian hB.prop.2.2).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB.prop.2.2).exists_card_eq
   have hlt : 1 < Nat.card B := (Subgroup.one_lt_card_iff_ne_bot B).mpr hB1
   rw [hk] at hlt ⊢
   rcases k with _ | _ | k
@@ -130,13 +122,6 @@ theorem card_eq_two_or_four_le {M B : Subgroup G} (hM : IsPLocal 2 M)
   · right
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (k + 1 + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-
-omit [Finite G] in
-theorem normalizer_eq_of_maximal {M B : Subgroup G} (hM : IsMaximalTwoLocal M) (hB1 : B ≠ ⊥)
-    (hB2 : IsPGroup 2 B) (hMB : M ≤ Subgroup.normalizer (B : Set G)) :
-    Subgroup.normalizer (B : Set G) = M := by
-  by_contra hne
-  exact hM.2 _ (lt_of_le_of_ne hMB (Ne.symm hne)) ⟨B, hB1, hB2, rfl⟩
 
 @[expose] def GF2TypeStatementKP : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G], (∃ a b : G, a * b ≠ b * a) →
@@ -175,7 +160,7 @@ theorem gf2nType_of_inputs_KP (hGF2 : GF2TypeStatementKP) (hTim75 : NodeStatemen
       · by_cases hWM : WeaklyClosedIn B M
         · have hB1 := ne_bot_of_maximal hM.1 hB
           have hN : Subgroup.normalizer (B : Set G) = M := normalizer_eq_of_maximal hM hB1
-            (PartTwo.Sec5.isPGroup_of_isElemAbelian hB.prop.2.2) hB.prop.2.1
+            (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB.prop.2.2) hB.prop.2.1
           have hlist : ListGroup G := hTim75 G hnonab B hB.prop.2.2 h4 (fun g => hTI g⁻¹)
             (fun g hg => hWM.2 g⁻¹ (hg.trans hN.le))
           exact Or.inr (Or.inl ⟨h4, hWQ, Or.inr ⟨hWM, hlist⟩⟩)

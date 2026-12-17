@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerD4
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusLin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusUni
 public import CFSG.LocalAnalysis.RankThreeUC.GN15JOutOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -63,12 +66,12 @@ theorem odd_card_commutator_outer_of_isClassicalTwoOrG2 {Y : Type} [Group Y] [Fi
   rcases h with ⟨d, hd, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨⟨d1, hv⟩, hd, ⟨e⟩⟩
   · exact JOutOdd.odd_card_commutator_outer_of_lie_index d hd e
   · exact CFSG.GH74.Generic.S45.odd_card_commutator_of_isMulCommutative
-      (CFSG.ComponentClassification.CatalogueSchreierAlternating.commutative_of_card_le_four
+      (commutative_of_card_le_four
         (card_outer_le_four_of_mulEquiv_alternating (by omega) e))
   · rcases hd with ⟨q, hq, hd1⟩ | ⟨q, hq, hd1⟩
     · simp only at hd1
       subst hd1
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hq' : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq
       obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
       rw [hp7, he1] at h

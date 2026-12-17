@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Th.Recog.Setting
 public import CFSG.Sporadic.Th.Recog.AltNine
 public import CFSG.Monster.B.Short.InvolutionCentralizer
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 

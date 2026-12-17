@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3xC58NSEmbA7a
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -48,11 +49,6 @@ theorem comap_ofSubtype_le_alt {α : Type*} [Fintype α] [DecidableEq α] {O : �
 
 theorem card_filter_ne (p : Fin 7) : (Finset.univ.filter fun x : Fin 7 => x ≠ p).card = 6 := by
   revert p
-  decide
-
-theorem card_filter_ne_ne (p q : Fin 7) (hpq : p ≠ q) :
-    (Finset.univ.filter fun x : Fin 7 => x ≠ p ∧ x ≠ q).card = 5 := by
-  revert p q
   decide
 
 theorem false_of_fixSet_eq_singleton {H D : Subgroup (Perm (Fin 7))} [IsSimpleGroup H]

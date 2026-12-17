@@ -17,7 +17,7 @@ theorem ggTPNTrSelfCent_holds : GGTPNTrSelfCent := by
       (mem_ggAutsOf hN).mpr ⟨b, hb, rfl⟩
     have hfix : K.normalizerMonoidHom ⟨b, hN hb⟩ t = t := ht _ ha
     have hval : b * (t : G) * b⁻¹ = (t : G) := by
-      simpa only [normalizerMonoidHom_apply_coe] using congrArg (fun z : ↥K => (z : G)) hfix
+      simpa only [GGRootNorm.coe_normalizerMonoidHom] using congrArg (fun z : ↥K => (z : G)) hfix
     have hb' : b * (t : G) = (t : G) * b := by
       have := congrArg (· * b) hval
       simpa [mul_assoc] using this
@@ -27,7 +27,7 @@ theorem ggTPNTrSelfCent_holds : GGTPNTrSelfCent := by
   have htBs : (t : G) ∈ Bs := hc.2.1.2.2.2 (t : G) hcent htp'
   refine (mem_ggAutsOf hN).mpr ⟨(t : G), htBs, ?_⟩
   ext k
-  rw [normalizerMonoidHom_apply_coe, MulAut.conj_apply]
+  rw [GGRootNorm.coe_normalizerMonoidHom, MulAut.conj_apply]
   simp
 
 end CFSG.StandardType

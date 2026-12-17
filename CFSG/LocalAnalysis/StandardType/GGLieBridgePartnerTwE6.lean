@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixETwisted
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwE6
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwE6Lang
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcTwE6Cyc
+import CFSG.Shared.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEReduce
 
 public section
 
@@ -22,35 +23,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LieType.Steinberg.Adjoint
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Open (StatedLieTag)
-
-private theorem l10b6_partner_of_induces {L C G Y : Type} [Group L] [Group C] [Group G] [Group Y]
-    {ψ : L →* G} {G₀ : Subgroup G} (hrange : ψ.range = G₀) (π : L →* C) (ρ : C →* Y)
-    {θ : ↥G₀ →* Y} (hθ : ∀ (k : L) (h : ψ k ∈ G₀), θ ⟨ψ k, h⟩ = ρ (π k)) {d : G}
-    {α : MulAut C} (hα : LayerSixE.GGInduces π ψ d α) {a : Y}
-    (ha : ∀ c : C, ρ (α c) = a * ρ c * a⁻¹) : GGLiePartner G₀ θ d a := by
-  intro x h
-  obtain ⟨k, hk⟩ : ∃ k, ψ k = (x : G) := by
-    have hx : (x : G) ∈ ψ.range := by rw [hrange]; exact x.2
-    exact MonoidHom.mem_range.mp hx
-  obtain ⟨k', hk'⟩ : ∃ k', ψ k' = d * ψ k * d⁻¹ := by
-    have hmem : d * ψ k * d⁻¹ ∈ ψ.range := by
-      rw [hrange, hk]
-      exact h
-    exact MonoidHom.mem_range.mp hmem
-  have hπ : π k' = α (π k) := hα k k' hk'
-  have hxsub : (⟨ψ k, by rw [hk]; exact x.2⟩ : ↥G₀) = x := Subtype.ext hk
-  have hxθ : θ x = ρ (π k) := by
-    rw [← hxsub]
-    exact hθ k (by rw [hk]; exact x.2)
-  have hdθ : θ ⟨d * (x : G) * d⁻¹, h⟩ = ρ (π k') := by
-    have h' : ψ k' ∈ G₀ := by rw [← hrange]; exact ⟨k', rfl⟩
-    have hsub : (⟨ψ k', h'⟩ : ↥G₀) = ⟨d * (x : G) * d⁻¹, h⟩ := by
-      apply Subtype.ext
-      simp only
-      rw [hk', hk]
-    rw [← hsub]
-    exact hθ k' h'
-  rw [hdθ, hπ, ha, hxθ]
 
 private theorem l10b6_induces
     {n f : ℕ} (hf : 1 ≤ f) {G : Type} [Group G] {ψ : (ggU .twistedE6 n f).K →* G}
@@ -81,7 +53,7 @@ private theorem l10b6_alpha_form
       α = MulAut.conj g * RootCentExc.compatParamAut (frobQ 2 f) b := by
   have : (MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)) →*
       MulAut ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f))).range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   unfold LayerSixE.twInndiagAut at hα
   rw [Subgroup.mem_sup_of_normal_left] at hα
   obtain ⟨g, hg, z, hz, rfl⟩ := hα
@@ -185,7 +157,7 @@ theorem ggLiePartner_twistedE6
   subst ht
   obtain ⟨π, hπ, α, hα, hαind⟩ := l10b6_induces hf hpres hd hψ
   obtain ⟨g, b, rfl⟩ := l10b6_alpha_form hα
-  refine ⟨_, l10b6_mem_fix hf g b, l10b6_partner_of_induces hpres.2.1.1
+  refine ⟨_, l10b6_mem_fix hf g b, l10b5_partner_of_induces hpres.2.1.1
     π ((baseChangeGL (ggRatEmb (2 * f))).comp
       (graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)).subtype)
     (fun k h => (hθ k h).trans (l10b6_iotaK_eq hf hπ k)) hαind (fun u => l10b6_act g b u)⟩

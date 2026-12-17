@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Shapes
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoGroupCentralizer
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,26 +37,6 @@ theorem dihedral_sq_eq_one_of_mem_center {m : ℕ} {x : DihedralGroup m}
     calc i + i = i + -i := by rw [← hi]
       _ = 0 := add_neg_cancel i
   · rw [sq, DihedralGroup.sr_mul_sr, sub_self, DihedralGroup.one_def]
-
-theorem quaternion_sq_eq_one_of_mem_center {m : ℕ} (hm : 2 ≤ m) {x : QuaternionGroup m}
-    (hx : x ∈ Subgroup.center (QuaternionGroup m)) : x ^ 2 = 1 := by
-  rcases x with i | i
-  · have h := Subgroup.mem_center_iff.mp hx (QuaternionGroup.xa 0)
-    rw [QuaternionGroup.xa_mul_a, QuaternionGroup.a_mul_xa, zero_add, zero_sub] at h
-    have hi : i = -i := QuaternionGroup.xa.inj h
-    rw [sq, QuaternionGroup.a_mul_a, QuaternionGroup.one_def]
-    congr 1
-    calc i + i = i + -i := by rw [← hi]
-      _ = 0 := add_neg_cancel i
-  · exfalso
-    have h := Subgroup.mem_center_iff.mp hx (QuaternionGroup.a 1)
-    rw [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at h
-    have hi : i - 1 = i + 1 := QuaternionGroup.xa.inj h
-    have h2 : (2 : ZMod (2 * m)) = 0 := by linear_combination -hi
-    have h2' : ((2 : ℕ) : ZMod (2 * m)) = 0 := by exact_mod_cast h2
-    rw [ZMod.natCast_eq_zero_iff] at h2'
-    have := Nat.le_of_dvd (by norm_num) h2'
-    omega
 
 theorem semidihedral_sq_eq_one_of_mem_center {n : ℕ} (hn : 4 ≤ n) {x : SemidihedralGroup n}
     (hx : x ∈ Subgroup.center (SemidihedralGroup n)) : x ^ 2 = 1 := by
@@ -88,7 +74,7 @@ theorem sq_eq_one_of_commute_of_quaternion {P : Subgroup G} (hP : IsQuaternionTw
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ (n - 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
   exact sq_eq_one_of_commute_of_mulEquiv e
-    (fun _ hx => quaternion_sq_eq_one_of_mem_center hm hx) hw hc
+    (fun _ hx => sq_eq_one_of_mem_center_quaternion hm hx) hw hc
 
 end Models
 
@@ -158,7 +144,7 @@ theorem isDihedral_of_card_four {P : Subgroup G} (hP : IsPGroup 2 P) (hcard : Na
   have hy1 : y ≠ 1 := fun h => by rw [h, orderOf_one] at hy2; omega
   have hyx : y ∉ Subgroup.zpowers x := by
     intro hmem
-    rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hx2 hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hx2 hmem with h | h
     · exact hy1 h
     · exact hxy h.symm
   have hdih : HasDihedralGenerators P := by
@@ -177,7 +163,7 @@ theorem isDihedral_of_card_four {P : Subgroup G} (hP : IsPGroup 2 P) (hcard : Na
         · norm_num at hdvd
         · rfl
       exact Subgroup.eq_top_of_card_eq _ (h4.trans hcard.symm)
-    · have hcomm := commute_of_sq_eq_one hsq y x
+    · have hcomm := gold_comm_of_sq_eq_one hsq y x
       have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hsq x)
       have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hsq y)
       rw [hyinv, hcomm, mul_assoc, ← sq, hsq y, mul_one, hxinv]
@@ -201,16 +187,10 @@ theorem exists_pow_not_mem_sq_mem {W : Subgroup G} {g : G} {n : ℕ} (hn : g ^ (
   exact hm₀W
 
 omit [Finite G] in
-theorem exists_pow_two_pow_eq_one {P : Subgroup G} (hP : IsPGroup 2 P) {g : G} (hg : g ∈ P) :
-    ∃ n : ℕ, g ^ (2 ^ n) = 1 := by
-  obtain ⟨n, hn⟩ := hP ⟨g, hg⟩
-  exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-
-omit [Finite G] in
 theorem exists_mem_sq_mem_of_not_le {A B : Subgroup G} (hA : IsPGroup 2 A) (h : ¬ A ≤ B) :
     ∃ v ∈ A, v ∉ B ∧ v * v ∈ B := by
   obtain ⟨g, hgA, hgB⟩ := Set.not_subset.mp h
-  obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one hA hgA
+  obtain ⟨n, hn⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hA hgA
   obtain ⟨k, hk, hk2⟩ := exists_pow_not_mem_sq_mem hn hgB
   exact ⟨g ^ (2 ^ k), A.pow_mem hgA _, hk, hk2⟩
 
@@ -221,7 +201,7 @@ theorem exists_involution_commute_of_not_sq {P : Subgroup G} (hP : IsPGroup 2 P)
   have hx1 : x ≠ 1 := (orderOf_eq_prime_iff.mp hx2).2
   let Q := P ⊓ Subgroup.centralizer ({x} : Set G)
   have hmemW : ∀ {w : G}, w ∈ Subgroup.zpowers x → w = 1 ∨ w = x := fun hw =>
-    CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hx2 hw
+    ProperTwoGeneratedCore.involution_zpowers_elements hx2 hw
   obtain ⟨q₀, hq₀Q, hq₀W⟩ : ∃ q ∈ Q, q ∉ Subgroup.zpowers x := by
     by_contra hcon
     simp only [not_exists, not_and, not_not] at hcon
@@ -240,7 +220,7 @@ theorem exists_involution_commute_of_not_sq {P : Subgroup G} (hP : IsPGroup 2 P)
     have := Subgroup.card_le_of_le hPW
     rw [Nat.card_zpowers, hx2] at this
     omega
-  obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one hP hq₀Q.1
+  obtain ⟨n, hn⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hP hq₀Q.1
   obtain ⟨k, hk, hk2⟩ := exists_pow_not_mem_sq_mem hn hq₀W
   set q := q₀ ^ (2 ^ k) with hq
   have hqQ : q ∈ Q := Q.pow_mem hq₀Q _

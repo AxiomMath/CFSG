@@ -3,20 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeInvariantSylow
 public import CFSG.LocalAnalysis.ComponentClassification.OddKernelFixedLifting
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.ComponentClassification.KleinFourFixedGeneration
-
-theorem square_mem_implies_mem {G : Type*} [Group G] [Finite G]
-    (hodd : Odd (Nat.card G)) (subgroup : Subgroup G) (member : G)
-    (hsquare : member ^ 2 ∈ subgroup) : member ∈ subgroup := by
-  let equivalence := powCoprime hodd.coprime_two_right
-  have hrecover : equivalence.symm (member ^ 2) = member := by
-    rw [← powCoprime_apply hodd.coprime_two_right member]
-    exact equivalence.symm_apply_apply member
-  rw [← hrecover, powCoprime_symm_apply]
-  exact subgroup.zpow_mem hsquare _
 
 theorem fixed_inverted_generation {G : Type*} [CommGroup G] [Finite G]
     (hodd : Odd (Nat.card G)) (automorphism : MulAut G)
@@ -220,7 +212,7 @@ theorem odd_group_generation {A G : Type*} [Group A] [Group G] [Finite G]
   have hsylow : ∀ prime : ℕ, prime.Prime → ∃ sylow : Sylow prime G, (sylow : Subgroup G) ≤ generated := by
     intro prime hprime
     let : Fact prime.Prime := ⟨hprime⟩
-    obtain ⟨sylow, hinvariant⟩ := CoprimeInvariantSylow.exists_invariant 2 prime htwo
+    obtain ⟨sylow, hinvariant⟩ := exists_invariant 2 prime htwo
       (by simpa only [Nat.even_iff, Nat.dvd_iff_mod_eq_zero, Nat.odd_iff] using
         (Nat.not_even_iff_odd.mpr hodd)) homomorphism
     let subgroup := (sylow : Subgroup G)

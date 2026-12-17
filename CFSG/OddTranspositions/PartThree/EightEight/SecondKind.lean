@@ -7,7 +7,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 
@@ -57,7 +56,7 @@ theorem orderOf_mul_eq_four_of_map_eq {G K : Type*} [Group G] [Finite G] [Group 
       have h := hcu.map φ
       simpa [map_pow, hmap, hwn] using h
     have hsq : (φ u * φ w) * (φ u * φ w) = 1 := by
-      have h := (commute_iff_mul_sq_eq_one hu2 hw2).mp hcw.symm
+      have h := (commute_iff_sq_eq_one hu2 hw2).mp hcw.symm
       simpa [pow_two] using h
     have hdvd : orderOf (φ u * φ w) ∣ 2 :=
       orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)

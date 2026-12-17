@@ -420,7 +420,7 @@ theorem cube_mem_centralizer_of_index_le_four {B C : Subgroup S} {g : S} [Finite
         group)
       left_inv := by
         intro ω
-        induction ω using Quotient.inductionOn' with
+        induction ω using Quotient.inductionOn with
         | h c =>
           rw [Quotient.map'_mk'', Quotient.map'_mk'']
           congr 1
@@ -429,7 +429,7 @@ theorem cube_mem_centralizer_of_index_le_four {B C : Subgroup S} {g : S} [Finite
           group
       right_inv := by
         intro ω
-        induction ω using Quotient.inductionOn' with
+        induction ω using Quotient.inductionOn with
         | h c =>
           rw [Quotient.map'_mk'', Quotient.map'_mk'']
           congr 1
@@ -450,7 +450,7 @@ theorem cube_mem_centralizer_of_index_le_four {B C : Subgroup S} {g : S} [Finite
       group
   have hβr : β ^ orderOf g = 1 := by
     ext ω
-    induction ω using Quotient.inductionOn' with
+    induction ω using Quotient.inductionOn with
     | h c =>
       rw [hβk]
       show Quotient.mk'' (κ (orderOf g) c) = Quotient.mk'' c

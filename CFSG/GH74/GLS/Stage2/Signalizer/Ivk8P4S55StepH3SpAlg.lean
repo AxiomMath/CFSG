@@ -75,7 +75,7 @@ theorem pow_char_eq_one_of_mem_glElat {r : ℕ} [CharP K r] {W : Submodule K (ι
       rw [← Matrix.mulVec_mulVec]
       exact hg.2 _ (hg.1 v)
     exact Matrix.toLin'.injective (LinearMap.ext fun v => by
-      rw [Matrix.toLin'_apply, h, map_zero, LinearMap.zero_apply])
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, h, map_zero, LinearMap.zero_apply])
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, Units.val_one]
   have hg' : (g : Matrix ι ι K) = 1 + N := by rw [hN]; abel

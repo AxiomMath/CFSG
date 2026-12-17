@@ -6,24 +6,14 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsChevMap
 import CFSG.GroupTheory.SylowIntersectionControl.GomiParabolicSwapConj
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedTransfer
 import CFSG.Quasithin.Background.C124Perf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
 namespace CFSG.GroupTheory
 
 open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ABGLocalTools
-
-private theorem centralizer_bot_subgroup {G : Type} [Group G] :
-    Subgroup.centralizer ((⊥ : Subgroup G) : Set G) = ⊤ := by
-  rw [Subgroup.centralizer_eq_top_iff_subset]
-  intro x hx
-  have hx' : x = 1 := by simpa using hx
-  rw [hx']
-  exact mem_center_iff.mpr fun y => by simp
-
-private theorem subgroupOf_inf_eq {G : Type} [Group G] {H K N : Subgroup G} :
-    (H ⊓ K).subgroupOf N = H.subgroupOf N ⊓ K.subgroupOf N :=
-  Subgroup.comap_inf H K N.subtype
 
 private noncomputable def gomiChevQuotientCenterEquiv {G : Type} [Group G]
     {A Γ : Subgroup G} (hAΓ : A ≤ Γ) :
@@ -85,7 +75,7 @@ private theorem isPIsolatedOver_subgroupOf_normalizer {G : Type} [Group G] [Fini
   have h1 := (isPIsolatedOver_subgroupOf_iff (H := I)
     (K := normalizer (I : Set G) ⊓ (A ⊔ I)) (K' := normalizer (A : Set G))
     hIA (inf_le_right.trans (sup_le le_normalizer hIA))).mpr hiso
-  rw [subgroupOf_inf_eq, Subgroup.subgroupOf_normalizer_eq hIA] at h1
+  rw [H13.NQRigid.subgroupOf_inf, Subgroup.subgroupOf_normalizer_eq hIA] at h1
   exact h1
 
 private theorem gomiChevCore_bot_case (hIso : GomiChevIsolated) {G : Type} [Group G] [Finite G]
@@ -100,7 +90,7 @@ private theorem gomiChevCore_bot_case (hIso : GomiChevIsolated) {G : Type} [Grou
     have h1 := hiso
     rw [hIbot] at h1
     rw [Subgroup.normalizer_eq_top (H := (⊥ : Subgroup G))] at h1
-    rw [centralizer_bot_subgroup]
+    rw [centralizer_bot_eq_top]
     simpa only [top_inf_eq, sup_bot_eq, inf_top_eq] using h1
   rcases hIso G A ⊥ hA (by simp [IsPGroup]) (by simp) hbot with h | ⟨-, hforall⟩
   · exact hexc h
@@ -193,11 +183,11 @@ private theorem core_map_inf_ne_A {G : Type} [Group G] [Finite G]
       centralizer ((A.subgroupOf (normalizer (A : Set G))) :
         Set ↥(normalizer (A : Set G))) := by
     have h := hres
-    rw [inf_eq_right.mpr hL'le, hpCore, centralizer_bot_subgroup, inf_top_eq] at h
+    rw [inf_eq_right.mpr hL'le, hpCore, centralizer_bot_eq_top, inf_top_eq] at h
     exact h.trans inf_le_right
   have hperf : twoResidual (A.subgroupOf (normalizer (A : Set G))) =
       A.subgroupOf (normalizer (A : Set G)) :=
-    CFSG.Quasithin.C124.twoResidual_eq_self_of_perfect'
+    C126.Nat.twoResidual_eq_of_perfect
       (Subgroup.isPerfect_iff.mp (CFSG.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe le_normalizer) hA.1).1)
   have hcomm : A.subgroupOf (normalizer (A : Set G)) ≤

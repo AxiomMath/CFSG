@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierBTheta
 public import CFSG.RankThree.PartTwo.Census.Spin.RootOpIn
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -46,7 +47,7 @@ theorem weylL_mul_cr : weylL i k * crB n k = crB n i * weylL i k := by
           rw [cr_cr (polarizationBasis n) k i]; noncomm_ring
       _ = crB n i := by rw [an_cr_self, mul_one]
   have e2 : E * crB n k * E = 0 := by
-    have hc := commute_mul_of_anticomm₂ (cr_an (polarizationBasis n) hik)
+    have hc := mul_comm_of_anticomm (cr_an (polarizationBasis n) hik)
       (cr_cr (polarizationBasis n) i k)
     calc E * crB n k * E = crB n i * (anB n k * crB n k) * crB n i * anB n k := by
           rw [hEd]; noncomm_ring
@@ -63,7 +64,7 @@ theorem weylL_mul_cr : weylL i k * crB n k = crB n i * weylL i k := by
           rw [cr_cr (polarizationBasis n) i k]; noncomm_ring
       _ = crB n k := by rw [an_cr_self, mul_one]
   have e5 : F * crB n i * F = 0 := by
-    have hc := commute_mul_of_anticomm₂ (cr_an (polarizationBasis n) hik.symm)
+    have hc := mul_comm_of_anticomm (cr_an (polarizationBasis n) hik.symm)
       (cr_cr (polarizationBasis n) k i)
     calc F * crB n i * F = crB n k * (anB n i * crB n i) * crB n k * anB n i := by
           rw [hFd]; noncomm_ring
@@ -112,7 +113,7 @@ theorem weylL_mul_an : weylL i k * anB n k = anB n i * weylL i k := by
           rw [an_an (polarizationBasis n) i k]; noncomm_ring
       _ = -anB n i := by rw [cr_an_self, one_mul]
   have g4 : F * anB n k * F = 0 := by
-    have hc := commute_mul_of_anticomm₂ (an_an (polarizationBasis n) i k)
+    have hc := mul_comm_of_anticomm (an_an (polarizationBasis n) i k)
       (an_cr (polarizationBasis n) hik.symm)
     calc F * anB n k * F = crB n k * (anB n i * (anB n k * crB n k)) * anB n i := by
           rw [hFd]; noncomm_ring
@@ -126,7 +127,7 @@ theorem weylL_mul_an : weylL i k * anB n k = anB n i * weylL i k := by
           rw [an_an (polarizationBasis n) k i]; noncomm_ring
       _ = -anB n k := by rw [cr_an_self, one_mul]
   have g6 : E * anB n i * E = 0 := by
-    have hc := commute_mul_of_anticomm₂ (an_an (polarizationBasis n) k i)
+    have hc := mul_comm_of_anticomm (an_an (polarizationBasis n) k i)
       (an_cr (polarizationBasis n) hik)
     calc E * anB n i * E = crB n i * (anB n k * (anB n i * crB n i)) * anB n k := by
           rw [hEd]; noncomm_ring
@@ -154,7 +155,7 @@ omit hik in
 theorem commute_weylL {g : Cl n} (h1 : g * crB n i = -(crB n i * g))
     (h2 : g * anB n i = -(anB n i * g)) (h3 : g * crB n k = -(crB n k * g))
     (h4 : g * anB n k = -(anB n k * g)) : Commute g (weylL i k) :=
-  commute_weyl_of (commute_mul_of_anticomm₂ h1 h4) (commute_mul_of_anticomm₂ h3 h2)
+  commute_weyl_of (mul_comm_of_anticomm h1 h4) (mul_comm_of_anticomm h3 h2)
 
 end Long
 
@@ -198,7 +199,7 @@ theorem weylS_mul_an : weylS n * anB n (Fin.last n) = -crB n (Fin.last n) * weyl
   have cc : c * c = 0 := cr_sq (polarizationBasis n) _
   have cc' : c' * c' = 0 := an_sq (polarizationBasis n) _
   have hcc' : c * c' + c' * c = 1 := cr_an_self (polarizationBasis n) _
-  have hcom : z * (c' * c) = c' * c * z := commute_mul_of_anticomm₂ zc' zc
+  have hcom : z * (c' * c) = c' * c * z := mul_comm_of_anticomm zc' zc
   have cz : c * z = -(z * c) := by rw [zc, neg_neg]
   have cz' : c' * z = -(z * c') := by rw [zc', neg_neg]
   have h1 : E * c' - c' * E = -z := by
@@ -272,8 +273,8 @@ theorem weylS_mul_cr : weylS n * crB n (Fin.last n) = -anB n (Fin.last n) * weyl
   have zc' : z * c' = -(c' * z) := zeta_an n _
   have cc : c * c = 0 := cr_sq (polarizationBasis n) _
   have hcc' : c * c' + c' * c = 1 := cr_an_self (polarizationBasis n) _
-  have hcom : z * (c' * c) = c' * c * z := commute_mul_of_anticomm₂ zc' zc
-  have hcom' : z * (c * c') = c * c' * z := commute_mul_of_anticomm₂ zc zc'
+  have hcom : z * (c' * c) = c' * c * z := mul_comm_of_anticomm zc' zc
+  have hcom' : z * (c * c') = c * c' * z := mul_comm_of_anticomm zc zc'
   have cz : c * z = -(z * c) := by rw [zc, neg_neg]
   have Ec : E * c = 0 := by
     calc E * c = c * (z * c) := by rw [hEd]; noncomm_ring
@@ -323,7 +324,7 @@ theorem weylS_mul_cr : weylS n * crB n (Fin.last n) = -anB n (Fin.last n) * weyl
 theorem commute_weylS {g : Cl n} (h1 : g * crB n (Fin.last n) = -(crB n (Fin.last n) * g))
     (h2 : g * anB n (Fin.last n) = -(anB n (Fin.last n) * g))
     (h3 : g * zeta n = -(zeta n * g)) : Commute g (weylS n) :=
-  commute_weyl_of (commute_mul_of_anticomm₂ h1 h3) (commute_mul_of_anticomm₂ h3 h2)
+  commute_weyl_of (mul_comm_of_anticomm h1 h3) (mul_comm_of_anticomm h3 h2)
 
 end Short
 
@@ -371,7 +372,7 @@ theorem SS_anticomm {i j : Fin (n + 1)} :
 
 theorem ST_anticomm {i j : Fin (n + 1)} (hij : i ≠ j) :
     crB n i * zeta n * (zeta n * anB n j) = -(zeta n * anB n j * (crB n i * zeta n)) := by
-  have hc := commute_mul_of_anticomm₂ (zeta_an n j) (zeta_cr n i)
+  have hc := mul_comm_of_anticomm (zeta_an n j) (zeta_cr n i)
   calc crB n i * zeta n * (zeta n * anB n j) = crB n i * (zeta n * zeta n) * anB n j := by
         noncomm_ring
     _ = -(anB n j * crB n i * (zeta n * zeta n)) := by
@@ -412,9 +413,9 @@ theorem LSL_zero : crB n l * crB n m * (zeta n * anB n l) * (crB n l * crB n m) 
 theorem LS_bracket : crB n l * crB n m * (zeta n * anB n l) -
     zeta n * anB n l * (crB n l * crB n m) = crB n m * zeta n := by
   have h1 : anB n l * (crB n m * zeta n) = crB n m * zeta n * anB n l :=
-    commute_mul_of_anticomm₂ (an_cr (polarizationBasis n) hlm.symm) (an_zeta n l)
+    mul_comm_of_anticomm (an_cr (polarizationBasis n) hlm.symm) (an_zeta n l)
   have h2 : zeta n * (anB n l * crB n l) = anB n l * crB n l * zeta n :=
-    commute_mul_of_anticomm₂ (zeta_an n l) (zeta_cr n l)
+    mul_comm_of_anticomm (zeta_an n l) (zeta_cr n l)
   calc crB n l * crB n m * (zeta n * anB n l) - zeta n * anB n l * (crB n l * crB n m)
       = crB n l * (crB n m * zeta n * anB n l) - zeta n * (anB n l * crB n l) * crB n m := by
         noncomm_ring
@@ -453,14 +454,14 @@ theorem LSL_zero' : anB n m * anB n l * (crB n l * zeta n) * (anB n m * anB n l)
 theorem LS_bracket' : anB n m * anB n l * (crB n l * zeta n) -
     crB n l * zeta n * (anB n m * anB n l) = -(zeta n * anB n m) := by
   have h1 : anB n m * (anB n l * crB n l) = anB n l * crB n l * anB n m :=
-    commute_mul_of_anticomm₂ (an_an (polarizationBasis n) m l) (an_cr (polarizationBasis n) hlm)
+    mul_comm_of_anticomm (an_an (polarizationBasis n) m l) (an_cr (polarizationBasis n) hlm)
   have h2 : crB n l * (zeta n * anB n m) = zeta n * anB n m * crB n l :=
-    commute_mul_of_anticomm₂ (cr_zeta n l) (cr_an (polarizationBasis n) hlm)
+    mul_comm_of_anticomm (cr_zeta n l) (cr_an (polarizationBasis n) hlm)
   have h3 : zeta n * anB n m * (crB n l * anB n l) = crB n l * anB n l * (zeta n * anB n m) := by
     have e1 : zeta n * (crB n l * anB n l) = crB n l * anB n l * zeta n :=
-      commute_mul_of_anticomm₂ (zeta_cr n l) (zeta_an n l)
+      mul_comm_of_anticomm (zeta_cr n l) (zeta_an n l)
     have e2 : anB n m * (crB n l * anB n l) = crB n l * anB n l * anB n m :=
-      commute_mul_of_anticomm₂ (an_cr (polarizationBasis n) hlm) (an_an (polarizationBasis n) m l)
+      mul_comm_of_anticomm (an_cr (polarizationBasis n) hlm) (an_an (polarizationBasis n) m l)
     calc zeta n * anB n m * (crB n l * anB n l) = zeta n * (anB n m * (crB n l * anB n l)) := by
           noncomm_ring
       _ = zeta n * (crB n l * anB n l) * anB n m := by rw [e2]; noncomm_ring

@@ -53,10 +53,6 @@ theorem e6QTwoBstarConjAction_eq_one_iff {G : Type} [Group G] {Bs L : Subgroup G
       simpa using hb
     simpa [e6QTwoBstarConjAction, MonoidHom.mem_ker] using hmem
 
-theorem e6QTwoCenterMapMulAut {L' : Type} [Group L'] (a : MulAut L') :
-    (Subgroup.center L').map (a : L' →* L') = Subgroup.center L' := by
-  simp
-
 noncomputable def e6QTwoQuotCenterAutHom (L' : Type) [Group L'] :
     MulAut L' →* MulAut (L' ⧸ Subgroup.center L') where
   toFun a := QuotientGroup.congr (Subgroup.center L') (Subgroup.center L') a
@@ -146,17 +142,6 @@ theorem e6QTwoMemCenterMulInvOfConjEq {L' : Type} [Group L'] {x y : L'}
   calc g * (x * y⁻¹) = ((x * y⁻¹) * g * (x * y⁻¹)⁻¹) * (x * y⁻¹) := by rw [h2]
     _ = (x * y⁻¹) * g := by group
 
-theorem e6QTwoEqOneOfPowThreeOfPowTwo {L' : Type} [Group L'] {y : L'} {k : ℕ}
-    (h3 : y ^ 3 = 1) (h2 : y ^ 2 ^ k = 1) : y = 1 := by
-  have hdvd3 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hdvd2 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd3 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    rw [h] at hdvd2
-    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd2
-    norm_num at this
-
 private theorem e6QTwoExistsFixedLiftMemCenter {L' : Type} [Group L'] [Finite L']
     {A : Subgroup (MulAut L')} (hA3 : IsPGroup 3 A) (hZ2 : IsPGroup 2 (Subgroup.center L'))
     {H : Subgroup L'} (hH : ∀ a ∈ A, ∀ h ∈ H, a h ∈ H)
@@ -172,7 +157,7 @@ private theorem e6QTwoExistsFixedLiftMemCenter {L' : Type} [Group L'] [Finite L'
     refine ⟨hH a ha y hy.1, ?_⟩
     have hmem : a y ∈ (Subgroup.center L').map (a : L' →* L') :=
       Subgroup.mem_map_of_mem (a : L' →* L') hy.2
-    rwa [e6QTwoCenterMapMulAut] at hmem
+    rwa [map_center_eq_self] at hmem
   have hT3 : IsPGroup 3 (⊥ : Subgroup L') := fun g => ⟨0, Subsingleton.elim _ _⟩
   have hTA : ∀ a ∈ A, ∀ t ∈ (⊥ : Subgroup L'), a t = t := fun a _ t ht => by
     rw [Subgroup.mem_bot] at ht
@@ -234,11 +219,6 @@ theorem e6QTwoMulAutConjCongr {L' R : Type*} [Group L'] [Group R] (e : L' ≃* R
   obtain ⟨x, rfl⟩ := e.surjective r
   rw [MulAut.conj_apply, MulAut.congr_apply]
   simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem e6QTwoMulAutCongrApply {L' R : Type*} [Group L'] [Group R] (e : L' ≃* R)
-    (f : MulAut L') (x : L') : (MulAut.congr e) f (e x) = e (f x) := by
-  rw [MulAut.congr_apply]
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
 
 theorem e6QTwoLargeEvenInducesEqOfForallExists {R : Type} {L' : Type*} [Group L'] [Group R]
     {θ : L' ⧸ Subgroup.center L' ≃* R} {rel : L' → L' → Prop}

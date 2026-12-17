@@ -27,7 +27,7 @@ theorem setting_of_data {K : Type} [Group K] [Finite K] {z : K} (hz : orderOf z 
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simpa using hQn _ g.2 _ hn
   have hQ'ext : CFSG.IsExtraspecialPGroup 2 ↥(Q.subgroupOf M) :=
-    CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
+    PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.subgroupOfEquivOfLe hQz).symm
       ((CFSG.LargeExtraspecial.DWTim79.isExtraspecialPGroup_iff_isExtraspecial2 Q).mpr hext)
   have hcent : Subgroup.centralizer ((Q.subgroupOf M : Subgroup ↥M) : Set ↥M) ≤
@@ -81,7 +81,7 @@ theorem isExtraspecial2_subgroupOf {G : Type} [Group G] [Finite G] {Q G₀ : Sub
     (hQG : Q ≤ G₀) (h : IsExtraspecial2 Q) : IsExtraspecial2 (Q.subgroupOf G₀) := by
   have h1 : IsExtraspecialPGroup 2 ↥Q := (DWTim79.isExtraspecialPGroup_iff_isExtraspecial2 Q).mpr h
   have h2 : IsExtraspecialPGroup 2 ↥(Q.subgroupOf G₀) :=
-    isExtraspecialPGroup_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQG).symm h1
+    PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (Subgroup.subgroupOfEquivOfLe hQG).symm h1
   exact (DWTim79.isExtraspecialPGroup_iff_isExtraspecial2 (Q.subgroupOf G₀)).mp h2
 
 theorem no_normal_four_in_residual {G : Type} [Group G] [Finite G] (G₀ : Subgroup G)

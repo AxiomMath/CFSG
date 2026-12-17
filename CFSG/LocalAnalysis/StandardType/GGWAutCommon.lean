@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGWAutDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

@@ -7,6 +7,8 @@ import CFSG.RankThree.GroupTheory.SteinbergBYQD32Extraspecial
 import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
 import CFSG.Assembly.OrderReductions.ElementaryRepresentation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -354,7 +356,7 @@ theorem scalar_action_of_plane_action {G : Type} [Group G] [Finite G] {p q : ℕ
       rintro a ha _ ⟨w, hw, rfl⟩
       exact ⟨ψH ⟨a, ha⟩ w, hWH ⟨a, ha⟩ w hw, hψHapp ⟨a, ha⟩ w⟩
     have hYN : R ⊔ A₀ ≤ normalizer (Y : Set G) :=
-      sup_le (le_normalizer_of_conj_mem_forall hRY) (le_normalizer_of_conj_mem_forall hAY)
+      sup_le (le_normalizer_of_forall_conj hRY) (le_normalizer_of_forall_conj hAY)
     rcases hirr Y (hfr ▸ bot_le) hYD hYN with h | h
     · left
       rw [hfr] at h
@@ -627,7 +629,7 @@ theorem nonquasisimple_moving_theta_component_scalar_kernel_hyperplane_of
         (Or.inl ⟨hp7, rfl⟩) hA₀elem hA₀card hA₀R hRe (by rw [hRcard]; norm_num) hkerA₀ hirrR
         hRA₀D hDq hDexp hDcl hRD hrank
       have hbA₀ : ∀ y ∈ A₀, b * y = y * b := fun y hy =>
-        mul_comm_of_isMulCommutative hb.1 (hA₀A hy)
+        suzPlane_mul_comm_of_mem hb.1 (hA₀A hy)
       obtain ⟨k, hk⟩ := scalar_action_of_plane_action hp hq hq2 hDe hDcard hRe (by omega) hRD' hA₀D
         hA₀R hfaith hA₀card hkerA₀ hirrD (hbD b hb) (hbR b hb) hbA₀
       exact ⟨k, fun d hd => hone b k d (hk d hd)⟩

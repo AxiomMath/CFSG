@@ -4,6 +4,10 @@ public import CFSG.GroupTheory.GLnTwoSplitting.PointStabilizer
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigher
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -74,7 +78,7 @@ theorem exists_complement_data :
     exact h1
   have lam_ι : ∀ c : ZMod 2, lam (X.ι (c • e₀)) = c := by
     intro c
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul, X.ι_zero, lam_one]
     · rw [one_smul, lam_z]
   let W₀ : Subgroup G :=
@@ -88,7 +92,7 @@ theorem exists_complement_data :
   have hW₀ : ∀ {g}, g ∈ W₀ ↔ g ∈ W ∧ lam g = 0 := Iff.rfl
   refine ⟨W₀, fun g hg => hg.1, fun h => by rw [(hW₀.1 h).2] at lam_z; exact zero_ne_one lam_z,
     fun g hg => ?_, fun h hh => ?_⟩
-  · rcases zmod_two_eq_zero_or_one (lam g) with h0 | h1
+  · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (lam g) with h0 | h1
     · exact Or.inl ⟨hg, h0⟩
     · exact Or.inr ⟨mul_mem hg hz, by rw [lam_mul hg hz, h1, lam_z]; rfl⟩
   obtain ⟨π₀, -, hπ₀⟩ := exists_dual_eq_one_of_notMem (S := ⊥) (w := e₀)
@@ -103,7 +107,7 @@ theorem exists_complement_data :
         (canonicalGroup_le_centre y.toMul.2)
       map_smul' := fun c x => by
         rw [RingHom.id_apply]
-        rcases zmod_two_eq_zero_or_one c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · rw [zero_smul, zero_smul]
           ext w
           change π₀ (X.π 1 w + w) = 0
@@ -123,7 +127,7 @@ theorem exists_complement_data :
         abel
       map_smul' := fun c x => by
         rw [RingHom.id_apply]
-        rcases zmod_two_eq_zero_or_one c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · rw [zero_smul, zero_smul]
           change lam 1 + lam (h⁻¹ * 1 * h) = 0
           rw [mul_one, inv_mul_cancel, lam_one, add_zero]
@@ -280,7 +284,7 @@ theorem exists_complement_of_data [Finite G] {W₀ : Subgroup G}
   let D : Subgroup Y := commutator Y
   let η : D →* LinearFlag.projectiveSL m (ZMod 2) := θY.comp D.subtype
   have hP : Group.IsPerfect (LinearFlag.projectiveSL m (ZMod 2)) := by
-    have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2)
+    have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2)
       (n := m) (by omega)
     infer_instance
   have hηs : Function.Surjective η := by
@@ -325,7 +329,7 @@ theorem exists_complement_of_data [Finite G] {W₀ : Subgroup G}
     have e2 : y₂ = ((d₂ : Y)⁻¹ * y₂) * d₂ := by
       rw [← Subgroup.mem_center_iff.1 hk₂ d₂]
       group
-    rw [e1, e2, CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hk₁ hk₂]
+    rw [e1, e2, commutatorElement_mul_central' hk₁ hk₂]
     exact Subgroup.commutator_mem_commutator d₁.2 d₂.2
   have hηker := LinearCover.ker_eq_bot_of_projectiveSL (K := ZMod 2) (by rw [Nat.card_zmod])
     hm η hηs hηC hη2
@@ -343,7 +347,7 @@ theorem exists_complement_of_data [Finite G] {W₀ : Subgroup G}
     rintro g ⟨⟨v, rfl⟩, ⟨x, hx, hxg⟩⟩
     have hvspan : v ∈ (ZMod 2) ∙ e₀ :=
       mem_span_of_ι_mem_normalizer hz hcov (by rw [← hxg]; exact x.2.1)
-    obtain hv0 | hve := mem_span_singleton_iff_two.1 hvspan
+    obtain hv0 | hve := mem_span_singleton_iff.1 hvspan
     · rw [hv0, X.ι_zero]
       exact one_mem _
     · exfalso

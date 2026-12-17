@@ -5,6 +5,11 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmQ3LG2Sh
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmPair
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Core
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5G2D4
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -21,25 +26,6 @@ set_option linter.unusedSectionVars false
 
 namespace Q3L
 
-theorem card_outer_le_two_g23
-    {X : Type} [Group X]
-    (hm : LieModel X .G2 0 3 1) : Nat.card (Outer X) ≤ 2 := by
-  obtain ⟨⟨-, hf1, -⟩, hm'⟩ :=
-    Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide)
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hm'
-  have : CharP K ReeTag.G2.prime :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_three
-      hf1 hK
-  obtain ⟨-, -, ⟨Θ, -, hsurj, hker⟩, -⟩ := G2_three_exact_automorphism_normal_form hf1 K hK
-  have hinner : inner (CFSG.Blueprint.Chevalley.adjointGroup ReeTag.G2.tag K) = Θ.ker :=
-    hker.symm
-  let e₂ : Outer (CFSG.Blueprint.Chevalley.adjointGroup ReeTag.G2.tag K) ≃*
-      Multiplicative (ZMod (2 * 1)) :=
-    (QuotientGroup.quotientMulEquivOfEq hinner).trans
-      (QuotientGroup.quotientKerEquivOfSurjective Θ hsurj)
-  rw [Nat.card_congr (((equivalence e).trans e₂).toEquiv.trans Multiplicative.toAdd),
-    Nat.card_zmod]
-
 theorem mul_inv_mem_of_card_outer_le_two {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y}
     [N.Normal] (hC : Subgroup.centralizer (N : Set Y) = ⊥) (h2 : Nat.card (Outer N) ≤ 2)
     {y y' : Y} (hy : y ∉ N) (hy' : y' ∉ N) : y * y'⁻¹ ∈ N := by
@@ -50,7 +36,7 @@ theorem mul_inv_mem_of_card_outer_le_two {Y : Type} [Group Y] [Finite Y] {N : Su
   have h1' : outerHom N y' ≠ 1 := fun h => hy' ((outerHom_eq_one_iff hC).mp h)
   have hne' : outerHom N y ≠ outerHom N y' := fun heq => hne (by
     rw [map_mul, map_inv, heq, mul_inv_cancel])
-  have : Finite (MulAut N) := Nobq.finite_mulAut_of_finite N
+  have : Finite (MulAut N) := finite_mulAut_of_finite N
   have : Fintype (Outer N) := Fintype.ofFinite _
   have hcard : ({1, outerHom N y, outerHom N y'} : Finset (Outer N)).card = 3 := by
     rw [Finset.card_insert_of_notMem (by simp [h1.symm, h1'.symm]), Finset.card_pair hne']
@@ -68,7 +54,7 @@ theorem exists_u1_sylow (h : PerpHypS n Y R S t) {N : Subgroup Y} [N.Normal]
   obtain ⟨htN, s, hsK, hsN, hs4⟩ := exists_u1_of_outTwoCyclic h hC hO
   have hs2 : IsPGroup 2 (Subgroup.zpowers s) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hs4]; norm_num)
-  obtain ⟨y, hyK, hy⟩ := Asc77.exists_conj_of_isSylow2In h.core.datum.sylow_core hs2
+  obtain ⟨y, hyK, hy⟩ := Disconnected.AschTight.Sec7.exists_conj_le_of_isSylow2In h.core.datum.sylow_core hs2
     (Subgroup.zpowers_le.mpr hsK)
   have hs' : y⁻¹ * s * y ∈ (S : Subgroup R).map R.subtype :=
     mem_conjSub_iff.mp (hy (Subgroup.mem_zpowers s))
@@ -84,7 +70,7 @@ theorem core_le_of_sylow_le (h : PerpHypS n Y R S t) {N : Subgroup Y} [N.Normal]
   refine (Subgroup.closure_le N).mpr ?_
   rintro x ⟨hxR, hx2⟩
   have hxK : x ∈ tightCore R := Subgroup.subset_closure ⟨hxR, hx2⟩
-  obtain ⟨y, -, hy⟩ := Asc77.exists_conj_of_isSylow2In h.core.datum.sylow_core hx2
+  obtain ⟨y, -, hy⟩ := Disconnected.AschTight.Sec7.exists_conj_le_of_isSylow2In h.core.datum.sylow_core hx2
     (Subgroup.zpowers_le.mpr hxK)
   have h1 : y⁻¹ * x * y ∈ N := hS (mem_conjSub_iff.mp (hy (Subgroup.mem_zpowers x)))
   have := (inferInstance : N.Normal).conj_mem _ h1 y
@@ -124,7 +110,7 @@ theorem false_of_cross (h : PerpHypS n Y R S t) {N : Subgroup Y} [N.Normal]
   · apply hgN
     rw [eq_top_of_core_le h (core_le_of_sylow_le h hS0)]
     exact Subgroup.mem_top g
-  obtain ⟨w, hwS, hwN⟩ := IsConcreteLE.not_le_iff_exists.mp hS0
+  obtain ⟨w, hwS, hwN⟩ := not_le_iff_exists_mem_notMem.mp hS0
   obtain ⟨e⟩ := h.core.q8
   let e₀ : ↥((S : Subgroup R).map R.subtype) ≃* QuaternionGroup 2 :=
     ((S : Subgroup R).equivMapOfInjective R.subtype R.subtype_injective).symm.trans e
@@ -148,12 +134,12 @@ end Q3L
 theorem leaf_g23 {n : ℕ} : TwinLeafS n fun F _ => LieModel F .G2 0 3 1 :=
   TwinLeafS.of_no fun Y _ _ R S t h _ hm => by
     have := h.core.simple
-    have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+    have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
     have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-      Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+      centralizer_genFittingFStar_eq_bot h.core.nonab
     obtain ⟨htN, s, hsS, hsN, hs4⟩ := Q3L.exists_u1_sylow h hC
       (outTwoCyclic_G2 (by decide)
-        (Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide)))
+        (LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide)))
     have hsK : s ∈ tightCore R := h.core.datum.sylow_core.1 hsS
     have hOut : ∀ y y' : Y, y ∉ genFittingFStar Y → y' ∉ genFittingFStar Y →
         y * y'⁻¹ ∈ genFittingFStar Y := fun y y' hy hy' =>
@@ -163,7 +149,7 @@ theorem leaf_g23 {n : ℕ} : TwinLeafS n fun F _ => LieModel F .G2 0 3 1 :=
     obtain ⟨F, _, _, Sh, hcard, hz⟩ :=
       GH74.GLS.IVK.GHInv.exists_shape_G2 Nat.prime_three (by decide) hm _ ht
     have hF : Nat.card F = 3 := by rw [hcard, pow_one]
-    have h3 : (3 : F) = 0 := LieType.HighestRoot.three_eq_zero hF
+    have h3 : (3 : F) = 0 := three_eq_zero_of_card hF
     have h2 : (2 : F) ≠ 0 := two_ne_zero_of_three h3
     have hzt : ((Sh.z : genFittingFStar Y) : Y) = t := by rw [hz]
     set P := Q3Sh.toCentShape htN Sh hzt h3 h2 with hP
@@ -187,7 +173,7 @@ theorem leaf_g23 {n : ℕ} : TwinLeafS n fun F _ => LieModel F .G2 0 3 1 :=
         Subgroup.mul_mem _ (Subgroup.mul_mem _ hgc hsC) (Subgroup.inv_mem _ hgc)⟩
     have hss : s * s = t := by
       have hz0 := uniqueInv_core h
-      obtain ⟨h4, h2'⟩ := Q3L.pow_four_of_orderOf hs4
+      obtain ⟨h4, h2'⟩ := pow_four_of_orderOf hs4
       refine (hz0.unique _ (mul_mem hsK hsK) ?_).resolve_left ?_
       · have e4 : (s * s) * (s * s) = s ^ 4 := by
           simp only [pow_succ, pow_zero, one_mul, mul_assoc]

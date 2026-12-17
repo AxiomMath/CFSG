@@ -45,8 +45,6 @@ theorem gT_bind : titsDData.gT.size = 2 ∧ ∀ k < 2, titsDData.gT[k]! = unpack
   · exact titsDArr_eq (by decide)
   · exact titsDArr_eq (by decide)
 
-theorem szOK1755 : szOK 1755 11 = true := by quickRfl
-
 theorem wT_eq {w : List Int} (hl : lettersK 2 w = true) :
     wT titsDData w = unpack 1755 11 (wTP w) := by
   have h : wordEqK 1755 11 (mask 11) (pidn 1755 11) Dk DIk 2 w (wTP w) = true := by

@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.InvariantSubgroup
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Model
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Basic
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.Defs
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem isTI_bar_Z0_mbar [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} 
         conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q Z0) := by
       rw [hyx]; exact x.2.2
     have hyconj : (y : G) ∈ conjSubgroup (m : G) Z0 :=
-      (mk_mem_conj_bar_iff_sec4 hQZ0 m y).mp hxc
+      (mk_mem_conj_bar_iff hQZ0 m y).mp hxc
     have huZ0 : (m : G)⁻¹ * (y : G) * (m : G) ∈ Z0 := by
       simpa [mem_conjSubgroup] using hyconj
     have huQ : (m : G)⁻¹ * (y : G) * (m : G) ∉ Q := by
@@ -65,10 +66,10 @@ theorem isTI_bar_Z0_mbar [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} 
         group
       rw [e]
       exact hyZ0
-    have hmconjG : conjSubgroup (m : G) Z0 = Z0 := conjSubgroup_eq_self_iff.mpr hmN
+    have hmconjG : conjSubgroup (m : G) Z0 = Z0 := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmN
     have hsub : conjSubgroup (⟨m, m.2⟩ : ↥M) (Z0.subgroupOf M) = Z0.subgroupOf M := by
       apply Subgroup.map_injective M.subtype_injective
-      rw [← CFSG.GroupTheory.map_conjSubgroup, Subgroup.map_subgroupOf_eq_of_le
+      rw [← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75, Subgroup.map_subgroupOf_eq_of_le
         ((IsCentrePre.le hZ0).trans (hc.Rt_le_M t))]
       simpa using hmconjG
     have hmbar : conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q Z0) =
@@ -76,7 +77,7 @@ theorem isTI_bar_Z0_mbar [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} 
       change conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) ⟨m, m.2⟩)
         ((Z0.subgroupOf M).map (QuotientGroup.mk' (Q.subgroupOf M))) =
         (Z0.subgroupOf M).map (QuotientGroup.mk' (Q.subgroupOf M))
-      rw [CFSG.GroupTheory.map_conjSubgroup, hsub]
+      rw [LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75, hsub]
     rw [hmbar, inf_idem]
 
 omit [Finite G] in

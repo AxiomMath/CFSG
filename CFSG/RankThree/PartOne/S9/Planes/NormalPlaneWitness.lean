@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.S9.Planes.CommutingPath
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -38,14 +39,14 @@ theorem productRankNormalPlaneWitness :
     pgOddNoncyclicSecondCenterNormalPlane G p hp hp2 U (hP.to_le hUP) hUnc
   obtain ⟨A₀, hA₀Q, hA₀, hA₀c⟩ := (Planes.le_pRank_iff hp _ 3).1 hQ3
   refine ⟨E, hEU, hE, hEc, hEn, fun g hg => ?_⟩
-  have hEgU : conjugate E g ≤ U := Planes.conjugate_le_of_mem_normalizer hEU hg
+  have hEgU : conjugate E g ≤ U := PartTwo.Sec13.conjugate_le_of_le hEU hg
   have hEg : IsElementaryAbelian p (conjugate E g) := Planes.isElementaryAbelian_conjugate hp hE g
-  have hEgc : Nat.card (conjugate E g) = p ^ 2 := by rw [Planes.card_conjugate, hEc]
+  have hEgc : Nat.card (conjugate E g) = p ^ 2 := by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hEc]
   have hUn : U ≤ normalizer (conjugate E g : Set G) := by
     intro u hu
     rw [mem_normalizer_iff]
     intro x
-    rw [Planes.mem_conjugate_iff, Planes.mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have hu' : g * u * g⁻¹ ∈ U := (mem_normalizer_iff.1 hg u).1 hu
     rw [mem_normalizer_iff.1 (hEn hu') (g * x * g⁻¹)]
     have : g * u * g⁻¹ * (g * x * g⁻¹) * (g * u * g⁻¹)⁻¹ = g * (u * x * u⁻¹) * g⁻¹ := by group
@@ -68,8 +69,8 @@ theorem productRankNormalPlaneWitness :
     le_sup_right
   have hKC : K ≤ (U ⊔ (P ⊓ centralizer (U : Set G))) ⊓ centralizer (conjugate E g : Set G) :=
     hKW.trans hWle
-  refine ⟨hEgU, hQn, ?_, K, Planes.isElementaryAbelian_of_le hKW hWe, hKc, hEK, hKC⟩
+  refine ⟨hEgU, hQn, ?_, K, Quasithin.BlueprintB2.isElementaryAbelian_of_le hKW hWe, hKc, hEK, hKC⟩
   exact (Planes.le_pRank_iff hp _ 3).2 ⟨K, hKC.trans (inf_le_inf_right _ hQP),
-    Planes.isElementaryAbelian_of_le hKW hWe, hKc⟩
+    Quasithin.BlueprintB2.isElementaryAbelian_of_le hKW hWe, hKc⟩
 
 end CFSG.RankThree.PartOne

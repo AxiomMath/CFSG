@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5Rank2
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,27 +103,11 @@ theorem comm_of_frattini_zpowers_ch615 {P : Type*} [Group P] [Finite P] {w : P}
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   rw [← zpow_add, ← zpow_add, add_comm]
 
-theorem commutatorElement_central_mul_left_ch615 {P : Type*} [Group P] {f u v : P}
-    (hf : ∀ k : P, f * k = k * f) : ⁅f * u, v⁆ = ⁅u, v⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc f * u * v * (f * u)⁻¹ * v⁻¹ = f * (u * v * u⁻¹) * f⁻¹ * v⁻¹ := by group
-    _ = u * v * u⁻¹ * v⁻¹ := by rw [hf (u * v * u⁻¹), mul_inv_cancel_right]
-
 theorem commutatorElement_mul_central_right_ch615 {P : Type*} [Group P] {f u v : P}
     (hf : ∀ k : P, f * k = k * f) : ⁅u, v * f⁆ = ⁅u, v⁆ := by
   rw [commutatorElement_def, commutatorElement_def]
   calc u * (v * f) * u⁻¹ * (v * f)⁻¹ = u * v * (f * u⁻¹) * f⁻¹ * v⁻¹ := by group
     _ = u * v * u⁻¹ * v⁻¹ := by rw [hf u⁻¹]; group
-
-theorem commutatorElement_inv_left_ch615 {P : Type*} [Group P] {x y : P}
-    (hz : ∀ k : P, ⁅x, y⁆ * k = k * ⁅x, y⁆) : ⁅x⁻¹, y⁆ = ⁅x, y⁆⁻¹ := by
-  have e : ⁅x⁻¹, y⁆ = x⁻¹ * ⁅x, y⁆⁻¹ * x := by
-    rw [commutatorElement_def, commutatorElement_def]; group
-  have hz' : ⁅x, y⁆⁻¹ * x = x * ⁅x, y⁆⁻¹ := by
-    have := hz x⁻¹
-    have h2 : (⁅x, y⁆ * x⁻¹)⁻¹ = (x⁻¹ * ⁅x, y⁆)⁻¹ := by rw [this]
-    simpa [mul_inv_rev] using h2.symm
-  rw [e, mul_assoc, hz', ← mul_assoc, inv_mul_cancel, one_mul]
 
 theorem index_frattini_eq_nine_ch615 {P : Type} [Group P] [Finite P] (hP : IsPGroup 3 P)
     {x y : P} (hcl : Subgroup.closure {x, y} = ⊤) (hnc : ∃ g h : P, g * h ≠ h * g) :
@@ -343,7 +329,7 @@ theorem le_commutator_of_rankTwo_ch615 (hR : RankTwoThreeClassTwo) {Q : Type} [G
     rw [hz, map_commutatorElement, ex, ey,
       commutatorElement_central_mul_left_ch615 (hFc _ h1),
       commutatorElement_mul_central_right_ch615 (hFc _ h2),
-      commutatorElement_inv_left_ch615 hzc]
+      commutatorElement_inv_left_of_central hzc]
   have hazQ : a * (z : Q) * a⁻¹ = (z : Q)⁻¹ := by
     rw [← hσ, hσz]
     rfl

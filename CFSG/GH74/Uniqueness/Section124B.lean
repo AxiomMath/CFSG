@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.Uniqueness.Section124A
 public import CFSG.GH74.Uniqueness.Bender.FixedLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -63,19 +70,6 @@ end ConjAut
 
 section Arith
 
-omit [Finite X] in
-theorem A2.factorization_two_pow_mul {k o : ℕ} (ho : Odd o) : (2 ^ k * o).factorization 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero k two_ne_zero) ho.pos.ne', Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun hd => (Nat.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr hd))]
-  simp
-
-omit [Finite X] in
-theorem A2.odd_sq_two_pow_sub_one {k : ℕ} (hk : k ≠ 0) : Odd ((2 ^ k) ^ 2 - 1) := by
-  rw [← pow_mul]
-  exact A2.odd_two_pow_sub_one (by omega)
-
 end Arith
 
 section Lemma124b
@@ -85,7 +79,7 @@ theorem A2.commute_of_inner {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) {u : X
     (hinn : ∃ g : ↥c.L, ∀ x : ↥c.L, A2.conjAut c.L hN x = g * x * g⁻¹) :
     ∀ y ∈ c.L, y * u = u * y := by
   obtain ⟨g, hg⟩ := hinn
-  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu2
+  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right huu
   have hg' : ∀ y ∈ c.L, u * y * u⁻¹ = (g : X) * y * (g : X)⁻¹ := by
     intro y hy
@@ -122,11 +116,11 @@ theorem A2.commute_of_inner {c : Ctx12 Z M} {n i : ℕ} (h : LData c n i) {u : X
   rw [h.center_eq_bot, mem_bot] at hgc
   have hodd : Odd (Nat.card ↥(c.D ⊓ c.L)) := by
     rw [h.k_card]
-    exact A2.odd_two_pow_sub_one (by have := h.hn; omega)
+    exact odd_two_pow_sub_one' (by have := h.hn; omega)
   have hgg : (g : X) * g = 1 := by
     have h1 := congrArg Subtype.val hgc
     exact h1
-  have hg1 : (g : X) = 1 := eq_one_of_mem_of_sq_eq_one hodd (mem_inf.mpr ⟨hgD, g.2⟩) hgg
+  have hg1 : (g : X) = 1 := eq_one_of_mul_self_of_odd hodd (mem_inf.mpr ⟨hgD, g.2⟩) hgg
   intro y hy
   have e : u * y * u⁻¹ = y := by
     rw [hg' y hy, hg1, inv_one, one_mul, mul_one]
@@ -194,7 +188,7 @@ theorem A2.lemma124b
   have hZ := S.invariant
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have huM : u ∈ M := (mem_inf.mp hu).1
-  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu2
+  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
   have hN : u ∈ normalizer (c.L : Set X) :=
     IsProductDisconnected.le_normalizer_lSubgroup hZ S.prodDisc c.ht c.htM c.hz c.hzM hu
   have hα := A2.conjAut_mul_self c.L hN huu
@@ -215,7 +209,7 @@ theorem A2.lemma124b
     omega
   have hcardH : Nat.card ↥(c.L ⊓ centralizer ({u} : Set X)) = 2 ^ k * ((2 ^ k) ^ 2 - 1) := by
     rw [Nat.card_congr ψ.toEquiv]
-    exact CFSG.Walter.psl2_even_card hk0
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hk0
   have h4 := A2.four_le_qU S h huM hu2
   have hAH : centralizer ({u} : Set X) ⊓ zHull Z M ≤ c.L ⊓ centralizer ({u} : Set X) :=
     fun x hx => mem_inf.mpr ⟨h.m_le (mem_inf.mp hx).2, (mem_inf.mp hx).1⟩
@@ -235,7 +229,7 @@ theorem A2.lemma124b
   have hqk : qU Z M u = 2 ^ k := by
     change Nat.card ↥(centralizer ({u} : Set X) ⊓ zHull Z M) = 2 ^ k
     rw [← hPA, card_map_of_injective (c.L ⊓ centralizer ({u} : Set X)).subtype_injective,
-      P.card_eq_multiplicity, hcardH, A2.factorization_two_pow_mul (A2.odd_sq_two_pow_sub_one hk0)]
+      P.card_eq_multiplicity, hcardH, factorization_two_pow_mul_odd (odd_sq_sub_one hk0)]
   have hk2 : 2 ≤ k := by
     by_contra hlt
     have hk1 : k = 1 := by omega

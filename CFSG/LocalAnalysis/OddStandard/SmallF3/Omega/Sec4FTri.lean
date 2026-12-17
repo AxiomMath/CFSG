@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L45
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +47,7 @@ theorem sec4_lemmaZ (h43 : Asc82Lemma43) {t : G} {L S : Subgroup G} {z : G} [Fin
     sec4_t_mem_centralizer (hctx.conjugate h).toSec3Setting
   have hyy : (h⁻¹ * t * h) * (h⁻¹ * t * h) = 1 := by
     have h1 : orderOf (h⁻¹ * t * h) = 2 := by
-      rw [orderOf_conjugate_eq, hctx.involution]
+      rw [GF2Type.CenterFour.orderOf_conj_eq', hctx.involution]
     have h2 := pow_orderOf_eq_one (h⁻¹ * t * h)
     rwa [h1, pow_two] at h2
   have hmem : (h⁻¹ * k)⁻¹ * (h⁻¹ * z * h) * (h⁻¹ * k) ∈

@@ -186,11 +186,11 @@ private theorem XbarCore.conj_eq_or_eq (hc : Ctx M Q Z B) (hn : 3 ≤ n) (S : Xb
     exact mem_conjSubgroup.mpr (hVQ (mem_conjSubgroup.mp hx))
   have hWN : XbarPre M Q Z B ≤ Subgroup.normalizer (conjSubgroup u V : Set G) := by
     intro g hg
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     have hg' : u⁻¹ * g * u ∈ XbarPre M Q Z B := by
       rw [← XbarPre_normal hc (M.inv_mem hu), mem_conjSubgroup]
       simpa [mul_assoc] using hg
-    have h1 : conjSubgroup (u⁻¹ * g * u) V = V := conjSubgroup_eq_self_iff.mpr (hVN hg')
+    have h1 : conjSubgroup (u⁻¹ * g * u) V = V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hVN hg')
     calc conjSubgroup g (conjSubgroup u V) =
         conjSubgroup u (conjSubgroup (u⁻¹ * g * u) V) := by
           rw [← conjSubgroup_mul, ← conjSubgroup_mul]

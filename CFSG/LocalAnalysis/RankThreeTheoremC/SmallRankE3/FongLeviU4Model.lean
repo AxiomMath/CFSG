@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.U4ParYAmalgam
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630NineB
 public import CFSG.GroupTheory.PGroup.RankTwoCommute
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,12 +18,6 @@ open CFSG.Quasithin.H13.U4Par
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty (S622IsSimpleSection)
 
 variable {m : ℕ} {K : Type} [Field K]
-
-theorem rho2_eq_one_of_mem_radQ2 (h : UnitaryFieldData 2 m K) {g : hypSU h 2 0}
-    (hg : g ∈ radQ2 h) : rho2 h g = 1 := by
-  obtain ⟨a1, a2, a3, a4, -⟩ := hg
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rho2, a1, a2, a3, a4]
 
 noncomputable def detRho2 (h : UnitaryFieldData 2 m K) : ↥(parP2 h) →* Kˣ where
   toFun g := ⟨(rho2 h (g : hypSU h 2 0)).det, (rho2 h ((g : hypSU h 2 0)⁻¹)).det, by
@@ -116,11 +112,6 @@ theorem card_parP (h : UnitaryFieldData 2 m K) :
     ring
   rw [hprod] at hS
   exact lv_u4_card_core (2 ^ m) _ _ _ hq hPI (lv_u4_index_parP h) hS
-
-theorem lv_prod_ix (g : Ix → K) : ∏ a, g a = g ie1 * g ie2 * g if1 * g if2 := by
-  simp only [Fintype.prod_sum_type, Fin.prod_univ_two, Finset.univ_eq_empty, Finset.prod_empty,
-    one_mul, ie1, ie2, if1, if2]
-  ring
 
 theorem lv_diag_gram (h : UnitaryFieldData 2 m K) (d : Ix → K)
     (hpart : ∀ i, h.bar (d i) * d (hypPartner i) = 1) :
@@ -260,19 +251,9 @@ theorem hypSU_two_le_pRank_of_dvd_sub (h : UnitaryFieldData 2 m K) {p : ℕ} [Fa
   exact CFSG.GroupTheory.two_le_pRank_of_commute (H := ⊤) (Subgroup.mem_top x)
     (Subgroup.mem_top y) (orderOf_eq_prime hxpow hx1) (orderOf_eq_prime hypow hy1) hcomm hyz
 
-theorem lv_sq_sub_one (x : ℕ) : x ^ 2 - 1 = (x + 1) * (x - 1) := by
-  rw [← sq_tsub_sq x 1, one_pow]
-
 theorem lv_dvd_sq_sub_one {p m : ℕ} (hdvd : p ∣ 2 ^ m + 1) : p ∣ (2 ^ m) ^ 2 - 1 := by
   rw [lv_sq_sub_one]
   exact Dvd.dvd.mul_right hdvd _
-
-theorem lv_coe_torElt_pow (h : UnitaryFieldData 2 m K) {α : K} (hα : h.bar α * α = 1) (n : ℕ) :
-    (((torElt h hα ^ n : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) = torMat (α ^ n) := by
-  induction n with
-  | zero => simp [torMat_one]
-  | succ n ih =>
-    rw [pow_succ (torElt h hα), coe_mul_hypSU, ih, coe_torElt, torMat_mul, pow_succ α n]
 
 theorem lv_levMat_comm_torMat (B : Matrix (Fin 2) (Fin 2) K) (α : K) :
     levMat B * torMat α = torMat α * levMat B := by
@@ -280,12 +261,6 @@ theorem lv_levMat_comm_torMat (B : Matrix (Fin 2) (Fin 2) K) (α : K) :
   rw [Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [levMat_apply, torMat, torDiag] <;> ring
-
-theorem lv_levHom_ie1 (h : UnitaryFieldData 2 m K)
-    (B : Matrix.SpecialLinearGroup (Fin 2) h.fixedField) :
-    (((levHom h B : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) ie1 ie1 = 1 := by
-  rw [coe_levHom, levMat_apply]
-  simp
 
 theorem lv_torElt_ie1 (h : UnitaryFieldData 2 m K) {α : K} (hα : h.bar α * α = 1) :
     (((torElt h hα : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) ie1 ie1 = α := by
@@ -341,7 +316,7 @@ theorem hypSU_two_le_pRank_of_dvd_add (h : UnitaryFieldData 2 m K) {p : ℕ} [Fa
   have hu : orderOf (levHom h A) = p := (orderOf_injective (levHom h) hlinj A).trans hA
   have htp : torElt h hαbar ^ p = 1 := by
     apply CFSG.Quasithin.H13.U4Par.hypSU_ext h
-    rw [lv_coe_torElt_pow h hαbar, hαp, torMat_one, Subgroup.coe_one, Units.val_one]
+    rw [Quasithin.H13.U4Par.coe_torElt_pow h hαbar, hαp, torMat_one, Subgroup.coe_one, Units.val_one]
   have htne : torElt h hαbar ≠ 1 := by
     intro ht
     apply hα1
@@ -418,7 +393,7 @@ theorem hypSU_parP2_levi (h : UnitaryFieldData 2 m K) (hm : 2 ≤ m) {p : ℕ} (
   have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
     isSimpleGroup_sl2_of_charTwo (F := K) (four_le_card h)
   have hnc : ¬ ∀ a b : Matrix.SpecialLinearGroup (Fin 2) K, a * b = b * a := fun hc => by
-    obtain ⟨A, B, hAB⟩ := exists_sl2_ne_comm (F := K)
+    obtain ⟨A, B, hAB⟩ := sl2_noncomm (K := K)
     exact hAB (hc A B)
   have hsec : S622IsSimpleSection Y (leviW (parP2 h)) :=
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630.isSimpleSection_of_surjective hnc φ hφs

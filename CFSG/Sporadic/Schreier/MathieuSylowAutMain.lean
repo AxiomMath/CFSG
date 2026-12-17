@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Schreier.MathieuSylowAutSpec
 public import CFSG.Sporadic.Mathieu.Simple
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -69,10 +71,6 @@ theorem sylow_pointwise_inner_of_one {G : Type*} [Group G] [Finite G] {p : ℕ} 
     group
 
 variable {n : ℕ}
-
-theorem tblEq_of_rep {S T : Table} {g : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T g) :
-    tblEq n S T = true :=
-  tblEq_iff.2 fun i hi => (hS i hi).trans (hT i hi).symm
 
 theorem exists_entry_of_any {elts : Array Table} {f : Table → Bool}
     (h : elts.any f = true) : ∃ k < elts.size, f elts[k]! = true := by
@@ -237,11 +235,11 @@ theorem sylow_core_of_cover (hn : n < 2 ^ 32) (G : Subgroup (Equiv.Perm (Fin n))
   have hzb : Rep n (conjT n z0T (invT n z0T) (toTable b)) (g0 * b * g0⁻¹) :=
     rep_conjT hz0rep hz0inv hrb
   have hgenG : Subgroup.closure ({a', b'} : Set G) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top hgen haG hbG
+    closure_pair_top hgen haG hbG
   have hcase : y = b ∨ y = g0 * b * g0⁻¹ := by
     rcases hfin with h | h
-    · exact Or.inl (rep_unique hYy (rep_of_tblEq hrb h))
-    · exact Or.inr (rep_unique hYy (rep_of_tblEq hzb h))
+    · exact Or.inl (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hYy (rep_of_tblEq hrb h))
+    · exact Or.inr (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hYy (rep_of_tblEq hzb h))
   have hg0G : g0 ∈ G := hPgG hz0Pg
   have hag0 : g0 * a = a * g0 := hz0c a haPg
   rcases hcase with hyb | hyb
@@ -285,7 +283,7 @@ theorem sylow_core_of_checks (hn : n < 2 ^ 32) (G : Subgroup (Equiv.Perm (Fin n)
   have hyQ : y ∈ ((enumeration Q).filter fun h => decide (orderOf h = mb)).reverse := by
     rw [List.mem_reverse, List.mem_filter, mem_enumeration_iff Q hQ, hQG, decide_eq_true_eq]
     exact ⟨hyG, hyo⟩
-  exact exists_mem_of_forall₂_left (forall₂_orderTables hn Q hmb) y hyQ
+  exact forall₂_mem_right (forall₂_orderTables hn Q hmb) y hyQ
 
 theorem sylow_pointwise_inner_of_checks (hn : n < 2 ^ 32) (G : Subgroup (Equiv.Perm (Fin n)))
     {a b : Equiv.Perm (Fin n)} (hgen : G = Subgroup.closure {a, b}) (Q : RawSchreierDatum n)

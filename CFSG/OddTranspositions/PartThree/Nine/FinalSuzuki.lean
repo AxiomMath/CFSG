@@ -7,7 +7,6 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
@@ -30,11 +29,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
@@ -51,6 +47,14 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -60,18 +64,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72 CFSG.Be
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
-
-theorem exists_mem_inf_of_mem_sylow_map {hC : HypothesisC D} {T : Sylow 2 (Halpha D hC.alpha)}
-    (h3 : Conclusion9_3 D hC) {t : G}
-    (htT : t ∈ (T : Subgroup (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype) :
-    ∃ r ∈ (T : Subgroup (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype ⊓
-      CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha), t = r ∨ t = hC.d * r := by
-  have hu2 : hC.d * hC.d = 1 := hC.setup.oddT.mul_self_eq_one hC.hd
-  have huT := d_mem_sylow_map hC h3 T
-  rcases mem_or_mul_mem_of_conclusion9_3 hC h3 (Subgroup.map_subtype_le _ htT) with htL | htL
-  · exact ⟨t, ⟨htT, htL⟩, Or.inl rfl⟩
-  · refine ⟨hC.d * t, ⟨Subgroup.mul_mem _ huT htT, htL⟩, Or.inr ?_⟩
-    rw [← mul_assoc, hu2, one_mul]
 
 omit [Finite G] in
 theorem commute_d_of_mem_sylow_map {hC : HypothesisC D} {T : Sylow 2 (Halpha D hC.alpha)} {t : G}
@@ -162,7 +154,7 @@ theorem mem_of_mem_sylowCenter (hH : Th91Hyp D hC) (h3 : Conclusion9_3 D hC)
     (x : G) ∈ U := by
   obtain ⟨eL⟩ := nonempty_pResidualOf_mulEquiv h3 hU h5.1
   have hLB : IsBenderGroup (CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha)) :=
-    isBenderGroup_of_mulEquiv eL hH.bender
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv eL hH.bender
   obtain ⟨hxR, hxc⟩ :=
     CFSG.ComponentClassification.AschbacherToolkit.Bender.mem_sylowCenter.mp hx
   have hx2 : x * x = 1 :=

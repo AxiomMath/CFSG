@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42Seven
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42CartanB
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 

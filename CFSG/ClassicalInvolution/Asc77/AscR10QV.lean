@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10Tw
 public import CFSG.ClassicalInvolution.Asc77.AscR10G2Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem hypOmegaModU_restrict {t : MemberType} (hΩ : HypOmegaModU t Ω) (Y : Su
     have hKJ : K ≠ J := fun h => hne (by rw [h])
     obtain ⟨h1, h2⟩ := hΩ.omega4 K hK J hJ hKJ
     have hcard : Nat.card ↥(K.subgroupOf Y ⊓ J.subgroupOf Y) = Nat.card ↥(K ⊓ J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKY)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩
@@ -61,25 +63,6 @@ theorem hypOmegaModU_restrict {t : MemberType} (hΩ : HypOmegaModU t Ω) (Y : Su
     have hv2' : IsPGroup 2 (Subgroup.zpowers (v : G)) := isPGroup_zpowers_coe_iff.mpr hv2
     have hn := hΩ.omega5 K hK J hJ hKJ (z' : G) hzK (v : G) hvJ hnc' hv2' (congrArg Subtype.val hvz)
     exact (mem_normalizer_subgroupOf_iff hKY).mp hn
-
-theorem omegaStarNbr_subgroupOf_gen (hΩ : HypOmegaGen Ω) {Y K J : Subgroup G} (hKY : K ≤ Y)
-    (hJY : J ≤ Y) (h : J ∈ omegaStarNbr Ω K) :
-    J.subgroupOf Y ∈ omegaStarNbr (restrictFamily Ω Y) (K.subgroupOf Y) := by
-  obtain ⟨hJ, hne, U, hU, hUJ, hUN⟩ := h
-  obtain ⟨R, hR, hUR, hcyc, hidx⟩ := id hU
-  obtain ⟨J₁, hJ₁, hRJ₁⟩ := exists_isSylow2In_of_mem_RSet hR
-  have hJ₁J : J₁ = J := Sec6Gen.eq_of_mem_USet hΩ hU hJ₁ hJ (hUR.trans hRJ₁.1) hUJ
-  subst hJ₁J
-  have hUY : U ≤ Y := hUJ.trans hJY
-  have hRY : R ≤ Y := hRJ₁.1.trans hJY
-  refine ⟨subgroupOf_mem_restrictFamily hJ₁ hJY, subgroupOf_ne_of_ne hKY hJY hne, U.subgroupOf Y,
-    ⟨R.subgroupOf Y, mem_RSet_restrict hJ₁ hJY hRJ₁, Subgroup.subgroupOf_mono Y hUR, ?_, ?_⟩,
-    Subgroup.subgroupOf_mono Y hUJ, fun x hx => ?_⟩
-  · exact (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hUY)).mpr hcyc
-  · rw [← Subgroup.relIndex_map_map_of_injective _ _ Y.subtype_injective,
-      Subgroup.map_subgroupOf_eq_of_le hUY, Subgroup.map_subgroupOf_eq_of_le hRY]
-    exact hidx
-  · exact (mem_normalizer_subgroupOf_iff hKY).mp (hUN (Subgroup.mem_subgroupOf.mp hx))
 
 theorem aViol_subgroupOf (hΩ : HypOmegaGen Ω) {L K J : Subgroup G} {zK zJ : G} (hKL : K ≤ L)
     (hJL : J ≤ L) (hv : AViol Ω K J zK zJ) :

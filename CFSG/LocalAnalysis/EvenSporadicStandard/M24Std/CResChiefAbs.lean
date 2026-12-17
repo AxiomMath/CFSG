@@ -120,7 +120,7 @@ theorem chief_elemAb [Finite U] (hFT : OddSolv) {B N : Subgroup U} [B.Normal] [N
     Odd.of_dvd_nat hodd (Subgroup.card_map_dvd N (QuotientGroup.mk' B))
   have hsolv : Group.IsSolvable (chiefW B N) := hFT _ hWodd
   have hnt : Nontrivial (chiefW B N) := by
-    obtain ⟨n, hnN, hnB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBN hne)
+    obtain ⟨n, hnN, hnB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hBN hne)
     refine ⟨⟨⟨QuotientGroup.mk' B n, n, hnN, rfl⟩, 1, ?_⟩⟩
     intro h
     have h' : QuotientGroup.mk' B n = 1 := congrArg Subtype.val h

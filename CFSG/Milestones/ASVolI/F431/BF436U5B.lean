@@ -394,9 +394,6 @@ theorem burnsideF4m_u5_sp_stab_t2 (a b : HypIndex 2 1) (hb : b = ιe₁ ∨ b = 
   map_zero' := by decide
   map_add' := by decide
 
-theorem burnsideF4m_f4_sq_one : ∀ d : CFSG.Fischer.F4, d * d = 1 → d = 1 := by
-  decide
-
 theorem burnsideF4m_f4_cube_one : ∀ d : CFSG.Fischer.F4, d ^ 2 = d → d * d * d = 1 → d = 1 := by
   decide
 
@@ -409,10 +406,10 @@ theorem burnsideF4m_u5_sp_det :
   refine ⟨?_, ?_, ?_⟩
   · have := congrArg Matrix.det hv
     rw [Matrix.det_mul, Matrix.det_one] at this
-    exact burnsideF4m_f4_sq_one _ this
+    exact LocalAnalysis.EvenBN.UnitaryFiveTwo.L44Sylow.F4_mul_self_eq_one_imp _ this
   · have := congrArg Matrix.det hx
     rw [Matrix.det_mul, Matrix.det_one] at this
-    exact burnsideF4m_f4_sq_one _ this
+    exact LocalAnalysis.EvenBN.UnitaryFiveTwo.L44Sylow.F4_mul_self_eq_one_imp _ this
   · have h3 := congrArg Matrix.det ht
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_one] at h3
     have h2 : (burnsideF4m_u5X burnsideF4m_u5t).det ^ 2 = (burnsideF4m_u5X burnsideF4m_u5t).det := by

@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBExcBasic
 import CFSG.LocalAnalysis.StandardType.MarkingClassical
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -100,7 +101,7 @@ private theorem pow_four_le_card_gamma_J_of_torusLift {G : Type} [Group G] [Fini
   have hp : Nat.Prime 3 := Nat.prime_three
   have hJperf : commutator ↥J = ⊤ := hcfg.2.2.1.2.2.2.2.2.1.2.2.1
   set E : Subgroup G := Bs ⊓ Subgroup.centralizer (J : Set G) with hEdef
-  have hEel : IsElemAbelian 3 E := TableB.isElemAbelian_mono hcfg.2.1.2.1 inf_le_left
+  have hEel : IsElemAbelian 3 E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hcfg.2.1.2.1 inf_le_left
   have hEC : E ≤ Subgroup.centralizer (J : Set G) := inf_le_right
   have hlift := CFSG.LocalAnalysis.GLTheoremA.S265.SF.pow_mul_card_le_of_torusLift
     (Ω := G) (K := J) (D := E) hp hJperf θ hT hEel hEC
@@ -277,7 +278,7 @@ theorem ggBstarAbelianPreimageJUniS1On_F4Three :
   rcases hcompX with ⟨J', hJ'comp, hJ'ne⟩ | hC3
   · exact absurd (huniq J' hJ'comp) hJ'ne
   · have hC3' : GGHasLabel (⟨.C, 3, labX.n⟩ : LargeEvenLabel) (↥J ⧸ Subgroup.center ↥J) :=
-      ggHasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hC3
+      ggTP_hasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hC3
     have hΛC : LargeEvenInLambda2 (⟨.C, 3, labX.n⟩ : LargeEvenLabel) := by
       refine ⟨hlabX.1, by norm_num, ?_⟩
       intro h
@@ -342,7 +343,7 @@ theorem ggBstarAbelianPreimageJUniS1OnDeg_twE6_d6 :
           norm_num) hlab'
   subst hp3
   have hNL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hInner
+    ggInnerDiagOn_le_normalizer hInner
   have h5 : 3 ^ 5 ≤ Nat.card (ggGamma L hNL).range :=
     ggTwE6ThreeBstarRankInput_holds G 3 B Bs x L D J hcfg hmarkLab hNL
   obtain ⟨hpr, hBsE, hxBs, hLx, -⟩ := hcfg.tableB_facts

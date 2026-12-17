@@ -142,7 +142,7 @@ private theorem endT₁_centralize_slOn_lt (hK1 : GGHalfNormSL014 φ₁ φ₂) :
         · rintro ⟨j, hj, rfl⟩
           simp only [Set.mem_ofPred_eq, Fin.val_succ] at hj ⊢
           omega
-      rw [hset, ← slLower2Hom_map_slOn m (S := {j : Fin (m + 1) | j.val < m})] at hy
+      rw [hset, ← GGHalf.slLower2Hom_map_slOn_aux m (S := {j : Fin (m + 1) | j.val < m})] at hy
       obtain ⟨y', hy', rfl⟩ := hy
       have hagree : φ₁ (slLower2Hom m y') = φ₂ (slUpper2Hom m y') := by
         have := DFunLike.congr_fun h.coords.agree y'
@@ -158,7 +158,7 @@ private theorem endT₁_centralize_slOn_lt (hK1 : GGHalfNormSL014 φ₁ φ₂) :
           simp only [Set.mem_ofPred_eq, Fin.val_castSucc] at hj ⊢
           omega
       have hmem : slUpper2Hom m y' ∈ slOn (m + 1 + 1 + 1) {i | i.val < m} := by
-        rw [hset2, ← slUpper2Hom_map_slOn m (S := {j : Fin (m + 1) | j.val < m})]
+        rw [hset2, ← GGHalf.slUpper2Hom_map_slOn_aux m (S := {j : Fin (m + 1) | j.val < m})]
         exact ⟨y', hy', rfl⟩
       have hfix : ∀ i ∈ ({i : Fin (m + 1 + 1 + 1) | i.val < m} : Set (Fin (m + 1 + 1 + 1))),
           (Equiv.swap (⟨m, by omega⟩ : Fin (m + 1 + 1 + 1)) ⟨m + 1, by omega⟩) i = i := by

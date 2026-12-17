@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.Section6AGroup
 public import CFSG.GH74.Uniqueness.Section4Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,26 +14,6 @@ namespace CFSG.GH74.Uniqueness
 open Subgroup
 
 section Key
-
-theorem mem_sylow_of_mem_normalizer_of_mul_self_eq_one {K : Type} [Group K] (S : Sylow 2 K) {g : K}
-    (hg : g ∈ normalizer ((S : Subgroup K) : Set K)) (hg2 : g * g = 1) :
-    g ∈ (S : Subgroup K) := by
-  set H₀ : Subgroup K := (S : Subgroup K) ⊔ zpowers g with hH₀
-  have hP : IsPGroup 2 H₀ := by
-    intro x
-    have hsq : (x : K) * (x : K) ∈ (S : Subgroup K) :=
-      mul_self_mem_of_mem_sup_zpowers hg2 hg x.2
-    obtain ⟨k, hk⟩ := S.isPGroup ⟨(x : K) * (x : K), hsq⟩
-    refine ⟨k + 1, ?_⟩
-    apply Subtype.ext
-    have h1 := congrArg Subtype.val hk
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at h1 ⊢
-    rw [pow_succ', pow_mul, sq]
-    exact h1
-  have hle : (S : Subgroup K) ≤ H₀ := le_sup_left
-  have heq : H₀ = (S : Subgroup K) := S.maximal_isPGroup.eq_of_ge hP hle
-  have hgH : g ∈ H₀ := Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
-  rwa [heq] at hgH
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -55,7 +39,7 @@ theorem XData.odd_mem_of_mem_zHull {Z : Set X} {M L D O : Subgroup X} {u : X}
     rw [(map_eq_one_iff_mem_of_ker hker (hD.O_le ho)).mpr ho]
     exact (S₂ : Subgroup K).one_mem
   have huT : u ∈ normalizer (T : Set X) := by
-    refine Section6A.mem_normalizer_of_conj_mem hu2 fun a ha => ?_
+    refine normalizer_of_stable hu2 fun a ha => ?_
     have haD : a ∈ D := hTD ha
     have hc : u * a * u⁻¹ * a⁻¹ ∈ O := hD.comm a haD
     have e : u * a * u⁻¹ = (u * a * u⁻¹ * a⁻¹) * a := by group
@@ -86,7 +70,7 @@ theorem XData.odd_mem_of_mem_zHull {Z : Set X} {M L D O : Subgroup X} {u : X}
       rw [← map_mul]
       exact (map_eq_one_iff_mem_of_ker hker (D.mul_mem hdD hdD)).mpr hdd
     have hdS : φ ⟨d, hdD⟩ ∈ (S₂ : Subgroup K) :=
-      mem_sylow_of_mem_normalizer_of_mul_self_eq_one S₂ hdN hφ2
+      fu_mem_of_normalizer S₂ hdN hφ2
     have hdT : d ∈ T := (hmemT d hdD).mpr hdS
     rw [hyd]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers u))
@@ -96,8 +80,8 @@ theorem XData.odd_mem_of_mem_zHull {Z : Set X} {M L D O : Subgroup X} {u : X}
     rintro y ⟨hy, hyM⟩
     exact hgen y hy hyM
   have hxT : x ∈ T ⊔ zpowers u := hle hx
-  have hxx : x * x ∈ T := mul_self_mem_of_mem_sup_zpowers hu2 huT hxT
-  have hxT' : x ∈ T := mem_of_mul_self_mem_of_odd_orderOf hodd hxx
+  have hxx : x * x ∈ T := ClassicalInvolution.Disconnected.AschTight.mul_self_mem_of_mem_sup_zpowers hu2 huT hxT
+  have hxT' : x ∈ T := mem_of_sq_mem_of_odd hodd hxx
   have hxD : x ∈ D := hTD hxT'
   have hφx : φ ⟨x, hxD⟩ ∈ (S₂ : Subgroup K) := (hmemT x hxD).mp hxT'
   have hφ1 : φ ⟨x, hxD⟩ = 1 := by

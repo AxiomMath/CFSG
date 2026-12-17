@@ -14,7 +14,6 @@ public import CFSG.Quasithin.Recognition.St84.AppTreeL2
 public import CFSG.Quasithin.Recognition.St84.AppTreeSAP2
 public import CFSG.Quasithin.Vol2.Ch1Sec3A5Gen
 public import CFSG.Quasithin.Vol2.KGFact3312A5
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 import CFSG.CharacterTheory.PSL2Table.Halves
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
@@ -40,8 +39,6 @@ import CFSG.Quasithin.Background.B216Quotient
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.E3Uniq
@@ -81,10 +78,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 
@@ -231,7 +226,7 @@ theorem f112ll_W_eq_bot {L1 L2 S : Subgroup H} {m n : ℕ} (hF : F112HypW L1 L2 
   have hO1 : oTwoRes L1 ≤ oTwoPrime (f112saP1' L1 L2 S) :=
     f112sa_oTwoRes_le_oTwoPrime_P1'_of_isL2Quot hm h1
   have hO2 : oTwoRes L2 ≤ oTwoPrime (f112saP2' L1 L2 S) :=
-    f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2
+    f112sl_oTwoRes_le_oTwoPrime_P2' hn h2
   obtain ⟨D1, hD1, hcard1⟩ := f112_exists_torus_X1 hF (by omega) h1
   obtain ⟨D2, hD2, hcard2⟩ := f112_exists_torus_X2 hF (by omega) h2
   have hodd1 : Odd (2 ^ m - 1) :=

@@ -72,7 +72,7 @@ theorem isSolomonMember_of_isTwoComponentIn_centralizer {y : X} (hy : orderOf y 
   have hCT : centralizer ((zpowers y : Subgroup X) : Set X) = C := by
     rw [zpowers_eq_closure, centralizer_closure]
   have hKinf : K ⊓ C = K := inf_eq_left.mpr hKC
-  refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hKC hKp, zpowers y, ?_, ?_, ?_, ?_⟩
+  refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hKp, zpowers y, ?_, ?_, ?_, ?_⟩
   · intro h
     rw [zpowers_eq_bot] at h
     rw [h, orderOf_one] at hy

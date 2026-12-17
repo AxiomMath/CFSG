@@ -48,7 +48,7 @@ private theorem barImage_sup_inf_centralizer_eq_bot {D : Data G} {L K : Subgroup
     (hA : S17.IsA5xA5 ↥(barImage D.M (L ⊔ K))) :
     barImage D.M (L ⊔ K) ⊓
         Subgroup.centralizer (barImage D.M (L ⊔ K) : Set (Bar2 D.M)) = ⊥ :=
-  CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center
+  inf_centralizer_eq_bot_of_center_eq_bot
     (S17.center_eq_bot_of_isA5xA5 hA)
 
 private theorem pRank_five_barImage_sup_eq_two {D : Data G} {L K : Subgroup G}
@@ -73,7 +73,7 @@ private theorem pRank_five_centralizer_le_one {D : Data G} {L K : Subgroup G}
         ≤ CFSG.Open.pRank 5 (⊤ : Subgroup (Bar2 D.M)) :=
           CFSG.SectionRank.pRank_mono (by norm_num) le_top
       _ = CFSG.Open.pRank 5 D.M := s13_pRank_bar_top Nat.prime_five (by norm_num) D.M
-      _ ≤ S17.eM D.M := S17.pRank_le_eM_of_odd_prime Nat.prime_five (by norm_num)
+      _ ≤ S17.eM D.M := Inputs1719.UC410.pRank_le_eM Nat.prime_five (by norm_num)
       _ = 3 := heM
   omega
 
@@ -161,7 +161,7 @@ private theorem exists_central_pair_of_sylow_three {B : Type} [Group B] [Finite 
   let C : Subgroup B := Subgroup.centralizer (A : Set B)
   have hCn : C.Normal := Subgroup.normal_centralizer
   have hAC : A ⊓ C = ⊥ :=
-    CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center (S17.center_eq_bot_of_isA5xA5 hAalt)
+    inf_centralizer_eq_bot_of_center_eq_bot (S17.center_eq_bot_of_isA5xA5 hAalt)
   have hP3 : IsPGroup 3 P := hPsyl.isPGroup
   have hOut3 : ¬ 3 ∣ Nat.card (Outer ↥A) :=
     CFSG.GroupTheory.not_dvd_card_of_isPGroup hOutA Nat.prime_three (by norm_num)
@@ -290,7 +290,7 @@ private theorem exists_central_pair_of_sylow_three {B : Type} [Group B] [Finite 
     have h := hPAsyl.inf_of_le_normalizer hL₀A hNL₀
     rwa [inf_assoc, inf_eq_right.mpr hL₀A] at h
   have hcardL₀ : Nat.card ↥L₀ = 60 :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.Om8Excl.card_isAlt_five hL₀alt
+    s15_Three_card_alt_five hL₀alt
   have hPL₀card : Nat.card ↥(P ⊓ L₀) = 3 := by
     rw [hPL₀syl.card_eq, hcardL₀, Nat.factorization_def _ Nat.prime_three]
     rw [show (60 : ℕ) = 20 * 3 by norm_num,
@@ -386,10 +386,10 @@ theorem A5Data18.stronglyEmbedded_three
     isA5xA5_barImage_sup_of_calC c.hyp.hL.1 hK hKne c.alt hAltK hcommLK
   have hAn : A.Normal := barImage_sup_normal c hK hKne hdich
   have hAC : A ⊓ C = ⊥ :=
-    CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center (S17.center_eq_bot_of_isA5xA5 hA5)
+    inf_centralizer_eq_bot_of_center_eq_bot (S17.center_eq_bot_of_isA5xA5 hA5)
   have h3C : 3 ∣ Nat.card ↥C := h3
   have hOutA : IsPGroup 2 (Outer ↥A) := S17.isPGroup_two_outer_of_isA5xA5 hA5
-  have hsupA : A = L₀ ⊔ K₀ := s13_barImage_sup hLM hKM
+  have hsupA : A = L₀ ⊔ K₀ := UC22.u4x_barImage_sup hLM hKM
   have hL₀alt : UC22.IsAlt ↥L₀ 5 := by
     obtain ⟨e1⟩ := c.alt
     obtain ⟨e2⟩ := s13_bar_equiv c.hyp.hL.1
@@ -692,7 +692,7 @@ theorem A5Data18.stronglyEmbedded_three
       obtain ⟨y, hyord⟩ := exists_prime_orderOf_dvd_card' (G := ↥Z) 5 h5dvd
       have hyB : orderOf (y : B) = 5 := (Subgroup.orderOf_coe y).trans hyord
       have hE5 : CFSG.Open.IsElemAbelian 5 (Subgroup.zpowers (y : B)) :=
-        CFSG.Open.isElemAbelian_zpowers (by rw [← hyB]; exact pow_orderOf_eq_one _)
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hyB]; exact pow_orderOf_eq_one _)
       have hcard5 : Nat.card (Subgroup.zpowers (y : B)) = 5 := by
         rw [Nat.card_zpowers, hyB]
       exact CFSG.SectionRank.le_pRank (by norm_num) (Subgroup.zpowers_le.mpr y.2) hE5
@@ -714,7 +714,7 @@ theorem A5Data18.stronglyEmbedded_three
         (D.M ⊓ Subgroup.centralizer (E : Set G)).subgroupOf D.M := by
       ext x
       simp
-    rw [CFSG.centralizer_subgroupOf_eq E D.M hEM, hsub]
+    rw [l937z_df_centralizer_subgroupOf E D.M hEM, hsub]
     exact CFSG.Quasithin.H13.Ch4.L436.pRank_subgroupOf_eq_pRank inf_le_left Nat.prime_five
   have hF : 2 ≤ CFSG.Open.pRank 5 (D.M ⊓ Subgroup.centralizer (E : Set G)) := by
     rw [← hbridge, htransport.symm]
@@ -725,7 +725,7 @@ theorem A5Data18.stronglyEmbedded_three
   have hΓ : CFSG.Open.rankThreeGamma 1 3 E ≤ D.M :=
     rankThreeGamma_le_of_two_le_pRank_inf_centralizer
       (p := 5) (r := 3) hsp h76' hEM hEea.isPGroup (by
-        refine CFSG.LocalAnalysis.UniquenessCase.UC6S846.le_pRank' Nat.prime_three le_rfl hEea
+        refine GLTheoremA.S11.y10xE_le_pRank Nat.prime_three le_rfl hEea
           (k := 2) ?_
         rw [hEcard]; norm_num) hF
   have hsub : D.sig ⊆ D.sig1 :=

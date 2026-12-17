@@ -188,7 +188,7 @@ theorem rgt_exists_conj [CharP K 2] (hσ3 : ∀ c, σ (σ (σ c)) = c)
       canonicalRep_mem_adjointGroup (coxeterSystem TwistTag.D4.tag) L w
     have hnx : ∀ c : L, n * pinnedX TwistTag.D4.tag L (highRoot TwistTag.D4.tag) c * n⁻¹ =
         pinnedX TwistTag.D4.tag L (D.σ' 0 1) c := fun c => by
-      rw [hn, canonicalRep_mul_pinnedX_mul_inv_of_two h2L w (isRoot_highRoot _) c, hw]
+      rw [hn, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L w (isRoot_highRoot _) c, hw]
     set m := (F.g0 * D.ρ D.H' * n)⁻¹ * k₁ with hm
     have hmC : m ∈ adjointGroup TwistTag.D4.tag L :=
       mul_mem (inv_mem (mul_mem (mul_mem F.hg0C (rcb_rho_mem_adjointGroup D D.H')) hnC)) hk₁G
@@ -244,7 +244,7 @@ theorem rgt_entry_eq (sp : RclSpecial F x i) (D : RclAlgData F i) {g : 𝒞[K, �
           rw [h, hW]
           group
   rw [rgEntry, h1, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hcol,
-    map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul, map_mul]
+    map_smul, map_smul, smul_apply, smul_eq_mul, map_mul]
   simp only [Units.val_mul, mul_apply_eq_comp]
 
 variable (L) in

@@ -10,6 +10,10 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.FendelSound
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Certificates.Kernel.Child3Inv
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -22,12 +26,9 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.EvenSmallLie.Child3
 open CFSG.EvenSmallLie.Child3 CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.ComponentClassification.J2Cover
 open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf)
-open CFSG.KC.Fendel (lget_eq)
 open CFSG.KC.Co3Bfs (allFrom)
 
 theorem permLT1 : allN 7 (fun j => permOK 91 7 (mask 7) (91 * 7) (LT1.S j) (LT1.SI j)) = true := by
-  quickRfl
-theorem permLT : allN 7 (fun j => permOK 182 8 (mask 8) (182 * 8) (LT.S j) (LT.SI j)) = true := by
   quickRfl
 theorem permLS : allN 8 (fun j => permOK 182 8 (mask 8) (182 * 8) (LS.S j) (LS.SI j)) = true := by
   quickRfl
@@ -55,7 +56,7 @@ theorem tChain : tChainCheck = true := by
   · rw [wordsOf_eq]
     exact rawChainK_sound (NS := 12) (CH := 16) bindsLT LT.head LT.hl (by norm_num) LT.hs
   · change rawOrbitSizes 182 tS tBaseArr = _
-    rw [rawOrbitSizesK_sound bindsLT permLT LT.hl]
+    rw [rawOrbitSizesK_sound bindsLT KernelHSStd.PumpU3.permLT LT.hl]
     decide
   · rw [lA_eq]
     exact inv_of kLA
@@ -106,7 +107,7 @@ theorem norm1 (i k : Nat) (hi : i < 2) (hk : k < 2) :
       (conjA 182 (unpack 182 8 (LA.S (2 + i))) (unpack 182 8 (LT.S k))) = true := by
   have h := allN_spec (allN_spec kNorm i hi) k hk
   unfold normK at h
-  rw [CFSG.KC.Fendel.strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨cg, cgi⟩ := cLA (2 + i) (by omega)
   have ck := cLT k (by omega)
@@ -117,7 +118,7 @@ theorem norm1 (i k : Nat) (hi : i < 2) (hk : k < 2) :
     rw [(invEqK_sound (allN_spec permLA (2 + i) (by omega))).1, compA_unpackN cg ck,
       compA_unpackN (canon_pcN cg ck) cgi]
   rw [e]
-  exact siftK_soundR bindsLT permLT LT.hl rfl (Nat.eq_of_beq_eq_true h1)
+  exact siftK_soundR bindsLT KernelHSStd.PumpU3.permLT LT.hl rfl (Nat.eq_of_beq_eq_true h1)
     (range_of_canonK (canon_pcN (canon_pcN cg ck) cgi)) h2
 
 theorem normC : normCheck = true := by
@@ -141,7 +142,7 @@ theorem kForest : forestK 182 8 LT.S 7 (l39Roots.map Prod.fst) LF.FP LF.FL LF.FD
 theorem kRootsND : CFSG.KC.Misc.Oq.nodupK (l39Roots.map Prod.fst) = true := by quickRfl
 
 theorem centC : centCheck = true :=
-  centOK_sound (by quickRfl) kRootsND ⟨bindsLT.2.2.2.1, bindsLT.2.2.2.2.1⟩ permLT kStab kForest
+  centOK_sound (by quickRfl) kRootsND ⟨bindsLT.2.2.2.1, bindsLT.2.2.2.2.1⟩ KernelHSStd.PumpU3.permLT kStab kForest
 
 theorem kRep : allN 11 (fun i => wordEqK 182 8 (mask 8) (pidn 182 8) LS.S LS.SI 8
     (repWords.getD i []) (LR.E (lget LR.OFF i))) = true := by quickRfl
@@ -178,10 +179,10 @@ theorem rep_all (j : Nat) (hj : j < 119) : repK 182 8 LS.S LS.SI 4 LR.CS LR.OFF 
     LR.L LR.K LR.S LR.SI 119 100 j = true := by
   by_cases h : j < 60
   · have := allN_spec kR0 j h
-    rw [CFSG.KC.Fendel.strictB_eq] at this
+    rw [PackFld.strictB_eqP] at this
     simpa using this
   · have := allN_spec kR1 (j - 60) (by omega)
-    rw [CFSG.KC.Fendel.strictB_eq] at this
+    rw [PackFld.strictB_eqP] at this
     have e : Nat.add 60 (j - 60) = j := Nat.add_sub_cancel' (by omega)
     rwa [e] at this
 
@@ -210,14 +211,14 @@ theorem repsC : repsCheck = true := by
     by simp [sylowGensInvT, hsg], fun l hl => ⟨?_, ?_⟩⟩
     (fun l hl => (bAnd_iff _ _).1 (allN_spec kCanS l hl)) ?_ kOff kPos ?_ rep_all
   · unfold sylowGensT
-    rw [getElem!_map' (by rw [hsg]; exact hl), sg_orig.2 l hl]
+    rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [hsg]; exact hl), sg_orig.2 l hl]
   · unfold sylowGensInvT
-    rw [getElem!_map' (by rw [hsg]; exact hl), sg_orig.2 l hl,
+    rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [hsg]; exact hl), sg_orig.2 l hl,
       (invEqK_sound (allN_spec permLS l (by omega))).1]
   · rw [reps_eq, List.map_map]
     rfl
   · unfold invList sylowTables
-    exact (invList2_sound bindsLS permLS LS.hl).trans (Nat.eq_of_beq_eq_true kInv)
+    exact (CFSG.KC.Child3.invList2_of bindsLS permLS LS.hl).trans (Nat.eq_of_beq_eq_true kInv)
 
 theorem kWit : allN 11 (fun j => wordEqK 182 8 (mask 8) (pidn 182 8) LT.S LT.SI 7
     (witWords.getD j []) (wv 182 8 LT.S LT.SI (witWords.getD j []))) = true := by quickRfl
@@ -247,11 +248,11 @@ theorem witC : witCheck = true := by
     intro j hj
     have hj' := List.mem_range.1 hj
     have hid := idK_sound kId
-    have hw := (wordEqK_sound (S := tS) ⟨bindsLT.2.2.2.1, bindsLT.2.2.2.2.1⟩ permLT
+    have hw := (wordEqK_sound (S := tS) ⟨bindsLT.2.2.2.1, bindsLT.2.2.2.2.1⟩ KernelHSStd.PumpU3.permLT
       (allN_spec kWit j hj')).1
     have h := allN_spec kWitK j hj'
     unfold witK at h
-    rw [CFSG.KC.Fendel.strictB_eq, CFSG.KC.Fendel.strictB_eq] at h
+    rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
     obtain ⟨cw, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨cy, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h

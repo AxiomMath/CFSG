@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.HeisChevalley
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 

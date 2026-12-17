@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB71Step1
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 namespace Seven
-
-theorem exists_involution_lift {Y : Type*} [Group Y] [Finite Y] {zb : Y ⧸ pPrimeCore 2 Y}
-    (hzb : orderOf zb = 2) : ∃ t : Y, orderOf t = 2 ∧ (t : Y ⧸ pPrimeCore 2 Y) = zb := by
-  set e := QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two Y) with he
-  obtain ⟨t, ht, htz⟩ := exists_involution_lift_oddCore (zb := e.symm zb)
-    (by rw [MulEquiv.orderOf_eq]; exact hzb)
-  refine ⟨t, ht, ?_⟩
-  have h1 := congrArg e htz
-  rw [MulEquiv.apply_symm_apply] at h1
-  rw [← h1]
-  rfl
 
 end Seven
 
@@ -34,7 +24,7 @@ theorem exists_mem_B_inf_K (h : Hyp52 X) (hKa : conjugate h.K h.a ≠ h.K)
   have h2 : 2 ∣ Nat.card (center (↥h.K ⧸ pPrimeCore 2 ↥h.K)) := by rw [hZK]
   obtain ⟨zb, hzb⟩ := exists_prime_orderOf_dvd_card'
     (G := center (↥h.K ⧸ pPrimeCore 2 ↥h.K)) 2 h2
-  obtain ⟨t, ht, htz⟩ := Seven.exists_involution_lift (zb := (zb : ↥h.K ⧸ pPrimeCore 2 ↥h.K))
+  obtain ⟨t, ht, htz⟩ := Walter.Suzuki.exists_lift (x := (zb : ↥h.K ⧸ pPrimeCore 2 ↥h.K))
     (by rw [Subgroup.orderOf_coe, hzb])
   have ht' : orderOf (t : X) = 2 := by rw [Subgroup.orderOf_coe]; exact ht
   have htc : ∀ k ∈ h.K, k⁻¹ * (t : X)⁻¹ * k * t ∈ oddCoreIn h.K := by
@@ -62,19 +52,19 @@ theorem exists_mem_B_inf_K (h : Hyp52 X) (hKa : conjugate h.K h.a ≠ h.K)
     (zpowers_le.mpr (mem_inf.mpr ⟨htN, htV⟩)) ht2
   have hβB : w⁻¹ * t * w ∈ h.B := by
     refine hwB ?_
-    rw [mem_conjugate_iff, show w * (w⁻¹ * t * w) * w⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show w * (w⁻¹ * t * w) * w⁻¹ = t by group]
     exact mem_zpowers _
   have hKV : h.K ≤ layerIn (normalizer (h.B : Set X)) := h.layer_eq_K ▸ le_sup_left
   have hVn : normalizer (h.B : Set X) ≤
       normalizer ((layerIn (normalizer (h.B : Set X)) : Subgroup X) : Set X) := fun g hg => by
     have : (pLayer ↥(normalizer (h.B : Set X)) 2).Characteristic :=
       CatalogueBPrimeJoin.pLayer_characteristic
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ (le_normalizer hg)
+    exact normalizer_le_normalizer_map_characteristic _ _ (le_normalizer hg)
   have hKw := conjugate_eq_of_mem_coreActionKernel hKV (map_subtype_le _) hVn hKpc
     (mem_inf.mp hw).1 (mem_inf.mp hw).2
   have hβK : w⁻¹ * t * w ∈ h.K := by
     have h1 : w⁻¹ * (t : X) * w ∈ conjugate h.K w := by
-      rw [mem_conjugate_iff, show w * (w⁻¹ * t * w) * w⁻¹ = t by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show w * (w⁻¹ * t * w) * w⁻¹ = t by group]
       exact t.2
     rwa [hKw] at h1
   refine ⟨w⁻¹ * t * w, hβB, hβK, fun h1 => ?_⟩

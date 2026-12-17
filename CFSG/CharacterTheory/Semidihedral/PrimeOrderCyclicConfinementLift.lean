@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,13 +12,6 @@ namespace CFSG.Semidihedral.PrimeOrderCyclicConfinementLift
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem cyclic_subgroup_characteristic [Finite G] [IsCyclic G] (H : Subgroup G) :
-    H.Characteristic := by
-  apply Subgroup.characteristic_iff_map_eq.mpr
-  intro φ
-  apply IsCyclic.subgroup_eq_iff_card_eq.mpr
-  exact Nat.card_congr (H.equivMapOfInjective φ.toMonoidHom φ.injective).toEquiv.symm
 
 theorem normalizer_le_of_characteristic_subgroupOf {H K : Subgroup G} (hKH : K ≤ H)
     (hchar : (K.subgroupOf H).Characteristic) :
@@ -41,12 +37,6 @@ theorem normalizer_le_of_characteristic_subgroupOf {H K : Subgroup G} (hKH : K �
     have hyx : y = ⟨x, hxH⟩ := φ.injective heq
     simpa only [hyx, Subgroup.mem_subgroupOf, SetLike.mem_coe] using hy
 
-theorem singleton_centralizer_le_cyclic_normalizer (a : G) :
-    Subgroup.centralizer ({a} : Set G) ≤
-      Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, ← Subgroup.centralizer_closure ({a} : Set G)]
-  exact Subgroup.centralizer_le_normalizer _
-
 theorem original_positive_power_prime_order [Finite G] {N : Subgroup G} {a : G}
     (haN : a ∈ N) (ha : a ≠ 1) :
     ∃ k r : ℕ, 0 < k ∧ r.Prime ∧ r ∣ orderOf a ∧
@@ -70,7 +60,7 @@ theorem original_power_cyclic_unique_characteristic [Finite G] (a : G) (k r : �
   have hcard : Nat.card ((Subgroup.zpowers (a ^ k)).subgroupOf (Subgroup.zpowers a)) = r :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv).trans
       ((Nat.card_zpowers (a ^ k)).trans horder)
-  refine ⟨hle, hcard, ?_, cyclic_subgroup_characteristic _⟩
+  refine ⟨hle, hcard, ?_, characteristic_of_isCyclic _⟩
   intro K hK
   exact IsCyclic.subgroup_eq_iff_card_eq.mpr (hK.trans hcard.symm)
 
@@ -97,7 +87,7 @@ theorem original_prime_order_cyclic_normalizer_confinement_extends_to_every_elem
   have hvconf := hprime (a ^ k) hvN r hr hvorder
   have haconf := hnormal.trans hvconf
   exact ⟨k, r, a ^ k, hk, rfl, hvN, hr, hvorder, hle, hcard, hunique, hchar,
-    hnormal, hvconf, haconf, (singleton_centralizer_le_cyclic_normalizer a).trans haconf⟩
+    hnormal, hvconf, haconf, (ggSix_centralizer_le_normalizer_zpowers a).trans haconf⟩
 
 theorem original_normalizer_le_of_trivial_intersections (N C : Subgroup G) (hN : N ≠ ⊥)
     (hTI : ∀ g : G, g ∉ C → N ⊓ N.map (MulAut.conj g) = ⊥) :

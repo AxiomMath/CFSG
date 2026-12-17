@@ -102,7 +102,7 @@ theorem step174KbM_of_item143
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha hb.1)
   have hAKC : A ≤ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)
   have hQ : K ⊓ Subgroup.centralizer ({b} : Set G) ∈ scriptQ A (lB A) :=
     CFSG.RankThree.PartTwo.Sec14.mem_scriptQ_of_le hXQ hKC hAKC
   have hKCD : K ⊓ Subgroup.centralizer ({b} : Set G) ≤ D :=
@@ -112,7 +112,7 @@ theorem step174KbM_of_item143
   have hDcop : Nat.Coprime 3 (Nat.card ↥D) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hD3
   have hTop : (⊤ : Subgroup ↥D) ≤ CFSG.pPrimeCore 3 ↥D :=
-    CFSG.le_pPrimeCore_of_normal_coprime (N := (⊤ : Subgroup ↥D)) inferInstance
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (N := (⊤ : Subgroup ↥D)) inferInstance
       (by rw [Subgroup.card_top]; exact hDcop)
   have hDpc : D ≤ pPrimeCoreOf 3 D := by
     intro x hx

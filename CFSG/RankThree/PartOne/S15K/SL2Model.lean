@@ -5,6 +5,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -13,23 +15,9 @@ namespace CFSG.RankThree.PartOne.S15K
 open CFSG.Assembly.LowTwoRank Matrix
 open scoped commutatorElement
 
-theorem center_sl2_eq_bot {F : Type*} [Field F] [CharP F 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  subst hr1
-  ext1
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
-
 theorem nonempty_sl2_mulEquiv_statedProj {F : Type} [Field F] [CharP F 2] :
     Nonempty (SpecialLinearGroup (Fin 2) F ≃* StatedProj (StatedSL 2 F)) :=
-  ⟨((QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot).trans
+  ⟨((QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans
     QuotientGroup.quotientBot).symm.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F)⟩
 
 theorem exists_mulEquiv_sl2_of_model {K : Type} [Group K] {f : ℕ}
@@ -67,7 +55,7 @@ theorem center_eq_bot_of_model {K : Type} [Group K] {f : ℕ} (hK : StatedClassi
     Subgroup.center K = ⊥ := by
   obtain ⟨-, F, hF, hFin, hchar, hcard, ⟨e⟩⟩ := exists_mulEquiv_sl2_of_model hK
   have h := Subgroup.map_center_eq e
-  rw [center_sl2_eq_bot] at h
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at h
   rwa [Subgroup.map_eq_bot_iff_of_injective _ e.injective] at h
 
 theorem exists_two_subgroup_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') {a : K}

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotKernel
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_eq_or_eq_mul_of_mem_sup_zpowers {t : G} (ht : orderOf t = 2)
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left L (zpowers t) hle,
     Set.mem_mul] at hx
   obtain ⟨y, hyL, z, hz, rfl⟩ := hx
-  rcases eq_one_or_eq_of_mem_zpowers ht hz with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hz with rfl | rfl
   · exact ⟨y, hyL, .inl (mul_one y)⟩
   · exact ⟨y, hyL, .inr (mem_centralizer_iff.1 htC y hyL)⟩
 
@@ -168,7 +170,7 @@ theorem exists_conj_ne_mem_sup_zpowers_of_fusion (hset : StandardSetting G L)
         _ = t * l := by rw [hs]; group
     refine ⟨g * m * g⁻¹, ?_, ?_⟩ <;> rw [hconj]
     · exact fun h => hl1 (mul_eq_left.1 h)
-    · exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hlL)
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hlL)
 
 end Standard
 

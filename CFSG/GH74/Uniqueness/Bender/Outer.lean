@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.Aut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.GH74.Uniqueness.Bender
 open Subgroup
 
 variable {K : Type*} [Group K]
-
-theorem exists_fixed_of_odd_card {X : Type*} [Finite X] (f : X → X) (hf : Function.Involutive f)
-    (hodd : Odd (Nat.card X)) : ∃ x, f x = x := by
-  have := Fintype.ofFinite X
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine Equiv.Perm.exists_fixed_point_of_prime (p := 2) (n := 1) (σ := hf.toPerm f) ?_ ?_
-  · rw [← Nat.card_eq_fintype_card]
-    exact Nat.not_even_iff_odd.mpr hodd ∘ even_iff_two_dvd.mpr
-  · ext x
-    simp [pow_one, sq, hf x]
 
 theorem exists_second_fixed_of_even_card {X : Type*} [Finite X] (f : X → X)
     (hf : Function.Involutive f) (heven : Even (Nat.card X)) {x₀ : X} (hx₀ : f x₀ = x₀) :
@@ -49,11 +41,6 @@ theorem exists_second_fixed_of_even_card {X : Type*} [Finite X] (f : X → X)
     exact Subtype.ext (hax.trans hbx.symm)
   · exact ⟨a, hax, ha⟩
 
-theorem aut_apply_apply_of_mul_self_eq_one {α : MulAut K} (hα : α * α = 1) (x : K) :
-    α (α x) = x := by
-  have := congrArg (fun a : MulAut K => a x) hα
-  simpa using this
-
 section Fixed
 
 variable [Finite K] {n i e : ℕ}
@@ -80,9 +67,9 @@ theorem BenderType.exists_sylow_fixed
     apply Sylow.ext
     rw [hcoe, hcoe, Subgroup.map_map]
     have : α.toMonoidHom.comp α.toMonoidHom = MonoidHom.id K :=
-      MonoidHom.ext (aut_apply_apply_of_mul_self_eq_one hα)
+      MonoidHom.ext (apply_apply_of_mul_self_eq_one hα)
     rw [this, Subgroup.map_id]
-  obtain ⟨S, hS⟩ := exists_fixed_of_odd_card f hf hodd
+  obtain ⟨S, hS⟩ := exists_fixedPoint_of_involutive f hf hodd
   refine ⟨S, ?_⟩
   have := congrArg (fun S : Sylow 2 K => (S : Subgroup K)) hS
   simpa only [hcoe] using this
@@ -99,7 +86,7 @@ theorem BenderType.exists_fixed_involution_of_sylow
     rw [← hZ]
     exact ⟨z, hz, rfl⟩
   let f : rootCenter (S : Subgroup K) → rootCenter (S : Subgroup K) := fun z => ⟨α z, hmem z z.2⟩
-  have hf : Function.Involutive f := fun z => Subtype.ext (aut_apply_apply_of_mul_self_eq_one hα z)
+  have hf : Function.Involutive f := fun z => Subtype.ext (apply_apply_of_mul_self_eq_one hα z)
   have heven : Even (Nat.card (rootCenter (S : Subgroup K))) := by
     rw [hc.card_center]
     have hi := h.two_le

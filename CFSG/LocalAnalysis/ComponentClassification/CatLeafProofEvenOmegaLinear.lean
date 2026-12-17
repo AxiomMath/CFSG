@@ -120,6 +120,7 @@ theorem isCharacteristicP_inner_centralizer_of_two_le_rank (s : matrixIsometries
   set W := LinearMap.range N with hWdef
   have hWrank : 2 ≤ finrank K W := by
     rw [hWdef, hNM]
+    rw [← Matrix.finrank_range_mulVecLin] at hrank
     exact hrank
   have hWiso : ∀ x ∈ W, ∀ y ∈ W, polar Q x y = 0 := by
     rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩
@@ -355,7 +356,7 @@ theorem even_omega_linear_evenLieConclusion (hf : 1 ≤ f) (hK : Nat.card K = 2 
   have : Finite (GL (Fin (n - 1) ⊕ Fin (n - 1)) K) :=
     Finite.of_injective Units.val Units.val_injective
   rcases even_omega_linear_fixed_cases hf hK hn hQ hT hE s hs2 hout with hch | ⟨⟨Φ⟩⟩
-  · exact absurd hM (not_isPComponent_of_isCharacteristicP hch M)
+  · exact absurd hM (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch M)
   · exact evenLieConclusion_of_mulEquiv Φ
       (fun M' hM' => evenLieConclusion_statedSp hf hK (by omega) M' hM') hM
 

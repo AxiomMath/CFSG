@@ -75,7 +75,7 @@ theorem rckLemmaFIIAt_POmegaMinus_of
     rw [← hc]
     change _ = (((Spin.Twisted.minusDatum m hirr).rootGroup β).map
       (MulAut.conj (ι c * u)).toMonoidHom).map φ
-    rw [← CFSG.GroupTheory.map_conj_map_conj, ← hroots, ← hconj]
+    rw [← ct2_map_map, ← hroots, ← hconj]
     rfl
   ·
     have h4 := rckFII_card_le_of_spinFlagModel hIRG φ hφinj hfl hJq' hpos

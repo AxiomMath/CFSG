@@ -6,6 +6,8 @@ public import CFSG.FeitThompson.Local.HighRankCentralTorsionLine
 public import CFSG.FeitThompson.Local.MaximalPlaneCentralizerPrimeTorsion
 public import CFSG.FeitThompson.OddOrder.PGroupNormalizerCondition
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson
 
@@ -207,7 +209,7 @@ theorem exists_mem_normalizer_notMem_centralizer [Finite R] [Fact p.Prime] (hRp 
     lt_top_iff_ne_top.2 fun h =>
       hRnonabelian (isMulCommutative_of_isMulCommutative_top (h ▸ hCcomm))
   obtain ⟨g, hgN, hgC⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (normalizerCondition_of_isPGroup (p := p) hRp _ hClt)
+    _root_.exists_mem_notMem_of_lt (normalizerCondition_of_isPGroup (p := p) hRp _ hClt)
   exact ⟨g, normalizer_centralizer_le_normalizer_of_maximal hE hgN, hgC⟩
 
 theorem map_subtype_map_normalizerMonoidHom (x : ↥(normalizer (E : Set R)))
@@ -221,11 +223,6 @@ theorem map_subtype_map_normalizerMonoidHom (x : ↥(normalizer (E : Set R)))
     exact ⟨(a : R), ha, by simp [MulAut.conj]⟩
   · rintro ⟨b, hb, rfl⟩
     exact ⟨E.normalizerMonoidHom x ⟨b, hL hb⟩, ⟨⟨b, hL hb⟩, hb, rfl⟩, by simp [MulAut.conj]⟩
-
-theorem subgroupOf_ne_of_ne {L Z : Subgroup R} (hL : L ≤ E) (hZ : Z ≤ E) (h : L ≠ Z) :
-    L.subgroupOf E ≠ Z.subgroupOf E := fun hcon => by
-  rw [Subgroup.subgroupOf_inj, inf_eq_left.2 hL, inf_eq_left.2 hZ] at hcon
-  exact h hcon
 
 theorem exists_mem_normalizer_map_conj_eq [Finite R] (hp : p.Prime) (hRp : IsPGroup p R)
     (hE : Maximal (fun A : Subgroup R => IsMulCommutative A ∧ ∀ x ∈ A, x ^ p = 1) E)
@@ -254,7 +251,7 @@ theorem exists_mem_normalizer_map_conj_eq [Finite R] (hp : p.Prime) (hRp : IsPGr
       simp only at h1
       exact (mul_inv_eq_iff_eq_mul.1 h1).symm)
     (Z := (centerTorsionBy R p).subgroupOf E)
-    (by rw [natCard_subgroupOf_of_le hZle, hZ0])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hZle, hZ0])
     (fun x z hz => by
       refine Subtype.ext ?_
       rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
@@ -262,8 +259,8 @@ theorem exists_mem_normalizer_map_conj_eq [Finite R] (hp : p.Prime) (hRp : IsPGr
       rw [(mem_center_iff.1 hzc) (x : R)]
       group)
     (L₁ := L₁.subgroupOf E) (L₂ := L₂.subgroupOf E)
-    (by rw [natCard_subgroupOf_of_le hL₁, hc₁])
-    (by rw [natCard_subgroupOf_of_le hL₂, hc₂])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hL₁, hc₁])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hL₂, hc₂])
     (subgroupOf_ne_of_ne hL₁ hZle hne₁) (subgroupOf_ne_of_ne hL₂ hZle hne₂)
   refine ⟨(q : R), q.2, ?_⟩
   rw [← map_subtype_map_normalizerMonoidHom q hL₁, hq, Subgroup.map_subgroupOf_eq_of_le hL₂]

@@ -69,7 +69,7 @@ theorem map_pointConjugation_subcoalgebra (D : TauCeti.Subcoalgebra R H)
       (TauCeti.HopfAlgebra.pointConjugationBialgEquiv h).toBialgHom x =
         TauCeti.HopfAlgebra.pointConjugationAlgHom h x := by
     have hh := AlgHom.congr_fun (TauCeti.HopfAlgebra.pointConjugationBialgEquiv_toAlgHom h) x
-    simpa only [← BialgEquiv.toBialgHom_eq_coe, BialgHom.coe_toAlgHom] using hh
+    simpa only [← BialgEquiv.toBialgHom_eq_ofClass, BialgHom.coe_toAlgHom] using hh
   apply le_antisymm
   · rintro x hx
     obtain ⟨y, hy, rfl⟩ := TauCeti.Subcoalgebra.mem_map.mp hx
@@ -109,7 +109,7 @@ theorem innerTwist_bijective (σ : H →ₐc[k] H) (hσ : Function.Bijective σ)
   · intro a b hab
     apply (TauCeti.HopfAlgebra.pointConjugationBialgEquiv y).toAlgEquiv.injective
     apply hσ.1
-    simpa only [τ, BialgHom.comp_apply, BialgEquiv.toBialgHom_eq_coe,
+    simpa only [τ, BialgHom.comp_apply, BialgEquiv.toBialgHom_eq_ofClass, BialgHom.coe_ofClass,
       BialgEquiv.coe_toBialgHom, BialgEquiv.coe_toAlgEquiv] using hab
   · intro a
     obtain ⟨b, hb⟩ := hσ.2 a
@@ -117,7 +117,7 @@ theorem innerTwist_bijective (σ : H →ₐc[k] H) (hσ : Function.Bijective σ)
     have hc' : (TauCeti.HopfAlgebra.pointConjugationBialgEquiv y) c = b := by
       simpa only [BialgEquiv.coe_toAlgEquiv] using hc
     refine ⟨c, ?_⟩
-    simpa only [τ, BialgHom.comp_apply, BialgEquiv.toBialgHom_eq_coe,
+    simpa only [τ, BialgHom.comp_apply, BialgEquiv.toBialgHom_eq_ofClass, BialgHom.coe_ofClass,
       BialgEquiv.coe_toBialgHom, hc'] using hb
 
 namespace SemisimpleAffineCoordinatesThree
@@ -148,12 +148,12 @@ theorem exists_finite_innerTwist_defining_coordinates [IsAlgClosed k] [IsReduced
     map_innerTwist_subcoalgebra σ W hWσ y, hEW, ?_, ?_⟩
   · apply top_unique
     rw [← E.generates]
-    exact Algebra.adjoin_mono (IsConcreteLE.le_iff.mp hEW)
+    exact Algebra.adjoin_mono (IsMemLE.le_iff_mem_imp_mem.mp hEW)
   · rw [← hspan]
     apply Ideal.span_mono
     intro x hx
     have hDW : D ≤ W := le_sup_right.trans hW
-    have hxW : x ∈ W := (IsConcreteLE.le_iff.mp hDW) (hsD hx)
+    have hxW : x ∈ W := (IsMemLE.le_iff_mem_imp_mem.mp hDW) (hsD hx)
     have hxI : x ∈ I.toIdeal := hspan ▸ Submodule.subset_span hx
     exact ⟨hxW, hxI⟩
 
@@ -197,7 +197,7 @@ theorem coordinateActorEquivOfBijective_symm_intertwines (τ : H →ₐc[k] H)
   apply e.injective
   have h := LinearMap.congr_fun (coordinateActor_intertwines τ D hD g) (e.symm x)
   rw [← coordinateActorEquivOfBijective_toLinearMap τ D hD hτ] at h
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h
   change e (TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
     (BialgHom.mapDomain τ g) (e.symm x)) =
       TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule g (e (e.symm x)) at h

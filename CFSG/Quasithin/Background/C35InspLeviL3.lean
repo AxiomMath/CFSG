@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C35InspLevi
 public import CFSG.Quasithin.Background.C35InspL3
 public import CFSG.Quasithin.H13.NQCatParabolicSL3
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -31,7 +32,7 @@ theorem blk3_tv02 (hK4 : ∃ s : Finset F, s.card = 4) (j : Fin 2) :
 
 theorem exists_noncomm_Q3 [CharP F 2] (hK4 : ∃ s : Finset F, s.card = 4) (j : Fin 2) :
     ∃ r x : ↥(perfectCore (Q3 F j)), blk3 j r = 1 ∧ x * r ≠ r * x := by
-  obtain ⟨s, hs⟩ := H13.NQCat.exists_unit_ne_one hK4
+  obtain ⟨s, hs⟩ := exists_unit_ne_one hK4
   refine ⟨_, ⟨embSL j (H13.NQCat.dg2 s), embSL_mem_perfectCore hK4 j _⟩, blk3_tv02 hK4 j, ?_⟩
   intro h
   have h1 := congrArg Subtype.val h
@@ -74,7 +75,7 @@ theorem levi_l3 {A : Type} [Group A] [Finite A] {K Y : Subgroup A}
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥K) x
     exact ⟨k, hx⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
-  have hU : IsSylowTwoOf (projUnitriangular 3 F) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hU : IsSylowTwoOf (projUnitriangular 3 F) ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨g, hNY, hne', hns⟩ := exists_conj_normalizer hZ hpar hne hX0 φ hφker.le hφs hU
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp φ with hθ
   have hθker : θ.ker = Subgroup.center ↥K := by rw [hθ, ker_conj_comp, hφker]

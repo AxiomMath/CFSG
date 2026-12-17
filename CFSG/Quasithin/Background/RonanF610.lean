@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.RonanF610Sylow
 public import CFSG.Quasithin.Background.RonanF65
 public import CFSG.Quasithin.Background.F6ComponentBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -84,22 +87,6 @@ theorem card_inf_bound (hlist : GoldschmidtS3ListCat.{u}) {D : Type u} [Group D]
   · have := card_inf_bound_oriented (GoldAmN.amalgam_symm h) hc
     rwa [inf_comm H₂ H₁] at this
 
-omit [Finite D] in
-theorem le_centralizer_self_of_sq {A : Subgroup D} (hA : ∀ x ∈ A, x ^ 2 = 1) :
-    A ≤ Subgroup.centralizer (A : Set D) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h1 : (y * x) * (y * x) = 1 := by rw [← pow_two]; exact hA _ (A.mul_mem hy hx)
-  have h2 : x * x = 1 := by rw [← pow_two]; exact hA _ hx
-  have h3 : y * y = 1 := by rw [← pow_two]; exact hA _ hy
-  have hxi : x⁻¹ = x := (eq_inv_of_mul_eq_one_left h2).symm
-  have hyi : y⁻¹ = y := (eq_inv_of_mul_eq_one_left h3).symm
-  have hyxi : (y * x)⁻¹ = y * x := (eq_inv_of_mul_eq_one_left h1).symm
-  calc y * x = (y * x)⁻¹ := hyxi.symm
-    _ = x⁻¹ * y⁻¹ := mul_inv_rev y x
-    _ = x * y := by rw [hxi, hyi]
-
 theorem false_of_three_commuting {T N₀ S₁ S₂ S₃ : Subgroup D} [N₀.Normal]
     (hPT : S₁ ⊔ S₂ ⊔ S₃ ≤ T) (hPN : S₁ ⊔ S₂ ⊔ S₃ ≤ N₀) (hTN : ¬ T ≤ N₀)
     (h64 : 64 ≤ Nat.card ↥(S₁ ⊔ S₂ ⊔ S₃))
@@ -109,7 +96,7 @@ theorem false_of_three_commuting {T N₀ S₁ S₂ S₃ : Subgroup D} [N₀.Norm
     (c₂₃ : S₂ ≤ Subgroup.centralizer (S₃ : Set D)) (h128 : Nat.card ↥T ≤ 128)
     (hZ : Nat.card ↥T = 128 → Nat.card ↥(centerOf T) ≤ 2) : False := by
   set P := S₁ ⊔ S₂ ⊔ S₃ with hP
-  obtain ⟨t, htT, htN₀⟩ := IsConcreteLE.not_le_iff_exists.mp hTN
+  obtain ⟨t, htT, htN₀⟩ := not_le_iff_exists_mem_notMem.mp hTN
   have hrel : (T ⊓ N₀).relIndex T ≠ 1 := fun h1 =>
     hTN ((Subgroup.relIndex_eq_one.mp h1).trans inf_le_right)
   have hrel0 : (T ⊓ N₀).relIndex T ≠ 0 := Subgroup.index_ne_zero_of_finite
@@ -133,11 +120,11 @@ theorem false_of_three_commuting {T N₀ S₁ S₂ S₃ : Subgroup D} [N₀.Norm
   have c₃₁ : S₃ ≤ Subgroup.centralizer (S₁ : Set D) := Subgroup.le_centralizer_iff.mp c₁₃
   have c₃₂ : S₃ ≤ Subgroup.centralizer (S₂ : Set D) := Subgroup.le_centralizer_iff.mp c₂₃
   have hPS₁ : P ≤ Subgroup.centralizer (S₁ : Set D) :=
-    sup_le (sup_le (le_centralizer_self_of_sq hsq₁) c₂₁) c₃₁
+    sup_le (sup_le (le_centralizer_of_sq hsq₁) c₂₁) c₃₁
   have hPS₂ : P ≤ Subgroup.centralizer (S₂ : Set D) :=
-    sup_le (sup_le c₁₂ (le_centralizer_self_of_sq hsq₂)) c₃₂
+    sup_le (sup_le c₁₂ (le_centralizer_of_sq hsq₂)) c₃₂
   have hPS₃ : P ≤ Subgroup.centralizer (S₃ : Set D) :=
-    sup_le (sup_le c₁₃ c₂₃) (le_centralizer_self_of_sq hsq₃)
+    sup_le (sup_le c₁₃ c₂₃) (le_centralizer_of_sq hsq₃)
   have hPab : P ≤ Subgroup.centralizer (P : Set D) :=
     sup_le (sup_le (Subgroup.le_centralizer_iff.mp hPS₁) (Subgroup.le_centralizer_iff.mp hPS₂))
       (Subgroup.le_centralizer_iff.mp hPS₃)
@@ -183,11 +170,6 @@ theorem false_of_three_commuting {T N₀ S₁ S₂ S₃ : Subgroup D} [N₀.Norm
   have := hZ hT128
   omega
 
-omit [Finite D] in
-theorem mem_map_conj {K : Subgroup D} {g y : D} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem map_conj_le_normalizer {K : Subgroup D} (hK : CFSG.IsComponent K) (g : D) :
     K.map (MulAut.conj g).toMonoidHom ≤ Subgroup.normalizer (K : Set D) := by
   have hc := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hK
@@ -201,7 +183,7 @@ theorem map_conj_le_normalCore {K : Subgroup D} (hK : CFSG.IsComponent K) (g : D
     K.map (MulAut.conj g).toMonoidHom ≤ (Subgroup.normalizer (K : Set D)).normalCore := by
   intro x hx b
   refine map_conj_le_normalizer hK (b * g) ?_
-  rw [mem_map_conj] at hx ⊢
+  rw [mem_map_conj_iff'] at hx ⊢
   have e : (b * g)⁻¹ * (b * x * b⁻¹) * (b * g) = g⁻¹ * x * g := by group
   rw [e]
   exact hx
@@ -241,7 +223,7 @@ theorem index_normalizer_le_two_of_amalgam (hlist : GoldschmidtS3ListCat.{u}) {D
     CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hK
   have hne : ∀ g h : D, (QuotientGroup.mk g : D ⧸ Subgroup.normalizer (K : Set D)) ≠
       QuotientGroup.mk h → c g ≠ c h :=
-    fun g h hgh hc' => hgh (QuotientGroup.eq.mpr (F6.mem_normalizer_of_map_conj_eq hc'))
+    fun g h hgh hc' => hgh (QuotientGroup.eq.mpr (inv_mul_mem_normalizer_of_map_conjHom_eq hc'))
   have hle : ∀ g h : D, c g ≠ c h → c g ≤ Subgroup.centralizer (c h : Set D) := by
     intro g h hgh
     rcases CFSG.LocalCores.distinct_components_commute (hc g) (hc h) with heq | hbot
@@ -252,7 +234,7 @@ theorem index_normalizer_le_two_of_amalgam (hlist : GoldschmidtS3ListCat.{u}) {D
   have h23 := hne g₂ g₃ (Ne.symm hq₃')
   have hTsyl : IsSylowIn 2 (G₁ ⊓ G₂) ⊤ := isSylowTwoOf_inf_top hG
   have hS : ∀ g, IsSylowIn 2 (G₁ ⊓ G₂ ⊓ c g) (c g) := fun g =>
-    isSylowIn_inf_of_isSubnormal (isSubnormal_top_of_isSubnormal (hc g).2) hTsyl
+    isSylowIn_inf_of_isSubnormal (IsSubnormal.of_mathlib (hc g).2) hTsyl
   have h4 : ∀ g, 4 ≤ (centerOf (c g)).relIndex (G₁ ⊓ G₂ ⊓ c g) := fun g =>
     four_le_relIndex_centerOf (hc g).1 (hS g)
   have hS4 : ∀ g, 4 ≤ Nat.card ↥(G₁ ⊓ G₂ ⊓ c g) := fun g =>
@@ -334,7 +316,7 @@ theorem normalizer_eq_comap_mk {K : Subgroup D} (hK : CFSG.IsComponent K) :
     (CFSG.LieType.BorelTits.pCore_isPGroup 2).isNilpotent
   have hQs : Group.IsSolvable ↥(Open.pCore 2 D) := inferInstance
   ext x
-  rw [Subgroup.mem_comap, F6.mem_normalizer_iff_map_conj, F6.mem_normalizer_iff_map_conj]
+  rw [Subgroup.mem_comap, mem_normalizer_iff_map, mem_normalizer_iff_map]
   have hmap : (K.map (QuotientGroup.mk' (Open.pCore 2 D))).map
       (MulAut.conj (QuotientGroup.mk' (Open.pCore 2 D) x)).toMonoidHom =
       (K.map (MulAut.conj x).toMonoidHom).map (QuotientGroup.mk' (Open.pCore 2 D)) := by

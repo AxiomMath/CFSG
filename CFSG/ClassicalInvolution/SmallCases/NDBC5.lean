@@ -147,7 +147,7 @@ theorem false_of_connected (C : Asc77.XCtx p f Ω z)
           have := zbar_comm (z := z) w
           rwa [← hzb] at this
         rw [e, h, e2, inv_eq_of_mul_eq_one_left hzb2, hzw]
-    refine ModelFacts.mem_center_of_commutators_mem_center hK fun k => C.psi_ker j ?_
+    refine RankTwoOddLie.mem_center_of_commutator_mem_center hK fun k => C.psi_ker j ?_
     rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, ← hψ,
       hc (ψ k)]
     group

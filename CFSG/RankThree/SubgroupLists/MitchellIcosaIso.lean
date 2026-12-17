@@ -6,6 +6,7 @@ import CFSG.RankThree.SubgroupLists.MitchellIcosaSecond
 import CFSG.RankThree.SubgroupLists.MitchellNondegenerate
 import CFSG.RankThree.SubgroupLists.SymplecticInvolutionPairs
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -21,7 +22,7 @@ local notation "⟪" x "⟫" => Units.val x
 variable {K : Type} [Field K]
 
 theorem neg_one_mem_isoCent : (-1 : GL V₄ K) ∈ isoCent K :=
-  Subgroup.mem_inf.mpr ⟨neg_one_mem_statedSp_two, by rw [mem_matCent]; simp⟩
+  Subgroup.mem_inf.mpr ⟨ComponentClassification.Sol76.Sig.GSYard02.neg_one_mem_statedSp2, by rw [mem_matCent]; simp⟩
 
 theorem leviBlock_neg_one : leviBlock ((-1 : GL V₄ K) : Matrix V₄ V₄ K) = -1 := by
   ext i j
@@ -83,7 +84,7 @@ private theorem false_of_icosa_core_isotropic (hp7 : 7 ≤ p)
     (hvd : cliffB v ⟪d⟫ = 0) (hve : cliffB v ⟪e⟫ = 0) (hvf : cliffB v ⟪f⟫ = 0)
     (hvf₂ : cliffB v ⟪f₂⟫ = 0) (hvv : cliffB v v = 0) (hv0 : v ≠ 0) : False := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : ZMod p) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨hx5, hxj, hyj, hxy, hxy'⟩ :=
     icosa_triple_core (p := p) (by omega) hU0 hneg hdG heG hfG hd he hf hθ hβ1 hfP hγ
   have hdM := (mem_cliffSpace_of_involution h2 hd.1 hd.2.1 hd.2.2.1 hd.2.2.2).1

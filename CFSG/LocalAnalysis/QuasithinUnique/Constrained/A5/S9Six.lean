@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Final
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9Conj
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -174,9 +175,9 @@ theorem U_eq_sup {v : G} (hvC : v ∈ blockU L ⊓ Subgroup.centralizer (A : Set
     rw [eq_bot_iff]
     rintro y ⟨hyu, hyv⟩
     rw [Subgroup.mem_bot]
-    rcases (mem_zpowers_iff_of_sq_eq_one (by rw [pow_two]; exact D.u_sq')).mp hyu with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (by rw [pow_two]; exact D.u_sq')).mp hyu with h1 | h1
     · exact h1
-    · rcases (mem_zpowers_iff_of_sq_eq_one (by rw [pow_two]; exact hv2)).mp hyv with h2 | h2
+    · rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (by rw [pow_two]; exact hv2)).mp hyv with h2 | h2
       · exact h2
       · exact absurd (h2.symm.trans h1) hvu
   have hWcard : Nat.card ↥(Subgroup.zpowers u ⊔ Subgroup.zpowers v) = 4 := by

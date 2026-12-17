@@ -12,11 +12,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem fstar_le_group (H : Subgroup G) : Fstar H ≤ H := by
-  unfold Fstar
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
 theorem conj_mem_fstar {H : Subgroup G} {x f : G} (hx : x ∈ H) (hf : f ∈ Fstar H) :
     x * f * x⁻¹ ∈ Fstar H := by
   set F : Subgroup ↥H := CFSG.generalizedFitting ↥H with hF
@@ -29,16 +24,6 @@ theorem conj_mem_fstar {H : Subgroup G} {x f : G} (hx : x ∈ H) (hf : f ∈ Fst
   refine Subgroup.mem_map.2 ⟨⟨x, hx⟩ * f' * ⟨x, hx⟩⁻¹, hFn.conj_mem f' hf' ⟨x, hx⟩, ?_⟩
   simp
 
-theorem mulAut_conj_injective_alternatingGroup {n : ℕ} (hn : 4 ≤ n) :
-    Function.Injective
-      (MulAut.conj : alternatingGroup (Fin n) →* MulAut (alternatingGroup (Fin n))) := by
-  intro a b hab
-  have hinj := CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup n hn
-  apply Subtype.ext
-  apply hinj
-  rw [MulAut.conjNormal_val, MulAut.conjNormal_val]
-  exact hab
-
 theorem exists_injective_conj_apply_of_fstar_alt {H : Subgroup G} {n : ℕ} (hn : 5 ≤ n)
     (e : ↥(Fstar H) ≃* alternatingGroup (Fin n)) :
     ∃ φ : ↥H →* MulAut (alternatingGroup (Fin n)), Function.Injective φ ∧
@@ -49,7 +34,7 @@ theorem exists_injective_conj_apply_of_fstar_alt {H : Subgroup G} {n : ℕ} (hn 
   refine ⟨φ, hφinj, hφ, fun x f => ?_⟩
   have hmem : (x : G) * (f : G) * (x : G)⁻¹ ∈ Fstar H := conj_mem_fstar x.2 f.2
   let f₂ : ↥(Fstar H) := ⟨(x : G) * (f : G) * (x : G)⁻¹, hmem⟩
-  let fH : ↥H := ⟨(f : G), fstar_le_group H f.2⟩
+  let fH : ↥H := ⟨(f : G), GF2Reps86.fstar_le H f.2⟩
   have hfH : (fH : G) ∈ Fstar H := f.2
   have h1 : φ (x * fH * x⁻¹) = MulAut.conj (e f₂) := hφ (x * fH * x⁻¹) hmem
   have h2 : φ (x * fH * x⁻¹) = φ x * MulAut.conj (e f) * (φ x)⁻¹ := by

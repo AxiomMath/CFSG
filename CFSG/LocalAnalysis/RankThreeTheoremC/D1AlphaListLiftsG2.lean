@@ -3,7 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsAlg
 public import CFSG.LieType.Multipliers.G23Bridge
 public import CFSG.Adapters.TauCetiExceptional.BridgeG2
-public import Certificates.Certificate19800
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import Certificates.Kernel.Misc.G2LiftFacts
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
 
 public section
 
@@ -32,27 +34,17 @@ theorem val_matHom_elt (w : List (Fin 4)) :
       Matrix (Fin 14) (Fin 14) (ZMod 3)) = toMat 3 14 (rootProd w) :=
   val_matHom_prod _ w
 
-theorem rootArrs_getElem (j : Fin 4) : rootArrs[j.val]! = rootArr j := by
-  fin_cases j <;> simp [rootArrs]
-
-theorem wordM_eq (w : List (Fin 4)) : wordM w = rootProd w := by
-  induction w with
-  | nil => simp only [wordM, rootProd, List.foldr_nil]
-  | cons j w ih =>
-    simp only [wordM, rootProd, List.foldr_cons] at ih ⊢
-    rw [rootArrs_getElem, ih]
-
 theorem elt_eq_of_wordM {u v : List (Fin 4)} (h : (wordM u == wordM v) = true) :
     elt u = elt v := by
   apply matHom_injective (RingEquiv.refl (ZMod 3))
   refine Units.ext ?_
-  rw [val_matHom_elt, val_matHom_elt, ← wordM_eq, ← wordM_eq]
+  rw [val_matHom_elt, val_matHom_elt, ← KD.Misc.G23F3.wordM_rootProd, ← KD.Misc.G23F3.wordM_rootProd]
   exact toMat_eq_of_beq h
 
 theorem elt_ne_one_of_neOne {w : List (Fin 4)} (h : neOne (wordM w) = true) : elt w ≠ 1 := by
   intro h1
   have hm : toMat 3 14 (wordM w) = 1 := by
-    rw [wordM_eq, ← val_matHom_elt, h1, map_one, Units.val_one]
+    rw [KD.Misc.G23F3.wordM_rootProd, ← val_matHom_elt, h1, map_one, Units.val_one]
   unfold neOne at h
   simp only [List.any_eq_true, List.mem_range, bne_iff_ne, ne_eq] at h
   obtain ⟨i, hi, j, hj, hne⟩ := h
@@ -85,7 +77,7 @@ theorem sw_mem_eqPairs {p : Fin 3 × Fin 3} (hp : p ∈ [((0 : Fin 3), (1 : Fin 
 
 theorem hasLiftableTriple_adjointG2 :
     HasLiftableTriple (adjointGroup .G2 (ZMod 3)) := by
-  have h := Certificates.certificate19800
+  have h := KD.Misc.G23F3.liftCheck_true
   unfold liftCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨hEq, hNe⟩ := h

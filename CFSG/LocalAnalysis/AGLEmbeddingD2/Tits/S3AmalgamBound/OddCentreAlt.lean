@@ -103,7 +103,7 @@ theorem card_A : Nat.card A = 360 := by
 theorem fact3 : (Nat.card A).factorization 3 = 2 := by
   rw [card_A]
   have h : (360 : ℕ) = 3 ^ 2 * 40 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 40),
     Nat.Prime.factorization_pow Nat.prime_three]
   simp
@@ -308,7 +308,7 @@ theorem card_A : Nat.card A = 2520 := by
 theorem fact3 : (Nat.card A).factorization 3 = 2 := by
   rw [card_A]
   have h : (2520 : ℕ) = 3 ^ 2 * 280 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 280),
     Nat.Prime.factorization_pow Nat.prime_three]
   simp

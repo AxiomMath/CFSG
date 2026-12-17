@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -204,13 +205,6 @@ theorem sum3_ite (f₁ f₂ f₃ : ZMod m → K) (a b c : ZMod m) [Fintype (ZMod
   rw [Finset.sum_eq_single c (fun w _ hw => by simp [hw]) (by simp)]
   simp
 
-omit [Fintype K] hK in
-theorem two_ne_zero' : (2 : K) ≠ 0 := by
-  intro h
-  have h3 : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  have : (1 : K) = 0 := by linear_combination h3 - h
-  exact one_ne_zero this
-
 theorem pair_perm [NeZero m] {i j i' j' : ZMod m}
     (h : ∀ κ : K, fr m i κ * fr m j κ = fr m i' κ * fr m j' κ) :
     (i = i' ∧ j = j') ∨ (i = j' ∧ j = i') := by
@@ -236,7 +230,7 @@ theorem pair_perm [NeZero m] {i j i' j' : ZMod m}
   simp only [c, Pi.zero_apply, e3, e4, and_self, ite_true, ite_false, sub_zero] at this
   by_cases hij : i = j
   · simp only [hij, and_self, ite_true] at this
-    exact two_ne_zero' (by linear_combination this)
+    exact two_ne_zero_of_charP_three (by linear_combination this)
   · simp only [Ne.symm hij, hij, false_and, ite_false, add_zero] at this
     exact one_ne_zero this
 
@@ -298,14 +292,14 @@ theorem triple_perm [NeZero m] {a b c a' b' c' : ZMod m} (hne : ¬(a = b ∧ b =
   · have hbc : b ≠ c := fun h => hne ⟨hab, h⟩
     have hac : a ≠ c := fun h => hbc (hab ▸ h)
     simp [hab, hbc, Ne.symm hbc] at this
-    exact two_ne_zero' (by linear_combination this)
+    exact two_ne_zero_of_charP_three (by linear_combination this)
   · by_cases hbc : b = c
     · have hac : a ≠ c := fun h => hab (h.trans hbc.symm)
       simp [hbc, hac, Ne.symm hac] at this
-      exact two_ne_zero' (by linear_combination this)
+      exact two_ne_zero_of_charP_three (by linear_combination this)
     · by_cases hac : a = c
       · simp [hbc, hac, Ne.symm hbc] at this
-        exact two_ne_zero' (by linear_combination this)
+        exact two_ne_zero_of_charP_three (by linear_combination this)
       · simp [hab, hbc, hac, Ne.symm hab, Ne.symm hbc, Ne.symm hac] at this
 
 end Polarization

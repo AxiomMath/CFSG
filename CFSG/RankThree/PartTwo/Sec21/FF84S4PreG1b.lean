@@ -42,12 +42,12 @@ theorem pSolv3_ZZ (h : FF84Hyp b L) : IsPSolvable 3 ↥(Cen b ⊓ CenS L) := by
   have hcen : ∀ x : ↥ZZ, orderOf x = 3 → x ∈ Subgroup.center ↥ZZ := by
     intro x hx
     have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-    obtain ⟨P, hP⟩ := (isPGroup_zpowers (p := 3) (k := 1) (by simpa using hx3)).exists_le_sylow
+    obtain ⟨P, hP⟩ := (LocalAnalysis.RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers (p := 3) (n := 1) (by simpa using hx3)).exists_le_sylow
     have hbn : (Subgroup.zpowers bt).Normal := ⟨fun n hn g => by
       rw [Subgroup.mem_center_iff.1 (Subgroup.zpowers_le.2 hbc hn) g, mul_inv_cancel_right]
       exact hn⟩
     have hbP : Subgroup.zpowers bt ≤ P :=
-      (isPGroup_zpowers (p := 3) (k := 1) (by simpa using hbt3)).le_sylow_of_normal P
+      (LocalAnalysis.RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers (p := 3) (n := 1) (by simpa using hbt3)).le_sylow_of_normal P
     have := hcyc P
     have hxP : x ∈ (P : Subgroup ↥ZZ) := hP (Subgroup.mem_zpowers x)
     have hbP' : bt ∈ (P : Subgroup ↥ZZ) := hbP (Subgroup.mem_zpowers bt)
@@ -66,6 +66,6 @@ theorem pSolv3_ZZ (h : FF84Hyp b L) : IsPSolvable 3 ↥(Cen b ⊓ CenS L) := by
   obtain ⟨N, hN, hcop, hq⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.hasNormalPComplement_of_cyclic_sylow_central
       (p := 3) hcyc hcen
-  exact pSolv3_of_normal N (pSolv3_of_coprime hcop) (pSolv3_of_pGroup hq)
+  exact pSolv3_of_normal N (LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three hcop) (pSolv3_of_pGroup hq)
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S4

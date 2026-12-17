@@ -111,7 +111,7 @@ theorem pRank_eq_one_and_mem {J : Subgroup ↥(Cen z)} {A : Subgroup (Centralize
     have := pow_orderOf_eq_one z
     rwa [hz] at this
   exact CFSG.GH74.Uniqueness.SU.SU1.le_pRank one_lt_two (E := zpowers z) (zpowers_le.2 hzJ)
-    (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hz2) (k := 1)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2) (k := 1)
     (by rw [pow_one, Nat.card_zpowers, hz])
 
 
@@ -138,8 +138,8 @@ theorem layer_facts_of_single {A B : Subgroup (CentralizerBar z)} (hz : orderOf 
     (pRank 2 ↥(Em (Cen z)) = 1 ∧ z ∈ Em (Cen z)) ∧ pLayerOf 2 (Cen z) ≠ Em (Cen z) := by
   have hu : ∀ J' : Subgroup ↥(Cen z), IsComponent J' → J' = J := by
     intro J' hJ'
-    rcases hcomps _ (isComponent_map_pPrimeCore hJ') with h | h
-    · exact eq_of_isComponent_of_map_eq hJ' hJ (h.trans hJA.symm)
+    rcases hcomps _ (Final.Thm6.L20.isComponent_map_bar hJ') with h | h
+    · exact Final.Thm6.L20.comp_eq_of_map_eq hJ' hJ (h.trans hJA.symm)
     · exact absurd ⟨J', hJ', h⟩ hnB
   have hlayer : layer ↥(Cen z) = J := layer_eq_of_forall_eq hJ hu
   have hEm : Em (Cen z) = J.map (Cen z).subtype := by rw [Em_eq, hlayer]
@@ -148,7 +148,7 @@ theorem layer_facts_of_single {A B : Subgroup (CentralizerBar z)} (hz : orderOf 
     exact pRank_eq_one_and_mem hz hJA hzA hA
   · intro hLE
     have hpl : pLayer ↥(Cen z) 2 = layer ↥(Cen z) := by
-      rw [pLayerOf_eq_map, Em_eq] at hLE
+      rw [P34.pLayerOf_eq_map_P34, Em_eq] at hLE
       exact Subgroup.map_injective (Cen z).subtype_injective hLE
     obtain ⟨L, hLp, hLmap⟩ := exists_isPComponent_of_isComponent 2 hB
     have hLJ : L ≤ J := by
@@ -201,7 +201,7 @@ theorem lemma17_6_g2 (hW : Lemma17_6W) {r₁ r₂ : ℕ} {L₁ L₂ : Subgroup (
     rw [hprod.1]
     exact hFL (zBar_mem_generalizedFitting z)
   have hzI : zBar z ∈ L₁ ⊓ L₂ :=
-    central_le_inf hr₁ hr₂ m₁ m₂ hprod.2.1 hprod.2.2 hzL (fun y _ => zBar_central z y)
+    central_le_inf hr₁ hr₂ m₁ m₂ hprod.2.1 hprod.2.2 hzL (fun y _ => Stage1.Main.zbar_central z y)
   have hz₁ : zBar z ∈ L₁ := hzI.1
   have hz₂ : zBar z ∈ L₂ := hzI.2
   obtain ⟨J, hJ⟩ := exists_component_of_Em_ne_bot hE
@@ -235,7 +235,7 @@ theorem lemma17_6_g2 (hW : Lemma17_6W) {r₁ r₂ : ℕ} {L₁ L₂ : Subgroup (
           (not_le_of_commute_of_isComponent hK₁ hc21) hz₂ hinv₂ hJ₂ hJ₂A P₁
         exact ⟨⟨key.1.1, key.1.2, rfl⟩, fun hLE => absurd hLE key.2⟩
       · exfalso
-        rcases hcomps _ (isComponent_map_pPrimeCore hJ) with h | h
+        rcases hcomps _ (Final.Thm6.L20.isComponent_map_bar hJ) with h | h
         · exact P₁ ⟨J, hJ, h⟩
         · exact P₂ ⟨J, hJ, h⟩
   · have hr₂3 : r₂ = 3 := by
@@ -253,10 +253,10 @@ theorem lemma17_6_g2 (hW : Lemma17_6W) {r₁ r₂ : ℕ} {L₁ L₂ : Subgroup (
         have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
         have : Group.IsPerfect ↥K := hK.1.1
         exact Group.IsPerfect.not_isSolvable ↥K inferInstance
-    have hJA : J.map (toBar z) = L₁ := hcomps _ (isComponent_map_pPrimeCore hJ)
+    have hJA : J.map (toBar z) = L₁ := hcomps _ (Final.Thm6.L20.isComponent_map_bar hJ)
     have hu : ∀ J' : Subgroup ↥(Cen z), IsComponent J' → J' = J := fun J' hJ' =>
-      eq_of_isComponent_of_map_eq hJ' hJ
-        ((hcomps _ (isComponent_map_pPrimeCore hJ')).trans hJA.symm)
+      Final.Thm6.L20.comp_eq_of_map_eq hJ' hJ
+        ((hcomps _ (Final.Thm6.L20.isComponent_map_bar hJ')).trans hJA.symm)
     have hlayer : layer ↥(Cen z) = J := layer_eq_of_forall_eq hJ hu
     have hEm : Em (Cen z) = J.map (Cen z).subtype := by rw [Em_eq, hlayer]
     obtain ⟨hrk, hzmem⟩ := pRank_eq_one_and_mem hz hJA hz₁ hinv₁

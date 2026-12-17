@@ -3,6 +3,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5C5bInputs
 public import Mathlib.Data.List.GetD
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -37,18 +38,15 @@ theorem getD_flatMap_range {β : Type*} (m n : ℕ) (g : ℕ → ℕ → β) (d 
         length_flatMap_range, Nat.add_sub_cancel_left]
       simp [List.getD_eq_getElem?_getD, hb]
 
-theorem getD_toArray {β : Type*} (l : List β) (i : ℕ) (d : β) : l.toArray.getD i d = l.getD i d := by
-  rw [Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getD_eq_getElem?_getD]
-
 theorem mt0_getD {a b : ℕ} (ha : a < 128) (hb : b < 128) :
     mt0.getD (a * 128 + b) 0 = sh0Idx (Sh0L.getD a 1 * Sh0L.getD b 1) := by
   unfold mt0
-  simp only [getD_toArray]
+  simp only [toArray_getD]
   exact getD_flatMap_range 128 128 _ 0 ha hb
 
 theorem inv0_getD {a : ℕ} (ha : a < Sh0L.length) : inv0.getD a 0 = sh0Idx (Sh0L.getD a 1)⁻¹ := by
   unfold inv0
-  rw [getD_toArray, List.getD_eq_getElem _ _ (by simpa using ha), List.getElem_map,
+  rw [toArray_getD, List.getD_eq_getElem _ _ (by simpa using ha), List.getElem_map,
     List.getD_eq_getElem _ _ ha]
 
 theorem sh0Idx_getElem (hn : (Sh0L.map pcode).Nodup) {k : ℕ} (hk : k < Sh0L.length) :

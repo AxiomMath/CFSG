@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C31.J4KWP0
 public import CFSG.Quasithin.EmptyFaithful.E22NJ4
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocTransport
+import CFSG.Shared.Sporadic.J4_3
+import CFSG.Shared.Sporadic.J4_5
 
 public section
 
@@ -48,14 +50,10 @@ theorem burnsideJ4NP_z0_mem_cent
     exact h
   exact ⟨hR.cent hc, hc⟩
 
-theorem burnsideJ4NP_z0_sq :
-    CFSG.Quasithin.J4Loc.z0 * CFSG.Quasithin.J4Loc.z0 = 1 :=
-  eta_sq (elem_uJ j4Facts.mat) 1131
-
 theorem burnsideJ4NP_zpowers_z0 :
     IsPGroup 2 ↥(Subgroup.zpowers CFSG.Quasithin.J4Loc.z0) ∧
       Subgroup.zpowers CFSG.Quasithin.J4Loc.z0 ≠ ⊥ := by
-  have hsq := burnsideJ4NP_z0_sq
+  have hsq := Quasithin.H13.S126C.z0_mul_self
   have hne : CFSG.Quasithin.J4Loc.z0 ≠ 1 := CFSG.Quasithin.J4Loc.z0_ne_one j4Facts.mat
   have hord : orderOf CFSG.Quasithin.J4Loc.z0 = 2 := by
     apply orderOf_eq_prime
@@ -71,28 +69,6 @@ theorem burnsideJ4NP_zpowers_z0 :
       Subgroup.mem_zpowers _
     rw [h] at this
     exact (Subgroup.mem_bot.1 this)
-
-theorem burnsideJ4NP_centralizer_le_normalizer_zpowers {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ({x} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_singleton_iff] at hg
-  have hc : Commute g x := hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hconj : ∀ k : ℤ, g * x ^ k * g⁻¹ = x ^ k := by
-    intro k
-    rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, (hconj k).symm⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have h2 : g * y * g⁻¹ = g * x ^ k * g⁻¹ := by
-      rw [hconj k]
-      exact hk.symm
-    have h3 : y = x ^ k := mul_left_cancel (mul_right_cancel h2)
-    exact h3.symm
 
 end Basic
 

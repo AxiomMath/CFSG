@@ -2,8 +2,13 @@ module
 
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Sym.Sym2.Init
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -97,12 +102,6 @@ private theorem eq_of_triangle {f : Perm α} (hf : f.IsSwap) {a b c : α} (hab :
 
 end Helpers
 
-private theorem exists_notMem_of_card_lt {n : ℕ} (S : Finset (Fin n)) (h : S.card < n) :
-    ∃ w, w ∉ S := by
-  obtain ⟨w, -, hw⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := S) (t := Finset.univ)
-    (by simpa using h)
-  exact ⟨w, hw⟩
-
 open scoped Classical in
 theorem exists_common_point_of_pairwise_inter {n : ℕ} (F : Finset (Perm (Fin n)))
     (hsw : ∀ f ∈ F, f.IsSwap) (hcard : 4 ≤ F.card)
@@ -157,21 +156,21 @@ open scoped Classical in
 theorem card_star {n : ℕ} {b : Perm (Fin n)} (hb : b.IsSwap) {ρ : Fin n} (hρ : b ρ = ρ) :
     (Finset.univ.filter fun f : Perm (Fin n) => f.IsSwap ∧ f.Disjoint b ∧ f ρ ≠ ρ).card
       = n - 3 := by
-  have hcard : (insert ρ b.support)ᶜ.card = n - 3 := by
+  have hcard : (insert ρ b.supportFinset)ᶜ.card = n - 3 := by
     rw [Finset.card_compl, Fintype.card_fin,
-      Finset.card_insert_of_notMem (Perm.notMem_support.2 hρ), card_support_eq_two.2 hb]
+      Finset.card_insert_of_notMem (Perm.notMem_supportFinset_iff.2 hρ), card_supportFinset_eq_two.2 hb]
   rw [← hcard]
   refine Finset.card_nbij' (fun f => f ρ) (fun w => swap ρ w) ?_ ?_ ?_ ?_
   · intro f hf
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hf
     obtain ⟨hfs, hfd, hfρ⟩ := hf
-    simp only [Finset.mem_coe, Finset.mem_compl, Finset.mem_insert, Perm.mem_support, not_or,
+    simp only [Finset.mem_coe, Finset.mem_compl, Finset.mem_insert, Perm.mem_supportFinset_iff, not_or,
       not_not]
     refine ⟨hfρ, (hfd (f ρ)).resolve_left ?_⟩
     rw [apply_apply_of_isSwap hfs]
     exact Ne.symm hfρ
   · intro w hw
-    simp only [Finset.mem_coe, Finset.mem_compl, Finset.mem_insert, Perm.mem_support, not_or,
+    simp only [Finset.mem_coe, Finset.mem_compl, Finset.mem_insert, Perm.mem_supportFinset_iff, not_or,
       not_not] at hw
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
     refine ⟨⟨ρ, w, Ne.symm hw.1, rfl⟩, disjoint_swap_of_fixed hρ hw.2, ?_⟩
@@ -211,7 +210,7 @@ theorem star_lemma {n : ℕ} (hn : 7 ≤ n) (B : Set (Perm (Fin n)))
     ∃ ρ : Fin n, ∀ f : Perm (Fin n), f.IsSwap → (f ∈ B ↔ f ρ = ρ) := by
   obtain ⟨b₀, hb₀⟩ := hne
   obtain ⟨ρ, hρ, hP₀⟩ := hP b₀ hb₀
-  have h₀ := card_support_eq_two.2 (hB b₀ hb₀)
+  have h₀ := card_supportFinset_eq_two.2 (hB b₀ hb₀)
   have claim : ∀ f : Perm (Fin n), f.IsSwap → f.Disjoint b₀ → f ρ = ρ →
       ∀ c : Perm (Fin n), c.IsSwap → c.Disjoint f → (c ∈ B ↔ c ρ = ρ) := by
     intro f hfs hfd hfρ
@@ -219,13 +218,13 @@ theorem star_lemma {n : ℕ} (hn : 7 ≤ n) (B : Set (Perm (Fin n)))
     suffices h : ρ' = ρ by rwa [h] at hPf
     by_contra hne'
     obtain ⟨w, hw⟩ := exists_notMem_of_card_lt
-      (insert ρ (insert ρ' (b₀.support ∪ f.support))) (by
-        have h1 := Finset.card_insert_le ρ (insert ρ' (b₀.support ∪ f.support))
-        have h2 := Finset.card_insert_le ρ' (b₀.support ∪ f.support)
-        have h3 := Finset.card_union_le b₀.support f.support
-        rw [h₀, card_support_eq_two.2 hfs] at h3
+      (insert ρ (insert ρ' (b₀.supportFinset ∪ f.supportFinset))) (by
+        have h1 := Finset.card_insert_le ρ (insert ρ' (b₀.supportFinset ∪ f.supportFinset))
+        have h2 := Finset.card_insert_le ρ' (b₀.supportFinset ∪ f.supportFinset)
+        have h3 := Finset.card_union_le b₀.supportFinset f.supportFinset
+        rw [h₀, card_supportFinset_eq_two.2 hfs] at h3
         omega)
-    simp only [Finset.mem_insert, Finset.mem_union, Perm.mem_support, not_or, not_not] at hw
+    simp only [Finset.mem_insert, Finset.mem_union, Perm.mem_supportFinset_iff, not_or, not_not] at hw
     have hgs : (swap ρ w).IsSwap := ⟨ρ, w, Ne.symm hw.1, rfl⟩
     have hg₀ : swap ρ w ∉ B := by
       rw [hP₀ _ hgs (disjoint_swap_of_fixed hρ hw.2.2.1), swap_apply_left]
@@ -233,18 +232,18 @@ theorem star_lemma {n : ℕ} (hn : 7 ≤ n) (B : Set (Perm (Fin n)))
     exact hg₀ ((hPf _ hgs (disjoint_swap_of_fixed hfρ hw.2.2.2)).2
       (swap_apply_of_ne_of_ne hne' (Ne.symm hw.2.1)))
   refine ⟨ρ, fun c hc => ?_⟩
-  have hc₂ := card_support_eq_two.2 hc
-  obtain ⟨x, hx⟩ := exists_notMem_of_card_lt (insert ρ (b₀.support ∪ c.support)) (by
-    have h1 := Finset.card_insert_le ρ (b₀.support ∪ c.support)
-    have h2 := Finset.card_union_le b₀.support c.support
+  have hc₂ := card_supportFinset_eq_two.2 hc
+  obtain ⟨x, hx⟩ := exists_notMem_of_card_lt (insert ρ (b₀.supportFinset ∪ c.supportFinset)) (by
+    have h1 := Finset.card_insert_le ρ (b₀.supportFinset ∪ c.supportFinset)
+    have h2 := Finset.card_union_le b₀.supportFinset c.supportFinset
     omega)
   obtain ⟨y, hy⟩ := exists_notMem_of_card_lt
-    (insert x (insert ρ (b₀.support ∪ c.support))) (by
-      have h1 := Finset.card_insert_le x (insert ρ (b₀.support ∪ c.support))
-      have h2 := Finset.card_insert_le ρ (b₀.support ∪ c.support)
-      have h3 := Finset.card_union_le b₀.support c.support
+    (insert x (insert ρ (b₀.supportFinset ∪ c.supportFinset))) (by
+      have h1 := Finset.card_insert_le x (insert ρ (b₀.supportFinset ∪ c.supportFinset))
+      have h2 := Finset.card_insert_le ρ (b₀.supportFinset ∪ c.supportFinset)
+      have h3 := Finset.card_union_le b₀.supportFinset c.supportFinset
       omega)
-  simp only [Finset.mem_insert, Finset.mem_union, Perm.mem_support, not_or, not_not] at hx hy
+  simp only [Finset.mem_insert, Finset.mem_union, Perm.mem_supportFinset_iff, not_or, not_not] at hx hy
   exact claim (swap x y) ⟨x, y, Ne.symm hy.1, rfl⟩ (disjoint_swap_of_fixed hx.2.1 hy.2.2.1)
     (swap_apply_of_ne_of_ne (Ne.symm hx.1) (Ne.symm hy.2.1)) c hc
     (disjoint_swap_of_fixed hx.2.2 hy.2.2.2).symm
@@ -292,15 +291,15 @@ theorem swaps_eq_of_conj_closed {n : ℕ} (w : Perm (Fin n)) (R : Set (Perm (Fin
 
 theorem exists_swap_disjoint_fixing {n : ℕ} (hn : 5 ≤ n) {x : Perm (Fin n)} (hx : x.IsSwap)
     (ρ : Fin n) : ∃ f : Perm (Fin n), f.IsSwap ∧ f.Disjoint x ∧ f ρ = ρ := by
-  have hx₂ := card_support_eq_two.2 hx
-  obtain ⟨a, ha⟩ := exists_notMem_of_card_lt (insert ρ x.support) (by
-    have := Finset.card_insert_le ρ x.support
+  have hx₂ := card_supportFinset_eq_two.2 hx
+  obtain ⟨a, ha⟩ := exists_notMem_of_card_lt (insert ρ x.supportFinset) (by
+    have := Finset.card_insert_le ρ x.supportFinset
     omega)
-  obtain ⟨c, hc⟩ := exists_notMem_of_card_lt (insert a (insert ρ x.support)) (by
-    have h1 := Finset.card_insert_le a (insert ρ x.support)
-    have h2 := Finset.card_insert_le ρ x.support
+  obtain ⟨c, hc⟩ := exists_notMem_of_card_lt (insert a (insert ρ x.supportFinset)) (by
+    have h1 := Finset.card_insert_le a (insert ρ x.supportFinset)
+    have h2 := Finset.card_insert_le ρ x.supportFinset
     omega)
-  simp only [Finset.mem_insert, not_or, Perm.mem_support, not_not] at ha hc
+  simp only [Finset.mem_insert, not_or, Perm.mem_supportFinset_iff, not_not] at ha hc
   refine ⟨swap a c, ⟨a, c, Ne.symm hc.1, rfl⟩, disjoint_swap_of_fixed ha.2 hc.2.2, ?_⟩
   exact swap_apply_of_ne_of_ne (Ne.symm ha.1) (Ne.symm hc.2.1)
 

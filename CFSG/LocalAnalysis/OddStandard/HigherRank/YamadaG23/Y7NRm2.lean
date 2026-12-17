@@ -12,18 +12,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma le_normalizer_of_commutator_le {H N C : Subgroup G} (h : ⁅H, N⁆ ≤ C)
-    (hC : C ≤ N) : H ≤ Subgroup.normalizer N := by
-  rw [Subgroup.le_normalizer_iff]
-  intro h' hh n hn
-  have h1 : ⁅h', n⁆ ∈ ⁅H, N⁆ := Subgroup.commutator_mem_commutator hh hn
-  have h2 : ⁅h', n⁆ ∈ N := hC (h h1)
-  have hmul : h' * n * h'⁻¹ = ⁅h', n⁆ * n := by
-    rw [commutatorElement_def]; group
-  rw [hmul]
-  exact N.mul_mem h2 hn
-
-omit [Finite G] in
 private lemma commutator_mem_of_sup_inf {QM M A K : Subgroup G}
     (hKM : K ≤ Subgroup.normalizer QM) (hKA : K ≤ Subgroup.normalizer A)
     (hQMK : QM ≤ K) (hAK : A ≤ K) (hD : QM ⊓ A = M) {q a : G}

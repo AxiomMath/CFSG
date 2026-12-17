@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.Descent
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,45 +33,22 @@ theorem up34Pumpup_iff {P : Type} [Group P] (ψ : MulAut P) :
     obtain ⟨I, hI, hI34⟩ := h
     exact ⟨h3, h1, I, hI, hI34⟩
 
-theorem isQuasisimple_of_simple_up34 {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : CFSG.Open.IsQuasisimple S := by
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have : ⁅a, b⁆ ∈ commutator S := by
-        rw [commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq (up34_center_eq_bot_of_simple hnab)).trans
-      (QuotientGroup.quotientBot (G := S))).isSimpleGroup
-
 theorem noL34Layer_of_fix_eq {P : Type} [Group P] {ψ ψ' : MulAut P}
     (h : fixSubgroup ψ = fixSubgroup ψ') (hψ' : NoL34Layer ψ') : NoL34Layer ψ := by
   intro A hA hT
   rw [h] at hA
   exact hψ' A hA hT
 
-theorem mulAut_pow_apply_of_fixed_up34 {P : Type} [Group P] {β : MulAut P} {x : P} (h : β x = x)
-    (n : ℕ) : (β ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, h, ih]
-
 theorem fixSubgroup_pow_eq_of_pow_pow_up34 {P : Type} [Group P] {β : MulAut P} {r j : ℕ}
     (hrj : (β ^ r) ^ j = β) : fixSubgroup (β ^ r) = fixSubgroup β := by
   ext x
   constructor
   · intro hx
-    have h := mulAut_pow_apply_of_fixed_up34 (β := β ^ r) (x := x) hx j
+    have h := I923.mulAut_pow_apply_of_fixed (β := β ^ r) (x := x) hx j
     rw [hrj] at h
     exact h
   · intro hx
-    exact mulAut_pow_apply_of_fixed_up34 (β := β) (x := x) hx r
+    exact I923.mulAut_pow_apply_of_fixed (β := β) (x := x) hx r
 
 theorem noL34Layer_congr {P P' : Type} [Group P] [Finite P] [Group P'] [Finite P'] (θ : P ≃* P')
     {ψ : MulAut P} (h : NoL34Layer (MulAut.congr θ ψ)) : NoL34Layer ψ := by
@@ -117,7 +97,7 @@ theorem barOf_equiv_of_component_eq {P : Type} [Group P] [Finite P]
     {D A S : Subgroup P} (hA : GLAPComponent 3 D A) (hAS : A = S)
     (hS : IsSimpleGroup ↥S) : Nonempty (barOf 3 A ≃* ↥S) := by
   subst hAS
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   have hcore : GLAPPrimeCore 3 ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥A) with h | h
     · exact h
@@ -142,19 +122,19 @@ theorem noL34_of_simple_normal_comm {P : Type} [Group P] [Finite P] (ψ : MulAut
     (hcomm : ⁅fixSubgroup ψ, fixSubgroup ψ⁆ ≤ S) (hs : IsSimpleGroup ↥S)
     (hnab : ∃ a b : ↥S, a * b ≠ b * a) (hL34 : ¬ IsLThreeFour ↥S) : NoL34Layer ψ := by
   intro A hA hT
-  have hq : CFSG.Open.IsQuasisimple ↥S := isQuasisimple_of_simple_up34 hnab
+  have hq : CFSG.Open.IsQuasisimple ↥S := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A ≤ fixSubgroup ψ := hA.1
   have hAS : A ≤ S := by
     have hperf := glaPComponent_perfect hA
     calc A = ⁅A, A⁆ := hperf.symm
       _ ≤ ⁅fixSubgroup ψ, fixSubgroup ψ⁆ := Subgroup.commutator_mono hAD hAD
       _ ≤ S := hcomm
-  have hsn : IsSubnormal A S := isSubnormal_of_le_of_le hA.2.1 hAS hSle
+  have hsn : IsSubnormal A S := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAS hSle
   have hAeq : A = S :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
   obtain ⟨e⟩ := barOf_equiv_of_component_eq hA hAeq hs
-  exact hL34 (IsLThreeFour.of_mulEquiv e hT)
+  exact hL34 (I28_8.isLThreeFour_of_equiv e hT)
 
 end Up34Chev2
 

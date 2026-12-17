@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineSevenOne
 import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Fi22
 import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Fi22Two
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

@@ -23,12 +23,12 @@ theorem survivorLoc_cases_legacyBare {K1 L2 S : Subgroup G} (hc : K1 ∈ cComp (
   rcases hsurv with h4 | h10 | h11
   · obtain ⟨-, hL3, hQ, -⟩ := h4
     left
-    refine ⟨?_, S1421NS.isSimpleGroup_of_isL2Quot (by norm_num) hL3, hQ⟩
+    refine ⟨?_, Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot (by norm_num) hL3, hQ⟩
     rw [hL3.card (by norm_num)]
     norm_num
   · obtain ⟨hL2, hQ, -⟩ := h10
     right
-    refine ⟨?_, S1421NS.isSimpleGroup_of_isL2Quot (by norm_num) hL2, hQ⟩
+    refine ⟨?_, Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot (by norm_num) hL2, hQ⟩
     rw [hL2.card (by norm_num)]
     norm_num
   · obtain ⟨⟨e⟩, hQ, -⟩ := h11

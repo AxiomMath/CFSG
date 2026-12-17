@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.StepPairOddTau
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Recognition
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolRestrict
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,7 +34,7 @@ variable {V : Type} [CommGroup V] [Finite V] {H : Subgroup (MulAut V)} {n : ℕ}
 omit [Finite V] in
 theorem mem_range_of_not_le_altPre (hAlt : alternatingGroup (Fin n) ≤ ψ.range) (hAH : A ≤ H)
     (hAL : ¬ A ≤ altPre ψ) (σ : Perm (Fin n)) : σ ∈ ψ.range := by
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.not_le_iff_exists.1 hAL
+  obtain ⟨a, ha, haL⟩ := not_le_iff_exists_mem_notMem.1 hAL
   have hodd : ψ ⟨a, hAH ha⟩ ∉ alternatingGroup (Fin n) := fun h => haL (coe_mem_altPre_iff.2 h)
   by_cases hσ : σ ∈ alternatingGroup (Fin n)
   · exact hAlt hσ
@@ -97,7 +98,7 @@ theorem step_pair_not_le (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective �
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun h hh => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
       exact (Commute.zpow_left (show Commute (τ : MulAut V) d from (htc d hd).symm) k).eq)
-  have hDW := le_stabSub_fixV hDQ
+  have hDW := FixVLat.le_stabSub_fixV_of_le_normalizer hDQ
   have hkerκ : ∀ k : ↥(preSub ψ (permSetStab (Set.range ι))),
       restrictHom ψ ι _ le_rfl k = 1 → (k : MulAut V) = 1 ∨ (k : MulAut V) = τ := fun k hk => by
     rcases eq_one_or_eq_swap_of_range_ne_ne hpq hι (apply_mem_permSetStab (hK := le_rfl) k)

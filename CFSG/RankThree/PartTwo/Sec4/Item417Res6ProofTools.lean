@@ -49,10 +49,6 @@ theorem nonempty_autIn_mulEquiv_of_map_eq {X M : Type} [Group X] [Group M] (ψ :
   rw [← autIn_eq_torusImage]
   exact ⟨Sporadic.autInTopCongr ψ D⟩
 
-theorem card_eq_of_map_eq {X M : Type*} [Group X] [Group M] (ψ : X ≃* M) {D : Subgroup X}
-    {T : Subgroup M} (h : D.map ψ.toMonoidHom = T) : Nat.card D = Nat.card T := by
-  rw [← h, Subgroup.card_map_of_injective ψ.injective]
-
 end Res417Six
 
 end CFSG.RankThree.PartTwo.Sec4

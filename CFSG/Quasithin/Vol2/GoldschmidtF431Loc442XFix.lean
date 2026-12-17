@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442Fix
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442XGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,7 +63,7 @@ theorem Loc442DatumX.locX_fusion (D : Loc442DatumX M1 M2 T z t Vb q) (C : F431Co
     isConj_iff.2 ⟨g⁻¹, by simp⟩
   have hord : orderOf (ub : Mb) = 2 := by
     rw [Subgroup.orderOf_coe, ← orderOf_injective b2 C.inj₂ ub, hbu,
-      ← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hconj]
+      ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj]
     exact D.lie.orderOf_amalgamMap₁ C
   have hSyl2 : IsSylowTwoOf T M2 := F7.isSylowTwoOf_mono_right D.lie.sylow D.lie.T_le₂ le_top
   have hZ : IsConj z (ub : Mb) := by

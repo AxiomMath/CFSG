@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermBase
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -62,26 +63,6 @@ private theorem ite_inv_eq_ite_inv_iff {G : Type*} [Group G] {g : G} (hg : g⁻�
     (if P then g⁻¹ else g) = (if Q then g⁻¹ else g) ↔ (P ↔ Q) := by
   have hg' : g ≠ g⁻¹ := fun h => hg h.symm
   by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ, hg, hg']
-
-private theorem inv_ne_self_of_ne_one (hp : p.Prime) (hp2 : p ≠ 2)
-    {g : Multiplicative (ZMod p)} (hg : g ≠ 1) : g⁻¹ ≠ g := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  intro h
-  have hg2 : g ^ 2 = 1 := by
-    have hmul : g * g = g * g⁻¹ := by rw [h]
-    rw [pow_two, hmul, mul_inv_cancel]
-  have hdvd2 : orderOf g ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hg2
-  have hdvd_p : orderOf g ∣ p := by
-    have := orderOf_dvd_card (x := g)
-    simpa [ZMod.card] using this
-  have hcop : Nat.Coprime 2 p := by
-    rw [Nat.coprime_comm]
-    exact Nat.coprime_two_right.mpr (hp.odd_of_ne_two hp2)
-  have hgd : Nat.gcd 2 p = 1 := Nat.coprime_iff_gcd_eq_one.mp hcop
-  have hone : orderOf g ∣ 1 := by
-    rw [← hgd]
-    exact Nat.dvd_gcd hdvd2 hdvd_p
-  exact hg (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hone))
 
 private theorem eq_of_mem_image_swap {S : Finset (Fin n)} {i c c' : Fin n}
     (hc : c ∈ insert i (Finset.univ.filter fun x => x ∉ S))
@@ -154,7 +135,7 @@ private theorem signedVector_swap_injOn (hp : p.Prime) (hp2 : p ≠ 2)
         rwa [signedVector_apply_swap_self a (Equiv.swap i c) U u,
              signedVector_apply_swap_self a (Equiv.swap i c) U' u] at this
       exact (ite_inv_eq_ite_inv_iff
-        (inv_ne_self_of_ne_one hp hp2 (by simpa [nontrivialCoordinates] using hu))).mp hval
+        (fr_inv_ne_self hp hp2 (by simpa [nontrivialCoordinates] using hu))).mp hval
     · have huU : u ∉ U := fun h => hu (hUS h)
       have huU' : u ∉ U' := fun h => hu (hU'S h)
       simp [huU, huU']

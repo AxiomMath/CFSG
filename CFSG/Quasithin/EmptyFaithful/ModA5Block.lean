@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153F19
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -120,22 +122,6 @@ section Block
 
 variable {G : Type} [Group G]
 
-private theorem mem_pCore_iff_mem_blockQ' {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 L ↔ (x : G) ∈ blockQ L := by
-  show x ∈ CFSG.pCore 2 L ↔ (x : G) ∈ pCoreOf 2 L
-  unfold pCoreOf
-  exact (Subgroup.mem_map_iff_mem L.subtype_injective).symm
-
-private theorem blockU_le_blockQ' [Finite G] (L : Subgroup G) : blockU L ≤ blockQ L := by
-  rw [blockU, Subgroup.commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  have h := (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockQ L hg₂) g₁⁻¹).mp
-    (inv_mem hg₁)
-  have e : ⁅g₁, g₂⁆ = g₁ * (g₂ * g₁⁻¹ * g₂⁻¹) := by
-    rw [commutatorElement_def]; group
-  rw [e]
-  exact mul_mem hg₁ h
-
 private theorem toAdd_beta_conj {L : Subgroup G} {α : ↥L →* Alt5}
     {β : ↥(blockU L) →* Multiplicative (evenWeight 5)}
     (hβe : ∀ ℓ : ↥L, ∀ u v : ↥(blockU L), (v : G) = ℓ * u * ℓ⁻¹ → ∀ i : Fin 5,
@@ -153,7 +139,7 @@ end ModA5
 theorem a5FixedPoints_holds : A5FixedPoints := by
   intro G _ _ L P hL hP y hyL hyN hodd
   obtain ⟨α, hα, -, β, hβ, hβk, hβe⟩ := hL
-  have hUQ : blockU L ≤ blockQ L := ModA5.blockU_le_blockQ' L
+  have hUQ : blockU L ≤ blockQ L := CGT.Foote82.blockU_le_blockQ_aux L
   have hyU : y ∈ Subgroup.normalizer (blockU L : Set G) := C1.le_normalizer_blockU L hyL
   have hQ2 : IsPGroup 2 (P.subgroupOf L |>.map α) := (hP.2.1.comap_subtype (K := L)).map α
   have hQidx : ¬ 2 ∣ (P.subgroupOf L |>.map α).index := fun h =>
@@ -229,7 +215,7 @@ theorem a5FixedPoints_holds : A5FixedPoints := by
     have h := hiter (orderOf y)
     rw [pow_orderOf_eq_one, inv_one, mul_one, one_mul] at h
     exact mul_eq_right.mp h.symm
-  obtain ⟨a, ha⟩ := C1.exists_pow_eq_one_of_isPGroup (C1.blockQ_isPGroup L) (hUQ hcZ.1)
+  obtain ⟨a, ha⟩ := exists_pow_two_pow_eq_one (C1.blockQ_isPGroup L) (hUQ hcZ.1)
   have hcop : Nat.Coprime (orderOf y) (2 ^ a) :=
     Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr hodd)
   have hc1 : c = 1 := by

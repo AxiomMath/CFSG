@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item1923Parab
 import CFSG.RankThree.PartTwo.Sec18.Item185O23
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921Basic
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921Image
+import CFSG.Shared.Assembly.Defs_2
 
 public section
 
@@ -70,26 +71,6 @@ private theorem o23_conj_mem_inf {K L : Subgroup G} {n k : G}
   obtain ⟨hkK, hkL⟩ := Subgroup.mem_inf.mp hk
   exact Subgroup.mem_inf.mpr ⟨K.mul_mem (K.mul_mem hnK hkK) (K.inv_mem hnK),
     (Subgroup.mem_normalizer_iff.mp hnL k).mp hkL⟩
-
-omit [Finite G] in
-private theorem o23_pCoreOf_conj_mem {L : Subgroup G} {k z : G} (hk : k ∈ L)
-    (hz : z ∈ CFSG.Open.pCoreOf 2 L) : k * z * k⁻¹ ∈ CFSG.Open.pCoreOf 2 L := by
-  unfold CFSG.Open.pCoreOf at hz ⊢
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨(⟨k, hk⟩ : ↥L) * z' * (⟨k, hk⟩ : ↥L)⁻¹, ?_, ?_⟩
-  · exact (CFSG.pCore_normal (p := 2) (G := ↥L)).conj_mem z' hz' _
-  · simp
-
-omit [Finite G] in
-private theorem o23_pCoreOf_pow {L : Subgroup G} {z : G}
-    (hz : z ∈ CFSG.Open.pCoreOf 2 L) : ∃ k : ℕ, z ^ 2 ^ k = 1 := by
-  unfold CFSG.Open.pCoreOf at hz
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)) ⟨z', hz'⟩
-  refine ⟨k, ?_⟩
-  have h1 : z' ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have h2 := congrArg (fun x : ↥L => (x : G)) h1
-  simpa using h2
 
 private theorem o23_cube_key {M : Type*} [Group M] (a : M) (h3 : a * a * a = 1) :
     (a⁻¹ * a⁻¹)⁻¹ * (a⁻¹ * a⁻¹)⁻¹ = a := by
@@ -290,7 +271,7 @@ theorem step1923_O23
     rw [Subgroup.mem_subgroupOf]
     refine Subgroup.mem_inf.mpr ⟨X.mul_mem (X.mul_mem g.2 hnX) (X.inv_mem g.2), ?_⟩
     refine o23_mem_barActionImage.mpr ⟨u * z * u⁻¹, ?_, ?_⟩
-    · exact Subgroup.mem_inf.mpr ⟨o23_pCoreOf_conj_mem (Subgroup.mem_inf.mp hu).2
+    · exact Subgroup.mem_inf.mpr ⟨Quasithin.H13.kzPCoreOfConj_kz3 (Subgroup.mem_inf.mp hu).2
         (Subgroup.mem_inf.mp hz).1, mul_mem (mul_mem u.2 z.2) (inv_mem u.2)⟩
     · show Sec3.Sims321.barAut K (u * z * u⁻¹) =
         (g : MulAut (K ⧸ CFSG.pCore 2 K)) * (n : MulAut (K ⧸ CFSG.pCore 2 K)) *
@@ -299,7 +280,7 @@ theorem step1923_O23
   have hY2_2 : IsPGroup 2 Y2 := by
     intro y
     obtain ⟨z, hz, hz'⟩ := o23_mem_barActionImage.mp (Subgroup.mem_inf.mp y.2).2
-    obtain ⟨k, hk⟩ := o23_pCoreOf_pow (Subgroup.mem_inf.mp hz).1
+    obtain ⟨k, hk⟩ := HardMathSupport.Cooperstein.Proving.K1.pCoreOf_two_pow (Subgroup.mem_inf.mp hz).1
     refine ⟨k, Subtype.ext ?_⟩
     have hzk : z ^ 2 ^ k = 1 := Subtype.ext hk
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← hz', ← map_pow, hzk, map_one]

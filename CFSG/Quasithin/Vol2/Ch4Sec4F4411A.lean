@@ -2,6 +2,8 @@ module
 
 public import CFSG.Foundations.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -13,22 +15,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def PerfCentral (G : Type*) [Group G] : Prop :=
   ∀ U Y : Subgroup G, IsPGroup 2 U → ⁅Y, Y⁆ = Y → Y ≤ normalizer (U : Set G) → ⁅U, Y⁆ = ⊥
-
-theorem commutator_eq_top_of_perfect {Y : Subgroup G} (hY : ⁅Y, Y⁆ = Y) :
-    commutator Y = ⊤ := by
-  apply Subgroup.map_injective Y.subtype_injective
-  rw [Subgroup.map_subtype_commutator, hY, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem range_eq_bot_of_perfect {A S : Type*} [Group A] [Group S] [Group.IsSolvable S]
-    (hA : commutator A = ⊤) (f : A →* S) : f.range = ⊥ := by
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := S)
-  have h : ∀ k, Subgroup.derivedSeries A k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hA]
-  rw [MonoidHom.range_eq_map, ← h n, ← le_bot_iff, ← hn]
-  exact Subgroup.map_derivedSeries_le_derivedSeries f n
 
 theorem map_eq_one_of_perfect {Y : Subgroup G} (hY : ⁅Y, Y⁆ = Y) {S : Type*} [Group S]
     [Group.IsSolvable S] (f : Y →* S) (y : Y) : f y = 1 := by
@@ -75,27 +61,11 @@ theorem commutator_eq_bot_of_card_le_four {U Y : Subgroup G} [Finite U] (hU : Na
   calc y * u = y * u * y⁻¹ * y := by group
     _ = u * y := by rw [h2]
 
-theorem center_eq_bot_of_perfect {K : Type*} [Group K] [IsSimpleGroup K]
-    (hK : commutator K = ⊤) : center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator K = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      exact Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top x) y
-    obtain ⟨x, hx⟩ := exists_ne (1 : K)
-    have hx' : x ∈ commutator K := hK ▸ Subgroup.mem_top x
-    rw [hc, Subgroup.mem_bot] at hx'
-    exact hx hx'
-
 theorem perfCentral_quot_of_mulEquiv {K X : Type*} [Group K] [Group X] [IsSimpleGroup X]
     (hK : CFSG.IsQuasisimple K) (e : K ≃* X) (hX : PerfCentral X) :
     PerfCentral (K ⧸ center K) := by
   have : IsSimpleGroup K := e.isSimpleGroup
-  have hc : center K = ⊥ := center_eq_bot_of_perfect hK.1.commutator_eq_top
+  have hc : center K = ⊥ := center_eq_bot_of_simple_perfect_d4cls hK.1.commutator_eq_top
   exact perfCentral_of_mulEquiv
     (((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).trans e) hX
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryPositive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWittFlags
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -294,7 +295,7 @@ theorem map_tailFlag_uMap (L : Fin r → A) (C : Matrix (Fin r) (Fin r) K) (k : 
   constructor
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨h1, h2⟩ := mem_tailFlag_top_iff.1 (tailFlag_le_top k hw)
-    rw [LinearEquiv.coe_coe, uMap_apply_of_fst_inr L C h1 h2]
+    rw [LinearEquiv.coe_toLinearMap, uMap_apply_of_fst_inr L C h1 h2]
     exact hw
   · intro hv
     obtain ⟨h1, h2⟩ := mem_tailFlag_top_iff.1 (tailFlag_le_top k hv)
@@ -312,24 +313,24 @@ section DMap
     (Matrix.toLin' (fromBlocks ((D⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K) 0 0
       (D : Matrix (Fin r) (Fin r) K)ᵀ))
     (by
-      rw [← Matrix.toLin'_mul, fromBlocks_multiply]
-      simp [← Matrix.transpose_mul, Matrix.toLin'_one])
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, fromBlocks_multiply]
+      simp [← Matrix.transpose_mul, Matrix.mulVecLin_one])
     (by
-      rw [← Matrix.toLin'_mul, fromBlocks_multiply]
-      simp [← Matrix.transpose_mul, Matrix.toLin'_one])
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, fromBlocks_multiply]
+      simp [← Matrix.transpose_mul, Matrix.mulVecLin_one])
 
 theorem toMatrix'_dBlock (D : GL (Fin r) K) :
     LinearMap.toMatrix' ((dBlock D : (Fin r ⊕ Fin r → K) ≃ₗ[K] _) : (Fin r ⊕ Fin r → K) →ₗ[K] _) =
       fromBlocks (D : Matrix (Fin r) (Fin r) K) ((D : Matrix (Fin r) (Fin r) K) * 0) 0
         ((D⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K)ᵀ := by
   rw [mul_zero]
-  exact LinearMap.toMatrix'_toLin' _
+  exact Matrix.toMatrix'_mulVecLin _
 
 theorem dBlock_apply (D : GL (Fin r) K) (w : Fin r ⊕ Fin r → K) :
     dBlock D w = Sum.elim ((D : Matrix (Fin r) (Fin r) K) *ᵥ (w ∘ Sum.inl))
       (((D⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K)ᵀ *ᵥ (w ∘ Sum.inr)) := by
   change Matrix.toLin' _ w = _
-  rw [Matrix.toLin'_apply, fromBlocks_mulVec_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, fromBlocks_mulVec_apply]
   simp
 
 @[expose] noncomputable def dMap (D : GL (Fin r) K) (h : A ≃ₗ[K] A) :
@@ -355,7 +356,7 @@ theorem map_tailFlag_prodCongr (g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕
   rw [tailFlag_eq_map, ← Submodule.map_comp, ← Submodule.map_comp]
   congr 1
   refine LinearMap.ext fun v => ?_
-  simp only [LinearMap.comp_apply, LinearMap.inl_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.comp_apply, LinearMap.inl_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.prodCongr_apply, map_zero]
 
 theorem map_tailFlag_prodCongr_eq_iff (g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K))
@@ -437,7 +438,7 @@ theorem fst_inr_apply_eq_zero {g : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fi
   obtain ⟨hz1, hz2⟩ := mem_tailFlag_top_iff.1 hz
   have h := polar_hypVec (qA := qA) (g v) (.inl i)
   rw [Sum.swap_inl] at h
-  rw [← h, ← hzi, LinearEquiv.coe_coe, polar_map_of_mem hgO, polar_quadTail, hz2,
+  rw [← h, ← hzi, LinearEquiv.coe_toLinearMap, polar_map_of_mem hgO, polar_quadTail, hz2,
     polar_zero_right, add_zero, polar_quadPlus]
   exact Finset.sum_eq_zero fun k _ => by simp [hv k, hz1 k]
 
@@ -540,7 +541,7 @@ theorem exists_dMap_uMap_eq :
           (LinearMap.inl K (Fin r ⊕ Fin r → K) A)) = 0 := by
       refine LinearMap.pi_ext fun c x => ?_
       simp only [LinearMap.comp_apply, LinearMap.inl_apply, LinearMap.zero_apply,
-        LinearEquiv.coe_coe, LinearMap.snd_apply]
+        LinearEquiv.coe_toLinearMap, LinearMap.snd_apply]
       have hsx : ((Pi.single c x, 0) : (Fin r ⊕ Fin r → K) × A) = x • hypVec K A c := by
         rw [hypVec_smul, ← Pi.single_smul, smul_eq_mul, mul_one]
       rw [hsx, map_smul, Prod.smul_snd, hg'apply]

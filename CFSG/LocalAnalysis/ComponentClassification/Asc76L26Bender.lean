@@ -31,7 +31,7 @@ theorem exists_normal_bender (hO : CFSG.oddCore G = ⊥)
   · omega
   have hLn : (involutionPointHull z).Normal := minimalLocalFailure_hull_normal z
   have hcoreL : CFSG.oddCore (involutionPointHull z) = ⊥ :=
-    Lemma34.oddCore_eq_bot_of_normal' hO (involutionPointHull z)
+    AschbacherStrongEmbedding.oddCore_eq_bot_of_normal hO (involutionPointHull z)
   let q := QuotientGroup.mk' (CFSG.oddCore (involutionPointHull z))
   have hinj : Function.Injective q := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
@@ -115,7 +115,7 @@ theorem exists_normal_bender (hO : CFSG.oddCore G = ⊥)
     exact (mul_left_cancel this).symm
   have hKB : fusionIsBenderGroup (⁅involutionPointHull z, involutionPointHull z⁆ : Subgroup G) :=
     fusionIsBenderGroup_of_stronglyEmbedded
-      (Lemma34.oddCore_eq_bot_of_normal' hO ⁅involutionPointHull z, involutionPointHull z⁆)
+      (AschbacherStrongEmbedding.oddCore_eq_bot_of_normal hO ⁅involutionPointHull z, involutionPointHull z⁆)
       hgen hse hk₁2 hk₂2 hk12 hk12ne
   have hKrank : CFSG.BenderSuzuki.PFchapter1section1.TwoRankAtLeastTwo
       (⁅involutionPointHull z, involutionPointHull z⁆ : Subgroup G) := by

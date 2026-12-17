@@ -25,7 +25,7 @@ theorem fixedSubgroup_fieldBar_one_not_lieModel_PSp (h : UnitaryFieldData 2 f K)
   intro hfix
   have : CharP K 2 := h.charP
   have : Finite K := h.finite
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have hcase : (C : Matrix (Fin n) (Fin n) K) = 1 ∨
       ∃ r, n = 2 * r ∧ (C : Matrix (Fin n) (Fin n) K) = blockSwapJ n r := Or.inl h1
@@ -60,7 +60,7 @@ theorem fixedSubgroup_fieldBar_one_not_lieModel_PSp (h : UnitaryFieldData 2 f K)
   have hch' : IsCharacteristicP 2 (fixedSubgroup (primeFormFieldHom h hC σ)) :=
     LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv Φ.symm hch
   have : Finite (primeFormP h (C : Matrix (Fin n) (Fin n) K)) := by infer_instance
-  exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch' ⊤
+  exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch' ⊤
     (isPComponent_top_of_lieModel_PSp hfix)
 
 theorem exists_primeFormFieldHom_eq_of_lieModel_PSU' {S : Type} [Group S] {m f : ℕ}
@@ -81,7 +81,7 @@ theorem exists_primeFormFieldHom_eq_of_lieModel_PSU' {S : Type} [Group S] {m f :
     · exfalso
       have hfix' : LieModel (fixedSubgroup (primeFormFieldHom h hC₀ φ)) .PSp m' 2 f' := by
         rw [← hε]
-        exact LieType.CurtisTits.lieModel_of_mulEquiv
+        exact LieModel.of_mulEquiv
           (CatLeafProof.fixedSubgroupCongrEquiv ε θ) hfix
       exact fixedSubgroup_fieldBar_one_not_lieModel_PSp h hm hq hev hC₀ h1 φ hφ hfix'
     · exact Or.inl ⟨hodd, h1⟩

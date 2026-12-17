@@ -5,6 +5,9 @@ public import CFSG.Quasithin.MS93.S5BXZ
 public import CFSG.Quasithin.MS93.S5A53
 public import CFSG.Quasithin.MS93.MSPGen3
 public import CFSG.Quasithin.MS93.MSPSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -23,14 +26,6 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {k : ℕ} {F : Typ
 section Dict
 
 variable (hTM : T ≤ M)
-
-omit [Finite G] [Fintype F] in
-theorem vIm_le_of_le_vPre' {Y : Subgroup ↥(StatedSp 2 F)} {K : Subgroup (puAmalgam hTM).Universal}
-    (hK : K ≤ vPre hTM a Y) : vIm hTM a K ≤ Y := by
-  rintro _ ⟨m, hm, rfl⟩
-  obtain ⟨m', hm', he⟩ := hK hm
-  rw [(puAmalgam hTM).ofA_injective he] at hm'
-  exact hm'
 
 omit [Finite G] [Fintype F] in
 theorem vIm_map_conj (m : ↥M) (K : Subgroup (puAmalgam hTM).Universal) :
@@ -103,7 +98,7 @@ theorem commutator_le_imSp_L (h : PUHyp M T L) (hd : IsSp4Data M T L k F a) :
       obtain ⟨l, hl, t, ht, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hm
       obtain ⟨e, he⟩ := h.isPGroup ⟨(t : G), ht⟩
       have ht' : t ^ 2 ^ e = 1 := Subtype.ext (by simpa using congrArg Subtype.val he)
-      refine mem_of_pow_mem_of_coprime (S := imSp a L) (p := 3) (q := 2 ^ e)
+      refine mem_of_pow_mem_of_coprime_GB1 (Q := imSp a L) (a := 3) (b := 2 ^ e)
         (Nat.Coprime.pow_right _ (by norm_num)) (by rw [hg3]; exact one_mem _) ?_
       have hl1 : (QuotientGroup.mk' (imSp a L)) (a l) = 1 :=
         (QuotientGroup.eq_one_iff (a l)).2 (Subgroup.mem_map_of_mem a hl)
@@ -176,7 +171,7 @@ theorem lift56 (hd : IsSp4Data M T L k F a) {K : Subgroup (puAmalgam h.le).Unive
   obtain ⟨K', -, hK'M, rfl⟩ := exists_eq_imM h.le hK
   have hQK' : pCoreOf 2 M ≤ K' := by
     rw [qv_baseA_eq h] at hQK
-    exact (imM_le_imM_iff h.le (pCoreOf_le' M)).1 hQK
+    exact (imM_le_imM_iff h.le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).1 hQK
   rw [vIm_imM h]
   refine ⟨fun hL => ?_, fun htop => ?_⟩
   · rw [puTrans_L_baseA h]
@@ -197,7 +192,7 @@ theorem card_vIm (hd : IsSp4Data M T L k F a) {E : Subgroup (puAmalgam h.le).Uni
       simpa using congrArg Subtype.val hn
     have h2 := congrArg Subtype.val ((puAmalgam h.le).ofA_injective h1)
     simpa using h2
-  rw [vIm_imM h, qv_baseA_eq h, relIndex_imM h.le hE'M, hd.card_imSp_of_isPGroup h hE'2 hE'M]
+  rw [vIm_imM h, qv_baseA_eq h, S33.relIndex_imM h.le hE'M, hd.card_imSp_of_isPGroup h hE'2 hE'M]
 
 end Lift
 
@@ -276,7 +271,7 @@ theorem concl56_of (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h.le)}
           (Matrix.mulVecLin (MSP.mat (a y)⁻¹))) := by
       rw [show (puAmalgam h.le).ofA m₀ * (puAmalgam h.le).ofA y = (puAmalgam h.le).ofA (m₀ * y)
         from (map_mul _ _ _).symm, hconj, vIm_vPre h hd, MSP.qLine_map, MSP.qLine_map,
-        MSP.map_conj_map_conj, map_mul, _root_.mul_inv_rev]
+        szz_map_conj_mul, map_mul, _root_.mul_inv_rev]
     have htop := MSP.qLine_sup_qLine_eq_top hl₂ hl₁ hopp'
     have hK : rconj ((puAmalgam h.le).ofA m₀) (vPre h.le a (MSP.qLine l)) ⊔
         rconj ((puAmalgam h.le).ofA m₀ * (puAmalgam h.le).ofA y) (vPre h.le a (MSP.qLine l)) =
@@ -287,7 +282,7 @@ theorem concl56_of (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h.le)}
       exact sup_le (hvK₂ ▸ vIm_mono' h le_sup_right) (hvQ₁ ▸ vIm_mono' h le_sup_left)
     rintro z ⟨⟨hzZ, hz₁⟩, hz₂⟩
     have hzst : z ∈ stab (puAmalgam h.le) (baseA _) :=
-      (zm_le_qv_self _ (isMVtx_baseA _) h.critDist_pos |>.trans (qv_le_stab _ _)) hzZ
+      (zm_le_qv_self _ (PU.isMVtx_baseA _) h.critDist_pos |>.trans (qv_le_stab _ _)) hzZ
     have hle : stab (puAmalgam h.le) (baseA _) ≤ Subgroup.centralizer {z} := by
       rw [← hK]
       refine sup_le (fun w hw => ?_) (fun w hw => ?_)

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.B69Red
 public import CFSG.ClassicalGroups.Symplectic.Model
 public import CFSG.LieType.Universal.Symplectic
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -65,7 +66,7 @@ private theorem n4_secHom_mem_stabSub (hLVT : L ≤ stabSub VT) (hLC : L ≤ sta
     (hLV : ∀ g ∈ L, ∀ v ∈ V, g v ∈ V) (g : ↥L) :
     B5.secHom L hLVT hLC g ∈ stabSub (sec35Img VT C V) := by
   have h : (B5.secHom L hLVT hLC).range ≤ stabSub (sec35Img VT C V) := by
-    apply B1.le_stabSub_of_invariant
+    apply le_stabSub_of_forall
     rintro _ ⟨g, rfl⟩ x hx
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 hx
     rw [QuotientGroup.mk'_apply, B5.secHom_mk]
@@ -167,7 +168,7 @@ private theorem n4_stab_orbSup (hD : D3Std M Mp T L V) : Mp ≤ stabSub (orbSup 
   have hT : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
     rw [hD.hyp.Mp_eq]
     exact le_normalizer_conjClosure L T
-  refine B1.le_stabSub_of_invariant fun x hx w hw => ?_
+  refine le_stabSub_of_forall fun x hx w hw => ?_
   have key : orbSup T V ≤ (orbSup T V).comap x.toMonoidHom := by
     refine orbSup_le fun s hs => ?_
     rintro _ ⟨v, hv, rfl⟩
@@ -181,7 +182,7 @@ private theorem n4_stab_orbSup (hD : D3Std M Mp T L V) : Mp ≤ stabSub (orbSup 
 omit [Finite W] in
 private theorem n4_stab_C (T : Subgroup (MulAut W)) (V : Subgroup W) :
     Mp ≤ stabSub (orbSup T V ⊓ fixV Mp) :=
-  B1.le_stabSub_of_invariant fun x hx w hw => by
+  le_stabSub_of_forall fun x hx w hw => by
     rw [hw.2 x hx]
     exact hw
 
@@ -258,35 +259,6 @@ section Faithful
 
 variable {W : Type} [CommGroup W] [Finite W] {M T L : Subgroup (MulAut W)} {V : Subgroup W}
 
-private theorem n4_injective_of_faithful {V₁ : Type*} [CommGroup V₁] {D : FFModel} (hD : D.Faithful)
-    {H : Subgroup (MulAut V₁)} {U Z : Subgroup V₁} {π : D.Gam →* ↥H}
-    (h : D.RealizesVia H U Z π) : Function.Injective π :=
-  CFSG.Quasithin.FFModel.RealizesVia.injective_of_faithful_on hD h
-
-private theorem n4_center_eq_bot_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hmem : e.symm z ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.mp hz (e g)
-  rw [h, Subgroup.mem_bot] at hmem
-  rw [Subgroup.mem_bot]
-  simpa using congrArg e hmem
-
-private theorem n4_center_ne_top {G : Type*} [Group G] (hG : CFSG.IsQuasisimple G) :
-    Subgroup.center G ≠ ⊤ := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hG.2.2
-  apply hab
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  have hx : x ∈ Subgroup.center G := h ▸ Subgroup.mem_top x
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.mp hx y]
-
 private theorem n4_center_eq_bot_of_simple {G H : Type*} [Group G] [Group H] [IsSimpleGroup G]
     (π : G →* H) (hπ : Function.Surjective π) (hH : CFSG.IsQuasisimple H) :
     Subgroup.center H = ⊥ := by
@@ -300,7 +272,7 @@ private theorem n4_center_eq_bot_of_simple {G H : Type*} [Group G] [Group H] [Is
     rw [ha, map_one]
     exact Subgroup.one_mem _
   · exfalso
-    apply n4_center_ne_top hH
+    apply StandardType.TwoThreeOrth.center_ne_top_of_isQuasisimple hH
     rw [eq_top_iff]
     intro z _
     obtain ⟨a, rfl⟩ := hπ z
@@ -427,20 +399,20 @@ private theorem n4_injective (hA21 : AsA21SQTKSection) (hNC : AsA36NoOddCover) (
   rcases h5 with ⟨n, K, _, _, hK, π, hπ⟩ | ⟨n, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ |
     ⟨K, _, _, hK, π, hπ⟩ | ⟨α, π, hπ⟩
   ·
-    let e := MulEquiv.ofBijective π ⟨n4_injective_of_faithful (FFModel.nat_faithful _) hπ, hπ.1⟩
+    let e := MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
     exact hA (Or.inl ⟨n, K, inferInstance, inferInstance, hK, ⟨e.symm⟩⟩)
   ·
-    let e := MulEquiv.ofBijective π ⟨n4_injective_of_faithful (FFModel.nat_faithful _) hπ, hπ.1⟩
-    exact n4_inj_of_center hD (n4_center_eq_bot_of_equiv e (n4_center_statedSp hK))
+    let e := MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
+    exact n4_inj_of_center hD (center_eq_bot_congr e (n4_center_statedSp hK))
   ·
     have : IsSimpleGroup (FFModel.altDn 6).Gam :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
     exact n4_inj_of_center hD (n4_center_eq_bot_of_simple π hπ.1 hq)
   ·
-    let e := MulEquiv.ofBijective π ⟨n4_injective_of_faithful (FFModel.nat_faithful _) hπ, hπ.1⟩
+    let e := MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
     exact hA (Or.inr (Or.inl ⟨K, inferInstance, inferInstance, by simpa using hK, ⟨e.symm⟩⟩))
   ·
-    let e := MulEquiv.ofBijective π ⟨n4_injective_of_faithful (FFModel.nat_faithful _) hπ, hπ.1⟩
+    let e := MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
     exact hA (Or.inr (Or.inr ⟨K, inferInstance, inferInstance, by simpa using hK, ⟨e.symm⟩⟩))
   ·
     have : IsSimpleGroup (FFModel.a7Four α).Gam :=

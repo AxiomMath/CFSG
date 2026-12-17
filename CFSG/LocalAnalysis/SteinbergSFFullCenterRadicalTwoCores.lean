@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterRootNormalizers
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBMBinaryAffinePlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -322,8 +324,8 @@ theorem E_comm_U (h : FCHyp L K n φ t) (i : Axis) {e : G} (he : e ∈ 𝐄[i]) 
 theorem U_le_center_E (h : FCHyp L K n φ t) (i : Axis) :
     𝐔[i] ≤ (center 𝐄[i]).map 𝐄[i].subtype := by
   intro u hu
-  refine mem_center_map_iff.mpr ⟨?_, fun y hy => ?_⟩
-  · exact h.D_le_E i (h.B_le_D i (mem_sup_right (pull_mono φ (rootU_le_rootA i) hu)))
+  refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨?_, fun y hy => ?_⟩
+  · exact h.D_le_E i (h.B_le_D i (Subgroup.mem_sup_right (pull_mono φ (rootU_le_rootA i) hu)))
   · calc y * u = (y * u * y⁻¹) * y := by group
       _ = u * y := by rw [E_comm_U h i hy hu]
 
@@ -331,7 +333,7 @@ theorem commutator_E_A (h : FCHyp L K n φ t) (i : Axis) : ⁅𝐄[i], 𝐀[i]�
   rw [commutator_le]
   intro e he a ha
   have h1 : a⁻¹ * (e * a * e⁻¹) ∈ 𝐔[i] := (kernel_A h i (map_subtype_le _ he)).mpr he a ha
-  have haN : a ∈ 𝐍[i] := le_normalizer (mem_sup_right ha)
+  have haN : a ∈ 𝐍[i] := le_normalizer (Subgroup.mem_sup_right ha)
   rw [commutatorElement_def, show e * a * e⁻¹ * a⁻¹ = a * (a⁻¹ * (e * a * e⁻¹)) * a⁻¹ by group]
   exact (h.actHyp i).conj_U a haN _ h1
 
@@ -343,7 +345,7 @@ theorem commD_mem_U (h : FCHyp L K n φ t) (i : Axis) {d : G} (hd : d ∈ 𝐃[i
 omit [Finite G] [Finite K] in
 theorem A_mul_comm (h : FCHyp L K n φ t) (i : Axis) {x y : G} (hx : x ∈ 𝐀[i]) (hy : y ∈ 𝐀[i]) :
     x * y = y * x :=
-  h.B_comm i (mem_sup_right hx) (mem_sup_right hy)
+  h.B_comm i (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_right hy)
 
 theorem commD_mul (h : FCHyp L K n φ t) (i : Axis) {d : G} (hd : d ∈ 𝐃[i]) {a b : G}
     (ha : a ∈ 𝐀[i]) (hb : b ∈ 𝐀[i]) :
@@ -405,7 +407,7 @@ theorem commD_conj_s (h : FCHyp L K n φ t) (i : Axis) {d : G} (hd : d ∈ 𝐃[
   have hdN : d ∈ 𝐍[i] := h.twoCore.M_le_normalizer_B φ i (map_subtype_le _ hd)
   have ha' : s * a * s⁻¹ ∈ 𝐀[i] := (psiG_conj_s h.twoCore φ i M ha).1
   have hda' : d * (s * a * s⁻¹) * d⁻¹ ∈ 𝐀[i] := (h.actHyp i).conj_A d hdN _ ha'
-  have hbc := h.B_comm i hb (mem_sup_right hda')
+  have hbc := h.B_comm i hb (Subgroup.mem_sup_right hda')
   have hc := commD_mem_U h i hd ha
   calc d * (s * a * s⁻¹) * d⁻¹ * (s * a * s⁻¹)⁻¹
       = (s * d * s⁻¹ * d⁻¹) * (d * (s * a * s⁻¹) * d⁻¹) * (s * d * s⁻¹ * d⁻¹)⁻¹ *
@@ -454,8 +456,8 @@ theorem center_D (h : FCHyp L K n φ t) (i : Axis) : (center 𝐃[i]).map 𝐃[i
   have hAD : 𝐀[i] ≤ 𝐃[i] := le_sup_right.trans (h.B_le_D i)
   apply le_antisymm
   · intro x hx
-    obtain ⟨hxD, hxc⟩ := mem_center_map_iff.mp hx
-    have htD : t ∈ 𝐃[i] := h.B_le_D i (mem_sup_left (mem_zpowers t))
+    obtain ⟨hxD, hxc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hx
+    have htD : t ∈ 𝐃[i] := h.B_le_D i (Subgroup.mem_sup_left (mem_zpowers t))
     have hxC : x ∈ 𝐂 := mem_centralizer_singleton_iff.mpr (hxc t htD).symm
     have hxB : x ∈ 𝐁[i] := by
       have h1 : x ∈ 𝐃[i] ⊓ 𝐂 := mem_inf.mpr ⟨hxD, hxC⟩
@@ -481,7 +483,7 @@ theorem center_D (h : FCHyp L K n φ t) (i : Axis) : (center 𝐃[i]).map 𝐃[i
       have h5 : Nat.card K ^ 3 < Nat.card K ^ 4 := Nat.pow_lt_pow_right (by omega) (by norm_num)
       omega
   · intro a ha
-    exact mem_center_map_iff.mpr ⟨hAD ha, fun y hy => D_comm_A h i hy ha⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hAD ha, fun y hy => D_comm_A h i hy ha⟩
 
 end Cores
 

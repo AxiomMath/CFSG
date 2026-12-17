@@ -43,7 +43,7 @@ theorem exists_mem_centralizer_E7 {k : Type} [Field k] [Finite k] [CharP k 2] {G
     (a := 1) (by rw [pow_one]; exact CFSG.LieType.Chevalley.det_cartan_E7)
     (fun i h hh => conj_xm_eq_of_mem_normalizer e7Data_valid k ?_) ψ hker hc
   simp only [ggTorus, Subgroup.mem_iInf] at hh
-  exact hh _ (single_mem_roots i)
+  exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
 
 end PsiDiag.Minu
 

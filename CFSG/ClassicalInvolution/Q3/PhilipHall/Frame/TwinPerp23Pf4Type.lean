@@ -38,9 +38,9 @@ variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2
 
 theorem involution_mem_sylow {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) {J T : Subgroup Y} {w : Y}
     (hJ : J ∈ Ω) (hw : IsUniqueInvolution J w) (hT : IsSylow2In T J) : w ∈ T := by
-  obtain ⟨x, hx, ox⟩ := CFSG.ClassicalInvolution.Q8P.P25.exists_orderOf_eq_four_of_mem_RSet hΩ
+  obtain ⟨x, hx, ox⟩ := T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ
     (mem_RSet_of_isSylow2In hJ hT)
-  have : x * x = w := TwinPerp.sq_eq_of_orderOf_four hw (hT.1 hx) ox
+  have : x * x = w := U4.mul_self_eq_of_orderOf_four hw (hT.1 hx) ox
   exact this ▸ T.mul_mem hx hx
 
 theorem exists_std_t (hc : P23Cfg n Y R S t K' W u e g) :

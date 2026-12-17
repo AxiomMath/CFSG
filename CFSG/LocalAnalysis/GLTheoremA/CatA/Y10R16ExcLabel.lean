@@ -7,8 +7,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.Shared
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerSymplecticOrth
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.Adapters.TauCetiExceptional.BridgeTransport
-public import Certificates.Certificate13603
-public import Certificates.Certificate63001
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
@@ -32,7 +30,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
-public import Certificates.Certificate8026Base
+public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6SimpleWeylCheck
 
 public section
 

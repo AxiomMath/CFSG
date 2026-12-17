@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.E27.Fusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -23,17 +24,6 @@ theorem card_inf_centralizer_comap (e : K ≃* J) (T : Subgroup J) (x : K) :
     exact ⟨h1, h2.map (e : K →* J)⟩
   · rintro ⟨h1, h2⟩
     exact ⟨h1, Commute.of_map e.injective h2⟩
-
-theorem card_centralizer_equiv (e : K ≃* J) (x : K) :
-    Nat.card ↥(centralizer ({e x} : Set J)) = Nat.card ↥(centralizer ({x} : Set K)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
-  change (y ∈ centralizer ({x} : Set K)) ↔ (e y ∈ centralizer ({e x} : Set J))
-  simp only [mem_centralizer_singleton_iff]
-  constructor
-  · intro h2
-    exact h2.map (e : K →* J)
-  · intro h2
-    exact Commute.of_map e.injective h2
 
 theorem card_comap_equiv (e : K ≃* J) (T : Subgroup J) :
     Nat.card ↥(T.comap (e : K →* J)) = Nat.card ↥T := by

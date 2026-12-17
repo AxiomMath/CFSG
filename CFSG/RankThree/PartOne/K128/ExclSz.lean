@@ -16,13 +16,13 @@ open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 theorem kf128SylTag_twistedG2 : KF128SylTag .twistedG2 := by
   intro J _ _ _ _ T _ _ π _ _ p _ _ _ _ n f₀ _ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := LieModel.admissible hM
   exact absurd hadm.2.2.2.1 (by norm_num)
 
 theorem kf128SylTag_Tits : KF128SylTag .Tits := by
   intro J _ _ _ _ T _ _ π _ _ p hp hp5 _ _ n f₀ _ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := LieModel.admissible hM
   have h1 : p * f₀ = 1 := hadm.2.2.2.2
   have : p ∣ 1 := ⟨f₀, h1.symm⟩
   exact hp.one_lt.ne' (Nat.dvd_one.1 this)

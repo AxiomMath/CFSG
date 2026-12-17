@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155E0Defs
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1SzLayer
 import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -11,25 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
 open CFSG CFSG.RankThree.S4Free CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem isPGroup_three_of_pow_three {A : Subgroup G} (hA3 : ∀ a ∈ A, a ^ 3 = 1) :
-    IsPGroup 3 ↥A := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [IsPGroup.iff_orderOf]
-  intro a
-  have h3 : a ^ 3 = 1 := Subtype.ext (by simpa using hA3 a a.2)
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h3) with h | h
-  · exact ⟨0, by simp [h]⟩
-  · exact ⟨1, by simp [h]⟩
-
-private theorem isSylowOf_map_hom {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ}
-    [Fact p.Prime] {P K : Subgroup X} (h : IsSylowOf p P K) (f : X →* Y) :
-    IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 private def conjAut (H : Subgroup G) {a : G} (ha : a ∈ Subgroup.normalizer (H : Set G)) :
     MulAut ↥H where
@@ -137,7 +120,7 @@ theorem layerOddPreimage_le_centralizer_of_szSections {H A : Subgroup G}
         Subgroup.map_subgroupOf_eq_of_le hE0H]
       exact hR
     rw [hE0sub] at h1
-    have h2 := isSylowOf_map_hom h1 π
+    have h2 := Quasithin.H13.NQBlock.isSylowOf_map' h1 π
     rw [Subgroup.map_comap_eq_self_of_surjective hπ] at h2
     exact ⟨R, h2, hRC, hR.le.trans hE0H⟩
   have hmodO : ∀ a ∈ A, ∀ e ∈ layerOddPreimage H,

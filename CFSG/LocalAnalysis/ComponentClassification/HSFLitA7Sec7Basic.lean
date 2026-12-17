@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Fusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -197,12 +200,6 @@ theorem xF_conj_yF : F.xF * F.yF * F.xF⁻¹ = S.z * F.yF := by
 
 end Frame
 
-theorem elemAbelianTwo_sup {V : Subgroup X} (hV : ElemAbelianTwo V) {g : X} (hg2 : g ^ 2 = 1)
-    (hgc : ∀ a ∈ V, g * a = a * g) : ElemAbelianTwo (V ⊔ zpowers g) := by
-  by_cases hgV : g ∈ V
-  · rwa [sup_eq_left.mpr (zpowers_le.mpr hgV)]
-  · exact (hV.sup_zpowers hg2 hgV hgc).1
-
 theorem card_sup_of_not_mem {V : Subgroup X} (hV : ElemAbelianTwo V) {g : X} (hg2 : g ^ 2 = 1)
     (hgV : g ∉ V) (hgc : ∀ a ∈ V, g * a = a * g) :
     Nat.card (V ⊔ zpowers g : Subgroup X) = 2 * Nat.card V :=
@@ -214,15 +211,6 @@ theorem mem_or_of_mem_sup {V : Subgroup X} (hV : ElemAbelianTwo V) {g : X} (hg2 
   · rw [sup_eq_left.mpr (zpowers_le.mpr hgV)] at ha
     exact Or.inl ha
   · exact (hV.sup_zpowers hg2 hgV hgc).2.1 a ha
-
-omit [Finite X] in
-theorem closure_pair_eq (a b : X) : closure ({a, b} : Set X) = zpowers a ⊔ zpowers b := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure, ← zpowers_eq_closure]
-
-omit [Finite X] in
-theorem closure_triple_eq (a b c : X) :
-    closure ({a, b, c} : Set X) = zpowers a ⊔ zpowers b ⊔ zpowers c := by
-  rw [Set.insert_eq, Subgroup.closure_union, closure_pair_eq, ← zpowers_eq_closure, sup_assoc]
 
 omit [Finite X] in
 theorem closure_quad_eq (a b c d : X) :
@@ -264,7 +252,7 @@ theorem IsRefl.comm_B (h : IsRefl F yi) {b : X} (hb : b ∈ S.B) : yi * b = b * 
 
 theorem IsRefl.elemAbelianTwo_E (h : IsRefl F yi) : ElemAbelianTwo (S.E yi) := by
   rw [E_eq]
-  exact elemAbelianTwo_sup elemAbelianTwo_B h.sq fun _ hb => h.comm_B hb
+  exact HSDihedral.elem_sup_zpowers elemAbelianTwo_B h.sq fun _ hb => h.comm_B hb
 
 theorem IsRefl.card_E (h : IsRefl F yi) : Nat.card (S.E yi) = 16 := by
   rw [E_eq, card_sup_of_not_mem elemAbelianTwo_B h.sq h.not_mem_B fun _ hb => h.comm_B hb,
@@ -272,7 +260,7 @@ theorem IsRefl.card_E (h : IsRefl F yi) : Nat.card (S.E yi) = 16 := by
 
 theorem B_le_E (yi : X) : S.B ≤ S.E yi := by rw [E_eq]; exact le_sup_left
 
-theorem mem_E_self (yi : X) : yi ∈ S.E yi := by rw [E_eq]; exact mem_sup_right (mem_zpowers _)
+theorem mem_E_self (yi : X) : yi ∈ S.E yi := by rw [E_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem t_mem_E (yi : X) : S.t ∈ S.E yi := B_le_E yi t_mem_B
 
@@ -301,16 +289,16 @@ theorem eq_of_elem_le_T {A : Subgroup X} (hA : ElemAbelianTwo A) (hAT : A ≤ S.
     omega
   have ha2 := hA.sq_eq_one a haA
   have hBa : ElemAbelianTwo (S.B ⊔ zpowers a) :=
-    elemAbelianTwo_sup elemAbelianTwo_B ha2 fun _ hb => (S.central_of_mem_B hb (hAT haA)).symm
+    HSDihedral.elem_sup_zpowers elemAbelianTwo_B ha2 fun _ hb => (S.central_of_mem_B hb (hAT haA)).symm
   have hcardBa : Nat.card (S.B ⊔ zpowers a : Subgroup X) = 16 := by
     rw [card_sup_of_not_mem elemAbelianTwo_B ha2 haB
       (fun _ hb => (S.central_of_mem_B hb (hAT haA)).symm), S.card_B]
   have hC : ∀ c ∈ S.data.T, c * a = a * c → c ∈ S.B ⊔ zpowers a := by
     intro c hc hca
     rcases mem_B_or_of_comm (hAT haA) ha2 haB hc hca with hB | hB
-    · exact mem_sup_left hB
-    · have := mul_mem (show c * a ∈ S.B ⊔ zpowers a from mem_sup_left hB)
-        (inv_mem (mem_sup_right (mem_zpowers a)))
+    · exact Subgroup.mem_sup_left hB
+    · have := mul_mem (show c * a ∈ S.B ⊔ zpowers a from Subgroup.mem_sup_left hB)
+        (inv_mem (Subgroup.mem_sup_right (mem_zpowers a)))
       rwa [mul_inv_cancel_right] at this
   have hAle : A ≤ S.B ⊔ zpowers a := fun b hb => hC b (hAT hb) (hA.comm b hb a haA)
   have heq : A = S.B ⊔ zpowers a := Subgroup.eq_of_le_of_card_ge hAle (by rw [hcardBa, hcard])
@@ -342,7 +330,7 @@ theorem le_of_le_centralizer {A : Subgroup X} (hA : ElemAbelianTwo A)
     rw [card_map_of_injective (MulAut.conj c).injective, hcard]
   intro p hp
   have hmem : φ p ∈ A.map φ := by
-    refine eq_of_elem_le_T hA' hA'T hcard' (hcT ⟨p, mem_sup_left hp, rfl⟩) ?_
+    refine eq_of_elem_le_T hA' hA'T hcard' (hcT ⟨p, Subgroup.mem_sup_left hp, rfl⟩) ?_
     rintro _ ⟨a, ha, rfl⟩
     rw [← map_mul, ← map_mul, (mem_centralizer_iff.mp (hPA hp)) a ha]
   obtain ⟨a, ha, hap⟩ := hmem
@@ -353,7 +341,7 @@ structure IsK (ki : X) : Prop where
   not_mem : ki ∉ (zpowers S.z ⊔ zpowers S.t : Subgroup X)
 
 theorem zt_le_RK : (zpowers S.z ⊔ zpowers S.t : Subgroup X) ≤ S.data.R ⊔ S.data.K :=
-  sup_le (zpowers_le.mpr (mem_sup_left S.z_mem)) (zpowers_le.mpr (mem_sup_right S.data.t_mem_K))
+  sup_le (zpowers_le.mpr (Subgroup.mem_sup_left S.z_mem)) (zpowers_le.mpr (Subgroup.mem_sup_right S.data.t_mem_K))
 
 theorem isK_kF (F : S.Frame) : IsK (S := S) F.kF :=
   ⟨kF_mem_B F, fun h => F.kF_not_mem (zt_le_RK h)⟩
@@ -361,7 +349,7 @@ theorem isK_kF (F : S.Frame) : IsK (S := S) F.kF :=
 theorem isK_zkF (F : S.Frame) : IsK (S := S) (S.z * F.kF) := by
   refine ⟨mul_mem z_mem_B (kF_mem_B F), fun h => F.kF_not_mem (zt_le_RK ?_)⟩
   have := mul_mem (inv_mem (show S.z ∈ (zpowers S.z ⊔ zpowers S.t : Subgroup X) from
-    mem_sup_left (mem_zpowers _))) h
+    Subgroup.mem_sup_left (mem_zpowers _))) h
   rwa [inv_mul_cancel_left] at this
 
 variable {ki : X}
@@ -384,13 +372,13 @@ theorem elemAbelianTwo_zk (hk : IsK (S := S) ki) :
 theorem IsRefl.elemAbelianTwo_E0 (h : IsRefl F yi) (hk : IsK (S := S) ki) :
     ElemAbelianTwo (S.E0 yi ki) := by
   rw [E0_eq]
-  exact elemAbelianTwo_sup (elemAbelianTwo_zk hk) h.sq fun _ hb => h.comm_B (zk_le_B hk hb)
+  exact HSDihedral.elem_sup_zpowers (elemAbelianTwo_zk hk) h.sq fun _ hb => h.comm_B (zk_le_B hk hb)
 
 theorem card_zk (hk : IsK (S := S) ki) : Nat.card (zpowers S.z ⊔ zpowers ki : Subgroup X) = 4 := by
   have hz : ElemAbelianTwo (zpowers S.z) :=
     ⟨fun a ha b hb => commute_of_mem_B (zpowers_le.mpr z_mem_B ha) (zpowers_le.mpr z_mem_B hb),
       fun a ha => S.sq_of_mem_B (zpowers_le.mpr z_mem_B ha)⟩
-  rw [card_sup_of_not_mem hz hk.sq (fun h => hk.not_mem (mem_sup_left h))
+  rw [card_sup_of_not_mem hz hk.sq (fun h => hk.not_mem (Subgroup.mem_sup_left h))
     (fun a ha => commute_of_mem_B hk.mem (zpowers_le.mpr z_mem_B ha)),
     Nat.card_zpowers, orderOf_eq_prime z_sq S.z_ne_one]
 
@@ -400,7 +388,7 @@ theorem IsRefl.card_E0 (h : IsRefl F yi) (hk : IsK (S := S) ki) : Nat.card (S.E0
 
 theorem t_not_mem_zt' : S.t ∉ (zpowers S.z : Subgroup X) := by
   intro h
-  rcases eq_one_or_eq_of_mem_zpowers z_sq h with h1 | h1
+  rcases mem_zpowers_of_sq z_sq h with h1 | h1
   · exact S.t_ne_one h1
   · exact S.data.t_not_mem_L (h1 ▸ S.z_mem.2)
 
@@ -417,7 +405,7 @@ theorem IsRefl.t_not_mem_E0 (h : IsRefl F yi) (hk : IsK (S := S) ki) : S.t ∉ S
     · exact t_not_mem_zt' h2
     · apply hk.not_mem
       have : (S.t * ki)⁻¹ * S.t ∈ (zpowers S.z ⊔ zpowers S.t : Subgroup X) :=
-        mul_mem (inv_mem (mem_sup_left h2)) (mem_sup_right (mem_zpowers _))
+        mul_mem (inv_mem (Subgroup.mem_sup_left h2)) (Subgroup.mem_sup_right (mem_zpowers _))
       rwa [show (S.t * ki)⁻¹ * S.t = ki⁻¹ by group, inv_mem_iff] at this
   · apply h.not_mem_B
     have := mul_mem (inv_mem t_mem_B) (zk_le_B hk h1)
@@ -443,59 +431,6 @@ theorem IsRefl.mem_E0_or (h : IsRefl F yi) (hk : IsK (S := S) ki) {e : X} (he : 
     e ∈ S.E0 yi ki ∨ e * S.t ∈ S.E0 yi ki := by
   rw [h.E_eq_E0_sup hk] at he
   exact mem_or_of_mem_sup (h.elemAbelianTwo_E0 hk) S.t_sq (fun _ he => h.comm_E0_t hk he) he
-
-omit [Finite X] in
-theorem conj_mul_eq' (g a b : X) : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by
-  group
-
-omit [Finite X] in
-theorem conj_eq_of_comm' {e a : X} (h : e * a = a * e) : e * a * e⁻¹ = a := by
-  rw [h, mul_inv_cancel_right]
-
-omit [Finite X] in
-theorem mem_or_of_mem_sup_zpowers {V : Subgroup X} {g : X} (hg : g ∈ normalizer (V : Set X))
-    (hg2 : g ^ 2 ∈ V) {a : X} (ha : a ∈ V ⊔ zpowers g) : a ∈ V ∨ a * g⁻¹ ∈ V := by
-  have hN : zpowers g ≤ normalizer (V : Set X) := zpowers_le.mpr hg
-  have ha' : a ∈ (V : Set X) * (zpowers g : Set X) := by
-    rw [← coe_mul_of_right_le_normalizer_left V _ hN]
-    exact ha
-  obtain ⟨b, hb, c, hc, rfl⟩ := ha'
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hc
-  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · left
-    refine mul_mem hb ?_
-    rw [zpow_mul, show g ^ (2 : ℤ) = g ^ 2 from zpow_natCast g 2]
-    exact zpow_mem hg2 m
-  · right
-    simp only
-    rw [zpow_add, zpow_mul, show g ^ (2 : ℤ) = g ^ 2 from zpow_natCast g 2, zpow_one,
-      mul_assoc, mul_assoc, mul_inv_cancel, mul_one]
-    exact mul_mem hb (zpow_mem hg2 m)
-
-omit [Finite X] in
-theorem conj_mem_of_map_eq {H : Subgroup X} {n : X}
-    (hn : H.map (MulAut.conj n).toMonoidHom = H) {h : X} (hh : h ∈ H) : n * h * n⁻¹ ∈ H := by
-  rw [← hn]
-  exact ⟨h, hh, rfl⟩
-
-omit [Finite X] in
-theorem mem_normalizer_of_map_eq {H : Subgroup X} {n : X}
-    (hn : H.map (MulAut.conj n).toMonoidHom = H) : n ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨conj_mem_of_map_eq hn, fun hh => ?_⟩
-  rw [← hn] at hh
-  obtain ⟨a, ha, he⟩ := hh
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at he
-  have : a = h := by
-    have := congrArg (fun b => n⁻¹ * b * n) he
-    simpa [mul_assoc] using this
-  rwa [← this]
-
-omit [Finite X] in
-theorem conj_mem_of_mem_normalizer {H : Subgroup X} {n : X} (hn : n ∈ normalizer (H : Set X))
-    {h : X} (hh : h ∈ H) : n * h * n⁻¹ ∈ H :=
-  (mem_normalizer_iff.mp hn h).mp hh
 
 omit [Finite X] in
 theorem mul_mem_zpowers_iff {a b : X} (hab : a * b = b * a) (hb2 : b ^ 2 = 1)
@@ -573,7 +508,7 @@ theorem fix_E_of_fix (F : S.Frame) (yi : X) {g : X} (hz : g * S.z * g⁻¹ = S.z
     rw [E_eq, B_eq_kF F]
     exact sup_le (sup_le (sup_le (zpowers_le.mpr (hfix _ hz)) (zpowers_le.mpr (hfix _ ht)))
       (zpowers_le.mpr (hfix _ hk))) (zpowers_le.mpr (hfix _ hy))
-  exact conj_eq_of_comm' (mem_centralizer_singleton_iff.mp (hle he)).symm
+  exact conj_of_comm (mem_centralizer_singleton_iff.mp (hle he)).symm
 
 end Sec7
 

@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotMainSetup
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapNormalize
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwap
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -123,8 +130,8 @@ theorem factorization_card_le_of_le_centralizer_E7_swap (hL : standardComponentI
     (hXt : X ≤ centralizer ({t} : Set G)) :
     (Nat.card X).factorization 2 ≤ 63 * f + 1 + f.factorization 2 := by
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (adjointGroup .E7 K) := by
     have : Finite (ModGL Tag.E7 K) := finite_modGL
@@ -136,8 +143,8 @@ theorem factorization_card_le_of_le_centralizer_E7_swap (hL : standardComponentI
   have hf0 : f ≠ 0 := by omega
   have hN0 : Nat.card (adjointGroup .E7 K) * f ≠ 0 := mul_ne_zero hC0 hf0
   have h5 := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' (mul_ne_zero two_ne_zero hN0)).2 h4 2
-  rw [Nat.factorization_mul two_ne_zero hN0, Finsupp.add_apply, Nat.factorization_mul hC0 hf0,
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [Nat.factorization_mul two_ne_zero hN0, add_apply, Nat.factorization_mul hC0 hf0,
+    add_apply, Nat.Prime.factorization_self Nat.prime_two,
     E6Pilot.factorization_card_adjointGroup hK,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_E7] at h5
   omega
@@ -166,8 +173,8 @@ theorem inf_centralizer_eq_of_swap_E7 (hset : StandardSetting G L) {f : ℕ} {K 
     [Field K₁] (hK₁ : Nat.card K₁ = 2 ^ f) (e₁ : M₁ ≃* adjointGroup .E7 K₁)
     (h₁₂ : M₂ ≤ centralizer (M₁ : Set G)) (hswap : M₁.map (MulAut.conj t).toMonoidHom = M₂) :
     (M₁ ⊔ M₂) ⊓ centralizer ({t} : Set G) = L := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₁
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨φ, hφinj, hφ⟩ := F4Pilot.exists_injective_eq_range_of_swap h₁₂
     (inf_eq_bot_of_le_centralizer_E7 e₁ h₁₂) ht2 hswap
@@ -196,8 +203,8 @@ theorem exists_le_inf_centralizer_of_inner_E7 {t : G} (ht : orderOf t = 2) {M : 
     {f : ℕ} {K₁ : Type} [Field K₁] (hK₁ : Nat.card K₁ = 2 ^ f) (eM : M ≃* adjointGroup .E7 K₁)
     (hin : ∃ m ∈ M, ∀ x ∈ M, t * x * t⁻¹ = m * x * m⁻¹) :
     ∃ X : Subgroup G, X ≤ M ⊓ centralizer ({t} : Set G) ∧ 2 ^ (33 * f) ∣ Nat.card X := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₁
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK₁
+  have := charTwo_of_natCard_eq_two_pow hK₁
   obtain ⟨m₀, hm₀M, hm₀⟩ := hin
   obtain ⟨w, hwM, hw2, hwC⟩ := E6Pilot.exists_involution_centralizer_le_of_inner_of_center_eq_bot
     ht eM (center_adjointGroup_eq_bot_field _ K₁)
@@ -225,7 +232,7 @@ theorem perfect_card_inf_centralizer_of_outer_E7 {t : G} (ht : orderOf t = 2) {M
       ⁅M ⊓ centralizer ({t} : Set G), M ⊓ centralizer ({t} : Set G)⁆ =
         M ⊓ centralizer ({t} : Set G) ∧
       Nat.card (M ⊓ centralizer ({t} : Set G) : Subgroup G) = ordE7 (2 ^ e') := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK₁
   set β : MulAut M := M.normalizerMonoidHom ⟨t, htM⟩ with hβdef
   set α : MulAut (adjointGroup .E7 K₁) := (eM.symm.trans β).trans eM with hαdef
   have hα2 : α ^ 2 = 1 := (F4Pilot.pow_two_conj_eq_one_iff eM β).2
@@ -274,14 +281,14 @@ theorem swap_and_inf_centralizer_eq_of_mem_normalizer_E7 (hset : StandardSetting
     (h₁₂ : M₂ ≤ centralizer (M₁ : Set G))
     (htM : t ∈ normalizer ((M₁ ⊔ M₂ : Subgroup G) : Set G)) :
     M₁.map (MulAut.conj t).toMonoidHom = M₂ ∧ (M₁ ⊔ M₂) ⊓ centralizer ({t} : Set G) = L := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₁
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK₂
   have hf : 1 ≤ f := F4Pilot.one_le_of_natCard_eq_two_pow hK
   have hsimple : ∀ {K' : Type} [Field K'] [Finite K'] {M : Subgroup G},
       (M ≃* adjointGroup .E7 K') → IsSimpleGroup M := by
     intro K' _ _ M eM
-    have := isSimpleGroup_of_isQuasisimple_of_center_eq_bot
+    have := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K')
       (center_adjointGroup_eq_bot_field .E7 K')
     exact eM.isSimpleGroup
@@ -290,7 +297,7 @@ theorem swap_and_inf_centralizer_eq_of_mem_normalizer_E7 (hset : StandardSetting
     intro K' _ _ M eM
     have : Group.IsPerfect (adjointGroup .E7 K') :=
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K').1
-    have := (isSimpleGroup_of_isQuasisimple_of_center_eq_bot
+    have := (Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K')
       (center_adjointGroup_eq_bot_field .E7 K')).toNontrivial
     by_contra h
@@ -305,14 +312,14 @@ theorem swap_and_inf_centralizer_eq_of_mem_normalizer_E7 (hset : StandardSetting
   have h₂₁ : M₁ ≤ centralizer (M₂ : Set G) := le_centralizer_iff.1 h₁₂
   rcases F4Pilot.map_conj_eq_or_eq_of_isSimpleGroup h₁₂ hs₁ hs₂ hna₁ htM with h | h
   · exfalso
-    have htM₁ : t ∈ normalizer (M₁ : Set G) := F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 h
+    have htM₁ : t ∈ normalizer (M₁ : Set G) := mem_normalizer_iff_map.2 h
     have htM' : t ∈ normalizer ((M₂ ⊔ M₁ : Subgroup G) : Set G) := by
       rw [sup_comm]
       exact htM
     have htM₂ : t ∈ normalizer (M₂ : Set G) := by
       rcases F4Pilot.map_conj_eq_or_eq_of_isSimpleGroup h₂₁ hs₂ hs₁ hna₂ htM' with h' | h'
-      · exact F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 h'
-      · exact absurd (F4Pilot.map_conj_toMonoidHom_inj.1 (h.trans h'.symm))
+      · exact mem_normalizer_iff_map.2 h'
+      · exact absurd (Timmesfeld.RankOne.map_conj_inj.1 (h.trans h'.symm))
           (F4Pilot.ne_of_le_centralizer_of_exists_ne h₁₂ hna₁)
     have hdisj := inf_eq_bot_of_le_centralizer_E7 e₁ h₁₂
     have key : ∀ {M : Subgroup G} {K' : Type} [Field K'], Nat.card K' = 2 ^ f →
@@ -334,7 +341,7 @@ theorem swap_and_inf_centralizer_eq_of_mem_normalizer_E7 (hset : StandardSetting
     have h12 : X₂ ≤ centralizer (X₁ : Set G) := fun y hy =>
       (Subgroup.centralizer_le fun x hx => hX₁M hx) (h₁₂ (hX₂M hy))
     have hd12 : X₁ ⊓ X₂ = ⊥ := le_bot_iff.1 ((inf_le_inf hX₁M hX₂M).trans hdisj.le)
-    have hcard12 := F4Pilot.card_sup_eq_mul_of_le_centralizer h12 hd12
+    have hcard12 := card_sup_of_commute h12 hd12
     have hXt : X₁ ⊔ X₂ ≤ centralizer ({t} : Set G) :=
       sup_le (hX₁.trans inf_le_right) (hX₂.trans inf_le_right)
     have hb := factorization_card_le_of_le_centralizer_E7_swap hset.standard hK e ht hKt hXt
@@ -368,7 +375,7 @@ theorem swap_and_inf_centralizer_eq_of_mem_normalizer_E7 (hset : StandardSetting
     have hOut : Group.IsSolvable (Outer L) :=
       ⟨⟨2, derivedSeries_outer_eq_bot_of_mulEquiv e (exceptional_E_pinned_model_Schreier K).2.1⟩⟩
     have hPL : X₁ ⊔ X₂ ≤ L := std_perfect_le hset hOut htC ht
-      (F4Pilot.commutator_sup_eq_sup_of_perfect hperf₁ hperf₂) hXt
+      (commutator_sup_eq_of_perfect hperf₁ hperf₂) hXt
     have hdvd := Subgroup.card_dvd_of_le hPL
     rw [hcard12, hcard₁, hcard₂, Nat.card_congr e.toEquiv,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E7, hK, hfe₁,
@@ -440,7 +447,7 @@ theorem le_iSup_perfectCore_of_swap_E7 [Finite K] (hq : 4 ≤ Nat.card K)
     have hSle : S.map Φ₁ ≤
         (M₁ ⊔ M₂) ⊓ centralizer (modelToG e (leviTorus K {i}) : Set G) := by
       rintro _ ⟨y, hy, rfl⟩
-      refine mem_inf.2 ⟨mem_sup_left (hΦ₁mem y), mem_centralizer_iff.2 fun τ hτ => ?_⟩
+      refine mem_inf.2 ⟨Subgroup.mem_sup_left (hΦ₁mem y), mem_centralizer_iff.2 fun τ hτ => ?_⟩
       obtain ⟨d, hdT, rfl⟩ := (mem_modelToG e).1 hτ
       rw [← hkey d, F4Pilot.swapDiagHom_apply]
       have hyd : d * y = y * d :=
@@ -474,7 +481,7 @@ theorem le_iSup_perfectCore_of_swap_E7 [Finite K] (hq : 4 ≤ Nat.card K)
         (MulAut.conj t).toMonoidHom =
       perfectCore ((M₁ ⊔ M₂) ⊓ centralizer (modelToG e (leviTorus K {i}) : Set G)) := by
     intro i
-    refine F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1
+    refine mem_normalizer_iff_map.1
       (CFSG.Quasithin.normalizer_le_normalizer_perfectCore _
         (inf_normalizer_le_normalizer_inf ⟨htN, le_normalizer ?_⟩))
     exact centralizer_le (SetLike.coe_subset_coe.2 (E6Pilot.modelToG_le e _)) htC
@@ -495,8 +502,8 @@ theorem unique_of_swap_E7 (hset : StandardSetting G L) {f : ℕ} (hf : 2 ≤ f)
     ∀ g : G, g⁻¹ * t * g ∈
         normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) →
       g ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₁
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₁
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

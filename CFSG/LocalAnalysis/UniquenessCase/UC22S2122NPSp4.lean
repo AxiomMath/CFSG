@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P218s
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S218Uc
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -298,7 +300,7 @@ private theorem uc22s2122np_closure_lift {N S : Subgroup G} [hS₀ : (S.subgroup
   let A : Subgroup (uc22s2122npQ N S) := Subgroup.closure (uc22s2122npT' N S T)
   have hAcomm : IsMulCommutative A := Subgroup.isMulCommutative_closure hT'comm
   have hApow : ∀ y ∈ A, y ^ s = 1 := fun y hy =>
-    CFSG.AGLEmbeddingD2.AltFiveRankTools.pow_eq_one_of_mem_closure_of_pairwise_commute
+    pow_eq_one_of_mem_closure_of_pairwise_commute
       hT'comm hT'pow hy
   have hTP : T ⊆ (A.comap q).map N.subtype := by
     intro x hx
@@ -412,25 +414,16 @@ private theorem uc22s2122np_set_pow {L S : Subgroup G} {s : ℕ} {b : G} (hbs : 
     exact S.one_mem
 
 omit [Finite G] in
-private theorem uc22s2122np_pow_comm_normalizer {S : Subgroup G} {x y : G}
-    (hx : x ∈ S) (hy : y ∈ normalizer (S : Set G)) : x * y * x⁻¹ * y⁻¹ ∈ S := by
-  rw [Subgroup.mem_normalizer_iff] at hy
-  have h1 : y * x⁻¹ * y⁻¹ ∈ S := (hy x⁻¹).1 (S.inv_mem hx)
-  have he : x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) := by group
-  rw [he]
-  exact S.mul_mem hx h1
-
-omit [Finite G] in
 private theorem uc22s2122np_set_comm_of_mem {L S : Subgroup G} {s : ℕ} {b x : G}
     (hbS : b ∈ normalizer (S : Set G)) (hxS : x ∈ S) :
     ∀ y ∈ ((S : Set G) ∪ uc22s2122npWSet L S s ∪ {b}), x * y * x⁻¹ * y⁻¹ ∈ S := by
   intro y hy
   rw [Set.mem_union, Set.mem_union, Set.mem_singleton_iff] at hy
   rcases hy with (hyS | hyG) | hyb
-  · exact uc22s2122np_pow_comm_normalizer hxS (Subgroup.le_normalizer hyS)
-  · exact uc22s2122np_pow_comm_normalizer hxS hyG.2.1
+  · exact comm_mem_of_mem hxS (Subgroup.le_normalizer hyS)
+  · exact comm_mem_of_mem hxS hyG.2.1
   · rw [hyb]
-    exact uc22s2122np_pow_comm_normalizer hxS hbS
+    exact comm_mem_of_mem hxS hbS
 
 private theorem uc22s2122np_set_comm {L S : Subgroup G} {a s : ℕ} (hS : IsSylowOf 2 S L)
     (hX : IsSp4 (Bar2 L) a) (hs : s.Prime) (hs2 : s ≠ 2)
@@ -444,7 +437,7 @@ private theorem uc22s2122np_set_comm {L S : Subgroup G} {a s : ℕ} (hS : IsSylo
   rcases hx with (hxS | hxG) | hxb
   · exact uc22s2122np_set_comm_of_mem hbS hxS y hy
   · rcases hy with (hyS | hyG) | hyb
-    · have h := uc22s2122np_pow_comm_normalizer hyS hxG.2.1
+    · have h := comm_mem_of_mem hyS hxG.2.1
       have he : y * x * y⁻¹ * x⁻¹ = (x * y * x⁻¹ * y⁻¹)⁻¹ := by group
       rw [he] at h
       simpa using S.inv_mem h
@@ -459,7 +452,7 @@ private theorem uc22s2122np_set_comm {L S : Subgroup G} {a s : ℕ} (hS : IsSylo
       simpa using S.inv_mem h
   · rw [hxb]
     rcases hy with (hyS | hyG) | hyb
-    · have h := uc22s2122np_pow_comm_normalizer hyS hbS
+    · have h := comm_mem_of_mem hyS hbS
       have he : y * b * y⁻¹ * b⁻¹ = (b * y * b⁻¹ * y⁻¹)⁻¹ := by group
       rw [he] at h
       simpa using S.inv_mem h
@@ -494,6 +487,6 @@ theorem uc22s2122np_pRank_le_two {D : Data G} {Ch : Choice2011 G}
   have hns := UC6S846.not_solvable_of_mem_calC hL
   by_contra h
   exact uc22p218s_not_stronglyEmbedded D Ch h211 hH c hL.1.le hML hX ha hs hs2 hsa
-    (UC6S846.sp_of_mem_sig hSg hns (hσ s hs (uc22s218u_seven_le ha hs hsa) (by omega)))
+    (UC6S846.sp_of_mem_sig hSg hns (hσ s hs (seven_le_of_prime_dvd_two_pow_sub_one ha hs hsa) (by omega)))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -16,18 +16,6 @@ open scoped commutatorElement
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem conj_mem_inSubgroup_core {G : Type*} [Group G] (q : ℕ) (C : Subgroup G) {g s : G}
-    (hg : g ∈ C) (hs : s ∈ CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C) :
-    g * s * g⁻¹ ∈ CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C := by
-  obtain ⟨s', hs', rfl⟩ := hs
-  refine ⟨⟨g, hg⟩ * s' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  exact (inferInstance : (CFSG.RankThree.LocalRank.aschbacherSolvableCore q C).Normal).conj_mem
-    s' hs' ⟨g, hg⟩
-
-theorem inSubgroup_core_le {G : Type*} [Group G] (q : ℕ) (C : Subgroup G) :
-    CFSG.inSubgroup (CFSG.RankThree.LocalRank.aschbacherSolvableCore q) C ≤ C :=
-  Subgroup.map_subtype_le _
-
 theorem mem_of_odd_orderOf_of_index_dvd_two {G : Type*} [Group G] (E : Subgroup G)
     (hE : E.index ∣ 2) {a : G} (ha : Odd (orderOf a)) : a ∈ E := by
   rcases (Nat.dvd_prime Nat.prime_two).mp hE with h1 | h2

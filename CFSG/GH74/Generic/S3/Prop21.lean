@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S3.Prop21Leaves
 public import CFSG.GH74.Generic.S3.Lem610
 public import CFSG.GH74.Generic.S3.LeavesFine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -165,7 +166,7 @@ theorem mod4_of_leaves (h5 : B_S3_lemma24_25) (h6 : B_SL2_outAbelian) (h7 : B_S3
     have hmemX₁' : ∀ y : ↥C, y ∈ X₁' ↔ (y : G) ∈ X₁ := fun y => Iff.rfl
     have hmemX₂' : ∀ y : ↥C, y ∈ X₂' ↔ (y : G) ∈ Iv := fun y => Iff.rfl
     have hx1 : xw ∈ normalizer (X₁' : Set ↥C) := by
-      apply mem_normalizer_of_conj
+      apply mem_normalizer_of_conj'
       · intro y hy
         rw [hmemX₁'] at hy ⊢
         exact hwX₁ _ hy
@@ -198,7 +199,7 @@ theorem mod4_of_leaves (h5 : B_S3_lemma24_25) (h6 : B_SL2_outAbelian) (h7 : B_S3
         rw [hJIv] at this
         exact this
       · left
-        apply mem_normalizer_of_conj
+        apply mem_normalizer_of_conj'
         · intro y hy
           rw [hmemX₁'] at hy ⊢
           have := hmapmem _ hy

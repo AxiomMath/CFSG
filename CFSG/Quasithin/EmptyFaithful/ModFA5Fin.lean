@@ -17,9 +17,6 @@ theorem card_klein : ∀ p : Fin 5, (klein p).card = 4 := by
   unfold klein
   decide +kernel
 
-theorem no_order_four : ∀ g : Perm (Fin 5), Perm.sign g = 1 → g ^ 4 = 1 → g * g = 1 := by
-  decide +kernel
-
 theorem swapConj : ∀ p i j : Fin 5, i ≠ j → ∃ γ : Perm (Fin 5), Perm.sign γ = 1 ∧ γ p = p ∧
     γ ^ 3 = 1 ∧ γ ≠ 1 ∧ (γ * swap i j * γ⁻¹ * swap i j) ^ 3 = 1 ∧
       γ * swap i j * γ⁻¹ * swap i j ≠ 1 := by

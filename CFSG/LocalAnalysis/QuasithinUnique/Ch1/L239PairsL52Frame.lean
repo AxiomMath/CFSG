@@ -143,7 +143,7 @@ theorem flagStabilizer_pair_invariant (α : MulAut (SpecialLinearGroup (Fin 5) (
   have e2 := map_proj_flagStabilizer_pair (n := 5) 2 (5 - 2)
   rw [← e1, hmap] at h1
   rw [← e2, hmap] at h2
-  have hinj := Subgroup.map_injective (proj_injective_zmod_two 5)
+  have hinj := Subgroup.map_injective (Quasithin.G11.P4GL.proj_inj 5)
   exact ⟨hinj h1, hinj h2⟩
 
 end Invariance

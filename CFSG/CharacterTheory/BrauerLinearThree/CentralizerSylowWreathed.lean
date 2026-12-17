@@ -3,6 +3,10 @@ module
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowBasic
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerStructure
 public import CFSG.CharacterTheory.Wreathed.BrauerWongSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -82,7 +86,7 @@ theorem presentationHom_diagGL_injective :
     have h1 := orderOf_dvd_of_pow_eq_one hc
     rw [hα] at h1
     exact (ZMod.val_eq_zero c).mp (Nat.eq_zero_of_dvd_of_lt h1 (ZMod.val_lt c))
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [ZMod.val_zero, pow_zero, mul_one] at hx
     have h0 := congrArg (fun M : GL (Fin 2) F => (M : Matrix (Fin 2) (Fin 2) F) 0 0) hx
     have h1 := congrArg (fun M : GL (Fin 2) F => (M : Matrix (Fin 2) (Fin 2) F) 1 1) hx
@@ -119,7 +123,7 @@ theorem presentationHom_linearCentralizerHom_injective :
     linearCentralizerHom_eq_one_iff] at hx
   apply presentationHom_diagGL_injective hα
   rw [map_one]
-  apply eq_one_of_mem_odd_of_pow_two_pow hZodd hx (j := k + 1)
+  apply eq_one_of_mem_odd hZodd hx (a := k + 1)
   rw [← map_pow, pow_succ, mul_comm, element_pow_twice_modulus, map_one]
 
 theorem card_closure_wreath (hk : 1 ≤ k) :

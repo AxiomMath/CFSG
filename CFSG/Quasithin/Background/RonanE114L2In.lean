@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
 public import CFSG.Quasithin.Vol2.Ch11SecU1Dih
 public import CFSG.Quasithin.Vol2.Ch11SecU1In1
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourSelfCentralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -50,7 +51,7 @@ theorem inner_solvable_gen (e : L ≃* PSL2 K) (hK : Nat.card K = p ^ f) (hp : O
     Group.IsSolvable ↥(L ⊓ Subgroup.centralizer {x}) := by
   obtain ⟨n, hn, -, ⟨d⟩, -⟩ := inner_dihedral_gen e hK hp hf h7 hxL hx
   have : NeZero n := ⟨by omega⟩
-  have := CFSG.Walter.isSolvable_dihedralGroup' n
+  have := isSolvable_dihedralGroup n
   exact Group.isSolvable_of_isSolvable_injective (f := d.toMonoidHom) d.injective
 
 omit [Finite K] in

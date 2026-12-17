@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalThompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,27 +18,6 @@ theorem inv_mul_mul_eq_iff {x y : G} : y⁻¹ * x * y = x ↔ x * y = y * x := b
       _ = y * x := by rw [h]
   · intro h
     rw [mul_assoc, h, inv_mul_cancel_left]
-
-theorem le_normalizer_of_conj_mem {X M : Subgroup G} (h : ∀ g ∈ X, ∀ m ∈ M, g * m * g⁻¹ ∈ M) :
-    X ≤ normalizer (M : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro m
-  refine ⟨h g hg m, fun hm => ?_⟩
-  have h1 := h g⁻¹ (inv_mem hg) _ hm
-  have h2 : g⁻¹ * (g * m * g⁻¹) * g⁻¹⁻¹ = m := by group
-  rwa [h2] at h1
-
-theorem conj_mem_sup {A B M : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ M)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ M) : ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ M := by
-  have hle : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ M := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact hA a ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact hB b hb
-  exact fun x hx => hle ⟨x, hx, rfl⟩
 
 theorem conj_mem_pPrimeCore_map {M : Subgroup G} (p : ℕ) {g : G}
     (hg : g ∈ normalizer (M : Set G)) {x : G} (hx : x ∈ (pPrimeCore p M).map M.subtype) :
@@ -139,17 +119,17 @@ theorem odd_centralizer_core_survives_centralized_prime_core {K : Type*} [Group 
     rw [mem_centralizer_iff]
     exact fun m hm => (hmemCy m).mp (hMCy hm)
   have hDN : D ≤ normalizer (M : Set K) := by
-    refine le_normalizer_of_conj_mem fun d hd => conj_mem_sup ?_ ?_
+    refine le_normalizer_of_forall_conj fun d hd => conj_mem_sup ?_ ?_
     · intro n hn
       obtain ⟨hnQ, hnCy⟩ := mem_inf.mp hn
       have hd' : Commute d y := (hmemCy d).mp (hDC hd)
       have hn' : Commute n y := (hmemCy n).mp hnCy
-      exact mem_sup_left (mem_inf.mpr ⟨hQn.conj_mem n hnQ d,
+      exact Subgroup.mem_sup_left (mem_inf.mpr ⟨hQn.conj_mem n hnQ d,
         (hmemCy _).mpr ((hd'.mul_left hn').mul_left hd'.inv_left)⟩)
     · intro b hb
-      exact mem_sup_right (mul_mem (mul_mem hd hb) (inv_mem hd))
+      exact Subgroup.mem_sup_right (mul_mem (mul_mem hd hb) (inv_mem hd))
   have hQCN : Q ⊓ C ≤ normalizer (M : Set K) := by
-    refine le_normalizer_of_conj_mem fun q hq => ?_
+    refine le_normalizer_of_forall_conj fun q hq => ?_
     obtain ⟨hqQ, hqC⟩ := mem_inf.mp hq
     obtain ⟨z, hz⟩ : ∃ z, z = q⁻¹ * y⁻¹ * q * y := ⟨_, rfl⟩
     have hzP : z ∈ P := by
@@ -168,7 +148,7 @@ theorem odd_centralizer_core_survives_centralized_prime_core {K : Type*} [Group 
     · intro n hn
       obtain ⟨hnQ, hnCy⟩ := mem_inf.mp hn
       have hyn : y⁻¹ * n * y = n := inv_mul_mul_eq_iff.mpr ((hmemCy n).mp hnCy)
-      refine mem_sup_left (mem_inf.mpr ⟨hQn.conj_mem n hnQ q, (hmemCy _).mpr
+      refine Subgroup.mem_sup_left (mem_inf.mpr ⟨hQn.conj_mem n hnQ q, (hmemCy _).mpr
         (inv_mul_mul_eq_iff.mp ?_)⟩)
       calc y⁻¹ * (q * n * q⁻¹) * y = (y⁻¹ * q * y) * (y⁻¹ * n * y) * (y⁻¹ * q * y)⁻¹ := by
             group

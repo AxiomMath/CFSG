@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionRich
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,13 +41,6 @@ theorem mem_diagCentSL {d : ι → Fin (m + 1) → Fˣ}
     u ∈ diagCentSL d ↔ ∀ k, InnerDiagA.conjSL (InnerDiagA.diagGL (d k)) u = u := by
   rw [diagCentSL, Subgroup.mem_iInf]
   rfl
-
-theorem conjSL_diagGL_apply (e : Fin (m + 1) → Fˣ)
-    (u : Matrix.SpecialLinearGroup (Fin (m + 1)) F) (i j : Fin (m + 1)) :
-    (InnerDiagA.conjSL (InnerDiagA.diagGL e) u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j =
-      (e i : F) * (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j * (((e j)⁻¹ : Fˣ) : F) := by
-  rw [InnerDiagA.coe_conjSL, InnerDiagA.coe_diagGL, InnerDiagA.coe_diagGL_inv, mul_diagonal,
-    diagonal_mul]
 
 theorem conjSL_diagGL_eq_self_iff {e : Fin (m + 1) → Fˣ}
     {u : Matrix.SpecialLinearGroup (Fin (m + 1)) F} :
@@ -105,7 +100,7 @@ theorem commutatorElement_mem_diagCentSL {d : ι → Fin (m + 1) → Fˣ}
       v * (v⁻¹ * InnerDiagA.conjSL (InnerDiagA.diagGL (d k)) v) := by group
   rw [hu', hv',
     CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_left _ _ _ (hu k),
-    CFSG.ComponentClassification.CentralExtensions.commutator_mul_center_right _ _ _ (hv k)]
+    commutatorElement_mul_of_mem_center _ _ _ (hv k)]
 
 theorem conj_mem_diagCentSL {d : ι → Fin (m + 1) → Fˣ}
     {u v : Matrix.SpecialLinearGroup (Fin (m + 1)) F} (hu : u ∈ diagCentSL d)
@@ -202,14 +197,6 @@ theorem mul_comm_of_isDiag {n : ℕ} {u v : Matrix.SpecialLinearGroup (Fin n) F}
     exact mul_comm _ _
   ext a b
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, h]
-
-theorem transvection_one_mul_self [CharP F 2] {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
-    Matrix.SpecialLinearGroup.transvection hij (1 : F) *
-      Matrix.SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← Matrix.SpecialLinearGroup.transvection_add, CharTwo.add_self_eq_zero]
-  ext a b
-  rw [Matrix.SpecialLinearGroup.transvection_coe, single_zero, add_zero,
-    Matrix.SpecialLinearGroup.coe_one]
 
 theorem sq_commutatorElement_eq_one {G : Type*} [Group G] {u t : G} (htt : t * t = 1)
     (h : ⁅u, t⁆ ∈ Subgroup.center G) : ⁅u, t⁆ ^ 2 = 1 := by

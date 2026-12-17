@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2Shape
 public import CFSG.GH74.GLS.C3.Layer1.Thm1AutA7
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -12,25 +14,11 @@ open Subgroup CFSG.ABGLocalTools Equiv
 
 namespace A7Aux
 
-theorem isElementaryAbelian_two_of {X : Type*} [Group X] {E : Subgroup X}
-    (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hsq : ∀ a ∈ E, a * a = 1) :
-    IsElementaryAbelian 2 ↥E := by
-  have : IsMulCommutative ↥E := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
-  refine ⟨?_⟩
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => ?_
-  apply Subtype.ext
-  simpa [pow_two] using hsq x x.2
-
 theorem sq_of_isElementaryAbelian {X : Type*} [Group X] {E : Subgroup X}
     (hE : IsElementaryAbelian 2 ↥E) : ∀ a ∈ E, a * a = 1 := by
   intro a ha
   have := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) a ha
   rwa [pow_two] at this
-
-theorem comm_of_isElementaryAbelian {X : Type*} [Group X] {E : Subgroup X}
-    (hE : IsElementaryAbelian 2 ↥E) : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := by
-  intro a ha b hb
-  exact congrArg Subtype.val (hE.toIsMulCommutative.is_comm.comm (⟨a, ha⟩ : E) ⟨b, hb⟩)
 
 @[expose] def modP0 : Subgroup (Perm (Fin 7)) := IVK.A7.T0 ⊓ alternatingGroup (Fin 7)
 
@@ -125,8 +113,6 @@ theorem centralizer_W :
   revert h1
   rcases mem_P0list_iff.1 hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
-theorem rsq_mem_V : IVK.A7.r ^ 2 ∈ IVK.A7.Vsub := by rw [mem_Vsub_iff]; decide
-
 theorem rsq_mem_W : IVK.A7.r ^ 2 ∈ IVK.A7.Wsub := by rw [mem_Wsub_iff]; decide
 
 theorem orderOf_rsq : orderOf (IVK.A7.r ^ 2 : Perm (Fin 7)) = 2 :=
@@ -215,7 +201,7 @@ theorem card_pull {θ : ↥P →* Perm (Fin 7)} (hθ : Function.Injective θ)
 theorem isElementaryAbelian_pull {θ : ↥P →* Perm (Fin 7)} (hθ : Function.Injective θ)
     {V : Subgroup (Perm (Fin 7))} (hc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hsq : ∀ x ∈ V, x * x = 1) :
     IsElementaryAbelian 2 ↥(pull θ V) := by
-  refine isElementaryAbelian_two_of ?_ ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
   · intro a ha b hb
     obtain ⟨haP, ha'⟩ := mem_pull.1 ha
     obtain ⟨hbP, hb'⟩ := mem_pull.1 hb
@@ -262,7 +248,7 @@ theorem comm_img {θ : ↥P →* Perm (Fin 7)} {D : Subgroup G} (hEA : IsElement
   intro v hv w hw
   obtain ⟨x, hx, hxD, rfl⟩ := mem_img.1 hv
   obtain ⟨y, hy, hyD, rfl⟩ := mem_img.1 hw
-  have h := comm_of_isElementaryAbelian hEA x hxD y hyD
+  have h := QuasithinUnique.Setup.Layer.Actor.comm_of_isElementaryAbelian_two hEA x hxD y hyD
   rw [← map_mul, ← map_mul]
   have : (⟨x, hx⟩ : ↥P) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨x, hx⟩ := Subtype.ext h
   rw [this]
@@ -321,7 +307,7 @@ theorem rhoP_injective [Finite G] (hP : IsSylowOf 2 P K) (e : kBar K ≃* altern
     e.injective (h1.trans (map_one e).symm)
   have h3 : (⟨x.1, hP.le x.2⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h2
   have h4 : x.1 ∈ pPrimeCoreOf 2 K :=
-    C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hP.le x.2, h3⟩
+    Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hP.le x.2, h3⟩
   have h5 : x.1 ∈ P ⊓ pPrimeCoreOf 2 K := ⟨x.2, h4⟩
   rw [C3.Layer1.Back.Setup91.inf_pPrimeCoreOf_eq_bot K hP.isPGroup, Subgroup.mem_bot] at h5
   exact Subtype.ext h5
@@ -461,11 +447,11 @@ theorem card_sylow_A7 {G : Type} [Group G] [Finite G] {K P : Subgroup G}
     decide
   have h2520 : (2520 : ℕ).factorization 2 = 3 := by
     have h : (2520 : ℕ) = 2 ^ 3 * 315 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-      C3.Layer1.Back.Setup91.factorization_two_of_odd (by decide : Odd 315)]
-  rw [hK, Nat.factorization_mul h1 h0, Finsupp.add_apply,
-    C3.Layer1.Back.Setup91.factorization_two_of_odd hodd, add_zero, hA, h2520]
+      factorization_two_of_odd (by decide : Odd 315)]
+  rw [hK, Nat.factorization_mul h1 h0, add_apply,
+    factorization_two_of_odd hodd, add_zero, hA, h2520]
   norm_num
 
 theorem rankTwoShape_sylow_A7 {G : Type} [Group G] [Finite G] {K P : Subgroup G}
@@ -494,13 +480,13 @@ theorem rankTwoShape_sylow_A7 {G : Type} [Group G] [Finite G] {K P : Subgroup G}
     · exact ⟨_, h, hfourW⟩
   · intro U₁ U₂ h₁ h₂
     obtain ⟨zp, hzp⟩ : IVK.A7.r ^ 2 ∈ (A7Aux.thetaP hP.le e g).range := by
-      rw [hrange]; exact A7Aux.Vsub_le_P0 A7Aux.rsq_mem_V
+      rw [hrange]; exact A7Aux.Vsub_le_P0 CFSG.GH74.GLS.IVK.A7.r2_mem_Vsub
     have hz : ∀ U : Subgroup G, IsFourSub P U → (zp : G) ∈ U := by
       intro U hU
       rcases A7Aux.isFourSub_cases hinj hrange hU with rfl | rfl
       · refine A7Aux.mem_pull.2 ⟨zp.2, ?_⟩
         show A7Aux.thetaP hP.le e g zp ∈ IVK.A7.Vsub
-        rw [hzp]; exact A7Aux.rsq_mem_V
+        rw [hzp]; exact CFSG.GH74.GLS.IVK.A7.r2_mem_Vsub
       · refine A7Aux.mem_pull.2 ⟨zp.2, ?_⟩
         show A7Aux.thetaP hP.le e g zp ∈ IVK.A7.Wsub
         rw [hzp]; exact A7Aux.rsq_mem_W

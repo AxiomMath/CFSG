@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearOute
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIOrthogonalRigid
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaLinearInvolution
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,7 +22,7 @@ theorem comap_conj_le_closure_odd_fixed {C : Type*} [Group C] [Finite C]
     N.comap (MulAut.conj : C →* MulAut C) ≤ closure {c : C | x c = c ∧ Odd (orderOf c)} := by
   refine le_closure_odd_fixed_of_perfect (fun c hc => apply_eq_of_mem_comap_conj hinj hNx hc) ?_
   apply map_injective hinj
-  rw [map_commutator, map_comap_conj_eq_of_le_range hNinn, hNp]
+  rw [map_commutator, map_comap_conj hNinn, hNp]
 
 theorem pow_two_eq_one_of_inner_perfect {C : Type*} [Group C] [Finite C]
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {x : MulAut C} (hx : x ^ 2 = 1)
@@ -34,7 +36,7 @@ theorem pow_two_eq_one_of_inner_perfect {C : Type*} [Group C] [Finite C]
   have hD := comap_conj_le_closure_odd_fixed hinj hNinn hNx hNp
   have hβN := mem_centralizer_of_forall_comap_conj hNinn fun c hc =>
     apply_eq_self_of_mem_closure (S := {d : C | x d = d ∧ Odd (orderOf d)}) (fun d hd => hβ d hd.1 hd.2) (hD hc)
-  rcases eq_one_or_eq_of_mem_zpowers hx
+  rcases mem_zpowers_of_sq hx
       (hcent ⟨⟨hβE, mem_centralizer_singleton_iff.2 hβx⟩, hβN⟩) with h | h
   · rw [h, one_pow]
   · rw [h, hx]
@@ -101,7 +103,7 @@ theorem field_pow_two_eq_one {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) 
     have hbot : N = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
-      rcases eq_one_or_eq_of_mem_zpowers hα2' (hNz hy) with h1 | h1
+      rcases mem_zpowers_of_sq hα2' (hNz hy) with h1 | h1
       · exact (mem_bot).mpr h1
       · exact absurd (h1 ▸ hinner hy) hαX
     have := hNs.toNontrivial
@@ -168,7 +170,7 @@ theorem symmetryAut_pow_two_eq_one {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2
       intro y hy
       have hyN : y ∈ centralizer (N : Set (MulAut (matrixProjectiveDerived Q))) :=
         mem_centralizer_iff.mpr fun z hz => congrArg Subtype.val (hcomm ⟨z, hz⟩ ⟨y, hy⟩)
-      rcases eq_one_or_eq_of_mem_zpowers hα2
+      rcases mem_zpowers_of_sq hα2
           (hcent ⟨⟨matrixProjective_inner_le_image Q hy.1, hy.2⟩, hyN⟩) with h1 | h1
       · exact (mem_bot).mpr h1
       · exact absurd (h1 ▸ hy.1) hαX

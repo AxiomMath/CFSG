@@ -51,8 +51,8 @@ theorem a2l_alt_arm {S : Type} [Group S] [Finite S] {m : ℕ} (hm5 : 5 ≤ m)
     refine a2l_eq_six_of_factorial_div_two hdeg ?_
     rw [← hcardPZ]
     exact a2l_card_tcSmall hS
-  have hsum : (Finset.univ.filter fun x => τ x = x).card + τ.support.card = m := by
-    have hsupp : τ.support = Finset.univ.filter fun x => ¬ τ x = x := rfl
+  have hsum : (Finset.univ.filter fun x => τ x = x).card + τ.supportFinset.card = m := by
+    have hsupp : τ.supportFinset = Finset.univ.filter fun x => ¬ τ x = x := rfl
     rw [hsupp, Finset.card_filter_add_card_filter_not, Finset.card_univ, Fintype.card_fin]
   have hmod := CatFC.parity_of_involution m τ hττ
   have hle : P.map e.toMonoidHom ≤ fixAlt τ := by
@@ -67,11 +67,11 @@ theorem a2l_alt_arm {S : Type} [Group S] [Finite S] {m : ℕ} (hm5 : 5 ≤ m)
     intro x hx
     rw [mem_fixAlt]
     intro ω hω
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
     by_contra hcon
-    exact (Perm.mem_support.mp hω) (support_of_isPComponent_fixed_conj hτ2 hPF hPc x hx ω hcon)
+    exact (Perm.mem_supportFinset_iff.mp hω) (support_of_isPComponent_fixed_conj hτ2 hPF hPc x hx ω hcon)
   have hcardfix : Nat.card (fixAlt τ) = 360 := by
-    have h6 : m - τ.support.card = 6 := by omega
+    have h6 : m - τ.supportFinset.card = 6 := by omega
     rw [card_fixAlt (by omega), h6]
     decide
   have h360 : 360 ≤ Nat.card P := by
@@ -104,13 +104,13 @@ theorem a2l_alt_arm {S : Type} [Group S] [Finite S] {m : ℕ} (hm5 : 5 ≤ m)
   have hu' : u' ∈ fixAlt τ := by
     rw [mem_fixAlt]
     intro ω hω
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
     by_contra hωτ
     have hωp : ω ≠ p := fun h => hωτ (by rw [h]; exact hp)
     have hωq : ω ≠ q := fun h => hωτ (by rw [h]; exact hq)
     have hωs : ω ≠ s := fun h => hωτ (by rw [h]; exact hs)
     have hωt : ω ≠ t := fun h => hωτ (by rw [h]; exact ht)
-    refine (Perm.mem_support.mp hω) ?_
+    refine (Perm.mem_supportFinset_iff.mp hω) ?_
     rw [hu'def, Perm.mul_apply, swap_apply_of_ne_of_ne hωs hωt, swap_apply_of_ne_of_ne hωp hωq]
   have hmod' : m % 2 = (Finset.univ.filter fun x => τ x = x).card % 2 := hmod
   refine ⟨m / 2, by omega, by omega, e.symm u', ?_, p, q, s, t, hpq, hps, hpt, hqs, hqt, hst, ?_⟩

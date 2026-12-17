@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FSetup
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -95,7 +97,7 @@ private lemma sec4S47RW_ones :
     sec4S47RW (fun _ : Option (Fin 7) => (1 : ZMod 2)) = 0 := by
   decide +kernel
 
-private lemma sec4S47RCoord_mem_A (h : Sec4FSetup t L S z A B φ)
+public lemma sec4S47RCoord_mem_A (h : Sec4FSetup t L S z A B φ)
     (v : Option (Fin 7) → ZMod 2) : sec4S47RCoord t φ v ∈ A := by
   rw [sec4S47RCoord_eq]
   exact A.mul_mem (A.pow_mem h.t_mem_A (sec4S47RA v).val)
@@ -148,10 +150,6 @@ theorem sec4S47RCoord_single (h : Sec4FSetup t L S z A B φ) (s : Option (Fin 7)
     rw [sec4S47RCoord_eq, hA, hW, sec4S47RTw_one]
     rfl
 
-theorem sec4S47RCoord_mem (h : Sec4FSetup t L S z A B φ) (v : Option (Fin 7) → ZMod 2) :
-    sec4S47RCoord t φ v ∈ A :=
-  sec4S47RCoord_mem_A h v
-
 theorem sec4S47R_exists_coord (h : Sec4FSetup t L S z A B φ) {a : G} (ha : a ∈ A) :
     ∃ v : Option (Fin 7) → ZMod 2, sec4S47RCoord t φ v = a := by
   obtain ⟨b, hb, hcases⟩ := h.mem_A_cases ha
@@ -203,9 +201,9 @@ theorem sec4S47RCoord_eq_one_iff (h : Sec4FSetup t L S z A B φ) (v : Option (Fi
         | some k => exact hsome k
       by_cases hS : sec4S47RS v = 0
       · left; rw [hvS, hS]; rfl
-      · right; rw [hvS, zmod2_eq_one_of_ne_zero hS]
+      · right; rw [hvS, zmod_two_eq_one hS]
     · exfalso
-      have ha1 : sec4S47RA v = 1 := zmod2_eq_one_of_ne_zero ha0
+      have ha1 : sec4S47RA v = 1 := zmod_two_eq_one ha0
       have ht : t = (φ (sec4S47RW v))⁻¹ := by
         have h := hv
         rw [sec4S47RCoord_eq, ha1, sec4S47RTw_one] at h
@@ -225,7 +223,7 @@ theorem sec4S47RCoord_eq_iff (h : Sec4FSetup t L S z A B φ) (v w : Option (Fin 
   constructor
   · intro hvw
     have h1 : sec4S47RCoord t φ (v + w) = 1 := by
-      rw [sec4S47RCoord_add h v w, hvw, h.A_sq (sec4S47RCoord_mem h w)]
+      rw [sec4S47RCoord_add h v w, hvw, h.A_sq (sec4S47RCoord_mem_A h w)]
     rcases (sec4S47RCoord_eq_one_iff h (v + w)).mp h1 with h0 | h1'
     · refine ⟨0, fun r => ?_⟩
       have hr := congr_fun h0 r
@@ -241,11 +239,11 @@ theorem sec4S47RCoord_eq_iff (h : Sec4FSetup t L S z A B φ) (v w : Option (Fin 
       exact (sec4S47RCoord_eq_one_iff h (fun _ => ε)).mpr (by
         by_cases hε0 : ε = 0
         · left; funext r; simp [hε0]
-        · right; funext r; simp [zmod2_eq_one_of_ne_zero hε0])
+        · right; funext r; simp [zmod_two_eq_one hε0])
     have hmul : sec4S47RCoord t φ v * sec4S47RCoord t φ w = 1 := by
       rw [← sec4S47RCoord_add h v w, h1]
     have hww : sec4S47RCoord t φ w * sec4S47RCoord t φ w = 1 :=
-      h.A_sq (sec4S47RCoord_mem h w)
+      h.A_sq (sec4S47RCoord_mem_A h w)
     rw [mul_eq_one_iff_eq_inv] at hmul
     rw [hmul, (mul_eq_one_iff_eq_inv.mp hww).symm]
 
@@ -293,7 +291,7 @@ theorem sec4S47RCoord_conj (h : Sec4FSetup t L S z A B φ) {m : G}
     by_cases hx : u x = 0
     · rw [hx, Pi.single_zero]
       exact hzero
-    · rw [zmod2_eq_one_of_ne_zero hx]
+    · rw [zmod_two_eq_one hx]
       exact hsingle x
   exact hP v
 

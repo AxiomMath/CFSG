@@ -6,10 +6,7 @@ public import CFSG.GH74.Uniqueness.SU.KI1r4F61Sp
 public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheck
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61J2Inputs
 public meta import CFSG.GH74.Uniqueness.SU.KI1r4F61J2Inputs
-public import Certificates.Certificate3139
 public import Certificates.Certificate5136
-public import Certificates.Certificate10019
-public import CFSG.Foundations
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.GH74.Uniqueness.SU.KI1r3FamBender
 public import CFSG.LieType.Ree.SuzukiSimple
@@ -39,7 +36,6 @@ public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.Sporadic.Th.F2Spec
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -50,21 +46,6 @@ namespace CFSG.GH74.Uniqueness.SU.K.R4.J2M
 
 open CFSG.ComponentClassification.J2Cover CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Certificates.Native CFSG.Sporadic.Th.Native
-
-theorem check_A :
-    pairCheck autStrong[0]! (wordArr cent2BStrong [1, 0])
-    (wordArr cent2BStrong [1, 1, 1]) = true :=
-  Certificates.certificate5136.1
-
-theorem check_TwoA :
-    pairCheck twoAArr (wordArr cent2AStrong [0, 0, 0, 0, 0])
-    (wordArr cent2AStrong [1, 0, 1, 0, 1, 1]) = true :=
-  Certificates.certificate5136.2.1
-
-theorem check_U :
-    pairCheck outerArr (wordArr centOuterStrong [0, 1, 1, 0, 0, 1, 1, 0])
-    (wordArr centOuterStrong [1, 1, 1]) = true :=
-  Certificates.certificate5136.2.2
 
 theorem modE4_of_pairCheck
     {r : Equiv.Perm (Fin 315)} {rt U V : Array ℕ} (hr : Rep 315 rt r)
@@ -96,13 +77,13 @@ theorem modE4_of_pairCheck
   · exact (eq_of_eqA (rep_compA rV hr) (rep_compA hr rV) hVc).symm
 
 theorem modE4_A :
-    ModE4 P permA := modE4_of_pairCheck rep_permA check_A
+    ModE4 P permA := modE4_of_pairCheck rep_permA CertificateChecks.Batch5136.check_A
 
 theorem modE4_TwoA :
-    ModE4 P permTwoA := modE4_of_pairCheck rep_permTwoA check_TwoA
+    ModE4 P permTwoA := modE4_of_pairCheck rep_permTwoA CertificateChecks.Batch5136.check_TwoA
 
 theorem modE4_U :
-    ModE4 P permU := modE4_of_pairCheck rep_permU check_U
+    ModE4 P permU := modE4_of_pairCheck rep_permU CertificateChecks.Batch5136.check_U
 
 end CFSG.GH74.Uniqueness.SU.K.R4.J2M
 

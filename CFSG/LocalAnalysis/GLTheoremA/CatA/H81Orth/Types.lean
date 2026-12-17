@@ -12,6 +12,9 @@ import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,16 +24,15 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti CFSG.Assembly.LowTwoRank
 open CFSG.Adapters.RankTwoModelTransports
   (glCongr glCongr_statedSU glCongr_statedScalars statedProjCongr)
 open CFSG.ComponentClassification.CatFC (omega_five_model)
-open CFSG.ComponentClassification.HarrisLit.T1.P54.Klein
-  (isQuasisimple_commutator_orthogonalSix lieModel_of_orthogonalSix_cover
-    mem_center_of_forall_commutator_mem_center)
+open CFSG.ComponentClassification.HarrisLit.T1.P54.Klein (isQuasisimple_commutator_orthogonalSix
+  lieModel_of_orthogonalSix_cover)
 
 theorem glaPPrimeCore_le_center_of_dvd_card {J : Type*} [Group J] [Finite J] {p : ℕ}
     (hp : p.Prime) (hq : CFSG.Open.IsQuasisimple J) (hdvd : p ∣ Nat.card J) :
     GLAPPrimeCore p J ≤ Subgroup.center J := by
   by_cases htop : GLAPPrimeCore p J = ⊤
   · exfalso
-    have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCore p J)) := CFSG.coprime_card_pPrimeCore p J
+    have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCore p J)) := MI.pPrimeCore_coprime_card_any p J
     rw [htop, Subgroup.card_top] at hcop
     exact (hp.coprime_iff_not_dvd.1 hcop) hdvd
   · exact le_center_of_normal_of_isQuasisimple hq inferInstance htop
@@ -65,19 +67,6 @@ noncomputable def centerQuotEquivPSimple_of_dvd_card {G : Type} [Group G] [Finit
     (ker_chevQuotHom_eq_center_of_dvd_card hp hq hdvd).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective (chevQuotHom p J) (chevQuotHom_surjective p J))
 
-private theorem card_ne_two {Q : PrimePower} (hQ2 : Q.p ≠ 2) : Q.card ≠ 2 := by
-  intro h
-  apply hQ2
-  have hd : Q.p ∣ 2 := h ▸ dvd_pow_self Q.p Q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq Q.prime_p Nat.prime_two).1 hd
-
-private theorem valid_B2 {Q : PrimePower} (h2 : Q.card ≠ 2) (h3 : Q.card ≠ 3) :
-    (LieTypeIndex.B 2 Q).Valid := by
-  rw [LieTypeIndex.valid_iff, LieTypeIndex.inStandardRange_iff,
-    LieTypeIndex.isDuplicateRepresentative_iff]
-  simp only [true_and, le_refl]
-  exact ⟨h2, h3⟩
-
 private theorem valid_A3 {Q : PrimePower} (h2 : Q.card ≠ 2) : (LieTypeIndex.A 3 Q).Valid := by
   rw [LieTypeIndex.valid_iff, LieTypeIndex.inStandardRange_iff,
     LieTypeIndex.isDuplicateRepresentative_iff]
@@ -94,9 +83,9 @@ theorem catalogIs_B2_of_lieModel {X : Type} [Group X] (Q : PrimePower) (hQ2 : Q.
     (h3 : Q.card ≠ 3) (h : CFSG.Blueprint.LieModel X .PSp 2 Q.p Q.exponent) :
     catalogIs X (onLie fun d => d = .B 2 Q) := by
   obtain ⟨-, K, hfield, hfinite, hK, ⟨θ⟩⟩ := h.statedClassicalModel_of_ne_zero (by norm_num)
-  have hv := valid_B2 (card_ne_two hQ2) h3
+  have hv := valid_B_two (card_ne_two hQ2) h3
   let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.B 2 Q, hv⟩)
-  have _ : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have _ : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card K = Nat.card Fd := by
     rw [hK, ValidLieTypeIndex.card_fixedField]
     simp [ValidLieTypeIndex.fieldOrder]
@@ -133,15 +122,6 @@ theorem catalogIs_twistedA3_of_lieModel {X : Type} [Group X] (Q : PrimePower)
   let eT := CFSG.QuasithinUnique.SQTK.typeTwistedAGroupEquivStatedProj 3 Q hv
   exact ⟨.lie ⟨.twistedA 3 Q, hv⟩, rfl, ⟨(θ.trans e1).trans eT.symm⟩⟩
 
-private theorem ker_le_center {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    e.toMonoidHom.ker ≤ Subgroup.center A := by
-  rw [(MonoidHom.ker_eq_bot_iff _).2 e.injective]
-  exact bot_le
-
-private theorem open_isQuasisimple {J : Type*} [Group J] (h : CFSG.IsQuasisimple J) :
-    CFSG.Open.IsQuasisimple J :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 theorem card_ne_three_of_dvd_sq_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : PrimePower}
     (h : p ∣ Q.card ^ 2 - 1) : Q.card ≠ 3 := by
   intro h3
@@ -157,7 +137,7 @@ theorem isOmegaType_of_mulEquiv_five {G : Type} [Group G] [Finite G] {p : ℕ} (
     (e : ↥J ≃* ↥(commutator (TauCeti.QuadraticMap.orthogonalGroup Q₀)))
     (hpJ : p ∣ Nat.card J) : IsOmegaType p Q.p J := by
   obtain ⟨hq, -, hlie⟩ := omega_five_model Q.prime_p hQ2 Q.exponent_pos hK Q₀ hQ₀ hdim
-  have hqJ : CFSG.Open.IsQuasisimple ↥J := open_isQuasisimple (CFSG.IsQuasisimple.of_mulEquiv e hq)
+  have hqJ : CFSG.Open.IsQuasisimple ↥J := T263.DX.open_of_native (CFSG.IsQuasisimple.of_mulEquiv e hq)
   have hlieJ : CFSG.Blueprint.LieModel (PSimple p J) .PSp 2 Q.p Q.exponent :=
     CFSG.Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)).trans
@@ -177,8 +157,8 @@ theorem isOmegaType_of_mulEquiv_six {G : Type} [Group G] [Finite G] {p : ℕ} (h
   have hq := isQuasisimple_commutator_orthogonalSix hodd Q₀ hQ₀ hdim
   have hqJ : CFSG.IsQuasisimple ↥J := CFSG.IsQuasisimple.of_mulEquiv e hq
   obtain ⟨hlin, huni⟩ := lieModel_of_orthogonalSix_cover Q.prime_p hQ2 Q.exponent_pos hK Q₀ hQ₀
-    hdim hqJ e.toMonoidHom e.surjective (ker_le_center e)
-  have hiso := centerQuotEquivPSimple_of_dvd_card hp (open_isQuasisimple hqJ) hpJ
+    hdim hqJ e.toMonoidHom e.surjective (ker_mulEquiv_le_center e)
+  have hiso := centerQuotEquivPSimple_of_dvd_card hp (T263.DX.open_of_native hqJ) hpJ
   refine ⟨Q, rfl, ?_⟩
   by_cases hT : ∃ T : Submodule K W, Module.finrank K T = 3 ∧ ∀ x ∈ T, Q₀ x = 0
   · exact Or.inr (Or.inl (catalogIs_A3_of_lieModel Q hQ2

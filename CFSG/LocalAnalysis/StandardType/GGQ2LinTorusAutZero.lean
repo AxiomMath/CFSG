@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2LinBlocksBasic
 import CFSG.LocalAnalysis.StandardType.GGQ2SpTorusAutGens
 import CFSG.LocalAnalysis.StandardType.GGQ2PlaneSignedPerm
 import CFSG.LocalAnalysis.StandardType.GGQ2SignedPermMem
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2SpBlocksCentExt
 
 public section
 
@@ -29,16 +30,6 @@ private theorem one_sub_planeIdem_eq_fromBlocks (S : Finset (Fin t)) :
   ext x y
   rcases x with (i | i) | c <;> rcases y with (j | j) | d <;>
     simp [planeIdem, SpBlocks.planeIdem, Matrix.diagonal, Matrix.one_apply]
-
-private theorem tau_injective_lin (hζ : Function.Injective ζ) :
-    Function.Injective (tau ζ t ε) := by
-  intro u v h
-  have h' : (SpBlocks.tau ζ t u : ↥(StatedSp t K)) = SpBlocks.tau ζ t v := by
-    apply Subtype.ext
-    apply planeExt_injective t ε
-    rw [← tau_eq_planeExt, ← tau_eq_planeExt]
-    exact h
-  exact SpBlocks.tau_injective hζ t h'
 
 private theorem tau_mul_planeIdem_of_vanishes {S : Finset (Fin t)} {u : PlaneRaw.V t}
     (hu : ∀ i ∈ S, u i = 0) :

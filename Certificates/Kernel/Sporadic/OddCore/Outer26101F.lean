@@ -6,6 +6,7 @@ public import Certificates.Kernel.Sporadic.OddCore.Beta24603F
 public import Certificates.Kernel.Sporadic.OddCore.S16J3Sift27810
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaJ3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3HModel
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -44,7 +45,7 @@ theorem outerOK : j3OuterOK = true := by
   have hcomm' : Nat.beq (pcomp 6156 13 (mask 13) (TC3HJ3P 0) (J3BetaP 7))
       (pcomp 6156 13 (mask 13) (J3BetaP 7) (TC3HJ3P 0)) = true := hcomm
   unfold j3OuterOK zOK
-  rw [j3OuterTbl, B24603.cent_eq (by norm_num), SqrtK26102.j3Tbl_eq (by norm_num),
+  rw [j3OuterTbl, Batch12625.tbl_eq (by norm_num), SqrtK26102.j3Tbl_eq (by norm_num),
     J3BetaA5.beta_tab (by norm_num), compT_unpack hc hu, permOK_unpack hc hi,
     commTT_unpack hc B24603.hbc, S16J3.sift_false_of_out hc hi hout,
     sift_of_word (canonK_pcomp hc hu) hw, hcomm']
@@ -67,12 +68,12 @@ theorem sq_ne_one {g x : Equiv.Perm (Fin 6156)} {k i : ℕ} (hg : Rep 6156 (B246
   intro e
   have h0 : idx 6156 (g * x * (g * x)) i = i := by rw [e, idx_one]
   rw [idx_mul, idx_mul, idx_mul] at h0
-  have ha := pg_lt' hx0 hi
+  have ha := CFSG.KC.L34KSnd.canon_lt hx0 hi
   rw [apX i hi, apG _ ha] at h0
   have hb : lane16 (B24603Col (pg 13 (mask 13) (TC3HJ3P 0) i)) k < 6156 := by
     rw [← apG _ ha]
     exact idx_lt g ha
-  rw [apX _ hb, apG _ (pg_lt' hx0 hb)] at h0
+  rw [apX _ hb, apG _ (CFSG.KC.L34KSnd.canon_lt hx0 hb)] at h0
   revert h
   unfold mvK
   rw [h0, Nat.beq_refl]

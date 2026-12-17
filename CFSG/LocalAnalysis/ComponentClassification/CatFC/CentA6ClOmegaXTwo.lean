@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaX
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSplitDvd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmallDvd
+import CFSG.Mathlib.LinearAlgebra.Matrix.PosDef
 
 public noncomputable section
 

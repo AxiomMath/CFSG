@@ -60,11 +60,11 @@ public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -93,12 +93,6 @@ theorem sp4AddAutLin_injective (Y : Type) [AddCommGroup Y] [Module (ZMod 2) Y] :
   intro y
   exact congrArg (fun L : Y ≃ₗ[ZMod 2] Y => L y) h
 
-theorem sp4_card_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hK⟩ := FiniteField.card K 2
-  exact ⟨(n : ℕ), n.pos, by rw [Nat.card_eq_fintype_card, hK]⟩
-
 theorem sp4_repOf_isIrreducible {K : Type} [Field K] [CharP K 2] [Fintype K] {M : Type}
     [AddCommGroup M] [Module (ZMod 2) M] [Finite M] (σ : antiSp K →* (M ≃ₗ[ZMod 2] M))
     (hσ : CFSG.Quasithin.G11.IsIrr σ.range ⊤) :
@@ -114,7 +108,7 @@ theorem sp4_repOf_isIrreducible {K : Type} [Field K] [CharP K 2] [Fintype K] {M 
       rw [Submodule.mem_bot]
       exact Subsingleton.elim x 0
     exact hlt.ne' htop
-  refine (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mpr ⟨hnt, fun U hU => ?_⟩
+  refine (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mpr ⟨hnt, fun U hU => ?_⟩
   have hUinv : CFSG.Quasithin.G11.Invariant σ.range U := by
     intro k hk u hu
     obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hk
@@ -136,7 +130,7 @@ theorem sp4ModTransStatement_holds :
       Nat.card Y = Nat.card K ^ 4 → ∀ π : ↥(StatedSp 2 K) →* Multiplicative (AddAut Y), π ≠ 1 →
       ∀ y y' : Y, y ≠ 0 → y' ≠ 0 → ∃ g, π g y = y' := by
   intro K _ _ _ h4 Y _ _ hY2 hYcard π hπ y y' hy hy'
-  obtain ⟨f, hf, hKc⟩ := sp4_card_pow K
+  obtain ⟨f, hf, hKc⟩ := spHomTriv_card K
   let : Fintype K := Fintype.ofFinite K
   have hF : Fintype.card K = 2 ^ f := by rw [← Nat.card_eq_fintype_card]; exact hKc
   have hP : Group.IsPerfect ↥(StatedSp 2 K) :=

@@ -118,7 +118,7 @@ theorem cliqueAllN : (nbrL.all fun b => fixedA (compA 100 x3 b) ||
   have hcb := cNLP hj
   have h := allN_spec cliqueI j hj
   unfold cliquePt at h
-  rw [CFSG.KC.ConjOrb.strictB_eq, Bool.or_eq_true] at h
+  rw [CFSG.KS.Raw.strictB_eq, Bool.or_eq_true] at h
   rw [Clique.x3_eq, compA_unpack Clique.cX3 hcb, Clique.fixedA_eq, Bool.or_eq_true, ← XN_eq]
   rcases h with h | h
   · exact Or.inl h

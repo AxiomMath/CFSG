@@ -27,7 +27,7 @@ open CFSG Subgroup Assembly.LowTwoRank
 theorem rowFor_lieChar_self : RowFor (fun p S => LieChar p S) := by
   intro G _ _ hY _ _ _ _ _ p _ _ _ _ ⟨τ, n, f, hm⟩
   obtain ⟨e⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥(GH74.GLS.oPrimeResidual 2 G)
-  exact .inl (.inl ⟨hY.2, τ, n, f, GSThmB.OddQuot.lieModel_of_equiv e hm⟩)
+  exact .inl (.inl ⟨hY.2, τ, n, f, Blueprint.LieModel.of_mulEquiv e hm⟩)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -86,7 +86,7 @@ theorem nonempty_quotient_equiv_m11
   have hπk : π.ker = center Q := by
     rw [MonoidHom.ker_comp_of_injective _ _ (eZ.symm.trans e₀).injective, QuotientGroup.ker_mk']
   have hZ2 : IsPGroup 2 ↥(center Q) :=
-    N36.center_isPGroup (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   have hπi := ClassicalInvolution.Q3.injective_of_perfect_central_two π hπs hQ.1 hπk.le
     (hπk ▸ hZ2)
   let eQ : Q ≃* ↥Blueprint.NativeSporadic.M11 := MulEquiv.ofBijective π ⟨hπi, hπs⟩

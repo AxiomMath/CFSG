@@ -9,6 +9,7 @@ import CFSG.ClassicalInvolution.AschTight.Sec7L98G
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 import CFSG.Timmesfeld.Special.TwoCore
 import TauCeti.Algebra.Group.Subgroup.Normalizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -152,7 +153,7 @@ private theorem not_le_ker_of_odd_gen {K X L : Subgroup G} (hKX : K ≤ X) (_hLX
   rw [hker] at htker
   have htP : (tK : G) ∈ pCoreOf 2 X := Subgroup.mem_subgroupOf.mp htker
   have hone : (tK : G) = 1 :=
-    CFSG.Timmesfeld.Special.eq_one_of_mem_of_isPGroup
+    eq_one_of_odd_of_mem
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) htP hodd
   exact htne hone
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResL3ThreeReg
 public import CFSG.LocalAnalysis.StandardType.GGPGLToralityMain
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -45,42 +46,6 @@ theorem injective_of_diagonal_mul_eq {r : Fin 3 → K} (hr : ∀ i, r i ≠ 0)
   obtain ⟨y', rfl⟩ := hgsurj y
   rw [hrg, hrg] at hxy
   rw [hpinj x' y' hxy]
-
-theorem exists_simple_entry {α : Type*} {r : Fin 3 → α} (hinj : ¬ Function.Injective r)
-    (hconst : ∃ i j, r i ≠ r j) : ∃ i₀, ∀ j, j ≠ i₀ → r j ≠ r i₀ := by
-  by_cases h01 : r 0 = r 1
-  · by_cases h02 : r 0 = r 2
-    · exfalso
-      obtain ⟨i, j, hij⟩ := hconst
-      apply hij
-      fin_cases i <;> fin_cases j <;> simp_all
-    · refine ⟨2, fun j hj => ?_⟩
-      fin_cases j
-      · exact h02
-      · show r 1 ≠ r 2
-        rw [← h01]
-        exact h02
-      · exact absurd rfl hj
-  · by_cases h02 : r 0 = r 2
-    · refine ⟨1, fun j hj => ?_⟩
-      fin_cases j
-      · exact h01
-      · exact absurd rfl hj
-      · show r 2 ≠ r 1
-        rw [← h02]
-        exact h01
-    · by_cases h12 : r 1 = r 2
-      · refine ⟨0, fun j hj => ?_⟩
-        fin_cases j
-        · exact absurd rfl hj
-        · exact fun h => h01 h.symm
-        · show r 2 ≠ r 0
-          rw [← h12]
-          exact fun h => h01 h.symm
-      · exfalso
-        apply hinj
-        intro i j hij
-        fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
 
 theorem entry_eq_zero_of_simple {r : Fin 3 → K} {i₀ : Fin 3} (hi₀ : ∀ j, j ≠ i₀ → r j ≠ r i₀)
     {M : Matrix (Fin 3) (Fin 3) K} (h : M * diagonal r = diagonal r * M) {j : Fin 3}

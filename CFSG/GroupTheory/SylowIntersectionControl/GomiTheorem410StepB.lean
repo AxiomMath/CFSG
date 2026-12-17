@@ -24,20 +24,6 @@ open scoped IsMulCommutative
 variable {Ω : Type} [Group Ω] [Finite Ω] {f : PSubgroupSelection 2 Ω}
   {hyp : Subgroup Ω → Prop} {G : Subgroup Ω}
 
-private theorem pCore_two_eq_bot_of_card_eq_three_basm {T : Type*} [Group T]
-    (h3 : Nat.card T = 3) : CFSG.pCore 2 T = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold CFSG.pCore
-  rw [sSup_eq_bot]
-  intro K hK
-  obtain ⟨-, hK2⟩ := hK
-  have hdvd : Nat.card K ∣ 3 := by
-    rw [← h3]
-    exact Subgroup.card_subgroup_dvd_card K
-  rcases hK2.card_eq_or_dvd with h1 | h2
-  · exact Subgroup.card_eq_one.mp h1
-  · exact absurd (h2.trans hdvd) (by norm_num)
-
 theorem Gomi410Cex.exists_twoComponent (h : Gomi410Cex f hyp G)
     (hfZ : ∀ P : Subgroup Ω, IsPGroup 2 P → omegaOneCenterOf P ∈ f.sets P)
     (hchar : CharTwo G) (hmono : ∀ H : Subgroup Ω, H ≤ G → pCoreOf 2 G ≤ H → hyp H)
@@ -59,7 +45,7 @@ theorem Gomi410Cex.exists_twoComponent (h : Gomi410Cex f hyp G)
     have hQ2 : CFSG.pCore 2 ↥(twoResidual N) = ⊥ :=
       pCore_two_eq_bot_of_card_eq_three_basm hcardT
     have hTsub : ((twoResidual N).subgroupOf (autOn H W)).IsSubnormal :=
-      isSubnormal_subgroupOf_trans (twoResidual_le N) hNY
+      fj_isSubnormal_subgroupOf_trans (twoResidual_le N) hNY
         ((Subgroup.normal_subgroupOf_iff_le_normalizer (twoResidual_le N)).mpr
           (le_normalizer_twoResidual N)).isSubnormal hNsub
     obtain ⟨B, hBL, hBsub, hBres, hBM⟩ :=

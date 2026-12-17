@@ -25,7 +25,7 @@ theorem sec7_Hset_card [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   classical
   obtain ⟨K', fK', finK', hchar, b', c', hirr, φ, θ, Ψ, hKK, hφ, hΨc, hΨr, e₀, he₀U, he₀0, hline,
     hΨe₀0, hQΨe₀, hHperp⟩ := sec7_om4_setup h34 hRoot hc hs hom M₀ ρ b hS
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hHU : ∀ e ∈ sec7Hset M₀ (Vt M (LB M Q B) B Z t) B, e ∈ hc.VtSub hS.model t := fun e he =>
     M₀.img_mono (sup_le inf_le_left hZV) he
   refine ⟨?_, ?_⟩
@@ -79,7 +79,7 @@ theorem step77FromOneMeet_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310
   obtain ⟨hHcard, hUcard⟩ := sec7_Hset_card h34 hRoot hc hs hom M₀ ρ b hS
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hd : g⁻¹ * y * g ∈ LB M Q B ⊓ hc.CN t := mem_conjSubgroup.mp hy
   have hyM : y ∈ M := by
     have h3 := M.mul_mem (M.mul_mem hgM (hc.LB_le_M hd.1)) (M.inv_mem hgM)
@@ -127,7 +127,7 @@ theorem step77FromOneMeet_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310
   have hS'card : Nat.card (M₀.img S') = Nat.card K ^ 3 := by
     have hS'eq : S' = conjSubgroup g ((Vt M (LB M Q B) B Z t ⊓ QB B) ⊔ Z) := by
       show (conjSubgroup g (Vt M (LB M Q B) B Z t) ⊓ QB (conjSubgroup g B)) ⊔ Z = _
-      rw [conjSubgroup_sup', conjSubgroup_inf, QB_conj, hc.conj_Z_eq hgM]
+      rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, QB_conj, hc.conj_Z_eq hgM]
     rw [hS'eq, sec7_card_img_conj hc M₀ ρ b hS hgM le_sup_right]
     exact hHcard
   have : Finite M₀.E := Module.finite_of_finite K

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCK461b
 public import CFSG.GH74.Generic.BProg.B2.GenLocPsl2Full
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -56,13 +57,6 @@ section Klein
 
 variable {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_uc64 (v : V) : v + v = 0 := by
-  have h : v + v = (1 + 1 : ZMod 2) • v := by rw [add_smul, one_smul]
-  rw [h, show (1 + 1 : ZMod 2) = 0 by decide, zero_smul]
-
-theorem end_add_self_uc64 (f : Module.End (ZMod 2) V) : f + f = 0 :=
-  LinearMap.ext fun v => add_self_uc64 (f v)
-
 theorem fix_iff_of_klein_uc64 (ρ : Representation (ZMod 2) G V) {x a b : G} (hx3 : x * x * x = 1)
     (hCV : ∀ v, ρ x v = v → v = 0) (hb : b = x * a * x⁻¹) (hxb : x * b * x⁻¹ = a * b)
     (hq : ∀ v, ρ a (ρ b v - v) = ρ b v - v) (v : V) : ρ b v = v ↔ ρ a v = v := by
@@ -108,10 +102,10 @@ theorem fix_iff_of_klein_uc64 (ρ : Representation (ZMod 2) G V) {x a b : G} (hx
     rw [← hB, ← hC, hCq]
     have h' : (ρ a - 1) + (ρ b - 1) + ((ρ a - 1) + (ρ b - 1)) =
         ((ρ a - 1) + (ρ a - 1)) + ((ρ b - 1) + (ρ b - 1)) := by abel
-    rw [h', end_add_self_uc64, end_add_self_uc64, add_zero]
+    rw [h', Quasithin.RonanF95.TwoInv.add_self_End, Quasithin.RonanF95.TwoInv.add_self_End, add_zero]
   have hB2 : ρ b - 1 = ρ x * ρ x * (ρ a - 1) := by
     rw [hB]
-    exact conj_eq_sq_mul_uc64 end_add_self_uc64 hX3 hN hsum
+    exact conj_eq_sq_mul_uc64 Quasithin.RonanF95.TwoInv.add_self_End hX3 hN hsum
   have key : (ρ b - 1) v = ρ x (ρ x ((ρ a - 1) v)) := by
     rw [hB2]
     rfl
@@ -223,7 +217,7 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
     have hrr : ρ a (ρ a v) = v := by
       rw [← mul_apply_eq_comp, ← map_mul, ha2, map_one, one_apply_eq_self]
     rw [map_sub, hrr, ← neg_sub]
-    exact neg_eq_of_add_eq_zero_right (add_self_uc64 _)
+    exact neg_eq_of_add_eq_zero_right (f2_add_self _)
   have hNtop : N = ⊤ := by
     have := hNn
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h

@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Ree.Thompson3.Invol
 public import CFSG.Walter.Ree.Thompson2.Eq69
 public import CFSG.Walter.Ree.Bombieri.Galois
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -228,7 +229,7 @@ theorem sigmaQ_ker : ∀ x : k, σ x * x = 1 → x = 1 ∨ x = -1 := by
   simp only [inv_one, mul_one] at h4
   have h5 : Units.mk0 x hx0 * Units.mk0 x hx0 = 1 := by
     rw [← mul_inv_rev, inv_eq_one] at h4; exact h4
-  rcases units_sq_eq_one h5 with h | h
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one h5 with h | h
   · left; simpa using congrArg Units.val h
   · right; simpa using congrArg Units.val h
 

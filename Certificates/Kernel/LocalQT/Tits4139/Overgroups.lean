@@ -12,16 +12,15 @@ meta import CFSG.Sporadic.Schreier.TitsLocal
 meta import CFSG.Sporadic.Schreier.TitsData
 meta import CFSG.Sporadic.Schreier.TitsArrays
 meta import CFSG.Sporadic.Schreier.TitsBasic
-meta import CFSG.Sporadic.Schreier.TitsCertCheck
 meta import CFSG.Sporadic.Schreier.TitsLocalCheck
-meta import CFSG.Sporadic.Schreier.TitsActionCheck
 meta import CFSG.Sporadic.Schreier.TitsOrbit
-meta import CFSG.Sporadic.Schreier.TitsStabCheck
 meta import CFSG.Certificates.NativeInvariantMerge
 meta import Certificates.Data.CFSGNative.Schreier.Check
 meta import Certificates.Data.CFSGNative.Schreier.Merge
 meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -32,36 +31,34 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 
 @[expose] def flagLab (x : Fin 8775) : ℕ := titsSFlagForest.1[(x : ℕ)]!
 
-theorem titsSWords_length : titsSWords.length = 3 := rfl
-
 @[expose] def titsSFlagGen (i : ℕ) : Equiv.Perm (Fin 8775) :=
   wordIn 13 titsTFlag (titsSWords.getD i [])
 
 theorem titsSFlagArrs_size : titsSFlagArrs.size = 3 := by
-  rw [titsSFlagArrs, List.size_toArray, List.length_map, titsSWords_length]
+  rw [titsSFlagArrs, List.size_toArray, List.length_map, CertificateChecks.KernelLocalQT.Tits4139.sW_len]
 
 theorem titsSFlag_rep
     : ∀ i < titsSFlagArrs.size, Rep 8775 titsSFlagArrs[i]! (titsSFlagGen i) := by
   intro i hi
   rw [titsSFlagArrs_size] at hi
-  have hi' : i < titsSWords.length := by rw [titsSWords_length]; exact hi
+  have hi' : i < titsSWords.length := by rw [CertificateChecks.KernelLocalQT.Tits4139.sW_len]; exact hi
   have e : titsSFlagArrs[i]! = wordArr 8775 titsTFlagArrs titsSWords[i] := by
-    rw [titsSFlagArrs, getElem!_pos _ i (by simpa [titsSWords_length] using hi)]
+    rw [titsSFlagArrs, getElem!_pos _ i (by simpa [CertificateChecks.KernelLocalQT.Tits4139.sW_len] using hi)]
     simp
-  rw [e, titsSFlagGen, getD_eq_get hi']
+  rw [e, titsSFlagGen, CFSG.pcy_getD_eq_getElem hi']
   exact rep_wordArr_tflag (titsLocalWords_letters titsLocalWords_mem.2.1 (List.getElem_mem _))
 
 theorem titsSFlagGen_mem
     {i : ℕ} (hi : i < titsSFlagArrs.size) :
     titsSFlagGen i ∈ titsFlagStab.map titsDFlagAct := by
   rw [titsSFlagArrs_size] at hi
-  have hi' : i < titsSWords.length := by rw [titsSWords_length]; exact hi
+  have hi' : i < titsSWords.length := by rw [CertificateChecks.KernelLocalQT.Tits4139.sW_len]; exact hi
   have hw : titsSWords[i] ∈ titsSWords := List.getElem_mem hi'
   refine ⟨⟨wordIn 13 titsT titsSWords[i], wordIn_titsT_mem_titsD _⟩, ?_, ?_⟩
   · rw [SetLike.mem_coe, Subgroup.mem_comap, MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def,
       titsDFlagAct_word]
     exact titsS_gen_fix hw
-  · rw [titsDFlagAct_word, titsSFlagGen, getD_eq_get hi']
+  · rw [titsDFlagAct_word, titsSFlagGen, CFSG.pcy_getD_eq_getElem hi']
 
 theorem genGroup_le_image
     : genGroup titsSFlagArrs titsSFlagGen ≤ titsFlagStab.map titsDFlagAct := by
@@ -88,7 +85,7 @@ theorem exists_stab_of_lab_eq
   rw [hl] at hx
   obtain ⟨s, hs, hsg⟩ := exists_stab_of_mem_genGroup (g := g₂ * g₁⁻¹) (mul_mem hg₂ (inv_mem hg₁))
   refine ⟨s, hs, ?_⟩
-  rw [hsg, Equiv.Perm.mul_apply, ← hx, perm_inv_apply_self]
+  rw [hsg, Equiv.Perm.mul_apply, ← hx, CFSG.pinv_apply_self]
   exact hy
 
 theorem lab_zero_iff (x : Fin 8775) : flagLab x = 0 ↔ x = 0 := by
@@ -123,9 +120,9 @@ theorem titsDWord_zero
 
 theorem titsDWord_sword_mem
     {i : ℕ} (hi : i < 3) : titsDWord (titsSWords.getD i []) ∈ titsFlagStab := by
-  have hi' : i < titsSWords.length := by rw [titsSWords_length]; exact hi
+  have hi' : i < titsSWords.length := by rw [CertificateChecks.KernelLocalQT.Tits4139.sW_len]; exact hi
   have h := titsS_gen_fix (List.getElem_mem hi')
-  rw [← getD_eq_get (d := []) hi', ← titsDFlagAct_word] at h
+  rw [← CFSG.pcy_getD_eq_getElem (d := []) hi', ← titsDFlagAct_word] at h
   exact h
 
 theorem titsFlagMergeReps_getD {c : ℕ} (h3 : 3 ≤ c) (hc : c < 18) :
@@ -215,7 +212,7 @@ theorem Delta_lab_lt_three
     have h1 := Delta_stable hM hx hs
     rw [hsg] at h1
     have e : g⁻¹ x = finPt 8775 titsSFlagReps[flagLab x]! := by
-      have h := perm_inv_apply_self g (finPt 8775 titsSFlagReps[flagLab x]!)
+      have h := CFSG.pinv_apply_self g (finPt 8775 titsSFlagReps[flagLab x]!)
       rw [show g (finPt 8775 titsSFlagReps[flagLab x]!) = x from hgx] at h
       exact h
     rwa [e] at h1

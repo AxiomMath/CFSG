@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.FusionDefs
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.Open Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_map_conj {T : Subgroup G} {g y : G} :
-    y ∈ T.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ T := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g⁻¹ * y * g, hy, by simp [mul_assoc]⟩
-
-omit [Finite G] in
 theorem fusionIsSylowIn_map_conj {p : ℕ} {T N : Subgroup G} {g : G}
     (hT : fusionIsSylowIn p T N) (hg : g ∈ normalizer (N : Set G)) :
     fusionIsSylowIn p (T.map (MulAut.conj g).toMonoidHom) N := by
@@ -28,42 +21,26 @@ theorem fusionIsSylowIn_map_conj {p : ℕ} {T N : Subgroup G} {g : G}
   have hNg : ∀ y, y ∈ N ↔ g⁻¹ * y * g ∈ N := fun y => by
     have := mem_normalizer_iff.1 (inv_mem hg) y
     simpa using this
-  refine ⟨fun y hy => (hNg y).2 (hTN (mem_map_conj.1 hy)), hT2.map _, fun P hPN hP hTP => ?_⟩
+  refine ⟨fun y hy => (hNg y).2 (hTN (mem_conj_map.1 hy)), hT2.map _, fun P hPN hP hTP => ?_⟩
   have h1 : T ≤ P.map (MulAut.conj g⁻¹).toMonoidHom := by
     intro x hx
-    rw [mem_map_conj, inv_inv]
-    exact hTP (mem_map_conj.2 (by simpa [mul_assoc] using hx))
+    rw [mem_conj_map, inv_inv]
+    exact hTP (mem_conj_map.2 (by simpa [mul_assoc] using hx))
   have h2 : P.map (MulAut.conj g⁻¹).toMonoidHom ≤ N := by
     intro y hy
-    rw [mem_map_conj, inv_inv] at hy
+    rw [mem_conj_map, inv_inv] at hy
     have := (hNg (g * y * g⁻¹)).1 (hPN hy)
     simpa [mul_assoc] using this
   have h3 := hmax _ h2 (hP.map _) h1
   ext y
-  rw [mem_map_conj]
+  rw [mem_conj_map]
   constructor
   · intro hy
-    rw [← h3, mem_map_conj, inv_inv]
+    rw [← h3, mem_conj_map, inv_inv]
     simpa [mul_assoc] using hy
   · intro hy
-    rw [← h3, mem_map_conj, inv_inv] at hy
+    rw [← h3, mem_conj_map, inv_inv] at hy
     simpa [mul_assoc] using hy
-
-omit [Finite G] in
-theorem le_normalizer_map_conj {B T : Subgroup G} {g : G} (hgB : g ∈ normalizer (B : Set G))
-    (hBT : B ≤ normalizer (T : Set G)) :
-    B ≤ normalizer ((T.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  intro β hβ
-  have hβ' : g⁻¹ * β * g ∈ B := by
-    have := (mem_normalizer_iff.1 (inv_mem hgB) β).1 hβ
-    simpa using this
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [mem_map_conj]
-  have key := mem_normalizer_iff.1 (hBT hβ') (g⁻¹ * y * g)
-  have e : g⁻¹ * β * g * (g⁻¹ * y * g) * (g⁻¹ * β * g)⁻¹ = g⁻¹ * (β * y * β⁻¹) * g := by group
-  rw [e] at key
-  exact key
 
 omit [Finite G] in
 theorem map_conj_eq_iff {T : Subgroup G} {g g' : G} :
@@ -75,15 +52,15 @@ theorem map_conj_eq_iff {T : Subgroup G} {g g' : G} :
     rw [mem_normalizer_iff]
     intro x
     have h1 : g * x * g⁻¹ ∈ T.map (MulAut.conj g).toMonoidHom ↔ x ∈ T := by
-      rw [mem_map_conj]
+      rw [mem_conj_map]
       simp [mul_assoc]
-    rw [h, mem_map_conj] at h1
+    rw [h, mem_conj_map] at h1
     rw [← h1]
     have e : g'⁻¹ * (g * x * g⁻¹) * g' = (g⁻¹ * g')⁻¹ * x * (g⁻¹ * g')⁻¹⁻¹ := by group
     rw [e]
   · intro h
     ext y
-    rw [mem_map_conj, mem_map_conj]
+    rw [mem_conj_map, mem_conj_map]
     have key := mem_normalizer_iff.1 (inv_mem h) (g⁻¹ * y * g)
     have e : (g⁻¹ * g')⁻¹ * (g⁻¹ * y * g) * (g⁻¹ * g')⁻¹⁻¹ = g'⁻¹ * y * g' := by group
     rw [e] at key
@@ -111,7 +88,7 @@ theorem exists_sylow_two_invariant {N₀ B : Subgroup G} {t : G} {n : ℕ} (hB :
       B ≤ normalizer ((T₀.map (MulAut.conj (c : G)).toMonoidHom : Subgroup G) : Set G) := by
     intro c
     refine ⟨fusionIsSylowIn_map_conj hT₀ (le_normalizer (mem_inf.1 c.2).1),
-      le_normalizer_map_conj ?_ hBT₀⟩
+      ggQ2_trivialLine_conj_normalizer ?_ hBT₀⟩
     exact centralizer_le_normalizer _ (mem_inf.1 c.2).2
   let ψ : ↥C ⧸ (normalizer (T₀ : Set G)).subgroupOf C → 𝒮 :=
     Quotient.lift (fun c : ↥C => (⟨T₀.map (MulAut.conj (c : G)).toMonoidHom, hmemS c⟩ : 𝒮))
@@ -147,7 +124,7 @@ theorem exists_sylow_two_invariant {N₀ B : Subgroup G} {t : G} {n : ℕ} (hB :
     exact fun hd => W₀.not_dvd_index (hd.trans (index_dvd_of_le hle))
   have hσmem : ∀ T : 𝒮, fusionIsSylowIn 2 (T.1.map (MulAut.conj t).toMonoidHom) N₀ ∧
       B ≤ normalizer ((T.1.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := fun T =>
-    ⟨fusionIsSylowIn_map_conj T.2.1 htN, le_normalizer_map_conj htB T.2.2⟩
+    ⟨fusionIsSylowIn_map_conj T.2.1 htN, ggQ2_trivialLine_conj_normalizer htB T.2.2⟩
   let σ : Function.End 𝒮 := fun T => ⟨T.1.map (MulAut.conj t).toMonoidHom, hσmem T⟩
   have hσpow : ∀ (k : ℕ) (T : 𝒮), ((σ ^ k) T).1 = T.1.map (MulAut.conj (t ^ k)).toMonoidHom := by
     intro k
@@ -156,7 +133,7 @@ theorem exists_sylow_two_invariant {N₀ B : Subgroup G} {t : G} {n : ℕ} (hB :
       intro T
       change T.1 = T.1.map (MulAut.conj (t ^ 0)).toMonoidHom
       ext x
-      rw [mem_map_conj, pow_zero]
+      rw [mem_conj_map, pow_zero]
       simp
     | succ k ih =>
       intro T
@@ -173,7 +150,7 @@ theorem exists_sylow_two_invariant {N₀ B : Subgroup G} {t : G} {n : ℕ} (hB :
     apply Subtype.ext
     rw [hσpow, ht]
     ext x
-    rw [mem_map_conj]
+    rw [mem_conj_map]
     simp only [inv_one, one_mul, mul_one]
     rfl
   have : Fintype 𝒮 := Fintype.ofFinite 𝒮
@@ -206,9 +183,9 @@ theorem exists_sylow_two_invariant_containing {D B S₀ : Subgroup G} {t : G} {n
   by_contra hne
   set N₀ := D ⊓ normalizer (T : Set G)
   have hBN₀ : B ≤ normalizer (N₀ : Set G) :=
-    CFSG.Goldschmidt.G310.le_normalizer_inf hBD (hBT.trans le_normalizer)
+    CFSG.le_normalizer_inf_of_le hBD (hBT.trans le_normalizer)
   have htN₀ : t ∈ normalizer (N₀ : Set G) :=
-    CFSG.Goldschmidt.G310.le_normalizer_inf (zpowers_le.2 htD) (zpowers_le.2 (le_normalizer htT))
+    CFSG.le_normalizer_inf_of_le (zpowers_le.2 htD) (zpowers_le.2 (le_normalizer htT))
       (mem_zpowers t)
   have hN₀3 : ¬ 3 ∣ Nat.card N₀ := fun hd => hD (hd.trans (card_dvd_of_le inf_le_left))
   obtain ⟨T', ⟨hT'N, hT'2, hT'max⟩, hBT', htT'⟩ :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,38 +15,6 @@ open scoped MatrixGroups
 section Generic
 
 variable {L K A : Type*} [Group L] [Group K] [Group A]
-
-theorem exists_act_quot (α : L →* K) (hα : Function.Surjective α) (act : A →* MulAut L)
-    (hker : ∀ a : A, ∀ ℓ : L, α (act a ℓ) = 1 ↔ α ℓ = 1) :
-    ∃ Ψ : A →* MulAut K, ∀ a ℓ, Ψ a (α ℓ) = α (act a ℓ) := by
-  have h1 : ∀ a : A, ∃ ψ : K →* K, ∀ ℓ, ψ (α ℓ) = α (act a ℓ) := by
-    intro a
-    refine ⟨MonoidHom.liftOfSurjective α hα ⟨α.comp (act a).toMonoidHom, ?_⟩, ?_⟩
-    · intro ℓ hℓ
-      exact (hker a ℓ).2 hℓ
-    · intro ℓ
-      exact MonoidHom.liftOfRightInverse_comp_apply α (Function.surjInv hα)
-        (Function.rightInverse_surjInv hα) _ ℓ
-  choose ψ hψ using h1
-  have hψ_mul : ∀ a b : A, ∀ k : K, ψ (a * b) k = ψ a (ψ b k) := by
-    intro a b k
-    obtain ⟨ℓ, rfl⟩ := hα k
-    rw [hψ, hψ, hψ, map_mul]
-    rfl
-  have hψ_one : ∀ k : K, ψ 1 k = k := by
-    intro k
-    obtain ⟨ℓ, rfl⟩ := hα k
-    rw [hψ]
-    simp
-  let Ψ0 : A → MulAut K := fun a =>
-    { toFun := ψ a
-      invFun := ψ a⁻¹
-      left_inv := fun k => by rw [← hψ_mul, inv_mul_cancel, hψ_one]
-      right_inv := fun k => by rw [← hψ_mul, mul_inv_cancel, hψ_one]
-      map_mul' := fun x y => map_mul (ψ a) x y }
-  refine ⟨{ toFun := Ψ0
-            map_one' := by ext k; exact hψ_one k
-            map_mul' := fun a b => by ext k; exact hψ_mul a b k }, hψ⟩
 
 theorem exists_injective_of_act_quot (α : L →* K) (hα : Function.Surjective α) (act : A →* MulAut L)
     (hker : ∀ a : A, ∀ ℓ : L, α (act a ℓ) = 1 ↔ α ℓ = 1)

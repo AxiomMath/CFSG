@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ShapeDisjoint
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KThinL2Odd
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cert13
 public import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -26,7 +28,7 @@ theorem thin8_of_isJ1_bar2 {K : Subgroup G} (h : IsJ1 (Bar2 K)) : F08.Thin8 K :=
   rw [← pRank_bar2_eq_of_odd hp hp2]
   refine CFSG.QuasithinUnique.Id2519.pRank_le_one_of_not_sq_dvd hp ?_
   rw [(kJ1_holds (Bar2 K) h).1]
-  exact CFSG.QuasithinUnique.Id2519.not_sq_dvd_J1 hp hp2
+  exact not_sq_dvd_J1 hp hp2
 
 theorem ne_three_of_isL2Odd {X : Type} [Group X] {p : ℕ} (h : IsL2Odd X p) : p ≠ 3 := by
   intro h3
@@ -89,7 +91,7 @@ private theorem exists_fixed_seven_of_isJ1 {D : Data G} {K : Subgroup G} {b : G}
   classical
   have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
   have : IsSimpleGroup (Bar2 K) := (kJ1_holds (Bar2 K) hJ1).2.1
-  have hc : Subgroup.center (Bar2 K) = ⊥ := uc22p21k_center_eq_bot hq
+  have hc : Subgroup.center (Bar2 K) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
   let e : (BarInf K ⧸ Subgroup.center (BarInf K)) ≃* Bar2 K := quotCenterEquivBar2 hq hc
   let θ := inducedQuotInfAut K b hbN
   obtain ⟨x, hx⟩ := (kJ1_holds (Bar2 K) hJ1).2.2 (MulAut.congr e θ)
@@ -141,7 +143,7 @@ private theorem false_of_isJ1_conjSet {D : Data G} {Ch : Choice2011 G}
   obtain ⟨z, hz7, hzfix⟩ := exists_fixed_seven_of_isJ1 hK hJ1 hbN hborder
   have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
   have : IsSimpleGroup (Bar2 K) := (kJ1_holds (Bar2 K) hJ1).2.1
-  have hc : Subgroup.center (Bar2 K) = ⊥ := uc22p21k_center_eq_bot hq
+  have hc : Subgroup.center (Bar2 K) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
   have hrZ : ¬ 7 ∣ Nat.card (Subgroup.center (Bar2 K)) := by simp [hc]
   obtain ⟨y, hyC, hyord, -⟩ :=
     exists_mem_centralizer_of_quotInf_fixed hK hbN hbodd Nat.prime_seven (by norm_num) hrZ
@@ -193,11 +195,11 @@ theorem Ctx23L.normal_and_barImage_of_isJ1_or_isL2Odd {D : Data G} {Ch : Choice2
     have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
     rcases hshape with hJ | ⟨p, hp, hp5, hL2Odd⟩
     · have : IsSimpleGroup (Bar2 K) := (kJ1_holds (Bar2 K) hJ).2.1
-      have hc : Subgroup.center (Bar2 K) = ⊥ := uc22p21k_center_eq_bot hq
-      rw [uc22p21k_card_quot_center hc, (kJ1_holds (Bar2 K) hJ).1]
+      have hc : Subgroup.center (Bar2 K) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
+      rw [card_quotient_center_of_eq_bot hc, (kJ1_holds (Bar2 K) hJ).1]
       norm_num
     · have hc : Subgroup.center (Bar2 K) = ⊥ := center_eq_bot_of_isL2Odd hq hL2Odd
-      rw [uc22p21k_card_quot_center hc]
+      rw [card_quotient_center_of_eq_bot hc]
       exact three_dvd_card_of_isL2Odd (by omega) hL2Odd
   exact barImage_eq_opp_three_layer hK hother h3
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613KG
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankClass
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalOrthogonalShearCModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,22 +49,6 @@ theorem polar_single_ie_jf (k : Fin 4) :
   rw [← AutOm.pvec_true, ← AutOm.pvec_false]
   exact AutOm.polar_pvec_not k true
 
-theorem odd_card_units_charTwo [Finite K] [CharP K 2] : Odd (Nat.card Kˣ) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hu2 : (u : K) * u = 1 := by
-    rw [← Units.val_mul, ← pow_two, ← hu, pow_orderOf_eq_one, Units.val_one]
-  have hu1 : u ≠ 1 := fun h => by
-    rw [h, orderOf_one] at hu
-    exact absurd hu (by norm_num)
-  have h0 : ((u : K) - 1) ^ 2 = 0 := by
-    have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination hu2 + (1 - (u : K)) * h2K
-  exact hu1 (Units.ext (by rw [Units.val_one]; exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero
-    |>.mp h0)))
-
 end Coord
 
 section Lin
@@ -91,10 +76,6 @@ theorem act_om8OfLin (L : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K))
     (hodd : Odd (orderOf L)) (v : Fin (2 * 4) → K) : act (om8OfLin L hL hodd) v = L v := by
   change (matrixLinearIso.symm L).val *ᵥ v = L v
   rw [← matrixLinearEquiv_apply, ← matrixLinearIso_apply_eq, MulEquiv.apply_symm_apply]
-
-omit [Finite K] [CharP K 2] in
-theorem om8_ext {x y : Om8 K} (h : ∀ v, act x v = act y v) : x = y :=
-  Subtype.ext (gl_eq_of_mulVec h)
 
 end Lin
 
@@ -148,7 +129,7 @@ theorem coordQ_diag_tw (c : Fin 4 → Kˣ) (v : Fin (2 * 4) → K) :
 variable [Finite K] [CharP K 2]
 
 theorem odd_orderOf_diagHom (μ : Fin (2 * 4) → Kˣ) : Odd (orderOf (diagHom μ)) := by
-  refine Odd.of_dvd_nat (odd_card_units_charTwo (K := K)) (orderOf_dvd_of_pow_eq_one ?_)
+  refine Odd.of_dvd_nat (odd_card_units (F := K)) (orderOf_dvd_of_pow_eq_one ?_)
   rw [← map_pow]
   have h : μ ^ Nat.card Kˣ = 1 := by
     funext i
@@ -164,11 +145,11 @@ theorem act_dg (c : Fin 4 → Kˣ) (v : Fin (2 * 4) → K) :
 
 @[expose] noncomputable def dgHom : (Fin 4 → Kˣ) →* Om8 K where
   toFun := dg
-  map_one' := om8_ext fun v => by
+  map_one' := OrdPTriLayer.eq_of_act fun v => by
     rw [act_dg, act_one, map_one]
     funext i
     simp
-  map_mul' c d := om8_ext fun v => by
+  map_mul' c d := OrdPTriLayer.eq_of_act fun v => by
     rw [act_mul, act_dg, act_dg, act_dg, map_mul]
     funext i
     simp only [Pi.mul_apply, Units.val_mul]
@@ -233,14 +214,14 @@ variable [Finite K] [CharP K 2]
 theorem act_wg (v : Fin (2 * 4) → K) : act (wg (K := K)) v = v ∘ pi3 :=
   act_om8OfLin _ _ _ v
 
-theorem wg_cube : (wg (K := K)) ^ 3 = 1 := om8_ext fun v => by
+theorem wg_cube : (wg (K := K)) ^ 3 = 1 := OrdPTriLayer.eq_of_act fun v => by
   rw [pow_succ, pow_succ, pow_one, act_mul, act_mul, act_wg, act_wg, act_wg, act_one]
   funext i
   simp only [Function.comp_apply]
   rw [pi3_cube_apply]
 
 theorem wg_mul_dg (c : Fin 4 → Kˣ) : wg * dg c = dg (fun k => c (sig3 k)) * wg := by
-  refine om8_ext fun v => ?_
+  refine OrdPTriLayer.eq_of_act fun v => ?_
   rw [act_mul, act_mul, act_wg, act_dg, act_dg, act_wg]
   funext i
   simp only [Function.comp_apply]

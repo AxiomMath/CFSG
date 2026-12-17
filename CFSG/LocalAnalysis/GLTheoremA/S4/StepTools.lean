@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma45
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -13,25 +15,10 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem gLBConj_iSup₂_eq (g : G) {H : Subgroup G} (F : G → Subgroup G) :
+public theorem gLBConj_iSup₂_eq (g : G) {H : Subgroup G} (F : G → Subgroup G) :
     GLBConj g (⨆ x ∈ H, F x) = ⨆ x ∈ H, GLBConj g (F x) := by
   unfold GLBConj
   simp only [Subgroup.map_iSup]
-
-omit [Finite G] in
-theorem le_normalizer_closureIn (I H : Subgroup G) :
-    H ≤ Subgroup.normalizer (closureIn I H : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff_gLBConj_eq, closureIn_eq_iSup_gLBConj I H, gLBConj_iSup₂_eq]
-  apply le_antisymm
-  · refine iSup₂_le fun g hg => ?_
-    rw [gLBConj_gLBConj]
-    exact le_biSup (fun g => GLBConj g I) (H.mul_mem hg hh)
-  · refine iSup₂_le fun g hg => ?_
-    have e : GLBConj g I = GLBConj h (GLBConj (g * h⁻¹) I) := by
-      rw [gLBConj_gLBConj, inv_mul_cancel_right]
-    rw [e]
-    exact le_biSup (fun g' => GLBConj h (GLBConj g' I)) (H.mul_mem hg (H.inv_mem hh))
 
 omit [Finite G] in
 theorem gLBConj_closureIn_of_commute {I A : Subgroup G} {b : G} (hb : ∀ a ∈ A, a * b = b * a) :
@@ -50,14 +37,14 @@ theorem isSubnormal_sSup_glaPComponent {p : ℕ} (hp : p.Prime) {C : Subgroup G}
   have hEN : GLAPLayer p C ≤ Subgroup.normalizer ((sSup 𝓛 : Subgroup G) : Set G) := by
     refine sSup_le fun X hX => ?_
     intro x hx
-    refine mem_normalizer_sSup fun L hL => ?_
+    refine sk_mem_normalizer_sSup fun L hL => ?_
     by_cases hLX : L = X
     · subst hLX
       exact Subgroup.le_normalizer hx
     · exact CFSG.HardMathSupport.Solomon.LocalBalance.mem_normalizer_of_ne hp (h𝓛 L hL)
         (show GLAPComponent p C X from hX) hLX hx
   have hCN : C ≤ Subgroup.normalizer (GLAPLayer p C : Set G) :=
-    fun c hc => CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_glaPLayer (Subgroup.le_normalizer hc)
+    fun c hc => Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hc)
   exact IsSubnormal.step hKE ((Subgroup.normal_subgroupOf_iff_le_normalizer hKE).2 hEN)
     (IsSubnormal.step hEC ((Subgroup.normal_subgroupOf_iff_le_normalizer hEC).2 hCN)
       (IsSubnormal.refl C))
@@ -206,7 +193,7 @@ theorem pumpRel_facts {p : ℕ} (hp : p.Prime) (h183 : Input18_3_4) (hKP : CFSG.
     rw [hCzx, inf_comm]
     exact glaPComponent_of_isSubnormal' hp (hL.2.1.inf Cx') hIc
   have hKx' : CFSG.Open.IsKGroup ↥Cx' :=
-    isKGroup_of_isKProper hKP (centralizer_ne_top_of_ne_one hsimple hnonab hx'.2.1)
+    isKGroup_of_isKProper hKP (asm_centralizer_ne_top hsimple hnonab hx'.2.1)
   have hxCx' : Subgroup.zpowers x ≤ Cx' := Subgroup.zpowers_le.2 (hB'Cx' hxB')
   obtain ⟨𝒞, h𝒞c, h𝒞sup, -, h𝒞tr⟩ := h183 G Cx' hKx' p hp (Subgroup.zpowers x) hxCx'
     (isElemAbelian_zpowers_of_mem hB'.1 hxB') I hI2
@@ -214,7 +201,7 @@ theorem pumpRel_facts {p : ℕ} (hp : p.Prime) (h183 : Input18_3_4) (hKP : CFSG.
   have hJ : J = ⨆ K ∈ 𝒞, K := (closureIn_eq_iSup_gLBConj I _).trans h𝒞sup.symm
   have hKJ : ∀ K ∈ 𝒞, K ≤ J := fun K hK => hJ ▸ le_biSup (fun K => K) hK
   have hJCx' : J ≤ Cx' := hJ ▸ iSup₂_le fun K hK => (h𝒞c K hK).1
-  have hIJ : I ≤ J := le_closureIn_self I _
+  have hIJ : I ≤ J := T173S.le_closureIn_self I _
   have h𝒞J : ∀ K ∈ 𝒞, GLAPComponent p J K := fun K hK =>
     glaPComponent_of_le hp (h𝒞c K hK) (hKJ K hK) hJCx'
   have hL'𝒞 : L' ∈ 𝒞 := by
@@ -235,7 +222,7 @@ theorem pumpRel_facts {p : ℕ} (hp : p.Prime) (h183 : Input18_3_4) (hKP : CFSG.
       rwa [mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer (hB'Cx' hb))] at this
     intro k hk
     rw [hJ, ← sSup_eq_iSup]
-    refine mem_normalizer_sSup fun K hK => ?_
+    refine sk_mem_normalizer_sSup fun K hK => ?_
     by_cases hKb : K = GLBConj b L'
     · rw [hKb]
       exact Subgroup.le_normalizer hk

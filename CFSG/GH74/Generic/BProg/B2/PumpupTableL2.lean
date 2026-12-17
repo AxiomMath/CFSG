@@ -42,7 +42,7 @@ theorem pumpup_l2
   intro N _ _ H t L hs hH
   obtain ⟨Z, _, hZo, hZn, hsh⟩ := hs.shape
   have hLH : L ≤ H := hs.comp.1.trans inf_le_left
-  have hst := stated_of_lieModel (Or.inl rfl) hH
+  have hst := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hH
   rcases hsh with h1 | h3 | h4 | h5
   · obtain ⟨ψ, hψ⟩ := q8_in_H_of_shape hLH hZn hZo (exists_q8_of_shape13 (Or.inl h1))
     exact CFSG.GH74.Generic.S1.Exo.no_q8_of_psl2_model hp hp2 hst ψ hψ

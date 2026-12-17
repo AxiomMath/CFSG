@@ -28,7 +28,7 @@ private theorem w183l313_preimage_of_normalizer (x : Ctx188 D V₀ V H i 3)
   have hnZ : n ∈ Subgroup.normalizer
       ((M.img V : Subgroup (LGL 2 M.W)) : Set (LGL 2 M.W)) := by
     rw [hcen]
-    exact w183l313_normalizes_center hnS
+    exact w183l313_normalizes_center_aux hnS
   exact x.w183l313_exists_preimage M hV1 hn hnZ
 
 section Certified
@@ -174,7 +174,7 @@ theorem w183l313_caseII (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D
       unfold vInH
       rw [conjSubgroup_one, inf_eq_left.2 hVH]
     have hZ : M.ρ ⟨y, hy⟩ ∈ Subgroup.normalizer (sylowCenter S) :=
-      w183l313_normalizes_center hyS
+      w183l313_normalizes_center_aux hyS
     have hZ' : M.ρ ⟨y, hy⟩ ∈
         Subgroup.normalizer ((M.img V : Subgroup (LGL 2 M.W)) : Set (LGL 2 M.W)) := by
       rwa [hcen]

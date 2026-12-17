@@ -61,21 +61,23 @@ namespace CertificateChecks.KernelFusLay.Fi24P5
 
 open CFSG.KC.LQT CFSG.KC.OpsLayK CFSG.RankThree.PartOne.CTP.Fus CertificateChecks.KernelFusLay.Fi24
 
+attribute [local irreducible] CFSG.KC.OpsLayK.getR
+
 theorem fiv_powK_four (c : Lay) (X : Nat) : powK c X 4 = c.mul (c.mul X X) (c.mul X X) := by
   have e : powK c X 4 = powN c (16 + 1) X 4 := rfl
-  rw [e, powN_succ, strictN_val, strictN_val, powN_succ, strictN_val, strictN_val]
+  rw [e, powN_succ, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, powN_succ, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
   rfl
 
 theorem fiv_powK_five (c : Lay) (X : Nat) :
     powK c X 5 = c.mul X (c.mul (c.mul X X) (c.mul X X)) := by
   have e : powK c X 5 = powN c (16 + 1) X 5 := rfl
-  rw [e, powN_succ, strictN_val, strictN_val, powN_succ, strictN_val, strictN_val]
+  rw [e, powN_succ, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, powN_succ, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
   rfl
 
 theorem fiv_powK_seven (c : Lay) (X : Nat) :
     powK c X 7 = c.mul X (c.mul (c.mul X X) (c.mul (c.mul X X) (c.mul X X))) := by
   have e : powK c X 7 = powN c (16 + 1) X 7 := rfl
-  rw [e, powN_succ, strictN_val, strictN_val, powN_succ, strictN_val, strictN_val]
+  rw [e, powN_succ, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, powN_succ, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
   rfl
 
 theorem fiv_p3 {c : Lay} {X X2 Z : Nat} (h1 : mulEq c X X X2 = true)
@@ -229,84 +231,124 @@ theorem fiv_o2 {c : Lay} {R : List Nat} {n r : Nat}
 
 #kc_each nv 0 3
 
-theorem fa0 : fa 0 = true := fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 0) rfl pr36
-theorem fa5 : fa 5 = true :=
-  fiv_ne (c := lay) (R := F) (n := fusD2Fi24N) (t := 0) (u := [(49, 1)]) (w := []) rfl
-    (fiv_e1 pr0) rfl nv2
-theorem fa6 : fa 6 = true := fa0
-theorem fa8 : fa 8 = true := fa5
-theorem fa9 : fa 9 = true := fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 59) rfl pr37
-theorem fa11 : fa 11 = true := fa5
-theorem fa12 : fa 12 = true := fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 72) rfl pr38
-theorem fa14 : fa 14 = true := fa5
-theorem fa15 : fa 15 = true := fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 87) rfl pr39
-theorem fa17 : fa 17 = true := fa5
-theorem fa18 : fa 18 = true := fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 100) rfl pr40
-theorem fa20 : fa 20 = true := fa5
-theorem fa21 : fa 21 = true := fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 109) rfl pr41
-theorem fa24 : fa 24 = true := fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 114) rfl pr42
-theorem fa29 : fa 29 = true := fa5
+macro "prt " h:term : tactic =>
+  `(tactic| (have hh := $h; simp only [pr] at hh; exact hh))
+
+theorem fa_of {j : Nat} {f : CFSG.RankThree.Asc83Table.Native.MFact}
+    (hf : factL lay F fusD2Fi24N f = true)
+    (h : fusD2Fi24.facts.getD j default = f := by simp [Spec.facts, fusD2Fi24]) :
+    fa j = true := by
+  unfold fa
+  rw [h]
+  exact hf
+
+theorem fo0 : factL lay F fusD2Fi24N (.ord 0 2) = true :=
+  fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 0) (by decide) pr36
+theorem fn49 : factL lay F fusD2Fi24N (.ne [(49, 1)] [] 0) = true := by
+  have hv : (!Nat.beq (lay.vec (lay.unit 0) (getR lay F 49))
+      (lay.vec (lay.unit 0) lay.ONE)) = true := by
+    simpa [nv] using nv2
+  have h0 : mulEq lay (getR lay F 49) lay.ONE (getR lay F 49) = true := by
+    have h := pr0
+    simp only [pr] at h
+    exact h
+  have hok : (wordOK fusD2Fi24N [(49, 1)] && wordOK fusD2Fi24N [] &&
+      decide (0 < lay.d)) = true := by
+    decide
+  have hw : evalWL lay F [] = lay.ONE := by
+    rfl
+  exact fiv_ne (c := lay) (R := F) (n := fusD2Fi24N) (t := 0) (u := [(49, 1)]) (w := [])
+    hok (fiv_e1 h0) hw hv
+
+theorem fa0 : fa 0 = true := fa_of fo0
+theorem fa5 : fa 5 = true := fa_of fn49
+theorem fa6 : fa 6 = true := fa_of fo0
+theorem fa8 : fa 8 = true := fa_of fn49
+theorem fa9 : fa 9 = true := fa_of (fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 59) (by decide) pr37)
+theorem fa11 : fa 11 = true := fa_of fn49
+theorem fa12 : fa 12 = true := fa_of (fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 72) (by decide) pr38)
+theorem fa14 : fa 14 = true := fa_of fn49
+theorem fa15 : fa 15 = true := fa_of (fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 87) (by decide) pr39)
+theorem fa17 : fa 17 = true := fa_of fn49
+theorem fa18 : fa 18 = true := fa_of (fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 100) (by decide) pr40)
+theorem fa20 : fa 20 = true := fa_of fn49
+theorem fa21 : fa 21 = true := fa_of (fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 109) (by decide) pr41)
+theorem fa24 : fa 24 = true := fa_of (fiv_o2 (c := lay) (R := F) (n := fusD2Fi24N) (r := 114) (by decide) pr42)
+theorem fa29 : fa 29 = true := fa_of fn49
 
 theorem fa1 : fa 1 = true :=
-  fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 1) (e := 3) rfl (fiv_p3 pr2 pr3)
+  fa_of <| fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 1) (e := 3) (by decide) (fiv_p3 (X2 := Vb2.W0) (by prt pr2) (by prt pr3))
 
 theorem fa2 : fa 2 = true :=
-  fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 49) (e := 5) rfl (fiv_p5 pr4 pr5 pr6)
+  fa_of <| fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 49) (e := 5) (by decide) (fiv_p5 (X2 := Vx4.W2) (X4 := Vx4.W0) (by prt pr4) (by prt pr5) (by prt pr6))
 
 theorem fa3 : fa 3 = true :=
-  fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 101) (e := 5) rfl (fiv_p5 pr7 pr8 pr9)
+  fa_of <| fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 101) (e := 5) (by decide) (fiv_p5 (X2 := Vy4.W2) (X4 := Vy4.W0) (by prt pr7) (by prt pr8) (by prt pr9))
 
 theorem fa4 : fa 4 = true :=
-  fiv_eq (c := lay) (R := F) (n := fusD2Fi24N) (u := [(49, 1), (101, 1)])
-    (w := [(101, 1), (49, 1)]) rfl (fiv_e11 pr1 pr10) (fiv_e11 pr0 pr11)
+  fa_of <| fiv_eq (c := lay) (R := F) (n := fusD2Fi24N) (u := [(49, 1), (101, 1)])
+    (w := [(101, 1), (49, 1)]) (P := Vxy.W0) (by decide)
+    (fiv_e11 (Y := getR lay F 101) (by prt pr1) (by prt pr10))
+    (fiv_e11 (Y := getR lay F 49) (by prt pr0) (by prt pr11))
 
 theorem fa7 : fa 7 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 0) (u := [(49, 1)]) (w := [(49, 4)]) rfl
-    (fiv_e1 pr0) (fiv_e4 pr4 pr5 pr12) pr13 pr14
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 0) (u := [(49, 1)]) (w := [(49, 4)])
+    (U := getR lay F 49) (W := Vx4.W0) (P := Q0.W0) (by decide)
+    (fiv_e1 (by prt pr0)) (fiv_e4 (X2 := Vx4.W2) (X4 := Vx4.W0) (by prt pr4) (by prt pr5) (by prt pr12)) (by prt pr13) (by prt pr14)
 
 theorem fa10 : fa 10 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 59) (u := [(49, 1)]) (w := [(49, 1)]) rfl
-    (fiv_e1 pr0) (fiv_e1 pr0) pr15 pr16
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 59) (u := [(49, 1)]) (w := [(49, 1)])
+    (U := getR lay F 49) (W := getR lay F 49) (P := Q59.W0) (by decide)
+    (fiv_e1 (by prt pr0)) (fiv_e1 (by prt pr0)) (by prt pr15) (by prt pr16)
 
 theorem fa13 : fa 13 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 72) (u := [(49, 1)]) (w := [(49, 1)]) rfl
-    (fiv_e1 pr0) (fiv_e1 pr0) pr17 pr18
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 72) (u := [(49, 1)]) (w := [(49, 1)])
+    (U := getR lay F 49) (W := getR lay F 49) (P := Q72.W0) (by decide)
+    (fiv_e1 (by prt pr0)) (fiv_e1 (by prt pr0)) (by prt pr17) (by prt pr18)
 
 theorem fa16 : fa 16 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 87) (u := [(49, 1)]) (w := [(49, 1)]) rfl
-    (fiv_e1 pr0) (fiv_e1 pr0) pr19 pr20
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 87) (u := [(49, 1)]) (w := [(49, 1)])
+    (U := getR lay F 49) (W := getR lay F 49) (P := Q87.W0) (by decide)
+    (fiv_e1 (by prt pr0)) (fiv_e1 (by prt pr0)) (by prt pr19) (by prt pr20)
 
 theorem fa19 : fa 19 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 100) (u := [(49, 1)]) (w := [(49, 1)])
-    rfl (fiv_e1 pr0) (fiv_e1 pr0) pr21 pr22
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 100) (u := [(49, 1)]) (w := [(49, 1)])
+    (U := getR lay F 49) (W := getR lay F 49) (P := Q100.W0) (by decide) (fiv_e1 (by prt pr0)) (fiv_e1 (by prt pr0)) (by prt pr21) (by prt pr22)
 
 theorem fa22 : fa 22 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 109) (u := [(49, 1), (101, 1)])
-    (w := [(49, 1), (101, 1)]) rfl (fiv_e11 pr1 pr10) (fiv_e11 pr1 pr10) pr25 pr26
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 109) (u := [(49, 1), (101, 1)])
+    (w := [(49, 1), (101, 1)]) (U := Vxy.W0) (W := Vxy.W0) (P := Q109.W0) (by decide)
+    (fiv_e11 (Y := getR lay F 101) (by prt pr1) (by prt pr10))
+    (fiv_e11 (Y := getR lay F 101) (by prt pr1) (by prt pr10)) (by prt pr25) (by prt pr26)
 
 theorem fa23 : fa 23 = true :=
-  fiv_ne (c := lay) (R := F) (n := fusD2Fi24N) (t := 0) (u := [(49, 1), (101, 1)]) (w := [])
-    rfl (fiv_e11 pr1 pr10) rfl nv0
+  fa_of <| fiv_ne (c := lay) (R := F) (n := fusD2Fi24N) (t := 0) (u := [(49, 1), (101, 1)]) (w := [])
+    (U := Vxy.W0) (W := lay.ONE) (by decide)
+    (fiv_e11 (Y := getR lay F 101) (by prt pr1) (by prt pr10)) rfl (by simpa [nv] using nv0)
 
 theorem fa25 : fa 25 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 114) (u := [(49, 1), (101, 2)])
-    (w := [(49, 1), (101, 2)]) rfl (fiv_e12 pr7 pr27 pr28) (fiv_e12 pr7 pr27 pr28) pr29 pr30
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 114) (u := [(49, 1), (101, 2)])
+    (w := [(49, 1), (101, 2)]) (U := Vxy2.W0) (W := Vxy2.W0) (P := Q114.W0) (by decide)
+    (fiv_e12 (Y2 := Vy4.W2) (Y := Vy4.W2) (by prt pr7) (by prt pr27) (by prt pr28))
+    (fiv_e12 (Y2 := Vy4.W2) (Y := Vy4.W2) (by prt pr7) (by prt pr27) (by prt pr28)) (by prt pr29) (by prt pr30)
 
 theorem fa26 : fa 26 = true :=
-  fiv_ne (c := lay) (R := F) (n := fusD2Fi24N) (t := 0) (u := [(49, 1), (101, 2)]) (w := [])
-    rfl (fiv_e12 pr7 pr27 pr28) rfl nv1
+  fa_of <| fiv_ne (c := lay) (R := F) (n := fusD2Fi24N) (t := 0) (u := [(49, 1), (101, 2)]) (w := [])
+    (U := Vxy2.W0) (W := lay.ONE) (by decide)
+    (fiv_e12 (Y2 := Vy4.W2) (Y := Vy4.W2) (by prt pr7) (by prt pr27) (by prt pr28)) rfl
+    (by simpa [nv] using nv1)
 
 theorem fa27 : fa 27 = true :=
-  fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 158) (e := 7) rfl
-    (fiv_p7 pr31 pr32 pr33 pr34)
+  fa_of <| fiv_ord (c := lay) (R := F) (n := fusD2Fi24N) (r := 158) (e := 7) (by decide)
+    (fiv_p7 (X2 := Vh6.W4) (X4 := Vh6.W2) (X6 := Vh6.W0) (by prt pr31) (by prt pr32) (by prt pr33) (by prt pr34))
 
 theorem fa28 : fa 28 = true :=
-  fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 158) (u := [(49, 1)]) (w := [(49, 1)])
-    rfl (fiv_e1 pr0) (fiv_e1 pr0) pr23 pr24
+  fa_of <| fiv_conj (c := lay) (R := F) (n := fusD2Fi24N) (h := 158) (u := [(49, 1)]) (w := [(49, 1)])
+    (U := getR lay F 49) (W := getR lay F 49) (P := Q158.W0) (by decide) (fiv_e1 (by prt pr0)) (fiv_e1 (by prt pr0)) (by prt pr23) (by prt pr24)
 
 theorem fa30 : fa 30 = true :=
-  fiv_eq (c := lay) (R := F) (n := fusD2Fi24N) (u := [(0, 1)]) (w := [(0, 1)]) rfl
-    (fiv_e1 pr35) (fiv_e1 pr35)
+  fa_of <| fiv_eq (c := lay) (R := F) (n := fusD2Fi24N) (u := [(0, 1)]) (w := [(0, 1)]) (P := getR lay F 0) (by decide)
+    (fiv_e1 (by prt pr35)) (fiv_e1 (by prt pr35))
 
 end CertificateChecks.KernelFusLay.Fi24P5
 

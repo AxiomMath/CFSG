@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1980Orth.FourOne
 public import CFSG.GF2Type.Smith1980Orth.S3Bad
 public import CFSG.LargeExtraspecial.S14SMJWeak
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,7 +50,7 @@ theorem oe421Three_of_inputs {G : Type} [Group G] [Finite G] (S : Setting G)
     (hLine : OE24Line S) (hbad : ∀ k : G, ¬ Bad S k) (h41 : FourOne S) : OE421Three S := by
   intro x w y hx hwc hy hxz hzw hwy hxw hzy hxy h3 h3'
   have hinv : ∀ {u : G}, IsConj S.z u → u * u = 1 :=
-    fun hu => S14.SmithQ.mul_self_eq_one_of_isConj S hu
+    fun hu => Setting.mul_self_of_isConj S hu
   have hz1 : IsConj S.z S.z := IsConj.refl _
   have ord4 : ∀ {u v : G}, IsConj S.z u → IsConj S.z v → ¬ Commute u v → (u * v) ^ 4 = 1 →
       orderOf (u * v) = 4 := by
@@ -79,7 +81,7 @@ theorem oe421Three_of_inputs {G : Type} [Group G] [Finite G] (S : Setting G)
     have h1 : kx * S.z * kx⁻¹ ∈ S.Qa 1 := by
       refine Setting.mem_Qa_symm S (g₁ := 1) (g₂ := kx) ?_ (by simpa using haQx)
       intro h; apply hxQ; rw [← h]; simpa using S.z_mem_QG
-    exact hxQ (by simpa [S14.SME.mem_Qa_iff] using h1)
+    exact hxQ (by simpa [Quasithin.H13.AS91.mem_Qa_iff_conj] using h1)
   have hza : IsConj S.z (S.z * a) := S14.SMJ.isConj_z_mul S ha haQ hazne
   have hzax : Commute (S.z * a) (kx * S.z * kx⁻¹) := hxz.symm.mul_left hax
   by_cases hay : Commute a y
@@ -92,7 +94,7 @@ theorem oe421Three_of_inputs {G : Type} [Group G] [Finite G] (S : Setting G)
     have hne : ka * S.z * ka⁻¹ ≠ kx * S.z * kx⁻¹ := fun h => hxQ (h ▸ haQ)
     have hxQa : kx * S.z * kx⁻¹ ∈ S.Qa ka := Setting.mem_Qa_symm S hne haQx
     have h4 := pow_four_of_mem_Qa' S h34a (k := ka) (isConj_iff.mpr ⟨kx, rfl⟩) hwc
-      ((S14.SME.mem_Qa_iff S ka _).mp hxQa) haw
+      ((Quasithin.H13.AS91.mem_Qa_iff_conj S ka _).mp hxQa) haw
     have hd : orderOf (kx * S.z * kx⁻¹ * w) ∣ 4 := orderOf_dvd_of_pow_eq_one h4
     rw [h3] at hd; norm_num at hd
   have haw4 : orderOf (a * w) = 4 :=
@@ -146,7 +148,7 @@ theorem oe421Three_of_inputs {G : Type} [Group G] [Finite G] (S : Setting G)
         rw [← mul_assoc y y, hyy, one_mul]
         simp only [mul_one]
   have hyb4 : orderOf (y * b) = 4 := by
-    rw [show y * b = b⁻¹ * (b * y) * b by group, S14.SME.orderOf_conj_inv]
+    rw [show y * b = b⁻¹ * (b * y) * b by group, orderOf_kconj]
     exact hby4
   obtain ⟨v, hv, hyv, hvx⟩ := four_gen' S hLoc0 h34a hLine hy hc hb (isConj_iff.mpr ⟨kx, rfl⟩)
     hcy hcb hbx (fun h => hby h.symm) hyb4

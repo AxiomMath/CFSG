@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8310Q
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837Y
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -137,7 +141,7 @@ theorem isSylowIn_inf {Gz T : Subgroup G} {N₁ N₂ : Subgroup (OTwoQuot Gz)}
       (Subgroup.normalizer_eq_top_iff.mpr hn).ge
   have hS12 := hThat.inf_normal le_top hN12norm
   have hN₂N₁ : N₂ ≤ Subgroup.normalizer (N₁ : Set (OTwoQuot Gz)) :=
-    Ch8310.le_normalizer_of_comm hc
+    le_normalizer_of_elementwise_commute hc
   have hN1n : (N₁.subgroupOf (N₁ ⊔ N₂)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hN₂N₁)
@@ -197,7 +201,7 @@ theorem humax_of {Gz H T M Kz : Subgroup G} (hHG : H ≤ Gz) (hTH : T ≤ H)
     rw [← this]
     exact hy
   have hY'M : Y' ≤ H ⊓ M :=
-    Vol2.Ch11.SecB.le_of_isUniqueMaxOver hU hTY' (lt_of_le_of_ne hY'H hY'ne)
+    Vol2.Ch10.SecF.C10E4.le_of_isUniqueMaxOver' hU hTY' (lt_of_le_of_ne hY'H hY'ne)
   rintro u ⟨huY, huK⟩
   obtain ⟨k, hkG, hkK, rfl⟩ := exists_of_mem_image huK
   have hkY' : k ∈ Y' := ⟨⟨k, hkG⟩, huY, rfl⟩
@@ -334,14 +338,14 @@ theorem false_of_case_i
   obtain ⟨ι₀⟩ := Vol2Native.A312L.equiv_psl2_zmod_of_model hKp
   have ι : ↥N₁ ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p) :=
     e₁.symm.trans ((QuotientGroup.quotientMulEquivOfEq
-      (BlueprintB2.pCore_eq_open_pCore 2 ↥K).symm).trans ι₀)
+      (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥K).symm).trans ι₀)
   have := CFSG.Quasithin.Vol2.Ch11.SecB.isSimpleGroup_psl2 (p := p) (by omega)
   have hN₁s : IsSimpleGroup ↥N₁ := ι.isSimpleGroup
   obtain ⟨hc, hd, hσ1, hperm⟩ := pair_facts hK hsG hsN hKzN hN₁s
   have hJ : imageOTwoQuot Gz Kz = N₁ ⊔ N₂ := by
     rw [hKz']
-    exact q_image_sup hKG hK₂G
-  have hJn : (N₁ ⊔ N₂).Normal := hJ ▸ q_normal_image_of_normal hKzGz hGzKz
+    exact imageOTwoQuot_sup hKG hK₂G
+  have hJn : (N₁ ⊔ N₂).Normal := hJ ▸ normal_image_of_normalizes hKzGz hGzKz
   have hSyl := isSylowIn_inf hTsyl hc hJn
   set W₀ := conjClosure K' T with hW₀def
   have hW₀H : W₀ ≤ H := conjClosure_le fun t ht x hx =>
@@ -358,7 +362,7 @@ theorem false_of_case_i
   have hKzH : twoResidual H ≤ Kz := by
     refine (twoResidual_le_of_isTwoQuotient (N := H ⊓ Kz) inf_le_left ?_ ?_).trans inf_le_right
     · intro h hh
-      exact E1.mem_normalizer_inf (Subgroup.le_normalizer hh) (hGzKz (hHG hh))
+      exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hh) (hGzKz (hHG hh))
     · intro y hy
       obtain ⟨k, hk⟩ := B6.isTwoQuotient_of_sup_eq (C := Kz) (D := Kz ⊔ T) hyp.fsu.sylow.1
         (sup_le Subgroup.le_normalizer (hTz.trans hGzKz)) (sup_comm T Kz) y (hHK hy)
@@ -385,7 +389,7 @@ theorem false_of_case_i
     congr 1
     apply Subgroup.map_injective Gz.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le (hW₀H.trans hHG), hW₀p]
-  have hWJ : W ≤ N₁ ⊔ N₂ := hJ ▸ Ch8310.image_mono hW₀Kz
+  have hWJ : W ≤ N₁ ⊔ N₂ := hJ ▸ imageOTwoQuot_mono hW₀Kz
   have hW1 : W ≠ ⊥ := by
     intro hW
     apply ne_bot_of_mem_cComp hK'c
@@ -400,7 +404,7 @@ theorem false_of_case_i
       have := congrArg (fun y : ↥(CFSG.Open.pCore 2 ↥Gz) => ((y : ↥Gz) : G)) hk
       simpa using this
     have := h2.isNilpotent
-    exact Ch837.eq_bot_of_perfect_of_isSolvable (perfect_of_mem_cComp hK'c)
+    exact eq_bot_of_perfect_of_isSolvable (perfect_of_mem_cComp hK'c)
   have hWS : ∀ x ∈ imageOTwoQuot Gz T, ∀ w ∈ W, x * w * x⁻¹ ∈ W := q_image_normalizes hW₀T
   set Hh := imageOTwoQuot Gz H with hHhdef
   have hN1H : ¬ N₁ ≤ Hh := by
@@ -471,9 +475,9 @@ theorem false_of_case_i
   rw [hJ] at humax
   have hCn : ∀ m ∈ Mh, ∀ c ∈ Ch, m * c * m⁻¹ ∈ Ch := by
     refine q_image_normalizes fun m hm => ?_
-    refine E1.mem_normalizer_inf (E1.mem_normalizer_inf ?_ (Subgroup.le_normalizer hm.1))
+    refine mem_normalizer_inf_of_mem (mem_normalizer_inf_of_mem ?_ (Subgroup.le_normalizer hm.1))
       (hGzKz (hKzGz hm.2))
-    exact A4.mem_normalizer_centralizer (hMV hm.1)
+    exact RankThree.GF2n.mem_normalizer_centralizer (hMV hm.1)
   have hCH : ∀ x ∈ Ch ⊓ Hh, ∃ k : ℕ, x ^ 2 ^ k = 1 := by
     rintro x ⟨hxC, hxH⟩
     obtain ⟨c, hcG, ⟨⟨hcV, hcM⟩, -⟩, rfl⟩ := exists_of_mem_image hxC
@@ -522,7 +526,7 @@ theorem false_of_case_i
   have hXM : ch83X T L z ≤ M :=
     ((twoResidual_le _).trans inf_le_left).trans Subgroup.le_normalizer
   have hPG : P ≤ Gz := hPX.trans hXGz
-  have hP3' : ∀ x ∈ P, x ^ 3 = 1 := (Ch8310.isElemAbelian_of_isXi hXi hP hPc).2
+  have hP3' : ∀ x ∈ P, x ^ 3 = 1 := (S15223.isElemAbelian_of_isXi_sylow hXi hP hPc).2
   have hPinj : ∀ (x : G) (hx : x ∈ Gz) (y : G) (hy : y ∈ Gz), x ∈ P → y ∈ P →
       qPi Gz ⟨x, hx⟩ = qPi Gz ⟨y, hy⟩ → x = y := by
     intro x hx y hy hxP hyP hxy
@@ -539,7 +543,7 @@ theorem false_of_case_i
     rw [hg, pow_one] at h4
     exact inv_injective (mul_eq_one_iff_eq_inv.mp h4)
   set Ph := imageOTwoQuot Gz P with hPhdef
-  have hPhJ : Ph ≤ N₁ ⊔ N₂ := hJ ▸ Ch8310.image_mono (hPX.trans hXKz)
+  have hPhJ : Ph ≤ N₁ ⊔ N₂ := hJ ▸ imageOTwoQuot_mono (hPX.trans hXKz)
   have hPh9 : Nat.card Ph = 9 := by
     set f' : ↥P →* OTwoQuot Gz := (qPi Gz).comp (Subgroup.inclusion hPG) with hf'
     have hf'inj : Function.Injective f' := fun x y hxy => Subtype.ext
@@ -552,14 +556,14 @@ theorem false_of_case_i
     rw [← map_pow]
     have : (⟨y, hyG⟩ : ↥Gz) ^ 3 = 1 := Subtype.ext (by simpa using hP3' y hyP)
     rw [this, map_one]
-  have hPhM : Ph ≤ Mh := Ch8310.image_mono (le_inf (hPX.trans hXM) (hPX.trans hXKz))
+  have hPhM : Ph ≤ Mh := imageOTwoQuot_mono (le_inf (hPX.trans hXM) (hPX.trans hXKz))
   set S' := imageOTwoQuot Gz (T ⊓ Subgroup.normalizer (P : Set G)) with hS'def
-  have hS'S : S' ≤ imageOTwoQuot Gz T := Ch8310.image_mono inf_le_left
+  have hS'S : S' ≤ imageOTwoQuot Gz T := imageOTwoQuot_mono inf_le_left
   have hS'P : ∀ t ∈ S', ∀ x ∈ Ph, t * x * t⁻¹ ∈ Ph := q_image_normalizes inf_le_right
   have hnc := not_exists_of_not_autCyclic hTz hPG hPinj hnac
   exact Ch8310Q.false_of_a5_config hp7 hc hd ι (qPi_mem_image hsG hsT) hσ1
-    (fun x _ => hperm x) hSyl hWp hWJ hW1 hWS (Ch8310.image_mono hTH)
-    (Ch8310.image_mono hW₀H) hN1H humax hCn hCH hlift hPhJ hPh9 hPh3 hPhM hS'S hS'P hnc
+    (fun x _ => hperm x) hSyl hWp hWJ hW1 hWS (imageOTwoQuot_mono hTH)
+    (imageOTwoQuot_mono hW₀H) hN1H humax hCn hCH hlift hPhJ hPh9 hPh3 hPhM hS'S hS'P hnc
 
 end Ch8310X
 

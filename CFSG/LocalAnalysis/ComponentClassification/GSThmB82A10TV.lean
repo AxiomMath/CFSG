@@ -243,14 +243,14 @@ theorem exists_w0 :
     intro hP
     have h1 := c.φ_fix_of_mem_P (p := ⟨c.Z.z * f, mul_mem hzH hfH⟩) hP 4 (by decide)
     have hfJ : f ∈ conjugate (c.s.h.secJ0 c.s.y) c.s.t := by
-      rw [mem_conjugate_iff] at hfDt ⊢
+      rw [SolAltLit.mem_conjugate_iff_conj] at hfDt ⊢
       exact c.s.D_le_J0 hfDt
     have h2 : c.φ ⟨f, hfH⟩ ∈ altOn fixZ := by
       rw [← c.map_Jstar0]
       exact mem_map_of_mem _ (mem_subgroupOf.mpr hfJ)
     have h3 : c.φ ⟨f, hfH⟩ 4 = 4 := by
       by_contra hne
-      exact absurd ((mem_altOn.mp h2).2 (Perm.mem_support.mpr hne)) (by decide)
+      exact absurd ((mem_altOn.mp h2).2 (Perm.mem_supportFinset_iff.mpr hne)) (by decide)
     rw [c.φ_mul' hzH hfH, Perm.mul_apply, h3, c.φ_z] at h1
     exact absurd h1 (by decide)
   have hNz : c.Z.z ∈ normalizer (c.s.h.J : Set X) := A10E1.mem_normalizer_of_mem_S c.s hzS

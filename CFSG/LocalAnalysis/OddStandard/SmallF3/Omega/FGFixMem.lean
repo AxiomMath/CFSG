@@ -14,12 +14,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-theorem fg_comm_le_self {G : Type*} [Group G] (C : Subgroup G) : ⁅C, C⁆ ≤ C := by
-  rw [Subgroup.commutator_le]
-  intro p hp q hq
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hp hq) (inv_mem hp)) (inv_mem hq)
-
 theorem fg_mem_ffFix_of_fixed (hQ : Q.Nondegenerate)
     (h2 : 2 ≤ Module.finrank (ZMod 3) V) (ρ : ↥(simGroup Q)) {g : OGroup Q}
     (hg : g ∈ omegaGroup hQ) (hfix : simAct Q ρ g = g) :

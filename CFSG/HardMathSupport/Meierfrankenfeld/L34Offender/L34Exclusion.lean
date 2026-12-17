@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3D
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.HardMathSupport.Meierfrankenfeld.Coordinator.Interfaces
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.Quasithin.Vol2.Ch11SecQ9aL3D
 
 public section
 
@@ -23,25 +26,10 @@ section Group
 
 variable {K : Type} [Group K]
 
-theorem card_eq_of_isLinThreeFour (h : IsLinThreeFour K) : Nat.card K = 20160 := by
-  obtain ⟨e⟩ := KFactProofs.L34Local.nonempty_equiv_of_isLinThreeFour h
-  have hk : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]; norm_num
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.RankThree.PartTwo.KFacts.L34.card_projectiveSL hk
-
-theorem isSimpleGroup_of_isLinThreeFour (h : IsLinThreeFour K) : IsSimpleGroup K := by
-  obtain ⟨e⟩ := KFactProofs.L34Local.nonempty_equiv_of_isLinThreeFour h
-  have hk : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]; norm_num
-  have : IsSimpleGroup (projectiveSL 3 (GaloisField 2 2)) :=
-    CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.isSimpleGroup_projectiveSL_four hk
-  exact e.isSimpleGroup
-
 theorem center_eq_bot_of_isLinThreeFour (h : IsLinThreeFour K) : Subgroup.center K = ⊥ := by
   have := isSimpleGroup_of_isLinThreeFour h
   have hfin : Finite K := by
-    have : Nat.card K ≠ 0 := by rw [card_eq_of_isLinThreeFour h]; norm_num
+    have : Nat.card K ≠ 0 := by rw [AGLEmbedding.card_of_isLinThreeFour h]; norm_num
     exact Nat.finite_of_card_ne_zero this
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with hb | ht
   · exact hb
@@ -49,7 +37,7 @@ theorem center_eq_bot_of_isLinThreeFour (h : IsLinThreeFour K) : Subgroup.center
     let : CommGroup K := { ‹Group K› with
       mul_comm := fun a b => (Subgroup.mem_center_iff.1 (ht ▸ Subgroup.mem_top a) b).symm }
     have hp := IsSimpleGroup.prime_card (α := K)
-    rw [card_eq_of_isLinThreeFour h] at hp
+    rw [AGLEmbedding.card_of_isLinThreeFour h] at hp
     exact absurd hp (by norm_num)
 
 theorem isPerfect_of_isLinThreeFour (h : IsLinThreeFour K) : Group.IsPerfect K := by
@@ -67,7 +55,7 @@ theorem isPerfect_of_isLinThreeFour (h : IsLinThreeFour K) : Group.IsPerfect K :
       have ha := Subgroup.mem_bot.1 (h1 (Subgroup.mem_top a))
       have hb' := Subgroup.mem_bot.1 (h1 (Subgroup.mem_top b))
       rw [ha, hb']
-    rw [card_eq_of_isLinThreeFour h] at this
+    rw [AGLEmbedding.card_of_isLinThreeFour h] at this
     omega
   · exact ht
 
@@ -84,7 +72,7 @@ theorem statedModel_of_isLinThreeFour (h : IsLinThreeFour K) :
   obtain ⟨p, f, hp, hf⟩ := q
   simp only at hqp hqe
   subst hqp hqe
-  exact CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  exact Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
 
 end Group
 
@@ -149,7 +137,7 @@ theorem l34Exclusion
   obtain ⟨ψ, hψ, E', hE'⟩ := B42SL3.natural_of_offender (B42SL3.repOf θ φ) hker
     (E.map (binPsi θ).toMonoidHom)
     (B42SL3.intertwines_map θ hcov.surjective hEN) (by norm_num) hF hirrρ hE1'
-    (B42SL3.quad_map θ hEq) hoff
+    (B42L2.quad_map θ hEq) hoff
   obtain ⟨ω, hω1, hω3⟩ := exists_cube_root hF
   let s : SL(3, F) := ⟨Matrix.scalar (Fin 3) (ω : F), by
     have h3 : (ω : F) ^ 3 = 1 := by

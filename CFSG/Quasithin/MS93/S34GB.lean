@@ -50,7 +50,7 @@ theorem commutator_vv_ltil_le_of_gen {α β : Vtx (puAmalgam h.le)} (hα : IsMVt
   have hKs : K ≤ stab (puAmalgam h.le) α := fun g hg => hg.1
   have hKn : stab (puAmalgam h.le) α ≤
       Subgroup.normalizer (K : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun s hs => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun s hs => ?_
     rintro _ ⟨k, ⟨hk, hk'⟩, rfl⟩
     refine ⟨?_, fun v hv => ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hs hk) (Subgroup.inv_mem _ hs)
@@ -79,7 +79,7 @@ theorem commutator_vv_ltil_le_of_gen {α β : Vtx (puAmalgam h.le)} (hα : IsMVt
         Subgroup.normalizer (Qv (puAmalgam h.le) α : Set (puAmalgam h.le).Universal) :=
       stab_le_normalizer_qv _ α
     have h3 : ⁅⁅Ltil h.le L α, Ltil h.le L α⁆, K⁆ ≤ Qv _ α := by
-      refine three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hKs.trans hQn) ?_ ?_
+      refine covtwoc_three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hKs.trans hQn) ?_ ?_
       · rw [Subgroup.commutator_comm (Ltil h.le L α) K]
         exact hc.trans hO
       · exact hc.trans hO
@@ -267,11 +267,11 @@ theorem commutator_vv_le_of_ltil_gen (hb : 2 < critDist (puAmalgam h.le))
         rw [← hgρ]; exact (adj_smul _ g _ _).mpr hρμ
       have hle : ZM (puAmalgam h.le) μ ≤ Vv _ ρ ⊔ Ut := by
         have h1 : ZM (puAmalgam h.le) μ ≤ W.map (MulAut.conj g).toMonoidHom := by
-          rw [map_conj_eq_of_mem_normalizer (hWn hg)]
+          rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWn hg)]
           exact le_sup_left
         refine h1.trans ?_
-        rw [hW, Subgroup.map_sup, ← zm_smul, map_conj_eq_of_mem_normalizer (hUtn hg)]
-        have hgμM : IsMVtx (puAmalgam h.le) (g • μ) := (isMVtx_smul _ g μ).mpr hμM
+        rw [hW, Subgroup.map_sup, ← zm_smul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hUtn hg)]
+        have hgμM : IsMVtx (puAmalgam h.le) (g • μ) := (PU.isMVtx_smul _ g μ).mpr hμM
         exact sup_le_sup_right (zm_le_vv_of_adj hgμ hgμM) _
       have hVρab := vv_le_centralizer_of_not_isMVtx h20 hb (ρ := ρ)
         (by have := isMVtx_iff_of_adj _ hρ; tauto)

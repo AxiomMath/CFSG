@@ -56,7 +56,7 @@ theorem commute_or_orderOf_mul_eq_three {d x : G} (hd : d * d = 1) (hx : x * x =
       · rw [orderOf_eq_one_iff.mp h1]
         simp
       · simpa [pow_two, h2] using pow_orderOf_eq_one (d * x)
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hd hx).mpr (by
+    exact (commute_iff_sq_eq_one hd hx).mpr (by
       simpa [pow_two] using hsq)
 
 omit [Finite G] in
@@ -85,7 +85,7 @@ theorem commute_of_mul_mem {D : Set G}
   have hab2 : (a * b) * (a * b) = 1 := by
     simpa [pow_two, hinv (a * b) hab] using pow_orderOf_eq_one (a * b)
   have hcomm_ab : Commute a b :=
-    (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one ha2 hb2).mpr (by
+    (commute_iff_sq_eq_one ha2 hb2).mpr (by
       simpa [pow_two] using hab2)
   have hba : b * (a * b) = a := by
     rw [← mul_assoc, ← hcomm_ab.eq, mul_assoc, hb2, mul_one]
@@ -132,8 +132,8 @@ theorem mul_not_mem {D : Set G}
     commute_of_mul_mem hinv h3 ha hb hab hd
   have hcomm_closure : ∀ x ∈ Subgroup.closure D, Commute x a := by
     intro x hx
-    exact CFSG.Timmesfeld.commute_of_mem_closure
-      (S := D) (S' := ({a} : Set G))
+    exact ComponentClassification.CatLeafProof.commute_of_mem_closure
+      (S := D) (T := ({a} : Set G))
       (fun d hd s' hs' => by
         rw [Set.mem_singleton_iff] at hs'
         subst hs'

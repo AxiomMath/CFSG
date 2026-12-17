@@ -147,3 +147,49 @@ theorem primeComplementCore_quotient_pRank_eq
   exact primeComplementCore_coprime prime
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {H : Subgroup G}
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma137.pRank_map_eq_of_kernel (hp : p.Prime) {H H' : Type*} [Group H] [Finite H]
+    [Group H'] [Finite H'] (f : H →* H') (A : Subgroup H)
+    (hY : ¬ p ∣ Nat.card ↥(A ⊓ f.ker)) :
+    CFSG.Open.pRank p (A.map f) = CFSG.Open.pRank p A := by
+  have : Fact p.Prime := ⟨hp⟩
+  let g : A →* A.map f :=
+    (f.comp A.subtype).codRestrict (A.map f) (fun x => Subgroup.mem_map_of_mem f x.2)
+  have hgsurj : Function.Surjective g := by
+    intro y
+    rcases Subgroup.mem_map.mp y.2 with ⟨x, hx, hxy⟩
+    exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
+  have hgker : g.ker = (A ⊓ f.ker).subgroupOf A := by
+    ext x
+    constructor
+    · intro hx
+      refine Subgroup.mem_subgroupOf.mpr ⟨x.2, MonoidHom.mem_ker.mpr ?_⟩
+      have h := congrArg Subtype.val hx
+      simpa [g] using h
+    · intro hx
+      have hx' : (x : H) ∈ f.ker := (Subgroup.mem_subgroupOf.mp hx).2
+      apply Subtype.ext
+      simpa [g] using MonoidHom.mem_ker.mp hx'
+  have hgcard : Nat.card g.ker = Nat.card ↥(A ⊓ f.ker) := by
+    rw [hgker]
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
+  have hgcop : p.Coprime (Nat.card g.ker) := by
+    rw [hgcard]
+    exact (hp.coprime_iff_not_dvd).mpr hY
+  calc CFSG.Open.pRank p (A.map f)
+      = CFSG.Open.pRank p (⊤ : Subgroup (A.map f)) :=
+        pRank_subgroup_eq_internal_top p hp.one_lt (A.map f)
+    _ = CFSG.Open.pRank p (⊤ : Subgroup A) :=
+        (pRank_top_eq_of_coprime_kernel p hp g hgsurj hgcop).symm
+    _ = CFSG.Open.pRank p A :=
+        (pRank_subgroup_eq_internal_top p hp.one_lt A).symm
+
+end CFSG.LocalAnalysis.RankThreeUC.AGL81C

@@ -28,7 +28,7 @@ theorem card_commuting_map (π : X →* Y) (hker : π.ker ≤ Subgroup.center X)
     (fun S => ⟨S.1.map π, hmap _ S.2.1,
       (Gaps.commutes_map_iff hker (hperf _ S.2.1)).mpr S.2.2⟩) ⟨?_, ?_⟩
   · intro S₁ S₂ h
-    exact Subtype.ext (ModelFacts.eq_of_map_eq_of_isPerfect π hker (hperf _ S₁.2.1)
+    exact Subtype.ext (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker (hperf _ S₁.2.1)
       (hperf _ S₂.2.1) (congrArg Subtype.val h))
   · rintro ⟨S', hS', hc⟩
     obtain ⟨S, hS, rfl⟩ := hsurj S' hS'

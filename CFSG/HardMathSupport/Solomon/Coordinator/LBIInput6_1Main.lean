@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LBIClassical
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.CoverSU3
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
 public import CFSG.Open.GriessAllModelsStatement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -39,10 +40,6 @@ theorem lbi_scalar_det {K : Type} [Field K] (ω : Kˣ) (h3 : ω ^ 3 = 1) :
       Matrix (Fin 3) (Fin 3) K).det = 1 := by
   rw [← Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.det_scalar]
   simp [h3]
-
-theorem lbi_scalar_mem_statedSL {K : Type} [Field K] (ω : Kˣ) (h3 : ω ^ 3 = 1) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) ω ∈ StatedSL 3 K :=
-  Subgroup.subset_closure (lbi_scalar_det ω h3)
 
 theorem lbi_scalar_mem_statedSU {K : Type} [Field K] (q : ℕ) (hq0 : q ≠ 0) (ω : Kˣ)
     (h3 : ω ^ 3 = 1) (hq : ω ^ (q + 1) = 1) :
@@ -80,21 +77,13 @@ theorem lbi_L3 (hG : GriessAllModelsStatement) {Y : Type} [Group Y] [Finite Y]
     exact Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 3 K).toMonoidHom)
       (specialLinearGroupEquivStatedSL 3 K).surjective
   rcases lbi_family hq h3 (StatedSL 3 K) lbi_det_statedSL hperf ω hω1
-    (lbi_scalar_mem_statedSL ω hω3) e eH hdvd with hbot | hiso
+    (Quasithin.scalar_mem_statedSL1515e ω hω3) e eH hdvd with hbot | hiso
   · left
     have e' : Y ≃* Y ⧸ Subgroup.center Y :=
       (QuotientGroup.quotientBot (G := Y)).symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm)
     exact Or.inl ⟨K, inferInstance, inferInstance, hK, ⟨e'.trans e⟩⟩
   · right
     exact Or.inl ⟨K, inferInstance, inferInstance, hK, hiso⟩
-
-theorem lbi_scalar_injective {K : Type} [Field K] {c c' : Kˣ}
-    (h : Matrix.GeneralLinearGroup.scalar (Fin 3) c = Matrix.GeneralLinearGroup.scalar (Fin 3) c') :
-    c = c' := by
-  have := congrArg (fun s : Matrix.GeneralLinearGroup (Fin 3) K =>
-    (s : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  apply Units.ext
-  simpa [Matrix.GeneralLinearGroup.coe_scalar] using this
 
 theorem lbi_U3_two {Y : Type} [Group Y] [Finite Y]
     (hq : CFSG.Open.IsQuasisimple Y) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 2)

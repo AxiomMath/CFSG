@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3S28TwinD
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofPSU
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,7 +24,7 @@ theorem mul_involutions_scalar_su (hp : p ≠ 2) {hn : 2 ≤ 4} {L₁ L₂ : Sub
     (h₁ : IsLongRootSU2 K p f hn L₁ i₁) (h₂ : IsLongRootSU2 K p f hn L₂ i₂)
     (hne : L₁ ≠ L₂) (hc : Commutes L₁ L₂) :
     i₁ * i₂ ∈ Subgroup.center (Su K p f 4) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) (p := p) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) (p := p) hp
   obtain ⟨le12, le21, hbot⟩ := le_of_commutes_su hK hp (by omega) h₁ h₂ hne hc
   have hdim : finrank K ↥(minusSpaceSU i₁ ⊔ minusSpaceSU i₂) = 4 := by
     have h := Submodule.finrank_sup_add_finrank_inf_eq (minusSpaceSU i₁) (minusSpaceSU i₂)

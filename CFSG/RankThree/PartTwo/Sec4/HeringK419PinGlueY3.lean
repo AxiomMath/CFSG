@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419PinGlueY2
 public import CFSG.RankThree.PartTwo.Sec4.Item413Orders
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -26,7 +28,7 @@ theorem num_c7 {X : Type} [Group X]
     decide
   · obtain ⟨e⟩ := h
     refine ⟨1451520, by decide +kernel, ?_⟩
-    rw [Nat.card_congr e.toEquiv, card_projSp_three_two]
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSp_three_two]
   · obtain ⟨e⟩ := h
     refine ⟨4 ^ 10 * 254840625, by decide +kernel, ?_⟩
     rw [Nat.card_congr e.toEquiv]
@@ -83,7 +85,7 @@ theorem num_c8 {X : Type} [Group X] [Finite X]
       interval_cases z <;> decide
     · obtain ⟨f⟩ := h
       refine ⟨19595520, by decide +kernel, ?_⟩
-      rw [Nat.card_congr f.toEquiv, card_projSU_four_three]
+      rw [Nat.card_congr f.toEquiv, PGLModel.card_projSU_four_three]
       generalize Nat.card (Subgroup.center X) = z at *
       interval_cases z <;> decide
 

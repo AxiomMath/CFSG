@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofOuterPair
 import CFSG.HardMathSupport.Lang.E27Lie.TrialityTwo
 public import CFSG.RankThree.PartTwo.Sec8.Hering88FSmall
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofRest
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -22,7 +23,7 @@ theorem false_of_isSolvable_barCentralizer {G : Type} [Group G] [Finite G] {Y W 
     (hS : Group.IsSolvable (barCentralizer (Subgroup.zpowers x) Y)) : False := by
   have hπ : imageModTheta Y W ≤ barCentralizer (Subgroup.zpowers x) Y := by
     rw [← KFacts.imageModTheta_centralizer_eq hxN ⟨1, by simpa using hx3⟩]
-    exact Hering88F.imageModTheta_mono' (le_inf hWY hWx)
+    exact Item812Res11.imageModTheta_mono (le_inf hWY hWx)
   have := hS
   have : Group.IsSolvable (imageModTheta Y W) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hπ)
@@ -83,7 +84,7 @@ theorem lside_abs {G : Type} [Group G] [Finite G] {A M : Subgroup G} {a v : G}
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
   have hWM : inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G)) ≤ M :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hW_img : imageModTheta M (inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G))) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M) :=
     KFacts.imageModTheta_perfectResidual_centralizer_eq haN ⟨1, by simpa using ha3⟩
@@ -112,11 +113,11 @@ theorem lside_abs {G : Type} [Group G] [Finite G] {A M : Subgroup G} {a v : G}
       obtain ⟨-, ⟨ι⟩⟩ := KFacts.barCentralizer_mulEquiv_projSp one_ne_zero ha3 haout hSp
       have h720 : Nat.card (barCentralizer (Subgroup.zpowers a) M) = 720 := by
         rw [Nat.card_congr ι.toEquiv]
-        exact Item812Res2.card_projSp_two_one
+        exact PGLModel.card_projSp_two_two
       have hdvd := card_quot_theta_dvd_card_imageModTheta hWM
       rw [hW_img] at hdvd
       have hle := Subgroup.card_le_of_le
-        (Item87Proof.residual_le (barCentralizer (Subgroup.zpowers a) M))
+        (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (barCentralizer (Subgroup.zpowers a) M))
       exact (Nat.le_of_dvd Nat.card_pos hdvd).trans (hle.trans h720.le)
 
 theorem lside_of_not_unitary {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G}
@@ -166,7 +167,7 @@ theorem classBOne_of_not_unitary (h45 : Sec4.Item4_5) (h47 : Sec4.Inputs47Classe
     simp only [sec8I, hUn, ↓reduceIte]
   have hIL : sec8I L a ≤ L := by
     rw [hIdef]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hIY : sec8I L a ≤ Y := le_sup_left.trans hIJ
   have hIc : sec8I L a ≤ Subgroup.centralizer ({c} : Set G) := hIL.trans hLc
   have hIp : Group.IsPerfect (sec8I L a) := by
@@ -228,7 +229,7 @@ theorem classBOne_of_not_unitary (h45 : Sec4.Item4_5) (h47 : Sec4.Inputs47Classe
       have hNY := card_quot_theta_eq_of_isSimpleGroup hIY hM1 hS
       have h3 := card_le_three_mul_card_inSubgroup_perfectResidual_of_isoPGUThree hm2 hP
       have hle := Subgroup.card_le_of_le
-        (Item87Proof.residual_le (barCentralizer (Subgroup.zpowers c) Y))
+        (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (barCentralizer (Subgroup.zpowers c) Y))
       have hcard := CFSG.HardMathSupport.Lang.E27Lie.card_isoPGUThree (by omega) hP
       rw [← hNY, hcard] at h3
       rw [← hNY, hcard] at hle

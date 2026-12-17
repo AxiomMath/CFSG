@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Monster.GMS.Griess13.Blocks
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -42,10 +45,6 @@ theorem comm_on_block {W : Submodule (ZMod 2) V} {x : V} {T A B : Module.End (ZM
   obtain ⟨h1, h2⟩ := hid a b a₁ b₁ a₂ b₂
   rw [h1, h2]
 
-theorem rho_inv_apply_apply (ρ : Representation (ZMod 2) Γ V) (g : Γ) (y : V) :
-    ρ g⁻¹ (ρ g y) = y := by
-  simp
-
 theorem perfect_acts_trivially (ρ : Representation (ZMod 2) Γ V) {W : Submodule (ZMod 2) V}
     {x : V} {T : Module.End (ZMod 2) V}
     (hspan : ∀ y ∈ W, ∃ a b : ZMod 2, y = a • x + b • T x) (hx : x ∈ W)
@@ -59,7 +58,7 @@ theorem perfect_acts_trivially (ρ : Representation (ZMod 2) Γ V) {W : Submodul
       one_mem' := fun y _ => by simp
       inv_mem' := fun {g} hg y hy => by
         calc ρ g⁻¹ y = ρ g⁻¹ (ρ g y) := by rw [hg y hy]
-          _ = y := rho_inv_apply_apply ρ g y }
+          _ = y := rep_inv_apply ρ g y }
   have hcomm : ⁅P, P⁆ ≤ K := by
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂ y hy
@@ -180,7 +179,7 @@ theorem pow_apply_eq_coef {T : Module.End (ZMod 2) V} {x : V} (hT2 : T (T x) = x
   inv_mem' := fun {g} hg => by
     show ρ g⁻¹ x = x
     calc ρ g⁻¹ x = ρ g⁻¹ (ρ g x) := by rw [show ρ g x = x from hg]
-      _ = x := rho_inv_apply_apply ρ g x
+      _ = x := rep_inv_apply ρ g x
 
 theorem mem_fixSubgroup {x : V} {g : Γ} : g ∈ fixSubgroup ρ x ↔ ρ g x = x := Iff.rfl
 
@@ -220,7 +219,7 @@ theorem transfer (b : Module.Basis (Fin 12 × Fin 2) (ZMod 2) V)
       (ρ' n).comp (b.equiv b' (Equiv.refl _) : V →ₗ[ZMod 2] V') := by
     apply b.ext
     rintro ⟨i, j⟩
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply,
       Equiv.refl_apply]
     rw [rho_apply_basis ρ ι b hv₀ hb hx hdec hs i j, map_add, map_smul, map_smul,
       Module.Basis.equiv_apply, Module.Basis.equiv_apply,
@@ -267,7 +266,7 @@ variable {Γ : Type*} [Group Γ] {V V' : Type*} [AddCommGroup V] [Module (ZMod 2
   one_mem' := fun v => by simp
   inv_mem' := fun {g} hg v => by
     have hg' : ∀ v, f (ρ g v) = ρ' g (f v) := hg
-    calc f (ρ g⁻¹ v) = ρ' g⁻¹ (ρ' g (f (ρ g⁻¹ v))) := (rho_inv_apply_apply ρ' g _).symm
+    calc f (ρ g⁻¹ v) = ρ' g⁻¹ (ρ' g (f (ρ g⁻¹ v))) := (rep_inv_apply ρ' g _).symm
       _ = ρ' g⁻¹ (f (ρ g (ρ g⁻¹ v))) := by rw [hg']
       _ = ρ' g⁻¹ (f v) := by rw [rho_apply_inv_apply ρ g v]
 

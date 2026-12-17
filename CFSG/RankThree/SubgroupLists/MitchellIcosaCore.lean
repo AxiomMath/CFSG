@@ -44,7 +44,7 @@ theorem icosa_triple_core (hp5 : 5 ≤ p) {G : Subgroup (GL V₄ K)}
       (∀ j, 1 ≤ j → j < 3 → (d * f) ^ j ≠ 1 ∧ (d * f) ^ j ≠ -1) ∧
       d * e * (d * f) ≠ d * f * (d * e) ∧ d * e * (d * f) ≠ -(d * f * (d * e)) := by
   have hp2 : p ≠ 2 := by omega
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have hdM := (mem_cliffSpace_of_involution h2 hd.1 hd.2.1 hd.2.2.1 hd.2.2.2).1
   have heM := (mem_cliffSpace_of_involution h2 he.1 he.2.1 he.2.2.1 he.2.2.2).1
   have hfM := (mem_cliffSpace_of_involution h2 hf.1 hf.2.1 hf.2.2.1 hf.2.2.2).1

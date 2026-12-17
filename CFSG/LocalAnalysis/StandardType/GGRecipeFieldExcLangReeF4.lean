@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeR
 public import CFSG.RankThree.PartOne.RF4.Descent
 public import CFSG.LieType.Ree.ReeGenericPerfect
 public import CFSG.LieType.Ree.SmallReeModelSchreier
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -46,7 +49,7 @@ theorem ggRawFieldConj_reeGamma [CharP K ReeTag.F4.prime] (ha : 1 ≤ a)
       markIDImage (IsRoot ReeTag.F4.tag) K (ReeTag.F4.reeGamma K a) :=
     fun y => Subgroup.subset_closure (Or.inl ⟨y, rfl⟩)
   have hΨconj : ∀ y, Ψ (MulAut.conj (e.symm y)) = MulAut.conj y := fun y => by
-    rw [hΨ, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [hΨ, congr_conj_eq, MulEquiv.apply_symm_apply]
   set x := Ψ (u * f) with hx
   have hxp : x ^ p = 1 := by rw [hx, ← map_pow, hpow, map_one]
   have hxinn : ∀ y, x ≠ MulAut.conj y := by
@@ -93,12 +96,6 @@ theorem ggRawFieldConj_reeGamma [CharP K ReeTag.F4.prime] (ha : 1 ≤ a)
   ·
     apply Ψ.injective
     rw [← hx, hg, map_mul, map_mul, map_inv, hΨconj, MulEquiv.apply_symm_apply]
-
-theorem commutator_self_eq_of_commutator_eq_top {G : Type*} [Group G] {H : Subgroup G}
-    (h : _root_.commutator H = ⊤) : ⁅H, H⁆ = H := by
-  have h1 : (⊤ : Subgroup H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← h1, ← Subgroup.map_commutator, ← commutator_def, h]
 
 theorem twF4ConjOn_isRoot [CharP K ReeTag.F4.prime] (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime) : TwF4ConjOn K a (IsRoot .F4) p := by

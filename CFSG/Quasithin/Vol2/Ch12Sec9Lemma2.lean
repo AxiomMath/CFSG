@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Statements
 public import CFSG.Quasithin.H13.LinearOrders
 public import CFSG.Sporadic.J4
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -62,14 +65,14 @@ theorem false_of_modules12_2_2_card (h1222 : Stmt12_2_2) {T K : Subgroup G}
       ⟨m, hm5, hm8, ⟨φ, hφ, -⟩, -⟩ | ⟨-, φ, hφ, -⟩ | ⟨hU, -⟩ | ⟨-, hZ3, -, -⟩
   · have h := Nat.card_congr e.toEquiv
     rcases hm with rfl | rfl | rfl
-    · rw [card_sl_three_zmod_two] at h
+    · rw [E9P2.FinL3.card_sl3] at h
       exact h168 h
-    · rw [card_sl_four_zmod_two] at h
+    · rw [card_SL_four_two] at h
       exact h20160 h
     · rw [card_sl_five_zmod_two] at h
       exact h5 h
   · have h := Nat.card_congr e.toEquiv
-    rw [card_sl_three_zmod_two] at h
+    rw [E9P2.FinL3.card_sl3] at h
     exact h168 h
   · have h := Nat.card_congr e.toEquiv
     rw [card_sl_five_zmod_two] at h
@@ -84,7 +87,7 @@ theorem false_of_modules12_2_2_card (h1222 : Stmt12_2_2) {T K : Subgroup G}
     rw [nat_card_alternatingGroup] at h
     norm_num [Nat.factorial] at h
     exact h2520 h
-  · exact h6048 (card_of_lieModel_psu_three_three hU)
+  · exact h6048 (LieModel.card_psu_three_three hU)
   · rw [hZ, Subgroup.card_bot] at hZ3
     omega
 

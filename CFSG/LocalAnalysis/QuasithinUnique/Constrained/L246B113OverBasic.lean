@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Abstract
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +27,7 @@ theorem false_of_charTwo [Finite S] {X K : Subgroup S} (hX : CharTwo X) (hKX : K
     set R : Subgroup ↥X := (pCoreOf 2 X).subgroupOf X with hR
     have hKq : CFSG.IsQuasisimple ↥K' :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKX).symm hq
-    have hKsub : K'.IsSubnormal := (isSubnormal_iff_subgroupOf hKX).1 hsub
+    have hKsub : K'.IsSubnormal := (IsSubnormal.iff_subgroupOf hKX).1 hsub
     have hRn : R.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hQX).2 hQN
     have hRs : Group.IsSolvable ↥R := by
       have hp : IsPGroup 2 ↥R := hQ2.of_equiv (Subgroup.subgroupOfEquivOfLe hQX).symm
@@ -78,19 +80,13 @@ theorem Overgroups.of_mulEquiv {S' : Type} [Group S'] (e : S ≃* S') (h : Overg
   rwa [Subgroup.map_map, show e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id S' by
     ext y; simp, Subgroup.map_id] at this
 
-theorem map_map_symm' {A B : Type} [Group A] [Group B] (e : A ≃* B) (X : Subgroup A) :
-    (X.map e.toMonoidHom).map e.symm.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have h : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id A := by ext x; simp
-  rw [h, Subgroup.map_id]
-
 theorem Overgroups.of_sylow [Finite S] (T₀ : Subgroup S) (hT₀ : IsSylowTwoOf T₀ ⊤)
     (h : ∀ Y : Subgroup S, T₀ ≤ Y → Y ≠ ⊤ → CharTwo Y) : Overgroups S := by
   intro T Y hT hTY hY
-  obtain ⟨g, hg⟩ := L246C127.exists_conj_of_isSylowTwoOf' hT₀ hT
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   set e : S ≃* S := MulAut.conj g with he
   have hT₀Y : T₀ ≤ Y.map e.symm.toMonoidHom := by
-    rw [← map_map_symm' e T₀, hg]
+    rw [← map_symm_map_equiv e T₀, hg]
     exact Subgroup.map_mono hTY
   have hY' : Y.map e.symm.toMonoidHom ≠ ⊤ := by
     intro htop
@@ -126,18 +122,6 @@ section Center
 
 variable {G : Type} [Group G]
 
-theorem comm_mul_central {x y z w : G} (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) :
-    ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  have h2 : ⁅x, w⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2
-    ((Subgroup.mem_center_iff.1 hw x))
-  have h3 : ⁅z, y⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2
-    ((Subgroup.mem_center_iff.1 hz y).symm)
-  have h4 : ⁅z, w⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2
-    ((Subgroup.mem_center_iff.1 hz w).symm)
-  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_mul_right_eq_mul_conj, h2, h3, h4]
-  simp
-
 theorem eq_top_of_sup_center_eq_top (hp : Group.IsPerfect G) {X : Subgroup G}
     (h : X ⊔ Subgroup.center G = ⊤) : X = ⊤ := by
   have hn : X.Normal := by
@@ -150,7 +134,7 @@ theorem eq_top_of_sup_center_eq_top (hp : Group.IsPerfect G) {X : Subgroup G}
     have h2 : g₂ ∈ X ⊔ Subgroup.center G := by rw [h]; trivial
     obtain ⟨x₁, hx₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 h1
     obtain ⟨x₂, hx₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 h2
-    rw [comm_mul_central hz₁ hz₂]
+    rw [sd_commutator_mul_central hz₁ hz₂]
     exact Subgroup.commutator_le_left X X (Subgroup.commutator_mem_commutator hx₁ hx₂)
   rw [Group.isPerfect_def] at hp
   rw [eq_top_iff, ← hp]

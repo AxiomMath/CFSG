@@ -8,6 +8,8 @@ import CFSG.GroupTheory.MulAutCongr
 import CFSG.GH74.GLS.Stage1.Thm4.Alt51Q1
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_20_c
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Hat
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -51,9 +53,9 @@ theorem isSylowOf_zStar_kz_of_coverage {G : Type} [Group G] [Finite G]
   have hDR : D ≤ R := inf_le_right
   have hWP : W ≤ P := fun _ h => (hW.le h).1
   have hbot : W ⊓ pPrimeCoreOf 2 P = ⊥ :=
-    CFSG.inf_eq_bot_of_pSubgroup_and_pPrime_card (p := 2) (H := W)
+    inf_eq_bot_of_isPGroup_and_coprime_card (p := 2) (H := W)
       (K := pPrimeCoreOf 2 P) hW.isPGroup
-      (Nat.coprime_two_left.mpr (TwoThin.card_pPrimeCoreOf_odd P))
+      (Nat.coprime_two_left.mpr (Stage2.Signalizer.L52Two.odd_card_O P))
   have hWcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
     intro a ha b hb
     have hcabW : ⁅b, a⁆ ∈ W := by
@@ -174,7 +176,7 @@ theorem isSylowOf_zStar_kz_of_coverage {G : Type} [Group G] [Finite G]
       change TwoThin.hatMap hDR ⟨w, hwD⟩ = e (TwoThin.hatMap hDP ⟨w, hwD⟩)
       exact h.symm
     have hconjR : MulAut.conj (Recip.hatMk R ⟨w, hwR⟩) = 1 := by
-      rw [hqR, ← CFSG.mulAut_congr_conj e (Recip.hatMk P ⟨w, hwP⟩), hconjP]
+      rw [hqR, ← congr_conj_eq e (Recip.hatMk P ⟨w, hwP⟩), hconjP]
       ext y
       simp
     have hphiR : Recip.phi R w (Subgroup.le_normalizer hwR) = 1 := by

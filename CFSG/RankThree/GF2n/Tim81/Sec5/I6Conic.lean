@@ -15,15 +15,11 @@ variable {M V H : Subgroup G} {h₀ : G}
 
 namespace Sec45Shape
 
-private theorem commute_of_mem_xOf (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
-    {x y : G} (hx : x ∈ Tim79a.xOf V H) (hy : y ∈ Tim79a.xOf V H) : x * y = y * x :=
-  congrArg Subtype.val ((hS.isElemAbelian h).1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 omit [Finite G] in
 private theorem card_eq_of_mem_pts {C : Subgroup G}
     (hC : C ∈ Tim79a.omegaOf V H) : Nat.card C = Nat.card V := by
   obtain ⟨y, _, rfl⟩ := hC
-  exact card_conjSubgroup y V
+  exact Stroth80.natCard_conjSubgroup y V
 
 private theorem inf_eq_bot_of_mem_pts (h : RootHyp M V) {C C' : Subgroup G}
     (hC : C ∈ Tim79a.omegaOf V H) (hC' : C' ∈ Tim79a.omegaOf V H) (hne : C ≠ C') :
@@ -64,7 +60,7 @@ private theorem exists_mul_of_mem_sup (h : RootHyp M V) (hS : Sec45Shape M V H h
     {C : Subgroup G} (hC : C ∈ Tim79a.omegaOf V H) {x : G}
     (hx : x ∈ V ⊔ C) : ∃ v ∈ V, ∃ c ∈ C, v * c = x := by
   have hcomm : ∀ v ∈ V, ∀ c ∈ C, v * c = c * v := fun v hv c hc =>
-    commute_of_mem_xOf h hS (le_xOf_self V H hv) (Tim79a.le_xOf hC hc)
+    xOf_comm h hS (le_xOf_self V H hv) (Tim79a.le_xOf hC hc)
   have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute V C hcomm).2
   change x ∈ ((V ⊔ C : Subgroup G) : Set G) at hx
   rw [hset, Set.mem_mul] at hx
@@ -74,7 +70,7 @@ private theorem card_sup_eq_sq (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     {C : Subgroup G} (hC : C ∈ Tim79a.omegaOf V H) (hCV : C ≠ V) :
     Nat.card ↥(V ⊔ C) = Nat.card V ^ 2 := by
   have hcomm : ∀ v ∈ V, ∀ c ∈ C, v * c = c * v := fun v hv c hc =>
-    commute_of_mem_xOf h hS (le_xOf_self V H hv) (Tim79a.le_xOf hC hc)
+    xOf_comm h hS (le_xOf_self V H hv) (Tim79a.le_xOf hC hc)
   have hprod := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute V C hcomm).1
   rw [inf_V_eq_bot_of_mem_pts h hC hCV, card_eq_of_mem_pts hC, Subgroup.card_bot,
     mul_one] at hprod
@@ -261,7 +257,7 @@ theorem card_sup_three (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     exact le_bot_iff.mp hle
   have hcomm : ∀ x ∈ (V ⊔ C₂ : Subgroup G), ∀ y ∈ C₃, x * y = y * x := by
     intro x hx y hy
-    exact commute_of_mem_xOf h hS
+    exact xOf_comm h hS
       (sup_le (le_xOf_self V H) (Tim79a.le_xOf h₂) hx) (Tim79a.le_xOf h₃ hy)
   have hprod := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (V ⊔ C₂) C₃ hcomm).1
   rw [hinf, Subgroup.card_bot, mul_one, hcard₂, card_eq_of_mem_pts h₃] at hprod
@@ -282,7 +278,7 @@ theorem exists_swap (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
   have hu2V : (p₂⁻¹ * p₃) * (p₂⁻¹ * p₃) ∈ V :=
     h.toHyp.mul_self_mem_of_mem_Pc huP
   have hcomm : ∀ v ∈ V, ∀ w ∈ conjSubgroup h₀ V, v * w = w * v := fun v hv w hw =>
-    commute_of_mem_xOf h hS (le_xOf_self V H hv) (hVhW hw)
+    xOf_comm h hS (le_xOf_self V H hv) (hVhW hw)
   have hfix : conjSubgroup ((p₂⁻¹ * p₃) * (p₂⁻¹ * p₃)) (conjSubgroup h₀ V) =
       conjSubgroup h₀ V := by
     have hcent : (p₂⁻¹ * p₃) * (p₂⁻¹ * p₃) ∈
@@ -290,7 +286,7 @@ theorem exists_swap (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       exact (hcomm _ hu2V x hx).symm
-    exact conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hcent)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hcent)
   have hmul : (p₃ * p₂⁻¹) * p₃ = p₂ * ((p₂⁻¹ * p₃) * (p₂⁻¹ * p₃)) := by group
   have hcalc : conjSubgroup ((p₃ * p₂⁻¹) * p₃) (conjSubgroup h₀ V) =
       conjSubgroup p₂ (conjSubgroup h₀ V) := by
@@ -330,7 +326,7 @@ theorem eq_V_of_conj_eq (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
   have hqP : p_C⁻¹ * p * p_C ∈ Pc M V := by
     have hpCN : p_C ∈ Subgroup.normalizer (Pc M V : Set G) :=
       h.toHyp.le_normalizer_Pc (h.toHyp.Pc_le_M hp_C)
-    have hconjP : conjSubgroup p_C (Pc M V) = Pc M V := conjSubgroup_eq_self_iff.mpr hpCN
+    have hconjP : conjSubgroup p_C (Pc M V) = Pc M V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hpCN
     have hpconj : p ∈ conjSubgroup p_C (Pc M V) := by
       rw [hconjP]
       exact hp
@@ -339,7 +335,7 @@ theorem eq_V_of_conj_eq (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
   have hpK : p ∈ kOf V H := by
     have hpCN : p_C ∈ Subgroup.normalizer (kOf V H : Set G) :=
       le_normalizer_kOf V H (hS.Pc_le hp_C)
-    have hconjK : conjSubgroup p_C (kOf V H) = kOf V H := conjSubgroup_eq_self_iff.mpr hpCN
+    have hconjK : conjSubgroup p_C (kOf V H) = kOf V H := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hpCN
     have hmem : p ∈ conjSubgroup p_C (kOf V H) := by
       rw [mem_conjSubgroup]
       exact hqK
@@ -348,7 +344,7 @@ theorem eq_V_of_conj_eq (h : RootHyp M V) (hS : Sec45Shape M V H h₀)
     RootHyp.kOf_le_centralizer_conjSubgroup_of_mem (V := V) (H := H) hy₂ hpK
   have hpN : p ∈ Subgroup.normalizer (conjSubgroup y₂ V : Set G) :=
     Subgroup.centralizer_le_normalizer _ hcent
-  exact hp₂ (conjSubgroup_eq_self_iff.mpr hpN)
+  exact hp₂ (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hpN)
 
 end Sec45Shape
 

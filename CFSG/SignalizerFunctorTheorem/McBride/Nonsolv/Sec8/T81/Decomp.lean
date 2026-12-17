@@ -121,7 +121,7 @@ theorem inf_mL_eq
   intro x hx
   obtain ⟨hxH, hxM⟩ := Subgroup.mem_inf.mp hx
   have hpair := hΩ.isDirectProduct.isDirectPair hL
-  obtain ⟨l, hl, u, hu, rfl⟩ := (mem_sup_iff_of_commute hpair.commute).mp (hpair.sup_eq ▸ hxH)
+  obtain ⟨l, hl, u, hu, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hpair.commute).mp (hpair.sup_eq ▸ hxH)
   have hmL : mL θ (zOf S) B L ∈ mFam θ (zOf S) B := ⟨L, hL, rfl⟩
   have hu1 : u ∈ sSup (mFam θ (zOf S) B \ {mL θ (zOf S) B L}) := by
     have : sSup (lcal (thetaOf θ B) \ {L}) ≤
@@ -158,7 +158,7 @@ theorem map_conj_zL_le
   have hKL : K'.map (MulAut.conj a⁻¹).toMonoidHom ≠ L := by
     intro heq
     apply hne
-    rw [← heq, Near.Thm210.map_conj_map_conj, mul_inv_cancel, Near.Thm210.map_conj_one]
+    rw [← heq, Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']
   have hy' : a⁻¹ * y * a ∈ K'.map (MulAut.conj a⁻¹).toMonoidHom := ⟨y, hy, by simp⟩
   have h1 := hwc _ hK hKL _ hy'
   show y * (a * w * a⁻¹) = a * w * a⁻¹ * y
@@ -176,7 +176,7 @@ theorem map_conj_zL
   intro z hz
   have h1 := map_conj_zL_le h hA hB hZ (inv_mem ha) (L := L.map (MulAut.conj a).toMonoidHom)
     ⟨z, hz, rfl⟩
-  rw [Near.Thm210.map_conj_map_conj, inv_mul_cancel, Near.Thm210.map_conj_one] at h1
+  rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at h1
   exact ⟨_, h1, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]; group⟩
 
 theorem map_conj_mL

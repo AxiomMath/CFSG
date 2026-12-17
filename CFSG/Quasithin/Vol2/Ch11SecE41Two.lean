@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE41Core
 public import CFSG.Quasithin.Vol2.Ch11SecA02Recog
 public import CFSG.Quasithin.Vol2.Ch11SecDK
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,21 +78,6 @@ theorem kindSp4_of_lieModel (hG2 : SecA.FactG2DerivedOrder) (h1102 : Stmt11_0_2)
     have := SecA.eq_of_two_pow_mul_odd (hcodd.mul hm) (SecA.odd_oSp4 (by omega)) h1
     omega
 
-omit [Finite G] in
-theorem pCoreOf_ne_bot_of_faithful {J : Subgroup G} (hJ : quasithinIsFaithfulLocal T J) :
-    pCoreOf 2 J ≠ ⊥ := by
-  intro h0
-  apply hJ.2.2.2
-  have hcl : Subgroup.closure {z | z ∈ pCoreOf 2 J ⊓ Subgroup.centralizer (pCoreOf 2 J : Set G) ∧
-      z ^ 2 = 1} = ⊥ := by
-    rw [eq_bot_iff, Subgroup.closure_le]
-    rintro z ⟨⟨hz, -⟩, -⟩
-    rw [h0] at hz
-    exact hz
-  change ⁅Subgroup.closure {z | z ∈ pCoreOf 2 J ⊓ Subgroup.centralizer (pCoreOf 2 J : Set G) ∧
-      z ^ 2 = 1}, J⁆ = ⊥
-  rw [hcl, Subgroup.commutator_bot_left]
-
 theorem not_case11_1_2Three (hF : SecA.NatFacts) (hR2 : SecB.FactR2Gen) (hSp : FactSp4R2Big)
     (hG2L : FactG2LongRoot) (hG2a : SecA.FactG2AdjointOrder) (hG2 : SecA.FactG2DerivedOrder)
     (h331 : Stmt3_3_1) (h3228 : Ch10.TmpL6_3_2_2_eight) (h1100 : Stmt11_0_0)
@@ -138,7 +124,7 @@ theorem cComp_centralizer_eq_kOf (h1110 : Stmt11_1_0) (h1112 : Stmt11_1_2)
     h1112 G T L I n 1 V₁ V₁ V₂ X h (Or.inl rfl) hV₁ hV₁ hV₂ hX
   have hKN : quasithinIsCComponent K (Subgroup.normalizer (V₁ : Set G)) :=
     cComp_of_normal (Subgroup.centralizer_le_normalizer (V₁ : Set G))
-      (fun t ht => SecA.mem_normalizer_centralizer ht) hK
+      (fun t ht => mem_normalizer_centralizer_of_mem_normalizer ht) hK
   rw [SecD.kOf_eq_of_cComp hLK₁ hK₁ hN (SecD.lOf_ne_bot h1110 h hV₁)]
   exact cComp_eq_of_normal hKN hK₁ hN (SecD.lOf_ne_bot h1110 h hV₁) (perfectCore_perfect _) hle
     hLK₁

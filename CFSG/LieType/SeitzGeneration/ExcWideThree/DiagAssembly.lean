@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagKill
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Families
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagLift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -47,14 +49,6 @@ section Assembly
       CFSG.IsElementaryAbelian 3 E → Nat.card E = 3 ^ 2 → ¬ E ≤ innerAut (adjointGroup Tag.E6 K) →
       E6NormalizesR K E → Subgroup.closure (fixUnion E) = ⊤
 
-theorem not_three_dvd_card_of_ringChar (K : Type) [Field K] [Finite K] (hK3 : ringChar K ≠ 3) :
-    ¬ 3 ∣ Nat.card K := by
-  obtain ⟨e, -, hcard⟩ := card_eq_pow_ringChar K
-  intro h
-  rw [hcard] at h
-  have hp : (ringChar K).Prime := CharP.char_is_prime K (ringChar K)
-  exact hK3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 (Nat.prime_three.dvd_of_dvd_pow h)).symm
-
 theorem four_le_card_of_not_innerAut (K : Type) [Field K] [Finite K] (hK3 : ringChar K ≠ 3)
     (E : Subgroup (MulAut (adjointGroup Tag.E6 K))) (hE : E ≤ e6Inndiag K)
     (hnin : ¬ E ≤ innerAut (adjointGroup Tag.E6 K)) : 4 ≤ Nat.card K := by
@@ -85,7 +79,7 @@ theorem exists_primCubeRoot (K : Type) [Field K] [Finite K] (hK3 : ringChar K �
     ∃ ω : (AlgebraicClosure K)ˣ, IsPrimitiveRoot (ω : AlgebraicClosure K) 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hne3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_three_ne_zero_of_not_dvd (K := K) (not_three_dvd_card_of_ringChar K hK3)
+    natCast_three_ne_zero (K := K) (not_three_dvd_card_of_ringChar K hK3)
   have : NeZero ((3 : ℕ) : AlgebraicClosure K) := ⟨hne3⟩
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot (AlgebraicClosure K) 3
   have hζu : IsUnit ζ := hζ.isUnit (by norm_num)

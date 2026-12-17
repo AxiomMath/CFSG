@@ -67,14 +67,10 @@ theorem map_commV (P : Subgroup (MulAut W)) {γ : MulAut W}
   have h1 := map_commV_le P (Subgroup.inv_mem _ hγ) ⟨c, hc, rfl⟩
   exact ⟨γ⁻¹ c, by simpa using h1, by simp⟩
 
-theorem fixV_conj (L : Subgroup (MulAut W)) (γ : MulAut W) :
-    fixV (L.map (MulAut.conj γ).toMonoidHom) = (fixV L).map γ.toMonoidHom :=
-  CFSG.Quasithin.fixV_map_conj_eq L γ
-
 theorem map_tp (P L : Subgroup (MulAut W)) {γ : MulAut W}
     (hγ : γ ∈ Subgroup.normalizer (P : Set (MulAut W))) :
     (tp P L).map γ.toMonoidHom = tp P (L.map (MulAut.conj γ).toMonoidHom) := by
-  rw [tp, tp, Subgroup.map_inf _ _ _ γ.injective, map_commV P hγ, fixV_conj]
+  rw [tp, tp, Subgroup.map_inf _ _ _ γ.injective, map_commV P hγ, H13.fixV_conj627]
 
 theorem fix_of_le_sup {w : W} {L L' : Subgroup (MulAut W)} (h : ∀ x ∈ L, x w = w)
     (h' : ∀ x ∈ L', x w = w) : ∀ x ∈ L ⊔ L', x w = w := by

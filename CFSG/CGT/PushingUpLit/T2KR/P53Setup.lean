@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.T2KR.P53Pair
 public import CFSG.CGT.PushingUpLit.T2K.SixD
 public import CFSG.CGT.PushingUpLit.T2KR.P53Choice
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -55,15 +56,8 @@ theorem _root_.CFSG.CGT.PushingUpLit.T2K.T2Hyp.not_isStronglyEmbeddedOrder {L M 
   have hLP : L ≤ Subgroup.normalizer (P : Set G) := hMP ▸ h.le
   have hLns := h.natBlock.not_isSolvable
   obtain ⟨q, k, hq⟩ :=
-    CFSG.QuasithinUnique.Lin2.exists_fusionBenderBorel_of_fusionIsBenderGroup hB
+    ComponentClassification.AS76b.exists_fusionBenderBorel hB
   exact CFSG.QuasithinUnique.Lin2.false_of_benderBorel hq hP1 hP2 hLP hLns
-
-theorem exists_sylow_of_isSylowOf_top {T : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) :
-    ∃ T' : Sylow 2 G, (T' : Subgroup G) = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hT2, hdvd⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 hT
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hT2.toSylow hdvd, IsPGroup.toSylow_coe _ _⟩
 
 theorem exists_setup (hbhs : BHSLocalCStar) (h616 : AschbacherSixSixteenNormal)
     (hBS : BenderSuzukiStatement) {L M : Subgroup G} {n : ℕ} (h : T2Hyp G L M n) (T : Sylow 2 G)

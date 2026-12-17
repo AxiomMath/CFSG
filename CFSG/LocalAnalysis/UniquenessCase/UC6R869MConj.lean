@@ -20,6 +20,10 @@ import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.GroupTheory.OddPGroupNoncyclicChar
 import CFSG.Goldschmidt.Steps.Sec82PGroup
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront78Nar
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -75,7 +79,7 @@ theorem pRank_mulAut_bar2_le_two (hOut : CFSG.LocalAnalysis.RankThreeTheoremC.KF
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian (Bar2 L) hq
   have hcat := CFSG.LocalAnalysis.GLTheoremA.I2611.isCatalogGroup_center_quotient'
     (hLk.quotient (CFSG.pCore 2 ↥L)) hq
-  have hZ := CFSG.AGLEmbedding.center_eq_bot_of_isSimpleGroup_of_nonabelian hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   exact (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.pRank_mulAut_le_of_quasisimple
     hp.one_lt hq).trans
     (CFSG.LocalAnalysis.RankThreeTheoremC.pRank_mulAut_le_two_of_isCyclic_sylow hp hZ _ hT
@@ -112,7 +116,7 @@ theorem two_le_pRank_centralizer_of_pRank_mulAut {M L : Subgroup G} (hLM : L ≤
     rw [Subgroup.card_map_of_injective B.subtype_injective]
     exact hKc
   obtain ⟨A, hAB₀, hAel, hAc⟩ := UC6S846.exists_card_p_sq hp (hBel.mono hB₀B) hB₀card
-  have hNO := UC6S846.normalizer_le_normalizer_pCoreOf L
+  have hNO := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hq hq2 hp hp2
     (pCoreOf 2 L) A E (UC6S846.isPGroup_pCoreOf L) ((hAB₀.trans (hB₀B.trans hBN)).trans hNO)
     ((hEL.trans Subgroup.le_normalizer).trans hNO) hAel.isPGroup hE (fun e he a ha => by
@@ -129,7 +133,7 @@ theorem two_le_pRank_centralizer_of_pRank_mulAut {M L : Subgroup G} (hLM : L ≤
     hA'le.trans (sup_le (hAB₀.trans (hB₀B.trans hBM)) ((Subgroup.map_subtype_le _).trans hLM))
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
-  exact UC6S846.le_pRank' hp (le_inf hA'M hA'C) hA'el hA'c
+  exact GLTheoremA.S11.y10xE_le_pRank hp (le_inf hA'M hA'C) hA'el hA'c
 
 theorem uniqueMax_of_normal {M L : Subgroup G} (hM : uniqueFourIsMaxTwoLocal M)
     (hC : TheoremCAt M) (hL : L ∈ calC M) (hN : M ≤ normalizer (L : Set G))
@@ -151,7 +155,7 @@ theorem uniqueMax_of_normal {M L : Subgroup G} (hM : uniqueFourIsMaxTwoLocal M)
     exact inf_le_inf_left _ ((Subgroup.centralizer_le hYE).trans
       (Subgroup.centralizer_le_normalizer _))
   exact uniqueMax_of_theoremCAt hM hC hq hq2 hLM hEL hEel.isPGroup
-    (UC6S846.le_pRank' hq le_rfl hEel hEc) hΓ
+    (GLTheoremA.S11.y10xE_le_pRank hq le_rfl hEel hEc) hΓ
 
 theorem not_dvd_card_conjClosure {M K : Subgroup G} (hK : K ∈ calC M)
     (hnot : ¬ M ≤ normalizer (K : Set G)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -246,12 +250,12 @@ theorem uniqueMax_conjClosure (hS : Standing4 G) (hU : uniqueFourUnique G) (S : 
   have hns := UC6S846.not_solvable_of_mem_calC hK
   have hSg := UC6S846.sigmaStd_dataOfSetup4 hS hU S
   have h4 : 3 < CFSG.Open.pRank S.p (S.M ⊓ normalizer (D : Set G)) := by
-    have := UC6S846.le_pRank' hp (le_inf hBM (hR₀.trans hND)) hBel hBc
+    have := GLTheoremA.S11.y10xE_le_pRank hp (le_inf hBM (hR₀.trans hND)) hBel hBc
     omega
   have hΓ := h77 (UC6S846.sig_subset_sig1 hSg hns) S.p hpσ hp2
     (UC6S846.sp_of_mem_sig hSg hns hpσ) q hq hq2 hqσ D (hDL.trans hLM) hDp hDnc hDexp hDcl h4
   exact uniqueMax_of_theoremCAt S.maxLocal hC hq hq2 hLM hDL hDp
-    (two_le_pRank_of_not_isCyclic hq hq2 hDp hDnc) hΓ
+    (RankThreeTheoremC.two_le_pRank_of_not_isCyclic hq hq2 hDp hDnc) hΓ
 
 end R869S
 
@@ -283,7 +287,7 @@ theorem r869MCons_dataOfSetup4_of_kFactOutCyclic
       by_cases h3 : 3 ∈ uniqueFourBeta G
       · exact hC76 hσ h3 S.p hpσ hsp
       · exact conclusion76_dataOfSetup4 hSE hS hU S h3 hpσ hsp
-    have hLtop : L ≠ ⊤ := ne_top_of_le_ne_top (uc22p20a_M_ne_top (dataOfSetup4 hS hU S)) hLM
+    have hLtop : L ≠ ⊤ := ne_top_of_le_ne_top (UC22.uc22br4_M_ne_top (dataOfSetup4 hS hU S)) hLM
     exact R869S.uniqueMax_of_normal S.maxLocal hC hK hN hthin hpp hp2 h76
       (R869S.pRank_mulAut_bar2_le_two hOut (hS.kProper.isKGroup L hLtop) hK.2.2 hpp hp2
         (hσL _ hpσ)) hBM hBel hBc

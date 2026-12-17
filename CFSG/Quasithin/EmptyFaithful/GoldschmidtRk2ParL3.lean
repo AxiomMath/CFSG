@@ -71,7 +71,7 @@ theorem rank2Levi_projQ3 {f : ℕ} (hf : Nat.card K = 2 ^ f) (hf2 : 2 ≤ f) (j 
 
 theorem rank2Pkg_sl3 {f : ℕ} (hf : Nat.card K = 2 ^ f) (hf2 : 2 ≤ f) :
     Rank2Pkg (SpecialLinearGroup (Fin 3) K) (unitriangular 3 K) (fun j : Fin 2 => Q3 K j) where
-  res := SzN2.sl3_residualOvergroupsAt ⟨f, hf⟩
+  res := QA12.residualOvergroupsAt_sl3 ⟨f, hf⟩
   norm j := by
     rw [normalizer_unitriangular]
     exact upperTriangular_le_Q3 j

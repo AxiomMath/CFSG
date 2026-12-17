@@ -37,46 +37,18 @@ theorem matRep_apply (f : K →+* L) {G : Subgroup (GL (Fin n) K)} {Ã : Subgrou
 theorem matRep_injective (f : K →+* L) {G : Subgroup (GL (Fin n) K)} {Ã : Subgroup ↥G}
     {B : Type*} [Group B] (e : Ã ≃* B) {b : B} (hb : matRep f e b = 1) : b = 1 := by
   have h1 : ((((e.symm b : Ã) : ↥G) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map f = 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_one]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_one]
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun hb v
     rw [matRep_apply, one_apply_eq_self] at this
-    rw [Matrix.toLin'_apply, LinearMap.id_apply, this]
+    rw [Matrix.mulVecLin_apply, LinearMap.id_apply, this]
   have h2 : ((((e.symm b : Ã) : ↥G) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 :=
     Matrix.map_injective f.injective (h1.trans (Matrix.map_one _ (map_zero _) (map_one _)).symm)
   have h3 : e.symm b = 1 := Subtype.ext (Subtype.ext (Units.ext h2))
   rw [← e.apply_symm_apply b, h3, map_one]
 
 end Rep
-
-theorem unitary_det_of_mem_statedSU {K : Type} [Field K] (fb : K →+* K) {n q : ℕ}
-    (hfbq : ∀ x : K, fb x = x ^ q) {A : GL (Fin n) K} (hA : A ∈ StatedSU n q K) :
-    (((A : Matrix (Fin n) (Fin n) K).map fb)ᵀ * (A : Matrix (Fin n) (Fin n) K) = 1) ∧
-      (A : Matrix (Fin n) (Fin n) K).det = 1 := by
-  have e : (fun x : K => x ^ q) = ⇑fb := funext fun x => (hfbq x).symm
-  induction hA using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨h1, h2⟩ := hx
-    rw [e] at h2
-    exact ⟨h2, h1⟩
-  | one => simp
-  | mul x y _ _ hx hy =>
-    refine ⟨?_, by simp [Matrix.det_mul, hx.2, hy.2]⟩
-    rw [Units.val_mul, Matrix.map_mul, Matrix.transpose_mul]
-    calc ((y : Matrix (Fin n) (Fin n) K).map fb)ᵀ * ((x : Matrix (Fin n) (Fin n) K).map fb)ᵀ *
-        (↑x * ↑y) = ((y : Matrix (Fin n) (Fin n) K).map fb)ᵀ *
-          (((x : Matrix (Fin n) (Fin n) K).map fb)ᵀ * ↑x) * ↑y := by simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [hx.1, Matrix.mul_one, hy.1]
-  | inv x _ hx =>
-    refine ⟨?_, by simp [Matrix.coe_units_inv, Matrix.det_nonsing_inv, hx.2]⟩
-    set B : Matrix (Fin n) (Fin n) K := ((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hB
-    have h1 : (↑x : Matrix (Fin n) (Fin n) K) * B = 1 := Units.mul_inv x
-    calc (B.map fb)ᵀ * B = (B.map fb)ᵀ * (((x : Matrix (Fin n) (Fin n) K).map fb)ᵀ * ↑x) * B := by
-          rw [hx.1, Matrix.mul_one]
-      _ = (((x : Matrix (Fin n) (Fin n) K) * B).map fb)ᵀ * (↑x * B) := by
-          simp only [Matrix.map_mul, Matrix.transpose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [h1]; simp
 
 theorem five_le_sum_of_orderOf_eq_four {p : ℕ} [hp : Fact p.Prime] {D : Type*} [AddCommGroup D]
     [Module (ZMod p) D] [Fintype D] (hD : Nat.card D = p ^ 2) {u : ZMod p} (hu : orderOf u = 4)
@@ -206,7 +178,7 @@ theorem false_of_unitary_lift {r p : ℕ} [Fact r.Prime] [hpf : Fact p.Prime] (h
       congr 1
       funext x
       simp only [Function.comp_apply, RingHom.coe_comp, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, hσ, frobenius_def, map_pow]
+        RingHom.coe_coe, hσ, frobenius_def, map_pow]
     rw [hmapσ, ← Matrix.transpose_map, ← Matrix.map_mul, hUa,
       Matrix.map_one _ (map_zero _) (map_one _)]
   have hBinv : ∀ (a : Γ) (u w : Fin 4 → L), B (ρ' a u) (ρ a w) = B u w := by

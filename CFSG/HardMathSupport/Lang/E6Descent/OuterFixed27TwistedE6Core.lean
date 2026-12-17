@@ -55,13 +55,6 @@ theorem mem_thetaFixed_iff_conj {g : ModGL Tag.E6 Ω} (hg : g ∈ adjointGroup T
         g⁻¹ * (twistE6 Ω Fr g * twistE6 Ω Fr x * (twistE6 Ω Fr g)⁻¹) * g := by group
       _ = x := by rw [h]; group
 
-theorem mapsRootLines_rootDiagUnit' (a : Fin Tag.E6.rank → Ωˣ) :
-    MapsRootLines (rootDiagUnit Tag.E6 a : (Module.End Ω (RootModule Tag.E6 Ω))ˣ) 1 := by
-  intro α hα
-  refine ⟨rootChar a α, ?_⟩
-  rw [one_smul]
-  exact rootDiag_rootVec a hα
-
 theorem mapsRootLines_of_mem_Dgrp' {y : ModGL Tag.E6 Ω} (hy : y ∈ DiagTorus.Dgrp Ω) :
     MapsRootLines (y : (Module.End Ω (RootModule Tag.E6 Ω))ˣ) 1 := by
   obtain ⟨a, rfl⟩ := hy
@@ -176,3 +169,31 @@ theorem core {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : Type) [Field K] 
 end TwistedDiag
 
 end CFSG.HardMathSupport.Lang.E6Descent
+
+end
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Lang.E6Descent
+
+public theorem mem_Cgrp_of_mul_self
+    {n : ℕ} (hn : 1 ≤ n) {K : Type}
+    [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K ≃+* K)
+    (hσ : ∀ c, σ c = c ^ 2 ^ n) {Ω : Type} [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω]
+    (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ 2 ^ n) (h3 : 3 ∣ 2 ^ n + 1) {x : ModGL Tag.E6 Ω}
+    (hx : x ∈ TwistedDiag.Rgrp Ω Fr) (hx2 : x * x = 1) :
+    x ∈ TwistedDiag.Cgrp K σ.toRingHom Ω := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨-, -, hCn, hCi, -⟩ :=
+    TwistedDiag.cgrp_facts (ℓ := 2) (f := n) hn K hK σ.toRingHom hσ h3 Ω Fr hFr
+  have := hCn
+  have h1 := Subgroup.pow_index_mem
+    ((TwistedDiag.Cgrp K σ.toRingHom Ω).subgroupOf (TwistedDiag.Rgrp Ω Fr)) ⟨x, hx⟩
+  have hidx : ((TwistedDiag.Cgrp K σ.toRingHom Ω).subgroupOf
+      (TwistedDiag.Rgrp Ω Fr)).index = 3 := hCi
+  rw [hidx] at h1
+  have h : x ^ 3 ∈ TwistedDiag.Cgrp K σ.toRingHom Ω := Subgroup.mem_subgroupOf.1 h1
+  rwa [show x ^ 3 = x by rw [pow_succ, pow_two, hx2, one_mul]] at h
+
+end CFSG.StandardType.KG87B

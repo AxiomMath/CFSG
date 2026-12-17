@@ -43,13 +43,6 @@ theorem radRigid_of_pCharData_model {S Y : Type} [Group S] [Group Y] [Finite Y] 
     [Fact p.Prime] (e : S ≃* Y) (hBT : Holds Y p) (hd : PCharData Y p ⊤) : RadRigid p S :=
   (radRigid_of_pCharData hBT hd).of_mulEquiv e.symm
 
-theorem center_eq_bot_of_simple_nonabelian {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-
 theorem radRigidInner_of_radRigid {q : ℕ} [Fact q.Prime] {S : Type} [Group S]
     (hcen : Subgroup.center S = ⊥) (h : RadRigid q S) : RadRigidInner q S := by
   intro R hR x hx hxo
@@ -80,7 +73,7 @@ theorem radRigid_of_untwistedModel_odd {S : Type} [Group S] {τ : Tag} {q f : �
       PCharData (adjointGroup τ K) q ⊤)
     (h : UntwistedChevalleyModel S τ (q ^ f)) : RadRigid q S := by
   obtain ⟨K, _, hfin, hcard, ⟨e⟩⟩ := h
-  have : CharP K q := charP_of_natCard_eq hcard
+  have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
   have e' : S ≃* ↥(adjointGroup τ K) :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq
       (center_adjointGroup_eq_bot (τ := τ) (K := K))).trans QuotientGroup.quotientBot)
@@ -90,7 +83,7 @@ theorem radRigid_of_twistedE6Model {S : Type} [Group S] {q f : ℕ} [Fact q.Prim
     (h : TwistedChevalleyModel S .E6 (q ^ f)) : RadRigid q S := by
   obtain ⟨K, _, hfin, hK, σ', hσ', ⟨e⟩⟩ := h
   have hK2 : Nat.card K = (q ^ f) ^ 2 := hK
-  have : CharP K q := charP_of_natCard_eq (p := q) (f := f * 2) (by rw [hK2, pow_mul])
+  have : CharP K q := SectionRank.charP_of_natCard_eq_pow (p := q) (f := f * 2) (by rw [hK2, pow_mul])
   obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.E6 (Fact.out : q.Prime) hf K hK
   have hσeq : σ' = σ.toRingHom := RingHom.ext fun c => (hσ' c).trans (hσ c).symm
   subst hσeq
@@ -118,7 +111,7 @@ theorem radRigid_of_trialityD4Model {S : Type} [Group S] {q f : ℕ} [Fact q.Pri
     (hf : 1 ≤ f) (h : TwistedChevalleyModel S .D4 (q ^ f)) : RadRigid q S := by
   obtain ⟨K, _, hfin, hK, σ', hσ', ⟨e⟩⟩ := h
   have hK3 : Nat.card K = (q ^ f) ^ 3 := hK
-  have : CharP K q := charP_of_natCard_eq (p := q) (f := f * 3) (by rw [hK3, pow_mul])
+  have : CharP K q := SectionRank.charP_of_natCard_eq_pow (p := q) (f := f * 3) (by rw [hK3, pow_mul])
   obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.D4 (Fact.out : q.Prime) hf K hK
   have hσeq : σ' = σ.toRingHom := RingHom.ext fun c => (hσ' c).trans (hσ c).symm
   subst hσeq
@@ -143,7 +136,7 @@ theorem radRigid_of_reeG2Model {S : Type} [Group S] {f : ℕ}
   have hf3 : 3 ≤ f := hadm.2.2.2.2.2
   have ha1 : 1 ≤ a := by omega
   have hK' : Nat.card K = 3 ^ (2 * a + 1) := by rw [← hfa]; exact hK
-  have : CharP K 3 := charP_of_natCard_eq hK
+  have : CharP K 3 := SectionRank.charP_of_natCard_eq_pow hK
   have : CharP K ReeTag.G2.prime := inferInstanceAs (CharP K 3)
   have e1 : DerivedCentralQuotient (reeFixedGroup .G2 K reeG2Perm
       fun i => if i ∈ reeG2Long then 3 ^ a else 3 ^ (a + 1)) ≃*

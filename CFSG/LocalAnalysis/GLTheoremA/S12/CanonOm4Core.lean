@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434ClOrthCase
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthFixedType
 import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
 import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypCentral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -15,10 +22,6 @@ open Polynomial Module QuadraticMap CFSG.Open
   CFSG.GroupTheory.WeirSylow CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
   CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl
 open scoped MatrixGroups
-
-private theorem card_quot_le {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
-    Nat.card (G ⧸ H) ≤ Nat.card G :=
-  Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card H)
 
 private theorem ordTwistedD_lt_ordA : ordTwistedD 4 4 < ordA 5 4 := by decide
 
@@ -79,7 +82,7 @@ theorem block_card_ne (hK4 : Nat.card K = 4) (hx : OddOrderIsometry Q 5 x) {h : 
         ordTwistedD 4 4 := by
   classical
   have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
-  have : CharP K 2 := charP_two_of_card_four hK4
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK4
   have hFΩ : specialBlock Q x h ≤ orthDerived Q :=
     specialBlock_le_orthDerived_of_perfect hq.1
       ((specialBlock_le_isometryCentralizer h).trans (fun _ hg => (Subgroup.mem_inf.mp hg).1))
@@ -165,7 +168,7 @@ theorem split_card_le (hK4 : Nat.card K = 4) {p : ℕ} (hx : OddOrderIsometry Q 
   rw [h]
   calc _ ≤ Nat.card ↥(supportedFactor hx (splitFourFactors e i)) := card_quot_le _
     _ = Nat.card SL(2, K) := Nat.card_congr φ.toEquiv
-    _ = 60 := card_sl_two_of_card_four hK4
+    _ = 60 := card_sl2_four hK4
 
 theorem fixed_card (hK4 : Nat.card K = 4) [Nontrivial V] (hQ : (polarBilin Q).Nondegenerate)
     (hx : OddOrderIsometry Q 5 x) (hlist : FixedLayerListed Q x) :
@@ -175,7 +178,7 @@ theorem fixed_card (hK4 : Nat.card K = 4) [Nontrivial V] (hQ : (polarBilin Q).No
           ordTwistedD 4 4 →
         finrank K (fixedSpace x) = 8 ∧ ¬ IsPlusType (Q.comp (fixedSpace x).subtype)) := by
   classical
-  have : CharP K 2 := charP_two_of_card_four hK4
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK4
   have hR : (polarBilin (Q.comp (fixedSpace x).subtype)).Nondegenerate :=
     hx.polarBilin_fixed_nondegenerate
   have hW3 : 3 ≤ finrank K (fixedSpace x) := hlist.1
@@ -215,7 +218,7 @@ theorem fixed_card (hK4 : Nat.card K = 4) [Nontrivial V] (hQ : (polarBilin Q).No
       CFSG.StandardType.OrthRestOdd.exists_totallySingular_three _ hR (by omega)
     have hZ := center_orthDerived_eq_bot hR ⟨T, hT3, hT0⟩
     have hΩ := card_orthDerived_mul_two _ hR ⟨T, hT3, hT0⟩
-    rw [card_quotient_center_of_center_eq_bot hZ]
+    rw [card_quot_center_of_bot hZ]
     have key : ∀ ε : ℤ, (ε = 1 ∧ IsPlusType (Q.comp (fixedSpace x).subtype)) ∨
         (ε = -1 ∧ ¬ IsPlusType (Q.comp (fixedSpace x).subtype)) →
         ((Nat.card ↥(orthDerived (Q.comp (fixedSpace x).subtype)) : ℕ) : ℤ) =
@@ -290,7 +293,7 @@ theorem om4_core {K : Type} [Field K] [Finite K] (hK4 : Nat.card K = 4) {V : Typ
     Nat.card (↥J ⧸ Subgroup.center ↥J) ≠ ordA 5 4 ∧
       (Nat.card (↥J ⧸ Subgroup.center ↥J) = ordTwistedD 4 4 → 12 ≤ finrank K V) := by
   classical
-  have : CharP K 2 := charP_two_of_card_four hK4
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK4
   have hring : ringChar K = 2 := ringChar.eq K 2
   obtain ⟨U, hU3, hU0⟩ := hT
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K)

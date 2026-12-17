@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtyEightOq
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -30,7 +32,7 @@ private theorem uc22r3k_sig_admissible {D : Data G} {Ch : Choice2011 G} (h15 : S
   have hpd := uc22r8100b_dvd_of_modEq (P2214S.sz_cong_of_s21_15C h15 h1930 c hL hc2 hSz hp)
   have hp3 : p ≠ 3 := by
     rintro rfl
-    exact UC6S898.not_three_dvd_two_pow_add_one_of_even (even_two_mul q) hpd
+    exact not_three_dvd_two_pow_add_one_of_even (even_two_mul q) hpd
   refine ⟨hpP.five_le_of_ne_two_of_ne_three hp2 hp3, fun hd => ?_⟩
   have : Fact q.Prime := ⟨hq⟩
   rw [(Nat.prime_dvd_prime_iff_eq hpP hq).1 hd] at hpd
@@ -73,7 +75,7 @@ theorem uc22r3k_omega_decomp {M L K : Subgroup G}
     uc22r3k_decomp hL hK hne hset hS hr hr2 hrn hR (barImage_mono hBR hβ)
   have hc01 : Commute x₀ x₁ := hcomm x₀ hx₀.2 x₁ hx₁.2
   have hcc : Commute (x₀ * x₁) c :=
-    mem_centralizer_iff.1 hc.2 _ (mul_mem (mem_sup_left hx₀.2) (mem_sup_right hx₁.2))
+    mem_centralizer_iff.1 hc.2 _ (mul_mem (Subgroup.mem_sup_left hx₀.2) (Subgroup.mem_sup_right hx₁.2))
   rw [hcc.mul_pow, hc01.mul_pow] at hβr
   obtain ⟨e0, e1, e2⟩ := u81_eq_of_mul_mul_eq hinf hXC (pow_mem hx₀.2 r) (one_mem _)
     (pow_mem hx₁.2 r) (one_mem _) (pow_mem hc.2 r) (one_mem _) (by rw [hβr, mul_one, mul_one])
@@ -117,7 +119,7 @@ theorem uc22r3k_false_of_commute {D : Data G} {Ch : Choice2011 G}
     {x : G} (hxL : x ∈ L) (hxo : orderOf x = p) (hxa : x * a = a * x) : False := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨K, hne, hset, hK⟩ := uc22s21ru4e_exists_second_member hc2 hL
-  have hq7 := PartTwo.s13_seven_le_of_dvd hm hq hqm
+  have hq7 := seven_le_of_prime_dvd_two_pow_sub_one hm hq hqm
   obtain ⟨hpP, hp2⟩ := D.sig_prime p hp
   have : Fact p.Prime := ⟨hpP⟩
   obtain ⟨hp5, hpq⟩ := uc22r3k_sig_admissible h15 h1930 c hL hc2 hSz hq hq7 hp
@@ -164,7 +166,7 @@ theorem uc22r3k_false_of_commute {D : Data G} {Ch : Choice2011 G}
       Nat.prime_five (by norm_num) hR hBR hBel hαB
       (orderOf_bar_eq_of_prime haM Nat.prime_five (by norm_num) hao) hx₀)
     exact (((hxa'.zpow_right k).mul_right (hcomm _ hxL' x₁ hx₁.2)).mul_right
-      (mem_centralizer_iff.1 hc'.2 _ (mem_sup_left hxL'))).eq.symm
+      (mem_centralizer_iff.1 hc'.2 _ (Subgroup.mem_sup_left hxL'))).eq.symm
   have hdvd := u81_dvd_card_centralizer (hBR.trans hR.le) Nat.prime_five (by norm_num)
     (hR.isPGroup.to_le hBR) hpP hp2 (orderOf_bar_eq_of_prime hxM hpP hp2 hxo) hz
   have hXU : zpowers a ∈ uniqueSet D.M :=

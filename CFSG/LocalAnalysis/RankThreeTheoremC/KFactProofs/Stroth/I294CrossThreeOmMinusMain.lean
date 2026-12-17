@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossT
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeProj
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeOmMinusThree
 public import CFSG.ClassicalGroups.Orthogonal.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 open CFSG.Open CFSG.ClassicalGroups.Orthogonal
 
 namespace OmMinus
-
-theorem three_ne_zero_of_not_dvd_card {K : Type} [Field K] [Finite K]
-    (h : ¬ 3 ∣ Nat.card K) : (3 : K) ≠ 0 := by
-  intro h0
-  have h1 : (3 : ℕ) • (1 : K) = 0 := by simpa using h0
-  have hdvd : addOrderOf (1 : K) ∣ 3 := addOrderOf_dvd_of_nsmul_eq_zero h1
-  rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h1' | h3'
-  · exact one_ne_zero (AddMonoid.addOrderOf_eq_one_iff.1 h1')
-  · apply h
-    rw [← h3']
-    exact addOrderOf_dvd_natCard _
 
 section Bridge
 

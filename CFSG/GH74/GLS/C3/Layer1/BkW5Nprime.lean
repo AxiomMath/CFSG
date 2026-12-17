@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkW5Rho
 public import CFSG.GH74.GLS.C3.Layer1.BkW5Odd
 public import CFSG.GH74.GLS.C3.Layer2.L5C12
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -107,7 +108,7 @@ theorem cent_R_le_Nprime :
     centralizer ((c.lift Rm : Subgroup G) : Set G) ≤ c.Nprime := fun n hn =>
   mem_Nprime.2 ⟨cent_R_le_N c hn, by
     rw [(rhoG_eq_one_iff (cent_R_le_N c hn)).2 hn]
-    exact one_mem_n24L⟩
+    exact CertificateChecks.Batch5054.one_mem_n24L_2⟩
 
 theorem T_le_Nprime :
     T ≤ c.Nprime := fun t ht =>
@@ -115,10 +116,10 @@ theorem T_le_Nprime :
     rcases actF_T5_cases (rco_mem_T5 c ht) with h1 | h1
     · have : c.rhoG ⟨t, T_le_N c ht⟩ = 1 :=
         Equiv.ext fun i => by rw [rhoG_T c ht, h1]; rfl
-      rw [this]; exact one_mem_n24L
+      rw [this]; exact CertificateChecks.Batch5054.one_mem_n24L_2
     · have : c.rhoG ⟨t, T_le_N c ht⟩ = yHat :=
         Equiv.ext fun i => by rw [rhoG_T c ht, h1]
-      rw [this]; exact yHat_mem_n24L⟩
+      rw [this]; exact CertificateChecks.Batch5071.yHat_mem_n24L_12⟩
 
 end Nprime
 
@@ -149,7 +150,7 @@ theorem factorization_384_mul {m : ℕ} (hm : Odd m) : (384 * m).factorization 2
   have hm2 : ¬ 2 ∣ m := by
     have := Nat.odd_iff.1 hm
     omega
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply, factorization_384,
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply, fac_384,
     Nat.factorization_eq_zero_of_not_dvd hm2]
 
 theorem card_Nprime

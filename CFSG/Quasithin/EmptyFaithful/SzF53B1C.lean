@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53B1B
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -41,11 +42,6 @@ theorem commutator_mem_of_quotient {X Q : Subgroup G}
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at e4
   exact e4
 
-theorem relIndex_conjSub (g : G) (N K : Subgroup G) :
-    (conjSub g N).relIndex (conjSub g K) = N.relIndex K :=
-  Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) N K
-    (MulEquiv.injective (MulAut.conj g))
-
 end Pure
 
 section Hyp
@@ -80,13 +76,13 @@ theorem relIndex_R_Ha2 (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) 
 theorem relIndex_Qa2_Ha (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     (conjSub x (pCoreOf 2 H)).relIndex ((VZ S H ⊓ pCoreOf 2 M) ⊔ conjSub x (pCoreOf 2 H)) =
       (VZ S H ⊓ conjSub x (VZ S H)).relIndex (VZ S H ⊓ pCoreOf 2 M) := by
-  rw [F1.relIndex_sup_eq_of_le_normalizer (h.Ha_le_normalizer_Qa2 hx),
+  rw [Lin2.relIndex_sup_of_le_normalizer (h.Ha_le_normalizer_Qa2 hx),
     ← Subgroup.inf_relIndex_right, inf_comm, h.inf_Ha_Qa2 hx hxH]
 
 theorem relIndex_Qa_Ha2 (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     (pCoreOf 2 H).relIndex ((conjSub x (VZ S H) ⊓ pCoreOf 2 M) ⊔ pCoreOf 2 H) =
       (VZ S H ⊓ conjSub x (VZ S H)).relIndex (conjSub x (VZ S H) ⊓ pCoreOf 2 M) := by
-  rw [F1.relIndex_sup_eq_of_le_normalizer h.Ha2_le_normalizer_Qa, ← Subgroup.inf_relIndex_right,
+  rw [Lin2.relIndex_sup_of_le_normalizer h.Ha2_le_normalizer_Qa, ← Subgroup.inf_relIndex_right,
     inf_comm, h.inf_Ha2_Qa hx hxH]
 
 theorem R_eq_commutator (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H)
@@ -100,7 +96,7 @@ theorem R_eq_commutator (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H)
       inf_le_right.trans (h.Qb_le_conjSub_S hx)
     have hQ1 : pCoreOf 2 M ≤ Subgroup.normalizer
         ((conjSub x (pCoreOf 2 H) ⊔ (VZ S H ⊓ pCoreOf 2 M) : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (h.Qb_le_normalizer_Qa2 hx) h.Qb_le_normalizer_Ha
+      A1a.le_normalizer_sup (h.Qb_le_normalizer_Qa2 hx) h.Qb_le_normalizer_Ha
     have hQ2 : conjSub x (pCoreOf 2 H) ≤ Subgroup.normalizer
         ((conjSub x (pCoreOf 2 H) ⊔ (VZ S H ⊓ pCoreOf 2 M) : Subgroup G) : Set G) :=
       fun _ hg => Subgroup.le_normalizer (Subgroup.mem_sup_left hg)
@@ -120,7 +116,7 @@ theorem R_eq_commutator (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H)
   · have hYS : conjSub x (VZ S H) ⊓ pCoreOf 2 M ≤ S := inf_le_right.trans h.Qb_le_S
     have hQ1 : pCoreOf 2 M ≤ Subgroup.normalizer
         ((pCoreOf 2 H ⊔ (conjSub x (VZ S H) ⊓ pCoreOf 2 M) : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup h.Qb_le_normalizer_Qa (h.Qb_le_normalizer_Ha2 hx)
+      A1a.le_normalizer_sup h.Qb_le_normalizer_Qa (h.Qb_le_normalizer_Ha2 hx)
     have hQ2 : pCoreOf 2 H ≤ Subgroup.normalizer
         ((pCoreOf 2 H ⊔ (conjSub x (VZ S H) ⊓ pCoreOf 2 M) : Subgroup G) : Set G) :=
       fun _ hg => Subgroup.le_normalizer (Subgroup.mem_sup_left hg)
@@ -174,7 +170,7 @@ theorem not_both_commutators_le_R (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH 
     · intro a ha z hz
       have : ⁅a, z⁆ = 1 :=
         commutatorElement_eq_one_iff_mul_comm.mpr
-          (F7.isElemAbelian_comm h.zfacts.elemAbelian ha.1 hz)
+          (StandardType.a8nr_comm_of_mem h.zfacts.elemAbelian ha.1 hz)
       rw [this]
       exact hone
     · intro b hb z hz
@@ -191,12 +187,12 @@ theorem not_both_commutators_le_R (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH 
     · intro b hb z hz
       have : ⁅b, z⁆ = 1 :=
         commutatorElement_eq_one_iff_mul_comm.mpr
-          (F7.isElemAbelian_comm (h.isElemAbelian_Za2 x) hb.1 hz)
+          (StandardType.a8nr_comm_of_mem (h.isElemAbelian_Za2 x) hb.1 hz)
       rw [this]
       exact hone
   apply h.not_commutator_Vh_le_R hx hxH
   exact (Subgroup.commutator_mono le_rfl (h.oTwoUpper_M_le_D hx hxH)).trans
-    (commutator_sup_le hZa hZa2 hA hB)
+    (commutator_sup_right_le hZa hZa2 hA hB)
 
 theorem card_R (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     Nat.card ↥(VZ S H ⊓ conjSub x (VZ S H)) = 2 := by
@@ -240,7 +236,7 @@ theorem not_Ha2_le_Qa (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
 theorem relIndex_Qa2_S2 (h : B1Hyp H M S) (x : G) :
     (conjSub x (pCoreOf 2 H)).relIndex (conjSub x S) = 8 := by
   rw [← h.relIndex_Qa_S]
-  exact relIndex_conjSub x _ _
+  exact F6.GoldAmLab6.relIndex_conjSub_eq x _ _
 
 theorem exists_commutator_not_mem_Qa2 (h : B1Hyp H M S) (x : G) :
     ∃ a ∈ conjSub x S, ∃ b ∈ conjSub x S,
@@ -324,7 +320,7 @@ theorem Qa_eq_sup (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
   have c2 : Nat.card ↥(pCoreOf 2 H ⊓ pCoreOf 2 M) =
       4 * Nat.card ↥(pCoreOf 2 H ⊓ conjSub x (pCoreOf 2 H)) := by
     have hri : (conjSub x (pCoreOf 2 H)).relIndex (pCoreOf 2 H ⊓ pCoreOf 2 M) = 4 := by
-      rw [← F1.relIndex_sup_eq_of_le_normalizer hQQN, h.sup_Qa_inf_Qb_Qa2 hx hxH]
+      rw [← Lin2.relIndex_sup_of_le_normalizer hQQN, h.sup_Qa_inf_Qb_Qa2 hx hxH]
       exact h.relIndex_Ha_Qa2 hx hxH
     have h1 := Subgroup.relIndex_mul_card (conjSub x (pCoreOf 2 H)) (pCoreOf 2 H ⊓ pCoreOf 2 M)
     have e : conjSub x (pCoreOf 2 H) ⊓ (pCoreOf 2 H ⊓ pCoreOf 2 M) =
@@ -340,7 +336,7 @@ theorem Qa_eq_sup (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
       ((pCoreOf 2 H ⊓ conjSub x (pCoreOf 2 H)) ⊔ VZ S H)
     have hZ : VZ S H ⊓ ((pCoreOf 2 H ⊓ conjSub x (pCoreOf 2 H)) ⊔ VZ S H) = VZ S H :=
       inf_eq_left.mpr le_sup_right
-    rw [hZ, F1.relIndex_sup_eq_of_le_normalizer hTN, h.zfacts.card_eq] at h1
+    rw [hZ, Lin2.relIndex_sup_of_le_normalizer hTN, h.zfacts.card_eq] at h1
     have h2 := Subgroup.relIndex_mul_card (VZ S H) (pCoreOf 2 H ⊓ conjSub x (pCoreOf 2 H))
     have e : VZ S H ⊓ (pCoreOf 2 H ⊓ conjSub x (pCoreOf 2 H)) = VZ S H ⊓ conjSub x (VZ S H) := by
       rw [h.R_eq_Za_inf_Qa2 hx hxH]

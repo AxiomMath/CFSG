@@ -75,7 +75,7 @@ theorem Hyp88.exists_gammaSet_not_le_normalizer {V H T : Subgroup G} {i : ℕ}
     E3.e3_15_normalizer hTH (inf_le_left.trans hTH.le) (hTH.isPGroup.to_le inf_le_left) hWP
   refine h.notLe ?_
   intro x hx
-  obtain ⟨k, hk, n, hn, hxkn⟩ := frattini_argument hKH hKnormal hP hx
+  obtain ⟨k, hk, n, hn, hxkn⟩ := nineMinimal_frattini_argument hKH hKnormal hP hx
   have hkM : k ∈ Subgroup.normalizer (V : Set G) := kerMV_le_normalizer V H hk
   have hnH : n ∈ H := (Subgroup.mem_inf.mp hn).1
   have hnP : n ∈ Subgroup.normalizer (T ⊓ kerMV V H : Set G) := (Subgroup.mem_inf.mp hn).2

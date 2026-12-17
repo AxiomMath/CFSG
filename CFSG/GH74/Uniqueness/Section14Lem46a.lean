@@ -157,37 +157,6 @@ theorem commute_of_odd_of_commutator_mem {g w : G} (hg : Odd (orderOf g))
   calc g * w = g * w * g⁻¹ * w⁻¹ * w * g := by group
     _ = w * g := by rw [this, one_mul]
 
-theorem mem_normalizer_commutator {T : Subgroup G} {g : G} (hg : g ∈ normalizer (T : Set G)) :
-    g ∈ normalizer ((⁅T, T⁆ : Subgroup G) : Set G) := by
-  have hT : ∀ h ∈ normalizer (T : Set G), T.map (MulAut.conj h).toMonoidHom = T := by
-    intro h hh
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (mem_normalizer_iff.mp hh y).mp hy
-    · intro hx
-      refine ⟨h⁻¹ * x * h, ?_, by simp [mul_assoc]⟩
-      have := (mem_normalizer_iff.mp (inv_mem hh) x).mp hx
-      simpa using this
-  have hTT : ∀ h ∈ normalizer (T : Set G),
-      (⁅T, T⁆ : Subgroup G).map (MulAut.conj h).toMonoidHom = ⁅T, T⁆ := by
-    intro h hh
-    rw [map_commutator, hT h hh]
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ ∈ (⁅T, T⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom :=
-      ⟨x, hx, by simp⟩
-    rwa [hTT g hg] at this
-  · intro hx
-    rw [← hTT g hg] at hx
-    obtain ⟨y, hy, hye⟩ := hx
-    have : y = x := by
-      have := congrArg (fun w => g⁻¹ * w * g) hye
-      simpa [mul_assoc] using this
-    rwa [← this]
-
 end General
 
 end CFSG.GH74.Uniqueness

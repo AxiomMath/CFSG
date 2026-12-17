@@ -284,8 +284,8 @@ theorem ggLieA3DatumE6_of_lattice
         (h * pinnedX (langTag .E6) GGL ψ 1 * h⁻¹) *
           (h * pinnedX (langTag .E6) GGL (-ψ) 1 * h⁻¹) by group]
     rw [hh_fix ψ hψ.1 hψ.2.1 hψ.2.2 1,
-      hh_fix (-ψ) (IsRoot.neg hψ.1) (by rw [iform_neg_left, hψ.2.1, neg_zero])
-        (by rw [iform_neg_left, hψ.2.2, neg_zero]) 1]
+      hh_fix (-ψ) (IsRoot.neg hψ.1) (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hψ.2.1, neg_zero])
+        (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hψ.2.2, neg_zero]) 1]
   have hΨ : ∀ ψ ∈ componentRoots (jointChar a₁ a₂) i,
       IsRoot (langTag .E6) ψ ∧ ψ ∈ familyKernel (K := GGL) ![a₁, a₂] := by
     intro ψ hψ
@@ -296,8 +296,8 @@ theorem ggLieA3DatumE6_of_lattice
       -ψ ∈ componentRoots (jointChar a₁ a₂) i := by
     intro ψ hψ
     rw [hcomp_eq_orth] at hψ ⊢
-    exact ⟨IsRoot.neg hψ.1, by rw [iform_neg_left, hψ.2.1, neg_zero],
-      by rw [iform_neg_left, hψ.2.2, neg_zero]⟩
+    exact ⟨IsRoot.neg hψ.1, by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hψ.2.1, neg_zero],
+      by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hψ.2.2, neg_zero]⟩
   have hh' : ∀ ψ ∈ componentRoots (jointChar a₁ a₂) i, ∀ t : GGL,
       h * pinnedX (langTag .E6) GGL ψ t * h⁻¹ = pinnedX (langTag .E6) GGL ψ t := by
     intro ψ hψ t

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIReeSocleSteps
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSmallReeOuterInvolutions
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -139,10 +141,10 @@ theorem faithful_small_Ree_socle_small_source_involution_selector_explicit
     obtain ⟨x, y, hxy⟩ := hWnonab
     refine ⟨φ x, φ y, fun hc => hxy (φ.injective ?_)⟩
     rw [map_mul, map_mul, hc]
-  have hZ := center_eq_bot_of_isSimpleGroup hnabP
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabP
   obtain ⟨ρ, hinj, hρW, huniq, -⟩ := socle_extension hCW φ hZ
   have hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a}) :=
-    isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   have hLnab := exists_ne_commute_of_isQuasisimple hL.2.2
   obtain ⟨ψ, hψu, hψW, hψH, hψ1, hψker, hIDP, ⟨eB, heB⟩, hBs, hBnab⟩ :=
     ree_socle_psi_structure hm hK

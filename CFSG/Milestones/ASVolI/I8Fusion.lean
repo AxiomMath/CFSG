@@ -11,6 +11,11 @@ public import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.Quasithin.Background.ASVolIRegistered
 public import CFSG.LargeExtraspecial.S8CBFOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,12 +30,6 @@ theorem burnsideI8h_stabilizer_eq {G : Type} [Group G] (M : Subgroup G) :
     MulAction.stabilizer G ((1 : G) : G ⧸ M) = M := by
   ext g
   simp
-
-theorem burnsideI8h_conjugate_eq_iff {G : Type} [Group G] (K : Subgroup G) (g : G) :
-    CFSG.conjugate K g = K ↔ g ∈ Subgroup.normalizer (K : Set G) := by
-  unfold CFSG.conjugate
-  rw [← inv_mem_iff (x := g) (H := Subgroup.normalizer (K : Set G))]
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.symm
 
 theorem burnsideI8h_closure_eq {G : Type} [Group G] (K : Subgroup G) :
     involutionNormalClosure K =
@@ -71,11 +70,6 @@ theorem burnsideI8h_closure_eq {G : Type} [Group G] (K : Subgroup G) :
       group
     · group
 
-theorem burnsideI8h_exists_involution {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (hK : Even (Nat.card K)) : ∃ z ∈ K, orderOf z = 2 := by
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 (even_iff_two_dvd.1 hK)
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe, hx]⟩
-
 theorem burnsideI8h_mem_of_conj_mem {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hJ : ∀ g : G, CFSG.conjugate K g ≠ K →
       Odd (Nat.card ↥(CFSG.conjugate K g ⊓ Subgroup.normalizer (K : Set G))))
@@ -108,7 +102,7 @@ theorem burnsideI8h_stronglyEmbedded
       ((Subgroup.normalizer (K : Set G)).subgroupOf (involutionNormalClosure K)) := by
   classical
   set M := Subgroup.normalizer (K : Set G) with hM
-  obtain ⟨z, hzK, hz⟩ := burnsideI8h_exists_involution hKe
+  obtain ⟨z, hzK, hz⟩ := exists_involution_of_even hKe
   obtain ⟨g, hg⟩ : ∃ g : G, g ∉ M := by
     by_contra hcon
     push Not at hcon
@@ -153,16 +147,6 @@ theorem burnsideI8h_zpowers_elemAbelian {X : Type} [Group X] {z : X} (hz2 : z ^ 
   rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
   simp [hz2]
 
-theorem burnsideI8h_oddCore_eq (G : Type*) [Group G] : CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, CFSG.pPrimeCore_eq_piCore]
-
-theorem burnsideI8h_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  rw [burnsideI8h_oddCore_eq]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
-
 theorem burnsideI8h_rank_one {X : Type} [Group X] [Finite X]
     (hgen : Subgroup.closure {x : X | x ^ 2 = 1 ∧ x ≠ 1} = ⊤)
     (hrank : ¬ CFSG.BenderSuzuki.PFchapter1section1.TwoRankAtLeastTwo X)
@@ -171,7 +155,7 @@ theorem burnsideI8h_rank_one {X : Type} [Group X] [Finite X]
   classical
   have : Fintype X := Fintype.ofFinite X
   set O := CFSG.oddCore X with hO
-  have hOodd : Odd (Nat.card O) := burnsideI8h_odd_card_oddCore X
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   have hcent : ∀ t : X, t ^ 2 = 1 → t ≠ 1 → ∀ g : X, g * t * g⁻¹ * t⁻¹ ∈ O := by
     intro t ht2 ht1
     have ht2' : t * t = 1 := by rw [← pow_two]; exact ht2
@@ -314,7 +298,7 @@ theorem burnsideI8h_SE_dichotomy {X : Type} [Group X] [Finite X]
     let e : K ≃* X := (MulEquiv.subgroupCongr hcore).trans Subgroup.topEquiv
     have hmap : (CFSG.BenderSuzuki.twoPrimeCore K).map e.toMonoidHom = CFSG.oddCore X := by
       have := CFSG.pPrimeCore_map_iso 2 e
-      rw [burnsideI8h_oddCore_eq]
+      rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact this
     let q : (K ⧸ CFSG.BenderSuzuki.twoPrimeCore K) ≃* (X ⧸ CFSG.oddCore X) :=
       QuotientGroup.congr _ _ e hmap
@@ -391,16 +375,6 @@ theorem burnsideI8h_isBender_of_fusion {X : Type} [Group X]
       (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a (GaloisField 2 (2 * a + 1)))).trans
       (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hcard)).symm
 
-theorem burnsideI8h_eq_one_of_odd {X : Type} [Group X] {O : Subgroup X} (hO : Odd (Nat.card O))
-    {x : X} (hx : x ∈ O) {k : ℕ} (hxk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hxk
-  have h2 : orderOf x ∣ Nat.card O := by
-    rw [← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem burnsideI8h_central_odd_borel {X : Type} [Group X] [Finite X]
     {O : Subgroup X} [O.Normal] (hOodd : Odd (Nat.card O)) (hOc : O ≤ Subgroup.center X)
     {B V : Subgroup X} (hOB : O ≤ B) (hVB : V ≤ B) (hVn : (V.subgroupOf B).Normal)
@@ -438,7 +412,7 @@ theorem burnsideI8h_central_odd_borel {X : Type} [Group X] [Finite X]
         rw [add_comm, pow_add, pow_mul, hsj, one_pow]
       rw [hxs', hcomm'.mul_pow, h2, one_mul] at h1
       exact h1
-    have := burnsideI8h_eq_one_of_odd hOodd hos hpow
+    have := eq_one_of_mem_odd_of_pow hOodd hos hpow
     rw [hxs', this, mul_one]
     exact hs
   have hinj : ∀ y w : X, y ∈ S → w ∈ S → π y = π w → y = w := by
@@ -452,7 +426,7 @@ theorem burnsideI8h_central_odd_borel {X : Type} [Group X] [Finite X]
     have hwj : (w⁻¹ * y) ^ 2 ^ j = 1 := by
       have := congrArg Subtype.val hj
       simpa using this
-    have h1 := burnsideI8h_eq_one_of_odd hOodd hos hwj
+    have h1 := eq_one_of_mem_odd_of_pow hOodd hos hwj
     calc y = w * (w⁻¹ * y) := by group
       _ = w := by rw [h1, mul_one]
   have hmemQ : ∀ s ∈ (S : Subgroup X), π s ∈ (Q : Subgroup (X ⧸ O)) := by
@@ -546,12 +520,12 @@ theorem burnsideI8h_central_odd_borel {X : Type} [Group X] [Finite X]
     rw [← map_mul, ← pow_two, hV2 v₀ hv₀, map_one]
   by_cases hπy : π y = 1
   · have hyO : y ∈ O := (QuotientGroup.eq_one_iff y).1 hπy
-    have := burnsideI8h_eq_one_of_odd hOodd hyO (k := 1) (by simpa using hy2)
+    have := eq_one_of_mem_odd_of_pow hOodd hyO (n := 1) (by simpa using hy2)
     rw [this]
     exact V.one_mem
   have hπv1 : π v₀ ≠ 1 := by
     intro h
-    exact hv₀1 (burnsideI8h_eq_one_of_odd hOodd ((QuotientGroup.eq_one_iff v₀).1 h) (k := 1)
+    exact hv₀1 (eq_one_of_mem_odd_of_pow hOodd ((QuotientGroup.eq_one_iff v₀).1 h) (n := 1)
       (by simpa using hV2 v₀ hv₀))
   obtain ⟨g, hg, hgx⟩ := htrans (π v₀) (π y)
     ⟨hmemQ v₀ (hVS hv₀), fun q hq => (hcomm _ (hmemQ v₀ (hVS hv₀)) hπv2 q hq).symm⟩ hπv1
@@ -567,20 +541,6 @@ theorem burnsideI8h_central_odd_borel {X : Type} [Group X] [Finite X]
   have := hinj y _ hy (hVS hw) hπw
   rw [this]
   exact hw
-
-open scoped commutatorElement in
-theorem burnsideI8h_perfect_of_simple {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hnab : ∃ a b : Y, a * b ≠ b * a) : Group.IsPerfect Y := by
-  refine Group.isPerfect_def.2 ?_
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have h1 : ⁅a, b⁆ ∈ commutator Y :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at h1
-    exact commutatorElement_eq_one_iff_mul_comm.1 h1
-  · exact h
 
 theorem burnsideI8h_center_eq {X : Type} [Group X] (hOc : CFSG.oddCore X ≤ Subgroup.center X)
     (hs : IsSimpleGroup (X ⧸ CFSG.oddCore X))
@@ -605,7 +565,7 @@ theorem burnsideI8h_perfect_of_central {X : Type} [Group X] [Finite X]
     (hOc : CFSG.oddCore X ≤ Subgroup.center X)
     (hp : Group.IsPerfect (X ⧸ CFSG.oddCore X)) : Group.IsPerfect X := by
   refine Group.isPerfect_def.2 ?_
-  have hO := burnsideI8h_odd_card_oddCore X
+  have hO := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   set O := CFSG.oddCore X with hOdef
   have himage : (commutator X).map (QuotientGroup.mk' O) = ⊤ := by
     have h1 : (⊤ : Subgroup X).map (QuotientGroup.mk' O) = ⊤ := by
@@ -765,21 +725,12 @@ theorem burnsideI8h_oddCore_conj {G : Type} [Group G] {L : Subgroup G} [L.Normal
   obtain ⟨y, hy, rfl⟩ := hx
   have hmap : (CFSG.oddCore ↥L).map (MulAut.conjNormal g : MulAut ↥L).toMonoidHom =
       CFSG.oddCore ↥L := by
-    rw [burnsideI8h_oddCore_eq]
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact CFSG.pPrimeCore_map_iso 2 (MulAut.conjNormal g : MulAut ↥L)
   have hy' : (MulAut.conjNormal g : MulAut ↥L) y ∈ CFSG.oddCore ↥L := by
     rw [← hmap]
     exact Subgroup.mem_map_of_mem _ hy
   exact ⟨_, hy', rfl⟩
-
-theorem burnsideI8h_models_of_fusion {X : Type} [Group X] (h : fusionIsBenderGroup X) :
-    CFSG.BenderSuzuki.IsBenderGroup X := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · exact .isPSL2 f hf e
-  · exact .isPSU3 f hf
-      (e.trans (MulEquiv.subgroupCongr (CFSG.Models.benderPSU3Model_eq_psu3 f).symm))
-  · exact .isSuzuki a ha
-      (e.trans (MulEquiv.subgroupCongr (CFSG.Models.benderSzModel_eq_sz a).symm))
 
 theorem burnsideI8h_oddCore_central {G : Type} [Group G] [Finite G] {V : Subgroup G}
     (hV2 : ∀ v ∈ V, v ^ 2 = 1)
@@ -820,11 +771,11 @@ theorem burnsideI8h_oddCore_central {G : Type} [Group G] [Finite G] {V : Subgrou
       simpa [mul_assoc] using h2
     have hodd : Odd (Nat.card ((CFSG.oddCore ↥L).map L.subtype)) := by
       rw [Subgroup.card_map_of_injective L.subtype_injective]
-      exact burnsideI8h_odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     have hsq : (o' * i * o'⁻¹ * i⁻¹) ^ 2 ^ 1 = 1 := by
       have hmem := hc2
       simpa using hV2 _ hmem
-    have h1 := burnsideI8h_eq_one_of_odd hodd hc3 hsq
+    have h1 := eq_one_of_mem_odd_of_pow hodd hc3 hsq
     have hcomm : o' * i = i * o' := by
       have : o' * i * o'⁻¹ * i⁻¹ = 1 := h1
       have h2 := mul_inv_eq_one.1 this
@@ -838,40 +789,6 @@ theorem burnsideI8h_oddCore_central {G : Type} [Group G] [Finite G] {V : Subgrou
       _ = (o : G) * (g⁻¹ * i * g) := by rw [ho'def]; group
   have hx : x ∈ Subgroup.centralizer ({o} : Set ↥L) := hle (hgen ▸ Subgroup.mem_top x)
   exact Subgroup.mem_centralizer_singleton_iff.1 hx
-
-theorem burnsideI8h_mem_normalizer_map_subtype {G : Type} [Group G] {L : Subgroup G}
-    (S : Subgroup ↥L) (l : ↥L) :
-    (l : G) ∈ Subgroup.normalizer ((S.map L.subtype : Subgroup G) : Set G) ↔
-      l ∈ Subgroup.normalizer (S : Set ↥L) := by
-  have hmem : ∀ h : ↥L, (h : G) ∈ S.map L.subtype ↔ h ∈ S := fun h =>
-    Subgroup.mem_map_iff_mem L.subtype_injective
-  constructor
-  · intro hl
-    rw [Subgroup.mem_normalizer_iff] at hl ⊢
-    intro h
-    rw [← hmem, ← hmem (l * h * l⁻¹)]
-    simpa using hl (h : G)
-  · intro hl
-    rw [Subgroup.mem_normalizer_iff] at hl ⊢
-    intro h
-    constructor
-    · rintro ⟨h₀, hh₀, rfl⟩
-      exact ⟨l * h₀ * l⁻¹, (hl h₀).1 hh₀, by simp⟩
-    · intro hh
-      obtain ⟨t, ht, hteq⟩ := hh
-      have hhL : h ∈ L := by
-        have : h = (l : G)⁻¹ * (t : G) * (l : G) := by
-          have h1 : (t : G) = (l : G) * h * (l : G)⁻¹ := hteq
-          rw [h1]
-          group
-        rw [this]
-        exact L.mul_mem (L.mul_mem (L.inv_mem l.2) t.2) l.2
-      refine ⟨⟨h, hhL⟩, ?_, rfl⟩
-      have h2 : l * ⟨h, hhL⟩ * l⁻¹ = t := by
-        apply Subtype.ext
-        have h1 : (t : G) = (l : G) * h * (l : G)⁻¹ := hteq
-        simp [h1]
-      exact (hl ⟨h, hhL⟩).2 (h2 ▸ ht)
 
 theorem burnsideI8h_le_closure {G : Type} [Group G] {V : Subgroup G} (hV2 : ∀ v ∈ V, v ^ 2 = 1) :
     V ≤ involutionNormalClosure V := by
@@ -928,7 +845,7 @@ theorem burnsideI8h_sylow_data
   have hVL : V ≤ L := burnsideI8h_le_closure hV2
   have hVN : V ≤ N := Subgroup.le_normalizer
   obtain ⟨Q, hQ⟩ := hBorel.2
-  have hK := burnsideI8h_models_of_fusion
+  have hK := ClassicalInvolution.Q3.TL4.LinkDisc.B2b.bender_of_fusionIsBenderGroup
     (CFSG.Open.fusionIsBenderGroup_of_isSimpleBenderGroup hBender)
   have hOc := burnsideI8h_oddCore_central hV2 hOle
   have hVn : ((V.subgroupOf L).subgroupOf (N.subgroupOf L)).Normal := by
@@ -944,7 +861,7 @@ theorem burnsideI8h_sylow_data
     exact ⟨⟨⟨v, hVL hv⟩, hv⟩, fun h => hne (Subtype.ext
       (congrArg (fun z : ↥(V.subgroupOf L) => ((z : ↥L) : G)) h))⟩
   obtain ⟨S₀, hVS₀, hBS₀, hΩ, hS₀π⟩ := burnsideI8h_central_odd_borel (X := ↥L)
-    (O := CFSG.oddCore ↥L) (burnsideI8h_odd_card_oddCore _) hOc (B := N.subgroupOf L)
+    (O := CFSG.oddCore ↥L) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _) hOc (B := N.subgroupOf L)
     (V := V.subgroupOf L) hOle (fun x hx => hVN hx) hVn
     (fun v hv => Subtype.ext (hV2 _ hv)) hV1' Q hQ
     (fun y hy hy2 z hz =>
@@ -965,7 +882,7 @@ theorem burnsideI8h_sylow_data
     constructor
     · rintro ⟨hxL, hxN⟩
       refine ⟨?_, hxL⟩
-      have h1 := (burnsideI8h_mem_normalizer_map_subtype (S₀ : Subgroup ↥L) ⟨x, hxL⟩).1 hxN
+      have h1 := (kg7One_mem_normalizer_map_iff (S₀ : Subgroup ↥L) ⟨x, hxL⟩).1 hxN
       rw [← hBS₀] at h1
       exact h1
     · rintro ⟨hxN, hxL⟩
@@ -973,14 +890,14 @@ theorem burnsideI8h_sylow_data
       have h1 : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.normalizer ((S₀ : Subgroup ↥L) : Set ↥L) := by
         rw [← hBS₀]
         exact hxN
-      exact (burnsideI8h_mem_normalizer_map_subtype (S₀ : Subgroup ↥L) ⟨x, hxL⟩).2 h1
+      exact (kg7One_mem_normalizer_map_iff (S₀ : Subgroup ↥L) ⟨x, hxL⟩).2 h1
   · intro x hxL hx2
     obtain ⟨l, hl⟩ := burnsideI8h_exists_conj_mem_sylow S₀ (x := (⟨x, hxL⟩ : ↥L))
       (Subtype.ext hx2)
     exact ⟨l, l.2, ⟨l⁻¹ * ⟨x, hxL⟩ * l, hl, rfl⟩⟩
   · refine ⟨Q, ?_⟩
     set π := QuotientGroup.mk' (CFSG.oddCore ↥L) with hπ
-    have hOodd : Odd (Nat.card (CFSG.oddCore ↥L)) := burnsideI8h_odd_card_oddCore _
+    have hOodd : Odd (Nat.card (CFSG.oddCore ↥L)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     have hQmem : ∀ (v : G) (hv : v ∈ V),
         π ⟨v, hVL hv⟩ ∈ (Q : Subgroup (↥L ⧸ CFSG.oddCore ↥L)) := by
       intro v hv
@@ -1012,7 +929,7 @@ theorem burnsideI8h_sylow_data
         apply Subtype.ext
         have : (v₁ : G)⁻¹ * v₂ ∈ V := V.mul_mem (V.inv_mem v₁.2) v₂.2
         simpa using hV2 _ this
-      have := burnsideI8h_eq_one_of_odd hOodd hmem hsq
+      have := eq_one_of_mem_odd_of_pow hOodd hmem hsq
       apply Subtype.ext
       have h2 := congrArg Subtype.val this
       simpa [inv_mul_eq_one, eq_comm] using h2
@@ -1038,7 +955,7 @@ theorem burnsideI8h_sylow_data
         have := congrArg Subtype.val hj
         simpa using this
       have hs2 : s ^ 2 = 1 := by
-        refine burnsideI8h_eq_one_of_odd hOodd hs2O (k := j) ?_
+        refine eq_one_of_mem_odd_of_pow hOodd hs2O (n := j) ?_
         rw [← pow_mul, mul_comm, pow_mul, hsj, one_pow]
       have hsV : s ∈ V.subgroupOf L := hΩ s hs hs2
       refine ⟨⟨(s : G), hsV⟩, ?_⟩
@@ -1106,7 +1023,7 @@ theorem burnsideI8h_solvable_normalizer {G : Type} [Group G] [Finite G] {V : Sub
   set N := Subgroup.normalizer (V : Set G) with hN
   set B' : Subgroup ↥L := N.subgroupOf L with hB'
   set O := CFSG.oddCore ↥L with hO
-  have : Group.IsSolvable ↥O := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (burnsideI8h_odd_card_oddCore _)
+  have : Group.IsSolvable ↥O := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _)
   have : Group.IsSolvable ↥(B'.map (QuotientGroup.mk' O)) := hBorel.1
   let g : ↥B' →* ↥(B'.map (QuotientGroup.mk' O)) :=
     MonoidHom.codRestrict ((QuotientGroup.mk' O).comp B'.subtype) (B'.map (QuotientGroup.mk' O))
@@ -1145,35 +1062,6 @@ theorem burnsideI8h_Concl_congr {G : Type} [Group G] {M V L₁ L₂ : Subgroup G
       (burnsideI8h_Concl1 V L₁ ∨ burnsideI8h_Concl2 M V L₁) := by
   subst h
   exact id
-
-theorem burnsideI8h_card_ker_dvd {K X : Type} [Group K] [Finite K] [Group X] [Finite X]
-    [Group.IsPerfect K] [Group.IsPerfect X] (π : K →* X) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center K) {m : ℕ}
-    (hm : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier X) = m) :
-    Nat.card π.ker ∣ m := by
-  obtain ⟨-, h, -, -, -, hmap, -⟩ :=
-    CFSG.RankThree.PerfectCover.perfect_central_kernel_quotient_of_hopf_multiplier π hπ hker
-  rw [← hmap, ← hm]
-  exact Subgroup.card_map_dvd _ h
-
-theorem burnsideI8h_stated_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y t n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel X t n p f := by
-  unfold CFSG.Assembly.LowTwoRank.StatedClassicalModel at h ⊢
-  obtain ⟨hadm, h⟩ := h
-  refine ⟨hadm, ?_⟩
-  cases t <;> first
-    | exact (False.elim h)
-    | (obtain ⟨K, hK1, hK2, hK3, ⟨e'⟩⟩ := h
-       exact ⟨K, hK1, hK2, hK3, ⟨e.trans e'⟩⟩)
-    | (obtain ⟨K, hK1, hK2, hK3, b, c, hbc, ⟨e'⟩⟩ := h
-       exact ⟨K, hK1, hK2, hK3, b, c, hbc, ⟨e.trans e'⟩⟩)
-
-theorem burnsideI8h_suzuki_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    (h : CFSG.Blueprint.SuzukiModel Y p f) : CFSG.Blueprint.SuzukiModel X p f := by
-  obtain ⟨hp, a, ha, K, hK1, hK2, hf, hK, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, hK1, hK2, hf, hK, ⟨e.trans e'⟩⟩
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Multiplier in
 theorem burnsideI8h_card_hopf
@@ -1306,7 +1194,7 @@ theorem burnsideI8h_lift_models
       IsSU3Group (2 ^ m) X := by
   classical
   set O := CFSG.oddCore X with hO
-  have hOodd : Odd (Nat.card O) := burnsideI8h_odd_card_oddCore X
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   have : Group.IsPerfect (X ⧸ O) := Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective O)
   have hπ : Function.Surjective (QuotientGroup.mk' O) := QuotientGroup.mk'_surjective O
   have hker : (QuotientGroup.mk' O).ker ≤ Subgroup.center X := by
@@ -1352,7 +1240,7 @@ theorem burnsideI8h_lift_models
         rw [e]
         decide
     obtain ⟨e⟩ := hiso hO1
-    exact Or.inl (burnsideI8h_stated_congr e hP)
+    exact Or.inl (SectionRank.statedClassicalModel_of_mulEquiv e hP)
   ·
     have hLie : LieModel (X ⧸ O) .twistedB2 0 2 m := Or.inr (Or.inr (Or.inr ⟨rfl, rfl, hS⟩))
     have hc := hdvd (burnsideI8h_card_hopf hLie)
@@ -1371,7 +1259,7 @@ theorem burnsideI8h_lift_models
         rw [e]
         decide
     obtain ⟨e⟩ := hiso hO1
-    exact Or.inr (Or.inl (burnsideI8h_suzuki_congr e hS))
+    exact Or.inr (Or.inl (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hS))
   ·
     have hLie : LieModel (X ⧸ O) .PSU 3 2 m := Or.inl ⟨by decide, hU⟩
     have hhopf := burnsideI8h_card_hopf hLie
@@ -1385,7 +1273,7 @@ theorem burnsideI8h_lift_models
     have hO3 : Nat.card O ∣ 3 := hOd.trans (Nat.gcd_dvd_left _ _)
     rcases (Nat.dvd_prime Nat.prime_three).1 hO3 with h1 | h3
     · obtain ⟨e⟩ := hiso h1
-      exact Or.inr (Or.inr (Or.inl (burnsideI8h_stated_congr e hU)))
+      exact Or.inr (Or.inr (Or.inl (SectionRank.statedClassicalModel_of_mulEquiv e hU)))
     · have h3d : 3 ∣ 2 ^ m + 1 := (Nat.dvd_gcd_iff.1 (h3 ▸ hOd)).2
       have hgcd : Nat.gcd 3 (2 ^ m + 1) = 3 := Nat.gcd_eq_left h3d
       rw [hgcd] at hhopf
@@ -1431,17 +1319,6 @@ theorem burnsideI8h_stated_psu {Y : Type} [Group Y] {f : ℕ} (hf : 2 ≤ f)
   · exact e.trans (CFSG.ShultStronglyClosedTI.glaSU3EquivNative (K := GaloisField 2 (2 * f))
       f hf hcard).symm
 
-theorem burnsideI8h_stated_sz {Y : Type} [Group Y] {a : ℕ} (ha : 1 ≤ a) (e : Y ≃* Sz a) :
-    CFSG.Blueprint.SuzukiModel Y 2 (2 * a + 1) := by
-  have hcard : Nat.card (GaloisField 2 (2 * a + 1)) = 2 ^ (2 * a + 1) :=
-    GaloisField.card 2 (2 * a + 1) (by omega)
-  have : Finite (GaloisField 2 (2 * a + 1)) :=
-    Nat.finite_of_card_ne_zero (by rw [hcard]; positivity)
-  refine ⟨rfl, a, ha, GaloisField 2 (2 * a + 1), inferInstance, inferInstance, rfl, hcard, ⟨?_⟩⟩
-  exact e.trans ((MulEquiv.subgroupCongr
-    (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a (GaloisField 2 (2 * a + 1)))).trans
-    (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hcard)).symm
-
 open scoped MatrixGroups in
 theorem burnsideI8h_bender_param {Y : Type} [Group Y] [Finite Y] (h : fusionIsBenderGroup Y) :
     ∃ m k : ℕ, 2 ≤ m ∧ fusionBenderBorel Y (2 ^ m) k ∧
@@ -1456,7 +1333,7 @@ theorem burnsideI8h_bender_param {Y : Type} [Group Y] [Finite Y] (h : fusionIsBe
       Or.inr (Or.inr (burnsideI8h_stated_psu hf e))⟩
   · exact ⟨2 * a + 1, 2, by omega,
       CFSG.ComponentClassification.Asc76X.fusionBenderBorel_of_mulEquiv_sz ha e,
-      Or.inr (Or.inl (burnsideI8h_stated_sz ha e))⟩
+      Or.inr (Or.inl (GH74.Bender.suzukiModel_of_mulEquiv_sz ha e))⟩
 
 theorem burnsideI8h_pRank_eq {G : Type} [Group G] {V : Subgroup G}
     (hVe : IsElemAbelian 2 V) {m : ℕ} (hcard : Nat.card V = 2 ^ m) : CFSG.pRank 2 ↥V = m := by
@@ -1491,21 +1368,13 @@ theorem burnsideI8h_ne_bot_of_pRank {G : Type} [Group G] {V : Subgroup G}
     exact (Nat.pow_eq_one.1 hA.symm).resolve_left (by norm_num) |>.le
   exact absurd (csSup_le' hbound) (not_le.2 h)
 
-theorem burnsideI8h_exists_sylow_of_top {G : Type} [Group G] [Finite G] {T : Subgroup G}
-    (hT : IsSylowTwoIn T ⊤) : ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ¬ 2 ∣ T.index := by
-    have := hT.2.2
-    rwa [← Subgroup.relIndex, Subgroup.relIndex_top_right] at this
-  exact ⟨hT.2.1.toSylow hidx, IsPGroup.toSylow_coe _ _⟩
-
 section
 
 
 theorem as_I_8_2 : I_8_2 := by
   intro G _ _ K hK hKn hJ
   have hSE := burnsideI8h_stronglyEmbedded hK.1 hKn hJ
-  obtain ⟨z, hzK, hz⟩ := burnsideI8h_exists_involution hK.1
+  obtain ⟨z, hzK, hz⟩ := exists_involution_of_even hK.1
   have hz2 : z ^ 2 = 1 := by
     have := pow_orderOf_eq_one z
     rwa [hz] at this
@@ -1703,7 +1572,7 @@ theorem as_I_8_5 : I_8_5 := by
     have hOc := burnsideI8h_oddCore_central hV2 hOle
     have hZ := burnsideI8h_center_eq hOc hsimp hnab
     have hperf : Group.IsPerfect ↥(involutionNormalClosure V) :=
-      burnsideI8h_perfect_of_central hgen hOc (burnsideI8h_perfect_of_simple hsimp hnab)
+      burnsideI8h_perfect_of_central hgen hOc (isPerfect_of_simple_nonab hsimp hnab)
     let e : ↥(involutionNormalClosure V) ⧸ Subgroup.center ↥(involutionNormalClosure V) ≃*
         ↥(involutionNormalClosure V) ⧸ CFSG.oddCore ↥(involutionNormalClosure V) :=
       QuotientGroup.quotientMulEquivOfEq hZ
@@ -1752,7 +1621,7 @@ theorem as_I_8_3 : I_8_3 := by
     obtain ⟨⟨v, hv⟩, hne⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hV
     exact ⟨v, hv, fun h => hne (Subtype.ext h)⟩
   have hv₀2 : v₀ ^ 2 = 1 := hV2 v₀ hv₀V
-  obtain ⟨S₀, hS₀⟩ := burnsideI8h_exists_sylow_of_top hT
+  obtain ⟨S₀, hS₀⟩ := burnsideIc_exists_sylow_of_top hT
   have hVeven : Even (Nat.card V) := by
     have hord : orderOf (⟨v₀, hv₀V⟩ : V) = 2 :=
       orderOf_eq_prime (Subtype.ext (by simpa using hv₀2)) (fun h => hv₀1 (congrArg Subtype.val h))
@@ -1884,7 +1753,7 @@ theorem as_I_8_3 : I_8_3 := by
     have hOc := burnsideI8h_oddCore_central hV2 hOle
     have hZ := burnsideI8h_center_eq hOc hsimp hnab
     have hperf : Group.IsPerfect ↥(involutionNormalClosure V) :=
-      burnsideI8h_perfect_of_central hgen hOc (burnsideI8h_perfect_of_simple hsimp hnab)
+      burnsideI8h_perfect_of_central hgen hOc (isPerfect_of_simple_nonab hsimp hnab)
     let e : ↥(involutionNormalClosure V) ⧸ Subgroup.center ↥(involutionNormalClosure V) ≃*
         ↥(involutionNormalClosure V) ⧸ CFSG.oddCore ↥(involutionNormalClosure V) :=
       QuotientGroup.quotientMulEquivOfEq hZ

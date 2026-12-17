@@ -28,13 +28,13 @@ theorem card_quot_AV [Finite G] (h : Hyp d) (hV : ∀ v ∈ d.V₁, v * v = 1)
     [(d.V₁.subgroupOf d.AV).Normal] :
     Nat.card (d.AV ⧸ d.V₁.subgroupOf d.AV) = 2 ^ 8 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (d.V₁.subgroupOf d.AV)
-  rw [YamadaPar.card_subgroupOf_of_le le_sup_right, h.card_V₁, h.card_AV hV] at h1
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq le_sup_right, h.card_V₁, h.card_AV hV] at h1
   omega
 
 variable {θ : d.K₁ ≃* SU42b} {ιG : (Fin 8 → ZMod 2) → G}
 
 theorem ι_mem_AV (hc : Y13Coords d θ ιG) (u : Fin 8 → ZMod 2) : ιG u ∈ d.AV :=
-  mem_sup_left (hc.ι_mem u)
+  Subgroup.mem_sup_left (hc.ι_mem u)
 
 variable [Finite G]
 
@@ -75,7 +75,7 @@ theorem cls_conj_ι (h : Hyp d) (hc : Y13Coords d θ ιG) (k : d.K₁) (u : Fin 
     d.cls ((k : G) * ιG u * (k : G)⁻¹) =
       d.cls (ιG (((θ k : GL (Fin 8) (ZMod 2)) : Matrix (Fin 8) (Fin 8) (ZMod 2)) *ᵥ u)) := by
   have hk := (mem_normalizer_iff.mp (K₁_le_normalizer_A₁ h k.2) (ιG u)).mp (hc.ι_mem u)
-  rw [Hyp.cls_eq_iff (mem_sup_left hk) (ι_mem_AV hc _)]
+  rw [Hyp.cls_eq_iff (Subgroup.mem_sup_left hk) (ι_mem_AV hc _)]
   exact zpowers_z_le_V₁ h (hc.K₁_ι k u)
 
 theorem eq_one_of_cent (h : Hyp d) (hC : HypC d) (hc : Y13Coords d θ ιG) (k : d.K₁)
@@ -85,13 +85,14 @@ theorem eq_one_of_cent (h : Hyp d) (hC : HypC d) (hc : Y13Coords d θ ιG) (k : 
     apply cls_ι_inj h hC hc
     rw [← cls_conj_ι h hc k u]
     have hku := (mem_normalizer_iff.mp (K₁_le_normalizer_A₁ h k.2) (ιG u)).mp (hc.ι_mem u)
-    rw [Hyp.cls_eq_iff (mem_sup_left hku) (ι_mem_AV hc u)]
+    rw [Hyp.cls_eq_iff (Subgroup.mem_sup_left hku) (ι_mem_AV hc u)]
     exact hk _ (hc.ι_mem u)
   have hM : ((θ k : GL (Fin 8) (ZMod 2)) : Matrix (Fin 8) (Fin 8) (ZMod 2)) = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro u
-    rw [Matrix.toLin'_apply, hfix u, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, hfix u, Matrix.mulVecLin_one, LinearMap.id_apply]
+
   have hθ : θ k = 1 := Subtype.ext (Units.ext hM)
   exact (MulEquiv.map_eq_one_iff θ).mp hθ
 

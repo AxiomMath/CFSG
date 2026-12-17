@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S9PA
 public import CFSG.LargeExtraspecial.S45QMain
 public import CFSG.LargeExtraspecial.S5Fac
 public import CFSG.LargeExtraspecial.S6TwoD
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -84,7 +85,7 @@ theorem forall_comm_rhoWV_pgl25 {τ : S.O} (hτL : τ ∈ S.Lbar g) (hτN : τ �
       (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w ∈ Vt S g t :=
     fun x hx w hw => apply_sub_mem_Vt_of_mem_N0bar H
       (fun k hk w hw => apply_sub_mem_Vt_a H C ht ht1 hVQ hh hb hPab hk hw) hx hw
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have h15 : 15 ∣ Nat.card (RmodN S g t) :=
     S45Q.fifteen_dvd_card_of_transitive hP.finrank_eq (aV_ne_zero H ht) hP.transitive
   obtain ⟨M₀, hM₀X, hM₀n, hM₀s, hM₀i⟩ := S45Q.exists_simple_normal_of_fifteen_dvd

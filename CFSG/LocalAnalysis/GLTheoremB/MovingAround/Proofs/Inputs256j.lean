@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141e
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcLang.Family
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,59 +21,23 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mem_of_pow_mem_of_coprime_charQ {H : Subgroup G} {y : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : y ^ a ∈ H) (hb : y ^ b ∈ H) : y ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have hy : y = (y ^ a) ^ (Nat.gcdA a b) * (y ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast y a, ← zpow_natCast y b, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [hy]
-  exact mul_mem (zpow_mem ha _) (zpow_mem hb _)
-
 theorem mem_of_charPow_of_coprime_pow_mem {H : Subgroup G} {g : G} {ℓ e N : ℕ} (hg : g ^ ℓ ^ e = 1)
     (hN : Nat.Coprime N ℓ) (hgN : g ^ N ∈ H) : g ∈ H := by
   have h1 : g ^ ℓ ^ e ∈ H := by rw [hg]; exact one_mem _
-  exact mem_of_pow_mem_of_coprime_charQ (Nat.Coprime.pow_left e hN.symm) h1 hgN
+  exact mem_of_pow_mem_of_pow_mem (Nat.Coprime.pow_left e hN.symm) h1 hgN
 
 theorem eq_one_of_charPow_of_coprime {g : G} {ℓ e N : ℕ} (hg : g ^ ℓ ^ e = 1) (hN : Nat.Coprime N ℓ)
     (hgN : g ^ N = 1) : g = 1 := by
   have h := mem_of_charPow_of_coprime_pow_mem (H := ⊥) hg hN (by rw [hgN]; exact one_mem _)
   simpa using h
 
-theorem mul_pow_mem_of_mem_normalizer_charQ {N : Subgroup G} {t n : G}
-    (ht : t ∈ Subgroup.normalizer (N : Set G)) (hn : n ∈ N) (m : ℕ) :
-    (t ^ m)⁻¹ * (t * n) ^ m ∈ N := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e : (t ^ (m + 1))⁻¹ * (t * n) ^ (m + 1) =
-        ((t⁻¹ * ((t ^ m)⁻¹ * (t * n) ^ m) * t) * n) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    refine mul_mem ?_ hn
-    have h1 := (Subgroup.mem_normalizer_iff.1 (inv_mem ht) _).1 ih
-    simpa using h1
-
 theorem mem_of_charElem_of_mul {N : Subgroup G} {t n : G} (ht : t ∈ Subgroup.normalizer (N : Set G))
     {ℓ M : ℕ} (htM : t ^ M = 1) (hM : Nat.Coprime M ℓ) (hn : n ∈ N) {e : ℕ} (he : (t * n) ^ ℓ ^ e = 1) :
     t * n ∈ N := by
   have h1 : (t * n) ^ M ∈ N := by
-    have := mul_pow_mem_of_mem_normalizer_charQ ht hn M
+    have := ABGTheoremB.inv_pow_mul_pow_mem ht hn M
     rwa [htM, inv_one, one_mul] at this
   exact mem_of_charPow_of_coprime_pow_mem he hM h1
-
-theorem commutator_subgroupOf_eq_of_perfect {H K : Subgroup G} (hHK : H ≤ K) (hH : ⁅H, H⁆ = H) :
-    ⁅H.subgroupOf K, H.subgroupOf K⁆ = H.subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  have hmap : (H.subgroupOf K).map K.subtype = H := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hHK]
-  rw [Subgroup.map_commutator, hmap, hH]
-
-theorem commutator_iSup_eq_charQ {ι : Type*} (F : ι → Subgroup G) (hF : ∀ i, ⁅F i, F i⁆ = F i) :
-    ⁅⨆ i, F i, ⨆ i, F i⁆ = ⨆ i, F i :=
-  le_antisymm (Subgroup.commutator_le_self _) (iSup_le fun i =>
-    (hF i).symm.le.trans (Subgroup.commutator_mono (le_iSup F i) (le_iSup F i)))
 
 end Generic
 
@@ -125,7 +95,7 @@ theorem exists_coprime_pow_mem_normImage {ℓ : ℕ}
 theorem commutator_normImage_eq {H : Subgroup G} (hH0 : H ≤ P.S 0) (hH : ⁅H, H⁆ = H) :
     ⁅P.normImage H, P.normImage H⁆ = P.normImage H := by
   unfold CycFamily.normImage
-  rw [← Subgroup.map_commutator, commutator_subgroupOf_eq_of_perfect hH0 hH]
+  rw [← Subgroup.map_commutator, perfect_subgroupOf hH0 hH]
 
 end Cyc
 
@@ -226,7 +196,7 @@ theorem mem_rootSpan_of_charElem (hK : ringChar K = ℓ) (hℓp : ℓ.Prime) {p 
   have htN := hTU ht
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   obtain ⟨N, hN, hbN⟩ := exists_coprime_pow_eq_one_algClosure hℓp hK b
-  exact mem_of_charElem_of_mul htN (rootDiagUnit_pow_eq_one_of_forall hbN) hN hu hkm
+  exact mem_of_charElem_of_mul htN (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hbN) hN hu hkm
 
 variable {p₀ : ℕ} (S : LangSetup τ (AlgebraicClosure K) p₀)
 
@@ -260,7 +230,7 @@ theorem exists_coprime_pow_of_mem_center_orbitQ (hK : ringChar K = ℓ) (hℓp :
   obtain ⟨f, rfl⟩ := P.mem_A_iff.1 hzP
   have hfZ : ∀ k, ((f k : P.S k) : ModGL τ (AlgebraicClosure K)) ∈ P.Z :=
     fun k => CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141e.mem_Z_of_mu_mem_Z P f hzZ k
-  have hsL := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141e.exists_unit_sq_ne_one_of_isAlgClosed
+  have hsL := exists_unit_sq_ne_one_alg
     (L := AlgebraicClosure K)
   have htor : ∀ k, ∃ b : Fin τ.rank → (AlgebraicClosure K)ˣ,
       ((f k : P.S k) : ModGL τ (AlgebraicClosure K)) = rootDiagUnit τ b := by
@@ -290,7 +260,7 @@ theorem exists_coprime_pow_of_mem_center_orbitQ (hK : ringChar K = ℓ) (hℓp :
     apply Subtype.ext
     simp only [Pi.pow_apply, SubgroupClass.coe_pow, Pi.one_apply, OneMemClass.coe_one]
     rw [hb k]
-    exact rootDiagUnit_pow_eq_one_of_forall fun i => hbN (k, i)
+    exact HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one fun i => hbN (k, i)
   rw [← map_pow, hfN, map_one]
 
 theorem exists_perfect_orbit_of_comp (hK : ringChar K = ℓ) (hℓp : ℓ.Prime)
@@ -413,7 +383,7 @@ theorem compCharElem_inner (hK : ringChar K = ℓ) (hℓp : ℓ.Prime) (h4 : 4 �
     obtain ⟨Nt, hNt, hlN⟩ := exists_coprime_pow_eq_one_algClosure hℓp hK l
     have htN : t ^ Nt = 1 := by
       rw [hl]
-      exact rootDiagUnit_pow_eq_one_of_forall hlN
+      exact HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN
     have hvC : v ∈ CQ σ i := by
       rw [hvtx]
       exact mem_of_charElem_of_mul htN' htN hNt hx (by rw [← hvtx]; exact hvn)
@@ -477,7 +447,7 @@ theorem compCharElem_of_unitary_frame (hK : ringChar K = ℓ) (hℓp : ℓ.Prime
   have : CharP L r := hchar
   have hrℓ : r = ℓ := by
     have hLℓ : ringChar L = ℓ := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, hK]
+      rw [ringChar_algebraicClosure, hK]
     rw [← hLℓ]
     exact (ringChar.eq L r).symm
   obtain ⟨σQ, hσQ⟩ := exists_ringEquiv_frob (L := L) r (e * s)
@@ -557,7 +527,7 @@ theorem compCharElem_of_unitary_frame (hK : ringChar K = ℓ) (hℓp : ℓ.Prime
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       have e1 : (d b : L) * (-((d a : L) * (d b : L)⁻¹) * σQ t) * (d a : L)⁻¹ =
@@ -664,8 +634,8 @@ theorem compCharElem_suN (hK : ringChar K = ℓ) (hℓp : ℓ.Prime) (h5 : 5 ≤
   have hℓL : ringChar (AlgebraicClosure K) ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓL
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓL
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨h2, hn⟩ := suN_rank_ncard hkind
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp hpL hTp i h2 hn
@@ -873,7 +843,7 @@ theorem exists_perfect_of_charElem (hout : LangOuterCharElem) (hK : ringChar K =
   have hq4 : 4 ≤ S.D.q := by
     obtain ⟨r, e, hr, hchar, he, hqe⟩ := exists_char_pow S
     have hLℓ : ringChar (AlgebraicClosure K) = ℓ := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, hK]
+      rw [ringChar_algebraicClosure, hK]
     have hrℓ : r = ℓ := by
       have := hchar
       rw [← hLℓ]
@@ -905,7 +875,7 @@ theorem exists_perfect_of_charElem (hout : LangOuterCharElem) (hK : ringChar K =
     obtain ⟨P', hP'perf, hP'R, hP'⟩ := horb
     exact ⟨P', hP'perf, hP'R.trans (langSubnormal_of_mem_torus S hT i).1, hP'⟩
   choose Pf hPfperf hPfle hPfmem using hgood
-  exact ⟨⨆ O, Pf O, iSup_le hPfle, commutator_iSup_eq_charQ Pf hPfperf,
+  exact ⟨⨆ O, Pf O, iSup_le hPfle, Quasithin.A3.commutator_iSup_eq_of_perfect Pf hPfperf,
     mem_iSup_of_charElem_family S hK hℓp hp hpℓ hT hap Pf hPfmem hk hkm⟩
 
 theorem qGen_of_langSetup_charElem (hout : LangOuterCharElem) {p : ℕ} (hp : p.Prime)
@@ -925,7 +895,7 @@ theorem qGen_of_langSetup_charElem (hout : LangOuterCharElem) {p : ℕ} (hp : p.
   set R : KernelComponent (rootCharHom a) → Subgroup (ModGL τ (AlgebraicClosure K)) :=
     fun i => rationalComponent S.ρ S.Γ (rootCharHom a) i with hR
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {d} := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β d hβ, hrange]
+    rw [GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β d hβ, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {d}).comap ι = fixSubgroup β := by
     rw [← hfix]
     exact Subgroup.comap_map_eq_self_of_injective hι _
@@ -945,7 +915,7 @@ theorem qGen_of_langSetup_charElem (hout : LangOuterCharElem) {p : ℕ} (hp : p.
   have hcompR : ∀ i : Q, IsComponentOf (R i.1) (S.Γ ⊓ Subgroup.centralizer {d}) := by
     intro i
     obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i.1
-    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple i.2⟩
+    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, GLTheoremA.T263.DX.open_of_native i.2⟩
   have hRrange : ∀ i : Q, R i.1 ≤ ι.range := fun i => (hcompR i).1.trans hCdrange
   let Fq : Q → Subgroup C := fun i => (R i.1).comap ι
   have hmapF : (⨆ i, Fq i).map ι = ⨆ i : Q, R i.1 := by
@@ -958,7 +928,7 @@ theorem qGen_of_langSetup_charElem (hout : LangOuterCharElem) {p : ℕ} (hp : p.
     obtain ⟨s', hs', hs'eq⟩ := h'
     rwa [hι hs'eq] at hs'
   have hLℓ : ringChar (AlgebraicClosure K) = ℓ := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, hK]
+    rw [ringChar_algebraicClosure, hK]
   have hFchev : ∀ i : Q, Inputs256e.IsChevSub ℓ β (Fq i) := by
     intro i
     have hc := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isComponentOf_comap_of_injective ι hι
@@ -969,7 +939,7 @@ theorem qGen_of_langSetup_charElem (hout : LangOuterCharElem) {p : ℕ} (hp : p.
       (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self (hRrange i)))
     have hdata := hres τ (AlgebraicClosure K) p₀ S a hT hap h1 i.1 i.2
     rw [hLℓ] at hdata
-    exact ⟨hsub, hq, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr
+    exact ⟨hsub, hq, GLTheoremA.I141F.isChevSimple_congr'
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hdata.chev⟩
   exact (iSup_le fun i => le_iSup₂_of_le (f := fun (J : Subgroup C) (_ : Inputs256e.IsChevSub ℓ β J) => J)
     (Fq i) (hFchev i) le_rfl) hsF

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.Def
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.Fixed
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -46,13 +47,13 @@ theorem sol78Thm46CatFS_of_inputs (hSuz : SuzONanNotProperFixedCatalog)
   have := hF.isSimpleGroup
   have hna := hF.nonabelian
   have := hF.normal
-  have hPN : P ≤ N' := Hyp.le_of_perfect_of_index_le_two hidx hPq.1
+  have hPN : P ≤ N' := le_of_perfect_of_index_le_two hidx hPq.1
   rcases hty with ⟨n, hn, hL⟩ | hS | hHe'
   · have hLQ := lieModel_fusionZStar_of_solStd e hZ hL
     rcases Nat.lt_or_ge n 3 with hn3 | hn3
     · obtain rfl : n = 2 := by omega
       have hLc : LieModel (↥Q ⧸ center ↥Q) .PSL 3 2 2 :=
-        CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+        LieModel.of_mulEquiv
           (CFSG.ComponentClassification.CatFC.quotientCenterEquiv e).symm hL
       rcases hL34 ↥N' hF.isSimpleGroup hna hcat σ hσ Q hle hcomp hne hLQ with
         hH | hSz | hON | hL316
@@ -60,7 +61,7 @@ theorem sol78Thm46CatFS_of_inputs (hSuz : SuzONanNotProperFixedCatalog)
           hLc).2.1 hH
         obtain ⟨f⟩ := hc
         exact Or.inr (Or.inr (Or.inl ⟨⟨(Subgroup.centerCongr e).symm.trans f⟩, hL, hH⟩))
-      · exact Or.inr (Or.inl ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e
+      · exact Or.inr (Or.inl ⟨LieModel.of_mulEquiv e
           ((hCen ↥N' hF.isSimpleGroup hna σ hσ Q hle hcomp hne hZ hLc).1 hSz), hSz⟩)
       · obtain ⟨f⟩ := (hCen ↥N' hF.isSimpleGroup hna σ hσ Q hle hcomp hne hZ hLc).2.2 hON
         exact Or.inr (Or.inr (Or.inr ⟨⟨(Subgroup.centerCongr e).symm.trans f⟩, hL, hON, hPN⟩))

@@ -34,90 +34,6 @@ end Cfg
 
 section SecAux
 
-private theorem m12_le_oddCore_of_odd {X : Type} [Group X] {N : Subgroup X} [N.Normal]
-    (h : Odd (Nat.card N)) : N ≤ classicalInvolutionOddCore X :=
-  le_sSup ⟨‹N.Normal›, h⟩
-
-private theorem m12_odd_card_oddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (classicalInvolutionOddCore X)) :=
-  CFSG.ComponentClassification.OddCore.odd_card X
-
-private theorem m12_secQuot_equiv_of_sup {A X : Type} [Group A] [Group X] [Finite X]
-    (ι : A →* X) (hι : Function.Injective ι) (N : Subgroup X) [N.Normal]
-    (hN : Odd (Nat.card N)) (hsup : ι.range ⊔ N = ⊤) :
-    Nonempty ((A ⧸ classicalInvolutionOddCore A) ≃* (X ⧸ classicalInvolutionOddCore X)) := by
-  have : Finite A := Finite.of_injective ι hι
-  have hNO : N ≤ classicalInvolutionOddCore X := m12_le_oddCore_of_odd hN
-  let ψ : A →* X ⧸ classicalInvolutionOddCore X :=
-    (QuotientGroup.mk' (classicalInvolutionOddCore X)).comp ι
-  have hsurj : Function.Surjective ψ := by
-    intro y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-    have hx : x ∈ ι.range ⊔ N := by
-      rw [hsup]
-      exact Subgroup.mem_top x
-    obtain ⟨g, hg, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-    obtain ⟨a, rfl⟩ := hg
-    refine ⟨a, ?_⟩
-    show (QuotientGroup.mk' (classicalInvolutionOddCore X)) (ι a) =
-      (QuotientGroup.mk' (classicalInvolutionOddCore X)) (ι a * n)
-    have h1 : (QuotientGroup.mk' (classicalInvolutionOddCore X)) n = 1 :=
-      (QuotientGroup.eq_one_iff n).mpr (hNO hn)
-    rw [map_mul, h1, mul_one]
-  have hker : ψ.ker = classicalInvolutionOddCore A := by
-    ext a
-    rw [MonoidHom.mem_ker]
-    constructor
-    · intro ha
-      have h1 : ι a ∈ classicalInvolutionOddCore X := (QuotientGroup.eq_one_iff _).mp ha
-      have hPodd : Odd (Nat.card ((classicalInvolutionOddCore X).comap ι)) := by
-        have e1 : Nat.card (((classicalInvolutionOddCore X).comap ι).map ι) =
-            Nat.card ((classicalInvolutionOddCore X).comap ι) :=
-          Subgroup.card_map_of_injective hι
-        have e2 : Nat.card (((classicalInvolutionOddCore X).comap ι).map ι) ∣
-            Nat.card (classicalInvolutionOddCore X) :=
-          Subgroup.card_dvd_of_le (Subgroup.map_comap_le ι _)
-        rw [← e1]
-        exact (m12_odd_card_oddCore X).of_dvd_nat e2
-      exact m12_le_oddCore_of_odd hPodd h1
-    · intro ha
-      set B : Subgroup X := (classicalInvolutionOddCore A).map ι with hB
-      have hBodd : Odd (Nat.card B) := by
-        rw [hB, Subgroup.card_map_of_injective hι]
-        exact m12_odd_card_oddCore A
-      have hDodd : Odd (Nat.card (N ⊔ B : Subgroup X)) :=
-        CFSG.ComponentClassification.OddCore.odd_card_sup N B hN hBodd
-      have hconj : ∀ g ∈ ι.range, ∀ d ∈ N ⊔ B, g * d * g⁻¹ ∈ N ⊔ B := by
-        intro g hg d hd
-        obtain ⟨n', hn', b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hd
-        obtain ⟨a₀, rfl⟩ := hg
-        obtain ⟨b', hb', rfl⟩ := hb
-        have e : ι a₀ * (n' * ι b') * (ι a₀)⁻¹ =
-            (ι a₀ * n' * (ι a₀)⁻¹) * ι (a₀ * b' * a₀⁻¹) := by
-          rw [map_mul, map_mul, map_inv]
-          group
-        rw [e]
-        exact (N ⊔ B).mul_mem (Subgroup.mem_sup_left (‹N.Normal›.conj_mem n' hn' _))
-          (Subgroup.mem_sup_right ⟨a₀ * b' * a₀⁻¹,
-            (inferInstance : (classicalInvolutionOddCore A).Normal).conj_mem b' hb' a₀, rfl⟩)
-      have hDnormal : (N ⊔ B).Normal := by
-        refine ⟨fun d hd x => ?_⟩
-        have hx : x ∈ ι.range ⊔ N := by
-          rw [hsup]
-          exact Subgroup.mem_top x
-        obtain ⟨g, hg, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-        have h1 : n * d * n⁻¹ ∈ N ⊔ B :=
-          (N ⊔ B).mul_mem ((N ⊔ B).mul_mem (Subgroup.mem_sup_left hn) hd)
-            ((N ⊔ B).inv_mem (Subgroup.mem_sup_left hn))
-        have h2 := hconj g hg _ h1
-        have e : g * n * d * (g * n)⁻¹ = g * (n * d * n⁻¹) * g⁻¹ := by group
-        rw [e]
-        exact h2
-      have hDle : N ⊔ B ≤ classicalInvolutionOddCore X := m12_le_oddCore_of_odd hDodd
-      exact (QuotientGroup.eq_one_iff _).mpr (hDle (Subgroup.mem_sup_right ⟨a, ha, rfl⟩))
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)⟩
-
 end SecAux
 
 section Exists
@@ -151,7 +67,7 @@ theorem m12_ht_iso (hs : M12Std K z J zJ H) :
     rw [MonoidHom.range_comp, Subgroup.range_subtype, Subgroup.map_top, Subgroup.inclusion_range]
   have hsup : ι.range ⊔ (oddCoreOf (sigmaGen K)).subgroupOf (firstFactor K) = ⊤ := by
     rw [hrange, ← Subgroup.subgroupOf_sup hHle hNle, hHtsup, Subgroup.subgroupOf_self]
-  obtain ⟨e⟩ := m12_secQuot_equiv_of_sup ι hι _ hodd hsup
+  obtain ⟨e⟩ := secQuot_equiv_of_sup ι hι _ hodd hsup
   obtain ⟨f⟩ := hs.row
   exact ⟨e.symm.trans f⟩
 

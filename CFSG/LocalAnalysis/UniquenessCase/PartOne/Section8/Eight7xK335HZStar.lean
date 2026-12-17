@@ -84,7 +84,7 @@ private theorem k335hz_central_of_pRank_le_one {X : Type} [Group X] [Finite X] {
     RankThreeTheoremC.RankOne.exists_normal_pComplement_of_normalizer_le_centralizer
       (Y := K) Nat.prime_three (y := (⟨a, haK⟩ : K)) hyp hNC hcycK
   have hNle : N ≤ CFSG.pPrimeCore 3 ↥K :=
-    CFSG.le_pPrimeCore_of_normal_coprime hNnormal
+    ComponentInitial.le_pPrimeCore hNnormal
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hNcop)
   have hpK : CFSG.pPrimeCore 3 ↥K = ⊥ := by
     have h := CFSG.ABGLocalTools.pPrimeCore_map_subtype_eq_inf (p := 3) hKnormal

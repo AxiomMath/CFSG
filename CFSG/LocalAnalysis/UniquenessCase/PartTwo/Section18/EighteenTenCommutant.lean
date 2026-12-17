@@ -37,8 +37,6 @@ public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.HFF
 public import CFSG.Quasithin.Background.HSL3Inner
 public import CFSG.Quasithin.EmptyFaithful.Setting
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.Vol2.Ch10SecQ34CA
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts
@@ -58,6 +56,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 public import CFSG.Quasithin.Vol2.KGNatSL2
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 

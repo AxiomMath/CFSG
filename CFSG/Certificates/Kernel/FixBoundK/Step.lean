@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.FixBoundK.Bridge
 public import Certificates.Data.Kernel.FixBoundK.PairCp
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -45,13 +48,6 @@ theorem prodM_two_pow_six {G : Type*} [Group G] (h : ℕ → G) : prodM h (2 ^ 6
     have hj' : j < 6 := List.mem_range.1 hj
     have : ¬ 6 = j := by omega
     rw [ite_eq_right (by rw [Nat.testBit_two_pow]; simpa using this)]
-
-theorem testBit_lt {μ r j : ℕ} (hμ : μ < 2 ^ r) (hj : μ.testBit j = true) : j < r := by
-  by_contra h
-  have := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hμ
-    (Nat.pow_le_pow_right (by norm_num) (Nat.le_of_not_lt h)))
-  rw [this] at hj
-  exact absurd hj (by simp)
 
 variable {rec : ℕ → ℕ} {IV IR RG CM BP nB : ℕ} {items : ℕ → List Item}
   (F : CheckFacts rec IV IR RG CM BP nB items)
@@ -141,16 +137,16 @@ theorem gen_comm {t i j : ℕ} (ht : t ≤ 751)
 
 theorem prodM_mem_E {t μ : ℕ} (ht : t ≤ 751)
     (hμ : μ < 2 ^ rk (srcR RG t)) : prodM (srcGen IV RG t) μ ∈ sylowSub :=
-  prodL_mem _ _ fun _j _ hb => gen_mem F ht (testBit_lt hμ hb)
+  prodL_mem _ _ fun _j _ hb => gen_mem F ht (bit_lt hμ hb)
 
 omit F in
 theorem prodM_mem_src {t μ : ℕ} (hμ : μ < 2 ^ rk (srcR RG t)) :
     prodM (srcGen IV RG t) μ ∈ closure (srcSet IV RG t) :=
-  prodL_mem _ _ fun j _ hb => subset_closure ⟨j, testBit_lt hμ hb, rfl⟩
+  prodL_mem _ _ fun j _ hb => subset_closure ⟨j, bit_lt hμ hb, rfl⟩
 
 theorem pA_src {t μ : ℕ} (ht : t ≤ 751) (hμ : μ < 2 ^ rk (srcR RG t)) (p : Fin 24) :
     pA IV (srcR RG t) μ p = (prodM (srcGen IV RG t) μ p : ℕ) :=
-  pA_apply (fun _j _ hb => gen_perm F ht (testBit_lt hμ hb)) p
+  pA_apply (fun _j _ hb => gen_perm F ht (bit_lt hμ hb)) p
 
 theorem step :
     ∀ s ∈ {s | s ≤ 751}, ∀ x ∈ sylowSub, x * x = 1 → (∀ y ∈ srcSet IV RG s, x * y = y * x) →
@@ -197,11 +193,11 @@ theorem step :
       have h0 : Nat.beq it.1 0 = false := by
         cases h : Nat.beq it.1 0
         · rfl
-        · exact absurd (beq_iff.1 h) ht0
+        · exact absurd (beq_eq_true.1 h) ht0
       unfold cpItem at hc
       rw [h0] at hc
       intro k hk
-      exact blt_iff.1 ((allN_iff _ _).1 hc k hk)
+      exact blt_eq_true.1 ((allN_iff _ _).1 hc k hk)
     have hginv : ∀ k (hk : k < nB),
         (cperm G)⁻¹ (bpF BP k (F.hbp k hk)) = ⟨fget it.2.2.1 k 5, hcp24 k hk⟩ := by
       intro k hk

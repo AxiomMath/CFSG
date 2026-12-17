@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L116
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Notation
 
 public section
 
@@ -16,7 +18,7 @@ theorem sec11_comm_z_of_isElemAbelianMod {z : G} {U : Subgroup G} (hz2 : z * z =
     (hz1 : z ≠ 1) (hzU : z ∈ U) (hU : IsElemAbelianMod z U) {a : G} (ha : a ∈ U) :
     a * z = z * a := by
   have hc : a * z * a⁻¹ * z⁻¹ ∈ zpowers z := (hU a ha z hzU).1
-  rcases sec11_eq_one_or_of_mem_zpowers hz2 hc with h | h
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hc with h | h
   · have h1 : a * z * a⁻¹ = z := mul_inv_eq_one.mp h
     calc a * z = (a * z * a⁻¹) * a := by group
       _ = z * a := by rw [h1]
@@ -107,7 +109,7 @@ theorem sec11_fusion [Finite G] (hp : Asc82Pre11) (h116 : Asc82Lemma116) {t : G}
   have hU0el : IsElemAbelianMod z U0 := sec11_isElemAbelianMod_map hhz hU
   have hU0H : U0 ≤ hatCent t z := sec11_le_hatCent hz2 hz1 hzU0 htU0 hU0el
   have hU0p : IsPGroup 2 U0 := sec11_isPGroup_of_isElemAbelianMod hz2 hU0el
-  obtain ⟨P0, hP0, hUP0⟩ := exists_isSylow2Of_ge hU0p hU0H
+  obtain ⟨P0, hP0, hUP0⟩ := sec68_exists_sylow_ge hU0p hU0H
   obtain ⟨a, haH, ha⟩ :=
     IsSylow2Of.exists_conj_mem (h116 G t L S z K1 K2 T R hctx) hP0
   have haz : a * z = z * a :=

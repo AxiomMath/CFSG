@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcRestProofCore
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcRestProofDual
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesCore
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem torusAct_eq_sum [NeZero p] (u : WeylGroup τ) (x : Fin τ.rank → ZMod 
     TableBExc.torusAct τ p u x =
       fun i => ∑ j, (((u • (Pi.single j 1 : Fin τ.rank → ℤ)) i : ℤ) : ZMod p) * x j := by
   funext i
-  rw [TableBExc.torusAct, TableBExc.E6Three.weyl_smul_eq_sum]
+  rw [TableBExc.torusAct, LieType.Chevalley.smul_eq_sum_smul_single]
   simp only [TableBExc.redMod, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum,
     Int.cast_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -103,7 +104,7 @@ theorem bform_nondegenerate_E8 [Fact p.Prime] : (bform .E8 p).Nondegenerate := b
     have hd : (Tag.E8.symmetrizedCartan.map (Int.castRingHom (ZMod p))).det =
         ((Tag.E8.symmetrizedCartan.det : ℤ) : ZMod p) := (RingHom.map_det _ _).symm
     rw [Matrix.mulVec_injective_iff_isUnit, Matrix.isUnit_iff_isUnit_det, hd,
-      ExcFrames.det_symmetrizedCartan_E8, Int.cast_one]
+      TableCRes.famD4Index_det_std_E8, Int.cast_one]
     exact isUnit_one
   have hR : ∀ y : Fin Tag.E8.rank → ZMod p, (∀ x, bform .E8 p x y = 0) → y = 0 := by
     intro y hy
@@ -145,12 +146,6 @@ section DualE8
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
-
 theorem dualHyp_E8 (hp2 : p ≠ 2) {u : WeylGroup .E8} (hu : u * weylE8W = weylE8W * u)
     {lam : ZMod p} (hlam : lam * lam = -1) :
     DualHyp (bform .E8 p) (torusLin .E8 p weylE8W) (torusLin .E8 p u) lam where
@@ -162,7 +157,7 @@ theorem dualHyp_E8 (hp2 : p ≠ 2) {u : WeylGroup .E8} (hu : u * weylE8W = weylE
       ← TableBExc.torusAct_mul, hu]
   sq := torusAct_weylE8W_sq
   lam_sq := hlam
-  two_ne := two_ne_zero_zmod hp2
+  two_ne := two_ne_zero_of_ne_two hp2
 
 theorem finrank_eigE8 (hp2 : p ≠ 2) {lam : ZMod p} (hlam : lam * lam = -1) :
     finrank (ZMod p) (eigSp (torusLin .E8 p weylE8W) lam) = 4 := by
@@ -303,10 +298,6 @@ local instance noOffRestFactFiveE8 : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 local instance noOffRestNeZeroRankE8' : NeZero Tag.E8.rank := ⟨by decide⟩
 
-theorem isElemAbelian_map {H H' : Type*} [Group H] [Group H'] {q : ℕ} (χ : H →* H')
-    {E : Subgroup H} (hE : IsElemAbelian q E) : IsElemAbelian q (E.map χ) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
-
 theorem card_fix_le_of_mem_weylE8S {s : WeylGroup .E8} (hs : s ∈ TableBExc.weylE8S) (hs1 : s ≠ 1) :
     Nat.card {x : Fin Tag.E8.rank → ZMod 5 // TableBExc.torusAct .E8 5 s x = x} ≤ 5 ^ 5 := by
   obtain ⟨k, hk⟩ := TableBExc.exists_pow_eq_rep hs hs1
@@ -339,7 +330,7 @@ theorem actNoOffender_eigPerm {lam : ZMod 5} (hlam : lam * lam = -1) :
   intro A hA hA1
   classical
   set Ab := A.map centE8W.subtype with hAb
-  have hAbe : IsElemAbelian 5 Ab := isElemAbelian_map _ hA
+  have hAbe : IsElemAbelian 5 Ab := ExcFrames.isElemAbelian_map_frame _ hA
   have hcardAb : Nat.card Ab = Nat.card A :=
     Subgroup.card_map_of_injective centE8W.subtype_injective
   have hidx : ¬ 5 ∣ TableBExc.weylE8S.index := by
@@ -347,7 +338,7 @@ theorem actNoOffender_eigPerm {lam : ZMod 5} (hlam : lam * lam = -1) :
       (show 25 * 27869184 = 696729600 by norm_num) (by norm_num)]
     norm_num
   obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_five hidx
-    (TableB.isPGroup_of_isElemAbelian hAbe)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAbe)
   have hcardAg : Nat.card (Ab.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
     (Subgroup.card_map_of_injective (MulAut.conj g).injective).trans hcardAb
   have hdvd : Nat.card A ∣ 5 ^ 2 := by

@@ -184,7 +184,7 @@ theorem kd292CaseBSylow_lin (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subgr
   have hp2 : p ≠ 2 := by omega
   have hL := hcfg.comp
   have hLu := hcfg.uniq
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   have hCp : IsPGroup p (centralizer (L : Set Y)) :=
@@ -193,7 +193,7 @@ theorem kd292CaseBSylow_lin (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subgr
   obtain ⟨hn3, hM, hAut, hx⟩ := linHyps_of_cfg hcfg hCp e ŷ ω hpK hŷp hω hact
   exact exists_sylow_normalizer hp hp2 hCp (e.trans (statedEquivL p K)) (linModel p K hn3) hM
     hAut omegaOneTwo_le_left (isPGroup_omegaOneTwo hT2) (omegaOneTwo_ne_bot hT2 hTL)
-    (mem_normalizer_omegaOneTwo' hxN) hx
+    (I292.mem_normalizer_omegaOneTwo hxN) hx
 
 theorem kd292CaseBConstr_lin (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subgroup Y) (x z : Y)
     (L : Subgroup Y) (hcfg : LinUniCfg p P x z L) (hzero : LinUniZero p L)
@@ -206,7 +206,7 @@ theorem kd292CaseBConstr_lin (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subg
   have hp2 : p ≠ 2 := by omega
   have hL := hcfg.comp
   have hLu := hcfg.uniq
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   have hCp : IsPGroup p (centralizer (L : Set Y)) :=
@@ -215,6 +215,6 @@ theorem kd292CaseBConstr_lin (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subg
   obtain ⟨hn3, hM, hAut, hx⟩ := linHyps_of_cfg hcfg hCp e ŷ ω hpK hŷp hω hact
   exact glaPLayer_normalizer hp hp2 hCp (e.trans (statedEquivL p K)) (linModel p K hn3) hM hAut
     omegaOneTwo_le_left (isPGroup_omegaOneTwo hT2) (omegaOneTwo_ne_bot hT2 hTL)
-    (mem_normalizer_omegaOneTwo' hxN) hx
+    (I292.mem_normalizer_omegaOneTwo hxN) hx
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB

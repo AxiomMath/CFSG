@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13a4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b0
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbDefs
 
 public section
 
@@ -163,30 +164,13 @@ theorem q13d_mem_N (h : Q13Om t L S x₁ x₂ lam rho tau om) {n : G} :
     · exact Subgroup.mul_mem _ (q13b_tau_mem_N h) (q13b_V_le_N h hv)
 
 omit [Finite G] in
-theorem q13d_conj_mem_of_charIn {A B : Subgroup G} (hAB : CharIn A B) {g : G}
-    (hg : g ∈ normalizer (B : Set G)) : ∀ a ∈ A, g * a * g⁻¹ ∈ A := by
-  obtain ⟨hABle, hABchar⟩ := hAB
-  intro a ha
-  let φ : MulAut B := Outside.conjAut B g hg
-  have hmap : (A.subgroupOf B).map φ.toMonoidHom = A.subgroupOf B :=
-    (Subgroup.characteristic_iff_map_eq.mp hABchar) φ
-  have hφ : φ ⟨a, hABle ha⟩ ∈ A.subgroupOf B := by
-    have h1 : φ ⟨a, hABle ha⟩ ∈ (A.subgroupOf B).map φ.toMonoidHom :=
-      Subgroup.mem_map.mpr ⟨⟨a, hABle ha⟩, ha, rfl⟩
-    rwa [hmap] at h1
-  have hcoe : ((φ ⟨a, hABle ha⟩ : B) : G) = g * a * g⁻¹ :=
-    Outside.conjAut_coe B g hg ⟨a, hABle ha⟩
-  have := (Subgroup.mem_subgroupOf (H := A) (K := B)).mp hφ
-  rwa [hcoe] at this
-
-omit [Finite G] in
 theorem q13d_normalizer_le_of_charIn {A B : Subgroup G} (hAB : CharIn A B) :
     normalizer (B : Set G) ≤ normalizer (A : Set G) := by
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro a
-  refine ⟨fun ha => q13d_conj_mem_of_charIn hAB hg a ha, fun ha => ?_⟩
-  have h2 := q13d_conj_mem_of_charIn hAB (inv_mem hg) _ ha
+  refine ⟨fun ha => charIn_conj_mem hAB hg a ha, fun ha => ?_⟩
+  have h2 := charIn_conj_mem hAB (inv_mem hg) _ ha
   simpa [mul_assoc] using h2
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

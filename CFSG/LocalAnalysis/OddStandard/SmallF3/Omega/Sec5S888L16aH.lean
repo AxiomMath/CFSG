@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888L16aF4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888L16aQ8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888L16aU
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BHeartPhi
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -21,10 +24,6 @@ private theorem l16a_isEvenVec_permVec (σ : Equiv.Perm (Fin 8)) {v : Fin 8 → 
   rw [h]
   exact hv
 
-private theorem l16a_vec_add_self (v : Fin 8 → ZMod 2) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
 private theorem l16a_vec_add_one_add_self (v : Fin 8 → ZMod 2) : (v + 1) + v = 1 := by
   funext i
   have h : ∀ a : ZMod 2, a + 1 + a = 1 := by decide
@@ -32,9 +31,9 @@ private theorem l16a_vec_add_one_add_self (v : Fin 8 → ZMod 2) : (v + 1) + v =
 
 private theorem l16a_zpowers_inf {G : Type} [Group G] {t z : G} (ht : t * t = 1) (hz : z * z = 1)
     (ht1 : t ≠ 1) (htz : t ≠ z) {y : G} (hyt : y ∈ zpowers t) (hyz : y ∈ zpowers z) : y = 1 := by
-  rcases l16a_zpowers_eq_one_or_self ht hyt with h | h
+  rcases zpowers_cases ht hyt with h | h
   · exact h
-  · rcases l16a_zpowers_eq_one_or_self hz hyz with h' | h'
+  · rcases zpowers_cases hz hyz with h' | h'
     · exact absurd (h.symm.trans h') ht1
     · exact absurd (h.symm.trans h') htz
 
@@ -66,7 +65,7 @@ theorem l16a_heart_false (h37 : Asc82Lemma37) (h514 : Asc82Lemma514) (hHeart : A
     rcases hd.inj v (permVec σ v) hv (l16a_isEvenVec_permVec σ hv) e2 with h1 | h1
     · left
       rw [h1]
-      exact l16a_vec_add_self v
+      exact add_self8 v
     · right
       rw [h1]
       exact l16a_vec_add_one_add_self v
@@ -80,7 +79,7 @@ theorem l16a_heart_false (h37 : Asc82Lemma37) (h514 : Asc82Lemma514) (hHeart : A
     have hmem : φ w ∈ A ⊓ (CFSG.conjugate K₁ h ⊔ CFSG.conjugate K₂ h) :=
       (h34 (φ w)).mpr ⟨w, hw, rfl⟩
     have hsq : φ w * φ w = 1 := by
-      rw [← hd.add w w hw.1 hw.1, l16a_vec_add_self, hφ0]
+      rw [← hd.add w w hw.1 hw.1, add_self8, hφ0]
     have hQw : φ w ∈ Qsub K₁ K₂ h := by
       have hpair : φ w ∈ Sec5B517Q8.pair hq 2 3 :=
         Sec5B517Q8.mem_pair_of_sq (i := 2) (j := 3) hq (by simpa [Kfam5] using hmem.2) hsq

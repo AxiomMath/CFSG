@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbG23.Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +78,7 @@ theorem quotAut_not_inner (L : Subgroup H) [Group.IsPerfect ↥L] (t : H)
     intro x y
     obtain ⟨z, hz, hzx⟩ := hB x
     obtain ⟨w, hw, hwy⟩ := hB y
-    rw [map_commutatorElement, hBx, hBx, hzx, hwy, commutator_mul_central hz hw]
+    rw [map_commutatorElement, hBx, hBx, hzx, hwy, commutatorElement_mul_center hz hw]
   have hBfix : ∀ x : ↥L, B x = x := by
     have hle : commutator ↥L ≤ B.toMonoidHom.eqLocus (MonoidHom.id ↥L) := by
       rw [commutator_def, Subgroup.commutator_def, Subgroup.closure_le]

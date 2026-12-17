@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Shared.Certificates.Kernel.Spor.PcompFacts
 
 public section
 
@@ -50,23 +51,6 @@ theorem foldN_letC {a b ai bi W : Nat} {ga gb : Equiv.Perm (Fin n)} (ha : PRep n
         rw [PK.foldN_eq, PK.foldN_eq, List.range_succ, List.foldr_append, List.foldr_cons,
           List.foldr_nil]
     rw [e, lt_letC ha hai hb hbi _ q hq, ih _ (letC ga gb (wl W k) ⟨q, hq⟩).2]
-    rfl
-
-theorem wpt_eq_foldN (a b ai bi W : Nat) :
-    ∀ len q, wpt w (mask w) a b ai bi W len q =
-      foldN len (fun k q => CFSG.KC.Enum.lt w (mask w) a b ai bi (wl W k) q) q := by
-  intro len
-  induction len with
-  | zero => intro q; rw [PK.foldN_eq]; rfl
-  | succ k ih =>
-    intro q
-    have e : ∀ (f : Nat → Nat → Nat) (s : Nat), foldN (k + 1) f s = foldN k f (f k s) :=
-      fun f s => by
-        rw [PK.foldN_eq, PK.foldN_eq, List.range_succ, List.foldr_append, List.foldr_cons,
-          List.foldr_nil]
-    rw [e, ← ih]
-    change strictN _ _ = _
-    rw [PF.strictN_eqP]
     rfl
 
 theorem wpt_prep_code {a b ai bi W len : Nat} {ga gb : Equiv.Perm (Fin n)} (ha : PRep n w a ga)

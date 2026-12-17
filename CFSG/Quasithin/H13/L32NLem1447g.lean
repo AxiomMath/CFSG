@@ -13,9 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 
 namespace L1447
 
-theorem sub_eq_add_vec {n : ℕ} (a b : Fin n → ZMod 2) : a - b = a + b :=
-  funext fun i => CharTwo.sub_eq_add (a i) (b i)
-
 theorem lt_card_of_coords {n : ℕ} {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (e : M ≃ₗ[ZMod 2] (Fin n → ZMod 2)) {ψ : M ≃ₗ[ZMod 2] M} {γ : GL (Fin n) (ZMod 2)}
     (hγ : ∀ v, (γ : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec (e v) = e (ψ v))
@@ -373,7 +370,7 @@ theorem Wg_le_T : CFSG.conjugate (l32nW T V V₂) g ≤ T := by
     rw [← C.cHat]
     exact fun t ht => C.nWg ⟨C.TH ht, C.plane.1.2.2 ht⟩
   exact le_sup_left.trans (L14411.le_of_normalizes
-    (isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow C.TH) hX hXH hTX)
+    (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.TH) hX hXH hTX)
 
 end L144B.Base
 

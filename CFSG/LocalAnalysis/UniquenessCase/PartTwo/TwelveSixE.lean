@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
 import CFSG.LocalAnalysis.WeakClosure81.EightTwelveBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,7 +18,7 @@ theorem mem_normalizer_weakClosure_of_mem {H T : Subgroup G} {Ω : Set (Subgroup
     (hΩ : E1.IsInvColl H Ω) {x : G} (hxH : x ∈ H)
     (hx : ∀ w ∈ E1.weakClosure T Ω, x * w * x⁻¹ ∈ T) :
     x ∈ normalizer (E1.weakClosure T Ω : Set G) := by
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hle : E1.weakClosure T Ω ≤ (E1.weakClosure T Ω).comap (MulAut.conj x).toMonoidHom := by
     refine iSup₂_le fun A hA => iSup_le fun hAT => ?_
     intro a ha

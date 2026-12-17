@@ -45,30 +45,4 @@ theorem sec8t84g3b_conj_of_map {K : Subgroup G} {γ : G}
   rw [h] at h1
   exact h1
 
-theorem sec8t84g3b_norm_of_cent [Finite G] {U : Subgroup G} {z : G}
-    (h : ∀ u ∈ U, z * u = u * z) : z ∈ normalizer (U : Set G) :=
-  sec8t84g3b_mem_normalizer_of_conj (fun u hu => by
-    rw [h u hu, mul_inv_cancel_right]
-    exact hu)
-
-theorem sec8t84g3b_comm_cancel_left {z1 z2 u : G} (hz2 : z2 * u = u * z2)
-    (hm : z1 * z2 * u = u * (z1 * z2)) : z1 * u = u * z1 := by
-  have h : z1 * u * z2 = u * z1 * z2 := by
-    calc z1 * u * z2 = z1 * (u * z2) := by group
-      _ = z1 * (z2 * u) := by rw [hz2]
-      _ = z1 * z2 * u := by group
-      _ = u * (z1 * z2) := hm
-      _ = u * z1 * z2 := by group
-  exact mul_right_cancel h
-
-theorem sec8t84g3b_comm_cancel_right {z1 z2 u : G} (hz1 : z1 * u = u * z1)
-    (hm : z1 * z2 * u = u * (z1 * z2)) : z2 * u = u * z2 := by
-  have h : z1 * (z2 * u) = z1 * (u * z2) := by
-    calc z1 * (z2 * u) = z1 * z2 * u := by group
-      _ = u * (z1 * z2) := hm
-      _ = (u * z1) * z2 := by group
-      _ = (z1 * u) * z2 := by rw [hz1]
-      _ = z1 * (u * z2) := by group
-  exact mul_left_cancel h
-
 end CFSG.OddStandard.SmallF3.Omega

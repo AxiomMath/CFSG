@@ -22,7 +22,7 @@ theorem even_concl
     {n f : ℕ} (hL : Blueprint.LieModel (↥K ⧸ Open.fusionZStar ↥K) t n 2 f) : Concl p v L K := by
   obtain ⟨eZ⟩ := h.nonempty_bar_equiv
   have hmS : Blueprint.LieModel ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) t n 2 f :=
-    GSThmB.OddQuot.lieModel_of_equiv eZ hL
+    Blueprint.LieModel.of_mulEquiv eZ hL
   have hout := h.even_not_inner hmS
   have h12 := EvenCover.twelve_of_even_center hGA h.quasisimple_quot hmS
     (even_iff_two_dvd.mp h.even_card_center)

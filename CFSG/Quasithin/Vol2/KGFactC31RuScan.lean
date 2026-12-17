@@ -6,8 +6,10 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuScanBase
 public import Certificates.Certificate7230
 public import Certificates.Certificate7231
 public import Certificates.Certificate7232
-public import CFSG.Quasithin.Vol2.KGFactC31RuBase
 public import CFSG.Sporadic.Schreier.RuAutInner
+import Certificates.Kernel.Misc.RuCov.Glue
+import Certificates.Kernel.Misc.RuScan.Cand
+public import Certificates.Certificate7229
 
 public section
 
@@ -16,20 +18,6 @@ namespace CFSG.Quasithin.KGC31.Ru
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
   CFSG.Sporadic.RuSchreier CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative
   CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.Native
-
-theorem cand_C {i : ℕ} (hi : i < 4)
-    {c : Equiv.Perm (Fin 4060)} (hc : c ∈ ruC)
-    (hmv : cosetH i * c * ruZ * (cosetH i * c)⁻¹ ≠ ruZ) {es : List ℕ} {q : ℕ}
-    (hes : (es, q) ∈ ruGroups) : CandConcl i (cosetH i * c) ruZ es q := by
-  rcases Nat.eq_zero_or_pos i with rfl | hi1
-  · exact Certificates.certificate7230 c hc hmv es q hes
-  · exact Certificates.certificate7231 i hi1 hi c hc hmv es q hes
-
-theorem cand_L {i : ℕ} (hi4 : 4 ≤ i) (hi : i < 9)
-    {c : Equiv.Perm (Fin 4060)} (hc : c ∈ ruL)
-    (hmv : cosetH i * c * ruA0 * (cosetH i * c)⁻¹ ≠ ruA0) {es : List ℕ} {q : ℕ}
-    (hes : (es, q) ∈ ruGroups) : CandConcl i (cosetH i * c) ruA0 es q :=
-  Certificates.certificate7232 i hi4 hi c hc hmv es q hes
 
 section Classify
 
@@ -55,7 +43,7 @@ theorem classifyZ
     apply ruZ_ne_one
     calc ruZ = y⁻¹ * (y * ruZ * y⁻¹) * y := by group
       _ = 1 := by rw [← hs, h]; group
-  obtain ⟨r, hr, c₁, hc₁, hc₁r⟩ := exists_conj_repZ hsC hs2 hs1 hmove
+  obtain ⟨r, hr, c₁, hc₁, hc₁r⟩ := CertificateChecks.KernelMisc.RuCov.coverC hsC hs2 hs1 hmove
   have hc₁P : c₁ ∈ ruP := ruC_le hc₁
   have hc₁z : c₁ * ruZ = ruZ * c₁ := by
     rw [ruC_eq_centralizer] at hc₁
@@ -98,12 +86,12 @@ theorem classifyZ
     have hmv : cosetH i * ((cosetH i)⁻¹ * y') * ruZ * (cosetH i * ((cosetH i)⁻¹ * y'))⁻¹ ≠ ruZ := by
       rw [hprod]
       exact move_conj hc₁z hmove
-    obtain ⟨cg, hcg, h1, h2⟩ := cand_C hi4 hcc hmv hes he' (by rw [hprod]; exact hcomm')
+    obtain ⟨cg, hcg, h1, h2⟩ := CertificateChecks.KernelMisc.RuScan.candFactC hi4 hcc hmv hes he' (by rw [hprod]; exact hcomm')
     rw [hprod] at h1 h2
     exact badConcl_of_cand hc₁P hc₁z hcg h1 h2
   · exfalso
     obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
-    have h1 := ncard_fixSet_otherZ w hw
+    have h1 := CertificateChecks.KernelMisc.RuCov.fixZ w hw
     rw [← hc₁r, ncard_fixSet_conj, hs, conj_ruZ_ncard] at h1
     exact absurd h1 (by norm_num)
 
@@ -113,7 +101,7 @@ theorem classifyA {y : Equiv.Perm (Fin 4060)} (hy : y ∈ ruP)
     (hcomm : ∀ j : ℕ, ruA0 * (y ^ j * ruA0 * (y ^ j)⁻¹) = y ^ j * ruA0 * (y ^ j)⁻¹ * ruA0) :
     BadConcl y ruA0 q := by
   set s := y * ruA0 * y⁻¹ with hs
-  have hsP : s ∈ ruP := ruP.mul_mem (ruP.mul_mem hy ruA0_mem) (ruP.inv_mem hy)
+  have hsP : s ∈ ruP := ruP.mul_mem (ruP.mul_mem hy EvenSporadicStandard.Induction.TMemRu.tmA0_mem) (ruP.inv_mem hy)
   have hsL : s ∈ ruL := by
     rw [← ruCentralizer_a]
     refine ⟨hsP, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
@@ -128,7 +116,7 @@ theorem classifyA {y : Equiv.Perm (Fin 4060)} (hy : y ∈ ruP)
     apply ruA0_ne_one
     calc ruA0 = y⁻¹ * (y * ruA0 * y⁻¹) * y := by group
       _ = 1 := by rw [← hs, h]; group
-  obtain ⟨r, hr, c₁, hc₁, hc₁r⟩ := exists_conj_repA hsL hs2 hs1 hmove
+  obtain ⟨r, hr, c₁, hc₁, hc₁r⟩ := CertificateChecks.KernelMisc.RuCov.coverL hsL hs2 hs1 hmove
   have hc₁P : c₁ ∈ ruP := ruL_le hc₁
   have hc₁a : c₁ * ruA0 = ruA0 * c₁ := by
     have := ruL_le_centralizer hc₁
@@ -136,7 +124,7 @@ theorem classifyA {y : Equiv.Perm (Fin 4060)} (hy : y ∈ ruP)
   rcases List.mem_append.mp hr with hr | hr
   · obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
-    have hi5 : i < 5 := by rwa [hWordsA_length] at hi
+    have hi5 : i < 5 := by rwa [CertificateChecks.KernelMisc.RuCov.hWordsA_length] at hi
     have hH : cosetH (i + 4) = abG hWordsA[i] := by
       rw [cosetH_A i]
       exact congrArg abG (List.getD_eq_getElem _ _ hi)
@@ -173,13 +161,13 @@ theorem classifyA {y : Equiv.Perm (Fin 4060)} (hy : y ∈ ruP)
         (cosetH (i + 4) * ((cosetH (i + 4))⁻¹ * y'))⁻¹ ≠ ruA0 := by
       rw [hprod]
       exact move_conj hc₁a hmove
-    obtain ⟨cg, hcg, h1, h2⟩ := cand_L (by omega) (by omega) hcc hmv hes he'
+    obtain ⟨cg, hcg, h1, h2⟩ := CertificateChecks.KernelMisc.RuScan.candFactL (by omega) (by omega) hcc hmv hes he'
       (by rw [hprod]; exact hcomm')
     rw [hprod] at h1 h2
     exact badConcl_of_cand hc₁P hc₁a hcg h1 h2
   · exfalso
     obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
-    have h1 := ncard_fixSet_otherA w hw
+    have h1 := CertificateChecks.KernelMisc.RuCov.fixA w hw
     rw [← hc₁r, ncard_fixSet_conj, hs, conj_ruA0_ncard] at h1
     exact absurd h1 (by norm_num)
 

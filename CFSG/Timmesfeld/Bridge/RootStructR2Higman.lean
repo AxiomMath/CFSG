@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2HigmanLin
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -29,21 +32,6 @@ structure IsNaturalExtension {X : Subgroup G} (φ : ↥X ≃* SL(2, K)) (N N₀ 
   natural : IsNaturalModule φ θ₀
   range : ∀ y, y ∈ N₀ ↔ ∃ v, θ₀ v = y
   quotient : IsNaturalQuotient φ N N₀ θ₁
-
-theorem exists_ne_zero_ne_one [Finite K] (hK : 2 < Nat.card K) : ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_contra hcon
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun t _ => by
-    by_cases ht : t = 0
-    · simp [ht]
-    · by_cases ht' : t = 1
-      · simp [ht']
-      · exact absurd ⟨t, ht, ht'⟩ hcon
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at this
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
 
 namespace IsNaturalExtension
 
@@ -312,7 +300,7 @@ theorem θ₁_conj {x : G} (hx : x ∈ X) (v : Fin 2 → K) :
 theorem commute [Finite K] [CharP K 2] (hK : 2 < Nat.card K) {n n' : G} (hn : n ∈ N)
     (hn' : n' ∈ N) : Commute n n' := by
   classical
-  obtain ⟨t₀, ht₀, ht₁⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨t₀, ht₀, ht₁⟩ := LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one hK
   set β : (Fin 2 → K) → (Fin 2 → K) → (Fin 2 → K) := fun v w => Ψ θ₀ ⁅θ₁ v, θ₁ w⁆ with hβ
   have hm : ∀ v, θ₁ v ∈ N := h.quotient.mem
   have hβ0 : ∀ v w, β v w = 0 := by
@@ -382,7 +370,7 @@ theorem exists_lift (hK : 2 < Nat.card K) {l : K} (hl : l ≠ 0) (u : K) :
   have hdN : d ∈ N := N.mul_mem (h.conj_mem g hgX n₀ hn₀N) (N.inv_mem hn₀N)
   have hcd : cls N N₀ θ₁ d = 0 := by
     rw [hd, h.cls_mul (h.conj_mem g hgX n₀ hn₀N) (N.inv_mem hn₀N), h.cls_conj hgX hn₀N,
-      h.cls_inv hn₀N, hφg, hn₀, h.cls_θ₁, upperElt_mulVec]
+      h.cls_inv hn₀N, hφg, hn₀, h.cls_θ₁, NaturalModule.upperElt_mulVec]
     ext i
     fin_cases i <;> simp
   have hdN₀ : d ∈ N₀ := h.mem_N₀_of_cls hdN hcd
@@ -398,7 +386,7 @@ theorem exists_lift (hK : 2 < Nat.card K) {l : K} (hl : l ≠ 0) (u : K) :
         rw [show (g * n₀ * g * n₀⁻¹)⁻¹ = n₀ * g⁻¹ * n₀⁻¹ * g⁻¹ by group, hgi]
   have hΨd1 : Ψ θ₀ d 1 = 0 := by
     have e1 := h.Ψ_conj hgX hdN₀
-    rw [hgd, h.Ψ_inv hdN₀, hφg, upperElt_mulVec] at e1
+    rw [hgd, h.Ψ_inv hdN₀, hφg, NaturalModule.upperElt_mulVec] at e1
     have e2 := congrFun e1 0
     simp only [Pi.neg_apply, Matrix.cons_val_zero, CharTwo.neg_eq] at e2
     have e3 : l * Ψ θ₀ d 1 = 0 := left_eq_add.mp e2
@@ -411,7 +399,7 @@ theorem exists_lift (hK : 2 < Nat.card K) {l : K} (hl : l ≠ 0) (u : K) :
   have hgm : g * m * g⁻¹ * m⁻¹ = d := by
     refine h.Ψ_injOn (N₀.mul_mem (h.conj_mem_N₀ hgX hmN₀) (N₀.inv_mem hmN₀)) hdN₀ ?_
     rw [h.Ψ_mul (h.conj_mem_N₀ hgX hmN₀) (N₀.inv_mem hmN₀), h.Ψ_conj hgX hmN₀,
-      h.Ψ_inv hmN₀, hφg, hm, h.Ψ_θ₀, upperElt_mulVec, eq_vec (Ψ θ₀ d), hΨd1, ← hw]
+      h.Ψ_inv hmN₀, hφg, hm, h.Ψ_θ₀, NaturalModule.upperElt_mulVec, vec_eq (Ψ θ₀ d), hΨd1, ← hw]
     ext i
     fin_cases i <;> simp [mul_div_cancel₀ _ hl]
   refine ⟨n₀ * m⁻¹, N.mul_mem hn₀N (N.inv_mem (h.le hmN₀)), ?_, ?_⟩
@@ -487,7 +475,7 @@ theorem cls_commutatorElement {l : K} {n : G} (hn : n ∈ N) :
   rw [commutatorElement_def, h.cls_mul (h.conj_mem _ hgX n hn) (N.inv_mem hn),
     h.cls_conj hgX hn, h.cls_inv hn]
   simp only [Subtype.coe_eta, MulEquiv.apply_symm_apply]
-  rw [upperElt_mulVec, eq_vec (cls N N₀ θ₁ n)]
+  rw [NaturalModule.upperElt_mulVec, vec_eq (cls N N₀ θ₁ n)]
   ext i
   fin_cases i <;> simp
 
@@ -501,7 +489,7 @@ theorem Ψ_commutatorElement {l : K} {y : G} (hy : y ∈ N₀) :
   refine ⟨by rw [commutatorElement_def]; exact N₀.mul_mem hmem (N₀.inv_mem hy), ?_⟩
   rw [commutatorElement_def, h.Ψ_mul hmem (N₀.inv_mem hy), h.Ψ_conj hgX hy, h.Ψ_inv hy]
   simp only [Subtype.coe_eta, MulEquiv.apply_symm_apply]
-  rw [upperElt_mulVec, eq_vec (Ψ θ₀ y)]
+  rw [NaturalModule.upperElt_mulVec, vec_eq (Ψ θ₀ y)]
   ext i
   fin_cases i <;> simp
 
@@ -561,7 +549,7 @@ theorem mul_self_eq_one (hK : 2 < Nat.card K) {n : G} (hn : n ∈ N) : n * n = 1
     rw [hc0, zero_smul] at this
     exact h.Ψ_eq_zero (h.mul_self_mem hn) this
   exfalso
-  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨μ, hμ0, hμ1⟩ := LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one hK
   set a : G := (φ.symm (upperElt K 1) : G) with ha
   set b : G := (φ.symm (upperElt K μ) : G) with hb
   have haX : a ∈ X := (φ.symm (upperElt K 1)).2
@@ -665,30 +653,12 @@ end Squaring
 
 end IsNaturalExtension
 
-theorem commutatorElement_mul_left_of_commute {a y b : G} (hyb : Commute y b) :
-    ⁅a * y, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_assoc a y b, hyb.eq]
-  group
-
-theorem commutatorElement_mul_right_of_commute {a b y : G} (hya : Commute y a) :
-    ⁅a, b * y⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_left_of_commute hya, commutatorElement_inv]
-
-theorem commutatorElement_mul_left_of_commute' {a a' b : G} (hc : Commute a ⁅a', b⁆) :
-    ⁅a * a', b⁆ = ⁅a', b⁆ * ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, hc.eq, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_commute' {a b b' : G} (hc : Commute b ⁅a, b'⁆) :
-    ⁅a, b * b'⁆ = ⁅a, b⁆ * ⁅a, b'⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, mul_assoc ⁅a, b⁆ b, hc.eq, ← mul_assoc,
-    mul_inv_cancel_right]
-
 theorem elementary_of_family [Finite K] [CharP K 2] (hK : 2 < Nat.card K) {X N₀ : Subgroup G}
     {φ : ↥X ≃* SL(2, K)} {θ₀ : (Fin 2 → K) → G} {ι : Type*} {N : ι → Subgroup G}
     {θ : ι → (Fin 2 → K) → G} (h : ∀ i, IsNaturalExtension φ (N i) N₀ θ₀ (θ i))
     (hcomm : ∀ i j, ∀ n ∈ N i, ∀ n' ∈ N j, ⁅n, n'⁆ ∈ N₀) :
     (∀ n ∈ ⨆ i, N i, ∀ n' ∈ ⨆ i, N i, Commute n n') ∧ ∀ n ∈ ⨆ i, N i, n * n = 1 := by
-  obtain ⟨t₀, ht₀, ht₁⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨t₀, ht₀, ht₁⟩ := LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one hK
   have hij : ∀ i j, ∀ n ∈ N i, ∀ n' ∈ N j, Commute n n' := by
     intro i j
     have hi := h i
@@ -704,15 +674,15 @@ theorem elementary_of_family [Finite K] [CharP K 2] (hK : 2 < Nat.card K) {X N�
       · intro v v' w
         obtain ⟨y, hy, he⟩ := hi.θ₁_add v v'
         simp only [hβ]
-        rw [he, commutatorElement_mul_left_of_commute (hcen j hy (hm' w)).symm,
-          commutatorElement_mul_left_of_commute'
+        rw [he, excTL_comm_mul_commute (hcen j hy (hm' w)).symm,
+          Quasithin.F112R.St84.commutatorElement_mul_left_eq
             (hcen i (hcomm i j _ (hm v') _ (hm' w)) (hm v)),
           hi.Ψ_mul (hcomm i j _ (hm v') _ (hm' w)) (hcomm i j _ (hm v) _ (hm' w)), add_comm]
       · intro v w w'
         obtain ⟨y, hy, he⟩ := hj.θ₁_add w w'
         simp only [hβ]
-        rw [he, commutatorElement_mul_right_of_commute (hcen i hy (hm v)).symm,
-          commutatorElement_mul_right_of_commute'
+        rw [he, Walter.commutatorElement_mul_right_of_commute (hcen i hy (hm v)).symm,
+          Quasithin.F112R.St84.commutatorElement_mul_right_eq
             (hcen j (hcomm i j _ (hm v) _ (hm' w')) (hm' w)),
           hi.Ψ_mul (hcomm i j _ (hm v) _ (hm' w)) (hcomm i j _ (hm v) _ (hm' w'))]
       · intro g v w
@@ -728,9 +698,9 @@ theorem elementary_of_family [Finite K] [CharP K 2] (hK : 2 < Nat.card K) {X N�
             (x : G) * θ j w * (x : G)⁻¹ * y'⁻¹ := by rw [he']; group
         have hxw : (x : G) * θ j w * (x : G)⁻¹ ∈ N j := hj.conj_mem _ x.2 _ (hm' w)
         have hxv : (x : G) * θ i v * (x : G)⁻¹ ∈ N i := hi.conj_mem _ x.2 _ (hm v)
-        rw [e1, e2, commutatorElement_mul_left_of_commute
+        rw [e1, e2, excTL_comm_mul_commute
             (hcen j (N₀.inv_mem hy) ((N j).mul_mem hxw ((N j).inv_mem (hj.le hy')))).symm,
-          commutatorElement_mul_right_of_commute (hcen i (N₀.inv_mem hy') hxv).symm]
+          Walter.commutatorElement_mul_right_of_commute (hcen i (N₀.inv_mem hy') hxv).symm]
         have e3 : ⁅(x : G) * θ i v * (x : G)⁻¹, (x : G) * θ j w * (x : G)⁻¹⁆ =
             (x : G) * ⁅θ i v, θ j w⁆ * (x : G)⁻¹ := by
           simp only [commutatorElement_def]

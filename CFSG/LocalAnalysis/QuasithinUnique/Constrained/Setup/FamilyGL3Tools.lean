@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,9 +44,6 @@ namespace CFSG.QuasithinUnique.Setup.Family
 section Fixed
 
 variable {G E : Type*} [Group G] [AddCommMonoid E] [Module (ZMod 2) E]
-
-theorem add_self_eq_zero_of_zmod_two (x : E) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem two_dvd_natCard_of_ne_bot [Finite E] (B : Submodule (ZMod 2) E) (hB : B ≠ ⊥) :
     2 ∣ Nat.card B := by

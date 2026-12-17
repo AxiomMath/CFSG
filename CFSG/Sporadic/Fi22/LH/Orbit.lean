@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Fi22.LH.Tables
 public import CFSG.Fischer.Uniq.LocalHyperoval
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -140,9 +141,6 @@ theorem lhRoot_one_notMem :
   rw [keyFind_congr _ hB, hkey] at h1
   omega
 
-theorem fin_two_cases (i : Fin 2) : i = 0 ∨ i = 1 := by
-  fin_cases i <;> simp
-
 theorem lhOrbit_disjoint
     (i j : Fin 2) (h : i ≠ j) : Disjoint (lhOrbit i) (lhOrbit j) := by
   have key : ∀ T, T ∈ lhOrbit 0 → T ∈ lhOrbit 1 → False := by
@@ -199,16 +197,13 @@ theorem lhOrbit_subset_of_invariant (𝒮 : Set (Set D))
     rw [← Set.image_comp, ← Equiv.Perm.coe_mul, ← map_mul, inv_mul_cancel_right]
   rwa [e] at this
 
-theorem lhU_ptD
-    (i : Fin 3510) : lhU (ptD i) = ptD (uOut i) := lhU_apply i
-
 theorem ptD_symm_lhU
     (x : D) : ptD.symm (lhU x) = uOut (ptD.symm x) := by
-  rw [← ptD.apply_symm_apply x, lhU_ptD, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+  rw [← ptD.apply_symm_apply x, CFSG.Sporadic.Fi22.lhU_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
 
 theorem lhU_lhU
     (x : D) : lhU (lhU x) = x := by
-  rw [← ptD.apply_symm_apply x, lhU_ptD, lhU_ptD, ← Equiv.Perm.mul_apply, uOut_mul_self,
+  rw [← ptD.apply_symm_apply x, CFSG.Sporadic.Fi22.lhU_apply, CFSG.Sporadic.Fi22.lhU_apply, ← Equiv.Perm.mul_apply, uOut_mul_self,
     Equiv.Perm.one_apply]
 
 theorem tauIdx_eq_self_iff (i j : Fin 3510) :
@@ -217,7 +212,7 @@ theorem tauIdx_eq_self_iff (i j : Fin 3510) :
 
 theorem lhU_commute (x y : D) :
     ((lhU x : D) : J) * lhU y = lhU y * lhU x ↔ (x : J) * y = y * x := by
-  rw [← ptD.apply_symm_apply x, ← ptD.apply_symm_apply y, lhU_ptD, lhU_ptD,
+  rw [← ptD.apply_symm_apply x, ← ptD.apply_symm_apply y, CFSG.Sporadic.Fi22.lhU_apply, CFSG.Sporadic.Fi22.lhU_apply,
     ← tauIdx_eq_self_iff, ← tauIdx_eq_self_iff, ← tauAut_apply uOut_mem_tauAut,
     uOut.injective.eq_iff]
 
@@ -227,7 +222,7 @@ theorem lhU_tv (x y : D) :
     intro i j
     rw [ptD_tauIdx]
     rfl
-  rw [← ptD.apply_symm_apply x, ← ptD.apply_symm_apply y, e, lhU_ptD, lhU_ptD, lhU_ptD, e,
+  rw [← ptD.apply_symm_apply x, ← ptD.apply_symm_apply y, e, CFSG.Sporadic.Fi22.lhU_apply, CFSG.Sporadic.Fi22.lhU_apply, CFSG.Sporadic.Fi22.lhU_apply, e,
     tauAut_apply uOut_mem_tauAut]
 
 theorem lhU_conjPerm
@@ -235,7 +230,7 @@ theorem lhU_conjPerm
     lhU (Pair.conjPerm pair_D g x) = Pair.conjPerm pair_D g' (lhU x) := by
   obtain ⟨g', hg'⟩ := conj_mem_range_idxPerm uOut_mem_tauAut g
   refine ⟨g', fun x => ?_⟩
-  rw [← ptD.apply_symm_apply x, conjPerm_ptD, lhU_ptD, lhU_ptD, conjPerm_ptD]
+  rw [← ptD.apply_symm_apply x, conjPerm_ptD, CFSG.Sporadic.Fi22.lhU_apply, CFSG.Sporadic.Fi22.lhU_apply, conjPerm_ptD]
   congr 1
   rw [← idxPerm_apply g', hg', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, uOut_inv,
     ← Equiv.Perm.mul_apply uOut uOut, uOut_mul_self, Equiv.Perm.one_apply, idxPerm_apply]
@@ -249,7 +244,7 @@ theorem lhU_image_dset
     ⇑lhU '' dset A = dset B := by
   unfold dset
   rw [Set.image_image, ← uOut_image_bset h, Set.image_image]
-  simp only [lhU_ptD]
+  simp only [CFSG.Sporadic.Fi22.lhU_apply]
 
 theorem lh_swap :
     swapOK (lhUTab orb) lhc.B[0]! lhc.B[1]! lhc.orb[0]! lhc.orb[1]! lhc.uIdx = true :=

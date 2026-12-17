@@ -319,3 +319,209 @@ theorem standard_automorphism_data [NeZero r] :
     fun σ => (map_inv _ σ).symm, spLinearAutGroup_le_spSemilinearAutGroup⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+
+end
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open Matrix
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem formJ_eq_neg_J : formJ r K = -Matrix.J (Fin r) K := by
+  ext i j
+  rcases i with i | i <;> rcases j with j | j <;> simp [formJ, Matrix.J]
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+variable {F : Type} [Field F] {r : ℕ}
+
+public lemma transpose_smul_one_mul_formJ (c : F) :
+    (c • 1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F)ᵀ * formJ r F * (c • 1) =
+      (c * c) • formJ r F := by
+  rw [Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.one_mul,
+    Matrix.mul_smul, Matrix.mul_one, smul_smul]
+
+end CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+
+namespace CFSG.Quasithin.H13.A5.SpBorel
+open CFSG.Open
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem _root_.CFSG.Quasithin.F7Two.sp4_fieldSp_torusHom (σ : K ≃+* K) (s : Fin 2 → Kˣ) :
+    fieldSp 2 K σ (SymplecticTorusWeyl.torusHom s) =
+      SymplecticTorusWeyl.torusHom (fun i => Units.map (σ : K →* K) (s i)) := by
+  apply SymplecticTorusWeyl.statedSp_ext
+  rw [coe_fieldSp, SymplecticTorusWeyl.coe_torusHom, SymplecticTorusWeyl.coe_torusHom]
+  ext r c
+  rcases r with r | r <;> rcases c with c | c <;>
+    by_cases hrc : r = c <;> simp [hrc]
+
+end CFSG.Quasithin.H13.A5.SpBorel
+
+namespace CFSG.StandardType.AutPSp
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open Matrix
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem formJ_det : (formJ n K).det ≠ 0 := by
+  have h : formJ n K * (-formJ n K) = 1 := by
+    ext i j
+    rcases i with i | i <;> rcases j with j | j <;>
+      simp [formJ, Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
+  have := congrArg Matrix.det h
+  rw [Matrix.det_mul, Matrix.det_one] at this
+  exact left_ne_zero_of_mul_eq_one this
+
+end CFSG.StandardType.AutPSp
+
+namespace CFSG.StandardType.AutPSp
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open Matrix
+variable {n : ℕ} {K : Type} [Field K]
+
+end CFSG.StandardType.AutPSp
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma transpose_formJ_mul_eq {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
+    (hA : aᵀ * formJ r K * a = d • formJ r K) (hd : a * a = d • 1) (hd0 : d ≠ 0) :
+    aᵀ * formJ r K = formJ r K * a := by
+  have h1 : a * (d⁻¹ • a) = 1 := by
+    rw [Matrix.mul_smul, hd, smul_smul, inv_mul_cancel₀ hd0, one_smul]
+  have h2 : aᵀ * formJ r K * (a * (d⁻¹ • a)) = d • (formJ r K * (d⁻¹ • a)) := by
+    rw [← Matrix.mul_assoc, hA, Matrix.smul_mul]
+  calc aᵀ * formJ r K = aᵀ * formJ r K * 1 := (Matrix.mul_one _).symm
+    _ = aᵀ * formJ r K * (a * (d⁻¹ • a)) := by rw [h1]
+    _ = d • (formJ r K * (d⁻¹ • a)) := h2
+    _ = d • (d⁻¹ • (formJ r K * a)) := by rw [Matrix.mul_smul]
+    _ = formJ r K * a := by rw [smul_smul, mul_inv_cancel₀ hd0, one_smul]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+variable {r : ℕ} {k : Type} [Field k]
+
+public lemma _root_.CFSG.HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self :
+    formJ r k * formJ r k = -(1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) := by
+  simp only [formJ]
+  rw [Matrix.fromBlocks_multiply]
+  ext i j
+  rcases i with i | i <;> rcases j with j | j <;>
+    simp [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.neg_apply, Matrix.one_apply]
+
+end CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose : (formJ r K)ᵀ = -formJ r K := by
+  simp [formJ, Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.ClassicalInvolution.Asc77.C5O.M
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open scoped Matrix
+variable {F : Type} [Field F]
+
+public theorem fieldSp_of_forall_eq {σ : F ≃+* F} (hσ : ∀ x, σ x = x) (g : StatedSp 2 F) :
+    fieldSp 2 F σ g = g := by
+  apply Subtype.ext
+  apply Units.ext
+  rw [coe_fieldSp]
+  ext i j
+  simp [Matrix.map_apply, hσ]
+
+end CFSG.ClassicalInvolution.Asc77.C5O.M
+
+namespace CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+variable {r : ℕ} {k : Type} [Field k]
+
+public lemma formJ_dot_swap (u v : Fin r ⊕ Fin r → k) :
+    u ⬝ᵥ (formJ r k *ᵥ v) = -(v ⬝ᵥ (formJ r k *ᵥ u)) := by
+  have h := Matrix.dotProduct_transpose_mulVec (formJ r k) u v
+  rw [HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose, Matrix.neg_mulVec, dotProduct_neg] at h
+  rw [← h, neg_neg]
+
+end CFSG.LocalAnalysis.WeakClosure81.PSpOuter
+
+namespace CFSG.HardMathSupport.Timmesfeld.DefChar
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spVecMul_formJ (w : Fin r ⊕ Fin r → K) : w ᵥ* formJ r K = -(formJ r K *ᵥ w) := by
+  rw [← mulVec_transpose, spFormJ_transpose, neg_mulVec]
+
+end CFSG.HardMathSupport.Timmesfeld.DefChar
+
+namespace CFSG.GH74.GLS.Stage2.Local.P34
+open Subgroup
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ComponentClassification.CatFactsSp4
+open SymplecticHigher
+open SymplecticFlag
+variable {F : Type} [Field F]
+
+public theorem coe_conjSp_fieldSp (A : gsp 2 F) (σ : F ≃+* F) (x : StatedSp 2 F) :
+    (((conjSp 2 F A (fieldSp 2 F σ x) : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
+        Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
+      ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
+        ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).map σ *
+        (((A : GL (Fin 2 ⊕ Fin 2) F)⁻¹ : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) := by
+  rw [coe_conjSp, Units.val_mul, Units.val_mul]
+  rfl
+
+end CFSG.GH74.GLS.Stage2.Local.P34
+
+namespace CFSG.ComponentClassification.CatFactsL4U4.IdxSp
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open SymplecticHigher
+open SymplecticFlag
+open Subgroup
+open CFSG.ComponentClassification.CatFactsSp4
+variable {K : Type} [Field K]
+
+public theorem conjAut_eq_one_of_scalar (B : gsp 2 K) {x : K}
+    (hB : ((B : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = x • 1) :
+    conjAut 2 K B = 1 := by
+  ext p
+  obtain ⟨g, rfl⟩ := proj_surjective p
+  rw [conjAut_proj, MulAut.one_apply]
+  congr 1
+  apply Subtype.ext
+  rw [coe_conjSp]
+  have h : (B : GL (Fin 2 ⊕ Fin 2) K) * (g : GL (Fin 2 ⊕ Fin 2) K) =
+      (g : GL (Fin 2 ⊕ Fin 2) K) * (B : GL (Fin 2 ⊕ Fin 2) K) := by
+    apply Units.ext
+    rw [Units.val_mul, Units.val_mul, hB, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
+      Matrix.mul_one]
+  rw [h, mul_inv_cancel_right]
+
+end CFSG.ComponentClassification.CatFactsL4U4.IdxSp

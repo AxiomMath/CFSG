@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LyCoreThree
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LyCoreFive
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,7 +19,7 @@ theorem card_centralizer_t {Y : Type} [Group Y] {t : Y}
     Nat.card ↥(centralizer ({t} : Set Y)) = 39916800 := by
   have h1 := Subgroup.card_ker_mul_card_range ρ
   rw [D.cover.ker_eq, D.cover.range_eq, Nat.card_zpowers, Subgroup.orderOf_mk, D.order_t,
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.LyMult.card_alternatingGroup_eleven] at h1
+    card_alternatingGroup_eleven] at h1
   omega
 
 @[expose] def LyThreeBOrder : Prop :=
@@ -133,7 +136,7 @@ theorem lyThreeBCore_of_order
     have hord2 : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two]; exact hw2) hw1
     have hconj : IsConj t w := D.one_class t w D.order_t hord2
     have hcw : Nat.card ↥(centralizer ({w} : Set Y)) = 39916800 := by
-      rw [← card_centralizer_eq_of_isConj hconj, hcardt]
+      rw [← natCard_centralizer_eq_of_isConj hconj, hcardt]
     have hRw : R ≤ centralizer ({w} : Set Y) := by
       intro r hr
       rw [mem_centralizer_singleton_iff]

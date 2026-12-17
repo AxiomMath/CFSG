@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.Harris.Holds
 import CFSG.Quasithin.Background.G9A8OrthModule
 import CFSG.Quasithin.Background.SzG11G94Final
 import CFSG.Quasithin.Background.G92Main
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -280,14 +281,6 @@ private theorem g9PermHom_injective : Function.Injective (g9PermHom (V := V)) :=
       (fun σ : Equiv.Perm {v : V // v ≠ 0} => ((σ ⟨v, hv⟩ : {v : V // v ≠ 0}) : V)) hg
     simpa [g9PermHom, g9Perm] using this
 
-omit [Module (ZMod 2) V] in
-private theorem g9_card_nonzero [Finite V] (h : Nat.card V = 4) :
-    Nat.card {v : V // v ≠ 0} = 3 := by
-  have h1 : Nat.card {v : V // v ≠ 0} = (({0} : Set V)ᶜ).ncard := by
-    rw [← Nat.card_coe_set_eq]
-    rfl
-  rw [h1, Set.ncard_compl, Set.ncard_singleton, h]
-
 private theorem g9_false_of_fixed {Γ : Subgroup (GLV V)}
     (hirr : CFSG.Quasithin.G11.IsIrr Γ ⊤) (hd : Module.finrank (ZMod 2) V = 2)
     {v : V} (hv0 : v ≠ 0) (hfix : ∀ g ∈ Γ, g v = v) : False := by
@@ -317,7 +310,7 @@ private theorem g9_small_two [Finite V] {Γ : Subgroup (GLV V)}
   have hV : Nat.card V = 4 := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, hd]
     norm_num
-  have hS : Nat.card {v : V // v ≠ 0} = 3 := g9_card_nonzero hV
+  have hS : Nat.card {v : V // v ≠ 0} = 3 := card_nonzero_of_card_four hV
   set φ : ↥Γ →* Equiv.Perm {v : V // v ≠ 0} := (g9PermHom (V := V)).comp Γ.subtype with hφdef
   have hφ : Function.Injective φ := g9PermHom_injective.comp Γ.subtype_injective
   have hperm : Nat.card (Equiv.Perm {v : V // v ≠ 0}) = 6 := by

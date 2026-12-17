@@ -54,7 +54,7 @@ theorem tupOK_spec : ∀ {Ts : List (List ℕ)} {ix : List ℕ}, tupOK Ts ix = t
   | _ :: _, [], h => absurd h (by simp [tupOK])
   | T :: Ts, j :: ix, h => by
     have h' : bAnd(Nat.blt j (lenS T), tupOK Ts ix) = true := h
-    rw [bAnd_iff, Nat.blt_eq, lenS_eq] at h'
+    rw [bAnd_iff, Nat.blt_eq, OrbRow.cent_lenS] at h'
     obtain ⟨hl, ha⟩ := tupOK_spec h'.2
     refine ⟨by simp [hl], fun t ht => ?_⟩
     rcases t with _ | t
@@ -79,7 +79,7 @@ theorem stkK_rep : ∀ {Ts : List (List ℕ)} {ix : List ℕ} (rec : ℕ → ℕ
   | _ :: _, [], _, h, _ => absurd h (by simp [tupOK])
   | T :: Ts, j :: ix, rec, h, hr => by
     have h' : bAnd(Nat.blt j (lenS T), tupOK Ts ix) = true := h
-    rw [bAnd_iff, Nat.blt_eq, lenS_eq] at h'
+    rw [bAnd_iff, Nat.blt_eq, OrbRow.cent_lenS] at h'
     have e : stkK (T :: Ts) (j :: ix) = getS T j :: stkK Ts ix := rfl
     rw [e, List.length_cons, tupL_succ, StkRep, List.forall₂_cons]
     refine ⟨?_, stkK_rep (fun t => rec (t + 1)) h'.2 (fun t ht j hj => hr (t + 1) (by simpa using ht) j hj)⟩
@@ -96,7 +96,7 @@ theorem tupK_rep (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
   | _ :: _, [], _, h, _ => absurd h (by simp [tupOK])
   | T :: Ts, j :: ix, rec, h, hr => by
     have h' : bAnd(Nat.blt j (lenS T), tupOK Ts ix) = true := h
-    rw [bAnd_iff, Nat.blt_eq, lenS_eq] at h'
+    rw [bAnd_iff, Nat.blt_eq, OrbRow.cent_lenS] at h'
     have e : tupK n w (mask w) (pidn n w) (T :: Ts) (j :: ix) =
         pcomp n w (mask w) (getS T j) (tupK n w (mask w) (pidn n w) Ts ix) := rfl
     rw [e, List.length_cons, tupL_succ, List.prod_cons]
@@ -104,17 +104,6 @@ theorem tupK_rep (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
       (fun t ht j hj => hr (t + 1) (by simpa using ht) j hj))
     rw [getS_eq]
     exact hr 0 (by simp) j h'.1
-
-theorem pg_high {T y : ℕ} (hTs : T >>> (n * w) = 0) (hy : n ≤ y) : pg w (mask w) T y = 0 := by
-  have h1 : T >>> (w * y) = 0 := by
-    have e : w * y = n * w + (w * y - n * w) := by
-      have := Nat.mul_le_mul_left w hy
-      rw [Nat.mul_comm n w]
-      omega
-    rw [e, Nat.shiftRight_add, hTs, Nat.zero_shiftRight]
-  change Nat.land (T >>> (w * y)) (mask w) = 0
-  rw [h1]
-  exact Nat.zero_and _
 
 theorem invK_rep {T TI : ℕ} {g : Equiv.Perm (Fin n)} (hn : n < 16777216) (hw : n + 1 < 2 ^ w)
     (h : invK n w (mask w) (pidn n w) T TI = true) (hT : PRep n w T g)
@@ -134,7 +123,7 @@ theorem invK_rep {T TI : ℕ} {g : Equiv.Perm (Fin n)} (hn : n < 16777216) (hw :
       exact this
     exact (congrArg Fin.val e3).symm
   · exfalso
-    rw [pg_high hTs (Nat.not_lt.mp hy)] at e1
+    rw [SporSch.pg_hi hTs (Nat.not_lt.mp hy)] at e1
     have hx0 : (x : ℕ) = 0 := e1.symm
     have : pg w (mask w) TI x < n := by
       rw [show (x : ℕ) = 0 from hx0]

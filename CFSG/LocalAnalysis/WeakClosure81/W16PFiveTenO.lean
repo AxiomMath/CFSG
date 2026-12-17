@@ -70,7 +70,7 @@ theorem IsMinFam16.inCalO_conj_of_not_le (h1 : W16One G) (h5 : W16Five G) (hS : 
   have hvi : conjSubgroup V₀ x ≠ ⊥ → conjSubgroup V₀ k ⊓ conjSubgroup M x ≠ ⊥ := by
     intro _
     have hV0k_ne : conjSubgroup V₀ k ≠ ⊥ :=
-      fun hk0 => h.hyp.ne_bot (conjSubgroup_eq_bot_iff.mp hk0)
+      fun hk0 => h.hyp.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp hk0)
     rwa [inf_eq_left.mpr hV0k_le_Mx]
   unfold InCalO OFirst ODual
   simp only [conjSubgroup_conjSubgroup, mul_inv_cancel_left]

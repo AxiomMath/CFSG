@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.FFModules.TransvectionConj
 public import CFSG.LieType.Steinberg.RankTwo.Statement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -26,13 +27,6 @@ theorem liftIn_spec {ρ : E →* H} {A : Subgroup E} {g : H} (hg : g ∈ A.map �
   unfold liftIn
   rw [dite_eq_left h]
   exact h.choose_spec
-
-theorem eq_of_map_eq_of_inf_ker {ρ : E →* H} {A : Subgroup E} (hA : A ⊓ ρ.ker = ⊥) {a b : E}
-    (ha : a ∈ A) (hb : b ∈ A) (h : ρ a = ρ b) : a = b := by
-  have hab : a * b⁻¹ ∈ A ⊓ ρ.ker := Subgroup.mem_inf.2
-    ⟨A.mul_mem ha (A.inv_mem hb), by rw [MonoidHom.mem_ker, map_mul, map_inv, h, mul_inv_cancel]⟩
-  rw [hA, Subgroup.mem_bot, mul_inv_eq_one] at hab
-  exact hab
 
 end Lift
 
@@ -65,10 +59,10 @@ theorem pairOf_add_fst_of_chain_left {α β : Fin 2 → ℤ}
   obtain ⟨-, hβ'⟩ := SL.pairOf_spec hβ
   have hil : (SL.pairOf 2 α).1 ≠ (SL.pairOf 2 β).2 := fun e => hαβ (by
     apply toStd_injective 2
-    rw [SL.toStd_add, hα', hβ', e, h, toStd_zero]
+    rw [LieType.Universal.SpecialLinear.toStd_add, hα', hβ', e, h, toStd_zero]
     abel)
   have hsum : toStd 2 (α + β) = Pi.single (SL.pairOf 2 α).1 1 - Pi.single (SL.pairOf 2 β).2 1 := by
-    rw [SL.toStd_add, hα', hβ', h]
+    rw [LieType.Universal.SpecialLinear.toStd_add, hα', hβ', h]
     abel
   rw [SL.pairOf_eq hil hsum]
 
@@ -105,7 +99,7 @@ theorem exists_section_of_rowLifts {E : Type} [Group E] (ρ : E →* SL(3, K))
   have hy : ∀ γ c, y γ c ∈ 𝒜 (SL.pairOf 2 γ).1 ∧ ρ (y γ c) = SL.x 2 K γ c := fun γ c =>
     liftIn_spec (hsurj _ (sl_x_mem_transvectionGroup γ c))
   have hA : ∀ γ ∈ (SL.Φ (m := 2) (F := K)).roots, ∀ c d, y γ (c + d) = y γ c * y γ d :=
-    fun γ _ c d => eq_of_map_eq_of_inf_ker (hinj _) (hy γ (c + d)).1
+    fun γ _ c d => eq_of_inf_ker (hinj _) (hy γ (c + d)).1
       ((𝒜 _).mul_mem (hy γ c).1 (hy γ d).1)
       (by rw [(hy γ (c + d)).2, map_mul, (hy γ c).2, (hy γ d).2, sl_x_add])
   have hBf : CommutatorFormula y O (SL.commC (m := 2)) := by
@@ -117,7 +111,7 @@ theorem exists_section_of_rowLifts {E : Type} [Group E] (ρ : E →* SL(3, K))
       rintro ⟨e1, e2⟩
       apply hαβ
       apply toStd_injective 2
-      rw [SL.toStd_add, hαs, hβs, e1, e2, toStd_zero]
+      rw [LieType.Universal.SpecialLinear.toStd_add, hαs, hβs, e1, e2, toStd_zero]
       abel
     have hfac : ∀ p ∈ O.list α β, p = (1, 1) ∧ SL.Chain α β := fun p hp =>
       (SL.mem_expPairs_iff hα hβ hαβ p).1 ((O.mem_iff α hα β hβ hαβ p).1 hp)
@@ -178,7 +172,7 @@ theorem exists_section_of_rowLifts {E : Type} [Group E] (ρ : E →* SL(3, K))
             have hrow := pairOf_add_fst_of_chain_left hα hβ hαβ hjk
             have := (hy (α + β) ((SL.commC α β (1, 1) : K) * c ^ 1 * d ^ 1)).1
             rwa [hrow] at this
-    refine eq_of_map_eq_of_inf_ker (hinj r) hL hR ?_
+    refine eq_of_inf_ker (hinj r) hL hR ?_
     rw [map_commutatorElement, hyα.2, hyβ.2, SL.commutatorFormula O α hα β hβ hαβ c d,
       map_list_prod, List.map_map]
     congr 1

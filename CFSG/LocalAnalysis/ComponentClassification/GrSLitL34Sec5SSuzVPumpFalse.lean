@@ -14,11 +14,7 @@ public import CFSG.Holt.General.DLineTools
 public import CFSG.Open.FusionDefs
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
@@ -26,7 +22,6 @@ public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.LieType.Ree.SmallReeInvolutionComponents
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
@@ -87,19 +82,15 @@ public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -114,14 +105,19 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Th.Max3.CentA
-public import CFSG.Sporadic.ThSchreier.NodeSchreierCase
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -170,7 +166,7 @@ theorem suzTypeSylowBound_holds :
   have h448fac : (448345497600 : ℕ).factorization 2 = 13 := by
     rw [show (448345497600 : ℕ) = 2 ^ 13 * 54729675 by norm_num,
       Nat.factorization_mul (by positivity) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 54729675), add_zero]
   have hYfac_le : (Nat.card Y).factorization 2 ≤ 14 := by
@@ -180,7 +176,7 @@ theorem suzTypeSylowBound_holds :
     · rw [hYcard, hZ2]
       rw [show (448345497600 * 2 : ℕ) = 2 ^ 14 * 54729675 by norm_num,
         Nat.factorization_mul (by positivity) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 54729675), add_zero]
   have hOodd : Odd (Nat.card O) :=
@@ -193,7 +189,7 @@ theorem suzTypeSylowBound_holds :
     have hfac : (Nat.card Q).factorization 2 =
         (Nat.card Y).factorization 2 + (Nat.card O).factorization 2 := by
       rw [hQcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply]
+        add_apply]
     rw [hfac, hOfac, add_zero]
     exact hYfac_le
   rw [Sylow.card_eq_multiplicity R]
@@ -304,11 +300,11 @@ theorem false_of_suz_pump
           (Nat.card ↥(L ⊔ Lt)).factorization 2 +
             (Nat.card ↥(L ⊓ Lt)).factorization 2 :=
         by
-          rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+          rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
       have h3 : (Nat.card ↥L * Nat.card ↥Lt).factorization 2 =
           (Nat.card ↥L).factorization 2 + (Nat.card ↥Lt).factorization 2 :=
         by
-          rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+          rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
       exact h2.symm.trans (h1.trans h3)
     have hLt_fac : (Nat.card ↥Lt).factorization 2 = (Nat.card ↥L).factorization 2 := by
       rw [hLtcard]

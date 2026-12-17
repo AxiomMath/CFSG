@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpRel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
 open scoped commutatorElement
 
 variable {r : ℕ} {K : Type} [Field K] {I : Set ℕ}
-
-theorem gl_one_mul_comm (A B : GL (Fin 1) K) : A * B = B * A := by
-  apply Units.ext
-  ext i j
-  rw [Units.val_mul, Units.val_mul, Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_one,
-    Fin.sum_univ_one, mul_comm]
-  rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
 
 theorem gl_mul_comm_of_eq_one {n : ℕ} (hn : n = 1) (A B : GL (Fin n) K) : A * B = B * A := by
   subst hn

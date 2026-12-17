@@ -2,7 +2,6 @@ module
 
 public import CFSG.LieType.Universal.Spin.Datum
 public import CFSG.LieType.CurtisTits.Reduction
-public import CFSG.LieType.Universal.Spin.Roots
 
 public section
 
@@ -77,10 +76,6 @@ theorem single_add_single_apply_mem {i j : Fin n} (hij : i ≠ j) (s t : Bool) (
   · cases s <;> simp
   · cases t <;> simp
   · simp
-
-theorem single_add_single_apply_left {i j : Fin n} (hij : i ≠ j) (a b : ℤ) :
-    (Pi.single i a + Pi.single j b : Fin n → ℤ) i = a := by
-  rw [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij, add_zero]
 
 theorem stdReflD_add (k : Fin n) (e e' : Fin n → ℤ) :
     stdReflD n k (e + e') = stdReflD n k e + stdReflD n k e' := by

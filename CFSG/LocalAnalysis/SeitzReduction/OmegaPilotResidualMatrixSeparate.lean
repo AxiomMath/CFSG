@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualMatrixRecentre
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterOmega
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 
 public section
 
@@ -115,10 +118,6 @@ theorem fieldCore_simple_card_plus (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n)
   exact ⟨(card_descentField hf hK hσσ hσ1).1, @MulEquiv.isSimpleGroup _ _ _ _ hsimple F,
     perfectCore_perfect _, τ, hτ, (Nat.card_congr F.toEquiv).trans hcard⟩
 
-theorem autFixSubgroup_eq_fixedSubgroup' {P : Type*} [Group P] (β : MulAut P) :
-    autFixSubgroup β = CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup β :=
-  Subgroup.ext fun _ => Iff.rfl
-
 theorem commutator_perfectCore_subgroupOf {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
     ⁅(perfectCore H).subgroupOf H, (perfectCore H).subgroupOf H⁆ =
       (perfectCore H).subgroupOf H := by
@@ -158,9 +157,9 @@ theorem symmetryCore_spec (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n)
     (k := K) (by omega) (by omega)
   have e : ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) ≃*
       StatedProj (StatedSp (n - 1) K) :=
-    (MulEquiv.subgroupCongr (autFixSubgroup_eq_fixedSubgroup' _)).trans (ε.trans
+    (MulEquiv.subgroupCongr (LinearPilot.autFixSubgroup_eq_fixedSubgroup _)).trans (ε.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot
+        (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot
           (n - 1))).trans QuotientGroup.quotientBot).symm)
   have hFperf : Group.IsPerfect ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -188,7 +187,7 @@ theorem not_isSimpleGroup_core_of_two_le_rank (hn : 5 ≤ n)
       hreg.1 hreg.2 hE
   have hchar' := CFSG.LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv
     (CFSG.ComponentClassification.CatLeafProof.fixedInnerEquiv hcj _).symm hchar
-  rw [← autFixSubgroup_eq_fixedSubgroup'] at hchar'
+  rw [← LinearPilot.autFixSubgroup_eq_fixedSubgroup] at hchar'
   have hN : ((perfectCore (autFixSubgroup (isometryConjugationHom _ s))).subgroupOf
       (autFixSubgroup (isometryConjugationHom _ s))).Normal :=
     CFSG.Quasithin.perfectCore_normal _
@@ -251,10 +250,10 @@ theorem fieldCoresSeparated_plus (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n) :
       · exact (F4Pilot.profile_idx2D (by omega) hk2).two
     have hP : Odd (∏ j ∈ Finset.Icc 1 (n - 1), (Nat.card K ^ (2 * j) - 1)) := by
       rw [hK]
-      exact CFSG.Timmesfeld.Orders.odd_prod fun j hj =>
+      exact odd_prod fun j hj =>
         CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by simp at hj; omega)
     have hpow : Nat.card K ^ ((n - 1) ^ 2) = 2 ^ (f * (n - 1) ^ 2) := by rw [hK, ← pow_mul]
-    have key := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr_odd hP (by
+    have key := eq_of_pow_mul_odd hr_odd hP (by
       rw [← hr_eq, ← hcard, hψcard, ← hpow]
       exact hcardβ)
     obtain ⟨g, hg⟩ := hfeven

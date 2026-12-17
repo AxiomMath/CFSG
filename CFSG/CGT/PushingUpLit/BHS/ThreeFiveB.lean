@@ -66,7 +66,7 @@ theorem wMod_le_sup [Finite V] {x : Γ} (hx : x ∉ M) :
     have hρa : ρ a ∈ A.map ρ := Subgroup.mem_map_of_mem ρ ha
     have hc : ρ a u₂ * u₂⁻¹ ∈ W ⊓ fixV (A.map ρ) :=
       ⟨Subgroup.mul_mem _ (wMod_inv ρ T a hu₂.1) (Subgroup.inv_mem _ hu₂.1),
-        hAq (G6.mem_commV_of_mem hρa u₂)⟩
+        hAq (AGLEmbeddingD2.GN.mem_commV_gen' hρa u₂)⟩
     rw [map_mul, mem_fixV.1 hu₁.2 _ hρa]
     have : u₁ * ρ a u₂ = (u₁ * (ρ a u₂ * u₂⁻¹)) * u₂ := by
       rw [mul_assoc, inv_mul_cancel_right]
@@ -78,7 +78,7 @@ theorem wMod_le_sup [Finite V] {x : Γ} (hx : x ∉ M) :
     have hρb : ρ b ∈ B.map ρ := Subgroup.mem_map_of_mem ρ hb
     have hc : ρ b u₁ * u₁⁻¹ ∈ W ⊓ fixV (B.map ρ) :=
       ⟨Subgroup.mul_mem _ (wMod_inv ρ T b hu₁.1) (Subgroup.inv_mem _ hu₁.1),
-        hBq (G6.mem_commV_of_mem hρb u₁)⟩
+        hBq (AGLEmbeddingD2.GN.mem_commV_gen' hρb u₁)⟩
     rw [map_mul, mem_fixV.1 hu₂.2 _ hρb]
     have : ρ b u₁ * u₂ = u₁ * ((ρ b u₁ * u₁⁻¹) * u₂) := by comm_group
     rw [this]
@@ -103,7 +103,7 @@ theorem wMod_le_sup [Finite V] {x : Γ} (hx : x ∉ M) :
 
 theorem fixV_inf_fixV {x : Γ} (hx : x ∉ M) :
     fixV (A.map ρ) ⊓ fixV ((A.map (MulAut.conj x).toMonoidHom).map ρ) = fixV ρ.range := by
-  rw [← fixV_sup, ← Subgroup.map_sup, h.gen x hx, ← MonoidHom.range_eq_map]
+  rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf, ← Subgroup.map_sup, h.gen x hx, ← MonoidHom.range_eq_map]
 
 end ThreeFiveHyp
 

@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.AxisPlane.Pop
 public import CFSG.Certificates.Kernel.AxisPlane.Orbit
 public import Certificates.Data.Kernel.AxisPlane.Chk
 public import Mathlib.Data.Set.Card
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -68,10 +69,6 @@ theorem imgEqK_spec {ops : List Nat} {P R : Nat} (h : imgEqK ops P R = true) {q 
   simp only [dat_land, dat_xor, dat_allK, dat_zero, decide_eq_true hq, Bool.and_true] at this
   revert this
   cases dat (applyK ops P) q <;> cases dat R q <;> simp
-
-theorem mem_getD {α : Type} {l : List α} {a : α} (d : α) (h : a ∈ l) : ∃ i < l.length, l.getD i d = a := by
-  obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.1 h
-  exact ⟨i, hi, by simp [List.getD_eq_getElem?_getD, hi, e]⟩
 
 theorem seedsGo_spec (Ls Qs : List Nat) : ∀ (lams : List Nat) (r₀ : Nat), seedsGo Ls Qs lams r₀ = true →
     ∀ r < lams.length, lams.getD r 0 < 16777216 ∧ codeAt Ls (lams.getD r 0) = r₀ + r + 1 ∧
@@ -152,7 +149,7 @@ theorem PlanesOK.pred (H : PlanesOK rows opss rls Ls Qs Rss lams sizes) {y : Nat
     push Not at hc
     have h0 : codeAt Qt y = 0 := (codeAt_eq_zero Qt y).2 (fun P hP => by simpa using hc P hP)
     rw [hQ, codeAt_cons, h0] at h2
-    have := toNat_le_one (dat Q0 y)
+    have := Bool.toNat_le (dat Q0 y)
     omega
   have e : genK Qs Rss = subK (anyK Qt) (predK Qs Rss) := by rw [hQ]; rfl
   rw [e] at hg

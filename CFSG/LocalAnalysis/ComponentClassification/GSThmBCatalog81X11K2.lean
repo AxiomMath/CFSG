@@ -25,6 +25,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Statement
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5L34
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11B
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitPropC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,17 +48,10 @@ namespace Data
 
 variable {d : Data H₁}
 
-theorem _root_.CFSG.ComponentClassification.GSThmB.X11.pPrimeCore_eq_bot_of_normal
-    (hO : pPrimeCore 2 H = ⊥) (N : Subgroup H) [N.Normal] : pPrimeCore 2 ↥N = ⊥ := by
-  have h1 := UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal
-    (Normal.isSubnormal (inferInstance : N.Normal))
-  rw [hO, inf_bot_eq] at h1
-  exact (map_eq_bot_iff_of_injective _ N.subtype_injective).mp h1
-
 theorem isQuasisimple_J_of_localB (hLB : Assembly.ComponentType.LocalBProperty H) :
     IsQuasisimple ↥h.J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN := UnbalancedCorr.normalizer_zpowers_eq_centralizer h.orderOf_a
+  have hN := normalizer_zpowers_eq h.orderOf_a
   have key : ∀ M : Subgroup H, M = centralizer ({h.a} : Set H) → h.J ≤ M ∧
       IsPComponent 2 (h.J.subgroupOf M) := by
     rintro M rfl
@@ -115,7 +112,7 @@ theorem pRank_centralizer_J_N :
         obtain ⟨i, hi⟩ := mem_zpowers_iff.mp x.2
         obtain ⟨j, hj⟩ := mem_zpowers_iff.mp y.2
         rw [coe_mul, coe_mul, ← hi, ← hj, ← zpow_add, ← zpow_add, add_comm])⟩⟩
-    · rcases mem_zpowers_two (orderOf_a_N I hst hNc) hx with rfl | rfl
+    · rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_a_N I hst hNc) hx with rfl | rfl
       · exact one_pow 2
       · rw [pow_two]
         exact ha'2
@@ -146,7 +143,7 @@ theorem isStandardSubgroup_J_N (hLB : Assembly.ComponentType.LocalBProperty H) :
   rcases LocalAnalysis.ComponentInitial.rank_one_centralizer_standard_or_quaternion
       (orderOf_a_N I hst hNc) (isComponentOf_J_N I hst hNc hLB)
       (pRank_centralizer_J_N I hst hNc hNa) with hstd | ⟨z, hz2, hzJ, hzC, -⟩
-  · exact UnbalancedCorr.isStandardSubgroup_of_assembly_isStandardSubgroup hstd
+  · exact Assembly.ComponentType.IsStandardSubgroup.isStandardSubgroup hstd
   · exfalso
     set zJ : ↥h.J := ⟨z, mem_subgroupOf.mp hzJ⟩ with hzJ'
     have hcen : (zJ : ↥h.J ⧸ pPrimeCore 2 ↥h.J) ∈ center (↥h.J ⧸ pPrimeCore 2 ↥h.J) := by
@@ -190,16 +187,16 @@ theorem gsRestricted_components (hRS : RestrictedStandardInput)
   have e : ↥(h.J.subgroupOf N) ≃* ↥h.J := subgroupOfEquivOfLe hJN
   have hJ' : Blueprint.LieModel (↥(h.J.subgroupOf N) ⧸ pPrimeCore 2 ↥(h.J.subgroupOf N))
       .PSL 2 3 2 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e).symm hJ
-  have hres := hRS ↥N (hKG.subgroup N) (X11.pPrimeCore_eq_bot_of_normal h.oddCore_eq_bot N)
+  have hres := hRS ↥N (hKG.subgroup N) (GH74.GLS.Stage2.Signalizer.Odd87.L29GW.pPrimeCore_normal_eq_bot h.oddCore_eq_bot N)
     (h.J.subgroupOf N) (isStandardSubgroup_J_N I hst hNc hNa hLB) (not_normal_J_N hNc hLB)
     (Or.inl ⟨3, 2, Nat.prime_three, by norm_num, by norm_num, by norm_num, hJ'⟩)
   intro M hM
   have hMN : M ≤ N := by
     have hperf : ⁅M, M⁆ = M := Subgroup.isPerfect_iff.mp hM.1.1
     rw [← hperf]
-    exact (commutator_mono le_top le_top).trans (X11.commutator_le_of_isCyclic hNc)
+    exact (commutator_mono le_top le_top).trans (commutator_le_of_isCyclic hNc)
   have eM : ↥(M.subgroupOf N) ≃* ↥M := subgroupOfEquivOfLe hMN
   have hM' : IsComponent (M.subgroupOf N) :=
     ⟨(LocalAnalysis.ComponentInitial.isQuasisimple_congr eM).mpr hM.1, hM.2.subgroupOf⟩

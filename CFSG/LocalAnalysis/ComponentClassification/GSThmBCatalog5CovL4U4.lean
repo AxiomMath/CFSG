@@ -46,16 +46,16 @@ theorem table54_of_l4u4 (hL4 : CF23L4U4O8Comp) (hZJ : center (OddBar h.J) = ⊥)
   have hNL : Blueprint.LieModel (LK h) .PSL 4 p f ∨ Blueprint.LieModel (LK h) .PSU 4 p f ∨
       ∃ e : ℕ, f = 2 * e ∧ Blueprint.LieModel (LK h) .POmegaMinus 4 p e := by
     rcases hN with hm | hm | ⟨e, he, hm⟩
-    · exact Or.inl (OddQuot.lieModel_of_equiv eZ.symm hm)
-    · exact Or.inr (Or.inl (OddQuot.lieModel_of_equiv eZ.symm hm))
-    · exact Or.inr (Or.inr ⟨e, he, OddQuot.lieModel_of_equiv eZ.symm hm⟩)
+    · exact Or.inl (Blueprint.LieModel.of_mulEquiv eZ.symm hm)
+    · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv eZ.symm hm))
+    · exact Or.inr (Or.inr ⟨e, he, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩)
   have hJt : Nonempty (↥(Jhat hKa) ⧸ center ↥(Jhat hKa) ≃* alternatingGroup (Fin 7)) ∨
       ∃ s t : ℕ, s.Prime ∧ s ≠ 2 ∧ 1 ≤ t ∧ 5 ≤ s ^ t ∧
         Blueprint.LieModel (↥(Jhat hKa) ⧸ center ↥(Jhat hKa)) .PSL 2 s t := by
     rcases hJ with ⟨⟨e7⟩⟩ | ⟨s, t, hs, hs2, ht, hst, hm⟩
     · exact Or.inl ⟨eJ.trans e7⟩
-    · exact Or.inr ⟨s, t, hs, hs2, ht, hst, OddQuot.lieModel_of_equiv eJ.symm hm⟩
-  have hmJ := OddQuot.lieModel_of_equiv eJ
+    · exact Or.inr ⟨s, t, hs, hs2, ht, hst, Blueprint.LieModel.of_mulEquiv eJ.symm hm⟩
+  have hmJ := Blueprint.LieModel.of_mulEquiv eJ
     (hL4 (LK h) p f hp hp2 hf hNL (GAut hKa) (inn_le_GAut hKa) (phi hKa (abar h)) (Jhat hKa)
       (orderOf_phi_abar' hKa) (Jhat_le_NL hKa) (Jhat_component hKa).1 (Jhat_component hKa).2
       (Jhat_standard hKa) (odd_card_center_Jhat hKa hZJ) hJt)

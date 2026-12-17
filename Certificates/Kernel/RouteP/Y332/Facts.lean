@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.RouteP.Obj.Glue
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -49,11 +50,11 @@ theorem wordG_y332Word {π : ℕ → Perm Pt} (hπ : ∀ j < 71, π j = gY (yReg
   intro p hp
   obtain ⟨h1, h2⟩ := h p hp
   by_cases hs : p.2 < 0
-  · rw [ite_eq_left hs, wordG_replicate, letterPerm_neg π h1, hπ _ h1, h2]
+  · rw [ite_eq_left hs, CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WordG.wordG_replicate, letterPerm_neg π h1, hπ _ h1, h2]
     have hp2 : p.2 = -(p.2.natAbs : ℤ) := by omega
     conv_rhs => rw [hp2]
     rw [zpow_neg, zpow_natCast, inv_pow]
-  · rw [ite_eq_right hs, wordG_replicate, letterPerm_pos π h1, hπ _ h1, h2]
+  · rw [ite_eq_right hs, CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WordG.wordG_replicate, letterPerm_pos π h1, hπ _ h1, h2]
     have hp2 : p.2 = (p.2.natAbs : ℤ) := by omega
     conv_rhs => rw [hp2]
     rw [zpow_natCast]
@@ -84,7 +85,7 @@ theorem yWs_facts : yWs.length = 47 ∧ ∀ w ∈ yWs, ∀ c ∈ w, c < 9 := by
 
 theorem y332Gens_get {R : Array Table} {j : Nat} (hj : j < 71) : (y332Gens R)[j]! = R[yReg j]! := by
   unfold y332Gens
-  rw [getElem!_map_range _ hj, y332Reg_eq]
+  rw [CFSG.getElem!_map_range _ hj, y332Reg_eq]
 
 theorem y332Letters_get {gs : Array Table} {l : Nat} (hl : l < 142) :
     (y332Letters gs)[l]! = if l % 2 = 0 then gs[l / 2]! else invT degree gs[l / 2]! := by
@@ -112,7 +113,7 @@ theorem y332NineOK_of {R : Array Table} (hR : ∀ r < 112, Rep 920808 R[r]! (gY 
   unfold y332NineOK
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨h9, ?_⟩, ?_⟩
-  · rw [allIn_eq_true]
+  · rw [CFSG.KS.PK.mth_allIn_iff]
     intro j _ hj
     simp only [Bool.and_eq_true, beq_iff_eq]
     have hr := yReg_lt (j := j) (by omega)
@@ -232,19 +233,19 @@ theorem y332OKAt_of (hm : Rep 920808 (mTabs ())[0]! (gY 0) ∧ Rep 920808 (mTabs
     refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
     · simp [letters, y332Letters]
       rfl
-    · rw [allIn_eq_true]
+    · rw [CFSG.KS.PK.mth_allIn_iff]
       intro j _ hj
       rw [y332Letters_get (by omega), y332Letters_get (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
         show (2 * j + 1) / 2 = j by omega, show 2 * j / 2 = j by omega]
       exact invOK_invT_of_rep hn32 (hG j hj)
     · simp [levelTrees, hbsz]
-    · rw [allIn_eq_true]
+    · rw [CFSG.KS.PK.mth_allIn_iff]
       intro i _ hi
       exact treeOK_levelTrees hn32 (by rw [hbsz]; exact hi) (lv_facts i hi).2.2.2.2
         (fun l hl x hx => hF l (hlv i hi l hl) x hx) (fun l hl => by have := hlv i hi l hl; omega)
-    · rw [allIn_eq_true]
+    · rw [CFSG.KS.PK.mth_allIn_iff]
       intro i hi1 hi
-      rw [allIn_eq_true]
+      rw [CFSG.KS.PK.mth_allIn_iff]
       intro j hj1 hj2
       have hjs : j < 71 := by
         have : y332Starts[i + 1]! ≤ 71 := by interval_cases i <;> decide
@@ -259,7 +260,7 @@ theorem y332OKAt_of (hm : Rep 920808 (mTabs ())[0]! (gY 0) ∧ Rep 920808 (mTabs
       rw [hb] at h
       have hx := (lv_facts (i - 1) (by omega)).2.2.2.2
       exact ap_of_ptOK (hR _ (yReg_lt hjs)) (lokY_reg (yReg_lt hjs)) hx hx h
-    · rw [allIn_eq_true]
+    · rw [CFSG.KS.PK.mth_allIn_iff]
       intro i _ hi
       obtain ⟨hl142, hyl, hbase, hsize, hblt⟩ := lv_facts i hi
       rw [beq_iff_eq, levelTrees_get (by rw [hbsz]; exact hi), hsize, hbase]
@@ -301,9 +302,9 @@ theorem y332OKAt_of (hm : Rep 920808 (mTabs ())[0]! (gY 0) ∧ Rep 920808 (mTabs
   have hnest : y332NestOK gens (y332Lines ()) = true := by
     unfold y332NestOK
     simp only
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro i hi1 hi
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro j hj1 hj2
     have hjs : j < 71 := by
       have : y332Starts[i + 1]! ≤ 71 := by interval_cases i <;> decide

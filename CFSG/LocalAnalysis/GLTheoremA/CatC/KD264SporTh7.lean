@@ -4,10 +4,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SevenSq
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporAll
 public import CFSG.Sporadic.Bridge.ThSurj
 public import CFSG.Milestones.FAM_Th_simplicity
-public import Certificates.Certificate10143
 public import CFSG.LocalAnalysis.GLTheoremA.S8.HNAlt12
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Assembly
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264RowData
+import Certificates.Kernel.ThCent.Perf7Glue
+public import Certificates.Data.ThSevenPerfect
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -39,7 +41,7 @@ theorem perf_parts :
       rowsDiffer (wordRowsL regs7 sWords[0]!) idRows = true ∧
       ∀ i < 6, (sIdx[i]!).1 < 6 ∧ (sIdx[i]!).2 < 6 ∧
         perfAt regs7 (mulRows regs7[24]! (powRowsN regs7[25]! 6)) i = true := by
-  have h := Certificates.certificate10143
+  have h := CertificateChecks.KernelThList.thPerfOK_K
   unfold thPerfOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -89,16 +91,6 @@ theorem lt_of_okReg {w : List ℕ} (hw : w.all okReg = true) : ∀ r ∈ w, rows
   apply rowsMatrix_reg
   rcases h with ((rfl | rfl) | rfl) | rfl <;> norm_num
 
-theorem invW_okReg {w : List ℕ} (hw : w.all okReg = true) : (invW w).all okReg = true := by
-  rw [List.all_eq_true] at hw ⊢
-  intro r hr
-  simp only [invW, List.mem_reverse, List.mem_map] at hr
-  obtain ⟨r0, hr0, rfl⟩ := hr
-  have h := hw r0 hr0
-  unfold okReg at h ⊢
-  simp only [Bool.or_eq_true, beq_iff_eq] at h ⊢
-  rcases h with ((rfl | rfl) | rfl) | rfl <;> simp [invReg]
-
 noncomputable def s (i : ℕ) : J := (sWords[i]!.map R7).prod
 
 theorem s_facts (i : ℕ) (hi : i < 6) :
@@ -124,8 +116,8 @@ theorem s_facts (i : ℕ) (hi : i < 6) :
       rcases hr with ((h1 | h1) | h1) | h1
       · exact lt_of_okReg hwj r h1
       · exact lt_of_okReg hwk r h1
-      · exact lt_of_okReg (invW_okReg hwj) r h1
-      · exact lt_of_okReg (invW_okReg hwk) r h1
+      · exact lt_of_okReg (CertificateChecks.KernelThList.invW_okReg hwj) r h1
+      · exact lt_of_okReg (CertificateChecks.KernelThList.invW_okReg hwk) r h1
     have e := eq_of_rowsMatrix_eq (rowsMatrix_wordRowsL (lt_of_okReg hw))
       (rowsMatrix_wordRowsL hall) he
     simp only [s]
@@ -171,7 +163,7 @@ theorem kd264RowData_Th_seven : KD264RowData 7 J := by
   refine kd264RowData_of_sq (by norm_num) ?_ orderOf_z7 hJ0
   rw [CFSG.Sporadic.Th.Max3.natCard_J,
     show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.prime_seven.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -195,7 +187,7 @@ theorem kd264SporAt_Th_seven
   have hp : ¬ (Nat.card J).Prime := by
     rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num
   have hnc : ∃ x y : J, x * y ≠ y * x :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := J) hp
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := J) hp
   have hb : J ≃* (TauCeti.CFSGIndex.sporadic .Th).Group := thEquivJ.symm.trans e
   have hrd : KD264RowData 7 J := ThPerf.kd264RowData_Th_seven
   refine kd264SporAt_of_model (p := 7) (s := .Th) (Q := J) hOut Nat.prime_seven (by decide) ?_ ?_

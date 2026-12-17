@@ -22,11 +22,6 @@ section Pf2Base
   ∀ (G : Type) [Group G] [Finite G] (Ω : Set (Subgroup G)) (K : Subgroup G) (S : Sylow 2 G)
     (R W H : Subgroup G), MinCexQ8 Ω K S R W H → (⨆ J ∈ Ω, J) = ⊤
 
-theorem exists_orderOf_eq_four_of_mem_RSet_gen {G : Type} [Group G] [Finite G]
-    {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {R : Subgroup G} (hR : R ∈ RSet Ω) :
-    ∃ u ∈ R, orderOf u = 4 := by
-  exact TwinThmE.exists_orderOf_eq_four_of_mem_RSet_gen hΩ hR
-
 end Pf2Base
 
 end TwinThmEW

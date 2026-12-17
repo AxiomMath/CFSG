@@ -36,8 +36,8 @@ theorem card_fix_tJ :
     Nat.card_congr (Equiv.subtypeEquivRight fun k => by
       rw [← CFSG.Sporadic.Fi24.jR_smul]
       rfl)
-  rw [h1, ← card_fixed_D24_pts]
-  exact fi24Wit_facts.1 0 (by norm_num)
+  rw [h1, ← CertificateChecks.KernelFi24G2g.card_fixed_pts]
+  exact Certificates.certificate2078.1 0 (by norm_num)
 
 theorem isConj_t2_fi24R2 :
     IsConj (CFSG.Sporadic.Fi24.fi23EquivM.symm CFSG.Sporadic.Fi23.t2 : CFSG.Sporadic.Fi24.J)
@@ -75,7 +75,7 @@ theorem CTI_Fi24prime_504_fixed_point_centralizer_has_no_components
     e.symm Q hQn hQc
   rw [hQcard] at hQ'card
   refine ⟨⟨by rw [← Nat.card_congr e.toEquiv]; exact hcard, Q', hQ'n, hQ'card, hQ'c⟩,
-    fun B => not_isComponent_of_selfCentralizing hQ'n
+    fun B => no_component_of_selfCentralizing hQ'n
       (IsPGroup.of_card (n := 13) (by rw [hQ'card]; norm_num)) hQ'c B⟩
 
 theorem CTI_Fi24prime_involution_local_components_simple_quotient_divisible_by_eleven

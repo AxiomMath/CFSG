@@ -28,7 +28,7 @@ theorem e9_Z_le_uK (h5 : Stage1461Five) (S : Setting146 G T M) (hred : IsRedCE T
   have hXF : oTwoUpper PQ ≤ oTwoFstarIn H :=
     ((oTwoUpper_le PQ).trans hred.le_oTwoPIn).trans (oTwoPIn_le_oTwoFstarIn hred.prime H)
   have hZle : quasithinOmegaOneCenter T ≤ ⁅conjClosure (VZ T M) H, oTwoUpper PQ⁆ :=
-    S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S146A.oTwoUpper_idem PQ) hXF
+    S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S15221.oTwoUpper_idem_eq PQ) hXF
       (hred.lt.le.trans (le_normalizer_oTwoUpper PQ))
   exact hZle.trans (Subgroup.commutator_mono le_rfl ((oTwoUpper_le PQ).trans hred.le))
 

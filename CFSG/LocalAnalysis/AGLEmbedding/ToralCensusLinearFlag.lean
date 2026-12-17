@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeAbstract
 public import CFSG.GH74.Generic.Certificates
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,20 +16,12 @@ namespace ToralCensus
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 
-theorem le_normalizer_of_conj_inv_mem {G : Type*} [Group G] {S T : Subgroup G}
-    (h : ∀ x ∈ S, ∀ t ∈ T, x * t * x⁻¹ ∈ T) : S ≤ Subgroup.normalizer (T : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨h x hx t, fun ht => ?_⟩
-  simpa [mul_assoc] using h x⁻¹ (S.inv_mem hx) _ ht
-
 theorem comap_normalizer_map_eq {G P : Type*} [Group G] [Group P] [Finite G] {φ : G →* P}
     (hker : φ.ker ≤ Subgroup.center G) (hodd : Odd (Nat.card φ.ker)) {T : Subgroup G}
     (hT : IsPGroup 2 T) :
     (Subgroup.normalizer ((T.map φ : Subgroup P) : Set P)).comap φ =
       Subgroup.normalizer (T : Set G) := by
-  refine le_antisymm (le_normalizer_of_conj_inv_mem fun x hx t ht => ?_)
+  refine le_antisymm (le_normalizer_of_forall_conj fun x hx t ht => ?_)
     (Subgroup.map_le_iff_le_comap.mp (Subgroup.le_normalizer_map φ))
   have hx' := (Subgroup.mem_normalizer_iff.mp hx (φ t)).mp ⟨t, ht, rfl⟩
   rw [← map_mul, ← map_inv, ← map_mul] at hx'
@@ -57,12 +51,6 @@ theorem comap_normalizer_map_eq {G P : Type*} [Group G] [Group P] [Finite G] {φ
     exact hord
   rw [hw, hz1, mul_one]
   exact ht'
-
-theorem not_two_dvd_index_map_of_surjective {G P : Type*} [Group G] [Group P] {φ : G →* P}
-    (hφ : Function.Surjective φ) {T : Subgroup G} (hT : ¬ 2 ∣ T.index) :
-    ¬ 2 ∣ (T.map φ).index := by
-  rw [← Subgroup.index_comap_of_surjective _ hφ, Subgroup.comap_map_eq]
-  exact fun h => hT (h.trans (Subgroup.index_dvd_of_le le_sup_left))
 
 theorem flagStabilizer_eq_upperTriangular {K : Type*} [Field K] {n : ℕ} {I : Set ℕ}
     (hI : ∀ i ∈ I, 1 ≤ i ∧ i < n) (hall : ∀ i, 1 ≤ i → i < n → i ∈ I) :

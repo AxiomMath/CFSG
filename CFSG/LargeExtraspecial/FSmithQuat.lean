@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWSm77Basic
 public import CFSG.LargeExtraspecial.DWRed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -191,7 +192,7 @@ theorem isCompl_clSub_perp (hP : NormalQuat S P) :
     have h1 : finrank (ZMod 2) (ZMod 2 ∙ v) = finrank (ZMod 2) (S.clSub P) := by rw [heq]
     rw [finrank_span_singleton hv0, hP.finrank_clSub] at h1
     omega
-  obtain ⟨u, huW, hu_notin⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hspan_le hspan_ne)
+  obtain ⟨u, huW, hu_notin⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hspan_le hspan_ne)
   have hu0 : u ≠ 0 := by
     intro h
     apply hu_notin

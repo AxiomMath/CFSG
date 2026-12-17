@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmCore
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -303,7 +304,7 @@ theorem choice_of_matrixModel {G : Type} [Group G] [Finite G] {B Bs : Subgroup G
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [C.move_conj, mul_inv_cancel_right]
   refine ⟨M⁻¹, ⟨hG₀ ▸ ⟨_, by rw [map_inv]⟩, Subgroup.inv_mem _
-    (CFSG.StandardType.ChoiceTwo.mem_normalizer_of_conj_mem fun y hy => ?_)⟩, φV w, hw,
+    (mem_normalizer_of_forall fun y hy => ?_)⟩, φV w, hw,
     ⟨φV wl, hwl, fun h => hgl (congrArg Subtype.val
       (hφV (show φV (w * wl) = φV (wl * w) by rw [map_mul, map_mul]; exact h)))⟩,
     ?_, CFSG.StandardType.ChoiceTwo.coprime_orderOf_three ?_⟩

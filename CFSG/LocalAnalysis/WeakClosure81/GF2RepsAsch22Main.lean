@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch22Central
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch22Cover
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch22Noncentral
 import CFSG.RankThree.OddKernel.SimpleQuotient
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -53,7 +55,7 @@ private theorem pRank_le_three_or_onan_of_perfect_cover
     subst P
     have hqY : CFSG.Open.IsQuasisimple Y := ⟨Group.isPerfect_def.mp perfY, hS'⟩
     have hcatY : CFSG.Open.IsCatalogGroup (Y ⧸ Subgroup.center Y) :=
-      CFSG.Open.isCatalogGroup_isoInvariant e hcatHN
+      GLTheoremA.H248.isoInvariant_isCatalogGroup e hcatHN
     have hres := Asch22.pRank_quotient_le_three_of_central hC5 hNC hW hON hp hp2 hqY
       hcatY hP (hrkY.trans hrk)
     rcases hres with h | ⟨hp3, ⟨b⟩⟩
@@ -74,7 +76,7 @@ theorem asch2_2Simple_of_kfacts (hC5 : CFSG.AGLEmbedding.KFactCoverRankFive)
   intro G _ _ hK p hp hp2 hrk H N _ hS hnab
   obtain ⟨Y, hGY, hFinY, P, hPN, hperf, hP, ⟨e⟩, hmin, hrkY⟩ :=
     @Asch22.exists_perfect_pCover G _ _ p hp H N _
-      (CFSG.RankThree.OddKernel.isPerfect_of_isSimpleGroup' hnab)
+      (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab)
   exact pRank_le_three_or_onan_of_perfect_cover hC5 hNC hW hON hp hp2 hK H N
     (simpleQ := hS) hnab (gY := hGY) (finY := hFinY) (perfY := hperf) P
     (normP := hPN) hP e hmin hrkY hrk

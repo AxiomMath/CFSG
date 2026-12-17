@@ -73,7 +73,7 @@ theorem y_pow_three : Y.y ^ 3 = 1 := by
   have hθ : ∀ m : D.X, ∀ v, ((D.ρN y3 : D.N ≃ₗ[ZMod 2] D.N) : D.N →ₗ[ZMod 2] D.N) (D.ρN m v) =
       D.ρN m (((D.ρN y3 : D.N ≃ₗ[ZMod 2] D.N) : D.N →ₗ[ZMod 2] D.N) v) := fun m v => by
     have := congrArg (fun f : D.N ≃ₗ[ZMod 2] D.N => f v) (hcomm m)
-    simpa only [mul_apply_eq_comp, LinearEquiv.coe_coe] using this
+    simpa only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using this
   have hK : y3 ∈ D.K := by
     rcases D.eq_zero_or_id _ hθ with h | h
     · exfalso
@@ -82,7 +82,7 @@ theorem y_pow_three : Y.y ^ 3 = 1 := by
       apply hv
       apply (D.ρN y3).injective
       have h1 := LinearMap.congr_fun h v
-      rw [LinearEquiv.coe_coe] at h1
+      rw [LinearEquiv.coe_toLinearMap] at h1
       rw [h1, map_zero]
       rfl
     · exact D.mem_K.mpr (LinearEquiv.ext fun v => LinearMap.congr_fun h v)

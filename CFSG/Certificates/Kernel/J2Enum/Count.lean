@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.J2Enum.Group
 import CFSG.Certificates.Kernel.J2CoverSnd.Chain
 import CFSG.Certificates.Kernel.Child3Inv
 import CFSG.Certificates.Kernel.Spor.PinvSSound
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Shared.Certificates.Kernel.Spor.PcompFacts_2
 
 public section
 
@@ -80,13 +82,6 @@ private theorem fld20_pack2 {a b : ℕ} (ha : a < 2 ^ 20) (hb : b < 2 ^ 20) :
   simp only [Nat.reducePow] at ha hb
   refine ⟨?_, ?_⟩ <;> simp only [fld20_val, Nat.reducePow, Nat.reduceMul] <;> omega
 
-private theorem foldl_add_map' {α : Type} (F : α → ℕ) :
-    ∀ (T : List α) (acc : ℕ), T.foldl (fun c t => c + F t) acc = acc + (T.map F).sum
-  | [], acc => by simp
-  | t :: T, acc => by
-    rw [List.foldl_cons, foldl_add_map' F T, List.map_cons, List.sum_cons]
-    omega
-
 private theorem countP_filterProducts (n : ℕ) (f p : Table → Bool) (Ts : List (List Table)) :
     ∀ (g : Table) (acc : List Table), (filterProducts n f Ts g acc).countP p =
       acc.countP p + countProducts n (fun t => f t && p t) Ts g := by
@@ -97,7 +92,7 @@ private theorem countP_filterProducts (n : ℕ) (f p : Table → Bool) (Ts : Lis
     by_cases hf : f g = true <;> by_cases hp : p g = true <;> simp [hf, hp]
   | cons T Ts ih =>
     intro g acc
-    rw [filterProducts, countProducts, foldl_add_map', Nat.zero_add]
+    rw [filterProducts, countProducts, foldl_addS, Nat.zero_add]
     induction T generalizing acc with
     | nil => simp
     | cons t T ihT =>
@@ -120,18 +115,18 @@ private theorem countProducts3 {n w : ℕ} {LR TR : ℕ → ℕ} {f : Table → 
       [CFSG.KC.J2Cover.Snd.lvTab n w LR TR 0, CFSG.KC.J2Cover.Snd.lvTab n w LR TR 1,
         CFSG.KC.J2Cover.Snd.lvTab n w LR TR 2] := rfl
   unfold tri
-  rw [e3, countProducts, foldl_add_map', Nat.zero_add]
+  rw [e3, countProducts, foldl_addS, Nat.zero_add]
   unfold CFSG.KC.J2Cover.Snd.lvTab
   rw [List.map_map]
   congr 1
   refine List.map_congr_left fun a ha => ?_
   simp only [Function.comp_apply]
-  rw [compT_tabP hn (hT 0 (by norm_num) a (List.mem_range.1 ha)), countProducts, foldl_add_map',
+  rw [compT_tabP hn (hT 0 (by norm_num) a (List.mem_range.1 ha)), countProducts, foldl_addS,
     Nat.zero_add, List.map_map]
   congr 1
   refine List.map_congr_left fun b hb => ?_
   simp only [Function.comp_apply]
-  rw [compT_tabP hn (hT 1 (by norm_num) b (List.mem_range.1 hb)), countProducts, foldl_add_map',
+  rw [compT_tabP hn (hT 1 (by norm_num) b (List.mem_range.1 hb)), countProducts, foldl_addS,
     Nat.zero_add, List.map_map]
   congr 1
   refine List.map_congr_left fun c hc => ?_
@@ -204,15 +199,12 @@ private theorem acts_ap {n w P : ℕ} {γ : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32
   have e : pg w (mask w) P p = (γ ⟨p, hp⟩ : ℕ) := h ⟨p, hp⟩
   rw [ap_tabP hp (by rw [e]; have := (γ ⟨p, hp⟩).2; omega), e]
 
-private theorem itP_succ' (f : ℕ → ℕ) (k p : ℕ) : itP f (k + 1) p = f (itP f k p) :=
-  PF.strictN_eqP _ _
-
 private theorem acts_itP {n : ℕ} {f : ℕ → ℕ} {γ : Equiv.Perm (Fin n)} (hf : Acts n f γ) :
     ∀ k, Acts n (itP f k) (γ ^ k)
   | 0 => fun p h => by simp [itP]
   | k + 1 => fun p h => by
     show itP f (k + 1) p = _
-    rw [itP_succ', acts_itP hf k p h, hf _ (Fin.is_lt _), pow_succ', Equiv.Perm.mul_apply]
+    rw [J2Odd.Pf.itP_succ, acts_itP hf k p h, hf _ (Fin.is_lt _), pow_succ', Equiv.Perm.mul_apply]
 
 private theorem acts_apPowW {n : ℕ} {W : List Table} {γ : Equiv.Perm (Fin n)}
     (hW : Acts n (apW W) γ) : ∀ k, Acts n (apPowW W k) (γ ^ k)
@@ -237,7 +229,7 @@ private theorem acts_replicate {n : ℕ} {T : Table} {γ : Equiv.Perm (Fin n)} (
 
 private theorem powFixW_eq {n : ℕ} {W : List Table} {γ : Equiv.Perm (Fin n)}
     (hW : Acts n (apW W) γ) (k : ℕ) : powFixW n W k = decide (γ ^ k = 1) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, powFixW, CFSG.Sporadic.Th.allIn_eq_true]
+  rw [Bool.eq_iff_iff, decide_eq_true_iff, powFixW, PK.mth_allIn_iff]
   constructor
   · intro H
     refine Equiv.Perm.ext fun x => Fin.ext ?_
@@ -562,10 +554,6 @@ theorem enumCntQ_sound' {n w kS kO BP NS CH R₁ R₂ q r s : ℕ} {PS PSI LR TR
   refine ⟨(hcnt _ _).trans (fld20_pack2 ?_ ?_).1.symm, (hcnt _ _).trans (fld20_pack2 ?_ ?_).2.symm⟩
   all_goals exact hbd _ fun _ _ _ => ind _
 
-private theorem prep_unique {n w P : ℕ} {a b : Equiv.Perm (Fin n)} (ha : Raw.Orb.PRep n w P a)
-    (hb : Raw.Orb.PRep n w P b) : a = b :=
-  Equiv.ext fun x => Fin.ext ((ha x).symm.trans (hb x))
-
 theorem enumCntU_sound' {n w kS kO BP NS CH U : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
     {D : List (List ℤ)} {S : Array (Array ℕ)} {base : Array ℕ}
     (hb : Binds n w PS kS 3 BP S base)
@@ -597,7 +585,7 @@ theorem enumCntU_sound' {n w kS kO BP NS CH U : ℕ} {PS PSI LR TR TRI : ℕ →
     rw [← hδP a, ← hδP b, PF.pg_pcomp hn32 a.2, PF.pg_pcomp hn32 b.2, e']
   let υ : Equiv.Perm (Fin n) := Equiv.ofBijective _ (Finite.injective_iff_bijective.1 hinj)
   have hυ : Raw.Orb.PRep n w U υ := fun x => rfl
-  have hυ2 : υ * υ ∈ G := prep_unique hδP (Raw.Orb.prep_pcomp hn32 hυ hυ) ▸ hδ
+  have hυ2 : υ * υ ∈ G := Suz27216.suzPrep_eq hδP (Raw.Orb.prep_pcomp hn32 hυ hυ) ▸ hδ
   have hυG : υ ∉ G := fun h => by
     have := (hsift U hU).2 ⟨υ, h, hυ⟩
     rw [hUo] at this
@@ -624,7 +612,7 @@ theorem enumCntU_sound' {n w kS kO BP NS CH U : ℕ} {PS PSI LR TR TRI : ℕ →
         canonK_of C.hn C.hw hs1 fun i hi => (hs2 i hi).1
       have hcan := canon_pcomp hU (canon_pcomp hcPS (CFSG.KS.PinvS.canonK_pinvS hU hinjK))
       obtain ⟨γ, hγ, hγP⟩ := (hsift _ hcan).1 (hUn j hj)
-      have e := prep_unique hγP (Raw.Orb.prep_pcomp hn32 hυ (Raw.Orb.prep_pcomp hn32 hPS hυi))
+      have e := Suz27216.suzPrep_eq hγP (Raw.Orb.prep_pcomp hn32 hυ (Raw.Orb.prep_pcomp hn32 hPS hυi))
       rw [← mul_assoc] at e
       exact e ▸ hγ
     · simp

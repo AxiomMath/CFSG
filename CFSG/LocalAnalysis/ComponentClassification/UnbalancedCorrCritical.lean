@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalGrowth
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalSylowRep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -71,9 +80,9 @@ theorem conj_mem_sup_of_commutator {U R : Subgroup G} {h : G}
         show h * u * h⁻¹ = _
         group
       rw [h2]
-      exact mul_mem (mem_sup_left hu) (mem_sup_right (hU u hu))
+      exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (hU u hu))
     · rintro _ ⟨r, hr, rfl⟩
-      exact mem_sup_right ((mem_normalizer_iff.mp hR r).mp hr)
+      exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp hR r).mp hr)
   exact hmap ⟨y, hy, rfl⟩
 
 theorem commutator_map_eq_bot_of_ne {H : Type*} [Group H] [Finite H] {K₁ K₂ : Subgroup H}
@@ -259,8 +268,8 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
   have hBX : B ≤ normalizer (X B : Set G) := by
     intro b hb
     rw [hX B]
-    refine mem_normalizer_sup ?_ (hHR (hBH hb))
-    apply centralizer_le_normalizer' (T B)
+    refine mem_normalizer_sup' ?_ (hHR (hBH hb))
+    apply centralizer_le_normalizer_set (T B)
     rw [mem_centralizer_iff]
     intro t ht
     exact (mem_centralizer_iff.mp (hTB ht).2 b hb).symm
@@ -297,7 +306,7 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
         ((hTV.trans hVH).trans hHR)] at hx
       obtain ⟨u, hu, r, hr, rfl⟩ := Set.mem_mul.mp hx
       rw [hOX]
-      apply mem_sup_left
+      apply Subgroup.mem_sup_left
       have hcu : u⁻¹ * t⁻¹ * u * t ∈ RB := by
         have h1 := (UnbalancedLayer.mem_coreActionKernel.mp htK).2 u (hTV hu)
         rw [hOV] at h1
@@ -338,7 +347,7 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
     obtain ⟨hgB, hgX⟩ := mem_inf.mp hg
     have hgH : g ∈ HB := hHB ▸ hgB
     have hgV : g ∈ normalizer (VB : Set G) := hNV g (mem_inf.mpr ⟨hgH, hgX⟩)
-    exact UnbalancedLayer.normalizer_inf_mem (le_normalizer hgH)
+    exact mem_normalizer_inf_of_mem (le_normalizer hgH)
       (UnbalancedLayer.normalizer_le_normalizer_coreActionKernel VB hgV)
   have hBsylD : ∃ P₀ : Sylow 2 ↥D, (P₀ : Subgroup ↥D) = B.subgroupOf D := by
     obtain ⟨Ps, hPs⟩ := (hB2.comap_of_injective D.subtype D.subtype_injective).exists_le_sylow
@@ -392,12 +401,12 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
     · rw [h1]
       intro x hx
       rw [mem_comap, hVM]
-      exact mem_sup_left (mem_subgroupOf.mp hx)
+      exact Subgroup.mem_sup_left (mem_subgroupOf.mp hx)
     by_cases h2 : K' = (conjugate M a).subgroupOf HB
     · rw [h2]
       intro x hx
       rw [mem_comap, hVM]
-      exact mem_sup_right (mem_subgroupOf.mp hx)
+      exact Subgroup.mem_sup_right (mem_subgroupOf.mp hx)
     exfalso
     set K := K'.map HB.subtype with hKdef
     have hKK' : K.subgroupOf HB = K' := comap_map_eq_self_of_injective HB.subtype_injective K'
@@ -417,7 +426,7 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
       le_inf hKH (le_coreActionKernel_of_commutator_le (hKE.trans hEV) hOV hKc)
     have hKs : Group.IsSolvable ↥K :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKD)
-    have hKbot := eq_bot_of_commutator_eq_of_isSolvable (commutator_eq_of_isPComponent hKH hKpc)
+    have hKbot := eq_bot_of_commutator_eq_of_isSolvable (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKH hKpc)
       hKs
     have hcop : Nat.Coprime 2 (Nat.card (⊥ : Subgroup G)) := by
       rw [card_bot]
@@ -427,7 +436,7 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
     rw [← hEVeq, hEB]
     have : (pLayer ↥HB 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
     intro h hh
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic HB (pLayer ↥HB 2)
+    exact normalizer_le_normalizer_map_characteristic HB (pLayer ↥HB 2)
       (le_normalizer hh)
   set K₂ := criticalOddTwoCore ↥HB with hK₂def
   set N := K₂.map HB.subtype with hNdef
@@ -515,10 +524,10 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
     rw [inf_comm]
     exact inf_eq_bot_of_isPGroup_two hB2 hRodd
   have hRBc : ⁅RB, B⁆ = ⊥ := by
-    have h1 : ⁅RB, B⁆ ≤ RB := UnbalancedLayer.commutator_le_left_of_le_normalizer (hBH.trans hHR)
+    have h1 : ⁅RB, B⁆ ≤ RB := comm_le_of_le_normalizer (hBH.trans hHR)
     have h2 : ⁅RB, B⁆ ≤ B := by
       rw [commutator_comm]
-      exact UnbalancedLayer.commutator_le_left_of_le_normalizer (hRBH.trans hHB.le)
+      exact comm_le_of_le_normalizer (hRBH.trans hHB.le)
     rw [← le_bot_iff, ← hRBbot]
     exact le_inf h1 h2
   have hMV : M ≤ VB := hVM ▸ le_sup_left
@@ -544,7 +553,7 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
   set Zb := (center ↥Ub).map Ub.subtype with hZbdef
   have hZbn : Zb.Normal := by
     rw [← normalizer_eq_top_iff, eq_top_iff]
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Ub (center ↥Ub)
+    have h1 := normalizer_le_normalizer_map_characteristic Ub (center ↥Ub)
     rw [normalizer_eq_top_iff.mpr hUbn] at h1
     exact h1
   have hZbc : ∀ x ∈ Zb, ∀ y ∈ Zb, x * y = y * x := by
@@ -714,7 +723,7 @@ theorem critical_two_subgroup_full_layer_and_odd_two_core_of_inputs
     ·
       right
       have hne' : M.subgroupOf HB ≠ (conjugate M a).subgroupOf HB := fun h =>
-        hMM (UGSChain.eq_of_subgroupOf_eq hMH hMaH h)
+        hMM (subgroupOf_injective_of_le hMH hMaH h)
       have hcAb : ⁅Ab, Ab'⁆ = ⊥ := commutator_map_eq_bot_of_ne hM hMa hne'
       have hAbAb' : ∀ x ∈ Ab, ∀ y ∈ Ab', y * x = x * y := by
         intro x hx y hy

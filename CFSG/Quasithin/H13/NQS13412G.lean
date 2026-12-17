@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.U3S1347B
 public import CFSG.Quasithin.H13.U3S1349L
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -57,7 +59,7 @@ theorem eq_of_zpowers_eq {a b : G} (hb : b ^ 2 = 1) (ha1 : a ≠ 1)
 omit [Finite G] in
 theorem le_normalizer_of_comm {A B : Subgroup G} (h : ⁅A, B⁆ ≤ pCoreOf 2 A ⊓ pCoreOf 2 B) :
     B ≤ normalizer (A : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun b hb a ha => ?_
+  refine CFSG.le_normalizer_of_conj fun b hb a ha => ?_
   have hba : ⁅b, a⁆ ∈ ⁅A, B⁆ := by
     rw [commutator_comm]
     exact commutator_mem_commutator hb ha
@@ -72,7 +74,7 @@ theorem oThree_eq_oTwoRes (hT : IsPGroup 2 T) {H : Subgroup G} (hTH : T ≤ H)
   refine le_antisymm ?_ (U3.oTwoRes_le_oThreePrimeResidual hT hTH h3 (oTwoRes_le H))
   rw [oThreePrimeResidual, closure_le]
   rintro x ⟨hx, k, hk⟩
-  exact U3.mem_oTwoRes_of_odd hx (Odd.pow (by decide)) hk
+  exact A6.mem_oTwoRes_of_odd hx (Odd.pow (by decide)) hk
 
 namespace Side
 
@@ -112,7 +114,7 @@ theorem inf_cZ_eq {X : Subgroup G} (hX : H₂ ≤ X) (hL : ¬ L₁Of L (fsuV1 T 
     X ⊓ centralizer (U3.cZ T (oTwoRes H₂) : Set G) = H₂ := by
   rw [← U3.cZ_eq_cZ_oTwoRes A.isSylowTwoOf, A.cZ]
   refine le_antisymm (fun x hx => ?_) (le_inf hX (le_centralizer_iff.mpr
-    (zpowers_le.2 (U3.mem_centralizer_of_le_centralizer A.le_Gz))))
+    (zpowers_le.2 (mem_centralizer_of_le_centralizer A.le_Gz))))
   rw [← A.inf_eq hX hL]
   exact mem_inf.2 ⟨(mem_inf.1 hx).1,
     centralizer_le (Set.singleton_subset_iff.2 (mem_zpowers z)) (mem_inf.1 hx).2⟩

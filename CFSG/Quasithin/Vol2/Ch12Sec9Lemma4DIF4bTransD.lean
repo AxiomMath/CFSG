@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bTransC
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bModelE
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bWitt
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

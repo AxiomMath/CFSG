@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3SporLineK1
+import Certificates.Kernel.LocalQT.Base.C4141
+import Certificates.Kernel.LocalQT.Base.C4141H
 
 public section
 
@@ -28,20 +30,17 @@ theorem he_tb : (tab 8330 (b : J)).toArray = heTb := by
     simp [heTb, orb]
   rw [this, Array.toArray_toList]
 
-theorem he_card : Nat.card J = 2 ^ 10 * 3935925 := by
-  rw [card_J]; norm_num
-
 theorem he_cert' : BaseCertS 8330 heB
     (slpTabsA (tab 8330 (a : J)).toArray (tab 8330 (b : J)).toArray heProg) heQp
     170 249 253 251 255 heEnum.1 heEnum.2.1 heEnum.2.2 10 := by
   rw [he_ta, he_tb]
   have : slpTabsA heTa heTb heProg = heSLP := by simp [heSLP]
   rw [this]
-  exact he_cert
+  exact KD.LQT.C4141.cert
 
 theorem he_sGens :
     genTabs 8330 heSg = heQp.map (fun p => heSLP[p.1]!) ∧ Nat.card heR = 2 ^ 10 := by
-  have := sGens_of_baseCertS' (n := 8330) heB he_base_lt he_base_property a b heProg he_valid heQp
+  have := Ch1.SporLat.sGens_of_baseCertS (n := 8330) heB he_base_lt he_base_property a b heProg KD.LQT.C4141.valid heQp
     170 249 253 251 255 heEnum.1 heEnum.2.1 heEnum.2.2 10 he_cert'
   refine ⟨?_, this.2⟩
   rw [heSg, this.1, he_ta, he_tb]
@@ -54,7 +53,7 @@ theorem heR_isPGroup :
 theorem heR_index :
     ¬ 2 ∣ heR.index := by
   have h1 := Subgroup.card_mul_index heR
-  rw [he_sGens.2, he_card] at h1
+  rw [he_sGens.2, KD.HeDc.he_card] at h1
   have h2 : heR.index = 3935925 := by omega
   rw [h2]
   norm_num

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.SuTransfer
 public import CFSG.RankThree.PartOne.CTP.UnitaryNode
 public import CFSG.RankThree.PartOne.CTP.SpEdge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -69,13 +70,6 @@ theorem unitary_conjTr_mul_four
     simp only [conjTr, hσ]
   rw [e2]
   exact e
-
-omit [Finite K] [CharP K 2] in
-theorem coe_scalar_mul_four (u : Kˣ) (A : GL (Fin 4) K) :
-    ((GeneralLinearGroup.scalar (Fin 4) u * A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
-      (u : K) • (A : Matrix (Fin 4) (Fin 4) K) := by
-  rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    ← Matrix.smul_eq_diagonal_mul]
 
 include h in
 theorem exists_mem_suid_conj_eq (hq : 4 ≤ 2 ^ f) (A : GL (Fin 4) K)

@@ -152,3 +152,21 @@ theorem qFactSNL_of_families (hList : QSList) (hA : QSFamA) (hB : QSFamB) (hC : 
 end CFSG.LocalAnalysis.GLTheoremA.S265
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265A
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open TauCeti
+open S265
+
+public theorem catalogIs_tyA {G : Type} [Group G] (h : catalogIs G tyA) :
+    catalogIs G S9.isD4two ∨ catalogIs G tyOm10m ∨ catalogIs G S9.isSp6two ∨
+      catalogIs G tySp8 ∨ catalogIs G tyAlt6 := by
+  obtain ⟨i, hi | hi | hi | hi | hi, f⟩ := h
+  · exact Or.inl ⟨i, hi, f⟩
+  · exact Or.inr (Or.inl ⟨i, hi, f⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨i, hi, f⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨i, hi, f⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi, f⟩)))
+
+end CFSG.LocalAnalysis.GLTheoremA.S265A

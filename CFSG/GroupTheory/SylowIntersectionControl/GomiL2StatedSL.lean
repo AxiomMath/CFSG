@@ -10,7 +10,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction

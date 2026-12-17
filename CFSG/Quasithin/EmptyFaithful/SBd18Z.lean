@@ -54,7 +54,7 @@ theorem charTwo_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     Subgroup.centralizer (CFSG.pCore 2 B : Set B) ≤ CFSG.pCore 2 B := by
   intro y hy
   have hcore : (CFSG.pCore 2 A).map e.toMonoidHom = CFSG.pCore 2 B :=
-    CFSG.LieType.SteinbergBR.pCore_map_equiv 2 e
+    pCore_map_iso 2 e
   have hy' : e.symm y ∈ CFSG.pCore 2 A := by
     refine h (Subgroup.mem_centralizer_iff.mpr fun a ha => ?_)
     have hea : e a ∈ CFSG.pCore 2 B := by

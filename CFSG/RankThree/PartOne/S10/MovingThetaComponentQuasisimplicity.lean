@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S10.MovingThetaCore
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem moving_theta_component_quasisimplicity_reduces_to_odd_core_centralizatio
         inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({c} : Set G)) :=
       (Subgroup.map_mono hUN).trans hNθ
     have hUA : A ≤ normalizer ((U.map L.subtype : Subgroup G) : Set G) := by
-      refine le_normalizer_of_conj_mem_forall fun a ha g hg => ?_
+      refine le_normalizer_of_forall_conj fun a ha g hg => ?_
       obtain ⟨u, hu, rfl⟩ := hg
       exact Subgroup.mem_map.mpr ⟨(⟨a, ha⟩ : A) • u, hUinv ⟨a, ha⟩ u hu, rfl⟩
     have hbot := vanishing_centralizes_invariant_two_subgroups hp hvan hAe hAcard hcA hc1 hUθ

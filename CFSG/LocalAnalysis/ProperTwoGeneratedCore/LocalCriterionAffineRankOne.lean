@@ -38,7 +38,7 @@ theorem rank_one_primitive_odd_affine_core
         ∃ n : ℕ, 0 < n ∧ Nat.card Λ = Nat.card Q ∧ Nat.card Λ = ℓ ^ n ∧
           Odd (Nat.card Λ) ∧ IsPrimePow (Nat.card Λ) := by
   have hRne := odd_core_nontrivial_of_rank_one_primitive heven hrank hdegree a hmax
-  have hRodd := odd_core_card_odd F
+  have hRodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore F
   have hRsolvable : Group.IsSolvable (CFSG.oddCore F) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard (CFSG.oddCore F) hRodd
   obtain ⟨ℓ, Q, hℓ, hQne, hQnormal, hQR, hQelementary,

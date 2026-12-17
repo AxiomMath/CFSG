@@ -5,6 +5,9 @@ import CFSG.HardMathSupport.Solomon.LocalBalance.TwoLocalTools
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.CGT.T75P.SylowSplit
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,11 +25,11 @@ theorem card_le_card_of_involution (hp : p.Prime)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card).1 (hE.isPGroup)
   have hEN : E ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup Ω) : Set Ω) := fun e he =>
-    mem_normalizer_of_forall_comm fun k hk => by
+    modelB_mem_normalizer_of_comm fun k hk => by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
       exact (Commute.zpow_right (hEt e he) m).eq
   have hloc : IsTwoLocal (Subgroup.normalizer ((Subgroup.zpowers t : Subgroup Ω) : Set Ω)) :=
-    ⟨_, zpowers_ne_bot_of_ne_one ht1, isPGroup_two_zpowers_of_sq ht2, rfl⟩
+    ⟨_, zpowers_ne_bot_of_ne_one ht1, GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2, rfl⟩
   have h1 : j ≤ CFSG.Open.pRank p
       (Subgroup.normalizer ((Subgroup.zpowers t : Subgroup Ω) : Set Ω)) :=
     CFSG.SectionRank.le_pRank hp.one_lt hEN hE hj

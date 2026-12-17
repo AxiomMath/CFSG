@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5TwoBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -57,7 +59,7 @@ theorem exists_sylow_le_of_covers {A O Xs : Subgroup X} (hAO : A ≤ normalizer 
   have hRn : R ≤ normalizer (O : Set X) := sup_le hQ₀n Subgroup.le_normalizer
   have hcover : ∀ r ∈ R, ∃ y ∈ Y, ∃ o ∈ O, r = y * o := by
     intro r hr
-    obtain ⟨q, hq, o₁, ho₁, rfl⟩ := exists_mul_of_mem_sup hQ₀n hr
+    obtain ⟨q, hq, o₁, ho₁, rfl⟩ := mem_sup_decomp hQ₀n hr
     obtain ⟨x, hx, o₂, ho₂, hqx⟩ := hcov q (hQ₀A hq)
     have hxR : x ∈ R := by
       have : x = q * o₂⁻¹ := by rw [hqx]; group
@@ -81,7 +83,7 @@ theorem exists_sylow_le_of_covers {A O Xs : Subgroup X} (hAO : A ≤ normalizer 
       exact ⟨le_rfl, hQ₀.isPGroup, by simp [Subgroup.relIndex_self]⟩
     exact isSylowOf_sup hself hQ₀n hodd
   obtain ⟨k, hkR, hk⟩ := hQ₀R.exists_mem_conj hP''R
-  obtain ⟨q, hq, o, ho, rfl⟩ := exists_mul_of_mem_sup hQ₀n hkR
+  obtain ⟨q, hq, o, ho, rfl⟩ := mem_sup_decomp hQ₀n hkR
   have hP''A : P'' ≤ A := by
     intro x hx
     have h1 : (q * o)⁻¹ * x * (q * o) ∈ Q₀ := (hk x).1 hx
@@ -154,7 +156,7 @@ theorem comm_of_centralizes_sylow' {n : ℕ} (hn : 8 ≤ n) {N A : Subgroup X}
       rw [map_mul, map_mul] at this
       exact this
     exact not_sylow_le_center hn hdc Pb hcen
-  have hcA : c ∈ normalizer (A : Set X) := mem_normalizer_of_map_conj_eq hnormA
+  have hcA : c ∈ normalizer (A : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq hnormA
   let σ : Perm (Fin n) := M₀.perm c hcA
   have hσ2 : σ * σ = 1 := by
     have h1 := M₀.perm_mul hn hcA hcA
@@ -170,11 +172,11 @@ theorem comm_of_centralizes_sylow' {n : ℕ} (hn : 8 ≤ n) {N A : Subgroup X}
     have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
     have hsum := Equiv.Perm.sum_cycleType σ
     rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-    have hk : σ.support.card = 2 * σ.cycleType.card := by omega
+    have hk : σ.supportFinset.card = 2 * σ.cycleType.card := by omega
     have hk1 : 1 ≤ σ.cycleType.card := by
       by_contra hcon
-      have h0 : σ.support.card = 0 := by omega
-      exact hσ1 (Equiv.Perm.card_support_eq_zero.1 h0)
+      have h0 : σ.supportFinset.card = 0 := by omega
+      exact hσ1 (Equiv.Perm.card_supportFinset_eq_zero.1 h0)
     have hfix : (Pb : Subgroup M₀.K) ≤ AhatData.fixSub (M₀.autOf c hcA) := by
       intro p hp
       obtain ⟨y, hy, rfl⟩ := hPb p hp
@@ -201,7 +203,7 @@ theorem normalizer_le_of (h : Sec5Data X n z (zpowers z) S) {A Q : Subgroup X}
 theorem core_le_normalizer_comp {H A : Subgroup X} (hA : Sec5Comp X n H A) :
     pPrimeCoreOf 2 (K0 X n H) ≤ normalizer (A : Set X) := by
   intro o ho
-  have hAD : A ≤ K0 X n H := comp_le_K0 hA
+  have hAD : A ≤ K0 X n H := sca_le_K0 hA
   have hoC : o ∈ normalizer (H : Set X) :=
     Subgroup.le_normalizer (K0_le n H (oddCoreOf_le (K0 X n H) ho))
   refine (normalizes_of_comm hA hoC ?_).1
@@ -209,7 +211,7 @@ theorem core_le_normalizer_comp {H A : Subgroup X} (hA : Sec5Comp X n H A) :
   have e : ⁅a, o⁆ = (a * o * a⁻¹) * o⁻¹ := by simp only [commutatorElement_def]
   rw [e]
   exact (pPrimeCoreOf 2 (K0 X n H)).mul_mem
-    ((Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem (hAD ha)) o).1 ho)
+    ((Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hAD ha)) o).1 ho)
     ((pPrimeCoreOf 2 (K0 X n H)).inv_mem ho)
 
 omit [Finite X] in

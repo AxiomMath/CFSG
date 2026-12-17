@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.E6.StdF4Opposite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -131,13 +132,6 @@ theorem ncard_conjOrbit_centralizer_of_mem
     Set.ncard_image_of_injective _ SemidirectProduct.inl_injective, ncard_levPoints]
   rfl
 
-theorem orderOf_mul_comm_of {M : Type*} [Group M] (a b : M) :
-    orderOf (b * a) = orderOf (a * b) := by
-  have e : b * a = MulAut.conj a⁻¹ (a * b) := by
-    rw [MulAut.conj_apply]
-    group
-  rw [e, MulEquiv.orderOf_eq]
-
 theorem ne_of_commute_of_orderOf
     {p q x : stdGroup} (hpq : orderOf (p * q) = 3)
     (hp : p * p = 1) (hq : q * q = 1) (h1 : Commute x p) (h2 : Commute x q) : x ≠ p := by
@@ -148,11 +142,6 @@ theorem ne_of_commute_of_orderOf
   rw [hpq] at this
   exact absurd this (by decide)
 
-theorem mul_self_of_mem_rootClass
-    {x : stdGroup} (hx : x ∈ rootClass) : x * x = 1 := by
-  rw [← pow_two]
-  exact sq_of_mem_rootClass hx
-
 theorem ncard_conjOrbit_of_commute
     {p q x : stdGroup} (hp : p ∈ rootClass) (hq : q ∈ rootClass)
     (hpq : orderOf (p * q) = 3) (hx : x ∈ rootClass) (h1 : Commute x p) (h2 : Commute x q) :
@@ -160,11 +149,11 @@ theorem ncard_conjOrbit_of_commute
       (SemidirectProduct.inl x : GStar)).ncard = 44352 := by
   obtain ⟨g, hgt, hgq, -, hN⟩ :=
     (standard_F4_opposite_root_common_neighbor_geometry).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 p q hp hq hpq
-  have hpp := mul_self_of_mem_rootClass hp
-  have hqq := mul_self_of_mem_rootClass hq
+  have hpp := FixedE6Root.mul_self_of_mem_rootClass hp
+  have hqq := FixedE6Root.mul_self_of_mem_rootClass hq
   have hxN : x ∈ commonNbrs p q :=
     ⟨hx, ne_of_commute_of_orderOf hpq hpp hqq h1 h2, h1,
-      ne_of_commute_of_orderOf ((orderOf_mul_comm_of p q).trans hpq) hqq hpp h2 h1, h2⟩
+      ne_of_commute_of_orderOf ((orderOf_mul_comm' p q).trans hpq) hqq hpp h2 h1, h2⟩
   rw [hN, commonNbrs_eq] at hxN
   obtain ⟨y, hy, rfl⟩ := hxN
   have e1 : (SemidirectProduct.inl p : GStar) =
@@ -218,7 +207,7 @@ theorem standard_F4_Weyl_pair_orbit_and_opposite_slice :
     ⟨repPoint_two_mem_rootClass, coe_repPoint_two⟩, rootLeviSet_eq_conjOrbit,
     leviG_mem_rootClass_iff, ncard_conjOrbit_parStar_repPoint_two,
     fun p q hp hq hpq x hx h1 h2 => ⟨ncard_conjOrbit_of_commute hp hq hpq hx h1 h2,
-      ncard_conjOrbit_of_commute hq hp ((orderOf_mul_comm_of p q).trans hpq) hx h2 h1⟩⟩
+      ncard_conjOrbit_of_commute hq hp ((orderOf_mul_comm' p q).trans hpq) hx h2 h1⟩⟩
   · rcases level_cases w with h | h | h | h | h
     · exact ⟨0, (level_eq w).symm.trans h⟩
     · exact ⟨1, (level_eq w).symm.trans h⟩

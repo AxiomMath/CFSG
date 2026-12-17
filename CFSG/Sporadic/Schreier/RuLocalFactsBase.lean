@@ -56,33 +56,7 @@ theorem range_closure {G M : Type*} [Group G] [Group M] {X : Set G}
   rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map] at h
   exact h
 
-theorem card_ker_mul_card_range {G M : Type*} [Group G] [Group M] (f : G →* M) :
-    Nat.card f.ker * Nat.card f.range = Nat.card G := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-
-theorem injective_of_card_range {G M : Type*} [Group G] [Group M] [Finite G] (f : G →* M)
-    (h : Nat.card f.range = Nat.card G) : Function.Injective f := by
-  have hk := card_ker_mul_card_range f
-  rw [h] at hk
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have h1 : Nat.card f.ker = 1 := by
-    have := Nat.eq_of_mul_eq_mul_right hpos (hk.trans (one_mul _).symm)
-    exact this
-  exact (MonoidHom.ker_eq_bot_iff f).1 (Subgroup.card_eq_one.1 h1)
-
 theorem closure_list_eq {G : Type*} [Group G] (l : List G) :
     Subgroup.closure {g | g ∈ l} = Subgroup.closure {g | g ∈ l} := rfl
-
-theorem setOf_mem_pair {G : Type*} (a b : G) : {g | g ∈ [a, b]} = ({a, b} : Set G) := by
-  ext g
-  simp
-
-theorem getElem!_ofFn' {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
-theorem ruField4060_get {f j : ℕ} (hj : j < (ruLines4060.getD f (0, 0)).2) :
-    (ruField4060 f)[j]! = ruArr4060 ((ruLines4060.getD f (0, 0)).1 + j) := by
-  rw [ruField4060, getElem!_ofFn' _ hj]
 
 end CFSG.Sporadic.RuSchreier

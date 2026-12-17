@@ -87,7 +87,7 @@ theorem closure_sqMap_ne_top_of_conj_mem
   have hPG : IsSylowOf 2 P ⊤ := isSylowOf_of_card le_top
     ((Nat.card_congr ((MulAut.conj g).toEquiv.subtypeEquiv fun _ => Iff.rfl)).trans
       hRG.card_eq)
-  obtain ⟨S, hSC, hRS⟩ := AS76b.exists_isSylowOf_le (inf_le_right : R ⊓ C ≤ C)
+  obtain ⟨S, hSC, hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (inf_le_right : R ⊓ C ≤ C)
     (hRG.isPGroup.to_le inf_le_left)
   obtain ⟨k, hkC, hk⟩ := (hPG.of_le hPC le_top).exists_mem_conj hSC
   have hkx : k⁻¹ * x * k = x := by
@@ -159,14 +159,5 @@ theorem closure_sqMap_ne_top_of_conj_mem
 end SzR
 
 end Sec3
-
-theorem isSylowOf_top_of_isSylowOf_normalizer' {G : Type} [Group G] [Finite G]
-    {R : Subgroup G} (hR : IsSylowOf 2 R (normalizer (R : Set G))) : IsSylowOf 2 R ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hnot
-  obtain ⟨S, hRS, z, hzS, hzN, hzR⟩ := exists_mem_normalizer_of_not_isSylowOf hR.isPGroup hnot
-  have heq := hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hzN))
-    (S.isPGroup.to_le (sup_le hRS (zpowers_le.mpr hzS)))
-  exact hzR (heq ▸ mem_sup_right (mem_zpowers z))
 
 end CFSG.ComponentClassification.GMS78

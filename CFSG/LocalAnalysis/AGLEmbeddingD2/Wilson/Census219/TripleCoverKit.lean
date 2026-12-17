@@ -133,13 +133,4 @@ theorem eq_alternatingGroup_of_card {m : ℕ} (hm : 3 ≤ m) (H : Subgroup (Perm
     exact H.mul_mem (hsq _) (hsq _)
   exact (Subgroup.eq_of_le_of_card_ge h3 hH.le).symm
 
-theorem isTripleCover_of_mulEquiv {A B S : Type*} [Group A] [Group B] [Group S] (e : A ≃* B)
-    (h : CFSG.RankThree.PartTwo.Sec4.IsTripleCover A S) :
-    CFSG.RankThree.PartTwo.Sec4.IsTripleCover B S := by
-  obtain ⟨hc, ⟨q⟩⟩ := h
-  refine ⟨?_, ⟨?_⟩⟩
-  · rw [← hc]
-    exact Nat.card_congr (Subgroup.centerCongr e).symm.toEquiv
-  · exact (QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e)).symm.trans q
-
 end CFSG.AGLEmbeddingD2.Wilson.Census219

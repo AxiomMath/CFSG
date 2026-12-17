@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64PointFusion
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -28,9 +29,6 @@ local notation "𝒩₁₀" =>
   (normalizer ((ptSub φ z hb e : Subgroup G) : Set G) ⊓
     centralizer (Singleton.singleton z : Set G) : Subgroup G)
 
-theorem zmod_two_eq_zero_or_eq_one : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
-  decide
-
 include he hnd hzC hsup hinf hz in
 theorem mem_ptSub_of_forall_conj {m : G}
     (h : ∀ v : 𝔼 × ZMod 2, m * ptHom he hb φ hzC hz (Multiplicative.ofAdd (v, 1)) =
@@ -43,7 +41,7 @@ theorem mem_ptSub_of_forall_conj {m : G}
       ptHom he hb φ hzC hz x ∈ centralizer ({m} : Set G) := by
     intro x
     obtain ⟨⟨v, ε⟩, rfl⟩ : ∃ p, Multiplicative.ofAdd p = x := ⟨Multiplicative.toAdd x, rfl⟩
-    rcases zmod_two_eq_zero_or_eq_one ε with rfl | rfl
+    rcases zmod2_cases ε with rfl | rfl
     · have hv : Multiplicative.ofAdd (v, (0 : ZMod 2)) =
           Multiplicative.ofAdd (v, (1 : ZMod 2)) * Multiplicative.ofAdd ((0 : 𝔼 × ZMod 2), 1) := by
         rw [← ofAdd_add, Prod.mk_add_mk, add_zero]
@@ -146,7 +144,7 @@ theorem ptHom_pointElt (w : 𝔼) (c ε : ZMod 2) :
     apply pointElt_ext
     change pointMap b (e (Sum.inl 0)) (w : V) (c + ptQuad e w + ptQuad e w) =
       pointMap b (e (Sum.inl 0)) (w : V) c
-    rw [add_assoc, zmod_two_add_self_eq_zero, add_zero]
+    rw [add_assoc, two_add_self, add_zero]
   rw [ptHom_apply, ptHomV_apply, hX]
 
 theorem ptStab_conj_pointElt (n : 𝒩₁₀) (w : 𝔼) (c : ZMod 2) :
@@ -160,7 +158,7 @@ theorem ptStab_conj_pointElt (n : 𝒩₁₀) (w : 𝔼) (c : ZMod 2) :
     rw [OddQuadraticFive.hV_apply]
     change (OddQuadraticFive.sE s w,
       c + ptQuad e w + ptQuad e w + ptQuad e (OddQuadraticFive.sE s w)) = _
-    rw [add_assoc c, zmod_two_add_self_eq_zero, add_zero]
+    rw [add_assoc c, two_add_self, add_zero]
   rw [← hs, h1, ptHom_pointElt, ptHom_pointElt, zPow_zero, mul_one, mul_one] at h
   exact h
 
@@ -196,7 +194,7 @@ theorem ker_ptStab :
     have hx : ptHom he hb φ hzC hz (Multiplicative.ofAdd (v, 0)) ∈ ptSub φ z hb e := by
       rw [← range_ptHom he hb φ hzC hz]
       exact ⟨_, rfl⟩
-    rw [mul_comm_of_isElementaryAbelian hBe h hx, mul_inv_cancel_right]
+    rw [Sporadic.LySchreier.ea_comm hBe h hx, mul_inv_cancel_right]
 
 omit he hnd in
 theorem stabilizer_conjClass_ptSub :
@@ -226,7 +224,7 @@ theorem ker_toPermHom_conjClass_ptSub (hfull₁ : conjClass 𝒩₁ z = z • (�
     exact h1
   · rintro hm x ⟨g, hg, rfl⟩
     have hxB : g * z * g⁻¹ ∈ ptSub φ z hb e :=
-      (mem_normalizer_iff.1 hg z).1 (mem_sup_right (mem_zpowers z))
-    rw [mul_comm_of_isElementaryAbelian hBe hm hxB, mul_inv_cancel_right]
+      (mem_normalizer_iff.1 hg z).1 (Subgroup.mem_sup_right (mem_zpowers z))
+    rw [Sporadic.LySchreier.ea_comm hBe hm hxB, mul_inv_cancel_right]
 
 end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64

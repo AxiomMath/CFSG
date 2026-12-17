@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Back112Kfacts
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Transport
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.Dihedral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem rankTwoShape_of_injective {P : Subgroup G} (ι : D →* G) (hι : Functi
       exact ⟨d, hVW ha, rfl⟩
     · rintro _ ⟨w, -, rfl⟩
       exact (hP ▸ ⟨w, rfl⟩ : ι w ∈ P)
-    · refine Back.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+    · refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
       · obtain ⟨w, hw, rfl⟩ := hu
         obtain ⟨w', hw', rfl⟩ := hv
         rw [← map_mul, ← map_mul, (hW w hw).2 w' hw']
@@ -209,7 +210,7 @@ theorem exists_dihedral_of_sylow_kBar {G : Type} [Group G] [Finite G] {K P : Sub
       rw [map_one]; exact hp)
     have h4 : (p : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
     have h5 : ((p : ↥K) : G) ∈ pPrimeCoreOf 2 K :=
-      Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨(p : ↥K).2, h4⟩
+      Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨(p : ↥K).2, h4⟩
     have hp' : ((p : ↥K) : G) ∈ P := Subgroup.mem_subgroupOf.1 p.2
     have h7 : ((p : ↥K) : G) ∈ P ⊓ pPrimeCoreOf 2 K := ⟨hp', h5⟩
     rw [Back.Setup91.inf_pPrimeCoreOf_eq_bot K hP.isPGroup, Subgroup.mem_bot] at h7
@@ -223,7 +224,7 @@ theorem exists_dihedral_of_sylow_kBar {G : Type} [Group G] [Finite G] {K P : Sub
       Subgroup.range_subtype, inf_eq_left.2 hP.le]
     exact hP
   have hSyl : IsSylowOf 2 (P'.map φ) (IVK.innAut (kBar K)) := by
-    have := Thm1.isSylowOf_map_hom φ hSylTop
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map φ hSylTop
     rwa [Subgroup.map_top, hrange] at this
   obtain ⟨T', hBT'⟩ := hSyl.isPGroup.exists_le_sylow
   obtain ⟨e', N, hNT⟩ := IVK.ivk_1_2a_exists F hF (kBar K) e T'
@@ -236,7 +237,7 @@ theorem exists_dihedral_of_sylow_kBar {G : Type} [Group G] [Finite G] {K P : Sub
   let ψ : ↥P ≃* ↥N.P :=
     (Subgroup.subgroupOfEquivOfLe hP.le).symm.trans
       ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange'))
-  exact ⟨n, Thm1.isDihedralTwoGroup_of_equiv ψ hn⟩
+  exact ⟨n, P34Real.isDihedralTwoGroup_of_equiv' ψ hn⟩
 
 end Dih
 
@@ -263,11 +264,11 @@ theorem card_sylow_L2_five {G : Type} [Group G] [Finite G] {K P : Subgroup G}
     Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
   have h60 : (60 : ℕ).factorization 2 = 2 := by
     have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-      Back.Setup91.factorization_two_of_odd (by decide : Odd 15)]
+      factorization_two_of_odd (by decide : Odd 15)]
   rw [hP.card_eq, hKcard, hK60, Nat.factorization_mul (by norm_num) Nat.card_pos.ne',
-    Finsupp.add_apply, Back.Setup91.factorization_two_of_odd hodd, add_zero, h60]
+    add_apply, factorization_two_of_odd hodd, add_zero, h60]
   norm_num
 
 end CFSG.GH74.GLS.Th2

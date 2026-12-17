@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.ParrottCert
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -42,12 +44,6 @@ abbrev Letter : Type := Option (Fin 4)
   (∀ j : Fin 6, (prodRev (w.map (letterMat e₁ e₂ e₃ e₄ d₁ d₂ d₃ T))) 5 j = if j = 5 then 1 else 0) ∧
     blk (prodRev (w.map (letterMat e₁ e₂ e₃ e₄ d₁ d₂ d₃ T))) ∉ SL
 
-theorem pow_val_add {G : Type*} [Group G] {b : G} (hb : b * b = 1) (x y : ZMod 2) :
-    b ^ (x + y).val = b ^ x.val * b ^ y.val := by
-  have h2 : ∀ k : ℕ, b ^ (k % 2) = b ^ k := fun k => by
-    conv_rhs => rw [← Nat.div_add_mod k 2, pow_add, pow_mul, sq, hb, one_pow, one_mul]
-  rw [ZMod.val_add, h2, pow_add]
-
 theorem ofFn_prod_pow_add {G : Type*} [Group G] {m : ℕ} (b : Fin m → G)
     (hc : ∀ i j, b i * b j = b j * b i) (hs : ∀ i, b i * b i = 1) (n n' : Fin m → ZMod 2) :
     (List.ofFn fun j => b j ^ (n j + n' j).val).prod =
@@ -57,7 +53,7 @@ theorem ofFn_prod_pow_add {G : Type*} [Group G] {m : ℕ} (b : Fin m → G)
   | succ m ih =>
     simp only [List.ofFn_succ, List.prod_cons]
     rw [ih (fun j => b j.succ) (fun i j => hc _ _) (fun i => hs _) (fun j => n j.succ)
-      (fun j => n' j.succ), pow_val_add (hs 0)]
+      (fun j => n' j.succ), zpow_val_add (hs 0)]
     set P := (List.ofFn fun j : Fin m => b j.succ ^ (n j.succ).val).prod
     set P' := (List.ofFn fun j : Fin m => b j.succ ^ (n' j.succ).val).prod
     have hcm : Commute (b 0 ^ (n' 0).val) P := by

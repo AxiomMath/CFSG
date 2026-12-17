@@ -42,9 +42,9 @@ theorem fi23_pin_facts_of {TY TG : Table} {y g : CFSG.Sporadic.Fi23.J} (hY : Rep
   have hne : y ≠ 1 := ne_one_of_rep hY h2
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   have hrel : y * g = g * y ^ 4 := eq_of_eqTab (hY.compT hG) (hG.compT (hY.powT hn 4)) h3
-  have hcomm : d * y = y * d := eq_of_eqTab (rep_dTable.compT hY) (hY.compT rep_dTable) h4
-  have hd2 : d ^ 2 = 1 := eq_of_eqTab (rep_dTable.powT hn 2) (Rep.idT hn) h5
-  have hd1 : d ≠ 1 := ne_one_of_rep rep_dTable h6
+  have hcomm : d * y = y * d := eq_of_eqTab (Monster.Existence.Fi23Sp8.rep_dTable.compT hY) (hY.compT Monster.Existence.Fi23Sp8.rep_dTable) h4
+  have hd2 : d ^ 2 = 1 := eq_of_eqTab (Monster.Existence.Fi23Sp8.rep_dTable.powT hn 2) (Rep.idT hn) h5
+  have hd1 : d ≠ 1 := ne_one_of_rep Monster.Existence.Fi23Sp8.rep_dTable h6
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact ⟨orderOf_eq_prime h13 hne, hrel, hcomm, orderOf_eq_prime hd2 hd1⟩
 

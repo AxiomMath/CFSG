@@ -9,6 +9,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Step3
 import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Step4
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoBound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -78,7 +79,7 @@ theorem str86_b2_false_of_relIndex_D_eq_q
   obtain ⟨X0, hmemX0, hQX0, -, hcommX0, hX0S⟩ := str86_exists_X0_commutator hF hSB hk hFc hU3
   have hBX0 : bigB L1 L2 S ≤ Subgroup.normalizer (X0 : Set G) := by
     rw [← hcommX0]
-    refine F1.le_normalizer_sup (fun g hg => ?_) hBQ1
+    refine A1a.le_normalizer_sup (fun g hg => ?_) hBQ1
     have h := hSB hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h ⊢
     rw [Subgroup.map_commutator, h]
@@ -123,12 +124,12 @@ theorem str86_b2_false_of_relIndex_D_eq_q
       rw [hED g hg hgB]
       obtain ⟨hd1, hd2⟩ := Subgroup.mem_inf.mp hd'
       obtain ⟨hq1, hq2⟩ := Subgroup.mem_inf.mp hq
-      rw [mem_conj_smul_iff', inv_inv] at hd1
+      rw [H13.AS91.mem_conj_smul, inv_inv] at hd1
       have hgd : g * d * g⁻¹ ∈ Q1 L1 L2 S ⊓ Q2 L1 L2 S :=
         Subgroup.mem_inf.mpr ⟨hd1, (Subgroup.mem_normalizer_iff.mp (hQ2P2 hg) d).mp hd2⟩
       have hgq : g * q * g⁻¹ ∈ (MulAut.conj g • Q1 L1 L2 S) ⊓ Q2 L1 L2 S := by
         refine Subgroup.mem_inf.mpr ⟨?_, (Subgroup.mem_normalizer_iff.mp (hQ2P2 hg) q).mp hq2⟩
-        rw [mem_conj_smul_iff']
+        rw [H13.AS91.mem_conj_smul]
         have e : g⁻¹ * (g * q * g⁻¹) * g = q := by group
         rw [e]
         exact hq1
@@ -149,7 +150,7 @@ theorem str86_b2_false_of_relIndex_D_eq_q
     rw [← hcore h hh hhB]
     refine Subgroup.mem_inf.mpr ⟨hX0S (Subgroup.commutator_mem_commutator
       (Subgroup.mem_inf.mp hx).1 (hQ2S hm)), ?_⟩
-    rw [mem_conj_smul_iff']
+    rw [H13.AS91.mem_conj_smul]
     have hx' : h⁻¹ * x * h ∈ E := by
       have h' := hconjE h⁻¹ ((P2 L1 L2 S).inv_mem hh) x hx
       rwa [inv_inv] at h'
@@ -266,7 +267,7 @@ theorem str86_b2_false_of_relIndex_D_eq_q
     mem_oTwoUpper_of_odd ((le_sup_left : L2 ≤ L2 ⊔ Q2 L1 L2 S) hωL) (by rw [hω3]; decide)
   have hOsup : oTwoUpper (L2 ⊔ Q2 L1 L2 S) ⊔ Q2 L1 L2 S = L2 ⊔ Q2 L1 L2 S := by
     rcases eq_or_eq_sup_of_normal_of_isL2Quot hF.toW hn hL2 (sup_le (oTwoUpper_le _) le_sup_right)
-      (F1.le_normalizer_sup (le_normalizer_oTwoUpper _) (hHP2.trans hQ2P2)) le_sup_right
+      (A1a.le_normalizer_sup (le_normalizer_oTwoUpper _) (hHP2.trans hQ2P2)) le_sup_right
       with h | h
     · exfalso
       have hωQ : ω ∈ Q2 L1 L2 S := h.le (Subgroup.mem_sup_left hωO)
@@ -300,7 +301,7 @@ theorem str86_b2_false_of_relIndex_D_eq_q
       · have e : g * x * g⁻¹ = (g * x * g⁻¹ * x⁻¹) * x := by group
         rw [e]
         exact (Q1 L1 L2 S).mul_mem (hKQ1 hc) (Subgroup.mem_inf.mp hx).1
-      · rw [mem_conj_smul_iff']
+      · rw [H13.AS91.mem_conj_smul]
         have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
         rw [e]
         exact (Subgroup.mem_inf.mp hx).1

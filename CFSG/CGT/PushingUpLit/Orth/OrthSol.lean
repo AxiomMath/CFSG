@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.Orth.OrthCount
 public import CFSG.CGT.PushingUpLit.Orth.OrthSolVec
 public import CFSG.CGT.PushingUpLit.J42.S5Halves
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -96,7 +99,7 @@ theorem mem_Q_iff (x : G) : x ∈ pCoreOf 2 M ↔ ∃ v, U.elt v = x := by
       by_cases h1 : r = 1
       · exact Or.inl h1
       · right
-        exact eq_of_card_le_two (H := ↥(rOf M X)) U.hR (a := ⟨r, hr⟩) (b := ⟨U.r0, U.hr0⟩)
+        exact eq_of_ne_one_of_card_le_two (E := ↥(rOf M X)) U.hR (a := ⟨r, hr⟩) (b := ⟨U.r0, U.hr0⟩)
           (fun h => h1 (congrArg Subtype.val h)) (fun h => U.hr01 (congrArg Subtype.val h))
           |> congrArg Subtype.val
     have hu : S.D.β.symm (S.D.β ⟨w, hw⟩) = ⟨w, hw⟩ := S.D.β.symm_apply_apply _
@@ -161,7 +164,7 @@ noncomputable def orthCfg : OrthCfg G M (pCoreOf 2 M) where
   centralizer_Q := (S.centralizer_Q_eq U.hT).le
 
 theorem rigid_cent {v : Vec5} (hv : Rigid v) : Subgroup.centralizer ({U.elt v} : Set G) ≤ M := by
-  rw [centralizer_singleton_eq_zpowers]
+  rw [y10xA_centralizer_singleton_eq]
   obtain ⟨hv0, hw⟩ := hv
   by_cases h5 : wt v = 5
   · have hvo := eq_ones_of_wt_five v h5
@@ -190,11 +193,11 @@ theorem two_constrained {v : Vec5} (hv : v ≠ 0) : ∃ P : Subgroup G,
   have hxQ : U.elt v ∈ pCoreOf 2 M := (U.mem_Q_iff _).2 ⟨v, rfl⟩
   have hB : Subgroup.zpowers (U.elt v) ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers (U.elt v)) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hxQ)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hxQ)
   have hcons := centralizer_two_constrained S.hyp.charTwo hB hB2
-  rw [centralizer_singleton_eq_zpowers]
+  rw [y10xA_centralizer_singleton_eq]
   exact ⟨_, ⟨pCoreOf_le_self _, fun k hk p hp => pCoreOf_normalized _ hk hp,
-    isPGroup_pCoreOf' _, fun N hNK hnorm hN => le_pCoreOf_of_normalized hNK hnorm hN⟩, hcons⟩
+    LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _, fun N hNK hnorm hN => le_pCoreOf_of_normalized hNK hnorm hN⟩, hcons⟩
 
 theorem centInM : CentInM S := by
   intro x hx hx1

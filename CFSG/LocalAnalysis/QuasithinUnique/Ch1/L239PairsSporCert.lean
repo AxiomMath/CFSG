@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,33 +14,6 @@ open scoped commutatorElement
 section Lists
 
 variable {X : Type*} [Group X]
-
-theorem subgroupOfList_exists [Finite X] (L : List X) (h1 : (1 : X) ∈ L)
-    (hmul : ∀ x ∈ L, ∀ y ∈ L, x * y ∈ L) : ∃ H : Subgroup X, ∀ x, x ∈ H ↔ x ∈ L := by
-  have hpow : ∀ x ∈ L, ∀ n : ℕ, x ^ n ∈ L := by
-    intro x hx n
-    induction n with
-    | zero => simpa using h1
-    | succ n ih => rw [pow_succ]; exact hmul _ ih _ hx
-  have hinv : ∀ x ∈ L, x⁻¹ ∈ L := by
-    intro x hx
-    have hpos := orderOf_pos x
-    have : x⁻¹ = x ^ (orderOf x - 1) := by
-      rw [eq_comm, ← mul_eq_one_iff_eq_inv', ← pow_succ', Nat.sub_add_cancel hpos,
-        pow_orderOf_eq_one]
-    rw [this]
-    exact hpow x hx _
-  exact ⟨{ carrier := {x | x ∈ L}
-           one_mem' := h1
-           mul_mem' := fun {a b} ha hb => hmul a ha b hb
-           inv_mem' := fun {x} hx => hinv x hx }, fun x => Iff.rfl⟩
-
-theorem card_of_list {H : Subgroup X} {L : List X} (hL : L.Nodup) (h : ∀ x, x ∈ H ↔ x ∈ L) :
-    Nat.card ↥H = L.length := by
-  classical
-  have h1 : Nat.card ↥H = Nat.card {x // x ∈ L.toFinset} :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun x => (h x).trans List.mem_toFinset.symm)
-  rw [h1, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hL]
 
 theorem mem_normalizer_of_lists (A : Subgroup X) (Al : List X) (hA : ∀ y, y ∈ A ↔ y ∈ Al)
     (g : X) : g ∈ Subgroup.normalizer (A : Set X) ↔

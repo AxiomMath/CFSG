@@ -26,20 +26,6 @@ namespace CFSG.RankThree.PartTwo.J2Residue
 
 open scoped commutatorElement
 
-private theorem le_pCore_of_isPGroup_of_le_fittingSubgroup {H : Type*} [Group H] [Finite H]
-    {p : ℕ} [Fact p.Prime] {D : Subgroup H} (hD : IsPGroup p D)
-    (hDF : D ≤ CFSG.fittingSubgroup H) : D ≤ CFSG.pCore p H := by
-  set F : Subgroup H := CFSG.fittingSubgroup H with hF
-  have hD' : IsPGroup p (D.subgroupOf F) := hD.comap_subtype
-  obtain ⟨S, hS⟩ := hD'.exists_le_sylow
-  have hSn : (S : Subgroup F).Normal := inferInstance
-  have hSc : (S : Subgroup F).Characteristic := Sylow.characteristic_of_normal S hSn
-  have hmapn : ((S : Subgroup F).map F.subtype).Normal := inferInstance
-  have hle : (S : Subgroup F).map F.subtype ≤ CFSG.pCore p H :=
-    le_sSup ⟨hmapn, S.isPGroup.map _⟩
-  intro x hx
-  exact hle ⟨⟨x, hDF hx⟩, hS hx, rfl⟩
-
 private theorem exists_prime_not_le_centralizer_pCoreOf {G : Type*} [Group G] [Finite G]
     {Θ U : Subgroup G} (hs : Group.IsSolvable ↥Θ) (h3 : ¬ 3 ∣ Nat.card Θ)
     (hO2 : CFSG.pCore 2 ↥Θ = ⊥) (hUΘ : U ≤ Θ) (hU2 : IsPGroup 2 U) (hU1 : U ≠ ⊥) :
@@ -75,7 +61,7 @@ private theorem exists_prime_not_le_centralizer_pCoreOf {G : Type*} [Group G] [F
     exact Subtype.ext this
   have hF := CFSG.subgroup_le_centralizer_fitting_of_le_centralizer_pCores hcent
   have hFF := hF.trans (CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hs)
-  have hle := le_pCore_of_isPGroup_of_le_fittingSubgroup hU₀2 hFF
+  have hle := Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup hU₀2 hFF
   rw [hO2] at hle
   apply hU1
   rw [eq_bot_iff]

@@ -17,17 +17,12 @@ structure BGen (b b₁ b₂ : G) (B : Subgroup G) : Prop where
   mem : ∀ x ∈ B, ∃ i j k : ℤ, x = b ^ i * b₁ ^ j * b₂ ^ k
   bmem : b ∈ B ∧ b₁ ∈ B ∧ b₂ ∈ B
 
-private theorem zpow_mod_three {x : G} (hx : x ^ 3 = 1) (i : ℤ) : x ^ i = x ^ (i % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv i 3, zpow_add, zpow_mul]
-  have : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-  rw [this, one_zpow, mul_one]
-
 
 private theorem zpow_eq_pow_fin {A : Type} [Group A] {y : A} (hy : y ^ 3 = 1) (i : ℤ) :
     ∃ r : Fin 3, y ^ i = y ^ (r : ℕ) ∧ ((r : ℕ) : ℤ) = i % 3 := by
   have h : (((i % 3).toNat : ℕ) : ℤ) = i % 3 := Int.toNat_of_nonneg (by omega)
   refine ⟨⟨(i % 3).toNat, by omega⟩, ?_, h⟩
-  rw [zpow_mod_three hy i]
+  rw [zpow_emod_three hy i]
   show y ^ (i % 3) = y ^ ((i % 3).toNat)
   conv_lhs => rw [← h]
   rw [zpow_natCast]

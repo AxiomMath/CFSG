@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item189KTypeBridge
 import CFSG.RankThree.PartTwo.Sec18.Item189KType
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -40,7 +41,7 @@ theorem step189KType
         K).symm.trans hr)
   have : IsSimpleGroup G := hH.isSimpleGroup
   have hMtop : M ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot hH.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.mem_scriptM.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hH.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.mem_scriptM.1)
   have hKtop : K ≠ ⊤ := ne_top_of_le_ne_top hMtop (mem_thetaComponentsIn_iff.mp hK).1
   have hKG : IsKGroup ↥K := (hH.toTheoremFourHyp.sectionFourHyp hKtop).kGroup
   obtain ⟨i, ⟨e⟩⟩ : Assembly.InCatalog (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=

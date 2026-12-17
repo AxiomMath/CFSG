@@ -6,6 +6,7 @@ public import CFSG.CGT.T75P.Split
 public import CFSG.CGT.Timmesfeld75.Sec7Three
 public import CFSG.CGT.Timmesfeld75.AltCover
 import CFSG.GH74.M12.T1Nat
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -15,9 +16,6 @@ open CFSG.Open CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups Matrix
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G}
-
-theorem card_SL_three_two : Nat.card SL(3, GaloisField 2 1) = 168 :=
-  CFSG.GH74.M12.Thm1.card_SL3_galois
 
 theorem exists_lift_transvection {H : Subgroup G} [(T.subgroupOf H).Normal]
     (e : ↥H ⧸ T.subgroupOf H ≃* SL(3, GaloisField 2 1))
@@ -99,7 +97,7 @@ theorem exists_complement_hSub81 (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (h66
     rw [hπab] at this
     exact hs2 this
   have h8 : (x₁ * x₂) ^ 8 = 1 := by
-    have := elemAbelian_mul_self hTab h4T
+    have := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab h4T
     rw [← pow_add] at this
     exact this
   have h2ne : (x₁ * x₂) ^ 2 ≠ 1 := fun h => h2T (h ▸ T.one_mem)
@@ -197,7 +195,7 @@ theorem exists_complement_hSub81 (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63) (h66
     rw [Nat.card_prod, hcardT, hK₀card] at this
     exact this
   have hpg : IsPGroup 2 ↥(T ⊔ K₀) := by
-    have hT2 : IsPGroup 2 ↥T := isPGroup_two_of_isElemAbelian hTab
+    have hT2 : IsPGroup 2 ↥T := Quasithin.G92.isPGroup_two_of_elem hTab
     have hK2 : IsPGroup 2 ↥K₀ := IsPGroup.of_card (n := 3) (by rw [hK₀card]; norm_num)
     exact hT2.to_sup_of_normal_left' hK2 (hK₀H.trans hHN)
   have hle : T ⊔ K₀ ≤ H := sup_le hTH hK₀H

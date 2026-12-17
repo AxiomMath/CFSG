@@ -143,7 +143,7 @@ theorem exists_pair_witness (C : Cfg G M X n) (hn : 5 ≤ n)
         _ = u * m := by rw [hc]
 
 omit [Finite G] in
-private theorem exists_two_ne_one {T : Subgroup G} (hT : ∃ a b c : ↥T, a ≠ b ∧ a ≠ c ∧ b ≠ c) :
+public theorem exists_two_ne_one {T : Subgroup G} (hT : ∃ a b c : ↥T, a ≠ b ∧ a ≠ c ∧ b ≠ c) :
     ∃ τ₁ ∈ T, ∃ τ₂ ∈ T, τ₁ ≠ 1 ∧ τ₂ ≠ 1 ∧ τ₁ ≠ τ₂ := by
   obtain ⟨a, b, c, hab, hac, hbc⟩ := hT
   by_cases ha : (a : G) = 1
@@ -260,7 +260,7 @@ theorem false_of_caseI (C : Cfg G M X n) (D : C.PiData) (hn : 8 ≤ n)
     have h2T : 2 ∣ Nat.card ↥T := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hT2 : IsPGroup 2 ↥T :=
-        (isPGroup_pCoreOf' (Subgroup.centralizer (X : Set G))).map (MulAut.conj g).toMonoidHom
+        (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (Subgroup.centralizer (X : Set G))).map (MulAut.conj g).toMonoidHom
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hT2
       have hcT : 3 ≤ Nat.card ↥T := by rw [hT, card_conj]; exact hcard
       rw [hk] at hcT ⊢

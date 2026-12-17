@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24A02
 public import CFSG.ClassicalInvolution.Asc77.AscS24CGraph
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,14 +29,6 @@ theorem mul_nf_of {x₁ x₃ : G} (hc : Commute x₁ x₃) (a b c d : ℤ) :
       = x₁ ^ a * (x₃ ^ b * x₁ ^ c) * x₃ ^ d := by group
     _ = x₁ ^ a * (x₁ ^ c * x₃ ^ b) * x₃ ^ d := by rw [← h]
     _ = x₁ ^ (a + c) * x₃ ^ (b + d) := by rw [zpow_add, zpow_add]; group
-
-theorem conj_x₃_zpow_r_of {x₁ x₃ r : G} (hr₃ : r * x₃ * r⁻¹ = x₃ * x₁) (hc : Commute x₁ x₃)
-    (n : ℤ) : x₃ ^ n * r * (x₃ ^ n)⁻¹ = x₁ ^ (-n) * r := by
-  have h1 : r * x₃ ^ (-n) * r⁻¹ = x₃ ^ (-n) * x₁ ^ (-n) := by
-    rw [← conj_zpow, hr₃, hc.symm.mul_zpow]
-  calc x₃ ^ n * r * (x₃ ^ n)⁻¹
-      = x₃ ^ n * (r * x₃ ^ (-n) * r⁻¹) * r := by group
-    _ = x₁ ^ (-n) * r := by rw [h1]; group
 
 theorem fix_of_trivMu_of (c : Q3CL.Thompson.Ctx Ω W) {t : G}
     (htN : t ∈ Subgroup.normalizer (W : Set G)) (hT : TrivMu Ω W t) (ρ : Thompson.Rep Ω W) :
@@ -124,14 +118,6 @@ namespace S24
 open CFSG.ClassicalInvolution.Asc77.S24
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
 
-theorem conj_t_zpow_of {x₂ x₃ r : G} (ht₃ : r * x₃ * r⁻¹ = x₃ * x₂) (hc : Commute x₂ x₃)
-    (n : ℤ) : x₃ ^ n * r * (x₃ ^ n)⁻¹ = x₂ ^ (-n) * r := by
-  have h1 : r * x₃ ^ (-n) * r⁻¹ = x₃ ^ (-n) * x₂ ^ (-n) := by
-    rw [← conj_zpow, ht₃, hc.symm.mul_zpow]
-  calc x₃ ^ n * r * (x₃ ^ n)⁻¹
-      = x₃ ^ n * (r * x₃ ^ (-n) * r⁻¹) * r := by group
-    _ = x₂ ^ (-n) * r := by rw [h1]; group
-
 theorem piG_eq_one_of_trivMu_of (φ : ↥(muGroup Ω W) ≃* Equiv.Perm (Fin 4)) {m : G}
     (hm : m ∈ MGrp Ω W) (hT : S24B.TrivMu Ω W m) : Thompson.piG W m = 1 := by
   have hcent : ∀ y : ↥(muGroup Ω W), S24B.piM Ω W ⟨m, hm⟩ * y = y * S24B.piM Ω W ⟨m, hm⟩ := by
@@ -153,7 +139,7 @@ theorem piG_eq_one_of_trivMu_of (φ : ↥(muGroup Ω W) ≃* Equiv.Perm (Fin 4))
     have h2 := congrArg φ (hcent (φ.symm σ))
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
   have hq1 : S24B.piM Ω W ⟨m, hm⟩ = 1 := by
-    have h := S24B.perm4_center _ (hφ _) (hφ _) (hφ _)
+    have h := perm4_center _ (hφ _) (hφ _) (hφ _)
     exact φ.injective (h.trans (map_one φ).symm)
   have h := congrArg Subtype.val hq1
   rw [S24B.piM_apply] at h
@@ -167,7 +153,7 @@ theorem conjSub_eq_of_conj_of (hΩ : HypOmegaMod Ω) {L : Subgroup G} (hL : L �
     rcases h with h | h <;> rw [h]
     · exact hx
     · exact L.inv_mem hx
-  have h2 : IsPGroup 2 ↥(Subgroup.zpowers x) := T7A.isPGroup_zpowers_of_orderOf_four o
+  have h2 : IsPGroup 2 ↥(Subgroup.zpowers x) := isPGroup_zpowers_of_orderOf_four o
   have h4 : 4 ≤ Nat.card ↥(Subgroup.zpowers x) := by rw [Nat.card_zpowers, o]
   exact hΩ.eq_of_le_of_le (hΩ.conjInvariant m L hL) hL h2 h4
     (Subgroup.zpowers_le.mpr hxm) (Subgroup.zpowers_le.mpr hx)

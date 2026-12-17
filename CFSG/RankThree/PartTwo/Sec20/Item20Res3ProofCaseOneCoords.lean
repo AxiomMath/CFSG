@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofCaseOne
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -31,7 +34,7 @@ theorem vecConj_injective {F : Type} [Field F] (g : SpecialLinearGroup (Fin 3) F
         ((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
           Multiplicative.toAdd y := congrArg Multiplicative.toAdd h
   have := congrArg (fun v => (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v) h'
-  simp only [mulVec_inv_mulVec] at this
+  simp only [Quasithin.Vol2.KGNat.g_ginv_mulVec] at this
   exact Multiplicative.toAdd.injective this
 
 omit [Finite G] in
@@ -41,14 +44,14 @@ theorem vecConj_surjective {F : Type} [Field F] (g : SpecialLinearGroup (Fin 3) 
   refine ⟨Multiplicative.ofAdd ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ Multiplicative.toAdd y), ?_⟩
   change Multiplicative.ofAdd (((g⁻¹ : SpecialLinearGroup (Fin 3) F) :
     Matrix (Fin 3) (Fin 3) F) *ᵥ _) = y
-  rw [toAdd_ofAdd, inv_mulVec_mulVec, ofAdd_toAdd]
+  rw [toAdd_ofAdd, Quasithin.Vol2.KGNat.ginv_g_mulVec, ofAdd_toAdd]
 
 omit [Finite G] in
 theorem lstab_le_vstab_of_card_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
     lstab F ≤ vstab F := by
   rintro g ⟨a, ha⟩
   show (g : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 = Pi.single 0 1
-  rcases eq_zero_or_eq_one_of_card_two hF a with h | h
+  rcases eq_zero_or_one_of_card_two hF a with h | h
   · exfalso
     apply mulVec_e0_ne_zero g
     rw [ha, h, zero_smul]
@@ -148,7 +151,7 @@ theorem caseOne_coords_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hTM : T ≤ M := hT.sylow.le
   have hKTM : kTwenty M c ⊔ T ≤ M := sup_le hKM hTM
   have hQT : CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) ≤ T :=
-    pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right hKTM)
+    CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right hKTM)
   have hOKN : CFSG.Open.pCoreOf 2 (kTwenty M c) ≤ N := by
     refine (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 (kTwenty M c)).trans le_sup_left) ?_
@@ -197,6 +200,6 @@ theorem caseOne_coords_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   refine ⟨F, inferInstance, inferInstance, α', β', hF2, hα's, hα'k,
     (vecConj_injective g).comp hβinj, (vecConj_surjective g).comp hβs₀, ?_, hN⟩
   intro a u v huv
-  rw [hβ'_apply, hβ'_apply, hβ₀' a u v huv, hα'_apply, mulVec_mul_mul, mulVec_inv_mulVec]
+  rw [hβ'_apply, hβ'_apply, hβ₀' a u v huv, hα'_apply, mulVec_mul_mul, Quasithin.Vol2.KGNat.g_ginv_mulVec]
 
 end CFSG.RankThree.PartTwo.Sec20.Res3

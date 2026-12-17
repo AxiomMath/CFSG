@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4N1
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4A
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6E26C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,12 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private lemma y6b_g_comm_M3 (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) :
-    ∀ m ∈ M3 c.s, c.g * m = m * c.g := by
-  intro m hm
-  have h := congrArg (· * c.g) (hF.2.2.2.1 hRT m hm)
-  simpa [mul_assoc] using h
 
 omit [Finite G] in
 private lemma y6b_conj_conj (x a : G) :
@@ -33,7 +28,7 @@ theorem y6b_E16_le_M3g (c : Ctx5 G L) : y6bE16 c ≤ M3 c.s ⊔ zpowers c.g := b
 theorem y6b_M3g_comm (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) :
     IsMulCommutative ↥(M3 c.s ⊔ zpowers c.g) := by
   have hM3 : IsMulCommutative ↥(M3 c.s) := y6e_M3_comm c hF
-  have hgc := y6b_g_comm_M3 c hF hRT
+  have hgc := y6f4a_ctx_M_cent c hF hRT
   rw [Subgroup.sup_eq_closure]
   refine Subgroup.isMulCommutative_closure ?_
   intro x hx y hy _
@@ -52,7 +47,7 @@ theorem y6b_M3g_comm (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) :
 theorem y6b_card_M3g (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Facts5)
     (hRT : c.s.R ≠ c.s.T) : Nat.card ↥(M3 c.s ⊔ zpowers c.g) = 128 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hgc := y6b_g_comm_M3 c hF hRT
+  have hgc := y6f4a_ctx_M_cent c hF hRT
   have hgH : c.g ∈ c.s.H := c.s.sylow_T.1 (y6b_g_mem_T c hRT)
   have hg_not_M3 : c.g ∉ M3 c.s := by
     intro hgM
@@ -80,7 +75,7 @@ theorem y6b_card_M3g (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Facts5)
     · have hk' : k % ((2 : ℕ) : ℤ) = 1 := hk
       have h1 : c.g ^ k = c.g := by rw [← zpow_mod_orderOf, hord, hk']; simp
       exact absurd (h1 ▸ hxM) hg_not_M3
-  have hprod := y6e_card_sup_mul_inf (H := zpowers c.g) (N := M3 c.s) hgnorm
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := zpowers c.g) (K := M3 c.s) hgnorm
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, hord, y6e_card_M3 c hH, mul_one] at hprod
   rw [sup_comm]
   omega

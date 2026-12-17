@@ -95,7 +95,7 @@ theorem conjSub_mem_deltaSet_su (hF : Nat.card F = (p ^ f) ^ 2)
         (unitaryInvolution F p f) (unitaryInvolution_involutive hF) 4 (Pi.single (1 : Fin 2) 1))
           g) s).map Φ := by
       rw [hXg]
-      exact Transvection.ModelRank.conjSub_map Φ _ s
+      exact CaseH.conjSub_map Φ _ s
     have hmem : conjSub X (Φ s) ∈ leviSet R A A₀ :=
       Levi.conjSub_mem_leviSet_of_mem_levi hR hX.1 hzl
     refine hD.sec12.mem_deltaSet_of_forall_commuting hB hmem fun Y hY => ?_
@@ -103,7 +103,7 @@ theorem conjSub_mem_deltaSet_su (hF : Nat.card F = (p ^ f) ^ 2)
     · obtain ⟨g', hYg⟩ := (hΔ Y).1 hY₁
       obtain ⟨w, hw0, hww, hwT⟩ := exists_isUTransGroup_of_mem₄ hF g'
       rw [hconj, hYg]
-      exact CaseMSU.commuting_map Φ ((hvT.conjSub s).commuting hσ hwT
+      exact RankThree.PartOne.D4RC.rcm_commuting_map Φ ((hvT.conjSub s).commuting hσ hwT
         (hWW _ _ (hs v hWv) (hW w _ hwT hw0 hww (hYg ▸ hY))))
     · have hle : conjSub X (Φ s) ≤ gen Δ₁ := by
         rw [hconj, ← hrange]

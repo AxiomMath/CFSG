@@ -58,7 +58,8 @@ theorem frameRho_eq_of_mulVec (ψ : Additive ↥Bs ≃+ FEVec n) {φ : MulAut �
   intro v
   obtain ⟨b, rfl⟩ : ∃ b : ↥Bs, ψ (Additive.ofMul b) = v :=
     ⟨Additive.toMul (ψ.symm v), by simp⟩
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, frameRho_mulVec, h]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    frameRho_mulVec, h]
 
 theorem frameRho_mem_feT_of_isReflection [Finite G] (hBs : IsElemAbelian 3 Bs)
     {𝒜 : Subgroup (MulAut ↥Bs)} {M : CoxeterMatrix (Fin n)} {e : M.Group ≃* ↥𝒜}

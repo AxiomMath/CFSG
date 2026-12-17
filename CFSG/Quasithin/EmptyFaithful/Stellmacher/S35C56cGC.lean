@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56cGB
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56Irr
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

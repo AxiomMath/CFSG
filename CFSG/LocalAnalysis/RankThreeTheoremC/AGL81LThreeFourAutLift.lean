@@ -2,19 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LThreeFourAutDefs
 import CFSG.LinearAlgebra.SteinbergBQAutomizerPermutation
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.AutSection
 
 open Module CFSG.LinearAlgebra.SteinbergBQ
-
-private theorem eq_one_of_pow_prime_pow {G : Type*} [Group G] {p q : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) {x : G} {m n : ℕ} (hm : x ^ (p ^ m) = 1)
-    (hn : x ^ (q ^ n) = 1) : x = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow m n ((Nat.coprime_primes hp hq).mpr hpq))
-    (orderOf_dvd_of_pow_eq_one hm) (orderOf_dvd_of_pow_eq_one hn))
 
 private theorem eq_of_map_eq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) {V : Type}
     [Group V] {Γ : Type*} [Group Γ] (ρ : MulAut V →* Γ)
@@ -28,69 +23,7 @@ private theorem eq_of_map_eq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p 
   have hm' : (x * y⁻¹) ^ (p ^ m) = 1 := by
     simpa using congrArg Subtype.val hm
   have hk' : (x * y⁻¹) ^ (q ^ k) = 1 := Subtype.ext (by simpa using hk)
-  exact mul_inv_eq_one.mp (eq_one_of_pow_prime_pow hp hq hpq hm' hk')
-
-private theorem exists_map_eq_and_lift {H L : Type*} [Group H] [Group L] [Finite H] {p : ℕ}
-    [Fact p.Prime] (f : H →* L) (hf : Function.Surjective f) {E : Subgroup L}
-    (hE : IsPGroup p E) :
-    ∃ S : Subgroup H, IsPGroup p S ∧ S.map f = E ∧
-      ∀ t ∈ Subgroup.normalizer (E : Set L), ∃ n ∈ Subgroup.normalizer (S : Set H), f n = t := by
-  set M : Subgroup H := E.comap f with hM
-  obtain ⟨Q⟩ : Nonempty (Sylow p M) := inferInstance
-  set S : Subgroup H := (Q : Subgroup M).map M.subtype with hS
-  have hSM : S ≤ M := Subgroup.map_subtype_le _
-  have hSE : S.map f = E := by
-    refine le_antisymm (Subgroup.map_le_iff_le_comap.mpr hSM) fun e he => ?_
-    let P : Sylow p E := Q.mapSurjective (f.subgroupComap_surjective E hf)
-    have htop : (⊤ : Subgroup E) ≤ (P : Subgroup E) :=
-      P.maximal_isPGroup.2 (hE.to_subgroup ⊤) le_top
-    have hmem : (⟨e, he⟩ : E) ∈ (P : Subgroup E) := htop (Subgroup.mem_top _)
-    rw [Sylow.coe_mapSurjective] at hmem
-    obtain ⟨x, hx, hxe⟩ := hmem
-    exact ⟨x, ⟨x, hx, rfl⟩, congrArg Subtype.val hxe⟩
-  refine ⟨S, Q.isPGroup.map M.subtype, hSE, fun t ht => ?_⟩
-  obtain ⟨h, rfl⟩ := hf t
-  set S' : Subgroup H := S.map (MulAut.conj h⁻¹).toMonoidHom with hS'
-  have hmemS' : ∀ x, x ∈ S' ↔ h * x * h⁻¹ ∈ S := by
-    intro x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      simpa [MulAut.conj_apply, mul_assoc] using hy
-    · intro hx
-      exact ⟨h * x * h⁻¹, hx, by simp [mul_assoc]⟩
-  have hS'M : S' ≤ M := by
-    intro x hx
-    have h1 : f (h * x * h⁻¹) ∈ E := hSM ((hmemS' x).mp hx)
-    rw [map_mul, map_mul, map_inv] at h1
-    exact (Subgroup.mem_normalizer_iff.mp ht (f x)).mpr h1
-  have hcard : Nat.card (S'.subgroupOf M) = p ^ (Nat.card M).factorization p := by
-    calc Nat.card (S'.subgroupOf M) = Nat.card S' :=
-          Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS'M).toEquiv
-      _ = Nat.card S := Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective
-      _ = Nat.card (Q : Subgroup M) := Subgroup.card_map_of_injective M.subtype_injective
-      _ = _ := Sylow.card_eq_multiplicity Q
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq M Q (Sylow.ofCard (S'.subgroupOf M) hcard)
-  have hcN : h * (c : H) ∈ Subgroup.normalizer (S : Set H) := by
-    refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-    obtain ⟨y, hy, rfl⟩ := hx
-    have h1 : c * y * c⁻¹ ∈ ((c • Q : Sylow p M) : Subgroup M) := by
-      rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul y (MulAut.conj c) _ hy
-    rw [hc, Sylow.coe_ofCard, Subgroup.mem_subgroupOf] at h1
-    have h2 := (hmemS' _).mp h1
-    have e : h * (c : H) * (y : H) * (h * (c : H))⁻¹ =
-        h * ((c * y * c⁻¹ : M) : H) * h⁻¹ := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      group
-    change h * (c : H) * (y : H) * (h * (c : H))⁻¹ ∈ S
-    rw [e]
-    exact h2
-  have hcE : f (c : H) ∈ S.map f := by
-    rw [hSE]
-    exact c.2
-  obtain ⟨s, hs, hsc⟩ := hcE
-  refine ⟨h * c * s⁻¹, Subgroup.mul_mem _ hcN (Subgroup.le_normalizer (S.inv_mem hs)), ?_⟩
-  rw [map_mul, map_mul, map_inv, hsc, mul_inv_cancel_right]
+  exact mul_inv_eq_one.mp (eq_one_of_coprime_prime_pows hp hq hpq hm' hk')
 
 private theorem perm_mul_pow_two_or_three {α : Type*} [Finite α] (hα : Nat.card α ≤ 4)
     {σ τ : Equiv.Perm α} (hσ2 : σ ^ 2 ≠ 1) (hσ3 : σ ^ 3 ≠ 1) (hτ2 : τ ^ 2 ≠ 1)
@@ -121,7 +54,7 @@ theorem not_surjective_of_dim_le_three {q : ℕ} [hq : Fact q.Prime] (hq2 : q �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set ρ' : ↥A →* (Module.End (ZMod q) W)ˣ := ρ.comp A.subtype with hρ'
   obtain ⟨E, hE, yb, hybN, hyb, x, hx, hne⟩ := hK
-  obtain ⟨S, hS, hSE, hlift⟩ := exists_map_eq_and_lift φ hφ hE
+  obtain ⟨S, hS, hSE, hlift⟩ := exists_isPGroup_map_eq_and_lift φ hφ hE
   obtain ⟨n, hnN, hny⟩ := hlift yb hybN
   obtain ⟨e, m, hm5, hnm⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos n).ne' 5 (by norm_num)
@@ -172,7 +105,7 @@ theorem not_surjective_of_symp {q : ℕ} [hq : Fact q.Prime] (hq3 : q ≠ 3)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set ρ' : ↥A →* (Module.End (ZMod q) W)ˣ := ρ.comp A.subtype with hρ'
   obtain ⟨E, hE, -, a, haN, b, hbN, hab⟩ := hK
-  obtain ⟨T, hT, hTE, hlift⟩ := exists_map_eq_and_lift φ hφ hE
+  obtain ⟨T, hT, hTE, hlift⟩ := exists_isPGroup_map_eq_and_lift φ hφ hE
   set P : Subgroup (Module.End (ZMod q) W)ˣ := T.map ρ' with hP
   have hP3 : IsPGroup 3 P := hT.map ρ'
   have hPab : IsMulCommutative P := hA W hW B hB halt P hP3 (by

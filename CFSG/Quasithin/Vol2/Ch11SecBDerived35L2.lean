@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBTCIso
 public import CFSG.Quasithin.Vol2.KGNatSL2
 public import CFSG.Quasithin.Background.E2TwoCCases
 public import CFSG.Quasithin.Vol2.Ch11StatementsA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -111,7 +112,7 @@ theorem exists_hom_SL2_of_isPSL {H X K : Subgroup G} (hKH : K ≤ H)
     exact charP_of_card_eq_prime_pow (f := k) (by rw [← Nat.card_eq_fintype_card, hFc])
   have ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃*
       Matrix.SpecialLinearGroup (Fin 2) F :=
-    (QuotientGroup.quotientMulEquivOfEq KGNat.center_SL2_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans QuotientGroup.quotientBot
   have ε : ↥(E2.star X H K) ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm).trans
       ePSL

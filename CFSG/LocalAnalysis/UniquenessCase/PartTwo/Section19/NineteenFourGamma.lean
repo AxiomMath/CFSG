@@ -41,7 +41,7 @@ theorem exists_gammaZero_19 (hTim : CFSG.CGT.Timmesfeld75.NodeStatement)
   have h5K : 5 ∣ Nat.card K := UC22.InS3.UC49.five_dvd_card_of_isAlt h.hKshape
   have hLK : ⁅L, K⁆ ≤ pCoreOf 2 D.M :=
     ((calC_commutator_le_of_ne h.hyp.hL.1 h.hK h.hne.symm).trans inf_le_left).trans
-      (uc22p22r_pCoreOf_le_of_isSubnormal h.hyp.hL.1.1)
+      (H13.A5.pCoreOf_two_le_of_subnormal h.hyp.hL.1.1)
   have hex : ∃ A₀ ∈ E3.gammaSet V₀ 0 D.T,
       ¬ ⁅L, A₀⁆ ≤ pCoreOf 2 D.M ∨ ¬ ⁅K, A₀⁆ ≤ pCoreOf 2 D.M := by
     by_contra hcon
@@ -79,7 +79,7 @@ theorem exists_gammaZero_19 (hTim : CFSG.CGT.Timmesfeld75.NodeStatement)
     D.sylowM.isPGroup.to_le inf_le_left
   obtain ⟨P, hP, hQTP⟩ := exists_isSylowIn_ge 2 hCTle hCTp
   have hPM : P ≤ D.M := hP.le.trans inf_le_left
-  obtain ⟨k, hkM, hkP⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM hPM hP.isPGroup
+  obtain ⟨k, hkM, hkP⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM hPM hP.isPGroup
   obtain ⟨A, hAdef⟩ : ∃ A : Subgroup G, A = conjSubgroup A₀ k := ⟨_, rfl⟩
   have hA₀P : A₀ ≤ P := (le_inf hA₀.1 hA₀C).trans hQTP
   have hAT : A ≤ D.T := by
@@ -100,7 +100,7 @@ theorem exists_gammaZero_19 (hTim : CFSG.CGT.Timmesfeld75.NodeStatement)
   have hP'syl : IsSylowIn 2 (conjSubgroup P k) (D.M ⊓ centralizer (A : Set G)) := by
     rw [← hH₀]
     refine isSylowIn_of_card_eq (E3.conjSubgroup_mono_left k hP.le) ?_
-    rw [E3.card_conjSubgroup, E3.card_conjSubgroup, hP.card_eq]
+    rw [S153E.card_conjSubgroup153, S153E.card_conjSubgroup153, hP.card_eq]
   have hP'T : conjSubgroup P k ≤ D.T := by
     intro x hx
     rw [mem_conjSubgroup_iff] at hx
@@ -136,16 +136,16 @@ theorem exists_gammaZero_19 (hTim : CFSG.CGT.Timmesfeld75.NodeStatement)
       have hKn : D.M ≤ normalizer (K : Set G) := by
         intro m hm
         rcases hperm m hm with ⟨-, h2⟩ | ⟨h1, -⟩
-        · exact UC6S846.mem_normalizer_iff_map_conj.2 h2
+        · exact sz32b_mem_normalizer_iff_map.2 h2
         · have hLm : L.map (MulAut.conj m).toMonoidHom = L :=
-            UC6S846.mem_normalizer_iff_map_conj.1 (hMLn hm)
+            sz32b_mem_normalizer_iff_map.1 (hMLn hm)
           exact absurd (hLm.symm.trans h1) h.hne.symm
       rcases hA₀nle with hL | hK
       · exact ⟨L, Or.inl ⟨Or.inl rfl, hLn⟩, hMLn, hL⟩
       · exact ⟨K, Or.inl ⟨Or.inr rfl, hLn⟩, hKn, hK⟩
     · have hsupN : D.M ≤ normalizer ((L ⊔ K : Subgroup G) : Set G) := by
         intro m hm
-        rw [UC6S846.mem_normalizer_iff_map_conj, Subgroup.map_sup]
+        rw [sz32b_mem_normalizer_iff_map, Subgroup.map_sup]
         rcases hperm m hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · rw [h1, h2]
         · rw [h1, h2]

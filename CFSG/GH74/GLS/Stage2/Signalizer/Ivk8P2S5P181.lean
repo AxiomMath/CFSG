@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5L9
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5L10
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5L11
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5L8
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -28,14 +30,14 @@ theorem exists_E {p : ℕ} (hp : p.Prime) {P : Subgroup G} {t : G} (htP : t ∈ 
   obtain ⟨A, hAle, hAel, hAcard⟩ :=
     CFSG.GH74.Uniqueness.SU.SU1.exists_isElemAbelian_of_le_pRank hp h3
   have hzt : CFSG.Open.IsElemAbelian p (zpowers t) :=
-    CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers (by rw [← hord]; exact pow_orderOf_eq_one t)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hord]; exact pow_orderOf_eq_one t)
   have hcomm : ∀ a ∈ zpowers t, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     have hbt : b * t = t * b := Subgroup.mem_centralizer_singleton_iff.1 (hAle hb).2
     exact ((Commute.zpow_left (show Commute t b from hbt.symm) n)).eq
   have hEel : CFSG.Open.IsElemAbelian p (zpowers t ⊔ A) :=
-    CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hzt hAel hcomm
+    Open.IsElemAbelian.sup_of_commute hzt hAel hcomm
   refine ⟨A, hAle, hAel, hAcard, sup_le (Subgroup.zpowers_le.2 htP) (hAle.trans inf_le_left),
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).2 hEel, ?_⟩
   have := CFSG.GH74.Uniqueness.SU.SU1.le_pRank hp.one_lt
@@ -67,8 +69,8 @@ theorem exists_D (h183 : Lemma18_3a) (h184 : Lemma18_4ac) (h186 : Lemma18_6) {z 
     (hAE.trans hEZ) hidx
   rw [hAcard] at hle
   have hF' : CFSG.Open.IsElemAbelian p (A ⊓ centralizer (J : Set G)) :=
-    CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.mono inf_le_left hAel
-  obtain ⟨j, hj⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hF'
+    RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_left hAel
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hF'
   have hj2 : 2 ≤ j := by
     rw [hj] at hle
     have h1 : p * p ^ 2 ≤ p * p ^ j := by
@@ -121,7 +123,7 @@ theorem prop18_1_of (hB12 : Bender12) (h171 : Prop17_1) (h183 : Lemma18_3a)
   have hcomp₀ : ∃ J₀, IsCompIn X₀ J₀ := by
     by_contra hno
     push Not at hno
-    exact hEm₀ (le_bot_iff.1 (Em_le_of_forall_comp fun J hJ => absurd hJ (hno J)))
+    exact hEm₀ (le_bot_iff.1 (P2S4.Em_le_of_comps_le fun J hJ => absurd hJ (hno J)))
   obtain ⟨J₀, hJ₀⟩ := hcomp₀
   obtain ⟨Jm, ⟨Xm, hXm, hJm⟩, hmaxJ⟩ := Set.exists_max_image
     {J : Subgroup G | ∃ X ∈ XfamR z M (Vof M (zpowers t ⊔ A)), IsCompIn X J} ordq
@@ -133,7 +135,7 @@ theorem prop18_1_of (hB12 : Bender12) (h171 : Prop17_1) (h183 : Lemma18_3a)
     obtain ⟨hXmem, ⟨J₁, J₂, hJ₁, hJ₂, hJ12, hEmX, hm1, hm2⟩, hDE, hDc, hDEm⟩ := hQ
     have hDJ : D ≤ centralizer (J₁ : Set G) := fun v hv =>
       Subgroup.mem_centralizer_iff.2 fun x hx =>
-        Subgroup.mem_centralizer_iff.1 (hDEm hv) x (le_Em_of_isCompIn hJ₁ hx)
+        Subgroup.mem_centralizer_iff.1 (hDEm hv) x (P2S4.le_Em_of_isCompIn hJ₁ hx)
     have hlt := h1811 G z k S M p (zpowers t ⊔ A) t hctx (ordq Jm) hmax X hXmem J₁ hJ₁ hm1 D hDE
       hDc hDJ (fun _ => ⟨hXmem, ⟨J₁, J₂, hJ₁, hJ₂, hJ12, hEmX, hm1, hm2⟩, hDE, hDc, hDEm⟩)
     have hDn := Dstar_nonempty hp hF.hMz (comp_comm_eq h183 hctx hF hXmem hJ₁).1

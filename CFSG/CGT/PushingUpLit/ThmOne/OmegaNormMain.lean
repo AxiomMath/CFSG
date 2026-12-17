@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.ThmOne.OmegaNormAmb
 public import CFSG.CGT.PushingUpLit.ThmOne.OmegaNormLine
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -24,7 +25,7 @@ theorem commutator_mem_blockU_of_omegaFourOutcomeSharp {V Y D : Subgroup G}
   obtain ⟨n, hW, -, hWV, -, hUmap, hS, hYS, hirr, hlt, hcard, -, -⟩ :=
     omega_setup hV hDV hO hYD hY hU
   have hrW : r ∈ Subgroup.normalizer ((⁅D, V⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator_omega hrD hrV
+    mem_normalizer_commutator hrD hrV
   have hP : ∀ p : ↥⁅D, V⁆, p ^ 2 = 1 := fun p => Subtype.ext (by simpa using hW.2 p p.2)
   have htk : conjAct ⁅D, V⁆ ⟨r, hrW⟩ ^ 2 ^ k = 1 := by
     rw [← map_pow]
@@ -37,7 +38,7 @@ theorem commutator_mem_blockU_of_omegaFourOutcomeSharp {V Y D : Subgroup G}
     htk ⟨w, hw⟩
   have h1 : ((conjAct ⁅D, V⁆ ⟨r, hrW⟩ ⟨w, hw⟩ * (⟨w, hw⟩ : ↥⁅D, V⁆)⁻¹ : ↥⁅D, V⁆) : G) ∈
       blockU Y := hUmap ▸ ⟨_, key, rfl⟩
-  rw [Subgroup.coe_mul, Subgroup.coe_inv, BHS.conjAct_apply'] at h1
+  rw [Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply] at h1
   rw [commutatorElement_def]
   exact h1
 

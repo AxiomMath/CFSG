@@ -46,11 +46,6 @@ theorem langDescent_F4
         ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     rw [hfix, hrange, ← Subgroup.map_commutator, hperf]
 
-private theorem f4lp_two_le {p n : ℕ} (hp5 : 5 ≤ p) (hpn : p ∣ 2 ^ n + 1) : 2 ≤ n := by
-  by_contra h
-  have hle := Nat.le_of_dvd (by positivity) hpn
-  interval_cases n <;> omega
-
 private theorem f4lp_langFrame
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} [Fact p.Prime]
     (hq : p ∣ Nat.card K + 1) {E : Subgroup (adjointGroup .F4 K)} (hE : IsElemAbelian p E)
@@ -109,7 +104,7 @@ theorem f4Enn_frame
   have hρroot : ∀ γ, IsRoot .F4 γ → S.ρ γ = -γ := by
     intro γ hγ
     rw [S.rho_eq_smul_of_frob hFrq hSΦ hSn hγ, hw]
-  obtain ⟨l⟩ := E8ScalarTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := ScalarLangTorus.exists_rootValue_equiv (K := K)
   have hζm : ζ ^ (Nat.card K + 1) = 1 := by
     obtain ⟨d, hd⟩ := hq
     rw [hd, pow_mul, hζ, one_pow]
@@ -161,7 +156,7 @@ theorem f4Enn_frame
     fin_cases i <;> fin_cases j <;> rfl
   have hM : CFSG.LieType.RootSystem.coxeterMatrix
       (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) = CoxeterMatrix.F₄ :=
-    FrameRoute.coxeterF4_eq.symm
+    pnx_hmat_F4.symm
   rw [hM, hC] at hwh
   exact ⟨ζ, hζ, ι₀, n, S, ι, hζo, hι₀, hrange, hact, hSq, hι, hιrange, hιframe, hιtorus,
     hρroot, w, hwn, hwh⟩
@@ -216,7 +211,7 @@ theorem ggF4Enn_model_L
   have hlb : p ^ 3 ≤ Nat.card (ggGamma L hNmark).range :=
     (card_range_ggGamma_bstar_ge hH.1 hLperf θ hNmark hlift).1
   obtain ⟨Fq, _instFq, _instFin, _instChar, hFqcard, e, hZL, _hN', hinner⟩ :=
-    ggF4_model hRig (f4lp_two_le hp5 hpn) hΛ hH.2.2.1.1 hL
+    ggF4_model hRig (two_le_of_dvd_two_pow_add_one hp5 hpn) hΛ hH.2.2.1.1 hL
   obtain ⟨E, hEel, -, hEsc, hArange⟩ :=
     e8Enn_adjointModel hH.1.2.1.2.1 hH.1.2.1.2.2.2 e hZL hinner hNmark hlb
   exact ⟨hNmark, Fq, inferInstance, inferInstance, inferInstance, hFqcard, e, E,
@@ -254,7 +249,7 @@ theorem ggF4Enn_model_K
   have hlb : p ^ 3 ≤ Nat.card (ggGamma K hNmark).range :=
     pow_le_card_range_ggGamma_bstar_of_torusLift hH.1 hnb hKperf θ hNmark hlift
   obtain ⟨Fq, _instFq, _instFin, _instChar, hFqcard, e, hZL, _hN', hinner⟩ :=
-    ggF4_model hRig (f4lp_two_le hp5 hpn) hΛ (hH.2.2.1.2 y K hnb) hK
+    ggF4_model hRig (two_le_of_dvd_two_pow_add_one hp5 hpn) hΛ (hH.2.2.1.2 y K hnb) hK
   obtain ⟨E, hEel, -, hEsc, hArange⟩ :=
     e8Enn_adjointModel hH.1.2.1.2.1 hH.1.2.1.2.2.2 e hZL hinner hNmark hlb
   exact ⟨hNmark, Fq, inferInstance, inferInstance, inferInstance, hFqcard, e, E,
@@ -271,7 +266,7 @@ theorem ggF4Enn_leviModel_L
   obtain ⟨hN, Fq, _, _, _, hFqcard, e, E, hE, hEself, hA⟩ :=
     ggF4Enn_model_L hRig hH hΛ hL hp5 hpn
   exact ⟨hN, adjointGroup .F4 Fq, inferInstance, center_adjointGroup_eq_bot, e, E, hA,
-    f4Enn_leviFrame (f4lp_two_le hp5 hpn) hFqcard hpn E hE hEself (Or.inl hp5)⟩
+    f4Enn_leviFrame (two_le_of_dvd_two_pow_add_one hp5 hpn) hFqcard hpn E hE hEself (Or.inl hp5)⟩
 
 theorem ggF4Enn_leviModel_K
     (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -284,7 +279,7 @@ theorem ggF4Enn_leviModel_K
   obtain ⟨hN, Fq, _, _, _, hFqcard, e, E, hE, hEself, hA⟩ :=
     ggF4Enn_model_K hRig hH hΛ hK hp5 hpn
   exact ⟨hN, adjointGroup .F4 Fq, inferInstance, center_adjointGroup_eq_bot, e, E, hA,
-    f4Enn_leviFrame (f4lp_two_le hp5 hpn) hFqcard hpn E hE hEself (Or.inl hp5)⟩
+    f4Enn_leviFrame (two_le_of_dvd_two_pow_add_one hp5 hpn) hFqcard hpn E hE hEself (Or.inl hp5)⟩
 
 theorem ggTBJF4LeviL_plus
     (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]

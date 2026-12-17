@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.L6.ModConj
 public import Certificates.Certificate38671
+import Certificates.Kernel.SmithL6K.GlueEa
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 
@@ -13,14 +16,6 @@ open CFSG.LargeExtraspecial.SMod20 (V decode decode_apply eq_of_decode_eq decode
 
 
 attribute [local irreducible] CFSG.SmithL6.tvImg CFSG.SmithL6.tvIdxTab
-
-theorem c8Check_holds : eaChkC8 = true := Certificates.certificate38671.1
-
-theorem wCheck_holds : eaChkW = true := Certificates.certificate38671.2.1
-
-theorem f4Check_holds : eaChkF4 = true := Certificates.certificate38671.2.2.1
-
-theorem rigCheck_holds : eaChkRig = true := Certificates.certificate38671.2.2.2
 
 @[expose] def C8 : Submodule (ZMod 2) V where
   carrier := {v | ∀ m : Fin 20, m.val ∉ eaBits → v m = 0}
@@ -66,7 +61,7 @@ theorem tvEquiv_eq_self_iff {k : Nat} (hk : k < 1953) (v : V) :
     rw [tvEquiv_decode hk, h, hv]
 
 theorem mem_C8_iff (v : V) : v ∈ C8 ↔ tvEquiv 0 v = v ∧ tvEquiv 31 v = v := by
-  have h := c8Check_holds
+  have h := CertificateChecks.KernelSmithL6K.eaC8_holds
   simp only [eaChkC8, List.all_eq_true, List.mem_range] at h
   have hc := h _ (CFSG.LargeExtraspecial.S14.SMG.code_lt v)
   have hmem : v ∈ C8 ↔ eaSupp (CFSG.LargeExtraspecial.S14.SMG.code v) = true := by
@@ -77,7 +72,7 @@ theorem mem_C8_iff (v : V) : v ∈ C8 ↔ tvEquiv 0 v = v ∧ tvEquiv 31 v = v :
 
 
 theorem exists_wt_eq_two_pow {m : Nat} (hm : m ∈ eaBits) : ∃ i < 1395, wt i = 2 ^ m := by
-  have h := wCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.eaW_holds
   simp only [eaChkW, List.all_eq_true, List.any_eq_true, List.mem_range, beq_iff_eq] at h
   exact h m hm
 
@@ -95,18 +90,6 @@ theorem C8_le {N : Submodule (ZMod 2) V} (h : ∀ m : Fin 20, m.val ∈ eaBits �
   · rw [hv m hm, zero_smul]
     exact N.zero_mem
 
-theorem tvImg_eq_of_commute {a b : Fin 1953} (h : Commute (tvP a) (tvP b)) :
-    tvImg a b = b := by
-  have h1 := mul_tvP_mul_inv (tvP_mem a) b
-  rw [h.eq, mul_inv_cancel_right] at h1
-  have h2 := tvP_injective h1
-  rw [← tvP_apply, ← h2]
-
-theorem commute_of_tvImg {a b : Fin 1953} (h : tvImg a b = b) : Commute (tvP a) (tvP b) := by
-  have h1 := mul_tvP_mul_inv (tvP_mem a) b
-  rw [show tvP a b = b from Fin.ext (by rw [tvP_apply]; exact h)] at h1
-  exact mul_inv_eq_iff_eq_mul.mp h1
-
 theorem mem_eaI {p : Fin 1953} (h0 : Commute (tvP p) (tvP 0)) (h31 : Commute (tvP p) (tvP 31)) :
     p.val ∈ eaI := by
   have e0 : tvImg p.val 0 = 0 := by simpa using tvImg_eq_of_commute h0
@@ -122,14 +105,14 @@ theorem commute_of_mem_eaI {p : Nat} (hp : p ∈ eaI) :
     Commute (tvP ⟨p, lt_of_mem_eaI hp⟩) (tvP 0) ∧ Commute (tvP ⟨p, lt_of_mem_eaI hp⟩) (tvP 31) := by
   have h2 := (List.mem_filter.mp hp).2
   simp only [Bool.and_eq_true, beq_iff_eq] at h2
-  exact ⟨commute_of_tvImg (a := ⟨p, lt_of_mem_eaI hp⟩) (b := 0) h2.1,
-    commute_of_tvImg (a := ⟨p, lt_of_mem_eaI hp⟩) (b := 31) h2.2⟩
+  exact ⟨commute_tvP (a := ⟨p, lt_of_mem_eaI hp⟩) (b := 0) h2.1,
+    commute_tvP (a := ⟨p, lt_of_mem_eaI hp⟩) (b := 31) h2.2⟩
 
 theorem eq_of_restr_C8 {p s : Fin 1953} (hp0 : Commute (tvP p) (tvP 0))
     (hp31 : Commute (tvP p) (tvP 31)) (hs0 : Commute (tvP s) (tvP 0))
     (hs31 : Commute (tvP s) (tvP 31)) (h : ∀ v ∈ C8, tvEquiv p v = tvEquiv s v) : p = s := by
   by_contra hne
-  have hF := f4Check_holds
+  have hF := CertificateChecks.KernelSmithL6K.eaF4_holds
   simp only [eaChkF4, List.all_eq_true, List.mem_map, Bool.or_eq_true, beq_iff_eq,
     bne_iff_ne, ne_eq, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at hF
   rcases hF p.val (mem_eaI hp0 hp31) s.val (mem_eaI hs0 hs31) with h1 | h1
@@ -193,7 +176,7 @@ theorem eq_one_of_isTvAut {π : Equiv.Perm (Fin 1953)} (hπ : IsTvAut π) (h0 : 
     intro f hf
     simp only [eaF1, List.mem_filter, List.mem_range] at hf
     exact ⟨hf.1, fixed_of_eaUniq hπ hbase (q := ⟨f, hf.1⟩) hf.2⟩
-  have hR := rigCheck_holds
+  have hR := CertificateChecks.KernelSmithL6K.eaRig_holds
   simp only [eaChkRig, List.all_eq_true, List.mem_range] at hR
   exact Equiv.ext fun q => fixed_of_eaUniq hπ hF1 (hR q q.2)
 

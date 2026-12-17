@@ -59,7 +59,7 @@ theorem s828N_Kfacts {T L I H : Subgroup G} {h : G} {k : ℕ} [IsMulCommutative 
     rw [MonoidHom.ker_rangeRestrict, MonoidHom.mem_ker, hψ0, s828NAct_eq_one_iff] at hx
     have h1 : ⁅(y : G), (x : G)⁆ ∈ ⁅K, Subgroup.centralizer (ch82U (fsuV T I) h : Set G)⁆ :=
       Subgroup.commutator_mem_commutator y.2 hx
-    exact (CFSG.mem_openPCoreOf_iff (⁅y, x⁆ : ↥K)).mp (hcc h1)
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⁅y, x⁆ : ↥K)).mp (hcc h1)
   obtain ⟨h5k, h9k, ⟨f, hf5, hfψ⟩, hnc⟩ := L828N.s828N_cover ψ0.rangeRestrict
     ψ0.rangeRestrict_surjective hq hcent hR h5 h9 hno9
   have hker : Nat.card ψ0.rangeRestrict.ker =

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB51G2DExcl
 public import CFSG.Quasithin.Background.SmithB51P5Basic
 public import CFSG.Quasithin.Background.B5Irr
 public import CFSG.Quasithin.Background.B5P4Num
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,31 +12,7 @@ namespace CFSG.Quasithin.B5.G2D
 
 open CFSG.Quasithin CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
-theorem card_comap_of_surjective {G H : Type*} [Group G] [Group H] [Finite G] {ψ : G →* H}
-    (hψ : Function.Surjective ψ) (F : Subgroup H) :
-    Nat.card (F.comap ψ) = Nat.card ψ.ker * Nat.card F := by
-  have h1 := B1More.card_map_mul_card_inf_ker (F.comap ψ) ψ
-  rw [Subgroup.map_comap_eq_self_of_surjective hψ,
-    inf_eq_right.2 (Subgroup.ker_le_comap ψ F)] at h1
-  rw [← h1, mul_comm]
-
 variable {V : Type} [CommGroup V]
-
-theorem ffJ_le (X : Subgroup (MulAut V)) : ffJ X ≤ X :=
-  iSup₂_le fun _ hA => hA.1
-
-theorem exists_sylow_le [Finite V] {G A : Subgroup (MulAut V)} (hAG : A ≤ G)
-    (hA : IsPGroup 2 A) : ∃ T, IsSylowTwoOf T G ∧ A ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA' : IsPGroup 2 (A.subgroupOf G) :=
-    hA.of_equiv (Subgroup.subgroupOfEquivOfLe hAG).symm
-  obtain ⟨Q, hQ⟩ := hA'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥G).map G.subtype, ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, ?_⟩,
-    fun a ha => ⟨⟨a, hAG ha⟩, hQ ha, rfl⟩⟩
-  have : ((Q : Subgroup ↥G).map G.subtype).subgroupOf G = (Q : Subgroup ↥G) :=
-    Subgroup.comap_map_eq_self_of_injective G.subtype_injective _
-  rw [this]
-  exact Q.not_dvd_index
 
 @[expose] def fixMod (A : Subgroup (MulAut V)) (U C : Subgroup V) : Subgroup V where
   carrier := {u | u ∈ U ∧ ∀ a ∈ A, a u * u⁻¹ ∈ C}
@@ -96,7 +73,7 @@ theorem card_fixMod {M A : Subgroup (MulAut V)} {U C : Subgroup V} (hCU : C ≤ 
       exact ⟨⟨v, hvU⟩, (key ⟨v, hvU⟩).2 hv, rfl⟩
     · rintro ⟨u, hu, rfl⟩
       exact ⟨u.2, (key u).1 hu⟩
-  rw [heq, Subgroup.card_map_of_injective U.subtype_injective, card_comap_of_surjective hqs, hker]
+  rw [heq, Subgroup.card_map_of_injective U.subtype_injective, natCard_comap_of_surjective hqs, hker]
 
 omit [CommGroup V] [Finite V] in
 theorem card_mul_card_fixV_le_of_q_one {S : Type} [CommGroup S] [Finite S]

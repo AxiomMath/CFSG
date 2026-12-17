@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -131,7 +133,7 @@ theorem isPerfect_derivedPullback {β : S →* K} {η : L →* K} (hη : Functio
     refine Subgroup.commutator_le.2 fun x hx y hy => ?_
     obtain ⟨z, hz, q, hq, rfl⟩ := hdec x hx
     obtain ⟨z', hz', q', hq', rfl⟩ := hdec y hy
-    have := commutatorElement_mul_mul_of_mem_center hz hz' q q'
+    have := commutatorElement_mul_central' hz hz' q q'
     rw [this]
     exact Subgroup.commutator_mem_commutator hq hq'
 

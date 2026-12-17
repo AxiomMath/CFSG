@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Omega8Lift
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.OvergroupDefs
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -47,7 +48,7 @@ theorem overgroupL32Odd_of_A5 (K : Type) [Group K] [Finite K]
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
   have h168 : 168 ∣ Nat.card Y := by
-    rw [← isLThreeTwo_card_eq hY]
+    rw [← LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo hY]
     exact Subgroup.card_dvd_of_surjective (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Y))
   have hYK : Nat.card Y ∣ Nat.card K := Subgroup.card_subgroup_dvd_card Y
   rw [hK] at hYK

@@ -43,12 +43,13 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -60,7 +61,6 @@ open CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 
 theorem fixedFacts_PSL_ge_three {T : Type} [Group T] [Finite T] {p f₀ n : ℕ} (hp : p.Prime)
@@ -168,12 +168,12 @@ theorem fixedFacts_PSL_ge_three {T : Type} [Group T] [Finite T] {p f₀ n : ℕ}
     (MonoidHom.ofInjective hinj).symm
   have hNperf : Group.IsPerfect ↥N := by
     have hperf : Group.IsPerfect (projectiveSL n ↥(semilinearFixedSubfield σ)) :=
-      isPerfect_of_simple_nonabelian hnab
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
     exact Group.IsPerfect.ofSurjective (f := eNk.symm.toMonoidHom) eNk.symm.surjective
   have hZ : Subgroup.center (projectiveSL n ↥(semilinearFixedSubfield σ)) = ⊥ :=
-    center_eq_bot_of_simple' hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hX : LieModel (↥N ⧸ Subgroup.center ↥N) .PSL n 2 f₀ :=
-    lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((centerQuotientCongr eNk).trans (centerQuotientEquivSelf hZ)).symm hXmodel
   exact fixedFacts_of_iso φ α hM hf₀ N hNΓ hNnorm hNperf hsolv
     (SignalizerFunctorTheorem.NonLocal.nonLocalized_linearSubfield hn3 _)
@@ -212,7 +212,7 @@ theorem fixedFacts_PSL_two {T : Type} [Group T] [Finite T]
     (pslEquivCoordinateG k).symm.trans (KCRootAxis.slEquivPSL k).symm
   have hsimple : IsSimpleGroup (KCRootAxis.SL₂ k) := KCRootAxis.sl2_isSimpleGroup h4k
   have hnab : ∃ x y : KCRootAxis.SL₂ k, x * y ≠ y * x :=
-    exists_noncomm_of_perfect (KCRootAxis.sl2_isPerfect h4k).commutator_eq_top
+    exists_mul_ne_of_perfect (KCRootAxis.sl2_isPerfect h4k).commutator_eq_top
   have hXmodel : LieModel (KCRootAxis.SL₂ k) .PSL 2 2 f₀ :=
     (lieModel_classical_iff (by decide)).mpr
       ⟨⟨Nat.prime_two, by omega, le_refl 2, fun hc => by
@@ -227,7 +227,7 @@ theorem fixedFacts_PSL_two {T : Type} [Group T] [Finite T]
         ⟨(KCRootAxis.slEquivPSL k).trans (projectiveSpecialLinearGroupEquivStatedProj 2 k)⟩⟩
   set N : Subgroup T := fixSub α with hN
   let eN : ↥N ≃* KCRootAxis.SL₂ k := eX.trans eS
-  have hperfS : Group.IsPerfect (KCRootAxis.SL₂ k) := isPerfect_of_simple_nonabelian hnab
+  have hperfS : Group.IsPerfect (KCRootAxis.SL₂ k) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hNperf : Group.IsPerfect ↥N :=
     Group.IsPerfect.ofSurjective (f := eN.symm.toMonoidHom) eN.symm.surjective
   let ψ' : T ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=

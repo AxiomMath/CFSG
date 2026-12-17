@@ -45,7 +45,7 @@ theorem commTT_ψ (E : NEmb e₀ d α k) {S T : Table} {g h : Equiv.Perm (Fin 16
 theorem tblEq_ψ (E : NEmb e₀ d α k) {S T : Table} {g h : Equiv.Perm (Fin 16)}
     (hS : Rep 16 S g) (hT : Rep 16 T h) (hg : g ∈ NG α k) (hh : h ∈ NG α k) :
     tblEq 16 S T = true ↔ ψ E g = ψ E h :=
-  (tblEq_iff_eq hS hT).trans ⟨fun h => by rw [h], ψ_inj E hg hh⟩
+  (KS.Tbl.tblEq_iff_eq hS hT).trans ⟨fun h => by rw [h], ψ_inj E hg hh⟩
 
 theorem memTab_iff_mem_img (E : NEmb e₀ d α k) {gens L : Array Table} (hL : EnumSpec 16 gens L)
     {T : Table} {g : Equiv.Perm (Fin 16)} (hT : Rep 16 T g) (hg : g ∈ NG α k) :
@@ -63,7 +63,7 @@ theorem ψ_eq_one_iff (E : NEmb e₀ d α k) {g : Equiv.Perm (Fin 16)} (hg : g �
 
 theorem tblEq_idT_ψ (E : NEmb e₀ d α k) {S : Table} {g : Equiv.Perm (Fin 16)}
     (hS : Rep 16 S g) (hg : g ∈ NG α k) : tblEq 16 S (idT 16) = true ↔ ψ E g = 1 := by
-  rw [ψ_eq_one_iff E hg, tblEq_iff_eq hS (Rep.idT (by norm_num))]
+  rw [ψ_eq_one_iff E hg, KS.Tbl.tblEq_iff_eq hS (Rep.idT (by norm_num))]
 
 theorem commutator_mem_NG {g h : Equiv.Perm (Fin 16)} (hg : g ∈ NG α k) (hh : h ∈ NG α k) :
     ⁅g, h⁆ ∈ NG α k := by

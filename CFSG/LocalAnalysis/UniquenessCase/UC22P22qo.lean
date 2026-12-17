@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qn
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qj
 public import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -37,9 +40,9 @@ theorem uc22p22qo_ident_pair (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 
   have hp2 : p ≠ 2 := by omega
   set X : Subgroup G := centralizer (P₀ : Set G) with hX
   set E : Subgroup G := rankThreeLayer X with hE
-  have hEX : E ≤ X := uc22p22q_layer_le X
+  have hEX : E ≤ X := RankThreeTheoremC.rankThreeLayer_le X
   have hXE : X ≤ normalizer (E : Set G) := fun x hx =>
-    uc22p22qk_mem_normalizer fun y hy => uc22p22qo_layer_conj hx hy
+    mem_normalizer_of_forall_conj_mem fun y hy => uc22p22qo_layer_conj hx hy
   have hEn : (E.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hEX).2 hXE
   have h25 : 5 ≤ p ^ n := (by omega : 5 ≤ p).trans (Nat.le_self_pow (by omega) p)
   have hLie : LieModel ↥E .PSL 2 p n :=
@@ -63,7 +66,7 @@ theorem uc22p22qo_ident_pair (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 
     rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     exact hcard
   have hnc : ¬ IsCyclic ↥(P ⊓ E) :=
-    uc22p22n_not_isCyclic_of_card hpP helS (by rw [hcardS]; exact Nat.pow_le_pow_right hpP.pos hn2)
+    PartTwo.s16k_not_isCyclic_of_elemAbelian hpP helS (by rw [hcardS]; exact Nat.pow_le_pow_right hpP.pos hn2)
   have hSM : P ⊓ E ≤ D.M := inf_le_left.trans hH.sylow.le
   have hNS : normalizer ((P ⊓ E : Subgroup G) : Set G) ≤ D.M :=
     uc22p22q_normalizer_le_of_noncyclic D h61 hpσ hSM hH.sylow.isPGroup.to_inf_left hnc
@@ -85,9 +88,9 @@ theorem uc22p22qo_ident_pair (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 
     have h3 : p < p ^ 2 := by nlinarith [hpP.two_le]
     have h4 : p ^ n ≤ Nat.card ↥E := Nat.le_of_dvd hq'.pos hdvd
     omega
-  have := uc22p22qn_isPerfect_of_simple hnc'
+  have := TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hnc'
   have hperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.1 inferInstance
-  exact le_antisymm (uc22p22qn_infty_le hq) (uc22p22qn_le_infty hEX hperf)
+  exact le_antisymm (uc22p22qn_infty_le hq) (UC6.le_inftyOf_of_perfect_uc6b hEX hperf)
 
 theorem uc22p22q_r613ident_of (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1 D) (hsp : Sigma2Print D) :
     UC6.R613Ident D := by
@@ -95,6 +98,6 @@ theorem uc22p22q_r613ident_of (D : Data G) (hstd : Sigma23Std D) (h61 : UC6.R6_1
   obtain ⟨P, P₀, hH, hc2⟩ := hsp p hH'.mem_sig2
   have hid := uc22p22qo_ident_pair D hstd h61 hH hc2
   obtain ⟨m, hm, rfl, rfl⟩ := uc22p22qi_pair_conj D hH hH' hc2.2.2.2.2.2.2
-  rw [uc22p22qi_centralizer_map m P₀, uc22p22qi_inftyOf_map m, uc22p22qj_layer_map m, hid]
+  rw [s39a1_conj_r_centralizer_map m P₀, uc22p22qi_inftyOf_map m, uc22p22qj_layer_map m, hid]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

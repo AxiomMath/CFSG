@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.InvolutionFixedCentralSylow
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,12 +49,6 @@ theorem card_le_two_of_card_centralizer_le_two {P : Type*} [Group P] [Finite P]
       rw [Nat.card_unique]
       omega
 
-theorem isPGroup_zpowers_of_sq_eq_one_two {X : Type*} [Group X] {t : X} (ht : t ^ 2 = 1) :
-    IsPGroup 2 (zpowers t) := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one ht) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
 theorem le_zpowers_of_isPGroup_of_centralizer {X : Type*} [Group X] [Finite X] {Q : Subgroup X}
     (hQ : IsPGroup 2 Q) {t : X} (ht : orderOf t = 2) (htQ : t ∈ normalizer (Q : Set X))
     (hC : ∀ U : Subgroup X, IsPGroup 2 U → U ≤ Q ⊔ zpowers t →
@@ -67,7 +62,7 @@ theorem le_zpowers_of_isPGroup_of_centralizer {X : Type*} [Group X] [Finite X] {
     exact htQ
   set H : Subgroup X := Q ⊔ zpowers t with hH
   have hHp : IsPGroup 2 H := IsPGroup.to_sup_of_normal_left' hQ htz hzN
-  have htH : t ∈ H := mem_sup_right (mem_zpowers t)
+  have htH : t ∈ H := Subgroup.mem_sup_right (mem_zpowers t)
   have hCH : Nat.card (centralizer ({(⟨t, htH⟩ : H)} : Set H)) ≤ 2 := by
     have hU := hC ((centralizer ({(⟨t, htH⟩ : H)} : Set H)).map H.subtype)
       ((hHp.to_subgroup _).map H.subtype) (map_subtype_le _) (by
@@ -131,10 +126,10 @@ theorem eq_bot_of_perfect_of_centralizer_two_small {X : Type} [Group X] [Finite 
     exact mem_bot.mpr (congrArg Subtype.val this)
   intro U hU
   set H : Subgroup X := E ⊔ zpowers t with hH
-  have htH : t ∈ H := mem_sup_right (mem_zpowers t)
+  have htH : t ∈ H := Subgroup.mem_sup_right (mem_zpowers t)
   set t' : H := ⟨t, htH⟩ with ht'
   have ht'2 : t' ^ 2 = 1 := Subtype.ext ht
-  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_sq_eq_one_two ht'2).exists_le_sylow
+  obtain ⟨P, hP⟩ := (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht'2).exists_le_sylow
   have htP : t' ∈ (P : Subgroup H) := hP (mem_zpowers t')
   have hPcard : Nat.card (P : Subgroup H) ≤ 2 := by
     refine card_le_two_of_card_centralizer_le_two P.isPGroup ⟨t', htP⟩ ?_

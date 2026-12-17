@@ -89,7 +89,7 @@ theorem exists_lift_two_two_sq_ne_one (hπ : TwoCover π) (hn : 5 ≤ n) :
   refine cycleType_swap_mul_swap_of_nodup ?_
   simp only [List.nodup_cons, List.mem_cons, not_or, List.not_mem_nil, not_false_eq_true,
     List.nodup_nil, and_true]
-  exact ⟨⟨(addNat_two_ne_zero i₀).symm, zero_ne_one_fin, (addNat_two_ne_zero i₁).symm⟩,
+  exact ⟨⟨(addNat_two_ne_zero i₀).symm, Fin.zero_ne_one, (addNat_two_ne_zero i₁).symm⟩,
     ⟨addNat_two_ne_one i₀, addNat_two_ne h01⟩, (addNat_two_ne_one i₁).symm⟩
 
 theorem sq_eq_one_of_cycleType_eq {g : alternatingGroup (Fin n)} {c : Multiset ℕ}

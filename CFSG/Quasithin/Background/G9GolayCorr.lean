@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G9GolayRelabel
 public import CFSG.Quasithin.Background.B4ModelsSporadic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,30 +55,6 @@ theorem golayCorr_source {T : Equiv.Perm (Fin 24)}
   intro w
   exact hsrc w
 
-private theorem mem_zpowers_iff_eq_one_or {G : Type*} [Group G] {g x : G} (hg : g * g = 1) :
-    x ∈ Subgroup.zpowers g ↔ x = 1 ∨ x = g := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {y | y = 1 ∨ y = g}
-        mul_mem' := by
-          rintro a b ha hb
-          rcases ha with ha | ha <;> rcases hb with hb | hb
-          · rw [ha, hb]; exact Or.inl (one_mul 1)
-          · rw [ha, hb]; exact Or.inr (one_mul g)
-          · rw [ha, hb]; exact Or.inr (mul_one g)
-          · rw [ha, hb]; exact Or.inl hg
-        one_mem' := Or.inl rfl
-        inv_mem' := by
-          rintro a ha
-          rcases ha with ha | ha
-          · rw [ha]; exact Or.inl inv_one
-          · rw [ha]; exact Or.inr (inv_eq_of_mul_eq_one_right hg) }
-    exact Subgroup.zpowers_le.mpr (show g ∈ S from Or.inr rfl) hx
-  · rintro (h | h)
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers g
-
 private theorem golayCorr_span_singleton (T : Equiv.Perm (Fin 24)) (v v' : GolayAmbient)
     (h : permAct T v = v') :
     GolayCorr T (Submodule.span (ZMod 2) {v}) (Subgroup.zpowers (Multiplicative.ofAdd v')) := by
@@ -103,7 +80,7 @@ private theorem golayCorr_span_singleton (T : Equiv.Perm (Fin 24)) (v v' : Golay
     exact CharTwo.add_self_eq_zero (v' i)
   have hzp : Multiplicative.ofAdd (permAct T w) ∈ Subgroup.zpowers (Multiplicative.ofAdd v') ↔
       permAct T w = 0 ∨ permAct T w = v' := by
-    rw [mem_zpowers_iff_eq_one_or hgg]
+    rw [mem_zpowers_iff_of_mul_self hgg]
     constructor
     · rintro (h1 | h1)
       · left
@@ -140,8 +117,6 @@ theorem golayCorr_permCore (T : Equiv.Perm (Fin 24)) :
   intro w
   change (Finset.univ.sum w = 0) ↔ Multiplicative.ofAdd (permAct T w) ∈ G6.coreMod 24
   rw [G6.mem_coreMod]
-  change (Finset.univ.sum w = 0) ↔
-    (Finset.univ.sum fun i => Multiplicative.toAdd (Multiplicative.ofAdd (permAct T w)) i) = 0
   rw [toAdd_ofAdd]
   rw [show (Finset.univ.sum fun i => permAct T w i) = Finset.univ.sum w from
     Equiv.sum_comp T⁻¹ w]

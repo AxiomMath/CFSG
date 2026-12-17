@@ -6,6 +6,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZRootTorus
 public import CFSG.LocalAnalysis.StandardType.GGLangModelIndex
 public import CFSG.LocalAnalysis.StandardType.GGLangRatComp
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -17,20 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 
 open scoped commutatorElement
 
-theorem charP_two_of_langSetup_q_eq_two_pow
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
-    {p₀ f : ℕ} (S : LangSetup τ L p₀) (hq : S.D.q = 2 ^ f) : CharP L 2 := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    have h := S.hqpow.1
-    rw [hq, pow_zero] at h
-    exact not_isPrimePow_one h
-  have h2L : ((2 : ℕ) : L) = 0 := by
-    have h := S.hqpow.2
-    rw [hq, Nat.cast_pow] at h
-    exact (pow_eq_zero_iff hf0).1 h
-  exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 h2L
-
 theorem step_pinnedX_one_of_charTwo
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup τ L p₀)
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
@@ -41,8 +29,8 @@ theorem step_pinnedX_one_of_charTwo
   obtain ⟨ε₁, hε₁, h₁⟩ := hπ γ hγ
   have hπγ : IsRoot τ (π γ) := (hπroot γ).2 hγ
   obtain ⟨ε₂, hε₂, h₂⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w hπγ
-  have e₁ := eq_one_of_mul_self_eq_one_of_charTwo hε₁
-  have e₂ := eq_one_of_mul_self_eq_one_of_charTwo hε₂
+  have e₁ := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₁
+  have e₂ := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε₂
   have hs : S.D.step (pinnedX τ L γ 1) = pinnedX τ L (w • π γ) 1 := by
     have h0 : S.D.step (pinnedX τ L γ 1) = S.D.n * S.D.Φ (pinnedX τ L γ 1) * S.D.n⁻¹ := by
       simp [LangDatum.step, MulAut.conj_apply]
@@ -131,7 +119,7 @@ theorem langCorootFactor
     (hT : rootDiagUnit τ (fun j => ζ ^ corootPair α (Pi.single j 1)) ∈ S.D.torus) :
     rootDiagUnit τ (fun j => ζ ^ corootPair α (Pi.single j 1)) ∈
       rationalComponent S.ρ S.Γ (rootCharHom a) i := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S hq
+  have : CharP L 2 := orbitTwo_charP_two S hq
   have hr : IsRoot τ α := isRoot_of_mem_rationalRoots S i hα
   have hwM : rootSL2 τ L α WSL ∈ S.D.model := rootSL2_WSL_mem_model_of_rho S hr hρα
   have hwΓ : rootSL2 τ L α WSL ∈ S.Γ :=

@@ -54,15 +54,12 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure318Red
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F420Orders
@@ -115,47 +112,24 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.StandardType.N2Chart
 
 open CFSG.Assembly (LargeEvenPLayer)
-
-theorem center_SL2_eq_bot_of_charTwo (F : Type) [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have hsq : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp hsq)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
-theorem card_SL2_sixteen :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 4)) = 4080 := by
-  let : Fintype (GaloisField 2 4) := Fintype.ofFinite _
-  have hcard : Fintype.card (GaloisField 2 4) = 16 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 4 (by norm_num)]
-    norm_num
-  rw [Matrix.card_SL_field, hcard]
-  decide
 
 variable {G : Type} [Group G] [Finite G] {ψ : SL6 →* G}
 
@@ -199,7 +173,7 @@ theorem isComponentOf_pLayer_of_normal_lift (hψ : ψ.ker ≤ Subgroup.center SL
     rw [hcardK]
     norm_num
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 4)) := by
-    have hZ := center_SL2_eq_bot_of_charTwo (GaloisField 2 4)
+    have hZ := center_specialLinear_two_eq_bot (GaloisField 2 4)
     have := hqSL.2.1
     have hsurj : Function.Surjective
         ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toMonoidHom :=

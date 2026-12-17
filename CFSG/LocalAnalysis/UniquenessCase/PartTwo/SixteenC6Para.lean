@@ -121,7 +121,7 @@ theorem s16c6_parabolic_of_singular
   let P : Subgroup G := ((Q.comap Φ.toMonoidHom).comap mkK).map K.subtype
   have hPK : P ≤ K := Subgroup.map_subtype_le _
   have hO2P : CFSG.Open.pCoreOf 2 K ≤ P := by
-    rw [CFSG.Assembly.pCoreOf_eq_map_pCore]
+    rw [openPCoreOf_eq_map_pCore]
     rintro - ⟨y, hy, rfl⟩
     refine Subgroup.mem_map.mpr ⟨y, ?_, rfl⟩
     rw [Subgroup.mem_comap]
@@ -201,7 +201,7 @@ theorem s16c6_parabolic_of_singular
     have hYp : CFSG.pCore 2 ↥(F07.DerInf Q) ≠ ⊥ := by
       intro hbot
       apply hQp
-      rw [CFSG.Assembly.pCoreOf_eq_map_pCore, hbot, Subgroup.map_bot]
+      rw [openPCoreOf_eq_map_pCore, hbot, Subgroup.map_bot]
     have hXpc : CFSG.pCore 2 ↥X ≠ ⊥ :=
       CFSG.pCore_ne_bot_of_surjective_of_isPGroup_ker f hfsurj hf2 hYp
     rw [CFSG.Open.pCoreOf]

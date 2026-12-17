@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveSetup
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveTorus
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenEightTwoA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -80,18 +81,18 @@ theorem not_two_le_mQuot (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
   obtain ⟨Q, hQ, hZQ⟩ :=
     exists_isSylowIn_ge p (le_sup_left : Z ≤ Z ⊔ F11.CTilde M V₀ V) hZp
   have hsupM : Z ⊔ F11.CTilde M V₀ V ≤ M :=
-    sup_le (hZM.trans inf_le_right) (cTilde_le_M _ _ _)
+    sup_le (hZM.trans inf_le_right) (UniquenessCase.PartTwo.c8_cTilde_le _ _ _)
   have hQM : Q ≤ M := hQ.le.trans hsupM
   have hQC : Q ≤ F11.CTilde M V₀ V := hQ.le.trans (le_of_eq (sup_eq_right.2 hZC))
   have hQE : ∀ q ∈ Q, ∀ e ∈ NOf M V g, q * e * q⁻¹ * e⁻¹ ∈ V₀ := by
     intro q hq e he
-    exact (FourteenTwo.mem_cTilde_iff_comm.1 (hQC hq)).2.2 e (hNOfV he)
+    exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (hQC hq)).2.2 e (hNOfV he)
   have hCVQ : V ⊓ centralizer (Q : Set G) = NOf M V g :=
     inf_centralizer_eq_of_isPGroup (V := V) (V₀ := V₀) (E := NOf M V g) (Z := Z) (Q := Q)
       hp2 h.elemAbelian h.le hNOfV hNOfV₀ hQ.isPGroup
       (by rw [h.normalizer_eq]; exact hQM) (by rw [h.normalizer₀]; exact hQM) hZQ hZV hQE
   have hMnormC : M ≤ normalizer (F11.CTilde M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
       (cTilde_subgroupOf_normal h.elemAbelian h.normalizer_eq.symm.le h.normalizer₀.symm.le)
   have hZCn : Z ≤ normalizer (F11.CTilde M V₀ V : Set G) := hZC.trans Subgroup.le_normalizer
   have hXZC : M ≤ normalizer (((Z ⊔ F11.CTilde M V₀ V) : Subgroup G) : Set G) := by
@@ -102,13 +103,13 @@ theorem not_two_le_mQuot (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
       ∃ x ∈ M ⊓ normalizer (NOf M V g : Set G), m = c * x := by
     intro m hm
     obtain ⟨c, hc, hcm⟩ := hfr m hm
-    have hcM : c ∈ M := cTilde_le_M M V₀ V hc
+    have hcM : c ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hc
     refine ⟨c, hc, c⁻¹ * m, ⟨M.mul_mem (M.inv_mem hcM) hm, ?_⟩, by group⟩
     have hcmM : c⁻¹ * m ∈ M := M.mul_mem (M.inv_mem hcM) hm
     have hcmV : c⁻¹ * m ∈ normalizer (V : Set G) := by
       rw [h.normalizer_eq]
       exact hcmM
-    have hmem := mem_normalizer_inf_centralizer_of_mem_normalizer (V := V) (Q := Q) hcmV hcm
+    have hmem := mem_N_CLE (V := V) (Q := Q) hcmV hcm
     rwa [hCVQ] at hmem
   exact false_of_forall_eq_mul h15 h hV₀K hmul
 

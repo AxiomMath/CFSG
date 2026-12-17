@@ -20,14 +20,12 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11R
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -45,23 +43,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -72,6 +58,16 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -108,7 +104,7 @@ theorem KConf.nonabelian (h : KConf G N) : ∃ x y : ↥N, x * y ≠ y * x := by
   · have hK1 : Nat.card ↥K = 1 := by
       rw [← Nat.card_congr (subgroupOfEquivOfLe hKN).toEquiv, h1, card_bot]
     have := Subgroup.card_quotient_dvd_card (pPrimeCore 2 ↥K)
-    rw [card_of_lieModel_psp_four_three hKm, hK1] at this
+    rw [OddStandard.SmallF3.card_lieModel_PSp_2_3 hKm, hK1] at this
     exact absurd (Nat.le_of_dvd one_pos this) (by norm_num)
   · have hbC : b ∈ centralizer (N : Set G) := by
       rw [mem_centralizer_iff]
@@ -145,7 +141,7 @@ theorem KConf.not_suz
   have hnaF : ∃ x y : ↥(generalizedFitting G), x * y ≠ y * x := by rw [hF]; exact hna
   have hO := (Sporadic.SuzOddCore.CTUC_Suz_model_simple_generalized_fitting_centralizer_exclusion
     hsF hnaF ((MulEquiv.subgroupCongr hF).trans ψ)).2 b hb
-  rw [ABGDGroups.oddCore_eq_pPrimeCore_two] at hO
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at hO
   set K₀ := K.subgroupOf (centralizer ({b} : Set G)) with hK₀
   have hK₀s : K₀.IsSubnormal := hKc.choose_spec.2.1
   have hOK₀ : pPrimeCore 2 ↥K₀ = ⊥ := by
@@ -158,8 +154,8 @@ theorem KConf.not_suz
     exact h1.symm
   have hQs : IsSimpleGroup (↥K ⧸ pPrimeCore 2 ↥K) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ 2 3 1
-      (GH74.statedClassicalModel_of_lieModel (by norm_num) hKm)
-  have hQc := card_of_lieModel_psp_four_three hKm
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hKm)
+  have hQc := OddStandard.SmallF3.card_lieModel_PSp_2_3 hKm
   let eK : ↥K ≃* ↥K ⧸ pPrimeCore 2 ↥K :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hOK.symm))
   by_cases hbN : b ∈ N

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.KFacts.L34TwoElements
 public import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
 import CFSG.RankThree.PartTwo.KFacts.L34PGLFusionFacts
 import CFSG.RankThree.PartTwo.KFacts.L34PGLFusionSinger
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +33,7 @@ private theorem pglSylow_le_stab (hk : Nat.card k = 4) :
       Subgroup.centralizer ({MulAut.conj (aP u)} : Set (MulAut (projectiveSL 3 k)))
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hfix : xDiag (k := k) u (aP u) = aP u := conjAut_diagGL_aP u
-    have h := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv (xDiag (k := k) u) (aP u)
+    have h := Fischer.mul_conj_mul_inv (xDiag (k := k) u) (aP u)
     rw [hfix] at h
     calc xDiag u * MulAut.conj (aP u) =
         (xDiag u * MulAut.conj (aP u) * (xDiag u)⁻¹) * xDiag u := by group
@@ -56,8 +58,8 @@ private theorem factorization_card_stab (hk : Nat.card k = 4) (hu : u ≠ 1) :
     exact Subgroup.card_subgroup_dvd_card Stab
   have h241 : (241920 : ℕ).factorization 3 = 3 := by
     rw [show 241920 = 3 ^ 3 * 8960 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 8960)]
     simp
   have hlower : 3 ≤ (Nat.card ↥Stab).factorization 3 :=
@@ -113,7 +115,7 @@ private theorem eq_aP_of_mem_centralizer (hk : Nat.card k = 4)
     ψ (aP u) = aP u := by
   have hcomm : ψ * MulAut.conj (aP u) = MulAut.conj (aP u) * ψ :=
     Subgroup.mem_centralizer_singleton_iff.mp hψ
-  have h := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv ψ (aP u)
+  have h := Fischer.mul_conj_mul_inv ψ (aP u)
   apply conj_injective hk
   rw [← h, hcomm]
   group
@@ -138,7 +140,7 @@ private theorem inner_case (hk : Nat.card k = 4) (hu : u ≠ 1)
   obtain ⟨p, -, hpeq⟩ := Subgroup.mem_map.mp hmem
   apply hαout
   refine ⟨ψ⁻¹ p, ?_⟩
-  rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hpeq, MulAut.conj_apply]
+  rw [← Fischer.mul_conj_mul_inv, hpeq, MulAut.conj_apply]
   group
 
 private theorem torus_case (hk : Nat.card k = 4)
@@ -165,7 +167,7 @@ private theorem torus_case (hk : Nat.card k = 4)
     obtain ⟨p, rfl⟩ := hαin
     apply hxout
     refine ⟨ψ p, ?_⟩
-    rw [← hαeq'', MulAut.conj_apply, ← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv]
+    rw [← hαeq'', MulAut.conj_apply, ← Fischer.mul_conj_mul_inv]
   · have hαeq' : α = ψ⁻¹ * xDiag u * ψ := by
       rw [← hαeq'', MulAut.conj_apply]
       group
@@ -202,7 +204,7 @@ private theorem singer_case (hk : Nat.card k = 4)
     obtain ⟨p, rfl⟩ := hαin
     apply hε₀out
     refine ⟨ψ p, ?_⟩
-    rw [← hαeq'', MulAut.conj_apply, ← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv]
+    rw [← hαeq'', MulAut.conj_apply, ← Fischer.mul_conj_mul_inv]
   · have hfix : GL3TwoFixedModel.autFixed ε₀ =
         (GL3TwoFixedModel.autFixed α).map ψ.toMonoidHom := by
       have hαeq' : ε₀ = ψ * α * ψ⁻¹ := by
@@ -316,7 +318,7 @@ private theorem outer_dichotomy_of (hk : Nat.card k = 4)
       Subgroup.mem_centralizer_singleton_iff.mp (hMc hεM)
     have hconj : MulAut.congr Φ (MulAut.conj b) = MulAut.conj (aP u) := by
       rw [← hΦb]
-      exact CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj Φ b
+      exact congr_mulAutConj Φ b
     have h := congrArg (MulAut.congr Φ) hεc
     rw [map_mul, map_mul] at h
     rw [hconj] at h
@@ -331,7 +333,7 @@ private theorem outer_dichotomy_of (hk : Nat.card k = 4)
     refine ⟨Φ.symm p, ?_⟩
     calc MulAut.conj (Φ.symm p) = (MulAut.congr Φ).symm (MulAut.conj p) := by
           change MulAut.conj (Φ.symm p) = MulAut.congr Φ.symm (MulAut.conj p)
-          exact (CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj Φ.symm p).symm
+          exact (congr_mulAutConj Φ.symm p).symm
       _ = (MulAut.congr Φ).symm (MulAut.congr Φ α) := by rw [hp]
       _ = α := MulEquiv.symm_apply_apply (MulAut.congr Φ) α
   have hspecial := special_case hk hu (htorus u hu) (hsinger u hu) hM'9 hM'c hout'
@@ -344,7 +346,7 @@ private theorem outer_dichotomy_of (hk : Nat.card k = 4)
       obtain ⟨p, hp⟩ := hεin
       refine ⟨Φ p, ?_⟩
       rw [← hεeq, ← hp]
-      exact (CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj Φ p).symm
+      exact (congr_mulAutConj Φ p).symm
     · have hfix : GL3TwoFixedModel.autFixed ε' =
           (GL3TwoFixedModel.autFixed ε).map Φ.toMonoidHom := by
         rw [← hεeq]
@@ -382,7 +384,7 @@ private theorem outer_dichotomy_of (hk : Nat.card k = 4)
       obtain ⟨p, hp⟩ := hεin
       refine ⟨Φ p, ?_⟩
       rw [← hεeq, ← hp]
-      exact (CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj Φ p).symm
+      exact (congr_mulAutConj Φ p).symm
     · have hεt : ε (Φ.symm t') = Φ.symm t' := by
         apply Φ.injective
         have h := ht'fix

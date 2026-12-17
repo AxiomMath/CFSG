@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FAt
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem pRank_le_card (p : ℕ) (hp : p.Prime) (K : Subgroup H) :
   unfold CFSG.Open.pRank
   rcases Set.eq_empty_or_nonempty
       {k | ∃ E : Subgroup H, E ≤ K ∧ CFSG.Open.IsElemAbelian p E ∧ Nat.card E = p ^ k} with h | h
-  · rw [h, csSup_empty]
+  · rw [h, sSup_empty]
     exact bot_le
   · refine csSup_le h ?_
     rintro k ⟨E, -, -, hE⟩
@@ -81,7 +82,7 @@ def sylowOfCard {Y : Type} [Group Y] [Finite Y] (S : Subgroup Y) (hS : IsPGroup 
 
 theorem factorization_two_mul_pow (j n : ℕ) (hn : n ≠ 0) :
     (2 ^ j * n).factorization 2 = j + n.factorization 2 := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hn, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hn, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp
 
@@ -234,12 +235,6 @@ theorem frattini_step {Y : Type} [Group Y] [Finite Y] (N : Subgroup Y) [N.Normal
         exact Mπ.mul_mem (Mπ.mul_mem (Mπ.inv_mem hh') (hSM hyS)) hh'
 
 
-theorem factorization_prime_pow_mul {p : ℕ} (hp : p.Prime) (k m : ℕ) (hm : ¬ p ∣ m) (hm0 : m ≠ 0) :
-    (p ^ k * m).factorization p = k := by
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow hp]
-  simp [Nat.factorization_eq_zero_of_not_dvd hm]
-
 theorem core_lift {Y : Type} [Group Y] [Finite Y] (N : Subgroup Y) [N.Normal]
     (h3 : ¬ 3 ∣ Nat.card ↥N) (P : Subgroup (Y ⧸ N)) (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥)
     (E : Subgroup (Y ⧸ N)) (hEP : E ≤ Subgroup.normalizer (P : Set (Y ⧸ N)))
@@ -361,7 +356,7 @@ theorem exists_elemAbelian_of_pRank_ge {H : Type} [Group H] [Finite H] (M : Subg
     rw [Set.not_nonempty_iff_eq_empty] at hem
     have h0 : CFSG.Open.pRank 3 M = 0 := by
       unfold CFSG.Open.pRank
-      rw [hem, csSup_empty]
+      rw [hem, sSup_empty]
       rfl
     omega
   have hmem := Nat.sSup_mem hne hbdd
@@ -423,7 +418,7 @@ theorem lift_twoLocal_rank {G : Type} [Group G] [Finite G] {C K : Subgroup G} (h
         simpa [mul_assoc] using hs'
       · rw [hgeq]
         simp [map_mul, map_inv]
-  have hTCab : CFSG.Open.IsElemAbelian 3 TC := isElemAbelian_map inc hTab
+  have hTCab : CFSG.Open.IsElemAbelian 3 TC := StandardType.ggIE_isElemAbelian_map inc hTab
   have hTCcard : Nat.card ↥TC = 3 ^ k := by
     rw [hTC, Subgroup.card_map_of_injective hinc, hTcard]
   have hMC : CFSG.Open.IsTwoLocal (Subgroup.normalizer (SC : Set ↥C)) :=

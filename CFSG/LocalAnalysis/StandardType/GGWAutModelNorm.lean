@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.StandardType.GGReflClosedIndep
 public import CFSG.LocalAnalysis.StandardType.GGRCTypeADet
 public import CFSG.LieType.Universal.Spin.Roots.TypeD
 public import CFSG.ClassicalInvolution.RouteD.Entries
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -79,55 +83,14 @@ private lemma ggWAutD_B_zero_other {n : ℕ} (hn : 3 ≤ n) {a0 c : Fin n}
   simp only [Fin.ext_iff]
   split_ifs <;> omega
 
-private lemma ggWAutD_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-private lemma ggWAutD_dot_single {n : ℕ} (a : Fin n) (x : ZMod 3) (v : GGBCV n) :
-    (Pi.single a x) ⬝ᵥ v = x * v a := by
-  simp only [dotProduct]
-  rw [Finset.sum_eq_single a]
-  · simp [Pi.single_eq_same]
-  · intro b _ hb
-    rw [Pi.single_eq_of_ne hb]
-    simp
-  · intro ha
-    exact absurd (Finset.mem_univ a) ha
-
 private lemma ggWAutD_hc_single {n : ℕ} (a : Fin n) :
     (Pi.single a (1 : ZMod 3) : GGBCV n) ⬝ᵥ (Pi.single a (1 : ZMod 3)) ≠ 0 := by
-  rw [ggWAutD_dot_single]
+  rw [dot_single]
   simp
-
-private lemma ggWAutD_smul_hc {n : ℕ} (l : ZMod 3) (hl : l ≠ 0) (c : GGBCV n)
-    (hc : c ⬝ᵥ c ≠ 0) : (l • c) ⬝ᵥ (l • c) ≠ 0 := by
-  rw [smul_dotProduct, dotProduct_smul]
-  exact mul_ne_zero hl (mul_ne_zero hl hc)
 
 private lemma ggWAutD_neg_hc {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) :
     (-c) ⬝ᵥ (-c) ≠ 0 := by
   rw [ggQ2_DW_neg_dot_self]; exact hc
-
-private lemma ggWAutD_iso_scalar : ∀ r d p q : ZMod 3, d * d = 1 →
-    r + p * d * q + q * d * (p + p * d * d) = r := by decide
-
-private lemma ggWAutD_refl_isometry {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0)
-    (x y : GGBCV n) :
-    (ggBCRefl c hc x) ⬝ᵥ (ggBCRefl c hc y) = x ⬝ᵥ y := by
-  have hcast : ∀ z : ZMod 3, z ≠ 0 → z * z = 1 := by decide
-  have hdd : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := hcast _ hc
-  rw [ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
-  simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
-  rw [dotProduct_comm (c : GGBCV n) x, dotProduct_comm (c : GGBCV n) y]
-  rw [ggWAutD_iso_scalar (x ⬝ᵥ y) (c ⬝ᵥ c) (x ⬝ᵥ c) (y ⬝ᵥ c) hdd]
-
-private lemma ggWAutD_refl_smul {n : ℕ} (l : ZMod 3) (hl : l ≠ 0) (c : GGBCV n)
-    (hc : c ⬝ᵥ c ≠ 0) (hlc : (l • c) ⬝ᵥ (l • c) ≠ 0) :
-    ggBCRefl (l • c) hlc = ggBCRefl c hc := by
-  rcases ggQ2_DW_eq_one_or_neg_one l hl with rfl | rfl
-  · exact ggQ2_DW_refl_congr (one_smul (ZMod 3) c) hlc hc
-  · exact (ggQ2_DW_refl_congr (neg_one_smul (ZMod 3) c) hlc (ggWAutD_neg_hc c hc)).trans
-      (ggQ2_DW_refl_neg c hc (ggWAutD_neg_hc c hc))
 
 private noncomputable def ggWAutD_negLin {n : ℕ} (a : Fin n) :
     GGBCV n ≃ₗ[ZMod 3] GGBCV n :=
@@ -136,15 +99,15 @@ private noncomputable def ggWAutD_negLin {n : ℕ} (a : Fin n) :
 private lemma ggWAutD_negLin_isometry {n : ℕ} (a : Fin n) (u v : GGBCV n) :
     ggWAutD_negLin a u ⬝ᵥ ggWAutD_negLin a v = u ⬝ᵥ v := by
   rw [ggWAutD_negLin]
-  exact ggWAutD_refl_isometry _ _ u v
+  exact ggQ2x_refl_orthogonal _ _ u v
 
 private lemma ggWAutD_negLin_apply {n : ℕ} (a : Fin n) (v : GGBCV n) (i : Fin n) :
     ggWAutD_negLin a v i = if i = a then -v i else v i := by
-  rw [ggWAutD_negLin, ggQ2_DW_bc_apply']
+  rw [ggWAutD_negLin, CFSG.StandardType.ggQ2x_ggBCRefl_apply]
   have hcv : (Pi.single a (1 : ZMod 3) : GGBCV n) ⬝ᵥ v = v a := by
-    rw [ggWAutD_dot_single]; ring
+    rw [dot_single]; ring
   have hcc : (Pi.single a (1 : ZMod 3) : GGBCV n) ⬝ᵥ (Pi.single a (1 : ZMod 3)) = 1 := by
-    rw [ggWAutD_dot_single, Pi.single_eq_same]; ring
+    rw [dot_single, Pi.single_eq_same]; ring
   rw [hcv, hcc]
   by_cases hia : i = a
   · subst hia
@@ -154,50 +117,9 @@ private lemma ggWAutD_negLin_apply {n : ℕ} (a : Fin n) (v : GGBCV n) (i : Fin 
     simp only [Pi.add_apply, Pi.smul_apply, Pi.single_eq_of_ne hia, smul_eq_mul, mul_zero,
       add_zero]
 
-private lemma ggWAutD_coroot_chain {n : ℕ} (i : Fin n) (h : (i : ℕ) + 1 < n)
-    (ε : ZMod 3) :
-    ggBCCoroot n ε i =
-      (Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single ⟨(i : ℕ) + 1, h⟩ (1 : ZMod 3) := by
-  have hne1 : i ≠ (⟨(i : ℕ) + 1, h⟩ : Fin n) := by
-    intro hh; have := congrArg Fin.val hh; simp at this
-  have hne2 : (⟨(i : ℕ) + 1, h⟩ : Fin n) ≠ i := hne1.symm
-  funext j
-  rw [ggBCCoroot, ite_eq_left h, Pi.sub_apply]
-  by_cases hji : (j : ℕ) = (i : ℕ)
-  · rw [ite_eq_left hji]
-    have hji' : j = i := Fin.ext hji
-    subst hji'
-    rw [Pi.single_eq_same, Pi.single_eq_of_ne hne1]
-    decide +kernel
-  · rw [ite_eq_right hji]
-    by_cases hj : (j : ℕ) = (i : ℕ) + 1
-    · rw [ite_eq_left hj]
-      have hj' : j = (⟨(i : ℕ) + 1, h⟩ : Fin n) := Fin.ext hj
-      subst hj'
-      rw [Pi.single_eq_of_ne hne2, Pi.single_eq_same]
-      decide +kernel
-    · rw [ite_eq_right hj]
-      rw [Pi.single_eq_of_ne (fun hh => hji (by rw [hh])),
-        Pi.single_eq_of_ne (fun hh => hj (by rw [hh]))]
-      simp
-
-private lemma ggWAutD_Wt_eq_one {n : ℕ} {v : GGBCV n} (h : ggBCWt v = 1) :
-    ∃ a : Fin n, ∃ c : ZMod 3, c ≠ 0 ∧ v = c • Pi.single a 1 := by
-  unfold ggBCWt at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  refine ⟨a, v a, ?_, ?_⟩
-  · have hm : a ∈ Finset.univ.filter (fun i => v i ≠ 0) := by rw [ha]; simp
-    simpa using hm
-  · funext i
-    by_cases hia : i = a
-    · subst hia; simp
-    · have hm : i ∉ Finset.univ.filter (fun i => v i ≠ 0) := by rw [ha]; simp [hia]
-      have hvi : v i = 0 := by simpa using hm
-      simp [Pi.single_eq_of_ne hia, hvi]
-
 private lemma ggWAutD_ggDSimple_eq_coroot {n : ℕ} (i : Fin n) (hi : (i : ℕ) + 1 < n) :
     ggDSimple 3 n i = ggBCCoroot n 1 i := by
-  rw [ggWAutD_coroot_chain i hi 1]
+  rw [coroot_chain i hi 1]
   funext j
   rw [ggDSimple]
   simp only [hi, ite_true]
@@ -269,23 +191,10 @@ private lemma ggWAutD_map_normalizer {G H : Type*} [Group G] [Group H] (f : G �
     have hgy : g * y * g⁻¹ ∈ K := by rw [← hzy]; exact hz
     exact Subgroup.mem_map_of_mem f ((hg y).mpr hgy)
 
-private lemma ggWAutD_D_zero_one {n : ℕ} (hn : 4 ≤ n) {a0 b0 : Fin n}
-    (ha0 : (a0 : ℕ) = 0) (hb0 : (b0 : ℕ) = 1) : CartanMatrix.D n a0 b0 ≠ 0 := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
-private lemma ggWAutD_D_zero_other {n : ℕ} (hn : 4 ≤ n) {a0 c : Fin n}
-    (ha0 : (a0 : ℕ) = 0) (hc0 : (c : ℕ) ≠ 0) (hc1 : (c : ℕ) ≠ 1) :
-    CartanMatrix.D n a0 c = 0 := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
 private lemma ggWAutD_wt_ggDSimple {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
     ggBCWt (ggDSimple 3 n i) = 2 := by
   by_cases hi : (i : ℕ) + 1 < n
-  · rw [ggWAutD_ggDSimple_eq_coroot i hi, ggWAutD_coroot_chain i hi 1]
+  · rw [ggWAutD_ggDSimple_eq_coroot i hi, coroot_chain i hi 1]
     rw [ggQ2x_wt_sub_single i ⟨(i : ℕ) + 1, hi⟩ (by
       intro hh; have := congrArg Fin.val hh; simp at this)]
   · let a : Fin n := ⟨n - 2, by omega⟩
@@ -295,24 +204,6 @@ private lemma ggWAutD_wt_ggDSimple {n : ℕ} (hn : 4 ≤ n) (i : Fin n) :
     have hi' : (i : ℕ) + 1 = n := by omega
     rw [ggWAutD_ggDSimple_last a i hai ha hi',
       ggQ2x_wt_single_add_single a i hai 1 1 one_ne_zero one_ne_zero]
-
-private lemma ggWAutD_refl_mul_self {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) :
-    ggBCRefl c hc * ggBCRefl c hc = 1 := by
-  ext v
-  rw [mul_apply_eq_comp, ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
-  have hd : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := by
-    have hcast : ∀ z : ZMod 3, z ≠ 0 → z * z = 1 := by decide
-    exact hcast _ hc
-  have hdot : c ⬝ᵥ (v + ((c ⬝ᵥ v) * (c ⬝ᵥ c)) • c) =
-      2 * (c ⬝ᵥ v) := by
-    rw [dotProduct_add, dotProduct_smul, smul_eq_mul, mul_assoc, hd, mul_one]
-    ring
-  rw [hdot]
-  have hsc : ∀ x d : ZMod 3, x * d + (2 * x) * d = 0 := by decide
-  rw [add_assoc, ← add_smul,
-    show (c ⬝ᵥ v) * (c ⬝ᵥ c) + (2 * (c ⬝ᵥ v)) * (c ⬝ᵥ c) = 0 from
-      hsc (c ⬝ᵥ v) (c ⬝ᵥ c)]
-  simp
 
 private lemma ggWAutD_negLin_mul_self {n : ℕ} (a : Fin n) :
     ggWAutD_negLin a * ggWAutD_negLin a = 1 := by
@@ -339,69 +230,6 @@ private lemma ggWAutD_negLin_wt {n : ℕ} (a : Fin n) (v : GGBCV n) :
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, ggWAutD_negLin_apply]
   by_cases h : i = a <;> simp [h]
 
-private lemma ggWAutD_refl_wt_two {n : ℕ} {a c : GGBCV n}
-    (haw : ggBCWt a = 2) (hcw : ggBCWt c = 2)
-    (ha : a ⬝ᵥ a ≠ 0) (_hc : c ⬝ᵥ c ≠ 0) :
-    ggBCWt (ggBCRefl a ha c) = 2 := by
-  have hnorm : (ggBCRefl a ha c) ⬝ᵥ (ggBCRefl a ha c) = 2 := by
-    rw [ggWAutD_refl_isometry a ha c c, ggQ2x_dot_self_eq_wt, hcw]; decide
-  have hbound : ggBCWt (ggBCRefl a ha c) ≤ 4 := by
-    rw [ggQ2x_ggBCRefl_apply]
-    unfold ggBCWt
-    have hsub : (Finset.univ.filter
-        (fun i => (c + (a ⬝ᵥ c * (a ⬝ᵥ a)) • a) i ≠ 0))
-        ⊆ (Finset.univ.filter (fun i => a i ≠ 0)) ∪
-          (Finset.univ.filter (fun i => c i ≠ 0)) := by
-      intro i hi
-      simp only [Finset.mem_filter, Finset.mem_union, Finset.mem_univ, true_and] at hi ⊢
-      by_cases ha0 : a i = 0
-      · by_cases hc0 : c i = 0
-        · exact absurd hi (by simp [ha0, hc0])
-        · exact Or.inr hc0
-      · exact Or.inl ha0
-    refine (Finset.card_le_card hsub).trans ?_
-    refine (Finset.card_union_le (Finset.univ.filter (fun i => a i ≠ 0))
-      (Finset.univ.filter (fun i => c i ≠ 0))).trans ?_
-    change ggBCWt a + ggBCWt c ≤ 4
-    omega
-  have hwmod : (ggBCWt (ggBCRefl a ha c) : ZMod 3) = 2 := by
-    rw [← ggQ2x_dot_self_eq_wt]
-    exact hnorm
-  have hnat : ∀ m : ℕ, m ≤ 4 → (m : ZMod 3) = 2 → m = 2 := by
-    intro m h4 h2
-    interval_cases m
-    · exact absurd h2 (by decide)
-    · exact absurd h2 (by decide)
-    · rfl
-    · exact absurd h2 (by decide)
-    · exact absurd h2 (by decide)
-  exact hnat _ hbound hwmod
-
-private lemma ggWAutD_conj_refl {n : ℕ} (g : GGBCV n ≃ₗ[ZMod 3] GGBCV n)
-    (hg : ∀ x y : GGBCV n, (g x) ⬝ᵥ (g y) = x ⬝ᵥ y)
-    (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (hgc : (g c) ⬝ᵥ (g c) ≠ 0) :
-    g * ggBCRefl c hc * g⁻¹ = ggBCRefl (g c) hgc := by
-  ext v
-  rw [mul_apply_eq_comp, mul_apply_eq_comp,
-    ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
-  simp only [map_add, map_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  have hsym : g (g⁻¹ v) = v := LinearEquiv.apply_symm_apply g v
-  rw [hsym]
-  have hv : (g c) ⬝ᵥ v = c ⬝ᵥ (g⁻¹ v) := by
-    have h := hg c (g⁻¹ v)
-    rwa [hsym] at h
-  rw [hv, hg c c]
-
-private lemma ggWAutD_DReflSet_conj_mem {n : ℕ}
-    {s t : GGBCV n ≃ₗ[ZMod 3] GGBCV n}
-    (hs : s ∈ ggDReflSet n) (ht : t ∈ ggDReflSet n) :
-    s * t * s⁻¹ ∈ ggDReflSet n := by
-  obtain ⟨a, haw, ha, rfl⟩ := hs
-  obtain ⟨c, hcw, hc, rfl⟩ := ht
-  refine ⟨ggBCRefl a ha c, ggWAutD_refl_wt_two haw hcw ha hc, ?_, ?_⟩
-  · rw [ggWAutD_refl_isometry a ha c c, ggQ2x_dot_self_eq_wt, hcw]; decide
-  · exact ggWAutD_conj_refl (ggBCRefl a ha) (ggWAutD_refl_isometry a ha) c hc _
-
 private lemma ggWAutD_Dgp_conj_Dset {n : ℕ}
     {P : GGBCV n ≃ₗ[ZMod 3] GGBCV n} (hP : P ∈ ggBCReflGp (ggDRoots n))
     {r : GGBCV n ≃ₗ[ZMod 3] GGBCV n} (hr : r ∈ ggDReflSet n) :
@@ -415,7 +243,7 @@ private lemma ggWAutD_Dgp_conj_Dset {n : ℕ}
       obtain ⟨c, hc, hcc, rfl⟩ := hx
       exact ⟨c, by simpa [ggDRoots] using hc, hcc, rfl⟩
     rw [show (x * y) * r * (x * y)⁻¹ = x * (y * r * y⁻¹) * x⁻¹ by group]
-    exact ggWAutD_DReflSet_conj_mem hx' ihy
+    exact ggQ2xQD_conj_mem hx' ihy
   · intro x hx y hy ihy
     obtain ⟨c, hc, hcc, rfl⟩ := hx
     have hxinv : (ggBCRefl c hcc)⁻¹ = ggBCRefl c hcc :=
@@ -423,7 +251,7 @@ private lemma ggWAutD_Dgp_conj_Dset {n : ℕ}
     rw [show (ggBCRefl c hcc)⁻¹ * y * r * ((ggBCRefl c hcc)⁻¹ * y)⁻¹ =
         (ggBCRefl c hcc)⁻¹ * (y * r * y⁻¹) * ((ggBCRefl c hcc)⁻¹)⁻¹ by group]
     rw [hxinv]
-    exact ggWAutD_DReflSet_conj_mem
+    exact ggQ2xQD_conj_mem
       ⟨c, by simpa [ggDRoots] using hc, hcc, rfl⟩ ihy
 
 private lemma ggWAutD_negLin_conj_Dgp {n : ℕ} (a : Fin n) {d : GGBCV n ≃ₗ[ZMod 3] GGBCV n}
@@ -442,7 +270,7 @@ private lemma ggWAutD_negLin_conj_Dgp {n : ℕ} (a : Fin n) {d : GGBCV n ≃ₗ[
       simpa [ggWAutD_negLin_isometry] using hcc
     have hbase : ggWAutD_negLin a * ggBCRefl c hcc * (ggWAutD_negLin a)⁻¹ ∈
         Subgroup.closure (ggBCReflSet (ggDRoots n)) := by
-      rw [ggWAutD_conj_refl (ggWAutD_negLin a) (ggWAutD_negLin_isometry a) c hcc hcc']
+      rw [ggQ2xQD_conj_refl (ggWAutD_negLin a) (ggWAutD_negLin_isometry a) c hcc hcc']
       exact Subgroup.subset_closure ⟨ggWAutD_negLin a c, by simpa [ggDRoots] using hwt,
         hcc', rfl⟩
     rw [show ggWAutD_negLin a * (ggBCRefl c hcc * y) * (ggWAutD_negLin a)⁻¹ =
@@ -462,7 +290,7 @@ private lemma ggWAutD_negLin_conj_Dgp {n : ℕ} (a : Fin n) {d : GGBCV n ≃ₗ[
         Subgroup.closure (ggBCReflSet (ggDRoots n)) := by
       rw [show (ggBCRefl c hcc)⁻¹ = ggBCRefl c hcc from
         inv_eq_of_mul_eq_one_right (ggWAutD_refl_mul_self c hcc)]
-      rw [ggWAutD_conj_refl (ggWAutD_negLin a) (ggWAutD_negLin_isometry a) c hcc hcc']
+      rw [ggQ2xQD_conj_refl (ggWAutD_negLin a) (ggWAutD_negLin_isometry a) c hcc hcc']
       exact Subgroup.subset_closure ⟨ggWAutD_negLin a c, by simpa [ggDRoots] using hc',
         hcc', rfl⟩
     exact Subgroup.mul_mem _ hbase ihy
@@ -485,12 +313,12 @@ private lemma ggWAutD_pair_flip_eq {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
   have hdotadd : ∀ w : GGBCV n,
       ((Pi.single a (1 : ZMod 3) : GGBCV n) + Pi.single b 1) ⬝ᵥ w = w a + w b := by
     intro w
-    rw [add_dotProduct, ggWAutD_dot_single, ggWAutD_dot_single]
+    rw [add_dotProduct, dot_single, dot_single]
     ring
   have hdotsub : ∀ w : GGBCV n,
       ((Pi.single a (1 : ZMod 3) : GGBCV n) - Pi.single b 1) ⬝ᵥ w = w a - w b := by
     intro w
-    rw [sub_dotProduct, ggWAutD_dot_single, ggWAutD_dot_single]
+    rw [sub_dotProduct, dot_single, dot_single]
     ring
   rw [hdotadd, hdotsub, hdadd, hdsub]
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
@@ -515,7 +343,7 @@ private lemma ggWAutD_pair_flip_mem {n : ℕ} (_hn : 5 ≤ n) {a b : Fin n} (hab
       ⟨_, by simpa [ggDRoots] using ggQ2_DW_Wt_add_single a b hab,
         by rw [ggQ2_DW_add_norm a b hab]; decide, rfl⟩
   · exact Subgroup.subset_closure
-      ⟨_, by simpa [ggDRoots] using ggQ2_DW_Wt_sub_single a b hab,
+      ⟨_, by simpa [ggDRoots] using ggQ2x_wt_sub_single a b hab,
         by rw [ggQ2_DW_sub_norm a b hab]; decide, rfl⟩
 
 private lemma ggWAutD_BCW_cases {n : ℕ} (hn : 5 ≤ n) (a0 : Fin n)
@@ -539,14 +367,14 @@ private lemma ggWAutD_BCW_cases {n : ℕ} (hn : 5 ≤ n) (a0 : Fin n)
     rcases hcroot with ⟨h1, h2⟩
     have hw : ggBCWt c = 1 ∨ ggBCWt c = 2 := by omega
     rcases hw with hw | hw
-    · obtain ⟨a, l, hl, hcl⟩ := ggWAutD_Wt_eq_one hw
+    · obtain ⟨a, l, hl, hcl⟩ := ggQ2x_wt_one hw
       have hsingle : (Pi.single a (1 : ZMod 3) : GGBCV n) ⬝ᵥ Pi.single a 1 ≠ 0 :=
         ggWAutD_hc_single a
       have hlcdot : (l • (Pi.single a (1 : ZMod 3) : GGBCV n)) ⬝ᵥ (l • Pi.single a 1) ≠ 0 :=
-        ggWAutD_smul_hc l hl _ hsingle
+        ggQ2x_smul_hc l hl _ hsingle
       have heq : ggBCRefl c hc = ggWAutD_negLin a :=
-        (ggQ2_DW_refl_congr hcl hc hlcdot).trans
-          (ggWAutD_refl_smul l hl (Pi.single a 1) hsingle hlcdot)
+        (ggQ2xQD_refl_congr hcl hc hlcdot).trans
+          (ggQ2xQD_refl_smul l hl (Pi.single a 1) hsingle hlcdot)
       rw [heq]
       by_cases ha : a = a0
       · right
@@ -698,7 +526,7 @@ private lemma ggWAutD_coordProd_refl_add {n : ℕ} (i j : Fin n) (hij : i ≠ j)
   have hc : c ⬝ᵥ c ≠ 0 := by
     dsimp [c]; rw [ggQ2_DW_add_norm i j hij]; decide
   have hdot : c ⬝ᵥ v = v i + v j := by
-    dsimp [c]; rw [add_dotProduct, ggWAutD_dot_single, ggWAutD_dot_single]; ring
+    dsimp [c]; rw [add_dotProduct, dot_single, dot_single]; ring
   have hci : c i = 1 := by dsimp [c]; simp [hij]
   have hcj : c j = 1 := by dsimp [c]; simp [Ne.symm hij]
   have hck : ∀ k, k ≠ i → k ≠ j → c k = 0 := by
@@ -725,7 +553,7 @@ private lemma ggWAutD_coordProd_refl_sub {n : ℕ} (i j : Fin n) (hij : i ≠ j)
   have hc : c ⬝ᵥ c ≠ 0 := by
     dsimp [c]; rw [ggQ2_DW_sub_norm i j hij]; decide
   have hdot : c ⬝ᵥ v = v i - v j := by
-    dsimp [c]; rw [sub_dotProduct, ggWAutD_dot_single, ggWAutD_dot_single]; ring
+    dsimp [c]; rw [sub_dotProduct, dot_single, dot_single]; ring
   have hci : c i = 1 := by dsimp [c]; simp [hij]
   have hcj : c j = -1 := by dsimp [c]; simp [Ne.symm hij]
   have hck : ∀ k, k ≠ i → k ≠ j → c k = 0 := by
@@ -748,26 +576,26 @@ private lemma ggWAutD_coordProd_refl_sub {n : ℕ} (i j : Fin n) (hij : i ≠ j)
 private lemma ggWAutD_coordProd_refl {n : ℕ} {c : GGBCV n}
     (hwt : ggBCWt c = 2) (hc : c ⬝ᵥ c ≠ 0) (v : GGBCV n) :
     ggWAutD_coordProd (ggBCRefl c hc v) = ggWAutD_coordProd v := by
-  obtain ⟨i, j, l, k, hij, hl, hk, hc_eq⟩ := ggQ2_DW_weight_two hwt
+  obtain ⟨i, j, l, k, hij, hl, hk, hc_eq⟩ := ggQ2xP_weight_two hwt
   have hcadd : ((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single j 1) ⬝ᵥ
       ((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single j 1) ≠ 0 := by
     rw [ggQ2_DW_add_norm i j hij]; decide
   have hcsub : ((Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single j 1) ⬝ᵥ
       ((Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single j 1) ≠ 0 := by
     rw [ggQ2_DW_sub_norm i j hij]; decide
-  rcases ggQ2_DW_eq_one_or_neg_one l hl with rfl | rfl <;>
-    rcases ggQ2_DW_eq_one_or_neg_one k hk with rfl | rfl
+  rcases omm_sign_eq l hl with rfl | rfl <;>
+    rcases omm_sign_eq k hk with rfl | rfl
   · have hc' : c = (Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single j 1 := by
       rw [hc_eq]; ext t; simp [Pi.add_apply, one_smul]
     rw [show ggBCRefl c hc = ggBCRefl ((Pi.single i 1 : GGBCV n) + Pi.single j 1) hcadd
-      from ggQ2_DW_refl_congr hc' hc hcadd]
+      from ggQ2xQD_refl_congr hc' hc hcadd]
     exact ggWAutD_coordProd_refl_add i j hij v
   · have hc' : c = (Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single j 1 := by
       rw [hc_eq]; ext t
       simp [Pi.add_apply, Pi.sub_apply]
       ring
     rw [show ggBCRefl c hc = ggBCRefl ((Pi.single i 1 : GGBCV n) - Pi.single j 1) hcsub
-      from ggQ2_DW_refl_congr hc' hc hcsub]
+      from ggQ2xQD_refl_congr hc' hc hcsub]
     exact ggWAutD_coordProd_refl_sub i j hij v
   · have hc' : c = -((Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single j 1) := by
       rw [hc_eq]; ext t
@@ -778,7 +606,7 @@ private lemma ggWAutD_coordProd_refl {n : ℕ} {c : GGBCV n}
       rw [ggQ2_DW_neg_dot_self]; exact hcsub
     rw [show ggBCRefl c hc =
         ggBCRefl (-((Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single j 1)) hneg
-      from ggQ2_DW_refl_congr hc' hc hneg]
+      from ggQ2xQD_refl_congr hc' hc hneg]
     rw [ggQ2_DW_refl_neg]
     exact ggWAutD_coordProd_refl_sub i j hij v
   · have hc' : c = -((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single j 1) := by
@@ -790,7 +618,7 @@ private lemma ggWAutD_coordProd_refl {n : ℕ} {c : GGBCV n}
       rw [ggQ2_DW_neg_dot_self]; exact hcadd
     rw [show ggBCRefl c hc =
         ggBCRefl (-((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single j 1)) hneg
-      from ggQ2_DW_refl_congr hc' hc hneg]
+      from ggQ2xQD_refl_congr hc' hc hneg]
     rw [ggQ2_DW_refl_neg]
     exact ggWAutD_coordProd_refl_add i j hij v
 
@@ -829,7 +657,7 @@ private lemma ggWAutD_linConj_cancel {p : ℕ} [Fact p.Prime] {V V' : Type}
     [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') (g : V' ≃ₗ[ZMod p] V') :
     ggLinConj τ (ggLinConj τ.symm g) = g := by
-  ext v; simp [ggLinConj_apply]
+  ext v; simp [ggQ2xT_apply]
 
 private lemma ggWAutD_mem_W_iff {p : ℕ} [Fact p.Prime] {V V' : Type}
     [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
@@ -963,13 +791,13 @@ private lemma ggWAutD_negNegLin_mem_Dgp {n : ℕ} (hn : 5 ≤ n) (hodd : Odd n) 
 private lemma ggWAutD_negOne_transport {n : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     (τ : U ≃ₗ[ZMod 3] GGBCV n) (x : U) :
     ggLinConj τ.symm (ggWAutD_negOne : GGBCV n ≃ₗ[ZMod 3] GGBCV n) x = -x := by
-  simp [ggLinConj_apply, ggWAutD_negOne_apply]
+  simp [ggQ2xT_apply, ggWAutD_negOne_apply]
 
 private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
     {U : Type} [AddCommGroup U] [Module (ZMod 3) U] (h : Fin n → U)
     (hb : LinearIndependent (ZMod 3) h) (hspan : Submodule.span (ZMod 3) (Set.range h) = ⊤)
     (α : Fin n → Module.Dual (ZMod 3) U)
-    (hα : ∀ i j, α i (h j) = ((CartanMatrix.D n i j : ℤ) : ZMod 3))
+    (hα : ∀ i j, α i (h j) = (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3))
     (T : U ≃ₗ[ZMod 3] U)
     (hT : T ∈ Subgroup.normalizer (ggQ2WeylOf h α : Set (U ≃ₗ[ZMod 3] U))) :
     ∃ (g : GGBCV n ≃ₗ[ZMod 3] GGBCV n) (τ : U ≃ₗ[ZMod 3] GGBCV n),
@@ -986,7 +814,7 @@ private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
   let D' : GGQ2Lin 3 :=
     { ι := Fin n
       coxeter := ggCoxeterMatrixD n
-      cartan := CartanMatrix.D n
+      cartan := (CartanMatrix.D n).submatrix Fin.rev Fin.rev
       V := U
       coroot := h
       root := α
@@ -1001,7 +829,7 @@ private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
         · intro hh
           have := congrArg Fin.val hh
           simp at this
-        · exact ggWAutD_D_zero_one (n := n) (by omega) rfl rfl
+        · exact ggBCDE_D_zero_one (n := n) (by omega) rfl rfl
         · intro y hy
           obtain ⟨hyne, hyC⟩ := hy
           have hyval : (y : ℕ) = 0 ∨ (y : ℕ) = 1 := by
@@ -1010,12 +838,12 @@ private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
             · by_cases h1 : (y : ℕ) = 1
               · exact Or.inr h1
               · exfalso
-                exact hyC (ggWAutD_D_zero_other (n := n) (by omega) rfl h0 h1)
+                exact hyC (ggBCDE_D_zero_other (n := n) (by omega) rfl h0 h1)
           rcases hyval with h0 | h1
           · exact (hyne (Fin.ext h0)).elim
           · exact Fin.ext h1
       isWeyl := Or.inl ⟨n, Equiv.refl _, by omega,
-        Or.inr (Or.inr ⟨by omega, (ggWAutD_reindex_refl (ggCoxeterMatrixD n)).symm⟩)⟩
+        Or.inr (Or.inr ⟨by omega, (ggBCDE_reindex_refl (ggCoxeterMatrixD n)).symm⟩)⟩
       isCartan := ggIntCartan_D n
       pairing := fun i j => by simpa using hα i j }
   have hbas : D'.Basis := by
@@ -1039,7 +867,7 @@ private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
   have hT' : T ∈ Subgroup.normalizer (D'.weyl : Set (U ≃ₗ[ZMod 3] U)) := by
     rwa [hweylEq]
   have hB : D'.coxeter = (ggCoxeterMatrixD n).reindex (Equiv.refl (Fin n)) :=
-    (ggWAutD_reindex_refl (ggCoxeterMatrixD n)).symm
+    (ggBCDE_reindex_refl (ggCoxeterMatrixD n)).symm
   obtain ⟨τ, hτ, hroot⟩ :=
     ggQ2_D_coordinates (p := 3) (by decide) D' hbas (by omega) (Equiv.refl (Fin n)) hB
   have hmapWc : (D'.weyl).map (ggLinConj τ).toMonoidHom = ggQ2_DW_Wc 3 n (by omega) :=
@@ -1070,7 +898,7 @@ private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
     rw [hspan] at hfin
     exact Module.Finite.equiv (Submodule.topEquiv)
   have : Finite U := Module.finite_of_finite (ZMod 3)
-  have hFT : TauCeti.IsFiniteType (CartanMatrix.D n) := by
+  have hFT : TauCeti.IsFiniteType ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) := by
     rw [← CFSG.LieType.Universal.Spin.cartanD_eq]
     exact CFSG.LieType.Universal.Spin.isFiniteType_cartanD n
   have hsSimple : ∀ i (v : U), D'.simpleRefl i v = v - D'.root i v • D'.coroot i := by
@@ -1136,7 +964,7 @@ private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
   have hsymm_a : ggLinConj τ.symm a = T := by
     dsimp [a]
     ext v
-    simp [ggLinConj_apply]
+    simp [ggQ2xT_apply]
   have hconj : ∀ k : Fin n,
       T * D'.simpleRefl k * T⁻¹ = g' * D'.simpleRefl k * g'⁻¹ := by
     intro k
@@ -1145,7 +973,7 @@ private lemma ggWAutD_normD_core {n : ℕ} (hn : 5 ≤ n)
     have hs : ggLinConj τ.symm (ggQ2_DW_r 3 n (by omega) k) = D'.simpleRefl k := by
       rw [← ggQ2_DW_linConj_simpleRefl D' (by omega) (Equiv.refl (Fin n)) τ hτ hroot k]
       ext v
-      simp [ggLinConj_apply]
+      simp [ggQ2xT_apply]
     have hR : ggLinConj τ.symm
         (ggQ2_DW_r 3 n (by omega) k) = D'.simpleRefl k := hs
     have h1 : ggLinConj τ.symm
@@ -1170,7 +998,7 @@ theorem ggQ2WeylNormD_holds {n : ℕ} (hn : 5 ≤ n) :
     ∀ {U : Type} [AddCommGroup U] [Module (ZMod 3) U] (h : Fin n → U),
       LinearIndependent (ZMod 3) h → Submodule.span (ZMod 3) (Set.range h) = ⊤ →
       ∀ (α : Fin n → Module.Dual (ZMod 3) U),
-        (∀ i j, α i (h j) = ((CartanMatrix.D n i j : ℤ) : ZMod 3)) →
+        (∀ i j, α i (h j) = (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3)) →
         ∀ T : U ≃ₗ[ZMod 3] U,
           T ∈ Subgroup.normalizer (ggQ2WeylOf h α : Set (U ≃ₗ[ZMod 3] U)) →
           (∃ w ∈ ggQ2WeylOf h α, (∀ v, T v = w v) ∨ (∀ v, T v = -(w v))) ∨
@@ -1202,7 +1030,7 @@ theorem ggQ2WeylNormD_holds {n : ℕ} (hn : 5 ≤ n) :
         change ggLinConj τ s ∈
           (ggQ2WeylOf h α).map (ggLinConj τ).toMonoidHom at hmem
         rw [show ggLinConj τ s = ggWAutD_negLin a0 from by
-          dsimp [s]; ext v; simp [ggLinConj_apply]] at hmem
+          dsimp [s]; ext v; simp [ggQ2xT_apply]] at hmem
         rwa [hmap] at hmem
       exact ggWAutD_negLin_not_mem_Dgp a0 hmap'
     refine ⟨s, hsRefl, hsNot, w', (hmem_iff).mpr hwD, ?_⟩
@@ -1235,7 +1063,8 @@ private lemma ggWAutD_negLin_ggDSimple {n : ℕ} (hn : 2 ≤ n) (j : Fin n) :
 theorem ggQ2WeylNormD_fork {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U]
     [Module (ZMod 3) U] (h : Fin n → U) (hb : LinearIndependent (ZMod 3) h)
     (hspan : Submodule.span (ZMod 3) (Set.range h) = ⊤) (α : Fin n → Module.Dual (ZMod 3) U)
-    (hα : ∀ i j, α i (h j) = ((CartanMatrix.D n i j : ℤ) : ZMod 3)) (T : U ≃ₗ[ZMod 3] U)
+    (hα : ∀ i j, α i (h j) = (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3))
+    (T : U ≃ₗ[ZMod 3] U)
     (hT : T ∈ Subgroup.normalizer (ggQ2WeylOf h α : Set (U ≃ₗ[ZMod 3] U))) :
     ∃ s : U ≃ₗ[ZMod 3] U, IsReflLin s ∧ s ∉ ggQ2WeylOf h α ∧
       (∀ j, s (h j) = h (Equiv.swap (⟨n - 2, by omega⟩ : Fin n) ⟨n - 1, by omega⟩ j)) ∧
@@ -1258,7 +1087,7 @@ theorem ggQ2WeylNormD_fork {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U]
       change ggLinConj τ s ∈
         (ggQ2WeylOf h α).map (ggLinConj τ).toMonoidHom at hmem
       rw [show ggLinConj τ s = ggWAutD_negLin a0 from by
-        dsimp [s]; ext v; simp [ggLinConj_apply]] at hmem
+        dsimp [s]; ext v; simp [ggQ2xT_apply]] at hmem
       rwa [hmap] at hmem
     exact ggWAutD_negLin_not_mem_Dgp a0 hmap'
   have hsfork : ∀ j, s (h j) =
@@ -1266,7 +1095,7 @@ theorem ggQ2WeylNormD_fork {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U]
     intro j
     apply τ.injective
     have h1 : τ (s (h j)) = ggWAutD_negLin a0 (τ (h j)) := by
-      simp [s, ggLinConj_apply]
+      simp [s, ggQ2xT_apply]
     rw [h1, hτh j, hτh, ggWAutD_negLin_ggDSimple (by omega) j]
   refine ⟨s, hsRefl, hsNot, hsfork, ?_⟩
   rcases ggWAutD_BCW_cases (by omega) a0 hgB with hgD | ⟨w, hwD, hgw⟩
@@ -1283,7 +1112,7 @@ theorem ggQ2WeylNormD_fork {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U]
     · right; intro v; rw [hh v, hgw']; rfl
 
 theorem ggQ2WeylInner_D_odd {n : ℕ} (hn : 5 ≤ n) (hodd : Odd n) :
-    GGQ2WeylInner n (CartanMatrix.D n) := by
+    GGQ2WeylInner n ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) := by
   classical
   intro U instACG instMod h hb hspan α hα T hT
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -1380,7 +1209,7 @@ private theorem ggWAutD_normB_C (n : ℕ) (hn : 3 ≤ n) (C : Matrix (Fin n) (Fi
           · exact (hyne (Fin.ext h0)).elim
           · exact h1
       isWeyl := Or.inl ⟨n, Equiv.refl _, by omega,
-        Or.inr (Or.inl ⟨by omega, (ggWAutD_reindex_refl (CoxeterMatrix.B n)).symm⟩)⟩
+        Or.inr (Or.inl ⟨by omega, (ggBCDE_reindex_refl (CoxeterMatrix.B n)).symm⟩)⟩
       isCartan := hC
       pairing := fun i j => by simpa using hα i j }
   have hbas : D'.Basis := by
@@ -1404,7 +1233,7 @@ private theorem ggWAutD_normB_C (n : ℕ) (hn : 3 ≤ n) (C : Matrix (Fin n) (Fi
   have hT' : T ∈ Subgroup.normalizer (D'.weyl : Set (U ≃ₗ[ZMod 3] U)) := by
     rwa [hweylEq]
   have hB : D'.coxeter = (CoxeterMatrix.B n).reindex (Equiv.refl (Fin n)) :=
-    (ggWAutD_reindex_refl (CoxeterMatrix.B n)).symm
+    (ggBCDE_reindex_refl (CoxeterMatrix.B n)).symm
   obtain ⟨τ, ε, hε, hcor, hroot⟩ :=
     ggQ2_BC_coordinates D' hbas hn (Equiv.refl (Fin n)) hB
   let Tm := ggQ2x_Tm D' τ

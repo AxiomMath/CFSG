@@ -8,17 +8,6 @@ namespace CFSG.EvenSporadicStandard.HypOne
 
 open Subgroup CFSG.EvenSmallLie
 
-theorem forall_eq_conj_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ α : MulAut X, ∃ g, α = MulAut.conj g) : ∀ α : MulAut Y, ∃ g, α = MulAut.conj g := by
-  intro α
-  obtain ⟨g, hg⟩ := h ((MulAut.congr e).symm α)
-  refine ⟨e g, ?_⟩
-  have := congrArg (MulAut.congr e) hg
-  rw [MulEquiv.apply_symm_apply] at this
-  rw [this]
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem foursGroupCondition_of_reps {Y : Type*} [Group Y] (reps : List (MulAut Y))
     (hcover : ∀ φ : MulAut Y, φ * φ = 1 → (∀ m : Y, φ ≠ MulAut.conj m) →
       ∃ ρ ∈ reps, ∃ ψ : MulAut Y, φ = ψ * ρ * ψ⁻¹)

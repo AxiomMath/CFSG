@@ -13,13 +13,16 @@ namespace CFSG.StandardType
 open Module
 
 private lemma ggQ2sw_dsimple_eq (m : ℕ) (hm : 4 ≤ m) (i : Fin m) :
-    ggDSimple 3 m i = fun j => (TauCeti.DynkinType.typeDSimpleRoot m hm i j : ZMod 3) := by
+    ggDSimple 3 m i = fun j =>
+      (TauCeti.DynkinType.typeDBourbakiSimpleRoot m (by omega) i j : ZMod 3) := by
   funext j
   by_cases hi : (i : ℕ) + 1 < m
-  · rw [ggDSimple, ite_eq_left hi, TauCeti.DynkinType.typeDSimpleRoot_of_add_one_lt hm hi]
+  · rw [ggDSimple, ite_eq_left hi,
+      TauCeti.DynkinType.typeDBourbakiSimpleRoot_of_add_one_lt (by omega) hi]
     simp only [Pi.sub_apply, Pi.single_apply, Fin.ext_iff]
     split_ifs <;> simp_all
-  · rw [ggDSimple, ite_eq_right hi, TauCeti.DynkinType.typeDSimpleRoot_of_not_add_one_lt hm hi]
+  · rw [ggDSimple, ite_eq_right hi,
+      TauCeti.DynkinType.typeDBourbakiSimpleRoot_of_not_add_one_lt (by omega) hi]
     simp only [Pi.add_apply, Pi.single_apply, Fin.ext_iff]
     split_ifs <;> simp_all <;> omega
 
@@ -58,7 +61,8 @@ private lemma ggQ2sw_kappa_injective (m : ℕ) (hm : 4 ≤ m) :
     rcases mul_eq_zero.mp hz with h | h
     · exact sub_eq_zero.mp h
     · exact absurd h (by decide)
-  have hLI := TauCeti.DynkinType.linearIndependent_typeDSimpleRoot_cast (R := ZMod 3) h2 hm
+  have hLI := TauCeti.DynkinType.linearIndependent_typeDBourbakiSimpleRoot_cast (R := ZMod 3) h2
+    (by omega : 2 ≤ m)
   have hker := Fintype.linearIndependent_iff.mp hLI
   intro v w hvw
   have h0 : ggQ2sw_kappa m (v - w) = 0 := by
@@ -66,7 +70,7 @@ private lemma ggQ2sw_kappa_injective (m : ℕ) (hm : 4 ≤ m) :
     exact sub_self _
   have h0' : (∑ k, (v - w) k • ggDSimple 3 m k : Fin m → ZMod 3) = 0 := h0
   have hsum : ∑ k, (v - w) k •
-      (fun j => (TauCeti.DynkinType.typeDSimpleRoot m hm k j : ZMod 3)) = 0 := by
+      (fun j => (TauCeti.DynkinType.typeDBourbakiSimpleRoot m (by omega) k j : ZMod 3)) = 0 := by
     simpa only [ggQ2sw_dsimple_eq m hm] using h0'
   funext i
   exact sub_eq_zero.mp (hker (fun k => (v - w) k) hsum i)
@@ -79,11 +83,21 @@ private noncomputable def ggQ2sw_kappaEquiv (m : ℕ) (hm : 4 ≤ m) :
         (ggQ2sw_kappa_injective m hm)⟩
 
 private def ggQ2sw_R (m : ℕ) (j : Fin m) (v : Fin m → ZMod 3) : Fin m → ZMod 3 :=
-  v - (∑ l, ((CartanMatrix.D m j l : ℤ) : ZMod 3) * v l) • Pi.single j 1
+  v - (∑ l, ((CartanMatrix.D m j.rev l.rev : ℤ) : ZMod 3) * v l) • Pi.single j 1
+
+/-- The `ZMod 3` Gram matrix of the Bourbaki-numbered simple roots `ggDSimple 3 m` is the
+Bourbaki-numbered type-`D` Cartan matrix, i.e. `CartanMatrix.D m` with both indices reversed. -/
+private lemma ggQ2sw_simple_dot (m : ℕ) (hm : 4 ≤ m) (i j : Fin m) :
+    ∑ l : Fin m, ggDSimple 3 m i l * ggDSimple 3 m j l =
+      ((CartanMatrix.D m i.rev j.rev : ℤ) : ZMod 3) := by
+  rw [ggQ2sw_dsimple_eq m hm i, ggQ2sw_dsimple_eq m hm j,
+    ← TauCeti.DynkinType.typeDBourbakiSimpleRoot_dotProduct_typeDBourbakiSimpleRoot
+      (by omega : 2 ≤ m) i j, dotProduct, Int.cast_sum]
+  simp only [Int.cast_mul]
 
 private lemma ggQ2sw_dotLin_eq (m : ℕ) (hm : 4 ≤ m) (j : Fin m) (v : Fin m → ZMod 3) :
     ggQ2_DW_dotLin 3 m (ggDSimple 3 m j) (ggQ2sw_kappa m v) =
-      ∑ l, ((CartanMatrix.D m j l : ℤ) : ZMod 3) * v l := by
+      ∑ l, ((CartanMatrix.D m j.rev l.rev : ℤ) : ZMod 3) * v l := by
   rw [ggQ2_DW_dotLin_apply]
   calc ∑ x, ggDSimple 3 m j x * (ggQ2sw_kappa m v) x
       = ∑ x, ∑ l, ggDSimple 3 m j x * (v l * ggDSimple 3 m l x) := by
@@ -94,10 +108,10 @@ private lemma ggQ2sw_dotLin_eq (m : ℕ) (hm : 4 ≤ m) (j : Fin m) (v : Fin m �
           apply Finset.sum_congr rfl; intro l _
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl (fun x _ => by ring)
-    _ = ∑ l, v l * ((CartanMatrix.D m j l : ℤ) : ZMod 3) := by
+    _ = ∑ l, v l * ((CartanMatrix.D m j.rev l.rev : ℤ) : ZMod 3) := by
           apply Finset.sum_congr rfl; intro l _
-          rw [ggQ2_DW_simple_dot 3 m hm j l]
-    _ = ∑ l, ((CartanMatrix.D m j l : ℤ) : ZMod 3) * v l := by
+          rw [ggQ2sw_simple_dot m hm j l]
+    _ = ∑ l, ((CartanMatrix.D m j.rev l.rev : ℤ) : ZMod 3) * v l := by
           exact Finset.sum_congr rfl (fun l _ => by ring)
 
 private lemma ggQ2sw_kappa_refl (m : ℕ) (hm : 4 ≤ m) (j : Fin m)
@@ -129,10 +143,10 @@ private lemma ggQ2sw_theta_single (D : GGQ2Lin 3) {m : ℕ}
 
 private lemma ggQ2sw_theta_root (D : GGQ2Lin 3) {m : ℕ}
     (f : Fin m ≃ {k // k ≠ D.a})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i j) (j : Fin m)
+    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i.rev j.rev) (j : Fin m)
     (v : Fin m → ZMod 3) :
     D.root (f j) (ggQ2sw_theta D f v) =
-      ∑ l, ((CartanMatrix.D m j l : ℤ) : ZMod 3) * v l := by
+      ∑ l, ((CartanMatrix.D m j.rev l.rev : ℤ) : ZMod 3) * v l := by
   change D.root (f j) (∑ i, v i • D.coroot (f i)) = _
   rw [map_sum]
   apply Finset.sum_congr rfl
@@ -143,7 +157,7 @@ private lemma ggQ2sw_theta_root (D : GGQ2Lin 3) {m : ℕ}
 
 private lemma ggQ2sw_theta_refl (D : GGQ2Lin 3) {m : ℕ}
     (f : Fin m ≃ {k // k ≠ D.a})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i j) (j : Fin m)
+    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i.rev j.rev) (j : Fin m)
     (v : Fin m → ZMod 3) :
     D.simpleRefl (f j) (ggQ2sw_theta D f v) =
       ggQ2sw_theta D f (ggQ2sw_R m j v) := by
@@ -153,7 +167,7 @@ private lemma ggQ2sw_theta_refl (D : GGQ2Lin 3) {m : ℕ}
 
 private noncomputable def ggQ2sw_good (D : GGQ2Lin 3) {m : ℕ} (hm : 4 ≤ m)
     (f : Fin m ≃ {k // k ≠ D.a})
-    (_hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i j) :
+    (_hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i.rev j.rev) :
     Subgroup ((Fin m → ZMod 3) ≃ₗ[ZMod 3] (Fin m → ZMod 3)) where
   carrier := {W' | ∃ w ∈ D.parab {k | k ≠ D.a}, ∀ v,
     w (ggQ2sw_theta D f v) =
@@ -188,7 +202,7 @@ private noncomputable def ggQ2sw_good (D : GGQ2Lin 3) {m : ℕ} (hm : 4 ≤ m)
 
 private lemma ggQ2sw_good_generator (D : GGQ2Lin 3) {m : ℕ} (hm : 4 ≤ m)
     (f : Fin m ≃ {k // k ≠ D.a})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i j) (j : Fin m) :
+    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i.rev j.rev) (j : Fin m) :
     ggQ2_DW_r 3 m hm j ∈ ggQ2sw_good D hm f hf := by
   refine ⟨D.simpleRefl (f j), Subgroup.subset_closure ⟨f j, (f j).2, rfl⟩, fun v => ?_⟩
   rw [ggQ2sw_theta_refl D f hf j]
@@ -200,7 +214,7 @@ private lemma ggQ2sw_good_generator (D : GGQ2Lin 3) {m : ℕ} (hm : 4 ≤ m)
 
 private lemma ggQ2sw_Wc_le_good (D : GGQ2Lin 3) {m : ℕ} (hm : 4 ≤ m)
     (f : Fin m ≃ {k // k ≠ D.a})
-    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i j) :
+    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i.rev j.rev) :
     ggQ2_DW_Wc 3 m hm ≤ ggQ2sw_good D hm f hf := by
   rw [ggQ2_DW_Wc, Subgroup.closure_le]
   rintro x ⟨j, rfl⟩
@@ -260,7 +274,7 @@ private lemma ggQ2sw_pf_mem (m : ℕ) (hm4 : 4 ≤ m) (i j : Fin m) (hij : i ≠
   rw [ggQ2sw_pf]
   exact Subgroup.mul_mem _
     (ggQ2_DW_Droot_refl_mem_Wc m hm4
-      (by rw [ggDRoots]; exact ggQ2_DW_Wt_sub_single i j hij)
+      (by rw [ggDRoots]; exact ggQ2x_wt_sub_single i j hij)
       (by rw [ggQ2_DW_sub_norm i j hij]; decide))
     (ggQ2_DW_Droot_refl_mem_Wc m hm4
       (by rw [ggDRoots]; exact ggQ2_DW_Wt_add_single i j hij)
@@ -279,7 +293,7 @@ private lemma ggQ2sw_pf_apply (m : ℕ) (hm4 : 4 ≤ m) (i j : Fin m) (hij : i �
       (v + ((v i + v j) * 2) • ((Pi.single i 1 : Fin m → ZMod 3) + Pi.single j 1)) =
       v i - v j := by
     rw [ggQ2sw_dot_add_right, ggQ2sw_dot_smul_right, hsub, hza, mul_zero, add_zero]
-  rw [ggQ2sw_pf, mul_apply_eq_comp, ggQ2_DW_bc_apply', ggQ2_DW_bc_apply',
+  rw [ggQ2sw_pf, mul_apply_eq_comp, CFSG.StandardType.ggQ2x_ggBCRefl_apply, CFSG.StandardType.ggQ2x_ggBCRefl_apply,
     ggQ2_DW_add_norm i j hij, ggQ2_DW_sub_norm i j hij, hadd, hinner]
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   by_cases hli : l = i
@@ -490,7 +504,8 @@ private lemma ggQ2sw_last_flip_dsimple (m : ℕ) (hm4 : 4 ≤ m)
     exact ggQ2sw_last_flip_last m hm4 W hW
 
 theorem ggQ2s5_dodd_w0 (D : GGQ2Lin 3) {m : ℕ} (hm : 5 ≤ m) (hodd : Odd m)
-    (f : Fin m ≃ {k // k ≠ D.a}) (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i j) :
+    (f : Fin m ≃ {k // k ≠ D.a})
+    (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D m i.rev j.rev) :
     ∃ w ∈ D.parab {k | k ≠ D.a}, ∀ i : Fin m, w (D.coroot (f i)) =
       - D.coroot (f (Equiv.swap (⟨m - 2, by omega⟩ : Fin m) ⟨m - 1, by omega⟩ i)) := by
   have hm4 : 4 ≤ m := by omega

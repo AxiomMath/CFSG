@@ -4,6 +4,8 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma18iiiM
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67A2Diag
 public import CFSG.LieType.Universal.Unitary.Basic
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,84 +18,6 @@ section SL2
 
 variable {K : Type} [Field K]
 
-theorem exists_normForm_eq_neg_one [Finite K] (h3 : (3 : K) ≠ 0) :
-    ∃ α β : K, α ^ 2 - α * β + β ^ 2 = -1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_cases h2 : ringChar K = 2
-  · have : CharP K 2 := ringChar.of_eq h2
-    refine ⟨1, 0, ?_⟩
-    rw [CharTwo.neg_eq]
-    ring
-  · have hodd : Fintype.card K % 2 = 1 := FiniteField.odd_card_of_char_ne_two h2
-    have h20 : (2 : K) ≠ 0 := Ring.two_ne_zero h2
-    have hf : (Polynomial.X ^ 2 : Polynomial K).degree = 2 := by
-      rw [Polynomial.degree_X_pow]
-      rfl
-    have hg : (Polynomial.C (3 : K) * Polynomial.X ^ 2 + Polynomial.C 4).degree = 2 := by
-      rw [Polynomial.degree_add_C (by rw [Polynomial.degree_C_mul_X_pow 2 h3]; norm_num),
-        Polynomial.degree_C_mul_X_pow 2 h3]
-      rfl
-    obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic hf hg hodd
-    simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_C] at hab
-    refine ⟨(a + b) / 2, b, ?_⟩
-    field_simp
-    linear_combination hab
-
-theorem trace_eq_neg_one_of_pow_three {A : SL(2, K)} (hA3 : A ^ 3 = 1) (hA1 : A ≠ 1) :
-    (A : Matrix (Fin 2) (Fin 2) K).trace = -1 := by
-  obtain ⟨a, b, c, e, hM⟩ : ∃ a b c e : K, (A : Matrix (Fin 2) (Fin 2) K) = !![a, b; c, e] :=
-    ⟨_, _, _, _, Matrix.eta_fin_two _⟩
-  have hdet : a * e - b * c = 1 := by
-    have h := A.det_coe
-    rwa [hM, Matrix.det_fin_two_of] at h
-  have h3 : (A : Matrix (Fin 2) (Fin 2) K) * A * A = 1 := by
-    have h := congrArg (fun B : SL(2, K) => (B : Matrix (Fin 2) (Fin 2) K)) hA3
-    simpa only [pow_succ, pow_zero, one_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.coe_one] using h
-  rw [hM] at h3
-  have e00 : (a * a + b * c) * a + (a * b + b * e) * c = 1 := by
-    have h := congrFun (congrFun h3 0) 0
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e01 : (a * a + b * c) * b + (a * b + b * e) * e = 0 := by
-    have h := congrFun (congrFun h3 0) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e10 : (c * a + e * c) * a + (c * b + e * e) * c = 0 := by
-    have h := congrFun (congrFun h3 1) 0
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e11 : (c * a + e * c) * b + (c * b + e * e) * e = 1 := by
-    have h := congrFun (congrFun h3 1) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  rw [hM, Matrix.trace_fin_two_of]
-  have hb : b * ((a + e) ^ 2 - 1) = 0 := by linear_combination e01 + b * hdet
-  have hc : c * ((a + e) ^ 2 - 1) = 0 := by linear_combination e10 + c * hdet
-  have ha : a * ((a + e) ^ 2 - 1) - (a + e) = 1 := by
-    linear_combination e00 + (2 * a + e) * hdet
-  have he : e * ((a + e) ^ 2 - 1) - (a + e) = 1 := by
-    linear_combination e11 + (a + 2 * e) * hdet
-  by_contra ht
-  have hsq : (a + e) ^ 2 - 1 ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero, zero_sub] at ha
-    exact ht (by linear_combination -ha)
-  have hb0 : b = 0 := (mul_eq_zero.mp hb).resolve_right hsq
-  have hc0 : c = 0 := (mul_eq_zero.mp hc).resolve_right hsq
-  have hae : a = e := by
-    have h1 : (a - e) * ((a + e) ^ 2 - 1) = 0 := by linear_combination ha - he
-    exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_right hsq)
-  have hcub : (a - 1) * (2 * a + 1) ^ 2 = 0 := by
-    rw [← hae] at ha
-    linear_combination ha
-  rcases mul_eq_zero.mp hcub with h1 | h1
-  · apply hA1
-    apply Subtype.ext
-    rw [hM, ← hae, sub_eq_zero.mp h1, hb0, hc0]
-    ext i j
-    fin_cases i <;> fin_cases j <;> rfl
-  · have h2 : 2 * a + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp h1
-    exact ht (by linear_combination h2 - hae)
-
 theorem companion_conj (α β : K) :
     !![-β, α; α - β, β] * !![(0 : K), -1; 1, -1] =
       !![(-1 : K), 1; -1, 0] * !![-β, α; α - β, β] := by
@@ -102,7 +26,7 @@ theorem companion_conj (α β : K) :
 
 theorem exists_conj_eq_inv_sl2 [Finite K] (h3 : (3 : K) ≠ 0) {A : SL(2, K)} (hA3 : A ^ 3 = 1)
     (hA1 : A ≠ 1) : ∃ N : SL(2, K), N * A * N⁻¹ = A⁻¹ := by
-  have htr := trace_eq_neg_one_of_pow_three hA3 hA1
+  have htr := trace_eq_neg_one hA3 hA1
   have h4 : (A : Matrix (Fin 2) (Fin 2) K).trace ^ 2 ≠ 4 := by
     rw [htr]
     intro h
@@ -110,7 +34,7 @@ theorem exists_conj_eq_inv_sl2 [Finite K] (h3 : (3 : K) ≠ 0) {A : SL(2, K)} (h
   obtain ⟨h, hdet, hAh⟩ :=
     CFSG.GH74.GLS.IVK.Proofs2.Lemma18iii.conj_traces_exists_intertwiner A.det_coe h4
   rw [htr] at hAh
-  obtain ⟨α, β, hαβ⟩ := exists_normForm_eq_neg_one h3
+  obtain ⟨α, β, hαβ⟩ := exists_norm_eq_neg_one h3
   set N' : Matrix (Fin 2) (Fin 2) K := !![-β, α; α - β, β] with hN'
   have hN'det : N'.det = 1 := by
     rw [hN', Matrix.det_fin_two_of]
@@ -315,21 +239,6 @@ theorem exists_rot_sl3 [Finite K] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : �
   exact conj_cyc3_mul hPQ hQP hXP hν3 hprod
 
 open CFSG.LieType.Universal.Unitary in
-theorem conjTr_conjTr {σ : K ≃+* K} (hσσ : ∀ x, σ (σ x) = x) {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) K) : conjTr σ (conjTr σ A) = A := by
-  ext i j
-  simp [conjTr, hσσ]
-
-open CFSG.LieType.Universal.Unitary in
-theorem conjTr_diagonal (σ : K ≃+* K) {n : ℕ} (ν : Fin n → K) :
-    conjTr σ (diagonal ν) = diagonal (fun i => σ (ν i)) := by
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp [conjTr]
-  · simp [conjTr, Matrix.diagonal_apply_ne _ hij, Matrix.diagonal_apply_ne _ (Ne.symm hij)]
-
-open CFSG.LieType.Universal.Unitary in
 theorem det_conjTr (σ : K ≃+* K) {n : ℕ} (A : Matrix (Fin n) (Fin n) K) :
     (conjTr σ A).det = σ A.det := by
   rw [conjTr, Matrix.det_transpose, RingEquiv.map_det σ A]
@@ -377,7 +286,7 @@ theorem exists_rot_unitary [Finite K] (σ : K ≃+* K) (hσσ : ∀ x, σ (σ x)
     exact hσ3 _ (hν3 i)
   have hstar : diagonal ν * conjTr σ P = conjTr σ P * X := by
     have h1 : conjTr σ P * conjTr σ X = diagonal (fun i => σ (ν i)) * conjTr σ P := by
-      rw [← conjTr_mul, hXP, conjTr_mul, conjTr_diagonal]
+      rw [← conjTr_mul, hXP, conjTr_mul, LocalAnalysis.UniquenessCase.UCK.Insp.conjTr_diagonal]
     calc diagonal ν * conjTr σ P = diagonal ν * (conjTr σ P * (conjTr σ X * X)) := by
           rw [hU, Matrix.mul_one]
       _ = diagonal ν * (diagonal (fun i => σ (ν i)) * conjTr σ P) * X := by
@@ -425,18 +334,18 @@ theorem exists_rot_unitary [Finite K] (σ : K ≃+* K) (hσσ : ∀ x, σ (σ x)
     · exact right_ne_zero_of_mul (left_ne_zero_of_mul hdΓ)
     · exact right_ne_zero_of_mul hdΓ
   have hΓstar : conjTr σ Γ = Γ := by
-    rw [hΓ, conjTr_mul, conjTr_conjTr hσσ]
+    rw [hΓ, conjTr_mul, conjTr_conjTr_of_invol hσσ]
   have hγσ : ∀ i, σ (γ i) = γ i := by
     intro i
     have h := congrFun (congrFun hΓstar i) i
-    rw [hΓdiag, conjTr_diagonal, Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq] at h
+    rw [hΓdiag, LocalAnalysis.UniquenessCase.UCK.Insp.conjTr_diagonal, Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq] at h
     exact h
   have hnorm' : ∀ i, ∃ a : K, σ a * a = (γ i)⁻¹ := fun i =>
     hnorm _ (inv_ne_zero (hγ0 i)) (by rw [map_inv₀, hγσ])
   choose a ha using hnorm'
   obtain ⟨U, hUdef⟩ : ∃ U, U = P * diagonal a := ⟨_, rfl⟩
   have hUU : conjTr σ U * U = 1 := by
-    rw [hUdef, conjTr_mul, conjTr_diagonal, Matrix.mul_assoc, ← Matrix.mul_assoc (conjTr σ P),
+    rw [hUdef, conjTr_mul, LocalAnalysis.UniquenessCase.UCK.Insp.conjTr_diagonal, Matrix.mul_assoc, ← Matrix.mul_assoc (conjTr σ P),
       ← hΓ, hΓdiag, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal,
       ← Matrix.diagonal_one]
     congr 1
@@ -460,7 +369,7 @@ theorem exists_rot_unitary [Finite K] (σ : K ≃+* K) (hσσ : ∀ x, σ (σ x)
       congr 1
       ext i j
       fin_cases i <;> fin_cases j <;> simp [cyc3]
-    rw [conjTr_mul, conjTr_mul, conjTr_conjTr hσσ, hcyc]
+    rw [conjTr_mul, conjTr_mul, conjTr_conjTr_of_invol hσσ, hcyc]
     calc _ = U * ((cyc3 K)ᵀ * (conjTr σ U * U) * cyc3 K) * conjTr σ U := by
           simp only [Matrix.mul_assoc]
       _ = 1 := by rw [hUU, Matrix.mul_one, cyc3_transpose_mul, Matrix.mul_one, hUU']

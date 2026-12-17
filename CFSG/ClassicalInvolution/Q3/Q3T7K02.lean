@@ -17,19 +17,6 @@ section Connected
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem not_commutes_self {M : Subgroup G} {z : G} (h : Q3.IsClassicalMember3 M z) :
-    ¬ Commutes M M := by
-  intro hc
-  have hcomm : ∀ a b : M, a * b = b * a := fun a b => Subtype.ext (hc a.1 a.2 b.1 b.2)
-  obtain ⟨e⟩ := h.nonempty_equiv
-  have hab : ∀ a b : SL(2, ZMod 3), a * b = b * a := by
-    intro a b
-    obtain ⟨a', ha'⟩ := QuotientGroup.mk'_surjective (classicalInvolutionOddCore M) (e.symm a)
-    obtain ⟨b', hb'⟩ := QuotientGroup.mk'_surjective (classicalInvolutionOddCore M) (e.symm b)
-    apply e.symm.injective
-    rw [map_mul, map_mul, ← ha', ← hb', ← map_mul, ← map_mul, hcomm a' b']
-  exact Q3.sl2Three_not_comm hab
-
 theorem nonCommConnected_of_transitive (hΩ : Q3.InClass3 Ω) {K : Subgroup G} (hK : K ∈ Ω)
     (htrans : ∀ J ∈ Ω, ∃ g : G, conjSub g K = J) : NonCommConnected Ω := by
   by_contra hnc
@@ -42,13 +29,13 @@ theorem nonCommConnected_of_transitive (hΩ : Q3.InClass3 Ω) {K : Subgroup G} (
     obtain ⟨g, hg⟩ := htrans M hMΩ
     have hM1 : M ∈ Λ₁ := hg ▸ hi1 g K hK1
     obtain ⟨zM, hzM⟩ := hΩ.classical M hMΩ
-    exact not_commutes_self hzM (hcomm M hM1 M hM)
+    exact Q3W.not_commutes_self3 hzM (hcomm M hM1 M hM)
   · obtain ⟨M, hM⟩ := h1
     have hMΩ : M ∈ Ω := hU ▸ Or.inl hM
     obtain ⟨g, hg⟩ := htrans M hMΩ
     have hM2 : M ∈ Λ₂ := hg ▸ hi2 g K hK2
     obtain ⟨zM, hzM⟩ := hΩ.classical M hMΩ
-    exact not_commutes_self hzM (hcomm M hM M hM2)
+    exact Q3W.not_commutes_self3 hzM (hcomm M hM M hM2)
 
 end Connected
 

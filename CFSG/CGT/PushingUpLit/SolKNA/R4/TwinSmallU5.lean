@@ -30,7 +30,7 @@ theorem twoBlock_of_su5 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 �
       CFSG.Open.IsComponentOf B₂ (Subgroup.centralizer ({θ z} : Set X)) ∧ I₁ ≤ B₁ ∧ I₂ ≤ B₂ ∧
       (∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a) ∧ Nonempty (↥I₁ ≃* SL(2, fixedSubfield K p f)) ∧
       Nonempty (↥I₂ ≃* SL(2, fixedSubfield K p f)) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨a, ha, g, hg⟩ := ModelFacts.exists_su_conj_negBlock hK h2 (by norm_num) hz
   rw [ModelFacts.negBlockK_zero_eq_diagonal] at hg
   have ha0 : a ≠ 0 := by
@@ -90,7 +90,7 @@ end Su5
 
 theorem twoBlockShape_u5 {F : Type} [Group F] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h5 : 5 ≤ p ^ f) (hm : LieModel F .PSU 5 p f) : TwoBlockShape F := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := ClassicalGroups.Unitary.charP_of_card_sq hK
   let θ : Su K p f 5 →* F := e.symm.toMonoidHom.comp
@@ -136,7 +136,7 @@ theorem false_of_u5 {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] [Finite Y] {
     (hF : SmallU5 ↥(genFittingFStar Y)) : False := by
   have := h.core.simple
   obtain ⟨p, f, hp, hp2, hf, h4, hm⟩ := hF
-  have hsm := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  have hsm := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have hg : Odd (Nat.gcd 5 (p ^ f + 1)) :=
     (by decide : Odd 5).of_dvd_nat (Nat.gcd_dvd_left 5 _)
   have h5 : 5 ≤ p ^ f := by

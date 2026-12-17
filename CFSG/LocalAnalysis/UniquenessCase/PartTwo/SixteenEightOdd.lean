@@ -30,10 +30,6 @@ theorem s16e_gamma15_eq_of_inf_fixV (D : Data G) {V₀ V L : Subgroup G} (hV : I
   s16e_odd_rk_imgTil hV (wTil V₀ V hV L) (v1Sub D.M V₀ V hV L)
     (s16e_v1Sub_eq_of_inf_fixV D hV h)
 
-theorem s16e_v1Sub_eq_of_odd (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) : v1Sub D.M V₀ V hV L = V₀ :=
-  s16e_v1Sub_eq_of_inf_fixV D hV (s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd)
-
 theorem s16e_gamma15_eq_of_odd (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V)
     (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) :
     gamma15 D.M V₀ V hV L = rk ↥(wTil V₀ V hV L) :=

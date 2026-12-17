@@ -44,7 +44,7 @@ private theorem f3_conj_mem_B_of_mem_X0 {s : Setting3 G L} {e : Setting3.Ext s}
     _ = (a * b * a⁻¹) * (a * v * a⁻¹) := by group
     _ = (a * b * a⁻¹) * v := by rw [hav]
 
-private theorem f3X0_le_N_aux {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+public theorem f3X0_le_N_aux {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     f3X0 s ≤ f3N s := by
   intro a ha
   rw [f3X0, centIn] at ha
@@ -138,10 +138,6 @@ theorem f3_X0_normal {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
         = x * ((x⁻¹ * v * x) * a) * x⁻¹ := by group
       _ = x * (a * (x⁻¹ * v * x)) * x⁻¹ := by rw [← hcomm]
       _ = (x * a * x⁻¹) * v := by group
-
-theorem f3_X0_le_N {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    f3X0 s ≤ f3N s :=
-  f3X0_le_N_aux hH
 
 omit [Finite G] in
 private theorem mem_centralizer_of_fixes {V : Subgroup G} {z w : G}

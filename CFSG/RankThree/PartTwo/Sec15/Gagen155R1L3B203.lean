@@ -138,7 +138,7 @@ theorem eq_bot_of_le_pPrimeCoreOf_three {B M : Subgroup G}
     intro h3
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
       (Sec14.coprime_card_pPrimeCoreOf 3 M) (h3.trans (Subgroup.card_dvd_of_le hB))
-  exact hBB.symm.trans (Sec16.oPrimeResidualOf_three_eq_bot_of_not_dvd hB3)
+  exact hBB.symm.trans (Sec17.Proof176Steps.oPrimeResidualOf_eq_bot hB3)
 
 
 theorem isSimpleGroup_img148_caseFive_l3 {A M : Subgroup G} [(ker148 A M).Normal]

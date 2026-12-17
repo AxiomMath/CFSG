@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTypeRank
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.Sporadic.Recognition.ONMultiplierCert
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -30,7 +31,7 @@ theorem center_eq_bot_of_isComponent_on
     center ↥L = ⊥ := by
   obtain ⟨f⟩ := hLON
   exact Sporadic.Recognition.ONMultiplier.center_eq_bot_of_certificate hL.1.1
-    (Sol78.center_isPGroup_two (pPrimeCore_eq_bot_of_isSubnormal hO hL.2)) f
+    (Sol78.center_isPGroup_two (HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hO hL.2)) f
 
 structure ONanWConfig (G : Type) [Group G] [Finite G] (t : G) (P W : Subgroup G) : Prop where
   base : L34BaseSetting G
@@ -80,7 +81,7 @@ theorem normalizer_ne_top (hc : ONanWConfig G t P W) : normalizer (W : Set G) �
 theorem isKGroupCat (hc : ONanWConfig G t P W) :
     SectionRank.IsKGroupCat ↥(normalizer (W : Set G)) :=
   UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-    (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hc.base.2.2.1
+    (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hc.base.2.2.1
     _ hc.normalizer_ne_top
 
 theorem centralizer_le_normalizer (hc : ONanWConfig G t P W) :
@@ -97,11 +98,6 @@ theorem isSporadic_pPrimeCore
   isSporadic_pPrimeCore_of_fusionZStar_on hc.isPerfect hc.isSporadic
 
 end ONanWConfig
-
-private theorem le_pPrimeCore_two_of_normal {X : Type*} [Group X] {K : Subgroup X} (hK : K.Normal)
-    (hodd : Nat.Coprime 2 (Nat.card K)) : K ≤ pPrimeCore 2 X := by
-  unfold pPrimeCore
-  exact le_sSup ⟨hK, hodd⟩
 
 private theorem inf_oddIn_le_oddIn {G : Type*} [Group G] [Finite G] {P M : Subgroup G}
     (hPM : P ≤ M) : P ⊓ oddIn M ≤ oddIn P := by
@@ -129,7 +125,7 @@ private theorem inf_oddIn_le_oddIn {G : Type*} [Group G] [Finite G] {P M : Subgr
   have hcK : (⟨c, hcP⟩ : ↥P) ∈ K := by
     rw [hK, mem_subgroupOf]
     exact ⟨hcP, hcO⟩
-  exact Subgroup.mem_map.mpr ⟨⟨c, hcP⟩, le_pPrimeCore_two_of_normal hKn hKodd hcK, rfl⟩
+  exact Subgroup.mem_map.mpr ⟨⟨c, hcP⟩, CatFactsSmall.A10.le_pPrimeCore_of_coprime hKn hKodd hcK, rfl⟩
 
 theorem commutator_mem_oddIn_of_centralizes
     {G : Type} [Group G] [Finite G] {t : G} {P W M : Subgroup G} (hc : ONanWConfig G t P W)

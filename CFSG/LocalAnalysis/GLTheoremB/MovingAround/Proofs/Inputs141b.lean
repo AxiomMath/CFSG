@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +54,7 @@ theorem input14_1CoreCyc_of_core (h : Input14_1Core) : Input14_1CoreCyc := by
     rw [Ne, Subgroup.zpowers_eq_bot]
     exact hb1
   have hcz : Subgroup.centralizer ((Subgroup.zpowers b : Subgroup Y) : Set Y) =
-      Subgroup.centralizer ({b} : Set Y) := Claims1245b.centralizer_zpowers_eq b
+      Subgroup.centralizer ({b} : Set Y) := centralizer_zpowers' b
   refine h Y K hKq hKK hKO (Subgroup.zpowers b) (Subgroup.zpowers_le.2 hbN) hel hfaith hne (fun _ => hchev) J
     ?_ hJt k hk ?_ hk2
   · rw [hcz]
@@ -166,27 +168,27 @@ theorem pRank_le_four_of_cex {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Cex12
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hAel : IsElemAbelian 3 A := h.pair.1.2.1.1.1.2.1
   have hk : CFSG.Open.pRank 3 (E ⊓ A) = 2 :=
-    Lemma124.pRank_eq_two_of_card_nine (Lemma124.isElemAbelian_of_le inf_le_right hAel) hEA
+    Lemma124.pRank_eq_two_of_card_nine (l119_isElemAbelian_of_le inf_le_right hAel) hEA
   by_contra hlt
   push Not at hlt
   have hAM : A ≤ M := h.pair.1.2.1.1.1.1
-  have hcardA : Nat.card A = 3 ^ CFSG.Open.pRank 3 A := Lemma124.card_eq_pow_pRank hAel
+  have hcardA : Nat.card A = 3 ^ CFSG.Open.pRank 3 A := Claims126.card_eq_three_pow_pRank hAel
   obtain ⟨R, hR, hAR⟩ :=
-    Lemma124.exists_isSylowIn_above_aux hAM (Lemma124.isPGroup_three_of_isElemAbelian hAel)
+    Lemma135.sylow_above3 hAM (GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAel)
   obtain ⟨H5, hH5⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥A) 3 (n := 5)
     (by rw [hcardA]; exact pow_dvd_pow 3 hlt)
   set E5 : Subgroup G := H5.map A.subtype with hE5def
   have hE5A : E5 ≤ A := Subgroup.map_subtype_le _
   have hE5card : Nat.card E5 = 3 ^ 5 := by
     rw [hE5def, Subgroup.card_map_of_injective A.subtype_injective, hH5]
-  have hE5el : IsElemAbelian 3 E5 := Lemma124.isElemAbelian_of_le hE5A hAel
+  have hE5el : IsElemAbelian 3 E5 := l119_isElemAbelian_of_le hE5A hAel
   obtain ⟨H3, hH3⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥E5) 3 (n := 3)
     (by rw [hE5card]; exact pow_dvd_pow 3 (by norm_num))
   set E3 : Subgroup G := H3.map E5.subtype with hE3def
   have hE3E5 : E3 ≤ E5 := Subgroup.map_subtype_le _
   have hE3card : Nat.card E3 = 3 ^ 3 := by
     rw [hE3def, Subgroup.card_map_of_injective E5.subtype_injective, hH3]
-  have hE3el : IsElemAbelian 3 E3 := Lemma124.isElemAbelian_of_le hE3E5 hE5el
+  have hE3el : IsElemAbelian 3 E3 := l119_isElemAbelian_of_le hE3E5 hE5el
   have hE5R : IsEkIn 3 5 R E5 := ⟨hE5A.trans hAR, hE5el, hE5card⟩
   obtain ⟨hinD0, -, -⟩ := lemma104_iv_holds h.toSec11.toSec10Fails h.pair hk hR
   obtain ⟨-, -, A', hA'D, hE5A'⟩ := hinD0 E5 hE5R
@@ -222,7 +224,7 @@ theorem card_FF_le_nine {m : ℕ} {B M E A : Subgroup G} {a : G} (h : Cex121 G m
   have hAel : IsElemAbelian 3 A := h.pair.1.2.1.1.1.2.1
   have hA4 := pRank_le_four_of_cex h hA0.1
   have hA81 : Nat.card A ≤ 81 := by
-    rw [Lemma124.card_eq_pow_pRank hAel]
+    rw [Claims126.card_eq_three_pow_pRank hAel]
     calc 3 ^ CFSG.Open.pRank 3 A ≤ 3 ^ 4 := Nat.pow_le_pow_right (by norm_num) hA4
       _ = 81 := by norm_num
   have hFA : Lemma1245.FF A K ≤ A := inf_le_right
@@ -273,7 +275,7 @@ theorem exists_gen_of_card_le_nine {F : Subgroup G} (hF : IsElemAbelian 3 F) (hF
     have heqF : Subgroup.zpowers x ⊔ Subgroup.zpowers f = F :=
       Subgroup.eq_of_le_of_card_ge hsupF (by rw [hcard]; exact hF9)
     rw [← heqF] at hy
-    obtain ⟨u, hu, w, hw, rfl⟩ := Input183.mem_sup_of_commute hcomm hy
+    obtain ⟨u, hu, w, hw, rfl⟩ := RankThreeTheoremC.u3l42_decomp hcomm hy
     have hw' : w⁻¹ ∈ Submonoid.powers f := (mem_powers_iff_mem_zpowers).2 (Subgroup.inv_mem _ hw)
     obtain ⟨i, hi⟩ := hw'
     have hi' : f ^ i = w⁻¹ := hi
@@ -297,10 +299,10 @@ theorem vxClaim_of_coreCyc (hSch' : CFSG.ComponentClassification.CatalogueRelati
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp3 : Nat.Prime 3 := Nat.prime_three
   have hAel : IsElemAbelian 3 A := h.pair.1.2.1.1.1.2.1
-  have hA3 : IsPGroup 3 ↥A := Lemma124.isPGroup_three_of_isElemAbelian hAel
+  have hA3 : IsPGroup 3 ↥A := GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAel
   have hFA : Lemma1245.FF A K ≤ A := inf_le_right
-  have hFel : IsElemAbelian 3 (Lemma1245.FF A K) := Lemma124.isElemAbelian_of_le hFA hAel
-  have hF3 : IsPGroup 3 ↥(Lemma1245.FF A K) := Lemma124.isPGroup_three_of_isElemAbelian hFel
+  have hFel : IsElemAbelian 3 (Lemma1245.FF A K) := l119_isElemAbelian_of_le hFA hAel
+  have hF3 : IsPGroup 3 ↥(Lemma1245.FF A K) := GLTheoremA.H1017.isPGroup_of_elemAbelian3' hFel
   have haF : a ∈ Lemma1245.FF A K := Lemma1245.mem_centBar_of_component h.ha.1 hK.1
   have hACA : A ≤ Subgroup.centralizer (A : Set G) := fun u hu =>
     Subgroup.mem_centralizer_iff.2 fun w hw => CFSG.Open.IsElemAbelian.comm hAel hw hu
@@ -331,13 +333,13 @@ theorem vxClaim_of_coreCyc (hSch' : CFSG.ComponentClassification.CatalogueRelati
     have hV1 : V ≤ pCoreOf 2 (Cg2 e a) := (le_inf (hVT.trans inf_le_left) (hVC.trans hCe)).trans h1
     have hCA2 : Subgroup.centralizer (A : Set G) ≤ Cg2 e a :=
       Subgroup.centralizer_le (Set.insert_subset_iff.2 ⟨he.2, Set.singleton_subset_iff.2 h.ha.1⟩)
-    exact (le_inf hV1 hVC).trans (pCoreOf_two_inf_le hCA2)
+    exact (le_inf hV1 hVC).trans (Quasithin.H13.L32A.C.pCoreOf_inf_le_of_le hCA2)
   have hVK : V ≤ Subgroup.normalizer (K : Set G) :=
     hVW.trans (pCoreOf_two_cent_le_normalizer hA3 hAa (hCAF.trans hCFa) hK)
   have hVJ : V ≤ Subgroup.normalizer (Lemma1245.JJ A K : Set G) := fun v hv =>
     Lemma1245.mem_normalizer_JJ (hVK hv) (hCAF (hVC hv))
   have hXK : CFSG.Open.IsKGroup ↥(Cg x) :=
-    isKGroup_of_isKProper h.standing.kProper (Sec12b.cent_ne_top h.standing hx1)
+    isKGroup_of_isKProper h.standing.kProper (centralizer_singleton_ne_top h.standing hx1)
   have hVX : V ≤ Cg x := hVC.trans (hCAF.trans hCFx)
   have hVL : ∀ L : Subgroup G, GLAPComponent 3 (Cg x) L → V ≤ Subgroup.normalizer (L : Set G) :=
     fun L hL => hVW.trans (pCoreOf_two_cent_le_normalizer hA3 hAx (hCAF.trans hCFx) hL)
@@ -347,7 +349,7 @@ theorem vxClaim_of_coreCyc (hSch' : CFSG.ComponentClassification.CatalogueRelati
   have hD'X : (⨆ g ∈ (alphaOf 3 M ⊓ Cg x), GLBConj g V) ≤ Cg x := iSup₂_le fun g hg => by
     have h1 := gLBConj_mono g hVX
     rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hg.2)] at h1
-  have hDD' := derivedInf_le' (⨆ g ∈ (alphaOf 3 M ⊓ Cg x), GLBConj g V)
+  have hDD' := Claims126b.dinf_le (⨆ g ∈ (alphaOf 3 M ⊓ Cg x), GLBConj g V)
   have hDX := hDD'.trans hD'X
   have hDperf := derivedInf_perfect (⨆ g ∈ (alphaOf 3 M ⊓ Cg x), GLBConj g V)
   set π := QuotientGroup.mk' (GLAPPrimeCore 3 ↥(Cg x)) with hπ
@@ -373,16 +375,16 @@ theorem vxClaim_of_coreCyc (hSch' : CFSG.ComponentClassification.CatalogueRelati
   have hJX : Lemma1245.JJ A K ≤ Cg x := hJCF.trans hCFx
   obtain ⟨eJK, heJK⟩ := Lemma1245.exists_barOf_equiv_of_cover hp3 hJK hcov
   have hKq : CFSG.Open.IsQuasisimple (barOf 3 K) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (quotEquivBarX hp3 hK.1 hK.2.1).symm hK.2.2.1.2.2
   have hJq : CFSG.Open.IsQuasisimple (barOf 3 (Lemma1245.JJ A K)) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eJK.symm hKq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eJK.symm hKq
   have hJcomp0 : GLAPComponent 3 (K ⊓ Subgroup.centralizer (Lemma1245.FF A K : Set G))
       (Lemma1245.JJ A K) := by
     refine glaPComponent_of_normal (Sec12b.layer_le 3 _) ?_
       (fun N₀ O hON hO hle => layer_le_of_le_sup hO hON hle) hJq
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Sec12b.layer_le 3 _)).2
-      (fun g hg => Lemma1245.mem_normalizer_glaPLayer' (Subgroup.le_normalizer hg))
+      (fun g hg => HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg))
   have hsnKF : IsSubnormal (K ⊓ Subgroup.centralizer (Lemma1245.FF A K : Set G))
       (Cg x ⊓ Subgroup.centralizer (Lemma1245.FF A K : Set G)) := by
     have h1 := hK.2.1.inf (Subgroup.centralizer (Lemma1245.FF A K : Set G))
@@ -395,7 +397,7 @@ theorem vxClaim_of_coreCyc (hSch' : CFSG.ComponentClassification.CatalogueRelati
     l119_glaPComponent_of_isSubnormal hp3 hsnKF hJcomp0
   have hJt : GLAPComponent 3 (Subgroup.centralizer (barX 3 (Cg x) (Lemma1245.FF A K) :
       Set (↥(Cg x) ⧸ GLAPPrimeCore 3 ↥(Cg x)))) (barX 3 (Cg x) (Lemma1245.JJ A K)) := by
-    have h1 := Prop126b.glaPComponent_subgroupOf hp3
+    have h1 := Lemma1315b.glaPComponent_subgroupOf hp3
       (inf_le_left : Cg x ⊓ Subgroup.centralizer (Lemma1245.FF A K : Set G) ≤ Cg x) hJcomp
     have hker : Nat.Coprime 3 (Nat.card ↥(((Cg x ⊓ Subgroup.centralizer (Lemma1245.FF A K : Set G)).subgroupOf
         (Cg x)) ⊓ π.ker)) := by
@@ -434,7 +436,7 @@ theorem vxClaim_of_coreCyc (hSch' : CFSG.ComponentClassification.CatalogueRelati
     rw [this]
     exact Subgroup.one_mem _
   have hA0N : E ⊓ A ≤ Subgroup.normalizer (K : Set G) := hA0.2.1
-  have hA0el : IsElemAbelian 3 (E ⊓ A) := Lemma124.isElemAbelian_of_le inf_le_right hAel
+  have hA0el : IsElemAbelian 3 (E ⊓ A) := l119_isElemAbelian_of_le inf_le_right hAel
   have hA0f : ∀ b (hb : b ∈ E ⊓ A), barAut 3 K ⟨b, hA0N hb⟩ = 1 → b = 1 := fun b hb h1 =>
     hA0.2.2.1 b hb ((Lemma129.mem_centBar_top_iff (hA0N hb)).2 h1)
   have hA0i : ∀ b (hb : b ∈ E ⊓ A), ∃ z : barOf 3 K, barAut 3 K ⟨b, hA0N hb⟩ = MulAut.conj z :=
@@ -493,7 +495,7 @@ theorem vxClaim_of_coreCyc (hSch' : CFSG.ComponentClassification.CatalogueRelati
   obtain ⟨zJ, hzJ⟩ := Lemma1245.exists_conj_of_inducesInner hvJ ⟨j, hjJ', hw⟩
   have hcong := Lemma1245.congr_barAut_of_cover hJK eJK heJK hvJ hvK
   have hvKz : barAut 3 K ⟨v, hvK⟩ = MulAut.conj (eJK zJ) := by
-    rw [← hcong, hzJ, mulAut_congr_conj]
+    rw [← hcong, hzJ, congr_conj_eq]
   obtain ⟨n, hn⟩ := hV2 ⟨v, hv⟩
   have hn' : v ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
   have hvA : ∀ b ∈ E ⊓ A, b * v = v * b := fun b hb =>

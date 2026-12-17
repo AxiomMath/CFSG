@@ -111,7 +111,7 @@ theorem ETCtx3.conjSub_layer_member (c : ETCtx3 tY nY Ω K z) {t : G} (htz : t *
     conjSub t N ∈ centralizingMembers Ω {z} ∧ conjSub t N ≠ K := by
   refine ⟨TypeEPattern.conjSub_mem_centralizingMembers c.hΩ.conjInvariant htz hN, fun h => hNK ?_⟩
   have := congrArg (conjSub t) h
-  rwa [TypeEPattern.conjSub_conjSub_self h2t, hKt] at this
+  rwa [Gaps.conjSub_conjSub_self h2t, hKt] at this
 
 theorem ETCtx3.locAut_mem_range (c : ETCtx3 tY nY Ω K z) {t : G} (htz : t * z * t⁻¹ = z)
     (h2t : t * t = 1) (hKt : conjSub t K = K)

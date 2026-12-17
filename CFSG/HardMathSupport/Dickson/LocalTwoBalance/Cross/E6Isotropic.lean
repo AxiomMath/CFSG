@@ -15,6 +15,7 @@ import CFSG.HardMathSupport.Timmesfeld.LangTorus.SubnormalTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeToralityTw
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwoDProved
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAll
 
 public section
 

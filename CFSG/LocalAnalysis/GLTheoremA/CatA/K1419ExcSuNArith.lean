@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcArith
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -94,23 +96,17 @@ theorem l3u3_suN_param {N : ℕ} (h : L3U3Order N) :
   · have hn : n ≠ 0 := by omega
     refine ⟨n, by omega, by omega, l3u3_suN_padicValNat_two ?_ ?_ hN,
       l3u3_suN_size_L (by omega) hN⟩
-    · rw [two_pow_two_mul]
+    · rw [CFSG.KS.Fi24Pc.two_pow_two_mul']
       exact odd_four_pow_sub_one hn
     · rw [two_pow_three_mul]
       exact odd_eight_pow_sub_one hn
   · have hn : n ≠ 0 := by omega
     refine ⟨n, by omega, by omega, l3u3_suN_padicValNat_two ?_ ?_ hN,
       l3u3_suN_size_U (by omega) hN⟩
-    · rw [two_pow_two_mul]
+    · rw [CFSG.KS.Fi24Pc.two_pow_two_mul']
       exact odd_four_pow_sub_one hn
     · rw [two_pow_three_mul]
       exact odd_eight_pow_add_one hn
-
-theorem l3u3_suN_prod_Icc_two_three (Q : ℤ) :
-    ∏ i ∈ Finset.Icc 2 3, (Q ^ i - (-1) ^ i) = (Q ^ 2 - 1) * (Q ^ 3 + 1) := by
-  have e : Finset.Icc 2 3 = {2, 3} := by decide
-  rw [e]
-  simp
 
 theorem l3u3_suN_factor_pos {Q : ℤ} (hQ : 2 ≤ Q) {i : ℕ} (hi : 1 ≤ i) :
     0 < Q ^ i - (-1) ^ i := by
@@ -246,20 +242,12 @@ theorem l3u3_suN_ge_five_arith {ν N z m : ℕ} (hν : 5 ≤ ν) (hN : L3U3Order
   have h9 := Nat.mul_le_mul_left m hTS
   omega
 
-theorem l3u3_suN_three_dvd_two_pow_add_one {m : ℕ} (hm : m % 2 = 1) : 3 ∣ 2 ^ m + 1 := by
-  obtain ⟨k, hk⟩ : ∃ k, m = 2 * k + 1 := ⟨m / 2, by omega⟩
-  rw [hk, pow_succ, pow_mul]
-  have : ((2 ^ 2) ^ k * 2 + 1) % 3 = 0 := by
-    rw [Nat.add_mod, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  omega
-
 theorem l3u3_suN_three_arith {N z m : ℕ} (hN : L3U3Order N) (hm : 1 ≤ m) (hz : Odd z)
     (hcard : ((N * z : ℕ) : ℤ) = ((2 ^ m : ℕ) : ℤ) ^ (3 * (3 - 1) / 2) *
       ∏ i ∈ Finset.Icc 2 3, (((2 ^ m : ℕ) : ℤ) ^ i - (-1) ^ i)) :
     m % 2 = 1 ∧ ¬ 3 ∣ m := by
   have hm0 : m ≠ 0 := by omega
-  rw [l3u3_suN_prod_Icc_two_three, show 3 * (3 - 1) / 2 = 3 by norm_num] at hcard
+  rw [two_suN_prod_three, show 3 * (3 - 1) / 2 = 3 by norm_num] at hcard
   have h1 : 1 ≤ (2 ^ m) ^ 2 := Nat.one_le_pow _ _ (by positivity)
   have hnat : N * z = (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1)) := by
     zify [h1]

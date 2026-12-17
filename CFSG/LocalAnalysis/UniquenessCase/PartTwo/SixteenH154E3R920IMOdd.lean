@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1S4Defs462
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3R920IMOddRep
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3R920IMOddQuot
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93i
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,39 +19,6 @@ open CFSG.GroupTheory.ThreeTranspositions (HasE9)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (fixV)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem r920imo_card_map_mk_of_inf_eq_bot {Q : Type} [Group Q] (N : Subgroup Q)
-    [N.Normal] (A : Subgroup Q) (h : A ⊓ N = ⊥) :
-    Nat.card (A.map (QuotientGroup.mk' N)) = Nat.card A := by
-  let f : ↥A →* Q ⧸ N := (QuotientGroup.mk' N).comp A.subtype
-  have hrange : f.range = A.map (QuotientGroup.mk' N) := by
-    ext x
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact Subgroup.mem_map_of_mem _ a.2
-    · rintro ⟨a, ha, rfl⟩
-      exact ⟨⟨a, ha⟩, rfl⟩
-  have hker : f.ker = ⊥ := by
-    ext x
-    constructor
-    · intro hx
-      have hxN : (x : Q) ∈ N := by
-        have hx1 : f x = 1 := hx
-        exact (QuotientGroup.eq_one_iff (x : Q)).mp hx1
-      have hxA : (x : Q) ∈ A ⊓ N := ⟨x.2, hxN⟩
-      rw [h] at hxA
-      exact Subtype.ext (Subgroup.mem_bot.mp hxA)
-    · intro hx
-      rw [Subgroup.mem_bot] at hx
-      rw [hx]
-      exact map_one f
-  have hcard := Subgroup.card_ker_mul_card_range f
-  rw [hker, hrange, Subgroup.card_bot, one_mul] at hcard
-  exact hcard
-
-private theorem r920imo_card_sl2_five : Nat.card (SL(2, ZMod 5)) = 120 := by
-  rw [Matrix.card_SL_field]
-  norm_num [Fin.prod_univ_two]
 
 theorem false_of_odd_chief_factor (hK46 : UCK.K46Semireg) {L Z U W : Subgroup G} {r : ℕ}
     (hKK : CFSG.Open.IsKGroup ↥L) (hE9 : ¬ HasE9 ↥L) (hLperf : ⁅L, L⁆ = L) (hZL : Z ≤ L)
@@ -118,13 +86,13 @@ theorem false_of_odd_chief_factor (hK46 : UCK.K46Semireg) {L Z U W : Subgroup G}
     exact hbot_top (by rw [← hfixA'', htop])
   have h7dvd : 7 ∣ Nat.card (↥L ⧸ ρ.ker) := by
     have hcard_map : Nat.card (A'.map (QuotientGroup.mk' ρ.ker)) = 7 := by
-      rw [r920imo_card_map_mk_of_inf_eq_bot ρ.ker A' hker_bot, hA'card]
+      rw [card_map_quotient_of_inf_eq_bot ρ.ker A' hker_bot, hA'card]
     rw [← hcard_map]
     exact Subgroup.card_subgroup_dvd_card _
   rcases hcases with hSL2 | hExt
   · obtain ⟨e⟩ := hSL2
     have hcard : Nat.card (↥L ⧸ ρ.ker) = 120 := by
-      rw [Nat.card_congr e.toEquiv, r920imo_card_sl2_five]
+      rw [Nat.card_congr e.toEquiv, card_sl2_five]
     have : 7 ∣ 120 := hcard ▸ h7dvd
     norm_num at this
   · obtain ⟨V₁, hV₁normal, hQ8, hA5⟩ := hExt

@@ -3,6 +3,9 @@ module
 import CFSG.Certificates.Kernel.RankThree.F2Perm
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3HAFacts
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3XSpec
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3606
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3607
 
 public noncomputable section
 
@@ -13,10 +16,6 @@ open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer CFSG.RankThree.Native
 open CFSG.EvenSmallLie.UnitarySix.YamadaHAut (dP sP)
 open CFSG.RankThree.Native.F2 (validA_of_rep rep_invCand)
 open scoped commutatorElement
-
-theorem inv_mul_fix' {t g : Equiv.Perm (Fin 693)} {p : Fin 693} (h : t p = g p) :
-    (t⁻¹ * g) p = p := by
-  rw [Equiv.Perm.mul_apply, ← h, perm_inv_apply']
 
 theorem conj_mem_of_gens {c : ChainData} {H : Subgroup (Equiv.Perm (Fin 693))}
     {g : Equiv.Perm (Fin 693)} (h : ∀ w ∈ c.gens, g * wP w * g⁻¹ ∈ H) :
@@ -37,8 +36,8 @@ theorem norm_of_all {c d : ChainData} (hc : c.GensOK) (hd : d.GensOK) {lv : Arra
 
 theorem c11a_spec {b : Equiv.Perm (Fin 693)} (hb : b ∈ chZ2S.grp)
     (h : fixCard b = fixCard (gP 14)) : b = gP 14 := by
-  have hz : Rep 693 gz (gP 14) := rep_gA tabs_check (by norm_num)
-  obtain ⟨a, hB, hc⟩ := c11a_check b hb
+  have hz : Rep 693 gz (gP 14) := rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num)
+  obtain ⟨a, hB, hc⟩ := CertificateChecks.KernelU6.Sec3.c11a_k' b hb
   unfold c11aAt at hc
   rw [Bool.or_eq_true, bne_iff_ne] at hc
   rcases hc with hid | hne
@@ -47,23 +46,23 @@ theorem c11a_spec {b : Equiv.Perm (Fin 693)} (hb : b ∈ chZ2S.grp)
 
 theorem z2s_word {y : Equiv.Perm (Fin 693)} (hy : y ∈ chZ2S.grp) : ∃ w ∈ z2sW, wP w = y := by
   have hreg : ∀ h ∈ chZ2S.grp, h 1 = 1 → h = 1 := fun h hh h1 => by
-    obtain ⟨a, hX, hc⟩ := z2sKey_check h hh
+    obtain ⟨a, hX, hc⟩ := CertificateChecks.KernelU6.Sec3.z2sKey_k' h hh
     unfold z2sKeyAt at hc
     simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at hc
     rcases hc.1 with h' | he
     · exact absurd (by rw [hX.apply (by norm_num : 1 < 693)]; exact congrArg Fin.val h1) h'
     · exact eq_one_of_eqA hX he
-  obtain ⟨a, hX, hc⟩ := z2sKey_check y hy
+  obtain ⟨a, hX, hc⟩ := CertificateChecks.KernelU6.Sec3.z2sKey_k' y hy
   unfold z2sKeyAt at hc
   rw [Bool.and_eq_true, List.contains_iff_mem, List.mem_map] at hc
   obtain ⟨w, hw, hk⟩ := hc.2
   have hl : ∀ k ∈ w, [k] ∈ chZ2S.gens ∧ k < 18 :=
     (by decide : ∀ w ∈ z2sW, ∀ k ∈ w, [k] ∈ chZ2S.gens ∧ k < 18) w hw
-  have hr := rep_wA tabs_check w fun k hk => (hl k hk).2
+  have hr := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k w fun k hk => (hl k hk).2
   have hm := wP_mem_of_letters w fun k hk => (hl k hk).1
   have he : wP w 1 = y 1 := Fin.ext ((hr.apply (by norm_num : 1 < 693)).symm.trans
     (hk.trans (hX.apply (by norm_num : 1 < 693))))
-  exact ⟨w, hw, inv_mul_eq_one.1 (hreg _ (mul_mem (inv_mem hm) hy) (inv_mul_fix' he))⟩
+  exact ⟨w, hw, inv_mul_eq_one.1 (hreg _ (mul_mem (inv_mem hm) hy) (inv_mul_fix he))⟩
 
 theorem c11Rej_spec {k : Array ℕ} {K : Equiv.Perm (Fin 693)} (hK : Rep 693 k K)
     (hr : c11RejW k = true) : K ∉ normalizer (chZ2S.grp : Set (Equiv.Perm (Fin 693))) := by
@@ -76,14 +75,14 @@ theorem c11Rej_spec {k : Array ℕ} {K : Equiv.Perm (Fin 693)} (hK : Rep 693 k K
   have hG := rep_wA_gens gensOK_chZ2S hwm
   have hmem : K * wP w * K⁻¹ ∈ chZ2S.grp := (mem_normalizer_iff.1 hn _).1 (wP_mem_grp hwm)
   obtain ⟨b, hb, hbe⟩ := z2s_word hmem
-  have hr := rep_wA tabs_check b ((by decide : ∀ w ∈ z2sW, ∀ k ∈ w, k < 18) b hb)
+  have hr := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k b ((by decide : ∀ w ∈ z2sW, ∀ k ∈ w, k < 18) b hb)
   apply hP b hb
   rw [beq_iff_eq, rep_get hG P, rep_get hK, rep_get hK P, rep_get hr, hbe]
   simp [Equiv.Perm.mul_apply]
 
 theorem c11b_spec {k : Equiv.Perm (Fin 693)} (hk : k ∈ chK1.grp)
     (hn : k ∈ normalizer (chZ2S.grp : Set (Equiv.Perm (Fin 693)))) : k ∈ chP2.grp := by
-  obtain ⟨a, hK, hc⟩ := c11b_check k hk
+  obtain ⟨a, hK, hc⟩ := CertificateChecks.KernelU6.Sec3.c11b_k' k hk
   unfold c11bAt at hc
   rw [Bool.or_eq_true] at hc
   rcases hc with hr | hs
@@ -93,12 +92,12 @@ theorem c11b_spec {k : Equiv.Perm (Fin 693)} (hk : k ∈ chK1.grp)
 theorem rep_conjInv_w {w : List ℕ} (hw : ∀ k ∈ w, k < 18) {a : Array ℕ}
     {X : Equiv.Perm (Fin 693)} (hX : Rep 693 a X) :
     Rep 693 (conjInvA 693 (wA w) a) ((wP w)⁻¹ * X * wP w) := by
-  have hr := rep_conjInvA (validA_of_rep (rep_wA tabs_check w hw)) hX
-  rwa [permOfArr_eq_of_rep (rep_wA tabs_check w hw)] at hr
+  have hr := rep_conjInvA (validA_of_rep (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k w hw)) hX
+  rwa [permOfArr_eq_of_rep (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k w hw)] at hr
 
 theorem i5_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
     (h : (wP [16, 17, 16, 17])⁻¹ * s * wP [16, 17, 16, 17] ∈ chS.grp) : s ∈ chA1.grp := by
-  have hg := i5Gen_check
+  have hg := CertificateChecks.KernelU6.Sec3.i5Gen_k'
   unfold i5GenCheck at hg
   rw [Bool.and_eq_true] at hg
   have hA : ∀ x ∈ chA1.grp, (wP [16, 17, 16, 17])⁻¹ * x * (wP [16, 17, 16, 17])⁻¹⁻¹ ∈ chS.grp :=
@@ -109,8 +108,8 @@ theorem i5_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
           hg.2 w hw)
   have hle : chS.grp ≤ chT1.grp ⊔ chA1.grp := grp_le fun w hw => by
     rcases (by decide : ∀ w ∈ chS.gens, w ∈ chT1.gens ∨ w ∈ chA1.gens) w hw with h1 | h1
-    · exact mem_sup_left (wP_mem_grp h1)
-    · exact mem_sup_right (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_left (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_right (wP_mem_grp h1)
   have hs' : s ∈ ((chT1.grp ⊔ chA1.grp : Subgroup _) : Set (Equiv.Perm (Fin 693))) := hle hs
   rw [coe_mul_of_left_le_normalizer_right _ _ (chT1_le_chK1.trans chK1_le_normalizer_A1)] at hs'
   obtain ⟨t, ht, a, ha, rfl⟩ := hs'
@@ -122,7 +121,7 @@ theorem i5_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
           ((wP [16, 17, 16, 17])⁻¹ * a * wP [16, 17, 16, 17])⁻¹ := by group
     rw [e]
     exact mul_mem h (inv_mem hta)
-  obtain ⟨b, hT, hc⟩ := i5_check t ht
+  obtain ⟨b, hT, hc⟩ := CertificateChecks.KernelU6.Sec3.i5_k' t ht
   unfold i5At at hc
   rw [Bool.or_eq_true, Bool.not_eq_true'] at hc
   rcases hc with hn | hm
@@ -132,7 +131,7 @@ theorem i5_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
 
 theorem i8_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
     (h : (wP [15, 17])⁻¹ * s * wP [15, 17] ∈ chS.grp) : s ∈ chA3.grp := by
-  have hg := i8Gen_check
+  have hg := CertificateChecks.KernelU6.Sec3.i8Gen_k'
   unfold i8GenCheck at hg
   simp only [Bool.and_eq_true] at hg
   obtain ⟨⟨⟨-, h2⟩, h3⟩, h4⟩ := hg
@@ -145,12 +144,12 @@ theorem i8_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
   have hN3 := norm_of_all gensOK_chX3 gensOK_chA3 mem_chA3_iff h4
   have hle1 : chS.grp ≤ chX1.grp ⊔ chX3A3.grp := grp_le fun w hw => by
     rcases (by decide : ∀ w ∈ chS.gens, w ∈ chX1.gens ∨ w ∈ chX3A3.gens) w hw with h1 | h1
-    · exact mem_sup_left (wP_mem_grp h1)
-    · exact mem_sup_right (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_left (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_right (wP_mem_grp h1)
   have hle3 : chX3A3.grp ≤ chX3.grp ⊔ chA3.grp := grp_le fun w hw => by
     rcases (by decide : ∀ w ∈ chX3A3.gens, w ∈ chX3.gens ∨ w ∈ chA3.gens) w hw with h1 | h1
-    · exact mem_sup_left (wP_mem_grp h1)
-    · exact mem_sup_right (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_left (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_right (wP_mem_grp h1)
   have hs' : s ∈ ((chX1.grp ⊔ chX3A3.grp : Subgroup _) : Set (Equiv.Perm (Fin 693))) := hle1 hs
   rw [coe_mul_of_left_le_normalizer_right _ _ hN1] at hs'
   obtain ⟨x, hx, b, hb, rfl⟩ := hs'
@@ -165,7 +164,7 @@ theorem i8_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
           ((wP [15, 17])⁻¹ * a * wP [15, 17])⁻¹ := by group
     rw [e]
     exact mul_mem h (inv_mem hta)
-  obtain ⟨c, d, hC, hD, hc⟩ := i8_check x hx y hy
+  obtain ⟨c, d, hC, hD, hc⟩ := CertificateChecks.KernelU6.Sec3.i8_k' x hx y hy
   unfold i8At at hc
   rw [Bool.or_eq_true, Bool.not_eq_true'] at hc
   rcases hc with hn | hm
@@ -178,10 +177,10 @@ theorem i8_spec {s : Equiv.Perm (Fin 693)} (hs : s ∈ chS.grp)
 
 theorem i8b_spec {x : Equiv.Perm (Fin 693)} (hx : x ∈ chX3A3.grp)
     (h : (wP [4, 17])⁻¹ * x * wP [4, 17] ∈ chX3A3.grp) : x ∈ chA3.grp := by
-  have hg := i8bGen_check
+  have hg := CertificateChecks.KernelU6.Sec3.i8bGen_k'
   unfold i8bGenCheck at hg
   rw [Bool.and_eq_true] at hg
-  have hg8 := i8Gen_check
+  have hg8 := CertificateChecks.KernelU6.Sec3.i8Gen_k'
   unfold i8GenCheck at hg8
   simp only [Bool.and_eq_true] at hg8
   have hA : ∀ y ∈ chA3.grp, (wP [4, 17])⁻¹ * y * (wP [4, 17])⁻¹⁻¹ ∈ chX3A3.grp :=
@@ -193,8 +192,8 @@ theorem i8b_spec {x : Equiv.Perm (Fin 693)} (hx : x ∈ chX3A3.grp)
   have hN3 := norm_of_all gensOK_chX3 gensOK_chA3 mem_chA3_iff hg8.2
   have hle3 : chX3A3.grp ≤ chX3.grp ⊔ chA3.grp := grp_le fun w hw => by
     rcases (by decide : ∀ w ∈ chX3A3.gens, w ∈ chX3.gens ∨ w ∈ chA3.gens) w hw with h1 | h1
-    · exact mem_sup_left (wP_mem_grp h1)
-    · exact mem_sup_right (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_left (wP_mem_grp h1)
+    · exact Subgroup.mem_sup_right (wP_mem_grp h1)
   have hx' : x ∈ ((chX3.grp ⊔ chA3.grp : Subgroup _) : Set (Equiv.Perm (Fin 693))) := hle3 hx
   rw [coe_mul_of_left_le_normalizer_right _ _ hN3] at hx'
   obtain ⟨y, hy, a, ha, rfl⟩ := hx'
@@ -206,7 +205,7 @@ theorem i8b_spec {x : Equiv.Perm (Fin 693)} (hx : x ∈ chX3A3.grp)
       group
     rw [e]
     exact mul_mem h (inv_mem hta)
-  obtain ⟨b, hY, hc⟩ := i8b_check y hy
+  obtain ⟨b, hY, hc⟩ := CertificateChecks.KernelU6.Sec3.i8b_k' y hy
   unfold i8bAt at hc
   rw [Bool.or_eq_true, Bool.not_eq_true'] at hc
   rcases hc with hn | hm
@@ -228,7 +227,7 @@ theorem c6_wit {l d : Array ℕ} {L D : Equiv.Perm (Fin 693)} (hL : Rep 693 l L)
 
 theorem c6_spec {l : Equiv.Perm (Fin 693)} (hl : l ∈ chLam.grp) {j : ℕ} (hj : j < 2)
     (h : ∀ w ∈ chA4.gens, l * sP ^ j * wP w = wP w * (l * sP ^ j)) : l = 1 ∧ j = 0 := by
-  obtain ⟨a, hL, hc⟩ := c6_check l hl
+  obtain ⟨a, hL, hc⟩ := CertificateChecks.KernelU6.Sec3.c6_k' l hl
   have hD : Rep 693 dArr[3 * j]! (sP ^ j) := by
     have := rep_dArr' (i := 0) (by norm_num) hj
     rwa [zero_add, pow_zero, one_mul] at this
@@ -311,7 +310,7 @@ theorem c7_spec {l s : Equiv.Perm (Fin 693)} (hl : l ∈ chLam.grp) (hs : s ∈ 
     (hL : ∀ w ∈ chLam.gens, ⁅l * s * (dP ^ i * sP ^ j), wP w⁆ ∈ chA3.grp)
     (hS : ∀ w ∈ chSig.gens, ⁅l * s * (dP ^ i * sP ^ j), wP w⁆ ∈ chA3.grp) :
     l = 1 ∧ s = 1 ∧ j = 0 := by
-  obtain ⟨a, b, hX, hY, hc0⟩ := c7_check l hl s hs
+  obtain ⟨a, b, hX, hY, hc0⟩ := CertificateChecks.KernelU6.Sec3.c7_k' l hl s hs
   have hD := rep_dArr' hi hj
   unfold c7At at hc0
   have hc := allLt_spec hc0 (show i + 3 * j < 6 by omega)
@@ -330,7 +329,7 @@ theorem c7_spec {l s : Equiv.Perm (Fin 693)} (hl : l ∈ chLam.grp) (hs : s ∈ 
 theorem nm_spec : chA1.grp ≤ normalizer (chZ2S.grp : Set (Equiv.Perm (Fin 693))) ∧
     chA1.grp ≤ normalizer (chA4.grp : Set (Equiv.Perm (Fin 693))) ∧
     chP2.grp ≤ normalizer (chA4.grp : Set (Equiv.Perm (Fin 693))) := by
-  have h := nm_check
+  have h := CertificateChecks.KernelU6.Sec3.nm_k'
   unfold nmCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨-, h2⟩, h3⟩, h4⟩ := h

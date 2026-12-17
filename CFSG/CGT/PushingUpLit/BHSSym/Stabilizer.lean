@@ -14,10 +14,6 @@ section Helpers
 
 variable {m : ℕ} {T M : Subgroup (Perm (Fin m))}
 
-theorem toAdd_coreAct (σ : Perm (Fin m)) (v : coreMod m) (k : Fin m) :
-    Multiplicative.toAdd ((coreAct m σ v : coreMod m) : PermMod m) k =
-      Multiplicative.toAdd (v : PermMod m) (σ⁻¹ k) := rfl
-
 theorem toAdd_eq_of_fixed {v : coreMod m} (hv : ∀ t ∈ T, coreAct m t v = v) {a b : Fin m}
     (hab : ∃ t ∈ T, t a = b) :
     Multiplicative.toAdd (v : PermMod m) a = Multiplicative.toAdd (v : PermMod m) b := by

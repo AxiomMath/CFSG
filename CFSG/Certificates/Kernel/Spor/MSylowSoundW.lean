@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.Spor.MSylow
 public import CFSG.Sporadic.Schreier.MathieuSylowAutSpec
 import CFSG.Certificates.Kernel.Spor.MSylowSound
 public import CFSG.Certificates.Kernel.Spor.PCountWSound
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -13,11 +17,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PCnt CFSG.Sporadic.Schreier CFSG.Certificates
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Th CFSG.Monster.B.Mathieu CFSG.KS.PK
 
 variable {n : Nat}
-
-private theorem beq_pkw_iff {w : Nat} (hw : n ≤ 2 ^ w) {σ τ : Equiv.Perm (Fin n)} :
-    Nat.beq (pkw w σ) (pkw w τ) = true ↔ σ = τ := by
-  rw [Nat.beq_eq]
-  exact ⟨pkw_inj hw, fun h => h ▸ rfl⟩
 
 private theorem letP_pkw {wd : Nat} (_hn32 : n < 2 ^ 32) (_hw : n ≤ 2 ^ wd) (vs ws : List (Equiv.Perm (Fin n))) (l : Int) :
     letP (pkw wd (1 : Equiv.Perm (Fin n))) (vs.map (pkw wd)) (ws.map (pkw wd)) l =
@@ -41,7 +40,7 @@ private theorem wordV_pkw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) (vs
       pkw wd (wordValue vs w)
   | [] => by rw [wordValue_nil']; rfl
   | l :: w => by
-    rw [wordV_cons, strictN_eq, wordV_pkw hn32 hw vs w, letP_pkw hn32 hw, pkw_mul hw hn32, wordValue_cons',
+    rw [wordV_cons, strictN_eq, wordV_pkw hn32 hw vs w, letP_pkw hn32 hw, pkw_mul hw hn32, Monster.B.Mathieu.wordValue_cons,
       letterValue_eq, getD_map_inv]
 
 private theorem wordI_pkw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) (vs : List (Equiv.Perm (Fin n))) : ∀ w : List Int,
@@ -51,7 +50,7 @@ private theorem wordI_pkw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) (vs
   | l :: w => by
     rw [wordI_cons, strictN_eq, wordI_pkw hn32 hw vs w]
     show pcomp n wd (mask wd) _ (letP _ ((vs.map (·⁻¹)).map (pkw wd)) (vs.map (pkw wd)) l) = _
-    rw [letP_pkw hn32 hw, pkw_mul hw hn32, wordValue_cons', letterValue_eq, mul_inv_rev, getD_map_inv]
+    rw [letP_pkw hn32 hw, pkw_mul hw hn32, Monster.B.Mathieu.wordValue_cons, letterValue_eq, mul_inv_rev, getD_map_inv]
     split_ifs <;> simp
 
 private theorem slpRun_pkw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) : ∀ (ds : List (List Int)) (vs : List (Equiv.Perm (Fin n))),
@@ -109,7 +108,7 @@ private theorem ordLoop_pkw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) (
     have hdo : d = o := by omega
     subst hdo
     rw [h, bIf_eq]
-    simp only [Nat.beq_refl, ↓reduceIte, beq_pkw_iff hw]
+    simp only [Nat.beq_refl, ↓reduceIte, PCnt.beq_pkw_iff hw]
     exact ⟨fun h => ⟨h, fun e h1 h2 => absurd h2 (by omega)⟩, fun h => h.1⟩
   | k + 1, f + 1, d, hd, hf => by
     have h : ordLoop n wd (mask wd) (pkw wd (1 : Equiv.Perm (Fin n))) (pkw wd x) o (f + 1) (pkw wd (x ^ d)) d =
@@ -122,7 +121,7 @@ private theorem ordLoop_pkw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) (
     simp only [hdo, ↓reduceIte]
     rw [bAnd_eq, strictB_eq, pkw_mul hw hn32, ← pow_succ, Bool.and_eq_true,
       ordLoop_pkw hn32 hw x o k f (d + 1) (by omega) (by omega), bIf_eq, bIf_eq]
-    simp only [Nat.beq_eq, beq_pkw_iff hw]
+    simp only [Nat.beq_eq, PCnt.beq_pkw_iff hw]
     constructor
     · rintro ⟨h1, h2, h3⟩
       refine ⟨h2, fun e he1 he2 he3 => ?_⟩
@@ -189,7 +188,7 @@ private theorem sim_inner_stepw {wd : Nat} (_hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ 
       have hi' : i < s.2.1.size := hS.1 ▸ hi
       obtain ⟨σ, hσ⟩ := hg i hi'
       have := hS.2 i hi' σ hσ
-      rw [getD_eq_getElem' hi, hiE] at this
+      rw [getD0_of_lt hi, hiE] at this
       refine ⟨i, hi', ?_⟩
       rw [← pkw_inj hw this] at hσ
       exact CFSG.KS.ClassOne.key_eq_of_rep hσ hTr
@@ -198,7 +197,7 @@ private theorem sim_inner_stepw {wd : Nat} (_hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ 
       have hσe : σ = τ * gg j := CFSG.KS.Tbl.key_inj hσ hTr hk
       have := hS.2 i hi σ hσ
       rw [← hS.1] at hi
-      rw [getD_eq_getElem' hi] at this
+      rw [getD0_of_lt hi] at this
       rw [← hσe, ← this]
       exact List.getElem_mem hi
   simp only [innerBody] at e
@@ -216,11 +215,11 @@ private theorem sim_inner_stepw {wd : Nat} (_hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ 
     change Rep n (s.2.1.push (compT n s.2.1[h]! G[j]!))[i]! σ at hσ
     rw [Array.size_push] at hi
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with a | rfl
-    · rw [push_lt a] at hσ
+    · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a] at hσ
       have hi' : i < E.length := hS.1 ▸ a
-      rw [getD_eq_getElem' (by simp; omega), List.getElem_append_left hi', ← getD_eq_getElem' hi']
+      rw [getD0_of_lt (by simp; omega), List.getElem_append_left hi', ← getD0_of_lt hi']
       exact hS.2 i a σ hσ
-    · rw [push_eq] at hσ
+    · rw [BfsReplay.push_eq] at hσ
       have hσe : σ = τ * gg j := CFSG.KS.Tbl.key_inj hσ hTr rfl
       rw [← hS.1, hσe]
       simp
@@ -249,7 +248,7 @@ private theorem sim_innerw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) (h
       refine ⟨s'', e, hI'', by omega, he'.trans he, ?_⟩
       have ht : Gp.take (j + 1) = Gp.take j ++ [Gp.getD j 0] := by
         rw [List.take_add_one, List.getElem?_eq_getElem (by omega),
-          getD_eq_getElem' (show j < Gp.length by omega)]
+          getD0_of_lt (show j < Gp.length by omega)]
         rfl
       rw [ht, clAdd_append, clAdd_cons', hGv j hj, pkw_mul hw hn32]
       exact hS'')
@@ -271,7 +270,7 @@ private theorem sim_outerw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ wd) (h
     refine ⟨by simp [initSt], fun i hi σ hσ => ?_⟩
     have hi0 : i = 0 := by simp [initSt] at hi; omega
     subst hi0
-    have h1 : σ = 1 := CFSG.KS.ClassOne.rep_unique hσ (by simpa [initSt] using Rep.idT (G := Equiv.Perm (Fin n)) hn32)
+    have h1 : σ = 1 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hσ (by simpa [initSt] using Rep.idT (G := Equiv.Perm (Fin n)) hn32)
     rw [h1]
     rfl
   refine forIn_range'_done cap 0 (initSt n (idT n)) (outerBody n (fun l y => compT n y G[l]!) G.size)
@@ -314,13 +313,13 @@ private theorem mulClosure_simw {wd : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w
   refine ⟨?_, ?_, hS, a5⟩
   · unfold mulTreeOK
     simp only [Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨a1, by rw [a4]; exact CFSG.KS.ClassOne.tblEq_refl _⟩, allIn_eq_true.2 fun k hk1 hk2 => ?_⟩
+    refine ⟨⟨a1, by rw [a4]; exact SporSch.ClsSpec.tblEq_self _⟩, PK.mth_allIn_iff.2 fun k hk1 hk2 => ?_⟩
     obtain ⟨t1, t2, t3⟩ := a8 k (by omega) hk2
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     refine ⟨⟨t1, t2⟩, ?_⟩
     have t3' : s.2.1[k]! = compT n s.2.1[s.2.2.1[k]!]! G[s.2.2.2[k]!]! := t3
     rw [← t3']
-    exact CFSG.KS.ClassOne.tblEq_refl _
+    exact SporSch.ClsSpec.tblEq_self _
   · apply CFSG.KS.Tbl.keysDistinct_of_nodup
     rw [List.nodup_iff_injective_get]
     intro i j hij
@@ -359,13 +358,13 @@ theorem sylowAutP_sound_w {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
       (es.map fun e => pkw w (wordValue (slpVals a b ds) e)).getD l 0 = pkw w (gg l) := by
     intro l hl
     rw [hGsize] at hl
-    rw [getD_eq_getElem' (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
+    rw [getD0_of_lt (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
       List.getElem?_eq_getElem hl, Option.getD_some]
   have hGi : ∀ l < (sylowGens n (toTable a) (toTable b) ds es).size,
       (es.map fun e => pkw w (wordValue (slpVals a b ds) e)⁻¹).getD l 0 = pkw w (gg l)⁻¹ := by
     intro l hl
     rw [hGsize] at hl
-    rw [getD_eq_getElem' (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
+    rw [getD0_of_lt (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
       List.getElem?_eq_getElem hl, Option.getD_some]
   obtain ⟨htree, hkeys, hsim, hgood⟩ := mulClosure_simw hn32 hw hG hGp hGv cap
   unfold sylowAutP at h
@@ -384,22 +383,22 @@ theorem sylowAutP_sound_w {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w)
     have hj' : j < C.1.size := hsim.1 ▸ hj
     obtain ⟨τ, hτ⟩ := hgood j hj'
     have := hsim.2 j hj' τ hτ
-    rw [getD_eq_getElem' hj, hjE] at this
+    rw [getD0_of_lt hj, hjE] at this
     rw [getElem!_pos C.1 j hj', ← pkw_inj hw this] at hτ
     exact ⟨j, hj', hτ⟩
   have inE : ∀ i < C.1.size, ∀ σ : Equiv.Perm (Fin n), Rep n C.1[i]! σ → pkw w σ ∈ E := by
     intro i hi σ hσ
     have := hsim.2 i hi σ hσ
-    rw [getD_eq_getElem' (hsim.1 ▸ hi)] at this
+    rw [getD0_of_lt (hsim.1 ▸ hi)] at this
     rw [← this]
     exact List.getElem_mem _
   have hGpm : ∀ l < G.size, pkw w (gg l) ∈ Gp := by
     intro l hl
-    rw [← hGv l hl, getD_eq_getElem' (hGp ▸ hl)]
+    rw [← hGv l hl, getD0_of_lt (hGp ▸ hl)]
     exact List.getElem_mem _
   have hGim : ∀ l < G.size, pkw w (gg l)⁻¹ ∈ es.map fun e => pkw w (wordValue (slpVals a b ds) e)⁻¹ := by
     intro l hl
-    rw [← hGi l hl, getD_eq_getElem' (by simpa [hGsize] using hl)]
+    rw [← hGi l hl, getD0_of_lt (by simpa [hGsize] using hl)]
     exact List.getElem_mem _
   have hInvG : ∀ l < G.size, (G.map (invT n))[l]! = invT n G[l]! := by
     intro l hl
@@ -466,7 +465,7 @@ theorem survF_sound_cond_w {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w) (Q :
   have hz := rep_toTable hn32 z
   simp only [survivorsOK, List.all_eq_true]
   intro y hy
-  obtain ⟨g, hg, hyg⟩ := exists_of_forall₂ (forall₂_orderTables hn32 Q hmb) y hy
+  obtain ⟨g, hg, hyg⟩ := forall₂_mem_left (forall₂_orderTables hn32 Q hmb) y hy
   rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq] at hg
   obtain ⟨hgQ, hgo⟩ := hg
   have hV := rep_tblSlp' hn32 ha hyg ds
@@ -487,7 +486,7 @@ theorem survF_sound_cond_w {w : Nat} (hn32 : n < 2 ^ 32) (hw : n ≤ 2 ^ w) (Q :
   unfold survF at hF
   have hgi' : g ^ (Nat.sub mb 1) = g⁻¹ := hgi
   rw [powP_pkw hn32 hw, hgi'] at hF
-  simp only [pkw_mul hw hn32, slpP_pkw hn32 hw, exprsV_pkw hn32 hw, nIf_eq, bIf_eq, ordExP_pkw hn32 hw _ hmb, ordExP_pkw hn32 hw _ hr, ordExP_pkw hn32 hw _ hs, beq_pkw_iff hw] at hF
+  simp only [pkw_mul hw hn32, slpP_pkw hn32 hw, exprsV_pkw hn32 hw, nIf_eq, bIf_eq, ordExP_pkw hn32 hw _ hmb, ordExP_pkw hn32 hw _ hr, ordExP_pkw hn32 hw _ hs, PCnt.beq_pkw_iff hw] at hF
   have hall : ∀ q : Bool, q = true ∨ q = false := fun q => by cases q <;> simp
   simp only [hp, Bool.not_true, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true']
   refine ⟨⟨tblSlp_ok hn32 ha hyg ds, ?_⟩, ?_⟩

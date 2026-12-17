@@ -163,7 +163,7 @@ theorem le_flagP1Sub_of_singular (L : Submodule (ZMod 2) FlagW) (hL : ∀ v ∈ 
       have h1 := finrank_span_singleton (K := ZMod 2) hv₁0
       rw [heq] at h1
       omega
-    obtain ⟨v₂, hv₂, hv₂n⟩ := IsConcreteLE.exists_of_lt hspan
+    obtain ⟨v₂, hv₂, hv₂n⟩ := exists_mem_notMem_of_lt hspan
     have hv₂0 : v₂ ≠ 0 := fun h => hv₂n (h ▸ Submodule.zero_mem _)
     have hv₁₂ : v₁ ≠ v₂ := fun h => hv₂n (h ▸ Submodule.mem_span_singleton_self v₁)
     obtain ⟨v₃, hv₃, hv₃0, hv₃t⟩ : ∃ v₃ ∈ LinearMap.range f, v₃ ≠ 0 ∧ v₃.2 = 0 := by

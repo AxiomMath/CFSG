@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.HNF5ModSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.SporSch.HNF5KronTSound
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Core
 
 public section
 
@@ -27,7 +28,7 @@ theorem canon (k : Nat) (hk : k < 12) : Canon5 (sf k) := (entK hk).1
 
 theorem specL {K : Nat} (hK : K < 12) : HNF.L K < 12 ∧ HNF.R K < 12 := by
   have hs := CFSG.KC.Pack.allN_spec specLt K hK
-  rw [CFSG.KC.Pack.band_iff, Nat.blt_eq, Nat.blt_eq] at hs
+  rw [CFSG.band_true, Nat.blt_eq, Nat.blt_eq] at hs
   exact hs
 
 theorem mulE {K l r : Nat} (hK : K < 12) (ho : HNF.OP K = 0) (hl : HNF.L K = l)

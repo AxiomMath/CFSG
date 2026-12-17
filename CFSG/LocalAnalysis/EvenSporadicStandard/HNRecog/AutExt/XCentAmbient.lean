@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XCentSpec
-public import Certificates.Certificate441898
+import Certificates.Kernel.HN1408.XCentGlue
 
 public section
 
@@ -21,7 +21,7 @@ theorem xCent_ambient (F : XNFacts)
       (Nat.card ↥(centralizer ({T} : Set ↥XP)) = 768 ∨
         Nat.card ↥(centralizer ({T} : Set ↥XP)) = 384) → XAutCent ↥XP T := by
   intro T hT2 hcard
-  obtain ⟨hii, ha1⟩ := Certificates.certificate441898 hP T hT2 hcard
+  obtain ⟨hii, ha1⟩ := KD.HN1408.XCent.xCentK hP T hT2 hcard
   have hAT : elemA * (T : Equiv.Perm (Fin 1408)) = T * elemA := (F.a_central T T.2).symm
   have e := derived_eq_N F
   refine xAutCent_of_ambient XP F.a_mem T.2 F.inner hAT ?_ ?_

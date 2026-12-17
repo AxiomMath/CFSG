@@ -9,6 +9,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecKIK2j
 public import CFSG.Quasithin.EmptyFaithful.E22QPlumb
 public import CFSG.Quasithin.Vol2.Ch6Conj
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
 
 public section
 
@@ -18,25 +22,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG
 open CFSG.Quasithin.H13.Ch3Sec3 CFSG.LieType.BorelTits
 open CFSG.QuasithinUnique.Vol2Native (A37ForSQTKCat A38ForSQTKCat A39ForSQTKCat)
 open scoped commutatorElement
-
-theorem f2_le_normalizer_of_comm {G : Type} [Group G] {A B : Subgroup G}
-    (h : ⁅A, B⁆ ≤ B) : A ≤ Subgroup.normalizer (B : Set G) := by
-  have key : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B := by
-    intro a ha b hb
-    have hc : ⁅a, b⁆ ∈ B := h (Subgroup.commutator_mem_commutator ha hb)
-    have e : a * b * a⁻¹ = ⁅a, b⁆ * b := by
-      rw [commutatorElement_def]; group
-    rw [e]
-    exact B.mul_mem hc hb
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key a ha x
-  · intro hx
-    have h2 := key a⁻¹ (A.inv_mem ha) _ hx
-    have e : a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x := by group
-    rwa [e] at h2
 
 theorem f2_twoLocal_centralizer {G : Type} [Group G] [Finite G] {z : G} (hz2 : z ^ 2 = 1)
     (hz1 : z ≠ 1) :
@@ -130,22 +115,6 @@ theorem f2_center_conj {G : Type} [Group G] {H K N : Subgroup G} {t : G} (ht : t
   have := hN t ht k hkN
   simpa [MulAut.conj_apply, mul_assoc] using this
 
-theorem f2_dvd_card_of_psl {X : Type} [Group X] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (h : IsPSL 2 q 1 X) : q ∣ Nat.card X := by
-  have h' : IsPSL 2 q 1 ↥(⊤ : Subgroup X) := IsPSL.of_mulEquiv (Subgroup.topEquiv).symm h
-  have := CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.prime_dvd_card_of_isPSL_two hq hq2 h'
-  rwa [Subgroup.card_top] at this
-
-theorem f2_exists_elt {G : Type} [Group G] [Finite G] (K : Subgroup G) {q : ℕ} (hq : q.Prime)
-    (hdvd : q ∣ Nat.card K) : ∃ x ∈ K, orderOf x = q := by
-  have := Fact.mk hq
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card (G := ↥K) q
-    (by rw [← Nat.card_eq_fintype_card]; exact hdvd)
-  refine ⟨x, x.2, ?_⟩
-  rw [Subgroup.orderOf_coe]
-  exact hx
-
 theorem f2_pRank_le_two {G : Type} [Group G] [Finite G] {H : Subgroup G} {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2) (hH : IsTwoLocal H) (he : CFSG.Open.evenRank G ≤ 2) :
     CFSG.Open.pRank q H ≤ 2 :=
@@ -179,9 +148,6 @@ theorem f2_caseB {G : Type} [Group G] [Finite G] {G₀ K K' C : Subgroup G} {q :
   omega
 
 
-theorem f2_pCoreOf_le_self {G : Type} [Group G] (X : Subgroup G) : pCoreOf 2 X ≤ X :=
-  Subgroup.map_subtype_le _
-
 theorem f2_mem_normalizer_of_conj_eq {G : Type} [Group G] (X : Subgroup G) (g : G)
     (h : X.map (MulAut.conj g⁻¹).toMonoidHom = X) :
     g ∈ Subgroup.normalizer (X : Set G) := by
@@ -207,18 +173,10 @@ theorem f2_mem_normalizer_of_conj_eq {G : Type} [Group G] (X : Subgroup G) (g : 
 
 theorem f2_dvd_card_sub {G : Type} [Group G] [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (K : Subgroup G) (h : IsPSL 2 q 1 (↥K ⧸ CFSG.pCore 2 ↥K)) : q ∣ Nat.card K := by
-  have h1 := f2_dvd_card_of_psl hq hq2 h
+  have h1 := Case4Fix.prime_dvd_card_of_isPSL_two hq hq2 h
   have h2 := Subgroup.card_mul_index (CFSG.pCore 2 ↥K)
   rw [← h2]
   exact Dvd.dvd.mul_left h1 _
-
-theorem f2_card_map_conj {G : Type} [Group G] (X : Subgroup G) (h : G) :
-    Nat.card (X.map (MulAut.conj h).toMonoidHom) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulEquiv.injective _)
-
-theorem f2_card_conj {G : Type} [Group G] (X : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate X g) = Nat.card X :=
-  f2_card_map_conj X g⁻¹
 
 
 theorem leafF2_holds (h36 : A36ForSQTK) (h128 : Lemma128Two)
@@ -256,9 +214,9 @@ theorem leafF2_holds (h36 : A36ForSQTK) (h128 : Lemma128Two)
     nf_conjClosure_le_centralizer_Z h36 c.hyp c.inH_H₀ c.K_comp c.nonfaithful
   have hKG₀ : K ≤ G₀ := hΩG₀ K hKΩ
   have hK₀G₀ : conjClosure K T ≤ G₀ := hΩG₀ _ hK₀Ω
-  have hTG₀ : T ≤ G₀ := hΩG₀ T (fun t ht => L246C127.le_centralizer_omegaOneCenter T ht)
+  have hTG₀ : T ≤ G₀ := hΩG₀ T (fun t ht => A5.T_le_centralizer_omegaOneCenter T ht)
   have hG₀N : G₀ ≤ Subgroup.normalizer (conjClosure K T : Set G) := by
-    obtain ⟨M', hM'max, hM'G⟩ := exists_maxTwoLocal_ge hG₀loc
+    obtain ⟨M', hM'max, hM'G⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hG₀loc
     have hInM : InM (K ⊔ T) M' := ⟨hM'max, (sup_le hKG₀ hTG₀).trans hM'G⟩
     have hM'eq := (c.uniqueM h128 h37 h38 h39).2 M' hInM
     rw [← hM'eq]
@@ -281,11 +239,11 @@ theorem leafF2_holds (h36 : A36ForSQTK) (h128 : Lemma128Two)
     rwa [CFSG.Assembly.evenRank_eq_open G] at this
   have h1 := Vol2Native.lemma_1_2_1_two hLS h37 hpc hKcomp hK'G₀ hKK'
   have hcomm : ⁅K, K'⁆ ≤ pCoreOf 2 G₀ := h1.1.trans h1.2
-  have hcK1 : ⁅K, K'⁆ ≤ K := (h1.1.trans inf_le_left).trans (f2_pCoreOf_le_self K)
-  have hcK2 : ⁅K, K'⁆ ≤ K' := (h1.1.trans inf_le_right).trans (f2_pCoreOf_le_self K')
+  have hcK1 : ⁅K, K'⁆ ≤ K := (h1.1.trans inf_le_left).trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le K)
+  have hcK2 : ⁅K, K'⁆ ≤ K' := (h1.1.trans inf_le_right).trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le K')
   have hK'N : K' ≤ Subgroup.normalizer (K : Set G) :=
-    f2_le_normalizer_of_comm (by rw [Subgroup.commutator_comm]; exact hcK1)
-  have hKN' : K ≤ Subgroup.normalizer (K' : Set G) := f2_le_normalizer_of_comm hcK2
+    late_le_normalizer_of_comm_le (by rw [Subgroup.commutator_comm]; exact hcK1)
+  have hKN' : K ≤ Subgroup.normalizer (K' : Set G) := late_le_normalizer_of_comm_le hcK2
   have hK₀N : conjClosure K T ≤ Subgroup.normalizer (K : Set G) := by
     rw [hK₀eq]; exact sup_le Subgroup.le_normalizer hK'N
   have hK₀N' : conjClosure K T ≤ Subgroup.normalizer (K' : Set G) := by
@@ -334,10 +292,10 @@ theorem leafF2_holds (h36 : A36ForSQTK) (h128 : Lemma128Two)
   have hTL2 : IsPGroup 2 TL := c.hyp.sylow.1.to_le F.TL_le
   have hTLg2 : IsPGroup 2 (CFSG.conjugate TL g) := hTL2.map (MulAut.conj g⁻¹).toMonoidHom
   have hTLg : CFSG.conjugate TL g ≤ G₀ := hconjG₀ TL hTLe
-  obtain ⟨S', hS'G, hTLS'⟩ := CFSG.Quasithin.A4.exists_isSylowTwoOf_ge hTLg hTLg2
-  have hTsyl : IsSylowTwoOf T G₀ := isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.sylow hTG₀
+  obtain ⟨S', hS'G, hTLS'⟩ := Loc442Q.exists_sylowTwo_ge hTLg hTLg2
+  have hTsyl : IsSylowTwoOf T G₀ := isSylowTwoOf_of_isSylowTwo c.hyp.sylow hTG₀
   have hcardS' : Nat.card S' = Nat.card T := by rw [hS'G.card_eq, hTsyl.card_eq]
-  have hRcard : Nat.card (CFSG.conjugate TL g) = Nat.card TL := f2_card_conj TL g
+  have hRcard : Nat.card (CFSG.conjugate TL g) = Nat.card TL := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card TL g
   have hidx : (CFSG.conjugate TL g).relIndex S' ≤ 2 := by
     have h2 := Subgroup.relIndex_mul_card (CFSG.conjugate TL g) S'
     have hRS : CFSG.conjugate TL g ⊓ S' = CFSG.conjugate TL g := inf_eq_left.2 hTLS'
@@ -350,9 +308,9 @@ theorem leafF2_holds (h36 : A36ForSQTK) (h128 : Lemma128Two)
     Vol2Native.lemma_1_2_5 hLS h37 h39 hpc hS'G hTLS' hidx hlocKg hKgG₀
   obtain ⟨J₂, ⟨hJ₂c, hK'gJ₂⟩, -⟩ :=
     Vol2Native.lemma_1_2_5 hLS h37 h39 hpc hS'G hTLS' hidx hlocK'g hK'gG₀
-  have hKg_card : Nat.card (CFSG.conjugate K g) = Nat.card K := f2_card_conj K g
-  have hK'card : Nat.card K' = Nat.card K := f2_card_map_conj K t'
-  have hK'g_card : Nat.card (CFSG.conjugate K' g) = Nat.card K := (f2_card_conj K' g).trans hK'card
+  have hKg_card : Nat.card (CFSG.conjugate K g) = Nat.card K := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card K g
+  have hK'card : Nat.card K' = Nat.card K := card_map_mulAutConj K t'
+  have hK'g_card : Nat.card (CFSG.conjugate K' g) = Nat.card K := (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card K' g).trans hK'card
   have hqK : q ∣ Nat.card K := f2_dvd_card_sub hq hq2 K hmod
   have hqK' : q ∣ Nat.card K' := hK'card ▸ hqK
   have hqKg : q ∣ Nat.card (CFSG.conjugate K g) := hKg_card ▸ hqK

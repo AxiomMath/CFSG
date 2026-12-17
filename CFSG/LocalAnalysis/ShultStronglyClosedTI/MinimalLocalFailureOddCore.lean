@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureOddCor
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureDatum
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

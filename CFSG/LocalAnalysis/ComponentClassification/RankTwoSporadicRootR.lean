@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Census.PerfSound
 public import CFSG.Certificates.Kernel.Census.RestrictSound
 public import CFSG.Certificates.Kernel.Census.ToMainConj
 public import CFSG.Certificates.Kernel.Census.SoundProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -205,7 +207,7 @@ theorem root_of_rootCheckR (hB : BaseOf P bs) (HL : Letters n w h L ℓ)
     have := Nat.card_le_card_of_surjective _ hsurj
     simpa using this
   have hinj : Function.Injective f :=
-    injective_of_card_le_range f (by rw [hrange, hS'card]; exact hcardS4)
+    injective_of_card_le f (by rw [hrange, hS'card]; exact hcardS4)
   have hS4card : Nat.card ↥S4 = 2 ^ r.d.xs.length := by
     have := Subgroup.card_map_of_injective (K := (⊤ : Subgroup ↥S4)) (f := f) hinj
     rw [← MonoidHom.range_eq_map, hrange, hS'card, card_top] at this
@@ -248,7 +250,7 @@ theorem root_of_rootCheckR (hB : BaseOf P bs) (HL : Letters n w h L ℓ)
   obtain ⟨⟨hmbl, hmxbl⟩, hcls⟩ := hcl
   obtain ⟨⟨⟨hb1s, hbas⟩, hbmv⟩, hxbj⟩ := hcls j hj'
   have hbasis : (r.d.toMain m wr).nodes[j]!.basis = r.d.nodes[j]!.basis.map (unpackP m wr) := by
-    rw [hnodes, SP.map_get _ _ hj']
+    rw [hnodes, arr_map_get! _ _ hj']
     rfl
   have hbsz : (r.d.toMain m wr).nodes[j]!.basis.size = 1 := by
     rw [hbasis, Array.size_map]
@@ -261,7 +263,7 @@ theorem root_of_rootCheckR (hB : BaseOf P bs) (HL : Letters n w h L ℓ)
     rw [hpcw _ b' (hbn b' hb'), ← hBdef, h1, Equiv.Perm.one_apply] at hbm
     simp at hbm
   have hrepB : Rep m (r.d.toMain m wr).nodes[j]!.basis[0]! (f (pcG XW (r.mb.getD j 0))) := by
-    rw [hfpc, hbasis, SP.map_get _ _ (by rw [Nat.eq_of_beq_eq_true hb1s]; norm_num)]
+    rw [hfpc, hbasis, arr_map_get! _ _ (by rw [Nat.eq_of_beq_eq_true hb1s]; norm_num)]
     exact rep_of_eqA (rep_pcA hxv _) (by
       unfold eqA at hbas ⊢
       rw [allLt_iff] at hbas ⊢

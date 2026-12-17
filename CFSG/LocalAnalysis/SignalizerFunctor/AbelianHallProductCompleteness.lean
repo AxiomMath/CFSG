@@ -78,7 +78,7 @@ theorem abelian_hall_product_solvable_compatible
         (signalizerSpectrum prime rank actor values \ {groupPrime})) factor = (parent : Set GroupType)) :
     solvableSignalizerCompatible prime rank actor values parent := by
   have generation_large : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   let complement := signalizerPrimeCompletion prime rank actor values
     (signalizerSpectrum prime rank actor values \ {groupPrime})
   have control := locally_complete_prime_deleted_control prime rank prime_prime actor elementary
@@ -125,9 +125,9 @@ theorem abelian_hall_product_complete
     (⨆ selected ∈ signalizerFunctorEk prime rank actor, values selected) = parent ∧
       solvableSignalizerCompatible prime rank actor values parent := by
   have generation_large : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   obtain ⟨selected, member⟩ := signalizerFunctorEk_nonempty prime rank prime_prime actor elementary
-    ((pow_le_pow_right' prime_prime.one_le (by omega : rank ≤ rank + 2)).trans large)
+    ((pow_le_pow_right prime_prime.one_le (by omega : rank ≤ rank + 2)).trans large)
   have common_le_parent : signalizerCommonFixed prime rank actor values ≤ parent := by
     rw [← signalizer_value_common_fixed prime rank actor values conditions.balanced member]
     exact inf_le_left.trans (values_le_parent selected member)

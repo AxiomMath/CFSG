@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 theorem Ctx.exists_mem_conj_of_mem_sup (hc : Ctx M Q Z B) {x : G} (hx : x ∈ B ⊔ Z)
     (hxZ : x ∉ Z) : ∃ p ∈ Q, x ∈ conjSubgroup p B := by
-  obtain ⟨b, hbB, z, hzZ, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨b, hbB, z, hzZ, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun b hb z hz => (Smith81.Z_central hc.hyp hz (hc.le hb)).symm) hx
   have hbZ : b ∉ Z := fun hbZ => hxZ (Z.mul_mem hbZ hzZ)
   obtain ⟨w, hwQ, hw⟩ := Smith81.exists_comm_eq hc.hyp (hc.le hbB) hbZ hzZ
@@ -58,7 +58,7 @@ theorem SLlike.exists_eq_conj_of_le_Vt {hc : Ctx M Q Z B} {t : G} (ht : t ∈ LB
       exact hEZ
     have hmgM : m * g ∈ M := by
       rw [← hc.hyp.normalizer_Z.1]
-      exact conjSubgroup_eq_self_iff.mp hEq
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hEq
     have hgM : g ∈ M := by
       have h := M.mul_mem (M.inv_mem hm) hmgM
       simpa using h

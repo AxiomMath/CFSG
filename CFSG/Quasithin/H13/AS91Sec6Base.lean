@@ -15,10 +15,6 @@ namespace ResM24T
 
 variable {G : Type} [Group G] [Finite G] {z : G} {c : Loc49 G z}
 
-theorem map_conj_M24g {σ : S24} (hσ : σ ∈ M24g) :
-    M24g.map (MulAut.conj σ).toMonoidHom = M24g :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hσ)
-
 @[expose] noncomputable def conjBy (r : ResM24T c) {σ : S24} (hσ : σ ∈ M24g) : ResM24T c where
   φ := (MulAut.conj σ).toMonoidHom.comp r.φ
   range_eq := by

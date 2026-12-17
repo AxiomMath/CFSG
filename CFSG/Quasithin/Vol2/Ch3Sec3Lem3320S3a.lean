@@ -2,6 +2,10 @@ module
 
 public import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S2b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -100,13 +104,13 @@ theorem isSolvable_TD : Group.IsSolvable ↥(T ⊔ D) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsSolvable ↥D := CFSG.Milestones.odd_order_solvable H.h.Dodd
   have : Group.IsNilpotent ↥T := H.h.sylow.1.isNilpotent
-  exact A3.isSolvable_sup_of_le_normalizer H.h.DN
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer H.h.DN
 
 theorem le_normalizer_commutator :
     X ⊔ T ⊔ D ≤ Subgroup.normalizer
       ((⁅conjClosure X D, conjClosure X D⁆ : Subgroup G) : Set G) := by
   set Y := conjClosure X D with hY
-  refine Main3324.le_normalizer_of_conj fun g hg c hc => ?_
+  refine CFSG.le_normalizer_of_conj fun g hg c hc => ?_
   have hle : ⁅Y, Y⁆ ≤ ⁅Y, Y⁆.comap (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -159,7 +163,7 @@ theorem le_B₀_of_isSolvable (hB : IsB₀ X T D B₀)
   by_contra hcon
   have hlt : B₀ < N ⊔ B₀ := lt_of_le_of_ne le_sup_right fun h => hcon (le_sup_left.trans h.symm.le)
   have hNn : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((N ⊔ B₀ : Subgroup G) : Set G) := fun g hg =>
-    ChiefCount.mem_normalizer_sup (hBN hg) (hB.nor hg)
+    mem_normalizer_sup' (hBN hg) (hB.nor hg)
   have hYN := (H.X_le_of_normal hNn (hB.max _ hlt (sup_le hNB hB.le) hNn)).2
   apply H.not_isSolvable_star_Y hB hY
   have h1 : star (X ⊔ T ⊔ D) B₀ (conjClosure X D) ≤ star (X ⊔ T ⊔ D) B₀ N := by
@@ -216,7 +220,7 @@ theorem inf_B₀_eq_solvRad (hB : IsB₀ X T D B₀)
   · refine le_solvRad_of_subnormal_lt hK (A3.subnormal_of_normal inf_le_left ?_)
       (lt_of_le_of_ne inf_le_left fun h => hKB₀ (h ▸ inf_le_right))
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk => ?_
-    exact ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hk) (hB.nor (hKB hk))
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk) (hB.nor (hKB hk))
   · exact H.le_B₀_of_isSolvable hB hY ((solvRad_le K).trans hKB)
       (hBK.trans (normalizer_le_normalizer_solvRad K)) (solvRad_isSolvable K)
 
@@ -229,7 +233,7 @@ theorem star_eq_star_Y (hB : IsB₀ X T D B₀) [(B₀.subgroupOf (X ⊔ T ⊔ D
   have hlt : B₀ < K ⊔ B₀ :=
     lt_of_le_of_ne le_sup_right fun h => hKB₀ (le_sup_left.trans h.symm.le)
   have hNn : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((K ⊔ B₀ : Subgroup G) : Set G) := fun g hg =>
-    ChiefCount.mem_normalizer_sup (hBK hg) (hB.nor hg)
+    mem_normalizer_sup' (hBK hg) (hB.nor hg)
   have hYK := (H.X_le_of_normal hNn (hB.max _ hlt (sup_le hKB hB.le) hNn)).2
   rw [← star_sup_eq hKB hB.le]
   exact star_mono hYK

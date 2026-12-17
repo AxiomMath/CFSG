@@ -15,6 +15,7 @@ public import CFSG.GroupTheory.PCore.SubgroupCore
 public import CFSG.GroupTheory.SteinbergCBFTCores
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossSp
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdxSymplectic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -95,7 +96,7 @@ theorem perfectCentralizerPlanes_projOrthDerived
     exact orth3_orderOf_mk_projOrth hQ hT hp hp2 hord
   obtain ⟨Rep, hRep, hmemRep⟩ : ∃ Rep : Finset K[X],
       IsOrbitRepresentatives ((a : orthDerived Q) : V ≃ₗ[K] V) Rep ∧ h ∈ Rep :=
-    CFSG.RankThree.PartOne.KCOrthComm.exists_orbitRepresentatives_mem hx hh
+    OddOrderIsometry.exists_orbitRepresentatives_mem hx hh
   obtain ⟨hqF, hFΩ, hdvdF⟩ :=
     specialBlock_quasisimple_le_orthDerived_dvd_card hx hp hp2 h3 (hRep.1 hmemRep) hne1 hm
   have hqJ : CFSG.IsQuasisimple ↥(componentImage Q (a : V ≃ₗ[K] V) h) :=
@@ -141,7 +142,7 @@ end Planes
 theorem four_le_card_of_ringChar_ne_three {K : Type} [Field K] [Finite K]
     (h3 : ringChar K ≠ 3) (h2 : Nat.card K ≠ 2) : 4 ≤ Nat.card K := by
   have hℓ : (ringChar K).Prime := CharP.char_is_prime K _
-  obtain ⟨f, -, hcard⟩ := CFSG.RankThree.PartOne.KCOrthogonalAut.exists_card_eq_pow K
+  obtain ⟨f, -, hcard⟩ := card_eq_pow_ringChar K
   have h3dvd : ¬ 3 ∣ Nat.card K := by
     intro hd
     rw [hcard] at hd
@@ -247,7 +248,7 @@ theorem lieInnGood_orthogonal : LieInnGood isOrthogonalIdx := by
   intro d p hp hp2 hpc h3 h5 hd
   obtain ⟨idx, hv⟩ := d
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨idx, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   cases idx with
   | B r q =>
     obtain ⟨hr2, hq2⟩ := hd

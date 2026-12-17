@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL46J
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,11 +15,6 @@ open CFSG CFSG.Assembly
 namespace GGL48
 
 variable {G : Type} [Group G]
-
-theorem inv_mul_pow_mul (x y : G) (k : ℕ) : x⁻¹ * y ^ k * x = (x⁻¹ * y * x) ^ k := by
-  have h := conj_pow (a := x⁻¹) (b := y) (i := k)
-  rw [inv_inv] at h
-  exact h.symm
 
 theorem mul_pow_eq_of_conj {x' u a : G} (hxu : x'⁻¹ * u * x' = u * a) (hxa : x'⁻¹ * a * x' = a)
     (hua : Commute u a) (n : ℕ) :
@@ -62,14 +60,6 @@ theorem mul_pow_prime_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x' u a : G}
   obtain ⟨c, hc⟩ := hdvd
   rw [hc, pow_mul, hap, one_pow, mul_one]
 
-theorem isPGroup_zpowers_of_pow_eq_one {H : Type*} [Group H] {p : ℕ} {w : H} (hw : w ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers w) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨1, Subtype.ext ?_⟩
-  change (w ^ n) ^ p ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw, one_zpow]
-
 theorem exists_conj_mem_sup_of_pow_eq_one [Finite G] {p : ℕ} [Fact p.Prime]
     {C₀ U₁ : Subgroup G} {x' : G} (hU₁C : U₁ ≤ C₀)
     (hpel : ∀ c ∈ C₀, ∀ k : ℕ, c ^ p ^ k = 1 → c ∈ U₁) (hU₁p : IsPGroup p U₁)
@@ -81,7 +71,7 @@ theorem exists_conj_mem_sup_of_pow_eq_one [Finite G] {p : ℕ} [Fact p.Prime]
   set S : Subgroup G := U₁ ⊔ Subgroup.zpowers x' with hSdef
   have hST : S ≤ T := sup_le_sup_right hU₁C _
   have hSp : IsPGroup p S := IsPGroup.to_sup_of_normal_left' hU₁p
-    (isPGroup_zpowers_of_pow_eq_one hx'p) (Subgroup.zpowers_le.mpr hx'U)
+    (isPGroup_zpowers_four hx'p) (Subgroup.zpowers_le.mpr hx'U)
   have hmax : ∀ P : Subgroup G, IsPGroup p P → S ≤ P → P ≤ T → P = S := by
     intro P hPp hSP hPT
     refine le_antisymm (fun g hgP => ?_) hSP
@@ -110,7 +100,7 @@ theorem exists_conj_mem_sup_of_pow_eq_one [Finite G] {p : ℕ} [Fact p.Prime]
     rw [Subgroup.mem_subgroupOf, ← heq]
     exact ⟨g, hgQ, rfl⟩⟩
   have hz' : IsPGroup p (Subgroup.zpowers (⟨z, hzT⟩ : ↥T)) :=
-    isPGroup_zpowers_of_pow_eq_one (Subtype.ext (by simpa using hzp))
+    isPGroup_zpowers_four (Subtype.ext (by simpa using hzp))
   obtain ⟨g, hg⟩ := exists_conj_mem_of_isPGroup hz' ST
   refine ⟨g, g.2, ?_⟩
   have h1 := hg _ (Subgroup.mem_zpowers _)
@@ -146,7 +136,7 @@ theorem normalizer_le_sup_of_homocyclic {p : ℕ} {B Bs : Subgroup G} {x : G}
   have hU₁C : U₁ ≤ C₀ := Subgroup.le_centralizer_iff_isMulCommutative.mpr hab
   have hCN : C₀ ≤ N₀ := Subgroup.centralizer_le_normalizer _
   have hU₁N : U₁ ≤ N₀ := hU₁C.trans hCN
-  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := ggNormalizer_le_normalizer_centralizer U₁
+  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := normalizer_le_centralizer_normalizer U₁
   have hx'mem : x' ∈ Subgroup.zpowers x := hx'x ▸ Subgroup.mem_zpowers x'
   have hxmem : x ∈ Subgroup.zpowers x' := hx'x.symm ▸ Subgroup.mem_zpowers x
   have hx'p : x' ^ p = 1 := by

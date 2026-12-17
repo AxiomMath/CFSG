@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.KGFactJ4M4GenPC
 public import CFSG.Quasithin.Vol2.KGFactJ4M4GenFix
 public import CFSG.Quasithin.Vol2.KGFactJ4BlockTL
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem sup_perfectCore_eq_top_of_sylow
     (hzS : z ∈ Subgroup.centralizer (S : Set J)) :
     CFSG.Quasithin.KGJ4.M4 ⊔ perfectCore (Subgroup.centralizer ({z} : Set J)) = ⊤ := by
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   obtain ⟨g, hg⟩ := exists_conj_z0 hS hzF hz1 hzS
   obtain ⟨m, hmM, hzm⟩ := exists_M4_conj_z1 hS hzF hz1 hzS
   have hz1c : ∃ g' : J, z1Elt = g' * CFSG.Quasithin.J4Loc.z0 * g'⁻¹ := by
@@ -46,7 +47,7 @@ theorem sup_perfectCore_eq_top_of_sylow
   set ψ := (MulAut.conj m).toMonoidHom with hψ
   have e1 : perfectCore (Subgroup.centralizer ({z} : Set J)) =
       (perfectCore (Subgroup.centralizer ({z1Elt} : Set J))).map ψ := by
-    rw [map_perfectCore, hψ, CFSG.Quasithin.H13.J4.map_centralizer_singleton, MulAut.conj_apply,
+    rw [map_perfectCore, hψ, map_centralizer_singleton_eq, MulAut.conj_apply,
       ← hzm]
   have hMψ : CFSG.Quasithin.KGJ4.M4.map ψ = CFSG.Quasithin.KGJ4.M4 := by
     refine le_antisymm ?_ ?_
@@ -70,7 +71,7 @@ theorem modelL52_M4_gen :
     ModelL52 J (fun Y => Y ≤ CFSG.Quasithin.KGJ4.M4) := by
   intro Y V S z hYM hYq hV hV1 hS hzV hz1 hzS
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   obtain ⟨hYeq, hO⟩ := eq_M4_of_le hYM hYq hV hV1
   subst hYeq
   have hzF : z ∈ F4 j4Facts.mat chkF_true := by
@@ -81,7 +82,7 @@ theorem modelL52_M4_gen :
   have hB : perfectCore (Subgroup.centralizer ({z} : Set J)) = J4M2.B0grp.map φ := by
     have h1 : Subgroup.centralizer ({z} : Set J) =
         (Subgroup.centralizer ({CFSG.Quasithin.J4Loc.z0} : Set J)).map φ := by
-      rw [hφ, J4.map_centralizer_singleton, MulAut.conj_apply, hg]
+      rw [hφ, map_centralizer_singleton_eq, MulAut.conj_apply, hg]
     rw [h1, ← map_perfectCore, show Subgroup.centralizer ({CFSG.Quasithin.J4Loc.z0} : Set J) =
       J4M2.M2 from rfl, JM.perfectCore_M2 hF]
   have hhat : IsHat (↥(J4M2.B0grp.map φ) ⧸ CFSG.pCore 2 ↥(J4M2.B0grp.map φ))
@@ -102,7 +103,7 @@ theorem modelL52_J_gen
     ModelL52 J (fun _ => True) := by
   intro Y V S z _ hYq hV hV1 hS hzV hz1 hzS
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have hcY : Nat.card ↥Y = Nat.card ↥(CFSG.pCore 2 ↥Y) * 9999360 := by
     rw [card_eq_card_pCore_mul, hYq]
   have hd : 2 ^ 10 * 31 ∣ Nat.card ↥Y := by
@@ -127,7 +128,7 @@ theorem kg443J4GenL52_holds_gen
     (hTL : CFSG.Quasithin.KGJ4.J4TwoLocalsKW) : KG443J4GenL52 := by
   intro G _ _ K Y V S z hJ hYK _ hYq hV hV1 _ hS hzV hz1 hzS
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   obtain ⟨e₀⟩ := hJ
   exact genL52_of_mulEquiv (L52.modelL52_J_gen hTL) (e₀.trans (seedEquiv hF.mat)) hYK trivial
     (L52.card_of_lieModel_l52 hYq) hV hV1 hS hzV hz1 hzS

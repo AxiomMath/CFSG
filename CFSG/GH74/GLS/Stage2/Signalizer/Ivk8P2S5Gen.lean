@@ -95,12 +95,6 @@ theorem cj_centralizer (b d : G) :
     have := congrArg (fun y => b⁻¹ * y * b) h
     simpa [mul_assoc] using this
 
-theorem mem_normalizer_of_forall_conj [Finite G] {b : G} {X : Subgroup G}
-    (h : ∀ y ∈ X, b * y * b⁻¹ ∈ X) : b ∈ normalizer (X : Set G) := by
-  refine mem_normalizer_of_cj_eq (cj_eq_of_le ?_)
-  rintro _ ⟨y, hy, rfl⟩
-  simpa [MulAut.conj_apply] using h y hy
-
 theorem Fpi_cj [Finite G] (σ : Set ℕ) (b : G) (N : Subgroup G) :
     Fpi σ (cj b N) = cj b (Fpi σ N) := by
   unfold Fpi cj

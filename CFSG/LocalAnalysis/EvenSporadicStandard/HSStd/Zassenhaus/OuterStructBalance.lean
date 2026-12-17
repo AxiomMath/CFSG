@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterGood
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SecOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.FS79Lemma15Guarded
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -13,14 +15,6 @@ open Subgroup Equiv CFSG.EvenSporadicStandard.HSStd CFSG.EvenSporadicStandard
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {S : Subgroup G}
   {z n v s : G}
-
-omit [Finite G] in
-theorem layerIn_le_map_layer (X : Subgroup G) :
-    layerIn X ≤ (CFSG.layer ↥X).map X.subtype := by
-  refine sSup_le fun M hM => ?_
-  have h1 : (M.subgroupOf X).map X.subtype = M := map_subgroupOf_eq_of_le hM.1
-  rw [← h1]
-  exact map_mono (CFSG.LocalCores.component_le_layer hM.2)
 
 omit [Finite G] in
 theorem mem_centralizer_tv_iff (x : G) :
@@ -44,38 +38,6 @@ theorem mem_centralizer_tv_iff (x : G) :
     rw [mem_centralizer_iff]
     intro y hy
     exact mem_centralizer_singleton_iff.1 (hle hy)
-
-omit [Finite G] in
-theorem isPGroup_two_zpowers_of_mul_self {x : G} (hx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  intro g
-  obtain ⟨m, hm⟩ := mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hx2 : x ^ (2 : ℕ) = 1 := by rw [pow_two, hx]
-  have : ((g : G)) ^ (2 : ℕ) = 1 := by
-    rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
-  simpa using this
-
-omit [Finite G] in
-theorem isPGroup_two_zpowers_sup {t v : G} (ht : t * t = 1) (hv : v * v = 1)
-    (htv : t * v = v * t) : IsPGroup 2 (zpowers t ⊔ zpowers v : Subgroup G) := by
-  refine (isPGroup_two_zpowers_of_mul_self ht).to_sup_of_normal_right'
-    (isPGroup_two_zpowers_of_mul_self hv) ?_
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-  rw [zpowers_le, mem_centralizer_iff]
-  rintro y ⟨k, rfl⟩
-  exact ((show Commute t v from htv).symm.zpow_left k).eq
-
-theorem oddCore_eq_bot_of_simple_even (hs : IsSimpleGroup G) {t : G}
-    (ht : orderOf t = 2) : CFSG.oddCore G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.oddCore G) with h | h
-  · exact h
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hc : Nat.Coprime 2 (Nat.card (CFSG.pPrimeCore 2 G)) := CFSG.pPrimeCore_coprime_card
-    rw [← oddCore_eq_pPrimeCore_two, h, Subgroup.card_top] at hc
-    have h2 : 2 ∣ Nat.card G := ht ▸ orderOf_dvd_natCard t
-    have := Nat.eq_one_of_dvd_coprimes hc (dvd_refl 2) h2
-    omega
 
 theorem isCompIn_derived_centralizer_tv (h : HSOuterSetup G L t S z n v s) :
     IsCompIn (derivedCentralizerIn L v)
@@ -103,12 +65,12 @@ theorem derived_le_layerIn (h15 : FS79Lemma15Sec G) (h : HSOuterSetup G L t S z 
   have ht2 : t * t = 1 := t_sq h
   have hv2 : v * v = 1 := h.ctx.v_sq
   have hVp : IsPGroup 2 V := isPGroup_two_zpowers_sup ht2 hv2 h.t_comm_v
-  have hvp : IsPGroup 2 (zpowers v) := isPGroup_two_zpowers_of_mul_self hv2
-  have hO : CFSG.oddCore G = ⊥ := oddCore_eq_bot_of_simple_even h.setting.1.simple h.t_two
+  have hvp : IsPGroup 2 (zpowers v) := isPGroup_zpowers_of_mul_self hv2
+  have hO : CFSG.oddCore G = ⊥ := asm_oddCore_eq_bot h.setting.1.simple h.t_two
   have hcomp := isCompIn_derived_centralizer_tv h
   have h2 : CFSG.IsPComponent 2 ((derivedCentralizerIn L v).subgroupOf
       (centralizer (V : Set G))) :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hcomp.2
+    GH74.E2.isPComponent_two_of_component hcomp.2
   have hΛ : derivedCentralizerIn L v ≤ twoLayerIn (centralizer (V : Set G)) := by
     have e1 : ((derivedCentralizerIn L v).subgroupOf (centralizer (V : Set G))).map
         (centralizer (V : Set G)).subtype = derivedCentralizerIn L v :=

@@ -60,8 +60,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.Monster.B.Max2.Native in
-theorem certificate3049 : towerCheck = true :=
-  CertificateChecks.Batch3049.towerCheck_eq_true_0
-
 end Certificates

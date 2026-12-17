@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOVacuity
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOPSL.Bridge.Rep
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -135,7 +136,7 @@ theorem pslNoOffenderAt_of_linear
   have hAel : CFSG.IsElementaryAbelian 2 ↥(E.map (binPsi θ).toMonoidHom) :=
     (isElemAbelian2_iff_map θ E).1 hEel
   have hquad : ∀ a ∈ E.map (binPsi θ).toMonoidHom, ∀ b ∈ E.map (binPsi θ).toMonoidHom,
-      ∀ w, b (a w - w) = a w - w := B42SL3.quad_map θ hEq
+      ∀ w, b (a w - w) = a w - w := B42L2.quad_map θ hEq
   have hint : ∀ a ∈ E.map (binPsi θ).toMonoidHom,
       ∀ x, ∃ y, ∀ w, a (ρ x w) = ρ y (a w) := intertwines_map θ hφ' hEN
   have hlt := hcore K hKcard W ρ hirrρ hkerρ hscalar
@@ -143,19 +144,6 @@ theorem pslNoOffenderAt_of_linear
   rw [Subgroup.card_map_of_injective (binPsi θ).injective, B42SL3.card_fix_map,
     ← natCard_eq θ] at hlt
   exact hlt
-
-theorem exists_cube_root_of_dvd {F : Type} [Field F] [Fintype F] {f : ℕ}
-    (hF : Fintype.card F = 2 ^ f) (h3 : 3 ∣ 2 ^ f - 1) :
-    ∃ ω : Fˣ, ω ≠ 1 ∧ ω ^ 3 = 1 := by
-  classical
-  have hcard : Fintype.card Fˣ = 2 ^ f - 1 := by rw [Fintype.card_units, hF]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card 3 (by rw [hcard]; exact h3)
-  refine ⟨ω, fun h => ?_, ?_⟩
-  · rw [h, orderOf_one] at hω
-    omega
-  · rw [← hω]
-    exact pow_orderOf_eq_one ω
 
 theorem core_three
     {f : ℕ} (hf : 2 ≤ f) (h3 : 3 ∣ 2 ^ f - 1) :
@@ -207,11 +195,5 @@ theorem core_three
   have hω : (ω : K) = 1 := by
     simpa [s, LinearFlag.coe_scalarElement] using hmat1
   exact hω1 (Units.ext hω)
-
-theorem pslNoOffenderAt_three_of_core
-    {f : ℕ} (hf : 2 ≤ f) (h3 : 3 ∣ 2 ^ f - 1) :
-    FFO.PSLNoOffenderAt 3 f 3 :=
-  pslNoOffenderAt_of_linear (m := 3) (f := f) (r := 3) (by norm_num) (by omega)
-    Nat.prime_three (core_three hf h3)
 
 end CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.PSL

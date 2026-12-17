@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.MuZ2Closed
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -111,7 +112,7 @@ theorem exists_conj_mem_sylow_ne [IsSimpleGroup G] (ht : Setup194Three K z) (S :
     have hu2 : IsPGroup 2 (Subgroup.zpowers (g * z * g⁻¹)) := by
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, pow_one, ← MulAut.conj_apply, MulEquiv.orderOf_eq, hord]
-    obtain ⟨c, hc, hcS⟩ := exists_conj_mem_of_sylow_le S hSz hu hu2
+    obtain ⟨c, hc, hcS⟩ := exists_conj_into_sylow S hSz hu hu2
     have h1 := hcon (c * g) (by
       rw [show c * g * z * (c * g)⁻¹ = c * (g * z * g⁻¹) * c⁻¹ by group]; exact hcS)
     have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc

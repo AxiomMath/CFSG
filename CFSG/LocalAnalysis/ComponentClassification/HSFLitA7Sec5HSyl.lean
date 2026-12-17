@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5HKer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -508,7 +509,7 @@ include C hP hRP hPL in
 theorem le_R_of_elem (A : Subgroup X) (hAP : A ≤ P) (hA : ∀ a ∈ A, a * a = 1)
     (hcard : Nat.card A = 16) : A ≤ D.R := by
   by_contra hnot
-  obtain ⟨f₀, hf₀A, hf₀R⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨f₀, hf₀A, hf₀R⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hout : ∀ a ∈ A, a ∉ D.R → (hEl D)⁻¹ * a ∈ M D := by
     intro a ha haR
     rcases C.cases_out hP hRP hPL (hAP ha) haR with h | h

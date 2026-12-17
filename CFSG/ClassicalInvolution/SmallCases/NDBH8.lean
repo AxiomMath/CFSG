@@ -4,8 +4,6 @@ public import CFSG.ClassicalInvolution.SmallCases.NDBH7
 public import CFSG.ClassicalInvolution.SmallCases.NDBH2T5
 public import CFSG.ClassicalInvolution.SmallCases.NDBH3T6
 public import CFSG.ClassicalInvolution.SmallCases.NDBH3T1
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5

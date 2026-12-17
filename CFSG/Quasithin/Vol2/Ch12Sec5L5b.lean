@@ -30,14 +30,6 @@ theorem decodeV_one : Orbit.decodeV 1 = Pi.single 0 1 := by decide
 
 theorem decodeV_129 : Orbit.decodeV 129 = Pi.single 0 1 + Pi.single 7 1 := by decide
 
-theorem wedgeRep_mul (a b : SL5) (x : Fin 10 → ZMod 2) :
-    JonesParshall.wedgeRep (a * b) x = JonesParshall.wedgeRep a (JonesParshall.wedgeRep b x) := by
-  rw [map_mul, mul_apply_eq_comp]
-
-theorem wedgeRep_inv_apply (a : SL5) (x : Fin 10 → ZMod 2) :
-    JonesParshall.wedgeRep a⁻¹ (JonesParshall.wedgeRep a x) = x := by
-  rw [← wedgeRep_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-
 theorem exists_orbit {x : Fin 10 → ZMod 2} (hx : x ≠ 0) :
     ∃ g : SL5, JonesParshall.wedgeRep g (Pi.single 0 1) = x ∨
       JonesParshall.wedgeRep g y1 = x := by
@@ -48,7 +40,7 @@ theorem exists_orbit {x : Fin 10 → ZMod 2} (hx : x ≠ 0) :
     have hP : JonesParshall.wedgeRep P13 (Pi.single 0 1 + Pi.single 7 1) = y1 := by
       rw [S125ZV.wedgeRep_apply]
       exact wedge_P13
-    rw [wedgeRep_mul, ← hP, wedgeRep_inv_apply, hg]
+    rw [L3319.wedgeRep_mul_apply, ← hP, S125Aut.wedgeRep_inv_apply, hg]
   · rw [h, Orbit.l52BaseC, ite_eq_left rfl, decodeV_one] at hg
     exact ⟨g, Or.inl hg⟩
 
@@ -58,7 +50,7 @@ omit [Finite G] in
 theorem exists_l (F : Frame125 T L V) (g : SL5) :
     ∃ (l : G) (hlV : l ∈ Subgroup.normalizer (V : Set G)), l ∈ L ∧
       conjAct V ⟨l, hlV⟩ = ((F.γ.symm g : ↥(autOn L V)) : MulAut ↥V) :=
-  mem_autOn_iff_exists.mp (F.γ.symm g).2
+  FLc.mem_autOn_iff.mp (F.γ.symm g).2
 
 omit [Finite G] in
 theorem part2 (F : Frame125 T L V) :

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthSign
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOSign
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOData
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -51,7 +52,7 @@ theorem false_of_equiv_SL {R : Type} [Group R] [Finite R] {F : Type} [Field F]
       obtain ⟨g', rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul, mem_center_iff.1 hy g']
     apply e.injective
-    rw [map_pow, Burgoyne.C.sq_eq_one_of_mem_center_SL hy', map_one]
+    rw [map_pow, sq_eq_one_of_mem_center_SL hy', map_one]
   have : Group.IsPerfect R := hq.1
   have : Group.IsPerfect (R ⧸ pPrimeCore 2 R) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (pPrimeCore 2 R))

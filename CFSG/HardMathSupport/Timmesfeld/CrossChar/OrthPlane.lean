@@ -8,14 +8,11 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigidityData
 public import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOneModel
 public import CFSG.LieType.SeitzGeneration.OrthThree
 public import CFSG.LocalAnalysis.SectionRank.SQT
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
 public import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 public import CFSG.LieType.SeitzGeneration.OrthLift
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
@@ -60,6 +57,9 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -70,18 +70,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance Polynomial Module
   CFSG.RankThree.Classical2 CFSG.RankThree.Classical
 
 section Helpers
-
-theorem conj_injective_of_center_eq_bot_orth {G : Type*} [Group G]
-    (h : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro c hc
-  have hcen : c ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun y => by
-    have h1 := congrArg (fun φ : MulAut G => φ y) hc
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc y * c = c * y * c⁻¹ * c := by rw [h1]
-      _ = c * y := by group
-  rw [h] at hcen
-  exact hcen
 
 theorem orderOf_map_eq_of_coprime_ker_orth {G G' : Type*} [Group G] [Group G'] [Finite G]
     (f : G →* G') {p : ℕ} (hp : p.Prime) (hker : Nat.Coprime (Nat.card f.ker) p) {y : G}
@@ -403,7 +391,7 @@ theorem localDeltaIn_eq_bot_projOrth
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  have hinj := conj_injective_of_center_eq_bot_orth hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   have hH' : (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)).range ≤ H := hH
   have hℓ : (ringChar K).Prime := CharP.char_is_prime K _
   have : CharP K (ringChar K) := ringChar.charP K
@@ -551,7 +539,7 @@ theorem localDeltaIn_eq_bot_projOrth
   have hgn : g n = n := by
     rw [← hxa] at hn
     exact hKL x hx1 hn
-  have h1 := mul_conj_mul_inv g n
+  have h1 := Fischer.mul_conj_mul_inv g n
   rw [hgn] at h1
   exact (mul_inv_eq_iff_eq_mul.mp h1).symm
 

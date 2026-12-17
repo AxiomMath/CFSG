@@ -103,7 +103,7 @@ theorem exists_smul_trialityRho {ε : ℤ} (hε : ε = 1 ∨ ε = -1) :
       wordMat Tag.D4 ω * trialityP = M →
         ∀ v, M *ᵥ v = (coxeterSystem Tag.D4).wordProd ω • permLattice trialityRho v := by
     intro ω M hM v
-    rw [← hM, ← mulVec_mulVec, trialityP_mulVec, wordMat_mulVec_eq_foldr, wordProd_smul]
+    rw [← hM, ← mulVec_mulVec, trialityP_mulVec, wordMat_mulVec_eq_foldr, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rcases hε with rfl | rfl
   · refine ⟨(coxeterSystem Tag.D4).wordProd trialityWordFour, fun v => ?_⟩
     rw [one_smul, trialityA_eq]
@@ -243,7 +243,7 @@ theorem isRootComponent_trialitySigma (i : Fin 4) : IsRootComponent (trialitySig
     by_cases hne : S = ∅
     · exact Or.inl hne
     right
-    obtain ⟨α, hα⟩ := Set.nonempty_iff_ne_empty.2 hne
+    obtain ⟨α, hα⟩ := Set.ne_empty_iff_nonempty.1 hne
     refine Set.Subset.antisymm hS fun β hβ => ?_
     by_contra hβS
     exact trialitySigma_iform_ne i α (mem_trialitySigma.1 (hS hα)) β (mem_trialitySigma.1 hβ)
@@ -265,11 +265,11 @@ theorem exists_smul_trialityStdA2 (i : Fin 4) :
         (w • ·) '' trialityStdA2 = trialitySigma i := by
   have h₁ : (coxeterSystem Tag.D4).wordProd (trialityWord i) •
       (Pi.single 0 1 : Fin Tag.D4.rank → ℤ) = trialityU i := by
-    rw [wordProd_smul]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact (trialityWord_single i).1
   have h₃ : (coxeterSystem Tag.D4).wordProd (trialityWord i) •
       (Pi.single 2 1 : Fin Tag.D4.rank → ℤ) = trialityA *ᵥ trialityU i := by
-    rw [wordProd_smul, trialityA_eq]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', trialityA_eq]
     exact (trialityWord_single i).2
   refine ⟨_, h₁, h₃, ?_⟩
   rw [trialitySigma_eq_A2, trialityStdA2]

@@ -5,6 +5,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LargeExtraspecial.S14C13B2Weak
 public import CFSG.LargeExtraspecial.S14C13Conj
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +30,7 @@ theorem WeakSetting.comm_of_fix (W : WeakSetting X t N) {α a' n : O} (hαt : α
   set s := (α * a' * α⁻¹)⁻¹ * a' with hs
   have hsN : s ∈ N := (zpowers_le.mpr W.t_mem_N) hfix
   have hαs : α⁻¹ * s * α = s := by
-    rcases eq_one_or_eq_of_mem_zpowers W.tt hfix with h | h
+    rcases mem_zpowers_involution W.tt hfix with h | h
     · rw [h]; group
     · rw [h]
       calc α⁻¹ * t * α = α⁻¹ * (t * α) := by group
@@ -38,7 +41,7 @@ theorem WeakSetting.comm_of_fix (W : WeakSetting X t N) {α a' n : O} (hαt : α
       _ = a' * (α⁻¹ * s * α) := by group
       _ = a' * s := by rw [hαs]
   have hsn : s * n * s⁻¹ * n⁻¹ = 1 :=
-    (comm_eq_one_iff s n).mpr (W.zpowers_comm hfix hnN)
+    (comm_iff_of_group s n).mpr (W.zpowers_comm hfix hnN)
   have h2 : a' * (α * n * α⁻¹) * a'⁻¹ * (α * n * α⁻¹)⁻¹ = a' * n * a'⁻¹ * n⁻¹ := by
     have e : a' * (α * n * α⁻¹) * a'⁻¹ * (α * n * α⁻¹)⁻¹ =
         α * ((α⁻¹ * a' * α) * n * (α⁻¹ * a' * α)⁻¹ * n⁻¹) * α⁻¹ := by group
@@ -49,7 +52,7 @@ theorem WeakSetting.comm_of_fix (W : WeakSetting X t N) {α a' n : O} (hαt : α
         _ = t := by group
   have h3 := W.comm_mul_right ha'N hnN (inv_mem hnN)
   simp only [mul_inv_cancel, mul_one, inv_one] at h3
-  rw [← comm_eq_one_iff, W.comm_mul_right ha'N hαnN (inv_mem hnN), h2]
+  rw [← comm_iff_of_group, W.comm_mul_right ha'N hαnN (inv_mem hnN), h2]
   exact h3.symm
 
 end Comm

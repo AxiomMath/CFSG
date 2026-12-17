@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A715j
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 

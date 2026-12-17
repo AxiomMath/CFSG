@@ -9,7 +9,9 @@ public import CFSG.Sporadic.Th.Max3.Core
 public import CFSG.Sporadic.Th.Max3.PacketInputs
 public import Certificates.Certificate10090
 public meta import CFSG.Sporadic.Th.Max3.Data
-public import Certificates.Certificate10090Base
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,22 +49,16 @@ theorem isRows_signedWord
   | nil => exact List.Forall₂.nil
   | cons l w ih => exact List.Forall₂.cons (isRows_letter l) ih
 
-private theorem native_packet_facts :
-    eqRows (signedWordRows coreZWord) rowsZ = true ∧
-    ∀ i : Fin 8, eqRows (signedWordRows (coreGeneratorWords i))
-      (mulRows (rowsQ i) (powRows rowsZ (qPShift i).val)) = true :=
-  Certificates.certificate10090
-
 end Packet
 
 theorem zP_eq_z :
     zP = z := by
-  obtain ⟨h, -⟩ := Packet.native_packet_facts
+  obtain ⟨h, -⟩ := Certificates.certificate10090
   exact (Packet.isRows_signedWord _).eq_of_eqRows isRows_z h
 
 theorem qP_eq
     (i : Fin 8) : qP i = q i * z ^ (qPShift i).val := by
-  obtain ⟨-, h⟩ := Packet.native_packet_facts
+  obtain ⟨-, h⟩ := Certificates.certificate10090
   exact (Packet.isRows_signedWord _).eq_of_eqRows ((isRows_q i).mul (isRows_z.pow _)) (h i)
 
 theorem qP_three :
@@ -182,11 +178,6 @@ theorem mem_Q_iff_EP
 
 namespace Packet
 
-theorem z_pow_val_add
-    (a b : ZMod 2) : z ^ (a + b).val = z ^ a.val * z ^ b.val := by
-  have h := ExtraspecialNF.pow_val_add (G := J) (x := z) z_mul_self
-  exact h a b
-
 private theorem list_prod_twist
     {l₁ l₂ : List J}
     (h : List.Forall₂ (fun a b => ∃ t : ZMod 2, a = b * z ^ t.val) l₁ l₂)
@@ -227,8 +218,8 @@ theorem repP_eq
     (v : Fin 8 → ZMod 2) : ∃ t : ZMod 2, repP v = nf t v := by
   have hF : List.Forall₂ (fun a b => ∃ t : ZMod 2, a = b * z ^ t.val)
       (List.ofFn fun i => qP i ^ (v i).val) (List.ofFn fun i => q i ^ (v i).val) :=
-    Packet.forall₂_ofFn _ _ _ fun i => by
-      rcases ExtraspecialNF.zmod_two_cases (v i) with h | h
+    forall₂_ofFn _ _ _ fun i => by
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (v i) with h | h
       · exact ⟨0, by simp [h]⟩
       · exact ⟨qPShift i, by simp [h, ExtraspecialNF.val_one_two, qP_eq]⟩
   obtain ⟨t, ht⟩ := Packet.list_prod_twist hF (by

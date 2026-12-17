@@ -61,7 +61,7 @@ theorem chainBound1_3_plus6 :
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1) := by
     rw [finrank_plus]
     omega
-  have hb := chainBound1_model (Q := quadPlus 6 (GaloisField 3 1)) odd_gf3
+  have hb := chainBound1_model (Q := quadPlus 6 (GaloisField 3 1)) Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadPlus 6 (GaloisField 3 1)) hdim
   rw [finrank_plus] at hb
   have e := RouteD.modelUniv_POmegaPlus_eq (p := 3) (f := 1) hm3
@@ -75,7 +75,7 @@ theorem d4Centralizer3_plus6 :
   have hd := finrank_plus 3 1 6
   have hG : D4Centralizer (scalars (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1))
       (fundSet (quadPlus 6 (GaloisField 3 1))) :=
-    orth_d4_centralizer odd_gf3 (nondegenerate_polarBilin_quadPlus 6 (GaloisField 3 1))
+    orth_d4_centralizer Quasithin.Ch3E213M.OLB.odd_card_gf3 (nondegenerate_polarBilin_quadPlus 6 (GaloisField 3 1))
       (by omega) (by omega)
   have e := RouteD.modelUniv_POmegaPlus_eq (p := 3) (f := 1) hm3
   rw [e]
@@ -180,7 +180,7 @@ theorem ETCtx3.commutes_iff_of_d4 (cx : ETCtx3 .POmegaPlus 6 Ω N x)
   have a32 : Gaps.ModelAdj (Subgroup.center (modelUniv .POmegaPlus 6 3 1 Nat.prime_three).K) R₃
       R₂ :=
     cx.modelAdj_of_adj h₃.1 h₂.1 hR₃ hR₂ h₃R h₂R hw₃ hw₂ (ne_of_linearBlockStandardPair hW₂₃).symm
-      (fun h => not_commutes_of_linearBlockStandardPair hW₂₃ (Gaps.commutes_symm h))
+      (fun h => not_commutes_of_linearBlockStandardPair hW₂₃ (Commutes.symm h))
       (Gaps.standardPair_involutions_commute h2 hW₂₃ hw₂.mem hw₃.mem hw₂.orderOf_eq_two
         hw₃.orderOf_eq_two).symm
       (Gaps.conjSub_eq_of_standardPair h2 hW₂₃.symm hw₂.mem hw₂.orderOf_eq_two)

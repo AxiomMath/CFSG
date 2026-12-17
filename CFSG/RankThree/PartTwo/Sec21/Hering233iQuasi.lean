@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec6.Item63
 import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,12 +37,12 @@ theorem pCore_two_le_center_of_act [Finite G] {A : Subgroup G} (hAS : A ∈ part
   have hQT : Q ≤ T := hpT 2 Nat.prime_two (by norm_num)
   have hQ2 : IsPGroup 2 QG := CFSG.pCore_isPGroup.map _
   have hAQ : A ≤ Subgroup.normalizer (QG : Set G) :=
-    hAL.trans (SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L Q)
+    hAL.trans (normalizer_le_normalizer_map_characteristic L Q)
   have hQθ : QG ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({c} : Set G)) :=
     (Subgroup.map_mono hQT).trans (theta_le_theta_centralizer hLc)
   have hcomm : ⁅QG, A⁆ = ⊥ :=
     Sec6.commutator_eq_bot_of_mem_partTwoS hAS hcA hc1 le_rfl hQθ hQ2 hAQ
-  have hLQ : L ≤ Subgroup.normalizer (QG : Set G) := Sec6.le_normalizer_map_subtype Q
+  have hLQ : L ≤ Subgroup.normalizer (QG : Set G) := burnsideA315y_le_normalizer_map Q
   have h3 : ⁅⁅L, A⁆, QG⁆ = ⊥ := by
     refine Subgroup.commutator_commutator_eq_bot_of_rotate ?_ ?_
     · rw [Subgroup.commutator_comm A QG, hcomm, Subgroup.commutator_bot_left]
@@ -91,7 +93,7 @@ theorem exists_act_of_simple [Finite G] {A L K : Subgroup G}
   have hK₀'s : Group.IsSolvable K₀' :=
     Group.isSolvable_of_surjective (f := (K₀.equivMapOfInjective L.subtype
       L.subtype_injective).toMonoidHom) (MulEquiv.surjective _)
-  have hKN : K ≤ Subgroup.normalizer (K₀' : Set G) := hKL.trans (Sec6.le_normalizer_map_subtype K₀)
+  have hKN : K ≤ Subgroup.normalizer (K₀' : Set G) := hKL.trans (burnsideA315y_le_normalizer_map K₀)
   have hbot : K ⊓ K₀' = ⊥ := inf_eq_bot_of_simple hKnc hKN hK₀'s
   have hcomm : ∀ l ∈ K, l * a = a * l := by
     intro l hl
@@ -130,7 +132,7 @@ theorem isQuasisimple_of_e16 [Finite G] (h44 : Sec4.Item4_4)
     Sec6.le_centralizer_of_mem_thetaComponentsAt hX₀
   have hL4 : SectionFourHyp X₀ := by
     have hne : X₀ ≠ ⊤ := fun h =>
-      Sec6.centralizer_ne_top_of_ne_one hG hb1 (top_le_iff.mp (h ▸ hX₀C))
+      Sec17.Proof1711.centralizer_ne_top hG hb1 (top_le_iff.mp (h ▸ hX₀C))
     exact hG.sectionFourHyp hne
   have hact := exists_act_of_simple hAX₀ hKX₀ hKnc haA haK ha1
   have hO2 := pCore_two_le_center_of_act hAS hbA hb1 hX₀ hAX₀ hact

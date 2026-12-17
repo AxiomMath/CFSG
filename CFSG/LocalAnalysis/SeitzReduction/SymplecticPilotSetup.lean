@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2FusionTwoCentral
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalSymplecticLagrangianAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -77,7 +79,7 @@ theorem exists_mulEquiv_statedSp_of_lieModel {L : Type} [Group L] {n f : ℕ}
 theorem lieModel_of_mulEquiv_statedSp {L : Type} [Group L] {n f : ℕ} {K : Type} [Field K]
     (e : L ≃* StatedSp n K) (hK : Nat.card K = 2 ^ f) (hn : 2 ≤ n) (hnf : (n, f) ≠ (2, 1)) :
     CFSG.Blueprint.LieModel L .PSp n 2 f := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hK
+  have : Finite K := finite_of_card_eq_two_pow hK
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hK
   have : NeZero n := ⟨by omega⟩
   have hf := LinearPilot.one_le_of_card_eq_two_pow hK
@@ -166,12 +168,12 @@ theorem exists_conj_eq_mul_twoCentral (hset : SeitzSetting G L) (hr : 3 ≤ r) [
     ∃ g : G, ∃ z ∈ L, g⁻¹ * t * g = t * z ∧ z ≠ 1 ∧
       ∃ U : Sylow 2 L, ∀ u ∈ (U : Subgroup L), (u : G) * z = z * u := by
   have hOut : IsCyclic (Outer L) := isCyclic_outer_of_mulEquiv_statedSp hr e
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
   exact LinearPilot.exists_conj_eq_mul_of_commutator_eq_top
     (SeitzQ2.commutator_eq_top_of_standardSetting hset.standardSetting) ht
-    (SeitzQ2.le_centralizer_singleton_of_mem_centralizer htC) hCN hKt hnot hAutU
+    (le_centralizer_of_mem_centralizer htC) hCN hKt hnot hAutU
     (SeitzQ2.commutator_mem_of_sylow_le_centralizer_of_isCyclic_outer htC ht hCN hKt hOut)
 
 theorem exists_conj_eq_mul_twoCentral_twoSided (hset : SeitzSetting G L) (hr : 3 ≤ r)

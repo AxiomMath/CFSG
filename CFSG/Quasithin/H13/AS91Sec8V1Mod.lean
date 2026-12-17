@@ -135,6 +135,7 @@ theorem sgT_mem :
   have h := sgWord_mem [2]
   simpa [sgList, wPerm] using h
 
+set_option maxRecDepth 100000 in
 theorem fix_gens_masks : ∀ m < 2 ^ 11, (∀ g ∈ sgArrList, act11 g m = m) → m = 0 ∨ m = 31 := by
   decide +kernel
 
@@ -215,6 +216,7 @@ theorem rho_ck_apply (i : Fin 6)
   rw [Loc49.rho11_sextStab_apply]
   exact rho11_toW AutPerm le_rfl ⟨ck i, sextStab_le (ck_mem_sextStab i)⟩ (hasArr_ck i) m
 
+set_option maxRecDepth 100000 in
 theorem fix_ck_masks : ∀ m < 2 ^ 11, (∀ i < 6, act11 (ckArr i) m = m) → m = 0 ∨ m = 31 := by
   decide +kernel
 
@@ -231,6 +233,7 @@ theorem sWit_mem :
 
 theorem sWit_one : act11 sWitArr 1 = 1 := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem sWit_masks : ∀ m < 2 ^ 11, act11 sWitArr m = m →
     m = 0 ∨ m = 1 ∨ m = 30 ∨ m = 31 := by
   decide +kernel
@@ -250,6 +253,7 @@ theorem sg2_fBasis_four :
       fBasis.getD 0 0 ^^^ fBasis.getD 3 0 ^^^ fBasis.getD 4 0 ^^^ fBasis.getD 9 0 := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem fBasis_reduce :
     ∀ m < 2 ^ 11, CFSG.ASVolI.H16.reduceBy (CFSG.ASVolI.H16.echelon fBasis) m = 0 := by
   decide +kernel
@@ -414,7 +418,7 @@ theorem sextStabEndScalar_holds :
         rw [map_mul, ha, hb]
       inv_mem' := fun {a} ha => by
         show f a⁻¹ = a⁻¹
-        rw [W11_inv]
+        rw [W11_inv_eq_self]
         exact ha }
   have hgen : ∀ a ∈ fBasis, toW 11 a ∈ U := by
     intro a ha

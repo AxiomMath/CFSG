@@ -86,15 +86,6 @@ theorem imgPermOf_conjAut (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8)) {g : MulAut (
     have key : (⟨g * a * g⁻¹, hk⟩ : ↥(Mg 4)) = ⟨g, hg⟩ * ⟨a, ha⟩ * ⟨g, hg⟩⁻¹ := rfl
     rw [key, map_mul, map_mul, map_inv]
 
-private theorem le_of_imgPermOf_le (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8))
-    {A B : Subgroup (MulAut (PairN 4))} (hA : A ≤ Mg 4)
-    (h : imgPermOf ψ A ≤ imgPermOf ψ B) : A ≤ B := by
-  intro x hx
-  have hxM := hA hx
-  obtain ⟨y, hy, hyB, hyx⟩ := (mem_imgPermOf ψ).1 (h ((mem_imgPermOf ψ).2 ⟨x, hxM, hx, rfl⟩))
-  have h1 : y = x := congrArg Subtype.val (ψ.injective hyx)
-  exact h1 ▸ hyB
-
 theorem exists_conjAut_of_imgPermOf_conj (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8))
     {A B : Subgroup (MulAut (PairN 4))} (hA : A ≤ Mg 4) (hB : B ≤ Mg 4) {g' : Equiv.Perm (Fin 8)}
     (h : (imgPermOf ψ A).map (MulAut.conj g').toMonoidHom = imgPermOf ψ B) :

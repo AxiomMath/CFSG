@@ -56,7 +56,7 @@ theorem L1_le_of_hat6 (hF : A318Facts) (h36 : A36ForSQTK)
     intro x hx
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
-    have hxO : (x : G) ∈ pCoreOf 2 K := (A6L74.mem_pCoreOf_iff (H := K) x).2 hx
+    have hxO : (x : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) x).2 hx
     set O : Subgroup ↥H := (pCoreOf 2 K).subgroupOf H with hOdef
     have hOn : O.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer
       ((pCoreOf_le 2 K).trans hKH)).mpr (hHK.trans (normalizer_le_normalizer_pCoreOf 2 K))
@@ -173,7 +173,7 @@ theorem quotConj_center_of_mem_R (h139 : Stmt13_3_9)
   have hc1 : cq ≠ 1 := by
     intro h1
     have hcO : c ∈ pCoreOf 2 K := by
-      rw [hcq, QuotientGroup.eq_one_iff, A6L24.mem_pCore_iff'] at h1
+      rw [hcq, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
       exact h1
     have hcQ : c ∈ pCoreOf 2 H := A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK) hcO
     have hle : oTwoRes (solvRad H) ≤ pCoreOf 2 H := by
@@ -195,7 +195,7 @@ theorem quotConj_center_of_mem_R (h139 : Stmt13_3_9)
     have hyc : y * c * y⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hyN c).mp hcK
     have h4 : y * c * y⁻¹ * c⁻¹ ∈ pCoreOf 2 K :=
       L32A.C.pCoreOf_inf_le_of_le hKH ⟨h2, K.mul_mem hyc (K.inv_mem hcK)⟩
-    rw [hcq, A6L24.quotConj_mk, QuotientGroup.eq_iff_div_mem, A6L24.mem_pCore_iff']
+    rw [hcq, A6L24.quotConj_mk, QuotientGroup.eq_iff_div_mem, szN4_mem_pCore_iff]
     simpa [div_eq_mul_inv] using h4
   have hord : orderOf cq = 3 := by
     have h3 : cq ^ 3 = 1 := by
@@ -229,12 +229,12 @@ theorem exists_quad_VH_elem
   refine ⟨conjSub c (F8.Uγ V H (g : G)), hcR, ?_, ?_, ?_⟩
   · have h1 := congrArg (conjSub c) (S.comm_comm_VH_Vγ hF s)
     rwa [← conjSub_commutator, ← conjSub_commutator,
-      conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V H hcH), conjSub_bot] at h1
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V H hcH), conjSub_bot] at h1
   · have hY2 : IsPGroup 2 (conjSub c (F8.Uγ V H (g : G))) :=
       (pCoreOf_isPGroup 2 _).to_le hcR
     rw [HypF98.relIndex_eq_two_pow_mIdx hY2]
     have hQ : conjSub c (pCoreOf 2 H) = pCoreOf 2 H :=
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hcH)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hcH)
     rw [← hQ, ← conjSub_inf, F9.mIdx_conjSub]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ mIdx (F8.Uγ V H (g : G)) (F8.Uγ V H (g : G) ⊓ pCoreOf 2 H) :=

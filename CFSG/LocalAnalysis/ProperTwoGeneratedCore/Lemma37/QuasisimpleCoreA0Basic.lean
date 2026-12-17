@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0BasicBW
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBasicsRooting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +63,7 @@ theorem FourGen.exists_involution_not_mem_fourGroup (hz : FourGen Q z) (h : Sett
     · apply hz.mk_ne_one
       rw [← hzz, h1, mul_one, mul_inv_cancel, QuotientGroup.mk_one]
     · apply hz.ne_centralElt h
-      rw [← hzz, h1, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+      rw [← hzz, h1, conj_of_central h.centralElt_mem_center]
     · exact hne (by rw [h1])
     · apply hne
       have he : π (centralElt J) = 1 := (QuotientGroup.eq_one_iff _).mpr h.centralElt_mem_center
@@ -99,7 +103,7 @@ theorem twoRank_eq_two (hc : A0Config Q B z u N) : twoRank J = 2 := by
   omega
 
 theorem mul_comm_of_mem (hc : A0Config Q B z u N) {o : J} (ho : o ∈ N) : o * u = u * o :=
-  hc.setting.mul_comm_of_odd (odd_orderOf_of_mem hc.odd ho)
+  hc.setting.mul_comm_of_odd (ABGTheoremB.odd_orderOf_of_mem hc.odd ho)
     ((hc.setting.mem_normalizer_zpowers_iff hc.sq).mp (hc.le_quasiNormalizer ho))
 
 theorem mul_mul_self (hc : A0Config Q B z u N) : u * z * (u * z) = centralElt J := by

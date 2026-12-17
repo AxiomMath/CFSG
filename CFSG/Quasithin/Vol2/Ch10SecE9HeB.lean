@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecE9HeA
 public import CFSG.Quasithin.Vol2.Ch10SecE9ZN
 public import CFSG.Quasithin.Vol2.Ch10SecE9T
 public import CFSG.Quasithin.Vol2.Ch10SecE9W
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +74,7 @@ theorem not_pCoreOf_le_centralizer_of_he
     (Subgroup.closure_le _).mpr fun x ⟨hxP, hxo⟩ => hodd x (mem_oTwoUpper_of_odd hxP hxo) hxo
   have hx₃O : x₃ ∈ pCoreOf 2 (fsuL0 T L ⊔ T) :=
     SecA.inf_centralizer_le_pCoreOf_sup h37 h38 hyp ⟨Subgroup.mem_sup_left (hXL0 hx₃), hXV hx₃⟩
-  have h4 := SecD.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hx₃O
+  have h4 := F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hx₃O
     (by rw [hx₃3]; decide)
   rw [h4, orderOf_one] at hx₃3
   omega
@@ -139,7 +140,7 @@ theorem pCoreOf_le_T1_of_he (h : MaxCtx T L I t Ψ c) (hD : ParData A K E) {J : 
     exact Prod.ext h2 h3.symm
   have hl'O : l' ∈ pCoreOf 2 (fsuL0 T L) := (h.hC.ker _).mp hl'1
   have hy1 : r * l⁻¹ * r⁻¹ ∈ CFSG.conjugate L t := by
-    rw [← hconj, SecA.mem_conjugate_iff]
+    rw [← hconj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using L.inv_mem hl
   have hy2 : r * l'⁻¹ * r⁻¹ ∈ pCoreOf 2 (fsuL0 T L) :=
     (Subgroup.mem_normalizer_iff.mp
@@ -169,7 +170,7 @@ theorem exists_mem_fsuUL_of_he (h : MaxCtx T L I t Ψ c) {J : Subgroup G}
   have hTR : T ≤ Subgroup.normalizer (R : Set G) := hTJ.trans
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J)
   have hT1V : T1 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
+    A5.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
       inf_le_right
   have hRV1 : ¬ R ≤ Subgroup.centralizer (fsuUL T L I : Set G) := by
     intro hR1
@@ -180,7 +181,7 @@ theorem exists_mem_fsuUL_of_he (h : MaxCtx T L I t Ψ c) {J : Subgroup G}
     obtain ⟨a, ha, b, hb, rfl⟩ := SecA.exists_mul_of_mem_fsuVM h.h37 h.h38 h.hyp h.ht h.htn hv
     have hra : a * r = r * a := Subgroup.mem_centralizer_iff.mp (hR1 hr) a ha
     have hrb : b * r = r * b := by
-      rw [SecA.mem_conjugate_iff] at hb
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb
       have htr : t * r * t⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (hTR h.ht) r).mp hr
       have h1 := Subgroup.mem_centralizer_iff.mp (hR1 htr) _ hb
       have h2 : t * (b * r) * t⁻¹ = t * (r * b) * t⁻¹ := by
@@ -216,7 +217,7 @@ theorem exists_mem_fsuUL_of_he (h : MaxCtx T L I t Ψ c) {J : Subgroup G}
     rwa [hb, Subgroup.mem_bot] at this)
   have hRN : R ≤ Subgroup.normalizer ((fsuUL T L I ⊓ R : Subgroup G) : Set G) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hT1V (hRT1 hy), Subgroup.le_normalizer hy⟩
-  obtain ⟨w, hwN, hw1, hwC⟩ := SecA.exists_ne_one_mem_centralizer
+  obtain ⟨w, hwN, hw1, hwC⟩ := exists_ne_one_mem_centralizer
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J) inf_le_right hRN hN
   refine ⟨w, hwN.1, hw1, fun j hj => ?_⟩
   have hw2 : w ^ 2 = 1 :=
@@ -243,7 +244,7 @@ theorem inf_le_T1_of_he (h : MaxCtx T L I t Ψ c) (hCV : fsuCVM T L I = ⊥) {w 
     rw [SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L hsT),
       SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L h.ht), hconj]
   have hw2 : w ∈ CFSG.conjugate (fsuUL T L I) t := by
-    rw [← hV, SecA.mem_conjugate_iff, hsw]
+    rw [← hV, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hsw]
     exact hw
   have hwC := SecA.inf_conjugate_le_fsuCVM h.hyp h.ht h.htn ⟨hw, hw2⟩
   rw [hCV, Subgroup.mem_bot] at hwC

@@ -6,6 +6,10 @@ public import CFSG.GroupTheory.PCore.PrimeCoreImages
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt41
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -18,25 +22,10 @@ section PrimeCore
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pPrimeCore_odd : Odd (Nat.card (pPrimeCore 2 G)) :=
-  Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := G))
-
 omit [Finite G] in
 theorem le_pPrimeCore_of_odd (K : Subgroup G) [K.Normal] (hK : Odd (Nat.card K)) :
     K ≤ pPrimeCore 2 G :=
   le_sSup ⟨inferInstance, Nat.coprime_two_left.mpr hK⟩
-
-theorem pPrimeCore_solvable : Group.IsSolvable (pPrimeCore 2 G) :=
-  CFSG.FeitThompson.isSolvable_of_odd_natCard _ pPrimeCore_odd
-
-theorem pPrimeCore_quotient_eq_bot : pPrimeCore 2 (G ⧸ pPrimeCore 2 G) = ⊥ := by
-  have hker : ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 G)).ker := by
-    rw [QuotientGroup.ker_mk']
-    exact Nat.prime_two.coprime_iff_not_dvd.mp (pPrimeCore_coprime_card (p := 2) (G := G))
-  have h := (prime_complement_kernel_core_preimage (p := 2) (QuotientGroup.mk' (pPrimeCore 2 G))
-    (QuotientGroup.mk'_surjective _) hker).1
-  refine Subgroup.comap_injective (QuotientGroup.mk'_surjective (pPrimeCore 2 G)) ?_
-  rw [h, MonoidHom.comap_bot, QuotientGroup.ker_mk']
 
 theorem pCore_quotient_eq_bot {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) :
     pCore p (G ⧸ pPrimeCore 2 G) = ⊥ := by
@@ -53,10 +42,6 @@ theorem pCore_quotient_eq_bot {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) :
 end PrimeCore
 
 section Generic
-
-theorem normal_of_le_center {Q : Type*} [Group Q] (H : Subgroup Q) (hH : H ≤ center Q) :
-    H.Normal :=
-  ⟨fun n hn g => by rw [mem_center_iff.mp (hH hn) g, mul_inv_cancel_right]; exact hn⟩
 
 theorem isSolvable_of_sup_zpowers_eq_top {Q : Type*} [Group Q] {X : Subgroup Q}
     [Group.IsSolvable X] {t : Q} (ht : t ∈ normalizer (X : Set Q)) (hgen : X ⊔ zpowers t = ⊤) :
@@ -77,18 +62,6 @@ theorem isSolvable_of_sup_zpowers_eq_top {Q : Type*} [Group Q] {X : Subgroup Q}
     simp [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff x).mpr hx]
   exact Group.isSolvable_of_ker_le_range X.subtype (QuotientGroup.mk' X)
     (by rw [QuotientGroup.ker_mk', range_subtype])
-
-theorem perfect_le_of_solvable_quotient {Q : Type*} [Group Q] {K : Subgroup Q} [K.Normal]
-    (hS : Group.IsSolvable (Q ⧸ K)) {A : Subgroup Q} (hA : Group.IsPerfect A) : A ≤ K := by
-  have hperf : Group.IsPerfect (A.map (QuotientGroup.mk' K)) :=
-    Group.IsPerfect.map (QuotientGroup.mk' K)
-  have hsolv : Group.IsSolvable (A.map (QuotientGroup.mk' K)) :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.subtype_injective _)
-  have hbot : A.map (QuotientGroup.mk' K) = ⊥ := by
-    by_contra hne
-    have : Nontrivial (A.map (QuotientGroup.mk' K)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    exact Group.IsPerfect.not_isSolvable _ hsolv
-  rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
 
 end Generic
 
@@ -112,7 +85,7 @@ theorem center_le_pCore_of_pPrimeCore_eq_bot (hQ : pPrimeCore 2 Q = ⊥) : cente
     have hodd : Odd (Nat.card (zpowers v)) := by
       rw [Nat.card_zpowers]
       exact Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one hvm)
-    have hnormal : (zpowers v).Normal := normal_of_le_center _ (zpowers_le.mpr hvc)
+    have hnormal : (zpowers v).Normal := subgroup_normal_of_central _ (zpowers_le.mpr hvc)
     have hle := le_pPrimeCore_of_odd (zpowers v) hodd
     rw [hQ] at hle
     have hv1 : v = 1 := Subgroup.mem_bot.mp (hle (mem_zpowers v))
@@ -120,18 +93,6 @@ theorem center_le_pCore_of_pPrimeCore_eq_bot (hQ : pPrimeCore 2 Q = ⊥) : cente
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     exact ⟨j, hj⟩
   exact le_sSup ⟨inferInstance, hpg⟩
-
-theorem pCore_le_center_of_quasisimple (hq : IsQuasisimple Q) : pCore 2 Q ≤ center Q := by
-  rcases quasisimple_normal_subgroups hq (pCore_normal (p := 2) (G := Q)) with h | h
-  · exfalso
-    have hpg : IsPGroup 2 ↥(pCore 2 Q) := pCore_isPGroup
-    rw [h] at hpg
-    have hpg' : IsPGroup 2 Q := hpg.of_equiv Subgroup.topEquiv
-    have : Group.IsNilpotent Q := hpg'.isNilpotent
-    have : Nontrivial Q := isQuasisimple_nontrivial hq
-    have := hq.1
-    exact Group.IsPerfect.not_isSolvable Q inferInstance
-  · exact h
 
 end Center
 
@@ -156,7 +117,7 @@ theorem inf_pPrimeCore_le_centralizer {J : Subgroup G} [J.Normal] (hq : IsQuasis
     have hJN : J ≤ pPrimeCore 2 G := fun x hx => by
       have : (⟨x, hx⟩ : ↥J) ∈ S := by rw [h]; exact mem_top _
       exact this
-    have := pPrimeCore_solvable (G := G)
+    have := Final.Thm4.pPrimeCore_solvable (X := G)
     have hsolv : Group.IsSolvable ↥J :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hJN)
     have := isQuasisimple_nontrivial hq
@@ -202,7 +163,7 @@ variable {t : G} {p : ℕ} {X J : Subgroup G}
 
 theorem normal_centralizer_inf (h : AbsHyp t p X J) : (centralizer (J : Set G) ⊓ X).Normal := by
   have hJn : J.Normal := h.normal
-  have hDn : (centralizer (J : Set G)).Normal := normal_centralizer_of_normal J
+  have hDn : (centralizer (J : Set G)).Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal J
   have htX : t ∈ normalizer (X : Set G) := z_mem_normalizer_of_sig4A h.A4
   have key : ∀ g ∈ normalizer (X : Set G),
       g ∈ normalizer ((centralizer (J : Set G) ⊓ X : Subgroup G) : Set G) := by
@@ -297,7 +258,7 @@ theorem map_J_normal (h : AbsHyp t p X J) :
 
 theorem not_J_le_pPrimeCore [Finite G] (h : AbsHyp t p X J) : ¬ J ≤ pPrimeCore 2 G := by
   intro hle
-  have := pPrimeCore_solvable (G := G)
+  have := Final.Thm4.pPrimeCore_solvable (X := G)
   have hsolv : Group.IsSolvable ↥J :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
   have := isQuasisimple_nontrivial h.quasi

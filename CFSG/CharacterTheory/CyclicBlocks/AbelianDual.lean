@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeInversionFamily
 public import CFSG.CharacterTheory.Wreathed.CompatibleBoundaryCountSupport
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.CharacterConjugateInverse
 
 public section
 
@@ -14,12 +15,12 @@ open CFSG.TwoRankLowerBound.Helpers CFSG.Semidihedral.Principal
 variable {A : Type*} [Group A] [Fintype A] (basis : FiniteIrreducibleCharacterBasis A)
 
 noncomputable def conjugateLabel (φ : basis.index) : basis.index :=
-  Classical.choose (exists_conj_label basis φ)
+  Classical.choose (CyclicInversion.exists_conj_label basis φ)
 
 theorem conjugateLabel_character (φ : basis.index) (g : A) :
     (basis.representation (conjugateLabel basis φ)).character g =
       starRingEnd ℂ ((basis.representation φ).character g) :=
-  Classical.choose_spec (exists_conj_label basis φ) g
+  Classical.choose_spec (CyclicInversion.exists_conj_label basis φ) g
 
 theorem conjugateLabel_character_eq_inv (φ : basis.index) (g : A) :
     (basis.representation (conjugateLabel basis φ)).character g =

@@ -41,7 +41,7 @@ theorem exists_conj_mem_zpowers_of_mem_sup {θ : Subgroup G} {c y : G} (hc3 : or
   have hYR : Y ≤ R := Subgroup.zpowers_le.mpr hyR
   have hval : (Nat.card R).factorization 3 = 1 := by
     have hθ0 : Nat.card θ ≠ 0 := Nat.card_pos.ne'
-    rw [hRcard, Nat.factorization_mul hθ0 (by norm_num), Finsupp.add_apply,
+    rw [hRcard, Nat.factorization_mul hθ0 (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ3, zero_add,
       Nat.Prime.factorization_self Nat.prime_three]
   have hXs : Nat.card (X.subgroupOf R) = 3 ^ (Nat.card R).factorization 3 := by
@@ -86,7 +86,7 @@ theorem exists_involution_lift {K : Subgroup G} {c t₀ e : G}
       s * c * s⁻¹ = e := by
   classical
   set θ := inSubgroup (aschbacherSolvableCore 3) K with hθ
-  have hθ3 : ¬ 3 ∣ Nat.card θ := (Sec6.theta_solvable_and_not_dvd K).2
+  have hθ3 : ¬ 3 ∣ Nat.card θ := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).2
   have hθK : θ ≤ K := Sec6.theta_le K
   have hcθ : c ∈ Subgroup.normalizer (θ : Set G) := Sec6.normalizer_le_normalizer_theta K hcN
   have ht₀θN : t₀ ∈ Subgroup.normalizer (θ : Set G) := Sec6.le_normalizer_theta K ht₀K

@@ -18,12 +18,6 @@ section Generic
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem szN8_oTwoUpper_idem (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm ((Subgroup.closure_le _).mpr fun x hx => hx.1) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
-
 theorem szN8_ctx_decomp (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (ctx : Ctx15316 T Mc M V₁ V₂ Yp I L t)
     (hrank : ∀ E : Subgroup G, E ≤ L → IsPGroup 3 E → (∀ x ∈ E, x ^ 3 = 1) → Nat.card E ≤ 3)
@@ -38,9 +32,9 @@ theorem szN8_ctx_decomp (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hY2 : oTwoUpper Yp = Yp := by
     rcases hh.cases with hY | ⟨-, hY⟩
     · rw [hY]
-      exact szN8_oTwoUpper_idem _
+      exact S15221.oTwoUpper_idem_eq _
     · rw [hY]
-      exact szN8_oTwoUpper_idem _
+      exact S15221.oTwoUpper_idem_eq _
   exact szN8_decomp hYN hY2 ctx.facts.struct_Yp ctx.c16.YL_ne hrank hZ hinner
 
 end Generic
@@ -111,7 +105,7 @@ theorem szN8_alt5_hrank {L : Subgroup G} (hA : IsAltType L 5) :
       rw [← hαk]
       exact hx
     have h2 : ((x : G)) ∈ pCoreOf 2 L := (szN4_mem_pCore_iff _).mp h1
-    exact Subgroup.mem_bot.mpr (Subtype.ext (szN8_eq_one_of_three hE3 x.2 h2))
+    exact Subgroup.mem_bot.mpr (Subtype.ext (LocalAnalysis.UniquenessCase.UC22.R8107E3.eq_one_of_mem_of_mem_pCoreOf hE3 x.2 h2))
   have hdvd : Nat.card ↥E ∣ Nat.card (alternatingGroup (Fin 5)) := Subgroup.card_dvd_of_injective f hf
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [nat_card_alternatingGroup]

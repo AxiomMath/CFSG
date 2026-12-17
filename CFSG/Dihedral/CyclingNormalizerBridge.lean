@@ -7,6 +7,7 @@ public import CFSG.Assembly.OddCoreBalance
 import all CFSG.Dihedral.BlueprintDefs
 import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21Trichotomy
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21Trichotomy
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem cycles_top_iff_normalizerContainsCPrime (V : Subgroup G)
     let a : MulAut V := V.normalizerMonoidHom xn
     have hv1' : (⟨v, hv⟩ : V) ≠ 1 := fun h => hv1 (congrArg Subtype.val h)
     have hafix : a (⟨v, hv⟩ : V) = ⟨v, hv⟩ := Subtype.ext hfix
-    have ha2 : a ^ 2 = 1 := mulAut_sq_eq_one_of_fixed_ne_one a hv1' hafix
+    have ha2 : a ^ 2 = 1 := mulAut_sq_eq_one_of_kleinFour a hv1' hafix
     have hker : xn ^ 2 ∈ V.normalizerMonoidHom.ker := by
       rw [MonoidHom.mem_ker, map_pow]
       exact ha2

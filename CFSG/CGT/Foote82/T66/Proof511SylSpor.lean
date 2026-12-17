@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Mathieu.M22Sylow
 public import CFSG.Monster.B.Mathieu.M23Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsSylow
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.CGT.Foote82.Proof511
 namespace SylSpor
 
 open CFSG.Monster.B.Mathieu
-
-theorem card_sqOne_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card {x : A // x ^ 2 = 1} = Nat.card {x : B // x ^ 2 = 1} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun x => by
-    change x ^ 2 = 1 ↔ e x ^ 2 = 1
-    rw [← map_pow, MulEquiv.map_eq_one_iff])
 
 theorem card_sqOne_sylow_eq {Y G : Type*} [Group Y] [Finite Y] [Group G] (e : Y ≃* G)
     (P : Sylow 2 Y) (Q : Sylow 2 G) :

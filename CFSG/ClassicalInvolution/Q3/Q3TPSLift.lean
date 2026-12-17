@@ -94,7 +94,7 @@ structure LayerS3 {K : Subgroup G} (c : TCtxS3 .PSp 2 Ω K z) where
     locImg Ω z ((planeGroup P).map Θ) = (planeGroup P).map c.d.ψ
 
 theorem nonempty_layerS3 {K : Subgroup G} (c : TCtxS3 .PSp 2 Ω K z) : Nonempty (LayerS3 c) := by
-  have hadmP := Q3Z.statedLieAdmissible_psp2
+  have hadmP := Q3Z.admissible_psp_two_three
   obtain ⟨Θ, hΘ, hker, hcomp, hpl⟩ := exists_layer_liftS c.hΩ c.hex c.hP1 c.hO3 c.d.ψ c.d.ker_le
     (fun P hP => c.d.mem_fam _ ((mem_fundamentalSubgroups_PSp_iff hadmP _).mpr ⟨P, hP, rfl⟩))
   exact ⟨⟨Θ, hΘ, hker, hcomp, hpl⟩⟩

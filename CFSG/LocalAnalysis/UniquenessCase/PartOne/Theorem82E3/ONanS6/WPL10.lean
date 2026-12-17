@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP898G
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPL6
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

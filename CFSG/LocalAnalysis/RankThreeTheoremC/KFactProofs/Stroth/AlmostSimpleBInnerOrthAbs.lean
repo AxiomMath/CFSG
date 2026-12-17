@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -82,7 +83,7 @@ theorem oddPCoreInClosure_of_hom (hp : p.Prime) (hp2 : p ≠ 2) (φ : G →* Mul
     rw [pElemClosure, Subgroup.closure_le]
     rintro x ⟨k, hk⟩
     exact hodd x k hk
-  refine odd_natCard_of_forall_sq fun x hx2 => ?_
+  refine odd_card_of_forall_sq_eq_one fun x hx2 => ?_
   have hx2' : (x : G) ^ 2 = 1 := by simpa using congrArg Subtype.val hx2
   exact Subtype.ext (hker x (MonoidHom.mem_ker.1 (hKker x.2)) hx2')
 

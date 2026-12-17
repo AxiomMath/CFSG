@@ -52,8 +52,8 @@ public theorem firstCase_s4_normalizer_odd_involution
       exact Nat.prime_three)
     have hsum : x.cycleType.sum ≤ 4 := by
       calc
-        x.cycleType.sum = x.support.card := Equiv.Perm.sum_cycleType x
-        _ ≤ Fintype.card (Fin 4) := x.support.card_le_univ
+        x.cycleType.sum = x.supportFinset.card := Equiv.Perm.sum_cycleType x
+        _ ≤ Fintype.card (Fin 4) := x.supportFinset.card_le_univ
         _ = 4 := by simp
     have hn0 : n = 0 := by
       simp [hn, hxorder, Multiset.sum_replicate] at hsum
@@ -141,8 +141,8 @@ public theorem firstCase_s4_generator_normalizer_odd_involution
       exact Nat.prime_three)
     have hsum : x.cycleType.sum ≤ 4 := by
       calc
-        x.cycleType.sum = x.support.card := Equiv.Perm.sum_cycleType x
-        _ ≤ Fintype.card (Fin 4) := x.support.card_le_univ
+        x.cycleType.sum = x.supportFinset.card := Equiv.Perm.sum_cycleType x
+        _ ≤ Fintype.card (Fin 4) := x.supportFinset.card_le_univ
         _ = 4 := by simp
     have hn0 : n = 0 := by
       simp [hn, hxorder, Multiset.sum_replicate] at hsum

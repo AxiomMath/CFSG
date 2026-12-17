@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFFLocal
 public import CFSG.RankThree.PartTwo.Sec21.FF81P51
 public import CFSG.RankThree.PartTwo.Sec21.FF81P51Ten
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -30,13 +31,6 @@ private theorem comm_of_mem_D (h : Setting b K z) {d y : G} (hdK : d ∈ CenS K)
     _ = b ^ j * (d * vecElt (zs z) v) := by group
     _ = b ^ j * (vecElt (zs z) v * d) := by rw [hv]
     _ = (b ^ j * vecElt (zs z) v) * d := by group
-
-private theorem comm_of_conj_comm {n t x : G}
-    (h : t * (n * x * n⁻¹) = (n * x * n⁻¹) * t) :
-    (n⁻¹ * t * n) * x = x * (n⁻¹ * t * n) := by
-  calc (n⁻¹ * t * n) * x = n⁻¹ * (t * (n * x * n⁻¹)) * n := by group
-    _ = n⁻¹ * ((n * x * n⁻¹) * t) * n := by rw [h]
-    _ = x * (n⁻¹ * t * n) := by group
 
 private theorem eq_one_of_pow_five_pow (hno : ∀ x : K, x ^ 5 = 1 → x * z 0 = z 0 * x →
     x * z 1 = z 1 * x → x = 1) (j : ℕ) (x : K) (hx : x ^ (5 ^ j) = 1)
@@ -151,13 +145,13 @@ theorem not_five_conj (h : Setting b K z) {f n : G} (hfK : f ∈ K) (hf1 : f ≠
       simp
     have hrb : r * b = b * r := by
       rw [hr_eq]
-      exact comm_of_conj_comm (hcent b (by simp) t htT)
+      exact RankThree.PartTwo.Sec21.FF81.S36.commute_conj_inv (hcent b (by simp) t htT)
     have hrz0 : r * zs z 0 = zs z 0 * r := by
       rw [hr_eq]
-      exact comm_of_conj_comm (hcent (zs z 0) (by simp) t htT)
+      exact RankThree.PartTwo.Sec21.FF81.S36.commute_conj_inv (hcent (zs z 0) (by simp) t htT)
     have hrz1 : r * zs z 1 = zs z 1 * r := by
       rw [hr_eq]
-      exact comm_of_conj_comm (hcent (zs z 1) (by simp) t htT)
+      exact RankThree.PartTwo.Sec21.FF81.S36.commute_conj_inv (hcent (zs z 1) (by simp) t htT)
     have hrCen : r ∈ Cen b := Subgroup.mem_centralizer_singleton_iff.mpr hrb
     obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf (p := 5) (G := R)).mp hRp ⟨r, hr⟩
     have hrpow : r ^ (5 ^ j) = 1 := by
@@ -246,14 +240,6 @@ private theorem eq_of_psi0 : ∀ v : V, psi0 ⬝ᵥ v = 0 →
   decide +kernel
 
 omit [Finite G] in
-private theorem cvG_pow {B : Subgroup G} [CFSG.IsElementaryAbelian 3 B]
-    (β : Module.Basis (Fin 4) (ZMod 3) (Additive B)) {g : G} (hg : g ∈ B) (k : ℕ) :
-    cvG β (g ^ k) = k • cvG β g := by
-  induction k with
-  | zero => rw [pow_zero, zero_smul, cvG_one]
-  | succ k ih => rw [pow_succ, cvG_mul β (B.pow_mem hg k) hg, ih, succ_nsmul]
-
-omit [Finite G] in
 theorem comm_of_psi0 [CFSG.IsElementaryAbelian 3 (Bt b z)]
     (β : Module.Basis (Fin 4) (ZMod 3) (Additive (Bt b z)))
     (hβ : ∀ i, ((Additive.toMul (β i) : Bt b z) : G) = ![b, zs z 0, zs z 1, zs z 2] i)
@@ -288,7 +274,7 @@ theorem comm_of_psi0 [CFSG.IsElementaryAbelian 3 (Bt b z)]
     refine cvG_inj β hy hy' ?_
     rw [cvG_mul β ((Bt b z).mul_mem ((Bt b z).pow_mem hbB _) ((Bt b z).pow_mem hz0B _))
         ((Bt b z).pow_mem hz12B _), cvG_mul β ((Bt b z).pow_mem hbB _) ((Bt b z).pow_mem hz0B _),
-      cvG_pow β hbB, cvG_pow β hz0B, cvG_pow β hz12B, hb0, hz0, hz12]
+      cvG_pow' β hbB, cvG_pow' β hz0B, cvG_pow' β hz12B, hb0, hz0, hz12]
     exact (eq_of_psi0 v hpsi).symm
   rw [hyy]
   have c1 : Commute f b := hfb

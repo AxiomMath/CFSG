@@ -16,39 +16,12 @@ variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : 
   {Y : Subgroup W} {n : ℕ}
 
 omit [Finite W] in
-private theorem w1369_stableUnder_sup {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊔ B) := by
-  intro x hx u hu
-  rw [Subgroup.mem_sup] at hu ⊢
-  obtain ⟨a, ha, b, hb, rfl⟩ := hu
-  exact ⟨x a, hA x hx a ha, x b, hB x hx b hb, (map_mul x a b).symm⟩
-
-omit [Finite W] in
-private theorem w1369_stableUnder_inf {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊓ B) := by
-  intro x hx u hu
-  exact ⟨hA x hx u hu.1, hB x hx u hu.2⟩
-
-omit [Finite W] in
 private theorem w1369_mem_sup_left {A B : Subgroup W} {a : W} (ha : a ∈ A) : a ∈ A ⊔ B :=
   Subgroup.mem_sup.mpr ⟨a, ha, 1, B.one_mem, mul_one a⟩
 
 omit [Finite W] in
 private theorem w1369_mem_sup_right {A B : Subgroup W} {b : W} (hb : b ∈ B) : b ∈ A ⊔ B :=
   Subgroup.mem_sup.mpr ⟨1, A.one_mem, b, hb, one_mul b⟩
-
-private theorem w1369_inv_mem_of_maps {U : Subgroup W} (e : MulAut W)
-    (he : ∀ u ∈ U, e u ∈ U) : ∀ u ∈ U, e⁻¹ u ∈ U := by
-  have hinj : Function.Injective
-      (fun u : ↥U => (⟨e (u : W), he (u : W) u.2⟩ : ↥U)) := by
-    intro u v huv
-    exact Subtype.ext (e.injective (congrArg Subtype.val huv))
-  have hsurj := Finite.surjective_of_injective hinj
-  intro u hu
-  obtain ⟨v, hv⟩ := hsurj ⟨u, hu⟩
-  have hvu : e (v : W) = u := congrArg Subtype.val hv
-  rw [← hvu]
-  simp
 
 private theorem w1369_stableUnder_zpowers_of_maps {U : Subgroup W} {e : MulAut W}
     (he : ∀ u ∈ U, e u ∈ U) : StableUnder (Subgroup.zpowers e) U := by
@@ -60,7 +33,7 @@ private theorem w1369_stableUnder_zpowers_of_maps {U : Subgroup W} {e : MulAut W
         simpa [MulAut.mul_apply] using ha (b u) (hb u hu)
       inv_mem' := by
         intro a ha
-        exact w1369_inv_mem_of_maps a ha }
+        exact inv_mem_of_forall_mem a ha }
   have hle : Subgroup.zpowers e ≤ T := Subgroup.zpowers_le.mpr he
   exact fun g hg u hu => hle hg u hu
 
@@ -165,7 +138,7 @@ theorem Std139.beta_split (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) 
   have hxMK : StableUnder K (M.map x.toMonoidHom) :=
     w1369_stableUnder_map_of_commute hMK hKx
   have hKU : StableUnder K (M ⊔ M.map x.toMonoidHom) :=
-    w1369_stableUnder_sup hMK hxMK
+    GF2Reps136.w1369_stableUnder_sup hMK hxMK
   have hSx : StableUnder (Subgroup.zpowers x) (M ⊔ M.map x.toMonoidHom) := by
     apply w1369_stableUnder_zpowers_of_maps
     intro u hu
@@ -189,7 +162,7 @@ theorem Std139.beta_split (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) 
     · exact h
   have hdisj : M ⊓ M.map x.toMonoidHom = ⊥ := by
     have hKinf : StableUnder K (M ⊓ M.map x.toMonoidHom) :=
-      w1369_stableUnder_inf hMK hxMK
+      GF2Reps136.w1369_stableUnder_inf hMK hxMK
     rcases hMirr.2.2.2 (M ⊓ M.map x.toMonoidHom) hKinf bot_le inf_le_left with h | h
     · exact h
     · exfalso
@@ -269,7 +242,7 @@ theorem Std139.beta_cost (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (
   have hKeM : StableUnder K (M.map e.toMonoidHom) :=
     w1369_stableUnder_map_of_normalizes hM.2.1 hKnorm
   have hKinf : StableUnder K (M.map e.toMonoidHom ⊓ M) :=
-    w1369_stableUnder_inf hKeM hM.2.1
+    GF2Reps136.w1369_stableUnder_inf hKeM hM.2.1
   have hEmap : M.map e.toMonoidHom = M := by
     by_contra hne
     have hEinf : M.map e.toMonoidHom ⊓ M = ⊥ := by
@@ -299,7 +272,7 @@ theorem Std139.beta_cost (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (
         rw [← ker_commHom e]
         exact h2
       have h3fix : e ((a : W) * (b : W)⁻¹) = (a : W) * (b : W)⁻¹ :=
-        mem_fixV_zpowers_iff.mp h3
+        Quasithin.mem_fixV_zpowers_iff_apply.mp h3
       have hmemM : (a : W) * (b : W)⁻¹ ∈ M := M.mul_mem a.2 (M.inv_mem b.2)
       have hmemeM : (a : W) * (b : W)⁻¹ ∈ M.map e.toMonoidHom :=
         Subgroup.mem_map.mpr ⟨(a : W) * (b : W)⁻¹, hmemM, h3fix⟩

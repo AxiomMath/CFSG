@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PureAAux1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -17,34 +21,6 @@ set_option linter.unusedSectionVars false
 section SL2
 
 variable {K : Type} [Field K]
-
-theorem coe_comm_vSL_uSL (s t : K) :
-    ((⁅vSL s, uSL t⁆ : SL2 K) : Matrix (Fin 2) (Fin 2) K) =
-      !![1 - s * t, s * t ^ 2; -(s ^ 2 * t), 1 + s * t + s ^ 2 * t ^ 2] := by
-  rw [commutatorElement_def]
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
-    Matrix.adjugate_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vSL, uSL, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-
-theorem det_comm_vSL_uSL_sub_one (s t : K) :
-    (((⁅vSL s, uSL t⁆ : SL2 K) : Matrix (Fin 2) (Fin 2) K) - 1).det = -(s * t) ^ 2 := by
-  rw [coe_comm_vSL_uSL, Matrix.det_fin_two]
-  simp [Matrix.sub_apply]
-  ring
-
-theorem comm_vSL_uSL_pow_ne_one (p : ℕ) [Fact p.Prime] [CharP K p] {s t : K} (h : s * t ≠ 0)
-    (k : ℕ) : (⁅vSL s, uSL t⁆ : SL2 K) ^ p ^ k ≠ 1 := by
-  intro h1
-  have hM : (((⁅vSL s, uSL t⁆ : SL2 K) : Matrix (Fin 2) (Fin 2) K)) ^ p ^ k = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_pow, h1]
-    rfl
-  have hN : (((⁅vSL s, uSL t⁆ : SL2 K) : Matrix (Fin 2) (Fin 2) K) - 1) ^ p ^ k = 0 := by
-    rw [sub_pow_char_pow_of_commute p k (Commute.one_right _), hM, one_pow, sub_self]
-  have hd := congrArg Matrix.det hN
-  rw [Matrix.det_pow, Matrix.det_zero, det_comm_vSL_uSL_sub_one] at hd
-  have : (-(s * t) ^ 2 : K) = 0 := pow_eq_zero_iff (pow_ne_zero k (Fact.out : p.Prime).ne_zero) |>.1 hd
-  exact h (pow_eq_zero_iff two_ne_zero |>.1 (neg_eq_zero.1 this))
 
 end SL2
 
@@ -186,7 +162,7 @@ theorem pure_of_center (hdat : DichData τ) [Finite K]
     have hCX : conjSub g (Uθ τ K) ≤ X := fun x hx => (hC hx).1
     have hCQ : conjSub g (Uθ τ K) ≤ Qθ τ K := fun x hx => (hC hx).2
     have hCrX : conjSub r⁻¹ (conjSub g (Uθ τ K)) ≤ X :=
-      conjSub_le_of_mem_of_le (inv_mem hrX) hCX
+      EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hrX) hCX
     have hLong1 : IsLongRootSubgroup τ K (conjSub g (Uθ τ K)) := ⟨g, hg, rfl⟩
     have hrG : r ∈ adjointGroup τ K := Qθ_le_adjointGroup τ K hrQ
     have hLong2 : IsLongRootSubgroup τ K (conjSub r⁻¹ (conjSub g (Uθ τ K))) :=
@@ -208,28 +184,6 @@ theorem pure_of_center (hdat : DichData τ) [Finite K]
 
 end Pure
 
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let N : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        have e : b * a' = a' * b := (h a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [e]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        have e : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := (h a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)).symm
-        rw [mul_inv_rev, e] }
-  have hAN : A ≤ N := fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩
-  have hBN : B ≤ N := fun b hb => ⟨1, one_mem _, b, hb, by simp⟩
-  exact (sup_le hAN hBN) hx
-
 theorem pure_of_center_sup {τ : Tag} (hdat : DichData τ) {K : Type} [Field K] [Finite K]
     {X₁ X₂ : Subgroup (ModGL τ K)}
     (hcomm : ∀ x ∈ X₁, ∀ y ∈ X₂, x * y = y * x) (hU : Uθ τ K ≤ X₁)
@@ -240,10 +194,10 @@ theorem pure_of_center_sup {τ : Tag} (hdat : DichData τ) {K : Type} [Field K] 
     (hC : conjSub g (Uθ τ K) ≤ (X₁ ⊔ X₂) ⊓ Qθ τ K) :
     ∃ x ∈ X₁, conjSub g (Uθ τ K) = conjSub x (Uθ τ K) := by
   obtain ⟨x, hx, hxe⟩ := pure_of_center hdat (le_sup_of_le_left hU) (le_sup_of_le_left hV) hZ hg hC
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   refine ⟨a, ha, ?_⟩
   have hbU : conjSub b (Uθ τ K) = Uθ τ K :=
-    conjSub_eq_of_mem_normalizer (mem_normalizer_of_forall_mul_eq fun u hu =>
+    conjSub_eq_of_mem_normalizer (mem_normalizer_of_commutes fun u hu =>
       (hcomm u (hU hu) b hb).symm)
   rw [hxe, conjSub_mul, hbU]
 

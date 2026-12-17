@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCenter
 public import CFSG.ClassicalInvolution.Orders.Orthogonal
 public import CFSG.LieType.Steinberg.CentralExt.SpinTorus
 public import CFSG.LieType.Universal.Spin.Twisted.Unipotent
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -289,10 +290,6 @@ section Plane
 variable (b) in
 @[expose] noncomputable def planePerp : Fin 2 → K := ![-(b / 2), 1]
 
-theorem four_ne_zero' (h2 : (2 : K) ≠ 0) : (4 : K) ≠ 0 := by
-  rw [show (4 : K) = 2 * 2 by norm_num]
-  exact mul_ne_zero h2 h2
-
 theorem polarPlane_planeOne_smul_planePerp (h2 : (2 : K) ≠ 0) (t : K) :
     polarPlane b c planeOne (t • planePerp b) = 0 := by
   simp only [polarPlane, planeOne, planePerp, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
@@ -302,7 +299,7 @@ theorem polarPlane_planeOne_smul_planePerp (h2 : (2 : K) ≠ 0) (t : K) :
 
 theorem planeNorm_smul_planePerp (h2 : (2 : K) ≠ 0) (t : K) :
     planeNorm b c (t • planePerp b) = t ^ 2 * ((4 * c - b ^ 2) / 4) := by
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of h2
   simp only [planeNorm, planePerp, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
     Matrix.cons_val_one]
   field_simp
@@ -326,7 +323,7 @@ variable {r : K} (h2 : (2 : K) ≠ 0) (hr : 4 * c - b ^ 2 = r * r) (hr0 : r ≠ 
 
 include h2 hr hr0 in
 theorem quadMinus_u₂ : quadMinus n K b c (planeVec n ((2 / r) • planePerp b)) = 1 := by
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of h2
   rw [quadMinus_planeVec' n, planeNorm_smul_planePerp h2, hr]
   field_simp
   ring
@@ -465,7 +462,7 @@ theorem card_scalarSpinM_of_isSquare [Finite K] (h2 : (2 : K) ≠ 0)
   have hz : ∀ v, spinAction _ (y * w) v = -v := by
     have hlin : ((spinAction _ (y * w) : Vm n K ≃ₗ[K] Vm n K) : Vm n K →ₗ[K] Vm n K) =
         -LinearMap.id := (Pi.basisFun K _).ext fun a => by
-      rw [Pi.basisFun_apply, LinearEquiv.coe_coe, hbasis, LinearMap.neg_apply, LinearMap.id_apply]
+      rw [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, hbasis, LinearMap.neg_apply, LinearMap.id_apply]
     intro v
     exact LinearMap.congr_fun hlin v
   have hcard := card_scalarSpinM_of_actsNeg hirr h2 hz

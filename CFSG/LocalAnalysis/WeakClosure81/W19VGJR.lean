@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenThreeTI
 public import CFSG.LocalAnalysis.WeakClosure81.ThirteenTwo
 public import CFSG.Quasithin.Background.E1Sec7
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Invariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -220,7 +221,7 @@ theorem exists_mul_of_mem_normalizer_sup {A : Subgroup (LGL 2 V)}
   have hm' : m ∈ normalizer ((UAOf G commSub A : Subgroup (VG G)) : Set (VG G)) := hm.2
   refine ⟨projG G m, ⟨(SemidirectProduct.rightHom m).2, ?_⟩, projG G j, hj, ?_⟩
   · have hπ : (UAOf G commSub A).map (projG G) = A := map_projG_wHat_sup_aHat hAG
-    apply E1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     rw [← hπ] at hy
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hy

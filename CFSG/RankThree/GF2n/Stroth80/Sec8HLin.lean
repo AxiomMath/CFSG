@@ -39,7 +39,7 @@ theorem card_addSubgroup_le_of_totallyIsotropic_finrank {m : ℕ} {K : Type} [Fi
     Submodule.finrank_mono hS
   have h3 : Module.finrank K S ≤ Module.finrank K (Fin m ⊕ Fin m → K) :=
     Submodule.finrank_le S
-  have h4 : Module.finrank K (Fin m ⊕ Fin m → K) = 2 * m := finrank_spSpace
+  have h4 : Module.finrank K (Fin m ⊕ Fin m → K) = 2 * m := LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split
   omega
 
 theorem card_addSubgroup_le_of_totallyIsotropic {m : ℕ} {K : Type} [Field K] [Finite K]
@@ -115,7 +115,7 @@ theorem card_le_of_forall_isotropic_LspGL {m : ℕ} {K : Type} [Field K] [Finite
       rw [← hAeq, hact]
       exact hno A hA y
     exact (forall_form_apply_siegel_eq_zero_iff h2 spForm_isAlt spForm_nondegenerate hu hw c).mp hy
-  have key := card_le_of_no_c2 spForm_isAlt spForm_nondegenerate hu hm finrank_spSpace (P.map f)
+  have key := card_le_of_no_c2 spForm_isAlt spForm_nondegenerate hu hm LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split (P.map f)
     hP' hno'
   rw [hcard] at key
   exact key
@@ -203,7 +203,7 @@ theorem card_le_of_comm_mem_LspGL {m : ℕ} {K : Type} [Field K] [Finite K]
   have hrank : Module.finrank K (LinearMap.range (spForm m K u)) = 1 := by
     rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_self]
   have hsum := LinearMap.finrank_range_add_finrank_ker (spForm m K u)
-  rw [hrank, finrank_spSpace] at hsum
+  rw [hrank, LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at hsum
   have hfin : Module.finrank K (LinearMap.ker (spForm m K u)) = 2 * m - 1 := by
     omega
   have hcard : Nat.card (LinearMap.ker (spForm m K u)) = Nat.card K ^ (2 * m - 1) := by

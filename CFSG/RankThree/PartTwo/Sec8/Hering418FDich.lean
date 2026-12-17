@@ -35,7 +35,7 @@ theorem kF418ModelOn_of_dichotomy {P : ∀ (X : Type) [Group X], Prop}
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa
   obtain ⟨N, hinn, hbound, hdich⟩ := hD G L hL hl
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   rcases hdich b hbN hb3 with ⟨hbm, hbk⟩ | ⟨-, hbk⟩
   · refine ⟨?_, hbk⟩
     rcases hdich a haN ha3 with ⟨ham, -⟩ | ⟨-, hak⟩
@@ -52,7 +52,7 @@ variable {G : Type} [Group G] [Finite G] {L K : Subgroup G} {a b : G}
 theorem noThetaNormal_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] (hq : IsQuasisimple Q)
     (hZ : IsPGroup 3 (Subgroup.center Q)) : NoThetaNormal Q := by
   intro N hN hNs hN3
-  rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hq
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hq
       (Subgroup.Normal.isSubnormal hN) with hle | htop
   · have hNZ : IsPGroup 3 (N.subgroupOf (Subgroup.center Q)) := hZ.to_subgroup _
     have hcard : Nat.card (N.subgroupOf (Subgroup.center Q)) = 1 := by
@@ -126,7 +126,7 @@ theorem imageModTheta_eq_barCentralizer_of_isQuasisimple
     (hK : K ∈ thetaComponentsIn (L ⊓ Subgroup.centralizer {b}))
     (hq : IsQuasisimple ↥(Sec8.barCentralizer (Subgroup.zpowers b) L)) :
     Sec8.imageModTheta L K = Sec8.barCentralizer (Subgroup.zpowers b) L := by
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hKM := le_of_mem_thetaComponentsIn hK
   exact Sec19.SimsC198.G2.eq_of_isPerfect_of_isSubnormal_of_isQuasisimple hq
     (imageModTheta_le_barCentralizer_of_le hbN hb3 (hKM.trans inf_le_left)

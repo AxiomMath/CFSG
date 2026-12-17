@@ -13,13 +13,6 @@ namespace CFSG.GH74.QTGen4.U42
 open CFSG.Quasithin.A5Model CFSG.QuasithinUnique CFSG.Quasithin.H13.A5 Subgroup
 open scoped commutatorElement
 
-theorem comm_inl_inr (u : W5) (σ : Equiv.Perm (Fin 5)) :
-    ⁅(SemidirectProduct.inl u : Mc), (SemidirectProduct.inr σ : Mc)⁆ =
-      (SemidirectProduct.inl (u * pact σ u⁻¹) : Mc) := by
-  rw [commutatorElement_def]
-  ext <;> simp [SemidirectProduct.mul_left, SemidirectProduct.mul_right,
-    SemidirectProduct.inv_left, SemidirectProduct.inv_right]
-
 theorem inl_mem_Bc (u : W5) : (SemidirectProduct.inl u : Mc) ∈ Bc := by
   show (SemidirectProduct.inl u : Mc).right.sign = 1 ∧ (SemidirectProduct.inl u : Mc).right 4 = 4
   exact ⟨Equiv.Perm.sign_one, rfl⟩

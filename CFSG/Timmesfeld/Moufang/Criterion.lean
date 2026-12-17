@@ -68,7 +68,7 @@ theorem orderOf_mul_eq_three_of_conj_eq (hclass : ∃ d₀ : G, D = {g | IsConj 
   have hb'a1 : b' * a = 1 := by
     by_cases hdb' : Commute d b'
     · have hab' : Commute a b' := (ha.2 _ hb'D).2 hdb'
-      have h2 : (b' * a) ^ 2 = 1 := (commute_iff_mul_sq_eq_one hb'2 ha2).1 hab'.symm
+      have h2 : (b' * a) ^ 2 = 1 := (commute_iff_sq_eq_one hb'2 ha2).1 hab'.symm
       have hdvd := orderOf_dvd_of_pow_eq_one h2
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h1
       · exact orderOf_eq_one_iff.1 h1

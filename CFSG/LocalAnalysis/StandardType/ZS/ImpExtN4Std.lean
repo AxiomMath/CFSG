@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialCard
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -41,49 +42,10 @@ private theorem zsnc_diagSign_action {n : ℕ} (f : Module.Basis (Fin n) (ZMod p
   · intro hc; exact absurd (Finset.mem_univ c) hc
 
 omit [Module.Finite (ZMod p) U] in
-private theorem zsnc_smul_index_eq {n : ℕ} (e : Module.Basis (Fin n) (ZMod p) U)
-    {c c' : ZMod p} (hc : c ≠ 0) {j j' : Fin n} (h : c • e j = c' • e j') : j = j' := by
-  by_contra hne
-  have h1 := congrArg (fun w => e.repr w j) h
-  simp only [map_smul, Finsupp.smul_apply, e.repr_self, Finsupp.single_apply, smul_eq_mul] at h1
-  rw [ite_eq_right (Ne.symm hne)] at h1
-  simp at h1
-  exact hc h1
-
-omit [Module.Finite (ZMod p) U] in
 private theorem zsnc_smul_coeff_eq {n : ℕ} (e : Module.Basis (Fin n) (ZMod p) U)
     {j : Fin n} {c c' : ZMod p} (h : c • e j = c' • e j) : c = c' := by
   have h1 := congrArg (fun w => e.repr w j) h
-  simpa [map_smul, Finsupp.smul_apply, e.repr_self, Finsupp.single_apply, smul_eq_mul] using h1
-
-omit [Module.Finite (ZMod p) U] in
-private theorem zsnc_reflGen_closure_insert {H : Subgroup (U ≃ₗ[ZMod p] U)}
-    {g : U ≃ₗ[ZMod p] U} (hH : ReflGen p H) (hg : IsRefl p g) :
-    ReflGen p (Subgroup.closure (insert g (H : Set (U ≃ₗ[ZMod p] U)))) := by
-  let X : Subgroup (U ≃ₗ[ZMod p] U) := Subgroup.closure (insert g (H : Set (U ≃ₗ[ZMod p] U)))
-  change ReflGen p X
-  have hgX : g ∈ X := Subgroup.subset_closure (Set.mem_insert g _)
-  have hHX : H ≤ X := fun h hh => Subgroup.subset_closure (Set.mem_insert_of_mem g hh)
-  have hSH : H ≤ Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ X ∧ IsRefl p t} := by
-    rw [hH]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro t ⟨htH, htr⟩
-    exact Subgroup.subset_closure ⟨hHX htH, htr⟩
-  change X = Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ X ∧ IsRefl p t}
-  refine le_antisymm ?_ ((Subgroup.closure_le _).mpr fun _ hx => hx.1)
-  change Subgroup.closure (insert g (H : Set (U ≃ₗ[ZMod p] U))) ≤ _
-  refine (Subgroup.closure_le _).mpr ?_
-  intro x hx
-  rcases Set.mem_insert_iff.mp hx with rfl | hxH
-  · exact Subgroup.subset_closure ⟨hgX, hg⟩
-  · exact hSH hxH
-
-omit [Module.Finite (ZMod p) U] in
-private theorem zsnc_commutatorSpace_mono {H K : Subgroup (U ≃ₗ[ZMod p] U)} (h : H ≤ K) :
-    HardMathSupport.Kantor79.commutatorSpace H ≤ HardMathSupport.Kantor79.commutatorSpace K := by
-  rw [HardMathSupport.Kantor79.commutatorSpace, Submodule.span_le]
-  rintro w ⟨g, hg, v, rfl⟩
-  exact Submodule.subset_span ⟨g, h hg, v, rfl⟩
+  simpa [map_smul, smul_apply, e.repr_self, Finsupp.single_apply, smul_eq_mul] using h1
 
 private def zsnc_trivialModulo (W : Submodule (ZMod p) U) : Subgroup (U ≃ₗ[ZMod p] U) where
   carrier := {g | ∀ v : U, g v - v ∈ W}
@@ -188,7 +150,7 @@ private theorem zsnc_false_of_normalForm (hp : p ≠ 2)
   have hsi : ∀ i : Fin 3, (d (τ (σ i)) : ZMod p) • e (τ (σ i)) =
       (if (i.castSucc : Fin 4) = 2 then (-1 : ZMod p) else 1) • e (σ i) := by
     intro i
-    rw [← hRact i, haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [← hRact i, haeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   have hidx : ∀ i : Fin 3, τ (σ i) = σ i := fun i =>
     zsnc_smul_index_eq e (d (τ (σ i))).ne_zero (hsi i)
   have hdval : ∀ i : Fin 3, d (σ i) =
@@ -245,31 +207,6 @@ private theorem zsnc_false_of_mem_gmmn_diagSign (hp : p ≠ 2)
     rw [Submodule.coe_smul]
     exact hcoe.trans heqU
   exact zsnc_false_of_normalForm hp hprod haeq σ hRact
-
-omit [Module.Finite (ZMod p) U] in
-private theorem zsnc_span_castSucc {H : Subgroup (U ≃ₗ[ZMod p] U)}
-    {e : Module.Basis (Fin (Module.finrank (ZMod p) U - 1)) (ZMod p)
-      (HardMathSupport.Kantor79.commutatorSpace H)}
-    {f : Module.Basis (Fin 4) (ZMod p) U}
-    {σ : Fin 3 ≃ Fin (Module.finrank (ZMod p) U - 1)}
-    (hf : ∀ i : Fin 3, f i.castSucc = e (σ i)) :
-    Submodule.span (ZMod p) (Set.range fun i : Fin 3 => f i.castSucc) =
-      HardMathSupport.Kantor79.commutatorSpace H := by
-  have hrange : Set.range (fun i : Fin 3 => f i.castSucc) =
-      Set.range (fun j : Fin (Module.finrank (ZMod p) U - 1) => (e j : U)) := by
-    ext w; constructor
-    · rintro ⟨i, rfl⟩; exact ⟨σ i, (hf i).symm⟩
-    · rintro ⟨j, rfl⟩
-      exact ⟨σ.symm j, by
-        change f (σ.symm j).castSucc = (e j : U)
-        rw [hf (σ.symm j), Equiv.apply_symm_apply]⟩
-  have hrangeE : Set.range (fun j : Fin (Module.finrank (ZMod p) U - 1) => (e j : U)) =
-      (HardMathSupport.Kantor79.commutatorSpace H).subtype '' Set.range e := by
-    ext w; constructor
-    · rintro ⟨j, rfl⟩; exact ⟨e j, ⟨j, rfl⟩, rfl⟩
-    · rintro ⟨v, ⟨j, rfl⟩, rfl⟩; exact ⟨j, rfl⟩
-  rw [hrange, hrangeE, ← Submodule.map_span, e.span_eq, Submodule.map_top,
-    Submodule.range_subtype]
 
 theorem exists_nFourData (hp : p ≠ 2) (S : ImpExtStd G H d e j₀ j₁ ζ)
     (hn : Module.finrank (ZMod p) U = 4) (hζ : orderOf ζ = 4) :
@@ -361,7 +298,7 @@ private theorem zsnc_commutatorSpace_closure_eq {H : Subgroup (U ≃ₗ[ZMod p] 
       · exact hrP
       · exact fun w => (commutatorSpace_le_iff.mp le_rfl) u huH w
     exact hPX hg v
-  exact le_antisymm hVXle (zsnc_commutatorSpace_mono hHleX)
+  exact le_antisymm hVXle (zs4d_commutatorSpace_mono hHleX)
 
 private theorem zsnc_centralizerSpace_closure_eq (S : ImpExtStd G H d e j₀ j₁ ζ)
     {f : Module.Basis (Fin 4) (ZMod p) U} (hf : AdaptedBasis H e f)

@@ -65,7 +65,7 @@ theorem exists_good_involution (hd : Sec19Data p f K z S W) (h9 : p ^ f ≠ 9) {
   obtain ⟨Q, hQKa, hQ2, hQnc, hQ8, hQcard⟩ := exists_sylow_perfectCore hd h9 haS ha2 haX
   have hI := isUniqueInvolution_of_tight hd.tight.toTightBranch
   have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (S1916.mul_comm_of_isUniqueInvolution hI hx)
+    Subgroup.mem_centralizer_singleton_iff.mpr (Q3.Sec13.comm_uniqueInvolution hI hx)
   have haN : a₀ ∈ Subgroup.normalizer (Q : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy =>
       Subgroup.mem_centralizer_singleton_iff.mp (hQKa hy).2)
@@ -77,7 +77,7 @@ theorem exists_good_involution (hd : Sec19Data p f K z S W) (h9 : p ^ f ≠ 9) {
   obtain ⟨c, hcC, hcP⟩ := exists_conj_le_of_sylow_le S hd.hSz hPC hP2
   have hcK : conjSub c K = K := by
     refine mem_normalizer_iff_conjSub_eq.mp ?_
-    rw [normalizer_eq_centralizer_of_tight hd.tight.toTightBranch]
+    rw [S19R.TightStdDelta.normEq hd.tight.toTightBranch]
     exact hcC
   have hQS : conjSub c Q ≤ (S : Subgroup G) := (conjSub_mono le_sup_right).trans hcP
   have hcQ : Nat.card ↥(conjSub c Q) = Nat.card Q :=

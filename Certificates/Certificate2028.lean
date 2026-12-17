@@ -17,20 +17,20 @@ namespace CertificateChecks.Batch2028
 open CFSG CFSG.ComponentClassification CFSG.ComponentClassification.WittDesign
 open CFSG.Monster.B.Classical.Plane
 
-private theorem lineMasks_spec_0 : ∀ a x : Fin 21, (lineMasks[a.val]!).testBit x = decide (x ∈ projLine a) := by
+public theorem lineMasks_spec_0 : ∀ a x : Fin 21, (lineMasks[a.val]!).testBit x = decide (x ∈ projLine a) := by
   decide +kernel
 
-private theorem arcs_listed_1 : ∀ x₀ x₁ : Fin 21, x₀ < x₁ → ArcLevel2 x₀ x₁ := by
+public theorem arcs_listed_1 : ∀ x₀ x₁ : Fin 21, x₀ < x₁ → ArcLevel2 x₀ x₁ := by
   decide +kernel
 
-private theorem class_facts_2 : hyperClass0.length = 56 ∧ hyperClass1.length = 56 ∧
+public theorem class_facts_2 : hyperClass0.length = 56 ∧ hyperClass1.length = 56 ∧
     hyperClass2.length = 56 ∧ allHyper.Nodup ∧
     hyperClass0.all (fun X => hyperClass1.all fun Y => (X ∩ Y).card % 2 == 1) = true ∧
     hyperClass0.all (fun X => hyperClass2.all fun Y => (X ∩ Y).card % 2 == 1) = true ∧
     hyperClass1.all (fun X => hyperClass2.all fun Y => (X ∩ Y).card % 2 == 1) = true := by
   decide +kernel
 
-private theorem delta_facts_3 : (∀ x, ofTable21 deltaInvTab (ofTable21 deltaTab x) = x) ∧
+public theorem delta_facts_3 : (∀ x, ofTable21 deltaInvTab (ofTable21 deltaTab x) = x) ∧
     (∀ x, ofTable21 deltaTab (ofTable21 deltaInvTab x) = x) ∧
     (∀ a : Fin 21, ∃ b : Fin 21, (projLine a).image (ofTable21 deltaTab) = projLine b) ∧
     hyperClass0.all (fun X => hyperClass1.contains (X.image (ofTable21 deltaTab))) = true ∧

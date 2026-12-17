@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIMain
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIKills
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIO1Geo
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIOffNatA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +39,7 @@ theorem caseI_T1_false (hT1 : ConfigT1 L1 L2 S)
     have hEx := inf_centralizer_eq_inf_Qv F hfα' hsy
     have hV2 : ∀ a ∈ Zv α', a ^ 2 = 1 := fun a ha => (hA.isElemAbelian_Zv α').2 a ha
     obtain ⟨hNα, -, -⟩ := H3_natA F hT1 hvα hsx
-      (isPGroup_two_of_sq_gen fun u hu => Subtype.ext (by
+      (OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => Subtype.ext (by
         simpa using hV2 _ (Subgroup.mem_subgroupOf.mp hu)))
       (exists_noncomm_of_not_le F hEx hc.not_le) (by rw [hEx, hrel1, hrel2])
     exact caseI_false F hT1 (fun x hx => hNα.of_vtype_eq (hvα.trans hx.symm)) hc hI hrel1 hb3

@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestLeviInv
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestCenter
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LieType.Chevalley.ExactNormalFormE
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -33,23 +36,6 @@ private theorem e6au_cartan_perm_symm (i j : Fin Tag.E6.rank) :
     Tag.E6.cartan (e6au_rhoPerm.symm i) (e6au_rhoPerm.symm j) = Tag.E6.cartan i j :=
   cartan_perm_symm e6au_cartan_perm i j
 
-private theorem e6au_iform_perm {π : Equiv.Perm (Fin Tag.E6.rank)}
-    (hπ : ∀ i j, Tag.E6.cartan (π i) (π j) = Tag.E6.cartan i j) (x y : Fin Tag.E6.rank → ℤ) :
-    iform (permLattice π x) (permLattice π y) = iform x y := by
-  simp only [iform, permLattice, Function.comp_apply, Tag.symmetrizedCartan, Tag.symmetrizer,
-    Matrix.one_mul]
-  rw [← Equiv.sum_comp π.symm (fun i => ∑ j, x i * Tag.E6.cartan i j * y j)]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Equiv.sum_comp π (fun j => x (π.symm i) * Tag.E6.cartan i j * y (π.symm j))]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Equiv.symm_apply_apply,
-    show Tag.E6.cartan i (π j) = Tag.E6.cartan (π.symm i) j from by
-      simpa using hπ (π.symm i) j]
-
-private theorem e6au_permLattice_symm_apply {τ : Tag} (π : Equiv.Perm (Fin τ.rank))
-    (v : Fin τ.rank → ℤ) : permLattice π.symm (permLattice π v) = v := by
-  ext i; simp [permLattice]
-
 private theorem e6au_rho_lamE : permLattice e6au_rhoPerm lamE = lamE := by
   decide +kernel
 
@@ -65,7 +51,7 @@ private theorem e6au_rho_qRoots : e6au_rho '' qRoots = qRoots := by
     rw [e6au_rho_lamE] at h
     rw [h]; exact hγ.2
   · intro hβ
-    refine ⟨permLattice e6au_rhoPerm.symm β, ?_, e6au_permLattice_symm_apply _ _⟩
+    refine ⟨permLattice e6au_rhoPerm.symm β, ?_, LieType.Chevalley.permLattice_symm_permLattice _ _⟩
     refine ⟨hβ.1.permLattice e6au_cartan_perm_symm, ?_⟩
     have h := e6au_iform_perm e6au_cartan_perm_symm β lamE
     rw [e6au_rho_symm_lamE] at h
@@ -80,7 +66,7 @@ private theorem e6au_rho_zRoots : e6au_rho '' zRoots = zRoots := by
     rw [e6au_rho_lamE] at h
     rw [h]; exact hγ.2
   · intro hβ
-    refine ⟨permLattice e6au_rhoPerm.symm β, ?_, e6au_permLattice_symm_apply _ _⟩
+    refine ⟨permLattice e6au_rhoPerm.symm β, ?_, LieType.Chevalley.permLattice_symm_permLattice _ _⟩
     refine ⟨hβ.1.permLattice e6au_cartan_perm_symm, ?_⟩
     have h := e6au_iform_perm e6au_cartan_perm_symm β lamE
     rw [e6au_rho_symm_lamE] at h
@@ -101,7 +87,7 @@ private theorem e6au_rho_mu1 : e6au_rho '' {β | β ∈ mu1List} = {β | β ∈ 
     exact e6au_rho_mu1_subset γ hγ
   · intro hβ
     refine ⟨permLattice e6au_rhoPerm.symm β, e6au_rho_symm_mu2_subset β hβ,
-      e6au_permLattice_symm_apply _ _⟩
+      LieType.Chevalley.permLattice_symm_permLattice _ _⟩
 
 private theorem e6au_map_subgroupOf_conj {G : Type*} [Group G] {A H : Subgroup G} (hH : H ≤ A)
     (α : MulAut A) (g : G) (hα : ∀ a : A, ((α a : A) : G) = g * (a : G) * g⁻¹) :
@@ -169,7 +155,7 @@ private theorem e6au_mu2_isRoot :
 private theorem e6au_gamma_qE :
     qE.map e6au_gamma.toMonoidHom = qE := by
   have h := e6au_map_subgroupOf_conj (A := adjointGroup .E6 F2)
-      (H := rootSpan .E6 F2 qRoots) (E6Pilot.rootSpan_le_adjointGroup_E6 qRoots) e6au_gamma
+      (H := rootSpan .E6 F2 qRoots) (RankThree.Lattice.e6RootSpan_le_adjointGroup qRoots) e6au_gamma
       (exactQ .E6 F2 1) (fun a => e6au_gamma_apply a)
   rw [e6au_gamma_rootSpan qRoots e6au_qRoots_isRoot, e6au_rho_qRoots] at h
   simpa only [qE] using h
@@ -177,7 +163,7 @@ private theorem e6au_gamma_qE :
 private theorem e6au_gamma_z0E :
     z0E.map e6au_gamma.toMonoidHom = z0E := by
   have h := e6au_map_subgroupOf_conj (A := adjointGroup .E6 F2)
-      (H := rootSpan .E6 F2 zRoots) (E6Pilot.rootSpan_le_adjointGroup_E6 zRoots) e6au_gamma
+      (H := rootSpan .E6 F2 zRoots) (RankThree.Lattice.e6RootSpan_le_adjointGroup zRoots) e6au_gamma
       (exactQ .E6 F2 1) (fun a => e6au_gamma_apply a)
   rw [e6au_gamma_rootSpan zRoots e6au_zRoots_isRoot, e6au_rho_zRoots] at h
   simpa only [z0E] using h
@@ -186,7 +172,7 @@ private theorem e6au_gamma_uMu1 :
     uMu1.map e6au_gamma.toMonoidHom = uMu2 := by
   have h := e6au_map_subgroupOf_conj (A := adjointGroup .E6 F2)
       (H := rootSpan .E6 F2 {β | β ∈ mu1List})
-      (E6Pilot.rootSpan_le_adjointGroup_E6 _) e6au_gamma
+      (RankThree.Lattice.e6RootSpan_le_adjointGroup _) e6au_gamma
       (exactQ .E6 F2 1) (fun a => e6au_gamma_apply a)
   rw [e6au_gamma_rootSpan {β | β ∈ mu1List} e6au_mu1_isRoot, e6au_rho_mu1] at h
   simpa only [uMu1, uMu2] using h
@@ -207,27 +193,13 @@ private theorem e6au_mu2_level :
     ∀ α ∈ mu2List, 0 < iform α lamE := by
   decide +kernel
 
-private theorem e6au_uMu1_le_qE :
-    uMu1 ≤ qE := by
-  intro x hx
-  simp only [uMu1, qE, Subgroup.mem_subgroupOf] at hx ⊢
-  exact rootSpan_mono
-    (fun β hβ => (show β ∈ qRoots from ⟨e6au_mu1_isRoot β hβ, e6au_mu1_level β hβ⟩)) hx
-
-private theorem e6au_uMu2_le_qE :
-    uMu2 ≤ qE := by
-  intro x hx
-  simp only [uMu2, qE, Subgroup.mem_subgroupOf] at hx ⊢
-  exact rootSpan_mono
-    (fun β hβ => (show β ∈ qRoots from ⟨e6au_mu2_isRoot β hβ, e6au_mu2_level β hβ⟩)) hx
-
 private theorem e6au_W1_le_qE :
     e6au_W1 ≤ qE :=
-  sup_le z0E_le_qE e6au_uMu1_le_qE
+  sup_le z0E_le_qE e6iq_uMu1_le_qE
 
 private theorem e6au_W2_le_qE :
     e6au_W2 ≤ qE :=
-  sup_le z0E_le_qE e6au_uMu2_le_qE
+  sup_le z0E_le_qE e6iq_uMu2_le_qE
 
 private theorem e6au_invU1_inf_invU2 : invU1 ⊓ invU2 = ⊥ := by
   rw [Submodule.eq_bot_iff]
@@ -279,39 +251,14 @@ private theorem e6au_commutator_qE_le_z0E :
   rw [hEq] at hmap
   exact hmap.trans inf_le_left
 
-private theorem e6au_map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G}
-    {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨(MulAut.conj g)⁻¹ x, ?_, ?_⟩
-    · have h2 : g * (g⁻¹ * x * g) * g⁻¹ ∈ H := by
-        have heq : g * (g⁻¹ * x * g) * g⁻¹ = x := by
-          calc g * (g⁻¹ * x * g) * g⁻¹
-              = g * (g⁻¹ * (x * g)) * g⁻¹ := by rw [mul_assoc (g⁻¹) x g]
-            _ = (x * g) * g⁻¹ := by rw [mul_inv_cancel_left]
-            _ = x := by rw [mul_assoc, mul_inv_cancel, mul_one]
-        rwa [heq]
-      have h3 := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mpr h2
-      simpa [MulAut.conj_apply] using h3
-    · change (MulAut.conj g) ((MulAut.conj g)⁻¹ x) = x
-      exact MulEquiv.apply_symm_apply _ _
-
 private theorem e6au_y_qE
     (y : MulAut EC) (hyR : rE.map y.toMonoidHom = rE) :
     qE.map y.toMonoidHom = qE := by
   have hNR : (Subgroup.normalizer (rE : Set EC)).map y.toMonoidHom =
       Subgroup.normalizer (rE : Set EC) := by
-    rw [← GGRootNorm.normalizer_map_mulEquiv y rE, hyR]
+    rw [← normalizer_map_equiv y rE, hyR]
   rw [← pCoreOf_normalizer_rE,
-    ← GGRootNorm.pCoreOf_map_mulEquiv y (Subgroup.normalizer (rE : Set EC)), hNR]
-
-private theorem e6au_zmod_two (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
+    ← SporadicShape.l937z_rd_pCoreOf_map_mulEquiv y (Subgroup.normalizer (rE : Set EC)), hNR]
 
 private def e6au_zeroE : Fin (exactE .E6) := ⟨0, by decide +kernel⟩
 
@@ -324,27 +271,6 @@ private theorem e6au_eps_cases (ε : Fin (exactE .E6)) : ε = e6au_zeroE ∨ ε 
 private theorem e6au_exactQ_zero
 
     : exactQ .E6 F2 0 = 1 := rfl
-
-private theorem e6au_F2_two (x : F2) : x = 0 ∨ x = 1 := by
-  rcases e6au_zmod_two (GaloisField.equivZmodP (p := 2) x) with h | h
-  · left
-    apply (GaloisField.equivZmodP (p := 2)).injective
-    rw [h, map_zero]
-  · right
-    apply (GaloisField.equivZmodP (p := 2)).injective
-    rw [h, map_one]
-
-private theorem e6au_F2_units_subsingleton : Subsingleton F2ˣ :=
-  ⟨fun u v => Units.ext (by
-    have hu : (u : F2) = 1 := by
-      rcases e6au_F2_two (u : F2) with h | h
-      · exact absurd h (Units.ne_zero u)
-      · exact h
-    have hv : (v : F2) = 1 := by
-      rcases e6au_F2_two (v : F2) with h | h
-      · exact absurd h (Units.ne_zero v)
-      · exact h
-    rw [hu, hv])⟩
 
 private theorem e6au_z0_comm
     {z q : EC} (hz : z ∈ z0E) (hq : q ∈ qE) : z * q = q * z :=
@@ -442,7 +368,7 @@ private theorem e6au_map_conj_z0E
     {g : EC}
     (hg : g ∈ Subgroup.normalizer (qE : Set EC)) :
     z0E.map (MulAut.conj g).toMonoidHom = z0E :=
-  e6au_y_z0E (MulAut.conj g) (e6au_map_conj_eq_of_mem_normalizer hg)
+  e6au_y_z0E (MulAut.conj g) (map_conj_eq_of_mem_normalizer' hg)
 
 private theorem e6au_mul_mem_z0E
     {a b A B C : EC} (ha : a ∈ z0E) (hb : b ∈ z0E)
@@ -528,7 +454,7 @@ private theorem e6au_H_map_conj_le
     set a : EC := n * y u * n⁻¹ with ha_def
     have hu'W1 : u' ∈ e6au_W1 := by
       change u' ∈ z0E ⊔ uMu1
-      have h := e6au_map_conj_eq_of_mem_normalizer
+      have h := map_conj_eq_of_mem_normalizer'
         (normalizer_qE_le_normalizer_z0E_sup_uMu1 hnQ)
       rw [← h]
       exact ⟨u, hu, rfl⟩
@@ -536,7 +462,7 @@ private theorem e6au_H_map_conj_le
       have hyuW2 : y u ∈ e6au_W2 := by
         rw [← hyW1]
         exact ⟨u, hu, rfl⟩
-      have h := e6au_map_conj_eq_of_mem_normalizer
+      have h := map_conj_eq_of_mem_normalizer'
         (normalizer_qE_le_normalizer_z0E_sup_uMu2 hnQ)
       have : a ∈ e6au_W2.map (MulAut.conj n).toMonoidHom := ⟨y u, hyuW2, rfl⟩
       rw [h] at this
@@ -629,11 +555,11 @@ theorem rE_item3 :
   intro y hy2 hyR hymod
   obtain ⟨g, a, σ, ε, hform⟩ :=
     (ordinary_E_exact_automorphism_normal_form (τ := .E6) (Or.inl rfl) F2).2.2 y
-  have : Subsingleton F2ˣ := e6au_F2_units_subsingleton
+  have : Subsingleton F2ˣ := e6li_F2_units_subsingleton
   have ha : a = 1 := Subsingleton.elim a 1
   have hσ : σ = RingEquiv.refl F2 := by
     refine RingEquiv.ext fun c => ?_
-    rcases e6au_F2_two c with rfl | rfl <;> simp
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl <;> simp
   subst ha
   subst hσ
   have hentry : ∀ x : ModGL .E6 F2,
@@ -685,7 +611,7 @@ theorem rE_item3 :
         exact MulEquiv.symm_apply_apply _ _
     have hyW1 : e6au_W1.map y.toMonoidHom = e6au_W2 := by
       rw [hy, map_toMonoidHom_mul_mulAut, e6au_gamma_W1]
-      exact e6au_map_conj_eq_of_mem_normalizer
+      exact map_conj_eq_of_mem_normalizer'
         (normalizer_qE_le_normalizer_z0E_sup_uMu2 hgNQ)
     have hHinf : e6au_H y ⊓ e6au_W1 = z0E := e6au_H_inf_W1 y hyW1 hyZ0
     have hNH : Subgroup.normalizer (rE : Set EC) ≤

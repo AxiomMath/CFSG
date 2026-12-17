@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.ProductN1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -24,21 +26,18 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mem_conj_iff {A : Subgroup G} {g y : G} : y ∈ Aᵍ[g] ↔ g * y * g⁻¹ ∈ A := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
 theorem mem_centerMod_conj_iff {V Q : Subgroup G} (hVQ : V ≤ Q) {g : G}
     (hg : g ∈ normalizer (V : Set G)) {x : G} :
     x ∈ centerMod V (Qᵍ[g]) ↔ g * x * g⁻¹ ∈ centerMod V Q := by
   have hgi : g⁻¹ ∈ normalizer (V : Set G) := inv_mem hg
   have hVQg : V ≤ Qᵍ[g] := fun v hv =>
-    mem_conj_iff.2 (hVQ ((mem_normalizer_iff.1 hg v).1 hv))
+    mem_conjMap.2 (hVQ ((mem_normalizer_iff.1 hg v).1 hv))
   rw [mem_centerMod_iff hVQg, mem_centerMod_iff hVQ]
   constructor
   · rintro ⟨hxQ, hxN, hxc⟩
-    refine ⟨mem_conj_iff.1 hxQ, mul_mem (mul_mem hg hxN) hgi, fun a haQ haN => ?_⟩
+    refine ⟨mem_conjMap.1 hxQ, mul_mem (mul_mem hg hxN) hgi, fun a haQ haN => ?_⟩
     have haQ' : g⁻¹ * a * g ∈ Qᵍ[g] := by
-      rw [mem_conj_iff]
+      rw [mem_conjMap]
       simpa [mul_assoc] using haQ
     have haN' : g⁻¹ * a * g ∈ normalizer (V : Set G) := mul_mem (mul_mem hgi haN) hg
     have h1 := hxc _ haQ' haN'
@@ -47,10 +46,10 @@ theorem mem_centerMod_conj_iff {V Q : Subgroup G} (hVQ : V ≤ Q) {g : G}
     rw [e]
     exact (mem_normalizer_iff.1 hg _).1 h1
   · rintro ⟨hxQ, hxN, hxc⟩
-    refine ⟨mem_conj_iff.2 hxQ, ?_, fun a haQ haN => ?_⟩
+    refine ⟨mem_conjMap.2 hxQ, ?_, fun a haQ haN => ?_⟩
     · have := mul_mem (mul_mem hgi hxN) hg
       simpa [mul_assoc] using this
-    · have haQ' : g * a * g⁻¹ ∈ Q := mem_conj_iff.1 haQ
+    · have haQ' : g * a * g⁻¹ ∈ Q := mem_conjMap.1 haQ
       have haN' : g * a * g⁻¹ ∈ normalizer (V : Set G) := mul_mem (mul_mem hg haN) hgi
       have h1 := hxc _ haQ' haN'
       have e : g * x * g⁻¹ * (g * a * g⁻¹) * (g * x * g⁻¹)⁻¹ * (g * a * g⁻¹)⁻¹ =
@@ -97,8 +96,8 @@ theorem mem_normalizer_sup_conj {P Λ : Subgroup G} {r : G} (hrr : r * r = 1)
     have hle : P ⊔ Pᵍ[r] ≤ (P ⊔ Pᵍ[r]).comap (MulAut.conj r).toMonoidHom := by
       refine sup_le (fun x hx => ?_) (fun y hy => ?_)
       · show r * x * r⁻¹ ∈ P ⊔ Pᵍ[r]
-        exact mem_sup_right (mem_conj_iff.2 (by rwa [hww]))
-      · exact mem_sup_left (mem_conj_iff.1 hy)
+        exact Subgroup.mem_sup_right (mem_conjMap.2 (by rwa [hww]))
+      · exact Subgroup.mem_sup_left (mem_conjMap.1 hy)
     exact fun x hx => hle hx
   rw [mem_normalizer_iff]
   intro x
@@ -116,16 +115,16 @@ theorem le_of_mem_conj_of_commutator_mem
     {c : G} (hcr : r * c * r⁻¹ ∈ Y) (hcY : ∀ p ∈ P₁, p * c * p⁻¹ * c⁻¹ ∈ Y) : c ∈ U := by
   have hUP : U ≤ P₁ := hUY.trans (hYD.trans hDP)
   have hUQ : U ≤ P₁ᵍ[r] := fun u hu =>
-    mem_conj_iff.2 (hUP ((mem_normalizer_iff.1 hrU u).1 hu))
+    mem_conjMap.2 (hUP ((mem_normalizer_iff.1 hrU u).1 hu))
   have hDQ : D ≤ P₁ᵍ[r] := fun d hd =>
-    mem_conj_iff.2 (hDP ((mem_normalizer_iff.1 hrD d).1 hd))
+    mem_conjMap.2 (hDP ((mem_normalizer_iff.1 hrD d).1 hd))
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hstable : ∀ p ∈ P₁, ∀ w : G, t * w * t⁻¹ ∈ centerMod U (P₁ᵍ[r]) →
       t * (p * w * p⁻¹) * t⁻¹ ∈ centerMod U (P₁ᵍ[r]) := by
     intro p hp w hw
     set p' := t * p * t⁻¹ with hp'
     have hp'Λ : p' ∈ Λᵍ[t] := by
-      rw [mem_conj_iff]
+      rw [mem_conjMap]
       have e : t * p' * t⁻¹ = p := by
         rw [hp', hti]
         calc t * (t * p * t) * t = (t * t) * p * (t * t) := by group
@@ -134,7 +133,7 @@ theorem le_of_mem_conj_of_commutator_mem
       exact hPΛ hp
     have hp'iΛ : p'⁻¹ ∈ Λᵍ[t] := inv_mem hp'Λ
     have hQΛ : ∀ y ∈ P₁ᵍ[r], y ∈ Λ := fun y hy => by
-      have := hPΛ (mem_conj_iff.1 hy)
+      have := hPΛ (mem_conjMap.1 hy)
       exact (mem_normalizer_iff.1 hrΛ y).2 this
     have hconj : ∀ q ∈ Λᵍ[t], ∀ y ∈ P₁ᵍ[r], q * y * q⁻¹ ∈ P₁ᵍ[r] := by
       intro q hq y hy
@@ -266,7 +265,7 @@ theorem exists_mul_of_mem_yamadaD₇ (hW : CFSG.Walter.WalterOrderForm) (h : Set
     have hv : d.wb * u * d.wb⁻¹ ∈
         yamadaW₃ d t ⊓ (yamadaW₃ d t).map (MulAut.conj d.wa).toMonoidHom := by
       refine Subgroup.mem_inf.2 ⟨hY₂W₃ hvY, ?_⟩
-      rw [mem_map_conj_iff, hwai]
+      rw [mem_map_conj_iff', hwai]
       have := hY₂W₃ hxY
       rwa [hwai] at this
     rw [Setup.Q52.yamadaW₃_inf_map_wa hW h d hK hQ] at hv
@@ -281,7 +280,7 @@ theorem exists_mul_of_mem_yamadaD₇ (hW : CFSG.Walter.WalterOrderForm) (h : Set
       Subgroup.card_map_of_injective (MulAut.conj d.wb).injective, hD.card_eq]
   have hA₄F : A₄ ≤ normalizer (yamadaF₅ d t : Set G) := fun x hx =>
     P_le_normalizer_F₅ hW h d hK hQ (hDP (hA₄D hx))
-  have hcard := Common.card_sup_mul_card_inf_eq (A := yamadaF₅ d t) (B := A₄) hA₄F
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := yamadaF₅ d t) (B := A₄) hA₄F
   rw [inf_comm, hbot, Subgroup.card_bot, mul_one, hA₄c,
     (h.card_yamada_five_six hW d hK hQ).2.2.2.1] at hcard
   have hsup : A₄ ⊔ yamadaF₅ d t = yamadaD₇ d t := by
@@ -309,7 +308,7 @@ theorem t_normalizes (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
       t ∈ normalizer (yamadaF₅ d t : Set G) := by
   have hD := hQ.doubling
   obtain ⟨⟨hsup, htP, -⟩, -, ⟨-, htD₇, -⟩⟩ := h.yamada_5_51 hW d hK hQ
-  have htR₈ : t ∈ yamadaR₈ d t := hsup ▸ mem_sup_right (Subgroup.mem_zpowers t)
+  have htR₈ : t ∈ yamadaR₈ d t := hsup ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   obtain ⟨⟨hFR₅, -, -, -⟩, hFchar, -, -, -⟩ := h.yamada_5_46_4 hW d hK hQ
   have hNF := normalizer_le_normalizer_of_characteristic_subgroupOf hFR₅ hFchar
   exact ⟨htP, htD₇, (h.t_mem_normalizer_yamadaU₁ d hK hD).1,
@@ -365,8 +364,8 @@ theorem exists_mem_yamadaD₇_inf_not_mem_yamadaF₅ (hW : CFSG.Walter.WalterOrd
     obtain ⟨m', hm', e', he', hxe⟩ := hPM _ hx'
     have hmem : t⁻¹ * (m * e) * t⁻¹⁻¹ ∈ (yamadaP d t ⊓ Λ₁)ᵍ[t] := by
       rw [hL.label, hxe]
-      exact mul_mem (mem_sup_left (hM₆Z hm')) (mem_sup_right he')
-    have := (Subgroup.mem_inf.1 (mem_conj_iff.1 hmem)).2
+      exact mul_mem (Subgroup.mem_sup_left (hM₆Z hm')) (Subgroup.mem_sup_right he')
+    have := (Subgroup.mem_inf.1 (mem_conjMap.1 hmem)).2
     rwa [show t * (t⁻¹ * (m * e) * t⁻¹⁻¹) * t⁻¹ = m * e by group] at this
   obtain ⟨φ, -, hφk⟩ := hL.fac₁.quot
   have : Fintype K := Fintype.ofFinite K
@@ -414,7 +413,7 @@ theorem commutator_mem_yamadaY₂_of_labelled (hW : CFSG.Walter.WalterOrderForm)
   have hU₁Y₂ : yamadaU₁ d t ≤ yamadaY₂ d t := le_sup_left
   set p' := t⁻¹ * p * t with hp'
   have hp'mem : p' ∈ (yamadaP d t ⊓ Λ₁)ᵍ[t] := by
-    rw [mem_conj_iff]
+    rw [mem_conjMap]
     rwa [show t * p' * t⁻¹ = p by rw [hp']; group]
   rw [hL.label] at hp'mem
   have hCN : centerMod (yamadaY₂ d t) (yamadaP d t ⊓ Λ₂) ≤ normalizer (yamadaD₇ d t : Set G) := by

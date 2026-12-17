@@ -31,13 +31,13 @@ theorem mem_sup_of_hat (h : PUHyp M T L) (hX : IsHatA6U M T L) {F : Subgroup G}
   have hHM := S38H.HatMod.of_tripleA6Six IntMod.sq_eq_one h6
   obtain ⟨zH, hcen, h3, hfp⟩ := hHM.exists_z
   obtain ⟨hFH, -, -, -, -, -, -⟩ := S38H.offender_facts hU h h6 hF
-  set y' := convI hU ⟨y, S38H.le_normalizer_Uq_T h hyT⟩ with hy'
+  set y' := convI hU ⟨y, S36.T_le_normalizer_Uq h hyT⟩ with hy'
   have hyN : y' ∈ Subgroup.normalizer
       (autI hU L : Set (MulAut (IntMod (Uq M T L) hU))) :=
     S38H.autI_le_normalizer hU h.le_normalizer h.le (convI_mem_autI hU hyT _)
   obtain ⟨e, heE, heQ⟩ := Set.not_subset.1 hEQ
   have heT : e ∈ T := hF.1 (hEF heE)
-  have heN := S38H.le_normalizer_Uq_T h heT
+  have heN := S36.T_le_normalizer_Uq h heT
   set e' := convI hU ⟨e, heN⟩ with he'
   have he'H : e' ∈ autI hU L := hFH (convI_mem_autI hU (hEF heE) heN)
   have he'z : e' * zH = zH * e' := S38H.HatMod.comm_z_of_mem hcen he'H

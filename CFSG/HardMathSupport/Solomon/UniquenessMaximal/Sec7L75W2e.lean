@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75X3a
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75W2d
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L76D
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,32 +15,13 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem exists_of_mem_sup_of_le_normalizer {J O : Subgroup G}
-    (hJ : J ≤ Subgroup.normalizer (O : Set G)) {g : G} (hg : g ∈ J ⊔ O) :
-    ∃ j ∈ J, j⁻¹ * g ∈ O := by
-  have hg' : g ∈ ((J ⊔ O : Subgroup G) : Set G) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right J O hJ] at hg'
-  obtain ⟨j, hj, o, ho, rfl⟩ := hg'
-  exact ⟨j, hj, by simpa using ho⟩
-
-private theorem inf_glaPPrimeCoreOf_le {M K : Subgroup G} (hMK : M ≤ K) :
-    M ⊓ GLAPPrimeCoreOf 3 K ≤ GLAPPrimeCoreOf 3 M := by
-  refine Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three inf_le_left ?_ ?_
-  · intro g hg
-    exact Sec7.inf_normalizer_le_normalizer_inf M (GLAPPrimeCoreOf 3 K)
-      ⟨Subgroup.le_normalizer hg, le_normalizer_glaPPrimeCoreOf 3 K (hMK hg)⟩
-  · intro h
-    exact not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
-      (h.trans (Subgroup.card_dvd_of_le inf_le_right))
-
 private theorem le_sup_glaPPrimeCoreOf_of_le {J M K : Subgroup G} (hJM : J ≤ M) (hMK : M ≤ K)
     (h : K ≤ J ⊔ GLAPPrimeCoreOf 3 K) : M ≤ J ⊔ GLAPPrimeCoreOf 3 M := by
   intro m hm
-  obtain ⟨j, hj, hjo⟩ := exists_of_mem_sup_of_le_normalizer
+  obtain ⟨j, hj, hjo⟩ := exists_inv_mul_mem_of_mem_sup
     ((hJM.trans hMK).trans (le_normalizer_glaPPrimeCoreOf 3 K)) (h (hMK hm))
   have h1 : j⁻¹ * m ∈ GLAPPrimeCoreOf 3 M :=
-    inf_glaPPrimeCoreOf_le hMK ⟨M.mul_mem (M.inv_mem (hJM hj)) hm, hjo⟩
+    LocalAnalysis.GLTheoremA.S10.beta_inf_core_le hMK ⟨M.mul_mem (M.inv_mem (hJM hj)) hm, hjo⟩
   simpa using Subgroup.mul_mem_sup hj h1
 
 namespace Ctx75
@@ -62,7 +45,7 @@ theorem exists_J1 (c : Ctx75 B N K x) : ∃ J₁ : Subgroup G, J₁ ≤ N ∧ J�
   have hKO : K ≤ Subgroup.normalizer (O : Set G) := le_normalizer_glaPPrimeCoreOf 3 K
   have hYK : Y ≤ K := inf_le_left
   have hBY : B ≤ Subgroup.normalizer (Y : Set G) := fun b hb =>
-    Sec7.inf_normalizer_le_normalizer_inf K N ⟨hBK hb, Subgroup.le_normalizer (c.hBN hb)⟩
+    normalizer_inf_le_inf K N ⟨hBK hb, Subgroup.le_normalizer (c.hBN hb)⟩
   have hOY : GLAPPrimeCoreOf 3 Y = Y ⊓ O := Sec7.glaPPrimeCoreOf_inf_eq c.cov
   have hAB : ∀ a ∈ A, a ∈ B ∧ ∀ k ∈ K, a * k * a⁻¹ * k⁻¹ ∈ O := fun a ha =>
     comm_of_mem_centralizerQuot' hBK ha
@@ -75,7 +58,7 @@ theorem exists_J1 (c : Ctx75 B N K x) : ∃ J₁ : Subgroup G, J₁ ≤ N ∧ J�
     have hcov' : K ≤ Y ⊔ O := by
       have := c.cov
       rwa [Covers3, inf_comm] at this
-    exact exists_of_mem_sup_of_le_normalizer (inf_le_left.trans hKO) (hcov' hk)
+    exact exists_inv_mul_mem_of_mem_sup (inf_le_left.trans hKO) (hcov' hk)
   have hP1 : ∀ k ∈ K, ∃ z ∈ ZY, z⁻¹ * k ∈ O := by
     intro k hk
     obtain ⟨y, hy, hyo⟩ := hcovY k hk
@@ -83,7 +66,7 @@ theorem exists_J1 (c : Ctx75 B N K x) : ∃ J₁ : Subgroup G, J₁ ≤ N ∧ J�
     have hX : ∀ b ∈ A, ∀ w ∈ GLAPPrimeCoreOf 3 Y, b * w * b⁻¹ ∈ GLAPPrimeCoreOf 3 Y :=
       fun b hb w hw =>
         (Subgroup.mem_normalizer_iff.1
-          (le_normalizer_glaPPrimeCoreOf_of_le' (p := 3) hBY (hAB b hb).1) w).1 hw
+          (le_normalizer_glaPPrimeCoreOf_of_le_normalizer (p := 3) hBY (hAB b hb).1) w).1 hw
     have hg : ∀ b ∈ A, y⁻¹ * (b * y * b⁻¹) ∈ GLAPPrimeCoreOf 3 Y := by
       intro b hb
       rw [hOY]
@@ -135,7 +118,7 @@ theorem exists_J1 (c : Ctx75 B N K x) : ∃ J₁ : Subgroup G, J₁ ≤ N ∧ J�
     have hle : barX 3 K K ≤ barX 3 K J₁ := by rw [barX_self, heq]
     obtain ⟨j, hj, hjo⟩ := exists_of_barX_le hle hk hk
     simpa using Subgroup.mul_mem_sup hj hjo
-  have hK0K : K0 ≤ K := (glaPLayer_le 3 Y).trans hYK
+  have hK0K : K0 ≤ K := (Proving.lbUp_layer_le_self 3 Y).trans hYK
   have hP4 : K0 ≤ J₁ ⊔ GLAPPrimeCoreOf 3 K0 := le_sup_glaPPrimeCoreOf_of_le hJK0 hK0K hP3
   refine ⟨J₁, hJN, hJK0, hJC, hP4, fun a ha ha1 => ?_⟩
   set JG := kZeroOf B K with hJG
@@ -149,7 +132,7 @@ theorem exists_J1 (c : Ctx75 B N K x) : ∃ J₁ : Subgroup G, J₁ ≤ N ∧ J�
     have := hix.le_kZero_sup
     rwa [hIx] at this
   have hZKK : ZK ≤ K := inf_le_left
-  have hJGZK : JG ≤ ZK := glaPLayer_le 3 ZK
+  have hJGZK : JG ≤ ZK := Proving.lbUp_layer_le_self 3 ZK
   have hJGK : JG ≤ K := hJGZK.trans hZKK
   have hZKcov : ZK ≤ JG ⊔ GLAPPrimeCoreOf 3 ZK := le_sup_glaPPrimeCoreOf_of_le hJGZK hZKK hKJG
   have hJJG : J₁ ≤ JG := by
@@ -164,14 +147,14 @@ theorem exists_J1 (c : Ctx75 B N K x) : ∃ J₁ : Subgroup G, J₁ ≤ N ∧ J�
     · rw [card_eq_of_isLThreeFour hIa.lThreeFour]
       norm_num
     · intro g hg
-      exact Sec7.inf_normalizer_le_normalizer_inf JG O
+      exact normalizer_inf_le_inf JG O
         ⟨Subgroup.le_normalizer hg, hKO (hJGK hg)⟩
     · intro h
       exact not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
         (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   have hJGle : JG ≤ J₁ ⊔ GLAPPrimeCoreOf 3 (bClosureIa K a) := by
     intro g hg
-    obtain ⟨j, hj, hjo⟩ := exists_of_mem_sup_of_le_normalizer
+    obtain ⟨j, hj, hjo⟩ := exists_inv_mul_mem_of_mem_sup
       ((hJK0.trans hK0K).trans hKO) (hP3 (hJGK hg))
     have h1 : j⁻¹ * g ∈ GLAPPrimeCoreOf 3 (bClosureIa K a) :=
       hV ⟨JG.mul_mem (JG.inv_mem (hJJG hj)) hg, hjo⟩

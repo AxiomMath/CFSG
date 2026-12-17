@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.SylowInfCenter
 public import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import all CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 

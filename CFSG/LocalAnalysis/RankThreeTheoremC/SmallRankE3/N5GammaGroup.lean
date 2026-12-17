@@ -60,10 +60,10 @@ theorem n5_two_le_pRank_of_inner {A : Type} [Group A] [Finite A] {K B : Subgroup
   have hcard : Nat.card ψ.range = p ^ 2 := by
     rw [← hBc]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have hBcomm := (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.mp hB).1
-  have hBexp := (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.mp hB).2
+  have hBcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hB).1
+  have hBexp := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hB).2
   have hE : CFSG.Open.IsElemAbelian p ψ.range := by
-    refine CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.mpr ⟨?_, ?_⟩
+    refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨?_, ?_⟩
     · intro a ha b hb
       obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp ha
       obtain ⟨y, rfl⟩ := MonoidHom.mem_range.mp hb

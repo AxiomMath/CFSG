@@ -13,11 +13,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Quasithin.SmithCurtis
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem nonempty_mulEquiv_sl_of_model {X : Type} [Group X] {n : ℕ}
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL n 2 1) :
-    Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :=
-  CFSG.Open.StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl h
-
 
 @[expose] noncomputable def repL {G : Type} [Group G] (L : Subgroup (GLV V)) (e : ↥L ≃* G) :
     Representation (ZMod 2) G V :=
@@ -34,7 +29,7 @@ theorem isSimpleRep_repL {G : Type} [Group G] {L : Subgroup (GLV V)} (e : ↥L �
     (hL : IsIrr L ⊤) : IsSimpleRep (repL L e) := by
   obtain ⟨-, hlt, hirr⟩ := hL
   refine ⟨?_, fun U hU => ?_⟩
-  · obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hlt
+  · obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 0, fun h => hv (h ▸ Submodule.zero_mem _)⟩⟩
   · have hinv : Invariant L U := fun l hl u hu => by
       have := hU (e ⟨l, hl⟩) u hu
@@ -84,21 +79,6 @@ section End
 
 open CFSG.Quasithin.Background.Harris.OrdinaryProofs
 
-theorem endIsField_of_natCard' [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L ⊤) {n : ℕ}
-    (hcard : Nat.card (endCommutant L) = 2 ^ n) : EndIsField L n := by
-  classical
-  have := endCommutant_nontrivial hL
-  have := endCommutant_noZeroDivisors hL
-  have : IsDomain (endCommutant L) := NoZeroDivisors.to_isDomain _
-  have : Finite (Module.End (ZMod 2) V) :=
-    Finite.of_injective (fun f : Module.End (ZMod 2) V => (f : V → V)) LinearMap.coe_injective
-  have : Finite (endCommutant L) := Subtype.finite
-  let alg : Algebra (ZMod 2) (endCommutant L) := inferInstance
-  let _ : Field (endCommutant L) := (Finite.isDomain_to_isField (endCommutant L)).toField
-  let _ : Algebra (ZMod 2) (endCommutant L) := alg
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨GaloisField.algEquivGaloisField 2 n hcard⟩
-
 variable {G W : Type} [Group G] [AddCommGroup W] [Module (ZMod 2) W]
 
 theorem endIsField_one_of_actsAs [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L ⊤)
@@ -112,7 +92,7 @@ theorem endIsField_one_of_actsAs [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L
       intro g w
       obtain ⟨l, rfl⟩ := θ.surjective g
       obtain ⟨v, rfl⟩ := β.surjective w
-      simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+      simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
         LinearEquiv.symm_apply_apply]
       rw [← h, LinearEquiv.symm_apply_apply, ← h, endCommutant_apply_comm hf l.2 v]
     rcases commutes_scalar τ hτ U y hy hyU hfix _ hf' with h0 | h1
@@ -136,7 +116,7 @@ theorem endIsField_one_of_actsAs [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L
       · exact ⟨1, Subtype.ext (by simpa using h1.symm)⟩
     rw [h2, Nat.card_zmod]
     norm_num
-  exact endIsField_of_natCard' hL hcard
+  exact G2.endIsField_of_natCard hL hcard
 
 end End
 

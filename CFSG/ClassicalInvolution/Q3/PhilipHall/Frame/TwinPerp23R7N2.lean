@@ -22,7 +22,7 @@ import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonBasic
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Cen3L
 public import Certificates.Certificate393003
-import CFSG.ClassicalInvolution.AschTight.Sec7L714D
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +52,7 @@ theorem p23E7N2_proved : P23E7N2 n := by
   have hK : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hzg : IsUniqueInvolution (conjSub g (tightCore R)) (u * e) := by
-    have := TwinPerpV3.A6jB.isUniqueInvolution_conjSub hz g
+    have := IsUniqueInvolution.conj hz g
     rwa [hd.hgt] at this
   have hZ2 : IsPGroup 2 Z := hZd.isPGroup
   have he2 : e * e = 1 := hd.he2
@@ -82,7 +82,7 @@ theorem p23E7N2_proved : P23E7N2 n := by
   obtain ⟨a, hadef⟩ : ∃ a, a = x * (u * e) * x⁻¹ := ⟨_, rfl⟩
   have hzJ : IsUniqueInvolution J a := by
     rw [hJdef, hadef]
-    exact TwinPerpV3.A6jB.isUniqueInvolution_conjSub hzg x
+    exact IsUniqueInvolution.conj hzg x
   have ha2 : a * a = 1 := hzJ.sq
   have hat : a * t = t * a := by
     have hueC : u * e ∈ C := (hmemC _).mpr (hWab _ (W.mul_mem hd.huW heW) t hd.hzW)
@@ -131,7 +131,7 @@ theorem p23E7N2_proved : P23E7N2 n := by
     have hJo : conjSub o⁻¹ J ∈ Om R := hΩ.conjInvariant o⁻¹ J hJ
     have hQJo : IsSylow2In (conjSub o⁻¹ T) (conjSub o⁻¹ J) := hT.conj o⁻¹
     have hzo : IsUniqueInvolution (conjSub o⁻¹ J) (o⁻¹ * a * o⁻¹⁻¹) :=
-      TwinPerpV3.A6jB.isUniqueInvolution_conjSub hzJ o⁻¹
+      IsUniqueInvolution.conj hzJ o⁻¹
     have hwW : o⁻¹ * a * o⁻¹⁻¹ ∈ W := F7G.inv_mem_W hΩ hW hQD hJo hQJo hzo
     have haE : a ∈ rLayer (Om R) e := hTE (Q3CP.mem_of_isSylow2In_of_isUniqueInvolution hzJ hT)
     have hd2 : a⁻¹ * (o⁻¹ * a * o⁻¹⁻¹) ∈ oddCoreOf (rLayer (Om R) e) := by
@@ -144,7 +144,7 @@ theorem p23E7N2_proved : P23E7N2 n := by
     have hw2 : (o⁻¹ * a * o⁻¹⁻¹) * (o⁻¹ * a * o⁻¹⁻¹) = 1 := by
       calc (o⁻¹ * a * o⁻¹⁻¹) * (o⁻¹ * a * o⁻¹⁻¹) = o⁻¹ * (a * a) * o⁻¹⁻¹ := by group
         _ = 1 := by rw [ha2]; group
-    obtain ⟨v, hv, hav⟩ := exists_conj_zpowers_of_mul_mem_odd (odd_natCard_oddCoreOf _) ha2 hw2 hd2
+    obtain ⟨v, hv, hav⟩ := exists_conj_zpowers_of_mul_mem_odd (Asc77.oddCoreOf_odd_natCard _) ha2 hw2 hd2
     have hawC : a * (o⁻¹ * a * o⁻¹⁻¹) ∈
         Subgroup.centralizer ({t} : Set Y) ⊓ Subgroup.centralizer ({e} : Set Y) := by
       refine ⟨Subgroup.mul_mem _ (Subgroup.mem_centralizer_singleton_iff.mpr hat)
@@ -238,14 +238,14 @@ theorem p23E7N2_proved : P23E7N2 n := by
   obtain ⟨P, hP, hVP⟩ := Asc77.IsSylow2In.exists_ge hV2
     (le_sup_right : Subgroup.closure ({e, t, e * t} : Set Y) ≤ J ⊔ Subgroup.closure ({e, t, e * t} : Set Y))
   have hTJ : IsSylow2In (P ⊓ J) J :=
-    Asc77.isSylow2In_inf_of_le_normalizer hP le_sup_left (sup_le Subgroup.le_normalizer hVN)
+    Sec7.isSylow2In_inf_of_normal hP le_sup_left (sup_le Subgroup.le_normalizer hVN)
   have htP : t ∈ P := hVP (Subgroup.subset_closure (by simp))
   have hetP : e * t ∈ P := hVP (Subgroup.subset_closure (by simp))
   have hc1 : ∀ r ∈ P ⊓ J, r * (e * t) = (e * t) * r := by
     intro r hr
     have hcT : (e * t) * r * (e * t)⁻¹ * r⁻¹ ∈ P :=
       P.mul_mem (P.mul_mem (P.mul_mem hetP hr.1) (P.inv_mem hetP)) (P.inv_mem hr.1)
-    have h1 := Sec13.L94T.eq_one_of_isPGroup_of_odd hP.2.1 (odd_natCard_oddCoreOf J) hcT (hJet r hr.2)
+    have h1 := eq_one_of_two_odd hP.2.1 (Asc77.oddCoreOf_odd_natCard J) hcT (hJet r hr.2)
     have := congrArg (· * (r * (e * t))) h1
     simp only [one_mul] at this
     rw [← this]

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecABasicV
 public import CFSG.Quasithin.Background.C4Defs
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -13,18 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecA
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open CFSG.Assembly.LowTwoRank (StatedSL StatedSp specialLinearGroupEquivStatedSL)
-
-theorem card_SL3_oSL3 {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) = 2 ^ (3 * m) * oSL3 m := by
-  rw [CFSG.BrauerLinearThree.card_SL_three, mul_assoc, hK, oSL3]
-  ring_nf
-
-theorem card_Sp4_oSp4 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    Nat.card ↥(StatedSp 2 K) = 2 ^ (4 * n) * oSp4 n := by
-  rw [LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp]
-  have hI : Finset.Icc 1 2 = {1, 2} := by decide
-  rw [hI, Finset.prod_pair (by norm_num), hK, oSp4]
-  ring_nf
 
 theorem card_G2_oG2 (hG2 : FactG2DerivedOrder) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) :
@@ -47,10 +37,10 @@ theorem card_quot_cases (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2) (h : Hyp
   rcases kind_cases h1102 h with hk | hk | hk
   · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hk
     exact Or.inl ⟨⟨K, inferInstance, inferInstance, hK, ⟨e⟩⟩,
-      (Nat.card_congr e.toEquiv).trans (card_SL3_oSL3 hK)⟩
+      (Nat.card_congr e.toEquiv).trans (card_SL_three' hK)⟩
   · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hk
     exact Or.inr (Or.inl ⟨⟨K, inferInstance, inferInstance, hK, ⟨e⟩⟩,
-      (Nat.card_congr e.toEquiv).trans (card_Sp4_oSp4 hK)⟩)
+      (Nat.card_congr e.toEquiv).trans (card_Sp_four hK)⟩)
   · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hk
     exact Or.inr (Or.inr ⟨⟨K, inferInstance, inferInstance, hK, ⟨e⟩⟩,
       (Nat.card_congr e.toEquiv).trans (card_G2_oG2 hG2 h.one_lt hK)⟩)
@@ -65,15 +55,6 @@ theorem card_quot_ne (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2) (h : Hyp11 
     {N : ℕ} (hN : ¬ 2 ^ 6 ∣ N) : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ≠ N := by
   intro hc
   exact hN (hc ▸ two_pow_six_dvd_card_quot hG2 h1102 h)
-
-omit [Finite G] in
-theorem card_quot_of_modO2Surj {H : Type} [Group H] {α : ↥L →* H} (hα : IsModO2Surj L α) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card H :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hα.2.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective α hα.1)).toEquiv
-
-theorem card_of_isPSU_three {X : Type} [Group X] (hX : IsPSU 3 3 1 X) : Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three hX
 
 theorem not_isG2Block (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) :
     ¬ IsG2Block L := fun hB =>
@@ -90,7 +71,7 @@ theorem not_isHatA6Block (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2)
     (h : Hyp11 G T L I n) : ¬ IsHatA6Block L := by
   rintro ⟨-, hH, -⟩
   refine card_quot_ne hG2 h1102 h (N := 1080) (by norm_num) ?_
-  rw [card_of_isHat hH, nat_card_alternatingGroup, Nat.card_fin]
+  rw [Ch1Four.card_of_isHat' hH, nat_card_alternatingGroup, Nat.card_fin]
   decide
 
 theorem not_modO2Surj_SL3_two (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2)
@@ -98,7 +79,7 @@ theorem not_modO2Surj_SL3_two (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2)
   refine card_quot_ne hG2 h1102 h (N := 168) (by norm_num) ?_
   rw [card_quot_of_modO2Surj hα,
     ← Nat.card_congr (specialLinearGroupEquivStatedSL 3 (ZMod 2)).toEquiv,
-    card_SL3_oSL3 (m := 1) (by rw [Nat.card_zmod]; norm_num)]
+    card_SL_three' (n := 1) (by rw [Nat.card_zmod]; norm_num)]
   decide
 
 theorem kindSL3_of_modO2Surj (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2)
@@ -114,7 +95,7 @@ theorem kindSL3_of_modO2Surj (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2)
     · exact hm
   have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 2 ^ (3 * m) * oSL3 m := by
     rw [card_quot_of_modO2Surj hα, ← Nat.card_congr (specialLinearGroupEquivStatedSL 3 F).toEquiv,
-      card_SL3_oSL3 hF']
+      card_SL_three' hF']
   rcases card_quot_cases hG2 h1102 h with ⟨hk, hc'⟩ | ⟨-, hc'⟩ | ⟨-, hc'⟩ <;> rw [hc] at hc'
   · have h1 := eq_of_two_pow_mul_odd (odd_oSL3 hm) (odd_oSL3 (by omega)) hc'
     exact ⟨hk, by omega⟩

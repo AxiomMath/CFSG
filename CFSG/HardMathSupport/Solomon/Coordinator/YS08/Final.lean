@@ -45,7 +45,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporJ3
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporLy
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporSuz
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Defs
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop42CaseThreeProof
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6Interface
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiag
@@ -59,7 +58,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
@@ -132,13 +130,13 @@ public import CFSG.Sporadic.Recognition.LyonsAS44Quat
 public import CFSG.Sporadic.Recognition.LyonsLocalEdge
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
-public import Certificates.Certificate13622Base
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
 public import Certificates.Certificate8160
 public import Certificates.Data.Fi22PairSize
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -156,7 +154,7 @@ theorem lThreeFourComponentFacts_of_residuals
     (hF2 : LieComp.ExcRationalLieTypesF4Two) :
     CFSG.Yardstones.M67c2c3e09a6b.LThreeFourComponentFacts := by
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hInner : ∀ s : TauCeti.SporadicName, SporL3DownInner s := by

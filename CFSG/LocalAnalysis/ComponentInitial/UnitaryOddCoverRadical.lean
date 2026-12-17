@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourCore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalGroups.UnitaryFlag.OrderSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -15,31 +23,6 @@ open scoped commutatorElement
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left' (a b c : G) : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right' (a b c : G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_of_mem_center {z : G} (hz : z ∈ Subgroup.center G) (g : G) :
-    z * g * z⁻¹ = g := by
-  rw [← Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
-
-theorem conj_central {z : G} (hz : z ∈ Subgroup.center G) (g : G) : g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
-
-theorem commutatorElement_central_mul {a b c d : G} (hc : c ∈ Subgroup.center G)
-    (hd : d ∈ Subgroup.center G) : ⁅c * a, d * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc c * a * (d * b) * (c * a)⁻¹ * (d * b)⁻¹
-      = c * (a * (d * b) * a⁻¹) * c⁻¹ * (b⁻¹ * d⁻¹) := by group
-    _ = a * (d * b) * a⁻¹ * (b⁻¹ * d⁻¹) := by rw [conj_eq_of_mem_center hc]
-    _ = a * (d * (b * a⁻¹ * b⁻¹) * d⁻¹) := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [conj_eq_of_mem_center hd]; group
 
 end Group
 
@@ -218,7 +201,7 @@ theorem commutatorElement_eq_of_map_eq_left (hC : θ.ker ≤ Subgroup.center E) 
   have e : t' = (t⁻¹ * t') * t := by
     rw [← Subgroup.mem_center_iff.mp hc t]
     group
-  rw [e, ← one_mul m, commutatorElement_central_mul hc (Subgroup.one_mem _), one_mul]
+  rw [e, ← one_mul m, ggCommutatorElement_center_mul hc (Subgroup.one_mem _), one_mul]
 
 theorem mul_comm_of_commutatorElement_eq_one {a b : E} (hab : ⁅a, b⁆ = 1) : a * b = b * a :=
   commutatorElement_eq_one_iff_mul_comm.mp hab
@@ -270,7 +253,7 @@ theorem radV_le_commutator : radV h r ≤ ⁅radN h r, radN h r⁆ := by
         refine ⟨hB', ?_⟩
         have := inv_mem h1
         rwa [nElt_inv, nElt_ext _ hB' neg_zero (by rw [zero_vecMulVec, sub_zero])] at this }
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨ω, hω0, hω1⟩ := four_exists_omega hK
   have hω : ω + ω ^ 2 = 1 := by
     rw [four_omega_sq hK hω0 hω1]
@@ -296,7 +279,7 @@ theorem mul_comm_commutatorElement_of_mem_preV {z m m' : E} (hz : z ∈ preV θ)
     rw [conjugate_commutatorElement,
       show z * m * z⁻¹ = ⁅z, m⁆ * m by rw [commutatorElement_def]; group,
       show z * m' * z⁻¹ = ⁅z, m'⁆ * m' by rw [commutatorElement_def]; group,
-      commutatorElement_central_mul (commutatorElement_mem_center hC hz hm)
+      ggCommutatorElement_center_mul (commutatorElement_mem_center hC hz hm)
         (commutatorElement_mem_center hC hz hm')]
   calc z * ⁅m, m'⁆ = z * ⁅m, m'⁆ * z⁻¹ * z := by group
     _ = ⁅m, m'⁆ * z := by rw [h1]
@@ -329,7 +312,7 @@ omit [CharP K 2] in
 include hC in
 theorem commutatorElement_mul_preV {t t' m : E} (ht : t ∈ preV θ) (ht' : t' ∈ preV θ)
     (hm : m ∈ preN θ) : ⁅t * t', m⁆ = ⁅t, m⁆ * ⁅t', m⁆ := by
-  rw [commutatorElement_mul_left', conj_central (commutatorElement_mem_center hC ht' hm)]
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_central (commutatorElement_mem_center hC ht' hm)]
   exact Subgroup.mem_center_iff.mp (commutatorElement_mem_center hC ht hm) _
 
 omit [CharP K 2] in
@@ -359,7 +342,7 @@ theorem commutatorElement_eq_one_of_weight_N {t : E} (ht : t ∈ preV θ) {ψ : 
     (hgψ : ∀ s m, IsN θ (ψ s) m → IsN θ (ψ (ζ * s)) (g * m * g⁻¹)) {s : K} {m : E}
     (hm : IsN θ (ψ s) m) : ⁅t, m⁆ = 1 := by
   choose ℓ hℓ using fun s => exists_isN hθ (ψ s)
-  have hF := SymplecticCoverFour.eq_one_of_add_of_mul_invariant (ψ := fun s => ⁅t, ℓ s⁆)
+  have hF := eq_one_of_map_add_of_map_mul (c := fun s => ⁅t, ℓ s⁆)
     (fun s s' => by
       rw [commutatorElement_eq_of_isN hθ hC ht (hℓ (s + s'))
         (((hℓ s).mul (hℓ s')).congr (hψ s s').symm),
@@ -385,7 +368,7 @@ theorem commutatorElement_eq_one_of_weight_V {m : E} (hm : m ∈ preN θ)
       θ u = θ u' := fun hu hu' => by
     have := hu.map_inv_mul_eq_one hu'
     rwa [map_mul, map_inv, inv_mul_eq_one] at this
-  have hG := SymplecticCoverFour.eq_one_of_add_of_mul_invariant (ψ := fun s => ⁅ℓ s, m⁆)
+  have hG := eq_one_of_map_add_of_map_mul (c := fun s => ⁅ℓ s, m⁆)
     (fun s s' => by
       rw [commutatorElement_eq_of_map_eq_left hC (heq (hℓ (s + s'))
         (((hℓ s).mul (hℓ s')).congr (hφ s s').symm)),
@@ -439,18 +422,11 @@ theorem prod_mulSingle_mul (a b : Fin r) (c c' : Kˣ) :
     Finset.mem_univ, ite_true, Units.val_mul]
 
 omit [CharP K 2] in
-theorem mulSingle_mul_apply (a b k : Fin r) (c c' : Kˣ) :
-    (((Pi.mulSingle a c * Pi.mulSingle b c' : Fin r → Kˣ) k : Kˣ) : K) =
-      (if k = a then (c : K) else 1) * (if k = b then (c' : K) else 1) := by
-  rw [Pi.mul_apply, Units.val_mul, Pi.mulSingle_apply, Pi.mulSingle_apply]
-  split_ifs <;> simp
-
-omit [CharP K 2] in
 theorem exists_unit_ne_one (hK : Nat.card K = 4) :
     ∃ w : Kˣ, (w : K) ≠ 1 ∧ (w : K) ^ 2 ≠ 1 ∧ (w : K) ^ 3 = 1 := by
   obtain ⟨ω, hω0, hω1⟩ := four_exists_omega hK
-  refine ⟨Units.mk0 ω hω0, hω1, fun h2 => hω1 ?_, four_pow_three hK hω0⟩
-  have h3 := four_pow_three hK hω0
+  refine ⟨Units.mk0 ω hω0, hω1, fun h2 => hω1 ?_, LinearFieldFour.pow_three_eq_one hK hω0⟩
+  have h3 := LinearFieldFour.pow_three_eq_one hK hω0
   rw [Units.val_mk0] at h2
   calc ω = ω ^ 3 / ω ^ 2 := by field_simp
     _ = 1 := by rw [h3, h2, div_one]
@@ -459,7 +435,7 @@ include hθ hC in
 theorem commutatorElement_eq_one_of_isV_hermD (hr : 2 ≤ r) {i : Fin r} {t : E}
     (ht : IsV θ (hermD i) t) {k : Fin r} {s : K} {m : E} (hm : IsN θ (Pi.single k s) m) :
     ⁅t, m⁆ = 1 := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨w, hw1, -, -⟩ := exists_unit_ne_one hK
   have : Nontrivial (Fin r) := Fin.nontrivial_iff_two_le.mpr hr
   obtain ⟨j, hjk⟩ := exists_ne k
@@ -469,7 +445,7 @@ theorem commutatorElement_eq_one_of_isV_hermD (hr : 2 ≤ r) {i : Fin r} {t : E}
     (ψ := fun s : K => (Pi.single k s : Fin r → K)) (fun s s' => by rw [Pi.single_add])
     (g := g) (ζ := (w : K)⁻¹) (inv_ne_one.mpr hw1) ?_ ?_ hm
   · refine (IsV.map_eq ((ht.conj_torus d hg).congr ?_) ht)
-    exact diagonal_congr_hermD _ i (four_pow_three hK (d i).ne_zero)
+    exact diagonal_congr_hermD _ i (LinearFieldFour.pow_three_eq_one hK (d i).ne_zero)
   · intro s m hm
     refine (hm.conj_torus d hg).congr ?_
     rw [hd, prod_mulSingle_mul, mulSingle_mul_apply, ite_eq_right hjk.symm, ite_eq_right hjk.symm,
@@ -479,7 +455,7 @@ include hθ hC in
 theorem commutatorElement_eq_one_of_isV_hermO {i j : Fin r} (hij : i ≠ j) {u : K} {t : E}
     (ht : IsV θ (hermO i j u) t) {k : Fin r} {s : K} {m : E} (hm : IsN θ (Pi.single k s) m) :
     ⁅t, m⁆ = 1 := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨w, hw1, hw2, hw3⟩ := exists_unit_ne_one hK
   obtain ⟨c, c', hk, hζ⟩ : ∃ c c' : Kˣ, ((c : K) * c')⁻¹ *
       ((if k = i then (c : K) else 1) * (if k = j then (c' : K) else 1)) = 1 ∧
@@ -544,7 +520,7 @@ theorem commutatorElement_eq_one_of_herm {m : E} (hm : m ∈ preN θ)
     (hD : ∀ (k : Fin r) (t : E), IsV θ (hermD k) t → ⁅t, m⁆ = 1)
     (hO : ∀ (i j : Fin r), i < j → ∀ (u : K) (t : E), IsV θ (hermO i j u) t → ⁅t, m⁆ = 1)
     {t : E} (ht : t ∈ preV θ) : ⁅t, m⁆ = 1 := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   let S : AddSubgroup (Matrix (Fin r) (Fin r) K) :=
     { carrier := {B | IsRad h 0 B ∧ ∀ t, IsV θ B t → ⁅t, m⁆ = 1}
       zero_mem' := ⟨isRad_zero h, fun t ht => commutatorElement_eq_one_iff_mul_comm.mpr

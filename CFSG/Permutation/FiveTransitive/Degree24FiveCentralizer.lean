@@ -62,12 +62,12 @@ theorem sylow_five_centralizer_card_dvd_seven_hundred_fifty
       sylowFixedPoints_eq_fixedPoints_generator
         X P s S hScard u huNe
   have hsupportCases :
-      g.support.card = 10 ∨
-        g.support.card = 15 := by
+      g.supportFinset.card = 10 ∨
+        g.supportFinset.card = 15 := by
     simpa only [H, g] using
       order_five_mem_five_stabilizer_support_eq_ten_or_fifteen
         X P hcard h5 hnotAlt s hs (u : H) huH
-  have hsupport : g.support.card = 15 := by
+  have hsupport : g.supportFinset.card = 15 := by
     rcases hsupportCases with hten | hfifteen
     · have hfixedFourteen :
           Nat.card (sylowFixedPoints X P s S) = 14 := by
@@ -89,28 +89,28 @@ theorem sylow_five_centralizer_card_dvd_seven_hundred_fifty
   have hgCycleType : g.cycleType = {5, 5, 5} := by
     rw [hk, hg, hkThree]
     norm_num
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       hgSupportExtend]
   have hsupportSubtypeCard :
-      Fintype.card g.support = 15 := by
+      Fintype.card g.supportFinset = 15 := by
     calc
-      Fintype.card g.support = g.support.card :=
+      Fintype.card g.supportFinset = g.supportFinset.card :=
         Fintype.card_coe _
       _ = 15 := hsupport
   have hsupportCentralizerCard :
       Nat.card
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support))) = 750 := by
+              Set (Equiv.Perm g.supportFinset))) = 750 := by
     rw [Equiv.Perm.nat_card_centralizer,
       hgSupportCycleType, hgCycleType,
       hsupportSubtypeCard]
@@ -122,12 +122,12 @@ theorem sylow_five_centralizer_card_dvd_seven_hundred_fifty
         Nat.card
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support))) := by
+              Set (Equiv.Perm g.supportFinset))) := by
     simpa only [H, g, gSupport] using
       local_centralizer_card_dvd_support_centralizer
         X P hcard h5 hnotAlt s hs
           (S : Subgroup H) u (by
-            change 12 ≤ g.support.card
+            change 12 ≤ g.supportFinset.card
             omega)
   have hSset :
       ((S : Subgroup H) : Set H) = (S : Set H) :=

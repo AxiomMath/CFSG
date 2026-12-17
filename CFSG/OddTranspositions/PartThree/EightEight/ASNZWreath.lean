@@ -119,7 +119,7 @@ theorem exists_mulEquiv_l2Wreath_three_of_commSet (h1 : TheoremOne) (h91 : Theor
         (Subgroup.subset_closure ha₀) (Subgroup.subset_closure ha')))
       (Subgroup.subset_closure hmem)
     rwa [show (a₀ * a')⁻¹ * (a₀ * a' * z) = z by group] at h
-  have hzs' : Commute z s := WreathEndgame.commute_of_mem_closure_commSet hz
+  have hzs' : Commute z s := OddLocal.commute_of_mem_closure_commSet hz
   have hD : ∀ a ∈ commSet E s, ∃ b ∈ commSet E s, ¬ Commute a b := by
     intro a ha
     by_contra hcon
@@ -298,7 +298,7 @@ theorem exists_mulEquiv_l2Wreath_three_of_commSet (h1 : TheoremOne) (h91 : Theor
     have hfix : ∀ b ∈ commSet E s, (ψ b).right i = i ∧ (ψ b).right j = j := by
       intro b hb
       obtain ⟨g, hg, rfl⟩ := hL.transitive a haΔ b hb
-      have hgs : Commute g s := WreathEndgame.commute_of_mem_closure_commSet hg
+      have hgs : Commute g s := OddLocal.commute_of_mem_closure_commSet hg
       have hgr : Commute (ψ g).right (Equiv.swap i j) := by
         have h := (hgs.map ψ).map
           (SemidirectProduct.rightHom : L2Wreath f 4 →* Equiv.Perm (Fin 4))

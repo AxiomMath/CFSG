@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JG
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,20 +31,13 @@ theorem sec12A5_F3 : ∀ σ : Equiv.Perm (Fin 5), Equiv.Perm.sign σ = 1 → σ 
       Equiv.Perm.sign g = 1 ∧ g * σ = σ * g)).card = 4 := by
   decide +kernel
 
-theorem sec12A5_card : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  have h2 : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-    rw [Nat.card_perm, Nat.card_fin]
-    rfl
-  omega
-
 theorem sec12A5_elemAb_card_le (Q : Subgroup ↥(alternatingGroup (Fin 5)))
     (hQ : IsElemAbelian 2 Q) : Nat.card Q ≤ 4 := by
-  obtain ⟨n, hn⟩ := sec12J_card_two_pow hQ
+  obtain ⟨n, hn⟩ := Quasithin.H.exists_card_eq_two_pow_of_isElemAbelian hQ
   have hdvd : 2 ^ n ∣ 60 := by
-    rw [← hn, ← sec12A5_card]
+    rw [← hn, ← card_alternatingGroup_fin_five]
     exact Subgroup.card_subgroup_dvd_card Q
-  have hn2 : n ≤ 2 := sec12J_two_pow_dvd_sixty hdvd
+  have hn2 : n ≤ 2 := le_two_of_two_pow_dvd_sixty hdvd
   calc Nat.card Q = 2 ^ n := hn
     _ ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hn2
     _ = 4 := by norm_num
@@ -68,10 +65,6 @@ theorem sec12A5_cent_card (σ : ↥(alternatingGroup (Fin 5))) (hσ : σ * σ = 
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   exact h3
 
-private lemma sec12A5_card_filter {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
-    Nat.card {a // p a} = (Finset.univ.filter p).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 private lemma sec12A5_inv_facts {Q : Subgroup ↥(alternatingGroup (Fin 5))}
     (hQ : IsElemAbelian 2 Q) (a : ↥Q) (ha : a ≠ 1) :
     Equiv.Perm.sign (((a : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5))) = 1 ∧
@@ -90,7 +83,7 @@ theorem sec12A5_fix_le (Q : Subgroup ↥(alternatingGroup (Fin 5))) (hQ : IsElem
     Nat.card Q * Nat.card {v : Fin 5 → ZMod 2 //
       IsEvenVec v ∧ ∀ σ ∈ Q, permVec (σ : Equiv.Perm (Fin 5)) v = v} ≤ 8 := by
   have hQ4 := sec12A5_elemAb_card_le Q hQ
-  obtain ⟨n, hn⟩ := sec12J_card_two_pow hQ
+  obtain ⟨n, hn⟩ := Quasithin.H.exists_card_eq_two_pow_of_isElemAbelian hQ
   have hQ1 : Nat.card Q ≠ 1 := fun h => hne (Subgroup.eq_bot_of_card_eq Q h)
   obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   obtain ⟨hsa, hsqa, hna⟩ := sec12A5_inv_facts hQ a ha
@@ -107,7 +100,7 @@ theorem sec12A5_fix_le (Q : Subgroup ↥(alternatingGroup (Fin 5))) (hQ : IsElem
         (Finset.univ.filter (fun v : Fin 5 → ZMod 2 =>
           (∑ i, v i = 0) ∧ permVec ((a : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5)) v =
             v)).card := by
-      rw [← sec12A5_card_filter]
+      rw [← natCard_subtype_eq]
       exact sec12J_card_subtype_le (fun v hv => ⟨hv.1, hv.2 a a.2⟩)
     have h1 := sec12A5_F1 _ hsa hsqa hna
     rw [h2]
@@ -142,7 +135,7 @@ theorem sec12A5_fix_le (Q : Subgroup ↥(alternatingGroup (Fin 5))) (hQ : IsElem
           (∑ i, v i = 0) ∧
             permVec ((a : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5)) v = v ∧
             permVec ((b : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5)) v = v)).card := by
-      rw [← sec12A5_card_filter]
+      rw [← natCard_subtype_eq]
       exact sec12J_card_subtype_le (fun v hv => ⟨hv.1, hv.2 a a.2, hv.2 b b.2⟩)
     have h1 := sec12A5_F2 _ _ hsa hsb hsqa hsqb hna hnb hab hcomm
     rw [h4]

@@ -19,16 +19,6 @@ section Coset
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_normalizer_of_relIndex_le_two {H D : Subgroup G} (hHD : H ≤ D)
-    (h : H.relIndex D ≤ 2) : D ≤ Subgroup.normalizer (H : Set G) := by
-  have h0 : H.relIndex D ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases (show H.relIndex D = 1 ∨ H.relIndex D = 2 by omega) with h1 | h2
-  · have := Subgroup.relIndex_eq_one.1 h1
-    rw [le_antisymm hHD this]
-    exact Subgroup.le_normalizer
-  · have hn : (H.subgroupOf D).Normal := Subgroup.normal_of_index_eq_two h2
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer hHD).1 hn
-
 theorem conj_mem_of_pow_five {D D₀ : Subgroup G} (hidx : D₀.relIndex D ≤ 4)
     {x : G} (hx5 : x ^ 5 = 1) (hxD : x ∈ Subgroup.normalizer (D : Set G))
     (hxD₀ : x ∈ Subgroup.normalizer (D₀ : Set G)) {d : G} (hd : d ∈ D) :

@@ -36,11 +36,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -72,12 +70,12 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public noncomputable section
 
@@ -177,18 +175,13 @@ private theorem d4d4W_smul_d6zVec_lattice {p : ℕ} (lam : ZMod p) :
       rw [smul_def, smul_def, map_zsmul],
     d4d4W_smul_d6zBase, d4d4W_smul_d6zLambda]
 
-private theorem lam_val_cast {p : ℕ} [NeZero p] (lam : ZMod p) :
-    ((lam.val : ℤ) : ZMod p) = lam := by
-  push_cast
-  exact ZMod.natCast_zmod_val lam
-
 private theorem redMod_eigen_eq {p : ℕ} [NeZero p] (lam : ZMod p) (hlam : lam * lam = -1)
     (X B : Fin Tag.E8.rank → ℤ) :
     TableBExc.redMod .E8 p (-X + (lam.val : ℤ) • B) =
       lam • TableBExc.redMod .E8 p (B + (lam.val : ℤ) • X) := by
   funext i
   simp only [TableBExc.redMod, Pi.add_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul,
-    Int.cast_add, Int.cast_neg, Int.cast_mul, lam_val_cast]
+    Int.cast_add, Int.cast_neg, Int.cast_mul, intCast_val_cast]
   rw [mul_add, ← mul_assoc, hlam]
   ring
 

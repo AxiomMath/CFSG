@@ -2,22 +2,13 @@ module
 
 public import CFSG.CGT.PushingUp.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.CGT.PushingUpLit
 
 open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUp
-
-theorem not_commutative_SL2 (F : Type) [Field F] :
-    ¬ ∀ A B : Matrix.SpecialLinearGroup (Fin 2) F, A * B = B * A := by
-  intro h
-  let A : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
-  let B : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  have := congrArg (fun C : Matrix.SpecialLinearGroup (Fin 2) F =>
-    (C : Matrix (Fin 2) (Fin 2) F) 0 0) (h A B)
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at this
-  simp [A, B, Matrix.mul_apply, Fin.sum_univ_two] at this
 
 theorem prime_eq_three_of_two_mul_eq_factorial {n q : ℕ} (hn : 1 ≤ n) (hq : q.Prime)
     (hcard : 2 * q = (2 * n + 1).factorial) : q = 3 := by
@@ -45,6 +36,6 @@ theorem card_top_eq_three_of_inClassX {L : Type} [Group L] [Finite L] (hL : InCl
     have : Fact (Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n))).Prime := ⟨hp⟩
     have hcyc : IsCyclic (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
       isCyclic_of_prime_card rfl
-    exact not_commutative_SL2 (GaloisField 2 n) fun A B => IsCyclic.commGroup.mul_comm A B
+    exact sl2_not_comm (GaloisField 2 n) fun A B => IsCyclic.commGroup.mul_comm A B
 
 end CFSG.CGT.PushingUpLit

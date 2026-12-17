@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Alt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2.EndGame
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 

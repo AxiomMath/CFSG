@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcE6
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcTwE6Root
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6TwRankOne
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6Torus
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -63,7 +64,7 @@ theorem normalizerMonoidHom_mul_congr_mem_range {ψ : U →* G} {π : U →* C}
   have hy' : (⟨y, hyN⟩ : Subgroup.normalizer (ψ.range : Set G)) = cN * (⟨g, hgN⟩)⁻¹ := by
     rw [hcN, mul_inv_cancel_right]
   rw [hy', map_mul, hginn, hκc]
-  have hn := (normal_range_mulAutConj (M := ψ.range)).conj_mem _
+  have hn := (mulAut_conj_range_normal (K := ψ.range)).conj_mem _
     ⟨(⟨g, hg⟩ : ψ.range)⁻¹, rfl⟩ (MulAut.congr Θ α)⁻¹
   rwa [inv_inv] at hn
 
@@ -139,7 +140,7 @@ theorem ggTwE6InnerDiagCyclicInput_holds : GGTwE6InnerDiagCyclicInput := by
     rw [AutSt.ker_eq_center hker hC]
     refine le_antisymm (RootDetectTwE6.ker_le_center f π hπvalT) fun z hz => ?_
     rw [MonoidHom.mem_ker]
-    have hzc := RootCentExc.map_mem_center_of_surjective hπ hz
+    have hzc := map_mem_center_of_surjective hπ hz
     rw [hZ', Subgroup.mem_bot] at hzc
     exact hzc
   set Θ := AutSt.modelEquiv ψ π hπ hπker
@@ -157,7 +158,7 @@ theorem ggTwE6InnerDiagCyclicInput_holds : GGTwE6InnerDiagCyclicInput := by
   ·
     obtain ⟨c, hc⟩ := RootCentExc.compatParamAut_mem_range_of_mem_torus (frobQ 2 f) ht
     refine ⟨Θ c, ?_⟩
-    rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, ← hc, AutSt.congr_conj]
+    rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, ← hc, congr_conj_eq]
   ·
     obtain ⟨g, hg, b, hb, hact⟩ := InnerDiagTwE6.twE6DiagInput_of_rankOne hf
       (InnerDiagTwE6.twE6RankOneInput_holds f hf) G ψ hker y (hYd y hy)

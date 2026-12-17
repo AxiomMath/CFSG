@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Representations.BrauerPermutationLemma
 public import CFSG.FeitThompson.Representations.InducedIrreducibleNormOrbitFormula
 import CFSG.FeitThompson.Foundations.OrbitStabilizerIndex
 import CFSG.FeitThompson.Representations.CommonClassLinearCharacterCongruence
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_conj_eq_mul_right {H : Subgroup L} [H.Normal] [Finite H] {u : L}
       exact Subtype.ext (by simpa using congrArg ConjAct.toConjAct h2)
     exact ⟨⟨fun a b => Subtype.ext ((key a).trans (key b).symm)⟩, ⟨1⟩⟩
   have hcard : Nat.card (orbit S u) = Nat.card (H : Type _) := by
-    have h := natCard_orbit_mul_natCard_stabilizer (G := (S : Type _)) (X := L) u
+    have h := QuasithinUnique.Vol2Native.L239.card_orbit_mul_card_stabilizer (Γ := (S : Type _)) (Ω := L) u
     rw [hstab, mul_one] at h
     rw [h, Nat.card_congr eHS]
   have hinj : Function.Injective fun h : L => h * u := fun a b hab => by simpa using hab

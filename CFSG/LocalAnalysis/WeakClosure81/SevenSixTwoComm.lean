@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSix
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -32,42 +34,6 @@ structure Hyp76 (V H E J A X : Subgroup G) [(J.subgroupOf X).Normal] : Prop wher
 
 @[expose] def dSetIn (V H E J A : Subgroup G) : Set G :=
   {d | ∃ U ∈ omegaSet V H E, U ≤ A ⊔ J ∧ d ∈ U ∧ d ∉ J}
-
-omit [Finite G] in
-theorem s762C_le_sup_zpowers_of_relIndex_eq_two {L K : Subgroup G} (_hLK : L ≤ K)
-    (h : L.relIndex K = 2) {a : G} (haK : a ∈ K) (haL : a ∉ L) :
-    K ≤ L ⊔ Subgroup.zpowers a := by
-  intro x hxK
-  have hKindex : (L.subgroupOf K).index = 2 := h
-  by_cases hxL : x ∈ L
-  · exact Subgroup.mem_sup_left hxL
-  · have hmul := Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K) hKindex
-      (a := (⟨x, hxK⟩ : K)) (b := (⟨a, haK⟩ : K))
-    have hxa : x * a ∈ L := by
-      have : (⟨x, hxK⟩ : K) * (⟨a, haK⟩ : K) ∈ L.subgroupOf K := by
-        rw [hmul]
-        exact ⟨fun hx' => absurd (Subgroup.mem_subgroupOf.mp hx') hxL,
-          fun ha' => absurd (Subgroup.mem_subgroupOf.mp ha') haL⟩
-      exact Subgroup.mem_subgroupOf.mp this
-    have hmem : (x * a) * a⁻¹ ∈ L ⊔ Subgroup.zpowers a :=
-      (L ⊔ Subgroup.zpowers a).mul_mem (Subgroup.mem_sup_left hxa)
-        (Subgroup.mem_sup_right ((Subgroup.zpowers a).inv_mem (Subgroup.mem_zpowers a)))
-    rwa [show (x * a) * a⁻¹ = x by group] at hmem
-
-omit [Finite G] in
-private theorem s762C_zpow_eq_one_or_self_of_mul_self_eq_one {x : G} (hx : x * x = 1)
-    (n : ℤ) : x ^ n = 1 ∨ x ^ n = x := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_one, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow, one_mul]
 
 omit [Finite G] in
 private theorem s762C_mem_of_mul_self_eq_one {X J : Subgroup G} [(J.subgroupOf X).Normal]
@@ -210,7 +176,7 @@ theorem Hyp76.commute_of_le_sup (h : Hyp76 V H E J A X) {U U' : Subgroup G}
     have hP : IsPGroup 2 ↥(U ⊔ conjSubgroup U y ⊔ J) :=
       h.isPGroup_sup.to_le (sup_le (sup_le hUA hU'A) le_sup_right)
     exact seven_three_one (V := U) (H := H) (E := E) (J := J)
-      (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) (isTI_of_mem_omegaSet hU h.isTI)
+      (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) (isTI_of_mem_omegaSet hU h.isTI)
       h.isMulCommutative h.le_H h.normal_E hUOm hOmH h.le_pCore h.normal_J hyH hP u hu u' hu'
 
 theorem Hyp76.commute_conj (h : Hyp76 V H E J A X) {U U' : Subgroup G}
@@ -236,11 +202,11 @@ theorem Hyp76.commute_conj (h : Hyp76 V H E J A X) {U U' : Subgroup G}
   have hWOm' : W ∈ omegaSet V H E := by rw [hWdef]; exact hWOm
   have hWH' : W ≤ H := by rw [hWdef]; exact hWH
   have hd2 : d * d = 1 :=
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) hd
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) hd
   have hd'2 : d' * d' = 1 :=
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU') hd'
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU') hd'
   have he2 : e * e = 1 :=
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.isElemAbelian hWOm') heW
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hWOm') heW
   have hdd' : d * d' = d' * d := h.commute_of_le_sup hU hU' hUA hU'A d hd d' hd'
   have hdN : d ∈ Subgroup.normalizer (X : Set G) := h.sup_le_normalizer (hUA hd)
   have hd'N : d' ∈ Subgroup.normalizer (X : Set G) := h.sup_le_normalizer (hU'A hd')
@@ -283,7 +249,7 @@ theorem Hyp76.commute_conj (h : Hyp76 V H E J A X) {U U' : Subgroup G}
       rw [hsdef]
       have hdinv : d⁻¹ = d :=
         CFSG.CGT.Timmesfeld75.elemAbelian_inv
-          (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) hd
+          (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) hd
       rw [hdinv]
     exact hne (hsd.symm ▸ hsJ)
   have hUrel : (U ⊓ J).relIndex U = 2 := by
@@ -344,7 +310,7 @@ theorem Hyp76.commute_conj (h : Hyp76 V H E J A X) {U U' : Subgroup G}
       have hP : IsPGroup 2 ↥(U ⊔ conjSubgroup U y ⊔ J) :=
         hPJ2.to_le (sup_le (sup_le hU_le hWy) le_sup_right)
       have hcomm := seven_three_one (V := U) (H := H) (E := E) (J := J)
-        (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) (isTI_of_mem_omegaSet hU h.isTI)
+        (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) (isTI_of_mem_omegaSet hU h.isTI)
         h.isMulCommutative h.le_H h.normal_E hUOm hOmH h.le_pCore h.normal_J hyH hP
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro u hu
@@ -363,13 +329,13 @@ theorem Hyp76.centralizes_commutator (h : Hyp76 V H E J A X) {U : Subgroup G}
     ∀ u ∈ U, ∀ y ∈ ⁅X, Subgroup.zpowers d'⁆, u * y = y * u := by
   obtain ⟨U', hU', hU'A, hd'mem, hd'J⟩ := hd'
   have hd'2 : d' * d' = 1 :=
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU') hd'mem
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU') hd'mem
   have hcomm_le : ⁅X, Subgroup.zpowers d'⁆ ≤ Subgroup.centralizer (U : Set G) := by
     rw [Subgroup.commutator_le]
     intro g hg z hz
     rw [Subgroup.mem_zpowers_iff] at hz
     obtain ⟨n, rfl⟩ := hz
-    rcases s762C_zpow_eq_one_or_self_of_mul_self_eq_one hd'2 n with h1 | h2
+    rcases zpow_eq_one_or_eq hd'2 n with h1 | h2
     · rw [h1]; simp [commutatorElement_def]
     · rw [h2]
       rw [Subgroup.mem_centralizer_iff]

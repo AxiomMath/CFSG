@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5ModulesNat
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Lift
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Semi
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,12 +41,12 @@ theorem exists_resIso [Finite G] (hS : Setting516 T L D R) {W : Subgroup G} {n :
   have hinj : Function.Injective r := by
     rw [injective_iff_map_eq_one]
     intro a ha
-    obtain ⟨l, hlL, hla⟩ := mem_autOn_iff.mp a.2
+    obtain ⟨l, hlL, hla⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp a.2
     have hlW : (l : G) ∈ Subgroup.centralizer (W : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
       have h1 := hr a ⟨w, hw⟩
-      rw [ha, ← hla, conjAct_apply_coe] at h1
+      rw [ha, ← hla, Ch4.G2Ru.conjAct_apply_coe] at h1
       have h2 : (w : G) = l * w * (l : G)⁻¹ := h1
       calc w * (l : G) = (l * w * (l : G)⁻¹) * l := by rw [← h2]
         _ = l * w := by group
@@ -53,7 +54,7 @@ theorem exists_resIso [Finite G] (hS : Setting516 T L D R) {W : Subgroup G} {n :
     apply Subtype.ext
     rw [← hla]
     ext w
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     show (l : G) * w * (l : G)⁻¹ = w
     rw [← Subgroup.mem_centralizer_iff.mp hlR w w.2, mul_inv_cancel_right]
   exact ⟨MulEquiv.ofBijective r ⟨hinj, hrs⟩, hr⟩
@@ -80,23 +81,23 @@ theorem sylow_resIso [Finite G] (hS : Setting516 T L D R) {W S : Subgroup G} {n 
   have hLR : L ≤ Subgroup.normalizer (R : Set G) := le_sup_left.trans hS.reduced.2.1
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := hW.1
   rw [MulEquiv.trans_apply, ← hP]
-  obtain ⟨l, hlL, hla⟩ := mem_autOn_iff.mp a.2
+  obtain ⟨l, hlL, hla⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp a.2
   have hra : r a = autHom hLW ⟨l, hlL⟩ := by
     have : a = autHom hLR ⟨l, hlL⟩ := Subtype.ext hla.symm
     rw [this, resIso_autHom hWR hLR hLW hr]
   constructor
   · intro ha
-    obtain ⟨s, hs, hsa⟩ := mem_autOn_iff.mp ha
-    refine mem_autOn_iff.mpr ⟨⟨s, hLW (hSL hs)⟩, hs, ?_⟩
+    obtain ⟨s, hs, hsa⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp ha
+    refine Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLW (hSL hs)⟩, hs, ?_⟩
     ext w
-    rw [conjAct_apply_coe, hr, ← hsa, conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe, hr, ← hsa, Ch4.G2Ru.conjAct_apply_coe]
   · intro ha
-    obtain ⟨s, hs, hsa⟩ := mem_autOn_iff.mp ha
+    obtain ⟨s, hs, hsa⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp ha
     have hW' : (s : G)⁻¹ * l ∈ Subgroup.centralizer (W : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
       have h1 := congrArg (fun φ : MulAut ↥W => ((φ ⟨w, hw⟩ : ↥W) : G)) hsa
-      simp only [conjAct_apply_coe] at h1
+      simp only [Ch4.G2Ru.conjAct_apply_coe] at h1
       rw [hra, autHom_apply_coe] at h1
       have h2 : (l : G) * w = s * w * (s : G)⁻¹ * l := by
         rw [h1]
@@ -106,10 +107,10 @@ theorem sylow_resIso [Finite G] (hS : Setting516 T L D R) {W S : Subgroup G} {n 
     have hsL : (s : G) ∈ L := hSL hs
     have hR' := hS.inf_centralizer_le_of_nat hW
       (Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hsL) hlL, hW'⟩)
-    refine mem_autOn_iff.mpr ⟨⟨s, hLR hsL⟩, hs, ?_⟩
+    refine Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLR hsL⟩, hs, ?_⟩
     rw [← hla]
     ext w
-    rw [conjAct_apply_coe, conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe]
     have h3 := Subgroup.mem_centralizer_iff.mp hR' w w.2
     show (s : G) * w * (s : G)⁻¹ = l * w * (l : G)⁻¹
     calc (s : G) * w * (s : G)⁻¹ = s * (w * ((s : G)⁻¹ * l)) * (l : G)⁻¹ := by group
@@ -132,10 +133,10 @@ theorem IsNatModCh5.exists_qcoord [Finite G] {L W S : Subgroup G} {n : ℕ}
     rw [this]
     exact Subgroup.one_mem _
   · intro hx
-    obtain ⟨l, hlL, hla⟩ := mem_autOn_iff.mp (ψ.symm (sl2Ord3 F)).2
+    obtain ⟨l, hlL, hla⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm (sl2Ord3 F)).2
     have hfix : ((ψ.symm (sl2Ord3 F) : ↥(autOn L W)) : MulAut ↥W) x = x := by
       apply Subtype.ext
-      rw [← hla, conjAct_apply_coe, Subgroup.mem_centralizer_iff.mp hx l hlL,
+      rw [← hla, Ch4.G2Ru.conjAct_apply_coe, Subgroup.mem_centralizer_iff.mp hx l hlL,
         mul_inv_cancel_right]
     have h1 := hint (ψ.symm (sl2Ord3 F)) x
     rw [hfix, MulEquiv.apply_symm_apply, coe_sl2Ord3] at h1
@@ -188,7 +189,7 @@ theorem exists_beta (hc : QCoord L N S F ψ Y) (hSL : S ≤ L) :
       (∀ s : ↥S, β s = 1 ↔ (s : G) ∈ Subgroup.centralizer (N : Set G)) := by
   have hLN := hc.le_normalizer
   have hmem : ∀ s : ↥S, ((autHom hLN ⟨s, hSL s.2⟩ : ↥(autOn L N)) : MulAut ↥N) ∈ autOn S N :=
-    fun s => mem_autOn_iff.mpr ⟨⟨s, hLN (hSL s.2)⟩, s.2, rfl⟩
+    fun s => Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLN (hSL s.2)⟩, s.2, rfl⟩
   choose b hb using fun s : ↥S => (hc.sylow _).mp (hmem s)
   have hinj : Function.Injective (unipSL : F → SL(2, F)) := by
     intro x y hxy
@@ -214,7 +215,7 @@ theorem exists_beta (hc : QCoord L N S F ψ Y) (hSL : S ≤ L) :
   · intro x
     have hx : ((ψ.symm (unipSL (Multiplicative.toAdd x)) : ↥(autOn L N)) : MulAut ↥N) ∈
         autOn S N := (hc.sylow _).mpr ⟨_, MulEquiv.apply_symm_apply _ _⟩
-    obtain ⟨s, hs, hsx⟩ := mem_autOn_iff.mp hx
+    obtain ⟨s, hs, hsx⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hx
     refine ⟨⟨s, hs⟩, ?_⟩
     apply Multiplicative.toAdd.injective
     apply hinj
@@ -247,18 +248,6 @@ theorem exists_beta (hc : QCoord L N S F ψ Y) (hSL : S ≤ L) :
       rw [h3, map_one]
 
 end QCoord
-
-theorem upper_conj_unipSL {F : Type} [Field F] {M : SL(2, F)}
-    (hM : (M : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (b : F) :
-    M * unipSL b * M⁻¹ = unipSL ((M : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * b) := by
-  have hdet := upper_det hM
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, coe_unipSL,
-    Matrix.adjugate_fin_two]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hM]
-  · linear_combination hdet
-  · ring
-  · linear_combination hdet
 
 theorem exists_ringEquiv_of_beta {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁] [Finite F₂]
     [CharP F₁ 2] [CharP F₂ 2] (hcard : Nat.card F₁ = Nat.card F₂) {Sg X : Type*} [Group Sg]
@@ -331,7 +320,7 @@ theorem exists_ringEquiv_of_beta {F₁ F₂ : Type} [Field F₁] [Field F₂] [F
       obtain ⟨x, hx⟩ := hc r hr0
       refine ⟨ι (c₂ x) ^ 2, fun y => ?_⟩
       have hc' : c = c₁ x ^ 2 := by rw [hr, hx, sq]
-      rw [smul_eq_mul, smul_eq_mul, hc', hp, hφ₀c, map_mul, map_pow, ← hp, Semi516.perm_apply_inv]
+      rw [smul_eq_mul, smul_eq_mul, hc', hp, hφ₀c, map_mul, map_pow, ← hp, ComponentClassification.RankTwoAlt.perm_apply_inv]
   refine ⟨σ.trans ι.symm, fun x => ?_⟩
   have hkey : ∀ c a, φ₀ (c * a) = ι.symm (σ c) * φ₀ a := by
     intro c a

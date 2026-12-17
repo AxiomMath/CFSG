@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLStages
 public import CFSG.GH74.GLS.LU.Local.GenCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -90,7 +92,7 @@ theorem commutator_eq_range {t : G} (ht : t * t = 1) {X₁ : Subgroup G}
       simp [commutatorElement_def]
     · rw [hg1]
       obtain ⟨a, ha, b, hb, rfl⟩ : ∃ a ∈ X₁, ∃ b ∈ conjBy t X₁, x = a * b :=
-        mem_sup_of_commute hcomm hx
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
       have hb' : t * b * t⁻¹ ∈ X₁ := by
         have := (mem_conjBy_iff).mp hb
         exact this

@@ -18,25 +18,6 @@ section CentreOfLift
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem center_comap_eq_of_central_ext {K S : Type*} [Group K] [Group S]
-    (hK : commutator K = ⊤) (f : K →* S) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center K) : (Subgroup.center S).comap f = Subgroup.center K := by
-  have : Group.IsPerfect K := ⟨hK⟩
-  exact CFSG.Wreathed.DegreeThreeModelFullCenter.center_comap_eq_of_perfect_image (MonoidHom.id K) f hf hker
-    (Subgroup.center K) le_rfl (fun g hg => Subgroup.mem_center_iff.2 fun x => (hg x).symm.eq)
-
-theorem quotCenter_mulEquiv_of_central_ext {K S : Type*} [Group K] [Group S]
-    (hK : commutator K = ⊤) (f : K →* S) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center K) :
-    Nonempty ((K ⧸ Subgroup.center K) ≃* (S ⧸ Subgroup.center S)) := by
-  have hc := center_comap_eq_of_central_ext hK f hf hker
-  have hs : Function.Surjective ((QuotientGroup.mk' (Subgroup.center S)).comp f) :=
-    (QuotientGroup.mk'_surjective _).comp hf
-  have hk : ((QuotientGroup.mk' (Subgroup.center S)).comp f).ker = Subgroup.center K := by
-    rw [← hc, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hk.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ hs)⟩
-
 theorem barO2_centralExt {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX : GNSetting X T)
     (hLs : IsComponentOf Ls ⊤) (hL : LiftOf T L Ls) :
     ∃ f : ↥(barO2 L) →* ↥Ls, Function.Surjective f ∧ f.ker ≤ Subgroup.center ↥(barO2 L) := by
@@ -88,13 +69,13 @@ theorem centre_of_lift {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX : GN
       Odd (Nat.card (Subgroup.center ↥Ls)) := by
   obtain ⟨f, hf, hker⟩ := barO2_centralExt hX hLs hL
   have hK : commutator ↥(barO2 L) = ⊤ := hL.1.component.2.2.1
-  have hc := center_comap_eq_of_central_ext hK f hf hker
+  have hc := StandardType.u3main_comap_center_of_surjective hK f hf hker
   have hdvd : Nat.card (Subgroup.center ↥Ls) ∣ Nat.card (Subgroup.center ↥(barO2 L)) := by
     have h1 : (Subgroup.center ↥(barO2 L)).map f = Subgroup.center ↥Ls := by
       rw [← hc, Subgroup.map_comap_eq_self_of_surjective hf]
     rw [← h1]
     exact Subgroup.card_map_dvd _ _
-  exact ⟨quotCenter_mulEquiv_of_central_ext hK f hf hker, hdvd,
+  exact ⟨HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv hK f hf hker, hdvd,
     (centre_barO2_odd hL.1).of_dvd_nat hdvd⟩
 
 end CentreOfLift

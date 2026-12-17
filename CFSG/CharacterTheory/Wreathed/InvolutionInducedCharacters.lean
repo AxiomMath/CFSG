@@ -8,6 +8,7 @@ public import CFSG.CharacterTheory.CentralInvolutionParity
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralPrincipalInducedFamily
 public import CFSG.CharacterTheory.Wreathed.CentralSylowPowerQuotients
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -19,12 +20,6 @@ open CFSG.Wreathed CFSG.TwoRankLowerBound.Helpers CFSG.Wreathed.OddNormalQuotien
   CFSG.Wreathed.CyclicCentralSL2Extension CFSG.Wreathed.CentralSL2
   CFSG.ComponentClassification.CatalogueSchreierLinearTwo CFSG.Wreathed.CentralSL2Abelianization
   Matrix
-
-theorem basis_character_mem_blocksIrr' {A : Type} [Group A] [Fintype A]
-    (basis : FiniteIrreducibleCharacterBasis A) (l : basis.index) :
-    (basis.representation l).character ∈ BlocksIrr A :=
-  ⟨(basis.representation l).vector, inferInstance, inferInstance, inferInstance,
-    (basis.representation l).representation, basis.irreducible l, rfl⟩
 
 theorem actual_centralizer_involution_induced_characters_and_principal_order_identity_of_one_class
     {G : Type} [Group G] [Fintype G]
@@ -323,8 +318,8 @@ theorem actual_centralizer_involution_induced_characters_and_principal_order_ide
         ∀ h, (basisN.representation ψ).character (h * xN) =
           (basisN.representation ψ).character xN / (basisN.representation ψ).character 1 *
             (basisN.representation ψ).character h := fun ψ =>
-      ⟨(hparity.1 _ (basis_character_mem_blocksIrr' basisN ψ)).1,
-        (hparity.1 _ (basis_character_mem_blocksIrr' basisN ψ)).2.1⟩
+      ⟨(hparity.1 _ (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basisN ψ)).1,
+        (hparity.1 _ (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basisN ψ)).2.1⟩
     have hmain : ∀ z : N, Odd (orderOf z) →
         (Nat.card G : ℂ) * ∑ χ ∈ B₀, (basis.representation χ).character x ^ 2 *
           (basis.representation χ).character (x * z) / (basis.representation χ).character 1 =
@@ -376,7 +371,7 @@ theorem actual_centralizer_involution_induced_characters_and_principal_order_ide
       refine ⟨(hinfl.2.2.2 ψ).mpr ⟨θ, hθψ⟩, ?_⟩
       refine ⟨fun h => (qBasis.representation θ).character (Φ h), ⟨?_, ?_⟩, ?_⟩
       · exact CFSG.Semidihedral.Principal.comp_mem_blocksIrr Φ.toMonoidHom Φ.surjective
-          (basis_character_mem_blocksIrr' qBasis θ)
+          (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr qBasis θ)
       · rw [hθψ]
         funext g
         simp only [Function.comp_apply, MulEquiv.apply_symm_apply]

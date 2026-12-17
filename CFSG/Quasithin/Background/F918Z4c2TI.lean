@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -65,12 +66,6 @@ theorem pow_eq_pow_iff_zmod {K : Type} [Field K] {ζ : K} {r : ℕ} (hr : 0 < r)
     (hord : orderOf ζ = r) (m n : ℕ) : ζ ^ m = ζ ^ n ↔ (m : ZMod r) = n := by
   have hfin : IsOfFinOrder ζ := isOfFinOrder_iff_pow_eq_one.mpr ⟨r, hr, hζ⟩
   rw [hfin.pow_eq_pow_iff_modEq, hord, ZMod.natCast_eq_natCast_iff]
-
-theorem two_ne_zero_zmod {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : (2 : ZMod r) ≠ 0 := by
-  intro h2
-  have h : ((2 : ℕ) : ZMod r) = 0 := by exact_mod_cast h2
-  rw [ZMod.natCast_eq_zero_iff] at h
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h)
 
 theorem orderOf_card_le_natDegree {F K : Type} [Field F] [Finite F] [Field K] [Algebra F K]
     {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (P : F[X]) (hP : P ≠ 0) {ζ : K} (hζ : ζ ^ r = 1)

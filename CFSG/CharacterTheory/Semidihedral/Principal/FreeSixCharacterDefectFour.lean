@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefect
 public import CFSG.CharacterTheory.Semidihedral.Principal.BrauerFiberSectionInduction
 public import CFSG.CharacterTheory.Semidihedral.Local.FourSubgroupCentralizers
 public import CFSG.CharacterTheory.BlockBasics.Defects
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -311,7 +314,7 @@ theorem free_six_character_normalizer_orbit_defect_four_block {G : Type} [Group 
       rw [← heq]
       exact hH1 j ν hν n hn
   have hcardV : Nat.card V = 4 := hV.card_four
-  have hordt : orderOf t = 2 := orderOf_eq_prime (by rw [sq, mul_self hV htV]) ht1
+  have hordt : orderOf t = 2 := orderOf_eq_prime (by rw [sq, mul_self_of_isKleinFour hV htV]) ht1
   have hcardZ : Nat.card (Subgroup.zpowers t) = 2 := by rw [Nat.card_zpowers, hordt]
   have hH3 : ∀ c : basisC.index, BrGC c = centralCharacterResidueHom basis ideal B →
       ∃ j, sameCoefficientBlock basisC R (b j) c := by
@@ -358,10 +361,10 @@ theorem free_six_character_normalizer_orbit_defect_four_block {G : Type} [Group 
       obtain ⟨-, hmapT, -, -⟩ := centralizer_normalizer_controlled_defect_correspondence basis ideal
         2 (Subgroup.zpowers t) (isPGroup_zpowers hV htV) (Subgroup.zpowers t)
         (isPGroup_zpowers hV htV) le_rfl (zpowers_le_cT hV htV)
-        (KleinFourFiber.normalizer_zpowers_le ht1 (mul_self hV htV)) basisC
+        (KleinFourFiber.normalizer_zpowers_le ht1 (mul_self_of_isKleinFour hV htV)) basisC
       have hBt := hmapT c B hcZ hc
       obtain ⟨g, hg⟩ := coefficientBlockDefect_conjugate basis ideal hBdef hBt
-      have hcg := conjugation_subgroup_card V g
+      have hcg := card_map_conj V g
       rw [hg, hcardZ, hcardV] at hcg
       norm_num at hcg
     ·
@@ -381,7 +384,7 @@ theorem free_six_character_normalizer_orbit_defect_four_block {G : Type} [Group 
         rw [Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hVC, ← hc', hF'def,
           Subgroup.map_map]
         rfl
-      have hcdef := FourGroupParity.coefficientBlockDefect_of_subgroupsConjugate basisC ideal hF
+      have hcdef := DihedralAssociates.coefficientBlockDefect_of_conj basisC ideal hF
         hconjC
       obtain ⟨a, -, hac⟩ := hsurjC c hcdef
       obtain ⟨ebK⟩ := finiteIrreducibleCharacterBasis_exists (G := eInK V E t)
@@ -583,7 +586,7 @@ theorem free_six_semidihedral_hypotheses {G : Type*} [Group G] [Fintype G] (V : 
     (hZ _).mpr (Subgroup.mem_zpowers t)
   have hSC : (S : Subgroup G) ≤ cT t := by
     intro s hs
-    apply DihedralAssociates.mem_centralizer_zpowers_of_commute
+    apply mem_centralizer_zpowers151b
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp htcen ⟨s, hs⟩)
   refine ⟨fun U hU htU hUC => ?_, ?_⟩
   ·

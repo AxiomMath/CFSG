@@ -2,6 +2,7 @@ module
 
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcComm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 
 open CFSG.Yardstones.Md0ec50421ce4
 open scoped commutatorElement
-
-private theorem map_conj_map {Ω Ω' : Type} [Group Ω] [Group Ω'] (π : Ω →* Ω') (K : Subgroup Ω)
-    (a : Ω) : (K.map (MulAut.conj a).toMonoidHom).map π =
-      (K.map π).map (MulAut.conj (π a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext g
-  simp
 
 theorem uexc_closureIn_map {Ω Ω' : Type} [Group Ω] [Group Ω'] (π : Ω →* Ω') (K N : Subgroup Ω) :
     (closureIn K N).map π = closureIn (K.map π) (N.map π) := by
@@ -26,12 +19,12 @@ theorem uexc_closureIn_map {Ω Ω' : Type} [Group Ω] [Group Ω'] (π : Ω →* 
     refine iSup_le fun a => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun ha => ?_
-    rw [map_conj_map]
+    rw [map_map_conj_hom]
     exact le_iSup₂_of_le (π a) (Subgroup.mem_map_of_mem π ha) le_rfl
   · unfold closureIn
     refine iSup₂_le fun g hg => ?_
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hg
-    rw [← map_conj_map]
+    rw [← map_map_conj_hom]
     exact Subgroup.map_mono (le_iSup₂_of_le a ha le_rfl)
 
 theorem uexc_hc_map {Ω Ω' : Type} [Group Ω] [Group Ω'] (π : Ω →* Ω') {S B N K : Subgroup Ω}

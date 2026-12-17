@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B3
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -160,7 +162,7 @@ theorem map_bsub_conj (w : normalizer (m.A : Set G)) (B : Subgroup G) :
         (((g⁻¹ : GL (Fin 3) (ZMod m.r)) : Matrix (Fin 3) (Fin 3) (ZMod m.r)) *ᵥ u)).1
       rw [← hg, hgu] at h
       exact h hu
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hgu
 
 theorem bsub_inf (B B' : Subgroup G) : bsub f (B ⊓ B') = bsub f B ⊓ bsub f B' := by
@@ -247,7 +249,7 @@ theorem exists_pair_of_k322 (hK : UCK.K322) (h69 : R6_9 Dat)
     intro g u v huv
     have := congrArg (fun t => ((g⁻¹ : GL (Fin 3) (ZMod m.r)) :
       Matrix (Fin 3) (Fin 3) (ZMod m.r)) *ᵥ t) huv
-    simpa [Matrix.toLin'_apply, Matrix.mulVec_mulVec] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec] using this
   have hπinj : Function.Injective π := by
     intro i j h
     apply hWinj
@@ -258,7 +260,8 @@ theorem exists_pair_of_k322 (hK : UCK.K322) (h69 : R6_9 Dat)
         (U.map (Matrix.toLin' (h : Matrix (Fin 3) (Fin 3) (ZMod m.r)))).map
           (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) (ZMod m.r))) := by
     intro g h U
-    rw [Matrix.GeneralLinearGroup.coe_mul, Matrix.toLin'_mul, Submodule.map_comp]
+    rw [Matrix.GeneralLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Submodule.map_comp,
+      Matrix.toLin'_apply', Matrix.toLin'_apply']
   have hpow2 : ∀ i, (Wd i).map (Matrix.toLin' ((x ^ 2 : GL (Fin 3) (ZMod m.r)) :
       Matrix (Fin 3) (Fin 3) (ZMod m.r))) = Wd (π (π i)) := by
     intro i
@@ -272,7 +275,7 @@ theorem exists_pair_of_k322 (hK : UCK.K322) (h69 : R6_9 Dat)
     apply hWinj
     rw [← hpow4, hx4]
     simp
-  have hπ2 := fin3_sq_eq_of_pow_four π hπinj hπ4
+  have hπ2 := iterate_two_of_iterate_four π hπinj hπ4
   have hx2W : ∀ i, (Wd i).map (Matrix.toLin' ((x ^ 2 : GL (Fin 3) (ZMod m.r)) :
       Matrix (Fin 3) (Fin 3) (ZMod m.r))) = Wd i := fun i => by rw [hpow2, hπ2]
   have hspan : ∀ i, ∃ v ∈ Wd i, v ≠ 0 ∧ Wd i = Submodule.span (ZMod m.r) {v} := by
@@ -369,7 +372,7 @@ theorem exists_pair_of_k322 (hK : UCK.K322) (h69 : R6_9 Dat)
   have hdecide : ∀ (B : Subgroup G), B ≤ m.A → ∀ t : Fin 3, bsub f B = Wd t →
       B = m.Z ∨ B = Z₂ ∨ B = Z₃ := by
     intro B hB t hbt
-    rcases fin3_eq_or i₀ t with rfl | rfl | rfl
+    rcases fin_three_eq_or i₀ t with rfl | rfl | rfl
     · exact Or.inl ((CFSG.RankThree.PartOne.LinAlg.bsub_injective f hB m.Z_le_A).1
         (hbt.trans hZW))
     · exact Or.inr (Or.inl ((CFSG.RankThree.PartOne.LinAlg.bsub_injective f hB hZ₂A).1

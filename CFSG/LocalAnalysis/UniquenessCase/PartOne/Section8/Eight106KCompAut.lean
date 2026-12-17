@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,30 +12,6 @@ open CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-private lemma mulAut_conj_injective (hZ : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  intro a b hab
-  have h1 : MulAut.conj (a * b⁻¹) = 1 := by
-    rw [map_mul, map_inv, hab, mul_inv_cancel]
-  have h2 : a * b⁻¹ ∈ center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h3 : (a * b⁻¹) * x * (a * b⁻¹)⁻¹ = x := by
-      have h4 : MulAut.conj (a * b⁻¹) x = x := by rw [h1]; rfl
-      rwa [MulAut.conj_apply] at h4
-    calc x * (a * b⁻¹) = ((a * b⁻¹) * x * (a * b⁻¹)⁻¹) * (a * b⁻¹) := by rw [h3]
-      _ = (a * b⁻¹) * x := by group
-  rw [hZ, Subgroup.mem_bot] at h2
-  exact mul_inv_eq_one.mp h2
-
-omit [Finite Y] in
-private lemma conj_apply_mulAut (α : MulAut Y) (k : Y) :
-    MulAut.conj (α k) = α * MulAut.conj k * α⁻¹ := by
-  ext x
-  rw [MulAut.conj_apply, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, show α (α⁻¹ x) = x from MulEquiv.apply_symm_apply α x]
 
 omit [Finite Y] in
 private lemma le_normalizer_comap {K : Subgroup Y} {W : Subgroup (MulAut Y)}
@@ -55,7 +33,7 @@ private lemma apply_eq_self_of_mem {K : Subgroup Y} {W : Subgroup (MulAut Y)}
   have hkK : k ∈ normalizer (K : Set Y) := Subgroup.le_normalizer hk
   have hW' : MulAut.conj k * α⁻¹ * (MulAut.conj k)⁻¹ ∈ W := hWN k hkK α⁻¹ (W.inv_mem hα)
   have h2 : MulAut.conj (α k * k⁻¹) = α * (MulAut.conj k * α⁻¹ * (MulAut.conj k)⁻¹) := by
-    rw [map_mul, map_inv, conj_apply_mulAut]
+    rw [map_mul, map_inv, StandardType.conj_apply_mulAut]
     group
   have hmem : α k * k⁻¹ ∈ W.comap (MulAut.conj : Y →* MulAut Y) := by
     rw [Subgroup.mem_comap, h2]
@@ -119,7 +97,7 @@ private lemma false_of_mem_ne_one {K : Subgroup Y} {W : Subgroup (MulAut Y)} {g 
     calc MulAut.conj g * α = (MulAut.conj g * α * (MulAut.conj g)⁻¹) * MulAut.conj g := by
           group
       _ = α * MulAut.conj g := by rw [hconjβ]
-  have hαg : α g = g := hinj (by rw [conj_apply_mulAut, ← hcomm]; group)
+  have hαg : α g = g := hinj (by rw [StandardType.conj_apply_mulAut, ← hcomm]; group)
   exact hgne (hαg.symm.trans hαinv)
 
 theorem eq_bot_of_isU3 (hF : KU3Facts) {f : ℕ} (hY : IsU3 Y f) (hf : 4 ≤ f) (hfe : Even f)
@@ -127,7 +105,7 @@ theorem eq_bot_of_isU3 (hF : KU3Facts) {f : ℕ} (hY : IsU3 Y f) (hf : 4 ≤ f) 
     (W : Subgroup (MulAut Y)) (hW2 : IsPGroup 2 W) (hWN : ∀ y ∈ normalizer (K : Set Y), ∀ α ∈ W,
       MulAut.conj y * α * (MulAut.conj y)⁻¹ ∈ W) : W = ⊥ := by
   obtain ⟨hc1, -, g, hgK, hgord, hc3⟩ := hF Y f hY hf hfe K hK hL2
-  have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) := mulAut_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) := conj_inj_of_center_bot hZ
   have hU2 : IsPGroup 2 (W.comap (MulAut.conj : Y →* MulAut Y)) :=
     IsPGroup.comap_of_injective hW2 _ hinj
   have hKU := le_normalizer_comap (K := K) (W := W) hWN

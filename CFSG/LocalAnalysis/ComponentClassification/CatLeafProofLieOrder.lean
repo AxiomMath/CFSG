@@ -7,6 +7,7 @@ public import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -39,22 +40,6 @@ theorem card_of_reeTitsModel_twistedF4
   zify [h1, h2, h3, h4]
   ring
 
-theorem toNat_pow_sub_neg_one_pow {q : ℕ} (hq : 1 ≤ q) (i : ℕ) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = if Even i then q ^ i - 1 else q ^ i + 1 := by
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    have h1 : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-    have h2 : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by
-      rw [Nat.cast_sub h1]
-      push_cast
-      ring
-    rw [h2, Int.toNat_natCast]
-  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr hi), hi.neg_one_pow]
-    have h2 : ((q : ℤ) ^ i - -1) = ((q ^ i + 1 : ℕ) : ℤ) := by
-      push_cast
-      ring
-    rw [h2, Int.toNat_natCast]
-
 theorem card_eq_lieOrder
     {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissible t n p f)
     (h : LieModel X t n p f) :
@@ -73,7 +58,7 @@ theorem card_eq_lieOrder
       by_cases hp2 : p = 2
       · subst hp2
         exact (Timmesfeld.card_statedClassicalModel_two
-          (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.1 rfl
+          (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.1 rfl
       · exact GH74.card_of_lieModel_PSU (by omega) hp2 h
     rw [hc, ordTwistedA, Nat.sub_add_cancel (by omega : 1 ≤ n), mul_comm (n - 1) n,
       Finset.prod_congr rfl fun i _ => toNat_pow_sub_neg_one_pow (Nat.one_le_pow _ _ hp.pos) i]
@@ -84,20 +69,20 @@ theorem card_eq_lieOrder
       by_cases hp2 : p = 2
       · subst hp2
         exact (Timmesfeld.card_statedClassicalModel_two
-          (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.2.1 rfl
+          (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.2.1 rfl
       · exact GH74.card_of_lieModel_PSp (by omega) hp2 h
     rw [hc, ordBC, ← sq]
     rfl
   case POmegaOdd =>
     obtain ⟨-, -, hn, hp2⟩ := hadm
     have hc := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.2.2.1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.2.2.1 rfl
     have hodd : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
-    rw [hc, ordBC, ClassicalInvolution.gcd_two_sub_one_of_odd hodd, ← sq]
+    rw [hc, ordBC, gcd_two_sub_one_of_odd hodd, ← sq]
     rfl
   case POmegaPlus =>
     obtain ⟨-, -, hn⟩ := hadm
-    have hsc := GH74.statedClassicalModel_of_lieModel (by omega) h
+    have hsc := LieModel.statedClassicalModel_of_ne_zero (by omega) h
     have hc : Nat.card X = ordD n (p ^ f) := by
       by_cases hp2 : p = 2
       · subst hp2
@@ -107,7 +92,7 @@ theorem card_eq_lieOrder
     rfl
   case POmegaMinus =>
     obtain ⟨-, -, hn⟩ := hadm
-    have hsc := GH74.statedClassicalModel_of_lieModel (by omega) h
+    have hsc := LieModel.statedClassicalModel_of_ne_zero (by omega) h
     have hc : Nat.card X = ordTwistedD n (p ^ f) := by
       by_cases hp2 : p = 2
       · subst hp2
@@ -117,30 +102,30 @@ theorem card_eq_lieOrder
     rfl
   case G2 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).1 rfl, ordG2]
+      (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).1 rfl, ordG2]
     simp only [lieOrderNumerator, lieOrderDivisor, Nat.div_one]
   case F4 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.1 rfl, ordF4]
+      (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.1 rfl, ordF4]
     simp only [lieOrderNumerator, lieOrderDivisor, Nat.div_one]
   case E6 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.2.1 rfl, ordE6]
+      (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.2.1 rfl, ordE6]
     rfl
   case E7 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.2.2.1 rfl, ordE7]
+      (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.2.2.1 rfl, ordE7]
     rfl
   case E8 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.2.2.2 rfl, ordE8]
+      (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.2.2.2 rfl, ordE8]
     simp only [lieOrderNumerator, lieOrderDivisor, Nat.div_one]
   case twistedE6 =>
     rw [ClassicalInvolution.card_of_twistedChevalleyModel_E6 hp hf
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h).2, ordTwistedE6]
+      (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h).2, ordTwistedE6]
     rfl
   case trialityD4 =>
-    have hce := GH74.chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hce := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     have hc : Nat.card X = ordTrialityD4 (p ^ f) := by
       by_cases hp2 : p = 2
       · subst hp2
@@ -193,8 +178,38 @@ theorem lieOrderFormulasInput
   have hX : Nat.card X ≠ 0 := fun h0 => hnum (by rw [← hmul, h0, zero_mul])
   refine ⟨Nat.finite_of_card_ne_zero hX, hmul, ?_⟩
   have hfac := congrArg (fun m => m.factorization p) hmul
-  rwa [Nat.factorization_mul hX (lieOrderDivisor_ne_zero hadm), Finsupp.add_apply,
+  rwa [Nat.factorization_mul hX (lieOrderDivisor_ne_zero hadm), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_lieOrderDivisor hadm), add_zero,
     factorization_lieOrderNumerator hadm] at hfac
 
 end CFSG.ComponentClassification.CatLeafProof
+
+end
+
+namespace CFSG.OddStandard.Seitz77
+open CFSG.Blueprint
+open CFSG.Assembly.LowTwoRank
+open CFSG.ComponentClassification.CatLeaf
+open CFSG.ComponentClassification.CatLeafProof
+
+public theorem lie_card_mul {S : Type} [Group S]
+    {t : StatedLieTag} {n p f : ℕ} (h : LieModel S t n p f) :
+    Nat.card S * lieOrderDivisor t n (p ^ f) = lieOrderNumerator t n (p ^ f) :=
+  (lieOrderFormulasInput S t n p f (LieModel.admissible h) h).2.1
+
+end CFSG.OddStandard.Seitz77
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I1431C2
+open CFSG
+open CFSG.Open
+open CFSG.Blueprint
+open CFSG.ComponentClassification.CatLeaf
+
+public theorem card_eq_of_lieModel_tits {S : Type} [Group S] (hm : LieModel S .Tits 0 2 1) :
+    Nat.card S = 17971200 := by
+  have hadm : StatedLieAdmissible .Tits 0 2 1 := ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩
+  obtain ⟨-, hord, -⟩ := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput S
+    .Tits 0 2 1 hadm hm
+  simpa [lieOrderDivisor, lieOrderNumerator] using hord
+
+end CFSG.LocalAnalysis.GLTheoremA.I1431C2

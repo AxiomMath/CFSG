@@ -14,6 +14,9 @@ import CFSG.Fischer.Classification.PartIII.Symp.Gauss
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Lemma38
 import CFSG.GF2Type.Aschbacher1976
 import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -41,7 +44,7 @@ theorem card_sq_eq_one_le_of_isExtraspecialPGroup {Q : Type*} [Group Q] [Finite 
       136 := by
     have h3 := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic
       (CFSG.RankThree.Literature.FSmith.extraspecialQuadForm hQ)
-      (CFSG.LargeExtraspecial.S12DW.polar_eq_zero_imp
+      (polar_eq_zero_imp
         (CFSG.RankThree.Literature.FSmith.extraspecialQuadForm_nondegenerate hQ)) hV
     have h4 := CFSG.LargeExtraspecial.S12DW.ncard_eq_zero_eq
       (CFSG.RankThree.Literature.FSmith.extraspecialQuadForm hQ)
@@ -121,22 +124,6 @@ local notation "uQ" => (⟨u, u_mem_Q⟩ : ↥QP45.originalSubgroup)
 
 private noncomputable abbrev ιP : P45Q →* A45 := Subgroup.inclusion QP45_le_QA45
 
-omit [Finite G] in
-private theorem orderOf_map_eq_three (hcard : Nat.card (J z) = 2 ^ 9) {Q : Type*} [Group Q]
-    (φ : ↥(H z) →* Q) (hker : φ.ker = (J z).subgroupOf (H z)) {x : ↥(H z)}
-    (hx : orderOf x = 3) : orderOf (φ x) = 3 := by
-  have hdvd : orderOf (φ x) ∣ 3 := hx ▸ orderOf_map_dvd φ x
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-  · exfalso
-    have hmem : x ∈ φ.ker := by
-      rw [MonoidHom.mem_ker]
-      exact orderOf_eq_one_iff.mp h1
-    obtain ⟨k, hk⟩ := (isPGroup_ker_of_ker_eq hcard φ hker).exists_orderOf_dvd_pow ⟨x, hmem⟩
-    rw [Subgroup.orderOf_mk, hx] at hk
-    have h3 : (3 : ℕ) ∣ 2 := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hk)
-    omega
-  · exact h3
-
 private theorem exists_zpowers_conj_eq (hcard : Nat.card (J z) = 2 ^ 9) {Q : Type*} [Group Q]
     (φ : ↥(H z) →* Q) (hker : φ.ker = (J z).subgroupOf (H z)) {x σ : ↥(H z)} (hx : orderOf x = 3)
     (hσ : orderOf σ = 3) {h₀ : ↥(H z)}
@@ -171,12 +158,6 @@ private theorem exists_zpowers_conj_eq (hcard : Nat.card (J z) = 2 ^ 9) {Q : Typ
   rw [hconj]
   apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr (Subgroup.zpow_mem_zpowers σ k))
   rw [Nat.card_zpowers, Nat.card_zpowers, hσk, hσ]
-
-private theorem sigma1_mul_sigma2_ne_one : sigma1 * sigma2 ≠ 1 := by
-  decide +kernel
-
-private theorem sigma1_mul_sigma2_inv_ne_one : sigma1 * sigma2⁻¹ ≠ 1 := by
-  decide +kernel
 
 omit [Finite G] in
 private theorem orderOf_sigma_products {Q : Type*} [Group Q] (φ : ↥(H z) →* Q)
@@ -243,24 +224,13 @@ private theorem exists_zpowers_conj_eq_sigma
     have h' := congrArg (fun a : A45 => (a : Equiv.Perm (Fin 45))) h
     simp only [Subgroup.coe_inclusion, Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one]
       at h'
-    exact sigma1_mul_sigma2_inv_ne_one h'
+    exact s1s2inv_ne_one h'
   obtain ⟨ho12, ho12inv⟩ := orderOf_sigma_products φ h3₁ h3₂ hc
     (by rw [hs12]; exact hne12) (by rw [hs12inv]; exact hne12inv)
   rcases qp45_orderThree_subgroup_classes _ hcardY with ⟨p, hp⟩ | ⟨p, hp⟩ | ⟨p, hp⟩
   · exact Or.inl (hstep p _ σ₁ h3₁ hs1 hp)
   · exact Or.inr (Or.inl (hstep p _ _ ho12 hs12 hp))
   · exact Or.inr (Or.inr (hstep p _ _ ho12inv hs12inv hp))
-
-omit [Finite G] in
-private theorem card_eq_card_inf_ker_mul_card_map {M Q : Type*} [Group M] [Group Q] (φ : M →* Q)
-    (C : Subgroup M) : Nat.card C = Nat.card ↥(C ⊓ φ.ker) * Nat.card ↥(C.map φ) := by
-  have h := Subgroup.card_ker_mul_card_range (φ.comp C.subtype)
-  rw [MonoidHom.range_comp, Subgroup.range_subtype] at h
-  have hk : Nat.card (φ.comp C.subtype).ker = Nat.card ↥(C ⊓ φ.ker) := by
-    rw [← MonoidHom.comap_ker, ← Subgroup.card_map_of_injective C.subtype_injective,
-      Subgroup.map_comap_eq, Subgroup.range_subtype]
-  rw [hk] at h
-  exact h.symm
 
 private theorem three_dvd_card_centralizer
     (hJ : IsExtraspecial2 (J z)) (hcard : Nat.card (J z) = 2 ^ 9)
@@ -371,7 +341,7 @@ private theorem three_dvd_card_centralizer
         rw [CFSG.centerIn_eq_map_center]
         exact ⟨jJ, h, rfl⟩
       rw [centerIn_J_eq_zpowers hJ hcomm] at h'
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 h' with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hz2 h' with h1 | h1
       · exact hj1 h1
       · exact hjz h1
     have h2 := CFSG.Monster.B.Short.card_invCent_mul_two hE hjZ
@@ -438,11 +408,6 @@ private theorem eq_of_conj_eq_z {h : ↥(H z)} {j : G} (hj : (h : G) * j * (h : 
     _ = (h : G)⁻¹ * z * h := by rw [hj]
     _ = z := by rw [mul_assoc, ← hhz, ← mul_assoc, inv_mul_cancel, one_mul]
 
-private theorem q8_eq_of_mul_self {q : QuaternionGroup 2} (h1 : q * q = 1) (h2 : q ≠ 1) :
-    q = QuaternionGroup.a 2 := by
-  revert q
-  decide
-
 theorem exists_conj_mem_CJ_sigma1_mul_sigma2_inv
     (hJ : IsExtraspecial2 (J z)) (hcard : Nat.card (J z) = 2 ^ 9)
     (hcomm : ⁅J z, J z⁆ = Subgroup.zpowers z)
@@ -503,7 +468,7 @@ theorem exists_conj_mem_CJ_sigma1_mul_sigma2_inv
         intro h1
         rw [h1, OneMemClass.coe_one, orderOf_one] at hw
         omega
-      exact q8_eq_of_mul_self (by rw [← map_mul, hw2, map_one]) (fun h => hw1 (e.injective
+      exact q8_eq_of_sq_eq_one (by rw [← map_mul, hw2, map_one]) (fun h => hw1 (e.injective
         (by rw [h, map_one])))
     have hj'2 : orderOf ((h : G) * j * (h : G)⁻¹) = 2 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hj2]
@@ -514,7 +479,7 @@ theorem exists_conj_mem_CJ_sigma1_mul_sigma2_inv
     have hmem := key h (σ₁ * σ₂) hh
     rw [CJ_sigma1_mul_sigma2_eq hJ hcard hcomm hCHJ φ hker hrange.ge hσ₁ hσ₂ h3₂ hc hne hy hu]
       at hmem
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two (orderOf_z hJ hcomm) hmem with
+    rcases eq_one_or_eq_of_mem_zpowers_two (orderOf_z hJ hcomm) hmem with
       h1 | h1
     · have hj1 : j = 1 := by
         calc j = (h : G)⁻¹ * ((h : G) * j * (h : G)⁻¹) * h := by group
@@ -529,12 +494,6 @@ private theorem zpowers_coe_eq {a b : ↥(H z)} (h : Subgroup.zpowers a = Subgro
     Subgroup.zpowers (a : G) = Subgroup.zpowers (b : G) := by
   have h' := congrArg (Subgroup.map (H z).subtype) h
   rwa [MonoidHom.map_zpowers, MonoidHom.map_zpowers] at h'
-
-omit [Finite G] in
-private theorem map_conj_zpowers (c x : G) :
-    (Subgroup.zpowers x).map (MulAut.conj c).toMonoidHom = Subgroup.zpowers (c * x * c⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 private theorem exists_conj_eq_inv_sigma (hcard : Nat.card (J z) = 2 ^ 9)
     (φ : ↥(H z) →* A45) (hker : φ.ker = (J z).subgroupOf (H z)) (hrange : φ.range = Pp)
@@ -594,7 +553,7 @@ theorem lemma22_weakly_closed_of_dichotomy
     intro h
     have h' := congrArg (fun a : A45 => (a : Equiv.Perm (Fin 45))) h
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one] at h'
-    exact sigma1_mul_sigma2_inv_ne_one h'
+    exact s1s2inv_ne_one h'
   have hs12 : φ (σ₁ * σ₂) ≠ 1 := by
     rw [map_mul, hσ₁, hσ₂]
     intro h
@@ -621,7 +580,7 @@ theorem lemma22_weakly_closed_of_dichotomy
   have hconj : ∀ c : G, CFSG.conjugate (Subgroup.zpowers (s : G)) c =
       Subgroup.zpowers (c⁻¹ * s * c) := by
     intro c
-    rw [CFSG.conjugate, map_conj_zpowers, inv_inv]
+    rw [CFSG.conjugate, spw_zpowers_conj, inv_inv]
   have hL := lemma21_not_conj hJ hcard hcomm hCHJ φ hker hrange hσ₁ hσ₂ h3₂ hc hne
     ⟨y₉, hy9, hyσ⟩ hu
   have hstar : ∀ g' : G, CFSG.conjugate (Subgroup.zpowers (s : G)) g' ≤ H z →
@@ -639,14 +598,14 @@ theorem lemma22_weakly_closed_of_dichotomy
     · exfalso
       have hk' := zpowers_coe_eq hk
       apply hL.1 (g' * (k : G)⁻¹)
-      rw [← hk', map_conj_zpowers]
+      rw [← hk', spw_zpowers_conj]
       congr 1
       simp only [hsdef, Subgroup.coe_mul, Subgroup.coe_inv]
       group
     · exfalso
       have hk' := zpowers_coe_eq hk
       apply hL.2 ((k : G) * g'⁻¹)
-      rw [map_conj_zpowers, ← hk']
+      rw [spw_zpowers_conj, ← hk']
       congr 1
       simp only [hsdef, Subgroup.coe_mul, Subgroup.coe_inv]
       group
@@ -662,9 +621,9 @@ theorem lemma22_weakly_closed_of_dichotomy
             congr 1
             group
         _ = (Subgroup.zpowers ((k : G) * (g'⁻¹ * (s : G) * g') * (k : G)⁻¹)).map
-              (MulAut.conj (k : G)⁻¹).toMonoidHom := (map_conj_zpowers _ _).symm
+              (MulAut.conj (k : G)⁻¹).toMonoidHom := (spw_zpowers_conj _ _).symm
         _ = (Subgroup.zpowers (s : G)).map (MulAut.conj (k : G)⁻¹).toMonoidHom := by rw [hk']
-        _ = Subgroup.zpowers ((k : G)⁻¹ * (s : G) * k) := by rw [map_conj_zpowers, inv_inv]
+        _ = Subgroup.zpowers ((k : G)⁻¹ * (s : G) * k) := by rw [spw_zpowers_conj, inv_inv]
   have hP3 : IsPGroup 3 (Subgroup.zpowers (s : G)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs3G, pow_one])
   have hPne : Subgroup.zpowers (s : G) ≠ ⊥ := by

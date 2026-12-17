@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BRows
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528SKG
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -26,7 +31,7 @@ omit [Finite Q] in
 theorem block_eq (hD : BarData B n) (hO2 : Nat.card (CFSG.pCore 2 ↥B) = 2 ^ (2 * n)) {d o : ℕ}
     (ho : Odd o) (h : Nat.card ↥B = 2 ^ d * o) : 3 * n = d ∧ oSL2 n = o := by
   have hn := hD.two_le
-  exact two_pow_mul_odd_inj (odd_oSL2 (by omega)) ho ((card_block hD hO2).symm.trans h)
+  exact two_pow_mul_odd_eq (odd_oSL2 (by omega)) ho ((card_block hD hO2).symm.trans h)
 
 omit [Finite Q] in
 theorem card_eq_quot_mul {V : Subgroup ↥B} [V.Normal] :
@@ -51,7 +56,7 @@ theorem rows_block
     rw [card_eq_quot_mul (V := V), hY _ hPY, hV _ hPV, pow_add]
     ring
   have hE : ∀ k : ℕ, ∀ (V : Type) [Group V], IsE2 k V → Nat.card V = 2 ^ k :=
-    fun k V _ hV => card_isE2 hV
+    fun k V _ hV => Ch4.L4314Row.card_isE2 hV
   have hX : ∀ m : ℕ, ∀ (V : Type) [Group V], IsExtraspecial2 m V → Nat.card V = 2 ^ (1 + 2 * m) :=
     fun m V _ hV => card_isExtraspecial2 hV
   rcases h with h | ⟨f, hf, -⟩ | ⟨hB, -⟩ | ⟨hB, -⟩ | ⟨hB | hB, -⟩ | (⟨hB, -⟩ | ⟨hB, -⟩) | h |
@@ -59,19 +64,19 @@ theorem rows_block
   · exact Or.inl h
   ·
     exfalso
-    apply not_three_dvd_card_of_isSz hf
+    apply A6.SzCase.not_three_dvd_of_isSz hf
     rw [hD.cardQ]
     exact dvd_mul_of_dvd_right (three_dvd_oSL2 n) _
   · exact absurd (hD.oSL2_eq' (d := 3) (by decide)
-      (by rw [card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_21
+      (by rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_21
   · exact absurd (hD.oSL2_eq' (d := 6) (by decide)
-      (by rw [card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_315
+      (by rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_315
   ·
-    have := hbe (by decide) (card_alt5 hB)
+    have := hbe (by decide) (Ch4.L4314Row.card_alt5 hB)
     omega
   · exact absurd (hbe (by decide) (card_L32 hB)).2 oSL2_ne_21
-  · exact absurd (hbe (by decide) (card_alt6 hB)).2 oSL2_ne_45
-  · exact absurd (hbe (by decide) (card_hat6 hB)).2 oSL2_ne_135
+  · exact absurd (hbe (by decide) (Ch4.L4314Row.card_alt6 hB)).2 oSL2_ne_45
+  · exact absurd (hbe (by decide) (Ch4.L4314Row.card_hat6 hB)).2 oSL2_ne_135
   ·
     exfalso
     rcases h with ⟨p, hp, hp3, hB, -⟩ | ⟨hB, -⟩
@@ -80,7 +85,7 @@ theorem rows_block
       obtain ⟨rfl, rfl⟩ := eq_five_of_sl2 hp (by omega) hn (b := 3 * n + 1) (by omega)
         (by rw [← h2, pow_succ]; ring)
       norm_num at h2
-    · have := hbe (by decide) (card_alt5 hB)
+    · have := hbe (by decide) (Ch4.L4314Row.card_alt5 hB)
       omega
   ·
     exfalso
@@ -89,8 +94,8 @@ theorem rows_block
       rw [card_block hD hO2] at h2
       obtain ⟨rfl, rfl⟩ := eq_five_of_sl2 hp (by omega) hn (b := 3 * n) (by omega) h2.symm
       norm_num at h2
-    · exact absurd (hbe (by decide) (card_alt6 hB)).2 oSL2_ne_45
-    · exact absurd (hbe (by decide) (card_hat6 hB)).2 oSL2_ne_135
+    · exact absurd (hbe (by decide) (Ch4.L4314Row.card_alt6 hB)).2 oSL2_ne_45
+    · exact absurd (hbe (by decide) (Ch4.L4314Row.card_hat6 hB)).2 oSL2_ne_135
   ·
     exfalso
     obtain ⟨p, hp, hp3, ⟨V, hV, ⟨e⟩, -⟩, -⟩ := h
@@ -106,31 +111,31 @@ theorem rows_block
     rw [hbot, Subgroup.card_bot] at hcardV
     have : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
     omega
-  · exact absurd (hbe (by decide) (card_alt6 h.1)).2 oSL2_ne_45
+  · exact absurd (hbe (by decide) (Ch4.L4314Row.card_alt6 h.1)).2 oSL2_ne_45
   ·
     rcases h with ⟨hB | hB, hL⟩ | ⟨hB | hB, hL⟩
-    · have := hext hB (d₁ := 2) (d₂ := 4) (by decide) (hE 4) (fun Y _ hY => card_alt5 hY)
+    · have := hext hB (d₁ := 2) (d₂ := 4) (by decide) (hE 4) (fun Y _ hY => Ch4.L4314Row.card_alt5 hY)
       exact Or.inr ⟨by omega, Or.inl hL⟩
     · exact absurd (hext hB (d₁ := 3) (d₂ := 4) (by decide) (hE 4)
-        (fun Y _ hY => card_alt6 hY)).2 oSL2_ne_45
-    · have := hext hB (d₁ := 2) (d₂ := 4) (by decide) (hE 4) (fun Y _ hY => card_alt5 hY)
+        (fun Y _ hY => Ch4.L4314Row.card_alt6 hY)).2 oSL2_ne_45
+    · have := hext hB (d₁ := 2) (d₂ := 4) (by decide) (hE 4) (fun Y _ hY => Ch4.L4314Row.card_alt5 hY)
       exact Or.inr ⟨by omega, Or.inr (Or.inl hL)⟩
     · exact absurd (hext hB (d₁ := 3) (d₂ := 4) (by decide) (hE 4)
-        (fun Y _ hY => card_hat6 hY)).2 oSL2_ne_135
+        (fun Y _ hY => Ch4.L4314Row.card_hat6 hY)).2 oSL2_ne_135
   ·
     rcases h with ⟨⟨⟨e⟩⟩ | hB | hB | hB | hB | hB | hB, hL⟩
     · exact (hD.false_of_M22 (k := 0) (m := 1) (one_dvd 3)
         (by rw [Nat.card_congr e.toEquiv, pow_zero, one_mul, one_mul]; rfl)).elim
     · exact absurd (hbe (by decide) (card_L34 hB)).2 oSL2_ne_315
     · exact absurd (hext hB (d₁ := 3) (d₂ := 4) (by decide) (hE 4)
-        (fun Y _ hY => card_alt7 hY)).2 oSL2_ne_315
+        (fun Y _ hY => Ch4.L4314Row.card_alt7 hY)).2 oSL2_ne_315
     · exact absurd (hext hB (d₁ := 3) (d₂ := 4) (by decide) (hE 4)
         (fun Y _ hY => card_L32 hY)).2 oSL2_ne_21
     · exact absurd (hext hB (d₁ := 3) (d₂ := 3) (by decide) (hE 3)
         (fun Y _ hY => card_L32 hY)).2 oSL2_ne_21
     · exact absurd (hext hB (d₁ := 3) (d₂ := 4) (by decide) (hE 4)
-        (fun Y _ hY => card_alt6 hY)).2 oSL2_ne_45
-    · have := hext hB (d₁ := 2) (d₂ := 4) (by decide) (hE 4) (fun Y _ hY => card_alt5 hY)
+        (fun Y _ hY => Ch4.L4314Row.card_alt6 hY)).2 oSL2_ne_45
+    · have := hext hB (d₁ := 2) (d₂ := 4) (by decide) (hE 4) (fun Y _ hY => Ch4.L4314Row.card_alt5 hY)
       exact Or.inr ⟨by omega, Or.inr (Or.inr (Or.inl hL))⟩
   ·
     exfalso
@@ -142,11 +147,11 @@ theorem rows_block
     · exact absurd (hext hB (d₁ := 3) (d₂ := 1 + 2 * 3) (by decide) (hX 3)
         (fun Y _ hY => card_L32 hY)).2 oSL2_ne_21
     · exact absurd (hext hB (d₁ := 3) (d₂ := 6) (by decide) (hE 6)
-        (fun Y _ hY => card_hat6 hY)).2 oSL2_ne_135
-  · have := hbe (by decide) (card_alt5 h.1)
+        (fun Y _ hY => Ch4.L4314Row.card_hat6 hY)).2 oSL2_ne_135
+  · have := hbe (by decide) (Ch4.L4314Row.card_alt5 h.1)
     omega
   ·
-    have := hext h.1 (d₁ := 2) (d₂ := 1 + 2 * 2) (by decide) (hX 2) (fun Y _ hY => card_alt5 hY)
+    have := hext h.1 (d₁ := 2) (d₂ := 1 + 2 * 2) (by decide) (hX 2) (fun Y _ hY => Ch4.L4314Row.card_alt5 hY)
     omega
   ·
     rcases h with ⟨hL, hB | hB | hB | hB | hB | hB⟩
@@ -154,18 +159,18 @@ theorem rows_block
       obtain ⟨V, hVn, hPV, hPY⟩ := hB
       have h1 := card_eq_quot_mul (V := V)
       have hM : Nat.card ↥CFSG.Blueprint.NativeSporadic.M22 = 443520 :=
-        card_of_isSporadic_M22' ⟨MulEquiv.refl _⟩
-      rw [card_isExtraspecial2 hPV, card_hatM22 hPY,
+        Vol2.Ch10.A312C.card_m22 ⟨MulEquiv.refl _⟩
+      rw [card_isExtraspecial2 hPV, card_hat_M22 hPY,
         show (1330560 : ℕ) = 3 * Nat.card ↥CFSG.Blueprint.NativeSporadic.M22 from by
           rw [hM]] at h1
       exact hD.false_of_M22 (k := 1 + 2 * 6) (m := 3) dvd_rfl (by rw [h1]; ring)
     · exfalso
       obtain ⟨V, hVn, hPV, ⟨e⟩⟩ := hB
       have h1 := card_eq_quot_mul (V := V)
-      rw [card_isE2 hPV, Nat.card_congr e.toEquiv] at h1
+      rw [Ch4.L4314Row.card_isE2 hPV, Nat.card_congr e.toEquiv] at h1
       exact hD.false_of_M24 (k := 11) (by rw [h1, mul_comm]; rfl)
-    · exact Or.inr ⟨hD.eq_two' (card_alt5 hB), Or.inr (Or.inr (Or.inr hL))⟩
-    · exact absurd (hD.oSL2_eq' (by decide) (card_hat6 hB)) oSL2_ne_135
+    · exact Or.inr ⟨hD.eq_two' (Ch4.L4314Row.card_alt5 hB), Or.inr (Or.inr (Or.inr hL))⟩
+    · exact absurd (hD.oSL2_eq' (by decide) (Ch4.L4314Row.card_hat6 hB)) oSL2_ne_135
     · exact absurd (hD.oSL2_eq' (by decide) (card_L42 hB)) oSL2_ne_315
     · exact absurd (hD.oSL2_eq' (by decide) (card_L32 hB)) oSL2_ne_21
   ·
@@ -179,21 +184,21 @@ theorem rows_block
       have hE32 : 2 ^ 5 ≤ Nat.card ↥V := by
         rw [show (2 : ℕ) ^ 5 = 2 ^ (1 + 2 * 2) by norm_num, ← card_isExtraspecial2 hE5]
         exact Subgroup.card_le_card_group E
-      rw [Vol2.Ch11.SecA.card_alt5 hPY, hk] at h1
+      rw [Ch4.L4314Row.card_alt5 hPY, hk] at h1
       have h2 := hbe (d := k + 2) (o := 15) (by decide) (by rw [h1, pow_add]; ring)
       have h3 := oSL2_eq_fifteen h2.2
       rw [hk] at hE32
       have : 5 ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).mp hE32
       omega
     · exact absurd (hext hB (d₁ := 3) (d₂ := 6) (by decide)
-        (fun V _ hV => card_isZ4Cubed hV) (fun Y _ hY => card_L32 hY)).2 oSL2_ne_21
+        (fun V _ hV => Ch4.L4314Row.card_isZ4Cubed hV) (fun Y _ hY => card_L32 hY)).2 oSL2_ne_21
   ·
     exfalso
     rcases h with ⟨hB | hB, -⟩
     · exact absurd (hext hB (d₁ := 3) (d₂ := 1 + 2 * 3) (by decide) (hX 3)
         (fun Y _ hY => card_L32 hY)).2 oSL2_ne_21
     · exact absurd (hext hB (d₁ := 3) (d₂ := 6) (by decide) (hE 6)
-        (fun Y _ hY => card_hat6 hY)).2 oSL2_ne_135
+        (fun Y _ hY => Ch4.L4314Row.card_hat6 hY)).2 oSL2_ne_135
   ·
     exfalso
     obtain ⟨-, h11, -⟩ := h
@@ -335,7 +340,7 @@ theorem card_perfectCore_of_classical [Finite Q] {P : Subgroup Q} {f : ℕ} (hf 
     ∃ a : ℕ, ((IsPSL 3 2 f ↥L ∨ IsSL3 (2 ^ f) ↥L) → a = 3) ∧ (IsPSp4 2 f ↥L → a = 4) ∧
       Nat.card (CFSG.pCore 2 ↥(perfectCore P)) = 2 ^ ((a - 1) * f) ∧
       Nat.card ↥(perfectCore P) = 2 ^ (a * f) * (2 ^ (2 * f) - 1) := by
-  have hP' := isMaxParabolic2_top_subgroupOf hP
+  have hP' := L3312.isMaxParabolic2_subgroupOf hP
   have hPL : P ≤ L := hP.1.1
   have hcore : (perfectCore (P.subgroupOf L)).map L.subtype = perfectCore P := by
     rw [CFSG.Quasithin.map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPL]
@@ -348,7 +353,7 @@ theorem card_perfectCore_of_classical [Finite Q] {P : Subgroup Q} {f : ℕ} (hf 
     refine ⟨3, fun _ => rfl, fun h4 => ?_, ?_, ?_⟩
     · exfalso
       obtain ⟨o', ho', hY'⟩ := (Lie2Parabolic.two_part_of_type (Y := ↥L)).2 h4
-      have := (two_pow_mul_odd_inj ho ho' (hY.symm.trans hY')).1
+      have := (two_pow_mul_odd_eq ho ho' (hY.symm.trans hY')).1
       omega
     · rw [A312.card_pCore_eq e]
       exact h1.1
@@ -359,7 +364,7 @@ theorem card_perfectCore_of_classical [Finite Q] {P : Subgroup Q} {f : ℕ} (hf 
     refine ⟨4, fun h3 => ?_, fun _ => rfl, ?_, ?_⟩
     · exfalso
       obtain ⟨o', ho', hY'⟩ := (Lie2Parabolic.two_part_of_type (Y := ↥L)).1 h3
-      have := (two_pow_mul_odd_inj ho ho' (hY.symm.trans hY')).1
+      have := (two_pow_mul_odd_eq ho ho' (hY.symm.trans hY')).1
       omega
     · rw [A312.card_pCore_eq e]
       exact h1.1
@@ -372,7 +377,7 @@ theorem a312C2_block (hExcSq : FactExcParabolicO2NeSq) (hD : BarData B n)
   obtain ⟨⟨m, hm⟩, hrk, P, hP, rfl⟩ := h
   obtain ⟨hm1, hcm⟩ := Vol2.Ch11.SecA.card_of_isPSL_two_two hm
   have hn := hD.two_le
-  obtain ⟨rfl, -⟩ := two_pow_mul_odd_inj (odd_oSL2 hm1) (odd_oSL2 (m := n) (by omega))
+  obtain ⟨rfl, -⟩ := two_pow_mul_odd_eq (odd_oSL2 hm1) (odd_oSL2 (m := n) (by omega))
     (hcm.symm.trans hD.cardQ)
   have hcB := card_block hD hO2
   have h168 : Nat.card ↥L = 168 → False := fun hL => by
@@ -394,7 +399,7 @@ theorem a312C2_block (hExcSq : FactExcParabolicO2NeSq) (hD : BarData B n)
   have hfm : ∀ {f a : ℕ}, Nat.card ↥(perfectCore P) = 2 ^ (a * f) * (2 ^ (2 * f) - 1) →
       1 ≤ f → f = m ∧ a * f = 3 * m := by
     intro f a h1 hf1
-    have h2 := two_pow_mul_odd_inj (odd_oSL2 hf1) (odd_oSL2 (m := m) hm1) (h1.symm.trans hcB)
+    have h2 := two_pow_mul_odd_eq (odd_oSL2 hf1) (odd_oSL2 (m := m) hm1) (h1.symm.trans hcB)
     have h3 : f = m := by
       rcases lt_trichotomy f m with hlt | heq | hgt
       · exact absurd h2.2 (oSL2_lt_oSL2 hlt).ne
@@ -409,7 +414,7 @@ theorem a312C2_block (hExcSq : FactExcParabolicO2NeSq) (hD : BarData B n)
       exact ⟨Or.inl hL, P, hP, rfl⟩
   · rcases (show f = 1 ∨ 2 ≤ f by omega) with rfl | hf2
     · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hL
-      exact (h168 (by rw [Nat.card_congr e.toEquiv, card_sl3, hK]; norm_num)).elim
+      exact (h168 (by rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]; norm_num)).elim
     · obtain ⟨a, -, -, -, hcard⟩ := card_perfectCore_of_classical hf2 (Or.inl (Or.inr hL)) hP
       obtain ⟨rfl, -⟩ := hfm hcard (by omega)
       exact ⟨Or.inr hL, P, hP, rfl⟩

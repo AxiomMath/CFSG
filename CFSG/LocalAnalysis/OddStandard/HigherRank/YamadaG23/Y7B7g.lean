@@ -14,9 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y7b_B_le_H_aux (c : Ctx7 G L) (hb : B5Std c) : c.s.fr.B ≤ c.s.H :=
-  (s3_B_le_S c.s).trans ((s3_S_le_L c.s).trans (s3_L_le_H c.s hb.hH.hS))
-
 private theorem y7b_t_conj_M3 (c : Ctx7 G L) (hb : B5Std c) {m : G} (hm : m ∈ M3 c.s) :
     c.s.t * m * c.s.t⁻¹ ∈ M3 c.s :=
   y54_R_norm_M3 c.toCtx5 hb.hH c.s.t (s3_t_mem_R c.s) m hm
@@ -50,7 +47,7 @@ private theorem y7b_BM_comm_mem_M3 (c : Ctx7 G L) (hb : B5Std c) :
     exact (M3 c.s).inv_mem (hBm b hbB m hm)
   have hBB : ∀ b ∈ c.s.fr.B, ∀ b' ∈ c.s.fr.B, ⁅b, b'⁆ ∈ M3 c.s := by
     intro b hbB b' hb'B
-    have h := y7b_B_comm_mem_V hb.hH b hbB b' hb'B
+    have h := y5_B_comm hb.hH b hbB b' hb'B
     rw [← y7b_E_inf_F hb.hH] at h
     exact hFM3 (Subgroup.mem_inf.mp h).2
   intro u hu v hv
@@ -77,7 +74,7 @@ private theorem y7b_BM_comm_t_mem_M3 (c : Ctx7 G L) (hb : B5Std c) :
   obtain ⟨b, hbB, m, hm, rfl⟩ := (y7b_mem_BM c hb).mp hu
   have hbt : ⁅b, c.s.t⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.mpr
-      (Subgroup.mem_centralizer_singleton_iff.mp (y7b_B_le_H_aux c hb hbB))
+      (Subgroup.mem_centralizer_singleton_iff.mp (y7b_B_le_H c hb hbB))
   have hmt : ⁅m, c.s.t⁆ ∈ M3 c.s := by
     have htm : ⁅c.s.t, m⁆ ∈ M3 c.s := by
       have hconj : c.s.t * m * c.s.t⁻¹ ∈ M3 c.s := y7b_t_conj_M3 c hb hm
@@ -216,7 +213,7 @@ theorem y7b_exists_rhoB (c : Ctx7 G L) (hb : B5Std c) :
       obtain ⟨b, hbB, m, hm, rfl⟩ := (y7b_mem_BM c hb).mp hu
       rw [commutatorElement_mul_right_eq_mul_conj]
       have hnb : ⁅(n : G), b⁆ ∈ M3 c.s := by
-        have h := y7b_B_comm_mem_V hb.hH (n : G) hnB b hbB
+        have h := y5_B_comm hb.hH (n : G) hnB b hbB
         rw [← y7b_E_inf_F hb.hH] at h
         have hF : ⁅(n : G), b⁆ ∈ c.s.fr.F := (Subgroup.mem_inf.mp h).2
         change ⁅(n : G), b⁆ ∈ ⁅C3 c.s, normIn L c.s.fr.F⁆ ⊔ c.s.fr.F

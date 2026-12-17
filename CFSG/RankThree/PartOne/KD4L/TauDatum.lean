@@ -15,11 +15,6 @@ open CFSG.LieType.AlgebraicGroups
 
 section Aux
 
-theorem isAlgebraic_zmod_of_isAlgClosure' (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Finite K]
-    [CharP K p] (L : Type) [Field L] [Algebra K L] [IsAlgClosure K L] [CharP L p] :
-    letI := ZMod.algebra L p; Algebra.IsAlgebraic (ZMod p) L :=
-  CFSG.RankThree.PartOne.KE.isAlgebraic_zmod_of_isAlgClosure (k := K)
-
 
 @[expose] def d4Aux : E6EvenFixedRootDatum (AlgebraicClosure (ZMod 2)) :=
   have hJ := (gammaStable_iff_mem_e6QpSupport (e6QpSupport 14)).2 ⟨14, rfl⟩
@@ -192,8 +187,8 @@ theorem tauF_rootSL2 (f : ℕ) (hf : 1 ≤ f) (j : Fin TwistTag.E6.tag.rank) (A 
     (tauF L ℓ f hf x : ModGL TwistTag.E6.tag L) =
       rootSL2 TwistTag.E6.tag L (permLattice TwistTag.E6.perm (Pi.single j 1))
         (Matrix.SpecialLinearGroup.map (iterateFrobenius L ℓ f) A) := by
-  rw [tauF_apply, hx, rootSL2_single', frobTwist_simpleRootSL2, permLattice_single,
-    rootSL2_single']
+  rw [tauF_apply, hx, KD4T.rootSL2_single_apply', frobTwist_simpleRootSL2, permLattice_single,
+    KD4T.rootSL2_single_apply']
 
 variable (L ℓ) in
 @[expose] def tauDatum (f : ℕ) (hf : 1 ≤ f) :
@@ -209,7 +204,7 @@ variable (L ℓ) in
   orbit_orthogonal := d4Gen.orbit_orthogonal
   orbit_reflection := d4Gen.orbit_reflection
   F := tauF L ℓ f hf
-  map_torusGroup := map_subgroupOf_adjointGroup (tauF_apply f hf) torusGroup_le_adjointGroup
+  map_torusGroup := map_subgroupOf_adjointGroup (tauF_apply f hf) LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (map_frobTwistGL_torusGroup ℓ f (diagramMap_mem_normalizer TwistTag.E6))
   map_rootSubgroup := fun α hα α' hα' => by
     have hα'' : α' = permLattice TwistTag.E6.perm α :=

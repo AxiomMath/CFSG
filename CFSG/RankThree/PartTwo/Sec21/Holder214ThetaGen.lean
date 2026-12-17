@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214EThmA
 public import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,16 +18,6 @@ section General
 
 variable {N : Type*} [Group N]
 
-theorem mulAut_mul_conj_mul_inv (σ : MulAut N) (x : N) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem apply_eq_of_commute_conj (hZ : Subgroup.center N = ⊥) {σ : MulAut N} {x : N}
-    (h : MulAut.conj x * σ = σ * MulAut.conj x) : σ x = x := by
-  apply KS14.conj_injective_of_center_eq_bot hZ
-  rw [← mulAut_mul_conj_mul_inv, ← h, mul_inv_cancel_right]
-
 theorem noInvol_of_fixSub [Finite N] (hZ : Subgroup.center N = ⊥)
     (hAut : Nat.card (MulAut N) ≤ 2 * Nat.card N)
     (hfix : ∀ w : MulAut N, orderOf w = 2 →
@@ -36,7 +27,7 @@ theorem noInvol_of_fixSub [Finite N] (hZ : Subgroup.center N = ⊥)
     t = 1 := by
   by_contra ht1
   have hto : orderOf t = 2 := orderOf_eq_prime ht2 ht1
-  have hinj := KS14.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set F₀ : Subgroup N := F.comap (MulAut.conj : N →* MulAut N) with hF₀
   have hFin : F ≤ (MulAut.conj : N →* MulAut N).range := by
     intro f hf
@@ -50,7 +41,7 @@ theorem noInvol_of_fixSub [Finite N] (hZ : Subgroup.center N = ⊥)
   have hle : F₀ ≤ CFSG.Sporadic.Schreier.fixSub t := by
     intro x hx
     rw [CFSG.Sporadic.Schreier.mem_fixSub]
-    exact apply_eq_of_commute_conj hZ (Subgroup.mem_centralizer_iff.mp ht _ hx)
+    exact apply_eq_of_conj_comm hZ (Subgroup.mem_centralizer_iff.mp ht _ hx)
   exact hfix t hto (hF₀9 ▸ Subgroup.card_dvd_of_le hle)
 
 theorem noInvol_of_fixNine (hZ : Subgroup.center N = ⊥)
@@ -60,10 +51,10 @@ theorem noInvol_of_fixNine (hZ : Subgroup.center N = ⊥)
     (hF9 : Nat.card F = 9) (t : MulAut N) (ht : t ∈ Subgroup.centralizer (F : Set (MulAut N)))
     (ht2 : t ^ 2 = 1) : t = 1 := by
   have h9 : Nat.card (F.comap (MulAut.conj : N →* MulAut N)) = 9 := by
-    rw [← Subgroup.card_map_of_injective (KS14.conj_injective_of_center_eq_bot hZ),
+    rw [← Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ),
       Subgroup.map_comap_eq_self hFin, hF9]
   exact H _ h9 t ht2 fun x hx =>
-    apply_eq_of_commute_conj hZ (Subgroup.mem_centralizer_iff.mp ht _ hx)
+    apply_eq_of_conj_comm hZ (Subgroup.mem_centralizer_iff.mp ht _ hx)
 
 theorem false_of_noInvol
     (h : ∀ F : Subgroup (MulAut N), F ≤ (MulAut.conj : N →* MulAut N).range →

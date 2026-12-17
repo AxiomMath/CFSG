@@ -48,26 +48,6 @@ section Su
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
-theorem B12_inf_B23 : B12 K p f ⊓ B23 K p f = ⊥ := by
-  rw [eq_bot_iff]
-  rintro g ⟨⟨A, rfl⟩, ⟨A', hA'⟩⟩
-  rw [Subgroup.mem_bot]
-  have h' := congrArg (fun g : Su K p f 3 => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hA'
-  simp only [coe_embSUid] at h'
-  have e00 := congrFun (congrFun h' 0) 0
-  have e01 := congrFun (congrFun h' 0) 1
-  have e10 := congrFun (congrFun h' 1) 0
-  simp [embPair] at e00 e01 e10
-  have hdet := A.2.1
-  rw [Matrix.det_fin_two] at hdet
-  have e11 : ((A : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 := by
-    rw [← e00, ← e01, ← e10] at hdet
-    simpa using hdet
-  have hA1 : A = 1 := by
-    refine Subtype.ext (Units.ext (Matrix.ext fun i j => ?_))
-    fin_cases i <;> fin_cases j <;> simp [← e00, ← e01, ← e10, e11]
-  rw [hA1, map_one]
-
 end Su
 
 end CFSG.ClassicalInvolution.PhanD4

@@ -83,9 +83,6 @@ theorem un5c_g_mem_U (s a b c : hK.fixedField) :
     ⟨_, _, 0, hs, hC, rfl⟩
   rwa [← mat_injective (hgm.trans (un5c_mat_g hK s a b c).symm)]
 
-theorem un5c_mat_fieldAut (σ : K ≃+* K) (g : hypSU hK 2 1) :
-    mat (fieldAut hK σ g) = (mat g).map σ := rfl
-
 theorem un5c_barInvT (s : hK.fixedField) :
     barInvT hK (un5c_A (s : K)) = !![1, 0; -(s : K), 1] := by
   symm

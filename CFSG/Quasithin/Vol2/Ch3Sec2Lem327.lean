@@ -12,56 +12,7 @@ open CFSG.Open CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem isTISetUnder_of_eq_conjClosure {V M : Subgroup G} (h : V = conjClosure V M) :
-    IsTISetUnder V M := by
-  intro g hg hgn
-  refine (hgn ?_).elim
-  rw [h]
-  exact le_normalizer_conjClosure V M hg
-
-private theorem le_normalizer_conjClosure_aux {A I X : Subgroup G}
-    (hAI : A ≤ Subgroup.normalizer (I : Set G)) (hXA : X ≤ Subgroup.normalizer (A : Set G)) :
-    A ≤ Subgroup.normalizer (conjClosure I X : Set G) := by
-  have key : ∀ a ∈ A, ∀ y ∈ conjClosure I X, a * y * a⁻¹ ∈ conjClosure I X := by
-    intro a ha y hy
-    have hle : conjClosure I X ≤ (conjClosure I X).comap (MulAut.conj a).toMonoidHom := by
-      refine conjClosure_le fun x hx i hi => ?_
-      show a * (x * i * x⁻¹) * a⁻¹ ∈ conjClosure I X
-      have ha' : x⁻¹ * a * x ∈ A := by
-        have := (Subgroup.mem_normalizer_iff.mp (hXA (X.inv_mem hx)) a).mp ha
-        simpa using this
-      have h2 : (x⁻¹ * a * x) * i * (x⁻¹ * a * x)⁻¹ ∈ I :=
-        (Subgroup.mem_normalizer_iff.mp (hAI ha') i).mp hi
-      have e : x * ((x⁻¹ * a * x) * i * (x⁻¹ * a * x)⁻¹) * x⁻¹ = a * (x * i * x⁻¹) * a⁻¹ := by
-        group
-      rw [← e]
-      exact mem_conjClosure hx h2
-    exact hle hy
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key a ha y, fun hy => ?_⟩
-  have := key a⁻¹ (A.inv_mem ha) _ hy
-  simpa [mul_assoc] using this
-
 variable [Finite G]
-
-theorem isTISetUnder_of_stmt3_2_5 (h325 : Stmt3_2_5) {T L V₀ : Subgroup G}
-    (hfsu : FSU G T L V₀) (hL : L = conjClosure L T) :
-    IsTISetUnder (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)) := by
-  obtain ⟨-, -, hcases⟩ := h325 G T L V₀ hfsu hL
-  rw [← hL]
-  rcases hcases with ⟨-, hVM⟩ | ⟨hV, -, -, -, hTI⟩ | ⟨-, -, ⟨t, ht, htN⟩, hall⟩
-  · exact isTISetUnder_of_eq_conjClosure hVM
-  · rw [← hV]
-    exact hTI
-  · exact isTISetUnder_of_eq_conjClosure (hall t ht htN).1.symm
-
-theorem isTISetUnder_of_stmt3_2_5_of_le_normalizer (h325 : Stmt3_2_5) {T L V₀ : Subgroup G}
-    (hfsu : FSU G T L V₀) (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
-    IsTISetUnder (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)) :=
-  isTISetUnder_of_stmt3_2_5 h325 hfsu (le_antisymm (le_conjClosure L T)
-    (conjClosure_le fun _ ht l hl => (Subgroup.mem_normalizer_iff.mp (hTL ht) l).mp hl))
 
 theorem lieModel_autOn_fsuV_of_case3_2_6_iii {T L V₀ : Subgroup G} (hfsu : FSU G T L V₀)
     (hiii : Case3_2_6_iii T L V₀) : LieModel ↥(autOn L (conjClosure V₀ T)) .PSL 3 2 1 := by

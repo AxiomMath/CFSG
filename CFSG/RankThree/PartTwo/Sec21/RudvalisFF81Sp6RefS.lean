@@ -1,10 +1,11 @@
 module
 
-public import Certificates.Certificate899107
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6Transv
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.ClassicalGroups.Symplectic.Sp6ThreeLocalLevi
 import CFSG.Certificates.Kernel.Sp62Pk.Sound
+import Certificates.Kernel.Misc.Sp6RefS.FactsR
+public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6RefSFacts
 
 public section
 
@@ -29,14 +30,14 @@ theorem Op_map_of_injective {f : G →* G'} (hf : Function.Injective f) (H : Sub
         ((L41.Op_isPGroup _).comap_of_injective f hf)
       · exact (Subgroup.mem_map_iff_mem hf).mp (L41.Op_le _ hx)
       · rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
-        exact L41.Op_conj_mem (Subgroup.mem_map_of_mem f hh) hx
+        exact FF79.Op_conj_mem (Subgroup.mem_map_of_mem f hh) hx
     calc Op p (H.map f) = ((Op p (H.map f)).comap f).map f :=
           (Subgroup.map_comap_eq_self hle).symm
       _ ≤ (Op p H).map f := Subgroup.map_mono hN
   · refine L41.le_Op_of_normalized (Subgroup.map_mono (L41.Op_le H)) ?_
       ((L41.Op_isPGroup H).map f)
     rintro _ ⟨h, hh, rfl⟩ _ ⟨x, hx, rfl⟩
-    exact ⟨h * x * h⁻¹, L41.Op_conj_mem hh hx, by rw [map_mul, map_mul, map_inv]⟩
+    exact ⟨h * x * h⁻¹, FF79.Op_conj_mem hh hx, by rw [map_mul, map_mul, map_inv]⟩
 
 omit [Finite G] [Finite G'] in
 theorem map_cen_inf_cen {f : G →* G'} (hf : Function.Injective f) {R : Subgroup G'}
@@ -49,10 +50,8 @@ end OpMap
 section Cert
 
 
-theorem cert899107_facts : Sp6RefSFacts := Certificates.certificate899107
-
 theorem c7_ok107 : closureOK (c7P.map Prod.fst) (closureT (c7P.map Prod.fst)) 648 = true :=
-  cert899107_facts.2.2
+  CertificateChecks.KernelMisc.Sp6RefS.Facts.sp6RefSFacts_kernel.2.2
 
 theorem pairs107 : nP.all pairCheck = true ∧ c7P.all pairCheck = true :=
   ⟨CFSG.KC.Sp62.all_pairs (by decide +kernel), CFSG.KC.Sp62.all_pairs (by decide +kernel)⟩
@@ -83,7 +82,7 @@ theorem mat6_sw01E : mat6 sw01E = dec6 sw01C :=
   mat6_ofCode _ _
 
 theorem facts107 : Sp6RefSAt zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH fl0E fl2E sw01E c0E c1E :=
-  cert899107_facts.2.1 zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH fl0E fl2E sw01E c0E c1E mat6_zH mat6_tH (mat6_ofCode _ _)
+  CertificateChecks.KernelMisc.Sp6RefS.Facts.sp6RefSFacts_kernel.2.1 zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH fl0E fl2E sw01E c0E c1E mat6_zH mat6_tH (mat6_ofCode _ _)
     mat6_fl2E mat6_sw01E (mat6_ofCode _ _) (mat6_ofCode _ _)
 
 noncomputable abbrev nSub : Subgroup H6 :=
@@ -149,11 +148,6 @@ theorem exists_nSub_l1 {a b c : ℕ} (ha : a < 6) (hb : b < 6) (hc : c < 6)
 noncomputable abbrev c7Sub : Subgroup H6 :=
   Subgroup.closure (genSet c7P pairs107.2)
 
-private theorem w3_eq : vecElt zH ![1, 1, 1] = zH 0 * zH 1 * zH 2 := by
-  simp only [vecElt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, pow_one, pow_one, pow_one]
-
 private theorem c7Sub_closure : c7Sub = Subgroup.closure {c0E, c1E} := by
   apply le_antisymm
   · rw [Subgroup.closure_le]
@@ -168,7 +162,7 @@ private theorem c7Sub_closure : c7Sub = Subgroup.closure {c0E, c1E} := by
     · exact ofCode_mem_closure pairs107.2 (List.mem_cons_of_mem _ (List.mem_cons_self ..))
 
 theorem c7Sub_eq : c7Sub = Subgroup.centralizer {vecElt zH ![1, 1, 1]} := by
-  rw [c7Sub_closure, facts107.2.1, w3_eq]
+  rw [c7Sub_closure, facts107.2.1, Sp6Levi.vecElt_one_one_one]
 
 noncomputable def sH (k : Fin 5) : H6 :=
   repSE fl2E sw01E k

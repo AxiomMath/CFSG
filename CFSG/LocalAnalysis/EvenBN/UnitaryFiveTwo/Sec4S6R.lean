@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6Q
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem Data.Hyp.M_le_normalizer_Y :
   intro m hm
   have hmK : m ∈ d.K := h.M_le_K (h.Y_le_K' hKU) (Data.Hyp.K₃_le_K hKU) hm
   have hmK' : m ∈ K₀ ⊔ d.tc K₀ := by rw [← hf.K_eq_tc]; exact hmK
-  obtain ⟨a, ha, b, hb, hmab⟩ := KProd.exists_mul_of_mem_sup_of_comm hf.comm_elem hmK'
+  obtain ⟨a, ha, b, hb, hmab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hf.comm_elem hmK'
   have hθa : a * (d.t * a * d.t) ∈ d.X₂ ⊔ d.F := h.theta_component_mem hKU hf hm ha hb hmab
   have hba : b * a = a * b := (hf.comm_elem a ha b hb).symm
   have hθb : b * (d.t * b * d.t) ∈ d.X₂ ⊔ d.F := by

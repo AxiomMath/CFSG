@@ -39,7 +39,7 @@ theorem burnsideF4r_nonfused_of_graph (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z
   obtain ⟨T₀, hT₀⟩ := burnsideF4j_exists_sylow (M₁ ⊓ M₂)
   have hT₀' : IsSylowTwoOf T₀ (M₁ ⊓ M₂) := hT₀
   have hsP : IsPGroup 2 (Subgroup.zpowers s) :=
-    CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one, pow_two, hs2])
+    ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, pow_two, hs2])
   obtain ⟨c, hc, hle⟩ := CFSG.Quasithin.F7.isSylowTwoOf_exists_conj_le hT₀'
     ((Subgroup.zpowers_le (H := M₁ ⊓ M₂)).mpr hsM) hsP
   set Tb := conjSub c T₀ with hTbdef

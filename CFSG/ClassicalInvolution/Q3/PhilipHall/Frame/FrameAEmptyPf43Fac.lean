@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43HsStab
+import CFSG.Shared.ClassicalInvolution.AschTight.E2StarTargets
 
 public section
 
@@ -45,22 +46,6 @@ private theorem subgroupOf_mem_aStar_restrict_aux (hΩ : HypOmegaGen Ω) {K Y : 
     · exact ⟨subgroupOf_mem_restrictFamily hcΩ hcY,
         Or.inr (Or.inr ⟨twinSet_subgroupOf hbY hcY htw, subgroupOf_ne_of_ne hbY hcY hne⟩)⟩
 
-omit [Finite G] in
-private theorem commutator_le_sup_inf_of_subgroupOf_aux {Y A B : Subgroup G} (hA : A ≤ Y)
-    (hB : B ≤ Y)
-    (h : ⁅A.subgroupOf Y, B.subgroupOf Y⁆ ≤
-      (oddCoreOf (A.subgroupOf Y) ⊔ classicalInvolutionOddCore ↥Y) ⊓
-        (oddCoreOf (B.subgroupOf Y) ⊔ classicalInvolutionOddCore ↥Y)) :
-    ⁅A, B⁆ ≤ (oddCoreOf A ⊔ oddCoreOf Y) ⊓ (oddCoreOf B ⊔ oddCoreOf Y) := by
-  have h1 := Subgroup.map_mono (f := Y.subtype) h
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB] at h1
-  refine h1.trans ((Subgroup.map_inf_le _ _ _).trans ?_)
-  rw [Subgroup.map_sup, Subgroup.map_sup, oddCoreOf_subgroupOf hA, oddCoreOf_subgroupOf hB,
-    Subgroup.map_subgroupOf_eq_of_le ((oddCoreOf_le_self A).trans hA),
-    Subgroup.map_subgroupOf_eq_of_le ((oddCoreOf_le_self B).trans hB)]
-  exact le_rfl
-
 end RestrictAux
 
 namespace FrameCfg
@@ -100,7 +85,7 @@ theorem mem_sigmaOf_of_le (cfg : FrameCfg K z J zJ S) {L : Subgroup T}
     rw [Subgroup.map_subgroupOf_eq_of_le hLH] at h1
     exact (aStar_subset_dstarComp_gen hΩg hK h1).2
   ·
-    obtain ⟨R, hR, hRL, -⟩ := exists_mem_RSet_ge hL (isPGroup_two_bot' (G := T)) bot_le
+    obtain ⟨R, hR, hRL, -⟩ := exists_mem_RSet_ge hL (isPGroup_two_bot (G := T)) bot_le
     obtain ⟨n, -, hRn, hKn⟩ := (Thm3A.thm3R_lift_stab hQ hΦ hKΦ hnA
       (subgroupOf_mem_restrictFamily hL hLH) hLA Relation.ReflTransGen.refl).2 _
       (hRL.subgroupOf hLH)
@@ -120,7 +105,7 @@ theorem mem_sigmaOf_of_le (cfg : FrameCfg K z J zJ S) {L : Subgroup T}
     by_cases hLK : L = conjSub (n : T) K
     · rw [hLK]
       exact hKnS
-    · exact hKnS.tail ⟨hL, Or.inl (omegaNbr_subset_omegaStarNbr_gen hΩg _
+    · exact hKnS.tail ⟨hL, Or.inl (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩg _
         ⟨hL, hLK, R, hR, hRL.1, hRN⟩)⟩
 
 theorem sigmaNorm_le_sigmaStarNorm (cfg : FrameCfg K z J zJ S) :

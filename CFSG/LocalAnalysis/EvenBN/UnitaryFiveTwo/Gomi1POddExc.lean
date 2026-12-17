@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddShape
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddSp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,7 +46,7 @@ theorem gomiOdd_false_of_g2 {M : Type} [Group M] [Finite M] {p f : ℕ}
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
-  have h2 := gomiOdd_two_ne_zero hodd
+  have h2 := two_ne_zero_of_odd_card' hodd
   exact gomiOdd_false_of_shape h2 h2 S E' hE'card hE'sq
 
 theorem gomiOdd_false_of_d4 {M : Type} [Group M] [Finite M] {p f : ℕ}
@@ -60,7 +61,7 @@ theorem gomiOdd_false_of_d4 {M : Type} [Group M] [Finite M] {p f : ℕ}
   have hodd₂ : Odd (Nat.card F₂) := by
     rw [hc₂]
     exact hq
-  exact gomiOdd_false_of_shape (gomiOdd_two_ne_zero hodd₁) (gomiOdd_two_ne_zero hodd₂) S E'
+  exact gomiOdd_false_of_shape (two_ne_zero_of_odd_card' hodd₁) (two_ne_zero_of_odd_card' hodd₂) S E'
     hE'card hE'sq
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P

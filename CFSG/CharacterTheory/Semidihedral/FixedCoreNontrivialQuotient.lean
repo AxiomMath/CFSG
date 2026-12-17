@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -97,7 +99,7 @@ theorem mem_dihedral_cases {d s : E} (hs : s * s = 1) (hsd : s * d * s⁻¹ = d�
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact ⟨i, Or.inl rfl⟩
     · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      rcases zpowers_cases_of_mul_self hs (s ^ j) (Subgroup.zpow_mem_zpowers s j) with h | h
+      rcases zpowers_involution hs (s ^ j) (Subgroup.zpow_mem_zpowers s j) with h | h
       · exact ⟨0, Or.inl (by rw [h, zpow_zero])⟩
       · exact ⟨0, Or.inr (by rw [h, zpow_zero, one_mul])⟩
   | one => exact ⟨0, Or.inl (zpow_zero d).symm⟩
@@ -166,7 +168,7 @@ theorem commute_of_odd_of_normalizes [Finite E] {d s x : E} (hd4 : orderOf d = 4
         have : (2 * k + 1) * (2 * k + 1) = 4 * (k * k + k) + 1 := by ring
         rw [this, zpow_add, zpow_mul, show ((4 : ℤ)) = ((4 : ℕ) : ℤ) by norm_num, zpow_natCast,
           ← hd4, pow_orderOf_eq_one, one_zpow, one_mul, zpow_one]
-      have hxx : x ∈ Subgroup.zpowers (x * x) := mem_zpowers_sq_of_odd hxodd
+      have hxx : x ∈ Subgroup.zpowers (x * x) := mem_zpowers_mul_self_of_odd hxodd
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxx
       have hc : Commute (x * x) d := by
         calc (x * x) * d = (x * x) * d * (x * x)⁻¹ * (x * x) := by group

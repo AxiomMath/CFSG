@@ -262,3 +262,15 @@ theorem exists_eq_smul_of_mem_tailSpace_minusFamily [Finite K] (h2 : (2 : K) = 0
 end Minus
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.LieType.Steinberg
+open CFSG.Assembly.LowTwoRank
+open CFSG.Blueprint
+open CFSG.LieType.Universal.Spin
+open CFSG.ClassicalGroups.Orthogonal
+open scoped Matrix
+variable {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type} [Field K] {Q₀ : (σ → K) → K}
+
+end CFSG.LieType.Steinberg

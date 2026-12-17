@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -21,7 +23,7 @@ theorem eq_conj_of_mulAut (hK : Nat.card K = 2) {n : ℕ} (hn : 3 ≤ n)
   classical
   obtain ⟨A, σ, ε, hε, hφ⟩ := CFSG.RankThree.PartOne.AUTSL.exists_eq_std_of_mulAut_sl hn φ
   have hσ : σ = 1 := RingEquiv.ext fun c => by
-    rcases eq_zero_or_eq_one_of_card_two hK c with rfl | rfl <;> simp
+    rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl <;> simp
   subst hσ
   rw [map_one, mul_one] at hφ
   rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl

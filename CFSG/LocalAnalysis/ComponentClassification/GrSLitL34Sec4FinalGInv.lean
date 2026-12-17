@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FinalGTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -67,17 +73,17 @@ theorem exists_seven_of_aut [Finite G] {B T : Subgroup G} (hB8 : IsEightGroup B)
       n⁻¹ * (b : G) * n = (σ b : G)) :
     ∃ h : G, ∃ e : ℕ, h ∈ normalizer (T : Set G) ∧ h ∈ normalizer (B : Set G) ∧
       h ^ 7 ^ e = 1 ∧ h ∉ centralizer (B : Set G) := by
-  obtain ⟨eB⟩ := GrS4.nonempty_mulAut_equiv_GL (E := ↥B)
+  obtain ⟨eB⟩ := Quasithin.J4Rad.exists_mulEquiv_GL_of_eight (W := ↥B)
     (fun u v => Subtype.ext (hB8.1.1 _ u.2 _ v.2)) (fun u => Subtype.ext (hB8.1.2 _ u.2)) hB8.2
   have : Finite (MulAut ↥B) := Finite.of_equiv _ eB.toEquiv.symm
   have hcard : Nat.card (MulAut ↥B) = 168 := by
-    rw [Nat.card_congr eB.toEquiv, LocalAnalysis.ComponentInitial.card_GL_three_zmod_two]
+    rw [Nat.card_congr eB.toEquiv, card_gl32]
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨σ, hσ⟩ := exists_prime_orderOf_dvd_card' (G := MulAut ↥B) 7 (by rw [hcard]; norm_num)
   obtain ⟨n, hnN, hn⟩ := hAut σ
   obtain ⟨c₀, hc₀C, hnc⟩ := GrS4.exists_mul_mem_normalizer hTsyl hnN
   have hc₀N : c₀ ∈ normalizer (B : Set G) :=
-    GrS4.mem_normalizer_of_forall_commute fun y hy => (mem_centralizer_iff.mp hc₀C y hy).symm
+    normalizer_of_commute fun y hy => (mem_centralizer_iff.mp hc₀C y hy).symm
   have hxb : ∀ b : ↥B, (n * c₀)⁻¹ * (b : G) * (n * c₀) = (σ b : G) := by
     intro b
     have h1 := hn b
@@ -149,7 +155,7 @@ theorem mem_normalizer_of_seven [Finite G] {T T₁ B Z : Subgroup G} {a z h : G}
   have hYne : Y ≠ T₁ := by
     intro hYT
     apply hN
-    have hinvN : h⁻¹ ∈ normalizer (T₁ : Set G) := GrS4.mem_normalizer_of_map_le_self (by
+    have hinvN : h⁻¹ ∈ normalizer (T₁ : Set G) := mem_normalizer_of_map_le (by
       rintro _ ⟨y, hy, rfl⟩
       have := (hmemY.mp (hYT ▸ hy : y ∈ Y)).2
       simpa using this)

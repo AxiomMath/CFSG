@@ -5,6 +5,7 @@ public import CFSG.YGroups.Exact.Model
 public import CFSG.Certificates.Kernel.YModel.SchCard
 public import CFSG.Certificates.Kernel.BenesSound
 public import CFSG.Certificates.Kernel.YModel.Sound
+import CFSG.Shared.Mathlib.Order.Basic
 
 public section
 
@@ -16,12 +17,6 @@ theorem apK_eq (k N X : Nat) : apK k N X = netApply k (2 ^ k) (repU (2 ^ k) k) N
   unfold apK
   rw [wid_eq]
 
-theorem land_mask_lt (P w : Nat) : Nat.land P (Nat.sub (Nat.shiftLeft 1 w) 1) < 2 ^ w := by
-  have : Nat.sub (Nat.shiftLeft 1 w) 1 < 2 ^ w := by
-    rw [shl1]
-    exact Nat.sub_lt (Nat.two_pow_pos w) Nat.one_pos
-  exact Nat.and_lt_two_pow P this
-
 theorem tauOK_spec {k w Z a p : Nat} {U TT NT : Nat → Nat} (h : tauOK k w U TT NT Z a p = true) :
     StagesValid k (NT a) ∧
       ((ptL (TT a) = 0 ∧ apK k (NT a) (idP k) = idP k) ∨
@@ -31,14 +26,14 @@ theorem tauOK_spec {k w Z a p : Nat} {U TT NT : Nat → Nat} (h : tauOK k w U TT
           apK k (NT a) (idP k) = apK k (NT p)
             (apK k (codeNet k U (Nat.land (ptP (TT a)) (Nat.sub (Nat.shiftLeft 1 w) 1))) (idP k)))) := by
   unfold tauOK at h
-  obtain ⟨h1, h⟩ := andB_eq h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
   refine ⟨stagesValid_of_ymodel h1, ?_⟩
   cases hl : Nat.beq (ptL (TT a)) 0
   · rw [hl] at h
     dsimp only at h
-    obtain ⟨h2, h⟩ := andB_eq h
-    obtain ⟨h3, h⟩ := andB_eq h
-    obtain ⟨h4, h5⟩ := andB_eq h
+    obtain ⟨h2, h⟩ := KS.Fi24FreeK.and_t h
+    obtain ⟨h3, h⟩ := KS.Fi24FreeK.and_t h
+    obtain ⟨h4, h5⟩ := KS.Fi24FreeK.and_t h
     exact Or.inr ⟨Nat.ne_of_beq_eq_false hl, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3,
       Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
   · rw [hl] at h
@@ -69,7 +64,7 @@ theorem tau_rep {k n w Z : Nat} {U TT NT : Nat → Nat}
     obtain ⟨p, hp⟩ := hnt a ha
     obtain ⟨hv, h0 | ⟨-, hpZ, eL, eP, e⟩⟩ := tauOK_spec hp
     · omega
-    · have hxw := land_mask_lt (ptP (TT a)) w
+    · have hxw := KS.ONPw.land_lt (ptP (TT a)) w
       generalize Nat.land (ptP (TT a)) (Nat.sub (Nat.shiftLeft 1 w) 1) = x at eP e hxw
       have hcodes : codesL w (ptP (TT a)) (ptL (TT a)) = x :: codesL w (ptP (TT p)) (ptL (TT p)) := by
         rw [eL, eP, Nat.add_comm, codesL_catW (by rwa [Nat.mul_one]), codesL_one hxw]
@@ -111,16 +106,16 @@ theorem recT_spec {k w Z hi top a j rec : Nat} {U TT NT : Nat → Nat}
             netsApply k (wid k) (repU (wid k) k) (wordNets k w U (ptP rec) (ptL rec))
               (apK k (NT (ptX rec)) (idP k)))) := by
   unfold recT at h
-  obtain ⟨h1, h⟩ := andB_eq h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
   refine ⟨Nat.blt_eq.mp h1, ?_⟩
   cases hl : Nat.beq (ptL rec) 65535
   · rw [hl] at h
     dsimp only at h
-    obtain ⟨h2, h3⟩ := andB_eq h
+    obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
     exact Or.inr ⟨h2, Nat.eq_of_beq_eq_true h3⟩
   · rw [hl] at h
     dsimp only at h
-    obtain ⟨h2, h3⟩ := andB_eq h
+    obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
     exact Or.inl ⟨Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
 theorem recT_sem {k n w Z hi top a j rec : Nat} {U TT NT : Nat → Nat} (hn : n ≤ 2 ^ k)
@@ -170,7 +165,7 @@ theorem tausOK_point {k w Z : Nat} {U TT NT : Nat → Nat} : ∀ (ps : List Nat)
       ∀ a, a0 ≤ a → a < a0 + ps.length → ∃ p, tauOK k w U TT NT Z a p = true
   | [], _, _, a, h1, h2 => by simp at h2; omega
   | p :: ps, a0, h, a, h1, h2 => by
-    obtain ⟨h3, h4⟩ := Sem.andB_eq h
+    obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h
     rcases Nat.lt_or_ge a0 a with h5 | h5
     · exact tausOK_point ps (a0 + 1) h4 a (by omega) (by simp only [List.length_cons] at h2; omega)
     · exact ⟨p, by rw [show a = a0 by omega]; exact h3⟩
@@ -194,8 +189,8 @@ theorem schT_gen {k w Z lo hi top a0 cnt : Nat} {U TT NT : Nat → Nat} :
     simpa using Nat.eq_of_beq_eq_true h
   | cons rec rs ih =>
     intro r0 h
-    have h1 := Sem.andB_eq h
-    have h2 := Sem.andB_eq h1.2
+    have h1 := KS.Fi24FreeK.and_t h
+    have h2 := KS.Fi24FreeK.and_t h1.2
     have h3 : List.rec (motive := fun _ => Nat → Bool)
         (fun r => Nat.beq r (Nat.mul cnt (Nat.sub hi lo)))
         (fun rec _ ih r => andB (Nat.blt r (Nat.mul cnt (Nat.sub hi lo)))

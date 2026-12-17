@@ -5,6 +5,7 @@ public import CFSG.CGT.Foote82.Setup
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -215,7 +216,7 @@ theorem ρ_eq_one_of_mem_blockQ {H : Subgroup G} (hJ : IsFooteBlock H J) (x : �
 include lin in
 omit [Finite G] in
 theorem nontrivial {H : Subgroup G} (hJ : IsFooteBlock H J) : Nontrivial V := by
-  obtain ⟨g, hgU, hgZ⟩ := _root_.IsConcreteLE.exists_of_lt hJ.chief.1
+  obtain ⟨g, hgU, hgZ⟩ := _root_.exists_mem_notMem_of_lt hJ.chief.1
   exact ⟨⟨lin.vec ⟨g, hgU⟩, 0, fun h => hgZ ((lin.vec_eq_zero_iff ⟨g, hgU⟩).mp h)⟩⟩
 
 private def preU (S : Submodule (ZMod 2) V) : Subgroup G :=
@@ -246,7 +247,7 @@ private theorem conj_mem_preU {J₁ : Subgroup G} (hJ₁X : J₁ ≤ X) {S : Sub
 private theorem preU_dichotomy {H₁ J₁ : Subgroup G} (hJ₁ : IsFooteBlock H₁ J₁) (hJ₁X : J₁ ≤ X)
     {S : Submodule (ZMod 2) V} (hS : Invariant (lin.img J₁) S) (hZ : blockZ J₁ ≤ lin.preU S) :
     lin.preU S ⊓ blockU J₁ = blockZ J₁ ∨ blockU J₁ ≤ lin.preU S := by
-  have h := hJ₁.chief.2 (lin.preU S ⊓ blockU J₁) (le_inf hZ (blockZ_le_blockU J₁)) inf_le_right
+  have h := hJ₁.chief.2 (lin.preU S ⊓ blockU J₁) (le_inf hZ (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J₁)) inf_le_right
     (Subgroup.le_normalizer_iff.mpr fun j hj g hg => ⟨lin.conj_mem_preU hJ₁X hS hj hg.1,
       (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU J₁ hj) g).mp hg.2⟩)
   rcases h with h | h
@@ -260,8 +261,8 @@ theorem isIrr_img {H : Subgroup G} (hJ : IsFooteBlock H J) (hJX : J ≤ X) :
   refine ⟨fun _ _ _ _ => Submodule.mem_top, bot_lt_top, ?_⟩
   intro Y hY _ _
   have hZ : blockZ J ≤ lin.preU Y := fun g hg => (lin.mem_preU).mpr
-    ⟨blockZ_le_blockU J hg, by
-      rw [(lin.vec_eq_zero_iff ⟨g, blockZ_le_blockU J hg⟩).mpr hg]; exact Y.zero_mem⟩
+    ⟨Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J hg, by
+      rw [(lin.vec_eq_zero_iff ⟨g, Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J hg⟩).mpr hg]; exact Y.zero_mem⟩
   rcases lin.preU_dichotomy hJ hJX hY hZ with h | h
   · left
     refine (Submodule.eq_bot_iff _).mpr fun y hy => ?_
@@ -339,7 +340,7 @@ theorem odd_card_ker_ρbar {H : Subgroup G} (hJ : IsFooteBlock H J) (hJX : J ≤
     (p := 2) (X := ↥J ⧸ CFSG.pCore 2 ↥J) (W := Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J))
     inferInstance (fun a ha b _ => (Subgroup.mem_center_iff.mp ha b).symm)
     ((Subgroup.zpowers_le).mpr hxc) hz
-  rw [CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥J) 2] at hle
+  rw [Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥J) 2] at hle
   have h1 := hle (Subgroup.mem_zpowers _)
   rw [Subgroup.mem_bot] at h1
   rw [h1, orderOf_one] at hord
@@ -357,14 +358,11 @@ theorem blockU_le_blockU {J₁ : Subgroup G} (hJ₁J : J₁ ≤ J)
   rw [hU]
   exact Subgroup.commutator_mono le_rfl hJ₁J
 
-private theorem blockU_le_blockQ' (J : Subgroup G) : blockU J ≤ blockQ J :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp (C1.le_normalizer_blockQ J)
-
 private theorem commutator_mem_blockU_of_blockU_eq {J₁ : Subgroup G}
     (hU : blockU J₁ = ⁅blockQ J, J₁⁆) {y u : G} (hy : y ∈ J₁) (hu : u ∈ blockU J) :
     y * u * y⁻¹ * u⁻¹ ∈ blockU J₁ := by
   have h : ⁅y, u⁆ ∈ ⁅J₁, blockQ J⁆ :=
-    Subgroup.commutator_mem_commutator hy (blockU_le_blockQ' J hu)
+    Subgroup.commutator_mem_commutator hy (blockU_le_blockQ_aux J hu)
   rw [Subgroup.commutator_comm, ← hU] at h
   exact h
 
@@ -434,8 +432,8 @@ theorem vec_mem_tildeVBot_iff {H H₁ J₁ : Subgroup G} (hJ : IsFooteBlock H J)
       rw [hv k hk]
       exact hv
     have hZ : blockZ J₁ ≤ lin.preU (fixedSpace (lin.img J₁)) := fun z hz =>
-      (lin.mem_preU).mpr ⟨hUU (blockZ_le_blockU J₁ hz),
-        lin.vec_mem_fixedSpace_of_mem_blockZ hJ₁X (z := ⟨z, hUU (blockZ_le_blockU J₁ hz)⟩) hz⟩
+      (lin.mem_preU).mpr ⟨hUU (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J₁ hz),
+        lin.vec_mem_fixedSpace_of_mem_blockZ hJ₁X (z := ⟨z, hUU (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J₁ hz)⟩) hz⟩
     rcases lin.preU_dichotomy hJ₁ hJ₁X hS hZ with h | h
     · have hmem : (u : G) ∈ lin.preU (fixedSpace (lin.img J₁)) ⊓ blockU J₁ :=
         ⟨(lin.mem_preU).mpr ⟨u.2, hfix⟩, hu⟩
@@ -455,7 +453,7 @@ theorem vec_mem_tildeVBot_iff {H H₁ J₁ : Subgroup G} (hJ : IsFooteBlock H J)
         rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
         exact h1.trans (inf_le_right.trans (Subgroup.centralizer_le hJ₁J))
       have h3 : ⁅blockU J₁, J₁⁆ = ⊥ :=
-        CFSG.ComponentClassification.Asc76.Sec5.commutator_eq_bot_of_commutator_commutator_eq_bot
+        commutator_eq_bot_of_commutator_commutator_eq_bot
           (IsFooteBlock.commutator_eq hJ₁) h2
       have hbot : blockU J₁ = ⊥ := (IsFooteBlock.commutator_blockU hJ₁).symm.trans h3
       have hlt := hJ₁.chief.1
@@ -475,7 +473,7 @@ theorem hasIrrTildeV_img {H H₁ J₁ : Subgroup G} (hJ : IsFooteBlock H J)
     lin.vec_mem_tildeVBot_iff hJ hJ₁ hJ₁X hJ₁J hU u hu
   unfold HasIrrTildeV IrrSec
   refine ⟨?_, ?_⟩
-  · obtain ⟨g, hgU, hgZ⟩ := _root_.IsConcreteLE.exists_of_lt hJ₁.chief.1
+  · obtain ⟨g, hgU, hgZ⟩ := _root_.exists_mem_notMem_of_lt hJ₁.chief.1
     refine lt_of_le_of_ne inf_le_right fun h => hgZ ?_
     have hv : lin.vec ⟨g, hUU hgU⟩ ∈ commSpace (lin.img J₁) ⊤ := by
       rw [hcomm]
@@ -484,8 +482,8 @@ theorem hasIrrTildeV_img {H H₁ J₁ : Subgroup G} (hJ : IsFooteBlock H J)
     exact (hiff ⟨g, hUU hgU⟩ hgU).mp hv
   · intro Y hY hCY hYL
     have hZ : blockZ J₁ ≤ lin.preU Y := fun z hz => (lin.mem_preU).mpr
-      ⟨hUU (blockZ_le_blockU J₁ hz),
-        hCY ((hiff ⟨z, hUU (blockZ_le_blockU J₁ hz)⟩ (blockZ_le_blockU J₁ hz)).mpr hz)⟩
+      ⟨hUU (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J₁ hz),
+        hCY ((hiff ⟨z, hUU (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J₁ hz)⟩ (Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J₁ hz)).mpr hz)⟩
     rcases lin.preU_dichotomy hJ₁ hJ₁X hY hZ with h | h
     · left
       refine le_antisymm (fun y hy => ?_) hCY

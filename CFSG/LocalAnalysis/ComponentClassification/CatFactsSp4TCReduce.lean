@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4D
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,10 +34,6 @@ theorem mem_coreActionKernel_of_commute {J : Subgroup H} {g : H}
         _ = 1 := by group
     rw [this]
     exact one_mem _
-
-theorem map_conj_centralizer (c t₀ : H) :
-    (centralizer {t₀}).map (MulAut.conj c).toMonoidHom = centralizer {c * t₀ * c⁻¹} :=
-  map_centralizer_singleton (MulAut.conj c) t₀
 
 theorem isComponent_map_subgroupOf (φ : H ≃* H) {M C : Subgroup H} (hMC : M ≤ C)
     (hM : IsComponent (M.subgroupOf C)) :
@@ -104,9 +101,9 @@ theorem twoCentral_of_witness {Y : Subgroup H} {a : H} {J R : Subgroup H}
   have htR : t ∈ R ⊓ Y := hcR ⟨t₀, mem_zpowers t₀, rfl⟩
   refine ⟨t, htR, by rw [ht, ← MulAut.conj_apply, MulEquiv.orderOf_eq, ho],
     M₀.map (MulAut.conj c).toMonoidHom, ?_, ?_, ?_, ?_⟩
-  · rw [← map_conj_centralizer]
+  · rw [← map_centralizer_conj]
     exact map_mono hM₀t
-  · rw [← map_conj_centralizer]
+  · rw [← map_centralizer_conj]
     exact isComponent_map_subgroupOf (MulAut.conj c) hM₀t hM₀
   · rw [conjugate_map_conj_comm hca]
     intro h
@@ -139,9 +136,9 @@ theorem TCWitness.map {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') {α :
   · rintro _ ⟨j, hj, rfl⟩
     change φ t₀ * φ j = φ j * φ t₀
     rw [← map_mul, ← map_mul, hJ j hj]
-  · rw [← map_centralizer_singleton]
+  · rw [← map_centralizer_singleton_eq]
     exact map_mono hMt
-  · have hC := map_centralizer_singleton φ t₀
+  · have hC := map_centralizer_singleton_eq φ t₀
     let ψ : centralizer ({t₀} : Set G) ≃* (centralizer ({t₀} : Set G)).map φ.toMonoidHom :=
       (centralizer ({t₀} : Set G)).equivMapOfInjective φ.toMonoidHom φ.injective
     have hmap : (M₀.subgroupOf (centralizer ({t₀} : Set G))).map

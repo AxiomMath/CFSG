@@ -27,11 +27,11 @@ theorem asc80ThmBCase_of_pairsFor {P : ∀ (X : Type) [Group X], Prop}
   have : IsSimpleGroup ↥L := hs
   obtain ⟨T, hT, hAT⟩ := exists_isSylowIn_ge 2 hAH hA.isPGroup
   have hHN : H ≤ Subgroup.normalizer (L : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (fstar_le_group H)).1
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (GF2Reps86.fstar_le H)).1
       (normal_subgroupOf_fstar H)
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hT.le.trans hHN
   have hSyl : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
-    hT.inf_normal (fstar_le_group H) (normal_subgroupOf_fstar H)
+    hT.inf_normal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H)
   have hq : CFSG.IsQuasisimple ↥L :=
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
   obtain ⟨K₁, K₂, h₁L, h₂L, h₁ne, h₂ne, hsup, hN₁, hN₂, -⟩ :=
@@ -41,12 +41,12 @@ theorem asc80ThmBCase_of_pairsFor {P : ∀ (X : Type) [Group X], Prop}
     intro K hKL hKne hKbot hTNK
     let X : Subgroup G := H ⊓ Subgroup.normalizer (K : Set G)
     have hAX : A ≤ X := le_inf hAH (hAT.trans hTNK)
-    have hKX : K ≤ X := le_inf (hKL.trans (fstar_le_group H)) (Subgroup.le_normalizer)
+    have hKX : K ≤ X := le_inf (hKL.trans (GF2Reps86.fstar_le H)) (Subgroup.le_normalizer)
     have hXne : X ≠ H := by
       intro hXH
       have hHK : H ≤ Subgroup.normalizer (K : Set G) := hXH ▸ inf_le_right
       have hKnormal : (K.subgroupOf L).Normal :=
-        (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).2 ((fstar_le_group H).trans hHK)
+        (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).2 ((GF2Reps86.fstar_le H).trans hHK)
       have := hKnormal
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.subgroupOf L) with hbot | htop
       · apply hKbot

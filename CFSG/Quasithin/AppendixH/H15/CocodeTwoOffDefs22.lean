@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Quasithin.Background.HMathieuSyl22
-public meta import CFSG.Quasithin.Background.HMathieuSyl22
 public import Certificates.Certificate7068
+public import CFSG.Quasithin.Background.HMathieuSyl22Base
+public meta import CFSG.Quasithin.Background.HMathieuSyl22Base
 
 public section
 

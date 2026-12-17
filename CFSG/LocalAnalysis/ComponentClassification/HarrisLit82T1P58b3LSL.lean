@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LConfig
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSL3M
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagLinear
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -76,7 +78,7 @@ theorem false_of_block {X : Type} [Group X] [Finite X] [Finite F] (hF : Nat.card
     (hQsolv : Group.IsSolvable (↥Q ⧸ pPrimeCore 2 ↥Q)) {a b : X} (ha : a ∈ Q) (hb : b ∈ Q)
     {c : X} (hc : ∀ y : SL(n, F), Ψ y = c → (y : Matrix (Fin n) (Fin n) F) = -1)
     (haa : a * a = c) (hbb : b * b = c) (hab : a * b = c * (b * a)) : False := by
-  have h2 : (2 : F) ≠ 0 := Foote5.OddLieCore.two_ne_zero_of_card hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   set J := coordSet σ b₀ with hJdef
   have hker : Ψ.ker ≤ center SL(n, F) := by
     rw [(MonoidHom.ker_eq_bot_iff Ψ).mpr hΨi]
@@ -201,7 +203,7 @@ theorem exists_sl_iso {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X)
     intro z hz
     rw [hβdef, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff] at hz
     obtain ⟨ζ, -, hzζ⟩ := (QuotientGroup.eq_one_iff z).mp hz
-    rcases Foote5.OddLieCore.eq_zero_or_one_or_neg_one hF (ζ : F) with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF (ζ : F) with h | h | h
     · exact absurd h (Units.ne_zero ζ)
     · left
       rw [hzζ, h, map_one]
@@ -293,7 +295,7 @@ theorem harris82Lemma58bThreeRow_PSL_of_six_le (h51E4 : Harris82Lemma51E4) {n : 
     exists_quat_config hz₁ hz₂ hL₁ hz₁L he₁ hKc.1 hO₁ hz₁K hz₂K
   obtain ⟨F, _, _, Ψ, hF, hΨi, hΨs, hΨc⟩ := exists_sl_iso hX hO (by omega) hmX
     (mk_ne_one hz₁ hz₁K) (mk_mem_center hKc.1 hz₁K)
-  have h2 : (2 : F) ≠ 0 := Foote5.OddLieCore.two_ne_zero_of_card hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   obtain ⟨P, σ, hf⟩ := exists_sign_chart h2 (by omega) Ψ hΨi hΨs (mk_mul_self hz₂ hz₂K)
   obtain ⟨b₀, hb₀⟩ := exists_large_block hn σ
   exact false_of_block hF (Ψ.comp (MulAut.conj P).toMonoidHom)

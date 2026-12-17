@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.L3
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.CoreSubgroup
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,20 +36,11 @@ set_option linter.unusedSectionVars false
     ∀ l₁ l₂ : ℕ, l₁ < l₂ → l₂ < 4 → core j Y l₁ ≠ ⊥ → core j Y l₂ ≠ ⊥ →
       Y ≤ Subgroup.normalizer ((⨆ ℓ : Fin 4, core j Y ℓ : Subgroup GM) : Set GM) ∨ Y = ⊤
 
-theorem uL_ne_zero : ∀ j < 2, ∀ l < 4, uL j l ≠ 0 := by decide +kernel
-
 theorem mL_not_mem_zpowers {j l : ℕ} (hj : j < 2) (hl : l < 4) : mL j l ∉ zpowers zG := by
   intro h
   have h0 : relG.coord ⟨mL j l, mL_mem_P0 hj hl⟩ = 0 := (relG.coord_eq_zero_iff _).2 h
   rw [coord_mL hj hl] at h0
-  exact uL_ne_zero j hj l hl h0
-
-theorem exists_noncomm_of_card {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hc : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup Q := { ‹Group Q› with mul_comm := fun a b => h a b }
-  exact hc (IsSimpleGroup.prime_card (α := Q))
+  exact ComponentPrimary.L3Seven.uL_ne_zero j hj l hl h0
 
 theorem tuple_mem_thetaComponentsIn {j : ℕ} (hj : j < 2) {Y : Subgroup GM}
     (hY : AG j ≤ Subgroup.normalizer (Y : Set GM)) {l₁ l₂ : ℕ} (hl : l₁ < l₂) (h₂ : l₂ < 4)
@@ -102,13 +96,7 @@ theorem map_pPrimeCore_inf_centralizer {G' : Type*} [Group G'] (φ : X ≃* G') 
     (pPrimeCoreOf 3 (Y ⊓ Subgroup.centralizer ({p} : Set X))).map φ.toMonoidHom =
       pPrimeCoreOf 3 (Y.map φ.toMonoidHom ⊓ Subgroup.centralizer ({φ p} : Set G')) := by
   rw [pPrimeCoreOf_map_equiv, Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective,
-    centralizer_map_equiv]
-
-theorem map_map_symm {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (K : Subgroup G) :
-    (K.map φ.toMonoidHom).map φ.symm.toMonoidHom = K := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-  simp
+    map_centralizer_singleton_eq]
 
 theorem core_map_eq {φ : X ≃* GM} {P Y : Subgroup X} {j : ℕ} (hj : j < 2)
     (hPφ : P.map φ.toMonoidHom = AG j) (hc : ∀ x, x ∈ Subgroup.center X ↔ φ x ∈ zpowers zG)
@@ -192,7 +180,7 @@ theorem coreSup_mem_of_twoLines {X : Type} [Group X] [Finite X] (hperf : Group.I
     rw [← hmap] at hmem hcard
     refine ⟨?_, ?_⟩
     · have := map_mem_thetaComponentsIn φ.symm hmem
-      rwa [map_map_symm, map_map_symm] at this
+      rwa [map_symm_map_mulEquiv, map_symm_map_mulEquiv] at this
     · rwa [Subgroup.card_map_of_injective φ.injective] at hcard
   obtain ⟨p, hp, q, hq, hpz, hqz, hne, hcp, hcq⟩ := htwo
   obtain ⟨l₁, hl₁, he₁, hC₁⟩ := core_map_eq (Y := Y) hj hPφ hc hp hpz
@@ -208,7 +196,7 @@ theorem coreSup_mem_of_twoLines {X : Type} [Group X] [Finite X] (hperf : Group.I
     apply hne
     have h3 : Subgroup.centralizer ({φ p} : Set GM) = Subgroup.centralizer ({φ q} : Set GM) :=
       hC₁.trans hC₂.symm
-    rw [← centralizer_map_equiv, ← centralizer_map_equiv] at h3
+    rw [← map_centralizer_singleton_eq, ← map_centralizer_singleton_eq] at h3
     exact Subgroup.map_injective φ.injective h3
   rcases lt_or_gt_of_ne hl with h | h
   · exact key l₁ l₂ h hl₂ hv₁ hv₂

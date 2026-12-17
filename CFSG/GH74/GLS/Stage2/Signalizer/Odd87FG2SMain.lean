@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SModel
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SChar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2Out
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem fg2_invol_S (hG3 : G2ThreeMax) {Y : Type} [Group Y] [Finite Y] (h : FG2 
     obtain ⟨F, _, _, hcard, ⟨e⟩⟩ := Ivk47ab.exists_equiv_of_lieModel hm
     by_cases hin : α ∈ (MulAut.conj : Y →* MulAut Y).range
     · have hZ : center Y = ⊥ :=
-        center_eq_bot_of_mulEquiv_target e CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
+        center_bot_of_mulEquiv e CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
       exact Or.inr (noPNorm_of_inner hZ (fg2_noPNorm_model hp hp2 hf hq5 hm) hin hα2 hα1)
     · refine Or.inl (Or.inr ?_)
       have hodd : Odd (Nat.card F) := by

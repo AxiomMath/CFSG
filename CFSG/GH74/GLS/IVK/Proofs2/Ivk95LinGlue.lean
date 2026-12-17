@@ -103,7 +103,7 @@ theorem IsCentralQuot.map_le_Ez (hπ : IsCentralQuot π) {g : SL(m, k)} {X : Sub
     rw [← hae, ← hh]
     exact Subgroup.mem_map.2 ⟨h * a * h⁻¹, hπ.conj_mem_centralizer hch ha, by simp⟩
   have hsub : ((X.map π).subgroupOf C).IsSubnormal := by
-    refine CFSG.GroupTheory.isSubnormal_subgroupOf_trans hXN' hNC ?_ hn2.isSubnormal
+    refine fj_isSubnormal_subgroupOf_trans hXN' hNC ?_ hn2.isSubnormal
     exact hn1.isSubnormal
   have hcomp : CFSG.IsComponent ((X.map π).subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hXC).symm hq, hsub⟩

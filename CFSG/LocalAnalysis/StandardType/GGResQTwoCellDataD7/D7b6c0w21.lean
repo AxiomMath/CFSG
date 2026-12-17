@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResIDisp.D7
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoCellData
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoCellDataD7.Common
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,18 +42,22 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 open scoped CFSG.Decide.Bounded in
 theorem hnorm_D7b6c0w21_1_2 :
-    GGResQTwoNormOKK (ggStdTableI (Int.cast) (CartanMatrix.D 7) 6 0 (-2) (-1) (1 : ZMod 3) (2 : ZMod 3))
+    GGResQTwoNormOKK
+        (ggStdTableI (Int.cast) ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1)
+            (1 : ZMod 3) (2 : ZMod 3))
       [0, 1, 2, 3, 4, 5, 6] Rq2_2eb4590c8fba9df1 [0, 2, 1, 0, 2, 1, 0, 1] [7, 0, 6, 7, 6, 0, 7] 1 := by
   exact GGResQTwoPacked.GGResQTwoNormOKK_of_pk (D := pkDataD7) (by decide +kernel)
     (by decide +kernel) (pkListD7 _ _ _ _ _ _) (by decide) (by decide +kernel) (by decide +kernel)
 
 theorem hcell_D7b6c0w21_0_0 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (0 : ZMod 3) (0 : ZMod 3) (w_D7b6c0w21_0_0) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (0 : ZMod 3)
+        (0 : ZMod 3) (w_D7b6c0w21_0_0) = true := by
   rw [show w_D7b6c0w21_0_0 = .commonKernel [1, 1, 1, 1, 1, 2, 2, 1] from rfl]
   exact ggResQTwoCellCheckK_imp (.commonKernel [1, 1, 1, 1, 1, 2, 2, 1]) (by decide +kernel)
 
 theorem hcell_D7b6c0w21_0_1 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (0 : ZMod 3) (1 : ZMod 3) (w_D7b6c0w21_0_1) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (0 : ZMod 3)
+        (1 : ZMod 3) (w_D7b6c0w21_0_1) = true := by
   rw [show w_D7b6c0w21_0_1 = .reuse ((GGResIShape.D7b6c0w21.cell3.getD 1 (0, 0, .o2b)).2.2) from rfl]
   refine ggResQTwoCellCheck_reuse_of_cellCheck ?_ ?_
   · decide
@@ -64,7 +70,8 @@ theorem hcell_D7b6c0w21_0_1 :
     exact h
 
 theorem hcell_D7b6c0w21_0_2 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (0 : ZMod 3) (2 : ZMod 3) (w_D7b6c0w21_0_2) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (0 : ZMod 3)
+        (2 : ZMod 3) (w_D7b6c0w21_0_2) = true := by
   rw [show w_D7b6c0w21_0_2 = .reuse ((GGResIShape.D7b6c0w21.cell3.getD 2 (0, 0, .o2b)).2.2) from rfl]
   refine ggResQTwoCellCheck_reuse_of_cellCheck ?_ ?_
   · decide
@@ -77,7 +84,8 @@ theorem hcell_D7b6c0w21_0_2 :
     exact h
 
 theorem hcell_D7b6c0w21_1_0 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (1 : ZMod 3) (0 : ZMod 3) (w_D7b6c0w21_1_0) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (1 : ZMod 3)
+        (0 : ZMod 3) (w_D7b6c0w21_1_0) = true := by
   rw [show w_D7b6c0w21_1_0 = .reuse ((GGResIShape.D7b6c0w21.cell3.getD 3 (0, 0, .o2b)).2.2) from rfl]
   refine ggResQTwoCellCheck_reuse_of_cellCheck ?_ ?_
   · decide
@@ -90,7 +98,8 @@ theorem hcell_D7b6c0w21_1_0 :
     exact h
 
 theorem hcell_D7b6c0w21_1_1 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (1 : ZMod 3) (1 : ZMod 3) (w_D7b6c0w21_1_1) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (1 : ZMod 3)
+        (1 : ZMod 3) (w_D7b6c0w21_1_1) = true := by
   rw [show w_D7b6c0w21_1_1 = .reuse ((GGResIShape.D7b6c0w21.cell3.getD 4 (0, 0, .o2b)).2.2) from rfl]
   refine ggResQTwoCellCheck_reuse_of_cellCheck ?_ ?_
   · decide
@@ -103,13 +112,15 @@ theorem hcell_D7b6c0w21_1_1 :
     exact h
 
 theorem hcell_D7b6c0w21_1_2 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (1 : ZMod 3) (2 : ZMod 3) (w_D7b6c0w21_1_2) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (1 : ZMod 3)
+        (2 : ZMod 3) (w_D7b6c0w21_1_2) = true := by
   rw [show w_D7b6c0w21_1_2 = .norm [0, 1, 2, 3, 4, 5, 6] [0, 2, 1, 0, 2, 1, 0, 1] Rq2_2eb4590c8fba9df1 [7, 0, 6, 7, 6, 0, 7] 1 from rfl]
   refine ggResQTwoCellCheckK_imp (.norm [0, 1, 2, 3, 4, 5, 6] [0, 2, 1, 0, 2, 1, 0, 1] Rq2_2eb4590c8fba9df1 [7, 0, 6, 7, 6, 0, 7] 1) ?_
   simpa [ggResQTwoCellCheckK] using decide_eq_true hnorm_D7b6c0w21_1_2
 
 theorem hcell_D7b6c0w21_2_0 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (2 : ZMod 3) (0 : ZMod 3) (w_D7b6c0w21_2_0) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (2 : ZMod 3)
+        (0 : ZMod 3) (w_D7b6c0w21_2_0) = true := by
   rw [show w_D7b6c0w21_2_0 = .reuse ((GGResIShape.D7b6c0w21.cell3.getD 6 (0, 0, .o2b)).2.2) from rfl]
   refine ggResQTwoCellCheck_reuse_of_cellCheck ?_ ?_
   · decide
@@ -122,12 +133,14 @@ theorem hcell_D7b6c0w21_2_0 :
     exact h
 
 theorem hcell_D7b6c0w21_2_1 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (2 : ZMod 3) (1 : ZMod 3) (w_D7b6c0w21_2_1) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (2 : ZMod 3)
+        (1 : ZMod 3) (w_D7b6c0w21_2_1) = true := by
   rw [show w_D7b6c0w21_2_1 = .commonKernel [2, 0, 1, 2, 0, 0, 1, 1] from rfl]
   exact ggResQTwoCellCheckK_imp (.commonKernel [2, 0, 1, 2, 0, 0, 1, 1]) (by decide +kernel)
 
 theorem hcell_D7b6c0w21_2_2 :
-    ggResQTwoCellCheck (CartanMatrix.D 7) 6 0 (-2) (-1) (2 : ZMod 3) (2 : ZMod 3) (w_D7b6c0w21_2_2) = true := by
+    ggResQTwoCellCheck ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1) (2 : ZMod 3)
+        (2 : ZMod 3) (w_D7b6c0w21_2_2) = true := by
   rw [show w_D7b6c0w21_2_2 = .reuse ((GGResIShape.D7b6c0w21.cell3.getD 8 (0, 0, .o2b)).2.2) from rfl]
   refine ggResQTwoCellCheck_reuse_of_cellCheck ?_ ?_
   · decide
@@ -143,24 +156,25 @@ theorem hcell_D7b6c0w21_2_2 :
   [(0, 0, w_D7b6c0w21_0_0), (0, 1, w_D7b6c0w21_0_1), (0, 2, w_D7b6c0w21_0_2), (1, 0, w_D7b6c0w21_1_0), (1, 1, w_D7b6c0w21_1_1), (1, 2, w_D7b6c0w21_1_2), (2, 0, w_D7b6c0w21_2_0), (2, 1, w_D7b6c0w21_2_1), (2, 2, w_D7b6c0w21_2_2)]
 
 theorem hwits_D7b6c0w21 :
-    GGResQTwoCellCheckAll (CartanMatrix.D 7) 6 0 (-2) (-1) wits_D7b6c0w21 := by
+    GGResQTwoCellCheckAll ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 0 (-2) (-1)
+        wits_D7b6c0w21 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_0_0) (by rfl)]
       exact hcell_D7b6c0w21_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_0_1) (by rfl)]
       exact hcell_D7b6c0w21_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_0_2) (by rfl)]
       exact hcell_D7b6c0w21_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_1_0) (by rfl)]
       exact hcell_D7b6c0w21_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_1_1) (by rfl)]
       exact hcell_D7b6c0w21_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_1_2) (by rfl)]
       exact hcell_D7b6c0w21_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_2_0) (by rfl)]
       exact hcell_D7b6c0w21_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_D7b6c0w21_2_1) (by rfl)]

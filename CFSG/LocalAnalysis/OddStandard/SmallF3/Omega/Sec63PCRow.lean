@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCMap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCComp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2PocketCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem sec63PC_fact_inner [Finite G] {Y L : Subgroup G} {t b c : G} (hA : Sec63
   apply sec63PC_at_conj hlY hl
   have hH : (Y ⊓ centralizer ({t} : Set G)).map (MulAut.conj c).toMonoidHom =
       Y ⊓ centralizer ({b} : Set G) := by
-    rw [CFSG.centralizer_inter_map (MulAut.conj c) Y t, sec63PC_map_conj_of_mem hc]
+    rw [CFSG.centralizer_inter_map (MulAut.conj c) Y t, ggRCS_map_conj_eq_of_mem hc]
     have he : (MulAut.conj c) t = b := by
       rw [MulAut.conj_apply]
       exact hct

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE68SporAsm
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE68SporCen
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieu
 public import Certificates.Certificate4212
+import Certificates.Kernel.LocalQT.Base.C4075
 
 public section
 
@@ -21,7 +22,7 @@ theorem cent2NoComp_m11 :
     rw [m11_tab_a, m11_tab_b]
     exact m11_cert
   obtain ⟨S, z₀, hSk, hz2, hZ, hzT⟩ := centre_data_of_baseCertS (n := 11) (List.range 11)
-    (fun b hb => List.mem_range.mp hb) base_of_faithful m11a m11b m11Prog m11_valid m11Qp
+    (fun b hb => List.mem_range.mp hb) base_of_faithful m11a m11b m11Prog KD.LQT.C4075.v11 m11Qp
     159 189 193 191 195 m11Enum.1 m11Enum.2.1 m11Enum.2.2 4 (by norm_num) hcert
   have hΓ : Nat.card ↥NativeSporadic.M11 = 2 ^ 4 * 495 := by rw [card_M11]; norm_num
   have hzT' : (tab 11 z₀).toArray = m11SLP[159]! := by
@@ -39,7 +40,7 @@ theorem cent2NoComp_m12 :
     rw [m12_tab_a, m12_tab_b]
     exact m12_cert
   obtain ⟨S, z₀, hSk, hz2, hZ, hzT⟩ := centre_data_of_baseCertS (n := 12) (List.range 12)
-    (fun b hb => List.mem_range.mp hb) base_of_faithful m12a m12b m12Prog m12_valid m12Qp
+    (fun b hb => List.mem_range.mp hb) base_of_faithful m12a m12b m12Prog KD.LQT.C4075.v12 m12Qp
     153 204 208 206 210 m12Enum.1 m12Enum.2.1 m12Enum.2.2 6 (by norm_num) hcert
   have hΓ : Nat.card ↥NativeSporadic.M12 = 2 ^ 6 * 1485 := by rw [card_M12]; norm_num
   have hzT' : (tab 12 z₀).toArray = m12SLP[153]! := by
@@ -57,7 +58,7 @@ theorem cent2NoComp_m22 :
     rw [m22_tab_a, m22_tab_b]
     exact m22_cert
   obtain ⟨S, z₀, hSk, hz2, hZ, hzT⟩ := centre_data_of_baseCertS (n := 22) (List.range 22)
-    (fun b hb => List.mem_range.mp hb) base_of_faithful m22a m22b m22Prog m22_valid m22Qp
+    (fun b hb => List.mem_range.mp hb) base_of_faithful m22a m22b m22Prog KD.LQT.C4075.v22 m22Qp
     163 205 209 207 211 m22Enum.1 m22Enum.2.1 m22Enum.2.2 7 (by norm_num) hcert
   have hΓ : Nat.card ↥NativeSporadic.M22 = 2 ^ 7 * 3465 := by rw [card_M22]; norm_num
   have hzT' : (tab 22 z₀).toArray = m22SLP[163]! := by

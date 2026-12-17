@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Stab
+import Certificates.Kernel.S63K.L4234
 
 public section
 
@@ -29,7 +30,7 @@ theorem lineCheck_parts : ∃ idx : ℕ → ℕ, lnPt 0 0 = 0 ∧ lnPt 0 1 = 1 �
     ∀ j < 8, ∀ l < 2457, idx (imgKey j l) < 2457 ∧
       lineKey (lnPt (idx (imgKey j l)) 0) (lnPt (idx (imgKey j l)) 1)
         (lnPt (idx (imgKey j l)) 2) = imgKey j l := by
-  have h := lineCheck_true
+  have h := CertificateChecks.KernelS63.L4234.line_parts
   simp only [lineCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩ := h
   refine ⟨fun k => lineIndex.getD k 0, h0, h1, h2, fun l hl => ?_, fun j hj l hl => ?_⟩
@@ -252,7 +253,7 @@ theorem mem_d4H_of_rep {g : D} {a : Array ℕ} (hr : Rep 819 a (act g)) (h : a[0
   exact h
 
 theorem gen_mem_H_or_N {j : ℕ} (hj : j < 8) : d4GenG j ∈ d4H ∨ d4GenG j ∈ d4N := by
-  have h := baseFlagCheck_true
+  have h := CertificateChecks.KernelS63.L4234.flag_parts
   simp only [baseFlagCheck, Bool.and_eq_true] at h
   have := allLt_spec h.1 hj
   simp only [Bool.or_eq_true, beq_iff_eq] at this
@@ -261,7 +262,7 @@ theorem gen_mem_H_or_N {j : ℕ} (hj : j < 8) : d4GenG j ∈ d4H ∨ d4GenG j �
   · exact Or.inr (mem_d4N_of_rep (act_gen hj) h0)
 
 theorem gen_mem_B {j : ℕ} (hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 6) : d4GenG j ∈ d4B := by
-  have h := baseFlagCheck_true
+  have h := CertificateChecks.KernelS63.L4234.flag_parts
   simp only [baseFlagCheck, Bool.and_eq_true] at h
   have h8 : j < 8 := by omega
   have h1 : (permArrs[j]!)[0]! == 0 && fixesLine0 permArrs[j]! = true := by

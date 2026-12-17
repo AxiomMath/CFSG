@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PocketLemmas
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem asc82Lemma37F_of_35_36 (h35 : Asc82Lemma35) (h36 : Asc82Lemma36) : Asc82
   have hJN : IsComponentIn J (centralizer ({t} : Set G) ⊓ centralizer ({g⁻¹ * z * g} : Set G)) :=
     IsComponentIn.of_normal_inf_centralizer hS.component.le hnorm hJcomp
   have hJpair : IsComponentIn J (centralizer ({t, g⁻¹ * z * g} : Set G)) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact hJN
   exact h35 G t L hS (g⁻¹ * t * g) (CFSG.conjugate L g) (g⁻¹ * z * g)
     (CFSG.conjugate K g) t hP' hS.involution htw J ⟨hJpair, hJF⟩

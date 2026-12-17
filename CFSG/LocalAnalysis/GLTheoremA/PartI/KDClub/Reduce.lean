@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1411
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
 public import CFSG.LocalAnalysis.GLTheoremA.Pump
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,25 +23,6 @@ private noncomputable def kdrQuotEquiv {S S' : Type} [Group S] [Group S'] (p : �
   QuotientGroup.congr _ _ (X.equivMapOfInjective e.toMonoidHom e.injective)
     (glaPPrimeCore_map_iso p (X.equivMapOfInjective e.toMonoidHom e.injective))
 
-private theorem kdr_map_subgroupOf {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (X K : Subgroup S) :
-    (K.subgroupOf X).map (X.equivMapOfInjective e.toMonoidHom e.injective).toMonoidHom =
-      (K.map e.toMonoidHom).subgroupOf (X.map e.toMonoidHom) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_subgroupOf]
-    exact ⟨x.1, Subgroup.mem_subgroupOf.1 hx, rfl⟩
-  · intro hy
-    rw [Subgroup.mem_subgroupOf] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    obtain ⟨w, hwX, hwy⟩ := y.2
-    have hzw : z = w := e.injective (hzy.trans hwy.symm)
-    have hzX : z ∈ X := by
-      rw [hzw]
-      exact hwX
-    exact ⟨⟨z, hzX⟩, Subgroup.mem_subgroupOf.2 hz, Subtype.ext hzy⟩
-
 private theorem kdr_barX_quotEquiv {S S' : Type} [Group S] [Group S'] (p : ℕ) (e : S ≃* S')
     (X K : Subgroup S) :
     ((K.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X))).map
@@ -54,22 +36,6 @@ private theorem kdr_barX_quotEquiv {S S' : Type} [Group S] [Group S'] (p : ℕ) 
     intro x
     rfl
   rw [Subgroup.map_map, hcomm, ← Subgroup.map_map, kdr_map_subgroupOf]
-
-private theorem kdr_map_map_symm {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (K : Subgroup S) : (K.map e.toMonoidHom).map e.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have h : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id S := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-private theorem kdr_map_symm_map {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (K : Subgroup S') : (K.map e.symm.toMonoidHom).map e.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have h : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id S' := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
 
 private theorem kdr_glaPComponent_map {S S' : Type} [Group S] [Group S'] {p : ℕ} (e : S ≃* S')
     {X L : Subgroup S} (h : GLAPComponent p X L) :
@@ -88,7 +54,7 @@ private theorem kdr_glaPComponent_map {S S' : Type} [Group S] [Group S'] {p : �
     rw [htop, kdr_barX_quotEquiv] at h1
     exact h1
   · intro J' hJ' hJ'sn heq
-    have hJe : (J'.map e.symm.toMonoidHom).map e.toMonoidHom = J' := kdr_map_symm_map e J'
+    have hJe : (J'.map e.symm.toMonoidHom).map e.toMonoidHom = J' := WeakClosure81.w183finSp44Pair_map_map_symm e J'
     have hJL : J'.map e.symm.toMonoidHom < L := by
       refine lt_of_le_of_ne ?_ ?_
       · rintro _ ⟨y, hy, rfl⟩
@@ -102,7 +68,7 @@ private theorem kdr_glaPComponent_map {S S' : Type} [Group S] [Group S'] {p : �
       have h2 : IsSubnormal (J'.map e.symm.toMonoidHom)
           ((X.map e.toMonoidHom).map e.symm.toMonoidHom) :=
         CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map e.symm hJ'sn
-      rwa [kdr_map_map_symm e X] at h2
+      rwa [map_symm_map_equiv e X] at h2
     refine hmin _ hJL hJsn ?_
     apply Subgroup.map_injective (f := (kdrQuotEquiv p e X).toMonoidHom)
       (kdrQuotEquiv p e X).injective

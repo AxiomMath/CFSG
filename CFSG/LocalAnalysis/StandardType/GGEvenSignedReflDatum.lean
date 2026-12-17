@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResIClassify
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsBasic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -33,37 +37,12 @@ theorem ggEvenRefl_self {h : V} {α : Module.Dual (ZMod p) V} (hα : α h = 2) :
   rw [ggEvenRefl_apply, hα, two_smul]
   abel
 
-theorem ne_zero_of_pairing (hp2 : p ≠ 2) {h : V} {α : Module.Dual (ZMod p) V}
-    (hα : α h = 2) : h ≠ 0 := by
-  rintro rfl
-  rw [map_zero] at hα
-  exact zmod_two_ne_zero hp2 hα.symm
-
-theorem basis_ne_zero {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V) (a : Fin k) :
-    b a ≠ 0 := by
-  intro h0
-  have h1 := b.repr_self_apply a a
-  rw [h0, map_zero] at h1
-  simp at h1
-
 theorem repr_sub_self_eq {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
     (r : V →ₗ[ZMod p] V) (σ : Equiv.Perm (Fin k)) (c : Fin k → ZMod p)
     (hform : ∀ a, r (b a) = c a • b (σ a)) (x : Fin k) :
     b.repr (r (b x) - b x) x = c x * (if σ x = x then 1 else 0) - 1 := by
   rw [hform x]
-  simp [Finsupp.single_apply]
-
-theorem repr_sum_smul {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
-    (f : Fin k → ZMod p) (x : Fin k) :
-    b.repr (∑ a, f a • b a) x = f x := by
-  rw [map_sum]
-  rw [Finsupp.coe_finsetSum, Finset.sum_apply]
-  rw [Finset.sum_eq_single x]
-  · rw [map_smul, Finsupp.smul_apply, b.repr_self_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
-  · intro y _ hyx
-    rw [map_smul, Finsupp.smul_apply, b.repr_self_apply, ite_eq_right hyx, smul_zero]
-  · intro hx
-    exact absurd (Finset.mem_univ x) hx
+  simp [Finsupp.single_apply, eq_comm]
 
 theorem perm_apply_apply {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
     {r : V →ₗ[ZMod p] V} (hr : ∀ v, r (r v) = v) {σ : Equiv.Perm (Fin k)}
@@ -74,7 +53,7 @@ theorem perm_apply_apply {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
   by_contra hne
   have hc : (c a * c (σ a)) * (if σ (σ a) = a then 1 else 0) = 1 := by
     have h' := congrArg (fun v => b.repr v a) h
-    rw [map_smul, Finsupp.smul_apply, b.repr_self_apply, smul_eq_mul, b.repr_self_apply,
+    rw [map_smul, smul_apply, b.repr_self_apply, smul_eq_mul, b.repr_self_apply,
       ite_eq_left rfl] at h'
     exact h'
   rw [ite_eq_right hne, mul_zero] at hc
@@ -120,8 +99,8 @@ theorem at_most_one_neg (hp2 : p ≠ 2) {k : ℕ} (b : Module.Basis (Fin k) (ZMo
       nth_rewrite 2 [h1.symm]
       rw [add_neg_cancel]
     rcases smul_eq_zero.mp h2' with h3 | h3
-    · exact zmod_two_ne_zero hp2 h3
-    · exact basis_ne_zero b x h3
+    · exact two_ne_zero_of_ne_two hp2 h3
+    · exact l05nK42b_basis_ne_zero b x h3
   have hh : ∀ x, c x = -1 → h = ((α (b x))⁻¹ * 2) • b x := by
     intro x hx
     have h3 := congrArg (fun v => (α (b x))⁻¹ • v) (h2 x hx)
@@ -130,10 +109,10 @@ theorem at_most_one_neg (hp2 : p ≠ 2) {k : ℕ} (b : Module.Basis (Fin k) (ZMo
   have heq : ((α (b a))⁻¹ * 2) • b a = ((α (b a'))⁻¹ * 2) • b a' :=
     (hh a ha).symm.trans (hh a' ha')
   have hcontr := congrArg (fun v => b.repr v a) heq
-  rw [map_smul, Finsupp.smul_apply, b.repr_self_apply, ite_eq_left rfl, smul_eq_mul, mul_one,
-    map_smul, Finsupp.smul_apply, b.repr_self_apply, ite_eq_right (Ne.symm hne),
+  rw [map_smul, smul_apply, b.repr_self_apply, ite_eq_left rfl, smul_eq_mul, mul_one,
+    map_smul, smul_apply, b.repr_self_apply, ite_eq_right (Ne.symm hne),
     smul_zero] at hcontr
-  exact (mul_ne_zero (inv_ne_zero (hαne a ha)) (zmod_two_ne_zero hp2)) hcontr
+  exact (mul_ne_zero (inv_ne_zero (hαne a ha)) (two_ne_zero_of_ne_two hp2)) hcontr
 
 theorem exists_neg_coeff {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
     {r : V →ₗ[ZMod p] V} {c : Fin k → ZMod p} (hform : ∀ a, r (b a) = c a • b a) {h : V}
@@ -148,7 +127,7 @@ theorem exists_neg_coeff {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
     intro x
     have h1 : b.repr (-h) x = b.repr h x * c x := by
       rw [hneg, repr_sum_smul]
-    rw [map_neg, Finsupp.neg_apply] at h1
+    rw [map_neg, neg_apply] at h1
     exact h1.symm
   have hex : ∃ x, b.repr h x ≠ 0 := by
     by_contra h'
@@ -180,7 +159,7 @@ theorem perm_ne_one (hp2 : p ≠ 2) {k : ℕ} (b : Module.Basis (Fin k) (ZMod p)
   rw [hprod] at hsplit
   rw [hx, Finset.prod_eq_one (fun a ha => hother a (Finset.ne_of_mem_erase ha)),
     mul_one] at hsplit
-  exact (zmod_two_ne_zero hp2) (by linear_combination -hsplit)
+  exact (two_ne_zero_of_ne_two hp2) (by linear_combination -hsplit)
 
 theorem perm_shape {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
     {r : V →ₗ[ZMod p] V} {σ : Equiv.Perm (Fin k)} {c : Fin k → ZMod p}
@@ -202,7 +181,7 @@ theorem perm_shape {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
       rw [hσa, happly, h0, zero_smul, sub_zero] at h'
       exact h'.symm
     have h2 := congrArg (fun v => b.repr v d) h1
-    rw [map_smul, Finsupp.smul_apply, b.repr_self_apply, ite_eq_left rfl, smul_eq_mul, mul_one,
+    rw [map_smul, smul_apply, b.repr_self_apply, ite_eq_left rfl, smul_eq_mul, mul_one,
       b.repr_self_apply, ite_eq_right had] at h2
     rcases hc a with h3 | h3 <;> rw [h3] at h2 <;> simp at h2
   have hseq : h = (α (b a))⁻¹ • (b a - c a • b d) := by
@@ -231,10 +210,10 @@ theorem perm_shape {k : ℕ} (b : Module.Basis (Fin k) (ZMod p) V)
   have hw : b.repr (b a - c a • b d) x = 0 := by
     simp [map_sub, map_smul, Ne.symm hxa, Ne.symm hxd]
   have hhx : b.repr h x = 0 := by
-    rw [hseq, map_smul, Finsupp.smul_apply, hw, smul_zero]
+    rw [hseq, map_smul, smul_apply, hw, smul_zero]
   have hx0 : b.repr (r (b x) - b x) x = 0 := by
     have h1 : r (b x) - b x = -(α (b x)) • h := by rw [happly, neg_smul]; abel
-    rw [h1, map_smul, Finsupp.smul_apply, hhx, smul_zero]
+    rw [h1, map_smul, smul_apply, hhx, smul_zero]
   have hx1 := repr_sub_self_eq b r σ c hform x
   rw [hx1] at hx0
   by_cases hσx : σ x = x
@@ -350,27 +329,13 @@ theorem exists_dRoot_shape (hp2 : p ≠ 2) {k : ℕ}
 
 end Shape
 
-theorem three_le_of_prime_ne_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : 3 ≤ p := by
-  have h2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-  have hlt : 2 < p := lt_of_le_of_ne h2 (Ne.symm hp2)
-  omega
-
-theorem neg_one_ne_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (-1 : ZMod p) ≠ 1 := by
-  intro h
-  have h2 : (2 : ZMod p) = 0 := by
-    have h' : (1 : ZMod p) + (-1) = 0 := by ring
-    rw [h] at h'
-    rw [show (2 : ZMod p) = 1 + 1 by norm_num]
-    exact h'
-  exact zmod_two_ne_zero hp2 h2
-
 theorem intCast_ne_zero_of_neg_small {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {a : ℤ}
     (h1 : -2 ≤ a) (h2 : a < 0) : (a : ZMod p) ≠ 0 := by
   intro h
   have hdvd : (p : ℤ) ∣ a := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact h
-  have hp3 : (3 : ℤ) ≤ p := by exact_mod_cast three_le_of_prime_ne_two hp2
+  have hp3 : (3 : ℤ) ≤ p := by exact_mod_cast three_le_of_ne_two hp2
   have habs : |a| < p := by
     rw [abs_lt]
     constructor <;> omega
@@ -386,18 +351,6 @@ theorem ggDRootSet_neg_mem {k : ℕ} {γ : Fin k → ℤ} (h : γ ∈ ggDRootSet
   · funext x
     simp only [Pi.neg_apply, Pi.add_apply, Pi.single_apply]
     split_ifs <;> ring
-
-theorem ggDDot_bounds {k : ℕ} {γ δ : Fin k → ℤ} (hγ : γ ∈ ggDRootSet k)
-    (hδ : δ ∈ ggDRootSet k) : -2 ≤ ggDDot γ δ ∧ ggDDot γ δ ≤ 2 := by
-  obtain ⟨a, b, hab, ha, hb⟩ := ggDRootSet_exists_pair hγ
-  rw [ggDRootSet_dot_eq hγ hab ha hb]
-  have hsa : γ a = 1 ∨ γ a = -1 := ggDRootSet_sign hγ ha
-  have hsb : γ b = 1 ∨ γ b = -1 := ggDRootSet_sign hγ hb
-  have hda : δ a = 0 ∨ δ a = 1 ∨ δ a = -1 := ggDRootSet_apply hδ a
-  have hdb : δ b = 0 ∨ δ b = 1 ∨ δ b = -1 := ggDRootSet_apply hδ b
-  rcases hsa with hsa | hsa <;> rcases hsb with hsb | hsb <;>
-    rcases hda with hda | hda | hda <;> rcases hdb with hdb | hdb | hdb <;>
-    rw [hsa, hsb, hda, hdb] <;> norm_num
 
 theorem ggDDot_self_eq_zero {k : ℕ} {u : Fin k → ℤ} (h : ggDDot u u = 0) : u = 0 := by
   funext x
@@ -430,7 +383,7 @@ theorem not_label_four_six {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G : ℤ} (h
     (h1 : -2 ≤ G) (h2 : G ≤ 2) (hG : ((G : ZMod p)) ^ 2 = 2 ∨ ((G : ZMod p)) ^ 2 = 3) :
     False := by
   have hcases : G = -2 ∨ G = -1 ∨ G = 1 ∨ G = 2 := by omega
-  have hp3 : 3 ≤ p := three_le_of_prime_ne_two hp2
+  have hp3 : 3 ≤ p := three_le_of_ne_two hp2
   have h12 : (1 : ZMod p) ≠ 2 := by
     intro h
     have h' : (1 : ZMod p) = 0 := by
@@ -444,14 +397,14 @@ theorem not_label_four_six {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G : ℤ} (h
       have h2 : (3 : ZMod p) - 1 = 0 := by rw [← h]; ring
       rw [show (3 : ZMod p) - 1 = 2 by ring] at h2
       exact h2
-    exact zmod_two_ne_zero hp2 h'
+    exact two_ne_zero_of_ne_two hp2 h'
   have h42 : (4 : ZMod p) ≠ 2 := by
     intro h
     have h' : (2 : ZMod p) = 0 := by
       have h2 : (4 : ZMod p) - 2 = 0 := by rw [h]; ring
       rw [show (4 : ZMod p) - 2 = 2 by ring] at h2
       exact h2
-    exact zmod_two_ne_zero hp2 h'
+    exact two_ne_zero_of_ne_two hp2 h'
   have h43 : (4 : ZMod p) ≠ 3 := by
     intro h
     have h' : (1 : ZMod p) = 0 := by
@@ -493,7 +446,7 @@ theorem int_eq_of_zero_or_neg_one {p : ℕ} [Fact p.Prime] {a b : ℤ}
 theorem int_eq_of_bounds_cast_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {a b : ℤ}
     (ha1 : -1 ≤ a) (ha2 : a ≤ 1) (hb : b = 0 ∨ b = -1) (h : (a : ZMod p) = (b : ZMod p)) :
     a = b := by
-  have hp3 : (3 : ℤ) ≤ p := by exact_mod_cast three_le_of_prime_ne_two hp2
+  have hp3 : (3 : ℤ) ≤ p := by exact_mod_cast three_le_of_ne_two hp2
   rcases hb with rfl | rfl
   · have hdvd : (p : ℤ) ∣ a := by
       rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -948,7 +901,7 @@ theorem exists_dRoots_of_evenSignedRefl {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     rcases ht i with h | h
     · rw [h, ite_eq_left rfl]
       norm_num
-    · have hne : t i ≠ 1 := by rw [h]; exact neg_one_ne_one hp2
+    · have hne : t i ≠ 1 := by rw [h]; exact nt1_neg_one_ne_one hp2
       rw [ite_eq_right hne, h]
       push_cast
       ring
@@ -1040,7 +993,7 @@ theorem exists_dRoots_of_evenSignedRefl {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
               rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
               exact h1
             have hb := hGmem i j
-            have hp3' : (3 : ℤ) ≤ p := by exact_mod_cast three_le_of_prime_ne_two hp2
+            have hp3' : (3 : ℤ) ≤ p := by exact_mod_cast three_le_of_ne_two hp2
             have habs : |G i j| < p := by
               obtain ⟨hb1, hb2⟩ := hGmem i j
               rw [abs_lt]

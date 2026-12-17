@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S3.NbrR
 public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.GH74.Generic.BProg.B1.PilotS3Facts
 public import CFSG.GH74.Generic.BProg.B1.Lift1
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -111,7 +112,7 @@ theorem imgBar_Iv_eq_split3 {F : Type} [Field F] [Finite F] {t : StatedLieTag} {
       rw [B1.projRes_apply, hbar]
     have hprojg : B1.projRes hIwC g₀' = proj x g₀ := rfl
     obtain ⟨g, hgc, hgy⟩ := B1.centralizer_quotient_of_pGroup (B1.projRes hIwC).ker hNkodd
-      (A := zpowers y') (B1.isPGroup_two_zpowers_of_orderOf hy'2)
+      (A := zpowers y') (isPGroup_zpowers_of_orderOf_two hy'2)
       (c := QuotientGroup.mk' (B1.projRes hIwC).ker g₀') (by
         intro a ha
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
@@ -142,7 +143,7 @@ theorem imgBar_Iv_eq_split3 {F : Type} [Field F] [Finite F] {t : StatedLieTag} {
       Subgroup.mem_centralizer_singleton_iff.1 hgH.1
     show (g : CentralizerBar x) * (n : CentralizerBar x) * (g : CentralizerBar x)⁻¹ ∈ S3.imgBar x Iv
     exact key g hgH.2 hcy n hn'
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hL.quasisimple hNn with
+  rcases LocalCores.quasisimple_normal_subgroups hL.quasisimple hNn with
     htop | hcen
   · refine le_antisymm hNL fun l hl => ?_
     have : (⟨l, hl⟩ : ↥L) ∈ (S3.imgBar x Iv).subgroupOf L := by rw [htop]; trivial

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L35Group
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.Models.PGLSimple
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -40,7 +41,7 @@ theorem noSmall1411_of_L3_5 (h : Hyp1411 X L S)
     ε.isSimpleGroup
   have hZ : Subgroup.center ↥(L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X))) = ⊥ := by
     have e := Subgroup.map_center_eq ε
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot le_rfl] at e
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' le_rfl] at e
     exact (Subgroup.map_eq_bot_iff_of_injective _ ε.injective).mp e
   refine noSmall1411_of_forall_excl h hsimp hZ fun α hα => Excl1411.of_congr ε ?_
   exact excl1411_L3_5 _ (by rw [MulEquiv.orderOf_eq]; exact hα)

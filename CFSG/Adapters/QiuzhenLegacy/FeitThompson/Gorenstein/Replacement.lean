@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 
 public section
 
@@ -13,31 +14,6 @@ open scoped Pointwise commutatorElement
 section
 
 variable {G : Type*} [Group G]
-
-theorem rzj_eq_one_of_mem_pGroup_sq_eq_one
-    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
-    (H : Subgroup G) (hHp : IsPGroup p ↥H) {d : G} (hd : d ∈ H) (hdsq : d ^ 2 = 1) :
-    d = 1 := by
-  have hpow : orderOf (⟨d, hd⟩ : H) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact Subtype.ext (by simpa using hdsq)
-  rcases (IsPGroup.iff_orderOf (p := p) (G := H)).1 hHp (⟨d, hd⟩ : H) with ⟨k, hk⟩
-  have hk_dvd : p ^ k ∣ 2 := by simpa [hk] using hpow
-  have hk_zero : k = 0 := by
-    cases k with
-    | zero =>
-        rfl
-    | succ k =>
-        exfalso
-        have hpdvd : p ∣ 2 := by
-          exact dvd_trans (dvd_pow_self p (Nat.succ_ne_zero _)) hk_dvd
-        have hp_eq_two : p = 2 := by
-          exact (Nat.prime_dvd_prime_iff_eq (Fact.out : Nat.Prime p) Nat.prime_two).mp hpdvd
-        exact hpodd hp_eq_two
-  have hord : orderOf (⟨d, hd⟩ : H) = 1 := by
-    simpa [hk_zero] using hk
-  have htriv : (⟨d, hd⟩ : H) = 1 := orderOf_eq_one_iff.mp hord
-  exact congrArg Subtype.val htriv
 
 @[expose] def rzj_replacementCommChain (B A : Subgroup G) : ℕ → Subgroup G
   | 0 => B
@@ -217,33 +193,6 @@ theorem rzj_replacementCommChain_exists_positive_abelian
 @[expose] def rzj_subgroupCentralizerIn' (U H : Subgroup G) : Subgroup G :=
   Subgroup.centralizer (H : Set G) ⊓ U
 
-theorem rzj_thompsonSubgroup_le (P : Subgroup G) :
-    thompsonSubgroup (G := G) P ≤ P := by
-  refine sSup_le ?_
-  intro A hA
-  exact hA.1
-
-theorem rzj_thompsonCenter_le (P : Subgroup G) :
-    thompsonCenter (G := G) P ≤ P := by
-  calc
-    thompsonCenter (G := G) P ≤ thompsonSubgroup (G := G) P := by
-      exact inf_le_left
-    _ ≤ P := rzj_thompsonSubgroup_le (G := G) P
-
-theorem rzj_thompsonCenter_isMulCommutative (P : Subgroup G) :
-    IsMulCommutative (thompsonCenter (G := G) P) := by
-  refine (Subgroup.le_centralizer_iff_isMulCommutative (K := thompsonCenter (G := G) P)).1 ?_
-  have hle_left : thompsonCenter (G := G) P ≤ thompsonSubgroup (G := G) P := by
-    exact inf_le_left
-  have hle_right :
-      thompsonCenter (G := G) P ≤
-        Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G) := by
-    exact inf_le_right
-  exact hle_right.trans <|
-    Subgroup.centralizer_le
-      (show (thompsonCenter (G := G) P : Set G) ⊆ (thompsonSubgroup (G := G) P : Set G) from
-        hle_left)
-
 section ConstraintAndStability
 
 variable (p : ℕ) [Fact p.Prime]
@@ -259,156 +208,14 @@ theorem rzj_pCore_map_le_pCore_of_surjective {H : Type*} [Group H] [Finite H]
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem rzj_normalizer_le_normalizer_thompsonCenter (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (thompsonCenter (G := G) S : Set G) := by
-  classical
-  let J : Subgroup G := thompsonSubgroup (G := G) S
-  have hJ_map_eq :
-      ∀ g ∈ Subgroup.normalizer (S : Set G), J.map (MulAut.conj g).toMonoidHom = J := by
-    intro g hg
-    let e : G ≃* G := MulAut.conj g
-    have himage :
-        (MulEquiv.mapSubgroup e) '' thompsonAbelianSubgroups (G := G) S =
-          thompsonAbelianSubgroups (G := G) S := by
-      ext A
-      constructor
-      · rintro ⟨B, hB, rfl⟩
-        refine ⟨?_, ?_, ?_⟩
-        · intro x hx
-          rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-          exact (Subgroup.mem_normalizer_iff.mp hg _).1 (hB.1 hy)
-        · let : IsMulCommutative B := hB.2.1
-          exact Subgroup.map_isMulCommutative (H := B) e.toMonoidHom
-        · intro C hC hCcomm
-          have hCpre_le : C.map e.symm.toMonoidHom ≤ S := by
-            intro x hx
-            rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-            have hginv : g⁻¹ ∈ Subgroup.normalizer (S : Set G) :=
-              (Subgroup.normalizer (S : Set G)).inv_mem hg
-            simpa [e] using (Subgroup.mem_normalizer_iff.mp hginv _).1 (hC hy)
-          have hCpre_comm : IsMulCommutative (C.map e.symm.toMonoidHom) := by
-            let : IsMulCommutative C := hCcomm
-            exact Subgroup.map_isMulCommutative (H := C) e.symm.toMonoidHom
-          have hBmax := hB.2.2 (C.map e.symm.toMonoidHom) hCpre_le hCpre_comm
-          calc
-            Nat.card C = Nat.card (C.map e.symm.toMonoidHom) := by
-              symm
-              exact Subgroup.card_map_of_injective (K := C) e.symm.injective
-            _ ≤ Nat.card B := hBmax
-            _ = Nat.card (B.map e.toMonoidHom) := by
-              symm
-              exact Subgroup.card_map_of_injective (K := B) e.injective
-      · intro hA
-        refine ⟨A.map e.symm.toMonoidHom, ?_, ?_⟩
-        · refine ⟨?_, ?_, ?_⟩
-          · intro x hx
-            rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-            have hginv : g⁻¹ ∈ Subgroup.normalizer (S : Set G) :=
-              (Subgroup.normalizer (S : Set G)).inv_mem hg
-            simpa [e] using (Subgroup.mem_normalizer_iff.mp hginv _).1 (hA.1 hy)
-          · let : IsMulCommutative A := hA.2.1
-            exact Subgroup.map_isMulCommutative (H := A) e.symm.toMonoidHom
-          · intro C hC hCcomm
-            have hCpre_le : C.map e.toMonoidHom ≤ S := by
-              intro x hx
-              rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-              exact (Subgroup.mem_normalizer_iff.mp hg _).1 (hC hy)
-            have hCpre_comm : IsMulCommutative (C.map e.toMonoidHom) := by
-              let : IsMulCommutative C := hCcomm
-              exact Subgroup.map_isMulCommutative (H := C) e.toMonoidHom
-            have hAmax := hA.2.2 (C.map e.toMonoidHom) hCpre_le hCpre_comm
-            calc
-              Nat.card C = Nat.card (C.map e.toMonoidHom) := by
-                symm
-                exact Subgroup.card_map_of_injective (K := C) e.injective
-              _ ≤ Nat.card A := hAmax
-              _ = Nat.card (A.map e.symm.toMonoidHom) := by
-                symm
-                exact Subgroup.card_map_of_injective (K := A) e.symm.injective
-        · ext x
-          simp
-    calc
-      J.map (MulAut.conj g).toMonoidHom
-          = (MulEquiv.mapSubgroup e) (sSup (thompsonAbelianSubgroups (G := G) S)) := rfl
-      _ = sSup ((MulEquiv.mapSubgroup e) '' thompsonAbelianSubgroups (G := G) S) := by
-        simp
-      _ = J := by
-        simpa [J, thompsonSubgroup] using congrArg sSup himage
-  have hconj_mem :
-      ∀ g ∈ Subgroup.normalizer (S : Set G),
-        ∀ z ∈ thompsonCenter (G := G) S,
-          g * z * g⁻¹ ∈ thompsonCenter (G := G) S := by
-    intro g hg z hz
-    refine ⟨?_, ?_⟩
-    · have hzJ : z ∈ J := by
-        simpa [thompsonCenter, centerIn, J] using hz.1
-      have hzmap : g * z * g⁻¹ ∈ J.map (MulAut.conj g).toMonoidHom :=
-        Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hzJ
-      rwa [hJ_map_eq g hg] at hzmap
-    · exact Subgroup.mem_centralizer_iff.mpr <| by
-        intro y hy
-        have hy' : g⁻¹ * y * g ∈ J := by
-          have hymap :
-              g⁻¹ * y * g ∈ J.map (MulAut.conj g⁻¹).toMonoidHom := by
-            simpa [J] using
-              (Subgroup.mem_map_of_mem (MulAut.conj g⁻¹).toMonoidHom hy)
-          rwa [hJ_map_eq g⁻¹ ((Subgroup.normalizer (S : Set G)).inv_mem hg)] at hymap
-        have hzcent :
-            z ∈ Subgroup.centralizer (J : Set G) := by
-          simpa [thompsonCenter, centerIn, J] using hz.2
-        have hcomm := (Subgroup.mem_centralizer_iff.mp hzcent _ hy')
-        have hcomm' := congrArg (fun x : G => g * x * g⁻¹) hcomm
-        simpa [mul_assoc] using hcomm'
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    exact hconj_mem g hg z hz
-  · intro hz
-    have hginv : g⁻¹ ∈ Subgroup.normalizer (S : Set G) :=
-      (Subgroup.normalizer (S : Set G)).inv_mem hg
-    have hz' := hconj_mem g⁻¹ hginv (g * z * g⁻¹) hz
-    simpa [mul_assoc] using hz'
 
-omit [Finite G] in
-theorem rzj_thompsonAbelianSubgroups_subset_of_contains_mem
-    {P R : Subgroup G} (hR_le_P : R ≤ P) {A : Subgroup G}
-    (hA : A ∈ thompsonAbelianSubgroups (G := G) P) (hA_le_R : A ≤ R) :
-    ∀ {B : Subgroup G},
-      B ∈ thompsonAbelianSubgroups (G := G) R →
-        B ∈ thompsonAbelianSubgroups (G := G) P := by
-  intro B hB
-  refine ⟨hB.1.trans hR_le_P, hB.2.1, ?_⟩
-  intro C hC hCcomm
-  have hBmax := hB.2.2 A hA_le_R hA.2.1
-  have hAmax := hA.2.2 C hC hCcomm
-  exact hAmax.trans hBmax
-
-
-omit [Finite G] in
-theorem rzj_thompsonCenter_le_of_mem_thompsonAbelianSubgroups
-    {P R : Subgroup G} (hR_le_P : R ≤ P) {A : Subgroup G}
-    (hA : A ∈ thompsonAbelianSubgroups (G := G) P) (hZ_le_A : thompsonCenter (G := G) P ≤ A)
-    (hA_le_R : A ≤ R) :
-    thompsonCenter (G := G) P ≤ thompsonCenter (G := G) R :=
-  CFSG.thompsonCenter_le_of_mem_thompsonAbelianSubgroups hR_le_P hA hZ_le_A hA_le_R
-
-
-theorem rzj_thompsonSubgroup_eq_of_le
-    {P R : Subgroup G} (hR_le_P : R ≤ P)
-    (hJP_le_R : thompsonSubgroup (G := G) P ≤ R) :
-    thompsonSubgroup (G := G) R = thompsonSubgroup (G := G) P :=
-  CFSG.thompsonSubgroup_eq_of_le hR_le_P hJP_le_R
 
 theorem rzj_thompsonCenter_eq_of_le
     {P R : Subgroup G} (hR_le_P : R ≤ P)
     (hJP_le_R : thompsonSubgroup (G := G) P ≤ R) :
     thompsonCenter (G := G) R = thompsonCenter (G := G) P := by
   change centerIn (thompsonSubgroup R) = centerIn (thompsonSubgroup P)
-  rw [rzj_thompsonSubgroup_eq_of_le (G := G) hR_le_P hJP_le_R]
+  rw [thompsonSubgroup_eq_of_le (G := G) hR_le_P hJP_le_R]
 
 theorem rzj_thompsonAbelianSubgroups_centralizer_eq
     {P A : Subgroup G} (hA : A ∈ thompsonAbelianSubgroups (G := G) P) :
@@ -461,58 +268,6 @@ theorem rzj_replacementCommChain_le_of_succ_eq_bot
   have hx' : x ∈ rzj_subgroupCentralizerIn' P A := ⟨hcent hx, hleP hx⟩
   rwa [rzj_thompsonAbelianSubgroups_centralizer_eq (G := G) hA] at hx'
 
-omit [Finite G] in
-theorem rzj_inf_le_centralizer_commutator_of_commutator_le
-    {P B A : Subgroup G}
-    (hA : A ∈ thompsonAbelianSubgroups (G := G) P)
-    (hBB_le_A : ⁅B, B⁆ ≤ A) :
-    A ⊓ B ≤ Subgroup.centralizer (((⁅B, A⁆ : Subgroup G) : Set G)) :=
-  CFSG.inf_le_centralizer_commutator_of_commutator_le hA hBB_le_A
-
-theorem rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
-    {P A B : Subgroup G} (hA : A ∈ thompsonAbelianSubgroups (G := G) P) (hB_le_P : B ≤ P) :
-    B ≤ Subgroup.normalizer (A : Set G) ↔ ⁅⁅B, A⁆, A⁆ = ⊥ := by
-  constructor
-  · intro hB_norm
-    have hBA_le_A : ⁅B, A⁆ ≤ A := by
-      refine (Subgroup.commutator_le).2 ?_
-      intro b hb a ha
-      have hb_norm : b ∈ Subgroup.normalizer (A : Set G) := hB_norm hb
-      have hba : b * a * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hb_norm a).1 ha
-      rw [commutatorElement_def]
-      simpa [mul_assoc] using A.mul_mem hba (A.inv_mem ha)
-    have hA_le_centralizer_A :
-        A ≤ Subgroup.centralizer (A : Set G) :=
-      (Subgroup.le_centralizer_iff_isMulCommutative (K := A)).2 hA.2.1
-    exact (Subgroup.commutator_eq_bot_iff_le_centralizer).2
-      (hBA_le_A.trans hA_le_centralizer_A)
-  · intro hcomm2
-    have hBA_le_centralizer_A : ⁅B, A⁆ ≤ Subgroup.centralizer (A : Set G) :=
-      (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hcomm2
-    have hBA_le_P : ⁅B, A⁆ ≤ P := by
-      exact (Subgroup.commutator_mono hB_le_P hA.1).trans (Subgroup.commutator_le_self P)
-    have hBA_le_A : ⁅B, A⁆ ≤ A := by
-      intro x hx
-      have hx' : x ∈ rzj_subgroupCentralizerIn' P A := ⟨hBA_le_centralizer_A hx, hBA_le_P hx⟩
-      rwa [rzj_thompsonAbelianSubgroups_centralizer_eq (G := G) hA] at hx'
-    intro b hb
-    rw [Subgroup.mem_normalizer_iff]
-    intro a
-    constructor
-    · intro ha
-      have hcomm : ⁅b, a⁆ ∈ A := hBA_le_A (Subgroup.commutator_mem_commutator hb ha)
-      rw [show b * a * b⁻¹ = ⁅b, a⁆ * a by simp [commutatorElement_def, mul_assoc]]
-      exact A.mul_mem hcomm ha
-    · intro hba
-      have hbinv : b⁻¹ ∈ B := B.inv_mem hb
-      have hcomm : ⁅b⁻¹, b * a * b⁻¹⁆ ∈ A :=
-        hBA_le_A (Subgroup.commutator_mem_commutator hbinv hba)
-      have : b⁻¹ * (b * a * b⁻¹) * b ∈ A := by
-        rw [show b⁻¹ * (b * a * b⁻¹) * b = ⁅b⁻¹, b * a * b⁻¹⁆ * (b * a * b⁻¹) by
-          simp [commutatorElement_def, mul_assoc]]
-        exact A.mul_mem hcomm hba
-      simpa [mul_assoc] using this
-
 theorem rzj_replacementCommChain_two_ne_bot_of_not_normalizer
     {P B A : Subgroup G}
     (hA : A ∈ thompsonAbelianSubgroups (G := G) P) (hB_le_P : B ≤ P)
@@ -521,7 +276,7 @@ theorem rzj_replacementCommChain_two_ne_bot_of_not_normalizer
   intro htwo_bot
   apply hB_not_norm
   exact
-    (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+    (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
       (G := G) (P := P) (A := A) (B := B) hA hB_le_P).2 <| by
         simpa [rzj_replacementCommChain_succ, rzj_replacementCommChain_zero] using htwo_bot
 
@@ -775,7 +530,7 @@ theorem rzj_thompsonReplacement_base
               simpa [Subgroup.mem_subgroupOf] using hmemD0)
         have hf_inj : Function.Injective f := by
           intro q1 q2 hq
-          refine Quotient.inductionOn₂' q1 q2 ?_ hq
+          refine Quotient.inductionOn₂ q1 q2 ?_ hq
           intro u v huv
           apply Quotient.sound
           apply QuotientGroup.leftRel_apply.mpr
@@ -866,7 +621,7 @@ theorem rzj_thompsonReplacement_base
             (Subgroup.quotientSubgroupOfEmbeddingOfLE (H := C0) (s := M0) (t := H) le_sup_left)
         have he_surj : Function.Surjective e := by
           intro q
-          refine Quotient.inductionOn' q ?_
+          refine Quotient.inductionOn q ?_
           intro h
           have hh_sup : h ∈ (M0.subgroupOf H) ⊔ K := by
             have hsup_top : (M0.subgroupOf H) ⊔ K = ⊤ := by
@@ -910,46 +665,14 @@ theorem rzj_thompsonReplacement_base
         _ = Nat.card ↥(M0 ⊔ C0) := hcardMC.symm
     exact hB_card_le_A.trans hA_card_le
 
-theorem rzj_theorem_8_2_9
-    (P B : Subgroup G)
-    (hrepl :
-      ∀ {A : Subgroup G},
-        A ∈ thompsonAbelianSubgroups (G := G) P →
-        ¬ B ≤ Subgroup.normalizer (A : Set G) →
-        ∃ A' : Subgroup G,
-          A' ∈ thompsonAbelianSubgroups (G := G) P ∧
-          A ⊓ B < A' ⊓ B ∧
-          A' ≤ Subgroup.normalizer (A : Set G)) :
-    ∃ A : Subgroup G,
-      A ∈ thompsonAbelianSubgroups (G := G) P ∧
-      B ≤ Subgroup.normalizer (A : Set G) := by
-  classical
-  obtain ⟨A0, hA0⟩ := thompsonAbelianSubgroups_nonempty (G := G) P
-  let S : Set (Subgroup G) := thompsonAbelianSubgroups (G := G) P
-  have hS_nonempty : S.Nonempty := ⟨A0, hA0⟩
-  have hS_finite : S.Finite := Set.toFinite S
-  obtain ⟨A, hAmax⟩ :=
-    hS_finite.exists_maximalFor (f := fun R : Subgroup G => Nat.card ↥(R ⊓ B)) S hS_nonempty
-  have hA : A ∈ S := hAmax.prop
-  by_cases hBA : B ≤ Subgroup.normalizer (A : Set G)
-  · exact ⟨A, hA, hBA⟩
-  · rcases hrepl hA hBA with ⟨A', hA', hlt, _⟩
-    have hcard_le : Nat.card ↥(A ⊓ B) ≤ Nat.card ↥(A' ⊓ B) := Subgroup.card_le_of_le hlt.le
-    have hcard_ne : Nat.card ↥(A ⊓ B) ≠ Nat.card ↥(A' ⊓ B) := by
-      intro hEq
-      apply hlt.ne
-      exact Subgroup.eq_of_le_of_card_ge hlt.le (le_of_eq hEq.symm)
-    have hcard_lt : Nat.card ↥(A ⊓ B) < Nat.card ↥(A' ⊓ B) := lt_of_le_of_ne hcard_le hcard_ne
-    exact False.elim <| (not_lt_of_ge (hAmax.le hA')) hcard_lt
-
 theorem rzj_thompsonCenter_le_of_mem {U A : Subgroup G}
     (hA : A ∈ thompsonAbelianSubgroups (G := G) U) : thompsonCenter (G := G) U ≤ A := by
   have hAJ : A ≤ thompsonSubgroup (G := G) U := le_sSup hA
-  have hZU : thompsonCenter (G := G) U ≤ U := rzj_thompsonCenter_le U
+  have hZU : thompsonCenter (G := G) U ≤ U := ABGLocalTools.thompsonCenter_le_self U
   have hcomm : IsMulCommutative (A ⊔ thompsonCenter (G := G) U : Subgroup G) := by
     rw [Subgroup.sup_eq_closure]
     let : IsMulCommutative A := hA.2.1
-    let : IsMulCommutative (thompsonCenter (G := G) U) := rzj_thompsonCenter_isMulCommutative U
+    let : IsMulCommutative (thompsonCenter (G := G) U) := thompsonCenter_isMulCommutative U
     exact Subgroup.isMulCommutative_closure
       (k := ((A : Set G) ∪ (thompsonCenter (G := G) U : Set G))) <| by
         intro y hy z hz _

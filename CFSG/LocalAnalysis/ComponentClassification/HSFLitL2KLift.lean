@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitSetup
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitSevenPerm
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -180,7 +182,7 @@ theorem exists_lift {κ : X} (hκN : κ ∈ normalizer (L : Set X)) (hκ2 : κ ^
       rwa [hinv] at hmem
   have hdisj : N ⊓ V = ⊥ := inf_oddCoreL_eq_bot hV2 inf_le_left
   have hcardW : Nat.card W = Nat.card N * Nat.card V :=
-    card_sup_eq_mul_of_le_normalizer hNV hdisj
+    inv_card_sup hNV hdisj
   have hNodd : Odd (Nat.card N) :=
     Odd.of_dvd_nat odd_card_oddCoreL (Subgroup.card_dvd_of_le inf_le_left)
   have hmax : ∀ Q : Subgroup X, Q ≤ W → IsPGroup 2 Q → Nat.card Q ≤ Nat.card V := by

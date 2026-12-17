@@ -11,24 +11,6 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem rankThreeLayer_le (H : Subgroup G) : rankThreeLayer H ≤ H :=
-  sSup_le fun _ hL => hL.1
-
-private theorem isSubnormal_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    {H K : Subgroup A} (h : IsSubnormal H K) :
-    IsSubnormal (H.map e.toMonoidHom) (K.map e.toMonoidHom) :=
-  h.map e.toMonoidHom
-
-private theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsQuasisimple A) : IsQuasisimple B := by
-  obtain ⟨hperf, hsimple⟩ := h
-  refine ⟨?_, ?_⟩
-  · rw [_root_.commutator_def] at hperf ⊢
-    rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator,
-      hperf]
-  · exact (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-      (Subgroup.map_center_eq e)).isSimpleGroup_congr.mp hsimple
-
 theorem IsComponentOf.map_conj {L H : Subgroup G} (hL : IsComponentOf L H) {h : G} (hh : h ∈ H) :
     IsComponentOf (L.map (MulAut.conj h).toMonoidHom) H := by
   have hH : H.map (MulAut.conj h).toMonoidHom = H :=
@@ -37,7 +19,7 @@ theorem IsComponentOf.map_conj {L H : Subgroup G} (hL : IsComponentOf L H) {h : 
   refine ⟨?_, ?_, ?_⟩
   · exact (Subgroup.map_mono hLH).trans hH.le
   · simpa only [hH] using isSubnormal_map_mulEquiv (MulAut.conj h) hsub
-  · exact isQuasisimple_of_mulEquiv (L.equivMapOfInjective _ (MulAut.conj h).injective) hqs
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (L.equivMapOfInjective _ (MulAut.conj h).injective) hqs
 
 private theorem map_conj_rankThreeLayer_le (H : Subgroup G) {h : G} (hh : h ∈ H) :
     (rankThreeLayer H).map (MulAut.conj h).toMonoidHom ≤ rankThreeLayer H := by

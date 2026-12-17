@@ -16,35 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
 set_option linter.unusedSectionVars false
 
 
-private theorem pow_two_mod_three_of_not_dvd_succ {e : ℕ} (h : ¬ 3 ∣ 2 ^ e + 1) :
-    2 ^ e % 3 = 1 := by
-  have hlt : 2 ^ e % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  have h0 : 2 ^ e % 3 ≠ 0 := by
-    intro hz
-    exact absurd (Nat.prime_three.dvd_of_dvd_pow (Nat.dvd_of_mod_eq_zero hz))
-      (by norm_num)
-  have h2 : 2 ^ e % 3 ≠ 2 := by
-    intro hz
-    apply h
-    rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hz]
-  omega
-
-private theorem catalogIs_isD4any_of_lie_exists {S : Type} [Group S]
-    (h : catalogIs S (onLie fun i : TauCeti.LieTypeIndex =>
-      ∃ q : TauCeti.PrimePower, i = .D 4 q ∧ q.p = 2)) :
-    catalogIs S isD4any := by
-  obtain ⟨j, hj, hiso⟩ := h
-  cases j with
-  | lie i =>
-      obtain ⟨q, hiq, hqp⟩ := hj
-      refine ⟨.lie i, ?_, hiso⟩
-      simp only [isD4any, onLie]
-      rw [hiq]
-      exact hqp
-  | cyclic p hp => exact hj.elim
-  | alternating d hd => exact hj.elim
-  | sporadic n => exact hj.elim
-
 theorem d4ExitAt_twE6_three (q : TauCeti.PrimePower) (hq2 : q.p = 2)
     (K : Type) [Field K] [Finite K] (σ : K ≃+* K)
     (hK : Nat.card K = (q.p ^ q.exponent) ^ 2) (hσ : ∀ c, σ c = c ^ (q.p ^ q.exponent))
@@ -64,7 +35,7 @@ theorem d4ExitAt_twE6_three (q : TauCeti.PrimePower) (hq2 : q.p = 2)
   have h3' : ¬ 3 ∣ 2 ^ q.exponent + 1 := fun hd => h3 (by rwa [hq2])
   have hq : S.D.q % 3 = 1 := by
     rw [hSq, hq2]
-    exact pow_two_mod_three_of_not_dvd_succ h3'
+    exact StandardType.ExcFrames.two_pow_mod_three_of_not_dvd_add_one h3'
   have hD4K : catalogIs (↥Kc ⧸ Subgroup.center ↥Kc) isD4any :=
     catalogIs_isD4any_of_lie_exists hCat
   let R := rationalComponent S.ρ S.Γ (rootCharHom a) i

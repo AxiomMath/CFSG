@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146Three
 public import CFSG.Quasithin.EmptyFaithful.S145Two
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -125,7 +129,7 @@ theorem Setting146.exists_mem_inf_centralizer_not_le (S : Setting146 G T M) {H' 
     have ha := hZmem q₁ hq₁ u hu
     have hb := hZmem q₁ hq₁ v hvU
     have hprod : ⁅q₁, u * v⁆ = ⁅q₁, u⁆ * ⁅q₁, v⁆ := by
-      rw [S146T.comm_mul_right, S146T.conj_Z (hwG u hu) hb]
+      rw [cmE_mul_right, S146T.conj_Z (hwG u hu) hb]
     suffices h : ⁅q₁, u * v⁆ = 1 from (S146T.comm_eq_one_iff.mp h).symm
     rw [hprod]
     by_cases ha1 : ⁅q₁, u⁆ = 1
@@ -133,11 +137,11 @@ theorem Setting146.exists_mem_inf_centralizer_not_le (S : Setting146 G T M) {H' 
     · have hac : ⁅q₁, u⁆ = ⁅q₀, u⁆ :=
         S.Z_eq_of_iff ha (hZmem q₀ hq₀ u hu) ⟨fun h => absurd h ha1, fun h => absurd h hc0⟩
       have hmulu : ⁅q₁ * q₀, u⁆ = 1 := by
-        rw [S146T.comm_mul_left, S146T.conj_Z (hqG q₁ hq₁) (hZmem q₀ hq₀ u hu), ← hac]
+        rw [commutatorElement_mul_left', S146T.conj_Z (hqG q₁ hq₁) (hZmem q₀ hq₀ u hu), ← hac]
         have := S146T.Z_sq ha
         rwa [sq] at this
       have hmulv := hker (q₁ * q₀) ((pCoreOf 2 H').mul_mem hq₁ hq₀) hmulu
-      rw [S146T.comm_mul_left, S146T.conj_Z (hqG q₁ hq₁) (hZmem q₀ hq₀ v hvU)] at hmulv
+      rw [commutatorElement_mul_left', S146T.conj_Z (hqG q₁ hq₁) (hZmem q₀ hq₀ v hvU)] at hmulv
       rw [hac, hcd]
       exact hmulv
   have hVt : t * v * t⁻¹ ∈ VZ T M :=
@@ -158,9 +162,9 @@ theorem Setting146.exists_mem_inf_centralizer_not_le (S : Setting146 G T M) {H' 
       _ = t * (u * v) * t⁻¹ * q := by group
   have hζC : t * v * t⁻¹ * v⁻¹ ∈ Subgroup.centralizer (pCoreOf 2 H' : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun q hq => S146T.comm_Z (hqG q hq) hζ
-  have hvw : v * (t * u * t⁻¹) = (t * u * t⁻¹) * v := isElemAbelian_comm hUab hvU hutU
+  have hvw : v * (t * u * t⁻¹) = (t * u * t⁻¹) * v := StandardType.a8nr_comm_of_mem hUab hvU hutU
   have hvy : v * (t * v * t⁻¹) = (t * v * t⁻¹) * v :=
-    isElemAbelian_comm hUab hvU (hVU hVt)
+    StandardType.a8nr_comm_of_mem hUab hvU (hVU hVt)
   have hvv : v * v = 1 := by
     have := isElemAbelian_pow_eq_one hUab hvU
     rwa [sq] at this
@@ -193,7 +197,7 @@ theorem Setting146.yOfL22_eq_commutator (S : Setting146 G T M) {B : Subgroup G} 
   have hYP : Y ≤ Y ⊔ T := le_sup_left
   have hTP : T ≤ Y ⊔ T := le_sup_right
   have hTsyl : IsSylowTwoOf T (Y ⊔ T) := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTP
-  have hQYT : pCoreOf 2 (Y ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQYT : pCoreOf 2 (Y ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   obtain ⟨y0, hy0, hy0G⟩ : ∃ y0 ∈ Y, y0 ∉ mcOf T := by
     by_contra hcon
     push Not at hcon
@@ -203,7 +207,7 @@ theorem Setting146.yOfL22_eq_commutator (S : Setting146 G T M) {B : Subgroup G} 
   set b := psi e ⟨x, hTP hxT⟩ with hb
   have ha1 : a ≠ 1 := by
     intro h
-    exact hy0G (le_centralizer_quasithinOmegaOneCenter T
+    exact hy0G (H13.A5.T_le_centralizer_omegaOneCenter T
       (hQYT ((psi_eq_one_iff e (hYP hy0)).mp h)))
   have hb1 : b ≠ 1 := by
     intro h
@@ -215,7 +219,7 @@ theorem Setting146.yOfL22_eq_commutator (S : Setting146 G T M) {B : Subgroup G} 
     obtain ⟨k, hk⟩ := S.hyp.sylow.1 ⟨x, hxT⟩
     have hk' : (⟨x, hTP hxT⟩ : ↥(Y ⊔ T)) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)
-    refine perm3_two (k := k) ?_
+    refine perm3_sq_of_two_pow (k := k) ?_
     rw [hb, ← map_pow, hk', map_one]
   have hne : a * b ≠ b * a := fun hcomm => by
     rcases perm3_comm ha3 hb2 hcomm with h | h
@@ -265,7 +269,7 @@ theorem Setting146.yOfL22_eq_commutator (S : Setting146 G T M) {B : Subgroup G} 
     obtain ⟨m, hm⟩ := pCoreOf_isPGroup 2 Y ⟨c⁻¹ * y, hoO⟩
     refine ⟨c, hcC, c⁻¹ * y, hoY, ⟨m, ?_⟩, by group⟩
     simpa using congrArg Subtype.val hm
-  exact eq_of_forall_mul_two_element hCY le_normalizer_commutator_left'
+  exact eq_of_forall_mul_two_element hCY commutator_le_normalizer_commutator
     (oTwoUpper_yOfL22 T M) hrep
 
 theorem Setting146.stage1463_three (h1413 : StageLemma1413) (S : Setting146 G T M)
@@ -283,7 +287,7 @@ theorem Setting146.stage1463_three (h1413 : StageLemma1413) (S : Setting146 G T 
   have hnc := hu.not_central_mul t htT htT0
   have hHG : H ≤ mcOf T := S.le_mcOf hH
   have hQT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1)
   obtain ⟨xH, hxH, hxHV⟩ := S.exists_mem_inf_centralizer_not_le hH hu.mem
     (S.pCoreOf_mcOf_le_pCoreOf hH) (S.lemma_14_5_21_two h1413 hH) htT hnc
   have huG : u ∈ conjClosure (VZ T M) (mcOf T) :=

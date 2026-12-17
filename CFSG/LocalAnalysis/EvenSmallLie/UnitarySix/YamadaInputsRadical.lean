@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsInvol
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -18,7 +20,7 @@ theorem exists_le_le_finrank_eq {K V : Type*} [Field K] [AddCommGroup V] [Module
   | succ k ih =>
     have hlt : finrank K R < finrank K W := by omega
     have hne : R ≠ W := fun h => by rw [h] at hlt; exact lt_irrefl _ hlt
-    obtain ⟨w, hwW, hwR⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hRW hne)
+    obtain ⟨w, hwW, hwR⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hRW hne)
     have hR' := Submodule.finrank_sup_span_singleton hwR
     obtain ⟨X, hX1, hX2, hX3⟩ := ih (R := R ⊔ Submodule.span K {w})
       (sup_le hRW ((Submodule.span_singleton_le_iff_mem _ _).mpr hwW)) (by omega) (by omega)
@@ -28,13 +30,6 @@ section Radical
 
 variable {F : Type*} [Field F] [CharP F 2] {n : ℕ}
 
-omit [CharP F 2] in
-theorem mul_sub_one_mulVec' (M N : Matrix (Fin n) (Fin n) F) (x : Fin n → F) :
-    (M * N - 1) *ᵥ x = (M - 1) *ᵥ (N *ᵥ x) + (N - 1) *ᵥ x := by
-  rw [mulVec_mulVec, ← add_mulVec]
-  congr 1
-  noncomm_ring
-
 @[expose] def IsRadical (W : Submodule F (Fin n → F)) (M : Matrix (Fin n) (Fin n) F) : Prop :=
   (∀ v, (M - 1) *ᵥ v ∈ W) ∧ ∀ w ∈ W, (M - 1) *ᵥ w = 0
 
@@ -42,12 +37,12 @@ omit [CharP F 2] in
 theorem IsRadical.mul {W : Submodule F (Fin n → F)} {M N : Matrix (Fin n) (Fin n) F}
     (hM : IsRadical W M) (hN : IsRadical W N) : IsRadical W (M * N) := by
   refine ⟨fun v => ?_, fun w hw => ?_⟩
-  · rw [mul_sub_one_mulVec']
+  · rw [mul_sub_one_mulVec]
     exact W.add_mem (hM.1 _) (hN.1 v)
   · have hNw : N *ᵥ w = w := by
       have := hN.2 w hw
       rwa [sub_mulVec, one_mulVec, sub_eq_zero] at this
-    rw [mul_sub_one_mulVec', hNw, hM.2 w hw, hN.2 w hw, add_zero]
+    rw [mul_sub_one_mulVec, hNw, hM.2 w hw, hN.2 w hw, add_zero]
 
 theorem IsRadical.mul_self {W : Submodule F (Fin n → F)} {M : Matrix (Fin n) (Fin n) F}
     (hM : IsRadical W M) : M * M = 1 := by
@@ -117,7 +112,7 @@ theorem card_radicalSub [Finite F] (W : Submodule F (Fin n → F)) :
         LinearMap.comp_apply, Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero W).mpr hw,
         map_zero, map_zero]
   have hdet : ∀ f, (1 + T f).det = 1 := fun f =>
-    eq_one_of_sq_eq_one_of_charTwo (by rw [← det_mul, (hrad f).mul_self, det_one])
+    eq_one_of_mul_self_charTwo (by rw [← det_mul, (hrad f).mul_self, det_one])
   let Φ : ((Fin n → F) ⧸ W →ₗ[F] W) → radicalSub W := fun f => ⟨⟨1 + T f, hdet f⟩, hrad f⟩
   have hΦ : Function.Injective Φ := by
     intro f f' hff
@@ -156,8 +151,9 @@ theorem exists_twoSubgroup_le_centralizer [Finite F] {m : ℕ} (hn : n = 2 * m) 
   set f := Matrix.toLin' N
   have hRK : LinearMap.range f ≤ LinearMap.ker f := by
     rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, hNN,
-      zero_mulVec]
+    rw [LinearMap.mem_ker]
+    change N *ᵥ (N *ᵥ v) = 0
+    rw [mulVec_mulVec, hNN, zero_mulVec]
   have hrank := LinearMap.finrank_range_add_finrank_ker f
   rw [Module.finrank_fin_fun] at hrank
   have hle := Submodule.finrank_mono hRK

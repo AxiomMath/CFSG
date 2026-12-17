@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4E
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C2
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4D
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.J4_4
 
 public section
 
@@ -87,13 +89,13 @@ theorem exists_r
   have hRE := R_eq hOut hBlk hy hIH c h6
   have hRdec : R = E ⊔ RC := hRE.1
   have hEC : E ⊓ RC = ⊥ := hRE.2
-  have hER : E ≤ R := pCoreOf_LH_le c
+  have hER : E ≤ R := CentK.pCoreOf_LH_le_R c
   have hLHI : LH ≤ I := LH_le hy hIH c
   have hEK : E ≤ K := (pCoreOf_le 2 LH).trans c.LH_le
   have hVE : ⁅reducedAggregate (L ⊔ T), L⁆ = E := v_eq hBlk c h6
   have hEZ : E ≤ centerOf Rp := by
     rw [← hVE]
-    exact c.V_le_omega.trans (C1GN.omegaOneCenterOf_le_centerOf _)
+    exact c.V_le_omega.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _)
   have hRRp : R ≤ Rp := c.R_le
   have hRR₁ : R ≤ R₁ := le_inf hRRp Subgroup.le_normalizer
   have hIC2 : IsPGroup 2 ↥IC := isPGroup_inf_centralizer c h6 hILT
@@ -182,7 +184,7 @@ theorem exists_r
   have hρmem : ((ρ' : ↥Q) : G) ∈ E ⊔ RC := by
     rw [← hRdec]
     exact hρR
-  obtain ⟨e, he, r₀, hr₀, hρe⟩ := (mem_sup_of_le_normalizer hERC).mp hρmem
+  obtain ⟨e, he, r₀, hr₀, hρe⟩ := (mem_sup_iff_mul_of_le_normalizer hERC).mp hρmem
   have hr₀E : r₀ ∉ E := by
     intro h
     apply hρE

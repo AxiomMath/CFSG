@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsMain
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasASplit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

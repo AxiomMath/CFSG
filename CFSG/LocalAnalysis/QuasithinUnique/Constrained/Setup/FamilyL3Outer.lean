@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyInnerAc
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddHigherLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyWeights
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyL3Sym
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -70,10 +71,6 @@ theorem CoverData3.conj_eq (hperf : Group.IsPerfect (SpecialLinearGroup (Fin 3) 
 
 open CFSG.ComponentClassification
 
-theorem conjAut_scalar (c : Kˣ) : conjAut 3 K (GeneralLinearGroup.scalar (Fin 3) c) = 1 := by
-  unfold conjAut
-  rw [MonoidHom.comp_apply, CatalogueBHigherLinearAction.slConjugation_scalar, map_one]
-
 theorem exists_sl_of_sq_scalar [Finite K] (A : GL (Fin 3) K) (c : Kˣ)
     (hAA : (A : Matrix (Fin 3) (Fin 3) K) * A = (c : K) • 1) :
     ∃ Asl : SpecialLinearGroup (Fin 3) K, conjAut 3 K A = descendAut 3 K (MulAut.conj Asl) := by
@@ -111,7 +108,7 @@ theorem exists_sl_of_sq_scalar [Finite K] (A : GL (Fin 3) K) (c : Kˣ)
     rw [CatalogueBHigherLinearAction.slConjugation_matrix, MulAut.conj_apply,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
     congr 3
-  rw [hAscal, map_mul, conjAut_scalar, one_mul]
+  rw [hAscal, map_mul, ASVolI.burnsideF447_conjAut_scalar, one_mul]
   unfold conjAut
   rw [MonoidHom.comp_apply, hsl]
 

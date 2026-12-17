@@ -157,7 +157,7 @@ private theorem rckK1Ilnsf4_iform_two_of_not_long
     {K : Type} [Field K]
     {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ)
     (hshort : ¬ GGLongRoot (f4Datum K) γ) : iform γ γ = 2 := by
-  rcases iform_self_eq_two_or_four hγ with h | h4
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ with h | h4
   · exact h
   · exfalso
     apply hshort

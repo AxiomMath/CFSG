@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FixedLayerNormalizes
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField
 
 public section
 
@@ -10,19 +15,6 @@ namespace CFSG.ComponentClassification.GrSLit.Sol25
 open CFSG Subgroup CFSG.LocalCores CFSG.LocalAnalysis.ComponentInitial
 
 variable {H : Type*} [Group H]
-
-theorem mem_of_mul_self_mem {w : H} (hw : Odd (orderOf w)) {N : Subgroup H} (h : w * w ∈ N) :
-    w ∈ N := by
-  obtain ⟨m, hm⟩ := hw
-  have h1 : w = (w * w) ^ (m + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (m + 1) = orderOf w + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  rw [h1]
-  exact pow_mem h _
-
-theorem odd_orderOf_of_mem [Finite H] {Y : Subgroup H} (hY : Odd (Nat.card Y)) {y : H}
-    (hy : y ∈ Y) : Odd (orderOf y) :=
-  hY.of_dvd_nat (by rw [← Subgroup.orderOf_mk y hy]; exact orderOf_dvd_natCard _)
 
 theorem mem_centralizer_conjSub_iff {g x : H} {K : Subgroup H} :
     x ∈ centralizer (conjSub g K : Set H) ↔ g⁻¹ * x * g ∈ centralizer (K : Set H) := by
@@ -120,7 +112,7 @@ omit [Finite H] in
 theorem mem_center_layer_of_forall {x : H} (hx : x ∈ layer H)
     (h : ∀ K : Subgroup H, IsComponent K → x ∈ centralizer (K : Set H)) :
     x ∈ (center (layer H)).map (layer H).subtype := by
-  refine LocalAnalysis.ComponentInitial.mem_map_center_iff.mpr ⟨hx, fun e he => ?_⟩
+  refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hx, fun e he => ?_⟩
   have hle : layer H ≤ centralizer ({x} : Set H) := by
     refine sSup_le fun K hK y hy => ?_
     exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (h K hK)) y hy)
@@ -130,21 +122,21 @@ omit [Finite H] in
 theorem mem_center_of_mem_center_layer {K : Subgroup H} (hK : IsComponent K) {k : H}
     (hk : k ∈ K) (hkZ : k ∈ (center (layer H)).map (layer H).subtype) :
     k ∈ (center K).map K.subtype := by
-  refine LocalAnalysis.ComponentInitial.mem_map_center_iff.mpr ⟨hk, fun e he => ?_⟩
-  exact (LocalAnalysis.ComponentInitial.mem_map_center_iff.mp hkZ).2 e (component_le_layer hK he)
+  refine Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hk, fun e he => ?_⟩
+  exact (Quasithin.SteinbergBQ.mem_map_center_subtype.mp hkZ).2 e (component_le_layer hK he)
 
 omit [Finite H] in
 theorem mem_centralizer_of_mem_center_layer {K : Subgroup H} (hK : IsComponent K) {z : H}
     (hz : z ∈ (center (layer H)).map (layer H).subtype) : z ∈ centralizer (K : Set H) :=
   mem_centralizer_iff.mpr fun k hk =>
-    (LocalAnalysis.ComponentInitial.mem_map_center_iff.mp hz).2 k (component_le_layer hK hk)
+    (Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz).2 k (component_le_layer hK hk)
 
 omit [Finite H] in
 theorem center_layer_normal : ((center (layer H)).map (layer H).subtype).Normal := by
   have : (layer H).Characteristic := layer_characteristic
   have hEn : (layer H).Normal := inferInstance
   refine ⟨fun z hz g => ?_⟩
-  rw [LocalAnalysis.ComponentInitial.mem_map_center_iff] at hz ⊢
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype] at hz ⊢
   refine ⟨hEn.conj_mem z hz.1 g, fun e he => ?_⟩
   have he' : g⁻¹ * e * g ∈ layer H := by simpa using hEn.conj_mem e he g⁻¹
   have h := hz.2 _ he'
@@ -160,13 +152,13 @@ theorem conjSub_one (K : Subgroup H) : conjSub (1 : H) K = K := by
 omit [Finite H] in
 theorem iSup_conjSub_le_layer {A K : Subgroup H} (hK : IsComponent K) :
     (⨆ (a : H) (_ : a ∈ A), conjSub a K) ≤ layer H :=
-  iSup₂_le fun a _ => component_le_layer (isComponent_map_of_isComponent (MulAut.conj a) hK)
+  iSup₂_le fun a _ => component_le_layer (LocalCores.isComponent_map_mulEquiv (MulAut.conj a) hK)
 
 theorem iSup_conjSub_le_centralizer {A K L : Subgroup H} (hK : IsComponent K)
     (hL : IsComponent L) (hLA : ∀ a ∈ A, conjSub a K ≠ L) :
     (⨆ (a : H) (_ : a ∈ A), conjSub a K) ≤ centralizer (L : Set H) := by
   refine iSup₂_le fun a ha => ?_
-  rcases distinct_components_commute (isComponent_map_of_isComponent (MulAut.conj a) hK) hL with
+  rcases distinct_components_commute (LocalCores.isComponent_map_mulEquiv (MulAut.conj a) hK) hL with
     h | h
   · exact absurd h (hLA a ha)
   · exact commutator_eq_bot_iff_le_centralizer.mp h
@@ -208,7 +200,7 @@ theorem normalizes_components_of_odd {A Y : Subgroup H} (hA2 : ∀ a ∈ A, a * 
         rw [← conjSub_mul, ← conjSub_mul, hga₀]
       rw [conjSub_mul, ← h, e1, ← conjSub_mul, inv_mul_cancel, conjSub_one]
     have h2 := conjSub_eq_self_of_odd (hYA g hg _ (mul_mem (inv_mem ha₀) ha))
-      (hA2 _ (mul_mem (inv_mem ha₀) ha)) (odd_orderOf_of_mem hY hg) h1
+      (hA2 _ (mul_mem (inv_mem ha₀) ha)) (ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hY hg) h1
     exact mem_normalizer_of_conjSub_eq h2
   obtain ⟨f, hfE, hfW, hf2, hfA⟩ : ∃ f ∈ E, f ∉ W ∧ f * f ∈ W ∧
       ∀ a ∈ A, f⁻¹ * (a * f * a⁻¹) ∈ W := by
@@ -267,12 +259,12 @@ theorem normalizes_components_of_odd {A Y : Subgroup H} (hA2 : ∀ a ∈ A, a * 
   set K₀ := conjSub a₀ K with hK₀def
   have hfC : ∀ g : H, (∀ a ∈ A, conjSub a K ≠ conjSub g K₀) →
       f ∈ centralizer (conjSub g K₀ : Set H) := fun g hg =>
-    iSup_conjSub_le_centralizer hK (isComponent_map_of_isComponent (MulAut.conj g) hK₀) hg hfE
+    iSup_conjSub_le_centralizer hK (LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hK₀) hg hfE
   have h1 : f ∈ centralizer (conjSub y⁻¹ K₀ : Set H) := by
     refine hfC y⁻¹ fun a ha heq => hyK (hmove y hy a ha a₀ ha₀ ?_)
     rw [heq, ← conjSub_mul, mul_inv_cancel, conjSub_one]
   have h2 : f ∈ centralizer (conjSub (y⁻¹ * y⁻¹) K₀ : Set H) := by
-    refine hfC (y⁻¹ * y⁻¹) fun a ha heq => hyK (mem_of_mul_self_mem (odd_orderOf_of_mem hY hy)
+    refine hfC (y⁻¹ * y⁻¹) fun a ha heq => hyK (ClassicalInvolution.Q3.Q3ZB.mem_of_sq_mem_of_odd (ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hY hy)
       (hmove (y * y) (mul_mem hy hy) a ha a₀ ha₀ ?_))
     rw [heq, ← conjSub_mul, show y * y * (y⁻¹ * y⁻¹) = 1 by group, conjSub_one]
   have hf'A : f * (y * f * y⁻¹)⁻¹ ∈ centralizer (A : Set H) := by
@@ -326,6 +318,6 @@ theorem normalizes_components_of_odd {A Y : Subgroup H} (hA2 : ∀ a ∈ A, a * 
     refine mul_mem (mul_mem (mem_centralizer_of_mem_center_layer hK₀ hf2) ?_) hu
     have h := conj_mem_centralizer_of_mem_normalizer (inv_mem hfN) hu
     rwa [inv_inv] at h
-  exact hwK (mem_of_mul_self_mem (odd_orderOf_of_mem hY hw) hw2)
+  exact hwK (ClassicalInvolution.Q3.Q3ZB.mem_of_sq_mem_of_odd (ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hY hw) hw2)
 
 end CFSG.ComponentClassification.GrSLit.Sol25

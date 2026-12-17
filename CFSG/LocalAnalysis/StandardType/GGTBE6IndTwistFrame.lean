@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBE6IndTwistTorus
 public import CFSG.LocalAnalysis.StandardType.GGTwE6WeylTorusSCFive
 public import CFSG.LocalAnalysis.StandardType.GGTwE6WeylTorusSCSeven
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenExcSplit
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public noncomputable section
 
@@ -40,7 +42,7 @@ private theorem isogeny_minTorus_coordHom (u : Fin Tag.E6.rank → Kˣ) :
     apply MonoidHom.pi_ext
     intro i s
     rw [hf, hg, minTorus_mulSingle, coe_torusCoordHom_mulSingle]
-    have hh := CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_hm_eq (k := K) i s
+    have hh := InnerDiagTwE6.e6Isogeny_hm (k := K) i s
     rw [torusElt_eq_rootDiagUnit]
     exact hh
   exact (hf u).symm.trans ((DFunLike.congr_fun he u).trans (hg u))
@@ -94,7 +96,7 @@ theorem exists_isogeny_langPFrame {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime)
     rw [← Nat.card_units]
     rw [← hζo]
     exact orderOf_dvd_natCard (ζ : Kˣ)
-  have hdet := TableBExc.isUnit_det_cartan_of_eq hp det_cartan_E6
+  have hdet := TableBExc.isUnit_det_cartan_of_eq hp CFSG.LieType.Chevalley.det_cartan_E6
     ((Nat.coprime_primes Nat.prime_three hp).mpr (Ne.symm hp3))
   have hr := TableBExc.range_chevTorus_eq_torusPow hζo hζ' hdet
     (TableBExc.card_torusPow_E6 hp hp3 hpK)
@@ -119,7 +121,7 @@ theorem centralizer_langPFrame_le {f p : ℕ} (hf : 1 ≤ f)
     refine ⟨z.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
     intro y hy
     let y' : adjointGroup .E6 K :=
-      ⟨y, CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hy.1⟩
+      ⟨y, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hy.1⟩
     have hy' : y' ∈ TableBExc.torusPow .E6 K p := ⟨hy.1, Subtype.ext hy.2⟩
     obtain ⟨a, ha⟩ := exists_isogeny_langPFrame K θ hθ l hl hf hp hp3 hK hθq ζ hζ hζo hy'
     have hc := Subgroup.mem_centralizer_iff.mp hx
@@ -163,7 +165,7 @@ theorem cover_centralizer_langPFrame_le {f p : ℕ} (hf : 1 ≤ f)
     rw [Subgroup.mem_centralizer_iff]
     rintro y ⟨a, rfl⟩
     have hy : langPFrame K θ hθ l hl ζ hζ a ^ p = 1 := by
-      rw [← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+      rw [← map_pow, pow_eq_one_zmod, map_one]
     have he := Subgroup.mem_centralizer_iff.mp hx (φ (langPFrame K θ hθ l hl ζ hζ a))
       ⟨a, rfl⟩
     have hmap : φ (x₀ * langPFrame K θ hθ l hl ζ hζ a * x₀⁻¹) =

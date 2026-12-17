@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtC137Baum
 public import CFSG.Quasithin.H13.GoldschmidtC137WeakB19
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBlockTransferHyp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,12 +18,12 @@ variable {G : Type} [Group G]
 
 theorem isMaxElemAbelian_map_subtype_gc {X R : Subgroup G} {A' : Subgroup ↥X} (hRX : R ≤ X)
     (h : IsMaxElemAbelian (R.subgroupOf X) A') : IsMaxElemAbelian R (A'.map X.subtype) := by
-  refine ⟨?_, isElemAbelian_map_subtype h.2.1, fun B hBR hBe => ?_⟩
+  refine ⟨?_, ClassicalInvolution.isElemAbelian_map_subtype h.2.1, fun B hBR hBe => ?_⟩
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
     exact h.1 hy
   · have hBX : B ≤ X := hBR.trans hRX
-    have h1 := h.2.2 (B.subgroupOf X) (fun x hx => hBR hx) (isElemAbelian_subgroupOf hBe)
+    have h1 := h.2.2 (B.subgroupOf X) (fun x hx => hBR hx) (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hBe)
     have h2 : Nat.card ↥(B.subgroupOf X) = Nat.card B :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBX).toEquiv
     rw [Subgroup.card_map_of_injective X.subtype_injective, ← h2]
@@ -50,7 +53,7 @@ theorem b2_19_rel' [Finite G] {X V L R : Subgroup G} (hV : IsElemAbelian 2 V) (h
         IsSylowTwoOf (baum R) (L ⊔ baum R)) := by
   have hLX : L ≤ X := hL ▸ CFSG.QuasithinUnique.Setup.oddOrderSubgroup_le X
   have hVN' := (Subgroup.normal_subgroupOf_iff_le_normalizer hVX).2 hXN
-  have hV' := isElemAbelian_subgroupOf (X := X) hV
+  have hV' := RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf (Gs := X) hV
   set θ := theta (ivEquiv hV hVX) with hθ
   have hL' : L.subgroupOf X = pResidualOf 2 (⊤ : Subgroup ↥X) := by
     rw [B2F.pResidualOf_top_eq_closure_odd, hL,
@@ -59,16 +62,16 @@ theorem b2_19_rel' [Finite G] {X V L R : Subgroup G} (hV : IsElemAbelian 2 V) (h
     congr 1
     ext x
     simp
-  have hR' := isPGroup_subgroupOf hRX hR
+  have hR' := sec63PT_isPGroup_subgroupOf hRX hR
   have hVR' : V.subgroupOf X ≤ R.subgroupOf X := fun x hx => hVR hx
   have hCX : centralizer ((V.subgroupOf X : Subgroup ↥X) : Set ↥X) =
-      (centralizer (V : Set G)).subgroupOf X := centralizer_subgroupOf_eq hVX
+      (centralizer (V : Set G)).subgroupOf X := centralizer_subgroupOf_of_le hVX
   have hRCX : R ⊓ centralizer (V : Set G) ≤ X := inf_le_left.trans hRX
   have hLRX : L ⊔ R ≤ X := sup_le hLX hRX
   have hLRC : (L ⊔ R) ⊓ centralizer (V : Set G) ≤ X := inf_le_left.trans hLRX
   have hA₁' : pCoreOf 2 (L.subgroupOf X) ≤
       R.subgroupOf X ⊓ centralizer ((V.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
-    rw [pCoreOf_subgroupOf_eq hLX, hCX, ← inf_subgroupOf_eq]
+    rw [RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 hLX, hCX, ← inf_subgroupOf_eq]
     exact fun x hx => hA₁ hx
   have hA₂' : IsSylowTwoOf (R.subgroupOf X ⊓ centralizer ((V.subgroupOf X : Subgroup ↥X) : Set ↥X))
       ((L.subgroupOf X ⊔ R.subgroupOf X) ⊓
@@ -130,7 +133,7 @@ theorem b2_19_rel' [Finite G] {X V L R : Subgroup G} (hV : IsElemAbelian 2 V) (h
       refine (isSylowTwoOf_subgroupOf_iff (h2 i).2.1 ?_).2 (h2 i).2
       exact inf_le_left.trans hLRX
     · intro i
-      rw [thompsonJ_subgroupOf_eq (h2 i).1,
+      rw [Setup.Lift.thompsonJ_subgroupOf (h2 i).1,
         autI_subgroupOf_eq hV hVX hXN ((B6.thompsonJ_le _).trans (h2 i).1), ← h3 i]
     · intro i
       rw [pRank_subgroupOf_eq (h2 i).1, pRank_subgroupOf_eq hRX]

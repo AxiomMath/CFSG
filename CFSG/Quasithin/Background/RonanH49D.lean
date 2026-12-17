@@ -38,9 +38,6 @@ theorem rhoT_injective : Function.Injective rhoT := by
   have := rho_injective h
   exact (Prod.mk.inj this).1
 
-theorem toAdd_dWd : Multiplicative.toAdd dWd = 1 := by
-  decide
-
 theorem toAdd_tau_dWd : Multiplicative.toAdd (tau dWd) = 1 := by
   rw [toAdd_tau, toAdd_dWd, Matrix.transpose_one]
 

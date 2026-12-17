@@ -13,7 +13,7 @@ namespace FiveTransitive.SwapCommutatorFourPoints
 theorem shape
     {F : Type*} [Fintype F] [DecidableEq F] (e : Fin 4 ↪ F) :
     let d := Equiv.swap (e 0) (e 1) * Equiv.swap (e 2) (e 3)
-    orderOf d = 2 ∧ d.support.card = 4 ∧
+    orderOf d = 2 ∧ d.supportFinset.card = 4 ∧
       Nat.card (Function.fixedPoints d) = Nat.card F - 4 := by
   have hd : ([0, 1, 2, 3] : List (Fin 4)).Nodup := by decide
   have he : [e 0, e 1, e 2, e 3].Nodup := by

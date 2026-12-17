@@ -69,28 +69,6 @@ section Layer
 
 variable {Y : Type*} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-theorem glaPComponent_self_of_quasisimple {S : Subgroup Y} (hq : CFSG.Open.IsQuasisimple ↥S)
-    (hO : GLAPPrimeCore 3 ↥S = ⊥) : GLAPComponent 3 S S := by
-  have hker : (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)).ker = ⊥ := by
-    rw [QuotientGroup.ker_mk', hO]
-  have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)) :=
-    (MonoidHom.ker_eq_bot_iff _).1 hker
-  have hL : (S.subgroupOf S).map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)) = ⊤ := by
-    rw [Subgroup.subgroupOf_self, Subgroup.map_top, MonoidHom.range_eq_top]
-    exact QuotientGroup.mk'_surjective _
-  refine ⟨le_rfl, IsSubnormal.refl S, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · rw [hL]; exact IsSubnormal.refl _
-  · rw [hL]
-    let e : ↥S ≃* ↥(⊤ : Subgroup (↥S ⧸ GLAPPrimeCore 3 ↥S)) :=
-      (MulEquiv.ofBijective (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S))
-        ⟨hinj, QuotientGroup.mk'_surjective _⟩).trans Subgroup.topEquiv.symm
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq
-  · intro J hJ _ h
-    have h1 : J.subgroupOf S = S.subgroupOf S := Subgroup.map_injective hinj h
-    rw [Subgroup.subgroupOf_self] at h1
-    exact absurd (Subgroup.subgroupOf_eq_top.mp h1) (not_le_of_gt hJ)
-
 theorem normal_of_commutator_le {F S : Subgroup Y} (hSF : S ≤ F) (hcomm : ⁅F, F⁆ ≤ S) :
     (S.subgroupOf F).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hSF]
@@ -144,10 +122,10 @@ theorem layer_of_normal_quasisimple {F S : Subgroup Y} (hSF : S ≤ F) (hcomm : 
         calc J = ⁅J, J⁆ := hperf.symm
           _ ≤ ⁅F, F⁆ := Subgroup.commutator_mono hJF hJF
           _ ≤ S := hcomm
-      have hsn : IsSubnormal J S := isSubnormal_of_le_of_le hJ.2.1 hJS hSF
-      exact eq_of_isSubnormal_of_quasisimple hq hsn hperf (glaPComponent_ne_bot hJ)
+      have hsn : IsSubnormal J S := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJS hSF
+      exact eq_of_isSubnormal_of_quasisimple hq hsn hperf (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJ)
     · rintro rfl
-      exact glaPComponent_of_normal_sub hp hSF hnorm hself
+      exact LocalBalance.l28b_T3_component_of_normal hp hSF hnorm hself
   refine ⟨hOF', comp, le_antisymm (sSup_le fun A hA => ?_) (le_sSup ((comp S).2 rfl))⟩
   exact ((comp A).1 hA).le
 

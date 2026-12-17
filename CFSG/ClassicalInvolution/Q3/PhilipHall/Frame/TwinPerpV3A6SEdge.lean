@@ -226,7 +226,7 @@ theorem ae6ModelE_eq (h : AE6EdgePairsFin) (k l : Fin 3) :
 
 theorem factorization_1290240 : (1290240 : ℕ).factorization 2 = 12 := by
   rw [show (1290240 : ℕ) = 2 ^ 12 * 315 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem ae6_exists_conj_U (h : AE6EdgePairsFin) (k : Fin 3) {D : Subgroup AE6Om} (hD : D ≤ ae6ModelV k)

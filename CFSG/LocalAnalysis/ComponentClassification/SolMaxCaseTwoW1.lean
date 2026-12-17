@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36D
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,8 +35,8 @@ theorem ι_apply_ge (hm : 13 ≤ m) (v : Perm (Fin 13)) {i : Fin m} (hi : 13 ≤
   Perm.extendDomain_apply_not_subtype v (emb13 hm) (by omega)
 
 theorem card_support_ι (hm : 13 ≤ m) (v : Perm (Fin 13)) :
-    (ι hm v).support.card = v.support.card :=
-  Perm.card_support_extend_domain (emb13 hm)
+    (ι hm v).supportFinset.card = v.supportFinset.card :=
+  Perm.card_supportFinset_extend_domain (emb13 hm)
 
 theorem sign_ι (hm : 13 ≤ m) (v : Perm (Fin 13)) : Perm.sign (ι hm v) = Perm.sign v :=
   Perm.sign_extendDomain v (emb13 hm)
@@ -87,15 +88,15 @@ theorem b2_mem : b2 hm ∈ alternatingGroup (Fin m) := ι_mem_alternatingGroup h
 theorem c12_mem : c12 hm ∈ alternatingGroup (Fin m) := ι_mem_alternatingGroup hm (by decide)
 theorem p1_mem : p1 hm ∈ alternatingGroup (Fin m) := ι_mem_alternatingGroup hm (by decide)
 
-theorem card_support_σ8 : (σ8 hm).support.card = 8 := by
+theorem card_support_σ8 : (σ8 hm).supportFinset.card = 8 := by
   rw [σ8, card_support_ι]; decide
-theorem card_support_b1 : (b1 hm).support.card = 4 := by
+theorem card_support_b1 : (b1 hm).supportFinset.card = 4 := by
   rw [b1, card_support_ι]; decide
-theorem card_support_b2 : (b2 hm).support.card = 4 := by
+theorem card_support_b2 : (b2 hm).supportFinset.card = 4 := by
   rw [b2, card_support_ι]; decide
-theorem card_support_b1b2 : (b1 hm * b2 hm).support.card = 4 := by
+theorem card_support_b1b2 : (b1 hm * b2 hm).supportFinset.card = 4 := by
   rw [b1, b2, ← map_mul, card_support_ι]; decide
-theorem card_support_p1 : (p1 hm).support.card = 4 := by
+theorem card_support_p1 : (p1 hm).supportFinset.card = 4 := by
   rw [p1, card_support_ι]; decide
 
 theorem σ8_b1 : σ8 hm * b1 hm = b1 hm * σ8 hm := ι_commute hm (by decide)
@@ -201,36 +202,36 @@ theorem isBase_conj {π v : Perm (Fin m)} (hπ : π * σ8 hm = σ8 hm * π) (hv 
   · right; rw [h, hπ']; simp
 
 theorem IsBase.support_subset {v : Perm (Fin m)} (hv : IsBase hm v) :
-    v.support ⊆ (σ8 hm).support := by
+    v.supportFinset ⊆ (σ8 hm).supportFinset := by
   intro i hi
-  rw [Perm.mem_support] at hi ⊢
+  rw [Perm.mem_supportFinset_iff] at hi ⊢
   rcases hv i with h | h
   · exact absurd h hi
   · rw [← h]; exact hi
 
 theorem card_support_eq_four_of_isBase {v : Perm (Fin m)} (hv : IsBase hm v)
     (hvA : v ∈ alternatingGroup (Fin m)) (hv1 : v ≠ 1) (hv8 : v ≠ σ8 hm) :
-    v.support.card = 4 := by
-  have hle : v.support.card ≤ 8 := (Finset.card_le_card hv.support_subset).trans
+    v.supportFinset.card = 4 := by
+  have hle : v.supportFinset.card ≤ 8 := (Finset.card_le_card hv.support_subset).trans
     (card_support_σ8 hm).le
   have hdvd := four_dvd_card_support_of_mem_alternating hv.mul_self hvA
-  have h0 : v.support.card ≠ 0 := by
+  have h0 : v.supportFinset.card ≠ 0 := by
     intro h
-    exact hv1 (Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
-  have h8 : v.support.card ≠ 8 := by
+    exact hv1 (Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
+  have h8 : v.supportFinset.card ≠ 8 := by
     intro h
     have hsub := Finset.eq_of_subset_of_card_le hv.support_subset
       (by rw [h, card_support_σ8])
     apply hv8
     ext i
-    by_cases hi : i ∈ (σ8 hm).support
-    · rw [← hsub, Perm.mem_support] at hi
+    by_cases hi : i ∈ (σ8 hm).supportFinset
+    · rw [← hsub, Perm.mem_supportFinset_iff] at hi
       rcases hv i with h' | h'
       · exact absurd h' hi
       · rw [h']
-    · rw [Perm.mem_support, not_not] at hi
-      have hi' : i ∉ v.support := by rw [hsub, Perm.mem_support, not_not]; exact hi
-      rw [Perm.mem_support, not_not] at hi'
+    · rw [Perm.mem_supportFinset_iff, not_not] at hi
+      have hi' : i ∉ v.supportFinset := by rw [hsub, Perm.mem_supportFinset_iff, not_not]; exact hi
+      rw [Perm.mem_supportFinset_iff, not_not] at hi'
       rw [hi', hi]
   omega
 
@@ -368,10 +369,10 @@ theorem apply_of_commute_base {π : Perm (Fin m)} (h8 : π * σ8 hm = σ8 hm * �
 end CaseTwoW
 
 theorem cycleType_eq_replicate_of_eight {m : ℕ} {σ : Perm (Fin m)} (hσ : σ * σ = 1)
-    (h8 : σ.support.card = 8) : σ.cycleType = Multiset.replicate 4 2 := by
+    (h8 : σ.supportFinset.card = 8) : σ.cycleType = Multiset.replicate 4 2 := by
   have hne : σ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at h8
+    rw [Perm.supportFinset_one, Finset.card_empty] at h8
     omega
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hσ) hne
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)
@@ -381,13 +382,13 @@ theorem cycleType_eq_replicate_of_eight {m : ℕ} {σ : Perm (Fin m)} (hσ : σ 
   rw [hk, show k + 1 = 4 by omega]
 
 theorem mem_alternatingGroup_of_eight {m : ℕ} {σ : Perm (Fin m)} (hσ : σ * σ = 1)
-    (h8 : σ.support.card = 8) : σ ∈ alternatingGroup (Fin m) := by
+    (h8 : σ.supportFinset.card = 8) : σ ∈ alternatingGroup (Fin m) := by
   rw [Perm.mem_alternatingGroup, Perm.sign_of_cycleType, cycleType_eq_replicate_of_eight hσ h8,
     Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul]
   decide
 
 theorem exists_alt_conj_of_eight {m : ℕ} (hm : 10 ≤ m) {σ σ' : Perm (Fin m)} (hσ : σ * σ = 1)
-    (hσ' : σ' * σ' = 1) (h8 : σ.support.card = 8) (h8' : σ'.support.card = 8) :
+    (hσ' : σ' * σ' = 1) (h8 : σ.supportFinset.card = 8) (h8' : σ'.supportFinset.card = 8) :
     ∃ π : alternatingGroup (Fin m), (π : Perm (Fin m)) * σ * (π : Perm (Fin m))⁻¹ = σ' := by
   have hc : IsConj σ σ' := by
     rw [Perm.isConj_iff_cycleType_eq, cycleType_eq_replicate_of_eight hσ h8,
@@ -396,15 +397,6 @@ theorem exists_alt_conj_of_eight {m : ℕ} (hm : 10 ≤ m) {σ σ' : Perm (Fin m
     (τ := ⟨σ', mem_alternatingGroup_of_eight hσ' h8'⟩) hc (by rw [h8, Fintype.card_fin]; omega)
   obtain ⟨π, hπ⟩ := isConj_iff.mp hc'
   exact ⟨π, congrArg Subtype.val hπ⟩
-
-theorem odd_card_of_forall_odd_orderOf {G : Type*} [Group G] [Finite G]
-    (h : ∀ g : G, Odd (orderOf g)) : Odd (Nat.card G) := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even] at hne
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp hne)
-  have := h g
-  rw [hg] at this
-  exact absurd this (by decide)
 
 variable {X : Type} [Group X]
 variable {M : Subgroup X} {r : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin r)}

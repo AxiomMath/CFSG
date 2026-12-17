@@ -55,11 +55,6 @@ theorem centralizer_signalizerGeneralizedFitting_le [Finite G] :
     Subgroup.centralizer (signalizerGeneralizedFitting G : Set G) ≤ signalizerGeneralizedFitting G :=
   CFSG.ComponentClassification.GeneralizedFitting.centralizer_le G
 
-theorem centralizer_generalizedFitting_le_fittingSubgroup [Finite G] :
-    Subgroup.centralizer (CFSG.generalizedFitting G : Set G) ≤ CFSG.fittingSubgroup G := by
-  rw [CFSG.generalizedFitting_eq_componentClassification]
-  exact CFSG.ComponentClassification.GeneralizedFitting.centralizer_le_fitting G
-
 theorem generalizedFitting_eq_of_normal_simple_of_centralizer_eq_bot {G : Type*} [Group G]
     [Finite G] (N : Subgroup G) [N.Normal] [IsSimpleGroup N] (hnc : ∃ x y : N, x * y ≠ y * x)
     (hC : Subgroup.centralizer (N : Set G) = ⊥) : CFSG.generalizedFitting G = N :=

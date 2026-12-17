@@ -2,13 +2,13 @@ module
 
 public import CFSG.LargeExtraspecial.GLW4Main
 public import CFSG.LargeExtraspecial.S12InspP4Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.GLW4
 
@@ -44,8 +44,8 @@ theorem card_map_eq_of_lat4 (hl : W4DW.Lat4 T R W₁ W₂) (A : W4Loc.Act T R π
     rw [T.ρ_eq_one_of_mem_Q hQ]
     rfl
   have hGL : Nat.card (W₁ ≃ₗ[ZMod 2] W₁) = 20160 := by
-    rw [CFSG.GroupTheory.GLnTwoSplitting.card_linearEquiv_eq hl.finrank₁,
-      CFSG.GH74.Exceptional.card_GL_four_two]
+    rw [card_linearEquiv hl.finrank₁,
+      card_GL_four_two]
   have hf : Nat.card (W₁ ≃ₗ[ZMod 2] W₁) = f.ker.index := by
     rw [index_ker, f.range_eq_top_of_surjective hsurj, card_top]
   have hp : p.ker.index = Nat.card ((R.subgroupOf T.M).map π) := by
@@ -63,7 +63,7 @@ theorem dvd_card_or_dvd_index_of_act (A : W4Loc.Act T R π)
     (hk : Nat.card ((R.subgroupOf T.M).map π) = k) (N : Subgroup T.Mbar) [N.Normal] :
     k ∣ Nat.card N ∨ k ∣ N.index := by
   subst hk
-  let ρ' : T.M →* T.Mbar := T.ρ.codRestrict T.Mbar W4Loc.ρ_mem_Mbar
+  let ρ' : T.M →* T.Mbar := T.ρ.codRestrict T.Mbar GLR.Config.ρ_mem_Mbar
   let H : Subgroup T.Mbar := (R.subgroupOf T.M).map ρ'
   let πb := W4Loc.πbar T π A.Q_le_ker
   have hmem : ∀ x : H, πb x ∈ (R.subgroupOf T.M).map π := by

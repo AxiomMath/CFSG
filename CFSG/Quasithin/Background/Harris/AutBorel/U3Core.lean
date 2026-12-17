@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryAutomorphismHyperbolic
 public import CFSG.Quasithin.H13.A6S13820AutBorel
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -111,23 +112,6 @@ theorem exists_torus_mulVec_eOne (a : Kˣ) :
   rw [htm, eOne, diagonal_mulVec_single, mul_one]
   funext i
   simp [torusEntries, Pi.single_apply]
-
-theorem pow_three_mem {G : Type*} [Group G] {N C : Subgroup G}
-    (hn : (C.subgroupOf N).Normal) (hidx : C.relIndex N ∣ 3) {s : G} (hs : s ∈ N) :
-    s ^ 3 ∈ C := by
-  have hcard : Nat.card (↥N ⧸ C.subgroupOf N) ∣ 3 := by
-    rw [← Subgroup.index_eq_card]
-    exact hidx
-  have hfin : Finite (↥N ⧸ C.subgroupOf N) := by
-    refine Nat.finite_of_card_ne_zero ?_
-    intro h0
-    rw [h0] at hcard
-    norm_num at hcard
-  have h1 : ((⟨s, hs⟩ : ↥N) : ↥N ⧸ C.subgroupOf N) ^ 3 = 1 := by
-    obtain ⟨m, hm⟩ := hcard
-    rw [hm, pow_mul, pow_card_eq_one', one_pow]
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h1
-  exact Subgroup.mem_subgroupOf.mp h1
 
 theorem card_hypUnitriangular_two (h : UnitaryFieldData 2 f K) :
     Nat.card (hypUnitriangular h 1 1) = 2 ^ (3 * f) := by

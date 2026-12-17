@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zEInner
 public import CFSG.Quasithin.EmptyFaithful.S146zEPure
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_rank_two_one3 (S : Setting146 G T M) (h4 : Stage1463Four) (hc23
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hF98 := (S.lemma_14_5_14 (S.isHz_iff.mpr hG)).2
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUp2 : IsPGroup 2 (uOfL22 T M) := isPGroup_of_isElemAbelian hUab
+  have hUp2 : IsPGroup 2 (uOfL22 T M) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hcommU : ∀ a ∈ uOfL22 T M, ∀ b ∈ uOfL22 T M, a * b = b * a := fun a ha b hb =>
     S.comm_of_mem_conjClosure ha hb
   have hKpH : Kp ≤ mcOf T := le_of_mem_cComp hKp
@@ -118,7 +119,7 @@ theorem false_of_rank_two_one3 (S : Setting146 G T M) (h4 : Stage1463Four) (hc23
             (Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_sup_right h₂)) hdN)
     have hdvd := Subgroup.relIndex_dvd_of_le_left (uOfL22 T M) hNC
     have hNpos : 0 < ((D ⊓ U₁) ⊔ (D ⊓ U₂) ⊔ cPart T M Kp).relIndex (uOfL22 T M) :=
-      Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)
+      Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
     have := Nat.le_of_dvd hNpos hdvd
     omega
   obtain ⟨d, b, hdD, hdU, hbUg, hne⟩ := key
@@ -126,13 +127,13 @@ theorem false_of_rank_two_one3 (S : Setting146 G T M) (h4 : Stage1463Four) (hc23
   have hdU' : d * b * d⁻¹ * b⁻¹ ∈ U₁ ∨ d * b * d⁻¹ * b⁻¹ ∈ U₂ := by
     rcases hdU with hd1 | hd2
     · left
-      have haN₁ : b ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq (hin b hbUg)
+      have haN₁ : b ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self (hin b hbUg)
       have h1 : b * d⁻¹ * b⁻¹ ∈ U₁ := (Subgroup.mem_normalizer_iff.mp haN₁ d⁻¹).mp (U₁.inv_mem hd1)
       have e : d * b * d⁻¹ * b⁻¹ = d * (b * d⁻¹ * b⁻¹) := by group
       rw [e]; exact U₁.mul_mem hd1 h1
     · right
       have haN₂ : b ∈ Subgroup.normalizer (U₂ : Set G) :=
-        mem_normalizer_of_conjSub_eq
+        SBc13.mem_normalizer_of_conjSub_eq_self
           (cK.conjSub_U₂ S (hUgK hbUg) (hNU b hbUg) (hNZ b hbUg) (hin b hbUg))
       have h1 : b * d⁻¹ * b⁻¹ ∈ U₂ := (Subgroup.mem_normalizer_iff.mp haN₂ d⁻¹).mp (U₂.inv_mem hd2)
       have e : d * b * d⁻¹ * b⁻¹ = d * (b * d⁻¹ * b⁻¹) := by group

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLOrdSD
 public import CFSG.CharacterTheory.Semidihedral.Local.ProperSubgroupFormsSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -63,20 +65,6 @@ theorem exists_dih_embedding {g z : G} {d : ℕ} [NeZero d] (hd2 : 2 ≤ d) (hg 
       · rw [zpowers_le]
         exact ⟨sr 0, hz1.symm⟩
 
-private theorem mem_sup_of_le_normalizer' {N H : Subgroup G} (h : H ≤ normalizer (N : Set G)) {g : G}
-    (hg : g ∈ N ⊔ H) : ∃ n ∈ N, ∃ k ∈ H, g = n * k := by
-  have hset := coe_mul_of_right_le_normalizer_left N H h
-  have hg' : g ∈ (↑(N ⊔ H) : Set G) := hg
-  rw [hset] at hg'
-  obtain ⟨n, hn, k, hk, hnk⟩ := Set.mem_mul.mp hg'
-  exact ⟨n, hn, k, hk, hnk.symm⟩
-
-theorem par_eq_val_mod_two {d : ℕ} [NeZero d] (hd : 2 ∣ d) (k : ZMod d) :
-    par hd k = k.val % 2 := by
-  conv_lhs => rw [← ZMod.natCast_zmod_val k]
-  unfold par
-  rw [map_natCast, ZMod.val_natCast]
-
 theorem conj_pow_aut (I : Subgroup G) {g : G} (σ : MulAut ↥I)
     (hgI : ∀ i : ↥I, g * (i : G) * g⁻¹ = ((σ i : ↥I) : G)) (n : ℕ) (i : ↥I) :
     g ^ n * (i : G) * (g ^ n)⁻¹ = (((σ ^ n) i : ↥I) : G) := by
@@ -90,9 +78,9 @@ theorem conj_pow_aut (I : Subgroup G) {g : G} (σ : MulAut ↥I)
 theorem dihAct_cases {I : Type} [Group I] (σ : MulAut I) (hσ : σ * σ = 1) {d : ℕ} [NeZero d]
     (hd : 2 ∣ d) (ρ : DihedralGroup d) : dihAct σ hσ hd ρ = 1 ∨ dihAct σ hσ hd ρ = σ := by
   rcases ρ with k | k
-  · rw [dihAct_r, par_eq_val_mod_two hd]
+  · rw [dihAct_r, par_eq_val_mod hd]
     rcases Nat.mod_two_eq_zero_or_one k.val with h | h <;> simp [h]
-  · rw [dihAct_sr, par_eq_val_mod_two hd]
+  · rw [dihAct_sr, par_eq_val_mod hd]
     rcases Nat.mod_two_eq_zero_or_one k.val with h | h <;> simp [h]
 
 theorem dih_conj_action (I : Subgroup G) {g z : G} {d : ℕ} [NeZero d] (hd : 2 ∣ d)
@@ -104,12 +92,12 @@ theorem dih_conj_action (I : Subgroup G) {g z : G} {d : ℕ} [NeZero d] (hd : 2 
   have hσ2 : σ ^ 2 = 1 := by rw [pow_two]; exact hσ
   have hσpow : ∀ n : ℕ, σ ^ n = σ ^ (n % 2) := fun n => pow_eq_pow_mod n hσ2
   rcases ρ with k | k
-  · rw [hψr, dihAct_r, conj_pow_aut I σ hgI, hσpow, par_eq_val_mod_two hd]
+  · rw [hψr, dihAct_r, conj_pow_aut I σ hgI, hσpow, par_eq_val_mod hd]
   · rw [hψsr, dihAct_sr]
     have e : z * g ^ k.val * (i : G) * (z * g ^ k.val)⁻¹ =
         z * (g ^ k.val * (i : G) * (g ^ k.val)⁻¹) * z⁻¹ := by
       rw [mul_inv_rev]; group
-    rw [e, conj_pow_aut I σ hgI, hσpow k.val, par_eq_val_mod_two hd]
+    rw [e, conj_pow_aut I σ hgI, hσpow k.val, par_eq_val_mod hd]
     exact hzI _ (((σ ^ (k.val % 2)) i).2)
 
 theorem exists_semidirect_iso (I : Subgroup G) {g z : G} {d : ℕ} [NeZero d] (hd : 2 ∣ d)
@@ -175,7 +163,7 @@ theorem exists_semidirect_iso (I : Subgroup G) {g z : G} {d : ℕ} [NeZero d] (h
     exact ⟨a.right, rfl⟩
   have hsurj : ∀ w ∈ I ⊔ (zpowers g ⊔ zpowers z), ∃ a, Φ₀ a = w := by
     intro w hw
-    obtain ⟨i, hi, u, hu, rfl⟩ := mem_sup_of_le_normalizer' hDt_norm hw
+    obtain ⟨i, hi, u, hu, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hDt_norm hw
     rw [← hψrange] at hu
     obtain ⟨ρ, rfl⟩ := hu
     exact ⟨⟨⟨i, hi⟩, ρ⟩, rfl⟩

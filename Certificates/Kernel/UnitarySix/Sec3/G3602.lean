@@ -25,7 +25,7 @@ theorem wordGA_get : ∀ w : List ℕ, (∀ k ∈ w, k < 18) → ∀ {p : ℕ}, 
     have hw' : ∀ j ∈ w, j < 18 := fun j hj => hw j (List.mem_cons_of_mem _ hj)
     have e : wordGA sec3G (k :: w) = pcomp 693 10 (mask 10) (sec3G k) (wordGA sec3G w) := by
       simp only [wordGA, List.foldr_cons]
-    rw [e, comp_get (hc k hk) (wA_unpack hG hc hid hidA w hw').2 hp, wordGA_get w hw' hp]
+    rw [e, comp_get (hc k hk) (wA_unpack hG hc CFSG.KC.U6Sec3.canon_pidn CFSG.KC.U6Sec3.idA_eq_pidn w hw').2 hp, wordGA_get w hw' hp]
     rfl
 
 theorem wA_get {w : List ℕ} (hw : ∀ k ∈ w, k < 18) {p : ℕ} (hp : p < 693) :

@@ -99,7 +99,7 @@ theorem excOth_e2_zero (m : ℕ) : (excOth_e2 K m) 0 = 0 :=
   Pi.single_eq_of_ne (Fin.succ_ne_zero _).symm _
 
 theorem excOth_e2_one (m : ℕ) : (excOth_e2 K m) 1 = 0 :=
-  Pi.single_eq_of_ne (WittData.succ_succ_ne_one (m := m + 1) 0).symm _
+  Pi.single_eq_of_ne (Fin.succ_succ_ne_one (n := m + 1) 0).symm _
 
 theorem excOth_e2_self (m : ℕ) : (excOth_e2 K m) (Fin.succ (Fin.succ 0)) = 1 :=
   Pi.single_eq_same _ _

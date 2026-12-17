@@ -1,9 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableITrue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeA8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
+import Certificates.Kernel.HN1408.TableIShape
+public import Certificates.Certificate26772
 
 public section
 
@@ -24,7 +25,7 @@ theorem isShape_centralizer_b (hP : Nat.card ↥P1408 = 177408000) :
     rw [hXeq]
     exact hcard
   rw [← hXeq]
-  exact tableI2_shape hX hXeq
+  exact KD.HN1408.tableI2_shape_of hX hXeq
 
 end Cert
 

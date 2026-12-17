@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAlignImagesConj
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -176,7 +178,7 @@ theorem exists_fieldNeighbourParam_of_one {n : ℕ} {K : Type} [Field K]
       Nat.card Y = Nat.card X₀ ∧
       Nonempty (FieldNeighbourParam e t ι σ (modelToG e Y) ({a', b'}ᶜ : Finset (Fin n))) := by
   obtain ⟨P⟩ := hP
-  obtain ⟨ρ, rfl, rfl⟩ := exists_perm_apply_eq_apply_eq hab hab'
+  obtain ⟨ρ, rfl, rfl⟩ := exists_perm_pair hab hab'
   obtain ⟨g, hgd, hgP⟩ := exists_monomial (K := K) ρ
   have hN : (({a, b} : Finset (Fin n))ᶜ).map ρ.toEmbedding = ({ρ a, ρ b} : Finset (Fin n))ᶜ :=
     (Neighbour.index_map ρ (.root a b hab)).symm

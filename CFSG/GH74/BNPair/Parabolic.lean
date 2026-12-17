@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.BNPair.Bruhat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -100,19 +101,6 @@ theorem BNCore.mem_closure_inter_weylSubgroup (hJ : BNCore B N J) {P : Subgroup 
       exact Subgroup.mul_mem _ hsm hu'
 
 end Descent
-
-theorem eq_one_or_eq_of_mem_closure_singleton {W : Type*} [Group W] {s t : W} (hs : s * s = 1)
-    (ht : t ∈ Subgroup.closure ({s} : Set W)) : t = 1 ∨ t = s := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_closure_singleton.1 ht
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    have : s ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hs
-    rw [this, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul]
-    have : s ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hs
-    rw [this, one_zpow, one_mul, zpow_one]
 
 section TitsSystem
 

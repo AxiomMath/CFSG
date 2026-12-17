@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.F429.aC7Gen
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -150,12 +153,6 @@ theorem burnsideF429a_Xs_le_ctr [CharP K 2] :
   intro x hx
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hx)
 
-theorem burnsideF429a_isUnitriangular_N :
-    IsUnitriangular (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) K) := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · fin_cases i <;> fin_cases j <;> simp_all
-  · fin_cases i <;> rfl
-
 theorem burnsideF429a_unipotent_le_oPPrime_one [Finite K] [CharP K 2] :
     unipotent 2 K ≤ oPPrime 2 (Q2 K 1) := by
   intro u hu
@@ -167,16 +164,11 @@ theorem burnsideF429a_unipotent_le_oPPrime_one [Finite K] [CharP K 2] :
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 burnsideF4gSpInv_unipotent_isPGroup ⟨u, hu⟩
   exact ⟨k, by rw [← hk]; exact Subgroup.orderOf_coe (⟨u, hu⟩ : unipotent 2 K)⟩
 
-theorem burnsideF429a_eq_one_of_sq [CharP K 2] {a : K} (h : a * a = 1) : a = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - 1) ^ 2 = 0 := by linear_combination h + (1 - a) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
-
 theorem burnsideF429a_ctr_L2_le [Finite K] [CharP K 2] :
     ctr (oPPrime 2 (Q2 K 1)) ≤ burnsideF4gSpInv_Xs K := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   rintro z ⟨hzO, hzC⟩
-  have hzQ : z ∈ Q2 K 1 := burnsideF4gG2Inv_oPPrime_le _ hzO
+  have hzQ : z ∈ Q2 K 1 := burnsideF4d_oPPrime_le _ hzO
   have hc := Subgroup.mem_centralizer_iff.1 hzC
   obtain ⟨hdet, C, hC, hzM⟩ :=
     exists_blockMat_of_toBlocks₂₁_eq_zero (burnsideF429a_Sp_toBlocks₂₁ hzQ)
@@ -201,26 +193,26 @@ theorem burnsideF429a_ctr_L2_le [Finite K] [CharP K 2] :
   have e11 := congrFun (congrFun hE1 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply] at e00 e10 e01 e11
   have hB : A⁻¹ = 1 := by
-    have a00 := burnsideF429a_eq_one_of_sq e00
-    have a11 := burnsideF429a_eq_one_of_sq e11
+    have a00 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one e00
+    have a11 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one e11
     ext i j
     fin_cases i <;> fin_cases j <;> simp [a00, a11, e10, e01]
   have hA : A = 1 := by
     rw [← Matrix.nonsing_inv_nonsing_inv A hdet, hB, inv_one]
   rw [hA] at hzM
   obtain ⟨a, hNa, hNi⟩ :=
-    burnsideF4gSpInv_unitriangular_two (burnsideF429a_isUnitriangular_N (K := K))
+    burnsideF4gSpInv_unitriangular_two (burnsideF4m_isUnitriangular_N (K := K))
   have ha1 : a = 1 := by
     have h := congrFun (congrFun hNa 0) 1
     simpa using h.symm
   obtain ⟨u, hu, huM⟩ := exists_mem_unipotent (r := 2) (K := K) (A := !![1, 1; 0, 1]) (C := 0)
-    burnsideF429a_isUnitriangular_N transpose_zero
+    burnsideF4m_isUnitriangular_N transpose_zero
   have eN := congrArg (fun g : StatedSp 2 K =>
     ((g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K))
     (hc u (burnsideF429a_unipotent_le_oPPrime_one hu))
   simp only [Subgroup.coe_mul, Units.val_mul, huM, hzM] at eN
   have eN2 := ((burnsideF429a_blockMat_comm_iff (by simp)
-    (burnsideF429a_isUnitriangular_N (K := K)).isUnit_det).1 eN.symm).2
+    (burnsideF4m_isUnitriangular_N (K := K)).isUnit_det).1 eN.symm).2
   rw [hNi, ha1] at eN2
   have c10 : C 1 0 = C 0 1 := by
     have := congrFun (congrFun hC 0) 1
@@ -312,9 +304,9 @@ theorem burnsideF429a_ctr_unipotent [CharP K 2] {y : StatedSp 2 K}
     fin_cases i <;> fin_cases j <;> rfl
   subst hA1
   obtain ⟨b, hNb, hNi⟩ := burnsideF4gSpInv_unitriangular_two
-    (burnsideF429a_isUnitriangular_N (K := K))
+    (burnsideF4m_isUnitriangular_N (K := K))
   obtain ⟨u2, hu2, hu2M⟩ := exists_mem_unipotent (r := 2) (K := K)
-    (A := !![1, 1; 0, 1]) (C := 0) burnsideF429a_isUnitriangular_N transpose_zero
+    (A := !![1, 1; 0, 1]) (C := 0) burnsideF4m_isUnitriangular_N transpose_zero
   have e2 := congrArg (fun g : StatedSp 2 K =>
     ((g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) (hc u2 hu2)
   simp only [Subgroup.coe_mul, Units.val_mul, hyM, hu2M] at e2
@@ -384,7 +376,7 @@ theorem burnsideF429a_c7_Sp4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   obtain ⟨marking, hpts, hlines, hlong, hshort⟩ :=
     burnsideF4gSpInv_marking_of_chart hyp.toHypF_4_4g.chart
   have hK : Nat.card marking.field = 2 ^ f := by simpa using marking.field_card
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   have hinj : Function.Injective (marking.transport : StatedSp 2 marking.field →* ↥Gp) := by
     refine (injective_iff_map_eq_one _).2 fun a ha => ?_
@@ -414,7 +406,7 @@ theorem burnsideF429a_c7_Sp4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
               marking.field).mulVec vector) ''
           coordinateSpace (if b then flagTwo .Sp4 else flagOne .Sp4 : Set (Coord .Sp4))) :=
       Iff.rfl
-    rw [h1, burnsideF4gSp_mem_rawStabilizer, burnsideF4gSp_image_one, Q2]
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q2]
     refine Iff.trans ?_
       (burnsideF4gSp_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
     cases b

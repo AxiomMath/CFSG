@@ -123,3 +123,13 @@ theorem spinOrbitForm_second_difference (c : ZMod 2) (Q : V → ZMod 2)
   decide +kernel
 
 end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+end CFSG.RankThree.GF2n.Parrott

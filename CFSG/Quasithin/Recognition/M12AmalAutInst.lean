@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.M12AmalAutCheck2
 public import CFSG.Quasithin.Recognition.CertTwoLocal
 public import CFSG.Quasithin.Recognition.M12AmalAutCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,7 +17,7 @@ theorem mLetters : ∀ k < 3, ∀ l ∈ decode (mCodes.getD k []), l.1 < 5 := by
 theorem wordProd_genG_coe (w : List (ℕ × Bool)) (hw : ∀ l ∈ w, l.1 < 5) :
     ((wordProd genG w : AutG) : Perm (Fin 24)) = wordProd genP w := by
   rw [coe_wordProd]
-  exact wordProd_congr w fun l hl => genG_coe l.1 (hw l hl)
+  exact M12Amal.wordProd_congr w fun l hl => genG_coe l.1 (hw l hl)
 
 theorem bGen_wordG (i : ℕ) (hi : i < 3) :
     (⟨bGen i, bGen_mem i⟩ : AutG) = wordProd genG (decode (mCodes.getD i [])) :=
@@ -66,18 +68,6 @@ theorem genG_orders : genG 0 ^ 4 = 1 ∧ genG 1 ^ 4 = 1 ∧ genG 2 ^ 2 = 1 ∧ g
   · rw [Subgroup.coe_pow, genG_coe 4 (by norm_num)]
     exact h4
 
-theorem wordProd_mem_letters {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G} {P : ℕ → Prop}
-    (hx : ∀ i, P i → x i ∈ K) {w : List (ℕ × Bool)} (hw : ∀ l ∈ w, P l.1) :
-    wordProd x w ∈ K := by
-  induction w with
-  | nil => exact K.one_mem
-  | cons l w ih =>
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    refine K.mul_mem ?_ (ih fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
-    split
-    · exact hx _ (hw l List.mem_cons_self)
-    · exact K.inv_mem (hx _ (hw l List.mem_cons_self))
-
 theorem gen4_mem (d : AutG) (i : ℕ) :
     gen4 d i ∈ Subgroup.closure ({genG 0, genG 1, genG 2, d} : Set AutG) := by
   apply Subgroup.subset_closure
@@ -101,14 +91,14 @@ theorem xy_mem_closure_D (j : ℕ) (hj3 : 3 ≤ j) (hj : j < 28) :
     exact eq_of_reprG r1 (reprG_gen 4 (by norm_num))
   refine ⟨?_, ?_⟩
   · rw [← h1]
-    exact wordProd_mem_letters (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl1
+    exact wordProd_mem_pred (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl1
   · rw [← h2]
-    exact wordProd_mem_letters (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl2
+    exact wordProd_mem_pred (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl2
 
 theorem dec_xA (j i : ℕ) (hj : j < 2) (hi : i < 128) :
     ∃ (k : Fin 28) (i₁ i₂ : Fin 128), k.1 < 2 ∧
       dG j * telG i * genG 3 = telG i₁ * dG k * telG i₂ := by
-  obtain ⟨hk, h1, h2, he⟩ := decX_chk j (by omega) i hi
+  obtain ⟨hk, h1, h2, he⟩ := decXOK_all j (by omega) i hi
   refine ⟨⟨_, hk⟩, ⟨_, h1⟩, ⟨_, h2⟩, decXA_chk j hj i hi, ?_⟩
   exact reprG_eq (reprG_mul (reprG_mul (reprG_d j (by omega)) (reprG_tel i hi))
     (reprG_gen 3 (by norm_num)))
@@ -117,7 +107,7 @@ theorem dec_xA (j i : ℕ) (hj : j < 2) (hi : i < 128) :
 theorem dec_yB (j i : ℕ) (hj : j = 0 ∨ j = 2) (hi : i < 128) :
     ∃ (k : Fin 28) (i₁ i₂ : Fin 128), (k.1 = 0 ∨ k.1 = 2) ∧
       dG j * telG i * genG 4 = telG i₁ * dG k * telG i₂ := by
-  obtain ⟨hk, h1, h2, he⟩ := decY_chk j (by omega) i hi
+  obtain ⟨hk, h1, h2, he⟩ := decYOK_all j (by omega) i hi
   have hB := decYB_chk i hi
   refine ⟨⟨_, hk⟩, ⟨_, h1⟩, ⟨_, h2⟩, ?_, ?_⟩
   · rcases hj with rfl | rfl
@@ -195,7 +185,7 @@ theorem dec_yB (j i : ℕ) (hj : j = 0 ∨ j = 2) (hi : i < 128) :
   sepB := fun i => ne_of_reprG (reprG_tel i i.2) (reprG_d 2 (by norm_num)) (sepB_chk i i.2)
   sepAB := fun i₁ i₂ => ne_of_reprG
     (reprG_mul (reprG_mul (reprG_tel i₁ i₁.2) (reprG_d 1 (by norm_num))) (reprG_tel i₂ i₂.2))
-    (reprG_d 2 (by norm_num)) (sepAB_chk i₁ i₁.2 i₂ i₂.2)
+    (reprG_d 2 (by norm_num)) (sepABOK_all i₁ i₁.2 i₂ i₂.2)
 
 theorem tel_inj : Function.Injective fun i : Fin 128 => telG i := by
   intro i j h
@@ -211,20 +201,6 @@ theorem aut_card_T : Nat.card autData.T = 128 := by
 
 theorem isPGroup_T : IsPGroup 2 autData.T :=
   IsPGroup.of_card (n := 7) (by rw [aut_card_T]; norm_num)
-
-theorem false_of_isPGroup_two_of_pow_three {G : Type*} [Group G] {H : Subgroup G}
-    (h : IsPGroup 2 H) {x : G} (hx : x ∈ H) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) : False := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 h ⟨x, hx⟩
-  have hk' : orderOf x = 2 ^ k := by rwa [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h1 | h1
-  · exact hx1 (orderOf_eq_one_iff.1 h1)
-  · rw [h1] at hk'
-    rcases k with _ | _ | k
-    · simp at hk'
-    · simp at hk'
-    · have : 4 ∣ 2 ^ (k + 2) := ⟨2 ^ k, by ring⟩
-      omega
 
 theorem aut_syl : IsPGroup 2 autData.T ∧ ¬ 2 ∣ autData.T.index := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -255,18 +231,6 @@ theorem mem_normalizer_closure_of_conj {G : Type*} [Group G] (U : Set G) (g : G)
   have h3 := h2 _ hh
   have e : g⁻¹ * (g * h * g⁻¹) * g = h := by group
   rwa [e] at h3
-
-theorem closure_le_normalizer_zpowers {G : Type*} [Group G] (S : Set G) (z : G)
-    (h : ∀ s ∈ S, s * z = z * s) :
-    Subgroup.closure S ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine (Subgroup.closure_le _).2 fun s hs => ?_
-  have hc : Commute s z := h s hs
-  have hs' : s ∈ Subgroup.centralizer (Subgroup.zpowers z : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    exact ((hc.symm).zpow_left n).eq
-  exact Subgroup.centralizer_le_normalizer _ hs'
 
 theorem telG_ne_one {i : ℕ} (hi : i < 128) (h : tl i ≠ idl) : telG i ≠ 1 :=
   ne_of_reprG (reprG_tel i hi) reprG_one h
@@ -381,5 +345,47 @@ theorem U_conj (k j : ℕ) (hk : k ∈ [0, 1, 2, 4]) (hj : j ∈ [111, 36, 106])
     · exact hU 1 (by simp)
     · exact hU 2 (by simp)
     · exact hU 4 (by simp)
+
+end CFSG.Quasithin.M12AmalAut
+
+end
+
+namespace CFSG.Quasithin.M12AmalAut
+
+public theorem aut_pCoreOf_le_T {H : Subgroup AutG} (hH : autData.T ≤ H) :
+    CFSG.Open.pCoreOf 2 H ≤ autData.T := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let S : Sylow 2 AutG := aut_syl.1.toSylow aut_syl.2
+  have hP : IsPGroup 2 (CFSG.Open.pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
+  have hnorm : autData.T ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 H : Set AutG) :=
+    hH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
+  have hsup : IsPGroup 2 (CFSG.Open.pCoreOf 2 H ⊔ autData.T : Subgroup AutG) :=
+    hP.to_sup_of_normal_left' aut_syl.1 hnorm
+  have h1 : CFSG.Open.pCoreOf 2 H ⊔ autData.T = (S : Subgroup AutG) :=
+    S.maximal_isPGroup.eq_of_ge hsup le_sup_right
+  have h2 : (S : Subgroup AutG) = autData.T := rfl
+  rw [h2] at h1
+  exact le_sup_left.trans h1.le
+
+end CFSG.Quasithin.M12AmalAut
+
+namespace CFSG.Quasithin.M12AmalAut
+
+public theorem aut_conj_mem_pCoreOf {H : Subgroup AutG} {g : AutG} (hg : g ∈ H) {p : AutG}
+    (hp : p ∈ CFSG.Open.pCoreOf 2 H) :
+    g * p * g⁻¹ ∈ CFSG.Open.pCoreOf 2 H ∧ g⁻¹ * p * g ∈ CFSG.Open.pCoreOf 2 H := by
+  refine ⟨(Subgroup.mem_normalizer_iff.1
+      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hg) p).1 hp, ?_⟩
+  have h2 := (Subgroup.mem_normalizer_iff.1
+      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (H.inv_mem hg)) p).1 hp
+  simpa using h2
+
+end CFSG.Quasithin.M12AmalAut
+
+namespace CFSG.Quasithin.M12AmalAut
+
+public theorem aut_core_tel {H : Subgroup AutG} (hH : autData.T ≤ H) {q : AutG}
+    (hq : q ∈ CFSG.Open.pCoreOf 2 H) : ∃ i : Fin 128, telG i = q :=
+  (autData.mem_T_iff q).1 (aut_pCoreOf_le_T hH hq)
 
 end CFSG.Quasithin.M12AmalAut

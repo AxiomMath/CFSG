@@ -59,7 +59,7 @@ theorem finrank_negE_conj (P : GL (Fin d) K) (X : Matrix (Fin d) (Fin d) K) :
   have hPiP : Pi * Pm = 1 := by rw [hPm, hPi, ← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hinj : Function.Injective (Matrix.toLin' Pm) := by
     intro x y h
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at h
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at h
     have := congrArg (fun z => Pi *ᵥ z) h
     simpa [mulVec_mulVec, hPiP] using this
   have hmap : negE (Pm * X * Pi) = (negE X).map (Matrix.toLin' Pm) := by
@@ -74,10 +74,10 @@ theorem finrank_negE_conj (P : GL (Fin d) K) (X : Matrix (Fin d) (Fin d) K) :
         rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hPiP, Matrix.one_mul] at this
         rw [mulVec_mulVec]
         exact this
-      · rw [Matrix.toLin'_apply, mulVec_mulVec, hPPi, one_mulVec]
+      · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hPPi, one_mulVec]
     · rintro ⟨x, hx, rfl⟩
       rw [mem_negE] at hx ⊢
-      rw [Matrix.toLin'_apply, mulVec_mulVec, Matrix.mul_assoc (Pm * X), hPiP, Matrix.mul_one,
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, Matrix.mul_assoc (Pm * X), hPiP, Matrix.mul_one,
         ← mulVec_mulVec, hx, mulVec_neg]
   rw [hmap]
   exact (Submodule.equivMapOfInjective _ hinj (negE X)).finrank_eq.symm

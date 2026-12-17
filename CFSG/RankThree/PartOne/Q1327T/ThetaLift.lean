@@ -192,7 +192,7 @@ theorem exists_pGroup_cover (hp : p.Prime) {P : Subgroup H} (hP : IsPGroup p P)
   have hcardF₁ : Nat.card F₁ = Nat.card F * Nat.card θ := card_comap_mk F
   have hfac : (Nat.card F₁).factorization p = j := by
     rw [hcardF₁, hj, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_card_theta hp)]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_card_theta hp)]
     simp [hp.factorization_pow]
   have hSc : Nat.card S = p ^ j := by
     rw [Sylow.card_eq_multiplicity, hfac]
@@ -228,7 +228,7 @@ theorem exists_normalizer_lift (hp : p.Prime) {A : Subgroup H} (hA : IsPGroup p 
     rw [hPh, card_comap_mk, hĒ, card_map_mk_of_isPGroup hp hA, hk]
   have hfac : (Nat.card Ph).factorization p = k := by
     rw [hcardPh, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_card_theta hp)]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (not_dvd_card_theta hp)]
     simp [hp.factorization_pow]
   have hcardS₂ : Nat.card S₂ = p ^ k := by
     rw [hS₂, Subgroup.card_map_of_injective (MulAut.conj n).injective, hk]

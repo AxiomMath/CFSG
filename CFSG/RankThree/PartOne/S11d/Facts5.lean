@@ -83,3 +83,36 @@ open CFSG.Blueprint (LieModel)
         ∃ b ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v, b ≠ 1 ∧ InnerOnTheta p I b
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne
+open Subgroup
+open CFSG
+variable {T : Type} {T' : Type} [Group T] [Group T']
+
+public theorem isComponentOf_map_mulEquiv (φ : T ≃* T') {X D : Subgroup T}
+    (hD : IsComponentOf X D) : IsComponentOf (X.map φ.toMonoidHom) (D.map φ.toMonoidHom) := by
+  refine ⟨Subgroup.map_mono hD.1, ?_, ?_⟩
+  · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
+      (Subgroup.equivMapOfInjective D φ.toMonoidHom φ.injective) hD.2.1
+  · let ψ : ↥X ≃* ↥(X.map φ.toMonoidHom) := Subgroup.equivMapOfInjective X φ.toMonoidHom φ.injective
+    have h : (D.map φ.toMonoidHom).subgroupOf (X.map φ.toMonoidHom) =
+        (D.subgroupOf X).map ψ.toMonoidHom := by
+      ext g
+      constructor
+      · intro hg
+        have hg' : (g : T') ∈ D.map φ.toMonoidHom := hg
+        obtain ⟨d, hd, hdg⟩ := hg'
+        obtain ⟨y, hy, hyg⟩ := g.2
+        have : y = d := φ.injective (by rw [show φ y = (g : T') from hyg, ← hdg]; rfl)
+        refine ⟨⟨y, hy⟩, ?_, Subtype.ext hyg⟩
+        change y ∈ D
+        rw [this]
+        exact hd
+      · rintro ⟨y, hy, rfl⟩
+        exact ⟨(y : T), hy, rfl⟩
+    rw [h]
+    exact hD.2.2.map ψ.surjective
+
+end CFSG.RankThree.PartOne

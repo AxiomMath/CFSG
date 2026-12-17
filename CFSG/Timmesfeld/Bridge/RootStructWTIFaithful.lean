@@ -94,7 +94,7 @@ theorem mem_nCore_of_map_conj_eq {d : G} (hd : d ∈ D) (had : Commute a d) (had
   have hb'D := hb'.1
   have hab' : Commute a b' := ((hb'.2 a ha).2 hab.symm).symm
   have hdb' : ¬ Commute d b' := fun h' =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb) hdb
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb) hdb
       ((hb'.2 d hd).1 h'.symm).symm
   have hMa : rootGroup D a ⊔ rootGroup D d ≤ nCore D a := hL.sup_rootGroup_le_nCore ha hd had
   have hb'M : b' ∈ nCore D a :=
@@ -134,7 +134,7 @@ theorem mem_nCore_of_map_conj_eq {d : G} (hd : d ∈ D) (had : Commute a d) (had
       by_contra hne
       have hT' := mem_rootSet_of_mem_rootGroup_of_ne_one hD hL.closure hb
         (Subgroup.mul_mem _ (Subgroup.inv_mem _ hb'A) hβ) hne
-      exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb)
+      exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb)
         hdb ((hT'.2 d hd).1 hcomm).symm
     rw [hαβ, ← inv_mul_eq_one.1 hββ, mul_inv_cancel_right]
     exact hα

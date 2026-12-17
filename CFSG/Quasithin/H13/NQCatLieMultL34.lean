@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatLieMult
 public import CFSG.Quasithin.H13.NQCatParabolicSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,9 +90,9 @@ theorem card_le_of_le_centralizer_projUnitriangular {E : Subgroup (projectiveSL 
 theorem l34NoCentralE16_holds : L34NoCentralE16 := by
   intro S _ _ hS
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hS
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨Q, hQ⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnitriangular 3 F) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU₀ : IsSylowTwoOf (projUnitriangular 3 F) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   refine NoCentralE16.of_mulEquiv (e.trans (statedSLEquivProjectiveSL 3 F))
     (noCentralE16_of_sylow hU₀ fun E hEU hEC => ?_)
   have h1 := card_le_of_le_centralizer_projUnitriangular hEU hEC

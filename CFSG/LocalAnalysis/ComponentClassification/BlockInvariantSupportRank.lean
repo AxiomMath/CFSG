@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockSupport
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedOddIntersectionCommutator
 public import CFSG.LocalAnalysis.ComponentClassification.ElementaryInvolutionExtension
 public import CFSG.LocalAnalysis.ComponentClassification.ElementaryStrictActionRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,7 +55,7 @@ theorem not_invariant {G : Type*} [Group G] [Finite G]
     fun factor hfactor => hsecondProperties.contained _ ((OrbitBlockConjugation.block component factor actor).mpr hfactor)
   have hcommonProduct : secondCommon ≤ UniversalOrbitBlock.conjugate second actor ⊔ UniversalOrbitBlock.conjugate third actor :=
     ((hcommonContained second hsecond).trans inf_le_left).trans le_sup_left
-  have hcommonCentralizes := MappedCenter.centralizes (UniversalOrbitBlock.generated opposite)
+  have hcommonCentralizes := center_map_le_centralizer (UniversalOrbitBlock.generated opposite)
   have hcommutes : ∀ element ∈ secondCommon, Commute element member.val := by
     intro element helement
     exact (Subgroup.mem_centralizer_iff.mp (hcommonCentralizes (hsecondProperties.central helement))

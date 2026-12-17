@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.L27C
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -29,14 +31,14 @@ private theorem hyp7_of {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T) {t :
     decide
   have hCab : ∀ a b : T, t * a = a * t → t * b = b * t → a * b = b * a := by
     intro a b ha hb
-    have ha' : a ∈ Subgroup.centralizer ({t} : Set T) := L27.mem_cent.mpr ha
-    have hb' : b ∈ Subgroup.centralizer ({t} : Set T) := L27.mem_cent.mpr hb
+    have ha' : a ∈ Subgroup.centralizer ({t} : Set T) := sixK_mem_cent_iff.mpr ha
+    have hb' : b ∈ Subgroup.centralizer ({t} : Set T) := sixK_mem_cent_iff.mpr hb
     have h1 : e (⟨a, ha'⟩ * ⟨b, hb'⟩) = e (⟨b, hb'⟩ * ⟨a, ha'⟩) := by
       rw [map_mul, map_mul, mul_comm]
     exact congrArg Subtype.val (e.injective h1)
   have hC2 : ∀ c : T, t * c = c * t → c * c = 1 := by
     intro c hc
-    have hc' : c ∈ Subgroup.centralizer ({t} : Set T) := L27.mem_cent.mpr hc
+    have hc' : c ∈ Subgroup.centralizer ({t} : Set T) := sixK_mem_cent_iff.mpr hc
     have h1 : (⟨c, hc'⟩ : ↥(Subgroup.centralizer ({t} : Set T))) * ⟨c, hc'⟩ = 1 := by
       apply e.injective
       rw [map_mul, map_one]
@@ -93,7 +95,7 @@ theorem hs27_card_cent_inter {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T)
     decide
   set C := Subgroup.centralizer ({t} : Set T) with hCdef
   have hC8' : Nat.card C = 8 := by rw [hCdef]; exact hC8
-  have htC : t ∈ C := by rw [hCdef]; exact L27.mem_cent.mpr rfl
+  have htC : t ∈ C := by rw [hCdef]; exact sixK_mem_cent_iff.mpr rfl
   have hBle : Subgroup.zpowers t ≤ C := Subgroup.zpowers_le.mpr htC
   have : (commAut α).Normal := hN
   have hnormA : Subgroup.zpowers t ≤ Subgroup.normalizer (commAut α : Set T) := by
@@ -129,7 +131,7 @@ theorem hs27_card_cent_inter {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T)
       rw [hAdef] at this
       exact this.1
     have hcomm : b * a = a * b :=
-      hyp.Cab b a (L27.mem_cent.mp hbC) (L27.mem_cent.mp haC)
+      hyp.Cab b a (sixK_mem_cent_iff.mp hbC) (sixK_mem_cent_iff.mp haC)
     rw [hcomm]
     simpa using ha
   have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer

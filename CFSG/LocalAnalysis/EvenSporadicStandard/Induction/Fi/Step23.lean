@@ -54,7 +54,7 @@ theorem fiCentral_type_chain (hsec : Link5bSection) (ih : BelowSec (Sol78PredS S
     have hLq : CFSG.IsQuasisimple ↥(L (k + 1)) := (hch.comp (k + 1) hk).2.isQuasisimple
     have hLL : InL (L (k + 1)) :=
       ⟨T (k + 1), hT (k + 1) (by omega) hk, (hch.comp (k + 1) hk).1, (hch.comp (k + 1) hk).2⟩
-    have hLne : L (k + 1) ≠ N := inL_ne_of_fStarSimple' hN hLL
+    have hLne : L (k + 1) ≠ N := Hyp.inL_ne_of_fStarSimple hN hLL
     rcases hch.link (k + 1) (by omega) hk with h5a | h5b
     · obtain ⟨e⟩ := h5a.2
       obtain ⟨f⟩ := hk'
@@ -80,7 +80,7 @@ theorem fiCentral_type_step (hsec : Link5bSection) (junction : Sol78JunctionAt H
   · subst hPQ
     exact ⟨MulEquiv.refl _⟩
   obtain ⟨m, L, T, s, -, hch, h0, hT, -⟩ :=
-    junction hkp N hN P Q (lt_inL_left' hLt) (lt_inL_right' hLt) hLt hPQ (hsexc _ hs').1
+    junction hkp N hN P Q (Hyp.lt_inL_left hLt) (Hyp.lt_inL_right hLt) hLt hPQ (hsexc _ hs').1
       (hsexc _ hs').2
   have h0' : IsSporadic (↥(L 0) ⧸ center ↥(L 0)) s' := by
     rw [h0]

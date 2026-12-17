@@ -12,11 +12,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.K1320X
 
 variable {G : Type} [Group G]
 
-theorem isQuasisimple_conjBy {K : Subgroup G} (hq : CFSG.IsQuasisimple ↥K) (w : G) :
-    CFSG.IsQuasisimple ↥(conjBy w K) :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (K.equivMapOfInjective (MulAut.conj w).toMonoidHom (MulAut.conj w).injective) hq
-
 theorem center_conjBy_eq_bot {K : Subgroup G} (hc : Subgroup.center ↥K = ⊥) (w : G) :
     Subgroup.center ↥(conjBy w K) = ⊥ := by
   let e : K ≃* conjBy w K :=
@@ -29,7 +24,7 @@ theorem ktLift_conj {p : ℕ} {E : Subgroup G} {t : MulAut E} {K : Subgroup G}
     (h : KtLift p E t K) {w : G} (hw : w ∈ Subgroup.normalizer (E : Set G)) :
     KtLift p E (conjAut E w hw * t * (conjAut E w hw)⁻¹) (conjBy w K) := by
   obtain ⟨hIs, hq, hc, hmov, k, hk, hkK, hkt⟩ := h
-  refine ⟨isKt_conj hIs hw, isQuasisimple_conjBy hq w, center_conjBy_eq_bot hc w, ?_, ?_⟩
+  refine ⟨isKt_conj hIs hw, MB3.isQuasisimple_conjBy hq w, center_conjBy_eq_bot hc w, ?_, ?_⟩
   · rw [Equivariance.autMovedInG_conj t hw]
     exact Subgroup.map_mono hmov
   · refine ⟨w * k * w⁻¹, (Subgroup.normalizer (E : Set G)).mul_mem
@@ -48,7 +43,7 @@ theorem PairLift.conj {p : ℕ} {E : Subgroup G} {t : MulAut E} (h : PairLift p 
   obtain ⟨K, hK, hq⟩ := h
   refine ⟨conjBy w K, ktLift_conj hK hw, ?_⟩
   rw [kZero_conj p t hw]
-  exact isQuasisimple_conjBy hq w
+  exact MB3.isQuasisimple_conjBy hq w
 
 theorem PairLift.of_conj {p : ℕ} {E : Subgroup G} {t : MulAut E} {w : G}
     (hw : w ∈ Subgroup.normalizer (E : Set G))

@@ -45,7 +45,7 @@ theorem e4linkY_proved : Q3AM.LinkLeafY := by
     · exact linkModelFacts_of_psl D hD
     · exact linkModelFacts_of_m11 D hD
   have hB : IsElemAbelian 2 (Subgroup.closure ({z, t, s} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
   have hne : z ≠ t := fun e => by
     have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
       T8.noTwins_of_mem hΩ.conjInvariant hstd.stand.trans hstd.noTwins hM

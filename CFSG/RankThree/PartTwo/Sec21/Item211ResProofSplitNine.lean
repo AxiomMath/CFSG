@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ResProofSplitCoord
 import CFSG.CGT.PushingUpLit.CGT6E.Emb55GL
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -97,9 +99,6 @@ theorem sq_of_two_element (X : Mat2) (h16 : X ^ 16 = 1) (h2 : X * X ≠ 1) :
   rw [← Matrix.eta_fin_two X] at this
   exact this h16 h2
 
-theorem card_GL_two : Nat.card (GL (Fin 2) (ZMod 3)) = 48 :=
-  CFSG.CGT.PushingUpLit.CGT6E.natCard_gl23
-
 theorem not_irreducible_of_scalar {M : Subgroup (GL (Fin 2) (ZMod 3))}
     (hM : CFSG.RankThree.SubgroupLists.IsIrreducibleOn M) :
     ∃ x ∈ M, x ≠ 1 ∧ x ≠ -1 := by
@@ -162,7 +161,7 @@ theorem exists_sq_eq_neg_one {M : Subgroup (GL (Fin 2) (ZMod 3))}
     have h16 : ∀ s ∈ M, s ^ 16 = 1 := by
       intro s hs
       have h48 : s ^ 48 = 1 := by
-        rw [← card_GL_two]
+        rw [← card_GL_two_three]
         exact pow_card_eq_one'
       refine h3 _ (M.pow_mem hs 16) ?_
       rw [← pow_add, ← pow_add]

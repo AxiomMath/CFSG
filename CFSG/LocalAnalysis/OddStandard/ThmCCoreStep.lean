@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ThmCCoreLocal
 public import CFSG.LocalAnalysis.OddStandard.ThmCCoreOdd
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,18 +21,6 @@ theorem inf_normal_mem {T L : Subgroup X} [L.Normal] {t d : X} (ht : t ∈ T) (h
 theorem inf_normal_mem_of_normalizer {T L : Subgroup X} [L.Normal] {m d : X}
     (hm : m ∈ normalizer (T : Set X)) (hd : d ∈ T ⊓ L) : m * d * m⁻¹ ∈ T ⊓ L :=
   ⟨(Subgroup.mem_normalizer_iff.1 hm d).1 hd.1, Normal.conj_mem d hd.2 m⟩
-
-theorem exists_pow_mul_mem {H K : Subgroup X} (hKn : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K)
-    {m k : X} (hm : m ∈ H) (hk : k ∈ K) (i : ℕ) : ∃ k' ∈ K, (m * k) ^ i = m ^ i * k' := by
-  induction i with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ i ih =>
-    obtain ⟨k', hk', h⟩ := ih
-    refine ⟨(m⁻¹ * k' * m) * k, K.mul_mem ?_ hk, ?_⟩
-    · have := hKn m⁻¹ (H.inv_mem hm) k' hk'
-      simpa using this
-    · rw [pow_succ, h]
-      group
 
 theorem pow_mem_of_pow_mul_eq_one {H K : Subgroup X} (hKn : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K)
     {m k : X} (hm : m ∈ H) (hk : k ∈ K) (j : ℕ) (hj : (m * k) ^ j = 1) : m ^ j ∈ K := by

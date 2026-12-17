@@ -83,7 +83,7 @@ theorem eq_empty_of_sprod_eq_one (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
   obtain ⟨c, hc, hcy⟩ := Pair.exists_not_commute_of_mem_localClass hP hZ hS hx hy
   have hev : Even X.card := even_card_of_commute hP hy hc (fun e => hcy e.symm) hX
     (by rw [h1, one_mul, mul_one])
-  obtain ⟨w, hw⟩ := Finset.nonempty_iff_ne_empty.2 hXne
+  obtain ⟨w, hw⟩ := Finset.ne_empty_iff_nonempty.1 hXne
   have hwT : w ∈ twinClass (LocalClass D x) y := hX hw
   have hwD : w ∈ D := hwT.2.1.1
   obtain ⟨z₁, hz₁T, hz₁w⟩ : ∃ z₁ ∈ twinClass (LocalClass D x) y, z₁ ≠ w := by

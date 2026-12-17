@@ -29,7 +29,7 @@ theorem s16h_hyp154_of_component_two
     (hs2 : s15 D.M V₀ V h.hyp151.isElemAbelian L = 2) : Hyp154 D V₀ V L := by
   have hV := h.hyp151.isElemAbelian
   obtain ⟨q, hq⟩ := S.hx.sig_nonempty
-  obtain ⟨hb, hc⟩ := s16h_H5_rows hJP (s15_Infra_vtil_sq_eq_one V₀ V hV)
+  obtain ⟨hb, hc⟩ := s16h_H5_rows hJP (s15_LP_vtil_sq_eq_one V₀ V hV)
     ht ht2 ht1 htr hW hcomp hthin
   have hb' : s16h_BlockBound (Mbar D.M V₀ V hV) (barSub V₀ V hV L) q 2 :=
     hb q (D.sig_prime q hq).1 (D.sig_prime q hq).2

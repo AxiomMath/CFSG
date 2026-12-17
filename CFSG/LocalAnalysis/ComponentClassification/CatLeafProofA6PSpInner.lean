@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6PSUInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelf
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -55,7 +56,7 @@ theorem a6_similitudeCentralizer
     have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
       rw [hcard]
       exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
     rcases hε with h1 | h1
@@ -111,8 +112,7 @@ open CFSG Subgroup Matrix CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude)
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self)
 
 theorem a6_psp_fixedSp
     {r : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
@@ -128,7 +128,7 @@ theorem a6_psp_fixedSp
         Module.End K (Fin r ⊕ Fin r → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   exact a6CentreForm_of_mulEquiv
     ((MulEquiv.subgroupCongr (show fixedSubgroup (conjSp r K A) = spCent r K A from rfl)).trans
       (spCentEquiv A))

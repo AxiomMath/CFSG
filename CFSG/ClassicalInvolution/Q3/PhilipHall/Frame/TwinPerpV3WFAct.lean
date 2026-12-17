@@ -103,7 +103,7 @@ variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y
 theorem WFFrame.sq (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     (hfr : WFFrame (CoreAssembly.conjClass (tightCore R)) K t W M a y) (i : Fin 4) :
     a i * a i = t :=
-  T7A.sq_eq_of_orderOf_four (h.uniqInv (hfr.mem i)) (hfr.haM i) (hfr.ha4 i)
+  U4.mul_self_eq_of_orderOf_four (h.uniqInv (hfr.mem i)) (hfr.haM i) (hfr.ha4 i)
 
 theorem WFFrame.cross (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     (hfr : WFFrame (CoreAssembly.conjClass (tightCore R)) K t W M a y) {i j : Fin 4} (hij : i ≠ j)

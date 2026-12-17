@@ -10,6 +10,11 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -38,25 +43,14 @@ section SL2
 
 variable {K : Type} [Field K] [Fintype K] {n : ℕ}
 
-theorem charP_two_of_card (hn : 1 ≤ n) (hK : Fintype.card K = 2 ^ n) : CharP K 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn
-    (by rw [Nat.card_eq_fintype_card, hK])
-
 theorem card_sl2 (hK : Fintype.card K = 2 ^ n) :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, Nat.card_eq_fintype_card, hK]
 
-theorem three_dvd_sl2Order (n : ℕ) : 3 ∣ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have h4 : (2 ^ n) ^ 2 % 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, Nat.pow_mod]
-    norm_num
-  have h1 : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  exact Dvd.dvd.mul_left (by omega) _
-
 theorem sl2_center_eq_bot (hn : 1 ≤ n) (hK : Fintype.card K = 2 ^ n) :
     center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  have : CharP K 2 := charP_two_of_card hn hK
-  exact CFSG.Walter.sl2_center_eq_bot_of_charTwo
+  have : CharP K 2 := charP_two_of_card_line hn hK
+  exact ShultStronglyClosedTI.linearCover_sl_center_eq_bot
 
 theorem sl2_isSimple (hn : 2 ≤ n) (hK : Fintype.card K = 2 ^ n) :
     IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := by
@@ -150,19 +144,6 @@ theorem eqLocus_eq_fixSub (α : MulAut D) :
   ext x
   rfl
 
-theorem eqLocus_conj (t : D) :
-    (MulAut.conj t).toMonoidHom.eqLocus (MonoidHom.id D) = centralizer {t} := by
-  ext y
-  rw [mem_centralizer_singleton_iff]
-  change t * y * t⁻¹ = y ↔ y * t = t * y
-  constructor
-  · intro h
-    calc y * t = t * y * t⁻¹ * t := by rw [h]
-      _ = t * y := by group
-  · intro h
-    calc t * y * t⁻¹ = y * t * t⁻¹ := by rw [h]
-      _ = y := by group
-
 theorem IsRankOneFixedRoot.exists_field (h : IsRankOneFixedRoot n α S) :
     ∃ (K : Type) (_ : Field K) (_ : Fintype K), Fintype.card K = 2 ^ n ∧
       Nonempty (S ≃* Matrix.SpecialLinearGroup (Fin 2) K) :=
@@ -176,7 +157,7 @@ theorem IsRankOneFixedRoot.isSimpleGroup (h : IsRankOneFixedRoot n α S) : IsSim
 theorem IsRankOneFixedRoot.nonabelian (h : IsRankOneFixedRoot n α S) :
     ∃ a b : S, a * b ≠ b * a := by
   obtain ⟨K, _, _, -, ⟨φ⟩⟩ := h.exists_field
-  obtain ⟨a, b, hab⟩ := GMSK.sl2_exists_mul_ne (K := K)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
   refine ⟨φ.symm a, φ.symm b, fun h' => hab ?_⟩
   simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg φ h'
 
@@ -306,10 +287,6 @@ theorem IsRankOneFixedRoot.center_eq_bot_of_isSimpleGroup (hD : IsSimpleGroup D)
     ⟨a, b, fun h' => hab (Subtype.ext (by simpa only [coe_mul] using h'))⟩
   exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).2
 
-theorem mul_self_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {β : G} (h : orderOf β = 2) :
-    β * β = 1 := by
-  rw [← sq, ← h, pow_orderOf_eq_one]
-
 theorem IsRankOneFixedRoot.false_of_inner_comps (hD : IsSimpleGroup D)
     (h : IsRankOneFixedRoot n α S) (hin : α ∈ inner D) {Q : (Y : Type) → [Group Y] → Prop}
     (hQ : IsoInvariant Q)
@@ -329,12 +306,6 @@ theorem IsRankOneFixedRoot.false_of_outer_comps (h : IsRankOneFixedRoot n α S)
       CompsSatisfy (CFSG.Sporadic.Schreier.fixSub β) Q) : False :=
   h.false_of_comps hQ hQSL
     (CompsSatisfy.of_mulEquiv hQ (MulEquiv.subgroupCongr (eqLocus_eq_fixSub α)) (hC α h.2.1 hout))
-
-theorem mem_inner_of_mulEquiv' {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (hH : ∀ β : MulAut H, β ∈ inner H) (β : MulAut G) : β ∈ inner G := by
-  by_contra hβ
-  exact CFSG.ComponentClassification.RestrictedStd.Spor.transportAut_not_mem_inner e hβ
-    (hH _)
 
 theorem card_eqLocus_congr {T : Type*} [Group T] (e : D ≃* T) (α : MulAut D) :
     Nat.card (α.toMonoidHom.eqLocus (MonoidHom.id D)) =
@@ -382,7 +353,7 @@ theorem outer_comps_of_forall_inner {s : TauCeti.SporadicName}
     (Q : (Y : Type) → [Group Y] → Prop) (G : Type) [Group G] [Finite G] (_ : IsSimpleGroup G)
     (hG : Nonempty (G ≃* NativeSporadic.Carrier s)) (β : MulAut G) (_ : orderOf β = 2)
     (hβ : β ∉ inner G) : CompsSatisfy (CFSG.Sporadic.Schreier.fixSub β) Q :=
-  absurd (mem_inner_of_mulEquiv' hG.some hinner β) hβ
+  absurd (Quasithin.H13.NQCat.T513P.mem_inner_of_equiv hG.some hinner β) hβ
 
 theorem IsRankOneFixedRoot.sl2Order_dvd_card {D : Type} [Group D] {n : ℕ} {α : MulAut D}
     {S : Subgroup D} (h : IsRankOneFixedRoot n α S) :
@@ -424,7 +395,7 @@ theorem sl2Order_ne_of_check {N B : ℕ} (hB : N < 2 ^ B)
 theorem sl2_not_not_three_dvd {K : Type} [Field K] [Fintype K] {n : ℕ}
     (hK : Fintype.card K = 2 ^ n) : ¬ ¬ 3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) := by
   rw [card_sl2 hK]
-  exact not_not_intro (three_dvd_sl2Order n)
+  exact not_not_intro (three_dvd_card_mul n)
 
 theorem card_sl2_quotient_center {K : Type} [Field K] [Fintype K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Fintype.card K = 2 ^ n) :
@@ -442,9 +413,5 @@ theorem sl2_fails_card_quotient_center_mem {N : Set ℕ}
   intro n hn K _ _ hK h
   rw [card_sl2_quotient_center (by omega) hK] at h
   exact hN n hn h
-
-theorem card_quotient_center_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (X ⧸ center X) = Nat.card (Y ⧸ center Y) :=
-  Nat.card_congr (QuotientGroup.congr (center X) (center Y) e (Subgroup.map_center_eq e)).toEquiv
 
 end CFSG.LocalAnalysis.EvenBN.GMSK.Sporadic

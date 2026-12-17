@@ -2,29 +2,17 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-theorem shapeConj_isElemAbelian_map_conj {G : Type} [Group G] {p : ℕ} {B : Subgroup G}
-    (h : CFSG.Open.IsElemAbelian p B) (g : G) :
-    CFSG.Open.IsElemAbelian p (B.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨IsMulCommutative.of_comm fun x y => ?_, ?_⟩
-  · apply Subtype.ext
-    obtain ⟨a, ha, hxa⟩ := x.2
-    obtain ⟨b, hb, hxb⟩ := y.2
-    simp only [Subgroup.coe_mul]
-    rw [← hxa, ← hxb]
-    simp only [MulEquiv.coe_toMonoidHom]
-    have : IsMulCommutative B := h.1
-    have hc : a * b = b * a := congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : B) ⟨b, hb⟩)
-    rw [← map_mul, ← map_mul, hc]
-  · intro x hx
-    obtain ⟨b, hb, rfl⟩ := hx
-    rw [← map_pow, h.2 b hb, map_one]
 
 theorem shapeConj_mem_normalizer_map_conj {G : Type} [Group G] {H : Subgroup G} {b g : G}
     (hb : b ∈ Subgroup.normalizer (H : Set G)) :
@@ -52,67 +40,10 @@ theorem shapeConj_mem_normalizer_map_conj {G : Type} [Group G] {H : Subgroup G} 
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
 
-theorem shapeConj_map_centralizer {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    (Subgroup.centralizer (H : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : ∀ w ∈ H, w * y = y * w := fun w hw =>
-      Subgroup.mem_centralizer_iff.mp hy w hw
-    refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-    obtain ⟨w, hw, rfl⟩ := hz
-    have h := hy' w hw
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc (g * w * g⁻¹) * (g * y * g⁻¹) = g * (w * y) * g⁻¹ := by group
-      _ = g * (y * w) * g⁻¹ := by rw [h]
-      _ = (g * y * g⁻¹) * (g * w * g⁻¹) := by group
-  · intro hx
-    have hx' : ∀ w ∈ H.map (MulAut.conj g).toMonoidHom, w * x = x * w := fun w hw =>
-      Subgroup.mem_centralizer_iff.mp hx w hw
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
-      have h1 : g * w * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := ⟨w, hw, rfl⟩
-      have h := hx' _ h1
-      calc w * (g⁻¹ * x * g) = g⁻¹ * ((g * w * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * w * g⁻¹)) * g := by rw [h]
-        _ = (g⁻¹ * x * g) * w := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-theorem shapeConj_map_conj_inv_cancel {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [map_conj_map_conj, inv_mul_cancel]
-  ext x
-  simp
-
-theorem shapeConj_map_conj_inv_cancel' {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = H := by
-  rw [map_conj_map_conj, mul_inv_cancel,
-    show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G from by ext; simp,
-    Subgroup.map_id]
-
-theorem shapeConj_map_center {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : ∀ z, z * x = x * z := fun z => Subgroup.mem_center_iff.mp hx z
-    refine Subgroup.mem_center_iff.mpr fun z => ?_
-    obtain ⟨w, rfl⟩ := e.surjective z
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hx' w]
-  · intro hy
-    have hy' : ∀ z, z * y = y * z := fun z => Subgroup.mem_center_iff.mp hy z
-    refine ⟨e.symm y, Subgroup.mem_center_iff.mpr fun z => ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy' (e z)
-
 theorem shapeConj_center_eq_bot_map_conj {G : Type} [Group G] (H : Subgroup G) (g : G) :
     (Subgroup.center (H.map (MulAut.conj g).toMonoidHom) = ⊥) ↔
       (Subgroup.center H = ⊥) := by
-  rw [← shapeConj_map_center (conjEquivMap H g)]
+  rw [← center_map_mulEquiv (conjEquivMap H g)]
   exact Subgroup.map_eq_bot_iff_of_injective (Subgroup.center H) (conjEquivMap H g).injective
 
 
@@ -127,8 +58,8 @@ theorem shapeConj_largeEvenLayer_map_conj {G : Type} [Group G] (H : Subgroup G) 
   · unfold LargeEvenLayer
     refine sSup_le fun K' hK' => ?_
     have h1 := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hK' g⁻¹
-    rw [shapeConj_map_conj_inv_cancel H g] at h1
-    rw [← shapeConj_map_conj_inv_cancel' K' g]
+    rw [ggQ2s08t1c_map_conj_map_conj_inv H g] at h1
+    rw [← map_conj_cancel K' g]
     exact Subgroup.map_mono (le_sSup (show K'.map (MulAut.conj g⁻¹).toMonoidHom ∈
       {K : Subgroup G | IsComponentOf K H} from h1))
 
@@ -160,7 +91,7 @@ theorem shapeConj_largeEvenIsBmax_map_conj {G : Type} [Group G] [Finite G] {p : 
     {B : Subgroup G} (h : LargeEvenIsBmax p B) (g : G) :
     LargeEvenIsBmax p (B.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨hel, hcard, U, hU, hU2, hBU⟩ := h
-  refine ⟨shapeConj_isElemAbelian_map_conj hel g, ?_,
+  refine ⟨LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hel g, ?_,
     U.map (MulAut.conj g).toMonoidHom, ?_, hU2.map _, ?_⟩
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard]
   · intro hbot
@@ -168,7 +99,7 @@ theorem shapeConj_largeEvenIsBmax_map_conj {G : Type} [Group G] [Finite G] {p : 
     have h1 : (U.map (MulAut.conj g).toMonoidHom).map
         (MulAut.conj g⁻¹).toMonoidHom = ⊥ := by
       rw [hbot, Subgroup.map_bot]
-    rwa [shapeConj_map_conj_inv_cancel U g] at h1
+    rwa [ggQ2s08t1c_map_conj_map_conj_inv U g] at h1
   · intro b' hb'
     obtain ⟨b, hb, rfl⟩ := hb'
     exact shapeConj_mem_normalizer_map_conj (hBU hb)
@@ -191,7 +122,7 @@ theorem shapeConj_largeEvenSStar_map_conj {G : Type} [Group G] [Finite G] {p : �
       have h1 : S'.map (MulAut.conj g⁻¹).toMonoidHom ≤
           (Subgroup.centralizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)).map
             (MulAut.conj g⁻¹).toMonoidHom := Subgroup.map_mono hS'
-      rwa [← shapeConj_map_centralizer L g, map_conj_map_conj, inv_mul_cancel,
+      rwa [← shapeConj_map_centralizer L g, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel,
         show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G from by ext; simp,
         Subgroup.map_id] at h1
     have : IsCyclic ↥(S'.map (MulAut.conj g⁻¹).toMonoidHom) :=
@@ -206,7 +137,7 @@ theorem shapeConj_largeEvenStdSubPre_map_conj {G : Type} [Group G] {p : ℕ}
       (L.map (MulAut.conj g).toMonoidHom) (D.map (MulAut.conj g).toMonoidHom)
       (K.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨hDB, hel, hcard, hxD, hK, hcomp, hD⟩ := h
-  refine ⟨Subgroup.map_mono hDB, shapeConj_isElemAbelian_map_conj hel g, ?_,
+  refine ⟨Subgroup.map_mono hDB, LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hel g, ?_,
     ⟨x, hxD, rfl⟩, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard]
   · rw [hK, shapeConj_largeEvenLayer_map_conj,
@@ -227,7 +158,7 @@ theorem shapeConj_largeEvenStdSub_map_conj {G : Type} [Group G] {p : ℕ}
       (D₁.map (MulAut.conj g⁻¹).toMonoidHom) (K₁.map (MulAut.conj g⁻¹).toMonoidHom) := by
     have h1 := shapeConj_largeEvenStdSubPre_map_conj hpre₁ g⁻¹
     have hx : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [shapeConj_map_conj_inv_cancel B g, shapeConj_map_conj_inv_cancel L g, hx] at h1
+    rwa [ggQ2s08t1c_map_conj_map_conj_inv B g, ggQ2s08t1c_map_conj_map_conj_inv L g, hx] at h1
   have hnsmall₁' : ¬ LargeEvenSmall (K₁.map (MulAut.conj g⁻¹).toMonoidHom) := fun hs =>
     hnsmall₁ ((shapeConj_largeEvenSmall_map_conj K₁ g⁻¹).mp hs)
   have hK := hsmall ⟨hp3, _, _, hpre₁', hnsmall₁'⟩
@@ -263,9 +194,9 @@ theorem shapeConj_largeEvenSHat_map_conj {G : Type} [Group G] [Finite G] {p : �
     have hN : b ∈ Subgroup.normalizer
           ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ↔
         g⁻¹ * b * g ∈ Subgroup.normalizer (K : Set G) := by
-      rw [mem_normalizer_iff_map_conj, mem_normalizer_iff_map_conj, map_conj_map_conj,
-        show b * g = g * (g⁻¹ * b * g) by group, ← map_conj_map_conj]
-      exact (map_conj_injective g).eq_iff
+      rw [sz32b_mem_normalizer_iff_map, sz32b_mem_normalizer_iff_map, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
+        show b * g = g * (g⁻¹ * b * g) by group, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
+      exact (a6vi_map_conj_injective g).eq_iff
     have hC' : (⁅K.map (MulAut.conj g).toMonoidHom, Subgroup.zpowers b⁆ : Subgroup G) ≤
           LargeEvenPPrimeCoreOf p (K.map (MulAut.conj g).toMonoidHom) ↔
         (⁅K, Subgroup.zpowers (g⁻¹ * b * g)⁆ : Subgroup G) ≤
@@ -297,9 +228,9 @@ theorem shapeConj_largeEvenNeighbor_map_conj {G : Type} [Group G] {p : ℕ} {x y
     rw [MonoidHom.map_zpowers]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   refine ⟨?_, ?_, ?_⟩
-  · have hD' : D = Subgroup.zpowers x ⊔ Subgroup.zpowers y := by rw [hD, closure_pair_eq_sup]
+  · have hD' : D = Subgroup.zpowers x ⊔ Subgroup.zpowers y := by rw [hD, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
     rw [hD', Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers,
-      closure_pair_eq_sup]
+      ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   · have hPL : LargeEvenPLayer p (Subgroup.centralizer ({g * y * g⁻¹} : Set G)) =
         (LargeEvenPLayer p (Subgroup.centralizer ({y} : Set G))).map
@@ -316,7 +247,7 @@ theorem shapeConj_largeEvenNeighbor_map_conj {G : Type} [Group G] {p : ℕ} {x y
       rw [hPL]
       exact ⟨a, ha, rfl⟩
     refine le_trans (le_of_eq ?_) (le_iSup_of_le (g * a * g⁻¹) (le_iSup_of_le hmem le_rfl))
-    rw [map_conj_map_conj, map_conj_map_conj]
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     congr 1
     group
   · rw [← hzx, ← Subgroup.map_commutator, largeEvenPPrimeCoreOf_map_conj,
@@ -405,15 +336,15 @@ theorem shapeConj_largeEvenStandardType_map_conj {G : Type} [Group G] [Finite G]
       have h1 := shapeConj_largeEvenIsNeighborOf_map_conj hy' g⁻¹
       have hx : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
       have hy : g⁻¹ * y' * g⁻¹⁻¹ = g⁻¹ * y' * g := by group
-      rwa [shapeConj_map_conj_inv_cancel B g, shapeConj_map_conj_inv_cancel L g, hx, hy] at h1
+      rwa [ggQ2s08t1c_map_conj_map_conj_inv B g, ggQ2s08t1c_map_conj_map_conj_inv L g, hx, hy] at h1
     obtain ⟨hBN, hMark⟩ := hNbr (g⁻¹ * y' * g) (J'.map (MulAut.conj g⁻¹).toMonoidHom) hback
     refine ⟨?_, ?_⟩
     · intro b' hb'
       obtain ⟨b, hb, rfl⟩ := hb'
       have h1 := shapeConj_mem_normalizer_map_conj
         (H := J'.map (MulAut.conj g⁻¹).toMonoidHom) (b := b) (g := g) (hBN hb)
-      rwa [shapeConj_map_conj_inv_cancel' J' g] at h1
-    · rw [← shapeConj_map_conj_inv_cancel' J' g]
+      rwa [map_conj_cancel J' g] at h1
+    · rw [← map_conj_cancel J' g]
       refine shapeConj_largeEvenMarking_map_conj
         (L := J'.map (MulAut.conj g⁻¹).toMonoidHom) g ?_ hMark
       intro lab R _ I F θ hP
@@ -431,14 +362,14 @@ theorem shapeConj_largeEvenStandardType_map_conj {G : Type} [Group G] [Finite G]
         (K'.map (MulAut.conj g⁻¹).toMonoidHom) := by
       have h1 := shapeConj_largeEvenStdSub_map_conj hsub g⁻¹
       have hx : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-      rwa [shapeConj_map_conj_inv_cancel B g, shapeConj_map_conj_inv_cancel L g, hx] at h1
+      rwa [ggQ2s08t1c_map_conj_map_conj_inv B g, ggQ2s08t1c_map_conj_map_conj_inv L g, hx] at h1
     obtain ⟨⟨y, J, hyJ, hnbr⟩, hodd⟩ := hStd _ _ hback
     refine ⟨⟨g * y * g⁻¹, J.map (MulAut.conj g).toMonoidHom, ?_, ?_⟩, ?_⟩
     · exact shapeConj_largeEvenSHat_map_conj hyJ g
     · have h1 := shapeConj_largeEvenNeighbor_map_conj hnbr g
-      rwa [shapeConj_map_conj_inv_cancel' D' g, shapeConj_map_conj_inv_cancel' K' g] at h1
+      rwa [map_conj_cancel D' g, map_conj_cancel K' g] at h1
     · intro d' hd' hd'1
-      rw [← shapeConj_map_conj_inv_cancel' D' g] at hd'
+      rw [← map_conj_cancel D' g] at hd'
       obtain ⟨d, hd, rfl⟩ := hd'
       have hd1 : d ≠ 1 := by
         intro hh
@@ -450,7 +381,7 @@ theorem shapeConj_largeEvenStandardType_map_conj {G : Type} [Group G] [Finite G]
           (⁅K'.map (MulAut.conj g⁻¹).toMonoidHom, LargeEvenPPrimeCoreOf p
             (Subgroup.centralizer ({d} : Set G))⁆ : Subgroup G).map
             (MulAut.conj g).toMonoidHom := by
-        rw [Subgroup.map_commutator, shapeConj_map_conj_inv_cancel' K' g,
+        rw [Subgroup.map_commutator, map_conj_cancel K' g,
           ← largeEvenPPrimeCoreOf_map_conj,
           CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton]
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

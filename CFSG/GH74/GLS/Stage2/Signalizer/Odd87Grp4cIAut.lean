@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.Concl
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -117,13 +119,11 @@ section Char2
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem add_self' (x : F) : x + x = 0 := CharTwo.add_self_eq_zero x
-
 theorem mul_self_eq (x : UT3 F) : x * x = ⟨0, 0, x.a * x.b⟩ := by
   refine UT3.ext ?_ ?_ ?_
-  · rw [mul_a, add_self']
-  · rw [mul_b, add_self']
-  · rw [mul_c, add_self', zero_add]
+  · rw [mul_a, add_self_K]
+  · rw [mul_b, add_self_K]
+  · rw [mul_c, add_self_K, zero_add]
 
 theorem mul_self_eq_one {x : UT3 F} (h : x * x = 1) : x.a * x.b = 0 := by
   have := congrArg UT3.c h
@@ -254,7 +254,7 @@ theorem sq_of_diag {ψ : MulAut (UT3 F)} (h : ∀ x, (ψ x).a = x.a ∧ (ψ x).b
     congrArg UT3.c (hform x)]
   refine UT3.ext rfl rfl ?_
   show _ + (_ + x.c) = x.c
-  rw [← add_assoc, add_self', zero_add]
+  rw [← add_assoc, add_self_K, zero_add]
 
 def axisPerm1 (F : Type) [Field F] [CharP F 2] : ↥(Aut0 F) →* Equiv.Perm F :=
   permHom axis1 (fun _ hφ => axis1_mul (fixesAxes_of_mem hφ)) axis1_one

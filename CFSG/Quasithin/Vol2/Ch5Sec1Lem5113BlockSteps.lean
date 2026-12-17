@@ -69,7 +69,7 @@ theorem inf_centralizer_eq_bot_of_eq (h432 : Stmt4_3_2) (m : Main513 G T M L V H
   have hloc : IsTwoLocal (Subgroup.normalizer
       ((quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G)) :=
     ⟨_, hne, hY2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hLY : L ≤ Subgroup.normalizer
       ((quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
     refine le_trans (fun l hl => ?_) (Subgroup.centralizer_le_normalizer _)
@@ -88,7 +88,7 @@ theorem inf_centralizer_eq_bot_of_eq (h432 : Stmt4_3_2) (m : Main513 G T M L V H
       exact (Subgroup.mem_centralizer_iff.mp hy.2 x (m.lt.le hx)).symm
     · rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      exact (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_inf T hy.1).2 t ht).symm
+      exact (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hy.1).2 t ht).symm
   have hM'eq : M' = M := huniq M' hM' (hLY.trans hle)
   exact m.hyp.hStar.2.1 (hM'eq ▸ hHY.trans hle)
 
@@ -144,10 +144,10 @@ theorem le_normalizer_hat_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39For
     have hdb : QuotientGroup.mk' (CFSG.pCore 2 ↥(conjClosure Kh₁ T)) ⟨d, hD₃Kh hd⟩ ∈
         modO2Image (conjClosure Kh₁ T) D₃ :=
       ⟨⟨d, hD₃Kh hd⟩, Subgroup.mem_subgroupOf.mpr hd, rfl⟩
-    exact mem_normalizer_of_modO2Image hKKh hKperf (hOT.trans hTK) (hD₃Kh hd) (hle hdb)
+    exact mem_normalizer_of_mk_mem_normalizer hKKh hKperf (hOT.trans hTK) (hD₃Kh hd) (hle hdb)
   have hgen' : modO2Image (conjClosure Kh₁ T) (oTwoUpper H ⊔ (T ⊓ conjClosure Kh₁ T) ⊔ D₃) =
       ⊤ := by
-    rw [modO2Image_sup (sup_le hKKh inf_le_right) hD₃Kh, modO2Image_sup hKKh inf_le_right]
+    rw [L32A.R727.modO2Image_sup (sup_le hKKh inf_le_right) hD₃Kh, L32A.R727.modO2Image_sup hKKh inf_le_right]
     exact hgen _ hA _ _ _ hS hSN hRperf hE
   have h1 := Vol2.Ch11.SecS.map_comap_modO2Image hAKh
   rw [hgen', Subgroup.comap_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
@@ -163,7 +163,7 @@ theorem le_normalizer_hat_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39For
     le_antisymm (conjClosure_le fun t ht z hz => (Subgroup.mem_normalizer_iff.mp (hTKh ht) z).mp hz)
       (le_conjClosure _ _)
   rw [hcc] at hU
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (Hyp5_0_1.isTwoLocal_normalizer hC2 hC1)
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (Hyp5_0_1.isTwoLocal_normalizer hC2 hC1)
   have hM'eq := hU.2 M' ⟨hM', (sup_le hKhC hTC).trans hle⟩
   exact (le_sup_left.trans hDC).trans (hM'eq ▸ hle)
 

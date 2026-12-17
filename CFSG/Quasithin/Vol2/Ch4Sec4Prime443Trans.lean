@@ -62,8 +62,8 @@ theorem concl_or_J4' (s : Setting443 G T M L B Tp VB) (h37 : A37ForSQTK) (h38 : 
       fun h6 hcard z hz hz2 hVz => ?_, fun hU h64 => ?_⟩
     · have hTH : T ≤ M ⊓ Subgroup.normalizer (VB : Set G) :=
         le_inf s.hyp.T_le (le_sup_right.trans s.hyp.VB_normalized)
-      exact isFFModule_of_le (autOn_mono' le_sup_right) (isFFModule_of_isSylowTwoOf
-        (isSylowTwoOf_autOn inf_le_right (isSylowTwoOf_of_le s.hyp.sylow hTH)) hFF)
+      exact B1Red.isFFModule_mono (SBc17.autOn_mono_left le_sup_right) (isFFModule_of_isSylowTwoOf
+        (isSylowTwoOf_autOn inf_le_right (isSylowTwoOf_of_isSylowTwo s.hyp.sylow hTH)) hFF)
     · rcases hI3 (lieModel_of_mulEquiv' e h4) with h | ⟨hc', hS⟩
       · exact Or.inl (hNat 4 h)
       · exact Or.inr ⟨hc', by rw [hAut]; exact hS⟩

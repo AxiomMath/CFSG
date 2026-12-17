@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.ThreePoint
 public import CFSG.Holt.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,10 +16,6 @@ structure IsSharplyThreeTransitive (G Ω : Type*) [Group G] [MulAction G Ω] : P
   eq_one_of_smul_eq : ∀ {g : G} {a b c : Ω}, a ≠ b → a ≠ c → b ≠ c → g • a = a → g • b = b →
     g • c = c → g = 1
 
-private theorem exists_ne_ne_of_three_le_card {Ω : Type*} [Finite Ω] (h3 : 3 ≤ Nat.card Ω)
-    (a b : Ω) : ∃ c : Ω, c ≠ a ∧ c ≠ b :=
-  ENat.exists_ne_ne_of_three_le (by rw [ENat.card_eq_coe_natCard]; exact_mod_cast h3) a b
-
 private theorem card_ne_ne {Ω : Type*} [Finite Ω] {a b : Ω} (hab : a ≠ b) :
     Nat.card {x : Ω // x ≠ a ∧ x ≠ b} = Nat.card Ω - 2 := by
   classical
@@ -28,13 +25,6 @@ private theorem card_ne_ne {Ω : Type*} [Finite Ω] {a b : Ω} (hab : a ≠ b) :
   rw [Fintype.card_subtype_eq_or_eq_of_ne hab] at h
   rw [← h]
   exact Fintype.card_congr (Equiv.subtypeEquivRight (fun x => by simp [not_or]))
-
-private theorem card_ne {Ω : Type*} [Finite Ω] (a : Ω) :
-    Nat.card {x : Ω // x ≠ a} = Nat.card Ω - 1 := by
-  classical
-  have := Fintype.ofFinite Ω
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact Set.card_ne_eq a
 
 @[expose] def unipotentRadical (G : Type*) [Group G] {Ω : Type*} [MulAction G Ω] (a : Ω) :
     Subgroup G :=
@@ -78,7 +68,7 @@ theorem isPretransitive [Finite Ω] (h3 : 3 ≤ Nat.card Ω) : IsPretransitive G
 
 theorem existsUnique_fixed [Finite Ω] (hodd : Odd (Nat.card Ω)) {g : G} (hg : orderOf g = 2) :
     ∃! a : Ω, g • a = a := by
-  have hP := isPGroup_zpowers_of_orderOf_eq_two hg
+  have hP := isPGroup_zpowers_of_orderOf_two hg
   obtain ⟨a, ha⟩ := fixSet_nonempty_of_odd hodd hP
   rw [fixSet_zpowers, mem_fixedBy] at ha
   refine ⟨a, ha, fun b hb => ?_⟩
@@ -88,7 +78,7 @@ theorem existsUnique_fixed [Finite Ω] (hodd : Odd (Nat.card Ω)) {g : G} (hg : 
   have : Nontrivial (fixedBy Ω g) :=
     ⟨⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hba (congrArg Subtype.val h).symm⟩⟩
   have h2 := Finite.one_lt_card (α := fixedBy Ω g)
-  obtain ⟨c, hca, hcb⟩ := exists_ne_ne_of_three_le_card (Ω := fixedBy Ω g)
+  obtain ⟨c, hca, hcb⟩ := OddStandard.HigherRank.YamadaG23.jf_exists_ne_two (α := fixedBy Ω g)
     (by obtain ⟨k, hk⟩ := hodd'; omega) ⟨a, ha⟩ ⟨b, hb⟩
   have h1 : g = 1 := hS.eq_one_of_smul_eq (Ne.symm hba)
     (fun h => hca (Subtype.ext h.symm)) (fun h => hcb (Subtype.ext h.symm)) ha hb c.2
@@ -108,7 +98,7 @@ theorem eq_of_smul_eq_of_sq_eq_one {s t : G} (hs : s ^ 2 = 1) (ht : t ^ 2 = 1) {
 
 theorem card_stabilizer_inf [Finite Ω] (h3 : 3 ≤ Nat.card Ω) {a b : Ω} (hab : a ≠ b) :
     Nat.card ↥(stabilizer G a ⊓ stabilizer G b) = Nat.card Ω - 2 := by
-  obtain ⟨c, hca, hcb⟩ := exists_ne_ne_of_three_le_card h3 a b
+  obtain ⟨c, hca, hcb⟩ := OddStandard.HigherRank.YamadaG23.jf_exists_ne_two h3 a b
   rw [← card_ne_ne hab]
   refine Nat.card_eq_of_bijective
     (fun h => ⟨h • c, fun e => hca (smul_left_cancel (h : G) (e.trans h.2.1.symm)),
@@ -155,7 +145,7 @@ theorem mem_unipotentRadical_iff [Finite Ω] (hodd : Odd (Nat.card Ω)) (h3 : 3 
     · rw [hg1]
       exact U.one_mem
     obtain ⟨x, -, hxu⟩ := hS.existsUnique_fixed hodd (orderOf_eq_prime hg2 hg1)
-    obtain ⟨b, hba, -⟩ := exists_ne_ne_of_three_le_card h3 a a
+    obtain ⟨b, hba, -⟩ := OddStandard.HigherRank.YamadaG23.jf_exists_ne_two h3 a a
     have hgb : g • b ≠ b := fun h => hba ((hxu b h).trans (hxu a hga).symm)
     have hgba : g • b ≠ a := fun h => hba (smul_left_cancel g (h.trans hga.symm))
     obtain ⟨u, hu, hub⟩ := hU2 b (g • b) hba hgba
@@ -214,8 +204,8 @@ theorem existsUnique_unipotentRadical_smul_eq [Finite Ω] (hodd : Odd (Nat.card 
 theorem card_unipotentRadical [Finite Ω] (hodd : Odd (Nat.card Ω)) (h3 : 3 ≤ Nat.card Ω)
     {a : Ω} (hmem : ∀ g : G, g ∈ unipotentRadical G a ↔ g • a = a ∧ g ^ 2 = 1) :
     Nat.card ↥(unipotentRadical G a) = Nat.card Ω - 1 := by
-  obtain ⟨b, hba, -⟩ := exists_ne_ne_of_three_le_card h3 a a
-  rw [← card_ne a]
+  obtain ⟨b, hba, -⟩ := OddStandard.HigherRank.YamadaG23.jf_exists_ne_two h3 a a
+  rw [← natCard_ne a]
   have hne : ∀ u : ↥(unipotentRadical G a), u • b ≠ a := fun u e =>
     hba (smul_left_cancel (u : G) (e.trans ((hmem u).mp u.2).1.symm))
   refine Nat.card_eq_of_bijective (fun u => ⟨u • b, hne u⟩) ⟨fun u v e => ?_, fun x => ?_⟩

@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch10SecD12S
 public import CFSG.Quasithin.Vol2.Ch10SecB3Five
 public import CFSG.Quasithin.Vol2.Ch10SecD12R
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -22,7 +29,7 @@ theorem not_le_centralizer_of_natural {W : Subgroup G} [IsMulCommutative ↥W]
   have h1 : ∀ γ : L3.Γ, D.rho γ = 1 := by
     intro γ
     obtain ⟨⟨l, hlN⟩, hlL, hlσ⟩ := D.rho_mem γ
-    rw [← hlσ, conjAct_eq_one_iff']
+    rw [← hlσ, U3.GC137.conjAct_eq_one_iff_gc]
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     exact (Subgroup.mem_centralizer_iff.mp (hWL hx) l (Subgroup.mem_subgroupOf.mp hlL)).symm
@@ -47,12 +54,12 @@ theorem inf_centralizer_eq_bot_of_case5 [Finite G] (hyp : Hyp10 G T L I)
     (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)
   have hV1V : fsuUL T L I ≤ fsuVM T L I := commutator_le_left_of_le_normalizer hLN
   have hc : ∀ a ∈ W, ∀ b ∈ CFSG.conjugate W s, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV (hV1V (hWV1 ha)) (hV1V (hWsV1 hb))
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hV1V (hWV1 ha)) (hV1V (hWsV1 hb))
   have hfix : ∀ X : Subgroup G, IrrG L X → L ≤ Subgroup.normalizer (X : Set G) →
       ¬ X ≤ Subgroup.centralizer (L : Set G) → X ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
     intro X hX hLX hXL
-    rcases hX.2 _ inf_le_left (fun l hl => mem_normalizer_inf' (hLX hl)
-      (mem_normalizer_centralizer' (Subgroup.le_normalizer hl))) with h | h
+    rcases hX.2 _ inf_le_left (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLX hl)
+      (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hl))) with h | h
     · exact h
     · exact absurd (h ▸ inf_le_right) hXL
   have hW0 := hfix W hirr hLW (not_le_centralizer_of_natural hWnat)
@@ -61,7 +68,7 @@ theorem inf_centralizer_eq_bot_of_case5 [Finite G] (hyp : Hyp10 G T L I)
   rw [eq_bot_iff]
   rintro x ⟨hxV1, hxL⟩
   rw [← hsup] at hxV1
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hxV1
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hc hxV1
   have hab : ∀ l ∈ L, l * a * l⁻¹ = a := by
     intro l hl
     have h1 : l * (a * b) * l⁻¹ = a * b := by
@@ -118,7 +125,7 @@ theorem card_fsuUL_of_case5 [Finite G] (hyp : Hyp10 G T L I) (h5 : Case10_1_1Fiv
   have hWs8 : Nat.card ↥(CFSG.conjugate W s) = 8 := by
     rw [← hW8]
     exact Subgroup.card_map_of_injective (MulAut.conj s⁻¹).injective
-  rw [← hsup, SecD.card_sup_of_comm (fun x hx y hy => B2F.isElemAbelian_comm hV (hV1V (hWV1 hx))
+  rw [← hsup, card_sup_eq_mul (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hV1V (hWV1 hx))
     (hV1V (hWsV1 hy))) hinf, hW8, hWs8]
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F

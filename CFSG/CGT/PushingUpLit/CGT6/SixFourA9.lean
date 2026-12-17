@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourMod
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourAlt9
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,15 +16,6 @@ open scoped commutatorElement Pointwise MatrixGroups
   ∀ (K : Type) [Group K] [Finite K], CFSG.IsQuasisimple K →
     Nonempty ((K ⧸ Subgroup.center K) ≃* alternatingGroup (Fin 9)) →
     Odd (Nat.card (Subgroup.center K)) → Subgroup.center K = ⊥
-
-theorem exists_noncomm_alt9 : ∃ a b : alternatingGroup (Fin 9), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 0 2, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 0 3, ?_⟩, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup]; decide
-  · rw [Equiv.Perm.mem_alternatingGroup]; decide
-  · intro h
-    have := congrArg Subtype.val h
-    revert this
-    decide
 
 theorem exists_gen_of_alt9 {Λ : Type} [Group Λ] (e : Λ ≃* alternatingGroup (Fin 9)) (T : Subgroup Λ)
     (hcard : Nat.card T = 8) (hinv : ∀ x ∈ T, x * x = 1)
@@ -110,7 +102,7 @@ theorem eight_sl_not_alt9 (hZ : A9Center) {Y R : Subgroup G} {T : Sylow 2 G} [R.
   subst hn3
   have hJbK : jBar R T ≤ jBarClosure R T := Subgroup.le_normalClosure
   have hOY : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   have hidx := h.index_cV_jBar hn hnat
   obtain ⟨φ, ψ, hψs, hψk, hψe⟩ := hnat
   obtain ⟨e⟩ := hA

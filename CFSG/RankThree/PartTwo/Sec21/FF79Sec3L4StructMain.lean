@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Struct2
 import all CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,13 +17,13 @@ variable {H : Type} [Group H] [Finite H] {β : MulAut H} {Z K : Subgroup H} {z�
 variable (hd : FF79APData β Z K z₀)
 include hd
 
-theorem K_le_apFix : K ≤ apFix β (layer H) := fun k hk => ⟨K_le_L hd hk, hd.K_fix k hk⟩
+theorem K_le_apFix : K ≤ apFix β (layer H) := fun k hk => ⟨e34_K_le_layer hd hk, hd.K_fix k hk⟩
 
 theorem ap_K_comp : IsComponent (K.subgroupOf (apFix β (layer H))) := by
   obtain ⟨e⟩ := hd.K_a5
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hq : IsQuasisimple (alternatingGroup (Fin 5)) :=
-    (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup alt5_nonab).1
+    (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup Sec15.Y4Core.alternatingGroup_five_nonabelian).1
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (e.symm.trans (Subgroup.subgroupOfEquivOfLe (K_le_apFix hd)).symm) hq, ?_⟩
   have : (K.subgroupOf (apFix β (layer H))).Normal := ⟨fun n hn g => by
@@ -53,7 +56,7 @@ theorem ap_others : ∀ K' : Subgroup H, K' ≤ apFix β (layer H) →
     have hu' : orderOf (u : H) = 3 := by rw [Subgroup.orderOf_coe]; exact hu
     obtain ⟨a, haK, ha3⟩ := K_order3 hd
     have huM := hK'M u.2
-    refine no_fixed_pair hd (x := a) (y := (u : H)) (K_le_L hd haK) huM.1 ha3 hu'
+    refine no_fixed_pair hd (x := a) (y := (u : H)) (e34_K_le_layer hd haK) huM.1 ha3 hu'
       (hcomm a haK u u.2) (hd.K_fix a haK) (by simpa using huM.2) ?_
     intro hmem
     have huK : (u : H) ∈ K := (zpowers_le.2 haK) hmem
@@ -63,7 +66,7 @@ theorem ap_others : ∀ K' : Subgroup H, K' ≤ apFix β (layer H) →
 
 theorem ap_catalog : InCatalog ↥(layer H) := by
   have := L_facts_simple hd
-  have := layer_normal_of_ap (H := H)
+  have := ClassicalInvolution.Asc77.AscThmA.normal_layer (X := H)
   have hq := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (L_nonab hd)).1
   exact hd.catalog (layer H) ⟨hq, Subgroup.Normal.isSubnormal inferInstance⟩ (L_facts_simple hd)
 
@@ -74,7 +77,7 @@ theorem ap_struct :
       simple := L_facts_simple hd
       nonab := L_nonab hd
       β_mem := L_stable hd
-      K_le := K_le_L hd
+      K_le := e34_K_le_layer hd
       absyl := ap_absyl hd
       inv3 := ap_inv3 hd
       outer := ap_outer hd

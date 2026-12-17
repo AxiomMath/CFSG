@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofA7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -186,7 +188,7 @@ theorem seven_dvd_card_quot_of_m22
             have h2 : p ^ e = 2 := by
               have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
               omega
-            obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+            obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
             have := isSolvable_projSU_two
             have hsol : Group.IsSolvable (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) :=
               Group.isSolvable_of_isSolvable_injective (f := (φ.trans ψ).toMonoidHom)
@@ -196,7 +198,7 @@ theorem seven_dvd_card_quot_of_m22
             have : Group.IsPerfect (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) := hq.1
             exact Group.IsPerfect.not_isSolvable _ hsol
       · obtain ⟨ψ⟩ := h7
-        rw [hcard (φ.trans ψ), card_alternatingGroup_seven]
+        rw [hcard (φ.trans ψ), card_alt7]
         norm_num
       · obtain ⟨ψ⟩ := hM
         rw [hcard (φ.trans ψ), KFacts.KS14.card_nativeM22]
@@ -206,7 +208,7 @@ theorem seven_dvd_card_quot_of_m22
         rw [hcard (φ.trans ψ), KFacts.KS14.card_nativeM12] at hd
         norm_num at hd
     · obtain ⟨φ⟩ := h7
-      rw [hcard φ, card_alternatingGroup_seven]
+      rw [hcard φ, card_alt7]
       norm_num
     · rcases hε with ⟨⟨ψ⟩⟩ | ⟨hq2, ⟨ψ⟩⟩
       · exact seven_dvd_of_projSL _ ψ hd
@@ -237,7 +239,7 @@ theorem pCoreOf_two_le_of_mem_scriptQPiStar {A L : Subgroup G} {c : G} (h : Sec1
   obtain ⟨⟨hTq, hTH⟩, hT2⟩ := hT.prop
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec16.normalizer_zpowers_le_normalizer_L h h3L
   have hLH : L ≤ H := (le_centralizer_of_mem_thetaComponentsAt h.mem_lA.1).trans
-    (centralizer_singleton_le_normalizer_zpowers c)
+    (ggCentralizer_le_normalizer_zpowers c)
   have hTO : T ≤ Subgroup.normalizer (O : Set G) :=
     (hTH.trans hHL).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
   have hT2' : IsPGroup 2 T := (isPiSubgroup_piOf_iff Nat.prime_two T).mp hT2
@@ -246,7 +248,7 @@ theorem pCoreOf_two_le_of_mem_scriptQPiStar {A L : Subgroup G} {c : G} (h : Sec1
   have hAT : A ≤ Subgroup.normalizer (T : Set G) := hTq.1.2.2
   have hAO : A ≤ Subgroup.normalizer (O : Set G) :=
     h.toSec13Data.le_normalizer.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
-  have hATO : A ≤ Subgroup.normalizer ((T ⊔ O : Subgroup G) : Set G) := le_normalizer_sup hAT hAO
+  have hATO : A ≤ Subgroup.normalizer ((T ⊔ O : Subgroup G) : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAT hAO
   have hTOH : T ⊔ O ≤ H := sup_le hTH ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
   have h3' : ¬ 3 ∣ Nat.card (T ⊔ O : Subgroup G) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hTO2
@@ -314,7 +316,7 @@ theorem ks15M22Gen_of
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact Subgroup.mem_normalizer_iff.mp
-      (Late.le_normalizer_inf hAT h.toSec13Data.le_normalizer (Subgroup.mem_subgroupOf.mp ha).1) y
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAT h.toSec13Data.le_normalizer (Subgroup.mem_subgroupOf.mp ha).1) y
   have hBR : B ≤ Subgroup.normalizer (R : Set _) :=
     (Subgroup.map_mono hBN).trans (Subgroup.le_normalizer_map π)
   have hRinv : R ∈ invariantPiSubgroups ⊤ B (piOf 2) :=
@@ -339,7 +341,7 @@ theorem ks15M22Gen_of
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact Subgroup.mem_normalizer_iff.mp
-      (Late.le_normalizer_inf h.toSec13Data.le_normalizer hY4.1.2
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.toSec13Data.le_normalizer hY4.1.2
         (Subgroup.mem_subgroupOf.mp ha).1) y
   have hBX : B ≤ Subgroup.normalizer (X : Set _) :=
     (Subgroup.map_mono hBN').trans (Subgroup.le_normalizer_map π)

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.Spor.Fi24Base
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -12,12 +13,9 @@ open CFSG.KC.Loop CFSG.KC.Fi24Base CFSG.Sporadic.Th.Native CFSG.Sporadic.Fi24.Na
 
 variable {L : Array Table} {f : Nat → Nat → Nat}
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem apF_cons (l : Nat) (w : List Nat) (x : Nat) :
     apF f (l :: w) x = letF f l (apF f w x) :=
-  strictN_eq _ _
+  Ord.strictN_eqO _ _
 
 theorem letF_of_lt {l : Nat} (hl : l < 26) (x : Nat) : letF f l x = f l x := by
   have h : Nat.blt l 26 = true := by
@@ -63,20 +61,11 @@ theorem apWord_eq (hL : ∀ l x, x < 306936 → ap L[l]! x = letF f l x)
     rw [e2, apF_cons, e, hL l _ h]
     exact ⟨rfl, hlt l _ h⟩
 
-theorem beq_eq_nbeq (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · simp only [beq_eq_false_iff_ne]
-    intro e
-    rw [e, Nat.beq_refl] at h
-    exact Bool.noConfusion h
-  · simp only [beq_iff_eq]
-    exact Nat.eq_of_beq_eq_true h
-
 theorem eqL_eq (u v : List Nat) : ∀ B : List Nat,
     eqL f u v B = B.all fun b => apF f u b == apF f v b
   | [] => rfl
   | b :: B => by
-    rw [List.all_cons, ← eqL_eq u v B, beq_eq_nbeq]
+    rw [List.all_cons, ← eqL_eq u v B, KC.NatBuckets.beqN]
     change Bool.rec (motive := fun _ => Bool) false (eqL f u v B)
       (Nat.beq (apF f u b) (apF f v b)) = _
     cases Nat.beq (apF f u b) (apF f v b) <;> rfl

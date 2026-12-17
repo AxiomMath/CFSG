@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.StandardType.GGTableBF4
 import CFSG.LocalAnalysis.StandardType.GGTableBF4Three
 import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcF4TwoTorus
 import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Chevalley.RankOneGaussian
 
 public section
 
@@ -93,7 +95,7 @@ theorem exists_involFrame_F4
     rw [← pow_succ', Nat.sub_add_cancel hp.one_le, ← hs]
     exact pow_orderOf_eq_one s
   have hZ : Disjoint (Subgroup.zpowers s) (Subgroup.center (SL2 K)) := by
-    rw [ggSL2Center_eq_bot_of_charTwo]
+    rw [ComponentClassification.AS81.center_SL2_eq_bot_of_charTwo]
     exact disjoint_bot_right
   obtain ⟨e, m, he, he₁, hm⟩ := exists_frameTorus_of_commutingFrames hp (-1) s n hs hn' hZ
     (TableBF4Two.rho K) TableBF4Two.rho_injective fun i j h A B => TableBF4Two.commute_rho h A B
@@ -105,7 +107,7 @@ theorem exists_involFrame_F4
       exact weylElt_mem_adjointGroup k 1
     · apply Subtype.ext
       have h := wordRep_conj_rootSL2 (τ := .F4) (L := K) (TableBF4Two.isRoot_orthRoot i) [2] A
-      rw [CFSG.LieType.Chevalley.wordProd_smul, swap_orthRoot i] at h
+      rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', swap_orthRoot i] at h
       simpa [TableBF4Two.coe_rho] using h
   have hge := conj_frame_swap e g 0 1 fun k a => by rw [he₁, he₁, hg]
   have h01 : (0 : Fin 4) ≠ 1 := by decide
@@ -141,7 +143,7 @@ theorem ggTorusInvolFrameElt_F4Plus
   obtain ⟨s, n, hs, hn⟩ := GGPlusLiftSL2.exists_order_p_inverting_sl2 (K := K) hp hp2 hpq
   obtain ⟨e, he, hfr⟩ := exists_involFrame_F4 hp hp2 hs hn
   have hT := OrdPInnerExc.sylowTorus_F4_two K hp (by omega)
-    (ExcFramesHalf.orderOf_eq_two_of_dvd_add_one hp hp2 hpq)
+    (orderOf_natCast_eq_two_of_dvd_add_one hp hp2 hpq)
   exact ggTorusInvolFrameElt_of_conj e he hfr fun E hE _ _ hsc =>
     exists_conj_eq_of_selfCentralizing_of_sylowTorus hp hT (ExcFrames.isElemAbelian_range_frame e)
       (card_range_frame he) hE hsc

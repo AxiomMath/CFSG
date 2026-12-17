@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c11L3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -146,46 +147,6 @@ structure SylowGoodCl (T : Subgroup Y) : Prop where
   cent : Nat.card (centerOf T) = 4 → ∀ g ∈ Subgroup.normalizer (T : Set Y),
     (∀ z ∈ centerOf T, g * z = z * g) → g ∈ T
 
-theorem mem_map_equiv_iff (e : Y ≃* Y') (H : Subgroup Y) (x : Y) :
-    e x ∈ H.map e.toMonoidHom ↔ x ∈ H := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := e.injective hyx
-    exact this ▸ hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-theorem mem_normalizer_map_equiv_iff (e : Y ≃* Y') (H : Subgroup Y) (x : Y) :
-    e x ∈ Subgroup.normalizer ((H.map e.toMonoidHom : Subgroup Y') : Set Y') ↔
-      x ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hx y
-    have := hx (e y)
-    rw [mem_map_equiv_iff, show e x * e y * (e x)⁻¹ = e (x * y * x⁻¹) by simp,
-      mem_map_equiv_iff] at this
-    exact this
-  · intro hx y'
-    obtain ⟨y, rfl⟩ := e.surjective y'
-    rw [mem_map_equiv_iff, show e x * e y * (e x)⁻¹ = e (x * y * x⁻¹) by simp, mem_map_equiv_iff]
-    exact hx y
-
-theorem centerOf_map (e : Y ≃* Y') (T : Subgroup Y) :
-    centerOf (T.map e.toMonoidHom) = (centerOf T).map e.toMonoidHom := by
-  ext y'
-  obtain ⟨y, rfl⟩ := e.surjective y'
-  rw [mem_map_equiv_iff]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨(mem_map_equiv_iff e T y).mp h1, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
-    have := Subgroup.mem_centralizer_iff.mp h2 (e t) ((mem_map_equiv_iff e T t).mpr ht)
-    exact e.injective (by simpa using this)
-  · rintro ⟨h1, h2⟩
-    refine ⟨(mem_map_equiv_iff e T y).mpr h1, Subgroup.mem_centralizer_iff.mpr fun t' ht' => ?_⟩
-    obtain ⟨t, ht, rfl⟩ := ht'
-    have := Subgroup.mem_centralizer_iff.mp h2 t ht
-    simpa using congrArg e this
-
 theorem SylowGoodCl.map {T : Subgroup Y} (e : Y ≃* Y') (h : SylowGoodCl T) :
     SylowGoodCl (T.map e.toMonoidHom) := by
   have hc := centerOf_map e T
@@ -193,7 +154,7 @@ theorem SylowGoodCl.map {T : Subgroup Y} (e : Y ≃* Y') (h : SylowGoodCl T) :
   · intro V' hV'T hV'4 hTV'
     set V : Subgroup Y := V'.comap e.toMonoidHom with hV
     have hVmem : ∀ x, x ∈ V ↔ e x ∈ V' := fun x => Iff.rfl
-    have hVT : V ≤ T := fun x hx => (mem_map_equiv_iff e T x).mp (hV'T ((hVmem x).mp hx))
+    have hVT : V ≤ T := fun x hx => (mem_map_iff_symm e T x).mp (hV'T ((hVmem x).mp hx))
     have hVeq : V.map e.toMonoidHom = V' := by
       ext y'
       constructor
@@ -207,9 +168,9 @@ theorem SylowGoodCl.map {T : Subgroup Y} (e : Y ≃* Y') (h : SylowGoodCl T) :
       exact Nat.card_congr (V.equivMapOfInjective e.toMonoidHom e.injective).toEquiv
     have hTV : T ≤ Subgroup.normalizer (V : Set Y) := by
       intro t ht
-      have h1 := hTV' ((mem_map_equiv_iff e T t).mpr ht)
+      have h1 := hTV' ((mem_map_iff_symm e T t).mpr ht)
       rw [← hVeq] at h1
-      exact (mem_normalizer_map_equiv_iff e V t).mp h1
+      exact (mem_normalizer_map_mulEquiv e V t).mp h1
     have := h.vcen V hVT hV4 hTV
     rw [hc, ← hVeq]
     exact Subgroup.map_mono this
@@ -224,29 +185,29 @@ theorem SylowGoodCl.map {T : Subgroup Y} (e : Y ≃* Y') (h : SylowGoodCl T) :
       · intro hy'
         obtain ⟨y, rfl⟩ := e.surjective y'
         exact ⟨y, (hEmem y).mpr hy', rfl⟩
-    have hET : E ≤ T := fun x hx => (mem_map_equiv_iff e T x).mp (hE'T ((hEmem x).mp hx))
+    have hET : E ≤ T := fun x hx => (mem_map_iff_symm e T x).mp (hE'T ((hEmem x).mp hx))
     have hE1 : E ≠ ⊥ := by
       intro hb
       apply hE'1
       rw [← hEeq, hb, Subgroup.map_bot]
     have hNE : Subgroup.normalizer (T : Set Y) ≤ Subgroup.normalizer (E : Set Y) := by
       intro n hn
-      have h1 := hN ((mem_normalizer_map_equiv_iff e T n).mpr hn)
+      have h1 := hN ((mem_normalizer_map_mulEquiv e T n).mpr hn)
       rw [← hEeq] at h1
-      exact (mem_normalizer_map_equiv_iff e E n).mp h1
+      exact (mem_normalizer_map_mulEquiv e E n).mp h1
     rw [hc, ← hEeq]
     exact Subgroup.map_mono (h.cenle E hET hE1 hNE)
   · intro hcard g' hg' hcomm
     obtain ⟨g, rfl⟩ := e.surjective g'
-    have hg : g ∈ Subgroup.normalizer (T : Set Y) := (mem_normalizer_map_equiv_iff e T g).mp hg'
+    have hg : g ∈ Subgroup.normalizer (T : Set Y) := (mem_normalizer_map_mulEquiv e T g).mp hg'
     have hcard' : Nat.card (centerOf T) = 4 := by
       rw [hc] at hcard
       rw [← hcard]
       exact (Nat.card_congr ((centerOf T).equivMapOfInjective e.toMonoidHom e.injective).toEquiv)
     have := h.cent hcard' g hg (fun z hz => by
-      have := hcomm (e z) (by rw [hc]; exact (mem_map_equiv_iff e (centerOf T) z).mpr hz)
+      have := hcomm (e z) (by rw [hc]; exact (mem_map_iff_symm e (centerOf T) z).mpr hz)
       exact e.injective (by simpa using this))
-    exact (mem_map_equiv_iff e T g).mpr this
+    exact (mem_map_iff_symm e T g).mpr this
 
 theorem SylowGoodCl.of_map {T : Subgroup Y} (e : Y ≃* Y') (h : SylowGoodCl (T.map e.toMonoidHom)) :
     SylowGoodCl T := by
@@ -308,7 +269,7 @@ theorem sylowGoodCl_psl3 {f : ℕ} (hf : 2 ≤ f) (h : IsPSL 3 2 f X) :
   have h0 : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := by
     rw [← hS]
     exact K1.isSylowTwoOf_top_iff.mpr ⟨S.isPGroup, S.not_dvd_index⟩
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top h0 hT'
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq h0 hT'
   rw [← hg]
   exact (sylowGoodCl_projUnitriangular hq).map (MulAut.conj g)
 

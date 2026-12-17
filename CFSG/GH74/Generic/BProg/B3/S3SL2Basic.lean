@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.TwoThin.G.OrdersB2
 public import CFSG.GH74.GLS.C3.Layer1.BkIv81Aux
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -57,7 +58,7 @@ theorem eq_of_centralizes {H Lb : Subgroup Y} {s : Y} (hQ : CFSG.IsQuasisimple �
     exact hcen h hh
   rw [hC] at hLb
   obtain ⟨hLH, K, -, hsub, -, -⟩ := hLb
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQ hsub with htop | hcent
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQ hsub with htop | hcent
   · exact le_antisymm hLH (Subgroup.subgroupOf_eq_top.1 htop)
   · exfalso
     obtain ⟨a, ha, b, hb, hab⟩ := hnc
@@ -69,13 +70,7 @@ theorem sl2_card_data {Lb : Type} [Group Lb] (h : HasSL2Model Lb (fun q => Odd q
   obtain ⟨F, _, _, ⟨hodd, h5⟩, ⟨e⟩⟩ := h
   refine ⟨Nat.card F, hodd, h5, ?_⟩
   rw [Nat.card_congr e.toEquiv]
-  exact TwoThin.card_statedSL_two F
-
-theorem sl2_card_ge {q : ℕ} (h5 : 5 ≤ q) : 120 ≤ q * (q ^ 2 - 1) := by
-  have h1 : 25 ≤ q ^ 2 := by nlinarith
-  have h2 : 24 ≤ q ^ 2 - 1 := by omega
-  calc 120 = 5 * 24 := by norm_num
-    _ ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul h5 h2
+  exact Open.StatedAPI.card_statedSL_two F
 
 theorem perfect_subgroupOf {H Lb : Subgroup Y} {s : Y}
     (hLb : IsPCompIn 2 (centralizer ({s} : Set Y) ⊓ H) Lb) :

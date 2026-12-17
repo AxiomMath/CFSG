@@ -8,7 +8,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.ClassicalInvolution.Generic.StepDefs
 public import CFSG.ClassicalInvolution.Q3.Step
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogSchreierCases
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesC
@@ -23,7 +22,6 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
 public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -33,17 +31,12 @@ public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10025
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8171
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -99,7 +92,7 @@ theorem false_of_four_group (hT2 : Theorem2ClassB) {G : Type} [Group G] [Finite 
     have h1 := h.symm
     rwa [mul_eq_right] at h1)
   have hV := Lemma47.fourGroup_closure_pair hw2 hk2 hne hwk
-  have hCV := Lemma47.centralizer_closure_pair w k
+  have hCV := centralizer_closure_pair_eq_inf w k
   have hkV : k ∈ (closure {w, k} : Subgroup G) :=
     subset_closure (Set.mem_insert_of_mem _ rfl)
   have hwkV : w * k ∈ (closure {w, k} : Subgroup G) :=

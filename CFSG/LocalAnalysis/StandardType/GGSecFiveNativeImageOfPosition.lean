@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveReflMaxBasic
 import CFSG.LocalAnalysis.StandardType.GGSecFiveJoinPrimed
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.MeasureTheory.MeasurableSpace.Constructions
 
 public section
 
@@ -87,14 +89,6 @@ private theorem eta_x_fixed_of_map_eq {n : ℕ} {Bs : Subgroup G} {x : G}
     simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
   rw [h1, hxfix a ha]
 
-private theorem eta_apply_ne_one_of_ne_one {n : ℕ} {G : Type} [Group G] {Bs : Subgroup G}
-    {x : G} (hx : x ∈ Bs) {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))}
-    (hx1 : x ≠ 1) : eta ⟨x, hx⟩ ≠ 1 := by
-  intro h
-  apply hx1
-  have h' : (⟨x, hx⟩ : ↥Bs) = 1 := eta.injective (by simpa using h)
-  simpa using congrArg Subtype.val h'
-
 private theorem permAut_mem_aPermutationFull_of_perm {n p : ℕ} (σ : Equiv.Perm (Fin n)) :
     SpCoord.permAut (p := p) σ ∈ aPermutationFull n p := by
   refine Equiv.Perm.swap_induction_on (motive := fun σ : Equiv.Perm (Fin n) =>
@@ -115,26 +109,6 @@ private theorem permAut_mem_aPermutationFull_of_perm {n p : ℕ} (σ : Equiv.Per
       rfl
     rw [hmul]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨a, b, hab, rfl⟩) hτ
-
-private theorem mem_zpowers_of_supported_of_axis {p n : ℕ} (hp : p.Prime)
-    {u w : Fin n → Multiplicative (ZMod p)} (i0 : Fin n)
-    (hu : ∀ i, i ≠ i0 → u i = 1) (hw : ∀ i, i ≠ i0 → w i = 1)
-    (hui : u i0 ≠ 1) : w ∈ Subgroup.zpowers u := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hA : (u i0).toAdd ≠ 0 := fun h => hui (toAdd_eq_zero.mp h)
-  obtain ⟨c, hc⟩ : ∃ c : ℕ, (u i0) ^ c = w i0 := by
-    refine ⟨(((w i0).toAdd / (u i0).toAdd).val), ?_⟩
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
-    exact div_mul_cancel₀ (w i0).toAdd hA
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨(c : ℤ), ?_⟩
-  rw [zpow_natCast]
-  funext i
-  rw [Pi.pow_apply]
-  by_cases hi : i = i0
-  · subst hi; exact hc
-  · rw [hu i hi, hw i hi, one_pow]
 
 private theorem mem_zpowers_of_const {p n : ℕ} (hp : p.Prime)
     {u w : Fin n → Multiplicative (ZMod p)} (i0 : Fin n)
@@ -178,7 +152,7 @@ private theorem GGSecFiveRouteCfg.nativeImage_of_axis (hR : GGSecFiveRouteCfg p 
   have hxi0 : ∀ k, k ≠ i0 → eta ⟨x, hx⟩ k = 1 :=
     hfixW _ (eta_x_fixed_of_map_eq hLW hx
       (ggRM_AL_fixes_x (ggSecFiveRouteCfg'_of_routeCfg hR) hx))
-  have heta_ne_one : eta ⟨x, hx⟩ ≠ 1 := eta_apply_ne_one_of_ne_one hx hx1
+  have heta_ne_one : eta ⟨x, hx⟩ ≠ 1 := CFSG.eta_ne_one_of_ne_one hx hx1
   have hui : eta ⟨x, hx⟩ i0 ≠ 1 := by
     intro h
     exact heta_ne_one (funext fun k => by
@@ -192,7 +166,7 @@ private theorem GGSecFiveRouteCfg.nativeImage_of_axis (hR : GGSecFiveRouteCfg p 
       hrel (eta b) k hk]
     ring
   have hmem : eta (φ b * (a b ^ γ.val)⁻¹) ∈ Subgroup.zpowers (eta ⟨x, hx⟩) :=
-    mem_zpowers_of_supported_of_axis hp i0 hxi0 hsupp hui
+    mem_zpowers_of_supported hp i0 hxi0 hsupp hui
   rw [Subgroup.mem_zpowers_iff] at hmem ⊢
   obtain ⟨t, ht⟩ := hmem
   exact ⟨t, eta.injective (by rw [map_zpow]; exact ht)⟩
@@ -349,7 +323,7 @@ theorem GGSecFiveRouteCfg.nativeImage_of_aPermutationFull
     eta_x_fixed_of_map_eq hLA hx hxfix
   have hxconst : ∀ i j, eta ⟨x, hx⟩ i = eta ⟨x, hx⟩ j :=
     (forall_aPermutationFull_fix_iff (n := n) (p := p) (eta ⟨x, hx⟩)).mp hfixP
-  have heta_ne_one : eta ⟨x, hx⟩ ≠ 1 := eta_apply_ne_one_of_ne_one hx hx1
+  have heta_ne_one : eta ⟨x, hx⟩ ≠ 1 := CFSG.eta_ne_one_of_ne_one hx hx1
   let i0 : Fin n := ⟨0, by omega⟩
   have hui : eta ⟨x, hx⟩ i0 ≠ 1 := by
     intro h

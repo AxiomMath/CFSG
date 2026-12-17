@@ -14,22 +14,6 @@ namespace QA12
 
 variable {K : Type} [Field K]
 
-omit [Field K] in
-theorem exists_finset_card_four {K : Type} [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ s : Finset K, s.card = 4 := by
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card] at hK
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4) (by
-    simpa using hK)
-  exact ⟨s, hs⟩
-
-theorem exists_unit_ne_one [Finite K] (hK : 4 ≤ Nat.card K) : ∃ u : Kˣ, u ≠ 1 := by
-  have h : 1 < Nat.card Kˣ := by
-    rw [Nat.card_units]
-    omega
-  have : Nontrivial Kˣ := Finite.one_lt_card_iff_nontrivial.mp h
-  exact exists_ne 1
-
 @[expose] def dSL (u : Kˣ) : SpecialLinearGroup (Fin 2) K :=
   ⟨Matrix.diagonal ![(u : K), ((u⁻¹ : Kˣ) : K)], by
     simp [Matrix.det_diagonal, Fin.prod_univ_two]⟩

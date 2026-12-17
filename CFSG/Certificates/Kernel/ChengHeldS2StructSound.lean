@@ -50,15 +50,6 @@ theorem s2_arr_ext {A B : Array Bool} (hA : A.size = n) (hB : B.size = n)
   Array.ext (by rw [hA, hB]) fun i hi hi' => by
     rw [← getElem!_pos A i hi, ← getElem!_pos B i hi', h]
 
-theorem s2_arr_eq {H : Type} [Group H] (R : Rep M H) {A B : Array Bool} (hA : A.size = M.N)
-    (hB : B.size = M.N) (h : R.set A = R.set B) : A = B := by
-  refine Array.ext (by rw [hA, hB]) fun i hi hi' => ?_
-  obtain ⟨x, rfl⟩ := R.pt_surj i (hA ▸ hi)
-  have := Set.ext_iff.mp h x
-  rw [R.mem_set, R.mem_set] at this
-  rw [← getElem!_pos A _ hi, ← getElem!_pos B _ hi']
-  exact Bool.eq_iff_iff.mpr this
-
 theorem s2_set_full {H : Type} [Group H] (R : Rep M H) :
     R.set (Array.replicate M.N true) = Set.univ := by
   ext h
@@ -207,7 +198,7 @@ theorem s2_commSub {H : Type} [Group H] (R : Rep M H) (hT : TreeSpec M) (hN : M.
   have eSD : SD = Subgroup.closure {h : H | R.pt h ∈ genCmW m inv g} := SetLike.coe_injective hsG
   have hfull : (Array.replicate M.N true).size = M.N := Array.size_replicate
   rw [beq_iff_eq]
-  refine s2_arr_eq R (R.commSub_size hfull hfull) (by rw [sD, hN]) ?_
+  refine arr_eq_of_set R (R.commSub_size hfull hfull) (by rw [sD, hN]) ?_
   rw [R.set_commSub hfull hfull, s2_set_full, hsD, SetLike.coe_set_eq]
   refine le_antisymm ((Subgroup.closure_le _).2 ?_) ?_
   · rintro c ⟨a, -, b, -, rfl⟩

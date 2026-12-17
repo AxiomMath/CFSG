@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13Reduce
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Rank
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,7 +114,7 @@ theorem lemma32ConditionTwoRankTwoInputFor_of_kernel {𝒜 : Thm13Ambient}
         (mem_normalizer_iff.mp (hPS (inv_mem hs)) p⁻¹).mp (inv_mem hp)
       rw [inv_inv] at h3
       exact mul_mem h3 hp
-    have h4 := eq_one_of_mem_of_isPGroup hP2 (coprime_card_oddCoreIn _) h2 h1
+    have h4 := eq_one_of_mem_two_and_coprime hP2 (coprime_card_oddCoreIn _) h2 h1
     have h5 : p * s = p * s * (s⁻¹ * p⁻¹ * s * p) := by rw [h4, mul_one]
     rw [h5]
     group
@@ -182,7 +183,7 @@ theorem lemma32ConditionTwoRankTwoInputFor_of_kernel {𝒜 : Thm13Ambient}
           Open.fusionZStar ↥(twoLayerIn (K₀ ⊓ centralizer ({b} : Set G)))) := by
       rw [card_fusionZStar_of_mem_pumpSet hK₀ hbQ₀ hb2 hMK, Nat.card_congr e.toEquiv]
     exact le_coreActionKernel_of_odd_commutator hM.1 hYL
-      (UnbalancedCorr.commutator_eq_of_isPComponent hY2.1 hY2.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY2.1 hY2.2)
       (isQuasisimple_quotient_of_isPComponent hY2.1 hY2.2) hMK.2 ht
       (inf_le_left.trans hYC) (hXN M hM) (hodd _ inf_le_left)
   have hXcard : Nat.card ↥((P ⊔ S) ⊓ normalizer (A₁ : Set G)) ≤ 2 :=

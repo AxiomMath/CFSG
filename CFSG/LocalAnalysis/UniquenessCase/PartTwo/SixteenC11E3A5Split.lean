@@ -12,6 +12,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyEndAl
 public import CFSG.Quasithin.Background.F918V2F
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule_2
+import CFSG.Shared.Quasithin.Background.B4Models_2
 
 public section
 
@@ -25,52 +29,13 @@ section Helpers
 
 variable {W : Type} [CommGroup W]
 
-private lemma s1611e3_smul_eq_map (x : MulAut W) (I : Subgroup W) :
-    x • I = I.map x.toMonoidHom := by
-  have hf : MulDistribMulAction.toMonoidEnd _ _ x = x.toMonoidHom := by
-    ext y
-    rfl
-  rw [Subgroup.pointwise_smul_def, hf]
-
-private lemma s1611e3_map_one (I : Subgroup W) :
-    I.map (1 : MulAut W).toMonoidHom = I := by
-  have h : (1 : MulAut W).toMonoidHom = MonoidHom.id W := MonoidHom.ext fun _ => rfl
-  rw [h, Subgroup.map_id]
-
-private lemma s1611e3_map_mul_map (a b : MulAut W) (I : Subgroup W) :
-    (I.map a.toMonoidHom).map b.toMonoidHom = I.map (b * a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem s1611e3_isIrr_of_isIrrOn {A : Subgroup (MulAut W)} {J : Subgroup W}
-    (h : IsIrrOn A J ⊥) : XMod.IsIrr ↥A J := by
-  unfold IsIrrOn StableUnder at h
-  unfold XMod.IsIrr XMod.IsIrrSec XMod.IsInv
-  obtain ⟨hlt, hstab, -, hmin⟩ := h
-  exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-    fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
-
 private theorem s1611e3_natural_isIrr [Finite W] {L : Subgroup (MulAut W)} {J : Subgroup W}
     (hJ : AlternatingNatural L J ⊥ 5) : XMod.IsIrr ↥L J := by
   have hmem := s16c167_mem_irrSet_alt (n := 5) (by norm_num) hJ
   have hfix := s16c167_cfg2_fix_alt (n := 5) (by norm_num) hJ
   have h2 := hmem.2
   rw [hfix] at h2
-  exact s1611e3_isIrr_of_isIrrOn h2
-
-private theorem s1611e3_card_alt_natural {L : Subgroup (MulAut W)} {J : Subgroup W}
-    (hJ : AlternatingNatural L J ⊥ 5) : Nat.card ↥J = 16 := by
-  obtain ⟨π, hπ⟩ := hJ
-  obtain ⟨f, hfs, hfk, -⟩ := CFSG.Quasithin.FFC.RealizesVia.secMap
-    (D := FFModel.altDn 5) CFSG.Quasithin.FFC.altDn_ker_five hπ
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    exact Subtype.ext (Subgroup.mem_bot.1 ((hfk u).1 hu))
-  have hcard : Nat.card ↥J = Nat.card ↥(FFModel.altDn 5).sec :=
-    Nat.card_congr (Equiv.ofBijective f ⟨hinj, hfs⟩)
-  rw [hcard]
-  exact CFSG.Quasithin.FFC.card_coreMod_five
+  exact s16c13bc_isIrr_of_isIrrOn h2
 
 private theorem s1611e3_natural_map {L : Subgroup (MulAut W)} {J : Subgroup W}
     (hJ : AlternatingNatural L J ⊥ 5) {z : MulAut W} (hzL : ∀ l ∈ L, z * l = l * z) :
@@ -84,7 +49,7 @@ private theorem s1611e3_natural_map {L : Subgroup (MulAut W)} {J : Subgroup W}
     z.injective (MulEquiv.refl ↥L) he hπ
   simpa [Subgroup.map_bot] using h
 
-private theorem s1611e3_sumOfNat_two {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
+public theorem s1611e3_sumOfNat_two {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
     {L : Subgroup (MulAut W)} {U : Subgroup W} (h : SumOfNat N L U ⊥ 2) :
     ∃ J₀ J₁ : Subgroup W, N L J₀ ⊥ ∧ N L J₁ ⊥ ∧ J₀ ⊓ J₁ = ⊥ ∧ J₀ ⊔ J₁ = U := by
   obtain ⟨I, -, hind, hsup, hnat⟩ := h
@@ -106,17 +71,12 @@ private theorem s1611e3_sumOfNat_two {N : Subgroup (MulAut W) → Subgroup W →
     rw [hall, bot_sup_eq] at hsup
     exact hsup
 
-private theorem s1611e3_card_sup_of_disjoint {X Y : Subgroup W} (h : X ⊓ Y = ⊥) :
-    Nat.card ↥(X ⊔ Y) = Nat.card ↥X * Nat.card ↥Y :=
-  CFSG.Goldschmidt.G74.card_sup_of_inf_eq_bot
-    (IsMulCommutative.of_comm fun a b => mul_comm a b) le_top le_top h
-
 private theorem s1611e3_card_sum {L : Subgroup (MulAut W)} {U : Subgroup W}
     (hsum : SumOfNat (fun H V Z => AlternatingNatural H V Z 5) L U ⊥ 2) :
     Nat.card ↥U = 256 := by
   obtain ⟨J₀, J₁, h₀, h₁, hi, hj⟩ := s1611e3_sumOfNat_two hsum
-  rw [← hj, s1611e3_card_sup_of_disjoint hi,
-    s1611e3_card_alt_natural h₀, s1611e3_card_alt_natural h₁]
+  rw [← hj, cbs_card_sup_of_inf_eq_bot hi,
+    s16h_nat_card h₀, s16h_nat_card h₁]
 
 private theorem s1611e3_exists_natural_compl [Finite W] {L : Subgroup (MulAut W)}
     {U J : Subgroup W} {I₀ I₁ : Subgroup W} (h₀ : AlternatingNatural L I₀ ⊥ 5)
@@ -169,52 +129,6 @@ private theorem s1611e3_exists_natural_compl [Finite W] {L : Subgroup (MulAut W)
 end Helpers
 
 section Transport
-
-private theorem s1611e3_realizesVia_of_iso {W : Type} [CommGroup W] {D : FFModel}
-    {H : Subgroup (MulAut W)} {U U' : Subgroup W} {π : D.Gam →* ↥H}
-    (hU : StableUnder H U) (hU' : StableUnder H U')
-    (j : ↥U ≃* ↥U') (hj : Z391.V2fEqv ↥H j)
-    (h : D.RealizesVia H U ⊥ π) : D.RealizesVia H U' ⊥ π := by
-  obtain ⟨hπs, -, hks, -, hZinv, hsec, hker, β, hβs, hβk, hβe⟩ := h
-  refine ⟨hπs, bot_le, hks, fun h u hu => hU' h h.2 u hu, fun h z hz => ?_,
-    hsec, hker, β.comp j.symm.toMonoidHom, ?_, ?_, ?_⟩
-  · rw [Subgroup.mem_bot] at hz ⊢
-    rw [hz, map_one]
-  · intro y
-    obtain ⟨u, hu⟩ := hβs y
-    exact ⟨j u, by simpa using hu⟩
-  · intro u
-    show β (j.symm u) = 1 ↔ _
-    rw [hβk (j.symm u), Subgroup.mem_bot, Subgroup.mem_bot]
-    constructor
-    · intro h
-      have h1 : j.symm u = 1 := Subtype.ext h
-      have h2 : u = 1 := by rw [← j.apply_symm_apply u, h1, map_one]
-      exact congrArg Subtype.val h2
-    · intro h
-      have h1 : u = 1 := Subtype.ext h
-      have h2 : j.symm u = 1 := by rw [h1, map_one]
-      exact congrArg Subtype.val h2
-  · intro γ u m hu hm hβu
-    simp only [MonoidHom.comp_apply]
-    change β (j.symm ⟨((π γ : ↥H) : MulAut W) (u : W), hu⟩) = _
-    have hjinv : j.symm ⟨((π γ : ↥H) : MulAut W) (u : W), hu⟩ =
-        ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-          hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ := by
-      apply Subtype.ext
-      have h1 := hj (π γ) (j.symm u)
-        ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-          hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ rfl
-      have h2 : ((π γ : ↥H) : MulAut W) (u : W) =
-          (j ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-            hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ : W) := by
-        simpa only [Subgroup.smul_def, MulAut.smul_def, MulEquiv.apply_symm_apply] using h1
-      have h3 : (⟨((π γ : ↥H) : MulAut W) (u : W), hu⟩ : ↥U') =
-          j ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-            hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ := Subtype.ext h2
-      rw [h3, MulEquiv.symm_apply_apply]
-    rw [hjinv]
-    exact hβe γ (j.symm u) m _ hm hβu
 
 private theorem s1611e3_realizes_of_iso {W : Type} [CommGroup W] {D : FFModel}
     {H : Subgroup (MulAut W)} {U U' : Subgroup W}
@@ -362,7 +276,7 @@ private theorem s1611e3_no_fixed_natural {L Z : Subgroup (MulAut W)} {U K K' : S
       _ = z⁻¹ := one_mul _
   have hKinvm : K.map z⁻¹.toMonoidHom = K := by
     have h1 := congrArg (fun I : Subgroup W => I.map z⁻¹.toMonoidHom) hKz
-    rw [s1611e3_map_mul_map z z⁻¹, inv_mul_cancel, s1611e3_map_one] at h1
+    rw [s1611e3_map_mul_map z z⁻¹, inv_mul_cancel, Quasithin.n5_map_one] at h1
     exact h1.symm
   have hzK'neK : K'.map z.toMonoidHom ≠ K := by
     intro h
@@ -398,19 +312,19 @@ private theorem s1611e3_no_fixed_natural {L Z : Subgroup (MulAut W)} {U K K' : S
       intro h
       have h2 : ((K'.map z.toMonoidHom).map z.toMonoidHom).map z⁻¹.toMonoidHom =
           K.map z⁻¹.toMonoidHom := by rw [h]
-      rw [s1611e3_map_mul_map z z⁻¹, inv_mul_cancel, s1611e3_map_one, hKinvm] at h2
+      rw [s1611e3_map_mul_map z z⁻¹, inv_mul_cancel, Quasithin.n5_map_one, hKinvm] at h2
       exact hzK'neK h2
     have hz2K'neK' : (K'.map z.toMonoidHom).map z.toMonoidHom ≠ K' := by
       intro h
       have h1 : ((K'.map z.toMonoidHom).map z.toMonoidHom).map z⁻¹.toMonoidHom =
           K'.map z⁻¹.toMonoidHom := by rw [h]
-      rw [s1611e3_map_mul_map z z⁻¹, inv_mul_cancel, s1611e3_map_one] at h1
+      rw [s1611e3_map_mul_map z z⁻¹, inv_mul_cancel, Quasithin.n5_map_one] at h1
       have h2 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h1
       rw [s1611e3_map_mul_map z z, s1611e3_map_mul_map z⁻¹ z,
-        mul_inv_cancel, s1611e3_map_one] at h2
+        mul_inv_cancel, Quasithin.n5_map_one] at h2
       rw [hzz_inv] at h2
       have h3 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h2
-      rw [s1611e3_map_mul_map z⁻¹ z, mul_inv_cancel, s1611e3_map_one] at h3
+      rw [s1611e3_map_mul_map z⁻¹ z, mul_inv_cancel, Quasithin.n5_map_one] at h3
       exact hK'z h3.symm
     have heq := Z391.v2f_eq_of_le_sup (A := ↥L) (P := K) (P' := K') hKirr hK'irr hKE
       hK'z_irr hK'z2_irr hK'z_le hK'z2_le hzK'neK hK'z hz2K'neK hz2K'neK'
@@ -420,10 +334,10 @@ private theorem s1611e3_no_fixed_natural {L Z : Subgroup (MulAut W)} {U K K' : S
       exact hh
     have h2 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) heq'
     rw [s1611e3_map_mul_map z z, s1611e3_map_mul_map z⁻¹ z,
-      mul_inv_cancel, s1611e3_map_one] at h2
+      mul_inv_cancel, Quasithin.n5_map_one] at h2
     rw [hzz_inv] at h2
     have h3 := congrArg (fun I : Subgroup W => I.map z.toMonoidHom) h2
-    rw [s1611e3_map_mul_map z⁻¹ z, mul_inv_cancel, s1611e3_map_one] at h3
+    rw [s1611e3_map_mul_map z⁻¹ z, mul_inv_cancel, Quasithin.n5_map_one] at h3
     exact hK'z h3.symm
 
 private theorem s1611e3_z_fixed_free {L Z : Subgroup (MulAut W)} {U : Subgroup W} {z : MulAut W}
@@ -435,8 +349,8 @@ private theorem s1611e3_z_fixed_free {L Z : Subgroup (MulAut W)} {U : Subgroup W
     ∀ u ∈ U, z u = u → u = 1 := by
   classical
   obtain ⟨I₀, I₁, h₀, h₁, hi, hj⟩ := s1611e3_sumOfNat_two hsum
-  have hfix0 : StableUnder L I₀ := s16c167_stable_of_realizes (D := FFModel.altDn 5) h₀
-  have hfix1 : StableUnder L I₁ := s16c167_stable_of_realizes (D := FFModel.altDn 5) h₁
+  have hfix0 : StableUnder L I₀ := s16t3_stable_of_realizes (D := FFModel.altDn 5) h₀
+  have hfix1 : StableUnder L I₁ := s16t3_stable_of_realizes (D := FFModel.altDn 5) h₁
   have hUinv : StableUnder L U := by
     intro l hl u hu
     rw [← hj] at hu ⊢
@@ -450,15 +364,15 @@ private theorem s1611e3_z_fixed_free {L Z : Subgroup (MulAut W)} {U : Subgroup W
   have hVp_inv : XMod.IsInv ↥L Vp := by
     intro l x hx
     refine Subgroup.mem_inf.2 ⟨hUinv l l.2 x hx.1, ?_⟩
-    rw [mem_fixV_zpowers]
-    have hxfix : z x = x := (mem_fixV_zpowers z x).1 hx.2
+    rw [ASVolI.ChH.mem_fixV_zpowers]
+    have hxfix : z x = x := (ASVolI.ChH.mem_fixV_zpowers z x).1 hx.2
     have hcomm := hZL z hz (l : MulAut W) l.2
     change z ((l : MulAut W) x) = (l : MulAut W) x
     rw [show z ((l : MulAut W) x) = (l : MulAut W) (z x) from
       congrArg (fun e : MulAut W => e x) hcomm, hxfix]
   have hVp_ne : Vp ≠ ⊥ := by
     intro hbot
-    have hmem : u₀ ∈ Vp := Subgroup.mem_inf.2 ⟨hu₀U, (mem_fixV_zpowers z u₀).2 hu₀fix⟩
+    have hmem : u₀ ∈ Vp := Subgroup.mem_inf.2 ⟨hu₀U, (ASVolI.ChH.mem_fixV_zpowers z u₀).2 hu₀fix⟩
     rw [hbot] at hmem
     exact hu₀ne (Subgroup.mem_bot.1 hmem)
   have hex : ∃ n, ∃ K : Subgroup W, K ≤ Vp ∧ K ≠ ⊥ ∧ XMod.IsInv ↥L K ∧ Nat.card K = n :=
@@ -479,7 +393,7 @@ private theorem s1611e3_z_fixed_free {L Z : Subgroup (MulAut W)} {U : Subgroup W
     s1611e3_alt_of_irr_le_sum h₀ h₁ hi hj (hKVp.trans hVp_le) hKirr
   obtain ⟨K', hK'nat, hK'inf, hK'sup⟩ :=
     s1611e3_exists_natural_compl h₀ h₁ hi hj hKnat (hKVp.trans hVp_le)
-  have hKfix : ∀ x ∈ K, z x = x := fun x hx => (mem_fixV_zpowers z x).1 (hKVp hx).2
+  have hKfix : ∀ x ∈ K, z x = x := fun x hx => (ASVolI.ChH.mem_fixV_zpowers z x).1 (hKVp hx).2
   have hKz : K.map z.toMonoidHom = K := by
     ext x
     constructor
@@ -537,9 +451,9 @@ theorem s1611e3_a5_split {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
     obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hJirr.2.1.ne'
     exact ha (Subtype.ext (hff (a : W) (hJU a.2) (hfixJ (a : W) a.2)))
   refine ⟨hJz, hJnz, ?_, ?_⟩
-  · have hcard := s1611e3_card_sup_of_disjoint hJnz
-    have h16 := s1611e3_card_alt_natural hJ
-    have h16z := s1611e3_card_alt_natural hJz
+  · have hcard := cbs_card_sup_of_inf_eq_bot hJnz
+    have h16 := s16h_nat_card hJ
+    have h16z := s16h_nat_card hJz
     have hUc := s1611e3_card_sum hsum
     have hle : J ⊔ J.map z.toMonoidHom ≤ U := sup_le hJU (by
       rintro x ⟨j, hj, rfl⟩

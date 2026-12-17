@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.E1Sections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.E1Sections
 
 public section
 
@@ -12,106 +14,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin
 open scoped Pointwise
-
-private theorem cfCover {X Y : Type} [Group X] [Group Y] (f : X →* Y) {L : Type} [Group L]
-    (N M : Subgroup Y) (hNM : N ≤ M) (hN : (N.subgroupOf M).Normal)
-    (hNs : N.IsSubnormal) (hMs : M.IsSubnormal)
-    (hs : IsSimpleGroup (M ⧸ N.subgroupOf M)) (e : (M ⧸ N.subgroupOf M) ≃* L)
-    (hcov : ∀ m ∈ M, ∃ x : X, ∃ n ∈ N, f x * n = m) : E1.IsCompositionFactor X L := by
-  have := hN
-  have := hs
-  let g : ↥(M.comap f) →* ↥M :=
-    (f.comp (M.comap f).subtype).codRestrict M (fun x => Subgroup.mem_comap.mp x.2)
-  let Φ : ↥(M.comap f) →* ↥M ⧸ N.subgroupOf M := (QuotientGroup.mk' (N.subgroupOf M)).comp g
-  have hΦ : ∀ x : ↥(M.comap f), Φ x = ((g x : ↥M) : ↥M ⧸ N.subgroupOf M) := fun x => rfl
-  have hker : Φ.ker = (N.comap f).subgroupOf (M.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, hΦ, QuotientGroup.eq_one_iff]
-    exact Iff.rfl
-  have hsurj : Function.Surjective Φ := by
-    intro q
-    obtain ⟨m, hm⟩ := QuotientGroup.mk'_surjective (N.subgroupOf M) q
-    subst hm
-    obtain ⟨x, n, hn, hxn⟩ := hcov m.1 m.2
-    have hfx : x ∈ M.comap f := by
-      rw [Subgroup.mem_comap]
-      have hfx' : f x = m.1 * n⁻¹ := by rw [← hxn]; group
-      rw [hfx']
-      exact M.mul_mem m.2 (M.inv_mem (hNM hn))
-    refine ⟨⟨x, hfx⟩, ?_⟩
-    have key : ((g ⟨x, hfx⟩)⁻¹ * m : ↥M).1 = n := by
-      show (f x)⁻¹ * m.1 = n
-      rw [← hxn]
-      group
-    rw [hΦ, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf, key]
-    exact hn
-  have hKn : ((N.comap f).subgroupOf (M.comap f)).Normal := by
-    rw [← hker]
-    infer_instance
-  let Ψ : (↥(M.comap f) ⧸ (N.comap f).subgroupOf (M.comap f)) ≃* (↥M ⧸ N.subgroupOf M) :=
-    (QuotientGroup.quotientMulEquivOfEq hker).symm.trans
-      (QuotientGroup.quotientKerEquivOfSurjective Φ hsurj)
-  unfold E1.IsCompositionFactor
-  exact ⟨N.comap f, M.comap f, hKn, Subgroup.comap_mono hNM, hNs.comap f, hMs.comap f,
-    Ψ.isSimpleGroup, ⟨Ψ.trans e⟩⟩
-
-private theorem normalMapSubgroupOf {X Y : Type} [Group X] [Group Y] (f : X →* Y)
-    (M N : Subgroup X) (hNM : N ≤ M) (hN : (N.subgroupOf M).Normal) :
-    ((N.map f).subgroupOf (M.map f)).Normal := by
-  constructor
-  intro n hn g
-  obtain ⟨m, hm, hmg⟩ := Subgroup.mem_map.mp g.2
-  obtain ⟨k, hk, hkn⟩ := Subgroup.mem_map.mp (Subgroup.mem_subgroupOf.mp hn)
-  have hkm : m * k * m⁻¹ ∈ N := by
-    have h1 := hN.conj_mem ⟨k, hNM hk⟩ (Subgroup.mem_subgroupOf.mpr hk) ⟨m, hm⟩
-    exact Subgroup.mem_subgroupOf.mp h1
-  have e : ((g * n * g⁻¹ : ↥(M.map f)) : Y) = f (m * k * m⁻¹) := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, hmg, hkn]
-  rw [Subgroup.mem_subgroupOf, e]
-  exact Subgroup.mem_map_of_mem f hkm
-
-private theorem cfPush {X Y : Type} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Surjective f) {L : Type} [Group L] (N M : Subgroup X) (hNM : N ≤ M)
-    (hN : (N.subgroupOf M).Normal) (hNs : N.IsSubnormal) (hMs : M.IsSubnormal)
-    (hs : IsSimpleGroup (M ⧸ N.subgroupOf M)) (e : (M ⧸ N.subgroupOf M) ≃* L)
-    (hker : ∀ m ∈ M, f m ∈ N.map f → m ∈ N) : E1.IsCompositionFactor Y L := by
-  have := hN
-  have := hs
-  have hnorm : ((N.map f).subgroupOf (M.map f)).Normal :=
-    normalMapSubgroupOf f M N hNM hN
-  have := hnorm
-  let g : ↥M →* ↥(M.map f) :=
-    (f.comp M.subtype).codRestrict (M.map f) (fun m => Subgroup.mem_map_of_mem f m.2)
-  let Θ : ↥M →* ↥(M.map f) ⧸ (N.map f).subgroupOf (M.map f) :=
-    (QuotientGroup.mk' ((N.map f).subgroupOf (M.map f))).comp g
-  have hΘsurj : Function.Surjective Θ := by
-    intro q
-    obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective ((N.map f).subgroupOf (M.map f)) q
-    obtain ⟨m, hm, hfm⟩ := Subgroup.mem_map.mp y.2
-    refine ⟨⟨m, hm⟩, ?_⟩
-    have hgm : g ⟨m, hm⟩ = y := Subtype.ext hfm
-    rw [← hy]
-    show QuotientGroup.mk' _ (g ⟨m, hm⟩) = QuotientGroup.mk' _ y
-    rw [hgm]
-  have hΘker : Θ.ker = N.subgroupOf M := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    show QuotientGroup.mk' _ (g x) = 1 ↔ _
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,
-      Subgroup.mem_subgroupOf]
-    constructor
-    · intro h1
-      exact hker x.1 x.2 h1
-    · intro h1
-      exact Subgroup.mem_map_of_mem f h1
-  let Ψ : (↥M ⧸ N.subgroupOf M) ≃* (↥(M.map f) ⧸ (N.map f).subgroupOf (M.map f)) :=
-    (QuotientGroup.quotientMulEquivOfEq hΘker).symm.trans
-      (QuotientGroup.quotientKerEquivOfSurjective Θ hΘsurj)
-  have hsimp : IsSimpleGroup (↥(M.map f) ⧸ (N.map f).subgroupOf (M.map f)) :=
-    Ψ.symm.isSimpleGroup
-  unfold E1.IsCompositionFactor
-  exact ⟨N.map f, M.map f, hnorm, Subgroup.map_mono hNM, hNs.map hf, hMs.map hf, hsimp,
-    ⟨Ψ.symm.trans e⟩⟩
 
 
 theorem isCompositionFactor_of_normal {X : Type} [Group X] (A : Subgroup X) [A.Normal]

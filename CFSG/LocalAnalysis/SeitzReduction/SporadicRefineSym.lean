@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FourExactOuterHN
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineFi22
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.SeitzReduction.SporadicRefine
 open CFSG Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.Sporadic.Schreier (fixSub)
-
-theorem isSolvable_of_card_eq_two {G : Type*} [Group G] (h : Nat.card G = 2) :
-    Group.IsSolvable G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic G := isCyclic_of_prime_card h
-  let _ := IsCyclic.commGroup (α := G)
-  exact Group.isSolvable_of_comm (fun a b => mul_comm a b)
 
 theorem two_mul_card_quotient_center_of_isComponent_perm {n : ℕ} (hn : 5 ≤ n)
     {B : Subgroup (Equiv.Perm (Fin n))} (hB : IsComponent B) :
@@ -44,13 +39,13 @@ theorem two_mul_card_quotient_center_of_isComponent_perm {n : ℕ} (hn : 5 ≤ n
     · omega
   have hnc := Sporadic.FischerOddCore.exists_noncomm_of_isSimpleGroup hs hnp
   rw [Sporadic.FischerOddCore.card_quotient_center_of_component_of_normal_simple
-    (isSolvable_of_card_eq_two hq) hs hnc hB]
+    (isSolvable_of_card_two hq) hs hnc hB]
   exact hA
 
 theorem two_mul_card_quotient_center_of_isComponent_of_mulEquiv_perm {n : ℕ} (hn : 5 ≤ n)
     {G : Type*} [Group G] (e : G ≃* Equiv.Perm (Fin n)) {B : Subgroup G} (hB : IsComponent B) :
     2 * Nat.card (B ⧸ center B) = n.factorial := by
-  obtain ⟨hB', hc⟩ := Sporadic.FischerOddCore.component_quotient_mulEquiv e hB
+  obtain ⟨hB', hc⟩ := Sporadic.ONOddCore.component_card_of_mulEquiv e hB
   rw [hc]
   exact two_mul_card_quotient_center_of_isComponent_perm hn hB'
 

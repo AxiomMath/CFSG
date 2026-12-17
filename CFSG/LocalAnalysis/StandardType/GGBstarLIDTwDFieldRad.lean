@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddMain
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentAssemble
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -40,17 +42,17 @@ abbrev RadCond (Q : QuadraticForm K V) (Y : Submodule K V) (h : V ≃ₗ[K] V) :
       convert h1 using 1
       abel
   one_mem' := ⟨one_mem H, fun y _ => rfl, fun v _ => by
-      rw [leq_one_apply, sub_self]
+      rw [aut_one_apply, sub_self]
       exact Y.zero_mem, fun v => by
-      rw [leq_one_apply, sub_self]
+      rw [aut_one_apply, sub_self]
       exact (perp Q Y).zero_mem⟩
   inv_mem' := by
     rintro a ⟨haH, ha1, ha2, ha3⟩
     have hinv : ∀ v, a (a⁻¹ v) = v := fun v => by
-      rw [← mul_apply_eq_comp a a⁻¹, mul_inv_cancel, leq_one_apply]
+      rw [← mul_apply_eq_comp a a⁻¹, mul_inv_cancel, aut_one_apply]
     refine ⟨inv_mem haH, fun y hy => ?_, fun v hv => ?_, fun v => ?_⟩
     · have h1 := congrArg (⇑(a⁻¹)) (ha1 y hy)
-      rw [← mul_apply_eq_comp a⁻¹ a, inv_mul_cancel, leq_one_apply] at h1
+      rw [← mul_apply_eq_comp a⁻¹ a, inv_mul_cancel, aut_one_apply] at h1
       exact h1.symm
     · have hu3 := ha3 (a⁻¹ v)
       rw [hinv] at hu3
@@ -98,7 +100,7 @@ theorem conj_mem_radSub {g : V ≃ₗ[K] V} (hgQ : ∀ v, Q (g v) = Q v) (hgY : 
     (hh : h ∈ radSub Q Y hY H) : g * h * g⁻¹ ∈ radSub Q Y hY H := by
   obtain ⟨hH, h1, h2, h3⟩ := hh
   have hgg : ∀ v, g (g⁻¹ v) = v := fun v => by
-    rw [← mul_apply_eq_comp g g⁻¹, mul_inv_cancel, leq_one_apply]
+    rw [← mul_apply_eq_comp g g⁻¹, mul_inv_cancel, aut_one_apply]
   have hgiQ : ∀ v, Q (g⁻¹ v) = Q v := fun v => by rw [← hgQ (g⁻¹ v), hgg]
   have hgP : ∀ v ∈ perp Q Y, g v ∈ perp Q Y := fun v hv => map_mem_perp hgQ hgYi hv
   have hgiP : ∀ v ∈ perp Q Y, g⁻¹ v ∈ perp Q Y := fun v hv =>
@@ -178,7 +180,7 @@ theorem exists_singular_vector {W : Type} [AddCommGroup W] [Module K W] [FiniteD
 theorem exists_singular_perp (hQ : (polarBilin Q).Nondegenerate) (h5 : 5 ≤ finrank K V) {x : V}
     (hx : x ≠ 0) : ∃ w ∈ perp Q (K ∙ x), Q w = 0 ∧ ∀ c : K, w ≠ c • x := by
   classical
-  have hself : ∀ u : V, polar Q u u = 0 := fun u => OrthRestOdd.polar_self_eq_zero Q u
+  have hself : ∀ u : V, polar Q u u = 0 := fun u => rckFlagOm_polar_self Q u
   obtain ⟨x'', hx''⟩ : ∃ x'', polar Q x x'' ≠ 0 := by
     by_contra hcon
     push Not at hcon
@@ -224,7 +226,7 @@ theorem exists_singular_perp (hQ : (polarBilin Q).Nondegenerate) (h5 : 5 ≤ fin
     have : finrank K M = finrank K V - finrank K Z :=
       LinearMap.BilinForm.finrank_orthogonal hQ Z
     omega
-  obtain ⟨w, hw0, hwQ⟩ := exists_singular_vector (Q.comp M.subtype) (nondeg_comp hnd) hMdim
+  obtain ⟨w, hw0, hwQ⟩ := exists_singular_vector (Q.comp M.subtype) (LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' hnd) hMdim
   refine ⟨(w : V), ?_, hwQ, fun c hc => ?_⟩
   · rw [mem_perp]
     intro y hy

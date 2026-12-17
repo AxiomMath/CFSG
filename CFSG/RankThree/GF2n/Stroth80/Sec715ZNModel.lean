@@ -240,7 +240,7 @@ theorem sec715ZNModel_of_setup (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   have hρπ : ∀ (r' : ↥(Rt M (LB M Q B) t)), ∀ x ∈ hc.CN t,
       πG ((r' : G) * x * (r' : G)⁻¹) = ρG r' (πG x) := by
     intro r' x hx
-    have hrx : (r' : G) * x * (r' : G)⁻¹ ∈ hc.CN t := S714.conj_mem_CN hc ht r'.2 hx
+    have hrx : (r' : G) * x * (r' : G)⁻¹ ∈ hc.CN t := Ctx.CN_conj_mem hc ht r'.2 hx
     show j (p (cls ((r' : G) * x * (r' : G)⁻¹))) = ρ' (barR r') (j (p (cls x)))
     rw [hρj, hρ₁, hcls _ hrx, hcls _ hx, S715L.deltaAct_delta hS ht (barR r')
       (S714.mk_mem_bar _ hx)]
@@ -250,7 +250,7 @@ theorem sec715ZNModel_of_setup (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   have hcommN : ∀ (r' : ↥(Rt M (LB M Q B) t)), ∀ x ∈ hc.CN t,
       πG ((r' : G) * x * (r' : G)⁻¹) = πG ⁅(r' : G), x⁆ + πG x := by
     intro r' x hx
-    have hrx : (r' : G) * x * (r' : G)⁻¹ ∈ hc.CN t := S714.conj_mem_CN hc ht r'.2 hx
+    have hrx : (r' : G) * x * (r' : G)⁻¹ ∈ hc.CN t := Ctx.CN_conj_mem hc ht r'.2 hx
     have hcm : ⁅(r' : G), x⁆ ∈ hc.CN t := by
       rw [commutatorElement_def]
       exact Subgroup.mul_mem _ hrx (Subgroup.inv_mem _ hx)
@@ -262,7 +262,7 @@ theorem sec715ZNModel_of_setup (h34 : Stroth34Statement) (hRoot : Stroth310RootS
     · intro h1 x hx
       have hcm : ⁅(r' : G), x⁆ ∈ hc.CN t := by
         rw [commutatorElement_def]
-        exact Subgroup.mul_mem _ (S714.conj_mem_CN hc ht r'.2 hx) (Subgroup.inv_mem _ hx)
+        exact Subgroup.mul_mem _ (Ctx.CN_conj_mem hc ht r'.2 hx) (Subgroup.inv_mem _ hx)
       have h2 := hρπ r' x hx
       rw [h1, hcommN r' x hx] at h2
       have h3 : πG ⁅(r' : G), x⁆ = 0 := by
@@ -276,7 +276,7 @@ theorem sec715ZNModel_of_setup (h34 : Stroth34Statement) (hRoot : Stroth310RootS
       obtain ⟨x, hx, rfl⟩ := hπsurj e
       have hcm : ⁅(r' : G), x⁆ ∈ hc.CN t := by
         rw [commutatorElement_def]
-        exact Subgroup.mul_mem _ (S714.conj_mem_CN hc ht r'.2 hx) (Subgroup.inv_mem _ hx)
+        exact Subgroup.mul_mem _ (Ctx.CN_conj_mem hc ht r'.2 hx) (Subgroup.inv_mem _ hx)
       rw [← hρπ r' x hx, hcommN r' x hx, (hπker _ hcm).mpr (h1 x hx), zero_add]
       rfl
   obtain ⟨γ, M₀, ψ, hreg, hdimE, hcomp, hiso, hker⟩ :=

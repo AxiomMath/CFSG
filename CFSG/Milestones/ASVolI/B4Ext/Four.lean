@@ -80,7 +80,7 @@ theorem burnsideB49x_map_mulVec (e : K ≃+* ZMod 2) (M : Matrix (Fin n) (Fin n)
   funext i
   have hM : (M.map e.symm).map e = M := Matrix.ext fun i j => by simp
   have h := RingHom.map_mulVec (e : K →+* ZMod 2) (M.map e.symm) x i
-  rw [RingEquiv.coe_toRingHom, hM] at h
+  rw [RingHom.coe_coe, hM] at h
   exact h
 
 variable {V : Type} [CommGroup V] {G : Subgroup (MulAut V)} {U : Subgroup V}

@@ -5,6 +5,8 @@ import CFSG.ClassicalGroups.Symplectic.Model
 import CFSG.ClassicalGroups.Symplectic.Perfect
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_12
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.SumRootGeneration
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.ChevalleyRelations
 
 public noncomputable section
 
@@ -116,7 +118,7 @@ private theorem mem_symplecticGroup_iff_form (A : Matrix (Fin n ⊕ Fin n) (Fin 
       Matrix.toLinearMap₂' K (Aᵀ * J (Fin n) K * A) x y := by
     intro x y
     rw [← Matrix.toLinearMap₂'_comp]
-    simp [form, Matrix.toLin'_apply]
+    simp [form]
   rw [SymplecticGroup.mem_iff']
   constructor
   · intro h x y
@@ -222,12 +224,6 @@ private theorem exists_smul_eq_vec {v w : Fin n ⊕ Fin n → K} (hv : v ≠ 0) 
     exact ⟨g, hg⟩
   · obtain ⟨g, -, hg⟩ := exists_fix_map (u := 0) (by simp) hvw
     exact ⟨g, hg⟩
-
-private theorem single_ne_zero (k : Fin n ⊕ Fin n) :
-    (Pi.single k 1 : Fin n ⊕ Fin n → K) ≠ 0 := by
-  intro h
-  have := congrFun h k
-  simp at this
 
 private theorem smul_mk' (g : TauCeti.GLSymplectic (Fin n) K) {v : Fin n ⊕ Fin n → K}
     (hv : v ≠ 0) :
@@ -340,7 +336,7 @@ private theorem isPreprimitive (hn : 1 ≤ n) :
     MulAction.IsPreprimitive (TauCeti.GLSymplectic (Fin n) K) (ℙ K (Fin n ⊕ Fin n → K)) := by
   have := isPretransitive (n := n) (K := K)
   set e : Fin n ⊕ Fin n → K := Pi.single (Sum.inl ⟨0, hn⟩) 1
-  have he : e ≠ 0 := single_ne_zero _
+  have he : e ≠ 0 := LocalAnalysis.ComponentInitial.SymplecticHigher.single_ne_zero _
   apply MulAction.IsPreprimitive.of_isTrivialBlock_base (Projectivization.mk K e he)
   intro B haB hB
   by_cases hsub : B.Subsingleton
@@ -421,7 +417,7 @@ private theorem normalClosure_range_tvHom (hn : 1 ≤ n) :
     Subgroup.normalClosure
       (Set.range (tvHom (n := n) (K := K) (Pi.single (Sum.inl ⟨0, hn⟩) 1))) = ⊤ := by
   set e : Fin n ⊕ Fin n → K := Pi.single (Sum.inl ⟨0, hn⟩) 1
-  have he : e ≠ 0 := single_ne_zero _
+  have he : e ≠ 0 := LocalAnalysis.ComponentInitial.SymplecticHigher.single_ne_zero _
   set N := Subgroup.normalClosure (Set.range (tvHom (n := n) (K := K) e))
   have hN : N.Normal := Subgroup.normalClosure_normal
   have htv : ∀ u : Fin n ⊕ Fin n → K, u ≠ 0 → ∀ c : K, tv u c ∈ N := by
@@ -436,12 +432,12 @@ private theorem normalClosure_range_tvHom (hn : 1 ≤ n) :
       positiveLongRootTransvectionUnit i c ∈ N' := by
     intro i c
     rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, mulEquiv_positiveLong]
-    exact htv _ (single_ne_zero _) c
+    exact htv _ (LocalAnalysis.ComponentInitial.SymplecticHigher.single_ne_zero _) c
   have hneg : ∀ (i : Fin n) (c : K),
       negativeLongRootTransvectionUnit i c ∈ N' := by
     intro i c
     rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, mulEquiv_negativeLong]
-    exact htv _ (single_ne_zero _) _
+    exact htv _ (LocalAnalysis.ComponentInitial.SymplecticHigher.single_ne_zero _) _
   have hcomm : ∀ g x : TauCeti.GLSymplecticFin n K, x ∈ N' → ⁅g, x⁆ ∈ N' := by
     intro g x hx
     rw [commutatorElement_def]
@@ -453,7 +449,7 @@ private theorem normalClosure_range_tvHom (hn : 1 ≤ n) :
     rw [commutatorElement_positiveSumShortRootUnit_negativeLongRootTransvectionUnit] at h
     simp only [one_mul, one_pow] at h
     exact (N'.mul_mem_cancel_right (hpos i _)).mp h
-  have htop : N' = ⊤ := eq_top_of_root_subgroups N'
+  have htop : N' = ⊤ := TauCeti.GLSymplecticFin.eq_top_of_root_subgroups N'
     (rootSubgroupHom_mem_of_difference_long N' hdiff hpos hneg)
   rw [eq_top_iff]
   intro g _
@@ -494,13 +490,13 @@ private theorem mem_scalars_of_forall_smul_eq (hn : 1 ≤ n) {g : TauCeti.GLSymp
         have hp := hg (Projectivization.mk K v hv)
         rw [smul_mk', Projectivization.mk_eq_mk_iff'] at hp
         obtain ⟨c, hc⟩ := hp
-        exact hli c (by rw [Matrix.toLin'_apply, hc, hgM]))
+        exact hli c (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hc, hgM]))
   have hMv : ∀ v, M *ᵥ v = a • v := by
     intro v
     have := LinearMap.congr_fun ha v
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   set e : Fin n ⊕ Fin n → K := Pi.single (Sum.inl ⟨0, hn⟩) 1
-  have he : e ≠ 0 := single_ne_zero _
+  have he : e ≠ 0 := LocalAnalysis.ComponentInitial.SymplecticHigher.single_ne_zero _
   have ha0 : a ≠ 0 := by
     rintro rfl
     apply he
@@ -531,7 +527,7 @@ private theorem isSimpleGroup_statedProj_GLSymplectic (K : Type) [Field K] (n : 
   let _ : MulAction P X := MulAction.compHom X ρ
   have hsmul : ∀ (g : G) (x : X), ((g : P)) • x = g • x := fun _ _ => rfl
   set e : Fin n ⊕ Fin n → K := Pi.single (Sum.inl ⟨0, hn⟩) 1
-  have he : e ≠ 0 := single_ne_zero _
+  have he : e ≠ 0 := LocalAnalysis.ComponentInitial.SymplecticHigher.single_ne_zero _
   have : FaithfulSMul P X := faithfulSMul_iff.mpr (by
     intro p hp
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective p
@@ -543,7 +539,7 @@ private theorem isSimpleGroup_statedProj_GLSymplectic (K : Type) [Field K] (n : 
       (f := (⟨id, fun _ _ => rfl⟩ : X →ₑ[(QuotientGroup.mk : G → P)] X)) Function.surjective_id
   have : Nontrivial P := by
     set e' : Fin n ⊕ Fin n → K := Pi.single (Sum.inr ⟨0, hn⟩) 1
-    have he' : e' ≠ 0 := single_ne_zero _
+    have he' : e' ≠ 0 := LocalAnalysis.ComponentInitial.SymplecticHigher.single_ne_zero _
     refine ⟨⟨((tv e 1 : G) : P), 1, fun h1 => ?_⟩⟩
     have hx := congrArg (· • Projectivization.mk K e' he') h1
     simp only [one_smul] at hx
@@ -624,3 +620,28 @@ theorem isSimpleGroup_of_statedClassicalModel_PSp (G : Type) [Group G] (n p f : 
   exact e.isSimpleGroup
 
 end CFSG.ClassicalGroups.Symplectic
+
+end
+
+namespace CFSG.ClassicalInvolution.Solomon73.Yamaki
+open CFSG.Open
+open Matrix
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.CatB.U4Sp8.isSimpleGroup_sp_three : IsSimpleGroup (StatedSp 3 (ZMod 2)) := by
+  have hs : IsSimpleGroup (StatedProj (StatedSp 3 (ZMod 2))) :=
+    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) 3 (by norm_num)
+      (Or.inr (Or.inr ⟨Nat.card_zmod 2, le_rfl⟩))
+  have hbot : (StatedScalars (Fin 3 ⊕ Fin 3) (ZMod 2)).subgroupOf (StatedSp 3 (ZMod 2)) = ⊥ := by
+    rw [eq_bot_iff]
+    intro g hg
+    rw [Subgroup.mem_subgroupOf] at hg
+    obtain ⟨c, hc⟩ := hg
+    have h1 : c = 1 := Units.ext ((show ∀ x : ZMod 2, x ≠ 0 → x = 1 by decide) _ c.ne_zero)
+    rw [Subgroup.mem_bot]
+    apply Subtype.ext
+    rw [← hc, h1, map_one]
+    rfl
+  exact ((QuotientGroup.quotientMulEquivOfEq hbot).trans
+    QuotientGroup.quotientBot).symm.isSimpleGroup
+
+end CFSG.ClassicalInvolution.Solomon73.Yamaki

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,23 +12,6 @@ open Subgroup
 section Helpers
 
 variable {G : Type*} [Group G]
-
-private theorem exists_mem_normalizer_of_lt_pGroup {p : ℕ} [Fact p.Prime] [Finite G]
-    {H P : Subgroup G} (hP : IsPGroup p P) (hHP : H < P) :
-    ∃ x ∈ P, x ∉ H ∧ x ∈ normalizer (H : Set G) := by
-  set IP : Subgroup P := H.subgroupOf P with hIP
-  have hIPlt : IP < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hHP.ne (le_antisymm hHP.le fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : IP < normalizer (IP : Set P) := Group.normalizerCondition_of_isNilpotent IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot (mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (normalizer (H : Set G)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hHP.le]
-    exact hxN
-  exact mem_subgroupOf.mp hxsub
 
 @[instance_reducible]
 private def conjAction (Q : Subgroup G) (Ω : Set (Subgroup G))
@@ -75,7 +59,7 @@ theorem card_eq_pow_factorization_of_fixed_point {G : Type*} [Group G] [Finite G
     exact Sylow.card_eq_multiplicity P
   by_contra hne
   have hlt : T < (P : Subgroup G) := lt_of_le_of_ne hTP hne
-  obtain ⟨x, hxP, hxT, hxN⟩ := exists_mem_normalizer_of_lt_pGroup P.isPGroup hlt
+  obtain ⟨x, hxP, hxT, hxN⟩ := exists_mem_normalizer_of_lt_pGroup' P.isPGroup hlt
   have hxQ : x ∈ (P : Subgroup G) ⊓ normalizer (T : Set G) := ⟨hxP, hxN⟩
   have hTQ : T < (P : Subgroup G) ⊓ normalizer (T : Set G) :=
     lt_of_le_of_ne (le_inf hTP le_normalizer) fun heq => hxT (heq ▸ hxQ)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2Alt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.Transport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,8 +13,6 @@ namespace CFSG.EvenSporadicStandard.M24Std.KForm
 open Subgroup CFSG
 open CFSG.ComponentClassification.CatFC
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
-  (cycleType_eq_replicate_two)
 
 theorem inner_numeric8_false : ∀ m < 8, ∀ j < 9, 1 ≤ m → m % 2 = 0 →
     j.factorial * (2 ^ m * m.factorial) ≠ 80640 := by
@@ -68,18 +69,14 @@ theorem outer_numeric8 {n r : ℕ} (hr : 1 ≤ r) (hn : 2 * r ≤ n) (hne : n % 
   rw [hj] at h hj8 hjeven
   exact outer_numeric8_false r hr7 j hj8 hr hjeven h
 
-theorem card_alternatingGroup_fin_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem alt_not_centralizer_Z2_alt8 {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 5 ≤ n)
     (θ : S ≃* alternatingGroup (Fin n)) (z : S) (hz : orderOf z = 2) :
     ¬ Nonempty (↥(centralizer ({z} : Set S)) ≃* Multiplicative (ZMod 2) ×
       alternatingGroup (Fin 8)) := by
   rintro ⟨e⟩
   have hC : Nat.card (centralizer ({z} : Set S)) = 2 * 20160 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_fin_eight,
-      natCard_multiplicative_zmod_two]
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alt8,
+      card_multiplicative_zmod_two]
   have hzz : z * z = 1 := by
     have h := pow_orderOf_eq_one z
     rw [hz, sq] at h
@@ -93,11 +90,11 @@ theorem alt_not_centralizer_Z2_alt8 {S : Type} [Group S] [Finite S] {n : ℕ} (h
     have hz1 : z = 1 := θ.injective (by rw [map_one]; exact Subtype.ext (by simpa using h))
     rw [hz1, orderOf_one] at hz
     exact absurd hz (by norm_num)
-  obtain ⟨m, hm1, -, hc⟩ := cycleType_eq_replicate_two (θ z : Equiv.Perm (Fin n)) hg2 hg1
+  obtain ⟨m, hm1, -, hc⟩ := Mod.cycleType_eq_replicate_two' (θ z : Equiv.Perm (Fin n)) hg2 hg1
   have hmeven : m % 2 = 0 :=
     even_of_cycleType_replicate _ hc (Equiv.Perm.mem_alternatingGroup.1 (θ z).2)
   have hF := two_mul_card_centralizer_alt (by omega) (θ z) hg2 hg1 hm1 hc
-  have hT := card_centralizer_singleton_mulEquiv_alt θ z
+  have hT := card_centralizer_equiv θ z
   have hFF : (n - 2 * m).factorial * (2 ^ m * m.factorial) = 80640 := by
     rw [← hF, hT, hC]
   exact inner_numeric8 hm1 hmeven hFF
@@ -107,7 +104,7 @@ theorem alt_not_fixedSubgroup_alt8 {S : Type} [Group S] [Finite S] {n : ℕ} (hn
     ¬ Nonempty (↥(fixedSubgroup σ) ≃* alternatingGroup (Fin 8)) := by
   rintro ⟨e⟩
   have hFix : Nat.card (fixedSubgroup σ) = 20160 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_eight]
+    rw [Nat.card_congr e.toEquiv, card_alt8]
   obtain ⟨r, hr1, hr2, hr⟩ := card_fixedSubgroup_alt hn θ hσ
   rw [hFix] at hr
   exact outer_numeric8 hr1 hr2 hne hr.symm

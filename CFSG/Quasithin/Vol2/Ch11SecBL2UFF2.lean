@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UFF1
 public import CFSG.Quasithin.Vol2.Ch11SecSFF
 public import CFSG.Quasithin.Vol2.Ch11SecA02Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecB
 open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem autOn_sup {K T V : Subgroup G} (hK : K ≤ Subgroup.normalizer (V : Set G))
-    (hT : T ≤ Subgroup.normalizer (V : Set G)) : autOn (K ⊔ T) V = autOn K V ⊔ autOn T V :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hK hT
 
 theorem normal_autOn_subgroupOf {K T V : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
     ((autOn K V).subgroupOf (autOn (K ⊔ T) V)).Normal := by
@@ -52,7 +50,7 @@ theorem false_of_autOn_sup_simple {Kp T V : Subgroup G}
         ha
       rw [h1, Subgroup.mem_bot] at this
       exact congrArg Subtype.val this
-    have h3 : autOn (Kp ⊔ T) V = autOn T V := by rw [autOn_sup hKpN hTN, h2, bot_sup_eq]
+    have h3 : autOn (Kp ⊔ T) V = autOn T V := by rw [H13.autOn_sup_eq_sup_autOn hKpN hTN, h2, bot_sup_eq]
     apply hS2
     have hT' : IsPGroup 2 ↥(autOn T V) :=
       (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTN).symm).map _
@@ -142,7 +140,7 @@ theorem u3_false_of_concl701FF
         have : CharP K 2 := KGNat.charP_two_of_card (by have := hpos hK; omega) hK
         have ε : ↥(autOn Kp (H13.fsuV T Ip)) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
           (e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2
-            K).symm).trans ((QuotientGroup.quotientMulEquivOfEq KGNat.center_SL2_eq_bot).trans
+            K).symm).trans ((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
               QuotientGroup.quotientBot)
         rcases Nat.lt_or_ge n 2 with hn2 | hn2
         · obtain rfl : n = 1 := by have := hpos hK; omega
@@ -165,7 +163,7 @@ theorem u3_false_of_concl701FF
       have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
       exact false_of_autOn_sup_simple hKpN hTN hTK hT2
-        (not_isPGroup_two_of_three_dvd (by rw [card_alt (n := 7) (by norm_num)]; decide)) e
+        (not_isPGroup_two_of_three_dvd (by rw [card_altGroup (m := 7) (by norm_num)]; decide)) e
         fun g hg => u3_false_of_alt hY hN hQ ψ hψ hk hU g hg (by norm_num) (by norm_num)
           (MulEquiv.refl _)
     ·

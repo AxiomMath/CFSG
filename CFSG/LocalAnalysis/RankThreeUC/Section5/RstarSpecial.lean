@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommP
 import all CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommPowPow
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.RstarNontrivial
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.QuotientJoinFaithful
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -16,11 +17,6 @@ open CFSG.LocalAnalysis.RankThreeUC.Section5.Local
 
 open scoped commutatorElement
 
-theorem frattini_map_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (frattini X).map e.toMonoidHom = frattini Y := by
-  exact (Subgroup.map_equiv_eq_comap_symm e _).trans
-    ((MulEquiv.comapSubgroup e.symm).map_radical)
-
 theorem special_map {X Y : Type} [Group X] [Group Y] (f : X →* Y) (hf : Function.Injective f)
     (E : Subgroup X) (hE : Section3.CoprimeSpecialGroups.IsSpecialPGroup E) :
     Section3.CoprimeSpecialGroups.IsSpecialPGroup (E.map f) := by
@@ -30,7 +26,7 @@ theorem special_map {X Y : Type} [Group X] [Group Y] (f : X →* Y) (hf : Functi
   have hcomm : (commutator E).map e.toMonoidHom = commutator (E.map f) := by
     rw [commutator_def, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       MonoidHom.range_eq_top_of_surjective _ e.surjective]
-  have hfr := frattini_map_equiv e
+  have hfr := map_frattini_mulEquiv e
   have hcomp : (E.map f).subtype.comp e.toMonoidHom = f.comp E.subtype := by
     ext x; rfl
   have key : ∀ C : Subgroup E, ((C.map e.toMonoidHom).map (E.map f).subtype) =

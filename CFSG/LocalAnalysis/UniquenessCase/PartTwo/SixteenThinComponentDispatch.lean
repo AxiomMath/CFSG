@@ -51,7 +51,7 @@ theorem s168e3_concl163F_of_thin_component
     Concl163F D V₀ V hV L := by
   obtain ⟨t, ht, ht2, ht1, htr, hconc⟩ := c.conc
   have hc : s16h_H5Cfg (Mbar D.M V₀ V hV) (lBar V₀ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hconc, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hconc, hcomp, hthin⟩
   have hL3 : s16h_H5RowL3 (lBar V₀ V hV L) (commSub ⊤ (lBar V₀ V hV L))
       (commSub ⊤ (lBar V₀ V hV L) ⊓ fixV (lBar V₀ V hV L)) → Concl163F D V₀ V hV L := by
     rintro ⟨-, -, hSL, -⟩

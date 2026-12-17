@@ -14,10 +14,6 @@ open scoped IsMulCommutative
 
 section ScalarHom
 
-theorem f4_cases (x : F4) : x = 0 ∨ x = 1 ∨ x = F4.ω ∨ x = F4.ω * F4.ω := by
-  revert x
-  decide
-
 @[expose] def veeScalarFun {R : Type*} [Ring R] (w : R) (x : F4) : R :=
   if x = 0 then 0 else if x = 1 then 1 else if x = F4.ω then w else w + 1
 
@@ -42,7 +38,7 @@ theorem exists_ringHom_omega {R : Type*} [Ring R] (w : R) (hw : w * w + w + 1 = 
   have h2' : (2 : S) = 0 := Subtype.ext (by push_cast; exact h2)
   have hval : ∀ x, ((veeScalarFun w' x : S) : R) = veeScalarFun w x := by
     intro x
-    rcases f4_cases x with rfl | rfl | rfl | rfl
+    rcases ComponentClassification.AS81.OstromWagner.F4_cases x with rfl | rfl | rfl | rfl
     · rw [veeScalarFun_zero, veeScalarFun_zero]; rfl
     · rw [veeScalarFun_one, veeScalarFun_one]; rfl
     · rw [veeScalarFun_omega, veeScalarFun_omega]
@@ -53,8 +49,8 @@ theorem exists_ringHom_omega {R : Type*} [Ring R] (w : R) (hw : w * w + w + 1 = 
       map_zero' := veeScalarFun_zero w'
       map_mul' := by
         intro x y
-        rcases f4_cases x with rfl | rfl | rfl | rfl <;>
-          rcases f4_cases y with rfl | rfl | rfl | rfl <;>
+        rcases ComponentClassification.AS81.OstromWagner.F4_cases x with rfl | rfl | rfl | rfl <;>
+          rcases ComponentClassification.AS81.OstromWagner.F4_cases y with rfl | rfl | rfl | rfl <;>
           simp only [mul_zero, zero_mul, mul_one, one_mul, veeScalarFun_zero, veeScalarFun_one,
             veeScalarFun_omega, veeScalarFun_omega_sq,
             show F4.ω * (F4.ω * F4.ω) = 1 from by decide,
@@ -63,8 +59,8 @@ theorem exists_ringHom_omega {R : Type*} [Ring R] (w : R) (hw : w * w + w + 1 = 
           grind
       map_add' := by
         intro x y
-        rcases f4_cases x with rfl | rfl | rfl | rfl <;>
-          rcases f4_cases y with rfl | rfl | rfl | rfl <;>
+        rcases ComponentClassification.AS81.OstromWagner.F4_cases x with rfl | rfl | rfl | rfl <;>
+          rcases ComponentClassification.AS81.OstromWagner.F4_cases y with rfl | rfl | rfl | rfl <;>
           simp only [add_zero, zero_add, veeScalarFun_zero, veeScalarFun_one,
             veeScalarFun_omega, veeScalarFun_omega_sq,
             show (1 : F4) + 1 = 0 from by decide,
@@ -158,10 +154,11 @@ theorem exists_smul_of_commute {F : Type*} [Field F] (f : (Fin 4 → F) →+ (Fi
     apply (Matrix.toLin' (R := F) (m := Fin 4) (n := Fin 4)).injective
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+      LinearMap.mulVecLin_toMatrix']
     change fl (Matrix.toLin' (g : Matrix (Fin 4) (Fin 4) F) v) =
       Matrix.toLin' (g : Matrix (Fin 4) (Fin 4) F) (fl v)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact hcomm g v
   obtain ⟨c, hc⟩ := mem_range_scalar_of_forall_commute_sl_four _ hM
   refine ⟨c, fun v => ?_⟩

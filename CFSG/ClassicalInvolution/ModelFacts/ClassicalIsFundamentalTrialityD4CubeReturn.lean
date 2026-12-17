@@ -131,7 +131,7 @@ theorem d4_exists_conj_eq_fixedTriple (hp : p ≠ 2)
       (units_map_entrywiseHom_diagramMap (t := TwistTag.D4) (iterateFrobenius k p e))
       (diagramMap_pow_order TwistTag.D4 k)
   have hMG : M ≤ adjointGroup TwistTag.D4.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hMFle : fixedPointsIn M F ≤ fixedPointsIn (adjointGroup TwistTag.D4.tag k) F :=
     inf_le_inf_right _ hMG
   have hMFfin : Finite (fixedPointsIn M F) :=

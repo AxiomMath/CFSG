@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF1
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dA8Mat
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

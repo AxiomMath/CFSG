@@ -111,7 +111,7 @@ theorem le_mul_card_active_of_isCoverType_extendScalars (m : ℕ) {F : Type} [Fi
   classical
   have : Fintype E := Fintype.ofFinite E
   obtain ⟨r₀, hr₀⟩ := hne
-  obtain ⟨j₀, hj₀⟩ := Finset.nonempty_iff_ne_empty.mpr hr₀
+  obtain ⟨j₀, hj₀⟩ := Finset.ne_empty_iff_nonempty.mp hr₀
   have hj₀0 : j₀ ≠ 0 := fun h => h0 r₀ (h ▸ hj₀)
   obtain ⟨i, hi⟩ := Fin.exists_succ_eq_of_ne_zero hj₀0
   have hj : (i.succ : Fin (m + 1)) ∈ ε r₀ := hi ▸ hj₀
@@ -144,7 +144,7 @@ theorem le_mul_card_active_of_isCoverType_extendScalars (m : ℕ) {F : Type} [Fi
       (Finset.univ.filter fun r => ε r ≠ ∅) := by
     intro r hr
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr ⊢
-    exact Finset.nonempty_iff_ne_empty.mp ⟨i.succ, hr⟩
+    exact Finset.ne_empty_iff_nonempty.mpr ⟨i.succ, hr⟩
   exact le_trans hperiod (Nat.mul_le_mul_left s (Finset.card_le_card hsub))
 
 end

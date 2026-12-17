@@ -54,7 +54,7 @@ theorem two_le_localRank_statedSU_split [Finite K] (h : UnitaryFieldData 2 f K) 
     2 ≤ localRank p (StatedProj (StatedSU n (2 ^ f) K)) := by
   classical
   have hcard : Nat.card h.fixedField = 2 ^ f := h.card_fixedField
-  have : CharP h.fixedField 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have : CharP h.fixedField 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have : Fintype h.fixedField := Fintype.ofFinite _
   obtain ⟨s⟩ := nonempty_gramSU_two_mulEquiv_SL2 h
   let a : Fin n := ⟨0, by omega⟩

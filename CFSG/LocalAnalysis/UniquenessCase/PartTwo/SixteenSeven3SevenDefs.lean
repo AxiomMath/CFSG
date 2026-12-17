@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SixteenOrd
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,7 +12,7 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 theorem s16c167_card_of_isElemAbelianOfRank_seven {X : Type} [Group X]
     (h : IsElemAbelianOfRank 7 3 X) : Nat.card X = 343 := by
-  rw [s16c167_card_isElemAbelianOfRank h]
+  rw [s1614e3_card_ieor h]
   norm_num
 
 theorem s16c167_pow_seven_of_isElemAbelianOfRank {X : Type} [Group X]
@@ -40,13 +41,6 @@ structure SevenCfg {W : Type} [CommGroup W] (M L : Subgroup (MulAut W)) (Z : Sub
 
 variable {W : Type} [CommGroup W] {M L : Subgroup (MulAut W)} {Z : Subgroup W}
 
-theorem SevenCfg.map_mem {g : MulAut W} (hg : g ∈ M) {Y : Subgroup W}
-    (hY : Y ∈ conjSubs M Z) : Y.map g.toMonoidHom ∈ conjSubs M Z := by
-  obtain ⟨h, hh, rfl⟩ := hY
-  refine ⟨g * h, M.mul_mem hg hh, ?_⟩
-  rw [Subgroup.map_map]
-  rfl
-
 theorem SevenCfg.card_of_mem (h : SevenCfg M L Z) {Y : Subgroup W} (hY : Y ∈ conjSubs M Z) :
     Nat.card Y = 8 := by
   obtain ⟨g, -, rfl⟩ := hY
@@ -59,32 +53,21 @@ theorem SevenCfg.pow_seven (h : SevenCfg M L Z) {l : MulAut W} (hl : l ∈ L) : 
 theorem SevenCfg.card_L (h : SevenCfg M L Z) : Nat.card L = 343 :=
   s16c167_card_of_isElemAbelianOfRank_seven h.lrank
 
-theorem s16c167_map_map_aut (a b : MulAut W) (Y : Subgroup W) :
-    (Y.map b.toMonoidHom).map a.toMonoidHom = Y.map (a * b).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem s16c167_map_one_aut (Y : Subgroup W) :
-    Y.map (1 : MulAut W).toMonoidHom = Y := by
-  ext y
-  simp only [Subgroup.mem_map]
-  exact ⟨fun ⟨x, hx, hxy⟩ => hxy ▸ hx, fun hy => ⟨y, hy, rfl⟩⟩
-
 theorem s16c167_map_coe_inv_mul (g : ↥M) (Y : Subgroup W) :
     (Y.map (g : MulAut W).toMonoidHom).map ((g⁻¹ : ↥M) : MulAut W).toMonoidHom = Y := by
-  rw [s16c167_map_map_aut]
+  rw [map_mul_map]
   have h : ((g⁻¹ : ↥M) : MulAut W) * (g : MulAut W) = 1 := by
     rw [← Subgroup.coe_mul, inv_mul_cancel]
     rfl
-  rw [h, s16c167_map_one_aut]
+  rw [h, Quasithin.n5_map_one]
 
 theorem s16c167_map_coe_mul_inv (g : ↥M) (Y : Subgroup W) :
     (Y.map ((g⁻¹ : ↥M) : MulAut W).toMonoidHom).map (g : MulAut W).toMonoidHom = Y := by
-  rw [s16c167_map_map_aut]
+  rw [map_mul_map]
   have h : (g : MulAut W) * ((g⁻¹ : ↥M) : MulAut W) = 1 := by
     rw [← Subgroup.coe_mul, mul_inv_cancel]
     rfl
-  rw [h, s16c167_map_one_aut]
+  rw [h, Quasithin.n5_map_one]
 
 @[expose] noncomputable def sevenPerm (M : Subgroup (MulAut W)) (Z : Subgroup W) :
     ↥M →* Equiv.Perm ↥(conjSubs M Z) where
@@ -95,11 +78,11 @@ theorem s16c167_map_coe_mul_inv (g : ↥M) (Y : Subgroup W) :
         SevenCfg.map_mem (g⁻¹).2 Y.2⟩
       left_inv := fun Y => Subtype.ext (s16c167_map_coe_inv_mul g (Y : Subgroup W))
       right_inv := fun Y => Subtype.ext (s16c167_map_coe_mul_inv g (Y : Subgroup W)) }
-  map_one' := Equiv.ext fun Y => Subtype.ext (s16c167_map_one_aut (Y : Subgroup W))
+  map_one' := Equiv.ext fun Y => Subtype.ext (Quasithin.n5_map_one (Y : Subgroup W))
   map_mul' := fun g h => Equiv.ext fun Y => Subtype.ext (by
     change (Y : Subgroup W).map ((g * h : ↥M) : MulAut W).toMonoidHom =
       ((Y : Subgroup W).map (h : MulAut W).toMonoidHom).map (g : MulAut W).toMonoidHom
-    rw [s16c167_map_map_aut]
+    rw [map_mul_map]
     rfl)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

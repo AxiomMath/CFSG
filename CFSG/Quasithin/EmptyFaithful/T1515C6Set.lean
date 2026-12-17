@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Gl
 public import CFSG.Quasithin.EmptyFaithful.T1515A
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -181,7 +183,7 @@ theorem caseI [Finite G] : (M ⊓ Subgroup.centralizer (d.Z₁ : Set G)) ⊔ T =
 
 theorem hMN_N : M ≤ Subgroup.normalizer (M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) := by
   intro x hx
-  exact le_normalizer_inf_centralizer' (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
+  exact le_normalizer_inf_centralizer_of_le (fun y hy => Subgroup.le_normalizer hy) d.hMN hx
 
 theorem mem_S_iff [Finite G] {x : G} (hx : x ∈ T) :
     x ∈ T ⊓ Subgroup.centralizer (d.Z₁ : Set G) ↔
@@ -393,7 +395,7 @@ theorem swap_small [Finite G] {x : G} (hx : x ∈ T)
     rw [d.V₁_eq]
     refine ⟨a w, hswap w hw, ?_⟩
     show ((a w : V) : G) = (MulAut.conj x).toMonoidHom (w : G)
-    rw [ha, conj_coe_apply]
+    rw [ha, H13.M22F.conjAct_apply_m22f]
     rfl
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   unfold conjByElt
@@ -407,9 +409,9 @@ theorem conj_mem_V₂ [Finite G] {X : Subgroup G} (hXM : X ≤ M) (hX : autOn X 
   rw [d.V₂_eq] at hv ⊢
   obtain ⟨w, hw, rfl⟩ := hv
   have haA : conjAct V ⟨x, hxN⟩ ∈ d.A₂ := hX (mem_autOn_of_mem hxN hx)
-  refine ⟨conjAct V ⟨x, hxN⟩ w, commV_invariant_c6 haA hw, ?_⟩
+  refine ⟨conjAct V ⟨x, hxN⟩ w, commV_apply_mem_of_mem haA hw, ?_⟩
   show ((conjAct V ⟨x, hxN⟩ w : V) : G) = x * (w : G) * x⁻¹
-  rw [conj_coe_apply]
+  rw [H13.M22F.conjAct_apply_m22f]
 
 theorem le_normalizer_V₂ [Finite G] {X : Subgroup G} (hXM : X ≤ M) (hX : autOn X V ≤ d.A₂) :
     X ≤ Subgroup.normalizer (d.V₂ : Set G) := by
@@ -434,7 +436,7 @@ theorem commutator_V₁_eq_bot [Finite G] {X : Subgroup G} (hXM : X ≤ M) (hX :
   have h1 : conjAct V ⟨x, hxN⟩ w = w := d.ctx.A₂_fix_V₁ haA hw
   have h2 : x * (w : G) * x⁻¹ = w := by
     have := congrArg (fun z : V => (z : G)) h1
-    simpa [conj_coe_apply] using this
+    simpa [H13.M22F.conjAct_apply_m22f] using this
   rw [Subgroup.mem_bot, commutatorElement_def]
   show (w : G) * x * (w : G)⁻¹ * x⁻¹ = 1
   have h3 : (w : G) * x = x * w := by
@@ -462,15 +464,15 @@ theorem commutator_V₂_eq [Finite G] {X : Subgroup G} (hXM : X ≤ M) {c : MulA
     rw [d.V₂_eq] at hv
     obtain ⟨w, hw, rfl⟩ := hv
     obtain ⟨w', hw', hww'⟩ := exists_comm_rep (c := c) (W := commV d.A₂)
-      (fun z hz => commV_invariant_c6 hcA hz) hfix w hw
+      (fun z hz => commV_apply_mem_of_mem hcA hz) hfix w hw
     have hcX : c ∈ autOn X V := by rw [hX]; exact Subgroup.mem_zpowers c
-    obtain ⟨x, hxN, hxX, hxc⟩ := mem_autOn_iff_exists.mp hcX
+    obtain ⟨x, hxN, hxX, hxc⟩ := FLc.mem_autOn_iff.mp hcX
     have hw'V₂ : (w' : G) ∈ d.V₂ := by
       rw [d.V₂_eq]
       exact ⟨w', hw', rfl⟩
     have hcomm : ⁅x, (w' : G)⁆ = (V.subtype w : G) := by
       have h1 : ((c w' : V) : G) = x * (w' : G) * x⁻¹ := by
-        rw [← hxc, conj_coe_apply]
+        rw [← hxc, H13.M22F.conjAct_apply_m22f]
       have h2 : (V.subtype w : G) = (c w' : G) * (w' : G)⁻¹ := by
         have := congrArg (fun z : V => (z : G)) hww'
         simpa using this.symm
@@ -519,7 +521,7 @@ theorem autOn_Y [Finite G] {c : MulAut V} (hcA : c ∈ d.A₂) (hc3 : orderOf c 
     have hcX : c ∈ autOn X' V := by
       rw [d.autOn_X]
       exact SixGens.A₂_le_Cbar d.ctx hcA
-    obtain ⟨x, hxN, hxX, hxc⟩ := mem_autOn_iff_exists.mp hcX
+    obtain ⟨x, hxN, hxX, hxc⟩ := FLc.mem_autOn_iff.mp hcX
     have hn : orderOf x ≠ 0 := (orderOf_pos x).ne'
     obtain ⟨e, m, hm, hnm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn 3 (by norm_num)
     have hm0 : m ≠ 0 := by
@@ -622,7 +624,7 @@ theorem omegaOneCenter_eq {V T : Subgroup G} (hVT : V ≤ T) (hVe : IsElemAbelia
   apply le_antisymm
   · refine le_inf hZV ?_
     intro z hz
-    exact (quasithinOmegaOneCenter_le_center T hz).2
+    exact (SzF53B2.B2Base.zb_le_S T hz).2
   · intro v hv
     refine Subgroup.subset_closure ⟨⟨hVT hv.1, hv.2⟩, hVe.2 v hv.1⟩
 

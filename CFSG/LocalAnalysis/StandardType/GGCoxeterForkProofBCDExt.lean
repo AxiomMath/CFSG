@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofBCD
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -77,18 +78,18 @@ theorem ggAttachCartan_shapeC (e : Fin (n + 3) ≃ Λ)
       split_ifs <;> omega
 
 theorem ggAttachCartan_shapeD (e : Fin (n + 3) ≃ Λ) (hn : 1 ≤ n)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D (n + 3) i j) :
-    ggAttachCartan C (e 0) =
-      Matrix.reindex (ggFirstEquiv e) (ggFirstEquiv e) (CartanMatrix.D (n + 4)) := by
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D (n + 3)).submatrix Fin.rev Fin.rev i j) :
+    ggAttachCartan C (e 0) = Matrix.reindex (ggFirstEquiv e) (ggFirstEquiv e)
+      ((CartanMatrix.D (n + 4)).submatrix Fin.rev Fin.rev) := by
   refine ggMatrix_eq_reindex _ fun i j => ?_
   induction i using Fin.cases with
   | zero =>
     induction j using Fin.cases with
-    | zero => simp [CartanMatrix.D]
+    | zero => simp
     | succ j =>
       have hj := j.isLt
       simp only [ggFirstEquiv_zero, ggFirstEquiv_succ, ggAttachCartan_none_some,
-        EmbeddingLike.apply_eq_iff_eq, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff,
+        EmbeddingLike.apply_eq_iff_eq, D_apply', Fin.ext_iff,
         Fin.val_zero, Fin.val_succ]
       split_ifs <;> first | omega | simp_all
   | succ i =>
@@ -96,13 +97,13 @@ theorem ggAttachCartan_shapeD (e : Fin (n + 3) ≃ Λ) (hn : 1 ≤ n)
     induction j using Fin.cases with
     | zero =>
       simp only [ggFirstEquiv_zero, ggFirstEquiv_succ, ggAttachCartan_some_none,
-        EmbeddingLike.apply_eq_iff_eq, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff,
+        EmbeddingLike.apply_eq_iff_eq, D_apply', Fin.ext_iff,
         Fin.val_zero, Fin.val_succ]
       split_ifs <;> first | omega | simp_all
     | succ j =>
       have hj := j.isLt
-      simp only [ggFirstEquiv_succ, ggAttachCartan_some_some, hC, CartanMatrix.D,
-        Matrix.of_apply, Fin.ext_iff, Fin.val_succ]
+      simp only [ggFirstEquiv_succ, ggAttachCartan_some_some, hC, D_apply',
+        Fin.val_succ]
       split_ifs <;> omega
 
 end Ext

@@ -1,6 +1,7 @@
 module
 public import CFSG.Literature.GL52Group
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
 open Subgroup
@@ -13,13 +14,6 @@ private lemma exists_scalar_orbit :
         ((t : ℕ) : ZMod 7) * (((2 : ZMod 7) ^ (i : ℕ)) * b') = b := by
   let : Fintype (ZMod 7) := ZMod.fintype 7
   decide
-
-private lemma conj_zpow_E49 {g x : G} {c : ℤ} (h : g * x * g⁻¹ = x ^ c) (k : ℤ) :
-    g * x ^ k * g⁻¹ = x ^ (c * k) := by
-  calc g * x ^ k * g⁻¹ = (MulAut.conj g) (x ^ k) := by rw [MulAut.conj_apply]
-    _ = ((MulAut.conj g) x) ^ k := map_zpow (MulAut.conj g) x k
-    _ = (x ^ c) ^ k := by rw [← h, MulAut.conj_apply]
-    _ = x ^ (c * k) := by rw [zpow_mul]
 
 private lemma map_conj_mul_E49 (H : Subgroup G) (a b : G) :
     (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
@@ -160,7 +154,7 @@ theorem exists_conj_eq_of_E49 [Finite G] {R X Z D D' : Subgroup G} {ℓ κ : G}
             = ℓ * (ℓ ^ k * z * (ℓ ^ k)⁻¹) * ℓ⁻¹ := by group
           _ = ℓ * z ^ ((2 : ℤ) ^ k) * ℓ⁻¹ := by rw [ih]
           _ = z ^ ((2 : ℤ) * (2 : ℤ) ^ k) := by
-                rw [conj_zpow_E49 (c := 2) (by simpa using hℓz z hzZ)]
+                rw [szb_conj_zpow (k := 2) (by simpa using hℓz z hzZ)]
           _ = z ^ ((2 : ℤ) ^ (k + 1)) := by congr 1; rw [pow_succ]; ring
   have hκxj : κ ^ (j : ℕ) * x * (κ ^ (j : ℕ))⁻¹ = x ^ ((-1 : ℤ) ^ (j : ℕ)) := by
     induction (j : ℕ) with
@@ -170,7 +164,7 @@ theorem exists_conj_eq_of_E49 [Finite G] {R X Z D D' : Subgroup G} {ℓ κ : G}
             = κ * (κ ^ k * x * (κ ^ k)⁻¹) * κ⁻¹ := by group
           _ = κ * x ^ ((-1 : ℤ) ^ k) * κ⁻¹ := by rw [ih]
           _ = x ^ ((-1 : ℤ) * (-1 : ℤ) ^ k) := by
-                rw [conj_zpow_E49 (c := -1) (by simpa using hκx x hxX)]
+                rw [szb_conj_zpow (k := -1) (by simpa using hκx x hxX)]
           _ = x ^ ((-1 : ℤ) ^ (k + 1)) := by congr 1; rw [pow_succ]; ring
   have hκzj : κ ^ (j : ℕ) * z * (κ ^ (j : ℕ))⁻¹ = z := by
     induction (j : ℕ) with
@@ -184,7 +178,7 @@ theorem exists_conj_eq_of_E49 [Finite G] {R X Z D D' : Subgroup G} {ℓ κ : G}
     have h1 : m * x * m⁻¹
         = ℓ ^ (i : ℕ) * (κ ^ (j : ℕ) * x * (κ ^ (j : ℕ))⁻¹) * (ℓ ^ (i : ℕ))⁻¹ := by
       simp only [m]; group
-    rw [h1, hκxj, conj_zpow_E49 (c := 1) (by simpa using hℓxi), one_mul]
+    rw [h1, hκxj, szb_conj_zpow (k := 1) (by simpa using hℓxi), one_mul]
   have hmz : m * z * m⁻¹ = z ^ ((2 : ℤ) ^ (i : ℕ)) := by
     have h1 : m * z * m⁻¹
         = ℓ ^ (i : ℕ) * (κ ^ (j : ℕ) * z * (κ ^ (j : ℕ))⁻¹) * (ℓ ^ (i : ℕ))⁻¹ := by
@@ -194,7 +188,7 @@ theorem exists_conj_eq_of_E49 [Finite G] {R X Z D D' : Subgroup G} {ℓ κ : G}
       = x ^ (((-1 : ℤ) ^ (j : ℕ)) * a') * z ^ (((2 : ℤ) ^ (i : ℕ)) * b') := by
     have h1 : m * w' * m⁻¹ = (m * x ^ a' * m⁻¹) * (m * z ^ b' * m⁻¹) := by
       rw [hw']; group
-    rw [h1, conj_zpow_E49 hmx, conj_zpow_E49 hmz]
+    rw [h1, szb_conj_zpow hmx, szb_conj_zpow hmz]
   have hTA : ((T : ℤ) * (((-1 : ℤ) ^ (j : ℕ)) * a')) ≡ a [ZMOD 7] := by
     refine (ZMod.intCast_eq_intCast_iff _ _ 7).mp ?_
     push_cast [T]; exact hta

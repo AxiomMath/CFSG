@@ -88,9 +88,6 @@ theorem hypIndex_cases (a : HypIndex 2 1) :
   revert a
   decide
 
-theorem two_lt_two_pow {f : ℕ} (hf : 2 ≤ f) : 2 < 2 ^ f :=
-  lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf : 2 ^ 2 ≤ 2 ^ f)
-
 theorem zpow_val_ne_of_le {ω : Kˣ} (hω : orderOf ω = (2 ^ f) ^ 2 - 1) (hf : 2 ≤ f) {m n : ℤ}
     (h0 : m ≠ n) (h1 : m - n ≤ 2 * ((2 ^ f : ℕ) : ℤ)) (h2 : n - m ≤ 2 * ((2 ^ f : ℕ) : ℤ)) :
     ((ω ^ m : Kˣ) : K) ≠ ((ω ^ n : Kˣ) : K) := by
@@ -102,11 +99,26 @@ theorem zpow_val_ne_of_le {ω : Kˣ} (hω : orderOf ω = (2 ^ f) ^ 2 - 1) (hf : 
   · simp only [zero_mul, sub_zero]
     nlinarith
 
-theorem bar_eq_of_mem_ZPsub {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
-    h.bar (mat z ιe₁ ιf₁) = mat z ιe₁ ιf₁ := by
-  obtain ⟨hzU, a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := mem_ZPsub.1 hz
-  obtain ⟨-, -, -, -, -, r6⟩ := U_rel hzU
-  rw [a1, a3, a7] at r6
-  exact bar_eq_of_add_eq_zero h (by simpa using r6)
-
 end CFSG.Quasithin.H13.Sec53F.Unit
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un
+open Matrix
+open CFSG.Quasithin
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+open CFSG.LocalAnalysis.EvenBN.U5
+open CFSG.Quasithin.H13.Sec53F.Unit
+variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
+
+public theorem lev_mem_u5LnStab (A : Matrix (Fin 2) (Fin 2) K) (hA : IsUnit A.det) :
+    lev (hK := h) A hA ∈ u5LnStab h := by
+  rw [mem_u5LnStab_iff]
+  intro a b hb ha
+  rw [mat_lev]
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl <;>
+    simp [oddDiag, ιz, ιe₁, ιe₂, ιf₁, ιf₂]
+
+end CFSG.Quasithin.H13.F431.Un

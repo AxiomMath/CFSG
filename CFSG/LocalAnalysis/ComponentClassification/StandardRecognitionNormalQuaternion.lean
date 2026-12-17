@@ -19,7 +19,7 @@ theorem oddLieType_or_mathieu_of_normalQuaternionAt (hCIT : ClassicalInvolutionT
       Blueprint.NativeSporadic.IsSporadic G .M12 := by
   obtain ⟨K, hKC, hKn, hzK, P, r, hr, hP⟩ := hQ
   have hsub : CFSG.Open.IsSubnormal K (centralizer ({z} : Set G)) :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hKC hKn
+    Quasithin.A3.subnormal_of_normal hKC hKn
   have hTE : classicalInvolutionTightlyEmbedded K :=
     (CFSG.ClassicalInvolution.tightlyEmbedded_iff_centralizer_le_normalizer hzK hz hKC P
       ⟨r, hr, hP⟩).2

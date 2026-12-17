@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75Ctx
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -57,17 +58,6 @@ theorem hCx (c : Ctx75 B N K x) :
 
 end Ctx75
 
-omit [Finite G] in
-private theorem mem_glaPPrimeCoreOf_iff {p : ℕ} {H : Subgroup G} (y : H) :
-    (y : G) ∈ GLAPPrimeCoreOf p H ↔ y ∈ GLAPPrimeCore p ↥H := by
-  constructor
-  · rintro ⟨y', hy', e⟩
-    have : y' = y := Subtype.ext e
-    subst this
-    exact hy'
-  · intro h
-    exact ⟨y, h, rfl⟩
-
 private noncomputable def quotInfEquiv {K N : Subgroup G} (hcov : Covers3 N K) :
     (↥(K ⊓ N) ⧸ GLAPPrimeCore 3 ↥(K ⊓ N)) ≃* (↥K ⧸ GLAPPrimeCore 3 ↥K) := by
   set H := K ⊓ N with hH
@@ -89,7 +79,7 @@ private noncomputable def quotInfEquiv {K N : Subgroup G} (hcov : Covers3 N K) :
       QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) k
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     have hmem : ((Subgroup.inclusion hHK ⟨j, hj⟩)⁻¹ * k : ↥K) ∈ GLAPPrimeCore 3 ↥K := by
-      rw [← mem_glaPPrimeCoreOf_iff]
+      rw [← Proving.val_mem_GLAPPrimeCoreOf_iff]
       have : (((Subgroup.inclusion hHK ⟨j, hj⟩)⁻¹ * k : ↥K) : G) = o := by
         have h1 : j * o = (k : G) := hjo
         simp [← h1]
@@ -98,9 +88,9 @@ private noncomputable def quotInfEquiv {K N : Subgroup G} (hcov : Covers3 N K) :
     exact hmem
   have hker : f.ker = GLAPPrimeCore 3 ↥H := by
     ext y
-    rw [MonoidHom.mem_ker, ← mem_glaPPrimeCoreOf_iff, Sec7.glaPPrimeCoreOf_inf_eq hcov]
+    rw [MonoidHom.mem_ker, ← Proving.val_mem_GLAPPrimeCoreOf_iff, Sec7.glaPPrimeCoreOf_inf_eq hcov]
     change QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) (Subgroup.inclusion hHK y) = 1 ↔ _
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← mem_glaPPrimeCoreOf_iff]
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← Proving.val_mem_GLAPPrimeCoreOf_iff]
     constructor
     · intro h
       exact ⟨y.2, h⟩
@@ -109,28 +99,6 @@ private noncomputable def quotInfEquiv {K N : Subgroup G} (hcov : Covers3 N K) :
   exact (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective f hsurj)
 
-
-omit [Finite G] in
-private theorem isQuasisimple_of_simple' {L : Type*} [Group L] (hT : IsSimpleGroup L)
-    (hnab : ∃ a b : L, a * b ≠ b * a) : CFSG.Open.IsQuasisimple L := by
-  have hcenter : Subgroup.center L = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator L) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · have e : L ⧸ Subgroup.center L ≃* L :=
-      (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-    exact (MulEquiv.isSimpleGroup_congr e).2 hT
 
 omit [Finite G] in
 private theorem eq_top_of_isComponentOf {Q : Type*} [Group Q] {A : Subgroup Q}
@@ -156,12 +124,12 @@ theorem layer_data (c : Ctx75 B N K x) :
   set Y := K ⊓ N with hY
   have hYK : Y ≤ K := inf_le_left
   have hL34 : IsLThreeFour (↥Y ⧸ GLAPPrimeCore 3 ↥Y) :=
-    IsLThreeFour.of_mulEquiv (quotInfEquiv c.cov).symm c.hf.lThreeFour
+    I28_8.isLThreeFour_of_equiv (quotInfEquiv c.cov).symm c.hf.lThreeFour
   obtain ⟨hs, hnab⟩ := isSimpleGroup_of_isLThreeFour hL34
-  have hQ : CFSG.Open.IsQuasisimple (↥Y ⧸ GLAPPrimeCore 3 ↥Y) := isQuasisimple_of_simple' hs hnab
+  have hQ : CFSG.Open.IsQuasisimple (↥Y ⧸ GLAPPrimeCore 3 ↥Y) := LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hs hnab
   have hcompTop : IsComponentOf (⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore 3 ↥Y)) ⊤ :=
     ⟨le_rfl, IsSubnormal.refl _,
-      CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ⟩
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ⟩
   obtain ⟨L, hL, hLtop⟩ := exists_glaPComponent_barX_eq (p := 3) Y hcompTop
   have hset : {L' : Subgroup G | GLAPComponent 3 Y L'} = {L} := by
     ext L'
@@ -204,13 +172,13 @@ theorem glaPComponent_of_normal {p : ℕ} (hp : p.Prime) {H M L : Subgroup G}
     rwa [barX_self] at this
   · have e : ↥(barX p H L) ≃* ↥(barX p M L) :=
       (quotEquivBarX hp hLH hsnH).symm.trans (quotEquivBarX hp hLM hsnM)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hcomp.2.2
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hcomp.2.2
   · intro J hJ hJsn heq
     have hJL : J ≤ L := hJ.le
     have hcoreL : L ⊓ GLAPPrimeCoreOf p M ≤ GLAPPrimeCoreOf p H := by
       rw [glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsnM]
       exact glaPPrimeCoreOf_le_of_isSubnormal hp hsnH
-    have hJsnH : IsSubnormal J H := isSubnormal_of_le_of_le hJsn (hJL.trans hLH) hHM
+    have hJsnH : IsSubnormal J H := Quasithin.A3.subnormal_of_le_of_le hJsn (hJL.trans hLH) hHM
     refine hmin J hJ hJsnH ?_
     show barX p H J = barX p H L
     refine le_antisymm (barX_mono p hJL) ?_
@@ -228,12 +196,12 @@ theorem K0_comp (c : Ctx75 B N K x) :
   · exact le_inf inf_le_right (inf_le_left.trans c.hxK.1)
   · intro g hg
     have hgK : g ∈ Subgroup.normalizer (K : Set G) := c.hCx hg.2
-    exact Sec7.mem_normalizer_glaPLayer (Sec7.inf_normalizer_le_normalizer_inf K N
+    exact Sec7.mem_normalizer_glaPLayer (normalizer_inf_le_inf K N
       ⟨hgK, Subgroup.le_normalizer hg.1⟩)
 
 theorem B_le_normalizer_K0 (c : Ctx75 B N K x) :
     B ≤ Subgroup.normalizer (GLAPLayer 3 (K ⊓ N) : Set G) := fun _ hb =>
-  Sec7.mem_normalizer_glaPLayer (Sec7.inf_normalizer_le_normalizer_inf K N
+  Sec7.mem_normalizer_glaPLayer (normalizer_inf_le_inf K N
     ⟨c.hf.normalizes hb, Subgroup.le_normalizer (c.hBN hb)⟩)
 
 end Ctx75

@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec15.F153Leaf
 public import CFSG.HardMathSupport.Cooperstein.Proving.SporadicNoIrrFF
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.RouteBGlue
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFReduction
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import Certificates.Kernel.LocalQT.SR.Nine
 
 public section
 
@@ -25,7 +27,7 @@ variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup 
 theorem center_J2_eq_bot_of_mulEquiv {Q : Type} [Group Q]
     (hq : CFSG.IsQuasisimple Q) (e : Q ≃* CFSG.Blueprint.NativeSporadic.J2) :
     Subgroup.center CFSG.Blueprint.NativeSporadic.J2 = ⊥ := by
-  refine CFSG.RankThree.PartTwo.Sec15.center_eq_bot_of_isSimpleGroup
+  refine sd_center_eq_bot_of_simple
     CFSG.Sporadic.J2.isSimpleGroup_J2 ?_
   obtain ⟨a, b, hab⟩ := hq.2.2
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
@@ -38,7 +40,7 @@ theorem hasFaithfulE9_of_isJ2Type
     {Y : Subgroup G} (hY : Y ∈ scriptY0Star A (lB A)) (hJ : IsJ2Type Y) : HasFaithfulE9 Y := by
   obtain ⟨e⟩ := hJ
   have hq : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y) := hY.prop.1.2.2.2
-  obtain ⟨E, hE, h9⟩ := CFSG.QuasithinUnique.Id2519.exists_elemAbelian_nine_J2
+  obtain ⟨E, hE, h9⟩ := CertificateChecks.KernelLocalQT.j2_nine
   exact hasFaithfulE9_of_mulEquiv hq e (center_J2_eq_bot_of_mulEquiv hq e)
     ⟨E, hE, by rw [h9]; norm_num⟩
 

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section5.PCoreEqBotOfFaithfulIrredu
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KGF2Rep417Diag.Cover
 import CFSG.Quasithin.Background.SmithB45SzNat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Small
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_rep_of_isSL3
     CFSG.LocalAnalysis.RankThreeUC.Section5.pCore_eq_bot_of_faithful_irreducible 2
       (subRep θ L) (subRep_injective θ L) hirrSub
   have hoddZ : Odd (Nat.card ↥(Subgroup.center ↥L)) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.GF2Rep417Diag.odd_card_center_of_pCore_eq_bot hpCore
+    GroupTheory.odd_card_center_of_pCore hpCore
   obtain ⟨K, hKf, hKfin, hKchar, eK, α, hcardK, hαsurj, hαker, hαscal⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_cover_of_odd_center
       (Y := ↥L) hq hL3 hoddZ
@@ -58,8 +59,8 @@ theorem exists_rep_of_isSL3
   let ρ : Representation (ZMod 2) SL(3, K) U := (subRep θ L).comp α
   have hρapply : ∀ g u, ρ g u = Layer.binPsi θ ((α g : ↥L) : MulAut I) u := fun g u => rfl
   have hρirr : ρ.IsIrreducible := by
-    have hiff := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).1 hirrSub
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+    have hiff := (SL2Modules.isIrreducible_iff _).1 hirrSub
+    rw [SL2Modules.isIrreducible_iff]
     refine ⟨hiff.1, fun W hW => hiff.2 W ?_⟩
     intro x u hu
     obtain ⟨g, rfl⟩ := hαsurj x

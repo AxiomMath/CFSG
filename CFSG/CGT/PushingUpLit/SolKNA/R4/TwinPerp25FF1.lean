@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FSW
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescentCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,8 +63,8 @@ theorem natCard_le_inf_centralizer {K R : Subgroup Y} (hR : IsSylow2In R K)
     mem_normalizer_oddCore_of_mem_normalizer hbK
   have hNR : oddCoreOf K ⊓ R = ⊥ := by
     rw [inf_comm]
-    exact inf_odd_two_eq_bot hR.2.1 hN
-  have hNV : V ⊓ oddCoreOf K = ⊥ := inf_odd_two_eq_bot hV hN
+    exact inf_eq_bot_of_two hR.2.1 hN
+  have hNV : V ⊓ oddCoreOf K = ⊥ := inf_eq_bot_of_two hV hN
   have key : ∀ v : ↥V, ∃ x : ↥(R ⊓ Subgroup.centralizer ({b} : Set Y)),
       ∃ n ∈ oddCoreOf K, (v : Y) = n * (x : Y) := by
     intro v

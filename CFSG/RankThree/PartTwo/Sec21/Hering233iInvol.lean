@@ -108,7 +108,7 @@ theorem exists_E16_gfam [Finite R] {N₁ N₂ : Matrix ι ι R} (P₁ P₂ : Add
       ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun x hx => by
         have := hsq x
         exact congrArg Subtype.val (Subtype.ext this : (⟨x, hx⟩ : K₀) ^ 2 = 1)⟩
-    exact CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map hK₀e _
+    exact Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hK₀e _
   · rw [Subgroup.card_map_of_injective hinj, hK₀]
   · rintro g ⟨x, -, rfl⟩
     exact ⟨_, (Multiplicative.toAdd x).1.2, _, (Multiplicative.toAdd x).2.2, rfl⟩

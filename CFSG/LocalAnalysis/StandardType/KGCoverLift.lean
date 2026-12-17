@@ -11,28 +11,6 @@ namespace CFSG.StandardType.KGUniv
 open CFSG.RankThree.PerfectCover
 open scoped commutatorElement
 
-private theorem eq_of_central_displacement_hom_aux {G H : Type*} [Group G] [Group H]
-    [Group.IsPerfect G] (f g : G →* H)
-    (h : ∀ x, (g x)⁻¹ * f x ∈ Subgroup.center H) : f = g := by
-  have hfg : ∀ x, f x = g x * ((g x)⁻¹ * f x) := fun x => by group
-  have hle : commutator G ≤ MonoidHom.eqLocus f g := by
-    rw [_root_.commutator_def G, Subgroup.commutator_le]
-    intro a _ b _
-    show f ⁅a, b⁆ = g ⁅a, b⁆
-    rw [map_commutatorElement, map_commutatorElement, hfg a, hfg b]
-    exact CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (h a) (h b)
-  rw [Group.IsPerfect.commutator_eq_top] at hle
-  ext x
-  exact hle (Subgroup.mem_top x)
-
-private lemma kgInducedAut_apply_mk {K R : Type*} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
-    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
-  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) =
-    θ (QuotientGroup.mk (α k))
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply, centerQuotAut_mk]
-
 theorem exists_universal_cover_lift {K R : Type} [Group K] [Finite K] [Group R]
     (hK : commutator K = ⊤) (θ : K ⧸ Subgroup.center K ≃* R) :
     Finite (HopfCover R) ∧ commutator (HopfCover R) = ⊤ ∧

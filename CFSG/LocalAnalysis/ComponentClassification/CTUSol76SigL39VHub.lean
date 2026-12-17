@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL39Hub
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigQJoin
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -30,7 +34,7 @@ theorem theta_inf_le_oddCoreIn_of_bound (hK : K ∈ kStarComponents N) {V : Subg
         zpowers f ≤ coreActionKernel M ∨
           ⁅M, V⁆ ≤ oddCoreIn (centralizer ({w} : Set G)) := by
     intro w hw hw1 M hM
-    have hw2 : orderOf w = 2 := orderOf_eq_two_of_isKleinFour hV hw hw1
+    have hw2 : orderOf w = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hw hw1
     have hVw : V ≤ centralizer ({w} : Set G) := fun x hx =>
       mem_centralizer_singleton_iff.mpr (comm_of_isKleinFour hV x hx w hw)
     have hfw : f ∈ centralizer ({w} : Set G) := mem_centralizer_singleton_iff.mpr
@@ -90,7 +94,7 @@ theorem wGroup_zpowers_eq_of_four (hq : QuasisimpleTwoPartInput)
         oddCoreIn (twoLayerIn (centralizer ({w} : Set G))) ⊔
           twoLayerIn (K ⊓ centralizer ({w} : Set G)) := fun w hw hw1 =>
     conjClosure_le_of_isKleinFour hq hR1 hG hN hK hK' hne (hVQ hw)
-      (orderOf_eq_two_of_isKleinFour hV hw hw1) hF hFK' fun f hf =>
+      (Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hw hw1) hF hFK' fun f hf =>
         mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hVF hw)) f hf)
   have hVe : ∀ e ∈ E, V ≤ centralizer ({e} : Set G) := fun e he => by
     rw [hVdef, closure_le]
@@ -98,7 +102,7 @@ theorem wGroup_zpowers_eq_of_four (hq : QuasisimpleTwoPartInput)
     · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp (hEu he)).symm
     · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp (hEu' he)).symm
   have hθ : ∀ e ∈ E, e ≠ 1 → theta (zpowers u) e = theta (zpowers u') e := fun e he he1 => by
-    have he2 := orderOf_eq_two_of_isKleinFour hE he he1
+    have he2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he he1
     have h1 : theta (zpowers u) e = theta V e :=
       le_antisymm (theta_mono (zpowers_le.mpr huV) hV2 hVc (hVe e he))
         (theta_le_theta_zpowers_of_bound hK hV hVQ hbound (hEK he) he2 (hVe e he) huV hu1)
@@ -131,8 +135,8 @@ theorem le_normalizer_wGroup_of_vhub (hq : QuasisimpleTwoPartInput)
   have hEc := comm_of_isKleinFour hE
   have hEE : E ≤ centralizer (E : Set G) := le_centralizer_of_le_of_comm le_rfl hEc
   have hVc := comm_of_isKleinFour hV
-  obtain ⟨v, hv, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
-  have hv2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+  obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_isKleinFour hV
+  have hv2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
   have hWv : wGroup E V = wGroup E (zpowers v) :=
     wGroup_eq_wGroup_zpowers_of_mem hq hR1 hG hN hK hK' hne hV hVK' hE (hEB.trans hBQ) hEV hE hEK
       hEV hEE hv hv1
@@ -170,7 +174,7 @@ theorem le_normalizer_wGroup_of_vhub (hq : QuasisimpleTwoPartInput)
     have key : (wGroup B V).map (MulAut.conj g).toMonoidHom = wGroup B V := by
       rw [← hW, map_wGroup, hEg, hzg]
     exact mem_normalizer_iff_map_conj_eq.mpr key
-  · exact (oddCoreIn_le_of_isTwoComponentIn hK'.1).trans
+  · exact (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK'.1).trans
       (oddCoreIn_le_normalizer_wGroup_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
         hEK hBN)
 
@@ -197,10 +201,10 @@ theorem exists_vhub (hK : K ∈ kStarComponents N) (hK' : K' ∈ kStarComponents
     (sup_le (hEK.trans (le_of_mem_kStarComponents hK))
       (hVK'.trans (le_of_mem_kStarComponents hK'))).trans (le_normalizer_kStarKernel N)
   obtain ⟨b, hbC, hb2, hbP⟩ := CFSG.GroupTheory.exists_involution_commute_of_isPGroup_le_normalizer
-    (isPGroup_of_sq_eq_one hPsq) hPN heven
+    (OddStandard.Solomon75.isPGroup_two_of_sq hPsq) hPN heven
   exact ⟨b, hb2, kStarKernel_le_coreActionKernel hK' hbC, kStarKernel_le_coreActionKernel hK hbC,
-    mem_centralizer_iff.mpr fun v hv => hbP v (mem_sup_right hv),
-    mem_centralizer_iff.mpr fun x hx => hbP x (mem_sup_left hx)⟩
+    mem_centralizer_iff.mpr fun v hv => hbP v (Subgroup.mem_sup_right hv),
+    mem_centralizer_iff.mpr fun x hx => hbP x (Subgroup.mem_sup_left hx)⟩
 
 theorem not_mem_of_center_eq_bot (hZ : center (coreQuot K) = ⊥) {b : G} (hb2 : orderOf b = 2)
     (hbQ : b ∈ coreActionKernel K) : b ∉ K := by

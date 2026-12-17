@@ -17,12 +17,8 @@ open CFSG.AGLEmbedding.Norton.MON5_7 CFSG.Monster.Generated CFSG.Monster.B.Pinne
 section Orders
 
 
-theorem finite_Gmat : Finite Gmat :=
-  Nat.finite_of_card_ne_zero (by
-    rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder]; norm_num [CFSG.Open.monsterOrder])
-
 theorem factorization_tbL (h : SylFact) : (Nat.card tbL).factorization 3 = 20 := by
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hpos : Nat.card tbL ≠ 0 := Nat.card_pos.ne'
   have hle := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hpos).1
     (three_pow_twenty_dvd h)
@@ -33,11 +29,11 @@ theorem factorization_tbL (h : SylFact) : (Nat.card tbL).factorization 3 = 20 :=
 
 theorem factorization_ker (h : SylFact) :
     (Nat.card rhoL.ker).factorization 3 = 13 := by
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have h1 := factorization_tbL h
   have h2 := factorization_range h
   rw [card_tbL_eq, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Finsupp.add_apply] at h1
+    add_apply] at h1
   omega
 
 theorem normal_QQ : (QQ.subgroupOf tbL).Normal := by
@@ -49,7 +45,7 @@ theorem normal_QQ : (QQ.subgroupOf tbL).Normal := by
 theorem le_QQ_of_le_ker (h : SylFact) {P : Subgroup tbL} (hP : IsPGroup 3 P)
     (hPK : P ≤ rhoL.ker) : P ≤ QQ.subgroupOf tbL := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hQK : QQ.subgroupOf tbL ≤ rhoL.ker := QQ_le_ker
   let S : Sylow 3 rhoL.ker := Sylow.ofCard ((QQ.subgroupOf tbL).subgroupOf rhoL.ker) (by
     rw [factorization_ker h, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQK).toEquiv,
@@ -70,7 +66,7 @@ theorem le_zpowers_of_le_CQ (h : SylFact) :
     ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw := by
   intro P hPC hP x hx
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite Gmat := finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hxC := hPC hx
   have hPL : IsPGroup 3 (P.subgroupOf tbL) :=
     hP.comap_of_injective tbL.subtype Subtype.val_injective

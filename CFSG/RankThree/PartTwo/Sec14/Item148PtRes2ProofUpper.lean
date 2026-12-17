@@ -16,6 +16,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormali
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepKFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,13 +47,13 @@ theorem center_eq_bot_of_sec14 (hspor : SporadicModels131) {A L : Subgroup G} {c
   have hq := Sec6.isQuasisimple_of_mem_thetaComponentsAt h.toSec13Data.mem_thetaComponentsAt
   rcases (h.chosen136.2 c h.toSec13Data.zpowers_mem_omegaA L h.toSec13Data.mem_lA).1 with
     ⟨⟨φ⟩⟩ | hL3 | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
-  · exact center_eq_bot_of_mulEquiv148 φ hJ2z
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z
   · exact kf148CenterL3 _ hq.1 (Or.inl hL3)
-  · exact center_eq_bot_of_mulEquiv148 φ
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ
       (alternatingGroup.center_eq_bot
         (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num))
-  · exact center_eq_bot_of_mulEquiv148 φ hM22z
-  · exact center_eq_bot_of_mulEquiv148 φ hM12z
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM22z
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
 
 theorem eq_zpowers_sup_of_card {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) (hcL : c ∉ L)
     (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) : A = Subgroup.zpowers c ⊔ (A ⊓ L) := by
@@ -159,26 +166,15 @@ theorem exists_inndiag_model {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
   exact haI
 
 omit [Finite G] in
-theorem le_normalizer_of_conj_mem {H M : Subgroup G}
-    (h : ∀ g ∈ H, ∀ m ∈ M, g * m * g⁻¹ ∈ M) : H ≤ Subgroup.normalizer (M : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  refine ⟨h g hg m, fun hm => ?_⟩
-  have h1 := h g⁻¹ (inv_mem hg) _ hm
-  have e : g⁻¹ * (g * m * g⁻¹) * g⁻¹⁻¹ = m := by group
-  rwa [e] at h1
-
-omit [Finite G] in
 theorem pPrimeCoreOf_centralizer_le [Finite G] (c : G) :
     pPrimeCoreOf 3 (Subgroup.centralizer ({c} : Set G)) ≤
       pPrimeCoreOf 3 (Subgroup.normalizer (Subgroup.zpowers c : Set G)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine le_pPrimeCoreOf ((pPrimeCoreOf_le 3 _).trans
-    (centralizer_singleton_le_normalizer_zpowers c)) ?_ (coprime_card_pPrimeCoreOf 3 _)
+    (ggCentralizer_le_normalizer_zpowers c)) ?_ (coprime_card_pPrimeCoreOf 3 _)
   refine le_trans ?_ (normalizer_le_normalizer_pPrimeCoreOf 3 _)
-  have := CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup (Subgroup.zpowers c)
-  rwa [centralizer_zpowers148] at this
+  have := normalizer_le_centralizer_normalizer (Subgroup.zpowers c)
+  rwa [centralizer_zpowers'] at this
 
 theorem commutator_le_of_inndiag (hKer : Step142PGLKer) {A L : Subgroup G} {c : G}
     (h : Sec14Std G A c L) (hPGL : Sec8.IsZ3PGLThreePi (lBarA c L A))
@@ -202,7 +198,7 @@ theorem commutator_le_of_inndiag (hKer : Step142PGLKer) {A L : Subgroup G} {c : 
   have hCcN : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     centralizer_le_normalizer_of_three_dvd h h3L
   set Z := ⁅V, A⁆ with hZ
-  have hZV : Z ≤ V := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing V A hAV
+  have hZV : Z ≤ V := commutator_le_of_normalized V A hAV
   have hZ3 : ¬ 3 ∣ Nat.card Z := fun h3 => hV3 (h3.trans (Subgroup.card_dvd_of_le hZV))
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
     CFSG.SignalizerFunctor.Helpers.normalized_commutator_normalized A V hAV
@@ -295,12 +291,12 @@ theorem commutator_le_of_inndiag (hKer : Step142PGLKer) {A L : Subgroup G} {c : 
   set M₀ : Subgroup ↥L := (U.comap ψ.toMonoidHom).comap (QuotientGroup.mk' θ) with hM₀
   set M : Subgroup G := M₀.map L.subtype with hM
   have hW3 : ¬ 3 ∣ Nat.card (U.comap ψ.toMonoidHom) := by
-    refine not_three_dvd_card_comap ψ.toMonoidHom hU3 ?_
+    refine not_dvd_card_comap ψ.toMonoidHom hU3 ?_
     rw [(MonoidHom.ker_eq_bot_iff _).mpr ψ.injective, Subgroup.card_bot]
     norm_num
   have hM3 : ¬ 3 ∣ Nat.card M := by
     rw [hM, Subgroup.card_map_of_injective L.subtype_injective]
-    exact not_three_dvd_card_comap _ hW3 (by rw [QuotientGroup.ker_mk']; exact hθ3)
+    exact not_dvd_card_comap _ hW3 (by rw [QuotientGroup.ker_mk']; exact hθ3)
   have hmemM : ∀ l : ↥L, (l : G) ∈ M ↔ ψ (QuotientGroup.mk' θ l) ∈ U := by
     intro l
     constructor
@@ -323,9 +319,9 @@ theorem commutator_le_of_inndiag (hKer : Step142PGLKer) {A L : Subgroup G} {c : 
     simp only [hρ, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply] at h1
     exact h1
   have hAM : A ≤ Subgroup.normalizer (M : Set G) :=
-    le_normalizer_of_conj_mem fun a ha => hconjM a (hAN ha) (hAZ ha)
+    le_normalizer_of_conj fun a ha => hconjM a (hAN ha) (hAZ ha)
   have hZM : Z ≤ Subgroup.normalizer (M : Set G) :=
-    le_normalizer_of_conj_mem fun z hz => hconjM z (hZN hz) (Subgroup.le_normalizer hz)
+    le_normalizer_of_conj fun z hz => hconjM z (hZN hz) (Subgroup.le_normalizer hz)
   set K₀ := Subgroup.centralizer ({c} : Set G) ⊓ thetaQuotCentralizer L with hK₀
   set O := pPrimeCoreOf 3 (Subgroup.centralizer ({c} : Set G)) with hO
   set D := (Z ⊔ M) ⊓ K₀ with hDdef
@@ -337,9 +333,9 @@ theorem commutator_le_of_inndiag (hKer : Step142PGLKer) {A L : Subgroup G} {c : 
     · exact hZ3 h4
     · exact hM3 h4
   have hAD : A ≤ Subgroup.normalizer (D : Set G) :=
-    Late.le_normalizer_inf (le_normalizer_sup_of hAZ hAM)
-      (Late.le_normalizer_inf (hAc.trans Subgroup.le_normalizer)
-        (hAN.trans (normalizer_le_normalizer_thetaQuotCentralizer L)))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAZ hAM)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAc.trans Subgroup.le_normalizer)
+        (hAN.trans (RonanStep131b.s1gen_normalizer_le_quot L)))
   have hDO : D ≤ O := hKer G A c L h hPGL D (inf_le_right.trans le_sup_left) hD3 hAD
   intro z hz
   obtain ⟨u, hzu⟩ := hinner z hz

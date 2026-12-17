@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIO1Main
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFAll
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -208,7 +211,7 @@ theorem fix_three_abs
   obtain ⟨w, hw⟩ := hφ w0
   set T₂ : Subgroup L := T₁.map (MulAut.conj w).toMonoidHom with hT₂
   have hT₂map : T₂.map φ = (T₁.map φ).map (MulAut.conj w0).toMonoidHom := by
-    rw [hT₂, map_map_conj, hw]
+    rw [hT₂, Timmesfeld.RankOne.map_map_conj, hw]
   have hT₂4 : Nat.card (T₂.map φ) = 4 := by
     rw [hT₂map, Subgroup.card_map_of_injective (MulAut.conj w0).injective, hT₁]
   have hne : T₁.map φ ≠ T₂.map φ := by
@@ -246,7 +249,7 @@ theorem fix_three_abs
       ((T.map φ : Subgroup (alternatingGroup (Fin 5))) : Set (alternatingGroup (Fin 5))) →
       (T.map (MulAut.conj r).toMonoidHom).map φ = T.map φ := by
     intro T hT
-    rw [map_map_conj]
+    rw [Timmesfeld.RankOne.map_map_conj]
     exact map_conj_eq_of_mem_normalizer _ hT
   have hD₁r : ∀ k ∈ D₁, (r : G) * k * (r : G)⁻¹ ∈ D₁ := by
     intro k hk

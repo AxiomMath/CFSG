@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,37 +10,6 @@ namespace CFSG.EvenSporadicStandard.M23Std
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem exists_conj_sylow_two [Finite G] {C P₁ P₂ : Subgroup G}
-    (h₁ : P₁ ≤ C ∧ IsPGroup 2 P₁ ∧ ¬ 2 ∣ P₁.relIndex C)
-    (h₂ : P₂ ≤ C ∧ IsPGroup 2 P₂ ∧ ¬ 2 ∣ P₂.relIndex C) :
-    ∃ g ∈ C, ∀ x, x ∈ P₂ ↔ g⁻¹ * x * g ∈ P₁ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hP₁C, hP₁p, hidx₁⟩ := h₁
-  obtain ⟨hP₂C, hP₂p, hidx₂⟩ := h₂
-  have hp₁ : IsPGroup 2 (P₁.subgroupOf C) :=
-    hP₁p.of_equiv (Subgroup.subgroupOfEquivOfLe hP₁C).symm
-  have hp₂ : IsPGroup 2 (P₂.subgroupOf C) :=
-    hP₂p.of_equiv (Subgroup.subgroupOfEquivOfLe hP₂C).symm
-  let S₁ : Sylow 2 ↥C := hp₁.toSylow hidx₁
-  let S₂ : Sylow 2 ↥C := hp₂.toSylow hidx₂
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥C S₁ S₂
-  refine ⟨g, g.2, fun x => ?_⟩
-  by_cases hx : x ∈ C
-  · have h1 : (⟨x, hx⟩ : ↥C) ∈ (S₂ : Subgroup ↥C) ↔ g⁻¹ * ⟨x, hx⟩ * g ∈ (S₁ : Subgroup ↥C) := by
-      rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-      simp [mul_assoc]
-    have e1 : (⟨x, hx⟩ : ↥C) ∈ (S₂ : Subgroup ↥C) ↔ x ∈ P₂ := Subgroup.mem_subgroupOf
-    have e2 : g⁻¹ * ⟨x, hx⟩ * g ∈ (S₁ : Subgroup ↥C) ↔ (g : G)⁻¹ * x * g ∈ P₁ :=
-      Subgroup.mem_subgroupOf (H := P₁) (K := C) (h := g⁻¹ * ⟨x, hx⟩ * g)
-    rw [← e1, h1]
-    exact e2
-  · have hxP₂ : x ∉ P₂ := fun h => hx (hP₂C h)
-    have hxP₁ : (g : G)⁻¹ * x * g ∉ P₁ := fun h => hx (by
-      have := C.mul_mem (C.mul_mem g.2 (hP₁C h)) (C.inv_mem g.2)
-      simpa [mul_assoc] using this)
-    exact ⟨fun h => absurd h hxP₂, fun h => absurd h hxP₁⟩
 
 theorem exists_mem_normalizer_conj_eq [Finite G] {z z' g : G} {T : Subgroup G}
     (hT : T ≤ centralizer ({z} : Set G) ∧ IsPGroup 2 T ∧

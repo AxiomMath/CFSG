@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Statement
 public import CFSG.RankThree.GF2n.Smith81.Sec1Types
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -49,43 +50,6 @@ theorem CaseE6.exists_linSetup {M Q Z B : Subgroup G} {n : ℕ} (h : CaseE6 M Q 
 @[expose] def HasDimOn (V Z : Subgroup G) (k : ℕ) (x : G) : Prop :=
   Nat.card ↥(⁅V, Subgroup.zpowers x⁆ ⊔ Z) = Nat.card Z ^ (k + 1)
 
-theorem card_sup_mul_card_inf_of_normalizer {A C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ C) * Nat.card ↥(A ⊓ C) = Nat.card ↥A * Nat.card ↥C := by
-  have hAC : A ⊔ C ≤ Subgroup.normalizer (A : Set G) := sup_le Subgroup.le_normalizer hC
-  have hN : (A.subgroupOf (A ⊔ C)).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAC
-  have hsup : C.subgroupOf (A ⊔ C) ⊔ A.subgroupOf (A ⊔ C) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (le_sup_right : C ≤ A ⊔ C) (le_sup_left : A ≤ A ⊔ C),
-      show C ⊔ A = A ⊔ C from sup_comm C A, Subgroup.subgroupOf_self]
-  have h1 : (A.subgroupOf (A ⊔ C)).relIndex (C.subgroupOf (A ⊔ C) ⊔ A.subgroupOf (A ⊔ C)) =
-      (A.subgroupOf (A ⊔ C)).relIndex (C.subgroupOf (A ⊔ C)) :=
-    Subgroup.relIndex_sup_right (H := C.subgroupOf (A ⊔ C)) (K := A.subgroupOf (A ⊔ C))
-  rw [hsup, Subgroup.relIndex_top_right] at h1
-  have key1 : Nat.card ↥(A ⊔ C) = Nat.card ↥A * (A.subgroupOf (A ⊔ C)).index := by
-    have h := Subgroup.card_mul_index (H := A.subgroupOf (A ⊔ C))
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : A ≤ A ⊔ C)).toEquiv] at h
-    exact h.symm
-  have hinf : A.subgroupOf (A ⊔ C) ⊓ C.subgroupOf (A ⊔ C) = (A ⊓ C).subgroupOf (A ⊔ C) := by
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-  have h5 : Nat.card ↥(C.subgroupOf (A ⊔ C)) = Nat.card ↥C :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : C ≤ A ⊔ C)).toEquiv
-  have h6 : Nat.card ↥((A ⊓ C).subgroupOf (A ⊔ C)) = Nat.card ↥(A ⊓ C) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      ((inf_le_left : A ⊓ C ≤ A).trans (le_sup_left : A ≤ A ⊔ C))).toEquiv
-  have key2 : Nat.card ↥C = Nat.card ↥(A ⊓ C) *
-      (A.subgroupOf (A ⊔ C)).relIndex (C.subgroupOf (A ⊔ C)) := by
-    have h := Subgroup.card_mul_index
-      (H := (A.subgroupOf (A ⊔ C)).subgroupOf (C.subgroupOf (A ⊔ C)))
-    have hm := Subgroup.card_map_of_injective
-      (K := (A.subgroupOf (A ⊔ C)).subgroupOf (C.subgroupOf (A ⊔ C)))
-      (C.subgroupOf (A ⊔ C)).subtype_injective
-    rw [Subgroup.subgroupOf_map_subtype, hinf, h6] at hm
-    rw [← hm, h5] at h
-    exact h.symm
-  rw [key1, h1, key2]
-  ring
-
 theorem Q_le_normalizer_of_Z_le [Finite G] {M Q Z : Subgroup G}
     (H : StrothHyp M Q Z) {A : Subgroup G} (hZA : Z ≤ A) (hAQ : A ≤ Q) :
     Q ≤ Subgroup.normalizer (A : Set G) := by
@@ -128,12 +92,6 @@ theorem card_eq_pow_of_sectionIso {K : Type} [Field K] {n : ℕ} {A Z : Subgroup
   rw [← h]
   ring
 
-private theorem le_Lgen_aux (M L : Subgroup G) : L ≤ Lgen M L := by
-  unfold Lgen
-  have h1 : conjSubgroup 1 L ≤ ⨆ (m : G) (_ : m ∈ M), conjSubgroup m L :=
-    le_iSup₂_of_le 1 M.one_mem le_rfl
-  rwa [conjSubgroup_one] at h1
-
 theorem LinSetup.width [Finite G] {M Q Z B : Subgroup G} {n : ℕ}
     {V₁ V₂ : Subgroup G} (H : StrothHyp M Q Z) (h : LinSetup M Q Z B n V₁ V₂) :
     Width Q Z n := by
@@ -141,7 +99,7 @@ theorem LinSetup.width [Finite G] {M Q Z B : Subgroup G} {n : ℕ}
     hs₁, hs₂, hswap, hcent⟩ := h
   obtain ⟨-, hN₁, ψ₁, -⟩ := hs₁
   obtain ⟨-, hN₂, ψ₂, -⟩ := hs₂
-  have hA := card_sup_mul_card_inf_of_normalizer (A := V₁) (C := V₂)
+  have hA := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := V₁) (B := V₂)
     (le_trans hV₂Q (Q_le_normalizer_of_Z_le H hZV₁ hV₁Q))
   rw [hsup, hint] at hA
   have hV₁c := card_eq_pow_of_sectionIso hZV₁ hcard ψ₁
@@ -198,7 +156,7 @@ theorem CaseE6.two_le [Finite G] {M Q Z B : Subgroup G} {n : ℕ}
       rw [hZQeq]
       exact hc.le
     have hBeq : B = Z :=
-      Subgroup.eq_of_le_of_card_ge hBZ (le_of_eq (by rw [hg, card_conjSubgroup]))
+      Subgroup.eq_of_le_of_card_ge hBZ (le_of_eq (by rw [hg, Stroth80.natCard_conjSubgroup]))
     exact hc.ne hBeq
   ·
     obtain ⟨K, hK, hfin, hcard, φ, hrange, hker, V₁, V₂, hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hsup,
@@ -232,7 +190,7 @@ theorem CaseE6.two_le [Finite G] {M Q Z B : Subgroup G} {n : ℕ}
     unfold IsTIMod
     intro m hm
     left
-    rw [conjSubgroup_eq_self_iff.mpr (hc.hyp.Q_normal.2 hm), inf_idem]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Q_normal.2 hm), inf_idem]
 
 def linInvT {K : Type} [Field K] {n : ℕ} (g : GL (Fin n) K) : GL (Fin n) K :=
   ⟨((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)ᵀ, (g : Matrix (Fin n) (Fin n) K)ᵀ,
@@ -323,5 +281,18 @@ theorem LinSetup.symm {M Q Z B : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
     refine ⟨x⁻¹, M.inv_mem hx, ?_⟩
     rw [← hxV, ← CFSG.RankThree.GF2n.conjSubgroup_mul, _root_.inv_mul_cancel,
       CFSG.RankThree.GF2n.conjSubgroup_one]
+
+end CFSG.RankThree.GF2n.Smith81
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Open
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} {n : ℕ} {V₁ : Subgroup G} {V₂ : Subgroup G}
 
 end CFSG.RankThree.GF2n.Smith81

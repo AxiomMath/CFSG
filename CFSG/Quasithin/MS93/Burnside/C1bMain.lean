@@ -6,6 +6,7 @@ public import CFSG.Quasithin.MS93.S45Q4PD
 public import CFSG.Quasithin.MS93.S45UA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.MS93Support.S45CircA
 public import CFSG.Quasithin.MS93.S45Phi1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -79,9 +80,9 @@ theorem burnsideC1b_commutator_qv_whv_le_of_rig (c : Ctx M T L φ) (hZV : c.HZV)
       Qv (puAmalgam h.le) (p a)⁆ =
       (⁅Vcirc h.le L (p (a + 2)) ⊔ ZM _ (p (a + 2)), Qv (puAmalgam h.le) (p a)⁆).map
         (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hKQ hg)]
+    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' (hKQ hg)]
   rw [e]
-  exact (Subgroup.map_mono hle).trans (map_conj_eq_of_mem_normalizer (hKV hg)).le
+  exact (Subgroup.map_mono hle).trans (map_conj_eq_of_mem_normalizer' (hKV hg)).le
 
 theorem burnsideC1b_commutator_inf_zm_le_vcirc_of_pair (c : Ctx M T L φ) (h14 : MS14AS)
     (hSQ : SQTKQuot) (hZV : c.HZV) (hq : 4 ≤ Fintype.card F)
@@ -123,25 +124,25 @@ theorem burnsideC1b_commutator_inf_zm_le_vcirc_of_pair (c : Ctx M T L φ) (h14 :
     stab_le_normalizer_ltil h _
   have hKK : K ≤ Subgroup.normalizer (K : Set (puAmalgam h.le).Universal) := Subgroup.le_normalizer
   have hKV : K ≤ Subgroup.normalizer (V : Set (puAmalgam h.le).Universal) :=
-    MS93.le_normalizer_commutator hKQ hKL
+    le_normalizer_commutator_of hKQ hKL
   have hKVc : K ≤ Subgroup.normalizer (Vc : Set (puAmalgam h.le).Universal) :=
     c.stab_le_normalizer_vcirc _
   have hKZ : K ≤ Subgroup.normalizer (Z : Set (puAmalgam h.le).Universal) :=
     stab_le_normalizer_zm _ _
   have hKVh : K ≤ Subgroup.normalizer (Vh : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup hKVc hKZ
+    A1a.le_normalizer_sup hKVc hKZ
   have hKWh : K ≤ Subgroup.normalizer (Wh : Set (puAmalgam h.le).Universal) :=
     S4A.le_normalizer_conjCl _ _
   have hKX₁ : K ≤ Subgroup.normalizer (X₁ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
   have hKX₂ : K ≤ Subgroup.normalizer (X₂ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh
   have hKY₁ : K ≤ Subgroup.normalizer (Y₁ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (MS93.le_normalizer_commutator hKX₁ hKK) hKWh
+    A1a.le_normalizer_sup (le_normalizer_commutator_of hKX₁ hKK) hKWh
   have hKY₂ : K ≤ Subgroup.normalizer (Y₂ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (MS93.le_normalizer_commutator hKX₂ hKK) hKWh
+    A1a.le_normalizer_sup (le_normalizer_commutator_of hKX₂ hKK) hKWh
   have hKXs : K ≤ Subgroup.normalizer (Xs : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup hKY₁ hKY₂
+    A1a.le_normalizer_sup hKY₁ hKY₂
   have hX₁₂Q : X₁ ⊔ X₂ ≤ Q := c.top_le_qv hp hp' ha (by omega) hpp'
   have hX₁Q : X₁ ≤ Q := le_sup_left.trans hX₁₂Q
   have hX₂Q : X₂ ≤ Q := le_sup_right.trans hX₁₂Q
@@ -274,7 +275,7 @@ theorem burnsideC1b_commutator_inf_zm_le_vcirc_of_pair (c : Ctx M T L φ) (h14 :
       (hc Y₁ htop₁ hY1) (hc Y₂ htop₂ hY2)
   have hLtp : ⁅Lt, Lt⁆ = Lt := S4A.ltil_perfect h hα
   have hVn : K ≤ Subgroup.normalizer ((⁅V, Lt⁆ : Subgroup _) : Set (puAmalgam h.le).Universal) :=
-    MS93.le_normalizer_commutator hKV hKL
+    le_normalizer_commutator_of hKV hKL
   have hVLt : ⁅V, Lt⁆ = V := by
     refine le_antisymm (Subgroup.le_normalizer_iff_commutator_le_left.mp (hLK.trans hKV)) ?_
     exact S46.commutator_le_of_perfect hLtp le_rfl le_rfl (hLK.trans hVn) (hQK.trans hVn)

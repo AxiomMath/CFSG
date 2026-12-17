@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDModelCommute
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSU34
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSixGensWindows
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -64,7 +65,7 @@ theorem blockEmb_range_four (hK : Nat.card K = 4) {n a : ℕ} (ha : a + 4 ≤ n)
     SixPoint.qTwoSixWin_range (K := K) (m := n) (k := 3) (i := a) (by omega),
     SixPoint.qTwoSixWin_range (K := K) (m := n) (k := 3) (i := a + 1) (by omega),
     ← pma3_window_union (n := n) (a := a) ha]
-  exact (coordBlockSU_sup_three (K := K) hK
+  exact (qTwoS34_sup_eq (K := K) hK
     (A := Finset.univ.map (SixPoint.qTwoSixWinEmb (m := n) (k := 3) (i := a) (by omega)))
     (B := Finset.univ.map (SixPoint.qTwoSixWinEmb (m := n) (k := 3) (i := a + 1) (by omega)))
     (by simp) (by simp)

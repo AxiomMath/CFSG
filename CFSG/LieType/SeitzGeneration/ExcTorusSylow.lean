@@ -33,7 +33,7 @@ variable {G : Type*} [Group G] {p m : ℕ}
 theorem rank_le (h : SylowTorus G p m) (hp : p.Prime) {F : Subgroup G} (hF : IsElemAbelian p F) :
     Nat.card F ≤ p ^ m := by
   obtain ⟨T, E, -, hconj, hET, hE, -, hcard⟩ := h.exists_torus
-  obtain ⟨g, hg⟩ := hconj F (isPGroup_of_isElemAbelian hF)
+  obtain ⟨g, hg⟩ := hconj F (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF)
   have hfin : Finite E := Nat.finite_of_card_ne_zero (by rw [hcard]; exact (pow_pos hp.pos m).ne')
   have hle : F.map (MulAut.conj g⁻¹).toMonoidHom ≤ E := by
     rintro _ ⟨x, hx, rfl⟩

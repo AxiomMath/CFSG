@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1P89D8
 public import CFSG.GH74.GLS.C3.Layer1.St1P89Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -90,7 +94,7 @@ theorem Inv4.exists_inv {a b c d : G} (h : Inv4 a b c d) {g : G}
 theorem Inv4.isElemAbelian {a b c d : G} (h : Inv4 a b c d) {H : Subgroup G}
     (hH : ∀ g : G, g ∈ H ↔ ∃ i j k l : ℕ, g = a ^ i * b ^ j * c ^ k * d ^ l) :
     Open.IsElemAbelian 2 H := by
-  rw [isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   constructor
   · intro g hg g' hg'
     obtain ⟨i, j, k, l, rfl⟩ := (hH g).mp hg
@@ -105,17 +109,17 @@ theorem card_sup_zpowers_two {H : Subgroup G} {y : G} (hy2 : y ^ 2 = 1) (hyH : y
     (hc : ∀ h ∈ H, h * y = y * h) : Nat.card ↥(H ⊔ zpowers y) = Nat.card ↥H * 2 := by
   have hcomm : ∀ a ∈ H, ∀ b ∈ zpowers y, a * b = b * a := by
     intro a ha b hb
-    rcases mem_zpowers_of_sq hy2 hb with h | h
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy2 hb with h | h
     · rw [h]; simp
     · rw [h]; exact hc a ha
   have hinf : H ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    rcases mem_zpowers_of_sq hy2 hg.2 with h | h
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy2 hg.2 with h | h
     · rw [h]; exact Subgroup.one_mem _
     · exact absurd (h ▸ hg.1) hyH
   have hy1 : y ≠ 1 := fun h => hyH (h ▸ H.one_mem)
-  rw [card_sup_of_commute hcomm hinf, card_zpowers_two hy2 hy1]
+  rw [card_sup_eq_mul hcomm hinf, card_zpowers_two hy2 hy1]
 
 theorem eq_sup4 {a b c d : G} {H : Subgroup G}
     (hH : ∀ g : G, g ∈ H ↔ ∃ i j k l : ℕ, g = a ^ i * b ^ j * c ^ k * d ^ l) :
@@ -290,15 +294,15 @@ theorem z_not_mem_V1 (c : Cfg89T G T P Q u z x f r s) : z ∉ zpowers u ⊔ zpow
   intro hz
   have hcomm : ∀ a ∈ zpowers u, ∀ b ∈ zpowers f, a * b = b * a := by
     intro a ha b hb
-    rcases mem_zpowers_of_sq c.u2 ha with h | h <;> rcases mem_zpowers_of_sq c.f2 hb with h' | h'
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.u2 ha with h | h <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.f2 hb with h' | h'
     · simp [h, h']
     · simp [h, h']
     · simp [h, h']
     · rw [h, h']; exact (inv4_A c).ab
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcomm hz
+  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm hz
   have : z = 1 := by
     apply c.P_inf_Qf c.z_mem
-    rcases mem_zpowers_of_sq c.u2 ha with h | h <;> rcases mem_zpowers_of_sq c.f2 hb with h' | h'
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.u2 ha with h | h <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.f2 hb with h' | h'
     · exact ⟨1, Q.one_mem, 0, by rw [← hab, h, h']; simp⟩
     · exact ⟨1, Q.one_mem, 1, by rw [← hab, h, h']; simp⟩
     · exact ⟨u, c.u_mem, 0, by rw [← hab, h, h']; simp⟩
@@ -378,13 +382,13 @@ theorem EA_ne_EB (c : Cfg89T G T P Q u z x f r s) : EA c ≠ EB c := by
       · exact (inv4_B c).bd
       · exact (inv4_B c).cd
     have h1 : a * (r * s) = (r * s) * a := Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
-    rcases mem_zpowers_of_sq c.rs_sq hb with h2 | h2
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.rs_sq hb with h2 | h2
     · rw [h2]; simp
     · rw [h2]; exact h1
   have hs' : s ∈ (zpowers u ⊔ zpowers f ⊔ zpowers z) ⊔ zpowers (r * s) := by
     simpa only [sup_assoc] using hs
-  obtain ⟨v, hv, b, hb, hvb⟩ := mem_sup_of_commute hcomm hs'
-  rcases mem_zpowers_of_sq c.rs_sq hb with h2 | h2
+  obtain ⟨v, hv, b, hb, hvb⟩ := mem_sup_of_comm hcomm hs'
+  rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.rs_sq hb with h2 | h2
   · rw [h2, mul_one] at hvb
     exact not_mem_V2 c c.s_mem c.s_ne_one c.s_ne_z (hvb ▸ hv)
   · rw [h2] at hvb
@@ -640,10 +644,10 @@ theorem E16_le_M0 (c : Cfg89T G T P Q u z x f r s) (hQ' : ∀ q ∈ Q, q = 1 ∨
     E ≤ M0 c := by
   classical
   by_contra hne
-  obtain ⟨y, hyE, hyM⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨y, hyE, hyM⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hyT : y ∈ T := hE hyE
-  have hcomm := (isElemAbelian_iff.mp hel).1
-  have hsq := (isElemAbelian_iff.mp hel).2
+  have hcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).1
+  have hsq := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).2
   have hy2 : y ^ 2 = 1 := hsq y hyE
   obtain ⟨my, hmy, hyx⟩ : ∃ m ∈ M0 c, y = m * x := by
     rcases T_cases c hyT with h | h
@@ -769,10 +773,10 @@ theorem E_le_EA_or_EB (c : Cfg89T G T P Q u z x f r s) (hQ' : ∀ q ∈ Q, q = 1
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hA, hB⟩ := hcon
-  obtain ⟨e1, he1E, he1A⟩ := IsConcreteLE.not_le_iff_exists.mp hA
-  obtain ⟨e2, he2E, he2B⟩ := IsConcreteLE.not_le_iff_exists.mp hB
-  have hcomm := (isElemAbelian_iff.mp hel).1
-  have hsq := (isElemAbelian_iff.mp hel).2
+  obtain ⟨e1, he1E, he1A⟩ := not_le_iff_exists_mem_notMem.mp hA
+  obtain ⟨e2, he2E, he2B⟩ := not_le_iff_exists_mem_notMem.mp hB
+  have hcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).1
+  have hsq := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).2
   obtain ⟨p1, i1, j1, he1, hp1⟩ := inv_M0_cases c hQ' (hEM he1E) (hsq e1 he1E)
   obtain ⟨p2, i2, j2, he2, hp2⟩ := inv_M0_cases c hQ' (hEM he2E) (hsq e2 he2E)
   have hp1' : p1 = r * s ∨ p1 = z * (r * s) := by

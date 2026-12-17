@@ -29,6 +29,8 @@ public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -37,20 +39,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open Polynomial
 open CFSG.RankThree.PartOne.KCPrimary
 open CFSG.LieType.SemisimpleCentralizers.Held CFSG.LieType.SemisimpleCentralizers.HeldLang
-
-private theorem ggK1A_fixSub_conj_eq_centralizer {R : Type} [Group R] (r : R) :
-    ggFixSub (MulAut.conj r) = Subgroup.centralizer ({r} : Set R) := by
-  ext l
-  rw [mem_ggFixSub, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have h1 : r * l = l * r := by
-      calc r * l = r * l * r⁻¹ * r := by group
-        _ = l * r := by rw [h]
-    exact h1.symm
-  · intro h
-    calc r * l * r⁻¹ = l * r * r⁻¹ := by rw [← h]
-      _ = l := by group
 
 private theorem ggK1A_core_quasisimple {R L' : Type} [Group L'] [Group R]
     (ψ : L' →* R) (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
@@ -392,7 +380,7 @@ private lemma orbitList_true_ne_two (p nf : ℕ) (m : List ℕ) (hd : ggMultOrd 
   exact congrArg₂ (· ++ ·) (orbit_head_true nf (m.headD 0))
     (orbit_tail nf m (List.range ((p - 1) / 2 + 1)))
 
-private lemma orbitList_eq (p nf : ℕ) (tw : Bool) (m : List ℕ) :
+public lemma orbitList_eq (p nf : ℕ) (tw : Bool) (m : List ℕ) :
     ((ggK1ACo_orbitKindList p nf tw m).map (ggK1ACo_kindOrbit nf)) =
       (ggMultDatumA p nf (ggMultOrd p nf) tw m).orbits := by
   cases tw
@@ -468,15 +456,6 @@ private lemma subsingleton_statedSL_one (K : Type) [Field K] : Subsingleton ↥(
   obtain ⟨y, hy⟩ := MonoidHom.mem_range.mp b.2
   exact Subtype.ext (by rw [← hx, ← hy, Subsingleton.elim x y])
 
-private lemma solvable_sl_two_card_two {E : Type} [Field E] [Finite E] (hE : Nat.card E = 2) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) := by
-  have : Fintype E := Fintype.ofFinite E
-  have hq : Fintype.card E = 2 := by rw [← Nat.card_eq_fintype_card]; exact hE
-  have h6 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) E) = 6 := by
-    rw [Matrix.card_SL_field (n := 2) (𝔽 := E)]
-    simp [hq]
-  exact CFSG.GroupTheory.groups_order_below_sixty_solvable (by rw [h6]; norm_num)
-
 private lemma solvable_su_two_four {E : Type} [Field E] [Finite E] (hE : Nat.card E = 4) :
     Group.IsSolvable ↥(StatedSU 2 2 E) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -491,7 +470,7 @@ private lemma solvable_su_two_four {E : Type} [Field E] [Finite E] (hE : Nat.car
     simpa using CFSG.LieType.Steinberg.card_fixedSubfield (F := E) (p := 2) (f := 1) h4
   have hsolv : Group.IsSolvable
       (Matrix.SpecialLinearGroup (Fin 2) ↥(CFSG.LieType.Steinberg.fixedSubfield E 2 1)) :=
-    solvable_sl_two_card_two hk
+    isSolvable_SL_two hk
   have := hsolv
   exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 
@@ -514,17 +493,6 @@ private theorem ggK1A_isQuasisimple_map {G R : Type} [Group G] [Group R] (π : G
       simpa using this
     exact Subgroup.mem_center_iff.mp (hker (MonoidHom.mem_ker.mpr hxπ)) (y : G)
   exact CFSG.LocalCores.isQuasisimple_of_surjective hH (π.subgroupMap H) hf hk
-
-private theorem ggK1A_isSolvable_map {G R : Type} [Group G] [Group R] (π : G →* R)
-    {H : Subgroup G} (hH : Group.IsSolvable ↥H) : Group.IsSolvable ↥(H.map π) := by
-  have := hH
-  exact Group.isSolvable_of_surjective (f := π.subgroupMap H) (π.subgroupMap_surjective H)
-
-private theorem ggK1A_not_isSolvable_of_isQuasisimple {Q : Type} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  have : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have : Group.IsPerfect Q := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q
 
 private lemma hasOrbit_of_kindOrbit_qs_true {nf : ℕ} {k : ggK1ACo_Kind}
     (h : (ggK1ACo_kindOrbit nf k).qs = true) : ggK1ACo_Kind.hasOrbit k = true := by
@@ -659,7 +627,7 @@ private lemma ggK1A_solvable_sl_two_two {p nf N : ℕ} {K : Type} [Field K]
     rw [Nat.card_eq_fintype_card, hcard, ← pow_mul]
     rw [Nat.mul_comm nf e, hfe, pow_one]
   have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) :=
-    solvable_sl_two_card_two h2
+    isSolvable_SL_two h2
   exact Group.isSolvable_of_surjective (f := eiso.symm.toMonoidHom) eiso.symm.surjective
 
 private lemma ggK1A_solvable_sl_large {p nf N : ℕ} {K : Type} [Field K]
@@ -813,7 +781,7 @@ private theorem ggK1A_image_quasisimple_iff {p nf N : ℕ} {K : Type} [Field K]
   · intro hq
     by_contra hB
     have hsolv := ggK1A_isSolvable_map π (ggK1A_solvable_of_not_quasisimple B i hB)
-    exact ggK1A_not_isSolvable_of_isQuasisimple hq hsolv
+    exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hq hsolv
   · exact fun hB => ggK1A_isQuasisimple_map π hker hB
 
 private theorem ggK1A_image_hqs {p nf N : ℕ} {K : Type} [Field K]
@@ -905,7 +873,7 @@ private lemma ggK1A_sl_two_le {p nf N : ℕ} {K : Type} [Field K]
     solvable_sl_le_one m' hmle E
   have hsolvB : Group.IsSolvable ↥(B.A i) :=
     Group.isSolvable_of_surjective (f := eiso.symm.toMonoidHom) eiso.symm.surjective
-  exact ggK1A_not_isSolvable_of_isQuasisimple hBq hsolvB
+  exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hBq hsolvB
 
 private lemma ggK1A_su_two_le {p nf N : ℕ} {K : Type} [Field K]
     {G : Type} [Group G] {tw : Bool} {xhat : G} {m : List ℕ}
@@ -922,7 +890,7 @@ private lemma ggK1A_su_two_le {p nf N : ℕ} {K : Type} [Field K]
     solvable_su_le_one m' ((2 ^ nf) ^ e) hmle E
   have hsolvB : Group.IsSolvable ↥(B.A i) :=
     Group.isSolvable_of_surjective (f := eiso.symm.toMonoidHom) eiso.symm.surjective
-  exact ggK1A_not_isSolvable_of_isQuasisimple hBq hsolvB
+  exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hBq hsolvB
 
 private lemma ggK1A_label_sl {p nf N : ℕ} {K : Type} [Field K]
     {G : Type} [Group G] {R : Type} [Group R] {tw : Bool} {xhat : G} {m : List ℕ}
@@ -1277,7 +1245,7 @@ private lemma ggK1A_image_hfactor {p nf N : ℕ} {K : Type} [Field K]
   have hBq : CFSG.IsQuasisimple ↥(B.A i) := (B.hqsKind i).mpr hqsT
   have hcomp := (TCJ.ggTCJ_descent π hπ hker (MulAut.conj xhat)
     (MulAut.conj (π xhat)) (ggK1A_conj_induced π xhat) (B.A i) (B.hfactor i hBq)).1
-  simpa [ggK1A_image, ggK1A_fixSub_conj_eq_centralizer] using hcomp
+  simpa [ggK1A_image, ggK1Dn_fixSub_conj] using hcomp
 
 theorem ggK1A_transport {p nf N : ℕ} {K : Type} [Field K] {G : Type} [Group G] [Finite G]
     {R : Type} [Group R] (π : G →* R) (hπ : Function.Surjective π)

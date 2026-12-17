@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.UniNormalAut
 public import CFSG.HardMathSupport.Dickson.Bal207.FCBlock
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUBlock
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -19,7 +21,7 @@ theorem uni_conj_inl_inr_left {N G : Type*} [Group N] [Group G] {φ : G →* Mul
     (d : N) (σ : G) (m : N) :
     ((SemidirectProduct.inl d * SemidirectProduct.inr σ : N ⋊[φ] G) * SemidirectProduct.inl m *
       (SemidirectProduct.inl d * SemidirectProduct.inr σ)⁻¹).left = d * φ σ m * d⁻¹ := by
-  rw [uni_conj_inl_left]
+  rw [conj_inl_left]
   simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right, SemidirectProduct.left_inl,
     SemidirectProduct.right_inl, SemidirectProduct.left_inr, SemidirectProduct.right_inr,
     map_one, mul_one, one_mul]

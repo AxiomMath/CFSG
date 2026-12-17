@@ -91,7 +91,7 @@ private lemma ggWAutQ_cls_eq_of_isSquare (Q : QuadraticForm (ZMod 3) V) (h2 : (2
       ⟨reflect Q w, reflect_mem_orthogonalGroup Q w⟩ := by
     refine Subtype.ext ?_
     change g * reflect Q v * g⁻¹ = reflect Q w
-    rw [reflect_conj hg, hgv, reflect_smul_of_ne_zero (div_ne_zero hc0 hw)]
+    rw [reflect_conj hg, hgv, LieType.Universal.Spin.reflect_smul_of_ne_zero (div_ne_zero hc0 hw)]
   rw [ggWAutQ_cls_def, ggWAutQ_cls_def, ← hconj, map_mul, map_mul, map_inv,
     mul_comm (Group.Abelianization.of (⟨g, hg⟩ : QuadraticMap.orthogonalGroup Q)), mul_inv_cancel_right]
 

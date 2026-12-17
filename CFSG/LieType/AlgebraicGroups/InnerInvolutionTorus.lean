@@ -118,9 +118,10 @@ theorem unitCo_kills_sqEqns_iff
     change endMatrix τ _ = endMatrix τ _
     rw [hM, Units.val_one, endMatrix_one]
   · intro h f hf
-    have hle : sqEqns τ k ⊆ RingHom.ker (unitCo k (D := F) g) := by
+    have hle : sqEqns τ k ⊆ RingHom.ker (unitCo k (D := F) g).toRingHom := by
       rintro _ ⟨⟨a, b⟩, rfl⟩
-      rw [SetLike.mem_coe, RingHom.mem_ker, hentry, h, Units.val_one, endMatrix_one, sub_self]
+      rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, hentry, h,
+        Units.val_one, endMatrix_one, sub_self]
       rfl
     exact (Ideal.span_le.2 hle) hf
 
@@ -253,7 +254,7 @@ theorem exceptional_Lang_inner_involution_torus_conjugacy
       rw [← modGLPoint_ofConv_eq_unitCo]
       exact (mem_subgroupIdeal.1 hf) _ ⟨_, hmem, rfl⟩
     have hS' := (unitCo_kills_sqEqns_iff (k := k) (h⁻¹ * dk b * h)).2 hsq
-    have hle : Jy ≤ RingHom.ker (unitCo k (D := k) (h⁻¹ * dk b * h)) :=
+    have hle : Jy ≤ RingHom.ker (unitCo k (D := k) (h⁻¹ * dk b * h)).toRingHom :=
       sup_le (fun f hf => hI' f hf) (fun f hf => hS' f hf)
     exact hle hf
   let φ : (Fin τ.rank → Bool) → ((GLCoord k (Label τ) ⧸ Jy) →ₐ[k] (GLCoord k (Label τ) ⧸ I)) :=
@@ -301,7 +302,7 @@ theorem exceptional_Lang_inner_involution_torus_conjugacy
   have hxS := (unitCo_kills_sqEqns_iff (k := k) x).2 hx2
   have hxJ : ∀ f ∈ Jy, unitCo k (D := L) x f = 0 := fun f hf =>
     (sup_le (fun f hf => hxI f hf) (fun f hf => hxS f hf) :
-      Jy ≤ RingHom.ker (unitCo k (D := L) x)) hf
+      Jy ≤ RingHom.ker (unitCo k (D := L) x).toRingHom) hf
   obtain ⟨b, z, hz⟩ := exceptional_Lang_constructible_point_surjectivity_field_extension
     (fun _ : Fin τ.rank → Bool => GLCoord k (Label τ) ⧸ I) φ hsurj
     (Ideal.Quotient.liftₐ Jy (unitCo k (D := L) x) hxJ)

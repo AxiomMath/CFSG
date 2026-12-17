@@ -72,7 +72,7 @@ theorem exists_u3R2_canonical_of_card_sylow (h : U3Start G L f t T)
     · refine sup_le le_sup_left ?_
       rw [← hsup]
       exact sup_le (sup_le ((szT₁_le_left L T).trans le_sup_left) le_sup_right)
-        (zpowers_le.mpr (mem_sup_left htT))
+        (zpowers_le.mpr (Subgroup.mem_sup_left htT))
   have hAR₂ : szA L T t ⊓ R₂ = szA₁ (szT₁ L T) := by
     apply le_antisymm
     · rw [← hc.inf]

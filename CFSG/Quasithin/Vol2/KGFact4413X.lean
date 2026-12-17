@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E6TorusCover
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -63,25 +66,7 @@ theorem commutator_normalizer_le {S D : Subgroup X}
   · exact Subgroup.mul_mem _ (hDN hd₁) (hDN hd₂)
   · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hDN hd₁) (hDN hd₂)) (Subgroup.inv_mem _ (hDN hd₁))
 
-theorem eq_one_of_odd_of_pow_two_pow {x : X} (hx : Odd (orderOf x)) {m : ℕ}
-    (h : x ^ 2 ^ m = 1) : x = 1 := by
-  have hdvd : orderOf x ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one h
-  have hcop : Nat.Coprime (orderOf x) (2 ^ m) :=
-    Nat.Coprime.pow_right m (Nat.coprime_two_right.2 hx)
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-
 variable [Finite X]
-
-theorem mem_of_mem_normalizer_of_pow {S : Subgroup X} (hS : IsSylowTwoOf S ⊤) {x : X}
-    (hx : x ∈ Subgroup.normalizer (S : Set X)) {e : ℕ} (hxe : x ^ 2 ^ e = 1) : x ∈ S := by
-  have hx2 : IsPGroup 2 (Subgroup.zpowers x) := by
-    rintro ⟨_, k, rfl⟩
-    refine ⟨e, Subtype.ext ?_⟩
-    show (x ^ k) ^ 2 ^ e = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxe, one_zpow]
-  have hsup := IsPGroup.to_sup_of_normal_right' hx2 hS.2.1 (Subgroup.zpowers_le.2 hx)
-  have hle := (A4.isSylowTwoOf_iff_maximal.1 hS).2.2 _ le_top hsup le_sup_right
-  exact hle (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
 
 theorem odd_orderOf_of_complement {S D : Subgroup X} (hS : IsSylowTwoOf S ⊤)
     (hDN : D ≤ Subgroup.normalizer (S : Set X)) (hDS : D ⊓ S = ⊥) {d : X} (hd : d ∈ D) :
@@ -94,7 +79,7 @@ theorem odd_orderOf_of_complement {S D : Subgroup X} (hS : IsSylowTwoOf S ⊤)
   have he : (d ^ k) ^ 2 ^ 1 = 1 := by
     rw [pow_one, ← pow_mul, mul_two, ← hk, pow_orderOf_eq_one]
   have hmem : d ^ k ∈ D ⊓ S :=
-    ⟨D.pow_mem hd k, mem_of_mem_normalizer_of_pow hS (hDN (D.pow_mem hd k)) he⟩
+    ⟨D.pow_mem hd k, A6.Aut20.mem_of_le_normalizer20 hS (hDN (D.pow_mem hd k)) he⟩
   rw [hDS, Subgroup.mem_bot] at hmem
   exact pow_ne_one_of_lt_orderOf hk0.ne' (by omega) hmem
 
@@ -108,26 +93,13 @@ theorem isSylowTwoOf_map {φ : X →* X'} (hφ : Function.Surjective φ) {S : Su
   rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
   exact fun h2 => h1 (h2.trans (Subgroup.index_map_dvd S hφ))
 
-theorem isSylowTwoOf_of_sylow (P : Sylow 2 X) :
-    IsSylowTwoOf (P : Subgroup X) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
-  exact P.not_dvd_index
-
-theorem natCast_eq_one_of_dvd_sub_one {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q - 1) :
-    ((q : ℕ) : ZMod p) = 1 := by
-  have h1 : ((q - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h
-  rw [Nat.cast_sub hq] at h1
-  simpa [sub_eq_zero] using h1
-
 theorem eq_two_of_dvd_two_pow {p k : ℕ} (hp : p.Prime) (h : p ∣ 2 ^ k) : p = 2 :=
   (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h)
 
 theorem not_dvd_pow_add_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 ≤ q)
     (hpq : p ∣ q - 1) (k : ℕ) : ¬ p ∣ q ^ k + 1 := by
   intro h
-  have h1 := natCast_eq_one_of_dvd_sub_one hq hpq
+  have h1 := cast_eq_one_of_dvd_sub_one hq hpq
   have h2 : ((q ^ k + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h
   push_cast at h2
   rw [h1, one_pow] at h2
@@ -190,7 +162,7 @@ theorem card_normalizer_of_complement {S D : Subgroup X}
     Nat.card (Subgroup.normalizer (S : Set X)) = Nat.card D * Nat.card S := by
   have heq : D ⊔ S = Subgroup.normalizer (S : Set X) :=
     le_antisymm (sup_le hDN Subgroup.le_normalizer) hND
-  have h := E2.BorelLift.card_sup_mul_card_inf hDN
+  have h := nfCard_sup_mul_card_inf hDN
   rw [hDS, Subgroup.card_bot, mul_one, heq] at h
   exact h
 
@@ -399,7 +371,7 @@ theorem exists_mem_normalizer_of_cartanWeyl {n : ℕ} (hW : CartanWeyl X' n)
         rw [hcop, Nat.dvd_one] at h4
         exact orderOf_eq_one_iff.1 h4
       have hak : a ∈ φ.ker := ha'1
-      rw [E2.TorusCover.conj_of_central (hker hak) w]
+      rw [conj_of_central (hker hak) w]
       exact ha
 
 end CFSG.Quasithin.H13.KG4413

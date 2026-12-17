@@ -13,13 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
 section Bender
 
-theorem fusionIsBenderGroup_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : fusionIsBenderGroup X) : fusionIsBenderGroup Y := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
-
 theorem fusionIsBenderGroup_of_shape {X : Type} [Group X]
     (h : (∃ n, IsPSL 2 2 n X) ∨ (∃ n, IsSz n X) ∨ IsAlt 5 X) : fusionIsBenderGroup X := by
   rcases h with ⟨n, hn⟩ | ⟨n, hn⟩ | h5
@@ -153,7 +146,7 @@ theorem pair_facts {T K : Subgroup G} {t : G}
   have hKH : K ≤ H := le_of_mem_cComp hKc
   have hK₀H : K₀ ≤ H := le_sup_left
   have hJH : J ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
-  have hJT : J ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hJT : J ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hKtc : Kt ∈ cComp H := map_conj_mem_cComp hKc htH
   have hKtH : Kt ≤ H := le_of_mem_cComp hKtc
   have hKJ : K ⊓ J = pCoreOf 2 K := inf_pCoreOf_eq_of_mem_cComp hKc
@@ -207,12 +200,12 @@ theorem pair_facts {T K : Subgroup G} {t : G}
       have h3 := mul_left_cancel (mul_right_cancel h2)
       exact h3
   have hPsyl : IsSylowTwoOf P ⊤ := isSylowTwoOf_imgJ hsyl hJT
-  have hBenA : fusionIsBenderGroup ↥A₁ := fusionIsBenderGroup_congr eK hBen
+  have hBenA : fusionIsBenderGroup ↥A₁ := LargeExtraspecial.Asc22.fusionIsBenderGroup_transport eK hBen
   have hA₁sub : IsSubnormal A₁ ⊤ := by
     have := hnormA
     exact IsSubnormal.step le_sup_left (normal_subgroupOf_sup_left hc)
       (IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤))
-  have hS₁ : IsSylowTwoOf (P ⊓ A₁) A₁ := A312.isSylowTwoOf_inf_of_subnormal hA₁sub hPsyl
+  have hS₁ : IsSylowTwoOf (P ⊓ A₁) A₁ := L246C127.isSylowTwoOf_inf_of_isSubnormal' hA₁sub hPsyl
   have hS₁ne : P ⊓ A₁ ≠ ⊥ := bender_sylow_ne_bot hBenA hS₁
   have hτP : τ ∈ P := (mk_mem_imgJ hTH hJH ⟨t, htH⟩).mpr (Subgroup.mem_sup_left htT)
   have hJs : Group.IsSolvable ↥J := by
@@ -257,7 +250,7 @@ theorem pair_facts {T K : Subgroup G} {t : G}
         rw [sup_eq_left.mpr hJT] at h5
         exact ⟨h5, K₀.mul_mem (K₀.mul_mem hy.2 hx.2) (K₀.inv_mem hy.2)⟩
       intro y hy
-      refine B6.mem_normalizer_of_forall_mem (key y hy) (fun x hx => ?_)
+      refine r5e_mem_normalizer_of_conj (key y hy) (fun x hx => ?_)
       have := key y⁻¹ ⟨Y.inv_mem hy.1, K₀.inv_mem hy.2⟩ x hx
       simpa using this
   ·
@@ -305,7 +298,7 @@ theorem pair_facts {T K : Subgroup G} {t : G}
     · exfalso
       have h1 : K = K₂ := eq_of_imgJ_le hKc hK₂ hJH hJs (h ▸ le_sup_left)
       have h2 : Kt = K₂ := eq_of_imgJ_le hKtc hK₂ hJH hJs (h ▸ le_sup_right)
-      exact htK (A38.map_conj_eq_iff.mp (h2.trans h1.symm))
+      exact htK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (h2.trans h1.symm))
 
 end Dichotomy
 

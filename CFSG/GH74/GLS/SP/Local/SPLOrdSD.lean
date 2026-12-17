@@ -3,6 +3,10 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
 
 public section
 
@@ -75,7 +79,7 @@ theorem dihAct_sr (σ : MulAut I) (hσ : σ * σ = 1) {d : ℕ} [NeZero d] (hd :
 @[expose] def tSD (σ : MulAut I) (hσ : σ * σ = 1) {d : ℕ} [NeZero d] (hd : 2 ∣ d) :
     I ⋊[dihAct σ hσ hd] DihedralGroup d := ⟨1, r ((d / 2 : ℕ) : ZMod d)⟩
 
-private lemma par_eq_val_mod {d : ℕ} [NeZero d] (hd : 2 ∣ d) (k : ZMod d) :
+public lemma par_eq_val_mod {d : ℕ} [NeZero d] (hd : 2 ∣ d) (k : ZMod d) :
     par hd k = k.val % 2 := by
   conv_lhs => rw [← ZMod.natCast_zmod_val k]
   unfold par
@@ -108,11 +112,6 @@ private lemma par_sub_zero_one {d : ℕ} (hd : 2 ∣ d) {a b : ZMod d} (ha : par
   decide
 
 private lemma two_mul_half {d : ℕ} (hd : 2 ∣ d) : 2 * (d / 2) = d := Nat.mul_div_cancel' hd
-
-private lemma delta_add_delta {d : ℕ} (hd : 2 ∣ d) :
-    (((d / 2 : ℕ) : ZMod d) + ((d / 2 : ℕ) : ZMod d)) = 0 := by
-  have h : d / 2 + d / 2 = d := by omega
-  rw [← Nat.cast_add, h, ZMod.natCast_self]
 
 private lemma delta_ne_zero {d : ℕ} [NeZero d] (hd : 2 ∣ d) : ((d / 2 : ℕ) : ZMod d) ≠ 0 := by
   intro h
@@ -229,32 +228,17 @@ private lemma orderOf_mk_eq_two_iff (i : I) (g : DihedralGroup d) :
     refine ⟨SemidirectProduct.ext h1 h2, fun h => h3 ?_⟩
     exact ⟨congrArg SemidirectProduct.left h, congrArg SemidirectProduct.right h⟩
 
-private lemma mem_zpowers_iff_pow {G : Type*} [Group G] [Finite G] (x y : G) :
-    y ∈ zpowers x ↔ ∃ n : ℕ, x ^ n = y := by
-  rw [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff]
-
-private lemma pow_eq_one_or_self {G : Type*} [Group G] {y : G} (h : y * y = 1) (n : ℕ) :
-    y ^ n = 1 ∨ y ^ n = y := by
-  induction n with
-  | zero => exact Or.inl (pow_zero y)
-  | succ n ih =>
-    rcases ih with h1 | h1
-    · right
-      rw [pow_succ, h1, one_mul]
-    · left
-      rw [pow_succ, h1, h]
-
 private lemma tSD_notMem_zpowers [Finite I] (x : SDP σ hσ hd) (h2 : x.right * x.right = 1)
     (hne : x.right ≠ r ((d / 2 : ℕ) : ZMod d)) : tSD σ hσ hd ∉ zpowers x := by
   intro hmem
-  rw [mem_zpowers_iff_pow] at hmem
+  rw [Quasithin.H13.F431.SpOut2.OutProps.mem_zpowers_iff] at hmem
   obtain ⟨n, hn⟩ := hmem
   have h1 : (x ^ n).right = x.right ^ n :=
     map_pow (SemidirectProduct.rightHom : SDP σ hσ hd →* DihedralGroup d) x n
   have hr : x.right ^ n = r ((d / 2 : ℕ) : ZMod d) := by
     rw [← h1, hn]
     rfl
-  rcases pow_eq_one_or_self h2 n with h3 | h3
+  rcases pow_of_mul_self h2 n with h3 | h3
   · rw [h3, ← r_zero] at hr
     exact delta_ne_zero hd (r.inj hr).symm
   · rw [h3] at hr
@@ -283,10 +267,6 @@ private lemma ne_one_of_orderOf_two {G : Type*} [Group G] {i : G} (hi : orderOf 
   rw [orderOf_one] at hi
   exact absurd hi (by norm_num)
 
-private lemma orderOf_two_of {G : Type*} [Group G] {i : G} (h1 : i ≠ 1) (h2 : i * i = 1) :
-    orderOf i = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact h2) h1
-
 private lemma shapeA [Finite I] (k j : ZMod d) (i : I) (hk : par hd k = 0)
     (hj : par hd j = 0) (hcond : ∃ n : ℕ, Even n ∧ (n : ZMod d) * j = ((d / 2 : ℕ) : ZMod d))
     (hi : orderOf i = 2) :
@@ -313,7 +293,7 @@ private lemma shapeA [Finite I] (k j : ZMod d) (i : I) (hk : par hd k = 0)
         simp
       · show sr (k - j) * sr k = r j
         rw [sr_mul_sr, sub_sub_cancel]
-    rw [hab, mem_zpowers_iff_pow]
+    rw [hab, Quasithin.H13.F431.SpOut2.OutProps.mem_zpowers_iff]
     obtain ⟨n, hn, hnj⟩ := hcond
     refine ⟨n, ?_⟩
     rw [mk_pow_of_act_one σ hσ hd i (r j) (act_r_zero σ hσ hd hj) n]
@@ -357,7 +337,7 @@ private lemma shapeB [Finite I] (h4 : 4 ∣ d) (k m : ZMod d) (i : I) (hk : par 
       · show r (k - m) * r (k - m) = r ((k - m) + (k - m))
         rw [r_mul_r]
     have hu : d / 2 = 2 * (d / 4) := by omega
-    rw [hab, mem_zpowers_iff_pow]
+    rw [hab, Quasithin.H13.F431.SpOut2.OutProps.mem_zpowers_iff]
     refine ⟨d / 2, ?_⟩
     rw [hu, pow_mul, hx2, ← map_pow, r_pow]
     have hval : ((k - m + (k - m)) * ((d / 4 : ℕ) : ZMod d)) = ((d / 2 : ℕ) : ZMod d) := by
@@ -403,7 +383,7 @@ private lemma shapeC [Finite I] (h4 : 4 ∣ d) (i i₀ : I) (hi : orderOf i = 2)
         rfl
       · show 1 * r ((d / 2 : ℕ) : ZMod d) = r ((d / 2 : ℕ) : ZMod d)
         rw [one_mul]
-    rw [hab, mem_zpowers_iff_pow]
+    rw [hab, Quasithin.H13.F431.SpOut2.OutProps.mem_zpowers_iff]
     refine ⟨orderOf (i * i₀), ?_⟩
     rw [mk_pow_of_act_one σ hσ hd _ _ (act_r_zero σ hσ hd hpδ), pow_orderOf_eq_one, r_pow]
     have ho : orderOf (i * i₀) % 2 = 1 := Nat.odd_iff.mp hodd
@@ -464,7 +444,7 @@ private lemma sp_cases [Finite I] (h4 : 4 ∣ d) (a b : SDP σ hσ hd) (ha : ord
               simp
             · show sr m * sr k = r (k - m)
               rw [sr_mul_sr]
-          rw [hab, mem_zpowers_iff_pow] at ht
+          rw [hab, Quasithin.H13.F431.SpOut2.OutProps.mem_zpowers_iff] at ht
           obtain ⟨n, hn⟩ := ht
           rw [mk_pow_of_act_one σ hσ hd i (r (k - m)) (act_r_zero σ hσ hd hkm0) n] at hn
           have hn1 : i ^ n = 1 := congrArg SemidirectProduct.left hn
@@ -509,7 +489,7 @@ private lemma sp_cases [Finite I] (h4 : 4 ∣ d) (a b : SDP σ hσ hd) (ha : ord
             rfl
           · show r 0 * r ((d / 2 : ℕ) : ZMod d) = r ((d / 2 : ℕ) : ZMod d)
             rw [r_mul_r, zero_add]
-        rw [hab, mem_zpowers_iff_pow] at ht
+        rw [hab, Quasithin.H13.F431.SpOut2.OutProps.mem_zpowers_iff] at ht
         obtain ⟨n, hn⟩ := ht
         rw [mk_pow_of_act_one σ hσ hd _ _ (act_r_zero σ hσ hd hpδ) n] at hn
         have hn1 : (i * i₀) ^ n = 1 := congrArg SemidirectProduct.left hn
@@ -647,7 +627,7 @@ private lemma card_dvd_val {d : ℕ} [NeZero d] (c : ℕ) (hc : c ∣ d) (hc0 : 
   rw [← Nat.card_eq_of_bijective f hf]
   simp
 
-private lemma card_par_zero {d : ℕ} [NeZero d] (hd : 2 ∣ d) :
+public lemma card_par_zero {d : ℕ} [NeZero d] (hd : 2 ∣ d) :
     Nat.card {k : ZMod d // par hd k = 0} = d / 2 := by
   rw [← card_dvd_val 2 hd (by norm_num)]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun k => ?_)

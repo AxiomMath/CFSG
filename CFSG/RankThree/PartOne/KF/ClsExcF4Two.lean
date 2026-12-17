@@ -28,15 +28,6 @@ end Coatoms
 
 section Main
 
-theorem finsum_parabolicWeylGroup_eq_parabolicSum {τ : Tag} [Fintype (WeylGroup τ)]
-    (J : Set (Fin τ.rank)) (q : ℕ) :
-    ∑ᶠ w : parabolicWeylGroup τ J, q ^ (coxeterSystem τ).length w.1 = parabolicSum τ J q := by
-  classical
-  rw [parabolicSum, finsum_eq_sum_of_fintype]
-  simp only [parabolic_eq_parabolicWeylGroup]
-  exact (Finset.sum_subtype (Finset.univ.filter (· ∈ parabolicWeylGroup τ J))
-    (fun x => by simp) (fun w => q ^ (coxeterSystem τ).length w)).symm
-
 theorem no_plane_F4_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) {U E : Subgroup (adjointGroup .F4 K)} (hU : U ≠ ⊥)
     (hU2 : IsPGroup 2 U) (hE : E ≤ Subgroup.normalizer (U : Set (adjointGroup .F4 K)))

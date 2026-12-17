@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Uniqueness.Section172Frat
 public import CFSG.GH74.Uniqueness.Section12Center
 public import CFSG.GH74.Uniqueness.Section172Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,45 +15,11 @@ open Subgroup
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
-theorem Sec173.mem_normalizer_of_conj_mem {H : Subgroup X} {g : X}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set X) := by
-  let φ : H → H := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hφ : Function.Injective φ := fun x y hxy => by
-    have h1 : g * (x : X) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hφs := Finite.surjective_of_injective hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨x, hx⟩ := hφs ⟨g * y * g⁻¹, hy⟩
-  have hxy : (x : X) = y := by
-    have h1 : g * (x : X) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hx
-    exact mul_left_cancel (mul_right_cancel h1)
-  exact hxy ▸ x.2
-
-omit [Finite X] in
-theorem Sec173.mem_or_mul_mem_of_mem_sup {N : Subgroup X} {t : X} (ht2 : t * t = 1)
-    (htN : t ∈ normalizer (N : Set X)) {x : X} (hx : x ∈ N ⊔ zpowers t) : x ∈ N ∨ x * t ∈ N := by
-  have hle : zpowers t ≤ normalizer (N : Set X) := Subgroup.zpowers_le.mpr htN
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left N (zpowers t) hle] at hx
-  obtain ⟨n, hn, k, hk, hnk⟩ := hx
-  have hx' : x = n * k := hnk.symm
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
-  have ht2' : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht2]
-  rw [hx']
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' j
-  · left
-    rw [hm, zpow_mul, ht2', one_zpow, mul_one]
-    exact hn
-  · right
-    rw [hm, zpow_add_one, zpow_mul, ht2', one_zpow, one_mul, mul_assoc, ht2, mul_one]
-    exact hn
-
 omit [Finite X] in
 theorem Sec173.centralizer_conj (g t : X) :
     centralizer ({g⁻¹ * t * g} : Set X) = conjugate (centralizer ({t} : Set X)) g := by
   ext x
-  rw [mem_conjugate_iff, Subgroup.mem_centralizer_singleton_iff,
+  rw [Bender.mem_conjugate_iff_mul_inv, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
@@ -102,7 +71,7 @@ theorem Sec173.relIndex_eq_card_of_inv {A : Subgroup X} {s : X} (hA : Odd (Nat.c
       calc a * a = a * a⁻¹ := by rw [← this]
         _ = 1 := mul_inv_cancel a
     have hodd : Odd (orderOf a) := Odd.of_dvd_nat hA (Subgroup.orderOf_dvd_natCard A haA)
-    exact Sec172.eq_one_of_sq h2 hodd
+    exact eq_one_of_mul_self_of_odd_orderOf h2 hodd
   have := Subgroup.relIndex_mul_card (centralizer ({s} : Set X)) A
   rwa [hbot, Subgroup.card_bot, mul_one] at this
 
@@ -167,7 +136,7 @@ theorem ZDSetup.exists_pair_B0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M)
     rwa [← hg, inv_inv, show g⁻¹ * (g * c.u * g⁻¹) * g = c.u by group] at this
   set A : Subgroup X := conjugate D₀ g with hA
   set s : X := g⁻¹ * c.t * g with hs
-  have hmemA : ∀ x, x ∈ A ↔ g * x * g⁻¹ ∈ D₀ := fun x => mem_conjugate_iff
+  have hmemA : ∀ x, x ∈ A ↔ g * x * g⁻¹ ∈ D₀ := fun x => Bender.mem_conjugate_iff_mul_inv
   have hcval := S.lemma172g c n i e hB
   rw [Subgroup.inf_relIndex_left] at hcval
   have hcA : (centralizer ({s} : Set X)).relIndex A =
@@ -180,7 +149,7 @@ theorem ZDSetup.exists_pair_B0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M)
     have h1 := hWB _ ((hmemA x).mp hx).2
     rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1
   ·
-    rw [hA, card_conjugate]
+    rw [hA, GLS.Stage1.Thm3.Sec8.conjugate_card]
     exact h172d
   ·
     exact hWB _ (Sec172.t_mem_cenHull c)
@@ -215,8 +184,8 @@ theorem ZDSetup.exists_pair_B0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M)
       have h1 : g⁻¹ * d * g ∈ A := by
         rw [hmemA, show g * (g⁻¹ * d * g) * g⁻¹ = d by group]
         exact hd
-      have h2 := mem_conjugate_iff.mp (hAy h1)
-      rw [mem_conjugate_iff, show y * g⁻¹ * d * (y * g⁻¹)⁻¹ = y * (g⁻¹ * d * g) * y⁻¹ by group]
+      have h2 := Bender.mem_conjugate_iff_mul_inv.mp (hAy h1)
+      rw [Bender.mem_conjugate_iff_mul_inv, show y * g⁻¹ * d * (y * g⁻¹)⁻¹ = y * (g⁻¹ * d * g) * y⁻¹ by group]
       exact h2
     have hγ : conjugate M (y * g⁻¹) ∈ omegaFix M (D₀ : Set X) :=
       S.prodDisc.mem_omegaFix_iff.mpr ⟨⟨y * g⁻¹, rfl⟩, hD₀γ⟩
@@ -227,7 +196,7 @@ theorem ZDSetup.exists_pair_B0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M)
       rw [hyC]
       group
     have htuγ : c.t * c.u ∈ conjugate M (y * g⁻¹) := by
-      rw [mem_conjugate_iff, ← hg,
+      rw [Bender.mem_conjugate_iff_mul_inv, ← hg,
         show y * g⁻¹ * (g * c.u * g⁻¹) * (y * g⁻¹)⁻¹ = y * c.u * y⁻¹ by group, hyu]
       exact (Subgroup.mem_inf.mp c.hu).1
     have huM : c.u ∈ M := (Subgroup.mem_inf.mp c.hu).1
@@ -237,7 +206,7 @@ theorem ZDSetup.exists_pair_B0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M)
       have := M.mul_mem htuγ (M.inv_mem huM)
       rwa [mul_inv_cancel_right] at this
     · rw [Set.mem_singleton_iff] at hγ
-      rw [hγ, mem_conjugate_iff] at htuγ
+      rw [hγ, Bender.mem_conjugate_iff_mul_inv] at htuγ
       apply c.htM
       have h1 := M.mul_mem (M.inv_mem huM) htuγ
       rw [show c.u⁻¹ * (c.t * (c.t * c.u) * c.t⁻¹) = c.u⁻¹ * (c.t * c.t) * c.u * c.t⁻¹ by group,
@@ -249,7 +218,7 @@ theorem ZDSetup.exists_pair_B0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M)
     set x' : X := g * x * g⁻¹ with hx'
     have hx'W : x' ∈ W := hBW x hx
     have hx'N : x' ∈ normalizer (D₀ : Set X) := by
-      refine Sec173.mem_normalizer_of_conj_mem fun d hd => ?_
+      refine mem_normalizer_of_forall_conj_mem fun d hd => ?_
       have h1 : g⁻¹ * d * g ∈ A := by
         rw [hmemA, show g * (g⁻¹ * d * g) * g⁻¹ = d by group]
         exact hd
@@ -268,11 +237,11 @@ theorem ZDSetup.exists_pair_B0 (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M)
       intro a ha d hd
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       have htk : c.t ^ k ∈ normalizer (D₀ : Set X) :=
-        Subgroup.zpow_mem _ (Sec173.mem_normalizer_of_conj_mem htD₀) k
+        Subgroup.zpow_mem _ (mem_normalizer_of_forall_conj_mem htD₀) k
       rw [commutatorElement_def]
       exact D₀.mul_mem ((Subgroup.mem_normalizer_iff.mp htk d).mp hd) (D₀.inv_mem hd)
     have hf := (h172f D₀ le_rfl hcomm_ne hcomm_le).2 (Subgroup.mem_inf.mpr ⟨hx'N, hx'W⟩)
-    rcases Sec173.mem_or_mul_mem_of_mem_sup ht2 (Sec173.mem_normalizer_of_conj_mem htD₀) hf with
+    rcases mem_or_mul_mem_of_mem_sup ht2 (mem_normalizer_of_forall_conj_mem htD₀) hf with
       h1 | h1
     · left
       exact (hmemA x).mpr h1

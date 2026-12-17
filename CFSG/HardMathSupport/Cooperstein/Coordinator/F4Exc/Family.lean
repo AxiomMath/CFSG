@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.ChevIndep
+import CFSG.Mathlib.Data.List.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -46,15 +47,6 @@ theorem ofFn_foldr_reflect (l : List (Fin Tag.F4.rank)) (v : Fin Tag.F4.rank →
   | cons i l ih => rw [List.foldr_cons, List.foldr_cons, ofFn_reflect, ih]
 
 @[expose] def contentL (l : List ℤ) : ℕ := l.foldl (fun g x => Nat.gcd g x.natAbs) 0
-
-theorem dvd_foldl_gcd (d : ℕ) (l : List ℤ) (hl : ∀ x ∈ l, (d : ℤ) ∣ x) :
-    ∀ g : ℕ, d ∣ g → d ∣ l.foldl (fun g x => Nat.gcd g x.natAbs) g := by
-  induction l with
-  | nil => intro g hg; exact hg
-  | cons a t ih =>
-    intro g hg
-    refine ih (fun x hx => hl x (List.mem_cons_of_mem _ hx)) _ ?_
-    exact Nat.dvd_gcd hg (Int.natCast_dvd.1 (hl a List.mem_cons_self))
 
 theorem dvd_contentL (d : ℕ) (l : List ℤ) (hl : ∀ x ∈ l, (d : ℤ) ∣ x) : d ∣ contentL l :=
   dvd_foldl_gcd d l hl 0 (dvd_zero d)

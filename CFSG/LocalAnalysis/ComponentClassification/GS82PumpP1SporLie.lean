@@ -19,7 +19,7 @@ theorem mem_of_lieModel {X : Type} [Group X] {τ : StatedLieTag} {n p f : ℕ} (
     (hpr : ∀ x ∈ l, x.1.Prime) (hnd : (l.map Prod.fst).Nodup)
     (hc : lieDivCheck N l ok L = true) (hdvd : Nat.card X ∣ N) (hok : ok (Nat.card X) = true) :
     (τ, n, p, f) ∈ L := by
-  have ha := SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL
+  have ha := LieModel.admissible hL
   obtain ⟨-, h1, h2⟩ := CatLeafProof.lieOrderFormulasInput X τ n p f ha hL
   exact mem_of_lieDivCheck hl hpr hnd hc hp2 ha h1 h2 hdvd hok
 

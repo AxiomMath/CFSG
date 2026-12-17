@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.KD.CharPAux.Frame
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreDFour
 public import CFSG.HardMathSupport.Dickson.KD.CharPAux.FlagGroup
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

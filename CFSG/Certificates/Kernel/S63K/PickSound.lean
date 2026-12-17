@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.S63K.Pack
 public import Certificates.Data.Kernel.S63K.Pick
 public import CFSG.LargeExtraspecial.S63CD4InputsA
+import CFSG.Shared.Certificates.Kernel.S63K.Pack
 
 public section
 
@@ -36,15 +37,13 @@ def Rel (s : PState) (E P : List ℕ) : Prop :=
   s.2.1 = (E.map (unpackR 24)).toArray ∧ s.2.2 = P.reverse.toArray ∧
     ∀ y, s.1.contains (unpackR 24 y) = E.any (fun e => eqM e y)
 
-theorem beq_eqM (a y : ℕ) : (unpackR 24 a == unpackR 24 y) = eqM a y := beq_unpackR a y
-
 theorem fold_insert (S : Std.HashSet (Array ℕ)) :
     ∀ (L : List ℕ) (y : ℕ),
       (L.foldl (fun S e => S.insert (unpackR 24 e)) S).contains (unpackR 24 y) =
         (S.contains (unpackR 24 y) || L.any fun e => eqM e y)
   | [], y => by simp
   | e :: L, y => by
-    rw [List.foldl_cons, fold_insert _ L y, Std.HashSet.contains_insert, beq_eqM, List.any_cons]
+    rw [List.foldl_cons, fold_insert _ L y, Std.HashSet.contains_insert, D4QK.beq_eqM, List.any_cons]
     cases S.contains (unpackR 24 y) <;> cases eqM e y <;> simp
 
 theorem forIn_ins (S : Std.HashSet (Array ℕ)) (L : List (Array ℕ)) :
@@ -129,7 +128,7 @@ theorem pickSpan_eq {n t Z : ℕ} {f : ℕ → Array ℕ} {F : ℕ → ℕ}
     rw [oneR_eq]
     rfl
   · rw [Std.HashSet.contains_insert, Std.HashSet.contains_insert, Std.HashSet.contains_empty,
-      oneR_eq, beq_eqM, beq_eqM]
+      oneR_eq, D4QK.beq_eqM, D4QK.beq_eqM]
     simp [List.any_cons, Bool.or_comm]
 
 end CFSG.KC.S63K

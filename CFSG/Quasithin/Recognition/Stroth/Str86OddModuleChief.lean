@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleFrame
 public import CFSG.RankThree.GF2n.Tim81.Sec2.NaturalFixedPointwise
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelTransport
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertexDisplacement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -296,7 +297,7 @@ private theorem p8_centralizerMod_le {L1 L2 S : Subgroup G}
     (p8_commutator_le_z2 L1 L2 S) ?_ ?_ (str86_z2_normal_u3H L1 L2 S) ?_ ?_ ?_ ?_
   · rw [Subgroup.normalizer_eq_top_iff.mpr (inferInstance : (⊥ : Subgroup G).Normal)]
     exact le_top
-  · exact CFSG.Quasithin.D14.le_normalizer_commutator
+  · exact LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator
       (str86_z2_normal_u3H L1 L2 S) Subgroup.le_normalizer
   · intro x hx y hy
     rw [Subgroup.mem_bot]

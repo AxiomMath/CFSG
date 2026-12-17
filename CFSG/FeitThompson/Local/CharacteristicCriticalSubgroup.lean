@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Frattini
 import CFSG.FeitThompson.Local.CriticalEnlargementCharacteristic
 import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import CFSG.FeitThompson.Local.CriticalPrimeTorsionDetectsAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -41,7 +43,7 @@ theorem ne_bot_of_centralizer_eq_map_center [Nontrivial P] {C : Subgroup P}
   obtain ⟨x, hx⟩ := exists_ne (1 : P)
   have h1 : x ∈ centralizer ((⊥ : Subgroup P) : Set P) :=
     Subgroup.mem_centralizer_iff.2 fun g hg => by simp [Subgroup.mem_bot.1 hg]
-  rw [hC, map_center_subtype_eq_inf_centralizer, bot_inf_eq, Subgroup.mem_bot] at h1
+  rw [hC, center_map_subtype_eq_inf_centralizer, bot_inf_eq, Subgroup.mem_bot] at h1
   exact hx h1
 
 theorem IsThompsonCritical.ne_bot [Nontrivial P] {C : Subgroup P} (hC : IsThompsonCritical C) :
@@ -73,11 +75,11 @@ theorem exists_isThompsonCritical (hp : p.Prime) (hP : Nat.card P = p ^ n) :
   refine ⟨K, hKchar, hKΦ, hKP, le_antisymm ?_ ?_⟩
   · by_contra hne
     have hlt : (center ↥K).map K.subtype < centralizer (K : Set P) :=
-      lt_of_le_of_ne (by rw [map_center_subtype_eq_inf_centralizer]; exact inf_le_right)
+      lt_of_le_of_ne (by rw [center_map_subtype_eq_inf_centralizer]; exact inf_le_right)
         fun h => hne (le_of_eq h.symm)
     obtain ⟨L, hLchar, hKL, hLΦ, hLP⟩ := exists_characteristic_gt p K hp hP hKΦ hKP hlt
     exact hKL.not_ge (hKmax ⟨hLchar, hLΦ, hLP⟩ hKL.le)
-  · rw [map_center_subtype_eq_inf_centralizer]; exact inf_le_right
+  · rw [center_map_subtype_eq_inf_centralizer]; exact inf_le_right
 
 theorem exists_characteristic_critical (hp : p.Prime) (hP : Nat.card P = p ^ n) :
     ∃ C : Subgroup P, C.Characteristic ∧ frattini ↥C ≤ center ↥C ∧

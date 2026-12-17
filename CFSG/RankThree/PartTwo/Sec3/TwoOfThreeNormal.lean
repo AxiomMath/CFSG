@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonParabolic
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -20,7 +23,7 @@ theorem relIndex_centralizer_le_of_famG {T W A : Subgroup G} {i : ℕ} (hWT : W 
   set C := A ⊓ centralizer (W : Set G) with hCdef
   have hcomm : ∀ c ∈ C, ∀ w ∈ W, c * w = w * c := fun c hc w hw =>
     ((Subgroup.mem_centralizer_iff.mp hc.2 w hw)).symm
-  have hD := card_sup_mul_card_inf_of_commute hcomm
+  have hD := card_sup_mul_card_inf_of_forall_commute hcomm
   have hDel : IsElemTwo (C ⊔ W) :=
     isElemTwo_sup ⟨fun a ha b hb => hA2.1 a ha.1 b hb.1, fun a ha => hA2.2 a ha.1⟩ hW hcomm
   have hle := card_le_two_pow_pRank (sup_le (inf_le_left.trans hAT) hWT) hDel
@@ -91,21 +94,6 @@ theorem omegaG_jG_one_eq_bot_of_pRank_le {T : Subgroup G} (hr : CFSG.pRank 2 T �
   have := omegaG_le _ he
   rwa [hJ] at this
 
-theorem mem_normalizer_of_conj_mem {P : Subgroup G} {g : G}
-    (h : ∀ p ∈ P, g * p * g⁻¹ ∈ P) : g ∈ normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  let f : P → P := fun p => ⟨g * p * g⁻¹, h p p.2⟩
-  have hf : Function.Injective f := fun p p' hpp' => by
-    have h1 : g * (p : G) * g⁻¹ = g * p' * g⁻¹ := congrArg Subtype.val hpp'
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  obtain ⟨p, hp⟩ := (Finite.injective_iff_surjective.mp hf) ⟨g * x * g⁻¹, hx⟩
-  have h1 : g * (p : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hp
-  have hpx : (p : G) = x := mul_left_cancel (mul_right_cancel h1)
-  rw [← hpx]
-  exact p.2
-
 omit [Finite G] in
 theorem mul_inv_conj_mem_of_inv {N : Subgroup G} (hN : N.Normal) {e z b : G}
     (he : e * b * e⁻¹ * b ∈ N) (hz : z * b * z⁻¹ * b ∈ N) :
@@ -156,9 +144,9 @@ theorem le_pCore_of_mem_famG
   have hkdvd : Q.relIndex A ∣ 2 ^ (CFSG.pRank 2 (T : Subgroup G) - i) :=
     hA.2.2 ▸ Subgroup.relIndex_dvd_card Q A
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hkdvd
-  have hstd := relIndex_centralizer_le_of_famG (hVQ.trans (pCore_two_le_sylow T)) hVel hA
+  have hstd := relIndex_centralizer_le_of_famG (hVQ.trans (QuasithinUnique.Setup.Campbell.core_le_sylow T)) hVel hA
   have hcv : (centralizer (V : Set G)).relIndex A ≤ Q.relIndex A :=
-    Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite' _ _)
   have h2i : 2 ^ i ≤ 2 := by
     calc 2 ^ i ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hi
       _ = 2 := by norm_num
@@ -168,7 +156,7 @@ theorem le_pCore_of_mem_famG
   have hcentA : ∀ t ∈ A, (centralizer ({t} : Set G)).relIndex V ≤
       (centralizer (A : Set G)).relIndex V := fun t ht =>
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le (by simpa using ht))
-      (relIndex_ne_zero_of_finite _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   interval_cases j
   · rw [pow_zero] at hj
     exact Subgroup.relIndex_eq_one.mp hj
@@ -202,7 +190,7 @@ theorem relIndex_ne_two (hEnn : ¬ (omegaG (jG (T : Subgroup G) 1)).Normal) {A :
   intro h2
   set Q := CFSG.pCore 2 G with hQdef
   have hQ2 : IsPGroup 2 Q := pCore_two_isPGroup
-  have hQT : Q ≤ (T : Subgroup G) := pCore_two_le_sylow T
+  have hQT : Q ≤ (T : Subgroup G) := QuasithinUnique.Setup.Campbell.core_le_sylow T
   have htr := htr_of_quaternion T B hB9 hBc hB3 hQ8
   have hr : 2 ≤ CFSG.pRank 2 (T : Subgroup G) := by
     by_contra h
@@ -263,7 +251,7 @@ theorem relIndex_ne_four (hEnn : ¬ (omegaG (jG (T : Subgroup G) 1)).Normal) {A 
   intro h4
   set Q := CFSG.pCore 2 G with hQdef
   have hQ2 : IsPGroup 2 Q := pCore_two_isPGroup
-  have hQT : Q ≤ (T : Subgroup G) := pCore_two_le_sylow T
+  have hQT : Q ≤ (T : Subgroup G) := QuasithinUnique.Setup.Campbell.core_le_sylow T
   have hQn : Q.Normal := CFSG.pCore_normal
   have hr : 2 ≤ CFSG.pRank 2 (T : Subgroup G) := by
     by_contra h
@@ -368,17 +356,17 @@ theorem relIndex_ne_four (hEnn : ¬ (omegaG (jG (T : Subgroup G) 1)).Normal) {A 
     exact P.mul_mem (Subgroup.mem_sup_left (hQn.conj_mem q hq a)) (Subgroup.mem_sup_right ha')
   have hHN : H ≤ normalizer (P : Set G) := by
     refine sup_le (sup_le ?_ ?_) ?_
-    · exact Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_mem hyP)
+    · exact Subgroup.zpowers_le.mpr (mem_normalizer_of_forall hyP)
     · intro q hq
-      exact mem_normalizer_of_conj_mem fun p hp =>
+      exact mem_normalizer_of_forall fun p hp =>
         P.mul_mem (P.mul_mem (Subgroup.mem_sup_left hq) hp) (P.inv_mem (Subgroup.mem_sup_left hq))
     · intro a ha
-      exact mem_normalizer_of_conj_mem (hAPn a ha)
+      exact mem_normalizer_of_forall (hAPn a ha)
   have hHP : ∀ h ∈ H, ∀ p ∈ P, h * p * h⁻¹ ∈ P := fun h hh p hp =>
     (Subgroup.mem_normalizer_iff.mp (hHN hh) p).mp hp
   have hAXQ : A ≤ normalizer ((X ⊔ Q : Subgroup G) : Set G) := by
     intro a ha
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro u hu
     obtain ⟨x, hx, q, hq, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hu
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -534,11 +522,11 @@ theorem relIndex_ne_four (hEnn : ¬ (omegaG (jG (T : Subgroup G) 1)).Normal) {A 
   have hcA' : c ∈ (A ⊓ P) ⊔ omegaG (pOne (T : Subgroup G) P) :=
     Subgroup.mem_sup_left ⟨hcA, Subgroup.mem_sup_right ⟨hcA, (hmemCy c).mpr hcy⟩⟩
   have hrel : Q.relIndex ((A ⊓ P) ⊔ omegaG (pOne (T : Subgroup G) P)) = 2 := by
-    have hle := (Subgroup.relIndex_le_of_le_right hA'P (relIndex_ne_zero_of_finite Q P)).trans
+    have hle := (Subgroup.relIndex_le_of_le_right hA'P (relIndex_ne_zero_of_finite' Q P)).trans
       hPQ
     have hne1 : Q.relIndex ((A ⊓ P) ⊔ omegaG (pOne (T : Subgroup G) P)) ≠ 1 := fun h =>
       hcQ (Subgroup.relIndex_eq_one.mp h hcA')
-    have hne0 := relIndex_ne_zero_of_finite Q ((A ⊓ P) ⊔ omegaG (pOne (T : Subgroup G) P))
+    have hne0 := relIndex_ne_zero_of_finite' Q ((A ⊓ P) ⊔ omegaG (pOne (T : Subgroup G) P))
     omega
   exact relIndex_ne_two T B hB9 hTB hBc hB3 hCQ hQ8 hEnn hA' hrel
 
@@ -583,7 +571,7 @@ theorem rank3II_3_17 (T : Sylow 2 G) (B : Sylow 3 G)
   ·
     have hall : ∀ i ≤ 1, ∀ g : G, ∀ A ∈ famG (T : Subgroup G) i, ∀ a ∈ A,
         g * a * g⁻¹ ∈ (T : Subgroup G) := fun i hi g A hA a ha =>
-      pCore_two_le_sylow T (CFSG.pCore_normal.conj_mem a
+      QuasithinUnique.Setup.Campbell.core_le_sylow T (CFSG.pCore_normal.conj_mem a
         (le_pCore_of_mem_famG T B hB9 hTB' hBc hB3 hQ8 hV hi hA ha) g)
     exact Or.inr (Or.inr ⟨jG_normal (hall 0 (Nat.zero_le 1)),
       omegaG_normal (jG_normal (hall 1 le_rfl))⟩)
@@ -592,8 +580,8 @@ theorem rank3II_3_17 (T : Sylow 2 G) (B : Sylow 3 G)
     have hZQ : omegaG (T : Subgroup G) ≤ omegaG (CFSG.pCore 2 G) := by
       intro z hz
       have hzQ : z ∈ CFSG.pCore 2 G := hCQ (Subgroup.mem_centralizer_iff.mpr fun q hq =>
-        (hz.2.1 q (pCore_two_le_sylow T hq)).symm)
-      exact ⟨hzQ, fun x hx => hz.2.1 x (pCore_two_le_sylow T hx), hz.2.2⟩
+        (hz.2.1 q (QuasithinUnique.Setup.Campbell.core_le_sylow T hq)).symm)
+      exact ⟨hzQ, fun x hx => hz.2.1 x (QuasithinUnique.Setup.Campbell.core_le_sylow T hx), hz.2.2⟩
     have hZn : (omegaG (T : Subgroup G)).Normal := by
       constructor
       intro z hz g
@@ -622,6 +610,6 @@ theorem rank3II_3_17 (T : Sylow 2 G) (B : Sylow 3 G)
           exact Subgroup.relIndex_eq_one.mp hj
         · exact (relIndex_ne_two T B hB9 hTB' hBc hB3 hCQ hQ8 hEnn hA (by simpa using hj)).elim
         · exact (relIndex_ne_four T B hB9 hTB' hBc hB3 hCQ hQ8 hEnn hA (by simpa using hj)).elim
-      exact pCore_two_le_sylow T (CFSG.pCore_normal.conj_mem a (hAQ ha) g)
+      exact QuasithinUnique.Setup.Campbell.core_le_sylow T (CFSG.pCore_normal.conj_mem a (hAQ ha) g)
 
 end CFSG.RankThree.PartTwo.Sec3

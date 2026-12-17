@@ -34,7 +34,7 @@ theorem eq_bot_of_le_rootSpan_tw {ω : Lˣ} (hω : orderOf ω = 3) {α : Fin τ.
     (hcop : Nat.Coprime 3 (Nat.card N)) : N = ⊥ := by
   have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
   have hspan : rootSpan τ L {α, -α} = (rootSL2 τ L α).range := by
-    rw [range_rootSL2_of_isRoot hα, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSpan, iSup_insert, iSup_singleton]
   have hinj := rootSL2_injective_of_field (τ := τ) (K := L) α
   have hfix : ∀ A : SL2 L, rootSL2 τ L α A ∈ fixModel F →
       conjSL (RankThree.Classical.swapGL * diagUnitOne μ)
@@ -88,7 +88,7 @@ theorem pow_three_mem_rootSpan_tw
     {g : ModGL τ L} (hg : g ∈ fixModel F)
     (hgTL : g ∈ torusGroup τ L ⊔ rootSpan τ L {α, -α}) : g ^ 3 ∈ rootSpan τ L {α, -α} := by
   have hspan : rootSpan τ L {α, -α} = (rootSL2 τ L α).range := by
-    rw [range_rootSL2_of_isRoot hα, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSpan, iSup_insert, iSup_singleton]
   have hTN : torusGroup τ L ≤ Subgroup.normalizer (rootSpan τ L {α, -α} : Set (ModGL τ L)) :=
     CFSG.LieType.Chevalley.torusGroup_le_normalizer_rootSpan fun β hβ => by
       rcases hβ with rfl | rfl

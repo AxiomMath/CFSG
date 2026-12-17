@@ -183,10 +183,10 @@ theorem lin_two_oddFull_innerClosure_le (hV : 6 ≤ Module.finrank (ZMod 2) V)
   have hstd : stdLayer g ≤ linTwoOddBlock g := by
     intro h hh
     have hC : h ∈ Subgroup.centralizer ({g} : Set (V ≃ₗ[ZMod 2] V)) :=
-      CFSG.LocalAnalysis.GLTheoremA.I142N.GLALayer_le _ hh
+      HardMathSupport.Solomon.Coordinator.i25_layer_le _ hh
     have hcomm : h * g = g * h := Subgroup.mem_centralizer_singleton_iff.1 hC
     refine ⟨?_, ?_⟩
-    · exact S172A.GL.fix_of_finrank_one hfix fun u hu => S172A.GL.cent_fix hcomm hu
+    · exact fix_of_finrank_one hfix fun u hu => S172A.GL.cent_fix hcomm hu
     · intro w
       constructor
       · intro hw

@@ -53,7 +53,7 @@ theorem inSubgroup_layer_inf_centralizer_nonsplit_E8 {G : Type} [Group G] {L : S
       ((e7Levi K).map e.symm.toMonoidHom).map L.subtype := by
   obtain ⟨hcen, -, hXD⟩ := centralizer_nonsplit_E8 hXJ hX hcyc
   exact F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hcen hXD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) isQuasisimple_e7Levi
+    (le_centralizer_self_of_isCyclic hcyc) isQuasisimple_e7Levi
 
 theorem inf_centralizer_nonsplit_E8 {G : Type} [Group G] {L : Subgroup G}
     (e : L ≃* adjointGroup .E8 K) {X : Subgroup (adjointGroup .E8 K)}

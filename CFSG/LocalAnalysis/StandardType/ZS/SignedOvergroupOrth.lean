@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.ClassReflOrder
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
 import CFSG.LocalAnalysis.StandardType.GGWitSlpm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,7 +107,7 @@ private lemma coefReflForm_apply_basis {m : ℕ} (b : Module.Basis (Fin n) (ZMod
 
 private lemma two_mul_inv_four (hp : p ≠ 2) :
     (2 : ZMod p) * (4 : ZMod p)⁻¹ = (2 : ZMod p)⁻¹ := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   rw [show (4 : ZMod p) = 2 * 2 by norm_num, mul_inv, ← mul_assoc,
     mul_inv_cancel₀ h2, one_mul]
 
@@ -119,7 +120,7 @@ private lemma signChange_eq_reflection (b : Module.Basis (Fin n) (ZMod p) U) (k 
       Module.reflection (x := b k) (f := (2 : ZMod p) • b.coord k)
         (two_smul_coord_apply_self b k) := by
   refine b.ext' fun i => ?_
-  rw [diagMap_apply_basis, Module.reflection_apply]
+  rw [wMon_diagMap_apply, Module.reflection_apply]
   by_cases hik : i = k
   · subst hik
     rw [ite_eq_left rfl, Units.val_neg, Units.val_one, neg_one_smul,
@@ -131,7 +132,7 @@ private lemma signChange_eq_reflection (b : Module.Basis (Fin n) (ZMod p) U) (k 
 
 private lemma one_sub_inv_two (hp : p ≠ 2) :
     (1 : ZMod p) - (2 : ZMod p)⁻¹ = (2 : ZMod p)⁻¹ := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have h : (2 : ZMod p) * 2⁻¹ = 1 := mul_inv_cancel₀ h2
   calc (1 : ZMod p) - 2⁻¹ = (2 * 2⁻¹) - 2⁻¹ := by rw [h]
     _ = 2⁻¹ := by ring
@@ -140,16 +141,16 @@ private lemma Q_basis_eq (b : Module.Basis (Fin n) (ZMod p) U) {Q : QuadraticFor
     (hP : ∀ σ, IsIsom p Q (permMap p b σ)) (i₀ k : Fin n) :
     Q (b k) = Q (b i₀) := by
   have h := hP (Equiv.swap i₀ k) (b i₀)
-  rwa [permMap_apply_basis, Equiv.swap_apply_left] at h
+  rwa [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left] at h
 
 private lemma polar_basis_eq_zero (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMod p) U)
     {Q : QuadraticForm (ZMod p) U}
     (hS : ∀ i, IsIsom p Q (diagMap p b (fun j => if j = i then -1 else 1)))
     {i k : Fin n} (hik : i ≠ k) : polar Q (b i) (b k) = 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hiso := hS i (b i + b k)
   have hmove : diagMap p b (fun j => if j = i then -1 else 1) (b i + b k) = -b i + b k := by
-    rw [map_add, diagMap_apply_basis, diagMap_apply_basis]
+    rw [map_add, wMon_diagMap_apply, wMon_diagMap_apply]
     simp [show k ≠ i from hik.symm]
   rw [hmove] at hiso
   have h1 : Q (b i + b k) = Q (b i) + Q (b k) + polar Q (b i) (b k) :=
@@ -216,7 +217,7 @@ private lemma Q_coefRoot {m : ℕ} (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMo
     (hS : ∀ i, IsIsom p Q (diagMap p b (fun j => if j = i then -1 else 1)))
     (i₀ : Fin n) :
     Q (coefRoot b a c) = (∑ k, c k * c k) * Q (b i₀) := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have h := congrArg (fun g : Module.Dual (ZMod p) U => g (coefRoot b a c))
     (flip_polarBilin_coefRoot hp b a c hP hS i₀)
   rw [LinearMap.flip_apply, QuadraticMap.polarBilin_apply_apply, LinearMap.smul_apply,
@@ -300,7 +301,7 @@ private lemma orthC_sum : (∑ k, (orthC p) k) = (0 : ZMod p) := by
 private lemma orthC_sq_sum_ne_zero (hp : p ≠ 2) :
     ((∑ k, (orthC p) k * (orthC p) k) : ZMod p) ≠ 0 := by
   rw [orthC_sq_sum, show (4 : ZMod p) = 2 * 2 by norm_num]
-  exact mul_ne_zero (wSlpmC_two_ne_zero hp) (wSlpmC_two_ne_zero hp)
+  exact mul_ne_zero (two_ne_zero_of_ne_two hp) (two_ne_zero_of_ne_two hp)
 
 private lemma not_monomial_reflection (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMod p) U)
     (a : Fin 4 → Fin n) (hinj : Function.Injective a) (hs : (∑ k, (orthC p) k * (orthC p) k) ≠ 0) :
@@ -308,7 +309,7 @@ private lemma not_monomial_reflection (hp : p ≠ 2) (b : Module.Basis (Fin n) (
       ∀ i, Module.reflection (coefReflForm_coefRoot b a (orthC p) hinj hs) (b i) =
         c i • b (σ i) := by
   rintro ⟨σ, c, hc⟩
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have h2inv : (2 : ZMod p)⁻¹ ≠ 0 := inv_ne_zero h2
   have hf0 : coefReflForm b a (orthC p) (b (a 0)) = (2 : ZMod p)⁻¹ := by
     rw [coefReflForm_apply_basis b a (orthC p) hinj 0, orthC_sq_sum,
@@ -355,7 +356,7 @@ private lemma exists_smul_basis_of_signChange (hp : p ≠ 2)
     (hQx : Q x = c)
     (hsx : diagMap p b (fun j => if j = k then -1 else 1) x = -x) :
     ∃ μ : ZMod p, x = μ • b k ∧ μ * μ * Q (b i₀) = c := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hsx' : Module.reflection (two_smul_coord_apply_self b k) x = -x := by
     rw [← signChange_eq_reflection b k]
     exact hsx
@@ -391,7 +392,7 @@ private lemma reflection_mem_classRefl (hp : p ≠ 2) (b : Module.Basis (Fin n) 
       (isRefl_diagMap_sign hp b (a 0))
   obtain ⟨-, -, x, hQx, hsx⟩ := hsign
   obtain ⟨μ, hx, hQμ⟩ := exists_smul_basis_of_signChange hp b (a 0) hP i₀ hQx hsx
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have h4 : (4 : ZMod p) ≠ 0 := by
     simpa [show (4 : ZMod p) = 2 * 2 by norm_num] using mul_ne_zero h2 h2
   have hQv : Q (coefRoot b a (orthC p)) = (4 : ZMod p) * Q (b i₀) := by
@@ -471,13 +472,8 @@ theorem exists_isRefl_fix_not_monomial_of_orthClass (hp : p ≠ 2) (hn : 5 ≤ n
   · exact coefReflection_apply_basis_ne b a (orthC p) hinj hs (fun k => (hne k).symm)
   · exact coefReflection_apply_sum b a (orthC p) hinj orthC_sum hs
 
-private lemma three_ne_zero_of_ne_three (hp3 : p ≠ 3) : (3 : ZMod p) ≠ 0 := by
-  intro h
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Fact.out (by norm_num)).mp
-    ((ZMod.natCast_eq_zero_iff 3 p).mp h))
-
 private lemma nine_ne_zero_of_ne_three (hp3 : p ≠ 3) : (9 : ZMod p) ≠ 0 := by
-  have h3 := three_ne_zero_of_ne_three hp3
+  have h3 := three_ne_zero_zmod hp3
   rw [show (9 : ZMod p) = 3 * 3 by norm_num]
   exact mul_ne_zero h3 h3
 
@@ -500,7 +496,7 @@ private lemma not_monomial_reflection_three (hp : p ≠ 2) (hp3 : p ≠ 3)
         c i • b (σ i) := by
   rintro ⟨σ, c, hc⟩
   have h9 : (9 : ZMod p) ≠ 0 := nine_ne_zero_of_ne_three hp3
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have h4 : (4 : ZMod p) ≠ 0 := by
     simpa [show (4 : ZMod p) = 2 * 2 by norm_num] using mul_ne_zero h2 h2
   have h49 : (4 * (9 : ZMod p)⁻¹) ≠ 0 := mul_ne_zero h4 (inv_ne_zero h9)
@@ -577,7 +573,7 @@ theorem exists_isRefl_fix_not_monomial_of_orthClass_of_ne_three (hp : p ≠ 2) (
       (isRefl_diagMap_sign hp b (a 0))
   obtain ⟨-, -, x, hQx, hsx⟩ := hsign
   obtain ⟨μ, -, hQμ⟩ := exists_smul_basis_of_signChange hp b (a 0) hP i₀ hQx hsx
-  have h3 : (3 : ZMod p) ≠ 0 := three_ne_zero_of_ne_three hp3
+  have h3 : (3 : ZMod p) ≠ 0 := three_ne_zero_zmod hp3
   have hQv : Q (coefRoot b a (threeC p)) = (9 : ZMod p) * Q (b i₀) := by
     rw [Q_coefRoot hp b a (threeC p) hinj hP hS i₀, threeC_sq_sum]
   have hQw : Q ((μ * (3 : ZMod p)⁻¹) • coefRoot b a (threeC p)) = c := by
@@ -611,7 +607,7 @@ private lemma coord_permMap (b : Module.Basis (Fin n) (ZMod p) U) (σ : Equiv.Pe
     (y : U) (k : Fin n) :
     b.coord k (permMap p b σ y) = b.coord (σ.symm k) y := by
   rw [← b.sum_repr y]
-  simp only [map_sum, map_smul, permMap_apply_basis, Module.Basis.coord_apply,
+  simp only [map_sum, map_smul, HdRo7C.hdRo7CGenAux_permMap_apply, Module.Basis.coord_apply,
     Module.Basis.repr_self_apply]
   rw [Finset.sum_eq_single (σ.symm k)]
   · simp
@@ -644,7 +640,7 @@ private lemma exists_smul_sub_of_permMap_swap_eq_neg (hp : p ≠ 2)
           nth_rewrite 1 [hneg]
           rfl
         _ = 0 := neg_add_cancel _
-    exact (mul_eq_zero.mp h2).resolve_left (wSlpmC_two_ne_zero hp)
+    exact (mul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two hp)
   have hy' : y = b.coord i y • b i + b.coord j y • b j := by
     conv_lhs => rw [← b.sum_repr y]
     rw [Finset.sum_eq_add_of_mem (s := Finset.univ) i j (Finset.mem_univ _)
@@ -886,8 +882,8 @@ private lemma sumC_sum : (∑ k, (sumC p) k) = (0 : ZMod p) := by
 
 private lemma six_ne_zero_of_ne_two_of_ne_three (hp : p ≠ 2) (hp3 : p ≠ 3) :
     (6 : ZMod p) ≠ 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
-  have h3 : (3 : ZMod p) ≠ 0 := three_ne_zero_of_ne_three hp3
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
+  have h3 : (3 : ZMod p) ≠ 0 := three_ne_zero_zmod hp3
   rw [show (6 : ZMod p) = 2 * 3 by norm_num]
   exact mul_ne_zero h2 h3
 
@@ -945,7 +941,7 @@ private lemma reflection_sumC_ne (hp : p ≠ 2) (hp3 : p ≠ 3) (b : Module.Basi
     have hAB := h1.trans h2.symm
     field_simp [h6] at hAB
     have h4 : (4 : ZMod p) = 0 := by linear_combination hAB
-    have h2ne : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+    have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
     have h4ne : (4 : ZMod p) ≠ 0 := by
       rw [show (4 : ZMod p) = 2 * 2 by norm_num]
       exact mul_ne_zero h2ne h2ne

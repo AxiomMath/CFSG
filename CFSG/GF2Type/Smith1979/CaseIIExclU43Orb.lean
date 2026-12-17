@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -56,15 +57,6 @@ theorem conj_pow_mem {y : X} {S : Subgroup X} (hyS : ∀ s ∈ S, y * s * y⁻¹
     rw [← e]
     exact h
 
-theorem conj_pow_eq {g w : X} (hg : g * w * g⁻¹ = w) (j : ℕ) : g ^ j * w * (g ^ j)⁻¹ = w := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have e : g ^ (j + 1) * w * (g ^ (j + 1))⁻¹ = g * (g ^ j * w * (g ^ j)⁻¹) * g⁻¹ := by
-      rw [pow_succ', mul_inv_rev]
-      group
-    rw [e, ih, hg]
-
 theorem conj_fix_of_pow_fix {y : X} (hy : orderOf y = 7) {w : X} {d : ℕ} (hd0 : 0 < d)
     (hd7 : d < 7) (h : y ^ d * w * (y ^ d)⁻¹ = w) : y * w * y⁻¹ = w := by
   have hy7 : y ^ 7 = 1 := by rw [← hy, pow_orderOf_eq_one]
@@ -81,7 +73,7 @@ theorem conj_fix_of_pow_fix {y : X} (hy : orderOf y = 7) {w : X} {d : ℕ} (hd0 
   have hym : y = (y ^ d) ^ m := by
     rw [← pow_mul, ← hpow (d * m), hm, pow_one]
   rw [hym]
-  exact conj_pow_eq h m
+  exact conj_pow_eq_of_conj_eq h m
 
 theorem orbit_of_ne_one {y : X} (hy : orderOf y = 7) {S : Subgroup X} (hS8 : Nat.card S = 8)
     (hyS : ∀ s ∈ S, y * s * y⁻¹ ∈ S) (hfpf : ∀ s ∈ S, y * s * y⁻¹ = s → s = 1)

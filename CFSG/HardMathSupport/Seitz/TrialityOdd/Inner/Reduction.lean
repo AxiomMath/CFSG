@@ -85,7 +85,7 @@ theorem extSeitzAtInnerFor_trialityD4_noPlane {q : TauCeti.PrimePower} :
   have h3 := CFSG.RankThree.PartOne.K128.pRank_le_one_D4_twelve q.prime_p q.exponent_pos X hX'
     σ hσ' hp hp5 h12
   have h4 := CFSG.RankThree.PartOne.pRank_eq_of_mulEquiv_of_one_lt hp.one_lt e
-  have h5 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₁ hE₁ hcard₁
+  have h5 := RankThree.PartOne.le_pRank_of_elementaryAbelian hp.one_lt E₁ hE₁ hcard₁
   omega
 
 end Odd

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LinearAlgebra.CoprimeActions.ElementaryAbelianHyperplaneCounts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -62,34 +64,6 @@ private theorem w16g_inf_zpowers_eq_bot {G : Type*} [Group G] {p : ℕ} (hp : p.
     Subgroup.eq_of_le_of_card_ge hAle (by rw [hBk, hAz])
   exact hkz (hAeqB ▸ Subgroup.mem_zpowers k)
 
-private theorem w16g_card_sup_of_le_normalizer_of_inf_eq_bot {G : Type*} [Group G]
-    {N T : Subgroup G} (hT : T ≤ Subgroup.normalizer (N : Set G)) (hNT : N ⊓ T = ⊥) :
-    Nat.card ↥(N ⊔ T) = Nat.card N * Nat.card T := by
-  let f : N × T → ↥(N ⊔ T) := fun q =>
-    ⟨q.1 * q.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left q.1.2) (Subgroup.mem_sup_right q.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨n, t⟩ ⟨n', t'⟩ heq
-      have e : (n : G) * t = n' * t' := congrArg Subtype.val heq
-      have h1 : (n' : G)⁻¹ * n = t' * (t : G)⁻¹ := by
-        calc (n' : G)⁻¹ * n = (n' : G)⁻¹ * (n * t) * (t : G)⁻¹ := by group
-          _ = (n' : G)⁻¹ * (n' * t') * (t : G)⁻¹ := by rw [e]
-          _ = t' * (t : G)⁻¹ := by group
-      have hmem : (n' : G)⁻¹ * n ∈ N ⊓ T :=
-        Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ n'.2) n.2,
-          h1 ▸ Subgroup.mul_mem _ t'.2 (Subgroup.inv_mem _ t.2)⟩
-      rw [hNT, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-      have hn : n = n' := Subtype.ext hmem.symm
-      subst hn
-      have ht : t = t' := Subtype.ext (mul_left_cancel e)
-      rw [ht]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ ((N ⊔ T : Subgroup G) : Set G) := hx
-      rw [Subgroup.coe_mul_of_right_le_normalizer_left N T hT] at hx'
-      obtain ⟨n, hn, t, ht, rfl⟩ := hx'
-      exact ⟨(⟨n, hn⟩, ⟨t, ht⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
-
 theorem w16g_isElemAbelian_sup_zpowers {G : Type*} [Group G] {p : ℕ} {z k : G} (hz : z ^ p = 1)
     (hk : k ^ p = 1) (hzk : Commute z k) :
     IsElemAbelian p (Subgroup.zpowers z ⊔ Subgroup.zpowers k) := by
@@ -125,7 +99,7 @@ theorem w16g_card_sup_zpowers {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {z 
   have hAz : Nat.card ↥(Subgroup.zpowers z) = p := by rw [Nat.card_zpowers, hz]
   have hBk : Nat.card ↥(Subgroup.zpowers k) = p := by rw [Nat.card_zpowers, hk]
   have hinf := w16g_inf_zpowers_eq_bot hp hz hk hzk hkz
-  rw [w16g_card_sup_of_le_normalizer_of_inf_eq_bot (w16g_zpowers_le_normalizer hzk) hinf,
+  rw [inv_card_sup (w16g_zpowers_le_normalizer hzk) hinf,
     hAz, hBk, sq]
 
 private theorem w16g_orderOf_mul_pow {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {z k : G}

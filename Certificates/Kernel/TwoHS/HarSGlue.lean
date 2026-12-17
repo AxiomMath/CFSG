@@ -10,6 +10,7 @@ import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
 public import CFSG.Certificates.Kernel.Spor.ClassOneH
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -20,8 +21,6 @@ namespace CFSG.KD.TwoHS
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.HSAutN CFSG.KD.LQT.HN
 open CFSG.KD.LQT.C4126 CFSG.KS.MulH CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.EvenSporadicStandard.TwoHS
-
-theorem hnS : szOK 3850 12 = true := by decide
 
 theorem sbase_parts :
     (∀ j < 4, invK (sG j) = true) ∧
@@ -43,7 +42,7 @@ theorem sbase_parts :
     simp only [bAnd_iff] at this
     exact ⟨Nat.eq_of_beq_eq_true this.1, Nat.eq_of_beq_eq_true this.2.1, this.2.2⟩
   · have := allN_spec a7 c hc
-    simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at this
+    simp only [KC.C690.gcSB, bAnd_iff] at this
     exact ⟨Nat.le_of_ble_eq_true this.1, Nat.eq_of_beq_eq_true this.2⟩
 
 theorem invSK_spec {p r : Nat} (h : invSK p r = true) :
@@ -56,7 +55,7 @@ theorem sylGens_eq : hsSylowGenTbls = [hsCentTbl 1, hsCentTbl 2, hsCentTbl 3, hs
 
 theorem sG_parts {j : Nat} (hj : j < 4) :
     hsCentTbl (j + 1) = tabT (unpack 3850 12 (sG j)) ∧ C3 (sG j) :=
-  ⟨CFSG.KD.HS3850.cent_tab (by omega), CFSG.KD.HS3850.cent_cn (by omega)⟩
+  ⟨LQT.TB.cent_tab (by omega), CFSG.KD.HS3850.cent_cn (by omega)⟩
 
 theorem sG_tabs : TabsOK 3850 12 4 sG hsSylowGenTbls.toArray := by
   refine ⟨rfl, fun j hj => ?_⟩
@@ -81,7 +80,7 @@ theorem sWd_eq {wd : List Nat} (hw : ∀ l ∈ wd, 1 ≤ l ∧ l ≤ 4) :
       rw [sylGens_eq]
       rcases (by omega : l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4) with rfl | rfl | rfl | rfl <;> rfl
     rw [e]
-    exact ⟨CFSG.KD.HS3850.cent_tab (by omega), CFSG.KD.HS3850.cent_cn (by omega)⟩
+    exact ⟨LQT.TB.cent_tab (by omega), CFSG.KD.HS3850.cent_cn (by omega)⟩
 
 theorem pair_eq {j : Nat} (hj : j < harSPairs.length) :
     wordTbl 3850 hsSylowGenTbls harSPairs[j].1 = tabT (unpack 3850 12 (sA j)) ∧ C3 (sA j) ∧
@@ -173,7 +172,7 @@ theorem sDN : ∀ c < SD.cnt * 4, findPtK SD.cnt SD.T (conjQK 3850 12 (mask 12) 
 
 theorem harSOK_true :
     harSOK = true := by
-  have hn := hnS
+  have hn := CFSG.KD.LQT.HN.hn
   obtain ⟨hgi, hw, hc, hh, -, hm⟩ := sbase_parts
   have he := enumOK_of hn SD_G SD_tabs SD_inv hh sDE sDH sDCl hc
   have hnm := normOK_of hn SD_G SD_tabs hh sDE sDH sG_tabs sG_inv sDN

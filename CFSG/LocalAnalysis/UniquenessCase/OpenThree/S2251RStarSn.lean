@@ -12,6 +12,8 @@ import CFSG.GroupTheory.CharacteristicNormalizer
 import CFSG.RankThree.PartOne.S11c.Simple168
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2251Normalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem s22_5_1RStarSn_dataOfSetup (hS : Standing G) (hUC : CFSG.Open.rankThreeU
     have hsB : Group.IsSolvable ↥⁅Nb i, Nb i⁆ :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
         (Subgroup.inclusion_injective hle)
-    exact uc22p22a_qs_not_solvable (P2251b.badShape_commutator (hNb.2 i) hbad).layerShape.isQuasisimple hsB
+    exact AGLEmbedding.LeviBlock.spFlag_not_isSolvable (P2251b.badShape_commutator (hNb.2 i) hbad).layerShape.isQuasisimple hsB
   have hσstd := UC6S846.sigmaStd_dataOfSetup hS S
   have hsp := UC6S846.sp_of_mem_sig hσstd hns hp
   have hp5 : 5 ≤ p := by
@@ -120,7 +122,7 @@ theorem s22_5_1RStarSn_dataOfSetup (hS : Standing G) (hUC : CFSG.Open.rankThreeU
     simpa only [hyx'] using hy'
   have hNY : Subgroup.normalizer (C : Set G) ⊓ D.M ≤
       Subgroup.normalizer (Opp p (Subgroup.normalizer (C : Set G) ⊓ D.M) : Set G) := fun x hx =>
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem
+    mem_normalizer_of_forall
       (PartTwo.s13_Bar13_opp_conjInv p (M := Subgroup.normalizer (C : Set G) ⊓ D.M)
         (fun g hg x hx => (Subgroup.normalizer (C : Set G) ⊓ D.M).mul_mem
           ((Subgroup.normalizer (C : Set G) ⊓ D.M).mul_mem hg hx)

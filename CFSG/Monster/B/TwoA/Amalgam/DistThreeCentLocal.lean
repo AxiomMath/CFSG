@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentStruct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public noncomputable section
 
@@ -49,13 +51,6 @@ theorem cvMul_eq_self_iff (h : IsCompatLocal u ρ iu) {g : Shat} (hg : g ∈ vSt
 
 end Act
 
-theorem conj_mul_eq {G : Type*} [Group G] (A B X : G) :
-    (A * B)⁻¹ * X * (A * B) = B⁻¹ * (A⁻¹ * X * A) * B := by group
-
-theorem hom_conj_eq {G H : Type*} [Group G] [Group H] (f : G →* H) (a x : G) :
-    f (a⁻¹ * x * a) = (f a)⁻¹ * f x * f a := by
-  rw [map_mul f, map_mul f, map_inv f]
-
 theorem conj_inl_of_mem_starSub
     {γ : GStar}
     (hγ : γ ∈ CFSG.Monster.B.E6.FieldInvF4.starSub CFSG.Monster.B.E6.FieldInvF4.groupJ_fixed)
@@ -64,7 +59,7 @@ theorem conj_inl_of_mem_starSub
   have hγl : γ.left ∈ groupJ.subgroupOf stdGroup := hγ
   have hy : γ.left⁻¹ * x * γ.left ∈ groupJ.subgroupOf stdGroup :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hγl) hx) hγl
-  have e1 := conj_mul_eq (SemidirectProduct.inl γ.left : GStar) (SemidirectProduct.inr γ.right)
+  have e1 := conj_mul_right (SemidirectProduct.inl γ.left : GStar) (SemidirectProduct.inr γ.right)
     (SemidirectProduct.inl x)
   rw [SemidirectProduct.inl_left_mul_inr_right γ] at e1
   rw [e1, ← hom_conj_eq, ← map_inv SemidirectProduct.inr, ← SemidirectProduct.inl_aut_inv]

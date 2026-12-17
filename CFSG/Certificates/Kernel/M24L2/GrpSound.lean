@@ -3,6 +3,7 @@ module
 
 public import CFSG.Certificates.Kernel.M24L2.CtxSound
 public import CFSG.Certificates.Kernel.SporSch.TblSound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem rep_tab {c : Nat} (hc : c < 2 ^ 20) :
   have h1 := ctx_tt (Nat.mod_lt c (by norm_num : 0 < 16))
   have h2 : (mkCtx ()).lt[c / 16]! = wTab (((mkCtx ()).ld[c / 16]!).getD []) := by
     change ((lBFS ()).map fun o => wTab (o.getD []))[c / 16]! = _
-    exact getElem!_map_of_lt _ _ (by rw [lBFS_twin.1]; omega)
+    exact getElem!_map_lt _ _ (by rw [lBFS_twin.1]; omega)
   unfold Ctx8.tab Ctx8.word
   rw [h1, h2, ← FreeGroup.mul_mk, map_mul]
   exact Rep.compT (rep_wTab _) (rep_wTab _)

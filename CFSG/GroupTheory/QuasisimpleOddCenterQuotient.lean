@@ -24,7 +24,7 @@ theorem pCoreOf_center_eq_pCore (hq : CFSG.Open.IsQuasisimple K) :
   · simp only [CFSG.pCore]
     exact le_sSup ⟨Subgroup.normal_of_le_center hOcenter,
       CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf 2 _⟩
-  · refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf
+  · refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal
       (GL83.I243.Cover.pCore_le_center (p := 2) hq) (fun x hx y hy => ?_)
       (CFSG.pCore_isPGroup (p := 2) (G := K))
     rw [show x * y * x⁻¹ = y by rw [(Subgroup.mem_center_iff.mp hx y).symm]; group]
@@ -61,7 +61,7 @@ theorem isMulCommutative_normalizerQuotient_of_quotient_pCoreOf_center (S : Subg
     (h : IsMulCommutative (normalizerQuotient
       (S.map (QuotientGroup.mk' (CFSG.Open.pCoreOf 2 (Subgroup.center K)))))) :
     IsMulCommutative (normalizerQuotient S) :=
-  CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+  LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
     (normalizerQuotient_quotientEquiv _ S
       (hS.le_of_normalizes le_top (by simp [Subgroup.normalizer_eq_top])
         (CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf 2 _))).symm h

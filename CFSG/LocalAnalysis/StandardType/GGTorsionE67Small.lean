@@ -16,62 +16,6 @@ open CFSG CFSG.Assembly
 
 section TorsionE67Small
 
-private theorem es_not_three_dvd_ordSuzuki {n : ℕ} (hn : Odd n) :
-    ¬ 3 ∣ CFSG.Open.ordSuzuki (2 ^ n) := by
-  have hq : 2 ^ n % 3 = 2 := by
-    obtain ⟨k, hk⟩ := hn
-    rw [hk]
-    have h4 : 4 ^ k % 3 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-      rw [pow_succ, pow_mul]
-      ring
-    rw [h2, Nat.mul_mod, h4]
-  have hq2 : (2 ^ n) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  have hq2p1 : ((2 ^ n) ^ 2 + 1) % 3 = 2 := by
-    rw [Nat.add_mod, hq2]
-  intro h3
-  unfold CFSG.Open.ordSuzuki at h3
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h3 with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · have hz : 2 ^ n % 3 = 0 :=
-        Nat.mod_eq_zero_of_dvd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
-      omega
-    · have hz : ((2 ^ n) ^ 2 + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-      omega
-  · have hz : (2 ^ n - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-    have hle := Nat.mod_le (2 ^ n) 3
-    rw [hq] at hle
-    have hge : 1 ≤ 2 ^ n := by omega
-    have hpow : 2 ^ n = (2 ^ n - 1) + 1 := by omega
-    have : 2 ^ n % 3 = 1 := by
-      rw [hpow, Nat.add_mod, hz]
-    omega
-
-private theorem es_ordTwistedF4_le_pow28 {q : ℕ} (hq : 2 ≤ q) :
-    CFSG.Open.ordTwistedF4 q ≤ q ^ 28 := by
-  rw [CFSG.Open.ordTwistedF4]
-  have h6 : q ^ 6 + 1 ≤ 2 * q ^ 6 := by
-    have : 1 ≤ q ^ 6 := Nat.one_le_pow _ _ (by omega)
-    omega
-  have h4 : q ^ 4 - 1 ≤ q ^ 4 := Nat.sub_le _ _
-  have h3 : q ^ 3 + 1 ≤ 2 * q ^ 3 := by
-    have : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ (by omega)
-    omega
-  have h1 : q - 1 ≤ q := Nat.sub_le _ _
-  calc q ^ 12 * (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1)
-      ≤ q ^ 12 * (2 * q ^ 6) * q ^ 4 * (2 * q ^ 3) * q :=
-        Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul le_rfl h6) h4) h3) h1
-    _ = 4 * q ^ 26 := by ring
-    _ ≤ q ^ 28 := by
-      have hq2 : 4 ≤ q ^ 2 := by
-        calc 4 = 2 ^ 2 := by norm_num
-          _ ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-      calc 4 * q ^ 26 ≤ q ^ 2 * q ^ 26 := Nat.mul_le_mul_right _ hq2
-        _ = q ^ 28 := by rw [← pow_add]
-
 private theorem ggTorsion_markingE67_card_ge_twF4
     {J : Type} [Group J] {a m : ℕ} (ha : 1 ≤ a) (hm : 1 ≤ m)
     (h : LargeEvenMarking J fun lab _ _ _ _ _ =>
@@ -114,19 +58,19 @@ private theorem ggTorsion_markingE67_card_ge_twF4
       CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM
     rw [hcard, hR]
     calc (2 ^ (2 * a + 1)) ^ 70 ≤ (2 ^ k) ^ 70 := Nat.pow_le_pow_left hqQ 70
-      _ ≤ CFSG.Open.ordE6 (2 ^ k) := ggE67_pow70_le_ordE6 (le_trans hq hqQ)
+      _ ≤ CFSG.Open.ordE6 (2 ^ k) := e67_pow70_le_ordE6 (le_trans hq hqQ)
   · dsimp only [MarkedModel, markTag, markRank, markChar, markDeg] at hM
     have hR : Nat.card R = CFSG.Open.ordTwistedE6 (2 ^ k) :=
       CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM
     rw [hcard, hR]
     calc (2 ^ (2 * a + 1)) ^ 70 ≤ (2 ^ k) ^ 70 := Nat.pow_le_pow_left hqQ 70
-      _ ≤ CFSG.Open.ordTwistedE6 (2 ^ k) := ggE67_pow70_le_ordTwistedE6 (le_trans hq hqQ)
+      _ ≤ CFSG.Open.ordTwistedE6 (2 ^ k) := e67_pow70_le_ordTwistedE6 (le_trans hq hqQ)
   · dsimp only [MarkedModel, markTag, markRank, markChar, markDeg] at hM
     have hR : Nat.card R = CFSG.Open.ordE7 (2 ^ k) :=
       CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM
     rw [hcard, hR]
     calc (2 ^ (2 * a + 1)) ^ 70 ≤ (2 ^ k) ^ 70 := Nat.pow_le_pow_left hqQ 70
-      _ ≤ CFSG.Open.ordE7 (2 ^ k) := ggE67_pow70_le_ordE7 (le_trans hq hqQ)
+      _ ≤ CFSG.Open.ordE7 (2 ^ k) := e67_pow70_le_ordE7 (le_trans hq hqQ)
 
 private theorem ggTorsionKnownOverTagsE67_smallOrd :
     GGTorsionKnownOverTags
@@ -163,7 +107,7 @@ private theorem ggTorsionKnownOverTagsE67_smallOrd :
       rfl
     have h3R : 3 ∣ Nat.card R := dvd_trans h3J (dvd_trans hJdvdH hHdvdR)
     rw [hR] at h3R
-    exact es_not_three_dvd_ordSuzuki hn h3R
+    exact LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow hn h3R
   ·
     have hR : Nat.card R = 360 :=
       ggMarkedModel_card_b2der (lab := ⟨.B2der, l, n⟩) rfl hM
@@ -240,7 +184,7 @@ private theorem ggTorsionKnownOverTagsE67_typeTwF4 :
   have hle : (2 ^ n) ^ 70 ≤ CFSG.Open.ordTwistedF4 (2 ^ n) :=
     le_trans hge (le_trans hJleH hHleOrd)
   have hle' : (2 ^ n) ^ 70 ≤ (2 ^ n) ^ 28 :=
-    le_trans hle (es_ordTwistedF4_le_pow28 hq)
+    le_trans hle (tc_ordTwistedF4_le_pow28 hq)
   have hlt : (2 ^ n) ^ 28 < (2 ^ n) ^ 70 :=
     Nat.pow_lt_pow_right (Nat.one_lt_pow (by omega) (by norm_num : 1 < 2)) (by norm_num)
   exact absurd hle' (not_le_of_gt hlt)

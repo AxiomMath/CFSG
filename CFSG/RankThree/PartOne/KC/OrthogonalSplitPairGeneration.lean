@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitCompletion
 import CFSG.ClassicalGroups.Orthogonal.RootGroupSwap
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 
 public section
 
@@ -104,7 +106,7 @@ private theorem orthExtend_eichler_eq
     simp only [polar_comp_subtype_eq, QuadraticMap.comp_apply,
       Submodule.coe_sub, Submodule.coe_add, Submodule.coe_smul, Submodule.subtype_apply]
   ext x
-  obtain ⟨a, ha, z, hz, rfl⟩ := suppExists_add_of_isCompl hP x
+  obtain ⟨a, ha, z, hz, rfl⟩ := exists_add_eq_of_isCompl hP x
   have hz' : eichler Q (u : V) (w : V) z = z :=
     eichler_apply_of_polar_eq_zero
       (by rw [polar_comm]; exact mem_suppPerp.mp hz _ u.2)

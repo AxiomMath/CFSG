@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515eD
 public import CFSG.Sporadic.J4
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -58,13 +60,13 @@ theorem two_le_pRank_J4_1515e :
 
 theorem two_le_pRank_HS_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.HS) := by
-  obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ := HS_sylow3_square_witness
+  obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_square hx hy hxy hcard
 
 theorem two_le_pRank_Ru_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.Ru) := by
-  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := Ru_sylow3_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_cubic (by norm_num) hxy hcard
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Alt51d
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,16 +76,10 @@ theorem swap_klein {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c
   simp only [Perm.mul_apply, swap_apply_def]
   split_ifs <;> simp_all
 
-theorem swap_comm_swap {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    swap a b * swap c d = swap c d * swap a b := by
-  ext x
-  simp only [Perm.mul_apply, swap_apply_def]
-  split_ifs <;> simp_all
-
 theorem peel [Fintype α] (σ : Perm α) (hσ : σ * σ = 1) {e : α} (he : σ e ≠ e) :
     (swap e (σ e) * σ) * (swap e (σ e) * σ) = 1 ∧ (swap e (σ e) * σ) e = e ∧
       (swap e (σ e) * σ) (σ e) = σ e ∧ (∀ x, σ x = x → (swap e (σ e) * σ) x = x) ∧
-      (swap e (σ e) * σ).support.card < σ.support.card := by
+      (swap e (σ e) * σ).supportFinset.card < σ.supportFinset.card := by
   have hσσ : ∀ x, σ (σ x) = x := fun x => by
     have := congrArg (fun p : Perm α => p x) hσ
     simpa using this
@@ -110,7 +107,7 @@ theorem peel [Fintype α] (σ : Perm α) (hσ : σ * σ = 1) {e : α} (he : σ e
           _ = σ x := hx.symm
           _ = σ (σ e) := by rw [h]
           _ = e := hσσ e)
-  · exact Equiv.Perm.card_support_swap_mul he
+  · exact Equiv.Perm.card_supportFinset_swap_mul he
 
 
 omit [DecidableEq α] in
@@ -171,11 +168,6 @@ theorem sign_eq_one_of_cycleType_two_two {σ : Perm (Fin n)} (hσ : σ.cycleType
   rw [Perm.sign_of_cycleType, hσ]
   decide
 
-theorem sign_eq_one_of_cycleType_two_two_two_two {σ : Perm (Fin n)} (hσ : σ.cycleType = {2, 2, 2, 2}) :
-    Perm.sign σ = 1 := by
-  rw [Perm.sign_of_cycleType, hσ]
-  decide
-
 theorem KerData.sq_double (hz : R.KerData z) (hn : 5 ≤ n) {x : H} (hx : (R.ρ x).cycleType = {2, 2}) :
     x * x = z := by
   have hxK : x ∈ K := R.mem_K_of_sign x (sign_eq_one_of_cycleType_two_two hx)
@@ -200,7 +192,7 @@ theorem KerData.sq_double (hz : R.KerData z) (hn : 5 ≤ n) {x : H} (hx : (R.ρ 
   · exact h
 
 theorem sq_four (hn : 8 ≤ n) {x : H} (hx : (R.ρ x).cycleType = {2, 2, 2, 2}) : x * x = 1 := by
-  have hxK : x ∈ K := R.mem_K_of_sign x (sign_eq_one_of_cycleType_two_two_two_two hx)
+  have hxK : x ∈ K := R.mem_K_of_sign x (CFSG.sign_eq_one_of_cycleType_two_four hx)
   have hcyc : ((R.π ⟨x, hxK⟩ : alternatingGroup (Fin n)) : Perm (Fin n)).cycleType = {2, 2, 2, 2} := by
     rw [← R.ρ_K ⟨x, hxK⟩]
     exact hx
@@ -339,7 +331,7 @@ theorem KerData.comm_tt_dd (hz : R.KerData z) (hn : 5 ≤ n) (hsurj : Function.S
 theorem KerData.comm_rest (hz : R.KerData z) (hn : 8 ≤ n) {a b c d : Fin n} (hac : a ≠ c) (hbd : b ≠ d)
     (hab : a ≠ b) (hbc : b ≠ c) (had : a ≠ d) (hcd : c ≠ d) {g : H}
     (hg : R.ρ g = swap a c * swap b d) :
-    ∀ (m : ℕ) (r : H), (R.ρ r).support.card ≤ m → R.ρ r * R.ρ r = 1 → R.ρ r a = a → R.ρ r b = b →
+    ∀ (m : ℕ) (r : H), (R.ρ r).supportFinset.card ≤ m → R.ρ r * R.ρ r = 1 → R.ρ r a = a → R.ρ r b = b →
       R.ρ r c = c → R.ρ r d = d → g⁻¹ * r * g = r := by
   intro m
   induction m using Nat.strong_induction_on with
@@ -397,7 +389,7 @@ theorem KerData.comm_rest (hz : R.KerData z) (hn : 8 ≤ n) {a b c d : Fin n} (h
       obtain ⟨r'', hr''⟩ : ∃ r'', r'' = d₀⁻¹ * r := ⟨_, rfl⟩
       have hρr'' : R.ρ r'' = swap e' f' * (swap e f * R.ρ r) := by
         rw [hr'', map_mul, map_inv, hd₀, mul_inv_rev, swap_inv, swap_inv, mul_assoc]
-      have hlt : (swap e' f' * (swap e f * R.ρ r)).support.card < m := by
+      have hlt : (swap e' f' * (swap e f * R.ρ r)).supportFinset.card < m := by
         omega
       have hIH : g⁻¹ * r'' * g = r'' := by
         refine ih _ hlt r'' (by rw [hρr'']) (by rw [hρr'']; exact hq1) ?_ ?_ ?_ ?_
@@ -521,7 +513,7 @@ theorem KerData.exists_conj_mul_z (hz : R.KerData z) (hn : 8 ≤ n) {w : H} (hw2
     have hrd : R.ρ r d = d := by
       rw [hρr, Perm.mul_apply, Perm.mul_apply, hwd, swap_apply_of_ne_of_ne hac.symm hbc.symm,
         swap_apply_left]
-    have hcomm : swap a b * swap c d = swap c d * swap a b := swap_comm_swap hac had hbc hbd
+    have hcomm : swap a b * swap c d = swap c d * swap a b := Permutation.SymmetricCoxeter.swap_mul_swap_comm hac had hbc hbd
     have hVV : (swap c d * swap a b) * (swap c d * swap a b) = 1 := by
       calc (swap c d * swap a b) * (swap c d * swap a b)
           = swap c d * (swap a b * swap c d) * swap a b := by group

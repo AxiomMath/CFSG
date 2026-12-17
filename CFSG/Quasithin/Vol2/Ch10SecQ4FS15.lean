@@ -31,7 +31,7 @@ theorem isShort2_of_blockU_eq (h37 : Vol2Native.A37ForSQTKCat)
   refine ⟨Setup.Offender.noPQuotient_of_perfect Nat.prime_two
     (Subgroup.isPerfect_iff.2 (perfect_of_mem_cComp hLc)),
     A4.charTwo_of_subnormal (subnormal_of_mem_cComp hLc) (SecA.charTwo_L0T hyp), ⟨?_, ?_⟩,
-    Or.inl (SecD.isQuasisimple_of_mulEquiv_alt5 e), ?_, ?_⟩
+    Or.inl (C126.A5.isQuasisimple_of_alt_five e), ?_, ?_⟩
   · rw [hU]
     refine le_inf (SecE.fsuUL_le_pCoreOf_L hyp) fun v hv => ?_
     refine Subgroup.mem_centralizer_iff.mpr fun o ho => ?_

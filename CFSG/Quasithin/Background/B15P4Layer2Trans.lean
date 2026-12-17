@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B15P4LayerQuad
 public import CFSG.Quasithin.Background.B15P4Comp
 public import CFSG.Quasithin.Background.B15P4Layer2Weight
 public import CFSG.Quasithin.Background.B1MoreIrr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -73,11 +74,6 @@ section Dict
 variable {V : Type} [CommGroup V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   (θ : V ≃* Multiplicative W)
 
-theorem binPsi_apply_toAdd (x : MulAut V) (v : V) :
-    binPsi θ x (Multiplicative.toAdd (θ v)) = Multiplicative.toAdd (θ (x v)) := by
-  rw [binPsi_apply]
-  simp
-
 theorem commGL_map_eq_top {X : Subgroup (MulAut V)} (h : commV X = ⊤) :
     commGL (X.map (binPsi θ).toMonoidHom) ⊤ = ⊤ := by
   rw [eq_top_iff]
@@ -93,7 +89,7 @@ theorem commGL_map_eq_top {X : Subgroup (MulAut V)} (h : commV X = ⊤) :
         Submodule.mem_top, ?_⟩
       show Multiplicative.toAdd (θ (x v' * v'⁻¹)) =
         binPsi θ x (Multiplicative.toAdd (θ v')) - Multiplicative.toAdd (θ v')
-      rw [binPsi_apply_toAdd, map_mul, map_inv, toAdd_mul, toAdd_inv, sub_eq_add_neg]
+      rw [B42L2.toAdd_binPsi, map_mul, map_inv, toAdd_mul, toAdd_inv, sub_eq_add_neg]
     | one => simp
     | mul x y _ _ hx hy =>
       rw [map_mul, toAdd_mul]
@@ -132,7 +128,7 @@ theorem isIrrQuot_map_top {X : Subgroup (MulAut V)}
     have hJinv : ∀ x ∈ X, ∀ w ∈ J, x w ∈ J := by
       intro x hx w hw
       show Multiplicative.toAdd (θ (x w)) ∈ U
-      rw [← binPsi_apply_toAdd]
+      rw [← B42L2.toAdd_binPsi]
       exact hUinv (binPsi θ x) ⟨x, hx, rfl⟩ _ hw
     have hJfix : (⊤ : Subgroup V) ⊓ fixV X ≤ J := by
       intro v hv
@@ -163,12 +159,12 @@ theorem isIrrQuot_map_top {X : Subgroup (MulAut V)}
 
 theorem conjSub_eq_conjAut (a : MulAut V) (K : Subgroup (MulAut V)) :
     conjSub a K = B1.conjAut a K :=
-  (conjAut_eq_map a K).symm
+  (B3.conjAut_eq_map_conj a K).symm
 
 theorem map_conjSub (a : MulAut V) (K : Subgroup (MulAut V)) :
     (conjSub a K).map (binPsi θ).toMonoidHom =
       conjSub (binPsi θ a) (K.map (binPsi θ).toMonoidHom) :=
-  map_map_conj (binPsi θ) K a
+  map_conj_map_equiv (binPsi θ) K a
 
 end Dict
 
@@ -206,7 +202,7 @@ theorem false_of_top_irr {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v 
       apply Subgroup.map_injective hinjM
       rw [map_conjSub θ a₀ K]
       exact h
-    exact mem_normalizer_iff_conjAut.2 (by rw [conjAut_eq_map]; exact h2)
+    exact mem_normalizer_iff_conjAut.2 (by rw [B3.conjAut_eq_map_conj]; exact h2)
   obtain ⟨s, L, hs, hinjL, hcompL, hperm, htrans, hLK, hKL⟩ :=
     exists_orbit_family' hAG' hK' (a₀ := binPsi θ a₀) ⟨a₀, ha₀, rfl⟩ hmove
   have hq : ∀ i, CFSG.IsQuasisimple ↥(L i) := fun i => isQuasisimple_of_isComponentIn (hcompL i)
@@ -264,10 +260,10 @@ theorem false_of_top_irr {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v 
       ⟨θ.symm (Multiplicative.ofAdd w), by simp⟩
     have h1 : binPsi θ a (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v) =
         Multiplicative.toAdd (θ (a v * v⁻¹)) := by
-      rw [binPsi_apply_toAdd, map_mul, map_inv, toAdd_mul, toAdd_inv, sub_eq_add_neg]
+      rw [B42L2.toAdd_binPsi, map_mul, map_inv, toAdd_mul, toAdd_inv, sub_eq_add_neg]
     show binPsi θ b (binPsi θ a (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v)) =
       binPsi θ a (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v)
-    rw [h1, binPsi_apply_toAdd, A2sub_fix_comm hc hb ha v]
+    rw [h1, B42L2.toAdd_binPsi, A2sub_fix_comm hc hb ha v]
   have hmaxB : ∀ D : Subgroup (W ≃ₗ[ZMod 2] W), D ≤ (A2sub A).map (binPsi θ).toMonoidHom →
       weight (MonoidHom.id (W ≃ₗ[ZMod 2] W)) D ≤
         weight (MonoidHom.id (W ≃ₗ[ZMod 2] W)) ((A2sub A).map (binPsi θ).toMonoidHom) := by

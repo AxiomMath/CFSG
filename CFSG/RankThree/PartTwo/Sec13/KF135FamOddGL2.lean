@@ -228,20 +228,6 @@ theorem projSL_le_range_toPGL3 (n : ℕ) (K : Type*) [Field K] :
       Matrix.SpecialLinearGroup (Fin n) K →* Matrix.ProjGenLinGroup (Fin n) K).range :=
   (projSL_eq_range_toPGL3 n K).le
 
-theorem projSU_le_range_toPGL3 (r e : ℕ) [Fact r.Prime] :
-    CFSG.Assembly.RankThreeEven.projSU 3 r e ≤ (Matrix.SpecialLinearGroup.toPGL :
-      Matrix.SpecialLinearGroup (Fin 3) (GaloisField r (2 * e)) →*
-        Matrix.ProjGenLinGroup (Fin 3) (GaloisField r (2 * e))).range := by
-  rintro _ ⟨g, hg, rfl⟩
-  have hdet : g ∈ (Matrix.GeneralLinearGroup.det :
-      GL (Fin 3) (GaloisField r (2 * e)) →* (GaloisField r (2 * e))ˣ).ker := by
-    refine (Subgroup.closure_le _).2 ?_ hg
-    intro A hA
-    exact hA.1
-  rw [← Matrix.SpecialLinearGroup.range_toGL_eq_ker_det] at hdet
-  obtain ⟨s, rfl⟩ := hdet
-  exact ⟨s, rfl⟩
-
 theorem noTwoAut_of_le_range_toPGL3 (K : Type) [Field K] [Finite K] (hK : Odd (Nat.card K))
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (G : Subgroup PGL(3, K))
     (hG : G ≤ (Matrix.SpecialLinearGroup.toPGL :

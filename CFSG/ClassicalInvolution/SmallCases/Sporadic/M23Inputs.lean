@@ -17,3 +17,16 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Schrei
   tabWords m23KGens1 [[3, 3, 3], [2, 3, 2, 3], [1, 3, 3, 3, 1], [1, 3, 1, 3, 1, 3]]
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CertificateChecks.KernelSmallSpor.M23
+open CFSG
+open CFSG.Sporadic
+open CFSG.Sporadic.Schreier
+open CFSG.ClassicalInvolution
+
+public theorem kGens_eq : m23KGens1 = m23CentWords1.map (evalCodes [m23PermA, m23PermB]) := by
+  simp only [m23KGens1, tabWords, tab_eq]
+
+end CertificateChecks.KernelSmallSpor.M23

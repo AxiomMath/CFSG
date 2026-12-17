@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU6Aut
 import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFixInf
 import CFSG.HardMathSupport.Solomon.Coordinator.FixSubgroupInf
 import CFSG.LinearAlgebra.ProjectivePrimePlane
-import TauCeti.GroupTheory.Commutator
+import TauCeti.GroupTheory.Commutator.Basic
 import all CFSG.Fischer.F4
 
 public section
@@ -232,7 +232,7 @@ private theorem exists_pair_data {A : Subgroup (MulAut S6)} (hA : IsElemAbelian 
   have hb3 : b ^ 3 = 1 := hA.2 b hbA
   obtain ⟨B₁, hB₁mem, ⟨c₁, hc₁⟩, hB₁ind⟩ := exists_unitary_of_pow_three a ha3
   obtain ⟨B₂, hB₂mem, ⟨c₂, hc₂⟩, hB₂ind⟩ := exists_unitary_of_pow_three b hb3
-  have hab : a * b = b * a := isElemAbelian_commute hA haA hbA
+  have hab : a * b = b * a := RankThreeUC.S15.tiPair_comm hA haA hbA
   obtain ⟨s, hs⟩ := exists_scalar_commutator hB₁ind hB₂ind hB₁mem hB₂mem hab
   set S : GL (Fin 6) F4 := Matrix.GeneralLinearGroup.scalar (Fin 6) s with hSdef
   have hcube : ∀ c : F4ˣ, c ^ 3 = 1 := by decide
@@ -502,7 +502,7 @@ theorem exists_pair_of_elemAbelian_nine {A : Subgroup (MulAut S6)} (hA : IsElemA
   have hJmapcomp : GLAPComponent 3 (⨅ f ∈ A, fixSubgroup f) (J.map π) := by
     rw [hJmap]
     exact hI
-  obtain ⟨e⟩ := nonempty_pSimple_equiv_map Nat.prime_three π hJ' hJmapcomp
+  obtain ⟨e⟩ := i1412_nonempty_pSimple_equiv_map Nat.prime_three π hJ' hJmapcomp
   rw [hJmap] at e
   have hX3' : X ^ 3 = 1 := by
     apply Subtype.ext

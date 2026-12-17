@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineSixLowDim.KFact.L3.Defs
 public import CFSG.RankThree.SubgroupLists.CliffordPrime
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -21,7 +23,7 @@ private theorem mem_center_of_commute_of_eigen {H : Subgroup (GL (Fin 3) (ZMod q
   set W : Submodule (ZMod q) (Fin 3 → ZMod q) :=
     Module.End.eigenspace (Matrix.toLin' (w : Matrix (Fin 3) (Fin 3) (ZMod q))) c
   have hmem : ∀ u, u ∈ W ↔ (w : Matrix (Fin 3) (Fin 3) (ZMod q)) *ᵥ u = c • u := fun u => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hinv : ∀ g : H, ∀ u ∈ W, ((H.subtype g : GL (Fin 3) (ZMod q)) :
       Matrix (Fin 3) (Fin 3) (ZMod q)) *ᵥ u ∈ W := by
     intro g u hu
@@ -34,15 +36,9 @@ private theorem mem_center_of_commute_of_eigen {H : Subgroup (GL (Fin 3) (ZMod q
   · exact absurd (hbot ▸ (hmem v).2 hwv : v ∈ (⊥ : Submodule (ZMod q) (Fin 3 → ZMod q)))
       (by simpa using hv)
   refine Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr ⟨c, ?_⟩
-  refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, scalar_mulVec,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun u => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, scalar_mulVec,
     ← (hmem u).1 (htop ▸ Submodule.mem_top)]
-
-private theorem two_ne_zero_zmod (hq2 : q ≠ 2) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
 
 private theorem diagSign_val (i : Fin 3) :
     ((diagSign i : GL (Fin 3) (ZMod q)) : Matrix (Fin 3) (Fin 3) (ZMod q)) =
@@ -85,7 +81,7 @@ private theorem mulVec_single_of_commute_diagSign (hq2 : q ≠ 2) (i : Fin 3)
     nth_rw 1 [← hji]
     exact neg_add_cancel _
   rcases mul_eq_zero.mp h2 with h | h
-  · exact absurd h (two_ne_zero_zmod hq2)
+  · exact absurd h (two_ne_zero_of_ne_two hq2)
   · simp [Matrix.col_apply, h, hj]
 
 private theorem mul_conj_mem_center (hq2 : q ≠ 2) {H : Subgroup (GL (Fin 3) (ZMod q))}

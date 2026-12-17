@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.ONOddCore.FullGroup
 public import CFSG.Sporadic.ONOddCore.FixedRankOne
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFourGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public noncomputable section
 
@@ -81,7 +82,7 @@ theorem oddCore_outer_involution
   have eA : (V.subgroupOf (fixedSubgroup α)) ≃* V := Subgroup.subgroupOfEquivOfLe hVH
   have : CFSG.IsElementaryAbelian 2 V := hVel
   have : CFSG.IsElementaryAbelian 2 (V.subgroupOf (fixedSubgroup α)) :=
-    isElementaryAbelian_of_mulEquiv eA
+    GH74.GLS.IVK.Proofs2.isElementaryAbelian_of_mulEquiv eA
   have hA4 : Nat.card (V.subgroupOf (fixedSubgroup α)) = 4 := by
     rw [Nat.card_congr eA.toEquiv, hV4]
   have hH : CFSG.oddCore (fixedSubgroup α) = ⊥ := by

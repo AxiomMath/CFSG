@@ -78,12 +78,12 @@ section Helpers
 
 variable {V : Type*} [CommGroup V]
 
-private lemma s16h_commute_zpowers {x g : MulAut V} (hxg : g * x = x * g) {y : MulAut V}
+public lemma s16h_commute_zpowers {x g : MulAut V} (hxg : g * x = x * g) {y : MulAut V}
     (hy : y ∈ Subgroup.zpowers x) : g * y = y * g := by
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   exact (show Commute g x from hxg).zpow_right n
 
-private lemma s16h_commSub_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
+public lemma s16h_commSub_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
     (hxg : g * x = x * g) (hU : ∀ u ∈ U, g u ∈ U) {c : V}
     (hc : c ∈ commSub U (Subgroup.zpowers x)) :
     g c ∈ commSub U (Subgroup.zpowers x) := by
@@ -100,7 +100,7 @@ private lemma s16h_commSub_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
   · intro a _ ha
     rw [map_inv]; exact Subgroup.inv_mem _ ha
 
-private lemma s16h_inf_fixV_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
+public lemma s16h_inf_fixV_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
     (hxg : g * x = x * g) (hU : ∀ u ∈ U, g u ∈ U) {c : V}
     (hc : c ∈ U ⊓ fixV (Subgroup.zpowers x)) :
     g c ∈ U ⊓ fixV (Subgroup.zpowers x) := by
@@ -111,7 +111,7 @@ private lemma s16h_inf_fixV_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
   have hyg : y * g = g * y := (s16h_commute_zpowers hxg hy).symm
   rw [← MulAut.mul_apply, hyg, MulAut.mul_apply, hcfix y hy]
 
-private lemma s16h_centSub_sup (U₁ U₂ : Subgroup V) :
+public lemma s16h_centSub_sup (U₁ U₂ : Subgroup V) :
     centSub (U₁ ⊔ U₂) = centSub U₁ ⊓ centSub U₂ := by
   ext g
   rw [mem_centSub, Subgroup.mem_inf, mem_centSub, mem_centSub]
@@ -295,7 +295,7 @@ theorem s16h_card_le_pow_mul_cent {V : Type} [CommGroup V] [Finite V]
             · exact h
           have hq_dvd : orderOf (2 : ZMod q) ∣ rk ↥U :=
             CFSG.GroupTheory.orderOf_two_dvd_rk_of_inf_fixV_eq_bot hV
-              (isElemAbelian_zpowers (hE.2 x₀ hxE)).isPGroup hUinv hx₀fix
+              (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hE.2 x₀ hxE)).isPGroup hUinv hx₀fix
           have hp_dvd : orderOf (2 : ZMod p) ∣ rk ↥U :=
             CFSG.GroupTheory.orderOf_two_dvd_rk_of_inf_fixV_eq_bot hV hB hUB hfix
           have hℓdvd : ℓ ∣ rk ↥U := by

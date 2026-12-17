@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeLocalQDBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DerivedSubgroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,19 +15,6 @@ theorem perfect_even_mul_sq_sub_one (t : ℕ) : Even (t * (t ^ 2 - 1)) := by
   rcases Nat.even_or_odd t with h | h
   · exact h.mul_right _
   · exact (Nat.Odd.sub_odd h.pow odd_one).mul_left _
-
-theorem perfect_mul_sq_sub_one_lt {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
-    a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have h1 : a ^ 2 - 1 < b ^ 2 - 1 :=
-    Nat.sub_lt_sub_right (Nat.one_le_pow _ _ ha) (Nat.pow_lt_pow_left hab two_ne_zero)
-  exact Nat.mul_lt_mul_of_le_of_lt hab.le h1 (by omega)
-
-theorem perfect_eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (perfect_mul_sq_sub_one_lt ha hab).ne
-  · exact hab
-  · exact absurd h (perfect_mul_sq_sub_one_lt hb hab).ne'
 
 theorem perfect_card_le_one {G : Type*} [Group G] [Finite G] [Group.IsPerfect G]
     [IsMulCommutative G] : Nat.card G ≤ 1 :=
@@ -131,7 +119,7 @@ theorem perfect_card_eq_of_mulEquiv_psl2 {F : Type} [Field F] [Finite F] (hF2 : 
     have hBeq := Nat.card_eq_of_bijective ν ⟨hinj, hν⟩
     rw [CFSG.GorensteinWalter.sl2_card_formula] at hBeq
     have h2 := Nat.two_mul_div_two_of_even (perfect_even_mul_sq_sub_one (Nat.card K))
-    exact perfect_eq_of_mul_sq_sub_one_eq (by omega) (by omega) (by omega)
+    exact eq_of_mul_sq_sub_one_eq (by omega) (by omega) (by omega)
   · have hdvd := Subgroup.card_map_dvd ν.ker ((nativeQuotient F).subgroupMap B)
     rw [htop, Subgroup.card_top] at hdvd
     have := Nat.mul_le_mul (Nat.le_of_dvd hkerpos hdvd) hbig

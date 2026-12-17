@@ -167,7 +167,7 @@ theorem exists_mul_Q_of_normal {α : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hα : vtype
     rcases Subgroup.Normal.eq_bot_or_eq_top ((N.subgroupOf (stab α)).map φ) with hb | ht
     · exfalso
       obtain ⟨a, haN, haQ⟩ : ∃ a ∈ N, a ∉ Qv α := by
-        rw [IsConcreteLE.not_le_iff_exists] at hNQ
+        rw [not_le_iff_exists_mem_notMem] at hNQ
         exact hNQ
       have hmem : φ ⟨a, hNs haN⟩ ∈ (N.subgroupOf (stab α)).map φ :=
         ⟨⟨a, hNs haN⟩, Subgroup.mem_subgroupOf.mpr haN, rfl⟩

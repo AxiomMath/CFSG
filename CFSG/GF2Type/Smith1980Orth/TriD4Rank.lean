@@ -29,7 +29,7 @@ theorem card_le_nine_of_elementary_trialityGroup8
     rw [hG]
     have h : (211341312 : ℕ) = 3 ^ 4 * 2609152 := by norm_num
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hS : Nat.card (sylowGroup.subgroupOf trialityGroup8) =

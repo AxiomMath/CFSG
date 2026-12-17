@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.PowMemSupOfPGroup
 public import CFSG.GroupTheory.CenterSubgroupOf
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -115,7 +116,7 @@ theorem gap17_25_barSub_L_ne_bot {D : Data G} {V₀ V L : Subgroup G} (c : Ctx17
     intro ht
     have hm3 := (h20 L c).1
     have hm3' : Open.pRank 3 L = 2 := by
-      rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+      rw [← SectionRank.pRank_coe_eq_openPRank]
       exact hm3
     have h3 : Open.pRank 3 L ≤ 1 := ht 3 Nat.prime_three (by norm_num)
     rw [hm3'] at h3
@@ -156,7 +157,7 @@ theorem gap17_25_barSub_normal {D : Data G} {V₀ V L : Subgroup G} (c : Ctx17_1
   set K : Subgroup (MulAut (Vtil V₀ V hV)) := barSub V₀ V hV L
   set S : Subgroup (MulAut (Vtil V₀ V hV)) := barSub V₀ V hV D.T
   set Y : Subgroup (MulAut (Vtil V₀ V hV)) := barSub V₀ V hV (L ⊔ D.T)
-  have hYsup : Y = K ⊔ S := s16c7_barSub_sup V₀ V hV hLstab hTstab
+  have hYsup : Y = K ⊔ S := s16h_uelem_barSub_sup V₀ V hV hLstab hTstab
   have hKH : K ≤ Y := by
     rw [hYsup]
     exact le_sup_left

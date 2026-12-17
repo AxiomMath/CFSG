@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S11c.CentralWitness
 public import CFSG.RankThree.PartOne.S11c.Sec66TLift
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.RankThree.PartOne.LIT (glAut glAut_injective)
 section QSide
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K]
-
-theorem not_dvd_card_of_charTwo [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ∣ Nat.card K := by
-  intro hdvd
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, hf, hcard⟩ := FiniteField.card K 2
-  have : Nat.card K = 2 ^ (f : ℕ) := by
-    rw [Nat.card_eq_fintype_card]
-    exact hcard
-  rw [this] at hdvd
-  have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  exact hp2 this
 
 theorem not_dvd_card_scalars_psl [NeZero n] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : ¬ ℓ ∣ Nat.card Kˣ) :
     ¬ ℓ ∣ Nat.card (scalars n K) := by
@@ -73,7 +62,7 @@ theorem two_mul_le_of_pRank_projectiveSL [NeZero n] [CharP K 2] {p : ℕ} (hp : 
   classical
   have : Fintype K := Fintype.ofFinite K
   have : Fact p.Prime := ⟨hp⟩
-  have hpQ := not_dvd_card_of_charTwo (K := K) hp hp2
+  have hpQ := not_dvd_card_of_charTwo (L := K) hp hp2
   have hrK := LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   obtain ⟨A, hAe, hAc⟩ := exists_isElementaryAbelian_card_pRank (H := projectiveSL n K) hp.one_lt
   have hAcard : p ^ 2 ≤ Nat.card A := by

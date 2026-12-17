@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Mult
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7Eseven
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -73,7 +74,7 @@ theorem uc22s2114r4f_twistedE6_root_frame {K : Type} [Field K] [Finite K] [CharP
           (hroot i) (hρ i) c.2
       · change rootSL2 TwistTag.E6.tag K (frameRoot i)
           (SpecialLinearGroup.map (fixSubfield σ).subtype (vSL c)) ∈ twistedE6RootGroup K σ
-        rw [E6GraphLevi.map_vSL, rootSL2_vSL_of_charTwo (hroot i)]
+        rw [HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, rootSL2_vSL_of_charTwo (hroot i)]
         exact CFSG.SeitzReduction.pinnedX_mem_graphFixedRootGroup_of_fixed σ.toRingHom
           (IsRoot.neg (hroot i)) (by rw [permLattice_neg, hρ]) c.2
     rw [sl2_closure_upper_lower] at hle
@@ -81,7 +82,7 @@ theorem uc22s2114r4f_twistedE6_root_frame {K : Type} [Field K] [Finite K] [CharP
   let j : Fin 4 → SpecialLinearGroup (Fin 2) (fixSubfield σ) →* twistedE6RootGroup K σ :=
     fun i => (R i).codRestrict _ (hmem i)
   have hj : ∀ i, Function.Injective (j i) := fun i A B h =>
-    CFSG.RankThree.PartOne.KLAY.map_injective_SL2 (fixSubfield σ).subtype
+    CFSG.sl2_map_injective (fixSubfield σ).subtype
       ((even_Chevalley_pinned_root_SL2_maps TwistTag.E6.tag K (hroot i)).1
         (congrArg Subtype.val h))
   have hc : ∀ i l, i ≠ l → ∀ A B, Commute (j i A) (j l B) := by
@@ -132,7 +133,7 @@ theorem uc22s2114r4f_exists_fpf_twistedE6 {K : Type} [Field K] [Finite K] [CharP
             ∀ a, fieldActor σ δ (ι a) = ι (κ a) := by
   have hk : Nat.card (fixSubfield σ) = 2 ^ f := card_eqLocusField_of_pow Nat.prime_two hf hK hσ
   have hσσ : ∀ c, σ (σ c) = c :=
-    CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card (θ := σ.toRingHom) hK hσ
+    CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card (σ := σ.toRingHom) hK hσ
   have hδk := uc22s2114r4f_twistedE6_restrict_order σ δ hσσ hr (by omega) hδ
   obtain ⟨q, hq, hq7, hqr, -, -, Q, _, _, hQ, τ, hτ, jQ, hjQ, hδQ⟩ :=
     uc22s2114r4f_exists_fpf_nonsplit_sl2 hf hk hr hr5 (fixSubfieldRestrict δ σ) hδk

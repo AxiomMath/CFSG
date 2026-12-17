@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3xLem317
 public import CFSG.Quasithin.Background.A4Local
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem sylow_of_genBy {T R D B H : Subgroup G} (hT : IsSylowTwoOf T H)
     (hBD : B ≤ Subgroup.normalizer (D : Set G)) (hTD : T ⊓ D ≤ R) (hRD : R ≤ D) (hRT : R ≤ T)
     (hgen : T ⊓ twoResidual H ≤ genBy T (twoResidual H) R B) :
     IsSylowTwoOf R (oTwoUpper H ⊔ R) := by
-  rw [← F6.twoResidual_eq_oTwoUpper]
+  rw [← H13.twoResidual_eq_oTwoUpper_bridge]
   exact isSylowTwoOf_sup_of_inf_le hT (twoResidual_le H) (le_normalizer_twoResidual H) hRT
     (inf_le_of_genBy hBD hTD hRD hgen)
 
@@ -93,10 +94,10 @@ theorem exists_normal_D_caseI (hT : quasithinIsSylowTwo T) (h : Hyp315Base T M M
   set L := oTwoUpper M₀ with hL
   have hTB : T ≤ H ⊓ M := le_inf h.hStar.1.1 h.T_le_M
   have hLM₀ : L ≤ M₀ := oTwoUpper_le M₀
-  have hLfix : L = oTwoUpper L := (A4.oTwoUpper_oTwoUpper M₀).symm
+  have hLfix : L = oTwoUpper L := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' M₀).symm
   have hMN : M₀ ≤ Subgroup.normalizer (L : Set G) := le_normalizer_oTwoUpper M₀
   have hsub : IsSubnormal L M₀ :=
-    A4.subnormal_of_normal hLM₀ (Subgroup.normal_subgroupOf_of_le_normalizer hMN)
+    A3.subnormal_of_normal hLM₀ (Subgroup.normal_subgroupOf_of_le_normalizer hMN)
   have hTsyl : IsSylowTwoOf T M₀ := isSylowTwoOf_of_isSylowTwo hT h.T_le
   have hTsyl' : IsSylowTwoOf T (M₀ ⊓ Subgroup.normalizer (L : Set G)) := by
     rwa [inf_eq_left.mpr hMN]

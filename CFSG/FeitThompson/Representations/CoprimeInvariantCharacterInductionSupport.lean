@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
 public import CFSG.FeitThompson.Representations.BrauerPermutationLemma
 public import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
 public import CFSG.FeitThompson.Foundations.PGroupFixedPointCongruence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,10 +27,6 @@ theorem cfInner_comp_equiv {A B : Type*} [Fintype A] [Fintype B] (e : A ≃ B) (
 
 variable {L : Type*} [Group L]
 
-theorem isMulCommutative_subgroup_of_le {A B : Subgroup L} [IsMulCommutative ↥B] (hAB : A ≤ B) :
-    IsMulCommutative ↥A :=
-  IsMulCommutative.of_setLike_mul_comm fun _a ha _b hb => setLike_mul_comm (hAB ha) (hAB hb)
-
 theorem mem_Irr_comp_inclusion_of_isMulCommutative {B : Subgroup L} [IsMulCommutative ↥B]
     {A : Subgroup L} (hAB : A ≤ B) {ψ : ↥B → ℂ} (hψ : ψ ∈ Irr ↥B) :
     ψ ∘ Subgroup.inclusion hAB ∈ Irr ↥A := by
@@ -41,15 +38,6 @@ theorem resClassFun_comp_inclusion {A B : Subgroup L} (hAB : A ≤ B) (χ : L �
     resClassFun B χ ∘ Subgroup.inclusion hAB = resClassFun A χ := by
   funext x
   rw [Function.comp_apply, resClassFun_apply, resClassFun_apply, Subgroup.coe_inclusion]
-
-theorem mem_normalizer_sup' {A B : Subgroup L} {g : L} (hA : g ∈ normalizer (A : Set L))
-    (hB : g ∈ normalizer (B : Set L)) : g ∈ normalizer ((A ⊔ B : Subgroup L) : Set L) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem mem_normalizer_coe_of_normal (N : Subgroup L) [N.Normal] (g : L) :
-    g ∈ normalizer (N : Set L) :=
-  Subgroup.le_normalizer_of_normal (K := ⊤) (Subgroup.mem_top g)
 
 def conjAutSubgroupOf {A B : Subgroup L} {t : L} (hA : t ∈ normalizer (A : Set L))
     (hB : t ∈ normalizer (B : Set L)) : MulAut ↥(A.subgroupOf B) where

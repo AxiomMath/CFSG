@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A1111Def
 public import CFSG.LocalAnalysis.StandardType.PhanELocalSel
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -12,21 +13,10 @@ open CFSG.Monster.B.Geometry Module
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-private lemma plh_Vsub_mono {n c c' : ℕ} (h : c ≤ c') :
-    Vsub (K := K) n c ≤ Vsub (K := K) n c' := by
-  intro v hv j hj
-  exact hv j (le_trans h hj)
-
-omit [Finite K] in
 private lemma plh_e0_mem_Vsub1 : (Pi.single 0 (1 : K) : Fin 4 → K) ∈ Vsub (K := K) 4 1 := by
   intro j hj
   exact Pi.single_eq_of_ne' (M := fun _ => K) (i := 0) (i' := j)
     (by rintro rfl; omega) (1 : K)
-
-omit [Finite K] in
-private lemma plh_e0_ne_zero : (Pi.single 0 (1 : K) : Fin 4 → K) ≠ 0 := by
-  intro h
-  exact (one_ne_zero : (1 : K) ≠ 0) (by simpa using congrFun h 0)
 
 omit [Finite K] in
 private lemma plh_Vsub_one_eq_span_e0 :
@@ -54,7 +44,7 @@ private lemma plh_exists_plane (L H' : Submodule K (Fin 4 → K))
       H3 ≠ H' := by
   have he0V1 : (Pi.single 0 (1 : K) : Fin 4 → K) ∈ Vsub 4 1 := plh_e0_mem_Vsub1
   have he0V2 : (Pi.single 0 (1 : K) : Fin 4 → K) ∈ Vsub 4 2 :=
-    plh_Vsub_mono (K := K) (n := 4) (by norm_num : 1 ≤ 2) he0V1
+    Vsub_mono (K := K) (n := 4) (by norm_num : 1 ≤ 2) he0V1
   have he0ne : (Pi.single 0 (1 : K) : Fin 4 → K) ≠ 0 := plh_e0_ne_zero
   have hnotV2H' : ¬ Vsub 4 2 ≤ H' := by
     intro hle
@@ -83,7 +73,7 @@ private lemma plh_exists_plane (L H' : Submodule K (Fin 4 → K))
       finrank_Vsub (K := K) (n := 4) (c := 2) (by norm_num : 2 ≤ 4)] at h
     omega
   obtain ⟨u, hune, huspan⟩ :=
-    CFSG.ClassicalInvolution.Phan.exists_eq_span_of_finrank_eq_one
+    exists_eq_span_of_finrank_eq_one
       (L := H' ⊓ Vsub 4 2) ha'fin
   have hu'mem : u ∈ H' ⊓ Vsub 4 2 := by
     rw [huspan]

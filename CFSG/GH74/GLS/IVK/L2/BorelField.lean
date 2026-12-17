@@ -3,21 +3,13 @@ module
 public import Mathlib.Algebra.Ring.Action.End
 public import Mathlib.FieldTheory.Fixed
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Conjneg
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.L2Borel
 
 variable {F : Type} [Field F]
-
-theorem iterate_semilinear (σ : F ≃+* F) (l : F) (j : ℕ) (t : F) :
-    (fun x => l * σ x)^[j] t = (∏ i ∈ Finset.range j, (σ ^ i) l) * (σ ^ j) t := by
-  induction j generalizing t with
-  | zero => simp
-  | succ j ih =>
-    rw [Function.iterate_succ_apply, ih, Finset.prod_range_succ, pow_succ]
-    simp only [RingAut.mul_apply, map_mul]
-    ring
 
 theorem iterate_mul_left (N : F) (j : ℕ) (t : F) : (fun x => N * x)^[j] t = N ^ j * t := by
   induction j generalizing t with
@@ -73,7 +65,7 @@ theorem exists_iterate_eq_id [Finite F] (σ : F ≃+* F) (hσ : σ ≠ 1) {l : F
   have hσk : σ ^ k = 1 := pow_orderOf_eq_one σ
   have hiter : ∀ t, (fun x => l * σ x)^[k] t = N * t := by
     intro t
-    rw [iterate_semilinear, hσk]
+    rw [iterate_mul_apply, hσk]
     simp [hN]
   have hN0 : N ≠ 0 := by
     rw [hN]

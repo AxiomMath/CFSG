@@ -83,14 +83,14 @@ theorem closure_cycle_std (D : Subgroup (Perm (Fin 5))) (hD : Nat.card D = 8)
       (Subgroup.mem_sup_left (D.mul_mem hgD hvD))
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hord : orderOf p = 5 := orderOf_eq_prime (by simpa using hp5) hp1
-  have hcard : p.support.card < 2 * orderOf p := by
+  have hcard : p.supportFinset.card < 2 * orderOf p := by
     rw [hord]
-    have := Finset.card_le_univ p.support
+    have := Finset.card_le_univ p.supportFinset
     simp at this
     omega
   have hcyc : p.IsCycle := isCycle_of_prime_order (by rw [hord]; exact Nat.prime_five) hcard
-  have hsupp : p.support = Finset.univ := by
-    have h5 : p.support.card = 5 := by rw [← hcyc.orderOf, hord]
+  have hsupp : p.supportFinset = Finset.univ := by
+    have h5 : p.supportFinset.card = 5 := by rw [← hcyc.orderOf, hord]
     exact Finset.eq_univ_of_card _ (by simpa using h5)
   have htop := closure_prime_cycle_swap (σ := p) (τ := swap 0 1)
     (by simpa using Nat.prime_five) hcyc hsupp ⟨0, 1, by decide, rfl⟩

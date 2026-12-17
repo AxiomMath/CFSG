@@ -17,6 +17,12 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -81,7 +87,7 @@ theorem eq_of_sup_isPGroup {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R
     le_antisymm (sup_le (hL4.2.2.1.le.trans (delta_mono le_sup_left)) (le_delta hDQ le_sup_right))
       (delta_le _)
   have hAY' : A ≤ Subgroup.normalizer ((L ⊔ D : Subgroup G) : Set G) :=
-    le_normalizer_sup hL4.1.2 hDQ.1.2.2
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hL4.1.2 hDQ.1.2.2
   have hY'3 : L ⊔ D ∈ scriptY3 A (lB A) := ⟨⟨⟨htop, hAY'⟩, hO2⟩, hY'Δ⟩
   have hLX : L ≤ oPrimeResidualOf 3 (L ⊔ D) :=
     hL4.2.1.le.trans (oPrimeResidualOf_mono 3 le_sup_left)
@@ -104,7 +110,7 @@ theorem le_pCoreOf_of_cover {L Y P : Subgroup G} (hLY : L ≤ Y)
       (hPY.trans hYO)
   have hPOY : P ⊔ CFSG.Open.pCoreOf 2 Y ≤ Y := sup_le hPY (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
   have hN : Y ≤ Subgroup.normalizer ((P ⊔ CFSG.Open.pCoreOf 2 Y : Subgroup G) : Set G) :=
-    hcov.trans (sup_le (le_normalizer_sup hLP (hLY.trans hYO))
+    hcov.trans (sup_le (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLP (hLY.trans hYO))
       (le_sup_right.trans Subgroup.le_normalizer))
   exact le_sup_left.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hPOY hN hPO2)
 
@@ -117,7 +123,7 @@ theorem inf_eq_of_pCoreOf_inf {L Y₁ Y₂ : Subgroup G} (hL₁ : L ≤ Y₁) (h
   have hP : CFSG.Open.pCoreOf 2 Y₁ ⊓ Y₂ ≤ CFSG.Open.pCoreOf 2 Y₂ :=
     le_pCoreOf_of_cover hL₂ hc₂ inf_le_right
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₁).to_le inf_le_left)
-      (Late.le_normalizer_inf hL₁O (hL₂.trans Subgroup.le_normalizer))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hL₁O (hL₂.trans Subgroup.le_normalizer))
   have hP1 : CFSG.Open.pCoreOf 2 Y₁ ⊓ Y₂ = ⊥ := by
     rw [eq_bot_iff, ← hD]
     exact le_inf inf_le_left hP
@@ -163,12 +169,12 @@ theorem pCoreOf_inf_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R
     hY₁.prop.1.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y₁)
   have hAO₂ : A ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 Y₂ : Set G) :=
     hY₂.prop.1.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y₂)
-  have hAD : A ≤ Subgroup.normalizer (D : Set G) := Late.le_normalizer_inf hAO₁ hAO₂
+  have hAD : A ≤ Subgroup.normalizer (D : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAO₁ hAO₂
   have hDQ : D ∈ scriptQ A (lB A) := mem_scriptQ_of_le hO₁Q inf_le_left hAD
   have hD2 : IsPGroup 2 D :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₁).to_le inf_le_left
   have hLD : L ≤ Subgroup.normalizer (D : Set G) :=
-    Late.le_normalizer_inf (hL₁.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₁))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hL₁.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₁))
       (hL₂.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₂))
   have hLD₁ : L ⊔ D ≤ Y₁ :=
     sup_le hL₁ (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 Y₁))
@@ -179,7 +185,7 @@ theorem pCoreOf_inf_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R
   have hXY : X ≤ L ⊔ D := Subgroup.map_subtype_le _
   have hLX : L ≤ X := hL4.2.1.le.trans (oPrimeResidualOf_mono 3 le_sup_left)
   have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
-    Proof1515Res.le_normalizer_oRes3 (le_normalizer_sup hL4.1.2 hAD)
+    Proof1515Res.le_normalizer_oRes3 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hL4.1.2 hAD)
   have hXcov : X ≤ L ⊔ (X ⊓ D) := by
     intro x hx
     have hx' : x ∈ ((L ⊔ D : Subgroup G) : Set G) := hXY hx
@@ -192,7 +198,7 @@ theorem pCoreOf_inf_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R
   have hXΔ : X = delta A (lB A) X := by
     refine le_antisymm (hXcov.trans (sup_le (hL4.2.2.1.le.trans (delta_mono hLX)) ?_))
       (delta_le _)
-    exact le_delta (mem_scriptQ_of_le hDQ inf_le_right (Late.le_normalizer_inf hAX hAD))
+    exact le_delta (mem_scriptQ_of_le hDQ inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hAD))
       inf_le_left
   have hcov₁ : Y₁ ≤ L ⊔ CFSG.Open.pCoreOf 2 Y₁ := by
     have := hc₁.le
@@ -216,9 +222,9 @@ theorem inf_centralizer_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
   have hS₁ := hmax.1.s₁.prop
   have hS₂ := hmax.1.s₂.prop
   have hAU : A ≤ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hS₁.1.1.1.2.2 hS₂.1.1.1.2.2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS₁.1.1.1.2.2 hS₂.1.1.1.2.2
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-    Late.le_normalizer_inf hAU (hL4.1.2.trans (Res162d.normalizer_le_normalizer_centralizer' L))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAU (hL4.1.2.trans (normalizer_le_normalizer_CE L))
   have hQS₁ : Q ≤ S₁ := inf_le_left.trans inf_le_left
   have hQS₂ : Q ≤ S₂ := inf_le_left.trans inf_le_right
   have hQQ : Q ∈ scriptQ A (lB A) := mem_scriptQ_of_le hS₁.1.1 hQS₁ hAQ
@@ -247,7 +253,7 @@ theorem inf_centralizer_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
   have hYY := eq_of_sup_isPGroup h h155 h153 hL4 hQQ hQ2 hQ1 hLQ htop hX4 hmax.1.mem₁ hmax.1.mem₂
     hX₁ hX₂ (sup_le (hL₁.trans Subgroup.le_normalizer) (hQS₁.trans hS₁.1.2))
     (sup_le (hL₂.trans Subgroup.le_normalizer) (hQS₂.trans hS₂.1.2))
-  exact hmax.1.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one, hYY]⟩
+  exact hmax.1.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one, hYY]⟩
 
 omit [Finite G] in
 theorem le_centralizer_of_inf_centralizer {L U : Subgroup G} {c : G}
@@ -261,7 +267,7 @@ theorem le_centralizer_of_inf_centralizer {L U : Subgroup G} {c : G}
   have hw2 : c * u * c⁻¹ * u⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
     have hu' : u * c⁻¹ * u⁻¹ ∈ Subgroup.centralizer (L : Set G) :=
       (Subgroup.mem_normalizer_iff.mp
-        (Res162d.normalizer_le_normalizer_centralizer' L (hUL hu)) c⁻¹).mp (inv_mem hcL)
+        (normalizer_le_normalizer_CE L (hUL hu)) c⁻¹).mp (inv_mem hcL)
     have e : c * u * c⁻¹ * u⁻¹ = c * (u * c⁻¹ * u⁻¹) := by group
     rw [e]
     exact mul_mem hcL hu'
@@ -297,7 +303,7 @@ theorem nonempty_mulEquiv_j2
     (hO : CFSG.Open.pCoreOf 2 L = ⊥) : Nonempty (↥L ≃* CFSG.Blueprint.NativeSporadic.J2) := by
   have hD := h.toSec13Data
   have hLtop : L ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one
       (top_le_iff.mp (htop ▸ hD.le_centralizer))
   obtain ⟨ψ⟩ : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) :=
     Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop)
@@ -326,17 +332,17 @@ theorem mem_scriptQPiStar_of_faithful
   have hS₂ := hmax.1.s₂.prop
   have hU2 : IsPGroup 2 U := (isPGroup_of_mem_scriptQPi Nat.prime_two hS₁).to_le inf_le_left
   have hAU : A ≤ Subgroup.normalizer (U : Set G) :=
-    Late.le_normalizer_inf hS₁.1.1.1.2.2 hS₂.1.1.1.2.2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS₁.1.1.1.2.2 hS₂.1.1.1.2.2
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) := hD.le_centralizer
   have hmemQ : ∀ T : Subgroup G, T ≤ Subgroup.centralizer ({c} : Set G) → IsPGroup 2 T →
       A ≤ Subgroup.normalizer (T : Set G) → T ∈ scriptQ A (lB A) := fun T hTc hT2 hAT =>
     (mem_scriptQ_of_hj_point h.toSec14Std hJ ⟨hTc.trans
-      (centralizer_singleton_le_normalizer_zpowers c),
+      (ggCentralizer_le_normalizer_zpowers c),
       isPiSubgroup_piCompl_three_of_piOf_two ((isPiSubgroup_piOf_iff Nat.prime_two T).mpr hT2),
       hAT⟩).1
   obtain ⟨φ⟩ := nonempty_mulEquiv_j2 h hJ hO
   have hZ : Subgroup.center ↥L = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv φ (KFacts.KS14.center_nativeJ2_eq_bot h415)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ (KFacts.KS14.center_nativeJ2_eq_bot h415)
   have hconj_inj : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro l hl
@@ -430,7 +436,7 @@ theorem mem_scriptQPiStar_of_faithful
     rwa [e] at h1
   have hT2 : IsPGroup 2 (U ⊔ V : Subgroup G) := IsPGroup.to_sup_of_normal_right' hU2 hV2 hUV
   have hTQ : U ⊔ V ∈ scriptQ A (lB A) :=
-    hmemQ _ (sup_le hUc (hVL.trans hLc)) hT2 (le_normalizer_sup hAU hAV)
+    hmemQ _ (sup_le hUc (hVL.trans hLc)) hT2 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAU hAV)
   have hTN₁ : U ⊔ V ≤ Subgroup.normalizer (Y₁ : Set G) :=
     sup_le (inf_le_left.trans hS₁.1.2) (hVL.trans (hL₁.trans Subgroup.le_normalizer))
   have hTN₂ : U ⊔ V ≤ Subgroup.normalizer (Y₂ : Set G) :=
@@ -466,7 +472,7 @@ theorem false_of_le_normalizer_j2
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).toEquiv
   have hmemQ : ∀ W ∈ invariantPiSubgroups L A (piOf 2), W ∈ scriptQ A (lB A) := fun W hW =>
     (mem_scriptQ_of_hj_point h.toSec14Std hJ ⟨(hW.1.trans hLc).trans
-      (centralizer_singleton_le_normalizer_zpowers c),
+      (ggCentralizer_le_normalizer_zpowers c),
       isPiSubgroup_piCompl_three_of_piOf_two hW.2.1, hW.2.2⟩).1
   have hstar : scriptQPiStar A (lB A) L (piOf 2) = maxInvariantPiSubgroups L A (piOf 2) :=
     scriptQPiStar_two_eq hmemQ
@@ -601,7 +607,7 @@ theorem step162UJHJSimple_of_star
     rw [h0, Subgroup.card_bot] at h3
     omega
   have hne : Y₁ ≠ Y₂ := fun h0 =>
-    hmax.1.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one, h0]⟩
+    hmax.1.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one, h0]⟩
   have hDbot := pCoreOf_inf_eq_bot h (h155 G A c L h) (h153 G A c L h) (h1444 G A c L h14)
     (h146 G A c L h14) (hbot G A c L h14) (h142 G A c L h14) hJ hL4 hY₁ hY₂ hL₁ hL₂ hc₁.1 hne
   have hYY := inf_eq_of_pCoreOf_inf hL₁ hL₂ hY₁L.le hY₂L.le hDbot
@@ -612,7 +618,7 @@ theorem step162UJHJSimple_of_star
   have hUC := inf_centralizer_eq_bot h (h155 G A c L h) (h153 G A c L h) hL4 hL1 hmax hL₁ hL₂
   have hUc : S₁ ⊓ S₂ ≤ Subgroup.centralizer ({c} : Set G) :=
     le_centralizer_of_inf_centralizer
-      (Late.le_normalizer_inf hmax.1.s₁.prop.1.1.1.2.2 hmax.1.s₂.prop.1.1.1.2.2 hD.mem_A)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hmax.1.s₁.prop.1.1.1.2.2 hmax.1.s₂.prop.1.1.1.2.2 hD.mem_A)
       (Subgroup.mem_centralizer_iff.mpr fun y hy =>
         Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer hy))
       hUL hUC

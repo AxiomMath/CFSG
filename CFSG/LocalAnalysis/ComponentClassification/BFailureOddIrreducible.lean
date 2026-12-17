@@ -191,7 +191,7 @@ theorem perfect_linear_action_nontrivial_irreducible_section [Group.IsPerfect P]
         rw [hbot]
         rfl
       · exact hq
-    · rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hP
+    · rcases LocalCores.quasisimple_normal_subgroups hP
         (MonoidHom.normal_ker (sectionRepresentation ρ U W hUinv hWinv).asGroupHom) with
         htop | hc
       · exfalso

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.S1549DBr
 public import CFSG.Quasithin.Background.S1549CC
 public import CFSG.Quasithin.Background.S1549DGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -232,50 +236,17 @@ theorem Ystar_gen (hb : InspBase cx H) :
   · exact (Subgroup.closure_le _).mpr fun y hy => hy.1
 
 omit [Finite G] in
-theorem exists_mul_of_mem_sup_norm {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G))
-    {g : G} (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        exact ⟨a * (b * a' * b⁻¹), A.mul_mem ha
-          ((Subgroup.mem_normalizer_iff.mp (hB hb) a').mp ha'), b * b', B.mul_mem hb hb',
-          by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨b⁻¹ * a⁻¹ * b, ?_, b⁻¹, B.inv_mem hb, by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp (hB (B.inv_mem hb)) a⁻¹).mp (A.inv_mem ha)
-        simpa using this }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hg
-
-omit [Finite G] in
-theorem pow_mul_mem_mul_pow {Y : Subgroup G} {y q : G} (hy : y ∈ Y)
-    (hq : q ∈ Subgroup.normalizer (Y : Set G)) (n : ℕ) : ∃ y' ∈ Y, (y * q) ^ n = y' * q ^ n := by
-  induction n with
-  | zero => exact ⟨1, Y.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨y', hy', e⟩ := ih
-    have hqn : q ^ n ∈ Subgroup.normalizer (Y : Set G) := Subgroup.pow_mem _ hq n
-    have h1 : q ^ n * y * (q ^ n)⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp hqn y).mp hy
-    refine ⟨y' * (q ^ n * y * (q ^ n)⁻¹), Y.mul_mem hy' h1, ?_⟩
-    rw [pow_succ, e]
-    group
-
-omit [Finite G] in
 theorem oTwoUpper_sup_of_two_group {Y Q : Subgroup G} (hQY : Q ≤ Subgroup.normalizer (Y : Set G))
     (hQ : IsPGroup 2 Q) (hY : oTwoUpper Y = Y) : oTwoUpper (Y ⊔ Q) = Y := by
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨hx, hodd⟩
-    obtain ⟨y, hy, q, hq, rfl⟩ := exists_mul_of_mem_sup_norm hQY hx
+    obtain ⟨y, hy, q, hq, rfl⟩ := SBd8.mem_sup_of_le_normalizer hQY hx
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨q, hq⟩
     have hqk : q ^ 2 ^ k = 1 := by
       have : orderOf q = 2 ^ k := by rw [← Subgroup.orderOf_coe] at hk; simpa using hk
       rw [← this]; exact pow_orderOf_eq_one q
-    obtain ⟨y', hy', e⟩ := pow_mul_mem_mul_pow hy (hQY hq) (2 ^ k)
+    obtain ⟨y', hy', e⟩ := exists_pow_eq_mul hy (hQY hq) (2 ^ k)
     rw [hqk, mul_one] at e
     have hcop : Nat.Coprime (2 ^ k) (orderOf (y * q)) :=
       Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
@@ -320,11 +291,6 @@ theorem card_le_three_of_pGroup_le_Y0 (hc2 : Case157Two T Mc M)
   calc Nat.card P ≤ Nat.card ↥(Subgroup.center (OTwoQuot (Y153 Mc M))) :=
         Nat.card_le_card_of_injective f hinj
     _ = 3 := hc3
-
-omit [Finite G] in
-theorem oTwoUpper_idem (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun x hx => ?_)
-  exact mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2
 
 theorem not_nine_dvd_card_Y0 (hc2 : Case157Two T Mc M) :
     ¬ 9 ∣ Nat.card ↥(Y0 T Mc M) := by
@@ -383,7 +349,7 @@ theorem hKL_star (h113 : StageLemma14113) (hb : InspBase cx H)
   have hstable : ∀ g : ↥H, starHom h g ∈ X → ∀ w ∈ Y0 T Mc M ⊔ pCoreOf 2 H,
       (g : G) * w * (g : G)⁻¹ ∈ Y0 T Mc M ⊔ pCoreOf 2 H := by
     intro g hgX w hw
-    obtain ⟨y, hy, q, hq, rfl⟩ := exists_mul_of_mem_sup_norm hQnorm hw
+    obtain ⟨y, hy, q, hq, rfl⟩ := SBd8.mem_sup_of_le_normalizer hQnorm hw
     have hyH : y ∈ H := Y0_le_H hb hy
     have hc : (g : G) * y * (g : G)⁻¹ * y⁻¹ ∈ pCoreOf 2 H := by
       have hrho : starHom h (g * ⟨y, hyH⟩ * g⁻¹ * ⟨y, hyH⟩⁻¹) = 1 := by
@@ -414,7 +380,7 @@ theorem hKL_star (h113 : StageLemma14113) (hb : InspBase cx H)
     simpa [mul_assoc] using this
   have hnormY : (x : G) ∈ Subgroup.normalizer (Y0 T Mc M : Set G) := by
     have h1 := normalizer_le_normalizer_oTwoUpper _ hnormW
-    rwa [oTwoUpper_sup_of_two_group hQnorm (pCoreOf_isPGroup 2 H) (oTwoUpper_idem _)] at h1
+    rwa [oTwoUpper_sup_of_two_group hQnorm (pCoreOf_isPGroup 2 H) (S15221.oTwoUpper_idem_eq _)] at h1
   have hxM : (x : G) ∈ M := normalizer_Y0_le_M h113 cx.c.hyp hc2 hnormY
   exact (mem_starOfSub h).mpr ⟨x, ⟨hxM, x.2⟩, rfl⟩
 

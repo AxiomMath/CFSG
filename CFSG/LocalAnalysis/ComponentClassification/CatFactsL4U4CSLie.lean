@@ -20,7 +20,7 @@ theorem false_of_omegaMinus {G : Type} [Group G] [Finite G] {N : Subgroup G} {α
   classical
   obtain ⟨-, -, hα2, hJα, -, -, -, -, -, -, -, -, -⟩ := hcfg
   obtain ⟨-, K', _, _, hK', b, c, hbc, ⟨eO⟩⟩ :=
-    statedClassicalModel_of_lieModel_ne_zero (by norm_num) hO
+    Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hO
   let : Fintype K' := Fintype.ofFinite K'
   have hKq : Fintype.card K' = p ^ e := by rw [Fintype.card_eq_nat_card, hK']
   have hJtype : IsSec8JType (↥J ⧸ center ↥J) p f := Or.inl hJ

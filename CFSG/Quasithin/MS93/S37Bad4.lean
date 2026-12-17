@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S37Bad3
 public import CFSG.Quasithin.MS93.S37ALR
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -83,7 +85,7 @@ theorem relIndex_Usub_sup (W : Submodule F (V4 F)) :
     (C.Usub W ⊔ Dq M L).relIndex (Uq M T L ⊔ Dq M L) = (C.Usub W).relIndex (Uq M T L) := by
   have hPUD : C.Usub W ⊔ Dq M L ≤ Uq M T L ⊔ Dq M L := sup_le_sup_right (C.Usub_le _) _
   have hn : Uq M T L ⊔ Dq M L ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    (sup_le C.Uq_le_pCore inf_le_left).trans ((pCoreOf_le' M).trans C.hMU)
+    (sup_le C.Uq_le_pCore inf_le_left).trans ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans C.hMU)
   have hsup : Uq M T L ⊔ (C.Usub W ⊔ Dq M L) = Uq M T L ⊔ Dq M L := by
     refine le_antisymm (sup_le le_sup_left hPUD) (sup_le le_sup_left ?_)
     exact le_sup_right.trans le_sup_right
@@ -213,7 +215,7 @@ theorem false_of_bad_Q₂ (hT : C.T0bar = Q₂ F) (φ : MulAut ↥(T1 M T L))
     rw [C.relIndex_Qt_inv φ, ← C.card_rhoIm (Qt_le_sup φ), hN, hT, card_Q₂, ← h1] at h2
     exact h2.symm
   have hr : r ≤ Nat.card F := C.relIndex_le_card
-  have hr0 : 0 < r := Cfg.relIndex_pos' _ _
+  have hr0 : 0 < r := relIndex_pos' _ _
   have hEnt : ∃ (d₀ : G) (hd₀ : d₀ ∈ D₁), C.rho ⟨d₀, T1_le_sup (tImage_le φ _ hd₀)⟩ ≠ 1 := by
     by_contra h
     push Not at h
@@ -340,11 +342,11 @@ theorem false_of_bad_Q₂ (hT : C.T0bar = Q₂ F) (φ : MulAut ↥(T1 M T L))
   have hZT : Z ≤ T1 M T L := sup_le hT0xT hD₁T
   have hUDQ : UD ≤ Q := sup_le C.Uq_le_pCore hDQ
   have hUL : Uq M T L ≤ T ⊓ L := le_inf C.Uq_le_T (Uq_le_L C.h)
-  have hUtT0x : Ut M T L φ ≤ T0x := tImage_mono' φ hUL
+  have hUtT0x : Ut M T L φ ≤ T0x := S36.tImage_mono φ hUL
   have hAL : Uq M T L ⊓ Subgroup.centralizer (L : Set G) ≤ (T ⊓ L) ⊓ Dq M L :=
     le_inf (inf_le_left.trans hUL) (le_inf (inf_le_left.trans C.Uq_le_pCore) inf_le_right)
-  have hA₁T0x : A₁ ≤ T0x := tImage_mono' φ (hAL.trans inf_le_left)
-  have hA₁D₁ : A₁ ≤ D₁ := tImage_mono' φ (hAL.trans inf_le_right)
+  have hA₁T0x : A₁ ≤ T0x := S36.tImage_mono φ (hAL.trans inf_le_left)
+  have hA₁D₁ : A₁ ≤ D₁ := S36.tImage_mono φ (hAL.trans inf_le_right)
   have hnorm : ∀ {K : Subgroup G}, K ≤ T1 M T L → (∀ t ∈ T1 M T L, ∀ x ∈ K, t * x * t⁻¹ ∈ K) →
       T1 M T L ≤ Subgroup.normalizer (K : Set G) := by
     intro K _ hK t ht
@@ -373,7 +375,7 @@ theorem false_of_bad_Q₂ (hT : C.T0bar = Q₂ F) (φ : MulAut ↥(T1 M T L))
     rw [e]
     exact Subgroup.mul_mem_sup ((Subgroup.mem_normalizer_iff.1 (C.hMU htM) u).1 hu)
       ((Subgroup.mem_normalizer_iff.1 (le_normalizer_Dq C.h.le_normalizer htM) d).1 hd)
-  have hpos : ∀ H K : Subgroup G, H.relIndex K ≠ 0 := fun H K => (Cfg.relIndex_pos' H K).ne'
+  have hpos : ∀ H K : Subgroup G, H.relIndex K ≠ 0 := fun H K => (relIndex_pos' H K).ne'
   have hqpos : 0 < Nat.card F := Nat.card_pos
   have hQT1 : Q.relIndex (T1 M T L) = Nat.card F ^ 3 := by
     rw [← C.card_rhoIm T1_le_sup]
@@ -388,7 +390,7 @@ theorem false_of_bad_Q₂ (hT : C.T0bar = Q₂ F) (φ : MulAut ↥(T1 M T L))
     rw [e, hT, card_Q₂]
   have hT0xQ : T0x ⊔ Q ≤ T1 M T L := sup_le hT0xT C.pCore_le_T1
   have hnQ : T0x ≤ Subgroup.normalizer (Q : Set G) :=
-    hT0xT.trans fun t ht => le_normalizer_pCoreOf M (C.h.le (T1_le_T ht))
+    hT0xT.trans fun t ht => AGLEmbeddingD2.le_normalizer_twoCore M (C.h.le (T1_le_T ht))
   have hQT0x : Q.relIndex (T0x ⊔ Q) ≤ Nat.card F := by
     rw [← C.card_rhoIm (hT0xQ.trans T1_le_sup)]
     refine (Subgroup.card_le_of_le ?_).trans card_X₂.le
@@ -566,7 +568,7 @@ theorem false_of_bad_Q₂ (hT : C.T0bar = Q₂ F) (φ : MulAut ↥(T1 M T L))
       tauto
     have h4 : Q ⊓ D₁ ≤ P := by
       intro x hx
-      have hxQt : x ∈ Qx := tImage_mono' φ hDQ hx.2
+      have hxQt : x ∈ Qx := S36.tImage_mono φ hDQ hx.2
       obtain ⟨u, hu, hud⟩ := C.inf_Qt_of_rhoIm φ hE x ⟨hx.1, hxQt⟩
       have e : x = u * (u⁻¹ * x) := by group
       rw [e]
@@ -612,7 +614,7 @@ theorem false_of_bad_Q₂ (hT : C.T0bar = Q₂ F) (φ : MulAut ↥(T1 M T L))
     have h1 := Subgroup.relIndex_mul_relIndex (A₁ ⊔ (D₁ ⊓ Dq M L)) (Y ⊓ D₁) D₁ hYD₁ inf_le_right
     rw [hc] at h1
     have h2 : (A₁ ⊔ (D₁ ⊓ Dq M L)).relIndex (Y ⊓ D₁) = 1 := by
-      have hp : 0 < (A₁ ⊔ (D₁ ⊓ Dq M L)).relIndex D₁ := Cfg.relIndex_pos' _ _
+      have hp : 0 < (A₁ ⊔ (D₁ ⊓ Dq M L)).relIndex D₁ := relIndex_pos' _ _
       have : (A₁ ⊔ (D₁ ⊓ Dq M L)).relIndex (Y ⊓ D₁) * (A₁ ⊔ (D₁ ⊓ Dq M L)).relIndex D₁ =
           1 * (A₁ ⊔ (D₁ ⊓ Dq M L)).relIndex D₁ := by rw [h1, one_mul]
       exact Nat.eq_of_mul_eq_mul_right hp this

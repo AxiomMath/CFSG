@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.Q1327T.ItemBasic
 public import CFSG.RankThree.PartOne.Mult.Alternating
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem card_P10 : Nat.card P10 = 5 ^ 2 := by
     have h3 : s1 0 = 1 := by decide
     rw [h3] at this
     exact absurd this (by decide)
-  have hdisj := inf_eq_bot_of_card_eq_prime Nat.prime_five hz1 hz2 hne
+  have hdisj := inf_eq_bot_of_card_prime Nat.prime_five hz1 hz2 hne
   rw [P10, Torsion37.card_sup_of_commute_disjoint (fun k hk l hl => by
     obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl
@@ -65,7 +67,7 @@ theorem card_P10 : Nat.card P10 = 5 ^ 2 := by
 
 theorem ιs_inv : ∀ y ∈ P10, ιs * y * ιs⁻¹ = y⁻¹ := by
   intro y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun k hk l hl => by
       obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
       obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl
@@ -107,7 +109,7 @@ theorem P10_map_le (n : ℕ) (hn : 10 ≤ n) :
     P10.map (embHom n hn) ≤ alternatingGroup (Fin n) := by
   have hker : ∀ σ ∈ P10, sign σ = 1 := by
     intro σ hσ
-    obtain ⟨a, ha, b, hb, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk l hl => by
         obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
         obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl

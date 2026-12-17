@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem mul_similitude {r ε : ℕ} (h : UnitaryFieldData p f K)
 
 theorem fieldAut_mul_comm (h : UnitaryFieldData p f K) (σ τ : K ≃+* K) : σ * τ = τ * σ := by
   have := h.finite
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   exact IsCyclic.commGroup.mul_comm σ τ
 
 theorem eq_inl_of_right_eq_one {r ε : ℕ} {x : SemiGL (HypIndex r ε) K} (hx : x.right = 1) :

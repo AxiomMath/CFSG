@@ -19,18 +19,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Schreier
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
-theorem j3P_center_eq_bot :
-    center ↥j3P = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have : (z : Equiv.Perm (Fin 6156)) ∈
-      Subgroup.centralizer (j3P : Set (Equiv.Perm (Fin 6156))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
-  rw [j3_centralizer_eq_bot, Subgroup.mem_bot] at this
-  exact Subgroup.mem_bot.2 (Subtype.ext this)
-
 theorem j3_mulAut_card_le :
     Nat.card (MulAut ↥j3P) ≤ 2 * Nat.card ↥j3P := by
   have h := j3_autModel

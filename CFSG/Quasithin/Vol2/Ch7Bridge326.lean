@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -12,65 +14,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint
 open CFSG.Assembly.LowTwoRank (StatedSL specialLinearGroupEquivStatedSL)
 open scoped IsMulCommutative
-
-theorem sq_eq_one_of_mem_closure_of_comm {G : Type*} [Group G] {S : Set G}
-    (hS : ∀ s ∈ S, s ^ 2 = 1)
-    (hc : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x) {x : G}
-    (hx : x ∈ Subgroup.closure S) : x ^ 2 = 1 := by
-  induction hx using Subgroup.closure_induction with
-  | mem s hs => exact hS s hs
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := hc x hx y hy
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
-private theorem nonempty_mulEquiv_zmod_prod_aux {p : ℕ} [hp : Fact p.Prime] {X : Type*}
-    [CommGroup X] [Finite X] [Module (ZMod p) (Additive X)] (hcard : Nat.card X = p ^ 2) :
-    Nonempty (X ≃* Multiplicative (ZMod p × ZMod p)) := by
-  have : Module.Finite (ZMod p) (Additive X) := Module.Finite.of_finite
-  have hfin : Module.finrank (ZMod p) (Additive X) =
-      Module.finrank (ZMod p) (ZMod p × ZMod p) := by
-    have h1 := FiniteField.pow_finrank_eq_natCard p (Additive X)
-    have h2 : Module.finrank (ZMod p) (ZMod p × ZMod p) = 2 := by simp
-    rw [h2]
-    have h3 : Nat.card (Additive X) = p ^ 2 := hcard
-    rw [h3] at h1
-    exact Nat.pow_right_injective hp.out.two_le h1
-  obtain ⟨e⟩ := FiniteDimensional.nonempty_linearEquiv_of_finrank_eq (R := ZMod p) hfin
-  exact ⟨MulEquiv.toAdditiveLeft.symm e.toAddEquiv⟩
-
-theorem nonempty_mulEquiv_zmod_prod {p : ℕ} [hp : Fact p.Prime] {X : Type*} [Group X] [Finite X]
-    (hcard : Nat.card X = p ^ 2) (hexp : ∀ x : X, x ^ p = 1) :
-    Nonempty (X ≃* Multiplicative (ZMod p × ZMod p)) := by
-  let _ : CommGroup X := IsPGroup.commGroupOfCardEqPrimeSq hcard
-  have hA : ∀ a : Additive X, p • a = 0 := fun a => by
-    change Additive.ofMul ((Additive.toMul a) ^ p) = Additive.ofMul 1
-    rw [hexp]
-  exact @nonempty_mulEquiv_zmod_prod_aux p hp X (IsPGroup.commGroupOfCardEqPrimeSq hcard) _
-    (AddCommGroup.zmodModule hA) hcard
-
-private theorem twoResidual_eq_oTwoUpper_bridge {D : Type*} [Group D] [Finite D]
-    (X : Subgroup D) : twoResidual X = oTwoUpper X := by
-  unfold twoResidual
-  exact le_antisymm (iInf₂_le _ ⟨oTwoUpper_le X, le_normalizer_oTwoUpper X,
-    fun _ hx => exists_pow_mem_oTwoUpper X hx⟩)
-    (le_iInf₂ fun _ hN => oTwoUpper_le_of_pow_mem hN.2.2)
-
-theorem two_le_of_lieModel_psl_two {X : Type} [Group X] {n : ℕ} (h : LieModel X .PSL 2 2 n) :
-    2 ≤ n := by
-  rcases h with ⟨-, hadm, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · obtain ⟨-, h1, -, h2, -⟩ := hadm
-    by_contra hn
-    have hn1 : n = 1 := by omega
-    subst hn1
-    exact h2 rfl
-  all_goals exact absurd h0 (by norm_num)
-
-private theorem nonempty_mulEquiv_SL32_of_lieModel {X : Type} [Group X]
-    (h : LieModel X .PSL 3 2 1) :
-    Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-  CFSG.Blueprint.LieModel.nonempty_mulEquiv_SL_three_two h
 
 variable {G : Type} [Group G]
 
@@ -134,7 +77,7 @@ theorem tmpL6_3_2_6_of_stmt3_2_6 (h326 : Stmt3_2_6) : Vol2.Ch10.TmpL6_3_2_6 := b
   refine ⟨⟨hcV, hqV⟩, ⟨hcVM, hqVM⟩, ?_⟩
   rcases hcases with ⟨n, K, _, _, hcard, hlie, hV0, hVVM, hreal⟩ | ⟨-, hV0, hVVM, hreal⟩ | h3
   ·
-    refine Or.inl ⟨hcV, hV0, hVVM, Or.inl ⟨n, hlt, two_le_of_lieModel_psl_two hlie, K,
+    refine Or.inl ⟨hcV, hV0, hVVM, Or.inl ⟨n, hlt, LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hlie, K,
       inferInstance, inferInstance, hcard, ?_⟩⟩
     rw [← tensorNatModel_eq]
     exact realizesMod_of_eq hVVM _ _ hreal
@@ -151,7 +94,7 @@ theorem tmpL6_3_2_6_of_stmt3_2_6 (h326 : Stmt3_2_6) : Vol2.Ch10.TmpL6_3_2_6 := b
       exact Or.inr (Or.inl ⟨⟨e.trans (MulAut.congr
         (specialLinearGroupEquivStatedSL 3 (ZMod 2))).symm⟩, hVVM, hcard, s, hsT.1, hsT.2, hsn,
         hU, hUs⟩)
-    · refine Or.inr (Or.inr ⟨nonempty_mulEquiv_SL32_of_lieModel hlie, hsum, ?_⟩)
+    · refine Or.inr (Or.inr ⟨LieModel.nonempty_mulEquiv_SL_three_two hlie, hsum, ?_⟩)
       have : Finite (MulAut ↥(fsuVM T L I)) := MulEquiv.finite_left
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       rw [twoResidual_eq_oTwoUpper_bridge]

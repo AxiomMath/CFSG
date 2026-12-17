@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFinModelRoots
 public import CFSG.LocalAnalysis.StandardType.GGFinModelPi
 public import CFSG.LocalAnalysis.StandardType.GGFinModelEps
 public import CFSG.LocalAnalysis.StandardType.GGLangData
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -105,19 +106,10 @@ theorem ggIota_twistedE6_mk (n f : ℕ) (hf : 1 ≤ f) (k : (ggU .twistedE6 n f)
             ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))) := by
   exact congrArg (baseChangeGL (ggRatEmb (2 * f))) (ggKbEquivTwE6_mk n f hf k)
 
-private theorem permLattice_one_aux {τ : Tag} (u : Fin τ.rank → ℤ) :
-    permLattice (1 : Equiv.Perm (Fin τ.rank)) u = u :=
-  rfl
-
-private theorem permCongr_one_aux {R N : ℕ} (h : R = N) :
-    (finCongr h).permCongr (1 : Equiv.Perm (Fin R)) = (1 : Equiv.Perm (Fin N)) := by
-  subst h
-  rfl
-
-private theorem permLattice_permCongr_one_aux {τ : Tag} {R : ℕ}
+public theorem permLattice_permCongr_one_aux {τ : Tag} {R : ℕ}
     (h : R = τ.rank) (u : Fin τ.rank → ℤ) :
     permLattice ((finCongr h).permCongr (1 : Equiv.Perm (Fin R))) u = u := by
-  rw [permCongr_one_aux, permLattice_one_aux]
+  rw [lk0xttb_permCongr_one, permLattice_one_aux]
 
 theorem ggWeylLaw_exists {t : StatedLieTag} {p f : ℕ} (ht : GGExcFive t) (hp : p.Prime)
     (hp2 : p ≠ 2) (hreg : GGExcRegime p f) : ∃ w : WeylGroup (langTag t), GGWeylLaw t p f ht w := by
@@ -296,3 +288,33 @@ theorem ggRho_of_datum {t : StatedLieTag} {f p : ℕ} (ht : GGExcFive t)
 end Input
 
 end CFSG.StandardType.GGFinModel
+
+end
+
+namespace CFSG.StandardType.ExcPay
+open CFSG.StandardType
+open CFSG.StandardType.GGFinModel
+
+public theorem excPayQ_card_rootsOfUnity {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+    Nat.card (rootsOfUnity p GGL) = p := by
+  have : NeZero p := ⟨hp.ne_zero⟩
+  exact IsPrimitiveRoot.card_rootsOfUnity'
+    (IsPrimitiveRoot.iff_orderOf.2 (ggZeta_order p hp hp2))
+
+end CFSG.StandardType.ExcPay
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType
+open CFSG.StandardType.GGFinModel
+open CFSG.Open
+open scoped Matrix
+set_option linter.unusedSectionVars false
+
+public theorem lk0xttb_ggGraph_invol (u : Fin (langTag .twistedE6).rank → ℤ) :
+    ggGraphLat .twistedE6 (ggGraphLat .twistedE6 u) = u := by
+  ext j
+  fin_cases j <;> rfl
+
+end CFSG.StandardType.LieKnownR2.ExcPos

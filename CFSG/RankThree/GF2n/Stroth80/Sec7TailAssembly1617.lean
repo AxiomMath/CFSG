@@ -31,7 +31,7 @@ theorem step716_le_of_fstar [(Q.subgroupOf M).Normal] {K A N : Subgroup G}
     (hF : generalizedFitting ↥(bar M Q K) = (bar M Q N).subgroupOf (bar M Q K)) :
     A ≤ N := by
   have hconj : ∀ k ∈ K, ∀ a ∈ A, k * a * k⁻¹ ∈ A := fun k hk a ha =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp (hAn k hk)) a).mp ha
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hAn k hk)) a).mp ha
   obtain ⟨Ab, hAb⟩ : ∃ Ab : Subgroup ↥(bar M Q K), Ab = (bar M Q A).subgroupOf (bar M Q K) :=
     ⟨_, rfl⟩
   have hmemAb : ∀ x : ↥(bar M Q K), x ∈ Ab ↔ (x : Mbar M Q) ∈ bar M Q A := fun x => by
@@ -67,7 +67,7 @@ theorem step716_le_of_fstar [(Q.subgroupOf M).Normal] {K A N : Subgroup G}
     (hmemAb _).mpr (Subgroup.mem_map_of_mem _ haA)
   have heF := hAbF heAb
   rw [hF, Subgroup.mem_subgroupOf] at heF
-  exact (mk_mem_bar_iff_sec4 hQN ⟨a, haM⟩).mp heF
+  exact (mk_mem_bar_iff hQN ⟨a, haM⟩).mp heF
 
 theorem step716MaxAb_holds :
     ∀ (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) [(Q.subgroupOf M).Normal]
@@ -89,7 +89,7 @@ theorem step716MaxAb_holds :
     Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hx,
       fun v hv => hc.hyp.toHyp79.comm_mem_V hx (hc.Vt_le_Q t hv)⟩
   refine ⟨hZK, fun x hx y hy => hZ0.comm_mem hx (hZ0.le hy),
-    fun k hk => conjSubgroup_eq_self_iff.mpr hk.2, ?_⟩
+    fun k hk => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hk.2, ?_⟩
   intro A hZA hAK hAn hAab
   have hAN : A ≤ hc.CN t := step716_le_of_fstar hKM hQN hAK hAn hAab hF
   have hRA : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A = A := fun r hr => hAn r (hRK hr)

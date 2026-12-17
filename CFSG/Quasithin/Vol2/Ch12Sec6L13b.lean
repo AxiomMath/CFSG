@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L13a
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Vol2.Ch12Sec6L11d
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,10 +21,6 @@ open scoped IsMulCommutative Pointwise commutatorElement
 namespace S126T2
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff {H : Subgroup G} (z : ↥H) :
-    (z : G) ∈ pCoreOf 2 H ↔ z ∈ CFSG.pCore 2 ↥H := CFSG.mem_openPCoreOf_iff z
 
 theorem inf_le_pCoreOf_or_le {K N : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K)) (hN : K ≤ Subgroup.normalizer (N : Set G)) :
@@ -43,13 +42,13 @@ theorem inf_le_pCoreOf_or_le {K N : Subgroup G} (hK : ⁅K, K⁆ = K)
     have hxN : (⟨x, hx.1⟩ : ↥K) ∈ N' := hx
     have h1 : φ ⟨x, hx.1⟩ ∈ N'.map φ := ⟨_, hxN, rfl⟩
     rw [h, Subgroup.mem_bot, hφ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact (mem_pCoreOf_iff ⟨x, hx.1⟩).2 h1
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨x, hx.1⟩).2 h1
   · right
-    refine (Sec1216Lv.perfect_le_of_le_sup_two hK inf_le_left hn (pCoreOf_isPGroup 2 K)
+    refine (perfect_le_of_le_sup_two hK inf_le_left hn (pCoreOf_isPGroup 2 K)
       (pCoreOf_le 2 K) fun k hk => ?_).trans inf_le_right
     obtain ⟨n, hn', hnk⟩ := (h ▸ Subgroup.mem_top (φ ⟨k, hk⟩) : φ ⟨k, hk⟩ ∈ N'.map φ)
     rw [hφ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hnk
-    have h2 : ((n : G))⁻¹ * k ∈ pCoreOf 2 K := (mem_pCoreOf_iff (n⁻¹ * ⟨k, hk⟩)).2 hnk
+    have h2 : ((n : G))⁻¹ * k ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (n⁻¹ * ⟨k, hk⟩)).2 hnk
     have e : k = (n : G) * ((n : G)⁻¹ * k) := by group
     rw [e]
     exact Subgroup.mul_mem_sup (show (n : G) ∈ K ⊓ N from hn') h2
@@ -103,7 +102,7 @@ theorem charTwo_Lv (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L 
   have hLp : ⁅Lv L v, Lv L v⁆ = Lv L v := perfectCore_perfect _
   have hCn : ∀ l ∈ Lv L v, ∀ x ∈ C, l * x * l⁻¹ ∈ C := fun l hl x hx =>
     (Subgroup.mem_normalizer_iff.1 (A4.mem_normalizer_inf (Subgroup.le_normalizer hl)
-      (A4.mem_normalizer_centralizer (le_normalizer_pCoreOf 2 _ hl))) x).1 hx
+      (RankThree.GF2n.mem_normalizer_centralizer (le_normalizer_pCoreOf 2 _ hl))) x).1 hx
   have hP2 := isPGroup_Lv_inf h1222 hH v
   have hCL : C ≤ Lv L v := inf_le_left
   set f := psiP F hH with hf
@@ -147,7 +146,7 @@ theorem charTwo_Lv (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L 
       have e : x = (c : G) * ((c : G)⁻¹ * x) := by group
       rw [e]
       exact Subgroup.mul_mem_sup hc' h2
-    have hLC := Sec1216Lv.perfect_le_of_le_sup_two hLp hCL hCn hP2 inf_le_left hle
+    have hLC := perfect_le_of_le_sup_two hLp hCL hCn hP2 inf_le_left hle
     have hcomm : ⁅Vv L V v, Lv L v⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro u hu
@@ -172,7 +171,7 @@ theorem isXf_Lv (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V) 
     intro o ho
     exact ((Subgroup.mem_centralizer_iff.1 (pCoreOf_Lv_le h1222 F hH hv hβ ho)) u huV).symm
   have hne := Vv_ne_bot h1222 F hH hv hβ
-  refine ⟨⟨fun h => hne ?_, (C2Nine.oTwoUpper_eq_of_perfect hLp).symm,
+  refine ⟨⟨fun h => hne ?_, (A5.oTwoUpper_eq_of_perfect' hLp).symm,
     charTwo_Lv h1222 F hH hv hβ⟩, fun h => hne ?_⟩
   · rw [Vv, h]
     exact Subgroup.commutator_bot_right _
@@ -187,7 +186,7 @@ theorem charTwo_Kv (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36For
   have hK : ⁅Kv, Kv⁆ = Kv := perfect_of_mem_cComp hC.cComp
   have hs := isSimple_Kv h1222 h36 hC
   rcases inf_le_pCoreOf_or_le hK hs (N := Subgroup.centralizer (pCoreOf 2 Kv : Set G))
-    (fun k hk => A4.mem_normalizer_centralizer (le_normalizer_pCoreOf 2 Kv hk)) with h | h
+    (fun k hk => RankThree.GF2n.mem_normalizer_centralizer (le_normalizer_pCoreOf 2 Kv hk)) with h | h
   · exact h
   · exfalso
     apply hD6
@@ -199,7 +198,7 @@ theorem charTwo_Kv (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36For
       rw [hφ, QuotientGroup.ker_mk'] at hz
       rw [Subgroup.mem_center_iff]
       intro k
-      have hz' : (z : G) ∈ pCoreOf 2 Kv := (mem_pCoreOf_iff z).2 hz
+      have hz' : (z : G) ∈ pCoreOf 2 Kv := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 z).2 hz
       have := Subgroup.mem_centralizer_iff.1 (h k.2) _ hz'
       exact Subtype.ext this.symm
     obtain ⟨-, -, a, b, hab⟩ := hC.quasisimple
@@ -208,7 +207,7 @@ theorem charTwo_Kv (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36For
     have hnab : ∃ a b : ↥Kv ⧸ CFSG.pCore 2 ↥Kv, a * b ≠ b * a :=
       ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
     have hcz := RankThreeCoreUniqueness.Helpers.surjective_centerless_image_center_eq_kernel φ hφs
-      hcen (RankThreeCoreUniqueness.Helpers.nonabelian_simple_center_eq_bot hnab)
+      hcen (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
     let e : ↥Kv ⧸ Subgroup.center ↥Kv ≃* ↥Kv ⧸ CFSG.pCore 2 ↥Kv :=
       (QuotientGroup.quotientMulEquivOfEq hcz).trans
         (QuotientGroup.quotientKerEquivOfSurjective φ hφs)
@@ -233,7 +232,7 @@ theorem a410Hyp (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36ForSQT
   have hKS : Kv ⊔ S ≤ Gv v := sup_le (le_of_mem_cComp hC.cComp) hC.sylow.1
   obtain ⟨-, -, -, -, -, hOR, hRN, -⟩ := hD2 G T L V F v Kv S hC
   refine ⟨(isXf_Lv h1222 F hC.hyp hC.mem hC.coord).1,
-    ⟨ne_bot_of_mem_cComp hC.cComp, (C2Nine.oTwoUpper_eq_of_perfect hK).symm,
+    ⟨ne_bot_of_mem_cComp hC.cComp, (A5.oTwoUpper_eq_of_perfect' hK).symm,
       charTwo_Kv h1222 h36 hC hD6⟩,
     hC.lv_le, hC.sylow.1.trans hC.normal, A4.isSylowTwoOf_mono hC.sylow le_sup_right hKS,
     le_inf (pCoreOf_KvS_le hC) (hOR.trans hRN), ?_⟩
@@ -246,7 +245,7 @@ theorem comm_Usec_ne_bot (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.
   have hA := a410Hyp h1222 h36 hD2 hC hD6
   have hXf := a4_10_3 hA (isXf_Lv h1222 F hC.hyp hC.mem hC.coord)
   have hsub : IsSubnormal Kv (Kv ⊔ S) :=
-    A4.subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       (Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hA.normalizes))
   exact (a4_9 hXf.1 hsub).mpr hXf.2
 
@@ -261,11 +260,11 @@ theorem pCoreOf_eq_centralizer (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2N
   have hK : ⁅Kv, Kv⁆ = Kv := perfect_of_mem_cComp hC.cComp
   have hSK : S ≤ Subgroup.normalizer (Kv : Set G) := hC.sylow.1.trans hC.normal
   have hUO : U ≤ Subgroup.centralizer (O : Set G) :=
-    (A4.omegaOneCenterOf_le_centerOf O).trans (A4.centerOf_le_centralizer O)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le O).trans (A4.centerOf_le_centralizer O)
   refine le_antisymm (le_inf (pCoreOf_le 2 X) (Subgroup.le_centralizer_iff.1 hUO)) ?_
   set D := X ⊓ Subgroup.centralizer (U : Set G) with hD
   have hXD : X ≤ Subgroup.normalizer (D : Set G) := fun g hg =>
-    A4.mem_normalizer_inf (Subgroup.le_normalizer hg) (A4.mem_normalizer_centralizer
+    A4.mem_normalizer_inf (Subgroup.le_normalizer hg) (RankThree.GF2n.mem_normalizer_centralizer
       (A4.normalizer_le_normalizer_omegaOneCenterOf O (le_normalizer_pCoreOf 2 X hg)))
   rcases inf_le_pCoreOf_or_le hK (isSimple_Kv h1222 h36 hC)
     (fun k hk => hXD ((le_sup_left : Kv ≤ X) hk)) with h | h
@@ -276,7 +275,7 @@ theorem pCoreOf_eq_centralizer (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2N
     obtain ⟨y, hy, t, ht, hyt⟩ := hd'
     obtain ⟨j, hj⟩ := hC.sylow.2.1 ⟨t, ht⟩
     have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hSK ht) (2 ^ j)
+    obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hSK ht) (2 ^ j)
     have hdpow : d ^ 2 ^ j = y' := by
       rw [← hyt, hpow, hj', mul_one]
     have hmem : d ^ 2 ^ j ∈ Kv ⊓ D := ⟨hdpow ▸ hy', D.pow_mem hd _⟩

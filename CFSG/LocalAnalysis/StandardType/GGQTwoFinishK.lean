@@ -23,7 +23,7 @@ theorem ggQ2_yBridge {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B
     (h : ∃ w' ∈ M.parabL {k | k ≠ M.b}, ∀ v ∈ Submodule.span (ZMod p) {M.xV, M.yV},
       w' (ggLin (p := p) M.model φ v) ∈ Submodule.span (ZMod p) {M.xV, M.yV}) :
     ∃ ψ ∈ ggAutomizer K Bs, ∀ b : ↥Bs, (b : G) ∈ D → (((ψ * φ) b : ↥Bs) : G) ∈ D :=
-  ggQ2_bridge M hDxy (by rw [ggQ2_parabL_eq_map, ← M.automizer_K]) h
+  ggQ2_bridge M hDxy (by rw [ggQ2fd_parabL_eq, ← M.automizer_K]) h
 
 end CFSG.StandardType
 

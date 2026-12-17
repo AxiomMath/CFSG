@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanF918FiveD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -121,7 +122,7 @@ omit [Finite W] in
 theorem Sline_invariant {l : MulAut W} (hl : l ∈ L) {s : W} (hs : s ∈ Sline D line) :
     l s ∈ Sline D line := by
   have hsC : s ∈ commV L := Sline_le_commV D line hs
-  have hlsC : l s ∈ commV L := apply_mem_commV (Subgroup.le_normalizer hl) hsC
+  have hlsC : l s ∈ commV L := LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer hl) hsC
   obtain ⟨γ, hγ⟩ := D.pi_surj ⟨l, hl⟩
   have hπ : ((D.pi γ : ↥L) : MulAut W) = l := congrArg Subtype.val hγ
   subst hπ
@@ -129,19 +130,6 @@ theorem Sline_invariant {l : MulAut W} (hl : l ∈ L) {s : W} (hs : s ∈ Sline 
   have h2 := (mem_Sline_iff D line ⟨s, hsC⟩).mp hs
   rw [mem_Sline_iff D line ⟨_, hlsC⟩, h1]
   exact slm_mul_mem_multLineModuleU h2 γ
-
-omit [Finite W] in
-theorem commSub_invariant {S : Subgroup W} (hS : ∀ l ∈ L, ∀ s ∈ S, l s ∈ S) {l : MulAut W} (hl : l ∈ L)
-    {r : W} (hr : r ∈ commSub S L) : l r ∈ commSub S L := by
-  induction hr using Subgroup.closure_induction with
-  | mem c hc =>
-    obtain ⟨x, hx, w, hw, rfl⟩ := hc
-    refine Subgroup.subset_closure ⟨l * x * l⁻¹, L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl), l w,
-      hS l hl w hw, ?_⟩
-    simp [MulAut.mul_apply]
-  | one => simp
-  | mul a b ha hb iha ihb => simpa [map_mul] using (commSub S L).mul_mem iha ihb
-  | inv a ha ih => simpa [map_inv] using (commSub S L).inv_mem ih
 
 omit [Finite W] in
 theorem commSub_le_Sline : commSub (Sline D line) L ≤ Sline D line :=
@@ -192,7 +180,7 @@ theorem exists_commSub_preimage (hrank : Module.finrank F line = 1) {Y : Multipl
     set γ := slOf (Matrix.transvection i j c) hdet with hγ
     have hxL : ((D.pi γ : ↥L) : MulAut W) ∈ L := (D.pi γ).2
     have hxuC : ((D.pi γ : ↥L) : MulAut W) (u : W) ∈ commV L :=
-      apply_mem_commV (Subgroup.le_normalizer hxL) u.2
+      LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer hxL) u.2
     have hgenmem : ((D.pi γ : ↥L) : MulAut W) (u : W) * (u : W)⁻¹ ∈ commSub (Sline D line) L :=
       Subgroup.subset_closure ⟨_, hxL, _, huS, rfl⟩
     refine ⟨⟨_, (commV L).mul_mem hxuC ((commV L).inv_mem u.2)⟩, hgenmem, ?_⟩
@@ -224,17 +212,11 @@ theorem exists_commSub_preimage (hrank : Module.finrank F line = 1) {Y : Multipl
   rw [hsplit, ofAdd_add]
   exact Rimg.mul_mem (hbasis 0 _) (hbasis 1 _)
 
-theorem comm_ident {V : Type} [CommGroup V] (p q s c : V) :
-    (p * q * s⁻¹)⁻¹ * (q * s⁻¹ * c) = (p * c⁻¹)⁻¹ := by
-  apply Additive.ofMul.injective
-  simp only [ofMul_mul, ofMul_inv]
-  abel
-
 omit [Finite W] in
 theorem commSub_commSub_eq_of_perfect [Group.IsPerfect ↥L] {S : Subgroup W}
     (hS : ∀ l ∈ L, ∀ s ∈ S, l s ∈ S) : commSub (commSub S L) L = commSub S L := by
   apply le_antisymm
-  · exact commSub_le_of_invariant fun l hl r hr => commSub_invariant hS hl hr
+  · exact commSub_le_of_invariant fun l hl r hr => B51Sum.apply_mem_commSub hS hl hr
   · refine (Subgroup.closure_le (commSub (commSub S L) L)).mpr ?_
     rintro _ ⟨x, hx, s, hs, rfl⟩
     set R := commSub S L with hR

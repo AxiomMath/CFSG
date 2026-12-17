@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalCover
 import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalRk2Rows
 import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcTriD4Fix
 import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcTriD4Weyl
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem ggFieldKLevel_triD4Dvd
   ggFieldKLevel_of_fixKnownRowTwo
     (Rw := fun p lab => lab.tag = .triD4 ∧ p ≠ 3 ∧ (p.Prime → p ∣ 2 ^ lab.n - 1))
     (fun _ _ ⟨hd, ht, hp3, hpq⟩ => ⟨hd, ⟨ht, hp3, fun _ => hpq⟩,
-      ⟨ht, hp3, fun hp => (ggFermat_dvd_two_pow_sub_one_iff hp hd).mp hpq⟩⟩)
+      ⟨ht, hp3, fun hp => (ggDvd_two_pow_sub_one_iff hp hd).mp hpq⟩⟩)
     (fun p lab hlab ⟨hd, ht, _, _⟩ => by
       obtain ⟨t, l, n⟩ := lab
       dsimp only at ht hd ⊢

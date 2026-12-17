@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProj
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -64,9 +66,9 @@ theorem commute_oddCoreIn_of_normal [Finite (StatedProj H)]
     rintro _ ⟨f, hf, rfl⟩ _ ⟨q, hq', rfl⟩
     exact ⟨f * q * f⁻¹, hQn f hf q hq', by simp only [map_mul, map_inv]⟩
   have h := commute_of_mem_pPrimeCore ((map_mono hQF).trans hle) hq hQs
-    (even_card_of_isQuasisimple hq) hy ⟨g, hg, rfl⟩
+    (GH74.GLS.Prop27.even_card_of_quasisimple hq) hy ⟨g, hg, rfl⟩
   apply hinj
-  rw [← mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   change y * conjProjH H g * y⁻¹ = conjProjH H g
   rw [h, mul_inv_cancel_right]
 

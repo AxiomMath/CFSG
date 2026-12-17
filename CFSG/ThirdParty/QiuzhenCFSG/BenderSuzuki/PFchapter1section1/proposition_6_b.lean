@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_b
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_6_a
 public import Mathlib.GroupTheory.GroupAction.Period
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -21,156 +22,16 @@ universe u v
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 6(b)
 -/
 
-private theorem proposition_6_b_base_ne_t_inv_base
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t : G}
-    (hA1 : HypothesisA1 G Ω H D Q t) {base : Ω}
-    (hHbase : H = MulAction.stabilizer G base) :
-    base ≠ t⁻¹ • base := by
-  intro h
-  have ht_inv_H : t⁻¹ ∈ H := by
-    have ht_inv_stab : t⁻¹ ∈ MulAction.stabilizer G base := by
-      exact h.symm
-    simpa [hHbase] using ht_inv_stab
-  have htH : t ∈ H := by
-    simpa using H.inv_mem ht_inv_H
-  exact hA1.t_not_mem_H htH
-
-private theorem proposition_6_b_D_fixes_base
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t d : G}
-    (hA1 : HypothesisA1 G Ω H D Q t) {base : Ω}
-    (hHbase : H = MulAction.stabilizer G base) (hd : d ∈ D) :
-    d • base = base := by
-  have hdH : d ∈ H := hA1.D_le_H hd
-  have hdstab : d ∈ MulAction.stabilizer G base := by
-    simpa [hHbase] using hdH
-  simpa using hdstab
-
-private theorem proposition_6_b_D_fixes_t_inv_base
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t d : G}
-    (hA1 : HypothesisA1 G Ω H D Q t) {base : Ω}
-    (hHbase : H = MulAction.stabilizer G base) (hd : d ∈ D) :
-    d • (t⁻¹ • base) = t⁻¹ • base := by
-  have hd' : d ∈ H ⊓ rightConjugate H t := by
-    simpa [hA1.D_eq] using hd
-  have hconj :
-      rightConjugate H t = MulAction.stabilizer G (t⁻¹ • base) := by
-    rw [hHbase]
-    exact rightConjugate_stabilizer base t
-  have hdstab : d ∈ MulAction.stabilizer G (t⁻¹ • base) := by
-    simpa [hconj] using hd'.2
-  simpa using hdstab
-
-public theorem proposition_6_b_eq_one_of_sq_eq_one_mem_odd_subgroup
-    {G : Type*} [Group G] [Finite G] (D : Subgroup G)
-    (hDodd : Odd (Nat.card D)) {x : G} (hxD : x ∈ D) (hx2 : x ^ 2 = 1) :
-    x = 1 := by
-  by_contra hxne
-  let xD : D := ⟨x, hxD⟩
-  have hxD_sq : xD ^ 2 = 1 := by
-    ext
-    simpa [xD] using hx2
-  have hxD_ne : xD ≠ 1 := by
-    intro h
-    exact hxne (Subtype.ext_iff.mp h)
-  have htwo_dvd : 2 ∣ orderOf xD := by
-    rw [orderOf_eq_prime hxD_sq hxD_ne]
-  have horder_dvd : orderOf xD ∣ Nat.card D :=
-    orderOf_dvd_natCard xD
-  have horder_odd : Odd (orderOf xD) :=
-    Odd.of_dvd_nat hDodd horder_dvd
-  exact horder_odd.not_two_dvd_nat htwo_dvd
-
-private theorem proposition_6_b_H_decomp
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t h : G}
-    (hA1 : HypothesisA1 G Ω H D Q t) (hh : h ∈ H) :
-    ∃ q : G, q ∈ Q ∧ ∃ d : G, d ∈ D ∧ q * d = h := by
-  classical
-  let QH : Subgroup H := Q.subgroupOf H
-  let DH : Subgroup H := D.subgroupOf H
-  let hH : H := ⟨h, hh⟩
-  have hQH_top : QH ⊔ DH = ⊤ := by
-    calc
-      QH ⊔ DH = (Q ⊔ D).subgroupOf H := by
-        exact (Subgroup.subgroupOf_sup hA1.Q_le_H hA1.D_le_H).symm
-      _ = H.subgroupOf H := by rw [hA1.Q_sup_D]
-      _ = ⊤ := (Subgroup.subgroupOf_eq_top).2 le_rfl
-  have : QH.Normal := hA1.Q_normal_in_H
-  have hhH : hH ∈ QH ⊔ DH := by
-    rw [hQH_top]
-    trivial
-  rcases (Subgroup.mem_sup_of_normal_left (s := QH) (t := DH) (x := hH)).mp hhH with
-    ⟨qH, hqH, dH, hdH, hmul⟩
-  refine ⟨qH, ?_, dH, ?_, ?_⟩
-  · change (qH : G) ∈ Q at hqH
-    exact hqH
-  · change (dH : G) ∈ D at hdH
-    exact hdH
-  · exact congrArg Subtype.val hmul
-
-private theorem proposition_6_b_H_decomp_unique
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t q₁ d₁ q₂ d₂ : G}
-    (hA1 : HypothesisA1 G Ω H D Q t)
-    (hq₁ : q₁ ∈ Q) (hd₁ : d₁ ∈ D) (hq₂ : q₂ ∈ Q) (hd₂ : d₂ ∈ D)
-    (hmul : q₁ * d₁ = q₂ * d₂) :
-    q₁ = q₂ ∧ d₁ = d₂ := by
-  classical
-  have hqd_eq : q₂⁻¹ * q₁ = d₂ * d₁⁻¹ := by
-    have haux : q₂⁻¹ * q₁ * d₁ = d₂ := by
-      calc
-        q₂⁻¹ * q₁ * d₁ = q₂⁻¹ * (q₁ * d₁) := by group
-        _ = q₂⁻¹ * (q₂ * d₂) := by rw [hmul]
-        _ = d₂ := by group
-    calc
-      q₂⁻¹ * q₁ = (q₂⁻¹ * q₁ * d₁) * d₁⁻¹ := by group
-      _ = d₂ * d₁⁻¹ := by rw [haux]
-  have hqd_mem : q₂⁻¹ * q₁ ∈ Q ⊓ D := by
-    constructor
-    · exact Q.mul_mem (Q.inv_mem hq₂) hq₁
-    · rw [hqd_eq]
-      exact D.mul_mem hd₂ (D.inv_mem hd₁)
-  have hqd_one : q₂⁻¹ * q₁ = 1 := by
-    have hbot : Q ⊓ D = ⊥ := hA1.Q_disjoint_D.eq_bot
-    have : q₂⁻¹ * q₁ ∈ (⊥ : Subgroup G) := by
-      simpa [hbot] using hqd_mem
-    simpa using this
-  have hq : q₁ = q₂ := by
-    calc
-      q₁ = q₂ * (q₂⁻¹ * q₁) := by group
-      _ = q₂ := by simp [hqd_one]
-  have hd : d₁ = d₂ := by
-    have hmul' : q₂ * d₁ = q₂ * d₂ := by
-      simpa [hq] using hmul
-    exact mul_left_cancel hmul'
-  exact ⟨hq, hd⟩
-
-private theorem proposition_6_b_Q_conj_mem_of_mem_H
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    {H D Q : Subgroup G} {t h q : G}
-    (hA1 : HypothesisA1 G Ω H D Q t) (hh : h ∈ H) (hq : q ∈ Q) :
-    h * q * h⁻¹ ∈ Q := by
-  classical
-  let hH : H := ⟨h, hh⟩
-  let qH : H := ⟨q, hA1.Q_le_H hq⟩
-  have hqH : qH ∈ Q.subgroupOf H := by
-    simpa [qH, Subgroup.mem_subgroupOf] using hq
-  have hmem := hA1.Q_normal_in_H.conj_mem qH hqH hH
-  simpa [hH, qH, Subgroup.mem_subgroupOf, mul_assoc] using hmem
-
 private theorem proposition_6_b_involution_mem_Q_of_mem_H
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     {H D Q : Subgroup G} {t h : G}
     (hA1 : HypothesisA1 G Ω H D Q t) (hh : h ∈ H) (hinv : IsInvolution h) :
     h ∈ Q := by
   classical
-  rcases proposition_6_b_H_decomp hA1 hh with ⟨q, hq, d, hd, hqd⟩
+  rcases hypothesisA1_H_decomp hA1 hh with ⟨q, hq, d, hd, hqd⟩
   have hdH : d ∈ H := hA1.D_le_H hd
   have hdqQ : d * q * d⁻¹ ∈ Q :=
-    proposition_6_b_Q_conj_mem_of_mem_H hA1 hdH hq
+    hypothesisA1_Q_conj_mem_of_mem_H hA1 hdH hq
   have hqpartQ : q * (d * q * d⁻¹) ∈ Q := Q.mul_mem hq hdqQ
   have hdpartD : d * d ∈ D := D.mul_mem hd hd
   have hmul_decomp : (q * (d * q * d⁻¹)) * (d * d) = 1 * 1 := by
@@ -181,48 +42,17 @@ private theorem proposition_6_b_involution_mem_Q_of_mem_H
       _ = 1 := hinv.sq_eq_one
       _ = 1 * 1 := by simp
   have hd_sq : d * d = 1 :=
-    (proposition_6_b_H_decomp_unique hA1 hqpartQ hdpartD Q.one_mem D.one_mem
+    (hypothesisA1_H_decomp_unique hA1 hqpartQ hdpartD Q.one_mem D.one_mem
       hmul_decomp).2
   have hd_pow : d ^ 2 = 1 := by simpa [pow_two] using hd_sq
   have hd_one : d = 1 :=
-    proposition_6_b_eq_one_of_sq_eq_one_mem_odd_subgroup D hA1.D_odd hd hd_pow
+    square_one_eq_one_of_mem_odd_subgroup D hA1.D_odd hd hd_pow
   have hhq : h = q := by
     calc
       h = q * d := hqd.symm
       _ = q := by simp [hd_one]
   rw [hhq]
   exact hq
-
-private theorem proposition_6_b_mem_normalizer_zpowers_of_commute
-    {G : Type*} [Group G] {a g : G} (hga : Commute g a) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_zpowers_iff.mp hx with ⟨n, rfl⟩
-    rw [Subgroup.mem_zpowers_iff]
-    refine ⟨n, ?_⟩
-    have hcomm : g * a ^ n = a ^ n * g := (hga.zpow_right n).eq
-    exact (calc
-      g * a ^ n * g⁻¹ = a ^ n := by
-        rw [hcomm]
-        simp [mul_assoc]).symm
-  · intro hx
-    rcases Subgroup.mem_zpowers_iff.mp hx with ⟨n, hn⟩
-    rw [Subgroup.mem_zpowers_iff]
-    refine ⟨n, ?_⟩
-    have hcomm : g * a ^ n = a ^ n * g := (hga.zpow_right n).eq
-    have hx_eq : x = a ^ n := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * a ^ n * g := by rw [← hn]
-        _ = a ^ n := by
-          calc
-            g⁻¹ * a ^ n * g = g⁻¹ * (a ^ n * g) := by rw [mul_assoc]
-            _ = g⁻¹ * (g * a ^ n) := by rw [← hcomm]
-            _ = a ^ n := by simp
-    exact hx_eq.symm
 
 private theorem proposition_6_b_centralizer_involution_le_rightConjugate
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -385,7 +215,7 @@ private theorem proposition_6_b_centralizer_moves_base_to_fixed
   classical
   have hbase_fixed : base ∈ fixedPointsOfSubgroup G Ω X := by
     intro x hx
-    exact proposition_6_b_D_fixes_base hA1 hHbase (hX_le_D hx)
+    exact hypothesisA1_D_fixes_base hA1 hHbase (hX_le_D hx)
   by_cases hz_base : z = base
   · exact ⟨1, Subgroup.one_mem _, by simp [hz_base]⟩
   · rcases proposition_6_b_exists_fixed_ne_two hbase_fixed hz_fixed hfixed_card with
@@ -409,12 +239,12 @@ public theorem proposition_6_b
   have hdouble := (proposition_6_a H D Q X t hA1 hX_le_D hfixed).1
   have hbase_fixed : base ∈ fixedPointsOfSubgroup G Ω X := by
     intro x hx
-    exact proposition_6_b_D_fixes_base hA1 hHbase (hX_le_D hx)
+    exact hypothesisA1_D_fixes_base hA1 hHbase (hX_le_D hx)
   have hbeta_fixed : t⁻¹ • base ∈ fixedPointsOfSubgroup G Ω X := by
     intro x hx
-    exact proposition_6_b_D_fixes_t_inv_base hA1 hHbase (hX_le_D hx)
+    exact hypothesisA1_D_fixes_t_inv_base hA1 hHbase (hX_le_D hx)
   have hbase_ne_beta : base ≠ t⁻¹ • base :=
-    proposition_6_b_base_ne_t_inv_base hA1 hHbase
+    hypothesisA1_base_ne_t_inv_base hA1 hHbase
   rcases
     hdouble base (t⁻¹ • base) (t⁻¹ • base) base
       hbase_fixed hbeta_fixed hbeta_fixed hbase_fixed
@@ -488,3 +318,31 @@ public theorem proposition_6_b
 
 end PFchapter1section1
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.PFchapter2
+open CFSG
+open PFchapter1section1
+open PFAppendixIII
+
+public theorem claim_7_D_inf_centralizer_Q_eq_bot
+    {G : Type*} {Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
+    (H D Q : Subgroup G) (t s : G)
+    (hA : PFchapter1section1.HypothesisA G Ω H D Q t)
+    (hsH : s ∈ H) (hsI : IsInvolution s)
+    (hsStructure : ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r) :
+    D ⊓ Subgroup.centralizer (Q : Set G) = ⊥ := by
+  have hcore :=
+    (PFchapter1section1.proposition_4_c H D Q t s
+      hA.A1 hsH hsI hsStructure).1
+  rw [← hcore, eq_bot_iff]
+  intro x hxCore
+  have hfix : ∀ omega : Ω, x • omega = omega := by
+    have hxAll : ∀ point : Ω, x ∈ MulAction.stabilizer G point := by
+      simpa [pointStabilizerCore] using hxCore
+    intro omega
+    exact MulAction.mem_stabilizer_iff.mp (hxAll omega)
+  have hxOne : x = 1 :=
+    (faithfulSMul_iff.mp hA.A2) x hfix
+  simp [hxOne]
+
+end CFSG.BenderSuzuki.PFchapter2

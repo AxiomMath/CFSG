@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -67,29 +69,6 @@ theorem isPerfect_blockSL (b : ι) (hm : 2 ≤ m b)
     (hE : 3 ≤ m b ∨ ∃ s : Finset (E b), s.card = 4) : Group.IsPerfect (blockSL E m b) :=
   (isQuasisimple_blockSL b hm hE).1
 
-theorem commute_of_le_one {F : Type*} [Field F] {k : ℕ} (hk : k ≤ 1) (u v : GL (Fin k) F) :
-    u * v = v * u := by
-  refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul]
-  ext i j
-  have hi : i = j := by
-    apply Fin.ext
-    have := i.2
-    have := j.2
-    omega
-  subst hi
-  simp only [Matrix.mul_apply]
-  rw [Finset.sum_eq_single i, Finset.sum_eq_single i]
-  · exact mul_comm _ _
-  · intro l _ hl
-    exact absurd (Fin.ext (by have := l.2; have := i.2; omega)) hl
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-  · intro l _ hl
-    exact absurd (Fin.ext (by have := l.2; have := i.2; omega)) hl
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-
 theorem commutator_top_eq_iSup [Finite ι]
     (hE : ∀ b, 2 ≤ m b → 3 ≤ m b ∨ ∃ s : Finset (E b), s.card = 4) :
     ⁅(⊤ : Subgroup (PiGL E m)), ⊤⁆ = ⨆ b : {b : ι // 2 ≤ m b}, blockSL E m b.1 := by
@@ -121,7 +100,7 @@ theorem commutator_top_eq_iSup [Finite ι]
   · refine iSup_le fun b => ?_
     have hperf := isPerfect_blockSL (E := E) (m := m) b.1 b.2 (hE b.1 b.2)
     calc blockSL E m b.1 = ⁅blockSL E m b.1, blockSL E m b.1⁆ :=
-          (KCUnitary.commutator_eq_of_isPerfect hperf).symm
+          (PartTwo.Sec6.commutator_self_eq_of_isPerfect hperf).symm
       _ ≤ ⁅(⊤ : Subgroup (PiGL E m)), ⊤⁆ := Subgroup.commutator_mono le_top le_top
 
 variable (E m) in

@@ -99,15 +99,6 @@ theorem quadMinus_leviExt (r : ℕ) (b c : K) (g : GL (Fin (r - 1)) K)
     dot_mulVec_transpose_mulVec _ _ (Units.inv_mul g)]
   rfl
 
-theorem quadMinus_smul (r : ℕ) (b c a : K) (w : Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2 → K) :
-    StatedQuadMinus r K b c (a • w) = a ^ 2 * StatedQuadMinus r K b c w := by
-  simp only [StatedQuadMinus, Pi.smul_apply, smul_eq_mul,
-    mul_add, Finset.mul_sum]
-  have : ∀ i : Fin (r - 1), a * w (Sum.inl i) * (a * w (Sum.inr (Sum.inl i))) =
-      a ^ 2 * (w (Sum.inl i) * w (Sum.inr (Sum.inl i))) := fun i => by ring
-  rw [Finset.sum_congr rfl fun i _ => this i]
-  ring
-
 theorem quadMinus_exists_one (r : ℕ) (b c : K) :
     ∃ w : Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2 → K, StatedQuadMinus r K b c w = 1 :=
   ⟨Pi.single (Sum.inr (Sum.inr 0)) 1, by

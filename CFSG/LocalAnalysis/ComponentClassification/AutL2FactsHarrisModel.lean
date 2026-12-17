@@ -47,11 +47,6 @@ theorem orderOf_nm_false (a : Fˣ) : orderOf (nm F a false 1) = orderOf a := by
 theorem card_rStd (hH : HarrisHyp F) : Nat.card (rStd F) = 2 ^ twoVal F := by
   rw [Subgroup.card_map_of_injective (incl_injective F), card_stdT hH.odd hH.sq]
 
-theorem card_mul_relIndex {G : Type*} [Group G] {A B : Subgroup G} (h : A ≤ B) :
-    Nat.card A * A.relIndex B = Nat.card B := by
-  rw [Subgroup.relIndex, ← Subgroup.card_mul_index (A.subgroupOf B),
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-
 theorem HarrisHyp.mem_sq_of_involution (hH : HarrisHyp F) {a : Fˣ}
     (ha : a ∈ zpowers (stdGen F)) (ε : Bool)
     (h : nm F a ε (psiF F) * nm F a ε (psiF F) = 1) : a ∈ zpowers (stdGen F ^ 2) := by
@@ -260,12 +255,12 @@ theorem HarrisHyp.shape_centralizer_R (hH : HarrisHyp F) (hK : pGammaL2PSLRange 
     replace hxC := Subgroup.mem_centralizer_iff.mp hxC
     obtain ⟨s, hs, h | h⟩ := hH.eq_of_centralizes_rStd hxT.1 hxC
     · rw [h]
-      exact mem_sup_left (hH.pm_one_mem_center hs)
+      exact Subgroup.mem_sup_left (hH.pm_one_mem_center hs)
     · have : x = nm F s false 1 * v0Std F := by
         rw [h, nm_mul]
         simp [fu_one]
       rw [this]
-      exact mul_mem (mem_sup_left (hH.pm_one_mem_center hs)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (hH.pm_one_mem_center hs)) (Subgroup.mem_sup_right (mem_zpowers _))
   · apply sup_le
     · exact inf_le_inf_right _ (hH.rStd_le_stdTS hK)
     · rw [zpowers_le]

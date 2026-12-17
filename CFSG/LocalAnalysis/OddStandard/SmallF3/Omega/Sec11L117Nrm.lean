@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Fact
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L111Na
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TK0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 
 public section
 
@@ -14,9 +16,9 @@ variable {G : Type} [Group G]
 
 theorem sec11_twoCoreIn_conj_mem (X : Subgroup G) {k q : G} (hk : k ∈ X) (hq : q ∈ twoCoreIn X) :
     k * q * k⁻¹ ∈ twoCoreIn X := by
-  have hmem : (⟨k, hk⟩ : ↥X) * ⟨q, twoCoreIn_le_self X hq⟩ * (⟨k, hk⟩ : ↥X)⁻¹ ∈
+  have hmem : (⟨k, hk⟩ : ↥X) * ⟨q, twoCoreIn_le X hq⟩ * (⟨k, hk⟩ : ↥X)⁻¹ ∈
       (twoCoreIn X).subgroupOf X :=
-    (normal_subgroupOf_twoCoreIn X).conj_mem ⟨q, twoCoreIn_le_self X hq⟩
+    (twoCoreIn_normal_in X).conj_mem ⟨q, twoCoreIn_le X hq⟩
       (Subgroup.mem_subgroupOf.mpr hq) ⟨k, hk⟩
   simpa using (Subgroup.mem_subgroupOf.mp hmem)
 
@@ -86,19 +88,6 @@ theorem sec11_K2_inf_N [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {
   have hkQ : k ∈ secQ K1 K2 := Subgroup.zpowers_le.mpr hzQ hkz
   exact sec11_Q_inf_oddCore hkQ hkN
 
-private theorem sec11_pow_mul_normalizer {N : Subgroup G} {y n : G}
-    (hy : y ∈ normalizer (N : Set G)) (hn : n ∈ N) (j : ℕ) :
-    ∃ m ∈ N, (y * n) ^ j = y ^ j * m := by
-  induction j with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ j ih =>
-      obtain ⟨m, hm, hjm⟩ := ih
-      refine ⟨(y⁻¹ * m * y) * n, Subgroup.mul_mem _ ?_ hn, ?_⟩
-      · refine (Subgroup.mem_normalizer_iff.mp hy (y⁻¹ * m * y)).mpr ?_
-        rwa [show y * (y⁻¹ * m * y) * y⁻¹ = m by group]
-      · rw [pow_succ, hjm]
-        group
-
 theorem sec11_Q_inf_K1N [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 : Subgroup G} (hctx : Sec10Ctx G t L S z K1 K2) {y : G} (hy : y ∈ secQ K1 K2)
     (hyX : y ∈ K1 ⊔ oddCoreIn (secK0 t z)) : y ∈ twoCoreIn K1 := by
@@ -116,7 +105,7 @@ theorem sec11_Q_inf_K1N [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} 
   have hyK0 : y ∈ secK0 t z := hKle (sec11_Q_le_sup K1 K2 hy)
   have hynorm : y ∈ normalizer (oddCoreIn (secK0 t z) : Set G) :=
     CFSG.ClassicalInvolution.Balance.normalizer_oddCoreIn _ hyK0
-  obtain ⟨m', hm'N, hpow⟩ := sec11_pow_mul_normalizer (N := oddCoreIn (secK0 t z))
+  obtain ⟨m', hm'N, hpow⟩ := exists_pow_mul_eq_pow_mul (N := oddCoreIn (secK0 t z))
     hynorm (Subgroup.inv_mem _ hn) (2 ^ m)
   have hk_eq : y * n⁻¹ = k := by rw [← hkny]; group
   have hpow' : k ^ (2 ^ m) = m' := by rw [← hk_eq, hpow, hy1, one_mul]
@@ -153,7 +142,7 @@ theorem sec11_Q_inf_K2N [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} 
   have hyK0 : y ∈ secK0 t z := hKle (sec11_Q_le_sup K1 K2 hy)
   have hynorm : y ∈ normalizer (oddCoreIn (secK0 t z) : Set G) :=
     CFSG.ClassicalInvolution.Balance.normalizer_oddCoreIn _ hyK0
-  obtain ⟨m', hm'N, hpow⟩ := sec11_pow_mul_normalizer (N := oddCoreIn (secK0 t z))
+  obtain ⟨m', hm'N, hpow⟩ := exists_pow_mul_eq_pow_mul (N := oddCoreIn (secK0 t z))
     hynorm (Subgroup.inv_mem _ hn) (2 ^ m)
   have hk_eq : y * n⁻¹ = k := by rw [← hkny]; group
   have hpow' : k ^ (2 ^ m) = m' := by rw [← hk_eq, hpow, hy1, one_mul]
@@ -183,7 +172,7 @@ theorem sec11_x_normQ1 [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {
     exact Subgroup.mem_sup_left hq
   have hxqQ : x * q * x⁻¹ ∈ secQ K1 K2 := sec11_T_normQ hctx x hxT q hqQ
   have hq_sup : q ∈ K1 ⊔ oddCoreIn (secK0 t z) :=
-    Subgroup.mem_sup_left (twoCoreIn_le_self K1 hq)
+    Subgroup.mem_sup_left (twoCoreIn_le K1 hq)
   have hxq_sup : x * q * x⁻¹ ∈ K1 ⊔ oddCoreIn (secK0 t z) :=
     (Subgroup.mem_normalizer_iff.mp hx.1 q).mp hq_sup
   exact sec11_Q_inf_K1N hp hctx.toSec10Ctx hxqQ hxq_sup
@@ -198,7 +187,7 @@ theorem sec11_x_normQ2 [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {
     exact Subgroup.mem_sup_right hq
   have hxqQ : x * q * x⁻¹ ∈ secQ K1 K2 := sec11_T_normQ hctx x hxT q hqQ
   have hq_sup : q ∈ K2 ⊔ oddCoreIn (secK0 t z) :=
-    Subgroup.mem_sup_left (twoCoreIn_le_self K2 hq)
+    Subgroup.mem_sup_left (twoCoreIn_le K2 hq)
   have hxq_sup : x * q * x⁻¹ ∈ K2 ⊔ oddCoreIn (secK0 t z) :=
     (Subgroup.mem_normalizer_iff.mp hx.1 q).mp hq_sup
   exact sec11_Q_inf_K2N hp hctx.toSec10Ctx hxqQ hxq_sup

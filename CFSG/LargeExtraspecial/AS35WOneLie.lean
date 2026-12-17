@@ -8,6 +8,7 @@ public import CFSG.Timmesfeld.Bridge.NoPolarConnected
 public import CFSG.GH74.Uniqueness.Section4Bender
 public import CFSG.GH74.KGroups.L34Tables
 public import CFSG.GH74.GLS.Stage2.Final.ModelOneClass
+import Certificates.Kernel.PermCent.KG5124Glue
 
 public section
 
@@ -39,7 +40,7 @@ theorem oneClass_Ree
 
 theorem oneClass_of_fusionIsBenderGroup {X : Type} [Group X]
     [Finite X] (h : Open.fusionIsBenderGroup X) : OneClass X := fun _ _ hx hy =>
-  CFSG.GH74.Uniqueness.isConj_of_involutions_of_isBenderGroup
+  Asc75.isConj_of_involutions_bender
     (CFSG.Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup h) hx hy
 
 theorem oneClass_L34 {X : Type}
@@ -47,7 +48,7 @@ theorem oneClass_L34 {X : Type}
   obtain ⟨e⟩ := CFSG.GH74.KGroups.L34.equiv_of_lieModel h
   intro u v hu hv
   exact isConj_iff.2 (CFSG.GH74.KGroups.one_class_of_model _ e CFSG.GH74.KGroups.L34.x0
-    CFSG.GH74.KGroups.L34.one_class_P u v hu hv)
+    Certificates.Kernel.PkCV.KGrp.K5124.one_class' u v hu hv)
 
 theorem oneClass_L4U4 {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : (p ^ f % 8 = 5 ∧ LieModel X .PSL 4 p f) ∨ (p ^ f % 8 = 3 ∧ LieModel X .PSU 4 p f)) :

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.FullCoreBridge
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointList
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -75,7 +76,7 @@ theorem centralizer_le_redCentM_of_involution [Fact p.Prime] (hS : D1Global G) (
     rw [← hjJ', show j = 1 from Subtype.ext hj1, map_one])
   have hNloc : IsTwoLocal N := ⟨_, by rwa [Ne, Subgroup.zpowers_eq_bot], hj2G, rfl⟩
   have hCN : ∀ g : C, g ∈ centralizer ({j} : Set C) → (g : G) ∈ N := fun g hg =>
-    mem_normalizer_zpowers_of_mem_zpowers (by
+    mem_normalizer_zpowers_of_mem (by
       rw [show (g : G) * (j : G) * (g : G)⁻¹ = j by
         rw [← Subgroup.coe_mul, mem_centralizer_singleton_iff.mp hg, Subgroup.coe_mul,
           mul_inv_cancel_right]]
@@ -122,7 +123,7 @@ theorem IsPPoint.false_of_borelData (h243 : GL83ComponentPCoreTrivial) (hS : D1G
     zpowers_le.mpr (mem_sylow_of_mem_center hzc hzp R)
   obtain ⟨J, hJX, hJ2, hJ1, Ys, hYp, hYX, hYJ, -, hYrk, hCJ⟩ :=
     exists_involution_of_borelData hRK.red hzc hzp hRK.normal hzK hn hB hATb (mem_zpowers z)
-      (CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem Nat.prime_three hzp hzK)
+      (TenThirteen.Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hzp hzK)
   exact hCJ (h.centralizer_le_redCentM_of_involution hS hD1 hloc hJX hJ2 hJ1 hYp hYX hYJ
     (by omega))
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Spin.SpinCoord
 public import CFSG.Monster.Spin.Coords
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -20,19 +21,6 @@ variable {G H : Type*} [Group G] [Group H] (e : G ≃* H)
 theorem mem_zpowers_map_iff {g x : G} : e x ∈ zpowers (e g) ↔ x ∈ zpowers g := by
   simp only [mem_zpowers_iff, ← map_zpow]
   exact exists_congr fun k => e.injective.eq_iff
-
-theorem center_eq_zpowers_of_mulEquiv {g : G} (h : center G = zpowers g) :
-    center H = zpowers (e g) := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [mem_zpowers_map_iff, ← h, Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro hx g'
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-  · intro hx g'
-    obtain ⟨g', rfl⟩ := e.surjective g'
-    rw [← map_mul, ← map_mul, hx]
 
 theorem commutator_eq_zpowers_of_mulEquiv {g : G} (h : commutator G = zpowers g) :
     commutator H = zpowers (e g) := by
@@ -341,3 +329,51 @@ theorem spin_extraspecial_group_structure :
     fun _ hg => existsUnique_XU_mul_DU hg⟩
 
 end CFSG.Monster.Spin
+
+end
+
+namespace CFSG.Monster.B.Short
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open Matrix
+open Subgroup
+open scoped commutatorElement
+
+public theorem zQ_mem_center : zQ ∈ center Q := center_Q ▸ mem_zpowers zQ
+
+end CFSG.Monster.B.Short
+
+namespace CFSG.Monster.B.Short
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open Matrix
+open Subgroup
+open scoped commutatorElement
+
+public theorem zQ_mul_zQ : zQ * zQ = 1 := by
+  have h := pow_orderOf_eq_one zQ
+  rw [orderOf_zQ, pow_two] at h
+  exact h
+
+end CFSG.Monster.B.Short
+
+namespace CFSG.Monster.Existence
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+
+public theorem zQ_ne_one : zQ ≠ 1 := fun h =>
+  absurd ((orderOf_zQ.symm.trans (congrArg orderOf h)).trans orderOf_one) (by norm_num)
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.Griess
+
+public theorem sgn_add_one (s : ZMod 2) : sgn (s + 1) = -sgn s := by
+  rw [sgn_add]
+  change sgn s * (-1) = -sgn s
+  ring
+
+end CFSG.Monster.Griess

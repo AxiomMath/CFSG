@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5EF
 public import CFSG.Quasithin.Background.E1ElevenIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,27 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.F12
 
 open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Open Subgroup
 open scoped Pointwise
-
-theorem eGenP_map_mulEquiv {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
-    (e : G₁ ≃* G₂) (i : ℕ) (H T : Subgroup G₁) (Ω : Set (Subgroup G₁)) :
-    eGenP i (H.map e.toMonoidHom) (T.map e.toMonoidHom)
-        (Subgroup.map e.toMonoidHom '' Ω) =
-      (eGenP i H T Ω).map e.toMonoidHom := by
-  apply le_antisymm
-  · refine iSup₂_le fun A' hA' => iSup_le fun hA'T => iSup₂_le fun K' hK' => ?_
-    obtain ⟨A, hA, rfl⟩ := hA'
-    obtain ⟨K, rfl⟩ : ∃ K : Subgroup G₁, K.map e.toMonoidHom = K' :=
-      ⟨K'.comap e.toMonoidHom, Subgroup.map_comap_eq_self_of_surjective e.surjective K'⟩
-    have hK : IsEP i H T A K := (CFSG.LocalAnalysis.WeakClosure81.isEP_map_mulEquiv e).mp hK'
-    exact Subgroup.map_mono (le_iSup₂_of_le A hA (le_iSup_of_le
-      ((CFSG.Quasithin.E1.map_le_map_iff_mulEquiv e).mp hA'T)
-      (le_iSup₂_of_le K hK le_rfl)))
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine iSup₂_le fun A hA => iSup_le fun hAT => iSup₂_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_iSup₂_of_le (A.map e.toMonoidHom) ⟨A, hA, rfl⟩ (le_iSup_of_le
-      (Subgroup.map_mono hAT) (le_iSup₂_of_le (K.map e.toMonoidHom)
-        ((CFSG.LocalAnalysis.WeakClosure81.isEP_map_mulEquiv e).mpr hK) le_rfl))
 
 theorem inF_map_mulEquiv {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
     (e : G₁ ≃* G₂) (j : ℕ) (H : Subgroup G₁) :
@@ -50,7 +31,7 @@ theorem inF_map_mulEquiv {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G�
       CFSG.ABGLocalTools.isSylowOf_iff.mpr hTin
     have hΩ : CFSG.Quasithin.E1.IsInvColl K Ω := by
       have h := CFSG.Quasithin.E1.Eleven.isInvColl_map_mulEquiv f.symm hΩ'
-      rwa [CFSG.Quasithin.E1.Eleven.map_map_symm] at h
+      rwa [map_symm_map_mulEquiv] at h
     have hne : Ω.Nonempty := by
       obtain ⟨A, hA⟩ := hne'
       exact ⟨A.map f.symm.toMonoidHom, A, hA, rfl⟩
@@ -58,7 +39,7 @@ theorem inF_map_mulEquiv {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G�
       rintro A ⟨B, hB, rfl⟩ hA
       refine hbot' B hB ?_
       have hBmap : (B.map f.symm.toMonoidHom).map f.toMonoidHom = B := by
-        have h := CFSG.Quasithin.E1.Eleven.map_map_symm f.symm B
+        have h := map_symm_map_mulEquiv f.symm B
         rwa [MulEquiv.symm_symm] at h
       rw [← hBmap, hA, Subgroup.map_bot]
     have hprod := hf T hT Ω hΩ hne hbot
@@ -68,12 +49,12 @@ theorem inF_map_mulEquiv {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G�
     have himg := congrArg (fun s : Set A => f.toMonoidHom '' s) hprod
     rw [Set.image_mul, ← Subgroup.coe_map f.toMonoidHom (eGenP j K T Ω),
       ← Subgroup.coe_map f.toMonoidHom T, ← Subgroup.coe_map f.toMonoidHom K,
-      ← eGenP_map_mulEquiv f j K T Ω, hmapΩ, hmapT] at himg
+      ← WeakClosure81.gf2_EF_eGenP_map_image f j K T Ω, hmapΩ, hmapT] at himg
     exact himg
   constructor
   · intro h'
     have h := key e.symm j (H.map e.toMonoidHom) h'
-    rwa [CFSG.Quasithin.E1.Eleven.map_map_symm] at h
+    rwa [map_symm_map_mulEquiv] at h
   · exact key e j H
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F12

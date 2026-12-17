@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Weak
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma63
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Suzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,7 +87,7 @@ theorem le_of_two_group [Finite G] (hzt : ∃ x : G, x * z * x⁻¹ = z * t) {R 
       _ = z := by group
   have hEk : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ T := by
     rintro _ ⟨e, he, rfl⟩
-    have := hk e (mem_sup_right he)
+    have := hk e (Subgroup.mem_sup_right he)
     simpa [MulAut.conj_apply] using this
   have heq := h.map_conj_eq_of_le hzt hEk
   have hkE : ∀ e ∈ E, k * e * k⁻¹ ∈ E := by
@@ -115,7 +117,7 @@ theorem le_of_two_group [Finite G] (hzt : ∃ x : G, x * z * x⁻¹ = z * t) {R 
         _ = 1 := by rw [h1]; group
     · exact h1
   intro r hr
-  have hr' : k⁻¹ * r * k ∈ T := hk r (mem_sup_left hr)
+  have hr' : k⁻¹ * r * k ∈ T := hk r (Subgroup.mem_sup_left hr)
   have hcent : ∀ e ∈ E, (k⁻¹ * r * k) * e = e * (k⁻¹ * r * k) := by
     intro e he
     have he₁ := hkE e he
@@ -127,8 +129,8 @@ theorem le_of_two_group [Finite G] (hzt : ∃ x : G, x * z * x⁻¹ = z * t) {R 
   have hzt' : k * (z * t) * k⁻¹ = z * t := by
     calc k * (z * t) * k⁻¹ = (k * z * k⁻¹) * (k * t * k⁻¹) := by group
       _ = z * t := by rw [hkz, hkt]
-  have hzmem : z ∈ zpowers z ⊔ zpowers t := mem_sup_left (mem_zpowers z)
-  have htmem : t ∈ zpowers z ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have hzmem : z ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_left (mem_zpowers z)
+  have htmem : t ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   rcases h.C _ hr' hcent with h1 | h1 | h1 | h1
   · rw [hrr, h1]; simp
   · rw [hrr, h1, hkz]; exact hzmem
@@ -162,7 +164,7 @@ theorem sylow_centralizer_shape [Finite G] (hzt : ∃ x : G, x * z * x⁻¹ = z 
       hS2.to_sup_of_normal_right' ht2 (hSt.trans (centralizer_le_normalizer _))
     have := hSmax _ hS2' (sup_le hSC (zpowers_le.2 hC)) le_sup_left
     rw [← this]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   set U : Subgroup G := zpowers z ⊔ zpowers t with hUdef
   have hUS : U ≤ S := sup_le (zpowers_le.2 hzS) (zpowers_le.2 htS)
   have hzt_cent : zpowers t ≤ centralizer (zpowers z : Set G) := by
@@ -174,9 +176,9 @@ theorem sylow_centralizer_shape [Finite G] (hzt : ∃ x : G, x * z * x⁻¹ = z 
   have hdisj : Disjoint (zpowers z) (zpowers t) := by
     rw [Subgroup.disjoint_def]
     intro x hxz hxt
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq hxz with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq hxz with h1 | h1
     · exact h1
-    · rcases mem_zpowers_sq_eq_one h.cfg.t_sq hxt with h2 | h2
+    · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.t_sq hxt with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) h.cfg.z_ne_t
   have hU4 : Nat.card U = 4 := by
@@ -188,11 +190,11 @@ theorem sylow_centralizer_shape [Finite G] (hzt : ∃ x : G, x * z * x⁻¹ = z 
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hzt_cent hu
     have hab : a * b = b * a := mem_centralizer_iff.1 (hzt_cent hb) a ha
     have ha2 : a * a = 1 := by
-      rcases mem_zpowers_sq_eq_one h.cfg.z_sq ha with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq ha with h1 | h1
       · rw [h1, one_mul]
       · rw [h1]; exact h.cfg.z_sq
     have hb2 : b * b = 1 := by
-      rcases mem_zpowers_sq_eq_one h.cfg.t_sq hb with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.t_sq hb with h1 | h1
       · rw [h1, one_mul]
       · rw [h1]; exact h.cfg.t_sq
     calc (a * b) ^ 2 = a * b * (a * b) := pow_two _
@@ -202,7 +204,7 @@ theorem sylow_centralizer_shape [Finite G] (hzt : ∃ x : G, x * z * x⁻¹ = z 
       _ = 1 := by rw [ha2, hb2, one_mul]
   have hCU : S ⊓ centralizer (U : Set G) ≤ U := by
     rintro s ⟨hsS, hsU⟩
-    have hzU : z ∈ U := mem_sup_left (mem_zpowers z)
+    have hzU : z ∈ U := Subgroup.mem_sup_left (mem_zpowers z)
     have hsz : s ∈ centralizer ({z} : Set G) := by
       rw [mem_centralizer_singleton_iff]
       exact (mem_centralizer_iff.1 hsU z hzU).symm

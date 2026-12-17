@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.PartIII.Beta.Iso
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceUnitary
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,10 +71,6 @@ theorem s43_tau (i j : Fin 45) : s43 i * s43 j * s43 i = s43 (uIdx (tU (uPt i) (
       simp only [Subgroup.coe_mul, Units.val_mul, Units.val_neg]
       exact h))
 
-theorem units_zmod_three (c : (ZMod 3)ˣ) : c = 1 ∨ c = -1 := by
-  revert c
-  decide
-
 theorem s43_injective : Function.Injective s43 := by
   intro i j hij
   rw [s43, s43, QuotientGroup.eq, Subgroup.mem_subgroupOf] at hij
@@ -83,7 +80,7 @@ theorem s43_injective : Function.Injective s43 := by
   have h1 : sp43Unit i * Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c = sp43Unit j := by
     rw [hc', mul_inv_cancel_left]
   refine (sp43Mat_inj ?_).symm
-  rcases units_zmod_three c with rfl | rfl
+  rcases units_three c with rfl | rfl
   · left
     rw [map_one, mul_one] at h1
     exact (congrArg Units.val h1).symm
@@ -231,13 +228,10 @@ theorem card_U2_four : Nat.card (Unitary.U2 4) = 25920 := by
   rw [Nat.card_congr u2FourEquiv.toEquiv]
   exact CFSG.ComponentClassification.UnbalancingLocal.card_psu_four_two Unitary.card_K
 
-theorem card_statedSp_two_three : Nat.card (StatedSp 2 (ZMod 3)) = 51840 :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three
-
 theorem card_PSp43_le : Nat.card PSp43 ≤ 25920 := by
   set Z := (StatedScalars (Fin 2 ⊕ Fin 2) (ZMod 3)).subgroupOf (StatedSp 2 (ZMod 3))
   have hc : Nat.card PSp43 * Nat.card Z = 51840 := by
-    rw [← card_statedSp_two_three]
+    rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three]
     exact (Subgroup.card_eq_card_quotient_mul_card_subgroup Z).symm
   have hZ : 2 ≤ Nat.card Z := by
     have hne : Z ≠ ⊥ := by
@@ -297,3 +291,14 @@ theorem lieModel_PSp_two_three_of_lieModel_PSU_four_two {G : Type} [Group G]
   · exact absurd ht (by decide)
 
 end CFSG.GH74.Exceptional
+
+end
+
+namespace CFSG.LieType.Multipliers.U42
+open CFSG.GH74.Exceptional
+
+public theorem card_PSp43 : Nat.card PSp43 = 25920 := by
+  rw [Nat.card_congr psp43EquivU2.toEquiv]
+  exact card_U2_four
+
+end CFSG.LieType.Multipliers.U42

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityModel
 import CFSG.RankThree.PartOne.KD4L.TriDescent
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -43,31 +46,17 @@ theorem isElementaryAbelian_map_three {E : Subgroup G} (hE : CFSG.IsElementaryAb
     show φ x ^ 3 = 1
     rw [← map_pow, elemAb_cube hE x hx, map_one]
 
-theorem card_zpowers_of_cube_one {a : G} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) :
-    Nat.card (Subgroup.zpowers a) = 3 := by
-  have : orderOf a = 3 := orderOf_eq_prime ha3 ha1
-  rw [Nat.card_zpowers, this]
-
 end ElemAb
 
 section AutConj
 
 variable {G : Type*} [Group G]
 
-theorem aut_conj_conj (φ : MulAut G) (x : G) : φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem congr_apply_eq (φ m : MulAut G) : (MulAut.congr φ) m = φ * m * φ⁻¹ := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.mul_apply]
-  rfl
-
 theorem congr_mul_toMonoidHom (a b : MulAut G) :
     (MulAut.congr (a * b)).toMonoidHom =
       (MulAut.congr a).toMonoidHom.comp (MulAut.congr b).toMonoidHom := by
   ext m : 1
-  simp only [MulEquiv.coe_toMonoidHom, MonoidHom.comp_apply, congr_apply_eq, mul_inv_rev]
+  simp only [MulEquiv.coe_toMonoidHom, MonoidHom.comp_apply, mulAut_congr_eq, mul_inv_rev]
   group
 
 theorem closure_pair_eq_of_mul_pow (c β t : G) (i : ℕ)
@@ -105,24 +94,6 @@ end AutConj
 
 
 section Field
-
-theorem sigma_pow_apply {X : Type} [Field X] (σ : X ≃+* X) (q : ℕ) (hq : ∀ c : X, σ c = c ^ q)
-    (k : ℕ) (c : X) : (σ ^ k) c = c ^ (q ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [show σ ^ (k + 1) = σ * σ ^ k from pow_succ' σ k]
-    show σ ((σ ^ k) c) = c ^ (q ^ (k + 1))
-    rw [ih, map_pow, hq, ← pow_mul, pow_succ, mul_comm (q ^ k) q]
-
-theorem sigma_pow_three {X : Type} [Field X] [Finite X] (σ : X ≃+* X) (n : ℕ)
-    (hX : Nat.card X = (2 ^ n) ^ 3) (hσ : ∀ c : X, σ c = c ^ (2 ^ n)) : σ ^ 3 = 1 := by
-  classical
-  have := Fintype.ofFinite X
-  refine RingEquiv.ext fun c => ?_
-  show (σ ^ 3) c = c
-  rw [sigma_pow_apply σ (2 ^ n) hσ 3 c, ← hX, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card c
 
 theorem four_le_card_of_cube {X : Type} (n : ℕ) (hn : 1 ≤ n) (hX : Nat.card X = (2 ^ n) ^ 3) :
     4 ≤ Nat.card X := by

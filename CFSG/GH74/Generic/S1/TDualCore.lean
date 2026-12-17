@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.RQ3Odd
 public import CFSG.GH74.Generic.S1.TExoticLin
 public import CFSG.GH74.Generic.S1.Front
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -12,14 +13,11 @@ open CFSG CFSG.GH74 CFSG.GH74.L5U5 CFSG.Assembly.LowTwoRank Subgroup CFSG.GH74.G
 
 section Q8
 
-theorem card_q8 : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem eq_one_of_odd_orderOf_q8 {g : QuaternionGroup 2} {d : ℕ} (hd : d ∣ orderOf g) (hodd : Odd d) :
     d = 1 := by
   have h1 : orderOf g ∣ 8 := by
     have := orderOf_dvd_natCard g
-    rwa [card_q8] at this
+    rwa [card_quaternion_two] at this
   have h2 : d ∣ 8 := hd.trans h1
   have h3 : d ∈ Nat.divisors 8 := Nat.mem_divisors.2 ⟨h2, by norm_num⟩
   have : Nat.divisors 8 = {1, 2, 4, 8} := by decide
@@ -147,15 +145,7 @@ theorem fixed_isometry {g k : GL (Fin 4) F}
         rw [Units.mul_inv, Matrix.transpose_one, Matrix.mul_one]
 
 open QuaternionGroup in
-theorem q8_rel1 : (a 1 : QuaternionGroup 2) * a 1 = a 2 := by decide
-open QuaternionGroup in
-theorem q8_rel2 : (xa 0 : QuaternionGroup 2) * xa 0 = a 2 := by decide
-open QuaternionGroup in
-theorem q8_rel3 : (a 2 : QuaternionGroup 2) * a 2 = 1 := by decide
-open QuaternionGroup in
 theorem q8_rel4 : (xa 0 : QuaternionGroup 2) * a 1 = a 2 * (a 1 * xa 0) := by decide
-open QuaternionGroup in
-theorem q8_ne : (a 2 : QuaternionGroup 2) ≠ 1 := by decide
 
 theorem mat_mul_coe {S : Subgroup (GL (Fin 4) F)} (s t : ↥S) :
     (((s * t : ↥S) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
@@ -181,17 +171,17 @@ theorem no_exotic_of_fixed_q8_lin (h2 : (2 : F) ≠ 0) (β : MulAut ↥(StatedSL
       ((t : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := fun s t h => by rw [h]
   have rII : I * I = Z := by
     have h := cm (Φ (QuaternionGroup.a 1) * Φ (QuaternionGroup.a 1)) (Φ (QuaternionGroup.a 2))
-      (by rw [← map_mul, q8_rel1])
+      (by rw [← map_mul, q8_a_one_sq])
     rw [mat_mul_coe] at h
     exact h
   have rJJ : J * J = Z := by
     have h := cm (Φ (QuaternionGroup.xa 0) * Φ (QuaternionGroup.xa 0)) (Φ (QuaternionGroup.a 2))
-      (by rw [← map_mul, q8_rel2])
+      (by rw [← map_mul, q8_xa_zero_sq])
     rw [mat_mul_coe] at h
     exact h
   have rZZ : Z * Z = 1 := by
     have h := cm (Φ (QuaternionGroup.a 2) * Φ (QuaternionGroup.a 2)) 1
-      (by rw [← map_mul, q8_rel3, map_one])
+      (by rw [← map_mul, q8_a2_sq, map_one])
     rw [mat_mul_coe] at h
     exact h
   have rJI : J * I = Z * (I * J) := by

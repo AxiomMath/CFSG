@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item156Res4ProofModel
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -256,16 +257,6 @@ theorem extendHom_conj_congr {y x₁ x₂ : X} (hyM : y ∈ Subgroup.normalizer 
   rw [e, extendHom_mul π hc₂ hcM, (mem_map_ker_iff π hcM).mp hy12, mul_one]
 
 end Extend
-
-theorem conj_pow_two_pow {Q : Type*} [Group Q] {v g : Q} (hgv : g * v * g⁻¹ = v ^ 2) (i : ℕ) :
-    g ^ i * v * (g ^ i)⁻¹ = v ^ 2 ^ i := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    calc g ^ (i + 1) * v * (g ^ (i + 1))⁻¹ = g * (g ^ i * v * (g ^ i)⁻¹) * g⁻¹ := by group
-      _ = g * v ^ 2 ^ i * g⁻¹ := by rw [ih]
-      _ = (g * v * g⁻¹) ^ 2 ^ i := by rw [conj_pow]
-      _ = v ^ 2 ^ (i + 1) := by rw [hgv, ← pow_mul, pow_succ, mul_comm]
 
 theorem exists_two_pow_mul_sq_mod_seven {k : ℕ} (hk : k % 7 ≠ 0) :
     ∃ i : ℕ, 2 ^ i * (k * k) % 7 = 1 := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Blocks
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Transport
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.Field.ULift
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -25,13 +28,6 @@ omit [Finite F] [CharP F 2] in
     GL (Fin 4) F :=
   ⟨diagonal d, diagonal e, diagonal_mul_diagonal_eq_one h,
     diagonal_mul_diagonal_eq_one fun i => (mul_comm _ _).trans (h i)⟩
-
-omit [Finite F] [CharP F 2] in
-theorem u4l_sigma_ne_zero {x : F} (hx : x ≠ 0) : σ x ≠ 0 := by
-  intro h
-  apply hx
-  apply σ.injective
-  rw [h, map_zero]
 
 omit [Finite F] [CharP F 2] in
 @[expose] def u4lPsiD (c : Fˣ) : Fin 4 → F :=
@@ -89,15 +85,6 @@ theorem u4lPsi_inv_val (c : Fˣ) :
   rfl
 
 omit [Finite F] [CharP F 2] in
-theorem conjTr_diagonal_eq (d : Fin 4 → F) :
-    conjTr σ (diagonal d) = diagonal (fun i => σ (d i)) := by
-  ext i j
-  by_cases h : i = j
-  · subst h
-    simp [conjTr]
-  · simp [conjTr, diagonal_apply_ne _ h, diagonal_apply_ne _ (Ne.symm h)]
-
-omit [Finite F] [CharP F 2] in
 theorem u4lPsi_mem_SU (hσ : ∀ c, σ (σ c) = c) (c : Fˣ) : u4lPsi σ c ∈ SU σ 4 := by
   have hc : (c : F) ≠ 0 := c.ne_zero
   have hs : σ (c : F) ≠ 0 := u4l_sigma_ne_zero σ hc
@@ -129,16 +116,8 @@ theorem pattern_mul_diagonal {g : Matrix (Fin 4) (Fin 4) F} {d : Fin 4 → F}
       (g * diagonal d) 3 2 = 0 := by
   simp [mul_diagonal, h01, h02, h03, h10, h13, h20, h23, h30, h31, h32]
 
-theorem u4l_exists_sq_eq (x : F) : ∃ c : F, c ^ 2 = x := by
-  have hinj : Function.Injective (fun c : F => c ^ 2) := by
-    intro a b h
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with h' | h'
-    · exact h'
-    · rw [h', CharTwo.neg_eq]
-  exact Finite.injective_iff_surjective.mp hinj x
-
 theorem u4l_exists_unit_sq {x : F} (hx : x ≠ 0) : ∃ c : Fˣ, (c : F) ^ 2 = x := by
-  obtain ⟨c, hc⟩ := u4l_exists_sq_eq x
+  obtain ⟨c, hc⟩ := exists_sq_eq x
   have hc0 : c ≠ 0 := by
     rintro rfl
     exact hx (by simpa using hc.symm)
@@ -163,7 +142,7 @@ theorem long_decomp (hσ : ∀ c, σ (σ c) = c) {t : GL (Fin 4) F} {α β γ : 
     have hcorner : σ ((g : Matrix (Fin 4) (Fin 4) F) 0 0) *
         (g : Matrix (Fin 4) (Fin 4) F) 3 3 = 1 := by
       have e := congrFun (congrFun hiso 0) 3
-      rw [antidiag_four] at e
+      rw [CGT.PushingUpLit.A78.antidiag_four] at e
       simpa [conjTr, Matrix.mul_apply, Fin.sum_univ_four, h01, h02, h03, h10, h13, h20, h23,
         h30, h31, h32] using e
     have hg00 : (g : Matrix (Fin 4) (Fin 4) F) 0 0 ≠ 0 := by

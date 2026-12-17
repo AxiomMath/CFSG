@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSixtee
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.SU4TotSingModel
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ui
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -166,7 +167,7 @@ theorem k_K_SU4Nat_totallySingular_holds : K_SU4Nat_totallySingular := by
     CFSG.LieType.BorelTits.unitaryInvolution_apply F 2 n
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hpq : p ∣ 2 ^ n + 1 :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    dvd_of_cong hcong
   have hSU : SUid σ 4 = StatedSU 4 (2 ^ n) F := SUid_eq_statedSU (p := 2) (f := n) hF 4
   let E' : AddSubgroup (Fin 4 → F) := Subgroup.toAddSubgroup' (E.map ψ.toMonoidHom)
   have hE'mem : ∀ y : Fin 4 → F, y ∈ E' ↔ ψ.symm (Multiplicative.ofAdd y) ∈ E := by

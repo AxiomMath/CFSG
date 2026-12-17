@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.W67.Section5.P56AbStab
 public import CFSG.Walter.W67.Section5.P56AbZsig
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -84,7 +85,7 @@ theorem U_ne_bot [hv : Fact v.Prime] (hvn : orderOf (3 : ZMod v) = d.n) : d.U v 
 
 theorem H_le_normalizer_U : d.H ≤ Subgroup.normalizer (d.U v : Set G) := by
   intro h hh
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro b ⟨hb, hb'⟩
   refine ⟨(Subgroup.mem_normalizer_iff.mp (d.H_le_normalizer_B hh) b).mp hb, ?_⟩
   rw [conj_pow, hb', mul_one, mul_inv_cancel]
@@ -266,7 +267,7 @@ theorem fixV_ne_bot {X : Subgroup (MulAut d.V)} (hX : IsPGroup 3 X) : d.fixV X �
 theorem mem_normalizer_fixV {X : Subgroup (MulAut d.V)} {g : G} (hg : g ∈ d.NV)
     (hgX : d.φ ⟨g, hg⟩ ∈ Subgroup.normalizer (X : Set (MulAut d.V))) :
     g ∈ Subgroup.normalizer (d.fixV X : Set G) := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro m ⟨hm, hfix⟩
   have hgm : g * m * g⁻¹ ∈ d.V := (Subgroup.mem_normalizer_iff.mp hg m).mp hm
   refine ⟨hgm, fun α hα => ?_⟩
@@ -416,7 +417,7 @@ theorem mem_normalizer_inf_centralizer_Jbar {X : Subgroup (MulAut d.V)} {g : Mul
     (hgX : g ∈ Subgroup.normalizer (X : Set (MulAut d.V))) (hgJ : g * d.Jbar = d.Jbar * g) :
     g ∈ Subgroup.normalizer
       ((X ⊓ Subgroup.centralizer ({d.Jbar} : Set (MulAut d.V)) : Subgroup _) : Set _) := by
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   obtain ⟨hyX, hyC⟩ := Subgroup.mem_inf.mp hy
   refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hgX y).mp hyX, ?_⟩
@@ -469,10 +470,10 @@ theorem eq_bot_of_normalized
   have hUR : d.U v ≤ Subgroup.normalizer (R : Set G) := fun u hu =>
     d.mem_normalizer_fixV (d.U_le_NV hu) (hUX (d.φ_mem_bar hu))
   have hR₁ := d.eq_bot_or_eq_of_U_le_normalizer hvn (Or.inl rfl) (inf_le_right : R ⊓ d.P₁ ≤ d.P₁)
-    (fun u hu => Sec54.mem_normalizer_inf (hUR hu)
+    (fun u hu => mem_normalizer_inf_C (hUR hu)
       (d.B_le_normalizer₁ (d.U_le_B hu)))
   have hR₂ := d.eq_bot_or_eq_of_U_le_normalizer hvn (Or.inr rfl) (inf_le_right : R ⊓ d.P₂ ≤ d.P₂)
-    (fun u hu => Sec54.mem_normalizer_inf (hUR hu)
+    (fun u hu => mem_normalizer_inf_C (hUR hu)
       (d.B_le_normalizer₂ (d.U_le_B hu)))
   have hdec := fun {r : G} (hr : r ∈ R) => d.exists_decomp hRV hJR hr
   have key : ∀ α ∈ X, ∀ m : d.V, (m : G)⁻¹ * ((α m : d.V) : G) ∈ R := by

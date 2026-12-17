@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYLeviBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,14 +11,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint
 
 local instance e6CentralizerYLeviNeZeroRankF4 : NeZero Tag.F4.rank := ⟨by decide⟩
-
-theorem closure_subgroupOf_eq {G : Type*} [Group G] {H : Subgroup G} {S : Set G} (hS : S ⊆ H) :
-    (closure S).subgroupOf H = closure (H.subtype ⁻¹' S) := by
-  apply map_injective H.subtype_injective
-  have hr : S ∩ Set.range H.subtype = S :=
-    Set.inter_eq_left.2 fun x hx => ⟨(⟨x, hS hx⟩ : H), rfl⟩
-  rw [subgroupOf_map_subtype, inf_of_le_left ((closure_le _).2 hS), MonoidHom.map_closure,
-    Set.image_preimage_eq_inter_range, hr]
 
 section Graph
 
@@ -58,14 +51,14 @@ theorem B3Levi_eq_closure :
       forall_eq]
     rfl
   rw [F4Pilot.B3Levi, e, rootSpan_parabolicRoots_eq_closure]
-  refine closure_subgroupOf_eq ?_
+  refine closure_subgroupOf ?_
   rintro _ ⟨j, -, c, rfl | rfl⟩
   · exact xUnit_mem_adjointGroup j c
   · exact yUnit_mem_adjointGroup j c
 
 theorem map_yPsi_yLeviF4 [CharP K 2] :
     ((yLeviF4 K).subgroupOf (yGamma K)).map (yPsi K).toMonoidHom = F4Pilot.B3Levi K := by
-  rw [B3Levi_eq_closure, yLeviF4, closure_subgroupOf_eq yLeviF4Gens_subset_yGamma,
+  rw [B3Levi_eq_closure, yLeviF4, closure_subgroupOf yLeviF4Gens_subset_yGamma,
     MonoidHom.map_closure]
   congr 1
   ext g
@@ -149,7 +142,7 @@ theorem eq_bot_of_normal_isPGroup_yLevi [Finite K] :
 
 theorem lieModel_yLevi {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     CFSG.Blueprint.LieModel (yLevi K) .PSp 3 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (yLeviEquivB3Levi K).symm
+  LieModel.of_mulEquiv (yLeviEquivB3Levi K).symm
     (F4Pilot.lieModel_B3Levi hK)
 
 end Main

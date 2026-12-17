@@ -31,11 +31,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16n9b_isPSL_of_isL3 {X : Type} [Group X] (h : IsL3 X 1) : IsPSL 3 2 1 X := by
-  rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · exact h
-  all_goals exact absurd h0 (by norm_num)
-
 noncomputable def s16n9b_wStarConjAt (M V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
     (L V₁ : Subgroup G) : Set (Subgroup (Vtil V₁ V hV)) :=
   {X | ∃ m ∈ M, X = imgTil V₁ V hV (conjSubgroup (wSub V₀ V hV L) m)}
@@ -157,7 +152,7 @@ theorem s16n9b_case9_frame (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G
     s16n9b_case9_conjSubs_ncard hV hind0' hsup0' hrk0 hrktop
   obtain ⟨hFX, hFn, hself⟩ := s16c167_cfg10_fstar_facts (Mbar D.M V₀ V hV)
   have hSC := s16c167_isPSL_simpleCentreless hL
-  have hperf := s16c167_isPSL_isPerfect hL
+  have hperf := s16h_e3_l3_isPerfect_of_isPSL hL
   have hout := s16c167_isPSL_outer_solvable hL
   have hev := s16c167_isPSL_even_card hL
   have hOutF : Group.IsSolvable (Outer ↥(Fstar (Mbar D.M V₀ V hV))) :=
@@ -212,7 +207,7 @@ theorem s16n9b_natSum3_comm_rank {W : Type} [CommGroup W] [Finite W]
   have hnotle : ∀ {I : Subgroup W}, XMod.IsIrr ↥L I → Nat.card ↥I = 8 →
       (∀ x ∈ L, ∀ v ∈ I, x v ∈ I) → ¬ I ≤ fixV (Subgroup.zpowers l) := by
     intro I hi hc hI hle
-    have hfix : ∀ v ∈ I, l v = v := fun v hv => (mem_fixV_zpowers l v).mp (hle hv)
+    have hfix : ∀ v ∈ I, l v = v := fun v hv => (ASVolI.ChH.mem_fixV_zpowers l v).mp (hle hv)
     exact hl1 (rank3_inj hL hI (s16c167_norm_irr_nontrivial hi hc) l hl hfix)
   exact s16c167_three_le_mQuot_of_blocks hW l h01 h012
     (hmap fun x hx v hv => hi₀.1 ⟨x, hx⟩ v hv)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C41PfT
 public import CFSG.Quasithin.Background.C41PfO
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem comm_swap_of_mem {R M K : Subgroup G} (hRN : R ≤ Subgroup.normalizer (
     {p : G} (hpM : p ∈ M) (hpK : p ∈ K) :
     (α ⟨p, hpK⟩ : Equiv.Perm (Fin n)) * σ = σ * (α ⟨p, hpK⟩ : Equiv.Perm (Fin n)) := by
   set V := omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) with hV
-  have hKN : K ≤ Subgroup.normalizer (V : Set G) := le_normalizer_omegaOneCenter K R
+  have hKN : K ≤ Subgroup.normalizer (V : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   have hZ : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp; omega)
   have htK : t ∈ Subgroup.normalizer (K : Set G) := hRN htR
@@ -44,7 +45,7 @@ theorem comm_swap_of_mem {R M K : Subgroup G} (hRN : R ≤ Subgroup.normalizer (
         (⟨t, htV⟩ : ↥(Subgroup.normalizer (V : Set G))) * ⟨p, hKN hpK⟩ *
           (⟨t, htV⟩ : ↥(Subgroup.normalizer (V : Set G)))⁻¹ *
           (⟨p, hKN hpK⟩ : ↥(Subgroup.normalizer (V : Set G)))⁻¹ := rfl
-    refine (conjAct_eq_one_iff' ⟨t * p * t⁻¹ * p⁻¹, hxN⟩).mp ?_
+    refine (a6br_conjAct_eq_one_iff ⟨t * p * t⁻¹ * p⁻¹, hxN⟩).mp ?_
     rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, hc1]
     group
   have h1' : α ⟨t * p * t⁻¹ * p⁻¹, hxK⟩ = 1 :=
@@ -77,7 +78,7 @@ theorem exists_mem_of_comm_swap {R M K : Subgroup G} (hRN : R ≤ Subgroup.norma
     (g : alternatingGroup (Fin n)) (hg : (g : Equiv.Perm (Fin n)) * σ = σ * g) :
     ∃ k : ↥K, (k : G) ∈ M ∧ α k = g := by
   set V := omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) with hV
-  have hKN : K ≤ Subgroup.normalizer (V : Set G) := le_normalizer_omegaOneCenter K R
+  have hKN : K ≤ Subgroup.normalizer (V : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   have hZ : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp; omega)
   have hCK : K ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 K := fun x hx => by
@@ -105,7 +106,7 @@ theorem exists_mem_of_comm_swap {R M K : Subgroup G} (hRN : R ≤ Subgroup.norma
   have hcN : t * k * t⁻¹ * (k : G)⁻¹ ∈ Subgroup.normalizer (V : Set G) := hKN hcK
   have hcomm : conjAct V ⟨t, htV⟩ * conjAct V ⟨k, hkV⟩ =
       conjAct V ⟨k, hkV⟩ * conjAct V ⟨t, htV⟩ := by
-    have h0 := (conjAct_eq_one_iff' ⟨_, hcN⟩).mpr hcC
+    have h0 := (a6br_conjAct_eq_one_iff ⟨_, hcN⟩).mpr hcC
     have e : (⟨t * k * t⁻¹ * (k : G)⁻¹, hcN⟩ : ↥(Subgroup.normalizer (V : Set G))) =
         (⟨t, htV⟩ : ↥(Subgroup.normalizer (V : Set G))) * ⟨k, hkV⟩ *
           (⟨t, htV⟩ : ↥(Subgroup.normalizer (V : Set G)))⁻¹ *
@@ -142,7 +143,7 @@ theorem map_eq_fix2 {K P : Subgroup G} (hPK : P ≤ K) (hPp : ⁅P, P⁆ = P) {n
     (P.subgroupOf K).map α = AltN.fix2 a b := by
   set X := (P.subgroupOf K).map α with hX
   have hXp : ⁅X, X⁆ = X := by
-    rw [hX, ← Subgroup.map_commutator, commutator_subgroupOf hPK hPK, hPp]
+    rw [hX, ← Subgroup.map_commutator, c23ne_subgroupOf_commutator hPK hPK, hPp]
   have hXS : X ≤ AltN.fix2 a b := AltN.le_fix2_of_perfect hab (by
     rintro _ ⟨⟨p, hp⟩, hpP, rfl⟩
     exact hcomm p hp hpP) hXp
@@ -163,18 +164,6 @@ theorem map_eq_fix2 {K P : Subgroup G} (hPK : P ≤ K) (hPp : ⁅P, P⁆ = P) {n
     rw [Subgroup.subgroupOf_eq_bot] at h
     exact eq_bot_iff.mpr fun x hx => h.le_bot ⟨hx, hXS hx⟩
   · exact Subgroup.subgroupOf_eq_top.mp h
-
-omit [Finite G] in
-theorem map_eq_one_of_perfect {P : Subgroup G} (hPp : ⁅P, P⁆ = P) {Y : Type*} [Group Y]
-    (f : ↥P →* Y) (hf : ∀ x y : ↥P, f x * f y = f y * f x) (x : ↥P) : f x = 1 := by
-  have htop : ⁅(⊤ : Subgroup ↥P), (⊤ : Subgroup ↥P)⁆ = (⊤ : Subgroup ↥P) := by
-    rw [← Subgroup.subgroupOf_self, commutator_subgroupOf le_rfl le_rfl, hPp]
-  have hle : (⊤ : Subgroup ↥P) ≤ f.ker := by
-    rw [← htop, Subgroup.commutator_le]
-    intro c _ d _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hf c d
-  exact hle (Subgroup.mem_top x)
 
 omit [Finite G] in
 theorem beta_mem_dHeart {K P : Subgroup G} (hPK : P ≤ K) (hPp : ⁅P, P⁆ = P) {n : ℕ}

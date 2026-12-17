@@ -22,6 +22,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -45,9 +47,9 @@ theorem normalizer_zpowers_le_of_mem_planes {D : Data G} (h69 : UC6.R6_9 D)
   have hy3 : y ^ 3 = 1 := hBel.2 y hyB
   have hXc : Nat.card (zpowers y) = 3 := by rw [Nat.card_zpowers, orderOf_eq_prime hy3 hy1]
   by_cases hyW : y ∈ W
-  · refine (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (zpowers_le.mpr hyW)
+  · refine (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (zpowers_le.mpr hyW)
       ?_).trans hΓW
-    exact CFSG.SectionRank.le_pRank (by norm_num) le_rfl (isElemAbelian_zpowers hy3) (k := 1)
+    exact CFSG.SectionRank.le_pRank (by norm_num) le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) (k := 1)
       (by rw [hXc]; norm_num)
   · by_contra hnot
     have hyP : zpowers y ≤ P := (zpowers_le.mpr hyB).trans hBP
@@ -64,8 +66,8 @@ theorem rankThreeGamma_le_of_inU_of_normalizer_zpowers_le {M W B : Subgroup G}
     (hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a)
     (hN : ∀ y ∈ B, y ≠ 1 → normalizer ((zpowers y : Subgroup G) : Set G) ≤ M) :
     rankThreeGamma 1 3 B ≤ M := by
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall (p := 3) (k := 1) (P := B)
-    (M := M) ?_
+  refine UniqueFourCatalog.glbCore_le_of (p := 3) (k := 1) (P := B)
+    (X := M) ?_
   intro Y hYB hY
   obtain ⟨y, hyY, hy1⟩ :=
     Y.bot_or_exists_ne_one.resolve_left (uc22p22qv_ne_bot_of_pRank Nat.prime_three hY)
@@ -148,7 +150,7 @@ theorem centralizer_le_of_inf_planes_eq_bot {D : Data G} (h69 : UC6.R6_9 D)
     commute_of_mem_upperCentral_two_of_R6_9 h69 hsub Nat.prime_three (by norm_num) hEM hEel hEc
       hΓE Nat.prime_three (hAP.trans hPM) hAc hEN hnotN hPM hP hAP (hBZ2 hb) hx
   have hel := (CFSG.GroupTheory.isElemAbelian_of_card_prime hAc).sup_of_commute hBel hAB'
-  have hcard := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hAB'
+  have hcard := card_sup_mul_card_inf_of_comm hAB'
   rw [hAB, card_bot, mul_one, hAc, hBc] at hcard
   have h4 : 4 ≤ CFSG.Open.pRank 3 D.M :=
     CFSG.SectionRank.le_pRank (by norm_num) (sup_le (hAP.trans hPM) (hBP.trans hPM)) hel (k := 4)
@@ -222,9 +224,9 @@ theorem isStronglyPEmbedded_three_of_not_le_normalizer {D : Data G}
       exact P.mul_mem (P.mul_mem (P.mul_mem hr.1 hr'.1) (P.inv_mem hr.1)) (P.inv_mem hr'.1)
     exact commutatorElement_eq_one_iff_mul_comm.mp (disjoint_def.mp hdisj hcP hc)
   have hRrk : 2 ≤ CFSG.Open.pRank 3 (P ⊓ L) := by
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.pRank_eq_of_isSylowOf3 Nat.prime_three hR, hrL]
+    rw [RankFourTheoremC.pRank_eq_of_isSylowOf Nat.prime_three hR, hrL]
   have hR'rk : 2 ≤ CFSG.Open.pRank 3 (P ⊓ L') := by
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.pRank_eq_of_isSylowOf3 Nat.prime_three hR', hrL']
+    rw [RankFourTheoremC.pRank_eq_of_isSylowOf Nat.prime_three hR', hrL']
   obtain ⟨W, B, Z₀, hWR, hWel, hWc, hWB, hBP, hBel, hBc, hPB, hBZ2, hZ₀W, hZ₀c, hBZ⟩ :=
     exists_planes_of_commute hPp inf_le_left inf_le_left hPR hPR' hcomm
       (card_center_of_isSylowOf_of_bar2 hR hZS)

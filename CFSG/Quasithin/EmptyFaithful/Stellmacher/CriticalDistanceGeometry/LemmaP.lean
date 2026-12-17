@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.PermNormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -322,7 +323,7 @@ theorem lemmaP (hM6 : NoA5Transvection) :
   have hDA : ¬ D ≤ alternatingGroup (Fin 5) := by
     intro h
     have := Subgroup.card_dvd_of_le h
-    rw [hS8, card_alt5] at this
+    rw [hS8, card_alternatingGroup_fin_five] at this
     omega
   obtain ⟨d, hd, hdA⟩ := Set.not_subset.mp hDA
   obtain ⟨s0, hs0, rfl⟩ := hd

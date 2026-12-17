@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3SL2AltTr
 public import CFSG.GH74.Generic.BProg.B3.S3HLOCard
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem transpExcl' :
   have heven : 2 ∣ Nat.card ↥DY := by
     rw [← Nat.card_congr e.toEquiv]
     exact (by norm_num : 2 ∣ 2520).trans hcardX
-  have hOK : pPrimeCore 2 ↥DY = ⊥ := S3SL2AltTr.pPrimeCore_eq_bot hqDY hZDY heven
+  have hOK : pPrimeCore 2 ↥DY = ⊥ := ComponentClassification.GrSLit.L34R.pPrimeCore_eq_bot hqDY hZDY heven
   have hPC : IsPCompIn 2 DY DY :=
     ⟨le_rfl, by
       rw [Subgroup.subgroupOf_self]
@@ -126,7 +127,7 @@ theorem transpExcl' :
     have h1 := S3SL2AltOrd.card_image_dvd_centralizer S hlc
     have hct : S.σ.cycleType = {2} :=
       Equiv.Perm.isSwap_iff_cycleType.1 (by rw [hσ]; exact ⟨a, b, hab, rfl⟩)
-    rw [S3SL2Perm.card_centralizer_involution S.σ_sq S.σ_ne, hct] at h1
+    rw [ComponentClassification.CatFactsL4U4.Idx.card_centralizer_inv S.σ_sq S.σ_ne, hct] at h1
     have hk : Multiset.card ({2} : Multiset ℕ) = 1 := rfl
     have h10 : (9 - 2 * 1).factorial * 2 ^ 1 * (1 : ℕ).factorial = 10080 := by decide +kernel
     rw [hk, h10] at h1

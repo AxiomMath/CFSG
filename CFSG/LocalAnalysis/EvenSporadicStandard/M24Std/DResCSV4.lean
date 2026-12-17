@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResE81
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -79,15 +80,6 @@ theorem exists_dihedral_data [Finite Y] {O : Subgroup Y} [O.Normal] (hO : Odd (N
   exact ⟨x, h, hx2, hx1, htx, hhx, hth, hπx,
     mem_zpowers_iff.2 ⟨m, by rw [zpow_natCast, hx, pow_mul]⟩⟩
 
-theorem mem_zpowers_involution {t a : Y} (ht : t * t = 1) (ht1 : t ≠ 1) (ha : a ∈ zpowers t) :
-    a = 1 ∨ a = t := by
-  have ho : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact ht) ht1
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
-  rw [← zpow_mod_orderOf, ho, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · exact Or.inl (by rw [h, zpow_zero])
-  · exact Or.inr (by rw [h, zpow_one])
-
 theorem centralizes_odd_of_v4 [Finite Y] {O : Subgroup Y} [O.Normal] (hO : Odd (Nat.card O))
     {t x h : Y} (ht : t * t = 1) (hx : x * x = 1) (htx : x * t = t * x) (hhx : h * x = x * h)
     (hth : h⁻¹ * t * h = t * x) (hx1 : x ≠ 1) (ht1 : t ≠ 1) (htx' : t ≠ x)
@@ -100,9 +92,9 @@ theorem centralizes_odd_of_v4 [Finite Y] {O : Subgroup Y} [O.Normal] (hO : Odd (
   set A : Subgroup Y := commProd (zpowers t) (zpowers x) hc with hA
   have hint : ∀ a ∈ zpowers t, a ∈ zpowers x → a = 1 := by
     intro a hat hax
-    rcases mem_zpowers_involution ht ht1 hat with h1 | h1
+    rcases stepA_mem_zpowers_cases ht ht1 hat with h1 | h1
     · exact h1
-    · rcases mem_zpowers_involution hx hx1 hax with h2 | h2
+    · rcases stepA_mem_zpowers_cases hx hx1 hax with h2 | h2
       · rw [h1] at h2; exact absurd h2 ht1
       · exact absurd (h1.symm.trans h2) htx'
   have hord : ∀ y : Y, y * y = 1 → y ≠ 1 → orderOf y = 2 := fun y hy hy1 =>
@@ -115,11 +107,11 @@ theorem centralizes_odd_of_v4 [Finite Y] {O : Subgroup Y} [O.Normal] (hO : Odd (
     rintro ⟨v, hv⟩
     obtain ⟨a, ha, b, hb, rfl⟩ := mem_commProd.1 hv
     have h1 : a * a = 1 := by
-      rcases mem_zpowers_involution ht ht1 ha with h | h
+      rcases stepA_mem_zpowers_cases ht ht1 ha with h | h
       · rw [h, one_mul]
       · rw [h, ht]
     have h2 : b * b = 1 := by
-      rcases mem_zpowers_involution hx hx1 hb with h | h
+      rcases stepA_mem_zpowers_cases hx hx1 hb with h | h
       · rw [h, one_mul]
       · rw [h, hx]
     apply Subtype.ext
@@ -143,8 +135,8 @@ theorem centralizes_odd_of_v4 [Finite Y] {O : Subgroup Y} [O.Normal] (hO : Odd (
         rw [mem_centralizer_singleton_iff]
         have hoO : o ∈ O := ho.1
         have hoC : o * (a * b) = (a * b) * o := mem_centralizer_singleton_iff.1 ho.2
-        rcases mem_zpowers_involution ht ht1 ha with h1 | h1 <;>
-          rcases mem_zpowers_involution hx hx1 hb with h2 | h2 <;> rw [h1, h2] at hoC
+        rcases stepA_mem_zpowers_cases ht ht1 ha with h1 | h1 <;>
+          rcases stepA_mem_zpowers_cases hx hx1 hb with h2 | h2 <;> rw [h1, h2] at hoC
         · exact absurd (Subtype.ext (by show a * b = 1; rw [h1, h2]; simp)) hv
         · exact (commute_iff_eq o x).2 (by simpa using hoC)
         · exact (hCO o hoO (by simpa using hoC)).symm

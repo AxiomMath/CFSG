@@ -12,6 +12,9 @@ import Mathlib.Tactic.IntervalCases
 public import Mathlib.GroupTheory.Perm.Basic
 import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Certificates.Kernel.Spor.GaussInvSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -26,9 +29,6 @@ open CFSG.Sporadic.J2.Native CFSG.Perm.Native CFSG.Sporadic.Th.Native
 open CFSG.Sporadic.J1.Native (Orb orbBFS orbOK eqRel vecSep genTables colMat gaussInv wfM mulL idL
   primOK primData)
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 noncomputable abbrev OJ : Orb := vorbRec 14 315 PJ2 AL BE PA LA
 
 theorem pt_spec {i : Nat} (hi : i < 315) :
@@ -41,12 +41,6 @@ theorem orb_eq : orbitData () = OJ ∧ orbOK 5 14 eqRel (mA ()) (mB ()) (root ()
   have h := vorb_sound (cap := 400) orbHd_ok hp hs
   exact ⟨h.1, h.2 _ fun w _ => by simp [eqRel]⟩
 
-theorem ap_ofFn {N : Nat} {f : Nat → Nat} {x : Nat} (hx : x < N) (hf : f x < 2 ^ 32) :
-    ap (Array.ofFn (n := N) fun i => UInt32.ofNat (f i.val)) x = f x := by
-  unfold ap
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn, UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hf
-
 theorem inv_facts {x : Nat} (hx : x < 315) : r32 AL x < 315 ∧ r32 AI (r32 AL x) = x ∧
     r32 BE x < 315 ∧ r32 BI (r32 BE x) = x ∧ r32 AI x < 315 ∧ r32 BI x < 315 := by
   have h := allN_spec invAB_ok x hx
@@ -54,10 +48,10 @@ theorem inv_facts {x : Nat} (hx : x < 315) : r32 AL x < 315 ∧ r32 AI (r32 AL x
   exact h
 
 theorem al_get {x : Nat} (hx : x < 315) : ap OJ.alpha x = r32 AL x :=
-  ap_ofFn hx (by have := (inv_facts hx).1; omega)
+  J1K.ap_ofFn hx (by have := (inv_facts hx).1; omega)
 
 theorem be_get {x : Nat} (hx : x < 315) : ap OJ.beta x = r32 BE x :=
-  ap_ofFn hx (by have := (inv_facts hx).2.2.1; omega)
+  J1K.ap_ofFn hx (by have := (inv_facts hx).2.2.1; omega)
 
 theorem invA : invOK 315 OJ.alpha (invT 315 OJ.alpha) = true ∧
     ∀ y < 315, ap (invT 315 OJ.alpha) y = r32 AI y :=
@@ -99,7 +93,7 @@ theorem inv_spec {j x : Nat} (hj : j < 8) (hx : x < 315) : LJ (2 * j) x < 315 �
   unfold invK at h0
   have hj' : j < Nat.div 16 2 := by change j < 16 / 2; omega
   have h := allN_spec (allN_spec h0 j hj') x hx
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
@@ -141,9 +135,9 @@ theorem schSl_spec {i lo len : Nat}
       schK LJ PTSJ POSJ PARJ LABJ CNTJ QB QL 3 i (lvAt LJ BJ 16 i t) k = true := by
   intro k h1 h2 h3 t ht
   unfold schSlK at h
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have h' := allN_spec h (k - lo) (by omega)
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add lo (k - lo) = k := by
     change lo + (k - lo) = k
     omega
@@ -200,7 +194,7 @@ theorem lv1_eq : levelLetters (chainLetters OJ) chainBase 1 = (lvK LJ BJ 16 1).t
   intro l hl
   have hl' : l < 16 := List.mem_range.1 hl
   have e : chainBase[0]! = 0 := rfl
-  rw [e, (letters_get.2 l hl' 0 (by norm_num)).1, Bool.eq_iff_iff, CFSG.KLC.E8.allN_iff]
+  rw [e, (letters_get.2 l hl' 0 (by norm_num)).1, Bool.eq_iff_iff, Raw.Orb.allN_iff]
   simp [BJ]
 
 theorem der_spec {i : Nat} (hi : i < 6) (hne : i ≠ r32 LBL 0) :
@@ -271,7 +265,7 @@ theorem qMat_eq : qMat OJ = PM := by
   decide +kernel
 
 theorem gauss_eq : gaussInv 5 14 PM = YM :=
-  gaussInv_eq (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  GI.gaussInv_spec (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem moves : (ap OJ.alpha 0 != 0) = true ∧ (ap OJ.beta 0 != 0) = true ∧
     (ap OJ.alpha (ap OJ.beta 0) != 0) = true := by
@@ -291,7 +285,7 @@ theorem j2_cert : j2Certificate 3 = true := by
   exact vecSep_of_sort (fun i hi => by
       have h := pt_spec hi
       unfold vorbPtK at h
-      simp only [strictB_eq, bAnd_iff, Nat.blt_eq] at h
+      simp only [PackFld.strictB_eqP, bAnd_iff, Nat.blt_eq] at h
       have e : Nat.shiftLeft 1 (Nat.mul 4 14) = 2 ^ (4 * 14) := by norm_num
       rw [← e]
       exact h.1)

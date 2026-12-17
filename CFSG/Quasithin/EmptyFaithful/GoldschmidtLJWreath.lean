@@ -54,7 +54,7 @@ theorem thompsonJ_le_normalizer_of_offenders {X S L V : Subgroup G} (hV : IsElem
       (IntMod V hV))) : Set (MulAut (IntMod V hV))) := hJX (convI_mem_autI hV hJa (hXN haX))
   by_contra hnot
   have hL'c : L.map (MulAut.conj a).toMonoidHom ∈ cComp X := map_conj_mem_cComp hLc haX
-  have hne : L.map (MulAut.conj a).toMonoidHom ≠ L := fun h => hnot (A38.map_conj_eq_iff.mp h)
+  have hne : L.map (MulAut.conj a).toMonoidHom ≠ L := fun h => hnot (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   have hcm := hcomm _ hL'c hne
   set φ := convHom hV X hXN with hφ
   set ā := convI hV ⟨a, hXN haX⟩ with hā

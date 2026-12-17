@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtBasic
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBISp6ActionParameters
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -101,7 +102,7 @@ theorem lagBase_of_setting {G : Type} [Group G] [Finite G] (hG : CFSG.oddCore G 
     rw [show sp6C₂ φ he z = sp6D₂ φ e z ⊓ centralizer (sp6E₂ φ he z : Set G) from rfl, hE₂s]
     rfl
   have hε : ε = 1 := by
-    rcases zmod_two_eq_zero_or_eq_one ε with h0 | h1
+    rcases zmod2_cases ε with h0 | h1
     · exfalso
       obtain ⟨hsq0, -, -⟩ := hε0 h0
       have hdvd : Monoid.exponent (sp6C₂ φ he z) ∣ 2 :=
@@ -247,7 +248,7 @@ theorem ptBase_of_setting {G : Type} [Group G] [Finite G] (hG : CFSG.oddCore G =
     rw [show sp6C₂ φ he z = sp6D₂ φ e z ⊓ centralizer (sp6E₂ φ he z : Set G) from rfl, hE₂s]
     rfl
   have hε : ε = 1 := by
-    rcases zmod_two_eq_zero_or_eq_one ε with h0 | h1
+    rcases zmod2_cases ε with h0 | h1
     · exfalso
       obtain ⟨hsq0, -, -⟩ := hε0 h0
       have hdvd : Monoid.exponent (sp6C₂ φ he z) ∣ 2 :=

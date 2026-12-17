@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleSteps
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -109,7 +111,7 @@ theorem faithful_even_unitary_socle_small_source_involution_selector
           IsEmpty (L ⧸ center L ≃* alternatingGroup (Fin 7)) ∧
           ¬ StatedClassicalModel (L ⧸ center L) .PSL 3 2 2 := by
   classical
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have : IsSimpleGroup (unitaryPSU h n) := φ.symm.isSimpleGroup
   have hnabP : ∃ x y : unitaryPSU h n, x * y ≠ y * x := by
@@ -117,12 +119,12 @@ theorem faithful_even_unitary_socle_small_source_involution_selector
     refine ⟨φ x, φ y, fun hc => hxy (φ.injective ?_)⟩
     rw [map_mul, map_mul, hc]
   obtain ⟨ρ, hinj, hρW, huniq, -⟩ :=
-    socle_extension hCW φ (center_eq_bot_of_isSimpleGroup hnabP)
+    socle_extension hCW φ (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabP)
   have hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a}) :=
-    isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   obtain ⟨H₀, C, hC, hcase, hH₀', θ, hθmk, ρC, hρCapp, hρCinj, hρCW, σ, hσ, hρCa, hnotinner⟩ :=
     socle_descent h hn hq ha hLCW φ hinj hρW
-  have hLnab := nonabelian_of_isQuasisimple hL.2.2
+  have hLnab := exists_ne_commute_of_isQuasisimple hL.2.2
   have eLC : L ≃* L.map ρC := L.equivMapOfInjective ρC hρCinj
   have hk : Nat.card h.fixedField = 2 ^ e := h.card_fixedField
   rcases hcase with hC1 | ⟨r, hr, hCJ⟩

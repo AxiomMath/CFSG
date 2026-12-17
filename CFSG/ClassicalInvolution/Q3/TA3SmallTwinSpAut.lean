@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinSp4
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem blk_scalar (c : F) : blk (Matrix.scalar (Fin 2) c) (Matrix.scalar (Fin 2
 theorem sp4_aut_fix [Finite F] (hodd : Odd (Nat.card F)) (α : MulAut ↥(StatedSp 2 F))
     (hfix : ∀ g h : SL(2, F), (g = 1 ∨ h = 1) → α (blkSL F (g, h)) = blkSL F (g, h)) :
     α = 1 ∨ α = MulAut.conj (T1 F) := by
-  have h2 : (2 : F) ≠ 0 := GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨A, σ, rfl⟩ := GH74.Generic.aut_statedSp2 hodd α
   set B : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F :=
     ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) with hB
@@ -98,8 +99,8 @@ theorem sp4_aut_fix [Finite F] (hodd : Odd (Nat.card F)) (α : MulAut ↥(Stated
   obtain ⟨d, rfl⟩ : ∃ d, Q = Matrix.scalar (Fin 2) d :=
     ⟨_, eq_scalar_of_comm_transvections (hQ u) (hQ l)⟩
   obtain ⟨ν, hν⟩ := mem_gsp.mp A.2
-  rw [← hB, hPQ, formJ_eq_blk, blk_transpose, blk_mul, blk_mul, J₁, transpose_mul_J₁_mul,
-    transpose_mul_J₁_mul] at hν
+  rw [← hB, hPQ, formJ_eq_blk, blk_transpose, blk_mul, blk_mul, J₁, transpose_mul_gram_two_mul,
+    transpose_mul_gram_two_mul] at hν
   have e1 := congrFun (congrFun hν (Sum.inl 0)) (Sum.inr 0)
   have e2 := congrFun (congrFun hν (Sum.inl 1)) (Sum.inr 1)
   simp [blk, diag2] at e1 e2

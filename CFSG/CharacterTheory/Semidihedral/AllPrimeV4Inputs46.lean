@@ -3,6 +3,10 @@ module
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Inputs
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,35 +20,6 @@ open CFSG.ABGTheoremB CFSG.Semidihedral.MatrixTorus CFSG.Semidihedral.AllPrime.Q
 open CFSG.Wreathed.OriginalAllPrime.TIFacts CFSG.QuasiDihedralFusion
 open Matrix CFSG.Semidihedral.MatrixCoverData
 open scoped Pointwise commutatorElement
-
-private theorem qd46_le_normalizer_commutator {G₀ : Type*} [Group G₀] [Finite G₀]
-    (H₁ H₂ : Subgroup G₀) : H₂ ≤ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G₀) : Set G₀) := by
-  intro t ht
-  apply Subgroup.mem_normalizer_fintype
-  intro x hx
-  have key : ⁅H₁, H₂⁆ ≤ (⁅H₁, H₂⁆ : Subgroup G₀).comap (MulAut.conj t).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro h hh k hk
-    change t * ⁅h, k⁆ * t⁻¹ ∈ ⁅H₁, H₂⁆
-    have e : t * ⁅h, k⁆ * t⁻¹ = ⁅h, t⁆⁻¹ * ⁅h, t * k⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hh ht))
-      (Subgroup.commutator_mem_commutator hh (H₂.mul_mem ht hk))
-  exact key hx
-
-private theorem qd46_commutator_subgroupOf {G₀ : Type*} [Group G₀] {H₁ H₂ K : Subgroup G₀}
-    (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K) :
-    ⁅H₁.subgroupOf K, H₂.subgroupOf K⁆ = (⁅H₁, H₂⁆ : Subgroup G₀).subgroupOf K := by
-  have hc : ⁅H₁, H₂⁆ ≤ K := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem (h₁ hx) (h₂ hy)) (K.inv_mem (h₁ hx))) (K.inv_mem (h₂ hy))
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left h₁, inf_of_le_left h₂, inf_of_le_left hc]
 
 section Matrix
 
@@ -156,7 +131,7 @@ private theorem qd46_odd_subgroup_decomp [Finite F] (hodd : Odd (Nat.card F)) (a
     intro l hKl x hx
     obtain ⟨k, hk, w, hw, rfl⟩ := hdec x hx
     exact ⟨k, hKl hk, w, hw.2, rfl⟩
-  rcases le_or_le_of_forall_mem_or_mem hor with hKb | hKb
+  rcases le_or_le_of_forall_mem_or hor with hKb | hKb
   · exact ⟨b, hb, hfin b hKb⟩
   · exact ⟨-b, by rw [neg_sq]; exact hb, hfin (-b) hKb⟩
 
@@ -232,7 +207,7 @@ private theorem qd46_lemmaII46Input_of_modelMap {σ : Setting G} (hσv : σ.IsVa
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
-  have : CharP F σ.p := qdti_charP hp hcard
+  have : CharP F σ.p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
   have : Fact r.Prime := ⟨hr⟩
   have hJN : J ≤ σ.N := hJ.le.trans hφ.L₀_le
   have hpON : pCoreIn σ.p σ.N ≤ σ.ON := hJ.inf_eq ▸ inf_le_right

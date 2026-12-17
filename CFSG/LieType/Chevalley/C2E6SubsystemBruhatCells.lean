@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public noncomputable section
 
@@ -27,16 +28,11 @@ theorem exists_mul_canonicalRep_eq_subsystem
     (Subgroup.mem_iSup_of_mem hmem hb)), ?_⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_mul_cancel_right]
 
-theorem single_mem_parabolicPosRoots
-    {i : Fin τ.rank} (hi : i ∈ A) :
-    (Pi.single i 1 : Fin τ.rank → ℤ) ∈ parabolicPosRoots τ A :=
-  mem_parabolicPosRoots_of (single_mem_parabolicRoots hi) (by rw [height_single]; exact one_pos)
-
 theorem xUnit_mem_subsystemBorel
     {i : Fin τ.rank} (hi : i ∈ A) (c : K) :
     xUnit τ K i c ∈ subsystemBorel τ K A := by
   rw [← pinnedX_single]
-  exact Subgroup.mem_sup_right (pinnedX_mem_rootSpan (single_mem_parabolicPosRoots hi) c)
+  exact Subgroup.mem_sup_right (pinnedX_mem_rootSpan (SeitzReduction.f4Desc_single_mem_parabolicPosRoots hi) c)
 
 theorem torusElt_mem_subsystemBorel
     {i : Fin τ.rank} (hi : i ∈ A) (t : Kˣ) :
@@ -68,7 +64,7 @@ theorem weylElt_mul_eq_of_mem_subsystemBorel
   set S₁ := parabolicPosRoots τ A \ {Pi.single i 1}
   have hsplit : parabolicPosRoots τ A = S₁ ∪ {Pi.single i 1} := by
     rw [Set.sdiff_union_self, Set.union_eq_left.2
-      (Set.singleton_subset_iff.2 (single_mem_parabolicPosRoots hi))]
+      (Set.singleton_subset_iff.2 (SeitzReduction.f4Desc_single_mem_parabolicPosRoots hi))]
   have hv' : v ∈ rootSpan τ K (S₁ ∪ {Pi.single i 1}) := by
     rw [← hsplit]
     exact hv

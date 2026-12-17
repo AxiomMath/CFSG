@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aJ4F
 public import CFSG.Quasithin.Vol2.Ch11SecO11H
 public import CFSG.Quasithin.H13.J4TypeDefs
 public import CFSG.Quasithin.Vol2.Ch11SecOE5F
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,10 +44,6 @@ theorem isHat_of {D : Type} [Group D] (hperf : Group.IsPerfect D)
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_subgroupOf {p : ℕ} {H K : Subgroup G} (hH : IsPGroup p H) :
-    IsPGroup p ↥(H.subgroupOf K) :=
-  hH.comap_of_injective K.subtype K.subtype_injective
-
 variable [Finite G]
 
 theorem card_map_mk {C : Type} [Group C] [Finite C] {N Y : Subgroup C} [N.Normal] (hNY : N ≤ Y)
@@ -81,7 +78,7 @@ theorem eq_of_le_centralizer
   set S' := S.subgroupOf C with hS'
   have hQ₀c : Nat.card Q₀ = 2 ^ 13 := hcore.2.2.1
   have hQ₀2 : IsPGroup 2 Q₀ := CFSG.pCore_isPGroup
-  have hS'2 : IsPGroup 2 S' := isPGroup_subgroupOf hS.2.1
+  have hS'2 : IsPGroup 2 S' := stepC_isPGroup_subgroupOf hS.2.1
   have hS'syl : IsSylowTwoOf S' ⊤ := by
     refine K1.isSylowTwoOf_top_iff.mpr ⟨hS'2, fun h => ?_⟩
     apply hS.2.2
@@ -105,7 +102,7 @@ theorem eq_of_le_centralizer
     rw [hk, h4]
   have hk : ∀ {B : Subgroup G}, IsPGroup 2 ↥(π.ker.subgroupOf (B.subgroupOf C)) := fun {B} => by
     rw [hπ, QuotientGroup.ker_mk']
-    exact isPGroup_subgroupOf hQ₀2
+    exact stepC_isPGroup_subgroupOf hQ₀2
   have e₁ := isL24Sub_map_of_isPGroup (isL24Sub_subgroupOf h₁ hB₁) π hk
   have e₂ := isL24Sub_map_of_isPGroup (isL24Sub_subgroupOf h₂ hB₂) π hk
   set X := ↥C ⧸ Q₀ with hX
@@ -155,7 +152,7 @@ theorem eq_of_le_centralizer
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Sb ⊓ D ≤ D)).toEquiv, inf_comm,
       hSD]
   have hSyl : IsSylowTwoOf (Sb.subgroupOf D) ⊤ := by
-    refine K1.isSylowTwoOf_top_iff.mpr ⟨isPGroup_subgroupOf (hS'2.map π), fun h => ?_⟩
+    refine K1.isSylowTwoOf_top_iff.mpr ⟨stepC_isPGroup_subgroupOf (hS'2.map π), fun h => ?_⟩
     have h1 := Subgroup.card_mul_index (Sb.subgroupOf D)
     rw [hSD', hDc] at h1
     norm_num at h1

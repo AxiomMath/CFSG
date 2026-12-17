@@ -70,7 +70,7 @@ variable {n : ℕ}
 theorem eq_of_central_ratio_longRootSp (hn : 2 ≤ n) (hn2 : n ≠ 2) {L₁ L₂ : Subgroup (StatedSp n 𝔽₃)}
     {i₁ i₂ : StatedSp n 𝔽₃} (h₁ : IsLongRootSp2 L₁ i₁) (h₂ : IsLongRootSp2 L₂ i₂)
     (hc : i₂ * i₁⁻¹ ∈ Subgroup.center (StatedSp n 𝔽₃)) : L₁ = L₂ := by
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hi₁ : i₁ * i₁ = 1 := by
     have := (h₁.isClassicalSL2 h2).orderOf_eq_two
     rw [← pow_two, ← this]
@@ -108,8 +108,8 @@ theorem compGen3Twin_psp {n : ℕ} (hadm : StatedLieAdmissible .PSp n 3 1) (hn2 
     CompGen3Twin (compModel 3 1 .PSp n) := by
   have hn : 2 ≤ n := hadm.2.2.1
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hfin : Finite (compModel 3 1 .PSp n).G :=
     finite_modelUniv (t := .PSp) hp2 Nat.prime_three trivial hadm
   intro X _ _ ψ hker R₁ hR₁ R₂ hR₂ h24₁ h24₂ hne hcomm z hz₁ hz₂ A hA hAle hzA

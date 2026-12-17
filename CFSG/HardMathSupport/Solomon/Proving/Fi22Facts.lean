@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma43One
 public import CFSG.RankThree.Native.Fi22FiveCentralizers
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFi22GuestThree
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -75,7 +76,7 @@ theorem fi22_card_outer {K : Type} [Group K]
         CFSG.Blueprint.NativeSporadic.Fi22) :=
     CFSG.RankThree.PartOne.card_outer_eq_of_mulEquiv θ
   rw [h1]
-  exact CFSG.RankThree.PartOne.card_outer_fi22_carrier
+  exact ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22
 
 theorem fi22_inner_of_isPGroup {K : Type} [Group K]
     (θ : K ≃* CFSG.Blueprint.NativeSporadic.Fi22) (φ : MulAut K)

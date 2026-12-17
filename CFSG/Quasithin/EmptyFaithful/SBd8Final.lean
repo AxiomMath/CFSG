@@ -34,7 +34,6 @@ public import CFSG.Quasithin.Background.InternalSecReal
 public import CFSG.Quasithin.EmptyFaithful.R3cBlocks
 public import CFSG.Quasithin.EmptyFaithful.S151cA2
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
-public import CFSG.Quasithin.EmptyFaithful.SBd8Small
 public import CFSG.Quasithin.EmptyFaithful.T1515Top9
 public import CFSG.Quasithin.EmptyFaithful.T1515cE
 public import CFSG.Quasithin.EmptyFaithful.T1531Cat

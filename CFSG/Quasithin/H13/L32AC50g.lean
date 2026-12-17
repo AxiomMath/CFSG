@@ -60,7 +60,7 @@ theorem false_of_six (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt1
     {β : ↥(conjClosure V H) →* ↥(G6.coreMod 7)} (hβker : β.ker = I.subgroupOf (conjClosure V H))
     (hβ : ∀ (h : ↥H) (x x' : ↥(conjClosure V H)), (x' : G) = h * x * (h : G)⁻¹ →
       β x' = G6.coreAct 7 (π h) (β x)) : False := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp h13322 hMod h1222
   have hV1c : Nat.card (fsuV1 T V) = 2 := (hMod G T L V S.hyp.hyp S.hyp.fsu).2.2.2.1

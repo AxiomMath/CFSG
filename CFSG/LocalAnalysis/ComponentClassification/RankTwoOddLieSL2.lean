@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieGamma
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieSL2Facts
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,28 +16,12 @@ variable {H : Type*} [Group H] {F : Type*} [Field F]
 
 variable {B T X : Subgroup H}
 
-theorem le_normalizer_inf {J X : Subgroup H} (hJX : J ≤ normalizer (X : Set H)) :
-    J ≤ normalizer ((J ⊓ X : Subgroup H) : Set H) := by
-  intro j hj
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨hyJ, hyX⟩ := Subgroup.mem_inf.mp hy
-    exact Subgroup.mem_inf.mpr ⟨J.mul_mem (J.mul_mem hj hyJ) (J.inv_mem hj),
-      (mem_normalizer_iff.mp (hJX hj) y).mp hyX⟩
-  · intro hy
-    obtain ⟨hyJ, hyX⟩ := Subgroup.mem_inf.mp hy
-    refine Subgroup.mem_inf.mpr ⟨?_, (mem_normalizer_iff.mp (hJX hj) y).mpr hyX⟩
-    have := J.mul_mem (J.mul_mem (J.inv_mem hj) hyJ) hj
-    simpa [mul_assoc] using this
-
 theorem Hyp46.le_centralizer_of_le_normalizer [Finite H] [Finite F] (h : Hyp46 B T X)
     {J : Subgroup H}
     (e : J ≃* SL(2, F)) (hF : Odd (Nat.card F)) (hTJ : T ≤ normalizer (J : Set H))
     (hJX : J ≤ normalizer (X : Set H)) : T ≤ centralizer (J : Set H) := by
   have hN : J ⊓ X ≤ centralizer (J : Set H) :=
-    le_centralizer_of_isTwoNilpotent e hF inf_le_left (le_normalizer_inf hJX)
+    le_centralizer_of_isTwoNilpotent e hF inf_le_left (le_normalizer_inf_self hJX)
       (h.twoNilpotent.mono inf_le_right) fun x hx k hxk =>
         h.sq_eq_one (Subgroup.mem_inf.mp hx).2 k hxk
   intro τ hτ
@@ -54,7 +39,7 @@ theorem Hyp46.le_centralizer_of_inf_ne_bot [Finite H] [Finite F] (h : Hyp46 B T 
   have ht1' : t ≠ 1 := fun h1 => ht1 (Subtype.ext h1)
   obtain ⟨htT, htC⟩ := Subgroup.mem_inf.mp ht
   refine h.le_centralizer_of_le_normalizer e hF hTJ fun j hj =>
-    h.inf_centralizer_le_of_mem htT ht1' (Subgroup.mem_inf.mpr ⟨mem_sup_right (hJB hj), ?_⟩)
+    h.inf_centralizer_le_of_mem htT ht1' (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right (hJB hj), ?_⟩)
   rw [mem_centralizer_singleton_iff]
   exact (mem_centralizer_iff.mp htC) j hj
 
@@ -68,10 +53,6 @@ theorem mem_centralizer_singleton_of_conj {t y : H} (h : MulAut.conj t y = y) :
   rw [MulAut.conj_apply] at h
   calc y * t = t * y * t⁻¹ * t := by rw [h]
     _ = t * y := by group
-
-theorem conj_conj_of_sq {t : H} (ht : t ^ 2 = 1) (x : H) :
-    MulAut.conj t (MulAut.conj t x) = x := by
-  rw [← MulAut.mul_apply, ← map_mul, ← sq, ht, map_one, MulAut.one_apply]
 
 theorem conj_mem_of_mem_normalizer {t x : H} {B : Subgroup H} (ht : t ∈ normalizer (B : Set H))
     (hx : x ∈ B) : MulAut.conj t x ∈ B := (mem_normalizer_iff.mp ht x).mp hx
@@ -89,16 +70,16 @@ theorem Hyp46.le_normalizer_of_free [Finite H] [Finite F] (h : Hyp46 B T X) {J :
     congrArg Subtype.val (h.elem.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have huvT : u * v ∈ T := T.mul_mem hu hv
   have hB : ∀ t ∈ T, ∀ x ∈ J, MulAut.conj t x ∈ T ⊔ B := fun t ht x hx =>
-    mem_sup_right (conj_mem_of_mem_normalizer (h.le_normalizer ht) (hJB hx))
+    Subgroup.mem_sup_right (conj_mem_of_mem_normalizer (h.le_normalizer ht) (hJB hx))
   have hsq : ∀ x ∈ J, x ^ 2 ∈ normalizer (X : Set H) := by
     intro x hx
     set xu := MulAut.conj u x
     set xuv := MulAut.conj (u * v) x
     have ha1 : x * xu ∈ normalizer (X : Set H) := by
       refine h.inf_centralizer_le_of_mem hu hu1 (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
-      · exact mul_mem (mem_sup_right (hJB hx)) (hB u hu x hx)
+      · exact mul_mem (Subgroup.mem_sup_right (hJB hx)) (hB u hu x hx)
       · refine mem_centralizer_singleton_of_conj ?_
-        rw [map_mul, conj_conj_of_sq (hT2 u hu)]
+        rw [map_mul, conj_conj_of_sq_eq_one (hT2 u hu)]
         exact (c1 x hx x hx).symm
     have ha2 : xu⁻¹ * xuv⁻¹ ∈ normalizer (X : Set H) := by
       refine h.inf_centralizer_le_of_mem hv hv1 (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
@@ -112,9 +93,9 @@ theorem Hyp46.le_normalizer_of_free [Finite H] [Finite F] (h : Hyp46 B T X) {J :
         rw [map_mul, map_inv, map_inv, e1, e2, ← mul_inv_rev, ← mul_inv_rev, c3 x hx x hx]
     have ha3 : xuv * x ∈ normalizer (X : Set H) := by
       refine h.inf_centralizer_le_of_mem huvT huv1 (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
-      · exact mul_mem (hB _ huvT x hx) (mem_sup_right (hJB hx))
+      · exact mul_mem (hB _ huvT x hx) (Subgroup.mem_sup_right (hJB hx))
       · refine mem_centralizer_singleton_of_conj ?_
-        rw [map_mul, conj_conj_of_sq (hT2 _ huvT)]
+        rw [map_mul, conj_conj_of_sq_eq_one (hT2 _ huvT)]
         exact (c2 x hx x hx)
     have hprod : x ^ 2 = (x * xu) * (xu⁻¹ * xuv⁻¹) * (xuv * x) := by rw [sq]; group
     rw [hprod]
@@ -176,7 +157,7 @@ theorem Hyp46.false_of_le_normalizer_of_commute [Finite H] [Finite F] (h : Hyp46
     (c1 : ∀ a ∈ J, ∀ b ∈ J, a * MulAut.conj u b = MulAut.conj u b * a)
     (hJX : J ≤ normalizer (X : Set H)) : False := by
   have hN : J ⊓ X ≤ centralizer (J : Set H) :=
-    le_centralizer_of_isTwoNilpotent e hF inf_le_left (le_normalizer_inf hJX)
+    le_centralizer_of_isTwoNilpotent e hF inf_le_left (le_normalizer_inf_self hJX)
       (h.twoNilpotent.mono inf_le_right) fun x hx k hxk =>
         h.sq_eq_one (Subgroup.mem_inf.mp hx).2 k hxk
   obtain ⟨a, ha, b, hb, hab⟩ := exists_commutator_not_mem_centralizer e
@@ -194,7 +175,7 @@ theorem Hyp46.le_normalizer_of_fixed [Finite H] [Finite F] (h : Hyp46 B T X) {J 
   have hT2 : ∀ t ∈ T, t ^ 2 = 1 := fun t ht => h.elem.2 t ht
   have huwT : u * w ∈ T := T.mul_mem hu hw
   have hB : ∀ t ∈ T, ∀ x ∈ J, MulAut.conj t x ∈ T ⊔ B := fun t ht x hx =>
-    mem_sup_right (conj_mem_of_mem_normalizer (h.le_normalizer ht) (hJB hx))
+    Subgroup.mem_sup_right (conj_mem_of_mem_normalizer (h.le_normalizer ht) (hJB hx))
   have hwx : ∀ x ∈ J, MulAut.conj w x ∈ J := fun x hx => hwJ ▸ conj_mem_conjSubgroup hx
   have hwN : w ∈ normalizer (J : Set H) := by
     rw [mem_normalizer_iff]
@@ -214,17 +195,17 @@ theorem Hyp46.le_normalizer_of_fixed [Finite H] [Finite F] (h : Hyp46 B T X) {J 
     have hy : y ∈ J := hwx x hx
     have hb1 : y * MulAut.conj u y ∈ normalizer (X : Set H) := by
       refine h.inf_centralizer_le_of_mem hu hu1 (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
-      · exact mul_mem (mem_sup_right (hJB hy)) (hB u hu y hy)
+      · exact mul_mem (Subgroup.mem_sup_right (hJB hy)) (hB u hu y hy)
       · refine mem_centralizer_singleton_of_conj ?_
-        rw [map_mul, conj_conj_of_sq (hT2 u hu)]
+        rw [map_mul, conj_conj_of_sq_eq_one (hT2 u hu)]
         exact (c1 y hy y hy).symm
     have hσ : MulAut.conj (u * w) x = MulAut.conj u y := by
       rw [hydef, ← MulAut.mul_apply, ← map_mul]
     have hb2 : x * MulAut.conj (u * w) x ∈ normalizer (X : Set H) := by
       refine h.inf_centralizer_le_of_mem huwT huw1 (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
-      · exact mul_mem (mem_sup_right (hJB hx)) (hB _ huwT x hx)
+      · exact mul_mem (Subgroup.mem_sup_right (hJB hx)) (hB _ huwT x hx)
       · refine mem_centralizer_singleton_of_conj ?_
-        rw [map_mul, conj_conj_of_sq (hT2 _ huwT), hσ]
+        rw [map_mul, conj_conj_of_sq_eq_one (hT2 _ huwT), hσ]
         exact (c1 x hx y hy).symm
     have e1 : y * x⁻¹ = (y * MulAut.conj u y) * (x * MulAut.conj (u * w) x)⁻¹ := by
       rw [hσ]; group
@@ -234,7 +215,7 @@ theorem Hyp46.le_normalizer_of_fixed [Finite H] [Finite F] (h : Hyp46 B T X) {J 
   · have hwC := mem_centralizer_of_commutator_mem e hF hwN hcen
     intro x hx
     refine h.inf_centralizer_le_of_mem hw hw1 (Subgroup.mem_inf.mpr
-      ⟨mem_sup_right (hJB hx), ?_⟩)
+      ⟨Subgroup.mem_sup_right (hJB hx), ?_⟩)
     rw [mem_centralizer_singleton_iff]
     exact (mem_centralizer_iff.mp hwC) x hx
   · push Not at hcen
@@ -285,7 +266,7 @@ theorem Hyp46.le_normalizer_of_fixed [Finite H] [Finite F] (h : Hyp46 B T X) {J 
       · have hzX : centralInv e ∈ X := hz ▸ hK₀X hk
         intro x hx
         refine h.inf_centralizer_le hzX (centralInv_ne_one e hF) 1 (by simpa using centralInv_sq e)
-          (Subgroup.mem_inf.mpr ⟨mem_sup_right (hJB hx), ?_⟩)
+          (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right (hJB hx), ?_⟩)
         rw [mem_centralizer_singleton_iff]
         exact (mem_centralizer_iff.mp (centralInv_mem_centralizer e)) x hx
 

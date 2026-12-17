@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.ShortRoot
 import CFSG.Timmesfeld.Transvection.ShortRootReg
 import CFSG.Timmesfeld.Transvection.ShortRootPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +26,7 @@ theorem PairFrame.exists_eq_mul_mul_of_mem_sup [Finite G] {A E D E' : Subgroup G
   have hN : shortRootGroup Δ E A D E' ≤
       Subgroup.normalizer ((shortRootGroup Δ A E D E' ⊔ D : Subgroup G) : Set G) := by
     refine le_normalizer_of_conjSub_le fun x hx => ?_
-    rw [conjSub_sup_eq_sup]
+    rw [RankThree.PartOne.D4RC.rcc_conjSub_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨u, hu, rfl⟩
       have hxu : ⁅x, u⁆ ∈ D := P.commutator_mem_of_mem_shortRootGroup hΔ hpts hq hx hu

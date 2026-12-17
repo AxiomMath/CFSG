@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_g2_twisted_data (hK : Odd (Nat.card K)) (hdeg : Module.finrank K 
   have hodd₂ : Odd (Nat.card K₂) := by
     rw [hq2]
     exact hK.pow
-  have h2 : (2 : K₂) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_natCard hodd₂)
+  have h2 : (2 : K₂) ≠ 0 := Ring.two_ne_zero (char_ne_two_of_odd_card hodd₂)
   obtain ⟨hinv, ω, hω, hσω⟩ := exists_frobenius_eq_neg hdeg σ hσ
   have hPn := quadraticTorusP_mul_nSL σ hω h2 hσω
   have hρC : ∀ (β : Fin Tag.G2.rank → ℤ) (A : SL2 K₂),

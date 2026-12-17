@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnStruct
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BTwE6U6Lin
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1UnAut
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -37,7 +38,7 @@ private theorem exists_lift_sq {t : xunM 6} (ht2 : t ^ 2 = 1) :
   obtain ⟨c, hc⟩ := MonoidHom.mem_range.1 (Subgroup.mem_subgroupOf.1 h1)
   refine ⟨r ^ 3, Subtype.ext ?_, ?_⟩
   · rw [← pow_mul, show 3 * 2 = 2 * 3 from rfl, pow_mul, Subgroup.coe_pow, ← hc, ← map_pow,
-      Struct.units_pow_three xunK_card_four c, map_one]
+      Quasithin.H13.Ch4.L4316.units_pow_three xunK_card_four c, map_one]
     rfl
   · calc projH _ (r ^ 3) = projH _ r ^ 2 * projH _ r := by rw [map_pow]; exact pow_succ _ 2
       _ = projH _ r := by rw [ht2, one_mul (projH _ r)]
@@ -57,7 +58,7 @@ private theorem commute_of_fix (g : uU xunH 6) {s : StatedSU 6 (2 ^ 1) xunK} (hs
   have hz3 : z ^ 3 = 1 := by
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hz
     obtain ⟨c, rfl⟩ := hz
-    rw [← map_pow, Struct.units_pow_three xunK_card_four c, map_one]
+    rw [← map_pow, Quasithin.H13.Ch4.L4316.units_pow_three xunK_card_four c, map_one]
   have hz1 : z = 1 := by
     calc z = z ^ 3 * (z ^ 2)⁻¹ := by group
       _ = 1 := by rw [hz3, hz2]; group
@@ -122,7 +123,7 @@ theorem exists_diag_conj_of_fix_involution (A : Subgroup (MulAut (xunM 6)))
     have := Nat.card_le_card_of_injective ι hinj
     rwa [Struct.card_units_eq_three xunK_card_four] at this
   have hcardP : 3 ^ 4 ≤ Nat.card P := by
-    have h := Good.card_eq_card_range_mul_card_ker s
+    have h := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_range_mul_ker s
     rw [hrange] at h
     rw [h]
     calc 3 ^ 4 = 3 ^ 3 * 3 := by norm_num

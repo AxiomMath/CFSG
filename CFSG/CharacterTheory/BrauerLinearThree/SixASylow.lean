@@ -2,35 +2,13 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.SixATorus
 public import CFSG.CharacterTheory.BrauerLinearThree.LayerOrder
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.BrauerLinearThree
 
 open Matrix CFSG.DesarguesianPlanes CFSG.Open
-
-open Finset in
-theorem mem_zpowers_of_pow_orderOf_eq_one {α : Type*} [Group α] [Finite α] [IsCyclic α]
-    {g x : α} (hx : x ^ orderOf g = 1) : x ∈ Subgroup.zpowers g := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  set n := orderOf g with hn
-  have hle := IsCyclic.card_pow_eq_one_le (α := α) (orderOf_pos g)
-  have hsub : (Subgroup.zpowers g : Set α).toFinset ⊆ ({a : α | a ^ n = 1} : Finset α) := by
-    intro a ha
-    rw [Set.mem_toFinset, SetLike.mem_coe, Subgroup.mem_zpowers_iff] at ha
-    obtain ⟨k, rfl⟩ := ha
-    rw [mem_filter]
-    refine ⟨mem_univ _, ?_⟩
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hn,
-      pow_orderOf_eq_one, _root_.one_zpow]
-  have hcard : (Subgroup.zpowers g : Set α).toFinset.card = n := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card]
-    exact Nat.card_zpowers g
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard]; exact hle)
-  have hxS : x ∈ ({a : α | a ^ n = 1} : Finset α) := by simp [hx]
-  rw [← heq, Set.mem_toFinset] at hxS
-  exact hxS
 
 theorem conj_eq_of_conj_mem_zpowers {G : Type*} [Group G] {h n J : G} {k : ℕ} (hJ : h ^ k = J)
     (hJ2 : J * J = 1) (hJ1 : J ≠ 1) (hn : n * h * n⁻¹ ∈ Subgroup.zpowers h) :
@@ -144,13 +122,13 @@ theorem factorization_eq_of_dvd_add_one {g l q r : ℕ} (hr : r.Prime) (hr2 : r 
   have hq10 : q - 1 ≠ 0 := by omega
   have hq3 : q ^ 2 + q + 1 ≠ 0 := by positivity
   have h1 : (g * l).factorization r = g.factorization r := by
-    rw [Nat.factorization_mul hg hl, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hrl,
+    rw [Nat.factorization_mul hg hl, add_apply, Nat.factorization_eq_zero_of_not_dvd hrl,
       add_zero]
   rw [← h1, hcard, e3, e2, Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+  simp only [add_apply, Nat.factorization_pow, smul_apply, smul_eq_mul,
     Nat.factorization_eq_zero_of_not_dvd hrq', Nat.factorization_eq_zero_of_not_dvd hrq1,
     Nat.factorization_eq_zero_of_not_dvd hrq2, mul_zero, zero_add]
 
@@ -222,7 +200,7 @@ theorem exists_two_part (hq : Nat.card F % 4 = 3) :
       ¬ 2 ^ ((Nat.card F + 1).factorization 2 + 2) ∣ Nat.card F ^ 2 - 1 := by
   obtain ⟨-, -, hdvd, -, -, -⟩ := semidihedral_arith hq
   set m := (Nat.card F + 1).factorization 2 with hm
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd_natCard (α := Kˣ) (d := 2 ^ (m + 1))
+  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd_natCard (H := Kˣ) (N := 2 ^ (m + 1))
     (by rw [hμ.card]; exact hdvd)
   have hζ2 : ζ ^ 2 ^ m = -1 := by
     apply units_eq_neg_one_of_orderOf_eq_two
@@ -334,7 +312,7 @@ theorem map_sylow_eq_zpowers [Finite G] {ζ : Kˣ} {m : ℕ} (hζ : orderOf ζ =
     have : (⟨z, hz⟩ : X) ∈ U.subgroupOf X := by rw [htop]; exact Subgroup.mem_top _
     exact this
   have hN := Group.normalizerCondition_of_isNilpotent (G := X) (U.subgroupOf X) hK
-  obtain ⟨y, hyN, hyK⟩ := IsConcreteLE.exists_of_lt hN
+  obtain ⟨y, hyN, hyK⟩ := exists_mem_notMem_of_lt hN
   have hyU : (y : G) * linearCentralizerHom φ (μ ζ) * (y : G)⁻¹ ∈ U := by
     have hmem : (⟨linearCentralizerHom φ (μ ζ), hle (Subgroup.mem_zpowers _)⟩ : X) ∈
         U.subgroupOf X := Subgroup.mem_zpowers _
@@ -343,7 +321,7 @@ theorem map_sylow_eq_zpowers [Finite G] {ζ : Kˣ} {m : ℕ} (hζ : orderOf ζ =
     rw [h1, orderOf_one] at hJ
     exact absurd hJ (by norm_num)
   have hyJ : (y : G) * J * (y : G)⁻¹ = J :=
-    conj_eq_of_conj_mem_zpowers hζJ (J_mul_self hJ) hJ1 hyU
+    conj_eq_of_conj_mem_zpowers hζJ (mul_self_of_orderOf_eq_two hJ) hJ1 hyU
   have hyJ' : J * (y : G) = (y : G) * J := by
     calc J * (y : G) = (y : G) * J * (y : G)⁻¹ * (y : G) := by rw [hyJ]
       _ = (y : G) * J := by group
@@ -407,7 +385,7 @@ theorem conj_eq_or_eq_pow_of_mem_normalizer [Finite G] {ζ : Kˣ} {m : ℕ}
   have hhord : orderOf h = 2 ^ (m + 1) := by
     apply orderOf_eq_prime_pow
     · rw [hζJ]; exact hJ1
-    · rw [pow_succ, pow_mul, hζJ, sq, J_mul_self hJ]
+    · rw [pow_succ, pow_mul, hζJ, sq, mul_self_of_orderOf_eq_two hJ]
   have hUp : IsPGroup 2 (U.subgroupOf H) := by
     apply IsPGroup.of_card (n := m + 1)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUH).toEquiv, Nat.card_zpowers, hhord]
@@ -443,7 +421,7 @@ theorem conj_eq_or_eq_pow_of_mem_normalizer [Finite G] {ζ : Kˣ} {m : ℕ}
       group
     rw [this]
     exact h3
-  have hnJ : n * J * n⁻¹ = J := conj_eq_of_conj_mem_zpowers hζJ (J_mul_self hJ) hJ1 hnh
+  have hnJ : n * J * n⁻¹ = J := conj_eq_of_conj_mem_zpowers hζJ (mul_self_of_orderOf_eq_two hJ) hJ1 hnh
   have hnJ' : J * n = n * J := by
     calc J * n = n * J * n⁻¹ * n := by rw [hnJ]
       _ = n * J := by group

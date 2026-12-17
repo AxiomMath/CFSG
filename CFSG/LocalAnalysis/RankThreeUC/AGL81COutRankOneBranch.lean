@@ -44,7 +44,7 @@ theorem isPClosedMod_component_of_pRank3_le_one_of_simple
   have heq : (L ⊔ Subgroup.centralizer (L : Set ↥N)) =
       (C ⊔ Subgroup.centralizer (C : Set X)).subgroupOf N := by
     dsimp only [L]
-    rw [CFSG.centralizer_subgroupOf_eq C N hCN]
+    rw [l937z_df_centralizer_subgroupOf C N hCN]
     rw [Subgroup.subgroupOf_sup hCN (Subgroup.centralizer_le_normalizer (C : Set X))]
   rwa [heq] at hres
 

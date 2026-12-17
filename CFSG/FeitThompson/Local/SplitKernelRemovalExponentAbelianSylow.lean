@@ -5,6 +5,9 @@ public import Mathlib.GroupTheory.Complement
 import CFSG.FeitThompson.Foundations.SylowExponentPrimePart
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -17,23 +20,9 @@ open Pointwise
 
 variable {U : Type*} [Group U] {p q : ℕ}
 
-theorem natCard_sup_eq_mul_of_normal_of_inf_eq_bot {A T : Subgroup U} [A.Normal]
-    (h : A ⊓ T = ⊥) : Nat.card (A ⊔ T : Subgroup U) = Nat.card A * Nat.card T := by
-  have h2 := natCard_mul_mul_natCard_inf A T
-  rw [← Subgroup.normal_mul A T, h] at h2
-  simpa using h2
-
 theorem exponent_dvd_exponent_of_le {H K : Subgroup U} (h : H ≤ K) :
     Monoid.exponent H ∣ Monoid.exponent K :=
   Monoid.exponent_dvd_of_monoidHom (Subgroup.inclusion h) (Subgroup.inclusion_injective h)
-
-theorem exists_subgroup_le_natCard_eq_pow_factorization [Finite U] (hq : q.Prime)
-    (V : Subgroup U) :
-    ∃ T : Subgroup U, T ≤ V ∧ Nat.card T = q ^ (Nat.card V).factorization q := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow q V))
-  refine ⟨(P : Subgroup V).map V.subtype, Subgroup.map_subtype_le _, ?_⟩
-  rw [Subgroup.card_map_of_injective V.subtype_injective, P.card_eq_multiplicity]
 
 theorem isMulCommutative_conj_smul (g : U) (P : Subgroup U) [IsMulCommutative P] :
     IsMulCommutative ((MulAut.conj g • P : Subgroup U)) := by
@@ -94,12 +83,12 @@ theorem exponent_eq_of_natCard_eq_prime [Finite U] [Fact p.Prime] {A V S : Subgr
   have hp : p.Prime := Fact.out
   have hV0 : Nat.card V ≠ 0 := Nat.card_pos.ne'
   have hUcard : Nat.card U = p * Nat.card V := by
-    have h := natCard_sup_eq_mul_of_normal_of_inf_eq_bot (A := A) (T := V) hinf
+    have h := Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.card_sup_eq_mul (N := A) (E := V) hinf
     rwa [hsup, Subgroup.card_top, hA] at h
   refine Nat.dvd_antisymm (exponent_subgroup_dvd V) ?_
   rw [Nat.dvd_iff_prime_pow_dvd_dvd]
   intro r k hr hrk
-  obtain ⟨T, hTV, hT⟩ := exists_subgroup_le_natCard_eq_pow_factorization hr V
+  obtain ⟨T, hTV, hT⟩ := CFSG.exists_le_natCard_eq_pow_factorization hr V
   by_cases hrp : r = p
   ·
     subst hrp
@@ -107,9 +96,9 @@ theorem exponent_eq_of_natCard_eq_prime [Finite U] [Fact p.Prime] {A V S : Subgr
       (hr.pow_dvd_iff_le_factorization hV0).mp (by simpa using hpV)
     have hAT : A ⊓ T = ⊥ := le_bot_iff.mp (hinf ▸ inf_le_inf_left A hTV)
     have hcard : Nat.card (A ⊔ T : Subgroup U) = r ^ (Nat.card U).factorization r := by
-      rw [natCard_sup_eq_mul_of_normal_of_inf_eq_bot hAT, hA, hT, hUcard,
+      rw [Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.card_sup_eq_mul hAT, hA, hT, hUcard,
         Nat.factorization_mul hr.pos.ne' hV0]
-      simp only [Finsupp.add_apply, hr.factorization_self]
+      simp only [add_apply, hr.factorization_self]
       rw [pow_add, pow_one]
     have hATab : IsMulCommutative (A ⊔ T : Subgroup U) :=
       isMulCommutative_of_natCard_eq_pow_factorization hSab hS hcard
@@ -141,10 +130,6 @@ theorem exponent_eq_of_isComplement' [Finite U] [Fact p.Prime] {A V : Subgroup U
     Monoid.exponent V = Monoid.exponent U :=
   exponent_eq_of_sylow_isMulCommutative S hA hAV.sup_eq_top
     (disjoint_iff.mp hAV.disjoint) hpV hSab
-
-theorem coe_mul_eq_univ_iff_sup_eq_top {A V : Subgroup U} [A.Normal] :
-    (A : Set U) * (V : Set U) = Set.univ ↔ A ⊔ V = ⊤ := by
-  rw [← Subgroup.normal_mul A V, Subgroup.coe_eq_univ]
 
 end
 

@@ -10,41 +10,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem relIndex_centralizer_le_card {P Z : Subgroup G} {y : G}
-    (h : ∀ u ∈ P, u * y * u⁻¹ * y⁻¹ ∈ Z) :
-    (Subgroup.centralizer ({y} : Set G)).relIndex P ≤ Nat.card Z := by
-  set K := (Subgroup.centralizer ({y} : Set G)).subgroupOf P with hK
-  have key : ∀ a b : ↥P, a⁻¹ * b ∈ K ↔ (a : G) * y * (a : G)⁻¹ = b * y * (b : G)⁻¹ := by
-    intro a b
-    rw [hK, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    constructor
-    · intro hab
-      calc (a : G) * y * (a : G)⁻¹ = a * (y * ((a : G)⁻¹ * b)) * (b : G)⁻¹ := by group
-        _ = a * ((a : G)⁻¹ * b * y) * (b : G)⁻¹ := by rw [hab]
-        _ = b * y * (b : G)⁻¹ := by group
-    · intro hab
-      calc (a : G)⁻¹ * b * y = (a : G)⁻¹ * (b * y * (b : G)⁻¹) * b := by group
-        _ = (a : G)⁻¹ * (a * y * (a : G)⁻¹) * b := by rw [hab]
-        _ = y * ((a : G)⁻¹ * b) := by group
-  let F : ↥P ⧸ K → ↥Z := Quotient.lift (fun u : ↥P => (⟨u * y * (u : G)⁻¹ * y⁻¹, h u u.2⟩ : ↥Z))
-    (fun a b hab => by
-      have hab' : a⁻¹ * b ∈ K := QuotientGroup.leftRel_apply.mp hab
-      apply Subtype.ext
-      simp only
-      rw [(key a b).mp hab'])
-  have hF : Function.Injective F := by
-    intro p q hpq
-    induction p using QuotientGroup.induction_on with
-    | H a =>
-      induction q using QuotientGroup.induction_on with
-      | H b =>
-        have h1 : (a : G) * y * (a : G)⁻¹ * y⁻¹ = b * y * (b : G)⁻¹ * y⁻¹ :=
-          congrArg Subtype.val hpq
-        have h2 : (a : G) * y * (a : G)⁻¹ = b * y * (b : G)⁻¹ := mul_right_cancel h1
-        exact QuotientGroup.eq.mpr ((key a b).mpr h2)
-  exact Nat.card_le_card_of_injective F hF
-
 theorem amalgam_counting {n : ℕ} (hn : 1 ≤ n) {X Q Z U Z' U' D D' : Subgroup G}
     (hDU : D ≤ U) (hU'Q : ∀ y ∈ U', y ∈ Q ↔ y ∈ D') (hU'X : U' ≤ X)
     (hUNZ : U ≤ Subgroup.normalizer (Z : Set G)) (hU : IsElemAbelian 2 U)
@@ -115,7 +80,7 @@ theorem amalgam_counting {n : ℕ} (hn : 1 ≤ n) {X Q Z U Z' U' D D' : Subgroup
   have hWC := hWD' hWD
   have hWW : W ≤ U' := hWU W hW𝒲
   have hWab : IsElemAbelian 2 W :=
-    ⟨⟨⟨fun a b => Subtype.ext (F7.isElemAbelian_comm hU' (hWW a.2) (hWW b.2))⟩⟩,
+    ⟨⟨⟨fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hU' (hWW a.2) (hWW b.2))⟩⟩,
       fun x hx => hU'.2 x (hWW hx)⟩
   have hQW : Q ⊓ W ≤ Subgroup.centralizer (D : Set G) ⊓ W := by
     rintro x ⟨hxQ, hxW⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeCBlock
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,8 +29,8 @@ theorem linearBlockStandardPair_of_locImg_perfect [Finite G]
     ∃ W' : Subgroup G, LinearBlockStandardPair (GaloisField p f) W' A B := by
   obtain ⟨W', hW'⟩ := linearBlockStandardPair_lift (F := GaloisField p f) h4 hF
     (O := classicalInvolutionOddCore ↥(locLayer Ω x)) hP1
-    (CFSG.ComponentClassification.OddCore.odd_card _) (perfect_subgroupOf hA hAp)
-    (perfect_subgroupOf hB hBp) h
+    (CFSG.ComponentClassification.OddCore.odd_card _) (typeU_perfect_subgroupOf hA hAp)
+    (typeU_perfect_subgroupOf hB hBp) h
   have := linearBlockStandardPair_map hW' (locLayer Ω x).subtype (locLayer Ω x).subtype_injective
   rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA,
     inf_eq_left.mpr hB] at this
@@ -85,8 +86,8 @@ theorem shortGroup_le_supp {a b : Fin m} (hab : a ≠ b)
       s = shortGroupNeg (GaloisField p f) hab) :
     s ≤ suppGroup (coords a ∪ coords b) := by
   rcases hs with rfl | rfl
-  · exact Models.SymplecticPairs.shortBlock_range_le_suppGroup hab
-  · exact Models.SymplecticPairs.shortGroupNeg_le_suppGroup hab
+  · exact SymplecticPairs.shortBlock_range_le hab
+  · exact SymplecticPairs.shortGroupNeg_le hab
 
 theorem locImg_layerHom_short (S : CSetup p f m Ω K z) {l : Fin (m + 1)} (LF : LocalFrame Fr l)
     {a b : Fin m} (hab : a ≠ b) {s : Subgroup (StatedSp m (GaloisField p f))}
@@ -108,7 +109,7 @@ theorem layerHom_short_perfect (S : CSetup p f m Ω K z) {l : Fin (m + 1)} (LF :
       (s.subgroupOf (suppGroup (coords a ∪ coords b) :
         Subgroup (StatedSp m (GaloisField p f)))).map (LF.layerHom S hab)⁆ := by
   rw [← Subgroup.map_commutator]
-  exact Subgroup.map_mono (perfect_subgroupOf (shortGroup_le_supp hab hs)
+  exact Subgroup.map_mono (typeU_perfect_subgroupOf (shortGroup_le_supp hab hs)
     (shortGroup_perfect S hab hs))
 
 theorem exists_linearBlockStandardPair_of_shortNodes (S : CSetup p f m Ω K z)
@@ -183,9 +184,6 @@ theorem chain_castSucc (S : CSetup p f m Ω K z) (Fr : Frame p f m Ω K z) (i : 
     chain S Fr i.castSucc = shortNode S Fr i := by
   simp [chain]
 
-theorem fin_ne_of_val_ne {n : ℕ} {x y : Fin n} (h : x.val ≠ y.val) : x ≠ y :=
-  fun e => h (congrArg Fin.val e)
-
 theorem chain_comm (S : CSetup p f m Ω K z) (Fr : Frame p f m Ω K z) (hL : LayersCommute Fr) :
     ∀ i j : Fin (m + 1), i.val + 1 < j.val → ∀ a ∈ chain S Fr i, ∀ b ∈ chain S Fr j,
       a * b = b * a := by
@@ -200,14 +198,14 @@ theorem chain_comm (S : CSetup p f m Ω K z) (Fr : Frame p f m Ω K z) (hL : Lay
     simp only [Fin.val_castSucc] at hij
     refine hL (i := i'.castSucc) (j := i'.succ) (k := j'.castSucc)
       (l := j'.succ) ?_ ?_ ?_ ?_ ?_ ?_ a hMa b hMb <;>
-    · apply fin_ne_of_val_ne
+    · apply Fin.ne_of_val_ne
       simp only [Fin.val_castSucc, Fin.val_succ]
       omega
   · rw [chain_last] at hb
     simp only [Fin.val_last, Fin.val_castSucc] at hij
     refine commutes_Mf_Kf Fr (i := i'.castSucc) (j := i'.succ) (k := Fin.last m) ?_ ?_ a hMa b
       hb <;>
-    · apply fin_ne_of_val_ne
+    · apply Fin.ne_of_val_ne
       simp only [Fin.val_castSucc, Fin.val_succ, Fin.val_last]
       omega
 
@@ -232,7 +230,7 @@ theorem chain_pair (S : CSetup p f m Ω K z) (Fr : Frame p f m Ω K z) :
   obtain ⟨l, hl1, hl2, hl3⟩ := exists_index_outside S.three i'.val
   refine exists_linearBlockStandardPair_of_shortNodes S Fr (i₁ := i'.castSucc) (i₂ := i'.succ)
     (i₃ := j'.succ) ?_ ?_ ?_ hT₁ hT₂ (l := l) ?_ ?_ ?_ <;>
-  · apply fin_ne_of_val_ne
+  · apply Fin.ne_of_val_ne
     simp only [Fin.val_castSucc, Fin.val_succ]
     omega
 
@@ -251,7 +249,7 @@ theorem chain_sp (S : CSetup p f m Ω K z) (Fr : Frame p f m Ω K z) :
   have hm3 := S.three
   refine exists_symplecticBlockStandardPair_of_shortNode S Fr (i₀ := j'.castSucc)
     (j₀ := Fin.last m) ?_ hT (l := 0) ?_ ?_ <;>
-  · apply fin_ne_of_val_ne
+  · apply Fin.ne_of_val_ne
     simp only [Fin.val_castSucc, Fin.val_last, Fin.val_zero]
     omega
 

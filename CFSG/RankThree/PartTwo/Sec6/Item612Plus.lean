@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
 import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
 public import CFSG.RankThree.PartTwo.Sec6.Item612Fitting
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,42 +20,15 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem card_sup_mul_card_inf {X N : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_subgroupOf_of_normalizes N (X ⊔ N)
-      (sup_le hXN Subgroup.le_normalizer)
-  have : (N.subgroupOf X).Normal :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_subgroupOf_of_normalizes N X hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
 theorem not_dvd_card_sup {q : ℕ} (hq : q.Prime) {K N : Subgroup G}
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hK : ¬ q ∣ Nat.card K) (hN : ¬ q ∣ Nat.card N) :
     ¬ q ∣ Nat.card (K ⊔ N : Subgroup G) := by
   intro h
-  have h1 := card_sup_mul_card_inf hKN
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hKN
   have h2 : q ∣ Nat.card K * Nat.card N := h1 ▸ h.mul_right _
   rcases (Nat.Prime.dvd_mul hq).mp h2 with h3 | h3
   · exact hK h3
   · exact hN h3
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_three {d : G} (hd3 : d ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers d) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
-    (show orderOf d ∣ 3 ^ 1 by rw [pow_one]; exact orderOf_dvd_of_pow_eq_one hd3)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
 
 theorem le_inf_centralizer_sup_theta {L : Subgroup G} {d : G}
     (hd : d ∈ thetaQuotCentralizer L) (hd3 : d ^ 3 = 1) :
@@ -62,9 +36,9 @@ theorem le_inf_centralizer_sup_theta {L : Subgroup G} {d : G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
   set D := Subgroup.zpowers d with hD
-  have hD3 : IsPGroup 3 D := isPGroup_zpowers_of_pow_three hd3
+  have hD3 : IsPGroup 3 D := isPGroup_three_zpowers hd3
   have hDC : D ≤ thetaQuotCentralizer L := Subgroup.zpowers_le.mpr hd
-  have hθ3 : ¬ 3 ∣ Nat.card θL := (theta_solvable_and_not_dvd L).2
+  have hθ3 : ¬ 3 ∣ Nat.card θL := (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   intro l hl
   set α : D →* MulAut G := MulAut.conj.comp D.subtype
   obtain ⟨y, hy, hyfix⟩ := (CFSG.Semidihedral.Principal.coprime_invariant_coset_fixed 3 hD3 α θL
@@ -92,19 +66,9 @@ theorem le_inf_centralizer_sup_theta {L : Subgroup G} {d : G}
   have := inv_mem hy
   simpa using this
 
-theorem le_inSubgroup_perfectResidual_of_isPerfect {P X : Subgroup G} (hP : Group.IsPerfect P)
-    (hPX : P ≤ X) : P ≤ inSubgroup perfectResidual X := by
-  have hP' : Group.IsPerfect (P.subgroupOf X) := by
-    have := hP
-    exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPX).symm.toMonoidHom)
-      (MulEquiv.surjective _)
-  have h := (perfect_residual_transport (MonoidHom.id X)).2.2 _ hP'
-  intro x hx
-  exact ⟨⟨x, hPX hx⟩, h (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-
 theorem inSubgroup_perfectResidual_mono {X Y : Subgroup G} (hXY : X ≤ Y) :
     inSubgroup perfectResidual X ≤ inSubgroup perfectResidual Y :=
-  le_inSubgroup_perfectResidual_of_isPerfect (isPerfect_inSubgroup_perfectResidual X)
+  le_inSubgroup_perfectResidual_of_isPerfect (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual X)
     ((Subgroup.map_subtype_le _).trans hXY)
 
 theorem le_perfectResidual_sup {L X N : Subgroup G} (hLp : Group.IsPerfect L)
@@ -153,13 +117,13 @@ theorem inf_theta_centralizer_le_theta {L : Subgroup G} {d : G}
   have hWL : W ≤ L := sup_le (inf_le_left.trans inf_le_left) (theta_le L)
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := by
     refine hLcov.trans (sup_le ?_ ?_)
-    · apply le_normalizer_sup_of_conj
+    · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro m hm x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hMN0 hm) x).mp hx)
       · intro m hm x hx
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp
           (le_normalizer_theta L hm.1) x).mp hx)
-    · apply le_normalizer_sup_of_conj
+    · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro t ht x hx
         have htL := theta_le L ht
         have hxL : x ∈ L := hx.1.1
@@ -174,16 +138,16 @@ theorem inf_theta_centralizer_le_theta {L : Subgroup G} {d : G}
   have hN0θ : N0 ≤ Subgroup.normalizer (θL : Set G) :=
     (inf_le_left.trans inf_le_left).trans (le_normalizer_theta L)
   have hWsol : Group.IsSolvable W := by
-    have : Group.IsSolvable θH := (theta_solvable_and_not_dvd H).1
+    have : Group.IsSolvable θH := (Item422Proof.inSubgroup_theta_solvable_coprime H).1
     have hN0sol : Group.IsSolvable N0 :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion (inf_le_right : N0 ≤ θH))
         (Subgroup.inclusion_injective _)
-    have h1 := isSolvable_sup_of_le_normalizer hN0θ (theta_solvable_and_not_dvd L).1 hN0sol
+    have h1 := isSolvable_sup_of_le_normalizer hN0θ (Item422Proof.inSubgroup_theta_solvable_coprime L).1 hN0sol
     rwa [sup_comm] at h1
   have hW3 : ¬ 3 ∣ Nat.card W := by
     have hN03 : ¬ 3 ∣ Nat.card N0 := fun h =>
-      (theta_solvable_and_not_dvd H).2 (h.trans (Subgroup.card_dvd_of_le inf_le_right))
-    exact not_dvd_card_sup Nat.prime_three hN0θ hN03 (theta_solvable_and_not_dvd L).2
+      (Item422Proof.inSubgroup_theta_solvable_coprime H).2 (h.trans (Subgroup.card_dvd_of_le inf_le_right))
+    exact not_dvd_card_sup Nat.prime_three hN0θ hN03 (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have := le_theta_of_normal hWL hLW hWsol hW3
   exact le_sup_left.trans this
 
@@ -204,7 +168,7 @@ theorem card_thetaQuot_lt {L K X Y : Subgroup G} (hXL : X ≤ L)
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 K), hθK,
       inSubgroup, Subgroup.card_map_of_injective K.subtype_injective]
   have hXLθ : X ⊔ θL = L := le_antisymm (sup_le hXL (theta_le L)) hLX
-  have hpL := card_sup_mul_card_inf (X := X) (N := θL) (hXL.trans (le_normalizer_theta L))
+  have hpL := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := X) (N := θL) (hXL.trans (le_normalizer_theta L))
   rw [hXLθ, hcL] at hpL
   have hθLpos : 0 < Nat.card θL := Nat.card_pos
   have hθKpos : 0 < Nat.card θK := Nat.card_pos
@@ -212,7 +176,7 @@ theorem card_thetaQuot_lt {L K X Y : Subgroup G} (hXL : X ≤ L)
     have : (μL * Nat.card (X ⊓ θL : Subgroup G)) * Nat.card θL = Nat.card X * Nat.card θL := by
       rw [← hpL]; ring
     exact Nat.eq_of_mul_eq_mul_right hθLpos this
-  have hpK := card_sup_mul_card_inf (X := X) (N := θK)
+  have hpK := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := X) (N := θK)
     ((hXY.trans hYK).trans (le_normalizer_theta K))
   have h2 : Nat.card (X ⊔ θK : Subgroup G) ≤ Nat.card (Y ⊔ θK : Subgroup G) :=
     Subgroup.card_le_of_le (sup_le_sup_right hXY θK)
@@ -250,7 +214,7 @@ theorem commutator_inf_props {A E U F : Subgroup G} (hE : E ∈ collectionIn (pa
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hEab := hE.1.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   set Q := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (U : Set G)) with hQ
   set S := Q ⊓ Subgroup.centralizer {c} with hS
   have hQ2 : IsPGroup 2 Q := CFSG.pCore_isPGroup.map _
@@ -260,7 +224,7 @@ theorem commutator_inf_props {A E U F : Subgroup G} (hE : E ∈ collectionIn (pa
       (congrArg Subtype.val (hEab.1.is_comm.comm ⟨x, hx⟩ ⟨c, hcE⟩))
   obtain ⟨hEU, -, -⟩ := mem_fourGroups_iff.mp hU
   have hEQ : E ≤ Subgroup.normalizer (Q : Set G) := fun e he =>
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 (Subgroup.centralizer (U : Set G))) (Source.mem_normalizer_centralizer (hEU he))
   have hES : E ≤ Subgroup.normalizer (S : Set G) :=
     (le_inf hEQ (hEc.trans Subgroup.le_normalizer)).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -294,7 +258,7 @@ theorem commutator_centralizer_not_le {L E V D : Subgroup G} (hV2 : IsPGroup 2 V
     (le_inf hDV (hDC.trans ((thetaQuotCentralizer_le_normalizer L).trans hCN))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hW3 : ¬ 3 ∣ Nat.card W :=
-    Source.not_three_dvd_card_of_isPGroup_two (hV2.to_le inf_le_left)
+    not_three_dvd_of_isPGroup_two (hV2.to_le inf_le_left)
   intro hV₀C
   apply hVC
   have hdec : ∀ v ∈ V, ∃ x ∈ V ⊓ Subgroup.centralizer (D : Set G), x⁻¹ * v ∈ W := by
@@ -378,7 +342,7 @@ theorem step_of_fourGroupsPlus (hG : PartTwoStanding G) (h45 : Sec4.Item4_5)
   have hAL := le_normalizer_of_mem_thetaComponentsAt h45 hG.toTheoremFourHyp hAab (hEA hcE) hc1
   have hEL : E ≤ Subgroup.normalizer (L : Set G) := hEA.trans (hAL L hL)
   have hD3 : IsPGroup 3 D :=
-    Sec5.isPGroup_of_isElemAbelian (Sec5.isElemAbelian_of_le hAab inf_le_left)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (Sec5.isElemAbelian_of_le hAab inf_le_left)
   have hVC : ¬ V ≤ C := fun h => hLV ((commutator_le_theta_iff hVL).mpr h)
   set V₀ := ⁅V ⊓ Subgroup.centralizer (D : Set G), E⁆ with hV₀
   have hV₀C : ¬ V₀ ≤ C := commutator_centralizer_not_le hV2 hEV hVE hVL hEL hVC hD3 hDE inf_le_right
@@ -419,7 +383,7 @@ theorem step_of_fourGroupsPlus (hG : PartTwoStanding G) (h45 : Sec4.Item4_5)
         Subgroup.inf_normalizer_le_normalizer_inf
     have : (perfectResidual M).Characteristic := (perfect_residual_characterization (G := M)).2.1
     have hV₀Minf : V₀ ≤ Subgroup.normalizer (Minf : Set G) := fun v hv =>
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (perfectResidual M)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map (perfectResidual M)
         (hV₀M hv)
     have h1 : ⁅Minf, V₀⁆ ≤ θL := by
       have ha : ⁅Minf, V₀⁆ ≤ M :=
@@ -442,3 +406,21 @@ theorem step_of_fourGroupsPlus (hG : PartTwoStanding G) (h45 : Sec4.Item4_5)
   exact (lt_irrefl K) (lt_of_le_of_lt (le_inSubgroup_perfectResidual_of_isPerfect hKp hKW) hYK)
 
 end CFSG.RankThree.PartTwo.Sec6
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec16.Proof163U35.Conf684
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
+
+omit [Finite G] in
+public theorem card_sup_of_inf_eq_bot {A B : Subgroup G}
+    (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hbot : A ⊓ B = ⊥) :
+    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAB
+  rw [hbot, Subgroup.card_bot, mul_one] at h
+  exact h
+
+end CFSG.RankThree.PartTwo.Sec16.Proof163U35.Conf684

@@ -27,7 +27,7 @@ private lemma rootDiagUnit_ne_one_of_exists_ne_zero
     rootDiagUnit Tag.F4 a ≠ 1 := by
   intro h
   obtain ⟨i, hi⟩ := hk0
-  have ha : a = 1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+  have ha : a = 1 := HardMathSupport.C14W1.rootDiagUnit_injective'
     (h.trans rootDiagUnit_one.symm)
   have hai : ω ^ k i = 1 := by rw [← hak i, ha, Pi.one_apply]
   rcases (by have := hk3 i; omega : k i = 1 ∨ k i = 2) with h' | h'
@@ -121,7 +121,7 @@ private lemma components_and_hRle (S : LangSetup Tag.F4 L p₀) {a : Fin Tag.F4.
           rationalComponent S.ρ S.Γ (rootCharHom a) j := by
   classical
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.F4 a} := by
-    rw [map_fixSubgroup_eq_of_conj ι hι β _ hβ, hrange]
+    rw [S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hcomapfix :
       (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.F4 a}).comap ι = fixSubgroup β := by
     rw [← hfix]

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveKGCentOmFour
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmPlusAut
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmPlusAutFour
 import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityModel
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -47,8 +48,8 @@ theorem conj_eq_self_four_of_D3 {K : Type} [Field K] [Finite K] [CharP K 2] {G :
       (boolSign_eq_one_or_eq_neg_one s')
     refine ⟨δ, hδ, ?_, plusRootGroup_eq three_le_four hab s s' hδs⟩
     rw [hδs, Pi.add_apply, Pi.single_eq_of_ne ha.symm, Pi.single_eq_of_ne hb.symm, add_zero]
-  obtain ⟨a₁, ha₁, -⟩ := exists_ne_and_ne three_le_four i₀ i₀
-  obtain ⟨a₂, ha₂, ha₂₁⟩ := exists_ne_and_ne three_le_four i₀ a₁
+  obtain ⟨a₁, ha₁, -⟩ := exists_ne_ne three_le_four i₀ i₀
+  obtain ⟨a₂, ha₂, ha₂₁⟩ := exists_ne_ne three_le_four i₀ a₁
   obtain ⟨δ₀, hδ₀, h0, -⟩ := hroot ha₂₁.symm ha₁ ha₂ true true
   have hε : (if ε then refl0 δ₀ else δ₀) ∈ rootsD4 := by
     cases ε
@@ -68,7 +69,7 @@ theorem conj_eq_self_four_of_D3 {K : Type} [Field K] [Finite K] [CharP K 2] {G :
       id_eq]
   have hST := kgcLiftSet_subset_ggTorus three_le_four hψ hlift
   have hfixIdx : ∀ a, a ≠ i₀ → KGCFixedIdx three_le_four (kgcLiftSet ψ D) a := fun a ha => by
-    obtain ⟨b, hb, hba⟩ := exists_ne_and_ne three_le_four i₀ a
+    obtain ⟨b, hb, hba⟩ := exists_ne_ne three_le_four i₀ a
     refine kgcFixedIdx_of_mem_centralizer three_le_four hψ hST hba.symm fun r => ?_
     obtain ⟨δ, hδ, h0, hRG⟩ := hroot hba.symm ha hb true r
     refine hD3 δ hδ h0 ?_

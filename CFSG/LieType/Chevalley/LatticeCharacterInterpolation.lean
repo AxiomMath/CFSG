@@ -27,12 +27,13 @@ theorem algebraically_closed_lattice_character_interpolation (k : Type*) [Field 
     [IsAlgClosed k] (r s : ℕ) (β : Fin s → Fin r → ℤ)
     (hβ : LinearIndependent ℚ fun i j => (β i j : ℚ)) (b : Fin s → kˣ) :
     ∃ a : Fin r → kˣ, ∀ i, ∏ j, a j ^ β i j = b i := by
-  let _ : DivisibleBy (Additive kˣ) ℤ := divisibleByOfSMulRightSurj _ _ fun {n} hn y => by
-    obtain ⟨x, hx⟩ := exists_zpow_eq_of_isAlgClosed hn (Additive.toMul y)
-    refine ⟨Additive.ofMul x, ?_⟩
-    change n • Additive.ofMul x = y
-    rw [← ofMul_zpow, hx, ofMul_toMul]
-  have hBaer : Module.Baer ℤ (Additive kˣ) := Module.Baer.of_divisible _
+  have _ : IsDivisibleBy (Additive kˣ) ℕ := AddGroup.isDivisibleBy_int_iff_isDivisibleBy_nat.1 <|
+    (isDivisibleBy_iff_smul_surjective _ _).2 fun {n} hn y => by
+      obtain ⟨x, hx⟩ := exists_zpow_eq_of_isAlgClosed hn (Additive.toMul y)
+      refine ⟨Additive.ofMul x, ?_⟩
+      change n • Additive.ofMul x = y
+      rw [← ofMul_zpow, hx, ofMul_toMul]
+  have hBaer : Module.Baer ℤ (Additive kˣ) := Module.Baer.of_isDivisibleBy _
   have hf : Function.Injective (Fintype.linearCombination ℤ β) := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro c hc

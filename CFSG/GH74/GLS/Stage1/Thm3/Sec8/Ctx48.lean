@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx29
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx31
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -144,9 +146,9 @@ theorem w_inv_A (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
     fun p hp q hq => hcommA p (hzx hp) q (hzx' hq)
   intro a ha
   have hle := hs.A_le_gen hII hq hrec hVx ha
-  obtain ⟨p, hp, q, hq, rfl⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers x)
+  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_normalizer (A := zpowers x)
     (B := zpowers (h⁻¹ * x * h))
-    (Basic.le_normalizer_of_commute' (A := zpowers (h⁻¹ * x * h)) (B := zpowers x)
+    (le_normalizer_of_elementwise_commute (A := zpowers (h⁻¹ * x * h)) (A' := zpowers x)
       (fun a ha b hb => (hcx b hb a ha).symm)) hle
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq

@@ -4,6 +4,10 @@ public import CFSG.Sporadic.Schreier.ClassSpec
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbBfs
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -13,27 +17,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporad
 open CFSG.Sporadic.SmallOddCore
 
 variable {n : ℕ}
-
-theorem foldr_digits_inj (f f' : ℕ → ℕ) (n : ℕ) :
-    ∀ s len, (∀ i, s ≤ i → i < s + len → f i < n ∧ f' i < n) →
-      (List.range' s len).foldr (fun i acc => f i + n * acc) 0 =
-        (List.range' s len).foldr (fun i acc => f' i + n * acc) 0 →
-      ∀ i, s ≤ i → i < s + len → f i = f' i
-  | _, 0, _, _, _, h1, h2 => absurd h2 (by omega)
-  | s, len + 1, hlt, he, i, h1, h2 => by
-    simp only [List.range'_succ, List.foldr_cons] at he
-    have hs := hlt s le_rfl (by omega)
-    have e1 : f s = f' s := by
-      have := congrArg (· % n) he
-      simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hs.1, Nat.mod_eq_of_lt hs.2] at this
-      exact this
-    rcases Nat.eq_or_lt_of_le h1 with rfl | h1
-    · exact e1
-    · rw [e1] at he
-      have hn : 0 < n := by omega
-      have e2 := Nat.eq_of_mul_eq_mul_left hn (Nat.add_left_cancel he)
-      exact foldr_digits_inj f f' n (s + 1) len (fun j hj1 hj2 => hlt j (by omega) (by omega)) e2 i
-        (by omega) (by omega)
 
 theorem keyOf_inj {g g' : Equiv.Perm (Fin n)} (h : keyOf n g = keyOf n g') : g = g' := by
   unfold keyOf at h
@@ -52,46 +35,10 @@ theorem eq_of_key {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT 
   rw [key_eq_keyOf hS, key_eq_keyOf hT] at e
   exact keyOf_inj e
 
-theorem conj_closed {M : Type*} [Group M] [Finite M] {gs : Set M} {S : Set M}
-    (hS : ∀ g ∈ gs, ∀ z ∈ S, g * z * g⁻¹ ∈ S) :
-    ∀ h ∈ Subgroup.closure gs, ∀ z ∈ S, h * z * h⁻¹ ∈ S := by
-  intro h hh
-  have hmul : ∀ a b : M, (∀ z ∈ S, a * z * a⁻¹ ∈ S) → (∀ z ∈ S, b * z * b⁻¹ ∈ S) →
-      ∀ z ∈ S, (a * b) * z * (a * b)⁻¹ ∈ S := fun a b ha hb z hz => by
-    have := ha _ (hb z hz)
-    simpa [mul_assoc] using this
-  induction hh using Subgroup.closure_induction with
-  | mem g hg => exact hS g hg
-  | one => intro z hz; simp [hz]
-  | mul a b _ _ ha hb => exact hmul a b ha hb
-  | inv a _ ha =>
-    have hpow : ∀ k : ℕ, ∀ z ∈ S, a ^ k * z * (a ^ k)⁻¹ ∈ S := by
-      intro k
-      induction k with
-      | zero => intro z hz; simpa using hz
-      | succ k ih => rw [pow_succ]; exact hmul _ _ ih ha
-    have hinv : a⁻¹ = a ^ (orderOf a - 1) := by
-      symm
-      apply eq_inv_of_mul_eq_one_left
-      rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos a), pow_orderOf_eq_one]
-    rw [hinv]
-    exact hpow _
-
 theorem conj_mem_conjClass {M : Type*} [Group M] {K : Subgroup M} {g y z : M} (hg : g ∈ K)
     (hz : z ∈ conjClass K y) : g * z * g⁻¹ ∈ conjClass K y := by
   obtain ⟨c, hc, rfl⟩ := hz
   exact ⟨g * c, K.mul_mem hg hc, by group⟩
-
-theorem push_get_lt {α : Type} [Inhabited α] {xs : Array α} {x : α} {i : ℕ}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), getElem!_pos _ i h, Array.getElem_push_lt h]
-
-theorem push_get_eq {α : Type} [Inhabited α] {xs : Array α} {x : α} :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by simp)]
-  exact Array.getElem_push_eq
-
-theorem tblEq_self (S : Table) : tblEq n S S = true := tblEq_iff.2 fun _ _ => rfl
 
 abbrev CState := Std.HashSet ℕ × Array Table × Array ℕ × Array ℕ
 
@@ -150,29 +97,29 @@ theorem inner_step {st : CState} {h l : ℕ} (hl : l < gens.size)
     rw [hst']
     obtain ⟨hps, hls, hpos, hfirst, htree, hseen, hrep, hdist⟩ := hI
     have hsz : (st.2.1.push z).size = st.2.1.size + 1 := Array.size_push _
-    have hget : ∀ k < st.2.1.size, (st.2.1.push z)[k]! = st.2.1[k]! := fun k hk => push_get_lt hk
+    have hget : ∀ k < st.2.1.size, (st.2.1.push z)[k]! = st.2.1[k]! := fun k hk => k43_push_lt hk
     refine ⟨⟨by simp [hps], by simp [hls], by simp, ?_, ?_, ?_, ?_, ?_⟩, ?_, by simp; omega,
       hget h hh⟩
     · rw [hget 0 hpos, hfirst]
     · intro k hk0 hk
       simp only [Array.size_push] at hk ⊢
       rcases Nat.lt_or_ge k st.2.1.size with hk1 | hk1
-      · rw [push_get_lt (by omega), push_get_lt (by omega), hget k hk1]
+      · rw [k43_push_lt (by omega), k43_push_lt (by omega), hget k hk1]
         obtain ⟨a, b, c⟩ := htree k hk0 hk1
         refine ⟨a, b, ?_⟩
         rw [hget _ (by omega)]
         exact c
       · have hk2 : k = st.2.1.size := by omega
         subst hk2
-        have e1 : (st.2.2.1.push h)[st.2.1.size]! = h := by rw [← hps]; exact push_get_eq
-        have e2 : (st.2.2.2.push l)[st.2.1.size]! = l := by rw [← hls]; exact push_get_eq
-        rw [e1, e2, push_get_eq, hget h hh]
+        have e1 : (st.2.2.1.push h)[st.2.1.size]! = h := by rw [← hps]; exact BfsReplay.push_eq
+        have e2 : (st.2.2.2.push l)[st.2.1.size]! = l := by rw [← hls]; exact BfsReplay.push_eq
+        rw [e1, e2, BfsReplay.push_eq, hget h hh]
         exact ⟨hh, hl, rfl⟩
     · intro kk
       rw [Std.HashSet.contains_insert, Bool.or_eq_true, beq_iff_eq, hseen kk]
       constructor
       · rintro (e | ⟨k, hk, e⟩)
-        · exact ⟨st.2.1.size, by simp, by rw [push_get_eq]; exact e⟩
+        · exact ⟨st.2.1.size, by simp, by rw [BfsReplay.push_eq]; exact e⟩
         · exact ⟨k, by simp; omega, by rw [hget k hk]; exact e⟩
       · rintro ⟨k, hk, e⟩
         simp only [Array.size_push] at hk
@@ -180,7 +127,7 @@ theorem inner_step {st : CState} {h l : ℕ} (hl : l < gens.size)
         · exact Or.inr ⟨k, hk1, by rw [← hget k hk1]; exact e⟩
         · have : k = st.2.1.size := by omega
           subst this
-          rw [push_get_eq] at e
+          rw [BfsReplay.push_eq] at e
           exact Or.inl e
     · intro k hk
       simp only [Array.size_push] at hk
@@ -189,7 +136,7 @@ theorem inner_step {st : CState} {h l : ℕ} (hl : l < gens.size)
         exact hrep k hk1
       · have : k = st.2.1.size := by omega
         subst this
-        rw [push_get_eq]
+        rw [BfsReplay.push_eq]
         obtain ⟨w, hw, hwr⟩ := hrep h hh
         exact ⟨gg l * w * (gg l)⁻¹, conj_mem_conjClass (gg_mem hl) hw,
           rep_conjT (hg l hl).1 (hg l hl).2 hwr⟩
@@ -203,11 +150,11 @@ theorem inner_step {st : CState} {h l : ℕ} (hl : l < gens.size)
         exact hdist k hk1 k' hk1' e
       · have : k' = st.2.1.size := by omega
         subst this
-        rw [hget k hk1, push_get_eq] at e
+        rw [hget k hk1, BfsReplay.push_eq] at e
         exact absurd e (hnot k hk1)
       · have : k = st.2.1.size := by omega
         subst this
-        rw [hget k' hk1', push_get_eq] at e
+        rw [hget k' hk1', BfsReplay.push_eq] at e
         exact absurd e.symm (hnot k' hk1')
       · omega
     · intro k hk l' hl' hkl
@@ -284,7 +231,7 @@ theorem final_of {st : CState} (hT : Rep n T y)
   refine ⟨?_, ?_, fun t ht => ?_, ?_⟩
   · unfold conjTreeOK
     simp only [Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨hI.pos, by rw [hI.first]; exact tblEq_self T⟩, allIn_eq_true.2 fun k hk1 hk2 => ?_⟩
+    refine ⟨⟨hI.pos, by rw [hI.first]; exact tblEq_self T⟩, PK.mth_allIn_iff.2 fun k hk1 hk2 => ?_⟩
     obtain ⟨a, b, c⟩ := hI.tree k hk1 hk2
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨⟨a, b⟩, by rw [← c]; exact tblEq_self _⟩

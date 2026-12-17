@@ -34,6 +34,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
 
 public section
 
@@ -49,12 +53,6 @@ open CFSG.Sporadic.Schreier (m23GenA m23GenB m23PermA m23PermB)
 open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
 
-theorem card_of_isAlt' {X : Type} [Group X] {k : ℕ} (hk : 2 ≤ k) (h : IsAlt k X) :
-    Nat.card X = Nat.factorial k / 2 := by
-  obtain ⟨e⟩ := h
-  have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr hk
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-
 theorem card_of_isExt_e16_alt {X : Type} [Group X] {k : ℕ} (hk : 2 ≤ k)
     (h : IsExt X (fun V _ => IsE2 4 V) (fun Y _ => IsAlt k Y)) :
     Nat.card X = Nat.factorial k / 2 * 16 := by
@@ -64,24 +62,18 @@ theorem card_of_isExt_e16_alt {X : Type} [Group X] {k : ℕ} (hk : 2 ≤ k)
       Nat.card_fin]
     norm_num
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-  rw [card_of_isAlt' hk hA, hV] at h1
+  rw [Ch1Four.card_of_isAlt' hk hA, hV] at h1
   exact h1
 
 theorem card_of_isPSL_three_four {X : Type} [Group X] (h : IsPSL 3 2 2 X) :
     Nat.card X = 20160 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four h
 
-theorem card_of_isSporadic_m22 {X : Type} [Group X]
-    (h : IsSporadic .M22 X) : Nat.card X = 443520 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.Mathieu.card_M22
-
 theorem isQuasisimple_m23 :
     CFSG.IsQuasisimple ↥CFSG.Blueprint.NativeSporadic.M23 := by
   have := (CFSG.Sporadic.Mathieu.fam_m23_simplicity).2.2
   exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    (nonabelian_of_simple_card (by rw [CFSG.Sporadic.Schreier.m23_card]; norm_num))).1
+    (exists_noncomm_of_simple_not_prime (by rw [CFSG.Sporadic.Schreier.m23_card]; norm_num))).1
 
 theorem isEnc_coe_m23 : IsEnc (Subtype.val : ↥CFSG.Blueprint.NativeSporadic.M23 → Perm (Fin 23)) :=
   ⟨Subtype.val_injective, fun _ _ => rfl, rfl⟩
@@ -298,7 +290,7 @@ theorem eq_of_sup_eq_of_index_two {G : Type} [Group G] [Finite G] {S B Y A : Sub
     (hB : B ∈ lFamily S) (hY : B ⊔ S = Y) (hAY : A ≤ Y) (hcard : Nat.card Y = 2 * Nat.card A)
     (hc : Nat.card B = Nat.card A) : B = A := by
   have hBp : ⁅B, B⁆ = B := perfect_of_mem_cComp (show B ∈ cComp (B ⊔ S) from hB)
-  have hcomm : ⁅Y, Y⁆ ≤ A := commutator_le_of_card_eq_two_mul hAY hcard
+  have hcomm : ⁅Y, Y⁆ ≤ A := commutator_le_of_card_two_mul hAY hcard
   have hBY : B ≤ Y := hY ▸ le_sup_left
   have hBA : B ≤ A := by
     calc B = ⁅B, B⁆ := hBp.symm
@@ -331,7 +323,7 @@ theorem m23_block_equiv
     interval_cases j
     · exact absurd hdvd (by decide)
     · exfalso
-      have := card_of_isSporadic_m22 (m23_shape_y1 hB hY)
+      have := Vol2.Ch10.A312C.card_m22 (m23_shape_y1 hB hY)
       omega
     · exfalso
       have := card_of_isPSL_three_four (m23_shape_y2 hS hB hY)
@@ -372,7 +364,7 @@ theorem m23_block_equiv_of
   have : Finite X := Finite.of_equiv _ ψ.symm.toEquiv
   have hT' : IsSylowTwoOf (T.map ψ.toMonoidHom) ⊤ :=
     A312.isSylowTwoOf_top_map ψ.toMonoidHom ψ.surjective hT
-  obtain ⟨c, hcS⟩ := exists_conj_of_isSylowTwoOf hT' m23_S_sylow
+  obtain ⟨c, hcS⟩ := L32A.C.SkPf.exists_map_conj_eq hT' m23_S_sylow
   let α : X ≃* ↥CFSG.Blueprint.NativeSporadic.M23 := ψ.trans (MulAut.conj c)
   have hTS : T.map α.toMonoidHom = m23Ctx.S := by
     rw [← hcS, Subgroup.map_map]

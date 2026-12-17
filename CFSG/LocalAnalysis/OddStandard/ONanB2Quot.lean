@@ -5,6 +5,10 @@ public import CFSG.Alternating.Multipliers.Small
 public import CFSG.LieType.Steinberg.CentralExt.PSLSmall
 public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -15,15 +19,6 @@ open Subgroup CFSG.GorensteinWalter
 section Quotient
 
 variable {Y : Type} [Group Y]
-
-theorem eq_one_of_sq_of_odd {R : Subgroup Y} (hRodd : Odd (Nat.card R)) {r : Y} (hr : r ∈ R)
-    (h2 : r * r = 1) : r = 1 := by
-  have hord : orderOf r ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  have hodd : orderOf r ∣ Nat.card R := by
-    rw [← Subgroup.orderOf_mk r hr]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime 2 (Nat.card R) := Nat.coprime_two_left.2 hRodd
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop hord hodd)
 
 theorem centD8_quotient (R : Subgroup Y) [R.Normal] (hRc : R ≤ center Y)
     (hRodd : Odd (Nat.card R))
@@ -83,7 +78,7 @@ theorem centD8_quotient (R : Subgroup Y) [R.Normal] (hRc : R ≤ center Y)
           _ = j * (r * j) * r := by rw [hrc j]
           _ = j * r * (j * r) := by group
           _ = 1 := h1
-      have hr1 : r = 1 := eq_one_of_sq_of_odd ⟨k, hk⟩ hr hr2
+      have hr1 : r = 1 := eq_one_of_mul_self_of_odd ⟨k, hk⟩ hr hr2
       rw [hr1, mul_one] at hxj
       calc x * j = x * j * x⁻¹ * x := by group
         _ = j * x := by rw [hxj]
@@ -134,11 +129,6 @@ section Split
 open CFSG.RankThree.PerfectCover CFSG.LieType.Steinberg.CentralExt
 open scoped commutatorElement
 
-theorem card_hopfMultiplier_congr {X X' : Type} [Group X] [Group X'] (e : X ≃* X') :
-    Nat.card (hopfMultiplier X) = Nat.card (hopfMultiplier X') :=
-  Nat.card_congr ((hopfMultiplierEquivGriess X).symm.trans
-    ((griessHopfMultiplierCongr e).trans (hopfMultiplierEquivGriess X'))).toEquiv
-
 theorem isPerfect_card_hopfMultiplier_dvd_six
     {X : Type} [Group X] (K : Type) [Field K] [Finite K] (hq : Nat.card K = 7 ∨ Nat.card K = 9)
     (e : X ≃* PSL2 K) :
@@ -160,20 +150,6 @@ theorem isPerfect_card_hopfMultiplier_dvd_six
       (e.trans e6).symm.surjective, ?_⟩
     rw [card_hopfMultiplier_congr (e.trans e6),
       CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_six.2]
-
-theorem commutatorElement_mul_mem_center' {Y : Type} [Group Y] {a b z w : Y}
-    (hz : z ∈ center Y) (hw : w ∈ center Y) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  have hzw : z * w * z⁻¹ = w := by rw [← hz' w]; group
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-      a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [← hz' b]
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by rw [hzw]; group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [← hw' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 section Central
 
@@ -203,7 +179,7 @@ theorem isPerfect_commutator (hZ : Z ≤ center Y) : Group.IsPerfect (commutator
       intro a _ b _
       obtain ⟨e₁, he₁, z₁, hz₁, rfl⟩ := exists_commutator_mul hπ hker a
       obtain ⟨e₂, he₂, z₂, hz₂, rfl⟩ := exists_commutator_mul hπ hker b
-      rw [commutatorElement_mul_mem_center' (hZ hz₁) (hZ hz₂)]
+      rw [sd_commutator_mul_central (hZ hz₁) (hZ hz₂)]
       exact Subgroup.commutator_mem_commutator he₁ he₂
 
 include hπ in
@@ -234,16 +210,6 @@ end Central
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_centralizer {R : Subgroup G} {g : G} (hg : g ∈ normalizer (R : Set G))
-    {c : G} (hc : c ∈ centralizer (R : Set G)) : g * c * g⁻¹ ∈ centralizer (R : Set G) := by
-  rw [mem_centralizer_iff]
-  intro r hr
-  have hr' : g⁻¹ * r * g⁻¹⁻¹ ∈ R := (mem_normalizer_iff.1 (inv_mem hg) r).1 hr
-  have h := mem_centralizer_iff.1 hc _ hr'
-  calc r * (g * c * g⁻¹) = g * ((g⁻¹ * r * g⁻¹⁻¹) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * r * g⁻¹⁻¹)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * r := by group
-
 theorem conj_mem_commutator_centralizer {R : Subgroup G} {g : G}
     (hg : g ∈ normalizer (R : Set G)) {c : G}
     (hc : c ∈ ⁅centralizer (R : Set G), centralizer (R : Set G)⁆) :
@@ -251,7 +217,7 @@ theorem conj_mem_commutator_centralizer {R : Subgroup G} {g : G}
   have hle : (centralizer (R : Set G)).map (MulAut.conj g).toMonoidHom ≤
       centralizer (R : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
-    exact conj_mem_centralizer hg hx
+    exact HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hg hx
   have h := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hc
   rw [Subgroup.map_commutator] at h
   exact Subgroup.commutator_mono hle hle h

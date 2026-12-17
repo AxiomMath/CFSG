@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.CheckSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,45 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
-
-theorem commute_of_closure {M : Type*} [Group M] {S T : Set M}
-    (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) : ∀ x ∈ closure S, ∀ y ∈ closure T, x * y = y * x := by
-  intro x hx y hy
-  have h1 : ∀ s ∈ S, y * s = s * y := by
-    intro s hs
-    have hle : closure T ≤ centralizer ({s} : Set M) := by
-      rw [closure_le]
-      intro t ht
-      rw [SetLike.mem_coe, mem_centralizer_iff]
-      intro u hu
-      rw [Set.mem_singleton_iff] at hu
-      rw [hu]
-      exact h s hs t ht
-    exact (mem_centralizer_iff.1 (hle hy) s (Set.mem_singleton s)).symm
-  have hle : closure S ≤ centralizer ({y} : Set M) := by
-    rw [closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro u hu
-    rw [Set.mem_singleton_iff] at hu
-    rw [hu]
-    exact h1 s hs
-  exact (mem_centralizer_iff.1 (hle hx) y (Set.mem_singleton y)).symm
-
-theorem conj_mem_closure_of_gens {M : Type*} [Group M] {S : Set M} {c : M}
-    (h : ∀ s ∈ S, c * s * c⁻¹ ∈ closure S) : ∀ n ∈ closure S, c * n * c⁻¹ ∈ closure S := by
-  intro n hn
-  induction hn using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
-    rw [e]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    have e : c * x⁻¹ * c⁻¹ = (c * x * c⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem hx
 
 theorem eq_one_of_mem_zpowers_of_not_mem {M : Type*} [Group M] {p : ℕ} [Fact p.Prime] {r : M}
     (hr : orderOf r = p) {Y : Subgroup M} (hrY : r ∉ Y) :
@@ -69,16 +31,6 @@ theorem eq_one_of_mem_zpowers_of_not_mem {M : Type*} [Group M] {p : ℕ} [Fact p
     have : r ∈ zpowers l := by rw [heq]; exact Subgroup.mem_zpowers r
     exact (Subgroup.zpowers_le).2 hlY this
 
-theorem mul_self_eq_one_of_orderOf_eq_two {M : Type*} [Group M] {x : M} (h : orderOf x = 2) :
-    x * x = 1 := by
-  have := pow_orderOf_eq_one x
-  rwa [h, pow_two] at this
-
-theorem ne_one_of_orderOf_eq_two {M : Type*} [Group M] {x : M} (h : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at h
-  exact absurd h (by norm_num)
-
 theorem zpowers_le_inf_centralizer {M : Type*} [Group M] {P : Subgroup M} {r : M} (hr : r ∈ P) :
     zpowers r ≤ P ⊓ centralizer ({r} : Set M) := by
   rw [Subgroup.zpowers_le]
@@ -99,9 +51,9 @@ theorem orderOf_eq_of_primeOrderOK {p : ℕ} [Fact p.Prime] {t : Table}
     orderOf r = p := by
   simp only [primeOrderOK, Bool.and_eq_true, Bool.not_eq_true'] at h
   refine orderOf_eq_prime
-    ((tblEq_iff_eq (Rep.powT (by norm_num) hr p) (Rep.idT (by norm_num))).1 h.1) ?_
+    ((KS.Tbl.tblEq_iff_eq (Rep.powT (by norm_num) hr p) (Rep.idT (by norm_num))).1 h.1) ?_
   intro h1
-  have h2 := (tblEq_iff_eq hr (Rep.idT (by norm_num))).2 h1
+  have h2 := (KS.Tbl.tblEq_iff_eq hr (Rep.idT (by norm_num))).2 h1
   exact Bool.false_ne_true (h.2.symm.trans h2)
 
 theorem closure_words_le_inf_centralizer (hg : gensOK = true) {ws : List (List ℕ)}
@@ -121,7 +73,7 @@ theorem commPairsOK_spec (hg : gensOK = true) {us vs : List (List ℕ)}
     (hu : us.all wordOK = true) (hv : vs.all wordOK = true) (h : commPairsOK us vs = true) :
     ∀ x ∈ closure (elemW '' {w | w ∈ us}), ∀ y ∈ closure (elemW '' {w | w ∈ vs}),
       x * y = y * x := by
-  apply commute_of_closure
+  apply LieType.Chevalley.closure_commute
   rintro _ ⟨u, hu', rfl⟩ _ ⟨v, hv', rfl⟩
   exact (commTT_iff (rep_elemW_of_gensOK hg (List.all_eq_true.1 hu u hu'))
     (rep_elemW_of_gensOK hg (List.all_eq_true.1 hv v hv'))).1
@@ -145,13 +97,13 @@ theorem trivInterOK_iff {LV LA : Array Table} {SV SA : Set (Equiv.Perm (Fin 1408
   constructor
   · intro h hgA
     rcases h with h | h
-    · exact (tblEq_iff_eq hx (Rep.idT (by norm_num))).1 h
+    · exact (KS.Tbl.tblEq_iff_eq hx (Rep.idT (by norm_num))).1 h
     · have := (hA.memT_iff hx).2 hgA
       rw [this] at h
       exact absurd h (by simp)
   · intro H
     by_cases hm : memT 1408 LA x = true
-    · exact Or.inl ((tblEq_iff_eq hx (Rep.idT (by norm_num))).2 (H ((hA.memT_iff hx).1 hm)))
+    · exact Or.inl ((KS.Tbl.tblEq_iff_eq hx (Rep.idT (by norm_num))).2 (H ((hA.memT_iff hx).1 hm)))
     · exact Or.inr (by simpa using hm)
 
 theorem powOneOK_iff {L : Array Table} {S : Set (Equiv.Perm (Fin 1408))}
@@ -159,7 +111,7 @@ theorem powOneOK_iff {L : Array Table} {S : Set (Equiv.Perm (Fin 1408))}
     powOneOK e (idT 1408) L = true ↔ ∀ g ∈ S, g ^ e = 1 := by
   refine hL.forall_iff _ (fun g => g ^ e = 1) ?_
   intro x g hx
-  exact tblEq_iff_eq (Rep.powT (by norm_num) hx e) (Rep.idT (by norm_num))
+  exact KS.Tbl.tblEq_iff_eq (Rep.powT (by norm_num) hx e) (Rep.idT (by norm_num))
 
 theorem normGensOK_spec (hg : gensOK = true) {cs ns : List (List ℕ)}
     (hcs : cs.all wordOK = true) (hns : ns.all wordOK = true) {LN : Array Table}
@@ -191,7 +143,7 @@ theorem normGensOK_spec (hg : gensOK = true) {cs ns : List (List ℕ)}
     constructor
     · exact conj_mem_closure_of_gens (fun s hs => (hgen c hc s hs).1) n
     · intro hn
-      have := conj_mem_closure_of_gens (c := (elemW c)⁻¹) (S := elemW '' {w | w ∈ ns})
+      have := conj_mem_closure_of_gens (y := (elemW c)⁻¹) (S := elemW '' {w | w ∈ ns})
         (fun s hs => (hgen c hc s hs).2) _ hn
       have e : (elemW c)⁻¹ * (elemW c * n * (elemW c)⁻¹) * ((elemW c)⁻¹)⁻¹ = n := by group
       rwa [e] at this
@@ -203,7 +155,7 @@ theorem commutatorEqOK_spec {tu tv ta : Table} {u v a : Equiv.Perm (Fin 1408)}
     (h : commutatorEqOK tu tv ta = true) : u * v * u⁻¹ * v⁻¹ = a := by
   simp only [commutatorEqOK, Bool.and_eq_true] at h
   obtain ⟨⟨hui, hvi⟩, h⟩ := h
-  exact (tblEq_iff_eq (Rep.compT (Rep.compT (Rep.compT hu hv) (Rep.inv_of_invOK hu hui))
+  exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT (Rep.compT hu hv) (Rep.inv_of_invOK hu hui))
     (Rep.inv_of_invOK hv hvi)) ha).1 h
 
 theorem enumW_gens_words {cap m : ℕ} {ws : List (List ℕ)} (h : enumW cap m ws = true) :

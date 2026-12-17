@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXRLayer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXRLayerTw
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterQ2TwoD
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -74,7 +75,7 @@ theorem twoCenterOdd_holds {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : TwoCenterO
     intro h
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h
     omega
-  have hTp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   intro i hk
   have hmem := outerD_two_mem_rationalComponent hK2 S hp hp2 hT hap h1 i hk
   rcases hk with hk | hk

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AResid
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -50,12 +51,12 @@ theorem s172ALayer_of_bridge
   have hH : S ⊓ cs (D ⊔ D₁) = (Subgroup.centralizer ({d₁} : Set (VecAut n)) ⊓
       Subgroup.centralizer ({d} : Set (VecAut n))).map L.Θ := by
     show S ⊓ Subgroup.centralizer ((D ⊔ D₁ : Subgroup Ω) : Set Ω) = _
-    rw [centralizer_sup, inf_inf_distrib_left, hcentD, hcentD₁,
+    rw [centralizer_sup_eq_inf, inf_inf_distrib_left, hcentD, hcentD₁,
       ← Subgroup.map_inf_eq _ _ _ L.hΘ, inf_comm]
   have hle : GL.fixSp d ≤ GL.fixSp d₁ := by
     intro u hu
     have hg : d₁ * d = d * d₁ := hcomm.symm
-    exact GL.mem_fixSp.2 (GL.fix_of_finrank_one hdfull (fun u hu => GL.cent_fix hg hu) u hu)
+    exact GL.mem_fixSp.2 (fix_of_finrank_one hdfull (fun u hu => GL.cent_fix hg hu) u hu)
   set dW : ↥(GL.fixSp d₁) ≃ₗ[ZMod 2] ↥(GL.fixSp d₁) := GL.resFix d₁ ⟨d, hdC⟩ with hdW
   have h3W : dW ^ 3 = 1 := by
     have h : (⟨d, hdC⟩ : Subgroup.centralizer ({d₁} : Set (VecAut n))) ^ 3 = 1 := Subtype.ext hd3
@@ -81,11 +82,11 @@ theorem s172ALayer_of_bridge
   obtain ⟨F, hFle, hFn, hFc, hFq, hF3, ⟨eQ⟩⟩ := GL.fullLayer h3W hfixW hmW (by omega : 2 ≤ r - 1)
   obtain ⟨hle', hnorm', hcomm'⟩ := GL.ext_layer hd₁3 hd₁one hdC F hFle hFn hFc
   have hNq' : CFSG.Open.IsQuasisimple ↥(F.map (GL.glueHom hc₁)) :=
-    isQuasisimple_map_inj _ (GL.glueHom_injective hc₁) hFq
+    HardMathSupport.Solomon.Coordinator.i227rk_isQuasisimple_map _ (GL.glueHom_injective hc₁) hFq
   have hNq : CFSG.Open.IsQuasisimple ↥((F.map (GL.glueHom hc₁)).map L.Θ) :=
-    isQuasisimple_map_inj _ L.hΘ hNq'
+    HardMathSupport.Solomon.Coordinator.i227rk_isQuasisimple_map _ L.hΘ hNq'
   have hlay := layer_eq_of_normal_quasisimple (Subgroup.map_mono hle')
-    (normal_map_subgroupOf L.Θ hle' hnorm') hNq (by
+    (k1566l2b_normal_subgroupOf_map L.Θ hle' hnorm') hNq (by
       rw [← Subgroup.map_commutator]
       exact Subgroup.map_mono hcomm')
   have hΞ : Function.Injective (L.Θ.comp (GL.glueHom hc₁)) :=

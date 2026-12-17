@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import CFSG.LieType.SeitzGeneration.ExcTorusE6Two
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -18,25 +19,6 @@ open scoped Matrix
 
 @[expose] def E6FourIsSol (v : Fin Tag.E6.rank → ZMod 5) : Prop :=
   ∀ j, ∑ i, (((wordMat Tag.E6 e6TwoWord) i j : ℤ) : ZMod 5) * v i = - v j
-
-private lemma prod_zpow_eq_zpow_sum {G : Type*} [CommGroup G] {ι : Type*}
-    (s : Finset ι) (y : G) (e : ι → ℤ) :
-    (∏ i ∈ s, y ^ e i) = y ^ (∑ i ∈ s, e i) := by
-  classical
-  refine Finset.induction_on s ?_ ?_
-  · simp
-  · intro a s ha ih
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
-
-private lemma rootChar_zeta {L : Type} [Field L] (ζ : Lˣ) (n : Fin Tag.E6.rank → ℕ)
-    (γ : Fin Tag.E6.rank → ℤ) :
-    rootChar (fun j => ζ ^ (n j)) γ = ζ ^ (∑ i, (n i : ℤ) * γ i) := by
-  change (∏ i, (ζ ^ n i) ^ γ i) = ζ ^ (∑ i, (n i : ℤ) * γ i)
-  calc (∏ i, (ζ ^ n i) ^ γ i)
-      = ∏ i, ζ ^ ((n i : ℤ) * γ i) :=
-        Finset.prod_congr rfl fun i _ => by rw [← zpow_natCast, ← zpow_mul]
-    _ = ζ ^ (∑ i, (n i : ℤ) * γ i) :=
-        prod_zpow_eq_zpow_sum Finset.univ ζ (fun i => (n i : ℤ) * γ i)
 
 private lemma zeta_zpow_eq_iff {L : Type} [Field L] (ζ : Lˣ) (hζ : IsPrimitiveRoot (ζ : L) 5)
     (m m' : ℤ) : ζ ^ m = ζ ^ m' ↔ m ≡ m' [ZMOD 5] := by

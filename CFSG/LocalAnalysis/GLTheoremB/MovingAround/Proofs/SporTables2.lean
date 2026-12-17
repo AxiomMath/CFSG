@@ -10,9 +10,12 @@ public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
+import Certificates.Kernel.KDenseP.Norton41508
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -33,8 +36,8 @@ theorem sporDownRow_of_sporTypes {s : TauCeti.SporadicName} {p : ℕ} (hp : p.Pr
       p ∣ Nat.card T → Good T → DownTypeOK s p T) :
     SporDownRow s p := by
   intro S _ _ _ e x hx I hI
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab hp hI
-  exact hG _ hsI hnab (Claims1116d.prime_dvd_card_pSimple hp hI) (h S e x hx I hI)
+  obtain ⟨hsI, hnab⟩ := GLTheoremA.chev_pSimple_simple_nonabelian hp hI
+  exact hG _ hsI hnab (Inputs2711c.dvd_card_pSimple hp hI) (h S e x hx I hI)
 
 theorem not_isChevSimple_of_card_181440 (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge)
     {T : Type} [Group T] [Finite T] (hc : Nat.card T = 181440) (q : ℕ) : ¬ IsChevSimple q T := by
@@ -52,7 +55,7 @@ theorem not_isChevSimple_of_card_181440 (hb : CFSG.HardMathSupport.Solomon.Coord
       simp only [ambiguousChev] at hi
       have hcn : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rw [hc] at hcn
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num [Nat.factorial] at hcn
     | _ => exact hi.elim
@@ -163,7 +166,7 @@ section S_sporDownRow_B_three
 
 
 theorem sporDownRow_B_three (hB3 : CFSG.HardMathSupport.Dickson.I271.TabBThreeBNoComp) : SporDownRow .B 3 :=
-  sporDownRow_B_three_of_types (SporTables.sporTypes_B_three CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  sporDownRow_B_three_of_types (SporTables.sporTypes_B_three RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hB3)
 
 end S_sporDownRow_B_three
@@ -172,7 +175,7 @@ section S_sporDownRow_M_three
 
 
 theorem sporDownRow_M_three (hB : CFSG.HardMathSupport.Dickson.I271.M3ResBNoComp) : SporDownRow .M 3 :=
-  sporDownRow_M_three_of_types (SporTables.sporTypes_M_three CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  sporDownRow_M_three_of_types (SporTables.sporTypes_M_three RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hB)
 
 end S_sporDownRow_M_three
@@ -183,7 +186,7 @@ section S_sporDownRow_B_five
 theorem sporDownRow_B_five
     (hB : CFSG.HardMathSupport.Dickson.I271.TabBFiveBNoComp) : SporDownRow .B 5 :=
   sporDownRow_B_five_of_types (SporTables.sporTypes_B_five_of_noComp
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hB)
 
 end S_sporDownRow_B_five
@@ -194,7 +197,7 @@ section S_sporDownRow_M_five
 theorem sporDownRow_M_five
     (hB : CFSG.HardMathSupport.Dickson.I271.CentFiveBNoComp (CFSG.Blueprint.NativeSporadic.Carrier .M)) :
     SporDownRow .M 5 :=
-  sporDownRow_M_five_of_types (SporTables.sporTypes_M_five CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  sporDownRow_M_five_of_types (SporTables.sporTypes_M_five RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hB)
 
 end S_sporDownRow_M_five
@@ -204,7 +207,7 @@ section S_sporDownRow_Fi24_five
 
 theorem sporDownRow_Fi24_five (h : SporTables.Fi24FiveA9) : SporDownRow .Fi24Prime 5 := by
   have hS := SporTables.sporTypes_Fi24_five CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group h
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group h
   refine sporDownRow_of_sporTypes Nat.prime_five hS fun T _ _ _ _ _ hT => ?_
   exact downTypeOK_of_not_chev fun q _ _ _ =>
     not_isChevSimple_of_card_181440 CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds hT q
@@ -233,7 +236,7 @@ theorem sporDownRow_Fi23_five (h : Fi23FiveNoA6) : SporDownRow .Fi23 5 := by
       CFSG.Blueprint.NativeSporadic.Fi23 := hC1.and h
   have hS : SporTypes 5 (fun T _ => (Nat.card T ∣ 241920 ∧ Nat.card T ≤ 5040) ∧ Nat.card T ≠ 360) .Fi23 :=
     sporTypes_of_model Nat.prime_five (typeInv_card fun N => (N ∣ 241920 ∧ N ≤ 5040) ∧ N ≠ 360)
-      (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi23).some hC
+      (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi23).some hC
   refine sporDownRow_of_sporTypes Nat.prime_five hS fun T _ _ _ hnab h5 hT => ?_
   obtain ⟨⟨hd, hle⟩, h360⟩ := hT
   refine downTypeOK_of_not_chev fun q hq hq2 hq5 hC => ?_
@@ -385,9 +388,9 @@ theorem downCompOK_B_xSeven
   have hxS : orderOf xSeven = 7 := orderOf_eq_prime P.x_pow P.x_ne
   intro I hI q hq hq2 hq7 hC
   exfalso
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab (by norm_num : Nat.Prime 7) hI
+  obtain ⟨hsI, hnab⟩ := GLTheoremA.chev_pSimple_simple_nonabelian (by norm_num : Nat.Prime 7) hI
   exact not_isChevSimple_seven CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds hnab
-    (Claims1116d.prime_dvd_card_pSimple (by norm_num : Nat.Prime 7) hI)
+    (Inputs2711c.dvd_card_pSimple (by norm_num : Nat.Prime 7) hI)
     (CFSG.HardMathSupport.Dickson.BMRows.census_B_seven xSeven hxS I hI) (h I hI) hq hq2 hq7 hC
 
 end S_downCompOK_B_xSeven
@@ -402,7 +405,7 @@ theorem sporDownRow_B_seven
   have hxS : orderOf CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven.xSeven = 7 :=
     orderOf_eq_prime P.x_pow P.x_ne
   refine sporDownRow_of_model' (by norm_num)
-    (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .B).some fun k hk => ?_
+    (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .B).some fun k hk => ?_
   obtain ⟨c, hc⟩ := isConj_iff.1 (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.bSeven_isConj hxS hk)
   have h2 := downCompOK_of_mulEquiv (by norm_num) (MulAut.conj c) (downCompOK_B_xSeven h)
   rwa [MulAut.conj_apply, hc] at h2
@@ -416,7 +419,7 @@ open CFSG.AGLEmbedding.Norton.MON5_7 (gw) in
 open CFSG.AGLEmbedding.Norton.Gen11 (gen11W0 gen11W1 gen11W2 gen11W3) in
 open CFSG.Monster.Generated (Gmat) in
 theorem sporDownRow_M_eleven (h : MElevenDown) : SporDownRow .M 11 := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨e1⟩ : Nonempty (Gmat ≃* (TauCeti.CFSGIndex.sporadic .M).Group) :=
     CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   refine sporDownRow_of_model' (by norm_num) e1 fun s hs => ?_
@@ -424,7 +427,7 @@ theorem sporDownRow_M_eleven (h : MElevenDown) : SporDownRow .M 11 := by
   obtain ⟨hx, hy, hxy, hx1, h3, h4, -, -⟩ := CFSG.AGLEmbedding.Norton.MON11_13.eleven_gw_facts
   have hy3 := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEleven.eleven_data_facts.1
   have hrot := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.eleven_rot_fact
-    Certificates.certificate41508
+    CertificateChecks.KernelKDenseP.Norton41508.c41508
   have hc : Commute (gw gen11W0) (gw gen11W1) := hxy
   obtain ⟨g, k, hgk⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.exists_conj_pow_of_eleven_lines
     (x₃ := gw gen11W2) (x₄ := gw gen11W3) hx hy hxy
@@ -449,7 +452,7 @@ section S_sporDownRow_M_thirteen
 open CFSG.AGLEmbedding.Norton.MON5_7 (gw) in
 open CFSG.Monster.Generated (Gmat) in
 theorem sporDownRow_M_thirteen (hA : MThirteenADown) (hB : MThirteenBDown) : SporDownRow .M 13 := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨e1⟩ : Nonempty (Gmat ≃* (TauCeti.CFSGIndex.sporadic .M).Group) :=
     CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   refine sporDownRow_of_model' (by norm_num) e1 fun s hs => ?_
@@ -469,7 +472,7 @@ open CFSG.Monster.Generated (Gmat) in
 theorem mElevenDown_of_card (h : ∀ I : Subgroup Gmat, GLAPComponent 11 (Subgroup.centralizer
       ({gw CFSG.AGLEmbedding.Norton.Gen11.gen11W0} : Set Gmat)) I → Nat.card (PSimple 11 I) = 95040) :
     MElevenDown := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   intro I hI
   exact downTypeOK_of_not_chev (not_isChevSimple_of_card_bound (h I hI) (by norm_num) (by norm_num)
     (by simp only [Nat.primeFactorsList_ofNat]; decide +kernel) (by decide) (by decide))
@@ -560,7 +563,7 @@ theorem sporDownRow_B_three_of_kGroup
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .B).Group) :
     SporDownRow .B 3 :=
   sporDownRow_B_three_of_types (SporTables.sporTypes_B_three_of_kGroup
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hK)
 
 end S_sporDownRow_B_three_of_kGroup
@@ -571,7 +574,7 @@ section S_sporDownRow_M_three_of_kGroup
 theorem sporDownRow_M_three_of_kGroup (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     SporDownRow .M 3 :=
   sporDownRow_M_three_of_types (SporTables.sporTypes_M_three_of_kGroup
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hK)
 
 end S_sporDownRow_M_three_of_kGroup
@@ -583,7 +586,7 @@ theorem sporDownRow_B_five_of_kGroup
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .B).Group) :
     SporDownRow .B 5 :=
   sporDownRow_B_five_of_types (SporTables.sporTypes_B_five_of_kGroup
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hK)
 
 end S_sporDownRow_B_five_of_kGroup
@@ -595,7 +598,7 @@ theorem sporDownRow_M_five_of_kGroup
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     SporDownRow .M 5 :=
   sporDownRow_M_five_of_types (SporTables.sporTypes_M_five_of_kGroup
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hK)
 
 end S_sporDownRow_M_five_of_kGroup

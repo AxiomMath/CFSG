@@ -5,6 +5,7 @@ import CFSG.Walter.Bender1970.S38.SmallQ
 import CFSG.Walter.Bender1970.S38.Types
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem g36Local_of_typeII
   have hTZ : ∀ t ∈ Vg, t ∈ Z → t = 1 := by
     intro t ht htZ
     obtain ⟨k, hk⟩ := h.exists_pow_eq_one ht
-    exact eq_one_of_pow_two_pow_eq_one hZodd htZ hk
+    exact eq_one_of_two_elem hZodd htZ hk
   have hinj : ∀ s ∈ Vg, ∀ t ∈ Vg, π s = π t → s = t := by
     intro s hs t ht hst
     have hz : s⁻¹ * t ∈ Z := by
@@ -101,7 +102,7 @@ theorem g36Local_of_typeII
         _ = (w⁻¹ * (w⁻¹ * v)) * v := by rw [← hzc w⁻¹]
         _ = (w * w)⁻¹ * (v * v) := by group
         _ = 1 := by rw [hw2, hv2, inv_one, one_mul]
-    have h1 := eq_one_of_pow_two_pow_eq_one hZodd hz hz2
+    have h1 := eq_one_of_two_elem hZodd hz hz2
     rw [inv_mul_eq_one] at h1
     exact h1
   obtain ⟨a₀, ha₀A, ha₀Z⟩ : ∃ a ∈ A₀, a ∉ Z := by
@@ -258,7 +259,7 @@ theorem g36Local_of_typeII
         have : φ z' ∈ Subgroup.zpowers x := hxeq ▸ Subgroup.mem_zpowers _
         exact ((Subgroup.zpowers_le).mpr hx2) this
       have hzX : Subgroup.zpowers (φ z') ≤ X := (Subgroup.zpowers_le).mpr ⟨z', rfl⟩
-      have hle := card_mul_card_le_of_inf_eq_bot hzX hRX hinf
+      have hle := card_mul_le_of_inf_eq_bot hzX hRX hinf
       rw [Nat.card_zpowers, hνord, hyord] at hle
       obtain ⟨hA4, hA8⟩ := card_mulAut_of_elementary hV2'
       have hXdvd : Nat.card X ∣ Nat.card (MulAut Vg) := Subgroup.card_subgroup_dvd_card X

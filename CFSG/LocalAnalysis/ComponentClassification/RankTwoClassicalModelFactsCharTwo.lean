@@ -49,12 +49,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -74,8 +71,8 @@ public noncomputable section
 namespace CFSG.ComponentClassification.RankTwoClassical
 
 open Subgroup CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.RankTwoStandard
-open CFSG.ComponentClassification.RankTwoChar2C0 (isCharacteristicP_centralizer_of_normal_pGroup_le
-  isCharacteristicP_centralizer_of_two_radical isCharacteristicP_centralizer_of_mulEquiv)
+open CFSG.ComponentClassification.RankTwoChar2C0 (isCharacteristicP_centralizer_of_two_radical
+  isCharacteristicP_centralizer_of_mulEquiv)
 
 section Linear
 
@@ -116,7 +113,7 @@ theorem isCharacteristicP_centralizer_projectiveSL {f n : ℕ} (hf : 1 ≤ f) (h
     obtain ⟨A, rfl, hAs⟩ := hlift c hc
     obtain ⟨u, hu, rfl⟩ := hq
     exact ⟨A * u * A⁻¹, conj_mem_flagKernel hs hAs hu, by rw [map_mul, map_mul, map_inv]⟩
-  refine isCharacteristicP_centralizer_of_normal_pGroup_le hQC hQp hnorm (fun c hc hcQ => ?_)
+  refine EvenSporadicStandard.M24Std.KForm.Mod.isCharacteristicP_two_centralizer_of_le hQC hQp hnorm (fun c hc hcQ => ?_)
   obtain ⟨A, rfl, hAs⟩ := hlift c hc
   rcases Nat.lt_or_ge n 3 with hn3 | hn3
   · obtain rfl : n = 2 := by omega
@@ -211,7 +208,7 @@ theorem isCharacteristicP_centralizer_statedSp {f r : ℕ} (hf : 1 ≤ f) (hr : 
     obtain ⟨g, rfl, hgs⟩ := hlift c hc
     obtain ⟨h, hh, rfl⟩ := hq
     exact ⟨g * h * g⁻¹, hconjR g hgs h hh, by rw [map_mul, map_mul, map_inv]⟩
-  refine isCharacteristicP_centralizer_of_normal_pGroup_le hQC hQp hnormQ (fun c hc hcQ => ?_)
+  refine EvenSporadicStandard.M24Std.KForm.Mod.isCharacteristicP_two_centralizer_of_le hQC hQp hnormQ (fun c hc hcQ => ?_)
   obtain ⟨g, rfl, -⟩ := hlift c hc
   have hgR : ∀ h ∈ R, g * h = h * g := by
     intro h hh

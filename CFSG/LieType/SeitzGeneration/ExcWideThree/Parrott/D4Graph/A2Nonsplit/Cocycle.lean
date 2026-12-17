@@ -114,67 +114,6 @@ section Groups
 
 variable {G : Type*} [Group G]
 
-theorem inf_zpowers_eq_bot_of_pow_three {H : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
-    (hx : x ∉ H) : H ⊓ Subgroup.zpowers x = ⊥ := by
-  rw [eq_bot_iff]
-  rintro y ⟨hyH, hyx⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hyx
-  have hk : x ^ k = x ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul, show x ^ (3 : ℤ) = 1 by exact_mod_cast hx3, one_zpow, mul_one]
-  rw [hk] at hyH ⊢
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  rcases (by omega : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) with h | h | h
-  · rw [h, zpow_zero]
-    exact Subgroup.one_mem _
-  · rw [h, zpow_one] at hyH
-    exact absurd hyH hx
-  · rw [h] at hyH
-    exfalso
-    apply hx
-    have e : x = (x ^ (2 : ℤ))⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← zpow_one_add]
-      exact_mod_cast hx3
-    rw [e]
-    exact H.inv_mem hyH
-
-theorem exists_pow_eq_of_pow_eq_one {C : Type*} [CommGroup C] [Finite C] [IsCyclic C] {n m : ℕ}
-    (hcard : Nat.card C = n * m) {x : C} (hx : x ^ m = 1) : ∃ t : C, t ^ n = x := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := C)
-  have hord : orderOf g = n * m := (orderOf_eq_card_of_forall_mem_zpowers hg).trans hcard
-  have hm : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card C := Nat.card_pos
-    rw [hcard] at this
-    simp at this
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 (hg x)
-  have h1 : (orderOf g : ℤ) ∣ j * m := by
-    rw [orderOf_dvd_iff_zpow_eq_one, zpow_mul, zpow_natCast]
-    exact hx
-  rw [hord] at h1
-  push_cast at h1
-  have h2 : (n : ℤ) ∣ j := by
-    have hm' : (m : ℤ) ≠ 0 := by exact_mod_cast hm
-    rw [mul_comm (n : ℤ) m, mul_comm j m] at h1
-    exact (mul_dvd_mul_iff_left hm').1 h1
-  obtain ⟨k, rfl⟩ := h2
-  exact ⟨g ^ k, by rw [← zpow_natCast, ← zpow_mul, mul_comm]⟩
-
-theorem exists_pow_succ_eq {L : Type} [Field L] [Finite L] {q : ℕ} (hq : Nat.card L = q ^ 2)
-    (hq1 : 1 ≤ q) {a : Lˣ} (ha : a ^ q = a) : ∃ t : Lˣ, t ^ (q + 1) = a := by
-  refine exists_pow_eq_of_pow_eq_one (m := q - 1) ?_ ?_
-  · rw [Nat.card_units, hq]
-    obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
-    have : (q' + 1) ^ 2 = (q' + 1 + 1) * (q' + 1 - 1) + 1 := by
-      rw [Nat.add_sub_cancel]
-      ring
-    omega
-  · have h : a ^ (q - 1) * a = a ^ q := by
-      rw [← pow_succ, Nat.sub_add_cancel hq1]
-    rw [ha] at h
-    exact mul_eq_right.1 h
-
 end Groups
 
 

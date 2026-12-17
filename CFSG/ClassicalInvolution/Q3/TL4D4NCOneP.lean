@@ -28,15 +28,6 @@ theorem symm_mem_statedOmega {E : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ F
   rw [statedOmega_eq_comap (coe_quadPlus 4 K), Subgroup.mem_comap]
   simpa using hE
 
-theorem toLinEquiv_mem_orthogonalGroup (g : StatedOmega (StatedQuadPlus 4 K)) :
-    toLinEquiv _ K g.val ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) := by
-  have h := Subgroup.mem_comap.mp ((statedOmega_eq_comap (coe_quadPlus 4 K)).le g.2)
-  exact Subgroup.commutator_le_self _ h
-
-theorem finrank_d4 : Module.finrank K (Fin 4 ⊕ Fin 4 → K) = 8 := by
-  rw [Module.finrank_fintype_fun_eq_card]
-  rfl
-
 theorem typeI_smul [Finite K] (hK : Nat.card K = 3) (β : MulAut (D4P K))
     (g : StatedOmega (StatedQuadPlus 4 K))
     (hg2 : ∀ x, toLinEquiv _ K g.val (toLinEquiv _ K g.val x) = x)
@@ -45,7 +36,7 @@ theorem typeI_smul [Finite K] (hK : Nat.card K = 3) (β : MulAut (D4P K))
   obtain ⟨-, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   set φ := toLinEquiv _ K g.val with hφ
   have hφO : φ ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) :=
-    toLinEquiv_mem_orthogonalGroup g
+    AGLEmbedding.TrialityTwo.toLinEquiv_mem_orthogonalGroup g
   have hii : φ * φ = 1 := LinearEquiv.ext hg2
   have hQ := nondegenerate_polarBilin_quadPlus 4 K
   have hc := isCompl_plusSp_minusSp h2 hii
@@ -104,7 +95,7 @@ theorem typeI_smul [Finite K] (hK : Nat.card K = 3) (β : MulAut (D4P K))
     apply Subtype.ext
     rw [statedPointAction_mk_submodule, pointMk_submodule]
     simp only [MulEquiv.apply_symm_apply]
-    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe,
+    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
       T.eich_fix hE hp₀ hq₀ ha₀]
   · intro W hW hts hall
     refine T.no_invariant_ts h2 hQ (U := W) (by rw [hW, finrank_d4]) ?_ ?_

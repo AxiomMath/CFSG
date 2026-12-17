@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1Five
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -34,25 +39,25 @@ theorem simpleElemRank_of_model {p r : ℕ} {s : TauCeti.SporadicName} {Q : Type
 
 
 theorem i1017LyRank_holds : I1017LyRank :=
-  simpleElemRank_of_model (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Ly).some
-    CFSG.SectionRank.Ly_elementary_three_rank_four
+  simpleElemRank_of_model (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Ly).some
+    CertificateChecks.KernelLocalQT.ly_elem
 
 theorem i1017CoTwoRank_holds : I1017CoTwoRank :=
-  simpleElemRank_of_model (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Co2).some
-    CFSG.SectionRank.Co2_elementary_three_rank_four
+  simpleElemRank_of_model (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Co2).some
+    CertificateChecks.KernelLocalQT.co2_elem
 
 theorem i1017SuzRank_holds : I1017SuzRank :=
-  simpleElemRank_of_model (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Suz).some
-    CFSG.SectionRank.Suz_elementary_three_rank_four
+  simpleElemRank_of_model (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Suz).some
+    CertificateChecks.KernelLocalQT.suz_elem
 
 theorem i1017ThRank_holds : I1017ThRank :=
-  simpleElemRank_of_model (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Th).some
-    CFSG.SectionRank.Th_elementary_three_rank_four
+  simpleElemRank_of_model (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Th).some
+    CertificateChecks.KernelLocalQT.th_elem
 
 open CFSG.Sporadic.Co1Schreier in
 theorem i1017CoOneRank_holds : I1017CoOneRank := by
-  obtain ⟨hfin, -, -, ⟨b⟩⟩ := CFSG.HardMathSupport.Dickson.I271.TabCo1.co1_model_five
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  obtain ⟨hfin, -, -, ⟨b⟩⟩ := HardMathSupport.Timmesfeld.SporadicBalance.Co1S.co1_model
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   show SimpleElemRank 3 .Co1 5
   refine simpleElemRank_of_model (p := 3) (r := 5) (s := .Co1) (Q := ↥GA) ?_ ?_
   · exact b

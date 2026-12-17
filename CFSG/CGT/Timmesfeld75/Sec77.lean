@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec77Q
 public import CFSG.CGT.Timmesfeld75.Sec77Stmt
 public import CFSG.CGT.Timmesfeld75.Sec76
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -152,8 +153,8 @@ theorem Sec6Ctx.sec77_core (h66 : Sec66) (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec
   obtain ⟨fx, vx, hfvx, hvx, hfx0, hdx⟩ := M.exists_data hxD hxT
   obtain ⟨fz, vz, hfvz, hvz, hfz0, hdz⟩ := M.exists_data hzD hzT
   set wy := Multiplicative.toAdd (M.φ ⟨y, hyT⟩) with hwy
-  have hct_x : ⁅x, y⁆ ∈ T := comm_mem_of_mem_normalizer hxN hyT
-  have hct_z : ⁅z, y⁆ ∈ T := comm_mem_of_mem_normalizer hzN hyT
+  have hct_x : ⁅x, y⁆ ∈ T := commutator_mem_of_normalizes hxN hyT
+  have hct_z : ⁅z, y⁆ ∈ T := commutator_mem_of_normalizes hzN hyT
   have hxy : ⁅x, y⁆ = c := by
     rw [commutatorElement_def, hxi, hyi, hcdef_c, pow_two]
     group

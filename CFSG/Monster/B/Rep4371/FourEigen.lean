@@ -114,13 +114,13 @@ theorem axisE_mul_cross {w : Fin 24 → ℚ} (hw : w ⬝ᵥ uQ (shortCls hr) = 0
   have hw' : uQ (shortCls hr) ⬝ᵥ w = 0 := by rw [dotProduct_comm]; exact hw
   set u := uQ (shortCls hr)
   have h1 : vecMulVec u u * vecMulVec u w = (32 : ℚ) • vecMulVec u w := by
-    rw [vecMulVec_mul_vecMulVec, uQ_dotProduct_uQ_self, vecMulVec_smul]
+    rw [vecMulVec_mul_vecMulVec, Griess.uQ_dotProduct_self, vecMulVec_smul]
   have h2 : vecMulVec u u * vecMulVec w u = 0 := by
     rw [vecMulVec_mul_vecMulVec, hw', zero_smul, vecMulVec_zero]
   have h3 : vecMulVec u w * vecMulVec u u = 0 := by
     rw [vecMulVec_mul_vecMulVec, hw, zero_smul, vecMulVec_zero]
   have h4 : vecMulVec w u * vecMulVec u u = (32 : ℚ) • vecMulVec w u := by
-    rw [vecMulVec_mul_vecMulVec, uQ_dotProduct_uQ_self, vecMulVec_smul]
+    rw [vecMulVec_mul_vecMulVec, Griess.uQ_dotProduct_self, vecMulVec_smul]
   rw [axisE_coe hr, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_add, Matrix.add_mul, h1, h2, h3,
     h4]
   module
@@ -172,7 +172,7 @@ theorem Rmat_mulVec_of_mem_Splus {q : SpinIdx → ℚ} (hq : q ∈ Splus r) :
     rw [← coe_Q_eq_sgn_smul_Rmat hr]
     exact hq
   rw [← vecMul_transpose, Rmat_symm]
-  have hσ := sgn_sq (centralCoord r)
+  have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
   calc q ᵥ* Rmat (shortCls hr)
       = (sgn (centralCoord r) * sgn (centralCoord r)) • (q ᵥ* Rmat (shortCls hr)) := by
         rw [hσ, one_smul]
@@ -190,7 +190,7 @@ theorem gmul_axis_tensor {q : SpinIdx → ℚ} (hq : q ∈ Splus r) :
     simp [qf_zero]
   · rw [axisMul_W hr, Nm_tensorLin, mul_vecMulVec', Rmat_mulVec_of_mem_Splus hr hq, axisE_coe hr]
     simp only [Matrix.mul_smul, Matrix.smul_mul, smul_vecMulVec, vecMulVec_mul_vecMulVec,
-      uQ_dotProduct_uQ_self, vecMulVec_smul]
+      Griess.uQ_dotProduct_self, vecMulVec_smul]
     change _ = (4 : ℚ) • vecMulVec q (uQ (shortCls hr))
     rcases sgn_eq_one_or (centralCoord r) with h | h <;> rw [h] <;> module
 
@@ -360,7 +360,7 @@ theorem W_part_of_mem_V4 {v : SpaceB} (hv : gmul (axis r) v = (4 : ℚ) • v) :
   obtain ⟨hNE, hRN⟩ := key
   refine ⟨(32 : ℚ)⁻¹ • (N *ᵥ uQ (shortCls hr)), ?_, ?_⟩
   · set q := (32 : ℚ)⁻¹ • (N *ᵥ uQ (shortCls hr)) with hq
-    have hσ := sgn_sq (centralCoord r)
+    have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
     have hRN' : R * N = sgn (centralCoord r) • N := by
       calc R * N = (sgn (centralCoord r) * sgn (centralCoord r)) • (R * N) := by
             rw [hσ, one_smul]
@@ -400,8 +400,8 @@ theorem A_part_of_mem_V4 {v : SpaceB} (hv : gmul (axis r) v = (4 : ℚ) • v) :
   set u := uQ (shortCls hr) with hu
   set A := Am v with hA
   set σ := sgn (centralCoord r) with hσdef
-  have hσ : σ * σ = 1 := sgn_sq _
-  have huu : u ⬝ᵥ u = 32 := uQ_dotProduct_uQ_self _
+  have hσ : σ * σ = 1 := CFSG.Monster.sgn_mul_self _
+  have huu : u ⬝ᵥ u = 32 := Griess.uQ_dotProduct_self _
   have eqA : (4 : ℚ) • ((axisE r : Matrix (Fin 24) (Fin 24) ℚ) * A +
       A * (axisE r : Matrix (Fin 24) (Fin 24) ℚ)) -
       (8 * σ * xs v (shortCls hr)) • (axisE r : Matrix (Fin 24) (Fin 24) ℚ) = (4 : ℚ) • A := by
@@ -520,7 +520,7 @@ theorem eq_partnerOf_of_tau_ne_zero {d e : ShortIdx} (he : PartnerCls hr e)
 theorem inXLin_apply (x : SpaceX) : inXLin x = inX x := rfl
 
 theorem Xlift_rep_apply (d e : ShortIdx) : Xlift (rep d.1) e = if e = d then 1 else 0 := by
-  rw [Xlift_rep_eq, Pi.single_apply]
+  rw [Visible.Xlift_rep, Pi.single_apply]
 
 theorem Xlift_mul_rep_apply {d : ShortIdx} (hd : PartnerCls hr d) (e : ShortIdx) :
     Xlift (r * rep d.1) e = sgn (centralCoord r) * tau (shortCls hr) d e := by
@@ -535,7 +535,7 @@ theorem X_part_of_mem_V4 {v : SpaceB} (hv : gmul (axis r) v = (4 : ℚ) • v)
   classical
   set x := xs v with hxdef
   set σ := sgn (centralCoord r) with hσdef
-  have hσ : σ * σ = 1 := sgn_sq _
+  have hσ : σ * σ = 1 := CFSG.Monster.sgn_mul_self _
   have hsum_partner : ∀ {d : ShortIdx} (hd : PartnerCls hr d),
       ∑ f, x f * tau (shortCls hr) f d = x (partnerOf hr hd) * tau (shortCls hr) (partnerOf hr hd) d := by
     intro d hd
@@ -787,7 +787,7 @@ theorem xdiffVec_eq_smul {s s' : Q} (hs : IsPartner hr s) (hs' : IsPartner hr s'
     have e2 := xdiff_coord hr hs' e
     rw [hc] at e2
     rw [Pi.smul_apply, smul_eq_mul, e1, e2]
-    have hσ := sgn_sq (centralCoord s)
+    have hσ := CFSG.Monster.sgn_mul_self (centralCoord s)
     set K := (if e = (⟨coordOf s, hs.1⟩ : ShortIdx) then (1 : ℚ) else 0) -
       sgn (centralCoord r) * tau (shortCls hr) ⟨coordOf s, hs.1⟩ e
     linear_combination (-(sgn (centralCoord s') * K)) * hσ
@@ -804,10 +804,6 @@ theorem xdiff_apply_eq_zero {s : Q} (hs : IsPartner hr s) {e : ShortIdx}
     Xlift_apply_of_short (isShortCoord_mul_of_partner hr hs),
     ite_eq_right (fun h => h1 (congrArg Subtype.val h)),
     ite_eq_right (fun h => h2 (congrArg Subtype.val h)), sub_zero]
-
-theorem bform_inX_inX' (x y : SpaceX) : bform (inX x) (inX y) = x ⬝ᵥ y := by
-  rw [bform_mk]
-  simp
 
 theorem bform_xdiffVec_self_ne_zero {s : Q} (hs : IsPartner hr s) :
     bform (xdiffVec r s) (xdiffVec r s) ≠ 0 := by
@@ -843,7 +839,7 @@ theorem xdiff_representatives {ι : Type*} (s : ι → Q) (hs : ∀ i, IsPartner
     rw [hk i (hi.imp Eq.symm Eq.symm), hk j (hj.imp Eq.symm Eq.symm)]
   have horth : Pairwise fun i j => bform (xdiffVec r (s i)) (xdiffVec r (s j)) = 0 := by
     intro i j hij
-    rw [xdiffVec, xdiffVec, bform_inX_inX', dotProduct]
+    rw [xdiffVec, xdiffVec, Parity.bform_inX_inX, dotProduct]
     refine Finset.sum_eq_zero fun e _ => ?_
     by_cases hi : e.1 = coordOf (s i) ∨ e.1 = coordOf (r * s i)
     · by_cases hj : e.1 = coordOf (s j) ∨ e.1 = coordOf (r * s j)

@@ -10,9 +10,17 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Assembly.GL83LieDefs
 import CFSG.Walter.Bender1970.S3.CoreExchangeTools
 import CFSG.GroupTheory.SupCommute
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.Bender1970.S1.FixedPointFree
+import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+import CFSG.Walter.Bender1970.S1.QdNotInvolved
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -20,24 +28,6 @@ namespace CFSG.StandardType
 
 open CFSG.ClassicalInvolution.Phan CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
   CFSG.RankThree.Classical2 CFSG.LocalAnalysis.ComponentInitial
-
-theorem ggNSPosPC_ufd {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
-    {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G}
-    (h : GGNSLocalHyp p B Bs K f n ψ) : UnitaryFieldData 2 f K where
-  prime := Nat.prime_two
-  one_le := by
-    by_contra hf
-    have hf0 : f = 0 := by omega
-    subst hf0
-    have hp2 : p ∣ 2 := by simpa using h.dvd
-    exact h.odd ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).mp hp2)
-  card := by rw [h.card, ← pow_mul, Nat.mul_comm]
-
-theorem ggNSPosPC_exists_zeta {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
-    {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G}
-    (h : GGNSLocalHyp p B Bs K f n ψ) :
-    ∃ ζ : Kˣ, orderOf ζ = p ∧ ζ ^ (2 ^ f + 1) = 1 :=
-  CFSG.RankThree.Classical2.exists_orderOf_eq_norm_one (ggNSPosPC_ufd h) h.prime h.dvd
 
 section Kernel
 
@@ -314,24 +304,24 @@ theorem ggNSPosPC_t_mul_self {n f : ℕ} {K : Type} [Field K] [Finite K] [CharP 
 theorem ggNSPosPC_psi_t_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
     {ψ : Su K 2 f n →* G} (h : GGNSLocalHyp p B Bs K f n ψ) (hn : 2 ≤ n) :
-    ψ (ggNSPosPC_t (ggNSPosPC_ufd h) hn) ≠ 1 := by
+    ψ (ggNSPosPC_t (ggNSPosPE3_ufd h) hn) ≠ 1 := by
   intro h1
-  have htker : ggNSPosPC_t (ggNSPosPC_ufd h) hn ∈ ψ.ker := h1
+  have htker : ggNSPosPC_t (ggNSPosPE3_ufd h) hn ∈ ψ.ker := h1
   have hcenter := h.ker htker
   have hcomm : ∀ g : Su K 2 f n,
-      ggNSPosPC_t (ggNSPosPC_ufd h) hn * g = g * ggNSPosPC_t (ggNSPosPC_ufd h) hn :=
+      ggNSPosPC_t (ggNSPosPE3_ufd h) hn * g = g * ggNSPosPC_t (ggNSPosPE3_ufd h) hn :=
     fun g => (Subgroup.mem_center_iff.mp hcenter g).symm
   have hGL : ∀ g ∈ unitarySU 2 f K n,
-      (ggNSPosPC_t (ggNSPosPC_ufd h) hn : GL (Fin n) K) * g =
-        g * (ggNSPosPC_t (ggNSPosPC_ufd h) hn : GL (Fin n) K) := by
+      (ggNSPosPC_t (ggNSPosPE3_ufd h) hn : GL (Fin n) K) * g =
+        g * (ggNSPosPC_t (ggNSPosPE3_ufd h) hn : GL (Fin n) K) := by
     intro g hg
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hg' : g ∈ SUid (unitaryInvolution K 2 f) n := by
-      rwa [SUid_eq_statedSU (ggNSPosPC_ufd h).card_eq_sq n]
+      rwa [SUid_eq_statedSU (ggNSPosPE3_ufd h).card_eq_sq n]
     have := hcomm ⟨g, hg'⟩
     exact congrArg Subtype.val this
   exact TableBUM.monoSwap_not_mem_scalars (show (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ by simp) 1
-    (TableBUE.mem_scalars_of_commute (ggNSPosPC_ufd h) h.prime h.dvd hGL)
+    (TableBUE.mem_scalars_of_commute (ggNSPosPE3_ufd h) h.prime h.dvd hGL)
 
 
 theorem ggNSPosPC_uconst_of_permutation_central {n : ℕ} {K : Type} [Field K] [Finite K]

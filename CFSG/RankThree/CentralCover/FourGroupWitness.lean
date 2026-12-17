@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.CentralExtension.ThreeCoverCubeLifting
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 
 public noncomputable section
@@ -14,31 +15,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_eq_mul_of_le_normalizer {N H : Subgroup G} (hle : H ≤ normalizer (N : Set G))
-    (hdisj : N ⊓ H = ⊥) : Nat.card (N ⊔ H : Subgroup G) = Nat.card N * Nat.card H := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun p : N × H => (⟨p.1 * p.2, mul_mem_sup p.1.2 p.2.2⟩ : (N ⊔ H : Subgroup G))) ⟨?_, ?_⟩)
-  · rintro ⟨n, k⟩ ⟨n', k'⟩ he
-    have he' : (n : G) * k = n' * k' := congrArg Subtype.val he
-    have hmem : (n' : G)⁻¹ * n ∈ N ⊓ H := by
-      refine ⟨N.mul_mem (N.inv_mem n'.2) n.2, ?_⟩
-      have heq : (n' : G)⁻¹ * n = k' * (k : G)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← he', mul_inv_cancel_right]
-      rw [heq]
-      exact H.mul_mem k'.2 (H.inv_mem k.2)
-    rw [hdisj, mem_bot, inv_mul_eq_one] at hmem
-    have hn : n' = n := Subtype.ext hmem
-    subst hn
-    rw [Subtype.ext (mul_left_cancel he')]
-  · rintro ⟨g, hg⟩
-    have hg' : g ∈ (N : Set G) * (H : Set G) := by
-      rw [← coe_mul_of_right_le_normalizer_left N H hle]
-      exact hg
-    obtain ⟨n, hn, k, hk, rfl⟩ := hg'
-    exact ⟨(⟨n, hn⟩, ⟨k, hk⟩), rfl⟩
 
 end General
 
@@ -288,7 +264,7 @@ theorem quotient_facts {V : Subgroup G} (hV : (V : Set G) = {1, g₁, g₂, g₃
     norm_num
   refine ⟨hK, h.orderOf_eq_three, hN, hdisj,
     (coe_mul_of_right_le_normalizer_left V (zpowers c) (zpowers_le.2 hN)).symm, ?_⟩
-  rw [card_sup_eq_mul_of_le_normalizer (zpowers_le.2 hN) hdisj, hcard, Nat.card_zpowers,
+  rw [inv_card_sup (zpowers_le.2 hN) hdisj, hcard, Nat.card_zpowers,
     h.orderOf_eq_three]
 
 theorem zpow_cases (k : ℤ) : c ^ k = 1 ∨ c ^ k = c ∨ c ^ k = c ^ 2 := by

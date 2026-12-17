@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Lemma36Init
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.TopStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.ModelCert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +68,7 @@ theorem exists_jstar (hC : InCG G n U T s) (hn : 2 ≤ n) (hOu : Out G (U (n - 1
       exact mem_centralizer_iff.2 fun b hb => (hcomm a ha b hb).symm
     · exact h
   have hsN : s (n - 1) ∈ normalizer ((U (n - 1) : Subgroup G) : Set G) :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.2 hinv.symm
+    sz32b_mem_normalizer_iff_map.2 hinv.symm
   obtain ⟨c, hcC, hact⟩ := hOu.exists_mem_centralizer_act_eq hsN
   have hsq : ∀ y ∈ U (n - 1), s (n - 1) * s (n - 1) * y = y * (s (n - 1) * s (n - 1)) :=
     fun y hy => by
@@ -105,7 +108,7 @@ theorem exists_jstar (hC : InCG G n U T s) (hn : 2 ≤ n) (hOu : Out G (U (n - 1
   have hQs : U (n - 1 - 1) ≤ centralizer ({s (n - 1)} : Set G) := by
     intro q hq
     have h1 := helem.2.2.2.1 hq
-    rw [Step.centralizer_sup_zpowers] at h1
+    rw [centralizer_sup_zpowers] at h1
     exact h1.2
   have hQc : U (n - 1 - 1) ≤ U (n - 1) ⊓ centralizer ({c} : Set G) := by
     intro q hq

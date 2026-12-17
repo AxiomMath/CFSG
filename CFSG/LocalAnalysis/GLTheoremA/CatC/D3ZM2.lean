@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZM1
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ITitsD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Rank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -14,21 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped Pointwise
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
-
-theorem mem_normalizer_of_map_conj {G : Type*} [Group G] (S : Subgroup G) (y : G)
-    (h : S.map (MulAut.conj y).toMonoidHom = S) : y ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : y * x * y⁻¹ ∈ S.map (MulAut.conj y).toMonoidHom := ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨s, hs, hsx⟩ := hx
-    have h2 : y * s * y⁻¹ = y * x * y⁻¹ := by simpa [MulAut.conj_apply] using hsx
-    have : s = x := by simpa using h2
-    rwa [this] at hs
 
 section Main
 
@@ -42,7 +30,7 @@ theorem d3_fourgroup_false {n : ℕ} (hK : Nat.card K = 3 ^ n) {t : MulAut (D4Mo
     (hA₁ : ∀ a ∈ A, y₁ * a * y₁⁻¹ = a) : False := by
   classical
   have := charP_three_of_card hK
-  have hn : 1 ≤ n := one_le_of_card_field hK
+  have hn : 1 ≤ n := one_le_of_card_eq_pow hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (D4Model K) := inferInstance
   have hBT := holds_D4Model_three hK hn

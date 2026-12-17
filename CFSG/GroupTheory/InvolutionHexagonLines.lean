@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.SevenInvolutionWreathLawGraph
 public import CFSG.GroupTheory.InvolutionHexagonIncidence
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -17,17 +20,6 @@ abbrev InvLine (G : Type*) [Group G] : Type _ :=
 
 abbrev invInc (G : Type*) [Group G] (p : {g : G // orderOf g = 2}) (T : InvLine G) : Prop :=
   (p : G) ∈ T.1
-
-theorem orderOf_mul_eq_two {u v : G} (hu : orderOf u = 2) (hv : orderOf v = 2) (huv : u ≠ v)
-    (hc : u * v = v * u) : orderOf (u * v) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hu1 := mul_self_of_orderOf_eq_two hu
-  have hv1 := mul_self_of_orderOf_eq_two hv
-  refine orderOf_eq_prime ?_ fun h => huv ?_
-  · rw [sq, mul_assoc, ← mul_assoc v, ← hc, mul_assoc, hv1, mul_one, hu1]
-  · calc u = u * (v * v) := by rw [hv1, mul_one]
-      _ = (u * v) * v := by rw [mul_assoc]
-      _ = v := by rw [h, one_mul]
 
 theorem InvLine.orderOf_of_mem (T : InvLine G) {x : G} (hx : x ∈ T.1) : orderOf x = 2 := by
   obtain ⟨u, v, hu, hv, huv, hc, hT⟩ := T.2
@@ -47,15 +39,10 @@ theorem InvLine.commute_of_mem (T : InvLine G) {x y : G} (hx : x ∈ T.1) (hy : 
   rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl
   exacts [rfl, huv, h1, huv.symm, rfl, h2, h1.symm, h2.symm, rfl]
 
-omit [Group G] in
-theorem ncard_triple {a b c : G} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    ({a, b, c} : Set G).ncard = 3 :=
-  Set.ncard_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩
-
 theorem ncard_line_triple {u v : G} (hu : orderOf u = 2) (hv : orderOf v = 2) (huv : u ≠ v) :
     ({u, v, u * v} : Set G).ncard = 3 := by
-  refine ncard_triple huv (fun h => ne_one_of_orderOf_eq_two hv ?_)
-    (fun h => ne_one_of_orderOf_eq_two hu ?_)
+  refine ncard_triple huv (fun h => fendel_ne_one hv ?_)
+    (fun h => fendel_ne_one hu ?_)
   · exact (mul_eq_left.mp h.symm)
   · exact (mul_eq_right.mp h.symm)
 

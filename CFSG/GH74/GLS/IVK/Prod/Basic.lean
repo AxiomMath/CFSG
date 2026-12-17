@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Statements.Sec3
 public import CFSG.GH74.GLS.IVK.L2.SLConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -179,11 +180,6 @@ theorem exists_conj₁ [Finite H] (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (h
   exact congrArg Subtype.val this
 
 
-theorem swap_mem₁ {t : H} (hK : K₁.map (MulAut.conj t).toMonoidHom = K₂) {a : H} (ha : a ∈ K₁) :
-    t * a * t⁻¹ ∈ K₂ := by
-  rw [← hK]
-  exact ⟨a, ha, rfl⟩
-
 theorem swap_mem₂ {t : H} (ht2 : t * t = 1) (hK : K₁.map (MulAut.conj t).toMonoidHom = K₂)
     {b : H} (hb : b ∈ K₂) : t * b * t⁻¹ ∈ K₁ := by
   rw [← hK] at hb
@@ -199,7 +195,7 @@ theorem swap_mem₂ {t : H} (ht2 : t * t = 1) (hK : K₁.map (MulAut.conj t).toM
 
 theorem t_comm_z (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁ ⊓ K₂) (hz1 : z ≠ 1) {t : H}
     (ht2 : t * t = 1) (hK : K₁.map (MulAut.conj t).toMonoidHom = K₂) : t * z * t⁻¹ = z := by
-  have hmem : t * z * t⁻¹ ∈ K₁ ⊓ K₂ := ⟨swap_mem₂ ht2 hK hz.2, swap_mem₁ hK hz.1⟩
+  have hmem : t * z * t⁻¹ ∈ K₁ ⊓ K₂ := ⟨swap_mem₂ ht2 hK hz.2, mem_of_map hK hz.1⟩
   have hne : t * z * t⁻¹ ≠ 1 := by
     intro h1
     apply hz1
@@ -225,3 +221,27 @@ end ProdSL2
 end Prod
 
 end CFSG.GH74.GLS.IVK
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Proofs2.Lemma31g
+open Subgroup
+open CFSG.GH74.GLS.IVK
+open CFSG.Semidihedral
+open scoped commutatorElement
+variable {H : Type} [Group H] {K₁ : Subgroup H} {K₂ : Subgroup H} {F₁ : Type} {F₂ : Type} [Field F₁] [Field F₂]
+
+public theorem odd_card_fst (h : ProdSL2 H K₁ K₂ F₁ F₂) [Finite F₁] {z : H} (hz : z ∈ K₁ ⊓ K₂)
+    (hz1 : z ≠ 1) : Odd (Nat.card F₁) := by
+  have hF : ringChar F₁ ≠ 2 := by
+    intro hc
+    apply (h.z_data₁ hz hz1).1
+    have := CharP.cast_eq_zero F₁ (ringChar F₁)
+    rw [hc] at this
+    exact_mod_cast this
+  have : Fintype F₁ := Fintype.ofFinite F₁
+  have h2 := FiniteField.odd_card_of_char_ne_two hF
+  rw [Nat.card_eq_fintype_card]
+  exact Nat.odd_iff.mpr h2
+
+end CFSG.GH74.GLS.IVK.Proofs2.Lemma31g

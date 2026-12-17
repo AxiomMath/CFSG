@@ -43,10 +43,10 @@ theorem factorization_three_numerator_E6 {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q - 
   have k5 := key 5 (by norm_num)
   have k2 := key 2 (by norm_num)
   have h3q : (q ^ 36).factorization 3 = 0 := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    rw [Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd (not_dvd_of_dvd_sub_one Nat.prime_three hq h3), mul_zero]
   simp only [Nat.factorization_mul, mul_ne_zero_iff, ne_eq, hq0, h12, h9, h8, h6, h5, h2,
-    not_false_eq_true, and_self, Finsupp.add_apply, h3q, k12, k9, k8, k6, k5, k2, f12, f9, f8,
+    not_false_eq_true, and_self, add_apply, h3q, k12, k9, k8, k6, k5, k2, f12, f9, f8,
     f6, f5, f2]
   ring
 
@@ -54,21 +54,14 @@ theorem factorization_three_mul_51840 {q : ℕ} (h3 : 3 ∣ q - 1) (hq : 1 < q) 
     ((q - 1) ^ 6 * 51840).factorization 3 = 6 * (q - 1).factorization 3 + 4 := by
   have h0 : q - 1 ≠ 0 := by omega
   have h : (51840 : ℕ).factorization 3 = 4 := by decide +kernel
-  rw [Nat.factorization_mul (pow_ne_zero _ h0) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, h]
+  rw [Nat.factorization_mul (pow_ne_zero _ h0) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, smul_eq_mul, h]
 
 end Arith
 
 section Index
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem card_weylGroup_E6 : Nat.card (WeylGroup .E6) = 51840 := by
-  classical
-  have h := sum_length_E6 1
-  simp only [one_pow, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ] at h
-  rw [Nat.card_eq_fintype_card, h]
-  simp [geomSum]
 
 omit [Finite K] in
 theorem card_torusSub_E6 :
@@ -116,10 +109,10 @@ theorem index_monomialSub_not_dvd_three (h3 : 3 ∣ Nat.card K - 1) :
   have e2 := congrArg (fun n => n.factorization 3) hN
   have hS0 : Nat.card (adjointGroup .E6 K) ≠ 0 := Nat.card_pos.ne'
   have hN0 : Nat.card (monomialSub .E6 K) ≠ 0 := Nat.card_pos.ne'
-  rw [Nat.factorization_mul hS0 (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul hS0 (by norm_num), add_apply,
     Nat.Prime.factorization_self Nat.prime_three,
     factorization_three_numerator_E6 hq h3] at e1
-  rw [Nat.factorization_mul hN0 (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul hN0 (by norm_num), add_apply,
     Nat.Prime.factorization_self Nat.prime_three,
     factorization_three_mul_51840 h3 hq] at e2
   omega

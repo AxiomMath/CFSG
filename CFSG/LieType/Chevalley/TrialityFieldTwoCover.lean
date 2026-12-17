@@ -3,6 +3,11 @@ module
 public import CFSG.LieType.Chevalley.TrialityFieldTwoRelations
 public import CFSG.LocalAnalysis.ComponentInitial.EvenPairingCover
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public noncomputable section
 
@@ -16,21 +21,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_mem_closure_of_commute {X : Set G} (hX : ∀ x ∈ X, ∀ y ∈ X, Commute x y)
-    {a b : G} (ha : a ∈ Subgroup.closure X) (hb : b ∈ Subgroup.closure X) : Commute a b := by
-  have h1 : ∀ x ∈ X, ∀ b ∈ Subgroup.closure X, Commute x b := by
-    intro x hx b hb
-    induction hb using Subgroup.closure_induction with
-    | mem y hy => exact hX x hx y hy
-    | one => exact Commute.one_right x
-    | mul y z _ _ hy hz => exact hy.mul_right hz
-    | inv y _ hy => exact hy.inv_right
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact h1 x hx b hb
-  | one => exact Commute.one_left b
-  | mul x y _ _ hx hy => exact hx.mul_left hy
-  | inv x _ hx => exact hx.inv_left
 
 theorem card_closure_singleton_le {y : G} (hy : y * y = 1) :
     Nat.card (Subgroup.closure ({y} : Set G)) ≤ 2 := by
@@ -46,7 +36,7 @@ theorem card_closure_union_le [Finite G] {X Y : Set G} {q : ℕ}
     rw [Subgroup.closure_le]
     intro x hx
     have hfwd : ∀ h ∈ Subgroup.closure Y, x * h * x⁻¹ ∈ Subgroup.closure Y := fun h hh =>
-      LinearCover.conj_mem_closure (hconj x hx) hh
+      conj_mem_closure_of (hconj x hx) hh
     have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hinv x hx)
     rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
     intro h
@@ -124,12 +114,12 @@ theorem genD_comm
   · exact Commute.refl _
 
 theorem Dg_comm {x y : E} (hx : x ∈ L.Dg) (hy : y ∈ L.Dg) : Commute x y :=
-  commute_of_mem_closure_of_commute L.genD_comm hx hy
+  commute_of_mem_closure_pairwise L.genD_comm hx hy
 
 theorem conj_mem_Dg {x : E} (hx : ∀ c, x * L.L3.A c * x⁻¹ ∈ L.Dg)
     (h5 : x * ⁅L.L0.A 1, L.L3.A 1⁆ * x⁻¹ ∈ L.Dg) (h6 : x * ⁅L.L2.A 1, L.L3.A 1⁆ * x⁻¹ ∈ L.Dg)
     {d : E} (hd : d ∈ L.Dg) : x * d * x⁻¹ ∈ L.Dg := by
-  refine LinearCover.conj_mem_closure ?_ hd
+  refine conj_mem_closure_of ?_ hd
   rintro _ (⟨c, rfl⟩ | rfl | rfl)
   · exact hx c
   · exact h5
@@ -257,7 +247,7 @@ theorem orbitProd_mem_heightSeries
 theorem commutator_A0_A2_mem_Sg
     (s t : K) : ⁅L.L0.A s, L.L2.A t⁆ ∈ L.Sg := by
   refine L.exists_Dg_of_heightSeries_three _ ?_
-  rw [map_commutatorElement, coe_commutatorElement_sub, coe_map_A, coe_map_A]
+  rw [map_commutatorElement, coe_commutatorElement', coe_map_A, coe_map_A]
   exact commutator_heightSeries_le K 1 2 (Subgroup.commutator_mem_commutator
     (orbitProd_mem_heightSeries D.σ.toRingHom s).1 (orbitProd_mem_heightSeries D.σ.toRingHom t).2)
 
@@ -281,7 +271,7 @@ theorem commutator_A0_A2_mem
     rwa [w2, ← w0]
   · intro c₁ c₂ d
     show ρ ⁅L.L0.A (c₁ + c₂), L.L2.A d⁆ = ρ ⁅L.L0.A c₁, L.L2.A d⁆ + ρ ⁅L.L0.A c₂, L.L2.A d⁆
-    rw [L.L0.add, commutatorElement_mul_left']
+    rw [L.L0.add, commutatorElement_mul_left_eq_conj_mul]
     obtain ⟨hmem, hρeq⟩ := L.rho_conj hρ hρD (fun d hd => L.conj_A0_mem_Dg c₁ hd)
       (L.commutator_A0_A2_mem_Sg c₂ d)
     rw [hρ _ hmem _ (L.commutator_A0_A2_mem_Sg c₁ d), hρeq, add_comm]
@@ -295,7 +285,7 @@ theorem commutator_A0_A2_mem
     obtain ⟨g, hg⟩ := D.surj (torusX D.σ D.hσ p)
     show ρ ⁅L.L0.A ((rootChar K (trialityRoot 0) (torusParam D.σ p) : K) * c),
       L.L2.A ((rootChar K (trialityRoot 2) (torusParam D.σ p) : K) * d)⁆ = ρ ⁅L.L0.A c, L.L2.A d⁆
-    rw [← L.L0.torus g p hg c, ← L.L2.torus g p hg d, ← conj_commutatorElement']
+    rw [← L.L0.torus g p hg c, ← L.L2.torus g p hg d, ← conj_commutatorElement_eq]
     exact (L.rho_conj hρ hρD (fun d hd => L.conj_torus_mem_Dg hg hd)
       (L.commutator_A0_A2_mem_Sg c d)).2
 
@@ -314,7 +304,7 @@ theorem commutator_Y2_A0_mem_Sg
     (s : K) : (L.L2.A s)⁻¹ * ⁅Y2, L.L0.A s⁆ ∈ L.Sg := by
   refine L.exists_Dg_of_heightSeries_three _ ?_
   rw [map_mul, map_inv, map_commutatorElement, Subgroup.coe_mul, Subgroup.coe_inv,
-    coe_commutatorElement_sub, coe_map_A, coe_map_A, hY2, coe_longX, OneMemClass.coe_one]
+    coe_commutatorElement', coe_map_A, coe_map_A, hY2, coe_longX, OneMemClass.coe_one]
   exact commutator_orbitProd_mem_three s
 
 theorem commutator_Y2_A0_mem
@@ -512,7 +502,7 @@ theorem ker_eq_bot
     obtain ⟨y, hy, hyu⟩ := Subgroup.mem_map.1 (L.graphFixedPosUnipotent_le_map hY2 hu)
     rwa [show y = u from Subtype.ext hyu] at hy
   have hScard : Nat.card P = 4096 := by
-    rw [hP, card_subgroupOf_of_le (graphFixedPosUnipotent_le_graphFixedRootGroup TwistTag.D4 K
+    rw [hP, natCard_subgroupOf_eq_natCard_of_le (graphFixedPosUnipotent_le_graphFixedRootGroup TwistTag.D4 K
       D.σ.toRingHom), hUcard, D.hK, D.hk]
     norm_num
   have hinj : ∀ z ∈ P₀, D.η z = 1 → z = 1 := by

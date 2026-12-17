@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBMSp6EvenLinearFieldF
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBMSp6EvenLinearModule
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBMSp6EvenLinearLifts
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public noncomputable section
 
@@ -27,10 +32,6 @@ theorem SteinbergBM.glTrans_sq :
   refine ⟨Units.ext ?_, Units.ext ?_, Units.ext ?_⟩ <;>
     · rw [Units.val_pow_eq_pow_val]
       decide
-
-theorem SteinbergBM.mult_zmod_two_cases :
-    ∀ x : Multiplicative (ZMod 2), x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  decide
 
 include φ he in
 theorem SteinbergBM.card_L : Nat.card L = 1451520 := by
@@ -53,7 +54,7 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
     [Field k] (hk : Nat.card k = 2 ^ f) (η : sp6Dstar φ he z ≃* projectiveSL n k) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmz2 := SteinbergBM.mult_zmod_two_cases
+  have hmz2 := zmodTwo_cases
   obtain ⟨-, hsec⟩ := sp6_even_linear_psl_sector φ he z hconc hsimple
   obtain ⟨hn3, hf2, -, -, -, -, haD, hn3', hchar, σ, -, hσ, -, -, χ, -, -, hint, hlab, -, -⟩ :=
     hsec n f hn hf k hk η
@@ -260,7 +261,7 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
     · exact (hEout x hx2 hD).trans (by norm_num)
   have hJLcard : Nat.card JL = 168 := by
     rw [← hιrange, ← Nat.card_congr (MonoidHom.ofInjective hιinj).toEquiv,
-      GL3TwoFixedModel.card_GL_three_two]
+      card_GL_three_two]
   have huniq : ∀ U : Subgroup G, U ≤ normalizer (C₂ : Set G) → (∀ u ∈ U, u ^ 2 = 1) →
       (∀ u ∈ U, ∀ v ∈ U, u * v = v * u) → Nat.card U = Nat.card C₂ → U = C₂ := by
     intro U hUX' hU2 hUab hUcard
@@ -320,8 +321,8 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
         exact Subtype.ext (Subtype.ext
           (hUab _ (mem_subgroupOf.1 v.2) _ (mem_subgroupOf.1 u.2)))
       have hCF : Nat.card (centralizer ({ρ u} : Set (Sp6F φ he z))) ∣ 336 := by
-        rw [← card_centralizer_conj w, hw, ← hCa]
-        have h1 := card_sup_dvd_of_commute (H := zpowers a) (K := JL) (by
+        rw [← nat_card_centralizer_conj w, hw, ← hCa]
+        have h1 := natCard_sup_dvd_of_commute_pair (A := zpowers a) (B := JL) (by
           intro h hh k hk
           obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hh
           exact (Commute.zpow_left (mem_centralizer_singleton_iff.1 (hJLCa hk)).symm m).eq)
@@ -445,7 +446,7 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
   have hindex : ¬ 2 ∣ (sp6X φ he z).index := not_two_dvd_index_normalizer hC₂el hC₂ab huniq
   have hCz11 : ¬ 2 ^ 11 ∣ Nat.card (centralizer ({z} : Set G)) := by
     intro h
-    have h1 := card_sup_dvd_of_commute (H := L) (K := zpowers z) (by
+    have h1 := natCard_sup_dvd_of_commute_pair (A := L) (B := zpowers z) (by
       intro l hl m hm
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hm
       exact (Commute.zpow_right (mem_centralizer_iff.1 hzL l hl) j).eq)
@@ -459,7 +460,7 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
     set u : sp6X φ he z := ⟨_, hg⟩ with hu
     have hCu : Nat.card (centralizer ({(u : G)} : Set G)) =
         Nat.card (centralizer ({z} : Set G)) := by
-      have h := card_centralizer_conj g⁻¹ z
+      have h := nat_card_centralizer_conj g⁻¹ z
       rwa [inv_inv] at h
     have hu2 : (u : G) ^ 2 = 1 := by
       have h := conj_sq_eq_one hz2 g⁻¹
@@ -500,7 +501,7 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
         have hat : a * ι glTransThreeOne = ι glTransThreeOne * a :=
           (mem_centralizer_singleton_iff.1 (hJLCa (hιJL _))).symm
         have h128 : 2 ^ 7 ∣ Nat.card (centralizer ({sp6πX φ he z u} : Set (Sp6F φ he z))) := by
-          rw [← card_centralizer_conj q, hq]
+          rw [← nat_card_centralizer_conj q, hq]
           have h1 := two_mul_card_dvd_card_centralizer hRodd hZ hQmap htQ ht2 hUθD hUθt ha2'
             hat haD
           rw [hUθcard] at h1
@@ -510,7 +511,7 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
           (sp6πX φ he z) with hP₁
         have hC₂X : C₂ ≤ sp6X φ he z := le_normalizer
         have hP₁card : Nat.card P₁ = 2 ^ 19 := by
-          rw [hP₁, card_comap_of_surjective hπsurj, Subgroup.card_map_of_injective
+          rw [hP₁, FeitThompson.natCard_comap_of_surjective hπsurj, Subgroup.card_map_of_injective
             (Subgroup.subtype_injective _), hP', hπker,
             Nat.card_congr (subgroupOfEquivOfLe hC₂X).toEquiv, hC₂card]
           norm_num

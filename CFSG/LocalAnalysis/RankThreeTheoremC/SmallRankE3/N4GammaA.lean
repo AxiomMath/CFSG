@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N4KGRestrict
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N4L63
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N4GammaCent
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +30,7 @@ theorem n4_pSolvable_centralizer_of_gammaCent (hγc : N3.GammaCentP) (hβ : NoTw
   have hBP : zpowers x ⊔ zpowers z ≤ (P : Subgroup G) := hpl'.isIsolatedPlane.1
   have hbP : b ∈ (P : Subgroup G) := hBP hbB
   have hbM : b ∈ M := hPM hbP
-  obtain ⟨hBc, hBp⟩ := SU1.isElemAbelian_iff.mp hpl'.isElemAbelian
+  obtain ⟨hBc, hBp⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hpl'.isElemAbelian
   have hb1 : b ≠ 1 := fun h => hbZ (h ▸ one_mem _)
   have hbp : b ^ p = 1 := hBp b hbB
   have hcent2 := n4_pRank_centralizer_le_of_mem_plane hS hsit hx hz hbB hbZ
@@ -86,7 +87,7 @@ theorem n4_pSolvable_centralizer_of_gammaCent (hγc : N3.GammaCentP) (hβ : NoTw
       (Subgroup.comap_map_eq_self_of_injective M.subtype_injective Q).symm
     have hN : normalizer (Q : Set ↥M) = (normalizer (Q₀ : Set G)).subgroupOf M := by
       rw [hQeq]
-      exact n4_normalizer_subgroupOf hQ₀M
+      exact normalizer_subgroupOf_eq hQ₀M
     have hN' : (normalizer (Q₀ : Set G)).subgroupOf M =
         (M ⊓ normalizer (Q₀ : Set G)).subgroupOf M := by
       ext x

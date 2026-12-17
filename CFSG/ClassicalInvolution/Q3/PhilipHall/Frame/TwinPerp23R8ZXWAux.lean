@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoWr
 public import CFSG.ClassicalInvolution.Sp62Rec.I1.WrModel
 public import CFSG.ClassicalInvolution.Solomon73
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -134,7 +136,7 @@ theorem cHat_sq {hβ : β.card = 4} {c : Wr 6} (hc : c ∈ cHat β hβ) : c * c 
   obtain ⟨a, a', haa', ha, ha', hout⟩ := ZTwo.exists_compl_pair hβ
   refine Wr.ext (funext fun x => ?_) ?_
   · rw [mul_vec, cHat_vec_perm hc hc]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · rw [mul_perm, one_perm]
     rcases (cHat_spec haa' ha ha' hout hc).2.1 with h | h <;> rw [h]
     · exact mul_one 1
@@ -361,18 +363,6 @@ section Groups
 
 variable {Y : Type} [Group Y]
 
-theorem mem_normalizer_of_conjSub_eq {K : Subgroup Y} {x : Y} (h : conjSub x K = K) :
-    x ∈ Subgroup.normalizer (K : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have := conj_mem_conjSub (n := x) hy
-    rwa [h] at this
-  · intro hy
-    rw [← h, mem_conjSub_iff] at hy
-    simpa [mul_assoc] using hy
-
 theorem isE64_conjSub {A : Subgroup Y} (hA : IsE64 A) (g : Y) : IsE64 (conjSub g A) := by
   obtain ⟨hab, hsq, hcard⟩ := hA
   refine ⟨?_, ?_, ?_⟩
@@ -383,20 +373,6 @@ theorem isE64_conjSub {A : Subgroup Y} (hA : IsE64 A) (g : Y) : IsE64 (conjSub g
   · rw [← hcard]
     exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
-theorem mem_zpowers_sq_of_odd {x : Y} (h : Odd (orderOf x)) : x ∈ Subgroup.zpowers (x ^ 2) := by
-  obtain ⟨j, hj⟩ := h
-  refine ⟨((j + 1 : ℕ) : ℤ), ?_⟩
-  show (x ^ 2) ^ (((j + 1 : ℕ) : ℤ)) = x
-  rw [zpow_natCast, ← pow_mul, show 2 * (j + 1) = orderOf x + 1 by omega, pow_succ,
-    pow_orderOf_eq_one, one_mul]
-
-theorem comm_of_sq_comm {x y : Y} (hodd : Odd (orderOf x)) (h : x ^ 2 * y = y * x ^ 2) :
-    x * y = y * x := by
-  have h1 : x ^ 2 ∈ Subgroup.centralizer ({y} : Set Y) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr h
-  have h2 := (Subgroup.zpowers_le.mpr h1) (mem_zpowers_sq_of_odd hodd)
-  exact Subgroup.mem_centralizer_singleton_iff.mp h2
-
 theorem fix_of_odd {K L : Subgroup Y} {x : Y} (hodd : Odd (orderOf x)) (hne : K ≠ L)
     (h : (conjSub x K = K ∧ conjSub x L = L) ∨ (conjSub x K = L ∧ conjSub x L = K)) :
     conjSub x K = K ∧ conjSub x L = L := by
@@ -404,8 +380,8 @@ theorem fix_of_odd {K L : Subgroup Y} {x : Y} (hodd : Odd (orderOf x)) (hne : K 
   · exact h
   · exfalso
     have hsq : x ^ 2 ∈ Subgroup.normalizer (K : Set Y) :=
-      mem_normalizer_of_conjSub_eq (by rw [pow_two, conjSub_mul, h1, h2])
-    have hx := (Subgroup.zpowers_le.mpr hsq) (mem_zpowers_sq_of_odd hodd)
+      Asc77.ih8_mem_normalizer_of_conjSub_eq (by rw [pow_two, conjSub_mul, h1, h2])
+    have hx := (Subgroup.zpowers_le.mpr hsq) (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1QuotAux.mem_zpowers_sq_of_odd hodd)
     rw [conjSub_eq_of_mem_normalizer hx] at h1
     exact hne h1
 
@@ -567,7 +543,7 @@ theorem exists_odd_not_mem {N H Q : Subgroup Y} (hQ : IsSylow2In Q N) (hQH : Q �
   obtain ⟨P⟩ : Nonempty (Sylow p ↥N) := inferInstance
   have hPH : ¬ (P : Subgroup ↥N) ≤ H' := fun h =>
     P.not_dvd_index (hpdvd.trans (Subgroup.index_dvd_of_le h))
-  obtain ⟨y, hyP, hyH⟩ := IsConcreteLE.not_le_iff_exists.mp hPH
+  obtain ⟨y, hyP, hyH⟩ := not_le_iff_exists_mem_notMem.mp hPH
   refine ⟨y, y.2, hyH, ?_⟩
   obtain ⟨k, hk⟩ := P.isPGroup ⟨y, hyP⟩
   have hk' : y ^ p ^ k = 1 := by
@@ -611,7 +587,7 @@ theorem frattini_step {B C G T A A₁ P₀ : Subgroup Y} {e : Y}
       have := hS.conj g
       rwa [hnorm g hg] at this
     obtain ⟨h, hhC, hh⟩ := Thompson.exists_conj_of_isSylow2In h1 hS
-    refine ⟨h, hhC, G.mul_mem (hCG hhC) hg, mem_normalizer_of_conjSub_eq ?_⟩
+    refine ⟨h, hhC, G.mul_mem (hCG hhC) hg, Asc77.ih8_mem_normalizer_of_conjSub_eq ?_⟩
     rw [conjSub_mul, hh]
   have hconj : ∀ h ∈ C, ∀ n ∈ G, (h * n) * e * (h * n)⁻¹ = n * e * n⁻¹ := by
     intro h hh n hn

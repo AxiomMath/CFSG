@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKSymplectic
 public import CFSG.Timmesfeld.ARS.CaseMSp
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.TimTI
 open CFSG.Open CFSG.Timmesfeld.ARS
 open CFSG.LieType.Universal.Symplectic
 open scoped Matrix
-
-private theorem timti_rank_vecMulVec_eq_one {ι κ K : Type} [Field K] [Fintype ι] [Fintype κ]
-    (u : ι → K) (w : κ → K) (i : ι) (j : κ) (hij : u i * w j ≠ 0) :
-    (Matrix.vecMulVec u w).rank = 1 := by
-  refine le_antisymm (Matrix.rank_vecMulVec_le u w) ?_
-  have hdet : ((Matrix.vecMulVec u w).submatrix (fun _ : Fin 1 => i)
-      (fun _ : Fin 1 => j)).det ≠ 0 := by
-    rw [Matrix.det_unique]
-    simpa [Matrix.vecMulVec_apply] using hij
-  have h := Matrix.rank_submatrix_le (Matrix.vecMulVec u w) (fun _ : Fin 1 => i)
-    (fun _ : Fin 1 => j)
-  rw [Matrix.rank_of_isUnit _ (Matrix.isUnit_iff_isUnit_det _ |>.mpr
-    (isUnit_iff_ne_zero.mpr hdet))] at h
-  simpa using h
 
 theorem rank_spTrans_sub_one {n : ℕ} {F : Type} [Field F] {v : Fin n ⊕ Fin n → F} (hv : v ≠ 0)
     {c : F} (hc : c ≠ 0) : (CaseM.spTrans v c - 1).rank = 1 := by
@@ -34,7 +21,7 @@ theorem rank_spTrans_sub_one {n : ℕ} {F : Type} [Field F] {v : Fin n ⊕ Fin n
   rw [hsub]
   obtain ⟨i, hi⟩ := Function.ne_iff.1 hv
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (CaseM.vecMul_spGram_ne_zero hv)
-  refine timti_rank_vecMulVec_eq_one (c • v) (v ᵥ* CaseM.spGram n F) i j ?_
+  refine rank_vecMulVec_eq_one_KF (c • v) (v ᵥ* CaseM.spGram n F) i j ?_
   rw [Pi.smul_apply, smul_eq_mul]
   exact mul_ne_zero (mul_ne_zero hc hi) hj
 

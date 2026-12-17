@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10DirectSupport
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -9,31 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
-
-omit [Finite T] in
-private theorem s16c1610_decomp_unique {A B : Subgroup T} (hd : Disjoint A B)
-    {u u' : T} (hu : u ∈ A) (hu' : u' ∈ A) {v v' : T} (hv : v ∈ B) (hv' : v' ∈ B)
-    (h : u * v = u' * v') : u = u' ∧ v = v' := by
-  have hkey : u⁻¹ * u' = v * v'⁻¹ := by
-    calc u⁻¹ * u' = u⁻¹ * u' * (v' * v'⁻¹) := by group
-      _ = u⁻¹ * (u' * v') * v'⁻¹ := by group
-      _ = u⁻¹ * (u * v) * v'⁻¹ := by rw [← h]
-      _ = v * v'⁻¹ := by group
-  have hmem : u⁻¹ * u' ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem hu) hu', by rw [hkey]; exact B.mul_mem hv (B.inv_mem hv')⟩
-  rw [hd.eq_bot, Subgroup.mem_bot] at hmem
-  have hu_eq : u = u' := inv_mul_eq_one.1 hmem
-  refine ⟨hu_eq, ?_⟩
-  have hv_eq : v * v'⁻¹ = 1 := by rw [← hkey, hu_eq]; exact inv_mul_cancel u'
-  exact mul_inv_eq_one.1 hv_eq
-
-private theorem s16c1610_rk_add_one_le_of_lt {V : Type*} [CommGroup V] [Finite V]
-    (hV : ∀ v : V, v ^ 2 = 1) {H K : Subgroup V} (h : H < K) : rk ↥H + 1 ≤ rk ↥K := by
-  have hle : rk ↥H ≤ rk ↥K := rk_mono h.le
-  have hne : rk ↥H ≠ rk ↥K := by
-    intro heq
-    exact h.ne (eq_of_le_of_rk_le hV h.le (le_of_eq heq.symm))
-  omega
 
 theorem s16c1610_fix_complement_of_four (hT : ∀ t : T, t ^ 2 = 1) {ι : Type} [Fintype ι]
     {Y : ι → Subgroup T} {X B : Subgroup (MulAut T)} (hY : SymSumFamily X Y 3 2) (hBX : B ≤ X)
@@ -197,7 +173,7 @@ theorem s16c1610_fix_complement_of_four (hT : ∀ t : T, t ^ 2 = 1) {ι : Type} 
       rw [mul_comm (b z) (b y)]
       exact h
     have hdec : b z = y ∧ b y = z :=
-      s16c1610_decomp_unique hdij hbzI hyi hbyJ hzj hprod
+      s16t_ten_decomp_unique hdij hbzI hyi hbyJ hzj hprod
     have hcyI : c y ∈ Y i := by
       have h : c y ∈ (Y i).map c.toMonoidHom := Subgroup.mem_map.mpr ⟨y, hyi, rfl⟩
       rwa [hci] at h
@@ -213,7 +189,7 @@ theorem s16c1610_fix_complement_of_four (hT : ∀ t : T, t ^ 2 = 1) {ι : Type} 
       have h := hcw
       rw [← hyz, map_mul] at h
       exact h
-    have hcy_eq : c y = y := (s16c1610_decomp_unique hdij hcyI hyi hczJ hzj hcprod).1
+    have hcy_eq : c y = y := (s16t_ten_decomp_unique hdij hcyI hyi hczJ hzj hcprod).1
     refine Subgroup.mem_map.mpr ⟨y, ?_, ?_⟩
     · rw [hKdef]
       exact ⟨hyi, mem_fixV_zpowers_iff_apply.mpr hcy_eq⟩
@@ -227,7 +203,7 @@ theorem s16c1610_fix_complement_of_four (hT : ∀ t : T, t ^ 2 = 1) {ι : Type} 
         inf_eq_left.mp (by rw [← hKdef]; exact hEq)
       exact hcy₀ (mem_fixV_zpowers_iff_apply.mp (hle hy₀))
     have hle : K ≤ Y i := by rw [hKdef]; exact inf_le_left
-    have hstep := s16c1610_rk_add_one_le_of_lt hT (lt_of_le_of_ne hle hne)
+    have hstep := s16t_ten_rk_add_one_le_of_lt hT (lt_of_le_of_ne hle hne)
     rw [hY.rank i] at hstep
     omega
   have hrkmap : rk ↥(K.map ψ) ≤ rk ↥K := by

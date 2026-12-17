@@ -144,7 +144,7 @@ theorem pairGauss_mul {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) {p 
   refine cg_injective hFr ((fixedCharTuples e8P4V Fr).mul_mem h1 h2) h3 (fun i => ?_)
   have hc : ∀ (b b' : Fin Tag.E8.rank → Lˣ), cg (b * b') i = cg b i * cg b' i := fun b b' => by
     simp only [cg, bs]
-    exact CTTorus.rootChar_mul b b' (e8P4col (ev i))
+    exact ClassicalInvolution.ModelFacts.Levi.rootChar_mul b b' (e8P4col (ev i))
   rw [hc]
   by_cases hij : i = j
   · subst hij
@@ -237,7 +237,7 @@ theorem card_le_sq_of_minor {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ 
     have hch : ∀ γ, (∀ z ∈ Y, rootChar z γ = 1) →
         u.1 ^ gE q γ j * w.1 ^ gE q γ k = u'.1 ^ gE q γ j * w'.1 ^ gE q γ k := fun γ hγ => by
       have := congrArg (fun z => rootChar z γ) h'
-      simp only [CTTorus.rootChar_mul, hγ y y.2, hγ y' y'.2, one_mul] at this
+      simp only [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, hγ y y.2, hγ y' y'.2, one_mul] at this
       rwa [rootChar_pairGauss hFr hpq hjk u.2 w.2, rootChar_pairGauss hFr hpq hjk u'.2 w'.2]
         at this
     obtain ⟨h1, h2⟩ := comm_aux u.1 w.1 u'.1 w'.1 _ _ _ _ (hch α hα) (hch β hβ)
@@ -306,7 +306,7 @@ theorem exists_ne_one_trivial {Fr : L →+* L} {p : ℕ}
     intro x y hxy
     have h1 : rootChar x.1 γ = rootChar y.1 γ := congrArg Subtype.val hxy
     have h2 : rootChar (x.1 * y.1⁻¹) γ = 1 := by
-      rw [CTTorus.rootChar_mul, CFSG.LieType.Chevalley.rootChar_inv_apply, h1, mul_inv_cancel]
+      rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.C14Torus.rootChar_inv_left, h1, mul_inv_cancel]
     have h3 : x.1 * y.1⁻¹ = 1 := by
       by_contra hne
       exact hcon _ (mul_mem x.2 (inv_mem y.2)) hne h2

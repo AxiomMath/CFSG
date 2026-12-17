@@ -9,7 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ConjSetCard
 import CFSG.RankThree.GroupTheory.SteinbergBYAschCoreConjugacy
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 

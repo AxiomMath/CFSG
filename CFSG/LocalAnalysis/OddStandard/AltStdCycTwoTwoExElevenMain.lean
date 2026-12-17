@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoCaseI
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecOverEleven
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarSecSeven
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoThirteen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -29,16 +31,16 @@ theorem caseIIIAt_of_wreathPair_eleven_of_exact (hGLS : GLS3OddLieAutComponentsI
   have hsec := exactShape_section_three hex e hS3 (by omega) ht
   rw [hm8] at hsec
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) e (altSub S))) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper hS.kProper)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper hS.kProper)
       (centralizer_ne_top_of_exists_ne_one hS (exists_ne_one_of_card_ge_three e (by omega)))
   have hOS := oddCore_sec_eq_bot (corr (X := G) e (altSub S))
   obtain ⟨f₁, f₂, hf₁, hf₂, hcomm, hswap⟩ := exists_sec_pair e (by norm_num) hH hS3 ht
   obtain ⟨eB⟩ := exists_equiv_corr_altSub (X := G) e Sᶜ
   have hm : Sᶜ.card = 8 := by rw [card_compl_fin S]; omega
   have hcardB : Nat.card ↥(corr (X := G) e (altSub Sᶜ)) = 20160 := by
-    rw [card_eq_of_equiv_alt (by omega) eB, hm]
+    rw [card_of_alt (by omega) eB, hm]
     decide
-  have hcen : center ↥(corr (X := G) e (altSub Sᶜ)) = ⊥ := center_eq_bot_of_alt (by omega) eB
+  have hcen : center ↥(corr (X := G) e (altSub Sᶜ)) = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eB
   let Φ := f₁.noncommCoprod f₂ (fun a b => hcomm a b)
   have hΦ : Function.Injective Φ := by
     rw [injective_iff_map_eq_one]
@@ -122,7 +124,7 @@ theorem dichotomy_of_cent_eleven (htri : ExactShapeTrichotomy)
       S₀.card = 3 ∧ S₁.card = 4 ∧ S₀ ⊆ S₁ :=
     ⟨{0, 1, 2}, {0, 1, 2, 3}, by decide, by decide, by decide⟩
   have hex : ExactShape z L 11 := exactShape_of_cent T.toBase hC
-  have hK := isKGroupCat_of_kProper T.std.kProper
+  have hK := EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper T.std.kProper
   have hL0 : ∀ (O : OverData G z 10) {R : Subgroup (Perm (Fin (10 + 3)))}, SecR 10 R →
       CFSG.SectionRank.IsKGroupCat ↥(centralizer (secP O R : Set G)) → L0Normal O R :=
     fun O {_} hR hKR => l0Normal_ten O hR hGLS hO hEO rfl hKR

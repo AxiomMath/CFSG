@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkB2b6
 public import CFSG.ClassicalInvolution.Q3.TL4LinkB2b5
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem outer_of_not_adj (hQ : QuatAutFacts r) (h : Tri r Ω K J M t u) (hr : Ri
   intro R hR hbR
   have hbC : b ∈ B ⊓ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_inf.mpr ⟨hb.mem, Subgroup.mem_centralizer_singleton_iff.mpr hab.symm⟩
-  obtain ⟨V, hV, hbV⟩ := IsSylow2In.exists_ge (Asc77.T8.isPGroup_zpowers_of_sq hb.sq)
+  obtain ⟨V, hV, hbV⟩ := IsSylow2In.exists_ge (isPGroup_zpowers_of_mul_self hb.sq)
     (Subgroup.zpowers_le.mpr hbC)
   have hbV' : b ∈ V := hbV (Subgroup.mem_zpowers b)
   rcases pair_cases h.fam hQ.three_le hA hB ha hb hne hV hbV' with hadj | ⟨-, hout⟩ | hU

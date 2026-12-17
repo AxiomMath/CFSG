@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshCentralizerStep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshOddCoprime
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshSylowHom
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshSylowType
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +104,7 @@ theorem yosh8_model [Finite G] (hG : IsSimpleGroup G) (D : FusionData 1 k) (E : 
   have Ch := l8Chain_spec D E hue hl8c
   have hZN := l8ZN_spec D E hue hl8z
   have hfact := l8Fact_spec D E he2 hl8f
-  have hee : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two he2
+  have hee : e * e = 1 := mul_self_of_orderOf_eq_two he2
   have hcc : cG e₀ * cG e₀ = 1 := cG_sq e₀
   have hc1 : cG e₀ ≠ 1 := cG_ne_one e₀
   have hec : e * cG e₀ = cG e₀ * e := (cG_comm_e e₀).symm
@@ -111,9 +113,9 @@ theorem yosh8_model [Finite G] (hG : IsSimpleGroup G) (D : FusionData 1 k) (E : 
     calc ℓ * cG e₀ = (ℓ * cG e₀ * ℓ⁻¹) * ℓ := by group
       _ = cG e₀ * ℓ := by rw [h]
   have hSL : SG E ≤ normalizer (EG E : Set G) := fun s hs =>
-    mem_normalizer_of_conj_mem _ s (F.SN s hs)
+    normalizer_of_conj_le _ s (F.SN s hs)
   have hNL : Nn e₀ ≤ normalizer (EG E : Set G) := fun n hn =>
-    mem_normalizer_of_conj_mem _ n (F.EN n hn)
+    normalizer_of_conj_le _ n (F.EN n hn)
   have hSle : SG E ≤ centralizer ({cG e₀} : Set G) := fun s hs =>
     mem_centralizer_singleton_iff.2 (F.cSZ s hs)
   have hLS : ∀ p : G, p * cG e₀ = cG e₀ * p → (∀ s ∈ SG E, p * s * p⁻¹ ∈ SG E) →

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6F69
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6F610
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FIa
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,7 +39,7 @@ theorem prop68_of_inputs (hONG : InputONGroup) (hcov : CoverStmt) (iL3 : InputL3
     · exact h
     · exact absurd h (not_isLTwoOddPow_lThreeFour hK34)
   have hxC : B ≤ Subgroup.centralizer ({x} : Set G) := fun c hc => by
-    rw [Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.Bel hc hxB
+    rw [Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.Bel hc hxB
   have hB81 : Nat.card B = 81 := e.Bc
   have h20 := h2320 G _ K B hcomp (Or.inl hK34) hxC e.Bel hBN
   obtain ⟨hInn, hrel⟩ : (∀ b ∈ B, ∃ k ∈ K, ∀ y ∈ K,
@@ -50,7 +51,7 @@ theorem prop68_of_inputs (hONG : InputONGroup) (hcov : CoverStmt) (iL3 : InputL3
     have hmul := Subgroup.relIndex_mul_card (dQ K) B
     rw [inf_comm, hrel, hB81] at hmul
     omega
-  have hAK : centralizerQuot B K = B ⊓ dQ K := centralizerQuot_eq_inf_dQ hBN
+  have hAK : centralizerQuot B K = B ⊓ dQ K := ia_centralizerQuot_eq hBN
   have hBp : IsPGroup 3 ↥B := IsPGroup.of_card (n := 4) (by rw [hB81]; norm_num)
   obtain ⟨R, hBR, hRp, hRY, hR1c, hcommR, hdecR, hN1, hN2⟩ := exists_rStruct hBp hBN hInn
   obtain ⟨P', ⟨eP⟩⟩ := sylow_equiv_sylowBar (K := K) (P := R ⊓ K) inf_le_right
@@ -113,10 +114,10 @@ theorem prop68_of_inputs (hONG : InputONGroup) (hcov : CoverStmt) (iL3 : InputL3
     have hpg : IsPGroup 3 ↥(B ⊓ K) := hBp.to_le inf_le_left
     exact (eq_of_le_sylow (le_inf hR1B inf_le_right) inf_le_right hpg hR1c).symm ▸ le_rfl
   have hfK : IsEkIn 3 2 B (B ⊓ K) :=
-    ⟨inf_le_left, isElemAbelian_mono e.Bel inf_le_left, by
+    ⟨inf_le_left, LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le e.Bel inf_le_left, by
       rw [hFK, hR1card]; norm_num⟩
   have haK : IsEkIn 3 2 B (centralizerQuot B K) :=
-    ⟨by rw [hAK]; exact inf_le_left, by rw [hAK]; exact isElemAbelian_mono e.Bel inf_le_left,
+    ⟨by rw [hAK]; exact inf_le_left, by rw [hAK]; exact LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le e.Bel inf_le_left,
       by rw [hAK, hD9]; norm_num⟩
   have hinf : centralizerQuot B K ⊓ (B ⊓ K) = ⊥ := by
     rw [hAK, eq_bot_iff]
@@ -136,18 +137,18 @@ theorem prop68_of_inputs (hONG : InputONGroup) (hcov : CoverStmt) (iL3 : InputL3
       have hAB : centralizerQuot B K ≤ B := hAK ▸ inf_le_left
       constructor
       · intro hh
-        have hc := ea_comm e.Bel hgB (hAB hh)
+        have hc := LocalAnalysis.RankThreeUC.S15.tiPair_comm e.Bel hgB (hAB hh)
         have : g * h * g⁻¹ = h := by rw [hc]; group
         rw [this]; exact hh
       · intro hh
-        have hc := ea_comm e.Bel hgB (hAB hh)
+        have hc := LocalAnalysis.RankThreeUC.S15.tiPair_comm e.Bel hgB (hAB hh)
         have h1 : g⁻¹ * (g * h * g⁻¹) * g = h := by group
         have h2 : g⁻¹ * (g * h * g⁻¹) * g = g * h * g⁻¹ := by
           calc g⁻¹ * (g * h * g⁻¹) * g = g⁻¹ * ((g * h * g⁻¹) * g) := by group
             _ = g⁻¹ * (g * (g * h * g⁻¹)) := by rw [← hc]
             _ = g * h * g⁻¹ := by group
         rw [← h1, h2]; exact hh
-    have hmul := card_sup_mul_card_inf hN
+    have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, haK.2.2, hfK.2.2] at hmul
     have h81 : Nat.card ↥(centralizerQuot B K ⊔ (B ⊓ K)) = 81 := by omega
     exact Subgroup.eq_of_le_of_card_ge hle (by rw [h81, hB81])

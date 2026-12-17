@@ -15,12 +15,6 @@ open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KD.J4NPV CFSG.KD.J4M4F CFSG.KS.J4M4F CFSG.KC.J
   CertificateChecks.KernelJ4Q CertificateChecks.KernelJ4NPV CFSG.Quasithin.KGC31.J4M4
   CFSG.Sporadic.J4.Native
 
-theorem andB_iff' {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem orB_iff' {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem getN_eq' (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l.getD i d
   | [], _ => rfl
   | _ :: _, 0 => rfl
@@ -32,20 +26,18 @@ theorem getD_map_v2N : ∀ (l : List V2) (k : Nat), (l.map v2N).getD k 0 = v2N (
   | _ :: l, k + 1 => getD_map_v2N l k
 
 theorem beq_of_v2N {a b : V2} (h : v2N a = v2N b) : (a == b) = true := by
-  rw [CFSG.KC.J4Q.VOrbBFS.v2N_inj h]
+  rw [CFSG.KC.J4Q.v2N_inj h]
   exact beq_self_eq_true _
-
-theorem rootV_wf7253 : rootV.wf = true := by decide
 
 theorem w_eq : W1 = wordJ c rm one [A, B] [Ai, Bi] w1Word ∧
     W2 = wordJ c rm one [A, B] [Ai, Bi] w2Word := by
-  obtain ⟨hw, -⟩ := andB_iff'.1 vj79_w
+  obtain ⟨hw, -⟩ := CFSG.KC.J4NPV.vj_andB_iff.1 vj79_w
   obtain ⟨-, hw⟩ := wordsK_spec hw
   exact ⟨hw 0 (by decide), hw 1 (by decide)⟩
 
 theorem wi_eq : wordJ c rm one [A, B] [Ai, Bi] (invW w1Word) = W1i ∧
     wordJ c rm one [A, B] [Ai, Bi] (invW w2Word) = W2i := by
-  obtain ⟨h1, h2⟩ := andB_iff'.1 m4i_ok
+  obtain ⟨h1, h2⟩ := CFSG.KC.J4NPV.vj_andB_iff.1 m4i_ok
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem m4_enc (k : Nat) : WfA ((m4Mats ())[k]?.getD (idRows ())) ∧
@@ -138,17 +130,17 @@ theorem chkF_ok : chkF () = true := by
   refine ⟨fun i hi => ⟨?_, fun j hj => ?_⟩, fun x hx => ?_, fun w hw j hj => ?_⟩
   · obtain ⟨a1, a2⟩ := fTab_enc i hi
     rw [eqRows_eq (wf_mulRows a1 a1) wf_idRows, enc_mulRows hK a1 a1, a2, enc_idRows hK]
-    exact (andB_iff'.1 (allR_spec fa_ok i hi)).1
+    exact (CFSG.KC.J4NPV.vj_andB_iff.1 (allR_spec fa_ok i hi)).1
   · obtain ⟨a1, a2⟩ := fTab_enc i hi
     obtain ⟨b1, b2⟩ := fTab_enc j hj
     rw [eqRows_eq (wf_mulRows a1 b1) (wf_mulRows b1 a1), enc_mulRows hK a1 b1, enc_mulRows hK b1 a1,
       a2, b2]
-    exact allR_spec (andB_iff'.1 (allR_spec fa_ok i hi)).2 j hj
-  · obtain ⟨v1, v2⟩ := fVec_enc hK fTab_size fTab_enc rootV_wf7253 x
-    rcases orB_iff'.1 (fb_all x hx) with h | h
+    exact allR_spec (CFSG.KC.J4NPV.vj_andB_iff.1 (allR_spec fa_ok i hi)).2 j hj
+  · obtain ⟨v1, v2⟩ := fVec_enc hK fTab_size fTab_enc KernelJ4Q.rootV_wf x
+    rcases CFSG.KC.J4NPV.vj_orB_iff.1 (fb_all x hx) with h | h
     · exact Or.inl (Nat.eq_of_beq_eq_true h)
     · refine Or.inr ?_
-      rw [differs_eq v1 rootV_wf7253, v2]
+      rw [differs_eq v1 KernelJ4Q.rootV_wf, v2]
       exact h
   · obtain ⟨m1, m2⟩ := m4_enc w
     obtain ⟨i1, i2⟩ := m4i_enc w
@@ -184,8 +176,8 @@ theorem letRows_enc : ∀ l < 4, WfA ((letRows ())[l]?.getD (idRows ())) ∧
     simp only [getN_eq', List.getD_cons_zero, List.getD_cons_succ]
 
 theorem chkKW_ok : chkKW () = true := by
-  obtain ⟨k1, k2⟩ := andB_iff'.1 kw_ok
-  obtain ⟨k2, k3⟩ := andB_iff'.1 k2
+  obtain ⟨k1, k2⟩ := CFSG.KC.J4NPV.vj_andB_iff.1 kw_ok
+  obtain ⟨k2, k3⟩ := CFSG.KC.J4NPV.vj_andB_iff.1 k2
   have hwf : ∀ k < 31, (kwVecs.getD k V2.zero).wf = true := by
     intro k hk
     have h := allR_spec k2 k hk
@@ -199,7 +191,7 @@ theorem chkKW_ok : chkKW () = true := by
   refine ⟨?_, fun l hl k hk => ?_⟩
   · have hg := enc_wordRows hK base_gens base_invs gWord
     apply beq_of_v2N
-    rw [v2N_frApply hK hg.1 rootV_wf7253, hg.2, ← getD_map_v2N]
+    rw [v2N_frApply hK hg.1 KernelJ4Q.rootV_wf, hg.2, ← getD_map_v2N]
     exact Nat.eq_of_beq_eq_true k1
   · obtain ⟨l1, l2⟩ := letRows_enc l hl
     apply beq_of_v2N
@@ -216,3 +208,13 @@ theorem certificate7253 : CFSG.Quasithin.KGC31.J4M4.chkF () = true ∧ CFSG.Quas
   ⟨KernelJ4M4F.chkF_ok, KernelJ4M4F.chkKW_ok⟩
 
 end Certificates
+
+end
+
+namespace CertificateChecks.KernelJ4NPV
+open CFSG.KC.J4Q
+
+public theorem vjg_getN_ge {d : Nat} {l : List Nat} {i : Nat} (h : l.length ≤ i) : getN d l i = d := by
+  rw [CertificateChecks.KernelJ4M4F.getN_eq', List.getD_eq_default _ _ h]
+
+end CertificateChecks.KernelJ4NPV

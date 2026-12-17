@@ -41,7 +41,7 @@ theorem Wimg_ne_bot (L T : Subgroup G) (hT2 : IsPGroup 2 T) (hTL : T ≤ L)
     Subgroup.mem_map.2 ⟨x, Subgroup.mem_subgroupOf.2 ht, rfl⟩
   rw [hW, Subgroup.mem_bot, piS_apply, QuotientGroup.eq_one_iff] at hxW
   obtain ⟨k, hk⟩ := hT2 ⟨t, ht⟩
-  obtain ⟨m, hm⟩ := CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three L
+  obtain ⟨m, hm⟩ := l227_isPGroup_center_pQuot Nat.prime_three L
     ⟨QuotientGroup.mk x, hxW⟩
   have hx2 : x ^ 2 ^ k = 1 := by
     apply Subtype.ext
@@ -59,7 +59,7 @@ theorem Wimg_ne_bot (L T : Subgroup G) (hT2 : IsPGroup 2 T) (hTL : T ≤ L)
     rw [(Nat.Coprime.pow k m (by norm_num : Nat.Coprime 2 3)).gcd_eq_one, pow_one] at hg
     exact hg
   rw [QuotientGroup.eq_one_iff] at hz1
-  rw [glaPPrimeCoreOf_eq_map]
+  rw [K1419.glaPPrimeCoreOf_eq_map']
   exact Subgroup.mem_map.2 ⟨x, hz1, rfl⟩
 
 theorem Wimg_normalized (L T : Subgroup G) (a : ↥(Subgroup.normalizer (L : Set G)))

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5C
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +34,7 @@ theorem nat_F4 (h512 : Stmt5_1_2_F4) (h5172 : Stmt5_1_7_two_F4) : IsNatQuotCh5 L
     apply h.module.2.2
     have hJO : thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
       rw [← h.centralizer_eq]
-      exact le_inf (GammaExtra.thompsonJ_le fun A hA => hA.1) (hJV.trans inf_le_right)
+      exact le_inf (Setup.Campbell.thompsonJ_le_of_forall fun A hA => hA.1) (hJV.trans inf_le_right)
     have hLO : L ≤ pCoreOf 2 (L ⊔ T) := by
       have h1 : ⁅L, thompsonJ T⁆ ≤ pCoreOf 2 (L ⊔ T) :=
         (Subgroup.commutator_mono le_rfl hJO).trans
@@ -86,7 +90,7 @@ theorem CZd_F4 (h512 : Stmt5_1_2_F4) (h5172 : Stmt5_1_7_two_F4) :
       c.hyp.toHyp5_0_1.inf_centralizer_le (le_sup_left.trans c.V_facts.2.1) c.hyp.module.2.2
         ⟨hd.1, hdV⟩
     obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L ⟨d, hdO⟩
-    exact hd1 (eq_one_of_odd_of_pow_ch615 hodd (by simpa using congrArg Subtype.val hk))
+    exact hd1 (KG4413.eq_one_of_odd_of_pow_two_pow hodd (by simpa using congrArg Subtype.val hk))
   have hdz : d * z * d⁻¹ = z := by
     rw [Subgroup.mem_centralizer_iff.mp hz.2 d rfl, mul_inv_cancel_right]
   exact (c.nat_F4 h512 h5172).mem_centralizer_of_odd_ch6 c.isSylowTwoOf_inf hd.1 hodd hdV
@@ -102,7 +106,7 @@ theorem CMZ_F4 (h512 : Stmt5_1_2_F4) (h5172 : Stmt5_1_7_two_F4) :
   have hzS : z ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left) hzT
   intro y hy
-  apply mem_normalizer_of_conj_mem_ch6
+  apply mem_normalizer_of_forall_conj_mem
   intro t ht
   have hl : y * t * y⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (c.hyp.normal hy.1) t).mp ht.2
   have hzy : z * y = y * z := Subgroup.mem_centralizer_iff.mp hy.2 z hz
@@ -142,7 +146,7 @@ theorem faithful_F4 (h512 : Stmt5_1_2_F4) (h5172 : Stmt5_1_7_two_F4) :
   have hBTU : B ⊔ T ≤ Subgroup.normalizer (U : Set G) :=
     (sup_le_sup_left hTH B).trans (le_normalizer_conjClosure _ _)
   have hBTC : B ⊔ T ≤ Subgroup.normalizer
-      (Subgroup.centralizer (U : Set G) : Set G) := le_normalizer_centralizer_ch6 hBTU
+      (Subgroup.centralizer (U : Set G) : Set G) := le_normalizer_centralizer_of_le_normalizer hBTU
 
   have hodd1 : ∀ y ∈ (B ⊔ T) ⊓ Subgroup.centralizer (U : Set G), Odd (orderOf y) → y = 1 := by
     intro y hy hodd
@@ -153,7 +157,7 @@ theorem faithful_F4 (h512 : Stmt5_1_2_F4) (h5172 : Stmt5_1_7_two_F4) :
       obtain ⟨b, hb, t, ht, rfl⟩ := Set.mem_mul.mp hy'
       obtain ⟨e, he⟩ := h.sylow.1 ⟨t, ht⟩
       have ht2 : t ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-      obtain ⟨b', hb', hpow⟩ := pow_mul_mem_of_mem_normalizer hb (hTB ht) (2 ^ e)
+      obtain ⟨b', hb', hpow⟩ := exists_pow_eq_mul hb (hTB ht) (2 ^ e)
       rw [ht2, mul_one] at hpow
       have hco : Nat.Coprime (2 ^ e) (orderOf (b * t)) :=
         Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hodd)
@@ -167,7 +171,7 @@ theorem faithful_F4 (h512 : Stmt5_1_2_F4) (h5172 : Stmt5_1_7_two_F4) :
         h.toHyp5_0_1.inf_centralizer_le (le_sup_left.trans c.V_facts.2.1) h.module.2.2
           ⟨hyB.1, hyV⟩
       obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L ⟨y, hyO⟩
-      exact eq_one_of_odd_of_pow_ch615 hodd (by simpa using congrArg Subtype.val hk)
+      exact KG4413.eq_one_of_odd_of_pow_two_pow hodd (by simpa using congrArg Subtype.val hk)
     · exact absurd ((c.nat_F4 h512 h5172).mem_centralizer_of_odd_ch6 c.isSylowTwoOf_inf hyB.1 hodd
         hyV (c.ZV hz.1) hyz) hzL
 
@@ -213,7 +217,7 @@ theorem QX_F4 (h512 : Stmt5_1_2_F4) (h5172 : Stmt5_1_7_two_F4)
     le_antisymm (inf_le_inf_right _ le_sup_right) (le_inf (c.faithful_F4 h512 h5172) inf_le_right)
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := le_normalizer_conjClosure _ _
   have hXC : X ≤ Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) :=
-    le_normalizer_centralizer_ch6 hXU
+    le_normalizer_centralizer_of_le_normalizer hXU
   have hHn : H ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) :
       Set G) := by
     rw [e1]

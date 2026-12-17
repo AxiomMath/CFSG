@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNMain
 public import CFSG.GH74.GLS.C3.Layer1.St1L710Lift
 public import CFSG.GH74.GLS.C3.Layer1.St1P41H2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -13,33 +16,6 @@ open CFSG.GH74.GLS.C3.Layer1
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_card_of_forall_odd_orderOf {H : Subgroup G} (h : ∀ d ∈ H, Odd (orderOf d)) :
-    Odd (Nat.card H) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card H := by
-    rcases Nat.even_or_odd (Nat.card H) with he | ho
-    · exact even_iff_two_dvd.1 he
-    · exact absurd ho hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have := h g g.2
-  rw [Subgroup.orderOf_coe g, hg] at this
-  exact absurd this (by decide)
-
-omit [Finite G] in
-theorem pow_mul_mem_of_normalizer {K : Subgroup G} {k w : G} (hk : k ∈ K)
-    (hw : w ∈ normalizer (K : Set G)) (n : ℕ) :
-    ∃ k'' ∈ K, (k * w) ^ n = k'' * w ^ n := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ m ih =>
-    obtain ⟨k₁, hk₁, h₁⟩ := ih
-    refine ⟨k₁ * (w ^ m * k * (w ^ m)⁻¹), ?_, ?_⟩
-    · have : w ^ m ∈ normalizer (K : Set G) := Subgroup.pow_mem _ hw m
-      exact K.mul_mem hk₁ ((Subgroup.mem_normalizer_iff.1 this k).1 hk)
-    · rw [pow_succ, h₁]
-      group
 
 theorem W_le_KO
     (h102 : B_ivk_10_2) (hL34 : B_gen4_noL34_elem)
@@ -83,7 +59,7 @@ theorem W_le_KO
     have := C3.Layer1.U1a.two_le_pRank_of_commute hu hxD hu2 hx2 hcomm hne
     omega
   have hWodd : Odd (Nat.card W) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({y} : Set G)))
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({y} : Set G)))
       (Subgroup.card_dvd_of_le inf_le_left)
   have hWodd' : ∀ v ∈ W, Odd (orderOf v) := fun v hv =>
     Odd.of_dvd_nat hWodd (Subgroup.orderOf_dvd_natCard W hv)
@@ -109,22 +85,22 @@ theorem W_le_KO
     intro d hd
     obtain ⟨hdDy, hdW⟩ := Subgroup.mem_inf.1 hd
     obtain ⟨hdD, hdy⟩ := Subgroup.mem_inf.1 hdDy
-    obtain ⟨k, hk, v, hv, hdkv⟩ := (Th2.HY.mem_sup_iff_mul_of_le_normalizer hCKyN).1 hdW
+    obtain ⟨k, hk, v, hv, hdkv⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hCKyN).1 hdW
     have hvodd := hWodd' v hv
     have hkK : k ∈ K := (Subgroup.mem_inf.1 hk).1
     have hvC : v ∈ C := (Subgroup.mem_inf.1 hv).2
-    obtain ⟨k'', hk'', hpow⟩ := pow_mul_mem_of_normalizer hkK (hnormK v hvC) (orderOf v)
+    obtain ⟨k'', hk'', hpow⟩ := exists_pow_eq_mul hkK (hnormK v hvC) (orderOf v)
     have hdn : d ^ orderOf v = k'' := by
       rw [hdkv, hpow, pow_orderOf_eq_one, mul_one]
     have hdnD : d ^ orderOf v ∈ D := Subgroup.pow_mem D hdD _
     have hdnO : d ^ orderOf v ∈ pPrimeCoreOf 2 K := hKD _ ⟨hdn ▸ hk'', hdnD⟩
     have hmodd : Odd (orderOf (d ^ orderOf v)) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K)
         (Subgroup.orderOf_dvd_natCard (pPrimeCoreOf 2 K) hdnO)
     have hdvd : orderOf d ∣ orderOf v * orderOf (d ^ orderOf v) :=
       orderOf_dvd_of_pow_eq_one (by rw [pow_mul]; exact pow_orderOf_eq_one _)
     exact Odd.of_dvd_nat (hvodd.mul hmodd) hdvd
-  have hD₂odd : Odd (Nat.card D₂) := odd_card_of_forall_odd_orderOf hD₂odd_el
+  have hD₂odd : Odd (Nat.card D₂) := Generic.S45.odd_card_of_forall_odd_orderOf hD₂odd_el
   have hD₂norm : ∀ c ∈ C ⊓ centralizer ({y} : Set G), ∀ d ∈ D₂, c * d * c⁻¹ ∈ D₂ := by
     intro c hc d hd
     obtain ⟨hcC, hcy⟩ := Subgroup.mem_inf.1 hc
@@ -132,7 +108,7 @@ theorem W_le_KO
     obtain ⟨hdD, hdy⟩ := Subgroup.mem_inf.1 hdDy
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hDnorm c hcC) d).1 hdD,
       mul_mem (mul_mem hcy hdy) (inv_mem hcy)⟩, ?_⟩
-    obtain ⟨k, hk, v, hv, rfl⟩ := (Th2.HY.mem_sup_iff_mul_of_le_normalizer hCKyN).1 hdW
+    obtain ⟨k, hk, v, hv, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hCKyN).1 hdW
     have e : c * (k * v) * c⁻¹ = (c * k * c⁻¹) * (c * v * c⁻¹) := by group
     rw [e]
     obtain ⟨hkK, hky⟩ := Subgroup.mem_inf.1 hk
@@ -143,7 +119,7 @@ theorem W_le_KO
   have hkey : ∀ v ∈ W, ∃ k ∈ CKy, k⁻¹ * v ∈ D₂ := by
     intro v hv
     obtain ⟨hvO, hvC⟩ := Subgroup.mem_inf.1 hv
-    have hvyc : v ∈ centralizer ({y} : Set G) := TwoThin.pPrimeCoreOf_le _ hvO
+    have hvyc : v ∈ centralizer ({y} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hvO
     have hvy : v * y = y * v := mem_centralizer_singleton_iff.1 hvyc
     obtain ⟨k, hk, hyk, hcomm⟩ := hlift v (hnormK v hvC) hvy (hWodd' v hv)
     have hkcy : k ∈ centralizer ({y} : Set G) := mem_centralizer_singleton_iff.2 hyk.symm
@@ -226,7 +202,7 @@ theorem W_le_KO
         · exact ho
       have hsolv : Group.IsSolvable ↥J'' := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
       have hsolv' : Group.IsSolvable (↥J'' ⧸ pPrimeCore 2 ↥J'') := inferInstance
-      exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hqs hsolv'
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs hsolv'
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨u, hu2⟩ := exists_prime_orderOf_dvd_card' 2 hJeven
     have huD : (u : G) ∈ D := hJ''D u.2
@@ -288,14 +264,14 @@ theorem W_le_KO
         rintro _ ⟨j, hj, rfl⟩
         exact hJle hj
       have hoddJ : Odd (Nat.card J'') :=
-        Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J'') (Subgroup.card_dvd_of_le hJ''le)
+        Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J'') (Subgroup.card_dvd_of_le hJ''le)
       exact (Nat.not_even_iff_odd.mpr hoddJ) (even_iff_two_dvd.mpr hJeven)
     have hLU : IsLocallyUnbalancing x y J'' := ⟨⟨hx2, hJcomp⟩, hy2, hyC, hyJ'', hbad⟩
     have hU2 := h102 G hG x y J'' hLU
     have hno : ¬ IsL34Quotient (kBar J'') := fun hl34 =>
       hL34 G hG.gen4 x J'' hx2 hJcomp ⟨hl34, (inU2_center hU2).1, (inU2_center hU2).2⟩
     have hs : IsSimpleGroup (kBar J'') := isSimpleGroup_kBar_of_inU2 hU2 hno
-    have hcen : Subgroup.center (kBar J'') = ⊥ := center_eq_bot_of_simple_quasisimple hs hqs
+    have hcen : Subgroup.center (kBar J'') = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hqs
     have hxcen : (QuotientGroup.mk (⟨x, hxJ⟩ : ↥J'') : kBar J'') ∈ Subgroup.center (kBar J'') := by
       rw [Subgroup.mem_center_iff]
       intro q
@@ -305,7 +281,7 @@ theorem W_le_KO
       apply Subtype.ext
       exact (mem_centralizer_singleton_iff.1 (hJ''C j.2))
     rw [hcen, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hxcen
-    have hodd2 : Odd (Nat.card ↥(pPrimeCore 2 ↥J'')) := odd_card_pPrimeCore _
+    have hodd2 : Odd (Nat.card ↥(pPrimeCore 2 ↥J'')) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
     have hdvd := Subgroup.orderOf_dvd_natCard _ hxcen
     rw [Subgroup.orderOf_mk x hxJ, hx2] at hdvd
     exact (Nat.not_even_iff_odd.mpr hodd2) (even_iff_two_dvd.mpr hdvd)
@@ -352,7 +328,7 @@ theorem b_st1_prop71_lemma710_proved
     exact M.mul_mem (hKM hk) (hV ho)
   set Z : Subgroup G := centralizer ({y} : Set G) ⊓ M with hZ
   have hWZ : pPrimeCoreOf 2 (centralizer ({y} : Set G)) ⊓ M ≤ Z :=
-    inf_le_inf_right M (TwoThin.pPrimeCoreOf_le _)
+    inf_le_inf_right M (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)
   have hN : ((pPrimeCoreOf 2 (centralizer ({y} : Set G)) ⊓ M).subgroupOf Z).Normal := by
     refine ⟨fun v hv n => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hv ⊢
@@ -362,7 +338,7 @@ theorem b_st1_prop71_lemma710_proved
     · simpa using TwoThin.pPrimeCoreOf_normalized (centralizer ({y} : Set G)) hnY hvO
     · simpa using M.mul_mem (M.mul_mem hnM hvM) (M.inv_mem hnM)
   have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 (centralizer ({y} : Set G)) ⊓ M)) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({y} : Set G)))
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({y} : Set G)))
       (Subgroup.card_dvd_of_le inf_le_left)
   have hW_M : pPrimeCoreOf 2 (centralizer ({y} : Set G)) ⊓ M ≤ pPrimeCoreOf 2 Z :=
     le_pPrimeCoreOf_of_normal_odd hWZ hN (Nat.coprime_two_left.2 hodd)

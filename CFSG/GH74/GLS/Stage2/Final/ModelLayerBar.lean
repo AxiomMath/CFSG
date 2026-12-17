@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelLayer
 public import CFSG.GH74.GLS.Stage2.Final.ModelLayerTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -50,9 +51,9 @@ theorem modelLayerBar : ModelLayerBar := by
   have hq5 : 5 ≤ p ^ f := by obtain ⟨k, hk⟩ := hqodd; omega
   rcases hLU with hL | hU
   · obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     obtain ⟨a, b, hab⟩ := (CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.odd_field_two_dimensional_quaternion_matrices
-      (ringChar_ne_two_of_two_ne_zero h2)).1
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)).1
     have hH := rhoQ_mem_H2_lin hab
     obtain ⟨S₁, hS₁⟩ := exists_sylow_center_of_quat (ModelData.lin F) h2
       (ModelOrd.odd_index_lin F h2) hab hH
@@ -76,7 +77,7 @@ theorem modelLayerBar : ModelLayerBar := by
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     obtain ⟨a, b, hab, hH⟩ := exists_rhoQ_uni hF hp2
     obtain ⟨S₁, hS₁⟩ := exists_sylow_center_of_quat (ModelData.uni hF) h2
       (ModelOrd.odd_index_uni hF hp2) hab hH

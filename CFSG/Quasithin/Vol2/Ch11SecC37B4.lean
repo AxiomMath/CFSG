@@ -75,7 +75,7 @@ theorem fixed_of_mem_Z {T L : Subgroup G} {z u c : G} (hz : z ∈ quasithinOmega
   intro p hp
   refine fix_left_of_fix (c := c) ?_ ?_
   · rw [Subgroup.mem_centralizer_iff.mp hc p (le_sup_right (a := L) hp.1), mul_inv_cancel_right]
-  · rw [← hzuc, Subgroup.mem_centralizer_iff.mp (Z_le_center T hz).2 p hp.1, mul_inv_cancel_right]
+  · rw [← hzuc, Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 p hp.1, mul_inv_cancel_right]
 
 namespace Set37
 
@@ -111,7 +111,7 @@ theorem exists_fpf (i : Inp37) (hJ : L = ⁅L, thompsonJ T⁆) {D : Subgroup G}
       _ = d * u * d⁻¹ * u⁻¹ := by rw [hdc]; group
   have hdk : d * (d * u * d⁻¹ * u⁻¹) * d⁻¹ = d * u * d⁻¹ * u⁻¹ := by
     rw [Subgroup.mem_centralizer_iff.mp hk d hdL, mul_inv_cancel_right]
-  have hzW : z ∈ VZ T (L ⊔ T) := Z_le_VZ T (L ⊔ T) hz
+  have hzW : z ∈ VZ T (L ⊔ T) := Hyp1281Two.omegaOneCenter_le_VZ T (L ⊔ T) hz
   have hkW : d * z * d⁻¹ * z⁻¹ ∈ VZ T (L ⊔ T) :=
     (VZ T (L ⊔ T)).mul_mem ((Subgroup.mem_normalizer_iff.mp (le_normalizer_VZ T (L ⊔ T)
       (le_sup_left (b := T) hdL)) z).mp hzW) ((VZ T (L ⊔ T)).inv_mem hzW)

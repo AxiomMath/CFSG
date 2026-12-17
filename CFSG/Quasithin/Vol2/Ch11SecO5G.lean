@@ -1,29 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO5F
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.O5
-
-theorem eq_one_of_mul_inv_mem_center {S : Type*} [Group S] [Group.IsPerfect S] (β : MulAut S)
-    (h : ∀ x, β x * x⁻¹ ∈ Subgroup.center S) : β = 1 := by
-  let f : S →* Subgroup.center S :=
-    { toFun := fun x => ⟨β x * x⁻¹, h x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := Subgroup.mem_center_iff.mp (h y) x⁻¹
-        simp only [map_mul, mul_inv_rev, Subgroup.coe_mul]
-        calc β x * β y * (y⁻¹ * x⁻¹) = β x * ((β y * y⁻¹) * x⁻¹) := by group
-          _ = β x * (x⁻¹ * (β y * y⁻¹)) := by rw [hc]
-          _ = β x * x⁻¹ * (β y * y⁻¹) := by group }
-  have hker : commutator S ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  ext x
-  have hx : f x = 1 := (MonoidHom.mem_ker).mp (hker Group.IsPerfect.mem_commutator)
-  have h1 : β x * x⁻¹ = 1 := congrArg Subtype.val hx
-  rw [MulAut.one_apply]
-  exact mul_inv_eq_one.mp h1
 
 end CFSG.Quasithin.Vol2.Ch11.O5
 
@@ -149,7 +131,7 @@ theorem sl2pSignalizerFact_holds : SL2pSignalizerFact := by
       rw [h1, one_mul]
       rfl
     have hβ1 : β = 1 := by
-      refine eq_one_of_mul_inv_mem_center β fun x => ?_
+      refine aut_eq_one_of_central β fun x => ?_
       have h1 : βb (QuotientGroup.mk x) = QuotientGroup.mk x := by rw [hβb]; rfl
       change QuotientGroup.congr _ _ β (Subgroup.map_center_eq β) (QuotientGroup.mk x) = _ at h1
       rw [QuotientGroup.congr_mk, QuotientGroup.eq] at h1

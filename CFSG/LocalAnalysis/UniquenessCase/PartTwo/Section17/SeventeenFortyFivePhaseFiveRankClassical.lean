@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_6
 
 public section
 
@@ -15,8 +17,7 @@ public section
 attribute [-instance] CFSG.RankThree.Native.fact_prime_five
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.SzFive
 
-open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc (orderOf_five_cases
-  not_five_dvd_pow)
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc (orderOf_five_cases)
 
 variable {K : Type} [Group K] [Finite K]
 

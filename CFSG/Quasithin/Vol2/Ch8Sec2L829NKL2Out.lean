@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKL2OutE2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

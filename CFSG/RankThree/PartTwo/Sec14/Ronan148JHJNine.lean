@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJExcl
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,25 +37,13 @@ theorem noNine_alternating_five_sq :
     have h2 : x.2 ^ 9 = 1 := by simpa using congrArg Prod.snd hx
     exact Prod.ext (by simpa using key _ h1) (by simpa using key _ h2)
 
-theorem perm_seven_pow_three_of_pow_nine :
-    ∀ σ : Perm (Fin 7), σ ^ 9 = 1 → σ ^ 3 = 1 := by
-  intro σ hσ
-  rw [← orderOf_dvd_iff_pow_eq_one, ← Perm.lcm_cycleType, Multiset.lcm_dvd]
-  intro b hb
-  have h9 : b ∣ 9 := (Perm.dvd_of_mem_cycleType hb).trans (orderOf_dvd_of_pow_eq_one hσ)
-  have h2 := Perm.two_le_of_mem_cycleType hb
-  have h7 : b ≤ 7 := (Perm.le_card_support_of_mem_cycleType hb).trans
-    ((Finset.card_le_univ _).trans (by simp))
-  have hb9 : b ≤ 9 := Nat.le_of_dvd (by norm_num) h9
-  interval_cases b <;> simp_all
-
 theorem noNine_alternatingGroup_seven : NoNine3 (alternatingGroup (Fin 7)) := by
   refine ⟨?_, fun x hx => ?_⟩
   · rw [KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
     norm_num
   · apply Subtype.ext
     have h1 : (x : Perm (Fin 7)) ^ 9 = 1 := by simpa using congrArg Subtype.val hx
-    simpa using perm_seven_pow_three_of_pow_nine _ h1
+    simpa using perm_seven_pow_three _ h1
 
 variable {Γ : Type} [Group Γ]
 

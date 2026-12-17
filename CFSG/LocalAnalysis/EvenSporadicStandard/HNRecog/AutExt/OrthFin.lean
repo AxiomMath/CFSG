@@ -37,9 +37,6 @@ theorem fv5_add_self (e : Fv5) : e + e = 0 := by
   funext i
   simp [CharTwo.add_self_eq_zero]
 
-theorem trans5 : ∀ i j : Fin 5, ∃ g : Perm (Fin 5), sign g = 1 ∧ g i = j := by
-  decide +kernel
-
 theorem stab_gen5 : ∀ g : Perm (Fin 5), sign g = 1 → g 0 = 0 →
     ∃ a b : Perm (Fin 5), sign a = 1 ∧ sign b = 1 ∧ a 0 = 0 ∧ b 0 = 0 ∧ a ^ 3 = 1 ∧ b ^ 3 = 1 ∧
       g = a * b := by

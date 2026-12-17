@@ -126,11 +126,11 @@ theorem hatM22PhiMatrix_commute_N1 (φ : (Fin 6 → FieldFour) →+ (Fin 6 → F
         ((γ : Matrix.GeneralLinearGroup (Fin 6) FieldFour) :
           Matrix (Fin 6) (Fin 6) FieldFour).mulVec (φ v)) :
     hatM22PhiMatrix φ hlin * hatM22N1 = hatM22N1 * hatM22PhiMatrix φ hlin := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
-  simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
+  simp only [LinearMap.comp_apply, Matrix.mulVecLin_apply]
   simp only [hatM22PhiMatrix_mulVec]
   exact hφ hatM22G1 hatM22G1_mem v
 
@@ -142,11 +142,11 @@ theorem hatM22PhiMatrix_commute_N2 (φ : (Fin 6 → FieldFour) →+ (Fin 6 → F
         ((γ : Matrix.GeneralLinearGroup (Fin 6) FieldFour) :
           Matrix (Fin 6) (Fin 6) FieldFour).mulVec (φ v)) :
     hatM22PhiMatrix φ hlin * hatM22N2 = hatM22N2 * hatM22PhiMatrix φ hlin := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
-  simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
+  simp only [LinearMap.comp_apply, Matrix.mulVecLin_apply]
   simp only [hatM22PhiMatrix_mulVec]
   exact hφ hatM22G2 hatM22G2_mem v
 

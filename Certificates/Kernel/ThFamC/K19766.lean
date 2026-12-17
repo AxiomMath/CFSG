@@ -10,14 +10,6 @@ namespace CertificateChecks.KernelThFamC.K19766
 
 open CFSG.KC.Misc.HexFlat CFSG.KS.Raw
 
-theorem strong_eq (j : Nat) (hj : j < 13) :
-    CFSG.Sporadic.Schreier.mclStrongArrs[j]! =
-      unpack 275 9 (CertificateChecks.KernelCensus.McLS.F j) := by
-  have h := hexTable_sound CertificateChecks.KernelCensus.McLS.all j hj
-  rw [← CertificateChecks.KernelCensus.McLS.eq] at h
-  rw [← h, CFSG.Sporadic.Schreier.mclStrongArrs, getElem!_pos _ _ (by simp; omega),
-    Array.getElem_ofFn]
-
 theorem tabA : unpack 275 9 (CertificateChecks.KernelCensus.McLS.F 0) =
     Certificates.MaxD2Heis.mclTabA := by decide +kernel
 

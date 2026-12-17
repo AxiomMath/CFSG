@@ -51,24 +51,6 @@ public theorem K2_inverted_apply (c : Hyp11 G) [Hyp11KData c]
 
 /-! ## The intersection `K = K₁ ⊓ K₂` -/
 
-/-- `K ≤ K₁`. -/
-public theorem K_le_K1 (c : Hyp11 G) [Hyp11KData c] : c.K ≤ c.K1 := by
-  change c.K1 ⊓ c.K2 ≤ c.K1
-  exact inf_le_left
-
-/-- `K ≤ K₂`. -/
-public theorem K_le_K2 (c : Hyp11 G) [Hyp11KData c] : c.K ≤ c.K2 := by
-  change c.K1 ⊓ c.K2 ≤ c.K2
-  exact inf_le_right
-
-/-- `K ≤ H`. -/
-public theorem K_le_H (c : Hyp11 G) [Hyp11KData c] : c.K ≤ c.H := by
-  exact le_trans (K_le_K1 c) c.K1_le_H
-
-/-- `K ≤ H` (same statement, under the name used by downstream consumers). -/
-public theorem K_in_H (c : Hyp11 G) [Hyp11KData c] : c.K ≤ c.H :=
-  K_le_H c
-
 /-! ## Oddness of `K` -/
 
 /-- If `K₁` is odd, then `K = K₁ ⊓ K₂` is odd, since `K ≤ K₁`. -/

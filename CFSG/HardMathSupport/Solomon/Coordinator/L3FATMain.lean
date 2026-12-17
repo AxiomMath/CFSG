@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3FATFrobModel
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3FATRestrict
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap510
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3FATCyc
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_cover_quot {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y)
     have hGp : Group.IsPerfect ↥(slPi π 3 (p ^ f) K) := (Group.isPerfect_def).2 hGq.1
     have hcQ : Subgroup.center (↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K)) =
         ⊥ := Group.IsPerfect.center_quotient_center_eq_bot _
-    have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hcQ
+    have hZ : Subgroup.center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcQ
     obtain ⟨z, hzc, hz1⟩ := hz
     rw [hZ] at hzc
     exact hz1 (Subgroup.mem_bot.1 hzc)

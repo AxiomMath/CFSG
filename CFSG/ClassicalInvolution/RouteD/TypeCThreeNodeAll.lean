@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeCThreeNodeLevi
 public import CFSG.ClassicalInvolution.Generic.TypeCSmallRecognitionProof
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeNodeOrderP
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeNodeBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,7 +17,7 @@ theorem c3ShortNodeA2 (p f : ℕ) [Fact p.Prime] : C3ShortNodeA2 p f := by
   intro G _ _ _ hnab K z S hS
   have cs := cSetupW_of_routeDSetup S hS
   have hconn := S.conn
-  have hZ : Subgroup.center G = ⊥ := center_eq_bot hnab
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨Fr⟩ := exists_frameW cs
   obtain ⟨P⟩ := exists_leviParams cs Fr
   refine ⟨Fr, P.T₀, P.T₁, P.isShortNode₀, P.isShortNode₁, ?_⟩

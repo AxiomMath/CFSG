@@ -9,7 +9,6 @@ import CFSG.RankThree.PartOne.K159F.SzAbs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -24,7 +23,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -50,6 +48,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 
 public section
 
@@ -86,7 +87,7 @@ theorem card_le_of_isPGroup_mulAut_five
   have hk3 : k ≤ 3 := by
     have hne : Nat.card L * 5 ≠ 0 := mul_ne_zero hL0 (by norm_num)
     have h := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_five hne).1 hdvd
-    rw [Nat.factorization_mul hL0 (by norm_num), Finsupp.add_apply, hL25,
+    rw [Nat.factorization_mul hL0 (by norm_num), add_apply, hL25,
       Nat.Prime.factorization_self Nat.prime_five] at h
     omega
   rw [hk]

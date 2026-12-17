@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -22,7 +24,7 @@ include h
 omit [Finite H] in
 theorem card_map_rho_mul (A : Subgroup H) :
     Nat.card (A.map h.rho) * Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set H)) = Nat.card A := by
-  have := card_map_mul_card_inf_ker h.rho A
+  have := card_map_mul_card_inf h.rho A
   rwa [h.ker_rho_eq_centralizer_V] at this
 
 omit [Finite H] in
@@ -55,7 +57,7 @@ theorem card_fixV_map_rho (A : Subgroup H) :
 theorem card_W_mul_le {K : Subgroup H} (hK : K ≤ V) :
     Nat.card W * Nat.card K ≤ Nat.card V * Nat.card ↥(W ⊓ K) := by
   have hc : ∀ x ∈ W, ∀ y ∈ K, x * y = y * x := fun x hx y hy =>
-    (isElemAbelian_iff.mp h.V_elem).1 x (h.W_le hx) y (hK hy)
+    (B6.isElemAbelian_iff.mp h.V_elem).1 x (h.W_le hx) y (hK hy)
   have h1 := card_sup_mul_card_inf hc
   have h2 : Nat.card ↥(W ⊔ K) ≤ Nat.card V :=
     Subgroup.card_le_of_le (sup_le h.W_le hK)
@@ -72,7 +74,7 @@ theorem maxElem_structure {t : ∀ i, MulAut ↥(planesIn W I i)}
   have hAR : A ≤ R := hA.1
   have hAel : CFSG.Open.IsElemAbelian 2 A := hA.2.1
   have hAρ : CFSG.Quasithin.IsElemAbelian2 (A.map h.rho) := by
-    obtain ⟨hc, hp⟩ := isElemAbelian_iff.mp hAel
+    obtain ⟨hc, hp⟩ := B6.isElemAbelian_iff.mp hAel
     refine ⟨?_, ?_⟩
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       rw [← map_mul, ← map_mul, hc a ha b hb]

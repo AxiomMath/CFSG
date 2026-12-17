@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldONPres
 public import Certificates.Data.ChengHeldONImages
 public import CFSG.Sporadic.Schreier.ONSylowCenter
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.OddStandard.ChengHeld.ONSylow
 
 open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.Sporadic.Recognition.PresentedWords
 open CFSG.CosetTable
-
-theorem getD_toList (a : Array ℕ) (i : ℕ) : a.toList.getD i 0 = a[i]! := by
-  by_cases h : i < a.size
-  · rw [getElem!_pos a i h]; simp [List.getD_eq_getElem?_getD, h]
-  · rw [getElem!_neg a i h]; simp [List.getD_eq_getElem?_getD, h]
 
 def LRep (n : ℕ) (l : List ℕ) (g : Equiv.Perm (Fin n)) : Prop :=
   l.length = n ∧ ∀ x : Fin n, l.getD x 0 = g x
@@ -46,18 +42,6 @@ theorem lrep_of_prep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (hp : PR
 
 theorem prep_of_lrep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (hl : LRep n t.toList g) :
     PRep n t g := fun x => by rw [← getD_toList]; exact hl.2 x
-
-theorem permOfArr_eq_of_prep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (h : PRep n t g) :
-    permOfArr n t = g := by
-  have hc : (∀ i < n, t[i]! < n) ∧ ∀ i < n, ∀ j < n, t[i]! = t[j]! → i = j := by
-    refine ⟨fun i hi => ?_, fun i hi j hj hij => ?_⟩
-    · rw [h.apply hi]; exact (g _).2
-    · rw [h.apply hi, h.apply hj] at hij
-      exact congrArg Fin.val (g.injective (Fin.ext hij))
-  have ht : PRep n t (permOfArr n t) := fun x => by
-    rw [permOfArr, dite_eq_left hc]
-    rfl
-  exact ht.unique h
 
 theorem wprod_mem {G : Type*} [Group G] {K : Subgroup G} {x : Fin 8 → G} (hx : ∀ i, x i ∈ K)
     (w : List (Fin 8 × Bool)) : wprod x w ∈ K := by
@@ -140,7 +124,7 @@ theorem exists_images :
     dsimp only
     have h1 := lrep_wordL hp onGenWords[j]!
     rw [hp.gens j hj] at h1
-    rw [permOfArr_eq_of_prep (prep_of_lrep h1)]
+    rw [KC.G23F48.onPermOfArr_eq (prep_of_lrep h1)]
     exact wprod_mem (K := Subgroup.closure (Set.range onPerm))
       (fun i => Subgroup.subset_closure ⟨i, rfl⟩) _
 

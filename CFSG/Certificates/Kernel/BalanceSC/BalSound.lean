@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.BalanceSC.TableSound
 public import CFSG.Certificates.Kernel.BalanceSC.Elems
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -17,18 +18,11 @@ open CFSG.KC.BfsPin (PP)
 open CFSG.OddStandard.Solomon75.AhatData (Rep rep_mulA eqA_iff)
 open Equiv Equiv.Perm Finset
 
-theorem beq_land_one (b i : ℕ) : Nat.beq (Nat.land (Nat.shiftRight b i) 1) 1 = b.testBit i := by
-  have e : Nat.land (Nat.shiftRight b i) 1 = b / 2 ^ i % 2 := by
-    change (b >>> i) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (b / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
 theorem imgMask_succ (m p b : ℕ) :
     imgMask (m + 1) p b = imgMask m p b ||| (if b.testBit m then 1 <<< pg 4 15 p m else 0) := by
   change Nat.lor (imgMask m p b) (Bool.rec (motive := fun _ => Nat) 0
     (Nat.shiftLeft 1 (pg 4 15 p m)) (Nat.beq (Nat.land (Nat.shiftRight b m) 1) 1)) = _
-  rw [beq_land_one]
+  rw [beq_bit]
   cases b.testBit m <;> rfl
 
 theorem testBit_imgMask (p b j : ℕ) : ∀ m, (imgMask m p b).testBit j = true ↔
@@ -106,7 +100,7 @@ theorem nonOne_fmask {s : Finset (Fin n)} (h : s.card = 1) : nonOne (fmask s) = 
 theorem pg_of_rep {p : ℕ} {σ : Perm (Fin n)} (h : Rep n (unpack n 4 p) σ) (i : Fin n) :
     pg 4 15 p i = σ i := by
   have := h i
-  rw [CFSG.KS.Raw.Orb.unpack_get i.2] at this
+  rw [KS.SporSch.unpack_getT i.2] at this
   exact this
 
 theorem imgMask_fmask {p : ℕ} {σ : Perm (Fin n)} (h : Rep n (unpack n 4 p) σ)
@@ -123,7 +117,7 @@ theorem imgMask_fmask {p : ℕ} {σ : Perm (Fin n)} (h : Rep n (unpack n 4 p) σ
     obtain ⟨x, hx, rfl⟩ := mem_map.1 hy
     exact ⟨x, x.2, (testBit_fmask B x).2 ⟨x, hx, rfl⟩, pg_of_rep h x⟩
 
-theorem unionL_sortMasks (e : Perm (Fin n)) : unionL (sortMasks e) = fmask e.support := by
+theorem unionL_sortMasks (e : Perm (Fin n)) : unionL (sortMasks e) = fmask e.supportFinset := by
   apply Nat.eq_of_testBit_eq
   intro j
   apply Bool.eq_iff_iff.2
@@ -133,7 +127,7 @@ theorem unionL_sortMasks (e : Perm (Fin n)) : unionL (sortMasks e) = fmask e.sup
     obtain ⟨B, hB, rfl⟩ := mem_sortMasks.1 hm
     obtain ⟨x, hx, rfl⟩ := mem_image.1 hB
     obtain ⟨z, hz, rfl⟩ := (testBit_fmask _ j).1 hb
-    exact ⟨z, (mem_blk.1 hz).mem_support_iff.1 hx, rfl⟩
+    exact ⟨z, (mem_blk.1 hz).mem_supportFinset_iff.1 hx, rfl⟩
   · rintro ⟨z, hz, rfl⟩
     exact ⟨fmask (blk e z), mem_sortMasks.2 ⟨_, mem_image_of_mem _ hz, rfl⟩,
       (testBit_fmask _ _).2 ⟨z, mem_blk.2 (SameCycle.refl _ _), rfl⟩⟩
@@ -141,7 +135,7 @@ theorem unionL_sortMasks (e : Perm (Fin n)) : unionL (sortMasks e) = fmask e.sup
 theorem rep_pinvS {p : ℕ} (hp : PP n 4 p) {σ : Perm (Fin n)} (hσ : Rep n (unpack n 4 p) σ) :
     Rep n (unpack n 4 (pinvS n 4 15 p)) σ⁻¹ := by
   intro i
-  rw [CFSG.KS.Raw.Orb.unpack_get i.2]
+  rw [KS.SporSch.unpack_getT i.2]
   have hw : n < 2 ^ 4 := by
     have := (CFSG.KC.BfsPin.szOK_facts' hp.sz).2
     omega
@@ -168,7 +162,7 @@ theorem isWit_of_witB {pe w : ℕ} {ε σ : Perm (Fin n)} (hpe : PP n 4 pe)
   have h' : Nat.beq (pcomp n 4 15 (pcomp n 4 15 w (pcomp n 4 15 pe (pinvS n 4 15 w))) pe)
       (pcomp n 4 15 pe (pcomp n 4 15 w (pcomp n 4 15 pe (pinvS n 4 15 w)))) = false := by
     unfold witB at h
-    rw [strictB_eq, strictB_eq, notB_eq, Bool.not_eq_true'] at h
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, notB_eq, Bool.not_eq_true'] at h
     exact h
   intro hc
   have h1 := rep_mulA hfr he
@@ -186,14 +180,14 @@ theorem isWit_of_critB (hr : r.Prime) (her : e ^ r = 1) (hkr : (cycParts e).card
     (hσ : Rep n (unpack n 4 p) σ) (h : critB n o p (sortMasks e) (unionL (sortMasks e)) = true) :
     IsWit e σ := by
   unfold critB at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hsc, hor⟩ := h
   unfold scB at hsc
   rw [anyL_eq, List.any_eq_true] at hsc
   obtain ⟨b, hb, hsc⟩ := hsc
-  rw [strictB_eq] at hsc
+  rw [CFSG.KS.PF.strictB_eqP] at hsc
   unfold scAt at hsc
-  rw [bAnd_eq, Bool.and_eq_true, notB_eq, notB_eq, Bool.not_eq_true', Bool.not_eq_true'] at hsc
+  rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, notB_eq, notB_eq, Bool.not_eq_true', Bool.not_eq_true'] at hsc
   obtain ⟨hnm, hmeet⟩ := hsc
   obtain ⟨B, hB, rfl⟩ := mem_sortMasks.1 hb
   obtain ⟨x, hx, rfl⟩ := mem_image.1 hB
@@ -203,9 +197,9 @@ theorem isWit_of_critB (hr : r.Prime) (her : e ^ r = 1) (hkr : (cycParts e).card
       (memL_iff _ _).2 (mem_sortMasks.2 ⟨_, hm, rfl⟩)
     rw [hnm] at this
     exact absurd this (by simp)
-  have hmeet' : ∃ u ∈ blk e x, σ u ∈ e.support := by
+  have hmeet' : ∃ u ∈ blk e x, σ u ∈ e.supportFinset := by
     rw [unionL_sortMasks, land_fmask] at hmeet
-    have hne : fmask (((blk e x).map σ.toEmbedding) ∩ e.support) ≠ 0 := fun h0 => by
+    have hne : fmask (((blk e x).map σ.toEmbedding) ∩ e.supportFinset) ≠ 0 := fun h0 => by
       rw [h0] at hmeet
       exact absurd hmeet (by simp)
     obtain ⟨z, hz⟩ := nonempty_of_fmask_ne_zero hne
@@ -219,7 +213,7 @@ theorem isWit_of_critB (hr : r.Prime) (her : e ^ r = 1) (hkr : (cycParts e).card
     unfold orthB at hor'
     rw [anyL_eq, List.any_eq_true] at hor'
     obtain ⟨b', hb', hor'⟩ := hor'
-    rw [strictB_eq, anyL_eq, List.any_eq_true] at hor'
+    rw [CFSG.KS.PF.strictB_eqP, anyL_eq, List.any_eq_true] at hor'
     obtain ⟨d, hd, hnon⟩ := hor'
     obtain ⟨B', hB', rfl⟩ := mem_sortMasks.1 hb'
     obtain ⟨x', hx', rfl⟩ := mem_image.1 hB'
@@ -266,7 +260,7 @@ theorem packI_facts (hn : n ≤ 15) (hsz : szOK n 4 = true) (e : Perm (Fin n)) :
     refine CFSG.KS.PackFld.shr_zero_of_fld (by omega) hf fun i hi => ?_
     simp [imgList, hi]
   have hrep : Rep n (unpack n 4 (packI (imgList e))) e := fun i => by
-    rw [CFSG.KS.Raw.Orb.unpack_get i.2, hpg i i.2]
+    rw [KS.SporSch.unpack_getT i.2, hpg i i.2]
   refine ⟨⟨?_, ⟨fun i hi => ?_, fun a ha b hb hab => ?_⟩⟩, hrep⟩
   · unfold CFSG.KS.Prim.canonK
     simp only [CFSG.KS.bAnd_iff]
@@ -286,7 +280,7 @@ theorem partRec_cases {N : ℕ} {o : Bool} {PT : ℕ → ℕ} {L : List ℕ} {re
     (∃ pr : ℕ × ℕ, pairOK n N o PT L (unionL L) pr.1 pr.2 = true) ∨
       elemsOK n N PT L rec = true := by
   unfold partRec at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   rcases rec with _ | ⟨pr, _ | ⟨pr', t⟩⟩
   · exact Or.inr h
   · have h' : bIf(pairOK n N o PT L (unionL L) pr.1 pr.2, true, elemsOK n N PT L [pr]) = true :=
@@ -314,7 +308,7 @@ theorem wit_of_partsOK (hn : n ≤ 15) (hsz : szOK n 4 = true) (hT : TabIn n N P
     omega
   rcases partRec_cases hrec with ⟨⟨i₁, i₂⟩, hp⟩ | he
   · unfold pairOK at hp
-    simp only [bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.blt_eq] at hp
+    simp only [KS.Raw.Orb.bAnd_eq, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Nat.blt_eq] at hp
     obtain ⟨hi₁, hi₂, hc₁, hc₂, hc₁₂⟩ := hp
     obtain ⟨hp₁, w₁, hw₁, hr₁⟩ := hT i₁ hi₁
     obtain ⟨hp₂, w₂, hw₂, hr₂⟩ := hT i₂ hi₂
@@ -324,10 +318,10 @@ theorem wit_of_partsOK (hn : n ≤ 15) (hsz : szOK n 4 = true) (hT : TabIn n N P
       isWit_of_critB hr her hkr ho hr₂ hc₂, isWit_of_critB hr her hkr ho hr₁₂ hc₁₂⟩
   · unfold elemsOK at he
     obtain ⟨⟨i₁, i₂⟩, -, hp⟩ := zipAll_mem he _ (imgList_mem_elemsOf_sort hr her)
-    rw [strictB_eq] at hp
+    rw [CFSG.KS.PF.strictB_eqP] at hp
     obtain ⟨hpe, hre⟩ := packI_facts hn hsz e
     unfold elemOK at hp
-    simp only [bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.blt_eq] at hp
+    simp only [KS.Raw.Orb.bAnd_eq, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Nat.blt_eq] at hp
     obtain ⟨hi₁, hi₂, hc₁, hc₂, hc₁₂⟩ := hp
     obtain ⟨hp₁, w₁, hw₁, hr₁⟩ := hT i₁ hi₁
     obtain ⟨hp₂, w₂, hw₂, hr₂⟩ := hT i₂ hi₂
@@ -337,8 +331,8 @@ theorem wit_of_partsOK (hn : n ≤ 15) (hsz : szOK n 4 = true) (hT : TabIn n N P
       isWit_of_witB hpe hre (pp_mul hp₁ hp₂) hr₁₂ hc₁₂⟩
 
 theorem card_cycParts_mul (hr : r.Prime) (her : e ^ r = 1) :
-    (cycParts e).card * r = e.support.card := by
-  have hs : e.support = (cycParts e).biUnion id := by
+    (cycParts e).card * r = e.supportFinset.card := by
+  have hs : e.supportFinset = (cycParts e).biUnion id := by
     ext z
     simp only [mem_biUnion, id]
     constructor
@@ -346,7 +340,7 @@ theorem card_cycParts_mul (hr : r.Prime) (her : e ^ r = 1) :
       exact ⟨blk e z, mem_image_of_mem _ hz, mem_blk.2 (SameCycle.refl _ _)⟩
     · rintro ⟨B, hB, hz⟩
       obtain ⟨x, hx, rfl⟩ := mem_image.1 hB
-      exact (mem_blk.1 hz).mem_support_iff.1 hx
+      exact (mem_blk.1 hz).mem_supportFinset_iff.1 hx
   rw [hs, card_biUnion (fun B hB B' hB' hne => by
     obtain ⟨x, -, rfl⟩ := mem_image.1 hB
     obtain ⟨y, -, rfl⟩ := mem_image.1 hB'
@@ -356,14 +350,14 @@ theorem card_cycParts_mul (hr : r.Prime) (her : e ^ r = 1) :
     exact card_blk hr her hx]
 
 theorem one_le_card_cycParts (he : e ≠ 1) : 1 ≤ (cycParts e).card := by
-  have hs : e.support.Nonempty := by
-    rw [nonempty_iff_ne_empty, Ne, support_eq_empty_iff]
+  have hs : e.supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty, Ne, supportFinset_eq_empty_iff]
     exact he
   exact card_pos.2 (hs.image _)
 
 theorem card_cycParts_mul_le (hr : r.Prime) (her : e ^ r = 1) : (cycParts e).card * r ≤ n := by
   rw [card_cycParts_mul hr her]
-  simpa using card_le_univ e.support
+  simpa using card_le_univ e.supportFinset
 
 theorem tabIn_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11) {G : ℕ → ℕ} {E : ℕ → ℕ → ℕ}
     {PAR LAB : ℕ → ℕ} {PS : List ℕ} (C : Checks n N G PT E PAR LAB PS) :

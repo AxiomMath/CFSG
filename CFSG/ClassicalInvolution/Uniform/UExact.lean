@@ -47,3 +47,23 @@ theorem OmegaLieU.exactMembers (hΩ : HypOmegaModU (.sl2 p f) Ω) (D : OmegaLieU
 end Exact
 
 end CFSG.ClassicalInvolution.Uniform
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Sect
+open CFSG.Open (classicalInvolutionOddCore)
+open scoped commutatorElement
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Uniform
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)}
+
+public theorem exactMembers_of_card_eq (hΦ : HypOmegaModU (.sl2 3 1) Φ)
+    (hc : ∀ L ∈ Φ, Nat.card L = 24) : ExactMembers Φ := by
+  intro L hL
+  obtain ⟨z, hz⟩ := hΦ.classical L hL
+  exact hz.oddCore_eq_bot_of_natCard_eq (by norm_num : (3 : ℕ) ^ 1 = 3) (hc L hL)
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Sect

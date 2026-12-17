@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81Sec57A
 import CFSG.RankThree.PartTwo.Sec21.FF81Holt
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec54
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 

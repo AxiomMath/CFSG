@@ -24,14 +24,6 @@ variable {F : Type} [Field F] {σ : F ≃+* F} {a b : Fin 3 → Fin 6 → F} {θ
   recipeSet σ (a 0) (a 1) (b 1) (a 2) (b 2) θ ∪ recipeSet σ (b 0) (a 1) (b 1) (a 2) (b 2) θ ∪
     recipeSet σ (v3 a b θ) (a 2) (b 2) (a 0 + a 1) (b 1 + (σ θ)⁻¹ • a 0) θ ∪ X3 σ a b θ
 
-private theorem frameBA (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (i j : Fin 3) :
-    herm σ (b i) (a j) = if i = j then 1 else 0 := by
-  rw [herm_conj σ hσ (a j) (b i), hf.ab j i]
-  by_cases h : i = j
-  · subst h
-    simp
-  · simp [h, Ne.symm h]
-
 private theorem six_finite_ncard {α : Type*} (x1 x2 x3 x4 x5 x6 : α) :
     ({x1, x2, x3, x4, x5, x6} : Set α).Finite ∧ ({x1, x2, x3, x4, x5, x6} : Set α).ncard ≤ 6 := by
   refine ⟨Set.toFinite _, ?_⟩

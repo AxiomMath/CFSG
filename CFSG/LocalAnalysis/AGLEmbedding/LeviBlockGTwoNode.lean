@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTits
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeEscape
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoBlock
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,7 +48,7 @@ theorem commutator_mem_of_negIndices_eq [Finite K] (h : BorelQuotient D n H π M
     {A : Subgroup K} (hBA : borel D H ≤ A) {i : Fin D.rank} (hI : negIndices D A = {i})
     {a b : K} (ha : a ∈ A) (hb : b ∈ A) :
     ⁅a, b⁆ ∈ rankOne D.rootGroup i ⊔ posUnipotentExcept D i :=
-  commutator_mem_of_mem_torus_sup (fun _ ht => ParabAutIrr.mem_normalizer_sup
+  commutator_le_of_normalizes (fun _ ht => i183_mem_normalizer_sup
       (iSup_torus_le_normalizer_rankOne h.ct i ht)
       (ToralCensus.iSup_torus_le_normalizer_posUnipotentExcept h.ct i ht))
     (fun _ hx _ hy => h.torus_mul_comm hx hy) (le_torus_sup_of_negIndices_eq h hBA hI ha)

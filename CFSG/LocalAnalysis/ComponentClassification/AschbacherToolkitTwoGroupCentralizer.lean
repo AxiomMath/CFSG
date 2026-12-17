@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoGroupShapes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,19 +12,6 @@ namespace CyclicCentralizer
 open CFSG.RankTwoShapes
 
 variable {G : Type*} [Group G]
-
-theorem exists_eq_zpowers_of_isCyclic {H : Subgroup G} (hH : IsCyclic H) :
-    ∃ g : G, H = Subgroup.zpowers g := by
-  obtain ⟨⟨g, hg⟩, hgen⟩ := (isCyclic_iff_exists_zpowers_eq_top (α := H)).mp hH
-  refine ⟨g, ?_⟩
-  have h1 := congrArg (Subgroup.map H.subtype) hgen
-  rw [MonoidHom.map_zpowers, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1.symm
-
-theorem exists_orderOf_eq_two_pow (hG : IsPGroup 2 G) (g : G) : ∃ m : ℕ, orderOf g = 2 ^ m := by
-  obtain ⟨k, hk⟩ := hG g
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  exact ⟨m, hm⟩
 
 theorem conj_eq_of_principal {m : ℕ} {r w a : G}
     (hwr : w * r * w⁻¹ = r ^ (1 + 2 ^ (m - 1))) (ha : a ∈ Subgroup.zpowers r)
@@ -206,7 +194,7 @@ theorem cyclic_centralizer_shape {P : Type*} [Group P] [Finite P] (hP : IsPGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_cases hRa : Subgroup.centralizer ({a} : Set P) = Subgroup.zpowers a
   · exact Or.inr (Or.inr hRa)
-  obtain ⟨r, hRr⟩ := exists_eq_zpowers_of_isCyclic hcyc
+  obtain ⟨r, hRr⟩ := RankThree.PartTwo.Sec11.SimsR1.Blackburn.exists_zpowers_eq hcyc
   obtain ⟨m, hr⟩ := exists_orderOf_eq_two_pow hP r
   obtain ⟨e, he⟩ := exists_orderOf_eq_two_pow hP a
   have haC : a ∈ Subgroup.centralizer ({a} : Set P) :=
@@ -353,7 +341,7 @@ theorem cyclic_centralizer_shape {P : Type*} [Group P] [Finite P] (hP : IsPGroup
       rw [hgeq]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers y))
         (Subgroup.mem_sup_left hyg)
-  obtain ⟨y, hyN, hyR⟩ := IsConcreteLE.exists_of_lt hRN
+  obtain ⟨y, hyN, hyR⟩ := exists_mem_notMem_of_lt hRN
   obtain ⟨hact, hsq⟩ := hout y hyN hyR
   rcases hact with hinvr | hsd
   · rcases hsq with hy2 | hy2
@@ -424,13 +412,6 @@ namespace CyclicCentralizer
 
 variable {G : Type*} [Group G]
 
-theorem isCyclic_zpowers (x : G) : IsCyclic (Subgroup.zpowers x) := by
-  refine isCyclic_iff_exists_zpowers_eq_top.mpr ⟨⟨x, Subgroup.mem_zpowers x⟩, ?_⟩
-  rw [eq_top_iff]
-  rintro ⟨y, hy⟩ -
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact ⟨k, Subtype.ext (by simp)⟩
-
 theorem exists_involution_ne [Finite G] (hG : IsPGroup 2 G) {B : Subgroup G}
     (hBab : IsMulCommutative B) (hBc : ¬ IsCyclic B) (z : G) :
     ∃ e ∈ B, e ^ 2 = 1 ∧ e ≠ 1 ∧ e ≠ z := by
@@ -467,27 +448,6 @@ theorem exists_involution_ne [Finite G] (hG : IsPGroup 2 G) {B : Subgroup G}
   by_cases hz : (c₁ : G) = z
   · exact ⟨c₂, c₂.2, hc₂2', hc₂1', fun h => hc (hz.trans h.symm)⟩
   · exact ⟨c₁, c₁.2, hc₁2', hc₁1', hz⟩
-
-theorem eq_or_eq_inv_of_orderOf_eq_four {u g : G} (hu : orderOf u = 4)
-    (hg : g ∈ Subgroup.zpowers u) (hg4 : orderOf g = 4) : g = u ∨ g = u⁻¹ := by
-  have hfin : IsOfFinOrder u := orderOf_pos_iff.mp (by rw [hu]; norm_num)
-  obtain ⟨k, rfl⟩ := (Submonoid.mem_powers_iff g u).mp ((hfin.mem_powers_iff_mem_zpowers).mpr hg)
-  rw [← pow_mod_orderOf, hu] at hg4 ⊢
-  have hu4 : u ^ 4 = 1 := by rw [← hu, pow_orderOf_eq_one]
-  obtain h | h | h | h : k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
-  · rw [h, pow_zero, orderOf_one] at hg4
-    omega
-  · left
-    rw [h, pow_one]
-  · exfalso
-    rw [h] at hg4
-    have h2 : (u ^ 2) ^ 2 = 1 := by rw [← pow_mul, hu4]
-    have := orderOf_dvd_of_pow_eq_one h2
-    rw [hg4] at this
-    omega
-  · right
-    rw [h]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hu4])
 
 end CyclicCentralizer
 
@@ -648,7 +608,7 @@ theorem cyclic_centralizer_order_four_shape {P : Type*} [Group P] [Finite P] (hP
         _ = u ^ 3 := by rw [← mul_assoc, ← sq, he2, one_mul, ← pow_succ]
         _ = u⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hu4'])
   obtain ⟨X, -, hXc, hXidx⟩ := cyclic_abelian_normal_index_two hP habn
-  obtain ⟨x, rfl⟩ := exists_eq_zpowers_of_isCyclic hXc
+  obtain ⟨x, rfl⟩ := RankThree.PartTwo.Sec11.SimsR1.Blackburn.exists_zpowers_eq hXc
   have hidx2 : (Subgroup.zpowers x).index = 2 := by
     have h1 := Subgroup.index_mul_card (Subgroup.zpowers x)
     have hPpos : 0 < Nat.card P := Nat.card_pos
@@ -770,7 +730,7 @@ theorem cyclic_centralizer_order_four_shape {P : Type*} [Group P] [Finite P] (hP
     omega
   have hcyc2 : IsCyclic (Subgroup.centralizer ({x ^ 2} : Set P)) := by
     rw [hC]
-    exact isCyclic_zpowers x
+    exact Subgroup.isCyclic_zpowers x
   rcases cyclic_centralizer_shape hP hinv hx2 hcyc2 with h | h | h
   · exact Or.inl h
   · exact Or.inr h

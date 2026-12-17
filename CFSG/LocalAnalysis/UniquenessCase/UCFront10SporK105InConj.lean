@@ -63,21 +63,4 @@ theorem K105In.of_isSylowTwoOf {H T T' : Subgroup X} (h : K105In H T) (hTH : T �
   rw [hHmap, ← hconjX] at hmap
   exact hmap
 
-omit [Finite X] in
-theorem centralizer_conj (g x : X) :
-    Subgroup.centralizer ({g * x * g⁻¹} : Set X) =
-      (Subgroup.centralizer ({x} : Set X)).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * x * g⁻¹ * y) * g := by rw [h]
-      _ = x * (g⁻¹ * y * g) := by group
-  · intro h
-    calc y * (g * x * g⁻¹) = g * (g⁻¹ * y * g * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * y := by group
-
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F10

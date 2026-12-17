@@ -93,21 +93,11 @@ open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_involutive)
 
 variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2] (h : UnitaryFieldData 2 f K) {n : ℕ}
 
-theorem isCyclic_ringEquiv : IsCyclic (K ≃+* K) := by
-  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  let φ : (K ≃ₐ[ZMod 2] K) →* (K ≃+* K) :=
-    { toFun := AlgEquiv.toRingEquiv
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  refine isCyclic_of_surjective φ fun e => ⟨AlgEquiv.ofRingEquiv (f := e) fun x => ?_, rfl⟩
-  exact congrFun (congrArg DFunLike.coe (RingHom.ext_zmod
-    ((e : K →+* K).comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))) x
-
 include h in
 theorem eq_sigma_of_mul_self_eq_one {φ : K ≃+* K} (hφ : φ * φ = 1) (hφ1 : φ ≠ 1) :
     φ = unitaryInvolution K 2 f := by
   classical
-  have : IsCyclic (K ≃+* K) := isCyclic_ringEquiv
+  have : IsCyclic (K ≃+* K) := Quasithin.H11.isCyclic_ringEquiv
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun e : K ≃+* K => (e : K → K)) DFunLike.coe_injective
   have : Fintype (K ≃+* K) := Fintype.ofFinite _

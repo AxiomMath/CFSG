@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.RankThree.Literature.FSmithOrthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -53,10 +56,6 @@ theorem sq_eq_one_of_central (hQ : IsExtraspecialPGroup 2 Q) {z₀ : H}
 
 end Center
 
-theorem zmod2_vec_add_self {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (u : V) :
-    u + u = 0 := by
-  rw [← two_smul (ZMod 2) u, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 section Construction
 
 variable {H : Type*} [Group H] {Q : Subgroup H} [Finite Q] (hQ : IsExtraspecialPGroup 2 Q)
@@ -72,7 +71,7 @@ theorem conjLinEquiv_of_mem {b : H} (hb : b ∈ Q) : conjLinEquiv hQn b = 1 := b
     rw [conjAut_apply]
     simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
     group)
-  rw [h, ofMul_of_mul, (ofMul_of_eq_zero_iff hQ _).mpr (commutatorElement_mem_center hQ _ _),
+  rw [h, ofMul_of_mul, (ofMul_of_eq_zero_iff hQ _).mpr (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ _ _),
     zero_add]
 
 theorem conjAut_mul_inv_mem_center {g : H} {d : Q}
@@ -88,7 +87,7 @@ theorem conjAut_mul_inv_mem_center' {g : H} {d : Q}
     {y : Q} (hy : y * d ≠ d * y) : conjAut hQn g y * (y * d)⁻¹ ∈ center Q := by
   have h1 : polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of y))
       (Additive.ofMul (Group.Abelianization.of d)) = 1 :=
-    zmod2_eq_one_of_ne_zero fun h => hy ((polar_extraspecialQuadForm_eq_zero_iff hQ y d).mp h)
+    zmod_two_eq_one fun h => hy ((polar_extraspecialQuadForm_eq_zero_iff hQ y d).mp h)
   rw [← ofMul_of_eq_iff hQ, ← conjLinEquiv_apply, hg, h1, one_smul, ofMul_of_mul]
 
 
@@ -231,7 +230,7 @@ theorem exists_fixed_commutator
   refine ⟨c₁, c₂, hc₁d, hc₂d, hc₁g, hc₂g, ?_⟩
   rw [hcomm]
   have hne : ⁅y₁, y₂⁆ ≠ 1 := fun h => hy₁₂ (commutatorElement_eq_one_iff_mul_comm.mp h)
-  rcases (mem_center_iff_coe hQ hz₀ hz₀1 hz₀Q).mp (commutatorElement_mem_center hQ y₁ y₂)
+  rcases (mem_center_iff_coe hQ hz₀ hz₀1 hz₀Q).mp (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ y₁ y₂)
     with h | h
   · exact absurd (Subtype.ext h) hne
   · exact h
@@ -320,7 +319,7 @@ theorem exists_sq_mem_center (hCQ : centralizer (Q : Set H) ≤ Q) {d : Q}
           Additive.ofMul (Group.Abelianization.of d)) + Additive.ofMul (Group.Abelianization.of d) =
           (Additive.ofMul (Group.Abelianization.of b) + Additive.ofMul (Group.Abelianization.of b)) +
           (Additive.ofMul (Group.Abelianization.of d) + Additive.ofMul (Group.Abelianization.of d)) by abel,
-        zmod2_vec_add_self, zmod2_vec_add_self, add_zero]
+        f2_add_self, f2_add_self, add_zero]
     rw [← ht]
     exact (mem_center_iff_coe hQ hz₀ hz₀1 hz₀Q).mp htc
 
@@ -357,7 +356,7 @@ theorem exists_involution (hCQ : centralizer (Q : Set H) ≤ Q)
           have e3 : c₂ * c₂ = 1 := Subtype.ext h2
           have e5 : (⁅c₁, c₂⁆ : Q)⁻¹ = ⁅c₁, c₂⁆ := inv_eq_of_mul_eq_one_right (by
             rw [← pow_two]
-            exact sq_eq_one_of_mem_center hQ (commutatorElement_mem_center hQ c₁ c₂))
+            exact sq_eq_one_of_mem_center hQ (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ c₁ c₂))
           have e6 : (c₁ * c₂) * (c₁ * c₂) = ⁅c₁, c₂⁆ := by
             rw [e1, e2, e3, mul_one, mul_one, ← commutatorElement_inv, e5]
           calc ((c₁ * c₂ : Q) : H) * ((c₁ * c₂ : Q) : H) = (((c₁ * c₂) * (c₁ * c₂) : Q) : H) :=
@@ -423,7 +422,7 @@ theorem exists_smith_subgroup (hCQ : centralizer (Q : Set H) ≤ Q)
     mem_inf.mpr ⟨y.2, mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hy)⟩
   set F : Subgroup H := D ⊔ zpowers a with hFdef
   have hDF : D ≤ F := le_sup_left
-  have haF : a ∈ F := mem_sup_right (mem_zpowers a)
+  have haF : a ∈ F := Subgroup.mem_sup_right (mem_zpowers a)
   have hz₀F : z₀ ∈ F :=
     hDF (mem_inf.mpr ⟨hz₀Q, mem_centralizer_singleton_iff.mpr (hz₀ d).symm⟩)
   refine ⟨a, F, ha, haa, haF, hz₀F, ?_, ?_, ?_, ?_, ?_⟩
@@ -485,7 +484,7 @@ theorem exists_smith_subgroup (hCQ : centralizer (Q : Set H) ≤ Q)
       rw [ha] at hfixq
       have hpol : polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of
           (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d)) = 0 := by
-        rcases zmod2_eq_zero_or_eq_one (polar (extraspecialQuadForm hQ) (Additive.ofMul
+        rcases zmod2_cases (polar (extraspecialQuadForm hQ) (Additive.ofMul
           (Group.Abelianization.of (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d))) with h | h
         · exact h
         · exfalso

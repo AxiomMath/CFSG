@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S512NR2C
 public import CFSG.Quasithin.MS93.S51Main
 public import CFSG.Quasithin.MS93.S5B56R
 public import CFSG.Quasithin.MS93.S5B57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,8 +40,8 @@ theorem mem_dSub_of_comm_jOff (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : P
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hDn : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer (S5.dSub h.le L (baseA _) : Set (puAmalgam h.le).Universal) :=
-    S310.le_normalizer_inf (stab_le_normalizer_qv _ _)
-      (le_normalizer_centralizer (stab_le_normalizer_puTrans h.le hLn _))
+    le_normalizer_inf' (stab_le_normalizer_qv _ _)
+      (le_normalizer_centralizer_of_le_normalizer (stab_le_normalizer_puTrans h.le hLn _))
   have hUst : S5.uSub h.le L (baseA (puAmalgam h.le)) ≤ stab _ (baseA (puAmalgam h.le)) := by
     rw [S5.uSub_baseA h, puAmalgam.stab_baseA]
     exact imM_mono h.le (Uq_le h.L_le)
@@ -67,7 +69,7 @@ theorem mem_dSub_of_comm_jOff (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : P
       ((puAmalgam h.le).ofA t₀)⁻¹ = (puAmalgam h.le).ofA u₀ * d →
       MSP.mat (a t₀) *ᵥ w = w := by
     intro t₀ ht₀
-    have h1 := key _ (S512N.ofA_mem_stab_baseA h.le t₀) ht₀
+    have h1 := key _ (S38E.ofA_mem_stab_baseA h.le t₀) ht₀
     rw [S5.dSub_baseA h, ← map_inv, ← map_mul, ← map_inv, ← map_mul, ← map_mul,
       S512N.ofA_mem_imM_iff] at h1
     have htu : (t₀ : G) * u₀ * (t₀ : G)⁻¹ ∈ Uq M T L :=
@@ -110,7 +112,7 @@ theorem mem_dSub_of_comm_jOff (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : P
       group
     have hmem : (puAmalgam h.le).ofA (y₀⁻¹ * j * y₀) ∈
         S5.rconj ((puAmalgam h.le).ofA y₀) (S5.jOff h.le L (2 ^ k) (baseA _) (baseB _)) := by
-      rw [S5.mem_rconj, e]
+      rw [S5B.mem_rconj, e]
       exact hJα j (Subgroup.mem_subgroupOf.1 hj)
     have h1 := hfix _ (hry _ hmem)
     have e3 : a (y₀⁻¹ * j * y₀) = (a y₀)⁻¹ * a j * a y₀ := by simp [map_mul, map_inv]
@@ -145,17 +147,17 @@ theorem mem_dSub_of_comm_jOff (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : P
     refine sup_le (sup_le ?_ ?_) ?_
     · intro e he
       have heα : e ∈ stab _ (baseA (puAmalgam h.le)) := by
-        have h1 := hEst ((S5.mem_rconj).1 he)
+        have h1 := hEst ((S5B.mem_rconj).1 he)
         have e2 : e = ((puAmalgam h.le).ofA y₀)⁻¹ *
             ((puAmalgam h.le).ofA y₀ * e * ((puAmalgam h.le).ofA y₀)⁻¹) *
             (puAmalgam h.le).ofA y₀ := by group
         rw [e2]
-        exact mul_mem (mul_mem (inv_mem (S512N.ofA_mem_stab_baseA h.le y₀)) h1)
-          (S512N.ofA_mem_stab_baseA h.le y₀)
+        exact mul_mem (mul_mem (inv_mem (S38E.ofA_mem_stab_baseA h.le y₀)) h1)
+          (S38E.ofA_mem_stab_baseA h.le y₀)
       rw [puAmalgam.stab_baseA] at heα
       obtain ⟨m, -, rfl⟩ := heα
       refine ⟨m, (hmemFx m).2 ?_, rfl⟩
-      have h1 := hEle ((S5.mem_rconj).1 he)
+      have h1 := hEle ((S5B.mem_rconj).1 he)
       have e4 : (puAmalgam h.le).ofA y₀ * (puAmalgam h.le).ofA m *
           ((puAmalgam h.le).ofA y₀)⁻¹ = (puAmalgam h.le).ofA (y₀ * m * y₀⁻¹) := by
         simp [map_mul, map_inv]
@@ -175,7 +177,7 @@ theorem mem_dSub_of_comm_jOff (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : P
       obtain ⟨m, hm, rfl⟩ := hEle he
       exact ⟨m, (hmemFx m).2 ((MSP.mem_fixer.1 hm) w hwl), rfl⟩
     · intro e he
-      rw [S5B.qv_baseA_eq h] at he
+      rw [S5.qv_baseA_eq h] at he
       obtain ⟨m, hm, rfl⟩ := he
       refine ⟨m, (hmemFx m).2 ?_, rfl⟩
       have h2 : a m = 1 := by
@@ -184,7 +186,7 @@ theorem mem_dSub_of_comm_jOff (h51 : S51) (hd : S5.IsSp4Data M T L k F a) (h : P
       rw [h2, MSP.mat_one, Matrix.one_mulVec]
   have hw0 : w = 0 := by
     refine S5.eq_zero_of_fixed_aL hd h nv fun l' hl' => ?_
-    obtain ⟨m, hm, hme⟩ := hle (S512N.ofA_mem_stab_baseA h.le ⟨l', h.L_le hl'⟩)
+    obtain ⟨m, hm, hme⟩ := hle (S38E.ofA_mem_stab_baseA h.le ⟨l', h.L_le hl'⟩)
     rw [(puAmalgam h.le).ofA_injective hme] at hm
     exact (hmemFx _).1 hm
   have hu₀C : (u₀ : G) ∈ Subgroup.centralizer (L : Set G) := (nv.vec_eq_zero_iff _).1 hw0
@@ -205,20 +207,20 @@ theorem commutator_zm_le_dSub_of_gen (h32 : S32) (h52 : S52) (h : PUHyp M T L)
   have h51 := s51_of h32
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hdist : ∀ ρ, (puAmalgam h.le).treeGraph.Adj (baseB _) ρ →
       (puAmalgam h.le).treeGraph.dist (baseA _) ρ ≤ 2 := fun ρ hρ => by
     have := dist_triangle _ (baseA (puAmalgam h.le)) (baseB _) ρ
     rwa [dist_eq_one_of_adj _ hαβ, dist_eq_one_of_adj _ hρ] at this
-  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (not_isMVtx_baseB _)
+  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (PU.not_isMVtx_baseB _)
   have hdγ := hdist γ hβγ
   have hdμ : (puAmalgam h.le).treeGraph.dist (baseA _) (y⁻¹ • γ) ≤ 2 := by
-    have := dist_smul _ y⁻¹ (baseA (puAmalgam h.le)) γ
+    have := PU.dist_smul _ y⁻¹ (baseA (puAmalgam h.le)) γ
     rw [(mem_stab _).1 (inv_mem hy)] at this
     rw [this]
     exact hdγ
-  have hμM : IsMVtx _ (y⁻¹ • γ) := (isMVtx_smul _ _ _).2 hγM
+  have hμM : IsMVtx _ (y⁻¹ • γ) := (PU.isMVtx_smul _ _ _).2 hγM
   have hZμ : ZM _ (y⁻¹ • γ) ≤ Qv _ (baseA (puAmalgam h.le)) :=
     zm_le_qv_of_dist_lt _ hμM (by rw [tdist_comm]; omega)
   have hZγ : ZM _ γ ≤ Qv _ (baseA (puAmalgam h.le)) :=
@@ -236,7 +238,7 @@ theorem commutator_zm_le_dSub_of_gen (h32 : S32) (h52 : S52) (h : PUHyp M T L)
     have e2 : Qv _ (baseA (puAmalgam h.le)) =
         (Qv _ (baseA (puAmalgam h.le))).map (MulAut.conj y⁻¹).toMonoidHom := by
       rw [← qv_smul, (mem_stab _).1 (inv_mem hy)]
-    rw [e1, e2, ← Subgroup.map_commutator, S5B.rconj_eq_map, PU.centralizer_map_mulEquiv]
+    rw [e1, e2, ← Subgroup.map_commutator, S5B.rconj_eq_map, centralizer_map_mulEquiv_toMonoidHom]
     exact Subgroup.map_mono hB
   obtain ⟨α', hc, -⟩ := exists_isCritical_geo _ hyp hb0 hα hαβ
   have hRX : ⁅ZM _ (y⁻¹ • γ), ZM _ γ⁆ ≤ XM _ (baseA (puAmalgam h.le)) :=

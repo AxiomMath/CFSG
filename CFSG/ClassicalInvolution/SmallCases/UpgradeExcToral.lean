@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeExcRoots
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeParamsBasic
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalToral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public section
 
@@ -22,7 +24,7 @@ theorem card_eq_of_isClassicalMember_toral (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     Nat.card K = p ^ f := by
   obtain ⟨hodd, h5⟩ := odd_and_five_le_card_galoisField hp2 hq
   have : Finite (ModGL τ K) := finite_modGL
-  have hK2 : ringChar K ≠ 2 := ringChar_ne_two_of_odd_card hK
+  have hK2 : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK
   set χ := maskChar (signTupleBits b) with hχ
   have hCz := centralizer_eq_subgroupOf_toralCentralizer b z hz
   have hXC := toralCentralizer_le_adjointGroup (K := K) (τ := τ) b
@@ -30,7 +32,7 @@ theorem card_eq_of_isClassicalMember_toral (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       ↥(toralCentralizer τ K b) :=
     (MulEquiv.subgroupCongr hCz).trans (Subgroup.subgroupOfEquivOfLe hXC)
   have hLCz : L ≤ Subgroup.centralizer ({z} : Set ↥(adjointGroup τ K)) :=
-    isSubnormal_le h.subnormal
+    Open.IsSubnormal.le h.subnormal
   have hP := isPComponent_two_of_isClassicalMember (by omega) h
   set Jx : Subgroup ↥(toralCentralizer τ K b) :=
     (L.subgroupOf (Subgroup.centralizer ({z} : Set ↥(adjointGroup τ K)))).map

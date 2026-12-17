@@ -9,6 +9,12 @@ public import CFSG.Models.Blueprint
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalBender
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCatSuzuki
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -57,10 +63,10 @@ theorem kFactSeitzOutside_holds :
   intro A _ _ K E U f hK hB hS hf hf2 hEK hE hEc hUK hU0 hU2 hEU
   have hsimp : IsSimpleGroup ↥K := isSimpleGroup_of_isChevSimple_two hK
   have hEcK : Nat.card (E.subgroupOf K) = f ^ 2 := by
-    rw [KSeitz.card_subgroupOf hEK]
+    rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hEK]
     exact hEc
   have hU2K : IsPGroup 2 (U.subgroupOf K) := hU2.comap_subtype
-  have hU0K : U.subgroupOf K ≠ ⊥ := KSeitz.subgroupOf_ne_bot hUK hU0
+  have hU0K : U.subgroupOf K ≠ ⊥ := subgroupOf_ne_bot_of_ne_bot hUK hU0
   have hZ : Subgroup.center ↥K = ⊥ := KSeitz.center_eq_bot_of_simple hf hf2 hEcK hU2K hU0K
   obtain ⟨SK, P, hP, hEP, hSP⟩ := KSeitz.exists_overgroup_of_holds
     (holds_two_of_isChevSimple_two hK) hU2K hU0K (KSeitz.subgroupOf_le_normalizer hUK hEU)
@@ -105,21 +111,21 @@ theorem kFactSeitzOutside_holds :
         change Nat.card (alternatingGroup (Fin 5)) = 60
         rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
         decide
-      exact (KSeitz.not_sq_dvd_sixty hf hf2 (hdvd 60 hK60)).elim
+      exact (CFSG.not_sq_dvd_sixty hf hf2 (hdvd 60 hK60)).elim
     ·
       have hK360 : Nat.card ↥K = 360 := by
         rw [Nat.card_congr e.toEquiv]
         change Nat.card (alternatingGroup (Fin 6)) = 360
         rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
         decide
-      have hf3 : f = 3 := KSeitz.eq_three_of_sq_dvd_360 hf hf2 (hdvd 360 hK360)
+      have hf3 : f = 3 := eq_three_of_sq_dvd_360 hf hf2 (hdvd 360 hK360)
       subst hf3
       exact (KSeitz.false_of_card_three_sixty hK360 SK (by rw [hEcK]; norm_num) hP hEP hSP).elim
     ·
       have e' : ↥K ≃* alternatingGroup (Fin 8) := e
       have hK20160 : Nat.card ↥K = 20160 := by
-        rw [Nat.card_congr e'.toEquiv, KSeitz.card_alt_eight]
-      have hf3 : f = 3 := KSeitz.eq_three_of_sq_dvd_20160 hf hf2 (hdvd 20160 hK20160)
+        rw [Nat.card_congr e'.toEquiv, card_alt8]
+      have hf3 : f = 3 := eq_three_of_sq_dvd_20160 hf hf2 (hdvd 20160 hK20160)
       subst hf3
       have hE9 : Nat.card ((E.subgroupOf K).map e'.toMonoidHom) = 9 := by
         rw [Subgroup.card_map_of_injective e'.injective, hEcK]
@@ -138,7 +144,7 @@ theorem kFactSeitzOutside_holds :
           exact hq
         rw [h7]
         decide
-      exact (KSeitz.not_sq_dvd_168 hf hf2 (hdvd 168 hK168)).elim
+      exact (not_sq_dvd_168 hf hf2 (hdvd 168 hK168)).elim
     ·
       exact (KSeitz.false_of_u33
         (CFSG.StandardType.ChevTwo.statedClassicalModel_psu_three_three_of_twistedA_two q hv hq e)

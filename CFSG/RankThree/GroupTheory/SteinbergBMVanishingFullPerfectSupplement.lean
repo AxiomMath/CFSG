@@ -5,6 +5,14 @@ public import CFSG.RankThree.GroupTheory.SteinbergBMCentralizerPerfectSupplement
 import CFSG.RankThree.GroupTheory.SteinbergCDCentralizedSylowTwo
 import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,17 +23,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem eq_bot_of_normal_of_isSolvable_of_isSimpleGroup {K : Type*} [Group K] [IsSimpleGroup K]
-    (hK : ∃ x y : K, x * y ≠ y * x) (T : Subgroup K) [T.Normal] (hT : Group.IsSolvable T) :
-    T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal T with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hK
-    have e : T ≃* K := (MulEquiv.subgroupCongr h).trans Subgroup.topEquiv
-    have hs : Group.IsSolvable K := Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-    exact hxy (IsSimpleGroup.comm_iff_isSolvable.mpr hs x y)
-
 theorem le_ker_of_normal_of_isSolvable_of_isSimpleGroup {X K : Type*} [Group X] [Group K]
     [IsSimpleGroup K] (hK : ∃ x y : K, x * y ≠ y * x) (f : X →* K)
     (hf : Function.Surjective f) (T : Subgroup X) [T.Normal] (hT : Group.IsSolvable T) :
@@ -33,26 +30,7 @@ theorem le_ker_of_normal_of_isSolvable_of_isSimpleGroup {X K : Type*} [Group X] 
   have : (T.map f).Normal := Subgroup.Normal.map inferInstance f hf
   have : Group.IsSolvable (T.map f) :=
     Group.isSolvable_of_surjective (f := f.subgroupMap T) (f.subgroupMap_surjective T)
-  exact (map_eq_bot_iff T).mp (eq_bot_of_normal_of_isSolvable_of_isSimpleGroup hK _ this)
-
-theorem center_eq_bot_of_isSimpleGroup {K : Type*} [Group K] [IsSimpleGroup K]
-    (hK : ∃ x y : K, x * y ≠ y * x) : center K = ⊥ :=
-  eq_bot_of_normal_of_isSolvable_of_isSimpleGroup hK _
-    (Group.isSolvable_of_comm fun a b => Subtype.ext (mem_center_iff.mp b.2 a))
-
-theorem isPerfect_of_isSimpleGroup_of_noncomm {K : Type*} [Group K] [IsSimpleGroup K]
-    (hK : ∃ x y : K, x * y ≠ y * x) : Group.IsPerfect K := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with h | h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hK
-    apply hxy
-    have hmem : ⁅x, y⁆ ∈ commutator K := by
-      rw [commutator_eq_closure]
-      exact subset_closure (commutator_mem_commutatorSet x y)
-    rw [h, mem_bot] at hmem
-    exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-  · exact h
+  exact (map_eq_bot_iff T).mp (eq_bot_of_solvable_normal_of_simple hK _ this)
 
 theorem exists_projection_of_le_normalizer_of_inf_eq_bot {K N : Subgroup G}
     (hKN : K ≤ normalizer (N : Set G)) (hinf : K ⊓ N = ⊥) :
@@ -229,7 +207,7 @@ theorem vanishing_centralizing_two_commutator_full_perfect_supplement [Finite G]
     have h := hmax _ hn hs hpd
     intro x hx
     exact ⟨⟨x, hWX hx⟩, h hx, rfl⟩
-  have hBe : IsElementaryAbelian p B := isElementaryAbelian_of_le hAe hBA
+  have hBe : IsElementaryAbelian p B := IsElementaryAbelian.of_le hAe hBA
   have hBp : IsPGroup p B := IsPGroup.of_card hBcard
   have hBH : B ≤ centralizer ({b} : Set G) := fun β hβ => mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hBe.is_comm.comm ⟨β, hβ⟩ ⟨b, hbB⟩))
@@ -248,7 +226,7 @@ theorem vanishing_centralizing_two_commutator_full_perfect_supplement [Finite G]
         MonoidHom.mk' (fun x => ⟨((x : K) : G), x.2⟩) fun _ _ => rfl
       exact Group.isSolvable_of_isSolvable_injective (f := f) fun x y h =>
         Subtype.ext (Subtype.ext (congrArg (fun w : N => (w : G)) h))
-    have h := eq_bot_of_normal_of_isSolvable_of_isSimpleGroup hKn _ hs
+    have h := eq_bot_of_solvable_normal_of_simple hKn _ hs
     rw [eq_bot_iff]
     rintro x ⟨hxK, hxN⟩
     have hx : (⟨x, hxK⟩ : K) ∈ N.subgroupOf K := hxN
@@ -259,7 +237,7 @@ theorem vanishing_centralizing_two_commutator_full_perfect_supplement [Finite G]
     have h := Subgroup.isPerfect_iff.mp (perfect_residual_characterization (G := X)).2.2.1
     rw [inSubgroup, ← map_commutator, h]
   have hDperf : ⁅D, D⁆ = D := hres _
-  have hKperf : Group.IsPerfect K := isPerfect_of_isSimpleGroup_of_noncomm hKn
+  have hKperf : Group.IsPerfect K := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hKn
   have hKD : K ≤ D := by
     have hperf : Group.IsPerfect (K.subgroupOf (K ⊔ N)) :=
       Group.IsPerfect.ofSurjective
@@ -319,7 +297,7 @@ theorem vanishing_centralizing_two_commutator_full_perfect_supplement [Finite G]
       mem_normalizer_iff_map_conj_eq.mp (centralizer_le_normalizer _ (hBK hβ)),
       mem_normalizer_iff_map_conj_eq.mp (hBN hβ)]
   have hRKN : R ≤ normalizer ((K ⊔ N : Subgroup G) : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun r hr x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun r hr x hx => ?_
     have hle : K ⊔ N ≤ (K ⊔ N).comap (MulAut.conj r).toMonoidHom := by
       refine sup_le (fun k hk => ?_) (fun n hn => ?_)
       · change r * k * r⁻¹ ∈ K ⊔ N
@@ -327,9 +305,9 @@ theorem vanishing_centralizing_two_commutator_full_perfect_supplement [Finite G]
           hKR (by rw [commutator_comm]; exact commutator_mem_commutator hr hk)
         have e : r * k * r⁻¹ = ⁅r, k⁆ * k := by rw [commutatorElement_def]; group
         rw [e]
-        exact mul_mem (mem_sup_right hc) (mem_sup_left hk)
+        exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hk)
       · change r * n * r⁻¹ ∈ K ⊔ N
-        exact mem_sup_right ((mem_normalizer_iff.mp (hRN hr) n).mp hn)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hRN hr) n).mp hn)
     exact hle hx
   have hDchar : normalizer ((K ⊔ N : Subgroup G) : Set G) ≤ normalizer (D : Set G) :=
     le_normalizer_inSubgroup_of_characteristic (F := perfectResidual) (L := K ⊔ N) inferInstance
@@ -425,12 +403,12 @@ theorem vanishing_centralizing_two_commutator_full_perfect_supplement [Finite G]
     have hn' : n ∈ N := (mem_inf.mp (show n ∈ D ⊓ N from hn)).2
     have hvV : v ∈ V := hv
     refine ⟨⟨v, hvV⟩, ?_⟩
-    have hv' : inclusion hVX ⟨v, hvV⟩ = (⟨n, mem_sup_right hn'⟩ : (K ⊔ N : Subgroup G))⁻¹ *
+    have hv' : inclusion hVX ⟨v, hvV⟩ = (⟨n, Subgroup.mem_sup_right hn'⟩ : (K ⊔ N : Subgroup G))⁻¹ *
         inclusion le_sup_left k := Subtype.ext (by
       change v = n⁻¹ * k
       rw [← hnv, inv_mul_cancel_left])
     change π (inclusion hVX ⟨v, hvV⟩) = k
-    rw [hv', map_mul, map_inv, (hπker ⟨n, mem_sup_right hn'⟩).mpr hn', inv_one, one_mul, hπK]
+    rw [hv', map_mul, map_inv, (hπker ⟨n, Subgroup.mem_sup_right hn'⟩).mpr hn', inv_one, one_mul, hπK]
   have hεker : ε.ker = N.subgroupOf V := by
     ext v
     rw [MonoidHom.mem_ker, mem_subgroupOf]
@@ -454,7 +432,7 @@ theorem vanishing_centralizing_two_commutator_full_perfect_supplement [Finite G]
       exact (hεker' _).mp (MonoidHom.mem_ker.mp hxk)
   have hVRc : ⁅V, R⁆ = ⊥ := commutator_eq_bot_iff_le_centralizer.mpr hVR
   have hVBc : ⁅V, B⁆ = ⊥ := commutator_eq_bot_iff_le_centralizer.mpr hVB
-  have hcenK : center K = ⊥ := center_eq_bot_of_isSimpleGroup hKn
+  have hcenK : center K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKn
   have hZV : (center V).map V.subtype ≤ V ⊓ N := by
     rintro _ ⟨z, hz, rfl⟩
     refine ⟨z.2, ?_⟩

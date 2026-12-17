@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34MSideSocle
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34MSidePerfect
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34MSideFusion
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaL34Esc
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

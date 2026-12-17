@@ -70,7 +70,7 @@ theorem factorization_card_barOf {X : Subgroup G} (hX : X ≤ Cen z) :
   have hk0 : Nat.card f.ker ≠ 0 := left_ne_zero_of_mul (hcard ▸ hX0)
   have hb0 : Nat.card ↥(barOf z X) ≠ 0 := right_ne_zero_of_mul (hcard ▸ hX0)
   have hdiv : ¬ 2 ∣ Nat.card f.ker := fun h => (Nat.not_even_iff_odd.2 hker) (even_iff_two_dvd.2 h)
-  rw [← hcard, Nat.factorization_mul hk0 hb0, Finsupp.add_apply,
+  rw [← hcard, Nat.factorization_mul hk0 hb0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hdiv, zero_add]
 
 end CFSG.GH74.GLS.Stage2.Local.P27.Psp4Stage1

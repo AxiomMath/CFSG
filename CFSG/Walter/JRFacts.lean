@@ -4,6 +4,11 @@ public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.Walter.AStar.N1
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
 public import CFSG.Walter.AStar.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,39 +16,6 @@ namespace CFSG.Walter
 
 open scoped MatrixGroups
 open CFSG.GorensteinWalter
-
-open scoped IsMulCommutative in
-theorem eq_one_of_mem_sylow_of_commute_normalizer_of_simple {G : Type*} [Group G] [Finite G]
-    [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) {p : ℕ} [Fact p.Prime] (S : Sylow p G)
-    [IsMulCommutative (S : Subgroup G)] {z : G} (hzS : z ∈ S)
-    (hz : ∀ n ∈ Subgroup.normalizer ((S : Subgroup G) : Set G), n * z = z * n) : z = 1 := by
-  classical
-  let φ : G →* S := MonoidHom.transfer (MonoidHom.id S)
-  have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ (S : Subgroup G) →
-      g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ hk
-    obtain ⟨n, hn, heq⟩ := Sylow.conj_eq_normalizer_conj_of_mem S (z ^ k) g₀
-      (S.toSubgroup.pow_mem hzS k) hk
-    rw [heq]
-    have hc : Commute n (z ^ k) := Commute.pow_right (hz n hn) k
-    rw [mul_assoc, ← hc.eq, ← mul_assoc, inv_mul_cancel, one_mul]
-  have hφz : φ z = ⟨z ^ (S : Subgroup G).index, _⟩ :=
-    MonoidHom.transfer_eq_pow (MonoidHom.id S) z key
-  have hker : φ.ker = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnonab
-      apply hab
-      apply (MonoidHom.ker_eq_bot_iff φ).mp h
-      rw [map_mul, map_mul, mul_comm]
-    · exact h
-  have h1 : z ^ (S : Subgroup G).index = 1 := by
-    have h : φ z = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top z)
-    rw [hφz] at h
-    exact congrArg Subtype.val h
-  have h2 : orderOf z ∣ Nat.card (S : Subgroup G) := Subgroup.orderOf_dvd_natCard _ hzS
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd
-    (Nat.Coprime.coprime_dvd_left h2 S.card_coprime_index) (orderOf_dvd_of_pow_eq_one h1))
 
 theorem disjoint_orbit_of_not_mem {A X : Type*} [Group A] [MulAction A X] {x y : X}
     (hy : y ∉ MulAction.orbit A x) : Disjoint (MulAction.orbit A x) (MulAction.orbit A y) := by
@@ -138,7 +110,7 @@ theorem sylow_two_card_eight_transitive {G : Type*} [Group G] [Finite G] [IsSimp
     intro x hx
     apply Subtype.ext
     have : IsMulCommutative (S : Subgroup G) := hS
-    refine eq_one_of_mem_sylow_of_commute_normalizer_of_simple hnonab S x.2 ?_
+    refine CFSG.eq_one_of_mem_sylow_of_commute_normalizer hnonab S x.2 ?_
     intro n hn
     have h := congrArg Subtype.val (hx ⟨φ ⟨n, hn⟩, ⟨n, hn⟩, rfl⟩)
     change (n : G) * x * n⁻¹ = x at h
@@ -216,13 +188,13 @@ theorem sylow_two_card_eight_transitive {G : Type*} [Group G] [Finite G] [IsSimp
       apply Equiv.Perm.isCycle_of_prime_order' (by rw [hσord]; decide)
       rw [hσord, ← Nat.card_eq_fintype_card, hcard]
       norm_num
-    have hsupp : σ.support.card = 7 := by rw [← hcyc.orderOf, hσord]
+    have hsupp : σ.supportFinset.card = 7 := by rw [← hcyc.orderOf, hσord]
     have hmove : ∀ x : Sg, x ≠ 1 → σ x ≠ x := by
       intro x hx hσx
       have h1 : σ 1 = 1 := map_one (φ n)
-      have hsub : σ.support ⊆ (Finset.univ.erase (1 : Sg)).erase x := by
+      have hsub : σ.supportFinset ⊆ (Finset.univ.erase (1 : Sg)).erase x := by
         intro y hy
-        rw [Equiv.Perm.mem_support] at hy
+        rw [Equiv.Perm.mem_supportFinset_iff] at hy
         refine Finset.mem_erase.mpr ⟨fun h => hy (h ▸ hσx), Finset.mem_erase.mpr
           ⟨fun h => hy (h ▸ h1), Finset.mem_univ y⟩⟩
       have := Finset.card_le_card hsub
@@ -240,35 +212,6 @@ theorem sylow_two_card_eight_transitive {G : Type*} [Group G] [Finite G] [IsSimp
     change ((φ (n ^ k) ⟨x, hx⟩ : Sg) : G) = y at h
     rw [hφapp] at h
     simpa using h
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {t c : G} (ht : orderOf t = 2)
-    (hc : c ∈ Subgroup.zpowers t) : c = 1 ∨ c = t := by
-  obtain ⟨k, rfl⟩ := hc
-  simp only
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem mem_normalizer_of_mem_centralizer {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.centralizer (H : Set G)) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_centralizer_iff] at hx
-  constructor
-  · intro hh
-    rw [← hx h hh, mul_inv_cancel_right]
-    exact hh
-  · intro hh
-    have := hx _ hh
-    have heq : h = x * h * x⁻¹ := by
-      calc h = x⁻¹ * ((x * h * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * h * x⁻¹)) := by rw [this]
-        _ = x * h * x⁻¹ := by group
-    rw [heq]
-    exact hh
 
 theorem mod_eight_of_psl2_order_factorization_two {q : ℕ} (hq : Odd q) (hq1 : 1 < q)
     (h : (q * (q ^ 2 - 1) / 2).factorization 2 = 2) : q % 8 = 3 ∨ q % 8 = 5 := by
@@ -350,7 +293,7 @@ theorem IsTypeJR.sylow_two_of_mem (hG : IsTypeJR G) (S : Sylow 2 G) {t : G}
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp htCL) g g.2)
-    rw [center_eq_bot_of_isSimpleGroup hLnonab, Subgroup.mem_bot] at hZ
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hLnonab, Subgroup.mem_bot] at hZ
     have h1 : t = 1 := congrArg Subtype.val hZ
     rw [h1, orderOf_one] at ht
     omega
@@ -365,7 +308,7 @@ theorem IsTypeJR.sylow_two_of_mem (hG : IsTypeJR G) (S : Sylow 2 G) {t : G}
         _ = k⁻¹ * (s * x * s⁻¹) * s := by rw [hk x hx]
         _ = k⁻¹ * s * x := by group
     rw [hCL] at hc
-    rcases eq_one_or_eq_of_mem_zpowers ht hc with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hc with h | h
     · left
       rw [← inv_mul_eq_one.mp h]
       exact hkL
@@ -385,7 +328,7 @@ theorem IsTypeJR.sylow_two_of_mem (hG : IsTypeJR G) (S : Sylow 2 G) {t : G}
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
   have htN : Subgroup.zpowers t ≤ Subgroup.normalizer (P : Set G) := by
     rw [Subgroup.zpowers_le]
-    apply mem_normalizer_of_mem_centralizer
+    apply mem_normalizer_of_mem_centralizer'
     exact Subgroup.centralizer_le (show (P : Set G) ⊆ L from hPL) htCL
   have hQp : IsPGroup 2 (P ⊔ Subgroup.zpowers t : Subgroup G) := by
     rw [sup_comm]

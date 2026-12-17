@@ -39,12 +39,12 @@ theorem s23_9_B1_of (D : Data G) (Ch : Choice2011 G) (h8 : S23_8 D Ch)
   dsimp only
   let K : Subgroup G := Hinf (D.M ⊓ c.L)
   let Kbar : Subgroup (Bar2 D.M) := barImage D.M K
-  have hKM : K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hKperf : ⁅K, K⁆ = K := uc22p21c_Hinf_perfect (D.M ⊓ c.L)
   have hKbarperf : ⁅Kbar, Kbar⁆ = Kbar := by
     dsimp only [Kbar, K]
     unfold barImage
-    rw [← Subgroup.map_commutator, CFSG.GroupTheory.commutator_subgroupOf_eq hKM hKM,
+    rw [← Subgroup.map_commutator, qd46_commutator_subgroupOf hKM hKM,
       hKperf]
   let : Group.IsPerfect Kbar := Subgroup.isPerfect_iff.mpr hKbarperf
   have hKF : ⁅Kbar, CFSG.fittingSubgroup (Bar2 D.M)⁆ = ⊥ := by

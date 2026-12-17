@@ -21,23 +21,9 @@ section Wreath
 
 variable {f : ℕ}
 
-private theorem center_sl2_eq_bot {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Subgroup.mem_bot]
-  have h2 : r ^ 2 = 1 := by simpa using hr
-  have h : (r - 1) ^ 2 = 0 := by
-    linear_combination h2 + (1 - r) * (CharP.cast_eq_zero K 2)
-  have hr1 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h)
-  refine Subtype.ext ?_
-  rw [← hrA, hr1, map_one]
-  rfl
-
 private noncomputable def psl2Equiv (f : ℕ) :
     PSL2Model f ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) :=
-  (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans QuotientGroup.quotientBot
 
 private noncomputable def baseHom (f : ℕ) :
     (Fin 2 → PSL2Model f) →* GL (Fin 2 ⊕ Fin 2) (GaloisField 2 f) :=
@@ -50,16 +36,12 @@ private theorem baseHom_apply (h : Fin 2 → PSL2Model f) :
     baseHom f h = j1 (psl2Equiv f (h 0)) * j2 (psl2Equiv f (h 1)) :=
   jProd_apply _ _
 
-private theorem perm_two_cases (σ : Equiv.Perm (Fin 2)) : σ = 1 ∨ σ = Equiv.swap 0 1 := by
-  revert σ
-  decide
-
 private noncomputable def swapHom {F : Type} [Field F] :
     Equiv.Perm (Fin 2) →* GL (Fin 2 ⊕ Fin 2) F where
   toFun σ := if σ = 1 then 1 else tauMat
   map_one' := by simp
   map_mul' σ σ' := by
-    rcases perm_two_cases σ with rfl | rfl <;> rcases perm_two_cases σ' with rfl | rfl
+    rcases Equiv.Perm.eq_one_or_swap_fin_two σ with rfl | rfl <;> rcases Equiv.Perm.eq_one_or_swap_fin_two σ' with rfl | rfl
     · simp
     · simp
     · simp
@@ -75,7 +57,7 @@ private theorem permAct_apply (σ : Equiv.Perm (Fin 2)) (h : Fin 2 → PSL2Model
 private theorem baseHom_perm (σ : Equiv.Perm (Fin 2)) (h : Fin 2 → PSL2Model f) :
     baseHom f (permAct (Fin 2) (PSL2Model f) σ h) =
       swapHom σ * baseHom f h * (swapHom σ)⁻¹ := by
-  rcases perm_two_cases σ with rfl | rfl
+  rcases Equiv.Perm.eq_one_or_swap_fin_two σ with rfl | rfl
   · simp
   · rw [swapHom_swap, tauMat_inv, baseHom_apply, baseHom_apply, permAct_apply, permAct_apply]
     have h0 : (Equiv.swap (0 : Fin 2) 1)⁻¹ 0 = 1 := by decide
@@ -109,7 +91,7 @@ private theorem wreathHom_mem (w : L2Wreath f 2) :
   refine mul_mem ?_ ?_
   · rw [baseHom_apply]
     exact mul_mem (j1_mem_orthGroup _) (j2_mem_orthGroup _)
-  · rcases perm_two_cases w.right with h | h
+  · rcases Equiv.Perm.eq_one_or_swap_fin_two w.right with h | h
     · rw [h, map_one]
       exact one_mem _
     · rw [h, swapHom_swap]
@@ -127,7 +109,7 @@ private theorem wreathHom_injective : Function.Injective (wreathHom f) := by
   rw [injective_iff_map_eq_one]
   intro w hw
   rw [wreathHom_apply] at hw
-  rcases perm_two_cases w.right with hr | hr
+  rcases Equiv.Perm.eq_one_or_swap_fin_two w.right with hr | hr
   · rw [hr, map_one, mul_one] at hw
     have hl : w.left = 1 := baseHom_injective (by rw [hw, map_one])
     exact SemidirectProduct.ext hl hr
@@ -144,7 +126,7 @@ private theorem card_wreath (f : ℕ) :
       (CFSG.Open.StatedQuadPlus 2 (GaloisField 2 f))) := by
   rw [card_orthGroup_quadPlus_two, SemidirectProduct.card, Nat.card_fun, Nat.card_fin,
     Nat.card_congr (psl2Equiv f).toEquiv,
-    CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.SpCell.card_SL2_eq]
+    card_specialLinearGroup_two]
   have hperm : Nat.card (Equiv.Perm (Fin 2)) = 2 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     rfl
@@ -181,7 +163,7 @@ private theorem center_eq_bot_of_equiv {H : Type*} [Group H] (hf : 2 ≤ f)
 
 theorem eq_mk_of_mul_self_eq_one {w : L2Wreath f 2} (hw : w * w = 1)
     (hr : w.right ≠ 1) : w.right = Equiv.swap 0 1 ∧ w.left 1 = (w.left 0)⁻¹ := by
-  have hr' : w.right = Equiv.swap 0 1 := (perm_two_cases w.right).resolve_left hr
+  have hr' : w.right = Equiv.swap 0 1 := (Equiv.Perm.eq_one_or_swap_fin_two w.right).resolve_left hr
   refine ⟨hr', ?_⟩
   have hl : (w * w).left = 1 := by rw [hw]; rfl
   rw [SemidirectProduct.mul_left] at hl

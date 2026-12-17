@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -40,10 +41,6 @@ theorem i269Fix_map {S T : Type} [Group S] [Group T] (e : S ≃* T) (E : Subgrou
     have := (mem_i269Fix.1 hx) α hα
     simp [MulAut.congr, this]
 
-theorem isSolvable_of_mulEquiv' {H K : Type} [Group H] [Group K] (f : H ≃* K)
-    [Group.IsSolvable K] : Group.IsSolvable H :=
-  Group.isSolvable_of_surjective (f := f.symm.toMonoidHom) f.symm.surjective
-
 theorem E9Solv.of_mulEquiv {S T : Type} [Group S] [Group T] (hT : E9Solv T) (e : S ≃* T) :
     E9Solv S := by
   intro E hE hcard
@@ -64,15 +61,11 @@ theorem E9Solv.of_mulEquiv {S T : Type} [Group S] [Group T] (hT : E9Solv T) (e :
   have hs := hT _ hE' hcard'
   rw [i269Fix_map] at hs
   have := hs
-  exact isSolvable_of_mulEquiv' (Subgroup.equivMapOfInjective (i269Fix E) e.toMonoidHom e.injective)
+  exact isSolvable_of_mulEquiv_lifted (Subgroup.equivMapOfInjective (i269Fix E) e.toMonoidHom e.injective)
 
 end Transport
 
 section Solvable
-
-theorem isSolvable_of_le_isSolvable {S : Type} [Group S] {H K : Subgroup S} (hHK : H ≤ K)
-    [Group.IsSolvable ↥K] : Group.IsSolvable ↥H :=
-  isSolvable_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hHK).symm
 
 theorem isSolvable_of_factor {A B C : Type} [Group A] [Group B] [Group C] (f : A →* B)
     (g : A →* C) (hg : Function.Surjective g) (hker : f.ker ≤ g.ker)
@@ -236,7 +229,7 @@ theorem layer_eq_bot_of_E9 {X L D : Subgroup G} (hL : GLAPComponent 3 X L)
       have hmemY : (y.1 * x.1)⁻¹ * (x.1 * y.1) ∈ Y :=
         Y.mul_mem (Y.inv_mem (Y.mul_mem (hJY y.2) (hJY x.2))) (Y.mul_mem (hJY x.2) (hJY y.2))
       have hyx : (y.1 * x.1)⁻¹ * (x.1 * y.1) ∈ GLAPPrimeCoreOf 3 Y :=
-        inf_glaPPrimeCoreOf_le Nat.prime_three hYL
+        HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le Nat.prime_three hYL
           (Subgroup.mem_inf.2 ⟨hmemY, commutator_mem_of_chevQuotHom_eq_one (hJL x.2) hx (hJL y.2)⟩)
       have hmk := mk_eq_of_mem_glaPPrimeCoreOf (Y := Y)
         (Y.mul_mem (hJY y.2) (hJY x.2)) (Y.mul_mem (hJY x.2) (hJY y.2)) hyx
@@ -260,7 +253,7 @@ theorem layer_eq_bot_of_E9 {X L D : Subgroup G} (hL : GLAPComponent 3 X L)
       obtain ⟨d, rfl⟩ := MonoidHom.mem_range.1 hα
       rw [hφ]
       exact chevAut_fix_chevQuotHom hDN d.2 (hJL x.2) (hYC x.1 (hJY x.2))
-    have : Group.IsSolvable ↥πJ.range := isSolvable_of_le_isSolvable hrange
+    have : Group.IsSolvable ↥πJ.range := uni_isSolvable_of_le hrange
     exact not_isSolvable_quasisimple_mod_center _ hQq (isSolvable_of_factor πJ F hFsurj hkerF)
   show sSup {J : Subgroup G | GLAPComponent 3 Y J} = ⊥
   exact sSup_eq_bot.2 fun J hJ => absurd hJ (key J)

@@ -1,9 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.CentralBinaryBlocks
-public import CFSG.LocalAnalysis.RankThreeUC.Section5.ElementaryCommSpace
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankThreeUC.JeTransport.JeTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -44,7 +45,7 @@ theorem Y_commute (hc : BinaryActionRankCounterexample G p P T B e ρ) :
   | mul x y _ _ ihx ihy => exact fun φ hφ => (ihx φ hφ).mul_left (ihy φ hφ)
   | inv x _ ih => exact fun φ hφ => (ih φ hφ).inv_left
 
-private theorem normalizes_image (hc : BinaryActionRankCounterexample G p P T B e ρ) (he : Odd e) :
+public theorem normalizes_image (hc : BinaryActionRankCounterexample G p P T B e ρ) (he : Odd e) :
     Bstar P B ≤ Subgroup.normalizer
       ((T.map (conjOnP P hc.faithfulBinaryIrreducibleAction.normal) : Subgroup (MulAut P)) : Set (MulAut P)) := by
   have hBT := hc.oddPrimeClassTwoAction.normalizes he
@@ -108,11 +109,11 @@ theorem Bstar_normalizes_Y (hc : BinaryActionRankCounterexample G p P T B e ρ) 
   simpa [mul_assoc] using this
 
 theorem X_le_Y (hc : BinaryActionRankCounterexample G p P T B e ρ) (he : Odd e) : X hc ≤ Y hc :=
-  ElementaryCommSpace.commutator_le_left (Bstar_normalizes_Y hc he)
+  commutator_le_left_of_le_normalizer (Bstar_normalizes_Y hc he)
 
 theorem Bstar_normalizes_X (hc : BinaryActionRankCounterexample G p P T B e ρ) (he : Odd e) :
     Bstar P B ≤ Subgroup.normalizer (X hc : Set (MulAut ↥P)) := fun _b hb =>
-  ElementaryCommSpace.normalizer_commutator (Bstar_normalizes_Y hc he hb)
+  mem_normalizer_commutator_of_mem (Bstar_normalizes_Y hc he hb)
     (Subgroup.le_normalizer hb)
 
 theorem Y_isPGroup (hc : BinaryActionRankCounterexample G p P T B e ρ) :

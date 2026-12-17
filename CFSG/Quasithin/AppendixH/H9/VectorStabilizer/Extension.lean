@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.VectorStabilizer.Model
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.ASVolI.ChH.VectorStabilizer
 open CFSG.Quasithin CFSG.Open
 
 variable {m : ℕ}
-
-private theorem sq_eq_one_ofAdd (r : Multiplicative (Fin m → ZMod 2)) : r ^ 2 = 1 := by
-  rw [pow_two]
-  apply Multiplicative.ext
-  rw [toAdd_mul, toAdd_one]
-  funext i
-  exact CharTwo.add_self_eq_zero _
 
 private theorem isExtOf_map {G H Q : Type*} [Group G] [Group H] [Group Q]
     (φ : G →* H) (hφ : Function.Injective φ) (S N : Subgroup G) (hN : N ≤ S)
@@ -66,7 +60,7 @@ theorem exists_elemAbelian_isExtOf (m : ℕ) :
     refine ⟨inferInstance, ?_⟩
     intro x hx
     obtain ⟨r, rfl⟩ := MonoidHom.mem_range.mp hx
-    rw [← map_pow, sq_eq_one_ofAdd, map_one]
+    rw [← map_pow, sq_eq_one_pi, map_one]
   · have h1 : Nat.card (Multiplicative (Fin m → ZMod 2)) = Nat.card f.range :=
       Nat.card_congr (MonoidHom.ofInjective hf).toEquiv
     calc Nat.card f.range = Nat.card (Multiplicative (Fin m → ZMod 2)) := h1.symm

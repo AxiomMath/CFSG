@@ -3,6 +3,7 @@ module
 public import CFSG.Combinatorics.AperiodicOppositeComponentsSupport
 public import CFSG.Combinatorics.FourByFourRecognition
 public import CFSG.Combinatorics.HexagonLayers
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 

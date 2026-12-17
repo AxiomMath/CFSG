@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.UnitaryThree
 public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSmallFieldPerfect
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem ker_eq_bot_of_section {P G : Type*} [Group P] [Group G] [Group.IsPerfect
     refine ⟨⁅η x, η y⁆, ?_⟩
     rw [map_commutatorElement]
     conv_rhs => rw [hx, hy]
-    rw [CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hC hc) (hC hd)]
+    rw [commutatorElement_mul_central' (hC hc) (hC hd)]
   rw [eq_bot_iff]
   intro x hx
   have hxs : x ∈ s.range := hle (by rw [Group.IsPerfect.commutator_eq_top]; trivial)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitTwoComp
 public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.GH74.GLS.TwoThin.Struct
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem le_of_le_sup_of_odd {P X N : Subgroup G} (hP : Group.IsPerfect ↥P)
       (f := (QuotientGroup.quotientInfEquivProdNormalizerQuotient N X hNX).toMonoidHom)
       (QuotientGroup.quotientInfEquivProdNormalizerQuotient N X hNX).surjective
   have hPX' : P ≤ N ⊔ X := hPX.trans (sup_comm X N).le
-  have hf := SolvableKernelContainment.hom_eq_one
+  have hf := hom_eq_one
     ((QuotientGroup.mk' (X.subgroupOf (N ⊔ X))).comp (Subgroup.inclusion hPX'))
   intro p hp
   have h1 := DFunLike.congr_fun hf ⟨p, hp⟩
@@ -69,10 +70,10 @@ theorem not_le_of_odd_of_twoComponent {K N : Subgroup G} (hK : TwoComponents.IsT
 
 theorem pPrimeCore_le_normalizer {K : Subgroup G} (hK : TwoComponents.IsTwoComponent K) :
     pPrimeCore 2 G ≤ normalizer (K : Set G) := by
-  have hS := Components.chain_of_mathlib_subnormal
+  have hS := Open.IsSubnormal.of_mathlib
     (pPrimeCore_normal (p := 2) (G := G)).isSubnormal
   rcases TwoComponentSubnormal.contains_or_normalizes_core K _ hK hS with h | h
-  · exact absurd h (not_le_of_odd_of_twoComponent hK (odd_card_pPrimeCore G))
+  · exact absurd h (not_le_of_odd_of_twoComponent hK (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G))
   · exact h.1
 
 theorem twoLayer_le_normalizer {K : Subgroup G} (hK : TwoComponents.IsTwoComponent K) :
@@ -83,13 +84,6 @@ theorem twoLayer_le_normalizer {K : Subgroup G} (hK : TwoComponents.IsTwoCompone
   · rw [← TwoComponentSubnormal.eq_of_le K K' hK hK' h]
     exact le_normalizer
   · exact h.1
-
-omit [Finite G] in
-theorem le_normalizer_sup {N A B : Subgroup G} (hA : N ≤ normalizer (A : Set G))
-    (hB : N ≤ normalizer (B : Set G)) : N ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    mem_normalizer_iff_map_conj_eq.mp (hA hg), mem_normalizer_iff_map_conj_eq.mp (hB hg)]
 
 omit [Finite G] in
 theorem conj_mem_commutator {A B : Subgroup G} {b x : G} (hb : b ∈ B) (hx : x ∈ ⁅A, B⁆) :
@@ -107,16 +101,6 @@ theorem conj_mem_commutator {A B : Subgroup G} {b x : G} (hb : b ∈ B) (hx : x 
   exact h hx
 
 omit [Finite G] in
-theorem le_normalizer_commutator (A B : Subgroup G) :
-    B ≤ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro b hb
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨conj_mem_commutator hb, fun h => ?_⟩
-  have := conj_mem_commutator (inv_mem hb) h
-  rwa [show b⁻¹ * (b * x * b⁻¹) * b⁻¹⁻¹ = x by group] at this
-
-omit [Finite G] in
 theorem isTwoComponent_map_conj {K : Subgroup G} (hK : IsTwoComponent K) (g : G) :
     IsTwoComponent (K.map (MulAut.conj g).toMonoidHom) :=
   ⟨hK.1.map (MulAut.conj g).surjective,
@@ -128,11 +112,6 @@ theorem twoComponent_map_conj {K : Subgroup G} (hK : TwoComponents.IsTwoComponen
     (isTwoComponent_map_conj ((isTwoComponent_iff_twoComponents K).mpr hK) g)
 
 omit [Finite G] in
-theorem isSubnormal_subgroupOf_of_le {J A B : Subgroup G} (hAB : A ≤ B)
-    (hJ : (J.subgroupOf B).IsSubnormal) : (J.subgroupOf A).IsSubnormal :=
-  (CFSG.GroupTheory.isSubnormal_subgroupOf_subgroupOf_iff hAB).mp hJ.subgroupOf
-
-omit [Finite G] in
 theorem part_a {z : G} {L : Subgroup G} (hL : L.IsSubnormal) {J : Subgroup G}
     (hJ : IsTwoComponentIn J (L ⊓ centralizer {z})) : IsTwoComponentIn J (centralizer {z}) := by
   obtain ⟨hJLH, hJsub, hJq⟩ := hJ
@@ -140,7 +119,7 @@ theorem part_a {z : G} {L : Subgroup G} (hL : L.IsSubnormal) {J : Subgroup G}
   have hLH : ((L ⊓ centralizer {z}).subgroupOf (centralizer {z})).IsSubnormal := by
     rw [inf_subgroupOf_right]
     exact hL.subgroupOf
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans hJLH inf_le_right hJsub hLH
+  exact fj_isSubnormal_subgroupOf_trans hJLH inf_le_right hJsub hLH
 
 end General
 
@@ -158,14 +137,14 @@ theorem map_barMk_map_conj (K : Subgroup G) (g : G) :
 theorem le_of_map_barMk_le {P X : Subgroup G} (hP : Group.IsPerfect ↥P)
     (hX : pPrimeCore 2 G ≤ normalizer (X : Set G)) (h : P.map (barMk G) ≤ X.map (barMk G)) :
     P ≤ X := by
-  refine le_of_le_sup_of_odd hP (odd_card_pPrimeCore G) hX ?_
+  refine le_of_le_sup_of_odd hP (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G) hX ?_
   have h' := Subgroup.map_le_iff_le_comap.mp h
   rwa [Subgroup.comap_map_eq, ker_barMk] at h'
 
 theorem le_of_map_barMk_le_of_le_normalizer {P X : Subgroup G} (hP : Group.IsPerfect ↥P)
     (hPX : P ≤ normalizer (X : Set G)) (h : P.map (barMk G) ≤ X.map (barMk G)) : P ≤ X := by
   refine le_of_le_sup_of_odd (N := pPrimeCore 2 G ⊓ normalizer (X : Set G)) hP
-    ((odd_card_pPrimeCore G).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)) inf_le_right ?_
+    ((EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)) inf_le_right ?_
   intro p hp
   obtain ⟨x, hx, hxp⟩ := h ⟨p, hp, rfl⟩
   have hk : x⁻¹ * p ∈ pPrimeCore 2 G := by
@@ -173,7 +152,7 @@ theorem le_of_map_barMk_le_of_le_normalizer {P X : Subgroup G} (hP : Group.IsPer
   have hn : x⁻¹ * p ∈ normalizer (X : Set G) := mul_mem (inv_mem (le_normalizer hx)) (hPX hp)
   have : p = x * (x⁻¹ * p) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨hk, hn⟩)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨hk, hn⟩)
 
 end Bar
 

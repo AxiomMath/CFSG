@@ -66,10 +66,6 @@ theorem wE_spec {wd : List Int} {r : Nat} (h : wE wd r = true) :
     wordArr 1755 titsDerivedArrs wd = unpack 1755 11 r :=
   (wordEqK_sound ⟨bindsD.2.2.2.1, bindsD.2.2.2.2.1⟩ permD h).1
 
-theorem or2 {a b : Bool} (h : bIf(a, true, b) = true) : (a || b) = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
 theorem or4 {a b c d : Bool} (h : bIf(a, true, bIf(b, true, bIf(c, true, d))) = true) :
     (a || b || c || d) = true := by
   revert h

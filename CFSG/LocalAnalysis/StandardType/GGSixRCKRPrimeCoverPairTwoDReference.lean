@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCarrierTwoDCover
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimePairFix
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimePairPinE6
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public section
 
@@ -87,8 +88,8 @@ theorem rckTwoD_reference_pair
     have h := congrArg (fun f => f (tv 0 1 c)) (P.long_param k hk)
     change P.φ (rLong n _ _ hk (tv 0 1 c)) =
       P.z * rootSL2 τ GGL γ (Matrix.SpecialLinearGroup.map ι (tv 0 1 c)) * P.z⁻¹ at h
-    rw [rckPin_tv01_eq_uSL, map_uSL, rootSL2_uSL_of_charTwo hγ] at h
-    simpa only [rckPin_tv01_eq_uSL, hκ, hι] using h
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, map_uSL, rootSL2_uSL_of_charTwo hγ] at h
+    simpa only [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, hκ, hι] using h
   have hlower : ∀ c : GaloisField 2 h,
       P.φ (rLong n (minusCoeffs 2 h).1 (minusCoeffs 2 h).2 hk (tv 1 0 c)) =
         P.z * pinnedX τ GGL (-γ) (κ c : GGL) * P.z⁻¹ := by
@@ -96,12 +97,12 @@ theorem rckTwoD_reference_pair
     have h := congrArg (fun f => f (tv 1 0 c)) (P.long_param k hk)
     change P.φ (rLong n _ _ hk (tv 1 0 c)) =
       P.z * rootSL2 τ GGL γ (Matrix.SpecialLinearGroup.map ι (tv 1 0 c)) * P.z⁻¹ at h
-    rw [rckPin_tv10_eq_vSL, map_vSL, rootSL2_vSL_of_charTwo hγ] at h
-    simpa only [rckPin_tv10_eq_vSL, hκ, hι] using h
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, map_vSL, rootSL2_vSL_of_charTwo hγ] at h
+    simpa only [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, hκ, hι] using h
   refine ⟨γ, hγΨ, σ, ?_, ?_, ?_⟩
   · intro g hg
     have hspan : rootSpan τ GGL {γ, -γ} = (rootSL2 τ GGL γ).range := by
-      rw [range_rootSL2_of_isRoot hγ]
+      rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
       simp only [rootSpan, iSup_pair]
     obtain ⟨A, rfl⟩ := hspan ▸ hg
     let x : adjointGroup τ GGL := ⟨rootSL2 τ GGL γ A, CFSG.LieType.Chevalley.rootSL2_mem_adjointGroup γ A⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -154,10 +156,6 @@ theorem card_Ugrp [Finite F] : Nat.card (Ugrp F) = Nat.card F := by
   rw [← Nat.card_congr (Multiplicative.toAdd : Multiplicative F ≃ F)]
   exact h.symm
 
-theorem card_SL2 [Fintype F] :
-    Nat.card SL(2, F) = Fintype.card F * (Fintype.card F ^ 2 - 1) :=
-  CFSG.QuasithinUnique.Lin2.card_specialLinear_two
-
 theorem isPGroup_Ugrp [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) : IsPGroup 2 (Ugrp F) :=
   IsPGroup.of_card ((card_Ugrp).trans hF)
 
@@ -165,7 +163,7 @@ theorem index_Ugrp_odd [Finite F] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 
     ¬ 2 ∣ (Ugrp F).index := by
   have : Fintype F := Fintype.ofFinite F
   have h1 := Subgroup.card_mul_index (Ugrp F)
-  rw [card_Ugrp, card_SL2, ← Nat.card_eq_fintype_card] at h1
+  rw [card_Ugrp, Lin2.card_specialLinear_two, ← Nat.card_eq_fintype_card] at h1
   rw [hF] at h1
   have hpos : 0 < 2 ^ n := by positivity
   have h2 : (Ugrp F).index = (2 ^ n) ^ 2 - 1 := by
@@ -189,21 +187,6 @@ theorem exists_conj_Ugrp [Finite F] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 
   have h2 : (U : Subgroup SL(2, F)) = Ugrp F := rfl
   rw [← h1, ← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← h2]
   simp [MulAut.smul_def, mul_assoc]
-
-theorem charP_two_of_card [Finite F] {n : ℕ} (h : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card] at h
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have hpp : Nat.Prime p := CharP.char_is_prime F p
-  have : Fact p.Prime := ⟨hpp⟩
-  obtain ⟨k, -, hq⟩ := FiniteField.card F p
-  have h1 : p ∣ 2 ^ n := by
-    rw [← h, hq]
-    exact dvd_pow_self p k.ne_zero
-  have h2 : p ∣ 2 := hpp.dvd_of_dvd_pow h1
-  have h3 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp h2
-  subst h3
-  exact hp
 
 theorem mul_self_eq_one_of_conj [CharP F 2] {g x : SL(2, F)} (hx : g⁻¹ * x * g ∈ Ugrp F) :
     x * x = 1 := by
@@ -282,15 +265,6 @@ theorem solvable_of_le_normalizer [Finite F] {n : ℕ} (hn : 1 ≤ n) (hF : Nat.
   have : Group.IsSolvable (Bgrp F) := Bgrp_solvable
   exact Group.isSolvable_of_isSolvable_injective hf
 
-theorem not_solvable_alt5 : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  intro h
-  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hc := (IsSimpleGroup.comm_iff_isSolvable (G := alternatingGroup (Fin 5))).mpr h
-  have h2 := congrArg Subtype.val (hc Delta5.a0' Delta5.b0')
-  revert h2
-  show ¬ (Delta5.a0 * Delta5.b0 = Delta5.b0 * Delta5.a0)
-  decide +kernel
-
 @[expose] def invs5 : Finset (Perm (Fin 5)) := Finset.univ.filter fun a => a * a = 1 ∧ a ≠ 1
 
 theorem mem_invs5 (a : Perm (Fin 5)) : a ∈ invs5 ↔ a * a = 1 ∧ a ≠ 1 := by
@@ -312,7 +286,7 @@ theorem card_le_four_of_faithful {E : Type*} [Group E] [Finite E] (hE : ∀ x : 
       ((ψ e a : alternatingGroup (Fin 5)) : Perm (Fin 5)) = τ * a * τ⁻¹) → τ = s e := by
     intro e τ hτ
     have h1 : (s e)⁻¹ * τ = 1 := by
-      apply Delta5.cent_alt
+      apply cent_alt
       intro a ha
       have h2 := (hs e ⟨a, Equiv.Perm.mem_alternatingGroup.mpr ha⟩).symm.trans
         (hτ ⟨a, Equiv.Perm.mem_alternatingGroup.mpr ha⟩)
@@ -408,7 +382,7 @@ theorem sl2_index_normalizer [Finite F] {n : ℕ} (hn : 3 ≤ n) (hF : Nat.card 
     {Y V : Subgroup SL(2, F)} (θ : ↥Y ≃* alternatingGroup (Fin 5))
     (hV : IsPGroup 2 V) (hV' : ¬ 2 ∣ V.index) :
     ¬ (V ⊓ Subgroup.normalizer (Y : Set SL(2, F))).relIndex V ∣ 2 := by
-  have hchar : CharP F 2 := charP_two_of_card hF
+  have hchar : CharP F 2 := char_two_of_card hF
   have : Fintype F := Fintype.ofFinite F
   have hYcard : Nat.card Y = 60 := by
     rw [Nat.card_congr θ.toEquiv, Delta5.a5_card]
@@ -417,7 +391,7 @@ theorem sl2_index_normalizer [Finite F] {n : ℕ} (hn : 3 ≤ n) (hF : Nat.card 
     have h3 : n = 3 := by omega
     subst h3
     have hdvd : Nat.card Y ∣ Nat.card SL(2, F) := Subgroup.card_subgroup_dvd_card Y
-    rw [card_SL2, ← Nat.card_eq_fintype_card, hF, hYcard] at hdvd
+    rw [Lin2.card_specialLinear_two, ← Nat.card_eq_fintype_card, hF, hYcard] at hdvd
     revert hdvd
     decide
   obtain ⟨g, hg⟩ := exists_conj_Ugrp (by omega) hF hV hV'

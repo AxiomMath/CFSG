@@ -4,6 +4,12 @@ public import CFSG.GH74.Generic.BProg.B2.T4P151Model
 public import CFSG.GH74.Generic.BProg.B2.T4B3aG
 public import CFSG.GH74.Generic.BProg.B2.T3S1Done
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GH74.GLS.C3.Layer1.BkIvk73Abs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -29,21 +35,14 @@ theorem mk_eq_mk_iff {m m' : ↥M} :
     rw [← this]
     exact hn
 
-omit [Finite G] in
-theorem mem_normalizer_pPrimeCoreOf {k : G} (hk : k ∈ M) :
-    k ∈ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun o => ⟨fun ho => TwoThin.pPrimeCoreOf_normalized M hk ho, fun ho => ?_⟩
-  have := TwoThin.pPrimeCoreOf_normalized M (M.inv_mem hk) ho
-  simpa [mul_assoc] using this
-
 theorem exists_lift_comm' {P : Subgroup G} (hP : IsPGroup 2 ↥P) (hPM : P ≤ M) (z : Mbar M)
     (hc : ∀ (p : G) (hp : p ∈ P), QuotientGroup.mk' (pPrimeCore 2 ↥M) ⟨p, hPM hp⟩ * z =
       z * QuotientGroup.mk' (pPrimeCore 2 ↥M) ⟨p, hPM hp⟩) :
     ∃ w : G, ∃ hw : w ∈ M, QuotientGroup.mk' (pPrimeCore 2 ↥M) ⟨w, hw⟩ = z ∧ ∀ p ∈ P, p * w = w * p := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M) z
-  have hN : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := TwoThin.card_pPrimeCoreOf_odd M
+  have hN : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := Stage2.Signalizer.L52Two.odd_card_O M
   have hPN : P ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) :=
-    fun p hp => mem_normalizer_pPrimeCoreOf (hPM hp)
+    fun p hp => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hPM hp)
   have hg : ∀ p ∈ P, (g : G)⁻¹ * (p * g * p⁻¹) ∈ pPrimeCoreOf 2 M := by
     intro p hp
     have hpg : p * (g : G) * p⁻¹ ∈ M := M.mul_mem (M.mul_mem (hPM hp) g.2) (M.inv_mem (hPM hp))
@@ -57,7 +56,7 @@ theorem exists_lift_comm' {P : Subgroup G} (hP : IsPGroup 2 ↥P) (hPM : P ≤ M
   have hwM : w ∈ M := by
     have e : w = (g : G) * ((g : G)⁻¹ * w) := by group
     rw [e]
-    exact M.mul_mem g.2 (TwoThin.pPrimeCoreOf_le M hwN)
+    exact M.mul_mem g.2 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M hwN)
   refine ⟨w, hwM, ?_, hwP⟩
   exact (mk_eq_mk_iff.2 hwN).symm
 
@@ -67,9 +66,9 @@ theorem exists_lift_comm {P : Subgroup G} (hP : IsPGroup 2 ↥P) (hPM : P ≤ M)
     ∃ w : G, ∃ hw : w ∈ M, QuotientGroup.mk' (pPrimeCore 2 ↥M) ⟨w, hw⟩ = z ∧ w * w = 1 ∧
       ∀ p ∈ P, p * w = w * p := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M) z
-  have hN : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := TwoThin.card_pPrimeCoreOf_odd M
+  have hN : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := Stage2.Signalizer.L52Two.odd_card_O M
   have hPN : P ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) :=
-    fun p hp => mem_normalizer_pPrimeCoreOf (hPM hp)
+    fun p hp => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hPM hp)
   have hg : ∀ p ∈ P, (g : G)⁻¹ * (p * g * p⁻¹) ∈ pPrimeCoreOf 2 M := by
     intro p hp
     have hpg : p * (g : G) * p⁻¹ ∈ M := M.mul_mem (M.mul_mem (hPM hp) g.2) (M.inv_mem (hPM hp))
@@ -85,11 +84,11 @@ theorem exists_lift_comm {P : Subgroup G} (hP : IsPGroup 2 ↥P) (hPM : P ≤ M)
     have := mk_eq_mk_iff.1 h1
     simpa using this
   obtain ⟨w, hwN, hww, hwP⟩ := B3.S3Sec29H.exists_inv_fixed_mem_coset hP hN hPN
-    (mem_normalizer_pPrimeCoreOf g.2) hg2 hg
+    (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem g.2) hg2 hg
   have hwM : w ∈ M := by
     have e : w = (g : G) * ((g : G)⁻¹ * w) := by group
     rw [e]
-    exact M.mul_mem g.2 (TwoThin.pPrimeCoreOf_le M hwN)
+    exact M.mul_mem g.2 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M hwN)
   exact ⟨w, hwM, (mk_eq_mk_iff.2 hwN).symm, hww, hwP⟩
 
 end Lift
@@ -127,45 +126,16 @@ structure Frame151 (M : Subgroup G) (a s : G) (I : Subgroup G) (e₁ e₂ : G) :
     IsQuasisimple Q ∧ IsL3OddSD (Q ⧸ center Q) ∧ ∀ z : Q, z ∈ center Q → z * z = 1 → z = 1
 
 omit [Finite G] in
-theorem mem_zpowers_invol {e h : G} (he : e * e = 1) (hh : h ∈ zpowers e) : h = 1 ∨ h = e := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  have he2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact he
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left; rw [zpow_mul, he2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, he2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-theorem mem_four {e₁ e₂ v : G} (h₁ : e₁ * e₁ = 1) (h₂ : e₂ * e₂ = 1) (h₁₂ : e₁ * e₂ = e₂ * e₁)
-    (hv : v ∈ zpowers e₁ ⊔ zpowers e₂) : v = 1 ∨ v = e₁ ∨ v = e₂ ∨ v = e₁ * e₂ := by
-  have hc : ∀ h ∈ zpowers e₁, h * e₂ = e₂ * h := by
-    intro h hh
-    rcases mem_zpowers_invol h₁ hh with rfl | rfl
-    · simp
-    · exact h₁₂
-  obtain ⟨h, hh, rfl | rfl⟩ := B3.S3Sec29H.mem_sup_zpowers h₂ hc hv
-  · rcases mem_zpowers_invol h₁ hh with rfl | rfl
-    · left; rfl
-    · right; left; rfl
-  · rcases mem_zpowers_invol h₁ hh with rfl | rfl
-    · right; right; left; simp
-    · right; right; right; rfl
-
-omit [Finite G] in
-theorem isElementaryAbelian_zpowers_invol {e : G} (he : e * e = 1) :
-    CFSG.IsElementaryAbelian 2 ↥(zpowers e) :=
-  B3.S3Sec29H.isElementaryAbelian_zpowers he
-
-omit [Finite G] in
 theorem card_four {e₁ e₂ : G} (h₁ : e₁ * e₁ = 1) (h₂ : e₂ * e₂ = 1) (h₁₂ : e₁ * e₂ = e₂ * e₁)
     (h₁1 : e₁ ≠ 1) (h₂1 : e₂ ≠ 1) (hne : e₁ ≠ e₂) : Nat.card ↥(zpowers e₁ ⊔ zpowers e₂) = 4 := by
   have hc : ∀ h ∈ zpowers e₁, h * e₂ = e₂ * h := by
     intro h hh
-    rcases mem_zpowers_invol h₁ hh with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ hh with rfl | rfl
     · simp
     · exact h₁₂
   have hnot : e₂ ∉ zpowers e₁ := by
     intro h
-    rcases mem_zpowers_invol h₁ h with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ h with h | h
     · exact h₂1 h
     · exact hne h.symm
   rw [B3.S3Sec29H.card_sup_zpowers h₂ hnot hc]
@@ -182,7 +152,7 @@ theorem inU0C_frame {M : Subgroup G} {a s : G} {I : Subgroup G} {e₁ e₂ : G} 
   have he₂a : e₂ * a = a * e₂ := Subgroup.mem_centralizer_singleton_iff.1 (hIa hF.e₂I)
   have hVa : ∀ h ∈ V, h * a = a * h := by
     intro h hh
-    rcases mem_four hF.e₁e₁ hF.e₂e₂ hF.e₁e₂ hh with rfl | rfl | rfl | rfl
+    rcases Stage2.Local.P27.mem_sup_zpowers_invol hF.e₁e₁ hF.e₂e₂ hF.e₁e₂ hh with rfl | rfl | rfl | rfl
     · simp
     · exact he₁a
     · exact he₂a
@@ -196,7 +166,7 @@ theorem inU0C_frame {M : Subgroup G} {a s : G} {I : Subgroup G} {e₁ e₂ : G} 
     exact hv (Subgroup.mem_centralizer_singleton_iff.2 (by simp))
   have haV : a ∉ V := by
     intro haV
-    rcases mem_four hF.e₁e₁ hF.e₂e₂ hF.e₁e₂ haV with h | h | h | h
+    rcases Stage2.Local.P27.mem_sup_zpowers_invol hF.e₁e₁ hF.e₂e₂ hF.e₁e₂ haV with h | h | h | h
     · exact hF.a1 h
     · exact hcentM _ hF.Ce₁ (by rw [h, hF.e₁e₁])
     · exact hcentM _ hF.Ce₂ (by rw [h, hF.e₂e₂])
@@ -209,11 +179,11 @@ theorem inU0C_frame {M : Subgroup G} {a s : G} {I : Subgroup G} {e₁ e₂ : G} 
   have hV4 : Nat.card ↥V = 4 := card_four hF.e₁e₁ hF.e₂e₂ hF.e₁e₂ hF.e₁1 hF.e₂1 hF.e₁₂
   have hc₁₂ : ∀ h ∈ zpowers e₁, h * e₂ = e₂ * h := by
     intro h hh
-    rcases mem_zpowers_invol hF.e₁e₁ hh with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hF.e₁e₁ hh with rfl | rfl
     · simp
     · exact hF.e₁e₂
   have hVel : CFSG.IsElementaryAbelian 2 ↥V :=
-    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (isElementaryAbelian_zpowers_invol hF.e₁e₁) hF.e₂e₂ hc₁₂
+    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers hF.e₁e₁) hF.e₂e₂ hc₁₂
   have hB8 : Nat.card ↥(V ⊔ zpowers a) = 8 := by
     rw [B3.S3Sec29H.card_sup_zpowers hF.aa haV hVa, hV4]
   have hBel : CFSG.IsElementaryAbelian 2 ↥(V ⊔ zpowers a) :=
@@ -229,7 +199,7 @@ theorem inU0C_frame {M : Subgroup G} {a s : G} {I : Subgroup G} {e₁ e₂ : G} 
   · have hDeq : D = V := Subgroup.eq_of_le_of_card_ge hDV (by rw [hV4, hD4])
     rw [hDeq]
     exact hF.CE
-  · obtain ⟨d, hdD, hdV⟩ := IsConcreteLE.not_le_iff_exists.1 hDV
+  · obtain ⟨d, hdD, hdV⟩ := not_le_iff_exists_mem_notMem.1 hDV
     obtain ⟨v, hvV, hdv⟩ := B3.S3Sec29H.mem_sup_zpowers hF.aa hVa (hDB hdD)
     have hcard := B3.S3Sec29H.card_inf_le_two_mul (H := V ⊔ zpowers a) (H' := V) (X := D) le_sup_left
       (by rw [hB8, hV4])
@@ -255,7 +225,7 @@ theorem inU0C_frame {M : Subgroup G} {a s : G} {I : Subgroup G} {e₁ e₂ : G} 
     have hCD : centralizer (D : Set G) ≤ centralizer ({a * w} : Set G) :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.2 hawD)
     refine hCD.trans ?_
-    rcases mem_four hF.e₁e₁ hF.e₂e₂ hF.e₁e₂ hwV with rfl | rfl | rfl | rfl
+    rcases Stage2.Local.P27.mem_sup_zpowers_invol hF.e₁e₁ hF.e₂e₂ hF.e₁e₂ hwV with rfl | rfl | rfl | rfl
     · exact absurd rfl hw1
     · exact hF.Ce₁
     · exact hF.Ce₂
@@ -290,8 +260,8 @@ theorem centralizer_le_of_frame {M : Subgroup G} {a s : G} {I : Subgroup G} {e�
   set C := centralizer ({a} : Set G) with hC
   set N : Subgroup G := (zpowers a ⊔ pPrimeCoreOf 2 C) ⊔ pLayerOf 2 C with hN
   have haC : a ∈ C := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hNC : N ≤ C := sup_le (sup_le ((Subgroup.zpowers_le).2 haC) (TwoThin.pPrimeCoreOf_le C))
-    (TwoThin.pLayerOf_le 2 C)
+  have hNC : N ≤ C := sup_le (sup_le ((Subgroup.zpowers_le).2 haC) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le C))
+    (Stage2.Local.P27.pLayerOf_le_P27 2 C)
   have hconj : ∀ c ∈ C, ∀ n ∈ N, c * n * c⁻¹ ∈ N := by
     intro c hc n hn
     have hca : c * a * c⁻¹ = a := by
@@ -337,34 +307,6 @@ section Conj
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf₀ {J₁ J₂ : Subgroup G} (hN : J₂ ≤ normalizer (J₁ : Set G)) :
-    Nat.card ↥(J₁ ⊔ J₂) * Nat.card ↥(J₁ ⊓ J₂) = Nat.card ↥J₁ * Nat.card ↥J₂ := by
-  set H : Subgroup G := J₁ ⊔ J₂ with hH
-  have h₁ : J₁ ≤ H := le_sup_left
-  have h₂ : J₂ ≤ H := le_sup_right
-  set A : Subgroup ↥H := J₁.subgroupOf H with hA
-  set B : Subgroup ↥H := J₂.subgroupOf H with hB
-  have hAn : A.Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h₁).2 (sup_le Subgroup.le_normalizer hN)
-  have hsup : B ⊔ A = ⊤ := by
-    rw [hA, hB, ← Subgroup.subgroupOf_sup h₂ h₁, sup_comm, ← hH, Subgroup.subgroupOf_self]
-  have e1 : A.relIndex (B ⊔ A) = A.relIndex B := Subgroup.relIndex_sup_right B A
-  rw [hsup] at e1
-  have e2 := Subgroup.relIndex_mul_card A (⊤ : Subgroup ↥H)
-  have e3 := Subgroup.relIndex_mul_card A B
-  rw [inf_top_eq, Subgroup.card_top, e1] at e2
-  have cA : Nat.card ↥A = Nat.card ↥J₁ := Nat.card_congr (Subgroup.subgroupOfEquivOfLe h₁).toEquiv
-  have cB : Nat.card ↥B = Nat.card ↥J₂ := Nat.card_congr (Subgroup.subgroupOfEquivOfLe h₂).toEquiv
-  have cI : Nat.card ↥(A ⊓ B) = Nat.card ↥(J₁ ⊓ J₂) := by
-    have hinf : (J₁ ⊓ J₂).subgroupOf H = J₁.subgroupOf H ⊓ J₂.subgroupOf H := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [hA, hB, ← hinf]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans h₁)).toEquiv
-  rw [← cA, ← cB, ← cI, ← e2, ← e3]
-  ring
-
 theorem isSylowOf_of_card₀ {K X : Subgroup G} (hXK : X ≤ K) (hX : IsPGroup 2 ↥X) {m : ℕ}
     (hcard : Nat.card ↥X * m = Nat.card ↥K) (hm : ¬ 2 ∣ m) : CFSG.ABGLocalTools.IsSylowOf 2 X K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -379,24 +321,11 @@ theorem isSylowOf_of_card₀ {K X : Subgroup G} (hXK : X ≤ K) (hX : IsPGroup 2
   refine ⟨hXk.toSylow (by rw [hidx]; exact hm), ?_⟩
   exact Subgroup.map_subgroupOf_eq_of_le hXK
 
-theorem exists_conj_le_sylow₀ {K P E : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 2 P K) (hEK : E ≤ K)
-    (hE : IsPGroup 2 ↥E) : ∃ k ∈ K, ∀ x ∈ E, k * x * k⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE' : IsPGroup 2 ↥(E.subgroupOf K) := hE.of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
-  obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
-  have hQK : CFSG.ABGLocalTools.IsSylowOf 2 ((Q : Subgroup ↥K).map K.subtype) K := ⟨Q, rfl⟩
-  obtain ⟨k, hk, hconj⟩ := hQK.exists_mem_conj hP
-  refine ⟨k, hk, fun x hx => ?_⟩
-  rw [hconj]
-  have : k⁻¹ * (k * x * k⁻¹) * k = x := by group
-  rw [this]
-  exact ⟨⟨x, hEK hx⟩, hQ hx, rfl⟩
-
 theorem exists_conj_into {M A V : Subgroup G} (hAM : A ≤ M) (hA2 : IsPGroup 2 ↥A) (hV2 : IsPGroup 2 ↥V)
     (hV : ∀ v ∈ V, ∃ a ∈ A, a⁻¹ * v ∈ pPrimeCoreOf 2 M) : ∃ m ∈ M, ∀ v ∈ V, m * v * m⁻¹ ∈ A := by
   set O := pPrimeCoreOf 2 M with hO
-  have hOodd : Odd (Nat.card ↥O) := TwoThin.card_pPrimeCoreOf_odd M
-  have hAN : A ≤ normalizer (O : Set G) := fun a ha => mem_normalizer_pPrimeCoreOf (hAM ha)
+  have hOodd : Odd (Nat.card ↥O) := Stage2.Signalizer.L52Two.odd_card_O M
+  have hAN : A ≤ normalizer (O : Set G) := fun a ha => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hAM ha)
   have hinf : O ⊓ A = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -411,7 +340,7 @@ theorem exists_conj_into {M A V : Subgroup G} (hAM : A ≤ M) (hA2 : IsPGroup 2 
       exact (Nat.not_even_iff_odd.2 hOodd) (even_iff_two_dvd.2 this)
     rw [hk0, pow_zero] at h2
     exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 h2)
-  have hcard := card_sup_mul_card_inf₀ hAN
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hAN
   rw [hinf, Subgroup.card_bot, mul_one] at hcard
   have hSyl : CFSG.ABGLocalTools.IsSylowOf 2 A (O ⊔ A) :=
     isSylowOf_of_card₀ le_sup_right hA2 (m := Nat.card ↥O) (by rw [hcard, mul_comm])
@@ -422,8 +351,8 @@ theorem exists_conj_into {M A V : Subgroup G} (hAM : A ≤ M) (hA2 : IsPGroup 2 
     have : v = a * (a⁻¹ * v) := by group
     rw [this]
     exact (O ⊔ A).mul_mem (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left hav)
-  obtain ⟨k, hk, hkV⟩ := exists_conj_le_sylow₀ hSyl hVK hV2
-  have hkM : k ∈ M := (sup_le (TwoThin.pPrimeCoreOf_le M) hAM) hk
+  obtain ⟨k, hk, hkV⟩ := ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hSyl hVK hV2
+  have hkM : k ∈ M := (sup_le (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le M) hAM) hk
   exact ⟨k, hkM, hkV⟩
 
 theorem centralizer_le_of_conj_le {M A V : Subgroup G} (hU : InU0 M A) (hA8 : Nat.card ↥A = 8)
@@ -433,7 +362,7 @@ theorem centralizer_le_of_conj_le {M A V : Subgroup G} (hU : InU0 M A) (hA8 : Na
   have hV'A : V' ≤ A := by
     rintro _ ⟨v, hv, rfl⟩
     simpa [MulAut.conj_apply] using hmV v hv
-  have hV'el : CFSG.IsElementaryAbelian 2 ↥V' := P151Model.isElementaryAbelian_map (MulAut.conj m) hVel
+  have hV'el : CFSG.IsElementaryAbelian 2 ↥V' := FixFourS3.isElementaryAbelian_map_equiv (MulAut.conj m) hVel
   have hV'4 : Nat.card ↥V' = 4 := by
     rw [← hV4]
     exact Nat.card_congr ((MulAut.conj m).subgroupMap V).toEquiv.symm
@@ -616,18 +545,6 @@ theorem centralizer_le_of_conj_mk {M : Subgroup G} {x v : G} (hCx : centralizer 
   have hv2 : orderOf v = 2 := orderOf_eq_prime (by rw [sq]; exact hvv) hv1
   exact centralizer_le_of_isConj_bar hCx hxM hx2 hvM hv2 (isConj_iff.2 ⟨c, hc⟩).symm
 
-theorem isPCompIn_two_of_even {Y : Type} [Group Y] [Finite Y] {C K : Subgroup Y} (hK : IsCompIn C K)
-    (hev : 2 ∣ Nat.card ↥K) : IsPCompIn 2 C K := by
-  refine ⟨hK.1, CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2
-    hK.2 fun hle => ?_⟩
-  have h1 : Nat.card ↥(K.subgroupOf C) ∣ Nat.card ↥(pPrimeCore 2 ↥C) := Subgroup.card_dvd_of_le hle
-  have h2 : Nat.card ↥(K.subgroupOf C) = Nat.card ↥K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK.1).toEquiv
-  rw [h2] at h1
-  have h3 := Nat.Coprime.coprime_dvd_right h1 CFSG.pPrimeCore_coprime_card
-  have h4 := Nat.Coprime.eq_one_of_dvd h3 hev
-  omega
-
 
 theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup G x K A M P Q)
     (h1 : Stage2Concl1 x K M Q H) (h3 : Stage3A x A M H) (hk1 : QShape1 (↥K ⧸ pPrimeCore 2 ↥K))
@@ -660,7 +577,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
   have hAM : A ≤ M := hAK.trans hKM
   obtain ⟨hAx, hAel, hA8, -⟩ := hs.src
   obtain ⟨hĀE8, hĀH⟩ := T4S1.barA_E8 hs h1 hk1
-  have hsqA : ∀ g ∈ A, g * g = 1 := fun g hg => P151Model.ea_sq hAel hg
+  have hsqA : ∀ g ∈ A, g * g = 1 := fun g hg => LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_sq_eq_one hAel hg
   have haM : a ∈ M := hAM haA
   have haa : a * a = 1 := hsqA a haA
   have hxa : a * x = x * a := Subgroup.mem_centralizer_singleton_iff.1 (hAx haA)
@@ -686,7 +603,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
   have hLmap : L.map J.subtype = barIn M K := Subgroup.map_subgroupOf_eq_of_le hbarKH
   have hLcomp : IsCompIn (centralizer ({t} : Set ↥J)) L := by
     refine B3aG.isCompIn_of_map_injective J.subtype_injective ?_
-    rw [B3aG.map_subtype_centralizer, hLmap]
+    rw [fi24OutR_map_centralizer, hLmap]
     exact hcompH
   have hZL : ∃ z₀' : ↥J, ∀ z ∈ L, (∀ l ∈ L, z * l = l * z) → z * z = 1 → z = 1 ∨ z = z₀' := by
     by_cases hz₀J : z₀ ∈ J
@@ -735,7 +652,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
   have hMtop : M ≠ ⊤ := h1.preuniq.1
   have hPa : zpowers a ≤ M := (Subgroup.zpowers_le).2 haM
   have hzpa : IsPGroup 2 ↥(zpowers a) := by
-    have := isElementaryAbelian_zpowers_invol haa
+    have := C3.Layer1.Thm1G33.elemAbelian_zpowers haa
     exact IsElementaryAbelian.isPGroup 2 _
   have hsJa : (sJ : Mbar M) * ab = ab * (sJ : Mbar M) := congrArg Subtype.val hsJaJ
   obtain ⟨s, hsM, hsρ, hss, hsP⟩ := exists_lift_comm hzpa hPa (sJ : Mbar M) (congrArg Subtype.val hsJsJ)
@@ -787,11 +704,11 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
       have hPsa : zpowers s ⊔ zpowers a ≤ M := sup_le ((Subgroup.zpowers_le).2 hsM) hPa
       have hcsa : ∀ h ∈ zpowers s, h * a = a * h := by
         intro h hh
-        obtain h' | h' := mem_zpowers_invol hss hh
+        obtain h' | h' := eq_one_or_eq_of_mem_zpowers_of_mul_self hss hh
         · rw [h']; simp
         · rw [h']; exact hsa'
       have hPsa2 : IsPGroup 2 ↥(zpowers s ⊔ zpowers a) := by
-        have := B3.S3Sec29H.isElementaryAbelian_sup_zpowers (isElementaryAbelian_zpowers_invol hss) haa hcsa
+        have := B3.S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers hss) haa hcsa
         exact IsElementaryAbelian.isPGroup 2 _
       obtain ⟨w, hwM, hwz, hwP⟩ := exists_lift_comm' hPsa2 hPsa z (comm_of_le hPsa z (sup_le
         ((Subgroup.zpowers_le).2 ⟨⟨s, hsM⟩, Subgroup.mem_centralizer_singleton_iff.2 (by rw [hsρ]; exact hzs'.symm),
@@ -804,8 +721,8 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
   set Jb : Subgroup (Mbar M) := IJ.map J.subtype with hJbdef
   have hJbc : IsCompIn φ.range Jb := by
     have h0 := B3aG.isCompIn_map_of_injective J.subtype_injective hIJ
-    rw [Subgroup.map_inf_eq _ _ J.subtype J.subtype_injective, B3aG.map_subtype_centralizer,
-      B3aG.map_subtype_centralizer] at h0
+    rw [Subgroup.map_inf_eq _ _ J.subtype J.subtype_injective, fi24OutR_map_centralizer,
+      fi24OutR_map_centralizer] at h0
     rw [hrange]
     refine LU.Local.isCompIn_of_normal h0 ?_ ?_
     · exact le_inf (inf_le_right.trans inf_le_right) (inf_le_left.trans inf_le_right)
@@ -827,7 +744,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
       exact orderOf_eq_prime (by rw [sq]; exact congrArg Subtype.val he₁J₁) hne
     have h' := Subgroup.orderOf_dvd_natCard Jb he₁Jb
     rwa [ho] at h'
-  have hJb : IsPCompIn 2 φ.range Jb := isPCompIn_two_of_even hJbc hev
+  have hJb : IsPCompIn 2 φ.range Jb := C3.Layer1.Bk.isPCompIn_two_of_isCompIn_of_even hJbc hev
   obtain ⟨hIc, hImap⟩ := B1.exists_isPCompIn_lift_of_odd_ker φ hker hJb
   set I : Subgroup G := oPrimeResidualOf 2 ((Jb.comap φ).map Y.subtype) with hIdef
   have hIY : I ≤ Y := hIc.1
@@ -838,7 +755,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
     obtain ⟨y, hy, hyu⟩ := hu
     exact ⟨y, Subgroup.mem_subgroupOf.1 hy, hYM y.2, hyu⟩
   have hNodd : Odd (Nat.card ↥(I ⊓ pPrimeCoreOf 2 M)) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) (Subgroup.card_dvd_of_le inf_le_right)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) (Subgroup.card_dvd_of_le inf_le_right)
   have hsqO : ∀ (g : G) (hg : g ∈ M) (u : Mbar M), ρ ⟨g, hg⟩ = u → u * u = 1 → g * g ∈ pPrimeCoreOf 2 M := by
     intro g hg u hgu huu
     exact mem_core_of_mk_eq_one (⟨g, hg⟩ * ⟨g, hg⟩) (by rw [map_mul, hgu, huu])
@@ -859,7 +776,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
     exact ((mk_eq_mk_iff (M := M) (m := ⟨g₁', hg₁'M⟩) (m' := ⟨e₁, he₁M⟩)).2 (Subgroup.mem_inf.1 he₁N).2).symm
   have hcommJ : (e₁J : Mbar M) * e₂J = e₂J * e₁J := congrArg Subtype.val he₁₂J
   have hz1 : IsPGroup 2 ↥(zpowers e₁) := by
-    have := isElementaryAbelian_zpowers_invol he₁e₁
+    have := C3.Layer1.Thm1G33.elemAbelian_zpowers he₁e₁
     exact IsElementaryAbelian.isPGroup 2 _
   obtain ⟨g₂', hg₂'I, hg₂'M, hg₂'ρ⟩ := hpre _ he₂Jb
   obtain ⟨e₂, he₂N, he₂e₂, he₂P⟩ := B3.S3Sec29H.exists_inv_fixed_mem_coset (P := zpowers e₁)
@@ -867,7 +784,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
     (mem_normalizer_inf_core hg₂'I hg₂'M)
     (Subgroup.mem_inf.2 ⟨I.mul_mem hg₂'I hg₂'I, hsqO _ hg₂'M _ hg₂'ρ (congrArg Subtype.val he₂J₂)⟩)
     (fun p hp => by
-      obtain hp' | hp' := mem_zpowers_invol he₁e₁ hp
+      obtain hp' | hp' := eq_one_or_eq_of_mem_zpowers_of_mul_self he₁e₁ hp
       · rw [hp']; simp
       · rw [hp']
         refine Subgroup.mem_inf.2 ⟨I.mul_mem (I.inv_mem hg₂'I) (I.mul_mem (I.mul_mem he₁I hg₂'I) (I.inv_mem he₁I)),
@@ -933,11 +850,11 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
   set V : Subgroup G := zpowers e₁ ⊔ zpowers e₂ with hVdef
   have hc₁₂ : ∀ h ∈ zpowers e₁, h * e₂ = e₂ * h := by
     intro h hh
-    obtain h' | h' := mem_zpowers_invol he₁e₁ hh
+    obtain h' | h' := eq_one_or_eq_of_mem_zpowers_of_mul_self he₁e₁ hh
     · rw [h']; simp
     · rw [h']; exact he₁e₂
   have hVel : CFSG.IsElementaryAbelian 2 ↥V :=
-    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (isElementaryAbelian_zpowers_invol he₁e₁) he₂e₂ hc₁₂
+    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers he₁e₁) he₂e₂ hc₁₂
   have hV4 : Nat.card ↥V = 4 := card_four he₁e₁ he₂e₂ he₁e₂ he₁1 he₂1 hne₁₂
   obtain ⟨m₀, hm₀⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥M) (g₆ : Mbar M)
   set W : Subgroup G := ((barIn M A).comap ρ).map M.subtype with hW
@@ -963,7 +880,7 @@ theorem exists_frame151 (hB : B_B2_g4) {x : G} {K A M P Q H : Subgroup G} (hs : 
     have := hAel
     exact IsElementaryAbelian.isPGroup 2 _
   have hV'2 : IsPGroup 2 ↥V' := by
-    have := P151Model.isElementaryAbelian_map (MulAut.conj (m₀ : G)) hVel
+    have := FixFourS3.isElementaryAbelian_map_equiv (MulAut.conj (m₀ : G)) hVel
     exact IsElementaryAbelian.isPGroup 2 _
   obtain ⟨m₁, hm₁M, hm₁⟩ := exists_conj_into hAM hA2 hV'2 hV'A
   have hCE : centralizer (V : Set G) ≤ M := by
@@ -1036,7 +953,7 @@ theorem s1Prop151_of_layer (hB : B_B2_g4) (h2C : Stage2Thm2C) (hL : Layer151F) :
   · obtain ⟨s, I, e₁, e₂, hF, -⟩ := exists_frame151 hB hs h1 h3 hk1 hL5 haA ha1 hax
     obtain ⟨-, hAel, -, -⟩ := hs.src
     have hAC : A ≤ centralizer ({a} : Set G) := fun b hb =>
-      Subgroup.mem_centralizer_singleton_iff.2 (P151Model.ea_comm hAel hb haA)
+      Subgroup.mem_centralizer_singleton_iff.2 (LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hAel hb haA)
     exact centralizer_le_of_frame hF h1.preuniq.1 (h2C G x K A M P Q H hs (Stage2Concl1.toCore h1))
       (pPrimeCoreOf_le_of_inU0 (inU0_A hs) hAC) (hL G x K A M P Q H hs h1 h3 hk1 hL5 a s I e₁ e₂ haA hax hF)
 

@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.GLnTwoSplitting.CanonicalGroup
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -137,13 +139,13 @@ theorem quotAction_eq_one_iff {e₀ : E} (g : X.stab e₀) :
     have := congrArg (fun φ : (E ⧸ (ZMod 2) ∙ e₀) ≃ₗ[ZMod 2] (E ⧸ (ZMod 2) ∙ e₀) =>
       φ (Submodule.Quotient.mk w)) h
     simp only [quotAction_mk] at this
-    rw [← two_sub]
+    rw [← e_sub]
     exact (Submodule.Quotient.eq _).1 this
   · intro h
     ext q
     obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ q
     rw [quotAction_mk]
-    exact (Submodule.Quotient.eq _).2 (by rw [two_sub]; exact h.2 w)
+    exact (Submodule.Quotient.eq _).2 (by rw [e_sub]; exact h.2 w)
 
 theorem quotAction_surjective [FiniteDimensional (ZMod 2) E] (e₀ : E) :
     Function.Surjective (X.quotAction e₀) := by
@@ -176,14 +178,11 @@ section Matrix
 
 variable {Q : Type*} [AddCommGroup Q] [Module (ZMod 2) Q] {m : ℕ}
 
-theorem zmod_two_isUnit_eq_one {a : ZMod 2} (h : IsUnit a) : a = 1 :=
-  zmod_two_eq_one_of_ne_zero h.ne_zero
-
 @[expose] noncomputable def toSL (b : Basis (Fin m) (ZMod 2) Q) :
     (Q ≃ₗ[ZMod 2] Q) →* Matrix.SpecialLinearGroup (Fin m) (ZMod 2) where
   toFun f := ⟨LinearMap.toMatrix b b f, by
     rw [LinearMap.det_toMatrix]
-    exact zmod_two_isUnit_eq_one (LinearEquiv.isUnit_det' f)⟩
+    exact eq_one_of_isUnit_zmod_two (LinearEquiv.isUnit_det' f)⟩
   map_one' := Subtype.ext (LinearMap.toMatrix_id b)
   map_mul' f g := Subtype.ext (by
     change LinearMap.toMatrix b b ((f : Q →ₗ[ZMod 2] Q) ∘ₗ (g : Q →ₗ[ZMod 2] Q)) = _
@@ -205,7 +204,7 @@ theorem proj_injective_zmod_two (m : ℕ) :
     Function.Injective (LinearFlag.proj m (ZMod 2)) := by
   rw [← MonoidHom.ker_eq_bot_iff, LinearFlag.ker_proj, eq_bot_iff]
   rintro A ⟨c, -, hA⟩
-  have hc : (c : ZMod 2) = 1 := zmod_two_isUnit_eq_one c.isUnit
+  have hc : (c : ZMod 2) = 1 := eq_one_of_isUnit_zmod_two c.isUnit
   refine (Subgroup.mem_bot).2 (Subtype.ext ?_)
   rw [hA, hc]
   rfl

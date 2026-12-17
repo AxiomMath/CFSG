@@ -8,6 +8,10 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Comp
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Defs
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4KA5
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4KW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian_2
 
 public section
 
@@ -17,22 +21,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem v_elem_sub {X Y : Subgroup G} (hY : IsElementaryAbelian 3 ↥Y) (h : X ≤ Y) :
-    IsElementaryAbelian 3 ↥X := by
-  refine
-    { toIsMulCommutative := ⟨⟨fun x y => Subtype.ext
-        (v_comm hY.toIsMulCommutative (h x.2) (h y.2))⟩⟩
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun g => Subtype.ext ?_
-  exact elemPow_eq_one_of_isElementaryAbelian (p := 3) (A := Y) (g : G) (h g.2)
-
-theorem v_K_ord3 {K : Subgroup G} (hK : IsLnq 2 2 2 K) : ∃ x ∈ K, orderOf x = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h60 := (M42A5.of_IsLnq hK).card
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 3 (by rw [h60]; norm_num)
-  exact ⟨x, x.2, by rw [← hx, Subgroup.orderOf_coe]⟩
 
 omit [Finite G] in
 theorem v_K_not_central {K : Subgroup G} (hK : IsLnq 2 2 2 K) {x : G} (hx : x ∈ K)
@@ -77,21 +65,6 @@ section VStructure
 
 variable {b : G} {J B A P D : Subgroup G}
 
-omit [Finite G] in
-theorem v_zpowers_le_nor {x y : G} (h : x * y = y * x) :
-    Subgroup.zpowers x ≤ Nor (Subgroup.zpowers y) := by
-  have hx : x ∈ Subgroup.centralizer (Subgroup.zpowers y : Set G) := by
-    refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    exact (Commute.zpow_left (Commute.symm h) m).eq
-  exact (Subgroup.zpowers_le).mpr (Subgroup.centralizer_le_normalizer _ hx)
-
-omit [Finite G] in
-theorem v_closure_pair (a b : G) :
-    Subgroup.closure {a, b} = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union,
-    Set.singleton_union]
-
 theorem v_nab_inf (h : FF79Sec34In b J B A P D) (hbJ : b ∉ J) {a : G} (ha : a ∈ B ⊓ J) :
     Subgroup.closure {a, b} ⊓ (B ⊓ J) ≤ Subgroup.zpowers a := by
   have hB := h.elemB.1.toIsMulCommutative
@@ -100,9 +73,9 @@ theorem v_nab_inf (h : FF79Sec34In b J B A P D) (hbJ : b ∉ J) {a : G} (ha : a 
   have hbB0 : b ∉ B ⊓ J := fun hh => hbJ hh.2
   have hinf := v_zpowers_inf_eq_bot h.hyp.ord hbB0
   rintro c ⟨hc, hcB⟩
-  rw [v_closure_pair] at hc
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at hc
   have hc' : c ∈ (↑(Subgroup.zpowers a ⊔ Subgroup.zpowers b) : Set G) := hc
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (v_zpowers_le_nor hab)] at hc'
+  rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (H4.v_zpowers_le_nor hab)] at hc'
   obtain ⟨u, hu, w, hw, rfl⟩ := hc'
   have huB : u ∈ B ⊓ J := (Subgroup.zpowers_le.mpr ha) hu
   have hwB : w ∈ B ⊓ J := by
@@ -155,7 +128,7 @@ theorem v_nor_iff (h : FF79Sec34In b J B A P D) (hbJ : b ∉ J) {a : G} (ha : a 
         show _ ∈ Subgroup.closure {a, y}
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hxb]
         exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hc') hbN
-    refine L41.mem_nor_of_forall fun y hy => ?_
+    refine StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_
     exact hle hy
 
 theorem v_V_card (h : FF79Sec34In b J B A P D) (hbJ : b ∉ J) {a : G} (ha : a ∈ B ⊓ J)
@@ -220,14 +193,6 @@ theorem v_cenS_nor {K : Subgroup G} {b : G} (hKb : ∀ k ∈ K, b * k = k * b) :
       _ = y * (b⁻¹ * k * b) := by group
       _ = y * k := by rw [e2 k hk]
 
-omit [Finite G] in
-theorem v_nor_inf {X Y : Subgroup G} {b : G} (hX : b ∈ Nor X) (hY : b ∈ Nor Y) :
-    b ∈ Nor (X ⊓ Y) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
-  have h1 := Subgroup.mem_normalizer_iff.mp hX y
-  have h2 := Subgroup.mem_normalizer_iff.mp hY y
-  exact ⟨fun hy => ⟨h1.mp hy.1, h2.mp hy.2⟩, fun hy => ⟨h1.mpr hy.1, h2.mpr hy.2⟩⟩
-
 theorem v_B0_not_cen (h : FF79Sec34In b J B A P D) (hbJ : b ∉ J) {a : G}
     (hK : IsLnq 2 2 2 (Lay (J ⊓ Cen a))) : ¬ (B ⊓ J ≤ CenS (Lay (J ⊓ Cen a))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -235,7 +200,7 @@ theorem v_B0_not_cen (h : FF79Sec34In b J B A P D) (hbJ : b ∉ J) {a : G}
   have hB := h.elemB.1.toIsMulCommutative
   have hbB : b ∈ B := h.supB ▸ Subgroup.mem_sup_left (Subgroup.mem_zpowers b)
   have hJcen : J ≤ Cen b := h.hyp.std.1
-  obtain ⟨x, hxK, hxo⟩ := v_K_ord3 hK
+  obtain ⟨x, hxK, hxo⟩ := H4.v_K_ord3 hK
   have hxJ : x ∈ J := (lay_le _ hxK).1
   have hxb : x ∈ Cen b := hJcen hxJ
   have hxc : ∀ y ∈ B ⊓ J, y * x = x * y := fun y hy =>
@@ -266,7 +231,7 @@ theorem v_B0_not_cen (h : FF79Sec34In b J B A P D) (hbJ : b ∉ J) {a : G}
     exact (Subgroup.mem_centralizer_iff.mp (this ht)) b rfl
   have hT1nor : T1 ≤ Nor (Subgroup.zpowers b) := by
     intro t ht
-    exact v_zpowers_le_nor (hT1b t ht).symm (Subgroup.mem_zpowers t)
+    exact H4.v_zpowers_le_nor (hT1b t ht).symm (Subgroup.mem_zpowers t)
   have hsup3 : IsPGroup 3 (T1 ⊔ Subgroup.zpowers b : Subgroup G) :=
     hT3.to_sup_of_normal_right' hzb hT1nor
   obtain ⟨S, hS, hSle⟩ := v_exists_sylow_ge hsup3
@@ -298,7 +263,7 @@ theorem sec34_UFacts (hs : FF79Sec3 b J) (h : FF79Sec34In b J B A P D) {a : G}
   set V : Subgroup G := A ⊓ Nor Nab with hV
   have hVcard : Nat.card V = 27 := v_V_card h hbJ ha hoa
   have hVnorK : V ≤ Nor K := fun v hv => sec34_nor_lay h ha.2 hv.2
-  have hV3 : IsElementaryAbelian 3 ↥V := v_elem_sub h.elemA.1 inf_le_left
+  have hV3 : IsElementaryAbelian 3 ↥V := H4.v_elem_sub h.elemA.1 inf_le_left
   set U : Subgroup G := U34 b a J A with hU
   have hVU : V ⊓ CenS K = U := by
     ext x
@@ -337,8 +302,8 @@ theorem sec34_UFacts (hs : FF79Sec3 b J) (h : FF79Sec34In b J B A P D) {a : G}
     refine Subgroup.mem_centralizer_iff.mpr fun k hk => ?_
     exact ((Subgroup.mem_centralizer_iff.mp (hKJ hk).2) a rfl).symm
   have hbNU : b ∈ Nor U := by
-    have h1 : b ∈ Nor (A ⊓ CenS K) := v_nor_inf h.bA (v_cenS_nor hbK)
-    exact v_nor_inf h1 (Subgroup.le_normalizer (Subgroup.le_normalizer hbN))
+    have h1 : b ∈ Nor (A ⊓ CenS K) := nor_inf h.bA (v_cenS_nor hbK)
+    exact nor_inf h1 (Subgroup.le_normalizer (Subgroup.le_normalizer hbN))
   have hK_cen_U : K ≤ CenS U := by
     intro x hx
     refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
@@ -377,7 +342,7 @@ theorem sec34_UFacts (hs : FF79Sec3 b J) (h : FF79Sec34In b J B A P D) {a : G}
       exact Subgroup.mem_centralizer_iff.mpr fun w hw => by
         rw [Set.mem_singleton_iff] at hw; subst hw; exact (v_comm hB hbB ha.1 : _) 
   refine ⟨⟨?_, hU9⟩, hUA, haU, hbNU, hcenUb, hK_cen_U, hKb, ?_⟩
-  · exact v_elem_sub h.elemA.1 hUA
+  · exact H4.v_elem_sub h.elemA.1 hUA
   · intro w hw
     rw [← sec34_layW h ha.2]
     exact lay_mem_nor hw

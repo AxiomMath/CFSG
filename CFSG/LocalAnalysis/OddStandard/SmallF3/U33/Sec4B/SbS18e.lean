@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbS18d
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbS18c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbE17b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,19 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-private theorem l18_tlam_invol_comm (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
-    t * t = 1 ∧ lam * lam = 1 ∧ t * lam = lam * t := by
-  obtain ⟨ht2, _, _, _, _, _, _⟩ := ctx13_relations hc
-  obtain ⟨hlam2, _⟩ := ctx13_lam_facts hc
-  exact ⟨by simpa [pow_two] using ht2, by simpa [pow_two] using hlam2,
-    (l17_lam_comm hc).1.symm⟩
-
-private theorem l18_inv_t (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : t⁻¹ = t :=
-  inv_eq_of_mul_eq_one_right (l18_tlam_invol_comm hc).1
-
-private theorem l18_inv_lam (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : lam⁻¹ = lam :=
-  inv_eq_of_mul_eq_one_right (l18_tlam_invol_comm hc).2.1
 
 omit [Finite G] in
 theorem l18_C_le_cent :
@@ -46,7 +34,7 @@ theorem l18_C_inf_tlam (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
   obtain ⟨hxC, hxcl⟩ := Subgroup.mem_inf.mp hx
-  obtain ⟨ht2', hlam2', hcomm⟩ := l18_tlam_invol_comm hc
+  obtain ⟨ht2', hlam2', hcomm⟩ := l17_tlam_invol_comm hc
   rcases (mem_closure_pair_of_invol ht2' hlam2' hcomm).mp hxcl with hx | hx | hx | hx
   · subst x
     rfl
@@ -77,7 +65,7 @@ theorem l18_sylow_cosets (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) :
       (t * lam)⁻¹ * s ∈ ctxCY t tau x₁ x₂ rho := by
   intro s hs
   obtain ⟨e, heC, b, hbcl, rfl⟩ := l18_sylow_decomp hc s hs
-  obtain ⟨ht2', hlam2', hcomm⟩ := l18_tlam_invol_comm hc.toCtx13
+  obtain ⟨ht2', hlam2', hcomm⟩ := l17_tlam_invol_comm hc.toCtx13
   rcases (mem_closure_pair_of_invol ht2' hlam2' hcomm).mp hbcl with hb | hb | hb | hb
   · left
     subst b
@@ -86,12 +74,12 @@ theorem l18_sylow_cosets (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) :
     subst b
     have h1 : t * e * t⁻¹ ∈ ctxCY t tau x₁ x₂ rho :=
       (l18_C_normalized hc.toCtx13 e heC).1
-    simpa only [l18_inv_t hc.toCtx13, mul_assoc] using h1
+    simpa only [l17_inv_t hc.toCtx13, mul_assoc] using h1
   · right; right; left
     subst b
     have h2 : lam * e * lam⁻¹ ∈ ctxCY t tau x₁ x₂ rho :=
       (l18_C_normalized hc.toCtx13 e heC).2
-    simpa only [l18_inv_lam hc.toCtx13, mul_assoc] using h2
+    simpa only [l17_inv_lam hc.toCtx13, mul_assoc] using h2
   · right; right; right
     subst b
     have h1 : lam * e * lam⁻¹ ∈ ctxCY t tau x₁ x₂ rho :=
@@ -99,9 +87,9 @@ theorem l18_sylow_cosets (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) :
     have h2 : t * (lam * e * lam⁻¹) * t⁻¹ ∈ ctxCY t tau x₁ x₂ rho :=
       (l18_C_normalized hc.toCtx13 (lam * e * lam⁻¹) h1).1
     have hinv : (t * lam)⁻¹ = t * lam := by
-      rw [mul_inv_rev, l18_inv_t hc.toCtx13, l18_inv_lam hc.toCtx13, ← hcomm]
+      rw [mul_inv_rev, l17_inv_t hc.toCtx13, l17_inv_lam hc.toCtx13, ← hcomm]
     have hkey : (t * lam)⁻¹ * (e * (t * lam)) = t * (lam * e * lam⁻¹) * t⁻¹ := by
-      rw [hinv, l18_inv_t hc.toCtx13, l18_inv_lam hc.toCtx13]
+      rw [hinv, l17_inv_t hc.toCtx13, l17_inv_lam hc.toCtx13]
       nth_rewrite 2 [hcomm]
       group
     rw [hkey]

@@ -10,6 +10,9 @@ public import CFSG.GH74.GLS.SP.GenOrder
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.NormalComplement
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -20,11 +23,8 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] (D : RootData G)
 
-private lemma card_closure_t_u : Nat.card (closure {D.t, D.u} : Subgroup G) = 4 :=
+public lemma card_closure_t_u : Nat.card (closure {D.t, D.u} : Subgroup G) = 4 :=
   card_closure_pair D.orderOf_t D.orderOf_u D.t_commute_u D.u_ne_t
-
-private lemma t_ne_one : D.t ≠ 1 :=
-  (orderOf_eq_prime_iff.mp D.orderOf_t).2
 
 private lemma u_ne_one : D.u ≠ 1 :=
   (orderOf_eq_prime_iff.mp D.orderOf_u).2
@@ -52,20 +52,6 @@ private lemma isKleinFour_closure_t_u [Finite G] :
     · rw [← D.orderOf_t, pow_orderOf_eq_one]
     · rw [← D.orderOf_u, pow_orderOf_eq_one]
 
-private lemma closure_t_u_le_centralizer :
-    closure {D.t, D.u} ≤ centralizer (D.D1 : Set G) := by
-  have ht : D.t ∈ centralizer (D.D1 : Set G) := by
-    rw [D.D1_eq_range, Subgroup.mem_centralizer_iff]
-    rintro _ ⟨a, rfl⟩
-    exact (D.d_commute_t (thetaM a.toAdd)).eq
-  have hu : D.u ∈ centralizer (D.D1 : Set G) := by
-    rw [D.D1_eq_range, Subgroup.mem_centralizer_iff]
-    rintro _ ⟨a, rfl⟩
-    exact (D.d_commute_u (thetaM a.toAdd)).eq
-  refine (closure_le _).mpr ?_
-  rintro g (rfl | rfl)
-  exacts [ht, hu]
-
 private lemma D1_le_centralizer_u : D.D1 ≤ centralizer {D.u} := by
   rw [D.D1_eq_range]
   rintro _ ⟨a, rfl⟩
@@ -87,7 +73,7 @@ private lemma closure_t_u_le_centralizer_sup :
       centralizer ((D.D1 ⊔ closure {D.t, D.u} : Subgroup G) : Set G) := by
   rw [CFSG.GroupTheory.centralizer_sup_eq_inf_centralizer]
   have := isMulCommutative_closure_t_u D
-  exact le_inf (closure_t_u_le_centralizer D) (Subgroup.le_centralizer (H := closure {D.t, D.u}))
+  exact le_inf (closure_t_u_le_centralizer_D1 D) (Subgroup.le_centralizer (H := closure {D.t, D.u}))
 
 private lemma conj_u_of_mem_normalizer_closure_t_u {g : G}
     (hg : g ∈ normalizer (closure {D.t, D.u} : Set G)) : g * D.u * g⁻¹ = D.u := by
@@ -123,8 +109,8 @@ private lemma card_sup_D1_closure_t_u [Finite G] :
     Nat.card (D.D1 ⊔ closure {D.t, D.u} : Subgroup G) = 20 := by
   obtain ⟨-, -, -, -, -, -, -, hD1F, -, -, -, -⟩ := D.diagonal_unipotent_local_data
   have hA : (closure {D.t, D.u} : Subgroup G) ≤ normalizer (D.D1 : Set G) :=
-    (closure_t_u_le_centralizer D).trans (Subgroup.centralizer_le_normalizer _)
-  rw [CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot hA hD1F, D.card_D1, card_closure_t_u D]
+    (closure_t_u_le_centralizer_D1 D).trans (Subgroup.centralizer_le_normalizer _)
+  rw [inv_card_sup hA hD1F, D.card_D1, card_closure_t_u D]
 
 private lemma normalizer_closure_t_u_inf_le [Finite G] :
     normalizer (closure {D.t, D.u} : Set G) ⊓ centralizer (D.D1 : Set G) ≤
@@ -148,7 +134,7 @@ private lemma le_of_inf_normalizer_le {P H : Subgroup G} [Finite G]
     rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
     exact fun htop => hle htop
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥P)
-  obtain ⟨x, hxN, hxH⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (H.subgroupOf P) hHlt)
+  obtain ⟨x, hxN, hxH⟩ := _root_.exists_mem_notMem_of_lt (hnc (H.subgroupOf P) hHlt)
   rw [← Subgroup.subgroupOf_normalizer_eq hHP] at hxN
   exact hxH (Subgroup.mem_subgroupOf.mpr
     (h (Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mp hxN, x.2⟩)))
@@ -198,7 +184,7 @@ private lemma sylow_closure_t_u [Finite G] :
         CFSG.centerIn (G := ↥(centralizer (D.D1 : Set G)))
           (normalizer (S : Subgroup ↥(centralizer (D.D1 : Set G)))) := by
   classical
-  have hFC : closure {D.t, D.u} ≤ centralizer (D.D1 : Set G) := closure_t_u_le_centralizer D
+  have hFC : closure {D.t, D.u} ≤ centralizer (D.D1 : Set G) := closure_t_u_le_centralizer_D1 D
   have hF2' : IsPGroup 2 ((closure {D.t, D.u}).subgroupOf (centralizer (D.D1 : Set G))) := by
     have h := (IsPGroup.of_card (p := 2) (n := 2)
       (by rw [card_closure_t_u D]; norm_num)).comap_of_injective
@@ -238,15 +224,6 @@ private lemma sylow_closure_t_u [Finite G] :
   refine Subtype.ext ?_
   simpa using (Subgroup.mem_centralizer_iff.mp (closure_t_u_le_centralizer_sup D hxF) _ hyA)
 
-private lemma card_R [Finite G] : Nat.card D.R = 25 := by
-  obtain ⟨-, -, -, -, hRcard, -, -, -, -, -, -, -⟩ := D.diagonal_unipotent_local_data
-  exact hRcard
-
-private lemma D1_le_R : D.D1 ≤ D.R := by
-  rw [D.D1_eq_range]
-  rintro _ ⟨a, rfl⟩
-  exact mul_mem (mem_sup_left ⟨a, rfl⟩) (mem_sup_right ⟨a, rfl⟩)
-
 private lemma isMulCommutative_R : IsMulCommutative D.R := by
   have h1 : IsMulCommutative D.P1 := Subgroup.range_isMulCommutative D.q1
   have h2 : IsMulCommutative D.P2 := Subgroup.range_isMulCommutative D.q2
@@ -282,9 +259,9 @@ private lemma closure_t_u_le_normalizer_R [Finite G] :
   have hle : D.R ⊔ D.H ⊔ zpowers D.u ≤ normalizer (D.R : Set G) := hNR ▸ inf_le_left
   refine (closure_le _).mpr ?_
   rintro g (rfl | rfl)
-  · refine hle (mem_sup_left (mem_sup_right ?_))
+  · refine hle (Subgroup.mem_sup_left (Subgroup.mem_sup_right ?_))
     exact zpowers_le.mpr (subset_closure (by simp)) D.t_mem_zpowers_h1
-  · exact hle (mem_sup_right (mem_zpowers D.u))
+  · exact hle (Subgroup.mem_sup_right (mem_zpowers D.u))
 
 private lemma card_sup_R_closure_t_u [Finite G] :
     Nat.card (D.R ⊔ closure {D.t, D.u} : Subgroup G) = 100 := by
@@ -293,7 +270,7 @@ private lemma card_sup_R_closure_t_u [Finite G] :
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
     rw [hRcard, card_closure_t_u D]
     norm_num
-  rw [CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot (closure_t_u_le_normalizer_R D) hinf,
+  rw [inv_card_sup (closure_t_u_le_normalizer_R D) hinf,
     hRcard, card_closure_t_u D]
 
 private lemma card_map_R [Finite G] :
@@ -403,7 +380,7 @@ private lemma card_quot_pPrimeCore [Finite G] :
   have hmapcard : Nat.card ↥((S : Subgroup ↥(centralizer (D.D1 : Set G))).map
       (centralizer (D.D1 : Set G)).subtype) = 4 := by
     rw [hS, Subgroup.subgroupOf_map_subtype,
-      inf_eq_left.mpr (closure_t_u_le_centralizer D), card_closure_t_u D]
+      inf_eq_left.mpr (closure_t_u_le_centralizer_D1 D), card_closure_t_u D]
   have hcardS : Nat.card ↥S = 4 := by
     have h1 := Subgroup.card_map_of_injective (centralizer (D.D1 : Set G)).subtype_injective
       (K := (S : Subgroup ↥(centralizer (D.D1 : Set G))))
@@ -431,7 +408,7 @@ private lemma pPrimeCore_le_Q [Finite G] :
     (CFSG.pPrimeCore 2 ↥(centralizer (D.D1 : Set G))).map
         (centralizer (D.D1 : Set G)).subtype ≤ D.Q :=
   Subgroup.map_mono (f := (centralizer (D.D1 : Set G)).subtype)
-    (CFSG.ABGLocalTools.le_oddCore_of_normal CFSG.pPrimeCore_normal
+    (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal CFSG.pPrimeCore_normal
       (Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card))
 
 private lemma mem_pPrimeCore_of_odd_order [Finite G]
@@ -452,34 +429,24 @@ private lemma mem_pPrimeCore_of_odd_order [Finite G]
     Odd.of_dvd_nat hy (orderOf_map_dvd _ y)
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2dvd)
 
-private lemma odd_orderOf_of_card_odd {H : Subgroup G} (h : Odd (Nat.card H)) {x : G}
-    (hx : x ∈ H) : Odd (orderOf x) :=
-  Odd.of_dvd_nat h (Subgroup.orderOf_dvd_natCard H hx)
-
 private lemma mem_Q_of_odd_order [Finite G] {x : G}
     (hx : x ∈ centralizer (D.D1 : Set G)) (hxodd : Odd (orderOf x)) : x ∈ D.Q := by
   refine pPrimeCore_le_Q D (Subgroup.mem_map.mpr
     ⟨⟨x, hx⟩, mem_pPrimeCore_of_odd_order D ?_, rfl⟩)
   simpa using hxodd
 
-private lemma R_le_Q [Finite G] : D.R ≤ D.Q := fun x hx =>
+public lemma R_le_Q [Finite G] : D.R ≤ D.Q := fun x hx =>
   mem_Q_of_odd_order D (R_le_centralizer D hx)
-    (odd_orderOf_of_card_odd (by rw [card_R D]; norm_num) hx)
+    (odd_orderOf_of_odd_card (by rw [card_R D]; norm_num) hx)
 
 private lemma D1_le_Q [Finite G] : D.D1 ≤ D.Q := fun x hx =>
   mem_Q_of_odd_order D (R_le_centralizer D (D1_le_R D hx))
-    (odd_orderOf_of_card_odd (by rw [card_R D]; norm_num) (D1_le_R D hx))
+    (odd_orderOf_of_odd_card (by rw [card_R D]; norm_num) (D1_le_R D hx))
 
-private lemma map_R_le_Q [Finite G] :
+public lemma map_R_le_Q [Finite G] :
     D.R.map (MulAut.conj D.y⁻¹).toMonoidHom ≤ D.Q := fun x hx =>
   mem_Q_of_odd_order D (map_conj_le_centralizer D D.outer.y_mem_normalizer hx)
-    (odd_orderOf_of_card_odd (by rw [card_map_R D]; norm_num) hx)
-
-private lemma odd_dvd_of_dvd_four_mul {n m : ℕ} (hn : Odd n) (h : n ∣ 4 * m) : n ∣ m := by
-  have hcop : Nat.Coprime n 4 := by
-    have h2 : Nat.Coprime n 2 := (Nat.coprime_two_left.mpr hn).symm
-    simpa using h2.pow_right 2
-  exact hcop.dvd_mul_left.mp h
+    (odd_orderOf_of_odd_card (by rw [card_map_R D]; norm_num) hx)
 
 private lemma card_inf_centralizer_t [Finite G] :
     Nat.card ↥(D.Q ⊓ centralizer {D.t}) = 25 := by
@@ -493,7 +460,7 @@ private lemma card_inf_centralizer_t [Finite G] :
   have hodd : Odd (Nat.card ↥(D.Q ⊓ centralizer {D.t})) :=
     Odd.of_dvd_nat D.odd_card_Q (Subgroup.card_dvd_of_le inf_le_left)
   have hdvd25 : Nat.card ↥(D.Q ⊓ centralizer {D.t}) ∣ 25 :=
-    odd_dvd_of_dvd_four_mul hodd (by simpa using hdvd)
+    dvd_of_odd_of_dvd_four_mul hodd (by simpa using hdvd)
   have hle25 : Nat.card ↥(D.Q ⊓ centralizer {D.t}) ≤ 25 :=
     Nat.le_of_dvd (by norm_num) hdvd25
   have hge : 25 ≤ Nat.card ↥(D.Q ⊓ centralizer {D.t}) := by
@@ -514,7 +481,7 @@ private lemma card_inf_centralizer_u [Finite G] :
   have hodd : Odd (Nat.card ↥(D.Q ⊓ centralizer {D.u})) :=
     Odd.of_dvd_nat D.odd_card_Q (Subgroup.card_dvd_of_le inf_le_left)
   have hdvd5 : Nat.card ↥(D.Q ⊓ centralizer {D.u}) ∣ 5 :=
-    odd_dvd_of_dvd_four_mul hodd (by simpa using hdvd)
+    dvd_of_odd_of_dvd_four_mul hodd (by simpa using hdvd)
   have hle5 : Nat.card ↥(D.Q ⊓ centralizer {D.u}) ≤ 5 :=
     Nat.le_of_dvd (by norm_num) hdvd5
   have hge : 5 ≤ Nat.card ↥(D.Q ⊓ centralizer {D.u}) := by
@@ -536,7 +503,7 @@ private lemma card_inf_centralizer_tu [Finite G] :
   have hodd : Odd (Nat.card ↥(D.Q ⊓ centralizer {D.t * D.u})) :=
     Odd.of_dvd_nat D.odd_card_Q (Subgroup.card_dvd_of_le inf_le_left)
   have hdvd25 : Nat.card ↥(D.Q ⊓ centralizer {D.t * D.u}) ∣ 25 :=
-    odd_dvd_of_dvd_four_mul hodd (by simpa using hdvd)
+    dvd_of_odd_of_dvd_four_mul hodd (by simpa using hdvd)
   have hle25 : Nat.card ↥(D.Q ⊓ centralizer {D.t * D.u}) ≤ 25 :=
     Nat.le_of_dvd (by norm_num) hdvd25
   have hge : 25 ≤ Nat.card ↥(D.Q ⊓ centralizer {D.t * D.u}) := by
@@ -573,7 +540,7 @@ private lemma inf_centralizer_closure_t_u [Finite G] :
     exact Subgroup.mem_inf.mpr ⟨D1_le_Q D hx,
       Subgroup.mem_inf.mpr ⟨R_le_centralizer_t D (D1_le_R D hx), D1_le_centralizer_u D hx⟩⟩
 
-private lemma closure_t_u_le_normalizer_Q :
+public lemma closure_t_u_le_normalizer_Q :
     closure {D.t, D.u} ≤ normalizer (D.Q : Set G) := by
   have hsub : D.Q.subgroupOf (centralizer (D.D1 : Set G)) =
       CFSG.oddCore ↥(centralizer (D.D1 : Set G)) := by
@@ -583,10 +550,10 @@ private lemma closure_t_u_le_normalizer_Q :
   have hnormal : (D.Q.subgroupOf (centralizer (D.D1 : Set G))).Normal := by
     rw [hsub]
     exact CFSG.oddCore_normal _
-  exact (closure_t_u_le_centralizer D).trans
+  exact (closure_t_u_le_centralizer_D1 D).trans
     ((Subgroup.normal_subgroupOf_iff_le_normalizer D.Q_le_centralizer).mp hnormal)
 
-private lemma card_Q [Finite G] : Nat.card D.Q = 125 := by
+public lemma card_Q [Finite G] : Nat.card D.Q = 125 := by
   have : IsKleinFour ↥(closure {D.t, D.u}) := isKleinFour_closure_t_u D
   have hBW := CFSG.ABGLocalTools.card_mul_card_centralizer_four_sq
     (T := closure {D.t, D.u}) (K := D.Q) D.odd_card_Q (closure_t_u_le_normalizer_Q D)
@@ -613,12 +580,12 @@ private lemma relIndex_Q [Finite G] : D.Q.relIndex (centralizer (D.D1 : Set G)) 
     norm_num
   have hge : 4 ≤ D.Q.relIndex (centralizer (D.D1 : Set G)) := by
     have hcard : Nat.card (D.Q ⊔ closure {D.t, D.u} : Subgroup G) = Nat.card D.Q * 4 := by
-      rw [CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot (closure_t_u_le_normalizer_Q D) hQ_inf_F,
+      rw [inv_card_sup (closure_t_u_le_normalizer_Q D) hQ_inf_F,
         card_closure_t_u D]
     have hle : Nat.card D.Q * 4 ≤ Nat.card (centralizer (D.D1 : Set G)) := by
       rw [← hcard]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le
-        (sup_le D.Q_le_centralizer (closure_t_u_le_centralizer D)))
+        (sup_le D.Q_le_centralizer (closure_t_u_le_centralizer_D1 D)))
     have h1 : D.Q.relIndex (centralizer (D.D1 : Set G)) * Nat.card D.Q =
         Nat.card (centralizer (D.D1 : Set G)) := by
       have h := Subgroup.relIndex_mul_card D.Q (centralizer (D.D1 : Set G))
@@ -691,7 +658,7 @@ private lemma normalizer_D1_le_normalizer_Q [Finite G] :
         _ = (h * y * h⁻¹) * d := by group
     refine mem_Q_of_odd_order D hmem ?_
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq (MulAut.conj h) y]
-    exact odd_orderOf_of_card_odd (by rw [card_Q D]; norm_num) hy
+    exact odd_orderOf_of_odd_card (by rw [card_Q D]; norm_num) hy
   refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨key g hg x, ?_⟩
   intro hx
   have h1 := key g⁻¹ hginv (g * x * g⁻¹) hx
@@ -706,5 +673,41 @@ theorem odd_complement_of_diagonal_centralizer [Finite G] :
     normalizer (D.D1 : Set G) ≤ normalizer (D.Q : Set G) := by
   exact ⟨card_Q D, relIndex_Q D, Q_eq_mul D, Q_inf_centralizer_t D, Q_inf_centralizer_u D,
     Q_inf_centralizer_tu D, normalizer_D1_le_normalizer_Q D⟩
+
+end CFSG.OddTranspositions.PartThree.Wong.RootData
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.Wong.RootData
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] (D : RootData G)
+
+public theorem P3_le_Q [Finite G] : D.P3 ≤ D.Q := by
+  have hset := (D.odd_complement_of_diagonal_centralizer (G := G)).2.2.1
+  rw [D.P3_eq_map_D2]
+  intro x hx
+  obtain ⟨d, hd, rfl⟩ := hx
+  have hdR : d ∈ D.R := by
+    obtain ⟨a, rfl⟩ := hd
+    exact Subgroup.mul_mem_sup (D.q1.mem_range.mpr ⟨a, rfl⟩)
+      (D.q2.mem_range.mpr ⟨a⁻¹, rfl⟩)
+  rw [← SetLike.mem_coe, hset]
+  exact Set.mem_mul.mpr ⟨(MulAut.conj D.y⁻¹).toMonoidHom d, ⟨d, hdR, rfl⟩,
+    1, one_mem _, mul_one _⟩
+
+end CFSG.OddTranspositions.PartThree.Wong.RootData
+
+namespace CFSG.OddTranspositions.PartThree.Wong.RootData
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] (D : RootData G)
+
+public theorem P1_le_Q [Finite G] : D.P1 ≤ D.Q := by
+  have hset := (D.odd_complement_of_diagonal_centralizer (G := G)).2.2.1
+  intro x hx
+  rw [← SetLike.mem_coe, hset]
+  exact Set.mem_mul.mpr ⟨1, one_mem _,
+    x, (le_sup_left : D.P1 ≤ D.R) hx, one_mul x⟩
 
 end CFSG.OddTranspositions.PartThree.Wong.RootData

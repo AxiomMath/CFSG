@@ -105,8 +105,8 @@ theorem action_core {H S U L : Subgroup G} (hSC : StrongClosureComponent H S U L
   have hLN : L ≤ N := le_inf hSC.le_H Subgroup.le_normalizer
   have hUN : U ≤ N := le_inf (hSC.le_S.trans hSC.sylow.1) hSC.normalizes
   have hU2 : IsPGroup 2 U := fun x => ⟨1, Subtype.ext (by simpa using hSC.elem.2 x x.2)⟩
-  obtain ⟨R, hR, hUR⟩ := EscapingLocal.exists_isSylowTwoOf_ge hUN hU2
-  obtain ⟨S₁, hS₁, hRS₁⟩ := EscapingLocal.exists_isSylowTwoOf_ge (hR.1.trans hNH) hR.2.1
+  obtain ⟨R, hR, hUR⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge hUN hU2
+  obtain ⟨S₁, hS₁, hRS₁⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (hR.1.trans hNH) hR.2.1
   have hcl₁ := stronglyClosed_of_le_pGroup hSC.sylow hS₁.1 hS₁.2.1 (hUR.trans hRS₁) hSC.closed
   have hclR : ∀ a ∈ U, ∀ g ∈ N, g⁻¹ * a * g ∈ R → g⁻¹ * a * g ∈ U := fun a ha g hg hgR =>
     hcl₁ a ha g (hNH hg) (hRS₁ hgR)
@@ -171,7 +171,7 @@ theorem action_core {H S U L : Subgroup G} (hSC : StrongClosureComponent H S U L
       rw [h]
       exact Rbar.not_dvd_index⟩
   have hUbarE : IsElemAbelian 2 Ubar :=
-    isElemAbelian_map (isElemAbelian_subgroupOf hSC.elem) π
+    isElemAbelian_map (Quasithin.F112RR.isElemAbelian_subgroupOf hSC.elem) π
   have hclbar' : ∀ a ∈ Ubar, ∀ g : N ⧸ C, g⁻¹ * a * g ∈ (Rbar : Subgroup (N ⧸ C)) →
       g⁻¹ * a * g ∈ Ubar := fun a ha g hg => hclbar a ha g hg
   let e₀ : L ⧸ Subgroup.center L ≃* Lbar :=

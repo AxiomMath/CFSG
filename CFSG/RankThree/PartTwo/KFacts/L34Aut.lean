@@ -13,6 +13,9 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -76,7 +79,7 @@ section Diagonal
 variable {u : kˣ}
 
 theorem val_inv_eq (hk : Nat.card k = 4) : ((u⁻¹ : kˣ) : k) = u * u := by
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have h : u * (u * u) = 1 := by rw [← pow_three]; exact h3
   rw [inv_eq_of_mul_eq_one_right h, Units.val_mul]
 
@@ -202,7 +205,7 @@ theorem fieldAut_bP : fieldAut 3 k σ bP = bP := by
 
 theorem hSL_commutator (hk : Nat.card k = 4) :
     hSL u * rSL * (hSL u)⁻¹ * rSL⁻¹ = (zSL u)⁻¹ := by
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have hrot : dHom (rot (u, 1)) = zSL u * hSL u := by
     rw [zSL, hSL, ← map_mul]
     congr 1
@@ -263,7 +266,7 @@ theorem not_forall_conjAut_mul_fieldAut (hk : Nat.card k = 4) (hσ : ∀ a, σ a
     (g : Matrix (Fin 3) (Fin 3) k)) h1) 0) 0
   simp only [coe_dHom, Matrix.SpecialLinearGroup.coe_one] at h2
   simp at h2
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   apply hu
   have h4 : u * u = 1 := Units.ext (by simpa using h2)
   calc u = u ^ 3 * (u * u)⁻¹ := by group
@@ -313,8 +316,8 @@ theorem forall_fixes_eZero_iff (hk : Nat.card k = 4) (hσ : ∀ a, σ a = a ^ 2)
     have hAβ : ∀ x ∈ eZero k,
         (LinearThreeFourOuter.nf σ A a b * (betaAut σ)⁻¹) x = x := fun x hx => by
       rw [MulAut.mul_apply, hβinv x hx, h x hx]
-    rcases LinearThreeFourOuter.zmod_two_cases a with rfl | rfl <;>
-      rcases LinearThreeFourOuter.zmod_two_cases b with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl <;>
+      rcases zmod2_cases b with rfl | rfl
     · rw [LinearThreeFourOuter.nf_zero_zero] at h ⊢
       obtain ⟨e, he, hAe⟩ := exists_conjAut_eq_conj hk h
       exact ⟨e, he, Or.inl hAe⟩
@@ -373,7 +376,7 @@ theorem eq_one_or_eq_betaAut (hk : Nat.card k = 4) (hσ : ∀ a, σ a = a ^ 2)
       have hsq : (MulAut.conj e * betaAut σ) * (MulAut.conj e * betaAut σ) =
           MulAut.conj (e * e) := by
         have hb : betaAut σ * MulAut.conj e * (betaAut σ)⁻¹ = MulAut.conj e := by
-          rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, betaAut_fixed hk hσ he]
+          rw [Fischer.mul_conj_mul_inv, betaAut_fixed hk hσ he]
         calc (MulAut.conj e * betaAut σ) * (MulAut.conj e * betaAut σ) =
               MulAut.conj e * (betaAut σ * MulAut.conj e * (betaAut σ)⁻¹) *
                 (betaAut σ * betaAut σ) := by group
@@ -451,7 +454,7 @@ theorem forall_apply_eq_of_invariant (hk : Nat.card k = 4) (hE : Nat.card E = 9)
   have hw : MulAut.conj e * x * (MulAut.conj e)⁻¹ * x⁻¹ ∈ X :=
     mul_mem ((Subgroup.mem_normalizer_iff.mp (hEX e he) x).mp hx) (inv_mem hx)
   have hw' : MulAut.conj e * x * (MulAut.conj e)⁻¹ * x⁻¹ = MulAut.conj (e * x e⁻¹) := by
-    rw [map_mul, ← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, map_inv]
+    rw [map_mul, ← Fischer.mul_conj_mul_inv, map_inv]
     group
   rw [hw'] at hw
   have hmem : e * x e⁻¹ ∈ X.comap (MulAut.conj : projectiveSL 3 k →* MulAut (projectiveSL 3 k)) :=
@@ -540,7 +543,7 @@ theorem pRank_three_mulAut (hk : Nat.card k = 4) :
   obtain ⟨u, hu⟩ := exists_units_ne_one hk
   set x := conjAut 3 k (diagGL u)
   set y := (MulAut.conj (bP : projectiveSL 3 k) : MulAut (projectiveSL 3 k))
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have hx3 : x ^ 3 = 1 := by
     rw [← map_pow, pow_three, LinearThreeFourOuter.diagGL_mul, LinearThreeFourOuter.diagGL_mul,
       ← pow_three, h3, LinearThreeFourOuter.diagGL_one, map_one]
@@ -549,7 +552,7 @@ theorem pRank_three_mulAut (hk : Nat.card k = 4) :
   have hab : aP u * bP = bP * aP u := commute_of_mem_eZero hk aP_mem_eZero bP_mem_eZero
   have hxa : x (aP u)⁻¹ = (aP u)⁻¹ := by rw [map_inv, conjAut_diagGL_aP]
   have hz : ⁅x, y⁆ = MulAut.conj (aP u)⁻¹ := by
-    rw [commutatorElement_def, CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv,
+    rw [commutatorElement_def, Fischer.mul_conj_mul_inv,
       conjAut_diagGL_bP hk hu, ← map_inv, ← map_mul]
     congr 1
     calc bP * (aP u)⁻¹ * bP⁻¹ = bP * ((aP u)⁻¹ * bP⁻¹) := by group
@@ -560,7 +563,7 @@ theorem pRank_three_mulAut (hk : Nat.card k = 4) :
   have hzx : Commute ⁅x, y⁆ x := by
     rw [hz]
     show MulAut.conj (aP u)⁻¹ * x = x * MulAut.conj (aP u)⁻¹
-    have := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv x (aP u)⁻¹
+    have := Fischer.mul_conj_mul_inv x (aP u)⁻¹
     rw [hxa] at this
     calc MulAut.conj (aP u)⁻¹ * x = x * MulAut.conj (aP u)⁻¹ * x⁻¹ * x := by rw [this]
       _ = x * MulAut.conj (aP u)⁻¹ := by group
@@ -602,14 +605,14 @@ theorem involution_cases (hk : Nat.card k = 4) (hσ : ∀ a, σ a = a ^ 2)
   have hk' : Nat.card k = 2 ^ 2 := by rw [hk]; norm_num
   obtain ⟨⟨A, a, b⟩, rfl⟩ := LinearThreeFourOuter.exists_nf hσ hk α
   have hα2 : LinearThreeFourOuter.nf σ A a b ^ 2 = 1 := by rw [sq]; exact hα
-  rcases LinearThreeFourOuter.zmod_two_cases a with rfl | rfl <;>
-    rcases LinearThreeFourOuter.zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;>
+    rcases zmod2_cases b with rfl | rfl
   · left
     rw [LinearThreeFourOuter.nf_zero_zero] at hα ⊢
     rw [← map_mul, ← LinearThreeFourOuter.nf_zero_zero σ] at hα
     obtain ⟨hdet, -, -⟩ := LinearThreeFourOuter.nf_eq_one hσ hk hα
     rw [map_mul] at hdet
-    have h3 := LinearThreeFourOuter.units_pow_three hk (Matrix.GeneralLinearGroup.det A)
+    have h3 := units_pow_three_of_card_four hk (Matrix.GeneralLinearGroup.det A)
     rw [LinearThreeFourOuter.conjAut_mem_range_conj_iff hk]
     calc Matrix.GeneralLinearGroup.det A =
           Matrix.GeneralLinearGroup.det A ^ 3 *
@@ -641,3 +644,20 @@ end Involutions
 
 
 end CFSG.RankThree.PartTwo.KFacts.L34
+
+end
+
+namespace CFSG.AGLEmbeddingD2.L34BetaHPara
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.RankThree.PartTwo.KFacts
+open Matrix
+variable {k : Type} [Field k] [CharP k 2]
+
+omit [CharP k 2] in
+public theorem betaAut_proj {σ : k ≃+* k} (g : SpecialLinearGroup (Fin 3) k) :
+    L34.betaAut σ (proj 3 k g) =
+      proj 3 k (SpecialLinearGroup.map σ.toRingHom (g⁻¹).transpose) := by
+  rw [L34.betaAut, MulAut.mul_apply, dualAut_proj, fieldAut_proj]
+
+end CFSG.AGLEmbeddingD2.L34BetaHPara

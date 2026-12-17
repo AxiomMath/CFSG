@@ -2,7 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
 public import CFSG.Sporadic.NativeFinite
-public import CFSG.Sporadic.B
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -21,9 +21,9 @@ theorem oPrimeCoreTrivialAt_carrier_of_sporadicOPrimeHolds {name : TauCeti.Spora
 
 theorem sporadicOPrimeHolds_B_iff
     (p : ℕ) : SporadicOPrimeHolds .B p ↔ OPrimeCoreTrivialAt p NativeSporadic.B := by
-  have : IsSimpleGroup (NativeSporadic.Carrier .B) := CFSG.Sporadic.B.fam_b_simplicity
+  have : IsSimpleGroup (NativeSporadic.Carrier .B) := CFSG.Monster.B.isSimpleGroup_B
   have : Finite (NativeSporadic.Carrier .B) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .B (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .B (by decide)
   exact ⟨oPrimeCoreTrivialAt_carrier_of_sporadicOPrimeHolds,
     sporadicOPrimeHolds_of_carrier (name := .B)⟩
 

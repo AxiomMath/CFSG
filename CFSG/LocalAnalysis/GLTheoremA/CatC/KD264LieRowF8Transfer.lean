@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,7 +58,7 @@ theorem kd264F8_natCard_sup [Finite S] {A : Subgroup (MulAut S)} (hA : IsElemAbe
     rw [Nat.card_zpowers, kd264F8_orderOf hA hb hb1]
   have hNc : Nat.card ↥(Subgroup.zpowers c) = 3 := by
     rw [Nat.card_zpowers, kd264F8_orderOf hA hc hc1]
-  have hcard := card_sup_mul_card_inf_of_le_normalizer (kd264F8_zpowers_le_normalizer hcomm)
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (kd264F8_zpowers_le_normalizer hcomm)
   have hinf : Subgroup.zpowers b ⊓ Subgroup.zpowers c = ⊥ := by
     by_contra hne
     have hdvd : Nat.card ↥(Subgroup.zpowers b ⊓ Subgroup.zpowers c) ∣ 3 := by

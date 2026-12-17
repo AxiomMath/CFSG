@@ -11,26 +11,6 @@ namespace CFSG.RankThree.SubgroupLists
 open Matrix
 open scoped MatrixGroups
 
-theorem card_sl2_field {F : Type*} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card F with hq
-  have hq1 : 1 ≤ q := Nat.card_pos
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [h1, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring,
-    Nat.mul_div_cancel _ (by
-      rcases Nat.lt_or_ge q 2 with h | h
-      · have : 2 ≤ q := by
-          have := Fintype.one_lt_card (α := F)
-          rw [← Nat.card_eq_fintype_card] at this
-          omega
-        omega
-      · omega)]
-
 theorem exists_sl2_copy_of_perfect {K : Type*} [Field K] {X : Type*} [Group X]
     [Group.IsPerfect X] (ρ : X →* GL (Fin 2) K) (hρ : Function.Injective ρ) :
     ∃ P : Subgroup SL(2, K), Nonempty (X ≃* P) := by
@@ -141,7 +121,7 @@ theorem card_perfect_of_le_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   · obtain ⟨e5⟩ := h5
     have h120 : Nat.card P = 120 := by
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-      rw [Nat.card_congr e5.toEquiv, card_sl2_field (F := ZMod 5), Nat.card_zmod]
+      rw [Nat.card_congr e5.toEquiv, BenderSuzuki.External.huppert614_card_specialLinearGroup (K := ZMod 5), Nat.card_zmod]
       norm_num
     rw [hcardDP, h120] at hcardL
     rcases (Nat.dvd_prime Nat.prime_three).mp hkerZ with h | h
@@ -152,7 +132,7 @@ theorem card_perfect_of_le_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     have hGF : Nat.card (GaloisField p 1) = p := by
       rw [GaloisField.card p 1 one_ne_zero, pow_one]
     have hcardP : Nat.card P = p * (p ^ 2 - 1) := by
-      rw [Nat.card_congr em.toEquiv, card_sl2_field, hGF]
+      rw [Nat.card_congr em.toEquiv, BenderSuzuki.External.huppert614_card_specialLinearGroup, hGF]
     have hkc : k.ker ≤ Subgroup.center D := by
       intro d hd
       rw [Subgroup.mem_center_iff]

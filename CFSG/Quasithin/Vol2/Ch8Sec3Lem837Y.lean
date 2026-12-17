@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem838T
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8310D
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -13,27 +15,6 @@ open scoped IsMulCommutative commutatorElement Pointwise
 namespace Ch837
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem not_three_dvd_card_of_isSz {X : Type} [Group X] {f : ℕ}
-    (h : IsSz f X) : ¬ 3 ∣ Nat.card X := by
-  obtain ⟨-, a, -, K, _, _, hf, hK, ⟨e⟩⟩ := h
-  rw [hf] at hK
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
-  have h2 : (2 ^ (2 * a + 1)) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at h2 ⊢
-  intro h3
-  have hq1 : 1 ≤ q := by omega
-  have h1 : (((q ^ 2 * (q - 1) * (q ^ 2 + 1) : ℕ) : ZMod 3)) = 0 :=
-    (ZMod.natCast_eq_zero_iff _ _).mpr h3
-  have h2' : (q : ZMod 3) = 2 := by
-    rw [← ZMod.natCast_mod, h2]
-    rfl
-  push_cast [Nat.cast_sub hq1] at h1
-  rw [h2'] at h1
-  exact absurd h1 (by decide)
 
 theorem le_sup_inf_normalizer_of_isSylowTwoOf {Y N S : Subgroup G} (hNY : N ≤ Y)
     (hYN : Y ≤ Subgroup.normalizer (N : Set G)) (hS : IsSylowTwoOf S N) :
@@ -80,20 +61,6 @@ theorem le_sup_inf_normalizer_of_isSylowTwoOf {Y N S : Subgroup G} (hNY : N ≤ 
   rw [this]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hhN) (Subgroup.mem_sup_right ⟨hmY, hm⟩)
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {X E : Subgroup G} (hEX : E ≤ X)
-    (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.subgroupOf X) ∧ Nat.card (E.subgroupOf X) = Nat.card E := by
-  refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX).toEquiv⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    have := congrArg Subtype.val (hE.1.is_comm.comm ⟨_, Subgroup.mem_subgroupOf.mp a.2⟩
-      ⟨_, Subgroup.mem_subgroupOf.mp b.2⟩)
-    exact this
-  · apply Subtype.ext
-    exact hE.2 _ (Subgroup.mem_subgroupOf.mp hx)
-
 theorem exists_eq_conjByElt_of_le_conjClosure (hK : LocalSQTK G)
     (h37 : Vol2Native.A37ForSQTKCat) {H T J K' : Subgroup G} (hH : pCoreOf 2 H ≠ ⊥)
     (hTH : T ≤ H) (hJc : J ∈ cComp H) (hK'c : K' ∈ cComp H) (hle : K' ≤ conjClosure J T) :
@@ -106,7 +73,7 @@ theorem exists_eq_conjByElt_of_le_conjClosure (hK : LocalSQTK G)
     (Vol2Native.lemma_1_2_1_two hK h37 hH hK'c (conjSub_mem_cComp_of_mem hJc (hTH ht))
       (hcon t ht)).1.trans inf_le_left
   have hNn : ∀ t ∈ T, conjByElt t J ≤ Subgroup.normalizer (N : Set G) := fun t ht =>
-    (le_normalizer_of_commutator_le ((hc t ht).trans
+    (le_normalizer_of_commutator_le_self ((hc t ht).trans
       (CFSG.LieType.BorelTits.pCoreOf_le 2 K'))).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K')
   let S' : Subgroup G :=
@@ -239,9 +206,9 @@ theorem isSz_of_mem_cComp_ch83Yz
     · right
       have h' : r ∣ 3 ^ 2 := by rw [show (3 : ℕ) ^ 2 = 9 by norm_num]; exact h
       exact (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp (hr.dvd_of_dvd_pow h')
-  have hPel := Ch8310.isElemAbelian_of_isXi hXi hP hPc
+  have hPel := S15223.isElemAbelian_of_isXi_sylow hXi hP hPc
   have hPN₀ : P ≤ N₀ := hP.le.trans hXN₀
-  obtain ⟨hP', hP'card⟩ := isElemAbelian_subgroupOf hPN₀ hPel
+  obtain ⟨hP', hP'card⟩ := zm_isElemAbelian_subgroupOf hPN₀ hPel
   obtain ⟨hEb, hEbcard⟩ := isElemAbelian_map_quotient R hRp (by norm_num : (3 : ℕ) ≠ 2) hP'
   set Eb : Subgroup (↥N₀ ⧸ R) := (P.subgroupOf N₀).map π with hEbdef
   have hEbK : Eb ≤ Kb := Subgroup.map_mono (Subgroup.comap_mono hP.le)
@@ -251,7 +218,7 @@ theorem isSz_of_mem_cComp_ch83Yz
   have hr3N : CFSG.Open.pRank 3 (⊤ : Subgroup ↥N₀) ≤ 2 :=
     (CFSG.SectionRank.isStronglyQuasithin_iff.mp hSQ) 3 Nat.prime_three (by norm_num)
   have hr3 : CFSG.Open.pRank 3 (⊤ : Subgroup (↥N₀ ⧸ R)) ≤ 2 := by
-    rw [CFSG.SectionRank.pRank_quotient_two_group R hRp Nat.prime_three (by norm_num)]
+    rw [Ch4.CentK.pRank_quotient_two_top R hRp Nat.prime_three (by norm_num)]
     exact hr3N
   obtain ⟨-, -, f, hfodd, hf3, hSz⟩ :=
     cComp_simple_suzuki_of_a36 hlist hr3 hJb hA hKbs hKb23 hEbK hEb hEbc
@@ -265,18 +232,11 @@ theorem isSz_of_mem_cComp_ch83Yz
     (CFSG.pCore 2 ↥J).card_eq_card_quotient_mul_card_subgroup
   rw [hcard] at h3
   rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3 with h | h
-  · exact not_three_dvd_card_of_isSz hSzJ h
+  · exact A6.SzCase.not_three_dvd_of_isSz hSzJ h
   · obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (CFSG.pCore_isPGroup (p := 2) (G := ↥J))
     rw [hk] at h
     exact absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
       (Nat.prime_three.dvd_of_dvd_pow h)) (by norm_num)
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_of_le {S P Y : Subgroup G} (hS : IsSylowTwoOf S Y) (hSP : S ≤ P)
-    (hPY : P ≤ Y) : IsSylowTwoOf S P := by
-  refine ⟨hSP, hS.2.1, fun h => hS.2.2 ?_⟩
-  have e := Subgroup.relIndex_mul_relIndex S P Y hSP hPY
-  exact h.trans (Dvd.intro _ e)
 
 theorem le_fsuM_of_mem_cComp_ch83Yz
     (hNoN : E2.E22StatementNoN) (h443 : Stmt4_4_3Orbit') (h37 : Vol2Native.A37ForSQTKCat)
@@ -328,7 +288,7 @@ theorem le_fsuM_of_mem_cComp_ch83Yz
     exact hz1 (Subgroup.zpowers_eq_bot.mp (le_bot_iff.mp hzO))
   have hSQ : IsSQTKIn H₀ :=
     sqtkGroup_of_pCoreOf_ne_bot hyp.fsu.qtke hyp.fsu.simple hyp.fsu.nonabelian hPH₀
-  have hTH₀ : IsSylowTwoOf T H₀ := isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right
+  have hTH₀ : IsSylowTwoOf T H₀ := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right
   have hJH₀ : J ≤ H₀ := (le_conjClosure J T).trans le_sup_left
   have hYzn : ((Yz).subgroupOf (Yz ⊔ T)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
@@ -342,7 +302,7 @@ theorem le_fsuM_of_mem_cComp_ch83Yz
     rw [hSdef, ch83S, hSeq]
     exact inf_le_inf_left T hClYz
   set B₀ := Cl ⊓ Subgroup.normalizer ((T ⊓ Cl : Subgroup G) : Set G) with hB₀def
-  have hST : S ≤ T := pCoreOf_le_of_isSylowIn (isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right)
+  have hST : S ≤ T := pCoreOf_le_of_isSylowIn (isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right)
   have hTN : T ≤ Subgroup.normalizer ((T ⊓ Cl : Subgroup G) : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs, hTCl hs⟩
   have hTB₀ : T ≤ Subgroup.normalizer (B₀ : Set G) := fun s hs =>
@@ -362,7 +322,7 @@ theorem le_fsuM_of_mem_cComp_ch83Yz
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTB₀ hs),
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTS hs)]
   have hS₁ : IsSylowTwoOf S H₁ := by
-    have hT' : IsSylowTwoOf T (H₁ ⊔ T) := isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right
+    have hT' : IsSylowTwoOf T (H₁ ⊔ T) := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right
     have hinf := B6.isSylowTwoOf_inf_normal hT' le_sup_left (sup_le Subgroup.le_normalizer hTH₁)
     have heq : T ⊓ H₁ = S := by
       refine le_antisymm (fun x hx => ?_) (le_inf hST le_sup_right)
@@ -458,7 +418,7 @@ theorem claim837YNonsolv_of_lie
   have hTX := le_normalizer_ch83X (L := L) hTz
   obtain ⟨-, hSYz⟩ := pCoreOf_sup_eq_inf_centralizerSection hyp.fsu.sylow hTz hXGz hTX
   have hYzGz : Yz ≤ Gz := centralizerSection_le_left _ _ _
-  have hST : S ≤ T := pCoreOf_le_of_isSylowIn (isSylowTwoOf_of_le hyp.fsu.sylow le_sup_right)
+  have hST : S ≤ T := pCoreOf_le_of_isSylowIn (isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow le_sup_right)
   have hzS : z ∈ S := zpowers_le_pCoreOf hz2 (Subgroup.mem_sup_right hzT) (sup_le hXGz hTz)
     (Subgroup.mem_zpowers z)
   have hSYz' : S ≤ Yz := hSYz.1
@@ -479,7 +439,7 @@ theorem claim837YNonsolv_of_lie
     Yz.mul_mem (Yz.mul_mem hy (hSYz' hs)) (Yz.inv_mem hy)
   have hYzH' : Yz ≤ Subgroup.normalizer (H' : Set G) := le_normalizer_conjClosure S Yz
   have hSH' : S ≤ H' := le_conjClosure S Yz
-  have hSH'syl : IsSylowTwoOf S H' := isSylowTwoOf_of_le_of_le hSYz hSH' hH'Yz
+  have hSH'syl : IsSylowTwoOf S H' := ya7_isSylowTwoOf_restrict hSYz hSH' hH'Yz
   have hfr := le_sup_inf_normalizer_of_isSylowTwoOf hH'Yz hYzH' hSH'syl
   suffices hH'M : H' ≤ M from fun y hy =>
     (sup_le hH'M (inf_le_right.trans hNS)) (hfr hy)
@@ -507,7 +467,7 @@ theorem claim837YNonsolv_of_lie
   refine iSup₂_le fun P hP => ?_
   obtain ⟨⟨hPH', hSP, hmax⟩, hPN⟩ := hP
   have hPYz : P ≤ Yz := hPH'.trans hH'Yz
-  have hSPsyl : IsSylowTwoOf S P := isSylowTwoOf_of_le_of_le hSYz hSP.le hPYz
+  have hSPsyl : IsSylowTwoOf S P := ya7_isSylowTwoOf_restrict hSYz hSP.le hPYz
   have hPGz : P ≤ Gz := hPYz.trans hYzGz
   have hzOP : Subgroup.zpowers z ≤ pCoreOf 2 P := zpowers_le_pCoreOf hz2 (hSP.le hzS) hPGz
   have hPO : pCoreOf 2 P ≠ ⊥ := fun h => by

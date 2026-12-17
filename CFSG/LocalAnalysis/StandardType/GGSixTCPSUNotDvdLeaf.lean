@@ -80,7 +80,7 @@ theorem false_of_not_dvd_PSU_of_models
     exact h1.trans this
   have hSD : ∀ d ∈ D, ∀ s ∈ psuE ψ B, IsGLLift (PSUj n g) ψ s d → s ∈ S :=
     fun d hd' s hs hsl => (hS s).mpr ⟨hs.1, d, hd', hsl⟩
-  have hperf : ⁅J, J⁆ = J := tcCommutator_self_of_isQuasisimple hJ.2.2
+  have hperf : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJ.2.2
   have hne : J ≠ ⊥ := tcNe_bot_of_isQuasisimple hJ.2.2
   have hxB : x ∈ B := h.d_le h.x_mem
   have hspecx := hH.lam_spec hp hxB

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatTwoLayerC5Basic
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5ExcE6
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5ExcTri
+import CFSG.Shared.LocalAnalysis.ComponentClassification.FiveCatC5ExcBasic
 
 public section
 
@@ -13,25 +14,10 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 namespace Exc2
 
-theorem noLitLayer_of_noLitA5 {G : Type} [Group G] (h : C5Exc.NoLitA5 G) : NoLitLayer G := by
-  rintro L ⟨hL, hA, hz⟩
-  obtain ⟨z, hzc, hz2⟩ := h L hL hA
-  have hzz : z * z = 1 := by
-    rw [← sq, ← hz2]
-    exact pow_orderOf_eq_one z
-  have h1 : (z : G) = 1 := hz (z : G) z.2
-    (fun y hy => by
-      have := mem_center_iff.mp hzc ⟨y, hy⟩
-      exact congrArg Subtype.val this.symm)
-    (congrArg Subtype.val hzz)
-  have hz1 : z = 1 := Subtype.ext h1
-  rw [hz1, orderOf_one] at hz2
-  exact absurd hz2 (by norm_num)
-
 theorem noLitLayer_fixedSubgroup {t : StatedLieTag} (h : C5Exc.OddLieA5For t) {S : Type}
     [Group S] {n f : ℕ} (hm : Blueprint.LieModel S t n 5 f) {σ : MulAut S}
     (hσ : orderOf σ = 2) : NoLitLayer (fixedSubgroup σ) :=
-  noLitLayer_of_noLitA5
+  Exc1.noLitLayer_of_noLitA5
     (h S n 5 f Nat.prime_five (by norm_num) (by norm_num) hm.admissible hm σ hσ)
 
 theorem fiveTwoLayer_char5_of_oddLieA5For

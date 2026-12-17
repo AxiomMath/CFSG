@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin10
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,9 +32,9 @@ theorem swap_or_mul_swap {A : Subgroup (Perm (Fin 5))} (hA : IsElemAb A) (hq : I
     exact absurd (Subgroup.mem_bot.mp hg) hg1
   · left
     rw [hAx] at hs hg
-    have hsx : s = x := ((mem_zpowers_iff_of_mul_self hxx).mp hs).resolve_left
+    have hsx : s = x := ((mem_zpowers_sq hxx).mp hs).resolve_left
       (isSwap_iff_mul_self.mp hsw).1
-    have hgx : g = x := ((mem_zpowers_iff_of_mul_self hxx).mp hg).resolve_left hg1
+    have hgx : g = x := ((mem_zpowers_sq hxx).mp hg).resolve_left hg1
     rw [hgx, ← hsx]
     exact hsw
   · have hss' : s' * s' = 1 := (isSwap_iff_mul_self.mp hs').2.1

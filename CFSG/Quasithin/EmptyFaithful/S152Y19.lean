@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Y17
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -130,7 +133,7 @@ theorem threePrime_of_K_bot (h : Data T Mc M)
     exact hcs1 hmem
   obtain ⟨hEA, hcard⟩ := exists_elemAbelian_sup_zpowers (p := 3) hYsEA hcsord hcomm hcsY
   have h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot M)) :=
-    le_pRank Nat.prime_three le_top hEA (k := 3) (by rw [hcard, hYscard]; norm_num)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_top hEA (k := 3) (by rw [hcard, hYscard]; norm_num)
   have h4 := pRank_Mstar_le_two h Nat.prime_three (by norm_num)
   omega
 
@@ -206,7 +209,7 @@ theorem Ys_isPOnePlusTwo (h : Data T Mc M)
         _ = 1 := mul_inv_cancel _
     have hodd' : Odd (orderOf (y ^ 3)) :=
       Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ hy3.1)
-    exact eq_one_of_odd_of_two_power hodd' hsq
+    exact eq_one_of_odd_orderOf hodd' hsq
   have hP3 : IsPGroup 3 ↥(Ys T Mc M) := fun g => ⟨1, Subtype.ext (by simpa using hexp g g.2)⟩
   have hΩ : Subgroup.closure {x : ↥(Ys T Mc M) | x ^ 3 = 1} = ⊤ := by
     rw [eq_top_iff]
@@ -257,7 +260,7 @@ theorem Ys_isPOnePlusTwo (h : Data T Mc M)
     obtain ⟨hEA, hcard⟩ := exists_elemAbelian_sup_zpowers (p := 3) hEz hao hcommz haz
     have hzcard : Nat.card (Subgroup.zpowers ⁅a, a'⁆) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime hz3 hz1]
-    exact le_pRank Nat.prime_three
+    exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three
       (sup_le (Subgroup.zpowers_le.mpr hzK.1) (Subgroup.zpowers_le.mpr ha)) hEA (k := 2)
       (by rw [hcard, hzcard]; norm_num)
   have hrank : CFSG.Open.pRank 3 (⊤ : Subgroup ↥(Ys T Mc M)) = 2 := le_antisymm hrank_le hrank_ge

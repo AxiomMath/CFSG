@@ -296,7 +296,7 @@ theorem six_le_twoLocalRank_B_field {n : ℕ} (hn : 3 ≤ n) (Q : TauCeti.PrimeP
     (hφ : Function.Surjective φ) : 6 ≤ GLATwoLocalRank Q.p X := by
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   set Fx := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B n Q, hv⟩)
-  have : Finite Fx := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite Fx := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card Fx = Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]
     simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
@@ -323,7 +323,7 @@ theorem six_le_twoLocalRank_D_field {n : ℕ} (hn : 4 ≤ n) (Q : TauCeti.PrimeP
     (hφ : Function.Surjective φ) : 6 ≤ GLATwoLocalRank Q.p X := by
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   set Fx := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D n Q, hv⟩)
-  have : Finite Fx := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite Fx := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card Fx = Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]
     simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
@@ -344,7 +344,7 @@ theorem six_le_twoLocalRank_twistedD_field {n : ℕ} (hn : 4 ≤ n) (Q : TauCeti
     (hφ : Function.Surjective φ) : 6 ≤ GLATwoLocalRank Q.p X := by
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   set Fx := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD n Q, hv⟩)
-  have : Finite Fx := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite Fx := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card Fx = Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]
     simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]

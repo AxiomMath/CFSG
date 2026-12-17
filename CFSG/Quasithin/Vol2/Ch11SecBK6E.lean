@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK6D
 public import CFSG.Quasithin.Vol2.Ch11SecAKA16
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,7 +44,7 @@ theorem r2_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {A : Subg
   rw [(eq_std_of_stable_sp hS₁).1 (by rw [hc₁, pow_one])] at hU₁
   obtain ⟨S₂, hS₂, hc₂, hU₂⟩ := exists_eq_pre_of_isFlagW_sp hsq hf hg (by rw [hK]; exact hF₂)
   rw [(eq_std_of_stable_sp hS₂).2.1 hc₂] at hU₂
-  have hlf := KA.lineFacts_sp hK4 hf (fun h hh z hz => SecA.autOn_fixes_cV h hh z hz) g
+  have hlf := KA.lineFacts_sp hK4 hf (fun h hh z hz => K7.fix_of_autOn h hh z hz) g
   set e₀ : Fin 2 ⊕ Fin 2 → K := mat 2 K g *ᵥ vec4 1 0 0 0 with he₀
   set e₁ : Fin 2 ⊕ Fin 2 → K := mat 2 K g *ᵥ vec4 0 1 0 0 with he₁
   have hginv : ∀ s t : K, mat 2 K g⁻¹ *ᵥ (s • e₀ + t • e₁) = vec4 s t 0 0 := fun s t => by
@@ -56,7 +57,7 @@ theorem r2_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {A : Subg
       f (((π (g * (qSp x y z * nSp r) * g⁻¹) : ↥(autOn L V)) : MulAut ↥V) w) =
         (s + r * t) • e₀ + t • e₁ := by
     intro x y z r w s t hst
-    rw [hf.act4, KA.gconj_mulVec_sp, hst, hginv, map_mul, ← Matrix.mulVec_mulVec, nSp_mulVec,
+    rw [hf.act4, SecA.C11P9B.mat_conj_mulVec, hst, hginv, map_mul, ← Matrix.mulVec_mulVec, nSp_mulVec,
       qSp_mulVec, ← hgv]
     congr 1
     exact vec4_eq (by simp [vec4]) (by simp [vec4]) (by simp [vec4]) (by simp [vec4])

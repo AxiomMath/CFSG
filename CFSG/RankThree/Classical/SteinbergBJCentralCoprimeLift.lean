@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -28,24 +30,6 @@ theorem eq_of_map_eq_of_pow_eq_one_of_coprime [Finite G] (π : G →* Q)
     rwa [(hcop.pow_right (a + b)).gcd_eq_one, pow_one] at this
   rw [hyz, hz1, mul_one]
 
-theorem natCard_comap_eq_mul [Finite G] (π : G →* Q) (hπ : Function.Surjective π)
-    (A : Subgroup Q) : Nat.card (A.comap π) = Nat.card π.ker * Nat.card A := by
-  let φ : A.comap π →* A := (π.comp (A.comap π).subtype).codRestrict A fun x => x.2
-  have hφ : Function.Surjective φ := by
-    rintro ⟨a, ha⟩
-    obtain ⟨g, rfl⟩ := hπ a
-    exact ⟨⟨g, ha⟩, rfl⟩
-  have hker : φ.ker = π.ker.subgroupOf (A.comap π) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-  have hle : π.ker ≤ A.comap π := fun x hx => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-    exact A.one_mem
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv, hker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, mul_comm]
-
 theorem exists_sylow_lift_of_ker_le_center [Finite G] (hp : p.Prime) (π : G →* Q)
     (hπ : Function.Surjective π) (hc : π.ker ≤ Subgroup.center G)
     (hcop : Nat.Coprime (Nat.card π.ker) p) (A : Subgroup Q) (hA : IsPGroup p A) :
@@ -59,8 +43,8 @@ theorem exists_sylow_lift_of_ker_le_center [Finite G] (hp : p.Prime) (π : G →
   have hcard : ∀ P : Sylow p M, Nat.card ((P : Subgroup M).map M.subtype) = Nat.card A := by
     intro P
     rw [Subgroup.card_map_of_injective M.subtype_injective, Sylow.card_eq_multiplicity,
-      natCard_comap_eq_mul π hπ A, hk, Nat.factorization_mul (Nat.card_pos.ne')
-        (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply, hp.factorization_pow,
+      card_comap_of_surjective π hπ A, hk, Nat.factorization_mul (Nat.card_pos.ne')
+        (pow_ne_zero _ hp.ne_zero), add_apply, hp.factorization_pow,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd, zero_add]
     exact fun h => hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hcop.symm h)
   have hpow : ∀ P : Sylow p M, ∀ x ∈ (P : Subgroup M).map M.subtype, ∃ a : ℕ, x ^ p ^ a = 1 := by

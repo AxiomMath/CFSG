@@ -50,7 +50,7 @@ theorem b_ivk_10_2_proved
   have hcent := component_centralized (bar x K) hC2.1 hZ2 hZY hLB hv2
   apply hnot
   intro w hw
-  have hwxy : w ∈ centralizer ({x, y} : Set G) := TwoThin.pPrimeCoreOf_le _ hw
+  have hwxy : w ∈ centralizer ({x, y} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hw
   have hwC : w ∈ centralizer ({x} : Set G) := by
     rw [Subgroup.mem_centralizer_iff] at hwxy ⊢
     intro h hh

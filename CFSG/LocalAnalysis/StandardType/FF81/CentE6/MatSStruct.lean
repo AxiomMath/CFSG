@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentE6.MatSMem
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -200,15 +201,6 @@ private theorem sgrpElem_mem (u v : Fin 4 → ZMod 2) (c : ZMod 2) : sgrpElem u 
       simp_all [sgrpElem, sgrpA, Matrix.add_apply,  
          Fin.sum_univ_four]
 
-private theorem zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  have h := ZMod.val_lt x
-  rcases (by omega : x.val = 0 ∨ x.val = 1) with h0 | h1
-  · left; rw [← ZMod.natCast_zmod_val x, h0]; simp
-  · right; rw [← ZMod.natCast_zmod_val x, h1]; simp
-
-private theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by
-  rcases zmod_two_eq_zero_or_one x with h | h <;> rw [h] <;> decide
-
 private theorem sgrpElem_mul' (u v u' v' : Fin 4 → ZMod 2) (c c' : ZMod 2) :
     sgrpElem u v c * sgrpElem u' v' c' =
       sgrpElem (u + u') (v + v') (c + c' + ∑ k, u k * v' k) := by
@@ -240,12 +232,12 @@ private theorem sgrpElem_inv (u v : Fin 4 → ZMod 2) (c : ZMod 2) :
     (sgrpElem u v c)⁻¹ = sgrpElem u v (c + ∑ k, u k * v k) := by
   apply inv_eq_of_mul_eq_one_right
   rw [sgrpElem_mul']
-  have huu : u + u = 0 := by funext k; exact zmod_two_add_self (u k)
-  have hvv : v + v = 0 := by funext k; exact zmod_two_add_self (v k)
+  have huu : u + u = 0 := by funext k; exact two_add_self (u k)
+  have hvv : v + v = 0 := by funext k; exact two_add_self (v k)
   have hcorner : c + (c + ∑ k, u k * v k) + ∑ k, u k * v k = 0 := by
     rw [show c + (c + ∑ k, u k * v k) + ∑ k, u k * v k =
       (c + c) + ((∑ k, u k * v k) + ∑ k, u k * v k) by abel,
-      zmod_two_add_self c, zmod_two_add_self (∑ k, u k * v k), add_zero]
+      two_add_self c, two_add_self (∑ k, u k * v k), add_zero]
   rw [huu, hvv, hcorner]
   apply Matrix.SpecialLinearGroup.ext
   intro i j
@@ -254,7 +246,7 @@ private theorem sgrpElem_inv (u v : Fin 4 → ZMod 2) (c : ZMod 2) :
 private theorem mem_zpowers_sgrpElem_zero_zero (e : ZMod 2) :
     sgrpElem (0 : Fin 4 → ZMod 2) 0 e ∈
       Subgroup.zpowers CFSG.Holt.SL6.stdTransvection := by
-  rcases zmod_two_eq_zero_or_one e with h | h
+  rcases zmod2_cases e with h | h
   · subst h
     have : sgrpElem (0 : Fin 4 → ZMod 2) 0 0 = 1 := by
       apply Matrix.SpecialLinearGroup.ext
@@ -377,13 +369,13 @@ private theorem sgrpElem_commutator (u v u' v' : Fin 4 → ZMod 2) (c c' : ZMod 
     ring_nf
     simp [show (2 : ZMod 2) = 0 from rfl, show (3 : ZMod 2) = 1 from rfl]
 
-private theorem elem_zero_five : elem (0 : Fin 6) 5 = CFSG.Holt.SL6.stdTransvection := rfl
+public theorem elem_zero_five : elem (0 : Fin 6) 5 = CFSG.Holt.SL6.stdTransvection := rfl
 
 private theorem mem_zpowers_of_shape (g : SL(6, ZMod 2))
     (h : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) =
       1 + (g.1 0 5) • Matrix.single (0 : Fin 6) 5 1) :
     g ∈ Subgroup.zpowers CFSG.Holt.SL6.stdTransvection := by
-  rcases zmod_two_eq_zero_or_one (g.1 0 5) with h0 | h1
+  rcases zmod2_cases (g.1 0 5) with h0 | h1
   · have : g = 1 := by
       apply Matrix.SpecialLinearGroup.ext
       rw [h, h0, zero_smul, add_zero]

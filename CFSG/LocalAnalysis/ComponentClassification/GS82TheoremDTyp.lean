@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP5Basic
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 public import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG Subgroup
 
 @[expose] def TwoAltTyp (n : ℕ) (K : Type) [Group K] : Prop :=
   ∃ m : ℕ, n ≤ m ∧ GH74.GLS.IsDoubleCoverOfAlt (K ⧸ pPrimeCore 2 K) m
-
-theorem isDoubleCoverOfAlt_of_mulEquiv {K L : Type} [Group K] [Group L] (e : K ≃* L) {m : ℕ}
-    (h : GH74.GLS.IsDoubleCoverOfAlt K m) : GH74.GLS.IsDoubleCoverOfAlt L m := by
-  obtain ⟨hq, hc, ⟨f⟩⟩ := h
-  refine ⟨LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ⟨(Sol78.centerQuotCongr e).symm.trans f⟩⟩
-  rw [← Sol78.map_center_eq_of_mulEquiv e, Subgroup.card_map_of_injective e.injective]
-  exact hc
 
 theorem diagonalTransfer_twoAltTyp (q₀ : ℕ) {n : ℕ} (hn : 5 ≤ n) :
     DiagonalTransfer q₀ (TwoAltTyp n) := by
@@ -32,7 +26,7 @@ theorem diagonalTransfer_twoAltTyp (q₀ : ℕ) {n : ℕ} (hn : 5 ≤ n) :
   have hBbq : IsQuasisimple Bb := hBq.2
   have : Group.IsPerfect Bb := hBbq.1
   have h2 : IsPGroup 2 (center Bb) :=
-    Sol78.center_isPGroup_two (GH74.GLS.pPrimeCore_quotient_eq_bot B)
+    Sol78.center_isPGroup_two (GH74.Uniqueness.pPrimeCore_quotient_pPrimeCore B)
   obtain ⟨hcc, hc1⟩ := mk_mem_center_ne_one hcZ hc
   let η : Bb →* alternatingGroup (Fin m) := eB.toMonoidHom.comp (QuotientGroup.mk' (center Bb))
   have hη : Function.Surjective η := eB.surjective.comp (QuotientGroup.mk'_surjective _)

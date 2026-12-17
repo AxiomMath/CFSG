@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.GraphFixedF4GroupDescent
 public import CFSG.LieType.Chevalley.E6GraphInvolutionFiniteReduction
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -44,14 +45,6 @@ theorem exists_finite_subfield_of_finset {K L : Type} [Field K] [Finite K] [Fiel
   refine ⟨F.toSubfield, hF, IntermediateField.subset_adjoin K _, ?_⟩
   rintro _ ⟨a, rfl⟩
   exact F.algebraMap_mem a
-
-theorem ringChar_ne_two_of_two_ne_zero {F : Type*} [Field F] (h : (2 : F) ≠ 0) :
-    ringChar F ≠ 2 := by
-  intro h2
-  apply h
-  have h0 := ringChar.Nat.cast_ringChar (R := F)
-  rw [h2] at h0
-  exact_mod_cast h0
 
 section Frobenius
 
@@ -127,7 +120,7 @@ theorem exceptional_Lang_Frobenius_fixed_derived_root_group
     rw [← map_ofNat (algebraMap K L) 2]
     exact (map_ne_zero _).2 (Ring.two_ne_zero hK2)
   have hE2 : ∀ E : Subfield L, ringChar E ≠ 2 := fun E =>
-    ringChar_ne_two_of_two_ne_zero fun h => hL2 (by
+    ringChar_ne_two fun h => hL2 (by
       have := congrArg E.subtype h
       rwa [map_ofNat, map_zero] at this)
   set σ : L ≃+* L := RingEquiv.ofBijective Fr (frobenius_bijective (k := K) Fr hFr) with hσ
@@ -187,3 +180,25 @@ theorem exceptional_Lang_Frobenius_fixed_derived_root_group
   rw [coe_mulAutRestrict, exactEntrywiseAut_apply, hσFr]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley.OddE6AllInvolution
+
+public theorem isAlgebraic_zmod_algebraicClosure (K : Type) [Field K] [Finite K] (p : ℕ) [Fact p.Prime]
+    [CharP (AlgebraicClosure K) p] :
+    letI := ZMod.algebra (AlgebraicClosure K) p
+    Algebra.IsAlgebraic (ZMod p) (AlgebraicClosure K) := by
+  let _ : Algebra (ZMod p) (AlgebraicClosure K) := ZMod.algebra (AlgebraicClosure K) p
+  refine ⟨fun y => ?_⟩
+  obtain ⟨E, hEf, hyE, -⟩ :=
+    exists_finite_subfield_of_finset (K := K) ({y} : Finset (AlgebraicClosure K))
+  have hy : y ∈ E := hyE (Finset.mem_coe.2 (Finset.mem_singleton_self y))
+  have : Fintype E := Fintype.ofFinite E
+  have hpow : y ^ Fintype.card E = y :=
+    congrArg Subtype.val (FiniteField.pow_card (⟨y, hy⟩ : E))
+  refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
+    Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card, ?_⟩
+  rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
+
+end CFSG.LieType.Chevalley.OddE6AllInvolution

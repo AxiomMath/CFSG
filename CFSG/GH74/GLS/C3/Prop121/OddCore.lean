@@ -4,6 +4,10 @@ public import CFSG.Walter.Bender1970.S4.Control
 public import CFSG.Walter.ReeOrder.JT.Section7G
 public import CFSG.GH74.GLS.C3.Prop121.Coord
 public import CFSG.GH74.GLS.C3.Prop121.MooreBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +24,7 @@ theorem centralizer_le_normalizer_Q (hn : n = 5 ∨ n = 6 ∨ n = 7) (hG4 : pRan
     ∀ u ∈ Q, u ≠ 1 → ∀ c : G, c * u = u * c → ∀ r ∈ Q, c * r * c⁻¹ ∈ Q := by
   intro u hu hu1 c hc r hr
   obtain ⟨m, hm, hmx⟩ := transitive hn hG4 h hF hP u hu hu1
-  have hm' := Coord.conj_mem_inv hm
+  have hm' := conj_mem_inv hm
   have hux : m⁻¹ * u * m = x := by rw [← hmx]; group
   have hc'x : m⁻¹ * c * m * x = x * (m⁻¹ * c * m) := by
     calc m⁻¹ * c * m * x = m⁻¹ * c * (m * x * m⁻¹) * m := by group
@@ -44,7 +48,7 @@ theorem odd_normal_comm_Qg (hn : n = 5 ∨ n = 6 ∨ n = 7) (hG4 : pRank 2 G ≤
   have hginv : g⁻¹ = g := sq_eq_one_inv hS.g_sq
   have hg2 : g * g = 1 := by rw [← sq]; exact hS.g_sq
   have hQ4 : IsKleinFour ↥Q :=
-    CFSG.Walter.JT.isKleinFour_of_card_four hS.Q_card (fun q => Subtype.ext (by
+    ABGTheoremB.isKleinFour_of_card_four' hS.Q_card (fun q => Subtype.ext (by
       have := hS.Q_sq q.1 q.2
       simpa [sq] using this))
   let D : Subgroup G := R.map (MulAut.conj g).toMonoidHom

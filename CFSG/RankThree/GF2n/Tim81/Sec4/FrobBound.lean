@@ -129,7 +129,7 @@ private theorem comap_normalizer_imgK_le_normalizer_inf (h : RootHyp M V)
     Tim79a.H_le_normalizer_xOf V H n.2
   have hnV : (n : G) ∈ Subgroup.normalizer (V : Set G) := by
     rw [hV_eq]
-    exact mem_normalizer_inf hnW (mem_normalizer_centralizer hnN_G)
+    exact ABGLocalTools.mem_normalizer_inf hnW (mem_normalizer_centralizer hnN_G)
   have hnM : (n : G) ∈ M := by
     rw [← h.toHyp.normalizer_eq]
     exact hnV
@@ -137,7 +137,7 @@ private theorem comap_normalizer_imgK_le_normalizer_inf (h : RootHyp M V)
     h.toHyp.le_normalizer_Pc hnM
   have hnK : (n : G) ∈ Subgroup.normalizer (kOf V H : Set G) :=
     le_normalizer_kOf V H n.2
-  exact Subgroup.mem_comap.mpr (mem_normalizer_inf hnP hnK)
+  exact Subgroup.mem_comap.mpr (ABGLocalTools.mem_normalizer_inf hnP hnK)
 
 
 private abbrev kInf (M V H : Subgroup G) : Subgroup G :=
@@ -158,11 +158,11 @@ private theorem exists_conj_kInf (h : RootHyp M V) (hPH : Pc M V ≤ H)
       conjSubgroup g (kInf M V H) ≤ Pc M V ∧ ¬ conjSubgroup g (kInf M V H) ≤ kOf V H := by
   classical
   have hnot := not_le_normalizer_inf h hPH hVH hnM hK hab
-  obtain ⟨g, hgM, hgN⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨g, hgM, hgN⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hne : conjSubgroup g (kInf M V H) ≠ kInf M V H :=
-    fun heq => hgN (conjSubgroup_eq_self_iff.mp heq)
+    fun heq => hgN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq)
   have hgP : conjSubgroup g (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hgM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hgM)
   have hX_le_P : conjSubgroup g (kInf M V H) ≤ Pc M V := by
     calc conjSubgroup g (kInf M V H) ≤ conjSubgroup g (Pc M V) :=
           Subgroup.map_mono inf_le_left
@@ -171,7 +171,7 @@ private theorem exists_conj_kInf (h : RootHyp M V) (hPH : Pc M V ≤ H)
     intro hXK
     have hX_le_Y : conjSubgroup g (kInf M V H) ≤ kInf M V H := le_inf hX_le_P hXK
     have hcard : Nat.card ↥(conjSubgroup g (kInf M V H)) = Nat.card ↥(kInf M V H) :=
-      card_conjSubgroup g (kInf M V H)
+      Stroth80.natCard_conjSubgroup g (kInf M V H)
     exact hne (Subgroup.eq_of_le_of_card_ge hX_le_Y (by rw [hcard]))
   exact ⟨g, hgM, hne, hX_le_P, hX_not_le_K⟩
 
@@ -402,7 +402,7 @@ private theorem exists_X_bound (h : RootHyp M V) (hPH : Pc M V ≤ H)
           b ((inf_le_right : kInf M V H ≤ kOf V H) b.2))⟩⟩
     exact Subgroup.map_isMulCommutative (kInf M V H) (MulAut.conj g).toMonoidHom
   have hXcard : Nat.card ↥X = Nat.card ↥(kInf M V H) :=
-    card_conjSubgroup g (kInf M V H)
+    Stroth80.natCard_conjSubgroup g (kInf M V H)
   have hA_bound := card_le_mul_fixedSub h hPH hVH hH hnM hK hab hX_le_P hXcomm hXcard
   have hA_ne : imgK V H X ≠ ⊥ := by
     intro hbot

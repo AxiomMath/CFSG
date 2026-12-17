@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3TwoLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.LayerAutImageProved
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerTransport
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.I542Three
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem d2L34BetaLayerAutImage3_of_I542Three (hI : AGL81I542Three)
     intro h
     apply CFSG.PreuniquenessRankFour.Helpers.twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hNZ := hN d P M A H R Rbar K ctx hstr hKmax T hT (omegaOneCenterOf T)
     (Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1) (Setup.omegaOneCenterOf_le T)
     (Setup.characteristic_omegaOneCenterOf T)
@@ -93,7 +94,7 @@ theorem d2L34BetaLayerAutImage3_of_I542Three (hI : AGL81I542Three)
     exact φ.injective (by rw [map_mul, map_mul]; exact this)
   have hty' : IsRankTwoLayerType ↥(LE.map (QuotientGroup.mk' E)) := by
     rw [hmapE]
-    exact isRankTwoLayerType_of_equiv φ hty
+    exact MsideParabolicEscape.isRankTwoLayerType_of_mulEquiv φ hty
   have hD3 : ¬ 3 ∣ Nat.card D' := by
     have hDM : D ≤ M := glbPrimeCore_le 3 M
     rw [hD', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDM).toEquiv]

@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.PartIII.U.Large
 public import CFSG.Fischer.Classification.PartIII.U.Linear3
 import all CFSG.Fischer.F4
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

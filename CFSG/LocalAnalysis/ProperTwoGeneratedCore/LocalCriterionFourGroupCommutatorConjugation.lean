@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorCoefficient
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -64,7 +65,7 @@ theorem normalized_commutator_map (J V : Subgroup G) (hV : V ≤ Subgroup.normal
   · apply Subgroup.commutator_le.mpr
     intro x hx y hy
     obtain ⟨q, hq, rfl⟩ := hx
-    rcases (mem_zpowers_of_square_one hc).mp hy with rfl | rfl
+    rcases (mem_zpowers_iff_of_mul_self hc).mp hy with rfl | rfl
     · simpa only [commutatorElement_one_right] using
         ((actorCommutatorSubgroup c Q).map J.subtype).one_mem
     · have h := Subgroup.mem_map_of_mem J.subtype

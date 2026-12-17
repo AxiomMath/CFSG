@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 public import CFSG.RankThree.PartOne.S12K.FixedLayer
 public import CFSG.RankThree.PartOne.CTP.ModelFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +39,7 @@ theorem isSubnormal_residual_inf {p : ℕ} {a : G} {I : Subgroup G}
   have hXn : (X.subgroupOf Y).Normal := ⟨fun x hx g => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact conj_mem_inSubgroup_perfectResidual g.2 hx⟩
-  exact S12K.isSubnormal_subgroupOf_of_normal hXY hXn hY
+  exact isSubnormal_subgroupOf_of_normal' hXY hXn hY
 
 theorem eq_of_components_common {H X X' J : Subgroup G} (hX : X ≤ H) (hX' : X' ≤ H)
     (hXq : CFSG.IsQuasisimple ↥X) (hX'q : CFSG.IsQuasisimple ↥X')
@@ -58,26 +61,13 @@ theorem eq_of_components_common {H X X' J : Subgroup G} (hX : X ≤ H) (hX' : X'
     exact hxy (congrArg Subtype.val hc)
 
 omit [Finite G] in
-theorem centralizer_zpowers_eq (b : G) :
-    Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) =
-      Subgroup.centralizer ({b} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h b (Subgroup.mem_zpowers b)).symm
-  · intro h y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (Commute.zpow_left (show Commute b x from h.symm) k).eq
-
-omit [Finite G] in
 theorem pairLayer_eq_residual {I BK Jab R : Subgroup G} {b : G}
     (hI : I ≤ Subgroup.centralizer ({b} : Set G))
     (hR : R = (BK ⊓ Subgroup.centralizer (Jab : Set G)) ⊔ Subgroup.zpowers b) :
     pairLayer I BK Jab = inSubgroup perfectResidual (I ⊓ Subgroup.centralizer (R : Set G)) := by
   unfold pairLayer
   congr 1
-  rw [hR, centralizer_sup, centralizer_zpowers_eq]
+  rw [hR, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, centralizer_zpowers']
   ext x
   simp only [Subgroup.mem_inf]
   constructor
@@ -85,25 +75,6 @@ theorem pairLayer_eq_residual {I BK Jab R : Subgroup G} {b : G}
     exact ⟨hx, hx2, hI hx⟩
   · rintro ⟨hx, hx2, -⟩
     exact ⟨hx, hx2⟩
-
-omit [Finite G] in
-theorem three_ne_e3 (x : Fin 3) : (3 : Fin 5) ≠ e3 x := fun h => by
-  have := congrArg Fin.val h
-  simp [e3] at this
-  omega
-
-omit [Finite G] in
-theorem four_ne_e3 (x : Fin 3) : (4 : Fin 5) ≠ e3 x := fun h => by
-  have := congrArg Fin.val h
-  simp [e3] at this
-  omega
-
-omit [Finite G] in
-theorem e3_ne {x y : Fin 3} (h : x ≠ y) : e3 x ≠ e3 y := fun h' => by
-  apply h
-  have := congrArg Fin.val h'
-  simp [e3] at this
-  exact Fin.ext this
 
 section Asm
 
@@ -127,7 +98,7 @@ theorem R_eq (σ : Equiv.Perm (Fin 5)) (x y : Fin 3) (hxy : x ≠ y) :
     B ⊓ Subgroup.centralizer (F.J (σ (e3 x)) (σ (e3 y)) : Set G) =
       (BKsg F σ ⊓ Subgroup.centralizer (Jsg F σ x y : Set G)) ⊔ Subgroup.zpowers (bsg F σ) := by
   have h := congrArg (conjBy (F.W σ)) (F.hyper_eq x y hxy)
-  rw [conjBy_B_inf_centralizer_J, conjBy_sup, conjBy_inf, conjBy_centralizer,
+  rw [conjBy_B_inf_centralizer_J, conjBy_sup, HESS.inf_conjBy, conjBy_centralizer,
     conjBy_zpowers] at h
   exact h
 
@@ -141,9 +112,9 @@ theorem bsg_mem_R (σ : Equiv.Perm (Fin 5)) (x y : Fin 3) (hxy : x ≠ y) :
     bsg F σ ∈ B ⊓ Subgroup.centralizer (F.J (σ (e3 x)) (σ (e3 y)) : Set G) := by
   refine ⟨(bsg_mem F σ).1, ?_⟩
   have hle := F.disj (σ 3) (σ 4) (σ (e3 x)) (σ (e3 y)) (σ.injective.ne (by decide))
-    (σ.injective.ne (e3_ne hxy)) (σ.injective.ne (three_ne_e3 x))
-    (σ.injective.ne (three_ne_e3 y)) (σ.injective.ne (four_ne_e3 x))
-    (σ.injective.ne (four_ne_e3 y))
+    (σ.injective.ne (e3_ne hxy)) (σ.injective.ne (LSTD.three_ne_e3 x))
+    (σ.injective.ne (LSTD.three_ne_e3 y)) (σ.injective.ne (LSTD.four_ne_e3 x))
+    (σ.injective.ne (LSTD.four_ne_e3 y))
   exact hle (bsg_mem F σ).2
 
 theorem Asm.Msg_eq_of_pair (A : Asm c F I) {σ τ : Equiv.Perm (Fin 5)} {x y x' y' : Fin 3}

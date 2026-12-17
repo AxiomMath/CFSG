@@ -11,15 +11,6 @@ namespace CFSG.OddStandard.Seitz77.L34
 open Subgroup CFSG.ComponentClassification CFSG.Open
 open scoped commutatorElement
 
-theorem isSylowOf_map {G H : Type*} [Group G] [Finite G] [Group H] {P K : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf 2 P K) (f : G →* H) :
-    CFSG.ABGLocalTools.IsSylowOf 2 (P.map f) (K.map f) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 section Action
 
 open RankTwoSporadic
@@ -86,10 +77,10 @@ theorem le_sup_centralizer_of_sixteen_le_inf
         Nat.card ↥(E ⊓ centralizer (B : Set G)) * 16 := Nat.mul_lt_mul_of_pos_left hlt hpos
     omega
   have hVab : IsElemAbelian 2 f.range := by
-    refine L34.isElemAbelian_of_forall ?_ ?_
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
     · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
       rw [← map_mul, ← map_mul]
-      exact congrArg f (Subtype.ext (L34.comm_of_isElemAbelian hE x.2 y.2))
+      exact congrArg f (Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hE x.2 y.2))
     · rintro _ ⟨x, rfl⟩
       have hx2 : x ^ 2 = 1 := Subtype.ext (by simpa using hE.2 x x.2)
       rw [← map_pow, hx2, map_one]

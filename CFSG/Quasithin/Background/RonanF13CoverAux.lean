@@ -2,17 +2,12 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Quasithin.RonanF13
-
-theorem eq_one_of_odd_orderOf_of_pow' {K : Type*} [Group K] {w : K}
-    (ho : Odd (orderOf w)) {k : ℕ} (hw : w ^ 2 ^ k = 1) : w = 1 := by
-  have h1 : orderOf w ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hw
-  have h2 : Nat.Coprime (orderOf w) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.2 ho)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
 
 theorem mem_normalizer_of_central_cover {K K' : Type*} [Group K] [Group K'] (π : K →* K')
     (hZ : π.ker ≤ Subgroup.center K) (hodd : ∀ z ∈ π.ker, Odd (orderOf z))
@@ -44,7 +39,7 @@ theorem mem_normalizer_of_central_cover {K K' : Type*} [Group K] [Group K'] (π 
     have hzp : z ^ 2 ^ (k1 + k2) = 1 := by
       rw [hu_eq, hcomm.mul_pow, hpt0, one_mul] at hpt
       exact hpt
-    have hz1 : z = 1 := eq_one_of_odd_orderOf_of_pow' (hodd z hz) hzp
+    have hz1 : z = 1 := eq_one_of_odd_orderOf (hodd z hz) hzp
     rw [hu_eq, hz1, mul_one]
     exact ht0
   have hx' : π x⁻¹ ∈ Subgroup.normalizer ((T.map π : Subgroup K') : Set K') := by

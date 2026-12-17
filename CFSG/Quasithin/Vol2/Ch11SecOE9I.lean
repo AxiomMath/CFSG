@@ -101,7 +101,7 @@ theorem card_le_two_mul_inf [Finite G] [Finite K] {n : ℕ} (hn : 1 ≤ n)
   by_cases hAL : A ≤ L
   · rw [inf_eq_left.mpr hAL]
     omega
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.mp hAL
   let f : ↥A → Bool × ↥(A ⊓ L) := fun b =>
     if hb : (b : G) ∈ L then (false, ⟨b, b.2, hb⟩)
     else (true, ⟨b * a⁻¹, A.mul_mem b.2 (A.inv_mem haA),

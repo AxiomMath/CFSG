@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.ActionOnSub
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeAEqV
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Fix
 
 public section
 
@@ -26,32 +27,10 @@ variable {G : Type} [Group G] [Finite G]
     simp only [map_mul, mul_inv]
     ac_rfl
 
-theorem mem_fixV_zpowers_iff {W : Type} [CommGroup W] {s : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers s) ↔ s w = w := by
-  rw [mem_fixV]
-  refine ⟨fun h => h s (Subgroup.mem_zpowers s), fun h x hx => ?_⟩
-  have hH : Subgroup.zpowers s ≤
-      { carrier := {y : MulAut W | y w = w}
-        mul_mem' := by
-          intro a b ha hb
-          have ha' : a w = w := ha
-          have hb' : b w = w := hb
-          show (a * b) w = w
-          rw [MulAut.mul_apply, hb', ha']
-        one_mem' := by simp
-        inv_mem' := by
-          intro a ha
-          have h2 : a⁻¹ (a w) = w := by
-            rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-          calc a⁻¹ w = a⁻¹ (a w) := by rw [ha]
-            _ = w := h2 } :=
-    Subgroup.zpowers_le.mpr h
-  exact hH hx
-
 theorem ker_commMap {W : Type} [CommGroup W] (s : MulAut W) :
     (commMap s).ker = fixV (Subgroup.zpowers s) := by
   ext w
-  rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff]
+  rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   exact mul_inv_eq_one
 
 theorem eq_one_or_eq_of_mem_zpowers {W : Type} [CommGroup W] (s : MulAut W) (hs : s ^ 2 = 1)

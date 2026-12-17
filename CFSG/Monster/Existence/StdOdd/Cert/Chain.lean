@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.Existence.StdOdd.Cert.Base
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -57,18 +59,6 @@ end PtStab
 section Exact
 
 variable {G X : Type*} [Group G] [MulAction G X]
-
-theorem eq_of_mul_eq_of_le {a b c d : ℕ} (hac : a ≤ c) (hbd : b ≤ d) (hc : 0 < c) (hd : 0 < d)
-    (h : a * b = c * d) : a = c ∧ b = d := by
-  have hab : a * b ≤ a * d := Nat.mul_le_mul_left a hbd
-  have hcd : a * d ≤ c * d := Nat.mul_le_mul_right d hac
-  have hac' : a = c := by
-    by_contra hne
-    have hlt : a < c := lt_of_le_of_ne hac hne
-    have : a * d < c * d := Nat.mul_lt_mul_of_pos_right hlt hd
-    omega
-  subst hac'
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left hc h⟩
 
 theorem eq_of_prod_mul_eq (n : ℕ) (a A : ℕ → ℕ) (l L : ℕ) (ha : ∀ i < n, a i ≤ A i)
     (hA : ∀ i < n, 0 < A i) (hl : l ≤ L) (hL : 0 < L)

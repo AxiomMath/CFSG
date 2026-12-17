@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasFin
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End.Perm5PowSixty
 
 public section
 
@@ -50,7 +54,7 @@ theorem alt5_le_of_dvd (K : Subgroup (Perm (Fin 5))) (h : 15 ∣ Nat.card K) :
     exact hc.dvd_of_dvd_mul_left h
   have h3 : K.relIndex A * Nat.card (K ⊓ A :) = Nat.card A := Subgroup.relIndex_mul_card K A
   have hcommA : Nat.card (K ⊓ A :) = Nat.card (A ⊓ K :) := by rw [inf_comm]
-  have hA60 : Nat.card A = 60 := card_alt5
+  have hA60 : Nat.card A = 60 := card_alternatingGroup_fin_five
   have hm : K.relIndex A ≤ 4 := by
     by_contra hlt
     push Not at hlt
@@ -81,11 +85,7 @@ theorem alt5_le_of_dvd (K : Subgroup (Perm (Fin 5))) (h : 15 ∣ Nat.card K) :
     have : (⟨x, hx⟩ : A) ∈ K' := by rw [hle]; exact Subgroup.mem_top _
     exact this
 
-theorem perm5_pow_sixty : ∀ x : Perm (Fin 5), x ^ 60 = 1 := by decide +kernel
-
 theorem perm5_pow : ∀ x : Perm (Fin 5), x ^ 15 = 1 → x ^ 3 = 1 ∨ x ^ 5 = 1 := by decide +kernel
-
-theorem perm3_pow_six : ∀ x : Perm (Fin 3), x ^ 6 = 1 := by decide +kernel
 
 theorem perm5_odd_order {x : Perm (Fin 5)} (h : Odd (orderOf x)) : x ^ 3 = 1 ∨ x ^ 5 = 1 := by
   have h1 : orderOf x ∣ 60 := orderOf_dvd_of_pow_eq_one (perm5_pow_sixty x)
@@ -114,7 +114,7 @@ theorem mem_alt_of_odd_order {n : ℕ} {x : Perm (Fin n)} (h : Odd (orderOf x)) 
 
 theorem exists_order_three_or_five (N : Subgroup (Perm (Fin 5))) (h2 : ¬ IsPGroup 2 N) :
     ∃ y ∈ N, orderOf y = 3 ∨ orderOf y = 5 := by
-  have hdvd : Nat.card N ∣ 120 := card_perm5 ▸ Subgroup.card_subgroup_dvd_card N
+  have hdvd : Nat.card N ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card N
   by_cases h3 : 3 ∣ Nat.card N
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have := Fintype.ofFinite N
@@ -193,7 +193,7 @@ theorem mem_of_normal_odd_five (K N : Subgroup (Perm (Fin 5))) (hNK : N ≤ K)
     rcases perm5_odd_order hxo with h | h
     · exact Or.inl (orderOf_eq_prime h hx1 (hp := ⟨Nat.prime_three⟩))
     · exact Or.inr (orderOf_eq_prime h hx1 (hp := ⟨Nat.prime_five⟩))
-  have hcardK : Nat.card K ∣ 120 := card_perm5 ▸ Subgroup.card_subgroup_dvd_card K
+  have hcardK : Nat.card K ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card K
   let N' : Subgroup K := N.subgroupOf K
   have hN' : N'.Normal := ⟨fun n hn g => by
     have := hnorm g g.2 n (by simpa [N', Subgroup.mem_subgroupOf] using hn)
@@ -222,9 +222,6 @@ theorem mem_of_normal_odd_five (K N : Subgroup (Perm (Fin 5))) (hNK : N ≤ K)
     simpa [N', Subgroup.mem_subgroupOf] using this
 
 
-theorem card_perm3 : Nat.card (Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm]; simp [Nat.factorial]
-
 theorem mem_of_normal_odd_three (K N : Subgroup (Perm (Fin 3))) (hNK : N ≤ K)
     (hnorm : ∀ k ∈ K, ∀ y ∈ N, k * y * k⁻¹ ∈ N) (h2 : ¬ IsPGroup 2 N) :
     ∀ x ∈ K, Odd (orderOf x) → x ∈ N := by
@@ -233,7 +230,7 @@ theorem mem_of_normal_odd_three (K N : Subgroup (Perm (Fin 3))) (hNK : N ≤ K)
   by_cases hx1 : x = 1
   · rw [hx1]; exact N.one_mem
   have hx3 : orderOf x = 3 := by
-    have h1 : orderOf x ∣ 6 := orderOf_dvd_of_pow_eq_one (perm3_pow_six x)
+    have h1 : orderOf x ∣ 6 := orderOf_dvd_of_pow_eq_one (perm_three_pow_six x)
     have h3 : orderOf x ∣ 3 := by
       have hc : Nat.Coprime (orderOf x) 2 := by
         refine Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr ?_)
@@ -245,7 +242,7 @@ theorem mem_of_normal_odd_three (K N : Subgroup (Perm (Fin 3))) (hNK : N ≤ K)
     rcases (Nat.dvd_prime Nat.prime_three).mp h3 with h | h
     · exact absurd (orderOf_eq_one_iff.mp h) hx1
     · exact h
-  have hcardN : Nat.card N ∣ 6 := card_perm3 ▸ Subgroup.card_subgroup_dvd_card N
+  have hcardN : Nat.card N ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card N
   have h3N : 3 ∣ Nat.card N := by
     by_contra h3
     apply h2
@@ -260,7 +257,7 @@ theorem mem_of_normal_odd_three (K N : Subgroup (Perm (Fin 3))) (hNK : N ≤ K)
   have := Fintype.ofFinite N
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card (G := ↥N) 3 (by rwa [← Nat.card_eq_fintype_card])
   have hy3 : orderOf (y : Perm (Fin 3)) = 3 := by rw [Subgroup.orderOf_coe]; exact hy
-  have hcardK : Nat.card K ∣ 6 := card_perm3 ▸ Subgroup.card_subgroup_dvd_card K
+  have hcardK : Nat.card K ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card K
   let N' : Subgroup K := N.subgroupOf K
   have hN' : N'.Normal := ⟨fun n hn g => by
     have := hnorm g g.2 n (by simpa [N', Subgroup.mem_subgroupOf] using hn)

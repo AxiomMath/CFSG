@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item1517StepsProofCon
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0Proof
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 

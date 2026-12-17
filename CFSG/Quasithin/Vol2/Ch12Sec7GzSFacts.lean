@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7GzSBrV
 public import CFSG.Certificates.Kernel.S1277KVlHom
 public import CFSG.Certificates.Kernel.S1277KVlSound
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSKap3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Data.List.GetD_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -12,7 +15,7 @@ namespace CFSG.Quasithin.H13.I1277
 
 open CFSG.Open CFSG.Quasithin.H13.S127.Mod Certificates.Data.S1277Struct Certificates.Data.S1277Cand
   Certificates.Data.S1277MLine Certificates.Data.S1277Facts
-open CFSG.KS.S1277Vl (det_one_of_mul mul_val_add)
+open CFSG.KS.S1277Vl (mul_val_add)
 open scoped IsMulCommutative
 
 namespace Fct
@@ -35,10 +38,6 @@ theorem comb_lt {u : Fin 3 → ℕ} (hu : ∀ i, u i < 2 ^ 6) (c : Fin 3 → ZMo
     · simpa using hu i
   unfold comb
   exact Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (hb 0) (hb 1)) (hb 2)
-
-theorem comb_single (u : Fin 3 → ℕ) (i : Fin 3) : comb u (Pi.single i 1) = u i := by
-  have h1 : (1 : ZMod 2).val = 1 := rfl
-  fin_cases i <;> simp [comb, h1]
 
 theorem inSpan_zero (u : Fin 3 → ℕ) : InSpan u 0 := ⟨0, comb_zero u⟩
 
@@ -181,7 +180,7 @@ theorem sl_hom_span (D : FrData H Q (Phi' Q) 6) (hR : D.rho.range ≤ Sig 6 φ)
       exact h1
     refine hker _ ⟨h, rfl⟩ fun i hi => ?_
     have hc := linCσ_apply hu (hsig h) (hpres h) (Pi.single i 1)
-    rw [hl, LinearMap.id_apply, comb_single, gP_of_lt _ hi] at hc
+    rw [hl, LinearMap.id_apply, KS.S1277Facts.comb_single, gP_of_lt _ hi] at hc
     exact hc.symm
   have hfker : f.ker = Q.subgroupOf H := by
     ext h
@@ -213,7 +212,7 @@ theorem sl_hom_span (D : FrData H Q (Phi' Q) 6) (hR : D.rho.range ≤ Sig 6 φ)
     exact Nat.eq_of_mul_eq_mul_left hQpos this
   have h6 : f.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
-    rw [h4, h168, card_sl32]
+    rw [h4, h168, E9P2.FinL3.card_sl3]
   exact MonoidHom.range_eq_top.1 h6
 
 omit [Finite G] in
@@ -374,7 +373,7 @@ theorem model_main_facts {V M M₀ : Subgroup G} [IsMulCommutative ↥V] {Γ : L
     exfalso
     obtain ⟨hVc, bp, hbp, -, hlen, hfix, hpair⟩ := hV
     have hVK : V ≤ M ⊓ Gz z := fun v hv => Subgroup.mem_inf.2 ⟨SP.hVM hv,
-      Subgroup.mem_centralizer_singleton_iff.2 (comm_of_isElemAbelian hVel hv hz)⟩
+      Subgroup.mem_centralizer_singleton_iff.2 (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVel hv hz)⟩
     have hVQ : V ≤ Q := by
       intro v hv
       obtain ⟨q, hq, hqv⟩ := hVc (C.cd ⟨v, hv⟩) (C.cd_lt _)

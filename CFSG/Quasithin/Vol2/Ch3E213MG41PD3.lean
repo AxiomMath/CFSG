@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PD2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +58,7 @@ theorem dihedral_or_large [Finite k]
       have hxJ : rhoP hvw x ∈ J :=
         Subgroup.mem_map_of_mem (rhoP hvw) (by rw [Subgroup.mem_subgroupOf]; exact hxH)
       have hzp : IsPGroup 2 (Subgroup.zpowers (rhoP hvw x)) :=
-        isPGroup_two_zpowers_of_mul_self_eq_one (by rw [← map_mul, hx2, map_one])
+        isPGroup_two_zpowers_of_mul_self (by rw [← map_mul, hx2, map_one])
       have hle : Subgroup.zpowers (rhoP hvw x) ≤
           borel (Q : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) k)) :=
         Subgroup.zpowers_le.mpr (hJQ hxJ)

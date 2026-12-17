@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Concl
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Split
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Psu
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,9 +22,6 @@ open CFSG.LocalAnalysis.RankThreeUC.S15
       3 ≤ CFSG.Open.pRank p A →
       Concl165Avoid (StatedSU (ℓ + 1) (2 ^ n) F) p q A
         ((StatedScalars (Fin (ℓ + 1)) F).subgroupOf (StatedSU (ℓ + 1) (2 ^ n) F))
-
-private theorem rk2Ord_three_one : rk2Ord 3 1 = 2 :=
-  (rk2Ord_eq_two_iff (by norm_num) (by norm_num)).2 (by norm_num)
 
 private theorem exceptionalOrders_PSU_eq_one_of_seven_le {N : ℕ} (hN : 7 ≤ N) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSU N 2 1 = (1, 1) := by
@@ -130,7 +128,7 @@ private theorem four_le_eM_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have h3 : ((3 : ℕ) : ZMod p) = 0 := by linear_combination h2
     have h3' : p ∣ 3 := (ZMod.natCast_eq_zero_iff 3 p).mp h3
     have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h3'
-    exact hm0ne (by rw [hp3]; exact rk2Ord_three_one)
+    exact hm0ne (by rw [hp3]; exact rk2Ord_three_one_eq_two)
   · have hx : (-(2 : ZMod p)) ^ (eM 2 p) = 1 := pow_orderOf_eq_one _
     have hx4 : (-(2 : ZMod p)) ^ 2 = 1 := by simpa [h] using hx
     have h4 : ((4 : ℕ) : ZMod p) = 1 := by
@@ -140,7 +138,7 @@ private theorem four_le_eM_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have h3 : ((3 : ℕ) : ZMod p) = 0 := by linear_combination h4
     have h3' : p ∣ 3 := (ZMod.natCast_eq_zero_iff 3 p).mp h3
     have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h3'
-    exact hm0ne (by rw [hp3]; exact rk2Ord_three_one)
+    exact hm0ne (by rw [hp3]; exact rk2Ord_three_one_eq_two)
   · have hx : (-(2 : ZMod p)) ^ (eM 2 p) = 1 := pow_orderOf_eq_one _
     have hx8 : (-(2 : ZMod p)) ^ 3 = 1 := by simpa [h] using hx
     have h8 : ((8 : ℕ) : ZMod p) = -1 := by
@@ -151,7 +149,7 @@ private theorem four_le_eM_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have h9' : p ∣ 9 := (ZMod.natCast_eq_zero_iff 9 p).mp h9
     have h3 : p ∣ 3 := hp.dvd_of_dvd_pow (by simpa using h9' : p ∣ 3 ^ 2)
     have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h3
-    exact hm0ne (by rw [hp3]; exact rk2Ord_three_one)
+    exact hm0ne (by rw [hp3]; exact rk2Ord_three_one_eq_two)
 
 private theorem dvd_two_pow_add_one_of_famTwA {K : Type} [Group K] [Finite K]
     {ℓ n q : ℕ} (hK : Rk2IsLabel K ⟨.twA, ℓ, n⟩) (hq : q.Prime) (hq2 : q ≠ 2)

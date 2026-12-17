@@ -14,13 +14,9 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 open scoped commutatorElement
 
-private theorem s888_card_sl23 : Nat.card SL23 = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 private theorem s888_card_of_iso {G : Type*} [Group G] {K : Subgroup G} (e : ↥K ≃* SL23) :
     Nat.card ↥K = 24 :=
-  (Nat.card_congr e.toEquiv).trans s888_card_sl23
+  (Nat.card_congr e.toEquiv).trans aqt_card_sl23
 
 private theorem s888_eq_of_le_of_card {G : Type*} [Group G] [Finite G] {P K : Subgroup G}
     (hle : P ≤ K) (hP : Nat.card ↥P = 24) (hK : Nat.card ↥K = 24) : P = K :=

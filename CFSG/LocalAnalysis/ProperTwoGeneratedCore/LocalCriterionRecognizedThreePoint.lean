@@ -7,6 +7,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma312
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionRecognizedThreePointCosets
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionRecognizedThreePointRoot
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ElementaryRecognition
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

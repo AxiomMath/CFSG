@@ -32,22 +32,6 @@ section Transport
 
 variable {M G : Type} [Group M] [Group G] (ι : M →* G)
 
-theorem centralizer_singleton_inf_range_eq_map (hι : Function.Injective ι) (x : M) :
-    Subgroup.centralizer ({ι x} : Set G) ⊓ ι.range =
-      (Subgroup.centralizer ({x} : Set M)).map ι := by
-  ext y
-  constructor
-  · rintro ⟨hy, m, rfl⟩
-    refine ⟨m, Subgroup.mem_centralizer_iff.2 fun h hh => ?_, rfl⟩
-    rw [Set.mem_singleton_iff.1 hh]
-    exact hι (by simpa only [map_mul] using
-      Subgroup.mem_centralizer_iff.1 hy (ι x) (Set.mem_singleton _))
-  · rintro ⟨m, hm, rfl⟩
-    refine ⟨Subgroup.mem_centralizer_iff.2 fun h hh => ?_, m, rfl⟩
-    rw [Set.mem_singleton_iff.1 hh]
-    simpa only [map_mul] using
-      congrArg ι (Subgroup.mem_centralizer_iff.1 hm x (Set.mem_singleton _))
-
 theorem centralizer_range_inf_range_eq_map_center (hι : Function.Injective ι) :
     Subgroup.centralizer (ι.range : Set G) ⊓ ι.range = (Subgroup.center M).map ι := by
   ext y
@@ -215,9 +199,6 @@ theorem exists_injective_hom_range_eq_of_isEm_eight {G : Type} [Group G] [Finite
 
 end M0Center
 
-theorem natCard_galoisField_two_one : Nat.card (GaloisField 2 1) = 2 := by
-  rw [GaloisField.card 2 1 one_ne_zero, pow_one]
-
 section RootThreeDef
 
 @[expose] noncomputable def rootThree (τ : Tag) (K : Type) [Field K] (α : Fin τ.rank → ℤ) :
@@ -236,15 +217,6 @@ theorem uSL_one_mul_self_of_two (h2 : (2 : K) = 0) : (uSL 1 : SL2 K) * uSL 1 = 1
   rw [Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;> simp [uSL, Matrix.mul_apply, Fin.sum_univ_two]
   linear_combination h2
-
-theorem uSL_one_ne_one : (uSL 1 : SL2 K) ≠ 1 := fun h => by
-  have := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  simp [uSL] at this
-
-theorem uSL_one_mul_vSL_one_ne_one : (uSL 1 * vSL 1 : SL2 K) ≠ 1 := fun h => by
-  have := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at this
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at this
 
 theorem uSL_mul_uSL_mul_vSL_mul_inv_of_two (h2 : (2 : K) = 0) :
     (uSL 1 : SL2 K) * (uSL 1 * vSL 1) * (uSL 1)⁻¹ = (uSL 1 * vSL 1)⁻¹ := by
@@ -278,7 +250,7 @@ theorem orderOf_pinnedElt_one [CharP K 2] (α : Fin τ.rank → ℤ) :
     have h1 : rootSL2 τ K α (uSL 1) = rootSL2 τ K α 1 := by
       rw [map_one, ← hx, h]
       rfl
-    exact uSL_one_ne_one
+    exact TableBF4Two.uSL_one_ne_one
       (CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_injective_of_two h2 α h1)
 
 theorem coe_rootThree [CharP K 2] {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
@@ -302,7 +274,7 @@ theorem orderOf_rootThree [CharP K 2] {α : Fin τ.rank → ℤ} (hα : IsRoot �
     have h1 : rootSL2 τ K α (uSL 1 * vSL 1) = rootSL2 τ K α 1 := by
       rw [map_one, ← hs, h]
       rfl
-    exact uSL_one_mul_vSL_one_ne_one
+    exact HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_ne_one
       (CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_injective_of_two h2 α h1)
 
 theorem pinnedElt_mul_rootThree_mul_inv [CharP K 2] {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
@@ -510,26 +482,6 @@ theorem eq_of_le_sup_zpowers_of_card_eq [Finite G] {b : G} {K D : Subgroup G}
 @[expose] def normalizerLines (H E : Subgroup G) (b : G) : Set (Subgroup G) :=
   {Z | ∃ g ∈ H ⊓ Subgroup.normalizer (E : Set G), Z = Subgroup.zpowers (g * b * g⁻¹)}
 
-theorem mem_normalizer_inf_centralizer {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
-    g ∈ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (Q : Set G), ∀ h ∈ Q ⊓ Subgroup.centralizer (Q : Set G),
-      g * h * g⁻¹ ∈ Q ⊓ Subgroup.centralizer (Q : Set G) := by
-    intro g hg h hh
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hg h).1 hh.1,
-      Subgroup.mem_centralizer_iff.2 fun q hq => ?_⟩
-    have hq' : g⁻¹ * q * g ∈ Q := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) q).1 hq
-      simpa using this
-    have hc : g⁻¹ * q * g * h = h * (g⁻¹ * q * g) := Subgroup.mem_centralizer_iff.1 hh.2 _ hq'
-    calc q * (g * h * g⁻¹) = g * (g⁻¹ * q * g * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * q * g)) * g⁻¹ := by rw [hc]
-      _ = g * h * g⁻¹ * q := by group
-  refine Subgroup.mem_normalizer_iff.2 fun h => ⟨key g hg h, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hh
-  have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-  rwa [e] at this
-
 end Abstract
 
 section TransportLines
@@ -701,7 +653,7 @@ theorem hUmax_E8_range {G : Type} [Group G] (ι : adjointGroup .E8 K →* G)
       Subgroup.centralizer ({ι (EPilot.pinnedElt .E8 (highRoot .E8) (1 : K))} : Set G) ⊓
           ι.range ≤ Subgroup.normalizer (P : Set G) →
       P ≤ (EPilot.highRadical .E8 K).map ι := by
-  rw [centralizer_singleton_inf_range_eq_map ι hι]
+  rw [map_cent_single ι hι]
   exact hUmax_map ι hι fun P hP hPC hN => le_highRadical_of_isPGroup_of_normalized hP hPC hN
 
 omit
@@ -750,7 +702,7 @@ theorem commute_pinnedX_one_mul_of_iform_eq_zero {γ β : Fin Tag.E8.rank → �
       (Subgroup.subset_closure ⟨1, rfl⟩) (Subgroup.subset_closure ⟨1, rfl⟩)
   have h2 : Commute (pinnedX .E8 K γ 1) (pinnedX .E8 K (-β) 1) :=
     EPilot.commute_of_iform_eq_zero (Or.inr (Or.inr rfl)) hγ (IsRoot.neg hβ)
-      (by rw [CFSG.LieType.Chevalley.iform_neg_right, h0, neg_zero])
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero])
       (Subgroup.subset_closure ⟨1, rfl⟩) (Subgroup.subset_closure ⟨1, rfl⟩)
   exact h1.mul_right h2
 

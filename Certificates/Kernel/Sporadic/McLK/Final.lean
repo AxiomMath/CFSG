@@ -12,6 +12,8 @@ import Mathlib.Tactic.IntervalCases
 public import Mathlib.GroupTheory.Perm.Basic
 import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -25,9 +27,6 @@ namespace CertificateChecks.KernelSpor.McLK
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC CFSG.KS.VO CFSG.KS.VO3 CFSG.KS.F3R
 open CFSG.Sporadic.McL.Native CFSG.Perm.Native CFSG.Sporadic.Th.Native CFSG.Sporadic.VecOrbit.Native
   CFSG.F3.Native
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 noncomputable abbrev OJ : VOrbit := v3Rec 275 PM AL BE PA LA
 
@@ -53,12 +52,6 @@ theorem orb_eq : orbitData () = OJ ∧ ∀ chunks,
   rw [tA, tB]
   exact h
 
-theorem ap_ofFn {N : Nat} {f : Nat → Nat} {x : Nat} (hx : x < N) (hf : f x < 2 ^ 32) :
-    ap (Array.ofFn (n := N) fun i => UInt32.ofNat (f i.val)) x = f x := by
-  unfold ap
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn, UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hf
-
 theorem inv_facts {x : Nat} (hx : x < 275) : r32 AL x < 275 ∧ r32 AL (r32 AL x) = x ∧
     r32 BE x < 275 ∧ r32 BI (r32 BE x) = x ∧ r32 BI x < 275 := by
   have h := allN_spec invAB_ok x hx
@@ -66,10 +59,10 @@ theorem inv_facts {x : Nat} (hx : x < 275) : r32 AL x < 275 ∧ r32 AL (r32 AL x
   exact h
 
 theorem al_get {x : Nat} (hx : x < 275) : ap OJ.alpha x = r32 AL x :=
-  ap_ofFn hx (by have := (inv_facts hx).1; omega)
+  J1K.ap_ofFn hx (by have := (inv_facts hx).1; omega)
 
 theorem be_get {x : Nat} (hx : x < 275) : ap OJ.beta x = r32 BE x :=
-  ap_ofFn hx (by have := (inv_facts hx).2.2.1; omega)
+  J1K.ap_ofFn hx (by have := (inv_facts hx).2.2.1; omega)
 
 theorem invB : invOK 275 OJ.beta (invT 275 OJ.beta) = true ∧
     ∀ y < 275, ap (invT 275 OJ.beta) y = r32 BI y :=
@@ -102,7 +95,7 @@ theorem inv_spec {j x : Nat} (hj : j < 9) (hx : x < 275) : LJ (2 * j) x < 275 �
   unfold invK at h0
   have hj' : j < Nat.div 18 2 := by change j < 18 / 2; omega
   have h := allN_spec (allN_spec h0 j hj') x hx
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
@@ -167,7 +160,7 @@ theorem gram_get {s : Nat} (hs : s < 177) : mclGramS s = true := by
   have h := mclGramSlAll (s / 10) hs'
   unfold mclGramSl at h
   have h' := allN_spec h (s % 10) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add (Nat.mul (s / 10) 10) (s % 10) = s := by
     change s / 10 * 10 + s % 10 = s
     omega
@@ -190,7 +183,7 @@ theorem gram_rule {s : Nat} (hs : s < 177) (h5 : 5 ≤ s) : r32 MclGL s < s ∧ 
     omega
   rw [e] at h
   dsimp only at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq] at h
   exact ⟨h.1, h.2.1, fun x hx => Nat.eq_of_beq_eq_true (allN_spec h.2.2 x hx)⟩
 
@@ -249,7 +242,7 @@ theorem word_spec {j x : Nat} (hj : j < 9) (hx : x < 275) :
     LJ (2 * j) x = List.foldr GJ x (chainWords ())[j]! := by
   rw [foldr_code, wl_eq hj]
   have h := allN_spec mclLettersW_ok j hj
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq] at h
   have h' : LJ (2 * j) x = SymTJ (r32 MclRO j) x := Nat.eq_of_beq_eq_true (allN_spec h.2 x hx)
   rw [h']
@@ -289,9 +282,9 @@ theorem schSl_spec {i lo len : Nat}
       schK LJ PTSJ POSJ PARJ LABJ CNTJ QB QL 6 i (lvAt LJ BJ 18 i t) k = true := by
   intro k h1 h2 h3 t ht
   unfold schSlK at h
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have h' := allN_spec h (k - lo) (by omega)
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add lo (k - lo) = k := by
     change lo + (k - lo) = k
     omega
@@ -341,7 +334,7 @@ theorem lv1_eq : levelLetters (chainLetters OJ) chainBase 1 = (lvK LJ BJ 18 1).t
   intro l hl
   have hl' : l < 18 := List.mem_range.1 hl
   have e : chainBase[0]! = 0 := rfl
-  rw [e, (letters_get.2 l hl' 0 (by norm_num)).1, Bool.eq_iff_iff, CFSG.KLC.E8.allN_iff]
+  rw [e, (letters_get.2 l hl' 0 (by norm_num)).1, Bool.eq_iff_iff, Raw.Orb.allN_iff]
   simp [BJ]
 
 theorem t2_eq : treeBFS 275 (subRoot ()) (chainLetters OJ) (levelLetters (chainLetters OJ) chainBase 1) =

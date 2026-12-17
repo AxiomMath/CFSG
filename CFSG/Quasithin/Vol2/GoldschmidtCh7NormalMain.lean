@@ -16,7 +16,7 @@ theorem stmt7_1_1_normal_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hD : ModelDic
     Stmt7_1_1_normal := by
   intro G _ _ T L I hyp hab hrow
   by_contra hnot
-  obtain ⟨t, htT, htL⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨t, htT, htL⟩ := not_le_iff_exists_mem_notMem.mp hnot
   exact false_of_not_normalizes hyp.fsu h37 h38 htT htL (hmodel_of_row hD hrow)
 
 theorem modelDichotomies_of :

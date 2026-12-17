@@ -37,3 +37,18 @@ theorem cartan_positive_form :
     ?_⟩ <;> rw [leadingMinors_eq_laplace] <;> decide +kernel
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.NoTvAut
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open Matrix
+
+public theorem det_symmetrizedCartan_E6 : Tag.E6.symmetrizedCartan.det = 3 := by
+  rw [Tag.symmetrizedCartan, Matrix.det_mul, det_cartan_E6]
+  change (1 : Matrix (Fin 6) (Fin 6) ℤ).det * 3 = 3
+  rw [Matrix.det_one, one_mul]
+
+end CFSG.StandardType.NoTvAut

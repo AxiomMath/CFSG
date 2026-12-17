@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisHomC
 public import CFSG.LocalAnalysis.SteinbergBVCcommHomocyclicFrattini
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bOrd
 public import CFSG.LargeExtraspecial.Bender
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -34,14 +35,9 @@ theorem dvd_six_of_dvd_torusIndex {p k : ℕ} (hpk : p ∣ k + 2)
     linear_combination h0
   exact (ZMod.natCast_eq_zero_iff 6 p).1 h6
 
-theorem eq_two_or_three_of_dvd_six {p : ℕ} (hp : p.Prime) (h : p ∣ 6) : p = 2 ∨ p = 3 := by
-  rcases (Nat.Prime.dvd_mul hp).1 (show p ∣ 2 * 3 from h) with h | h
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h)
-
 theorem not_dvd_torusIndex {q k : ℕ} (hq : q.Prime) (hq3 : 3 < q) (hqk : q ∣ k + 2) :
     ¬ q ∣ (k + 1) ^ 3 * k * (k ^ 2 + k + 1) := fun h => by
-  rcases eq_two_or_three_of_dvd_six hq (dvd_six_of_dvd_torusIndex hqk h) with h | h <;> omega
+  rcases prime_dvd_six hq (dvd_six_of_dvd_torusIndex hqk h) with h | h <;> omega
 
 theorem not_dvd_of_six_mul {p k N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpk : p ∣ k + 2)
     (h6 : 6 * N = (k + 1) ^ 3 * k * (k ^ 2 + k + 1)) : ¬ p ∣ N := by
@@ -64,7 +60,7 @@ theorem not_dvd_of_six_mul {p k N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpk : p
     · rw [show 3 * i ^ 2 + 3 * i + 1 = 3 * (i ^ 2 + i) + 1 by ring] at h
       have h1 : 3 ∣ 1 := (Nat.dvd_add_right (dvd_mul_right 3 _)).1 h
       omega
-  · rcases eq_two_or_three_of_dvd_six hp
+  · rcases prime_dvd_six hp
       (dvd_six_of_dvd_torusIndex hpk (h6 ▸ dvd_mul_of_dvd_right hpN 6)) with h | h
     · exact hp2 h
     · exact hp3 h
@@ -170,7 +166,7 @@ theorem u3SylOmega_of_griess (hgr : CFSG.Open.GriessAllModelsStatement) : U3SylO
     (Nat.mul_div_cancel' (Nat.ordProj_dvd _ _)).symm
   have hm : ¬ q ∣ (2 ^ n + 1) / q ^ e := Nat.not_dvd_ordCompl hq (by positivity)
   have hshape := CFSG.RankThree.PartOne.K1214.sylowShape_of_psu3Model hq (by omega) (by omega)
-    he1 hQ hm (CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2)
+    he1 hQ hm (EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2)
   obtain ⟨φ⟩ := CFSG.RankThree.PartOne.K1214.SylowShape.exists_equiv hq (center X) hZ hshape
     hSq hSidx
   have hab := homC_comm (p := q) (a := e) (r := 2) φ
@@ -203,7 +199,7 @@ theorem u3SylCount_of_griess (hgr : CFSG.Open.GriessAllModelsStatement) : U3SylC
   let φ : X ⧸ center X ≃* primeFormP hU (1 : Matrix (Fin 3) (Fin 3) (GaloisField 2 (2 * n))) :=
     φ₀
   obtain ⟨-, K, _, _, hK, ⟨ψ⟩⟩ :=
-    CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2
+    EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2
   have hKU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, by omega, by rw [hK, ← pow_mul, mul_comm]⟩
   obtain ⟨k, hk⟩ : ∃ k, 2 ^ n = k + 1 := ⟨2 ^ n - 1, (Nat.sub_add_cancel Nat.one_le_two_pow).symm⟩
   have : Finite (primeFormP hU (1 : Matrix (Fin 3) (Fin 3) (GaloisField 2 (2 * n)))) :=

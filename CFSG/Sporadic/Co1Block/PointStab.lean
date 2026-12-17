@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1Block.Perm
 public import CFSG.Sporadic.Schreier.Co1StabLift
+import Certificates.Kernel.Co1B.C2043
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem fix_iff_rho
     rw [e]
     rfl
   · intro e
-    exact Fin.ext (certVec_injective (Fin.isLt _) (by norm_num) e)
+    exact Fin.ext (CertificateChecks.KernelCo1B.certVec_inj (Fin.isLt _) (by norm_num) e)
 
 theorem fix_iff_stabH
     (g : GA) :
@@ -133,7 +134,7 @@ theorem fam_co1_order_point_stabilizer :
     rw [Subgroup.orderOf_coe, e, Subgroup.orderOf_mk]
     exact orderOf_stabT
   · exact (Nat.card_congr certRho.toEquiv).symm
-  · rw [card_GA_eq, CFSG.Sporadic.Co1.card_Co1]
+  · rw [Co1Schreier.card_GA, CFSG.Sporadic.Co1.card_Co1]
   · rw [CFSG.Sporadic.Co1.card_Co1]
 
 end CFSG.Sporadic.Co1Block

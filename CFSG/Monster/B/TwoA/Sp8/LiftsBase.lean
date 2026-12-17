@@ -46,23 +46,6 @@ theorem kappa_congr {q q' : Q} (h : q = q') (hq : rhoEquiv q ∈ Cgen) (hq' : rh
   subst h
   rfl
 
-theorem pauliQ_z : pauliQ (true, 0, 0) = zQ := by
-  rw [pauliQ, zQ]
-  congr 1
-  refine SpinCoord.ext rfl ?_ ?_
-  · rw [toSC_a, pauli_a, toC_zero]
-    rfl
-  · rw [toSC_δ, pauli_d, toD_zero]
-    rfl
-
-theorem pauliQ_omega : pauliQ (false, 63, 0) = wQ := by
-  rw [pauliQ, wQ, XQ_eq]
-  congr 1
-  refine SpinCoord.ext rfl ?_ ?_
-  · rw [toSC_a, pauli_a, ← ΩC_eq_toC]
-  · rw [toSC_δ, pauli_d, ΩC_eq_toC, thetaD_toC]
-    rfl
-
 theorem toD_deltaPair {i j : Fin 24} {w D : ℕ} (hb : bvec 24 w = Pi.single i 1 + Pi.single j 1)
     (h : Model.dualN w = D) : deltaPair i j = toD D := by
   rw [← h, ← mk_bvec_eq_toD, deltaPair, hb]

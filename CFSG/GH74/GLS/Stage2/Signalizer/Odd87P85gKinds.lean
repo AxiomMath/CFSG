@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.Stage2.Final.ClassicalF
 public import CFSG.RankThree.Coprime.InvolutionFixedRankBound
 public import CFSG.RankThree.PartOne.KE.A1Group
 public import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -59,7 +63,7 @@ theorem no_sylCfg_rank {G : Type} [Group G] [Finite G] (h3 : pRank 2 G = 3) {P E
     { toIsMulCommutative := hcomm
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
         Subtype.ext (by simpa [sq] using hcfg.F_sq g g.2) }
-  have := CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (p := 2) (by norm_num) hF (k := 4)
+  have := RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (p := 2) (by norm_num) hF (k := 4)
     (by rw [hcfg.card_F]; norm_num)
   omega
 
@@ -108,16 +112,6 @@ theorem no_sylCfg_two_class {G : Type} [Group G] [Finite G] {z : G} {S : Subgrou
   have hxe : IsConj x e := (htwo.invol_L e heLC he2 hnez).1
   have hzx : IsConj z x := hze.trans hxe.symm
   exact htwo.x_nonCentral (CFSG.GH74.GLS.Stage2.Final.isCentralInvolution_of_isConj hctx.central hzx)
-
-theorem zpow_eq_one_or_eq {Q : Type} [Group Q] {t : Q} (ht2 : t * t = 1) (n : ℤ) :
-    t ^ n = 1 ∨ t ^ n = t := by
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht2]
-  have hm : n = 2 * (n / 2) + n % 2 := (Int.mul_ediv_add_emod n 2).symm
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [hm, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem no_one_class {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {k : Kind}
     (hctx : Stage2Ctx G z k S) (hS128 : Nat.card S ≤ 128) {H₀ : Subgroup G}
@@ -222,13 +216,6 @@ theorem no_one_class {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {k
   rw [Nat.card_zpowers, hctx.orderOf_z, hcardE] at this
   omega
 
-theorem card_hasSL2Model {A : Type} [Group A] {q : ℕ} (h : HasSL2Model A (fun r => r = q)) :
-    Nat.card A = q * (q ^ 2 - 1) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv,
-    ← Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).toEquiv,
-    CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
-
 theorem exists_eight_mul_odd {q : ℕ} (hq : q % 8 = 3 ∨ q % 8 = 5) :
     ∃ m : ℕ, q * (q ^ 2 - 1) = 8 * m ∧ Odd m := by
   rcases hq with h | h
@@ -258,9 +245,9 @@ theorem card_S_le_128 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} (
   classical
   obtain ⟨hsup, hcomm, hinf⟩ := hprod
   obtain ⟨m, hm, hmodd⟩ := exists_eight_mul_odd hq
-  have hL₁ : Nat.card L₁ = 8 * m := by rw [card_hasSL2Model h₁, hm]
-  have hL₂ : Nat.card L₂ = 8 * m := by rw [card_hasSL2Model h₂, hm]
-  have hprodcard := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomm
+  have hL₁ : Nat.card L₁ = 8 * m := by rw [IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model h₁, hm]
+  have hL₂ : Nat.card L₂ = 8 * m := by rw [IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model h₂, hm]
+  have hprodcard := card_sup_mul_card_inf_of_forall_commute hcomm
   rw [hsup, hinf, hL₁, hL₂] at hprodcard
   have hLB : Nat.card (LBar z) = 32 * (m * m) := by
     have : (8 * m) * (8 * m) = 64 * (m * m) := by ring
@@ -273,8 +260,8 @@ theorem card_S_le_128 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} (
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   have hle : barOf z (RC S z) ≤ LBar z := by
     intro y hy
-    obtain ⟨u, hu, huP, rfl⟩ := mem_barOf_iff.mp hy
-    exact mem_barOf_iff.mpr ⟨u, hu, (Subgroup.mem_inf.mp huP).2, rfl⟩
+    obtain ⟨u, hu, huP, rfl⟩ := Final.Thm6.SL2Bound.bar_mem_barOf_iff.mp hy
+    exact Final.Thm6.SL2Bound.bar_mem_barOf_iff.mpr ⟨u, hu, (Subgroup.mem_inf.mp huP).2, rfl⟩
   have hdvd : Nat.card (RC S z) ∣ 32 * (m * m) := by
     rw [← hLB, ← hcardR]
     exact Subgroup.card_dvd_of_le hle

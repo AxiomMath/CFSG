@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public section
 
@@ -8,26 +11,6 @@ namespace CFSG.ComponentClassification.CatFC.KGHS3
 
 open Subgroup
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] (a b c d : G)
-    (hc : c ∈ center G) (hd : d ∈ center G) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have h1 : ⁅c, b * d⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hc (b * d)).symm
-  have h2 : ⁅a, d⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (mem_center_iff.mp hd a)
-  rw [commutatorElement_mul_left_eq_conj_mul, h1, commutatorElement_mul_right_eq_mul_conj, h2]
-  group
-
-theorem conj_eq_of_mem_center {G : Type*} [Group G] {c : G} (hc : c ∈ center G) (a : G) :
-    a * c * a⁻¹ = c := by
-  rw [mem_center_iff.mp hc a, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_mem_center {G : Type*} [Group G] {y a b : G}
-    (hb : ⁅y, b⁆ ∈ center G) : ⁅y, a * b⁆ = ⁅y, a⁆ * ⁅y, b⁆ := by
-  have key : ⁅y, a * b⁆ = ⁅y, a⁆ * (a * ⁅y, b⁆ * a⁻¹) := by
-    rw [commutatorElement_mul_right_eq_mul_conj]
-    simp only [mul_assoc]
-  rw [key, conj_eq_of_mem_center hb]
 
 theorem mem_center_of_commutator_mem {G : Type*} [Group G] [Group.IsPerfect G] (y : G)
     (Z : Subgroup G) (hZ : ∀ z ∈ Z, z ∈ center G) (h : ∀ g : G, ⁅y, g⁆ ∈ Z) :
@@ -68,12 +51,8 @@ theorem commutator_commutator_eq_self {M : Type*} [Group M] {X Y : Subgroup M}
   intro x hx x' hx'
   obtain ⟨y, hy, c, hc, rfl⟩ := hX x hx
   obtain ⟨y', hy', c', hc', rfl⟩ := hX x' hx'
-  rw [commutatorElement_mul_central _ _ _ _ hc hc']
+  rw [ggComm_mul_central _ _ _ _ hc hc']
   exact commutator_mem_commutator hy hy'
-
-theorem mk'_eq_one_iff' {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (x : G) :
-    QuotientGroup.mk' N x = 1 ↔ x ∈ N :=
-  QuotientGroup.eq_one_iff x
 
 theorem exists_mul_central_of_mem_map {Y : Type*} [Group Y] (N : Subgroup Y) {a : Y}
     (h : QuotientGroup.mk' (center Y) a ∈ N.map (QuotientGroup.mk' (center Y))) :
@@ -97,7 +76,7 @@ theorem le_center_of_normal_isSolvable {Y : Type*} [Group Y] (hY : CFSG.IsQuasis
     have hmem : QuotientGroup.mk' (center Y) x ∈ N.map (QuotientGroup.mk' (center Y)) :=
       Subgroup.mem_map_of_mem _ hx
     rw [hbot, Subgroup.mem_bot] at hmem
-    exact (mk'_eq_one_iff' _ _).mp hmem
+    exact (LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff _ _).mp hmem
   · exfalso
     have hdec : ∀ a : Y, ∃ n ∈ N, ∃ z ∈ center Y, a = n * z := fun a =>
       exists_mul_central_of_mem_map N (by rw [htop]; exact Subgroup.mem_top _)
@@ -106,7 +85,7 @@ theorem le_center_of_normal_isSolvable {Y : Type*} [Group Y] (hY : CFSG.IsQuasis
       intro a _ b _
       obtain ⟨n, hn, za, hza, rfl⟩ := hdec a
       obtain ⟨n', hn', zb, hzb, rfl⟩ := hdec b
-      rw [commutatorElement_mul_central _ _ _ _ hza hzb]
+      rw [ggComm_mul_central _ _ _ _ hza hzb]
       exact commutator_le_of_le le_rfl le_rfl (commutator_mem_commutator hn hn')
     have hperf : ⁅(⊤ : Subgroup Y), (⊤ : Subgroup Y)⁆ = ⊤ := Group.IsPerfect.commutator_eq_top
     have hNtop : N = ⊤ := eq_top_iff.mpr (hperf.symm.le.trans hcomm)
@@ -177,7 +156,7 @@ theorem exists_quasisimple_lift_of_hom {M Q : Type*} [Group M] [Group Q] (f : M 
     exact congrArg (QuotientGroup.mk' (center ↥K)) (Subtype.ext hyk)
   have hkerψ : ψ.ker = center ↥Y := by
     ext y
-    rw [MonoidHom.mem_ker, hψ, mk'_eq_one_iff']
+    rw [MonoidHom.mem_ker, hψ, LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff]
     constructor
     · intro hmem
       have hcent : ∀ k ∈ K, k * f y = f y * k := fun k hk =>
@@ -221,7 +200,7 @@ theorem quasisimple_range_of_ker_le_center {Y Q : Type*} [Group Y] [Group Q]
     exact congrArg (QuotientGroup.mk' (center f.range)) (Subtype.ext hy)
   have hkerψ : ψ.ker = center Y := by
     ext y
-    rw [MonoidHom.mem_ker, hψ, mk'_eq_one_iff']
+    rw [MonoidHom.mem_ker, hψ, LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff]
     constructor
     · intro hc
       refine mem_center_of_commutator_mem y f.ker (fun z hz => hker hz) (fun g => ?_)

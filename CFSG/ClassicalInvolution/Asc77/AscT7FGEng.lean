@@ -37,20 +37,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.ClassicalInvolution.Asc77
-
-theorem sq_eq_of_rel_gen {A : Type*} [Group A] (hc : ∀ x y : A, x * y = y * x) {za zb w s : A}
-    (h : za * (w * s) = (zb * za) * (w⁻¹ * s)) : w * w = zb := by
-  let _ : CommGroup A := { ‹Group A› with mul_comm := hc }
-  have h1 : za * s * (w * w) = za * s * zb := by
-    calc za * s * (w * w) = (za * (w * s)) * w := by ac_rfl
-      _ = ((zb * za) * (w⁻¹ * s)) * w := by rw [h]
-      _ = (za * s) * zb * (w⁻¹ * w) := by ac_rfl
-      _ = za * s * zb := by rw [inv_mul_cancel, mul_one]
-  exact mul_left_cancel h1
 
 namespace Thompson
 
@@ -65,7 +56,7 @@ theorem sq_eq_of_conj_gen {G : Type} [Group G] {W : Subgroup G}
       _ = (r * za * r⁻¹) * ((r * w * r⁻¹) * (r * s * r⁻¹)) := by group
       _ = (zb * za) * (w⁻¹ * s) := by rw [hrza, hrw, hrs]
   have hc' : ∀ x y : ↥W, x * y = y * x := fun x y => Subtype.ext (hcomm x x.2 y y.2)
-  have := sq_eq_of_rel_gen hc' (za := ⟨za, hza⟩) (zb := ⟨zb, hzb⟩) (w := ⟨w, hw⟩) (s := ⟨s, hs⟩)
+  have := sq_eq_of_rel hc' (za := ⟨za, hza⟩) (zb := ⟨zb, hzb⟩) (w := ⟨w, hw⟩) (s := ⟨s, hs⟩)
     (Subtype.ext h1)
   exact congrArg Subtype.val this
 end Thompson

@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item134Unconditional
 public import CFSG.RankThree.PartTwo.Sec14.Ronan149Holds
 public import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideRank
 public import CFSG.RankThree.PartTwo.Sec15.Gagen155R1HJYFactsOpen
+import Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 
@@ -20,7 +21,7 @@ theorem j2AutFixNine_holds :
     CFSG.RankThree.PartTwo.Sec17.Proof17Res3.j2_aut_eq_one_of_coprime hX hE hσ hfix
 
 theorem j2HasE25_holds : J2HasE25 := by
-  obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ := CFSG.SectionRank.J2_sylow5_square_witness
+  obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow5
   have hcomm : ∀ a ∈ ({x, y} : Set CFSG.Blueprint.NativeSporadic.J2),
       ∀ b ∈ ({x, y} : Set CFSG.Blueprint.NativeSporadic.J2), a * b = b * a := by
     intro a ha b hb

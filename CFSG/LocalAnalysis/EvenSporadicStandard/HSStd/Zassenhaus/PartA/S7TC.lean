@@ -120,7 +120,7 @@ theorem PA5.s7tc_hind (a : PA5 L t E z) {c : G} (hcK : c ∈ a.K₁) (i j l : �
         refine eq_inv_of_mul_eq_one_left ?_
         rw [← mul_assoc]; exact h
       rw [this]
-      exact Subgroup.inv_mem _ (Subgroup.mul_mem _ (mem_sup_left hcj) (mem_sup_right hcl))
+      exact Subgroup.inv_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left hcj) (Subgroup.mem_sup_right hcl))
     rw [a.O_inf] at hm
     exact Subgroup.mem_bot.1 hm
   rw [h1, one_mul] at h

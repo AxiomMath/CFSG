@@ -58,6 +58,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangChev
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcInn
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclicLabels
 import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevModel
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -66,27 +67,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.C14Exc
 
-
-private theorem kgLangS1EExcAux_nonabelian {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
-
-private theorem kgLangS1EExcAux_prod_range_three {K : Type} [Group K] (ξ : MulAut K) (e : K)
-    (hξe : ξ e = e) (he : e ^ 3 = 1) :
-    ((List.range 3).map fun i => (ξ ^ i) e).prod = 1 := by
-  have hpow : ∀ i : ℕ, (ξ ^ i) e = e := by
-    intro i
-    induction i with
-    | zero => rfl
-    | succ i ih => rw [pow_succ, MulAut.mul_apply, hξe, ih]
-  have hlist : (List.range 3).map (fun i => (ξ ^ i) e) = [e, e, e] := by
-    rw [show List.range 3 = [0, 1, 2] from rfl]
-    simp only [List.map_cons, List.map_nil, hpow 0, hpow 1, hpow 2]
-  rw [hlist]
-  simp only [List.prod_cons, List.prod_nil, mul_one]
-  have h3 : e * (e * e) = e ^ 3 := by rw [pow_succ, pow_succ, pow_one, mul_assoc]
-  rw [h3, he]
 
 private noncomputable def kgLangS1EExcAux_I (K₁ : Type) [Field K₁] :
     Set (MulAut (LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 7) K₁ false))) :=
@@ -134,7 +114,7 @@ theorem kgLangS1E_cont_E7
     have : IsSimpleGroup (CFSG.Blueprint.AdjointQuotient .E7 K₁) := hq.2.1
     exact eQ.isSimpleGroup
   have hna : ∃ a b : LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 7) K₁ false),
-      a * b ≠ b * a := kgLangS1EExcAux_nonabelian eQ.symm hq.2.2
+      a * b ≠ b * a := exists_noncomm_of_mulEquiv' eQ.symm hq.2.2
   intro K _ _ θ hcomm A hA hAIF α₀ hα₀ hα₀I hcard2 ξ hξ hξI J₀ hJ₀ hTor
   have hA0 : ∃ α ∈ A, α ≠ 1 ∧ kgInducedAut θ α ∈ kgLangS1EExcAux_I K₁ := by
     classical

@@ -182,7 +182,7 @@ theorem isQuasisimple_SL3_Γ₀ : CFSG.IsQuasisimple SL(3, d.Γ₀) :=
 
 theorem ker_a2Hom_le_center : d.a2Hom.ker ≤ center SL(3, d.Γ₀) := by
   have hq := d.isQuasisimple_SL3_Γ₀
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       (CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mp hq)
       d.a2Hom.ker with h | h
   · exact h

@@ -43,24 +43,6 @@ theorem mem_of_odd_orderOf {H N : Subgroup X} (hsq : ∀ x ∈ H, x ^ 2 ∈ N) {
   rw [h2]
   exact N.pow_mem (hsq x hxH) _
 
-theorem normal_closure_odd :
-    (Subgroup.closure {x : X | Odd (orderOf x)}).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    refine Subgroup.subset_closure ?_
-    show Odd (orderOf (g * x * g⁻¹))
-    have : orderOf (g * x * g⁻¹) = orderOf x :=
-      orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-    rw [this]; exact hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]; exact mul_mem hx hy
-  | inv x _ hx =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem hx
-
 theorem le_closure_odd_of_card [Finite X] {p : ℕ} (hp : p.Prime) (hodd : p ≠ 2)
     {S : Subgroup X} (hS : IsPGroup p S) : S ≤ Subgroup.closure {x : X | Odd (orderOf x)} := by
   intro s hs

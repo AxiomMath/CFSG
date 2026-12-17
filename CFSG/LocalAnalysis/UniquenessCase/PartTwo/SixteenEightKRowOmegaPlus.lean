@@ -25,7 +25,7 @@ theorem s16k_false_of_natOmegaPlus (h : S16gRowCtx D V₀ V L hV)
   let := hFin
   have ha1 : 1 ≤ a := by rcases ha with rfl | rfl <;> norm_num
   have ha2 : a ≤ 2 := by rcases ha with rfl | rfl <;> norm_num
-  have : CharP K 2 := s16k_charP_two_of_card (a := a) ha1 hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := a) ha1 hK
   generalize hm : n / 2 = m at hR
   have hm3 : 3 ≤ m := by
     rcases ha with rfl | rfl

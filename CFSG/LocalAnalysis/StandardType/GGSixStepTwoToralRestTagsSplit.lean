@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoToralRestTagsWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcRank
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerAdj
 public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,17 +49,6 @@ theorem map_le_centralizer_map {H V : Subgroup C} (h : V ≤ Subgroup.centralize
   rw [Subgroup.mem_centralizer_iff]
   rintro _ ⟨h', hh', rfl⟩
   rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_iff.mp (h hv)) h' hh']
-
-theorem map_centralizer_singleton (hψ : Function.Injective ψ) (c : C) :
-    (Subgroup.centralizer {c}).map ψ = ψ.range ⊓ Subgroup.centralizer {ψ c} := by
-  ext y
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine ⟨⟨u, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hu).map ψ
-  · rintro ⟨⟨u, rfl⟩, hy⟩
-    refine ⟨u, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-    exact Commute.of_map hψ (Subgroup.mem_centralizer_singleton_iff.mp hy)
 
 theorem splitWeyl_of_map {p : ℕ} (hψ : Function.Injective ψ) {V : Subgroup C} {Bs : Subgroup G}
     (hBs : Bs = V.map ψ) (hA : Nat.Coprime p (Nat.card (ggAutomizer ⊤ V)))
@@ -108,7 +98,7 @@ theorem splitWeyl_of_map {p : ℕ} (hψ : Function.Injective ψ) {V : Subgroup C
     have hL₁eq : (L₁.comap ψ).map ψ = L₁ := Subgroup.map_comap_eq_self hL₁le
     have hL' : IsComponentOf (L₁.comap ψ) (Subgroup.centralizer {v}) := by
       rw [← CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hψ, hL₁eq,
-        map_centralizer_singleton hψ]
+        map_cen_eq hψ]
       exact hL₁
     obtain ⟨hVN, Q, hQL, hQN, hQC⟩ := hcomp v hv hv1 _ hL'
     refine ⟨hL₁eq ▸ map_le_normalizer_map hVN ψ, Q.map ψ, hL₁eq ▸ Subgroup.map_mono hQL,

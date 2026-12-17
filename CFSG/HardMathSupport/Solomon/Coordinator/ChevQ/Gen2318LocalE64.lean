@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318Local
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -9,27 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
 open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318Local
 
 namespace Gen2318LocalE64Aux
-
-theorem charP_two_of_card_four (K' : Type) [Field K'] [Finite K'] (h : Nat.card K' = 4) :
-    CharP K' 2 := by
-  classical
-  have : Fintype K' := Fintype.ofFinite K'
-  obtain ⟨p, hchar, n, hp, hcard⟩ := FiniteField.card' K'
-  rw [Fintype.card_eq_nat_card, h] at hcard
-  have hdvd : p ∣ 4 := by
-    rw [hcard]
-    exact dvd_pow_self p (PNat.ne_zero n)
-  have hle : p ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
-  have hp2 : p = 2 := by
-    interval_cases p <;> first | rfl | exact absurd hdvd (by decide) | exact absurd hp (by decide)
-  rw [hp2] at hchar
-  exact hchar
-
-theorem pow3_pi {ι : Type} {K' : Type} [Field K'] (x : ι → rootsOfUnity 3 K') : x ^ 3 = 1 := by
-  funext j
-  apply Subtype.ext
-  have hj := (mem_rootsOfUnity 3 ((x j : rootsOfUnity 3 K') : K'ˣ)).1 (x j).2
-  simpa using hj
 
 section E6
 
@@ -66,7 +47,7 @@ theorem e6_four_witness {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2 ^ 2
     ∃ E P : Subgroup K, IsElemAbelian 3 E ∧ E ⊓ Subgroup.center K = ⊥ ∧
       5 ≤ CFSG.Open.pRank 3 E ∧ P ≠ ⊥ ∧ IsPGroup 2 P ∧ E ≤ Subgroup.normalizer (P : Set K) := by
   classical
-  have : CharP F 2 := charP_two_of_card_four F (by rw [hF]; norm_num)
+  have : CharP F 2 := charTwo_of_card_four F (by rw [hF]; norm_num)
   have h2F : (2 : F) = 0 := by
     have h := CharP.cast_eq_zero F 2
     exact_mod_cast h

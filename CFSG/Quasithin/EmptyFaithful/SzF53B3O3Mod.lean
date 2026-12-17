@@ -20,9 +20,6 @@ private theorem orth_l2_table : ∀ τ ∈ S5SylF,
     (∀ y ∈ commIterF orth S5SylF 2, orth.act τ y = y) ↔ τ ∈ S5ThatF := by
   decide +kernel
 
-private theorem S5That_le_S5Syl : ∀ τ ∈ S5ThatF, τ ∈ S5SylF := by
-  decide +kernel
-
 theorem card_S5That : Nat.card S5That = 4 := by
   have h : S5ThatF.card = 4 := by decide +kernel
   rw [← h, ← Nat.card_eq_finsetCard]
@@ -82,7 +79,7 @@ theorem IsOrthSec.relIndex_centralizer_l2 {F L X : Subgroup G} (h : IsOrthSec F 
       exact (hcS d (hcle hd')).mp hd'
     · intro hτ
       have hτS : τ ∈ S5Syl :=
-        (mem_S5Syl_iff τ).mpr (S5That_le_S5Syl τ ((mem_S5That_iff τ).mp hτ))
+        (mem_S5Syl_iff τ).mpr (F53.Stellmacher.tabF3_That_sub τ ((mem_S5That_iff τ).mp hτ))
       rw [← hPS] at hτS
       obtain ⟨d, hd, rfl⟩ := hτS
       have hdS : (d : G) ∈ S₀ := Subgroup.mem_subgroupOf.mp hd

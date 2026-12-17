@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowU62Dg
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCenter
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,15 +20,10 @@ open CFSG.Assembly.RankThreeEven (projSU)
 @[expose] noncomputable def r0 : Subgroup P6 :=
   torusD ⊔ (Subgroup.zpowers (permP6 cyc1) ⊔ Subgroup.zpowers (permP6 cyc2))
 
-theorem isPGroup_three_of_pow_three {G : Type} [Group G] {H : Subgroup G}
-    (h : ∀ x ∈ H, x ^ 3 = 1) : IsPGroup 3 H := by
-  intro x
-  exact ⟨1, Subtype.ext (by simpa using h x.1 x.2)⟩
-
 theorem diagSU_pow_three (d : diagSU) : d ^ 3 = 1 :=
   Subtype.ext (funext fun i => by
     rw [Subgroup.coe_pow, Pi.pow_apply]
-    exact u62_units_pow_three _)
+    exact AGLEmbedding.U62ThreeCent.units_pow_three _)
 
 theorem isPGroup_torusD : IsPGroup 3 torusD := by
   refine isPGroup_three_of_pow_three ?_
@@ -64,7 +61,7 @@ theorem isPGroup_r0 : IsPGroup 3 r0 := by
     rw [← map_mul, ← map_mul, cyc1_mul_cyc2.symm]
   have hW : IsPGroup 3 (Subgroup.zpowers (permP6 cyc1) ⊔ Subgroup.zpowers (permP6 cyc2) :
       Subgroup P6) :=
-    h1.to_sup_of_normal_left' h2 (Subgroup.zpowers_le.mpr (mem_normalizer_zpowers_of_commute hcomm))
+    h1.to_sup_of_normal_left' h2 (Subgroup.zpowers_le.mpr (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hcomm))
   exact isPGroup_torusD.to_sup_of_normal_left' hW
     (sup_le (Subgroup.zpowers_le.mpr (permP6_mem_normalizer _))
       (Subgroup.zpowers_le.mpr (permP6_mem_normalizer _)))
@@ -97,8 +94,8 @@ theorem comm_matrix6 {g h : S6} (hc : mk6 g * mk6 h = mk6 h * mk6 g) :
 
 theorem blockD_mem (a b : F4ˣ) : (![a, a, a, b, b, b] : Fin 6 → F4ˣ) ∈ diagSU := by
   rw [mem_diagSU, Fin.prod_univ_six]
-  have ha := u62_units_pow_three a
-  have hb := u62_units_pow_three b
+  have ha := AGLEmbedding.U62ThreeCent.units_pow_three a
+  have hb := AGLEmbedding.U62ThreeCent.units_pow_three b
   show a * a * a * b * b * b = 1
   calc a * a * a * b * b * b = (a * (a * a)) * (b * (b * b)) := by simp only [mul_assoc]
     _ = a ^ 3 * b ^ 3 := by simp only [pow_three]

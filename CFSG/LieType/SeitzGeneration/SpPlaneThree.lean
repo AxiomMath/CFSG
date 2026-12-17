@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.SpPlaneBlocksThree
 public import CFSG.LieType.SeitzGeneration.SpBlockPlanes
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerMixing
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,8 +26,8 @@ theorem exists_mixed_transCenter [Finite K] (h3 : (3 : K) ≠ 0)
   classical
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hNL : N ≠ L := fun h => hLN h.symm
-  obtain ⟨a, haL, ha1⟩ := exists_ne_one_of_one_lt_card (M := L) (by rw [hL]; norm_num)
-  obtain ⟨b, hbN, hb1⟩ := exists_ne_one_of_one_lt_card (M := N) (by rw [hN]; norm_num)
+  obtain ⟨a, haL, ha1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := L) (by rw [hL]; norm_num)
+  obtain ⟨b, hbN, hb1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := N) (by rw [hN]; norm_num)
   have ha1' : (a : StatedSp r K) ≠ 1 := fun h => ha1 (Subtype.ext h)
   have hb1' : (b : StatedSp r K) ≠ 1 := fun h => hb1 (Subtype.ext h)
   have ha3 : (a : StatedSp r K) ^ 3 = 1 := hexp a a.2
@@ -93,7 +94,7 @@ theorem exists_mixed_transCenter [Finite K] (h3 : (3 : K) ≠ 0)
       rw [this]
       exact L.zpow_mem haL k
     have : b ∈ L ⊓ N := ⟨hbL, hbN⟩
-    rw [inf_eq_bot_of_card_prime Nat.prime_three hL hN hLN, Subgroup.mem_bot] at this
+    rw [inf_eq_bot_of_card_prime' Nat.prime_three hL hN hLN, Subgroup.mem_bot] at this
     exact hb1 this
   have hao : orderOf (a : StatedSp r K) = 3 := orderOf_eq_prime ha3 ha1'
   have hbo : orderOf (b : StatedSp r K) = 3 := orderOf_eq_prime hb3 hb1'
@@ -103,7 +104,7 @@ theorem exists_mixed_transCenter [Finite K] (h3 : (3 : K) ≠ 0)
     · rw [Subgroup.closure_le]
       rintro _ (rfl | rfl)
       exacts [a.2, b.2]
-    · rw [card_closure_pair' Nat.prime_three hcommab hao hbo hind, hcard]
+    · rw [card_closure_pair_sq Nat.prime_three hcommab hao hbo hind, hcard]
       norm_num
   have hstabE : E ≤ spStab (P ⊔ Q) := by
     rw [← hEeq, Subgroup.closure_le]
@@ -137,10 +138,10 @@ theorem transCenter_of_mem_summand_three {E : Subgroup (StatedSp r K)} (hcard : 
     (i : Option {M : Subgroup ↥E // Nat.card M = 3}) {c : Fin r ⊕ Fin r → K}
     (hc : c ∈ spInnerSummand 3 E i) : TransCenter (centralizerSpan E) c := by
   rcases i with _ | ⟨M, hM⟩
-  · obtain ⟨t, htE, ht1⟩ := exists_ne_one_of_one_lt_card (M := E) (by rw [hcard]; norm_num)
+  · obtain ⟨t, htE, ht1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := E) (by rw [hcard]; norm_num)
     exact transCenter_of_fixed htE ht1
       (CFSG.RankThree.Classical.mem_fixSub.mp hc ⟨t, htE⟩ (Subgroup.mem_top _))
-  · obtain ⟨t, htM, ht1⟩ := exists_ne_one_of_one_lt_card (M := M) (by rw [hM]; norm_num)
+  · obtain ⟨t, htM, ht1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := M) (by rw [hM]; norm_num)
     exact transCenter_of_fixed t.2 (fun h => ht1 (Subtype.ext h))
       (spEnd_eq_of_mem_spLineSpace htM hc)
 
@@ -148,7 +149,7 @@ theorem transCenter_add_of_mem_summands_three {E : Subgroup (StatedSp r K)}
     (D : SpPlaneDecomp 3 E) {M : Subgroup ↥E} (hM : Nat.card M = 3) {y y' : Fin r ⊕ Fin r → K}
     (hy : y ∈ spPlaneFix E) (hy' : y' ∈ spLineSpace M) :
     TransCenter (centralizerSpan E) (y + y') := by
-  obtain ⟨t, htM, ht1⟩ := exists_ne_one_of_one_lt_card (M := M) (by rw [hM]; norm_num)
+  obtain ⟨t, htM, ht1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := M) (by rw [hM]; norm_num)
   have hker := D.ker_eq M hM t htM ht1
   have hmem : y + y' ∈ spLineFix M := by
     rw [hker.2]

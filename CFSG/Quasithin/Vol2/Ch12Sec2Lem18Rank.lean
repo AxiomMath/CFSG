@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem18Stmts
 public import CFSG.Quasithin.H13.A6S1372L24a
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem6
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_lift (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup X} [K.Normal]
   have hYker : Y ⊓ π.ker = K := by
     rw [hπ, QuotientGroup.ker_mk']
     exact inf_eq_right.mpr hKY
-  have hcardY := B1More.card_map_mul_card_inf_ker Y π
+  have hcardY := S143.card_map_mul_card_inf_ker_of_hom Y π
   rw [hYmap, hYker, hBd] at hcardY
   have hNcard : Nat.card ↥(K.subgroupOf Y) = Nat.card K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKY).toEquiv
@@ -127,7 +128,7 @@ theorem card_le_four_of_solvable [Group.IsSolvable X] (hp : p.Prime) (hp2 : p �
     exact CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable inferInstance
   set Eb := E.map π with hEb
   have hEbcard : Nat.card Eb = Nat.card E := by
-    have h := B1More.card_map_mul_card_inf_ker E π
+    have h := S143.card_map_mul_card_inf_ker_of_hom E π
     rw [hπ, QuotientGroup.ker_mk', hEO, Subgroup.card_bot, mul_one] at h
     exact h
   have hEb2 : ∀ e ∈ Eb, e * e = 1 := by
@@ -340,7 +341,7 @@ theorem lem12218TwoRank_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
       CFSG.SectionRank.isStronglyQuasithin_iff.mp
         (isStronglyQuasithin_of_pCoreOf_ne_bot_of_evenRank hH.qtke.2.2 hHs.1.2) p hp hp2
     have hrank : ∀ S : Subgroup ↥H, IsElemAbelian p S → ∀ d, Nat.card S = p ^ d → d ≤ 2 :=
-      fun S hS d hd => (CFSG.Quasithin.le_pRank hp le_top hS hd).trans hrk
+      fun S hS d hd => (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp le_top hS hd).trans hrk
     set E' := E.subgroupOf H with hE'
     have hE'c : Nat.card E' = Nat.card E :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv

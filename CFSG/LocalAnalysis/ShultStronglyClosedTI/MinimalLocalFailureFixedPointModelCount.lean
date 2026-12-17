@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedFieldOrbit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -73,7 +74,7 @@ theorem class_commute_of_common_fixed {H : Subgroup G} {z : G}
     intro s hs hsω
     have hsH : g * s * g⁻¹ ∈ H := (translate_mk_fixed_iff H g s).mp hsω
     have hsD : g * s * g⁻¹ ∈ involutionPointClass z := by
-      simpa only [inv_inv] using conj_mem_pointClass hs g⁻¹
+      simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hs g⁻¹
     have hsQ : g * s * g⁻¹ ∈ (Q : Set G) \ {1} := by
       rw [← class_inter_point h hQclass]
       exact ⟨hsD, hsH⟩
@@ -95,9 +96,9 @@ theorem class_product_odd_iff {H : Subgroup G} {z : G} (h : InvolutionPointLocal
     (hωb : rightCosetTranslate H ωb b = ωb) :
     Odd (orderOf (a * b)) ↔ (ωb ≠ ωa ∨ b = a) := by
   have haa : a * a = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (order_two_of_mem_pointClass h.distinguished_order ha)
+    mul_self_of_orderOf_eq_two (order_two_of_mem_pointClass h.distinguished_order ha)
   have hbb : b * b = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (order_two_of_mem_pointClass h.distinguished_order hb)
+    mul_self_of_orderOf_eq_two (order_two_of_mem_pointClass h.distinguished_order hb)
   constructor
   · intro hodd
     by_contra hcon
@@ -140,7 +141,7 @@ theorem class_fiber_card {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbed
   let Y := Subgroup.centralizer ({u} : Set G)
   let D := involutionPointClass z ∩ (Y : Set G)
   have hconjD : ∀ s ∈ D, ∀ a ∈ Y, a⁻¹ * s * a ∈ D := fun s hs a ha =>
-    ⟨conj_mem_pointClass hs.1 a, Y.mul_mem (Y.mul_mem (Y.inv_mem ha) hs.2) ha⟩
+    ⟨ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hs.1 a, Y.mul_mem (Y.mul_mem (Y.inv_mem ha) hs.2) ha⟩
   have hbase : Nat.card {s : G // s ∈ D ∧
       rightCosetTranslate H (rightCosetMk H 1) s = rightCosetMk H 1} =
       Nat.card ↥(((Q ⊓ Y : Subgroup G) : Set G) \ {1}) := by

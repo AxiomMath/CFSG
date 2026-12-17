@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71L28TwoFree
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -20,11 +23,6 @@ theorem trace_sq_of_det_eq_one [CharP K 2] {M : Matrix (Fin 2) (Fin 2) K} (hM : 
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   simp only [Fintype.card_fin, smul_eq_mul, Nat.cast_ofNat, h2, add_zero, sq]
 
-theorem coe_sl_mul (x r : SL(2, K)) :
-    ((x * r : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) =
-      (x : Matrix (Fin 2) (Fin 2) K) * (r : Matrix (Fin 2) (Fin 2) K) :=
-  rfl
-
 theorem coe_sl_one : ((1 : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = 1 :=
   rfl
 
@@ -33,20 +31,6 @@ theorem coe_sl_pow (x : SL(2, K)) (n : ℕ) :
   induction n with
   | zero => rw [pow_zero, pow_zero, coe_sl_one]
   | succ n ih => rw [pow_succ, pow_succ, coe_sl_mul, ih]
-
-theorem coe_sl_inv_mul (x : SL(2, K)) :
-    ((x⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * (x : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← coe_sl_mul, inv_mul_cancel, coe_sl_one]
-
-theorem sl_ext {x y : SL(2, K)}
-    (h : (x : Matrix (Fin 2) (Fin 2) K) = (y : Matrix (Fin 2) (Fin 2) K)) : x = y :=
-  Subtype.ext h
-
-theorem trace_conj_sl2 (x r : SL(2, K)) :
-    ((x * r * x⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K).trace =
-      ((r : SL(2, K)) : Matrix (Fin 2) (Fin 2) K).trace := by
-  rw [coe_sl_mul, coe_sl_mul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, coe_sl_inv_mul,
-    Matrix.one_mul]
 
 theorem eq_zero_or_one_of_pow_four (hK : Nat.card K = 8) {t : K} (ht : t ^ 4 = t) :
     t = 0 ∨ t = 1 := by
@@ -151,7 +135,7 @@ theorem sl28_eq_bot_of_normalizes_seven (hK : Nat.card K = 8) {x : SL(2, K)} (hx
     rw [e, coe_sl_pow, trace_sq_of_det_eq_one (r ^ 2).2, hsq, ← pow_mul]
   have hsix : ∀ t : SL(2, K), ((t : SL(2, K)) : Matrix (Fin 2) (Fin 2) K).trace = 0 ∨
       ((t : SL(2, K)) : Matrix (Fin 2) (Fin 2) K).trace = 1 → t ^ 6 = 1 := fun t ht =>
-    sl_ext (by rw [coe_sl_pow, coe_sl_one]; exact mat2_pow_six_eq_one_of_trace t.2 ht)
+    sl_eq (by rw [coe_sl_pow, coe_sl_one]; exact mat2_pow_six_eq_one_of_trace t.2 ht)
   rcases hcases with h1 | h2 | h4
   ·
     rw [h1, pow_one] at hrk
@@ -163,9 +147,9 @@ theorem sl28_eq_bot_of_normalizes_seven (hK : Nat.card K = 8) {x : SL(2, K)} (hx
     have hx3' : ((x : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) ^ 3 = 1 := by
       rw [← coe_sl_pow, hx3, coe_sl_one]
     have hx1' : ((x : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) ≠ 1 := fun h =>
-      hx1 (sl_ext (by rw [h, coe_sl_one]))
+      hx1 (sl_eq (by rw [h, coe_sl_one]))
     have h9 := mat2_pow_nine_eq_one_of_commute hK hdx hx3' hx1' hdr hcomm
-    have h9' : r ^ 9 = 1 := sl_ext (by rw [coe_sl_pow, h9, coe_sl_one])
+    have h9' : r ^ 9 = 1 := sl_eq (by rw [coe_sl_pow, h9, coe_sl_one])
     have := orderOf_dvd_of_pow_eq_one h9'
     rw [hor] at this
     norm_num at this

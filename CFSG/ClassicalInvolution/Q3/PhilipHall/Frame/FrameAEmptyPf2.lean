@@ -83,16 +83,6 @@ end Datum
 
 section Setup
 
-theorem aviol_ne_involution {Y : Type} [Group Y] [Finite Y] {Λ : Set (Subgroup Y)}
-    (hΩ : HypOmegaGen Λ) {K J : Subgroup Y} {zK zJ : Y} (hK : K ∈ Λ)
-    (h : AViol Λ K J zK zJ) : zJ ≠ zK := by
-  intro he
-  subst he
-  refine h.not_nbr ?_
-  obtain ⟨R, hR, hRJ, -⟩ := exists_mem_RSet_ge h.mem (isPGroup_two_bot' (G := Y)) bot_le
-  exact ⟨h.mem, h.ne, R, hR, hRJ.1,
-    hRJ.1.trans (Sec6Gen.le_normalizer_of_twin hΩ h.mem hK h.ne h.hzJ h.hzK)⟩
-
 variable {G : Type} [Group G] [Finite G] {K J : Subgroup G} {z t a g : G}
 
 theorem std20Frame_of_nbrTwin (h : FrameIIHyp K J z t a g)
@@ -161,13 +151,13 @@ theorem std20Frame_of_nbrTwin (h : FrameIIHyp K J z t a g)
         have htK : t ∈ K := (Subgroup.mem_inf.mp hmem).1
         rcases hzK.unique t htK hzJ.sq with h3 | h3
         · exact hzJ.ne_one h3
-        · exact aviol_ne_involution hΩ hKΩ h.viol h3
+        · exact AViol.ne_involution_gen hΩ hKΩ h.viol h3
       · have hmem : t ∈ Subgroup.zpowers v ⊔ V' := Subgroup.mem_sup_left htV
         rw [h2] at hmem
         have htK : t ∈ K' := (Subgroup.mem_inf.mp hmem).1
         rcases hzK'.unique t htK hzJ.sq with h3 | h3
         · exact hzJ.ne_one h3
-        · exact aviol_ne_involution hΩ hKΩ h.viol h3
+        · exact AViol.ne_involution_gen hΩ hKΩ h.viol h3
   exact ⟨K', S, K ⊓ (S : Subgroup G), K' ⊓ (S : Subgroup G), ⨆ U ∈ η, U, Subgroup.zpowers v,
     ⟨h.nonabelian, h.gen, h.hyp, h.cls, h.twoGroup, h.sylow8 _ hR, h.viol, h.hne, htw', hswap, htKK,
       h.star, hSz, hR, inf_le_right, hR', inf_le_right, hrset, hW, hWS, hWN, hVU, hVS, hVW, htV⟩⟩

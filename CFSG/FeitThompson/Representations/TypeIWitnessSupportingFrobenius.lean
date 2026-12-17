@@ -3,6 +3,9 @@ module
 public import CFSG.FeitThompson.Statements.TauThirteenTypeIStatements
 public import CFSG.FeitThompson.Statements.SignalizerTypeStatements
 import CFSG.FeitThompson.OddOrder.TypeISmallerPrimeFrobenius
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -53,19 +56,6 @@ theorem mem_elementaryAbelianRanks_hallCore_of_le_hallCoreOf {L P : Subgroup G}
   exact (Subgroup.inclusion_injective hsub).comp
     (Subgroup.subgroupOfEquivOfLe hPL).symm.injective
 
-theorem natCard_hallCoreOf_eq (L : Subgroup G) :
-    Nat.card ↥(hallCoreOf L) = Nat.card ↥(hallCore ↥L) := by
-  rw [hallCoreOf_eq]
-  exact (Nat.card_eq_of_bijective _ (Subgroup.equivMapOfInjective _ _
-    L.subtype_injective).bijective).symm
-
-theorem map_subtype_ne_bot_of_ne_bot {L : Subgroup G} {U : Subgroup ↥L} (hU : U ≠ ⊥) :
-    U.map L.subtype ≠ ⊥ := by
-  intro hbot
-  refine hU ?_
-  rw [← Subgroup.comap_map_eq_self_of_injective L.subtype_injective (H := U), hbot]
-  simp
-
 theorem isInternalSemidirectProduct_hallCoreOf_map {L : Subgroup G} {U : Subgroup ↥L}
     (hU : (hallCore ↥L).IsComplement' U) :
     FreeCore.IsInternalSemidirectProduct L (hallCoreOf L) (U.map L.subtype) where
@@ -84,7 +74,7 @@ theorem isFixedPointFreeOn_map_subtype {L : Subgroup G} {U : Subgroup ↥L}
   intro b hb hb1
   obtain ⟨u, hu, rfl⟩ := hb
   have hu1 : u ≠ 1 := fun h => hb1 (by rw [h]; rfl)
-  rw [centralizerIn_eq, centralizer_coe_zpowers]
+  rw [centralizerIn_eq, centralizer_zpowers_om]
   refine le_antisymm (fun z hz => ?_) bot_le
   have hzH : z ∈ hallCoreOf L := hz.1
   have hzC : z ∈ centralizer ({(L.subtype u : G)} : Set G) := hz.2
@@ -130,7 +120,7 @@ theorem FPF_type_i_witness_supporting_frobenius
   have hsmall' : ∀ q : ℕ, q.Prime → q < p → 2 ∈ elementaryAbelianRanks q ↥L →
       q ∣ Nat.card ↥(hallCore ↥L) := by
     intro q hq hqp hplaneq
-    rw [← natCard_hallCoreOf_eq L]
+    rw [← natCard_hallCoreOf L]
     exact hsmall q hq hqp L hL hLI (le_elementaryAbelianPRank hq.one_lt hplaneq)
   obtain ⟨U, hUbot, hUcompl, hUfree⟩ :=
     exists_isComplement'_hallCore_of_isTypeI hG.odd_natCard hLI hnotTI hp hplane hsmall'
@@ -145,7 +135,7 @@ theorem FPF_type_i_witness_supporting_frobenius
   obtain ⟨-, T, hTu, -, -, hTsd, -, -, -, -⟩ := hiv x hxA hnotle
   have hCM : centralizer ({x} : Set G) ≤ M := by
     refine le_trans ?_ hnorm
-    rw [← centralizer_coe_zpowers x]
+    rw [← centralizer_zpowers_om x]
     exact Subgroup.centralizer_le_normalizer _
   have hTM : T = M := (hTu.eq_of_isCoatom hM hCM).symm
   subst hTM

@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.Asc72Width
 public import CFSG.Timmesfeld.Bridge.Asc72Triangle
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeHyperplaneGeneration
 public import CFSG.LocalAnalysis.LargeEvenClassification.InvariantKernel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,18 +30,6 @@ theorem commute_of_inv_mul_mem_two (hD : IsOddTransp D) {P : Subgroup G} (hP : I
       rw [hD.eq_of_mul_eq_one hx hi]
     · rw [hi, pow_succ] at h
       exact absurd h (by simp [Nat.not_odd_iff_even])
-
-theorem conj_eq_of_odd {x y : G} (hx : x * x = 1) (hy : y * y = 1) {k : ℕ}
-    (hk : orderOf (x * y) = 2 * k + 1) : (x * y) ^ k * x * ((x * y) ^ k)⁻¹ = y := by
-  have hpow : (x * y) ^ (2 * k + 1) = 1 := hk ▸ pow_orderOf_eq_one _
-  have hc := mul_zpow_mul_eq_zpow_neg_mul hx hy (-(k : ℤ))
-  rw [neg_neg, zpow_natCast, zpow_neg, zpow_natCast] at hc
-  calc (x * y) ^ k * x * ((x * y) ^ k)⁻¹ = (x * y) ^ k * (x * y) ^ k * x := by
-        rw [mul_assoc, hc, mul_assoc]
-    _ = (x * y) ^ (2 * k + 1) * (x * y)⁻¹ * x := by
-        rw [← pow_add, pow_succ, mul_inv_cancel_right, two_mul]
-    _ = y := by
-        rw [hpow, one_mul, mul_inv_rev, inv_mul_cancel_right, inv_eq_of_mul_eq_one_right hy]
 
 theorem mem_closure_pair_iff_of_commute {u v : G} (hu : u * u = 1) (hv : v * v = 1)
     (hc : Commute u v) {g : G} :
@@ -218,7 +207,7 @@ theorem reach_of_inv_mul_mem_odd [Finite G] (hD : IsOddTransp D) (hN : IsNormalS
   obtain ⟨y₀, hy₀, hne, hc₀⟩ := hnb x hx
   have hle := odd_normal_le_compStab hD hN hodd hx hy₀ hne hc₀
   obtain ⟨k, hk⟩ := hoddxy
-  have hconj := conj_eq_of_odd (hD.mul_self_eq_one hx) (hD.mul_self_eq_one hy) hk
+  have hconj := odd_conj (hD.mul_self_eq_one hx) (hD.mul_self_eq_one hy) hk
   have hmem : (x * y) ^ k ∈ N := by
     rw [hD.inv_eq hx] at hxy
     exact N.pow_mem hxy k
@@ -252,7 +241,7 @@ theorem reach_of_reach_quotient (hD : IsOddTransp D) {N : Subgroup G} [N.Normal]
         · exact reach_trans hxb (reach_of_commute hb hp hc)
         · exfalso
           have hsq : (QuotientGroup.mk' N (b * p)) ^ 2 = 1 := by
-            rw [map_mul, ← commute_iff_mul_sq_eq_one]
+            rw [map_mul, ← commute_iff_sq_eq_one]
             · exact hcomm
             · rw [← map_mul, hD.mul_self_eq_one hb, map_one]
             · rw [← map_mul, hD.mul_self_eq_one hp, map_one]

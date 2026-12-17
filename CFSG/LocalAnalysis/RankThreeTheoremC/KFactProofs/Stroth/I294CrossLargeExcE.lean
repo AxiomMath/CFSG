@@ -7,6 +7,7 @@ import CFSG.LieType.SeitzGeneration.ExcTorusE6Four
 import CFSG.LieType.SeitzGeneration.ExcTorusE7Four
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -57,7 +58,7 @@ theorem abelOrRankFour_E7 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prim
   · obtain rfl : p = 7 := eq_seven_of_lt_eleven hp h7 (by omega)
     obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card F : ℕ) : ZMod 7) = e := ⟨_, rfl⟩
     have hd : e ∣ 6 := he ▸ orderOf_natCast_dvd_pred hp hpF
-    rcases cases_dvd_six hd with rfl | rfl | rfl | rfl
+    rcases eq_of_dvd_six hd with rfl | rfl | rfl | rfl
     · obtain ⟨E, hE, hc⟩ := exists_elemAbelian_E7_one F hp (by norm_num) he
       exact AbelOrRankFour.of_elemAbelian hp hE hc (by norm_num)
     · obtain ⟨E, hE, hc⟩ := exists_elemAbelian_E7_two F hp (by norm_num) he
@@ -89,7 +90,7 @@ theorem abelOrRankFour_E8 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prim
   · obtain rfl : p = 7 := eq_seven_of_lt_eleven hp h7 (by omega)
     obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card F : ℕ) : ZMod 7) = e := ⟨_, rfl⟩
     have hd : e ∣ 6 := he ▸ orderOf_natCast_dvd_pred hp hpF
-    rcases cases_dvd_six hd with rfl | rfl | rfl | rfl
+    rcases eq_of_dvd_six hd with rfl | rfl | rfl | rfl
     · obtain ⟨E, hE, hc⟩ := exists_elemAbelian_E8_one F hp (by norm_num) he
       exact AbelOrRankFour.of_elemAbelian hp hE hc (by norm_num)
     · obtain ⟨E, hE, hc⟩ := exists_elemAbelian_E8_two F hp (by norm_num) he

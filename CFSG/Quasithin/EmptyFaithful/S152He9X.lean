@@ -40,15 +40,6 @@ theorem mem_M_of_mem_Sw (hs : Setting152 T Mc M) (hH : IsHStar T M H)
   have := hmp.le_of_lt hTX hXH
   exact (this ⟨⟨x, hx⟩, hπ, rfl⟩).2
 
-theorem eq_one_of_pow_two_three {X : Type*} [Group X] {x : X} {a b : ℕ} (h2 : x ^ 2 ^ a = 1)
-    (h3 : x ^ 3 ^ b = 1) : x = 1 := by
-  have hd : orderOf x ∣ Nat.gcd (2 ^ a) (3 ^ b) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  have hg : Nat.gcd (2 ^ a) (3 ^ b) = 1 :=
-    Nat.Coprime.pow a b (by norm_num : Nat.Coprime 2 3)
-  rw [hg] at hd
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 hd)
-
 theorem exists_E (h : WrH H T K₁ K₂ π) :
     ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian 3 E ∧ Nat.card E = 9 ∧
       (∀ (x : G) (hx : x ∈ H), x ∈ E → π ⟨x, hx⟩ ∈ W5.E0) ∧
@@ -67,7 +58,7 @@ theorem exists_E (h : WrH H T K₁ K₂ π) :
     have hxk : x ∈ CFSG.Open.pCore 2 ↥H := by rw [← h.ker_eq]; exact hπx
     obtain ⟨b, hb⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup 2 :
       IsPGroup 2 ↥(CFSG.Open.pCore 2 ↥H)) ⟨x, hxk⟩
-    exact eq_one_of_pow_two_three (a := b) (b := a)
+    exact eq_one_of_pow_two_three (m := b) (k := a)
       (by simpa using congrArg (fun y : ↥(CFSG.Open.pCore 2 ↥H) => (y : ↥H)) hb)
       (by simpa using congrArg (fun y : ↥E' => (y : ↥H)) ha)
   let ψ : ↥E' →* ↥W5.E0 := (π.comp E'.subtype).codRestrict W5.E0 (fun x => hE'P x.1 x.2)

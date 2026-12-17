@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section7Cor713Defs
 public import CFSG.GH74.Uniqueness.Section6Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.Helpers
 
 public section
 
@@ -21,16 +23,6 @@ theorem Cor713.closure_zHull_eq_top (Z : Set X) (F : Subgroup X) :
   rw [e]
   exact Subgroup.closure_closure_coe_preimage
 
-theorem Cor713.two_le_twoRank_of_fourGroup {G : Type*} [Group G] [Finite G]
-    (hrank : CFSG.BenderSuzuki.PFchapter1section1.TwoRankAtLeastTwo G) : 2 ≤ Open.twoRank G := by
-  obtain ⟨E, hcard, hsquare⟩ := hrank
-  have hE : Open.IsElemAbelian 2 E := by
-    refine ⟨CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one hsquare, ?_⟩
-    intro e he
-    exact congrArg Subtype.val (hsquare ⟨e, he⟩)
-  exact CFSG.TwoRankLowerBound.Helpers.le_twoRank_of_elementary G E hE 2
-    (by simpa only [Nat.reducePow] using hcard)
-
 theorem ZDSetup.cor713_two_le_twoRank_zHull
     (S : ZDSetup X Z M) {F : Subgroup X} (hF : F ≠ ⊤)
     (hFM : ¬ F ≤ M) (hne : (Z ∩ ((F ⊓ M : Subgroup X) : Set X)).Nonempty)
@@ -48,7 +40,7 @@ theorem ZDSetup.cor713_two_le_twoRank_zHull
     have h := orderOf_eq_prime_iff.mp h2
     exact ⟨h.2, h.1⟩
   have h4 := hnat.twoRankAtLeastTwo_of_not_solvable_of_involutionCore_eq_top hcore hns
-  exact Cor713.two_le_twoRank_of_fourGroup
+  exact ComponentClassification.AschbacherTheorem5.FusionTwo.two_le_twoRank_of_four
     (CFSG.BenderSuzuki.twoRankAtLeastTwo_of_injective
       (((M ⊓ zHull Z F).subgroupOf (zHull Z F)).subtype)
       (Subgroup.subtype_injective _) h4)
@@ -74,9 +66,9 @@ theorem ZDSetup.cor713_centralizes_of_theorem4b (S : ZDSetup X Z M) (hT4b : Theo
       have hβ : conjugate M g ∈ omegaFix M (O : Set X) := by
         rw [S.prodDisc.mem_omegaFix_iff]
         refine ⟨⟨g, rfl⟩, fun w hw => ?_⟩
-        rw [mem_conjugate_iff]
+        rw [Bender.mem_conjugate_iff_mul_inv]
         exact hOM ((Subgroup.mem_normalizer_iff.mp (hOnorm hgL) w).mp hw)
-      have h' := conjugate_eq_iff_mem_normalizer.mp (h _ hβ)
+      have h' := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (h _ hβ)
       rw [S.prodDisc.normalizer_eq_self] at h'
       exact hgM h'
   have h2 : ∀ y ∈ Z, y ∈ F → ∀ w ∈ O, w * y = y * w := by

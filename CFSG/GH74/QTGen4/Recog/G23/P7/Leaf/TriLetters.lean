@@ -5,6 +5,9 @@ public import CFSG.GH74.QTGen4.Recog.G23.P7.TriData
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Assembly
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.VertexLetters
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.TriClassify
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,12 +95,6 @@ theorem relator_inv_of_inv {t x y : X} (ht : t * t = 1) (hx : t * x * t = x⁻¹
   have h1 := congrArg (MulAut.conj t) h
   simp only [map_mul, map_inv, map_one, MulAut.conj_apply, hx', hy', inv_inv] at h1
   exact h1
-
-theorem commute_of_rel {x y : X} (h : x⁻¹ * y⁻¹ * x * y = 1) : Commute x y := by
-  have h' : (y * x)⁻¹ * (x * y) = 1 := by
-    calc (y * x)⁻¹ * (x * y) = x⁻¹ * y⁻¹ * x * y := by group
-      _ = 1 := h
-  exact (inv_mul_eq_one.mp h').symm
 
 theorem inv_mul_mul_inv_of_comm {x y : X} (h : x * y = y * x) : x⁻¹ * y * x * y⁻¹ = 1 := by
   calc x⁻¹ * y * x * y⁻¹ = x⁻¹ * (y * x) * y⁻¹ := by group
@@ -210,57 +207,6 @@ theorem closure_four_eq_sup_of_sign {H H₁ H₂ : Subgroup G} {e : Fin 6 → G}
     Subgroup.closure ({x 0, x 1, x 2, x 3} : Set G) = H₁ ⊔ H₂ :=
   (closure_four_congr h0 h1 h2 h3).trans (closure_four_eq_sup hlet)
 
-theorem eq_one_of_mem_of_card_eq_three [Finite G] {A B : Subgroup G} (hA : Nat.card A = 3)
-    (hB : Nat.card B = 3) (hAB : A ≠ B) {x : G} (hxA : x ∈ A) (hxB : x ∈ B) : x = 1 := by
-  by_contra hx
-  have hd : orderOf x ∣ 3 := by
-    have h := orderOf_dvd_natCard (⟨x, hxA⟩ : A)
-    rw [Subgroup.orderOf_mk, hA] at h
-    exact h
-  have h3 : orderOf x = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hx
-    · exact h
-  have hzA : Subgroup.zpowers x = A :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hxA)
-      (le_of_eq (by rw [Nat.card_zpowers, h3, hA]))
-  have hzB : Subgroup.zpowers x = B :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hxB)
-      (le_of_eq (by rw [Nat.card_zpowers, h3, hB]))
-  exact hAB (hzA.symm.trans hzB)
-
-theorem exists_ne_one_of_card_eq_three [Finite G] {A : Subgroup G} (hA : Nat.card A = 3) :
-    ∃ x ∈ A, x ≠ 1 := by
-  have : Nontrivial A := Finite.one_lt_card_iff_nontrivial.mp (by rw [hA]; norm_num)
-  obtain ⟨x, hx⟩ := exists_ne (1 : A)
-  exact ⟨x, x.2, fun h => hx (Subtype.ext h)⟩
-
-theorem card_mul_le_card_sup [Finite G] {A B : Subgroup G} (h : A ⊓ B = ⊥) :
-    Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p : ↥A × ↥B => (⟨(p.1 : G) * (p.2 : G), mul_mem (Subgroup.mem_sup_left p.1.2)
-      (Subgroup.mem_sup_right p.2.2)⟩ : ↥(A ⊔ B))) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  have h1 : (a : G) * (b : G) = (a' : G) * (b' : G) := congrArg Subtype.val hab
-  have h2 : (a' : G)⁻¹ * (a : G) = (b' : G) * (b : G)⁻¹ := by
-    calc (a' : G)⁻¹ * (a : G) = (a' : G)⁻¹ * ((a : G) * (b : G)) * (b : G)⁻¹ := by group
-      _ = (a' : G)⁻¹ * ((a' : G) * (b' : G)) * (b : G)⁻¹ := by rw [h1]
-      _ = (b' : G) * (b : G)⁻¹ := by group
-  have hmem : (a' : G)⁻¹ * (a : G) ∈ A ⊓ B := by
-    refine ⟨A.mul_mem (A.inv_mem a'.2) a.2, ?_⟩
-    rw [h2]
-    exact B.mul_mem b'.2 (B.inv_mem b.2)
-  rw [h, Subgroup.mem_bot] at hmem
-  have hb : (b' : G) * (b : G)⁻¹ = 1 := h2.symm.trans hmem
-  have ha : (a : G) = (a' : G) := (inv_mul_eq_one.mp hmem).symm
-  have hb' : (b : G) = (b' : G) := (mul_inv_eq_one.mp hb).symm
-  exact Prod.ext (Subtype.ext ha) (Subtype.ext hb')
-
-theorem orderOf_eq_three_of_ne_one {x : G} (h3 : x ^ 3 = 1) (hx : x ≠ 1) : orderOf x = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime h3 hx
-
 theorem ne_one_of_card_pair [Finite G] {x y : G} (hy : y ^ 3 = 1)
     (h : Nat.card (Subgroup.closure ({x, y} : Set G)) = 9) : x ≠ 1 := by
   intro hx
@@ -364,8 +310,8 @@ theorem leafTriLetters : LeafTriLetters := by
     exact h'.1
   have hH₂C : H₂ ≤ Subgroup.centralizer {e 0} := hv₁.compl.right_le
   have hH₁C : H₁ ≤ Subgroup.centralizer {e 2} := hv₂.compl.right_le
-  obtain ⟨w₁, hw₁L, hw₁ne⟩ := exists_ne_one_of_card_eq_three h5.card_ℓ₁
-  obtain ⟨w₂, hw₂L, hw₂ne⟩ := exists_ne_one_of_card_eq_three h5.card_ℓ₂
+  obtain ⟨w₁, hw₁L, hw₁ne⟩ := exists_ne_one_of_card3 h5.card_ℓ₁
+  obtain ⟨w₂, hw₂L, hw₂ne⟩ := exists_ne_one_of_card3 h5.card_ℓ₂
   have hw₁W : w₁ ∈ W := hw₁L.1
   have hw₂W : w₂ ∈ W := hw₂L.1
   have hw₂notM₁ : w₂ ∉ M₁ ⊓ Subgroup.centralizer (M₁ : Set G) := fun hmem =>
@@ -536,7 +482,7 @@ theorem leafTriLetters : LeafTriLetters := by
       · exact ⟨3, rfl⟩
       · exact ⟨4, rfl⟩
       · exact ⟨5, rfl⟩
-    have hbig := card_mul_le_card_sup (A := M₁) (B := H₂) hv₁.compl.disjoint
+    have hbig := sa_card_mul_le_sup (X := M₁) (Y := H₂) hv₁.compl.disjoint
     rw [hms.card₁, card_H₂_of_G23One hone] at hbig
     have hle := Subgroup.card_le_of_le hsub
     omega

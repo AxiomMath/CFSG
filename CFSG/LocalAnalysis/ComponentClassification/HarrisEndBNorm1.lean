@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -66,15 +67,6 @@ theorem conj_mem_commutator' {N A B : Subgroup G} (hA : ∀ y ∈ N, ∀ a ∈ A
   rw [mem_comap] at this
   simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
 
-theorem le_normalizer_of_conj_mem {N H : Subgroup G} (hH : ∀ y ∈ N, ∀ x ∈ H, y * x * y⁻¹ ∈ H) :
-    N ≤ normalizer (H : Set G) := by
-  intro y hy
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨hH y hy x, fun hx => ?_⟩
-  have := hH y⁻¹ (inv_mem hy) _ hx
-  rwa [show y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ = x by group] at this
-
 variable {W : Subgroup G}
 
 theorem conj_mem_W : ∀ y ∈ normalizer (W : Set G), ∀ x ∈ W, y * x * y⁻¹ ∈ W :=
@@ -109,18 +101,8 @@ theorem conj_mem_commutator_cW :
 theorem conj_mem_uW : ∀ y ∈ normalizer (W : Set G), ∀ x ∈ uW W, y * x * y⁻¹ ∈ uW W :=
   conj_mem_inf' conj_mem_commutator_cW conj_mem_zW
 
-theorem le_normalizer_self : W ≤ normalizer (W : Set G) := fun y hy => by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact mul_mem (mul_mem hy hx) (inv_mem hy)
-  · intro hx
-    have := mul_mem (mul_mem (inv_mem hy) hx) hy
-    rwa [show y⁻¹ * (y * x * y⁻¹) * y = x by group] at this
-
 theorem le_normalizer_commutator_cW : W ≤ normalizer ((⁅cW W, W⁆ : Subgroup G) : Set G) :=
-  le_normalizer_self.trans (le_normalizer_of_conj_mem conj_mem_commutator_cW)
+  Subgroup.le_normalizer.trans (le_normalizer_of_forall_conj conj_mem_commutator_cW)
 
 theorem normalizer_le_of_uW {β : G} (hβ : β ∈ uW W) (hβ1 : β ≠ 1)
     (hU : ∀ x ∈ uW W, x = 1 ∨ x = β) : normalizer (W : Set G) ≤ centralizer {β} := by
@@ -151,28 +133,6 @@ theorem inf_zW_ne_bot {G : Type*} [Group G] [Finite G] {T U : Subgroup G} (hT : 
     exact (congrArg Subtype.val this)
   · have h' : ((y : ↥T) : G) = 1 := congrArg Subtype.val h
     exact Subtype.ext (Subtype.ext h')
-
-theorem exists_odd_pow_map_eq {G H : Type*} [Group G] [Group H] [Finite G] (φ : G →* H) (m : G)
-    (hm : Odd (orderOf (φ m))) : ∃ k : ℕ, Odd (orderOf (m ^ k)) ∧ φ (m ^ k) = φ m := by
-  have hn0 : orderOf m ≠ 0 := orderOf_ne_zero_iff.mpr (isOfFinOrder_of_finite m)
-  obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd hn0
-  have hb0 : b ≠ 0 := by rintro rfl; rw [mul_zero] at hab; exact hn0 hab
-  have hcop : Nat.Coprime (2 ^ a) b := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hb)
-  obtain ⟨c, -, hc⟩ := Nat.exists_mul_mod_eq_of_coprime 1 hcop hb0
-  refine ⟨2 ^ a * c, ?_, ?_⟩
-  · have h1 : (m ^ (2 ^ a * c)) ^ b = 1 := by
-      rw [← pow_mul, show 2 ^ a * c * b = 2 ^ a * b * c by ring, pow_mul, ← hab,
-        pow_orderOf_eq_one, one_pow]
-    exact Odd.of_dvd_nat hb (orderOf_dvd_of_pow_eq_one h1)
-  ·
-    have hdvd : orderOf (φ m) ∣ 2 ^ a * b := hab ▸ orderOf_map_dvd φ m
-    have hcop' : Nat.Coprime (orderOf (φ m)) (2 ^ a) :=
-      Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hm)
-    have hdb : orderOf (φ m) ∣ b := hcop'.dvd_of_dvd_mul_left hdvd
-    have hmod : 2 ^ a * c ≡ 1 [MOD orderOf (φ m)] :=
-      Nat.ModEq.of_dvd hdb (show 2 ^ a * c ≡ 1 [MOD b] from hc)
-    rw [map_pow]
-    exact (pow_eq_pow_of_modEq hmod (pow_orderOf_eq_one _)).trans (pow_one _)
 
 theorem le_of_isSylowOf_top {G : Type*} [Group G] [Finite G] {A N : Subgroup G} [N.Normal]
     (hA : IsSylowOf 2 A ⊤) (hN : IsPGroup 2 N) : N ≤ A := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,29 +14,10 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem b15_relIndex_sup_eq_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B hB) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
-
-omit [Finite G] in
 private theorem b15_relIndex_sup_eq_card_of_disjoint {A B : Subgroup G}
     (hdisj : B ⊓ A = ⊥) (hB : B ≤ Subgroup.normalizer (A : Set G)) :
     B.relIndex (A ⊔ B) = Nat.card A := by
-  rw [b15_relIndex_sup_eq_of_le_normalizer hB]
+  rw [relIndex_sup_eq_relIndex_of_le_normalizer hB]
   have h1 := Subgroup.relIndex_mul_card (H := B) (K := A)
   rw [hdisj, Subgroup.card_bot, mul_one] at h1
   exact h1

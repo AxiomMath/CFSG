@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK9R
 public import CFSG.Quasithin.Vol2.Ch11SecBK9O
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_3
 
 public section
 
@@ -43,7 +45,7 @@ theorem isMaxSubgroupIn_of_cov (hTV : T ≤ Subgroup.normalizer (V : Set G))
       rw [h]
       exact Subgroup.mem_sup_left l.2
     exact hγ ((hNU l).mp hl.2)
-  obtain ⟨x, hxX, hxN⟩ := IsConcreteLE.exists_of_lt hNX
+  obtain ⟨x, hxX, hxN⟩ := exists_mem_notMem_of_lt hNX
   obtain ⟨l, hlL, hlx⟩ := horbit x (hXLT hxX)
   have hlLT : l ∈ L ⊔ T := Subgroup.mem_sup_left hlL
   have hn : l⁻¹ * x ∈ X :=
@@ -66,7 +68,7 @@ theorem isMaxSubgroupIn_of_cov (hTV : T ≤ Subgroup.normalizer (V : Set G))
     have hk : rhoL hLV hπ (m'⁻¹ * ⟨m, hm⟩) = 1 := by
       rw [map_mul, map_inv, hm'ρ, inv_mul_cancel]
     have hc := (rhoL_eq_one_iff hLV hπ _).mp hk
-    have hnU := mem_normalizer_of_mem_centralizer hUV hc
+    have hnU := OddStandard.AltStdSmall4.mem_normalizer_of_mem_centralizer hUV hc
     have hm'X' : (m' : G) ∈ X := hm'X
     have h := X.mul_mem hm'X' (hNX.le ⟨Subgroup.mem_sup_left (m'⁻¹ * ⟨m, hm⟩).2, hnU⟩)
     rwa [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left] at h

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3Local1332
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -25,12 +28,12 @@ theorem u3_original_local_maximality_and_unique_normalizer_of_1332_F4 (h1332 : S
   have hLT : L ⊔ T ≤ normalizer (L : Set G) := sup_le le_normalizer hTL
   have hNO : normalizer (L : Set G) ≤ normalizer (pCoreOf 2 L : Set G) :=
     LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L
-  have hO2 := pCoreOf_ne_bot_of_isFaithfulLocal hH.faithful
+  have hO2 := Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful hH.faithful
   refine ⟨⟨hmax, hH.faithful⟩, hTL, le_antisymm hNO ?_, ⟨hMmax, hLT, huniq⟩,
     fun P hP1 hP2 _ hLTP => ?_⟩
-  · exact normalizer_le_of_uniqueMaxTwoLocal huniq hO2 (LieType.BorelTits.pCoreOf_isPGroup 2 L)
+  · exact L1444CTL.normalizer_le_of_unique huniq hO2 (LieType.BorelTits.pCoreOf_isPGroup 2 L)
       (hLT.trans hNO)
-  · have hPM := normalizer_le_of_uniqueMaxTwoLocal huniq hP1 hP2 hLTP
+  · have hPM := L1444CTL.normalizer_le_of_unique huniq hP1 hP2 hLTP
     exact ⟨hPM, hMmax, hPM, fun M' hM' hPM' => huniq M' hM' (hLTP.trans hPM')⟩
 
 theorem u3_selected_local_normalizer_and_TI_of_1332_F4 (h1332 : Stmt13_3_2_F4) [CFSG.GH74.QTGen4.Finite4 G]
@@ -50,7 +53,7 @@ theorem u3_selected_local_normalizer_and_TI_of_1332_F4 (h1332 : Stmt13_3_2_F4) [
     have : IsSimpleGroup G := hH.simple
     refine lt_top_iff_ne_top.2 (ne_top_of_pCoreOf_ne_bot_of_simple hH.nonabelian ?_)
     intro hbot
-    have hO2 := pCoreOf_ne_bot_of_isFaithfulLocal hH.faithful
+    have hO2 := Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful hH.faithful
     apply hO2
     rw [eq_bot_iff]
     have h1 : pCoreOf 2 L ≤ pCoreOf 2 M := by
@@ -74,7 +77,7 @@ theorem u3_selected_local_normalizer_and_TI_of_1332_F4 (h1332 : Stmt13_3_2_F4) [
     SteinbergCB.irreducible_local_module_is_TI_in_local_normalizer hLM hLn hV1 hVe hLV hirr
   have hconj : ∀ m : G, MulAut.conj m⁻¹ • V = CFSG.conjugate V m := fun m => by
     ext x
-    rw [SteinbergCB.mem_conj_inv_smul_iff, mem_conjugate_iff']
+    rw [A7.mem_conj_smul_iff, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   refine ⟨hMtop, hVM, fun m hm => ?_, fun U hU1 hUV H hH => hHM hVM U hU1 hUV H hH,
     fun v hv hv1 => ?_⟩
   · rcases hTI m hm with h | h

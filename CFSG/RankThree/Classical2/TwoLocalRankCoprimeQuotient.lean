@@ -28,7 +28,7 @@ theorem exists_elemAbelian_lift {p : ℕ} [hp : Fact p.Prime] (N : Subgroup G) [
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p P))
   have hScard : Nat.card S = p ^ k := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ hp.out.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow hp.out,
       Finsupp.single_eq_same, zero_add]
   set S' : Subgroup G := (S : Subgroup P).map P.subtype with hS'
@@ -126,3 +126,9 @@ theorem localRank_eq_pRank_of_even {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) (N 
       ((Nat.Prime.coprime_iff_not_dvd hp).2 hN) (even_iff_two_dvd.mp heven)
 
 end CFSG.RankThree.Classical2
+
+end
+
+namespace CFSG.AGLEmbedding.KFactProofs.CoverFive
+
+end CFSG.AGLEmbedding.KFactProofs.CoverFive

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.F134Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,7 +102,7 @@ theorem card_a7P₀ : Nat.card a7P₀ = 9 := by
     · exact hf1 6 (by decide)
   have hnorm : Subgroup.zpowers a7c₁ ≤
       Subgroup.normalizer (Subgroup.zpowers a7c₂ : Set (alternatingGroup (Fin 7))) := by
-    refine le_trans ?_ (CFSG.Quasithin.P134.centralizer_le_normalizer_self _)
+    refine le_trans ?_ (centralizer_le_normalizer_set _)
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
@@ -142,9 +144,6 @@ theorem eq_one_of_sign_of_fix {σ : Perm (Fin 7)} (hσ : Perm.sign σ = 1) {u v 
   · exact h1
   · rw [h1, Perm.sign_swap huv] at hσ
     exact absurd hσ (by decide)
-
-theorem a7_sub_smul {K : Subgroup (alternatingGroup (Fin 7))} (k : K) (x : Fin 7) :
-    k • x = ((k : alternatingGroup (Fin 7)) : Perm (Fin 7)) x := rfl
 
 theorem card_le_three_of_fix (K : Subgroup (alternatingGroup (Fin 7))) {a b c : Fin 7}
     (hbc : b ≠ c)

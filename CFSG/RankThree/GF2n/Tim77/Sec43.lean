@@ -89,7 +89,7 @@ theorem sa_sec42Data (hC : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Aba
       Subgroup.subset_closure
         (show (y : G) ∈ Section4.D A Abar s ∧ (y : G) * (t : G) = (t : G) * (y : G) from
           ⟨hy, hyt'⟩)
-    exact Subtype.ext (sec32d_comm_of_isElemAbelian (hcent (t : G) ht) hxS hyS)
+    exact Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hcent (t : G) ht) hxS hyS)
   · refine ⟨⟨d₀, hDY hd₀⟩, hd₀, fun d hd => ?_⟩
     obtain ⟨y, hy, hdy⟩ := hcl d hd
     exact ⟨⟨y, hy⟩, Subtype.ext hdy⟩
@@ -130,8 +130,8 @@ theorem sec43_of :
       (Section3.N A Abar s).subgroupOf (Section3.Y A Abar s)) :=
     Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
   obtain ⟨φ, hφφ, hφ⟩ := sa_phi h hs
-  obtain ⟨a, haA, haN⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
-  obtain ⟨β, hβA, hβN⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.setup.Lb_le h.setup.Lb_ne)
+  obtain ⟨a, haA, haN⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
+  obtain ⟨β, hβA, hβN⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h.setup.Lb_le h.setup.Lb_ne)
   have haY : a ∈ Section3.Y A Abar s := sa_A_le_Y haA
   have hβY : β ∈ Section3.Y A Abar s := sa_Abar_le_Y hβA
   have hγY : s * β * s⁻¹ ∈ Section3.Y A Abar s := sa_conj_mem_Y h hs hβY
@@ -208,7 +208,7 @@ theorem sec43_of :
     refine sa_field_contra h hs hne (h₀ := (h₀ : G)) h₀.2 hsh ?_
     intro hall
     apply hρnc
-    have hc := hall a haA ((h₀ : G) * a * (h₀ : G)⁻¹) (sec41_mem_conj haA)
+    have hc := hall a haA ((h₀ : G) * a * (h₀ : G)⁻¹) (Stroth80.endgE_conj_mem haA)
     have hc' : a' * (h₀ * a' * h₀⁻¹) = (h₀ * a' * h₀⁻¹) * a' :=
       Subtype.ext (by simpa using hc)
     have := congrArg (QuotientGroup.mk (s := (Section3.N A Abar s).subgroupOf

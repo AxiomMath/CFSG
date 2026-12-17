@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.CfgIMain
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29SporHN
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29SporRank
 public import CFSG.Sporadic.HNOddCore.Five
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -32,13 +34,6 @@ theorem exists_elemAbelian_of_le_pRank {G : Type*} [Group G] [Finite G] {p k : �
   refine ⟨E, hEH, hE, ?_⟩
   rw [hc]
   exact Nat.pow_le_pow_right (by omega) h
-
-theorem factorization_pow_mul {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
-    (p ^ k * m).factorization p = k := by
-  have hm0 : m ≠ 0 := fun e => hm (e ▸ dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
 
 theorem e125_of_witness {S : Type} [Group S] [Finite S] {x : S}
     (hw : CFSG.LocalAnalysis.RankFourTheoremC.RankThreeWitness 5 x)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,19 +11,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 variable {E : Type} [Field E] {n : ℕ}
-
-theorem card_units_three (hU : UnitaryFieldData 2 1 E) : Nat.card Eˣ = 3 := by
-  have := hU.finite
-  have h := Nat.card_units E
-  rw [hU.card] at h
-  simpa using h
-
-theorem unit_cube (hU : UnitaryFieldData 2 1 E) (c : Eˣ) : c ^ 3 = 1 := by
-  rw [← card_units_three hU]
-  exact pow_card_eq_one'
-
-theorem bar_eq (hU : UnitaryFieldData 2 1 E) (x : E) : hU.bar x = x ^ 2 := by
-  rw [hU.bar_apply]; norm_num
 
 @[expose] def dgHom (n : ℕ) (E : Type) [Field E] : (Fin n → Eˣ) →* GL (Fin n) E where
   toFun c := ⟨diagonal fun i => (c i : E), diagonal fun i => ((c i)⁻¹ : Eˣ), by
@@ -96,7 +84,7 @@ theorem dg_mem (c : Fin n → Eˣ) (hc : ∏ i, c i = 1) :
   · rw [dgHom_val, Matrix.diagonal_map (map_zero _), diagonal_transpose, Matrix.mul_one,
       diagonal_mul_diagonal]
     have : ∀ i, hU.bar (c i : E) * (c i : E) = 1 := fun i => by
-      rw [bar_eq hU]
+      rw [UnitaryFourCover.bar_apply_two hU]
       have := unit_cube hU (c i)
       have h3 := congrArg (fun u : Eˣ => (u : E)) this
       simpa [pow_succ] using h3
@@ -135,9 +123,9 @@ theorem prodHom_surjective (hn : 1 ≤ n) : Function.Surjective (prodHom n E) :=
 theorem card_prodKer (hU : UnitaryFieldData 2 1 E) (hn : 1 ≤ n) :
     Nat.card (prodKer n E) = 3 ^ (n - 1) := by
   have h := Subgroup.card_ker_mul_card_of_surjective (prodHom_surjective (E := E) hn)
-  rw [card_units_three hU] at h
+  rw [Dickson.Bal207.u62lb_card_units hU] at h
   have hc : Nat.card (Fin n → Eˣ) = 3 ^ n := by
-    simp [Nat.card_pi, card_units_three hU]
+    simp [Nat.card_pi, Dickson.Bal207.u62lb_card_units hU]
   rw [hc] at h
   change Nat.card (prodKer n E) * 3 = 3 ^ n at h
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -220,7 +208,7 @@ theorem Zsc_le_range : Zsc hU n ≤ (dgG hU n).range := by
 
 theorem card_Zsc_le_three (hU : UnitaryFieldData 2 1 E) : Nat.card (Zsc hU n) ≤ 3 := by
   have := hU.finite
-  rw [← card_units_three hU]
+  rw [← Dickson.Bal207.u62lb_card_units hU]
   refine Nat.card_le_card_of_injective
     (fun z : Zsc hU n => (Classical.choose z.2 : Eˣ)) ?_
   intro z z' h
@@ -244,18 +232,6 @@ theorem Zsc_eq_bot_of_coprime (hU : UnitaryFieldData 2 1 E) (hn : Nat.Coprime n 
   apply Subtype.ext
   change (z : GL (Fin n) E) = 1
   rw [hc, h1, map_one]
-
-theorem card_le_card_map_mul {G Q : Type*} [Group G] [Group Q] [Finite G] (π : G →* Q)
-    (H : Subgroup G) : Nat.card H ≤ Nat.card (H.map π) * Nat.card π.ker := by
-  have h := Subgroup.card_ker_mul_card_range (π.comp H.subtype)
-  rw [MonoidHom.range_comp, Subgroup.range_subtype] at h
-  have hk : Nat.card (π.comp H.subtype).ker ≤ Nat.card π.ker := by
-    refine Nat.card_le_card_of_injective (fun x => ⟨(x.1 : G), x.2⟩) ?_
-    intro x y hxy
-    have h' : ((x : H) : G) = ((y : H) : G) := by simpa using congrArg Subtype.val hxy
-    exact Subtype.ext (Subtype.ext h')
-  rw [← h, mul_comm]
-  exact Nat.mul_le_mul_left _ hk
 
 abbrev piU (n : ℕ) : ↥(gramSU hU (1 : Matrix (Fin n) (Fin n) E)) →*
     primeFormP hU (1 : Matrix (Fin n) (Fin n) E) :=

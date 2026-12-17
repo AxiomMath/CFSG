@@ -52,7 +52,7 @@ theorem le_normalizer_K (hFF : LemH9FF4) (h323 : Stmt3_2_3) {X : Subgroup G}
   rw [hKT] at huniq
   have hJ2 : IsPGroup 2 ↥(thompsonJ T) :=
     c.S.ctx.hyp.sylow.1.to_le (B6.thompsonJ_le T)
-  obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge ⟨thompsonJ T, c.thompsonJ_ne_bot, hJ2, rfl⟩
+  obtain ⟨M'', hM'', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal ⟨thompsonJ T, c.thompsonJ_ne_bot, hJ2, rfl⟩
   have hHJ := c.sup_le_normalizer_thompsonJ hFF hX
   have hKH : K ≤ T₀ ⊔ X ⊔ T := le_of_mem_cComp hK
   rw [← huniq M'' hM'' ((sup_le hKH le_sup_right).trans (hHJ.trans hle))]

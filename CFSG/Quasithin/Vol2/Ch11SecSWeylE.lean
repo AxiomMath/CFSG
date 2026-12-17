@@ -17,17 +17,6 @@ variable {K : Type} [Field K]
 @[expose] noncomputable def spW0 : StatedSp 2 K :=
   lam 0 (sl2W : Matrix.SpecialLinearGroup (Fin 2) K) * lam 1 sl2W
 
-theorem sl2W_conj_sl2Diag (a : Kˣ) :
-    (sl2W : Matrix.SpecialLinearGroup (Fin 2) K) * sl2Diag a * sl2W⁻¹ = sl2Diag a⁻¹ := by
-  rw [sl2W_mul_sl2Diag, mul_inv_cancel_right]
-
-theorem torusHom_eq_lam (t : Fin 2 → Kˣ) :
-    torusHom t = lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)) := by
-  rw [lam_sl2Diag, lam_sl2Diag, ← map_mul]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
 theorem spW0_conj_torusHom (t : Fin 2 → Kˣ) :
     spW0 * torusHom t * spW0⁻¹ = (torusHom t)⁻¹ := by
   rw [spW0, torusHom_eq_lam]
@@ -36,10 +25,10 @@ theorem spW0_conj_torusHom (t : Fin 2 → Kˣ) :
     fun g g' => (commute_lam_lam (by decide) g g').eq
   have h0 : lam (0 : Fin 2) sl2W * lam 0 (sl2Diag (t 0)) * (lam 0 sl2W)⁻¹ =
       (lam (0 : Fin 2) (sl2Diag (t 0)))⁻¹ := by
-    rw [← map_inv (lam 0) sl2W, ← map_mul, ← map_mul, sl2W_conj_sl2Diag, map_inv, map_inv]
+    rw [← map_inv (lam 0) sl2W, ← map_mul, ← map_mul, SymplecticTorusWeyl.sl2W_conj_sl2Diag, map_inv, map_inv]
   have h1 : lam (1 : Fin 2) sl2W * lam 1 (sl2Diag (t 1)) * (lam 1 sl2W)⁻¹ =
       (lam (1 : Fin 2) (sl2Diag (t 1)))⁻¹ := by
-    rw [← map_inv (lam 1) sl2W, ← map_mul, ← map_mul, sl2W_conj_sl2Diag, map_inv, map_inv]
+    rw [← map_inv (lam 1) sl2W, ← map_mul, ← map_mul, SymplecticTorusWeyl.sl2W_conj_sl2Diag, map_inv, map_inv]
   have e1 : lam (1 : Fin 2) sl2W * lam 0 (sl2Diag (t 0)) = lam 0 (sl2Diag (t 0)) * lam 1 sl2W :=
     c10 _ _
   have e2 : (lam (1 : Fin 2) (sl2Diag (t 1)))⁻¹ * (lam (0 : Fin 2) sl2W)⁻¹ =

@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3F
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -236,7 +237,7 @@ variable [Finite G]
 
 theorem I_le_normalizer_A₁ : d.I ≤ normalizer (d.A₁ : Set G) := by
   rintro _ ⟨τ, hτ, rfl⟩
-  refine mem_normalizer_of_conj_le fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   obtain ⟨v, hv, rfl⟩ := ha
   refine ⟨τ * v * τ⁻¹, ?_, by simp only [map_mul, map_inv]⟩
   rw [Vsub_eq_patSub] at hv ⊢
@@ -252,14 +253,14 @@ theorem Hyp.I_le_normalizer_B₁ (hd : d.Hyp) :
   intro i hi
   have hit : i ∈ centralizer ({d.t} : Set G) := (hd.I_le hi).1
   have hiA := d.I_le_normalizer_A₁ hi
-  refine ⟨mem_normalizer_of_conj_le fun b hb => ?_, hit⟩
+  refine ⟨mem_normalizer_of_forall fun b hb => ?_, hit⟩
   have hct : i * d.t * i⁻¹ = d.t := by
     rw [mem_centralizer_singleton_iff.1 hit, mul_inv_cancel_right]
   obtain ⟨a, ha, hba | hba⟩ := hd.exists_of_mem_B₁ hb <;> rw [hba]
-  · exact mem_sup_right ((mem_normalizer_iff.1 hiA a).1 ha)
+  · exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 hiA a).1 ha)
   · rw [show i * (d.t * a) * i⁻¹ = (i * d.t * i⁻¹) * (i * a * i⁻¹) by group, hct]
-    exact mul_mem (mem_sup_left (mem_zpowers _))
-      (mem_sup_right ((mem_normalizer_iff.1 hiA a).1 ha))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.1 hiA a).1 ha))
 
 end Data
 

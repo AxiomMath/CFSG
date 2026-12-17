@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZ
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZ2b
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZs
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -192,7 +193,7 @@ theorem dvd_1080_of_f9
       (MulAut.conj : Jtilde J →* MulAut (Jtilde J)).range :=
     piJ_range_le_conj c hIJ hJ ha3 hSch
   have hconjcard : Nat.card (MulAut.conj : Jtilde J →* MulAut (Jtilde J)).range =
-      Nat.card (J0 J) := card_conj_range
+      Nat.card (J0 J) := card_range_conj
   suffices h1080 : 1080 ∣ Nat.card (piJ c hIJ).range by
     refine h1080.trans ?_
     rw [← hconjcard]
@@ -330,4 +331,27 @@ theorem F10SevenElement_proved' (c : Ctx82E3 D)
     Subgroup.mem_centralizer_iff.mpr (fun q hq => (hycent q hq).symm), hy7⟩
 
 end
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+open CFSG.Open
+open CFSG.RankThree
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data IsSpor IsAlt)
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G} (c : Ctx82E3 D) {P : Subgroup G}
+
+public theorem rank_three_le
+    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
+    (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M)
+    (hNZ : Subgroup.normalizer ((zSub P c.L : Subgroup G) : Set G) ≤ D.M) :
+    CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3 := by
+  have hNP : Subgroup.normalizer (P : Set G) ≤ D.M :=
+    normalizer_sylow_le_M_of_onan c hON hP hNZ
+  have hPtop : CFSG.ABGLocalTools.IsSylowOf 3 P ⊤ :=
+    isSylowOf_top_of_normalizer_le hP hNP
+  have h := CFSG.pRank_le_of_isSylowOf_le Nat.prime_three hPtop.le hPtop hP.le
+  rwa [c.pRank_three_M] at h
+
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

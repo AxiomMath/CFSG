@@ -30,7 +30,7 @@ private theorem exists_conj_H0 (hM : Facts) (σ : MulAut ↥(M1 ⊓ M2)) :
     exact hM.card_B0
   have hfac3 : (36864 : Nat).factorization 3 = 2 := by
     have h : (36864 : Nat) = 3 ^ 2 * 2 ^ 12 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hfac : (9 : Nat) = (3 : Nat) ^ (Nat.card ↥(M1 ⊓ M2)).factorization 3 := by

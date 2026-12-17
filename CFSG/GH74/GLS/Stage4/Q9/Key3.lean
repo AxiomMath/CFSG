@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage4.Q9.Aut4
 public import CFSG.GH74.GLS.Stage4.Q9.OddSmall3
 public import CFSG.GH74.GLS.Stage4.Q9.MixedCore
 public import CFSG.GH74.GLS.Stage4.Q9.Bound3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,19 +19,6 @@ variable {G : Type*} [Group G]
 
 private theorem orderOf_conj_eq {z : G} (g : G) : orderOf (g * z * g⁻¹) = orderOf z := by
   simpa using (MulAut.conj g).orderOf_eq z
-
-private theorem eq_one_or_eq_of_mem_zpowers {z : G} (hz : orderOf z = 2) :
-    ∀ s ∈ zpowers z, s = 1 ∨ s = z := by
-  intro s hs
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hs
-  have hk := zpow_mod_orderOf z k
-  rw [hz] at hk
-  have h2 : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h2 with h | h
-  · left
-    rw [← hk, h, zpow_zero]
-  · right
-    rw [← hk, h, zpow_one]
 
 private theorem centralizer_le_of_factor {z y : G} (O : Subgroup G)
     (hfac : ∀ a ∈ centralizer ({y} : Set G), ∃ c ∈ centralizer ({y} : Set G), c * z = z * c ∧
@@ -237,7 +225,7 @@ private theorem key3m_data {G : Type*} [Group G] [Finite G] {z y : G}
   have hzC : z ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr rfl
   have hSAC : zpowers z ≤ centralizer ({y} : Set G) ⊓ centralizer ({z} : Set G) :=
     zpowers_le.mpr ⟨hzA, hzC⟩
-  have hcases := eq_one_or_eq_of_mem_zpowers hz
+  have hcases := zpowers_eq_one_or_self_of_orderOf hz
   refine ⟨fun s hs => mem_centralizer_singleton_iff.mp (hSAC hs).1,
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one]), mem_zpowers z,
     fun s hs => mem_centralizer_singleton_iff.mp (hSAC hs).2, fun s hs _ => hcases s hs,

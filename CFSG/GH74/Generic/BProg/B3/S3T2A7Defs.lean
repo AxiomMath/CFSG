@@ -99,3 +99,22 @@ structure Setting125 (Y : Type) [Group Y] (L B X₀ : Subgroup Y) (z : Y) : Prop
   ∃ f : ℕ, 1 ≤ f ∧ LieModel T .twistedG2 0 3 f
 
 end CFSG.GH74.Generic.BProg.B3.S3T2A7
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.S3T2A7.GLR
+open CFSG
+open CFSG.GH74
+open Subgroup
+variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} {B : Subgroup Y} {X₀ : Subgroup Y} {z : Y}
+
+omit [Finite Y] in
+public theorem center_ne_bot_of_mem (hs : Setting125 Y L B X₀ z) (hzL : z ∈ L) :
+    center ↥L ≠ ⊥ := by
+  intro hbot
+  have hzc : (⟨z, hzL⟩ : ↥L) ∈ center ↥L :=
+    mem_center_iff.mpr fun g => Subtype.ext (mem_center_iff.mp hs.z_cent g)
+  rw [hbot, mem_bot] at hzc
+  exact hs.z_ne (congrArg Subtype.val hzc)
+
+end CFSG.GH74.Generic.BProg.B3.S3T2A7.GLR

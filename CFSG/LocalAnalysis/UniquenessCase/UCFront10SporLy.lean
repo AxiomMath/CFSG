@@ -5,7 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017LyFive
 import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporK105InThompson
 import CFSG.LocalAnalysis.UniquenessCase.UCFront10Alt
 import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915T4
-import TauCeti.GroupTheory.ExponentPrime
+import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

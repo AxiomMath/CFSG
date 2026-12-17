@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoConj
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoPlane
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusTen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoCard
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

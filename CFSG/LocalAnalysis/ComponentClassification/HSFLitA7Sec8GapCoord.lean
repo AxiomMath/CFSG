@@ -132,3 +132,14 @@ end MB
 end Sec8
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.Sec8.MB
+
+public theorem QC_comm {a b : MB} (ha : inQC a = true) (hb : inQC b = true) : a * b = b * a := by
+  obtain ⟨α, rfl⟩ := exists_coord ha
+  obtain ⟨β, rfl⟩ := exists_coord hb
+  rw [← coord_add, ← coord_add, add_comm]
+
+end CFSG.ComponentClassification.HSFLit.Sec8.MB

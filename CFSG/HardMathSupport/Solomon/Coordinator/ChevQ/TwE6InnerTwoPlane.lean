@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwFixedNC
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwLayerGen
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwOuterHeis
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwToral
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -70,7 +71,7 @@ theorem innerPlane_of_kfact
   have hComp := twE6ThreeCompGenInner_holds
   classical
   obtain ⟨h₀, L, T, n, hline⟩ := twE6ThreeA2LineStmt_holds K σ q hK3 hσ hKq h3 hq2
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq (by omega)
+  obtain ⟨hp, f, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq (by omega)
   let qp : TauCeti.PrimePower := ⟨ringChar K, f, hp, by omega⟩
   have hqp : qp.card = q := by
     rw [TauCeti.PrimePower.card_def]

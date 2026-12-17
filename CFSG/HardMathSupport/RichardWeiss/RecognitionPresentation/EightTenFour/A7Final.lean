@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTen
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.A7Radical
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.OddDescent
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.OddLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour
 
 open CFSG.Open CFSG.Quasithin
 open scoped commutatorElement
-
-theorem mem_normalizer_subgroupOf {B : Type*} [Group B] {Λ P : Subgroup B} (hPΛ : P ≤ Λ)
-    (t : ↥Λ) : t ∈ Subgroup.normalizer ((P.subgroupOf Λ : Subgroup ↥Λ) : Set ↥Λ) ↔
-      (t : B) ∈ Subgroup.normalizer (P : Set B) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h b
-    constructor
-    · intro hb
-      exact (h ⟨b, hPΛ hb⟩).1 hb
-    · intro hb
-      have hbΛ : b ∈ Λ := by
-        have h1 : (t : B)⁻¹ * ((t : B) * b * (t : B)⁻¹) * (t : B) ∈ Λ :=
-          Λ.mul_mem (Λ.mul_mem (Λ.inv_mem t.2) (hPΛ hb)) t.2
-        simpa [mul_assoc] using h1
-      exact (h ⟨b, hbΛ⟩).2 hb
-  · intro h q
-    exact h q
 
 theorem isTwoRadicalIn_top_subgroupOf {B : Type*} [Group B] {Λ P : Subgroup B}
     (hP : IsTwoRadicalIn Λ P) : IsTwoRadicalIn ⊤ (P.subgroupOf Λ) := by
@@ -40,7 +23,7 @@ theorem isTwoRadicalIn_top_subgroupOf {B : Type*} [Group B] {Λ P : Subgroup B}
   · exact hP2.of_equiv (Subgroup.subgroupOfEquivOfLe hPΛ).symm
   · intro T' hT' hT'2 hTn
     have hT'N : ∀ t ∈ T', (t : B) ∈ Subgroup.normalizer (P : Set B) := fun t ht =>
-      (mem_normalizer_subgroupOf hPΛ t).1 (hT' ht).2
+      (mem_normalizer_subgroupOf_iff_coe_mem hPΛ t).1 (hT' ht).2
     set T : Subgroup B := T'.map Λ.subtype with hT
     have hTle : T ≤ Λ ⊓ Subgroup.normalizer (P : Set B) := by
       rintro _ ⟨t, ht, rfl⟩
@@ -49,16 +32,12 @@ theorem isTwoRadicalIn_top_subgroupOf {B : Type*} [Group B] {Λ P : Subgroup B}
       rw [Subgroup.normal_subgroupOf_iff hTle]
       rintro _ k ⟨t, ht, rfl⟩ hk
       have hk' : (⟨k, hk.1⟩ : ↥Λ) ∈ Subgroup.normalizer ((P.subgroupOf Λ : Subgroup ↥Λ) : Set ↥Λ) :=
-        (mem_normalizer_subgroupOf hPΛ ⟨k, hk.1⟩).2 hk.2
+        (mem_normalizer_subgroupOf_iff_coe_mem hPΛ ⟨k, hk.1⟩).2 hk.2
       have := (Subgroup.normal_subgroupOf_iff hT').1 hTn t ⟨k, hk.1⟩ ht ⟨trivial, hk'⟩
       exact ⟨_, this, rfl⟩
     have hTP := hmax T hTle (hT'2.map _) hnormal
     intro t ht
     exact hTP ⟨t, ht, rfl⟩
-
-theorem isQuasisimple_of_mulEquiv_aux {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple G' :=
-  h.of_mulEquiv e.symm
 
 theorem a7PerfectSylow_top {B : Type} [Group B] [Finite B] (hq : CFSG.Open.IsQuasisimple B)
     (hodd : Odd (Nat.card (Subgroup.center B)))
@@ -113,6 +92,6 @@ theorem a7PerfectSylow : A7PerfectSylow := by
     exact h2.trans this
   · rw [← Nat.card_congr (Subgroup.centerCongr hequiv).toEquiv]
     exact hZ
-  · exact isQuasisimple_of_mulEquiv_aux hequiv hq'
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv hequiv hq'
 
 end CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour

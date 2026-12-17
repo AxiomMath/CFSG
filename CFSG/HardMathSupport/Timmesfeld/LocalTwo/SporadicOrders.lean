@@ -154,7 +154,7 @@ theorem sporadicTwoPair_of_sq_dvd
   | He => exact sqdvd_two_He hp hp5 (by rw [← CFSG.Sporadic.He.card_He]; exact h)
   | Ru => exact sqdvd_two_Ru hp hp5 (by rw [← CFSG.Sporadic.Ru.card_Ru]; exact h)
   | Suz => exact sqdvd_two_Suz hp hp5 (by rw [← CFSG.Sporadic.Suz.card_Suz]; exact h)
-  | ONan => exact sqdvd_two_ONan hp hp5 (by rw [← CFSG.Sporadic.ON.card_ON]; exact h)
+  | ONan => exact sqdvd_two_ONan hp hp5 (by rw [← CFSG.Sporadic.ON.card_ON_eq]; exact h)
   | Co1 => exact sqdvd_two_Co1 hp hp5 (by rw [← CFSG.Sporadic.Co1.card_Co1]; exact h)
   | Co2 => exact sqdvd_two_Co2 hp hp5 (by rw [← CFSG.Sporadic.Co2.card_Co2]; exact h)
   | Co3 => exact sqdvd_two_Co3 hp hp5 (by rw [← CFSG.Sporadic.Co3.card_Co3]; exact h)
@@ -163,7 +163,7 @@ theorem sporadicTwoPair_of_sq_dvd
   | Fi24Prime => exact sqdvd_two_Fi24Prime hp hp5 (by rw [← CFSG.Sporadic.Fi24.card_Fi24prime]; exact h)
   | HN => exact sqdvd_two_HN hp hp5 (by rw [← CFSG.Sporadic.HN.card_HN]; exact h)
   | Ly => exact sqdvd_two_Ly hp hp5 (by rw [← CFSG.Sporadic.Ly.card_Ly']; exact h)
-  | Th => exact sqdvd_two_Th hp hp5 (by rw [← CFSG.RankThree.PartOne.CTP.card_Th]; exact h)
+  | Th => exact sqdvd_two_Th hp hp5 (by rw [← CFSG.Sporadic.Th.card_nativeTh_kernel]; exact h)
   | B => exact sqdvd_two_B hp hp5 (by rw [← hBM.1]; exact h)
   | M => exact sqdvd_two_M hp hp5 (by rw [← hBM.2.1]; exact h)
 

@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
 public import CFSG.GroupTheory.QuasisimplePSolvable
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalPComponentCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -37,7 +38,7 @@ theorem isSolvable_spinPlus_centralizer_of_hasNormalPComplement
     intro X hX
     have hXq : CFSG.IsQuasisimple X :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native X).mp hX.2.2
-    have hXperf : ⁅X, X⁆ = X := LayerFacts.ggCommutator_eq_of_isQuasisimple hXq
+    have hXperf : ⁅X, X⁆ = X := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hXq
     have hXleD : X ≤ ⁅H, H⁆ := by
       rw [← hXperf]
       exact Subgroup.commutator_mono hX.1 hX.1
@@ -45,12 +46,12 @@ theorem isSolvable_spinPlus_centralizer_of_hasNormalPComplement
       CFSG.hasNormalPComplement_of_le p hXleD hNPC'
     have hpX : p ∣ Nat.card X :=
       LayerPDiv.dvd_card_of_isComponentOf_spinPlus_family hn hker hp hp2 hpK hE hdiag hX
-    have : Group.IsPerfect ↥X := LayerFacts.ggIsPerfect_of_commutator_eq hXperf
+    have : Group.IsPerfect ↥X := isPerfect_of_comm_eq hXperf
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨N, hN, hcop, hpg⟩ := hNPCX
     have : N.Normal := hN
     have hNtop : N = ⊤ :=
-      CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect N hpg
+      eq_top_of_perfect_pgroup_quotient N hpg
     have hcardN : Nat.card ↥N = Nat.card ↥X := by rw [hNtop, Subgroup.card_top]
     have hcopX : Nat.Coprime p (Nat.card ↥X) := by rwa [← hcardN]
     exact (hp.coprime_iff_not_dvd).mp hcopX hpX
@@ -94,7 +95,7 @@ theorem isSolvable_spinMinus_centralizer_of_hasNormalPComplement
     intro X hX
     have hXq : CFSG.IsQuasisimple X :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native X).mp hX.2.2
-    have hXperf : ⁅X, X⁆ = X := LayerFacts.ggCommutator_eq_of_isQuasisimple hXq
+    have hXperf : ⁅X, X⁆ = X := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hXq
     have hXleD : X ≤ ⁅H, H⁆ := by
       rw [← hXperf]
       exact Subgroup.commutator_mono hX.1 hX.1
@@ -102,12 +103,12 @@ theorem isSolvable_spinMinus_centralizer_of_hasNormalPComplement
       CFSG.hasNormalPComplement_of_le p hXleD hNPC'
     have hpX : p ∣ Nat.card X :=
       LayerPDiv.dvd_card_of_isComponentOf_spinMinus_family hirr hn hker hp hp2 hpK hE hdiag hX
-    have : Group.IsPerfect ↥X := LayerFacts.ggIsPerfect_of_commutator_eq hXperf
+    have : Group.IsPerfect ↥X := isPerfect_of_comm_eq hXperf
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨N, hN, hcop, hpg⟩ := hNPCX
     have : N.Normal := hN
     have hNtop : N = ⊤ :=
-      CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect N hpg
+      eq_top_of_perfect_pgroup_quotient N hpg
     have hcardN : Nat.card ↥N = Nat.card ↥X := by rw [hNtop, Subgroup.card_top]
     have hcopX : Nat.Coprime p (Nat.card ↥X) := by rwa [← hcardN]
     exact (hp.coprime_iff_not_dvd).mp hcopX hpX

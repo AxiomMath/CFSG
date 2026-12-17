@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGJ2
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGJ3
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Card
 public import CFSG.Sporadic.J1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -144,7 +146,7 @@ theorem m12_innerKernel :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := hs
   obtain ⟨t, ht, rfl, -, -, -, hScard, hZS⟩ := innerRoot_setup hD hn hK hα hin hSα hSn hSK
-  rw [Sporadic.eqLocus_conj t] at hnf hQ hSα
+  rw [eqLocus_conj t] at hnf hQ hSα
   have hQC : Q ≤ centralizer ({t} : Set D) := hQ.trans inf_le_left
   have hQS : Q ≤ centralizer (S : Set D) := hQ.trans inf_le_right
   have hle : Q ⊔ S ≤ centralizer ({t} : Set D) := sup_le hQC hSα
@@ -231,7 +233,7 @@ theorem j2_innerKernel :
     fun D _ _ hD hs n hn K _ _ hK α hα hin S hSα hSn hSK hnf => ?_
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t, ht, rfl, -, hcomp, -, hScard, hZS⟩ := innerRoot_setup hD hn hK hα hin hSα hSn hSK
-  rw [Sporadic.eqLocus_conj t] at hnf hSα
+  rw [eqLocus_conj t] at hnf hSα
   have h12 : Nat.card (centralizer (S : Set D)) = 12 := by
     obtain ⟨e⟩ := hs
     exact cti_j2_involution_local_components_ambient_centralizer_order_twelve ⟨e⟩ ht hcomp
@@ -367,12 +369,12 @@ theorem j3_innerKernel :
     obtain ⟨hperf, hC⟩ :=
       CFSG.ComponentClassification.FooteLit.KG.centralizer_perfect_card_of_J3 hs t ht
     have := hperf
-    have hSt : S ≤ centralizer ({t} : Set D) := (Sporadic.eqLocus_conj t) ▸ hSα
+    have hSt : S ≤ centralizer ({t} : Set D) := (eqLocus_conj t) ▸ hSα
     have hKcard : Nat.card (S.subgroupOf (centralizer ({t} : Set D))) =
         2 ^ n * ((2 ^ n) ^ 2 - 1) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSt).toEquiv, hScard]
     have hZK : center (S.subgroupOf (centralizer ({t} : Set D))) = ⊥ :=
-      CFSG.ComponentClassification.FooteLit.KG.center_eq_bot_of_mulEquiv
+      GorensteinWalter.center_eq_bot_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hSt) hZS
     have hdvd : 2 ^ n * ((2 ^ n) ^ 2 - 1) ∣ 1920 := by
       rw [← hKcard, ← hC]

@@ -68,8 +68,6 @@ theorem toM_mulB (x y : B9) : toM (mulB x y) = toM x * toM y := by
   (x.a0 && x.a4 && x.a8) ^^ (x.a0 && x.a5 && x.a7) ^^ (x.a1 && x.a3 && x.a8) ^^
     (x.a1 && x.a5 && x.a6) ^^ (x.a2 && x.a3 && x.a7) ^^ (x.a2 && x.a4 && x.a6)
 
-theorem neg_two (z : ZMod 2) : -z = z := by revert z; decide
-
 theorem det_toM (x : B9) : (toM x).det = e (detB x) := by
   rw [Matrix.det_fin_three]
   simp [toM, detB, e_xor, e_and, sub_eq_add_neg]; ring

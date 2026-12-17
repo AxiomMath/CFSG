@@ -23,11 +23,11 @@ theorem signedWordA_unpack {n w : ℕ} (hw : szOK n w = true) {gs : Array (Array
     obtain ⟨k, b⟩ := l
     have hk : k < m := hl (k, b) List.mem_cons_self
     cases b
-    · have hp := permB_pinvS hw (hGp k hk)
-      refine ⟨?_, permB_pcomp hw hp p⟩
+    · have hp := Wit3.permB_inv hw (hGp k hk)
+      refine ⟨?_, Wit3.permB_mul hw hp p⟩
       simp only [signedWordA, swK, Bool.cond_false, Bool.false_eq_true, ↓reduceIte]
       rw [e, hG k hk, inv_unpack (hGp k hk), comp_unpack hw hp p]
-    · refine ⟨?_, permB_pcomp hw (hGp k hk) p⟩
+    · refine ⟨?_, Wit3.permB_mul hw (hGp k hk) p⟩
       simp only [signedWordA, swK, _root_.Bool.cond_true, ↓reduceIte]
       rw [e, hG k hk, comp_unpack hw (hGp k hk) p]
 

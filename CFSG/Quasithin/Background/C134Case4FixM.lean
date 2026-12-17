@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C134Case4Fix
 public import CFSG.Quasithin.Background.C134L32CorrM
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_memW [Finite G] {G₀ R L : Subgroup G}
   set W := c134CQ G₀ L with hW
   have hWR : W ≤ R := inf_le_left.trans hQR
   obtain ⟨c₀, hc₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_centralizer_ne_bot hR hWR (le_normalizer_c134CQ hRG hRL) hW1)
+    (inf_centralizer_ne_bot_of_le hR hWR (le_normalizer_c134CQ hRG hRL) hW1)
   have hc₀W : (c₀ : G) ∈ W := c₀.2.1
   have hc₀C : (c₀ : G) ∈ Subgroup.centralizer (R : Set G) := c₀.2.2
   have hc₀R : (c₀ : G) ∈ R := hWR hc₀W

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRoundFourSmallBIsoAssembly
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExc
 public import CFSG.LocalAnalysis.StandardType.GGTableB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

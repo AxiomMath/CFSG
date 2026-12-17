@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThree.CoverIsoSU
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThree.SU3Closure
 public import CFSG.LieType.SeitzGeneration.UnitaryHyperEx
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,7 +73,7 @@ theorem coverThree_gen_toral_unitary
   have hP'3 : ∀ x ∈ P', x ^ 3 ∈ Subgroup.center (unitarySU ℓ f F 3) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, ← map_pow]
-    exact (mem_center_map_iff ψ.symm _).2 (hP3 x hx)
+    exact (mem_center_iff_equiv ψ.symm _).2 (hP3 x hx)
   have htop := su3_closure_centralizers hU hq2 h9' P' hP'comm hP'card hP'Z hP'3
   have hmap : P'.map ψ.toMonoidHom = P := by
     rw [hP', Subgroup.map_map]

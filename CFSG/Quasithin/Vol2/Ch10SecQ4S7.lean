@@ -66,7 +66,7 @@ theorem false_of_isLin2Type {H B V : Subgroup G} (hel : IsElemAbelian 2 V)
     hVO.trans (P134.pCoreOf_le_normalizer_of_mem_cComp hB)
   have hBN : B ≤ Subgroup.normalizer (V : Set G) := (le_of_mem_cComp hB).trans hHN
   have hzB : z.val ∈ B :=
-    mem_of_mem_commV hel hVB (commV_mono (hle.trans le_rfl) hz)
+    mem_of_mem_commV hel hVB (H13.Mat.commV_mono_mat (hle.trans le_rfl) hz)
   have hzQ : z.val ∈ blockQ B := inf_le_blockQ hel hBN ⟨hzB, z.val_mem⟩
   set w := convI hel gy z * z⁻¹ with hw
   have hwv : w.val = (gy : G) * z.val * (gy : G)⁻¹ * z.val⁻¹ := by

@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Sz
 import CFSG.CGT.Timmesfeld75.NodeAux
 import CFSG.GroupTheory.PGroup.PrimePartTransport
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -46,7 +47,7 @@ theorem uc22s213_list_of_calC (h33 : UCK.K33)
   have hrank := uc22s213_pRank_three_barInf hL.2.2 hZ
   obtain ⟨e0⟩ := uc22p21k_barInf_equiv_of_calC hL
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top D) (CFSG.Quasithin.A3.subnormal_le hL.1)
+    ne_top_of_le_ne_top (uc22br4_M_ne_top D) (CFSG.Quasithin.A3.subnormal_le hL.1)
   obtain ⟨i, ⟨f⟩⟩ := uc22p20d_inCatalog_bar2 D.standing.kProper hLtop hL.2.2
   have hi : Nonempty (BarInf L ≃* i.Group) := ⟨e0.trans f⟩
   rcases (by omega : CFSG.Open.pRank 3 L = 0 ∨ CFSG.Open.pRank 3 L = 1 ∨
@@ -62,7 +63,7 @@ theorem uc22s213_list_of_calC (h33 : UCK.K33)
     have : Group.IsPerfect (Bar2 L) := Group.isPerfect_def.mpr hL.2.2.1
     have h2 : IsPGroup 2 (center (Bar2 L)) :=
       CFSG.Quasithin.isPGroup_two_of_isSz (center (Bar2 L)) le_rfl
-        (CFSG.CGT.Timmesfeld75.suzukiModel_of_mulEquiv e0 hn)
+        (SectionRank.QTK.suzuki_mulEquiv e0 hn)
     have := CFSG.GH74.Generic.eq_bot_of_isPGroup_two_of_odd h2 (uc22p20p_odd_center_bar2 ↥L)
     obtain ⟨e1⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (Subgroup.eq_bot_of_subsingleton _)
     exact hthin (PartTwo.S17.thin8_of_isSz (CFSG.Blueprint.LieModel.of_mulEquiv e1

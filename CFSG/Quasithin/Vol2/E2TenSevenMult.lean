@@ -13,24 +13,28 @@ public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3_2
 
 public section
 
@@ -38,12 +42,6 @@ namespace CFSG.Quasithin.E2
 
 open CFSG.RankThree.PerfectCover CFSG.Assembly.LowTwoRank
 open CFSG.BenderSuzuki.MatrixGroups (SuzukiMatrixGroup)
-
-theorem isSimpleGroup_of_psl_or_sz {Y : Type} [Group Y] {n : ℕ}
-    (h : IsPSL 2 2 n Y ∨ IsSz n Y) : IsSimpleGroup Y := by
-  rcases h with h | h
-  · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity Y 2 2 n h).2
-  · exact (CFSG.LieType.Simplicity.fam_2b2_simplicity Y 2 n h).2
 
 theorem commutator_eq_top_of_psl_or_sz {Y : Type} [Group Y] {n : ℕ} (hn : 1 < n)
     (h : IsPSL 2 2 n Y ∨ IsSz n Y) : commutator Y = ⊤ := by
@@ -70,28 +68,15 @@ theorem commutator_eq_top_of_psl_or_sz {Y : Type} [Group Y] {n : ℕ} (hn : 1 < 
   · obtain ⟨a, ha, ⟨e⟩⟩ :=
       CFSG.LieType.Simplicity.exists_mulEquiv_suzukiMatrixGroup_of_suzukiModel h
     have : Group.IsPerfect (SuzukiMatrixGroup a) :=
-      CFSG.SectionRank.suzukiMatrixGroup_isPerfect a ha
+      BenderSuzuki.External.suzukiMatrixGroup_isPerfect a ha
     have : Group.IsPerfect Y :=
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
 
-theorem nonabelian_of_commutator_eq_top {Y : Type} [Group Y] [Nontrivial Y]
-    (h : commutator Y = ⊤) : ∃ a b : Y, a * b ≠ b * a := by
-  by_contra hno
-  push Not at hno
-  have hbot : commutator Y = ⊥ := by
-    rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_def, hno a b, mul_inv_cancel_right, mul_inv_cancel]
-  obtain ⟨y, hy⟩ := exists_ne (1 : Y)
-  have : y ∈ commutator Y := h ▸ Subgroup.mem_top y
-  rw [hbot, Subgroup.mem_bot] at this
-  exact hy this
-
 theorem nonabelian_of_psl_or_sz {Y : Type} [Group Y] {n : ℕ} (hn : 1 < n)
     (h : IsPSL 2 2 n Y ∨ IsSz n Y) : ∃ a b : Y, a * b ≠ b * a := by
   have := (isSimpleGroup_of_psl_or_sz h).toNontrivial
-  exact nonabelian_of_commutator_eq_top (commutator_eq_top_of_psl_or_sz hn h)
+  exact simpleFactors_exists_noncomm (commutator_eq_top_of_psl_or_sz hn h)
 
 theorem exists_surjective_center {L S : Type} [Group L] [Group S] [Group.IsPerfect L]
     (e : L ⧸ Subgroup.center L ≃* S) :

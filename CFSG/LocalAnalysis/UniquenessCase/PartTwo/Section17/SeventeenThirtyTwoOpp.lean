@@ -28,7 +28,6 @@ public import CFSG.Quasithin.Background.B69Iso
 public import CFSG.Quasithin.Background.B69Lift
 public import CFSG.Quasithin.Background.B69Mod
 public import CFSG.Quasithin.Background.B69Simple
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15Proof
 public import CFSG.Quasithin.Recognition.F4Moufang
 public import CFSG.Quasithin.Recognition.F4Thirtyone
@@ -40,6 +39,7 @@ public import CFSG.RankThree.PartOne.S11d.ThreeCompEasy
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 public import CFSG.RankThree.ThinCatalog.OuterThreeFree
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -77,7 +77,7 @@ theorem eq_opp_of_is3D4 {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
     CFSG.HardMathSupport.Solomon.UniquenessMaximal.center_eq_bot_of_quasisimple_simple
       hL.2.2 hsimple
-  have hC_le_M : C ≤ D.M := fun x hx => (mem_centOverO2_iff.mp hx).1
+  have hC_le_M : C ≤ D.M := fun x hx => (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hCr : ¬ r ∣ Nat.card C := by
     intro hdvd
     obtain ⟨z, hzord⟩ := @exists_prime_orderOf_dvd_card' ↥C _ _ r ⟨hr⟩ hdvd
@@ -85,14 +85,14 @@ theorem eq_opp_of_is3D4 {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
     have hzM : (z : G) ∈ D.M := hC_le_M hzC
     have hzordG : orderOf (z : G) = r := (Subgroup.orderOf_coe z).trans hzord
     have hcentz : ∀ l ∈ L, (z : G) * l * (z : G)⁻¹ * l⁻¹ ∈ Q :=
-      (mem_centOverO2_iff.mp hzC).2
+      (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzC).2
     have hBL : Subgroup.zpowers (z : G) ⊓ L = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
       have hyz : y ∈ Subgroup.zpowers (z : G) := hy.1
       have hyL : y ∈ L := hy.2
       have hyC : y ∈ C := (Subgroup.zpowers_le.mpr hzC) hyz
-      have hcenty : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q := (mem_centOverO2_iff.mp hyC).2
+      have hcenty : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q := (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC).2
       have hyQ : y ∈ Q := mem_pCoreOf_of_centralizesBar hyL hcenty hZ
       obtain ⟨k, hk⟩ := hQ2.exists_card_eq
       have hdvd_r : orderOf y ∣ r := by
@@ -120,7 +120,7 @@ theorem eq_opp_of_is3D4 {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
     have hBN : Subgroup.zpowers (z : G) ≤ Subgroup.normalizer (Q : Set G) :=
       Subgroup.zpowers_le.mpr (hQnormM hzM)
     have hBelab : IsElemAbelian r (Subgroup.zpowers (z : G)) :=
-      isElemAbelian_zpowers (p := r) (by rw [← hzordG]; exact pow_orderOf_eq_one (z : G))
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := r) (by rw [← hzordG]; exact pow_orderOf_eq_one (z : G))
     have hBpg : IsPGroup r (Subgroup.zpowers (z : G)) := hBelab.isPGroup
     obtain ⟨n, hnQ, hFn⟩ :=
       @CFSG.GroupTheory.exists_map_conj_le_centralizer_of_commutator_le G _ _ r r ⟨hr⟩ ⟨hr⟩
@@ -200,7 +200,7 @@ theorem eq_opp_of_is3D4 {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
     unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
     refine (Subgroup.closure_le L).2 ?_
     rintro x ⟨hxM, k, hk⟩
-    exact CFSG.ClassicalInvolution.Q3.mem_of_normal_of_not_dvd_relIndex
+    exact mem_of_normal_of_not_dvd_relIndex
       (N := L) (M := D.M) (p := r) (k := k) hN hr hnotrel hxM
       (by rw [← hk]; exact pow_orderOf_eq_one x)
   have hdvdBar : r ∣ Nat.card (Bar2 L) := by

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.TwoStarProofLF
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 import CFSG.Models.PGLSimple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -87,11 +90,6 @@ section Klein
 
 open CFSG.BenderSuzuki.PFchapter1section1 (TwoRankAtLeastTwo)
 
-theorem mul_comm_of_mul_self {G : Type*} [Group G] (h : ∀ x : G, x * x = 1) (a b : G) :
-    a * b = b * a := by
-  have hinv : ∀ x : G, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (h x)
-  rw [← hinv (a * b), mul_inv_rev, hinv, hinv]
-
 theorem exists_klein_of_twoRank {Y : Type*} [Group Y] (hY : TwoRankAtLeastTwo Y) :
     ∃ a b : Y, a * a = 1 ∧ b * b = 1 ∧ a * b = b * a ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
   classical
@@ -111,7 +109,7 @@ theorem exists_klein_of_twoRank {Y : Type*} [Group Y] (hY : TwoRankAtLeastTwo Y)
   simp only [Finset.mem_singleton] at ha
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb
   refine ⟨a, b, congrArg Subtype.val (hE a), congrArg Subtype.val (hE b),
-    congrArg Subtype.val (mul_comm_of_mul_self hE a b), fun h => ha (Subtype.ext h),
+    congrArg Subtype.val (Quasithin.SzN31.comm_of_sq_eq_one hE a b), fun h => ha (Subtype.ext h),
     fun h => hb.1 (Subtype.ext h), fun h => hb.2 (Subtype.ext h).symm⟩
 
 theorem natCard_le_four_of_mem {G : Type*} [Group G] [Finite G] {α β : G}
@@ -245,45 +243,6 @@ theorem exists_klein_four {Y : Type*} [Group Y] [Finite Y] {f : ℕ} (hf : 3 ≤
   omega
 
 end Klein
-
-theorem ker_le_of_perfect {X : Type*} [Group X] [Group.IsPerfect X] {N : Subgroup X}
-    [N.Normal] (hN : Group.IsSolvable N) (hsimple : IsSimpleGroup (X ⧸ N)) {M : Type*} [Monoid M]
-    (ρ : X →* M) (hρ : ∃ x, ρ x ≠ 1) : ρ.ker ≤ N := by
-  by_contra hK
-  set K := ρ.ker with hKdef
-  have hmap : K.map (QuotientGroup.mk' N) = ⊤ := by
-    have : (K.map (QuotientGroup.mk' N)).Normal :=
-      Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective N)
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map (QuotientGroup.mk' N)) with h | h
-    · exfalso
-      apply hK
-      intro k hk
-      have : (QuotientGroup.mk' N k) ∈ K.map (QuotientGroup.mk' N) := ⟨k, hk, rfl⟩
-      rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-      exact this
-    · exact h
-  let g : N →* X ⧸ K := (QuotientGroup.mk' K).comp N.subtype
-  have hg : Function.Surjective g := by
-    intro q
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective K q
-    have hx : QuotientGroup.mk' N x ∈ K.map (QuotientGroup.mk' N) := by
-      rw [hmap]; exact Subgroup.mem_top _
-    obtain ⟨k, hk, hkx⟩ := hx
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkx
-    refine ⟨⟨k⁻¹ * x, hkx⟩, ?_⟩
-    change QuotientGroup.mk' K (k⁻¹ * x) = QuotientGroup.mk' K x
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    have : (k⁻¹ * x)⁻¹ * x = x⁻¹ * k * x⁻¹⁻¹ := by group
-    rw [this]
-    exact (inferInstance : K.Normal).conj_mem k hk x⁻¹
-  have : Group.IsSolvable N := hN
-  have hsolv : Group.IsSolvable (X ⧸ K) := Group.isSolvable_of_surjective hg
-  have hnt : Nontrivial (X ⧸ K) := by
-    obtain ⟨x, hx⟩ := hρ
-    refine ⟨⟨QuotientGroup.mk' K x, 1, fun h => hx ?_⟩⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, MonoidHom.mem_ker] at h
-    exact h
-  exact Group.IsPerfect.not_isSolvable (X ⧸ K) hsolv
 
 theorem isSimpleGroup_projSL {f : ℕ} (hf : 2 ≤ f) :
     IsSimpleGroup (projSL 2 (GaloisField 2 f)) :=

@@ -151,7 +151,7 @@ theorem exists_fixed_of_card {P : Type} [Group P] {X : Type} [MulAction P X] [Fi
     (hP : IsPGroup 3 P) (hcard : Nat.card X % 3 ≠ 0) : ∃ x : X, ∀ g : P, g • x = x := by
   have hmod := hP.card_modEq_card_fixedPoints X
   have hne : (MulAction.fixedPoints P X).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hem
     have h0 : Nat.card (MulAction.fixedPoints P X) = 0 := by
       rw [hem]

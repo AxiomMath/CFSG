@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Malle.SeitzCube.RootPairFixed
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.HardMathSupport.Malle.SeitzCube
 open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.StandardType.TableBExcTwo
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem mul_mul_mul_of_commute {G : Type*} [Group G] (P C P' C' : G) (h : C * P' = P' * C) :
-    P * C * (P' * C') = (P * P') * (C * C') := by
-  calc P * C * (P' * C') = P * (C * P') * C' := by group
-    _ = P * (P' * C) * C' := by rw [h]
-    _ = _ := by group
 
 
 theorem exists_rootTriple_fixed {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1) {L : Type}
@@ -50,7 +45,7 @@ theorem exists_rootTriple_fixed {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1
             (pinnedX τ L γ₁ y.toAdd.1 * pinnedX τ L γ₂ y.toAdd.2.1) *
               pinnedX τ L γ₃ x.toAdd.2.2 :=
           ((c13 _ _).symm.mul_right (c23 _ _).symm).eq
-        rw [mul_mul_mul_of_commute _ _ _ _ k3, mul_mul_mul_of_commute _ _ _ _ k12] }
+        rw [swap_middle _ _ _ _ k3, swap_middle _ _ _ _ k12] }
   have hX : ∀ a b c, pinnedX τ L γ₁ a * pinnedX τ L γ₂ b * pinnedX τ L γ₃ c ∈ ψ.range :=
     fun a b c => ⟨Multiplicative.ofAdd (a, b, c), rfl⟩
   have hmem : ∀ x, x ∈ ψ.range ↔ ∃ a b c, x = pinnedX τ L γ₁ a * pinnedX τ L γ₂ b *
@@ -109,7 +104,7 @@ theorem exists_rootTriple_fixed {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1
     rw [hc₀, hb₀, key, hsq, ← mul_assoc, hss, one_mul]
   have hxfix : n * Units.map (entrywiseHom Fr) (pinnedX τ L γ₁ a₀ * pinnedX τ L γ₂ b₀ *
       pinnedX τ L γ₃ c₀) * n⁻¹ = pinnedX τ L γ₁ a₀ * pinnedX τ L γ₂ b₀ * pinnedX τ L γ₃ c₀ := by
-    rw [map_mul, map_mul, entrywiseUnits_pinnedX, entrywiseUnits_pinnedX, entrywiseUnits_pinnedX]
+    rw [map_mul, map_mul, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX]
     have e : n * (pinnedX τ L γ₁ (Fr a₀) * pinnedX τ L γ₂ (Fr b₀) * pinnedX τ L γ₃ (Fr c₀)) *
         n⁻¹ = (n * pinnedX τ L γ₁ (Fr a₀) * n⁻¹) * (n * pinnedX τ L γ₂ (Fr b₀) * n⁻¹) *
           (n * pinnedX τ L γ₃ (Fr c₀) * n⁻¹) := by group

@@ -39,9 +39,6 @@ theorem v4OfNat_v4N (x : V4) : v4OfNat (v4N x) = x := by
 theorem v4N_sound_proved {x : V4} {n : Nat} (h : v4N x = n) : x = v4OfNat n := by
   rw [← h, v4OfNat_v4N]
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem v4From_spec {R : Nat → Nat} : ∀ (l : List V4) (i : Nat), v4From R l i = true →
     ∀ j (hj : j < l.length), v4N l[j] = R (i + j)
   | [], _, _, j, hj => by simp at hj
@@ -49,7 +46,7 @@ theorem v4From_spec {R : Nat → Nat} : ∀ (l : List V4) (i : Nat), v4From R l 
     have e : v4From R (x :: l) i = strictB (R i) (fun r => Bool.rec (motive := fun _ => Bool) false
         (Bool.rec (motive := fun _ => Bool) false (v4From R l (Nat.succ i))
           (Nat.blt r (Nat.shiftLeft (nat_lit 1) (nat_lit 248)))) (Nat.beq (v4N x) r)) := rfl
-    rw [e, strictB_eq'] at h
+    rw [e, KC.C690.gcSB] at h
     cases h1 : Nat.beq (v4N x) (R i)
     · rw [h1] at h
       exact absurd h Bool.false_ne_true

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Frame
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Transfer
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CoreRows
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem burgTorusFor_twisted_three {p f : ℕ} [Fact p.Prime] {K : Type} [Field 
     (hcoc : g₁ * (frobTwistGL .E7 L p f 1 g₁)⁻¹ = wordWeylMatrix .E7 L e7Word2_1) :
     BurgTorusFor (MulAut.conj g * rootDiagAut .E7 K a) := by
   classical
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hp : p.Prime := Fact.out
   have hK2 : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
@@ -109,7 +110,7 @@ theorem burgTorusFor_twisted_three {p f : ℕ} [Fact p.Prime] {K : Type} [Field 
       liftElt (algebraMap K L) (g : ModGL .E7 K) a by group]
     exact hxR
   have hMG : torusGroup .E7 L ⊔ rootSpan .E7 L (kernelRoots (signMaskChar .E7 r.mask)) ≤
-      adjointGroup .E7 L := sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
+      adjointGroup .E7 L := sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
   have huG : u ∈ adjointGroup .E7 L := hMG hu
   refine burgTorusFor_of_frame (center_adjointGroup_eq_bot_field .E7 K) hα hΨinj hC'Ψ hS'Ψ
     (LocalCores.isQuasisimple_of_mulEquiv (D.orbitGroup.equivMapOfInjective _

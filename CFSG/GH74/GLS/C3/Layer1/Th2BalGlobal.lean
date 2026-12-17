@@ -21,22 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 noncomputable abbrev piBar (a : G) : ↥(centralizer ({a} : Set G)) →* CentralizerBar a :=
   barMk ↥(centralizer ({a} : Set G))
 
-theorem eq_one_of_sq_of_mem_pPrimeCore {X : Type*} [Group X] [Finite X] {h : X} (h2 : h * h = 1)
-    (hO : h ∈ pPrimeCore 2 X) : h = 1 := by
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := pPrimeCore_coprime_card
-  have hdvd : orderOf (⟨h, hO⟩ : pPrimeCore 2 X) ∣ Nat.card (pPrimeCore 2 X) :=
-    orderOf_dvd_natCard _
-  have h2' : orderOf (⟨h, hO⟩ : pPrimeCore 2 X) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa [sq] using h2
-  have h1 : orderOf (⟨h, hO⟩ : pPrimeCore 2 X) = 1 := by
-    have : Nat.Coprime (orderOf (⟨h, hO⟩ : pPrimeCore 2 X)) (Nat.card (pPrimeCore 2 X)) := by
-      refine Nat.Coprime.coprime_dvd_left h2' hcop
-    exact Nat.Coprime.eq_one_of_dvd this hdvd
-  have := orderOf_eq_one_iff.mp h1
-  exact congrArg Subtype.val this
-
 omit [Finite G] in
 theorem piBar_eq_one_iff {a : G} {h : ↥(centralizer ({a} : Set G))} :
     piBar a h = 1 ↔ h ∈ pPrimeCore 2 ↥(centralizer ({a} : Set G)) :=
@@ -93,7 +77,7 @@ theorem map_le_deltaCore_of_le {H : Subgroup G} {D Y : Subgroup G}
     apply Subtype.ext
     have hw1 : (w : G) ∈ pPrimeCoreOf 2 (centralizer ({(d₀ : G)} : Set G)) :=
       (Subgroup.mem_subgroupOf.mp hw).1
-    exact mem_centralizer_singleton_iff.mp (pPrimeCoreOf_le_self _ hw1)
+    exact mem_centralizer_singleton_iff.mp (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hw1)
   have hWn : ∀ c ∈ centralizer ({d₀} : Set ↥H), ∀ w ∈ W, c * w * c⁻¹ ∈ W := by
     intro c hc w hw
     have hcd : (c : G) ∈ centralizer ({(d₀ : G)} : Set G) := by
@@ -109,7 +93,7 @@ theorem map_le_deltaCore_of_le {H : Subgroup G} {D Y : Subgroup G}
     have h1 : Nat.card W = Nat.card ↥(pPrimeCoreOf 2 (centralizer ({(d₀ : G)} : Set G)) ⊓ H) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
     rw [h1]
-    exact Odd.of_dvd_nat (Nat.coprime_two_left.mp (coprime_card_pPrimeCoreOf _))
+    exact Odd.of_dvd_nat (Nat.coprime_two_left.mp (EvenCore.coprime_card_pPrimeCoreOf_two _))
       (Subgroup.card_dvd_of_le inf_le_left)
   have hW1 : W ≤ involutionOddCore d₀ :=
     CFSG.GH74.GLS.Prop27.le_involutionOddCore_of_normalized hWC hWn hWodd
@@ -119,7 +103,7 @@ theorem map_le_deltaCore_of_le {H : Subgroup G} {D Y : Subgroup G}
     exact ⟨hY _ hdD hd₁ (Subgroup.mem_subgroupOf.mp hy), y.2⟩
   exact (Subgroup.map_mono (hYW.trans hW1)).trans
     (map_involutionOddCore_le (barMk H) (QuotientGroup.mk'_surjective _)
-      (isPGroup_zpowers_of_mul_self_eq_one hsq))
+      (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hsq))
 
 theorem map_le_deltaCore {a : G} {D Y : Subgroup G} (hD2 : ∀ d ∈ D, d * d = 1)
     (hY : ∀ d ∈ D, d ≠ 1 → Y ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G))) :
@@ -150,7 +134,7 @@ theorem exists_component_of_image {a : G} {k : ℕ} (hk : 1 ≤ k) {D Y : Subgro
     have : d₀ * d₀ = 1 := Subtype.ext (hD2 _ hdD)
     rw [← map_mul, this, map_one]
   obtain ⟨f₀, hf₀F, hf₀1⟩ := exists_ne_one_of_two_pow_le hk hFk
-  exact exists_component_not_locallyKBalanced (CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _)
+  exact exists_component_not_locallyKBalanced (Uniqueness.pPrimeCore_quotient_pPrimeCore _)
     hFk hF2 hf₀F hf₀1 (hNY.trans (map_le_deltaCore hD2 hY)) hN1
 
 omit [Finite G] in
@@ -184,7 +168,7 @@ theorem isKBal_of_local_on_components {k : ℕ} (hk : 1 ≤ k) {A : Subgroup G}
     rw [C3.Layer1.Back.card_eq_two_pow_pRank hDel]
     exact Nat.pow_le_pow_right (by norm_num) hDrk
   by_contra hnle
-  obtain ⟨c, hc, hcn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨c, hc, hcn⟩ := not_le_iff_exists_mem_notMem.mp hnle
   set Y : Subgroup G := AG D ⊓ H with hYdef
   have hY : ∀ d ∈ D, d ≠ 1 → Y ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G)) :=
     fun d hd hd1 => inf_le_left.trans (iInf₂_le d ⟨hd, hd1⟩)
@@ -206,14 +190,6 @@ theorem isKBal_of_local {k : ℕ} (hk : 1 ≤ k)
   refine isKBal_of_local_on_components hk hA ?_
   intro D hD a ha ha2 L hL _ _
   exact hloc a ha2 L hL
-
-theorem pPrimeCoreOf_le_of_pCompIn {C J : Subgroup G} (hJ : IsPCompIn 2 C J) :
-    pPrimeCoreOf 2 J ≤ pPrimeCoreOf 2 C := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hJC, K', -, hsub, -⟩ := hJ
-  have h1 := CFSG.GH74.GLS.pPrimeCoreOf_le_of_subnormal (X := ↥C) 2 hsub
-  rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf hJC]
-  exact Subgroup.map_mono h1
 
 theorem exists_unbalancing_of_not_weak {B : Subgroup G} (hB : CFSG.IsElementaryAbelian 2 ↥B)
     (hnot : ¬ IsWeakKBal 2 B) :

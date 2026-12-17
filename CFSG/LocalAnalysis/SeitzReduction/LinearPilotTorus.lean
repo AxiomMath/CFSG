@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.KF.LayerGen
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,58 +18,6 @@ open Matrix
 section TwoByTwo
 
 variable {K : Type*} [Field K]
-
-theorem exists_eq_smul_one_add_smul_of_mul_eq_mul {x M : Matrix (Fin 2) (Fin 2) K}
-    (hx : ¬ (x 0 1 = 0 ∧ x 1 0 = 0 ∧ x 0 0 = x 1 1)) (hM : M * x = x * M) :
-    ∃ s r : K, M = s • (1 : Matrix (Fin 2) (Fin 2) K) + r • x := by
-  have e00 := congrFun (congrFun hM 0) 0
-  have e01 := congrFun (congrFun hM 0) 1
-  have e10 := congrFun (congrFun hM 1) 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10
-  by_cases hb : x 0 1 = 0
-  · by_cases hc : x 1 0 = 0
-    · have hd : x 0 0 - x 1 1 ≠ 0 := sub_ne_zero.2 fun h => hx ⟨hb, hc, h⟩
-      have h01 : M 0 1 = 0 := by
-        have : M 0 1 * (x 0 0 - x 1 1) = 0 := by
-          rw [hb] at e01; linear_combination -e01
-        exact (mul_eq_zero.1 this).resolve_right hd
-      have h10 : M 1 0 = 0 := by
-        have : M 1 0 * (x 0 0 - x 1 1) = 0 := by
-          rw [hc] at e10; linear_combination e10
-        exact (mul_eq_zero.1 this).resolve_right hd
-      refine ⟨M 0 0 - (M 0 0 - M 1 1) / (x 0 0 - x 1 1) * x 0 0,
-        (M 0 0 - M 1 1) / (x 0 0 - x 1 1), ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, h01, h10]
-      field_simp
-      ring
-    · refine ⟨M 0 0 - M 1 0 / x 1 0 * x 0 0, M 1 0 / x 1 0, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
-      · field_simp
-        linear_combination e00
-      · field_simp
-      · field_simp
-        linear_combination e10
-  · refine ⟨M 0 0 - M 0 1 / x 0 1 * x 0 0, M 0 1 / x 0 1, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-    · field_simp
-    · field_simp
-      linear_combination -e00
-    · field_simp
-      linear_combination -e01
-
-theorem mul_comm_of_mul_eq_mul {x M N : Matrix (Fin 2) (Fin 2) K}
-    (hx : ¬ (x 0 1 = 0 ∧ x 1 0 = 0 ∧ x 0 0 = x 1 1)) (hM : M * x = x * M) (hN : N * x = x * N) :
-    M * N = N * M := by
-  obtain ⟨s, r, rfl⟩ := exists_eq_smul_one_add_smul_of_mul_eq_mul hx hM
-  obtain ⟨s', r', rfl⟩ := exists_eq_smul_one_add_smul_of_mul_eq_mul hx hN
-  have h : Commute (s • (1 : Matrix (Fin 2) (Fin 2) K) + r • x) (s' • 1 + r' • x) :=
-    (((Commute.one_left _).smul_left s).add_left
-      ((((Commute.one_right x).smul_right s').add_right
-        ((Commute.refl x).smul_right r')).smul_left r))
-  exact h.eq
 
 end TwoByTwo
 
@@ -116,14 +66,14 @@ theorem det_submatrix_of_agrees_one {r : ℕ} {e : Fin r → Fin n} (he : Functi
   rw [M.twoBlockTriangular_det' (fun s => s ∈ Set.range e) fun a ha b hb => by
     rw [hM a b (Or.inr fun h => hb ((hJ b).1 h)),
       one_apply_ne (show a ≠ b from fun h => hb (h ▸ ha))]]
-  have h1 : M.toSquareBlockProp (fun s => s ∉ Set.range e) = 1 := by
+  have h1 : M.toBlock (fun s => s ∉ Set.range e) (fun s => s ∉ Set.range e) = 1 := by
     ext ⟨a, ha⟩ ⟨b, hb⟩
-    rw [toSquareBlockProp, Matrix.toBlock_apply, hM a b (Or.inl fun h => ha ((hJ a).1 h)),
+    rw [Matrix.toBlock_apply, hM a b (Or.inl fun h => ha ((hJ a).1 h)),
       Matrix.one_apply, Matrix.one_apply]
     simp only [Subtype.mk.injEq]
   rw [h1, det_one, mul_one]
   convert det_submatrix_equiv_self (Equiv.ofInjective e he)
-    (M.toSquareBlockProp fun s => s ∈ Set.range e) using 2
+    (M.toBlock (fun s => s ∈ Set.range e) fun s => s ∈ Set.range e) using 2
   rfl
 
 theorem commutator_agrees_one_compl {r : ℕ} {e : Fin r → Fin n} (he : Function.Injective e)
@@ -796,7 +746,7 @@ theorem exists_torusQ1 [CharP K 2] (hab : a ≠ b) :
   · rw [Nat.card_zpowers, orderOf_proj_of_mem_blockSpecialLinear_pair hab hy, hyo]
 
 theorem odd_natCard_add_one [Finite K] [CharP K 2] : Odd (Nat.card K + 1) := by
-  obtain ⟨k, hk⟩ := CFSG.SeitzReduction.F4Pilot.two_dvd_natCard_of_charP_two (K := K)
+  obtain ⟨k, hk⟩ := two_dvd_natCard (K := K)
   exact ⟨k, by omega⟩
 
 theorem exists_lift_torusQ1 [Finite K] [CharP K 2] {X : Subgroup (LinearFlag.projectiveSL n K)}
@@ -961,3 +911,37 @@ theorem layer_centralizer_levTorus [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K
 end LeviLayer
 
 end CFSG.SeitzReduction.LinearPilot
+
+end
+
+namespace CFSG.StandardType
+
+public lemma pslB2d_perfect {F : Type} [Field F] [Finite F] [CharP F 2]
+    (k : ℕ) (hk : 2 ≤ k) (hnot : ¬ (k = 2 ∧ Nat.card F = 2)) :
+    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin k) F) := by
+  refine CFSG.LinearGroups.special_linear_isPerfect hk ?_
+  by_cases hk3 : 3 ≤ k
+  · exact Or.inl hk3
+  · right
+    have hk2 : k = 2 := by omega
+    have : Fintype F := Fintype.ofFinite F
+    have hcard_ne : Nat.card F ≠ 2 := fun h => hnot ⟨hk2, h⟩
+    have h2 : 2 ≤ Nat.card F := by
+      have := Fintype.one_lt_card (α := F)
+      rw [Nat.card_eq_fintype_card]
+      omega
+    have hcard_ne3 : Nat.card F ≠ 3 := by
+      intro h3
+      have h0 : (Nat.card F : F) = 0 := by
+        rw [Nat.card_eq_fintype_card]
+        exact Nat.cast_card_eq_zero F
+      rw [h3] at h0
+      exact (by norm_num : ¬ 2 ∣ 3) ((CharP.cast_eq_zero_iff F 2 3).mp h0)
+    have hcard_ge : 4 ≤ Nat.card F := by omega
+    have h4 : 4 ≤ (Finset.univ : Finset F).card := by
+      rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
+      exact hcard_ge
+    obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := Finset.univ) h4
+    exact ⟨s, hs⟩
+
+end CFSG.StandardType

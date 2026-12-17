@@ -35,7 +35,7 @@ theorem u42Layer_entrywise {τ : Tag} {K : Type} [Field K] [Finite K] (σ : K �
     (Subgroup.subgroupOfEquivOfLe hJC).trans eJ.symm
   have : IsSimpleGroup ↥S := e.isSimpleGroup
   refine u42Layer_of_simple_normal_comm _ S ?_ ?_ inferInstance ?_ fun h =>
-    hG (catalogIs_of_mulEquiv e h)
+    hG (ys03_catalogIs_of_mulEquiv e h)
   · rw [fixSubgroup_entrywiseAdjointAut]
     intro x hx
     exact Subgroup.mem_subgroupOf.2 (hJΓ (Subgroup.mem_subgroupOf.1 hx))

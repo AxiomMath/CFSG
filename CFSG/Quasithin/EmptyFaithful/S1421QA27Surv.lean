@@ -13,19 +13,11 @@ namespace S1421QA27
 
 variable {G : Type} [Group G]
 
-theorem card_eq_card_oTwoQuot_mul (X : Subgroup G) :
-    Nat.card ↥X = Nat.card (OTwoQuot X) * Nat.card ↥(pCoreOf 2 X) := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.Open.pCore 2 ↥X)
-  have h3 : Nat.card ↥(pCoreOf 2 X) = Nat.card ↥(CFSG.Open.pCore 2 ↥X) :=
-    Subgroup.card_map_of_injective X.subtype_injective
-  rw [h3]
-  exact h1
-
 theorem card_K1_of_survivor4 {K1 : Subgroup G} (hq1 : IsL2Quot 3 (OTwoQuot K1))
     (hsp : IsSpecialPow 2 2 4 ↥(pCoreOf 2 K1)) : Nat.card ↥K1 = 258048 := by
   have h2 : Nat.card (OTwoQuot K1) = 2 ^ 3 * (4 ^ 3 - 1) := IsL2Quot.card (by norm_num) hq1
   have h4 : Nat.card ↥(pCoreOf 2 K1) = 2 ^ (1 + 2 * 4) := hsp.2.1
-  rw [card_eq_card_oTwoQuot_mul, h2, h4]
+  rw [S1421QA17.card_eq_card_oTwoQuot_mul, h2, h4]
   norm_num
 
 theorem card_pCoreOf_of_survivor4 {K1 : Subgroup G} (hsp : IsSpecialPow 2 2 4 ↥(pCoreOf 2 K1)) :
@@ -35,7 +27,7 @@ theorem card_pCoreOf_of_survivor4 {K1 : Subgroup G} (hsp : IsSpecialPow 2 2 4 �
 
 theorem card_K1_of_two {K1 : Subgroup G} (hc : Nat.card (OTwoQuot K1) = 60)
     (hQ : IsQ8D8 ↥(pCoreOf 2 K1)) : Nat.card ↥K1 = 1920 := by
-  rw [card_eq_card_oTwoQuot_mul, hc, hQ.1]
+  rw [S1421QA17.card_eq_card_oTwoQuot_mul, hc, hQ.1]
 
 theorem omegaOneCenter_eq_zpowers {T : Subgroup G} {z : G} (hzZ : z ∈ quasithinOmegaOneCenter T)
     (hZ : ∀ g ∈ quasithinOmegaOneCenter T, g = 1 ∨ g = z) :

@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ7.D4Core
 public import CFSG.RankThree.PartOne.SEITZ6.G2Odd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -99,7 +104,7 @@ theorem Qt_conj_Xalpha {x : twistedGroup σ} (hx : x ∈ twistedRootGroup σ (rt
       (⨆ ε ∈ openCone {β | IsRoot .G2 β} (rt 1) (rt p), twistedRootGroup σ ε) ≤ Qt σ) hc
     obtain ⟨hεR, i, j, hi, hj, hεij⟩ := hε
     obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hεR
-    have hk12 : k < 12 := by simpa [len_roots] using hk
+    have hk12 : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
     exact rootGroup_le_Qt (cone_Q hp hk12 hi hj hεij)
   have hyQ : y ∈ Qt σ := rootGroup_le_Qt hp hy
   have := mul_mem hcQ hyQ
@@ -107,15 +112,6 @@ theorem Qt_conj_Xalpha {x : twistedGroup σ} (hx : x ∈ twistedRootGroup σ (rt
 
 theorem reflect_Q_check : ∀ p ∈ qT, ∃ p' ∈ qT, reflect .G2 (ng 1) (rt p) = rt p' := by
   decide +kernel
-
-theorem normalizer_of_conj {G : Type*} [Group G] {N : Subgroup G} {g : G}
-    (h1 : ∀ y ∈ N, g * y * g⁻¹ ∈ N) (h2 : ∀ y ∈ N, g⁻¹ * y * g ∈ N) :
-    g ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h1 y, fun hy => ?_⟩
-  have := h2 _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
 
 theorem Tt_conj_Qt {t : twistedGroup σ} (ht : t ∈ Tt σ) {y : twistedGroup σ} (hy : y ∈ Qt σ) :
     t * y * t⁻¹ ∈ Qt σ := by
@@ -136,7 +132,7 @@ theorem Qt_conj_nHat {y : twistedGroup σ} (hy : y ∈ Qt σ) :
 
 theorem nHat_mem_normalizer_Qt :
     nHat σ (ng 1) ∈ Subgroup.normalizer (Qt σ : Set (twistedGroup σ)) := by
-  refine normalizer_of_conj (fun y hy => Qt_conj_nHat hy) (fun y hy => ?_)
+  refine mem_normalizer_of_both (fun y hy => Qt_conj_nHat hy) (fun y hy => ?_)
   have hsq : nHat σ (ng 1) ^ 2 ∈ Tt σ :=
     Subgroup.mem_iSup_of_mem (ng 1) (nHat_sq_mem σ (ng 1))
   have e : (nHat σ (ng 1))⁻¹ * y * nHat σ (ng 1) =
@@ -148,12 +144,12 @@ theorem nHat_mem_normalizer_Qt :
 
 theorem Xalpha_mem_normalizer_Qt {x : twistedGroup σ} (hx : x ∈ twistedRootGroup σ (rt 1)) :
     x ∈ Subgroup.normalizer (Qt σ : Set (twistedGroup σ)) :=
-  normalizer_of_conj (fun y hy => Qt_conj_Xalpha hx hy) (fun y hy => by
+  mem_normalizer_of_both (fun y hy => Qt_conj_Xalpha hx hy) (fun y hy => by
     simpa using Qt_conj_Xalpha (inv_mem hx) hy)
 
 theorem Tt_le_normalizer_Qt : Tt σ ≤ Subgroup.normalizer (Qt σ : Set (twistedGroup σ)) := by
   intro t ht
-  exact normalizer_of_conj (fun y hy => Tt_conj_Qt ht hy) (fun y hy => by
+  exact mem_normalizer_of_both (fun y hy => Tt_conj_Qt ht hy) (fun y hy => by
     simpa using Tt_conj_Qt (inv_mem ht) hy)
 
 theorem posUnipotent_le_normalizer_Qt :
@@ -164,7 +160,7 @@ theorem posUnipotent_le_normalizer_Qt :
     rw [twistedDatum_roots] at hγR
     exact hγR
   obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγR'
-  have hk' : k < 12 := by simpa [len_roots] using hk
+  have hk' : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
   have hkp := ht_pos_aux k hk' hγp
   simp only [Finset.mem_insert, Finset.mem_singleton] at hkp
   show twistedRootGroup σ (rt k) ≤ _
@@ -202,7 +198,7 @@ theorem posUnipotent_eq_Qt_mul {u : twistedGroup σ} (hu : u ∈ posUnipotent (t
       rw [twistedDatum_roots] at hγR
       exact hγR
     obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγR'
-    have hk' : k < 12 := by simpa [len_roots] using hk
+    have hk' : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
     have hkp := ht_pos_aux k hk' hγp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hkp
     show twistedRootGroup σ (rt k) ≤ _
@@ -268,7 +264,7 @@ theorem borel_cent_decomp [CharP K 2] [Finite K] (hσ : ∀ c, σ (σ (σ c)) = 
     rw [e, hShort_xH, hB_xH] at h1'
     exact h1'
   have hs1 : (s : K) = 1 := by
-    have := xPar_injective (F := rootOperatorFamily d4) (K := K) (isRoot_d4 (by norm_num : 22 < 24))
+    have := xPar_injective (F := rootOperatorFamily d4) (K := K) (SEITZ8.isRoot_d4 (by norm_num : 22 < 24))
       h2
     exact mul_right_cancel₀ hd (by rw [this, one_mul])
   have hs1' : s = 1 := Units.ext hs1
@@ -370,13 +366,13 @@ theorem Asub_facts [CharP K 2] [Finite K] (hσ : ∀ c, σ (σ (σ c)) = c) {n :
     rw [Asub, ← Nat.card_congr (MonoidHom.ofInjective (slShort_injective hσ)).toEquiv,
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK']
   refine ⟨?_, ?_, ?_⟩
-  · have := SEITZ6.isSimpleGroup_SL2 (F := K) h4
+  · have := isSimpleGroup_SL_two_of_charTwo (K := K) h4
     exact MulEquiv.isSimpleGroup (MonoidHom.ofInjective (slShort_injective hσ)).symm
   · intro h
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 h
     rw [hcard] at hk
-    have h3 : 3 ∣ 2 ^ k := hk ▸ (SEITZ6.three_dvd_two_pow_sq_sub_one (3 * n)).mul_left _
+    have h3 : 3 ∣ 2 ^ k := hk ▸ (three_dvd_sq_sub_one (3 * n)).mul_left _
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   · rw [hcard]
     exact (Nat.even_pow' (by omega)).2 even_two |>.mul_right _
@@ -430,8 +426,8 @@ theorem odd_core_trivial_tw [CharP K 2] [Finite K] (hσ : ∀ c, σ (σ (σ c)) 
     (hRn : ∀ h ∈ H, ∀ r ∈ R, h * r * h⁻¹ ∈ R) (hodd : Odd (Nat.card R)) : R = ⊥ := by
   have : CharP (fixedField σ) 2 :=
     (RingHom.charP_iff (fixedField σ).subtype (fixedField σ).subtype.injective 2).2 inferInstance
-  have h4 : 4 ≤ Nat.card (fixedField σ) := by rw [hF]; exact SEITZ6.four_le_two_pow hn
-  obtain ⟨t, ht0, ht1⟩ := SEITZ6.exists_ne_zero_one (K := fixedField σ) h4
+  have h4 : 4 ≤ Nat.card (fixedField σ) := by rw [hF]; exact four_le_two_pow hn
+  obtain ⟨t, ht0, ht1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one (F := fixedField σ) h4
   have h1σ : σ (1 : K) = 1 := map_one σ
   have htσ : σ (t : K) = (t : K) := t.2
   have ht0' : (t : K) ≠ 0 := fun h => ht0 (Subtype.ext h)
@@ -439,7 +435,7 @@ theorem odd_core_trivial_tw [CharP K 2] [Finite K] (hσ : ∀ c, σ (σ (σ c)) 
   have h1tσ : σ ((1 : K) + t) = 1 + t := by rw [map_add, h1σ, htσ]
   have hab : xHg hσ 1 h1σ ≠ xHg hσ t htσ := fun h => by
     have := xPar_injective (F := rootOperatorFamily d4) (K := K)
-      (isRoot_d4 (by norm_num : 22 < 24)) (congrArg Subtype.val h)
+      (SEITZ8.isRoot_d4 (by norm_num : 22 < 24)) (congrArg Subtype.val h)
     exact ht1 (Subtype.ext this.symm)
   have hcomm : Commute (xHg hσ 1 h1σ) (xHg hσ t htσ) := by
     refine Subtype.ext ?_

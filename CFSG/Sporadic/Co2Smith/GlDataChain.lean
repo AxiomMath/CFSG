@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlDataG1
 public import CFSG.Sporadic.Co2Rank3.Maximal
+import Certificates.Kernel.Co2Smith.ChainN
 
 public section
 
@@ -97,7 +98,7 @@ theorem closure_psiK_N :
   have hbase : Native.glChainNBase = ([1, 2, 522, 360] : List (Fin 2300)).map Fin.val := by
     decide
   have h : Native.glChainOK Native.glNWords Native.glChainNBase Native.glChainNW 20643840 =
-      true := glChainN_check
+      true := CertificateChecks.KernelCo2Smith.chainN_ok
   rw [hbase] at h
   have hcard := closure_psiK_card (by decide) glNWords_lt h
   refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [hcard, card_co2P03])

@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16Setup
 public import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 public import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -23,25 +26,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (R76Sig)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08 (R82 List880)
 open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
 
-private theorem isQuasisimple_of_open {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : CFSG.IsQuasisimple X := by
-  obtain ⟨hperf, hsimple⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hperf, hsimple, ?_⟩
-  by_contra hcomm
-  have hc : ∀ a b : X ⧸ Subgroup.center X, a * b = b * a := fun a b =>
-    by_contra fun hne => hcomm ⟨a, b, hne⟩
-  have hle : commutator X ≤ Subgroup.center X := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    have h1 := map_commutatorElement (QuotientGroup.mk' (Subgroup.center X)) x y
-    rw [commutatorElement_eq_one_iff_mul_comm.2 (hc _ _)] at h1
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  obtain ⟨a, ha⟩ := @exists_ne (X ⧸ Subgroup.center X) hsimple.toNontrivial 1
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  have hx : x ∈ commutator X := by
-    rw [hperf]
-    exact Subgroup.mem_top x
-  exact ha ((QuotientGroup.eq_one_iff x).2 (hle hx))
 private theorem isSylowOf_subgroupOf_of_isSylowOf {G : Type} [Group G] [Finite G]
     {L Q H : Subgroup G}
     (hLH : L ≤ H) (hQ : IsSylowOf 3 Q L) :
@@ -82,14 +66,6 @@ private theorem sup_inf_normalizer_eq_of_isSylowOf_three {G : Type} [Group G] [F
   have h2 := Subgroup.subgroupOf_inj.mp heq
   rwa [inf_eq_left.mpr hle, inf_idem] at h2
 
-private theorem pRank_subgroupOf_eq_aux {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {K D : Subgroup G} (h : K ≤ D) :
-    CFSG.Open.pRank p (K.subgroupOf D) = CFSG.Open.pRank p K := by
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (K.subgroupOf D),
-    CFSG.SectionRank.pRank_eq_pRank_top_subgroup K]
-  exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv
-    (Fact.out : p.Prime).one_lt (Subgroup.subgroupOfEquivOfLe h)
-
 private theorem pRank_inf_normalizer_le_one_of_action {G : Type} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] {H Q : Subgroup G}
     (hAut : ¬ p ∣ Nat.card (MulAut ↥Q))
@@ -108,7 +84,7 @@ private theorem pRank_inf_normalizer_le_one_of_action {G : Type} [Group G] [Fini
     rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
     exact ⟨fun hx => ⟨x.2, hx⟩, fun hx => hx.2⟩
   have hrange : CFSG.Open.pRank p (⊤ : Subgroup (MulAut ↥Q)) = 0 :=
-    CFSG.pRank_eq_zero_of_not_dvd_card (Fact.out : p.Prime) hAut
+    GLTheoremA.rk2_pRank_eq_zero_of_not_dvd (Fact.out : p.Prime) hAut
   have hineq := CFSG.AGLEmbedding.pRank_le_pRank_inf_ker_add_pRank_map
     (p := p) (Fact.out : p.Prime) θ (⊤ : Subgroup ↥D)
   rw [top_inf_eq, ← MonoidHom.range_eq_map] at hineq
@@ -194,12 +170,6 @@ private theorem pRank_le_add_one_of_isSylowOf_three {G : Type} [Group G] [Finite
     rw [hmap]; exact hquot
   omega
 
-private theorem isSylowOf_top_of_sylow_three {X : Type} [Group X] [Finite X] (S : Sylow 3 X) :
-    IsSylowOf 3 (S : Subgroup X) ⊤ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [CFSG.ABGLocalTools.isSylowOf_iff, Subgroup.relIndex_top_right]
-  exact ⟨le_top, S.isPGroup, S.not_dvd_index⟩
-
 private theorem rank_sylow_three_le_two_of_list880 {G : Type} [Group G] [Finite G]
     {L Q : Subgroup G}
     (hSyl : List880SylowThreeTwoGenerated) (hlist : List880 (Bar2 L))
@@ -257,7 +227,7 @@ theorem r881_of_r82
   refine le_antisymm ?_ h2bar
   by_contra hle
   have h3 : 2 < CFSG.Open.pRank 3 L := not_le.mp hle
-  exact hnot (h82 L ⟨hsub, hperf, h3, Or.inl (isQuasisimple_of_open hquasi)⟩)
+  exact hnot (h82 L ⟨hsub, hperf, h3, Or.inl (Quasithin.E2.isQuasisimple_of_open hquasi)⟩)
 
 theorem r882_of_r881
     {G : Type} [Group G] [Finite G] (D : Data G) (hSg : SigmaStd D) (h881 : R881 D) : R882 D := by
@@ -338,19 +308,19 @@ theorem r883_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (hSg : Sigma
     · exact hSL3 (Bar2 L) hLP.list hsl3
   have hBL : CFSG.LocalAnalysis.UniquenessCase.UC22.Opp p D.M ≤ normalizer (L : Set G) := by
     rcases h882 L P hLP with hnorm | ⟨-, hcard⟩
-    · exact (CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le p D.M).trans hnorm
+    · exact (PartTwo.s13_Thirteen2_pElementSubgroup_le p D.M).trans hnorm
     · exact CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.opp_le_normalizer_of_ncard_conjSetOf_le_two
         hp2 (by
           rw [show CFSG.LocalAnalysis.UniquenessCase.UC22.conjSetOf D.M L = MConjSet D.M L from rfl]
           exact le_of_eq hcard)
   have hBM : CFSG.LocalAnalysis.UniquenessCase.UC22.Opp p D.M ≤ D.M :=
-    CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le p D.M
+    PartTwo.s13_Thirteen2_pElementSubgroup_le p D.M
   have hbound := pRank_le_add_one_of_isSylowOf_three hp2 hBL hBM hLM hQsyl hAut hC
   have hpM : CFSG.Open.pRank p (CFSG.LocalAnalysis.UniquenessCase.UC22.Opp p D.M) =
       CFSG.Open.pRank p D.M := by
     apply le_antisymm
     · exact CFSG.SectionRank.pRank_mono hpp.one_lt
-        (CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le p D.M)
+        (PartTwo.s13_Thirteen2_pElementSubgroup_le p D.M)
     · exact CFSG.LocalAnalysis.RankThreeUC.pRank_le_pElementSubgroup hpp D.M
   rw [hpM] at hbound
   omega

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47GapAbs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47Mod
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22nA
 import CFSG.Quasithin.Vol2.Ch12Sec2Lem22C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +28,7 @@ theorem s16c1_G47_t_data (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelia
   have hV₀T : V₀ ≤ D.T := uc22p22na_le_sylow_of_normal D.sylowM hV₀M hP.le_normalizer₀ hV₀pg
   have hT₀ : D.T ≤ normalizer (V₀ : Set G) := D.sylowM.le.trans hP.le_normalizer₀
   obtain ⟨a, haV₀, ha1, haT⟩ :=
-    CFSG.Quasithin.H13.Lem22.exists_ne_one_mem_centralizer D.sylowM.isPGroup hV₀T hT₀ hne
+    exists_ne_one_mem_centralizer D.sylowM.isPGroup hV₀T hT₀ hne
   refine ⟨a, haV₀, ha1, haT, ?_⟩
   rcases hS.setting.hyp151.hyp125.1 with ⟨-, hbot⟩ | ⟨-, hcu, -⟩
   · exact absurd hbot hne
@@ -104,7 +106,7 @@ theorem s16c1_G47_gap_ne (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelia
     by_contra hall
     push Not at hall
     exact hu1 (s16c1_G47_ker_conj ρ hE hkerB (fun b hb => s16c1_G47_conj_eq_of_two hu1
-      (s16c1_G47_two_elems h47.1 hu hu1) (hSt.conj_B b hb u hu)) hall hSt.pCore_bot (hSt.sq u hu))
+      (card_two_cases h47.1 hu hu1) (hSt.conj_B b hb u hu)) hall hSt.pCore_bot (hSt.sq u hu))
   have hTI : ∀ u ∈ starImg (centralizer ({x.val} : Set G)) V, u ≠ 1 →
       ∀ r : Bar2 (centralizer ({x.val} : Set G)), r * u * r⁻¹ ≠ u → ∀ e e' : ↥(eTwo D V₀ x.val),
         ρ r (ρ u e * e) = ρ u e' * e' → ρ u e * e = 1 := by
@@ -124,7 +126,7 @@ theorem s16c1_G47_gap_ne (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelia
       have hB : QuotientGroup.mk' (CFSG.pCore 2 ↥(centralizer ({x.val} : Set G))) h ∈
           starImg (centralizer ({x.val} : Set G)) (centralizer ({x.val} : Set G) ⊓ D.M) :=
         Subgroup.mem_map.2 ⟨h, Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨h.2, hM⟩), rfl⟩
-      exact hr (s16c1_G47_conj_eq_of_two hu1 (s16c1_G47_two_elems h47.1 hu hu1)
+      exact hr (s16c1_G47_conj_eq_of_two hu1 (card_two_cases h47.1 hu hu1)
         (hSt.conj_B _ hB u hu))
     · apply Subtype.ext
       have hmem : ((ρ u e * e : ↥(eTwo D V₀ x.val)) : G) ∈

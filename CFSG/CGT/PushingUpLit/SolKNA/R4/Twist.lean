@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +28,7 @@ theorem tightExOrGood_of_centralR {n : ℕ} (hb : TightBelowR r n) (hn : Nat.car
   have htN : t ∉ N := fun h => hE2 ⟨N, hNn, hN2, h⟩
   have hntN : ∀ y : Y, ∀ m ∈ N, y * t * y⁻¹ = t * m → m = 1 := by
     intro y m hm hy
-    rcases mem_zpowers_of_orderOf_two hc2 hm with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hc2 hm with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hy) (hnt y)
   have hc1 : c ≠ 1 := by

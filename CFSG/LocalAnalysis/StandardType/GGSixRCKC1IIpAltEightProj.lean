@@ -21,6 +21,9 @@ import CFSG.RankThree.GF2n.Stroth80.Sec7TailAssemblyFixed
 import CFSG.RankThree.GF2n.Stroth80.Sec7TailBarFrattini
 import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmts
 import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -35,7 +38,7 @@ theorem rckIIp_eq_four_one_of_alt_eight_equiv_statedProjSL {K : Type} [Field K] 
   classical
   have hcardProj : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL m K)) = 20160 := by
     rw [← Nat.card_congr e.toEquiv]
-    exact CFSG.StandardType.card_alternatingGroup_fin_eight
+    exact card_alt8
   rcases Nat.lt_or_ge m 2 with hm | hm
   · interval_cases m
     ·
@@ -132,7 +135,7 @@ theorem rckIIp_false_of_alt_eight_equiv_statedProjSU {K : Type} [Field K] [Finit
   have hcardProj : Nat.card (CFSG.Open.StatedProj
       (CFSG.Open.StatedSU m (2 ^ q) K)) = 20160 := by
     rw [← Nat.card_congr e.toEquiv]
-    exact CFSG.StandardType.card_alternatingGroup_fin_eight
+    exact card_alt8
   have hcardSU : Nat.card (CFSG.Open.StatedSU m (2 ^ q) K) =
       Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSU m (2 ^ q) K)) * Nat.card N := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -152,7 +155,7 @@ theorem rckIIp_false_of_alt_eight_equiv_statedProjSU {K : Type} [Field K] [Finit
       (M := CFSG.Open.StatedSU m (2 ^ q) K) (d := Nat.card K - 1) (p := 2)
       Nat.prime_two (by
         rw [hKcard]
-        exact CFSG.RankThree.GF2n.Stroth80.two_pow_sub_one_odd (by omega))
+        exact two_pow_sub_one_odd (by omega))
       (fun c _ => by rw [← Nat.card_units]; exact pow_card_eq_one')
   have hvalSU : padicValNat 2 (Nat.card (CFSG.Open.StatedSU m (2 ^ q) K)) = 6 := by
     rw [Nat.padicValNat_def]

@@ -102,7 +102,7 @@ theorem rckLemmaFIIp_POmegaMinus_of_four_le
           exact Spin.spinMatrix_mulVec _ u v
         have hJ'eq' : J' = glBlockCentralizer j {j s} e := hJ'eq
         rw [hact, ← hJ'eq'] at hblock
-        have hQ := CFSG.StandardType.TableC.polarGram_isUnit_det _
+        have hQ := polarGram_isUnit_det _
           (Spin.nondegenerate_polarBilin_quadMinus_of_finite m (GaloisField 2 1)
             (minusCoeffs_irr 2 1))
         exact Or.inr (Or.inr (Or.inr ⟨m, φ, LinearMap.range (Matrix.toLin' e),

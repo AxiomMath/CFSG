@@ -70,7 +70,7 @@ theorem on2LB3 : Nat.beq (on2LX 3) (CFSG.KS.ONLane.packL on2LidL) = true := by q
 
 theorem mv_eq_mvL (L : List Nat) (x : Nat) : mv L x = mvL L (vP x) (vM x) 0 0 := by
   unfold mv
-  rw [CFSG.KS.PackFld.strictN_eqP, CFSG.KS.PackFld.strictN_eqP]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 open CFSG.KS.ONLane in
 theorem on2L_step {L : List Nat} (hL : L.length ≤ 256) (hc : ltAll (2 ^ 256) (L.map vM) = true)
@@ -159,11 +159,6 @@ theorem boLaneX : Nat.beq (CFSG.KS.ONLane.mvLW 154 (CFSG.KS.ONLane.oneL 154) RbL
     (CFSG.KS.ONLane.packL basisPS) (CFSG.KS.ONLane.packL basisMS) 0 0)
     (CFSG.KS.ONLane.packL ((List.range 154).map (2 ^ ·))) = true := by quickRfl
 
-private theorem getD_map' {α β : Type} (f : α → β) (l : List α) (d : α) (k : Nat) :
-    (l.map f).getD k (f d) = f (l.getD k d) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases l[k]? <;> rfl
-
 theorem basisOK : allN 154 (fun k => bAnd(canon (List.getD XL k 0),
     bAnd(Nat.blt (List.getD basisXPairs k (0, 0)).1 (Nat.pow 2 154),
     bAnd(Nat.blt (List.getD basisXPairs k (0, 0)).2 (Nat.pow 2 154),
@@ -184,20 +179,20 @@ theorem basisOK : allN 154 (fun k => bAnd(canon (List.getD XL k 0),
     simp
   have eX : List.getD XL k 0 = vmk (List.getD basisXPairs k (0, 0)).1
       (List.getD basisXPairs k (0, 0)).2 := by
-    have := getD_map' (fun r : Nat × Nat => vmk r.1 r.2) basisXPairs (0, 0) k
+    have := CFSG.KC.GMS.CzJ.getD_map' (fun r : Nat × Nat => vmk r.1 r.2) basisXPairs (0, 0) k
     dsimp only at this
     rw [e0] at this
     exact this
   have eP : basisPS.getD k 0 = (List.getD basisXPairs k (0, 0)).1 :=
-    getD_map' Prod.fst basisXPairs (0, 0) k
+    CFSG.KC.GMS.CzJ.getD_map' Prod.fst basisXPairs (0, 0) k
   have eM : basisMS.getD k 0 = (List.getD basisXPairs k (0, 0)).2 :=
-    getD_map' Prod.snd basisXPairs (0, 0) k
+    CFSG.KC.GMS.CzJ.getD_map' Prod.snd basisXPairs (0, 0) k
   have hm := hmv k hk
   rw [eP, eM] at hm
   have e2 : mv RbL (List.getD XL k 0) = vmk (Nat.pow 2 k) 0 := by
     rw [eX]
     unfold mv
-    rw [CFSG.KS.PackFld.strictN_eqP, CFSG.KS.PackFld.strictN_eqP, vP_vmk hp, vM_vmk hp]
+    rw [QMdlK.strictN_q, QMdlK.strictN_q, vP_vmk hp, vM_vmk hp]
     exact hm
   rw [e2]
   exact Nat.beq_refl _

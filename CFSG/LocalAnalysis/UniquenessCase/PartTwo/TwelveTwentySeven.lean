@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,37 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conj_mem_of_mem_normalizer {N : Subgroup G} {g n : G}
-    (hg : g ∈ Subgroup.normalizer (N : Set G)) (hn : n ∈ N) : g * n * g⁻¹ ∈ N :=
-  ((Subgroup.mem_normalizer_iff.mp hg) n).mp hn
-
-omit [Finite G] in
-private theorem conj_mem_centralizer {N : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (N : Set G))
-    (hc : c ∈ Subgroup.centralizer (N : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (N : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro n hn
-  have hn' : g⁻¹ * n * g ∈ N := ((Subgroup.mem_normalizer_iff''.mp hg) n).mp hn
-  calc n * (g * c * g⁻¹) = g * ((g⁻¹ * n * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * n * g)) * g⁻¹ := by rw [hc _ hn']
-    _ = (g * c * g⁻¹) * n := by group
-
-omit [Finite G] in
-private theorem normalizer_le_normalizer_centralizer (N : Subgroup G) :
-    Subgroup.normalizer (N : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (N : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact conj_mem_centralizer hg
-  · intro hc
-    have := conj_mem_centralizer (N := N) (inv_mem hg) hc
-    have h2 : g⁻¹ * (g * c * g⁻¹) * (g⁻¹)⁻¹ = c := by group
-    rwa [h2] at this
 
 private theorem exists_nontrivial_fixed_point_of_isPGroup
     {P Q : Type*} [Group P] [Finite P] [MulAction P Q] [Group Q] [Finite Q]
@@ -73,7 +44,7 @@ private theorem eq_bot_or_eq_of_closure_conj_eq {M V₀ V : Subgroup G}
     have hle : Subgroup.closure {x : G | ∃ m ∈ M, x = m * u * m⁻¹} ≤ U := by
       rw [Subgroup.closure_le]
       rintro x ⟨m, hmM, rfl⟩
-      exact conj_mem_of_mem_normalizer (hMU hmM) huU
+      exact conj_mem_of_mem_normalizer' (hMU hmM) huU
     rw [hcl] at hle
     exact le_antisymm hUV hle
 
@@ -125,7 +96,7 @@ private theorem commMap_mul {V : Subgroup G}
     {k x y : G} (hk : k ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ V) (hy : y ∈ V) :
     k * (x * y) * k⁻¹ * (x * y)⁻¹ =
       (k * x * k⁻¹ * x⁻¹) * (k * y * k⁻¹ * y⁻¹) := by
-  have hky : k * y * k⁻¹ ∈ V := conj_mem_of_mem_normalizer hk hy
+  have hky : k * y * k⁻¹ ∈ V := conj_mem_of_mem_normalizer' hk hy
   have hxinv : x⁻¹ ∈ V := V.inv_mem hx
   have hyinv : y⁻¹ ∈ V := V.inv_mem hy
   calc k * (x * y) * k⁻¹ * (x * y)⁻¹
@@ -142,7 +113,7 @@ private theorem commMap_inv {V : Subgroup G}
     (hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
     {k x : G} (hk : k ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ V) :
     k * x⁻¹ * k⁻¹ * x = (k * x * k⁻¹ * x⁻¹)⁻¹ := by
-  have hkx : k * x * k⁻¹ ∈ V := conj_mem_of_mem_normalizer hk hx
+  have hkx : k * x * k⁻¹ ∈ V := conj_mem_of_mem_normalizer' hk hx
   calc k * x⁻¹ * k⁻¹ * x = (k * x * k⁻¹)⁻¹ * x := by group
     _ = x * (k * x * k⁻¹)⁻¹ := hcomm (k * x * k⁻¹)⁻¹ (V.inv_mem hkx) x hx
     _ = (k * x * k⁻¹ * x⁻¹)⁻¹ := by group
@@ -209,7 +180,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
   have hKNV : K ≤ Subgroup.normalizer (V : Set G) := hKM.trans hMNV
   have hKNV₀ : K ≤ Subgroup.normalizer (V₀ : Set G) := hKM.trans hMNV₀
   have hKNC : K ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    hKNV.trans (normalizer_le_normalizer_centralizer V)
+    hKNV.trans (normalizer_le_normalizer_CE V)
   have hVK : V ≤ K := (le_inf hVM hV_le_cent).trans hCK
   let Ck : Subgroup K := (Subgroup.centralizer (V : Set G)).subgroupOf K
   have : Ck.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hKNC
@@ -266,7 +237,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
     rw [Subgroup.mem_subgroupOf]
     simp only [conjAutV, MonoidHom.comp_apply, normalizerMonoidHom_apply_coe,
       Subgroup.coe_inclusion]
-    exact conj_mem_of_mem_normalizer (hKNV₀ k.2) hxV₀
+    exact conj_mem_of_mem_normalizer' (hKNV₀ k.2) hxV₀
   let conjQuotAut : K →* MulAut Q :=
     { toFun := fun k => quotAut V0V (conjAutV k) (hpres k)
       map_one' := by
@@ -368,7 +339,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
     have hSkclosure : Subgroup.closure {x : G | ∃ m ∈ M, x = m * w * m⁻¹} ≤ Sk := by
       rw [Subgroup.closure_le]
       rintro x ⟨m, hmM, rfl⟩
-      refine ⟨conj_mem_of_mem_normalizer (hMNV hmM) hwV, ?_⟩
+      refine ⟨conj_mem_of_mem_normalizer' (hMNV hmM) hwV, ?_⟩
       have hk' : m⁻¹ * k * m ∈ K :=
         ((Subgroup.mem_normalizer_iff''.mp (hMNK hmM)) k).mp hk
       have hkw : (m⁻¹ * k * m) * (w : G) * (m⁻¹ * k * m)⁻¹ * (w : G)⁻¹ ∈ V₀ :=
@@ -376,7 +347,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
       have heq : k * (m * (w : G) * m⁻¹) * k⁻¹ * (m * (w : G) * m⁻¹)⁻¹ =
           m * ((m⁻¹ * k * m) * (w : G) * (m⁻¹ * k * m)⁻¹ * (w : G)⁻¹) * m⁻¹ := by group
       rw [heq]
-      exact conj_mem_of_mem_normalizer (hMNV₀ hmM) hkw
+      exact conj_mem_of_mem_normalizer' (hMNV₀ hmM) hkw
     have hVleSk : V ≤ Sk := by
       rw [← hgen w hwV hwV₀]
       exact hSkclosure
@@ -415,7 +386,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
     have hXZsub : X ≤ Subgroup.normalizer (Zsub : Set G) := by
       have hXNK : X ≤ Subgroup.normalizer (K : Set G) := hXM.trans hMNK
       have hXNC : X ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-        hXNK.trans (normalizer_le_normalizer_centralizer K)
+        hXNK.trans (normalizer_le_normalizer_CE K)
       exact (le_inf hXNV₀ hXNC).trans inf_normalizer_le_normalizer_inf
     rcases hirr Zsub hZsub_le hXZsub with hbot | hV₀eq
     · exact absurd hbot hZsub_ne
@@ -428,7 +399,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
     (Subgroup.le_centralizer_iff).mpr hKleV₀
   have hC_V_K : V ⊓ Subgroup.centralizer (K : Set G) = V₀ := by
     have hMNV'' : M ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-      hMNK.trans (normalizer_le_normalizer_centralizer K)
+      hMNK.trans (normalizer_le_normalizer_CE K)
     have hMNU : M ≤ Subgroup.normalizer (V ⊓ Subgroup.centralizer (K : Set G) : Set G) :=
       (le_inf hMNV hMNV'').trans inf_normalizer_le_normalizer_inf
     rcases eq_bot_or_eq_of_closure_conj_eq (M := M) (V₀ := V₀) (V := V) hgen
@@ -464,8 +435,8 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
         intro q₁ q₂
         apply Subtype.ext
         refine mul_commMap_eq hcomm ?_ ?_ ?_
-        · exact V.mul_mem (conj_mem_of_mem_normalizer (hKNV q₁.2) hv) (V.inv_mem hv)
-        · exact V.mul_mem (conj_mem_of_mem_normalizer (hKNV q₂.2) hv) (V.inv_mem hv)
+        · exact V.mul_mem (conj_mem_of_mem_normalizer' (hKNV q₁.2) hv) (V.inv_mem hv)
+        · exact V.mul_mem (conj_mem_of_mem_normalizer' (hKNV q₂.2) hv) (V.inv_mem hv)
         · have hc₂ : (q₂ : G) * v * (q₂ : G)⁻¹ * v⁻¹ ∈ V₀ :=
             ((hX q₂).mp (hKleX q₂.2)).2 v hv
           have hcomm' : (q₂ : G) * v * (q₂ : G)⁻¹ * v⁻¹ * (q₁ : G) =
@@ -493,7 +464,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
       ((Subgroup.mem_normalizer_iff.mp (hMNK (hXM hx))) q).mp q.2
     have hd' : x * v * x⁻¹ * v⁻¹ ∈ V₀ := ((hX x).mp hx).2 v hv
     have hd'V : x * v * x⁻¹ * v⁻¹ ∈ V :=
-      V.mul_mem (conj_mem_of_mem_normalizer (hMNV (hXM hx)) hv) (V.inv_mem hv)
+      V.mul_mem (conj_mem_of_mem_normalizer' (hMNV (hXM hx)) hv) (V.inv_mem hv)
     have hq'd : (x * q * x⁻¹) * (x * v * x⁻¹ * v⁻¹) * (x * q * x⁻¹)⁻¹ =
         x * v * x⁻¹ * v⁻¹ := by
       have hmem := hKleV₀ hxqK
@@ -501,7 +472,7 @@ theorem exists_conj_eq_mul_of_inCalV0 {M V₀ V X : Subgroup G} (h : InCalV0 M V
       rw [← hmem _ hd']
       group
     have hc'V : (x * q * x⁻¹) * v * (x * q * x⁻¹)⁻¹ * v⁻¹ ∈ V :=
-      V.mul_mem (conj_mem_of_mem_normalizer (hKNV hxqK) hv) (V.inv_mem hv)
+      V.mul_mem (conj_mem_of_mem_normalizer' (hKNV hxqK) hv) (V.inv_mem hv)
     have key := conj_commMap_eq hcomm hd'V hc'V hq'd
     refine Subgroup.mem_map.mpr
       ⟨φ ⟨x * q * x⁻¹, hxqK⟩, ⟨⟨x * q * x⁻¹, hxqK⟩, rfl⟩, ?_⟩

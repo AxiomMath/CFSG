@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.RootGroupSL.NoOuter
 public import CFSG.LinearAlgebra.RootGroupSL.FpfNoCentral
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveKnownForms
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,10 +17,6 @@ open scoped commutatorElement
 variable {k E X : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup X] [Module k X]
   {G : Type} [Group G]
 
-private theorem pCoreOf_le_self (p : ℕ) {G : Type*} [Group G] (H : Subgroup G) :
-    pCoreOf p H ≤ H :=
-  Subgroup.map_subtype_le _
-
 private theorem le_pCoreOf_of_normal (p : ℕ) {G : Type*} [Group G] {N H : Subgroup G}
     (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) :
     N ≤ pCoreOf p H := by
@@ -31,24 +28,6 @@ private theorem le_pCoreOf_of_normal (p : ℕ) {G : Type*} [Group G] {N H : Subg
   rw [← Subgroup.map_subgroupOf_eq_of_le hNH]
   unfold pCoreOf
   exact Subgroup.map_mono hcore
-
-private theorem normalizer_le_normalizer_normalizer {G : Type*} [Group G] (R : Subgroup G) :
-    Subgroup.normalizer (R : Set G) ≤
-      Subgroup.normalizer ((Subgroup.normalizer (R : Set G) : Subgroup G) : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact (Subgroup.normalizer (R : Set G)).mul_mem
-      ((Subgroup.normalizer (R : Set G)).mul_mem hy hx)
-      ((Subgroup.normalizer (R : Set G)).inv_mem hy)
-  · intro hx
-    have : y⁻¹ * (y * x * y⁻¹) * y ∈ Subgroup.normalizer (R : Set G) :=
-      (Subgroup.normalizer (R : Set G)).mul_mem
-        ((Subgroup.normalizer (R : Set G)).mul_mem
-          ((Subgroup.normalizer (R : Set G)).inv_mem hy) hx) hy
-    convert this using 1; group
 
 theorem map_normalizer_eq_inf_normalizer_map {S : Type} [Group S] (ι : S →* G)
     (hι : Function.Injective ι) (R : Subgroup S) :
@@ -180,7 +159,7 @@ theorem ggRootNoCentralAt_map (hdX : Module.finrank k E ≤ Module.finrank k X)
   have hBA' := rootNoCentral_rootSL hdX hstar (Subgroup.comap ι A) (Subgroup.comap ι B')
     hRA' hAB' hB'' hNA' hNB' hc'
   intro z hz
-  have hzrange : z ∈ ι.range := ((pCoreOf_le_self 2 D).trans inf_le_left) (hB hz)
+  have hzrange : z ∈ ι.range := ((openPCoreOf_le 2 D).trans inf_le_left) (hB hz)
   obtain ⟨w, rfl⟩ := hzrange
   exact hBA' (show w ∈ Subgroup.comap ι B' from hz)
 

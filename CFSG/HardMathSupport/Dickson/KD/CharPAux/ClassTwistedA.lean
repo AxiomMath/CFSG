@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.KD.CharPAux.ClassA
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreTwistedA
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,35 +28,29 @@ theorem mem_flagSub_of_flag {N : Matrix (Fin n) (Fin n) K} {s : gramSU h (Cm n K
     s ∈ flagSub (suRep h n) (Matrix.toLin' N) := by
   show InFlag (Matrix.toLin' N) (Matrix.toLin' (smat s))
   have hsub : ∀ x, Matrix.toLin' (smat s) x - x = (smat s - 1) *ᵥ x := fun x => by
-    rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
   refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
-  · rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hc]
-  · have hx' : N *ᵥ x = 0 := by rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at hx
+  · simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hc]
+  · have hx' : N *ᵥ x = 0 := by rwa [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hx
     rw [hsub]
     exact mem_Wsp_iff.1 (hf.2.1 x hx')
   · have hw : x ∈ Wsp N := mem_Wsp_iff.2 hx
     have := hf.2.2 x hw
     rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at this
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact this
 
 theorem su_mem_flagSub {N : Matrix (Fin n) (Fin n) K} {u : gramSU h (Cm n K)}
     (hu : smat u = 1 + N) : u ∈ flagSub (suRep h n) (Matrix.toLin' N) := by
   show InFlag (Matrix.toLin' N) (Matrix.toLin' (smat u))
-  rw [hu, map_add, Matrix.toLin'_one]
+  rw [hu, map_add, Matrix.toLin'_apply' (1 : Matrix (Fin n) (Fin n) K), Matrix.mulVecLin_one]
   refine inFlag_one_add rfl ?_ ?_
   · intro x hx
     rw [LinearMap.mem_ker.1 hx]
     exact Submodule.zero_mem _
   · intro x hx
     exact LinearMap.mem_ker.1 hx.1
-
-theorem comm_of_conj_fix {G : Type*} [Group G] {s q : G} (h : (MulAut.conj s : MulAut G) q = q) :
-    s * q = q * s := by
-  have := h
-  rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at this
-  exact this
 
 theorem frame_primeFormP [NeZero n] (hn : 3 ≤ n) (hp2 : p ≠ 2) (y : primeFormP h (Cm n K))
     (hy : orderOf y = p) : Frame p y := by

@@ -9,7 +9,6 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFLin
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.RankThree.PartOne.Assembly
@@ -25,6 +24,11 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -72,7 +76,7 @@ private theorem isPerfect_map_conj_frameJ [NeZero n] (hn : 5 ≤ n)
       (Subgroup.equivMapOfInjective (frameJ φ) (MulAut.conj τ).toMonoidHom
         (MulAut.conj τ).injective)
   let : Group.IsPerfect (SL(n - 1, ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
 
 private theorem map_conj_frameJ_le_L [Finite G] (hA : HypA G n b L) [NeZero n]
@@ -89,7 +93,7 @@ private theorem map_conj_frameJ_le_L [Finite G] (hA : HypA G n b L) [NeZero n]
     exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_frameJ hφ0 hj).symm
   have hJ'b : J' ≤ Subgroup.centralizer ({b} : Set G) := by
     have h := Subgroup.map_mono (f := (MulAut.conj τ).toMonoidHom) hJz
-    rw [Subgroup.map_conj_centralizer_singleton, hτz] at h
+    rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, hτz] at h
     exact h
   have hJ'N : J' ≤ Subgroup.normalizer (L : Set G) := hJ'b.trans hA.nor
   have hz1mem : (z 1 : G) ∈ frameJ φ := by
@@ -136,7 +140,7 @@ private theorem map_conj_frameJ_le_frameJ [NeZero n] {z : Fin 3 → ↥L}
       rw [hxeq']
       exact (((Commute.refl (z 0 : G)).pow_left b).pow_right a).mul_right (hcx.pow_left b)
     have hcomm : ⁅x, y⁆ = ⁅jx, jy⁆ :=
-      CFSG.GorensteinWalter.commutator_eq_of_central_decomposition hxeq' hyeq'
+      commutator_eq_of_central_decomposition hxeq' hyeq'
         (hcx.pow_left a).eq (hcy.pow_left a).eq (hcx.pow_left b).eq (hcy.pow_left b).eq
         hz₁y.eq hz₂x.eq
     rw [hcomm]
@@ -157,7 +161,7 @@ theorem map_conj_frameJ [Finite G] (hA : HypA G n b L) [NeZero n] {z : Fin 3 →
     (pullSL_le φ (jBlock n).range).trans hA.le
   have hJ'z : J' ≤ Subgroup.centralizer ({(z 0 : G)} : Set G) := by
     have h := Subgroup.map_mono (f := (MulAut.conj τ).toMonoidHom) hJb
-    rw [Subgroup.map_conj_centralizer_singleton, hτb] at h
+    rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, hτb] at h
     exact h
   have hJ'leL : J' ≤ L := map_conj_frameJ_le_L hA hz hφ0 hφ1 hτz hτ1
   have hJ'leJ : J' ≤ frameJ φ :=

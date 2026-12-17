@@ -164,7 +164,7 @@ theorem l3facts_five_F4 (h527 : Stmt5_2_7_F4) (h531 : Stmt5_3_1_F4) (hyp : Hyp5_
   have hZn : ∀ y ∈ sec53M12 L H, y * z * y⁻¹ ∈ sec53ZS T L := by
     intro y hy
     rw [← hN] at hy
-    exact conj_mem_centerOf hy hz
+    exact F112R.St84.u4q_conj_mem_centerOf hy hz
   have hZne : ∀ y : G, y * z * y⁻¹ ≠ 1 := fun y h => hz1 (by
     have := congrArg (fun w => y⁻¹ * w * y) h
     simpa [mul_assoc] using this)

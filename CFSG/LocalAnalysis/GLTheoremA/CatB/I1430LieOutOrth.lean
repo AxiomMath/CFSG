@@ -28,8 +28,7 @@ open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.i
 open CFSG.HardMathSupport.Dickson.Sec6.I923 CFSG.HardMathSupport.Dickson.Sec6.I923.OrthAux
 open CFSG.HardMathSupport.Dickson.Sec6 (FamDHigh FamTwD blueprintLieModel_D
   blueprintLieModel_twistedD)
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (catalogIs_of_mulEquiv
-  conj_ne_of_not_mem_innAutDerived)
+open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (conj_ne_of_not_mem_innAutDerived)
 open scoped commutatorElement
 
 variable {T Pc : TauCeti.CFSGIndex → Prop} {tm tf tN : ℕ}

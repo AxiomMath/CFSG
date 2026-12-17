@@ -3,19 +3,18 @@ module
 public import CFSG.Quasithin.Background.B412Orb
 public import CFSG.Quasithin.Recognition.HSTypeModels
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
 namespace CFSG.Quasithin.B412
 
 open Matrix CFSG.Quasithin
-
-theorem eq_of_zero_iff {a b : ZMod 2} (h : a = 0 ↔ b = 0) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · rfl
-  · exact absurd (h.mp rfl) (by decide)
-  · exact absurd (h.mpr rfl) (by decide)
-  · rfl
 
 theorem exists_fix_L4 {H : Type*} [Group H] [Finite H]
     (ρ : H →* SpecialLinearGroup (Fin 4) (ZMod 2)) (hρ : Function.Injective ρ)
@@ -117,7 +116,7 @@ theorem exists_fix_L4 {H : Type*} [Group H] [Finite H]
     exact congrArg Subtype.val this
   ·
     obtain ⟨p, hp, hpC⟩ := exists_dual C hCk
-    refine ⟨p, hp, Or.inr fun h => invTr_mulVec fun x => eq_of_zero_iff ?_⟩
+    refine ⟨p, hp, Or.inr fun h => invTr_mulVec fun x => zmod_two_eq_of_iff ?_⟩
     rw [← hpC, ← hpC]
     exact hCiff h x
 
@@ -207,7 +206,7 @@ theorem b412_two (hV : ∀ v : V, v ^ 2 = 1) (G : Subgroup (MulAut V)) (v : V)
   obtain ⟨k, hk⟩ := hR.exists_card_eq
   have hHcard : Nat.card H = 168 * 2 ^ k := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥H),
-      Nat.card_congr eH.toEquiv, CFSG.Quasithin.HSType.card_SL_three_two, hk]
+      Nat.card_congr eH.toEquiv, E9P2.FinL3.card_sl3, hk]
   rcases hiso with hφ | hφ
   ·
     obtain ⟨φ⟩ := hφ
@@ -243,7 +242,7 @@ theorem b412_two (hV : ∀ v : V, v ^ 2 = 1) (G : Subgroup (MulAut V)) (v : V)
       ((QuotientGroup.quotientMulEquivOfEq hRbot).trans QuotientGroup.quotientBot).symm.trans eH
     have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup (SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-      CFSG.Quasithin.HSType.isSimpleGroup_SL_three_two
+      ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     have hGs : IsSimpleGroup ↥G := φ.isSimpleGroup
     have hSs : IsSimpleGroup ↥S := (eS.trans eH').isSimpleGroup
     refine finish (mul_mem_of_simple hV hGs hSs hΩ ?_ ?_ ?_ hx₀ hy₀ hxy hxy₀) hΩ

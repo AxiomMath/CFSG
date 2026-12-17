@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.Quasithin.H13.A7
 open CFSG.Open CFSG.Quasithin Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_reducedAggregate_of_isTwoReducedIn {X V : Subgroup G} (h : IsTwoReducedIn X V) :
-    V ≤ reducedAggregate X := by
-  obtain ⟨hVX, hred⟩ := isTwoReducedIn_iff_isPrimeReduced_subgroupOf.mp h
-  calc V = (V.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hVX).symm
-    _ ≤ (primeReducedAggregate ↥X 2).map X.subtype :=
-      Subgroup.map_mono (le_primeReducedAggregate hred)
 
 theorem isTwoReducedIn_conjClosure_omega (hQ : QuasithinUnique.quasithinIsQTKECat G)
     {T K₀ : Subgroup G} (hT : quasithinIsSylowTwo T) (hK₀ : quasithinIsLocal T K₀) :

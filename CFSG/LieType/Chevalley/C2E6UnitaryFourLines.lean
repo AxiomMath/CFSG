@@ -122,7 +122,7 @@ theorem exists_pair_of_finrank_eq_two_K {P : Submodule K V} (hP : finrank K P = 
     have := finrank_span_singleton (K := K) ha0
     rw [h, hP] at this
     omega
-  obtain ⟨b, hb, hba⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hb, hba⟩ := exists_mem_notMem_of_lt hlt
   exact ⟨a, ha, b, hb, ha0, hba⟩
 
 theorem mem_uLine {k : Fin 45} {x : V} : x ∈ uLine k ↔ ∃ c : K, c • uVec k = x :=

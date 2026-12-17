@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinCoxeterCard
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -31,17 +35,6 @@ private lemma l05nK42b_diagMap_apply
   · subst h; rfl
   · simp [h]
 
-private lemma l05nK42b_ext_basis
-    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {e₁ e₂ : V ≃ₗ[ZMod p] V}
-    (h : ∀ k, e₁ (b k) = e₂ (b k)) : e₁ = e₂ := by
-  apply LinearEquiv.ext
-  intro v
-  have h' : (e₁ : V →ₗ[ZMod p] V) = (e₂ : V →ₗ[ZMod p] V) := by
-    apply Module.Basis.ext
-    exact h
-  exact congrArg (fun f : V →ₗ[ZMod p] V => f v) h'
-
 private noncomputable def l05nK42b_S
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i : Fin n) : V ≃ₗ[ZMod p] V :=
@@ -60,23 +53,17 @@ private lemma l05nK42b_S_apply
   congr 1
   by_cases h : k = i <;> simp [h]
 
-private lemma l05nK42b_permMap_apply
-    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (σ : Equiv.Perm (Fin n)) (k : Fin n) :
-    ZS.permMap p b σ (b k) = b (σ k) :=
-  Module.Basis.equiv_apply (b := b) (b' := b) (e := σ) (i := k)
-
 private lemma l05nK42b_Tp_apply
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j k : Fin n) :
     l05nK42b_Tp b i j (b k) = b (Equiv.swap i j k) := by
-  rw [l05nK42b_Tp, l05nK42b_permMap_apply]
+  rw [l05nK42b_Tp, l05nK42_permMap_apply]
 
 private lemma l05nK42b_S_mul_self
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i : Fin n) :
     l05nK42b_S b i * l05nK42b_S b i = 1 := by
-  apply l05nK42b_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [mul_apply_eq_comp, l05nK42b_S_apply, map_smul, l05nK42b_S_apply, smul_smul]
   by_cases h : k = i <;> simp [h]
@@ -85,7 +72,7 @@ private lemma l05nK42b_Tp_mul_self
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j : Fin n) :
     l05nK42b_Tp b i j * l05nK42b_Tp b i j = 1 := by
-  apply l05nK42b_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [mul_apply_eq_comp, l05nK42b_Tp_apply, l05nK42b_Tp_apply, Equiv.swap_apply_self]
   simp
@@ -102,16 +89,16 @@ private noncomputable def l05nK42b_permHom
     rfl
   map_mul' := by
     intro σ τ
-    apply l05nK42b_ext_basis (b := b)
+    apply l6km_ext_basis (b := b)
     intro k
-    rw [mul_apply_eq_comp, l05nK42b_permMap_apply, l05nK42b_permMap_apply,
-      l05nK42b_permMap_apply, Equiv.Perm.mul_apply]
+    rw [mul_apply_eq_comp, l05nK42_permMap_apply, l05nK42_permMap_apply,
+      l05nK42_permMap_apply, Equiv.Perm.mul_apply]
 
 private lemma l05nK42b_permHom_apply
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (σ : Equiv.Perm (Fin n)) (k : Fin n) :
     l05nK42b_permHom b σ (b k) = b (σ k) :=
-  l05nK42b_permMap_apply b σ k
+  l05nK42_permMap_apply b σ k
 
 private noncomputable def l05nK42b_last (n : ℕ) (hn : 2 ≤ n) : Fin n := ⟨n - 1, by omega⟩
 
@@ -152,13 +139,6 @@ end Basics
 
 section Membership
 
-private lemma l05nK42b_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle (Fact.out : p.Prime).two_le)
-
 private lemma l05nK42b_g_mem
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (A : Subgroup (V ≃ₗ[ZMod p] V))
@@ -179,16 +159,6 @@ private lemma l05nK42b_g_mem
 end Membership
 
 section Reflection
-
-private lemma l05nK42b_basis_ne_zero
-    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i : Fin n) : b i ≠ 0 := by
-  intro h
-  have h1 : b.equivFun (b i) = b.equivFun 0 := congrArg b.equivFun h
-  rw [map_zero] at h1
-  have h2 := congrFun h1 i
-  rw [Module.Basis.equivFun_self, Pi.zero_apply, ite_eq_left rfl] at h2
-  exact one_ne_zero h2
 
 private lemma l05nK42b_basis_ne
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -256,7 +226,7 @@ private lemma l05nK42b_S_isRefl
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i : Fin n) :
     ZS.IsRefl p (l05nK42b_S b i) := by
   refine ⟨l05nK42b_S_mul_self b i, ?_⟩
-  have hneg2 : (-(2 : ZMod p)) ≠ 0 := neg_ne_zero.mpr (l05nK42b_two_ne_zero hp2)
+  have hneg2 : (-(2 : ZMod p)) ≠ 0 := neg_ne_zero.mpr (two_ne_zero_of_ne_two hp2)
   have hrange := l05nK42b_range_eq_span (b := b)
     ((l05nK42b_S b i : V →ₗ[ZMod p] V) - (LinearMap.id : V →ₗ[ZMod p] V))
   rw [hrange]
@@ -385,7 +355,7 @@ private lemma l05nK42b_S_comm
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j : Fin n) :
     l05nK42b_S b i * l05nK42b_S b j = l05nK42b_S b j * l05nK42b_S b i := by
-  apply l05nK42b_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   simp only [mul_apply_eq_comp, l05nK42b_S_apply, map_smul, smul_smul]
   rw [mul_comm]
@@ -404,7 +374,7 @@ private lemma l05nK42b_perm_sign_sq
   have hss : ∀ k, s (s k) = k := fun k => by
     have := Equiv.Perm.congr_fun hs k
     rwa [Equiv.Perm.mul_apply, Equiv.Perm.one_apply] at this
-  apply l05nK42b_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [pow_two, mul_apply_eq_comp, l05nK42b_perm_sign_apply, map_smul,
     l05nK42b_perm_sign_apply, hss k]
@@ -426,7 +396,7 @@ private lemma l05nK42b_perm_sign_four_aux
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {x y : Fin n} (_hxy : x ≠ y) :
     (l05nK42b_permHom b (Equiv.swap x y) * l05nK42b_S b y) ^ 2 =
       l05nK42b_S b x * l05nK42b_S b y := by
-  apply l05nK42b_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [pow_two, mul_apply_eq_comp, l05nK42b_perm_sign_apply, map_smul,
     l05nK42b_perm_sign_apply, Equiv.swap_apply_self, mul_apply_eq_comp, l05nK42b_S_apply,
@@ -445,35 +415,24 @@ end Signs
 
 section CoxeterLabels
 
-private lemma l05nK42b_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-private lemma l05nK42b_B_apply (n : ℕ) (i j : Fin n) :
-    (CoxeterMatrix.B n) i j =
-      if i = j then 1
-      else if (i.val = n - 1 ∧ j.val = n - 2) ∨ (j.val = n - 1 ∧ i.val = n - 2) then 4
-      else if j.val + 1 = i.val ∨ i.val + 1 = j.val then 3
-      else 2 := rfl
-
 private lemma l05nK42b_B_three (n : ℕ) (i j : Fin n)
     (_hi : i.val + 1 < n) (hj : j.val + 1 < n) (h : i.val + 1 = j.val) :
     (CoxeterMatrix.B n) i j = 3 := by
-  rw [l05nK42b_B_apply]
+  rw [ggQ2x_B_apply]
   rw [ite_eq_right (by intro hh; have := congrArg Fin.val hh; omega),
     ite_eq_right (by omega), ite_eq_left (Or.inr h)]
 
 private lemma l05nK42b_B_four (n : ℕ) (p q : Fin n)
     (hpq : p.val + 1 = q.val) (hq : q.val = n - 1) :
     (CoxeterMatrix.B n) p q = 4 := by
-  rw [l05nK42b_B_apply]
+  rw [ggQ2x_B_apply]
   rw [ite_eq_right (by intro hh; have := congrArg Fin.val hh; omega),
     ite_eq_left (Or.inr ⟨hq, by omega⟩)]
 
 private lemma l05nK42b_B_two (n : ℕ) (i j : Fin n) (hij : i ≠ j)
     (h1 : i.val + 1 ≠ j.val) (h2 : j.val + 1 ≠ i.val) :
     (CoxeterMatrix.B n) i j = 2 := by
-  rw [l05nK42b_B_apply]
+  rw [ggQ2x_B_apply]
   rw [ite_eq_right hij, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 private lemma l05nK42b_B_symm (n : ℕ) (i j : Fin n) :
@@ -674,16 +633,6 @@ end Hom
 
 section Surjection
 
-private lemma l05nK42b_equivFun_b
-    {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (k : Fin n) :
-    b.equivFun (b k) = Pi.single k 1 := by
-  funext j
-  rw [Module.Basis.equivFun_self, Pi.single_apply]
-  by_cases h : k = j
-  · rw [ite_eq_left h, ite_eq_left h.symm]
-  · rw [ite_eq_right h, ite_eq_right (fun hh => h hh.symm)]
-
 private lemma l05nK42b_permHom_mem_closure
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (hn : 2 ≤ n) (b : Module.Basis (Fin n) (ZMod p) V)
@@ -720,7 +669,7 @@ private lemma l05nK42b_perm_S_conj
       l05nK42b_permHom b (Equiv.swap x y) :=
     inv_eq_of_mul_eq_one_right (by rw [← map_mul, l05nK42b_swap_mul_self, map_one])
   rw [hinv]
-  apply l05nK42b_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [mul_apply_eq_comp, mul_apply_eq_comp, l05nK42b_permHom_apply,
     l05nK42b_S_apply, map_smul, l05nK42b_permHom_apply, Equiv.swap_apply_self,
@@ -805,7 +754,7 @@ private lemma l05nK42b_A_le_closure
     intro k
     simp only [l, Finset.mem_toList, Finset.mem_filter, Finset.mem_univ, true_and]
   have hdecomp : a = l05nK42b_permHom b σ * (l.map (l05nK42b_S b)).prod := by
-    apply l05nK42b_ext_basis (b := b)
+    apply l6km_ext_basis (b := b)
     intro k
     rw [mul_apply_eq_comp, l05nK42b_list_prod_S_apply, map_smul, l05nK42b_permHom_apply,
       ha' k, l05nK42b_list_prod_sign l hnd k]
@@ -858,20 +807,10 @@ section Counting
 
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Universal.Symplectic
 
-private lemma l05nK42b_neg_one_ne_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (-1 : ZMod p) ≠ 1 := by
-  intro h
-  have h3 : (2 : ZMod p) = 0 := by
-    have h4 := congrArg (fun x : ZMod p => x + 1) h
-    rw [show (-1 : ZMod p) + 1 = 0 by ring,
-      show (1 : ZMod p) + 1 = 2 by ring] at h4
-    exact h4.symm
-  exact l05nK42b_two_ne_zero hp2 h3
-
 private lemma l05nK42b_bool_sign_inj {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {a b : Bool}
     (h : (if a then (-1 : ZMod p) else 1) = (if b then -1 else 1)) : a = b := by
-  cases a <;> cases b <;> simp_all [l05nK42b_neg_one_ne_one hp2]
-  · exact l05nK42b_neg_one_ne_one hp2 h.symm
+  cases a <;> cases b <;> simp_all [nt1_neg_one_ne_one hp2]
+  · exact nt1_neg_one_ne_one hp2 h.symm
 
 private noncomputable def l05nK42b_signedElem
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -1017,7 +956,7 @@ theorem ggRC_linWeyl_of_signed {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Typ
     ZS.LinWeyl p A := by
   refine ⟨Fin n, CoxeterMatrix.B n, ?_, ?_⟩
   · refine Or.inl ⟨n, Equiv.refl (Fin n), by omega, Or.inr (Or.inl ⟨hn, ?_⟩)⟩
-    exact (l05nK42b_reindex_refl (CoxeterMatrix.B n)).symm
+    exact (ggBCDE_reindex_refl (CoxeterMatrix.B n)).symm
   · have hsurj := l05nK42b_F'_surjective hp2 hn b A hA
     have : Finite (CoxeterMatrix.B n).Group := l05nK42b_finite_coxeterB n
     have hcard := l05nK42b_card_coxeterB_le_A hp2 hn b A hA
@@ -1031,10 +970,6 @@ theorem ggRC_linWeyl_of_signed {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Typ
     exact l05nK42b_g_isRefl hp2 b i
 
 section SignedPerm
-
-private lemma l05nB1_sign_sq {p : ℕ} [Fact p.Prime] {c : ZMod p}
-    (h : c = 1 ∨ c = -1) : c * c = 1 := by
-  rcases h with h | h <;> rw [h] <;> ring
 
 private noncomputable def l05nB1_A (p k : ℕ) [Fact p.Prime] :
     Subgroup ((Fin k → ZMod p) ≃ₗ[ZMod p] (Fin k → ZMod p)) where
@@ -1068,7 +1003,7 @@ private noncomputable def l05nB1_A (p k : ℕ) [Fact p.Prime] :
     calc (Pi.basisFun (ZMod p) (Fin k)) j
         = (c (σ.symm j) * c (σ.symm j)) •
             (Pi.basisFun (ZMod p) (Fin k)) j := by
-          rw [l05nB1_sign_sq (hc (σ.symm j)), one_smul]
+          rw [hdRo7CSmallAux_cc_sq (hc (σ.symm j)), one_smul]
       _ = c (σ.symm j) • (c (σ.symm j) •
             (Pi.basisFun (ZMod p) (Fin k)) (σ (σ.symm j))) := by
           rw [← mul_smul, Equiv.apply_symm_apply]
@@ -1132,7 +1067,7 @@ private lemma l05nB1_permMap_coord (p k : ℕ) [Fact p.Prime]
   conv_lhs => rw [← Module.Basis.sum_repr (Pi.basisFun (ZMod p) (Fin k)) v]
   simp only [Pi.basisFun_repr, map_sum, Finset.sum_apply, map_smul, Pi.smul_apply,
     smul_eq_mul]
-  simp only [l05nK42b_permMap_apply]
+  simp only [l05nK42_permMap_apply]
   simp only [Pi.basisFun_apply, Pi.single_apply]
   rw [Finset.sum_eq_single (σ.symm t)]
   · simp

@@ -37,7 +37,7 @@ theorem exists_elemAbelian_fixed_of_parabolicThree (hD4 : KFactD4TwoGraphCentral
       orderOf_eq_prime (by rw [← map_pow, hα3, map_one]) hne
     rw [← ho]
     exact orderOf_dvd_natCard _
-  obtain ⟨S, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, rfl⟩ := Quasithin.wj_sylow_of_top hT
   obtain ⟨hT', hN1, hN2, hperf'⟩ := map_overgroup_of_central (QuotientGroup.mk'_surjective _)
     (QuotientGroup.ker_mk' (Subgroup.center Y)).le S hNJ hJ hperf
   rcases three_dvd_card_outer_census (kFactParabolicThreeCensus _ hcl _ _ hT' hN1 hN2 hperf')
@@ -114,8 +114,8 @@ theorem two_le_pRank_centralizer_of_blockPL (hD4 : KFactD4TwoGraphCentralizer)
       (fun x hx => hEP hx) (isElemAbelian_comap_of_injective (barM M L).subtype_injective hE)
       (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hEP.trans hPL)).toEquiv, hE27]) _
       hα3 hαn
-    refine le_pRank_of_elemAbelian_le (by norm_num) (E := F.map (barM M L).subtype) ?_
-      (isElemAbelian_map_of_isElemAbelian _ hF) (by rw [Subgroup.card_map_of_injective
+    refine SectionRank.le_pRank (by norm_num) (E := F.map (barM M L).subtype) ?_
+      (RankThree.PartTwo.Sec13.F135Last.r3_isElemAbelian_map _ hF) (by rw [Subgroup.card_map_of_injective
         (barM M L).subtype_injective, hF9])
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩

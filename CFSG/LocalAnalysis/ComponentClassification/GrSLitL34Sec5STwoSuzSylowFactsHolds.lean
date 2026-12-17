@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SSuzSylowFactsHolds
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.SylowFactsModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,7 +68,7 @@ theorem twoSuzSylowFacts_of_model
     rw [hcardLhat, hcardX]
     show (2 * 448345497600 : ℕ).factorization 2 = 14
     rw [show (2 * 448345497600 : ℕ) = 2 ^ 14 * 54729675 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let R₀' : Subgroup ↥(TwoSuz.Lhat : Subgroup TwoSuz.GL12) :=

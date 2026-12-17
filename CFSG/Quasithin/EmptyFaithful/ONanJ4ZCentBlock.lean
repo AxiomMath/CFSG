@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentSound
 public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentLat
 public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentModO2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Lift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.J4R0.Facts
 
 public section
 
@@ -30,7 +32,7 @@ theorem rhoB_perfect
     (hF : J4Facts) {B : Subgroup J} (hBM : B ≤ M2) (hB : ⁅B, B⁆ = B) :
     ⁅rhoB hF B, rhoB hF B⁆ = rhoB hF B := by
   unfold rhoB
-  rw [← Subgroup.map_commutator, perfect_subgroupOf hBM hB]
+  rw [← Subgroup.map_commutator, commutator_subgroupOf_self hBM hB]
 
 theorem rhoB_normalized
     (hF : J4Facts) {B : Subgroup J} (hPB : P0 ≤ Subgroup.normalizer (B : Set J)) :
@@ -107,7 +109,7 @@ theorem card_rhoB_mul
     intro x hx
     have hxK : (x : J) ∈ Kgrp := (mem_Kgrp_iff hF ⟨x, hBM x.2⟩).2 hx
     have hO := inf_Kgrp_le_pCoreOf hF hBM hS hnc ⟨x.2, hxK⟩
-    rw [pCoreOf_two_eq_map] at hO
+    rw [S153M.pCoreTwo_pCoreOf_eq] at hO
     obtain ⟨y, hy, hyx⟩ := hO
     have hyx' : y = x := Subtype.ext hyx
     rwa [← hyx']
@@ -160,7 +162,7 @@ theorem false_of_psl32
   obtain ⟨a, b, hab⟩ := card_rhoB_mul hF hBM hS hnc
   rw [hcard] at hab
   rcases rhoB_cases hF hρ hBM hB hB1 hPB with h | h | h
-  · rw [h, card_LamP hρ] at hab
+  · rw [h, B0Facts.card_LamP hρ] at hab
     exact card_match_false_psl32 (Or.inl rfl) hab
   · rw [h] at hab
     exact card_match_false_psl32 (Or.inr (Or.inl rfl)) hab
@@ -196,8 +198,8 @@ section Endgame
 theorem eq_B0_of_rhoB_eq
     (hF : J4Facts) {B : Subgroup J} (hBM : B ≤ M2) (hB : ⁅B, B⁆ = B)
     (hPB : P0 ≤ Subgroup.normalizer (B : Set J)) (h : rhoB hF B = LamP) : B = B0 := by
-  have hR := r0Facts_spec
-  have hρ := b0Facts_spec
+  have hR := CertificateChecks.KernelJ4R0.r0Facts
+  have hρ := Certificates.certificate9686
   have hM := hF.mat
   have hBB0 : rhoB hF B = rhoB hF B0 := h.trans (rhoB_B0 hF hρ).symm
   refine eq_of_perfect_lifts (isSolvable_Kgrp hF) hB hρ.perfect
@@ -211,7 +213,7 @@ theorem eq_B0_of_rhoB_eq
   have hmR : m ∈ R0 := mem_R0_of_rhoJ_eq_one hF hρ hR hm h1
   have hpow : m ^ 2 ^ 15 = 1 := by
     have h2 := pow_card_eq_one' (G := ↥R0) (x := ⟨m, hmR⟩)
-    rw [card_R0 hR] at h2
+    rw [R0Facts.card_R0 hR] at h2
     have h3 := congrArg Subtype.val h2
     rw [Subgroup.coe_pow, Subgroup.coe_one] at h3
     exact h3
@@ -224,26 +226,26 @@ theorem j4_center_of_alt5
     (hcard : Nat.card (ModO2 B) = 60) :
     ∀ x ∈ CFSG.Open.pCoreOf 2 B, (∀ r ∈ CFSG.Open.pCoreOf 2 B, x * r = r * x) →
       ∀ b ∈ B, x * b = b * x := by
-  have hR := r0Facts_spec
-  have hρ := b0Facts_spec
+  have hR := CertificateChecks.KernelJ4R0.r0Facts
+  have hρ := Certificates.certificate9686
   have hBM : B ≤ M2 := fun b hb' => Subgroup.mem_centralizer_singleton_iff.2 (hBz b hb').symm
   have hBeq := eq_B0_of_rhoB_eq hF hBM hB hPB (rhoB_eq_LamP_of_alt5 hF hρ hBM hB hB1 hPB hS hcard)
   subst hBeq
-  have hR0 : IsPGroup 2 R0 := IsPGroup.of_card (card_R0 hR)
+  have hR0 : IsPGroup 2 R0 := IsPGroup.of_card (R0Facts.card_R0 hR)
   have hR0O : R0 ≤ CFSG.Open.pCoreOf 2 B0 :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 R0_le_B0
       (B0_le_normalizer_R0 hR) hR0
   have hcardO : Nat.card (CFSG.Open.pCoreOf 2 B0) ≤ 2 ^ 15 := by
     have e := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B0)
     have e' : Nat.card (CFSG.Open.pCoreOf 2 B0) = Nat.card (CFSG.pCore 2 ↥B0) := by
-      rw [pCoreOf_two_eq_map]
+      rw [S153M.pCoreTwo_pCoreOf_eq]
       exact Subgroup.card_map_of_injective B0.subtype_injective
     have hle := card_B0_le hR
     rw [e, hcard] at hle
     rw [e']
     omega
   have hpO : R0 = CFSG.Open.pCoreOf 2 B0 :=
-    Subgroup.eq_of_le_of_card_ge hR0O (by rw [card_R0 hR]; exact hcardO)
+    Subgroup.eq_of_le_of_card_ge hR0O (by rw [R0Facts.card_R0 hR]; exact hcardO)
   intro x hx hc
   rw [← hpO] at hx hc
   exact center_R0 hR hx hc
@@ -252,7 +254,7 @@ theorem j4_false_of_psl32
     (hF : J4Facts) {B : Subgroup J} (hB : ⁅B, B⁆ = B) (hB1 : B ≠ ⊥)
     (hBz : ∀ b ∈ B, z0 * b = b * z0) (hPB : P0 ≤ Subgroup.normalizer (B : Set J))
     (hS : IsSimpleGroup (ModO2 B)) (hcard : Nat.card (ModO2 B) = 168) : False :=
-  false_of_psl32 hF b0Facts_spec (fun b hb' =>
+  false_of_psl32 hF Certificates.certificate9686 (fun b hb' =>
     Subgroup.mem_centralizer_singleton_iff.2 (hBz b hb').symm) hB hB1 hPB hS hcard
 
 end Endgame

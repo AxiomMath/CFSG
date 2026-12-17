@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableB
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -66,7 +68,7 @@ theorem ggLAut_of_mem_conj {L : Subgroup G} {R : Type} [Group R] (θ : L ⧸ Sub
   | H m =>
     rw [ggLAut_apply, MulAut.conj_apply]
     have h : L.normalizerMonoidHom ⟨l, hl⟩ m = l * m * l⁻¹ :=
-      Subtype.ext (by rw [normalizerMonoidHom_coe]; simp)
+      Subtype.ext (by rw [nmh_coe]; simp)
     rw [h, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, map_mul, map_mul,
       map_inv]
 
@@ -109,7 +111,7 @@ theorem mem_sup_of_comm_mem_centralizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     mem_centralizer_singleton_iff.mp (hLx hl)⟩
   have hHY : H ≤ Subgroup.normalizer (Y : Set G) := fun h hh =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hh, ggNormalizer_le_normalizer_centralizer L (hN hh)⟩
+      ⟨Subgroup.le_normalizer hh, normalizer_le_centralizer_normalizer L (hN hh)⟩
   have hB₁p : IsPGroup p B₁ := fun b => ⟨1, Subtype.ext (by simpa using hBsp _ (hB₁Bs b.2))⟩
   have hcycY : ∀ S : Subgroup G, S ≤ Y → IsPGroup p S → IsCyclic S := fun S hSY hSp =>
     hcycL S (hSY.trans inf_le_right) hSp
@@ -119,7 +121,7 @@ theorem mem_sup_of_comm_mem_centralizer {p : ℕ} {B Bs : Subgroup G} {x : G}
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hTle : Bs ⊓ Subgroup.centralizer (L : Set G) ≤ zpowers x :=
-    GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp) (fun t ht => hBsp t ht.1)
+    le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp) (fun t ht => hBsp t ht.1)
       ⟨hxBs, hxY.2⟩ hx1
   have htriv : ∀ c ∈ B₁, c ∈ zpowers w → c = 1 := by
     intro c hcB hcw
@@ -194,13 +196,13 @@ theorem mem_sup_of_comm_mem_centralizer {p : ℕ} {B Bs : Subgroup G} {x : G}
   have hYM : Y ≤ M := by
     intro t ht
     obtain ⟨o, ho, s, hs, rfl⟩ := hdec t ht
-    exact M.mul_mem (hOM ho) (hPM (mem_sup_right hs))
+    exact M.mul_mem (hOM ho) (hPM (Subgroup.mem_sup_right hs))
   have hQM : Q ≤ M := by
     rintro _ ⟨b, hb, rfl⟩
     have : (MulAut.conj g).toMonoidHom b = (g * b * g⁻¹ * b⁻¹) * b := by
       simp [MulAut.conj_apply]
     rw [this]
-    exact M.mul_mem (hYM (hgb b hb)) (hPM (mem_sup_left hb))
+    exact M.mul_mem (hYM (hgb b hb)) (hPM (Subgroup.mem_sup_left hb))
   have hQp : IsPGroup p Q := hB₁p.map _
   have hQp' : IsPGroup p (Q.subgroupOf M) :=
     hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQM).symm
@@ -267,6 +269,6 @@ theorem mem_sup_of_comm_mem_centralizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     exact this.symm
   have : g = o * g' := by rw [hg']; group
   rw [this]
-  exact mul_mem (mem_sup_right (hOY ho)) (mem_sup_left hg'F)
+  exact mul_mem (Subgroup.mem_sup_right (hOY ho)) (Subgroup.mem_sup_left hg'F)
 
 end CFSG.StandardType

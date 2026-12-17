@@ -32,7 +32,7 @@ theorem card_thetaCen_conj (w a : G) :
     Nat.card (thetaCen ({w * a * w⁻¹} : Set G)) = Nat.card (thetaCen ({a} : Set G)) := by
   have h1 := map_inSubgroup_aschbacherSolvableCore (MulAut.conj w)
     (Subgroup.centralizer ({a} : Set G))
-  rw [map_centralizer_singleton] at h1
+  rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv] at h1
   have heq : thetaCen ({w * a * w⁻¹} : Set G) =
       (thetaCen ({a} : Set G)).map (MulAut.conj w).toMonoidHom := by
     rw [thetaCen, thetaCen, h1]

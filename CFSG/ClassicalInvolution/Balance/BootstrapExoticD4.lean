@@ -68,22 +68,13 @@ section NoSurjection
 
 variable {K F : Type} [Field K] [Finite K] [Field F] [Finite F]
 
-omit [Finite K] in
-theorem steinberg_sl2Upper_add (a b : K) :
-    CFSG.LieType.Steinberg.sl2Upper (a + b) =
-      CFSG.LieType.Steinberg.sl2Upper a * CFSG.LieType.Steinberg.sl2Upper b := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [CFSG.LieType.Steinberg.coe_sl2Upper, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
 theorem not_surjective_sl2_of_card_lt (h4 : 4 ≤ Nat.card K)
     (hcard : Nat.card SL(2, F) < Nat.card K) (hF : 1 < Nat.card SL(2, F))
     (ψ : SL(2, K) →* SL(2, F)) : ¬Function.Surjective ψ := by
   intro hsurj
   have hq : CFSG.IsQuasisimple SL(2, K) :=
     ModelFacts.native_isQuasisimple (isQuasisimple_specialLinearGroup_two h4)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq
     (MonoidHom.normal_ker ψ).isSubnormal with h | h
   · have hsub : Subsingleton SL(2, F) := ⟨fun a b => by
       obtain ⟨u, rfl⟩ := hsurj a
@@ -109,7 +100,7 @@ theorem not_surjective_sl2_of_card_lt (h4 : 4 ≤ Nat.card K)
       rw [Matrix.SpecialLinearGroup.mem_center_iff] at hc
       obtain ⟨r, -, hr⟩ := hc
       have h01 := congrArg (fun A : Matrix (Fin 2) (Fin 2) K => A 0 1) hr
-      simp [CFSG.LieType.Steinberg.coe_sl2Upper] at h01
+      simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at h01
       exact sub_eq_zero.1 h01.symm
     have := Nat.card_le_card_of_injective _ hinj
     omega
@@ -293,7 +284,7 @@ theorem leviBlockImage_conj_rankOne_trialityD4 {n e : ℕ}
     LeviBlockImage p e (conjSub g ((modelUniv .trialityD4 n p e hp.out).D.rootGroup γ ⊔
       (modelUniv .trialityD4 n p e hp.out).D.rootGroup (-γ))) := by
   obtain ⟨δ, -, -, W, hW⟩ := exists_standardPair_partner_trialityD4 hadm hγ
-  exact Or.inl ⟨_, _, ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+  exact Or.inl ⟨_, _, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 theorem fundamental_trialityD4_cases {t : StatedLieTag} {n e : ℕ}
     (hadm : StatedLieAdmissible t n p e) (ht : t = .trialityD4) :

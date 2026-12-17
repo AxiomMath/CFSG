@@ -86,7 +86,7 @@ theorem goodV_γ₀ (h : TwoSys A B z V c V₂) : GoodV V V₂ (γ₀ (A ⊔ B) 
   have hA : A ≤ Subgroup.normalizer (V : Set D) := h.nat.reduced.2.1
   have e1 : stab (γ₀ (A ⊔ B) A B) = A := stab_γ₀ le_sup_left
   have e2 : Nm A B V V₂ (γ₀ (A ⊔ B) A B) = V := Nm_γ₀ hA
-  have e3 := ballStab_one_γ₀_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₀_eq_pCoreOf h.gold
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [e2, e3]
     intro x hx
@@ -99,7 +99,7 @@ theorem goodV_γ₀ (h : TwoSys A B z V c V₂) : GoodV V V₂ (γ₀ (A ⊔ B) 
     rwa [pow_two] at this
   · intro x hx y hy
     rw [e2] at hx hy
-    exact isElemAbelian_comm h.nat.reduced.2.2.1 hx hy
+    exact StandardType.a8nr_comm_of_mem h.nat.reduced.2.2.1 hx hy
   · intro q hq x hx
     rw [e3] at hq
     rw [e2] at hx
@@ -114,7 +114,7 @@ theorem goodV_γ₁ (h : TwoSys A B z V c V₂) : GoodV V V₂ (γ₁ (A ⊔ B) 
   have hB : B ≤ Subgroup.normalizer (V₂ : Set D) := h.nat₂.reduced.2.1
   have e1 : stab (γ₁ (A ⊔ B) A B) = B := stab_γ₁ le_sup_right
   have e2 : Nm A B V V₂ (γ₁ (A ⊔ B) A B) = V₂ := Nm_γ₁ hB
-  have e3 := ballStab_one_γ₁_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₁_eq_pCoreOf h.gold
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [e2, e3]
     intro x hx
@@ -127,7 +127,7 @@ theorem goodV_γ₁ (h : TwoSys A B z V c V₂) : GoodV V V₂ (γ₁ (A ⊔ B) 
     rwa [pow_two] at this
   · intro x hx y hy
     rw [e2] at hx hy
-    exact isElemAbelian_comm h.nat₂.reduced.2.2.1 hx hy
+    exact StandardType.a8nr_comm_of_mem h.nat₂.reduced.2.2.1 hx hy
   · intro q hq x hx
     rw [e3] at hq
     rw [e2] at hx

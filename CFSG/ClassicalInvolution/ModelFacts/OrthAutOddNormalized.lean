@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutNormalCompl
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutOdd
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -224,7 +225,7 @@ theorem toralNormal_odd_of_normalized (hp2 : p ≠ 2) (hf : 1 ≤ f) (hF : Nat.c
         ((∀ y ∈ (((oddDatum m F).rootGroup γ ⊔ (oddDatum m F).rootGroup (-γ)).map
             (MulAut.conj k₀).toMonoidHom).map θ, σ y = y) ↔ ∑ i, (γ i : ZMod 2) * v i = 0) := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have hm3 : 3 ≤ m := by omega
   obtain ⟨hZ, -⟩ := odd_center_facts (F := F) hp2 hm3
   obtain ⟨α, g, hαθ, hα⟩ := exists_isConj_lift_odd hp2 hm3 hf hF θ hker σ hσ2 hσr

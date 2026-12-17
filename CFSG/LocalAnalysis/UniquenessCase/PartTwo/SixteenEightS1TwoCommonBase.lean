@@ -23,17 +23,6 @@ structure s16e_two_Fam {G : Type} [Group G] [Finite G] (D : Data G) (V₀ V L : 
 
 section Transport
 
-theorem s16e_two_lStar_equiv (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
-    (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) :
-    Nonempty (↥(lStar D.M V₀ V hV L) ≃* ↥(lBar V₀ V hV L)) := by
-  obtain ⟨ρ, -, hρ⟩ := s16e_star_equiv D h1217 h hV
-  have hLX : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV h.le
-  have hLX' : lStar D.M V₀ V hV L ≤ Mbar D.M (v1Sub D.M V₀ V hV L) V hV :=
-    barSub_mono _ V hV h.le
-  exact ⟨(((Subgroup.subgroupOfEquivOfLe hLX').symm.trans
-    (MulEquiv.subgroupCongr hρ.symm)).trans
-    (MulEquiv.subgroupMap ρ _).symm).trans (Subgroup.subgroupOfEquivOfLe hLX)⟩
-
 theorem s16e_two_lStar_le (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
     (hV : IsElemAbelian 2 V) :
     lStar D.M V₀ V hV L ≤ Mbar D.M (v1Sub D.M V₀ V hV L) V hV :=
@@ -59,7 +48,7 @@ theorem s16e_two_kappa_equiv (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup
   obtain ⟨x, hxM, hgx⟩ := (mem_barSub V₀ V hV D.M (g : MulAut (Vtil V₀ V hV))).1 g.2
   have hs₁ : (x : G) ∈ stabTil (v1Sub D.M V₀ V hV L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp125 hV) hxM
+      (s15_LP_le_normalizer_v1Sub h.hyp125 hV) hxM
   have hρg : ρ g = ⟨actTil (v1Sub D.M V₀ V hV L) V hV ⟨(x : G), hs₁⟩,
       actTil_mem_barSub (v1Sub D.M V₀ V hV L) V hV hxM hs₁⟩ := by
     have h1 := hcompat (x : G) hxM x.2 hs₁

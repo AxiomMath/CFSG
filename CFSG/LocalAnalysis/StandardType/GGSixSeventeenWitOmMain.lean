@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmFix
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpNsFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmBlock
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -14,29 +16,6 @@ open Polynomial Module Multiplicative CFSG.RankThree.PartOne.KCPrimary
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.Classical2
 
 section Indices
-
-theorem exists_two_ne {r : ℕ} (hr : 4 ≤ r) (j j' : Fin r) :
-    ∃ k k' : Fin r, k ≠ k' ∧ k ≠ j ∧ k ≠ j' ∧ k' ≠ j ∧ k' ≠ j' := by
-  classical
-  have hcard : 1 < (Finset.univ \ ({j, j'} : Finset (Fin r))).card := by
-    have h1 : ({j, j'} : Finset (Fin r)).card ≤ 2 := Finset.card_le_two
-    have h2 := Finset.card_sdiff_add_card_inter (Finset.univ : Finset (Fin r)) {j, j'}
-    have h3 : (Finset.univ ∩ ({j, j'} : Finset (Fin r))).card ≤ 2 :=
-      (Finset.card_le_card Finset.inter_subset_right).trans h1
-    rw [Finset.card_univ, Fintype.card_fin] at h2
-    omega
-  obtain ⟨k, hk, k', hk', hkk⟩ := Finset.one_lt_card.mp hcard
-  simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-    true_and, not_or] at hk hk'
-  exact ⟨k, k', hkk, hk.1, hk.2, hk'.1, hk'.2⟩
-
-theorem exists_three_ne {r : ℕ} (hr : 4 ≤ r) (k : Fin r) :
-    ∃ i₁ i₂ i₃ : Fin r, i₁ ≠ i₂ ∧ i₁ ≠ i₃ ∧ i₂ ≠ i₃ ∧ i₁ ≠ k ∧ i₂ ≠ k ∧ i₃ ≠ k := by
-  obtain ⟨i₁, i₂, h12, h1k, -, h2k, -⟩ := exists_two_ne hr k k
-  obtain ⟨i₃, i₄, h34, h31, h32, h41, h42⟩ := exists_two_ne hr i₁ i₂
-  by_cases h3k : i₃ = k
-  · exact ⟨i₁, i₂, i₄, h12, Ne.symm h41, Ne.symm h42, h1k, h2k, fun h => h34 (h3k.trans h.symm)⟩
-  · exact ⟨i₁, i₂, i₃, h12, Ne.symm h31, Ne.symm h32, h1k, h2k, h3k⟩
 
 end Indices
 
@@ -192,16 +171,6 @@ open scoped MatrixGroups
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
 
-omit [FiniteDimensional K V] in
-theorem card_ne_three : Nat.card K ≠ 3 := by
-  intro h3
-  have : Fintype K := Fintype.ofFinite K
-  have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [Fintype.card_eq_nat_card, h3] at h0
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : (1 : K) = 0 := by linear_combination h0 - h2
-  exact one_ne_zero h1
-
 theorem sixteen_of_splitFour (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime)
     (hp2 : p ≠ 2) (hAΩ : A ≤ orthDerived Q) (F : Frame Q p A r) (hr : 4 ≤ r)
     {s : Multiplicative (Fin r → ZMod p)} {j j' : Fin r}
@@ -270,7 +239,7 @@ theorem sixteen_of_splitFour (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (h
       refine ⟨_, hmem, ?_⟩
       rw [map_mul, map_mul, map_inv]
       rfl
-    refine ⟨⟨hLD.trans hDle, ggIsSubnormal_trans (ggSubnormal_of_normal hLD hLn)
+    refine ⟨⟨hLD.trans hDle, Assembly.IsSubnormal.trans (ggSubnormal_of_normal hLD hLn)
       (ggSubnormal_of_normal hDle hDn), ?_⟩, ⟨eT⟩⟩
     have hTq : CFSG.IsQuasisimple ↥T :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native T).1 hTcomp.2.2
@@ -283,7 +252,7 @@ theorem sixteen_of_splitFour (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (h
     ⟨((MonoidHom.ofInjective hψ).trans (MulEquiv.subgroupCongr hrg)).symm⟩
   obtain ⟨f₁⟩ := eψ hψ₁ hr₁
   obtain ⟨f₂⟩ := eψ hψ₂ hr₂
-  obtain ⟨k, k', -, hkj, hkj', -, -⟩ := exists_two_ne hr j j'
+  obtain ⟨k, k', -, hkj, hkj', -, -⟩ := exists_two_ne_ne hr j j'
   have hsk : toAdd s k = 0 := by
     by_contra h0
     rcases hs k h0 with h | h
@@ -322,7 +291,7 @@ theorem sixteen_of_splitFour (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (h
     rw [← hρinj hye]
     exact hy
   refine ⟨_, _, hL₁, hL₂, ⟨e₁.trans f₁⟩, ⟨e₂.trans f₂⟩, e', hmem, he'A, F.single_ne_one k, ?_⟩
-  obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1k, h2k, h3k⟩ := exists_three_ne hr k
+  obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1k, h2k, h3k⟩ := exists_three_ne_of_four_le hr k
   have hU : ∀ i, i ≠ k → F.U i ≤ fixedSpace e' := fun i hik =>
     F.le_fixedSpace (by rw [toAdd_ofAdd, Pi.single_eq_of_ne hik])
   have h6 := F.finrank_add_add_le h12 h13 h23 (hU i₁ h1k) (hU i₂ h2k) (hU i₃ h3k)
@@ -354,7 +323,7 @@ theorem exists_witness_orth (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp
     (Nat.card K = 2 ∧ p = 3) := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨s, hsL, hs1, j, j', hs⟩ := exists_small_supp hQ hp hp2 hAΩ F hmax s₀ hL hpL
-  obtain ⟨k, k', hkk, hkj, hkj', hk'j, hk'j'⟩ := exists_two_ne hr j j'
+  obtain ⟨k, k', hkk, hkj, hkj', hk'j, hk'j'⟩ := exists_two_ne_ne hr j j'
   have hz : ∀ i, i ≠ j → i ≠ j' → toAdd s i = 0 := fun i hij hij' => by
     by_contra h0
     rcases hs i h0 with h | h

@@ -53,7 +53,7 @@ theorem leaf2_card_L
     (aschbacherSolvableCore 3 ↥L).card_eq_card_quotient_mul_card_subgroup
   have hθ : (Nat.card (aschbacherSolvableCore 3 ↥L)).factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd three_not_dvd_card_aschbacherSolvableCore
-  rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
     hbar, hθ]
 
 end CFSG.RankThree.PartTwo.Sec15.Liebeck159

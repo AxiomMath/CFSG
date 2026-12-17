@@ -6,6 +6,8 @@ import CFSG.Adapters.SpecialLinearPerfect
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Diagonal.Basic
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.SumRootGeneration
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.ChevalleyRelations
 
 public section
 
@@ -13,10 +15,6 @@ namespace CFSG.ClassicalGroups.Symplectic
 
 open TauCeti.GLSymplecticFin
 open scoped commutatorElement
-
-private theorem commutatorElement_mem_commutator {G : Type*} [Group G] (g h : G) :
-    ⁅g, h⁆ ∈ commutator G :=
-  Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top h)
 
 private theorem rootHom_mem_commutator_of_character_ne_one {K : Type*} [Field K] {m : ℕ}
     (root : RootSubgroupIndex m) (t : Fin m → Kˣ) (ht : ((root.character t : Kˣ) : K) ≠ 1)

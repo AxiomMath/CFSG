@@ -11,7 +11,7 @@ namespace CertificateChecks.KernelSpor.ONS
 open CFSG.KC.Enum CFSG.KS CFSG.KS.TW CFSG.KS.CB CFSG.ONSchreier CFSG.ONSchreier.Native
   CFSG.Sporadic.ON.Native CFSG.RankThree.Native
 open CertificateChecks.KernelSpor.ON (TT UU stepF invF PARf LABf Mf small' rec_get parlab parlab2
-  st1 st2 allBelowN_iff')
+  st1 st2)
 open CertificateChecks.KernelSpor.ON3 (LetM letM_invW)
 
 theorem bad_get {r i : Nat} (hr : r < 5) (hi : i < (onSevenBadData[r]!).size) :
@@ -33,7 +33,7 @@ theorem bound_of {r : Nat} (hr : r < 5) {good : Nat} {useScan : Bool}
     onSevenBoundCheck r (onSevenConjArr r) 49 good useScan = true := by
   unfold onSevenBoundCheck
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨⟨⟨?_, ?_⟩, hcount⟩, hgood⟩, allBelowN_iff'.2 fun i hi => ?_⟩
+  refine ⟨⟨⟨⟨?_, ?_⟩, hcount⟩, hgood⟩, CH.allBelowN_iff'.2 fun i hi => ?_⟩
   · rw [tw_eq hr]
     exact pisInv_word (let_tw hr)
   · rw [xp_get hr (by norm_num), hX0]
@@ -97,7 +97,7 @@ theorem cfree {r : Nat} (hr : r < 5) (hb1 : (bd r).length = 1)
   have hu := let_uw hr (by omega : 0 < (bd r).length)
   obtain ⟨-, -, -, m1, m2, hf₁, hf₂⟩ := small'
   unfold onSevenCosetFree onSevenCosetFreeAt
-  refine allBelowN_iff'.2 fun k₁ hk₁ => allBelowN_iff'.2 fun k₂ hk₂ => ?_
+  refine CH.allBelowN_iff'.2 fun k₁ hk₁ => CH.allBelowN_iff'.2 fun k₂ hk₂ => ?_
   have hk₁' : k₁ < Mf 1 := by rw [m1]; exact hk₁
   have hk₂' : k₂ < Mf 2 := by rw [m2]; exact hk₂
   have hsk := hs (k₁ / 2048) (by omega)
@@ -108,7 +108,7 @@ theorem cfree {r : Nat} (hr : r < 5) (hb1 : (bd r).length = 1)
     omega
   beta_reduce at hsl
   have hbk : Nat.blt k₁ 52136 = true := by rw [Nat.blt_eq]; exact hk₁
-  rw [e, CFSG.KS.CB.strictB_app', hbk] at hsl
+  rw [e, CFSG.KC.C690.gcSB, hbk] at hsl
   have hc : cfK (WW (uw r 0)) (WW (invL (uw r 0))) (WW (cw r)) (fun k => (AL r).getD k 0)
       (stepF 1) (invF 1) (PARf 1) (LABf 1) (Mf 1) (stepF 2) (PARf 2) (LABf 2) (Mf 2) 227759 100817
       k₁ = true := by

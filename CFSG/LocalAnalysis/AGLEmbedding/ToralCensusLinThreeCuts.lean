@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCyc
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -119,19 +120,6 @@ theorem three_dvd_card_sl_of_charTwo {m : ℕ} (hm : 2 ≤ m) :
   rw [card_intervalCoords] at hdvd
   exact three_dvd_card_sl_two_of_charTwo.trans hdvd
 
-theorem exists_card_eq_two_pow_of_charTwo [Finite K] : ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hcard⟩ := FiniteField.card K 2
-  exact ⟨f, f.pos, by rw [Nat.card_eq_fintype_card, hcard]⟩
-
-theorem three_dvd_card_sq_sub_one [Finite K] : 3 ∣ Nat.card K ^ 2 - 1 := by
-  obtain ⟨f, -, hf⟩ := exists_card_eq_two_pow_of_charTwo (K := K)
-  have h4 : Nat.card K ^ 2 = 4 ^ f := by rw [hf, ← pow_mul, mul_comm, pow_mul]; norm_num
-  rw [h4]
-  have hmod : 4 ^ f ≡ 1 [MOD 3] := by
-    simpa using (show 4 ≡ 1 [MOD 3] from rfl).pow f
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp hmod.symm
-
 theorem card_eq_two_of_lt_four [Finite K] (h : Nat.card K < 4) : Nat.card K = 2 := by
   obtain ⟨f, hf1, hf⟩ := exists_card_eq_two_pow_of_charTwo (K := K)
   have hf2 : f < 2 := by
@@ -140,12 +128,6 @@ theorem card_eq_two_of_lt_four [Finite K] (h : Nat.card K < 4) : Nat.card K = 2 
     omega
   obtain rfl : f = 1 := by omega
   simpa using hf
-
-omit [CharP K 2] in
-theorem four_le_card_of_three_dvd [Finite K] (hq : 3 ∣ Nat.card K - 1) : 4 ≤ Nat.card K := by
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  have := Nat.le_of_dvd (by omega) hq
-  omega
 
 variable [Finite K] {n : ℕ} {I : Set ℕ}
 

@@ -16,6 +16,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Setup
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+import CFSG.Shared.GH74.GLS.Stage1.Thm6.Glue.Data
 
 public section
 

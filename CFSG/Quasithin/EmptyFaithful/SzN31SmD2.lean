@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmallStmt
 public import CFSG.Quasithin.EmptyFaithful.SzN31Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,13 +14,6 @@ namespace CFSG.Quasithin.SzN31
 open CFSG.Quasithin.G11
 
 namespace SmD2
-
-theorem card_nonzero_of_card_four {V : Type} [AddCommGroup V] [Finite V] (h : Nat.card V = 4) :
-    Nat.card {v : V // v ≠ 0} = 3 := by
-  have h1 : Nat.card {v : V // v ≠ 0} = (({0} : Set V)ᶜ).ncard := by
-    rw [← Nat.card_coe_set_eq]
-    rfl
-  rw [h1, Set.ncard_compl, Set.ncard_singleton, h]
 
 section Action
 

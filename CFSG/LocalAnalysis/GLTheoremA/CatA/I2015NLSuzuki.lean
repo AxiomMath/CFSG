@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInn2
 import CFSG.RankThree.PartOne.KE.SuzukiFinal
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalSuzukiMain
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem suzukiNLWitness {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     rw [MulEquiv.orderOf_eq (MulAut.congr e) f, hord]
   have hαinn : MulAut.congr e f ∉
       CFSG.ComponentClassification.OuterAutomorphisms.inner (suzukiGroup a K) :=
-    fun h => hnot ((congr_mem_range_conj e f).1 h)
+    fun h => hnot ((congr_mem_range_conj_iff e f).1 h)
   obtain ⟨σ, h, b, k, _, _, hσp, hbp, hkcard, hconj, ⟨eH⟩⟩ :=
     CFSG.RankThree.PartOne.KE.suzukiPrimeFieldCosetDescent a ha K hK p hp hp2 (MulAut.congr e f)
       hαord hαinn

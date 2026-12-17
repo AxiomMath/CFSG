@@ -1,38 +1,13 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 section TorsionE67ExcOrders
-
-private theorem txe_pow_pred_le_pow_sub_one {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
-    q ^ (k - 1) ≤ q ^ k - 1 := by
-  have hXpos : 1 ≤ q ^ (k - 1) := Nat.one_le_pow _ _ (by omega)
-  have hk' : k - 1 + 1 = k := Nat.sub_add_cancel hk
-  have hpow : q ^ k = q ^ (k - 1) * q := by
-    conv_lhs => rw [← hk']
-    rw [pow_succ]
-  rw [hpow]
-  have hmul : q ^ (k - 1) * 2 ≤ q ^ (k - 1) * q := Nat.mul_le_mul_left _ hq
-  have h2 : q ^ (k - 1) * 2 = q ^ (k - 1) + q ^ (k - 1) := by ring
-  have : q ^ (k - 1) + 1 ≤ q ^ (k - 1) * q := by
-    calc q ^ (k - 1) + 1 ≤ q ^ (k - 1) + q ^ (k - 1) := Nat.add_le_add_left hXpos _
-      _ = q ^ (k - 1) * 2 := h2.symm
-      _ ≤ q ^ (k - 1) * q := hmul
-  omega
-
-private theorem txo_pow_sub_one_pos {Q k : ℕ} (hQ : 2 ≤ Q) (hk : k ≠ 0) : 0 < Q ^ k - 1 :=
-  Nat.sub_pos_of_lt (Nat.one_lt_pow hk (by omega))
-
-private theorem txe_ordF4_le_pow52 {q : ℕ} : CFSG.Open.ordF4 q ≤ q ^ 52 := by
-  rw [CFSG.Open.ordF4]
-  calc q ^ 24 * (q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)
-      ≤ q ^ 24 * q ^ 12 * q ^ 8 * q ^ 6 * q ^ 2 := by
-        gcongr <;> exact Nat.sub_le _ _
-    _ = q ^ 52 := by ring
 
 private theorem txo_pow28_le_ordF4 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Open.ordF4 Q := by
   rw [CFSG.Open.ordF4]
@@ -45,9 +20,9 @@ private theorem txo_pow28_le_ordF4 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Op
         _ < Q ^ 4 * Q ^ 8 := Nat.mul_lt_mul_of_pos_left hlt8 hpos
         _ = Q ^ 12 := h2.symm
     omega
-  have h8 : 0 < Q ^ 8 - 1 := txo_pow_sub_one_pos hQ (by norm_num)
-  have h6 : 0 < Q ^ 6 - 1 := txo_pow_sub_one_pos hQ (by norm_num)
-  have h2 : 0 < Q ^ 2 - 1 := txo_pow_sub_one_pos hQ (by norm_num)
+  have h8 : 0 < Q ^ 8 - 1 := to_pow_sub_pos hQ (by norm_num)
+  have h6 : 0 < Q ^ 6 - 1 := to_pow_sub_pos hQ (by norm_num)
+  have h2 : 0 < Q ^ 2 - 1 := to_pow_sub_pos hQ (by norm_num)
   calc Q ^ 28
       ≤ Q ^ 24 * Q ^ 4 := by rw [show 28 = 24 + 4 by norm_num, pow_add]
     _ ≤ Q ^ 24 * (Q ^ 12 - 1) := Nat.mul_le_mul_left _ h12
@@ -56,7 +31,7 @@ private theorem txo_pow28_le_ordF4 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Op
     _ ≤ Q ^ 24 * (Q ^ 12 - 1) * (Q ^ 8 - 1) * (Q ^ 6 - 1) * (Q ^ 2 - 1) :=
           Nat.le_mul_of_pos_right _ h2
 
-private theorem txo_ordG2_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
+public theorem txo_ordG2_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
     CFSG.Open.ordG2 q ≤ CFSG.Open.ordF4 q := by
   have h14 : CFSG.Open.ordG2 q ≤ q ^ 14 := by
     rw [CFSG.Open.ordG2]
@@ -68,7 +43,7 @@ private theorem txo_ordG2_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
   have h1428 : q ^ 14 ≤ q ^ 28 := Nat.pow_le_pow_right (by omega) (by norm_num)
   exact le_trans h14 (le_trans h1428 (txo_pow28_le_ordF4 hq))
 
-private theorem txo_ordTrialityD4_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
+public theorem txo_ordTrialityD4_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
     CFSG.Open.ordTrialityD4 q ≤ CFSG.Open.ordF4 q := by
   rw [CFSG.Open.ordTrialityD4, CFSG.Open.ordF4]
   have hA : q ^ 8 + q ^ 4 + 1 ≤ q ^ 12 := by
@@ -174,32 +149,6 @@ private theorem txo_pow70_mul_gcd_le_ordE7_num {q : ℕ} (hq : 2 ≤ q) :
     _ = q ^ 72 := by ring
     _ ≤ q ^ 126 := Nat.pow_le_pow_right (by omega) (by norm_num)
     _ ≤ _ := hnum
-
-theorem ggE67_ordF4_le_pow52 {q : ℕ} : CFSG.Open.ordF4 q ≤ q ^ 52 :=
-  txe_ordF4_le_pow52
-
-theorem ggE67_pow70_le_ordE6 {q : ℕ} (hq : 2 ≤ q) : q ^ 70 ≤ CFSG.Open.ordE6 q := by
-  rw [CFSG.Open.ordE6]
-  rw [Nat.le_div_iff_mul_le (Nat.gcd_pos_of_pos_left (q - 1) (by norm_num : 0 < 3))]
-  exact txo_pow70_mul_gcd_le_ordE6_num hq
-
-theorem ggE67_pow70_le_ordTwistedE6 {q : ℕ} (hq : 2 ≤ q) :
-    q ^ 70 ≤ CFSG.Open.ordTwistedE6 q := by
-  rw [CFSG.Open.ordTwistedE6]
-  rw [Nat.le_div_iff_mul_le (Nat.gcd_pos_of_pos_left (q + 1) (by norm_num : 0 < 3))]
-  exact txo_pow70_mul_gcd_le_ordTwistedE6_num hq
-
-theorem ggE67_pow70_le_ordE7 {q : ℕ} (hq : 2 ≤ q) : q ^ 70 ≤ CFSG.Open.ordE7 q := by
-  rw [CFSG.Open.ordE7]
-  rw [Nat.le_div_iff_mul_le (Nat.gcd_pos_of_pos_left (q - 1) (by norm_num : 0 < 2))]
-  exact txo_pow70_mul_gcd_le_ordE7_num hq
-
-theorem ggE67_ordTrialityD4_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
-    CFSG.Open.ordTrialityD4 q ≤ CFSG.Open.ordF4 q :=
-  txo_ordTrialityD4_le_ordF4 hq
-
-theorem ggE67_ordG2_le_ordF4 {q : ℕ} (hq : 2 ≤ q) : CFSG.Open.ordG2 q ≤ CFSG.Open.ordF4 q :=
-  txo_ordG2_le_ordF4 hq
 
 end TorsionE67ExcOrders
 

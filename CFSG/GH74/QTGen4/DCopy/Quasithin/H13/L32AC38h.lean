@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC38h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC37b
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -102,7 +103,7 @@ theorem false_of_e9_fix_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
       map_one' := by simp
       map_mul' := fun x y => by
         simp only [toAdd_mul, Prod.fst_add, Prod.snd_add]
-        rw [Lin.pow_val_add3 h31, Lin.pow_val_add3 h32]
+        rw [pow_val_add3 h31, pow_val_add3 h32]
         have h1 : Commute (e₁ ^ (Multiplicative.toAdd y).1.val)
             (e₂ ^ (Multiplicative.toAdd x).2.val) := hc.pow_pow _ _
         calc e₁ ^ (Multiplicative.toAdd x).1.val * e₁ ^ (Multiplicative.toAdd y).1.val *

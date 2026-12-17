@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycThreeCentAAAC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -69,14 +70,6 @@ private lemma s16h_e3_CycThreeCentAAAD_centSub_map_conj (g : MulAut W) (U : Subg
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
 
-private lemma s16h_e3_CycThreeCentAAAD_map_inv_map (g : MulAut W) (U : Subgroup W) :
-    (U.map g.toMonoidHom).map g⁻¹.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : g⁻¹.toMonoidHom.comp g.toMonoidHom = MonoidHom.id W := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
 end Conjugation
 
 theorem s16h_e3_cyc_rank_one_conj
@@ -101,7 +94,7 @@ theorem s16h_e3_cyc_rank_one_conj
   have hstab : (stabSub ((wTil V₀ V hV L).map g.toMonoidHom)).map f
       = stabSub (wTil V₀ V hV L) := by
     rw [s16h_e3_CycThreeCentAAAD_stabSub_map_conj g⁻¹ ((wTil V₀ V hV L).map g.toMonoidHom),
-      s16h_e3_CycThreeCentAAAD_map_inv_map g (wTil V₀ V hV L)]
+      gf2_Main_map_map_inv g (wTil V₀ V hV L)]
   have hB'stab : B.map f ≤ stabSub (wTil V₀ V hV L) := by
     rw [← hstab]
     exact Subgroup.map_mono hBg
@@ -109,7 +102,7 @@ theorem s16h_e3_cyc_rank_one_conj
   have hcent : (centSub ((wTil V₀ V hV L).map g.toMonoidHom)).map f
       = centSub (wTil V₀ V hV L) := by
     rw [s16h_e3_CycThreeCentAAAD_centSub_map_conj g⁻¹ ((wTil V₀ V hV L).map g.toMonoidHom),
-      s16h_e3_CycThreeCentAAAD_map_inv_map g (wTil V₀ V hV L)]
+      gf2_Main_map_map_inv g (wTil V₀ V hV L)]
   have hmapinf : (B ⊓ centSub ((wTil V₀ V hV L).map g.toMonoidHom)).map f
       = B.map f ⊓ centSub (wTil V₀ V hV L) := by
     rw [Subgroup.map_inf B (centSub ((wTil V₀ V hV L).map g.toMonoidHom)) f hfinj, hcent]

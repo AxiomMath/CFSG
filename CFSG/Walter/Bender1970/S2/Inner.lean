@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Bender1970.S2.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -120,8 +121,8 @@ theorem eq_top_of_sup_center_eq_top {G : Type*} [Group G] (hG : commutator G = �
   intro x _ y _
   obtain ⟨m, hm, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
   obtain ⟨m', hm', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  rw [commutatorElement_mul_left_of_commute' (Subgroup.mem_center_iff.mp hz _).symm,
-    commutatorElement_mul_right_of_commute' (Subgroup.mem_center_iff.mp hz' _).symm,
+  rw [excTL_comm_mul_commute (Subgroup.mem_center_iff.mp hz _).symm,
+    commutatorElement_mul_right_of_commute (Subgroup.mem_center_iff.mp hz' _).symm,
     commutatorElement_def]
   exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
 

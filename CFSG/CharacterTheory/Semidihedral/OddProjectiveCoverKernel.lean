@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.MatrixTorus
 public import CFSG.CharacterTheory.Semidihedral.SquareInvariantAlternating
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearCentralCover
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -446,7 +447,7 @@ theorem root_preimage_commutator_pow {p : ℕ} [CharP K p]
     (hx : pi x ∈ U K) (hy : pi y ∈ U K) : ⁅x, y⁆ ^ p = 1 := by
   have hc := root_preimage_commutator_central K pi hcentral hx hy
   have hp := root_preimage_pow_central K pi hcentral hx
-  rw [← CFSG.LocalAnalysis.ComponentInitial.commutatorElement_pow_left_of_mem_center hc]
+  rw [← commutatorElement_pow_left_of_mem_center hc]
   have hxp : Commute (x ^ p) y := (Subgroup.mem_center_iff.mp hp y).symm
   exact hxp.commutator_eq
 
@@ -513,7 +514,7 @@ theorem coverCommutator_eq_of_lifts {E : Type v} [Group E] (pi : E →* S K)
     (ha : pi a = rootHom K (Multiplicative.ofAdd x))
     (hb : pi b = rootHom K (Multiplicative.ofAdd y)) :
     (coverCommutator K pi hpi x y : E) = ⁅a, b⁆ :=
-  linearCover_commutator_lift_independent pi hcentral
+  RankThree.Classical2.commutatorElement_eq_of_map_eq pi hcentral
     ((rootLift_image K pi hpi x).trans ha.symm)
     ((rootLift_image K pi hpi y).trans hb.symm)
 
@@ -530,7 +531,7 @@ theorem coverCommutator_add_left {E : Type v} [Group E] (pi : E →* S K)
     (by rw [map_mul, rootLift_image, rootLift_image, ← map_mul]; rfl)
     (rootLift_image K pi hpi y)
   rw [h]
-  exact CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_left_of_mem_center
+  exact commutatorElement_mul_left_of_mem_center
     (hcentral (coverCommutator K pi hpi x' y).property)
 
 theorem coverCommutator_add_right {E : Type v} [Group E] (pi : E →* S K)

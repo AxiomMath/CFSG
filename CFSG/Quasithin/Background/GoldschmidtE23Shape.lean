@@ -16,16 +16,12 @@ section Shape
 
 variable {V : Type} [CommGroup V] [Finite V] {X T M : Subgroup (MulAut V)}
 
-theorem component_le_twoResidual {L : Subgroup (MulAut V)} (hL : CFSG.Open.IsComponentOf L X) :
-    L ≤ twoResidual X :=
-  le_twoResidual_of_perfect hL.1 (Group.isPerfect_def.mpr hL.2.2.1)
-
 theorem NatBlk.isL2Natural {T M : Subgroup (MulAut V)} (hB : B69.BlkCtx X T M)
     (hKY : twoResidual X ≤ ffJ X) {H : Subgroup (MulAut V)} (h : NatBlk X H) :
     ∃ n : ℕ, E2.IsL2Natural H (fixV (twoResidual X)) n := by
   obtain ⟨L, e, hL, hblk, hHL, he, ⟨K, instK, instF, hK, π, β, hπs, hβs, hβz, hUinv, hβeq⟩, -⟩ := h
   subst hHL
-  have hLK : H ≤ twoResidual X := component_le_twoResidual hL
+  have hLK : H ≤ twoResidual X := B69.component_le_twoResidual hL
   have hπi : Function.Injective π := NatData.injective_of hβs hUinv hβeq
   let e' : ↥H ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
     (MulEquiv.ofBijective π ⟨hπi, hπs⟩).symm
@@ -57,15 +53,11 @@ theorem NatBlk.isL2Natural {T M : Subgroup (MulAut V)} (hB : B69.BlkCtx X T M)
     rw [e1] at key
     simpa using congrArg Multiplicative.toAdd key
 
-theorem mem_evenWeight_iff {n : ℕ} {x : Fin n → ZMod 2} :
-    x ∈ evenWeight n ↔ ∑ i, x i = 0 := by
-  simp [evenWeight]
-
 @[expose] def coreEquivEven (n : ℕ) : ↥(coreMod n) ≃* Multiplicative ↥(evenWeight n) where
   toFun x := Multiplicative.ofAdd ⟨Multiplicative.toAdd (x : PermMod n),
-    mem_evenWeight_iff.2 (mem_coreMod.1 x.2)⟩
+    C124.mem_evenWeight_iff'.2 (mem_coreMod.1 x.2)⟩
   invFun y := ⟨Multiplicative.ofAdd ((Multiplicative.toAdd y : ↥(evenWeight n)) : Fin n → ZMod 2),
-    mem_coreMod.2 (mem_evenWeight_iff.1 (Multiplicative.toAdd y).2)⟩
+    mem_coreMod.2 (C124.mem_evenWeight_iff'.1 (Multiplicative.toAdd y).2)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl

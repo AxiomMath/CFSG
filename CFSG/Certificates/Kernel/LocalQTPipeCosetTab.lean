@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeNative
 public import CFSG.Certificates.Kernel.LocalQTBaseWProved
 public import CFSG.Certificates.Kernel.LocalQTPipeBasic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -11,7 +14,7 @@ namespace CFSG.KC.LQT.PPC
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.PPB
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem allR_spec' {lo len : Nat} {f : Nat → Bool} (h : allR lo len f = true) :
     ∀ j < len, f (lo + j) = true := by
@@ -25,22 +28,6 @@ theorem allR_spec' {lo len : Nat} {f : Nat → Bool} (h : allR lo len f = true) 
     · exact ih h.2 j hj
     · exact h.1
 
-theorem nthP_eq (l : List (Nat × Nat)) (i : Nat) : nthP l i = l.getD i (0, 0) := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x t ih =>
-    have e : nthP (x :: t) i = Bool.rec (motive := fun _ => Nat × Nat) (nthP t (Nat.sub i 1)) x
-        (Nat.beq i 0) := rfl
-    rw [e]
-    cases i with
-    | zero => rfl
-    | succ i =>
-      have e1 : Nat.beq (i + 1) 0 = false := rfl
-      rw [e1]
-      dsimp only
-      rw [ih, List.getD_cons_succ]
-      rfl
-
 @[expose] def Inj (N : Nat) (t : Array Nat) : Prop := ∀ i < N, ∀ j < N, img t i = img t j → i = j
 
 @[expose] def TabP (N W c : Nat) (t : Array Nat) : Prop := Rep N W c t ∧ Inj N t
@@ -50,7 +37,7 @@ theorem rep_of_compK {N W c cs ct : Nat} {S T : Array Nat} (hs : Rep N W cs S) (
   have h1 := allR_spec' h
   refine ⟨by simp [compArr, ht.1], fun i hi => ?_⟩
   have h2 := h1 i hi
-  rw [Nat.zero_add, beq_iff] at h2
+  rw [Nat.zero_add, beq_eq_true] at h2
   rw [img_compArr hs.1 ht.1 (fun j hj => (ht.2 j hj).1) hi]
   refine ⟨(hs.2 _ (ht.2 i hi).1).1, ?_⟩
   rw [h2, (ht.2 i hi).2, (hs.2 _ (ht.2 i hi).1).2]
@@ -113,7 +100,7 @@ theorem any_beq_iff (S : List Nat) (a : Nat) : anyL S (Nat.beq a) = true ↔ a �
   rw [anyL_eq, List.any_eq_true]
   constructor
   · rintro ⟨x, hx, h⟩
-    rwa [beq_iff.1 h]
+    rwa [beq_eq_true.1 h]
   · intro h
     exact ⟨a, h, Nat.beq_refl a⟩
 
@@ -125,7 +112,7 @@ theorem slp_nodes {N W : Nat} {Aa Ab : Array Nat} {TF : Nat → Nat} {prog : Lis
     ∀ j, (j < 2 ∨ j ∈ SL) → j < prog.length + 2 ∧
       TabP N W (TF j) (slpTabsA Aa Ab prog)[j]! := by
   have hv : slpValidAux prog (#[Aa, Ab] : Array (Array Nat)).size = true :=
-    slpOKK_spec' prog 2 hso
+    PP.slpOKK_spec prog 2 hso
   obtain ⟨a1, a2, a3⟩ := foldl_slp prog #[Aa, Ab] hv
   have hsz2 : (#[Aa, Ab] : Array (Array Nat)).size = 2 := rfl
   rw [hsz2] at a1 a2 a3
@@ -146,7 +133,7 @@ theorem slp_nodes {N W : Nat} {Aa Ab : Array Nat} {TF : Nat → Nat} {prog : Lis
           (anyL SL (Nat.beq (prog.getD (j - 2) (0, 0)).2))) := by
       rw [show Nat.sub j 2 = j - 2 from rfl, nthP_eq]
     rw [andB_iff, andB_iff, e, andB_iff, orB_iff, orB_iff] at this
-    simp only [blt_iff, any_beq_iff, lenA_eq] at this
+    simp only [blt_eq_true, any_beq_iff, lenA_eq] at this
     obtain ⟨h1, h2, h3, h4⟩ := this
     exact ⟨Nat.le_of_ble_eq_true h1, by simpa using h2, h3, h4⟩
   show ∀ j, (j < 2 ∨ j ∈ SL) → j < prog.length + 2 ∧
@@ -246,8 +233,8 @@ theorem needLoop_spec (W PK : Nat) : ∀ (M seen : List Nat), needLoop W PK M se
       have e0 : needLoop W PK (y :: t) seen = andB (andB (Nat.blt 0 y)
         (CFSG.KC.LQT.P.letB (imgW W PK y) fun p => orB (Nat.beq p 0) (anyL seen (Nat.beq p))))
         (needLoop W PK t (y :: seen)) := rfl
-      rw [e0, letB_eq]
-    rw [e, andB_iff, andB_iff, orB_iff, blt_iff, beq_iff, any_beq_iff] at h
+      rw [e0, Misc.E6Std.letB_eq']
+    rw [e, andB_iff, andB_iff, orB_iff, blt_eq_true, beq_eq_true, any_beq_iff] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     have ih := needLoop_spec W PK t (y :: seen) h3
     rcases List.mem_cons.1 hx with rfl | hx
@@ -279,7 +266,7 @@ theorem om_nodes {N W : Nat} {Aa Ab par gen : Array Nat} {TF MF : Nat → Nat} {
       simp [CFSG.QuasithinUnique.K1.SporadicPerm.img, Array.getD_eq_getD_getElem?, hi]
     refine ⟨⟨by simp, fun i hi => ⟨by rw [hr i hi]; exact hi, ?_⟩⟩, ?_⟩
     · have := allR_spec' hid i hi
-      rw [Nat.zero_add, beq_iff] at this
+      rw [Nat.zero_add, beq_eq_true] at this
       rw [this, hr i hi]
     · intro i hi j hj h
       rwa [hr i hi, hr j hj] at h
@@ -294,7 +281,7 @@ theorem om_nodes {N W : Nat} {Aa Ab par gen : Array Nat} {TF MF : Nat → Nat} {
       have hchk := hm c (by rw [lenA_eq]; exact hc)
       rw [getK_eq, List.getD_eq_getElem _ _ hc, hcx] at hchk
       unfold omChk at hchk
-      rw [andB_iff, andB_iff, blt_iff, blt_iff] at hchk
+      rw [andB_iff, andB_iff, blt_eq_true, blt_eq_true] at hchk
       obtain ⟨hx0, hxN, hcomp⟩ := hchk
       refine ⟨hxN, ?_⟩
       have hp : imgW W PRK x = par.getD x 0 := (hPK.2 x hxN).2
@@ -310,14 +297,14 @@ theorem om_nodes {N W : Nat} {Aa Ab par gen : Array Nat} {TF MF : Nat → Nat} {
       rw [hp] at hcomp
       rw [omegaOf_self Aa Ab par gen hpar hxN (by omega)]
       by_cases hg0 : gen.getD x 0 = 0
-      · have hb : Nat.beq (imgW W GNK x) 0 = true := by rw [hg]; exact beq_iff.2 hg0
+      · have hb : Nat.beq (imgW W GNK x) 0 = true := by rw [hg]; exact beq_eq_true.2 hg0
         rw [hb] at hcomp
         change compK N W (MF x) (TF 0) (MF (par.getD x 0)) = true at hcomp
         rw [ite_eq_left hg0]
         exact tabP_of_compK h0 tp hcomp
       · have hb : Nat.beq (imgW W GNK x) 0 = false := by
           rw [hg]
-          exact Bool.eq_false_iff.2 (fun h => hg0 (beq_iff.1 h))
+          exact Bool.eq_false_iff.2 (fun h => hg0 (beq_eq_true.1 h))
         rw [hb] at hcomp
         change compK N W (MF x) (TF 1) (MF (par.getD x 0)) = true at hcomp
         rw [ite_eq_right hg0]

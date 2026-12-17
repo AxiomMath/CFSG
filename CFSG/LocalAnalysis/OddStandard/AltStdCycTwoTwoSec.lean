@@ -34,7 +34,7 @@ theorem exists_partner_of_symOutcome (T : Shape G L Q n z u) (θ : L ≃* altern
       QuotientGroup.mk (QuotientGroup.mk ⟨z, hzx⟩ : TwoSec x) = 1 := by
     rw [← QuotientGroup.mk_mul, hzb2]
     rfl
-  have hFcard : (fixFin (permOf T.toBase θ hx)).card = n - 2 := card_fixFin_of_isSwap hτ
+  have hFcard : (fixFin (permOf T.toBase θ hx)).card = n - 2 := card_fixFin_of_isSwap' hτ
   set Ψ : Perm ↥(fixFin (permOf T.toBase θ hx)) →* Perm (Fin (n - 2 + 2)) :=
     ε.symm.toMonoidHom.comp (twoThetaO T θ hx hxy) with hΨ
   have hinj : Function.Injective Ψ :=
@@ -142,7 +142,7 @@ theorem exists_partner_of_symOutcome (T : Shape G L Q n z u) (θ : L ≃* altern
       have hpb : permOf T.toBase θ hb = Perm.ofSubtype σ₀ :=
         (permOf_congr T.toBase θ h1 hb hsC).trans hps
       rw [hpb]
-      exact card_fixFin_of_isSwap hσ'
+      exact card_fixFin_of_isSwap' hσ'
     · right
       have hsxC : (s : G) * x ∈ centralizer ({z} : Set G) := mul_mem hsC hx
       have hpb : permOf T.toBase θ hb = Perm.ofSubtype σ₀ * permOf T.toBase θ hx :=
@@ -154,7 +154,7 @@ theorem exists_partner_of_symOutcome (T : Shape G L Q n z u) (θ : L ≃* altern
         · exact Or.inr (mem_fixFin.1 hi)
         · exact Or.inl (Perm.ofSubtype_apply_of_not_mem σ₀ hi)
       have h3 := card_fixFin_mul_of_disjoint hd
-      rw [Perm.card_support_eq_two.2 hσ', Perm.card_support_eq_two.2 hτ] at h3
+      rw [Perm.card_supportFinset_eq_two.2 hσ', Perm.card_supportFinset_eq_two.2 hτ] at h3
       rw [hpb]
       omega
   refine ⟨b, hb, isConj_iff.2 ⟨(w : G), by rw [hbdef, hb₀]; simp⟩, ?_, hcard⟩
@@ -182,7 +182,7 @@ theorem exists_partner_of_wreathOutcome (T : Shape G L Q n z u)
   classical
   have hz2 : z * z = 1 := T.cyc.mul_self
   set F : Finset (Fin n) := fixFin (permOf T.toBase θ hx) with hF
-  have hFcard : F.card = n - 2 := card_fixFin_of_isSwap hτ
+  have hFcard : F.card = n - 2 := card_fixFin_of_isSwap' hτ
   obtain ⟨a₁, ha₁, a₂, ha₂, h12⟩ := Finset.one_lt_card.1 (show 1 < F.card by omega)
   have ha₂' : a₂ ∈ F.erase a₁ := Finset.mem_erase.2 ⟨h12.symm, ha₂⟩
   have h34 : 1 < ((F.erase a₁).erase a₂).card := by
@@ -317,14 +317,14 @@ theorem exists_partner_of_wreathOutcome (T : Shape G L Q n z u)
     by_cases hi : i ∈ F
     · exact Or.inr (mem_fixFin.1 hi)
     · exact Or.inl ((mem_altSub.1 hδF).2 i hi)
-  have hsuppδ : δ.support.card = 4 := by
-    rw [hδ, hdisj12.card_support_mul, card_support_swap h12, card_support_swap h34']
+  have hsuppδ : δ.supportFinset.card = 4 := by
+    rw [hδ, hdisj12.card_supportFinset_mul, card_supportFinset_swap h12, card_supportFinset_swap h34']
   have hcard : (fixFin (permOf T.toBase θ hb)).card = n - 4 ∨
       (fixFin (permOf T.toBase θ hb)).card = n - 6 := by
     rcases hbza with h1 | h1
     · left
       have hpb : permOf T.toBase θ hb = δ := (permOf_congr T.toBase θ h1 hb hza).trans hpza
-      have h3 := card_fixFin_add_card_support (permOf T.toBase θ hb)
+      have h3 := StageF.card_fixFin_add_card_support (permOf T.toBase θ hb)
       rw [hpb, hsuppδ] at h3
       rw [hpb]
       omega
@@ -334,7 +334,7 @@ theorem exists_partner_of_wreathOutcome (T : Shape G L Q n z u)
         (permOf_congr T.toBase θ h1 hb hzax).trans
           (by rw [permOf_mul T.toBase θ hza hx hzax, hpza])
       have h3 := card_fixFin_mul_of_disjoint hdτ
-      rw [hsuppδ, Perm.card_support_eq_two.2 hτ] at h3
+      rw [hsuppδ, Perm.card_supportFinset_eq_two.2 hτ] at h3
       rw [hpb]
       omega
   refine ⟨b, hb, isConj_iff.2 ⟨(w : G), by rw [hbdef, hb₀]; simp⟩, ?_, hcard⟩

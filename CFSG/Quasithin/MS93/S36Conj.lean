@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.ML3Basic
 public import CFSG.Quasithin.Vol2.KGNatSemiLin
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.Quasithin.MS93.S36
 open CFSG.Quasithin CFSG.Quasithin.Vol2 Matrix
 
 variable {F : Type} [Field F]
-
-theorem matrix_ext_of_mulVec {A B : Matrix (Fin 3) (Fin 3) F} (h : ∀ x, A *ᵥ x = B *ᵥ x) :
-    A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rwa [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.mulVec_single_one,
-    Matrix.col_apply] at this
 
 theorem mulVec_of_cols (c₀ c₁ c₂ x : Fin 3 → F) :
     (Matrix.of fun i j => (![c₀, c₁, c₂] : Fin 3 → Fin 3 → F) j i) *ᵥ x =
@@ -48,7 +42,7 @@ theorem exists_conj_mem_rootGroup {γ : SL3 F} (hγ1 : γ ≠ 1) (hγ2 : γ * γ
     apply hγ1
     refine Subtype.ext ?_
     rw [← hA]
-    exact matrix_ext_of_mulVec fun x => by
+    exact matrix_eq_of_mulVec fun x => by
       rw [hall, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
   set v := A *ᵥ w - w with hv
   have hv0 : v ≠ 0 := sub_ne_zero.mpr hw
@@ -103,7 +97,7 @@ theorem exists_conj_mem_rootGroup {γ : SL3 F} (hγ1 : γ ≠ 1) (hγ2 : γ * γ
     · rw [← Matrix.mulVec_mulVec, hPx]
       simp [Matrix.mulVec_diagonal]
   have hAP : A * P' = P' * (1 + single 0 2 1) := by
-    refine matrix_ext_of_mulVec fun x => ?_
+    refine matrix_eq_of_mulVec fun x => ?_
     rw [← Matrix.mulVec_mulVec x A P', ← Matrix.mulVec_mulVec x P' _, hP'x, Matrix.add_mulVec,
       Matrix.one_mulVec, hP'x]
     simp only [Matrix.mulVec_add, Matrix.mulVec_smul, hAv, hp]

@@ -23,7 +23,7 @@ theorem borelIrr_of_omegaMinusFour {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, b, c, hK, hirr, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show 4 / 2 = 2 by norm_num] at hR
   have he0 : (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (2 - 1))) 1 :
       Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K) ≠ 0 := by
@@ -44,7 +44,7 @@ theorem borelIrr_of_omegaMinusSix {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, b, c, hK, hirr, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show 6 / 2 = 3 by norm_num] at hR
   have he0 : (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (3 - 1))) 1 :
       Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → K) ≠ 0 := by
@@ -67,7 +67,7 @@ theorem borelIrr_of_omegaMinusEight {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, b, c, hK, hirr, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show 8 / 2 = 4 by norm_num] at hR
   have he0 : (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (4 - 1))) 1 :
       Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → K) ≠ 0 := by

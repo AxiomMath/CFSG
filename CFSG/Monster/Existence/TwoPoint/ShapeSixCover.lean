@@ -9,40 +9,21 @@ public import CFSG.Monster.AxisCount.HSCount
 public import CFSG.Monster.GMS.BabyCover
 public import CFSG.Monster.B.TwoA.Sp8.QuadData
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6006
 public import Certificates.Certificate6007
-public import Certificates.Certificate6009
-public import Certificates.Certificate6010
-public import Certificates.Certificate6011
-public import Certificates.Certificate6012
-public import Certificates.Certificate6013
-public import Certificates.Certificate6014
-public import Certificates.Certificate6015
-public import Certificates.Certificate6016
-public import Certificates.Certificate6017
-public import Certificates.Certificate6018
 public import Certificates.Certificate16018
 public import Certificates.Certificate16026
 public import Certificates.Certificate3027
@@ -62,7 +43,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 theorem Gmat_eq_AutO
     (hcard : Nat.card MGriess = CFSG.Open.monsterOrder) : Gmat = AutO := by
   have h1 : Nat.card Gmat = CFSG.Open.monsterOrder := by
-    rw [AxisCount.HS.natCard_Gmat, natCard_Cgen_eq, AxisCount.Baby.natCard_Cbar]
+    rw [AxisCount.HS.natCard_Gmat, CFSG.Monster.B.natCard_Cgen, AxisCount.Baby.natCard_Cbar]
     norm_num [CFSG.Open.monsterOrder]
   exact Subgroup.eq_of_le_of_card_ge Gmat_le_AutO (by rw [h1]; exact hcard.le)
 

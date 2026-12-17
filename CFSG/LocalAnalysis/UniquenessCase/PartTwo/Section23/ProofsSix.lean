@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.UEqZ
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22t
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -131,7 +132,7 @@ theorem sig2_eq_empty_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
       · exact hp2ne h
   have hbp : IsPGroup p (Subgroup.zpowers (b : G)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hborder', pow_one])
-  obtain ⟨k, hkM, hk⟩ := UC6.exists_conj_le_of_isSylowOf hH.sylow
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hH.sylow
     (Subgroup.zpowers_le.mpr hbM) hbp
   let P' : Subgroup G := P.map (MulAut.conj k).toMonoidHom
   let P0' : Subgroup G := P0.map (MulAut.conj k).toMonoidHom
@@ -308,7 +309,7 @@ theorem sig3_eq_empty_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
           Nat.card_congr e.toEquiv
       _ = 81 := by
         rw [RegularWreathProduct.card,
-          CFSG.LocalAnalysis.RankThreeTheoremC.wreath_card_zmod_three]
+          wreath_card_zmod_three]
         norm_num
   obtain ⟨B, hBZ2, hBp, hBnc⟩ := uc22p22q_wreath_Z2 e
   have hBP : B ≤ P := hBZ2.trans (Subgroup.map_subtype_le _)

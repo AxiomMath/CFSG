@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseNoBL5L47
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -68,7 +70,7 @@ theorem ggL45_exists_not_normalizer_zpowers {p : ℕ} {B Bs : Subgroup G} {x : G
   have hTinv : ∀ n ∈ L ⊓ Subgroup.normalizer (Bs : Set G),
       ∀ s ∈ Subgroup.zpowers d ⊔ Subgroup.zpowers x,
         n * s * n⁻¹ ∈ Subgroup.zpowers d ⊔ Subgroup.zpowers x := fun n hn =>
-    conj_mem_sup_of_conj_mem
+    RankThree.PartTwo.Sec21.Item211Res2Proof.conj_mem_sup
       (fun i hi => (Subgroup.mem_normalizer_iff.mp (hcon n hn) i).mp hi) (hZinv n hn)
   have hTne : Subgroup.zpowers d ⊔ Subgroup.zpowers x ≠ Subgroup.zpowers x := by
     intro h
@@ -76,8 +78,8 @@ theorem ggL45_exists_not_normalizer_zpowers {p : ℕ} {B Bs : Subgroup G} {x : G
   have hTBs : Subgroup.zpowers d ⊔ Subgroup.zpowers x ≤ Bs :=
     sup_le (Subgroup.zpowers_le.mpr hdBs) (Subgroup.zpowers_le.mpr hxBs)
   have hB₂T : B₂ ≤ Subgroup.zpowers d ⊔ Subgroup.zpowers x :=
-    le_of_ggTableBModule (isPGroup_of_isElemAbelian hBs) hM le_sup_right hTBs hTinv hTne
-  have hcomm : Commute d x := mul_comm_of_isElemAbelian hBs hdBs hxBs
+    le_of_ggTableBModule (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs) hM le_sup_right hTBs hTinv hTne
+  have hcomm : Commute d x := Open.IsElemAbelian.comm hBs hdBs hxBs
   have hod : orderOf d ≤ p := orderOf_le_of_pow_eq_one hpp.pos (hBs.2 d hdBs)
   have hox : orderOf x ≤ p := orderOf_le_of_pow_eq_one hpp.pos (hBs.2 x hxBs)
   have hT : Nat.card ↥(Subgroup.zpowers d ⊔ Subgroup.zpowers x) ≤ p * p :=
@@ -114,8 +116,8 @@ theorem ggL45_exists_moving {p : ℕ} {B Bs : Subgroup G} {x : G}
     Subgroup.le_normalizer_iff.mpr hconj ht.2
   have htB₁ : t ∈ Subgroup.normalizer
       ((Bs ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨ht.2, ggNormalizer_le_normalizer_centralizer X htX⟩
-  have htC := ggNormalizer_le_normalizer_centralizer _ htB₁
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨ht.2, normalizer_le_centralizer_normalizer X htX⟩
+  have htC := normalizer_le_centralizer_normalizer _ htB₁
   obtain ⟨c, hc, hcU⟩ :=
     exists_mul_mem_normalizer_of_maxPSubgroup htC hsetup.2.1 hsetup.1 hsetup.2.2.1
   have hdB₁ : d ∈ Bs ⊓ Subgroup.centralizer (X : Set G) := by

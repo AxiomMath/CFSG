@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L18b
 public import CFSG.Quasithin.Vol2.Ch4Sec3C64Coord
 public import CFSG.Quasithin.Background.SmithC27AltK1Split
 public import CFSG.Quasithin.H13.VolIC113
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -66,12 +68,12 @@ theorem asC113A7_holds :
     intro l hl
     have hl' : l ∈ α.ker := hl
     rw [hαk] at hl'
-    exact (L246.mem_blockQ_iff l).2 hl'
+    exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).2 hl'
   have hle := SmithC27.pCoreOf_le_blockU_sup (Or.inr rfl) hL le_sup_left hX hZ hQU α hαs hker
     θ hθ
   apply le_antisymm
   · exact hle.trans (sup_le le_sup_left ((inf_le_inf_right _
-      (pCoreOf_two_le_of_isSylowTwoOf hT)).trans le_sup_right))
+      (F53Push.pCoreOf_le_of_sylow hT)).trans le_sup_right))
   · exact sup_le (VolI.blockU_le_pCoreOf hL hTN) (VolI.inf_centralizer_le_pCoreOf hL hT hTN)
 
 namespace S126T2
@@ -104,7 +106,7 @@ theorem Usec_le_Qv (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {F : Frame126 T L V} 
   have hKS : Kv ⊔ S ≤ Gv v := sup_le (le_of_mem_cComp hC.cComp) hC.sylow.1
   have hSX : CFSG.QuasithinUnique.IsSylowTwoOf S (Kv ⊔ S) :=
     A4.isSylowTwoOf_mono hC.sylow le_sup_right hKS
-  have hUS : Usec Kv S ≤ S := (Usec_le Kv S).trans (pCoreOf_two_le_of_isSylowTwoOf hSX)
+  have hUS : Usec Kv S ≤ S := (Usec_le Kv S).trans (F53Push.pCoreOf_le_of_sylow hSX)
   have hUG : Usec Kv S ≤ Gv v := (Usec_le Kv S).trans ((pCoreOf_le 2 _).trans hKS)
   have hTvM := isSylowTwoOf_Tv_Mv h1222 F hH hv hβ
   have heq := CFSG.QuasithinUnique.IsSylowTwoOf.eq_of_le hTvM (le_sup_right : Tv T v ≤
@@ -171,7 +173,7 @@ theorem final1262_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hRO : Rsec L Kv S v ≤ pCoreOf 2 (Kv ⊔ S) := by
     have hRC : Rsec L Kv S v ≤ Subgroup.centralizer (U : Set G) := by
       by_contra h
-      exact S126T2.autOn_ne_bot (hRS.trans hSU) h hRaut
+      exact autOn_ne_bot_of_not_le_centralizer (hRS.trans hSU) h hRaut
     rw [hO]
     exact le_inf (hRS.trans le_sup_right) hRC
   have hQO : Qv T V ≤ pCoreOf 2 (Kv ⊔ S) :=
@@ -187,7 +189,7 @@ theorem final1262_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     refine Subgroup.mem_normalizer_fintype fun q hq => ?_
     have hqO := hQO hq
     rw [hsplit] at hqO
-    obtain ⟨u, hu, c, hc, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hCN hqO
+    obtain ⟨u, hu, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hCN hqO
     have hkc : k * c = c * k := Subgroup.mem_centralizer_iff.1 hc.2 k hk
     have hku : k * u * k⁻¹ * u⁻¹ ∈ blockU Kv := by
       have h1 : k * u * k⁻¹ ∈ blockU Kv :=

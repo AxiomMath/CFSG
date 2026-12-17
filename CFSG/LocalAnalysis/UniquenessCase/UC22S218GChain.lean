@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22rs
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
 import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 import CFSG.RankThree.PartOne.S12.Sec15Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -164,7 +168,7 @@ theorem normal_of_facts {Tor Out : ℕ → Prop} (D : Data G) (Ch : Choice2011 G
     D.sylowM.isPGroup.to_le inf_le_left
   have hTL : IsSylowOf 2 ((D.T ⊓ normalizer (L : Set G) : Subgroup G) ⊓ L) L := by
     rw [inf_assoc, inf_eq_right.2 (le_normalizer : L ≤ normalizer (L : Set G))]
-    exact uc22p2214_isSylowOf_inf D.sylowM hL.1
+    exact ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   obtain ⟨y, hyL, hy, hyN⟩ :=
     exists_orderOf_eq_mem_normalizer hF hT₁ inf_le_right hTL hs hsn hrs
   obtain ⟨x, hxcl, hx, hxN⟩ := exists_mem_conjClosure_orderOf_mem_normalizer D.sylowM hL hr hr2
@@ -230,14 +234,14 @@ theorem exists_pair_of_out {Tor Out : ℕ → Prop} {L M : Subgroup G} {n s p r 
   obtain ⟨S, hS, hE₀S⟩ : ∃ S : Subgroup G, IsSylowOf 2 S L ∧ E₀ ≤ normalizer (S : Set G) :=
     ⟨_, ⟨S', rfl⟩, hS'⟩
   have hE₀SK : E₀ ≤ normalizer ((S ⊔ OInf L : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_sup_of_mem (hE₀S hx) (le_normalizer_OInf L (hE₀L hx))
+    mem_normalizer_sup_of_mem (hE₀S hx) (uc22p20a_le_normalizer_oinf L (hE₀L hx))
   obtain ⟨Q, hQ, hQel, hQc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp
     (two_le_pRank_inf_of_frattini hp hLM (B := normalizer ((S ⊔ OInf L : Subgroup G) : Set G))
       (fun m hm => by
         obtain ⟨l, hlL, hl⟩ :=
           CFSG.RankThree.PartOne.Sec15Frattini.exists_mem_normalizer_of_isSylowOf hS (hML hm)
         exact ⟨l, hlL, mem_normalizer_sup_of_mem hl
-          (mul_mem (inv_mem (le_normalizer_OInf L hlL)) (hMK hm))⟩)
+          (mul_mem (inv_mem (uc22p20a_le_normalizer_oinf L hlL)) (hMK hm))⟩)
       (fun h hhL hhS hhp => eq_one_of_pow_eq_one_of_facts hS hF hp hp2 hOut hpK hhL hhS hhp)
       hrank)
   have hQM : Q ≤ M := hQ.trans inf_le_left
@@ -271,7 +275,7 @@ theorem stronglyEmbedded_of_torus_of_facts {Tor Out : ℕ → Prop} (D : Data G)
   obtain ⟨x, hxQ, hx1, hxC⟩ := uc22p218s_exists_mem_centralizer hp hr hQel hQc hEel hE1 hpow
   have hxle : zpowers x ≤ D.M ⊓ centralizer (E : Set G) := zpowers_le.2 ⟨hQM hxQ, hxC⟩
   have hpos : 1 ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hp hxle (isElemAbelian_zpowers (hQel.2 x hxQ))
+    GLTheoremA.S11.y10xE_le_pRank hp hxle (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hQel.2 x hxQ))
       (by rw [Nat.card_zpowers, orderOf_eq_prime (hQel.2 x hxQ) hx1, pow_one])
   have hXN : ∀ X : Subgroup G, X ≤ E → Nat.card X = r →
       1 < CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) := by
@@ -281,9 +285,9 @@ theorem stronglyEmbedded_of_torus_of_facts {Tor Out : ℕ → Prop} (D : Data G)
       rw [hk y (hXE hy)]
       exact pow_mem hy k
     have h2 : 2 ≤ CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) :=
-      UC6S846.le_pRank' hp (le_inf hQM hQX) hQel hQc
+      GLTheoremA.S11.y10xE_le_pRank hp (le_inf hQM hQX) hQel hQc
     omega
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   have hEC : E ≤ centralizer (R : Set G) :=
     le_centralizer_of_facts hF hs hsn hr hr2 hrs hrK hML hR hER hEL hEel.2
   exact h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R hR E (le_inf hER hEC) hEel hEc

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152He7Defs
 public import CFSG.Quasithin.EmptyFaithful.T1531InspMod
 public import CFSG.Quasithin.EmptyFaithful.S152He6Iii
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -119,7 +120,7 @@ theorem insp15227TransIi_of_pure (h : PureTransIi) : Insp15227TransIi := by
   have hTMc : T ≤ Mc := hs.qtfe.t_le_mc
   have hTM : T ≤ M := hs.mf.1.1.2
   have hsyl : ∀ P : Subgroup G, T ≤ P → IsSylowTwoOf T P := fun P hTP =>
-    isSylowTwoOf_of_le151 hs.qtfe.sylow hTP
+    isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTP
   have hQT : pCoreOf 2 Mc ≤ T := pCoreOf_le_of_isSylowTwoOf (hsyl Mc hTMc)
   have hQ2 : IsPGroup 2 (pCoreOf 2 Mc) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Mc
   have hKMc : K ≤ Mc := le_of_mem_cComp hK
@@ -133,7 +134,7 @@ theorem insp15227TransIi_of_pure (h : PureTransIi) : Insp15227TransIi := by
   have hPMc : pCoreOf 2 Mc ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hs.qtfe.mc_max.1
   have hSQMc : SQTKGroup ↥Mc :=
     sqtkGroup_of_pCoreOf_ne_bot hs.qtfe.qtke hs.qtfe.simple hs.qtfe.nonabelian hPMc
-  have hSQX : SQTKGroup ↥(K ⊔ T) := sqtkGroup_of_le hSQMc hXMc
+  have hSQX : SQTKGroup ↥(K ⊔ T) := InternalSec.sqtkGroup_mono hSQMc hXMc
   have hSQ : SQTKGroup (OTwoQuot (K ⊔ T)) := by
     refine sqtkGroup_of_surjective (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥(K ⊔ T)))
       (QuotientGroup.mk'_surjective _) ?_ hSQX

@@ -2,36 +2,13 @@ module
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 public section
 namespace CFSG.StandardType.QTwo
 open CFSG
 open scoped commutatorElement
-private theorem qtwoDB7_b2_mem_sup_iff_of_commute {G : Type} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ K, Commute x y) {z : G} :
-    z ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, x * y = z := by
-  constructor
-  · intro hz
-    let P : Subgroup G :=
-      { carrier := {z | ∃ x ∈ H, ∃ y ∈ K, x * y = z}
-        one_mem' := ⟨1, H.one_mem, 1, K.one_mem, one_mul 1⟩
-        mul_mem' := by
-          rintro _ _ ⟨x₁, hx₁, y₁, hy₁, rfl⟩ ⟨x₂, hx₂, y₂, hy₂, rfl⟩
-          refine ⟨x₁ * x₂, H.mul_mem hx₁ hx₂, y₁ * y₂, K.mul_mem hy₁ hy₂, ?_⟩
-          have hc : x₂ * y₁ = y₁ * x₂ := (h x₂ hx₂ y₁ hy₁).eq
-          calc x₁ * x₂ * (y₁ * y₂) = x₁ * (x₂ * y₁) * y₂ := by group
-            _ = x₁ * (y₁ * x₂) * y₂ := by rw [hc]
-            _ = x₁ * y₁ * (x₂ * y₂) := by group
-        inv_mem' := by
-          rintro _ ⟨x, hx, y, hy, rfl⟩
-          refine ⟨x⁻¹, H.inv_mem hx, y⁻¹, K.inv_mem hy, ?_⟩
-          have hc : x * y = y * x := (h x hx y hy).eq
-          calc x⁻¹ * y⁻¹ = (y * x)⁻¹ := by group
-            _ = (x * y)⁻¹ := by rw [hc] }
-    have hle : H ⊔ K ≤ P := sup_le (fun x hx => ⟨x, hx, 1, K.one_mem, mul_one x⟩)
-      (fun y hy => ⟨1, H.one_mem, y, hy, one_mul y⟩)
-    exact hle hz
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
 private theorem qtwoDB7_b2_mem_sup3_iff_of_commute {G : Type} [Group G]
     {A0 A1 A2 : Subgroup G}
     (h01 : ∀ x ∈ A0, ∀ y ∈ A1, Commute x y)
@@ -40,25 +17,16 @@ private theorem qtwoDB7_b2_mem_sup3_iff_of_commute {G : Type} [Group G]
     z ∈ A0 ⊔ A1 ⊔ A2 ↔ ∃ a ∈ A0, ∃ b ∈ A1, ∃ c ∈ A2, a * b * c = z := by
   have hA0A1 : ∀ x ∈ A0 ⊔ A1, ∀ y ∈ A2, Commute x y := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := (qtwoDB7_b2_mem_sup_iff_of_commute h01).mp hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (fzl_mem_sup_iff_of_commute h01).mp hx
     exact (h02 a ha y hy).mul_left (h12 b hb y hy)
   constructor
   · intro hz
-    obtain ⟨x, hx, c, hc, rfl⟩ := (qtwoDB7_b2_mem_sup_iff_of_commute hA0A1).mp hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := (qtwoDB7_b2_mem_sup_iff_of_commute h01).mp hx
+    obtain ⟨x, hx, c, hc, rfl⟩ := (fzl_mem_sup_iff_of_commute hA0A1).mp hz
+    obtain ⟨a, ha, b, hb, rfl⟩ := (fzl_mem_sup_iff_of_commute h01).mp hx
     exact ⟨a, ha, b, hb, c, hc, rfl⟩
   · rintro ⟨a, ha, b, hb, c, hc, rfl⟩
     exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ha))
       (Subgroup.mem_sup_left (Subgroup.mem_sup_right hb))) (Subgroup.mem_sup_right hc)
-private theorem qtwoDB7_b2_commute_of_isComponent_ne {G : Type} [Group G] [Finite G]
-    {K L : Subgroup G} (hK : CFSG.IsComponent K) (hL : CFSG.IsComponent L) (hne : K ≠ L) :
-    ∀ x ∈ K, ∀ y ∈ L, Commute x y := by
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · intro x hx y hy
-    have hc : K ≤ Subgroup.centralizer (L : Set G) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    exact (Subgroup.mem_centralizer_iff.mp (hc hx) y hy).symm
 private theorem qtwoDB7_b2_mul_rearrange {G : Type} [Group G] {x y a1 a2 b1 b2 : G}
     (hy1 : Commute y a1) (hy2 : Commute y a2) (hyb1 : Commute y b1)
     (hb1a2 : Commute b1 a2) :
@@ -84,33 +52,6 @@ private theorem qtwoDB7_b2_mul_commute_cycle {G : Type} [Group G] {u v w : G}
     _ = w * (v * u) := by group
     _ = w * (u * v) := by rw [huv.eq]
     _ = w * u * v := by group
-private theorem qtwoDB7_b2_commutator_mul_of_central {G : Type} [Group G] {a b r s : G}
-    (hrb : r * b = b * r) (hrs : r * s = s * r) (hsa : s * a = a * s) :
-    ⁅a * r, b * s⁆ = ⁅a, b⁆ := by
-  have hrb' : r * b⁻¹ = b⁻¹ * r := by
-    calc r * b⁻¹ = b⁻¹ * (b * r) * b⁻¹ := by group
-      _ = b⁻¹ * (r * b) * b⁻¹ := by rw [hrb]
-      _ = b⁻¹ * r := by group
-  have hsa' : s * a⁻¹ = a⁻¹ * s := by
-    calc s * a⁻¹ = a⁻¹ * (a * s) * a⁻¹ := by group
-      _ = a⁻¹ * (s * a) * a⁻¹ := by rw [hsa]
-      _ = a⁻¹ * s := by group
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * r * (b * s) * (r⁻¹ * a⁻¹) * (s⁻¹ * b⁻¹)
-      = a * (r * b) * s * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * (b * r) * s * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by rw [hrb]
-    _ = a * b * (r * s) * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (s * r) * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by rw [hrs]
-    _ = a * b * s * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (s * a⁻¹) * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * s) * s⁻¹ * b⁻¹ := by rw [hsa']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-private theorem qtwoDB7_b2_commutator_eq_self_of_isPerfect {G : Type} [Group G]
-    {S : Subgroup G} (hS : Group.IsPerfect S) : ⁅S, S⁆ = S := by
-  have h := congrArg (Subgroup.map S.subtype) (Group.isPerfect_def.1 hS)
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
 private theorem qtwoDB7_b2_subnormal_eq_top_or_le_center {Q : Type} [Group Q]
     (hq : CFSG.IsQuasisimple Q) {H : Subgroup Q} (hH : H.IsSubnormal) :
     H = ⊤ ∨ H ≤ Subgroup.center Q := by
@@ -143,13 +84,13 @@ private theorem qtwoDB7_b2_commutator_sup_le {G : Type} [Group G] {D Z : Subgrou
   refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
   have hcomm : ∀ u ∈ D, ∀ v ∈ Z, Commute u v := fun u hu v hv =>
     Subgroup.mem_centralizer_iff.mp (hZ hv) u (Subgroup.mem_sup_left hu)
-  obtain ⟨dx, hdx, zx, hzx, rfl⟩ := (qtwoDB7_b2_mem_sup_iff_of_commute hcomm).mp hx
-  obtain ⟨dy, hdy, zy, hzy, rfl⟩ := (qtwoDB7_b2_mem_sup_iff_of_commute hcomm).mp hy
+  obtain ⟨dx, hdx, zx, hzx, rfl⟩ := (fzl_mem_sup_iff_of_commute hcomm).mp hx
+  obtain ⟨dy, hdy, zy, hzy, rfl⟩ := (fzl_mem_sup_iff_of_commute hcomm).mp hy
   have hzx_c : ∀ w ∈ D ⊔ Z, zx * w = w * zx := fun w hw =>
     (Subgroup.mem_centralizer_iff.mp (hZ hzx) w hw).symm
   have hzy_c : ∀ w ∈ D ⊔ Z, zy * w = w * zy := fun w hw =>
     (Subgroup.mem_centralizer_iff.mp (hZ hzy) w hw).symm
-  rw [qtwoDB7_b2_commutator_mul_of_central
+  rw [commutator_mul_commuting
     (hzx_c dy (Subgroup.mem_sup_left hdy))
     (hzx_c zy (Subgroup.mem_sup_right hzy))
     (hzy_c dx (Subgroup.mem_sup_left hdx))]
@@ -172,11 +113,11 @@ theorem qtwoDB7_diag_cover {Y : Type} [Group Y] [Finite Y] {τ : Y} (hτ : τ ^ 
   have hA2c : CFSG.IsComponent A2 := by
     rw [hA2def]; exact CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj (τ ^ 2)) hA
   have c01 : ∀ x ∈ A, ∀ y ∈ A1, Commute x y :=
-    qtwoDB7_b2_commute_of_isComponent_ne hA hA1c h01
+    SectionRank.QTK.CentreFact.layer_commute_of_distinct_components hA hA1c h01
   have c02 : ∀ x ∈ A, ∀ y ∈ A2, Commute x y :=
-    qtwoDB7_b2_commute_of_isComponent_ne hA hA2c h02
+    SectionRank.QTK.CentreFact.layer_commute_of_distinct_components hA hA2c h02
   have c12 : ∀ x ∈ A1, ∀ y ∈ A2, Commute x y :=
-    qtwoDB7_b2_commute_of_isComponent_ne hA1c hA2c h12
+    SectionRank.QTK.CentreFact.layer_commute_of_distinct_components hA1c hA2c h12
   have hmem1 : ∀ a ∈ A, τ * a * τ⁻¹ ∈ A1 := by
     intro a ha; rw [hA1def]; exact Subgroup.mem_map_of_mem ((MulAut.conj τ).toMonoidHom) ha
   have hmem2 : ∀ a ∈ A, τ ^ 2 * a * (τ ^ 2)⁻¹ ∈ A2 := by
@@ -324,7 +265,7 @@ theorem qtwoDB7_diag_cover {Y : Type} [Group Y] [Finite Y] {τ : Y} (hτ : τ ^ 
     intro x hx
     have hxbig : x ∈ A ⊔ A1 ⊔ A2 := by
       obtain ⟨d1, hd1, z1, hz1, rfl⟩ :=
-        (qtwoDB7_b2_mem_sup_iff_of_commute
+        (fzl_mem_sup_iff_of_commute
           (fun u hu v hv =>
             Subgroup.mem_centralizer_iff.mp (hZcent hv) u (hDrange_le hu))).mp hx
       exact mul_mem (hDrange_le hd1) (hZ_le hz1)
@@ -405,7 +346,7 @@ theorem qtwoDB7_diag_cover {Y : Type} [Group Y] [Finite Y] {τ : Y} (hτ : τ ^ 
       · rw [hz2'eq]
         exact hmem1' z1 hz1A1
       · rw [hz2'eq]
-        obtain ⟨x, hx, y, hy, hxy⟩ := (qtwoDB7_b2_mem_sup_iff_of_commute c02).mp hz1A2
+        obtain ⟨x, hx, y, hy, hxy⟩ := (fzl_mem_sup_iff_of_commute c02).mp hz1A2
         have hdist : τ * z1 * τ⁻¹ = (τ * x * τ⁻¹) * (τ * y * τ⁻¹) := by rw [← hxy]; group
         rw [hdist]
         exact mul_mem (Subgroup.mem_sup_right (hmem1 x hx)) (Subgroup.mem_sup_left (hmem0 y hy))
@@ -441,7 +382,7 @@ theorem qtwoDB7_diag_cover {Y : Type} [Group Y] [Finite Y] {τ : Y} (hτ : τ ^ 
       (Subgroup.mem_sup_right (Z.mul_mem (Z.inv_mem (Z.mul_mem hz1Z hz2'Z))
         (Z.inv_mem hz2Z)))
   have hJb_le_D : Jb ≤ d.range := by
-    have hperf : ⁅Jb, Jb⁆ = Jb := qtwoDB7_b2_commutator_eq_self_of_isPerfect hJq.1
+    have hperf : ⁅Jb, Jb⁆ = Jb := commutator_eq_self_of_perfect hJq.1
     calc Jb = ⁅Jb, Jb⁆ := hperf.symm
       _ ≤ ⁅d.range ⊔ Z, d.range ⊔ Z⁆ := Subgroup.commutator_mono hJb_le hJb_le
       _ ≤ d.range := qtwoDB7_b2_commutator_sup_le hZcent'
@@ -473,7 +414,7 @@ theorem qtwoDB7_diag_cover {Y : Type} [Group Y] [Finite Y] {τ : Y} (hτ : τ ^ 
         intro a ha; rw [Subgroup.mem_centralizer_iff]; intro b hb
         exact congrArg Subtype.val (hab_comm ⟨b, hb⟩ ⟨a, ha⟩)
       have hbot : ⁅Jb, Jb⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hcenter
-      have hperf : ⁅Jb, Jb⁆ = Jb := qtwoDB7_b2_commutator_eq_self_of_isPerfect hJq.1
+      have hperf : ⁅Jb, Jb⁆ = Jb := commutator_eq_self_of_perfect hJq.1
       have hJbbot : Jb = ⊥ := by rw [← hperf, hbot]
       have : Nontrivial ↥Jb := CFSG.LocalCores.isQuasisimple_nontrivial hJq
       have hsub : Subsingleton ↥Jb := by rw [hJbbot]; infer_instance

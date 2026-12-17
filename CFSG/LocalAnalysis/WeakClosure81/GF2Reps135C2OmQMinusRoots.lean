@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusChars
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,17 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
-
-private theorem c2slomqmw8_inv_pow_val {k : Type*} [Field k] {M : ℕ} [NeZero M] {u : k}
-    (hu : u ^ M = 1) (_hne : u ≠ 0) (x : ZMod M) : (u⁻¹) ^ x.val = u ^ (-x).val := by
-  have h1 : u ^ ((-x).val + x.val) = 1 := by
-    have h2 : (((-x).val + x.val : ℕ) : ZMod M) = 0 := by
-      rw [Nat.cast_add, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, neg_add_cancel]
-    obtain ⟨j, hj⟩ := (ZMod.natCast_eq_zero_iff _ _).mp h2
-    rw [hj, pow_mul, hu, one_pow]
-  rw [pow_add] at h1
-  rw [inv_pow]
-  exact (eq_inv_of_mul_eq_one_left h1).symm
 
 private theorem c2slomqmw8_starCoord_eq {K : Type*} [Field K] {b c : K} (x : ShortField b c) :
     starCoord x = fieldCoord (-(star x)) := by
@@ -101,7 +91,7 @@ theorem omq_omMinus_exists_alpha_long {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field
       have h1 : ι (t i0 : K) ^ (1 : ZMod (Nat.card Kˣ)).val = ι (t i0 : K) := by
         rw [ZMod.val_one_eq_one_mod, ← pow_eq_pow_mod 1 hu0, pow_one]
       have h2 : ι (t i1 : K) ^ (-1 : ZMod (Nat.card Kˣ)).val = (ι (t i1 : K))⁻¹ := by
-        have h3 := c2slomqmw8_inv_pow_val hu1 hne1 (1 : ZMod (Nat.card Kˣ))
+        have h3 := c2slomqmw5_inv_pow_val hu1 hne1 (1 : ZMod (Nat.card Kˣ))
         rw [← h3, ZMod.val_one_eq_one_mod,
           ← pow_eq_pow_mod 1 (by rw [inv_pow, hu1, inv_one]), pow_one]
       rw [h1, h2]

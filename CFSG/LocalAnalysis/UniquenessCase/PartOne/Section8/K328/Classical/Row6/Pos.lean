@@ -5,6 +5,7 @@ import CFSG.ClassicalInvolution.Phan.Frames.BlockStab
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 import CFSG.ClassicalInvolution.Phan.Frames.Action
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -21,12 +22,6 @@ private theorem k328r6p_zmat_eq (F : Type) [Field F] (ω : F) :
     Matrix.diagonal ![ω, ω, ω, 1] = k328r6p_zmat F ω := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [k328r6p_zmat, Matrix.diagonal]
-
-private theorem k328r6p_omega_cube (F : Type) [Field F] (ω : F) (hω : ω ^ 2 + ω + 1 = 0) :
-    ω ^ 3 = 1 := by
-  have h2 : ω ^ 3 - 1 = 0 := by
-    rw [show ω ^ 3 - 1 = (ω - 1) * (ω ^ 2 + ω + 1) by ring, hω, mul_zero]
-  exact sub_eq_zero.mp h2
 
 private theorem k328r6p_omega_ne_one (F : Type) [Field F] [CharP F 2] (ω : F)
     (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
@@ -355,7 +350,7 @@ private theorem k328r6p_J_le_H (F : Type) [Field F] [Finite F] [CharP F 2]
 private theorem k328r6p_orderOf_z0 (F : Type) [Field F] (ω : F) (hω : ω ^ 2 + ω + 1 = 0)
     (hω1 : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω) : orderOf z₀ = 3 := by
-  have hωc := k328r6p_omega_cube F ω hω
+  have hωc := k328r6f_omega_cube F ω hω
   refine orderOf_eq_prime ?_ ?_
   · apply Units.ext
     rw [Units.val_pow_eq_pow_val, hz, k328r6p_zmat, diagonal_pow]
@@ -375,7 +370,7 @@ private theorem k328r6p_z0_mem_J (F : Type) [Field F] [CharP F 2]
     (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (hω : ω ^ 2 + ω + 1 = 0) (_hω1 : ω ≠ 1)
     (z₀ : GL (Fin 4) F) (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (h03 : 0 + 3 ≤ 4) : z₀ ∈ k328r6p_J F h03 := by
-  have hωc : ω ^ 3 = 1 := k328r6p_omega_cube F ω hω
+  have hωc : ω ^ 3 = 1 := k328r6f_omega_cube F ω hω
   have hω0 : ω ≠ 0 := by
     intro h; rw [h] at hωc; norm_num at hωc
   let ωu : Fˣ := Units.mk0 ω hω0
@@ -517,7 +512,7 @@ private theorem k328r6p_row6_pos_general (F : Type) [Field F] [Fintype F] [Decid
       (Subgroup.subgroupOfEquivOfLe hJH).trans (k328r6p_J_equiv F h03)
     have hq := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
       (F := F) (p := 2) (f := 3) (n := 3) hcard le_rfl (by decide)).1
-    exact isQuasisimple_of_mulEquiv' e.symm ⟨hq.1.1, hq.2.1⟩
+    exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm ⟨hq.1.1, hq.2.1⟩
   · rw [hstd]
     have e : ↥((k328r6p_J F h03).subgroupOf (StatedSU 4 8 F)) ≃* ↥(StatedSU 3 8 F) :=
       (Subgroup.subgroupOfEquivOfLe hJH).trans (k328r6p_J_equiv F h03)

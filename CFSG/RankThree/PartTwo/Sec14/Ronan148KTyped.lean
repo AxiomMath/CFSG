@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148KSub
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KMult
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KTypes
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,11 +44,6 @@ theorem isQuasisimple_of_quotient_center {K T : Type*} [Group K] [Group T]
   refine ⟨hKp, e.isSimpleGroup, ?_⟩
   obtain ⟨a, b, hab⟩ := hnc
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
-theorem pCore_two_eq_center {K : Type} [Group K] [Finite K] (hK : IsQuasisimple K)
-    (h2 : IsPGroup 2 (Subgroup.center K)) : CFSG.pCore 2 K = Subgroup.center K :=
-  le_antisymm (Sec4.RonanK429.pCore_two_le_center hK)
-    (le_sSup ⟨Subgroup.normal_of_characteristic _, h2⟩)
 
 theorem theta_eq_bot_of_le_of_normalizer {Γ : Type} [Group Γ] [Finite Γ] {C L : Subgroup Γ}
     (hCθ : aschbacherSolvableCore 3 ↥C = ⊥) (hLC : L ≤ C) (hLq : IsQuasisimple ↥L)
@@ -101,7 +98,7 @@ theorem kf148ThetaTyped_of (h429 : Sec4.Item4_29) (hGA : CFSG.Open.GriessAllMode
   have hKsub : (K.subgroupOf (L ⊓ Subgroup.centralizer {c})).IsSubnormal :=
     (mem_thetaComponentsIn_iff.mp hK).2.2.1
   have hKq : IsQuasisimple (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+    Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hTp : Group.IsPerfect (↥K ⧸ aschbacherSolvableCore 3 ↥K) := hKq.1
   obtain ⟨hTs, hTnc⟩ := isSimpleGroup_of_type148 hTp hT
   have hTZ : Subgroup.center (↥K ⧸ aschbacherSolvableCore 3 ↥K) = ⊥ :=
@@ -119,7 +116,7 @@ theorem kf148ThetaTyped_of (h429 : Sec4.Item4_29) (hGA : CFSG.Open.GriessAllMode
   ·
     have h2 : IsPGroup 2 (Subgroup.center ↥K) :=
       isPGroup_two_center_of_type429 hGA hKqs eZ h429T hZ3
-    have hO2 : CFSG.pCore 2 ↥K = Subgroup.center ↥K := pCore_two_eq_center hKqs h2
+    have hO2 : CFSG.pCore 2 ↥K = Subgroup.center ↥K := QuasithinUnique.Ch1.pCore_eq_center_of_isPGroup_center hKqs h2
     let e2 : ↥K ⧸ CFSG.pCore 2 ↥K ≃* ↥K ⧸ aschbacherSolvableCore 3 ↥K :=
       (QuotientGroup.quotientMulEquivOfEq hO2).trans eZ
     have htype : Main148.Type429 (↥K ⧸ CFSG.pCore 2 ↥K) := type429_of_mulEquiv e2 h429T
@@ -130,7 +127,7 @@ theorem kf148ThetaTyped_of (h429 : Sec4.Item4_29) (hGA : CFSG.Open.GriessAllMode
       subst hKL
       exact theta_eq_bot_of_le_of_normalizer hCθ hLC hLq hLn
     ·
-      exact Sec4.RonanK429.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
     ·
       have := hKp
       have : Nontrivial ↥K := by

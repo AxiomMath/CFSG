@@ -43,7 +43,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 private theorem Sec108Data.bar_root_sup_Q (D : Sec108Data hc t Y) :
     bar M Q (Y ⊔ Q) = bar M Q Y := by
-  refine le_antisymm ?_ (HS6.bar_mono le_sup_left)
+  refine le_antisymm ?_ (Smith23E1.B8.bar_mono_le le_sup_left)
   intro x hx
   obtain ⟨g, hg, -, rfl⟩ :=
     (HS6.mem_bar (M := M) (Q := Q) (S := Y ⊔ Q) (y := x)).mp hx
@@ -61,12 +61,12 @@ theorem Sec108Data.bar_CN_mul_self (D : Sec108Data hc t Y) :
   simpa [pow_two] using D.isElemAbelian_bar_CN.2 x hx
 
 theorem Sec108Data.bar_root_mul_self (D : Sec108Data hc t Y) : ∀ y ∈ bar M Q Y, y * y = 1 :=
-  fun y hy => D.bar_CN_mul_self y (HS6.bar_mono D.root_le_CN hy)
+  fun y hy => D.bar_CN_mul_self y (Smith23E1.B8.bar_mono_le D.root_le_CN hy)
 
 theorem Sec108Data.card_bar_root (D : Sec108Data hc t Y) : Nat.card (bar M Q Y) = Nat.card Z := by
   rw [card_bar_eq_of_inf_eq_bot ((smith_1_12 D.sit).1.trans inf_le_left) (smith_1_12 D.sit).2]
   obtain ⟨g, hg⟩ := D.sit.conj
-  rw [hg, card_conjSubgroup]
+  rw [hg, natCard_conjSubgroup]
 
 theorem Sec108Data.four_le_card_bar_root (D : Sec108Data hc t Y) : 4 ≤ Nat.card (bar M Q Y) := by
   rw [D.card_bar_root]

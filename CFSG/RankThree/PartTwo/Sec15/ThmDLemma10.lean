@@ -61,7 +61,7 @@ theorem mem_scriptQ_of_centralizes {A : Subgroup G} (hA : IsE27 A)
     exact (hAab a haA x hx).symm
   have hCQ : ∀ Q ∈ scriptQ A (lB A), Q ⊓ Subgroup.centralizer ({a} : Set G) ∈ scriptQ A (lB A) :=
     fun Q hQ => mem_scriptQ_of_le hQ inf_le_left
-      (Late.le_normalizer_inf (mem_scriptQ_iff.mp hQ).2.1 hAcentr)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (mem_scriptQ_iff.mp hQ).2.1 hAcentr)
   have hcz : Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
       Subgroup.centralizer ({a} : Set G) := by
     apply le_antisymm
@@ -120,16 +120,16 @@ theorem mem_scriptQ_of_centralizes {A : Subgroup G} (hA : IsE27 A)
     have hxc : x ∈ Subgroup.centralizer ({a} : Set G) := hcz ▸ hx.2
     exact hstep2 x (hRY hx.1) (Subgroup.mem_centralizer_singleton_iff.mp hxc).symm
   have hAC : A ≤ Subgroup.normalizer (CR : Set G) := by
-    refine Late.le_normalizer_inf hAR ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAR ?_
     rw [hcz]
     exact hAcentr
   have hCRQ : CR ∈ scriptQ A (lB A) :=
     Sec17.Proof171Steps.mem_scriptQ_of_le_delta h142 h143 haA ha1 hCRle
       (fun h => hR3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))) hAC
   have hVR : V ⊓ R ∈ scriptQ A (lB A) :=
-    mem_scriptQ_of_le hV inf_le_left (Late.le_normalizer_inf hAV hAR)
+    mem_scriptQ_of_le hV inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV hAR)
   have hRN : R ≤ Subgroup.normalizer ((V ⊓ R : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hRY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hRY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
       Subgroup.le_normalizer
   have hsup : CR ⊔ (V ⊓ R) ∈ scriptQ A (lB A) :=
     Sec14.sup_mem_scriptQ_of_item146 hA h146 hCRQ hVR (inf_le_left.trans hRN)

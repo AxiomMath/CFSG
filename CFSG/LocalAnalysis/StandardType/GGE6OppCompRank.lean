@@ -14,46 +14,13 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringFFLLiftP
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614PrimeDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-private theorem not_three_dvd_two_pow_add_one_of_sub_one {f : ℕ}
-    (h : 3 ∣ 2 ^ f - 1) : ¬ 3 ∣ 2 ^ f + 1 := by
-  rintro ⟨k, hk⟩
-  obtain ⟨l, hl⟩ := h
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  omega
-
-private theorem not_three_dvd_two_pow_sub_one_of_add_one {f : ℕ}
-    (h : 3 ∣ 2 ^ f + 1) : ¬ 3 ∣ 2 ^ f - 1 := by
-  rintro ⟨k, hk⟩
-  obtain ⟨l, hl⟩ := h
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  omega
-
-private theorem ggE6Opp_three_dvd_two_pow_sub_one_or_add_one (f : ℕ) :
-    3 ∣ 2 ^ f - 1 ∨ 3 ∣ 2 ^ f + 1 := by
-  have h1 : ((2 : ZMod 3) ^ f = 1) ∨ ((2 : ZMod 3) ^ f = 2) := by
-    induction f with
-    | zero => left; decide
-    | succ k ih =>
-      rw [pow_succ]
-      rcases ih with h | h <;> rw [h] <;> decide
-  rcases h1 with h | h
-  · left
-    have h' : ((2 : ℕ) : ZMod 3) ^ f = 1 := by simpa using h
-    apply (ZMod.natCast_eq_zero_iff (2 ^ f - 1) 3).mp
-    rw [Nat.cast_sub (Nat.one_le_two_pow), Nat.cast_pow, h']
-    decide
-  · right
-    have h' : ((2 : ℕ) : ZMod 3) ^ f = 2 := by simpa using h
-    apply (ZMod.natCast_eq_zero_iff (2 ^ f + 1) 3).mp
-    rw [Nat.cast_add, Nat.cast_pow, h']
-    decide
 
 private theorem not_three_dvd_center_of_generic_label
     {lab : LargeEvenLabel} {X : Type}
@@ -126,7 +93,7 @@ theorem exists_elemAbelian_of_ggHasLabel_twA5
     · intro h
       exact absurd (show LargeEvenLieTag.twA = LargeEvenLieTag.A from h.1) (by decide)
     · intro h
-      exact not_three_dvd_two_pow_add_one_of_sub_one h3 h.2.2
+      exact tw3m_not_three_dvd_add_one h3 h.2.2
   have hZ := not_three_dvd_center_of_generic_label hX hlab hgen hl
   refine ⟨hZ, ?_⟩
   obtain ⟨-, K, hK, hKfin, hKcard, ⟨e⟩⟩ := statedClassicalModel_of_hasLabel_typeTwA hlab hl
@@ -146,7 +113,7 @@ theorem exists_elemAbelian_of_ggHasLabel_twD4
   have hlab : LargeEvenInLambda2 (⟨.twD, 4, f⟩ : LargeEvenLabel) := by
     simp [LargeEvenInLambda2]; omega
   have hgen : GGKacGenericCl (⟨.twD, 4, f⟩ : LargeEvenLabel) 3 := by
-    refine ⟨Nat.prime_three, by norm_num, ggE6Opp_three_dvd_two_pow_sub_one_or_add_one f,
+    refine ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd f,
       Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))), ?_, ?_⟩
     · intro h
       exact absurd (show LargeEvenLieTag.twD = LargeEvenLieTag.A from h.1) (by decide)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.SL4ModClassSpec
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoPivot
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -12,15 +13,11 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open Module Matrix CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
   CFSG.LargeExtraspecial.SL4Mod
 
-theorem getElem!_eq_getElem?_getD (a : Array ℕ) (i : ℕ) : a[i]! = a[i]?.getD 0 := by
-  rw [getElem!_def]
-  cases a[i]? <;> rfl
-
 theorem refMat_eq_transpose_rowsMatrix (d : ℕ) (cols : Array ℕ) :
     refMat d cols = (rowsMatrix d cols)ᵀ := by
   ext m k
   rw [Matrix.transpose_apply, rowsMatrix_apply, toVecD_apply, refMat, Matrix.of_apply,
-    getElem!_eq_getElem?_getD]
+    KS.SporSch.J4B.get!_eq]
 
 theorem refMat_mulVec (d : ℕ) (cols : Array ℕ) (x : ℕ) :
     refMat d cols *ᵥ toVecD d x = toVecD d (vecMulN d cols x) := by
@@ -51,7 +48,7 @@ theorem refMat_colWord (d : ℕ) (g : ℕ → Array ℕ) (w : List ℕ) :
 
 theorem getElem!_colSubOne (d : ℕ) (C : Array ℕ) (k : Fin d) :
     (colSubOne d C)[k.val]! = C[k.val]! ^^^ (1 <<< k.val) := by
-  rw [getElem!_eq_getElem?_getD, colSubOne]
+  rw [KS.SporSch.J4B.get!_eq, colSubOne]
   simp only [Array.getElem?_ofFn, k.isLt, ↓reduceDIte, Option.getD_some]
 
 theorem refMat_colSubOne (d : ℕ) (C : Array ℕ) : refMat d (colSubOne d C) = refMat d C - 1 := by

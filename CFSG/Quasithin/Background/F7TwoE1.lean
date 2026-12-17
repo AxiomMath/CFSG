@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoDefs
 public import CFSG.Quasithin.Background.E1Sec7
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,7 +16,7 @@ variable {G : Type*} [Group G]
 
 theorem le_closure_diff_of_lt {X C : Subgroup G} (hCX : C < X) :
     X ≤ Subgroup.closure ((X : Set G) \ (C : Set G)) := by
-  obtain ⟨y, hyX, hyC⟩ := IsConcreteLE.exists_of_lt hCX
+  obtain ⟨y, hyX, hyC⟩ := exists_mem_notMem_of_lt hCX
   intro x hx
   by_cases hxC : x ∈ C
   · have hxy : x * y ∈ Subgroup.closure ((X : Set G) \ (C : Set G)) :=
@@ -47,11 +49,6 @@ theorem le_closure_diff_of_lt {X C : Subgroup G} (hCX : C < X) :
 theorem commSub_le {X A O : Subgroup G} {hXO : X ≤ Subgroup.normalizer (O : Set G)} :
     commSub X A O hXO ≤ X := fun _ hx => hx.1
 
-theorem exists_pow_eq_one_of_mem {P : Subgroup G} (hP : IsPGroup 2 P) {c : G} (hc : c ∈ P) :
-    ∃ k : ℕ, c ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨c, hc⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem twoResidual_le_closure_nonTwoConj_of_eOne [Finite G] {H A : Subgroup G} (hAH : A ≤ H)
     (h : E1.EOne ↥H (A.subgroupOf H)) :
     twoResidual H ≤ Subgroup.closure (nonTwoConj A H) := by
@@ -76,7 +73,7 @@ theorem twoResidual_le_closure_nonTwoConj_of_eOne [Finite G] {H A : Subgroup G} 
         (Subgroup.mem_sup_left (A.inv_mem ha))
       rw [mem_conjSubgroup_iff]
       simpa [mul_assoc] using ha
-    exact hcO (h2el _ hc (exists_pow_eq_one_of_mem hP hcP))
+    exact hcO (h2el _ hc (exists_pow_two_pow_eq_one hP hcP))
   have hlt : C < twoResidual H := by
     refine lt_of_le_of_ne commSub_le fun hCX => hnot ?_
     have hX : twoResidual H ≤ C := hCX ▸ le_rfl

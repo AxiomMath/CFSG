@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L33
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvablePrimeCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,36 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem three_subgroups_rel {X Y Z N : Subgroup G}
-    (hX : X ≤ normalizer (N : Set G)) (hY : Y ≤ normalizer (N : Set G))
-    (hZ : Z ≤ normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set K := normalizer (N : Set G)
-  have hN : (N.subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  have hmap : ∀ A B C : Subgroup G, A ≤ K → B ≤ K → C ≤ K →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf K, B.subgroupOf K⁆, C.subgroupOf K⁆).map K.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ K → B ≤ K → C ≤ K →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔
-        ⁅⁅(A.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K)),
-          (B.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K))⁆,
-          (C.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K))⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
 theorem commutator_le_of_eq_commutator {M X V O : Subgroup G}
     (hXM : X ≤ normalizer (M : Set G)) (hXO : X ≤ normalizer (O : Set G))
     (hVO : V ≤ normalizer (O : Set G)) (hMO : M ≤ normalizer (O : Set G))
@@ -51,12 +22,12 @@ theorem commutator_le_of_eq_commutator {M X V O : Subgroup G}
   have h1 : ⁅⁅V, M⁆, X⁆ ≤ O := by
     rw [commutator_comm V M]
     exact (Subgroup.commutator_mono hMV le_rfl).trans
-      (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing O X hXO)
+      (commutator_le_of_normalized O X hXO)
   have h2 : ⁅⁅M, X⁆, V⁆ ≤ O := by
     have hMX : ⁅M, X⁆ ≤ M :=
-      CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing M X hXM
+      commutator_le_of_normalized M X hXM
     exact (Subgroup.commutator_mono hMX le_rfl).trans hMV
-  have h3 := three_subgroups_rel hVO hMO hXO h1 h2
+  have h3 := three_subgroups_mod hVO hMO hXO h1 h2
   rw [hXV] at h3
   rwa [commutator_comm]
 

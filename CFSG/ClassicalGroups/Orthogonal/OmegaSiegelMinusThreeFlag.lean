@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeN
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 

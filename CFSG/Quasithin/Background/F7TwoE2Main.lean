@@ -10,17 +10,6 @@ namespace CFSG.Quasithin.F7Two
 open CFSG.Open CFSG.Quasithin.A1b
 open scoped commutatorElement
 
-theorem mul_self_eq_one_of_card_le_two {Γ : Type*} [Group Γ] [Finite Γ] {B : Subgroup Γ}
-    (hB : Nat.card B ≤ 2) {a : Γ} (ha : a ∈ B) : a * a = 1 := by
-  by_cases h1 : a = 1
-  · simp [h1]
-  · have hnt : Nontrivial ↥B := ⟨⟨⟨a, ha⟩, 1, fun h => h1 (congrArg Subtype.val h)⟩⟩
-    have h2 : 2 ≤ Nat.card ↥B := Finite.one_lt_card_iff_nontrivial.mpr hnt
-    have h3 : Nat.card ↥B = 2 := le_antisymm hB h2
-    have h4 : (⟨a, ha⟩ : ↥B) ^ Nat.card ↥B = 1 := pow_card_eq_one'
-    rw [h3, pow_two] at h4
-    exact congrArg Subtype.val h4
-
 theorem pCoreOf_top_le_solvableRadical {Q : Type*} [Group Q] [Finite Q] :
     pCoreOf 2 (⊤ : Subgroup Q) ≤ CFSG.solvableRadical Q := by
   have hn : (pCoreOf 2 (⊤ : Subgroup Q)).Normal :=
@@ -30,12 +19,7 @@ theorem pCoreOf_top_le_solvableRadical {Q : Type*} [Group Q] [Finite Q] :
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 ⊤
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent ↥(pCoreOf 2 (⊤ : Subgroup Q)) := hp.isNilpotent
-  exact A3.le_solvableRadical hn inferInstance
-
-theorem ne_bot_of_isComponent {Γ : Type*} [Group Γ] {L : Subgroup Γ} (hL : CFSG.IsComponent L) :
-    L ≠ ⊥ := by
-  have := CFSG.LocalCores.isQuasisimple_nontrivial hL.1
-  exact (Subgroup.nontrivial_iff_ne_bot L).mp this
+  exact Timmesfeld.Bridge.le_solvableRadical' hn inferInstance
 
 @[expose] def CompInvGen (Q : Type) [Group Q] : Prop :=
   ∀ (L : Subgroup (Q ⧸ CFSG.solvableRadical Q)) (a : Q ⧸ CFSG.solvableRadical Q),
@@ -62,10 +46,10 @@ theorem twoResidual_top_le_closure_of_eTwo_gen {Q : Type} [Group Q] [Finite Q]
         have h3 : ⁅L, E1.barRad Q B⁆ ≤ ⊥ := Subgroup.commutator_le.mpr fun l hl a ha => by
           rw [Subgroup.mem_bot]
           exact hcon l hl a ha
-        exact ne_bot_of_isComponent hL (le_bot_iff.mp (hL1 ▸ h3))
+        exact E2.E22N.E111R.ne_bot_of_isComponent' hL (le_bot_iff.mp (hL1 ▸ h3))
       exact le_closure_nonTwoConj_of_invGen ha (hgen L a hL (mul_self_eq_one_of_card_le_two hB ha)
         (hN ha) ⟨l, hl, fun h => hla (commutatorElement_eq_one_iff_mul_comm.mpr h.symm)⟩)
-    · obtain ⟨b, hb, hbN⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+    · obtain ⟨b, hb, hbN⟩ := not_le_iff_exists_mem_notMem.mp hN
       exact le_closure_nonTwoConj_of_swap hrad hL hb hbN
   have hlayerK : CFSG.layer (Q ⧸ CFSG.solvableRadical Q) ≤
       Subgroup.closure (nonTwoConj (E1.barRad Q B) ⊤) := by
@@ -93,7 +77,7 @@ theorem twoResidual_top_le_closure_of_eTwo_gen {Q : Type} [Group Q] [Finite Q]
     rw [Set.not_nonempty_iff_eq_empty] at hemp
     have h5 := hLK
     rw [hemp, Subgroup.closure_empty] at h5
-    exact ne_bot_of_isComponent hL (le_bot_iff.mp h5)
+    exact E2.E22N.E111R.ne_bot_of_isComponent' hL (le_bot_iff.mp h5)
   have h2 : ∀ y ∈ (⊤ : Subgroup Q), ∃ k : ℕ, y ^ 2 ^ k ∈ oInftyE Q := fun y _ =>
     E1.exists_pow_mem_of_mem_pCore (M := oInftyE Q)
       (fun q => by rw [ha2]; exact Subgroup.mem_top _) y

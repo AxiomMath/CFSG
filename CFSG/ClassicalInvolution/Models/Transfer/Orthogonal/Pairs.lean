@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Image
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,7 +25,7 @@ theorem map_mem_centralizer_iff_fundamental (h4 : 4 ≤ Nat.card K) (h₁ : IsFu
     {g : ↥(elementaryGroup Q)} :
     θ g ∈ Subgroup.centralizer (((L₁.subgroupOf (elementaryGroup Q)).map θ : Subgroup X) :
       Set X) ↔ (g : V ≃ₗ[K] V) ∈ Subgroup.centralizer (L₁ : Set (V ≃ₗ[K] V)) := by
-  rw [← mem_centralizer_subgroupOf_iff h₁.le_elementaryGroup]
+  rw [← OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff h₁.le_elementaryGroup]
   refine ⟨mem_centralizer_of_map hker (commutator_subgroupOf_eq_of_isFundamental h4 h₁), ?_⟩
   intro hg
   refine Subgroup.mem_centralizer_iff.mpr ?_
@@ -35,9 +36,9 @@ theorem map_mem_normalizer_iff_fundamental (h4 : 4 ≤ Nat.card K) (h₁ : IsFun
     {g : ↥(elementaryGroup Q)} :
     θ g ∈ Subgroup.normalizer (((L₁.subgroupOf (elementaryGroup Q)).map θ : Subgroup X) :
       Set X) ↔ (g : V ≃ₗ[K] V) ∈ Subgroup.normalizer (L₁ : Set (V ≃ₗ[K] V)) := by
-  rw [← mem_normalizer_subgroupOf_iff h₁.le_elementaryGroup]
+  rw [← w16l_mem_normalizer_subgroupOf h₁.le_elementaryGroup]
   exact ⟨mem_normalizer_of_map hker (commutator_subgroupOf_eq_of_isFundamental h4 h₁),
-    map_mem_normalizer θ⟩
+    StandardType.mem_normalizer_map_aux θ⟩
 
 omit [Finite K] hker in
 theorem map_fundElt_mem (h₂ : IsFundamental Q L₂ i₂) :
@@ -56,7 +57,7 @@ theorem commute_iff_map_of_commute (hodd : Odd (Nat.card K)) (h5 : 5 ≤ Nat.car
   refine (mem_centralizer_map_iff hker
     (commutator_subgroupOf_eq_of_isFundamental (by omega) h₁)
     (Subgroup.mem_subgroupOf.mpr h₂.mem) ?_).symm
-  rw [mem_centralizer_subgroupOf_iff h₁.le_elementaryGroup,
+  rw [OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff h₁.le_elementaryGroup,
     forall_comm_subgroupOf_iff h₁.le_elementaryGroup h₂.le_elementaryGroup]
   exact (IsFundamental.commute_iff hodd h₁ h₂ hc hne').symm
 

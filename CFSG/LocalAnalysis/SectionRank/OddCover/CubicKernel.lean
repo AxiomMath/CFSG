@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
 public import CFSG.LocalAnalysis.SectionRank.SignLines
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,10 +15,6 @@ open scoped commutatorElement
 section Algebra
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_pow_left_of_commute {a b : G} (h : Commute ⁅a, b⁆ a) (n : ℕ) :
-    ⁅a ^ n, b⁆ = ⁅a, b⁆ ^ n :=
-  (h.symm.commutatorElement_pow_left n).symm
 
 theorem eq_one_of_pow_relations {p : ℕ} [hp : Fact p.Prime] {α β : G} (hαβ : Commute α β)
     (hα : α ^ p = 1) (hβ : β ^ p = 1) {m₁ n₁ m₂ n₂ : ℕ} (h₁ : α ^ m₁ * β ^ n₁ = 1)
@@ -84,7 +83,7 @@ theorem cubic_extraspecial_sylow_central_kernel (π : E →* S) (hπ : Function.
     | mul q r _ _ hq hr => exact hq.mul_right hr
     | inv q _ hq => exact hq.inv_right
   have hzp : z ^ p = 1 := by
-    rw [hzdef, ← commutatorElement_pow_left_of_commute hzx, hxp, commutatorElement_one_left]
+    rw [hzdef, ← commutator_pow_left_of_commute hzx, hxp, commutatorElement_one_left]
   have hzord : orderOf z = p := orderOf_eq_prime hzp hz1
   have hhQ : ∀ q ∈ Q, h * q * h⁻¹ ∈ Q := by
     intro q hq
@@ -132,7 +131,7 @@ theorem cubic_extraspecial_sylow_central_kernel (π : E →* S) (hπ : Function.
   have hℓmul : ∀ v w : E, π w ∈ Q → ⁅zh, v * w⁆ = ⁅zh, v⁆ * ⁅zh, w⁆ := fun v w hw =>
     commutatorElement_mul_right_of_mem_center (hℓc w hw)
   have hℓker : ∀ v c : E, π c = 1 → ⁅zh, v * c⁆ = ⁅zh, v⁆ := fun v c hc =>
-    commutatorElement_mul_central_right (hcen c hc) zh v
+    commutator_mul_central_right (hcen c hc) zh v
   have hℓpow : ∀ v : E, π v ∈ Q → ∀ n : ℕ, ⁅zh, v ^ n⁆ = ⁅zh, v⁆ ^ n := by
     intro v hv n
     induction n with
@@ -153,8 +152,8 @@ theorem cubic_extraspecial_sylow_central_kernel (π : E →* S) (hπ : Function.
       rw [Subgroup.mem_center_iff.1 (hℓc v hv) hh]; group
     have h2 : hh * ⁅zh, v⁆ * hh⁻¹ = ⁅hh * zh * hh⁻¹, hh * v * hh⁻¹⁆ := by
       simp only [commutatorElement_def]; group
-    rw [h1, h2, hcz, commutatorElement_mul_central_left (hcen c hc),
-      commutatorElement_pow_left_of_commute
+    rw [h1, h2, hcz, commutatorElement_mul_center_left (hcen c hc),
+      commutator_pow_left_of_commute
         ((Subgroup.mem_center_iff.1 (hℓc _ hw) zh).symm)]
   set α := ⁅zh, xh⁆ with hαdef
   set β := ⁅zh, yh⁆ with hβdef
@@ -242,8 +241,8 @@ theorem cubic_extraspecial_sylow_central_kernel (π : E →* S) (hπ : Function.
     have hc : π ((zh ^ j)⁻¹ * w) = 1 := by rw [map_mul, map_inv, map_pow, hzh, hj, inv_mul_cancel]
     rw [show w = zh ^ j * ((zh ^ j)⁻¹ * w) by group]
     apply commutatorElement_eq_one_iff_commute.1
-    rw [commutatorElement_mul_central_left (hcen _ hc),
-      commutatorElement_pow_left_of_commute
+    rw [commutatorElement_mul_center_left (hcen _ hc),
+      commutator_pow_left_of_commute
         ((Subgroup.mem_center_iff.1 (hℓc v (hPQ v hv)) zh).symm),
       hℓ1 _ (hPQ v hv) v rfl, one_pow]
   set N : Subgroup Q := (Subgroup.zpowers z).subgroupOf Q with hNdef
@@ -304,7 +303,7 @@ theorem cubic_extraspecial_sylow_central_kernel (π : E →* S) (hπ : Function.
   have hzhp : zh ^ p = 1 := by
     have hzx' : Commute ⁅xh, yh⁆ xh := hcentral zh (by rw [hzh]; exact Subgroup.mem_zpowers z) xh
       hxhP
-    rw [hzhdef, ← commutatorElement_pow_left_of_commute hzx']
+    rw [hzhdef, ← commutator_pow_left_of_commute hzx']
     exact commutatorElement_eq_one_iff_commute.2
       ((Subgroup.mem_center_iff.1 (hcen _ (by rw [map_pow, hxh, hxp])) yh).symm)
   have hle := CFSG.ShultStronglyClosedTI.central_kernel_sylow_restriction_le_derived π hC Cp P

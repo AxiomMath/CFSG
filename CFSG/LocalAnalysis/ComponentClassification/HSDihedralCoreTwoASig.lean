@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreMacW
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwoA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -83,7 +84,7 @@ theorem TwoA_false_of_sigma (hA : AutFacts Δ) (hX : ¬ SectionalRankLeFour X)
     by_contra hno
     push Not at hno
     by_cases htY : Δ.t ∈ Y
-    · have := card_le_of_forall_mem_finset Y {1, Δ.t, Δ.dz, Δ.t * Δ.dz} fun y hy => by
+    · have := card_le_of_forall_mem Y {1, Δ.t, Δ.dz, Δ.t * Δ.dz} fun y hy => by
         have hyS := hCS y hy (hYel.comm y hy _ htY)
         simp only [Finset.mem_insert, Finset.mem_singleton]
         by_cases h1 : y = 1
@@ -99,7 +100,7 @@ theorem TwoA_false_of_sigma (hA : AutFacts Δ) (hX : ¬ SectionalRankLeFour X)
         have := hYn _ (inv_mem φ.mem) _ h
         rwa [show φ.x⁻¹ * (Δ.t * Δ.dz) * φ.x⁻¹⁻¹ = Δ.t by
           rw [← hxt]; group] at this)
-      have := card_le_of_forall_mem_finset (Y ⊓ centralizer ({Δ.t} : Set X)) {1, Δ.dz}
+      have := card_le_of_forall_mem (Y ⊓ centralizer ({Δ.t} : Set X)) {1, Δ.dz}
         fun y hy => by
           obtain ⟨hyY, hyC⟩ := mem_inf.mp hy
           have hyS := hCS y hyY (mem_centralizer_singleton_iff.mp hyC)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166LayerDataD3
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusFour
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26h.Glue
 public import CFSG.ClassicalGroups.F2Fixed.SL2Fixed
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -170,7 +171,7 @@ private theorem leviFixBar_isQuasisimple {m : ℕ} [NeZero m] (hm : 4 ≤ m)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus (K := F) (n := m) (by omega)
   refine CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (leviFixBarEquiv horth hQ hT ?_).symm
-    (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le (K := F) hF4)
+    (UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (F := F) hF4)
   exact (isHypCoord_coordinateQuadPlus (K := F) (zeroIdx m hm)).exists_ne_zero
 
 private theorem q_dvd_card_leviFixBar {m n q : ℕ} [NeZero m] (hm : 4 ≤ m)
@@ -181,7 +182,7 @@ private theorem q_dvd_card_leviFixBar {m n q : ℕ} [NeZero m] (hm : 4 ≤ m)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus (K := F) (n := m) (by omega)
   have hQne : ∃ v, (coordinateQuadPlus m F) v ≠ 0 :=
     (isHypCoord_coordinateQuadPlus (K := F) (zeroIdx m hm)).exists_ne_zero
-  rw [card_leviFixBar horth hQ hT hQne, CFSG.ClassicalGroups.F2Fixed.card_sl2]
+  rw [card_leviFixBar horth hQ hT hQne, card_specialLinear_two]
   have hsq : q ∣ Nat.card F ^ 2 - 1 := by
     have h1 : Nat.card F ^ 2 - 1 = (Nat.card F + 1) * (Nat.card F - 1) := by
       simpa using Nat.sq_sub_sq (Nat.card F) 1

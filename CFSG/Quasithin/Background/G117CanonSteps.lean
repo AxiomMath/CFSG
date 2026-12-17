@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.G117Inputs
 public import CFSG.Quasithin.Background.G117Layer
 public import CFSG.Quasithin.Background.G117StepsA
 public import CFSG.Quasithin.Background.G117StepsB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -24,12 +27,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] {Q : ConclPred}
   {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)} {v₁ : V}
   {W : Submodule (ZMod 2) V} {X X₀ L : Subgroup (GLV V)} {m : ℕ}
-
-omit [Finite V] in
-private theorem finrank_top_eq (d : ℕ)
-    (h : Module.finrank (ZMod 2) ↥(⊤ : Submodule (ZMod 2) V) = d) :
-    Module.finrank (ZMod 2) V = d := by
-  rwa [finrank_top] at h
 
 theorem step0 (h : SzG11S.NoConfigM12) (c : QCtx Q B Γ v₁ W X X₀ L ⊤ m)
     (h0 : G93Case0 (topH Γ L) m) : False := by
@@ -56,7 +53,7 @@ theorem step4 (hQ : QContains Q) (c : QCtx Q B Γ v₁ W X X₀ L ⊤ m)
   let e : ↥(permCore 7) ≃ₗ[ZMod 2] V := LinearEquiv.ofBijective β ⟨hinj, hsurj⟩
   refine c.setup.notConcl (hQ.c4 B Γ X ⟨hd6, (fstarEquiv hF).trans φ₀, e.symm, fun γ v => ?_⟩)
   set u : ↥(permCore 7) := e.symm v with hu
-  have hmem := permAct_mem_permCore
+  have hmem := G112A2.permAct_mem_permCore_nine
     ((φ₀ (fstarEquiv hF γ) : ↥(alternatingGroup (Fin 7))) : Equiv.Perm (Fin 7)) u.2
   have h1 : β ⟨_, hmem⟩ = ((γ : ↥Γ) : GLV V) (β u) := hequ (fstarEquiv hF γ) u ⟨_, hmem⟩ rfl
   have h2 : β u = v := e.apply_symm_apply v
@@ -112,7 +109,7 @@ theorem step9 (hQ : QContains Q) (hSp : SzG11S.NoConfigSp4) (c : QCtx Q B Γ v�
     obtain ⟨φ, -⟩ := hperm rfl
     have hcardH : Nat.card ↥(normalClosure Γ L) = 360 := by
       have h1 : Nat.card ↥(topH Γ L) = Nat.card ↥(normalClosure Γ L) := natCard_restrictRangeTop _
-      rw [← h1, Nat.card_congr φ.toEquiv, natCard_alternatingGroup_six]
+      rw [← h1, Nat.card_congr φ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have hdvd : Nat.card ↥(normalClosure Γ L) ∣ Nat.card ↥Γ :=
       Subgroup.card_dvd_of_le c.h108.H_le
     rw [hcardH] at hdvd

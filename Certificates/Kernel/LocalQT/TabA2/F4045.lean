@@ -40,7 +40,7 @@ theorem rs_spec {G T PL POS SRT SRI ST CG : Nat → Nat} {R0 kC cnt lo len : Nat
         centK ST CG R0 kC (T i) = true := by
   intro i h1 h2 h3
   have h' := allN_spec h (i - lo) (by omega)
-  rw [strictB_app'] at h'
+  rw [KC.C690.gcSB] at h'
   have e : Nat.add lo (i - lo) = i := by
     change lo + (i - lo) = i
     omega
@@ -64,7 +64,7 @@ theorem ts_spec {ST TW : Nat → Nat} {R0 cnt lo len : Nat} (h : tsK ST TW R0 cn
     ∀ i, lo ≤ i → i < lo + len → i < cnt → twK ST TW R0 cnt i = true := by
   intro i h1 h2 h3
   have h' := allN_spec h (i - lo) (by omega)
-  rw [strictB_app'] at h'
+  rw [KC.C690.gcSB] at h'
   have e : Nat.add lo (i - lo) = i := by
     change lo + (i - lo) = i
     omega
@@ -85,15 +85,6 @@ theorem tpts : ∀ i < S.cnt, twK S.T TW (X 2) S.cnt i = true := by
 
 theorem hER : enumBFS 42 gTabs 241920 = ER :=
   (penumK_left_sound hn gensR hd_ok fun i hi => (rpts i hi).1).1
-
-theorem penumRec_size (n w cnt : Nat) (T PL : Nat → Nat) :
-    (penumRec n w cnt T PL).tabs.size = cnt := by
-  simp [penumRec]
-
-theorem penumRec_get {n w cnt k : Nat} {T PL : Nat → Nat} (hk : k < cnt) :
-    (penumRec n w cnt T PL).tabs[k]! = unpack n w (T k) := by
-  rw [getElem!_pos _ k (by rw [penumRec_size]; exact hk)]
-  simp [penumRec]
 
 theorem rtabs_size : ER.tabs.size = R.cnt := penumRec_size _ _ _ _ _
 
@@ -142,7 +133,7 @@ theorem cent2Scan_true : cent2Scan = true := by
     rw [Bool.eq_false_of_ne_true h1, Bool.eq_false_of_ne_true h2] at h
     · obtain ⟨c, hc, e⟩ := anyK_spec h
       obtain ⟨c, hc, e⟩ := anyK_spec h
-      rw [strictB_app'] at e
+      rw [KC.C690.gcSB] at e
       obtain ⟨hcn, hcc⟩ := cg_facts hc
       have hY := pT hcn
       have hm : E.tabs[CG c]! ∈ (centTabs 42 E.tabs r₂T).toList := by
@@ -166,11 +157,11 @@ theorem tw_facts {k : Nat} (hk : k < S.cnt) (hc : pc (S.T k) (X 2) = pc (X 2) (S
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true hb) hne
   unfold twK at h
-  rw [strictB_app', hc, hs, Nat.beq_refl, Nat.beq_refl, hb] at h
+  rw [KC.C690.gcSB, hc, hs, Nat.beq_refl, Nat.beq_refl, hb] at h
   change strictB (TW k) _ = true at h
-  rw [strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_app', strictB_app'] at h2
+  rw [KC.C690.gcSB, KC.C690.gcSB] at h2
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h2
   exact ⟨Eq.mp Nat.blt_eq h1, h2, Nat.eq_of_beq_eq_true h3⟩
 

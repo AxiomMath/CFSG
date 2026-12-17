@@ -3,23 +3,14 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporLines
 public import CFSG.RankThree.Asc83Table.MatGroup
 public import Certificates.Certificate3084
-public import Certificates.Certificate3119
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
-public import Certificates.Certificate3172
 public import Certificates.Certificate8000
 public import Certificates.Certificate8019
 public import Certificates.Certificate8024
 public import Certificates.Certificate8029
 public import Certificates.Certificate8018
-public import Certificates.Certificate9119
-public import Certificates.Certificate9211
-public import Certificates.Certificate9435
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3Sylow
 import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
 import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2Fast
-import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
 import CFSG.RankThree.Asc83Table.HS
@@ -38,8 +29,6 @@ public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
@@ -64,12 +53,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
@@ -78,6 +62,17 @@ public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3SylowPrim
+import Certificates.Kernel.LocalQT.SR.HeLocal
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3SylowGroup
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import Certificates.Data.CFSGNative.J1.Certificate
+public import CFSG.Certificates.KernelBound
+import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
+import Certificates.Data.CFSGNative.SectionRank.HeLocal
+meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -198,7 +193,7 @@ theorem wcOn_HS_three_aux :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   open CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.HS CFSG.SectionRank
     CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native in
-  obtain ⟨n, hn1, hn2⟩ := facts.conj_exists (spec2fr 20) hs_check (g := 7) (o := 8) (pp := 0)
+  obtain ⟨n, hn1, hn2⟩ := facts.conj_exists (spec2fr 20) Certificates.certificate8000 (g := 7) (o := 8) (pp := 0)
     (q := 1) (r := 1) (s := 1) (mem_facts 2 rfl) (mem_facts 9 rfl) (mem_facts 10 rfl)
   open CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.HS in
   exact WCOn.of_square_witness (x := E.a) (y := E.b) (h := n) E.ha E.hb E.hab.eq
@@ -221,13 +216,13 @@ theorem wcSporadicAt_HS : WCSporadicAt .HS := by
   · exact absurd rfl hq2
   · exact wcOn_HS_three
   · have : Fact (Nat.Prime 5) := ⟨hq⟩
-    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
     exact WCOn.of_cubic hx hy hz hc
   all_goals (exfalso; norm_num at hdvd)
 
 theorem wcOn_He_five : WCOn 5 (Carrier .He) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨x, y, h, hx, hy, hxy, hcard, hhx, hhy⟩ := CFSG.SectionRank.He_sylow5_square_witness
+  obtain ⟨x, y, h, hx, hy, hxy, hcard, hhx, hhy⟩ := CertificateChecks.KernelLocalQT.he_sylow5
   exact WCOn.of_square_witness hx hy hxy hcard
     (by
       show ¬ 5 ^ 3 ∣ Nat.card CFSG.Blueprint.NativeSporadic.He
@@ -244,11 +239,11 @@ theorem wcSporadicAt_He : WCSporadicAt .He := by
   rcases hmem with rfl | rfl | rfl | rfl | rfl
   · exact absurd rfl hq2
   · have : Fact (Nat.Prime 3) := ⟨hq⟩
-    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact WCOn.of_cubic hx hy hz hc
   · exact wcOn_He_five
   · have : Fact (Nat.Prime 7) := ⟨hq⟩
-    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow7_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow7
     exact WCOn.of_cubic hx hy hz hc
   · exfalso; norm_num at hdvd
 
@@ -262,10 +257,10 @@ theorem wcSporadicAt_Ru : WCSporadicAt .Ru := by
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl
   · exact absurd rfl hq2
   · have : Fact (Nat.Prime 3) := ⟨hq⟩
-    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact WCOn.of_cubic hx hy hz hc
   · have : Fact (Nat.Prime 5) := ⟨hq⟩
-    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow5_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
     exact WCOn.of_cubic hx hy hz hc
   all_goals (exfalso; norm_num at hdvd)
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -27,14 +29,11 @@ variable {D : Type} [Group D]
 theorem mem_sec12W_base {B : Subgroup D} {w : WrZ2 D} :
     w ∈ sec12W_base B ↔ w.right = 1 ∧ ∀ x, w.left x ∈ B := Iff.rfl
 
-theorem sec12W_two_pts : ∀ a : Multiplicative (ZMod 2), a = 1 ∨ a = Multiplicative.ofAdd 1 := by
-  decide
-
 theorem sec12W_ext {w w' : WrZ2 D} (hr : w.right = 1) (hr' : w'.right = 1)
     (h1 : w.left 1 = w'.left 1) (h2 : w.left (Multiplicative.ofAdd 1) =
       w'.left (Multiplicative.ofAdd 1)) : w = w' := by
   refine RegularWreathProduct.ext (funext fun a => ?_) (hr.trans hr'.symm)
-  rcases sec12W_two_pts a with rfl | rfl
+  rcases zmodTwo_cases a with rfl | rfl
   · exact h1
   · exact h2
 

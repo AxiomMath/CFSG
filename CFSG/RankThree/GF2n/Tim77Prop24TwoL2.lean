@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim77Prop24TwoD
 public import CFSG.RankThree.GF2n.NaturalDecomp
 public import CFSG.CGT.Timmesfeld75.L2Pair
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
 
 public section
 
@@ -12,14 +14,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 
 open CFSG.CGT.Timmesfeld75 CFSG.Timmesfeld CFSG.Timmesfeld.ARS CFSG.Timmesfeld.RankOne Matrix
 open scoped MatrixGroups
-
-theorem utri_eq_upperUnipotent (F : Type) [Field F] : utri F = upperUnipotent F := by
-  ext g
-  rw [mem_utri_iff, mem_upperUnipotent_iff F]
-  have e : ∀ s : F, utriElt s = upperElt F s := fun s =>
-    sl2_ext (by simp [utriElt_apply_00, upperElt]) (by simp [utriElt_apply_01, upperElt])
-      (by simp [utriElt_apply_10, upperElt]) (by simp [utriElt_apply_11, upperElt])
-  simp only [e]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -113,8 +107,8 @@ theorem tim77_2_4_two_psl [(M.subgroupOf (A ⊔ Ab)).Normal] {f : ℕ} (hf : 2 �
     rw [← hmap] at hg
     obtain ⟨t, ⟨y, hy, rfl⟩, rfl⟩ := hg
     exact ⟨y, Subgroup.mem_subgroupOf.mp hy, rfl⟩
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   set a' : ↥(A ⊔ Ab) := ⟨a, Subgroup.mem_sup_left ha⟩
   set b' : ↥(A ⊔ Ab) := ⟨b, Subgroup.mem_sup_right hb⟩
   have hfixφ : ∀ (x : ↥(A ⊔ Ab)) (v : Additive ↥M), φ₀ x v = v →

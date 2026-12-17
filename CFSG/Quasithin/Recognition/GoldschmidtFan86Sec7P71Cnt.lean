@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86LocalFrob
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,10 +12,6 @@ namespace P71
 open SimpleGraph CFSG.Quasithin.F6.GoldAmL3T
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
-
-theorem relIndex_stab_eq_ncard (M : Subgroup G) (w : V) :
-    (MulAction.stabilizer G w).relIndex M = (MulAction.orbit M w).ncard := by
-  rw [← MulAction.index_stabilizer, ← MulAction.stabilizer_subgroupOf, Subgroup.relIndex]
 
 @[expose] def layer (Γ : SimpleGraph V) (v u : V) : Set V := {y | Γ.Adj v y ∧ y ≠ u}
 

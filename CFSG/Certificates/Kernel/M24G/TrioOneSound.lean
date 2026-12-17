@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.M24G.TrioOne
 public import CFSG.Certificates.Kernel.M24G.ImgSound
 public import CFSG.Certificates.Kernel.M24G.ListsSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -42,7 +44,7 @@ theorem groupCheck_of (h : groupL = true) : Native.groupCheck () = true := by
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩ := h
   unfold Native.groupCheck Native.genTabCheck Native.mulTabCheck Native.distinctTabCheck
-  simp only [prodTab_eq, compose_toArray, toArray_beq, toArray_getElem!_eq_getD, Bool.and_eq_true]
+  simp only [prodTab_eq, compose_toArray, toArray_beq, toArray_get!, Bool.and_eq_true]
   exact ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
 
 theorem prodL_lt (hg : groupL = true) {s : Nat} (hs : s < 64) : ∀ x ∈ prodL s, x < 24 := by
@@ -115,7 +117,7 @@ theorem fixCopCheck_of {TL : List (Nat × Nat × Nat)} {SL : List (List Nat)} {W
     Native.fixCopCheck () = true := by
   unfold Native.fixCopCheck Native.sextsOfTrio
   rw [hT, hS]
-  simp only [toArray_getElem!_eq_getD, h0, Native.nTrio, Native.nSext]
+  simp only [toArray_get!, h0, Native.nTrio, Native.nSext]
   rw [range_all_iff]
   intro p hp
   unfold fixCopW at hw

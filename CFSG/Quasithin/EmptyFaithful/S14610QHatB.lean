@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14610Hat6
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-private theorem mem_pCore_two_iff {K : Subgroup G} (c : ↥K) :
-    c ∈ CFSG.pCore 2 ↥K ↔ (c : G) ∈ pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff c).symm
-
-private theorem le_normalizer_blockU_of (K : Subgroup G) :
-    K ≤ Subgroup.normalizer (blockU K : Set G) := fun _ hg =>
-  A4.mem_normalizer_commutator (le_normalizer_pCoreOf 2 K hg) (Subgroup.le_normalizer hg)
 
 private theorem exists_commSubgroup {K U Q : Subgroup G} {x : G}
     (hUQ : U ≤ Q) (hUC : U ≤ Subgroup.centralizer (Q : Set G))
@@ -150,7 +144,7 @@ private theorem exists_odd_oTwoZIn [Finite G] (K : Subgroup G)
     exact Subgroup.pow_mem _ c.2 _
   · rw [Subgroup.orderOf_coe, hord]
     exact hm
-  · rw [← mem_pCore_two_iff, ← QuotientGroup.eq_one_iff, hmk]
+  · rw [← szN4_mem_pCore_iff, ← QuotientGroup.eq_one_iff, hmk]
     intro h
     have h3 : (3 : ℕ) ∣ 2 ^ j := hc3 ▸ orderOf_dvd_iff_pow_eq_one.mpr h
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
@@ -170,7 +164,7 @@ private theorem exists_action {K E : Subgroup G} (hEK : E ≤ K)
     refine MulEquiv.ext fun e => ?_
     rw [MulAut.one_apply]
     refine Subtype.ext (Subtype.ext ?_)
-    have h := htriv (q : G) ((mem_pCore_two_iff q).mp hq) ((e : ↥K) : G)
+    have h := htriv (q : G) ((szN4_mem_pCore_iff q).mp hq) ((e : ↥K) : G)
       (Subgroup.mem_subgroupOf.mp e.2)
     simpa using h
   refine ⟨QuotientGroup.lift _ MulAut.conjNormal hker, fun k e => ?_⟩
@@ -189,8 +183,8 @@ theorem input14610Hat6_of_small_action
   have hUQ : blockU K ≤ pCoreOf 2 K := hUle.trans inf_le_left
   have hUC : blockU K ≤ Subgroup.centralizer (pCoreOf 2 K : Set G) := hUle.trans inf_le_right
   obtain ⟨x, hxZ, hxodd, hxQ⟩ := exists_odd_oTwoZIn K hhat.2.1
-  obtain ⟨hxK, hxc⟩ := mem_oTwoZIn_iff_commutator.mp hxZ
-  obtain ⟨E, hE, hEU, hEn⟩ := exists_commSubgroup hUQ hUC (le_normalizer_blockU_of K) hxK hxc
+  obtain ⟨hxK, hxc⟩ := SmithC27.mem_oTwoZIn_iff.mp hxZ
+  obtain ⟨E, hE, hEU, hEn⟩ := exists_commSubgroup hUQ hUC (C1GN.le_normalizer_blockU' K) hxK hxc
   have hEK : E ≤ K := (hEU.trans hUQ).trans (pCoreOf_le 2 K)
   obtain ⟨u₀, hu₀, hu₀x⟩ : ∃ u ∈ blockU K, u * x ≠ x * u := by
     by_contra h
@@ -238,7 +232,7 @@ theorem input14610Hat6_of_small_action
   refine hA _ hhat.1.1 hhat.1.2.1 hhat.2.1 hhat.2.2 ↥(E.subgroupOf K) ⟨d, hE'card⟩
     (by rw [hE'card]; exact Nat.pow_le_pow_right (by norm_num) hd5) φ
     (QuotientGroup.mk ⟨x, hxK⟩) hz
-    (fun h => hxQ ((mem_pCore_two_iff _).mp ((QuotientGroup.eq_one_iff _).mp h))) ?_
+    (fun h => hxQ ((szN4_mem_pCore_iff _).mp ((QuotientGroup.eq_one_iff _).mp h))) ?_
   intro e he
   have h1 := hφ ⟨x, hxK⟩ e
   rw [he] at h1

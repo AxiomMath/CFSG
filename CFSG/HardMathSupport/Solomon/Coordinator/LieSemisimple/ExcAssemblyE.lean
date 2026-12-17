@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLan
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrime
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcField
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangCore
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -16,21 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 set_option linter.unusedSectionVars false
 
-
-theorem natCast_ne_zero_algebraicClosure {K : Type} [Field K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (hpK : ¬ p ∣ Nat.card K) : ((p : ℕ) : AlgebraicClosure K) ≠ 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
-  have : CharP K (ringChar K) := ringChar.charP K
-  have : CharP (AlgebraicClosure K) (ringChar K) :=
-    charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective _
-  rw [Ne, CharP.cast_eq_zero_iff (AlgebraicClosure K) (ringChar K)]
-  intro h
-  have hpe : ringChar K = p := (Nat.prime_dvd_prime_iff_eq hℓ hp).1 h
-  apply hpK
-  rw [Nat.card_eq_fintype_card, hn, hpe]
-  exact dvd_pow_self p n.pos.ne'
 
 theorem perfectInLayer_exc_inner_untw {τ : Tag}
     (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -46,7 +32,7 @@ theorem perfectInLayer_exc_inner_untw {τ : Tag}
   · obtain ⟨S, a, ι, -, -, hT, hap, h1, hinj, hrange, hconj⟩ := exists_langSetup_of_inner_untw hτ
       hp hpK hq hmon hperf β h hhL hβ hp1 hh1
     exact perfectInLayer_of_langSetup S ι hinj hrange β hconj hT hap h1
-      (langSetup_hTame S hT hap h1)
+      (langSetup_tame S hT hap h1)
   ·
     have hK1 : 0 < Nat.card K := Nat.card_pos
     have h5K : ¬ 5 ∣ Nat.card K := fun h5 => by
@@ -56,7 +42,7 @@ theorem perfectInLayer_exc_inner_untw {τ : Tag}
       exists_langSetup_of_inner_untw_of_prime hτ hp hpK Nat.prime_five h5K (Or.inl le_rfl) hmon
         hperf β h hhL hβ hp1 hh1
     exact perfectInLayer_of_langSetup_of_prime S hp ι hinj hrange β hconj hT hap h1
-      (langSetup_hTame_of_prime S hp (natCast_ne_zero_algebraicClosure hp hpK)
+      (langSetup_tame_of_prime S hp (natCast_ne_zero_algebraicClosure hp hpK)
         (fun hG2 => (hq (hsmall hG2)).elim) hT hap h1)
 
 theorem baseChange_mem_adjointGroup_of_mem_inndiag {τ : Tag} {K : Type} [Field K]
@@ -84,7 +70,7 @@ private theorem pow_card_sub_one_mem_adjointGroup {τ : Tag} {K : Type} [Field K
       group
   obtain ⟨j', hj', hn⟩ := key (Nat.card K - 1)
   have hd : rootDiagUnit τ b ^ (Nat.card K - 1) = 1 := by
-    refine rootDiagUnit_pow_eq_one_of_forall fun i => Units.ext ?_
+    refine Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one fun i => Units.ext ?_
     rw [Units.val_pow_eq_pow_val, Nat.card_eq_fintype_card]
     exact FiniteField.pow_card_sub_one_eq_one _ (b i).ne_zero
   rw [hn, hd, one_mul]

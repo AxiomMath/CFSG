@@ -1,8 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Foote.E27.SporM
-public import CFSG.HardMathSupport.Foote.E27.SporMAction
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.ThreeBDatum
+import Certificates.Kernel.E27Spor.MOrbFacts
+public import CFSG.HardMathSupport.Foote.E27.SporMData
 
 public section
 
@@ -20,7 +21,7 @@ theorem mAct_YU_eq : MAct.YU = tbYU := Units.ext (by rw [coe_tbYU]; rfl)
 theorem three_pow_seven_dvd_card_tb :
     3 ^ 7 ∣ Nat.card (Subgroup.closure {g | g ∈ [tbXU, tbYU]}) := by
   rw [← mAct_XU_eq, ← mAct_YU_eq]
-  exact MAct.three_pow_dvd_card_K
+  exact CertificateChecks.KernelE27Spor.MOrb.three_pow_dvd
 
 
 theorem e27SporAt_M : E27SporAt .M :=

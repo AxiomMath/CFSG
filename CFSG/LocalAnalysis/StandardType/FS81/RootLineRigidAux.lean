@@ -155,10 +155,6 @@ lemma wt_eq_zero_iff {n : ℕ} {e : Coords n} : wt e = 0 ↔ e = 0 := by
     subst h
     simp
 
-lemma eq_one_or_eq_neg_one_of_ne_zero (a : ZMod 3) (h : a ≠ 0) :
-    a = 1 ∨ a = -1 :=
-  eq_or_eq_neg_of_ne_zero a 1 h one_ne_zero
-
 lemma mulVec_cons_zero {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3))
     (hA : ∀ j : Fin n, M 0 j.succ = 0) (v : Fin n → ZMod 3) :
     M *ᵥ Fin.cons 0 v = Fin.cons 0 ((M.submatrix Fin.succ Fin.succ) *ᵥ v) := by

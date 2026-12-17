@@ -61,7 +61,7 @@ theorem mk_eq_one_555 (w : List (Fin 3 × Bool))
     (ft := L211Data.ft) (fo := L211Data.fo) (refs := L211Data.refs) (pl := L211Data.pl)
     (ffi := L211Data.ffi) (live := L211Data.live) (rels := wordRels rels555) rels555 L211Data.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) L211Data.live_zero (by norm_num)
-    L211Data.facts_all L211Data.cover_all w hwalk
+    CFSG.Timmesfeld.Moufang.Exc.L211Data.facts_0 CFSG.Timmesfeld.Moufang.Exc.L211Data.cover_0 w hwalk
 
 theorem mk_pow_six : PresentedGroup.mk (wordRels rels555)
     (FreeGroup.mk (wY ++ wY ++ wY ++ wY ++ wY ++ wY)) = 1 :=

@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.InnerCentralizerProjection
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

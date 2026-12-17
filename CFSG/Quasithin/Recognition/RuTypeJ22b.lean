@@ -297,7 +297,7 @@ theorem ψQ_ker : N.ψQ.ker = N.HC.subgroupOf (ruQ N.T) := by
 
 theorem card_HC : Nat.card N.HC = 2 ^ 7 := by
   have h := Subgroup.card_ker_mul_card_of_surjective N.ψQ_surjective
-  rw [N.ψQ_ker, card_subgroupOf_of_le N.HC_le_Q, N.toRuData.card_Q, RuData.card_F4sq] at h
+  rw [N.ψQ_ker, GH74.GLS.TwoThin.card_subgroupOf_eq N.HC_le_Q, N.toRuData.card_Q, RuData.card_F4sq] at h
   omega
 
 theorem U_le_HC : ruU N.L N.T ≤ N.HC := fun u hu =>

@@ -73,7 +73,7 @@ theorem IConfig.conj {c : G} {f₀ : ℕ} {I K BK : Subgroup G} {J : Fin 3 → F
   refine ⟨h.f_two, h.dvd5, h.ndvd25, ?_, ?_, ?_, h.c_pow, ?_, ?_, ?_, ?_⟩
   ·
     have e : ↥I ≃* ↥(conjBy w I) := conjEquiv w I
-    exact Equivariance.statedClassicalModel_of_mulEquiv
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
       (QuotientGroup.congr (Subgroup.center ↥I) (Subgroup.center ↥(conjBy w I)) e
         (Subgroup.map_center_eq e)) h.model
   ·

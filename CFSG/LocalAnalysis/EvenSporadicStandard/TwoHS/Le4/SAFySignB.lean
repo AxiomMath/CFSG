@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFySignA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -21,7 +22,7 @@ theorem FyConf.tauX_sq (h : FyConf t r Θ) : h.tauX * h.tauX = 1 := by
 
 theorem FyConf.tauX_ne_one (h : FyConf t r Θ) : h.tauX ≠ 1 := by
   intro h1
-  exact d8_r2_ne_one ((h.Phi_eq_one_iff _).1 h1).1
+  exact r_two_ne_one ((h.Phi_eq_one_iff _).1 h1).1
 
 theorem FyConf.Phi_comm_iff (h : FyConf t r Θ) (m m' : HModel) :
     h.Phi m * h.Phi m' = h.Phi m' * h.Phi m ↔

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG Subgroup CFSG.Quasithin
 open scoped commutatorElement
 
 variable {Y T : Type*} [Group Y] [Finite Y] [Group T] [Finite T]
-
-omit [Finite Y] [Finite T] in
-theorem commutator_eq_self_of_simple {D : Subgroup T} (hD : IsSimpleGroup ↥D)
-    (hDnab : ∃ a b : ↥D, a * b ≠ b * a) : ⁅D, D⁆ = D := by
-  have hc : commutator ↥D = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥D) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hDnab
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator ↥D := commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    · exact h
-  have h1 := map_commutator (⊤ : Subgroup ↥D) ⊤ D.subtype
-  rw [← commutator_def, hc, ← MonoidHom.range_eq_map, range_subtype] at h1
-  exact h1.symm
 
 theorem commute_of_perfect_of_card_four {N K : Subgroup Y} [K.Normal] (hN : ⁅N, N⁆ = N)
     (hK : Nat.card K = 4) : ∀ n ∈ N, ∀ k ∈ K, n * k * n⁻¹ = k := by

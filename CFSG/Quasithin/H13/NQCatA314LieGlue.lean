@@ -34,7 +34,7 @@ theorem eq_two_of_card_eq_four {K : Type} {f : ℕ} (hf : Nat.card K = 2 ^ f)
 theorem lieP_bot (c : Prop) {G : Type} [Group G] : LieP c (⊥ : Subgroup G) := by
   intro hA
   exfalso
-  have h60 := A314.card_isAlt_five hA
+  have h60 := L32A.C.card_of_isAlt_five hA
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥(⊥ : Subgroup G))
   rw [Subgroup.card_bot] at h1
   have h2 : Nat.card (ModO2 (⊥ : Subgroup G)) = 1 := Nat.eq_one_of_mul_eq_one_right h1.symm
@@ -93,7 +93,7 @@ theorem lieP_of_hom {c : Prop} {G : Type} [Group G] {X : Subgroup G} {M : Type} 
   let e : ModO2 X ≃* M :=
     (QuotientGroup.quotientMulEquivOfEq hpc).trans (QuotientGroup.quotientKerEquivOfSurjective g hg)
   rw [← Nat.card_congr e.toEquiv]
-  exact A314.card_isAlt_five hA
+  exact L32A.C.card_of_isAlt_five hA
 
 theorem card_field_eq_four_of_card_sl2 {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ Nat.card F)
     (h : Nat.card (SpecialLinearGroup (Fin 2) F) = 60) : Nat.card F = 4 := by
@@ -161,11 +161,5 @@ theorem charTwo_of_parabolicFacts {G : Type} [Group G] [Finite G] {P Q : Subgrou
     have hxC : x ∈ Subgroup.centralizer (Q : Set G) :=
       Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hQc) hx.2
     exact hQc (hF.selfCentralizing ⟨perfectCore_le P hx.1, hxC⟩)
-
-theorem generalizedFitting_eq_of_charTwo {G : Type} [Group G] [Finite G] {X : Subgroup G}
-    (h : CharTwo X) : CFSG.generalizedFitting ↥X = CFSG.pCore 2 ↥X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [charTwo_iff_internal] at h
-  exact (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥X 2).mp h
 
 end CFSG.Quasithin.H13.NQCat.A314D

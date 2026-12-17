@@ -41,7 +41,7 @@ theorem incomplete_abelian_hall_product_fixed_core_sylow_escape (kernel : Subgro
   change ∀ sylow : Sylow kernelPrime core, ¬ (sylow : Subgroup core).map core.subtype ≤ _
   intro sylow assumed
   have parent_coprime := incomplete_hall_product_parent_coprime datum
-  have actor_pgroup := elementary_abelian_isPGroup prime actor datum.elementary
+  have actor_pgroup := RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor datum.elementary
   have rank_large : prime ^ rank ≤ Nat.card actor := by
     apply le_trans _ datum.large
     rw [pow_succ]

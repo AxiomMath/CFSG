@@ -6,7 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfSlOnLevi
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylSlOnIso
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylCentOmega
 public import CFSG.Goldschmidt.Steps.Sec82PGroup
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
 
 public section
 

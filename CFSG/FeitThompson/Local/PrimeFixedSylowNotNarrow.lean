@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Solvable
 public import CFSG.FeitThompson.Definitions.NarrowPGroupsAndBetaPrimes
 import CFSG.FeitThompson.Local.OddAutPrimesNarrowGroup
 import CFSG.FeitThompson.Local.MixedFittingCentralizerConstrained
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 namespace CFSG.FeitThompson
 
@@ -16,17 +17,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup
 
 variable {X : Type*} [Group X] [Finite X] {q : ℕ}
-
-omit [Finite X] in
-theorem mem_centralizer_of_conjNormal_eq_one {Q : Subgroup X} [Q.Normal] {x : X}
-    (hx : MulAut.conjNormal (H := Q) x = 1) : x ∈ centralizer (Q : Set X) := by
-  rw [mem_centralizer_iff]
-  intro h hh
-  have hxh : x * h * x⁻¹ = h := by
-    have := congrArg (fun σ : MulAut ↥Q => ((σ ⟨h, hh⟩ : ↥Q) : X)) hx
-    simpa only [MulAut.conjNormal_apply, MulAut.one_apply] using this
-  calc h * x = x * h * x⁻¹ * x := by rw [hxh]
-    _ = x * h := by group
 
 omit [Finite X] in
 theorem map_conjNormal_eq_range {Q A : Subgroup X} [Q.Normal] :
@@ -54,7 +44,7 @@ theorem commutator_le_centralizer_of_isPNarrow {Q A : Subgroup X} [Q.Normal] (hq
     · exact absurd ((dvd_pow_self q hnpos.ne').trans (hn ▸ hcard)) hqA
   have hmap : (⁅A, A⁆ : Subgroup X).map φ = ⊥ := by rw [Subgroup.map_commutator, hbot]
   intro x hx
-  refine mem_centralizer_of_conjNormal_eq_one (Q := Q) ?_
+  refine mem_centralizer_of_conjNormal_eq_one (P := Q) ?_
   have : φ x ∈ (⊥ : Subgroup (MulAut ↥Q)) := hmap ▸ mem_map_of_mem φ hx
   simpa [hφ] using this
 

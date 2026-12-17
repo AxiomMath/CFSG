@@ -34,7 +34,7 @@ private theorem eq_zero_of_sum_smul_toReal_unionSimpleRoots
     by_cases hij : i = j
     · subst hij
       exact iform_simpleRoots_nonpos (isRootComponent_componentRoots i) hβi hγj hne
-    · exact le_of_eq (iform_eq_zero_of_mem_componentRoots hij (simpleRoots_subset hβi)
+    · exact le_of_eq (LieType.Chevalley.iform_eq_zero_of_ne_class hij (simpleRoots_subset hβi)
         (simpleRoots_subset hγj))
   have hc' : ∑ β ∈ Δ, (fun β => if h : β ∈ Δ then c ⟨β, h⟩ else 0) β • toReal β = 0 := by
     rw [← Finset.sum_attach]

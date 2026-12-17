@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma43Full
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitComponentRigidity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +36,7 @@ theorem exists_centralizer_eq_of_card_two {S : Subgroup G} (hS : Nat.card S = 2)
     · exact absurd (orderOf_eq_one_iff.mp h) hw1'
     · exact h.ge
   have hSz : S = zpowers w := (Subgroup.eq_of_le_of_card_ge hzS hcard).symm
-  rw [hSz, centralizer_zpowers_eq]
+  rw [hSz, centralizer_zpowers']
 
 theorem le_iSup_of_isKleinFour {E V L₀ W' F : Subgroup G}
     (hexp : ∀ e ∈ E, e ^ 2 = 1) (hL₀E : L₀ ≤ centralizer (E : Set G))
@@ -59,10 +65,10 @@ theorem le_iSup_of_isKleinFour {E V L₀ W' F : Subgroup G}
   have hL₀M : L₀ ≤ M := (hK₀ w₀ (hFE hw₀) hw₀1).trans (hKM w₀ (hFE hw₀) hw₀1)
   have hL₀F : L₀ ≤ LF := (hK₀ w₀ (hFE hw₀) hw₀1).trans (hKF w₀ hw₀ hw₀1)
   have hEM : E ≤ normalizer (M : Set G) := fun x hx => by
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     simp only [hM, Subgroup.map_iSup]
     exact iSup_congr fun e => iSup_congr fun he => iSup_congr fun he1 =>
-      map_conj_eq_of_mem_normalizer (hEN e he he1 hx)
+      map_conj_eq_self (hEN e he he1 hx)
   have hEX : E ≤ normalizer (X : Set G) := fun x hx => mem_normalizer_oddCoreIn (hEM hx)
   have hL₀X : L₀ ≤ normalizer (X : Set G) := fun x hx =>
     mem_normalizer_oddCoreIn (le_normalizer (hL₀M hx))
@@ -79,12 +85,12 @@ theorem le_iSup_of_isKleinFour {E V L₀ W' F : Subgroup G}
     exact hKF w hw hw1 (mul_mem ((mem_normalizer_iff.mp hzN l).mp (hK₀ w (hFE hw) hw1 hl))
       (inv_mem (hK₀ w (hFE hw) hw1 hl)))
   have hL₀Y : L₀ ≤ normalizer (Y : Set G) := fun l hl => by
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     simp only [hY, Subgroup.map_iSup]
     refine iSup_congr fun w => iSup_congr fun hw => iSup_congr fun hw1 => ?_
     rw [Subgroup.map_commutator, map_inf_eq _ _ _ (MulAut.conj l).injective,
-      map_conj_eq_of_mem_normalizer (hL₀X hl), map_conj_eq_self_of_mem hl,
-      map_conj_eq_of_mem_normalizer (mem_normalizer_centralizer_singleton
+      map_conj_eq_self (hL₀X hl), ggRCS_map_conj_eq_of_mem hl,
+      map_conj_eq_self (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer
         ((mem_centralizer_iff.mp (hL₀E hl)) w (hFE hw)).symm)]
   have hXT : ∀ g ∈ W', ⁅X, V.map (MulAut.conj g).toMonoidHom⁆ ≤ Y := by
     intro g hg
@@ -134,7 +140,7 @@ theorem le_iSup_of_isKleinFour {E V L₀ W' F : Subgroup G}
       rw [e1]
       exact (mem_normalizer_iff.mp (hL₀Y (L₀.inv_mem (hSL hy))) _).mp (inv_mem py)
   set R := L₀ ⊔ ⁅X, L₀⁆ with hR
-  have hXR : X ≤ normalizer (R : Set G) := fun x hx => mem_normalizer_of_map_conj_le (by
+  have hXR : X ≤ normalizer (R : Set G) := fun x hx => mem_normalizer_of_map_le (by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [Subgroup.map_le_iff_le_comap]
@@ -142,8 +148,8 @@ theorem le_iSup_of_isKleinFour {E V L₀ W' F : Subgroup G}
       show x * l * x⁻¹ ∈ R
       have e1 : x * l * x⁻¹ = ⁅x, l⁆ * l := by rw [commutatorElement_def]; group
       rw [e1]
-      exact mul_mem (mem_sup_right (commutator_mem_commutator hx hl)) (mem_sup_left hl)
-    · rw [map_conj_eq_of_mem_normalizer (le_normalizer_commutator X L₀ hx)]
+      exact mul_mem (Subgroup.mem_sup_right (commutator_mem_commutator hx hl)) (Subgroup.mem_sup_left hl)
+    · rw [map_conj_eq_self (Subgroup.normalizer_commutator_ge_left X L₀ hx)]
       exact le_sup_right)
   have hMres : M ≤ oddResidualIn M := iSup₂_le fun e he => iSup_le fun he1 =>
     (hKres e he he1).trans (oddResidualIn_mono (hKM e he he1))
@@ -185,7 +191,7 @@ theorem foote_lemma_4_3 (hLB : FooteLBalanceInput) {A E V : Subgroup G}
     have hW'L₀ : ∀ g ∈ W, V.map (MulAut.conj g).toMonoidHom ≤ oddResidualIn W :=
       fun g hg => by
         rintro _ ⟨v, hv, rfl⟩
-        obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hVp hv
+        obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hVp hv
         refine mem_oddResidualIn (W.mul_mem (W.mul_mem hg (hVA hv)) (W.inv_mem hg)) ⟨k, ?_⟩
         rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hk]
     have hK₀ : ∀ e ∈ E, e ≠ 1 → oddResidualIn W ≤ K e := fun e he he1 =>

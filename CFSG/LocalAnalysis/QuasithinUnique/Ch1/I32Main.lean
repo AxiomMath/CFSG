@@ -7,7 +7,6 @@ public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.LocalComponent.Layer
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
@@ -32,6 +31,11 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestricti
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Model
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -48,54 +52,6 @@ theorem isSubnormal_of_le_normal {X : Type*} [Group X] {N B : Subgroup X} [N.Nor
     (hn : N ≤ Subgroup.normalizer (B : Set X)) : CFSG.Open.IsSubnormal B ⊤ :=
   CFSG.Open.IsSubnormal.step hB ((Subgroup.normal_subgroupOf_iff_le_normalizer hB).mpr hn)
     (CFSG.Open.IsSubnormal.step le_top Subgroup.normal_subgroupOf (CFSG.Open.IsSubnormal.refl ⊤))
-
-theorem le_of_residual_eq_top_of_map_le {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
-    (quotient : G →* H) (hsurjective : Function.Surjective quotient)
-    (hoddKernel : Odd (Nat.card quotient.ker)) (component subnormalSubgroup : Subgroup G)
-    (hgen : TwoResidual.subgroup ↥component = ⊤)
-    (hsubnormal : CFSG.Open.IsSubnormal subnormalSubgroup ⊤)
-    (himages : component.map quotient ≤ subnormalSubgroup.map quotient) :
-    component ≤ subnormalSubgroup := by
-  let image := subnormalSubgroup.map quotient
-  let preimage := image.comap quotient
-  let restriction : preimage →* image :=
-    (quotient.domRestrict preimage).codRestrict image fun element => element.property
-  have hsurjectiveRestriction : Function.Surjective restriction := by
-    intro element
-    obtain ⟨lift, hvalue⟩ := hsurjective element.val
-    have hmem : lift ∈ preimage := by
-      change quotient lift ∈ image
-      rw [hvalue]
-      exact element.property
-    exact ⟨⟨lift, hmem⟩, Subtype.ext hvalue⟩
-  have hkernel : restriction.ker = (quotient.domRestrict preimage).ker := by
-    ext element
-    change restriction element = 1 ↔ quotient element.val = 1
-    exact ⟨fun hone => congrArg Subtype.val hone, fun hone => Subtype.ext hone⟩
-  have hoddRestriction : Odd (Nat.card restriction.ker) := by
-    rw [hkernel]
-    exact OddKernel.odd_card_restriction_kernel quotient hoddKernel preimage
-  have hsubnormalLe : subnormalSubgroup ≤ preimage := Subgroup.le_comap_map quotient _
-  have hcovering : Function.Surjective
-      (restriction.domRestrict (subnormalSubgroup.subgroupOf preimage)) := by
-    intro element
-    obtain ⟨lift, hmem, hvalue⟩ := Subgroup.mem_map.mp element.property
-    exact ⟨⟨⟨lift, hsubnormalLe hmem⟩, hmem⟩, Subtype.ext hvalue⟩
-  have hoddIndex := TwoResidual.odd_index_of_covering restriction hsurjectiveRestriction
-    hoddRestriction (subnormalSubgroup.subgroupOf preimage) hcovering
-  have hlocalChain : CFSG.Open.IsSubnormal (subnormalSubgroup.subgroupOf preimage) ⊤ :=
-    Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hsubnormal Subgroup.IsSubnormal.top).subgroupOf)
-  have hresidual := TwoResidual.subnormal_contains_of_odd_index
-    (subnormalSubgroup.subgroupOf preimage) hlocalChain hoddIndex
-  have hcomponentLe : component ≤ preimage := Subgroup.map_le_iff_le_comap.mp himages
-  have hgenerated : TwoResidual.subgroup ↥(component.subgroupOf preimage) = ⊤ :=
-    TwoComponentTransport.residual_eq_top_of_equiv
-      (Subgroup.subgroupOfEquivOfLe hcomponentLe).symm hgen
-  have hmap := TwoResidual.map_le (component.subgroupOf preimage).subtype
-  rw [hgenerated] at hmap
-  intro element hmem
-  exact hresidual (hmap ⟨⟨⟨element, hcomponentLe hmem⟩, hmem⟩, Subgroup.mem_top _, rfl⟩)
 
 end Helpers
 
@@ -178,11 +134,11 @@ theorem abstract_I32 {t : X} (ht1 : t ≠ 1) (ht2 : t * t = 1) {C : Subgroup X}
     rw [← hnc]
     apply le_antisymm
     · refine Subgroup.map_le_iff_le_comap.mpr (iSup₂_le fun g hg => ?_)
-      rw [← Subgroup.map_le_iff_le_comap, map_conjugate, ← hLbπ]
+      rw [← Subgroup.map_le_iff_le_comap, Quasithin.H13.NQRigid.map_conjugate_hom, ← hLbπ]
       exact le_iSup₂_of_le (π g) hg le_rfl
     · refine iSup₂_le fun y hy => ?_
       obtain ⟨g, rfl⟩ := hπ y
-      rw [hLbπ, ← map_conjugate]
+      rw [hLbπ, ← Quasithin.H13.NQRigid.map_conjugate_hom]
       exact Subgroup.map_mono (le_iSup₂_of_le g hy le_rfl)
   have hKbs : CFSG.Open.IsComponentOf (CFSG.conjugate Kb s) ⊤ := isComponentOf_conjugate hKb s
   have hKb2 : TwoComponents.IsTwoComponent Kb :=
@@ -193,21 +149,21 @@ theorem abstract_I32 {t : X} (ht1 : t ≠ 1) (ht2 : t * t = 1) {C : Subgroup X}
     (TwoComponentTransport.equiv_iff (MulAut.conj g⁻¹) J₀).mpr h
   have hJ' : TwoComponents.IsTwoComponent (CFSG.conjugate J t) := hconjTwo J t hJ
   have hJ'map : (CFSG.conjugate J t).map π = CFSG.conjugate Kb s := by
-    rw [map_conjugate, hJmap]
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom, hJmap]
   have hNJ : ∀ g ∈ oddLayerOf X, g ∈ Subgroup.normalizer (J : Set X) := by
     intro g hg
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     refine OddKernelTwoComponents.lift_unique π hπ hker _ _ (hconjTwo J g hJ) hJ ?_
-    rw [map_conjugate, hJmap]
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (layer_le_normalizer hKb hg)
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom, hJmap]
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (ClassicalInvolution.layer_le_normalizer_of_isComponentOf hKb hg)
   have hNJ' : ∀ g ∈ oddLayerOf X, g ∈ Subgroup.normalizer (CFSG.conjugate J t : Set X) := by
     intro g hg
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     refine OddKernelTwoComponents.lift_unique π hπ hker _ _ (hconjTwo _ g hJ') hJ' ?_
-    rw [map_conjugate, hJ'map]
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (layer_le_normalizer hKbs hg)
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom, hJ'map]
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (ClassicalInvolution.layer_le_normalizer_of_isComponentOf hKbs hg)
   have hNA : ∀ g ∈ oddLayerOf X, g ∈ Subgroup.normalizer ((J ⊔ CFSG.conjugate J t : Subgroup X) : Set X) :=
-    fun g hg => mem_normalizer_sup (hNJ g hg) (hNJ' g hg)
+    fun g hg => mem_normalizer_sup' (hNJ g hg) (hNJ' g hg)
   have hJN : J ≤ oddLayerOf X :=
     Subgroup.map_le_iff_le_comap.mp (by rw [hJmap]; exact Layer.component_le hKb)
   have hJ'N : CFSG.conjugate J t ≤ oddLayerOf X :=
@@ -221,7 +177,7 @@ theorem abstract_I32 {t : X} (ht1 : t ≠ 1) (ht2 : t * t = 1) {C : Subgroup X}
   have hres : TwoResidual.subgroup ↥L = ⊤ :=
     ((TwoComponentTransport.subgroupOf_iff L C hLC).mp hL).2.1
   have hLA : L ≤ J ⊔ CFSG.conjugate J t :=
-    le_of_residual_eq_top_of_map_le π hπ hker L _ hres hAsub (by rw [hAmap, ← hLbπ]; exact hLbA)
+    GH74.GLS.TwoThin.le_of_map_le_of_residual π hπ hker L _ hres hAsub (by rw [hAmap, ← hLbπ]; exact hLbA)
   have hKA : normalClosureLayer L ≤ J ⊔ CFSG.conjugate J t :=
     iSup₂_le fun g hg => conjugate_le_of_mem_normalizer hLA (hNA g hg)
   have hKconj : ∀ z ∈ oddLayerOf X, CFSG.conjugate (normalClosureLayer L) z ≤ normalClosureLayer L := by
@@ -231,7 +187,7 @@ theorem abstract_I32 {t : X} (ht1 : t ≠ 1) (ht2 : t * t = 1) {C : Subgroup X}
     refine iSup_le fun g => ?_
     rw [conjugate_iSup]
     refine iSup_le fun hg => ?_
-    rw [BenderBranch.conjugate_conjugate]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact le_iSup₂_of_le (g * z) (Subgroup.mul_mem _ hg hz) le_rfl
   have hKsub : CFSG.Open.IsSubnormal (normalClosureLayer L) ⊤ :=
     isSubnormal_of_le_normal (hKA.trans hAN) (le_normalizer_of_conjugate_le hKconj)

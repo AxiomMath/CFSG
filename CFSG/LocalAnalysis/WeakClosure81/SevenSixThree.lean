@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixThreeCore
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixThreeAmb
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -11,12 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem comm_mem_of_mem {Y : Subgroup G} {x y : G} (hx : x ∈ Y) (hy : y ∈ Y) :
-    ⁅x, y⁆ ∈ Y := by
-  rw [commutatorElement_def]
-  exact Y.mul_mem (Y.mul_mem (Y.mul_mem hx hy) (Y.inv_mem hx)) (Y.inv_mem hy)
 
 
 theorem seven_six_three_member {V H E J A X : Subgroup G} {p : ℕ}
@@ -43,13 +40,13 @@ theorem seven_six_three_member {V H E J A X : Subgroup G} {p : ℕ}
     omega
   obtain ⟨U, hU, hUAJ, hUY, hAUJ⟩ := h76.exists_normalizing_member hY hA (le_sup_left : A ≤ A ⊔ J)
   have hUnJ : ¬ U ≤ J := fun hUJ => hAnJ (hAUJ.trans (sup_le hUJ le_rfl))
-  obtain ⟨u, huU, huJ⟩ := IsConcreteLE.not_le_iff_exists.mp hUnJ
+  obtain ⟨u, huU, huJ⟩ := not_le_iff_exists_mem_notMem.mp hUnJ
   have hUH : U ≤ H := hOmH U hU
   have huH : u ∈ H := hUH huU
   have huJn : u ∈ Subgroup.normalizer (J : Set G) := hHnormJ huH
   have huYn : u ∈ Subgroup.normalizer (Y : Set G) := hUY huU
-  have hUab : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet hV hU
-  have hu2 : u * u = 1 := elemAbelian_mul_self hUab huU
+  have hUab : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet hV hU
+  have hu2 : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hUab huU
   have hAJrel : J.relIndex (A ⊔ J) = 2 := by
     rw [relIndex_sup_right_of_le_normalizer (hAH.trans hHnormJ)]
     exact hJA
@@ -74,7 +71,7 @@ theorem seven_six_three_member {V H E J A X : Subgroup G} {p : ℕ}
     exact ⟨Y.pow_mem hy p, hexp y (hY.le_X hy)⟩
   have hclY : ∀ x ∈ Y, ∀ y ∈ Y, ∀ z ∈ Y, ⁅⁅x, y⁆, z⁆ ∈ iSub V H E := fun x hx y hy z hz => by
     rw [← hY.inf_J]
-    exact ⟨comm_mem_of_mem (comm_mem_of_mem hx hy) hz,
+    exact ⟨comm_mem_T (comm_mem_T hx hy) hz,
       hcl x (hY.le_X hx) y (hY.le_X hy) z (hY.le_X hz)⟩
   have hne : iSub V H E ≠ Y :=
     hY.ne_of_faithful hIJ (hAH.trans hHnormJ) hAnJ hfaith
@@ -109,6 +106,6 @@ theorem seven_six_three_member {V H E J A X : Subgroup G} {p : ℕ}
   · exact Or.inl h
   · refine Or.inr ⟨h, x, hY.le_X hx, y, hY.le_X hy, fun hJmem => hxy ?_⟩
     rw [← hY.inf_J]
-    exact ⟨comm_mem_of_mem hx hy, hJmem⟩
+    exact ⟨comm_mem_T hx hy, hJmem⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

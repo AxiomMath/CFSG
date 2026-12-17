@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HLUBase
 public import CFSG.Quasithin.Background.HParabL34
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,7 +25,7 @@ theorem qw9_orbit4 : ((List.range 16).map fun t => actM (colsS1.getD (4 * t) [])
   decide +kernel
 
 theorem le_card_cent_U0 : 16 ≤ Nat.card ↥(P2 ⊓ centSub U0) := by
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   have h := le_card_of_keys (K := P2 ⊓ centSub U0)
     (fun φ : MulAut W9 => Parab.maskOf 9 (φ (toW 9 4))) qw9_orbit4.1 (by
       intro k hk

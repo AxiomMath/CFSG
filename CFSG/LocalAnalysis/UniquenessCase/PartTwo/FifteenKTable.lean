@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKTableSL
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKTableAlt
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesForms
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,27 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open CFSG.Adapters.RankTwoModelTransports
   CFSG.HardMathSupport.Solomon.Coordinator
-
-private theorem s15k_tab_field_two {K : Type} [Field K] [Finite K] (hcard : Nat.card K = 2 ^ 1) :
-    Nonempty (K ≃+* ZMod 2) := by
-  have hK2 : Nat.card K = 2 := by simpa using hcard
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rwa [← Nat.card_eq_fintype_card]
-  exact ⟨(ZMod.ringEquivOfPrime K Nat.prime_two hK').symm⟩
-
-private theorem s15k_tab_bc_eq_one {K : Type} [Field K] (e : K ≃+* ZMod 2) {b c : K}
-    (hpoly : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : e b = 1 ∧ e c = 1 := by
-  have hpoly' : ∀ t : ZMod 2, t ^ 2 + e b * t + e c ≠ 0 := by
-    intro t h0
-    apply hpoly (e.symm t)
-    apply e.injective
-    simpa using h0
-  have h0 := hpoly' 0
-  have h1 := hpoly' 1
-  generalize e b = x at h0 h1 ⊢
-  generalize e c = y at h0 h1 ⊢
-  revert x y
-  decide
 
 variable {V : Type} [CommGroup V] [Finite V] {K : Subgroup (MulAut V)} {Z : Subgroup V}
 
@@ -47,10 +27,10 @@ private theorem s15k_tab_sl {n : ℕ} (hn : 3 ≤ n) (h : BinaryNaturalSL K Z �
   have hreal' := s15k_jp_nat_transport e (glCongr_statedSL e n) hreal
   refine ⟨fun z hz => ?_, fun h5 z hz => ?_⟩
   · obtain ⟨m, hm⟩ := s15k_table_nat_red hreal' hz
-    rw [mclt_statedSL_eq_top, top_inf_eq] at hm
+    rw [GLTheoremA.CatB.statedSL_two_eq_top, top_inf_eq] at hm
     exact (s15k_table_sl_rank hn m).1.trans hm
   · obtain ⟨m, hm⟩ := s15k_table_nat_red hreal' hz
-    rw [mclt_statedSL_eq_top, top_inf_eq] at hm
+    rw [GLTheoremA.CatB.statedSL_two_eq_top, top_inf_eq] at hm
     exact ((s15k_table_sl_rank hn m).2 h5).trans hm
 
 private theorem s15k_tab_sp {n : ℕ} (hn : 6 ≤ n) (h : NatSpn K Z ⊥ n 1) :
@@ -81,7 +61,7 @@ private theorem s15k_tab_omminus {n : ℕ} (hn : 6 ≤ n) (h : NatOmegaMinus K Z
       (7 ≤ n → 2 ≤ CFSG.Open.pRank 3 (K ⊓ MulAction.stabilizer (MulAut V) z)) := by
   obtain ⟨hev, F, hF, hfin, b, c, hcard, hpoly, hreal⟩ := h
   obtain ⟨e⟩ := s15k_tab_field_two hcard
-  obtain ⟨hb, hc⟩ := s15k_tab_bc_eq_one e hpoly
+  obtain ⟨hb, hc⟩ := bc_of_irred e hpoly
   have hmap : (StatedOmega (StatedQuadMinus (n / 2) F b c)).map
       (glCongr (ι := Fin (n / 2 - 1) ⊕ Fin (n / 2 - 1) ⊕ Fin 2) e).toMonoidHom =
       StatedOmega (StatedQuadMinus (n / 2) (ZMod 2) 1 1) :=

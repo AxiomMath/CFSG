@@ -35,7 +35,7 @@ theorem D1OneSmallData.card_rbar_inf_alt (hd : D1OneSmallData p P M H R Rbar K)
   obtain ⟨e⟩ := hA
   rw [Nat.card_congr e.toEquiv] at hdvd
   have := hp.two_le
-  have h2 := two_mul_card_alternatingGroup_fin (n := 2 * p) (by omega)
+  have h2 := card_alt_two_mul_factorial (m := 2 * p) (by omega)
   have hn3 : n < 3 := by
     by_contra h3
     have h4 : p ^ 3 ∣ (2 * p).factorial :=

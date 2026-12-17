@@ -9,6 +9,9 @@ import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannA3
 import CFSG.Quasithin.EmptyFaithful.Der6ACore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -113,8 +116,8 @@ private theorem map_conj_inf_centralizer_g45le {g : Ω} (hgG : g ∈ G) :
       gomiV G ⊓ Subgroup.centralizer
         (S.map (MulAut.conj g).toMonoidHom : Set Ω) := by
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    CFSG.Quasithin.map_conj_eq_of_mem_normalizer ((gomiV_moduleSetting G).2 hgG),
-    CFSG.Quasithin.centralizer_map_mulEquiv (MulAut.conj g) S]
+    map_conj_eq_of_mem_normalizer' ((gomiV_moduleSetting G).2 hgG),
+    map_centralizer_mulAut (MulAut.conj g) S]
 
 private theorem card_eq_of_inf_centralizer_g45le (h : GomiThm45Counterexample c G S)
     (h35 : GomiFact35) {m : ℕ} (hm : 1 ≤ m)
@@ -194,7 +197,7 @@ private theorem z_le_sup_map_conj_g45le (h : GomiThm45Counterexample c G S)
     rw [hX]
     exact h.gomiV_inf_centralizer_le
   have hVmap : (gomiV G).map (MulAut.conj g).toMonoidHom = gomiV G :=
-    CFSG.Quasithin.map_conj_eq_of_mem_normalizer ((gomiV_moduleSetting G).2 hgG)
+    map_conj_eq_of_mem_normalizer' ((gomiV_moduleSetting G).2 hgG)
   have hYeq : Y = X.map (MulAut.conj g).toMonoidHom := by
     rw [hY, hX, ← map_conj_inf_centralizer_g45le hgG]
   have hYleZg : Y ≤ (omegaOneCenterOf (thompsonJ S)).map (MulAut.conj g).toMonoidHom := by
@@ -202,7 +205,7 @@ private theorem z_le_sup_map_conj_g45le (h : GomiThm45Counterexample c G S)
     exact Subgroup.map_mono hXZ
   have hWmap : (gomiV G ⊔ omegaOneCenterOf (thompsonJ S)).map (MulAut.conj g).toMonoidHom =
       gomiV G ⊔ omegaOneCenterOf (thompsonJ S) :=
-    CFSG.Quasithin.map_conj_eq_of_mem_normalizer
+    map_conj_eq_of_mem_normalizer'
       (h.le_normalizer_gomiV_sup hA hSQA hB hgG hG hgG)
   have hWg : gomiV G ⊔ (omegaOneCenterOf (thompsonJ S)).map (MulAut.conj g).toMonoidHom =
       gomiV G ⊔ omegaOneCenterOf (thompsonJ S) := by
@@ -229,13 +232,13 @@ private theorem z_le_centralizer_of_sup_g45le (h : GomiThm45Counterexample c G S
     exact h.gomiV_inf_centralizer_le
   have hXCS : X ≤ Subgroup.centralizer (S : Set Ω) := by
     rw [hX]; exact inf_le_right
-  have hVQ : gomiV G ≤ pCoreOf 2 G := gomiV_le_pCoreOf G
+  have hVQ : gomiV G ≤ pCoreOf 2 G := gomiV_le_pCoreOf_eoff G
   have hZleB : omegaOneCenterOf (thompsonJ S) ≤ gomiV G ⊔ (pCoreOf 2 G ⊓ A) :=
     C56.omegaOneCenter_thompsonJ_le hB
   have hBQ : gomiV G ⊔ (pCoreOf 2 G ⊓ A) ≤ pCoreOf 2 G := sup_le hVQ inf_le_left
   have hZQ : omegaOneCenterOf (thompsonJ S) ≤ pCoreOf 2 G := hZleB.trans hBQ
   have hQmap : (pCoreOf 2 G).map (MulAut.conj g).toMonoidHom = pCoreOf 2 G :=
-    CFSG.Quasithin.map_conj_eq_of_mem_normalizer
+    map_conj_eq_of_mem_normalizer'
       ((CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G) hgG)
   have hZgQ : (omegaOneCenterOf (thompsonJ S)).map (MulAut.conj g).toMonoidHom ≤
       pCoreOf 2 G := by
@@ -271,7 +274,7 @@ theorem baum_eq (h : GomiThm45Counterexample c G S) (h31 : GomiFact31)
   have hcardI : Nat.card (gomiV G) = 2 ^ (2 * m) * Nat.card ↥(X ⊓ Y) :=
     card_inf_eq_of_sup_g45le h h35 hm hSL hG hXdef hYdef
   have hcommV : ∀ x ∈ gomiV G, ∀ y ∈ gomiV G, x * y = y * x :=
-    CFSG.Quasithin.isMulCommutative_subgroup_iff.mp (gomiV_moduleSetting G).1.1
+    wsup_isMulCommutative_iff.mp (gomiV_moduleSetting G).1.1
   have hVsup : X ⊔ Y = gomiV G :=
     sup_eq_of_card_eq_g45le (by rw [hXdef]; exact inf_le_left)
       (by rw [hYdef]; exact inf_le_left) hcommV hcardX hcardY hcardI

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -319,15 +321,6 @@ theorem one_lt_card_diagTorus2 (hK : Nat.card K = (p ^ f) ^ 2) :
     rw [map_one]
     exact congrArg Subtype.val h
   exact congrArg Subtype.val (torusTwo_injective _ h1)
-
-theorem finite_map_subgroup {G N : Type*} [Group G] [Group N] (H : Subgroup G) (g : G →* N)
-    [Finite H] : Finite (H.map g) :=
-  inferInstanceAs (Finite ↥(g '' (H : Set G)))
-
-theorem card_mulAut_lt (G : Type*) [Group G] [Finite G] [IsCyclic G] (h : 1 < Nat.card G) :
-    Nat.card (MulAut G) < Nat.card G := by
-  rw [IsCyclic.card_mulAut]
-  exact Nat.totient_lt _ h
 
 theorem torus_agree (hK : Nat.card K = (p ^ f) ^ 2) {θ₁ θ₂ : Su K p f 3 →* X}
     (h₁ : θ₁.ker ≤ Subgroup.center (Su K p f 3)) (h₂ : θ₂.ker ≤ Subgroup.center (Su K p f 3))

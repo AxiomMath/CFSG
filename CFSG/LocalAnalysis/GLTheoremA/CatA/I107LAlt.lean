@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107LHerm
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -57,10 +58,6 @@ theorem levi_unip_comm {A Y : Matrix (Fin m) (Fin m) K} (hAA : A * A = 1) :
     Matrix.zero_mul, add_zero, zero_add]
   rw [hAA, hAt]
   simp [Matrix.mul_assoc]
-
-theorem quad_eq_dot (w : Fin m ⊕ Fin m → K) :
-    CFSG.Open.StatedQuadPlus m K w = (w ∘ Sum.inl) ⬝ᵥ (w ∘ Sum.inr) := by
-  simp only [CFSG.Open.StatedQuadPlus, dotProduct, Function.comp]
 
 theorem unipBlk_mulVec_inl (Y : Matrix (Fin m) (Fin m) K) (v : Fin m ⊕ Fin m → K) :
     (unipBlk Y *ᵥ v) ∘ Sum.inl = (v ∘ Sum.inl) + Y *ᵥ (v ∘ Sum.inr) := by
@@ -179,19 +176,6 @@ theorem key_identity {i j q : Fin m} (_hij : i ≠ j) (_hiq : i ≠ q) (hjq : j 
         abel
     _ = Matrix.single i j c + Matrix.single j i c := by rw [hY, add_zero]
 
-theorem exists_third {m : ℕ} (hm : 3 ≤ m) (i j : Fin m) : ∃ q : Fin m, q ≠ i ∧ q ≠ j := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin m)) ⊆ {i, j} := by
-    intro q _
-    by_cases hqi : q = i
-    · simp [hqi]
-    · simp [h q hqi]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({i, j} : Finset (Fin m)).card ≤ 2 := Finset.card_le_two
-  simp only [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
 theorem leviU_mem {K : Type} [Field K] {m : ℕ} {A : Matrix (Fin m) (Fin m) K} (hAA : A * A = 1) :
     leviU A hAA ∈ LargeEvenOrthGroup (LargeEvenQPlus K m) := by
   unfold LargeEvenOrthGroup CFSG.PGLModel.orthogonalGroup
@@ -222,7 +206,7 @@ theorem altHom_single_comm {K : Type} [Field K] {m : ℕ} (h2 : (2 : K) = 0) (hm
   induction t using Sym2.ind with
   | _ i j =>
     have hij : i ≠ j := fun e => ht (Sym2.mk_isDiag_iff.2 e)
-    obtain ⟨q, hqi, hqj⟩ := exists_third hm i j
+    obtain ⟨q, hqi, hqj⟩ := exists_ne_ne hm i j
     have hsq : ¬ (s(q, j) : Sym2 (Fin m)).IsDiag := by
       rw [Sym2.mk_isDiag_iff]
       exact hqj

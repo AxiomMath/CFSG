@@ -105,17 +105,6 @@ theorem nine_dvd_card_of_barM {M H L : Subgroup G} (hHL : H ⊓ L ≤ M)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHL).toEquiv] at h2
   exact hE9 ▸ h1.trans h2
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {A Q' : Subgroup G} (hA : IsElemAbelian 3 A) :
-    IsElemAbelian 3 (A.subgroupOf Q') := by
-  have := hA.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · have h := congrArg Subtype.val
-      (mul_comm' (⟨((a : Q') : G), a.2⟩ : A) ⟨((b : Q') : G), b.2⟩)
-    exact Subtype.ext (Subtype.ext (by simpa using h))
-  · apply Subtype.ext
-    simpa using hA.2 _ (Subgroup.mem_subgroupOf.mp hx)
-
 end TenNineOneThree
 
 theorem agl81TenNineOneThreeCfg_core (hNX3 : D1NoXBlock3 G) (h98 : AGL81NineEightFour G)
@@ -159,7 +148,7 @@ theorem agl81TenNineOneThreeCfg_core (hNX3 : D1NoXBlock3 G) (h98 : AGL81NineEigh
   have hAQ : A ≤ Q' := inf_le_left
   set A' := A.subgroupOf Q'
   set C' := C.subgroupOf Q'
-  have hA'el : IsElemAbelian 3 A' := TenNineOneThree.isElemAbelian_subgroupOf hAel
+  have hA'el : IsElemAbelian 3 A' := glue618_isElemAbelian_subgroupOf hAel
   have hA'9 : Nat.card A' = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAQ).toEquiv, hA9]
   have hcomm' : ∀ a ∈ A', ∀ c ∈ C', Commute a c := fun a ha c hc =>

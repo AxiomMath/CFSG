@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactG2RuBasic
 public import CFSG.Sporadic.Schreier.RuSEnum
 public import Certificates.Certificate7163
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -35,16 +36,6 @@ theorem length_mul_card_inf_le' {G : Type*} [Group G] {S H : Subgroup G} [Finite
   calc l.length * Nat.card ↥(S ⊓ H) = l.length * Nat.card K := by rw [hK]
     _ ≤ K.index * Nat.card K := Nat.mul_le_mul_right _ hidx
     _ = Nat.card S := by rw [mul_comm]; exact K.card_mul_index
-
-theorem mem_normalizer_of_closure {G : Type*} [Group G] [Finite G] {s : Set G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s) :
-    g ∈ Subgroup.normalizer (Subgroup.closure s : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  have hle : Subgroup.closure s ≤ (Subgroup.closure s).comap (MulAut.conj g).toMonoidHom :=
-    (Subgroup.closure_le _).2 fun x hx => by
-      simpa [Subgroup.mem_comap, MulAut.conj_apply] using h x hx
-  have := hle hn
-  simpa [Subgroup.mem_comap, MulAut.conj_apply] using this
 
 section W
 
@@ -142,7 +133,7 @@ theorem g2NormW_of_mem {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 406
     (hg : g ∈ Subgroup.normalizer (g2W : Set (Equiv.Perm (Fin 4060)))) : g2NormW t = true := by
   rw [g2NormW, allLt_iff]
   intro k hk
-  refine g2InW_of_mem (rep_compA (rep_compA ht (rep_g2WGenA hk)) (rep_invCand' ht)) ?_
+  refine g2InW_of_mem (rep_compA (rep_compA ht (rep_g2WGenA hk)) (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand ht)) ?_
   exact (Subgroup.mem_normalizer_iff.1 hg _).1 (g2WGen_mem hk)
 
 end W
@@ -211,9 +202,9 @@ theorem card_g2V : Nat.card g2V = 8 := by
 theorem normalizer_V_of_g2NormV {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g)
     (h : g2NormV t = true) : g ∈ Subgroup.normalizer (g2V : Set (Equiv.Perm (Fin 4060))) := by
   rw [g2NormV, allLt_iff] at h
-  refine mem_normalizer_of_closure fun x hx => ?_
+  refine mem_normalizer_closure fun x hx => ?_
   obtain ⟨k, hk, rfl⟩ := hx
-  exact mem_g2V_of_g2InV (rep_compA (rep_compA ht (rep_g2VGenA hk)) (rep_invCand' ht)) (h k hk)
+  exact mem_g2V_of_g2InV (rep_compA (rep_compA ht (rep_g2VGenA hk)) (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand ht)) (h k hk)
 
 end V
 
@@ -235,7 +226,7 @@ theorem card_ruC_inf_normalizer_le :
     rw [decide_eq_true hij, Bool.not_true, Bool.false_or] at h1
     have hrep : Rep 4060 (compA 4060 (invCand 4060 (g2RhoA i)) (g2RhoA j))
         ((g2Rho i)⁻¹ * g2Rho j) :=
-      rep_compA (rep_invCand' (rep_g2RhoA hi)) (rep_g2RhoA hj)
+      rep_compA (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_g2RhoA hi)) (rep_g2RhoA hj)
     rw [g2NormW_of_mem hrep hN] at h1
     exact Bool.false_ne_true h1
   have := length_mul_card_inf_le' hlC hpair

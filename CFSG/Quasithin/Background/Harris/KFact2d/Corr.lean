@@ -57,9 +57,6 @@ theorem pre_star {M H X : Subgroup G} (hXH : X ≤ H) (hJX : kerIn M H ≤ X) :
   · intro x hx
     exact mem_pre.mpr ⟨hXH hx, ⟨⟨x, hXH hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩⟩
 
-theorem star_mono {M H X Y : Subgroup G} (h : X ≤ Y) : E2.star M H X ≤ E2.star M H Y :=
-  Subgroup.map_mono (Subgroup.subgroupOf_mono H h)
-
 theorem le_pre_star {M H X : Subgroup G} (hXH : X ≤ H) : X ≤ pre M H (E2.star M H X) := fun x hx =>
   mem_pre.mpr ⟨hXH hx, ⟨⟨x, hXH hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩⟩
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PF3
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -106,7 +108,7 @@ theorem exists_linear_YO [Finite k]
     have hy₀0 : y₀ ≠ 0 := hYne x₀ hx₀r hx₀n
     obtain ⟨D, hD⟩ := homog_at hn hk hone hL4 hr hs hc hNoTwo hRatio Q₀ hQ₀ hQ₀r hQ₀s hy₀0
       (bil_prYL_left hc x₀) (bil_prYL_right hc x₀)
-    obtain ⟨δ, hδ⟩ := Refl.exists_sq_eq D
+    obtain ⟨δ, hδ⟩ := exists_sq_K D
     obtain ⟨w₀, hw₀⟩ := exists_bil_ne_zero hy₀0
     refine ⟨(δ / spBil w₀ y₀) • spBil w₀, fun x hx hxr => ?_⟩
     by_cases hxn : x ∈ k ∙ r

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.M23FactsHeptad
 public import Certificates.Certificate7098
 public import CFSG.Quasithin.Recognition.UniquenessSystemDefs
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.L239InspM23Data
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 public section
 

@@ -4,10 +4,10 @@ public import Certificates.Kernel.Sporadic.OddCore.J3BetaA5Img
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import Certificates.Kernel.SporSch.J3K426.Sift
 public import CFSG.Certificates.Kernel.Spor.ClassOneH
-public import CFSG.Certificates.Kernel.Spor.JoinSound
 public import CFSG.Certificates.Kernel.Spor.MulHFSound
 import CFSG.Certificates.Kernel.Spor.PEnumRSound
 import CFSG.Certificates.Kernel.BfsPinSeedSound
+public import CFSG.Certificates.Kernel.Spor.JoinCore
 
 public section
 
@@ -39,25 +39,12 @@ theorem natArr_get (x : Table) (i : ℕ) : (natArr x)[i]! = (x[i]!).toNat := by
 theorem permOK_of_pK {x : Table} (h : pK x = true) :
     CFSG.Sporadic.SmallOddCore.permOK 5 x = true := by
   unfold CFSG.Sporadic.SmallOddCore.permOK CFSG.Monster.B.Co2.Native.isInvA
-  rw [CFSG.KC.Misc.RuInv.P.invCand_eq_foldl, allLt_iff']
+  rw [CFSG.KC.YModel.Sem.invCand_eq_foldl, allLt_iff']
   intro i hi
   unfold pK invL5 at h
   rw [List.all_eq_true] at h
   have := h i (List.mem_range.2 hi)
   simpa only [natArr_get] using this
-
-theorem hkey_inj_of {n : ℕ} {L : Array Table} (hk : hkeysDistinct n L.toList = true) :
-    ∀ a < L.size, ∀ b < L.size, hkey n L[a]! = hkey n L[b]! → a = b := by
-  have hsorted := (CFSG.Sporadic.Schreier.pairwise_of_strictlyIncreasing hk).imp
-    (fun hab => Nat.ne_of_lt hab)
-  have hkeys : (L.toList.map fun T => (hkey n T).toNat).Nodup :=
-    (List.mergeSort_perm _ _).nodup_iff.1 hsorted
-  intro a ha b hb e
-  have e' : (L.toList.map fun T => (hkey n T).toNat)[a]'(by simpa using ha) =
-      (L.toList.map fun T => (hkey n T).toNat)[b]'(by simpa using hb) := by
-    simp only [List.getElem_map, Array.getElem_toList]
-    rw [← getElem!_pos L a ha, ← getElem!_pos L b hb, e]
-  exact (List.Nodup.getElem_inj_iff hkeys).1 e'
 
 theorem idxTH_of {n : ℕ} {L : Array Table}
     (hd : ∀ a < L.size, ∀ b < L.size, hkey n L[a]! = hkey n L[b]! → a = b) {j : ℕ}
@@ -108,7 +95,7 @@ theorem gen {j : ℕ} (hj : j < 2) : cK (J3BA.GI j) = true ∧ cK (J3BetaI j) = 
     Nat.eq_of_beq_eq_true h.2.2.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2.2.2⟩
 
 theorem beta_tab {k : ℕ} (hk : k < 13) : j3BetaTbl k = tabT (unpack 6156 13 (J3BetaP k)) := by
-  have h := hexT_join_sound (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 13) J3BetaT.all
+  have h := CFSG.KS.Join.hexT_join_core (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 13) J3BetaT.all
     beta_join (by norm_num) k hk
   rw [← J3BetaT.eq] at h
   rw [← tabT_natArr (j3BetaTbl k)]

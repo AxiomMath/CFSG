@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PBase
 public import CFSG.GH74.GLS.Balance.CompSwap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,7 +70,7 @@ theorem sec63_diag_D2 {J₁ J₂ Δ : Subgroup G} {g : G} (hΔq : IsQuasisimple 
     (hgΔ : g ∈ normalizer (Δ : Set G)) : Δ ≤ centralizer ({g} : Set G) := by
   have hconj_mem : ∀ d ∈ Δ, ∀ x ∈ J₂, d * x * d⁻¹ ∈ J₂ := by
     intro d hd x hx
-    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := sec63P_mem_sup_of_comm hcomm (hΔ hd)
+    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hΔ hd)
     have hmem : d₂ * x * d₂⁻¹ ∈ J₂ :=
       J₂.mul_mem (J₂.mul_mem hd₂ hx) (J₂.inv_mem hd₂)
     have hc := hcomm d₁ hd₁ (d₂ * x * d₂⁻¹) hmem
@@ -81,7 +82,7 @@ theorem sec63_diag_D2 {J₁ J₂ Δ : Subgroup G} {g : G} (hΔq : IsQuasisimple 
     exact hmem
   have hmem : ∀ a ∈ Δ, ⁅a, g⁆ ∈ J₂ ∧ ⁅a, g⁆ ∈ Δ := by
     intro a ha
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := sec63P_mem_sup_of_comm hcomm (hΔ ha)
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hΔ ha)
     have ha₁g : a₁ * g = g * a₁ := Subgroup.mem_centralizer_singleton_iff.mp (hg₁ ha₁)
     have ha₂' : g * a₂ * g⁻¹ ∈ J₂ := (Subgroup.mem_normalizer_iff.mp hg₂ a₂).mp ha₂
     have hconj : g * (a₁ * a₂) * g⁻¹ = a₁ * (g * a₂ * g⁻¹) := by

@@ -354,7 +354,7 @@ theorem rootLeviBar_normal_isPGroup_eq_bot_of_frame (hi : IsHypCoord Q a a')
       refine LinearMap.pi_ext fun s t => ?_
       have hst : (Pi.single s t : Fin d → K) = t • Pi.single s 1 := by
         rw [← Pi.single_smul, smul_eq_mul, mul_one]
-      rw [hst, LinearMap.map_smul, LinearEquiv.coe_coe, hs s, LinearMap.id_apply]
+      rw [hst, LinearMap.map_smul, LinearEquiv.coe_toLinearMap, hs s, LinearMap.id_apply]
     exact LinearEquiv.ext fun v => by
       have := LinearMap.congr_fun hlin v
       simpa using this

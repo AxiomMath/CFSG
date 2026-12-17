@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo1KQ
+import Certificates.Kernel.Co1B.C2044
 
 public noncomputable section
 
@@ -33,8 +34,8 @@ theorem conjQ_mul (g h : cA) (q : twoAQ) : conjQ (g * h) q = conjQ g (conjQ h q)
 
 theorem exists_centQ_le_two : ∃ T : Subgroup GL24, Nat.card T ≤ 2 ∧
     ∀ g ∈ cA, (∀ q ∈ twoAQ, g * q = q * g) → g ∈ T := by
-  obtain ⟨b, hb⟩ := exists_roots qRep_twoA twoA_q_check
-  have hT := card_mul_card_towerStab_brayE_le rep_iotaA twoA_cent_check twoA_q_check
+  obtain ⟨b, hb⟩ := exists_roots qRep_twoA CertificateChecks.KernelCo1B.C2044.twoA_q_check
+  have hT := card_mul_card_towerStab_brayE_le rep_iotaA CertificateChecks.KernelCo1B.C2044.twoA_cent_check CertificateChecks.KernelCo1B.C2044.twoA_q_check
     (fun i hi => (hb i hi).2)
   have hE : brayE aG twoAD1 twoABray = GA ⊓ Subgroup.centralizer {aG} := twoAE_eq
   rw [twoA_tower_prod, hE, card_cent_aG] at hT
@@ -76,7 +77,7 @@ theorem qHom_eq_one_of_comm {g : cA} (h : ∀ j < 8, (g : GL24) * twoAQg j = two
     show Subgroup.closure (twoAQg '' {l | l < twoAQRows.length}) ≤ _
     rw [Subgroup.closure_le]
     rintro _ ⟨j, hj, rfl⟩
-    rw [Set.mem_ofPred_eq, twoAQRows_length] at hj
+    rw [Set.mem_ofPred_eq, CertificateChecks.KernelCo1B.C2044.qRows_len] at hj
     exact Subgroup.mem_centralizer_singleton_iff.2 (h j hj).symm
   refine Equiv.ext fun i => ?_
   rw [Equiv.Perm.one_apply]

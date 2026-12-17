@@ -61,7 +61,7 @@ theorem bray_ok : ((List.range twoBBray.length).map fun i => unpack 24 24 (S2.M 
   have hbi : S2.M i = Cent2045.D1.M (twoBBray[i] - 1) := by
     simpa using bindFromK_sound (k := 0) kBindS i hi'
   have hcm := commK_sound Cent2045.kC _ (List.getElem_mem hi')
-  have hinv := invOKK_sound (MatL.allN_iff.1 kInvB i hi')
+  have hinv := CFSG.KS.SporSch.M24.MatL.invOK_of (MatL.allN_iff.1 kInvB i hi')
   rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq, hinv.2, hinv.1, aR_u, mul_unpackK, mul_unpackK,
     hbi, hcm]
   exact ⟨rfl, rfl⟩

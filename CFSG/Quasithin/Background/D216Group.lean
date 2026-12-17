@@ -13,18 +13,6 @@ section Transfer
 
 variable {V : Type*} [CommGroup V]
 
-theorem centralizer_fittingOf_le_of_solvable [Finite V] {X : Subgroup (MulAut V)}
-    (hX : Group.IsSolvable ↥X) :
-    X ⊓ Subgroup.centralizer (fittingOf X : Set (MulAut V)) ≤ fittingOf X := by
-  have hle := CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable (G := ↥X) hX
-  rintro g ⟨hgX, hg⟩
-  have : (⟨g, hgX⟩ : ↥X) ∈ Subgroup.centralizer (CFSG.fittingSubgroup ↥X : Set ↥X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro f hf
-    have := Subgroup.mem_centralizer_iff.mp hg (f : MulAut V) ⟨f, hf, rfl⟩
-    exact Subtype.ext this
-  exact ⟨_, hle this, rfl⟩
-
 theorem le_fittingOf_of_normal_nilpotent [Finite V] {X N : Subgroup (MulAut V)} (hNX : N ≤ X)
     (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hnil : Group.IsNilpotent N) : N ≤ fittingOf X := by
   have hN : (N.subgroupOf X).Normal := by

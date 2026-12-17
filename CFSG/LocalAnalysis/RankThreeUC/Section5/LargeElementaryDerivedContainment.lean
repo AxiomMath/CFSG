@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.DerivedContainment.DerivedContainment
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

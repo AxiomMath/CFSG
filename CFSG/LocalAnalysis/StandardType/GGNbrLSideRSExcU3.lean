@@ -186,15 +186,6 @@ theorem ggNbrLSideRSExc_exists_smul_map_of_conj {L : Type} [Field L] [IsAlgClose
     refine ⟨⟨ζ, hζfix⟩ * (X' : Matrix (Fin 3) (Fin 3) ↥(fixSubfield σQ)) a b, ?_⟩
     rw [Subfield.algebraMap_ofSubfield, Subfield.subtype_apply, Subfield.coe_mul, key]
 
-private lemma u3main_rootDiagUnit_pow_eq_one_of_forall {τ : Tag} {L : Type} [Field L] {p : ℕ}
-    {a : Fin τ.rank → Lˣ} (hap : ∀ i, a i ^ p = 1) : rootDiagUnit τ a ^ p = 1 := by
-  have key : ∀ n : ℕ, rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
-    intro n
-    induction n with
-    | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-    | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-  rw [key p, show a ^ p = 1 from funext fun i => by simpa using hap i, rootDiagUnit_one]
-
 private lemma u3main_frameAct_mul {τ : Tag} {L : Type} [Field L] {ψ : SL(3, L) →* ModGL τ L}
     {g g' : ModGL τ L} {B B' : GL (Fin 3) L} {ε : Bool}
     (hg : SLFrameAct ψ g B false) (hg' : SLFrameAct ψ g' B' ε) :
@@ -220,7 +211,7 @@ private lemma u3main_ker_le_center
     ψ.ker ≤ Subgroup.center SL(3, L) := by
   have hQ : CFSG.IsQuasisimple SL(3, L) :=
     CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup (n := 3) (K := L) (by norm_num)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ ψ.ker with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ ψ.ker with h | h
   · exact h
   · exact absurd h (u3main_ker_ne_top hψ)
 
@@ -295,31 +286,6 @@ private lemma u3main_graph_cube {τ : Tag} {L : Type} [Field L] {ψ : SL(3, L) �
   rw [h1, hiter 3 X, hy3]
   group
 
-private lemma u3main_frameRoots_ncard
-    {τ : Tag} {L : Type} [Field L] {ν : ℕ} {ψ : SL(ν, L) →* ModGL τ L}
-    {σ : Fin ν → Fin ν → Fin τ.rank → ℤ} (hψ : IsSLFrame ψ σ) {κ : ℤ} (hκ : κ ≠ 0)
-    (hnorm : ∀ a b, a ≠ b → CFSG.LieType.Steinberg.Adjoint.iform (σ a b) (σ a b) = 2 * κ) :
-    (frameRoots σ).ncard = ν * (ν - 1) := by
-  have hinj : Set.InjOn (fun q : Fin ν × Fin ν => σ q.1 q.2) {q | q.1 ≠ q.2} := by
-    rintro ⟨x, y⟩ hxy ⟨u, v⟩ huv h
-    simp only [Set.mem_ofPred_eq] at hxy huv
-    obtain ⟨rfl, rfl⟩ := hψ.eq_of_eq hκ hnorm hxy huv h
-    rfl
-  have himg : frameRoots σ = (fun q : Fin ν × Fin ν => σ q.1 q.2) '' {q | q.1 ≠ q.2} := by
-    ext r
-    constructor
-    · rintro ⟨x, y, hxy, rfl⟩
-      exact ⟨(x, y), hxy, rfl⟩
-    · rintro ⟨⟨x, y⟩, hxy, rfl⟩
-      exact ⟨x, y, hxy, rfl⟩
-  rw [himg, hinj.ncard_image]
-  have hoff : ({q : Fin ν × Fin ν | q.1 ≠ q.2} : Set (Fin ν × Fin ν)) =
-      ↑(Finset.univ.offDiag : Finset (Fin ν × Fin ν)) := by
-    ext q
-    simp
-  rw [hoff, Set.ncard_coe_finset, Finset.offDiag_card, Finset.card_univ, Fintype.card_fin,
-    Nat.mul_sub_left_distrib, mul_one]
-
 private lemma u3main_frame
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
     (h2 : (2 : L) = 0) {a : Fin τ.rank → Lˣ} (_hT : rootDiagUnit τ a ∈ S.D.torus)
@@ -336,7 +302,7 @@ private lemma u3main_frame
       rw [h31, h2, zero_add]
     rw [h3]
     exact one_ne_zero
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := u3main_rootDiagUnit_pow_eq_one_of_forall ha3
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one ha3
   have h2rank : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
   have hn : (componentRoots (rootCharHom a) i).ncard =
       compRank (componentRoots (rootCharHom a) i) *
@@ -357,57 +323,13 @@ private lemma u3main_frame
   obtain rfl : ν = 3 := hν3
   exact ⟨ψ, σ, κ, hψ, hκ, hnorm, hΨ⟩
 
-private lemma u3main_mem_center_of_commutator_mem_center {H : Type*} [Group H]
-    (hH : commutator H = ⊤) {x : H}
-    (hx : ∀ y : H, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center H) : x ∈ Subgroup.center H := by
-  let φ : H →* Subgroup.center H :=
-    { toFun := fun y => ⟨x * y * x⁻¹ * y⁻¹, hx y⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun y z => by
-        apply Subtype.ext
-        have hb := (Subgroup.mem_center_iff.1 (hx z)) y⁻¹
-        change x * (y * z) * x⁻¹ * (y * z)⁻¹ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹)
-        calc x * (y * z) * x⁻¹ * (y * z)⁻¹
-            = x * y * x⁻¹ * ((x * z * x⁻¹ * z⁻¹) * y⁻¹) := by group
-          _ = x * y * x⁻¹ * (y⁻¹ * (x * z * x⁻¹ * z⁻¹)) := by rw [← hb]
-          _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hle : commutator H ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [hH] at hle
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : φ y = 1 := hle (Subgroup.mem_top y)
-  have h2 := congrArg Subtype.val h1
-  change x * y * x⁻¹ * y⁻¹ = 1 at h2
-  calc y * x = (x * y * x⁻¹ * y⁻¹)⁻¹ * (x * y) := by group
-    _ = x * y := by rw [h2]; simp
-
-private lemma u3main_comap_center_of_surjective {H H' : Type*} [Group H] [Group H']
-    (hH : commutator H = ⊤) (ψ : H →* H') (hψ : Function.Surjective ψ)
-    (hk : ψ.ker ≤ Subgroup.center H) :
-    (Subgroup.center H').comap ψ = Subgroup.center H := by
-  ext x
-  rw [Subgroup.mem_comap]
-  constructor
-  · intro hx
-    refine u3main_mem_center_of_commutator_mem_center hH fun y => hk ?_
-    have hc : ψ y * ψ x = ψ x * ψ y := (Subgroup.mem_center_iff.1 hx) (ψ y)
-    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, ← hc]
-    group
-  · intro hx
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨y, rfl⟩ := hψ z
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hx) y]
-
 private lemma u3main_exists_equiv {K G : Type*} [Field K] [Group G] (g : SL(3, K) →* G)
     (hg : Function.Surjective g) (hk : g.ker ≤ Subgroup.center SL(3, K)) :
     ∃ e : G ⧸ Subgroup.center G ≃* projectiveSL 3 K,
       ∀ X, e (QuotientGroup.mk (g X)) = proj 3 K X := by
   have hperf : commutator SL(3, K) = ⊤ :=
     Group.isPerfect_def.1
-      (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (n := 3) (K := K)
+      (ClassicalModels.specialLinear_isPerfect_of_three_le (n := 3) (K := K)
         (by norm_num))
   have hcomap : (Subgroup.center G).comap g = Subgroup.center SL(3, K) :=
     u3main_comap_center_of_surjective hperf g hg hk
@@ -536,13 +458,13 @@ theorem ggNbrLSideRSExc_u3
     have hes1 : 1 ≤ e * s := Nat.succ_le_of_lt (Nat.mul_pos he hs0)
     calc 2 ≤ r := hr.two_le
       _ = r ^ 1 := (pow_one r).symm
-      _ ≤ r ^ (e * s) := pow_le_pow_right' hr1 hes1
+      _ ≤ r ^ (e * s) := pow_le_pow_right hr1 hes1
   obtain ⟨σQ, hσQ, z, hz, f, hfrange, hfker, hfact⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.split_exists_hom_act
       S hT i (le_refl 3) hψ hΨc π hπ hr hchar he hq
   let K := ↥(fixSubfield σQ)
   have hσ : ∀ c, σQ c = c ^ Q := fun c => by rw [hσQ, ← hQs]
-  have hFix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield
+  have hFix := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card
     (r := r) (n := e * s) (Nat.mul_pos he hs0) σQ hσQ
   have hKfin : Finite K := hFix.1
   have : Finite K := hKfin

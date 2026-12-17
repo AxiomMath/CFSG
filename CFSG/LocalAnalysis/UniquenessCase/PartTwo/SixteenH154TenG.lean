@@ -143,13 +143,13 @@ theorem s16h_ten_gamma (D : Data G) (hSig : UC6S846.SigmaStd D) (h77 : F07.R77Eq
     rw [hcard]
     intro hd
     rcases (Nat.Prime.dvd_mul hp₁pr).1 hd with h | h
-    · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (uc22p21c_isPGroup_pCoreOf D.M)
+    · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (H13.I1277.pcore_isPGroup D.M)
       rw [hk] at h
       exact hp₁2 ((Nat.prime_dvd_prime_iff_eq hp₁pr Nat.prime_two).1 (hp₁pr.dvd_of_dvd_pow h))
     · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := p) (G := Bar2 D.M))
       rw [hk] at h
       exact hp₁p ((Nat.prime_dvd_prime_iff_eq hp₁pr hp).1 (hp₁pr.dvd_of_dvd_pow h))
-  have hrk := uc22p22u_pRank_le_normalizer_sylow hp₁pr hp (uc22p21c_barPreimage_le D.M _) hOn hP
+  have hrk := uc22p22u_pRank_le_normalizer_sylow hp₁pr hp (s13_barPreimage_le D.M _) hOn hP
     hp₁O
   have hrk' : CFSG.Open.pRank p₁ (D.M ⊓ normalizer (Y : Set G)) ≤ CFSG.Open.pRank p₁ D.M :=
     CFSG.SectionRank.pRank_mono hp₁pr.one_lt inf_le_left
@@ -200,18 +200,6 @@ theorem s16h_exists_conj_le_of_not_dvd_relIndex {p : ℕ} (hp : p.Prime) {K H B 
   have h5 : (k : G)⁻¹ * ((k : G) * x * (k : G)⁻¹) * (k : G) = x := by group
   rwa [h5] at h4'
 
-omit [Finite G] in
-private theorem s16h_conjSubgroup_eq_self_of_mem {M : Subgroup G} {y : G} (hy : y ∈ M) :
-    conjSubgroup M y = M := by
-  ext x
-  rw [mem_conjSubgroup_iff]
-  constructor
-  · intro h
-    have := M.mul_mem (M.mul_mem (M.inv_mem hy) h) hy
-    simpa [mul_assoc] using this
-  · intro hx
-    exact M.mul_mem (M.mul_mem hy hx) (M.inv_mem hy)
-
 theorem s16h_uniqueMax_cent_of_pRank (D : Data G) (hSig : UC6S846.SigmaStd D)
     (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) (h77 : F07.R77Eq D) (h869 : F08.R869 D)
     (h111 : F11.R111 D) (h112 : F11.R112 D) (hThin : ThinList13)
@@ -251,7 +239,7 @@ theorem s16h_uniqueMax_cent_of_pRank (D : Data G) (hSig : UC6S846.SigmaStd D)
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
   obtain ⟨k, hk, hEk⟩ := s16h_exists_conj_le_of_not_dvd_relIndex hp hEK hindex hEp
   have h1 := uniqueMax_conjSubgroup hU k
-  rw [s16h_conjSubgroup_eq_self_of_mem hk.1] at h1
+  rw [WeakClosure81.W19Aux.conjSubgroup_eq_self_of_mem hk.1] at h1
   exact uc22p22u_uniqueMax_mono D hEk inf_le_left h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

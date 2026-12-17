@@ -32,7 +32,7 @@ omit [Group G] in
 theorem mem_centralizer_conj_iff {G : Type} [Group G] {W : Subgroup G} {s x : G} :
     s * x * s⁻¹ ∈ Subgroup.centralizer (W : Set G) ↔
       x ∈ Subgroup.centralizer (CFSG.conjugate W s : Set G) := by
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, SecA.mem_conjugate_iff]
+  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro h y hy
     have := h _ hy
@@ -58,23 +58,23 @@ theorem mem_centralizer_conj_iff {G : Type} [Group G] {W : Subgroup G} {s x : G}
     rw [MonoidHom.comp_apply, D.ker_ρ, conjL_coe]
     exact mem_centralizer_conj_iff
   b_mul a₁ h₁ a₂ h₂ := by
-    rw [SecA.mem_conjugate_iff] at h₁ h₂
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h₁ h₂
     rw [show s * (a₁ * a₂) * s⁻¹ = s * a₁ * s⁻¹ * (s * a₂ * s⁻¹) by group]
     exact D.b_mul _ h₁ _ h₂
   b_inj a₁ h₁ a₂ h₂ h := by
-    rw [SecA.mem_conjugate_iff] at h₁ h₂
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h₁ h₂
     have := D.b_inj _ h₁ _ h₂ h
     simpa using this
   b_surj x := by
     obtain ⟨a, ha, hax⟩ := D.b_surj x
     refine ⟨s⁻¹ * a * s, ?_, ?_⟩
-    · rw [SecA.mem_conjugate_iff, show s * (s⁻¹ * a * s) * s⁻¹ = a by group]
+    · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show s * (s⁻¹ * a * s) * s⁻¹ = a by group]
       exact ha
     · show D.b (s * (s⁻¹ * a * s) * s⁻¹) = x
       rw [show s * (s⁻¹ * a * s) * s⁻¹ = a by group]
       exact hax
   equi l a ha := by
-    rw [SecA.mem_conjugate_iff] at ha
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at ha
     have h1 := D.equi (conjL hs l) _ ha
     rw [conjL_coe] at h1
     rw [MonoidHom.comp_apply, ← h1]

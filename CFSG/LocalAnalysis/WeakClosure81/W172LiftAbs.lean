@@ -13,21 +13,6 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-private theorem w172_mem_pCore_of_mem_normal_nilpotent {K : Type*} [Group K] [Finite K]
-    {p : ℕ} (hp : p.Prime) {N : Subgroup K} (hN : N.Normal)
-    (hNnil : Group.IsNilpotent N) {x : K} (hxN : x ∈ N) {k : ℕ}
-    (hx : x ^ p ^ k = 1) : x ∈ CFSG.pCore p K := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hxp : IsPGroup p (Subgroup.zpowers (⟨x, hxN⟩ : N)) := by
-    have hdvd : Nat.card (Subgroup.zpowers (⟨x, hxN⟩ : N)) ∣ p ^ k := by
-      rw [Nat.card_zpowers, Subgroup.orderOf_mk]
-      exact orderOf_dvd_of_pow_eq_one hx
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-    exact IsPGroup.of_card hj
-  obtain ⟨S, hS⟩ := hxp.exists_le_sylow
-  have h1 : (⟨x, hxN⟩ : N) ∈ (S : Subgroup N) := hS (Subgroup.mem_zpowers _)
-  exact Sylow.map_le_pCore hN hNnil p S ⟨⟨x, hxN⟩, h1, rfl⟩
-
 private theorem w172_exists_acting_prime_group {G : Type*} [Group G] [Finite G]
     (hsolv : Group.IsSolvable G) (hO2 : CFSG.pCore 2 G = ⊥) {d : G}
     (hd : d * d = 1) (hd1 : d ≠ 1) :
@@ -38,7 +23,7 @@ private theorem w172_exists_acting_prime_group {G : Type*} [Group G] [Finite G]
   have hdF : d ∉ fittingSubgroup G := by
     intro hmem
     have hmem2 : d ∈ CFSG.pCore 2 G :=
-      w172_mem_pCore_of_mem_normal_nilpotent Nat.prime_two (fittingSubgroup_normal (G := G))
+      Quasithin.He16.mem_pCore_of_mem_normal_nilpotent Nat.prime_two (fittingSubgroup_normal (G := G))
         (fittingSubgroup_nilpotent (G := G)) hmem (k := 1)
         (by show d ^ 2 = 1; rw [pow_two]; exact hd)
     rw [hO2, Subgroup.mem_bot] at hmem2

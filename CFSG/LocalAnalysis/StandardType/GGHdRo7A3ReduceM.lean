@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7A3Basic
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUReduceUAuxAbs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -179,51 +182,6 @@ private theorem hdRo7A3ReduceMAux_card_range {p : ℕ} [Fact p.Prime] {V : Type}
       exact ⟨g, rfl⟩
   exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
 
-private theorem hdRo7A3ReduceMAux_linWeyl_lift {p : ℕ} [Fact p.Prime] {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] (U : Submodule (ZMod p) V)
-    {H : Subgroup (V ≃ₗ[ZMod p] V)}
-    (hHK : H ≤ hdRo7SUReduceUAux_kerAug p U)
-    (h2 : (2 : ZMod p) ≠ 0)
-    (hresinj : Function.Injective (hdRo7SUReduceUAux_res U H hHK)) :
-    ZS.LinWeyl p (hdRo7SUReduceUAux_res U H hHK).range → ZS.LinWeyl p H := by
-  intro hR
-  obtain ⟨ι, M, hM, f, hf⟩ := hR
-  let res := hdRo7SUReduceUAux_res U H hHK
-  let eHom : ↥H →* ↥res.range :=
-    { toFun := fun g => ⟨res g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩
-      map_one' := by ext; rfl
-      map_mul' := by intro a b; ext; rfl }
-  have heHom : Function.Bijective eHom := by
-    constructor
-    · intro a b hab
-      apply hresinj
-      exact congrArg Subtype.val hab
-    · rintro ⟨r, hr⟩
-      obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hr
-      exact ⟨g, rfl⟩
-  let e : ↥H ≃* ↥res.range := MulEquiv.ofBijective eHom heHom
-  refine ⟨ι, M, hM, f.trans e.symm, ?_⟩
-  intro i
-  let gH : ↥H := e.symm (f (M.simple i))
-  let gV : V ≃ₗ[ZMod p] V := gH
-  have hres_e : res gH = (f (M.simple i)).1 :=
-    congrArg Subtype.val (MulEquiv.apply_symm_apply e (f (M.simple i)))
-  have hsq : gH * gH = 1 := by
-    apply hresinj
-    rw [map_mul, map_one, hres_e]
-    exact (hf i).1
-  have hsqV : gV * gV = 1 := by
-    change (gH : V ≃ₗ[ZMod p] V) * (gH : V ≃ₗ[ZMod p] V) = 1
-    simpa using congrArg Subtype.val hsq
-  have hfr : Module.finrank (ZMod p) (ggLinMove gV) = 1 := by
-    have hmap := hdRo7SUReduceUAux_move_map_restrict U gV (hHK gH.2) hsqV h2
-    rw [← hmap, Submodule.finrank_map_subtype_eq]
-    change Module.finrank (ZMod p) (ggLinMove (res gH)) = 1
-    rw [hres_e]
-    exact (hf i).2
-  have : ZS.IsRefl p gV := ⟨hsqV, hfr⟩
-  simpa [gV, gH] using this
-
 private theorem hdRo7A3ReduceMAux_arith_bound (d : ℕ) (hd : 10 ≤ d) :
     2 * (d + 1) * (d + 2) ≤ 2 ^ d := by
   induction d, hd using Nat.le_induction with
@@ -337,7 +295,7 @@ private theorem hdRo7A3ReduceMAux_aug_decomp {u : Fin m → ZMod p}
   rw [hsub, hsingle, hconst, sub_zero]
 
 private theorem hdRo7A3ReduceMAux_two_ne_zero (hp : p = 3) : (2 : ZMod p) ≠ 0 := by
-  apply two_ne_zero_zmod
+  apply two_ne_zero_of_ne_two
   omega
 
 private theorem hdRo7A3ReduceMAux_transp {H A : Subgroup (V ≃ₗ[ZMod p] V)}
@@ -420,34 +378,6 @@ private theorem hdRo7A3ReduceMAux_roots_span {i₀ : Fin m}
   rw [hx]
   exact Submodule.sum_mem _ (fun k _ => Submodule.smul_mem _ _ (hW k i₀))
 
-private theorem hdRo7A3ReduceMAux_perm_pair {i j k l : Fin m} (hij : i ≠ j) (hkl : k ≠ l) :
-    ∃ σ : Equiv.Perm (Fin m), σ i = k ∧ σ j = l := by
-  have hne : Equiv.swap i k j ≠ k := by
-    intro h
-    have h' : Equiv.swap i k j = Equiv.swap i k i := by rw [h, Equiv.swap_apply_left]
-    exact hij ((Equiv.swap i k).injective h').symm
-  refine ⟨Equiv.swap l (Equiv.swap i k j) * Equiv.swap i k, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hkl (Ne.symm hne)
-  · rw [Equiv.Perm.mul_apply]
-    exact Equiv.swap_apply_right l (Equiv.swap i k j)
-
-private theorem hdRo7A3ReduceMAux_exists_fourth {m : ℕ} (hm : 4 ≤ m) (i j k : Fin m) :
-    ∃ ℓ : Fin m, ℓ ≠ i ∧ ℓ ≠ j ∧ ℓ ≠ k := by
-  have hlt : ({i, j, k} : Finset (Fin m)).card < (Finset.univ : Finset (Fin m)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    have h1 : ({i, j, k} : Finset (Fin m)).card ≤ 3 := by
-      have ha : ({i, j, k} : Finset (Fin m)).card ≤ ({j, k} : Finset (Fin m)).card + 1 :=
-        Finset.card_insert_le i {j, k}
-      have hb : ({j, k} : Finset (Fin m)).card ≤ ({k} : Finset (Fin m)).card + 1 :=
-        Finset.card_insert_le j {k}
-      have hc : ({k} : Finset (Fin m)).card = 1 := Finset.card_singleton k
-      omega
-    omega
-  obtain ⟨ℓ, -, hℓ⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hℓ
-  exact ⟨ℓ, hℓ.1, hℓ.2.1, hℓ.2.2⟩
-
 private theorem hdRo7A3ReduceMAux_root_mem_of_ne_zero {H A : Subgroup (V ≃ₗ[ZMod p] V)}
     (hD : A3LinData p m V θ z H A) (hM1 : θ (fun _ => 1) = 0)
     (hHK : H ≤ hdRo7SUReduceUAux_kerAug p ((a3Aug p m).map θ))
@@ -518,7 +448,7 @@ private theorem hdRo7A3ReduceMAux_irred {H A : Subgroup (V ≃ₗ[ZMod p] V)}
       by_cases hkl : k = l
       · rw [hkl, hdRo7A3ReduceMAux_root_self]
         exact W.zero_mem
-      · obtain ⟨σ, hσi, hσj⟩ := hdRo7A3ReduceMAux_perm_pair hij hkl
+      · obtain ⟨σ, hσi, hσj⟩ := exists_perm_pair hij hkl
         obtain ⟨a, haH, -, hact, -⟩ := hdRo7A3ReduceMAux_exists_P hD σ
         have hmem := hW (hdRo7SUReduceUAux_res ((a3Aug p m).map θ) H hHK ⟨a, haH⟩)
           (MonoidHom.mem_range.mpr ⟨⟨a, haH⟩, rfl⟩)
@@ -642,7 +572,7 @@ private theorem hdRo7A3ReduceMAux_commutant {H A : Subgroup (V ≃ₗ[ZMod p] V)
         β • hdRo7A3ReduceMAux_root (p := p) (m := m) (θ := θ) i0 k →
       α = β := by
     intro j k hj hk hjk β γ hβ hγ
-    obtain ⟨ℓ, hℓi, hℓj, hℓk⟩ := hdRo7A3ReduceMAux_exists_fourth hm4 i0 j k
+    obtain ⟨ℓ, hℓi, hℓj, hℓk⟩ := exists_ne_three hm4 i0 j k
     obtain ⟨lam, hlam⟩ := heig k j (Ne.symm hjk)
     set xj : ↥((a3Aug p m).map θ) :=
       hdRo7A3ReduceMAux_root (p := p) (m := m) (θ := θ) i0 j with hxj
@@ -736,7 +666,7 @@ theorem a3_reduceM_holds : A3ReduceMLeaf := by
     hdRo7A3ReduceMAux_res_injective M z hsup H A hHK hD.hHA hD.hNoT
   obtain ⟨S, hS, hScl, -⟩ := hD.hgen
   have h2 : (2 : ZMod p) ≠ 0 := by
-    apply two_ne_zero_zmod
+    apply two_ne_zero_of_ne_two
     have hp3 : p = 3 := hD.hp
     omega
   have hRgen : (hdRo7SUReduceUAux_res M H hHK).range =
@@ -779,7 +709,7 @@ theorem a3_reduceM_holds : A3ReduceMLeaf := by
       exact Nat.mul_le_mul horbit_card hstab_card
     have hM_card : Nat.card M = 3 ^ (m - 2) := by
       have hfin : Module.finrank (ZMod p) ((a3Aug p m).map θ) = m - 2 :=
-        a3_finrank_M hD.hfr (by rw [hD.hp]; exact hD.h3) (by omega) hM
+        hdRo7A3BasicAux_finrank_map hD.hfr (by rw [hD.hp]; exact hD.h3) (by omega) hM
       have hcard : Nat.card ((a3Aug p m).map θ) = 3 ^ (m - 2) := by
         rw [← hfin]
         rw [← FiniteField.pow_finrank_eq_natCard (p := p)]
@@ -790,7 +720,7 @@ theorem a3_reduceM_holds : A3ReduceMLeaf := by
       _ = 3 ^ (m - 2) * (2 * m.factorial) := by rw [hM_card]
       _ ≤ 6 ^ (m - 2) * (m - 2).factorial := hdRo7A3ReduceMAux_factorial_bound h12
   have hlift : ZS.LinWeyl p (hdRo7SUReduceUAux_res M H hHK).range → ZS.LinWeyl p H :=
-    hdRo7A3ReduceMAux_linWeyl_lift M hHK h2 hresinj
+    HdRo7D.hdRo7DFixAux_linWeyl_lift M hHK h2 hresinj
   exact ⟨M, inferInstance, inferInstance, (hdRo7SUReduceUAux_res M H hHK).range,
-    a3_finrank_M hD.hfr (by rw [hD.hp]; exact hD.h3) (by omega) hM, habs, hRgen, hcardR, hlift⟩
+    hdRo7A3BasicAux_finrank_map hD.hfr (by rw [hD.hp]; exact hD.h3) (by omega) hM, habs, hRgen, hcardR, hlift⟩
 end CFSG.StandardType.HdRo7A3

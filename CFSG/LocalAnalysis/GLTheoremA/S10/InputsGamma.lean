@@ -109,3 +109,45 @@ end S10
     B ≤ Subgroup.normalizer (L : Set G)
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.HSubT
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem card_of_catalogIs_alt6 {S : Type} [Group S]
+    (h : catalogIs S CFSG.LocalAnalysis.GLTheoremA.S10.isA6) : Nat.card S = 360 := by
+  obtain ⟨i, hi, ⟨f⟩⟩ := h
+  cases i with
+  | alternating n hn =>
+    have hn6 : n = 6 := by simpa [CFSG.LocalAnalysis.GLTheoremA.S10.isA6] using hi
+    subst hn6
+    have e6 : (TauCeti.CFSGIndex.alternating 6 hn).Group ≃* alternatingGroup (Fin 6) :=
+      MulEquiv.refl _
+    rw [Nat.card_congr (f.toEquiv.trans e6.toEquiv)]
+    rw [nat_card_alternatingGroup]
+    have h4 : Nat.card (Fin 6) = 6 := by simp
+    rw [h4]
+    norm_num [Nat.factorial]
+  | _ => exact absurd hi (by simp [CFSG.LocalAnalysis.GLTheoremA.S10.isA6])
+
+end CFSG.LocalAnalysis.GLTheoremA.HSubT
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I91T
+open CFSG.Yardstones.Md0ec50421ce4
+open TauCeti
+open CFSG.LocalAnalysis.GLTheoremA.S10
+
+public theorem card_isA6 {S : Type} [Group S] [Finite S] (h : catalogIs S isA6) : Nat.card S = 360 := by
+  obtain ⟨i, hi, ⟨e⟩⟩ := h
+  cases i with
+  | alternating n hn =>
+    simp only [isA6] at hi
+    subst hi
+    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
+    norm_num [Nat.card_eq_fintype_card, Nat.factorial]
+  | cyclic _ _ => exact hi.elim
+  | sporadic _ => exact hi.elim
+  | lie _ => exact hi.elim
+
+end CFSG.LocalAnalysis.GLTheoremA.I91T

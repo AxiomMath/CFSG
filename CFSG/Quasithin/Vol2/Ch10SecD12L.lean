@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecD12F
 public import CFSG.Quasithin.Vol2.Ch10SecD12J
 public import CFSG.Quasithin.Vol2.Ch10SecD31A
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -55,41 +56,6 @@ theorem le_add_a0_of_not_le {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0)
     have := (acts_and_le hD h37 h38 h1013 h1029 h10210 h hgf ht htn hgt hnct hX hACt
       (by omega)).2.2
     omega
-
-omit [Finite G] in
-theorem exists_conj_V1 (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = ⊥) {a b : G}
-    (ha : a ∈ fsuUL T L I) (hb : b ∈ fsuUL T L I) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
-    ∃ l ∈ L, l * a * l⁻¹ = b := by
-  obtain ⟨_, ⟨D⟩⟩ := nonempty_l3Data h3 hc
-  have hβinj : Function.Injective D.β := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    have := (D.ker_β u).mp hu
-    rw [Subgroup.mem_bot] at this
-    exact Subtype.ext this
-  set a' : ↥(⊤ : Subgroup ↥(fsuUL T L I)) := ⟨⟨a, ha⟩, trivial⟩
-  set b' : ↥(⊤ : Subgroup ↥(fsuUL T L I)) := ⟨⟨b, hb⟩, trivial⟩
-  have hne : ∀ x : ↥(⊤ : Subgroup ↥(fsuUL T L I)), ((x : ↥(fsuUL T L I)) : G) ≠ 1 →
-      Multiplicative.toAdd (D.β x) ≠ 0 := by
-    intro x hx h0
-    apply hx
-    have h1 : D.β x = 1 := by
-      have : D.β x = Multiplicative.ofAdd 0 := by rw [← h0]; rfl
-      rw [this]; rfl
-    have h2 := hβinj (h1.trans (map_one D.β).symm)
-    rw [h2]
-    rfl
-  obtain ⟨γ, hγ⟩ := L3.act_trans _ _ (hne a' ha1) (hne b' hb1)
-  have h1 := D.β_rho γ ⟨a, ha⟩ trivial trivial
-  have h2 : D.β ⟨D.rho γ ⟨a, ha⟩, trivial⟩ = D.β b' := by
-    rw [h1, hγ]
-    rfl
-  have h3 := hβinj h2
-  obtain ⟨⟨l, hlN⟩, hl, hlρ⟩ := D.rho_mem γ
-  refine ⟨l, Subgroup.mem_subgroupOf.mp hl, ?_⟩
-  have h4 : ((D.rho γ ⟨a, ha⟩ : ↥(fsuUL T L I)) : G) = b := congrArg (fun x => (x.1 : G)) h3
-  rw [← hlρ, A1b.conjAct_coe] at h4
-  exact h4
 
 theorem not_le_fsuM_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hI16 : ASInputs.AS_I_1_6) (h1013 : Stmt10_1_3) (h1029 : Stmt10_2_9)
@@ -156,16 +122,16 @@ theorem false_three_a (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
   set A := conjSubgroup X g ⊓ fsuM T L with hA
   have hXV := le_V_of_eq ht hX
   have hWel : IsElemAbelian 2 (conjSubgroup X g) :=
-    B2F.isElemAbelian_mono (conjSubgroup_mono_left g hXV) (isElemAbelian_conjSubgroup hV g)
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono inf_le_left hWel
+    Fan86.Sigma3.elem_mono (conjSubgroup_mono_left g hXV) (isElemAbelian_conjSubgroup hV g)
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono inf_le_left hWel
   have hX16 : Nat.card ↥(conjSubgroup X g) = 16 := by
-    rw [card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
     rcases hX with rfl | rfl
     · exact h16
     · rw [V2_eq_conjugate ht]
-      exact (card_conjSubgroup _ _).trans h16
+      exact (S153E.card_conjSubgroup153 _ _).trans h16
   have hA8 : 8 ≤ Nat.card A := by
-    have h1 := card_eq_two_pow_mul (B2F.isPGroup_of_isElemAbelian hWel)
+    have h1 := card_eq_two_pow_mul (G92.isPGroup_two_of_elem hWel)
       (inf_le_left : A ≤ conjSubgroup X g)
     rw [hX16] at h1
     have h2 : 2 ^ mQuot (conjSubgroup X g) A ≤ 2 := by
@@ -189,7 +155,7 @@ theorem false_three_a (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
         · exact absurd ((SecA.conjugate_eq_self_iff.mpr (hAN ha)).symm.trans h1.1)
             (V1_ne_V2 h37 h38 h ht htn)
     have hr := rank_le_X hD ht hY A hAY hAel
-    have h1 := card_eq_two_pow_mul (B2F.isPGroup_of_isElemAbelian hAel)
+    have h1 := card_eq_two_pow_mul (G92.isPGroup_two_of_elem hAel)
       (inf_le_left : A ⊓ Subgroup.centralizer (Y : Set G) ≤ A)
     have hne : A ⊓ Subgroup.centralizer (Y : Set G) ≠ ⊥ := by
       intro hbot

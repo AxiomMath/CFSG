@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroCoordDefs
 public import Mathlib.LinearAlgebra.Reflection
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,26 +12,6 @@ namespace CFSG.StandardType
 section
 
 variable {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V] {m : ℕ}
-
-private lemma ggCZ_two_ne_zero (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (ZMod p) p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h')
-
-private lemma ggCZ_coord_sum {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p) V}
-    (hd : GGCZDual e φ) (v : V) (k : Fin m) :
-    φ k (∑ j, φ j v • e j) = φ k v := by
-  rw [map_sum]
-  simp only [map_smul, smul_eq_mul]
-  have hsum : (∑ j, φ j v * (if k = j then 1 else 0)) = φ k v := by
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro j _ hjk
-      rw [ite_eq_right (Ne.symm hjk), mul_zero]
-    · intro hk
-      exact absurd (Finset.mem_univ k) hk
-  simpa only [hd k] using hsum
 
 private lemma ggCZ_coord_c {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p) V}
     (hd : GGCZDual e φ) (v : V) :
@@ -618,7 +599,7 @@ theorem ggCZWB_refl (hp2 : p ≠ 2) {e : Fin m → V} {φ : Fin m → Module.Dua
           ring
         have hvi : φ i v ≠ 0 := by
           rw [hv_eq]
-          exact neg_ne_zero.mpr (ggCZ_two_ne_zero hp2)
+          exact neg_ne_zero.mpr (two_ne_zero_of_ne_two hp2)
         have hwi : φ i w = 0 := by
           simp only [w, hact' j, hsj, map_sub, map_smul, hd i j,
             ite_eq_right (Ne.symm hji), smul_eq_mul]
@@ -628,7 +609,7 @@ theorem ggCZWB_refl (hp2 : p ≠ 2) {e : Fin m → V} {φ : Fin m → Module.Dua
           ring
         have hwj : φ j w ≠ 0 := by
           rw [hwj_eq]
-          exact neg_ne_zero.mpr (ggCZ_two_ne_zero hp2)
+          exact neg_ne_zero.mpr (two_ne_zero_of_ne_two hp2)
         have hw0 : w ≠ 0 := fun h => hwj (by rw [h, map_zero])
         exact (ggCZ_false_of_two_moves hr.2 hv hw (fun h => hvi (by rw [h, map_zero]))
           hvi hwi hw0).elim
@@ -734,7 +715,7 @@ theorem ggCZWB_refl (hp2 : p ≠ 2) {e : Fin m → V} {φ : Fin m → Module.Dua
           ring
         have hwk : φ k w ≠ 0 := by
           rw [hwk_eq]
-          exact neg_ne_zero.mpr (ggCZ_two_ne_zero hp2)
+          exact neg_ne_zero.mpr (two_ne_zero_of_ne_two hp2)
         have hw0 : w ≠ 0 := fun h => hwk (by rw [h, map_zero])
         exact (ggCZ_false_of_two_moves hr.2 hv hw (fun h => hvi (by rw [h, map_zero]))
           hvi hwi hw0).elim
@@ -1155,7 +1136,7 @@ theorem ggCZWB_not_mem_H (hp2 : p ≠ 2) (hm : 2 ≤ m) {e : Fin m → V}
   have hw1 : w i1 = 1 ∨ w i1 = -1 := hw i1
   have hw0sq : w i0 * w i0 = 1 := by
     rcases hw0 with h | h <;> rw [h] <;> norm_num
-  have h2 : (2 : ZMod p) ≠ 0 := ggCZ_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have h2inv : (2 : ZMod p)⁻¹ ≠ 0 := inv_ne_zero h2
   have hzero : w i0 * w i1 ≠ 0 := by
     apply mul_ne_zero

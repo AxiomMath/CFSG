@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Star36a
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneSixSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -46,7 +48,7 @@ theorem star_a_of_stronglyEmbedded (hU : uniqueFourUnique G) {N : Subgroup G}
       have hnorm := hNs.normalizer_le hYne hYp hYN
       intro x hx
       exact Subgroup.mem_subgroupOf.2
-        (hnorm (map_normalizer_subtype_le_uc6 Y (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)))
+        (hnorm (map_subtype_normalizer_le Y (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)))
     · refine iSup_le fun Y => iSup_le fun hYS => iSup_le fun hY2 => iSup₂_le fun K hK => ?_
       obtain ⟨hKmax, hYK⟩ := hK
       obtain ⟨R, hRne, hR2, rfl⟩ := hKmax.1
@@ -55,14 +57,14 @@ theorem star_a_of_stronglyEmbedded (hU : uniqueFourUnique G) {N : Subgroup G}
       have hloc : IsTwoLocal (Subgroup.normalizer (R.map H.subtype : Set G)) :=
         ⟨_, hR₀ne, hR2.map H.subtype, rfl⟩
       have hYle : Y.map H.subtype ≤ Subgroup.normalizer (R.map H.subtype : Set G) := fun y hy =>
-        map_normalizer_subtype_le_uc6 R (Subgroup.map_mono hYK hy)
+        map_subtype_normalizer_le R (Subgroup.map_mono hYK hy)
       have h2 : 2 ≤ Open.pRank q (Y.map H.subtype) :=
         hY2.trans_le (CFSG.SectionRank.pRank_le_map hq.1.1.one_lt H.subtype H.subtype_injective Y)
       have hYN : Y.map H.subtype ≤ N := (Subgroup.map_mono hYS).trans hSN
       have hle' := sec61 hU hN hq hYN h2 hloc hYle
       intro x hx
       exact Subgroup.mem_subgroupOf.2
-        (hle' (map_normalizer_subtype_le_uc6 R (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)))
+        (hle' (map_subtype_normalizer_le R (Subgroup.mem_map.2 ⟨x, hx, rfl⟩)))
   intro hsup
   rw [hsup] at hle
   exact HnN (Subgroup.subgroupOf_eq_top.1 (top_le_iff.1 hle))

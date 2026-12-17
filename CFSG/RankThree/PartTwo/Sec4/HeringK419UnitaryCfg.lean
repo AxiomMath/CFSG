@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryE9
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryE9Gen
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryE27
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryTwoRank
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -58,7 +59,7 @@ theorem UCfg.false_of_hom (c : UCfg L a haN m) {Y' : Type} [Group Y'] [Finite Y'
     · rintro _ ⟨x, rfl⟩
       exact hinn x
     · exact Subgroup.zpowers_le.mpr hα
-  have hFm : CFSG.Assembly.IsElemAbelian 3 (F.map φ) := Sec4.isElemAbelian_map φ hF
+  have hFm : CFSG.Assembly.IsElemAbelian 3 (F.map φ) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ hF
   have h9 := hN _ hFm hFN
   rw [Subgroup.card_map_of_injective hφ, hF27] at h9
   omega
@@ -79,7 +80,7 @@ theorem UCfg.false_of_two_pow_fifteen (c : UCfg L a haN m) {M : ℕ}
   have hm3 := c.three_le
   rcases (show m = 3 ∨ 5 ≤ m by obtain ⟨j, hj⟩ := c.odd; omega) with rfl | h5
   · apply h19
-    rw [Item419Res3.card_projSU_three_two_three] at hKM
+    rw [PGLModel.card_projSU_three_eight] at hKM
     exact (show (19 : ℕ) ∣ 5515776 by norm_num).trans hKM
   · exact h15 ((pow_dvd_pow 2 (by omega)).trans
       ((Item419Res3.two_pow_dvd_card_projSU_three_two c.odd).trans hKM))
@@ -105,7 +106,7 @@ theorem UCfg.false_of_inner (c : UCfg L a haN m)
     (MulAut.conj : L ⧸ aschbacherSolvableCore 3 L →*
       MulAut (L ⧸ aschbacherSolvableCore 3 L)).range (fun x => ⟨x, rfl⟩) hα ?_
   intro F hF hFi
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
   have hk2 : k ≤ 2 := (Sec4.le_pRank_of_le_inner e hF hFi hk).trans hS
   rw [hk]
   calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2

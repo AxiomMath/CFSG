@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256n
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +43,7 @@ theorem qGen3ExcInndiagF3_holds : Inputs256i.QGen3ExcInndiagF3 := by
     exists_langSetup_of_inner_untw hτ hp hpK' (Or.inl hp5) hmon hperf α (rootDiagUnit τ b * j)
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hα hp1 hh1
   exact qGenCoprime_three_of_langSetup S hp hp5 (excRationalLieTypesP_charQ hp hp2) hKc ι hinj hrange α hconj hT
-    hap h1 (langSetup_hTame S hT hap h1)
+    hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S hT hap h1)
 
 theorem qGen3TwE6InndiagF3_holds : Inputs256i.QGen3TwE6InndiagF3 := by
   intro K _ _ hK σ hσ p hp hp2 hp3 h hp1 hh1
@@ -60,7 +61,7 @@ theorem qGen3TwE6InndiagF3_holds : Inputs256i.QGen3TwE6InndiagF3 := by
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow (n := 1 * 2) hℓ (by omega)
       (by rw [hK, ← pow_mul])
   exact qGenCoprime_three_of_langSetup S hp hp5 (excRationalLieTypesP_charQ hp hp2) hKℓ ι hinj hrange _ hconj hT
-    hap h1 (langSetup_hTame S hT hap h1)
+    hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S hT hap h1)
 
 theorem qGen3TriD4InnerF3_holds : Inputs256i.QGen3TriD4InnerF3 := by
   intro q hv hq3 hf p hp hp2 hp3 t ht
@@ -73,7 +74,7 @@ theorem qGen3TriD4InnerF3_holds : Inputs256i.QGen3TriD4InnerF3 := by
   refine Inputs256i.qGenCoprime_of_congr eK _ ?_
   rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj]
   have hφ : orderOf (MulAut.conj (eK t)) = p := by
-    rw [← CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, Inputs256f.orderOf_congr]
+    rw [← CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, orderOf_congr]
     exact ht
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
@@ -90,7 +91,7 @@ theorem qGen3TriD4InnerF3_holds : Inputs256i.QGen3TriD4InnerF3 := by
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow (n := 1 * 3) hℓ (by omega)
       (by rw [hK, ← pow_mul])
   exact qGenCoprime_three_of_langSetup S hp hp5 (excRationalLieTypesP_charQ hp hp2) hKℓ ι hinj hrange _ hconj hT
-    hap h1 (langSetup_hTame S hT hap h1)
+    hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S hT hap h1)
 
 end Residuals
 

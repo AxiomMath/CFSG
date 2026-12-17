@@ -2,11 +2,17 @@ module
 
 public import CFSG.Sporadic.J4.QT2LocBasic
 public import CFSG.Sporadic.J4.QT2LocZProof
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Check
 public import CFSG.Sporadic.J4.QT2LocFixMainBase
 public import CFSG.Sporadic.J4.QT2LocUniqBase
-public import CFSG.Sporadic.J4.QT2LocUniqCheck
 public import Certificates.Certificate4008
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.J4Q.C4002
+import Certificates.Kernel.J4Q.C4010
+import Certificates.Kernel.J4Q.Orb
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Native
+public import Certificates.Certificate4028
+import CFSG.Shared.Sporadic.Schreier.J4SNoCompCoverBase
 
 public section
 
@@ -27,42 +33,25 @@ theorem Rel_smul_w₀_b (hF : J4Basic) {ℓ : ℕ} {g : J} {q : Row} :
     rwa [← mul_smul, mul_assoc, mul_inv_cancel, mul_one] at this
   · exact fun h => ⟨g, rfl, h⟩
 
-theorem rep_zero_b : rep 0 = w₀ := by
-  rw [rep_eq]
-  simp [uElt, pathElt, repPaths]
-
-theorem smul_rep_form_b (hM : MatFacts) {ℓ : ℕ} {h h' : J} (hh' : h' ∈ Hj) :
-    (h * (pathElt (repPaths.getD ℓ []))⁻¹ * h') • w₀ = h • rep ℓ := by
-  rw [mul_smul, mul_smul, smul_root_of_mem_Hj hM hh', rep_eq]
-  rfl
-
-theorem fix2B_facts_b : ∀ l ∈ List.range' 1 4, ∀ c ∈ tMasks,
-    differs (frApply (frTable (etaRows (uTab (locMats ()) (locInvs ())) 11 c))
-      (pathVec (repPaths.getD l []))) (pathVec (repPaths.getD l [])) = true := by
-  have h := chkFix2B_true
-  unfold chkFix2B at h
-  simp only [List.all_eq_true] at h
-  exact h
-
 theorem fix2B_subset_b
     (hF : J4Basic) {c : ℕ} (hc : c ∈ tMasks) {g : J}
     (hfix : eta uJ 11 c • (g • w₀) = g • w₀) :
     g • w₀ = w₀ ∨ g • w₀ ∈ Dlt 5 ∨ g • w₀ ∈ Dlt 6 := by
   have hM := hF.mat
   obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := Certificates.certificate4008.1 g
-  rw [smul_rep_form_b hM hh'] at hfix ⊢
+  rw [smul_rep_form hM hh'] at hfix ⊢
   have h1 : (h⁻¹ * eta uJ 11 c * h) • rep ℓ = rep ℓ := by
     rw [mul_smul, mul_smul, hfix, inv_smul_smul]
   obtain ⟨c', hc', hc'e⟩ := (tSet_conj hM h hh).2 _ (⟨c, hc, rfl⟩ : eta uJ 11 c ∈ tSet)
   rw [hc'e] at h1
   interval_cases ℓ
   · left
-    rw [rep_zero_b]
+    rw [rep_zero]
     exact smul_root_of_mem_Hj hM hh
-  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts_b _ (by decide) c' hc'))
-  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts_b _ (by decide) c' hc'))
-  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts_b _ (by decide) c' hc'))
-  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts_b _ (by decide) c' hc'))
+  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts _ (by decide) c' hc'))
+  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts _ (by decide) c' hc'))
+  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts _ (by decide) c' hc'))
+  · exact absurd h1 (eta_moves_rep hM (by norm_num) (fix2B_facts _ (by decide) c' hc'))
   · exact Or.inr (Or.inl ⟨h, hh, rfl⟩)
   · exact Or.inr (Or.inr ⟨h, hh, rfl⟩)
 
@@ -109,7 +98,7 @@ theorem card_inter_le_b
       have hc0 : c ≠ 0 := by
         rintro rfl
         exact h1 (by rw [hc, eta_zero])
-      rcases mask_cover c hcl with h0 | hT | hZ
+      rcases CertificateChecks.KernelJ4Q.c4010 c hcl with h0 | hT | hZ
       · exact absurd h0 hc0
       · exfalso
         have hxT : h⁻¹ * x * h ∈ tSet := ⟨c, hT, hc⟩
@@ -180,10 +169,10 @@ theorem centralizer_le_Hj_of_T_b
 
 theorem centralizer_eta_one_le_Hj_b
     (hF : J4Basic) {x : J} (hx : x * eta uJ 11 1 = eta uJ 11 1 * x) : x ∈ Hj :=
-  centralizer_le_Hj_of_T_b hF one_mem_tMasks hx
+  centralizer_le_Hj_of_T_b hF CertificateChecks.KernelJ4Q.one_mem hx
 
 theorem Dlt_five_card_b (hM : MatFacts) : (Dlt 5).ncard ≤ 15180 :=
-  Dlt_card_le_of_vorb hM B7.orb5_ok (rep_toVec hM (by norm_num))
+  Dlt_card_le_of_vorb hM Certificates.certificate4028 (rep_toVec hM (by norm_num))
 
 theorem dlt_filter_bound_b
     (hF : J4Basic) (ℓ : ℕ) {m dl : ℕ}
@@ -274,7 +263,7 @@ theorem card_Omega_le_b
   have b6 : {v | v ∈ Dlt 6 ∧ RIn v z}.ncard ≤ 16 := by
     have := dlt_filter_bound_b hF 6 (m := 1) (dl := 28336)
       (ZE'_card_le hM (by norm_num) (pathInv_get (by norm_num)) c6.le)
-      (Dlt_card_le_of_vorb hM orb6_ok (rep_toVec hM (by norm_num))) hz
+      (Dlt_card_le_of_vorb hM CertificateChecks.KernelJ4Q.orb6_vorbOK (rep_toVec hM (by norm_num))) hz
     omega
   refine (Set.ncard_le_ncard (Omega_subset_b hF) (Set.toFinite _)).trans ?_
   refine (Set.ncard_union_le _ _).trans ?_
@@ -339,7 +328,7 @@ theorem card_centralizer_of_mem_Zl_b
     (hx : x ∈ Zl) : Nat.card ↥(Subgroup.centralizer ({x} : Set J)) = 21799895040 := by
   have hM := hF.mat
   obtain ⟨h, -, e⟩ := Zl_trans hM _ z0_mem_Zl x hx
-  rw [← e, card_centralizer_singleton_conj]
+  rw [← e, natCard_centralizer_conj]
   exact card_centralizer_Zl_b hF z0_mem_Zl
     (dvd_card_centralizer_of_b hM y7Word (by norm_num) y7Word_check)
     (dvd_card_centralizer_of_b hM y11Word (by norm_num) y11Word_check)

@@ -25,7 +25,7 @@ theorem rank3II_6_4_1_of_item3_10_small (h310 : Item3_10_small) : Item6_4_1 := b
       ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
   obtain ⟨-, hMV, hVab⟩ := hVmax.prop
   have hV2 : Nat.card V ≤ 2 := by
-    obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hVab).exists_card_eq
+    obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab).exists_card_eq
     have hk1 : k ≤ 1 := by
       by_contra h
       push Not at h

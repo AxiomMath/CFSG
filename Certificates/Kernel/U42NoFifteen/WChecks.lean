@@ -6,7 +6,6 @@ public import Certificates.Data.Kernel.ConjCountL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43ModelInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBase
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
 
 set_option maxRecDepth 100000

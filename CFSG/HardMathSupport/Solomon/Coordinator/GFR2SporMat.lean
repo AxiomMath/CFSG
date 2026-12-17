@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporRed
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCard
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Mathieu
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem card_bound_of_model {G : Type*} [Group G] [Finite G] (P : Subgroup G) {S
   have h1 := h (ψ.symm s) (ψ.symm s).2 (by rw [Subgroup.orderOf_coe]; exact hs')
   rw [← map_centralizer_subtype P (ψ.symm s),
     Subgroup.card_map_of_injective P.subtype_injective] at h1
-  have h2 := map_centralizer_mulEquiv ψ (ψ.symm s)
+  have h2 := map_centralizer_singleton_eq ψ (ψ.symm s)
   rw [MulEquiv.apply_symm_apply] at h2
   rw [← h2, Subgroup.card_map_of_injective ψ.injective] at *
   exact h1

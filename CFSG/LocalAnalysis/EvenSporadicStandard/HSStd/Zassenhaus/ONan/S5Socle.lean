@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5Setting
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,25 +15,6 @@ open scoped Pointwise
 namespace Setting
 
 variable {Y : Type*} [Group Y] [Finite Y] {P : Subgroup Y}
-
-omit [Finite Y] in
-private lemma map_conj_map_conj (J : Subgroup Y) (g h : Y) :
-    (J.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      J.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  congr 1
-
-private lemma exists_mul_ne_of_not_isMulCommutative {H : Type*} [Mul H]
-    (h : ¬ IsMulCommutative H) : ∃ a b : H, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact h (isMulCommutative_iff.mpr hcon)
-
-omit [Finite Y] in
-private lemma exists_mem_mul_ne_of_not_isMulCommutative {J : Subgroup Y}
-    (h : ¬ IsMulCommutative J) : ∃ x ∈ J, ∃ y ∈ J, x * y ≠ y * x := by
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_not_isMulCommutative h
-  exact ⟨a, a.2, b, b.2, fun hh => hab (Subtype.ext hh)⟩
 
 theorem three_dvd_of_mem_lcalOf (h : Setting Y P) {J : Subgroup Y} (hJ : J ∈ lcalOf Y) :
     3 ∣ Nat.card J := by
@@ -52,7 +34,7 @@ theorem three_dvd_of_mem_lcalOf (h : Setting Y P) {J : Subgroup Y} (hJ : J ∈ l
       hD0.indep.mono hSmem, rfl⟩
   have hconj : ∀ a : Y, ∀ K ∈ S, K.map (MulAut.conj a).toMonoidHom ∈ S := by
     rintro a K ⟨g, rfl⟩
-    exact ⟨a * g, map_conj_map_conj J g a⟩
+    exact ⟨a * g, Subgroup.map_conj_map_conj J g a⟩
   have hMnormal : M.Normal :=
     ⟨fun n hn a => hD.conj_mem (hconj a) hn⟩
   have hMcop : Nat.Coprime 3 (Nat.card M) := by
@@ -231,7 +213,7 @@ theorem lcalOf_subsingleton (h : Setting Y P) {J₁ J₂ : Subgroup Y} (h₁ : J
     have h1 : J₁.map (MulAut.conj ((x : Y) ^ 2)).toMonoidHom =
         (J₁.map (MulAut.conj (x : Y)).toMonoidHom).map
           (MulAut.conj (x : Y)).toMonoidHom := by
-      rw [pow_two, ← map_conj_map_conj J₁ (x : Y) (x : Y)]
+      rw [pow_two, ← Subgroup.map_conj_map_conj J₁ (x : Y) (x : Y)]
     rw [h1]
     rcases hperm₁ x with hh | hh
     · rw [hh]; exact hh
@@ -353,7 +335,7 @@ theorem exists_simple_normal (h : Setting Y P) :
       centralizer (N : Set Y) = ⊥ ∧ 3 ∣ Nat.card N := by
   have hsol : CFSG.solvableRadical Y = ⊥ := h.solvableRadical_eq_bot
   have hF : CFSG.generalizedFitting Y = CFSG.layer Y :=
-    generalizedFitting_eq_layer_of_solvableRadical_eq_bot hsol
+    LocalAnalysis.WeakClosure81.MinCex183.w183_generalizedFitting_eq_layer hsol
   have hlayer_ne : CFSG.layer Y ≠ ⊥ := by
     intro hbot
     have hC := CFSG.centralizer_generalizedFitting_le Y
@@ -372,7 +354,7 @@ theorem exists_simple_normal (h : Setting Y P) :
     intro hemp
     apply hlayer_ne
     rw [← (isDirectProduct_lcalOf_layer hsol).sSup_eq, hemp, sSup_empty]
-  obtain ⟨J, hJ⟩ := Set.nonempty_iff_ne_empty.mpr hlcal_ne
+  obtain ⟨J, hJ⟩ := Set.ne_empty_iff_nonempty.mp hlcal_ne
   have hsingle : lcalOf Y = {J} := by
     ext K
     refine ⟨fun hK => ?_, fun hK => ?_⟩

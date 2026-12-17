@@ -53,9 +53,9 @@ theorem blockGroup_comm_rootDiagUnit_zetaVec {Ω : Type} [Field Ω] {ζ : Ωˣ} 
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
     rcases hi with rfl | rfl | rfl
     · simp only [h0, rootChar_zero, Pi.one_apply]
-    · simp only [h1, rootChar_neg' (b := zetaVec ζ hζ v) (x := σ 0 1), hα', inv_one,
+    · simp only [h1, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg (b := zetaVec ζ hζ v) (v := σ 0 1), hα', inv_one,
         Pi.one_apply]
-    · simp only [h2, rootChar_neg' (b := zetaVec ζ hζ v) (x := σ 0 1 + σ 1 2), rootChar_add,
+    · simp only [h2, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg (b := zetaVec ζ hζ v) (v := σ 0 1 + σ 1 2), rootChar_add,
         hα', hβ', one_mul, inv_one, Pi.one_apply]
   intro y hy
   have hset : a2Roots (a2PairE6 i).1 (a2PairE6 i).2 = a2Roots (σ 0 1) (σ 1 2) := by
@@ -74,5 +74,45 @@ theorem blockGroup_comm_rootDiagUnit_zetaVec {Ω : Type} [Field Ω] {ζ : Ωˣ} 
           (rootDiagUnit Tag.E6 (zetaVec ζ hζ v))⁻¹) *
             rootDiagUnit Tag.E6 (zetaVec ζ hζ v) := by rw [hconj]
     _ = rootDiagUnit Tag.E6 (zetaVec ζ hζ v) * ρ A := by group
+
+end CFSG.StandardType.E6ThreeModel
+
+end
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+
+public theorem frobE6_pinnedX {Ω : Type} [Field Ω] {Fr : Ω →+* Ω}
+    (γ : Fin Tag.E6.rank → ℤ) (c : Ω) :
+    frobE6 Fr (pinnedX Tag.E6 Ω γ c) = pinnedX Tag.E6 Ω γ (Fr c) := by
+  refine Units.ext ?_
+  change entrywiseHom Fr (pinnedX Tag.E6 Ω γ c : Module.End Ω (RootModule Tag.E6 Ω)) =
+    (pinnedX Tag.E6 Ω γ (Fr c) : Module.End Ω (RootModule Tag.E6 Ω))
+  exact entrywise_pinnedX Fr γ c
+
+end CFSG.StandardType.E6ThreeModel
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+
+public theorem frobE6_mem_rootSpan {Ω : Type} [Field Ω] {Fr : Ω →+* Ω}
+    {S : Set (Fin Tag.E6.rank → ℤ)} {u : ModGL Tag.E6 Ω}
+    (hu : u ∈ rootSpan Tag.E6 Ω S) :
+    frobE6 Fr u ∈ rootSpan Tag.E6 Ω S := by
+  rw [rootSpan_eq_closure] at hu ⊢
+  induction hu using Subgroup.closure_induction with
+  | mem x hx =>
+      obtain ⟨γ, hγ, c, rfl⟩ := hx
+      rw [frobE6_pinnedX]
+      exact Subgroup.subset_closure ⟨γ, hγ, Fr c, rfl⟩
+  | one => simp
+  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
+  | inv x _ hx => rw [map_inv]; exact inv_mem hx
 
 end CFSG.StandardType.E6ThreeModel

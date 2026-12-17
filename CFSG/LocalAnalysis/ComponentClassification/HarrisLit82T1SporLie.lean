@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35Rows
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEven
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUSporadic
 public import CFSG.LocalAnalysis.ComponentClassification.SteinbergMGmatFittingTransfer
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -19,14 +21,14 @@ open scoped MatrixGroups
 theorem indLieOrder_of_lieModel
     {X : Type} [Group X] {τ : StatedLieTag} {n p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : Blueprint.LieModel X τ n p f) (hs : IndShape τ n p f) : IndLieOrder (Nat.card X) := by
-  have ha := SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h
+  have ha := Blueprint.LieModel.admissible h
   obtain ⟨-, h1, h2⟩ := CatLeafProof.lieOrderFormulasInput X τ n p f ha h
   exact ⟨τ, n, p, f, hp, hp2, ha, hs, h1, h2⟩
 
 theorem oddLieOrder_of_lieModel
     {X : Type} [Group X] {τ : StatedLieTag} {n p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : Blueprint.LieModel X τ n p f) : OddLieOrder (Nat.card X) := by
-  have ha := SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h
+  have ha := Blueprint.LieModel.admissible h
   obtain ⟨-, h1, h2⟩ := CatLeafProof.lieOrderFormulasInput X τ n p f ha h
   exact ⟨τ, n, p, f, hp, hp2, ha, h1, h2⟩
 
@@ -122,7 +124,7 @@ theorem oddCore_of_free {s : TauCeti.SporadicName} (hs : CatalogueU.SporadicOddC
   rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
   have hF : CFSG.generalizedFitting S = ⊤ :=
     (CFSG.generalizedFitting_eq_componentClassification S).trans
-      CatLeaf.generalizedFitting_subgroup_eq_top_of_simple
+      GSLit.generalizedFitting_eq_top_of_simple
   let eF : CFSG.generalizedFitting S ≃* S := (MulEquiv.subgroupCongr hF).trans topEquiv
   have : IsSimpleGroup (CFSG.generalizedFitting S) := eF.isSimpleGroup
   refine hs S inferInstance ?_ ⟨eF.trans e⟩ t ht

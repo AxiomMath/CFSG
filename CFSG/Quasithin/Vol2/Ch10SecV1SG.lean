@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecV1SF
 public import CFSG.Quasithin.Background.A3Structure319Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -13,15 +15,6 @@ open scoped Matrix
 variable {H : Type} [Group H] [Finite H] {L : Subgroup H} {K : Type} [Field K] [Finite K]
   {φ : ↥L ⧸ CFSG.pCore 2 ↥L ≃* ↥(StatedSL 3 K)} {V : Subgroup H}
 
-omit [Finite H] [Finite K] in
-theorem mem_normalizer_of_normal (hVn : V.Normal) (h : H) :
-    h ∈ Subgroup.normalizer (V : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨fun hv => hVn.conj_mem v hv h, fun hv => ?_⟩
-  have := hVn.conj_mem _ hv h⁻¹
-  rwa [inv_inv, show h⁻¹ * (h * v * h⁻¹) * h = v by group] at this
-
 namespace SumTwo
 
 variable {W₀ W₁ : Subgroup H}
@@ -30,10 +23,10 @@ theorem exists_inv (S : SumTwo φ V W₀ W₁) (hVn : V.Normal) (hq : ¬ 3 ∣ N
     {h : H} {k : ℕ} (hk : orderOf h = 3 ^ k) (hhL : h ∈ Subgroup.normalizer (L : Set H)) :
     ∃ J : Subgroup H, Nonempty (NatCoord φ J) ∧ h ∈ Subgroup.normalizer (J : Set H) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set σ := conjPerm (Nat.card W₀) (mem_normalizer_of_normal hVn h) hhL with hσdef
+  set σ := conjPerm (Nat.card W₀) (normalizer_of_normal hVn h) hhL with hσdef
   have hσ : σ ^ (3 ^ k) = 1 := by
     refine Equiv.ext fun J => Subtype.ext ?_
-    rw [hσdef, conjPerm_pow, ← hk, pow_orderOf_eq_one, map_conj_one]
+    rw [hσdef, conjPerm_pow, ← hk, pow_orderOf_eq_one, conj_map_one]
     rfl
   have hP : IsPGroup 3 (Subgroup.zpowers σ) := by
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hσ)
@@ -63,7 +56,7 @@ theorem exists_natCoord_inv (hV : IsElemAbelian 2 V) (hVn : V.Normal) {s : ℕ} 
   interval_cases s
   ·
     have hV0 : V = W 0 := hVW.trans (iSup_unique W)
-    exact ⟨W 0, hc 0, hV0 ▸ mem_normalizer_of_normal hVn h⟩
+    exact ⟨W 0, hc 0, hV0 ▸ normalizer_of_normal hVn h⟩
   ·
     obtain ⟨c₀⟩ := hc 0
     obtain ⟨c₁⟩ := hc 1

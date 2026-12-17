@@ -30,13 +30,6 @@ private theorem ahm_rho_mk {G : Type} [Group G] {L : Subgroup G} {R : Type} [Gro
   rw [MulAut.congr_apply]
   simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.mapQuotient_mk]
 
-private theorem ahm_x_centralizer {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} (hCfg : GGConfig 3 B Bs x L D J) :
-    x ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hCfg.tableB_facts.2.2.2.1 hl)
-
 theorem ggR4_actionHom {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hCfg : GGConfig 3 B Bs x L D J) (hperf : commutator ↥L = ⊤)
     {R : Type} [Group R] {I : Set (MulAut R)} (θ : ↥L ⧸ Subgroup.center ↥L ≃* R)
@@ -99,7 +92,7 @@ theorem ggR4_actionHom {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : 
       have hnmx : Subgroup.normalizerMonoidHom L ⟨x, hBsN hxBs⟩ = 1 := by
         ext l
         have hcomm : (l : G) * x = x * (l : G) :=
-          (Subgroup.mem_centralizer_iff.mp (ahm_x_centralizer hCfg)) (l : G) l.2
+          (Subgroup.mem_centralizer_iff.mp (corner_x_mem_centralizer hCfg)) (l : G) l.2
         rw [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.one_apply, ← hcomm]
         simp
       have hρx : ahm_rho θ ⟨x, hBsN hxBs⟩ = 1 := by

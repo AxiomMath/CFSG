@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LieType.BorelTits.FormFlag
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -33,9 +34,9 @@ theorem conj_isTrans (hρ : IsIsometric F ρ) {h : H} {b : V} (ht : IsTrans F ρ
     IsTrans F ρ (g * h * g⁻¹) (ρ g b) := by
   intro v
   have h1 : F.β b (ρ g⁻¹ v) = F.β (ρ g b) v := by
-    rw [← hρ g b (ρ g⁻¹ v), rep_apply_inv_apply]
+    rw [← hρ g b (ρ g⁻¹ v), rep_apply_rep_inv]
   rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ht, map_add, map_smul,
-    rep_apply_inv_apply, h1]
+    rep_apply_rep_inv, h1]
 
 theorem isTrans_unique (hinj : Function.Injective ρ) {h h' : H} {b : V}
     (ht : IsTrans F ρ h b) (ht' : IsTrans F ρ h' b) : h = h' :=

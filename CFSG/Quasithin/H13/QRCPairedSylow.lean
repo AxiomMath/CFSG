@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.QRCPairedCoord
 public import CFSG.Quasithin.H13.QRCBenderAmbient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -43,14 +48,14 @@ theorem IsFieldPerm.map_stdSub_le {θ₁ : K₁ ≃* SL(2, k)} {θ₂ : K₂ ≃
     obtain ⟨σ₁, σ₂, ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩ := hr
     · refine sup_le ?_ ?_
       · rintro _ ⟨y, hy, rfl⟩
-        exact mem_sup_left (h₁.conj_mem_stdSub (hZ σ₁) hy)
+        exact Subgroup.mem_sup_left (h₁.conj_mem_stdSub (hZ σ₁) hy)
       · rintro _ ⟨y, hy, rfl⟩
-        exact mem_sup_right (h₂.conj_mem_stdSub (hZ σ₂) hy)
+        exact Subgroup.mem_sup_right (h₂.conj_mem_stdSub (hZ σ₂) hy)
     · refine sup_le ?_ ?_
       · rintro _ ⟨y, hy, rfl⟩
-        exact mem_sup_right (h₁.conj_mem_stdSub (hZ σ₁) hy)
+        exact Subgroup.mem_sup_right (h₁.conj_mem_stdSub (hZ σ₁) hy)
       · rintro _ ⟨y, hy, rfl⟩
-        exact mem_sup_left (h₂.conj_mem_stdSub (hZ σ₂) hy)
+        exact Subgroup.mem_sup_left (h₂.conj_mem_stdSub (hZ σ₂) hy)
   exact key ⟨x, hx, rfl⟩
 
 theorem fieldPerm_le_normalizer {θ₁ : K₁ ≃* SL(2, k)} {θ₂ : K₂ ≃* SL(2, k)} {R : Subgroup A}
@@ -105,7 +110,7 @@ theorem stdSub_conj {X : Subgroup A} (θ : X ≃* SL(2, k)) (Z : Subgroup SL(2, 
     have hmem : c * y * c⁻¹ ∈ X := by
       have h1 : X.map (MulAut.conj c).toMonoidHom = X := by
         conv_lhs => rw [← hX]
-        rw [← map_conj_mul, mul_inv_cancel]
+        rw [← map_conj_mul_eq, mul_inv_cancel]
         have : (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A := by
           ext y
           simp
@@ -163,7 +168,7 @@ theorem exists_fieldPerm_coords [CharP k 2] [Finite k] (hk : Nat.card k = 2 ^ n)
     hc a (stdSub_le _ _ ha) b (stdSub_le _ _ hb)
   have hU2 : IsPGroup 2 U :=
     (isPGroup_stdSub_upperUnipotent hk θ₁).to_sup_of_normal_left'
-      (isPGroup_stdSub_upperUnipotent hk θ₂) (le_normalizer_of_commute hcU)
+      (isPGroup_stdSub_upperUnipotent hk θ₂) (le_normalizer_of_elementwise_commute hcU)
   set P := U ⊔ R with hPdef
   have hP2 : IsPGroup 2 P := hU2.to_sup_of_normal_left' hR2 hRU
   have hPK : P ⊓ K = U := by
@@ -181,10 +186,10 @@ theorem exists_fieldPerm_coords [CharP k 2] [Finite k] (hk : Nat.card k = 2 ^ n)
     simpa using hu
   have hKP : K ⊔ P = ⊤ := eq_top_iff.2 (hKRt ▸ sup_le_sup_left le_sup_right K)
   have hcK : Nat.card K = Nat.card Ū * Ū.index * (Nat.card Ū * Ū.index) := by
-    rw [card_sup_of_commute hc hd, Nat.card_congr θ₁.toEquiv, Nat.card_congr θ₂.toEquiv,
+    rw [reduce_card_sup hc hd, Nat.card_congr θ₁.toEquiv, Nat.card_congr θ₂.toEquiv,
       card_mul_index]
   have hcUU : Nat.card U = Nat.card Ū * Nat.card Ū := by
-    rw [card_sup_of_commute hcU (eq_bot_iff.2 ((inf_le_inf (stdSub_le _ _) (stdSub_le _ _)).trans
+    rw [reduce_card_sup hcU (eq_bot_iff.2 ((inf_le_inf (stdSub_le _ _) (stdSub_le _ _)).trans
       hd.le)), card_stdSub, card_stdSub]
   have hrel : U.relIndex K * Nat.card U = Nat.card K := by
     have := relIndex_mul_card U K
@@ -214,10 +219,10 @@ theorem exists_fieldPerm_coords [CharP k 2] [Finite k] (hk : Nat.card k = 2 ^ n)
   rw [← SetLike.mem_coe, normal_mul K R] at hcKR
   obtain ⟨g, hg, r, hr, rfl⟩ := hcKR
   have hSP' : (S : Subgroup A) = P.map (MulAut.conj g).toMonoidHom := by
-    rw [hSP, map_conj_mul,
+    rw [hSP, map_conj_mul_eq,
       map_conj_eq_of_mem_normalizer' (le_normalizer ((le_sup_right : R ≤ P) hr))]
-  have hKN₁ : K ≤ normalizer (K₁ : Set A) := sup_le le_normalizer (le_normalizer_of_commute hc)
-  have hKN₂ : K ≤ normalizer (K₂ : Set A) := sup_le (le_normalizer_of_commute hc') le_normalizer
+  have hKN₁ : K ≤ normalizer (K₁ : Set A) := sup_le le_normalizer (le_normalizer_of_elementwise_commute hc)
+  have hKN₂ : K ≤ normalizer (K₂ : Set A) := sup_le (le_normalizer_of_elementwise_commute hc') le_normalizer
   have hg₁ : K₁.map (MulAut.conj g⁻¹).toMonoidHom = K₁ :=
     map_conj_eq_of_mem_normalizer' (hKN₁ (K.inv_mem hg))
   have hg₂ : K₂.map (MulAut.conj g⁻¹).toMonoidHom = K₂ :=
@@ -241,11 +246,11 @@ theorem exists_fieldPerm_coords [CharP k 2] [Finite k] (hk : Nat.card k = 2 ^ n)
     obtain ⟨g', hg', r', hr', rfl⟩ := haKR
     have hr'sw : K₁.map (MulAut.conj r').toMonoidHom = K₂ := by
       have h1 : K₁.map (MulAut.conj (g'⁻¹ * (g' * r'))).toMonoidHom = K₂ := by
-        rw [map_conj_mul, ha, map_conj_eq_of_mem_normalizer' (hKN₂ (K.inv_mem hg'))]
+        rw [map_conj_mul_eq, ha, map_conj_eq_of_mem_normalizer' (hKN₂ (K.inv_mem hg'))]
       rwa [inv_mul_cancel_left] at h1
     refine ⟨(MulAut.conj g).toMonoidHom r', ⟨r', hr', rfl⟩, ?_⟩
     change K₁.map (MulAut.conj (g * r' * g⁻¹)).toMonoidHom = K₂
-    rw [map_conj_mul, map_conj_mul, hg₁, hr'sw,
+    rw [map_conj_mul_eq, map_conj_mul_eq, hg₁, hr'sw,
       map_conj_eq_of_mem_normalizer' (hKN₂ hg)]
   · rw [hSP', hPdef, hUdef, Subgroup.map_sup, Subgroup.map_sup, stdSub_conj, stdSub_conj]
 

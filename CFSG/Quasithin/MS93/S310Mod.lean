@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.MSPOrd3
 public import CFSG.Quasithin.MS93.SkHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,10 +29,6 @@ namespace Setup
 
 variable {A Lt V Bk : Subgroup Γ} {a : ↥A →* Sp4 F} {βv : Γ → V4 F}
 
-theorem conj_mem {H : Subgroup Γ} {g x : Γ} (hg : g ∈ Subgroup.normalizer (H : Set Γ))
-    (hx : x ∈ H) : g * x * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.1 hg x).1 hx
-
 theorem map_one (hs : Setup A Lt V Bk a βv) : βv 1 = 0 := by
   have h := hs.map_mul 1 (one_mem _) 1 (one_mem _)
   rw [mul_one] at h
@@ -46,18 +44,18 @@ theorem comm_le (hs : Setup A Lt V Bk a βv) : ⁅V, Lt⁆ ≤ V :=
 
 theorem le_normalizer_comm (hs : Setup A Lt V Bk a βv) :
     A ≤ Subgroup.normalizer ((⁅V, Lt⁆ : Subgroup Γ) : Set Γ) :=
-  le_normalizer_commutator hs.le_normalizer_v hs.le_normalizer_lt
+  CFSG.le_normalizer_commutator_of hs.le_normalizer_v hs.le_normalizer_lt
 
 theorem map_commutator (hs : Setup A Lt V Bk a βv) (l : ↥A) {x : Γ} (hx : x ∈ V) :
     βv ⁅x, (l : Γ)⁆ = βv x - mat (a l) *ᵥ βv x := by
-  have hm : (l : Γ) * x⁻¹ * (l : Γ)⁻¹ ∈ V := conj_mem (hs.le_normalizer_v l.2) (inv_mem hx)
+  have hm : (l : Γ) * x⁻¹ * (l : Γ)⁻¹ ∈ V := conj_mem_of_mem_normalizer' (hs.le_normalizer_v l.2) (inv_mem hx)
   rw [commutatorElement_def, show x * (l : Γ) * x⁻¹ * (l : Γ)⁻¹ =
     x * ((l : Γ) * x⁻¹ * (l : Γ)⁻¹) by group, hs.map_mul x hx _ hm, hs.equiv l _ (inv_mem hx),
     hs.map_inv hx, mulVec_neg, sub_eq_add_neg]
 
 theorem map_conj_mul_inv (hs : Setup A Lt V Bk a βv) (l : ↥A) {x : Γ} (hx : x ∈ V) :
     βv ((l : Γ) * x * (l : Γ)⁻¹ * x⁻¹) = mat (a l) *ᵥ βv x - βv x := by
-  have hm : (l : Γ) * x * (l : Γ)⁻¹ ∈ V := conj_mem (hs.le_normalizer_v l.2) hx
+  have hm : (l : Γ) * x * (l : Γ)⁻¹ ∈ V := conj_mem_of_mem_normalizer' (hs.le_normalizer_v l.2) hx
   rw [hs.map_mul _ hm _ (inv_mem hx), hs.equiv l x hx, hs.map_inv hx, sub_eq_add_neg]
 
 section CharTwo
@@ -122,7 +120,7 @@ theorem comm_central {c u : Γ} (hc : c ∈ ⁅⁅V, Lt⁆, ⁅V, Lt⁆⁆) (hu 
   set V₀ := ⁅V, Lt⁆ with hV₀def
   have hDL : ⁅⁅V₀, V₀⁆, Lt⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 hD
   have hn : V₀ ≤ Subgroup.normalizer ((⁅V₀, V₀⁆ : Subgroup Γ) : Set Γ) :=
-    le_normalizer_commutator (Subgroup.le_normalizer) (Subgroup.le_normalizer)
+    CFSG.le_normalizer_commutator_of (Subgroup.le_normalizer) (Subgroup.le_normalizer)
   have h1 : ⁅⁅Lt, ⁅V₀, V₀⁆⁆, V₀⁆ = ⊥ := by
     rw [Subgroup.commutator_comm Lt, hDL, Subgroup.commutator_bot_left]
   have h2 : ⁅⁅⁅V₀, V₀⁆, V₀⁆, Lt⁆ = ⊥ := by
@@ -170,8 +168,8 @@ theorem commutator_conj_eq {x u : Γ} (hx : x ∈ ⁅V, Lt⁆) (hu : u ∈ ⁅V,
     (hl : (l : Γ) ∈ Lt) (hfix : mat (a l) *ᵥ βv x = βv x) :
     ⁅(l : Γ) * u * (l : Γ)⁻¹, x⁆ = ⁅u, x⁆ := by
   have hn := hs.le_normalizer_comm l.2
-  have hlx : (l : Γ) * x * (l : Γ)⁻¹ ∈ ⁅V, Lt⁆ := conj_mem hn hx
-  have hlu : (l : Γ) * u * (l : Γ)⁻¹ ∈ ⁅V, Lt⁆ := conj_mem hn hu
+  have hlx : (l : Γ) * x * (l : Γ)⁻¹ ∈ ⁅V, Lt⁆ := conj_mem_of_mem_normalizer' hn hx
+  have hlu : (l : Γ) * u * (l : Γ)⁻¹ ∈ ⁅V, Lt⁆ := conj_mem_of_mem_normalizer' hn hu
   set c := ((l : Γ) * x * (l : Γ)⁻¹)⁻¹ * x with hcdef
   have hcV₀ : c ∈ ⁅V, Lt⁆ := mul_mem (inv_mem hlx) hx
   have hcB : c ∈ Bk := by
@@ -217,7 +215,7 @@ theorem exists_perp {x : Γ} (hx : x ∈ ⁅V, Lt⁆) (hxe : βv x = e₁ F) {y 
       · rw [form_swap, form_e₁, hv0, neg_zero]
     obtain ⟨u₁, hu₁, hu₁v⟩ := hs.exists_comm_vec v
     have hn := hs.le_normalizer_comm l.2
-    have hlu : (l : Γ) * u₁ * (l : Γ)⁻¹ ∈ ⁅V, Lt⁆ := conj_mem hn hu₁
+    have hlu : (l : Γ) * u₁ * (l : Γ)⁻¹ ∈ ⁅V, Lt⁆ := conj_mem_of_mem_normalizer' hn hu₁
     refine ⟨(l : Γ) * u₁ * (l : Γ)⁻¹ * u₁⁻¹, mul_mem hlu (inv_mem hu₁), ?_, ?_⟩
     · rw [hs.map_conj_mul_inv l (hs.comm_le hu₁), hu₁v, hal, transv_mul_transv_mulVec_right, hyv,
         one_mul, one_smul, add_sub_cancel_left]
@@ -278,9 +276,9 @@ theorem exists_eq_commutator {x u v : Γ} (hx : x ∈ ⁅V, Lt⁆) (hxe : βv x 
       rw [commutator_eq_one_of_mem_bk hcomm hu hzB, commutatorElement_one_left]⟩⟩
   have hconj : ∀ l : ↥A, (l : Γ) ∈ Lt → P ((l : Γ) * x * (l : Γ)⁻¹) := by
     intro l hl
-    refine ⟨conj_mem (hs.le_normalizer_comm l.2) hx, fun u hu => ?_⟩
+    refine ⟨conj_mem_of_mem_normalizer' (hs.le_normalizer_comm l.2) hx, fun u hu => ?_⟩
     have hlu : (l : Γ)⁻¹ * u * (l : Γ) ∈ ⁅V, Lt⁆ := by
-      have := conj_mem (hs.le_normalizer_comm (inv_mem l.2)) hu
+      have := conj_mem_of_mem_normalizer' (hs.le_normalizer_comm (inv_mem l.2)) hu
       simpa using this
     refine ⟨(l : Γ)⁻¹ * u * (l : Γ), hlu, ?_⟩
     have hcen : ⁅(l : Γ)⁻¹ * u * (l : Γ), x⁆ ∈ Subgroup.centralizer (Lt : Set Γ) :=

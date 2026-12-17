@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.GapsFrMinusEigen
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Lift
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ private theorem eq_of_central_perfect (α : Kc ≃* Kc) {R : Subgroup Kc} (hR : 
     rw [map_commutatorElement]
     have e1 : α x = x * (x⁻¹ * α x) := by group
     have e2 : α y = y * (y⁻¹ * α y) := by group
-    rw [e1, e2, CFSG.ClassicalInvolution.ModelFacts.commutatorElement_mul_central (hc x hx)
+    rw [e1, e2, commutatorElement_mul_center (hc x hx)
       (hc y hy)]
   intro r hr
   have hr' : r ∈ ⁅R, R⁆ := by rw [hR]; exact hr
@@ -43,7 +44,7 @@ theorem alpha_mem_of_perfect (α : Kc ≃* Kc) {R : Subgroup Kc} (hR : ⁅R, R�
     obtain ⟨y₁, hy₁, c₁, hc₁, e₁⟩ := h a ha
     obtain ⟨y₂, hy₂, c₂, hc₂, e₂⟩ := h b hb
     rw [map_commutatorElement, e₁, e₂,
-      CFSG.ClassicalInvolution.RouteD.Gaps.commutator_mul_central _ _ _ _ hc₁ hc₂]
+      l3ao_comm_mul_central _ _ _ _ hc₁ hc₂]
     simp only [commutatorElement_def]
     exact R.mul_mem (R.mul_mem (R.mul_mem hy₁ hy₂) (R.inv_mem hy₁)) (R.inv_mem hy₂)
   | one => simp
@@ -153,7 +154,7 @@ section Perfect
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
   {m : ℕ}
 
-private theorem rootSL2_conj_perfect (h4 : 4 ≤ Nat.card K) (F₀ : HypFrame Q m) (a b : ℕ)
+public theorem rootSL2_conj_perfect (h4 : 4 ≤ Nat.card K) (F₀ : HypFrame Q m) (a b : ℕ)
     (ha : a < m) (hb : b < m) (hab : a ≠ b) (s t : Bool) (x : spinGroup Q) :
     ⁅(rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom,
       (rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom⁆ =
@@ -172,7 +173,7 @@ section RankOnePerfect
 variable {F : Type} [Field F] [Finite F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
 
 omit [Finite F] in
-private theorem comm_le_self (R : Subgroup (spinGroup (quadMinus n F b c))) : ⁅R, R⁆ ≤ R :=
+public theorem comm_le_self (R : Subgroup (spinGroup (quadMinus n F b c))) : ⁅R, R⁆ ≤ R :=
   Subgroup.commutator_le.mpr fun a ha b hb => by
     rw [commutatorElement_def]
     exact R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)

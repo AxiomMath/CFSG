@@ -57,8 +57,8 @@ theorem mem_omegaNbr_of_twin_labels {Φ P : Set (Subgroup Z)} (hΦ : TypeRFam r 
   have hcomm : ∀ x ∈ AE.memBar α hα b, ∀ y ∈ AE.memBar α hα (!b), x * y = y * x := by
     cases b
     · intro x hx y hy
-      exact (SecIdE2.comm_memBar_twin α hα y hy x hx).symm
-    · exact SecIdE2.comm_memBar_twin α hα
+      exact (PhilipHall.Frame.TwinThin.comm_memBar_twin α hα y hy x hx).symm
+    · exact PhilipHall.Frame.TwinThin.comm_memBar_twin α hα
   have hN : AE.memBar α hα (!b) ≤
       Subgroup.normalizer (AE.memBar α hα b : Set (AE.AEQ m)) := by
     intro y hy

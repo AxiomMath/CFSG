@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.TS40d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.Quasithin.A94
 open CFSG.CGT.Timmesfeld75 CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-private theorem hcong_of' (p : ℕ) (key : ∀ c ∈ Nat.divisors 64, c % p = 64 % p → c = 64) :
-    ∀ c : ℕ, c ∣ 64 → Nat.ModEq p 64 c → c = 64 := by
-  intro c hc hmod
-  exact key c (Nat.mem_divisors.2 ⟨hc, by norm_num⟩) hmod.symm
 
 theorem Frame3.sum_Sz' (F : Frame3 G z) (hU1 : ∀ u ∈ F.U, u ≠ 1 → InZG z u)
     (hU2 : ∀ u ∈ F.U2, u ≠ 1 → InZG z u) :

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveLocal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +25,7 @@ theorem oddCore_eq_bot_of {H : Subgroup G}
   rintro M ⟨hM, hodd⟩
   have hNH : H ≤ normalizer ((M.map H.subtype : Subgroup G) : Set G) := by
     intro h hh
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨_, ⟨m, hm, rfl⟩, rfl⟩
     refine ⟨⟨h, hh⟩ * m * (⟨h, hh⟩ : H)⁻¹, hM.conj_mem m hm _, ?_⟩
     simp [MulAut.conj_apply]
@@ -111,7 +115,7 @@ theorem asc08Lemma310_of_local
     infer_instance
   have heven : Even (Nat.card (centralizer (A : Set G) ⊓ H : Subgroup G)) := by
     have hR1 : R ≠ ⊥ :=
-      AS76b.isSylowOf_ne_bot_of_even hR (AS76b.tightlyEmbedded_centralizer hstd).1
+      AS76b.isSylowOf_ne_bot_of_even hR (standardComponentIsStandard.tightlyEmbedded_centralizer hstd).1
     have h2R : 2 ∣ Nat.card R := by
       rcases hR.isPGroup.card_eq_or_dvd with h | h
       · exact absurd (Subgroup.card_eq_one.mp h) hR1
@@ -133,7 +137,7 @@ theorem asc08Lemma310_of_local
       rw [le_antisymm hAX (subgroupOf_eq_top.mp h)]
       infer_instance
   have hrank₁ : 2 ≤ Open.pRank 2 (centralizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H)) := by
-    obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hH.rank
+    obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hH.rank
     obtain ⟨c, -, hcU⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hR
       (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩) hUK
     have hEG₁ : rightConjugate U c ≤ H := hcU.trans hRG₁

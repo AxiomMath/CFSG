@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3A75D4Com
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3A75D4Spin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3A75D4Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L225Theta
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -112,7 +113,7 @@ theorem mem_sup_centralizer_d4 (hR1 : Spin8CentreFixedOutAbelian) (hR2 : Harris8
           _ = l⁻¹ * (a * g * a⁻¹ * g⁻¹) * y := by group
       have h4 : a * g * a⁻¹ * g⁻¹ = l * (l⁻¹ * (a * g * a⁻¹ * g⁻¹)) := by group
       rw [h4]
-      exact mul_mem (mem_sup_left hlL) (mem_sup_right hcz)
+      exact mul_mem (Subgroup.mem_sup_left hlL) (Subgroup.mem_sup_right hcz)
     rintro s hs ⟨n, hsn⟩
     exact mem_sup_centralizer_of_commutator hMN e hc hs hsn
   ·
@@ -135,7 +136,7 @@ theorem mem_sup_centralizer_d4 (hR1 : Spin8CentreFixedOutAbelian) (hR2 : Harris8
       intro z hz hαz
       by_contra hz1
       have hne : z ≠ z₁ := fun h => hmz₁ (h ▸ hαz)
-      have hαz₁ : α z₁ ∈ center (spinGroup (quadPlus 4 K)) := Cover.mem_center_map α hz₁
+      have hαz₁ : α z₁ ∈ center (spinGroup (quadPlus 4 K)) := aut_mem_center α hz₁
       rcases mem_klein hZ4 hZ2 hz hz₁ hz1 hz₁1 hne hαz₁ with h | h | h | h
       · exact hz₁1 (α.injective (h.trans (map_one α).symm))
       · exact hne (α.injective (hαz.trans h.symm))
@@ -153,7 +154,7 @@ theorem mem_sup_centralizer_d4 (hR1 : Spin8CentreFixedOutAbelian) (hR2 : Harris8
       have hθαz₂ : c.θ (α z₂) = 1 := by rw [hα, hθz₂, map_one]
       have hZker : center (spinGroup (quadPlus 4 K)) ≤ c.θ.ker := by
         intro z hz
-        rcases mem_klein hZ4 hZ2 hz₂ (Cover.mem_center_map α hz₂) hz₂1 hαz₂1 hαz₂.symm hz with
+        rcases mem_klein hZ4 hZ2 hz₂ (aut_mem_center α hz₂) hz₂1 hαz₂1 hαz₂.symm hz with
           h | h | h | h
         · rw [h]
           exact one_mem _
@@ -174,7 +175,7 @@ theorem mem_sup_centralizer_d4 (hR1 : Spin8CentreFixedOutAbelian) (hR2 : Harris8
         Nat.finite_of_card_ne_zero (by rw [hZ4]; norm_num)
       let φ : ↥(center (spinGroup (quadPlus 4 K))) →* ↥(center (spinGroup (quadPlus 4 K))) :=
         { toFun := fun z => ⟨(z : spinGroup (quadPlus 4 K)) * α z,
-            mul_mem z.2 (Cover.mem_center_map α z.2)⟩
+            mul_mem z.2 (aut_mem_center α z.2)⟩
           map_one' := Subtype.ext (by
             show (1 : spinGroup (quadPlus 4 K)) * α 1 = 1
             rw [map_one, one_mul])
@@ -183,7 +184,7 @@ theorem mem_sup_centralizer_d4 (hR1 : Spin8CentreFixedOutAbelian) (hR2 : Harris8
               ((a : spinGroup (quadPlus 4 K)) * α a) * ((b : spinGroup (quadPlus 4 K)) * α b)
             rw [map_mul]
             have h1 :=
-              mem_center_iff.mp (Cover.mem_center_map α a.2) (b : spinGroup (quadPlus 4 K))
+              mem_center_iff.mp (aut_mem_center α a.2) (b : spinGroup (quadPlus 4 K))
             calc (a : spinGroup (quadPlus 4 K)) * b * (α a * α b) = a * (b * α a) * α b := by
                   group
               _ = a * (α a * b) * α b := by rw [h1]
@@ -207,7 +208,7 @@ theorem mem_sup_centralizer_d4 (hR1 : Spin8CentreFixedOutAbelian) (hR2 : Harris8
       have hαx : α x = x := by
         rw [hxdef, map_mul]
         have h1 : α x₀ = x₀ * ((w : spinGroup (quadPlus 4 K)) * α w) := by rw [hw']; group
-        rw [h1, mul_assoc, mul_assoc, hZ2 _ (Cover.mem_center_map α w.2), mul_one]
+        rw [h1, mul_assoc, mul_assoc, hZ2 _ (aut_mem_center α w.2), mul_one]
       have hxθ : c.θ x = ⟨t, htL⟩ := by rw [hxdef, map_mul, hx₀, hZker w.2, mul_one]
       have hxZ : x ∉ center (spinGroup (quadPlus 4 K)) := by
         intro h
@@ -232,7 +233,7 @@ theorem mem_sup_centralizer_d4 (hR1 : Spin8CentreFixedOutAbelian) (hR2 : Harris8
         have hK3 : Fintype.card K = 3 := by
           rw [← Nat.card_eq_fintype_card, hK, hf1, pow_one]
         obtain ⟨eJ⟩ := hJiso ⟨z₁, hz₁⟩
-        have hαz₁ : α z₁ ∈ center (spinGroup (quadPlus 4 K)) := Cover.mem_center_map α hz₁
+        have hαz₁ : α z₁ ∈ center (spinGroup (quadPlus 4 K)) := aut_mem_center α hz₁
         exact false_of_sl23 htL hM hMN e (c := c) hZker hxθ hm hmo hα hαx
           (J₂ := J ⟨α z₁, hαz₁⟩) (hJx _) (hJs _) (eJ.trans (slTwoEquivZModThree hK3)) hz₁
           (hJxz _) hxZ (hJperm α ⟨z₁, hz₁⟩ ⟨α z₁, hαz₁⟩ (by
@@ -278,7 +279,7 @@ theorem fourGroupResidualStepD4_of_inputs (hR1 : Spin8CentreFixedOutAbelian)
   have hL₁N : L₁ ≤ normalizer (K : Set G) := hL₁.1.trans hWN
   set t : MBar z₁ := QuotientGroup.mk (⟨z₂, hz₂C⟩ : ↥C) with ht
   obtain ⟨hKc, hKq⟩ := F3L226.isComponentOf_hatIn hK
-  have hLs : (hatIn z₁ K).IsSubnormal := F3L226.isSubnormal_of_isComponentOf hKc
+  have hLs : (hatIn z₁ K).IsSubnormal := LocalAnalysis.UniquenessCase.UC6.N588.isSubnormal_of_isComponentOf_top hKc
   have htL : t ∈ hatIn z₁ K := mk_mem_hatIn hz₂K' hz₂C
   have ht2 : orderOf t = 2 := by
     apply orderOf_mk_mbar_eq_two

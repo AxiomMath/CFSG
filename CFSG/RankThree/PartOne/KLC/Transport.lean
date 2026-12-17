@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KLC.LayerData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,7 +10,6 @@ namespace CFSG.RankThree.PartOne.KLC
 open Subgroup CFSG CFSG.RankThree.PartOne
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.Blueprint (LieModel)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 @[expose] def LayerConclusion (p : ℕ) {G : Type} [Group G] (α : MulAut G) (X : Subgroup G) :
     Prop :=
@@ -28,48 +28,6 @@ theorem LieLayerData.layerConclusion {G : Type} [Group G] [Finite G] {p : ℕ} {
 
 variable {T T' : Type} [Group T] [Group T']
 
-theorem map_centralizer_singleton_mulEquiv' (φ : T ≃* T') (x : T) :
-    (Subgroup.centralizer ({x} : Set T)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ x} : Set T') := by
-  ext g'
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    have h := Subgroup.mem_centralizer_singleton_iff.mp hg
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    change φ g * φ x = φ x * φ g
-    rw [← map_mul, ← map_mul, h]
-  · intro hg
-    have h := Subgroup.mem_centralizer_singleton_iff.mp hg
-    refine ⟨φ.symm g', Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simp⟩
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
-theorem isComponentOf_map_mulEquiv' (φ : T ≃* T') {X D : Subgroup T}
-    (hD : IsComponentOf X D) : IsComponentOf (X.map φ.toMonoidHom) (D.map φ.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono hD.1, ?_, ?_⟩
-  · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (Subgroup.equivMapOfInjective D φ.toMonoidHom φ.injective) hD.2.1
-  · let ψ : ↥X ≃* ↥(X.map φ.toMonoidHom) :=
-      Subgroup.equivMapOfInjective X φ.toMonoidHom φ.injective
-    have h : (D.map φ.toMonoidHom).subgroupOf (X.map φ.toMonoidHom) =
-        (D.subgroupOf X).map ψ.toMonoidHom := by
-      ext g
-      constructor
-      · intro hg
-        have hg' : (g : T') ∈ D.map φ.toMonoidHom := hg
-        obtain ⟨d, hd, hdg⟩ := hg'
-        obtain ⟨y, hy, hyg⟩ := g.2
-        have : y = d := φ.injective (by rw [show φ y = (g : T') from hyg, ← hdg]; rfl)
-        refine ⟨⟨y, hy⟩, ?_, Subtype.ext hyg⟩
-        change y ∈ D
-        rw [this]
-        exact hd
-      · rintro ⟨y, hy, rfl⟩
-        exact ⟨(y : T), hy, rfl⟩
-    rw [h]
-    exact hD.2.2.map ψ.surjective
-
 theorem map_inSubgroup_layer_mulEquiv' [Finite T] [Finite T'] (φ : T ≃* T') (X : Subgroup T) :
     (inSubgroup layer X).map φ.toMonoidHom = inSubgroup layer (X.map φ.toMonoidHom) := by
   rw [inSubgroup_layer_eq_sSup, inSubgroup_layer_eq_sSup]
@@ -77,10 +35,10 @@ theorem map_inSubgroup_layer_mulEquiv' [Finite T] [Finite T'] (φ : T ≃* T') (
   · rw [Subgroup.map_le_iff_le_comap]
     refine sSup_le fun E hE => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (isComponentOf_map_mulEquiv' φ hE)
+    exact le_sSup (isComponentOf_map_mulEquiv φ hE)
   · refine sSup_le fun E' hE' => ?_
     have hE : IsComponentOf X (E'.map φ.symm.toMonoidHom) := by
-      have h := isComponentOf_map_mulEquiv' φ.symm hE'
+      have h := isComponentOf_map_mulEquiv φ.symm hE'
       have hX : (X.map φ.toMonoidHom).map φ.symm.toMonoidHom = X := by
         rw [Subgroup.map_map]
         convert Subgroup.map_id X
@@ -100,7 +58,7 @@ theorem LayerConclusion.of_mulEquiv [Finite T] [Finite T'] {p : ℕ} (φ : T ≃
     simp [MulAut.congr_apply]
   refine ⟨?_, ?_, ?_⟩
   · obtain ⟨D', hD'⟩ := hex
-    have h1 := isComponentOf_map_mulEquiv' φ.symm hD'
+    have h1 := isComponentOf_map_mulEquiv φ.symm hD'
     have hX : (X.map φ.toMonoidHom).map φ.symm.toMonoidHom = X := by
       rw [Subgroup.map_map]
       convert Subgroup.map_id X
@@ -109,7 +67,7 @@ theorem LayerConclusion.of_mulEquiv [Finite T] [Finite T'] {p : ℕ} (φ : T ≃
     rw [hX] at h1
     exact ⟨_, h1⟩
   · intro D hD hst
-    have hD' := isComponentOf_map_mulEquiv' φ hD
+    have hD' := isComponentOf_map_mulEquiv φ hD
     have hst' : ∀ g' ∈ D.map φ.toMonoidHom, MulAut.congr φ α g' ∈ D.map φ.toMonoidHom := by
       rintro _ ⟨g, hg, rfl⟩
       exact ⟨α g, hst g hg, (hαφ g).symm⟩
@@ -127,7 +85,7 @@ theorem LayerConclusion.of_mulEquiv [Finite T] [Finite T'] {p : ℕ} (φ : T ≃
           Subgroup.center ↥(D.map φ.toMonoidHom) :=
         QuotientGroup.congr (Subgroup.center ↥D) (Subgroup.center ↥(D.map φ.toMonoidHom)) e₁
           (Subgroup.map_center_eq e₁)
-      exact ⟨t', n', f', hf', lieModel_of_mulEquiv e₃.symm hmodel'⟩
+      exact ⟨t', n', f', hf', Blueprint.LieModel.of_mulEquiv e₃.symm hmodel'⟩
     · obtain ⟨u₁, hu₁, rfl⟩ := ht₁
       obtain ⟨u₂, hu₂, rfl⟩ := ht₂
       refine ⟨u₁, hu₁, φ.injective ?_, u₂, hu₂, φ.injective ?_, ?_, ?_, ?_⟩
@@ -158,7 +116,7 @@ theorem LieLayerData.conclusion_of_mulEquiv [Finite T] [Finite T'] {p : ℕ} (φ
     (h : LieLayerData p (MulAut.congr φ α) (Subgroup.centralizer ({φ x} : Set T'))) :
     LayerConclusion p α (Subgroup.centralizer ({x} : Set T)) := by
   refine LayerConclusion.of_mulEquiv φ α _ ?_
-  rw [map_centralizer_singleton_mulEquiv']
+  rw [lmap_centralizer]
   exact h.layerConclusion
 
 end CFSG.RankThree.PartOne.KLC

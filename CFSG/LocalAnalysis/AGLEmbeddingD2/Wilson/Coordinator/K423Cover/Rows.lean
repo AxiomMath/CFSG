@@ -25,7 +25,7 @@ theorem alphaNine_McL :
     CFSG.Sporadic.Schreier.mclPermEquiv
   have : Finite (Blueprint.NativeSporadic.Carrier .McL) := Finite.of_equiv _ eM.symm.toEquiv
   refine Res423Two.alphaVanishes_of_mulEquiv eM ?_
-  refine Res423Three.alphaVanishes_mclP ?_ (Res423Two.isElemAbelian_map' _ hD).2
+  refine Res423Three.alphaVanishes_mclP ?_ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD).2
   intro h
   have h9 : Nat.card (D.map eM.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective eM.injective, hD9]
@@ -37,7 +37,7 @@ theorem centralizer_le_of_map {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) 
     Subgroup.centralizer (P : Set X) ≤ P := by
   intro x hx
   have hx' : ψ x ∈ (Subgroup.centralizer (P : Set X)).map ψ.toMonoidHom := ⟨x, hx, rfl⟩
-  rw [CFSG.RankThree.Asc83Table.map_equiv_centralizer_eq] at hx'
+  rw [map_centralizer_tri] at hx'
   obtain ⟨y, hy, hyx⟩ := h hx'
   rw [← ψ.injective hyx]
   exact hy
@@ -73,7 +73,7 @@ theorem rowFacts_m22
       (∀ P : Subgroup S, Nat.card P = 9 → ∃ g : S, ∀ x ∈ P, g * x * g⁻¹ = x⁻¹) ∧
       ∀ P : Subgroup S, Nat.card P = 9 → Subgroup.centralizer (P : Set S) ≤ P := by
   refine ⟨?_, fun P hP => ?_, fun P hP => ?_⟩
-  · rw [Nat.card_congr e.toEquiv, Census.card_m22_eq]
+  · rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M22]
     decide
   · obtain ⟨g, -, hg⟩ := Sec17.Proof1721.ks1721Invert_m22 ⟨e⟩ hP
     exact ⟨g, hg⟩

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Notation
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.LocalAnalysis.ComponentClassification.SolvableKernelContainment
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,13 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem normal_subgroupOf_of_le_normalizer {Y N : Subgroup G}
-    (hYN : Y ≤ Subgroup.normalizer (N : Set G)) : (N.subgroupOf Y).Normal := by
-  refine ⟨fun n hn y => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have := (Subgroup.mem_normalizer_iff.mp (hYN y.2) n).mp hn
-  simpa using this
 
 theorem eq_top_of_isPerfect_of_isSolvable_quotient {Y : Type*} [Group Y] [Finite Y]
     (hYp : Group.IsPerfect Y) (M : Subgroup Y) [M.Normal] (hs : Group.IsSolvable (Y ⧸ M)) :
@@ -45,7 +42,7 @@ theorem le_of_le_normalizer_of_isQuasisimple {Y N Y0 : Subgroup G}
     solvable_prime_complement_core_characterization (H := ↥Y) Nat.prime_three
   have : θ.Characteristic := hθc
   set M : Subgroup Y := N.subgroupOf Y with hM
-  have hMn : M.Normal := normal_subgroupOf_of_le_normalizer hYN
+  have hMn : M.Normal := subgroupOf_normal_of_le hYN
   set π := QuotientGroup.mk' θ with hπ
   have hMπ : (M.map π).Normal := hMn.map π (QuotientGroup.mk'_surjective θ)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hYq hMπ with htop | hcen
@@ -407,19 +404,6 @@ noncomputable def thetaQuotEquiv {P Q : Type*} [Group P] [Group Q] [Finite P] (e
     P ⧸ aschbacherSolvableCore 3 P ≃* Q ⧸ aschbacherSolvableCore 3 Q :=
   QuotientGroup.congr _ _ e (CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv Nat.prime_three e)
 
-theorem isPerfect_of_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q)
-    (h : Group.IsPerfect P) : Group.IsPerfect Q :=
-  Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-
-theorem isQuasisimple_theta_of_mulEquiv {P Q : Type*} [Group P] [Group Q] [Finite P]
-    (e : P ≃* Q) (h : IsQuasisimple (P ⧸ aschbacherSolvableCore 3 P)) :
-    IsQuasisimple (Q ⧸ aschbacherSolvableCore 3 Q) :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv (thetaQuotEquiv e) h
-
-theorem card_center_quot_of_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) :
-    Nat.card (P ⧸ Subgroup.center P) = Nat.card (Q ⧸ Subgroup.center Q) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
-
 end Transport
 
 
@@ -445,13 +429,13 @@ theorem le_sup_theta_centralizer {d : G} {K Yd YB N L0 : Subgroup G}
   set L0' := L0.subgroupOf C
   have eY := (Subgroup.subgroupOfEquivOfLe hYdC).symm
   have eB := (Subgroup.subgroupOfEquivOfLe hYBC).symm
-  have hY'p : Group.IsPerfect Y' := isPerfect_of_mulEquiv eY hYdp
-  have hY'q := isQuasisimple_theta_of_mulEquiv eY hYdq
-  have hY0'p : Group.IsPerfect Y0' := isPerfect_of_mulEquiv eB hYBp
-  have hY0'q := isQuasisimple_theta_of_mulEquiv eB hYBq
+  have hY'p : Group.IsPerfect Y' := isPerfect_of_equiv eY hYdp
+  have hY'q := Sec15.Sylow155R3.Thm90.isQuasisimple_thetaQuot_of_mulEquiv eY hYdq
+  have hY0'p : Group.IsPerfect Y0' := isPerfect_of_equiv eB hYBp
+  have hY0'q := Sec15.Sylow155R3.Thm90.isQuasisimple_thetaQuot_of_mulEquiv eB hYBq
   have hY0'3 : 3 ∣ Nat.card ((Y0' ⧸ aschbacherSolvableCore 3 Y0') ⧸
       Subgroup.center (Y0' ⧸ aschbacherSolvableCore 3 Y0')) := by
-    rwa [← card_center_quot_of_mulEquiv (thetaQuotEquiv eB)]
+    rwa [← card_quotient_center_congr (thetaQuotEquiv eB)]
   have hY0'Y' : Y0' ≤ Y' := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hYBYd (Subgroup.mem_subgroupOf.mp hx))
   have hL0'K' : L0' ≤ K' := fun x hx =>

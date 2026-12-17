@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.TwistedACo
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.TwistedAStable
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedA
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Reduce
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -83,7 +84,7 @@ theorem false_of_centCycBar_torus_twistedA {X : Type} [Group X] [Finite X] {p : 
     have htc : (t : GL (HypIndex r ε) K) ^ p = GeneralLinearGroup.scalar (HypIndex r ε) c := by
       rw [← hc, Subgroup.coe_pow]
     exact squarefree_minpoly_toLin_of_pow_eq_scalar (t : GL (HypIndex r ε) K)
-      (natCast_ne_zero_of_odd_of_charTwo (hp.odd_of_ne_two hp2)) htc
+      (cast_ne_zero_of_odd (hp.odd_of_ne_two hp2)) htc
   have hfix : ∀ y : hypSU hK r ε, Commute y t → y ∈ J.comap cov :=
     forall_commute_mem_of_no_perfect hK hf2 hr hε T hT htJ hsq fun V hVc hV =>
       eq_bot_of_perfect_commute hker htv h.triv hVc hV

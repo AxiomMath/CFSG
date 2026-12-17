@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cRefl
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -58,13 +59,13 @@ theorem tau_ne_t (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     calc k * (a₁ * a₂ * a₃ * a₄) * k⁻¹
         = (k * a₁ * k⁻¹) * (k * a₂ * k⁻¹) * (k * a₃ * k⁻¹) * (k * a₄ * k⁻¹) := by group
       _ = a₁ * (a₂ * t) * a₃ * a₄ := by
-          rw [conj_eq_of_comm c1, hka, conj_eq_of_comm c3, conj_eq_of_comm c4]
+          rw [conj_of_comm c1, hka, conj_of_comm c3, conj_of_comm c4]
       _ = a₁ * a₂ * (t * a₃) * a₄ := by group
       _ = a₁ * a₂ * (a₃ * t) * a₄ := by rw [F.t₃]
       _ = a₁ * a₂ * a₃ * (t * a₄) := by group
       _ = a₁ * a₂ * a₃ * (a₄ * t) := by rw [F.t₄]
       _ = a₁ * a₂ * a₃ * a₄ * t := by group
-  rw [h, conj_eq_of_comm ct, F.tt] at e
+  rw [h, conj_of_comm ct, F.tt] at e
   exact (stdOf H).datum.hz.ne_one (by rw [e])
 
 theorem uW_mem (fr : AE6Frame K K' K₃ K₄ W t u₁ u₂ a₁ a₂ a₃ a₄ y) : a₁ * a₂ ∈ W :=
@@ -96,7 +97,7 @@ theorem exists_s (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
       (s * (a₁ * a₂) * s⁻¹ = a₁ * a₂ ∨ s * (a₁ * a₂) * s⁻¹ = a₁ * a₂ * (a₁ * a₂ * a₃ * a₄)) := by
   have F := frameCalc_of H fr
   obtain ⟨hJΩ, hJz, hJD⟩ := tau_member H fr
-  have hab := abelianOf H
+  have hab := A6jA.W_comm H
   have hΩ := hypOf H
   have hJ2 : IsPGroup 2 ↥(conjSub y K) := h2gOf H _ hJΩ
   have hJsyl : IsSylow2In (conjSub y K) (conjSub y K) :=
@@ -153,7 +154,7 @@ theorem exists_s (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     · right
       calc A = A * w⁻¹ * w := by group
         _ = a₁ * a₂ * a₃ * a₄ * w := by rw [h1]
-  have htW := tmemOf H
+  have htW := A6jA.t_mem_W H
   have hstt : s * t * s⁻¹ = a₁ * a₂ * a₃ * a₄ * t := by
     rcases key t htW F.tt with h | h
     · exact absurd (by calc s * t = (s * t * s⁻¹) * s := by group
@@ -161,7 +162,7 @@ theorem exists_s (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     · exact h
   refine ⟨s, hsM, hstt, ?_, ?_⟩
   · have hτs : a₁ * a₂ * a₃ * a₄ * s = s * (a₁ * a₂ * a₃ * a₄) := hq.z_central s hs
-    exact conj_eq_of_comm hτs.symm
+    exact conj_of_comm hτs.symm
   · rcases key (a₁ * a₂) (uW_mem fr) (u_sq F.c₁₂ F.s₁ F.s₂ F.tt) with h | h
     · exact Or.inl h
     · right
@@ -249,7 +250,7 @@ theorem gen_step (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
   have F := frameCalc_of H fr
   have hΩ := hypOf H
   have hRΩ := D_memOmega H hRm
-  have hab := abelianOf H
+  have hab := A6jA.W_comm H
   have hrN : r ∈ Subgroup.normalizer (W : Set Y) := hRm.2 hr
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hRΩ
   have hu2 := u_sq F.c₁₂ F.s₁ F.s₂ F.tt

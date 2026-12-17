@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,18 +13,6 @@ open CFSG.Open Subgroup
 section TwoElements
 
 variable {X : Type*} [Group X]
-
-theorem mem_of_two_pow_of_odd_index (N : Subgroup X) [N.Normal] (hN : Odd N.index)
-    {x : X} (hx : ∃ n : ℕ, x ^ 2 ^ n = 1) : x ∈ N := by
-  obtain ⟨n, hn⟩ := hx
-  have h1 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ 2 ^ n := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, hn, QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ N.index := orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ n) N.index := Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hN)
-  have h3 : orderOf (QuotientGroup.mk x : X ⧸ N) = 1 :=
-    (hcop.coprime_dvd_left h1).eq_one_of_dvd h2
-  exact (QuotientGroup.eq_one_iff x).1 (orderOf_eq_one_iff.1 h3)
 
 theorem mem_sylow_of_mem_normalizer [Finite X] (S : Sylow 2 X) {x : X}
     (hx : x ∈ normalizer ((S : Subgroup X) : Set X)) (h2 : ∃ k : ℕ, x ^ 2 ^ k = 1) :
@@ -39,21 +29,6 @@ theorem mem_sylow_of_mem_normalizer [Finite X] (S : Sylow 2 X) {x : X}
       obtain ⟨k, hk⟩ := h2
       exact ⟨k, Subtype.ext (by simpa using hk)⟩)
   exact (Subgroup.mem_subgroupOf.mp hmem)
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := ⟨y, hy, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := by
-      simpa [MulAut.conj_apply] using hzy
-    exact this ▸ hz
 
 end TwoElements
 
@@ -107,51 +82,13 @@ theorem fusionStronglyEmbedded_normalizer_of_ti (S : Sylow 2 X)
       ⟨u, huS, hu⟩
     by_cases hconj : (S : Subgroup X).map (MulAut.conj g⁻¹).toMonoidHom = (S : Subgroup X)
     · exact hg (by
-        have := mem_normalizer_of_map_conj_eq hconj
+        have := mem_normalizer_of_map_conj_eq' hconj
         simpa using inv_mem this)
     · have hbot := hTI g⁻¹ hconj
       have : (t : X) ∈ (S : Subgroup X) ⊓ (S : Subgroup X).map (MulAut.conj g⁻¹).toMonoidHom :=
         ⟨htS, htSg⟩
       rw [hbot] at this
       exact ht1 (Subgroup.mem_bot.mp this)
-
-theorem exists_sylow_eq_of_forall_mem_normalizer {Z : Subgroup X} (hZ : IsPGroup 2 Z)
-    (h : ∀ x ∈ normalizer (Z : Set X), (∃ k : ℕ, x ^ 2 ^ k = 1) → x ∈ Z) :
-    ∃ S : Sylow 2 X, (S : Subgroup X) = Z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hZP⟩ := hZ.exists_le_sylow
-  refine ⟨P, le_antisymm ?_ hZP⟩
-  by_contra hPZ
-  have hlt : Z.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => hPZ ?_
-    intro x hx
-    have := (Subgroup.subgroupOf_eq_top.mp htop)
-    exact this hx
-  have : Group.IsNilpotent (P : Subgroup X) := P.isPGroup.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := (P : Subgroup X))
-  have hlt2 := hnc _ hlt
-  obtain ⟨y, hyN, hyZ⟩ := IsConcreteLE.exists_of_lt hlt2
-  refine hyZ ?_
-  have hy2 : ∃ k : ℕ, (y : X) ^ 2 ^ k = 1 := by
-    obtain ⟨k, hk⟩ := P.isPGroup y
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-  have hyn : (y : X) ∈ normalizer (Z : Set X) := by
-    rw [Subgroup.mem_normalizer_iff] at hyN ⊢
-    intro x
-    constructor
-    · intro hx
-      have hxP : x ∈ (P : Subgroup X) := hZP hx
-      have := (hyN ⟨x, hxP⟩).mp (by simpa [Subgroup.mem_subgroupOf] using hx)
-      simpa [Subgroup.mem_subgroupOf] using this
-    · intro hx
-      have hxP : x ∈ (P : Subgroup X) := by
-        have h1 : (y : X) * x * (y : X)⁻¹ ∈ (P : Subgroup X) := hZP hx
-        have := (P : Subgroup X).mul_mem ((P : Subgroup X).mul_mem
-          ((P : Subgroup X).inv_mem y.2) h1) y.2
-        simpa [mul_assoc] using this
-      have := (hyN ⟨x, hxP⟩).mpr (by simpa [Subgroup.mem_subgroupOf] using hx)
-      simpa [Subgroup.mem_subgroupOf] using this
-  exact Subgroup.mem_subgroupOf.mpr (h _ hyn hy2)
 
 end StronglyEmbedded
 

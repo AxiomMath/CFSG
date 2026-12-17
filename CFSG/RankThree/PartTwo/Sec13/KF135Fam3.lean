@@ -28,7 +28,7 @@ theorem ree27_hyp_false {S : Type} [Group S] [Finite S] {p : ℕ} {P : Subgroup 
   obtain ⟨ψ⟩ := CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.nonempty_reeGamma_equiv hr hK
   set e := φ.trans ψ
   have hcard : Nat.card S = 2 ^ 3 * 3 ^ 9 * 63973 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq hK]
+    rw [Nat.card_congr e.toEquiv, SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 hK]
     norm_num
   obtain ⟨-, -, hFbar, ⟨R, -, -, -, -, hR3, hcompl⟩, -, -⟩ :=
     small_Ree_outer_three_kernel_field_complement 1 le_rfl (GaloisField 3 (2 * 1 + 1)) hK

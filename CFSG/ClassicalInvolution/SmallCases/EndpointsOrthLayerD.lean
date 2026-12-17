@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDNodes
 public import CFSG.ClassicalInvolution.RouteD.TypeULocal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -155,7 +157,7 @@ theorem exists_longRoot_of_mem [Finite G] (hp2 : p ≠ 2) (hΩ : InClass p f Ω)
   · exfalso
     have h1 : locImg Ω x M ≤ (Λ.D.hom i).range := hMR ▸ Subgroup.map_le_range _ _
     have h2 : ∀ w ∈ locImg Ω x M, w ∈ Subgroup.center (locQuot Ω x) := fun w hw =>
-      range_inf_le_center Λ.D hi ⟨h1 hw, hMi hw⟩
+      Balance.Bootstrap.range_inf_range_le_center Λ.D hi ⟨h1 hw, hMi hw⟩
     have hc : Commutes (locImg Ω x M) (locImg Ω x M) := fun u hu v _ =>
       (Subgroup.mem_center_iff.mp (h2 u hu) v).symm
     obtain ⟨z, hz⟩ := hΩ.classical M hM.1
@@ -192,7 +194,7 @@ theorem exists_other_of_self [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : 
         (centralizingLayer_le_centralizer Ω {x} w'.2)
     have hrc : r ∈ Subgroup.center (Su (GaloisField p (2 * f)) p f 4) := by
       have := isPerfect_su (p := p) (f := f) hq hn3
-      refine mem_center_of_comm_mem_center fun s => (Λ.ψ_spec hp2).1 ?_
+      refine CFSG.mem_center_of_forall_commutator_mem_center fun s => (Λ.ψ_spec hp2).1 ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]
       rw [commutatorElement_def, ← hcentral (Λ.ψ hp2 s), mul_inv_cancel_right, mul_inv_cancel]
     obtain ⟨i', hi'⟩ := hL
@@ -263,7 +265,7 @@ theorem exists_shortNode [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : In
   have hW : TwistedB2BlockPair hirr W (locImg Ω x M) (locImg Ω x Us) := by
     rw [hMR, hUsimg]
     exact hpairX
-  refine ⟨Us, hUsY, le_antisymm (commutator_self_le _) hUsperf, hUsrange,
+  refine ⟨Us, hUsY, le_antisymm (Subgroup.commutator_le_self _) hUsperf, hUsrange,
     twistedB2BlockPair_of_locImg_perfect hirr hg6 hcov h4 hP1 hMY hUsY hMperf hUsperf hW, ?_, ?_⟩
   · intro N hN j hj hNj
     have hNY : N ≤ Yl := le_centralizingLayer hN
@@ -295,7 +297,7 @@ theorem layer_le_sup [Finite G] {b c : GaloisField p f}
     exact (commutator_eq_of_isClassicalMember hz).ge.trans
       (Subgroup.commutator_mono (le_centralizingLayer hL) (le_centralizingLayer hL))
   have hperfT : (⊤ : Subgroup ↥Y) ≤ ⁅(⊤ : Subgroup ↥Y), ⊤⁆ := by
-    have := perfect_subgroupOf (le_refl Y) hperfY
+    have := typeU_perfect_subgroupOf (le_refl Y) hperfY
     rwa [Subgroup.subgroupOf_self] at this
   set O := classicalInvolutionOddCore ↥Y with hO
   set N' : Subgroup ↥Y := M.subgroupOf Y ⊔ Us.subgroupOf Y with hN'

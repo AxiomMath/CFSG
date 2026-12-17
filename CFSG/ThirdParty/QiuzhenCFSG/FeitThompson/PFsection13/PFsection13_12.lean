@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_11
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_7
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 namespace CFSG
 end CFSG
@@ -25,109 +28,6 @@ universe u
 
 /-! ## (13.12) -/
 
-
-private theorem section13_three_le_of_odd_prime {n : ℕ}
-    (hn : Nat.Prime n) (hodd : Odd n) :
-    3 ≤ n := by
-  have h2le : 2 ≤ n := hn.two_le
-  have hn_ne_two : n ≠ 2 := by
-    intro hn2
-    have hnot_even : ¬ Even n := Nat.not_even_iff_odd.mpr hodd
-    exact hnot_even (by rw [hn2]; exact even_two)
-  omega
-
-private theorem section13_natCard_actor_dvd_group_card_sub_one
-    {A Q : Type*} [Group A] [Finite A] [Group Q] [Finite Q]
-    [MulDistribMulAction A Q]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ q : Q, a • q = q → q = 1) :
-    Nat.card A ∣ Nat.card Q - 1 := by
-  classical
-  let α := {q : Q // q ≠ 1}
-  let : MulAction A α :=
-    { smul := fun a x => ⟨a • (x : Q), by
-        intro h
-        apply x.2
-        have h' := congrArg (fun y : Q => a⁻¹ • y) h
-        simpa using h'⟩
-      one_smul := by
-        intro x
-        apply Subtype.ext
-        change (1 : A) • (x : Q) = (x : Q)
-        simp
-      mul_smul := by
-        intro a b x
-        apply Subtype.ext
-        change (a * b) • (x : Q) = a • (b • (x : Q))
-        rw [mul_smul] }
-  have hstab : ∀ x : α, MulAction.stabilizer A x = ⊥ := by
-    intro x
-    rw [eq_bot_iff]
-    intro a ha
-    have hax : a • x = x := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha_not_bot
-    have ha_ne : a ≠ 1 := by
-      intro ha1
-      apply ha_not_bot
-      simp [ha1]
-    have hfix : a • (x : Q) = (x : Q) := congrArg Subtype.val hax
-    exact x.2 (hfree a ha_ne (x : Q) hfix)
-  have hcard_equiv := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardα : Nat.card α = Nat.card Q - 1 := by
-    let : Fintype Q := Fintype.ofFinite Q
-    let : Fintype α := Fintype.ofFinite α
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {q : Q // q ≠ 1} = Fintype.card Q - 1
-    simp
-  rw [hcardα, Nat.card_prod] at hcard_equiv
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A α)), by
-    rw [mul_comm]
-    exact hcard_equiv⟩
-
-private theorem section13_le_normalizer_subgroupCentralizerIn_of_le_normalizers
-    {G : Type u} [Group G]
-    {X U P : Subgroup G}
-    (hXnormU : X ≤ Subgroup.normalizer (U : Set G))
-    (hXnormP : X ≤ Subgroup.normalizer (P : Set G)) :
-    X ≤ Subgroup.normalizer ((subgroupCentralizerIn U P : Subgroup G) : Set G) := by
-  have hXnormCentralizer :
-      X ≤ Subgroup.normalizer ((Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) := by
-    intro n hn
-    rw [Subgroup.mem_normalizer_iff]
-    intro c
-    constructor
-    · intro hc
-      rw [Subgroup.mem_centralizer_iff] at hc ⊢
-      intro p hp
-      have hp' : n⁻¹ * p * n ∈ P :=
-        (Subgroup.mem_normalizer_iff''.mp (hXnormP hn) p).1 hp
-      have hcomm : (n⁻¹ * p * n) * c = c * (n⁻¹ * p * n) :=
-        hc (n⁻¹ * p * n) hp'
-      calc
-        p * (n * c * n⁻¹) = n * ((n⁻¹ * p * n) * c) * n⁻¹ := by group
-        _ = n * (c * (n⁻¹ * p * n)) * n⁻¹ := by rw [hcomm]
-        _ = (n * c * n⁻¹) * p := by group
-    · intro hc
-      rw [Subgroup.mem_centralizer_iff] at hc ⊢
-      intro p hp
-      have hp' : n * p * n⁻¹ ∈ P :=
-        (Subgroup.mem_normalizer_iff.mp (hXnormP hn) p).1 hp
-      have hcomm :
-          (n * p * n⁻¹) * (n * c * n⁻¹) =
-            (n * c * n⁻¹) * (n * p * n⁻¹) :=
-        hc (n * p * n⁻¹) hp'
-      calc
-        p * c = n⁻¹ * ((n * p * n⁻¹) * (n * c * n⁻¹)) * n := by group
-        _ = n⁻¹ * ((n * c * n⁻¹) * (n * p * n⁻¹)) * n := by rw [hcomm]
-        _ = c * p := by group
-  intro x hx
-  have hxinf :
-      x ∈ Subgroup.normalizer (U : Set G) ⊓
-        Subgroup.normalizer ((Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) :=
-    ⟨hXnormU hx, hXnormCentralizer hx⟩
-  simpa [subgroupCentralizerIn] using
-    (Subgroup.inf_normalizer_le_normalizer_inf (G := G)
-      (H := U) (K := Subgroup.centralizer (P : Set G)) hxinf)
 
 private theorem section13_theorem_13_12_q_dvd_c_sub_one_of_sourceContext
     {G : Type u} [Group G] [Finite G]
@@ -158,8 +58,8 @@ private theorem section13_theorem_13_12_q_dvd_c_sub_one_of_sourceContext
     hW1leS.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hPS).1 hPNormalS)
   have hW1normC : W1 ≤ Subgroup.normalizer (C : Set G) := by
     simpa [hC] using
-      (section13_le_normalizer_subgroupCentralizerIn_of_le_normalizers
-        (X := W1) (U := U) (P := P) hW1normU hW1normP)
+      (section15_le_normalizer_subgroupCentralizerIn
+        (N := W1) (E := U) (A := P) hW1normU hW1normP)
   have : Subgroup.Normalizes W1 C := ⟨hW1normC⟩
   have hregular : section14ActsRegularlyOn W1 U :=
     source_typeP_W1_actsRegularlyOn_U hptypeSOrig
@@ -186,7 +86,7 @@ private theorem section13_theorem_13_12_q_dvd_c_sub_one_of_sourceContext
     apply Subtype.ext
     simpa using hybot
   have hdivCards : Nat.card W1 ∣ Nat.card C - 1 :=
-    section13_natCard_actor_dvd_group_card_sub_one (A := W1) (Q := C) hfree
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one (A := W1) (E := C) hfree
   simpa [hq_card, hc_card] using hdivCards
 
 private theorem section13_two_mul_add_one_le_of_odd_dvd_sub_one
@@ -473,7 +373,7 @@ private theorem section13_theorem_13_12_linearComparisonPrereqs_of_sourceContext
         _hSeq, _hTeq, _hSdisj, _hTdisj, _hST, _hTypeII, _hSType, _hTType,
         _hCover⟩
     have hcop_cards : Nat.Coprime (Nat.card W1) (Nat.card W2) :=
-      section13_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hWcyc
+      CFSG.Section8.section8_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hWcyc
     have hcop_qp : Nat.Coprime q p := by
       simpa [hq_card, hp_card] using hcop_cards
     intro hpq
@@ -500,8 +400,8 @@ private theorem section13_theorem_13_12_linearComparisonPrereqs_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsourceOrig with
     ⟨_hp_pos, _hq_pos, hc_pos⟩
-  exact ⟨hpPrime, hqPrime, hpne, section13_three_le_of_odd_prime hpPrime hpOdd,
-    section13_three_le_of_odd_prime hqPrime hqOdd, huBound, hc_pos⟩
+  exact ⟨hpPrime, hqPrime, hpne, three_le_of_odd hpPrime hpOdd,
+    three_le_of_odd hqPrime hqOdd, huBound, hc_pos⟩
 
 private theorem section13_theorem_13_12_c_lower_bound_of_sourceContext
     {G : Type u} [Group G] [Finite G]
@@ -641,7 +541,7 @@ private theorem section13_theorem_13_12_p_c_coprime_of_small_exception_sourceCon
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsourceOrig hP_card
   have hPsub_card : Nat.card (P.subgroupOf Smax) = Nat.card P :=
-    natCard_subgroupOf_eq P Smax hPS
+    rankThree_card_subgroupOf_eq P Smax hPS
   have hindex_eq : (P.subgroupOf Smax).index = (u * c) * q := by
     have hpow_pos : 0 < p ^ q := by
       rw [← hP_card]
@@ -706,7 +606,7 @@ private theorem section13_theorem_13_12_not_case_9_7_a_of_small_exception_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d _hsource
   have hUodd : Odd (Nat.card U) :=
-    odd_of_card_dvd hMin.odd_order (Subgroup.card_subgroup_dvd_card U)
+    Odd.of_dvd_nat hMin.odd_order (Subgroup.card_subgroup_dvd_card U)
   have huOdd : Odd u :=
     Section9.quotientBarUCardinality_odd_of_odd_U_sec9 U C u hBarU hUodd
   have hdiv16 : u ∣ 16 := by
@@ -753,7 +653,7 @@ private theorem section13_theorem_13_12_case_9_7_b_of_small_exception_sourceCont
       u ≤ (p ^ q - 1) / (p - 1) ∧ 0 < c)
     (_hp_eq : p = 5) (_hqeq : q = 3) (_hceq : c = 7) :
     case_9_7_b_sourceDataForSection13 Smax P U W1 W2 C p q u := by
-  rcases theorem_13_2_case_9_7_sourceData_of_sourceContext
+  rcases section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d _hsource with hcaseA | hcaseB
   · exact False.elim
@@ -861,7 +761,7 @@ private theorem section13_theorem_13_12_PC_card_coprime_index_of_case_9_7_b_sour
       _ = Nat.card P * (u * c) * q := hS_card_P
       _ = (q * u) * (Nat.card P * c) := by ring
   have hPsub_card : Nat.card (P.subgroupOf Smax) = Nat.card P :=
-    natCard_subgroupOf_eq P Smax hPS
+    rankThree_card_subgroupOf_eq P Smax hPS
   have hP_index : (P.subgroupOf Smax).index = (u * c) * q := by
     apply Nat.mul_right_cancel (Nat.card_pos (α := P))
     calc
@@ -931,7 +831,7 @@ private theorem section13_theorem_13_12_PC_isHall_of_case_9_7_b_sourceContext
       p q u v c d hsource _hcaseB _hcu
   have hPCsubCard :
       Nat.card ((P ⊔ C).subgroupOf Smax) = Nat.card (↥(P ⊔ C)) :=
-    natCard_subgroupOf_eq (P ⊔ C) Smax hPCleS
+    rankThree_card_subgroupOf_eq (P ⊔ C) Smax hPCleS
   refine isHallSubgroup_of (π := subgroupPrimeSet (P ⊔ C))
     (H := (P ⊔ C).subgroupOf Smax) ?_ ?_
   · intro r hr

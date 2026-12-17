@@ -8,6 +8,7 @@ public import CFSG.LieType.Simplicity.ReeSmall
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 public import CFSG.Walter.J1Props.Facts
 public import CFSG.Walter.Models
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,21 +19,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.Blueprint CFSG.Assembly
 
 @[expose] def HasTwoInvolutions {N : Type} [Group N] (L : Subgroup N) : Prop :=
   ∃ a ∈ L, ∃ b ∈ L, a * a = 1 ∧ b * b = 1 ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b
-
-theorem isPGroup_q8_prod : IsPGroup 2 (Q8 × Q8) := by
-  refine IsPGroup.of_card (n := 6) ?_
-  rw [Nat.card_prod, Nat.card_eq_fintype_card, QuaternionGroup.card]
-  norm_num
-
-theorem center_eq_bot_of_perfect_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    [Group.IsPerfect X] : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hc : ∀ a b : X, a * b = b * a := fun a b => by
-      have ha : a ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm
-    exact Group.IsPerfect.not_isMulCommutative X ⟨⟨hc⟩⟩
 
 theorem isQuasisimple_of_shapeInCent {N : Type} [Group N] [Finite N] {H : Subgroup N} {t : N} {L : Subgroup N}
     (hs : ShapeInCent H t L) : IsQuasisimple ↥L :=
@@ -82,7 +68,7 @@ theorem isSimpleGroup_of_shape345 {X : Type} [Group X] (h : QShape3 X ∨ QShape
   · exact (CFSG.LieType.Simplicity.fam_2g2_simplicity X 3 f
       (CFSG.GH74.Generic.BProg.B1.reeTitsModel_of_lieModel_twistedG2 hm)).2
   · obtain ⟨e0⟩ := h5
-    have hJ : IsSimpleGroup CFSG.Open.walterJ1 := CFSG.Walter.J1Props.J1_simple
+    have hJ : IsSimpleGroup CFSG.Open.walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
     exact (e0.trans CFSG.Walter.walterJ1EquivNative.symm).isSimpleGroup
 
 theorem hasTwoInvolutions_of_shape345 {N : Type} [Group N] [Finite N] {H : Subgroup N} {t : N}
@@ -94,7 +80,7 @@ theorem hasTwoInvolutions_of_shape345 {N : Type} [Group N] [Finite N] {H : Subgr
   have hsimple := isSimpleGroup_of_shape345 h
   have hperf : Group.IsPerfect ↥L := hq.1
   have := hsimple
-  have hcenX : Subgroup.center (↥L ⧸ Z) = ⊥ := center_eq_bot_of_perfect_of_simple
+  have hcenX : Subgroup.center (↥L ⧸ Z) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hcenL : Subgroup.center ↥L = Z := by
     refine le_antisymm (fun g hg => ?_) hZc
     have himg : (QuotientGroup.mk g : ↥L ⧸ Z) ∈ Subgroup.center (↥L ⧸ Z) := by

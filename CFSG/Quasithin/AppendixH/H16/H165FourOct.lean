@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H16.H165FourData
 public import CFSG.Quasithin.AppendixH.H16.H165FourAbs
 public import CFSG.Quasithin.Background.RonanH163Base
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -78,7 +79,7 @@ theorem h165_oct_stable {g : P24} (hg : g ∈ mog22plus)
   · rw [toAdd_mul, toAdd_permAct, h165U, toAdd_ofAdd] at h4
     have hall : permWord g (bvec 24 m) = bvec 24 m := by
       funext i
-      exact zmod2_eq_of_add (by simpa only [Pi.add_apply, Pi.zero_apply] using congrFun h4 i)
+      exact zmod2_eq_of_add_eq_zero (by simpa only [Pi.add_apply, Pi.zero_apply] using congrFun h4 i)
     have hgp : bvec 24 m p = bvec 24 m (g p) := by
       have h := congrFun hall (g p)
       have hgi : g⁻¹ (g p) = p := by simp

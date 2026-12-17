@@ -35,12 +35,6 @@ theorem szN3_oTwoUpper_le_of_decomp [Finite G] {B Z K : Subgroup G}
   rw [e, hkj, mul_one]
   exact hb'
 
-theorem szN3_oTwoUpper_le_oTwoUpper {A B : Subgroup G} (h : oTwoUpper A ≤ B) :
-    oTwoUpper A ≤ oTwoUpper B := by
-  rw [oTwoUpper, Subgroup.closure_le]
-  rintro x ⟨hx, hodd⟩
-  exact mem_oTwoUpper_of_odd (h (mem_oTwoUpper_of_odd hx hodd)) hodd
-
 theorem szN3_eq_of_le_of_ne_bot {A P : Subgroup G} (hAP : A ≤ P) (hA : A ≠ ⊥)
     (hP : Nat.card P ∣ 3) : A = P := by
   have hP0 : Nat.card P ≠ 0 := fun h => by rw [h] at hP; omega
@@ -177,7 +171,7 @@ theorem szN3_key (h113 : StageLemma14113) (hyp : Hyp153 G T Mc M) {hV : IsElemAb
     intro h1
     have hyC : y ∈ Subgroup.centralizer (VZ T M : Set G) := (convI_eq_one_iff hV _).1 h1
     have hyP : y ∈ pCoreOf 2 Y := by rw [hcore]; exact ⟨hyY.1, hyC⟩
-    exact hy1 (S153F.eq_one_of_mem_pCoreOf_of_odd hyP hyo)
+    exact hy1 (Setting1422.eq_one_of_odd_of_mem_pCoreOf hyP hyo)
   have hautL_le : autI hV YL ≤ Lb ⊓ oTwoUpper X := by
     intro φ hφ
     obtain ⟨g, hgYL, rfl⟩ := (mem_autI hV).1 hφ
@@ -243,8 +237,8 @@ theorem szN3_key (h113 : StageLemma14113) (hyp : Hyp153 G T Mc M) {hV : IsElemAb
     intro V' hV'
     rw [hcore]
     exact inf_le_inf_left _ (Subgroup.centralizer_le hV')
-  refine ⟨le_antisymm (szN3_oTwoUpper_le_oTwoUpper (le_inf hYLY hYLa)) ?_,
-    le_antisymm (szN3_oTwoUpper_le_oTwoUpper (le_inf hYCY hYCVb)) ?_⟩
+  refine ⟨le_antisymm (S1567.oTwoUpper_le_oTwoUpper_of_le (le_inf hYLY hYLa)) ?_,
+    le_antisymm (S1567.oTwoUpper_le_oTwoUpper_of_le (le_inf hYCY hYCVb)) ?_⟩
   · refine szN3_oTwoUpper_le_of_decomp (inf_le_left.trans hYNYL) (pCoreOf_isPGroup 2 Y)
       (hKle (map_inclMod_le hV _)) (szN3_decomp (hV := hV) hYN hcore hYLY inf_le_left ?_)
     intro z hz
@@ -287,7 +281,7 @@ theorem szN3_S_le_normalizer_oTwoUpper (hyp : Hyp153 G T Mc M) {S Vx : Subgroup 
   have h1 : s ∈ Subgroup.normalizer (Y153 Mc M : Set G) :=
     le_normalizer_Y153 Mc M (hyp.T_le (hST hs))
   have h2 : s ∈ Subgroup.normalizer ((Subgroup.centralizer (Vx : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_centralizer hSV hs
+    B6.le_normalizer_centralizer hSV hs
   exact normalizer_le_normalizer_oTwoUpper _ (Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩)
 
 theorem szN3_S_le_normalizer_L (h37 : A37ForSQTK) (h38 : A38ForSQTK)
@@ -309,7 +303,7 @@ theorem szN3_S_le_normalizer_L (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types htypes
   set L' := L.map (MulAut.conj s).toMonoidHom with hL'
   have hL'c : L' ∈ cComp I := map_conj_mem_cComp hLI (hSI hs)
-  have hne' : L ≠ L' := fun h' => hsn (A38.map_conj_eq_iff.mp h'.symm)
+  have hne' : L ≠ L' := fun h' => hsn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h'.symm)
   obtain ⟨hc1, -⟩ := lemma_1_2_1_two hq.qtke hq.simple hq.nonabelian h37 c.ctx.inH.1.2 hLI hL'c hne'
   have key : ∀ y ∈ YL153 Yp L, Odd (orderOf y) → y = 1 := by
     intro y hy hodd
@@ -320,12 +314,12 @@ theorem szN3_S_le_normalizer_L (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       have := (Subgroup.mem_normalizer_iff.mp hsinv y).mp hy
       simpa using this
     have hyL' : y ∈ L' := by
-      rw [hL', A38.mem_map_conj]
+      rw [hL', burnsideJ27_mem_map_conj]
       exact hYLL hy'
     have hcomm : ∀ l ∈ L, l * y * l⁻¹ * y⁻¹ ∈ pCoreOf 2 L := fun l hl =>
       (hc1 (Subgroup.commutator_mem_commutator hl hyL')).1
     have hyO : y ∈ pCoreOf 2 L := S153D.mem_pCoreOf_of_commutators hLI hsimple hyL hcomm
-    exact S153F.eq_one_of_mem_pCoreOf_of_odd hyO hodd
+    exact Setting1422.eq_one_of_odd_of_mem_pCoreOf hyO hodd
   apply c.c16.YL_ne
   rw [eq_bot_iff]
   refine (Subgroup.closure_le _).mpr ?_
@@ -360,10 +354,6 @@ theorem szN3_conjSub_centralizer (g : G) (V : Subgroup G) :
     have e1 : g⁻¹ * ((g * v * g⁻¹) * x) * g = v * (g⁻¹ * x * g) := by group
     have e2 : g⁻¹ * (x * (g * v * g⁻¹)) * g = (g⁻¹ * x * g) * v := by group
     rw [← e1, ← e2, h1]
-
-theorem szN3_oTwoUpper_conjSub (g : G) (X : Subgroup G) :
-    oTwoUpper (B6.conjSub g X) = B6.conjSub g (oTwoUpper X) :=
-  oTwoUpper_map (MulAut.conj g).toMonoidHom X
 
 theorem szN3_conj_V_swap (hyp : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t) {t₁ : G}
     (ht₁ : t₁ ∈ T) (ht₁S : t₁ ∉ Sgp153 T V₁) :
@@ -428,7 +418,7 @@ theorem szN3_exists_swap (hyp : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t)
       B6.conjSub t₁ (oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer (Va : Set G))) =
         oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer (Vb : Set G)) := by
     intro Va Vb h
-    rw [← szN3_oTwoUpper_conjSub, OrderIso.map_inf, hYt, szN3_conjSub_centralizer, h]
+    rw [← H13.N1246.oTwoUpper_conjSub, OrderIso.map_inf, hYt, szN3_conjSub_centralizer, h]
   rcases hLC with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]; exact key V₁ V₂ hc1
   · rw [h1, h2]; exact key V₂ V₁ hc2

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -114,7 +118,7 @@ theorem good427_of_simpleNormal' {C L : Subgroup S} (hLC : L ≤ C)
   intro K hKC hKq hKs hT
   have : Group.IsPerfect K := hKq.1
   have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hKq
-  have hL'n : (L.subgroupOf C).Normal := normal_subgroupOf_of_forall_conj' hLn
+  have hL'n : (L.subgroupOf C).Normal := normal_of_conj hLn
   have hK'c : IsComponent (K.subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKC).symm hKq, hKs⟩
   rcases CFSG.LocalCores.component_normal_subgroup hK'c hL'n with hle | hcomm
@@ -326,23 +330,13 @@ theorem NoCfgS427.of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h
   rw [autFix_congr] at hg
   exact Good427.of_map e.toMonoidHom e.injective hg
 
-theorem simple_nonab_of_mulEquiv' {S T : Type} [Group S] [Group T] (e : T ≃* S)
-    (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a) :
-    IsSimpleGroup T ∧ ∃ a b : T, a * b ≠ b * a := by
-  have := hs
-  refine ⟨e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hna
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
-
 theorem rowOf427_of_noCfgS
     {X : Type} [Group X]
     (h : ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →
       Nonempty (S ≃* X) → NoCfgS427 S ∧ NoONS427 S) : RowOf427 X := by
   intro S _ _ hs hna ⟨eSX⟩
   refine row427_of_noCfg' fun S' _ _ ⟨e'⟩ => ?_
-  obtain ⟨hs', hna'⟩ := simple_nonab_of_mulEquiv' e' hs hna
+  obtain ⟨hs', hna'⟩ := simple_nonab_of_mulEquiv e' hs hna
   exact h S' hs' hna' ⟨e'.trans eSX⟩
 
 theorem rowOf427_spor

@@ -4,8 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaLie
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaProps
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUSporadic
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.FStarBridge
 public import CFSG.Timmesfeld.Final.Simple
+public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ open CFSG Subgroup Assembly.LowTwoRank CFSG.ComponentClassification.TBLit
 theorem generalizedFitting_subgroup_eq_genFittingFStar (H : Type) [Group H] :
     ComponentClassification.GeneralizedFitting.subgroup H = Open.genFittingFStar H := by
   rw [← CFSG.generalizedFitting_eq_componentClassification,
-    ClassicalInvolution.Q3.PhilipHall.InductionBridge.genFittingFStar_eq_generalizedFitting]
+    Adapters.genFittingFStar_eq_foundations]
 
 theorem coprime_three_of_forall {H : Type} [Group H] [Finite H] {t : H}
     (h : ∀ y ∈ oddCentralizerCore t, y ^ 3 = 1 → y = 1) :
@@ -38,7 +40,7 @@ theorem coprime_three_of_forall {H : Type} [Group H] [Finite H] {t : H}
 theorem isThetaBalanced_M11 : IsThetaBalanced ↥Blueprint.NativeSporadic.M11 := by
   intro H _ _ ⟨e⟩ t ht
   have hG : CFSG.generalizedFitting H = Open.genFittingFStar H :=
-    (ClassicalInvolution.Q3.PhilipHall.InductionBridge.genFittingFStar_eq_generalizedFitting
+    (Adapters.genFittingFStar_eq_foundations
       H).symm
   let e' : CFSG.generalizedFitting H ≃* ↥Blueprint.NativeSporadic.M11 :=
     (MulEquiv.subgroupCongr hG).trans e
@@ -46,12 +48,12 @@ theorem isThetaBalanced_M11 : IsThetaBalanced ↥Blueprint.NativeSporadic.M11 :=
     ClassicalInvolution.Q3.isSimpleGroup_m11_kernel
   have hs : IsSimpleGroup (CFSG.generalizedFitting H) := e'.isSimpleGroup
   obtain ⟨a, b, hab⟩ : ∃ a b : ↥Blueprint.NativeSporadic.M11, a * b ≠ b * a :=
-    Burgoyne.exists_ne_commute_of_sq_dvd_card Nat.prime_two
-      (by rw [ClassicalInvolution.Q3.card_m11_kernel]; norm_num)
+    nonabelian_of_simple_of_sq_dvd Nat.prime_two
+      (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
   have hnab : ∃ a b : CFSG.generalizedFitting H, a * b ≠ b * a :=
     ⟨e'.symm a, e'.symm b, fun h => hab (by simpa using congrArg e' h)⟩
   have h0 := CatalogueU.sporadicOddCoreFree_M11 H hs hnab ⟨e'⟩ t ht
-  rw [TBLit.oddCore_eq_pPrimeCore_two] at h0
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h0
   rw [h0, Subgroup.card_bot]
   exact Nat.coprime_one_left 3
 
@@ -62,7 +64,7 @@ theorem harris82ThetaBalanceThreeOne_holds : Harris82ThetaBalanceThreeOne := by
     have hτ : ¬ (τ = .PSL ∧ n = 2) := by
       rintro ⟨rfl, rfl⟩
       exact hPSL f hL
-    have : IsSimpleGroup K := Timmesfeld.isSimpleGroup_of_lieModel hL
+    have : IsSimpleGroup K := Evidence.isSimpleGroup_of_lieModel hL
     obtain ⟨a, b, hab⟩ := Burgoyne.exists_ne_commute_of_lieModel_three hL hτ
     let θ : ComponentClassification.GeneralizedFitting.subgroup H ≃* K :=
       (MulEquiv.subgroupCongr (generalizedFitting_subgroup_eq_genFittingFStar H)).trans e
@@ -70,7 +72,7 @@ theorem harris82ThetaBalanceThreeOne_holds : Harris82ThetaBalanceThreeOne := by
       θ.isSimpleGroup
     have hnab : ∃ a b : ComponentClassification.GeneralizedFitting.subgroup H, a * b ≠ b * a :=
       ⟨θ.symm a, θ.symm b, fun h => hab (by simpa using congrArg θ h)⟩
-    have hLG := LieType.CurtisTits.lieModel_of_mulEquiv θ.symm hL
+    have hLG := Blueprint.LieModel.of_mulEquiv θ.symm hL
     exact coprime_three_of_forall fun y hy hy3 =>
       Burgoyne.eq_one_of_pow_three_of_lieModel_three H hsimple hnab hLG hτ t ht hy hy3
   · obtain ⟨eM⟩ := eM
@@ -79,11 +81,11 @@ theorem harris82ThetaBalanceThreeOne_holds : Harris82ThetaBalanceThreeOne := by
 
 theorem harris82OddCoreThreeTwo_holds : Harris82OddCoreThreeTwo := by
   intro X _ _ ⟨τ, n, hL⟩ t ht
-  have hadm := Burgoyne.lieAdmissible_of_lieModel hL
+  have hadm := Blueprint.LieModel.admissible hL
   have hτ : ¬ (τ = .PSL ∧ n = 2) := by
     rintro ⟨rfl, rfl⟩
     exact hadm.2.2.2.2 (by norm_num)
-  have : IsSimpleGroup X := Timmesfeld.isSimpleGroup_of_lieModel hL
+  have : IsSimpleGroup X := Evidence.isSimpleGroup_of_lieModel hL
   obtain ⟨a, b, hab⟩ := Burgoyne.exists_ne_commute_of_lieModel_three hL hτ
   have htop : Open.genFittingFStar X = ⊤ :=
     StandardRecognition.genFittingFStar_eq_top_of_isSimpleGroup ⟨a, b, hab⟩
@@ -94,7 +96,7 @@ theorem harris82OddCoreThreeTwo_holds : Harris82OddCoreThreeTwo := by
     θ.isSimpleGroup
   have hnab : ∃ a b : ComponentClassification.GeneralizedFitting.subgroup X, a * b ≠ b * a :=
     ⟨θ.symm a, θ.symm b, fun h => hab (by simpa using congrArg θ h)⟩
-  have hLG := LieType.CurtisTits.lieModel_of_mulEquiv θ.symm hL
+  have hLG := Blueprint.LieModel.of_mulEquiv θ.symm hL
   exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).1
     (Burgoyne.oddCentralizerCore_eq_bot_of_lieModel_three_one X hsimple hnab hLG t ht)
 

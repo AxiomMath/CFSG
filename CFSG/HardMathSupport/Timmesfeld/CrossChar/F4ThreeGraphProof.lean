@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeGraphTab
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeGraphTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeGraphOrder
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeLangEven
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,20 +19,10 @@ open scoped MatrixGroups
 
 set_option linter.unusedSectionVars false
 
-theorem f4Graph_exists_coord {L : Type} [Field L] {ω : Lˣ} (hω : orderOf ω = 3) {x : Lˣ}
-    (hx : x ^ 3 = 1) : ∃ k : Fin 3, x = ω ^ (k : ℕ) := by
-  have hprim : IsPrimitiveRoot (ω : L) 3 :=
-    IsPrimitiveRoot.coe_units_iff.2 (hω ▸ IsPrimitiveRoot.orderOf ω)
-  have hx' : (x : L) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hx, Units.val_one]
-  obtain ⟨k, hk, hkx⟩ := hprim.eq_pow_of_pow_eq_one hx'
-  refine ⟨⟨k, hk⟩, Units.ext ?_⟩
-  rw [Units.val_pow_eq_pow_val]
-  exact hkx.symm
-
 theorem f4Graph_rootChar_eq {L : Type} [Field L] {ω : Lˣ} {a : Fin Tag.F4.rank → Lˣ}
     {c : Fin 4 → Fin 3} (hc : ∀ i, a i = ω ^ ((c i : ℕ))) (γ : Fin Tag.F4.rank → ℤ) :
     rootChar a γ = ω ^ (∑ i : Fin 4, ((c i : ℕ) : ℤ) * γ i) := by
-  rw [graphTorus_zpow_sum]
+  rw [zpow_finset_sum]
   simp only [rootChar]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [hc i, ← zpow_natCast, ← zpow_mul]
@@ -155,10 +147,6 @@ theorem f4Graph_torus_mem (hK4 : 4 ≤ Nat.card K) {D₁ : Subgroup (ModGL Tag.F
     exact ⟨⟨_, hXΓ⟩, hfix ⟨_, hXΓ⟩ (Or.inl hX), rfl⟩
   · obtain ⟨k, -, rfl⟩ := List.mem_map.1 hx
     exact (hnorm _).1 (steinbergLang_rootSL2_mem_component K i (hγ k) _)
-
-theorem f4Graph_corootPair_self {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    corootPair β β = 2 := by
-  rw [corootPair, Int.mul_ediv_cancel _ (iform_self_pos_of_isRoot hβ).ne']
 
 theorem f4Graph_q_facts {q m : ℕ} (hm : 1 ≤ m) (hK : q = 2 ^ (2 * m + 1)) :
     8 ≤ q ∧ q % 2 = 0 ∧ q % 3 = 3 - 1 := by
@@ -308,8 +296,8 @@ theorem f4Graph_false_of_rank22 {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ 
       exact Units.ext (by simpa using h5)
     have e0 := hχ 0
     have e1 := hχ 1
-    rw [rootChar_graphTorusChar hγr, Fin.prod_univ_two, f4Graph_corootPair_self (hγr 0), h10] at e0
-    rw [rootChar_graphTorusChar hγr, Fin.prod_univ_two, f4Graph_corootPair_self (hγr 1), h01] at e1
+    rw [rootChar_graphTorusChar hγr, Fin.prod_univ_two, StandardType.QTwoCav.corootPair_self_eq_two (hγr 0), h10] at e0
+    rw [rootChar_graphTorusChar hγr, Fin.prod_univ_two, StandardType.QTwoCav.corootPair_self_eq_two (hγr 1), h01] at e1
     have hu1 : (u 1 : (AlgebraicClosure K)ˣ) = (u 0) ^ 2 := by
       have := mul_inv_eq_one.1 (by simpa [zpow_neg, zpow_ofNat] using e0)
       exact this.symm

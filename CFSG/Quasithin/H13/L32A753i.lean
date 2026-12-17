@@ -67,7 +67,7 @@ theorem index_fixV_sec_ge
       (autSec (Subgroup.zpowers b) J C).map (MulAut.congr e).toMonoidHom := by
     rw [autSec_zpowers (hXJ hbX) (hXC hbX), MonoidHom.map_zpowers, MonoidHom.map_zpowers, hγ]
     rfl
-  rw [hzp, B1Red.fixV_map_congr',
+  rw [hzp, fixV_map_congr_equiv,
     Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective] at hcard
   have h := (fixV (autSec (Subgroup.zpowers b) J C)).card_mul_index
   rw [h64] at h
@@ -96,7 +96,7 @@ theorem index_fixV_zpowers_le {b : MulAut V} {D A₁ : Subgroup V}
     change b d * (d : V)⁻¹ = 1 ↔ _
     rw [mul_inv_eq_one]
     constructor
-    · exact fun hd => mem_fixV_zpowers_of hd
+    · exact fun hd => LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteen.mem_fixV_zpowers_of hd
     · exact fun hd => hd b (Subgroup.mem_zpowers b)
   have hrange : Nat.card φ.range ≤ Nat.card A₁ := by
     have hle : φ.range ≤ A₁ := by

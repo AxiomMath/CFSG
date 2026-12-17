@@ -5,6 +5,7 @@ import CFSG.GroupTheory.TransferCoset
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CComponents
 import CFSG.ClassicalInvolution.LBalance.Glauberman.SylowTools
 import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,11 +17,6 @@ namespace CaseTwoTransitive
 
 variable {G : Type} [Group G] [Finite G] {c : Ctx812E G}
   (t : CaseTwoTransitive c)
-
-theorem hpermM : ∀ m ∈ t.d.M, ∀ i : Fin 3,
-    ∃ j, (t.d.Lf i).map (MulAut.conj m).toMonoidHom = t.d.Lf j := by
-  intro m hm i
-  exact t.hperm m (t.hdM ▸ hm) i
 
 @[expose] def InducesAlternating : Prop :=
   ∀ m : ↥t.d.M, Equiv.Perm.sign (t.d.permHom t.hinj t.hpermM m) = 1
@@ -52,7 +48,7 @@ theorem conj_ne_inv_of_inducesAlternating (hIIa : t.InducesAlternating)
     calc g⁻¹ * t.y * g = (g⁻¹ * t.y⁻¹ * g)⁻¹ := by group
       _ = t.y⁻¹ := by rw [h]
   have hCmap : C.map (MulAut.conj g).toMonoidHom = C := by
-    rw [hCdef, CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton g t.y, hconj]
+    rw [hCdef, map_conj_cen g t.y, hconj]
     ext x
     simp only [Subgroup.mem_centralizer_singleton_iff]
     exact Commute.inv_right_iff

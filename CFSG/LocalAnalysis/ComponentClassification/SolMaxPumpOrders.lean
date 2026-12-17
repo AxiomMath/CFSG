@@ -2,24 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.ComponentClassification.SolMax
 
 open CFSG CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
-
-theorem prime_dvd_alt_seven {p : ℕ} (hp : p.Prime) (h : p ∣ 2520) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 :=
-  prime_dvd_L34 hp (h.trans (by norm_num))
-
-theorem prime_dvd_alt_nine {p : ℕ} (hp : p.Prime) (h : p ∣ 181440) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
-  rw [show (181440 : ℕ) = 3 ^ 2 * 20160 by norm_num] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h3 | h
-  · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
-      (hp.dvd_of_dvd_pow h3)))
-  · exact prime_dvd_L34 hp h
 
 theorem lieModel_card_ne_alt_seven (hO : LieOrderFormulasInput) {X : Type} [Group X]
     {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissible t n p f)

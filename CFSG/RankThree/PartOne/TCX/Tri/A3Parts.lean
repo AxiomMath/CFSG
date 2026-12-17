@@ -134,7 +134,7 @@ theorem map_toGL_wsl (σ : L →+* L) :
 theorem toGL_wsl_mul_self :
     Matrix.SpecialLinearGroup.toGL (WSL : SL(2, L)) *
       Matrix.SpecialLinearGroup.toGL (WSL : SL(2, L)) = 1 := by
-  rw [← map_mul, wsl_mul_self, map_one]
+  rw [← map_mul, StandardType.ggKGTj_WSL_sq_one, map_one]
 
 theorem toGL_wsl_pow_odd {k : ℕ} (hk : Odd k) :
     Matrix.SpecialLinearGroup.toGL (WSL : SL(2, L)) ^ k =

@@ -16,6 +16,9 @@ public import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 public import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 public import CFSG.FeitThompson.Representations.LinearFrobeniusLayerCoherence
 public import CFSG.FeitThompson.Local.NormalKernelSectionOrderBound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -121,7 +124,7 @@ theorem dvd_relIndex_sub_one (hW₁ : W₁ ≤ M)
   set B : Subgroup ↥M := W₁.subgroupOf M with hB
   have hinv : IsInvariantSubgroup (conjSubgroupAut F B) (D.subgroupOf F) :=
     isInvariantSubgroup_subgroupOf_conjSubgroupAut
-  have hcard : Nat.card ↥B = Nat.card ↥W₁ := natCard_subgroupOf_eq_of_le hW₁
+  have hcard : Nat.card ↥B = Nat.card ↥W₁ := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hW₁
   rw [← natCard_quotient_subgroupOf D F, ← hcard]
   refine natCard_dvd_natCard_sub_one_of_mulAut hinv.quotientAut ?_
   intro x hx a hfix

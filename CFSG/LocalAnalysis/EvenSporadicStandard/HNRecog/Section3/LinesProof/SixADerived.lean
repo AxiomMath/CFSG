@@ -102,7 +102,7 @@ theorem lines_sixA_derived [Finite G] (h : IsF5Type a z) (hnc : ¬ IsConj a z)
     rw [htbs] at hm
     exact haN hm
   have h4 := lines_four_mul_card_le hbK htK hb2 ht2 hbt hbN htN htbN
-  have hcardK : Nat.card ↥(Gxy a x) = 240 := lines_card_z2_sym5 hK
+  have hcardK : Nat.card ↥(Gxy a x) = 240 := card_of_isShapeZ2TimesSym_five hK
   rw [hcardK] at h4
   have hL60 : Nat.card ↥(Gxy a x ⊓ derivedOf (Gxy a ((a * x) ^ 3))) ≤ 60 := by omega
   have hcardD : Nat.card ↥(derivedOf (Gxy a x)) = 60 :=

@@ -52,7 +52,7 @@ theorem kf1511BTEOm8m_holds : KF1511BTEOm8m := by
   have h14 : (1 : ℕ) ≤ 4 := by norm_num
   have hreg := regular_coordinateQuadMinus 4 K b c (le_refl 4) hirr
   have hQ : ∃ v, coordinateQuadMinus 4 K h14 b c v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (by norm_num) _ hreg.1
+    cM1_exists_Q_ne_zero (by norm_num) _ hreg.1
   let Ψ : X ≃* matrixDerived (coordinateQuadMinus 4 K h14 b c) :=
     (coordinateMinusWitnessEquiv K h14 b c e₀).trans (derivedProjEquiv _ hQ).symm
   exact transport_core Ψ (coreStmt_omega K b c hirr)

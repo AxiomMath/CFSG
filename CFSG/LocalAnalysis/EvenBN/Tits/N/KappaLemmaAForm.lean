@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.KappaLemmaAPhi
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.KappaLemmaAAlg
 import CFSG.LocalAnalysis.EvenBN.Tits.S56P11
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,10 +23,6 @@ variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
   x * q * x⁻¹ * q⁻¹ * (z₀ ^ (kk d x q).val)⁻¹
 
 @[expose] noncomputable def Bf (d : Data G) (z₀ x q : G) : W4 := wcoord d (ep d z₀ x q)
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem z0_pow_mem (hz : d.S56Z0 z₀) (a b : ZMod 2) :
     z₀ ^ a.val * z₀ ^ b.val * (z₀ ^ (a + b).val)⁻¹ ∈ zpowers d.z := by

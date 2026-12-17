@@ -43,16 +43,8 @@ public import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 public import CFSG.LieType.Chevalley.C2E6FieldExtensionResidueActions
 public import CFSG.LieType.Chevalley.C2E6FirstResidueUnitarySix
 public import CFSG.LieType.Chevalley.C2E6FourthResidueMinusEight
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointIsometryPoints
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
@@ -62,9 +54,15 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
 public import CFSG.Monster.B.Geometry.ProductModel
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -84,19 +82,6 @@ theorem conjOrbit_eq_of_mem {M : Type*} [Group M] {H : Subgroup M} {x y : M}
     exact ⟨d * c, mul_mem hd hc, by group⟩
   · rintro ⟨d, hd, rfl⟩
     exact ⟨d * c⁻¹, mul_mem hd (inv_mem hc), by group⟩
-
-theorem mem_centralizer_conj_iff {M : Type*} [Group M] (g x c : M) :
-    c ∈ Subgroup.centralizer {g * x * g⁻¹} ↔ g⁻¹ * c * g ∈ Subgroup.centralizer {x} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g⁻¹ * c * g * x = g⁻¹ * (c * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * c) * g := by rw [h]
-      _ = x * (g⁻¹ * c * g) := by group
-  · intro h
-    calc c * (g * x * g⁻¹) = g * ((g⁻¹ * c * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * c * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * c := by group
 
 theorem conjOrbit_centralizer_conj {M : Type*} [Group M] (g x y : M) :
     conjOrbit (Subgroup.centralizer {g * x * g⁻¹}) (g * y * g⁻¹) =
@@ -301,19 +286,6 @@ theorem vertexSmul_eq_iff
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul,
     ← vertexRoot_vertexSmul, inl_injective.eq_iff, vertexRoot_injective.eq_iff]
 
-theorem commute_iff_sq_eq_one {M : Type*} [Group M] {a b : M} (ha : a * a = 1) (hb : b * b = 1) :
-    Commute a b ↔ (a * b) ^ 2 = 1 := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  rw [pow_two]
-  constructor
-  · intro h
-    rw [mul_assoc, ← mul_assoc b, ← h.eq, mul_assoc, hb, mul_one, ha]
-  · intro h
-    have e := eq_inv_of_mul_eq_one_left h
-    rw [mul_inv_rev, ha', hb'] at e
-    exact e
-
 theorem rootMap_mul_self
     (g : stdGroup) : rootMap g * rootMap g = 1 := by
   rw [rootMap]
@@ -433,3 +405,69 @@ theorem standard_F4_root_involution_point_geometry :
     exact ⟨h, h.ncard_orbits⟩
 
 end CFSG.Monster.B.E6.StdF4
+
+end
+
+namespace CFSG.Monster.B.E6.StdF4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Std
+
+public theorem chamberRoot_mem_rootClass
+    (c : stdChamber) : chamberRoot c ∈ rootClass := by
+  induction c using QuotientGroup.induction_on with
+  | H g => exact (mem_rootClass_iff _).2 ⟨g, rfl⟩
+
+end CFSG.Monster.B.E6.StdF4
+
+namespace CFSG.Monster.Existence
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.Monster.B.E6
+open CFSG.Monster.B.E6.StdF4
+open CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LieType.Chevalley.C2E6Overlap
+
+public theorem fd_ncard_rootClass :
+    rootClass.ncard = 3968055 := by
+  obtain ⟨q, hq, hcov, hsize, -⟩ := fiveOrbits_rootInv
+  have hfin : ∀ i, (conjOrbit (Subgroup.centralizer {rootInv}) (q i)).Finite := fun i =>
+    Set.finite_of_ncard_ne_zero (by rw [hsize i]; fin_cases i <;> decide)
+  have hdisj : Pairwise (Function.onFun Disjoint fun i =>
+      conjOrbit (Subgroup.centralizer {rootInv}) (q i)) := by
+    intro i j hij
+    rw [Function.onFun, Set.disjoint_left]
+    intro z hzi hzj
+    apply hij
+    apply repSize_injective
+    rw [← hsize i, ← hsize j, ← conjOrbit_eq_of_mem hzi, ← conjOrbit_eq_of_mem hzj]
+  have hunion : rootClass = ⋃ i, conjOrbit (Subgroup.centralizer {rootInv}) (q i) := by
+    ext y
+    rw [Set.mem_iUnion]
+    constructor
+    · exact hcov y
+    · rintro ⟨i, c, -, rfl⟩
+      exact (hq i).trans (isConj_iff.2 ⟨c, rfl⟩)
+  rw [hunion, Set.ncard_iUnion_of_finite hfin hdisj, finsum_eq_sum_of_fintype, Fin.sum_univ_five]
+  simp only [hsize]
+  rfl
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.B.E6.FixedE6Root
+open Module
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LieType.Chevalley.C2E6Overlap (K barHom)
+open CFSG.Monster.B.E6.StdF4
+
+public theorem mul_self_of_mem_rootClass
+    {q : stdGroup} (hq : q ∈ rootClass) : q * q = 1 := by
+  obtain ⟨g, rfl⟩ := (mem_rootClass_iff q).1 hq
+  exact rootMap_mul_self g
+
+end CFSG.Monster.B.E6.FixedE6Root

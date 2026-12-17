@@ -38,8 +38,8 @@ theorem u81_exists_mem_normalizer (u : U4X D L K n)
       centralizer ((barImage D.M L ⊔ barImage D.M K : Subgroup (Bar2 D.M)) : Set (Bar2 D.M)) :=
     fun β hβ => by
       obtain ⟨x₀, hx₀, x₁, hx₁, c, hc, rfl⟩ := u.u81_decomp hR hβ
-      exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hx₀.2))
-        (mem_sup_left (mem_sup_right hx₁.2))) (mem_sup_right hc.2)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hx₀.2))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right hx₁.2))) (Subgroup.mem_sup_right hc.2)
   obtain ⟨E, -, -, hEel, hEc⟩ := u.u81_exists_elem hsp hfour
   have hEH : ¬ E ≤ barImage D.M L ⊔ barImage D.M K ⊔
       centralizer ((barImage D.M L ⊔ barImage D.M K : Subgroup (Bar2 D.M)) : Set (Bar2 D.M)) := by
@@ -53,7 +53,7 @@ theorem u81_exists_mem_normalizer (u : U4X D L K n)
     have h₀ := pRank_le_one_of_isL2_or_isSz (u4x_shape_barImage u.hL u.shape) hn hn2
     have h₁ := pRank_le_one_of_isL2_or_isSz (u4x_shape_barImage u.hK u.shapeK) hn hn2
     omega
-  obtain ⟨e, heE, heH⟩ := IsConcreteLE.not_le_iff_exists.1 hEH
+  obtain ⟨e, heE, heH⟩ := not_le_iff_exists_mem_notMem.1 hEH
   obtain ⟨S, hS⟩ := (u4x_isSylowOf_barImage hR).of_le hRH le_top
   obtain ⟨x, hxo, hxN⟩ := CFSG.RankThree.PartOne.KFSU5.exists_orderOf_eq_normalizer_sylow_of_pow
     _ S (hEel.2 e heE) heH

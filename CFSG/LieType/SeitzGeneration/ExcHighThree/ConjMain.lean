@@ -5,6 +5,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.ConjClass
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.ConjFin
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagLiftConv
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagRegular
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.SeitzGeneration.ExcWideThree.DiagLift
 
 public noncomputable section
 
@@ -50,41 +52,6 @@ theorem mem_graphFixed6_iff {L : Type} [Field L] (y : ModGL Tag.E6 L) :
   unfold graphFixed6
   rw [Subgroup.mem_inf, mem_centralizer_singleton_iff_conj_eq]
 
-theorem diagramMap_conj_diag_of_invFixed {L : Type} [Field L] (ω : Lˣ) (hω3 : ω ^ 3 = 1)
-    (v : WeylGroup TwistTag.E6.tag) (k : Fin TwistTag.E6.tag.rank → ℕ)
-    (hk : InvFixedZ v (fun j => (k j : ℤ))) :
-    diagramMap TwistTag.E6 L *
-        (canonicalRep (coxeterSystem TwistTag.E6.tag) L v *
-          rootDiagUnit TwistTag.E6.tag (fun i => ω ^ k i) *
-          (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)⁻¹) *
-        (diagramMap TwistTag.E6 L)⁻¹ =
-      canonicalRep (coxeterSystem TwistTag.E6.tag) L v *
-        rootDiagUnit TwistTag.E6.tag (fun i => ω ^ k i) *
-        (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)⁻¹ := by
-  rw [canonicalRep_conj_rootDiagUnit]
-  have h1 := diagramMap_mul_rootDiagUnit (t := TwistTag.E6) (K := L)
-    (weylTuple v fun i => ω ^ k i)
-  rw [h1, mul_inv_cancel_right]
-  congr 1
-  funext i
-  have hinv : ∀ c : Fin TwistTag.E6.tag.rank, TwistTag.E6.perm (TwistTag.E6.perm c) = c := by
-    intro c
-    revert c
-    decide
-  have hs : TwistTag.E6.perm.symm i = TwistTag.E6.perm i := by
-    rw [Equiv.symm_apply_eq, hinv]
-  simp only [weylTuple]
-  rw [hs]
-  have e1 := rootChar_pow_exp (L := L) ω k
-    (v⁻¹ • (Pi.single (TwistTag.E6.perm i) 1 : Fin TwistTag.E6.tag.rank → ℤ))
-  have e2 := rootChar_pow_exp (L := L) ω k
-    (v⁻¹ • (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ))
-  exact e1.trans ((zpow_eq_zpow_of_dvd hω3 (hk i)).trans e2.symm)
-
-theorem rootDiagUnit_comm' {τ : Tag} {L : Type} [Field L] (a b : Fin τ.rank → Lˣ) :
-    rootDiagUnit τ a * rootDiagUnit τ b = rootDiagUnit τ b * rootDiagUnit τ a := by
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
-
 theorem mem_graphFixed6_of_baseChange {K L : Type} [Field K] [Field L] (f : K →+* L)
     {y : ModGL Tag.E6 K} (hy : y ∈ adjointGroup Tag.E6 K)
     (hL : baseChangeGL f y ∈ graphFixed6 L) : y ∈ graphFixed6 K := by
@@ -119,7 +86,7 @@ theorem E6Pmat_conj_diag_of_invFixed {L : Type} [Field L] (ω : Lˣ) (hω3 : ω 
         (canonicalRep (coxeterSystem Tag.E6) L v)⁻¹) * (E6Pmat L)⁻¹ =
       canonicalRep (coxeterSystem Tag.E6) L v * rootDiagUnit Tag.E6 (fun i => ω ^ k i) *
         (canonicalRep (coxeterSystem Tag.E6) L v)⁻¹ :=
-  diagramMap_conj_diag_of_invFixed ω hω3 v k hk
+  tw_diagramMap_conj_diag ω hω3 v k hk
 
 theorem exists_inn_conj_into_graphFixed {K : Type} [Field K] [Finite K]
     (hq : Nat.card K % 3 = 1) {A : Subgroup (ModGL Tag.E6 K)} (hA : A ≤ adjointGroup Tag.E6 K)
@@ -216,7 +183,7 @@ theorem exists_inn_conj_into_graphFixed {K : Type} [Field K] [Finite K]
   set t0 : ModGL Tag.E6 L := rootDiagUnit Tag.E6 (fun i => ω ^ k₀ i) with ht0
   set c0L : ModGL Tag.E6 L := D.g0 * t0 * D.g0⁻¹ with hc0L
   have hc0Lad : c0L ∈ adjointGroup Tag.E6 L :=
-    mul_mem (mul_mem D.hg0C (torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)))
+    mul_mem (mul_mem D.hg0C (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)))
       (inv_mem D.hg0C)
   have hωF : Units.map D.Fr.toMonoidHom ω = ω := by
     apply Units.ext
@@ -229,7 +196,7 @@ theorem exists_inn_conj_into_graphFixed {K : Type} [Field K] [Finite K]
       simpa using this
     rw [h3, one_pow, one_mul]
   have hFt0 : Units.map (entrywiseHom D.Fr) t0 = t0 := by
-    rw [ht0, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit]
+    rw [ht0, RankThree.PartOne.KE.qplus_map_rootDiagUnit]
     congr 1
     funext i
     simp only [map_pow, hωF]
@@ -239,8 +206,8 @@ theorem exists_inn_conj_into_graphFixed {K : Type} [Field K] [Finite K]
     congr 1
     funext i
     simp only [weylTuple]
-    have e1 := rootChar_pow_exp (L := L) ω k₀ (D.w⁻¹ • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))
-    have e2 := rootChar_pow_exp (L := L) ω k₀ (Pi.single i 1 : Fin Tag.E6.rank → ℤ)
+    have e1 := Assembly.rootChar_zeta (L := L) ω k₀ (D.w⁻¹ • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))
+    have e2 := Assembly.rootChar_zeta (L := L) ω k₀ (Pi.single i 1 : Fin Tag.E6.rank → ℤ)
     have hd := three_dvd_inv_smul_of_fix D.w k₀ hk₀ (Pi.single i 1)
     have h3 := zpow_eq_zpow_of_dvd hω3 hd
     have hr : rootChar (fun i => ω ^ k₀ i) (Pi.single i 1 : Fin Tag.E6.rank → ℤ) = ω ^ k₀ i := by

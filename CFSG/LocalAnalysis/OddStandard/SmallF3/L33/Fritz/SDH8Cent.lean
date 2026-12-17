@@ -27,13 +27,13 @@ theorem eq_H8_of_S16_le_of_k8_mem {K : Subgroup (Perm (ZMod 8))} (hK : K ≤ H8)
   rcases mem_S16_or_mul_k8_mem_S16 hσ with h | h
   · exact hS h
   · have h1 : σ * k8 * k8 ∈ K := K.mul_mem (hS h) hk
-    have h2 : k8 * k8 = 1 := by rw [← pow_two]; exact k8_sq
+    have h2 : k8 * k8 = 1 := by rw [← pow_two]; exact L2K.k8_sq
     rwa [mul_assoc, h2, mul_one] at h1
 
 theorem commute_z8_mul_k8_iff {σ : Perm (ZMod 8)} (hσ : σ ∈ H8) :
     σ * (z8 * k8) = (z8 * k8) * σ ↔ σ * k8 = k8 * σ := by
   obtain ⟨u, b, rfl⟩ := hσ
-  have h := z8_comm_aff8' u b
+  have h := ComponentClassification.HSFLit.z8_comm_aff8 u b
   rw [← mul_assoc, h, mul_assoc, mul_assoc, mul_right_inj]
 
 theorem card_H8_inf_centralizer_k8 :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Moved
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,13 +38,6 @@ theorem prod_ofFn_mul_of_commute :
           (List.ofFn fun i : Fin n => b i.succ).prod := by rw [hc.eq]
       _ = a 0 * (List.ofFn fun i : Fin n => a i.succ).prod *
           (b 0 * (List.ofFn fun i : Fin n => b i.succ).prod) := by group
-
-theorem conj_list_prod (f : G) (l : List G) :
-    f * l.prod * f⁻¹ = (l.map fun y => f * y * f⁻¹).prod := by
-  have := map_list_prod (MulAut.conj f) l
-  rw [show (⇑(MulAut.conj f) : G → G) = fun y => f * y * f⁻¹ from
-    funext fun y => MulAut.conj_apply f y] at this
-  exact this
 
 theorem conj_ofFn_prod_rotate {n : ℕ} (f : G) (A : ℕ → G)
     (hshift : ∀ i, f * A i * f⁻¹ = A (i + 1)) (hper : A (n + 1) = A 0)
@@ -252,7 +246,7 @@ theorem exists_diagonal_component_p (hp : p.Prime) {L : Subgroup Y} (hL : IsComp
         (IsSubnormal.step inf_le_right hN3 (IsSubnormal.refl C))
     have h1 : IsSubnormal (Δ.subgroupOf C) ⊤ :=
       (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hΔC).mpr hchain
-    exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h1
+    exact IsSubnormal.mathlib h1
       Subgroup.IsSubnormal.top
   ·
     have h1 : Nat.card Δ = ψ.ker.index := by

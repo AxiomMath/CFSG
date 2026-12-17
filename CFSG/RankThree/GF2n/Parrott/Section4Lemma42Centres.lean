@@ -241,7 +241,7 @@ theorem card_centre_le_four_mul_card_map (h : Tim79a.ParrottHyp z)
     rwa [card_centerIn_J h] at this
   have hrange : f.range = (Z.subgroupOf (H z)).map (qH D) := by
     ext a
-    simp [f, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [f, Subgroup.mem_map]
   have hcard := Subgroup.card_ker_mul_card_range f
   have hZcard : Nat.card ↥(Z.subgroupOf (H z)) = Nat.card ↥Z :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZH).toEquiv
@@ -250,31 +250,6 @@ theorem card_centre_le_four_mul_card_map (h : Tim79a.ParrottHyp z)
 
 section ImageSylow
 
-omit [Finite G] hN in
-private theorem inf_centralizer_eq_map_centralizer' (y : H z) :
-    H z ⊓ Subgroup.centralizer ({(y : G)} : Set G) =
-      (Subgroup.centralizer ({y} : Set ↥(H z))).map (H z).subtype := by
-  ext g
-  constructor
-  · rintro ⟨hgH, hgC⟩
-    refine Subgroup.mem_map.mpr ⟨⟨g, hgH⟩, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    refine Subtype.ext ?_
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hgC).eq
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨h.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hh))⟩
-
-omit [Finite G] hN in
-private theorem isSylowOf_map_hom' {X Y : Type*} [Group X] [Finite X] [Group Y] {p : ℕ}
-    [Fact p.Prime]
-    {P K : Subgroup X} (h : IsSylowOf p P K) (f : X →* Y) :
-    IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem isSylowOf_map_qH_centralizer {σ : ↥(H z)} (hσ : orderOf σ = 3) {T : Subgroup G}
     (hT : IsSylowOf 2 T (H z ⊓ centralizer ({(σ : G)} : Set G))) :
     IsSylowOf 2 ((T.subgroupOf (H z)).map (qH D))
@@ -282,9 +257,9 @@ theorem isSylowOf_map_qH_centralizer {σ : ↥(H z)} (hσ : orderOf σ = 3) {T :
   have hTH : T ≤ H z := hT.le.trans inf_le_left
   have h1 : IsSylowOf 2 (T.subgroupOf (H z)) (centralizer ({σ} : Set ↥(H z))) := by
     rw [← isSylowOf_map_subtype_iff (H z), Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTH,
-      ← inf_centralizer_eq_map_centralizer']
+      ← inf_centralizer_eq_map_centralizer]
     exact hT
-  have h2 := isSylowOf_map_hom' h1 (qH D)
+  have h2 := LocalAnalysis.RankThreeUC.S15.kSecLift_isSylowOf_map h1 (qH D)
   have h3 : (centralizer ({σ} : Set ↥(H z))).map (qH D) =
       centralizer ({qH D σ} : Set QA45.originalSubgroup) := by
     apply le_antisymm
@@ -384,7 +359,7 @@ private theorem factorization_two_pow_mul_odd {k m : ℕ} (hm0 : m ≠ 0) (hm : 
     Nat.factorization (2 ^ k * m) 2 = k := by
   rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm0]
   change (Nat.factorization (2 ^ k) + Nat.factorization m) 2 = k
-  rw [Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
+  rw [add_apply, Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 omit hN in
@@ -507,9 +482,9 @@ theorem card_centre_sylow_sigma1_mul (h : Tim79a.ParrottHyp z)
   have hut1 : uA * tA ≠ 1 :=
     CFSG.GroupTheory.ne_one_of_card_centralizer_ne (by rw [hC2, hA]; omega)
   have hut2 : (uA * tA) * (uA * tA) = 1 := by
-    have hcomm : Commute tA uA := Subtype.ext t_commute_u
-    have htt : tA * tA = 1 := Subtype.ext t_sq
-    have huu : uA * uA = 1 := Subtype.ext u_sq
+    have hcomm : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+    have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+    have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
     rw [Commute.mul_mul_mul_comm hcomm uA tA, huu, htt, one_mul]
   have hord : orderOf (uA * tA) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hut2) hut1
   have hSZ : ∀ x ∈ Subgroup.closure ({tA, uA, vA * bA} : Set A45),
@@ -520,7 +495,7 @@ theorem card_centre_sylow_sigma1_mul (h : Tim79a.ParrottHyp z)
         (Subgroup.closure ({tA, uA, vA * bA} : Set A45)).subtype :=
       ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hxc g.1 g.2), rfl⟩
     rw [hcen3] at hmem
-    exact CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hord hmem
+    exact eq_one_or_eq_of_mem_zpowers_two hord hmem
   have hcard := card_map_centre_le_two D hτ3 hT hS hSZ
   have hle := card_centre_le_four_mul_card_map D h hZ hτ3 hT
   have hdvd := four_dvd_card_centre h hZ (sigma1Nine (z := z) D * σ₂ : ↥(H z)).2 hT
@@ -660,7 +635,7 @@ omit [Finite G] in
 private theorem conjugate_conjugate_eq (R : Subgroup G) (a b : G) :
     CFSG.conjugate (CFSG.conjugate R a) b = CFSG.conjugate R (a * b) := by
   ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have : a * (b * x * b⁻¹) * a⁻¹ = (a * b) * x * (a * b)⁻¹ := by group
   rw [this]
 

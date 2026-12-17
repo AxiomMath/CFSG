@@ -13,12 +13,10 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeCompatibility
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.A1cModuleCoprime
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.H13.A7Escape
 public import CFSG.Quasithin.H13.A7EscapeLocal
@@ -26,7 +24,16 @@ public import CFSG.Quasithin.Vol2.Ch1Unique
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -286,45 +293,6 @@ section Group
 variable {G : Type} [Group G]
 
 open CFSG.Quasithin.BlueprintB2 in
-theorem exists_conj_le_of_le [Finite G] (T : Sylow 2 G) {X A : Subgroup G}
-    (hTX : (T : Subgroup G) ≤ X) (hAX : A ≤ X) (hA : IsPGroup 2 A) :
-    ∃ x ∈ X, ∀ a ∈ A, x * a * x⁻¹ ∈ (T : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT2 : IsPGroup 2 ((T : Subgroup G).subgroupOf X) :=
-    T.isPGroup.comap_of_injective X.subtype X.subtype_injective
-  have hTidx : ¬ 2 ∣ ((T : Subgroup G).subgroupOf X).index := fun hd =>
-    T.not_dvd_index (hd.trans (relIndex_dvd_index_of_le hTX))
-  have hA2 : IsPGroup 2 (A.subgroupOf X) := hA.comap_of_injective X.subtype X.subtype_injective
-  obtain ⟨Q, hQ⟩ := hA2.exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq X Q (hT2.toSylow hTidx)
-  have hmem : ∀ y : X, y ∈ ((hT2.toSylow hTidx : Sylow 2 X) : Subgroup X) ↔
-      x⁻¹ * y * x ∈ (Q : Subgroup X) := by
-    intro y
-    rw [← hx, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-    rfl
-  refine ⟨x, x.2, fun a ha => ?_⟩
-  have h1 : (⟨a, hAX ha⟩ : X) ∈ (Q : Subgroup X) := hQ (mem_subgroupOf.2 ha)
-  have h2 : x * ⟨a, hAX ha⟩ * x⁻¹ ∈ ((hT2.toSylow hTidx : Sylow 2 X) : Subgroup X) := by
-    rw [hmem]
-    convert h1 using 1
-    group
-  rw [IsPGroup.toSylow_coe, mem_subgroupOf] at h2
-  simpa using h2
-
-theorem conj_mem_centralizer_of_mem_normalizer {V : Subgroup G} {l c : G}
-    (hl : l ∈ normalizer (V : Set G)) (hc : c ∈ centralizer (V : Set G)) :
-    l * c * l⁻¹ ∈ centralizer (V : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : l⁻¹ * v * l ∈ V := by
-    have := (mem_normalizer_iff.1 (inv_mem hl) v).1 hv
-    rwa [inv_inv] at this
-  have h1 := hc _ hv'
-  calc v * (l * c * l⁻¹) = l * ((l⁻¹ * v * l) * c) * l⁻¹ := by group
-    _ = l * (c * (l⁻¹ * v * l)) * l⁻¹ := by rw [h1]
-    _ = l * c * l⁻¹ * v := by group
-
-open CFSG.Quasithin.BlueprintB2 in
 theorem A7NatConfig.exists_offender (h1229 : Stmt12_2_9) [Finite G] (T : Sylow 2 G)
     {L V : Subgroup G} {ψ : V ≃* Multiplicative (evenWeight 7)}
     (hyp : Hyp1223 G (T : Subgroup G) L V)
@@ -348,7 +316,7 @@ theorem A7NatConfig.exists_offender (h1229 : Stmt12_2_9) [Finite G] (T : Sylow 2
     rw [hJ, commutator_le]
     intro l hl j hj
     rw [commutatorElement_def]
-    exact mul_mem (conj_mem_centralizer_of_mem_normalizer (h.L_le hl) (hJC hj))
+    exact mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (h.L_le hl) (hJC hj))
       (inv_mem (hJC hj))
   have hAT : A ≤ T := hAmax.1
   have hAN : A ≤ normalizer (V : Set G) := hAT.trans h.T_le
@@ -369,7 +337,7 @@ theorem A7NatConfig.exists_offender (h1229 : Stmt12_2_9) [Finite G] (T : Sylow 2
     rw [← map_mul]
     have ha2 : a * a = 1 := Subtype.ext (by
       rw [Subgroup.coe_mul, ← pow_two]
-      exact (isElementaryAbelian_iff.1 hAel).2 a a.2)
+      exact (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hAel).2 a a.2)
     rw [ha2, map_one]
   have hker : f.ker = (centralizer (V : Set G)).subgroupOf A := by
     ext a
@@ -414,9 +382,9 @@ theorem A7NatConfig.exists_offender (h1229 : Stmt12_2_9) [Finite G] (T : Sylow 2
       (isElementaryAbelian_subgroupOf hAel) (fun E hE => by
         have h2 := hAmax.2.2 (E.map (T : Subgroup G).subtype) (map_subtype_le E)
           ((isElemAbelian_iff_isElementaryAbelian 2).2 (isElementaryAbelian_map hE _))
-        rwa [card_map_of_injective (subtype_injective _), ← card_subgroupOf_eq hAT] at h2)
-    rw [centralizer_subgroupOf_eq hAT, centralizer_subgroupOf_eq hVT, ← inf_subgroupOf_eq,
-      ← inf_subgroupOf_eq, relIndex_subgroupOf hVT, relIndex_subgroupOf hAT] at h1
+        rwa [card_map_of_injective (subtype_injective _), ← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAT] at h2)
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hAT, StandardSubgroupAPI.centralizer_subgroupOf hVT, ← inf_subgroupOf,
+      ← inf_subgroupOf, relIndex_subgroupOf hVT, relIndex_subgroupOf hAT] at h1
     exact h1
   have hoff : 64 ≤ Nat.card f.range * Nat.card (fixE (f.range : Set (Perm (Fin 7)))) := by
     have h1 := relIndex_mul_card (V ⊓ centralizer (A : Set G)) V
@@ -524,7 +492,7 @@ theorem A7NatConfig.exists_thompsonJ_of_conj [Finite G] (T : Sylow 2 G) {L V : S
     intro a
     refine ⟨1, Subtype.ext ?_⟩
     rw [pow_one, SubgroupClass.coe_pow]
-    exact (isElementaryAbelian_iff.1 hAel).2 a a.2
+    exact (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hAel).2 a a.2
   have hA'2 : IsPGroup 2 A' := hA2.map _
   obtain ⟨x, hxX, hxT⟩ := exists_conj_le_of_le T hTX hA'X hA'2
   set A'' : Subgroup G := A'.map (MulAut.conj x).toMonoidHom with hA''def

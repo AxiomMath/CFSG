@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveDegreeEightSupport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -54,7 +56,7 @@ theorem simple_local_parameter_five_faithful_rational_centralizer_degree_eight
       Nat.card (N t) ∣ 3 ^ 4 * 5 * 7 ∧
       B.val.map (fun c => Module.finrank ℂ (basis.representation c).vector) =
         {1, 125, 21, 105, 20, 126, 126, 126} := by
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, hcent, -, -, -⟩ := supplied_t_s_facts hn fS ht
   obtain ⟨localBasis⟩ := finiteIrreducibleCharacterBasis_exists (G := C t)

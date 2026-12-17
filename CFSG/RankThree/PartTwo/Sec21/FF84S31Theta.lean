@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3P
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3T0
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3A2
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -318,24 +319,6 @@ section Facts
 
 variable {G : Type} [Group G] {L : Subgroup G} {θ : G → P8}
 
-theorem comm_aux {a b c d : G} (hca : Commute c a) (hcb : Commute c b)
-    (hda : Commute d a) (hdb : Commute d b) (hcd : Commute c d) :
-    ⁅c * a, d * b⁆ = ⁅a, b⁆ := by
-  have hK : Commute (c * d) ⁅a, b⁆ := by
-    have hza : Commute (c * d) a := hca.mul_left hda
-    have hzb : Commute (c * d) b := hcb.mul_left hdb
-    rw [commutatorElement_def]
-    exact ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  have hc' : Commute c⁻¹ (b⁻¹ * d⁻¹) := hcb.inv_inv.mul_right hcd.inv_inv
-  have key : ⁅c * a, d * b⁆ = (c * d) * ⁅a, b⁆ * (c * d)⁻¹ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc c * a * (d * b) * (c * a)⁻¹ * (d * b)⁻¹
-        = c * (a * d) * b * (a⁻¹ * (c⁻¹ * (b⁻¹ * d⁻¹))) := by group
-      _ = c * (d * a) * b * (a⁻¹ * (c⁻¹ * (b⁻¹ * d⁻¹))) := by rw [← hda.eq]
-      _ = c * (d * a) * b * (a⁻¹ * ((b⁻¹ * d⁻¹) * c⁻¹)) := by rw [hc'.eq]
-      _ = (c * d) * (a * b * a⁻¹ * b⁻¹) * (c * d)⁻¹ := by group
-  rw [key, hK.eq, mul_inv_cancel_right]
-
 theorem PreTheta.comm_elt (P : PreTheta L θ) {x y : G} (hx : x ∈ Nor L) (hy : y ∈ Nor L) :
     θ (x * y * x⁻¹ * y⁻¹) = θ x * θ y * (θ x)⁻¹ * (θ y)⁻¹ := by
   have hxy : x * y * x⁻¹ ∈ Nor L := mul_mem (mul_mem hx hy) (inv_mem hx)
@@ -385,7 +368,7 @@ theorem PreTheta.A6tau_lift (P : PreTheta L θ) {v : G} (hvN : v ∈ Nor L) (hv 
       calc v * ⁅x, y⁆ * v⁻¹ = ⁅v * x * v⁻¹, v * y * v⁻¹⁆ := by
             rw [commutatorElement_def, commutatorElement_def]; group
         _ = ⁅zx * x, zy * y⁆ := by rw [e1, e2]
-        _ = ⁅x, y⁆ := comm_aux h1 h2 h3 h4 h5
+        _ = ⁅x, y⁆ := y10x_comm_central h1 h2 h3 h4 h5
     exact mul_inv_eq_iff_eq_mul.1 key
   have hR : A6tau ≤ f.range := by
     intro r hr

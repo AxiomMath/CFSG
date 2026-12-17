@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarSecCore
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecHerQuot
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -210,7 +211,7 @@ theorem mem_fourTail_iff_of_comm_tau {s : Perm (Fin (m + 3))} (hs : s ∈ fixSub
 
 theorem eq_one_or_eq_tau {s : Perm (Fin (m + 3))} (hs : ∀ i : Fin (m + 3), (i : ℕ) < m + 1 → s i = i) :
     s = 1 ∨ s = OverData.tau m := by
-  refine eq_one_or_eq_of_fixes_compl (p := ⟨m + 1, by omega⟩) (q := ⟨m + 2, by omega⟩)
+  refine eq_one_or_eq_swap (p := ⟨m + 1, by omega⟩) (q := ⟨m + 2, by omega⟩)
     (by simp [Fin.ext_iff]) (fun x hx1 hx2 => hs x ?_)
   have h1 : (x : ℕ) ≠ m + 1 := fun h => hx1 (Fin.ext h)
   have h2 : (x : ℕ) ≠ m + 2 := fun h => hx2 (Fin.ext h)
@@ -270,7 +271,7 @@ theorem secB_le_cent : secB O hR ≤ centralizer ({secT O hR} : Set (secQ (secP 
   have h2 : (σ : Perm (Fin (m + 3))) ⟨m + 2, by omega⟩ = ⟨m + 2, by omega⟩ :=
     (mem_altSub.1 σ.2).2 _ (by rw [mem_fourTail]; simp)
   have key := (O.φ_comm_iff (x := (σ : Perm (Fin (m + 3)))) (y := OverData.tau m)).2
-    (swap_comm_of_fixed h1 h2).symm
+    (swap_mul_comm_of_fix h1 h2).symm
   rwa [O.φ_tau] at key
 
 include hR in

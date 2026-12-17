@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviLevi
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 public import CFSG.GroupTheory.PGroup.RankTwoCommute
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,16 +67,6 @@ theorem leviBlock_eq_one_of_ne {ι : Type} [Fintype ι] [DecidableEq ι] {G : ι
   have h2 := CFSG.GroupTheory.two_le_pRank_of_commute haR hbR haord hbord hcomm hnot
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup R] at h2
   exact absurd (le_trans h2 hrankR) (by norm_num)
-
-theorem leviBlock_eq_one_of_mem_center {H : Type} [Group H] (c : Subgroup H) {p : ℕ}
-    (hp : p.Prime) (hc : ¬ p ∣ Nat.card c) {h : H} (hh : h ∈ c) (hpow : h ^ p = 1) : h = 1 := by
-  have hpow' : (⟨h, hh⟩ : c) ^ p = 1 := Subtype.ext (by simpa using hpow)
-  rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hpow') with h1 | h1
-  · exact congrArg Subtype.val (orderOf_eq_one_iff.1 h1)
-  · exfalso
-    apply hc
-    have h3 := orderOf_dvd_natCard (⟨h, hh⟩ : c)
-    rwa [h1] at h3
 
 theorem leviBlock_eq_one_of_coord {ι : Type} [Fintype ι] [DecidableEq ι] {G : ι → Type}
     [∀ j, Group (G j)] {p : ℕ} (hp : p.Prime) (S : ∀ j, Subgroup (G j)) {j₀ : ι}
@@ -181,7 +172,7 @@ theorem leviSurj_of_blocks {X : Type} [Group X] [Finite X] {P : Subgroup X} {z :
   have hL : IsSimpleGroup (↥(S j₀) ⧸ Subgroup.center ↥(S j₀)) := by
     obtain ⟨-, h⟩ := hqs
     exact h
-  have hLn := CFSG.AGLEmbedding.LeviBlock.exists_noncomm_centerQuotient hqs
+  have hLn := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hqs
   have hpL : p ∣ Nat.card (↥(S j₀) ⧸ Subgroup.center ↥(S j₀)) := by
     have h1 : orderOf (⟨u₀, hu₀S⟩ : ↥(S j₀)) = p := by rw [Subgroup.orderOf_mk, hu₀ord]
     have h2 : p ∣ Nat.card ↥(S j₀) := by

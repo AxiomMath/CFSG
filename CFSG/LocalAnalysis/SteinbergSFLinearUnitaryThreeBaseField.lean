@@ -13,6 +13,11 @@ public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearInnerFixed
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldTransfer
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,28 +33,6 @@ section SL2
 
 variable {k : Type*} [Field k]
 
-theorem card_SL_two [Finite k] : Nat.card SL(2, k) = Nat.card k * (Nat.card k ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite k
-  have h := Matrix.card_SL_mul_card_units (n := Fin 2) (R := k)
-  rw [Matrix.card_GL_field, Fin.prod_univ_two, Nat.card_units] at h
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one] at h
-  rw [← Nat.card_eq_fintype_card] at h
-  set q := Nat.card k
-  have hq : 2 ≤ q := Finite.one_lt_card
-  apply Nat.eq_of_mul_eq_mul_right (show 0 < q - 1 by omega)
-  rw [h, show q ^ 2 - q = q * (q - 1) by rw [Nat.mul_sub_one, ← pow_two]]
-  ring
-
-theorem exists_mul_ne_SL_two : ∃ a b : SL(2, k), a * b ≠ b * a := by
-  set a : SL(2, k) := ⟨!![1, 1; 0, 1], by simp [det_fin_two]⟩
-  set b : SL(2, k) := ⟨!![1, 0; 1, 1], by simp [det_fin_two]⟩
-  refine ⟨a, b, fun h => ?_⟩
-  have h00 := congrArg (fun g : SL(2, k) => (g : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  change ((a : Matrix (Fin 2) (Fin 2) k) * b) 0 0 = ((b : Matrix (Fin 2) (Fin 2) k) * a) 0 0
-    at h00
-  simp [a, b, Matrix.mul_apply, Fin.sum_univ_two] at h00
-
 theorem isSimpleGroup_SL_two [Finite k] [CharP k 2] (h4 : 4 ≤ Nat.card k) :
     IsSimpleGroup SL(2, k) := by
   have := Fintype.ofFinite k
@@ -63,19 +46,6 @@ theorem isSimpleGroup_SL_two [Finite k] [CharP k 2] (h4 : 4 ≤ Nat.card k) :
   exact (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := k)).symm.isSimpleGroup
 
 end SL2
-
-theorem eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  have hle : ∀ {x y : ℕ}, 1 ≤ x → 1 ≤ y → x * (x ^ 2 - 1) ≤ y * (y ^ 2 - 1) → x ≤ y := by
-    intro x y hx hy hxy
-    by_contra hlt
-    push Not at hlt
-    have hsq : y ^ 2 < x ^ 2 := Nat.pow_lt_pow_left hlt two_ne_zero
-    have hy1 : 1 ≤ y ^ 2 := Nat.one_le_pow _ _ hy
-    have : y * (y ^ 2 - 1) < x * (x ^ 2 - 1) :=
-      Nat.mul_lt_mul_of_le_of_lt hlt.le (by omega) (by omega)
-    omega
-  exact le_antisymm (hle ha hb h.le) (hle hb ha h.ge)
 
 theorem sixty_le_two_pow_mul {n : ℕ} (hn : 2 ≤ n) : 60 ≤ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   have h4 : 4 ≤ 2 ^ n := by
@@ -107,9 +77,9 @@ theorem fixed_SL_two_root {D P : Type*} [Group D] [Group P] {K k : Type*} [Field
     (((fixedSubgroup α).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
       (MulEquiv.subgroupCongr (hmap.trans hjr.symm))).trans (MonoidHom.ofInjective hj).symm
   have hcardS : Nat.card S = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr κ.toEquiv, card_SL_two, hK]
+    rw [Nat.card_congr κ.toEquiv, card_specialLinear_two, hK]
   have hcardF : Nat.card (fixedSubgroup α) = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-    rw [Nat.card_congr eF.toEquiv, card_SL_two, hk]
+    rw [Nat.card_congr eF.toEquiv, card_specialLinear_two, hk]
   have : Finite (fixedSubgroup α) := Finite.of_equiv _ eF.symm.toEquiv
   have hle : Nat.card S ≤ Nat.card (fixedSubgroup α) :=
     Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le hSα)
@@ -167,10 +137,6 @@ variable (F : Type*) [Field F] [CharP F 2]
 
 variable {F}
 
-omit [CharP F 2] in
-theorem slThree_ext {A B : SL(3, F)} (h : (A : Matrix (Fin 3) (Fin 3) F) = B) : A = B :=
-  Subtype.ext h
-
 theorem coe_orthSL (g : matrixIsometryGroup ((1 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) :
     ((orthSL F g : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =
       ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) :=
@@ -213,7 +179,7 @@ theorem range_orthProj : (orthProj F).range = fixedSubgroup (dualAut 3 F) := by
     have horth := mem_orth_iff.1 g.2
     rw [Matrix.SpecialLinearGroup.coe_transpose, coe_orthSL]
     have hinv : ((orthSL F g)⁻¹ : SL(3, F)) = (orthSL F g).transpose := by
-      refine inv_eq_of_mul_eq_one_right (slThree_ext ?_)
+      refine inv_eq_of_mul_eq_one_right (RankThree.PartTwo.Sec11.Item1118Res2Proof.sl_ext ?_)
       rw [Matrix.SpecialLinearGroup.coe_mul (orthSL F g),
         Matrix.SpecialLinearGroup.coe_transpose, coe_orthSL, Matrix.SpecialLinearGroup.coe_one]
       exact mul_eq_one_comm.1 horth
@@ -224,7 +190,7 @@ theorem range_orthProj : (orthProj F).range = fixedSubgroup (dualAut 3 F) := by
     rw [dualAut_proj, proj_eq_proj_iff] at hx
     obtain ⟨c, hc3, hAc⟩ := mem_scalars.1 hx
     have hT : ((A⁻¹ : SL(3, F)).transpose)⁻¹ = A.transpose := by
-      refine inv_eq_of_mul_eq_one_right (slThree_ext ?_)
+      refine inv_eq_of_mul_eq_one_right (RankThree.PartTwo.Sec11.Item1118Res2Proof.sl_ext ?_)
       rw [Matrix.SpecialLinearGroup.coe_mul A⁻¹.transpose, Matrix.SpecialLinearGroup.coe_transpose,
         Matrix.SpecialLinearGroup.coe_transpose, ← transpose_mul,
         ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one,
@@ -468,7 +434,7 @@ section LinearModel
 
 open LinearFlag
 open CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel (autFixed map_fixed_transport
-  conj_map_le_and_normal not_mem_inner_of_normal_simple_fixed conj_injective_of_center_eq_bot)
+  conj_map_le_and_normal not_mem_inner_of_normal_simple_fixed)
 
 theorem linear_three_fixed_normal_SL_two {n m : ℕ} {K : Type*} {F : Type} [Field K] [Field F]
     (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ m) {D : Type*} [Group D]
@@ -506,7 +472,7 @@ theorem linear_three_fixed_normal_SL_two {n m : ℕ} {K : Type*} {F : Type} [Fie
   have hS4 : ∀ x : S, orderOf x ≠ 4 := fun x hx =>
     SteinbergCD.SL_two_orderOf_ne_four CharTwo.two_eq_zero (κ x) (by rw [MulEquiv.orderOf_eq, hx])
   have hcardS : Nat.card S = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr κ.toEquiv, card_SL_two, hK]
+    rw [Nat.card_congr κ.toEquiv, card_specialLinear_two, hK]
   obtain ⟨-, hα'2, hα'1, hα'⟩ := transport_data η hα
   set α' := MulAut.congr η α with hα'def
   obtain ⟨hS'fix, hS'n⟩ := map_fixed_transport η (α := α) hSα hSn hα'
@@ -523,8 +489,8 @@ theorem linear_three_fixed_normal_SL_two {n m : ℕ} {K : Type*} {F : Type} [Fie
     obtain ⟨a, b, hab⟩ := hS'nab
     exact ⟨a, b, fun h => hab (Subtype.ext h)⟩
   have hZ : Subgroup.center (projectiveSL 3 F) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup hPnab
-  have hconj := conj_injective_of_center_eq_bot hZ
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hPnab
+  have hconj := conj_injective_of_center_bot hZ
   have hout : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (projectiveSL 3 F) :=
     not_mem_inner_of_normal_simple_fixed le_rfl hm hF hα'2 hα'1 hZ hS'fix hS'n hS'nab
   obtain ⟨hTF, hTn⟩ := conj_map_le_and_normal hconj hS'fix hS'n
@@ -631,9 +597,8 @@ end UnitaryVocabulary
 section UnitaryCases
 
 open UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartTwo.KFacts
-open CFSG.ComponentClassification.OutcomeLocal (primeFormOneEquiv mulAut_congr_conj)
-open CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel (autFixed mem_autFixed
-  conj_injective_of_center_eq_bot)
+open CFSG.ComponentClassification.OutcomeLocal (primeFormOneEquiv)
+open CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel (autFixed mem_autFixed)
 open CFSG.ComponentClassification.UnbalancingLocal
   (even_unitary_involution_centralizers_component_free)
 
@@ -650,7 +615,7 @@ theorem unitary_not_mem_inner_of_normal_simple_fixed (h : UnitaryFieldData 2 e F
     rintro ⟨-, h2⟩
     have : 2 ^ 2 ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
     omega
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hx2 : x ^ 2 = 1 := hconj (by rw [map_pow, hα2, map_one])
   have hx1 : x ≠ 1 := by
     rintro rfl
@@ -674,7 +639,7 @@ theorem unitary_not_mem_inner_of_normal_simple_fixed (h : UnitaryFieldData 2 e F
     set e' := Subgroup.subgroupOfEquivOfLe hS
     exact ⟨e'.symm a, e'.symm b, fun h' => hab (e'.symm.injective (by rw [map_mul, map_mul, h']))⟩
   exact even_unitary_involution_centralizers_component_free h (le_refl 3) hq x hox _
-    ⟨isQuasisimple_of_isSimpleGroup hBnab, hSn.isSubnormal⟩
+    ⟨RankThreeTheoremC.zja_isQuasisimple_of_simple hBnab, hSn.isSubnormal⟩
 
 theorem eq_conj_bar_of_not_mem_inner (h : UnitaryFieldData 2 e F) (he : 2 ≤ e)
     {β : MulAut (unitaryPSU h 3)} (hβ : orderOf β = 2)
@@ -696,7 +661,7 @@ theorem eq_conj_bar_of_not_mem_inner (h : UnitaryFieldData 2 e F) (he : 2 ≤ e)
   · exfalso
     obtain ⟨s, -, -, hs⟩ := hrefl hF
     apply hβout
-    rw [hββ₁, hs, primeFormConjHom_eq_conj, mulAut_congr_conj]
+    rw [hββ₁, hs, primeFormConjHom_eq_conj, congr_conj_eq]
     exact ⟨_, rfl⟩
   · obtain ⟨-, H, C₀, hC₀, hcase, -, -, hHgram, -, ⟨θ, hθmk, hθα⟩, -⟩ :=
       even_unitary_antiunitary_involution_descent h isPrimeFormGram_one (le_refl 3) hq β₁ hβ₁ hF
@@ -736,8 +701,8 @@ section UnitaryFixed
 
 open UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartTwo.KFacts
   FourGroupEvenCanonical
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_charP
-  map_subtype_map_bar eq_one_of_map_eq_scalar descendGL map_descendGL map_subtype_injective)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (map_subtype_map_bar
+  eq_one_of_map_eq_scalar descendGL map_descendGL map_subtype_injective)
 open CFSG.ComponentClassification.CatalogueBAlternatingIsometry (exists_planeIsometryEquivSL)
 open CFSG.ComponentClassification.OutcomeLocal (dotForm_restrict_isAlt
   dotForm_restrict_nondegenerate finrank_dotForm_ker oneRestrictEquiv)
@@ -749,7 +714,7 @@ theorem map_orth_mem_unitarySU (h : UnitaryFieldData 2 e F)
       ((1 : GL (Fin 3) h.fixedField) : Matrix (Fin 3) (Fin 3) h.fixedField)) :
     GeneralLinearGroup.map h.fixedField.subtype (g : GL (Fin 3) h.fixedField) ∈
       unitarySU 2 e F 3 := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hdet := det_eq_one_of_mem (by simp) g.2
   have horth := mem_orth_iff.1 g.2
   rw [mem_unitarySU_iff h]
@@ -785,7 +750,7 @@ theorem orthUProj_injective (h : UnitaryFieldData 2 e F) : Function.Injective (o
 
 theorem range_orthUProj (h : UnitaryFieldData 2 e F) :
     (orthUProj h).range = fixedSubgroup (psuField h (barEquiv h)) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   ext x
   constructor
   · rintro ⟨g, rfl⟩
@@ -869,7 +834,7 @@ theorem range_orthUProj (h : UnitaryFieldData 2 e F) :
 theorem exists_SL_two_fixed_bar (h : UnitaryFieldData 2 e F) :
     ∃ j : SL(2, h.fixedField) →* unitaryPSU h 3,
       Function.Injective j ∧ j.range = fixedSubgroup (psuField h (barEquiv h)) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have h3 : (3 : ℕ) = 2 * 1 + 1 := rfl
   obtain ⟨eSL⟩ := exists_planeIsometryEquivSL _
     (dotForm_restrict_isAlt (k := h.fixedField) (n := 3)) (dotForm_restrict_nondegenerate h3)
@@ -962,9 +927,7 @@ end UnitaryTwoPart
 section UnitaryModel
 
 open UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartTwo.KFacts
-open CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel (map_fixed_transport
-  conj_injective_of_center_eq_bot)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_charP)
+open CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel (map_fixed_transport)
 
 theorem unitary_three_fixed_normal_SL_two {n m : ℕ} {K : Type*} {F : Type} [Field K] [Field F]
     (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (h : UnitaryFieldData 2 m F) {D : Type*} [Group D]
@@ -994,7 +957,7 @@ theorem unitary_three_fixed_normal_SL_two {n m : ℕ} {K : Type*} {F : Type} [Fi
     obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
     exact ⟨κ.symm a, κ.symm b, fun h => hab (κ.symm.injective (by rw [map_mul, map_mul, h]))⟩
   have hcardS : Nat.card S = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr κ.toEquiv, card_SL_two, hK]
+    rw [Nat.card_congr κ.toEquiv, card_specialLinear_two, hK]
   have hm : 2 ≤ m := by
     by_contra hlt
     have h1 : m = 1 := by have := h.one_le; omega
@@ -1022,7 +985,7 @@ theorem unitary_three_fixed_normal_SL_two {n m : ℕ} {K : Type*} {F : Type} [Fi
   have hPnab : ∃ x y : unitaryPSU h 3, x * y ≠ y * x := by
     obtain ⟨a, b, hab⟩ := hS'nab
     exact ⟨a, b, fun h => hab (Subtype.ext h)⟩
-  have hZ : Subgroup.center (unitaryPSU h 3) = ⊥ := center_eq_bot_of_isSimpleGroup hPnab
+  have hZ : Subgroup.center (unitaryPSU h 3) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hPnab
   have hout := unitary_not_mem_inner_of_normal_simple_fixed h hm hα'2 hα'1 hZ hS'fix hS'n hS'nab
   obtain ⟨H₀, hH₀⟩ := eq_conj_bar_of_not_mem_inner h hm hα'o hout
   have hψα : ∀ d, psuConj h H₀⁻¹ (η (α d)) =

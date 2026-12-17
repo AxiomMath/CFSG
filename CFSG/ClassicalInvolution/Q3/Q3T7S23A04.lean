@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2214
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23A03
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -110,7 +113,7 @@ theorem le_centralizer_e [IsSimpleGroup G] (hs : Q3T8.Asc77.Hyp23Setting Ω K K'
   have hαA : alphaOf (Subgroup.closure ({z, e} : Set G)) = ⊥ := (halpha _ hAB hA).trans hα
   intro ℓ hℓ
   obtain ⟨i, hi, n, hn, rfl⟩ := Q3T8.Asc77.ExactLayer.exactCore_cover hcl he2 hetq ℓ hℓ
-  refine Subgroup.mul_mem _ (Q3T8.Asc77.ExactLayer.exactCore_le_centralizer e L hi) ?_
+  refine Subgroup.mul_mem _ (Q3T7P24.exactCore_le_centralizer e L hi) ?_
   have hnO : n ∈ oddCoreOf (Subgroup.centralizer ({z} : Set G)) :=
     oddCoreIn_le_of_isSubnormal (Q3T8.Asc77.T7A.isSubnormal_centralizer hΩ hLΩ hzL) hn
   have hnz : n * e = e * n :=
@@ -164,14 +167,6 @@ open CFSG.ClassicalInvolution.Asc77.T7Y
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K K' W :
     Subgroup G} {z u e g : G}
 section Basic
-omit [IsSimpleGroup G] in
-
-theorem exists_noncomm
-    (hst : Q3T8.Asc77.AscStand Ω K) : ∃ a b : G, a * b ≠ b * a := by
-  obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
-  obtain ⟨x, -, y, -, hxy⟩ :=
-    (hst.hyp.isQuatSub_of_mem_RSet (mem_RSet_of_isSylow2In hst.mem hV)).exists_not_commute
-  exact ⟨x, y, hxy⟩
 end Basic
 
 theorem not_mem_zStar (htcf : Q3T8.Asc77.TwinCentralFact3) (hgen : Q3T8.Asc77.E4TwinGen3)
@@ -193,7 +188,7 @@ theorem not_mem_zStar (htcf : Q3T8.Asc77.TwinCentralFact3) (hgen : Q3T8.Asc77.E4
     rwa [pow_two] at this
   obtain ⟨⟨ht1, htu⟩, -⟩ := Q3T8.Asc77.T7L.B_ne hs hd
   have ht2 : (u * e) * (u * e) = 1 := sq _ htB
-  have hcomm := T7A.commutes_closure (Q3T8.Asc77.T7K.comm_gen hs hd)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (Q3T8.Asc77.T7K.comm_gen hs hd)
   have hut : u * (u * e) = (u * e) * u := hcomm u huB (u * e) htB
   have hA : IsElemAbelian2 (Subgroup.closure ({u, u * e} : Set G)) 2 :=
     T7A.isElemAbelian2_closure_pair hd.hu2 ht2 hd.hu1 ht1 (Ne.symm htu) hut
@@ -209,7 +204,7 @@ theorem not_mem_zStar (htcf : Q3T8.Asc77.TwinCentralFact3) (hgen : Q3T8.Asc77.E4
   have hBN : ∀ b ∈ Subgroup.centralizer ({u} : Set G),
       b ∈ Subgroup.normalizer (oddCoreOf (Q3T8.Asc77.ExactLayer.exactLayer Ω u) : Set G) := fun b
           hb =>
-    T7L.mem_normalizer_oddCoreOf (Q3T8.Asc77.T7Y.mem_normalizer_exactLayer hΩ.conjInvariant hb)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Q3T8.Asc77.T7Y.mem_normalizer_exactLayer hΩ.conjInvariant hb)
   have hOY : oddCoreOf (Q3T8.Asc77.ExactLayer.exactLayer Ω u) ≤ oddCoreOf (Subgroup.centralizer
       ({u} : Set G)) :=
     le_oddCoreIn_of_normalizes ((oddCoreIn_le _).trans
@@ -282,7 +277,7 @@ theorem not_mem_zStar (htcf : Q3T8.Asc77.TwinCentralFact3) (hgen : Q3T8.Asc77.E4
       _ = (r * e) * c₀ := (mul_assoc _ _ _).symm
       _ = (e * r) * c₀ := by rw [hre]
       _ = e * (r * c₀) := mul_assoc _ _ _
-  refine hd.he1 (T7B.eq_one_of_central (Q3T8.Asc77.T7Y.exists_noncomm hst) (fun x => ?_))
+  refine hd.he1 (T7A.eq_one_of_central (T7C.exists_not_commute_of_stand hst) (fun x => ?_))
   have hle : Subgroup.centralizer ({u} : Set G) ⊔ Subgroup.centralizer ({z} : Set G) ≤
       Subgroup.centralizer ({e} : Set G) :=
     sup_le (fun h hh => Subgroup.mem_centralizer_singleton_iff.mpr (hCue h hh))
@@ -372,11 +367,6 @@ theorem c23_9_genX_of (hE : Q3T7E.ThmEWithSylow3) : Q3T8.Asc77.C23_9_genX := by
     (Q3T8.Asc77.T7Y.sup_centralizer_eq_top hE (Q3T8.Asc77.c23_2_trans_proved) hs hd)
     (Q3T8.Asc77.c23_GammaU_proved G Ω K K' W z u e g hs hd) hs hd
 
-theorem c23_9_noZX_proved (hE : Q3T7E.ThmEWithSylow3) : Q3T8.Asc77.C23_9_noZX :=
-  Q3T8.Asc77.c23_9_noZX_of hE
-
-theorem c23_9_genX_proved (hE : Q3T7E.ThmEWithSylow3) : Q3T8.Asc77.C23_9_genX :=
-  Q3T8.Asc77.c23_9_genX_of hE
 end Asc77
 
 end

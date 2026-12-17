@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311t
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311r
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,9 +56,9 @@ theorem exists_tau_model_of_hasGLine_inputs2311t {ℓ f : ℕ} (hℓ : ℓ.Prime
   obtain ⟨hE₂, hcard₂, hout₂⟩ := triOdd_map_congr_plane σ φ E hE hcard hout
   obtain ⟨β₀, hβ₀E, hβ₀⟩ : ∃ β₀ ∈ E, (MulAut.congr φ) β₀ = tauAut σ := by
     rcases hφ with h | h
-    · exact ⟨β, hβE, by rw [congr_apply_eq, h]⟩
+    · exact ⟨β, hβE, by rw [mulAut_congr_eq, h]⟩
     · refine ⟨β⁻¹, inv_mem hβE, ?_⟩
-      rw [map_inv, congr_apply_eq, h, inv_inv]
+      rw [map_inv, mulAut_congr_eq, h, inv_inv]
   have hτ₂ : tauAut σ ∈ E.map (MulAut.congr φ).toMonoidHom := ⟨β₀, hβ₀E, hβ₀⟩
   obtain ⟨x, hx3, hx1, hτx, hE₂eq⟩ :=
     triOdd_exists_plane_with_tau σ hℓ hℓ2 hf hX hσ _ hE₂ hcard₂ hout₂ hτ₂
@@ -72,7 +74,7 @@ theorem exists_tau_model_of_hasGLine_inputs2311t {ℓ f : ℕ} (hℓ : ℓ.Prime
   have hmap : ∀ α, (MulAut.congr ψ) α =
       MulAut.conj y * (MulAut.congr φ) α * (MulAut.conj y)⁻¹ := by
     intro α
-    rw [congr_apply_eq, congr_apply_eq, hψ]
+    rw [mulAut_congr_eq, mulAut_congr_eq, hψ]
     group
   have hyτ : MulAut.conj y * tauAut σ * (MulAut.conj y)⁻¹ = tauAut σ := by
     refine MulEquiv.ext fun z => ?_
@@ -84,7 +86,7 @@ theorem exists_tau_model_of_hasGLine_inputs2311t {ℓ f : ℕ} (hℓ : ℓ.Prime
   have hxψ : MulAut.conj (y * x * y⁻¹) ∈ E.map (MulAut.congr ψ).toMonoidHom :=
     ⟨α₁, hα₁E, by
       show (MulAut.congr ψ) α₁ = _
-      rw [hmap, hα₁', aut_conj_conj, MulAut.conj_apply]⟩
+      rw [hmap, hα₁', Fischer.mul_conj_mul_inv, MulAut.conj_apply]⟩
   have hx'1 : y * x * y⁻¹ ≠ 1 := by
     intro h
     apply hx1

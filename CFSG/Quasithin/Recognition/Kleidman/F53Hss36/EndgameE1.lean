@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Claim3
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.S5Facts
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenB
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -154,7 +155,7 @@ theorem e1 (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (P : CritPath α β �
   have hvγ := C.vtype_P_γ P
   have hvδ := C.vtype_P_δ P
   have hγ : P.γ ∈ nbrs P.δ := P.δ_adj (by omega)
-  have hδγ : P.δ ∈ nbrs P.γ := mem_nbrs_comm hγ
+  have hδγ : P.δ ∈ nbrs P.γ := S42B1.nbrs_symm hγ
   have hα' : α' ∈ nbrs P.γ := P.γ_adj (by omega)
   have hWδ : Wnn β ≤ stab P.δ := C.Wnn_le_stab_of_dist C.vtype_beta (C.dist_beta_P_δ P).le
   have hQγα : Qv P.γ ≤ stab α' := Qv_le_stab_of_mem_nbrs C.hA hα'
@@ -171,7 +172,7 @@ theorem e1 (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (P : CritPath α β �
       C.mem_sup_of_centralizes h4 h5 (hUs hu) (C.Wnn_le_centralizer_Vn C.vtype_beta hu.1)
     have hidx : (Qv P.γ).relIndex (Wnn β) ≤ 2 := by
       have h1 := Subgroup.relIndex_le_of_le_right (H := Qv P.γ) (le_inf h7 hWδ)
-        (relIndex_ne_zero_of_finite (Qv P.γ) (stab P.γ ⊓ stab P.δ))
+        (relIndex_ne_zero_of_finite' (Qv P.γ) (stab P.γ ⊓ stab P.δ))
       rwa [relIndex_Qv_inf_true C.hA hδγ hvγ] at h1
     by_contra hZ
     have hcomm : ∀ q ∈ Wnn β ⊓ Qv α', ∀ y ∈ Vn α', q * y = y * q := by
@@ -210,7 +211,7 @@ theorem e1 (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (P : CritPath α β �
       le_rfl (Vn_le_Wnn_self β) ?_ ?_
     · rw [Subgroup.relIndex_self, mul_one]
       refine (Subgroup.relIndex_le_of_le_left le_sup_left
-        (relIndex_ne_zero_of_finite _ _)).trans ?_
+        (relIndex_ne_zero_of_finite' _ _)).trans ?_
       rw [hU, Subgroup.inf_relIndex_left]
       exact hidx
     · intro u hu
@@ -260,8 +261,8 @@ theorem Wnn_le_centralizer_self (hb7 : 7 ≤ bMin H M) :
   have key : ∀ ν ∈ nbrs β, ∀ ρ ∈ nbrs ν, ∀ ν' ∈ nbrs β, ∀ ρ' ∈ nbrs ν',
       Vn ρ ≤ Subgroup.centralizer (Vn ρ' : Set G) := by
     intro ν hν ρ hρ ν' hν' ρ' hρ'
-    have hvν' := vtype_true_of_mem_nbrs_false hν' hbeta
-    have hvρ' := vtype_false_of_mem_nbrs_true hρ' hvν'
+    have hvν' := Stellmacher.tabE_vtype_of_adj_false hν' hbeta
+    have hvρ' := F53B3.vtype_nbr_of_true hρ' hvν'
     refine C.Vn_le_centralizer_Vn hvρ' ?_
     have h1 := dist_le_dist_nbr hρ β
     have h2 := dist_le_dist_nbr hρ' β

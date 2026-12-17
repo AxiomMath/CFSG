@@ -119,10 +119,10 @@ theorem ordProj_two_card_unitarySU_three (h : UnitaryFieldData 2 a F) :
   have hodd : Odd (∏ j ∈ Finset.Icc 2 3, CFSG.SeitzReduction.LinearPilot.unitaryFactor (2 ^ a) j) :=
     Finset.prod_induction _ Odd (fun _ _ h1 h2 => h1.mul h2) odd_one
       fun j hj => odd_unitaryFactor h.one_le (by simp at hj; omega)
-  rw [Nat.factorization_mul (by positivity) hodd.pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hodd.pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hodd)
       (even_iff_two_dvd.mpr h2)), add_zero, ← pow_mul, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
   congr 1
   norm_num
   ring

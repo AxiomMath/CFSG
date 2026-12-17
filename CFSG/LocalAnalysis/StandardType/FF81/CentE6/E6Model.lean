@@ -33,7 +33,7 @@ private theorem weylRepElt_conj
   apply Subtype.ext
   show canonicalRep (coxeterSystem .E6) F2 w * pinnedX .E6 F2 α 1 *
       (canonicalRep (coxeterSystem .E6) F2 w)⁻¹ = pinnedX .E6 F2 (w • α) 1
-  exact E6Pilot.canonicalRep_mul_pinnedX_mul_inv_of_charTwo w hα 1
+  exact QuasithinUnique.K1.canonicalRep_conj_charTwo w hα 1
 
 theorem exists_radGeom_model :
     ∃ (eL : ↥lE ≃* SL(6, ZMod 2))

@@ -27,7 +27,7 @@ private theorem not_compOfType_isA6_d4_outer {S : Type} [Group S] [Finite S] {f 
   have : Finite (adjointGroup Tag.D4 K) := Finite.of_equiv S E.toEquiv
   have hE3 : MulAut.congr E α ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hEout : MulAut.congr E α ∉ inner (adjointGroup Tag.D4 K) := fun h =>
-    hin ((CFSG.Sporadic.FischerOddCore.congr_mem_inner_iff E α).1 h)
+    hin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv E α).1 h)
   have hT := typeLayer_congr E
     (typeLayer_adjointD4_outerW lieSOutTypeW_a6 hadm.2.1 K hK _ hE3 hEout)
   rintro ⟨J, hJ, hJT⟩

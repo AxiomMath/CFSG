@@ -156,10 +156,10 @@ theorem trace_of_pow_seven (hK : Nat.card K = 4) {g : Matrix (Fin 4) (Fin 4) K}
     intro v
     constructor
     · rintro ⟨w, rfl⟩
-      rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec w g N, hgN]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec w g N, hgN]
     · intro hv
       refine ⟨v, ?_⟩
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       have hgj : ∀ j, g ^ j *ᵥ v = v := by
         intro j
         induction j with
@@ -179,12 +179,12 @@ theorem trace_of_pow_seven (hK : Nat.card K = 4) {g : Matrix (Fin 4) (Fin 4) K}
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 4) (hpow.symm.trans (pow_one 4).symm)
   have hIdemLin : IsIdempotentElem (Matrix.toLin' N) := by
     show Matrix.toLin' N * Matrix.toLin' N = Matrix.toLin' N
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hNN]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hNN]
   have htraceN : trace N = 1 := by
     have hproj : LinearMap.IsProj (LinearMap.range (Matrix.toLin' N)) (Matrix.toLin' N) :=
       (LinearMap.isProj_range_iff_isIdempotentElem (Matrix.toLin' N)).mpr hIdemLin
     have h1 := hproj.trace
-    rw [Matrix.trace_toLin'_eq N, hfinrank] at h1
+    rw [hfinrank, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq N] at h1
     simpa using h1
   have htrace_sum : trace N = ∑ j ∈ Finset.range 7, t j := by
     rw [hNdef, Matrix.trace_sum]

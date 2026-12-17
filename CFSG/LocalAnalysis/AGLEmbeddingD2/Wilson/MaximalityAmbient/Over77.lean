@@ -1,9 +1,14 @@
 module
 
-public import Certificates.Certificate12630
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
+import Certificates.Kernel.Over77.Glue
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77Data
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -71,6 +76,6 @@ theorem over77_of_certificate
     (L : Subgroup (Equiv.Perm (Fin 77))) (hPL : Subgroup.closure {pA, pB, pZ} ≤ L)
     (hL : L ≤ Subgroup.closure (Set.range s))
     (hnot : ¬ L ≤ Subgroup.closure {pA, pB, pZ}) : σ ∈ L :=
-  Certificates.certificate12630 pA pB pZ σ s hA hB hZ hσ hs L hPL hL hnot
+  KD.Over77.c12630_over77 pA pB pZ σ s hA hB hZ hσ hs L hPL hL hnot
 
 end CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77

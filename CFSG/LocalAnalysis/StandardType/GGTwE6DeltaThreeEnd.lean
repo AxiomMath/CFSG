@@ -7,15 +7,13 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeEndFrame
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeEndLift
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeEndOuter
 import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Recipe
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType.TwE6D3
 
 open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem mulAut_congr_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H) (f : MulAut G) (x : H) :
-    MulAut.congr e f x = e (f (e.symm x)) := rfl
 
 section InducedAut
 
@@ -36,17 +34,17 @@ theorem rho_mem_range_twConj_iff {K : Type} [Field K] [Finite K] {n : ℕ} {σ :
   · rintro ⟨φ, hφ, hφa⟩
     have hβ : MulAut.congr ε.symm φ = ggIE_indAutHom hψ' hZ' hker' a := by
       refine ggIE_eq_indAut_of_forall hψ' hZ' hker' fun l => ?_
-      rw [mulAut_congr_apply, hψ'ψ, hψ'ψ, MulEquiv.symm_symm, MulEquiv.apply_symm_apply, hφa]
+      rw [congr_apply', hψ'ψ, hψ'ψ, MulEquiv.symm_symm, MulEquiv.apply_symm_apply, hφa]
     have hφβ : MulAut.congr ε (MulAut.congr ε.symm φ) = φ :=
       MulEquiv.ext fun r => by
-        simp only [mulAut_congr_apply, MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
+        simp only [congr_apply', MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
     rw [← hβ, ← hε, hφβ]
     exact hφ
   · intro h
     refine ⟨MulAut.congr ε (ggIE_indAutHom hψ' hZ' hker' a), (hε _).2 h, fun l => ?_⟩
     have h1 := hc l
     rw [hψ'ψ, hψ'ψ] at h1
-    rw [mulAut_congr_apply, h1, MulEquiv.apply_symm_apply]
+    rw [congr_apply', h1, MulEquiv.apply_symm_apply]
 
 end InducedAut
 
@@ -107,7 +105,7 @@ theorem endNodeInput_of_core (hCore : TwE6RootAs.TwE6CorootCore) : EndNodeInput 
   obtain ⟨x, ⟨d, hd, rfl⟩, hne⟩ := exists_moved_of_outer hn hK hD2 hφ3 hφI
   apply hne
   show MulAut.congr ε (ggIE_indAutHom hψ' hZ' hker' s) (ε d) = ε d
-  rw [mulAut_congr_apply, MulEquiv.symm_apply_apply, hD d hd]
+  rw [congr_apply', MulEquiv.symm_apply_apply, hD d hd]
 
 end End
 

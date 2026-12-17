@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
 public import CFSG.ClassicalInvolution.Q3.M11OddCore
 public import CFSG.GH74.KGroups.M11
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -40,7 +41,7 @@ theorem m11_aut_inner (φ : MulAut ↥NativeSporadic.M11) :
   rw [map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hk']
 
 theorem fixedOddFree_m11 : FixedOddFree ↥NativeSporadic.M11 := by
-  have hM := m11Facts
+  have hM := MilestoneAssembly.m11Facts
   have : Finite ↥NativeSporadic.M11 := Nat.finite_of_card_ne_zero (by rw [hM.2]; norm_num)
   have hcenter := center_m11_eq_bot hM
   have hOF : OddCoreFree ↥NativeSporadic.M11 :=
@@ -66,7 +67,7 @@ theorem fixedOddFree_m11 : FixedOddFree ↥NativeSporadic.M11 := by
 
 theorem fixedOddFree_m11_quotient :
     FixedOddFree (↥NativeSporadic.M11 ⧸ Subgroup.center ↥NativeSporadic.M11) := by
-  have hcenter := center_m11_eq_bot m11Facts
+  have hcenter := center_m11_eq_bot MilestoneAssembly.m11Facts
   exact FixedOddFree.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot).symm
     fixedOddFree_m11

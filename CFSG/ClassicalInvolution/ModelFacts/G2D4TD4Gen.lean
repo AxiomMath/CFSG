@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4ThreeD4
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Model
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Gen
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -32,7 +34,7 @@ theorem rootChar_eq_one_or_neg_one {a : Fin d4.rank → Kˣ} (ha : a * a = 1)
     (γ : Fin d4.rank → ℤ) : rootChar a γ = 1 ∨ rootChar a γ = -1 := by
   have h : rootChar a γ ^ 2 = 1 := by
     rw [sq, ← rootChar_mul_td4, ha, rootChar_one_tuple]
-  exact unit_eq_one_or_neg_one_of_sq_eq_one h
+  exact pgl_units_eq_one_or_neg_one h
 
 theorem rootChar_rho_of_invariant {a : Fin d4.rank → Kˣ} (ha : ∀ i, a (rhoPerm i) = a i)
     (γ : Fin d4.rank → ℤ) : rootChar a (rho γ) = rootChar a γ := by
@@ -172,8 +174,8 @@ theorem sup_sup_centralizer_conj_eq_top_iff {G : Type*} [Group G] (g u v : G) :
       Subgroup.centralizer ({u} : Set G) ⊔ Subgroup.centralizer ({v} : Set G) ⊔
         Subgroup.centralizer ({u * v} : Set G) = ⊤ := by
   have e : g * u * g⁻¹ * (g * v * g⁻¹) = g * (u * v) * g⁻¹ := by group
-  rw [e, ← conjSub_centralizer_singleton_g2d4, ← conjSub_centralizer_singleton_g2d4,
-    ← conjSub_centralizer_singleton_g2d4, ← Subgroup.map_sup, ← Subgroup.map_sup]
+  rw [e, ← map_conj_cen, ← map_conj_cen,
+    ← map_conj_cen, ← Subgroup.map_sup, ← Subgroup.map_sup]
   constructor
   · intro h
     exact Subgroup.map_injective (MulAut.conj g).injective

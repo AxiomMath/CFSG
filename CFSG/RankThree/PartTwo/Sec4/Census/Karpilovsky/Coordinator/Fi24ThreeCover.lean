@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi24Thr
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi23Ident
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.RowAssembly
 public import Certificates.Certificate291372
+import Certificates.Kernel.Misc.Coset.Q3Act.Facts
+import Certificates.Kernel.Misc.Coset.Q3Act.Rels
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -13,32 +16,23 @@ open CFSG.CosetTable CFSG.Sporadic.Presentation.Fi24Prime
   CFSG.Sporadic.Recognition.Fi24PrimeMultiplier CFSG.RankThree.PerfectCover CFSG.AGLEmbedding
   CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster
 
-theorem sq_eq_true :
-    (X0.getD sqIdx []).map (fun l => (l.1.val, l.2)) = [(8, true), (8, true)] :=
-  Certificates.certificate291372.1
-
 theorem q3_index :
     (genSub {r : FreeGroup (Fin nG) | r ∈ wsQ.map FreeGroup.mk} (subsetOf nG S0)).FiniteIndex ∧
       (genSub {r : FreeGroup (Fin nG) | r ∈ wsQ.map FreeGroup.mk} (subsetOf nG S0)).index ≤
         920808 :=
   Certificates.certificate291372.2.1
 
-theorem q3_ord :
-    3 ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin nG) | r ∈ wsQ.map FreeGroup.mk}
-      (FreeGroup.mk (zetaWord 10))) :=
-  Certificates.certificate291372.2.2
-
 theorem three_dvd_card_hopfMultiplier_PG_of_cert :
     3 ∣ Nat.card (hopfMultiplier (PG m0 X0)) :=
-  three_dvd_card_hopfMultiplier_PG m0_eq q3_index q3_ord sq_eq_true
+  three_dvd_card_hopfMultiplier_PG m0_eq q3_index KAct.Q3.three_dvd_orderOf_zeta KAct.Q3.sq_letters
 
 theorem three_dvd_card_hopfMultiplier_Fi24Prime :
     3 ∣ Nat.card (hopfMultiplier (CFSG.Blueprint.NativeSporadic.Carrier .Fi24Prime)) := by
   obtain ⟨e⟩ := nonempty_native_equiv
   have h : Nat.card (hopfMultiplier CFSG.Blueprint.NativeSporadic.Fi24prime) =
       Nat.card (hopfMultiplier (PG m0 X0)) :=
-    card_hopfMultiplier_eq_of_mulEquiv (X := CFSG.Blueprint.NativeSporadic.Fi24prime)
-      (Y := PG m0 X0) e
+    OddStandard.ONanRec.B2.card_hopfMultiplier_congr (X := CFSG.Blueprint.NativeSporadic.Fi24prime)
+      (X' := PG m0 X0) e
   have h3 := three_dvd_card_hopfMultiplier_PG_of_cert
   rw [← h] at h3
   exact h3
@@ -62,7 +56,7 @@ theorem nativeCell3_Fi24Prime_of_fi23
   have hk : (e.toMonoidHom.comp π).ker = π.ker := by
     ext x
     simp [MonoidHom.mem_ker]
-  have h3 := card_ker_dvd_three_PG m0_eq q3_index sq_eq_true (kernelTrivial_PG10 h)
+  have h3 := card_ker_dvd_three_PG m0_eq q3_index KAct.Q3.sq_letters (kernelTrivial_PG10 h)
     (e.toMonoidHom.comp π) (e.surjective.comp hπ) (hk ▸ hC) (hk ▸ hpg)
   rw [hk] at h3
   simpa using h3

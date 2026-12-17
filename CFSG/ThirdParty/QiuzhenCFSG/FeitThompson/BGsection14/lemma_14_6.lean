@@ -55,7 +55,7 @@ private theorem CFSG.section14_eq_left_or_right_of_alt1_alt2_product
       section14ElementPrimeSupport a ⊆ π₁ ∨
         section14ElementPrimeSupport a ⊆ π₂ := by
     obtain ⟨q, z, hz_zpowa, _hzA, _hz_ne, hzprime⟩ :=
-      section14_exists_primeOrder_zpowers_in (G := G)
+      CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
         (B := Subgroup.zpowers a) (Subgroup.mem_zpowers a)
         (section14_sigmaLength_one_ne_one ha)
     have hqA : q ∈ section14ElementPrimeSupport a := by
@@ -123,7 +123,7 @@ private theorem CFSG.section14_eq_left_or_right_of_alt1_alt2_product
         hyMσ hyne hy'ne hy'cent hy'sigma'
     rcases hcor with hκ | hτ2
     · obtain ⟨q, z, hz_zpowy', _hzY', _hz_ne, hzprime⟩ :=
-        section14_exists_primeOrder_zpowers_in (G := G)
+        CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
           (B := Subgroup.zpowers y') (Subgroup.mem_zpowers y') hy'ne
       have hqSupp : q ∈ section14ElementPrimeSupport y' := by
         have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -280,7 +280,7 @@ private theorem CFSG.section14_eq_left_or_right_of_alt1_alt2_product
         simpa [hyy'Comm.eq] using hy'G0
       simpa [hEq] using hy'G1
     obtain ⟨q, z, hz_zpowy, _hzY, _hz_ne, hzprime⟩ :=
-      section14_exists_primeOrder_zpowers_in (G := G)
+      CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
         (B := Subgroup.zpowers y) (Subgroup.mem_zpowers y) hyne
     have hqSupp : q ∈ section14ElementPrimeSupport y := by
       have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -355,7 +355,7 @@ public theorem CFSG.section14_exists_sigma_support_witness
     ∃ M : Subgroup G, M ∈ section9MaximalSubgroups G ∧
       (section14ElementPrimeSupport g ∩ section10SigmaPrimes M).Nonempty := by
   obtain ⟨q, z, hz_zpowg, _hzG, _hz_ne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G)
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
       (B := Subgroup.zpowers g) (Subgroup.mem_zpowers g) hg
   let X : Subgroup G := Subgroup.zpowers z
   have hXprime : X ∈ section10PrimeOrderSubgroupsIn q (Subgroup.zpowers g) := by
@@ -549,7 +549,7 @@ public theorem CFSG.section14_exists_msigma_factor_of_ne_one
       section14_mem_msigma_conjBy
         (G := G) (M := M0) (x := a * x * a⁻¹) (a := a⁻¹) haxMσ
   have hMx : M0.conjBy a⁻¹ ∈ section14MsigmaElement x := by
-    refine ⟨section14_maximal_conjBy (G := G) hM0 a⁻¹, ?_⟩
+    refine ⟨CFSG.section10_maximal_conjBy (G := G) hM0 a⁻¹, ?_⟩
     simpa using hxMσ
   have hxlen : section14SigmaLength x = 1 :=
     section14_sigmaLength_one_of_mem_msigma (G := G) hMx.1 (hMx.2 (by simp)) hxne
@@ -578,11 +578,11 @@ private theorem CFSG.section14_exists_msigmaElement_of_tau2_centralizer
       section14_isPiSubgroup_zpowers_of_support_subset
         (G := G) (a := x') hx'σc
   obtain ⟨E, E₁₂, E₁, E₂, E₃, hE, hKE⟩ :=
-    section14_exists_EData_containing
-      (G := G) (M := M) (K := K) hM hKleM hKπ
+    CFSG.section12_exists_EData_containing_sigma_compl_piSubgroup
+      (G := G) (M := M) (A := K) hM hKleM hKπ
   have hx'E : x' ∈ E := hKE (Subgroup.mem_zpowers x')
   obtain ⟨q, z, hz_zpowx', _hzK, _hz_ne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G)
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
       (B := K) (Subgroup.mem_zpowers x') hx'ne
   let X : Subgroup G := Subgroup.zpowers z
   have hXleK : X ≤ K := Subgroup.zpowers_le.2 hz_zpowx'
@@ -708,7 +708,7 @@ private theorem CFSG.section14_mem_R_of_tau2_centralizer
   have hMstar_conj_ne : Mstar.conjBy x ≠ Mstar := by
     intro hEq
     have hxnorm : x ∈ Subgroup.normalizer (Mstar : Set G) :=
-      section14_mem_normalizer_of_conjBy_eq (G := G) (H := Mstar) hEq
+      CFSG.mem_normalizer_of_conjBy_eq_local (G := G) (H := Mstar) hEq
     have hxMstar : x ∈ Mstar := by simpa [hMstar_norm] using hxnorm
     exact hx_not_Mstar hxMstar
   let Ωx' : Type _ := {L : Subgroup G // L ∈ section14MsigmaElement x'}
@@ -826,7 +826,7 @@ public theorem CFSG.lemma_14_6
           _ = x * (x * x') := by rw [hcomm.eq]
           _ = x * g := by rw [hgxx']
       by_cases hgM : g ∈ M
-      · have hxM : x ∈ M := section14_msigma_le M hxMσ
+      · have hxM : x ∈ M := CFSG.section11_msigma_le M hxMσ
         have hx'Eq : x' = x⁻¹ * g := by
           have hcancel := congrArg (fun t : G => x⁻¹ * t) hgxx'
           simpa [mul_assoc] using hcancel.symm
@@ -857,7 +857,7 @@ public theorem CFSG.lemma_14_6
         have hMconjg_ne : M.conjBy g ≠ M := by
           intro hEq
           have hg_norm : g ∈ Subgroup.normalizer (M : Set G) :=
-            section14_mem_normalizer_of_conjBy_eq (G := G) (H := M) hEq
+            CFSG.mem_normalizer_of_conjBy_eq_local (G := G) (H := M) hEq
           have hgM' : g ∈ M := by simpa [hMnorm] using hg_norm
           exact hgM hgM'
         have hσx : (section14MsigmaElement x).Nonempty := ⟨M, hMx⟩
@@ -1064,7 +1064,7 @@ public theorem CFSG.lemma_14_6
         have hYconj_le_Cmx :
             (Subgroup.zpowers g).conjBy (a : G) ≤ Cmx := by
           simpa [Ysub] using
-            section14_conjBy_le_of_subgroupOf_conjBy_le
+            CFSG.section12_conjBy_le_of_subgroupOf_conjBy_le_local
               (G := G) (H := Subgroup.zpowers g) (K := Cmx) (M := Cx)
               (g := (a : G)) a.property hYle_Cx hYsub_conj_le
         have hgaCmx : (a : G) * g * (a : G)⁻¹ ∈ Cmx := by
@@ -1087,7 +1087,7 @@ public theorem CFSG.lemma_14_6
         have hxMagσ : x ∈ section10Msigma (M.conjBy (a : G)⁻¹) :=
           hMag.2 (by simp)
         have hxMag : x ∈ M.conjBy (a : G)⁻¹ :=
-          section14_msigma_le (M.conjBy (a : G)⁻¹) hxMagσ
+          CFSG.section11_msigma_le (M.conjBy (a : G)⁻¹) hxMagσ
         have hx'Eq : x' = x⁻¹ * g := by
           have hcancel := congrArg (fun t : G => x⁻¹ * t) hgxx'
           simpa [mul_assoc] using hcancel.symm
@@ -1126,7 +1126,7 @@ public theorem CFSG.lemma_14_6
       · exact hκ.2
       · exfalso
         obtain ⟨q, z, hz_zpowy, _hzY, _hz_ne, hzprime⟩ :=
-          section14_exists_primeOrder_zpowers_in (G := G)
+          CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
             (B := Subgroup.zpowers y') (Subgroup.mem_zpowers y') hy'ne
         have hqSupp : q ∈ section14ElementPrimeSupport y' := by
           have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -1174,7 +1174,7 @@ public theorem CFSG.lemma_14_6
       have hyσM : section14ElementPrimeSupport y ⊆ section10SigmaPrimes M :=
         section14_primeSupport_subset_sigma_of_msigmaMember hMy
       obtain ⟨q, z, hz_zpowy, _hzY, _hz_ne, hzprime⟩ :=
-        section14_exists_primeOrder_zpowers_in (G := G)
+        CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
           (B := Subgroup.zpowers y) (Subgroup.mem_zpowers y) hyne
       have hqSupp : q ∈ section14ElementPrimeSupport y := by
         have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -1199,7 +1199,7 @@ public theorem CFSG.lemma_14_6
         (theorem_14_4_c (G := G) (x := x) hxne hσx hcardx
           (Classical.choose_spec hσx)).1
       obtain ⟨q, z, hz_zpowx, _hzX, _hz_ne, hzprime⟩ :=
-        section14_exists_primeOrder_zpowers_in (G := G)
+        CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
           (B := Subgroup.zpowers x) (Subgroup.mem_zpowers x) hxne
       have hqSupp : q ∈ section14ElementPrimeSupport x := by
         have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -1219,7 +1219,7 @@ public theorem CFSG.lemma_14_6
       have hMx' : M ∈ section14MsigmaElement x' := by
         simpa [hyEq] using hMy
       obtain ⟨q', z', hz'_zpowy, _hz'X, _hz'_ne, hz'prime⟩ :=
-        section14_exists_primeOrder_zpowers_in (G := G)
+        CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
           (B := Subgroup.zpowers x') (Subgroup.mem_zpowers x') hx'ne
       have hq'Supp : q' ∈ section14ElementPrimeSupport x' := by
         have hq'z : q' ∈ subgroupPrimeSet (Subgroup.zpowers z') := by
@@ -1250,10 +1250,10 @@ public theorem CFSG.lemma_14_6
           exact hNa.symm ▸ (MulAut.conj a).subgroupMap M
         have hle₁ :
             primeRank q.val (section14N x) ≤ primeRank q.val M :=
-          section14_primeRank_le_of_equiv q.val e
+          CFSG.primeRank_le_of_equiv q.val e
         have hle₂ :
             primeRank q.val M ≤ primeRank q.val (section14N x) :=
-          section14_primeRank_le_of_equiv q.val e.symm
+          CFSG.primeRank_le_of_equiv q.val e.symm
         exact (le_antisymm hle₁ hle₂).trans hqrankM
       have hqτ2 : q ∈ section12Tau2Primes (section14N x) := hxτ2 hqSupp
       have hqrankN2 : primeRank q.val (section14N x) = 2 := hqτ2.2

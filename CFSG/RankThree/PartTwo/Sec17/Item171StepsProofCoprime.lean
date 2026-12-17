@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
 import CFSG.RankThree.PartTwo.Sec17.Item171ProofTools
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -32,17 +35,10 @@ theorem le_of_le_sup_commutator_of_isPGroup {p : ℕ} (hp : p.Prime) {T N : Subg
   have htop' : H ⊔ frattini ↥T = ⊤ :=
     eq_top_iff.mpr (htop.symm.le.trans
       (sup_le_sup_left (CFSG.commutator_le_frattini_of_isPGroup (p := p)) _))
-  have hHtop : H = ⊤ := CFSG.lemma_1_7_a (p := p) H htop'
+  have hHtop : H = ⊤ := frattini_nongenerating_of_isPGroup (p := p) H htop'
   intro x hx
   have hmem : (⟨x, hx⟩ : ↥T) ∈ H := hHtop ▸ Subgroup.mem_top _
   exact hmem
-
-omit [Finite G] in
-theorem pow_three_of_mem_zpowers {a : G} (ha3 : a ^ 3 = 1) :
-    ∀ x ∈ Subgroup.zpowers a, x ^ 3 = 1 := by
-  intro x hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha3, one_zpow]
 
 theorem fpf_of_eq_commutator {U : Subgroup G} {a : G} (hU : CFSG.Assembly.IsElemAbelian 2 U)
     (hU4 : Nat.card U = 4) (ha3 : a ^ 3 = 1) (haU : a ∈ Subgroup.normalizer (U : Set G))
@@ -50,7 +46,7 @@ theorem fpf_of_eq_commutator {U : Subgroup G} {a : G} (hU : CFSG.Assembly.IsElem
   have hmem : U ∈ fourGroupsMinus (Subgroup.zpowers a) :=
     ⟨mem_fourGroups_iff.mpr ⟨Subgroup.zpowers_le.mpr haU, hU, hU4⟩, hUa⟩
   obtain ⟨b, hb, hfpf⟩ :=
-    HeadProof.exists_fpf_of_fourGroupsMinus (pow_three_of_mem_zpowers ha3) hmem
+    HeadProof.exists_fpf_of_fourGroupsMinus (zpowers_cube_of ha3) hmem
   intro u hu hau
   apply hfpf u hu
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -281,7 +277,7 @@ theorem exists_lift_of_conjAb_eq {Z : Subgroup G} {p : ℕ} (hp : p.Prime) (hp3 
   have : Fact p.Prime := ⟨hp⟩
   set A := Subgroup.zpowers g with hAdef
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := Subgroup.zpowers_le.mpr hg
-  have hA3 : IsPGroup 3 A := Proof171.isPGroup_zpowers_of_pow_three hg3
+  have hA3 : IsPGroup 3 A := isPGroup_three_zpowers hg3
   set α : A →* MulAut Z := Z.normalizerMonoidHom.comp (Subgroup.inclusion hAZ) with hα
   have hαapp : ∀ (b : A) (z : Z), ((α b z : Z) : G) = (b : G) * z * (b : G)⁻¹ := fun b z =>
     Subgroup.normalizerMonoidHom_apply_apply_coe Z ⟨b, hAZ b.2⟩ z

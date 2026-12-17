@@ -3,6 +3,16 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Dihedral
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.QuaternionRankOne
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4CaseII
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +40,7 @@ theorem not_hasFourGroup_of_isCyclic_or_quaternion {P : Subgroup X}
   have hw1' : (⟨w, hwP⟩ : P) ≠ 1 := fun h => hw1 (congrArg Subtype.val h)
   rcases h with hcyc | ⟨n, hn, ⟨e⟩⟩
   · exact huw (congrArg Subtype.val
-      (AschbacherKnownGroup.FactsL2.eq_of_sq_eq_one_of_isCyclic hu' hw' hu1' hw1'))
+      (eq_of_sq_eq_one_of_isCyclic hu' hw' hu1' hw1'))
   · have : NeZero (2 ^ (n - 2)) := ⟨by positivity⟩
     have hord : ∀ x : P, x ^ 2 = 1 → x ≠ 1 → orderOf (e x) = 2 := fun x hx hx1 => by
       rw [MulEquiv.orderOf_eq]
@@ -47,7 +57,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem hasFourGroup_bar_of_le {Q Y : Subgroup G} (hYN : Y ≤ normalizer (Q : Set G))
     (h : HasFourGroup Y) : HasFourGroup (bar Q Y) := by
   obtain ⟨E, hEY, hE, hE4⟩ := h
-  have hE2 : IsPGroup 2 E := isPGroup_of_sq_eq_one hE
+  have hE2 : IsPGroup 2 E := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE
   refine ⟨bar Q E, bar_mono Q hEY, ?_, by rw [card_bar_of_isPGroup hE2 (hEY.trans hYN), hE4]⟩
   intro z hz
   obtain ⟨x, hxE, rfl⟩ := (mem_bar_iff Q E z).mp hz
@@ -82,7 +92,7 @@ noncomputable def barTwoPrimeLayerInEquiv (Q : Subgroup G) :
 
 theorem layer_bar_twoPrimeLayerIn (Q : Subgroup G) :
     CFSG.layer (bar Q (twoPrimeLayerIn Q)) = ⊤ := by
-  rw [← layer_map_mulEquiv (barTwoPrimeLayerInEquiv Q),
+  rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (barTwoPrimeLayerInEquiv Q),
     show CFSG.layer (twoPrimeLayerIn Q ⧸ CFSG.Assembly.oddCore (twoPrimeLayerIn Q)) = ⊤ from
       isSemisimpleQ_twoPrimeLayerIn Q]
   exact map_top_of_surjective _ (barTwoPrimeLayerInEquiv Q).surjective
@@ -117,7 +127,7 @@ theorem HasFourGroup.of_bar_of_le {Q Y : Subgroup G} (hYN : Y ≤ normalizer (Q 
   have hPE : bar Q P = E := by
     have h1 := isSylowOf_bar (D := Q) hP hFN
     rw [hFE] at h1
-    exact (h1.eq_of_le h1.le le_rfl (isPGroup_of_sq_eq_one hE)).symm
+    exact (h1.eq_of_le h1.le le_rfl (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE)).symm
   have h4 : HasFourGroup (bar Q P) := hPE ▸ ⟨E, le_rfl, hE, hE4⟩
   exact (HasFourGroup.of_bar hP.isPGroup h4).mono (hP.le.trans hFY)
 
@@ -149,7 +159,7 @@ theorem exists_isDihedral_sylow (hC : linkedClass Q = {Q}) (hodd : ¬ OddNormali
     have h3 : (Nat.card (rightConjugate Q g ⊓ normalizer (Q : Set G) : Subgroup G)).factorization
         2 = 0 := by
       have := congrArg (fun m => m.factorization 2) h1
-      simp only [Nat.factorization_one, Finsupp.coe_zero, Pi.zero_apply,
+      simp only [Nat.factorization_one, FunLike.coe_zero, Pi.zero_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at this
       exact this.symm
     omega
@@ -165,7 +175,7 @@ theorem exists_isDihedral_sylow (hC : linkedClass Q = {Q}) (hodd : ¬ OddNormali
   have h4 : HasFourGroup (bar Q S ⊓ bar Q Q) := by
     obtain ⟨E, hEQ, hE, hE4⟩ := hS.hasFourGroup_bar.mono (bar_mono Q (twoPrimeLayerIn_le Q))
     obtain ⟨c, -, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hRs
-      (isPGroup_of_sq_eq_one hE) hEQ
+      (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE) hEQ
     exact (hasFourGroup_rightConjugate_iff.mpr ⟨E, le_rfl, hE, hE4⟩).mono hc
   rcases hR with h | h | h
   · exact absurd h4 (not_hasFourGroup_of_isCyclic_or_quaternion (Or.inl h))
@@ -195,7 +205,7 @@ theorem inf_centralizer_bar_eq_bot (hC : linkedClass Q = {Q}) (hodd : ¬ OddNorm
       ((twoPrimeLayerIn_le Q).trans le_normalizer)
   have hCn : NormalIn C (bar Q Q) := by
     refine normalIn_of_le_normalizer inf_le_left fun x hx => ?_
-    refine inf_normalizer_le_normalizer_inf _ _ (mem_inf.mpr ⟨le_normalizer hx, ?_⟩)
+    refine normalizer_inf_le_normalizer_inf _ _ (mem_inf.mpr ⟨le_normalizer hx, ?_⟩)
     have hxL := hQL hx
     have key : ∀ z : Bar Q, z ∈ normalizer (L : Set (Bar Q)) → ∀ y : Bar Q,
         y ∈ centralizer (L : Set (Bar Q)) → z * y * z⁻¹ ∈ centralizer (L : Set (Bar Q)) :=
@@ -262,8 +272,8 @@ theorem inf_centralizer_bar_eq_bot (hC : linkedClass Q = {Q}) (hodd : ¬ OddNorm
       rw [hab.mul_pow, sq_eq_one_of_mem_zpowers hc2' ha, hV b hb, one_mul]
     have hle := card_le_four_of_sq_eq_one hR hRd
       (sup_le ((zpowers_le).mpr (mem_inf.mp hcC).1) (hVL.trans hLQ)) hsq
-      (fun a ha b hb => mul_comm_of_sq_eq_one hsq ha hb)
-    have h8 := card_sup_mul_card_inf hN
+      (fun a ha b hb => FooteLit.commute_of_sq_eq_one hsq ha hb)
+    have h8 := card_sup_mul_card_inf_of_normalizes hN
     have hinf : zpowers c ⊓ V = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -319,7 +329,7 @@ theorem hasCyclicSylowTwo_inf_centralizer (hC : linkedClass Q = {Q})
       simp only [coe_mul, coe_inv, SubgroupClass.coe_zpow] at h1
       exact h1
     obtain ⟨c, hcC, hcO⟩ := exists_mem_centralizer_of_commutator
-      (isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hu)) (odd_card_oddCoreIn Q)
+      (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using hu)) (odd_card_oddCoreIn Q)
       ((zpowers_le).mpr huO) (hOn hyK) hc
     have hcK : c ∈ twoPrimeLayerIn Q := by
       have : c = (y : G) * (c⁻¹ * y)⁻¹ := by group
@@ -369,7 +379,7 @@ theorem hasCyclicSylowTwo_inf_centralizer (hC : linkedClass Q = {Q})
   have h4' := HasFourGroup.of_bar_of_le
     (inf_le_left.trans hKN : twoPrimeLayerIn Q ⊓ centralizer ({u} : Set G) ≤ _) (h4.mono hlift)
   have hu2 : orderOf u = 2 := orderOf_eq_prime hu hu1
-  have hCN := centralizer_le_of_involution (rightConjugate_tightlyEmbedded Q hS.tight g) huQg hu2
+  have hCN := StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two (rightConjugate_tightlyEmbedded Q hS.tight g) huQg hu2
   exact hS.not_hasFourGroup_inf_normalizer hC hg
     (h4'.mono (inf_le_inf (twoPrimeLayerIn_le Q) hCN))
 

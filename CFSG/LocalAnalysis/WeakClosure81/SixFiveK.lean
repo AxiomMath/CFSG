@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SixFiveH
 public import CFSG.LocalAnalysis.WeakClosure81.SixFiveJ
 import CFSG.CGT.T75N.BenderCenter
 import CFSG.CGT.T75N.UnitaryTwoGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -39,12 +40,12 @@ theorem conjV₀_le_K_iff (h : Hyp65 n M V₀ V g) :
     conjSubgroup_eq_iff_mem_normalizer.2 (inv_mem hlK)
   constructor
   · intro hle
-    have hmono := conjSubgroup_mono hle l⁻¹
+    have hmono := nineThree_conj_mono hle l⁻¹
     rw [hV0l, conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one, hKli] at hmono
     exact hmono
   · intro hle
     rw [hV0l]
-    simpa only [hKl] using conjSubgroup_mono hle l
+    simpa only [hKl] using nineThree_conj_mono hle l
 
 theorem V_le_V₀_sup_U_of_le_K (h : Hyp65 n M V₀ V g) (hV : V ≤ V₀ ⊔ KOf M V g) :
     V ≤ V₀ ⊔ UOf M V g := by
@@ -140,7 +141,7 @@ theorem V_le_V₀_sup_K (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M V g
   have hT₀T : T₀ ≤ T := by
     unfold T T₀ imgK
     exact Subgroup.map_mono (Subgroup.subgroupOf_mono L h.le)
-  obtain ⟨v₀, hv₀V₀, hv₀K⟩ := IsConcreteLE.not_le_iff_exists.1 hV₀K
+  obtain ⟨v₀, hv₀V₀, hv₀K⟩ := not_le_iff_exists_mem_notMem.1 hV₀K
   have hv₀L : v₀ ∈ L := (h.le.trans le_sup_left) hv₀V₀
   let v₀L : ↥L := ⟨v₀, hv₀L⟩
   let t₀ : ↥L ⧸ (KOf M V g).subgroupOf L := π v₀L
@@ -235,7 +236,7 @@ theorem LOf_le_normalizer_X (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M
     exact inf_le_right
   have hUnormX : UOf M V g ≤ normalizer (X : Set G) := by
     intro u hu
-    exact CFSG.RankThree.GF2n.mem_normalizer_sup (hUnormV₀ hu) (hUnormV₀g hu)
+    exact mem_normalizer_sup' (hUnormV₀ hu) (hUnormV₀g hu)
   have hVnorm : V ≤ normalizer (X : Set G) :=
     hVU.trans (sup_le hV₀norm hUnormX)
   have hVgB : conjSubgroup V g ≤ conjSubgroup V₀ g ⊔ BOf M V g := by
@@ -252,12 +253,12 @@ theorem LOf_le_normalizer_X (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact (h.swap.elemAbelian.comm hb.1 (conjSubgroup_mono h.le g hx)).symm
+    exact (h.swap.elemAbelian.comm hb.1 (nineThree_conj_mono h.le g hx)).symm
   have hBnormV₀g : BOf M V g ≤ normalizer (conjSubgroup V₀ g : Set G) :=
     hBcentV₀g.trans (Subgroup.centralizer_le_normalizer (conjSubgroup V₀ g : Set G))
   have hBnormX : BOf M V g ≤ normalizer (X : Set G) := by
     intro b hb
-    exact CFSG.RankThree.GF2n.mem_normalizer_sup (hBnormV₀ hb) (hBnormV₀g hb)
+    exact mem_normalizer_sup' (hBnormV₀ hb) (hBnormV₀g hb)
   have hVgnorm : conjSubgroup V g ≤ normalizer (X : Set G) :=
     hVgB.trans (sup_le hV₀gnorm hBnormX)
   exact sup_le hVnorm hVgnorm
@@ -265,7 +266,7 @@ theorem LOf_le_normalizer_X (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M
 theorem X_normal (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M V g) :
     ((V₀ ⊔ conjSubgroup V₀ g).subgroupOf (LOf V g)).Normal := by
   have hXL : V₀ ⊔ conjSubgroup V₀ g ≤ LOf V g :=
-    sup_le (h.le.trans le_sup_left) ((conjSubgroup_mono h.le g).trans le_sup_right)
+    sup_le (h.le.trans le_sup_left) ((nineThree_conj_mono h.le g).trans le_sup_right)
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hXL).2
     (LOf_le_normalizer_X h hV₀K)
 
@@ -299,7 +300,7 @@ theorem conjV_eq_conjV₀_sup_N (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ K
 theorem L_eq_X_sup_N (h : Hyp65 n M V₀ V g) (hV₀K : ¬ V₀ ≤ KOf M V g) :
     LOf V g = (V₀ ⊔ conjSubgroup V₀ g) ⊔ NOf M V g := by
   have hXL : V₀ ⊔ conjSubgroup V₀ g ≤ LOf V g :=
-    sup_le (h.le.trans le_sup_left) ((conjSubgroup_mono h.le g).trans le_sup_right)
+    sup_le (h.le.trans le_sup_left) ((nineThree_conj_mono h.le g).trans le_sup_right)
   have hNL : NOf M V g ≤ LOf V g :=
     ((inf_le_left : NOf M V g ≤ UOf M V g).trans
       (inf_le_left : UOf M V g ≤ V)).trans le_sup_left

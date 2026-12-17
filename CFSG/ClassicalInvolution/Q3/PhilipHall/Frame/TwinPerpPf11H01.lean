@@ -5,6 +5,8 @@ import CFSG.ClassicalInvolution.Q3.Q3T7P24EngH
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf9Ctx8Frame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf9A05
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24H01
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -129,12 +131,6 @@ open CFSG.Open (IsElemAbelian)
 set_option linter.unusedSectionVars false
 section Gamma
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem oddCore_le_gamma2_of {z : G} {B : Subgroup G} (hB : IsElemAbelian 2 B)
-    (hB8 : Nat.card B = 8) (hBC : B ≤ Subgroup.centralizer ({z} : Set G)) :
-    oddCoreOf (Subgroup.centralizer ({z} : Set G)) ≤
-      gamma2 B (Subgroup.centralizer ({z} : Set G)) :=
-  CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24.oddCore_le_gamma2_of hB hB8 hBC
 
 end Gamma
 end Asc77.S24
@@ -306,22 +302,22 @@ theorem zx₃_mem_Ts : z * H.C.D.x₃⁻¹ ∈ H.Ts := by
 theorem Js_ne : H.Js ≠ H.C.D.F.ρ₃.K := by
   exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.HFrame.Js_ne (toHFrame H)
 
-theorem za_sq : z * H.a * (z * H.a) = 1 := mul_mul_self H.C.hzK.sq H.ha2 H.comm_z
+theorem za_sq : z * H.a * (z * H.a) = 1 := mul_self_of_commute H.C.hzK.sq H.ha2 H.comm_z
 
 theorem ja_sq : H.C.D.F.j * H.a * (H.C.D.F.j * H.a) = 1 :=
-  mul_mul_self H.C.hjJ.sq H.ha2 H.comm_j
+  mul_self_of_commute H.C.hjJ.sq H.ha2 H.comm_j
 
 theorem R_le_za : R ≤ Subgroup.centralizer ({z * H.a} : Set G) :=
-  le_centralizer_mul ((H.C.hd.hR.2.1).trans (le_centralizer_of_unique H.C.hzK)) H.haR
+  RouteD.TWT4.le_centralizer_mul ((H.C.hd.hR.2.1).trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.C.hzK)) H.haR
 
 theorem R'_le_za : R' ≤ Subgroup.centralizer ({z * H.a} : Set G) :=
-  le_centralizer_mul ((H.C.hd.hR'.2.1).trans (le_centralizer_of_unique H.C.hzK')) H.haR'
+  RouteD.TWT4.le_centralizer_mul ((H.C.hd.hR'.2.1).trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.C.hzK')) H.haR'
 
 theorem T_le_ja : H.T₃ ≤ Subgroup.centralizer ({H.C.D.F.j * H.a} : Set G) :=
-  le_centralizer_mul (H.hT.1.trans (le_centralizer_of_unique H.C.hjJ)) H.hTa
+  RouteD.TWT4.le_centralizer_mul (H.hT.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.C.hjJ)) H.hTa
 
 theorem Ts_le_ja : H.Ts ≤ Subgroup.centralizer ({H.C.D.F.j * H.a} : Set G) :=
-  le_centralizer_mul (H.Ts_syl.1.trans (le_centralizer_of_unique H.hjJs)) H.Ts_le
+  RouteD.TWT4.le_centralizer_mul (H.Ts_syl.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.hjJs)) H.Ts_le
 include H in
 
 theorem hR'syl : IsSylow2In R' K' :=
@@ -406,7 +402,7 @@ theorem B_eq_zjza : H.B = Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G) := 
   exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.HFrame.B_eq_zjza (toHFrame H)
 
 theorem B_eq_jzja : H.B = Subgroup.closure ({H.C.D.F.j, z, H.C.D.F.j * H.a} : Set G) :=
-  le_antisymm (H.B_le mem_closure₃ mem_closure₁ mem_closure₂)
+  le_antisymm (H.B_le mem_closure_thd mem_closure_fst mem_closure_snd)
     (H.closure_le_B H.j_mem_B H.z_mem_B H.ja_mem_B)
 
 theorem hyp51At_z (h51v : Fact P24.Hyp51VertexP) [CoreLike G] : Hyp51At H.B z := by

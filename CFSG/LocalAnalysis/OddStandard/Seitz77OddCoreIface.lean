@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77OddCoreA
 public import CFSG.LocalAnalysis.OddStandard.Seitz77OddCoreB
 
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -108,28 +109,6 @@ theorem oddCore_nonempty_quotient_equiv_map {H N : Type*} [Group H] [Group N] (�
     ((QuotientGroup.quotientKerEquivRange (π.comp Hh.subtype)).trans
       (MulEquiv.subgroupCongr h2))⟩
 
-theorem oddCore_odd_card_subgroupOf {H : Type*} [Group H] [Finite H] (K Hh : Subgroup H)
-    (hodd : Odd (Nat.card K)) : Odd (Nat.card (K.subgroupOf Hh)) := by
-  let f : K.subgroupOf Hh →* K :=
-    (Hh.subtype.comp (K.subgroupOf Hh).subtype).codRestrict K (fun x => x.2)
-  have hf : Function.Injective f := fun x y h => by
-    apply Subtype.ext
-    apply Subtype.ext
-    exact congrArg (fun z : K => (z : H)) h
-  exact Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_injective f hf)
-
-theorem oddCore_nonempty_mulEquiv_map_of_inf_ker_eq_bot {H N : Type*} [Group H] [Group N]
-    (π : H →* N) (Hh : Subgroup H) (h : Hh ⊓ π.ker = ⊥) : Nonempty (Hh ≃* Hh.map π) := by
-  have hinj : Function.Injective (π.comp Hh.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have hmem : (x : H) ∈ Hh ⊓ π.ker := ⟨x.2, hx⟩
-    rw [h, Subgroup.mem_bot] at hmem
-    exact Subtype.ext hmem
-  have h2 : (π.comp Hh.subtype).range = Hh.map π := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr h2)⟩
-
 theorem odd_core_inf_ker_eq_bot_A {H N : Type*} [Group H] [Finite H] [Group N]
     (ρ : H →* GL (Fin 8) (ZMod 2)) (hρ : Function.Injective ρ) (π : H →* N) (Hh : Subgroup H)
     (hperf : commutator Hh = ⊤) (hodd : Odd (Nat.card π.ker))
@@ -138,7 +117,7 @@ theorem odd_core_inf_ker_eq_bot_A {H N : Type*} [Group H] [Finite H] [Group N]
   obtain ⟨e⟩ := oddCore_nonempty_quotient_equiv_map π Hh
   have := hsimple
   have h := odd_core_trivial_A (ρ.comp Hh.subtype) (hρ.comp Hh.subtype_injective) hperf
-    (π.ker.subgroupOf Hh) (oddCore_odd_card_subgroupOf π.ker Hh hodd) e.isSimpleGroup
+    (π.ker.subgroupOf Hh) (odd_card_restricted_kernel π.ker Hh hodd) e.isSimpleGroup
     (by rw [Nat.card_congr e.toEquiv, hcard])
   rw [eq_bot_iff]
   intro x hx
@@ -154,7 +133,7 @@ theorem odd_core_inf_ker_eq_bot_B {H N : Type*} [Group H] [Finite H] [Group N]
     Hh ⊓ π.ker = ⊥ := by
   obtain ⟨e⟩ := oddCore_nonempty_quotient_equiv_map π Hh
   have h := odd_core_trivial_B_of_prod (ρ.comp Hh.subtype) (hρ.comp Hh.subtype_injective) hperf
-    (π.ker.subgroupOf Hh) (oddCore_odd_card_subgroupOf π.ker Hh hodd) h₁ h₂ (e.trans e')
+    (π.ker.subgroupOf Hh) (odd_card_restricted_kernel π.ker Hh hodd) h₁ h₂ (e.trans e')
   rw [eq_bot_iff]
   intro x hx
   have : (⟨x, hx.1⟩ : Hh) ∈ π.ker.subgroupOf Hh := hx.2

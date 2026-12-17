@@ -154,9 +154,9 @@ theorem mQuot_inf_centralizer_le_two {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 
   by_contra hgt
   push Not at hgt
   set K := V ⊓ Subgroup.centralizer (Y : Set G) with hKdef
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hYodd : Odd (Nat.card Y) := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := p)).1 hY
     rw [hn]
@@ -199,7 +199,7 @@ theorem mQuot_inf_centralizer_le_two {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 
     push Not at hall
     have h1 := hmQ (S₁ ⊓ S₂) (hkey (S₁ ⊓ S₂) (inf_le_left.trans hS₁V) fun S hS hc hG =>
       hall S hS hc hG)
-    have h2 := mQuot_inf_le (U := S₁) (U' := S₂) hV2
+    have h2 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := S₁) (U' := S₂) hV2
     omega
   have heig : ∀ S, S ≤ V → Nat.card V = 2 * Nat.card S → ¬ Good S →
       ∃ y ∈ Y ⊓ Subgroup.centralizer (S : Set G), y ≠ 1 ∧ y ^ p = 1 ∧
@@ -218,7 +218,7 @@ theorem mQuot_inf_centralizer_le_two {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 
     have hY₀ : IsPGroup p ↥(Y ⊓ Subgroup.centralizer (S : Set G)) := hY.to_le inf_le_left
     have hv₀N : v₀ ∈ Subgroup.normalizer
         ((Y ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) :=
-      B2F.le_normalizer_inf hVY (B2F.le_normalizer_centralizer ((Subgroup.le_centralizer_iff.1
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hVY (B6.le_normalizer_centralizer ((Subgroup.le_centralizer_iff.1
         (fun s hs => Subgroup.mem_centralizer_iff.2 fun w hw => hVc _ hw _ (hSV hs))).trans
         (Subgroup.centralizer_le_normalizer _))) hv₀V
     obtain ⟨y, hyY, hy1, hyp, hyinv⟩ :=

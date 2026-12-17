@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.CosetTableOrders
 public import CFSG.LieType.Multipliers.KernelStructure
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -94,20 +97,7 @@ variable {G : Type*} [Group G]
 private abbrev Z322 : Type :=
   Multiplicative (ZMod 3) × Multiplicative (ZMod 2) × Multiplicative (ZMod 2)
 
-private theorem prime_two_or_three {p : ℕ} (hp : p.Prime) (h : p ∣ 12) : p = 2 ∨ p = 3 := by
-  have h12 : (12 : ℕ) = 2 ^ 2 * 3 := by norm_num
-  rw [h12] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h2 | h3
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3)
-
-private theorem m3_sq : ∀ a : Multiplicative (ZMod 3), a * a = 1 → a = 1 := by decide
-
 private theorem m2_cube : ∀ b : Multiplicative (ZMod 2), b * b * b = 1 → b = 1 := by decide
-
-private theorem m3_ne_one : ∀ a : Multiplicative (ZMod 3), a ≠ 1 →
-    a = Multiplicative.ofAdd 1 ∨ a = Multiplicative.ofAdd 2 := by
-  decide
 
 private theorem m2m2_ne_one : ∀ b c : Multiplicative (ZMod 2), ¬(b = 1 ∧ c = 1) →
     b = Multiplicative.ofAdd 1 ∧ c = 1 ∨ b = 1 ∧ c = Multiplicative.ofAdd 1 ∨
@@ -121,14 +111,14 @@ private theorem z322_prime (d : Z322) (hd : d ≠ 1) (h : d * d = 1 ∨ d * d * 
   obtain ⟨a, b, c⟩ := d
   rcases h with h | h
   · simp only [Prod.mk_mul_mk, Prod.mk_eq_one] at h
-    obtain rfl := m3_sq a h.1
+    obtain rfl := CFSG.m3_sq a h.1
     have hbc : ¬(b = 1 ∧ c = 1) := fun ⟨hb, hc⟩ => hd (by rw [hb, hc]; rfl)
     rcases m2m2_ne_one b c hbc with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
   · simp only [Prod.mk_mul_mk, Prod.mk_eq_one] at h
     obtain rfl := m2_cube b h.2.1
     obtain rfl := m2_cube c h.2.2
     have ha : a ≠ 1 := fun ha => hd (by rw [ha]; rfl)
-    rcases m3_ne_one a ha with rfl | rfl <;> simp
+    rcases CFSG.m3_ne_one a ha with rfl | rfl <;> simp
 
 theorem exists_injective_three_two_two {x y z : G} (hxy : Commute x y) (hzx : Commute z x)
     (hzy : Commute z y) (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hz : z ^ 3 = 1) (hx1 : x ≠ 1)
@@ -154,7 +144,7 @@ theorem exists_injective_three_two_two {x y z : G} (hxy : Commute x y) (hzx : Co
     refine injective_of_forall_prime_pow _ fun d hd p hp hpd hdp => ?_
     rw [hD] at hpd
     have h23 : d * d = 1 ∨ d * d * d = 1 := by
-      rcases prime_two_or_three hp hpd with rfl | rfl
+      rcases prime_dvd_twelve hp hpd with rfl | rfl
       · exact Or.inl (by rw [← sq]; exact hdp)
       · exact Or.inr (by rw [← hdp, pow_three, mul_assoc])
     have v1 : (1 : ZMod 3).val = 1 := rfl

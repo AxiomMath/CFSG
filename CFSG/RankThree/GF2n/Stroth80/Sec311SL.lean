@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec311Main
 public import CFSG.RankThree.GF2n.Stroth80.Sec311SLTorus
 public import CFSG.RankThree.GF2n.Stroth80.Sec310SLDirect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix
-
-theorem det_one_add_vecMulVec_eq {m : ℕ} {K : Type} [Field K] (u f : Fin m → K) :
-    (1 + Matrix.vecMulVec u f).det = 1 + f ⬝ᵥ u := by
-  have h : Matrix.vecMulVec u f = Matrix.replicateCol Unit u * Matrix.replicateRow Unit f := by
-    ext a b
-    simp [Matrix.vecMulVec_apply, Matrix.mul_apply, Matrix.replicateCol, Matrix.replicateRow]
-  rw [h, Matrix.det_one_add_replicateCol_mul_replicateRow]
 
 theorem elation_mulVec_centre {m : ℕ} {K : Type} [Field K] {u : Fin m → K}
     {g : GL (Fin m) K} (hg : g ∈ StatedSL m K)
@@ -70,24 +67,6 @@ theorem mem_of_elation_of_card {K : Type} [Field K] [Finite K] {m : ℕ} {u : Fi
   rw [hgg]
   exact g'.2
 
-theorem exists_ne_zero_one_of_four_le_card {K : Type} [Field K] [Finite K] (h : 4 ≤ Nat.card K) :
-    ∃ a : K, a ≠ 0 ∧ a ≠ 1 := by
-  classical
-  by_contra hcon
-  have hcon' : ∀ a : K, a ≠ 0 → a = 1 := fun a ha => by
-    by_contra h1
-    exact hcon ⟨a, ha, h1⟩
-  have hinj : Function.Injective (fun a : K => decide (a = 0)) := by
-    intro a b hab
-    by_cases ha : a = 0 <;> by_cases hb : b = 0
-    · rw [ha, hb]
-    · simp [ha, hb] at hab
-    · simp [ha, hb] at hab
-    · rw [hcon' a ha, hcon' b hb]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
-
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 theorem stroth311a_of_SL (h34 : Stroth34Statement) (hGr : GriessCoverStatement)
@@ -108,7 +87,7 @@ theorem stroth311a_of_SL (h34 : Stroth34Statement) (hGr : GriessCoverStatement)
     eq_statedSL_of_full_centre hm φ.range hirr hgenT Λ hΛX hu hΛ hcount
   have hΛS : Λ ≤ StatedSL m K := hΛX.trans hrange.le
   have hq4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
-  obtain ⟨a, ha0, ha1⟩ := exists_ne_zero_one_of_four_le_card hq4
+  obtain ⟨a, ha0, ha1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
   obtain ⟨T, hTS, hTu, hTfree⟩ := exists_torus_statedSL hm hu ha0 ha1
   have hTr : T ∈ φ.range := by
     rw [hrange]

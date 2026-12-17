@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Comp
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBNorm1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Seven
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTools
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -15,22 +18,6 @@ open Standing.Setup42
 open scoped commutatorElement
 
 namespace EndB
-
-theorem commutatorElement_mul_of_commute {G : Type*} [Group G] {a b x y : G}
-    (hax : Commute a x) (hab : Commute a b) (hay : Commute a y) (hbx : Commute b x)
-    (hby : Commute b y) : ⁅a * x, b * y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have hZ : Commute a (x * (b * y) * x⁻¹) :=
-    (hax.mul_right (hab.mul_right hay)).mul_right hax.inv_right
-  have hW : Commute b (x * y * x⁻¹ * y⁻¹) :=
-    ((hbx.mul_right hby).mul_right hbx.inv_right).mul_right hby.inv_right
-  calc a * x * (b * y) * (a * x)⁻¹ * (b * y)⁻¹ =
-      a * (x * (b * y) * x⁻¹) * a⁻¹ * (b * y)⁻¹ := by group
-    _ = x * (b * y) * x⁻¹ * (b * y)⁻¹ := by rw [hZ.eq, mul_inv_cancel_right]
-    _ = b * (x * y * x⁻¹ * y⁻¹) * b⁻¹ := by
-        rw [show x * (b * y) = b * (x * y) by rw [← mul_assoc, ← hbx.eq, mul_assoc]]
-        group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [hW.eq, mul_inv_cancel_right]
 
 end EndB
 
@@ -96,7 +83,7 @@ theorem graphComp_le (hL : LLayer hs π)
       simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
       group
     rw [e1, h₁, h₂]
-    have := congrArg Subtype.val (commutatorElement_mul_of_commute (hcomm c₁ hc₁ e₁)
+    have := congrArg Subtype.val (commutatorElement_mul_mul' (hcomm c₁ hc₁ e₁)
       (hcomm c₁ hc₁ c₂) (hcomm c₁ hc₁ e₂) (hcomm c₂ hc₂ e₁) (hcomm c₂ hc₂ e₂))
     simpa only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv] using this
   calc ((⁅e₁, e₂⁆ : ↥(layer _)) : MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) * g =
@@ -142,19 +129,6 @@ theorem graphComp_normal (hL : LLayer hs π)
               (π e : Equiv.Perm (Fin 42)) * (hL.rho h : Equiv.Perm (Fin 42))⁻¹ := by group
           _ = _ := by rw [hhg']; group
 
-theorem _root_.CFSG.ComponentClassification.HarrisLit.EndB.isPerfect_of_simple {G : Type*}
-    [Group G] [IsSimpleGroup G] (h : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with hc | hc
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have hmem : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hc, Subgroup.mem_bot, commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-      at hmem
-    exact hab hmem
-  · exact hc
-
 theorem graphComp_facts (hL : LLayer hs π)
     (g : MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))
     (hg : ∃ c ∈ PSL3Four.R, ((hL.rho g : PSL3Four.R) : Equiv.Perm (Fin 42)) =
@@ -184,7 +158,7 @@ theorem graphComp_facts (hL : LLayer hs π)
     rw [Nat.card_congr eCs.toEquiv]
     exact PSL3Four.card_C₃
   have hCsperf : ⁅Cs, Cs⁆ = Cs :=
-    Subgroup.isPerfect_iff.mp (isPerfect_of_simple hCsnab)
+    Subgroup.isPerfect_iff.mp (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hCsnab)
   have hC'map : (preCent π r).map π = Cs := map_comap_eq_self_of_surjective hL.surj _
   have hA'map : (graphCompE π r).map π = Cs := by
     rw [graphCompE, Subgroup.map_commutator, hC'map, hCsperf]
@@ -211,7 +185,7 @@ theorem graphComp_facts (hL : LLayer hs π)
       rw [(hcomm _ hz₁ a₁).eq]; group
     have e₂ : x₂ = (a₂⁻¹ * x₂) * a₂ := by
       rw [(hcomm _ hz₂ a₂).eq]; group
-    rw [e₁, e₂, commutatorElement_mul_of_commute (hcomm _ hz₁ a₁) (hcomm _ hz₁ _)
+    rw [e₁, e₂, commutatorElement_mul_mul' (hcomm _ hz₁ a₁) (hcomm _ hz₁ _)
       (hcomm _ hz₁ a₂) (hcomm _ hz₂ a₁) (hcomm _ hz₂ a₂)]
     exact commutator_mem_commutator ha₁ ha₂
   obtain ⟨ψ, hψ⟩ : ∃ ψ : ↥(graphCompE π r) →* ↥PSL3Four.S,

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Strong
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -49,15 +51,15 @@ theorem fusion_of_weakly_closed (S : Sylow 2 X) {A : Subgroup X} (hAS : A ≤ (S
       _ = g * (a * y) * g⁻¹ := by rw [hab y hy a ha]
       _ = g * a * g⁻¹ * (g * y * g⁻¹) := by group
   obtain ⟨c, hc, R, hR, hAR, hgAR⟩ := Strong.exists_conj_le_isPGroup _ hA2 (hA2.map _) hAC hgAC
-  obtain ⟨k, hk⟩ := Strong.exists_map_conj_le_sylow S hR
+  obtain ⟨k, hk⟩ := exists_map_conj_le_sylow S hR
   have e1 : A.map (MulAut.conj k).toMonoidHom = A := hweak k ((map_mono hAR).trans hk)
   have e2 : A.map (MulAut.conj (k * (c * g))).toMonoidHom = A := by
     apply hweak
-    rw [← Strong.map_conj_map_conj, ← Strong.map_conj_map_conj]
+    rw [← map_conj_map_conj_mulAut, ← map_conj_map_conj_mulAut]
     exact (map_mono hgAR).trans hk
   have e3 : A.map (MulAut.conj (c * g)).toMonoidHom = A :=
-    Subgroup.map_injective (MulAut.conj k).injective (by rw [Strong.map_conj_map_conj, e2, e1])
-  refine ⟨c * g, Strong.mem_normalizer_of_map_conj_eq e3, ?_⟩
+    Subgroup.map_injective (MulAut.conj k).injective (by rw [map_conj_map_conj_mulAut, e2, e1])
+  refine ⟨c * g, linodd_mem_normalizer_of_map_eq e3, ?_⟩
   have hcb : c * b = b * c := mem_centralizer_singleton_iff.1 hc
   calc c * g * a * (c * g)⁻¹ = c * (g * a * g⁻¹) * c⁻¹ := by group
     _ = b := by rw [hg, hcb, mul_inv_cancel_right]
@@ -131,7 +133,7 @@ theorem keyB {K U : Subgroup X} {x t : X} {rk : X → ℕ} (h : KFacts K U x t r
     · rw [pow_succ, pow_succ] at hlt
       have := pow_pos (show 0 < 2 by norm_num) m
       omega
-  obtain ⟨y, hyB, hyU₀⟩ := IsConcreteLE.not_le_iff_exists.1 hBU₀
+  obtain ⟨y, hyB, hyU₀⟩ := not_le_iff_exists_mem_notMem.1 hBU₀
   have hC4 := (h.hcomm y (hBK hyB) (hB.mul_self_eq_one hyB) hyU₀).2
   have hle : (U ⊔ zpowers t) ⊓ B ≤ U ⊓ centralizer ({y} : Set X) := fun b hb =>
     ⟨hinf ⟨hb.2, hb.1⟩, mem_centralizer_singleton_iff.2 (hB.comm hb.2 hyB)⟩

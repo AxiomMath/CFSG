@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Cente
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsStandard
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Inv
@@ -21,11 +20,14 @@ public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NormalizerGeometry
 public import CFSG.Monster.Code.Weights
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.Walter.J1
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -268,7 +270,7 @@ theorem comm_mem_D {a b : G} (ha : a ∈ d.S) (hb : b ∈ d.S) : ⁅a, b⁆ ∈ 
 
 theorem comm_mul_left {a b c : G} (ha : a ∈ d.S) (hb : b ∈ d.S) (hc : c ∈ d.S) :
     ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  rw [commutatorElement_mul_left' a b c]
+  rw [commutatorElement_mul_left_eq_conj_mul a b c]
   have h1 : a * ⁅b, c⁆ = ⁅b, c⁆ * a := K.D_central (K.comm_mem_D hb hc) ha
   have h2 : a * ⁅b, c⁆ * a⁻¹ = ⁅b, c⁆ := by rw [h1, mul_assoc, mul_inv_cancel, mul_one]
   rw [h2]

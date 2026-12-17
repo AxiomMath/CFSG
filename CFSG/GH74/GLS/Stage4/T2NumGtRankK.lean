@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.OddProjectiveCoverKernel
 public import CFSG.GH74.GLS.Stage4.RestSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,7 +71,7 @@ theorem rank_pSubgroup_K {G : Type} [Group G] [Finite G] {p n : ℕ} (hp : p.Pri
   have hnormQ : (K₂.subgroupOf M).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    obtain ⟨a, ha, b, hb, hgab⟩ := (mem_sup_iff_of_comm hcomm (g : G)).1 g.2
+    obtain ⟨a, ha, b, hb, hgab⟩ := (mem_sup_iff_of_comm' hcomm (g : G)).1 g.2
     have hcx : (b * (x : G) * b⁻¹) ∈ K₂ := K₂.mul_mem (K₂.mul_mem hb hx) (K₂.inv_mem hb)
     have hac : a * (b * (x : G) * b⁻¹) = (b * (x : G) * b⁻¹) * a := hcomm a ha _ hcx
     have : ((g * x * g⁻¹ : ↥M) : G) = b * (x : G) * b⁻¹ := by
@@ -85,7 +86,7 @@ theorem rank_pSubgroup_K {G : Type} [Group G] [Finite G] {p n : ℕ} (hp : p.Pri
   have hψ : Function.Surjective ψ := by
     intro q
     obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, b, hb, hmab⟩ := (mem_sup_iff_of_comm hcomm (m : G)).1 m.2
+    obtain ⟨a, ha, b, hb, hmab⟩ := (mem_sup_iff_of_comm' hcomm (m : G)).1 m.2
     refine ⟨⟨a, ha⟩, ?_⟩
     show mkQ (Subgroup.inclusion le_sup_left ⟨a, ha⟩) = mkQ m
     have hm : m = Subgroup.inclusion le_sup_left ⟨a, ha⟩ * Subgroup.inclusion le_sup_right ⟨b, hb⟩ :=

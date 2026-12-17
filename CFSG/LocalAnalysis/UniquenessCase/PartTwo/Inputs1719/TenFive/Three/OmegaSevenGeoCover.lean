@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
@@ -17,7 +16,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenSix.FourDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
@@ -25,13 +23,15 @@ public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.Quasithin.Background.F6SolvableQuotient
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -154,7 +154,7 @@ private theorem omSevenGC_exists_lifts_not_commute {K : Type} [Field K] [Finite 
       obtain ⟨s, hs⟩ := hdecomp x
       obtain ⟨t, ht⟩ := hdecomp y
       have e1 : ⁅x, y⁆ = ⁅σ s, σ t⁆ := by
-        have h := commutatorElement_mul_mul_of_mem_center hs ht (σ s) (σ t)
+        have h := commutatorElement_mul_central' hs ht (σ s) (σ t)
         rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
       rw [e1, ← map_commutatorElement]
       exact ⟨_, rfl⟩

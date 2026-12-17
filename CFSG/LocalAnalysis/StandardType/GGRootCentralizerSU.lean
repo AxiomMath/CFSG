@@ -17,10 +17,6 @@ section Pairs
 
 variable {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ} {G : Type*} [Group G]
 
-theorem isJUnitary_one : IsJUnitary σ (1 : GL (Fin n) F) := by
-  unfold IsJUnitary
-  rw [Units.val_one, conjTr_one, Matrix.one_mul, Matrix.mul_one]
-
 variable (σ) in
 @[expose] def ggSUInducedPairs (ψ : SU σ n →* G) : Subgroup (G × GL (Fin n) F) where
   carrier := {p | IsJUnitary σ p.2 ∧ ∀ u v : SU σ n, (v : GL (Fin n) F) = p.2 * u * p.2⁻¹ →

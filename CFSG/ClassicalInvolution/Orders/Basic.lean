@@ -41,24 +41,9 @@ public section
 
 namespace CFSG.ClassicalInvolution
 
-theorem two_ne_zero_of_card_eq_prime_pow {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) : (2 : K) ≠ 0 := by
-  have := Fintype.ofFinite K
-  have : Fact p.Prime := ⟨hp⟩
-  have hc : CharP K p :=
-    charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h')
-
 theorem odd_of_card_eq_prime_pow {q p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q = p ^ f) :
     Odd q := by
   rw [hq]
   exact (hp.odd_of_ne_two hp2).pow
-
-theorem gcd_two_sub_one_of_odd {q : ℕ} (hq : Odd q) : Nat.gcd 2 (q - 1) = 2 := by
-  obtain ⟨k, rfl⟩ := hq
-  simp
 
 end CFSG.ClassicalInvolution

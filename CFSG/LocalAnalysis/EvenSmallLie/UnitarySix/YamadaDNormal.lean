@@ -23,7 +23,7 @@ theorem C₂_eq_D₂_t [Finite G] : d.C₂ = d.D₂ ⊔ zpowers d.t := by
   have hle : d.D₂ ⊔ zpowers d.t ≤ d.C₂ := sup_le inf_le_left (zpowers_le.mpr htC)
   refine (eq_of_le_of_card_ge hle ?_).symm
   have hlt : d.D₂ < d.D₂ ⊔ zpowers d.t := lt_of_le_of_ne le_sup_left fun e => by
-    have : d.t ∈ d.D₂ := e ▸ mem_sup_right (mem_zpowers _)
+    have : d.t ∈ d.D₂ := e ▸ Subgroup.mem_sup_right (mem_zpowers _)
     exact h.t_not_cent_V₁ this.2
   have hdvd := card_dvd_of_le (le_sup_left : d.D₂ ≤ d.D₂ ⊔ zpowers d.t)
   have hne : Nat.card d.D₂ ≠ Nat.card (d.D₂ ⊔ zpowers d.t : Subgroup G) := fun e =>

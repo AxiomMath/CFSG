@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Iface
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf13Abel
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf16F7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -16,12 +18,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 set_option linter.unusedSectionVars false
 
 namespace TwinThin
-
-theorem q8_central_dec : ∀ q : QuaternionGroup 2, (∀ r : QuaternionGroup 2, q * r = r * q) →
-    q = 1 ∨ q = QuaternionGroup.a 2 := by decide
-
-theorem q8_invol_dec :
-    ∀ q : QuaternionGroup 2, q * q = 1 → q ≠ 1 → q = QuaternionGroup.a 2 := by decide
 
 section Q8
 
@@ -38,7 +34,7 @@ theorem central_eq_of_q8 {L : Subgroup G} {t : G} (hq : Nonempty (↥L ≃* Quat
     congr 1
     exact Subtype.ext (hc k.1 k.2)
   have h3 : e ⟨t, ht.mem⟩ = QuaternionGroup.a 2 := by
-    apply q8_invol_dec
+    apply q8_invol_eq
     · rw [← map_mul]
       have : (⟨t, ht.mem⟩ * ⟨t, ht.mem⟩ : ↥L) = 1 := Subtype.ext ht.sq
       rw [this, map_one]
@@ -46,7 +42,7 @@ theorem central_eq_of_q8 {L : Subgroup G} {t : G} (hq : Nonempty (↥L ≃* Quat
       apply ht.ne_one
       have : (⟨t, ht.mem⟩ : ↥L) = 1 := e.injective (h.trans (map_one e).symm)
       exact congrArg Subtype.val this
-  rcases q8_central_dec _ h1 with h2 | h2
+  rcases TwinPerpV3.WF.q8_central _ h1 with h2 | h2
   · left
     have : (⟨a, ha⟩ : ↥L) = 1 := e.injective (h2.trans (map_one e).symm)
     exact congrArg Subtype.val this
@@ -197,7 +193,7 @@ theorem singleOrbit (hF7 : F7Cent K₀ π g)
 theorem centLayer_ne_top (hS : IsSimpleGroup ↥(genFittingFStar G))
     (hnab : ∃ a b : ↥(genFittingFStar G), a * b ≠ b * a) {u : G} (hu1 : u ≠ 1) :
     centLayer (CoreAssembly.conjClass K₀) u ≠ ⊤ := by
-  have hZ : Subgroup.center G = ⊥ := InductionBridge.center_eq_bot_of_fstar_simple hS hnab
+  have hZ : Subgroup.center G = ⊥ := TL4.center_eq_bot_of_fstar_simple hS hnab
   have hYu : centLayer (CoreAssembly.conjClass K₀) u ≤ Subgroup.centralizer ({u} : Set G) :=
     centLayer_le fun L hL => hL.2
   intro htop

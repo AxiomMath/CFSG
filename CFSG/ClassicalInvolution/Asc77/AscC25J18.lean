@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25J17
 public import CFSG.ClassicalInvolution.Asc77.AscC25J16
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -107,7 +108,7 @@ theorem classify3 {n : ℕ} (h4 : Thm4BelowU 3 1 n) (hlt : Nat.card E < n)
     have hinj : Function.Injective (castHom hc (D.hom i₀)) := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       exact (castHom_ker_le_center hc (D.hom i₀) (D.ker_le_center i₀)).trans
-        (Q3.center_m11_eq_bot Q3.m11Facts).le
+        (Q3.center_m11_eq_bot MilestoneAssembly.m11Facts).le
     let e : ↥CFSG.Blueprint.NativeSporadic.M11 ≃* E :=
       MulEquiv.ofBijective (castHom hc (D.hom i₀)) ⟨hinj, hsurj'⟩
     exact T.ne (noTwins_of_mulEquiv_m11 e hΦ A T.hA A' hAA').symm

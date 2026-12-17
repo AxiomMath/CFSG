@@ -2,22 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Defs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6Bur
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.Tits.N.S16A
 
 open Subgroup CFSG.Open
-
-theorem subgroupOf_zpowers_eq {Γ : Type*} [Group Γ] {K : Subgroup Γ} {g : Γ} (hg : g ∈ K) :
-    (zpowers g).subgroupOf K = zpowers (⟨g, hg⟩ : K) := by
-  ext x
-  rw [mem_subgroupOf, mem_zpowers_iff, mem_zpowers_iff]
-  constructor
-  · rintro ⟨n, hn⟩
-    exact ⟨n, Subtype.ext (by simpa using hn)⟩
-  · rintro ⟨n, rfl⟩
-    exact ⟨n, by simp⟩
 
 theorem oddCore_sup_eq_top_of_cyclic {H : Type*} [Group H] [Finite H] {V : Subgroup H}
     (hVc : ∀ v ∈ V, ∀ k : H, v * k = k * v) (hV2 : IsPGroup 2 V) (Q : Sylow 2 H) {g : H}
@@ -66,7 +57,7 @@ theorem oddCore_sup_eq_top_of_cyclic {H : Type*} [Group H] [Finite H] {V : Subgr
   have hdec : ∀ c ∈ K₂, c ∈ N ⊔ V := by
     intro c hc
     obtain ⟨a, b, hb, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-    refine P6.mem_of_pow_mem_of_coprime (a := 2 ^ a) (b := b)
+    refine mem_of_pow_mem_of_pow_mem (a := 2 ^ a) (b := b)
       (Nat.Coprime.pow_left a (Nat.coprime_two_left.2 hb)) ?_ ?_
     · have hord : orderOf (c ^ 2 ^ a) ∣ b :=
         orderOf_dvd_of_pow_eq_one (by rw [← pow_mul, ← hn]; exact pow_orderOf_eq_one c)
@@ -94,7 +85,7 @@ theorem eq_oddCoreSub_sup_of_cyclic {K V S : Subgroup Γ} (hVK : V ≤ K)
   have hgK : g ∈ K := hSK hgS
   obtain ⟨Q, hQ⟩ := (P6.isSylowOf_of_fusionIsSylowIn hS).exists_sylow_eq_subgroupOf
   have hQg : (Q : Subgroup K) = zpowers (⟨g, hgK⟩ : K) ⊔ V.subgroupOf K := by
-    rw [hQ, hSg, subgroupOf_sup (zpowers_le.2 hgK) hVK, subgroupOf_zpowers_eq hgK]
+    rw [hQ, hSg, subgroupOf_sup (zpowers_le.2 hgK) hVK, zpowers_subgroupOf_eq hgK]
   have hVc' : ∀ v ∈ V.subgroupOf K, ∀ k : K, v * k = k * v := fun v hv k =>
     Subtype.ext (hVc v (mem_subgroupOf.1 hv) k k.2)
   have key := oddCore_sup_eq_top_of_cyclic hVc' hV2.comap_subtype Q hQg

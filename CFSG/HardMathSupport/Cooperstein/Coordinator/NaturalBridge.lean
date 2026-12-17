@@ -20,28 +20,10 @@ variable {V : Type*} [CommGroup V]
 theorem commV_mono {H L : Subgroup (MulAut V)} (h : L ≤ H) : commV L ≤ commV H :=
   Subgroup.closure_mono fun _ ⟨x, hx, v, hv⟩ => ⟨x, h hx, v, hv⟩
 
-theorem apply_mul_inv_mem_commV {L : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ L) (v : V) :
-    x v * v⁻¹ ∈ commV L :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
-theorem apply_mem_commV {L : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ L) {u : V}
-    (hu : u ∈ commV L) : x u ∈ commV L :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hx hu
-
-theorem apply_mem_commV_of_mem_normalizer {L : Subgroup (MulAut V)} {h : MulAut V}
-    (hh : h ∈ Subgroup.normalizer (L : Set (MulAut V))) {u : V} (hu : u ∈ commV L) :
-    h u ∈ commV L :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hh hu
-
-theorem apply_mem_fixV_of_mem_normalizer {L : Subgroup (MulAut V)} {h : MulAut V}
-    (hh : h ∈ Subgroup.normalizer (L : Set (MulAut V))) {u : V} (hu : u ∈ fixV L) :
-    h u ∈ fixV L :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hh hu
-
 @[expose] def commVRestrict {L : Subgroup (MulAut V)} {h : MulAut V}
     (hh : h ∈ Subgroup.normalizer (L : Set (MulAut V))) : ↥(commV L) →* ↥(commV L) :=
   (h.toMonoidHom.comp (commV L).subtype).codRestrict (commV L) fun u =>
-    apply_mem_commV_of_mem_normalizer hh u.2
+    Quasithin.commV_apply_mem_of_mem_normalizer hh u.2
 
 theorem coe_commVRestrict {L : Subgroup (MulAut V)} {h : MulAut V}
     (hh : h ∈ Subgroup.normalizer (L : Set (MulAut V))) (u : ↥(commV L)) :
@@ -68,8 +50,8 @@ theorem isAltNaturalSection_commV_of_le {V : Type} [CommGroup V] {H L : Subgroup
         (evenWeightPerm σ x : altHeart n) ∈ U := by
       rintro σ hσ x ⟨u, hu⟩
       obtain ⟨l, hl⟩ := hα ⟨σ, hσ⟩
-      refine ⟨⟨(l : MulAut V) (u : V), apply_mem_commV l.2 u.2⟩, ?_⟩
-      have := heq l (ι u) (ι ⟨(l : MulAut V) (u : V), apply_mem_commV l.2 u.2⟩) rfl x hu
+      refine ⟨⟨(l : MulAut V) (u : V), Quasithin.commV_apply_mem_of_mem l.2 u.2⟩, ?_⟩
+      have := heq l (ι u) (ι ⟨(l : MulAut V) (u : V), Quasithin.commV_apply_mem_of_mem l.2 u.2⟩) rfl x hu
       rw [hl] at this
       exact this
     rcases altHeart_irreducible hn U hUinv with hbot | htop
@@ -79,15 +61,15 @@ theorem isAltNaturalSection_commV_of_le {V : Type} [CommGroup V] {H L : Subgroup
         intro x σ hσ
         obtain ⟨l, hl⟩ := hα ⟨σ, hσ⟩
         obtain ⟨u, hu⟩ := hπ (Multiplicative.ofAdd (x : altHeart n))
-        set w : ↥(commV H) := ⟨(l : MulAut V) (u : V), apply_mem_commV (hLH l.2) u.2⟩ with hw
+        set w : ↥(commV H) := ⟨(l : MulAut V) (u : V), Quasithin.commV_apply_mem_of_mem (hLH l.2) u.2⟩ with hw
         have hwx : Multiplicative.toAdd (π w) = (evenWeightPerm σ x : altHeart n) := by
           have := heq l u w rfl x (by rw [hu, toAdd_ofAdd])
           rw [hl] at this
           exact this
-        have hc : ι ⟨(l : MulAut V) (u : V) * (u : V)⁻¹, apply_mul_inv_mem_commV l.2 (u : V)⟩ =
+        have hc : ι ⟨(l : MulAut V) (u : V) * (u : V)⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' l.2 (u : V)⟩ =
             w * u⁻¹ := rfl
         have h1 : Multiplicative.toAdd (π (ι ⟨(l : MulAut V) (u : V) * (u : V)⁻¹,
-            apply_mul_inv_mem_commV l.2 (u : V)⟩)) ∈ U := ⟨_, rfl⟩
+            AGLEmbeddingD2.GN.mem_commV_gen' l.2 (u : V)⟩)) ∈ U := ⟨_, rfl⟩
         rw [hbot, AddSubgroup.mem_bot, hc, map_mul, map_inv, toAdd_mul, toAdd_inv, hwx, hu,
           toAdd_ofAdd] at h1
         exact add_neg_eq_zero.1 h1
@@ -179,7 +161,7 @@ theorem exists_permRep_of_isAltNaturalSection {V : Type} [CommGroup V] [Finite V
       rw [hker, Subgroup.mem_subgroupOf] at hu
       have hRu : R u ∈ π.ker := by
         rw [hker, Subgroup.mem_subgroupOf, coe_commVRestrict]
-        exact ⟨(R u).2, apply_mem_fixV_of_mem_normalizer (hHN h.2) hu.2⟩
+        exact ⟨(R u).2, Quasithin.fixV_apply_mem_of_mem_normalizer (hHN h.2) hu.2⟩
       rw [MonoidHom.mem_ker] at hRu ⊢
       apply Multiplicative.toAdd.injective
       rw [hψ, hRu, toAdd_one, map_zero]

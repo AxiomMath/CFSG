@@ -7,6 +7,10 @@ public import CFSG.GH74.GLS.LU.Local.L3Cover
 public import CFSG.Quasithin.H13.A5W1620Ta
 public import CFSG.LieType.SeitzGeneration.UnitaryHyperEx
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,15 +19,6 @@ namespace CFSG.HardMathSupport.Foote.Coordinator
 open CFSG.RankThree.PartTwo.Sec4.Census CFSG.Models CFSG.Assembly.LowTwoRank
   CFSG.Blueprint.Multiplier
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
-
-theorem factorization_three_eq_one_of_dvd {n : ℕ} (hn : n ≠ 0) (h3 : 3 ∣ n) (h9 : ¬ 9 ∣ n) :
-    n.factorization 3 = 1 := by
-  have hp : Nat.Prime 3 := Nat.prime_three
-  have h1 : 1 ≤ n.factorization 3 :=
-    (hp.pow_dvd_iff_le_factorization hn).1 (by simpa using h3)
-  have h2 : ¬ 2 ≤ n.factorization 3 := fun h =>
-    h9 (by simpa using (hp.pow_dvd_iff_le_factorization hn).2 h)
-  omega
 
 theorem not_nine_dvd_tableOrder_psl_three (p f : ℕ) :
     ¬ 9 ∣ tableOrder .PSL 3 p f := by
@@ -60,19 +55,19 @@ theorem coverThree_center_three (hGA : GriessMultipliersAllModels) {K : Type} [G
     (Nat.card (Subgroup.center K)).factorization 3 = 1 := by
   obtain ⟨e⟩ := e
   have hq' : CFSG.IsQuasisimple K :=
-    CFSG.AGLEmbedding.KFactProofs.CoverFive.isQuasisimple_of_open hK
+    Quasithin.E2.isQuasisimple_of_open hK
   refine factorization_three_eq_one_of_dvd Nat.card_pos.ne' hz fun h9 => ?_
   rcases hd with ⟨q, hdq, -⟩ | ⟨q, hdq, -⟩
   · obtain ⟨dd, hv⟩ := d
     simp only at hdq
     subst hdq
     exact not_nine_dvd_tableOrder_psl_three _ _
-      (h9.trans (card_center_dvd_tableOrder hGA hq' e (lieModel_typeA 2 q hv)))
+      (h9.trans (card_center_dvd_tableOrder hGA hq' e (Timmesfeld.Tables.Multiplier.lieModel_typeA 2 q hv)))
   · obtain ⟨dd, hv⟩ := d
     simp only at hdq
     subst hdq
     exact not_nine_dvd_tableOrder_psu_three _ _
-      (h9.trans (card_center_dvd_tableOrder hGA hq' e (lieModel_of_statedClassicalModel
+      (h9.trans (card_center_dvd_tableOrder hGA hq' e (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv (MulEquiv.refl _)))))
 
 theorem padicValNat_card_typeA_two (q : TauCeti.PrimePower)
@@ -115,7 +110,7 @@ theorem padicValNat_card_twistedA_two (q : TauCeti.PrimePower)
     ((StatedScalars (Fin 3) (GaloisField ℓ (2 * f))).subgroupOf
       (StatedSU 3 (ℓ ^ f) (GaloisField ℓ (2 * f))))
   rw [CFSG.GH74.GLS.LU.Local.card_scalars_statedSU_three hℓp hf1 hF,
-    Nat.gcd_eq_left h3, CFSG.Quasithin.H13.A5.card_statedSU_three_of hF] at h1
+    Nat.gcd_eq_left h3, SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hF] at h1
   have h2 := CFSG.HardMathSupport.Foote.Proving.three_part_SU3_of_three_cover (ℓ ^ f) hqc h3 h9
   rw [h1] at h2
   have hne : Nat.card (StatedProj (StatedSU 3 (ℓ ^ f) (GaloisField ℓ (2 * f)))) ≠ 0 := by
@@ -149,7 +144,7 @@ theorem coverThree_card_three_part (hGA : GriessMultipliersAllModels) {K : Type}
       subst hdq
       exact padicValNat_card_twistedA_two q hv h3 fun h => h9 (Or.inr ⟨q, rfl, h⟩)
   rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [hZ, Nat.card_congr e.toEquiv, hQ]
 
 end CFSG.HardMathSupport.Foote.Coordinator

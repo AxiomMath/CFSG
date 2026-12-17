@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.W67.Section5.P56K3a
 public import CFSG.Walter.W67.Section6.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +53,7 @@ theorem mem_of_fix
     ((Subgroup.mem_normalizer_iff.mp hgR r).mp hr) (R.inv_mem hr)⟩)
     (Subgroup.zpowers_le.mpr ⟨hw, hfix⟩)
   have hgQ : g ∈ Subgroup.normalizer (Q : Set G) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hyT := hQT hy
     have h1 : g * y * g⁻¹ = (g * y * g⁻¹ * y⁻¹) * y := by group
@@ -93,7 +97,7 @@ theorem eq_one_of_fix
     (hfix : c * w * c⁻¹ * w⁻¹ ∈ R) : c = 1 := by
   have hJB : f5.B ≤ Subgroup.normalizer ((Subgroup.zpowers s.J : Subgroup G) : Set G) := by
     intro b hb
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     have hbJ : Commute b s.J := s.commute_J (s.K_le_H (f5.B_le hb))
@@ -111,7 +115,7 @@ theorem eq_one_of_fix
     rw [hK.fpf h22 h26i hp b hb hb1 y hy hby]
     exact R.one_mem
   have hJR : s.J ∈ Subgroup.normalizer (R : Set G) := hK.rdata.J_le
-  rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with rfl | rfl
   · rw [one_mul] at hfix ⊢
     exact hBfix b hb hfix
   · exfalso
@@ -158,7 +162,7 @@ theorem card_JB (hp : s.p = 3) :
     rw [eq_bot_iff]
     intro z hz
     obtain ⟨hzB, hzJ⟩ := Subgroup.mem_inf.mp hz
-    rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hzJ with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hzJ with h | h
     · rw [h]; exact Subgroup.one_mem _
     · exfalso
       rw [h] at hzB
@@ -335,7 +339,7 @@ theorem eq_of_elementary
     have hu'P : u' ∈ f5.P₁ :=
       (Subgroup.mem_normalizer_iff.mp (f5.E_le_normalizer_P₁ hyE) u).mp hu
     have hw'N : w' ∈ N₁ :=
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_center (hK.E_le hyE)) w).mp hw
+      (Subgroup.mem_normalizer_iff.mp (ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_inf_centralizer (hK.E_le hyE)) w).mp hw
     have hn : u'⁻¹ * v * u' * v⁻¹ ∈ N₁ := by
       have := hK.commutator_mem h22 h26i hp (R.inv_mem (hK.rdata.P₁_le hu'P)) hv
       rwa [inv_inv] at this

@@ -15,23 +15,13 @@ variable {K : Type} [Field K] [Finite K] {k : Subfield K} {d : ℕ}
   {Q₀ : QuadraticForm k (Fin d → k)} {Q Q' : QuadraticForm K (Fin d → K)} {σ : K ≃+* K} {p : ℕ}
 
 omit [Finite K] in
-theorem matrixProjectiveConjugationHom_eq_fieldAutT (S : SubfieldSetup k Q₀ Q' σ p)
-    (g' : similarityPairs Q') (hl : g'.val.left = 1) (hr : g'.val.right = σ) :
-    matrixProjectiveConjugationHom Q' g' = fieldAutT Q' σ S.hQσ := by
-  unfold fieldAutT
-  refine CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter.matrixProjectiveConjugationHom_eq_of_left_eq_mul_scalar Q' (g := g')
-    (h := fieldPair Q' σ S.hQσ) 1 ?_ hr
-  rw [hl, fieldPair_left]
-  simp
-
-omit [Finite K] in
 theorem card_fixedSubgroup_eq_subfieldFixedGroup (S : SubfieldSetup k Q₀ Q' σ p)
     {β : MulAut (matrixProjectiveDerived Q)}
     (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q')
     (g' : similarityPairs Q') (hl : g'.val.left = 1) (hr : g'.val.right = σ)
     (hΘ : ∀ x, Θ (β x) = matrixProjectiveConjugationHom Q' g' (Θ x)) :
     Nat.card (fixedSubgroup β) = Nat.card (subfieldFixedGroup k Q₀ Q') := by
-  have h1 := CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_eq_of_intertwine Θ β _ fun x => (hΘ x).symm
+  have h1 := LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine Θ β _ fun x => (hΘ x).symm
   rw [h1, matrixProjectiveConjugationHom_eq_fieldAutT S g' hl hr]
   congr 1
   have : fixedSubgroup (fieldAutT Q' σ S.hQσ) = subfieldFixedGroup k Q₀ Q' := by

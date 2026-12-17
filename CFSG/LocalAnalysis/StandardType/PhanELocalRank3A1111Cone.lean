@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A1111Def
 public import CFSG.LocalAnalysis.StandardType.PhanELocalSel
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -48,14 +49,6 @@ private lemma plh_inf_Vsub1_le_inf_Vsub2 (p : Submodule K (Fin 4 → K)) :
   intro v hv
   rw [Submodule.mem_inf] at hv ⊢
   exact ⟨hv.1, Vsub_mono (K := K) (n := 4) (by norm_num : (1 : ℕ) ≤ 2) hv.2⟩
-
-private lemma plh_card_insert_four {α : Type*} [DecidableEq α] (a b c d : α) :
-    ({a, b, c, d} : Finset α).card ≤ 4 := by
-  have h1 := Finset.card_insert_le a ({b, c, d} : Finset α)
-  have h2 := Finset.card_insert_le b ({c, d} : Finset α)
-  have h3 := Finset.card_insert_le c ({d} : Finset α)
-  have h4 : ({d} : Finset α).card ≤ 1 := by simp
-  omega
 
 private lemma plh_card_insert_seven {α : Type*} [DecidableEq α] (a b c d e f g : α) :
     ({a, b, c, d, e, f, g} : Finset α).card ≤ 7 := by

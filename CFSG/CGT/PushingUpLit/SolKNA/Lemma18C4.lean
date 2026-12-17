@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.Lemma18Amb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_normalizer_conj_of_four
   have hNcard : Nat.card N = 16 := by
     rw [S.card_N, S.card_eq, hL4]
   have hsne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     rw [Finset.sup_empty] at hsN
     have h1 : Nat.card N = 1 := by rw [← hsN]; exact Subgroup.card_bot
@@ -140,7 +141,7 @@ theorem lemma18_exists_normalizer_conj_of_four
       (R.subgroupOf (R ⊔ conjSubgroup g R)) = 4 := by
     rw [relIndex_subgroupOf_of_le hCR' le_sup_left, hrel]
   have hL4 : Nat.card (C.subgroupOf (R ⊔ conjSubgroup g R)) = 4 := by
-    rw [card_subgroupOf_of_le hCY, hCT4]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hCY, hCT4]
   intro z hz hz1 z' hz' hz'1
   obtain ⟨k, hkN, hk⟩ := S.exists_normalizer_conj_of_four hCen hU hrel' hL4 ⟨z, hCY hz⟩
     (Subgroup.mem_subgroupOf.mpr hz) (fun h => hz1 (congrArg Subtype.val h)) ⟨z', hCY hz'⟩

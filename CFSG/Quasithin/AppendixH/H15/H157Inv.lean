@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H15.H157Core
 public import CFSG.Quasithin.AppendixH.H15.H157Frat
 public import CFSG.Quasithin.Background.H153Std
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ theorem eq_one_or_eY_of_inv {u : G6.PermMod 24} (hu : u ∈ evenSupp tFix)
     intro i hi
     by_contra hne
     exact hi ((mem_evenSupp.1 hu).2 i hne)
-  rcases h13_zmod2_cases (Multiplicative.toAdd u (fixPt (0 : Fin 6))) with h0 | h0
+  rcases zmod2_cases (Multiplicative.toAdd u (fixPt (0 : Fin 6))) with h0 | h0
   · left
     apply Multiplicative.toAdd.injective
     funext i

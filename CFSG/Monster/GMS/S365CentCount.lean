@@ -7,6 +7,8 @@ public import CFSG.Monster.GMS.S365CentPathSpec
 public import CFSG.Monster.GMS.S365Four
 import CFSG.Assembly.Defs
 import CFSG.Monster.GMS.Leech.OddPhi
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -207,8 +209,8 @@ theorem three_le_ncard
     3 ≤ {q' : G | Embedded a z₀ q' x y w}.ncard := by
   obtain ⟨q₁, q₂, h₁, h₂, hne⟩ := exists_two_embedded I hG hU2 h
   have h₃ := Embedded.mul I hG hNo h₁ h₂ hne
-  have hq₁1 : q₁ ≠ 1 := ne_one_of_orderOf ((orderOf_eq_of_isConj h₁.q2B).symm.trans hG.2.1)
-  have hq₂1 : q₂ ≠ 1 := ne_one_of_orderOf ((orderOf_eq_of_isConj h₂.q2B).symm.trans hG.2.1)
+  have hq₁1 : q₁ ≠ 1 := fendel_ne_one ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h₁.q2B).symm.trans hG.2.1)
+  have hq₂1 : q₂ ≠ 1 := fendel_ne_one ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h₂.q2B).symm.trans hG.2.1)
   have hn13 : q₁ ≠ q₁ * q₂ := fun heq =>
     hq₂1 (mul_left_cancel (a := q₁) (by rw [mul_one]; exact heq.symm))
   have hn23 : q₂ ≠ q₁ * q₂ := fun heq =>

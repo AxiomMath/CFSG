@@ -54,12 +54,6 @@ theorem nonempty_ctx {n : ℕ} (hD : V3AE6D n) (hDN : V3AE6DNorm n) (hI : V3AE6I
   exact ⟨⟨H, fr, e8Pkg_of_aeIdent A hpI hker hcore, e8Lab_of_aeIdent A hpI hker hcore, hDsq,
     hE1, hE2, hE3, hE4⟩⟩
 
-theorem ae6E_le_ae6D {Y : Type} [Group Y] (Ω : Set (Subgroup Y)) (W : Subgroup Y) (u : Y) :
-    ae6E Ω u ≤ ae6D Ω W u := by
-  unfold ae6D
-  refine le_trans ?_ (le_iSup _ (1 : ↥(MGrp Ω W)))
-  simp [conjSub_one]
-
 namespace A6eCtx
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
@@ -73,13 +67,13 @@ noncomputable abbrev D (_ : A6eCtx n R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ 
   ae6D Ω[R] W (u₁ * u₂)
 
 include C in
-theorem t_mem_D : t ∈ ae6D Ω[R] W (u₁ * u₂) := ae6E_le_ae6D _ _ _ C.hE.2.2.1
+theorem t_mem_D : t ∈ ae6D Ω[R] W (u₁ * u₂) := A6d.ae6E_le_ae6D _ _ _ C.hE.2.2.1
 
 include C in
-theorem tau_mem_D : y * t * y⁻¹ ∈ ae6D Ω[R] W (u₁ * u₂) := ae6E_le_ae6D _ _ _ C.hE.2.2.2
+theorem tau_mem_D : y * t * y⁻¹ ∈ ae6D Ω[R] W (u₁ * u₂) := A6d.ae6E_le_ae6D _ _ _ C.hE.2.2.2
 
 include C in
-theorem u_mem_D : u₁ * u₂ ∈ ae6D Ω[R] W (u₁ * u₂) := ae6E_le_ae6D _ _ _ C.hE.2.1
+theorem u_mem_D : u₁ * u₂ ∈ ae6D Ω[R] W (u₁ * u₂) := A6d.ae6E_le_ae6D _ _ _ C.hE.2.1
 
 end A6eCtx
 

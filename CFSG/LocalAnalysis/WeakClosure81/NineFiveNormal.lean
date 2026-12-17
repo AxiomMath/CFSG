@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.NineThirteenAux
 public import CFSG.LocalAnalysis.WeakClosure81.NineTwoFourUncond
 public import CFSG.GroupTheory.TwoResidualOddOrder
 public import CFSG.Goldschmidt.Steps.Sec87d
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,11 +31,11 @@ theorem commutator_cClos_ne_bot_of_parity (h9 : Hyp9 V T) (hST : S ≤ T)
   have hXC : X ≤ centralizer (E3.cClos V 1 S : Set G) := hXK.trans hleC
   have hVnorm : (V.subgroupOf (normalizer (V : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
-  have hVp : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h9.hyp7.1
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem h9.hyp7.1
   have hVT : V ≤ T := h9.sylow.le_of_normal Subgroup.le_normalizer hVnorm hVp
   have hVW : V ≤ E3.wClos V 1 T := E3.le_wClos_of_mQuot_le_self h9.hyp7.1 hVT le_rfl
     (k := 1) (by rw [E3.mQuot_self]; norm_num) (by have := h9.rk_gt; omega)
-  obtain ⟨h, hhN, hhM⟩ := IsConcreteLE.not_le_iff_exists.1 h1
+  obtain ⟨h, hhN, hhM⟩ := not_le_iff_exists_mem_notMem.1 h1
   have hW1h : conjSubgroup (E3.wClos V 1 T) h = E3.wClos V 1 T :=
     (conjSubgroup_eq_iff_mem_normalizer).2 hhN
   have hVhW1 : conjSubgroup V h ≤ E3.wClos V 1 T := by
@@ -53,7 +54,7 @@ theorem commutator_cClos_ne_bot_of_parity (h9 : Hyp9 V T) (hST : S ≤ T)
       normalizer ((conjSubgroup V h ⊓ S : Subgroup G) : Set G) :=
     (le_inf hW1N hW1S).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hAcard : 2 < Nat.card (conjSubgroup V h) := by
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
     exact h9.hyp7.2.1
   have hAne : conjSubgroup V h ≠ ⊥ := by
     intro hbot
@@ -66,7 +67,7 @@ theorem commutator_cClos_ne_bot_of_parity (h9 : Hyp9 V T) (hST : S ≤ T)
       have hEq : conjSubgroup V h ⊓ S = conjSubgroup V h := inf_eq_left.2 hle
       rw [hEq] at hbot
       exact hAne hbot
-    obtain ⟨u, huA, huS⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨u, huA, huS⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have hne : conjSubgroup V h ⊓ S ≠ ⊥ :=
       inf_ne_bot_of_forall_mem_or_mul_mem hAcard huA (fun x hx => by
         by_cases hxS : x ∈ S
@@ -77,7 +78,7 @@ theorem commutator_cClos_ne_bot_of_parity (h9 : Hyp9 V T) (hST : S ≤ T)
     h9.sylow.isPGroup.to_le (E3.wClos_le 1 T)
   have hbne : (conjSubgroup V h ⊓ S) ⊓
       (E3.wClos V 1 T ⊓ centralizer (E3.wClos V 1 T : Set G)) ≠ ⊥ :=
-    CFSG.Goldschmidt.Sec8.inf_center_ne_bot' hW1two (inf_le_left.trans hVhW1) hW1U hUne
+    inf_center_ne_bot' hW1two (inf_le_left.trans hVhW1) hW1U hUne
   obtain ⟨⟨b, hbmem⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hbne
   have hbU : b ∈ conjSubgroup V h ⊓ S := hbmem.1
   have hbA : b ∈ conjSubgroup V h := hbU.1

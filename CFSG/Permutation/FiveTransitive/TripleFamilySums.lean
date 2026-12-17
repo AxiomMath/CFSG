@@ -15,13 +15,13 @@ open scoped BigOperators
 theorem conjugate_fixer_sums
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (h5 : MulAction.IsMultiplyPretransitive P X 5)
-    (g u : Perm X) (hcard : u.support.card = g.support.card)
-    (S : Finset X) (hS : S ⊆ g.support) (hScard : S.card = 3)
+    (g u : Perm X) (hcard : u.supportFinset.card = g.supportFinset.card)
+    (S : Finset X) (hS : S ⊆ g.supportFinset) (hScard : S.card = 3)
     (c : X) (hc : c ∈ S) (hmove : u c ≠ c)
     (hfix : ∀ x ∈ S, x ≠ c → u x = x) :
     letI : Fintype (Fixer P S) := Fintype.ofFinite (Fixer P S)
     let n := Fintype.card X
-    let m := g.support.card
+    let m := g.supportFinset.card
     let Q := Nat.card (Fixer P S)
     let v := fun k : Fixer P S => conjugate u k
     ((∑ k : Fixer P S, (intersection g (v k)).card) * (n - 3) =
@@ -46,7 +46,7 @@ theorem conjugate_fixer_sums
     exact hfix x hx hxc
   have hp (x : X) (hx : x ∉ S) :
       Nat.card {k : Fixer P S // conjugate u k x ≠ x} * (Fintype.card X - 3) =
-        Nat.card (Fixer P S) * (g.support.card - 1) := by
+        Nat.card (Fixer P S) * (g.supportFinset.card - 1) := by
     simpa only [hScard, hcard] using card_moved P S h2 u hc hmove hfix hx
   refine ⟨sum_intersection g S c hS hScard hc (fun k => conjugate u k) hvmove hvfix hp, ?_, ?_⟩
   · apply TripleFamilyQSum.sum_qCount g S c hc (fun k => conjugate u k) hvmove hvfix hp

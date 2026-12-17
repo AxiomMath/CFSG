@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.MonoMain
 public import CFSG.RankThree.SubgroupLists.CliffordPrime
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_frame {X : Subgroup (GL (Fin 3) K)} (h : IsTransitiveMonomial X) 
     rfl
   have hPinv : ∀ j, ((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ f j = Pi.single j 1 := by
     intro j
-    rw [← hPe j, mulVec_inv_mulVec]
+    rw [← hPe j, glInv_mulVec]
   choose! σf hσf using hperm
   have hmat : ∀ x ∈ X, ∃ (σ : Perm (Fin 3)) (a : Fin 3 → Kˣ),
       P⁻¹ * x * P = mono σ a ∧ ∀ i, σ i = σf x i := by
@@ -55,7 +56,7 @@ theorem exists_frame {X : Subgroup (GL (Fin 3) K)} (h : IsTransitiveMonomial X) 
         rw [zero_smul] at hc
         apply hf0 i
         have := congrArg (fun w => ((x⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ w) hc.symm
-        simpa [mulVec_inv_mulVec] using this
+        simpa [glInv_mulVec] using this
       exact ⟨Units.mk0 c hc0, by rw [Units.val_mk0]; exact hc.symm⟩
     choose a ha using hxf
     have hcol : ∀ j, ((P⁻¹ * x * P : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ Pi.single j 1 =
@@ -74,7 +75,7 @@ theorem exists_frame {X : Subgroup (GL (Fin 3) K)} (h : IsTransitiveMonomial X) 
           single_eq_smul _ (a i : K), single_eq_smul _ (a j : K)]
         simp [smul_smul, mul_comm]
       have h4 : (a j : K) • (Pi.single i 1 : Fin 3 → K) - (a i : K) • Pi.single j 1 = 0 := by
-        have := mulVec_inv_mulVec (P⁻¹ * x * P) ((a j : K) • Pi.single i 1 - (a i : K) • Pi.single j 1)
+        have := glInv_mulVec (P⁻¹ * x * P) ((a j : K) • Pi.single i 1 - (a i : K) • Pi.single j 1)
         rw [h3, Matrix.mulVec_zero] at this
         exact this.symm
       have h5 := congrFun h4 i

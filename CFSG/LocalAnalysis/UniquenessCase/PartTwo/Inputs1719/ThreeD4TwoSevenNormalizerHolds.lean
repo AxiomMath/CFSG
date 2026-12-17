@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42Link
 public import CFSG.Sporadic.SuzOddCore.OddCoreLines
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.GroupTheory.GL52.SylowTools
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -54,7 +55,7 @@ theorem k_3D4TwoSevenNormalizer_holds :
       rw [h2]
       norm_num
     let S : Sylow 7 K := (IsPGroup.of_card hPK).toSylow hidx
-    obtain ⟨c, hc⟩ := CFSG.Sporadic.SuzOddCore.exists_conj_mem_sylow_of_orderOf S hx
+    obtain ⟨c, hc⟩ := exists_conj_mem_sylow_of_orderOf S hx
     have hc' : c * x * c⁻¹ ∈ PK := hc
     obtain ⟨y, hyP, hy⟩ := Subgroup.mem_map.mp hc'
     obtain ⟨w, m, hw, hw3, hw1⟩ := exists_conj_pow_of_mem hyP
@@ -71,7 +72,7 @@ theorem k_3D4TwoSevenNormalizer_holds :
         group
       rw [h1, hw, map_pow, hxy, hconj]
     have htN : t ∈ Subgroup.normalizer (Subgroup.zpowers x : Set K) :=
-      CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem (by
+      mem_normalizer_zpowers_of_mem (by
         rw [htx]
         exact Subgroup.pow_mem _ (Subgroup.mem_zpowers x) m)
     have ht3 : t ^ 3 = 1 := by

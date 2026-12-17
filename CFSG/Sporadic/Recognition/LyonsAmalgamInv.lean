@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Sporadic.Th.TableSpec
+import CFSG.Shared.Mathlib_2
 
 public section
 
 namespace CFSG.Sporadic.Th
 
 open Native
-
-theorem getElem!_set!' {α : Type*} [Inhabited α] (a : Array α) (k r : ℕ) (v : α)
-    (hr : r < a.size) : (a.set! k v)[r]! = if k = r then v else a[r]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
-    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
 
 theorem foldl_set_inv {n : ℕ} (P : Table) (hlt : ∀ i < n, ap P i < n)
     (hinj : ∀ i < n, ∀ i' < n, ap P i = ap P i' → i = i') :
@@ -39,10 +35,10 @@ theorem foldl_set_inv {n : ℕ} (P : Table) (hlt : ∀ i < n, ap P i < n)
         rw [h3 (ap P i) (hlt i (by omega)) (fun i' hi'1 hi'2 h => by
           have := hinj i (by omega) i' (by omega) h.symm
           omega)]
-        rw [ha', getElem!_set!' _ _ _ _ (by rw [ha]; exact hlt i (by omega)), ite_eq_left rfl]
+        rw [ha', getElem!_set! _ _ _ _ (by rw [ha]; exact hlt i (by omega)), ite_eq_left rfl]
       · exact h2 i (by omega) (by omega)
     · rw [h3 j hj (fun i hi1 hi2 => hmiss i (by omega) (by omega)), ha',
-        getElem!_set!' _ _ _ _ (by rw [ha]; exact hj), ite_eq_right (hmiss s le_rfl (by omega))]
+        getElem!_set! _ _ _ _ (by rw [ha]; exact hj), ite_eq_right (hmiss s le_rfl (by omega))]
 
 theorem invT_eq_foldl (n : ℕ) (P : Table) :
     invT n P = (List.range' 0 n).foldl (fun r i => r.set! (ap P i) (UInt32.ofNat i))
@@ -80,7 +76,7 @@ theorem rep_invT_of_rep (hn : n < 2 ^ 32) {P : Table} {g : Equiv.Perm (Fin n)} (
 theorem invOK_invT_of_rep (hn : n < 2 ^ 32) {P : Table} {g : Equiv.Perm (Fin n)}
     (hP : Rep n P g) : invOK n P (invT n P) = true := by
   have hR := rep_invT_of_rep hn hP
-  rw [invOK, allIn_eq_true]
+  rw [invOK, KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hR _ (idx_lt g hi), idx_inv_idx]
 

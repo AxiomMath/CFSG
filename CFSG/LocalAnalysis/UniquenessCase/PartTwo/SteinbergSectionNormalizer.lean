@@ -30,7 +30,7 @@ theorem s168e3_st8_z_eq_bot {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
         fixV (lBar V₀ V hV L)) = 8) :
     commSub (⊤ : Subgroup (Vtil V₀ V hV)) (lBar V₀ V hV L) ⊓
       fixV (lBar V₀ V hV L) = ⊥ := by
-  have hW2 : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW2 : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   exact s16jp_row_St8 hW2 ⟨hL, h8⟩ hirr
 
 theorem s168e3_st8_v1_eq (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -63,14 +63,6 @@ section BlockNormalizer
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-theorem s16h_le_stabSub_commSub_inf_fixV (L : Subgroup (MulAut W)) :
-    L ≤ stabSub (commSub (⊤ : Subgroup W) L ⊓ fixV L) := by
-  rw [← commV_eq_commSub, inf_comm]
-  exact B5.le_stabSub_fixV_inf_commV (G := L) (L := L)
-    (fun g hg l hl => L.mul_mem (L.mul_mem hg hl) (L.inv_mem hg))
-    (fun g hg => L.inv_mem hg)
-
 theorem s16h_H5_card_autSub_eq_autSec_of_le_normalizer
     {A L : Subgroup (MulAut W)} {t : MulAut W} (hc : s16h_H5Cfg A L t)
     {E : Subgroup (MulAut W)} (hEN : E ≤ normalizer (L : Set (MulAut W))) :
@@ -85,7 +77,7 @@ theorem s16h_H5_card_autSub_eq_autSec_of_le_normalizer
     rw [hU]
     intro e he
     exact StabLat.mem_stabSub_commSub (X := L) (Y := ⊤)
-      (mem_stabSub_top e) (hEN he)
+      (InternalSec.mem_stabSub_top e) (hEN he)
   have hEZ : E ≤ stabSub Z := by
     rw [hZ, ← commV_eq_commSub, inf_comm]
     exact B5.le_stabSub_fixV_inf_commV (G := E) (L := L)
@@ -120,14 +112,14 @@ theorem s16h_H5_rowSt8_autSub_card_dvd {A L : Subgroup (MulAut W)} {t : MulAut W
   set U : Subgroup W := commSub ⊤ L with hU
   set Z : Subgroup W := U ⊓ fixV L with hZ
   obtain ⟨hL3, h8⟩ := h
-  have hLU : L ≤ stabSub U := by rw [hU]; exact s16h_dc_le_stabSub_commSub L
-  have hLZ : L ≤ stabSub Z := by rw [hZ]; exact s16h_le_stabSub_commSub_inf_fixV L
+  have hLU : L ≤ stabSub U := by rw [hU]; exact s16t_elev_le_stabSub_commSub L
+  have hLZ : L ≤ stabSub Z := by rw [hZ]; exact s16h_H5_row_SL2_four_le_stabSub_commSub_fixV L
   have hBN : B ≤ normalizer (L : Set (MulAut W)) := hB
   have hBU : B ≤ stabSub U := by
     rw [hU]
     intro b hb
     exact StabLat.mem_stabSub_commSub (X := L) (Y := ⊤)
-      (mem_stabSub_top b) (hBN hb)
+      (InternalSec.mem_stabSub_top b) (hBN hb)
   have hBZ : B ≤ stabSub Z := by
     rw [hZ, hU, ← commV_eq_commSub, inf_comm]
     exact B5.le_stabSub_fixV_inf_commV (G := B) (L := L)
@@ -176,7 +168,7 @@ theorem s16h_H5_rowSt8_autSub_card_dvd {A L : Subgroup (MulAut W)} {t : MulAut W
     Subgroup.map_injective (Subgroup.subtype_injective _)
       (by rw [hker_map, hcent, Subgroup.map_bot, inf_bot_eq])
   have hcard : Nat.card ↥(autSec B U Z) = Nat.card ↥ρ.range := by
-    have h := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥(autSec B U Z)) ρ
+    have h := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥(autSec B U Z)) ρ
     rw [Subgroup.map_top, top_inf_eq, hker_bot, Subgroup.card_bot, mul_one,
       Subgroup.card_top] at h
     exact h.symm
@@ -199,7 +191,7 @@ theorem s168e3_exists_H5Cfg {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbe
     ∃ t : MulAut (Vtil V₀ V hV),
       s16h_H5Cfg (Mbar D.M V₀ V hV) (lBar V₀ V hV L) t := by
   obtain ⟨t, ht, ht2, ht1, htr, hW⟩ := c.conc
-  have hW2 : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW2 : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   refine ⟨t, hW2, ht, ht2, ht1, htr, hW, hcomp, ?_⟩
   have hcardH : Nat.card ↥(lBar V₀ V hV L) = 168 := card_eq_of_isL3 hL
   intro q hq hq2

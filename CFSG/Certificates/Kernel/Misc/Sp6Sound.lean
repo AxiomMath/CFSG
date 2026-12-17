@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.Misc.Sp6SndQuad
 import CFSG.Certificates.Kernel.Misc.Sp6SndList
 import CFSG.Certificates.Kernel.Misc.Sp6SndSearch
 public import Mathlib.Data.List.GetD
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -73,7 +74,7 @@ private theorem recAndL_testBit (s : ℕ) (y F : ℕ → ℕ) (c : ℕ → Bool)
       (letN (y i) fun a => Nat.land acc (F a)) (c i)) =
       fun i acc => Bool.rec (motive := fun _ => ℕ) acc (Nat.land acc (F (y i))) (c i) := by
     funext i acc
-    rw [letN_eq]
+    rw [KS.PK.letN_val]
   rw [h]
   exact Snd.recAnd_testBit s (fun i => F (y i)) c n e
 
@@ -96,8 +97,8 @@ theorem sp6_sound {u : Bool} {G : List (List ℕ)}
       IV IVI CM EL par ext (16 * c) 16 = true) :
     pCheckG u G = true ∧ eaCheckG G = true ∧ boundCheckG u G = true := by
   have h36 : Nat.shiftLeft 1 36 = 2 ^ 36 := rfl
-  simp only [treeK, andB_eq_true, allLL_eq_true, allL_eq_true, allN_eq_true, Nat.beq_eq,
-    Nat.blt_eq, Nat.ble_eq, orB_eq_true, notB_eq_true, letB_eq, tupOK_iff, lenN_eq, gensK_eq,
+  simp only [treeK, KS.SlpPc.slw_and, allLL_eq_true, allL_eq_true, allN_eq_true, Nat.beq_eq,
+    Nat.blt_eq, Nat.ble_eq, KS.SlpPc.slw_or, KS.SlpPc.slw_not, E6Std.letB_eq', tupOK_iff, lenN_eq, gensK_eq,
     nthN_eq, h36] at ht
   obtain ⟨hG, hPl, hPlt, hPQ, hcnt, h0, htree, hgm, hdist, hval⟩ := ht
   subst hPQ
@@ -115,7 +116,7 @@ theorem sp6_sound {u : Bool} {G : List (List ℕ)}
       qlAt (qlOfL Pl) l = compK (qlAt (qlOfL Pl) i) (qlAt (qlOfL Pl) j) := by
     intro i hi j hj
     have h := hc (i / 16) (by omega)
-    simp only [closK, allN_eq_true, letB_eq, Snd.qlMem_iff, hcnt] at h
+    simp only [closK, allN_eq_true, E6Std.letB_eq', Snd.qlMem_iff, hcnt] at h
     obtain ⟨l, hl, hl'⟩ := h (i % 16) (Nat.mod_lt _ (by omega)) j hj
     rw [show Nat.add (16 * (i / 16)) (i % 16) = i by simp only [Nat.add_eq]; omega] at hl'
     exact ⟨l, hl, hl'⟩
@@ -207,16 +208,16 @@ theorem sp6_sound {u : Bool} {G : List (List ℕ)}
       omega
   · obtain ⟨hl0, hl1⟩ := hl
     rw [lenN_eq] at hl0 hl1
-    simp only [invChk, andB_eq_true, eqLN_eq_true, Nat.beq_eq, lenN_eq, allN_eq_true, letB_eq,
+    simp only [invChk, KS.SlpPc.slw_and, eqLN_eq_true, Nat.beq_eq, lenN_eq, allN_eq_true, E6Std.letB_eq',
       Nat.blt_eq, nthN_eq, invsL_eq] at hi
     obtain ⟨hIV, -, -, hiv⟩ := hi
-    simp only [tabsK, andB_eq_true, allN_eq_true, Nat.beq_eq] at hx
+    simp only [tabsK, KS.SlpPc.slw_and, allN_eq_true, Nat.beq_eq] at hx
     obtain ⟨hXE, hXV, hQ0⟩ := hx
     have hek : ∀ k < EL.length, eaK (if u then 1 else 0) (if u then 9 else 12) (nthN XEL)
         (nthN XVL) Q0 (qlOfL Pl) IV IVI CM EL par ext k = true := by
       intro k hk
       have h := he (k / 16) (by omega)
-      simp only [eaChunk, allN_eq_true, impB_eq_true, Nat.blt_eq, lenN_eq, Nat.add_eq] at h
+      simp only [eaChunk, allN_eq_true, Ext.impB_iff, Nat.blt_eq, lenN_eq, Nat.add_eq] at h
       have h2 := h (k % 16) (Nat.mod_lt _ (by omega))
       rw [show 16 * (k / 16) + k % 16 = k by omega] at h2
       exact h2 hk
@@ -227,7 +228,7 @@ theorem sp6_sound {u : Bool} {G : List (List ℕ)}
           (nthN EL k) = true ∧ (k = 0 → nthN EL k = 1) := by
       intro k hk
       have h := hek k hk
-      simp only [eaK, letB_eq, andB_eq_true, lenN_eq, allN_eq_true, Nat.blt_eq, h128] at h
+      simp only [eaK, E6Std.letB_eq', KS.SlpPc.slw_and, lenN_eq, allN_eq_true, Nat.blt_eq, h128] at h
       obtain ⟨h1, h2, -, h4, h5⟩ := h
       refine ⟨h2, h4, h5, ?_⟩
       rintro rfl
@@ -257,7 +258,7 @@ theorem sp6_sound {u : Bool} {G : List (List ℕ)}
           rw [List.getD_eq_getElem _ _ ht, hIVt]
         have hIVIj : IVI.getD t 0 = j := hinj _ hti _ hj (by rw [htx, hIVt'])
         have hx := hext t ht
-        simp only [extOK, impB_eq_true, andB_eq_true, notB_eq_true, Nat.beq_eq, letB_eq,
+        simp only [extOK, Ext.impB_iff, KS.SlpPc.slw_and, KS.SlpPc.slw_not, Nat.beq_eq, E6Std.letB_eq',
           memN_eq_true, hasB_eq, nthN_eq, hIVt', hIVIj] at hx
         have hnot : (EL.getD k 0).testBit j = false := by
           rcases h : (EL.getD k 0).testBit j
@@ -347,9 +348,9 @@ theorem sp6_sound {u : Bool} {G : List (List ℕ)}
         Nat.testBit_two_pow_sub_one]
       simpa using he
     unfold boundK at hbd
-    rw [orB_eq_true] at hbd
+    rw [KS.SlpPc.slw_or] at hbd
     replace hbd := hbd.resolve_left fun h => hM1 (Nat.eq_of_beq_eq_true h)
-    rw [letB_eq, letB_eq, Nat.blt_eq] at hbd
+    rw [E6Std.letB_eq', E6Std.letB_eq', Nat.blt_eq] at hbd
     rw [Nat.mul_eq, Nat.mul_eq, show Nat.shiftLeft 1 (if u then 9 else 12) =
       2 ^ (if u then 9 else 12) by simp [Nat.shiftLeft_eq]] at hbd
     refine lt_of_eq_of_lt ?_ hbd

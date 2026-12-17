@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.WeakCT.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,23 +16,6 @@ open scoped MatrixGroups
 section Automorphism
 
 variable {G X : Type*} [Group G] [Group X]
-
-theorem range_comp_mulEquiv (θ : G →* X) (e : G ≃* G) :
-    (θ.comp e.toMonoidHom).range = θ.range := by
-  ext y
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨e x, rfl⟩
-  · rintro ⟨x, rfl⟩
-    exact ⟨e.symm x, by simp⟩
-
-theorem ker_comp_mulEquiv_le_center {θ : G →* X} (hθ : θ.ker ≤ Subgroup.center G) (e : G ≃* G) :
-    (θ.comp e.toMonoidHom).ker ≤ Subgroup.center G := fun _ hx =>
-  (MulEquivClass.apply_mem_center_iff e).1 (hθ hx)
-
-theorem map_comp_mulEquiv (θ : G →* X) (e : G ≃* G) (H : Subgroup G) :
-    H.map (θ.comp e.toMonoidHom) = (H.map e.toMonoidHom).map θ :=
-  (Subgroup.map_map _ _ _).symm
 
 end Automorphism
 
@@ -121,8 +105,8 @@ theorem pair_normalize {W U V : Subgroup X} (h : LinearBlockStandardPair K W U V
     ∃ θ : SL(3, K) →* X, θ.range = W ∧ θ.ker ≤ Subgroup.center SL(3, K) ∧
       (B12 K).map θ = U ∧ (B23 K).map θ = V := by
   obtain ⟨θ, c, hrange, hker, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := h
-  · refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, ?_, ker_comp_mulEquiv_le_center hker _, ?_, ?_⟩
-    · rw [range_comp_mulEquiv, hrange]
+  · refine ⟨θ.comp (MulAut.conj c⁻¹).toMonoidHom, ?_, Phan.ker_comp_mulEquiv_le_center hker _, ?_, ?_⟩
+    · rw [Phan.range_comp_mulEquiv, hrange]
     · rw [map_comp_mulEquiv, h1]
     · rw [map_comp_mulEquiv, h2]
   · have e : (MulAut.conj (c⁻¹ * (swapSL : SL(3, K)))).toMonoidHom =
@@ -130,8 +114,8 @@ theorem pair_normalize {W U V : Subgroup X} (h : LinearBlockStandardPair K W U V
       ext x
       simp [mul_assoc]
     refine ⟨θ.comp (MulAut.conj (c⁻¹ * (swapSL : SL(3, K)))).toMonoidHom, ?_,
-      ker_comp_mulEquiv_le_center hker _, ?_, ?_⟩
-    · rw [range_comp_mulEquiv, hrange]
+      Phan.ker_comp_mulEquiv_le_center hker _, ?_, ?_⟩
+    · rw [Phan.range_comp_mulEquiv, hrange]
     · rw [map_comp_mulEquiv, e, ← Subgroup.map_map, map_conj_swapSL_B12, h2]
     · rw [map_comp_mulEquiv, e, ← Subgroup.map_map, map_conj_swapSL_B23, h1]
 

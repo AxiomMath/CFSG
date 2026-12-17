@@ -5,6 +5,9 @@ public import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 import CFSG.GH74.GLS.AssemblyComponents
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -39,10 +42,6 @@ theorem three_dvd_card_of_isComponent {G : Type*} [Group G] [Finite G]
   subst hle
   obtain ⟨x, hx⟩ := exists_ne (1 : (⊥ : Subgroup G))
   exact hx (Subsingleton.elim _ _)
-
-theorem open_isQuasisimple {K : Type*} [Group K] (hK : IsQuasisimple K) :
-    CFSG.Open.IsQuasisimple K :=
-  ⟨hK.1.commutator_eq_top, hK.2.1⟩
 
 theorem exists_not_commute_of_not_mem_center {G : Type*} [Group G] {J : Subgroup G} {x : J}
     (hx : x ∉ Subgroup.center J) : ∃ j ∈ J, (j : G) * x ≠ x * j := by
@@ -95,7 +94,7 @@ theorem exists_E27_of_ne {G : Type} [Group G] [Finite G] {J : Subgroup G} (hJ : 
       rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
       exact this
   obtain ⟨x, hx3, hxZ⟩ := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_orderOf_eq_prime_not_mem_center
-    (open_isQuasisimple hJ.1) Nat.prime_three (by norm_num) h3
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hJ.1) Nat.prime_three (by norm_num) h3
   obtain ⟨j₀, hj₀, hj₀x⟩ := exists_not_commute_of_not_mem_center hxZ
   set a : G := (x : G) with ha
   set b : G := α a with hb
@@ -239,15 +238,15 @@ theorem exists_E27_of_quot {H : Type*} [Group H] [Finite H] (N : Subgroup H) [N.
   have hmap : Et.map mk = E :=
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) E
   have hcard : Nat.card Et = 27 * Nat.card N := by
-    have h := card_map_mul_card_ker_of_le' mk hker
+    have h := card_map_mul_card_ker mk hker
     rw [hmap, QuotientGroup.ker_mk', hE27] at h
     exact h.symm
   obtain ⟨S₀⟩ : Nonempty (Sylow 3 Et) := inferInstance
   have hS₀ : Nat.card S₀ = 27 := by
     rw [Sylow.card_eq_multiplicity, hcard, Nat.factorization_mul (by norm_num)
-      (Nat.card_pos (α := N)).ne', Finsupp.add_apply,
+      (Nat.card_pos (α := N)).ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN3, add_zero,
-      show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.factorization_pow, Finsupp.smul_apply,
+      show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_three]
     norm_num
   set S : Subgroup H := (S₀ : Subgroup Et).map Et.subtype with hS
@@ -274,23 +273,6 @@ theorem exists_E27_of_quot {H : Type*} [Group H] [Finite H] (N : Subgroup H) [N.
   · have h1 : mk (x ^ 3) = 1 := by rw [map_pow]; exact hE.2 _ (hSE x hx)
     rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact hSN _ (S.pow_mem hx 3) h1
-
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] [Finite G] {J : Subgroup G} {g : G}
-    (h : ∀ j ∈ J, g * j * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set G) := by
-  have hle : J.map (MulAut.conj g).toMonoidHom ≤ J := by
-    rintro _ ⟨j, hj, rfl⟩
-    exact h j hj
-  have heq : J.map (MulAut.conj g).toMonoidHom = J :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨j, hj, hjx⟩ := hx
-  have : j = x := by
-    have hjx' : g * j * g⁻¹ = g * x * g⁻¹ := hjx
-    simpa using hjx'
-  exact this ▸ hj
 
 section Invariance
 
@@ -348,7 +330,7 @@ theorem le_normalizer_of_commutator {Q : Subgroup Y} (hPW : P ≤ Subgroup.norma
       rw [e, QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← thetaAct_mk]
     show ((⟨⁅q, p⁆, hw⟩ : ↥W) : Ws) ∈ Subgroup.normalizer (J : Set Ws)
     rw [hmkw]
-    refine mem_normalizer_of_conj_le fun j hj => ?_
+    refine mem_normalizer_of_forall fun j hj => ?_
     set J' := J.map (MulAut.conj qs⁻¹).toMonoidHom with hJ'
     have hJ'c : IsComponent J' := CFSG.LocalCores.isComponent_map_mulEquiv _ hJ
     have hσJ := hinv J hJ ⟨p, hp⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedStructure3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,40 +15,22 @@ section ClassTwo
 
 variable {G : Type*} [Group G]
 
-theorem classTwo_comm_mul_left (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) (x y w : G) :
-    ⁅x * y, w⁆ = ⁅x, w⁆ * ⁅y, w⁆ := by
-  have h1 : ∀ g : G, g * ⁅y, w⁆ = ⁅y, w⁆ * g := fun g => Subgroup.mem_center_iff.mp (hc y w) g
-  have h2 : ∀ g : G, g * ⁅x, w⁆ = ⁅x, w⁆ * g := fun g => Subgroup.mem_center_iff.mp (hc x w) g
-  simp only [commutatorElement_def] at h1 h2 ⊢
-  calc x * y * w * (x * y)⁻¹ * w⁻¹ = x * (y * w * y⁻¹ * w⁻¹) * (w * x⁻¹ * w⁻¹) := by group
-    _ = (y * w * y⁻¹ * w⁻¹) * x * (w * x⁻¹ * w⁻¹) := by rw [h1]
-    _ = (y * w * y⁻¹ * w⁻¹) * (x * w * x⁻¹ * w⁻¹) := by group
-    _ = (x * w * x⁻¹ * w⁻¹) * (y * w * y⁻¹ * w⁻¹) := by
-      rw [← h2 (y * w * y⁻¹ * w⁻¹)]
-
-theorem classTwo_comm_mul_right (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) (x y w : G) :
-    ⁅x, y * w⁆ = ⁅x, y⁆ * ⁅x, w⁆ := by
-  have h := Subgroup.mem_center_iff.mp (hc x y) ⁅x, w⁆
-  rw [← commutatorElement_inv, classTwo_comm_mul_left hc, _root_.mul_inv_rev, commutatorElement_inv,
-    commutatorElement_inv]
-  exact h
-
 theorem classTwo_comm_pow_left (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) (x w : G) (n : ℕ) :
     ⁅x ^ n, w⁆ = ⁅x, w⁆ ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, classTwo_comm_mul_left hc, ih, pow_succ]
+  | succ n ih => rw [pow_succ, cm_left hc, ih, pow_succ]
 
 theorem classTwo_comm_pow_right (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) (x w : G) (n : ℕ) :
     ⁅x, w ^ n⁆ = ⁅x, w⁆ ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, classTwo_comm_mul_right hc, ih, pow_succ]
+  | succ n ih => rw [pow_succ, cm_right hc, ih, pow_succ]
 
 theorem classTwo_comm_expand (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) (a b : G)
     (m n k l : ℕ) :
     ⁅a ^ m * b ^ n, a ^ k * b ^ l⁆ = ⁅a, b⁆ ^ (m * l) * (⁅a, b⁆⁻¹) ^ (n * k) := by
-  rw [classTwo_comm_mul_left hc, classTwo_comm_mul_right hc, classTwo_comm_mul_right hc,
+  rw [cm_left hc, cm_right hc, cm_right hc,
     classTwo_comm_pow_left hc, classTwo_comm_pow_left hc, classTwo_comm_pow_left hc,
     classTwo_comm_pow_left hc, classTwo_comm_pow_right hc, classTwo_comm_pow_right hc,
     classTwo_comm_pow_right hc, classTwo_comm_pow_right hc]
@@ -57,12 +41,12 @@ theorem classTwo_comm_expand (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G
 theorem classTwo_comm_central_left (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) {z : G}
     (hz : z ∈ Subgroup.center G) (x y : G) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
   have := Subgroup.mem_center_iff.mp hz y
-  rw [classTwo_comm_mul_left hc, commutatorElement_eq_one_iff_mul_comm.mpr this.symm, mul_one]
+  rw [cm_left hc, commutatorElement_eq_one_iff_mul_comm.mpr this.symm, mul_one]
 
 theorem classTwo_comm_central_right (hc : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) {z : G}
     (hz : z ∈ Subgroup.center G) (x y : G) : ⁅x, y * z⁆ = ⁅x, y⁆ := by
   have := Subgroup.mem_center_iff.mp hz x
-  rw [classTwo_comm_mul_right hc, commutatorElement_eq_one_iff_mul_comm.mpr this, mul_one]
+  rw [cm_right hc, commutatorElement_eq_one_iff_mul_comm.mpr this, mul_one]
 
 end ClassTwo
 

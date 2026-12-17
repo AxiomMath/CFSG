@@ -84,3 +84,21 @@ structure Hyp59W (H : Type) [Group H] [Finite H] extends Hyp52W H where
     (toHyp52W.P ≤ toHyp52W.Q ∧ x ^ 2 = 1)
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.B5aHW
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+open scoped commutatorElement
+variable {H : Type} [Group H] [Finite H] (h : Hyp52W H)
+
+public theorem _root_.CFSG.ComponentClassification.GSThmB.Hyp52W.conj_mem_P {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P := by
+  obtain ⟨hyS, hyC⟩ := mem_inf.mp hy
+  have hsJ : s⁻¹ ∈ normalizer (h.J : Set H) := (mem_inf.mp (h.S_le (inv_mem hs))).2
+  have h1 := conj_mem_coreActionKernel hsJ hyC
+  rw [inv_inv] at h1
+  exact mem_inf.mpr ⟨mul_mem (mul_mem hs hyS) (inv_mem hs), h1⟩
+
+end CFSG.ComponentClassification.GSThmB.B5aHW

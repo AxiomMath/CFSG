@@ -143,7 +143,7 @@ theorem symplecticCase1Type : SymplecticCase1Type := by
   intro G _ _ A D hD _ hZ _ p ℓ hp hcase
   cases D with
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hJ, -, -⟩ := hcase
     rcases hp with ⟨hℓ, -, M, hpM, hM2, hr, hodd⟩ | ⟨-, M, hpM, hM2, hr, hev, hc⟩
     · refine jGroup_ne_alphaGroup_sp hZ hpM hM2 (by omega) ?_ hJ

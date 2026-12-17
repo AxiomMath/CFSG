@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveNineteenCoreSupport
 public import CFSG.CharacterTheory.Semidihedral.Local.PerfectFullLocalFusion
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +31,7 @@ theorem simple_local_parameter_five_nineteen_order_has_trivial_odd_core
     Nat.card G = 68400 * a₀ * b₀ ^ 3 →
       N t = ⊥ ∧ Nat.card (C t) = 240 ∧ Nat.card G = 68400 := by
   intro CN a₀ b₀ hGcard
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, hcent, -, -, -⟩ := supplied_t_s_facts hn fS ht
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)

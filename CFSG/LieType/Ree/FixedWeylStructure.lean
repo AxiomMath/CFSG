@@ -77,7 +77,7 @@ theorem relWeylRee_eq_closure :
 theorem fixedOrbitElement_smul
     (j : Fin t.fixedOrbitCount) (v : Fin t.tag.rank → ℤ) :
     t.fixedOrbitElement j • v = (t.fixedOrbitWord j).foldr (reflect t.tag) v :=
-  CFSG.LieType.Ree.wordProd_smul _ v
+  HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' _ v
 
 theorem mem_fixedOrbitRoots_iff {j : Fin t.fixedOrbitCount} {α : Fin t.tag.rank → ℤ} :
     α ∈ t.fixedOrbitRoots j ↔

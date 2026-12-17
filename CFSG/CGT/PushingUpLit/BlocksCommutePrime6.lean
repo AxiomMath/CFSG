@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BlocksCommutePrime5
 public import CFSG.CGT.PushingUpLit.BlocksCommutePrime4
 public import CFSG.CGT.PushingUpLit.BlocksCommuteQuasi
+import CFSG.Shared.CGT.PushingUpLit.Defs_2
 
 public section
 
@@ -319,7 +320,7 @@ theorem commutator_eq_bot_of_prime_normalizing {X Y : Subgroup G}
     intro b hb
     obtain ⟨r, hr, k, hk⟩ := dY.decomp b hb
     rw [hk]
-    exact mul_mem (Subgroup.mem_sup_right (oTwoIn_le_pCore hY.1 hr)) (pow_mem hyXQ k)
+    exact mul_mem (Subgroup.mem_sup_right (ThreeFromEight.oTwoIn_le_pCore_of_isSubnormal hY.1 hr)) (pow_mem hyXQ k)
   exact hne (eq_of_le_of_isBlock hY hX (le_of_le_sup_pCore hY hX hYXQ)).symm
 
 end CFSG.CGT.PushingUpLit

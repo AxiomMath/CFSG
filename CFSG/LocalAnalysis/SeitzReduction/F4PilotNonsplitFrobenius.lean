@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 public import CFSG.Mathlib.LinearAlgebra.SpecialLinearGroup.Frobenius
 public import CFSG.RankThree.PartOne.KE6.EqpOpp
 import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreFuseFrame
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_inv_mul_map_mul_eq_HSL_frob
     intro h
     apply hζ1
     apply Units.ext
-    exact eq_one_of_sq_eq_one_of_charTwo (by
+    exact gmb_eq_one_of_sq_eq_one (by
       simpa only [Units.val_pow_eq_pow_val, Units.val_one] using congrArg Units.val h)
   have hζq : ζ ^ Nat.card K = ζ⁻¹ := by
     have h := congrArg (fun u : Lˣ => u * ζ⁻¹) hζpow

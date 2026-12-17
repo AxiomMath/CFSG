@@ -52,3 +52,14 @@ structure T1ConfigA8 {G : Type} [Group G] (T T₁ : Subgroup G) where
           Equiv.Perm (Fin 8)) = a8Perm i
 
 end CFSG.CGT.A8S
+
+end
+
+namespace CFSG.CGT.A8S.R3
+open CFSG.CosetTable
+variable {G : Type} [Group G] {T : Subgroup G} {T₁ : Subgroup G}
+
+public theorem gens_five (c : T1ConfigA8 T T₁) : c.gens 5 = c.g := by
+  simp [T1ConfigA8.gens, genTupleA8]
+
+end CFSG.CGT.A8S.R3

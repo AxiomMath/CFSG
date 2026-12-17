@@ -10,6 +10,9 @@ public import CFSG.Open.StatedDefs
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupSwap
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16CoverR119
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -19,20 +22,6 @@ open CFSG.Open Matrix CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitar
 open CFSG.LieType.BorelTits
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
-
-private theorem s16k_fin_ne {n i j : ℕ} (hi : i < n) (hj : j < n) (h : i ≠ j) :
-    (⟨i, hi⟩ : Fin n) ≠ ⟨j, hj⟩ := fun e => h (Fin.mk.inj_iff.1 e)
-
-omit [Finite K] in
-private theorem s16k_prod_update₂ {ι : Type} [Fintype ι] [DecidableEq ι] {i j : ι}
-    (hij : i ≠ j) (c d : K) :
-    ∏ k, Function.update (Function.update (1 : ι → K) i c) j d k = c * d := by
-  classical
-  rw [Finset.prod_update_of_mem (s := Finset.univ) (i := j)
-    (f := Function.update (1 : ι → K) i c) (b := d) (Finset.mem_univ j)]
-  rw [Finset.prod_update_of_mem (s := Finset.univ \ {j}) (i := i)
-    (f := (1 : ι → K)) (b := c) (by simpa using hij)]
-  simp [mul_comm]
 
 private noncomputable def s16k_diagGL (a : Fin n → K) (ha : ∀ i, a i ≠ 0) : GL (Fin n) K :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.diagonal a)
@@ -71,13 +60,6 @@ private theorem s16k_diagGL_mulVec_add_single {a : Fin n → K} (ha : ∀ i, a i
         (Pi.single j 1 + Pi.single k 1) = Pi.single j 1 + Pi.single k 1 := by
   rw [Matrix.mulVec_add, s16k_diagGL_mulVec_single ha haj, s16k_diagGL_mulVec_single ha hak]
 
-private theorem s16k_pow_three_eq_one (hK : Nat.card K = 4) (c : K) (hc : c ≠ 0) :
-    c ^ 3 = 1 := by
-  let : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one c hc
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  simpa using h
-
 section Unitary
 
 variable [CharP K 2]
@@ -85,7 +67,7 @@ variable [CharP K 2]
 private theorem s16k_sigma_mul_self (hK : Nat.card K = 4) (c : K) (hc : c ≠ 0) :
     unitaryInvolution K 2 1 c * c = 1 := by
   rw [unitaryInvolution_apply, pow_one, ← pow_succ]
-  exact s16k_pow_three_eq_one hK c hc
+  exact unit_pow_three_of_card_four hK c hc
 
 private theorem s16k_sigma_fixed_eq_zero_or_one (_hK : Nat.card K = 4) (x : K)
     (hx : unitaryInvolution K 2 1 x = x) : x = 0 ∨ x = 1 := by
@@ -165,16 +147,16 @@ theorem s16k_fixNc_statedSU_three {K : Type} [Field K] [Finite K] (hK : Nat.card
   let i2 : Fin n := ⟨2, h2n⟩
   let i3 : Fin n := ⟨3, h3n⟩
   let i4 : Fin n := ⟨4, h4n⟩
-  have h01 : i0 ≠ i1 := s16k_fin_ne h0n h1n (by omega)
-  have h02 : i0 ≠ i2 := s16k_fin_ne h0n h2n (by omega)
-  have h03 : i0 ≠ i3 := s16k_fin_ne h0n h3n (by omega)
-  have h04 : i0 ≠ i4 := s16k_fin_ne h0n h4n (by omega)
-  have h12 : i1 ≠ i2 := s16k_fin_ne h1n h2n (by omega)
-  have h13 : i1 ≠ i3 := s16k_fin_ne h1n h3n (by omega)
-  have h14 : i1 ≠ i4 := s16k_fin_ne h1n h4n (by omega)
-  have h23 : i2 ≠ i3 := s16k_fin_ne h2n h3n (by omega)
-  have h24 : i2 ≠ i4 := s16k_fin_ne h2n h4n (by omega)
-  have h34 : i3 ≠ i4 := s16k_fin_ne h3n h4n (by omega)
+  have h01 : i0 ≠ i1 := s16g_fin_ne h0n h1n (by omega)
+  have h02 : i0 ≠ i2 := s16g_fin_ne h0n h2n (by omega)
+  have h03 : i0 ≠ i3 := s16g_fin_ne h0n h3n (by omega)
+  have h04 : i0 ≠ i4 := s16g_fin_ne h0n h4n (by omega)
+  have h12 : i1 ≠ i2 := s16g_fin_ne h1n h2n (by omega)
+  have h13 : i1 ≠ i3 := s16g_fin_ne h1n h3n (by omega)
+  have h14 : i1 ≠ i4 := s16g_fin_ne h1n h4n (by omega)
+  have h23 : i2 ≠ i3 := s16g_fin_ne h2n h3n (by omega)
+  have h24 : i2 ≠ i4 := s16g_fin_ne h2n h4n (by omega)
+  have h34 : i3 ≠ i4 := s16g_fin_ne h3n h4n (by omega)
   have h43 : i4 ≠ i3 := h34.symm
   have h42 : i4 ≠ i2 := h24.symm
   have h32 : i3 ≠ i2 := h23.symm

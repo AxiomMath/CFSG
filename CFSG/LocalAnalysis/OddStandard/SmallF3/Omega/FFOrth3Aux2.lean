@@ -113,7 +113,7 @@ theorem ff_xTwoCore_of_prod_aux {H₁ H₂ : Type} [Group H₁] [Group H₂] [Fi
       rfl
   have hrange_le : (QuotientGroup.kerLift g).range ≤ Q₁.prod Q₂ := by
     rintro z ⟨y, rfl⟩
-    exact Quotient.inductionOn' y (fun r => by
+    exact Quotient.inductionOn y (fun r => by
       show gB (r : B) ∈ Q₁.prod Q₂
       exact hRle r.2)
   have hdom3 : IsPGroup 3 (↥R ⧸ N.subgroupOf R) := by

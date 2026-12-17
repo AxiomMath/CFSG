@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.E6TwentyThreeB
 public import CFSG.Quasithin.EmptyFaithful.S152He10B
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma36Cent
 public import CFSG.Quasithin.Background.C2PushBlocks
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -40,23 +44,10 @@ theorem conj_mul_inv_mem_of_mem_closure {N B : Subgroup G} {S : Set G}
     exact (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hxN) _).1 (N.inv_mem ihx)
 
 omit [Finite G] in
-theorem map_conj_mem_cComp {H X : Subgroup G} (hX : X ∈ cComp H) {q : G} (hq : q ∈ H) :
-    X.map (MulAut.conj q).toMonoidHom ∈ cComp H := by
-  have h1 := cComp_map_mulEquiv (MulAut.conj q) hX
-  have h2 : H.map (MulAut.conj q).toMonoidHom = H :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hq)
-  rwa [h2] at h1
-
-omit [Finite G] in
 theorem map_conj_le_conjClosure {X Q : Subgroup G} {q : G} (hq : q ∈ Q) :
     X.map (MulAut.conj q).toMonoidHom ≤ conjClosure X Q := by
   rintro _ ⟨z, hz, rfl⟩
   exact mem_conjClosure hq hz
-
-omit [Finite G] in
-theorem conjClosure_le_of_le {X Q H : Subgroup G} (hXH : X ≤ H) (hQH : Q ≤ H) :
-    conjClosure X Q ≤ H :=
-  conjClosure_le fun _ hh _ hz => H.mul_mem (H.mul_mem (hQH hh) (hXH hz)) (H.inv_mem (hQH hh))
 
 theorem exists_eq_map_conj_of_mem_cComp (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
     {H Q X B : Subgroup G} (hH : pCoreOf 2 H ≠ ⊥) (hQH : Q ≤ H) (hX : X ∈ cComp H)
@@ -104,9 +95,9 @@ theorem charTwo_conjClosure_sup (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKC
   have hQ2 : IsPGroup 2 Q := hQ.2.1
   have hYn : (Y.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hYH).2 hHY
   have hYsn : IsSubnormal Y H := A3.subnormal_of_normal hYH hYn
-  refine DoubleA3.charTwo_of_no_component (fun Z hZ => ?_) ?_
+  refine H13.Sec1216Gen.charTwo_of_no_component (fun Z hZ => ?_) ?_
   ·
-    have hZc : Z ∈ cComp (Y ⊔ Q) := Vol2Native.mem_cComp_of_isComponentIn hZ
+    have hZc : Z ∈ cComp (Y ⊔ Q) := H13.Sec1216Lv.cComp_of_isComponentIn hZ
     have hZq := BenderBranch.isQuasisimple_of_isComponentIn hZ
     have hZY : Z ≤ Y := C2Push.le_of_perfect_le_sup hQ2 hQY (perfect_of_mem_cComp hZc) hZ.1
     have hZH : Z ∈ cComp H := cComp_mem_of_subnormal hYsn (cComp_mem_of_le hZc hZY le_sup_left)
@@ -115,11 +106,11 @@ theorem charTwo_conjClosure_sup (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKC
       (Subgroup.equivMapOfInjective X _ (MulAut.conj q).injective).symm hZq)
   ·
     set O := oddCoreIn (Y ⊔ Q) with hOdef
-    have hOK : O ≤ Y ⊔ Q := CFSG.QuasithinUnique.oddCoreIn_le _
+    have hOK : O ≤ Y ⊔ Q := E3.oddCoreIn_le _
     have hOodd : Odd (Nat.card O) := CFSG.QuasithinUnique.odd_card_oddCoreIn _
     have hOY : O ≤ Y := by
       intro x hx
-      obtain ⟨k, hk⟩ := Setup.Campbell.exists_pow_mem_of_mem_sup_pGroup hQ2 hQY (hOK hx)
+      obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_pGroup hQ2 hQY (hOK hx)
       have hodd : Odd (orderOf x) := by
         have h1 := orderOf_dvd_natCard (⟨x, hx⟩ : O)
         rw [Subgroup.orderOf_mk] at h1
@@ -127,9 +118,9 @@ theorem charTwo_conjClosure_sup (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKC
       exact B6.mem_of_pow_mem_of_coprime hk
         (Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hodd))
     have hON : Y ≤ Subgroup.normalizer (O : Set G) :=
-      le_sup_left.trans (CFSG.QuasithinUnique.le_normalizer_oddCoreIn _)
-    have hO1 : O ≤ oddCoreIn Y := DoubleA3.le_oddCoreIn_of_odd hOY hON hOodd
-    have hOY1 : oddCoreIn Y ≤ oddCoreIn H := oddCoreIn_le_of_subnormal'' hYH hYn.isSubnormal
+      le_sup_left.trans (E3.le_normalizer_oddCoreIn _)
+    have hO1 : O ≤ oddCoreIn Y := SBd14.le_oddCoreIn_of_normalizer hOY hON hOodd
+    have hOY1 : oddCoreIn Y ≤ oddCoreIn H := S153H.oddCoreIn_le_of_subnormal hYH hYn.isSubnormal
     rw [hO] at hOY1
     exact le_bot_iff.1 (hO1.trans hOY1)
 
@@ -400,7 +391,7 @@ theorem le_of_all_A3_of_threeCentral {K M₁ L : Subgroup G} (hLK : L ≤ K)
     (hLb i).1.2.2.map (QuotientGroup.mk'_surjective _)
   have hBQ : ∀ i, imageOTwoQuot K (Lb i) ≤ pCoreOf 3 (⊤ : Subgroup (OTwoQuot K)) := by
     intro i
-    have hsub : IsSubnormal (imageOTwoQuot K (Lb i)) ⊤ := A3.subnormal_top_iff.mpr (hBsub i)
+    have hsub : IsSubnormal (imageOTwoQuot K (Lb i)) ⊤ := IsSubnormal.top_iff.mpr (hBsub i)
     have h1 : imageOTwoQuot K (Lb i) ≤ pCoreOf 3 (imageOTwoQuot K (Lb i)) :=
       le_pCoreOf_of_le_normalizer 3 le_rfl Subgroup.le_normalizer (hB3 i)
     exact h1.trans (A4.pCoreOf_le_of_subnormal 3 hsub)
@@ -458,7 +449,7 @@ theorem e623CCompBlock_of (h36 : A36ForSQTK)
   have hQH₀ : IsSylowTwoOf Q H₀ := e6_5_one h hU₀Γ
   have hO₀ : oddCoreIn H₀ = ⊥ := h621 G T M V U₀ hV h (Or.inr hm) hU₀V hU₀Γ.2.1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hpc₀ : pCoreOf 2 H₀ ≠ ⊥ := by
     intro h0
     apply hU₀Γ.2.1
@@ -511,14 +502,14 @@ theorem e623CCompBlock_of (h36 : A36ForSQTK)
       show _ = X.map (MulAut.conj q₀⁻¹⁻¹).toMonoidHom
       rw [inv_inv]
     have hXeq : X = CFSG.conjugate B q₀ := by
-      rw [hBeq, hconj, BenderBranch.conjugate_conjugate, inv_mul_cancel,
-        BenderBranch.conjugate_one]
+      rw [hBeq, hconj, H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel,
+        ComponentClassification.LiteratureLocal.conjugate_one']
     have hq₀K : q₀ ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer (hQK.1 hq₀)
     have hXK : IsBlock2 K X := by
       rw [hXeq]
       have h1 := Setup.Campbell.isBlock2_map_conj hBi q₀⁻¹
       have h2 : K.map (MulAut.conj q₀⁻¹).toMonoidHom = K :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hq₀K
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hq₀K
       rw [h2] at h1
       exact h1
     have hq₀V : q₀ ∈ Subgroup.normalizer (V : Set G) := h.normal hq₀.1
@@ -526,7 +517,7 @@ theorem e623CCompBlock_of (h36 : A36ForSQTK)
       Subgroup.inv_mem _ (Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hU₀V hq₀.2))
     have hCVB : V ⊓ Subgroup.centralizer (B : Set G) = U₀ := by
       rw [hBeq, hconj, inf_centralizer_conjugate (Subgroup.inv_mem _ hq₀V), hCVX]
-      exact BenderBranch.conjugate_eq_iff_mem_normalizer.2 hq₀U₀
+      exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hq₀U₀
     have hU₀4 : U₀.relIndex V = 4 := by
       rw [E3.relIndex_eq_two_pow h.isPGroup_V U₀, hq2]
       norm_num
@@ -536,7 +527,7 @@ theorem e623CCompBlock_of (h36 : A36ForSQTK)
       apply hXM
       rw [hXeq]
       intro x hx
-      rw [BenderBranch.mem_conjugate_iff] at hx
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hx
       have h1 := hle hx
       have h2 : q₀⁻¹ * (q₀ * x * q₀⁻¹) * q₀ ∈ M :=
         M.mul_mem (M.mul_mem (M.inv_mem (hQM hq₀)) h1) (hQM hq₀)
@@ -562,7 +553,7 @@ theorem e623CCompBlock_of (h36 : A36ForSQTK)
         exact Lin2.IsLin2Type.map_equiv hlin (MulAut.conj q₀⁻¹)
       have hJQ : (thompsonJ Q).map (MulAut.conj q₀⁻¹).toMonoidHom = thompsonJ Q :=
         Subgroup.mem_normalizer_iff_map_conj_eq.1
-          (H13.VolI.mem_normalizer_thompsonJ (Subgroup.le_normalizer (Q.inv_mem hq₀)))
+          (H13.mem_normalizer_thompsonJ_of_mem_normalizer (Subgroup.le_normalizer (Q.inv_mem hq₀)))
       have hJX : ⁅X, thompsonJ Q⁆ = X := by
         rw [hXeq]
         show ⁅B.map (MulAut.conj q₀⁻¹).toMonoidHom, thompsonJ Q⁆ =
@@ -574,7 +565,7 @@ theorem e623CCompBlock_of (h36 : A36ForSQTK)
       have hXKM : X ⊓ (K ⊓ M) = X ⊓ M := by rw [← inf_assoc, inf_eq_left.2 hXK.2.1]
       exact ⟨K, le_sup_right, hKH₀, hK, hXK, hlinX, hXKM ▸ hBor⟩
     ·
-      exact absurd (C2Six.natCard_pCore_quotient_of_isAltType_three h3) hi
+      exact absurd (H13.Sec77.card_quot_of_isAltType_three h3) hi
     ·
       have h1 := relIndex_le_two_of_alt5 hK hBi h5 hQK h.le_inf_centralizer inf_le_right
       rw [hCVB, hU₀4] at h1
@@ -586,7 +577,7 @@ theorem e623CCompBlock_of (h36 : A36ForSQTK)
     have hTC := threeCentral_conjClosure h.qtke h.simple h.nonabelian h36 hq.1 h37 hKne
       le_sup_right hXK
     have hOK : pCoreOf 2 K ≤ K ⊓ M :=
-      le_inf (pCoreOf_le 2 K) ((B6.pCoreOf_two_le_of_isSylowTwoOf hQK).trans hQM)
+      le_inf (pCoreOf_le 2 K) ((pCoreOf_le_of_isSylowTwoOf hQK).trans hQM)
     have hYM := le_of_all_A3_of_threeCentral (L := Y) le_sup_left
       (sup_le Subgroup.le_normalizer hQY) (A3.conjClosure_perfect (perfect_of_mem_cComp hX))
       inf_le_left hOK hTC Lb (fun i => ⟨(hLb i).1.1, hqt i⟩) hprod

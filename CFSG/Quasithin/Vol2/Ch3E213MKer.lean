@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2PairMore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -142,18 +143,6 @@ theorem exists_two_pow_of_orderOf {J N : Type*} [Group J] [Group N] [Finite N]
   refine ⟨d - e, by omega, ?_, hcop.dvd_of_dvd_mul_left hdvd⟩
   calc 2 ^ (d - e) * Nat.card Z ≤ 2 ^ (d - e) * 2 ^ e := Nat.mul_le_mul_left _ hZe
     _ = 2 ^ d := by rw [← pow_add, Nat.sub_add_cancel hlt.le]
-
-theorem six_dvd_of_nine_dvd_two_pow_sub_one {m : ℕ} (h : 9 ∣ 2 ^ m - 1) : 6 ∣ m := by
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have h2 : 2 ^ m % 9 = 1 := by omega
-  have h3 : 2 ^ m % 9 = 2 ^ (m % 6) % 9 := by
-    conv_lhs => rw [← Nat.div_add_mod m 6, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rw [h3] at h2
-  have h4 : m % 6 < 6 := Nat.mod_lt _ (by norm_num)
-  have h5 : m % 6 = 0 := by
-    interval_cases hr : m % 6 <;> simp_all
-  omega
 
 section Pair
 

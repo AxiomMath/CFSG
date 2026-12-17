@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -11,32 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 open scoped Pointwise
-
-private lemma fx_qe_a2_sq :
-    (QuaternionGroup.a 2 * QuaternionGroup.a 2 : QuaternionGroup 2) = 1 := by decide
-
-private lemma fx_qe_a2_ne_one : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-
-private lemma fx_qe_a2_central :
-    ∀ g : QuaternionGroup 2,
-      (QuaternionGroup.a 2 : QuaternionGroup 2) * g = g * QuaternionGroup.a 2 := by
-  decide
-
-private lemma fx_qe_a2_center :
-    ∀ g : QuaternionGroup 2, (∀ h, g * h = h * g) →
-      g = 1 ∨ g = QuaternionGroup.a 2 := by
-  decide
-
-private lemma fx_qe_mem_centerIn_iff {G : Type} [Group G] {X : Subgroup G} {x : G} :
-    x ∈ centerIn X ↔ x ∈ X ∧ ∀ y ∈ X, x * y = y * x := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.1 hc ⟨y, hy⟩
-    exact congrArg Subtype.val this.symm
-  · rintro ⟨hx, h⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_, rfl⟩
-    exact (h g g.2).symm
 
 theorem fx_qe_center_data {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
     (e₁ : ↥Q₁ ≃* QuaternionGroup 2) (e₂ : ↥Q₂ ≃* QuaternionGroup 2) (hc : ⁅Q₁, Q₂⁆ = ⊥)
@@ -56,37 +32,37 @@ theorem fx_qe_center_data {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
     intro g
     have h : (e₁.symm (QuaternionGroup.a 2)) * g = g * (e₁.symm (QuaternionGroup.a 2)) := by
       apply e₁.injective
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using fx_qe_a2_central (e₁ g)
+      simpa only [map_mul, MulEquiv.apply_symm_apply] using quaternion_two_a_comm (e₁ g)
     simpa using congrArg Subtype.val h
   have hc2cent : ∀ g : ↥Q₂, c₂ * (g : G) = (g : G) * c₂ := by
     intro g
     have h : (e₂.symm (QuaternionGroup.a 2)) * g = g * (e₂.symm (QuaternionGroup.a 2)) := by
       apply e₂.injective
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using fx_qe_a2_central (e₂ g)
+      simpa only [map_mul, MulEquiv.apply_symm_apply] using quaternion_two_a_comm (e₂ g)
     simpa using congrArg Subtype.val h
   have hc1sq : c₁ * c₁ = 1 := by
     have h : (e₁.symm (QuaternionGroup.a 2)) * (e₁.symm (QuaternionGroup.a 2)) = 1 := by
       apply e₁.injective
-      simpa only [map_mul, map_one, MulEquiv.apply_symm_apply] using fx_qe_a2_sq
+      simpa only [map_mul, map_one, MulEquiv.apply_symm_apply] using q8_a2_sq
     simpa using congrArg Subtype.val h
   have hc2sq : c₂ * c₂ = 1 := by
     have h : (e₂.symm (QuaternionGroup.a 2)) * (e₂.symm (QuaternionGroup.a 2)) = 1 := by
       apply e₂.injective
-      simpa only [map_mul, map_one, MulEquiv.apply_symm_apply] using fx_qe_a2_sq
+      simpa only [map_mul, map_one, MulEquiv.apply_symm_apply] using q8_a2_sq
     simpa using congrArg Subtype.val h
   have hc1ne : c₁ ≠ 1 := by
     intro h
     have hsub : (e₁.symm (QuaternionGroup.a 2) : ↥Q₁) = 1 := Subtype.ext h
-    exact fx_qe_a2_ne_one (by simpa using congrArg e₁ hsub)
+    exact q8_ne (by simpa using congrArg e₁ hsub)
   have hc2ne : c₂ ≠ 1 := by
     intro h
     have hsub : (e₂.symm (QuaternionGroup.a 2) : ↥Q₂) = 1 := Subtype.ext h
-    exact fx_qe_a2_ne_one (by simpa using congrArg e₂ hsub)
+    exact q8_ne (by simpa using congrArg e₂ hsub)
   have hle_norm : Q₁ ≤ Subgroup.normalizer (Q₂ : Set G) :=
     le_trans (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc)
       (Subgroup.centralizer_le_normalizer (Q₂ : Set G))
   have hc1Z : c₁ ∈ centerIn (Q₁ ⊔ Q₂) := by
-    rw [fx_qe_mem_centerIn_iff]
+    rw [sec5_mem_centerIn_iff]
     refine ⟨Subgroup.mem_sup_left hc1Q1, fun y hy => ?_⟩
     have hle : Q₁ ⊔ Q₂ ≤ Subgroup.centralizer ({c₁} : Set G) := by
       refine sup_le ?_ ?_
@@ -98,7 +74,7 @@ theorem fx_qe_center_data {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
         exact (hcomm c₁ hc1Q1 y hy).symm
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
   have hc2Z : c₂ ∈ centerIn (Q₁ ⊔ Q₂) := by
-    rw [fx_qe_mem_centerIn_iff]
+    rw [sec5_mem_centerIn_iff]
     refine ⟨Subgroup.mem_sup_right hc2Q2, fun y hy => ?_⟩
     have hle : Q₁ ⊔ Q₂ ≤ Subgroup.centralizer ({c₂} : Set G) := by
       refine sup_le ?_ ?_
@@ -111,7 +87,7 @@ theorem fx_qe_center_data {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
   have hcenter_sq : ∀ g ∈ centerIn (Q₁ ⊔ Q₂), g * g = 1 := by
     intro g hg
-    obtain ⟨hgmem, hgcomm⟩ := fx_qe_mem_centerIn_iff.mp hg
+    obtain ⟨hgmem, hgcomm⟩ := sec5_mem_centerIn_iff.mp hg
     have hgprod : g ∈ (Q₁ : Set G) * (Q₂ : Set G) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right Q₁ Q₂ hle_norm]
       exact hgmem
@@ -129,7 +105,7 @@ theorem fx_qe_center_data {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
           _ = (h * x) * y := by rw [← mul_assoc]
       exact mul_right_cancel h2
     have hxQ8 : e₁ ⟨x, hx⟩ = 1 ∨ e₁ ⟨x, hx⟩ = QuaternionGroup.a 2 := by
-      refine fx_qe_a2_center _ fun t => ?_
+      refine ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central _ fun t => ?_
       have h : (⟨x, hx⟩ : ↥Q₁) * (e₁.symm t) = (e₁.symm t) * ⟨x, hx⟩ :=
         Subtype.ext (hxcent (e₁.symm t) (e₁.symm t).2)
       simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e₁ h
@@ -154,7 +130,7 @@ theorem fx_qe_center_data {G : Type} [Group G] {Q₁ Q₂ : Subgroup G} {z : G}
           _ = x * (k * y) := by rw [mul_assoc]
       exact mul_left_cancel h2
     have hyQ8 : e₂ ⟨y, hy⟩ = 1 ∨ e₂ ⟨y, hy⟩ = QuaternionGroup.a 2 := by
-      refine fx_qe_a2_center _ fun t => ?_
+      refine ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central _ fun t => ?_
       have h : (⟨y, hy⟩ : ↥Q₂) * (e₂.symm t) = (e₂.symm t) * ⟨y, hy⟩ :=
         Subtype.ext (hycent (e₂.symm t) (e₂.symm t).2)
       simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e₂ h

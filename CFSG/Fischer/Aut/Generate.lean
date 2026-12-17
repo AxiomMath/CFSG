@@ -93,9 +93,4 @@ theorem commutator_map_eq_top {H : Type*} [Group H] (f : G →* H) (hf : Functio
       Subgroup.map_top_of_surjective _ hs]
   rw [← e, h, Subgroup.map_top_of_surjective _ hs]
 
-theorem card_centralizer_conj (c d : G) :
-    Nat.card (Subgroup.centralizer ({c * d * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({d} : Set G)) :=
-  (Nat.card_congr (conjCentralizer c d).toEquiv).symm
-
 end CFSG.Fischer

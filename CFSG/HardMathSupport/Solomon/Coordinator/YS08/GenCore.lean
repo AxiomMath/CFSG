@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.GenCoreBT
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Assembly
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem lieIndexChar_eq_two_of_isCharTwoLieIndex {d : TauCeti.LieTypeIndex}
 theorem isChevOfChar_two_of_isChevTwo {X : Type*} [Group X] (h : IsChevTwo X) :
     IsChevOfChar 2 X := by
   obtain ⟨d, hd, ⟨e⟩⟩ := h
-  exact ⟨d, isChevIndexOfChar_of_lieIndexChar_eq (lieIndexChar_eq_two_of_isCharTwoLieIndex hd),
+  exact ⟨d, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' (lieIndexChar_eq_two_of_isCharTwoLieIndex hd),
     ⟨e⟩⟩
 
 theorem not_le_centerIn_of_ne_bot {Y : Type} [Group Y] [Finite Y] {K Q : Subgroup Y} {q : ℕ}
@@ -39,15 +40,6 @@ theorem not_le_centerIn_of_ne_bot {Y : Type} [Group Y] [Finite Y] {K Q : Subgrou
       (dvd_pow_self q (Nat.pos_iff_ne_zero.1 hpos)).trans hdvd
     have := Nat.Coprime.eq_one_of_dvd hZ.symm hq
     exact (Fact.out : q.Prime).one_lt.ne' this
-
-theorem le_normalizer_of_conj_mem {Y : Type*} [Group Y] {E T : Subgroup Y}
-    (h : ∀ e ∈ E, ∀ t ∈ T, e * t * e⁻¹ ∈ T) : E ≤ Subgroup.normalizer (T : Set Y) := by
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h e he y hy, fun hy => ?_⟩
-  have := h e⁻¹ (E.inv_mem he) _ hy
-  simpa [mul_assoc] using this
 
 theorem genCore_of_constrained (hL : LieQConstrained 2) : GenCore := by
   intro Y _ _ K E J hKq hK3 hKc hEN hEel hE9 hfaith hJle hJq h3 hJL hnorm
@@ -95,7 +87,7 @@ theorem genCore_of_constrained (hL : LieQConstrained 2) : GenCore := by
   have hRp : IsPGroup 2 ↥R := radK_isPGroup 2 K Q
   have hRE : ∀ e ∈ E, ∀ t ∈ R, e * t * e⁻¹ ∈ R := fun e he t ht =>
     conj_mem_radK 2 hQK (hEN he) (hEQ e he) ht
-  have hRN : E ≤ Subgroup.normalizer (R : Set Y) := le_normalizer_of_conj_mem hRE
+  have hRN : E ≤ Subgroup.normalizer (R : Set Y) := le_normalizer_of_forall_conj hRE
   have ha : ∀ b ∈ E, (∀ t ∈ R, b * t = t * b) → b = 1 := by
     intro b hb hbR
     apply hfaith b hb
@@ -160,7 +152,7 @@ theorem genCore_of_constrained (hL : LieQConstrained 2) : GenCore := by
       · rintro _ ⟨x, hx, rfl⟩
         exact hRCE e' he' x hx
     exact hmap ⟨s, hs, rfl⟩
-  have hSN : E ≤ Subgroup.normalizer (S : Set Y) := le_normalizer_of_conj_mem hSE
+  have hSN : E ≤ Subgroup.normalizer (S : Set Y) := le_normalizer_of_forall_conj hSE
   have hSJ : ∀ s ∈ S, ∀ j ∈ J, j * s = s * j := by
     have hle : S ≤ Subgroup.centralizer (J : Set Y) := by
       rw [hS, Subgroup.commutator_le]
@@ -188,7 +180,7 @@ theorem genCore_of_constrained (hL : LieQConstrained 2) : GenCore := by
   have hTp : IsPGroup 2 ↥T := radK_isPGroup 2 K S
   have hTE : ∀ e' ∈ E, ∀ t ∈ T, e' * t * e'⁻¹ ∈ T := fun e' he' t ht =>
     conj_mem_radK 2 hSK (hEN he') (hSN he') ht
-  have hTEN : E ≤ Subgroup.normalizer (T : Set Y) := le_normalizer_of_conj_mem hTE
+  have hTEN : E ≤ Subgroup.normalizer (T : Set Y) := le_normalizer_of_forall_conj hTE
   have hJSn : ∀ j ∈ J, j ∈ Subgroup.normalizer (S : Set Y) := fun j hj =>
     Subgroup.centralizer_le_normalizer (S : Set Y)
       (Subgroup.mem_centralizer_iff.2 fun s hs => (hSJ s hs j hj).symm)

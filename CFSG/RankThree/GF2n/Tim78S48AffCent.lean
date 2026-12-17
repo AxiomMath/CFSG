@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim78S48AffBasic
 import CFSG.RankThree.GF2n.Tim78S48AffBor
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -99,8 +102,8 @@ theorem exists_comm_eq_T (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
         exact commutatorElement_eq_one_iff_mul_comm.mp h4
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_mem_sup
-        (le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
+      obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_sup
+        (shift_le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
       calc b * z * (t : G) = b * (z * (t : G)) := by group
         _ = b * ((t : G) * z) := by rw [hBg z hz]
         _ = (b * (t : G)) * z := by group
@@ -128,7 +131,7 @@ theorem conj_B_ne_bot (g : G) : conjSubgroup g B ≠ ⊥ := by
   intro h
   apply H.B_ne_bot
   apply Subgroup.eq_bot_of_card_eq
-  have := card_conjSubgroup g B
+  have := Stroth80.natCard_conjSubgroup g B
   rw [h, Subgroup.card_bot] at this
   exact this.symm
 
@@ -143,17 +146,17 @@ theorem exists_conj_T_of_ne (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ 
   have hrB : B ⊓ conjSubgroup r B = ⊥ := inf_conjSubgroup_eq_bot_of_isTI H.ti hUB
   have hWel := H.W_elem h48
   have hcommW : ∀ a ∈ B ⊔ conjSubgroup g B, ∀ b ∈ B ⊔ conjSubgroup g B, a * b = b * a :=
-    fun a ha b hb => comm_of_isElemAbelian hWel ha hb
+    fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hWel ha hb
   have hnorm : conjSubgroup r B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => hcommW x (hUW hx) y (Subgroup.mem_sup_left hy)
-  have hcard := PartTwo.Sec6.card_sup_mul_card_inf hnorm
-  rw [inf_comm, hrB, Subgroup.card_bot, mul_one, card_conjSubgroup] at hcard
+    shift_le_normalizer_of_comm fun x hx y hy => hcommW x (hUW hx) y (Subgroup.mem_sup_left hy)
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hnorm
+  rw [inf_comm, hrB, Subgroup.card_bot, mul_one, Stroth80.natCard_conjSubgroup] at hcard
   have hsup : conjSubgroup r B ⊔ B = B ⊔ conjSubgroup g B := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hUW le_sup_left) ?_
     rw [H.card_W h48 hP, hcard, sq]
   have hy₀W : y₀ ∈ conjSubgroup r B ⊔ B := by rw [hsup]; exact Subgroup.mem_sup_right hy₀
-  obtain ⟨u, hu, b, hb, hub⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy => hcommW x (Subgroup.mem_sup_left hx) y (hUW hy)) hy₀W
+  obtain ⟨u, hu, b, hb, hub⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy => hcommW x (Subgroup.mem_sup_left hx) y (hUW hy)) hy₀W
   obtain ⟨t, ht, htb⟩ := H.exists_comm_eq_T h48 hP hrel hy₀ hy1 hb
   have hty : t * y₀ * t⁻¹ = u := by
     have e1 : t * y₀ * t⁻¹ = (⁅y₀, t⁆)⁻¹ * y₀ := by simp only [commutatorElement_def]; group
@@ -183,7 +186,7 @@ theorem conj_mem_classIn_aC (h48 : Hyp48 M B T g) {c : G} (hc : c ∈ H.aC g) :
   refine ⟨⟨c * g, (conjSubgroup_mul c g B).symm⟩, ?_⟩
   have : conjSubgroup c (conjSubgroup g B) ≤ conjSubgroup c (B ⊔ conjSubgroup g B) :=
     Subgroup.map_mono le_sup_right
-  rwa [conjSubgroup_eq_self_iff.mpr (H.aC_le_normalizer_W h48 hc)] at this
+  rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.aC_le_normalizer_W h48 hc)] at this
 
 theorem exists_t₀ (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     (hrel : (T ⊓ Subgroup.centralizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G)).relIndex T =
@@ -199,7 +202,7 @@ theorem exists_t₀ (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
         rw [h]
       rwa [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one] at h2
     rw [this]
-    exact conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_B (inv_mem (H.aC_le_M hc)))
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_B (inv_mem (H.aC_le_M hc)))
   exact H.exists_conj_T_of_ne h48 hP hrel hU hne
 
 theorem conj_pt_eq (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
@@ -211,8 +214,8 @@ theorem conj_pt_eq (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     conjSubgroup c U = conjSubgroup t₀ U := by
   by_cases hUB : U = B
   · subst hUB
-    rw [conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_B (H.aC_le_M hc)),
-      conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_B (H.Q_le_M (H.T_le_Q ht₀)))]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_B (H.aC_le_M hc)),
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_B (H.Q_le_M (H.T_le_Q ht₀)))]
   obtain ⟨t, ht, rfl⟩ := H.exists_conj_T_of_ne h48 hP hrel hU hUB
   have hct' : c * t = t * c := Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) c hc.1
   have e1 : conjSubgroup c (conjSubgroup t (conjSubgroup g B)) =
@@ -221,7 +224,7 @@ theorem conj_pt_eq (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
   have hm : ⁅t₀⁻¹, t⁻¹⁆ ∈ B :=
     H.commutator_mem (H.T_le_Q (T.inv_mem ht₀)) (H.T_le_Q (T.inv_mem ht))
   have hBS : B ≤ Subgroup.normalizer (conjSubgroup g B : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M h48.leM x hx y hy
+    shift_le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M h48.leM x hx y hy
   have e2 : conjSubgroup t₀ (conjSubgroup t (conjSubgroup g B)) =
       conjSubgroup t (conjSubgroup t₀ (conjSubgroup g B)) := by
     have this : t₀ * t = (t * t₀) * ⁅t₀⁻¹, t⁻¹⁆ := by simp only [commutatorElement_def]; group
@@ -230,7 +233,7 @@ theorem conj_pt_eq (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
     have h2 : conjSubgroup t (conjSubgroup t₀ (conjSubgroup g B)) =
         conjSubgroup (t * t₀) (conjSubgroup g B) := (conjSubgroup_mul t t₀ _).symm
     rw [h1, h2, this, conjSubgroup_mul (t * t₀) ⁅t₀⁻¹, t⁻¹⁆ (conjSubgroup g B),
-      conjSubgroup_eq_self_iff.mpr (hBS hm)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hBS hm)]
   rw [e1, ← e2]
 
 theorem conj_fix_B {c t₀ : G} (hc : c ∈ P) (ht₀ : t₀ ∈ T) :
@@ -308,7 +311,7 @@ theorem aC_le_normalizer_K (h48 : Hyp48 M B T g)
     (htrans : ∀ U ∈ classIn B (B ⊔ conjSubgroup g B),
       ∃ h ∈ T ⊔ conjSubgroup g T, U = conjSubgroup h B) :
     H.aC g ≤ Subgroup.normalizer (kernel48 B T g : Set G) := fun _c hc =>
-  mem_normalizer_inf (H.aC_le_normalizer_X h48 htrans hc)
+  ABGLocalTools.mem_normalizer_inf (H.aC_le_normalizer_X h48 htrans hc)
     (mem_normalizer_centralizer (H.aC_le_normalizer_W h48 hc))
 
 theorem aC_cent (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) (h1 : Phase1 B T g) :
@@ -340,12 +343,12 @@ theorem aC_cent (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) (h1 : Pha
         Subgroup.centralizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) ≤ E := by
       intro k hk
       refine ⟨hk.1, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
-      exact comm_of_isElemAbelian hKel (hAK ha) hk
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hKel (hAK ha) hk
     have hK₁E : K₁ ≤ E := fun x hx => ⟨hK₁X hx, hK₁A hx⟩
     have hc'W : ∀ w ∈ B ⊔ conjSubgroup g B, (t₀⁻¹ * c) * w * (t₀⁻¹ * c)⁻¹ = w := by
       intro w hw
-      obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_mem_sup
-        (le_normalizer_of_comm fun x hx y hy =>
+      obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_sup
+        (shift_le_normalizer_of_comm fun x hx y hy =>
           (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
       calc (t₀⁻¹ * c) * (b * z) * (t₀⁻¹ * c)⁻¹
           = ((t₀⁻¹ * c) * b * (t₀⁻¹ * c)⁻¹) * ((t₀⁻¹ * c) * z * (t₀⁻¹ * c)⁻¹) := by group

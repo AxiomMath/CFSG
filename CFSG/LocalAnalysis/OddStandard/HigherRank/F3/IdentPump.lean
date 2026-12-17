@@ -35,22 +35,6 @@ theorem mem_normalizer_subgroupOf {X K : Subgroup G} {v : G} (hv : v ∈ X)
   rw [hcoe]
   exact (hconj (x : G)).symm
 
-theorem centralizer_mk_eq {w v : G} (hv : v ∈ centralizer ({w} : Set G)) :
-    centralizer ({(⟨v, hv⟩ : ↥(centralizer ({w} : Set G)))} :
-        Set ↥(centralizer ({w} : Set G))) =
-      (centralizer ({w} : Set G) ⊓ centralizer ({v} : Set G)).subgroupOf
-        (centralizer ({w} : Set G)) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  constructor
-  · intro h
-    refine ⟨x.2, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    simpa using congrArg Subtype.val h
-  · intro h
-    apply Subtype.ext
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp h.2).eq
-
 theorem mem_fusionZStar_map_subgroupOf {w : G} {K : Subgroup G} (hwK : w ∈ K)
     (hKX : K ≤ centralizer ({w} : Set G)) :
     (⟨w, hKX hwK⟩ : ↥(centralizer ({w} : Set G))) ∈
@@ -77,14 +61,14 @@ theorem isSimpleChevalleyOver_of_subgroupOf [Finite G] {X K : Subgroup G} (hKX :
   obtain ⟨τ, n, f, hm⟩ := h
   let e : ↥(K.subgroupOf X) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKX
   obtain ⟨eZ⟩ := FooteLit.nonempty_quotient_fusionZStar_equiv e
-  exact ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩
+  exact ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv eZ hm⟩
 
 theorem classBShape_subgroupOf {X J : Subgroup G} (hJX : J ≤ X) (h : ClassBShape ↥J) :
     ClassBShape ↥(J.subgroupOf X) := by
   obtain ⟨τ, n, hm, hs⟩ := h
   let e : ↥J ≃* ↥(J.subgroupOf X) := (Subgroup.subgroupOfEquivOfLe hJX).symm
   obtain ⟨eZ⟩ := FooteLit.nonempty_quotient_fusionZStar_equiv e
-  exact ⟨τ, n, GSThmB.OddQuot.lieModel_of_equiv eZ hm, hs⟩
+  exact ⟨τ, n, Blueprint.LieModel.of_mulEquiv eZ hm, hs⟩
 
 end Setup
 
@@ -128,7 +112,7 @@ theorem isSimpleChevalleyOver_bar_of_pumpup
     rw [Set.mem_singleton_iff] at hh
     rw [hh]
   have hH : SectionRank.IsKGroupCat ↥(centralizer ({w} : Set G)) :=
-    GSThmB.isKGroupCat_of_ne_top' hK (Helpers.centralizer_ne_top_of_involution G hnonab w hw)
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK (Helpers.centralizer_ne_top_of_involution G hnonab w hw)
   have hM : IsPComponent 2 (K.subgroupOf (centralizer ({w} : Set G))) :=
     (isTwoComponentIn_iff hKX).mp hKc
   have hxo : orderOf (⟨v, hvM⟩ : ↥(centralizer ({w} : Set G))) = 2 := by

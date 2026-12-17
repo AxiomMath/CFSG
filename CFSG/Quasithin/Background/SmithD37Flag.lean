@@ -9,11 +9,6 @@ public section
 
 namespace CFSG.Quasithin.SmithD37
 
-theorem isPSL_transfer {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n p f : ℕ}
-    (h : IsPSL n p f Y) : IsPSL n p f X := by
-  obtain ⟨hadm, K, _, _, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, inferInstance, inferInstance, hK, ⟨e.trans e'⟩⟩
-
 theorem natCard_natMod (F : Type) [Field F] [Fintype F] (d : ℕ) :
     Nat.card (natMod F d) = Nat.card F ^ d := by
   rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin]

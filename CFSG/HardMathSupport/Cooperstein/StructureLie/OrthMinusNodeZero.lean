@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthCentNode
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthMinusPlane
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthMinusRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -37,12 +40,6 @@ theorem ShapeZ.row_bar {G : Matrix (SM n) (SM n) K} {a0 : Fin (n - 1)}
   · exact minusPos_true_ne_false a0 h.symm
   · rw [barS_minusPos] at h
     exact h rfl
-
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {g : K} (hg : g * g = 1) : g = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h : (g - 1) * (g - 1) = 0 := by linear_combination hg - g * h2 + h2
-  have := mul_self_eq_zero.mp h
-  linear_combination this
 
 theorem mulVec_single_one_apply (G : Matrix (SM n) (SM n) K) (e x : SM n) :
     (G *ᵥ Pi.single e 1) x = G x e := by
@@ -120,7 +117,7 @@ theorem shapeZ_of_comm [CharP K 2] (hb : b ≠ 0) {a0 : Fin (n - 1)} {G : Matrix
     rw [hcolv, polar_smul_left, polar_single_minusPos, Bool.not_true,
       mulVec_single_one_apply] at hpol
     exact hpol
-  have hl1 : lam = 1 := eq_one_of_mul_self_eq_one (by rw [hlm] at hlm1 ⊢; exact hlm1)
+  have hl1 : lam = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [hlm] at hlm1 ⊢; exact hlm1)
   have hm1 : mu = 1 := hlm ▸ hl1
   intro x y hxy
   by_cases hxp : x = minusPos n a0 true
@@ -500,7 +497,7 @@ theorem mem_radical_of_comm_node_zero [CharP K 2] [Finite K]
   have hS : ∀ u, SId b c (mat n k) j u := fun u x y =>
     comm_entries_short_mat hirr j u (mat n k)
       (hmat _ (minusShort_mem_radical hirr j le_rfl _)) x y
-  obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_two_ne hN j
+  obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_three_distinct hN j
   have hpol := polar_mat_mulVec k (Pi.single (minusPos n j true) 1) (Pi.single (minusPos n j false) 1)
   rw [polar_single_minusPos, Bool.not_true, Pi.single_apply, ite_eq_left rfl] at hpol
   have hShape := shapeZ_of_comm (c := c) hb hH h1 h2 h12 hS hpol

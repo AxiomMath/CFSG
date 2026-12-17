@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3PermLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4CA1A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4CA1B
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16h_map_subgroupOf_map_inclusion {A B Y : Subgroup G}
-    (hYA : Y ≤ A) (hAB : A ≤ B) :
-    (Y.subgroupOf A).map (Subgroup.inclusion hAB) = Y.subgroupOf B := by
-  ext k
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hk
-    exact ⟨⟨(k : G), hYA hk⟩, hk, Subtype.ext rfl⟩
 
 theorem s16h_sl4_engine_b_exists_permuting_three
     (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.sig1)

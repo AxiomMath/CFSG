@@ -8,7 +8,6 @@ public import CFSG.Milestones.ASVolI.F48.Rest.Perm
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
@@ -26,7 +25,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Milestones.ASVolI.F48.Rest.Eng
 public import CFSG.Milestones.ASVolI.F48.Small.Base
 public import CFSG.Milestones.ASVolI.F4Native
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
@@ -39,6 +37,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizers
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import Certificates.Kernel.J4Count.FixCE
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -76,70 +76,59 @@ theorem burnsideF48t_u52_nodupK : burnsideF48t_u52BaseK.Nodup := by decide
 
 section Chains
 
-theorem burnsideF48t_u52_chains : burnsideF48t_u52ChainXOK () = true ∧
-    burnsideF48t_u52ChainP1OK () = true ∧ burnsideF48t_u52ChainP2OK () = true ∧
-    burnsideF48t_u52ChainBOK () = true ∧ burnsideF48t_u52ChainS0OK () = true ∧
-    burnsideF48t_u52ChainKOK () = true :=
-  Certificates.certificate7767
-
 theorem burnsideF48t_u52_card_X : Nat.card ↥burnsideF48t_u52X = 13685760 := by
   rw [burnsideF48t_u52X, card_arrGen_of_chainCheck (by norm_num) burnsideF48t_u52_nodupX
-    burnsideF48t_u52_chains.1]
+    Certificates.certificate7767.1]
   rfl
 
 theorem burnsideF48t_u52_card_P1' : Nat.card ↥burnsideF48t_u52P1' = 82944 := by
   rw [burnsideF48t_u52P1', card_arrGen_of_chainCheck (by norm_num) burnsideF48t_u52_nodupP1
-    burnsideF48t_u52_chains.2.1]
+    Certificates.certificate7767.2.1]
   rfl
 
 theorem burnsideF48t_u52_card_P2' : Nat.card ↥burnsideF48t_u52P2' = 46080 := by
   rw [burnsideF48t_u52P2', card_arrGen_of_chainCheck (by norm_num) burnsideF48t_u52_nodupP2
-    burnsideF48t_u52_chains.2.2.1]
+    Certificates.certificate7767.2.2.1]
   rfl
 
 theorem burnsideF48t_u52_card_B' : Nat.card ↥burnsideF48t_u52B' = 9216 := by
   rw [burnsideF48t_u52B', card_arrGen_of_chainCheck (by norm_num) burnsideF48t_u52_nodupB
-    burnsideF48t_u52_chains.2.2.2.1]
+    Certificates.certificate7767.2.2.2.1]
   rfl
 
 theorem burnsideF48t_u52_card_S0' : Nat.card ↥burnsideF48t_u52S0' = 1024 := by
   rw [burnsideF48t_u52S0', card_arrGen_of_chainCheck (by norm_num) burnsideF48t_u52_nodupS0
-    burnsideF48t_u52_chains.2.2.2.2.1]
+    Certificates.certificate7767.2.2.2.2.1]
   rfl
 
 theorem burnsideF48t_u52_card_K' : Nat.card ↥burnsideF48t_u52K' = 9 := by
   rw [burnsideF48t_u52K', card_arrGen_of_chainCheck (by norm_num) burnsideF48t_u52_nodupK
-    burnsideF48t_u52_chains.2.2.2.2.2]
+    Certificates.certificate7767.2.2.2.2.2]
   rfl
 
 theorem burnsideF48t_u52_mem_X_of_sift {t : Array ℕ} {g : Equiv.Perm (Fin 462)}
     (ht : PRep 462 t g)
     (hs : burnsideF48t_sift 462 (burnsideF48t_u52LevX ()) burnsideF48t_u52BaseX t = true) :
     g ∈ burnsideF48t_u52X :=
-  burnsideF48t_mem_of_sift (by norm_num) burnsideF48t_u52_nodupX burnsideF48t_u52_chains.1 ht hs
+  burnsideF48t_mem_of_sift (by norm_num) burnsideF48t_u52_nodupX Certificates.certificate7767.1 ht hs
 
 theorem burnsideF48t_u52_mem_S0_of_sift {t : Array ℕ} {g : Equiv.Perm (Fin 462)}
     (ht : PRep 462 t g)
     (hs : burnsideF48t_sift 462 (burnsideF48t_u52LevS0 ()) burnsideF48t_u52BaseS0 t = true) :
     g ∈ burnsideF48t_u52S0' :=
   burnsideF48t_mem_of_sift (by norm_num) burnsideF48t_u52_nodupS0
-    burnsideF48t_u52_chains.2.2.2.2.1 ht hs
+    Certificates.certificate7767.2.2.2.2.1 ht hs
 
 end Chains
 
 section Letters
-
-theorem burnsideF48t_u52_mem : burnsideF48t_u52InvOK () = true ∧
-    burnsideF48t_u52LMemOK () = true ∧ burnsideF48t_u52RelOK () = true ∧
-    burnsideF48t_u52CandOK () = true ∧ burnsideF48t_u52FixOK () = true :=
-  Certificates.certificate7768
 
 theorem burnsideF48t_u52_inv :
     burnsideF48t_u52LArr.size = 4 ∧ (burnsideF48t_u52LInv ()).size = 4 ∧
     (burnsideF48t_u52Gens ()).size = 6 ∧ (burnsideF48t_u52GensInv ()).size = 6 ∧
     (∀ i < 4, pisInv 462 burnsideF48t_u52LArr[i]! (burnsideF48t_u52LInv ())[i]! = true) ∧
     (∀ i < 6, pisInv 462 (burnsideF48t_u52Gens ())[i]! (burnsideF48t_u52GensInv ())[i]! = true) := by
-  have h := burnsideF48t_u52_mem.1
+  have h := Certificates.certificate7768.1
   simp only [burnsideF48t_u52InvOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, fun i hi => allBelowN_spec h5 hi, fun i hi => allBelowN_spec h6 hi⟩
@@ -170,7 +159,7 @@ theorem burnsideF48t_u52_γ_mem {i : ℕ} (hi : i < 6) : burnsideF48t_u52γ i �
 
 theorem burnsideF48t_u52_σ_mem {i : ℕ} (hi : i < 4) :
     burnsideF48t_u52σ i ∈ burnsideF48t_u52X := by
-  have h := burnsideF48t_u52_mem.2.1
+  have h := Certificates.certificate7768.2.1
   unfold burnsideF48t_u52LMemOK at h
   exact burnsideF48t_u52_mem_X_of_sift (burnsideF48t_u52_prep_σ hi).1 (allBelowN_spec h hi)
 
@@ -247,10 +236,6 @@ theorem burnsideF48t_u52_orbX :
     ∀ p : Fin 462, p ∈ MulAction.orbit burnsideF48t_u52X (165 : Fin 462) ↔ 165 ≤ (p : ℕ) :=
   ⟨Certificates.certificate7769.1, Certificates.certificate7769.2.1⟩
 
-theorem burnsideF48t_u52_s0Norm : burnsideF48t_u52S0NormOK () = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h⟩ := Certificates.certificate7769
-  exact h
-
 theorem burnsideF48t_u52_fix :
     (burnsideF48t_u52LArr[0]!)[0]! = 0 ∧ (burnsideF48t_u52LArr[0]!)[165]! = 165 ∧
     (burnsideF48t_u52LArr[1]!)[0]! = 0 ∧ (burnsideF48t_u52LArr[1]!)[165]! = 165 ∧
@@ -258,7 +243,7 @@ theorem burnsideF48t_u52_fix :
     (burnsideF48t_u52LArr[3]!)[0]! ≠ 0 ∧ (burnsideF48t_u52LArr[2]!)[165]! ≠ 165 ∧
     (∀ s ∈ burnsideF48t_u52S0Arr (), s[0]! = 0 ∧ s[165]! = 165) ∧
     (∀ p < 462, p ≠ 0 → p ≠ 165 → ∃ s ∈ burnsideF48t_u52S0Arr (), s[p]! ≠ p) := by
-  have h := burnsideF48t_u52_mem.2.2.2.2
+  have h := Certificates.certificate7768.2.2.2.2
   simp only [burnsideF48t_u52FixOK, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, ?_, ?_⟩
@@ -274,5 +259,16 @@ theorem burnsideF48t_u52_fix :
     · exact ⟨s, hs, hsp⟩
 
 end Stab
+
+end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+
+public theorem burnsideF48t_u52_σ_mem_P1' {i : ℕ} (hi : i < 3) :
+    burnsideF48t_u52σ i ∈ burnsideF48t_u52P1' := by
+  rw [burnsideF48t_u52_P1'_eq_closure]
+  exact Subgroup.subset_closure ⟨⟨i, by rw [burnsideF48t_u52_P1Arr.1]; exact hi⟩, rfl⟩
 
 end CFSG.ASVolI

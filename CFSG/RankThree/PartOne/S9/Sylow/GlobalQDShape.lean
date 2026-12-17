@@ -11,16 +11,13 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem commutator_self_le (Y : Subgroup G) : ⁅Y, Y⁆ ≤ Y :=
-  (Subgroup.commutator_le_sup Y Y).trans (by simp)
-
 theorem commutator_map_mul_of_central {Y : Subgroup G} {x₁ x₂ y : G} (hx₁ : x₁ ∈ Y)
     (hx₂ : x₂ ∈ Y) (hy : y ∈ Y) (hZ : ∀ z ∈ ⁅Y, Y⁆, ∀ w ∈ Y, w * z = z * w) :
     ⁅x₁ * x₂, y⁆ = ⁅x₁, y⁆ * ⁅x₂, y⁆ := by
   have hz₁ : ⁅x₁, y⁆ ∈ ⁅Y, Y⁆ := Subgroup.commutator_mem_commutator hx₁ hy
   have hz₂ : ⁅x₂, y⁆ ∈ ⁅Y, Y⁆ := Subgroup.commutator_mem_commutator hx₂ hy
   have h1 : x₁ * ⁅x₂, y⁆ = ⁅x₂, y⁆ * x₁ := hZ _ hz₂ x₁ hx₁
-  have h2 : ⁅x₁, y⁆ * ⁅x₂, y⁆ = ⁅x₂, y⁆ * ⁅x₁, y⁆ := hZ _ hz₂ _ (commutator_self_le Y hz₁)
+  have h2 : ⁅x₁, y⁆ * ⁅x₂, y⁆ = ⁅x₂, y⁆ * ⁅x₁, y⁆ := hZ _ hz₂ _ (Subgroup.commutator_le_self Y hz₁)
   simp only [commutatorElement_def] at h1 h2 ⊢
   calc x₁ * x₂ * y * (x₁ * x₂)⁻¹ * y⁻¹
       = (x₁ * (x₂ * y * x₂⁻¹ * y⁻¹)) * (y * x₁⁻¹ * y⁻¹) := by group

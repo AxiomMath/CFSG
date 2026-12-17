@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqVertexBase
 
 import CFSG.Quasithin.Recognition.St84.L2Group
 import CFSG.Timmesfeld.RankOne.Quotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

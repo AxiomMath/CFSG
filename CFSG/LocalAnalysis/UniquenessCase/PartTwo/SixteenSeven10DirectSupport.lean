@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase4Ker
 public import CFSG.Sporadic.Schreier.RuElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -37,11 +39,6 @@ section Generic
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-private theorem finite_mulAut : Finite (MulAut T) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut T => (f : T → T))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
 omit [Finite T] in
 theorem s16c1610_inf_centSub_eq_bot {B : Subgroup (MulAut T)} {Ut Y : Subgroup T}
     (hA3 : ∀ b ∈ B, b ≠ 1 → fixV (Subgroup.zpowers b) ≤ Ut) (hY : ¬ Y ≤ Ut) :
@@ -68,7 +65,7 @@ theorem s16c1610_ut_eq_top_of_card_le_two (hT : ∀ t : T, t ^ 2 = 1) {B : Subgr
     {Ut : Subgroup T} (hB1 : B ≠ ⊥) (hB2 : IsElemAbelian2 B) (hcard : Nat.card B ≤ 2)
     (hA4 : ∀ b ∈ B, b ≠ 1 → ∀ w, w ∈ Ut ↔ w * (b w)⁻¹ ∈ fixV B) : Ut = ⊤ := by
   classical
-  have : Finite (MulAut T) := finite_mulAut
+  have : Finite (MulAut T) := instFiniteMulAut_cFSG
   obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hB1
   let b : MulAut T := (a : MulAut T)
   have hbB : b ∈ B := a.2
@@ -195,7 +192,7 @@ theorem s16c1610_card_le_two_of_rk_two (hT : ∀ t : T, t ^ 2 = 1) {B : Subgroup
     exact absurd ((pow_dvd_pow 2 h2).trans hdvd_pow) (by norm_num)
   have hle2 : Nat.card ↥(autSub B Y) ≤ 2 := by
     rw [hpow]
-    calc 2 ^ rk ↥(autSub B Y) ≤ 2 ^ 1 := pow_le_pow_right' (by norm_num) hrk_le
+    calc 2 ^ rk ↥(autSub B Y) ≤ 2 ^ 1 := pow_le_pow_right (by norm_num) hrk_le
       _ = 2 := by norm_num
   have hcent : Nat.card ↥(B ⊓ centSub Y) = 1 := by rw [hker, Subgroup.card_bot]
   have hcardB : Nat.card B = Nat.card ↥(autSub B Y) := by

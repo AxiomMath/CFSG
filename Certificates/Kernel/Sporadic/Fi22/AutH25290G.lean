@@ -40,25 +40,25 @@ theorem injOK_spec {Bf : ℕ → ℕ} {Wn m : ℕ} (h : injOK Bf Wn m = true) :
 theorem covOK_spec {Bf : ℕ → ℕ} {Wn q : ℕ} (h : covOK Bf Wn q = true) :
     (wl Wn q < 1024 ∧ ptL Bf (wl Wn q) L10 0 = q) ∨
       (0 < wl Wn q - 1024 ∧ wl Wn q - 1024 < 1024 ∧ ptL Bf (wl Wn q - 1024) L10 q = q) := by
-  rw [covOK.eq_1, Fv8124.strictB_eq] at h
+  rw [covOK.eq_1, CFSG.KS.PF.strictB_eqP] at h
   generalize wl Wn q = l at h ⊢
   cases hl : Nat.blt l 1024
   · rw [hl] at h
     change strictB (Nat.sub l 1024) _ = true at h
-    rw [Fv8124.strictB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.and_eq_true] at h
     exact Or.inr ⟨Nat.blt_eq.mp h.1.1, Nat.blt_eq.mp h.1.2, Nat.eq_of_beq_eq_true h.2⟩
   · rw [hl] at h
     exact Or.inl ⟨Nat.blt_eq.mp hl, Nat.eq_of_beq_eq_true h⟩
 
 theorem baseOK_spec {Bf R : ℕ → ℕ} {Z Tm j : ℕ} (h : baseOK Bf R Z Tm j = true) :
     R j = Fi22X.c (phL Bf (tl Tm j) L10) (Fi22X.c Z (phL Bf (tl Tm j) L10)) := by
-  rw [baseOK.eq_1, Fv8124.strictB_eq] at h
+  rw [baseOK.eq_1, CFSG.KS.PF.strictB_eqP] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem ruleOK_spec {R : ℕ → ℕ} {Tr r : ℕ} (h : ruleOK R Tr r = true) :
     tl Tr (2 * r) < 7 + r ∧ tl Tr (2 * r + 1) < 7 + r ∧
       R (7 + r) = Fi22X.c (R (tl Tr (2 * r))) (R (tl Tr (2 * r + 1))) := by
-  rw [ruleOK.eq_1, Fv8124.strictB_eq, Fv8124.strictB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [ruleOK.eq_1, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨Nat.blt_eq.mp h.1.1, Nat.blt_eq.mp h.1.2, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem end_spec {R : ℕ → ℕ} {e0 e1 n F0 F1 : ℕ}
@@ -116,7 +116,7 @@ theorem L10_lt : ∀ i ∈ L10, i < 10 := by
 
 theorem basis {i : ℕ} (hi : i < 10) :
     PP 3510 12 (AH25B i) ∧ b i * b i = 1 ∧ Fi22X.siftP (AH25B i) = true := by
-  obtain ⟨h1, h2, h3⟩ := basisOK_spec (allN_spec' okB hi)
+  obtain ⟨h1, h2, h3⟩ := basisOK_spec (Q3AG.allN_get okB hi)
   have hp : PP 3510 12 (AH25B i) := PP_of_isP (isP_eq ▸ h1)
   refine ⟨hp, ?_, h3⟩
   rw [b, ← pe_c hp hp, Nat.eq_of_beq_eq_true h2, idP_eq, pe_id]
@@ -130,7 +130,7 @@ theorem b_mem {i : ℕ} (hi : i < 10) :
   (mem_P (hPP i hi)).2 (basis hi).2.2
 
 theorem b_comm_lt {i j : ℕ} (hi : i < 10) (hj : j < i) : b i * b j = b j * b i := by
-  have h := allN_spec' (allN_spec' okC hi) hj
+  have h := Q3AG.allN_get (Q3AG.allN_get okC hi) hj
   rw [b, b, ← pe_c (hPP i hi) (hPP j (by omega)), ← pe_c (hPP j (by omega)) (hPP i hi),
     Nat.eq_of_beq_eq_true h]
 
@@ -152,8 +152,8 @@ theorem phi_apply (m : ℕ) (x : Fin 3510) : (((phi b m) x : Fin 3510) : ℕ) = 
 
 theorem phi_zero_inj {m m' : ℕ} (hm : m < 1024) (hm' : m' < 1024)
     (h : (phi b m) 0 = (phi b m') 0) : m = m' := by
-  have e1 := injOK_spec (allN_spec' okInj hm)
-  have e2 := injOK_spec (allN_spec' okInj hm')
+  have e1 := injOK_spec (Q3AG.allN_get okInj hm)
+  have e2 := injOK_spec (Q3AG.allN_get okInj hm')
   have a1 : (((phi b m) 0 : Fin 3510) : ℕ) = ptL AH25B m L10 0 := phi_apply m 0
   have a2 : (((phi b m') 0 : Fin 3510) : ℕ) = ptL AH25B m' L10 0 := phi_apply m' 0
   rw [← a1, h, a2] at e1
@@ -180,7 +180,7 @@ theorem N_reg {v : Equiv.Perm (Fin 3510)} (hv : v ∈ N) (h : v 0 = 0) : v = 1 :
   rw [this, h0]
 
 theorem N_uniq (q : Fin 3510) (hq : ∀ v ∈ N, v q = q → v = 1) : ∃ v ∈ N, v 0 = q := by
-  rcases covOK_spec (allN_spec' okCov q.2) with ⟨hl, hpt⟩ | ⟨h0, hl, hpt⟩
+  rcases covOK_spec (Q3AG.allN_get okCov q.2) with ⟨hl, hpt⟩ | ⟨h0, hl, hpt⟩
   · exact ⟨phi b _, phi_mem _, Fin.ext ((phi_apply _ 0).trans hpt)⟩
   · exfalso
     have hfix : (phi b (wl (AH25W 0) q - 1024)) q = q := Fin.ext ((phi_apply _ q).trans hpt)
@@ -199,7 +199,7 @@ theorem pe_E : pe Fi22E2073.E = fi22OuterZ := by
 
 theorem base_mem {j : ℕ} (hj : j < 7) :
     PP 3510 12 (AH25R j) ∧ pe (AH25R j) ∈ Subgroup.closure S := by
-  have e := baseOK_spec (allN_spec' okBase hj)
+  have e := baseOK_spec (Q3AG.allN_get okBase hj)
   obtain ⟨hv, hve⟩ := ph_eq hPP (tl (AH25T 1) j) L10 L10_lt
   have hz : PP 3510 12 Fi22E2073.E := PP_of_isP (isP_eq ▸ okZ)
   rw [e]
@@ -215,7 +215,7 @@ theorem base_mem {j : ℕ} (hj : j < 7) :
 theorem reg_mem :
     ∀ k, k < 7 + nR → PP 3510 12 (AH25R k) ∧ pe (AH25R k) ∈ Subgroup.closure S := by
   have hrules := okRules
-  rw [Fv8124.strictB_eq] at hrules
+  rw [CFSG.KS.PF.strictB_eqP] at hrules
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -223,7 +223,7 @@ theorem reg_mem :
     by_cases h7 : k < 7
     · exact base_mem h7
     · obtain ⟨r, rfl⟩ : ∃ r, k = 7 + r := ⟨k - 7, by omega⟩
-      obtain ⟨ha, hb, e⟩ := ruleOK_spec (allN_spec' hrules (i := r) (by omega))
+      obtain ⟨ha, hb, e⟩ := ruleOK_spec (Q3AG.allN_get hrules (i := r) (by omega))
       obtain ⟨pa, ma⟩ := ih _ ha (by omega)
       obtain ⟨pb, mb⟩ := ih _ hb (by omega)
       rw [e]

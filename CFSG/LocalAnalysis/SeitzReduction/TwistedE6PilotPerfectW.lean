@@ -17,15 +17,6 @@ section SL2
 
 variable {K : Type} [Field K]
 
-theorem HSL_eq_uSL_mul (t : Kˣ) :
-    HSL t = uSL (t : K) * vSL (-((t⁻¹ : Kˣ) : K)) * uSL (t : K) *
-      (uSL (-1) * vSL 1 * uSL (-1)) := by
-  have ht : (t : K) ≠ 0 := t.ne_zero
-  have hti : ((t⁻¹ : Kˣ) : K) = (t : K)⁻¹ := Units.val_inv_eq_inv_val t
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_HSL, hti]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 end SL2
 
 section Pair
@@ -88,14 +79,14 @@ theorem commute_rootSL2_shortRootU (A B : SL2 K) :
     · exact rootSubgroup_le_centralizer_rootSubgroup c2
   have hA : rootSL2 Tag.E6 K shortRootU A ∈ rootSubgroup TwistTag.E6.tag K twistedE6ClassRootU ⊔
       rootSubgroup TwistTag.E6.tag K (-twistedE6ClassRootU) := by
-    have h := CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (K := K)
+    have h := ComponentClassification.ExcSelector.range_rootSL2_eq (K := K)
       (mem_rootFinset.1 shortRoots_check.1)
     have hm : rootSL2 Tag.E6 K shortRootU A ∈ (rootSL2 Tag.E6 K shortRootU).range := ⟨A, rfl⟩
     rw [h] at hm
     exact hm
   have hB : rootSL2 Tag.E6 K shortRootU' B ∈ rootSubgroup TwistTag.E6.tag K twistedE6ClassRootU' ⊔
       rootSubgroup TwistTag.E6.tag K (-twistedE6ClassRootU') := by
-    have h := CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (K := K)
+    have h := ComponentClassification.ExcSelector.range_rootSL2_eq (K := K)
       (mem_rootFinset.1 shortRoots_check.2.1)
     have hm : rootSL2 Tag.E6 K shortRootU' B ∈ (rootSL2 Tag.E6 K shortRootU').range := ⟨B, rfl⟩
     rw [h] at hm

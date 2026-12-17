@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGenB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathB
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Ctx
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -18,7 +22,7 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private theorem p0b_baseGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : baseGrp x₁ x₂ ≤ L := by
+public theorem p0b_baseGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : baseGrp x₁ x₂ ≤ L := by
   rw [baseGrp]
   refine (Subgroup.closure_le (K := L)).mpr ?_
   intro a ha
@@ -27,7 +31,7 @@ private theorem p0b_baseGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : baseGrp x�
   · exact (S4A.generators_mem_L h).1
   · exact (S4A.generators_mem_L h).2.1
 
-private theorem p0b_baseGrp_commute (h : Ctx0 t L S x₁ x₂ lam rho) {a b : G}
+public theorem p0b_baseGrp_commute (h : Ctx0 t L S x₁ x₂ lam rho) {a b : G}
     (ha : a ∈ baseGrp x₁ x₂) (hb : b ∈ baseGrp x₁ x₂) : a * b = b * a := by
   have : IsMulCommutative (baseGrp x₁ x₂) := h.wreath.baseGrp_eq.1
   exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : baseGrp x₁ x₂) ⟨b, hb⟩)
@@ -36,38 +40,18 @@ private theorem p0b_baseGrp_conj_eq_of_mem (h : Ctx0 t L S x₁ x₂ lam rho) {a
     (ha : a ∈ baseGrp x₁ x₂) (hb : b ∈ baseGrp x₁ x₂) : a * b * a⁻¹ = b := by
   rw [p0b_baseGrp_commute h ha hb, mul_assoc, mul_inv_cancel, mul_one]
 
-private theorem p0b_rho_conj_mem_fourGrp (h : Ctx0 t L S x₁ x₂ lam rho) {f : G}
-    (hf : f ∈ fourGrp x₁ x₂) : rho * f * rho⁻¹ ∈ fourGrp x₁ x₂ := by
-  have hρnormB : rho ∈ Subgroup.normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
-    have hmem : rho ∈ Subgroup.normalizer (⁅ctxW t x₁ x₂, zpowers rho⁆ : Subgroup G) :=
-      Subgroup.normalizer_commutator_ge_right (H₁ := ctxW t x₁ x₂) (H₂ := zpowers rho)
-        (Subgroup.mem_zpowers rho)
-    rwa [h.comm_rho] at hmem
-  have hfB : f ∈ baseGrp x₁ x₂ := by
-    have hfeq := hf
-    rw [(h.wreath.fourGrp_eq_omega).1] at hfeq
-    exact (Subgroup.closure_le (k := {a : G | a ∈ baseGrp x₁ x₂ ∧ a ^ 2 = 1})
-      (K := baseGrp x₁ x₂)).2 (fun a ha => ha.1) hfeq
-  have hf2 : f ^ 2 = 1 := (h.wreath.fourGrp_eq_omega).2.1.2 f hf
-  have hconjB : rho * f * rho⁻¹ ∈ baseGrp x₁ x₂ :=
-    (Subgroup.mem_normalizer_iff.mp hρnormB f).mp hfB
-  have hconj2 : (rho * f * rho⁻¹) ^ 2 = 1 := by
-    rw [conj_pow, hf2, mul_one, mul_inv_cancel]
-  rw [(h.wreath.fourGrp_eq_omega).1]
-  exact Subgroup.subset_closure ⟨hconjB, hconj2⟩
-
 private theorem p0b_rho_mem_normalizer_fourGrp (h : Ctx0 t L S x₁ x₂ lam rho) :
     rho ∈ Subgroup.normalizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) := by
   have hle : (fourGrp x₁ x₂).map (MulAut.conj rho).toMonoidHom ≤ fourGrp x₁ x₂ := by
     rw [Subgroup.map_le_iff_le_comap]
     intro f hf
     simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      using p0b_rho_conj_mem_fourGrp h hf
+      using S4A.rho_conj_mem_fourGrp h hf
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     (Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj rho).injective).ge)
 
-private theorem p0b_eq_one_of_commute_rho_of_mem_fourGrp (h : Ctx0 t L S x₁ x₂ lam rho) {f : G}
+public theorem p0b_eq_one_of_commute_rho_of_mem_fourGrp (h : Ctx0 t L S x₁ x₂ lam rho) {f : G}
     (hf : f ∈ fourGrp x₁ x₂) (hc : rho * f = f * rho) : f = 1 := by
   have hfB : f ∈ baseGrp x₁ x₂ := by
     have hfeq := hf
@@ -94,7 +78,7 @@ private theorem p0b_mem_fourGrp_cases_rho (h : Ctx0 t L S x₁ x₂ lam rho) {f 
   have hzne1 : (x₁ * x₂) ^ 2 ≠ 1 := (S4A.z_mul_self_ne_one h).2
   have hzF : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
   have hzpF : rho * (x₁ * x₂) ^ 2 * rho⁻¹ ∈ fourGrp x₁ x₂ :=
-    p0b_rho_conj_mem_fourGrp h hzF
+    S4A.rho_conj_mem_fourGrp h hzF
   have hρnorm : rho ∈ Subgroup.normalizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) :=
     p0b_rho_mem_normalizer_fourGrp h
   have hzppF : rho⁻¹ * (x₁ * x₂) ^ 2 * rho ∈ fourGrp x₁ x₂ := by
@@ -197,7 +181,7 @@ private theorem p0b_mem_fourGrp_cases_rho (h : Ctx0 t L S x₁ x₂ lam rho) {f 
     · exact Or.inr (Or.inr (Or.inr (h1.trans h2)))
 
 omit [Finite G] in
-private theorem p0b_fourGrp_le_ctxX (t tau x₁ x₂ : G) :
+public theorem p0b_fourGrp_le_ctxX (t tau x₁ x₂ : G) :
     fourGrp x₁ x₂ ≤ ctxX t tau x₁ x₂ := by
   rw [fourGrp, ctxX]
   refine (Subgroup.closure_le _).mpr ?_
@@ -206,7 +190,7 @@ private theorem p0b_fourGrp_le_ctxX (t tau x₁ x₂ : G) :
   rcases ha with rfl | rfl <;> exact Subgroup.subset_closure (by simp)
 
 omit [Finite G] in
-private theorem p0b_fourGrp_le_baseGrp (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
+public theorem p0b_fourGrp_le_baseGrp (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
   rw [fourGrp, baseGrp]
   refine (Subgroup.closure_le _).mpr ?_
   intro a ha
@@ -215,22 +199,6 @@ private theorem p0b_fourGrp_le_baseGrp (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ b
   · exact pow_mem (Subgroup.subset_closure (by simp)) 2
   · exact pow_mem (Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))) 2
-
-omit [Finite G] in
-private theorem p0b_conj_mem_closure_of_gens {S : Set G} {g : G}
-    (hgen : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S) :
-    ∀ w ∈ Subgroup.closure S, g * w * g⁻¹ ∈ Subgroup.closure S := by
-  intro w hw
-  refine Subgroup.closure_induction (p := fun w _ => g * w * g⁻¹ ∈ Subgroup.closure S)
-    ?_ ?_ ?_ ?_ hw
-  · intro x hx; exact hgen x hx
-  · simp
-  · intro x y hx hy ihx ihy
-    have he : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [he]; exact mul_mem ihx ihy
-  · intro x hx ihx
-    have he : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [he]; exact inv_mem ihx
 
 private theorem p0b_mem_ctxM_of (h : Ctx t L S x₁ x₂ lam rho tau) {g : G}
     (hgH : g ∈ invCent t)
@@ -268,29 +236,10 @@ private theorem p0b_mem_ctxM_of (h : Ctx t L S x₁ x₂ lam rho tau) {g : G}
         rw [WreathRel.fourGrp_eq_mho h.wreath]
         exact Subgroup.subset_closure ⟨g * (x₁ * x₂) * g⁻¹, hconjA, rfl⟩)
   show g ∈ normalizer ((ctxX t tau x₁ x₂ : Subgroup G) : Set G)
-  apply S4A.mem_normalizer_of_conj_mem
+  apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
   intro x hx
   rw [ctxX] at hx ⊢
-  exact p0b_conj_mem_closure_of_gens hgen x hx
-
-omit [Finite G] in
-private theorem p0b_conj_tau_eq_sq_mul_tau {a : G} (hinv : tau * a * tau⁻¹ = a⁻¹) :
-    a * tau * a⁻¹ = a ^ 2 * tau := by
-  calc a * tau * a⁻¹
-      = a * (tau * a⁻¹ * tau⁻¹) * tau := by group
-    _ = a * (tau * a * tau⁻¹)⁻¹ * tau := by
-          rw [show tau * a⁻¹ * tau⁻¹ = (tau * a * tau⁻¹)⁻¹ by group]
-    _ = a * (a⁻¹)⁻¹ * tau := by rw [hinv]
-    _ = a ^ 2 * tau := by rw [inv_inv, pow_two]
-
-private theorem p0b_tau_inv_mul (h : Ctx t L S x₁ x₂ lam rho tau) :
-    tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := by
-  have h12 : x₁⁻¹ * x₂⁻¹ = x₂⁻¹ * x₁⁻¹ := by
-    have h := congrArg Inv.inv h.wreath.comm
-    simpa only [mul_inv_rev] using h.symm
-  calc tau * (x₁ * x₂) * tau⁻¹ = (tau * x₁ * tau⁻¹) * (tau * x₂ * tau⁻¹) := by group
-    _ = x₁⁻¹ * x₂⁻¹ := by rw [h.tau_x₁, h.tau_x₂]
-    _ = (x₁ * x₂)⁻¹ := by rw [mul_inv_rev, h12]
+  exact fh7_closure_conj hgen x hx
 
 private theorem p0b_yz_comm_tau (h : Ctx t L S x₁ x₂ lam rho tau) :
     (x₁ ^ 2 * (x₁ * x₂) ^ 2) * tau = tau * (x₁ ^ 2 * (x₁ * x₂) ^ 2) := by
@@ -398,7 +347,7 @@ theorem p0_gens_mem_M (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
         rw [show (MulAut.conj lam).toMonoidHom x₂ = x₁ from by
               simpa [MulAut.conj_apply] using hconj_x₂]
         exact Subgroup.subset_closure (by simp)
-    apply S4A.mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro a ha
     simpa [MulAut.conj_apply] using Subgroup.mem_comap.mp (hA ha)
   have hlamτ : lam * tau * lam⁻¹ ∈ ctxX t tau x₁ x₂ := by
@@ -501,7 +450,7 @@ theorem p0_tM_mul_mem_N (hc : Ctx8 t L S x₁ x₂ lam rho tau) {u u' : G}
   obtain ⟨a', ha'N, rfl⟩ := hex hu'
   have hta : t * a = a * t := (S4A.mem_invCent_iff.mp (hNcent haN)).symm
   have hta' : t * a' = a' * t := (S4A.mem_invCent_iff.mp (hNcent ha'N)).symm
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have heq : (t * a) * (t * a') = a * a' := by
     calc (t * a) * (t * a') = t * (a * t) * a' := by group
       _ = t * (t * a) * a' := by rw [← hta]
@@ -516,7 +465,7 @@ theorem p0_normal_N (hc : Ctx8 t L S x₁ x₂ lam rho tau) :
   · have hNX : ctxN tau x₁ x₂ ≤ ctxX t tau x₁ x₂ := (p0_V_le_N_le_X t tau x₁ x₂).2
     exact hNX.trans Subgroup.le_normalizer
   · intro g hg k hk
-    have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+    have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
     have hk' : k = t * (t * k) := by rw [← mul_assoc, ht2, one_mul]
     rw [hk']
     have h1 : g * t * g⁻¹ ∈ conjIn (ctxM t tau x₁ x₂) t := ⟨g, hg, rfl⟩
@@ -547,10 +496,10 @@ theorem p0_conj_z_mem_V (hc : Ctx8 t L S x₁ x₂ lam rho tau)
     have htau2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
     have hu_eq : u = tau * (tau * u) := by rw [← mul_assoc, htau2, one_mul]
     have huB : tau * u ∈ baseGrp x₁ x₂ := p0b_fourGrp_le_baseGrp x₁ x₂ htuV
-    have hx1τ : x₁ * tau * x₁⁻¹ = x₁ ^ 2 * tau := p0b_conj_tau_eq_sq_mul_tau hc.tau_x₁
-    have hx2τ : x₂ * tau * x₂⁻¹ = x₂ ^ 2 * tau := p0b_conj_tau_eq_sq_mul_tau hc.tau_x₂
+    have hx1τ : x₁ * tau * x₁⁻¹ = x₁ ^ 2 * tau := w4_conj_tau_eq_sq_mul_tau hc.tau_x₁
+    have hx2τ : x₂ * tau * x₂⁻¹ = x₂ ^ 2 * tau := w4_conj_tau_eq_sq_mul_tau hc.tau_x₂
     have hx12τ : (x₁ * x₂) * tau * (x₁ * x₂)⁻¹ = (x₁ * x₂) ^ 2 * tau :=
-      p0b_conj_tau_eq_sq_mul_tau (p0b_tau_inv_mul hc.toCtx)
+      w4_conj_tau_eq_sq_mul_tau (p0b_tau_inv_mul hc.toCtx)
     have hx1u : x₁ * (tau * u) * x₁⁻¹ = tau * u :=
       p0b_baseGrp_conj_eq_of_mem hc4.toCtx0 (Subgroup.subset_closure (by simp)) huB
     have hx2u : x₂ * (tau * u) * x₂⁻¹ = tau * u :=
@@ -687,7 +636,7 @@ theorem p0_conj_z_mem_V (hc : Ctx8 t L S x₁ x₂ lam rho tau)
     have hclass_ncard : (conjIn (ctxM t tau x₁ x₂) z).ncard = 7 := by
       rw [hclass, hunion]
     have h7 : 7 ∣ Nat.card ↥(ctxM t tau x₁ x₂) := by
-      rw [card_eq_ncard_conjIn_mul (G := G) (ctxM t tau x₁ x₂) z, hclass_ncard]
+      rw [L34Z.card_eq_ncard_conjIn_mul (G := G) (ctxM t tau x₁ x₂) z, hclass_ncard]
       exact dvd_mul_right 7 _
     rw [hM] at h7
     norm_num at h7

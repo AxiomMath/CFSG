@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.E22PD1B
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralUniqueCentralInvolution
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -23,36 +24,6 @@ theorem e22pd1_exists_embedding {T : Subgroup H} (e : T ≃* D) :
     exact (e.symm d).2
   · intro hx
     exact ⟨e ⟨x, hx⟩, by simp⟩
-
-theorem e22pd1_exists_map_eq {ι : D →* H} {V : Subgroup H} (hV : V ≤ ι.range) :
-    ∃ W : Subgroup D, W.map ι = V :=
-  ⟨V.comap ι, Subgroup.map_comap_eq_self hV⟩
-
-theorem e22pd1_range_inf_normalizer_map (ι : D →* H) (hι : Function.Injective ι)
-    (W : Subgroup D) :
-    ι.range ⊓ Subgroup.normalizer ((W.map ι : Subgroup H) : Set H) =
-      (Subgroup.normalizer (W : Set D)).map ι := by
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨⟨d, rfl⟩, hx⟩
-    refine ⟨d, ?_, rfl⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro w
-    have h := Subgroup.mem_normalizer_iff.mp hx (ι w)
-    rwa [Subgroup.mem_map_iff_mem hι, ← map_inv, ← map_mul, ← map_mul,
-      Subgroup.mem_map_iff_mem hι] at h
-  · rintro ⟨d, hd, rfl⟩
-    refine ⟨⟨d, rfl⟩, ?_⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro g
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨d * w * d⁻¹, (Subgroup.mem_normalizer_iff.mp hd w).mp hw, by simp⟩
-    · rintro ⟨w, hw, hwg⟩
-      refine ⟨d⁻¹ * w * d, (Subgroup.mem_normalizer_iff''.mp hd w).mp hw, ?_⟩
-      rw [map_mul, map_mul, map_inv, hwg]
-      group
 
 theorem e22pd1_range_inf_centralizer_map (ι : D →* H) (hι : Function.Injective ι)
     (W : Subgroup D) :
@@ -76,7 +47,7 @@ theorem e22pd1_range_inf_centralizer_map (ι : D →* H) (hι : Function.Injecti
 theorem e22pd1_map_normalizer_le (ι : D →* H) (hι : Function.Injective ι) (W : Subgroup D) :
     (Subgroup.normalizer (W : Set D)).map ι ≤
       Subgroup.normalizer ((W.map ι : Subgroup H) : Set H) := by
-  rw [← e22pd1_range_inf_normalizer_map ι hι W]
+  rw [← range_inf_normalizer_eq ι hι W]
   exact inf_le_right
 
 theorem e22pd1_isKleinFour_map (ι : D →* H) (hι : Function.Injective ι) {W : Subgroup D}
@@ -118,11 +89,11 @@ theorem dihedral_sylow_data {T : Subgroup H} {m : ℕ} (hm : 2 ≤ m)
   · rintro _ ⟨x, rfl⟩
     rw [← map_mul, ← map_mul, e22pd1_r_h_comm]
   · intro V hV hVK
-    obtain ⟨W, rfl⟩ := e22pd1_exists_map_eq hV
+    obtain ⟨W, rfl⟩ := exists_eq_map_of_le_range hV
     exact Subgroup.mem_map_of_mem ι
       (e22pd1_r_mem_of_isKleinFour (e22pd1_isKleinFour_of_map ι hι hVK))
   · intro A hA hAe hcard
-    obtain ⟨W, rfl⟩ := e22pd1_exists_map_eq hA
+    obtain ⟨W, rfl⟩ := exists_eq_map_of_le_range hA
     have hcardW : Nat.card (W.map ι) = Nat.card W := Subgroup.card_map_of_injective hι
     have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
       intro x hx y hy
@@ -150,7 +121,7 @@ theorem dihedral_kleinFour_partner {T : Subgroup H} {m : ℕ} (hm : 2 ≤ m)
       ⁅T ⊓ Subgroup.normalizer (V' : Set H), V⁆ ≤ V' := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
   obtain ⟨ι, hι, rfl⟩ := e22pd1_exists_embedding e
-  obtain ⟨W, rfl⟩ := e22pd1_exists_map_eq hVT
+  obtain ⟨W, rfl⟩ := exists_eq_map_of_le_range hVT
   obtain ⟨W', hW'K, hne, hW'N, hWN', hcard, hC, hcomm⟩ :=
     e22pd1_partner_D (e22pd1_isKleinFour_of_map ι hι hV)
   refine ⟨W'.map ι, Subgroup.map_le_range ι W', e22pd1_isKleinFour_map ι hι hW'K, ?_, ?_, ?_,
@@ -158,11 +129,11 @@ theorem dihedral_kleinFour_partner {T : Subgroup H} {m : ℕ} (hm : 2 ≤ m)
   · exact fun h => hne (Subgroup.map_injective hι h)
   · exact (Subgroup.map_mono hW'N).trans (e22pd1_map_normalizer_le ι hι W)
   · exact (Subgroup.map_mono hWN').trans (e22pd1_map_normalizer_le ι hι W')
-  · rw [e22pd1_range_inf_normalizer_map ι hι W', Subgroup.card_map_of_injective hι]
+  · rw [range_inf_normalizer_eq ι hι W', Subgroup.card_map_of_injective hι]
     exact hcard
   · rw [e22pd1_range_inf_centralizer_map ι hι W]
     exact (Subgroup.map_mono hC).trans (e22pd1_map_normalizer_le ι hι W')
-  · rw [e22pd1_range_inf_normalizer_map ι hι W', ← Subgroup.map_commutator]
+  · rw [range_inf_normalizer_eq ι hι W', ← Subgroup.map_commutator]
     exact Subgroup.map_mono hcomm
 
 set_option linter.unusedVariables false in
@@ -175,9 +146,9 @@ theorem dihedral_normalizer_le_of_index_two {T T₀ : Subgroup H} {m : ℕ} (hm 
     T ⊓ Subgroup.normalizer (V' : Set H) ≤ T₀ := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
   obtain ⟨ι, hι, rfl⟩ := e22pd1_exists_embedding e
-  obtain ⟨X, rfl⟩ := e22pd1_exists_map_eq hT₀T
-  obtain ⟨W, rfl⟩ := e22pd1_exists_map_eq (hVT.trans hT₀T)
-  obtain ⟨W', rfl⟩ := e22pd1_exists_map_eq hV'T
+  obtain ⟨X, rfl⟩ := exists_eq_map_of_le_range hT₀T
+  obtain ⟨W, rfl⟩ := exists_eq_map_of_le_range (hVT.trans hT₀T)
+  obtain ⟨W', rfl⟩ := exists_eq_map_of_le_range hV'T
   have hsq : ∀ x : DihedralGroup (2 ^ (k + 2)), x * x ∈ X := by
     intro x
     have h := Subgroup.mul_self_mem_of_index_two
@@ -192,12 +163,12 @@ theorem dihedral_normalizer_le_of_index_two {T T₀ : Subgroup H} {m : ℕ} (hm 
     have h1 := hV'V (Subgroup.mem_map_of_mem ι hd)
     have h2 : ι d ∈ ι.range ⊓ Subgroup.normalizer ((W.map ι : Subgroup H) : Set H) :=
       Subgroup.mem_inf.mpr ⟨⟨d, rfl⟩, h1⟩
-    rw [e22pd1_range_inf_normalizer_map ι hι W] at h2
+    rw [range_inf_normalizer_eq ι hι W] at h2
     obtain ⟨y, hy, hyd⟩ := h2
     rwa [← hι hyd]
   have h := e22pd1_normalizer_le_D (by omega) hsq (e22pd1_isKleinFour_of_map ι hι hV)
     (e22pd1_isKleinFour_of_map ι hι hV') hWX hW'N
-  rw [e22pd1_range_inf_normalizer_map ι hι W']
+  rw [range_inf_normalizer_eq ι hι W']
   exact Subgroup.map_mono h
 
 theorem dihedral_central_involution_sq {T : Subgroup H} {m : ℕ} (hm : 2 ≤ m)

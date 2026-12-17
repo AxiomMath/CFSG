@@ -4,6 +4,10 @@ public import CFSG.Walter.JRFacts
 public import CFSG.Walter.W67.Section5.Sylow52
 public import CFSG.Walter.W67.Section6.Util
 public import CFSG.Walter.W67.W1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -25,44 +29,6 @@ theorem mem_normalizer_of_cj_eq {g : G} {H : Subgroup G} (h : cj g H = H) :
   · intro hx
     rw [← h, mem_cj] at hx
     simpa [mul_assoc] using hx
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  have h1 := hA x
-  have h2 := hB x
-  simp only [Subgroup.mem_inf] at h1 h2 ⊢
-  exact and_congr h1 h2
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_cj_eq
-  rw [cj_sup, cj_eq_self_of_mem_normalizer hA, cj_eq_self_of_mem_normalizer hB]
-
-omit [Finite G] in
-theorem inf_sup_of_le {T A B : Subgroup G} (hBT : B ≤ T)
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) : T ⊓ (A ⊔ B) = (T ⊓ A) ⊔ B := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨hxT, hxAB⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hBA).mp hxAB
-    have haT : a ∈ T := by
-      have : a = a * b * b⁻¹ := by group
-      rw [this]
-      exact T.mul_mem hxT (T.inv_mem (hBT hb))
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨haT, ha⟩))
-      (Subgroup.mem_sup_right hb)
-  · exact sup_le (inf_le_inf_left T le_sup_left) (le_inf hBT le_sup_right)
-
-theorem card_sup_of_inf_eq_bot {A B : Subgroup G} (hBA : B ≤ Subgroup.normalizer (A : Set G))
-    (hAB : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have h := Sec52.card_sup_mul_card_inf hBA
-  rwa [hAB, Subgroup.card_bot, mul_one, sup_comm] at h
 
 omit [Finite G] in
 theorem inf_eq_bot_of_coprime {A B : Subgroup G} (h : Nat.Coprime (Nat.card A) (Nat.card B)) :
@@ -125,7 +91,7 @@ theorem mem_of_odd_of_mem_zpowers_sup' {J : G} (hJ : orderOf J = 2) {K' : Subgro
   have hN : K' ≤ Subgroup.normalizer ((Subgroup.zpowers J : Subgroup G) : Set G) :=
     hC.trans (Subgroup.centralizer_le_normalizer _)
   obtain ⟨j, hj, k, hk, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).mp hx
-  rcases CFSG.Walter.eq_one_or_eq_of_mem_zpowers hJ hj with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hJ hj with rfl | rfl
   · rwa [one_mul]
   exfalso
   obtain ⟨n, hn⟩ := hodd
@@ -134,13 +100,6 @@ theorem mem_of_odd_of_mem_zpowers_sup' {J : G} (hJ : orderOf J = 2) {K' : Subgro
   rw [hc.mul_pow, hn, pow_succ, pow_mul, pow_two, hJJ, one_pow, one_mul] at h1
   have hJ' : j = (k ^ (2 * n + 1))⁻¹ := eq_inv_of_mul_eq_one_left h1
   exact hJK' (hJ' ▸ K'.inv_mem (K'.pow_mem hk _))
-
-omit [Finite G] in
-theorem comm_of_isCyclic {W : Subgroup G} (hW : IsCyclic W) :
-    ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
-  intro a ha b hb
-  let _ : CommGroup W := IsCyclic.commGroup
-  exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : W) ⟨b, hb⟩)
 
 theorem mem_centralizer_of_odd_of_cyclic {W : Subgroup G} (hW : IsCyclic W)
     (htot : (Nat.card W).totient ∣ 4) {e : G} (he : e ∈ Subgroup.normalizer (W : Set G))
@@ -266,7 +225,7 @@ theorem totient_dvd (hD : GData L J p r P C W) : (Nat.card W).totient ∣ 4 := b
 theorem card_N (hD : GData L J p r P C W) :
     Nat.card ↥(L ⊓ Subgroup.normalizer (P : Set G)) = Nat.card C * Nat.card W := by
   rw [← hD.CW_sup]
-  exact card_sup_of_inf_eq_bot (hD.W_le_N.trans hD.C_norm) hD.CW_inf
+  exact ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer (hD.W_le_N.trans hD.C_norm) hD.CW_inf
 
 theorem card_W_dvd (hD : GData L J p r P C W) : Nat.card W ∣ (C.subgroupOf L).index := by
   change Nat.card W ∣ C.relIndex L
@@ -362,7 +321,7 @@ theorem exists_adjust {L E K' P C W : Subgroup G} {J : G} {p r : ℕ} [Fact r.Pr
   set N₁ := L ⊓ Subgroup.normalizer (P : Set G) with hN₁def
   set N := (L ⊔ E) ⊓ Subgroup.normalizer (P : Set G) with hNdef
   have hNN₁ : ∀ n ∈ N, Sec6.cj n N₁ = N₁ := fun n hn =>
-    cj_eq_self_of_mem_normalizer (mem_normalizer_inf (hMN (Subgroup.mem_inf.mp hn).1)
+    cj_eq_self_of_mem_normalizer (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMN (Subgroup.mem_inf.mp hn).1)
       (Subgroup.le_normalizer (Subgroup.mem_inf.mp hn).2))
   have hrelN₁ : C.relIndex N₁ = Nat.card W := relIndex_eq_of_card hCN₁ hD.card_N
   have hcopN₁ : Nat.Coprime (Nat.card C) (C.relIndex N₁) := by
@@ -393,7 +352,7 @@ theorem exists_adjust {L E K' P C W : Subgroup G} {J : G} {p r : ℕ} [Fact r.Pr
     eq_bot_iff.mpr ((inf_le_inf_left C inf_le_right).trans (hD.C_inf_normalizer_W hJ).le)
   have hNcard1 : Nat.card N = Nat.card C * Nat.card Y := by
     rw [← hCY]
-    exact card_sup_of_inf_eq_bot (inf_le_left.trans hNC) hCYi
+    exact ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer (inf_le_left.trans hNC) hCYi
   have hLN : L ⊔ N = L ⊔ E := by
     apply le_antisymm (sup_le hLM inf_le_left)
     intro m hm
@@ -402,7 +361,7 @@ theorem exists_adjust {L E K' P C W : Subgroup G} {J : G} {p r : ℕ} [Fact r.Pr
     have e : m = ℓ⁻¹ * (ℓ * m) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (L.inv_mem hℓL)) (Subgroup.mem_sup_right hN')
-  have hMcard : Nat.card ↥(L ⊔ E) = Nat.card L * Nat.card E := card_sup_of_inf_eq_bot hEL hLE
+  have hMcard : Nat.card ↥(L ⊔ E) = Nat.card L * Nat.card E := ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hEL hLE
   have hNcard2 : Nat.card N = Nat.card N₁ * Nat.card E := by
     have h := Sec52.card_sup_mul_card_inf (A := L) (C := N) (inf_le_left.trans hMN)
     have hLN₁ : L ⊓ N = N₁ := by rw [hNdef, ← inf_assoc, inf_eq_left.mpr hLM]
@@ -424,8 +383,8 @@ theorem exists_adjust {L E K' P C W : Subgroup G} {J : G} {p r : ℕ} [Fact r.Pr
     intro y hy
     have hyW : y * J * y⁻¹ ∈ W :=
       (Subgroup.mem_normalizer_iff.mp (inf_le_right (a := N) hy) J).mp hJW
-    have h2 : orderOf (y * J * y⁻¹) = 2 := by rw [orderOf_conj_mul, hJ]
-    have := eq_of_mem_of_cyclic_of_orderOf_two hD.W_cyc hyW hJW h2 hJ
+    have h2 : orderOf (y * J * y⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hJ]
+    have := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hD.W_cyc hyW hJW h2 hJ
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc y * J = y * J * y⁻¹ * y := by group
       _ = J * y := by rw [this]
@@ -465,11 +424,11 @@ theorem exists_adjust {L E K' P C W : Subgroup G} {J : G} {p r : ℕ} [Fact r.Pr
     have hodd : Odd (orderOf x) := hEodd.of_dvd_nat (hE₁ ▸ Subgroup.orderOf_dvd_natCard E₁ hx)
     exact mem_of_odd_of_mem_zpowers_sup' hJ (sup_le hK'J hEJ) hJKE hx' hodd
   have hZN : K' ⊔ E ≤ Subgroup.normalizer (K' : Set G) := sup_le Subgroup.le_normalizer hEK'
-  have hZcard : Nat.card ↥(K' ⊔ E) = Nat.card K' * Nat.card E := card_sup_of_inf_eq_bot hEK' hK'E
+  have hZcard : Nat.card ↥(K' ⊔ E) = Nat.card K' * Nat.card E := ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hEK' hK'E
   have hK'E₁ : K' ⊓ E₁ = ⊥ := inf_eq_bot_of_coprime (by rw [hE₁]; exact hcopK)
   have hK'E₁s : K' ⊔ E₁ = K' ⊔ E := by
     apply Subgroup.eq_of_le_of_card_ge (sup_le le_sup_left hE₁KE)
-    rw [card_sup_of_inf_eq_bot (hE₁KE.trans hZN) hK'E₁, hE₁, hZcard]
+    rw [ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer (hE₁KE.trans hZN) hK'E₁, hE₁, hZcard]
   obtain ⟨k, hkK, hk⟩ := exists_conj_complement_in le_sup_left hZN
     (by rw [relIndex_eq_of_card le_sup_left hZcard]; exact hcopK)
     le_sup_right hE₁KE hK'E rfl hK'E₁ hK'E₁s

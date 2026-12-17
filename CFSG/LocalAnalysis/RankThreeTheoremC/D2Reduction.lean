@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Escape
 public import CFSG.LocalAnalysis.RankThreeTheoremC.StrongEmbeddingCase
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.W2Lemma26A
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,21 +11,13 @@ open scoped MatrixGroups Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem commutator_eq_top_of_surjective {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Surjective f) (hX : commutator X = ⊤) : commutator Y = ⊤ := by
-  have h1 : (commutator X).map f = commutator Y := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective f hf]
-  rw [hX, Subgroup.map_top_of_surjective f hf] at h1
-  exact h1.symm
-
 theorem eq_top_of_odd_index_of_perfect {X : Type} [Group X] [Finite X]
     (hperf : commutator X = ⊤) {L : Subgroup X} [L.Normal] (hodd : Odd L.index) : L = ⊤ := by
   by_contra hne
   have hsolv : Group.IsSolvable (X ⧸ L) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (by rw [← Subgroup.index_eq_card]; exact hodd)
   have hperf' : commutator (X ⧸ L) = ⊤ :=
-    commutator_eq_top_of_surjective (QuotientGroup.mk' L) (QuotientGroup.mk'_surjective L) hperf
+    HardMathSupport.Cooperstein.Coordinator.StarAux.commutator_eq_top_of_surjective (QuotientGroup.mk' L) (QuotientGroup.mk'_surjective L) hperf
   have : Nontrivial (X ⧸ L) := by
     rw [← Finite.one_lt_card_iff_nontrivial, ← Subgroup.index_eq_card]
     have h1 : L.index ≠ 1 := fun h1 => hne (Subgroup.index_eq_one.mp h1)
@@ -50,7 +43,7 @@ theorem MinCE.false_of_centralizer_eq_top (m : MinCE G) (fr : Frame m.toHyp) (hq
     have hpos : 0 < Nat.card (G ⧸ X) := Nat.card_pos
     nlinarith
   have hperfQ : commutator (G ⧸ X) = ⊤ :=
-    commutator_eq_top_of_surjective (QuotientGroup.mk' X) (QuotientGroup.mk'_surjective X) hperf
+    HardMathSupport.Cooperstein.Coordinator.StarAux.commutator_eq_top_of_surjective (QuotientGroup.mk' X) (QuotientGroup.mk'_surjective X) hperf
   rcases m.ih (G ⧸ X) hQ hlt with hc | hc
   · obtain ⟨N, hN, h2⟩ := hQ.exists_normal_index_two_of_case1 hc
     exact index_ne_two_of_perfect hperfQ N hN h2

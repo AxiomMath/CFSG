@@ -67,7 +67,7 @@ private theorem ringEquiv_card_three_subsingleton
       _ = x := by simp
   exact ⟨fun σ τ => by rw [h_id σ, h_id τ]⟩
 
-private theorem alternatingGroupFour_no_normal_index_two_or_four
+public theorem alternatingGroupFour_no_normal_index_two_or_four
     {G : Type u} [Group G] [Finite G]
     (e : G ≃* alternatingGroup (Fin 4)) :
     (¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2) ∧

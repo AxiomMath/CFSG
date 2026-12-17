@@ -17,7 +17,7 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,16 +28,6 @@ open CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72
 section Abstract
 
 variable {H : Type*} [Group H]
-
-theorem sup_zpowers_eq_top_of_index_two {N : Subgroup H} (hN : N.index = 2) {z : H}
-    (hz : z ∉ N) : N ⊔ Subgroup.zpowers z = ⊤ := by
-  rw [eq_top_iff]
-  intro h _
-  by_cases hh : h ∈ N
-  · exact Subgroup.mem_sup_left hh
-  · have hhz : h * z ∈ N := (Subgroup.mul_mem_iff_of_index_two hN).mpr (iff_of_false hh hz)
-    have hzp : z⁻¹ ∈ Subgroup.zpowers z := inv_mem (Subgroup.mem_zpowers z)
-    simpa using mul_mem (Subgroup.mem_sup_left hhz) (Subgroup.mem_sup_right hzp)
 
 theorem commutator_self_eq_of_sup_center {N Z : Subgroup H} [N.Normal]
     (hZ : Z ≤ Subgroup.center H) (hsup : N ⊔ Z = ⊤) : ⁅N, N⁆ = commutator H := by
@@ -113,7 +103,7 @@ theorem derived_structure_abstract [Finite H] {z : H} (hzc : z ∈ Subgroup.cent
     have hdvd : Nat.card (Subgroup.center (commutator H)) ∣ Nat.card (CFSG.oddCore H) := by
       rw [← Subgroup.card_subtype (commutator H) (Subgroup.center (commutator H))]
       exact Subgroup.card_dvd_of_le hle
-    exact CFSG.ABGLocalTools.odd_card_oddCore.of_dvd_nat hdvd
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore.of_dvd_nat hdvd
   · obtain ⟨e⟩ := nonempty_quotientCenter_mulEquiv hZ hsup
     exact CFSG.CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hB
 
@@ -195,7 +185,7 @@ theorem self_not_mem_commutator_localGroup (hS : Setup G D)
   have hzO := center_inf_commutator_le_oddCore hS hu hv huv hc huvz htrans hQ hB ⟨hz'c, hz'N⟩
   have hord2 : orderOf z' = 2 :=
     @orderOf_eq_prime _ _ z' 2 ⟨Nat.prime_two⟩ (by rwa [pow_two]) hz'ne
-  exact CFSG.Timmesfeld.Connectivity.not_mem_of_odd_card CFSG.ABGLocalTools.odd_card_oddCore
+  exact Goldschmidt.LemmaX.not_mem_of_odd_card GH74.GLS.SP.Local.zstar_odd_card_oddCore
     hord2 hzO
 
 theorem index_commutator_localGroup (hS : Setup G D)

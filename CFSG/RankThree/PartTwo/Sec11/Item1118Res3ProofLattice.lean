@@ -100,14 +100,6 @@ theorem threeSixW_latE_latF :
 
 variable {Ω : Type} [Field Ω]
 
-theorem rootChar_inv_tuple' {τ : Tag} (b : Fin τ.rank → Ωˣ) (l : Fin τ.rank → ℤ) :
-    rootChar b⁻¹ l = (rootChar b l)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
-theorem rootChar_neg' {τ : Tag} (b : Fin τ.rank → Ωˣ) (l : Fin τ.rank → ℤ) :
-    rootChar b (-l) = (rootChar b l)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← rootChar_add, neg_add_cancel, rootChar_zero]
-
 theorem rootChar_cartan_row (i : Fin Tag.D4.rank) (t : Ωˣ) (l : Fin Tag.D4.rank → ℤ) :
     rootChar (fun j => t ^ Tag.D4.cartan i j) l = t ^ (∑ j, Tag.D4.cartan i j * l j) := by
   rw [rootChar, ← prod_zpow_eq_zpow_sum]
@@ -127,7 +119,7 @@ theorem canonicalRep_inv_conj_rootDiagUnit' {τ : Tag} (w : WeylGroup τ)
 theorem rootChar_torusPair (t u : Ωˣ) (l : Fin Tag.D4.rank → ℤ) :
     rootChar ((fun j => t ^ Tag.D4.cartan 0 j) * (fun j => u ^ Tag.D4.cartan 2 j)) l =
       t ^ (∑ j, Tag.D4.cartan 0 j * l j) * u ^ (∑ j, Tag.D4.cartan 2 j * l j) := by
-  rw [rootChar_mul_tuple, rootChar_cartan_row, rootChar_cartan_row]
+  rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_cartan_row, rootChar_cartan_row]
 
 theorem rootChar_latE_latF_of_mem {c : Fin TwistTag.D4.tag.rank → Ωˣ}
     (hc : rootDiagUnit TwistTag.D4.tag c ∈ d4A2Tv Ω vT) :
@@ -198,7 +190,7 @@ theorem rootChar_detVec_pow_eq_one (Fr : Ω →+* Ω) {q j : ℕ} (hFr : ∀ c, 
     rw [rootDiagUnit_mul, ← rootDiagUnit_inv]
     exact hb' ▸ hs
   obtain ⟨hE, hF⟩ := rootChar_latE_latF_of_mem hs'
-  rw [rootChar_mul_tuple, rootChar_inv_tuple'] at hE hF
+  rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, Chevalley.rootChar_inv_tuple] at hE hF
   obtain ⟨w1, w2, w3, w4⟩ := threeSixW_latE_latF
   have hΛ : rootChar b (latE + 2 • latF) = rootChar b latE * rootChar b latF ^ 2 := by
     rw [rootChar_add, two_nsmul, rootChar_add, sq]
@@ -208,7 +200,7 @@ theorem rootChar_detVec_pow_eq_one (Fr : Ω →+* Ω) {q j : ℕ} (hFr : ∀ c, 
       (congrArg (rootChar b') w1).symm.trans (hb'χ _)
     have hf : rootChar b' latF = rootChar b latE ^ (3 * j + 1) :=
       (congrArg (rootChar b') w2).symm.trans (hb'χ _)
-    rw [rootChar_neg', rootChar_add] at he
+    rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, rootChar_add] at he
     rw [he] at hE
     rw [hf] at hF
     exact detVec_algebra_pos j hE hF
@@ -217,7 +209,7 @@ theorem rootChar_detVec_pow_eq_one (Fr : Ω →+* Ω) {q j : ℕ} (hFr : ∀ c, 
     have hf : rootChar b' latF = rootChar b (-latE) ^ (3 * j + 2) :=
       (congrArg (rootChar b') w4).symm.trans (hb'χ _)
     rw [rootChar_add] at he
-    rw [rootChar_neg'] at hf
+    rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg] at hf
     rw [he] at hE
     rw [hf] at hF
     exact detVec_algebra_neg j hE hF

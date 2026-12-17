@@ -24,16 +24,6 @@ noncomputable def runD : List Op → List Nat → List Nat
   | .mul i j t :: p, R => runD p (R.set t (O.mul (getN R i) (getN R j)))
   | .pow e i t :: p, R => runD p (R.set t (powN O (Nat.succ e) (getN R i) e))
 
-theorem lyForceB_eq (y : Nat) (k : Nat → Bool) : forceB y k = k y := by
-  cases y <;> rfl
-
-theorem lyForceL_eq (xs : List Nat) (k : List Nat → Bool) : forceL xs k = k xs := by
-  induction xs generalizing k with
-  | nil => rfl
-  | cons x xs ih =>
-    change forceB x (fun x' => forceL xs (fun l => k (x' :: l))) = _
-    rw [lyForceB_eq, ih]
-
 theorem runN_eq_runD (prog : List Op) (R : List Nat) (k : List Nat → Bool) :
     runN O prog R k = k (runD O prog R) := by
   induction prog generalizing R with
@@ -43,12 +33,12 @@ theorem runN_eq_runD (prog : List Op) (R : List Nat) (k : List Nat → Bool) :
     | mul i j t =>
       change forceB (O.mul (getN R i) (getN R j)) (fun a => forceL (R.set t a)
         (fun R' => runN O p R' k)) = _
-      rw [lyForceB_eq, lyForceL_eq, ih]
+      rw [CFSG.KC.J3Rec.forceB_eq, lyForceL_eq, ih]
       rfl
     | pow e i t =>
       change forceB (powN O (Nat.succ e) (getN R i) e) (fun a => forceL (R.set t a)
         (fun R' => runN O p R' k)) = _
-      rw [lyForceB_eq, lyForceL_eq, ih]
+      rw [CFSG.KC.J3Rec.forceB_eq, lyForceL_eq, ih]
       rfl
 
 theorem w4N_of_vals (A B : Nat) (D : Data) (inv : Nat) (xsL : List Nat) (TL : Nat)
@@ -57,7 +47,7 @@ theorem w4N_of_vals (A B : Nat) (D : Data) (inv : Nat) (xsL : List Nat) (TL : Na
     w4N O A B D inv = (decide (2 ≤ D.nregs) && D.prog.all (Op.lt D.nregs) &&
       D.outs.all (decide <| · < D.nregs) && decide (inv < D.nregs) && w4OK O D.tests xsL TL) := by
   unfold w4N regsN
-  rw [runN_eq_runD, lyForceL_eq, lyForceB_eq, hx, hT]
+  rw [runN_eq_runD, lyForceL_eq, CFSG.KC.J3Rec.forceB_eq, hx, hT]
 
 @[expose] def lyOpReads : Op → List Nat
   | .mul i j _ => [i, j]

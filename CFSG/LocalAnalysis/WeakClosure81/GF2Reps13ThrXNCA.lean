@@ -25,7 +25,7 @@ private theorem w16n_Q_card_pow (h : HNon A Q O t) : ∃ d : ℕ, Nat.card ↥Q 
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   exact (w16n_Q_isPGroup h).exists_card_eq
 
-private theorem w16n_Q_odd (h : HNon A Q O t) : Odd (Nat.card ↥Q) := by
+public theorem w16n_Q_odd (h : HNon A Q O t) : Odd (Nat.card ↥Q) := by
   obtain ⟨d, hd⟩ := w16n_Q_card_pow h
   rw [hd]
   exact Odd.pow (by norm_num : Odd 3)
@@ -148,23 +148,7 @@ private theorem w16n_card_ne_three (h : HNon A Q O t) : Nat.card ↥Q ≠ 3 := b
 
 
 omit [Finite W] in
-private theorem w16n_conj_mem_centSub_map_iff (U : Subgroup W) (g : MulAut W) (y : MulAut W) :
-    g * y * g⁻¹ ∈ centSub (U.map g.toMonoidHom) ↔ y ∈ centSub U := by
-  rw [mem_centSub, mem_centSub]
-  constructor
-  · intro hh u hu
-    have hgu : g u ∈ U.map g.toMonoidHom := Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    have h1 : (g * y * g⁻¹) (g u) = g u := hh (g u) hgu
-    have h2 : (g * y * g⁻¹) (g u) = g (y u) := by simp [MulAut.mul_apply]
-    rw [h2] at h1
-    exact g.injective h1
-  · intro hh u hu
-    obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-    have hv' : y v = v := hh v hv
-    simp [MulAut.mul_apply, hv']
-
-omit [Finite W] in
-private theorem w16n_kerOn_map_eq (h : HNon A Q O t) {x : MulAut W} (hxO : x ∈ O)
+public theorem w16n_kerOn_map_eq (h : HNon A Q O t) {x : MulAut W} (hxO : x ∈ O)
     {U : Subgroup W} (_hU : U ∈ s13IsoComps Q) :
     s13KerOn Q (U.map x.toMonoidHom) = (s13KerOn Q U).map (MulAut.conj x).toMonoidHom := by
   ext z
@@ -263,9 +247,9 @@ private theorem w16n_map_fixed_of_two (h : HNon A Q O t) {x : MulAut W} (hxO : x
   have hnorm : ∀ y ∈ Q, x * y * x⁻¹ ∈ Q := fun y hy => h.hQN x hxO y hy
   have hnorm' : ∀ y ∈ Q, x⁻¹ * y * x ∈ Q := fun y hy =>
     h.hQN x⁻¹ (O.inv_mem hxO) y hy
-  have hA : U.map x.toMonoidHom ∈ s13IsoComps Q := map_mem_s13IsoComps hnorm hnorm' hU
+  have hA : U.map x.toMonoidHom ∈ s13IsoComps Q := w16g_map_mem_s13IsoComps hnorm hnorm' hU
   have hB : (U.map x.toMonoidHom).map x.toMonoidHom ∈ s13IsoComps Q :=
-    map_mem_s13IsoComps hnorm hnorm' hA
+    w16g_map_mem_s13IsoComps hnorm hnorm' hA
   have hchain : ((U.map x.toMonoidHom).map x.toMonoidHom).map x.toMonoidHom
       = U.map (x ^ 3).toMonoidHom := by
     rw [Subgroup.map_map, Subgroup.map_map]
@@ -416,13 +400,13 @@ private theorem w16n_supp_of_le_ker (h : HNon A Q O t) {U : Subgroup W}
     rw [s13Supp, Set.mem_ofPred_eq] at hU'
     by_contra hne
     have hbot : commSub U' R = ⊥ :=
-      (s13IsoComps_commSub_eq h.hW hp3 hp32 h.hQe hRQ hU'.1).1 (hRle U' hU'.1 hne)
+      (w16g_s13IsoComps_commSub_eq h.hW hp3 hp32 h.hQe hRQ hU'.1).1 (hRle U' hU'.1 hne)
     exact hU'.2 hbot
   · intro hU'
     rw [Set.mem_singleton_iff] at hU'
     subst hU'
     refine ⟨hU, ?_⟩
-    rw [(s13IsoComps_commSub_eq h.hW hp3 hp32 h.hQe hRQ hU).2 hRnot]
+    rw [(w16g_s13IsoComps_commSub_eq h.hW hp3 hp32 h.hQe hRQ hU).2 hRnot]
     exact (s13IsoComps_le_commSub h.hW (w16n_Q_odd h) hU).1
 
 private theorem w16n_sup_eq_Q (hcardQ : Nat.card ↥Q = 27) {H R : Subgroup (MulAut W)}
@@ -674,7 +658,7 @@ private theorem w16n_rk_t (h : HNon A Q O t) (hS3 : (s13IsoComps Q).ncard = 3) :
     have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2'
     simpa only [htinv] using htQ x hx
   have hsS : ∀ U ∈ s13IsoComps Q, U.map t.toMonoidHom ∈ s13IsoComps Q :=
-    fun U hU => map_mem_s13IsoComps htQ htQ' hU
+    fun U hU => w16g_map_mem_s13IsoComps htQ htQ' hU
   have hfix : ∀ U ∈ s13IsoComps Q, U.map t.toMonoidHom = U →
       3 = 3 ∧ ∀ x ∈ Q, t * x * t⁻¹ * x ∈ s13KerOn Q U := by
     intro U hU _

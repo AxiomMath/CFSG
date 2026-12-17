@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentDS81OddIsom
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLinearBranches
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -51,7 +53,7 @@ theorem hasCompOrSolv_similitudeCentralizer {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
     have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
       rw [hcard]
       exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
     rcases hε with h1 | h1
@@ -93,7 +95,7 @@ theorem hasCompOrSolv_similitudeCentralizer {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
           _ = 0 := by rw [hA2, smul_zero]
       have hfixc := CatLeafProof.OddInner.card_fixedSubfield hsigma hne
         (show Nat.card (scalarSquareField (A : Module.End K V)) = (ℓ ^ f) ^ 2 from hcard)
-      have hq3 : 3 ≤ ℓ ^ f := CatLeafProof.OddInner.three_le_pow hℓ hℓ2 hf
+      have hq3 : 3 ≤ ℓ ^ f := three_le_prime_pow hℓ hℓ2 hf
       exact HasCompOrSolv.of_mulEquiv
         ((centralizerSimilitudeEquiv B A).symm.trans
           (evaluationIsometryEquiv B A (CatalogueBUnitaryIsometry.isometryGroup h')

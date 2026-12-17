@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45FinalAssembly
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48Homocyclic
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseNoBL5Aut
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneExist
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,8 +42,8 @@ theorem ggFieldCaseIOneInput_of_inputs_quot (hTBM : GGTableBModuleInput) (h43 : 
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
-    exact mul_comm_of_isElemAbelian hBs hc.1 hb
-  obtain ⟨U, hUp, hBsU, hUC, hUmax⟩ := exists_maxPSubgroup_of_le (isPGroup_of_isElemAbelian hBs)
+    exact Open.IsElemAbelian.comm hBs hc.1 hb
+  obtain ⟨U, hUp, hBsU, hUC, hUmax⟩ := exists_maxPSubgroup_of_le (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs)
     hBsC
   have hsetup : GGL45Setup p Bs X U := ⟨hUC, hUp, hUmax, hBsU⟩
   have hd : d ∈ D ⊓ B₁ := hK.1 ▸ Subgroup.mem_zpowers d
@@ -59,7 +60,7 @@ theorem ggFieldCaseIOneInput_of_inputs_quot (hTBM : GGTableBModuleInput) (h43 : 
   obtain ⟨R, hRp, hUR, hRM, hRmax⟩ := exists_maxPSubgroup_of_le (H := Subgroup.normalizer
     (B₁ : Set G)) hUp (hUC.trans (Subgroup.centralizer_le_normalizer _))
   have hRU : R ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_of_maxPSubgroup (hRM.trans (ggNormalizer_le_normalizer_centralizer B₁)) hRp hUR
+    le_normalizer_of_maxPSubgroup (hRM.trans (normalizer_le_centralizer_normalizer B₁)) hRp hUR
       hUC hUmax
   have hrep := h47 G p B Bs x L D J X B₂ d y K U U₁ hS hI1 hL46 R hRp hRM hRmax hUR
   obtain ⟨⟨S, hSR⟩, -, -⟩ := ggL47 hRp hRmax hUR hRU hU₁.2.1 hab hJU hΩ₁ le_rfl hrep

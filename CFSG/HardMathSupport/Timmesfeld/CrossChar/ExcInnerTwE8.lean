@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE8Model
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem factorization_card_adjointGroup_E8_le_of_dvd_add_one
       have : 1 ≤ Nat.card K := by omega
       zify [this, Nat.one_le_pow 2 _ (by omega : 0 < Nat.card K)]
       ring
-    rw [h1, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpK1, zero_add]
   have hlte : ∀ k : ℕ, k ≠ 0 → p ^ (Nat.card K ^ (2 * k) - 1).factorization p =
       p ^ (Nat.card K + 1).factorization p * p ^ k.factorization p := fun k hk => by
@@ -64,10 +65,10 @@ theorem factorization_card_adjointGroup_E8_le_of_dvd_add_one
       norm_num) hdvd
     rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     all_goals interval_cases p <;> first | omega | (norm_num at hp)
-  rw [ordProj_eq_one_of_not_dvd' (hnd 1 (by simp)), ordProj_eq_one_of_not_dvd' (hnd 4 (by simp)),
-    ordProj_eq_one_of_not_dvd' (hnd 6 (by simp)), ordProj_eq_one_of_not_dvd' (hnd 9 (by simp)),
-    ordProj_eq_one_of_not_dvd' (hnd 10 (by simp)), ordProj_eq_one_of_not_dvd' (hnd 12 (by simp)),
-    ordProj_eq_one_of_not_dvd' (hnd 15 (by simp))] at h
+  rw [ordProj_eq_one (hnd 1 (by simp)), ordProj_eq_one (hnd 4 (by simp)),
+    ordProj_eq_one (hnd 6 (by simp)), ordProj_eq_one (hnd 9 (by simp)),
+    ordProj_eq_one (hnd 10 (by simp)), ordProj_eq_one (hnd 12 (by simp)),
+    ordProj_eq_one (hnd 15 (by simp))] at h
   have h7 : (7 : ℕ).factorization p ≤ 1 := by
     rcases eq_or_ne p 7 with rfl | hne
     · rw [Nat.Prime.factorization_self (by norm_num)]

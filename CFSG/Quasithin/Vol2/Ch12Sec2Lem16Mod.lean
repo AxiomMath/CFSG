@@ -86,7 +86,7 @@ theorem orbitCase_of_card_two [IsMulCommutative ↥V] (hLV : L ≤ Subgroup.norm
       (altCoreModel 8).Realizes (autOn L V) ⊤ ⊥ ∨ G2WeylDerived (autOn L V)) :
     OrbitCase L V := by
   obtain ⟨z, hz1, hzZ⟩ := exists_eq_zpowers_of_card_two hZ
-  exact Or.inr ⟨z, hz1, (fixV_autOn_eq hLV).trans hzZ, hcases⟩
+  exact Or.inr ⟨z, hz1, (Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV).trans hzZ, hcases⟩
 
 theorem orbitCase_of_modules (hL52 : OrbitL52Ten) (hL32 : OrbitL32Four) (hHat : OrbitHatA6Six)
     (hG2c : G2NaturalCover) (hH : Hyp1223 G T L V) [IsMulCommutative ↥V]
@@ -97,8 +97,8 @@ theorem orbitCase_of_modules (hL52 : OrbitL52Ten) (hL32 : OrbitL32Four) (hHat : 
   have hsq := sq_eq_one_of_hyp1223 hH hred
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
   have hne := not_le_centralizer_of_hyp1223 hH
-  have hcomm := commV_autOn_eq_top hLV hc
-  have hfix := fixV_autOn_eq hLV
+  have hcomm := Vol2.Ch11.SecB.BK4.commV_autOn_top hLV hc
+  have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV
   rcases hmod with ⟨n, hn, -, hnat⟩ | ⟨he, hcard, hind⟩ | ⟨he, hcard, hirr⟩ |
       ⟨n, hn5, hn8, -, halt⟩ | ⟨hcard, φ, hφ, hker⟩ | ⟨-, hG2⟩ | ⟨hq, hZ3, he6, hCO, hcard, -⟩
   ·

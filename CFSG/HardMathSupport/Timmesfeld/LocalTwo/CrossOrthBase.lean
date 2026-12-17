@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,53 +14,15 @@ section Congr
 
 variable {K K' : Type*} [Group K] [Group K']
 
-theorem congr_conj_apply (e : K ≃* K') (x : K) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem congr_mem_innerAut (e : K ≃* K') {y : MulAut K} (hy : y ∈ innerAut K) :
-    MulAut.congr e y ∈ innerAut K' := by
-  obtain ⟨k, rfl⟩ := hy
-  exact ⟨e k, (congr_conj_apply e k).symm⟩
-
-theorem conj_injective_of_mulEquiv (e : K ≃* K')
-    (h : Function.Injective (MulAut.conj : K →* MulAut K)) :
-    Function.Injective (MulAut.conj : K' →* MulAut K') := by
-  intro a b hab
-  have : MulAut.conj (e.symm a) = (MulAut.conj (e.symm b) : MulAut K) := by
-    rw [← congr_conj_apply e.symm, ← congr_conj_apply e.symm, hab]
-  exact e.symm.injective (h this)
-
-theorem congr_symm_congr (e : K ≃* K') (x : MulAut K) :
-    MulAut.congr e.symm (MulAut.congr e x) = x := by
-  ext y
-  simp [MulAut.congr_apply]
-
-theorem congr_congr_symm (e : K ≃* K') (x : MulAut K') :
-    MulAut.congr e (MulAut.congr e.symm x) = x := by
-  ext y
-  simp [MulAut.congr_apply]
-
-theorem mem_fixSub_congr (e : K ≃* K') (x : MulAut K) (y : K') :
-    y ∈ fixSub (MulAut.congr e x) ↔ e.symm y ∈ fixSub x := by
-  rw [mem_fixSub, mem_fixSub]
-  change e (x (e.symm y)) = y ↔ x (e.symm y) = e.symm y
-  constructor
-  · intro h
-    simpa using congrArg e.symm h
-  · intro h
-    rw [h]; simp
-
 theorem FieldCoreAt.congr {p : ℕ} {x : MulAut K} (h : FieldCoreAt p x) (e : K ≃* K') :
     FieldCoreAt p (MulAut.congr e x) := by
   obtain ⟨T, hTF, hTn, hTq, hTp, hfaith⟩ := h
   refine ⟨T.map e.toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨t, ht, rfl⟩
-    rw [mem_fixSub_congr]
+    rw [Dickson.LocalTwoBalance.Cross.mem_fixSub_congr]
     simpa using hTF ht
   · rintro f hf _ ⟨t, ht, rfl⟩
-    have hf0 : e.symm f ∈ fixSub x := (mem_fixSub_congr e x f).1 hf
+    have hf0 : e.symm f ∈ fixSub x := (Dickson.LocalTwoBalance.Cross.mem_fixSub_congr e x f).1 hf
     refine ⟨e.symm f * t * (e.symm f)⁻¹, hTn _ hf0 t ht, ?_⟩
     simp
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
@@ -148,16 +111,6 @@ section Outer
 
 variable {T P : Type*} [Group T] [Group P]
 
-theorem map_innerAut_congr (e : T ≃* P) :
-    (innerAut T).map (MulAut.congr e).toMonoidHom = innerAut P := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact congr_mem_innerAut e hy
-  · intro hz
-    refine ⟨MulAut.congr e.symm z, congr_mem_innerAut e.symm hz, ?_⟩
-    exact congr_congr_symm e z
-
 theorem isElemAbelian_map {p : ℕ} (φ : MulAut T ≃* MulAut P) {D : Subgroup (MulAut T)}
     (hD : IsElemAbelian p D) : IsElemAbelian p (D.map φ.toMonoidHom) :=
   CFSG.SectionRank.isElemAbelian_map hD _
@@ -171,10 +124,10 @@ theorem OuterFields.of_mulEquiv {p : ℕ} (e : T ≃* P) (h : OuterFields p P) :
   have hin' : ¬ D.map φ.toMonoidHom ≤ innerAut P := by
     intro hle
     apply hDin
-    rw [← map_innerAut_congr e] at hle
+    rw [← Solomon.Coordinator.map_innerAut_congr e] at hle
     exact (Subgroup.map_le_map_iff_of_injective φ.injective).1 hle
   obtain ⟨x', ⟨x, hxD, rfl⟩, hx'in, hfc⟩ := h _ hD' hc' hin'
-  refine ⟨x, hxD, fun hxin => hx'in (congr_mem_innerAut e hxin), ?_⟩
+  refine ⟨x, hxD, fun hxin => hx'in (LocalAnalysis.GLTheoremB.MovingAround.Inputs196.congr_mem_innerAut e hxin), ?_⟩
   have hfc' : FieldCoreAt p (MulAut.congr e x) := hfc
   have := FieldCoreAt.congr hfc' e.symm
   rwa [congr_symm_congr] at this

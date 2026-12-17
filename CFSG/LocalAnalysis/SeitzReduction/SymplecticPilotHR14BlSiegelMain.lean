@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlSiegelCentr
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Partner
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Transfer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +57,7 @@ theorem false_of_spOmegaBType_central (hset : SeitzSetting G L) {n f : ℕ} (hn 
   have hjn : 2 * j ≤ n := hsh.2.1
   obtain ⟨x₀, η, hα, hηx, hxx, ⟨z, hz⟩, hFle, hFperf, hFcard, hFtor, hFel⟩ :=
     spOmegaBShape_properties_central hperf htoral hK4 e hsh
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hLS : L ≤ (spGlobal e) := le_spGlobal hK4 (by omega) e
   have hOut : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
@@ -147,7 +149,7 @@ theorem false_of_spOmegaBType_central (hset : SeitzSetting G L) {n f : ℕ} (hn 
   have hθη : (spGlobal e).normalizerMonoidHom ⟨(g⁻¹ * t * g) * x₀, hsxN⟩ = η := by
     rw [normalizerMonoidHom_mul' hg hx₀N hsxN, normalizerMonoidHom_eq_conj_of_mem x₀.2 hx₀N]
     change θs * MulAut.conj x₀ = η
-    rw [hα, mul_assoc, mulAut_mul_conj_eq_of_apply_eq hηx, ← mul_assoc, ← map_mul, hxx,
+    rw [hα, mul_assoc, mul_conj_eq_of_apply hηx, ← mul_assoc, ← map_mul, hxx,
       map_one, one_mul]
   have hzN : (z : G) ∈ normalizer (spGlobal e : Set G) := le_normalizer z.2
   have hztN : (z : G) * t * (z : G)⁻¹ ∈ normalizer (spGlobal e : Set G) :=
@@ -258,7 +260,7 @@ theorem false_of_spOmegaBType_central (hset : SeitzSetting G L) {n f : ℕ} (hn 
       change t * x * t⁻¹ = x
       rw [htx, mul_inv_cancel_right]
     have hcomm : θt * θ' = θ' * θt := by
-      rw [hθ', ← mul_assoc, mulAut_mul_conj_eq_of_apply_eq hθtx]
+      rw [hθ', ← mul_assoc, mul_conj_eq_of_apply hθtx]
     have hfixle : fixedSubgroup θ' ≤ fixedSubgroup θt := by
       intro u hu
       have hu1 : (u : G) ∈ (fixedSubgroup θ').map (spGlobal e).subtype := ⟨u, hu, rfl⟩

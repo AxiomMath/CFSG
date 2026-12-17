@@ -119,7 +119,7 @@ theorem card_le :
     exact gen_mem j.val j.2
   rw [orbits]
   exact (Subgroup.card_le_of_le hle).trans ((card_closure_le_k' Sporadic.suzPresentation
-    CFSG.KBRoute.Suz.gens_eq relators).trans (hcard.trans (by norm_num)))
+    TauCeti.Sporadic.suzPresentation_generatorCount relators).trans (hcard.trans (by norm_num)))
 
 theorem gens_eq : smallGenArrs = smallStrongArrs.extract 0 2 := by
   apply Array.ext (by simp [smallGenArrs, smallStrongArrs])
@@ -194,7 +194,7 @@ theorem facts :
   · rw [vArr_eq, compA_unpack cV cV, (idK_sound hid.2).symm,
       eqA_unpack (canonK_pcomp cV cV) hid.1]
     exact hvv
-  · rw [vArr_eq, unpack_get (by norm_num)]
+  · rw [vArr_eq, SporSch.unpack_getT (by norm_num)]
     intro h
     rw [h] at hv0
     exact absurd hv0 (by decide)
@@ -215,10 +215,22 @@ theorem facts :
       · rw [levelIdx, List.mem_filter, List.mem_range]
         refine ⟨by simpa [smallStrongArrs] using hj, ?_⟩
         rw [strong_eq j hj]
-        simp [fixesFirst, allLt, smallBaseNat, unpack_get, h0]
-      · rw [strong_eq j hj, unpack_get hy]
+        simp [fixesFirst, allLt, smallBaseNat, SporSch.unpack_getT, h0]
+      · rw [strong_eq j hj, SporSch.unpack_getT hy]
         exact hm
 
 end CertificateChecks.KernelSpor.Suz2306
 
 end
+
+namespace CertificateChecks.KernelSpor.OddCore
+open CFSG.Monster.B.Co2.Native
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CertificateChecks.KernelSpor.Suz2306
+
+public theorem _root_.CertificateChecks.KernelSpor.S8147.idU : idA 1782 = unpack 1782 11 (pidn 1782 11) := (idK_sound hid.2).symm
+
+end CertificateChecks.KernelSpor.OddCore

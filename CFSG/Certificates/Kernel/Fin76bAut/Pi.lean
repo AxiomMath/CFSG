@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Fin76bAut.Pos
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13HPi
 import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -18,9 +20,9 @@ theorem eInPr_iff {ET : ℕ → ℕ} {r k : ℕ} : eInPr ET r k = true ↔ k = r
   unfold eInPr
   rw [bIf_eq]
   split_ifs with h
-  · simp [beq_t.1 h]
-  · have hne : k ≠ r := fun e => h (beq_t.2 e)
-    rw [beq_t]
+  · simp [beq_eq_true.1 h]
+  · have hne : k ≠ r := fun e => h (beq_eq_true.2 e)
+    rw [beq_eq_true]
     exact ⟨Or.inr, fun h' => h'.resolve_left hne⟩
 
 theorem ePrRep_iff {ET : ℕ → ℕ} {r : ℕ} :
@@ -32,7 +34,7 @@ theorem ePrK_spec {ET : ℕ → ℕ} {PR : ℕ} (h : ePrK ET PR = true) :
     eMul ET 21 21 = 0 ∧ eCnt 32 (fun r => ePrRep ET r) = 5 ∧
       ∀ j < 5, eG PR j < 32 ∧ ePrRep ET (eG PR j) = true ∧ (j + 1 < 5 → eG PR j < eG PR (j + 1)) := by
   unfold ePrK at h
-  simp only [bAnd_eq, Bool.and_eq_true, beq_t, allN_iff] at h
+  simp only [bAnd_eq, Bool.and_eq_true, beq_eq_true, allN_iff] at h
   obtain ⟨h21, h5, hj⟩ := h
   refine ⟨h21, h5, fun j hjl => ?_⟩
   have h1 := hj j hjl
@@ -65,9 +67,9 @@ theorem eKerK_spec {ET T INN : ℕ → ℕ} {PR cnt ni : ℕ} (h : eKerK ET PR c
   have h1 := allN_iff.1 h i hi
   simp only [strictB_eq, bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨h1, h2⟩ := h1
-  refine ⟨beq_t.1 h1, ?_⟩
+  refine ⟨beq_eq_true.1 h1, ?_⟩
   rw [eBEq_iff.1 h2, eAnyN_iff]
-  exact exists_congr fun u => and_congr_right fun _ => beq_t
+  exact exists_congr fun u => and_congr_right fun _ => beq_eq_true
 
 theorem foldUp_last {n j₀ : ℕ} {g : ℕ → Bool} (hj₀ : j₀ < n) (hg : ∀ j < n, g j = true ↔ j = j₀) :
     foldUp n (fun j acc => Bool.rec (motive := fun _ => ℕ) acc j (g j)) 0 = j₀ := by
@@ -98,22 +100,15 @@ theorem foldUp_last {n j₀ : ℕ} {g : ℕ → Bool} (hj₀ : j₀ < n) (hg : �
 
 theorem eEven_eq (ET : ℕ → ℕ) (PR p : ℕ) : eEven ET PR p = evenOf (eSigAt ET PR p) := rfl
 
-theorem foldl_congr' {f g : ℕ → ℕ → ℕ} :
-    ∀ (l : List ℕ) (a : ℕ), (∀ x ∈ l, ∀ b, f b x = g b x) → l.foldl f a = l.foldl g a
-  | [], _, _ => rfl
-  | x :: l, a, h => by
-    rw [List.foldl_cons, List.foldl_cons, h x (by simp) a]
-    exact foldl_congr' l _ fun y hy b => h y (List.mem_cons_of_mem _ hy) b
-
 theorem evenOf_congr {σ σ' : ℕ → ℕ} (h : ∀ j < 5, σ j = σ' j) : evenOf σ = evenOf σ' := by
   unfold evenOf
   congr 2
   rw [foldUp_eq, foldUp_eq]
-  refine foldl_congr' _ _ fun i hi acc => ?_
+  refine foldl_congr_mem _ _ fun i hi acc => ?_
   have hi5 := List.mem_range.1 hi
   simp only [strictN_eq]
   rw [h i hi5, foldUp_eq, foldUp_eq]
-  refine foldl_congr' _ _ fun j hj acc2 => ?_
+  refine foldl_congr_mem _ _ fun j hj acc2 => ?_
   simp only [h j (lt_trans (List.mem_range.1 hj) hi5)]
 
 theorem evenOf_of_sign : ∀ τ : Equiv.Perm (Fin 5), Equiv.Perm.sign τ = 1 →

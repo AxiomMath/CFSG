@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGField
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKG
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +21,7 @@ theorem twoPart_le_of_dvd_mul {X : Type} [Group X] [Finite X] {H : Subgroup X} {
   have hH0 : Nat.card H ≠ 0 := Nat.card_pos.ne'
   have hle := ((Nat.factorization_le_iff_dvd hH0 hn0).2 h) 2
   have hk : (2 ^ k * m).factorization 2 = k := by
-    rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.2 hm)
         (even_iff_two_dvd.2 h2)), add_zero]
@@ -31,7 +33,7 @@ theorem twoPart_top_eq {X : Type} [Group X] {k m : ℕ} (hm : Odd m)
   have hm0 : m ≠ 0 := by rintro rfl; exact absurd hm (by decide)
   show 2 ^ (Nat.card (⊤ : Subgroup X)).factorization 2 = 2 ^ k
   rw [Subgroup.card_top, h, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0,
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.2 hm)
       (even_iff_two_dvd.2 h2)), add_zero]
 
@@ -39,13 +41,11 @@ section Transport
 
 variable {Y P : Type} [Group Y] [Group P] (e : Y ≃* P)
 
-theorem congr_apply' (τ : MulAut Y) (p : P) : MulAut.congr e τ p = e (τ (e.symm p)) := rfl
-
 theorem card_fixedPoints_congr (τ : MulAut Y) :
     Nat.card (fixedPoints (MulAut.congr e τ)) = Nat.card (fixedPoints τ) := by
   have h : fixedPoints (MulAut.congr e τ) = (fixedPoints τ).map e.toMonoidHom := by
     ext p
-    rw [mem_fixedPoints, congr_apply', Subgroup.mem_map]
+    rw [mem_fixedPoints, szT_congr_apply, Subgroup.mem_map]
     constructor
     · intro hp
       refine ⟨e.symm p, ?_, by simp⟩
@@ -57,24 +57,16 @@ theorem card_fixedPoints_congr (τ : MulAut Y) :
       simp [hy]
   rw [h, Subgroup.card_map_of_injective e.injective]
 
-theorem congr_conj (y : Y) : MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext p
-  rw [congr_apply']
-  simp
-
 theorem congr_mem_innAut_iff (τ : MulAut Y) :
     MulAut.congr e τ ∈ innAut P ↔ τ ∈ innAut Y := by
   constructor
   · rintro ⟨p, hp⟩
     refine ⟨e.symm p, ?_⟩
     apply (MulAut.congr e).injective
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj', MulEquiv.apply_symm_apply]
     exact hp
   · rintro ⟨y, rfl⟩
-    exact ⟨e y, (congr_conj e y).symm⟩
-
-theorem orderOf_congr (τ : MulAut Y) : orderOf (MulAut.congr e τ) = orderOf τ :=
-  MulEquiv.orderOf_eq _ τ
+    exact ⟨e y, (congr_conj' e y).symm⟩
 
 end Transport
 
@@ -125,24 +117,6 @@ theorem card_fixedPoints_eq_inf_centralizer {M : Type} [Group M] {P : Subgroup M
       group
   rw [← Subgroup.card_map_of_injective P.subtype_injective, hmap]
 
-theorem inf_centralizer_conj_eq {M : Type*} [Group M] {P : Subgroup M} {g : M} (hg : g ∈ P)
-    (t : M) : P ⊓ centralizer ({g * t * g⁻¹} : Set M) =
-      (P ⊓ centralizer ({t} : Set M)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [mem_inf, mem_centralizer_singleton_iff, mem_map, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨hxP, hx⟩
-    refine ⟨g⁻¹ * x * g, ⟨P.mul_mem (P.mul_mem (P.inv_mem hg) hxP) hg, ?_⟩, by group⟩
-    calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx]
-      _ = t * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, ⟨hyP, hy⟩, rfl⟩
-    refine ⟨P.mul_mem (P.mul_mem hg hyP) (P.inv_mem hg), ?_⟩
-    calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-      _ = g * (t * y) * g⁻¹ := by rw [hy]
-      _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
-
 theorem exists_row_of_autModel {n : ℕ} {P R : Subgroup (Equiv.Perm (Fin n))}
     (h : AutModel P R) {rows : List ClassRow}
     (hrows : ∀ r ∈ rows, tp n r.rep ∈ R ∧ (r.outer = true ↔ tp n r.rep ∉ P) ∧
@@ -161,7 +135,7 @@ theorem exists_row_of_autModel {n : ℕ} {P R : Subgroup (Equiv.Perm (Fin n))}
     have hconj : P ⊓ centralizer ({x} : Set (Equiv.Perm (Fin n))) =
         (P ⊓ centralizer ({tp n r.rep} : Set _)).map (MulAut.conj g).toMonoidHom := by
       rw [hxg]
-      exact inf_centralizer_conj_eq hg _
+      exact inf_centralizer_conj_eq_map_of_mem hg _
     rw [card_fixedPoints_eq_inf_centralizer (h.elt_spec σ), ← hxdef, hconj,
       Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard]
   ·

@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Khat
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T614
 
 variable {Γ : Type*} [Group Γ] [Finite Γ] {H B : Subgroup Γ}
-
-omit [Finite Γ] in
-private theorem exists_mul_of_mem_sup (hBH : B ≤ Subgroup.normalizer (H : Set Γ)) {x : Γ}
-    (hx : x ∈ H ⊔ B) : ∃ h ∈ H, ∃ b ∈ B, x = h * b := by
-  have hx' : x ∈ ((H ⊔ B : Subgroup Γ) : Set Γ) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left H B hBH] at hx'
-  obtain ⟨h, hh, b, hb, rfl⟩ := hx'
-  exact ⟨h, hh, b, hb, rfl⟩
 
 omit [Finite Γ] in
 private theorem mem_normalizer_of_forall_commute {g : Γ} {J : Subgroup Γ}
@@ -50,7 +43,7 @@ theorem sol_sup_eq_bot (hBH : B ≤ Subgroup.normalizer (H : Set Γ)) (hsol : so
     (hne : (lcal H).Nonempty) : sol (H ⊔ B) = ⊥ := by
   obtain ⟨J, hJ⟩ := hne
   refine eq_bot_iff.mpr fun s hs => ?_
-  obtain ⟨h, hh, b, hb, rfl⟩ := exists_mul_of_mem_sup hBH (sol_le _ hs)
+  obtain ⟨h, hh, b, hb, rfl⟩ := exists_mul_of_sup hBH (sol_le _ hs)
   have hb1 : b = 1 := eq_one_of_mul_mem_normalizer hfree hb hJ (hH h hh J hJ)
     (mem_normalizer_of_forall_commute fun c hc =>
       (L69.commute_of_mem_sol_sup hBH hsol hs (lcal_le hJ hc)).eq.symm)
@@ -77,7 +70,7 @@ theorem jTilde_sup_eq (hBH : B ≤ Subgroup.normalizer (H : Set Γ)) (hsol : sol
     lcal_sup_eq hB hBH]
   refine le_antisymm (fun x hx => ?_) (inf_le_inf_right _ le_sup_left)
   obtain ⟨hxX, hxc⟩ := Subgroup.mem_inf.mp hx
-  obtain ⟨h, hh, b, hb, rfl⟩ := exists_mul_of_mem_sup hBH hxX
+  obtain ⟨h, hh, b, hb, rfl⟩ := exists_mul_of_sup hBH hxX
   obtain ⟨J', hJ'L, hJ'ne⟩ := hJ'
   have hJ'le : J' ≤ sSup (lcal H \ {J}) := le_sSup ⟨hJ'L, hJ'ne⟩
   have hb1 : b = 1 := eq_one_of_mul_mem_normalizer hfree hb hJ'L (hH h hh J' hJ'L)

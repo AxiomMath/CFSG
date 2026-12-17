@@ -14,65 +14,10 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaPar (bmulVec)
 open CFSG.KC.Enum (pidn permOK pg pcomp)
 open CFSG.Monster.B.Co2 PA
 
-private theorem perm_head {n w kS kO nb BP : ℕ} {PS PSI : ℕ → ℕ} {D : List (List Int)}
-    (hh : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    CFSG.KC.Enum.allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold headK at hh
-  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hh
-  exact hh.2.2.2.2.1
-
 private theorem pk {n w P Q : ℕ} (h : permOK n w (mask w) (n * w) P Q = true) :
     ∃ g : Equiv.Perm (Fin n), Rep n (unpack n w P) g ∧ Orb.PRep n w P g ∧ Orb.PRep n w Q g⁻¹ := by
   have hr := rep_permOfArr (Orb.isInvA_unpack h)
   exact ⟨_, hr.1, Orb.prep_of_rep hr.1, Orb.prep_of_rep hr.2⟩
-
-private theorem popc_mod (x : ℕ) : ∀ m,
-    popc m x % 2 = (CFSG.EvenSmallLie.UnitarySix.YamadaPar.xorFold m fun j => x.testBit j).toNat
-  | 0 => rfl
-  | m + 1 => by
-    have e : popc (m + 1) x = Nat.land (Nat.shiftRight x m) 1 + popc m x := rfl
-    have hb : Nat.land (Nat.shiftRight x m) 1 = (x.testBit m).toNat := by
-      change (x >>> m) &&& 1 = _
-      rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.toNat_testBit]
-    rw [e, CFSG.EvenSmallLie.UnitarySix.YamadaPar.xorFold_succ, Nat.add_mod, popc_mod x m, hb]
-    cases CFSG.EvenSmallLie.UnitarySix.YamadaPar.xorFold m (fun j => x.testBit j) <;>
-      cases x.testBit m <;> rfl
-
-private theorem toNat_testBit0 (b : Bool) : b.toNat.testBit 0 = b := by
-  cases b <;> rfl
-
-private theorem bvecK_eq (RP y : ℕ) : bmulVec 6 6 (decR RP) y = bvecK RP y ∧ bvecK RP y < 64 := by
-  have hf : ∀ i < 6, par6 (Nat.land (frow RP i) y) < 2 ^ 1 := fun i _ =>
-    Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-  have he : bvecK RP y = orN 6 fun i => par6 (Nat.land (frow RP i) y) <<< (1 * i) := by
-    unfold bvecK
-    exact congrArg (orN 6) (funext fun i => by rw [Nat.one_mul]; rfl)
-  have hb : ∀ p, (bvecK RP y).testBit p = (decide (p < 6) &&
-      CFSG.EvenSmallLie.UnitarySix.YamadaPar.xorFold 6 fun j => (frow RP p).testBit j && y.testBit j) := by
-    intro p
-    rw [he, F2W.testBit_orN_fields hf, Nat.one_mul, Nat.div_one, Nat.mod_one]
-    have hp6 : ∀ x, par6 x = (CFSG.EvenSmallLie.UnitarySix.YamadaPar.xorFold 6
-        fun j => x.testBit j).toNat := fun x => by
-      change (popc 6 x) &&& 1 = _
-      rw [Nat.and_one_is_mod, popc_mod]
-    rw [hp6, toNat_testBit0]
-    congr
-    funext j
-    exact Nat.testBit_land _ _ _
-  have hd : ∀ p < 6, (decR RP).getD p 0 = frow RP p := fun p hp => by
-    rcases (by omega : p = 0 ∨ p = 1 ∨ p = 2 ∨ p = 3 ∨ p = 4 ∨ p = 5) with
-      rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
-  refine ⟨Nat.eq_of_testBit_eq fun p => ?_, ?_⟩
-  · rw [hb, bmulVec, CFSG.EvenSmallLie.UnitarySix.YamadaPar.testBit_bitsOf]
-    by_cases hp : p < 6
-    · rw [hd p hp]
-    · simp [hp]
-  · have : bvecK RP y < 2 ^ 6 := by
-      apply Nat.lt_pow_two_of_testBit
-      intro i hi
-      rw [hb]
-      simp [show ¬ i < 6 by omega]
-    exact this
 
 private theorem conj_eq {n w P PI X Y : ℕ} {g x : Equiv.Perm (Fin n)} (h32 : n < 2 ^ 32)
     (hR : Rep n (unpack n w P) g) (hP : Orb.PRep n w P g) (hPI : Orb.PRep n w PI g⁻¹)
@@ -109,8 +54,8 @@ theorem basic_sound {n w : Nat} {T pA uA G UR : ℕ → Array ℕ} {LS PS US : A
     · exact h0
   have hT' : ∀ y < 64, T y = unpack n w (PSI y) := fun y hy => unpack_of_toList (hT y hy)
   unfold basicOK at h
-  simp only [ctAndB_eq, ctOrB_eq, ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', ctAllN_iff] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, ctNotB_eq, Bool.and_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', FixBoundK.Pair.fbkP_allN] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   unfold basicCheckG
   simp only [Bool.and_eq_true, allLt_iff]
@@ -173,7 +118,7 @@ theorem basic_sound {n w : Nat} {T pA uA G UR : ℕ → Array ℕ} {LS PS US : A
       intro hall
       rw [allLt_iff] at hall
       have : CFSG.KLie.CT.allN 6 (fun k => Nat.beq (bvecK (mat URP k) y) y) = true := by
-        rw [ctAllN_iff]
+        rw [FixBoundK.Pair.fbkP_allN]
         intro k hk
         have := hall k hk
         rw [hUR k hk, (bvecK_eq (mat URP k) y).1, beq_iff_eq] at this

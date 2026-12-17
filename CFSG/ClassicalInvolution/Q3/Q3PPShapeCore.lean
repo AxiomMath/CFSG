@@ -50,7 +50,7 @@ theorem range_le_of_mem_of_ne_sl23 {X : Type} [Group X] {c : CompData} (hc : c.V
       rintro ⟨rfl, rfl⟩
       obtain ⟨-, -, -, -, h23⟩ := id hadm
       exact h23 (by norm_num)
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq (N.comap ψ)
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (N.comap ψ)
       with h | h
     · exfalso
       refine hr1 (Gaps.fundNoncentral 3 t n 1 hFT hadm hne R hR r hrR fun y => ?_)

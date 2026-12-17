@@ -140,12 +140,12 @@ theorem transOK : fi24KdTransOK = true := by
   rw [hw0.1, hw1.1]
   refine ⟨⟨⟨⟨⟨⟨⟨allLt_iff.2 trans_ok, validA_unpack hw0.2.2⟩, validA_unpack hw1.2.2⟩,
     word_sift (by norm_num)⟩, word_sift (by norm_num)⟩, ?_⟩, ?_⟩, allLt_iff.2 fun p hp => ?_⟩
-  · rw [Fi24C.unpack_get' (by norm_num : 0 < 504)]
+  · rw [SporSch.unpack_getT (by norm_num : 0 < 504)]
     exact Nat.eq_of_beq_eq_true f0
-  · rw [Fi24C.unpack_get' (by norm_num : 0 < 504)]
+  · rw [SporSch.unpack_getT (by norm_num : 0 < 504)]
     exact Nat.eq_of_beq_eq_true f1
   · have h := allN_spec f2 p hp
-    rw [Fi24C.unpack_get' hp, Fi24C.unpack_get' hp]
+    rw [SporSch.unpack_getT hp, SporSch.unpack_getT hp]
     simp only [Bool.or_eq_true, Bool.not_eq_true'] at h ⊢
     rcases h with (h | h) | h
     · exact Or.inl (Or.inl (by simpa using Nat.eq_of_beq_eq_true h))

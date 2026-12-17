@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.CentralLift.LinearSplitting
 public import CFSG.RankThree.PerfectCover.AbelianRadicalDilation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -98,31 +100,6 @@ section Dilation
 
 variable {E S : Type*} [Group E] [Group S]
 
-theorem mem_normalizer_of_conj_mem [Finite S] {H : Subgroup S} {g : S}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set S) := by
-  let φ : H → H := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hφ : Function.Injective φ := fun x y hxy => by
-    have h1 : g * (x : S) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hφs := Finite.surjective_of_injective hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨x, hx⟩ := hφs ⟨g * y * g⁻¹, hy⟩
-  have hxy : (x : S) = y := by
-    have h1 : g * (x : S) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hx
-    exact mul_left_cancel (mul_right_cancel h1)
-  exact hxy ▸ x.2
-
-theorem mem_normalizer_comap (π : E →* S) {H : Subgroup S} {g : E}
-    (hg : π g ∈ Subgroup.normalizer (H : Set S)) :
-    g ∈ Subgroup.normalizer ((H.comap π : Subgroup E) : Set E) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  have h := hg (π x)
-  simp only [Subgroup.mem_comap, map_mul, map_inv] at h ⊢
-  exact h
-
 variable [Finite E] [Group.IsPerfect E] {p : ℕ} [Fact p.Prime]
 
 theorem ker_eq_bot_of_radical_dilation (π : E →* S) (hπ : Function.Surjective π)
@@ -148,12 +125,12 @@ theorem ker_eq_bot_of_radical_dilation (π : E →* S) (hπ : Function.Surjectiv
     rw [← map_inv, ← map_mul, ← map_mul, ← Subgroup.mem_centralizer_iff.1 haVh w hw,
       mul_inv_cancel_right]
   have haRn : π a ∈ Subgroup.normalizer (R : Set S) :=
-    mem_normalizer_of_conj_mem fun x hx => by
+    mem_normalizer_of_forall fun x hx => by
       rw [haR x hx]
       exact pow_mem hx _
   have hRVn : R ⊔ V ≤ Subgroup.normalizer (R : Set S) := sup_le Subgroup.le_normalizer hVR
   have haRV : π a ∈ Subgroup.normalizer ((R ⊔ V : Subgroup S) : Set S) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hle : R ⊔ V ≤ (R ⊔ V).comap (MulAut.conj (π a)).toMonoidHom := by
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)
       · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 haRn y).1 hy)

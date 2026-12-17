@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinPGL
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinA6
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
 
 public section
 
@@ -11,11 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.GorensteinWalter
 open scoped MatrixGroups
 
 section Arith
-
-theorem twoPart_eq_pow {G : Type*} [Group G] {X : Subgroup G} {k b : ℕ} (hb : ¬ 2 ∣ b)
-    (hX : Nat.card X = 2 ^ k * b) : twoPart X = 2 ^ k := by
-  unfold twoPart
-  rw [hX, Unc25K1.factorization_two_pow_mul hb]
 
 theorem eight_le_two_pow {n : ℕ} (hn : n ≠ 0) (h8 : 8 ∣ n) : 8 ≤ 2 ^ n.factorization 2 := by
   have hv : 3 ≤ n.factorization 2 :=
@@ -82,9 +80,6 @@ theorem exists_injective_dihedral_of_equiv (hp7 : 7 ≤ p) (hF : Nat.card F = p)
   obtain ⟨m, f, hf⟩ := exists_injective_dihedral hp7 hF _ hP'
   exact ⟨m, f.comp ι.toMonoidHom, hf.comp ι.injective⟩
 
-theorem congr_apply' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X) (y : Y) :
-    (MulAut.congr e α) y = e (α (e.symm y)) := rfl
-
 theorem oddNormalFix_of_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {α : MulAut X}
     (h : OddNormalFix (MulAut.congr e α)) : OddNormalFix α := by
   obtain ⟨N, hN1, hNodd, hNle, hNnorm⟩ := h
@@ -132,7 +127,7 @@ theorem exists_klein_of_sylow [Finite X] (hp7 : 7 ≤ p) (hF : Nat.card F = p) (
     ∃ a b : X, a ∈ Q ∧ b ∈ Q ∧ a * a = 1 ∧ b * b = 1 ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
   have : Finite (PSL2 F) := Finite.of_equiv X e.toEquiv
   obtain ⟨Sy, hSy⟩ :=
-    Unc25K1.exists_sylow_of_isSylowTwoOf_top (Unc25K1.isSylowTwoOf_top_map e hQ)
+    Unc25K1.exists_sylow_of_isSylowTwoOf_top (GoldS146R.isSylowTwoOf_map_equiv' e hQ)
   obtain ⟨t, s, ht, hs, ht2, hs2, ht1, hs1, hts, -⟩ :=
     Unc25K1.exists_commuting_involutions_of_sylow (hodd_of hp7 hF) Sy
   rw [hSy] at ht hs
@@ -180,9 +175,6 @@ end Transport
 section Family1
 
 variable {G : Type} [Group G] [Finite G] {K H S : Subgroup G}
-
-theorem finite_mulAut (K : Subgroup G) : Finite (MulAut ↥K) :=
-  Finite.of_injective (fun σ : MulAut ↥K => (σ : ↥K → ↥K)) DFunLike.coe_injective
 
 theorem conj_mem_autOn (h : OutSetting K H S) {x : ↥K} (hx : (x : G) ∈ S) :
     (MulAut.conj x : MulAut ↥K) ∈ autOn S K := by

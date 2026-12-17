@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Inputs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -34,7 +36,7 @@ theorem two_lt_card_inf_of_relIndex_two {E S₁ T₁ : Subgroup G} (hET : E ≤ 
     rwa [inf_comm] at this
   have h4 : Nat.card E = Nat.card (E ⊓ S₁ : Subgroup G) * S₁.relIndex E := by
     rw [← h3]
-    exact card_eq_mul_of_relIndex (inf_le_left : E ⊓ S₁ ≤ E)
+    exact card_eq_mul_relIndex_le (inf_le_left : E ⊓ S₁ ≤ E)
   have h5 : Nat.card E ≤ Nat.card (E ⊓ S₁ : Subgroup G) * 2 := by
     rw [h4]; exact Nat.mul_le_mul_left _ h1
   omega
@@ -43,7 +45,7 @@ theorem inf_ne_bot_of_cyclic_quotient_index_two [Finite G] {E S₁ T₁ N : Subg
     (h2 : S₁.relIndex T₁ = 2) (hNS : N ≤ S₁) (hN : S₁ ≤ Subgroup.normalizer (N : Set G)) {t : G}
     (hT : S₁ = N ⊔ Subgroup.zpowers t) (hE : IsElemAbelian 2 E) (hcard : 4 < Nat.card E) :
     E ⊓ N ≠ ⊥ := by
-  have hE₁ : IsElemAbelian 2 (E ⊓ S₁ : Subgroup G) := IsElemAbelian.mono inf_le_left hE
+  have hE₁ : IsElemAbelian 2 (E ⊓ S₁ : Subgroup G) := Fan86.Sigma3.elem_mono inf_le_left hE
   have := inf_ne_bot_of_cyclic_quotient (E := E ⊓ S₁) (P := S₁) (N := N) inf_le_right hNS hN hT
     hE₁ (two_lt_card_inf_of_relIndex_two hET h2 hcard)
   intro hbot
@@ -52,20 +54,6 @@ theorem inf_ne_bot_of_cyclic_quotient_index_two [Finite G] {E S₁ T₁ N : Subg
   intro y hy
   have : y ∈ E ⊓ N := ⟨hy.1.1, hy.2⟩
   rwa [hbot] at this
-
-theorem isPGroup_sup_of_le_normalizer [Finite G] {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) (hpA : IsPGroup 2 A) (hpB : IsPGroup 2 B) :
-    IsPGroup 2 ↥(A ⊔ B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨i, hi⟩ := IsPGroup.iff_card.1 hpA
-  obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hpB
-  have h := card_sup_mul_card_inf hA
-  have hdvd : Nat.card (A ⊔ B : Subgroup G) ∣ 2 ^ (i + j) := by
-    refine ⟨Nat.card (A ⊓ B : Subgroup G), ?_⟩
-    rw [pow_add, ← hi, ← hj]
-    exact h.symm
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  exact IsPGroup.iff_card.2 ⟨m, hm⟩
 
 theorem commutator_le_of_sup_commutative {R N H : Subgroup G} (hNR : N ≤ R) (hHR : H ≤ R)
     (hN : R ≤ Subgroup.normalizer (N : Set G)) (hR : R = N ⊔ H)
@@ -194,7 +182,7 @@ theorem commute_of_centralizes_TI (hTIA : TIAbelianTwoGroupCommute) {Z : Subgrou
   have hp2' : IsPGroup 2 (conjR Z g) := (isPGroup_conjR_iff 2).2 hp2
   have hZgcard : Nat.card (conjR Z g) = Nat.card Z := card_conjR Z g
   refine hTIA G (conjR Z g) Z hZgel hZ hZgcard (fusionIsTI_conjR hTI g) hTI ?_
-    (isPGroup_sup_of_le_normalizer hN hp2' hp2) ?_
+    (H13.GM22.CaseA3.isPGroup_sup_two hN hp2' hp2) ?_
   · intro h hne
     have := fusionIsTI_iff_conjR.1 (fusionIsTI_conjR hTI g) (g⁻¹ * h)
       (by rwa [conjR_conjR, mul_inv_cancel_left])

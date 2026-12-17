@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutModel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -8,18 +12,6 @@ namespace CFSG.QuasithinUnique.Id2519.HSAut
 
 open CFSG.RankThreeCoreUniqueness.Helpers CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
 open scoped commutatorElement
-
-theorem centralizer_zpowers {G : Type*} [Group G] (t : G) :
-    Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) =
-      Subgroup.centralizer ({t} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h t (Subgroup.mem_zpowers t)
-  · intro h g hg
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    exact ((Commute.zpow_left (show Commute t x from h) n)).eq
 
 theorem mem_zpowers_of_sq {Γ : Type*} [Group Γ] {g : Γ} (hg1 : g ≠ 1) (hg2 : g * g = 1) {x : Γ}
     (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
@@ -39,18 +31,6 @@ theorem mem_P_of_outer
   have hy' : y * hsU ∈ hsP := ((hmem y).1 hy).resolve_left hyP
   have := hsP.mul_mem hx' (hsP.inv_mem hy')
   simpa [mul_assoc] using this
-
-theorem center_eq_bot_of_simple_card {Γ : Type*} [Group Γ] [IsSimpleGroup Γ]
-    (h : ¬ (Nat.card Γ).Prime) : Subgroup.center Γ = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Γ) with h1 | h1
-  · exact h1
-  · exfalso
-    have hcomm : IsMulCommutative Γ := Subgroup.center_eq_top_iff.mp h1
-    exact h (IsSimpleGroup.prime_card (α := Γ))
-
-theorem card_alt_six_hs : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem tabAutCentHS
     : TabAutCentHS := by
@@ -176,7 +156,7 @@ theorem tabAutCentHS
       rw [hactt] at h1
       exact h1
   have himg := residual_centralizer_image π hπ hker (Subgroup.zpowers t) hWn Ft hFt
-  rw [centralizer_zpowers, ← hK] at himg
+  rw [centralizer_zpowers_om, ← hK] at himg
   set Kb : Subgroup (Equiv.Perm (Fin 3850)) :=
     perfectResidualOf (hsP ⊓ Subgroup.centralizer ({ĥ} : Set (Equiv.Perm (Fin 3850)))) with hKbdef
   have hKbmap : (perfectResidualOf Ft).map hsP.subtype = Kb :=
@@ -189,9 +169,9 @@ theorem tabAutCentHS
     rw [← himg] at hm
     obtain ⟨k₀, hk₀, rfl⟩ := hm
     exact ⟨k₀, hk₀, rfl⟩
-  have hKP : Kb ≤ hsP := (perfectResidualOf_le' _).trans inf_le_left
+  have hKP : Kb ≤ hsP := (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' _).trans inf_le_left
   have hKcent : ∀ k ∈ Kb, k * ĥ = ĥ * k := fun k hk =>
-    Subgroup.mem_centralizer_singleton_iff.1 (((perfectResidualOf_le' _) hk).2)
+    Subgroup.mem_centralizer_singleton_iff.1 (((OddStandard.Seitz77.CaseB45.perfectResidualOf_le' _) hk).2)
   have hKn : ∀ c ∈ hsP, c * ĥ = ĥ * c → ∀ k ∈ Kb, c * k * c⁻¹ ∈ Kb := by
     intro c hc hcĥ k hk
     have hcD : c ∈ hsP ⊓ Subgroup.centralizer ({ĥ} : Set (Equiv.Perm (Fin 3850))) :=
@@ -200,15 +180,15 @@ theorem tabAutCentHS
       (hsP ⊓ Subgroup.centralizer ({ĥ} : Set (Equiv.Perm (Fin 3850)))) (Subgroup.le_normalizer hcD)
     exact (Subgroup.mem_normalizer_iff.1 hnorm k).1 hk
   have hKX : K ≤ X := by
-    rw [hK]; exact (perfectResidualOf_le' _).trans inf_le_left
+    rw [hK]; exact (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' _).trans inf_le_left
   obtain ⟨e6⟩ := hA6
   have hKsimple : IsSimpleGroup ↥K :=
     (MulEquiv.isSimpleGroup_congr e6).2 (alternatingGroup.isSimpleGroup (by simp))
   have hcardK : Nat.card ↥K = 360 := by
     rw [Nat.card_congr e6.toEquiv]
-    exact card_alt_six_hs
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hKcen : Subgroup.center ↥K = ⊥ :=
-    center_eq_bot_of_simple_card (by rw [hcardK]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hcardK]; norm_num)
   have hKcard : Nat.card Kb = 360 := by
     have hinj : Function.Injective (π.comp (K.subgroupOf X).subtype) := by
       rw [injective_iff_map_eq_one]

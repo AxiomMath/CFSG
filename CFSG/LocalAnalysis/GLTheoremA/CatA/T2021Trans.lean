@@ -20,28 +20,23 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem mem_glaPPrimeCoreOf_iff {p : ℕ} {H : Subgroup G} {g : G} :
-    g ∈ GLAPPrimeCoreOf p H ↔ ∃ h ∈ GLAPPrimeCore p ↥H, (h : G) = g := by
-  unfold GLAPPrimeCoreOf
-  simp [Subgroup.mem_map]
-
 theorem glaPPrimeCoreOf_normalized {p : ℕ} (X : Subgroup G) {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) {n : G} (hn : n ∈ GLAPPrimeCoreOf p X) :
     g * n * g⁻¹ ∈ GLAPPrimeCoreOf p X := by
   have hgi : g⁻¹ ∈ Subgroup.normalizer (X : Set G) := Subgroup.inv_mem _ hg
-  obtain ⟨h, hh, hhn⟩ := (mem_glaPPrimeCoreOf_iff (p := p) (H := X) (g := n)).1 hn
+  obtain ⟨h, hh, hhn⟩ := (H81.mem_glaPPrimeCoreOf_iff' (p := p) (J := X) (g := n)).1 hn
   have hmap : (GLAPPrimeCore p ↥X).map (conjAutOf X g⁻¹ hgi).toMonoidHom = GLAPPrimeCore p ↥X :=
     pPrimeCore_map_iso p (conjAutOf X g⁻¹ hgi)
   have hmem : conjAutOf X g⁻¹ hgi h ∈ (GLAPPrimeCore p ↥X).map (conjAutOf X g⁻¹ hgi).toMonoidHom :=
     ⟨h, hh, rfl⟩
   rw [hmap] at hmem
-  refine (mem_glaPPrimeCoreOf_iff (p := p) (H := X) (g := g * n * g⁻¹)).2 ⟨conjAutOf X g⁻¹ hgi h, hmem, ?_⟩
+  refine (H81.mem_glaPPrimeCoreOf_iff' (p := p) (J := X) (g := g * n * g⁻¹)).2 ⟨conjAutOf X g⁻¹ hgi h, hmem, ?_⟩
   rw [conjAutOf_apply, ← hhn]
   simp
 
 theorem mem_glaPPrimeCore_of_coe {p : ℕ} {L : Subgroup G} {z : ↥L} (hz : (z : G) ∈ GLAPPrimeCoreOf p L) :
     z ∈ GLAPPrimeCore p ↥L := by
-  obtain ⟨w, hw, hwe⟩ := (mem_glaPPrimeCoreOf_iff (p := p) (H := L) (g := (z : G))).1 hz
+  obtain ⟨w, hw, hwe⟩ := (H81.mem_glaPPrimeCoreOf_iff' (p := p) (J := L) (g := (z : G))).1 hz
   have : w = z := Subtype.ext hwe
   rw [← this]
   exact hw
@@ -53,7 +48,7 @@ theorem trivAut_conjAutOf_iff {p : ℕ} (L : Subgroup G) {d : G} (hd : d ∈ Sub
   · intro h l hl
     have h1 := h ⟨l, hl⟩
     have h2 : (d⁻¹ * l * d * l⁻¹ : G) ∈ GLAPPrimeCoreOf p L := by
-      refine (mem_glaPPrimeCoreOf_iff (p := p) (H := L)).2 ⟨_, h1, ?_⟩
+      refine (H81.mem_glaPPrimeCoreOf_iff' (p := p) (J := L)).2 ⟨_, h1, ?_⟩
       simp [conjAutOf_apply]
     have h3 := glaPPrimeCoreOf_normalized L hd h2
     have h4 : d * (d⁻¹ * l * d * l⁻¹) * d⁻¹ = ⁅l, d⁆ := by

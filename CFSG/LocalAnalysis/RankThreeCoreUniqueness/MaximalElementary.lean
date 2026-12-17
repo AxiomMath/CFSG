@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.SolvableConstraint
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.NonsolvableSections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

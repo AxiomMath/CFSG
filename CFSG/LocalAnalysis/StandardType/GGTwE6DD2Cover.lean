@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaCenter
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDesc
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -79,7 +81,7 @@ theorem commute_of_cube_lift {q : G →* R} (hq : Function.Surjective q)
   have hfix : φ c = c := by
     by_cases hc1 : c = 1
     · rw [hc1, map_one]
-    rcases eq_one_or_eq_or_eq_inv h3 hcZ (BstarDesc.mulAut_mem_center φ hcZ) hc1 with h | h | h
+    rcases eq_one_or_eq_or_eq_inv h3 hcZ (aut_mem_center φ hcZ) hc1 with h | h | h
     · exact absurd ((map_eq_one_iff φ φ.injective).1 h) hc1
     · exact h
     · exfalso
@@ -103,13 +105,6 @@ theorem commute_of_cube_lift {q : G →* R} (hq : Function.Surjective q)
   rw [hφ3, MulAut.conj_apply] at h3g
   calc g₁ * g₂ = g₁ * g₂ * g₁⁻¹ * g₁ := by group
     _ = g₂ * g₁ := by rw [h3g]
-
-theorem eq_one_of_pow_two_pow_of_pow_three {x : G} {M : ℕ} (h2 : x ^ 2 ^ M = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have hcop : Nat.Coprime (orderOf x) (2 ^ M) :=
-    Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one h3)
-      (Nat.Coprime.pow_right M (by norm_num))
-  exact orderOf_eq_one_iff.1 (hcop.eq_one_of_dvd (orderOf_dvd_of_pow_eq_one h2))
 
 end Abstract
 
@@ -226,7 +221,7 @@ theorem center_facts (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have := finite_twistedE6Group n
   set N := TableBU.twoPartOf ψ.ker hker (Nat.card L') with hNdef
   have hkc : ψ.ker = Subgroup.center L' :=
-    BstarDesc.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
+    ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
   have hZ3 := card_center_dvd_three hn
   have hpre : ∀ z ∈ Subgroup.center L', ∃ u ∈ q.ker, α u = (z : L' ⧸ N) := by
     intro z hz
@@ -240,7 +235,7 @@ theorem center_facts (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hN3 : ∀ x : L', (x : L' ⧸ N) = 1 → x ^ 3 = 1 → x = 1 := by
     intro x hx hx3
     have hxN : x ∈ N := (QuotientGroup.eq_one_iff x).1 hx
-    exact eq_one_of_pow_two_pow_of_pow_three hxN.2 hx3
+    exact cube_two_pow_eq_one hxN.2 hx3
   refine ⟨fun z hz => ?_, fun z₀ hz₀ z hz ho hz3 => ?_⟩
   · obtain ⟨u, hu, hαu⟩ := hpre z hz
     have h1 : ((z ^ 3 : L') : L' ⧸ N) = 1 := by
@@ -314,7 +309,7 @@ theorem commute_of_cube_mem (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hqu : ∀ (u : twistedE6Group 2 n) (l : L'), α u = (l : L' ⧸ N) → q u = ψ l := by
     intro u l h
     rw [← hα, h, QuotientGroup.lift_mk]
-  have hqZ : q.ker = Subgroup.center (twistedE6Group 2 n) := BstarDesc.ker_eq_center hq hqk hZR
+  have hqZ : q.ker = Subgroup.center (twistedE6Group 2 n) := ComponentClassification.RankTwoL3Four.ker_eq_center hq hqk hZR
   have hu : u₁ * u₂ = u₂ * u₁ :=
     commute_of_cube_lift hq hqZ (MpStdTwE6.commutator_twistedE6Group hn)
       (card_center_dvd_three hn) hφ (by rw [hw₁3, hqu u₁ l₁ hu₁])
@@ -342,7 +337,7 @@ theorem commute_of_cube_mem (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       rw [mul_assoc, ← Subgroup.mem_center_iff.1 hl₁3 l₂, ← mul_assoc, inv_mul_cancel, one_mul]
     rw [h2] at h1
     exact mul_left_cancel (h1.trans (mul_one _).symm)
-  have hc1 : c = 1 := eq_one_of_pow_two_pow_of_pow_three hcN.2 hc3
+  have hc1 : c = 1 := cube_two_pow_eq_one hcN.2 hc3
   rw [hcdef, inv_mul_eq_one] at hc1
   exact hc1.symm
 

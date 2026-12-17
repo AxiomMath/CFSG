@@ -36,7 +36,7 @@ theorem coreIn_le_pCoreOf_F4
     coreIn (centralizerMod (fsuV1 T V) H S.V3) H ≤ pCoreOf 2 H :=
   coreIn_le_pCoreOf_of S.uniqueM (le_sup_right.trans hH.1.1) hH.2.2
     (S.charTwo_of_inH ⟨le_sup_right.trans hH.1.1, hH.1.2⟩)
-    (hH.2.1.trans S.G1_le_centralizer_V1) (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V)
+    (hH.2.1.trans S.G1_le_centralizer_V1) (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V)
     (S.V1_le_V2.trans S.V2_le_V3)
     ((Subgroup.centralizer_le_normalizer (V : Set G)).trans S.NV_le_M) S.pCoreOf_L_le_T
     (fun _ hy _ hl => S.comm_mem_pCoreOf hy hl)
@@ -215,15 +215,15 @@ theorem rho_one_or_t_F4 (hNS : ¬ LieModel G .PSp 3 2 1) (h1356two : Input1356Tw
   have h2' : ⁅S.V3, conjSub g⁻¹⁻¹ V⁆ ≤ fsuV1 T V := by
     rw [inv_inv]
     have := conjSub_mono g h3
-    rwa [← conjSub_commutator, conjSub_inv_conjSub, A5.conjSub_self_of_mem hgN1] at this
+    rwa [← conjSub_commutator, conjSub_inv_conjSub, zl_conjSub_eq hgN1] at this
   have hF1 := S.weak_e_card_F4 hNS h1356two h13315 hginv h1' h2'
-  rw [inv_inv, A5.card_conjSub', S.card_V] at hF1
+  rw [inv_inv, GH74.QTGen4.DSGen4.dsa6_card_conjSub, S.card_V] at hF1
   have htrans : Nat.card ↥(conjSub g V ⊓ Subgroup.centralizer (V : Set G)) =
       Nat.card ↥(V ⊓ Subgroup.centralizer (conjSub g⁻¹ V : Set G)) := by
     have e : conjSub g⁻¹ (conjSub g V ⊓ Subgroup.centralizer (V : Set G)) =
         V ⊓ Subgroup.centralizer (conjSub g⁻¹ V : Set G) := by
       rw [conjSub_inf, conjSub_conjSub_inv, conjSub_centralizer]
-    rw [← e, A5.card_conjSub']
+    rw [← e, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   rw [htrans] at hF1
   omega
 
@@ -243,11 +243,11 @@ theorem weak_e_F4 (hNS : ¬ LieModel G .PSp 3 2 1) (h1356two : Input1356Two_F4)
   have h2' : ⁅S.V3, conjSub g⁻¹⁻¹ V⁆ ≤ fsuV1 T V := by
     rw [inv_inv]
     have := conjSub_mono g h3
-    rwa [← conjSub_commutator, conjSub_inv_conjSub, A5.conjSub_self_of_mem hgN1] at this
+    rwa [← conjSub_commutator, conjSub_inv_conjSub, zl_conjSub_eq hgN1] at this
   have h3' : ⁅conjSub g⁻¹⁻¹ S.V3, V⁆ ≤ fsuV1 T V := by
     rw [inv_inv]
     have := conjSub_mono g h2
-    rwa [← conjSub_commutator, conjSub_inv_conjSub, A5.conjSub_self_of_mem hgN1] at this
+    rwa [← conjSub_commutator, conjSub_inv_conjSub, zl_conjSub_eq hgN1] at this
 
   have hcen : ∀ k : G, k ∈ S.G1 → ⁅V, conjSub k⁻¹ V⁆ ≤ V ⊓ conjSub k⁻¹ V →
       ⁅S.V3, conjSub k⁻¹ V⁆ ≤ fsuV1 T V → ⁅conjSub k⁻¹ S.V3, V⁆ ≤ fsuV1 T V →

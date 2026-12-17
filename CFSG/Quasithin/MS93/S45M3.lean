@@ -113,11 +113,11 @@ theorem mid_layer (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
     le_antisymm (sup_le hW₁Wh hW₂Wh) (c.whv_le_sup_of_branch hZV hp ha h24 haN hp' hpp' hU1 hU3)
   refine ⟨hsup, ?_, h₁, h₂⟩
   have hKVh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Vh : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hKW₁ : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (W₁ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh
   have hKW₂ : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (W₂ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh
   have hα := c.isMVtx_of_isGoodPath hp (k := a) (by omega) ha
   refine le_antisymm ?_ (le_inf le_sup_right le_sup_right)
   by_contra hcon

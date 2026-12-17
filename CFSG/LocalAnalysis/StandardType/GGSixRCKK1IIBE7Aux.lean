@@ -10,16 +10,11 @@ public import CFSG.LieType.HighestRoot.RootsBasic
 public import CFSG.LieType.Chevalley.RootOps.All
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Form
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.PrimeComplementQuotientComponents
@@ -29,6 +24,8 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -37,18 +34,6 @@ namespace CFSG.StandardType.RCKK1II
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.RootSystem
   CFSG.StandardType CFSG.LieType.Universal
 open CFSG.LieType.Steinberg.Adjoint
-
-theorem rckp7_elem_zero_or_one (c : GaloisField 2 1) : c = 0 ∨ c = 1 := by
-  have hcard : Nat.card (GaloisField 2 1) = 2 := GaloisField.card 2 1 (by decide)
-  have hunits : Nat.card (GaloisField 2 1)ˣ = 1 := by
-    rw [Nat.card_units, hcard]
-  have : Subsingleton (GaloisField 2 1)ˣ :=
-    Finite.card_le_one_iff_subsingleton.mp (by rw [hunits])
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    have h : (Units.mk0 c hc : (GaloisField 2 1)ˣ) = 1 := Subsingleton.elim _ _
-    simpa using congrArg (fun u : (GaloisField 2 1)ˣ => (u : GaloisField 2 1)) h
 
 def rckp7_T {G : Type*} [Group G] (x y : G) (hx2 : x * x = 1)
     (hy2 : y * y = 1) (hxy : x * y = y * x) : Subgroup G where
@@ -124,24 +109,18 @@ theorem rckp7_T_card {G : Type*} [Group G] {x y : G}
     exact ⟨1, x, y, x * y, hx1.symm, hy1.symm, hxy_ne1.symm, hxney, hxy_nex.symm,
       hxy_ney.symm, rfl⟩]
 
-theorem rckp7_iform_self_eq_two
-    {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj, show (Tag.symmetrizer .E7) j j = 1 by simp [Tag.symmetrizer]]
-  norm_num
-
 theorem rckp7_not_isRoot_sub_of_isRoot_add
     {α β : Fin (Tag.rank .E7) → ℤ}
     (hα : IsRoot .E7 α) (hβ : IsRoot .E7 β) (h : IsRoot .E7 (α + β)) :
     ¬ IsRoot .E7 (β - α) := by
   intro hsub
-  have hsum : iform (α + β) (α + β) = 2 := rckp7_iform_self_eq_two h
-  rw [iform_add_left, iform_add_right, iform_add_right, rckp7_iform_self_eq_two hα,
-    rckp7_iform_self_eq_two hβ, iform_comm β α] at hsum
+  have hsum : iform (α + β) (α + β) = 2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 h
+  rw [iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hα,
+    HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ, iform_comm β α] at hsum
   have hαβ : iform α β = -1 := by omega
   have hsq : iform (β - α) (β - α) = 6 := by
-    rw [iform_sub_left, iform_sub_right, iform_sub_right, rckp7_iform_self_eq_two hβ,
-      rckp7_iform_self_eq_two hα, iform_comm β α, hαβ]
+    rw [iform_sub_left, iform_sub_right, iform_sub_right, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ,
+      HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hα, iform_comm β α, hαβ]
     ring
   rcases iform_self_cases noG2_E7 hsub with h2 | h4 <;> omega
 
@@ -155,7 +134,7 @@ theorem rckp7_not_isRoot_add_two_smul
     h1 | h2 | h3
   · omega
   · obtain ⟨-, -, h4, -⟩ := h2
-    have h2' := rckp7_iform_self_eq_two hα
+    have h2' := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hα
     omega
   · omega
 
@@ -170,7 +149,7 @@ theorem rckp7_not_isRoot_two_smul_add
   · omega
   · omega
   · obtain ⟨-, -, -, h4, -⟩ := h3
-    have h2' := rckp7_iform_self_eq_two hβ
+    have h2' := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ
     omega
 
 theorem rckp7_coeff11_eq_one

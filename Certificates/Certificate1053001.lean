@@ -7,7 +7,4 @@ public section
 
 namespace Certificates
 
-theorem certificate1053001 : CFSG.Sporadic.J2.j2CentEACheck = true :=
-  CertificateChecks.KernelGH74.J2CentEA.check_ok
-
 end Certificates

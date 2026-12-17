@@ -159,6 +159,8 @@ import CFSG.RankThree.PartOne.KE.E8FiveData
 import CFSG.RankThree.PartOne.KE.E8NineData
 import CFSG.RankThree.PartOne.KE.NativeCyclicMain
 import CFSG.RankThree.PartOne.TCX.LayerEngineG
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -189,7 +191,7 @@ theorem inner_of_sup_decomp {G : Type} [Group G] (x : G) (A Sg N : Subgroup G)
     ⟨hsup ▸ le_sup_right, hqs, hnorm.isSubnormal⟩
   have hSgN : Sg = N := huniq Sg hSgcomp
   obtain ⟨p, hpA, s, hsS, rfl⟩ :=
-    mem_sup_of_commute' hcomm (hsup.symm ▸ hc)
+    mem_sup_of_comm hcomm (hsup.symm ▸ hc)
   have hsN : s ∈ N := by rw [← hSgN]; exact hsS
   refine ⟨s, hsN, fun y hy => ?_⟩
   have hyS : y ∈ Sg := by rw [hSgN]; exact hy

@@ -121,7 +121,7 @@ theorem isType163P6
       · exfalso
         have hcard : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
           rw [Nat.card_congr φ7.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
-        exact not_isoLThreePi_of_card_eq_2520 hcard p e hiso
+        exact Item148Rank.not_isoLThreePi_of_card_2520 hcard p e hiso
       · exact absurd (h.le_y Y h.mem_y) (hno Y h.mem_y)
     refine Or.inr (Or.inr (Or.inr ⟨p, e, hpf, hp2, he, ?_, ?_⟩))
     · rcases hiso with ⟨h3, ⟨φ⟩⟩ | ⟨h3, ⟨φ⟩⟩
@@ -161,7 +161,7 @@ theorem facts_inf
       rintro ⟨p, e, hpf, he, hiso⟩
       have hcard : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
         rw [Nat.card_congr φ7.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
-      exact not_isoLThreePi_of_card_eq_2520 hcard p e hiso
+      exact Item148Rank.not_isoLThreePi_of_card_2520 hcard p e hiso
     exact Sec14.point_facts_of_inner h.item131 Sec13.sporadicModels131 hD hZ hnL3
   · exact absurd (h.le_y Y h.mem_y) (hno Y h.mem_y)
 
@@ -224,7 +224,7 @@ theorem isMaxInvTwo
     exact Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer (hT₀L hx))
   have hT₀inv : T₀ ∈ invariantPiSubgroups
       (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A (piCompl 3) :=
-    ⟨hT₀L.trans (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)),
+    ⟨hT₀L.trans (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three T₀).mpr h3T₀, hAT₀⟩
   have hT₀Q : T₀ ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_concl142 h.concl142 h.sec15R.zpowers_mem_omegaA hT₀inv

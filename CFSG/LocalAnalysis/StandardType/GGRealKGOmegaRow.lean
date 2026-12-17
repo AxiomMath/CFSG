@@ -27,12 +27,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly OrthNs OrthExc CFSG.Yardstones.Md0ec50421ce4
 open CFSG.RankThree.Classical2 (orthDerived)
 
-private theorem isChevSimple_of_mulEquiv_orth {r : ℕ} {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) (h : IsChevSimple r B) : IsChevSimple r A := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.trans f⟩⟩
-
 private theorem ggKGRootDatum_orthDerived
     {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] {Q : QuadraticForm F V} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -72,7 +66,7 @@ theorem ggTorusRootSL2_dNonsplit
   have : Finite ↥(orthDerived (TableBOrth.qPlusForm K l)) := Finite.of_equiv _ α.toEquiv
   refine ggKGRootDatum_of_mulEquiv α (ggKGRootDatum_orthDerived
     (TableBOrth.nondegenerate_qPlusForm (K := K) l) hp hp2 hpK hF4 (ℓ := l) ?_ hl4
-    (isChevSimple_of_mulEquiv_orth α.symm hchevR))
+    (LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv α.symm hchevR))
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
   ring
 
@@ -92,7 +86,7 @@ theorem ggTorusRootSL2_twdNonsplit
   have : Finite ↥(orthDerived (TableBOrth.qMinusForm K m b c)) := Finite.of_equiv _ α.toEquiv
   refine ggKGRootDatum_of_mulEquiv α (ggKGRootDatum_orthDerived
     (TableBOrth.nondegenerate_qMinusForm m hbc) hp hp2 hpK hF4 (ℓ := m + 1) ?_ (by omega)
-    (isChevSimple_of_mulEquiv_orth α.symm hchevR))
+    (LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv α.symm hchevR))
   simp only [Module.finrank_fintype_fun_eq_card, LargeEvenMinusIdx, Fintype.card_sum,
     Fintype.card_fin]
   ring

@@ -19,18 +19,11 @@ theorem not_isPGroup_two_of_isQuasisimple {Q : Type} [Group Q] [Finite Q]
     (hQ : CFSG.Open.IsQuasisimple Q) : ¬ IsPGroup 2 Q := by
   intro h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial Q := isQuasisimple_nontrivial hQ
+  have : Nontrivial Q := ComponentClassification.Quasisimple.nontrivial hQ
   have : Group.IsNilpotent Q := h2.isNilpotent
   have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := Q)
   rw [hQ.1] at h1
   exact lt_irrefl _ h1
-
-omit [Finite Ω] in
-theorem glaPPrimeCoreOf_eq_bot {p : ℕ} {S : Subgroup Ω} (hSp : GLAPPrimeCore p ↥S = ⊥) :
-    GLAPPrimeCoreOf p S = ⊥ := by
-  unfold GLAPPrimeCoreOf
-  show (GLAPPrimeCore p ↥S).map S.subtype = ⊥
-  rw [hSp, Subgroup.map_bot]
 
 omit [Finite Ω] in
 theorem isQuasisimple_pQuot_of_core_eq_bot {p : ℕ} {S : Subgroup Ω} (hSq : CFSG.Open.IsQuasisimple ↥S)

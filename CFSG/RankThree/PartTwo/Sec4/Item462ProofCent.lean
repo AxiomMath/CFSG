@@ -58,10 +58,6 @@ theorem commutator_le_theta_of_le_sup_zpowers {B Q L : Subgroup G} {a : G}
   rw [← commutatorElement_inv]
   exact Subgroup.inv_mem _ h1
 
-theorem isElemAbelian_map' {X Y : Type*} [Group X] [Group Y] {p : ℕ} (f : X →* Y)
-    {E : Subgroup X} (hE : CFSG.Assembly.IsElemAbelian p E) :
-    CFSG.Assembly.IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
 theorem exists_isElemAbelian_card_of_l27 {X : Type*} [Group X]
     (e : X ≃* CFSG.Assembly.RankThreeEven.projSL 2 (GaloisField 3 3)) :
     ∃ E : Subgroup X, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 27 := by
@@ -75,38 +71,8 @@ theorem exists_isElemAbelian_card_of_l27 {X : Type*} [Group X]
   have hPe := (KFacts.isElemAbelian_of_isPGroup_three_psl2 hK hPp).1
   set f : GorensteinWalter.PSL2 (GaloisField 3 3) ≃* X :=
     (e.trans (projSLEquivPSL (GaloisField 3 3))).symm with hf
-  refine ⟨P.map f.toMonoidHom, isElemAbelian_map' _ hPe, ?_⟩
+  refine ⟨P.map f.toMonoidHom, StandardType.ExcFrames.isElemAbelian_map_frame _ hPe, ?_⟩
   rw [Subgroup.card_map_of_injective f.injective, hPc]
-
-theorem isElemAbelian_sup_of_commute {X : Type*} [Group X] {E E' : Subgroup X}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE' : CFSG.Assembly.IsElemAbelian 3 E')
-    (hc : ∀ x ∈ E, ∀ y ∈ E', x * y = y * x) : CFSG.Assembly.IsElemAbelian 3 (E ⊔ E') := by
-  have hN : E ≤ Subgroup.normalizer (E' : Set X) := fun x hx =>
-    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      (hc x hx y hy).symm)
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right E E' hN
-  have hmem : ∀ x ∈ E ⊔ E', ∃ u ∈ E, ∃ v ∈ E', u * v = x := fun x hx => by
-    have hx' : x ∈ (E : Set X) * (E' : Set X) := by
-      rw [← hset]
-      exact hx
-    obtain ⟨u, hu, v, hv, huv⟩ := hx'
-    exact ⟨u, hu, v, hv, huv⟩
-  have hcomm : ∀ x ∈ E ⊔ E', ∀ y ∈ E ⊔ E', x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨u, hu, v, hv, rfl⟩ := hmem x hx
-    obtain ⟨u', hu', v', hv', rfl⟩ := hmem y hy
-    have h1 : u * u' = u' * u := congrArg Subtype.val (hE.1.1.comm ⟨u, hu⟩ ⟨u', hu'⟩)
-    have h2 : v * v' = v' * v := congrArg Subtype.val (hE'.1.1.comm ⟨v, hv⟩ ⟨v', hv'⟩)
-    calc u * v * (u' * v') = u * (v * u') * v' := by group
-      _ = u * (u' * v) * v' := by rw [hc u' hu' v hv]
-      _ = (u * u') * (v * v') := by group
-      _ = (u' * u) * (v' * v) := by rw [h1, h2]
-      _ = u' * (u * v') * v := by group
-      _ = u' * (v' * u) * v := by rw [hc u hu v' hv']
-      _ = u' * v' * (u * v) := by group
-  refine ⟨⟨⟨fun x y => Subtype.ext (hcomm x x.2 y y.2)⟩⟩, fun x hx => ?_⟩
-  obtain ⟨u, hu, v, hv, rfl⟩ := hmem x hx
-  rw [Commute.mul_pow (hc u hu v hv) 3, hE.2 u hu, hE'.2 v hv, mul_one]
 
 theorem false_of_isElemAbelian_le_normalizer (hS4 : SectionFourHyp G)
     {P F : Subgroup (G ⧸ aschbacherSolvableCore 3 G)} (hP1 : P ≠ ⊥) (hP2 : IsPGroup 2 P)
@@ -164,7 +130,7 @@ theorem le_theta_of_le_thetaQuotCentralizer_of_l27 (hS4 : SectionFourHyp G)
     exact h.symm
   obtain ⟨E₀, hE₀, hE₀c⟩ := exists_isElemAbelian_card_of_l27 (η.symm.trans e)
   set E := E₀.map (L.map ρ).subtype with hE
-  have hEe : CFSG.Assembly.IsElemAbelian 3 E := isElemAbelian_map' _ hE₀
+  have hEe : CFSG.Assembly.IsElemAbelian 3 E := StandardType.ExcFrames.isElemAbelian_map_frame _ hE₀
   have hEc : Nat.card E = 27 := by
     rw [hE, Subgroup.card_map_of_injective (L.map ρ).subtype_injective, hE₀c]
   have hEK : E ≤ L.map ρ := Subgroup.map_subtype_le _
@@ -200,7 +166,7 @@ theorem le_theta_of_le_thetaQuotCentralizer_of_l27 (hS4 : SectionFourHyp G)
       exact (Commute.zpow_zpow_self (ρ a) i j).eq
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hρa3, one_zpow]
-  have hFe := isElemAbelian_sup_of_commute hEe hZe fun x _ y hy =>
+  have hFe := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hEe hZe fun x _ y hy =>
     (Subgroup.mem_center_iff.mp ((Subgroup.zpowers_le.mpr haZX) hy) x)
   have hFc : Nat.card (E ⊔ Subgroup.zpowers (ρ a) : Subgroup (G ⧸ N)) = 3 ^ 4 := by
     rw [card_sup_zpowers_of_not_mem haZX ha3X haE, hEc]
@@ -210,16 +176,6 @@ theorem le_theta_of_le_thetaQuotCentralizer_of_l27 (hS4 : SectionFourHyp G)
     sup_le (hEK.trans hKN) ((Subgroup.zpowers_le.mpr haZX).trans
       ((Subgroup.center_le_centralizer _).trans (Subgroup.centralizer_le_normalizer _)))
   exact false_of_isElemAbelian_le_normalizer hS4 hQ1 hQ2' hFe hFc hFN
-
-omit [Finite G] in
-theorem le_normalizer_inSubgroup_pCore (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((inSubgroup (CFSG.pCore 2) H : Subgroup G) : Set G) := by
-  have hle : inSubgroup (CFSG.pCore 2) H ≤ H := Subgroup.map_subtype_le _
-  have hn : ((inSubgroup (CFSG.pCore 2) H).subgroupOf H).Normal := by
-    rw [show (inSubgroup (CFSG.pCore 2) H).subgroupOf H = CFSG.pCore 2 H from
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective _]
-    exact CFSG.pCore_normal
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hn
 
 theorem commutator_le_theta_of_le_sup
     (hS4 : SectionFourHyp G) {A B U L : Subgroup G}

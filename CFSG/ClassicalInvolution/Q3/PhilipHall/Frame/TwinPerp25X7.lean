@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X6
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X3
 public import CFSG.ClassicalInvolution.Asc77.AscCX8E
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -13,7 +14,6 @@ namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25S.X
 
 open CFSG.ClassicalInvolution.Asc77.C25W (InFour mem_zStarOf_centralizer_conj_iff good_of_mem_zpowers
   exists_sq_mem_mod exists_conj_ge_sylow)
-open CFSG.ClassicalInvolution.Asc77.C25Y (mem_closure_pair)
 open CFSG.Open (classicalInvolutionOddCore fusionStronglyClosed)
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Disconnected CFSG.ClassicalInvolution.Disconnected.AschTight
@@ -74,7 +74,7 @@ theorem exists_badCompl_of_bad (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQ 
       · exact hyA
       · exact Subgroup.mul_mem _ hyA haA
     have hmem : ∀ g ∈ Subgroup.zpowers b, g = 1 ∨ g = b := fun g hg =>
-      mem_zpowers_of_sq hb2 hg
+      eq_one_or_eq_of_mem_zpowers hb2 hg
     refine ⟨x, hxA, ?_, ?_, ?_, ?_⟩
     · intro h
       rcases hmem x h with h | h

@@ -73,7 +73,7 @@ theorem q1RToral_centerPrimeE6TwE6 :
       exact hu1 ((MulAut.congr e).injective h')
     let J' : Subgroup (adjointGroup .E6 K) := J.map e.toMonoidHom
     have hJ' : CFSG.Open.IsComponentOf J' (ggAutFixedSubgroup (MulAut.congr e u)) := by
-      have hmap := CFSG.isComponentOf_map_mulEquiv e hJ
+      have hmap := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e hJ
       rw [← gdf_fixed_congr e u] at hmap
       exact hmap
     obtain ⟨hInv', hmark'⟩ :=
@@ -140,7 +140,7 @@ theorem q1RToral_centerPrimeE6TwE6 :
       exact hu1 ((MulAut.congr e).injective h')
     let J' : Subgroup (twistedE6RootGroup K σ) := J.map e.toMonoidHom
     have hJ' : CFSG.Open.IsComponentOf J' (ggAutFixedSubgroup (MulAut.congr e u)) := by
-      have hmap := CFSG.isComponentOf_map_mulEquiv e hJ
+      have hmap := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e hJ
       rw [← gdf_fixed_congr e u] at hmap
       exact hmap
     obtain ⟨hInv', hmark'⟩ :=

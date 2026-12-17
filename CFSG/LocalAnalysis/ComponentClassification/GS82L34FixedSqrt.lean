@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCenter
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionSemidirectTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CL34
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,7 +44,7 @@ theorem betaHat_eq_one_or_eq {K L : Subgroup X} (hK : ⁅K, K⁆ = K)
   have hodd : Odd (Nat.card F) := by rw [h7]; decide
   have hdvd := card_sl2_dvd hLK (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd) e
     q hqker
-  rw [card_sl2, h7] at hdvd
+  rw [card_SL_two_D4, h7] at hdvd
   have hle2 : Nat.card (imageHom hLK q).range ∣ 168 := by
     rw [← card_C₂]
     exact Subgroup.card_dvd_of_le hle
@@ -52,7 +54,7 @@ theorem betaHat_eq_one_or_eq {K L : Subgroup X} (hK : ⁅K, K⁆ = K)
     Subgroup.eq_of_le_of_card_ge hle (by rw [card_C₂, Nat.dvd_antisymm hle2 h168])
   obtain ⟨r, hrR, hr⟩ := exists_realization q hqS hqsurj (betaHat K hyN) (fun e => by
     rw [hqker]
-    exact mulEquiv_mem_center_iff _ e)
+    exact CFSG.ComponentClassification.GrSLit.L34Facts.mulEquiv_mem_center_iff _ e)
   have hcomm : ∀ s ∈ C₂, r * s = s * r := by
     intro s hs
     rw [← hrange] at hs
@@ -78,31 +80,6 @@ theorem betaHat_eq_one_or_eq {K L : Subgroup X} (hK : ⁅K, K⁆ = K)
       exact h2) e
     rw [MulEquiv.trans_apply, MulEquiv.symm_apply_eq] at h
     exact h
-
-theorem pPrimeCore_eq_bot {H : Type} [Group H] [Finite H] (hH : IsQuasisimple H)
-    (hZ : IsPGroup 2 ↥(center H)) (hL : Blueprint.LieModel (H ⧸ center H) .PSL 3 2 2) :
-    pPrimeCore 2 H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 H)) := pPrimeCore_coprime_card
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hH pPrimeCore_normal with
-    h | h
-  · rw [h, Subgroup.card_top, card_eq_card_quotient_mul_card_subgroup (center H),
-      CatLeafProof.X10CL.card_of_lieModel_L34 hL] at hcop
-    exact absurd (Nat.Coprime.coprime_dvd_right (dvd_mul_right 20160 _) hcop) (by norm_num)
-  · rcases (hZ.to_le h).card_eq_or_dvd with h1 | h2
-    · exact Subgroup.card_eq_one.mp h1
-    · exact absurd (Nat.Coprime.eq_one_of_dvd hcop h2) (by norm_num)
-
-theorem not_forall_conj_inl {H : Type} [Group H] {σ : MulAut H} (hσ1 : σ ≠ 1) :
-    ¬ ∀ k ∈ (SemidirectProduct.inl (φ := MonoidHom.id (MulAut H))).range,
-      (SemidirectProduct.inr σ)⁻¹ * k * SemidirectProduct.inr σ = k := by
-  intro h
-  refine hσ1 (MulEquiv.ext fun y => ?_)
-  have h1 := h _ ⟨y, rfl⟩
-  rw [← map_inv, ← SemidirectProduct.inl_aut_inv] at h1
-  have h2 : σ⁻¹ y = y := SemidirectProduct.inl_injective h1
-  calc σ y = σ (σ⁻¹ y) := by rw [h2]
-    _ = y := MulAut.apply_inv_self H σ y
 
 end FixedSqrt
 
@@ -137,7 +114,7 @@ theorem exists_fixed_central_sqrt
   have hL34 : IsL34Type (↥K ⧸ Open.fusionZStar ↥K) :=
     ((show Blueprint.LieModel (H ⧸ center H) .PSL 3 2 2 from hL).of_mulEquiv
       (QuotientGroup.congr _ _ (MonoidHom.ofInjective hinj) (Subgroup.map_center_eq _))).of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (fusionZStar_eq_center_of_pPrimeCore_eq_bot hOK).symm)
+      (QuotientGroup.quotientMulEquivOfEq (HarrisLit.N36.fusionZStar_eq_center hOK).symm)
   set π : H →* Jhat K := (jq K).comp ι.rangeRestrict with hπdef
   have hπinj : Function.Injective π := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

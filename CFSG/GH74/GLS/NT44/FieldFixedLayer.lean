@@ -200,7 +200,7 @@ theorem mapQuotient_eq_self_of_mem_glaPLayer {fullQ : Type} [Group fullQ] {x v y
     have himg_normal : ((M.subgroupOf C).map ψ).Normal := hMnorm.map ψ hψ_surj
     have hMcard : Nat.Coprime 2 (Nat.card (M.subgroupOf C)) := by
       have hodd : Odd (Nat.card (pPrimeCoreOf 2 (Subgroup.centralizer ({v} : Set G)))) :=
-        TwoThin.card_pPrimeCoreOf_odd _
+        Stage2.Signalizer.L52Two.odd_card_O _
       have hcop : Nat.Coprime 2 (Nat.card M) :=
         (Nat.coprime_two_left.mpr hodd).coprime_dvd_right
           (Subgroup.card_dvd_of_le

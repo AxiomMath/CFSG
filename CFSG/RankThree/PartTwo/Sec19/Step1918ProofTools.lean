@@ -23,6 +23,10 @@ import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 import CFSG.RankThree.PartTwo.KFacts.AutKinds
 import CFSG.RankThree.PartTwo.Sec19.O2Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -85,14 +89,14 @@ theorem four_le_localRank_of_pair {Y Q R F₁ F₂ : Subgroup G} (hQ : Q ≠ ⊥
     refine IsPGroup.comap_subtype ?_
     exact fun f => ⟨1, Subtype.ext (by simpa using hF₂.2 f f.2)⟩
   have hW₁card : Nat.card W₁ = 9 := by
-    rw [hW₁, Step198DProof.card_map_of_injOn π (Sec12.injOn_mk_of_coprime N hN3 hF₁3),
+    rw [hW₁, Sec13.card_map_eq_of_injOn π (Sec12.injOn_mk_of_coprime N hN3 hF₁3),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF₁Y).toEquiv, hF₁9]
   have hW₂card : Nat.card W₂ = 9 := by
-    rw [hW₂, Step198DProof.card_map_of_injOn π (Sec12.injOn_mk_of_coprime N hN3 hF₂3),
+    rw [hW₂, Sec13.card_map_eq_of_injOn π (Sec12.injOn_mk_of_coprime N hN3 hF₂3),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF₂Y).toEquiv, hF₂9]
   have hW₁₂ : ∀ x ∈ W₁, ∀ y ∈ W₂, x * y = y * x := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    apply Step1910O2Proof.mul_comm_of_commutator_eq_one
+    apply Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one
     rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, hπ1]
     exact hcomm _ (Subgroup.mem_subgroupOf.mp ha) _ (Subgroup.mem_subgroupOf.mp hb)
   have hW₁c : ∀ x ∈ W₁, ∀ y ∈ W₁, x * y = y * x := by
@@ -146,7 +150,7 @@ theorem four_le_localRank_of_pair {Y Q R F₁ F₂ : Subgroup G} (hQ : Q ≠ ⊥
         exact hy
   set W := W₁ ⊔ W₂ with hW
   have hWcard : Nat.card W = 81 := by
-    have h := Sec6.card_sup_mul_card_inf hW₁N
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hW₁N
     rw [hinf, Subgroup.card_bot, mul_one, hW₁card, hW₂card] at h
     exact h
   have hWmem : ∀ w ∈ W, ∃ x ∈ W₁, ∃ y ∈ W₂, w = x * y := by
@@ -238,7 +242,7 @@ theorem exists_lift {J X : Subgroup G} (hX3 : IsPGroup 3 X)
     have h1 := hfix a ha
     rw [Step199Proof.pCoreAct_mk ⟨a, hXJ ha⟩ k ⟨_, hmem⟩ rfl] at h1
     have h2 : k⁻¹ * ⟨_, hmem⟩ ∈ CFSG.pCore 2 J := QuotientGroup.eq.mp h1.symm
-    rw [Step1911EndProof.mem_pCore_iff] at h2
+    rw [Quasithin.szN4_mem_pCore_iff] at h2
     simpa using h2
   obtain ⟨y₀, hy₀, hy₀X⟩ := Step199Proof.exists_fixed_mem_coset hX3 hO3 hXO hk
   have hy₀J : y₀ ∈ J := by
@@ -247,7 +251,7 @@ theorem exists_lift {J X : Subgroup G} (hX3 : IsPGroup 3 X)
   set y₁ : J := ⟨y₀, hy₀J⟩ with hy₁def
   have hy₁ : (y₁ : J ⧸ CFSG.pCore 2 J) = (k : J ⧸ CFSG.pCore 2 J) := by
     apply QuotientGroup.eq.mpr
-    rw [Step1911EndProof.mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     have := O.inv_mem hy₀
     simpa [hy₁def] using this
   obtain ⟨a, m, hm3, hord⟩ :=
@@ -278,7 +282,7 @@ theorem exists_mem_of_conj_mem_range (hst : PartTwoStanding G) (hS : partTwoS G 
     ∃ y : J, (y : G) ∈ X ∧ (y : J ⧸ CFSG.pCore 2 J) = x := by
   have hXe := isE27_of_mem_partTwoE hX
   set ρ := (Step199Proof.pCoreAct J).comp (Subgroup.inclusion hXJ) with hρ
-  have hconj := Step1914TriProof.conj_injective_of_center_eq_bot' hZ
+  have hconj := conj_injective_of_center_bot hZ
   obtain ⟨a₀, ha₀⟩ := hx
   have hfix : ∀ a (ha : a ∈ X), Step199Proof.pCoreAct J ⟨a, hXJ ha⟩ x = x := by
     intro a ha
@@ -287,7 +291,7 @@ theorem exists_mem_of_conj_mem_range (hst : PartTwoStanding G) (hS : partTwoS G 
       congr 1
       exact Subtype.ext (congrArg Subtype.val (hXe.1.1.is_comm.comm ⟨a, ha⟩ ⟨a₀, a₀.2⟩))
     apply hconj
-    rw [← KFacts.mul_mulAutConj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change ρ ⟨a, ha⟩ * MulAut.conj x * (ρ ⟨a, ha⟩)⁻¹ = MulAut.conj x
     rw [← ha₀, hcomm, mul_inv_cancel_right]
   have hx3 : x ^ 3 = 1 := by
@@ -316,13 +320,13 @@ theorem pCoreOf_le_pCoreOf_of_eq_sup {K L : Subgroup G} (hLK : L ≤ K)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) (hOLL.trans (hLK.trans hKOK))
   have hPK : P ≤ K := sup_le (hOLL.trans hLK) hOKK
   have hLP : L ≤ Subgroup.normalizer (P : Set G) := by
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hLOL ha) x).mp hx)
     · intro a ha x hx
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hKOK (hLK ha)) x).mp hx)
   have hOP : OK ≤ Subgroup.normalizer (P : Set G) := by
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       have hxK : x ∈ K := hLK (hOLL hx)
       have h1 : a * x * a⁻¹ * x⁻¹ ∈ OK := by
@@ -349,7 +353,7 @@ theorem exists_quotientEquiv {K L : Subgroup G} (hLK : L ≤ K)
   have hsurj := Step1911EndProof.phiL_surjective hLK hKL
   have hker : φ.ker = CFSG.pCore 2 L := by
     ext l
-    rw [MonoidHom.mem_ker, Step1911EndProof.phiL_eq_one_iff, Step1911EndProof.mem_pCore_iff]
+    rw [MonoidHom.mem_ker, Step1911EndProof.phiL_eq_one_iff, Quasithin.szN4_mem_pCore_iff]
     constructor
     · intro h
       exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
@@ -383,19 +387,19 @@ theorem exists_elemAbelian_nine
     obtain ⟨D, hD, hD9⟩ := Sec13.exists_elemAbelian_nine_projImage_slPi hK hq
     set ψ' : CFSG.Assembly.RankThreeEven.projImage (Sec4.slPi π 3 (p ^ e) K) ≃* X :=
       ψ.symm.trans Subgroup.topEquiv with hψ'
-    have hDb := Sec13.isElemAbelian_map hD ψ'.toMonoidHom
+    have hDb := Quasithin.H.ZTrans.isElemAbelian_map_hom hD ψ'.toMonoidHom
     have hDb9 : Nat.card (D.map ψ'.toMonoidHom) = 9 := by
       rw [Subgroup.card_map_of_injective ψ'.injective, hD9]
     obtain ⟨S, -, hS, hS9, -⟩ := Sec13.exists_elemAbelian_map_eq (H := L) (M := ⊤) hDb
       (by rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; exact le_top)
-    refine ⟨S.map L.subtype, Subgroup.map_subtype_le _, Sec13.isElemAbelian_map hS _, ?_⟩
+    refine ⟨S.map L.subtype, Subgroup.map_subtype_le _, Quasithin.H.ZTrans.isElemAbelian_map_hom hS _, ?_⟩
     rw [Subgroup.card_map_of_injective L.subtype_injective, hS9, hDb9]
   ·
     obtain ⟨-, hZ, hinn, -⟩ := KFacts.ks18M12 _ hM12
     have hA := isE27_of_mem_partTwoE hctx.mem_partTwoE
     have hAL : A ≤ Subgroup.normalizer (L : Set G) := hctx.mem_lA.2.1
     set ρ := (Step199Proof.pCoreAct L).comp (Subgroup.inclusion hAL) with hρ
-    have hconj := Step1914TriProof.conj_injective_of_center_eq_bot' hZ
+    have hconj := conj_injective_of_center_bot hZ
     have hrange : ρ.range ≤ (MulAut.conj : L ⧸ CFSG.pCore 2 L →* MulAut _).range := by
       rintro _ ⟨a, rfl⟩
       obtain ⟨x, hx⟩ := hinn (ρ a) ⟨1, by
@@ -453,7 +457,7 @@ theorem exists_elemAbelian_nine
       rw [show (3 : ℕ) ^ 3 = 27 by norm_num, ← hA.2]
       exact Subgroup.card_dvd_of_le inf_le_left
     obtain ⟨k, hk3, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
-    refine ⟨A ⊓ L, inf_le_right, isElemAbelian_of_le hA.1 inf_le_left, ?_⟩
+    refine ⟨A ⊓ L, inf_le_right, Sec5.isElemAbelian_of_le hA.1 inf_le_left, ?_⟩
     interval_cases k
     · rw [hk] at h9; norm_num at h9
     · rw [hk] at h9; norm_num at h9

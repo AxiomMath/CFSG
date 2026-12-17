@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreConj
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,12 +29,9 @@ structure NatCounts (X S Z : Subgroup G) (m : ℕ) : Prop where
 
 section Helpers
 
-theorem relIndex_pos [Finite G] (H K : Subgroup G) : 0 < H.relIndex K :=
-  Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-
 theorem relIndex_le_of_le [Finite G] {H K : Subgroup G} (L : Subgroup G) (h : H ≤ K) :
     K.relIndex L ≤ H.relIndex L :=
-  Nat.le_of_dvd (relIndex_pos H L) (Subgroup.relIndex_dvd_of_le_left L h)
+  Nat.le_of_dvd (relIndex_pos_of_finite H L) (Subgroup.relIndex_dvd_of_le_left L h)
 
 theorem exists_offender [Finite G] {S Q : Subgroup G} (hJ : ¬ thompsonJ S ≤ Q) :
     ∃ A : Subgroup G, IsMaxElemAbelian S A ∧ ¬ A ≤ Q := by
@@ -80,8 +78,8 @@ theorem eq_sup_centralizer_of_count [Finite G] {Z M L : Subgroup G} {n : ℕ} (h
   rw [hZD] at hfac
   set a := (Z ⊓ Subgroup.centralizer (L : Set G)).relIndex Z with ha
   set b := (Z ⊔ D).relIndex M with hb
-  have ha_pos : 0 < a := relIndex_pos _ _
-  have hb_pos : 0 < b := relIndex_pos _ _
+  have ha_pos : 0 < a := relIndex_pos_of_finite _ _
+  have hb_pos : 0 < b := relIndex_pos_of_finite _ _
   have hb1 : b = 1 := by
     have h1 : a * b ≤ a * 1 := by rw [mul_one, ← hfac]; exact hcount.trans hge
     exact le_antisymm (Nat.le_of_mul_le_mul_left h1 ha_pos) hb_pos
@@ -161,7 +159,7 @@ theorem pu1_of_counts (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X)
   set W := omegaOneCenterOf J with hW
   set WQ := omegaOneCenterOf (thompsonJ Q) with hWQ
   have hSX : S ≤ X := h.le_self
-  have hJS : J ≤ S := thompsonJ_le_self S
+  have hJS : J ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hJX : J ≤ X := hJS.trans hSX
   have hLX : L ≤ X := pResidualOf_le_self X
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := le_normalizer_pResidualOf X
@@ -229,7 +227,7 @@ theorem pu1_of_counts (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X)
     show s ∈ Subgroup.centralizer (W : Set G)
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    obtain ⟨z, hz, c, hc, hwzc⟩ := mem_sup_of_le_normalizer (N := Z) (K := D) hDZ
+    obtain ⟨z, hz, c, hc, hwzc⟩ := ABGTheoremB.exists_mul_of_mem_sup (A := Z) (B := D) hDZ
       (hMD (le_sup_left (a := W) (b := Z) hw))
     obtain ⟨hcM, hcL⟩ := hc
     obtain ⟨a', ha', q, hq, hsaq, hza'⟩ := hN.residual_inf_le A₀ hA₀ hA₀Q s hs
@@ -284,3 +282,30 @@ theorem pu1_of_counts (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X)
 end Main
 
 end CFSG.Quasithin.F53Push
+
+end
+
+namespace CFSG.Quasithin.St84.Setup
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem cj_conjJoin_le_of_le {H Z : Subgroup G} {g : G}
+    (hH : CFSG.Quasithin.F53Push.cj g H ≤ H) (hZ : CFSG.Quasithin.F53Push.cj g Z ≤ Z) :
+    CFSG.Quasithin.F53Push.cj g (CFSG.Quasithin.F53Push.conjJoin H Z) ≤
+      CFSG.Quasithin.F53Push.conjJoin H Z := by
+  rw [CFSG.Quasithin.F53Push.cj, Subgroup.map_le_iff_le_comap]
+  refine CFSG.Quasithin.F53Push.conjJoin_le fun h hh => ?_
+  rintro _ ⟨z, hz, rfl⟩
+  rw [Subgroup.mem_comap]
+  have hgh : g * h * g⁻¹ ∈ H := hH (Subgroup.mem_map_of_mem _ hh)
+  have hgz : g * z * g⁻¹ ∈ Z := hZ (Subgroup.mem_map_of_mem _ hz)
+  have hmem := CFSG.Quasithin.F53Push.cj_le_conjJoin (J := Z) hgh
+    (Subgroup.mem_map_of_mem (MulAut.conj (g * h * g⁻¹)).toMonoidHom hgz)
+  show g * (h * z * h⁻¹) * g⁻¹ ∈ CFSG.Quasithin.F53Push.conjJoin H Z
+  convert hmem using 1
+  show g * (h * z * h⁻¹) * g⁻¹ =
+    g * h * g⁻¹ * (g * z * g⁻¹) * (g * h * g⁻¹)⁻¹
+  group
+
+end CFSG.Quasithin.St84.Setup

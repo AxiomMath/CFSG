@@ -23,7 +23,7 @@ theorem s16e_mem_sig_of_elem (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.e
     p ∈ D.sig := by
   by_cases hsm : p = 3 ∧ r ≤ 13
   · obtain ⟨rfl, hr13⟩ := hsm
-    rw [s16c1610_dParam_three] at hsym
+    rw [s16n9b_dParam_three] at hsym
     exact s16e_mem_sig_three_of_symSum D hx h4 h61 h127 hset.hyp16 hV hr13 hsym
   · by_cases h6 : 6 ≤ r
     · exact s16e_mem_sig_of_elem_core D hSg h127 h1110 hV hset hconc hs hp h6 hE

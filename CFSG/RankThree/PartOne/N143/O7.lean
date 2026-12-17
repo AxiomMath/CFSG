@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.N143.SectionListLie
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 

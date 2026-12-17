@@ -99,14 +99,6 @@ private theorem chiZ_sum
 private def finE6 {j : Fin 7} (hj : j.val < 6) : Fin Tag.E6.rank :=
   ⟨j.val, by rw [show Tag.E6.rank = 6 from rfl]; exact hj⟩
 
-private theorem cast_sum_cartan (i : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ℤ) :
-    (∑ k, (x k : ZMod 3) * (Tag.E6.cartan i k : ZMod 3)) =
-      ((∑ l, Tag.E6.cartan i l * x l : ℤ) : ZMod 3) := by
-  rw [Int.cast_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Int.cast_mul]
-  ring
-
 private theorem chiZ_genActZ_expand {j : Fin 7} (hj : j.val < 6)
     (v : Fin Tag.E6.rank → ZMod 3) (x : Fin Tag.E6.rank → ℤ) :
     chiZ (genActZ j v) x = chiZ v x -
@@ -176,11 +168,6 @@ private theorem add_map_sum_single (f : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E
   rw [map_zsmul]
   rfl
 
-private theorem sum_single_decomp (x : Fin Tag.E6.rank → ℤ) :
-    x = ∑ i, x i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-  ext k
-  simp [Finset.sum_apply, Pi.single_apply]
-
 private theorem chiZ_map_of_basis
     (f : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))
     (hadd : ∀ x y, f (x + y) = f x + f y) (v : Fin Tag.E6.rank → ZMod 3) (c : ZMod 3)
@@ -193,18 +180,6 @@ private theorem chiZ_map_of_basis
   rw [chiZ_smul, hb i]
   ring
 
-private theorem iform_sum_sum
-    {ι κ : Type*} (s : Finset ι) (t : Finset κ)
-    (a : ι → ℤ) (u : ι → Fin Tag.E6.rank → ℤ) (b : κ → ℤ)
-    (v : κ → Fin Tag.E6.rank → ℤ) :
-    iform (∑ i ∈ s, a i • u i) (∑ j ∈ t, b j • v j) =
-      ∑ i ∈ s, ∑ j ∈ t, a i * (b j * iform (u i) (v j)) := by
-  rw [iform_finset_sum_left]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [iform_finset_sum_right]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [iform_smul_left, iform_smul_right]
-
 private theorem iform_map_of_basis
     (f : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))
     (hadd : ∀ x y, f (x + y) = f x + f y)
@@ -212,7 +187,7 @@ private theorem iform_map_of_basis
       iform (Pi.single i 1 : Fin Tag.E6.rank → ℤ) (Pi.single j 1))
     (x y : Fin Tag.E6.rank → ℤ) : iform (f x) (f y) = iform x y := by
   conv_lhs => rw [add_map_sum_single f hadd x, add_map_sum_single f hadd y]
-  conv_rhs => rw [sum_single_decomp x, sum_single_decomp y]
+  conv_rhs => rw [NTPlane.pi_eq_sum x, NTPlane.pi_eq_sum y]
   rw [iform_sum_sum, iform_sum_sum]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [hgram i j]
@@ -247,10 +222,6 @@ private theorem E6G_map_kernelRoots_inv
     (hβ : β ∈ kernelRoots (e6Chi v)) : D.toFun β ∈ kernelRoots (e6Chi v') := by
   rw [mem_kernelRoots_iff] at hβ ⊢
   exact ⟨(D.root_iff β).2 hβ.1, by rw [hchi, D.inv']; exact hβ.2⟩
-
-private theorem isRoot_of_mem_componentRoots' {χ : Multiplicative (Fin Tag.E6.rank → ℤ) →*
-    Multiplicative (ZMod 3)} {i : KernelComponent χ} {γ : Fin Tag.E6.rank → ℤ}
-    (h : γ ∈ componentRoots χ i) : IsRoot Tag.E6 γ := (Classical.choose h).1
 
 private theorem E6G_mk_eq_mk_iff
     (D : E6G) (v v' : Fin Tag.E6.rank → ZMod 3)
@@ -326,50 +297,6 @@ private theorem E6G_componentRoots_image
     refine ⟨hkg, ?_⟩
     have := (E6G_mk_eq_mk_iff D v v' hchi hγ hβ).1 hγi
     simpa only [D.inv'] using this
-
-private theorem closure_conj_subset {S T : Set (WeylGroup Tag.E6)} {u : WeylGroup Tag.E6}
-    (h : ∀ s ∈ S, u * s * u⁻¹ ∈ T) :
-    ∀ w ∈ Subgroup.closure S, u * w * u⁻¹ ∈ Subgroup.closure T := by
-  have hle : Subgroup.closure S ≤
-      (Subgroup.closure T).comap (MulAut.conj u).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    exact (Subgroup.mem_comap).2 (Subgroup.subset_closure (h s hs))
-  intro w hw
-  simpa [MulAut.conj_apply] using hle hw
-
-private theorem twistInner_smul_image
-    (i : Fin Tag.E6.rank)
-    (Ψ : Set (Fin Tag.E6.rank → ℤ))
-    (τ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))
-    (hΨ : ∀ γ ∈ Ψ, IsRoot Tag.E6 γ) :
-    twistInner ((fun x => simple Tag.E6 i • x) '' Ψ)
-      (fun x => simple Tag.E6 i • (τ (simple Tag.E6 i • x))) ↔ twistInner Ψ τ := by
-  set g : WeylGroup Tag.E6 := simple Tag.E6 i with hg
-  have hgg : g * g = 1 := (coxeterSystem Tag.E6).simple_mul_simple_self i
-  constructor
-  · rintro ⟨w, hw, hact⟩
-    refine ⟨g⁻¹ * w * g, ?_, fun δ hδ => ?_⟩
-    · refine closure_conj_subset (u := g⁻¹) ?_ w hw
-      rintro s ⟨γ, ⟨ε, hε, rfl⟩, rfl⟩
-      refine ⟨ε, hε, ?_⟩
-      rw [rootReflection_smul_root g (hΨ ε hε)]
-      group
-    · have h := hact (g • δ) ⟨δ, hδ, rfl⟩
-      simp only [smul_smul, hgg, one_smul] at h
-      have h2 := congrArg (fun x => g⁻¹ • x) h
-      simpa [← mul_smul, mul_assoc] using h2
-  · rintro ⟨w, hw, hact⟩
-    refine ⟨g * w * g⁻¹, ?_, fun γ hγ => ?_⟩
-    · refine closure_conj_subset (u := g) ?_ w hw
-      rintro s ⟨ε, hε, rfl⟩
-      exact ⟨g • ε, ⟨ε, hε, rfl⟩, (rootReflection_smul_root g (hΨ ε hε)).symm⟩
-    · obtain ⟨δ, hδ, rfl⟩ := hγ
-      have h := hact δ hδ
-      show g • (τ (g • (g • δ))) = (g * w * g⁻¹) • (g • δ)
-      rw [smul_smul, hgg, one_smul, h, mul_smul, mul_smul]
-      have hcancel : g⁻¹ • (g • δ) = δ := by rw [← mul_smul, inv_mul_cancel, one_smul]
-      rw [hcancel]
 
 private theorem twistInner_neg_image
     (Ψ : Set (Fin Tag.E6.rank → ℤ))

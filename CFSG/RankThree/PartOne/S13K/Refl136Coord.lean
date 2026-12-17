@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S13K.ReflAlg
 public import CFSG.RankThree.PartOne.S13K.Sp6Refl
 public import CFSG.RankThree.PartOne.S13K.Sp6Reps
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

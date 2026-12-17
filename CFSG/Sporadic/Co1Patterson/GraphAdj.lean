@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.GraphPartition
-public import Certificates.Certificate21152
 public import CFSG.Sporadic.Co1Patterson.GraphDefs
+import Certificates.Kernel.Co1P.C21152
+public import CFSG.Sporadic.Co1Patterson.GraphRonanInputs
 
 public section
 
@@ -16,20 +17,11 @@ open Subgroup CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.Sma
   CFSG.Sporadic.Co1Patterson.Native Matrix
 open CFSG.Blueprint (NativeSporadic.Co1)
 
-theorem ronan_check1 : ronanCheck1 = true :=
-  Certificates.certificate21152
-
-theorem aeCheck_true : aeCheck = true := by
-  have h := ronan_check1
-  unfold ronanCheck1 at h
-  simp only [Bool.and_eq_true] at h
-  exact h.1.1
-
 theorem aeCheck_parts :
     1 ≤ aeIdx ∧ aeIdx ≤ 190 ∧
     conjA (gEl aeIdx) (gElInv aeIdx) = Native.mul iotaARows (repRows 1) ∧
     qPts.contains (Native.mul (Native.mul (repXi 1) iotaARows) (repX 1)) = false := by
-  have h := aeCheck_true
+  have h := CertificateChecks.KernelCo1P.ae
   unfold aeCheck at h
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq,
     decide_eq_true_eq, beq_iff_eq, Bool.not_eq_true'] at h
@@ -63,17 +55,11 @@ theorem vE_ne_vA : vE ≠ vA := by
   rw [h, vCode_vA] at h2
   exact absurd h2 (by decide)
 
-theorem aNC_mul_self : aNC * aNC = 1 := by
-  have h := pow_orderOf_eq_one aNC
-  rw [orderOf_aNC] at h
-  rw [← sq]
-  exact h
-
 theorem vt_mul_self (v : Vt) : (v : NativeSporadic.Co1) * v = 1 := by
   obtain ⟨g, hg⟩ := isConj_iff.1 v.2
   rw [← hg]
   calc g * aNC * g⁻¹ * (g * aNC * g⁻¹) = g * (aNC * aNC) * g⁻¹ := by group
-    _ = 1 := by rw [aNC_mul_self, mul_one, mul_inv_cancel]
+    _ = 1 := by rw [HardMathSupport.Cooperstein.Coordinator.FFSporadic.aNC_sq, mul_one, mul_inv_cancel]
 
 theorem ncard_fix_aNC :
     {w : Fin 24 → ZMod 2 | matHom aNC *ᵥ w = w}.ncard = 2 ^ 16 := by
@@ -103,7 +89,7 @@ theorem a2_adj_vA_vE : (a2Graph aNC).Adj vA vE := by
   have hq' : ¬ inQa vE := fun h => absurd (hq.1 h) (by decide)
   have ho' : orderOf (aNC * (vE : NativeSporadic.Co1)) = 2 := ho
   have hcomm : aNC * (vE : NativeSporadic.Co1) = vE * aNC :=
-    comm_of_orderOf_two (G := NativeSporadic.Co1) aNC_mul_self (vt_mul_self vE) ho'
+    comm_of_orderOf_two (G := NativeSporadic.Co1) HardMathSupport.Cooperstein.Coordinator.FFSporadic.aNC_sq (vt_mul_self vE) ho'
   obtain ⟨h1, h190, hconj, hnq⟩ := aeCheck_parts
   refine ⟨vE_ne_vA.symm, hcomm, ?_, ?_, ?_⟩
   ·
@@ -150,14 +136,14 @@ theorem a2_adj_vA_iff (v : Vt) : (a2Graph aNC).Adj vA v ↔ v ∈ cOrb vE := by
       calc aNC * (v : NativeSporadic.Co1) * (aNC * v) = aNC * (v * aNC) * v := by group
         _ = aNC * (aNC * v) * v := by rw [← hcomm]
         _ = (aNC * aNC) * (v * v) := by group
-        _ = 1 := by rw [aNC_mul_self, vt_mul_self, mul_one]
+        _ = 1 := by rw [HardMathSupport.Cooperstein.Coordinator.FFSporadic.aNC_sq, vt_mul_self, mul_one]
     have hav1 : aNC * (v : NativeSporadic.Co1) ≠ 1 := by
       intro h1
       apply hne
       apply Subtype.ext
       show aNC = v
       have := congrArg (aNC * ·) h1
-      rw [← mul_assoc, aNC_mul_self, one_mul, mul_one] at this
+      rw [← mul_assoc, HardMathSupport.Cooperstein.Coordinator.FFSporadic.aNC_sq, one_mul, mul_one] at this
       exact this.symm
     have hord : ordA v = 2 := orderOf_eq_prime (G := NativeSporadic.Co1) hav hav1
     have hinq : ¬ inQa v := by

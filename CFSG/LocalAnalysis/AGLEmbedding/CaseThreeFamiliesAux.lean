@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -90,7 +91,7 @@ theorem isCyclic_centralizer_of_forall_mem {p : ℕ} (hp : p.Prime) (hodd : p �
     IsCyclic (Subgroup.centralizer (K : Set X)) := by
   by_contra hnc
   obtain ⟨F, hFC, hF, hFcard⟩ := exists_isElemAbelian_card_sq_of_two_le_pRank hp
-    (two_le_pRank_of_isPGroup_not_isCyclic hp hodd
+    (LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hodd
       (isPGroup_centralizer_of_forall_mem hp hodd hcore hKn hmem) hnc)
   have hFZ : F ≤ (Subgroup.center K).map K.subtype := by
     intro x hx

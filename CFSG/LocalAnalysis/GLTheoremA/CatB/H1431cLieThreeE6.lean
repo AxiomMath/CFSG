@@ -27,7 +27,7 @@ theorem lieS3_noL2_e6
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.E6 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)

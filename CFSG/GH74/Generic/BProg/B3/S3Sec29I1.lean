@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29I
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -35,17 +36,6 @@ theorem rho7_eq_one_iff (J : Subgroup G) (e : kBar J ≃* alternatingGroup (Fin 
     show ((e (QuotientGroup.mk' (pPrimeCore 2 ↥J) g) : alternatingGroup (Fin 7)) : Perm (Fin 7)) = 1
     rw [h2, map_one]
     rfl
-
-theorem eq_one_of_mem_pPrimeCore {X : Type} [Group X] [Finite X] {g : X}
-    (hg : g ∈ pPrimeCore 2 X) (h2 : ∃ n : ℕ, orderOf g = 2 ^ n) : g = 1 := by
-  obtain ⟨n, hn⟩ := h2
-  have hdvd : orderOf g ∣ Nat.card (pPrimeCore 2 X) := Subgroup.orderOf_dvd_natCard _ hg
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := CFSG.pPrimeCore_coprime_card
-  have h1 : orderOf g = 1 := by
-    rw [hn] at hdvd ⊢
-    have := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left n hcop) hdvd
-    exact this
-  exact orderOf_eq_one_iff.1 h1
 
 theorem rho7_eq_one_of_two_elt (J : Subgroup G) (e : kBar J ≃* alternatingGroup (Fin 7)) {g : ↥J}
     (h2 : ∃ n : ℕ, orderOf g = 2 ^ n) (hg : rho7 J e g = 1) : g = 1 :=
@@ -82,7 +72,7 @@ theorem two_invol_of_A7 {J H T : Subgroup G} (hJ : IsA7Bar J) (hHJ : H ≤ J) (h
       rw [hQ]
       exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hTH).symm.toMonoidHom
         (Subgroup.subgroupOfEquivOfLe hTH).symm.surjective
-    exact S3Sec29I.perfect_sylow_two_not_cyclic hperfH heven Q hQc
+    exact perfect_sylow_two_not_cyclic hperfH heven Q hQc
   set ρT : ↥T →* Perm (Fin 7) := (rho7 J e).comp (Subgroup.inclusion hTJ) with hρT
   have hinj : Function.Injective ρT := rho7_injective_on e hTJ hT.isPGroup
   let eT : ↥T ≃* ↥ρT.range := MonoidHom.ofInjective hinj
@@ -127,7 +117,7 @@ theorem no_perfect_centralizing_invol {J H : Subgroup G} (hJ : IsA7Bar J) (hHJ :
   have hρv2 : ρ v' * ρ v' = 1 := by rw [← map_mul, hv'2, map_one]
   have hρvA : ρ v' ∈ alternatingGroup (Fin 7) := (e _).2
   have hsq : ρ v' ^ 2 = 1 := by rw [pow_two]; exact hρv2
-  have hcard : (ρ v').support.card = 4 := by
+  have hcard : (ρ v').supportFinset.card = 4 := by
     rcases CFSG.GH74.GLS.IVK.A7.involution_cycleType (ρ v') hsq hρv1 with h | h | h
     · exfalso
       have hs := Equiv.Perm.sign_of_cycleType (ρ v')

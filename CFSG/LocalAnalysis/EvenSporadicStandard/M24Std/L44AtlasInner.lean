@@ -13,11 +13,6 @@ open CFSG.RankThree.PartTwo.KFacts.KS21.L44 (F4 M PL center_M center_PL)
 
 abbrev unitMat (i j : Fin 4) : Matrix (Fin 4) (Fin 4) F4 := single i j 1
 
-theorem scalars_F4 : scalars 4 F4 = ⊥ := (scalars_eq_center 4 F4).trans center_M
-
-theorem proj_injective_F4 : Function.Injective (proj 4 F4) :=
-  (MonoidHom.ker_eq_bot_iff _).mp (by rw [ker_proj, scalars_F4])
-
 theorem map_transvection (ρ : F4 ≃+* F4) {i j : Fin 4} (h : i ≠ j) (c : F4) :
     Matrix.SpecialLinearGroup.map ρ.toRingHom (Matrix.SpecialLinearGroup.transvection h c) =
       Matrix.SpecialLinearGroup.transvection h (ρ c) := by
@@ -25,7 +20,7 @@ theorem map_transvection (ρ : F4 ≃+* F4) {i j : Fin 4} (h : i ≠ j) (c : F4)
   ext a b
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
     Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
-    Matrix.single_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    Matrix.single_apply, RingEquiv.toRingHom_eq_coe]
   split_ifs <;> simp_all
 
 theorem transvection_inv_transpose {i j : Fin 4} (h : i ≠ j) :

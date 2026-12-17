@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SimsF5LatInputs
 public import Certificates.Kernel.SimsF5.Checks
 public import CFSG.Certificates.Kernel.SimsF5.Sound
 public import CFSG.Certificates.Kernel.CosetLat.Sound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -12,16 +14,13 @@ namespace CertificateChecks.KernelSimsF5
 open CFSG.Quasithin.SimsF5Lat CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.Clos CFSG.KC.CosetLat
   CFSG.KC.SimsF5
 
-theorem andB_true_iff7600 {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
 theorem allIx_iff (l : List (List (List Nat))) (f : Nat → List (List Nat) → Bool) (i₀ : Nat) :
     allIx l f i₀ = true ↔ ∀ i < l.length, f (i₀ + i) (l.getD i []) = true := by
   induction l generalizing i₀ with
   | nil => simp [allIx]
   | cons x l ih =>
     change andB (f i₀ x) (allIx l f (Nat.succ i₀)) = true ↔ _
-    rw [andB_true_iff7600, ih]
+    rw [CFSG.KC.LQT.P.andB_iff, ih]
     constructor
     · rintro ⟨h0, h⟩ i hi
       cases i with
@@ -41,11 +40,6 @@ theorem allIx_zero {l : List (List (List Nat))} {f : Nat → List (List Nat) →
 theorem add6_lt {t : Nat} (ht : t < 6) : Nat.add 6 t < 28 := by
   change 6 + t < 28
   omega
-
-theorem notB_beq_zero {x : Nat} (h : x ≠ 0) : notB (Nat.beq x 0) = true := by
-  cases x with
-  | zero => exact absurd rfl h
-  | succ n => rfl
 
 @[expose] def elList : List GL6F3 :=
   f5TGens ++ [f5XA, f5XB, f5XM1, f5XM2, f5XM0, f5XA, f5XM0, f5R2, f5R3, f5R4, f5R5, f5R6, f5R7,
@@ -137,13 +131,13 @@ theorem T_facts :
     (∀ k < 128, ∃ g ∈ memL 0, matCode 3 6 6 (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) = TE k) ∧
       Nat.card (memL 0) = 128 ∧
       ∀ g ∈ memL 0, ∃ k < 128, matCode 3 6 6 (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) = TE k := by
-  have h := (allN_iff _ _).1 ch7600t
+  have h := (CFSG.KC.Misc.Clos.allN_iff _ _).1 ch7600t
   have ht : ∀ k < 128, treeAt m6 l6ONE EL f5TGens.length TE TP k = true := fun k hk =>
-    (andB_eq_true (h k hk)).1
+    (CFSG.KS.Mat3.andB_true3 (h k hk)).1
   have hs : ∀ k < 128, sortAt 128 TE TS k = true := fun k hk =>
-    (andB_eq_true (andB_eq_true (h k hk)).2).1
+    (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (h k hk)).2).1
   have hc : ∀ k < 128, closedAt m6 EL f5TGens.length 128 TE TC k = true := fun k hk =>
-    (andB_eq_true (andB_eq_true (h k hk)).2).2
+    (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (h k hk)).2).2
   obtain ⟨h1, -, h3⟩ := clos_card m6_enc f5TGens T_code (by norm_num) ht hs
   obtain ⟨h4, h5⟩ := h3 hc
   exact ⟨h1, h4, h5⟩
@@ -152,10 +146,10 @@ theorem rep_code : ∀ a < 16,
     matCode 3 6 6 (elG (12 + a) : Matrix (Fin 6) (Fin 6) (ZMod 3)) = RC a := fun a ha =>
   el_code (12 + a) (by omega)
 
-theorem UE_zero : Nat.beq (UE 0) l6ONE = true := (andB_eq_true ch7600u).1
+theorem UE_zero : Nat.beq (UE 0) l6ONE = true := (CFSG.KS.Mat3.andB_true3 ch7600u).1
 
 theorem U_trans : ∀ i < 405, transAt m6 RC 16 TE 128 UE UR i = true :=
-  (allN_iff _ _).1 (andB_eq_true ch7600u).2
+  (CFSG.KC.Misc.Clos.allN_iff _ _).1 (CFSG.KS.Mat3.andB_true3 ch7600u).2
 
 theorem U_code :
     ∀ i < 405, ∃ u : GL6F3, matCode 3 6 6 (u : Matrix (Fin 6) (Fin 6) (ZMod 3)) = UE i :=
@@ -193,14 +187,14 @@ theorem mem_tab {t n o : ℕ} (h0 : 0 < t) (ht : t < 6) (h : memOK t n o = true)
     Nat.beq (UE (MJ (Nat.add o 0))) l6ONE = true ∧
     ∀ i < n, ctabAt m6 (LG t) (LL t).length TE 128 (fun i => UE (MJ (Nat.add o i))) n
       (fun r => CR (Nat.add (Nat.add 3240 (Nat.mul 8 o)) r)) i = true := by
-  obtain ⟨hm0, h⟩ := andB_eq_true h
-  obtain ⟨hmj, hc⟩ := andB_eq_true h
-  refine ⟨fun i hi => U_code _ (Nat.blt_eq.mp ((allN_iff _ _).1 hmj i hi)), ?_, ?_⟩
+  obtain ⟨hm0, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hmj, hc⟩ := CFSG.KS.Mat3.andB_true3 h
+  refine ⟨fun i hi => U_code _ (Nat.blt_eq.mp ((CFSG.KC.Misc.Clos.allN_iff _ _).1 hmj i hi)), ?_, ?_⟩
   · change Nat.beq (UE (MJ o)) l6ONE = true
     rw [Nat.eq_of_beq_eq_true hm0]
     exact UE_zero
   · rw [len_LL_pos h0 ht]
-    exact (allN_iff _ _).1 hc
+    exact (CFSG.KC.Misc.Clos.allN_iff _ _).1 hc
 
 theorem mem_le {t n o : ℕ} (h0 : 0 < t) (ht : t < 6) (hn : 0 < n) (h : memOK t n o = true) :
     Nat.card (memL t) ≤ 128 * n := by
@@ -210,18 +204,18 @@ theorem mem_le {t n o : ℕ} (h0 : 0 < t) (ht : t < 6) (hn : 0 < n) (h : memOK t
 
 theorem sub_dvd {t N nK oE oC oK : ℕ} (ht : t < 6) (hN : 0 < N)
     (h : subOK t N nK oE oC oK = true) : N ∣ Nat.card (memL t) := by
-  obtain ⟨hw, hl⟩ := andB_eq_true h
+  obtain ⟨hw, hl⟩ := CFSG.KS.Mat3.andB_true3 h
   have hK : ∀ j < nK, ∃ g ∈ memL t,
       matCode 3 6 6 (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) = SK (Nat.add oK j) := by
     intro j hj
-    obtain ⟨h1, h2⟩ := andB_eq_true ((allN_iff _ _).1 hw j hj)
+    obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 hw j hj)
     rw [← len_LL ht] at h1
     obtain ⟨g, hg, hge⟩ := wordG_mem m6_enc (LL t) (LG_code ht) h1
     exact ⟨g, hg, hge.trans (Nat.eq_of_beq_eq_true h2)⟩
-  have hl' := (allN_iff _ _).1 hl
-  exact dvd_card_of_clos m6_enc hK hN (fun k hk => (andB_eq_true (hl' k hk)).1)
-    (fun k hk => (andB_eq_true (andB_eq_true (hl' k hk)).2).1)
-    (fun k hk => (andB_eq_true (andB_eq_true (hl' k hk)).2).2)
+  have hl' := (CFSG.KC.Misc.Clos.allN_iff _ _).1 hl
+  exact dvd_card_of_clos m6_enc hK hN (fun k hk => (CFSG.KS.Mat3.andB_true3 (hl' k hk)).1)
+    (fun k hk => (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (hl' k hk)).2).1)
+    (fun k hk => (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 (hl' k hk)).2).2)
 
 theorem T_dvd {t : ℕ} (ht : t < 6) : 128 ∣ Nat.card (memL t) := by
   rw [← T_facts.2.1]
@@ -253,7 +247,7 @@ theorem XM2_M0 : elG 10 ∈ memL 5 := inc_mem 4 4 5 (by decide) (by decide) (by 
   (by norm_num) (by norm_num)
 
 theorem XA_not_B : elG 7 ∉ memL 2 := by
-  have h := (allN_iff _ _).1 ch7600not
+  have h := (CFSG.KC.Misc.Clos.allN_iff _ _).1 ch7600not
   rw [← el_code 7 (by norm_num)] at h
   obtain ⟨hU, h1, hc⟩ := mem_tab (t := 2) (n := 3) (o := 3) (by norm_num) (by norm_num) ch7600mB
   exact notIn_sound m6_enc T_facts.2.2
@@ -263,27 +257,23 @@ theorem card_eq {t n : ℕ} (hle : Nat.card (memL t) ≤ n) (hd : n ∣ Nat.card
     Nat.card (memL t) = n :=
   card_eq_of_dvd_of_le hd hle
 
-theorem dvd_of_lcm {a b c n : ℕ} (h : Nat.lcm a b = c) (ha : a ∣ n) (hb : b ∣ n) : c ∣ n := by
-  rw [← h]
-  exact Nat.lcm_dvd ha hb
-
 theorem card_A : Nat.card (memL 1) = 384 :=
   card_eq (mem_le (by norm_num) (by norm_num) (by norm_num) ch7600mA)
-    (dvd_of_lcm (by decide) (T_dvd (by norm_num)) (sub_dvd (by norm_num) (by norm_num) ch7600sA))
+    (CFSG.dvd_of_lcm (by decide) (T_dvd (by norm_num)) (sub_dvd (by norm_num) (by norm_num) ch7600sA))
 
 theorem card_B : Nat.card (memL 2) = 384 :=
   card_eq (mem_le (by norm_num) (by norm_num) (by norm_num) ch7600mB)
-    (dvd_of_lcm (by decide) (T_dvd (by norm_num)) (sub_dvd (by norm_num) (by norm_num) ch7600sB))
+    (CFSG.dvd_of_lcm (by decide) (T_dvd (by norm_num)) (sub_dvd (by norm_num) (by norm_num) ch7600sB))
 
 theorem card_M1 : Nat.card (memL 3) = 1152 :=
   card_eq (mem_le (by norm_num) (by norm_num) (by norm_num) ch7600mM1)
-    (dvd_of_lcm (by decide) (T_dvd (by norm_num))
+    (CFSG.dvd_of_lcm (by decide) (T_dvd (by norm_num))
       (sub_dvd (by norm_num) (by norm_num) ch7600sM1))
 
 theorem card_M2 : Nat.card (memL 4) = 1920 :=
   card_eq (mem_le (by norm_num) (by norm_num) (by norm_num) ch7600mM2)
-    (dvd_of_lcm (a := 384) (b := 5) (by decide)
-      (dvd_of_lcm (a := 128) (b := 3) (by decide) (T_dvd (by norm_num))
+    (CFSG.dvd_of_lcm (a := 384) (b := 5) (by decide)
+      (CFSG.dvd_of_lcm (a := 128) (b := 3) (by decide) (T_dvd (by norm_num))
         (sub_dvd (by norm_num) (by norm_num) ch7600sM2a))
       (sub_dvd (by norm_num) (by norm_num) ch7600sM2b))
 
@@ -295,25 +285,25 @@ theorem M2_le_M0 : memL 4 ≤ memL 5 :=
 
 theorem card_M0 : Nat.card (memL 5) = 51840 :=
   card_eq M0_le
-    (dvd_of_lcm (a := 5760) (b := 81) (by decide)
-      (dvd_of_lcm (a := 1152) (b := 1920) (by decide)
+    (CFSG.dvd_of_lcm (a := 5760) (b := 81) (by decide)
+      (CFSG.dvd_of_lcm (a := 1152) (b := 1920) (by decide)
         (card_M1 ▸ Subgroup.card_dvd_of_le M1_le_M0) (card_M2 ▸ Subgroup.card_dvd_of_le M2_le_M0))
       (sub_dvd (by norm_num) (by norm_num) ch7600sM0))
 
 theorem rep_join (j : ℕ) (hj : j < 16) :
     ∃ t < 6, memL 0 ⊔ Subgroup.closure {elG (12 + j)} = memL t := by
-  obtain ⟨hl, hall⟩ := andB_eq_true ch7600rep
+  obtain ⟨hl, hall⟩ := CFSG.KS.Mat3.andB_true3 ch7600rep
   have h : repAt j (repW.getD j []) = true :=
     allIx_zero hall j (by rw [Nat.eq_of_beq_eq_true hl]; exact hj)
   unfold repAt at h
-  rw [letB_eq] at h
-  obtain ⟨ht6, h⟩ := andB_eq_true h
-  obtain ⟨hx, hρ⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
+  obtain ⟨ht6, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hx, hρ⟩ := CFSG.KS.Mat3.andB_true3 h
   have ht : hd (getW (repW.getD j []) 0) < 6 := Nat.blt_eq.mp ht6
   refine ⟨_, ht, le_antisymm (sup_le (T_le ht) ?_) (memL_le ht le_sup_left fun ht0 => ?_)⟩
   · rw [Subgroup.closure_le, Set.singleton_subset_iff]
     exact word_memL (i := 12 + j) ht (by omega) hρ
-  · have hw := impB_eq_true hx (notB_beq_zero ht0)
+  · have hw := CFSG.KC.LQT.PH.impB_true hx (notB_beq_zero ht0)
     have hA : ∀ a < (f5TGens ++ [elG (12 + j)]).length, TR j a =
         matCode 3 6 6 ((f5TGens ++ [elG (12 + j)]).getD a 1 :
           Matrix (Fin 6) (Fin 6) (ZMod 3)) := by
@@ -359,8 +349,8 @@ theorem LGG_code {a b : ℕ} (ha : a < 6) (hb : b < 6) :
     exact LG_code hb _ (by rw [len_LL ha] at hl; omega)
 
 theorem join_eq (a b : ℕ) (ha : a < 6) (hb : b < 6) : ∃ c < 6, memL a ⊔ memL b = memL c := by
-  obtain ⟨hj1, hj2⟩ := andB_eq_true ch7600join
-  have hex := notB_eq_true ((allN_iff _ _).1 ((allN_iff _ _).1 hj2 a ha) b hb)
+  obtain ⟨hj1, hj2⟩ := CFSG.KS.Mat3.andB_true3 ch7600join
+  have hex := CFSG.KC.SlpM.chk_notB ((CFSG.KC.Misc.Clos.allN_iff _ _).1 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 hj2 a ha) b hb)
   obtain ⟨i, hi, hf⟩ : ∃ i < joinW.length, notB (andB (Nat.beq (nth (getW (joinW.getD i []) 0) 0) a)
       (Nat.beq (nth (getW (joinW.getD i []) 0) 1) b)) = false := by
     by_contra hne
@@ -377,23 +367,23 @@ theorem join_eq (a b : ℕ) (ha : a < 6) (hb : b < 6) : ∃ c < 6, memL a ⊔ me
       (Nat.beq (nth (getW (joinW.getD i []) 0) 1) b)
     · intro h; exact absurd h (by decide)
     · intro _; rfl
-  obtain ⟨ea, eb⟩ := andB_eq_true hab
+  obtain ⟨ea, eb⟩ := CFSG.KS.Mat3.andB_true3 hab
   have h : joinAt (joinW.getD i []) = true := allIx_zero hj1 i hi
   unfold joinAt at h
-  rw [letB_eq, letB_eq, letB_eq, Nat.eq_of_beq_eq_true ea, Nat.eq_of_beq_eq_true eb] at h
-  obtain ⟨-, h⟩ := andB_eq_true h
-  obtain ⟨-, h⟩ := andB_eq_true h
-  obtain ⟨hc6, h⟩ := andB_eq_true h
-  obtain ⟨hxc, h⟩ := andB_eq_true h
-  obtain ⟨hxa, hxb⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', Nat.eq_of_beq_eq_true ea, Nat.eq_of_beq_eq_true eb] at h
+  obtain ⟨-, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨-, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hc6, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hxc, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hxa, hxb⟩ := CFSG.KS.Mat3.andB_true3 h
   have hc : nth (getW (joinW.getD i []) 0) 2 < 6 := Nat.blt_eq.mp hc6
   refine ⟨_, hc, le_antisymm (sup_le
     (memL_le ha (T_le hc) fun h0 =>
-      word_memL hc (add6_lt ha) (impB_eq_true hxa (notB_beq_zero h0)))
+      word_memL hc (add6_lt ha) (CFSG.KC.LQT.PH.impB_true hxa (notB_beq_zero h0)))
     (memL_le hb (T_le hc) fun h0 =>
-      word_memL hc (add6_lt hb) (impB_eq_true hxb (notB_beq_zero h0))))
+      word_memL hc (add6_lt hb) (CFSG.KC.LQT.PH.impB_true hxb (notB_beq_zero h0))))
     (memL_le hc ((T_le ha).trans le_sup_left) fun h0 => ?_)⟩
-  have hw := impB_eq_true hxc (notB_beq_zero h0)
+  have hw := CFSG.KC.LQT.PH.impB_true hxc (notB_beq_zero h0)
   have hlen : Nat.add (lenL a) (lenL b) = (LL a ++ LL b).length := by
     rw [List.length_append, len_LL ha, len_LL hb]
     rfl

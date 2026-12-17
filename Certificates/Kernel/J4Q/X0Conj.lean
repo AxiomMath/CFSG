@@ -4,6 +4,7 @@ public import Certificates.Kernel.J4Q.X0Base
 public import CFSG.Certificates.Kernel.J4Q.RepMOrb
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -37,8 +38,6 @@ open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sp
 
 #j4q_all CFSG.KD.J4Q.CTC CertificateChecks.KernelJ4Q.ctK 84
 #j4q_all CFSG.KD.J4Q.CZC CertificateChecks.KernelJ4Q.czK 7
-
-theorem orB_eq3 (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
 
 theorem xconj_ok {MS P T S I : List Nat} {r cap bits c0 : Nat} (hr : r = etaK c rm one Us c0)
     (hcap : cap < 2 ^ bits) (h32 : 4 * 2 ^ bits < 2 ^ 32) (hpos : 0 < cap)
@@ -79,30 +78,30 @@ theorem xconj_ok {MS P T S I : List Nat} {r cap bits c0 : Nat} (hr : r = etaK c 
     exact he.symm
   · intro k hk0 hk
     have h1 := (hd k hk).1.1
-    rw [nbeq_false (Nat.pos_iff_ne_zero.1 hk0)] at h1
+    rw [CFSG.KC.SlpM.chk_beq_false (Nat.pos_iff_ne_zero.1 hk0)] at h1
     change andB _ _ = true at h1
     rw [andB_eq, Bool.and_eq_true] at h1
-    exact ⟨lt_of_blt h1.1, Nat.mod_lt _ (by decide), Nat.eq_of_beq_eq_true h1.2⟩
+    exact ⟨CFSG.lt_of_blt h1.1, Nat.mod_lt _ (by decide), Nat.eq_of_beq_eq_true h1.2⟩
   · intro k hk g hg
     have h1 := allR_spec (hd k hk).2.1 g hg
     simp only [andB_eq, Bool.and_eq_true] at h1
-    exact ⟨lt_of_blt h1.1.1, Nat.eq_of_beq_eq_true h1.2⟩
+    exact ⟨CFSG.lt_of_blt h1.1.1, Nat.eq_of_beq_eq_true h1.2⟩
   · intro i hi
-    exact lt_of_blt (hd i hi).2.2.1.1
+    exact CFSG.lt_of_blt (hd i hi).2.2.1.1
   · intro k hk
-    exact ⟨lt_of_blt (hd k hk).2.2.1.2.1, Nat.eq_of_beq_eq_true (hd k hk).2.2.1.2.2⟩
+    exact ⟨CFSG.lt_of_blt (hd k hk).2.2.1.2.1, Nat.eq_of_beq_eq_true (hd k hk).2.2.1.2.2⟩
   · intro i hi
     have h1 := (hd i (by omega)).2.2.2
-    rw [nbeq_false (by omega : Nat.succ i ≠ cap)] at h1
-    exact lt_of_blt h1
+    rw [CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ i ≠ cap)] at h1
+    exact CFSG.lt_of_blt h1
   · intro k hk0 hk
     have h1 := (hd k (by omega)).1.2
-    rw [nbeq_false (Nat.pos_iff_ne_zero.1 hk0), nbeq_false (by omega : Nat.succ k ≠ cap)] at h1
+    rw [CFSG.KC.SlpM.chk_beq_false (Nat.pos_iff_ne_zero.1 hk0), CFSG.KC.SlpM.chk_beq_false (by omega : Nat.succ k ≠ cap)] at h1
     rw [hsplit, hsplit]
-    exact lt_of_blt h1
+    exact CFSG.lt_of_blt h1
   · intro k hk g hg
     have h1 := allR_spec (hd k hk).2.1 g hg
-    simp only [andB_eq, orB_eq3, Bool.and_eq_true, Bool.or_eq_true] at h1
+    simp only [andB_eq, orB_eq'', Bool.and_eq_true, Bool.or_eq_true] at h1
     rcases h1.1.2 with h2 | h2
     · exact Or.inl (Nat.eq_of_beq_eq_true h2)
     · right

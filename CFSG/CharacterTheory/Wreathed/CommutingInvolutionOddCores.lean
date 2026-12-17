@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ noncomputable def centralizerTransport (e : G ≃* H) (x : G) (y : H) (hxy : e x
     Subgroup.centralizer ({x} : Set G) ≃* Subgroup.centralizer ({y} : Set H) :=
   (e.subgroupMap (Subgroup.centralizer ({x} : Set G))).trans
     (MulEquiv.subgroupCongr (by
-      simpa only [hxy, MulEquiv.toMonoidHom_eq_coe] using CFSG.centralizer_singleton_map e x))
+      simpa only [hxy, MulEquiv.toMonoidHom_eq_coe] using map_centralizer_singleton_eq e x))
 
 @[simp]
 theorem centralizerTransport_coe (e : G ≃* H) (x : G) (y : H) (hxy : e x = y)
@@ -74,7 +75,7 @@ theorem centralizerOddCoreQuotient_isPGroup_transport
 theorem oddCore_le_centralizer_transport (e : G ≃* H) (y : G)
     (hcentral : CFSG.pPrimeCore 2 G ≤ Subgroup.centralizer ({y} : Set G)) :
     CFSG.pPrimeCore 2 H ≤ Subgroup.centralizer ({e y} : Set H) := by
-  rw [← CFSG.pPrimeCore_map_iso 2 e, ← CFSG.centralizer_singleton_map e y]
+  rw [← CFSG.pPrimeCore_map_iso 2 e, ← map_centralizer_singleton_eq e y]
   exact Subgroup.map_mono hcentral
 
 structure InvolutionOddCoreLocalHypotheses (x : G) : Prop where

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Cfg
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Lin
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75F3
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 open CFSG.Open
 
 section Aux
-
-theorem normal_of_index_le_two {P : Type} [Group P] [Finite P] {C : Subgroup P}
-    (hi : C.index ≤ 2) : C.Normal := by
-  have hne : C.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  by_cases h1 : C.index = 1
-  · rw [Subgroup.index_eq_one.mp h1]
-    exact Subgroup.normal_top
-  · exact Subgroup.normal_of_index_eq_two (by omega)
 
 theorem card_centralizer_subtype {S : Type} [Group S] (P : Subgroup S) (t : S) (ht : t ∈ P) :
     Nat.card (Subgroup.centralizer ({(⟨t, ht⟩ : P)} : Set P)) =
@@ -231,7 +224,7 @@ theorem Cfg2.card_K_fix_le [Finite S] (hS : IsPGroup 2 S) (h : Cfg2 S E F z) {f 
     rw [hcoe] at hp'
     obtain ⟨d, hd, y, hy, rfl⟩ := hp'
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rcases zpow_eq_one_or_self f' hsq' n with h1 | h1
+    rcases zpow_parity f' hsq' n with h1 | h1
     · exact ⟨d, hd, Or.inr (by simp [h1])⟩
     · exact ⟨d, hd, Or.inl (by simp [h1])⟩
   have hcentP : Nat.card (P ⊓ Subgroup.centralizer ({f'} : Set S) : Subgroup S) ≤ 4 := by

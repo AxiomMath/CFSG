@@ -16,3 +16,17 @@ theorem toPGL_surjective_of_charTwo' (K : Type*) [Field K] [Finite K] [CharP K 2
     (FiniteField.isSquare_of_char_two (ringChar.eq K 2) _)
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.Quasithin.L21521E
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem toPGL_surjective_of_charTwo [Finite K] [CharP K 2] :
+    Function.Surjective
+      (Matrix.ProjectiveSpecialLinearGroup.toPGL : PSL(2, K) →* PGL(2, K)) :=
+  CFSG.GorensteinWalter.toPGL_surjective_of_charTwo' K
+
+end CFSG.Quasithin.L21521E

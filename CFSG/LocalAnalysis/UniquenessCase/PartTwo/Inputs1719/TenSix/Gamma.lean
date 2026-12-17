@@ -6,6 +6,7 @@ import CFSG.Quasithin.Background.FixVLattice
 import CFSG.Quasithin.Background.OddCoprimeFixV
 import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Module
 import CFSG.GroupTheory.PCore.NormalPCoreOf
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,7 +57,7 @@ theorem eq_one_of_odd_of_isPGroup_le_normalizer (hW : ∀ w : W, w ^ 2 = 1)
   have hU2 : IsPGroup 2 (commV (Subgroup.zpowers x)) :=
     CFSG.Quasithin.isPGroup_two_of_sq_eq_one fun u => Subtype.ext (by simpa using hW (u : W))
   obtain ⟨w, hwU, hw1, hwfix⟩ :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.L1547.exists_fixed_of_isPGroup hP hinv hne hU2
+    S153E57.exists_fixed_of_isPGroup hP hinv hne hU2
   have hwP : w ∈ fixV P := mem_fixV.mpr hwfix
   have hwY : w ∈ fixV Y := hfix ▸ hwP
   have hwX : w ∈ fixV (Subgroup.zpowers x) :=
@@ -69,7 +70,7 @@ theorem le_pCoreOf_inf_centralizer_of_mem_aSet (hW : ∀ w : W, w ^ 2 = 1) {k : 
     (hm : E3.mQuot A B = k) :
     A ≤ pCoreOf 2 (Y ⊓ centralizer (B : Set (MulAut W))) := by
   classical
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   have hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := hA.2.2.1.1
   have hsq : ∀ a ∈ A, a ^ 2 = 1 := hA.2.2.1.2
   have hcz : ∀ x : MulAut W,
@@ -165,7 +166,7 @@ theorem le_pCoreOf_gammaRk_inf_centralizer (hW : ∀ w : W, w ^ 2 = 1) {k n : �
     (hAn : Nat.card A = 2 ^ n) (hBA : B ≤ A) (hm : E3.mQuot A B = k) :
     A ≤ pCoreOf 2 (gammaRk (n + 1 - k) A Y ⊓ centralizer (B : Set (MulAut W))) := by
   classical
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   set m : ℕ := n + 1 - k with hm_def
   set U : Subgroup W := fixV A with hU
   set Γ : Subgroup (MulAut W) := gammaRk m A Y with hΓ

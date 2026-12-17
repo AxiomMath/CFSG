@@ -1,8 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ThirteenPair
-public import Certificates.Certificate125560
 public import CFSG.RankThree.PartOne.CTP.FusionDefs
+import Certificates.Kernel.KDenseP.Norton
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ThirteenEligibleDefs
+public import CFSG.YGroups.DCE.MaximalB
+public import CFSG.YGroups.Y443.Native.CosetData
+public import CFSG.YGroups.Y443.Native.Image
 
 public section
 
@@ -15,14 +19,6 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Generated CFSG.YGroups.Y44
   CFSG.YGroups.Y443Native CFSG.RankThree.PartOne.CTP.Fus CFSG.AGLEmbedding.Norton
   CFSG.AGLEmbedding.Norton.MON5_7 CFSG.AGLEmbedding.Norton.Gen13
 open scoped commutatorElement
-
-private theorem gw_eq_of_agreeC
-    {w₁ w₂ : List Native.Gen}
-    (h : agreeC (Native.mkCtx ()) (aV ()) (bV ()) (wV ()) w₁ w₂ = true) : gw w₁ = gw w₂ :=
-  agree_sound (by rwa [agreeC_eq] at h)
-
-theorem thirteen_eligible_check : thirteenEligibleCheck () = true :=
-  Certificates.certificate125560
 
 theorem gw_eq_of_wordLin {w₁ w₂ : List Native.Gen} (h : wordLin w₁ = wordLin w₂) : gw w₁ = gw w₂ :=
   Subtype.ext h
@@ -68,7 +64,7 @@ theorem thirteen_commute_facts :
     Commute (gw thirteenK) (gw thirteenZ) ∧ Commute (gw gen13W5) (gw thirteenZ) ∧
     Commute (gw gen13W6) (gw thirteenZ) ∧ Commute (gw gen13W7) (gw thirteenZ) ∧
     Commute (gw thirteenT0) (gw thirteenZ) := by
-  have h := thirteen_eligible_check
+  have h := CertificateChecks.KernelKDenseP.Norton.c125560
   simp only [thirteenEligibleCheck, Bool.and_eq_true, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

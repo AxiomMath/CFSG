@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofOuter
 import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofCarrier
 import CFSG.Adapters.TauCetiExceptional.EvenAll
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -19,7 +20,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 theorem not_hasType424_g2 {K : Type} [Field K] [Finite K] (hK : 3 ≤ Nat.card K) :
     ¬ KS11Lie2Proof.HasType424 (adjointGroup .G2 K) := by
   have : Finite (ModGL Tag.G2 K) := finite_modGL
-  have : IsSimpleGroup (adjointGroup .G2 K) := KS11Lie2Proof.isSimpleGroup_g2 hK
+  have : IsSimpleGroup (adjointGroup .G2 K) := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hK
   have : IsSimpleGroup (⊤ : Subgroup (adjointGroup .G2 K)) :=
     MulEquiv.isSimpleGroup Subgroup.topEquiv
   obtain ⟨u, v, hu1, hu3, hv3, huv, hvu⟩ := KS11Lie2Proof.g2_exists_e9 K

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddLocalRootCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,14 +28,6 @@ theorem classX_subset (hN : IsNormalSet D) {x : G} (hx : x ∈ D) {d : G} {y : r
     (hy : y ∈ classX D d x) : (y : G) ∈ D := by
   obtain ⟨c, rfl⟩ := isConj_iff.mp hy
   exact hN c x hx
-
-theorem eq_top_of_le_map {X : Subgroup G} {H : Subgroup X} (h : X ≤ H.map X.subtype) : H = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  obtain ⟨h', hh', he⟩ := h g.2
-  have : h' = g := Subtype.ext he
-  rw [← this]
-  exact hh'
 
 theorem mem_classX (hD : IsOddTransp D) {d x : G} (hx : x ∈ D) (hdx : ¬ Commute d x) {e : G}
     (he : e ∈ rootSet D d) :
@@ -149,25 +142,6 @@ theorem commute_iff_of_mem_pCore (hC : IsOddTransp C) {P : Subgroup X} [P.Normal
   · intro h
     exact h.map _
 
-omit [Finite X] in
-theorem quotient_pCore_twoCore (N : Subgroup (X ⧸ CFSG.pCore 2 X)) (hN : N.Normal)
-    (hN2 : IsPGroup 2 N) : N = ⊥ := by
-  set P := CFSG.pCore 2 X
-  have hPn : P.Normal := CFSG.BaerSuzuki.Helpers.pCore_normal 2
-  have hP2 : IsPGroup 2 P := CFSG.BaerSuzuki.Helpers.pCore_isPGroup 2
-  have hker : (QuotientGroup.mk' P).ker = P := QuotientGroup.ker_mk' P
-  have hM2 : IsPGroup 2 (N.comap (QuotientGroup.mk' P)) :=
-    hN2.comap_of_ker_isPGroup _ (by rw [hker]; exact hP2)
-  have hMn : (N.comap (QuotientGroup.mk' P)).Normal := hN.comap _
-  have hle : N.comap (QuotientGroup.mk' P) ≤ P :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hMn hM2
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective P g
-  have : g ∈ P := hle hg
-  rw [Subgroup.mem_bot, ← MonoidHom.mem_ker, hker]
-  exact this
-
 end Quotient
 
 end OddLocal
@@ -232,7 +206,7 @@ theorem rootGen_quotient (h16 : OddTranspZStar) (h18 : CommonNeighbourStmt) {G :
       · exact Subgroup.subset_closure (Set.mem_insert _ _)
       · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ (hEC y hy))
     exact hle hg
-  rcases rootGen_core h16 h18 hS1 quotient_pCore_twoCore ⟨d', hd', rfl⟩ ⟨x', hx', rfl⟩ hdx'
+  rcases rootGen_core h16 h18 hS1 CGT.Timmesfeld75.eq_bot_of_normal_isPGroup_quotient_pCore ⟨d', hd', rfl⟩ ⟨x', hx', rfl⟩ hdx'
     hgen with h | h | h
   · exact Or.inl h
   · exact Or.inr (Or.inl h)

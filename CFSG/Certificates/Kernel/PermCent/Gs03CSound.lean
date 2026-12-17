@@ -12,20 +12,11 @@ open CFSG.Certificates CFSG.LocalAnalysis.WeakClosure81 CFSG.GH74.KGroups
 
 variable {n : Nat} [Small n]
 
-theorem getD_map_ev (cs : List (CV n)) (l : ℕ) : (cs.map ev).getD l 1 = ev (cs.getD l 1) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases cs[l]? <;> simp [ev_one]
-
 theorem ev_wEvC (cs : List (CV n)) (w : List ℕ) :
     ev (wEvC cs w) = gs03WordEval (cs.map ev) w := by
   induction w with
   | nil => exact ev_one
   | cons l w ih => rw [wEvC, gs03WordEval, ev_mul, ih, getD_map_ev]
-
-theorem map_ev_cOf (L : List (Equiv.Perm (Fin n))) : (L.map cOf).map ev = L := by
-  rw [List.map_map]
-  conv_rhs => rw [← List.map_id L]
-  exact List.map_congr_left fun σ _ => ev_cOf σ
 
 theorem clsC_eq (QP : RawSchreierDatum n) (gens : List (CV n)) (k : ℕ) (r : CV n)
     (ss : List (CV n)) (ws : List (List ℕ)) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Size
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -67,14 +68,6 @@ theorem exists_le_card_eq_pow [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
     CFSG.SignalizerFunctor.Helpers.signalizerFunctorEk_nonempty p k hp A hA hk
   exact ⟨E, hEA, hEcard⟩
 
-private theorem conj_comm_aux {x a : G} (h : x * a = a * x) (y : G) :
-    a * (x * y * x⁻¹) * a⁻¹ = x * (a * y * a⁻¹) * x⁻¹ := by
-  have h' : a⁻¹ * x⁻¹ = x⁻¹ * a⁻¹ := by
-    rw [← mul_inv_rev, h, mul_inv_rev]
-  calc a * (x * y * x⁻¹) * a⁻¹ = (a * x) * y * (x⁻¹ * a⁻¹) := by group
-    _ = (x * a) * y * (a⁻¹ * x⁻¹) := by rw [h, h']
-    _ = x * (a * y * a⁻¹) * x⁻¹ := by group
-
 theorem isCompleteIn_of_le_left [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
     (hθ : IsFunctor p A θ) {A₀ : Subgroup G} (hA₀ : A₀ ≤ A) (hrank : p ^ 2 ≤ Nat.card A₀)
     (hconj : ∀ (X : Subgroup G), ∀ a ∈ A, P X → P (X.map (MulAut.conj a).toMonoidHom))
@@ -83,7 +76,7 @@ theorem isCompleteIn_of_le_left [Finite G] (hp : p.Prime) (hA : IsElemAbelian p 
   have hA₀e : IsElemAbelian p A₀ :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le p hA hA₀
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    comm_of_mem_of_isMulCommutative hA.1 hx hy
+    szb_comm_of_isMulComm hA.1 hx hy
   have hinv : ∀ a ∈ A, Y.map (MulAut.conj a).toMonoidHom ≤ Y := by
     intro a ha
     refine hYmax _ ⟨?_, ?_, ?_, hconj Y a ha hY.2.2.2⟩

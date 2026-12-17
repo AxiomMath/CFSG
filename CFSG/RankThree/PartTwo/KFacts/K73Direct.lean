@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K73Recognition
+public import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,7 +65,7 @@ variable {P : Type*} [Group P]
   map_one' := by
     show c ^ 0 = 1
     exact pow_zero c
-  map_mul' z z' := pow_val_add hc (Multiplicative.toAdd z) (Multiplicative.toAdd z')
+  map_mul' z z' := pow_val_add_of_pow_three hc (Multiplicative.toAdd z) (Multiplicative.toAdd z')
 
 theorem m3_cases : ∀ z : M3, z = 1 ∨ (Multiplicative.toAdd z).val = 1 ∨
     (Multiplicative.toAdd z).val = 2 := by

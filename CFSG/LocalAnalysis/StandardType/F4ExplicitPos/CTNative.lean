@@ -19,65 +19,10 @@ open scoped commutatorElement
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem roots_eq_setOf_isRoot_native (hA : TauCeti.IsFiniteType τ.cartan) :
-    CFSG.LieType.RootSystem.roots hA ∅ = {γ | IsRoot τ γ} := by
-  ext γ
-  constructor
-  · rintro (⟨w, i, rfl⟩ | ⟨w, i, hi, -⟩)
-    · obtain ⟨ω, rfl⟩ :=
-        (CFSG.LieType.RootSystem.coxeterMatrix hA).toCoxeterSystem.wordProd_surjective w
-      induction ω with
-      | nil => simpa using IsRoot.basis i
-      | cons j ω ih =>
-        rw [CoxeterSystem.wordProd_cons, CFSG.LieType.RootSystem.weylAction_mul_apply,
-          CFSG.LieType.RootSystem.weylAction_simple, CFSG.LieType.RootSystem.reflection_apply]
-        exact IsRoot.reflect j ih
-    · exact absurd hi (Set.notMem_empty i)
-  · intro h
-    induction h with
-    | basis j => exact Or.inl ⟨1, j, by simp⟩
-    | @reflect i v _ ih =>
-      rcases ih with ⟨w, j, hw⟩ | ⟨w, j, hj, -⟩
-      · refine Or.inl ⟨(CFSG.LieType.RootSystem.coxeterMatrix hA).toCoxeterSystem.simple i * w,
-          j, ?_⟩
-        rw [CFSG.LieType.RootSystem.weylAction_mul_apply, ← hw,
-          CFSG.LieType.RootSystem.weylAction_simple, CFSG.LieType.RootSystem.reflection_apply]
-        rfl
-      · exact absurd hj (Set.notMem_empty j)
-
-theorem weylAction_simple_eq_reflect_native (hA : TauCeti.IsFiniteType τ.cartan)
-    (i : Fin τ.rank) (γ : Fin τ.rank → ℤ) :
-    CFSG.LieType.RootSystem.weylAction hA
-        ((CFSG.LieType.RootSystem.coxeterMatrix hA).toCoxeterSystem.simple i) γ =
-      reflect τ i γ := by
-  rw [CFSG.LieType.RootSystem.weylAction_simple, CFSG.LieType.RootSystem.reflection_apply]
-  rfl
-
-theorem eq_single_or_neg_of_support_native
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
-    {i : Fin τ.rank} (h : ∀ k, k ≠ i → γ k = 0) :
-    γ = Pi.single i 1 ∨ γ = -Pi.single i 1 := by
-  have e : γ = γ i • Pi.single i 1 := by
-    ext k
-    by_cases hk : k = i
-    · subst hk
-      simp
-    · simp [h k hk, Pi.single_eq_of_ne hk]
-  rcases hγ.eq_one_or_neg_one_of_eq_smul e with h1 | h1
-  · left
-    rw [e, h1, one_smul]
-  · right
-    rw [e, h1, neg_one_smul]
-
-theorem adjDatum_roots_native
-    (F : RootOperatorFamily τ) (K : Type) [Field K] :
-    (adjDatum F K).roots = {γ | IsRoot τ γ} :=
-  roots_eq_setOf_isRoot_native _
-
 theorem mem_adjDatum_roots_native
     {F : RootOperatorFamily τ} {γ : Fin τ.rank → ℤ} :
     γ ∈ (adjDatum F K).roots ↔ IsRoot τ γ := by
-  rw [adjDatum_roots_native F K]
+  rw [LieType.Steinberg.Adjoint.adjDatum_roots F K]
   rfl
 
 theorem xPar_of_isRoot_native
@@ -168,16 +113,11 @@ theorem steinbergWeyl_mem_rankOne_native
   mul_mem (mul_mem (xPar_single_mem_rankOne_native i _) (xPar_neg_single_mem_rankOne_native i _))
     (xPar_single_mem_rankOne_native i _)
 
-theorem torusElement_one_eq_native
-    (i : Fin τ.rank) :
-    CFSG.LieType.Chevalley.torusElement τ K i 1 = 1 :=
-  Subtype.ext (torusElt_one i)
-
 theorem weylElement_eq_xPar_native
     {F : RootOperatorFamily τ} (i : Fin τ.rank) :
     CFSG.LieType.Chevalley.weylElement τ K i =
       CFSG.LieType.Steinberg.weylElement (xPar F) i 1 := by
-  rw [weylElement_xPar_native, torusElement_one_eq_native, one_mul]
+  rw [weylElement_xPar_native, LieType.Steinberg.Adjoint.torusElement_one_eq, one_mul]
 
 theorem weylElement_mem_rankOne_native
     {F : RootOperatorFamily τ} (i : Fin τ.rank) :
@@ -217,16 +157,6 @@ theorem torusElement_conj_mem_native
     ← xPar_of_isRoot_native hγ]
   exact xPar_mem_native hγ _
 
-theorem weylElement_braid_native
-    (hA : TauCeti.IsFiniteType τ.cartan) (i j : Fin τ.rank) :
-    ((CoxeterSystem.braidWord (CFSG.LieType.RootSystem.coxeterMatrix hA) i j).map
-        (CFSG.LieType.Chevalley.weylElement τ K)).prod =
-      ((CoxeterSystem.braidWord (CFSG.LieType.RootSystem.coxeterMatrix hA) j i).map
-        (CFSG.LieType.Chevalley.weylElement τ K)).prod := by
-  refine Subtype.ext ?_
-  rw [← Subgroup.coe_subtype, map_list_prod, map_list_prod, List.map_map, List.map_map]
-  exact prod_braidWord_weylElt hA K i j
-
 theorem iSup_rootGroup_eq_top_native
     {F : RootOperatorFamily τ} :
     ⨆ γ ∈ {γ | IsRoot τ γ}, rootGroup F K γ = ⊤ := by
@@ -250,50 +180,6 @@ theorem iSup_rootGroup_eq_top_native
     exact Subgroup.mem_iSup_of_mem (-Pi.single i 1)
       (Subgroup.mem_iSup_of_mem (isRoot_neg_single τ i) (xPar_mem_native (isRoot_neg_single τ i) c))
 
-theorem adjDatum_isCTGroupDatum_native
-    (F : RootOperatorFamily τ) (K : Type) [Field K] :
-    CFSG.LieType.CurtisTits.IsCTGroupDatum
-      (CFSG.LieType.RootSystem.coxeterMatrix (adjDatum F K).isFiniteType).toCoxeterSystem
-      (CFSG.LieType.RootSystem.weylAction (adjDatum F K).isFiniteType) (adjDatum F K).roots
-      (adjDatum F K).rootGroup (CFSG.LieType.Chevalley.weylElement τ K) (torus K) where
-  n_mem i := weylElement_mem_rankOne_native (F := F) i
-  conj_mem i γ hγ x hx := by
-    change _ ∈ rootGroup F K _
-    rw [weylAction_simple_eq_reflect_native (isFiniteType_cartan τ)]
-    exact weylElement_conj_mem_native (F := F) i (mem_adjDatum_roots_native.1 hγ) hx
-  braid i j := weylElement_braid_native (isFiniteType_cartan τ) i j
-  H_le i := torus_le_rankOne_native (F := F) i
-  sq_mem i := ⟨-1, Subtype.ext (by
-    rw [Subgroup.coe_pow]
-    exact (weylElt_one_sq τ K i).symm)⟩
-  H_conj_mem l γ hγ h hh x hx := by
-    obtain ⟨t, rfl⟩ := hh
-    exact torusElement_conj_mem_native (F := F) l t (mem_adjDatum_roots_native.1 hγ) hx
-  conj_H_mem j l h hh := by
-    obtain ⟨t, rfl⟩ := hh
-    have e : CFSG.LieType.Chevalley.weylElement τ K j * torusHom K l t *
-        (CFSG.LieType.Chevalley.weylElement τ K j)⁻¹ =
-          torusHom K l t * torusHom K j (t ^ (-τ.cartan l j)) :=
-      Subtype.ext (weylElt_one_mul_torusElt_mul_inv τ K j l t)
-    rw [e]
-    exact mul_mem (Subgroup.mem_sup_right ⟨t, rfl⟩) (Subgroup.mem_sup_left ⟨_, rfl⟩)
-  le_rankOne i γ hγ hsupp := by
-    rcases eq_single_or_neg_of_support_native (mem_adjDatum_roots_native.1 hγ) hsupp with
-      rfl | rfl
-    · exact le_sup_left
-    · exact le_sup_right
-  iSup_eq_top := by
-    rw [adjDatum_roots_native F K]
-    exact iSup_rootGroup_eq_top_native (F := F)
-
-theorem f4_isCTGroupDatum_native
-    (K : Type) [Field K] :
-    CFSG.LieType.CurtisTits.IsCTGroupDatum
-      (CFSG.LieType.RootSystem.coxeterMatrix (f4Datum K).isFiniteType).toCoxeterSystem
-      (CFSG.LieType.RootSystem.weylAction (f4Datum K).isFiniteType) (f4Datum K).roots
-      (f4Datum K).rootGroup (CFSG.LieType.Chevalley.weylElement .F4 K) (torus (τ := .F4) K) :=
-  adjDatum_isCTGroupDatum_native (rootOperatorFamily .F4) K
-
 end CFSG.StandardType.F4ExplicitPos.CTNative
 
 public section
@@ -305,7 +191,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Adjoint
 theorem isQuasisimple_f4_native
     (k : Type) [Field k] [CharP k 2] [Finite k] :
     CFSG.IsQuasisimple ↥(adjointGroup .F4 k) :=
-  Quasisimple.isQuasisimple_f4_native_of_ct k (f4_isCTGroupDatum_native k)
+  Quasisimple.isQuasisimple_f4_native_of_ct k (LieType.Steinberg.Adjoint.f4_isCTGroupDatum k)
 
 end CFSG.StandardType.F4ExplicitPos.CTNative
 

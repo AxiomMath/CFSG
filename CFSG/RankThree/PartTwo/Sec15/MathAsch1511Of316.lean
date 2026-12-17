@@ -20,7 +20,7 @@ theorem item1511R_of_item316
   have hcomp : Step152CompR := step152CompR_of_item148R h149 h148 h134 h48
     Sec4.Sporadic.rank3II_4_15 KFacts.kpSz
   have hexcl : Step152ExclR := step152ExclR_of (step152ExclSL2_of_item148HJ h134 h48
-    (item148HJS14_of_wired Ronan148M.item148S14_holds))
+    (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier))
   have h152 : Item152BigR := Ronan152Six.item152BigR_of
     Sec4.Census.rank3II_4_4_of_griess_noItem41 hcomp hexcl
   have h159 : Item159R := Ronan154Big.item159R_of_big154 item135_holds h316 h152

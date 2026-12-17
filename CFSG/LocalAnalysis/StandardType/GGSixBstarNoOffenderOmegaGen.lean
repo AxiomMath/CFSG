@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlockPiece
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -63,7 +65,7 @@ variable {B : (Fin d → K) →ₛₗ[σ] (Fin d → K) →ₗ[K] K} {Γ : Subgr
 theorem GenMax.odd (hA : GenMax B Γ p A) : Odd p := hA.prime.odd_of_ne_two hA.ne_two
 
 theorem GenMax.natCast_ne_zero [CharP K 2] (hA : GenMax B Γ p A) : (p : K) ≠ 0 := by
-  rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one hA.odd]
+  rw [cast_odd_eq_one hA.odd]
   exact one_ne_zero
 
 theorem GenMax.lin_pow (hA : GenMax B Γ p A) {a : GL (Fin d) K} (ha : a ∈ A) :

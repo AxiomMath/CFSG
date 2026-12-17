@@ -11,7 +11,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3ZB
 open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.ClassicalInvolution.Q3.Q3ZA
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
-open CFSG.ClassicalInvolution.Q3.Q3Z (negOne negOne_mem_center longInv_mul_self)
+open CFSG.ClassicalInvolution.Q3.Q3Z (negOne negOne_mem_center)
 open scoped MatrixGroups
 open Matrix
 
@@ -285,7 +285,7 @@ theorem iota_iota (s : StatedSp 2 F3) : iotaHom (iotaHom s) = s := by
   rw [iota_apply, iota_apply, longInv_inv]
   calc longInv F3 2 0 * (longInv F3 2 0 * s * longInv F3 2 0) * longInv F3 2 0
       = (longInv F3 2 0 * longInv F3 2 0) * s * (longInv F3 2 0 * longInv F3 2 0) := by group
-    _ = s := by rw [longInv_mul_self, one_mul, mul_one]
+    _ = s := by rw [OddStandard.HigherRank.F3.longInv_mul_self, one_mul, mul_one]
 
 theorem lb0l_e0 (c : F3) : mat 2 F3 (longBlock F3 2 0 (lsl c)) *ᵥ bE0 = bE0 + c • bF0 :=
   lb_lsl_inl 0 c

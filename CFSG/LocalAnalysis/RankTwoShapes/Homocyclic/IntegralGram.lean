@@ -41,21 +41,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
 namespace CFSG.RankTwoShapes
 
 open scoped BigOperators
-
-private theorem int_eq_of_mul_self_le_two {x : ℤ} (h : x * x ≤ 2) : x = -1 ∨ x = 0 ∨ x = 1 := by
-  have h1 : -1 ≤ x := by nlinarith
-  have h2 : x ≤ 1 := by nlinarith
-  omega
-
-private theorem one_le_mul_self_of_ne_zero {x : ℤ} (h : x ≠ 0) : 1 ≤ x * x := by
-  have := mul_self_pos.mpr h
-  omega
 
 private theorem sum_eq_add_of_two {α β : Type*} [DecidableEq α] [AddCommMonoid β] {I : Finset α}
     {p q : α} (hp : p ∈ I) (hq : q ∈ I) (hpq : p ≠ q) (f : α → β)
@@ -82,7 +74,7 @@ private structure IsPair {α : Type*} (I : Finset α) (v : α → ℤ) (p q : α
 
 private theorem entry_of_norm_two {α : Type*} {I : Finset α} {v : α → ℤ} {p : α} (hp : p ∈ I)
     (hv : ∑ i ∈ I, v i * v i = 2) : v p = -1 ∨ v p = 0 ∨ v p = 1 :=
-  int_eq_of_mul_self_le_two
+  int_cases_of_mul_self_le_two
     (hv ▸ Finset.single_le_sum (f := fun i => v i * v i) (fun i _ => mul_self_nonneg (v i)) hp)
 
 private theorem isPair_of_two {α : Type*} [DecidableEq α] {I : Finset α} {v : α → ℤ} {p q : α}

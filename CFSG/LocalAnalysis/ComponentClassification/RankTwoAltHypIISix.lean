@@ -14,19 +14,6 @@ open Equiv Subgroup CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts
   CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.RankTwoSporadic
   CFSG.ComponentClassification.RankTwoHypIIY
 
-theorem exists_autA6_of_code {c : List ℕ} (hc : c ∈ Core.autL) :
-    ∃ x ∈ A6Models.autA6, code x = c := by
-  unfold Core.autL at hc
-  rw [List.mem_flatMap] at hc
-  obtain ⟨y, hy, hc⟩ := hc
-  rw [List.mem_map] at hc
-  obtain ⟨r, hr, rfl⟩ := hc
-  obtain ⟨y', hy', rfl⟩ := exists_psl29_of_code hy
-  rw [← autRepsP_code] at hr
-  obtain ⟨r', hr', rfl⟩ := List.mem_map.mp hr
-  have hr'mem : r' ∈ A6Models.autA6 := by rw [autA6_eq]; exact autReps_mem_closure r' hr'
-  exact ⟨y' * r', A6Models.autA6.mul_mem (psl29_le_autA6 hy') hr'mem, by rw [code_mul]⟩
-
 @[expose] def tFrobT : P10 := A6Models.perm10 [[1, 6], [2, 3], [4, 8]]
 
 theorem tFrobT_code : code tFrobT = tFrobTC := by decide +kernel
@@ -194,7 +181,6 @@ theorem closure_pair_le_closure_pair_mul {a b : P10} (ha : a * a = 1) :
       mul_mem (subset_closure (Set.mem_insert _ _)) (subset_closure (Set.mem_insert_of_mem _ rfl))
     rwa [← mul_assoc, ha, one_mul] at h
 
-theorem tFrob_mul_self' : A6Models.tFrob * A6Models.tFrob = 1 := by decide +kernel
 theorem sixPa_mul_self : sixPa * sixPa = 1 := by decide +kernel
 
 theorem psl29_le_nE_pair {t s : P10} (ht : t ∈ A6Models.autA6) (hs : s ∈ A6Models.autA6)
@@ -238,10 +224,10 @@ theorem psl29_le_nE_pair {t s : P10} (ht : t ∈ A6Models.autA6) (hs : s ∈ A6M
     rcases hcases with hb | hb | hb | hb
     · exact psl29_le_nE_of_conj hk hkt (hks _ hb) hF0
     · exact psl29_le_nE_of_conj hk hkt (hks _ hb)
-        (hF0.trans (nE_mono (closure_pair_le_closure_pair_mul tFrob_mul_self')))
+        (hF0.trans (nE_mono (closure_pair_le_closure_pair_mul CFSG.QuasithinUnique.A6Facts.tFrob_mul_self)))
     · exact psl29_le_nE_of_conj hk hkt (hks _ hb) hF1
     · exact psl29_le_nE_of_conj hk hkt (hks _ hb)
-        (hF1.trans (nE_mono (closure_pair_le_closure_pair_mul tFrob_mul_self')))
+        (hF1.trans (nE_mono (closure_pair_le_closure_pair_mul CFSG.QuasithinUnique.A6Facts.tFrob_mul_self)))
   · rw [hgt] at hcomm'
     obtain ⟨h, hh, hhP, hcases⟩ := exists_conj_pgl hs' hs'2 hs'1
       (fun h => hst (hconj s t (h.trans hgt.symm))) hcomm'
@@ -292,7 +278,7 @@ theorem commutator_psl29' : ⁅psl29', psl29'⁆ = psl29' := by
 
 theorem qWitness_six {E : Subgroup ↥A6Models.autA6} (hE : IsElemAbelian 2 E)
     (h4 : 4 ≤ Nat.card E) (hEX : ¬ E ≤ psl29') : QWitness psl29' E := by
-  obtain ⟨t, htE, htX⟩ := IsConcreteLE.not_le_iff_exists.mp hEX
+  obtain ⟨t, htE, htX⟩ := not_le_iff_exists_mem_notMem.mp hEX
   obtain ⟨s, hsE, hs1, hst⟩ : ∃ s ∈ E, s ≠ 1 ∧ s ≠ t := by
     by_contra h
     push Not at h

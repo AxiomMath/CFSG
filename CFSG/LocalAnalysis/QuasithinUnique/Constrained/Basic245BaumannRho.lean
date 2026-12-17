@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Lin2Act
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannTwist
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellGamma
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_rho_phi [Fintype F] [CharP F 2] (hF : 2 < Fintype.card F) (D : Li
   have hMall : ∀ h : ↥H, dd h * Φ h M = M := by
     intro h
     have hh : (h : G) ∈ R ⊔ L := by rw [sup_comm, ← hHLR]; exact h.2
-    obtain ⟨r, hr, l, hl, hrl⟩ := C5.mem_sup_of_le_normalizer hRN hh
+    obtain ⟨r, hr, l, hl, hrl⟩ := mem_sup_of_normalizer hRN hh
     have hh' : h = Subgroup.inclusion hRH ⟨r, hr⟩ * ⟨l, hLH hl⟩ := Subtype.ext hrl
     have h1 : dd ⟨l, hLH hl⟩ = 1 := hddL ⟨l, hl⟩
     have h2 : Φ ⟨l, hLH hl⟩ = 1 := hΦL ⟨l, hl⟩

@@ -14,19 +14,12 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSolvable_gl2 : Group.IsSolvable (GL (Fin 2) (ZMod 3)) := by
-  have : Fintype (GL (Fin 2) (ZMod 3)) := Fintype.ofFinite _
-  refine CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 4)
-    (b := 1) Nat.prime_two Nat.prime_three (by norm_num) ?_
-  rw [← Nat.card_eq_fintype_card, Matrix.card_GL_field, ZMod.card, Fin.prod_univ_two]
-  norm_num
-
 theorem isSolvable_centralizer {L : Subgroup G} (hAS : SecE3.AlmostSimple L) (e : ↥L ≃* PSL3 3)
     {z : G} (hzL : z ∈ L) (hz2 : orderOf z = 2) :
     Group.IsSolvable ↥(Subgroup.centralizer ({z} : Set G)) := by
   obtain ⟨e', he'⟩ := L3I.exists_equiv_zc (by norm_num) e hzL hz2
   have hCL := L3I.inf_centralizer_eq_map_leviC (by norm_num) e' hzL he'
-  have := isSolvable_gl2
+  have := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res.isSolvable_gl_two_three
   have hB : Group.IsSolvable ↥(leviC 3) := by
     rw [← L3I.leviPsi_range]
     exact Group.isSolvable_of_surjective (L3I.leviPsi 3).rangeRestrict_surjective
@@ -85,7 +78,7 @@ theorem exists_member (hO2 : pCoreOf 2 (⊤ : Subgroup G) = ⊥) {z : G} (hz : M
       ¬ K ≤ Subgroup.centralizer {z} := by
   have hsq : ∀ a ∈ A, a * a = 1 := fun a ha => by rw [← sq]; exact hA.2 a ha
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isElemAbelian hA hb ha)
+    Subgroup.mem_centralizer_singleton_iff.mp (ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hA hb ha)
   have hmem : ∀ (g x : G), x ∈ A → g * x * g⁻¹ ∈ A1b.conjSub g A := fun _ x hx => ⟨x, hx, rfl⟩
   have hTc : ∀ a ∈ A, M.code a ∈ tl := fun a ha => hAT ha
   have hKz := M.not_K0_le hz

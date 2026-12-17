@@ -14,40 +14,6 @@ open CFSG CFSG.Assembly CFSG.Open
 
 section TorsionSmallOrd
 
-private theorem ts_not_three_dvd_ordSuzuki {n : ℕ} (hn : Odd n) :
-    ¬ 3 ∣ ordSuzuki (2 ^ n) := by
-  have hq : 2 ^ n % 3 = 2 := by
-    obtain ⟨k, hk⟩ := hn
-    rw [hk]
-    have h4 : 4 ^ k % 3 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-      rw [pow_succ, pow_mul]
-      ring
-    rw [h2, Nat.mul_mod, h4]
-  have hq2 : (2 ^ n) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  have hq2p1 : ((2 ^ n) ^ 2 + 1) % 3 = 2 := by
-    rw [Nat.add_mod, hq2]
-  intro h3
-  unfold ordSuzuki at h3
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h3 with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · have hz : 2 ^ n % 3 = 0 :=
-        Nat.mod_eq_zero_of_dvd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
-      omega
-    · have hz : ((2 ^ n) ^ 2 + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-      omega
-  · have hz : (2 ^ n - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-    have hle := Nat.mod_le (2 ^ n) 3
-    rw [hq] at hle
-    have hge : 1 ≤ 2 ^ n := by omega
-    have hpow : 2 ^ n = (2 ^ n - 1) + 1 := by omega
-    have : 2 ^ n % 3 = 1 := by
-      rw [hpow, Nat.add_mod, hz]
-    omega
-
 theorem ggTorsionKnownOver_smallOrd :
     GGTorsionKnownOver fun lab =>
       lab.tag = .twB2 ∨ lab.tag = .B2der ∨ lab.tag = .G2der ∨ lab.tag = .twF4der := by
@@ -82,7 +48,7 @@ theorem ggTorsionKnownOver_smallOrd :
       rfl
     have h3R : 3 ∣ Nat.card R := dvd_trans h3J (dvd_trans hJdvdH hHdvdR)
     rw [hR] at h3R
-    exact ts_not_three_dvd_ordSuzuki hn h3R
+    exact LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow hn h3R
   ·
     have hR : Nat.card R = 360 :=
       ggMarkedModel_card_b2der (lab := ⟨.B2der, l, n⟩) rfl hM

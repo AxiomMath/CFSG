@@ -3,18 +3,13 @@ module
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
 namespace CFSG.Quasithin.E6.Spor
 
 open Subgroup CFSG.Open
-
-theorem isSolvable_of_card_two_pow_mul_three_pow {C : Type*} [Group C] [Finite C] {a b : ℕ}
-    (h : Nat.card C = 2 ^ a * 3 ^ b) : Group.IsSolvable C := by
-  have := Fintype.ofFinite C
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem not_isQuasisimple_of_isSolvable {B : Type*} [Group B] [Group.IsSolvable B] :
     ¬ CFSG.IsQuasisimple B := by
@@ -32,7 +27,7 @@ theorem not_isQuasisimple_of_isSolvable {B : Type*} [Group B] [Group.IsSolvable 
 theorem noComponent_of_card_two_pow_mul_three_pow {C : Type*} [Group C] [Finite C] {a b : ℕ}
     (h : Nat.card C = 2 ^ a * 3 ^ b) (B : Subgroup C) : ¬ CFSG.IsComponent B := by
   rintro ⟨hq, -⟩
-  have := isSolvable_of_card_two_pow_mul_three_pow h
+  have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three h
   have : Group.IsSolvable ↥B := Group.isSolvable_of_isSolvable_injective B.subtype_injective
   exact not_isQuasisimple_of_isSolvable hq
 
@@ -89,7 +84,7 @@ theorem noComponent_of_rElement {C : Type*} [Group C] [Finite C] {k r : ℕ} (hr
     obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h₁
     obtain ⟨b, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 (by simpa using h₂ : d₂ ∣ 3 ^ 1)
     have hsolv : Group.IsSolvable ↥B :=
-      isSolvable_of_card_two_pow_mul_three_pow (a := a) (b := b) h12.symm
+      QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := a) (b := b) h12.symm
     exact not_isQuasisimple_of_isSolvable hB.1
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥B) r hrB
   have hg' : orderOf (g : C) = r := (Subgroup.orderOf_coe g).trans hg

@@ -7,6 +7,7 @@ import Mathlib.FieldTheory.Finite.Trace
 import Mathlib.FieldTheory.Perfect
 import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.LinearAlgebra.Quotient.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 namespace CFSG
 end CFSG
@@ -29,19 +30,6 @@ namespace CFSG.BenderSuzuki
 
 open _root_.CFSG.BenderSuzuki.MatrixGroups
 
-private theorem lemma115_zmodTwo_eq_zero_or_one (z : ZMod 2) :
-    z = 0 ∨ z = 1 := by
-  have hz : z.val = 0 ∨ z.val = 1 := by
-    have := z.val_lt
-    omega
-  rcases hz with hz | hz
-  · left
-    apply ZMod.val_injective
-    simpa using hz
-  · right
-    apply ZMod.val_injective
-    simpa [ZMod.val_one] using hz
-
 private theorem lemma115_quadratic_zero_cover
     {V : Type*} [AddCommGroup V] [Finite V]
     (Q : V → ZMod 2) (a : V) (hQa : Q a = 1)
@@ -54,7 +42,7 @@ private theorem lemma115_quadratic_zero_cover
       ![(z.1 : V), (z.1 : V) - a, (z.1 : V), (z.1 : V)] z.2
     have hcover : Function.Surjective cover := by
       intro x
-      rcases lemma115_zmodTwo_eq_zero_or_one (Q x) with hx | hx
+      rcases zmod2_cases (Q x) with hx | hx
       · exact ⟨(⟨x, hx⟩, 0), rfl⟩
       · refine ⟨(⟨x + a, ?_⟩, 1), ?_⟩
         · rw [htranslate, hL]
@@ -72,7 +60,7 @@ private theorem lemma115_quadratic_zero_cover
         exact h b
       obtain ⟨b, hb⟩ := hexists
       refine ⟨b, ?_⟩
-      rcases lemma115_zmodTwo_eq_zero_or_one (L b) with hzero | hone
+      rcases zmod2_cases (L b) with hzero | hone
       · exact (hb hzero).elim
       · exact hone
     let cover : {x : V // Q x = 0} × Fin 4 → V := fun z =>
@@ -80,8 +68,8 @@ private theorem lemma115_quadratic_zero_cover
         (z.1 : V) + b, (z.1 : V) - a + b] z.2
     have hcover : Function.Surjective cover := by
       intro x
-      rcases lemma115_zmodTwo_eq_zero_or_one (L x) with hLx | hLx
-      · rcases lemma115_zmodTwo_eq_zero_or_one (Q x) with hx | hx
+      rcases zmod2_cases (L x) with hLx | hLx
+      · rcases zmod2_cases (Q x) with hx | hx
         · exact ⟨(⟨x, hx⟩, 0), rfl⟩
         · refine ⟨(⟨x + a, ?_⟩, 1), ?_⟩
           · rw [htranslate, hx, hQa, hLx]
@@ -90,7 +78,7 @@ private theorem lemma115_quadratic_zero_cover
       · let y := x - b
         have hLy : L y = 0 := by
           simp [y, map_sub, hLx, hb]
-        rcases lemma115_zmodTwo_eq_zero_or_one (Q y) with hy | hy
+        rcases zmod2_cases (Q y) with hy | hy
         · refine ⟨(⟨y, hy⟩, 2), ?_⟩
           simp [cover, y]
         · refine ⟨(⟨y + a, ?_⟩, 3), ?_⟩
@@ -120,7 +108,7 @@ public theorem lemma115_quadratic_trace_zero_count
   · push Not at hQ
     obtain ⟨a, ha⟩ := hQ
     have hQa : Q a = 1 :=
-      (lemma115_zmodTwo_eq_zero_or_one (Q a)).resolve_left ha
+      (zmod2_cases (Q a)).resolve_left ha
     obtain ⟨L, hL⟩ := hpolar a
     exact lemma115_quadratic_zero_cover Q a hQa L hL
 
@@ -136,7 +124,7 @@ public theorem lemma115_artinSchreier_fiber_card_two
   let K := PFAppendixIII.BinaryGaloisField (2 * m + 1)
   let frob : K ≃+* K := iterateFrobeniusEquiv K 2 1
   let frobAlg : K ≃ₐ[ZMod 2] K :=
-    AlgEquiv.ofRingEquiv (f := frob) (fun x => by
+    AlgEquiv.ofCommutes (e := frob) (fun x => by
       have hcomp : frob.toRingHom.comp (algebraMap (ZMod 2) K) =
           algebraMap (ZMod 2) K := Subsingleton.elim _ _
       exact DFunLike.congr_fun hcomp x)
@@ -167,7 +155,7 @@ public theorem lemma115_artinSchreier_fiber_card_two
   let baseKer : ZMod 2 →ₗ[ZMod 2] AS.ker :=
     base.codRestrict AS.ker (fun z => by
       rw [hker_mem_iff]
-      rcases lemma115_zmodTwo_eq_zero_or_one z with rfl | rfl
+      rcases zmod2_cases z with rfl | rfl
       · exact Or.inl (map_zero (algebraMap (ZMod 2) K))
       · exact Or.inr (map_one (algebraMap (ZMod 2) K)))
   have hbaseKerBij : Function.Bijective baseKer := by
@@ -280,7 +268,7 @@ private theorem lemma115_suzuki_artinSchreier_rhs_trace_zero
   let K := PFAppendixIII.BinaryGaloisField (2 * m + 1)
   let theta : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
   let thetaAlg : K ≃ₐ[ZMod 2] K :=
-    AlgEquiv.ofRingEquiv (f := theta) (fun x => by
+    AlgEquiv.ofCommutes (e := theta) (fun x => by
       have hcomp : theta.toRingHom.comp (algebraMap (ZMod 2) K) =
           algebraMap (ZMod 2) K := Subsingleton.elim _ _
       exact DFunLike.congr_fun hcomp x)
@@ -322,7 +310,7 @@ private theorem lemma115_suzuki_parameter_unit_ne_zero
   let tr : K →ₗ[ZMod 2] ZMod 2 := Algebra.trace (ZMod 2) K
   let frob : K ≃+* K := iterateFrobeniusEquiv K 2 1
   let frobAlg : K ≃ₐ[ZMod 2] K :=
-    AlgEquiv.ofRingEquiv (f := frob) (fun x => by
+    AlgEquiv.ofCommutes (e := frob) (fun x => by
       have hcomp : frob.toRingHom.comp (algebraMap (ZMod 2) K) =
           algebraMap (ZMod 2) K := Subsingleton.elim _ _
       exact DFunLike.congr_fun hcomp x)
@@ -369,7 +357,7 @@ private theorem lemma115_suzuki_artinSchreier_theta_relation
   let K := PFAppendixIII.BinaryGaloisField (2 * m + 1)
   let theta : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
   let thetaAlg : K ≃ₐ[ZMod 2] K :=
-    AlgEquiv.ofRingEquiv (f := theta) (fun x => by
+    AlgEquiv.ofCommutes (e := theta) (fun x => by
       have hcomp : theta.toRingHom.comp (algebraMap (ZMod 2) K) =
           algebraMap (ZMod 2) K := Subsingleton.elim _ _
       exact DFunLike.congr_fun hcomp x)

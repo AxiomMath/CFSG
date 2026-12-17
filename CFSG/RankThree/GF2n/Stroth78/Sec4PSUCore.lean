@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotTransvectionCoreGroup
 public import CFSG.ClassicalGroups.UnitaryFlag.StatedBridge
 public import CFSG.RankThree.GF2n.Stroth78.Sec4PSUF4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -212,19 +213,6 @@ variable {n : ℕ} {i j : Fin n} (hij : i ≠ j)
     rw [Subgroup.coe_one, Units.val_one, tvBlock_one])
   map_mul' g g' := Units.ext (tvBlock_mul_of_mem_centralizer hK hij g.2 g'.2)
 
-theorem eq_one_of_pow_two_pow_eq_one {μ : K} (hμ : μ ≠ 0) {k : ℕ} (hk : μ ^ 2 ^ k = 1) :
-    μ = 1 := by
-  have h3 : μ ^ 3 = 1 := by
-    have : Fintype K := Fintype.ofFinite K
-    have := FiniteField.pow_card_sub_one_eq_one μ hμ
-    rwa [show Fintype.card K = 4 by rw [← Nat.card_eq_fintype_card, card_K]; rfl] at this
-  have hu : IsUnit μ := isUnit_iff_ne_zero.mpr hμ
-  have hd3 : orderOf μ ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hd2 : orderOf μ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have h1 : orderOf μ = 1 := Nat.eq_one_of_dvd_coprimes hcop hd3 hd2
-  exact orderOf_eq_one_iff.mp h1
-
 theorem fix_tvVec_of_pow_two_pow_eq_one {g : unitarySU 2 1 K n}
     (hg : g ∈ Subgroup.centralizer {tvTransSU hK hij}) {k : ℕ} (hgk : g ^ 2 ^ k = 1) :
     ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ tvVec i j = tvVec i j ∧
@@ -245,7 +233,7 @@ theorem fix_tvVec_of_pow_two_pow_eq_one {g : unitarySU 2 1 K n}
     have e2 := congrFun e i
     rw [Pi.smul_apply, tvVec_left hij, smul_eq_mul, mul_one] at e2
     exact e2.symm
-  have hμ1 := eq_one_of_pow_two_pow_eq_one hμ0 hμ
+  have hμ1 := LargeExtraspecial.AS35Z.eq_one_of_pow_two_pow_K hμ0 hμ
   subst hμ1
   exact ⟨by rw [h1, one_smul], by rw [h2, one_smul]⟩
 
@@ -326,17 +314,12 @@ theorem dSU_mem_unitaryBlock {I : Finset (Fin n)} {k l : Fin n} (hkl : k ≠ l) 
   diagSU_mem_unitaryBlock hK _ _ _ fun a ha =>
     (diagKL_spec hkl).2.2.2.2 a (fun h => ha (h ▸ hk)) (fun h => ha (h ▸ hl))
 
-theorem swap_mul_swap_apply_of_ne {k l p a : Fin n} (hak : a ≠ k) (hal : a ≠ l) (hap : a ≠ p) :
-    (Equiv.swap k l * Equiv.swap k p) a = a := by
-  rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hak hap,
-    Equiv.swap_apply_of_ne_of_ne hak hal]
-
 theorem swap_mul_swap_fix {k l p : Fin n} (hk : k ∈ ({i, j}ᶜ : Finset (Fin n)))
     (hl : l ∈ ({i, j}ᶜ : Finset (Fin n))) (hp : p ∈ ({i, j}ᶜ : Finset (Fin n))) :
     (Equiv.swap k l * Equiv.swap k p) i = i ∧ (Equiv.swap k l * Equiv.swap k p) j = j :=
-  ⟨swap_mul_swap_apply_of_ne (ne_left_of_mem_compl hk).symm (ne_left_of_mem_compl hl).symm
+  ⟨GroupTheory.AltCore.swap_mul_swap_apply (ne_left_of_mem_compl hk).symm (ne_left_of_mem_compl hl).symm
       (ne_left_of_mem_compl hp).symm,
-    swap_mul_swap_apply_of_ne (ne_right_of_mem_compl hk).symm (ne_right_of_mem_compl hl).symm
+    GroupTheory.AltCore.swap_mul_swap_apply (ne_right_of_mem_compl hk).symm (ne_right_of_mem_compl hl).symm
       (ne_right_of_mem_compl hp).symm⟩
 
 theorem eq_top_of_torus_threeCycle_invariant (hJ : 3 ≤ ({i, j}ᶜ : Finset (Fin n)).card)

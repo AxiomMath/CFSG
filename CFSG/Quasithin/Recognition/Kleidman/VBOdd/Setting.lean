@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.VBOdd.Ctx
 public import CFSG.Quasithin.Recognition.SzVBOddL24Master
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,47 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7 CFSG.Quasit
 section Aux
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_closed {N : Subgroup G} {g : G} (h1 : ∀ n ∈ N, g * n * g⁻¹ ∈ N)
-    (h2 : ∀ n ∈ N, g⁻¹ * n * g ∈ N) : g ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h1 n, fun h => ?_⟩
-  have := h2 _ h
-  have e : g⁻¹ * (g * n * g⁻¹) * g = n := by group
-  rwa [e] at this
-
-omit [Finite G] in
-theorem conj_mem_pCoreOf {P : Subgroup G} {p z : G} (hp : p ∈ P) (hz : z ∈ pCoreOf 2 P) :
-    p * z * p⁻¹ ∈ pCoreOf 2 P := by
-  have : (CFSG.Open.pCore 2 ↥P).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  exact KerAux.conj_mem_map_subtype (CFSG.Open.pCore 2 ↥P) hp hz
-
-theorem pCoreOf_inf_le {K P : Subgroup G} (hKP : K ≤ P) :
-    pCoreOf 2 P ⊓ K ≤ pCoreOf 2 K := by
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P).to_le inf_le_left)
-  intro k hk
-  refine mem_normalizer_of_closed (fun n hn => ?_) (fun n hn => ?_)
-  · exact ⟨conj_mem_pCoreOf (hKP hk) hn.1, K.mul_mem (K.mul_mem hk hn.2) (K.inv_mem hk)⟩
-  · have := conj_mem_pCoreOf (P := P) (hKP (K.inv_mem hk)) hn.1
-    exact ⟨by simpa using this, K.mul_mem (K.mul_mem (K.inv_mem hk) hn.2) hk⟩
-
-theorem pCoreOf_le_pCoreOf {K P : Subgroup G} (hKP : K ≤ P)
-    (hPN : P ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 P := by
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKP) (fun p hp => ?_)
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-  have : (CFSG.Open.pCore 2 ↥K).Characteristic := CFSG.LieType.BorelTits.pCore_characteristic 2
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (CFSG.Open.pCore 2 ↥K) (hPN hp)
-
-omit [Finite G] in
-theorem mem_pCore_of_mem_pCoreOf {K : Subgroup G} {x : G} (hx : x ∈ pCoreOf 2 K) (hxK : x ∈ K) :
-    (⟨x, hxK⟩ : ↥K) ∈ CFSG.Open.pCore 2 ↥K := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact hy
 
 omit [Finite G] in
 theorem le_pCoreOf_or_le_sup {K M : Subgroup G} [Group.IsPerfect ↥K]
@@ -111,7 +72,7 @@ theorem mem_pCoreOf_of_comm {K : Subgroup G} [Group.IsPerfect ↥K]
     intro g
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective g
     have h1 : (⟨k0, hk0⟩ : ↥K) * k * (⟨k0, hk0⟩ : ↥K)⁻¹ * k⁻¹ ∈ CFSG.Open.pCore 2 ↥K :=
-      mem_pCore_of_mem_pCoreOf (hc k k.2) _
+      H13.NF314pt.mem_pCore_subtype (hc k k.2) _
     have h0 : π ((⟨k0, hk0⟩ : ↥K) * k * (⟨k0, hk0⟩ : ↥K)⁻¹ * k⁻¹) = 1 :=
       (QuotientGroup.eq_one_iff (N := CFSG.Open.pCore 2 ↥K) _).mpr h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h0
@@ -187,10 +148,10 @@ theorem mem_kerAct_of_mem_pCoreOf (h : R1SettingLegacyBare K1 L2 S Zs) {x : ↥(
   apply Subtype.ext
   show conjSub (x : G) U.1 = U.1
   have hp : y⁻¹ * (x : G) * y⁻¹⁻¹ ∈ pCoreOf 2 (K1 ⊔ S) :=
-    conj_mem_pCoreOf ((K1 ⊔ S).inv_mem hy) hx
+    H13.kzPCoreOfConj_kz3 ((K1 ⊔ S).inv_mem hy) hx
   have hpN := S_le_normalizer_conjClosure rankOneListedFacts h (pCoreOf_le_S h hp)
   have e : (x : G) * y = y * (y⁻¹ * (x : G) * y⁻¹⁻¹) := by group
-  rw [hU, ← conjSub_mul, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer hpN]
+  rw [hU, ← conjSub_mul, e, conjSub_mul, OddAux.conjSub_eq_of_mem_normalizer' hpN]
 
 theorem ker_le_of_setting (h : R1SettingLegacyBare K1 L2 S Zs) (hL : IsL2Quot 2 (OTwoQuot K1))
     (hA5 : S ≤ K1 ⊔ pCoreOf 2 (K1 ⊔ S)) :
@@ -209,20 +170,20 @@ theorem ker_le_of_setting (h : R1SettingLegacyBare K1 L2 S Zs) (hL : IsL2Quot 2 
   have hk0O : k0 ∈ pCoreOf 2 K1 := by
     refine mem_pCoreOf_of_comm (isSimple_of_isL2Quot_two hL) hk0 fun k hk => ?_
     have hc : q * k * q⁻¹ * k⁻¹ ∈ pCoreOf 2 K1 := by
-      refine pCoreOf_inf_le hK1P ⟨?_, ?_⟩
-      · have := (pCoreOf 2 (K1 ⊔ S)).mul_mem hq (conj_mem_pCoreOf (hK1P hk)
+      refine LocalAnalysis.WeakClosure81.pCoreOf_inf_le_pCoreOf_of_le' hK1P ⟨?_, ?_⟩
+      · have := (pCoreOf 2 (K1 ⊔ S)).mul_mem hq (H13.kzPCoreOfConj_kz3 (hK1P hk)
           ((pCoreOf 2 (K1 ⊔ S)).inv_mem hq))
         have e : q * (k * q⁻¹ * k⁻¹) = q * k * q⁻¹ * k⁻¹ := by group
         rwa [e] at this
       · exact K1.mul_mem ((Subgroup.mem_normalizer_iff.mp (hPN hqP) k).mp hk) (K1.inv_mem hk)
-    have h2 := conj_mem_pCoreOf (P := K1) hk0 hc
+    have h2 := H13.kzPCoreOfConj_kz3 (N := K1) hk0 hc
     have e : k0 * k * k0⁻¹ * k⁻¹ = (k0 * (q * k * q⁻¹ * k⁻¹) * k0⁻¹)⁻¹ *
         ((x : G) * k * (x : G)⁻¹ * k⁻¹) := by
       rw [hxe]; group
     rw [e]
     exact (pCoreOf 2 K1).mul_mem ((pCoreOf 2 K1).inv_mem h2) (hcomm k hk)
   rw [hxe]
-  exact (pCoreOf 2 (K1 ⊔ S)).mul_mem (pCoreOf_le_pCoreOf hK1P hPN hk0O) hq
+  exact (pCoreOf 2 (K1 ⊔ S)).mul_mem (S1549D.pCoreOf_le_pCoreOf_of_normalizes hK1P hPN hk0O) hq
 
 theorem inv_one_fixed_of_setting (h : R1SettingLegacyBare K1 L2 S Zs) (hL : IsL2Quot 2 (OTwoQuot K1))
     (hA5 : S ≤ K1 ⊔ pCoreOf 2 (K1 ⊔ S)) :
@@ -275,7 +236,7 @@ theorem simple_of_setting (h : R1SettingLegacyBare K1 L2 S Zs) (hL : IsL2Quot 2 
     rw [e]
     exact Subgroup.mul_mem _
       (Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hCN hp) c).mp hc))
-      (Subgroup.mem_sup_right (conj_mem_pCoreOf hp hq))
+      (Subgroup.mem_sup_right (H13.kzPCoreOfConj_kz3 hp hq))
   have hM : ∀ k ∈ K1, ∀ m ∈ (C ⊔ pCoreOf 2 (K1 ⊔ S)) ⊓ K1,
       k * m * k⁻¹ ∈ (C ⊔ pCoreOf 2 (K1 ⊔ S)) ⊓ K1 := fun k hk m hm =>
     ⟨hNconj k (hK1P hk) m hm.1, K1.mul_mem (K1.mul_mem hk hm.2) (K1.inv_mem hk)⟩
@@ -290,9 +251,9 @@ theorem simple_of_setting (h : R1SettingLegacyBare K1 L2 S Zs) (hL : IsL2Quot 2 
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hc)
         (Subgroup.mem_sup_right ((pCoreOf 2 (K1 ⊔ S)).inv_mem hq))
     exact (pCoreOf 2 (K1 ⊔ S)).mul_mem
-      (pCoreOf_le_pCoreOf hK1P hPN (hM1 ⟨hk0N, hk0⟩)) hq
+      (S1549D.pCoreOf_le_pCoreOf_of_normalizes hK1P hPN (hM1 ⟨hk0N, hk0⟩)) hq
   · have hK1N : K1 ≤ C ⊔ pCoreOf 2 (K1 ⊔ S) :=
-      hM2.trans (sup_le inf_le_left ((pCoreOf_le_pCoreOf hK1P hPN).trans le_sup_right))
+      hM2.trans (sup_le inf_le_left ((S1549D.pCoreOf_le_pCoreOf_of_normalizes hK1P hPN).trans le_sup_right))
     exact le_antisymm (sup_le hCP hO2P) (sup_le hK1N (hA5.trans (sup_le hK1N le_sup_right)))
 
 theorem twin_of_setting (h : R1SettingLegacyBare K1 L2 S Zs) : ∀ t ∈ K1 ⊔ S,

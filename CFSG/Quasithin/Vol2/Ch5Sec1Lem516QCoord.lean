@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
 public import CFSG.Quasithin.Vol2.Ch10SecDBasic
 public import CFSG.Quasithin.Vol2.Ch5Statements
 public import CFSG.Quasithin.Vol2.Ch6SL2Fix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,7 +15,7 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative MatrixGroups Matrix
-open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL exists_conj_unip coe_inv_mul_SL)
+open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL exists_conj_unip)
 
 variable {G : Type} [Group G] {L N : Subgroup G} {n : ℕ}
 
@@ -84,7 +86,7 @@ theorem IsNatQuotCh5.exists_sylowCoord [Finite G] {S : Subgroup G} (h : IsNatQuo
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := h.1
   obtain ⟨K, _, _, hK, π, Y, hπs, hYs, hYk, hY⟩ := h.exists_coord
   have : CharP K 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card hK
+    char_two_of_card hK
   have hπi : Function.Injective π := by
     rw [injective_iff_map_eq_one]
     intro γ hγ
@@ -110,7 +112,7 @@ theorem IsNatQuotCh5.exists_sylowCoord [Finite G] {S : Subgroup G} (h : IsNatQuo
         (γ : Matrix (Fin 2) (Fin 2) K).mulVec (Multiplicative.toAdd (Y w)) :=
     fun γ w => hY (specialLinearGroupEquivStatedSL 2 K γ) w
   set P : Subgroup (MulAut ↥N) := autOn S N with hPdef
-  have hP : IsSylowTwoOf P (autOn L N) := Vol2.Ch10.SecD.isSylowTwoOf_autOn hS hLN
+  have hP : IsSylowTwoOf P (autOn L N) := EmptyFaithfulMultiple.L15420.isSylowTwoOf_autOn hS hLN
   set P' : Subgroup SL(2, K) := (P.subgroupOf (autOn L N)).comap eρ.toMonoidHom with hP'def
   have hP'mem : ∀ γ, γ ∈ P' ↔ ((eρ γ : ↥(autOn L N)) : MulAut ↥N) ∈ P := fun γ => Iff.rfl
   have hP'2 : IsPGroup 2 P' :=
@@ -132,14 +134,14 @@ theorem IsNatQuotCh5.exists_sylowCoord [Finite G] {S : Subgroup G} (h : IsNatQuo
     intro v v' hvv
     have := congrArg (fun y => ((g⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K).mulVec
       (Multiplicative.toAdd y)) hvv
-    simp only [hMv, inv_mulVec_mulVec] at this
+    simp only [hMv, sl2_inv_mulVec_mulVec] at this
     exact Multiplicative.toAdd.injective this
   have hMsurj : Function.Surjective M := by
     intro v
     refine ⟨Multiplicative.ofAdd (((g⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K).mulVec
       (Multiplicative.toAdd v)), ?_⟩
     apply Multiplicative.toAdd.injective
-    rw [hMv, toAdd_ofAdd, mulVec_inv_mulVec]
+    rw [hMv, toAdd_ofAdd, orthPlus_sl_mulVec_inv_mulVec]
   refine ⟨K, inferInstance, inferInstance, inferInstance, hK,
     eρ.symm.trans (MulAut.conj g), M.comp Y, hMsurj.comp hYs, ?_, ?_, ?_⟩
   · intro x

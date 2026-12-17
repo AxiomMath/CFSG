@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Z
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Omega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,11 +20,6 @@ namespace Sec2
 section Psi
 
 variable {G : Type} [Group G] {Q : Subgroup G} {z : G} {ψ : G → (Fin 6 → ZMod 2)}
-
-omit [Group G] in
-theorem conj_zpow_eq {H : Type*} [Group H] {d z : H} (h : d * z = z * d) (k : ℤ) :
-    d * z ^ k * d⁻¹ = z ^ k := by
-  rw [(Commute.zpow_right h k).eq, mul_inv_cancel_right]
 
 theorem psi_one (hadd : ∀ a ∈ Q, ∀ b ∈ Q, ψ (a * b) = ψ a + ψ b) : ψ 1 = 0 := by
   have h := hadd 1 Q.one_mem 1 Q.one_mem
@@ -69,7 +66,7 @@ theorem psi_conj_eq {d : G} (hdN : d ∈ normalizer (Q : Set G))
   rw [e]
   obtain ⟨k, hk⟩ := hab
   rw [← hk]
-  exact ⟨k, (conj_zpow_eq (mem_centralizer_singleton_iff.mp hdz) k).symm⟩
+  exact ⟨k, (a1413CaseI_conj_zpow_eq (mem_centralizer_singleton_iff.mp hdz) k).symm⟩
 
 noncomputable def act (d : G) (v : Fin 6 → ZMod 2) : Fin 6 → ZMod 2 :=
   ψ (d * lift hsurj v * d⁻¹)
@@ -133,7 +130,7 @@ theorem eq_zpowers_or_eq_of_le_normalizer (h216 : Step216) (hQ : Sec2Q G A R g E
       zero_mem' := ⟨1, B.one_mem, Sec2.psi_one hadd⟩
       smul_mem' := by
         rintro c _ ⟨b, hb, rfl⟩
-        rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact ⟨1, B.one_mem, by rw [zero_smul, Sec2.psi_one hadd]⟩
         · exact ⟨b, hb, (one_smul _ _).symm⟩ }
   have hW : ∀ γ ∈ Open.timmesfeldOmega qMinus, ∀ w ∈ W, γ w ∈ W := by
@@ -206,7 +203,7 @@ theorem acts_trivially_of_isPGroup (h216 : Step216) (hQ : Sec2Q G A R g E F T₀
         refine mul_mem (ha' d hd) ?_
         obtain ⟨k, hk⟩ := hb' d hd
         rw [← hk]
-        exact ⟨k, (Sec2.conj_zpow_eq (mem_centralizer_iff.mp hQ.z_mem_centralizer_Q a ha)
+        exact ⟨k, (a1413CaseI_conj_zpow_eq (mem_centralizer_iff.mp hQ.z_mem_centralizer_Q a ha)
           k).symm⟩
       one_mem' := ⟨Q.one_mem, fun d _ => by simp⟩
       inv_mem' := by
@@ -217,7 +214,7 @@ theorem acts_trivially_of_isPGroup (h216 : Step216) (hQ : Sec2Q G A R g E F T₀
         obtain ⟨k, hk⟩ := inv_mem (ha' d hd)
         rw [← hk]
         refine ⟨k, ?_⟩
-        have h := Sec2.conj_zpow_eq
+        have h := a1413CaseI_conj_zpow_eq
           (mem_centralizer_iff.mp hQ.z_mem_centralizer_Q a⁻¹ (Q.inv_mem ha)) k
         rw [inv_inv] at h
         exact h.symm }

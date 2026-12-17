@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE184SecA
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -154,7 +155,7 @@ theorem isClassicalMember_subgroupOf_of_subnormal {L H : Subgroup G} {z : G} (hL
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf hsub H
+    exact ComponentClassification.LBalance.subnormal_subgroupOf hsub H
   · obtain ⟨e'⟩ := hequiv
     have hO : (classicalInvolutionOddCore (L.subgroupOf H)).map e.toMonoidHom =
         classicalInvolutionOddCore L :=
@@ -170,7 +171,7 @@ theorem exists_isClassicalMember_secMember (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h�
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
   have hsubJ := isSubnormal_member hΩ hJ.1 hz
   have h1 : IsSubnormal (J ⊓ Y) (Subgroup.centralizer ({z} : Set G) ⊓ Y) :=
-    isSubnormal_inf hsubJ Y
+    IsSubnormal.inf hsubJ Y
   have hle : secMember A J ≤ J ⊓ Y := le_inf (secMember_le_left A J) hJY
   have hN : ((secMember A J).subgroupOf (J ⊓ Y)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff hle).mpr ?_
@@ -178,9 +179,9 @@ theorem exists_isClassicalMember_secMember (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h�
     have hkC := hYC hk.2
     have := conj_mem_conjSub (n := k) hh
     rwa [conjSub_secMember_of_mem hk.1 hkC] at this
-  have h2 : IsSubnormal (secMember A J) (J ⊓ Y) := isSubnormal_of_normal_subgroupOf hle hN
+  have h2 : IsSubnormal (secMember A J) (J ⊓ Y) := Quasithin.A3.subnormal_of_normal hle hN
   exact ⟨⟨z, hJY hzM.mem⟩, isClassicalMember_subgroupOf_of_subnormal hJY hzM.mem hz2
-    (secMember_perfect hΩ hA hJ.1 hJ.2) (isSubnormal_trans h2 h1)
+    (secMember_perfect hΩ hA hJ.1 hJ.2) (IsSubnormal.trans h2 h1)
     (nonempty_equiv_secMember hΩ hA hJ.1 hJ.2)⟩
 
 
@@ -205,7 +206,7 @@ theorem hypOmegaMod_sectionFamily (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
     have hcard : Nat.card ↥((secMember A K).subgroupOf (sectionHull Ω A) ⊓
         (secMember A J).subgroupOf (sectionHull Ω A)) =
         Nat.card ↥(secMember A K ⊓ secMember A J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKY)).toEquiv
     have hdvd : Nat.card ↥(secMember A K ⊓ secMember A J) ∣ Nat.card ↥(K ⊓ J) :=
       Subgroup.card_dvd_of_le (inf_le_inf (secMember_le_left A K) (secMember_le_left A J))

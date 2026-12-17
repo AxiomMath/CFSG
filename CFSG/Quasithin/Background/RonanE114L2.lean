@@ -4,18 +4,13 @@ public import CFSG.Quasithin.Background.RonanE114A7
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IF
 public import CFSG.Quasithin.Vol2.Ch11SecU1Set
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_15
 
 public section
 
 namespace CFSG.Quasithin.RonanE114
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.Vol2.Ch11
-
-theorem isAlt6_of_isPSL2_nine {X : Type} [Group X] (h : IsPSL 2 3 2 X) : IsAlt 6 X := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  obtain ⟨f⟩ := CFSG.Sporadic.Recognition.JankoWong.nonempty_mulEquiv_alternatingGroup_six_of_card_nine
-    (F := K) (by rw [hK]; norm_num)
-  exact ⟨(e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm).trans f⟩
 
 theorem two_dvd_card_of_isPSL2 {X : Type} [Group X] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (he : 1 ≤ e) (h : IsPSL 2 p e X) : 2 ∣ Nat.card X := by

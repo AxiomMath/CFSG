@@ -22,8 +22,8 @@ theorem u42_arith_bar_orth_even_minus {f m ε e : ℕ} (hf : 1 ≤ f) (hm : 1 �
   have hL : (25920 * e * ε).factorization 3
       = (25920 : ℕ).factorization 3 + e.factorization 3 + ε.factorization 3 := by
     rw [Nat.factorization_mul (mul_ne_zero (by norm_num : (25920 : ℕ) ≠ 0) he0) hε0,
-      Finsupp.add_apply, Nat.factorization_mul (by norm_num : (25920 : ℕ) ≠ 0) he0,
-      Finsupp.add_apply]
+      add_apply, Nat.factorization_mul (by norm_num : (25920 : ℕ) ≠ 0) he0,
+      add_apply]
   have hC : (25920 : ℕ).factorization 3 = 4 := u42_arithC_v3_C₀ (Or.inl rfl)
   have he3 : e.factorization 3 = 0 :=
     u42_arithC_v3_zero_of_dvd (u42_arithC_not_three_dvd hf) he_dvd

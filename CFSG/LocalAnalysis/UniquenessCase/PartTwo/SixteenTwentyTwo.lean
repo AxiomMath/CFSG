@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -12,38 +14,18 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isElemAbelian_zpowers_of_sq_eq_one {u : G} (hu2 : u ^ 2 = 1) :
-    IsElemAbelian 2 (zpowers u) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    apply Subtype.ext
-    change (a : G) * b = b * a
-    rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hu2, one_zpow]
-
-omit [Finite G] in
-private theorem centralizer_singleton_le_normalizer_zpowers (u : G) :
-    centralizer ({u} : Set G) ≤ normalizer ((zpowers u : Subgroup G) : Set G) := by
-  have h : centralizer ({u} : Set G) = centralizer ((zpowers u : Subgroup G) : Set G) := by
-    rw [zpowers_eq_closure, centralizer_closure]
-  rw [h]
-  exact centralizer_le_normalizer _
-
 private theorem centralizer_le_of_rankThreeGamma_le {U M : Subgroup G}
     (hΓ : rankThreeGamma 1 2 U ≤ M) {u : G} (hu : u ∈ U) (hu1 : u ≠ 1) (hu2 : u ^ 2 = 1) :
     centralizer ({u} : Set G) ≤ M := by
   have hQ : zpowers u ≤ U := (Subgroup.zpowers_le).2 hu
   have hord : orderOf u = 2 := orderOf_eq_prime hu2 hu1
   have hrk : 1 ≤ CFSG.Open.pRank 2 (zpowers u) :=
-    UC6S846.le_pRank' Nat.prime_two (le_refl _) (isElemAbelian_zpowers_of_sq_eq_one hu2)
+    GLTheoremA.S11.y10xE_le_pRank Nat.prime_two (le_refl _) (Quasithin.isElemAbelian_zpowers151b hu2)
       (by rw [Nat.card_zpowers, hord, pow_one])
   have hN : normalizer ((zpowers u : Subgroup G) : Set G) ≤ rankThreeGamma 1 2 U := by
     unfold rankThreeGamma GLBCore
     exact le_sSup ⟨zpowers u, hQ, hrk, rfl⟩
-  exact (centralizer_singleton_le_normalizer_zpowers u).trans (hN.trans hΓ)
+  exact (ggCentralizer_le_normalizer_zpowers u).trans (hN.trans hΓ)
 
 private theorem mem_of_pRank_pos_of_le_inf_conjSubgroup {p : ℕ} (hp : p.Prime) {M : Subgroup G}
     (hsp : CFSG.RankThree.PartOne.IsStronglyPEmbedded p M) {g : G} {X : Subgroup G}

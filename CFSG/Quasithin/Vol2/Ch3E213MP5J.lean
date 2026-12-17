@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,7 +37,7 @@ theorem inf_map_eq (θ : ↥K ≃* projectiveSL 3 k) {X : Subgroup A}
     X ⊓ (Y.map θ.symm.toMonoidHom).map K.subtype =
       ((Z ⊓ Y).map θ.symm.toMonoidHom).map K.subtype := by
   have hXK : X ⊓ K = (Z.map θ.symm.toMonoidHom).map K.subtype := by
-    rw [← hX, map_symm_map, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
+    rw [← hX, map_symm_map_mulEquiv, Subgroup.map_subgroupOf_eq_of_le inf_le_right]
   rw [Subgroup.map_inf _ _ _ θ.symm.injective, Subgroup.map_inf _ _ _ K.subtype_injective, ← hXK,
     inf_assoc, inf_eq_right.2 (Subgroup.map_subtype_le _)]
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.LayerTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,10 +29,7 @@ private theorem false_of_quasisimple_le_centralizer {L : Subgroup Q} (hq : CFSG.
   rw [← hq.1, h1] at hgt
   exact hg (Subgroup.mem_bot.1 hgt)
 
-private theorem isSubnormal_top_of_normal {F : Subgroup Q} (hF : F.Normal) : IsSubnormal F ⊤ :=
-  IsSubnormal.step le_top (hF.subgroupOf ⊤) (IsSubnormal.refl ⊤)
-
-private theorem isSubnormal_sup₃ [Finite Q] {X₁ X₂ X₃ : Subgroup Q}
+public theorem isSubnormal_sup₃ [Finite Q] {X₁ X₂ X₃ : Subgroup Q}
     (h₁ : IsComponentOf X₁ ⊤) (h₂ : IsComponentOf X₂ ⊤) (h₃ : IsComponentOf X₃ ⊤) :
     IsSubnormal (X₁ ⊔ X₂ ⊔ X₃) ⊤ := by
   have hAE : X₁ ⊔ X₂ ⊔ X₃ ≤ CFSG.ComponentClassification.Layer.subgroup Q :=
@@ -61,12 +59,12 @@ private theorem isSubnormal_sup₃ [Finite Q] {X₁ X₂ X₃ : Subgroup Q}
   have hEA : IsSubnormal (X₁ ⊔ X₂ ⊔ X₃) (CFSG.ComponentClassification.Layer.subgroup Q) :=
     IsSubnormal.step hAE ((Subgroup.normal_subgroupOf_iff_le_normalizer hAE).2 hEN)
       (IsSubnormal.refl _)
-  exact isSubnormal_trans' hEA
-    (isSubnormal_top_of_normal (CFSG.ComponentClassification.Layer.normal Q))
+  exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hEA
+    (isSubnormal_top_of_normal' (CFSG.ComponentClassification.Layer.normal Q))
 
 private theorem isComponentOf_of_le {K X : Subgroup Q} (hK : IsComponentOf K ⊤) (hKX : K ≤ X) :
     IsComponentOf K X :=
-  ⟨hKX, isSubnormal_of_le_of_le hK.2.1 hKX le_top, hK.2.2⟩
+  ⟨hKX, Quasithin.A3.subnormal_of_le_of_le hK.2.1 hKX le_top, hK.2.2⟩
 
 theorem components_of_product [Finite Q] {X₁ X₂ X₃ : Subgroup Q}
     (h₁ : IsComponentOf X₁ ⊤) (h₂ : IsComponentOf X₂ ⊤) (h₃ : IsComponentOf X₃ ⊤)
@@ -84,7 +82,7 @@ theorem components_of_product [Finite Q] {X₁ X₂ X₃ : Subgroup Q}
   by_contra hne
   push Not at hne
   obtain ⟨n1, n2, n3⟩ := hne
-  have hLc : IsComponentOf L ⊤ := ⟨le_top, isSubnormal_trans' hL.2.1 hX, hL.2.2⟩
+  have hLc : IsComponentOf L ⊤ := ⟨le_top, LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hL.2.1 hX, hL.2.2⟩
   have hXL : X₁ ⊔ X₂ ⊔ X₃ ≤ Subgroup.centralizer (L : Set Q) :=
     sup_le (sup_le
       (Subgroup.commutator_eq_bot_iff_le_centralizer.1
@@ -94,23 +92,6 @@ theorem components_of_product [Finite Q] {X₁ X₂ X₃ : Subgroup Q}
       (Subgroup.commutator_eq_bot_iff_le_centralizer.1
         (CFSG.ComponentClassification.LocalComponents.commute_of_ne X₃ L h₃ hLc (Ne.symm n3)))
   exact false_of_quasisimple_le_centralizer hL.2.2 (hL.1.trans hXL)
-
-private theorem gLBConj_sup (g : Q) (A B : Subgroup Q) :
-    GLBConj g (A ⊔ B) = GLBConj g A ⊔ GLBConj g B :=
-  Subgroup.map_sup _ _ _
-
-private theorem mem_zpowers_cases {x e : Q} (hx3 : x ^ 3 = 1) (he : e ∈ Subgroup.zpowers x) :
-    e = 1 ∨ e = x ∨ e = x * x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-  have hn : x ^ n = x ^ (n % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 3]
-    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  have : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases this with h | h | h <;> rw [hn, h]
-  · left; simp
-  · right; left; simp
-  · right; right; rw [zpow_two]
 
 theorem regular_of_cycle [Finite Q] {X₁ X₂ X₃ : Subgroup Q} {x : Q}
     (h₁ : IsComponentOf X₁ ⊤) (h₂ : IsComponentOf X₂ ⊤) (h₃ : IsComponentOf X₃ ⊤)
@@ -243,7 +224,7 @@ theorem exists_centralizing_of_rank [Finite Q] {X₁ X₂ X₃ Bb : Subgroup Q} 
     have hinj : Function.Injective ψ :=
       (injective_iff_map_eq_one ψ).2 fun b hb => by_contra fun hb1 => hno b hb1 hb
     have hBcomm : ∀ a b : ↥Bb, a * b = b * a :=
-      fun a b => Subtype.ext (elemAbelian_comm hBel a.2 b.2)
+      fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hBel a.2 b.2)
     have hcomm : ∀ a b : ↥Stab, ψ a * ψ b = ψ b * ψ a := fun a b => by
       rw [← map_mul, ← map_mul]
       exact congrArg ψ (Subtype.ext (hBcomm a.1 b.1))
@@ -290,7 +271,7 @@ theorem exists_centralizing_of_rank [Finite Q] {X₁ X₂ X₃ Bb : Subgroup Q} 
       rw [hψ] at h2
       calc q * y = (q * y * q⁻¹) * q := by group
         _ = y * q := by rw [h2]
-    have hqx : q * x = x * q := elemAbelian_comm hBel hbB hxB
+    have hqx : q * x = x * q := StandardType.a8nr_comm_of_mem hBel hbB hxB
     have hq2 : ∀ y ∈ X₂, q * y = y * q := by
       rw [← hx₁]; exact commute_of_mem_gLBConj hqx hq1
     have hq3 : ∀ y ∈ X₃, q * y = y * q := by
@@ -344,7 +325,7 @@ private theorem le_centralizer_of_perfect {Y I M : Subgroup Q} (hq : CFSG.Open.I
     refine Subgroup.mem_subgroupOf.2 ⟨?_, ?_⟩
     · exact hMconj _ (hYI g.2) _ hn'.1
     · exact Y.mul_mem (Y.mul_mem g.2 n.2) (Y.inv_mem g.2)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     ((M ⊓ Y).subgroupOf Y) with hc | ht
   · have hcent : ∀ w ∈ M ⊓ Y, ∀ g ∈ I, g * w = w * g := fun w hw g hg =>
       hZ w hw.2 (fun y hy => by

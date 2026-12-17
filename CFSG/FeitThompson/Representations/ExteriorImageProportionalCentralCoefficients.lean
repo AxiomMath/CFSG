@@ -24,11 +24,6 @@ section Aux
 
 variable {K : Type*} [Fintype K]
 
-theorem cfInner_zsmul_right (d : ℤ) (f h : K → ℂ) :
-    cfInner f (d • h) = (d : ℂ) * cfInner f h := by
-  rw [← Int.cast_smul_eq_zsmul ℂ d h, cfInner_smul_right]
-  simp
-
 variable [Group K]
 
 theorem mul_cfInner_eq_mul_cfInner_of_forall_charSpanZero {S : Set (K → ℂ)} {g : K → ℂ}

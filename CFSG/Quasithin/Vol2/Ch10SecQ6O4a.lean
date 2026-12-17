@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6SL2a
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -68,9 +69,6 @@ theorem exists_sig_ne [Finite F] {n : ℕ} (hF : Nat.card F = 4 ^ n) (hn : 1 ≤
   rw [Nat.card_congr (Equiv.subtypeUnivEquiv h), hF] at h1
   have h2 : 2 ^ n < 4 ^ n := Nat.pow_lt_pow_left (by norm_num) (by omega)
   omega
-
-theorem eq_of_add_eq_zero_char_two [CharP F 2] {a b : F} (h : a + b = 0) : a = b := by
-  rw [eq_neg_of_add_eq_zero_left h, CharTwo.neg_eq]
 
 theorem eq_zero_of_trace [CharP F 2] [Finite F] {n : ℕ} (hF : Nat.card F = 4 ^ n) (hn : 1 ≤ n)
     {β : F} (h : ∀ t, t * sig n β + sig n t * β = 0) : β = 0 := by

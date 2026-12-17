@@ -18,46 +18,6 @@ open CFSG CFSG.Assembly
 
 section TorsionExcE8
 
-private theorem txe_pow_pred_le_pow_sub_one {q k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
-    q ^ (k - 1) ≤ q ^ k - 1 := by
-  have hXpos : 1 ≤ q ^ (k - 1) := Nat.one_le_pow _ _ (by omega)
-  have hk' : k - 1 + 1 = k := Nat.sub_add_cancel hk
-  have hpow : q ^ k = q ^ (k - 1) * q := by
-    conv_lhs => rw [← hk']
-    rw [pow_succ]
-  rw [hpow]
-  have hmul : q ^ (k - 1) * 2 ≤ q ^ (k - 1) * q := Nat.mul_le_mul_left _ hq
-  have h2 : q ^ (k - 1) * 2 = q ^ (k - 1) + q ^ (k - 1) := by ring
-  have : q ^ (k - 1) + 1 ≤ q ^ (k - 1) * q := by
-    calc q ^ (k - 1) + 1 ≤ q ^ (k - 1) + q ^ (k - 1) := Nat.add_le_add_left hXpos _
-      _ = q ^ (k - 1) * 2 := h2.symm
-      _ ≤ q ^ (k - 1) * q := hmul
-  omega
-
-private theorem txe_pow_add_one_le_pow_succ {q k : ℕ} (hq : 2 ≤ q) :
-    q ^ k + 1 ≤ q ^ (k + 1) := by
-  have h1 : 1 ≤ q ^ k := Nat.one_le_pow _ _ (by omega)
-  rw [pow_succ]
-  have hmul : q ^ k * 2 ≤ q ^ k * q := Nat.mul_le_mul_left _ hq
-  have h2 : q ^ k * 2 = q ^ k + q ^ k := by ring
-  omega
-
-private theorem txe_poly_le_pow9 {q : ℕ} (hq : 2 ≤ q) : q ^ 8 + q ^ 4 + 1 ≤ q ^ 9 := by
-  have h4 : q ^ 4 + 1 ≤ q ^ 8 := by
-    have h2 : 2 ≤ q ^ 4 := by
-      calc 2 ≤ 16 := by norm_num
-        _ = 2 ^ 4 := by norm_num
-        _ ≤ q ^ 4 := Nat.pow_le_pow_left hq 4
-    calc q ^ 4 + 1 ≤ q ^ 4 + q ^ 4 := Nat.add_le_add_left (Nat.one_le_pow _ _ (by omega)) _
-      _ = 2 * q ^ 4 := by ring
-      _ ≤ q ^ 4 * q ^ 4 := Nat.mul_le_mul_right _ h2
-      _ = q ^ 8 := by ring
-  calc q ^ 8 + q ^ 4 + 1 = q ^ 8 + (q ^ 4 + 1) := by ring
-    _ ≤ q ^ 8 + q ^ 8 := Nat.add_le_add_left h4 _
-    _ = 2 * q ^ 8 := by ring
-    _ ≤ q * q ^ 8 := Nat.mul_le_mul_right _ hq
-    _ = q ^ 9 := by ring
-
 private theorem txe_pow240_le_ordE8 {q : ℕ} (hq : 2 ≤ q) : q ^ 240 ≤ CFSG.Open.ordE8 q := by
   rw [CFSG.Open.ordE8]
   have h30 := txe_pow_pred_le_pow_sub_one (q := q) (k := 30) hq (by norm_num)
@@ -93,8 +53,8 @@ private theorem txe_ordE6_le_pow78 {q : ℕ} : CFSG.Open.ordE6 q ≤ q ^ 78 := b
 private theorem txe_ordTwistedE6_le_pow80 {q : ℕ} (hq : 2 ≤ q) :
     CFSG.Open.ordTwistedE6 q ≤ q ^ 80 := by
   rw [CFSG.Open.ordTwistedE6]
-  have h9 := txe_pow_add_one_le_pow_succ (q := q) (k := 9) hq
-  have h5 := txe_pow_add_one_le_pow_succ (q := q) (k := 5) hq
+  have h9 := add_one_le_pow_succ_of_two_le (q := q) (n := 9) hq
+  have h5 := add_one_le_pow_succ_of_two_le (q := q) (n := 5) hq
   calc q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) *
         (q ^ 2 - 1) / Nat.gcd 3 (q + 1)
       ≤ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) *
@@ -113,7 +73,7 @@ private theorem txe_ordE7_le_pow133 {q : ℕ} : CFSG.Open.ordE7 q ≤ q ^ 133 :=
         gcongr <;> exact Nat.sub_le _ _
     _ = q ^ 133 := by ring
 
-private theorem txe_ordF4_le_pow52 {q : ℕ} : CFSG.Open.ordF4 q ≤ q ^ 52 := by
+public theorem txe_ordF4_le_pow52 {q : ℕ} : CFSG.Open.ordF4 q ≤ q ^ 52 := by
   rw [CFSG.Open.ordF4]
   calc q ^ 24 * (q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)
       ≤ q ^ 24 * q ^ 12 * q ^ 8 * q ^ 6 * q ^ 2 := by
@@ -126,7 +86,7 @@ private theorem txe_ordTrialityD4_le_pow29 {q : ℕ} (hq : 2 ≤ q) :
   calc q ^ 12 * (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1)
       ≤ q ^ 12 * q ^ 9 * q ^ 6 * q ^ 2 := by
         gcongr
-        · exact txe_poly_le_pow9 hq
+        · exact cof_triality_le hq
         · exact Nat.sub_le _ _
         · exact Nat.sub_le _ _
     _ = q ^ 29 := by ring
@@ -186,7 +146,7 @@ private theorem txe_lieModel_of_exc {lab : LargeEvenLabel} {R : Type} [Group R]
   have ht' : t = .E6 ∨ t = .E7 ∨ t = .E8 ∨ t = .F4 ∨ t = .twE6 ∨ t = .triD4 ∨ t = .G2 := ht
   rcases ht' with h | h | h | h | h | h | h <;> (cases h; exact hM)
 
-private theorem txe_card_eq_evenLieOrder_of_exc
+public theorem txe_card_eq_evenLieOrder_of_exc
     {lab : LargeEvenLabel} {R : Type} [Group R]
     (ht : GGTorsionAmbExc lab) (hM : MarkedModel lab R) :
     Nat.card R = CFSG.SeitzReduction.F4Pilot.evenLieOrder (markTag lab) (markRank lab)

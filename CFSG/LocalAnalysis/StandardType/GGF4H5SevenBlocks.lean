@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenCoverComp
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenTwist
 public import CFSG.LocalAnalysis.StandardType.GGRealKGCoverComp
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -180,13 +183,13 @@ theorem ggKGComponentDatum_projectiveSL_seven :
         Nat.card (Fin s → Multiplicative (ZMod 3)) := by
       rw [Nat.card_congr (MonoidHom.ofInjective hτ').toEquiv,
         Nat.card_congr (MonoidHom.ofInjective hτinj).toEquiv, hτ'E, hτE]
-    rw [RealKGCover.card_coord, RealKGCover.card_coord] at h1
+    rw [CFSG.card_coord, CFSG.card_coord] at h1
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h1
   subst hk
   refine RealKGModelRoot.ggKGComponentDatumAt_of_signedModel (p := 3) (k := k)
     Nat.prime_three (by norm_num) hτinj hτE hτ' hτ'E hnorm
     (fun i => φ (wS i)) (fun i => (B i).map φ) ?_ (fun i => Subgroup.mem_map_of_mem φ (hwB i)) ?_
-    (fun i => RealKGCover.dvd_card_map (p := 3) Nat.prime_three hkerp (hdvdB i))
+    (fun i => dvd_card_map (p := 3) Nat.prime_three hkerp (hdvdB i))
   · intro i f
     rw [hτapp, hτapp, ← map_inv, ← map_mul, ← map_mul, hw i, hfm i f]
   · intro i

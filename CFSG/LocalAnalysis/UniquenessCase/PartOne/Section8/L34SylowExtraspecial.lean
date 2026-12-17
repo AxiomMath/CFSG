@@ -196,16 +196,6 @@ theorem isExtraspecial_sylow_three_of_isSL3Four_of_certificates
   · rw [Nat.card_congr he.toEquiv, hP'card27]
 
 
-theorem pow_three_qSub {k : Type*} [Field k] (hk : Nat.card k = 4)
-    (x : qSub (k := k)) : x ^ 3 = 1 := by
-  have hx : (x : Matrix.SpecialLinearGroup (Fin 3) k) ∈ (qSub (k := k) : Set _) := x.2
-  rw [coe_qSub] at hx
-  obtain ⟨z, hz⟩ := hx
-  have hmem : qElt z ∈ qSub (k := k) := by rw [hz]; exact x.2
-  have hxeq : (⟨qElt z, hmem⟩ : qSub (k := k)) = x := Subtype.ext hz
-  rw [← hxeq]
-  exact Subtype.ext (qElt_pow_three hk z)
-
 theorem pow_three_statedSL_sylow {k : Type} [Field k] (hk : Nat.card k = 4)
     {P : Subgroup (↥(StatedSL 3 k))} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P ⊤) :
     ∀ x : P, x ^ 3 = 1 := by
@@ -256,7 +246,7 @@ theorem pow_three_statedSL_sylow {k : Type} [Field k] (hk : Nat.card k = 4)
   let heQP : Q ≃* P :=
     (e.subgroupMap Q).trans (MulEquiv.subgroupCongr hQmap)
   intro x
-  have h := pow_three_qSub hk (heQ.symm (heQP.symm x))
+  have h := RankThree.PartTwo.KFacts.L34.qSub_pow_three hk (heQ.symm (heQP.symm x))
   have h' := congrArg heQP (congrArg heQ h)
   simpa [map_pow] using h'
 

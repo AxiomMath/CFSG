@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Sp6Insp443.SubSound
 public import CFSG.Certificates.Kernel.Sp6Insp443.SixSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.KC.Child3 (tabP)
 
 variable {n w : Nat}
 
-theorem getD_mapL {α β : Type} (f : α → β) (ds : List (List α)) (r : Nat) :
-    (ds.map (List.map f)).getD r [] = (ds.getD r []).map f := by
-  rw [← List.map_nil (f := f), List.getD_map]
-
 theorem map_toNat_of_tabPK {T : Table} {p : Nat} (hs : T.size = n)
     (ht : tabPK n w (mask w) p T = true) : T.map UInt32.toNat = unpack n w p := by
   apply Array.ext
@@ -25,7 +22,7 @@ theorem map_toNat_of_tabPK {T : Table} {p : Nat} (hs : T.size = n)
     exact (Array.size_ofFn).symm
   · intro i h1 h2
     have hi : i < n := by rw [Array.size_map, hs] at h1; exact h1
-    have e1 := Orb.unpack_get (n := n) (w := w) (P := p) hi
+    have e1 := SporSch.unpack_getT (n := n) (w := w) (P := p) hi
     rw [getElem!_pos (unpack n w p) i h2] at e1
     rw [Array.getElem_map, e1, Nat.eq_of_beq_eq_true (Orb.allN_iff.1 ht i hi)]
     unfold CFSG.Sporadic.Th.Native.ap

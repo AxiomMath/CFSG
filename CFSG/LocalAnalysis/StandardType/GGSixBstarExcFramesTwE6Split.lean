@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTags
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwE6SplitFive
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwistedCentralize
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwistedTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -67,7 +69,7 @@ theorem ggSixBstarExcFrameOn_TwE6SplitGeSeven :
       exact eq_neg_of_add_eq_zero_left h0
     rw [hx]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime neg_one_sq (neg_one_ne_one_zmod hp hp2)
+    exact orderOf_eq_prime neg_one_sq (linAlg_neg_one_ne hp hp2)
   have hdata := sylowData_twistedE6_two hp h7 he2
   have hSyl : SylowTorus ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f))
       p 6 := by
@@ -92,7 +94,7 @@ theorem ggSixBstarExcFrameOn_TwE6SplitGeSeven :
     · rw [← map_pow, hcp, map_one]
   have hAc6 : p ^ 6 ≤ Nat.card (Bs.comap χ) := le_card_of_sylowTorus_of_sc hSyl hAel hSC
   have hBc6 : p ^ 6 ≤ Nat.card Bs := by
-    rw [← card_comap_of_le_range χ hχinj hBsR]
+    rw [← ktw_card_comap χ hχinj hBsR]
     exact hAc6
   intro g hgM hgB hgp
   have hgN : g ∈ Subgroup.normalizer (χ.range : Set G) := by
@@ -126,7 +128,7 @@ theorem ggSixBstarExcFrameOn_TwE6SplitFive (hU : TwistedE6FiveSCUnique)
   obtain ⟨-, -, -, -, h4⟩ := hcfg.tableB_facts
   have hAel : IsElemAbelian 5 (Bs.comap χ) := isElemAbelian_comap_frame χ hχinj hBs
   have hAc : 5 ^ 4 ≤ Nat.card (Bs.comap χ) := by
-    rw [card_comap_of_le_range χ hχinj hBsR]
+    rw [ktw_card_comap χ hχinj hBsR]
     exact h4
   have hSC : ∀ c ∈ Subgroup.centralizer ((Bs.comap χ : Subgroup
       ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f))) : Set

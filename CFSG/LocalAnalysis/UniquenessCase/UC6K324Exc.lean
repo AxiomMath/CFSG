@@ -13,6 +13,10 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1415
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -29,21 +33,6 @@ open scoped commutatorElement
 @[expose] def NoA6Comp {S : Type} [Group S] (β : MulAut S) : Prop :=
   ∀ K : Subgroup S, IsComponentOf K (fixSubgroup β) →
     IsEmpty ((↥K ⧸ center ↥K) ≃* alternatingGroup (Fin 6))
-
-theorem center_map_mulEquiv_k324 {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (center G).map (e : G →* H) = center H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    change e w * e x = e x * e w
-    rw [← map_mul, ← map_mul, (mem_center_iff.1 hx w)]
-  · intro hy
-    refine ⟨e.symm y, mem_center_iff.2 fun z => ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, mem_center_iff.1 hy (e z)]
 
 noncomputable def centralQuotientCongr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     G ⧸ center G ≃* H ⧸ center H :=
@@ -65,31 +54,6 @@ theorem NoA6Comp.of_congr {S G : Type} [Group S] [Group G] (e : S ≃* G) {β : 
   refine ⟨fun f => (h _ hK').false ?_⟩
   exact (centralQuotientCongr (K.equivMapOfInjective (e : S →* G) e.injective)).symm.trans f
 
-theorem isQuasisimple_of_simple_k324 {D : Type*} [Group D] [IsSimpleGroup D]
-    (hnab : ∃ a b : D, a * b ≠ b * a) : CFSG.Open.IsQuasisimple D ∧ center D = ⊥ := by
-  have hc : center D = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center D) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have ha : a ∈ center D := by rw [h]; exact Subgroup.mem_top a
-      exact ((Subgroup.mem_center_iff.mp ha) b).symm
-  have hcomm : commutator D = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator D) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator D :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-        at hmem
-      exact hmem
-    · exact h
-  let e : D ⧸ center D ≃* D :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  exact ⟨⟨hcomm, e.isSimpleGroup⟩, hc⟩
-
 theorem false_of_noA6Comp {S : Type} [Group S] {s : S} (h : NoA6Comp (MulAut.conj s))
     {Y : Subgroup S} (hYC : Y ≤ centralizer ({s} : Set S))
     (hYn : (Y.subgroupOf (centralizer ({s} : Set S))).Normal) (hY : UC22.IsAlt ↥Y 6) : False := by
@@ -103,9 +67,9 @@ theorem false_of_noA6Comp {S : Type} [Group S] {s : S} (h : NoA6Comp (MulAut.con
       fun h => ?_⟩
     rw [← map_mul, ← map_mul] at h
     exact absurd (φ.symm.injective h) (by decide)
-  obtain ⟨hq, hZ⟩ := isQuasisimple_of_simple_k324 hnab
+  obtain ⟨hq, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   have hfix : fixSubgroup (MulAut.conj s) = centralizer ({s} : Set S) :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs1415.fixSubgroup_conj s
+    GLTheoremA.u42_fix_conj s
   have hcomp : IsComponentOf Y (fixSubgroup (MulAut.conj s)) := by
     rw [hfix]
     exact ⟨hYC, IsSubnormal.step hYC hYn (IsSubnormal.refl _), hq⟩
@@ -132,8 +96,8 @@ theorem rationalLieType_of_typeA_prime {p : ℕ} (hp : p.Prime) (hT : rootDiagUn
   by_cases hr1 : compRank (componentRoots (rootCharHom a) i) = 1
   · exact rationalLieType_of_rankOne S hT i hr1 (by rw [hA.2, hr1]) hℓ3 hQS
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
       g2LongA2Frame_proved S hp hpL hTp i h2 hA.2
     obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i
@@ -175,8 +139,8 @@ theorem rationalLieType_G2_D4 {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) (hτ : �
     RationalLieType (ringChar L) (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -236,7 +200,7 @@ theorem noA6Comp_G2 {S : Type} [Group S] [Finite S] (q : TauCeti.PrimePower)
       CFSG.TauCetiBridge.Even.chevalleyBridgesAll.g2 q hv
   let e' : S ≃* ↥(adjointGroup Tag.G2 K) := e.trans eK
   refine NoA6Comp.of_congr e' ?_
-  rw [congr_conj_exc]
+  rw [congr_conj']
   set x := e' s with hx
   have hxo : orderOf x = 5 := by rw [hx, MulEquiv.orderOf_eq, hso]
   set h : ModGL Tag.G2 K := (x : ModGL Tag.G2 K) with hh
@@ -271,7 +235,7 @@ theorem noA6Comp_G2 {S : Type} [Group S] [Finite S] (q : TauCeti.PrimePower)
     rw [ringChar_algebraicClosure, hℓ]
     exact hq3
   exact noA6Comp_of_langSetup S' Nat.prime_five ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame S' hT hap h1)
+    (LieSemisimple.langSetup_tame S' hT hap h1)
     (fun i hq =>
       rationalLieType_G2_D4 S' Nat.prime_five (by norm_num) (Or.inl rfl) hT hap h1 hAC i hq)
 
@@ -284,7 +248,7 @@ theorem noA6Comp_triD4 {S : Type} [Group S] [Finite S] (q : TauCeti.PrimePower)
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q hv
   let e' : S ≃* ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := e.trans eK
   refine NoA6Comp.of_congr e' ?_
-  rw [congr_conj_exc]
+  rw [congr_conj']
   set x := e' s with hx
   have hxo : orderOf x = 5 := by rw [hx, MulEquiv.orderOf_eq, hso]
   have hxp : x ^ 5 = 1 := by rw [← hxo]; exact pow_orderOf_eq_one x
@@ -306,22 +270,13 @@ theorem noA6Comp_triD4 {S : Type} [Group S] [Finite S] (q : TauCeti.PrimePower)
       (Ne.symm hq5) hp₀ hp₀ℓ hq₀ hmon x hxp hx1
   have hAC3 : ringChar (AlgebraicClosure K) ≠ 3 := by rw [hAC]; exact hq3
   exact noA6Comp_of_langSetup S' Nat.prime_five ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame_of_prime S' Nat.prime_five
+    (LieSemisimple.langSetup_tame_of_prime S' Nat.prime_five
       (natCast_ne_zero_algebraicClosure_of_ne q.prime_p Nat.prime_five hK (Ne.symm hq5))
       (fun h => absurd h (by decide)) hT hap h1)
     (fun i hq =>
       rationalLieType_G2_D4 S' Nat.prime_five (by norm_num) (Or.inr rfl) hT hap h1 hAC3 i hq)
 
 end Catalogue
-
-theorem isQuasisimple_root_of_simple_k324 {D : Type*} [Group D] [IsSimpleGroup D]
-    (hnab : ∃ a b : D, a * b ≠ b * a) : CFSG.IsQuasisimple D := by
-  obtain ⟨⟨hcomm, hsimp⟩, hc⟩ := isQuasisimple_of_simple_k324 hnab
-  let e : D ⧸ center D ≃* D :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  obtain ⟨a, b, hab⟩ := hnab
-  exact ⟨⟨hcomm⟩, hsimp, e.symm a, e.symm b,
-    fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
 
 theorem map_normal_centralizer_k324 {S T : Type} [Group S] [Group T] (e : S ≃* T) {s : S}
     {Y : Subgroup S} (hYC : Y ≤ centralizer ({s} : Set S))
@@ -384,7 +339,7 @@ theorem false_of_reeF4 {S : Type} [Group S] [Finite S] (m : ℕ)
       rw [mem_subgroupOf] at hn ⊢
       exact hY'n g g.2 n hn⟩
   have hY'comp : CFSG.RankThree.PartOne.IsComponentOf (centralizer ({e2 s} : Set _)) Y' :=
-    ⟨hY'C, isQuasisimple_root_of_simple_k324 hnab, hsn.isSubnormal⟩
+    ⟨hY'C, RankThreeTheoremC.zja_isQuasisimple_of_simple hnab, hsn.isSubnormal⟩
   have hYN := hcomp Y' hY'comp
   have hN1 : N ≠ ⊥ := by
     rw [← hYN]

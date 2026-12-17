@@ -120,3 +120,74 @@ abbrev rankThreeIModel (G : Type*) [Group G] : Prop :=
   PGLModel.IModel G
 
 end CFSG.Open
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_rankThreePrimeCore_of_isPGroup_two {M Z : Subgroup G} (hZM : Z ≤ M)
+    (hZ : M ≤ normalizer (Z : Set G)) (hZ2 : IsPGroup 2 Z) : Z ≤ rankThreePrimeCore 3 M := by
+  refine le_sSup ⟨hZM, (normal_subgroupOf_iff_le_normalizer hZM).mpr hZ, ?_⟩
+  obtain ⟨k, hk⟩ := hZ2.exists_card_eq
+  rw [hk]
+  exact Nat.Coprime.pow_right k (by norm_num)
+
+end CFSG.LocalAnalysis.RankThreeUC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem stepA_primeCore_le (p : ℕ) (M : Subgroup G) : rankThreePrimeCore p M ≤ M :=
+  sSup_le fun _ hN => hN.1
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem rankThreeLayer_le (H : Subgroup G) : rankThreeLayer H ≤ H :=
+  sSup_le fun _ hL => hL.1
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.P22w
+open CFSG.Open
+open Subgroup
+
+public theorem rankThreeLayer_eq_self {A : Type} [Group A] {L : Subgroup A} (hq : CFSG.Open.IsQuasisimple ↥L) :
+    rankThreeLayer L = L :=
+  le_antisymm (sSup_le fun _ hK => hK.1) (le_sSup ⟨le_rfl, CFSG.Open.IsSubnormal.refl _, hq⟩)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.P22w
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem p34_rankThreePrimeCore_le (J : Subgroup G) : rankThreePrimeCore 3 J ≤ J :=
+  sSup_le fun _ hN => hN.1
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeUC.Section12.NonTI
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_max_above {H0 : Subgroup G} (h0 : IsTwoLocal H0) :
+    ∃ N, rankThreeIsMaxTwoLocal N ∧ H0 ≤ N := by
+  obtain ⟨W, ⟨hW, hH0⟩, hWmax⟩ := exists_maximal_of_wellFoundedGT
+    (fun W : Subgroup G => IsTwoLocal W ∧ H0 ≤ W) ⟨H0, h0, le_rfl⟩
+  exact ⟨W, ⟨hW, fun H hH hWH => le_antisymm (hWmax ⟨hH, hH0.trans hWH⟩ hWH) hWH⟩, hH0⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.Section12.NonTI

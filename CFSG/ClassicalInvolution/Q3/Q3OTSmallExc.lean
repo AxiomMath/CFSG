@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3NMTwin
 import CFSG.ClassicalInvolution.AschTight.S19GD4Aut
 import CFSG.ClassicalInvolution.AschTight.S19GG2Aut
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,7 +28,7 @@ theorem alphaOf_pair_inner_eq_bot {H : Type} [Group H] (L : Subgroup H)
       Q3NM.innSubgroup ↥L) (hbi : ((b : ↥(inducedAutOn L)) : MulAut ↥L) ∈ Q3NM.innSubgroup ↥L) :
     alphaOf (Subgroup.closure ({a, b} : Set ↥(inducedAutOn L))) = ⊥ := by
   refine Q3NM.alphaOf_eq_bot_of_on L (fun τ => τ ∈ Q3NM.innSubgroup ↥L)
-    (Q3NM.AutOddFreeInner.toOn hL) _ (Q3NM.mul_self_eq_one_of_mem_closure_pair ha2 hb2 hab)
+    (Q3NM.AutOddFreeInner.toOn hL) _ (mul_self_eq_one_of_mem_closure_pair ha2 hb2 hab)
     (by
       rcases hne with h | h
       · exact ⟨a, Subgroup.subset_closure (by simp), h⟩

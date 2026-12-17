@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,7 +15,7 @@ theorem pow_eq_pow_factorization_of_eq {p a k N : ℕ} (hp : p.Prime) (hN : N = 
     (hk : ¬ p ∣ k) : p ^ a = p ^ N.factorization p := by
   have hk0 : k ≠ 0 := fun h => hk (h ▸ dvd_zero p)
   have hp0 : p ^ a ≠ 0 := pow_ne_zero a hp.ne_zero
-  rw [hN, Nat.factorization_mul hp0 hk0, Finsupp.add_apply, hp.factorization_pow,
+  rw [hN, Nat.factorization_mul hp0 hk0, add_apply, hp.factorization_pow,
     Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hk, add_zero]
 
 section SylowNormalizer
@@ -33,34 +35,12 @@ theorem card_normalizer_sylow_eq {q : ℕ} [Fact q.Prime] (P P' : Sylow q G) :
   rw [← e2] at h2
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h2.symm)
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers {g t : G} (h1 : t * g * t⁻¹ ∈ Subgroup.zpowers g)
-    (h2 : t⁻¹ * g * t ∈ Subgroup.zpowers g) :
-    t ∈ Subgroup.normalizer ((Subgroup.zpowers g : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 n
-  · intro hh
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have hc : (t⁻¹ * g * t) ^ n = t⁻¹ * g ^ n * t := by
-      have := conj_zpow (a := t⁻¹) (b := g) (i := n)
-      rwa [inv_inv] at this
-    have : h = (t⁻¹ * g * t) ^ n := by
-      rw [hc, hn]
-      group
-    rw [this]
-    exact Subgroup.zpow_mem _ h2 n
-
 theorem orderOf_dvd_card_normalizer_sylow {q : ℕ} [Fact q.Prime] (P : Sylow q G) {g t : G}
     (hg : Nat.card (Subgroup.zpowers g) = q ^ (Nat.card G).factorization q)
     (h1 : t * g * t⁻¹ ∈ Subgroup.zpowers g) (h2 : t⁻¹ * g * t ∈ Subgroup.zpowers g) :
     orderOf t ∣ Nat.card (Subgroup.normalizer ((P : Subgroup G) : Set G)) := by
   rw [card_normalizer_sylow_eq P (Sylow.ofCard _ hg), Sylow.coe_ofCard]
-  have ht := mem_normalizer_zpowers h1 h2
+  have ht := mem_normalizer_zpowers_of_conj h1 h2
   have := orderOf_dvd_natCard
     (⟨t, ht⟩ : Subgroup.normalizer ((Subgroup.zpowers g : Subgroup G) : Set G))
   rwa [Subgroup.orderOf_mk] at this
@@ -77,7 +57,7 @@ theorem eight_dvd_card_normalizer_sylow {q : ℕ} [Fact q.Prime] (P : Sylow q G)
   have hker : ∀ x : N, x ∈ f.ker ↔ (x : G) ∈ Subgroup.centralizer (H : Set G) := by
     intro x
     rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
-  have ht : t ∈ N := mem_normalizer_zpowers h1 h2
+  have ht : t ∈ N := mem_normalizer_zpowers_of_conj h1 h2
   have hsC : s ∈ Subgroup.centralizer (H : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
@@ -200,7 +180,7 @@ theorem false_of_threeNineHyp_M11
   obtain ⟨e⟩ := hK
   dsimp only [CFSG.Blueprint.NativeSporadic.Carrier] at e
   have hcard : Nat.card ↥K = 7920 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Schreier.m11_card
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M11
   have hZ : Subgroup.center ↥K = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -209,7 +189,7 @@ theorem false_of_threeNineHyp_M11
       intro y
       have := hz (e.symm y)
       rw [← e.apply_symm_apply y, ← map_mul, ← map_mul, this]
-    rw [CFSG.Sporadic.Schreier.m11_center_eq_bot, Subgroup.mem_bot] at hz'
+    rw [ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot, Subgroup.mem_bot] at hz'
     rw [Subgroup.mem_bot]
     exact e.injective (by rw [hz', map_one])
   have hOut : Nat.card (Outer ↥K) ≤ 2 := by

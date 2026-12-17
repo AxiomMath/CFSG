@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofClassical
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartOne.S11c.Sec66PSU
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.IrredThree
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,7 +53,7 @@ theorem up34_projectiveSL3_diag_no_pumpup {K : Type} [Field K] [Finite K] (h3 : 
     push Not at h1
     exact h1
   obtain ⟨B, hB, hBcard, hBle⟩ :=
-    hp.exists_elemAbelian_aut_gt_nine (up34_center_eq_bot_of_simple hnab)
+    hp.exists_elemAbelian_aut_gt_nine (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
   have hBD : B ≤ linearAutGroup 3 K :=
     hBle.trans (sup_le (Subgroup.zpowers_le.2 hψ) (innAut_le_linearAutGroup 3 K))
   have h9 := CFSG.RankThree.PartTwo.Sec4.card_inf_linearAutGroup_three_le h3 hB

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.KFacts.K74Plane
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.RankThree.PartTwo.Sec10.Item108
 public import CFSG.RankThree.PartTwo.Sec9.Item97
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,11 +20,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Irred
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mul_comm_of_conj_eq {g x : G} (h : g * x * g⁻¹ = x) : x * g = g * x := by
-  calc x * g = g * x * g⁻¹ * g := by rw [h]
-    _ = g * x := by group
 
 theorem eq_bot_or_eq_of_isIrreducibleOn {W B D : Subgroup G}
     (hirr : Sec21.IsIrreducibleOn (Sec4.autIn W B)) (hDB : D ≤ B)
@@ -36,7 +35,7 @@ theorem eq_bot_or_eq_of_isIrreducibleOn {W B D : Subgroup G}
       have hy' : (y : G) ∈ D := hy
       rw [Subgroup.mem_subgroupOf]
       change ((B.normalizerMonoidHom ⟨w, hwN⟩ y : B) : G) ∈ D
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact (Subgroup.mem_normalizer_iff.mp (hD w hwW hwN) _).mp hy'
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     rw [Subgroup.card_map_of_injective (MulEquiv.injective _)]
@@ -283,7 +282,7 @@ theorem exists_isSylowOf_le_normalizer {W B : Subgroup G} {c : G}
         calc w⁻¹ * t * w⁻¹⁻¹ * (w⁻¹ * b₀ * w) * (w⁻¹ * t * w⁻¹⁻¹)⁻¹ =
             w⁻¹ * (t * b₀) * t⁻¹ * w := by group
           _ = w⁻¹ * b₀ * w := by rw [htc']; group
-      apply Sec10.mem_normalizer_zpowers_of_conj_mem
+      apply mem_normalizer_zpowers
       have hcc' : c ∈ Subgroup.zpowers c' := heq ▸ Subgroup.mem_zpowers c
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hcc'
       have h1 : (w⁻¹ * t * w⁻¹⁻¹) * c * (w⁻¹ * t * w⁻¹⁻¹)⁻¹ = c := by
@@ -301,7 +300,7 @@ theorem exists_isSylowOf_le_normalizer {W B : Subgroup G} {c : G}
       rw [hτ, Sec12.coordHom_apply, Sec12.coordVec, Sec12.coordVec]
       simp
     have hσx : ∀ x : B, ((σ x : B) : G) = s * x * s⁻¹ := fun x =>
-      Sec4.normalizerMonoidHom_apply_coe hsB x
+      StandardType.GGRootNorm.coe_normalizerMonoidHom hsB x
     have hτ3 : τ ^ 3 = 1 := by
       obtain ⟨k, hk⟩ := hS3 ⟨s, hsS⟩
       have hk' : τ ^ 3 ^ k = 1 := by
@@ -335,7 +334,7 @@ theorem exists_isSylowOf_le_normalizer {W B : Subgroup G} {c : G}
       apply hsc
       rw [hτx, coordVec_mem_span_iff] at h
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-      apply Sec10.mem_normalizer_zpowers_of_conj_mem
+      apply mem_normalizer_zpowers
       have h1 : s * c * s⁻¹ = ((σ ⟨c, hcB⟩ : B) : G) := (hσx ⟨c, hcB⟩).symm
       rw [h1, ← hk]
       exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simp⟩
@@ -375,7 +374,7 @@ theorem exists_isSylowOf_le_normalizer {W B : Subgroup G} {c : G}
           group]
         exact h2
     rcases eq_bot_or_eq_of_isIrreducibleOn hirr (Subgroup.zpowers_le.mpr hb₀B)
-        (fun w hwW _ => Sec10.mem_normalizer_zpowers_of_conj_mem (hWb₀ w hwW)) with h | h
+        (fun w hwW _ => mem_normalizer_zpowers (hWb₀ w hwW)) with h | h
     · exact hb₀1 (by rw [← Subgroup.mem_bot, ← h]; exact Subgroup.mem_zpowers b₀)
     · have h3 : Nat.card (Subgroup.zpowers b₀) = 3 := by rw [Nat.card_zpowers, hb₀3]
       rw [h, hB9] at h3
@@ -387,39 +386,6 @@ end SylowW
 section Fusion
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_forall_conj_mem {A : Subgroup G} {z : G}
-    (h : ∀ u ∈ A, z⁻¹ * u * z ∈ A) : z ∈ Subgroup.normalizer (A : Set G) := by
-  have hle : A.map (MulAut.conj z⁻¹).toMonoidHom ≤ A := by
-    rintro _ ⟨u, hu, rfl⟩
-    change z⁻¹ * u * z⁻¹⁻¹ ∈ A
-    rw [inv_inv]
-    exact h u hu
-  have heq : A.map (MulAut.conj z⁻¹).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulEquiv.injective _)])
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    rw [← heq] at hu
-    obtain ⟨v, hv, hveq⟩ := hu
-    have hv' : z⁻¹ * v * z = u := by
-      rw [← hveq]
-      change z⁻¹ * v * z = z⁻¹ * v * z⁻¹⁻¹
-      rw [inv_inv]
-    rw [← hv']
-    simpa [mul_assoc] using hv
-  · intro hu
-    have := h _ hu
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge {P K : Subgroup G} (hP : IsPGroup 3 P) (hPK : P ≤ K) :
-    ∃ S : Subgroup G, CFSG.ABGLocalTools.IsSylowOf 3 S K ∧ P ≤ S := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩,
-    fun x hx => ⟨⟨x, hPK hx⟩, hQ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩⟩
 
 theorem exists_mem_normalizer_conj_eq {A R : Subgroup G}
     (hR : CFSG.ABGLocalTools.IsSylowOf 3 R ⊤)
@@ -449,10 +415,10 @@ theorem exists_mem_normalizer_conj_eq {A R : Subgroup G}
       _ = g⁻¹ * (x * u) * g := by rw [h1]
       _ = g⁻¹ * x * g * (g⁻¹ * u * g) := by group
   have hAg3 : IsPGroup 3 Ag := hA3.map _
-  obtain ⟨S₁, hS₁, hAS₁⟩ := exists_isSylowOf_ge hA3 hAC
-  obtain ⟨S₂, hS₂, hAgS₂⟩ := exists_isSylowOf_ge hAg3 hAgC
+  obtain ⟨S₁, hS₁, hAS₁⟩ := Late.exists_sylow_three_ge hA3 hAC
+  obtain ⟨S₂, hS₂, hAgS₂⟩ := Late.exists_sylow_three_ge hAg3 hAgC
   obtain ⟨k, hkC, hk⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hS₁ hS₂
-  obtain ⟨T, hT, hS₁T⟩ := exists_isSylowOf_ge hS₁.isPGroup (le_top : S₁ ≤ ⊤)
+  obtain ⟨T, hT, hS₁T⟩ := Late.exists_sylow_three_ge hS₁.isPGroup (le_top : S₁ ≤ ⊤)
   obtain ⟨y, -, hy⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hR hT
   have hconj3 : ∀ (z u : G), u ^ 3 = 1 → (z⁻¹ * u * z) ^ 3 = 1 := by
     intro z u hu
@@ -461,7 +427,7 @@ theorem exists_mem_normalizer_conj_eq {A R : Subgroup G}
   have hyN : y ∈ Subgroup.normalizer (A : Set G) := by
     have h1 : ∀ u ∈ A, y⁻¹ * u * y ∈ A := fun u hu =>
       hmemA _ ((hy u).mp (hS₁T (hAS₁ hu))) (hconj3 y u (hexp u hu))
-    exact mem_normalizer_of_forall_conj_mem h1
+    exact uc611_fus_mem_normalizer_of_conj_le h1
   have hgkyN : g * k * y ∈ Subgroup.normalizer (A : Set G) := by
     have h1 : ∀ u ∈ A, (g * k * y)⁻¹ * u * (g * k * y) ∈ A := by
       intro u hu
@@ -473,7 +439,7 @@ theorem exists_mem_normalizer_conj_eq {A R : Subgroup G}
       refine hmemA _ h3 ?_
       rw [← h4]
       exact hconj3 _ u (hexp u hu)
-    exact mem_normalizer_of_forall_conj_mem h1
+    exact uc611_fus_mem_normalizer_of_conj_le h1
   refine ⟨g * k, ?_, ?_⟩
   · have := Subgroup.mul_mem _ hgkyN (Subgroup.inv_mem _ hyN)
     simpa [mul_assoc] using this
@@ -489,7 +455,7 @@ theorem isSylowOf_top_of_isSylowOf_normalizer {A R : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine Sec12.isSylowOf_of_normalizer_le hRW le_top ?_
   rintro z ⟨-, hz⟩
-  apply mem_normalizer_of_forall_conj_mem
+  apply uc611_fus_mem_normalizer_of_conj_le
   intro u hu
   have hz' : z⁻¹ ∈ Subgroup.normalizer (R : Set G) := Subgroup.inv_mem _ hz
   rw [hΩ] at hu ⊢

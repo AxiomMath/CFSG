@@ -6,6 +6,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem toMatrix_tv_basis {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis 
       Matrix.transvection i j c := by
   ext k l
   rw [LinearMap.toMatrix_apply, tv_apply, map_add, map_smul, LinearMap.smul_apply,
-    Basis.coord_apply, Basis.repr_self, Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
+    Basis.coord_apply, Basis.repr_self, Basis.repr_self, add_apply, _root_.smul_apply,
     Matrix.transvection, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply,
     Finsupp.single_apply, Finsupp.single_apply, Finsupp.single_apply]
   by_cases hlk : l = k <;> by_cases hlj : l = j <;> by_cases hik : i = k <;>
@@ -52,7 +53,7 @@ theorem eq_top_of_forall_inG {G : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2
         have hne : D i ≠ 0 := by
           rw [Matrix.det_diagonal, Finset.prod_ne_zero_iff] at hD
           exact hD i (Finset.mem_univ i)
-        exact (zmod2_eq_zero_or_one (D i)).resolve_left hne
+        exact (zmod2_cases (D i)).resolve_left hne
       refine ⟨1, G.one_mem, ?_⟩
       rw [hD1, Matrix.diagonal_one]
       exact LinearMap.toMatrix_id b

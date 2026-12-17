@@ -2,18 +2,14 @@ module
 
 public import CFSG.LieType.Chevalley.RootCommutatorPairs
 public import CFSG.LieType.Chevalley.RootOps.Groups
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public noncomputable section
 
 namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint.Chevalley
-
-theorem conj_list_prod {G : Type*} [Group G] (n : G) (l : List G) :
-    n * l.prod * n⁻¹ = (l.map fun x => n * x * n⁻¹).prod := by
-  induction l with
-  | nil => simp
-  | cons x l ih => rw [List.prod_cons, List.map_cons, List.prod_cons, ← ih]; group
 
 namespace RootOperatorFamily
 
@@ -117,7 +113,7 @@ theorem CommFormula.simple_smul
   rw [key, commPairs_smul]
   congr 1
   refine List.map_congr_left fun p _ => ?_
-  rw [Function.comp_apply, F.weylElt_mul_eltVec_mul_inv, smul_nsmul_add_nsmul_eq]
+  rw [Function.comp_apply, F.weylElt_mul_eltVec_mul_inv, smul_nsmul_add_nsmul]
   congr 1
   push_cast
   ring
@@ -144,3 +140,35 @@ theorem HasCommFormula.smul
 end RootOperatorFamily
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec13.Ronan138S
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem apply_eq_of_mem_zpowers_of_pow_three {E : Type*} [Group E] (σ : MulAut E)
+    (hσ : σ ^ 3 = 1) {c : E} (hc3 : c ^ 3 = 1) (hσc : σ c ∈ Subgroup.zpowers c) : σ c = c := by
+  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hσc
+  have hpow : ∀ n : ℕ, (σ ^ n) c = c ^ (m ^ n) := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ', MulAut.mul_apply, ih, map_zpow, ← hm, ← _root_.zpow_mul, pow_succ']
+  have h2 := hpow 3
+  rw [hσ, MulAut.one_apply] at h2
+  have hmod : (m ^ 3) % 3 = m % 3 := by
+    have : ((m ^ 3 : ℤ) : ZMod 3) = (m : ZMod 3) := by
+      push_cast
+      exact ZMod.pow_card _
+    exact (ZMod.intCast_eq_intCast_iff' _ _ 3).mp this
+  calc σ c = c ^ m := hm.symm
+    _ = c ^ (m % 3) := GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hc3 m
+    _ = c ^ ((m ^ 3) % 3) := by rw [hmod]
+    _ = c ^ (m ^ 3) := (GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hc3 _).symm
+    _ = c := h2.symm
+
+end CFSG.RankThree.PartTwo.Sec13.Ronan138S

@@ -10,12 +10,9 @@ namespace CFSG.KD.Co1Sub
 open CFSG.KC.Co1Sub CFSG.KC.Co1F2 CFSG.KLie.CT CFSG.KC.TabMatGrp CFSG.Sporadic.SmallF2
 open CFSG.Sporadic.Co1.Native (co1Data)
 
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem nF_parts : fTP.length = 1 ∧ fAP.length = 3 ∧ fBP.length = 405 := by
   have h := ch120801_nF
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
     lenL_eq_length, lenL_eq_length, lenL_eq_length] at h
   exact h
 

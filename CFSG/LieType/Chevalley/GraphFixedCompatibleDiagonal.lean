@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.Braid
 public import CFSG.LieType.Chevalley.GraphFixedRankOneScalar
 public import CFSG.LieType.Chevalley.RootCharacterConjugation
+public import CFSG.Mathlib.Algebra.Field.ULift
 
 public noncomputable section
 
@@ -32,7 +33,7 @@ theorem rootChar_permLattice (b : Fin τ.rank → Kˣ) (π : Equiv.Perm (Fin τ.
 theorem commute_torusElt
     (i j : Fin τ.rank) (s s' : Kˣ) :
     Commute (torusElt τ K i s) (torusElt τ K j s') := by
-  refine Units.ext (rootModule_end_ext (fun l => ?_) fun α hα => ?_)
+  refine Units.ext (Chevalley.end_ext (fun l => ?_) fun α hα => ?_)
   · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_hVec]
   · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hα, map_smul, smul_smul]
     rw [mul_comm]
@@ -46,7 +47,7 @@ theorem diagramMap_mul_rootDiag
     (diagramMap t K : Module.End K (RootModule t.tag K)) * rootDiag b =
       rootDiag (fun i => b (t.perm.symm i)) *
         (diagramMap t K : Module.End K (RootModule t.tag K)) := by
-  refine rootModule_end_ext (fun j => ?_) fun α hα => ?_
+  refine Chevalley.end_ext (fun j => ?_) fun α hα => ?_
   · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_hVec, diagramMap_hVec, rootDiag_hVec]
   · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_rootVec b hα, map_smul,
       diagramMap_rootVec t K α hα, rootDiag_rootVec _ (hα.permLattice t.cartan_perm),
@@ -96,7 +97,7 @@ theorem map_conj_rootDiagUnit_graphFixedPosUnipotent
     (graphFixedPosUnipotent t K σ).map (MulAut.conj (rootDiagUnit t.tag b)).toMonoidHom =
       graphFixedPosUnipotent t K σ := by
   rw [graphFixedPosUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-    map_conj_eq_of_mem_normalizer (rootDiagUnit_mem_normalizer_twistedFixedGroup hb),
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (rootDiagUnit_mem_normalizer_twistedFixedGroup hb),
     ((chevalley_root_character_and_field_conjugation t.tag K).2.2.2.1 b).2.1]
 
 theorem map_conj_rootDiagUnit_graphFixedNegUnipotent
@@ -105,7 +106,7 @@ theorem map_conj_rootDiagUnit_graphFixedNegUnipotent
     (graphFixedNegUnipotent t K σ).map (MulAut.conj (rootDiagUnit t.tag b)).toMonoidHom =
       graphFixedNegUnipotent t K σ := by
   rw [graphFixedNegUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-    map_conj_eq_of_mem_normalizer (rootDiagUnit_mem_normalizer_twistedFixedGroup hb),
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (rootDiagUnit_mem_normalizer_twistedFixedGroup hb),
     ((chevalley_root_character_and_field_conjugation t.tag K).2.2.2.1 b).2.2]
 
 theorem map_conj_rootDiagUnit_graphFixedRootGroup
@@ -329,11 +330,6 @@ theorem twistHom_units_map_entrywiseHom (hδ : ∀ c, δ (σ c) = σ (δ c)) (g 
     units_map_entrywiseHom_diagramMap, units_map_entrywiseHom_comp,
     units_map_entrywiseHom_comp, hcomm]
 
-theorem symm_comm_of_comm (hδ : ∀ c, δ (σ c) = σ (δ c)) (c : K) :
-    δ.symm (σ c) = σ (δ.symm c) := by
-  apply δ.injective
-  rw [RingEquiv.apply_symm_apply, hδ, RingEquiv.apply_symm_apply]
-
 theorem units_map_entrywiseHom_mem_twistedFixedGroup
     (hδ : ∀ c, δ (σ c) = σ (δ c))
     {g : ModGL t.tag K} (hg : g ∈ twistedFixedGroup t K σ) :
@@ -521,3 +517,118 @@ theorem list_prod_orbitH
     (List.pairwise_map.2 (List.pairwise_of_forall fun i j => commute_torusElt i j _ _))
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.C14L44
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+
+public theorem _root_.CFSG.StandardType.LieCore.ggLieLang_conj_diagramMap_rootDiagUnit
+
+
+
+
+    {L : Type} [Field L] (t : TwistTag) (b : Fin t.tag.rank → Lˣ) :
+    diagramMap t L * rootDiagUnit t.tag b * (diagramMap t L)⁻¹ =
+      rootDiagUnit t.tag (fun i => b (t.perm.symm i)) := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul]
+  change (diagramMap t L : Module.End L (RootModule t.tag L)) * rootDiag b * _ = rootDiag _
+  rw [diagramMap_mul_rootDiag, mul_assoc, Units.mul_inv, mul_one]
+
+end CFSG.HardMathSupport.C14L44
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+variable {t : TwistTag} {K : Type} [Field K] {σ : K →+* K}
+
+public theorem units_map_entrywiseHom_orbitX
+    {δ : K ≃+* K} (hδ : ∀ c, δ (σ c) = σ (δ c))
+    (a : Fin t.foldedTag.rank) (c : orbitField t K σ a) :
+    Units.map (entrywiseHom δ.toRingHom) (orbitX t K σ a c : ModGL t.tag K) =
+      orbitX t K σ a ⟨δ c, map_mem_orbitField hδ c.2⟩ := by
+  rw [coe_orbitX, coe_orbitX, map_list_prod, List.map_map]
+  refine congrArg List.prod (List.map_congr_left fun k _ => ?_)
+  refine Units.ext ?_
+  rw [Function.comp_apply, Units.coe_map]
+  change entrywise δ.toRingHom (xOp t.tag K _ ((σ ^ k) (c : K))) =
+    xOp t.tag K _ ((σ ^ k) (δ (c : K)))
+  rw [entrywise_xOp]
+  congr 1
+  exact ringHom_pow_comm hδ k c
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.C14W1.rootDiagUnit_injective' :
+    Function.Injective (rootDiagUnit τ : (Fin τ.rank → Kˣ) → ModGL τ K) := by
+  intro b b' h
+  funext i
+  have hv := congrArg (fun g : ModGL τ K => (g : Module.End K (RootModule τ K))
+    (rootVec τ K (Pi.single i 1))) h
+  change rootDiag b (rootVec τ K _) = rootDiag b' (rootVec τ K _) at hv
+  rw [rootDiag_rootVec _ (isRoot_single τ i), rootDiag_rootVec _ (isRoot_single τ i)] at hv
+  have hne : rootVec τ K (Pi.single i 1 : Fin τ.rank → ℤ) ≠ 0 := by
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i)]
+    exact Finsupp.single_ne_zero.2 one_ne_zero
+  have h1 := smul_left_injective K hne hv
+  have e : ∀ c : Fin τ.rank → Kˣ, rootChar c (Pi.single i 1) = c i := fun c => by
+    have := rootChar_nsmul_single c i 1
+    rwa [one_nsmul, pow_one] at this
+  rw [e, e] at h1
+  exact Units.ext h1
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+namespace CFSG.StandardType.NoOffE6Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {k : Type} [Field k]
+
+public theorem _root_.CFSG.LieType.AlgebraicGroups.conj_rootDiagUnit_mem_rootSpan (a : Fin τ.rank → kˣ)
+    {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) {u : ModGL τ k}
+    (hu : u ∈ rootSpan τ k S) :
+    rootDiagUnit τ a * u * (rootDiagUnit τ a)⁻¹ ∈ rootSpan τ k S := by
+  have h : (rootSpan τ k S).map (MulAut.conj (rootDiagUnit τ a)).toMonoidHom =
+      rootSpan τ k S :=
+    map_rootSpan_of_forall fun α hα => map_conj_rootDiagUnit_rootSubgroup a (hS α hα)
+  rw [← h]
+  exact ⟨u, hu, rfl⟩
+
+end CFSG.StandardType.NoOffE6Three
+
+namespace CFSG.StandardType.ExcSplitL
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem _root_.CFSG.StandardType.NoOffE6Three.rootDiagUnit_conj_mem_posUnipotent_of_rootSpan {τ : Tag} {K : Type} [Field K]
+    (b : Fin τ.rank → Kˣ) {x : ModGL τ K} (hx : x ∈ posUnipotent τ K) :
+    rootDiagUnit τ b * x * (rootDiagUnit τ b)⁻¹ ∈ posUnipotent τ K := by
+  have hle : posUnipotent τ K ≤
+      (posUnipotent τ K).comap (MulAut.conj (rootDiagUnit τ b)).toMonoidHom := by
+    show rootSpan τ K {α | IsRoot τ α ∧ 0 < height α} ≤ _
+    refine iSup₂_le fun α hα => (Subgroup.closure_le _).2 ?_
+    rintro _ ⟨c, rfl⟩
+    rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
+      rootDiagUnit_conj_pinnedX b hα.1]
+    exact (le_iSup₂ (f := fun β (_ : β ∈ {β : Fin τ.rank → ℤ | IsRoot τ β ∧ 0 < height β}) =>
+      rootSubgroup τ K β) α hα) (Subgroup.subset_closure ⟨_, rfl⟩)
+  exact hle hx
+
+end CFSG.StandardType.ExcSplitL

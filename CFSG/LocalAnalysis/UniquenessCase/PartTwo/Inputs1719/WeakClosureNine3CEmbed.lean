@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6M10
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Aut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNRedKer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -31,11 +35,6 @@ theorem coverModel_M : CoverModel A6Models.m10 GM TM 4 :=
 theorem coverModel_A : CoverModel A6Models.autA6 GA TA 5 :=
   ⟨ML_le_GA, inf_ker_GA, TA_le, card_TA, sup_TA, map_GA_π10⟩
 
-theorem factorization_two_pow_mul_three (a : ℕ) : (2 ^ a * 3).factorization 2 = a := by
-  rw [Nat.factorization_mul (pow_ne_zero a two_ne_zero) three_ne_zero, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 theorem inf_eq_bot_of_two_three {G : Type*} [Group G] {P Z : Subgroup G} (hP : IsPGroup 2 P)
     (hZ : Nat.card Z = 3) : P ⊓ Z = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -57,13 +56,6 @@ theorem inf_eq_bot_of_two_three {G : Type*} [Group G] {P Z : Subgroup G} (hP : I
   rw [hk0, pow_zero, orderOf_eq_one_iff] at hk
   exact hk
 
-theorem card_map_of_inf_ker {G H : Type*} [Group G] [Group H] (f : G →* H) {K : Subgroup G}
-    (hK : K ⊓ f.ker = ⊥) : Nat.card (K.map f) = Nat.card K := by
-  rw [card_eq_card_range_mul_card_ker (f.comp K.subtype), MonoidHom.range_comp, range_subtype]
-  have h1 : (f.comp K.subtype).ker = f.ker.subgroupOf K := by ext x; exact Iff.rfl
-  rw [h1, ← card_map_of_injective K.subtype_injective, subgroupOf_map_subtype, inf_comm, hK,
-    card_bot, mul_one]
-
 variable {B : Type} [Group B] [Finite B]
 
 theorem exists_embedding_of_cover {L D : Subgroup B} [hLn : L.Normal]
@@ -79,7 +71,7 @@ theorem exists_embedding_of_cover {L D : Subgroup B} [hLn : L.Normal]
   have hLperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp inferInstance
   have hkL : ψ.ker ≤ L := hψk ▸ hC
   have hk3 : Nat.card ψ.ker = 3 := by
-    rw [hψk, CFSG.LocalAnalysis.UniquenessCase.PartTwo.NF914.centralizer_eq_map_center hC,
+    rw [hψk, centralizer_eq_map_center hC,
       card_map_of_injective L.subtype_injective, hZ3]
   have hkLc : ∀ z ∈ ψ.ker, ∀ l ∈ L, z * l = l * z := by
     intro z hz l hl
@@ -114,7 +106,7 @@ theorem exists_embedding_of_cover {L D : Subgroup B} [hLn : L.Normal]
       obtain ⟨l, hl, rfl⟩ := hy
       exact ⟨h * l * h⁻¹, hLn.conj_mem l hl h, by simp⟩
   have hcardB : Nat.card B = Nat.card G₁₀ * 3 := by
-    rw [card_eq_card_range_mul_card_ker ψ, hψr, hk3]
+    rw [card_eq_range_mul_ker ψ, hψr, hk3]
   have hfac : (Nat.card G₁₀).factorization 2 = a := by
     have h1 := hM.sylow.card_eq
     rw [hT₁₀] at h1
@@ -125,7 +117,7 @@ theorem exists_embedding_of_cover {L D : Subgroup B} [hLn : L.Normal]
     have h1 : TM ⊓ π10.ker ≤ TM ⊓ (G ⊓ π10.ker) :=
       le_inf inf_le_left (le_inf (inf_le_left.trans hG.TM_le) inf_le_right)
     exact eq_bot_iff.mpr (h1.trans (inf_eq_bot_of_two_three hTM2 hzG).le)
-  have hcTM : Nat.card (TM.map π10) = 2 ^ a := by rw [card_map_of_inf_ker π10 hTMk, hG.card_TM]
+  have hcTM : Nat.card (TM.map π10) = 2 ^ a := by rw [UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot π10 hTMk, hG.card_TM]
   have hS0 : TM.map π10 ≤ ψ.range := by
     rw [hψr, ← hG.map]
     exact map_mono hG.TM_le
@@ -134,7 +126,7 @@ theorem exists_embedding_of_cover {L D : Subgroup B} [hLn : L.Normal]
     rw [hK, mem_comap, (MonoidHom.mem_ker).mp hz]
     exact one_mem _
   have hcardK : Nat.card K = 2 ^ a * 3 := by
-    rw [card_eq_card_range_mul_card_ker (ψ.comp K.subtype), MonoidHom.range_comp, range_subtype,
+    rw [card_eq_range_mul_ker (ψ.comp K.subtype), MonoidHom.range_comp, range_subtype,
       hK, map_comap_eq, inf_eq_right.mpr hS0, hcTM, ← hk3]
     congr 1
     have h1 : (ψ.comp K.subtype).ker = ψ.ker.subgroupOf K := by ext x; exact Iff.rfl
@@ -151,14 +143,14 @@ theorem exists_embedding_of_cover {L D : Subgroup B} [hLn : L.Normal]
     refine isSylowIn_of_card_eq le_top ?_
     rw [hcardP, card_top, hcardB]
     congr 1
-    rw [Nat.factorization_mul (Nat.card_pos.ne') three_ne_zero, Finsupp.add_apply, hfac,
+    rw [Nat.factorization_mul (Nat.card_pos.ne') three_ne_zero, add_apply, hfac,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hψP : P.map ψ = TM.map π10 := by
     have hPk : P ⊓ ψ.ker = ⊥ := inf_eq_bot_of_two_three hP2 hk3
     refine eq_of_le_of_card_ge ?_ ?_
     · rw [map_le_iff_le_comap]
       exact hPK
-    · rw [card_map_of_inf_ker ψ hPk, hcardP, hcTM]
+    · rw [UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot ψ hPk, hcardP, hcTM]
   have hLP : L ⊔ P = ⊤ := by
     rw [eq_top_iff]
     intro b _
@@ -168,7 +160,7 @@ theorem exists_embedding_of_cover {L D : Subgroup B} [hLn : L.Normal]
     obtain ⟨c, hc, hcb⟩ := h1
     have h2 : b * c⁻¹ ∈ ψ.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hcb, mul_inv_cancel]
-    have h3 := mul_mem (mem_sup_left (hkL h2)) hc
+    have h3 := mul_mem (Subgroup.mem_sup_left (hkL h2)) hc
     rwa [inv_mul_cancel_right] at h3
   obtain ⟨φ, hφπ, hφL, hφT⟩ := exists_mulEquiv_of_fibre ψ π10 (L := L) (T := P) (ML := ML)
     (G := G) (TM := TM) (u := uP) (v := vP) hLn hLperf commutator_ML

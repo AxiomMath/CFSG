@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourSymD
 public import CFSG.CGT.PushingUpLit.BHS.FourSymB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,7 +79,7 @@ theorem cenD_conj (h : Hyp41 P D) {Z X : Subgroup (MulAut V)} {g : MulAut V} (hg
     (hX : X ∈ cenD D Z) : conjSub g X ∈ cenD D (conjSub g Z) := by
   refine ⟨h.conj_mem X hX.1 g hg, fun heq => hX.2.1 ?_, ?_⟩
   · have := congrArg (conjSub g⁻¹) heq
-    rwa [FourTwoTools.conjSub_inv_conjSub, FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel, E1.conjSub_inv_left_cancel] at this
   · intro y hy z hz
     rw [mem_conjSub_iff] at hy hz
     have e := hX.2.2 _ hy _ hz
@@ -110,7 +114,7 @@ theorem Hyp41.noncomm_conj (h : Hyp41 P D) (hV : ∀ v : V, v ^ 2 = 1) {X Y : Su
   obtain ⟨hxw, hyu, huw⟩ := Hyp41.rel_of_noncomm h hV hX hY hx hy hXx hYy hnc'
   have hgy : g = y := by
     rw [hYy] at hg
-    rcases eq_one_or_of_mem_zpowers hy.sq hg with h1 | h1
+    rcases mem_zpowers_involution hy.sq hg with h1 | h1
     · exact absurd h1 hg1
     · exact h1
   subst hgy
@@ -205,7 +209,7 @@ theorem connIn_cenD {P : Subgroup (MulAut V)}
     exact hS₀J.2.2
   have hY₀H : Y₀ ≤ P ⊓ Subgroup.centralizer (A : Set (MulAut V)) :=
     le_inf (h.le Y₀ hY₀.1) (le_centralizer_of_mem_cenD hY₀)
-  have hY₀2 : IsPGroup 2 ↥Y₀ := Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb Y₀ hY₀.1).2
+  have hY₀2 : IsPGroup 2 ↥Y₀ := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb Y₀ hY₀.1).2
   obtain ⟨g₀, hg₀H, hY₀g⟩ := FourTwoTools.exists_conjSub_ge hT₀ hY₀2 hY₀H
   have hg₀P : g₀ ∈ P := hg₀H.1
   have hg₀A : ∀ a ∈ A, g₀⁻¹ * a = a * g₀⁻¹ := fun a ha =>
@@ -223,7 +227,7 @@ theorem connIn_cenD {P : Subgroup (MulAut V)}
   have hBcen : conjSub g₀⁻¹ Y₀ ∈ cenD D A := cenD_conj_of_cen h.toHyp41 hgP hg₀A hY₀
   have hBM : conjSub g₀⁻¹ Y₀ ≤ M := by
     have := conjSub_mono g₀⁻¹ hY₀g
-    rw [FourTwoTools.conjSub_inv_conjSub] at this
+    rw [E1.conjSub_inv_left_cancel] at this
     exact this.trans hT₀M
   have hBS : conjSub g₀⁻¹ Y₀ ∉ S' := by
     rintro ⟨X, hX, hXe⟩
@@ -254,7 +258,7 @@ theorem connIn_cenD {P : Subgroup (MulAut V)}
       intro z hz
       refine ⟨h.le Z hZ hz, fun X' => ⟨fun hX' => hnormS Z hZ hZM z hz X' hX', fun hX' => ?_⟩⟩
       have := hnormS Z hZ hZM z⁻¹ (Z.inv_mem hz) _ hX'
-      rwa [FourTwoTools.conjSub_inv_conjSub] at this
+      rwa [E1.conjSub_inv_left_cancel] at this
   have hNP : setNormalizer P S' ≤ P := fun g hg => hg.1
   rcases two_one_rel h.M_le hNP h.conj_mem
       (fun X hX Y hY => h.toHyp41.exists_conj_of_connD hconn hX hY) hP hcover with hMP | hNP'

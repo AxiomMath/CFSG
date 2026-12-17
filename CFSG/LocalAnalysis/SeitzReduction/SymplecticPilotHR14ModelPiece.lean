@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6Hom
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCoresModel
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,29 +27,14 @@ section Generic
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem centralizer_map_mulEquiv_toMonoidHom (φ : A ≃* B) (X : Subgroup A) :
-    centralizer ((X.map φ.toMonoidHom : Subgroup B) : Set B) =
-      (centralizer (X : Set A)).map φ.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := φ.surjective y
-  rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h z hz
-    apply φ.injective
-    rw [map_mul, map_mul]
-    exact h (φ z) ⟨z, hz, rfl⟩
-  · rintro h _ ⟨z, hz, rfl⟩
-    change φ z * φ x = φ x * φ z
-    rw [← map_mul, ← map_mul, h z hz]
-
 theorem fixedSubgroup_eq_map_of_congr (ε : A ≃* B) {θ : MulAut A} {γ β : MulAut B}
     (h : MulAut.congr ε θ = γ * β * γ⁻¹) :
     fixedSubgroup θ = ((fixedSubgroup β).map γ.toMonoidHom).map ε.symm.toMonoidHom := by
   have h1 : θ = MulAut.congr ε.symm (MulAut.congr γ β) := by
-    rw [LinearPilot.mulAut_congr_eq_mul γ β, ← h]
+    rw [mulAut_congr_eq γ β, ← h]
     ext x
     simp [MulAut.congr_apply]
-  rw [h1, LinearPilot.fixedSubgroup_congr_eq_map, LinearPilot.fixedSubgroup_congr_eq_map]
+  rw [h1, TwistedE6Pilot.fixedSubgroup_mulAutCongr, TwistedE6Pilot.fixedSubgroup_mulAutCongr]
 
 end Generic
 

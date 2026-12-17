@@ -9,6 +9,9 @@ public import CFSG.GroupTheory.SupCentralizerCancel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.CenterFree
 public import CFSG.RankThree.ThinCatalog.OuterThreeFree
 public import CFSG.GroupTheory.PRankBound
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 
 public section
 
@@ -32,7 +35,7 @@ theorem not_seven_dvd_card_outer_of_isL2_three {X : Type} [Group X] (hX : IsL2 X
       (by decide)).mp hX
   have hdvd : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer X) ∣
       3 * Nat.gcd 2 (2 ^ 3 - 1) :=
-    CFSG.RankThree.ThinCatalog.outer_card_dvd_of_psl_two hm
+    Quasithin.A318P.outer_card_dvd_of_psl_two hm
   have h3 : 3 * Nat.gcd 2 (2 ^ 3 - 1) = 3 := by norm_num
   rw [h3] at hdvd
   intro h7
@@ -69,10 +72,10 @@ private theorem barImage_LK_data (D : Data G)
   have hKcalM : K ∈ calC D.M := calC_of_calC_Lp D hK
   have hLbN : (barImage D.M L).Normal := s13_barImage_normal (ctx.hyp54.2 L ctx.memC).1
   have hKbN : (barImage D.M K).Normal := s13_barImage_normal (ctx.hyp54.2 K hKcalM).1
-  have hLcomp : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent ctx.memC
-  have hKcomp : CFSG.IsComponent (barImage D.M K) := s13_barImage_isComponent hKcalM
+  have hLcomp : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent ctx.memC
+  have hKcomp : CFSG.IsComponent (barImage D.M K) := UC22.uc22p22l_barImage_isComponent hKcalM
   have hneLbKb : barImage D.M L ≠ barImage D.M K := fun h =>
-    hKne (barImage_injOn_calC hKcalM ctx.memC h.symm)
+    hKne (UC22.uc22p22u_calC_ext hKcalM ctx.memC h.symm)
   have hL3b : IsL3 (barImage D.M L) 2 := by
     obtain ⟨e⟩ := s13_bar_equiv ctx.memC
     exact CFSG.Blueprint.LieModel.of_mulEquiv e ctx.shapeL
@@ -178,9 +181,9 @@ theorem exists_primeMem_centralizer_of_pow_eq_one {L K : Subgroup G} {p k : ℕ}
     ∃ w : G, w ∈ Subgroup.centralizer (L : Set G) ∧ w ∈ Subgroup.centralizer (K : Set G) ∧
       w ≠ 1 ∧ w ^ p ^ k = 1 := by
   obtain ⟨l, hl, c, hc, hlc⟩ :=
-    CFSG.RankThree.PartOne.PlaneInner.exists_mul_of_mem_sup_centralizer hxL
+    exists_mul_of_mem_sup_centralizer' hxL
   obtain ⟨k', hk', d, hd, hkd⟩ :=
-    CFSG.RankThree.PartOne.PlaneInner.exists_mul_of_mem_sup_centralizer hxK
+    exists_mul_of_mem_sup_centralizer' hxK
   have heq : l * c = k' * d := hlc.symm.trans hkd
   have he : l⁻¹ * d ∈ Subgroup.centralizer (L : Set G) ⊓ Subgroup.centralizer (K : Set G) :=
     CFSG.GroupTheory.mul_mem_centralizer_inf_of_eq hLK hl hk' hc hd heq
@@ -230,9 +233,9 @@ theorem mem_sup_sup_centralizer_inf_of_mem_sup_centralizer {A B : Subgroup G}
     x ∈ (A ⊔ B) ⊔ (Subgroup.centralizer (A : Set G) ⊓
       Subgroup.centralizer (B : Set G)) := by
   obtain ⟨l, hl, c, hc, hlc⟩ :=
-    CFSG.RankThree.PartOne.PlaneInner.exists_mul_of_mem_sup_centralizer hxA
+    exists_mul_of_mem_sup_centralizer' hxA
   obtain ⟨k, hk, d, hd, hkd⟩ :=
-    CFSG.RankThree.PartOne.PlaneInner.exists_mul_of_mem_sup_centralizer hxB
+    exists_mul_of_mem_sup_centralizer' hxB
   have heq : l * c = k * d := hlc.symm.trans hkd
   have hw : l⁻¹ * d ∈ Subgroup.centralizer (A : Set G) ⊓
       Subgroup.centralizer (B : Set G) :=
@@ -311,7 +314,7 @@ private theorem exists_centralizer_seven_power (D : Data G)
   have hxbar_not : xbar ∉ barImage D.M L ⊔ barImage D.M K := by
     intro hmem
     have hbar : xbar ∈ barImage D.M (L ⊔ K) := by
-      rw [s13_barImage_sup hLM hKM]
+      rw [UC22.u4x_barImage_sup hLM hKM]
       exact hmem
     have hx7' : ∃ j : ℕ, x ^ 7 ^ j = 1 := ⟨k, by rw [← hxord]; exact pow_orderOf_eq_one x⟩
     exact hxnot (mem_sup_of_mem_barImage_sup_of_sevenPow hLM hKM
@@ -517,7 +520,7 @@ theorem pRank_M_eq_pRank_Lp_add_pRank_Sp (D : Data G) {V₀ V L : Subgroup G} {p
   rw [hOpp]
   rw [← s13_pRank_barImage hpp hp2 hle]
   rw [hLpF, hSpF]
-  rw [s13_barImage_sup (s13_Lp_le D.M p) (s13_Sp_le D.M p)]
+  rw [UC22.u4x_barImage_sup (s13_Lp_le D.M p) (s13_Sp_le D.M p)]
   set A : Subgroup (Bar2 D.M) := barImage D.M (F13.Lp D.M p) with hA
   set B : Subgroup (Bar2 D.M) := barImage D.M (F13.Sp D.M p) with hB
   have hAeq : A = pElementSubgroup p (CFSG.layer (Bar2 D.M)) := by
@@ -571,13 +574,13 @@ theorem pRank_Lp_le_one_of_p13
     · rw [card_of_isL2 h]; norm_num
     · rw [CFSG.GH74.card_of_lieModel_twistedB2 h, CFSG.Open.ordSuzuki]; norm_num
   have hJ0 : barImage D.M K ∈ s13_compsP (Bar2 D.M) p :=
-    s13_mem_compsP.mpr ⟨s13_barImage_isComponent hKcalM, hdvd⟩
+    s13_mem_compsP.mpr ⟨UC22.uc22p22l_barImage_isComponent hKcalM, hdvd⟩
   have hsingle : ∑ J ∈ s13_compsP (Bar2 D.M) p, CFSG.Open.pRank p J =
       CFSG.Open.pRank p (barImage D.M K) := by
     refine Finset.sum_eq_single_of_mem (barImage D.M K) hJ0 ?_
     intro J hJ hJne
     obtain ⟨hJcomp, hJdvd⟩ := s13_mem_compsP.mp hJ
-    obtain ⟨K', hK', hK'bar⟩ := s13_exists_calC_of_component D.M hJcomp
+    obtain ⟨K', hK', hK'bar⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJcomp
     have hK'Lp : K' ∈ calC (Lp D p) :=
       mem_calC_Lp_of_dvd_card_barImage D ctx.hyp54 hns hK' (hK'bar ▸ hJdvd)
     have hK'neL : K' ≠ L := by
@@ -649,7 +652,7 @@ theorem p_eq_three_of_not_mem_sup
   have hmem_or : ∀ J ∈ s13_compsP (Bar2 D.M) p, CFSG.Open.pRank p J ≤ 1 := by
     intro J hJ
     obtain ⟨hJcomp, hJdvd⟩ := s13_mem_compsP.mp hJ
-    obtain ⟨K', hK', hK'bar⟩ := s13_exists_calC_of_component D.M hJcomp
+    obtain ⟨K', hK', hK'bar⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJcomp
     have hK'Lp : K' ∈ calC (Lp D p) :=
       mem_calC_Lp_of_dvd_card_barImage D ctx.hyp54 hns hK' (hK'bar ▸ hJdvd)
     by_cases hK'L : K' = L
@@ -669,7 +672,7 @@ theorem p_eq_three_of_not_mem_sup
       ({barImage D.M L, barImage D.M K} : Finset (Subgroup (Bar2 D.M))) := by
     intro J hJ
     obtain ⟨hJcomp, hJdvd⟩ := s13_mem_compsP.mp hJ
-    obtain ⟨K', hK', hK'bar⟩ := s13_exists_calC_of_component D.M hJcomp
+    obtain ⟨K', hK', hK'bar⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJcomp
     have hK'Lp : K' ∈ calC (Lp D p) :=
       mem_calC_Lp_of_dvd_card_barImage D ctx.hyp54 hns hK' (hK'bar ▸ hJdvd)
     by_cases hK'L : K' = L
@@ -937,11 +940,11 @@ theorem isMulCommutative_of_isSylowOf_seven_nonMain
   have h7sqB : ¬ 7 ^ 2 ∣ Nat.card B := h7sqKb
   have hQLcard : Nat.card ↥(S ⊓ A) = 7 := by
     rw [hSyl1.card_eq,
-      CFSG.GroupTheory.factorization_eq_one_of_dvd_of_not_sq_dvd Nat.prime_seven
+      factorization_eq_one_of Nat.prime_seven
         (Nat.card_pos.ne') h7A h7sqA, pow_one]
   have hQKcard : Nat.card ↥((S ⊓ (B ⊔ C)) ⊓ B) = 7 := by
     rw [hSyl2.card_eq,
-      CFSG.GroupTheory.factorization_eq_one_of_dvd_of_not_sq_dvd Nat.prime_seven
+      factorization_eq_one_of Nat.prime_seven
         (Nat.card_pos.ne') h7B h7sqB, pow_one]
   have hQLabel : IsMulCommutative (S ⊓ A : Subgroup (Bar2 D.M)) := by
     have : IsCyclic ↥(S ⊓ A) := isCyclic_of_prime_card hQLcard
@@ -1176,7 +1179,7 @@ theorem card_sylow_seven_eq_seven {K A : Subgroup G}
     rw [ha] at hd
     exact (by norm_num : Nat.Coprime (7 ^ 2) 2).pow_right a |>.dvd_of_dvd_mul_right hd
   have hfac : (Nat.card K).factorization 7 = 1 :=
-    CFSG.GroupTheory.factorization_eq_one_of_dvd_of_not_sq_dvd Nat.prime_seven
+    factorization_eq_one_of Nat.prime_seven
       (Nat.card_pos.ne') hK7dvd hK7sq
   rw [hA.card_eq, hfac, pow_one]
 
@@ -1207,7 +1210,7 @@ theorem exists_elemAbelian_fortyNine_central
     rw [Nat.card_zpowers, hwordw]
   have hzp : IsPGroup 7 (Subgroup.zpowers w) :=
     IsPGroup.of_card (p := 7) (n := 1) (by rw [hzcard]; norm_num)
-  obtain ⟨P, hP, hwP⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge
+  obtain ⟨P, hP, hwP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge
     (K := D.M) (Q := Subgroup.zpowers w) (Subgroup.zpowers_le.mpr hwM) hzp
   have hPcomm : IsMulCommutative P :=
     isMulCommutative_of_isSylowOf_seven_nonMain D ctx hK hKne hshape hnotmain
@@ -1222,10 +1225,10 @@ theorem exists_elemAbelian_fortyNine_central
     · rw [CFSG.GH74.card_of_lieModel_twistedB2 h, CFSG.Open.ordSuzuki]; norm_num
   have hAcard : Nat.card A = 7 := card_sylow_seven_eq_seven hAsyl h7dvdK h7sqK
   have hAK : A ≤ K := inf_le_right
-  have hLcomp : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent ctx.memC
-  have hKcomp : CFSG.IsComponent (barImage D.M K) := s13_barImage_isComponent hKcalM
+  have hLcomp : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent ctx.memC
+  have hKcomp : CFSG.IsComponent (barImage D.M K) := UC22.uc22p22l_barImage_isComponent hKcalM
   have hneLbKb : barImage D.M L ≠ barImage D.M K := fun h =>
-    hKne (barImage_injOn_calC hKcalM ctx.memC h.symm)
+    hKne (UC22.uc22p22u_calC_ext hKcalM ctx.memC h.symm)
   have hLKcomm : barImage D.M L ≤
       Subgroup.centralizer (barImage D.M K : Set (Bar2 D.M)) := by
     rcases CFSG.LocalCores.distinct_components_commute hLcomp hKcomp with h | h

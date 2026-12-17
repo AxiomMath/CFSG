@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,28 +12,21 @@ open CFSG.Open (ordTrialityD4 ordG2)
 theorem dvd_of_dvd_add_left {r a d : ℕ} (ha : r ∣ a) (had : r ∣ a + d) : r ∣ d :=
   (Nat.dvd_add_right ha).mp had
 
-theorem coprime_pow_of_not_dvd {r k n : ℕ} (hr : r.Prime) (hn : ¬ r ∣ n) :
-    Nat.Coprime (r ^ k) n :=
-  Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hr).mpr hn)
-
 theorem eq_two_of_dvd_two {r : ℕ} (hr : r.Prime) (h : r ∣ 2) : r = 2 :=
   (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h
-
-theorem not_dvd_one_of_prime {r : ℕ} (hr : r.Prime) : ¬ r ∣ 1 := fun h =>
-  hr.one_lt.ne' (Nat.dvd_one.mp h)
 
 theorem pow_le_succ_of_dvd_consecutive {r k a : ℕ} (hr : r.Prime) (hra : r ≠ 2 ∨ 2 ∣ a)
     (ha : 2 ≤ a) (h : r ^ k ∣ (a - 1) * a * (a + 1)) : r ^ k ≤ a + 1 := by
   have e : (a - 1) * a * (a + 1) = a * ((a - 1) * (a + 1)) := by ring
   rw [e] at h
   by_cases h0 : r ∣ a
-  · have h1 : ¬ r ∣ a - 1 := fun h1 => not_dvd_one_of_prime hr
+  · have h1 : ¬ r ∣ a - 1 := fun h1 => Nat.Prime.not_dvd_one hr
       (dvd_of_dvd_add_left h1 (by rwa [show a - 1 + 1 = a by omega]))
-    have h2 : ¬ r ∣ a + 1 := fun h2 => not_dvd_one_of_prime hr (dvd_of_dvd_add_left h0 h2)
+    have h2 : ¬ r ∣ a + 1 := fun h2 => Nat.Prime.not_dvd_one hr (dvd_of_dvd_add_left h0 h2)
     have hc : Nat.Coprime (r ^ k) ((a - 1) * (a + 1)) :=
-      coprime_pow_of_not_dvd hr fun h3 => ((Nat.Prime.dvd_mul hr).mp h3).elim h1 h2
+      coprime_card_of_not_dvd_pow hr fun h3 => ((Nat.Prime.dvd_mul hr).mp h3).elim h1 h2
     exact (Nat.le_of_dvd (by omega) (hc.dvd_of_dvd_mul_right h)).trans (Nat.le_succ a)
-  · have h' : r ^ k ∣ (a - 1) * (a + 1) := (coprime_pow_of_not_dvd hr h0).dvd_of_dvd_mul_left h
+  · have h' : r ^ k ∣ (a - 1) * (a + 1) := (coprime_card_of_not_dvd_pow hr h0).dvd_of_dvd_mul_left h
     by_cases h1 : r ∣ a - 1
     · have h2 : ¬ r ∣ a + 1 := by
         intro h2
@@ -42,8 +36,8 @@ theorem pow_le_succ_of_dvd_consecutive {r k a : ℕ} (hr : r.Prime) (hra : r ≠
         · exact hra hr2
         · exact h0 (hr2 ▸ hra)
       exact (Nat.le_of_dvd (by omega)
-        ((coprime_pow_of_not_dvd hr h2).dvd_of_dvd_mul_right h')).trans (by omega)
-    · exact Nat.le_of_dvd (by omega) ((coprime_pow_of_not_dvd hr h1).dvd_of_dvd_mul_left h')
+        ((coprime_card_of_not_dvd_pow hr h2).dvd_of_dvd_mul_right h')).trans (by omega)
+    · exact Nat.le_of_dvd (by omega) ((coprime_card_of_not_dvd_pow hr h1).dvd_of_dvd_mul_left h')
 
 theorem two_pow_le_of_dvd_mul_succ {a k : ℕ} (ha : Odd a) (ha3 : 3 ≤ a)
     (h : 2 ^ (k + 1) ∣ (a - 1) * (a + 1)) : 2 ^ k ≤ a + 1 := by
@@ -78,9 +72,9 @@ theorem pow_le_of_dvd_three_factors {r k A B C a b : ℕ} (hr : r.Prime) (hA : 0
   · have hrA : ¬ r ∣ A := fun hrA => hAB hrA hrB
     have hrC : ¬ r ∣ C := hBC hrB
     have hc : Nat.Coprime (r ^ k) (A ^ a * C) :=
-      Nat.Coprime.mul_right (coprime_pow_of_not_dvd hr (hpow hrA)) (coprime_pow_of_not_dvd hr hrC)
+      Nat.Coprime.mul_right (coprime_card_of_not_dvd_pow hr (hpow hrA)) (coprime_card_of_not_dvd_pow hr hrC)
     exact Or.inr (Or.inl (Nat.le_of_dvd (pow_pos hB b) (hc.dvd_of_dvd_mul_right h)))
-  · have h' : r ^ k ∣ A ^ a * C := (coprime_pow_of_not_dvd hr (hpow hrB)).dvd_of_dvd_mul_left h
+  · have h' : r ^ k ∣ A ^ a * C := (coprime_card_of_not_dvd_pow hr (hpow hrB)).dvd_of_dvd_mul_left h
     by_cases hrA : r ∣ A
     · by_cases hrC : r ∣ C
       · obtain ⟨rfl, h9⟩ := hAC hrA hrC
@@ -92,12 +86,12 @@ theorem pow_le_of_dvd_three_factors {r k A B C a b : ℕ} (hr : r.Prime) (hA : 0
           have : A ^ a * (3 * C') = (3 * A ^ a) * C' := by ring
           rwa [this] at h'
         exact Or.inl (Nat.le_of_dvd (by positivity)
-          ((coprime_pow_of_not_dvd hr h3).dvd_of_dvd_mul_right h''))
+          ((coprime_card_of_not_dvd_pow hr h3).dvd_of_dvd_mul_right h''))
       · exact Or.inl ((Nat.le_of_dvd (pow_pos hA a)
-          ((coprime_pow_of_not_dvd hr hrC).dvd_of_dvd_mul_right h')).trans
+          ((coprime_card_of_not_dvd_pow hr hrC).dvd_of_dvd_mul_right h')).trans
           (Nat.le_mul_of_pos_left _ (by norm_num)))
     · exact Or.inr (Or.inr (Nat.le_of_dvd hC
-        ((coprime_pow_of_not_dvd hr (hpow hrA)).dvd_of_dvd_mul_left h')))
+        ((coprime_card_of_not_dvd_pow hr (hpow hrA)).dvd_of_dvd_mul_left h')))
 
 theorem sl3_factor {x : ℕ} (hx : 1 ≤ x) :
     (x ^ 2 - 1) * (x ^ 3 - 1) = (x - 1) ^ 2 * (x + 1) ^ 1 * (x ^ 2 + x + 1) := by
@@ -121,7 +115,7 @@ theorem sl3_conditions {r x : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hx : 2 ≤ x)
     fun hA hC => ?_⟩
   · have e : x ^ 2 + x + 1 = (x + 1) * x + 1 := by ring
     rw [e] at hC
-    exact not_dvd_one_of_prime hr (dvd_of_dvd_add_left (Dvd.dvd.mul_right hB x) hC)
+    exact Nat.Prime.not_dvd_one hr (dvd_of_dvd_add_left (Dvd.dvd.mul_right hB x) hC)
   · have e : x ^ 2 + x + 1 = (x - 1) * (x + 2) + 3 := by
       obtain ⟨y, rfl⟩ : ∃ y, x = y + 1 := ⟨x - 1, by omega⟩
       rw [Nat.add_sub_cancel]
@@ -156,7 +150,7 @@ theorem su3_conditions {r x : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hx : 2 ≤ x)
     (dvd_of_dvd_add_left hB (by rwa [show y + 1 + 2 = y + 2 + 1 by omega]))), fun hB hC => ?_,
     fun hA hC => ?_⟩
   · rw [e1] at hC
-    exact not_dvd_one_of_prime hr (dvd_of_dvd_add_left (Dvd.dvd.mul_right hB _) hC)
+    exact Nat.Prime.not_dvd_one hr (dvd_of_dvd_add_left (Dvd.dvd.mul_right hB _) hC)
   · have h3 : r ∣ 3 := by
       rw [e2] at hC
       exact dvd_of_dvd_add_left (Dvd.dvd.mul_right hA _) hC
@@ -210,9 +204,9 @@ theorem pow_le_of_dvd_g2 {r k p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : 2 �
   · have h2 : ¬ r ∣ p ^ 3 - 1 := fun h2 => hr2 (eq_two_of_dvd_two hr
       (dvd_of_dvd_add_left h2 (by rwa [show p ^ 3 - 1 + 2 = p ^ 3 + 1 by omega])))
     rw [e2] at h
-    exact pow_le_of_dvd_su3 hr hr2 hp ((coprime_pow_of_not_dvd hr h2).dvd_of_dvd_mul_left h)
+    exact pow_le_of_dvd_su3 hr hr2 hp ((coprime_card_of_not_dvd_pow hr h2).dvd_of_dvd_mul_left h)
   · rw [e1] at h
-    exact pow_le_of_dvd_sl3 hr hr2 hp ((coprime_pow_of_not_dvd hr h1).dvd_of_dvd_mul_left h)
+    exact pow_le_of_dvd_sl3 hr hr2 hp ((coprime_card_of_not_dvd_pow hr h1).dvd_of_dvd_mul_left h)
 
 theorem pow_le_of_dvd_sp4 {r k p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : 2 ≤ p)
     (h : r ^ k ∣ (p ^ 2 - 1) * (p ^ 4 - 1)) : r ^ k ≤ 3 * (p + 1) ^ 2 := by
@@ -265,7 +259,7 @@ theorem not_dvd_of_dvd_sq_add_one {r p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp
     obtain ⟨y, rfl⟩ : ∃ y, p = y + 1 := ⟨p - 1, by omega⟩
     rw [Nat.add_sub_cancel]
     ring
-  have hrp : ¬ r ∣ p := fun h => not_dvd_one_of_prime hr
+  have hrp : ¬ r ∣ p := fun h => Nat.Prime.not_dvd_one hr
     (dvd_of_dvd_add_left (dvd_pow h two_ne_zero) hD)
   refine ⟨fun hA => hr2 (eq_two_of_dvd_two hr
       (dvd_of_dvd_add_left (Dvd.dvd.mul_right hA _) (by rwa [← eC]))),
@@ -282,14 +276,14 @@ theorem pow_le_of_dvd_l4 {r k p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : 2 �
   by_cases hD : r ∣ p ^ 2 + 1
   · obtain ⟨hA, hB, hC, -⟩ := not_dvd_of_dvd_sq_add_one hr hr2 hp hD
     have hc : Nat.Coprime (r ^ k) ((p - 1) ^ 3 * (p + 1) ^ 2 * (p ^ 2 + p + 1)) := by
-      refine coprime_pow_of_not_dvd hr fun h' => ?_
+      refine coprime_card_of_not_dvd_pow hr fun h' => ?_
       rcases (Nat.Prime.dvd_mul hr).mp h' with h' | h'
       · rcases (Nat.Prime.dvd_mul hr).mp h' with h' | h'
         · exact hA (hr.dvd_of_dvd_pow h')
         · exact hB (hr.dvd_of_dvd_pow h')
       · exact hC h'
     exact (Nat.le_of_dvd (by positivity) (hc.dvd_of_dvd_mul_left h)).trans (by nlinarith)
-  · have h' := (coprime_pow_of_not_dvd hr hD).dvd_of_dvd_mul_right h
+  · have h' := (coprime_card_of_not_dvd_pow hr hD).dvd_of_dvd_mul_right h
     obtain ⟨hAB, hBC, hAC⟩ := sl3_conditions hr hr2 hp
     rcases pow_le_of_dvd_three_factors hr (by omega) (by omega) (by positivity) hAB hBC hAC h' with
       h1 | h1 | h1
@@ -304,14 +298,14 @@ theorem pow_le_of_dvd_u4 {r k p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hp : 2 �
   by_cases hD : r ∣ p ^ 2 + 1
   · obtain ⟨hA, hB, -, hC⟩ := not_dvd_of_dvd_sq_add_one hr hr2 hp hD
     have hc : Nat.Coprime (r ^ k) ((p + 1) ^ 3 * (p - 1) ^ 2 * (p ^ 2 - p + 1)) := by
-      refine coprime_pow_of_not_dvd hr fun h' => ?_
+      refine coprime_card_of_not_dvd_pow hr fun h' => ?_
       rcases (Nat.Prime.dvd_mul hr).mp h' with h' | h'
       · rcases (Nat.Prime.dvd_mul hr).mp h' with h' | h'
         · exact hB (hr.dvd_of_dvd_pow h')
         · exact hA (hr.dvd_of_dvd_pow h')
       · exact hC h'
     exact (Nat.le_of_dvd (by positivity) (hc.dvd_of_dvd_mul_left h)).trans (by nlinarith)
-  · have h' := (coprime_pow_of_not_dvd hr hD).dvd_of_dvd_mul_right h
+  · have h' := (coprime_card_of_not_dvd_pow hr hD).dvd_of_dvd_mul_right h
     obtain ⟨hAB, hBC, hAC⟩ := su3_conditions hr hr2 hp
     rcases pow_le_of_dvd_three_factors hr (by omega) (by omega) hC0 hAB hBC hAC h' with
       h1 | h1 | h1
@@ -329,7 +323,7 @@ theorem dvd_of_pow_twelve_dvd {r f p a N : ℕ} (hr : r.Prime) (hp : p.Prime) (h
   · subst hrp
     exfalso
     rw [← pow_mul] at h
-    have h1 : r ^ (f * 12) ∣ r ^ a := (coprime_pow_of_not_dvd hr hpN).dvd_of_dvd_mul_right h
+    have h1 : r ^ (f * 12) ∣ r ^ a := (coprime_card_of_not_dvd_pow hr hpN).dvd_of_dvd_mul_right h
     have := (Nat.pow_dvd_pow_iff_le_right hr.one_lt).mp h1
     omega
   · have hc : Nat.Coprime ((r ^ f) ^ 12) (p ^ a) :=
@@ -337,11 +331,11 @@ theorem dvd_of_pow_twelve_dvd {r f p a N : ℕ} (hr : r.Prime) (hp : p.Prime) (h
     exact hc.dvd_of_dvd_mul_left h
 
 theorem not_dvd_pow_sub_one {p x k : ℕ} (hp : p.Prime) (hx : p ∣ x) (hx1 : 1 ≤ x) (hk : 1 ≤ k) :
-    ¬ p ∣ x ^ k - 1 := fun h => not_dvd_one_of_prime hp (dvd_of_dvd_add_left h
+    ¬ p ∣ x ^ k - 1 := fun h => Nat.Prime.not_dvd_one hp (dvd_of_dvd_add_left h
   (by rw [Nat.sub_add_cancel (Nat.one_le_pow _ _ (by omega))]; exact dvd_pow hx (by omega)))
 
 theorem not_dvd_pow_add_one {p x k : ℕ} (hp : p.Prime) (hx : p ∣ x) (hk : 1 ≤ k) :
-    ¬ p ∣ x ^ k + 1 := fun h => not_dvd_one_of_prime hp
+    ¬ p ∣ x ^ k + 1 := fun h => Nat.Prime.not_dvd_one hp
   (dvd_of_dvd_add_left (dvd_pow hx (by omega)) h)
 
 theorem pow_le_pow_sub_one {x : ℕ} (hx : 2 ≤ x) {k l : ℕ} (hkl : k < l) : x ^ k ≤ x ^ l - 1 := by
@@ -369,18 +363,6 @@ theorem ordTrialityD4_lt_pow {q : ℕ} (hq : 2 ≤ q) : ordTrialityD4 q < q ^ 28
     _ < q ^ 12 * (q ^ 10 * q ^ 6) :=
         Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul'' h1 h6) (by positivity)
     _ = q ^ 28 := by ring
-
-theorem pow_twelve_dvd_ordTrialityD4 (q : ℕ) : q ^ 12 ∣ ordTrialityD4 q :=
-  ⟨(q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1), by unfold ordTrialityD4; ring⟩
-
-theorem ordG2_lt_pow {q : ℕ} (hq : 2 ≤ q) : ordG2 q < q ^ 14 := by
-  unfold ordG2
-  have h6 : q ^ 6 - 1 < q ^ 6 := Nat.sub_lt (by positivity) one_pos
-  have h2 : q ^ 2 - 1 < q ^ 2 := Nat.sub_lt (by positivity) one_pos
-  calc q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1) = q ^ 6 * ((q ^ 6 - 1) * (q ^ 2 - 1)) := by ring
-    _ < q ^ 6 * (q ^ 6 * q ^ 2) :=
-        Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul'' h6 h2) (by positivity)
-    _ = q ^ 14 := by ring
 
 theorem pow_le_ordG2 {q : ℕ} (hq : 2 ≤ q) : q ^ 12 ≤ ordG2 q := by
   unfold ordG2

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeCensus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverCore
 public import CFSG.Timmesfeld.RankTwo.LevisBRankOne
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem CoverCtx.false_of_psp (ctx : CoverCtx L S₀ A₁ A₂) {n f : ℕ}
   have := Fintype.ofFinite F
   have : CharP F 2 :=
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-  have hF4 := four_le_card_of_card_eq_two_pow hcard hf
+  have hF4 := four_le_of_card hcard hf
   exact false_of_big_node ctx.syl ctx.cov ctx.solv₁ ctx.solv₂ (borelQuotient_sp e) ⟨0, by change 0 < n; omega⟩
     (fun hπ' => not_isPSolvable_map_rankOne_of_sl2Node hπ' hF4
       (hasSL2Node_sp ⟨0, by omega⟩))
@@ -57,7 +58,7 @@ theorem CoverCtx.false_of_pomegaPlus (ctx : CoverCtx L S₀ A₁ A₂) {n f : �
   have : NeZero n := ⟨by omega⟩
   have : Finite (spinGroup (quadPlus n F)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus (n := n) (K := F))
-  have hF4 := four_le_card_of_card_eq_two_pow hcard hf
+  have hF4 := four_le_of_card hcard hf
   exact false_of_big_node ctx.syl ctx.cov ctx.solv₁ ctx.solv₂ (borelQuotient_spinPlus hn3 e)
     ⟨0, by change 0 < n; omega⟩ (fun hπ' => not_isPSolvable_map_rankOne_of_sl2Node hπ' hF4
       (hasSL2Node_spinPlus hn3 ⟨0, by omega⟩))
@@ -123,7 +124,7 @@ theorem CoverCtx.false_of_rank_one (ctx : CoverCtx L S₀ A₁ A₂) {K : Type} 
     OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv Subgroup.topEquiv hsolv
   obtain ⟨u, -, hu⟩ := exists_order_three_map (h3 i0) (fun z hz => hπ'.ker_central z hz)
   have h3dvd : 3 ∣ Nat.card (↥L ⧸ Subgroup.center ↥L) := hu ▸ orderOf_dvd_natCard u
-  exact not_isPSolvable_three_of_simple hS hnc h3dvd hsolv'
+  exact McLaughlin.TightPairAndPureRank.not_isPSolvable_three_of_simple hS hnc h3dvd hsolv'
 
 open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits in
 theorem CoverCtx.false_of_psu_three (ctx : CoverCtx L S₀ A₁ A₂) {f : ℕ}
@@ -149,7 +150,7 @@ theorem hasSL2Node_spinMinus_short {n : ℕ} {F : Type} [Field F] [Finite F] [Ch
     {k : Fin (n - 1)} (hk : ¬ k.val + 1 < n - 1) :
     HasSL2Node (minusDatum n hirr) k (ShortField b c) := by
   obtain ⟨φ, hx, hy⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr k)
-  have hS := sl2_isSimpleGroup (k := ShortField b c) h4
+  have hS := Quasithin.H.Om4.sl2_isSimple (K := ShortField b c) h4
   have hx0 : (shortRels n hirr k).x 0 = 1 := RankOneRels.x_zero _
   refine ⟨φ, ?_, fun a => ?_, fun a => ?_⟩
   · rw [← MonoidHom.ker_eq_bot_iff]
@@ -181,7 +182,7 @@ theorem CoverCtx.false_of_pomegaMinus_short (ctx : CoverCtx L S₀ A₁ A₂) {n
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
   have hF2 : 2 ≤ Nat.card F := by have := Finite.one_lt_card (α := F); omega
   have h4 : 4 ≤ Nat.card (ShortField b c) := by
-    rw [SpinMinusClosed.card_shortField]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ Nat.card F ^ 2 := Nat.pow_le_pow_left hF2 2
   have hk : ¬ (n - 2) + 1 < n - 1 := by omega

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import Certificates.Certificate7249
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -299,7 +300,7 @@ theorem kg125BetaM24 :
     (hNE (hmemN ww hw2)) (hfix ww fun g hg => (hfree g hg).imp id And.right)
   have hdvd : Nat.card E ∣ 2 ^ 6 := by
     have h4 := Subgroup.card_dvd_of_le hEQ
-    rwa [card_comap_mulEquiv, hQc] at h4
+    rwa [card_comap_equiv, hQc] at h4
   obtain ⟨m, hm, hme⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   rw [hme] at h7 h3
   interval_cases m
@@ -324,7 +325,7 @@ theorem kg125GammaM24 :
   have hsolv : ∀ j < 13, [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 = 3 →
       Group.IsSolvable ↥(((kgCtx m24Lat_of_cert).Y j).comap ψ.toMonoidHom) := by
     intro j hj h3
-    refine isSolvable_of_card_eq ((card_comap_mulEquiv ψ _).trans ?_)
+    refine isSolvable_of_card_eq ((card_comap_equiv ψ _).trans ?_)
     rw [← member_lt m24Lat_of_cert hj, card_member m24Lat_of_cert hj.le, h3]
   have hAB : ((kgCtx m24Lat_of_cert).Y 7).comap ψ.toMonoidHom ⊔ ((kgCtx m24Lat_of_cert).Y 9).comap ψ.toMonoidHom ≤
       sSup {H : Subgroup X | S ≤ H ∧ Group.IsSolvable ↥H} :=

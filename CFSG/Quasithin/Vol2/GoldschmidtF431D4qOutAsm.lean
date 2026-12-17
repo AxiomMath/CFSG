@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qLocPerf
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qLocCenterT
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutFus
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qNFqCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,8 +20,7 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H13.F431 CFSG.LieType.Ch
   CFSG.Quasithin.H13.F431.D4q.Loc CFSG.ComponentClassification.RankTwoExceptional.D4
 open scoped commutatorElement
 open CFSG.Quasithin.H13.F431.D4q.Out (exists_field_involution fieldActor_mem_Kb sylow_T T_le_N
-  S_le_T_Kb S_norm exists_cyc_Kb f_mem f_not f_sq sylow_Tf tf_lt W_le mem_W
-  normalizer_eq_of_isCoatom card_subgroupOf)
+  S_le_T_Kb S_norm exists_cyc_Kb f_mem f_not f_sq sylow_Tf tf_lt W_le mem_W)
 
 set_option linter.unusedSectionVars false
 
@@ -85,12 +87,12 @@ theorem d4Vr_le_root : d4Vr K σ ≤ graphFixedRootGroup TwistTag.D4 K σ.toRing
 
 include hf hK hσq hσ3 in
 theorem card_VrC [CharP K 2] : Nat.card (VrC σ) = (2 ^ f) ^ 9 := by
-  rw [VrC, card_subgroupOf (d4Vr_le_root σ)]
+  rw [VrC, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (d4Vr_le_root σ)]
   exact NFq.card_Qg σ hf hK hσq
 
 include hf hK hσq hσ3 in
 theorem card_ZgC [CharP K 2] : Nat.card (ZgC σ) = 2 ^ f := by
-  rw [ZgC, card_subgroupOf ((NFq.Zg_le_Qg σ hσ3).trans (d4Vr_le_root σ))]
+  rw [ZgC, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le ((NFq.Zg_le_Qg σ hσ3).trans (d4Vr_le_root σ))]
   exact NFq.card_Zg σ hf hK hσq
 
 end NF
@@ -114,7 +116,7 @@ theorem f431TwoOut_d4q (Kb : Subgroup (MulAut (Cm σ)))
     (hev : ¬ Odd (Nat.card Kb / Nat.card (Cm σ))) :
     ∃ (T S : Subgroup ↥Kb) (g z : ↥Kb) (I : Finset ↥Kb),
       F431TwoOut T S g (MbSt σ Kb (Pst0 σ)) (MbSt σ Kb (Pst1 σ)) z I := by
-  have : CharP K 2 := Struct.charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_d4 hK
   have hσ3 : ∀ c, σ (σ (σ c)) = c := Struct.sigma_cube σ hK hσq
   have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   have : Finite (K ≃+* K) :=
@@ -198,7 +200,7 @@ end Concl
 
 theorem twoOutNorm_d4q (f : ℕ) (hf : 1 ≤ f) : TwoOutNorm f := by
   intro K _ _ σ hK hσ A hA hev
-  have : CharP K 2 := Struct.charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_d4 hK
   exact twoOutConcl_d4q σ hf hK hσ hA hev
 
 end CFSG.Quasithin.H13.F431.D4q.OutAsm

@@ -253,7 +253,7 @@ theorem eq_neg_one_of_orderOf {R : Type*} [Group R] [Finite R] {F : Type*} [Fiel
   rcases Burgoyne.C.eq_one_or_eq_neg_one h2 (e (QuotientGroup.mk w))
     (by rw [← map_mul, ← QuotientGroup.mk_mul, hw2, QuotientGroup.mk_one, map_one]) with h | h
   · exfalso
-    apply Burgoyne.C.not_mem_pPrimeCore_of_orderOf hw
+    apply FooteLit.not_mem_pPrimeCore_two_of_orderOf hw
     have : (QuotientGroup.mk w : R ⧸ pPrimeCore 2 R) = 1 := e.injective (by rw [h, map_one])
     exact (QuotientGroup.eq_one_iff w).1 this
   · exact h
@@ -297,11 +297,11 @@ theorem mul_inv_mem_of_rep {L : Type*} [Group L] [Finite L] {Q : Subgroup L} {F 
     apply hcN
     have : c' = (z : Q) * ((z : Q)⁻¹ * c') := by group
     rw [this]
-    exact mul_mem z.2 (mem_sup_right hmem)
+    exact mul_mem z.2 (Subgroup.mem_sup_right hmem)
   have hNO : N ≤ O := le_sSup ⟨Subgroup.sup_normal _ _, hNodd⟩
   intro a ha
   have hker : (⟨γ a, hγ a ha⟩ : Q) * (⟨a, ha⟩ : Q)⁻¹ ∈ π.ker := by
     rw [MonoidHom.mem_ker, map_mul, hπ a ha, ← map_mul, mul_inv_cancel, map_one]
-  exact ⟨_, hNO (mem_sup_left hker), rfl⟩
+  exact ⟨_, hNO (Subgroup.mem_sup_left hker), rfl⟩
 
 end CFSG.ComponentClassification.CatFactsL4U4.BurgD

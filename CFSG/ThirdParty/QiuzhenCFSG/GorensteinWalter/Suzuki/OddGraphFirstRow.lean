@@ -132,7 +132,7 @@ public theorem firstCase_rootNeighbor_adjacent_mem_base_or_four
     have hne : V.1 ≠ WN.1 := hAdj'.1
     exact neighbor_coclique hmin c hfirst d V WN hne hAdj'.2
   · exact False.elim
-      (firstCase_rootNeighbor_not_adjacent_rootLayerTwo hmin c hfirst d V W hT hAdj)
+      (rootTwo_incidence_empty hmin c hfirst d V W hT hAdj)
   · exact Or.inr hF
 
 /-- A root neighbour is adjacent to exactly three vertices of the fibre-four

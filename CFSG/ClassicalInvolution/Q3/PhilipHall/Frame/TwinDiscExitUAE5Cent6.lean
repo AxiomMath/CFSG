@@ -46,7 +46,7 @@ theorem cent_core {n : ℕ} (ι : Fin 4 ↪ Fin n) {p : Fin n} (hp : p ∉ Set.r
       have := congrArg (fun f : Equiv.Perm (Fin n) => f (ι i)) hc
       simpa using this
     rw [embedPerm_apply, embedPerm_of_not_mem ι d₁ hy] at e1
-    exact d1_fixed_free i (ι.injective (w.perm.injective e1))
+    exact TwinThinPf.d₁_ne i (ι.injective (w.perm.injective e1))
   set c := localPerm ι w.perm hmap with hcdef
   have hspec : ∀ i, w.perm (ι i) = ι (c i) := localPerm_spec ι w.perm hmap
   have hcomm_c : ∀ a ∈ kList ++ kStarList, c * a.perm = a.perm * c := by

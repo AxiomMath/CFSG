@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item87Res2ProofLink
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
 import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,18 +25,9 @@ open CFSG.Assembly.RankThreeEven (projSp)
 
 namespace Item87Res2Proof
 
-theorem le_perfectResidual_of_isPerfect {H : Type} [Group H] {P : Subgroup H}
-    (hP : Group.IsPerfect P) : P ≤ perfectResidual H := by
-  refine le_iInf fun n => ?_
-  induction n with
-  | zero => rw [Subgroup.derivedSeries_zero]; exact le_top
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, ← commutator_self_eq_of_isPerfect hP]
-    exact Subgroup.commutator_mono ih ih
-
 theorem perfectResidual_ne_bot_of_isPerfect {H : Type*} [Group H] [Nontrivial H]
     (hH : Group.IsPerfect H) : perfectResidual H ≠ ⊥ := by
-  rw [KFacts.perfectResidual_eq_top_of_isPerfect hH]
+  rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hH]
   exact top_ne_bot
 
 end Item87Res2Proof
@@ -50,7 +42,7 @@ theorem kF87UnitaryJ_of
     · obtain rfl : n = 1 := by omega
       intro h0
       apply hG2 K (by rw [hK, pow_one])
-      rw [← KFacts.perfectResidual_map_mulEquiv e, h0, Subgroup.map_bot]
+      rw [← perfectResidual_map_mulEquiv e, h0, Subgroup.map_bot]
     · have hK3 : 3 ≤ Nat.card K := by
         rw [hK]
         calc 3 ≤ 2 ^ 2 := by norm_num
@@ -73,7 +65,7 @@ theorem kF87UnitaryJ_of
         (ψ.trans (CFSG.RankThree.PartOne.KCSpComm.statedProjEquivSympFour hF2))
       intro h0
       have hle : commutator H ≤ perfectResidual H :=
-        Item87Res2Proof.le_perfectResidual_of_isPerfect hq.1
+        Sec4.Res4Seven.le_perfectResidual_of_isPerfect hq.1
       rw [h0, le_bot_iff] at hle
       have : Nontrivial (commutator H) := LocalCores.isQuasisimple_nontrivial hq
       exact (Subgroup.nontrivial_iff_ne_bot _).mp this hle
@@ -113,8 +105,8 @@ theorem pair87Unitary_of (h45 : Sec4.Item4_5) (hJ : KF87UnitaryJ) (hY : Pair87Un
   have ha3 : a ^ 3 = 1 := hAel.2 a h.a_mem
   have haX : a ∈ Subgroup.normalizer (X : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45
-      (hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hb1))
-      (Item87Proof.le_centralizer_of_isElemAbelian hAel hbA) hAel
+      (hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hb1))
+      (LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hAel hbA) hAel
       ⟨4, by norm_num, by rw [h.card_eq]; norm_num⟩ X h.pairRel.2.2.1 h.a_mem
   set C := barCentralizer (Subgroup.zpowers a) X with hC
   have hCtype := h.centralizer_of_unitary ⟨3, hU⟩

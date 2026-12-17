@@ -34,15 +34,6 @@ theorem five_dvd_card_of_isAlt {Y : Type} [Group Y] {n : ℕ} (hn : n = 5 ∨ n 
       Fintype.card_fin]
     decide
 
-theorem five_dvd_card_of_isHat_alt6 {Y : Type} [Group Y] [Finite Y]
-    (h : IsHat Y (alternatingGroup (Fin 6))) : 5 ∣ Nat.card Y := by
-  obtain ⟨-, -, ⟨e⟩⟩ := h
-  have h1 : 5 ∣ Nat.card (Y ⧸ Subgroup.center Y) := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
-      Fintype.card_fin]
-    decide
-  exact h1.trans (Subgroup.card_quotient_dvd_card _)
-
 theorem false_of_hom_M22
     {X : Type} [Group X]
     (ψ : X →* CFSG.Blueprint.NativeSporadic.Carrier .M22) (hker : ∀ x, ψ x = 1 → x ^ 3 = 1)

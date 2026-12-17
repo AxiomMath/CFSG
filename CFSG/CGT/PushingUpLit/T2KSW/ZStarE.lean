@@ -12,11 +12,6 @@ namespace CFSG.CGT.PushingUpLit.T2KSW
 
 open CFSG CFSG.ABGLocalTools CFSG.CGT.Timmesfeld75 CFSG.Open
 
-theorem exists_sylow_two_of_isSylowOf_top {G : Type*} [Group G] [Finite G] {T : Subgroup G}
-    (hT : IsSylowOf 2 T ⊤) : ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
-  have h := isSylowOf_iff.1 hT
-  exact ⟨h.2.1.toSylow (by simpa [Subgroup.relIndex_top_right] using h.2.2), rfl⟩
-
 theorem four_le_card_of_weaklyClosed {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hna : ∃ a b : G, a * b ≠ b * a) {E T : Subgroup G} (hT : IsSylowOf 2 T ⊤) (hET : E ≤ T)
     (hTE : T ≤ Subgroup.normalizer (E : Set G)) (hE1 : E ≠ ⊥) (hEab : IsElemAbelian 2 E)
@@ -71,7 +66,7 @@ theorem four_le_card_of_weaklyClosed {G : Type} [Group G] [Finite G] [IsSimpleGr
     · exfalso
       exact hconj1 t⁻¹ (by simpa using h)
     · exact h
-  obtain ⟨S, hS⟩ := exists_sylow_two_of_isSylowOf_top hT
+  obtain ⟨S, hS⟩ := GroupTheory.isSylowOf_top_exists hT
   have hzS : z ∈ (S : Subgroup G) := hS ▸ hET hzE
   have hzZ : (⟨z, hzS⟩ : (S : Subgroup G)) ∈ Subgroup.center (S : Subgroup G) := by
     rw [Subgroup.mem_center_iff]
@@ -151,14 +146,6 @@ theorem conjSubgroup_mul_conjSubgroup {G : Type*} [Group G] (g h : G) (E : Subgr
   simp only [mem_conjSubgroup]
   rw [show (g * h)⁻¹ * y * (g * h) = h⁻¹ * (g⁻¹ * y * g) * h by group]
 
-theorem conjSubgroup_eq_of_mem_normalizer_self {G : Type*} [Group G] {E : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (E : Set G)) : conjSubgroup g E = E := by
-  ext y
-  rw [mem_conjSubgroup]
-  have := Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (E : Set G)).inv_mem hg) y
-  rw [inv_inv] at this
-  exact this.symm
-
 theorem isWC_of_weaklyClosed {G : Type} [Group G] [Finite G] {E M T : Subgroup G}
     (hEab : IsElemAbelian 2 E) (hN : Subgroup.normalizer (E : Set G) = M)
     (hTM : IsSylowOf 2 T M) (hTI : ∀ g : G, g ∉ M → E ⊓ conjSubgroup g E = ⊥)
@@ -172,7 +159,7 @@ theorem isWC_of_weaklyClosed {G : Type} [Group G] [Finite G] {E M T : Subgroup G
       exact hTI g⁻¹ hg
   · have hM : conjSubgroup g⁻¹ E ≤ M := hN ▸ hle
     have hPp : IsPGroup 2 (conjSubgroup g⁻¹ E) := hEp.map _
-    obtain ⟨m, hmM, hm⟩ := A78Sp4.exists_mem_conj_le_of_isSylowOf hTM hM hPp
+    obtain ⟨m, hmM, hm⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hTM hM hPp
     have hle' : conjSubgroup (m * g⁻¹) E ≤ T := by
       rw [conjSubgroup_mul_conjSubgroup]
       intro y hy

@@ -12,7 +12,12 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Background.C1PackClassG
 public import CFSG.Quasithin.Background.C1PackSolvP
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -656,28 +661,6 @@ theorem burnsideK312_card_rootSub : Nat.card (rootSub (⊤ : AddSubgroup E)) = N
   rw [card_rootSub]
   exact Nat.card_congr (AddSubgroup.topEquiv (G := E)).toEquiv
 
-theorem burnsideK312_even_card : Even (Nat.card E) := by
-  have : Fintype E := Fintype.ofFinite E
-  obtain ⟨n, -, hn⟩ := FiniteField.card E 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact (Nat.even_pow.mpr ⟨even_two, n.pos.ne'⟩)
-
-omit [CharP E 2] in
-theorem burnsideK312_card_SL2 :
-    Nat.card SL(2, E) = Nat.card E * (Nat.card E ^ 2 - 1) := by
-  classical
-  have : Fintype E := Fintype.ofFinite E
-  have h := Matrix.card_SL_field (𝔽 := E) 2
-  rw [Fin.prod_univ_two] at h
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one] at h
-  rw [h, Nat.card_eq_fintype_card (α := E)]
-  have hq : 2 ≤ Fintype.card E := Fintype.one_lt_card
-  apply Nat.div_eq_of_eq_mul_left (by omega)
-  have e1 : Fintype.card E ^ 2 - Fintype.card E = Fintype.card E * (Fintype.card E - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [e1]
-  ring
-
 omit [Finite E] in
 theorem burnsideK312_isPGroup_rootSub : IsPGroup 2 (rootSub (⊤ : AddSubgroup E)) := fun g =>
   ⟨1, Subtype.ext (by
@@ -693,11 +676,11 @@ theorem burnsideK312_sylow_conj {Y : Subgroup SL(2, E)} (hY : IsPGroup 2 Y) :
   have hpos : 0 < Nat.card E := Nat.card_pos
   have hidx : P.index = Nat.card E ^ 2 - 1 := by
     have h := Subgroup.index_mul_card P
-    rw [hPc, burnsideK312_card_SL2] at h
+    rw [hPc, card_specialLinearGroup_two] at h
     exact Nat.eq_of_mul_eq_mul_right hpos (h.trans (mul_comm _ _))
   have hodd : ¬ 2 ∣ P.index := by
     rw [hidx]
-    obtain ⟨k, hk⟩ := burnsideK312_even_card (E := E)
+    obtain ⟨k, hk⟩ := involCard_even (K := E)
     have h2 : 2 ≤ Nat.card E := by
       have : Fintype E := Fintype.ofFinite E
       rw [Nat.card_eq_fintype_card]
@@ -714,15 +697,6 @@ theorem burnsideK312_sylow_conj {Y : Subgroup SL(2, E)} (hY : IsPGroup 2 Y) :
   rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
   exact le_rfl
 
-theorem burnsideK312_card_le_of_isPGroup {Y : Subgroup SL(2, E)} (hY : IsPGroup 2 Y) :
-    Nat.card Y ≤ Nat.card E := by
-  obtain ⟨x, hx⟩ := burnsideK312_sylow_conj hY
-  calc Nat.card Y ≤ Nat.card ((rootSub (⊤ : AddSubgroup E)).map (MulAut.conj x).toMonoidHom) :=
-        Subgroup.card_le_of_le hx
-    _ = Nat.card (rootSub (⊤ : AddSubgroup E)) :=
-        Subgroup.card_map_of_injective (MulAut.conj x).injective
-    _ = Nat.card E := burnsideK312_card_rootSub
-
 end Syl
 
 
@@ -730,12 +704,6 @@ section Extract
 
 open scoped Matrix MatrixGroups
 open CFSG.ASVolI.ChIJK CFSG.Quasithin
-
-theorem burnsideK312_statedSL_det {F : Type} [Field F] (γ : ↥(StatedSL 2 F)) :
-    ((γ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-  obtain ⟨g, rfl⟩ := (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).surjective γ
-  rw [CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe]
-  exact g.2
 
 theorem burnsideK312_coords {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {s : ℕ}
     (h : BinaryOrthogonalFour L ⊤ ⊥ s) :
@@ -772,7 +740,7 @@ theorem burnsideK312_coords {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {
     rw [injective_iff_map_eq_one]
     intro (γ : ↥(StatedSL 2 K)) hγ
     have hmat := burnsideK312_triv_of_fix (s := s) ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
-      (burnsideK312_statedSL_det γ) (fun M hM => ?_)
+      (burnsideB4h_det_of_mem γ) (fun M hM => ?_)
     · exact Subtype.ext (Units.ext hmat)
     · obtain ⟨v, hv⟩ := e.surjective ⟨Multiplicative.ofAdd M, hM⟩
       have h1 := hint γ v
@@ -940,16 +908,6 @@ theorem burnsideK312_Cl_sg_comm (hF : Nat.card F = 2 ^ (2 * s)) (ρ : RingAut F)
   have := congrArg (fun r : RingAut F => r x) h
   exact this
 
-omit [Finite F] [CharP F 2] in
-theorem burnsideK312_Cl_map_map (ρ τ : F ≃+* F) (g : SL(2, F)) :
-    Matrix.SpecialLinearGroup.map ρ.toRingHom (Matrix.SpecialLinearGroup.map τ.toRingHom g) =
-      Matrix.SpecialLinearGroup.map (ρ * τ).toRingHom g := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-    Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  simp
-
 omit [Finite V] in
 theorem burnsideK312_Cl_data (c : OrthogonalFourCoordinates L s F) {t : MulAut V}
     (hN : t ∈ Subgroup.normalizer (L : Set (MulAut V))) (hsq : t * t = 1) :
@@ -991,7 +949,7 @@ theorem burnsideK312_Cl_data (c : OrthogonalFourCoordinates L s F) {t : MulAut V
     intro g
     have h1 := hαα g
     rw [hp' (burnsideK312_Cl_alpha c hN g), hp' g, map_mul, map_mul, map_inv,
-      burnsideK312_Cl_map_map] at h1
+      sl_map_map] at h1
     calc (1 : MulAut SL(2, F)) g = g := rfl
       _ = h * (Matrix.SpecialLinearGroup.map ρ.toRingHom h *
             Matrix.SpecialLinearGroup.map (ρ * ρ).toRingHom g *
@@ -1192,7 +1150,7 @@ theorem burnsideK312_Cl_range (c : OrthogonalFourCoordinates L s F) :
 omit [Finite V] in
 theorem burnsideK312_Cl_card_L (c : OrthogonalFourCoordinates L s F) :
     Nat.card L = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [← burnsideK312_card_SL2 (E := F)]
+  rw [← card_specialLinearGroup_two (K := F)]
   exact (Nat.card_congr ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).trans
     c.group_equiv).toEquiv).symm
 
@@ -1249,7 +1207,7 @@ theorem burnsideK312_sylow_of_isSylow (c : OrthogonalFourCoordinates L s F)
       have : Fintype F := Fintype.ofFinite F
       rw [Nat.card_eq_fintype_card]
       exact Fintype.one_lt_card
-    obtain ⟨k', hk'⟩ := burnsideK312_even_card (E := F)
+    obtain ⟨k', hk'⟩ := involCard_even (K := F)
     have hk1 : 1 ≤ k' := by omega
     have e4 : Nat.card F ^ 2 = 4 * (k' * k') := by rw [hk']; ring
     have hkk : 1 ≤ k' * k' := Nat.mul_pos hk1 hk1
@@ -1922,17 +1880,6 @@ theorem burnsideK312_Geo_perp_char (c : OrthogonalFourCoordinates L s F) (v : V)
     · linear_combination (-1 : F) * h0 + (-(c.matrix v 0 1)) * h2
     · linear_combination h0 + (c.matrix v 0 1) * h2
 
-omit [Finite F] in
-theorem burnsideK312_Geo_sq_inj {x y : F} (h : x ^ 2 = y ^ 2) : x = y := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h0 : (x - y) ^ 2 = 0 := by linear_combination h + (y * (y - x)) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-
-theorem burnsideK312_Geo_exists_sqrt (a : F) : ∃ y : F, y ^ 2 = a := by
-  have : ringChar F = 2 := ringChar.eq F 2
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two this a
-  exact ⟨r, by rw [hr]; ring⟩
-
 theorem burnsideK312_Geo_iso_matrix (_hF : Nat.card F = 2 ^ (2 * s))
     {a1 b1 c1 a3 b3 c3 : F}
     (ha1 : a1 ^ 2 ^ s = a1) (hc1 : c1 ^ 2 ^ s = c1) (ha3 : a3 ^ 2 ^ s = a3)
@@ -1944,13 +1891,13 @@ theorem burnsideK312_Geo_iso_matrix (_hF : Nat.card F = 2 ^ (2 * s))
       (g : Matrix (Fin 2) (Fin 2) F) * !![(0 : F), 0; 0, 1] *
           (frobPow s (g : Matrix (Fin 2) (Fin 2) F))ᵀ = !![a3, b3; b3, c3] := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  obtain ⟨x1, hx1⟩ := burnsideK312_Geo_exists_sqrt a1
-  obtain ⟨z1, hz1⟩ := burnsideK312_Geo_exists_sqrt c1
-  obtain ⟨x3, hx3⟩ := burnsideK312_Geo_exists_sqrt a3
-  obtain ⟨z3, hz3⟩ := burnsideK312_Geo_exists_sqrt c3
+  obtain ⟨x1, hx1⟩ := exists_sq_eq a1
+  obtain ⟨z1, hz1⟩ := exists_sq_eq c1
+  obtain ⟨x3, hx3⟩ := exists_sq_eq a3
+  obtain ⟨z3, hz3⟩ := exists_sq_eq c3
   have hfix : ∀ x a : F, x ^ 2 = a → a ^ 2 ^ s = a → x ^ 2 ^ s = x := by
     intro x a hx ha
-    apply burnsideK312_Geo_sq_inj
+    apply eq_of_sq_eq_sq
     calc (x ^ 2 ^ s) ^ 2 = (x ^ 2) ^ 2 ^ s := by rw [← pow_mul, ← pow_mul, mul_comm]
       _ = a ^ 2 ^ s := by rw [hx]
       _ = a := ha
@@ -1960,13 +1907,13 @@ theorem burnsideK312_Geo_iso_matrix (_hF : Nat.card F = 2 ^ (2 * s))
   have hx3f := hfix x3 a3 hx3 ha3
   have hz3f := hfix z3 c3 hz3 hc3
   have hb1 : b1 = x1 * z1 := by
-    apply burnsideK312_Geo_sq_inj
+    apply eq_of_sq_eq_sq
     rw [mul_pow, hx1, hz1, ← hd1]
   have hb3 : b3 = x3 * z3 := by
-    apply burnsideK312_Geo_sq_inj
+    apply eq_of_sq_eq_sq
     rw [mul_pow, hx3, hz3, ← hd3]
   have hdet : x1 * z3 + x3 * z1 = 1 := by
-    apply burnsideK312_Geo_sq_inj
+    apply eq_of_sq_eq_sq
     have : (x1 * z3 + x3 * z1) ^ 2 = x1 ^ 2 * z3 ^ 2 + x3 ^ 2 * z1 ^ 2 := by
       linear_combination (x1 * z3 * x3 * z1) * h2
     rw [this, hx1, hz3, hx3, hz1, hp]
@@ -2375,19 +2322,9 @@ theorem burnsideK312_RU_sq (c : OrthogonalFourCoordinates L s F) (v : V) : v ^ 2
   simp only [Matrix.add_apply, Matrix.zero_apply]
   linear_combination (c.matrix v i j) * h2
 
-omit [Finite V] in
-theorem burnsideK312_RU_hV (c : OrthogonalFourCoordinates L s F) : ∀ v : V, v ^ 2 = 1 :=
-  burnsideK312_RU_sq c
-
 theorem burnsideK312_RU_card_pow (c : OrthogonalFourCoordinates L s F) (H : Subgroup V) :
     Nat.card H = 2 ^ rk H :=
-  card_eq_two_pow (burnsideK312_RU_hV c) H
-
-theorem burnsideK312_RU_rk_of_card {W : Type*} [Group W] {m : ℕ} (h : Nat.card W = 2 ^ m) :
-    rk W = m := by
-  unfold rk
-  rw [h, Nat.padicValNat_def]
-  exact Nat.multiplicity_prime_pow m
+  card_eq_two_pow (burnsideK312_RU_sq c) H
 
 theorem burnsideK312_RU_rk_le (c : OrthogonalFourCoordinates L s F) {H : Subgroup V} {m : ℕ}
     (h : Nat.card H ≤ 2 ^ m) : rk H ≤ m := by
@@ -2402,13 +2339,13 @@ theorem burnsideK312_RU_le_rk (c : OrthogonalFourCoordinates L s F) {H : Subgrou
 theorem burnsideK312_RU_rkIdx (c : OrthogonalFourCoordinates L s F) (A : Subgroup (MulAut V)) :
     rkIdx (fixV A) = 4 * s - rk (fixV A) := by
   have h := rk_add_rkIdx (fixV A)
-  have hV : rk V = 4 * s := burnsideK312_RU_rk_of_card (burnsideK312_Geo_card_V c)
+  have hV : rk V = 4 * s := LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_Geo_card_V c)
   omega
 
 theorem burnsideK312_RU_rk_fix_le (c : OrthogonalFourCoordinates L s F) (A : Subgroup (MulAut V)) :
     rk (fixV A) ≤ 4 * s := by
   have h := rk_add_rkIdx (fixV A)
-  have hV : rk V = 4 * s := burnsideK312_RU_rk_of_card (burnsideK312_Geo_card_V c)
+  have hV : rk V = 4 * s := LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_Geo_card_V c)
   omega
 
 omit [Finite V] in
@@ -2909,7 +2846,7 @@ theorem burnsideK312_RU_iso_num (c : OrthogonalFourCoordinates L s F) {A : Subgr
   have h3 := (burnsideK312_RU_card_A c hA).symm.trans (burnsideK312_RU_card_A_pow c hA)
   have hV := burnsideK312_RU_rk_fix_le c A
   refine ⟨?_, ?_⟩
-  · rw [burnsideK312_RU_rkIdx c, burnsideK312_RU_rk_of_card h1]
+  · rw [burnsideK312_RU_rkIdx c, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow h1]
     omega
   · rw [h3] at h2
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
@@ -3086,8 +3023,8 @@ theorem burnsideK312_RU_rAV_Uc (c : OrthogonalFourCoordinates L s F) :
     rAV (burnsideK312_Uc c) = 3 / 2 := by
   have hs := burnsideK312_one_le c.field_card
   unfold rAV
-  rw [burnsideK312_RU_rkIdx c, burnsideK312_RU_rk_of_card (burnsideK312_RU_card_fix_Uc c),
-    burnsideK312_RU_rk_of_card (burnsideK312_RU_card_Uc c)]
+  rw [burnsideK312_RU_rkIdx c, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_RU_card_fix_Uc c),
+    LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_RU_card_Uc c)]
   have e : 4 * s - s = 3 * s := by omega
   rw [e]
   have hs' : (s : ℚ) ≠ 0 := by
@@ -3139,8 +3076,8 @@ theorem burnsideK312_RU_rAV_Rc (c : OrthogonalFourCoordinates L s F) :
     rAV (burnsideK312_Rc c) = 2 := by
   have hs := burnsideK312_one_le c.field_card
   unfold rAV
-  rw [burnsideK312_RU_rkIdx c, burnsideK312_RU_rk_of_card (burnsideK312_RU_fix_Rc c),
-    burnsideK312_RU_rk_of_card (burnsideK312_RU_card_Rc c)]
+  rw [burnsideK312_RU_rkIdx c, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_RU_fix_Rc c),
+    LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_RU_card_Rc c)]
   have e : 4 * s - 2 * s = 2 * s := by omega
   rw [e]
   have hs' : (s : ℚ) ≠ 0 := by
@@ -3482,8 +3419,8 @@ theorem burnsideK312_RU_card_Xc (c : OrthogonalFourCoordinates L s F) :
 theorem burnsideK312_RU_rAV_Xc (c : OrthogonalFourCoordinates L s F) :
     rAV (burnsideK312_Xc c) = ((2 * s : ℕ) : ℚ) / ((s : ℚ) + 1) := by
   unfold rAV
-  rw [burnsideK312_RU_rkIdx c, burnsideK312_RU_rk_of_card (burnsideK312_RU_card_fix_Xc c),
-    burnsideK312_RU_rk_of_card (burnsideK312_RU_card_Xc c)]
+  rw [burnsideK312_RU_rkIdx c, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_RU_card_fix_Xc c),
+    LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (burnsideK312_RU_card_Xc c)]
   have e : 4 * s - 2 * s = 2 * s := by omega
   rw [e]
   push_cast
@@ -3752,19 +3689,6 @@ theorem burnsideK312_witt (c : OrthogonalFourCoordinates L s F) :
     simp
 
 omit [Finite V] in
-theorem burnsideK312_W_fixV_zpowers (g : MulAut V) (v : V) :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v := by
-  constructor
-  · intro h
-    exact h g (Subgroup.mem_zpowers g)
-  · intro h x hx
-    have hle : Subgroup.zpowers g ≤ MulAction.stabilizer (MulAut V) v := by
-      rw [Subgroup.zpowers_le]
-      exact (MulAction.mem_stabilizer_iff).mpr (by rw [MulAut.smul_def]; exact h)
-    have := (MulAction.mem_stabilizer_iff).mp (hle hx)
-    rwa [MulAut.smul_def] at this
-
-omit [Finite V] in
 theorem burnsideK312_W_Rc_fix (c : OrthogonalFourCoordinates L s F) (v : V) :
     v ∈ fixV (burnsideK312_Rc c) ↔
       c.matrix v 1 1 = 0 ∧ (c.matrix v 0 1) ^ 2 ^ s = c.matrix v 0 1 := by
@@ -3806,7 +3730,7 @@ theorem burnsideK312_W_point (c : OrthogonalFourCoordinates L s F) {y : F}
   · intro h
     have := congrArg (fun v => c.matrix v 0 0) h
     simp [hp, burnsideK312_matrix_one] at this
-  · rw [burnsideK312_RU_fixV_sup, burnsideK312_W_Rc_fix, burnsideK312_W_fixV_zpowers,
+  · rw [burnsideK312_RU_fixV_sup, burnsideK312_W_Rc_fix, LocalAnalysis.UniquenessCase.PartTwo.s16h_mem_fixV_zpowers_iff,
       burnsideK312_RU_fix_uMat c hy0]
     have h10 := burnsideK312_herm_apply (burnsideK312_matrix_herm c v) 1 0
     constructor
@@ -4129,7 +4053,7 @@ theorem burnsideK312_RO_X_sub (c : OrthogonalFourCoordinates L s F) {A : Subgrou
       rw [hA_eq]
       exact burnsideK312_Geo_card_perp c
     have hidx : rkIdx (fixV A) = s := by
-      rw [burnsideK312_RU_rkIdx c, burnsideK312_RU_rk_of_card hfix]
+      rw [burnsideK312_RU_rkIdx c, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hfix]
       omega
     unfold rAV
     rw [hidx, hrk1]
@@ -4567,27 +4491,6 @@ theorem burnsideK312_AS_q_odd (c : OrthogonalFourCoordinates L s F) (hHyp : B4Hy
     obtain ⟨g, hg⟩ := hA A hA2
     exact (burnsideK312_Uc_sub (burnsideK312_conj c g) hg hA2.2.2 hA2.2.1).1
 
-omit [Finite V] in
-theorem burnsideK312_AS_map_conj_mul (X : Subgroup (MulAut V)) (a b : MulAut V) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj b).toMonoidHom.comp (MulAut.conj a).toMonoidHom =
-      (MulAut.conj (b * a)).toMonoidHom := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [h]
-
-omit [Finite V] in
-theorem burnsideK312_AS_zpowers_elem {t : MulAut V} (hsq : t ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers t) := by
-  refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact (Commute.zpow_zpow_self t m n).eq
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hsq, one_zpow]
-
 theorem burnsideK312_AS_A_le_XZ (c : OrthogonalFourCoordinates L s F) (hHyp : B4Hyp G L)
     {A : Subgroup (MulAut V)} (hAG : A ≤ G) (hAe : IsElemAbelian2 A) (hA1 : A ≠ ⊥)
     (hq : IsQuadratic A) (hr : rAV A ≤ 2) :
@@ -4844,7 +4747,7 @@ theorem burnsideK312_S1_center {s : ℕ} (c : OrthogonalFourCoordinates L s F) :
     intro y
     obtain ⟨y', rfl⟩ := θL.surjective y
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y']
-  rw [B42L2.center_sl2_eq_bot, Subgroup.mem_bot] at h1
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at h1
   exact θL.injective (h1.trans (map_one θL).symm)
 
 omit [Finite V] in
@@ -4891,7 +4794,7 @@ theorem burnsideK312_S1_not_le {s : ℕ} (c : OrthogonalFourCoordinates L s F) (
     (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgroup (MulAut V)} (hQ : IsFFStarOffender G Q) :
     ¬ Q ≤ L := by
   intro hQL
-  have h1 := burnsideK312_AS_rAV_le_one hV hQ.2.2.1 hQ.2.1 (B42L2.card_le_of_offender hQ)
+  have h1 := burnsideK312_AS_rAV_le_one hV hQ.2.2.1 hQ.2.1 (burnsideB49x_offender_card hQ)
   rcases burnsideK312_AS_MA c hHyp hQ.1 hQ.2.2.1 with ⟨-, g, hg⟩ | ⟨hn, -⟩
   · have := (burnsideK312_Uc_sub (burnsideK312_conj c g) hg hQ.2.2.1 hQ.2.1).1
     linarith

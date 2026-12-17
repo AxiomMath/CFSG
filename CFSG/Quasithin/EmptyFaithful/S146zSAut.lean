@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zRL3Case
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -34,7 +35,7 @@ theorem q_index_dvd_of_card_aut_pow (hF : CaseIFacts N₁ N₂ ŝ)
     intro x hx
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     rcases QWr.conj_N₂_cases hF.conj hF.perm x with h | h
-    · exact absurd (QWr.map_conj_injective x (((hX₀ x).mp hx).trans h.symm)) hne
+    · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_injective x (((hX₀ x).mp hx).trans h.symm)) hne
     · exact h
   let ν : ↥σ.ker →* MulAut ↥N₁ × MulAut ↥N₂ :=
     ((N₁.normalizerMonoidHom).comp (Subgroup.inclusion (fun x hx => hN₁X₀ x hx) :

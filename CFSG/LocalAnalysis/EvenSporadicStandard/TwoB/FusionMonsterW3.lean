@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.FusionW3Rep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.CoverMonster
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +38,7 @@ theorem twoBLocalFourW3Rep_of_monster (h : MonsterLocalFourW3Rep) : TwoBLocalFou
   · intro hmem
     apply hwc
     have h1 : ψ (ψ.symm w0) ∈ (center L).map ψ.toMonoidHom := Subgroup.mem_map_of_mem _ hmem
-    rwa [RankThree.PartOne.Torsion37.center_map_mulEquiv ψ, MulEquiv.apply_symm_apply] at h1
+    rwa [center_map_mulEquiv ψ, MulEquiv.apply_symm_apply] at h1
   · rw [← Nat.card_congr (centralizerEquiv ψ.symm w0).toEquiv]
     exact hcard
   · rw [← map_center_centralizer ψ.symm w0, hZ, Subgroup.map_sup, MonoidHom.map_zpowers,

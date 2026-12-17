@@ -283,7 +283,7 @@ theorem wfStepC_of_leaves (hB : WFB0 n) (hWM : WFWM n) (hD4 : WFD4 n) : WFStepC 
   have hMcom : ∀ i j, i ≠ j → Commutes (M i) (M j) := fun i j hij =>
     h.comm (hfr.mem i) (hfr.mem j) (fun e => hij (hfr.inj e))
   have hJinj : Function.Injective J := fun i j e =>
-    hfr.inj (conjSub_injective (x * y) (by rw [← hJ i, ← hJ j]; exact e))
+    hfr.inj (BSC.BSD.conjSub_inj (x * y) (by rw [← hJ i, ← hJ j]; exact e))
   have hJperm : ∀ b : Y, b * E = E * b → ∀ k, ∃ j, conjSub b (J k) = J j := fun b hb k => by
     obtain ⟨j, hj⟩ := hfr.eTwin_perm h x (c := b) (by rw [← hE]; exact hb) k
     exact ⟨j, by rw [hJ k, hJ j]; exact hj⟩

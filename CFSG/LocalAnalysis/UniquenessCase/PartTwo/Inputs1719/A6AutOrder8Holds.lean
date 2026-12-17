@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -52,7 +51,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.C1GNC124
@@ -69,8 +67,6 @@ public import CFSG.Quasithin.Background.HSL3Inner
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -87,10 +83,15 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Walter.J1Props.W67
+public import Certificates.Data.CFSGNative.H13.J4Data
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -160,7 +161,7 @@ theorem exists_autA6_embedding {A : Type} [Group A] (L₀ : Subgroup A) [L₀.No
   let φ : ↥L₀ ≃* ↥A6Models.psl29 := e₀.trans ψ.symm
   let c : A →* MulAut ↥L₀ := MulAut.conjNormal (H := L₀)
   have hc : Function.Injective c :=
-    CFSG.LocalAnalysis.EvenBN.Tits.I21L.a6aut_conjNormal_injective L₀ hC
+    conjNormal_injective_of_centralizer L₀ hC
   let ι : A →* ↥A6Models.autA6 := (thetaEquiv φ).toMonoidHom.comp c
   refine ⟨ι, (thetaEquiv φ).injective.comp hc, fun x hx => ?_⟩
   have hpslA : A6Models.psl29 ≤ A6Models.autA6 := psl29_le_s6.trans s6_le_autA6
@@ -198,7 +199,7 @@ theorem k_A6AutOrder8_of_pgl29 (hP : CFSG.Quasithin.F6.IsPGL2 9 ↥A6Models.pgl2
         rw [← Subgroup.coe_pow, ← map_pow, han, map_one]
         rfl
       rw [this, map_one]
-    have h4 := CFSG.Quasithin.H13.A6.perm6_pow_four_of_two hpow
+    have h4 := RankThree.Native.ONTriple.perm_six_pow_four_of hpow
     rw [← map_pow] at h4
     have h4' : (⟨(ι a : P10), hs⟩ : ↥s6) ^ 4 = 1 := hθinj (h4.trans (map_one θ).symm)
     have h4'' : ι (a ^ 4) = 1 := by
@@ -220,7 +221,7 @@ theorem pgl29_outer_eq : A6Models.tInv * A6Models.tMul ^ 3 =
     A6Models.perm10 [[0, 9], [1, 4], [5, 6], [3, 7], [2, 8]] := by decide +kernel
 
 theorem pgl29_outer_mem : A6Models.tInv * A6Models.tMul ^ 3 ∈ A6Models.pgl29 :=
-  A6Models.pgl29.mul_mem (Out21.A6.psl29_le_pgl29 Out21.A6.tInv_mem_psl29)
+  A6Models.pgl29.mul_mem (Out21.A6.psl29_le_pgl29 A6Fusion.tInv_mem)
     (A6Models.pgl29.pow_mem Out21.A6.tMul_mem_pgl29 3)
 
 theorem pgl29_outer_sq :

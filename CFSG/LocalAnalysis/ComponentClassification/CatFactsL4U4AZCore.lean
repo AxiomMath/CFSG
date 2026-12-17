@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerCase
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -61,17 +63,13 @@ theorem out_comm_alternatingGroup_ten (u v : MulAut (alternatingGroup (Fin 10)))
   rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact hcomm _ _
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem two_mul_card_of_isSec8JType {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hY : IsSec8JType Y p f) : 2 * Nat.card Y = (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1) := by
   rcases hY with hL | ⟨rfl, rfl, ⟨e⟩⟩
   · have hQ : Odd (p ^ (2 * f)) := (hp.odd_of_ne_two hp2).pow
     rw [card_of_lieModel_psl_two hp2 hL, two_mul_ordA_one hQ, ← pow_mul, ← pow_mul,
       ← pow_mul, show f * 2 = 2 * f by ring, show 2 * f * 2 = f * 4 by ring]
-  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+  · rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
 
 theorem five_dvd_sq_mul (q : ℕ) : 5 ∣ q ^ 2 * (q ^ 4 - 1) := by

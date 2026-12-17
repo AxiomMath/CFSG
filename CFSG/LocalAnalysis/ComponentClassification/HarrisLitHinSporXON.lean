@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSporXONOut
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSporXElem
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinAut
 public import CFSG.Sporadic.ONOddCore.LocalComp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -15,16 +17,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
   (le_oddCore_of_normal oddCore_eq_bot_of_mulEquiv)
 
 namespace SporX
-
-theorem psl2_card_ne_20160 (q : ℕ) : q * (q ^ 2 - 1) / 2 ≠ 20160 := by
-  intro h
-  rcases Nat.lt_or_ge q 35 with hq | hq
-  · interval_cases q <;> norm_num at h
-  · have h1 : 35 * (35 ^ 2 - 1) ≤ q * (q ^ 2 - 1) :=
-      Nat.mul_le_mul hq (Nat.sub_le_sub_right (Nat.pow_le_pow_left hq 2) 1)
-    have h2 := Nat.div_le_div_right (c := 2) h1
-    norm_num at h2
-    omega
 
 theorem length_le_natCard {G : Type*} [Group G] [Finite G] {K : Subgroup G} {l : List G}
     (hl : l.Nodup) (hK : ∀ x ∈ l, x ∈ K) : l.length ≤ Nat.card K := by
@@ -185,7 +177,7 @@ theorem hinFor_spor_ON :
     exfalso
     obtain ⟨t, rfl⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZY) t]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZY) t]
       exact hτ
     obtain ⟨B, hB, ⟨eB⟩⟩ := exists_isComponent_of_eq (centralizer_eq_fixedPoints_conj t) hL
     have h20160 :=
@@ -202,7 +194,7 @@ theorem hinFor_spor_ON :
       exact (Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZB).trans
         QuotientGroup.quotientBot).toEquiv).symm
     rw [Nat.card_congr eB.toEquiv, hcardL] at hcardB
-    exact SporX.psl2_card_ne_20160 _ hcardB
+    exact small_ord_ne_20160 _ hcardB
   · refine hinConcl_of_not_inner hinn fun hrank => ?_
     set C := fixedPoints τ with hC
     set L := GSThmB.layerIn C with hLdef

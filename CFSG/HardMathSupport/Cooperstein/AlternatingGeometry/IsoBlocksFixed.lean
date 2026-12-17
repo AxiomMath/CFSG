@@ -1,9 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
-public import CFSG.HardMathSupport.Cooperstein.Proving.EvenWFixNormalizedOfRealized
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.BlockWreath
 
 public section
 
@@ -206,7 +207,7 @@ theorem rigidSwap_mem_normalizer [Finite Ω] (h : IsoBlocks W a a') {i j : ι} (
         rw [this, tti, mul_one]
       rw [e, c1]
       exact W.mul_mem this htj
-  exact CFSG.HardMathSupport.Cooperstein.Proving.mem_normalizer_of_conj_le L2
+  exact mem_normalizer_of_forall L2
 
 omit [Fintype Ω] [Fintype ι] [DecidableEq ι] in
 theorem blk_map (h : IsoBlocks W a a') {s : Perm Ω}
@@ -316,7 +317,7 @@ theorem isoSub_normal [Finite Ω] (h : IsoBlocks W a a') {Sstar : Subgroup (Perm
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← Equiv.Perm.closure_isSwap,
     Subgroup.closure_le]
   rintro _ ⟨x, y, hxy, rfl⟩
-  refine CFSG.HardMathSupport.Cooperstein.Proving.mem_normalizer_of_conj_le ?_
+  refine mem_normalizer_of_forall ?_
   rintro π ⟨s, hs, r⟩
   refine ⟨rigidSwap a a' x y * s * (rigidSwap a a' x y)⁻¹, hSnorm x y hxy s hs, ?_⟩
   intro k

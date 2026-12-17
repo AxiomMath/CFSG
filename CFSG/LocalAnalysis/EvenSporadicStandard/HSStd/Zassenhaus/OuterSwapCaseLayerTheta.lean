@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,7 +50,7 @@ theorem center_le_thetaSub : center K ≤ thetaSub σ := by
   intro z hz
   rw [mem_thetaSub_iff]
   have : σ z ∈ center K := by
-    have := map_center_eq_center σ
+    have := map_center_mulAut σ
     rw [← this]
     exact ⟨z, hz, rfl⟩
   exact mul_mem (inv_mem hz) this

@@ -7,7 +7,6 @@ public import CFSG.Quasithin.Background.G2L2
 public import CFSG.Quasithin.Vol2.Ch3Sec1Aux
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsD3
 import CFSG.GroupTheory.ElementaryAbelianTransport
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -24,7 +23,6 @@ public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.E2Hyp
@@ -105,9 +103,6 @@ section Internal
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_mono {U W : Subgroup G} (hU : IsElemAbelian 2 U) (hWU : W ≤ U) :
-    IsElemAbelian 2 W := CFSG.Open.IsElemAbelian.mono hU hWU
-
 variable [Finite G]
 
 omit [Finite G] in
@@ -122,22 +117,22 @@ theorem map_autSub_le_autOn {Y U W : Subgroup G} (hU : IsElemAbelian 2 U) (hWU :
   rw [Subgroup.mem_subgroupOf] at hyY
   refine Subgroup.mem_map.mpr ⟨⟨y, hYW hyY⟩, Subgroup.mem_subgroupOf.mpr hyY, ?_⟩
   ext w
-  rw [conjAct_coe_apply, congrHom_apply]
+  rw [AutOn.coe_conjAct_apply, congrHom_apply]
   have h2 : ((g : MulAut ↥U) ((Subgroup.subgroupOfEquivOfLe hWU).symm w : ↥U) : G) =
       y * (w : G) * y⁻¹ := by
-    rw [← hyg, conjAct_coe_apply]
+    rw [← hyg, AutOn.coe_conjAct_apply]
     rfl
   exact h2.symm
 
 theorem qhatInt_le_qhatOf_autSub {Y U W : Subgroup G} (hU : IsElemAbelian 2 U) (hWU : W ≤ U)
     (hYW : Y ≤ Subgroup.normalizer (W : Set G)) :
-    qhatInt Y W (isElemAbelian_mono hU hWU) ≤
+    qhatInt Y W (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU hWU) ≤
       @qhatOf ↥(W.subgroupOf U) (@Subgroup.toCommGroup ↥U (commGroupOfElemAbelian hU) _) _
         (@autSub ↥U (commGroupOfElemAbelian hU) (autOn Y U) (W.subgroupOf U)) := by
   let := commGroupOfElemAbelian hU
-  let := commGroupOfElemAbelian (isElemAbelian_mono hU hWU)
+  let := commGroupOfElemAbelian (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU hWU)
   unfold qhatInt qhatOf
-  exact (kq_anti_group (map_autSub_le_autOn hU hWU hYW) 3).trans (kq_map_congr_le _ _ 3)
+  exact (EmptyFaithfulMultiple.kq_le_kq_of_le (map_autSub_le_autOn hU hWU hYW) 3).trans (kq_map_congr_le _ _ 3)
 
 end Internal
 

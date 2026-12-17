@@ -34,7 +34,7 @@ open scoped commutatorElement Pointwise
       E3.mParam N ≤ 3 * n + 2 →
       n = 2 ∧ 3 * n + 2 < 2 * E3.mParam N ∧ E3.aParam N + 2 < E3.mParam N
 
-private theorem isU4Group_of_isU4 {U : Type} [CommGroup U] [Finite U]
+public theorem isU4Group_of_isU4 {U : Type} [CommGroup U] [Finite U]
     {S : Subgroup (MulAut U)} {n : ℕ} (h : IsU4 ↥S n) :
     CFSG.LocalAnalysis.RankThreeUC.IsU4Group n S := by
   have hC := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)

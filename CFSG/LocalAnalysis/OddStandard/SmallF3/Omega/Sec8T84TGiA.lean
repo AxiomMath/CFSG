@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84TGiCard
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84TGiIdx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84TGiWit
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK4Pi
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -26,7 +27,7 @@ theorem sec8t84t_gi_claimA (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
       piOrth Q * g ∈ ⁅fixSub (simAct Q ρ), fixSub (simAct Q ρ)⁆ := by
   obtain ⟨hLie, hG1Ω, -⟩ := ff6m_K4_core hQ hdim hρ hρρ
   have hCcard := sec8t84t_gi_cent_card hQ hdim hρ hρρ
-  have hG1card := ff_card_model_psl2 hLie
+  have hG1card := ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine hLie
   have hπG1 := ff6m_K4_pi_not_mem hQ hdim hρ hρρ
   obtain ⟨c, hcC, hcΩ⟩ := sec8t84t_gi_witness hQ hdim hρ hρρ
   have hG1C : ⁅fixSub (simAct Q ρ), fixSub (simAct Q ρ)⁆ ≤ fixSub (simAct Q ρ) := by

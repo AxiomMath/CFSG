@@ -48,31 +48,19 @@ theorem relIndex_secImg_of_inf_le [Finite G] {A K C X : Subgroup G} [(K.subgroup
     (X := X.subgroupOf A) (fun x hx => hCX hx) (fun x hx => hker ⟨hx.1, hx.2⟩)
   rw [h, Subgroup.relIndex_subgroupOf hXA]
 
-theorem isElemAbelian_of_card_eq_two {C : Subgroup G} (h : Nat.card C = 2) :
-    IsElemAbelian 2 C := by
-  have hcyc : IsCyclic C := isCyclic_of_prime_card (p := 2) (hp := ⟨Nat.prime_two⟩) h
-  let _ : CommGroup C := IsCyclic.commGroup
-  rw [isElemAbelian_iff]
-  refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
-  · have := mul_comm (⟨x, hx⟩ : C) ⟨y, hy⟩
-    simpa using congrArg Subtype.val this
-  · have := pow_card_eq_one' (G := C) (x := ⟨x, hx⟩)
-    rw [h] at this
-    simpa using congrArg Subtype.val this
-
 theorem relIndex_eq_of_commutator_le [Finite G] {X Y C : Subgroup G}
     (hY : IsElemAbelian 2 Y) (hC : Nat.card C = 2)
     (hcomm : ⁅X, Y⁆ ≤ C) (hCX : C ≤ Subgroup.centralizer (X : Set G))
     (hCY : C ≤ Subgroup.centralizer (Y : Set G)) :
     (X ⊓ Subgroup.centralizer (Y : Set G)).relIndex X =
       (Y ⊓ Subgroup.centralizer (X : Set G)).relIndex Y := by
-  have hCe : IsElemAbelian 2 C := isElemAbelian_of_card_eq_two hC
+  have hCe : IsElemAbelian 2 C := LocalAnalysis.WeakClosure81.isElemAbelian_of_card_two hC
   let _ : CommGroup ↥Y := commGroupOfElemAbelian hY
   let _ : CommGroup ↥C := commGroupOfElemAbelian hCe
   have hB : ∀ y : ↥Y, y ^ 2 = 1 := fun y => Subtype.ext (by simpa using hY.2 y y.2)
   let β : ↥X → ↥Y → ↥C := fun x y =>
     ⟨x * y * x⁻¹ * y⁻¹, hcomm (Subgroup.commutator_mem_commutator x.2 y.2)⟩
-  have hcc : ∀ c ∈ C, ∀ z ∈ C, c * z = z * c := fun c hc z hz => isElemAbelian_comm hCe hc hz
+  have hcc : ∀ c ∈ C, ∀ z ∈ C, c * z = z * c := fun c hc z hz => StandardType.a8nr_comm_of_mem hCe hc hz
   have h1 : ∀ x₁ x₂ y, β (x₁ * x₂) y = β x₁ y * β x₂ y := by
     intro x₁ x₂ y
     apply Subtype.ext
@@ -187,15 +175,6 @@ theorem qOf_le_two_of_mem_Qset {W : Type*} [CommGroup W] [Finite W] {X A : Subgr
   have := qOf_le_iff.mpr ⟨A, hA2, (isQuadratic_iff_commSeries_two A).mpr hcs, hr⟩
   exact_mod_cast this
 
-theorem conjAct_apply_coe' {Γ : Type*} [Group Γ] (W : Subgroup Γ)
-    (g : Subgroup.normalizer (W : Set Γ)) (w : W) :
-    ((conjAct W g w : W) : Γ) = g * w * (g : Γ)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply W g w
-
-theorem mem_autOn_iff {Γ : Type*} [Group Γ] {S W : Subgroup Γ} {a : MulAut ↥W} :
-    a ∈ autOn S W ↔ ∃ s : Subgroup.normalizer (W : Set Γ), (s : Γ) ∈ S ∧ conjAct W s = a :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff
-
 theorem isQuadratic_autOn_of_forall {Γ : Type*} [Group Γ] {S W : Subgroup Γ}
     (hW : IsElemAbelian 2 W)
     (h : ∀ s₁ ∈ S, ∀ s₂ ∈ S, ∀ w ∈ W,
@@ -207,12 +186,12 @@ theorem isQuadratic_autOn_of_forall {Γ : Type*} [Group Γ] {S W : Subgroup Γ}
   rintro _ ⟨a, ha, v, rfl⟩
   rw [SetLike.mem_coe, mem_fixV]
   intro a' ha'
-  obtain ⟨s₁, hs₁, rfl⟩ := mem_autOn_iff.mp ha
-  obtain ⟨s₂, hs₂, rfl⟩ := mem_autOn_iff.mp ha'
+  obtain ⟨s₁, hs₁, rfl⟩ := AutOn.mem_autOn_iff.mp ha
+  obtain ⟨s₂, hs₂, rfl⟩ := AutOn.mem_autOn_iff.mp ha'
   apply Subtype.ext
   have h1 := h s₁ hs₁ s₂ hs₂ v v.2
   have h2 := mul_inv_eq_one.mp h1
-  simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, conjAct_apply_coe']
+  simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply]
   calc _ = (s₂ : Γ) * ((s₁ : Γ) * v * (s₁ : Γ)⁻¹ * (v : Γ)⁻¹) * (s₂ : Γ)⁻¹ := by group
     _ = _ := h2
 
@@ -228,12 +207,12 @@ theorem secMk_comm_of_commutator_mem {A K : Subgroup G} [(K.subgroupOf A).Normal
 
 theorem isElemAbelian_secImg {A K X : Subgroup G} [(K.subgroupOf A).Normal]
     (hX : IsElemAbelian 2 X) : IsElemAbelian 2 (secImg A K X) := by
-  rw [isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   constructor
   · intro y₁ hy₁ y₂ hy₂
     obtain ⟨x₁, hx₁, rfl⟩ := mem_secImg.mp hy₁
     obtain ⟨x₂, hx₂, rfl⟩ := mem_secImg.mp hy₂
-    have := congrArg (secMk A K) (Subtype.ext (isElemAbelian_comm hX hx₁ hx₂) :
+    have := congrArg (secMk A K) (Subtype.ext (StandardType.a8nr_comm_of_mem hX hx₁ hx₂) :
       x₁ * x₂ = x₂ * x₁)
     simpa using this
   · intro y hy
@@ -263,7 +242,7 @@ theorem isElemAbelian_tilde (h : HypF91 T V L V₁ Vp H) :
   have hUQ := h.conjClosure_Vp_le_pCoreOf
   have hUN : ∀ u ∈ conjClosure Vp H, u ∈ Subgroup.normalizer (V₁ : Set G) :=
     fun u hu => h.H_normalizes_V₁ (pCoreOf_le 2 H (hUQ hu))
-  rw [isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   constructor
   · intro y₁ hy₁ y₂ hy₂
     obtain ⟨u₁, hu₁, rfl⟩ := mem_secImg.mp hy₁
@@ -336,7 +315,7 @@ theorem tilde_inf_centralizer_mod (h : HypF91 T V L V₁ Vp H) {B : Subgroup G} 
 theorem card_autOn_tilde (h : HypF91 T V L V₁ Vp H) {B : Subgroup G} (hBH : B ≤ H) :
     Nat.card (autOn (tildeOf V₁ B) (tildeOf V₁ (conjClosure Vp H))) =
       (B ⊓ pCoreOf 2 H).relIndex B := by
-  rw [card_autOn_eq_relIndex (tilde_le_normalizer hBH), h.tilde_inf_centralizer_pCoreOf hBH]
+  rw [AutOn.card_autOn_eq_relIndex (tilde_le_normalizer hBH), h.tilde_inf_centralizer_pCoreOf hBH]
   exact relIndex_secImg_of_inf_le inf_le_left (hBH.trans h.H_normalizes_V₁)
     (inf_le_inf_left B h.V₁_le_pCoreOf)
 
@@ -375,7 +354,7 @@ theorem mem_Qset_autOn_tilde (h : HypF91 T V L V₁ Vp H) {B : Subgroup G} (hBH 
   have hA2 : IsA2 (autOn (tildeOf V₁ H) (tildeOf V₁ (conjClosure Vp H)))
       (autOn (tildeOf V₁ B) (tildeOf V₁ (conjClosure Vp H))) := by
     refine ⟨autOn_le_autOn _ (secImg_mono hBH), ?_, isElemAbelian2_autOn hŨ hBt hn⟩
-    refine autOn_ne_bot_of_not_le_centralizer hn ?_
+    refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
     intro hle
     apply hnt
     intro b hb
@@ -441,15 +420,15 @@ theorem mem_Qset_autOn_tilde_conj (h : HypF91 T V L V₁ Vp H) {B : Subgroup G} 
       @Qset ↥(tildeOf V₁ (conjClosure Vp H)) (commGroupOfElemAbelian h.isElemAbelian_tilde)
         (autOn (tildeOf V₁ H) (tildeOf V₁ (conjClosure Vp H))) := by
   have hkU : conjSub k (conjClosure Vp H) = conjClosure Vp H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H hk)
   have hkU' : conjSub k⁻¹ (conjClosure Vp H) = conjClosure Vp H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H (H.inv_mem hk))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H (H.inv_mem hk))
   have hkQ : conjSub k (pCoreOf 2 H) = pCoreOf 2 H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hk)
   have hkQ' : conjSub k⁻¹ (pCoreOf 2 H) = pCoreOf 2 H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H (H.inv_mem hk))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H (H.inv_mem hk))
   have hkV : conjSub k V₁ = V₁ :=
-    F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ hk)
   refine h.mem_Qset_autOn_tilde (B := conjSub k B) ?_ (isElemAbelian_conjSub hBel) ?_ ?_ ?_
   · intro x hx
     have := hBH (mem_conjSub.mp hx)
@@ -493,15 +472,15 @@ theorem qcrit_conj (h : HypF91 T V L V₁ Vp H) {B : Subgroup G} (hB : QCrit V�
     (hk : k ∈ H) : QCrit V₁ Vp H (conjSub k B) := by
   obtain ⟨hBH, hBel, hnt, hquad, hr⟩ := hB
   have hkU : conjSub k (conjClosure Vp H) = conjClosure Vp H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H hk)
   have hkU' : conjSub k⁻¹ (conjClosure Vp H) = conjClosure Vp H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H (H.inv_mem hk))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H (H.inv_mem hk))
   have hkQ : conjSub k (pCoreOf 2 H) = pCoreOf 2 H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hk)
   have hkQ' : conjSub k⁻¹ (pCoreOf 2 H) = pCoreOf 2 H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H (H.inv_mem hk))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H (H.inv_mem hk))
   have hkV : conjSub k V₁ = V₁ :=
-    F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ hk)
   refine ⟨?_, isElemAbelian_conjSub hBel, ?_, ?_, ?_⟩
   · intro x hx
     have := hBH (mem_conjSub.mp hx)
@@ -558,3 +537,28 @@ end HypF91
 end Fin
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.NFa2
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem lt_of_mIdx_pos {X Y : Subgroup G} (hYX : Y ≤ X) (hpos : 0 < mIdx X Y) : Y < X := by
+  refine lt_of_le_of_ne hYX fun heq => ?_
+  subst heq
+  simp [mIdx, padicValNat] at hpos
+
+end CFSG.Quasithin.H13.NFa2
+
+namespace CFSG.Quasithin.H13.A6
+
+public theorem mIdx_conjSub {G : Type} [Group G] (a : G) (X Y : Subgroup G) :
+    mIdx (conjSub a X) (conjSub a Y) = mIdx X Y := by
+  unfold mIdx
+  rw [show (conjSub a Y).relIndex (conjSub a X) = Y.relIndex X from
+    Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj a).injective]
+
+end CFSG.Quasithin.H13.A6

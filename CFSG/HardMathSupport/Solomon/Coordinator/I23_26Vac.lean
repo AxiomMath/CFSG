@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofU3
 public import CFSG.Quasithin.Vol2.F134Basic
 public import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,7 +31,7 @@ theorem card_le_nine_of_model {K : Type} [Group K] [Finite K] (hK : CFSG.Open.Is
   have hZK : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
     Group.IsPerfect.center_quotient_center_eq_bot _
   have hZ : Subgroup.center S = ⊥ :=
-    CFSG.RankThree.PartTwo.KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e.symm hZK
+    GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hZK
   set Φ : MulAut K →* MulAut S := (MulAut.congr e).toMonoidHom.comp (centerDescend K) with hΦ
   have hinj : Function.Injective Φ := by
     rw [injective_iff_map_eq_one]
@@ -42,17 +44,6 @@ theorem card_le_nine_of_model {K : Type} [Group K] [Finite K] (hK : CFSG.Open.Is
     rw [← map_pow, hE.2 y hy, map_one])
   rwa [Subgroup.card_map_of_injective hinj] at h9
 
-theorem scalars_subgroupOf_le_center {n : ℕ} {F : Type} [Field F] (H : Subgroup (GL (Fin n) F)) :
-    (CFSG.Open.StatedScalars (Fin n) F).subgroupOf H ≤ Subgroup.center H := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf] at hx
-  have h1 : (x : GL (Fin n) F) ∈ Subgroup.center (GL (Fin n) F) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact hx
-  rw [Subgroup.mem_center_iff] at h1 ⊢
-  intro g
-  exact Subtype.ext (h1 g)
-
 theorem card_le_nine_linear {K : Type} [Group K] [Finite K] (hK : CFSG.Open.IsQuasisimple K)
     {F : Type} [Field F] [Finite F] (hF : Nat.card F % 3 = 2)
     (e : (K ⧸ Subgroup.center K) ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 F))
@@ -64,7 +55,7 @@ theorem card_le_nine_linear {K : Type} [Group K] [Finite K] (hK : CFSG.Open.IsQu
   have h30 : ¬ 3 ∣ Nat.card F := by omega
   have hcyc : ∀ Q : Subgroup (CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 F)), IsPGroup 3 ↥Q →
       IsCyclic ↥Q := fun Q hQ =>
-    CFSG.Quasithin.F134.isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
+    isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
       (fun S => CFSG.SectionRank.OddCover.isCyclic_of_isPGroup_of_le_GL_three h30 h3'
         S.isPGroup) Q hQ
   have hS : OutThreeBound (CFSG.Open.StatedProj (CFSG.Open.StatedSL 3 F)) :=
@@ -97,7 +88,7 @@ theorem card_le_nine_unitary {K : Type} [Group K] [Finite K] (hK : CFSG.Open.IsQ
       (↥(CFSG.Open.StatedSU 3 (p ^ f) F) ⧸ Subgroup.center ↥(CFSG.Open.StatedSU 3 (p ^ f) F)) :=
     QuotientGroup.quotientMulEquivOfEq hN
   have hrank : CFSG.pRank 3 (CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (p ^ f) F)) ≤ 1 :=
-    (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num) e2.toMonoidHom e2.injective).trans
+    (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num) e2.toMonoidHom e2.injective).trans
       (CFSG.RankThree.PartTwo.Sec21.census228U3Rank_holds (p ^ f) F hF hq)
   have hcyc : ∀ T : Subgroup (CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (p ^ f) F)),
       IsPGroup 3 ↥T → IsCyclic ↥T := by
@@ -105,7 +96,7 @@ theorem card_le_nine_unitary {K : Type} [Group K] [Finite K] (hK : CFSG.Open.IsQ
     have hF' := Finite.of_equiv _ e.toEquiv
     refine CFSG.RankThree.PartOne.isCyclic_of_pRank_le_one Nat.prime_three (by norm_num)
       (le_top : T ≤ ⊤) hT ?_
-    exact (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num)
+    exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num)
       (Subgroup.topEquiv (G := CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (p ^ f) F))).toMonoidHom
       (Subgroup.topEquiv).injective).trans hrank
   have := Finite.of_equiv _ e.toEquiv

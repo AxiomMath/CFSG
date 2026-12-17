@@ -3,20 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F3Sy
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-theorem sec8t84g3b_card_map_quot {A : Type} [Group A] (N F : Subgroup A) [N.Normal]
-    (h : F ⊓ N = ⊥) : Nat.card (F.map (QuotientGroup.mk' N)) = Nat.card F := by
-  rw [← Subgroup.relIndex_ker (f := (QuotientGroup.mk' N : A →* A ⧸ N)) (K := F),
-    QuotientGroup.ker_mk' N]
-  have hdisj : Disjoint N F := disjoint_iff.mpr (by rw [inf_comm]; exact h)
-  show (N.subgroupOf F).index = Nat.card F
-  rw [Subgroup.subgroupOf_eq_bot.mpr hdisj, Subgroup.index_bot]
 
 theorem sec8t84g3b_quot_hyps {A : Type} [Group A] [Finite A]
     {N V H P : Subgroup A} [N.Normal] [V.Normal] (hN : Odd (Nat.card N)) (hV : IsElemAb2 V 4)
@@ -42,7 +35,7 @@ theorem sec8t84g3b_quot_hyps {A : Type} [Group A] [Finite A]
     exact (Nat.coprime_two_left.mpr hN).pow_left 4
   have hEab : IsElemAb2 (V.map (QuotientGroup.mk' N)) 4 :=
     ⟨CFSG.Open.IsElemAbelian.map hV.1 (QuotientGroup.mk' N),
-      by rw [sec8t84g3b_card_map_quot N V hVNbot, hV.2]⟩
+      by rw [lemmaQ_card_map N V hVNbot, hV.2]⟩
   have hEnorm : (V.map (QuotientGroup.mk' N)).Normal :=
     Subgroup.Normal.map (inferInstance : V.Normal) (QuotientGroup.mk' N) hsurj
   have hEH : (V.map (QuotientGroup.mk' N)) ⊓ (H.map (QuotientGroup.mk' N)) = ⊥ := by

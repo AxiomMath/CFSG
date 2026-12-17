@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Comm
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Lift1
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,13 +80,13 @@ theorem commute_of_mem_centralizer (h37 : Vol2Native.A37ForSQTKCat)
     (hC0 : T ⊓ Subgroup.centralizer (fsuL0 T L : Set G) = ⊥) {a b : G}
     (ha : a ∈ Ch10.T1 T L ⊓ Subgroup.centralizer (CFSG.conjugate L t : Set G))
     (hb : b ∈ Ch10.T1 T L ⊓ Subgroup.centralizer (L : Set G)) : a * b = b * a := by
-  have hT1 := T1_le_normalizer_conjugate h37 h38 hyp ht
+  have hT1 := SecB.T1_le_normalizer_conjugate h37 h38 hyp ht
   have hk1 : a * b * a⁻¹ * b⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-    have h1 := normalizer_le_normalizer_centralizer' L ha.1.2
+    have h1 := normalizer_le_normalizer_CE L ha.1.2
     exact Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp h1 b).mp hb.2)
       (Subgroup.inv_mem _ hb.2)
   have hk2 : a * b * a⁻¹ * b⁻¹ ∈ Subgroup.centralizer (CFSG.conjugate L t : Set G) := by
-    have h1 := normalizer_le_normalizer_centralizer' (CFSG.conjugate L t) (hT1 hb.1)
+    have h1 := normalizer_le_normalizer_CE (CFSG.conjugate L t) (hT1 hb.1)
     have h2 := (Subgroup.mem_normalizer_iff.mp h1 a⁻¹).mp (Subgroup.inv_mem _ ha.2)
     have e : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
     rw [e]
@@ -94,7 +96,7 @@ theorem commute_of_mem_centralizer (h37 : Vol2Native.A37ForSQTKCat)
   have hk : a * b * a⁻¹ * b⁻¹ ∈ T ⊓ Subgroup.centralizer (fsuL0 T L : Set G) := by
     refine ⟨hkT, ?_⟩
     rw [SecA.fsuL0_eq_sup h37 h38 hyp ht htn]
-    exact mem_centralizer_sup_of hk1 hk2
+    exact mem_centralizer_sup hk1 hk2
   rw [hC0, Subgroup.mem_bot] at hk
   calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
     _ = b * a := by rw [hk, one_mul]

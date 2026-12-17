@@ -33,9 +33,6 @@ theorem forall_entry (hE : ExactEnum n H E) {P : Perm (Fin n) → Prop} {f : Tab
   exact hf _ _ (hE.rep k hk) (hE.mem k hk)
     (by rw [getElem!_pos E k hk]; exact Array.all_eq_true.1 h k hk)
 
-theorem entry_mem (hE : ExactEnum n H E) (k : ℕ) (hk : k < E.size) : tablePerm n E[k]! ∈ H :=
-  hE.mem k hk
-
 theorem of_enumOK (hn : n < 2 ^ 32) {cap m : ℕ} {gs : List Table}
     (hg : ∀ g ∈ gs, permOK n g = true) (h : enumOK n cap m gs = true) :
     Nat.card (genOf n gs) = m ∧

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bUni
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bAbs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -224,7 +225,7 @@ theorem normalizes_of_fixes {E : Subgroup (Matrix.ProjectiveSpecialLinearGroup (
     (h1 : ∀ e ∈ E, e • (pP : ℙ F (Fin 3 → F)) = pP)
     (h2 : ∀ e ∈ E.map (tauP F).toMonoidHom, e • (pP : ℙ F (Fin 3 → F)) = pP) :
     E ≤ Subgroup.normalizer ((U0P F : Subgroup _) : Set _) := by
-  refine le_normalizer_of_forward _ _ ?_
+  refine AGLEmbeddingD2.Tits.OrdinaryProofs.InvariantCyclic.le_normalizer_of_conj_mem _ _ ?_
   intro e he u hu
   obtain ⟨A, rfl⟩ := QuotientGroup.mk_surjective e
   obtain ⟨g, hg, rfl⟩ := hu

@@ -42,7 +42,7 @@ theorem not_isPGroup_comm_titsD {r : titsD} {a : Array ℕ}
     (h : invTitsHasOrder (invTitsComm a titsDerivedArrs[j]!) k = true) :
     ¬ IsPGroup 2 ↥(Subgroup.zpowers (r * titsGenD j hj * r⁻¹ * (titsGenD j hj)⁻¹)) := by
   have hdi : isInvA 1755 titsDerivedArrs[j]! (invCand 1755 titsDerivedArrs[j]!) = true :=
-    isInvA_of_allPermsOK titsChains_check.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega)
+    isInvA_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega)
   have hc := rep_invTitsComm hra (titsT_rep (by omega : j < 13)) hdi
   obtain ⟨hpow, hne⟩ := invTitsHasOrder_spec hc h
   have hr2 : (r : Equiv.Perm (Fin 1755)) * r = 1 :=

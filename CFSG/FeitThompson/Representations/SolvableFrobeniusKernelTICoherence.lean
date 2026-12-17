@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Representations.SibleyNilpotentFrobeniusCoherenc
 import CFSG.FeitThompson.Local.SolvableFrobeniusKernelNilpotent
 import CFSG.FeitThompson.Local.SupportingFrobeniusComplementShape
 import CFSG.FeitThompson.Representations.PGroupFrobeniusTISibleyCoherence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -21,7 +23,7 @@ variable {G : Type*} [Group G] {L H E : Subgroup G}
 theorem natCard_eq_relIndex (hHL : H ≤ L) (hEL : E ≤ L)
     (hnormH : L ≤ normalizer (H : Set G)) (hsup : H ⊔ E = L) (hinf : H ⊓ E = ⊥) :
     Nat.card ↥E = H.relIndex L := by
-  have hcompl := SibleyPGroupCoherence.isComplement'_subgroupOf hHL hEL hnormH hsup hinf
+  have hcompl := isComplement'_subgroupOf hHL hEL hnormH hsup hinf
   rw [Subgroup.relIndex, hcompl.symm.index_eq_card,
     Nat.card_congr (subgroupOfEquivOfLe hEL).toEquiv]
 
@@ -33,10 +35,10 @@ theorem isNilpotent_of_isSolvable [Finite G] [Group.IsSolvable ↥H] (hHL : H �
   have _ : Group.IsSolvable ↥(H.subgroupOf L) :=
     Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hHL).toMonoidHom)
       (by simpa using (subgroupOfEquivOfLe hHL).injective)
-  have hcompl := SibleyPGroupCoherence.isComplement'_subgroupOf hHL hEL hnormH hsup hinf
+  have hcompl := isComplement'_subgroupOf hHL hEL hnormH hsup hinf
   have hnilOf : Group.IsNilpotent ↥(H.subgroupOf L) :=
     isNilpotent_of_isSolvable_of_inf_centralizer_eq_bot (disjoint_iff.1 hcompl.disjoint)
-      (SibleyNilpotentCoherence.subgroupOf_ne_bot hEL hEbot) (free_subgroupOf hHL hCfree)
+      (subgroupOf_ne_bot_of_ne_bot hEL hEbot) (free_subgroupOf hHL hCfree)
   exact (Group.isNilpotent_congr (subgroupOfEquivOfLe hHL)).1 hnilOf
 
 variable [Fintype G] [Fintype ↥L]

@@ -13,7 +13,6 @@ namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section15
 open CFSG.Open
 open CFSG.LocalAnalysis.GLTheoremB (gLBConj_gLBConj)
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1311
-open CFSG.HardMathSupport.Solomon.Coordinator (i183_glaPLayer_le)
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
 
@@ -42,7 +41,7 @@ private theorem le_sSup_centralizer_of_not_le_normalizer
     rintro K ⟨b₀, hb₀, rfl⟩ K' ⟨b₁, hb₁, rfl⟩
     refine ⟨b₀⁻¹ * b₁, E.mul_mem (E.inv_mem hb₀) hb₁, ?_⟩
     rw [gLBConj_gLBConj, mul_inv_cancel_left]
-  rw [_root_.IsConcreteLE.le_iff] at hEN
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hEN
   push Not at hEN
   obtain ⟨b, hbE, hbN⟩ := hEN
   have hb1 : b ≠ 1 := by
@@ -59,7 +58,7 @@ private theorem le_sSup_centralizer_of_not_le_normalizer
   rw [hmain]
   refine sSup_le ?_
   rintro Z ⟨e, he, he1, _, rfl⟩
-  exact (i183_glaPLayer_le p (orbitProd1311 E L ⊓ Subgroup.centralizer ({e} : Set X))).trans
+  exact (HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p (orbitProd1311 E L ⊓ Subgroup.centralizer ({e} : Set X))).trans
     (inf_le_right.trans (le_sSup ⟨e, he, he1, rfl⟩))
 
 theorem le_sSup_centralizer_or_le_normalizer
@@ -85,7 +84,7 @@ theorem le_gamma_or_le_normalizer
     have hcard : Nat.card (Subgroup.zpowers e) = p ^ 1 := by
       rw [Nat.card_zpowers, orderOf_eq_prime (hE.2 e he) he1, pow_one]
     have hrank : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers e) :=
-      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (isElemAbelian_zpowers (hE.2 e he)) hcard
+      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hE.2 e he)) hcard
     have hN : Subgroup.normalizer (Subgroup.zpowers e : Set X) ≤
         CFSG.Open.rankThreeGamma 1 p E := by
       change _ ≤ CFSG.Open.GLBCore p 1 E

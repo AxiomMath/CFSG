@@ -140,7 +140,7 @@ theorem factG2RootLine_holds : SecB.FactG2RootLine := by
       have hTe : ∀ (a : K) (x : Ix3 → K), Te (a • x) = (σ : K →+* K) a • Te x := by
         intro a x
         show c • g2Act γ (frobQ σ (a • x)) = (σ : K →+* K) a • (c • g2Act γ (frobQ σ x))
-        rw [frobQ_smul, g2Act_smul, smul_comm]
+        rw [frobQ_smul, JonesParshall.g2Act_smul, smul_comm]
       have h1 := card_fix_sq_le Te (σ : K →+* K) hθ hTe
       have h3 : Nat.card CE ≤ Nat.card {x : Ix3 → K // Te x = x} := by
         refine Nat.card_le_card_of_injective (fun w => ⟨f w.1, ?_⟩) ?_
@@ -171,7 +171,7 @@ theorem factG2RootLine_holds : SecB.FactG2RootLine := by
       intro x
       obtain ⟨w, rfl⟩ := hf.surj x
       have h1 := congrArg f (hee w)
-      rw [hcγ', hcγ', g2Act_smul, smul_smul] at h1
+      rw [hcγ', hcγ', JonesParshall.g2Act_smul, smul_smul] at h1
       rw [g2Act_mul_apply]
       conv_rhs => rw [← h1]
       rw [smul_smul, inv_mul_cancel₀ (mul_ne_zero hc hc), one_smul]
@@ -302,7 +302,7 @@ theorem factG2RootLine_holds : SecB.FactG2RootLine := by
       ← hx₀]
     exact hVE ⟨z, hz⟩
   · have h1 : z ∉ ⁅V, E⁆ := fun h => hz (Subgroup.map_subtype_le _ (hle h))
-    have h3 : z ∉ conjSubgroup V₂ l := fun h => hz (conjSubgroup_le_of_le h₂ hlV h)
+    have h3 : z ∉ conjSubgroup V₂ l := fun h => hz (LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₂ hlV h)
     exact ⟨fun h => absurd h h1, fun h => absurd h h3⟩
 
 end CFSG.Quasithin.Vol2.Ch11.G2Q8

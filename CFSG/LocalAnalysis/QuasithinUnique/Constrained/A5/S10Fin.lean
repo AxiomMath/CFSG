@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage3FinInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -28,13 +31,9 @@ theorem Bf_comm : ∀ x y : V4, Bf x y = Bf y x := by decide +kernel
 
 theorem Bf_nondeg : ∀ x : V4, x ≠ 0 → ∃ y, Bf x y = 1 := by decide +kernel
 
-theorem zmod2_add_self' : ∀ a : ZMod 2, a + a = 0 := by decide
+theorem V4_add_self (x : V4) : x + x = 0 := funext fun i => two_add_self (x i)
 
-theorem zmod2_neg : ∀ a : ZMod 2, -a = a := by decide
-
-theorem V4_add_self (x : V4) : x + x = 0 := funext fun i => zmod2_add_self' (x i)
-
-theorem V4_neg (x : V4) : -x = x := funext fun i => zmod2_neg (x i)
+theorem V4_neg (x : V4) : -x = x := funext fun i => neg_zmod2 (x i)
 
 theorem V4_four (a b : V4) : a + b + a + b = 0 := by
   funext i

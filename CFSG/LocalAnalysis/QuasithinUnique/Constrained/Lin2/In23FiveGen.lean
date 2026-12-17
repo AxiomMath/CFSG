@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 

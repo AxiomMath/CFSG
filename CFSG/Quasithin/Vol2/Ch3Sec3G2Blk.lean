@@ -20,7 +20,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
@@ -37,10 +36,13 @@ public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.Walter.Bender1970.S2.Subnormal
 public import CFSG.Walter.Bender1970.S2.TwoSubgroup
-public import CFSG.Walter.J1
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -52,11 +54,6 @@ open CFSG.QuasithinUnique.Vol2Native (A38ForSQTKCat A39ForSQTKCat)
 open scoped IsMulCommutative
 
 namespace G2Blk
-
-theorem isSimple_of_isPSU
-    {Q : Type} [Group Q] (h : IsPSU 3 3 1 Q) :
-    IsSimpleGroup Q :=
-  (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ _ _ _ h).2
 
 variable {G : Type} [Group G]
 
@@ -108,7 +105,7 @@ theorem card_autOn [Finite G]
     Nat.card ↥(autOn L (vPlus L T)) = 6048 := by
   obtain ⟨hLV, hO, hbij⟩ := bijective_autOn h38 h39 h hTL hG2
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij)]
-  exact card_of_statedClassicalModel_psu_three_three hG2.2.1
+  exact StatedAPI.card_of_statedClassicalModel_psu_three_three hG2.2.1
 
 theorem mem_pCore_of_mem_centralizer [Finite G]
     (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat) {T M L D : Subgroup G} (h : Hyp331 G T M L D)
@@ -122,32 +119,6 @@ theorem mem_pCore_of_mem_centralizer [Finite G]
     exact (InternalSec.mem_ker_autOnHom hLV _).mpr hℓV
   have h2 := hbij.1 (h1.trans (map_one _).symm)
   exact (QuotientGroup.eq_one_iff _).mp h2
-
-theorem sl2_ne (n : ℕ) : 2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 6048 := by
-  intro h
-  rcases Nat.lt_or_ge n 5 with hn | hn
-  · interval_cases n <;> norm_num at h
-  · have h1 : 32 ≤ 2 ^ n := by
-      calc 32 = 2 ^ 5 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-    have h2 : 32 ^ 2 - 1 ≤ (2 ^ n) ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left h1 2) 1
-    have h3 := Nat.mul_le_mul h1 h2
-    rw [h] at h3
-    norm_num at h3
-
-theorem sl3_ne (n : ℕ) : (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) ≠ 6048 := by
-  intro h
-  rcases Nat.lt_or_ge n 2 with hn | hn
-  · interval_cases n <;> norm_num at h
-  · have h1 : 4 ≤ 2 ^ n := by
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-    have h2 : 4 ^ 3 ≤ (2 ^ n) ^ 3 := Nat.pow_le_pow_left h1 3
-    have h3 : 4 ^ 2 - 1 ≤ (2 ^ n) ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left h1 2) 1
-    have h4 : 4 ^ 3 - 1 ≤ (2 ^ n) ^ 3 - 1 := Nat.sub_le_sub_right h2 1
-    have h5 := Nat.mul_le_mul h2 (Nat.mul_le_mul h3 h4)
-    rw [h] at h5
-    norm_num at h5
 
 theorem sp4_ne {n : ℕ} (hn : 1 < n) :
     (2 ^ n) ^ (2 ^ 2) * ∏ j ∈ Finset.Icc 1 2, ((2 ^ n) ^ (2 * j) - 1) ≠ 6048 := by
@@ -179,22 +150,6 @@ theorem g2_ne {n : ℕ} (hn : 1 < n) :
   rw [h] at h5
   norm_num at h5
 
-theorem exists_ne_zero_one {K : Type} [Field K] [Finite K] (hK : 2 < Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective (fun x : K => decide (x = 0)) := by
-    intro a b hab
-    by_cases ha : a = 0 <;> by_cases hb : b = 0
-    · rw [ha, hb]
-    · simp [ha, hb] at hab
-    · simp [ha, hb] at hab
-    · rw [hcon a ha, hcon b hb]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
-
 theorem exists_g2Natural [Finite G]
     (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat) (h51 : AsB51) {T M L D : Subgroup G}
     (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hG2 : IsG2Block L) :
@@ -216,13 +171,13 @@ theorem exists_g2Natural [Finite G]
     exact absurd (hTL ht) htN
   · obtain ⟨F, _, _, hF, π, hπ⟩ := hBN
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [hMp, h6048, card_statedSL_two1527d, hF] at h1
+    rw [hMp, h6048, GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at h1
     exact absurd h1.symm (sl2_ne n)
   · have h1 := hcard e
-    rw [card_alternatingGroup1527d 5 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
   · have h1 := hcard e
-    rw [card_alternatingGroup1527d 7 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
   · unfold Case3_3_8_four at h4
     rcases h4 with ⟨n, K, _, _, hK, ⟨e⟩, -⟩ | ⟨n, K, _, _, hn, hK, ⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩ |
@@ -234,7 +189,7 @@ theorem exists_g2Natural [Finite G]
       rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK] at h1
       exact absurd h1 (sp4_ne hn)
     · have h1 := hcard e
-      rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have hn1 : n = 1 := by
         have h1 := hcard e
@@ -244,12 +199,12 @@ theorem exists_g2Natural [Finite G]
             exact absurd hK (Finite.one_lt_card (α := K)).ne'
           · rfl
         · exfalso
-          have := FFC.charP_two_of_card_pow hK
+          have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
           have h2 : 2 < Nat.card K := by
             rw [hK]
             calc 2 < 2 ^ 2 := by norm_num
               _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-          obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one h2
+          obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one' h2
           rw [CFSG.Quasithin.Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1,
             ← CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
             card_quasithinG2_1527d hK, hK] at h1
@@ -258,18 +213,18 @@ theorem exists_g2Natural [Finite G]
       rw [hMp] at hreal
       exact hreal
   · have h1 := hcard e
-    rw [card_alternatingGroup1527d 7 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
   · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center ↥(autOn (mPlus L T) (vPlus L T)))
-    rw [Nat.card_congr e.toEquiv, hZ3, card_alternatingGroup1527d 6 (by norm_num), hMp,
+    rw [Nat.card_congr e.toEquiv, hZ3, Vol2.Ch10.SecA.card_alt 6 (by norm_num), hMp,
       h6048] at h1
     norm_num [Nat.factorial] at h1
   · have h1 := hcard e
     rcases hn with rfl | rfl
-    · rw [CFSG.QuasithinUnique.Bridge.card_sl4] at h1
+    · rw [card_SL_four_two] at h1
       norm_num at h1
-    · rw [CFSG.QuasithinUnique.Bridge.card_sl5] at h1
+    · rw [card_sl_five_zmod_two] at h1
       norm_num at h1
 
 end G2Blk

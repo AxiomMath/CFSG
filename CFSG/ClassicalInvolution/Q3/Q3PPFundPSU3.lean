@@ -26,7 +26,7 @@ theorem card_F9 : Nat.card F9 = (3 ^ 1) ^ 2 :=
   CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
 
 theorem two_ne_zero_F9 : (2 : F9) ≠ 0 :=
-  Models.two_ne_zero_of_charP_ne_two (K := F9) (p := 3) (by norm_num)
+  RankThree.PartOne.Census3.two_ne_zero_of_charP (K := F9) (p := 3) (by norm_num)
 
 noncomputable abbrev rootSU2₃ : Subgroup SU3 := rootSU2 F9 3 1 (n := 3) (by norm_num)
 

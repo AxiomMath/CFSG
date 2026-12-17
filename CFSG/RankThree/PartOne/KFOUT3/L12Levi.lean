@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KFOUT3.L12Block
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.KF.LayerCover
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -276,11 +279,6 @@ theorem ker_phi12 :
     · rw [phi12_snd, hA']
       simp [blkB]
 
-theorem two_le_of_dvd_five (h5 : 5 ∣ 2 ^ f + 1) : 2 ≤ f := by
-  by_contra h
-  have : f = 0 ∨ f = 1 := by omega
-  rcases this with rfl | rfl <;> norm_num at h5
-
 include hU in
 theorem isQuasisimple_unitarySU_three (hf2 : 2 ≤ f) : IsQuasisimple ↥(unitarySU 2 f K 3) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -314,7 +312,7 @@ theorem isQuasisimple_perfectResidual_centralizer_bB :
     IsQuasisimple ↥(inSubgroup perfectResidual
       (Subgroup.centralizer ({bB hU h5 ht} : Set ↥(unitarySU 2 f K 5)))) := by
   rw [perfectResidual_centralizer_bB hU h5 ht h1]
-  exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+  exact LocalCores.isQuasisimple_of_mulEquiv
     (MonoidHom.ofInjective (suBlock12_injective hU))
     (isQuasisimple_unitarySU_three hU (two_le_of_dvd_five h5))
 
@@ -335,7 +333,7 @@ theorem card_center_unitarySU_three (hf2 : 2 ≤ f) :
 include hU h5 in
 theorem not_dvd_card_center_range_suBlock12 :
     ¬ 5 ∣ Nat.card (Subgroup.center ↥((suBlock12 hU).range)) := by
-  rw [← card_center_mulEquiv (MonoidHom.ofInjective (suBlock12_injective hU)),
+  rw [← card_center_congr (MonoidHom.ofInjective (suBlock12_injective hU)),
     card_center_unitarySU_three hU (two_le_of_dvd_five h5)]
   intro h
   have := h.trans (Nat.gcd_dvd_left 3 _)

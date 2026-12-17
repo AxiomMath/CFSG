@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -35,19 +37,11 @@ theorem b7c_normal_of_cos {P T : Subgroup Y} {u : Y} (hTP : T ≤ P) (huT : u �
         simpa only [inv_mul_cancel_left] using T.mul_mem (T.inv_mem hsq) h3
       simpa only [inv_inv] using T.inv_mem h4
 
-theorem b7c_inv_mul_mem {T U : Subgroup Y} (hUidx : U.relIndex T = 2) {a b : Y}
-    (haT : a ∈ T) (hbT : b ∈ T) (haU : a ∉ U) (hbU : b ∉ U) : a⁻¹ * b ∈ U := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := U.subgroupOf T) hUidx
-    (a := (⟨a, haT⟩ : T)⁻¹) (b := ⟨b, hbT⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haU hbU)
-  exact Subgroup.mem_subgroupOf.1 key
-
 theorem b7c_dich [Finite Y] {S L : Subgroup Y} {j : Y} (hjS : j ∈ S) (hjL : j ∉ L)
     (hidx : L.relIndex S ≤ 2) {s : Y} (hs : s ∈ S) : s ∈ L ∨ j⁻¹ * s ∈ L := by
   by_cases h : s ∈ L
   · exact Or.inl h
-  · refine Or.inr (b7c_inv_mul_mem ?_ hjS hs hjL h)
+  · refine Or.inr (inv_mul_mem_of_not_mem ?_ hjS hs hjL h)
     have h1 : L.relIndex S ≠ 1 := by
       rw [Ne, Subgroup.relIndex_eq_one]
       exact fun hle => hjL (hle hjS)
@@ -110,7 +104,7 @@ theorem b7c_of : B7cStatement := by
     refine iSup₂_le fun m hm => ?_
     show conjSubgroup m (LB M Q B) ≤ M
     exact (Subgroup.map_mono (f := (MulAut.conj m).toMonoidHom) hLBM).trans
-      (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm)).le
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hm)).le
   set L : Subgroup G := Lgen M (LB M Q B) with hLdef
   have hQL : Q ≤ L := hQS.trans hS1L
   have hQnorm : L ≤ Subgroup.normalizer (Q : Set G) :=

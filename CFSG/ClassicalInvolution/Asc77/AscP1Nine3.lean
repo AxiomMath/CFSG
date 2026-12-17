@@ -26,14 +26,6 @@ variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
     rw [← Subgroup.comap_map_eq_self_of_injective P.subtype_injective Q, this]
     rfl
 
-theorem exists_conjSub_eq_sylow [Finite G] (S₁ S₂ : Sylow 2 G) :
-    ∃ g : G, conjSub g (S₁ : Subgroup G) = (S₂ : Subgroup G) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S₁ S₂
-  refine ⟨g, ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul]
-  ext x
-  simp [conjSub, Subgroup.pointwise_smul_def]
-
 theorem isSylow2In_inf_of_le_normalizer' [Finite G] {V M H : Subgroup G} (hV : IsSylow2In V M)
     (hHM : H ≤ M) (hn : M ≤ Subgroup.normalizer (H : Set G)) : IsSylow2In (V ⊓ H) H := by
   refine ⟨inf_le_right, hV.2.1.to_le inf_le_left, ?_⟩
@@ -146,33 +138,6 @@ theorem conj_eq_or_inv_of_cyclic_four {A : Subgroup G} {x : G}
     rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
     exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hx4)
 
-theorem uniqueInvolution_restrict {K A : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
-    (hAK : A ≤ K) (hzA : z ∈ A) : IsUniqueInvolution A z where
-  mem := hzA
-  ne_one := hz.ne_one
-  sq := hz.sq
-  unique := fun y hy hy2 => hz.unique y (hAK hy) hy2
-
-theorem mem_of_uniqueInvolution_of_isPGroup [Finite G] {K A : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution K z) (hAK : A ≤ K) (hA : IsPGroup 2 A) (h2 : 2 ≤ Nat.card A) :
-    z ∈ A := by
-  have h2dvd : 2 ∣ Nat.card ↥A := by
-    rcases hA.card_eq_or_dvd with h | h
-    · omega
-    · exact h
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 h2dvd
-  have htG : orderOf (t : G) = 2 := by rw [Subgroup.orderOf_coe]; exact ht
-  have htsq : (t : G) * (t : G) = 1 := by
-    have := pow_orderOf_eq_one (t : G)
-    rwa [htG, pow_two] at this
-  have htne : (t : G) ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at htG
-    omega
-  rcases hz.unique (t : G) (hAK t.2) htsq with h | h
-  · exact absurd h htne
-  · exact h ▸ t.2
-
 theorem exists_centralizer_orderFour_of_normalizes [Finite G] {K R S : Subgroup G} {z : G}
     (hz : IsUniqueInvolution K z) (hRK : R ≤ K) (hRS : R ≤ S) (hS : IsPGroup 2 S)
     (hzR : z ∈ R) (h4R : 4 ≤ Nat.card R) {d u : G} (hdS : d ∈ S) (huS : u ∈ S)
@@ -194,7 +159,7 @@ theorem exists_centralizer_orderFour_of_normalizes [Finite G] {K R S : Subgroup 
     · exact mem_normalizer_iff_conjSub_eq.mpr hdR
     · exact mem_normalizer_iff_conjSub_eq.mpr huR
   have hTn : ∀ q ∈ P, conjSub q R = R := fun q hq => mem_normalizer_iff_conjSub_eq.mp (hPN hq)
-  have hz' : IsUniqueInvolution R z := uniqueInvolution_restrict hz hRK hzR
+  have hz' : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hz hRK hzR
   obtain ⟨A, hAR, hAc, hA4, hAP⟩ :=
     exists_invariant_cyclic_order_four hP2 (le_sup_left : R ≤ P) hTn hz' h4R
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥A)

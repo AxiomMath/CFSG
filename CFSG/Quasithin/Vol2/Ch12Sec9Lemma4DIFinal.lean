@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIDefs
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Wire
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIY0
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4RepStmt
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -88,7 +90,7 @@ theorem case1294FiveDI_ofW_five (F0 : FactF0) (F1 : FactF1) (F2 : FactF2) (F3 : 
     show Nat.card ↥I = 2 ^ 4
     norm_num [hI16]
   have hM : Module.finrank (ZMod 2) (Additive ↥I) = 4 := finrank_of_natCard hcardI2
-  have hcardGL : Nat.card (Additive ↥I ≃ₗ[ZMod 2] Additive ↥I) = 20160 := card_GL_four hM
+  have hcardGL : Nat.card (Additive ↥I ≃ₗ[ZMod 2] Additive ↥I) = 20160 := natCard_GL_four hM
   obtain ⟨κ, hκ⟩ := exists_kappa D hK₁U hKI hker hkerI
   have hκbij : Function.Bijective κ := kappa_bijective D hK₁U hKI hker hkerI hκ hcardΩ hcardGL
   obtain ⟨kap, hkap⟩ : ∃ kap : ↥(D.img K₁) ≃* (Additive ↥I ≃ₗ[ZMod 2] Additive ↥I),

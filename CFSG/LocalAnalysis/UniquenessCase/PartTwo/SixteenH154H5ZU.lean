@@ -11,28 +11,18 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s16h_L3World_map_mem_irrSet {U : Type} [CommGroup U]
-    {N L : Subgroup (MulAut U)} (hN : N ≤ Subgroup.normalizer (L : Set (MulAut U)))
-    {g : MulAut U} (hg : g ∈ N) {I : Subgroup U} (hI : I ∈ irrSet L) :
-    I.map g.toMonoidHom ∈ irrSet L :=
-  CFSG.LocalAnalysis.WeakClosure81.map_mem_irrSet
-    (fun x hx => (Subgroup.mem_normalizer_iff.1 (hN hg) x).1 hx)
-    (fun x hx => by
-      have := (Subgroup.mem_normalizer_iff.1 (hN (N.inv_mem hg)) x).1 hx
-      simpa using this) hI
-
 private noncomputable def s16h_L3World_irrSetActFun {U : Type} [CommGroup U]
     {N L : Subgroup (MulAut U)} (h : s16h_L3World N L) (a : ↥N) :
     Equiv.Perm ↥(irrSet L) :=
   Equiv.ofBijective
     (fun I : ↥(irrSet L) =>
       ⟨(I : Subgroup U).map (a : MulAut U).toMonoidHom,
-        s16h_L3World_map_mem_irrSet h.normal a.2 I.2⟩)
+        s16t3_map_mem_irrSet_of_mem h.normal a.2 I.2⟩)
     ⟨fun I I' hII' => Subtype.ext
         (Subgroup.map_injective (MulEquiv.injective (a : MulAut U))
           (Subtype.ext_iff.mp hII')),
      fun I' => ⟨⟨(I' : Subgroup U).map ((a : MulAut U)⁻¹).toMonoidHom,
-        s16h_L3World_map_mem_irrSet h.normal (N.inv_mem a.2) I'.2⟩, by
+        s16t3_map_mem_irrSet_of_mem h.normal (N.inv_mem a.2) I'.2⟩, by
        apply Subtype.ext
        show ((I' : Subgroup U).map ((a : MulAut U)⁻¹).toMonoidHom).map
            (a : MulAut U).toMonoidHom = (I' : Subgroup U)

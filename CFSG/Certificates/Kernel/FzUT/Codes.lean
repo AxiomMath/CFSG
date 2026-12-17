@@ -58,3 +58,11 @@ theorem hom_evN (σ : FzUT →* FzUT) (x : FzUT) :
   exact (evN_eq ⟨σ fzE1, σ fzEW, σ fzF1, σ fzFW⟩ x).symm
 
 end CFSG.KC.FzUT
+
+end
+
+namespace CFSG.KC.FzUT
+
+public theorem enc_dec_lt {n : ℕ} (hn : n < 64) : enc (dec n) = n := enc_dec ⟨n, hn⟩
+
+end CFSG.KC.FzUT

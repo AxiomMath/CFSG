@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtS146PGroups
 public import CFSG.Quasithin.Background.HL42Aut
 public import CFSG.Quasithin.H13.VolIAutSLFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

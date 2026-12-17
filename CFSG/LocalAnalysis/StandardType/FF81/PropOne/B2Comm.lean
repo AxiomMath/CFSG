@@ -6,7 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.B2Package
 
 namespace CFSG.StandardType.FF81.PropOne
 
-private theorem comm_eq_one_iff {G : Type} [Group G] {b x : G} :
+public theorem comm_eq_one_iff {G : Type} [Group G] {b x : G} :
     b * x * b⁻¹ * x⁻¹ = 1 ↔ x * b = b * x := by
   constructor
   · intro h
@@ -19,7 +19,7 @@ private theorem comm_eq_one_iff {G : Type} [Group G] {b x : G} :
     rw [← h]
     group
 
-private theorem comm_mul {G : Type} [Group G] {B : Subgroup G}
+public theorem comm_mul {G : Type} [Group G] {B : Subgroup G}
     (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
     {b : G} (hbB : ∀ x ∈ B, b * x * b⁻¹ ∈ B) {x y : G}
     (hx : x ∈ B) (hy : y ∈ B) :

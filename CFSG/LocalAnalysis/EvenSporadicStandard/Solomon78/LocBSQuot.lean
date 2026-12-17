@@ -1,19 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Hyp
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup
-
-theorem perfect_hom_trivial {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    [Group.IsSolvable B] (f : A →* B) (a : A) : f a = 1 := by
-  by_contra h
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Nontrivial f.range := ⟨⟨⟨f a, a, rfl⟩, 1, fun h' => h (congrArg Subtype.val h')⟩⟩
-  exact Group.IsPerfect.not_isSolvable f.range inferInstance
 
 theorem simple_hom_trivial {S Ω : Type*} [Group S] [IsSimpleGroup S] [Finite S] [Finite Ω]
     {m : ℕ} (hS : m.factorial < Nat.card S) (hΩ : Nat.card Ω ≤ m) (θ : S →* Equiv.Perm Ω)
@@ -92,7 +86,7 @@ theorem Quot2Data.map_le (h : Quot2Data φ D) {K : Subgroup C} (hK : Group.IsPer
   let ψ : K →* φ.range ⧸ D.subgroupOf φ.range :=
     (QuotientGroup.mk' (D.subgroupOf φ.range)).comp (φ.rangeRestrict.comp K.subtype)
   rintro _ ⟨k, hk, rfl⟩
-  have h1 := perfect_hom_trivial ψ ⟨k, hk⟩
+  have h1 := eq_one_of_perfect_of_isSolvable ψ ⟨k, hk⟩
   have h2 : φ.rangeRestrict k ∈ D.subgroupOf φ.range := (QuotientGroup.eq_one_iff _).1 h1
   exact h2
 
@@ -268,7 +262,7 @@ theorem Quot2Data.le_of_perfect (h : Quot2Data φ D) {K : Subgroup C} (hK : Grou
   let σ : K' →* E ⧸ K.subgroupOf E :=
     (QuotientGroup.mk' (K.subgroupOf E)).comp (Subgroup.inclusion hK'E)
   intro k' hk'
-  have h1 := perfect_hom_trivial σ ⟨k', hk'⟩
+  have h1 := eq_one_of_perfect_of_isSolvable σ ⟨k', hk'⟩
   have h2 : Subgroup.inclusion hK'E ⟨k', hk'⟩ ∈ K.subgroupOf E := (QuotientGroup.eq_one_iff _).1 h1
   exact h2
 

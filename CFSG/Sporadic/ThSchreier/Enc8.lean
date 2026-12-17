@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -111,13 +112,6 @@ theorem mat8_zero8 : mat8 zero8 = 0 := by
   fin_cases i <;> fin_cases j <;> decide
 
 @[expose] def Norm8 (c : List ℕ) : Prop := c.length = 8 ∧ ∀ x ∈ c, x < 256
-
-theorem getD_lt_256 {c : List ℕ} (hc : ∀ x ∈ c, x < 256) (j : ℕ) : c.getD j 0 < 256 := by
-  by_cases hm : j < c.length
-  · rw [List.getD_eq_getElem _ _ hm]
-    exact hc _ (List.getElem_mem hm)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    norm_num
 
 theorem mat8_injective {c d : List ℕ} (hc : Norm8 c) (hd : Norm8 d) (h : mat8 c = mat8 d) :
     c = d := by

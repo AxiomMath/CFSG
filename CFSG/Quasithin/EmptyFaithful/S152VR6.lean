@@ -8,6 +8,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c3Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Transport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32LeKOut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -85,16 +86,6 @@ theorem center_eq_bot_of_card {X : Type*} [Group X] [Finite X] (h2 : IsPGroup 2 
     · norm_num at ha
     · rw [pow_succ] at ha
       omega
-
-theorem ne_bot_of_quasisimple {G : Type} [Group G] {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  intro hL
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  apply hab
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  have hx : x = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall L).1 hL x.1 x.2)
-  have hy : y = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall L).1 hL y.1 y.2)
-  rw [hx, hy]
 
 omit [Finite G] in
 theorem exists_nontrivial_action {L : Subgroup G} {z : G} (hcomm : ⁅L, Subgroup.zpowers z⁆ = L)
@@ -387,7 +378,7 @@ theorem tail15215Rank_of
       obtain ⟨H, hHc, hH3, hHf⟩ := exists_H_of_cfg_bot hLI hPI cfg.sqtk hperf hZ hOut
         (rank2_of_equiv eS rank2_S3) hPN hz hPz cfg.P_exp cfg.P_card
       have hl1 : l ≠ 1 := inner_ne_one hlz hnc
-      have hll : l * l = 1 := inner_sq_eq_one_of_center_bot hZ cfg.z2 hl hlz
+      have hll : l * l = 1 := inner_mul_self_eq_one hZ cfg.z2 hl hlz
       let lam : ↥L := ⟨l, hl⟩
       have hlam1 : lam ≠ 1 := fun h => hl1 (congrArg Subtype.val h)
       have hlam2 : lam ^ 2 = 1 := Subtype.ext (by simpa [pow_two] using hll)

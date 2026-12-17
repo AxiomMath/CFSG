@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Parts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.OddQuot
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,7 +35,7 @@ theorem IsOddCentralExt.oddCore_eq_ker [Finite D] [Finite X] (hD : CFSG.oddCore 
     {π : X →* D} (hπ : Function.Surjective π) (hodd : Odd (Nat.card π.ker)) :
     CFSG.oddCore X = π.ker := by
   apply le_antisymm
-  · have hO : Odd (Nat.card (CFSG.oddCore X)) := odd_card_oddCore' X
+  · have hO : Odd (Nat.card (CFSG.oddCore X)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
     have hn : ((CFSG.oddCore X).map π).Normal :=
       (inferInstance : (CFSG.oddCore X).Normal).map π hπ
     have hodd' : Odd (Nat.card ((CFSG.oddCore X).map π)) :=

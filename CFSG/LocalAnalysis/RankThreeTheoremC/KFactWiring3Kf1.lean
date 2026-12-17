@@ -34,10 +34,10 @@ theorem exists_elemAbelian_of_centerRankFour (hCR : CenterRankFour) {G : Type} [
     exact ⟨⟨h, by simp [hK', hh]⟩, Subtype.ext hh⟩
   let e : (K' ⧸ π.ker) ≃* K := QuotientGroup.quotientKerEquivOfSurjective π hπ
   have hQ : CFSG.IsQuasisimple (K' ⧸ π.ker) := CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hK
-  have hKK : CFSG.IsKGroup K' := CFSG.RankThree.PartOne.N143.isKGroup_subgroup hH K'
+  have hKK : CFSG.IsKGroup K' := IsKGroup.subgroup hH K'
   have hrank : CFSG.twoLocalOddRank K' ≤ 3 := by
-    have h1 := CFSG.RankThree.PartTwo.evenRank_subgroup_le K'
-    have h2 := CFSG.RankThree.PartTwo.evenRank_subgroup_le H
+    have h1 := RankThree.PartOne.Sec9A.evenRank_subgroup_le K'
+    have h2 := RankThree.PartOne.Sec9A.evenRank_subgroup_le H
     have he' : CFSG.Assembly.evenRank G ≤ 3 := he
     rw [← CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank]
     omega

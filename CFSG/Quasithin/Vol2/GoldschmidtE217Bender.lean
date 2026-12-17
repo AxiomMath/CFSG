@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtE217Lie
 public import CFSG.Quasithin.Vol2.Ch3E213MP4C7
 public import CFSG.Quasithin.Vol2.Ch3E213MP4A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +71,7 @@ theorem false_of_benderL2Sz
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = Nat.card L := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P4.card_quotient_pCore_eq hψs hψk']
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk']
   have hXH := pairI_le hVH (H.inv_mem g.2)
   rcases hK with ⟨-, hKL⟩ | hKS
   · obtain ⟨k', _, hk', e, -⟩ := hlin hn hKL
@@ -81,7 +82,7 @@ theorem false_of_benderL2Sz
     have hstar := relIndex_le_of_psl2 hpair hc2 (by omega : 2 ≤ m) hcard' fun hm3 => by
       subst hm3
       obtain ⟨c, hc9⟩ := exists_orderOf_nine_projectiveSL hk'
-      obtain ⟨x, hx, hx9⟩ := P4.exists_orderOf_nine_of_surjective hψs
+      obtain ⟨x, hx, hx9⟩ := exists_orderOf_nine_of_surjective hψs
         (c := e.symm c) (by rw [MulEquiv.orderOf_eq, hc9])
       exact ⟨x, hIX ▸ hx, hx9⟩
     refine false_of_member hS.hyp.elem hpair hc2 hne hXH hV16 hq hstar ?_

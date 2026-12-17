@@ -32,8 +32,8 @@ theorem prop32 {p : ℕ} (hKM : KMUsedAt) (hDih : DihedralUsed) (hLB : LBalanceA
       Nat.mul_lt_mul_of_pos_right h (pow_pos hp.pos 2)
     have h2 : p ^ 2 * p ^ 2 = p ^ 4 := by ring
     omega
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hB.1 hEB
-  have hEncyc : ¬ IsCyclic E := S3.not_isCyclic_of_card hp hEel hE2
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hB.1 hEB
+  have hEncyc : ¬ IsCyclic E := UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp hEel hE2
   obtain ⟨N, hN, hBN⟩ := GLAIsBmax.exists_maxTwoLocal hB
   obtain ⟨E₀, hE₀E, hE₀card, hE₀ess, -⟩ := hc.lemma31 B E N hB hEB hEncyc hN hBN
   have hE₀ne : ∃ x ∈ E₀, x ≠ 1 := by
@@ -56,8 +56,8 @@ theorem prop32 {p : ℕ} (hKM : KMUsedAt) (hDih : DihedralUsed) (hLB : LBalanceA
   have hEX : E ≤ Subgroup.centralizer ({x} : Set G) := by
     intro e he
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hEel he hxE
-  have hbal := hLB _ E hXK hEX (isPGroup_of_isElemAbelian hEel)
+    exact RankThreeUC.S15.tiPair_comm hEel he hxE
+  have hbal := hLB _ E hXK hEX (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
   have hinf : Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer (E : Set G) =
       Subgroup.centralizer (E : Set G) :=
     inf_eq_right.2 (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxE))

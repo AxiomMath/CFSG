@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11SingleXDih
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,19 +20,11 @@ private lemma s11s_ca_conj_sq {t p : G} (ht : t * t = 1) :
     (conj_pow (a := t) (b := p) (i := 2)).symm
   rwa [ht'] at h
 
-private lemma s11s_ca_conj_inv_zpow {g z : G} (hg : g * g = 1) (hz : g * z * g = z⁻¹) (k : ℤ) :
-    g * z ^ k * g = (z ^ k)⁻¹ := by
-  have hg' : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  have hz' : g * z * g⁻¹ = z⁻¹ := by rw [hg']; exact hz
-  have h : g * z ^ k * g⁻¹ = (z ^ k)⁻¹ := by
-    rw [← conj_zpow, hz', inv_zpow]
-  rwa [hg'] at h
-
 private lemma s11s_ca_conj_inv_of_mem_zpowers {g y z : G} (hg : g * g = 1)
     (hz : g * z * g = z⁻¹) (hy : y ∈ zpowers z) : g * y * g = y⁻¹ := by
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
   rw [← hk]
-  exact s11s_ca_conj_inv_zpow hg hz k
+  exact s11s_conj_zpow_inv hg hz k
 
 private lemma s11s_ca_comm_zpow {g y : G} (h : g * y * g⁻¹ = y) (k : ℤ) :
     g * y ^ k = y ^ k * g := by
@@ -39,16 +33,6 @@ private lemma s11s_ca_comm_zpow {g y : G} (h : g * y * g⁻¹ = y) (k : ℤ) :
     have := congrArg (· * g) h1
     simpa [mul_assoc] using this
   exact h2
-
-private lemma s11s_ca_involutions_commute {s x : G} (hs : s * s = 1) (hx : x * x = 1)
-    (h : (s * x) * (s * x) = 1) : x * s = s * x := by
-  have hsx : (s * x)⁻¹ = s * x := inv_eq_of_mul_eq_one_right h
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hs, inv_eq_of_mul_eq_one_right hx] at hsx
-  exact hsx
-
-private lemma s11s_ca_conj_involution {g σ : G} (hσ : σ * σ = 1) :
-    (g * σ * g⁻¹) * (g * σ * g⁻¹) = 1 := by
-  rw [← pow_two, conj_pow, pow_two, hσ, mul_one, mul_inv_cancel]
 
 private lemma s11s_ca_t_inv {t σ : G} (ht : t * t = 1) (hσ : σ * σ = 1) :
     t * (σ * t * σ⁻¹ * t) * t = (σ * t * σ⁻¹ * t)⁻¹ := by
@@ -178,14 +162,14 @@ theorem s11s_caseA_core {D : Subgroup G} {t s σ a w z : G}
         have hcc : c * c = 1 := by
           rw [hkc]
           have h1 : (y ^ kc * t) * (y ^ kc * t) = y ^ kc * (t * y ^ kc * t) := by group
-          rw [h1, s11s_ca_conj_inv_zpow ht ht_y kc, mul_inv_cancel]
+          rw [h1, s11s_conj_zpow_inv ht ht_y kc, mul_inv_cancel]
         have hzσ : s * (s * σ) * s = (s * σ)⁻¹ := by
           rw [mul_inv_rev, hs', hσ']
           calc s * (s * σ) * s = (s * s) * σ * s := by group
             _ = σ * s := by rw [hs, one_mul]
         have hsc_inv : s * c * s⁻¹ = c⁻¹ := by
           rw [hs', hc]
-          simpa only [zpow_two] using s11s_ca_conj_inv_zpow hs hzσ 2
+          simpa only [zpow_two] using s11s_conj_zpow_inv hs hzσ 2
         have hscs : s * c * s⁻¹ = c := by
           rw [hsc_inv, inv_eq_of_mul_eq_one_right hcc]
         have hsc : s * c = σ * s * σ := by
@@ -254,7 +238,7 @@ theorem s11s_caseA_core {D : Subgroup G} {t s σ a w z : G}
     have hx2 : (d⁻¹ * σ * d) * (d⁻¹ * σ * d) = 1 := by
       have hxd : d⁻¹ * σ * d = d⁻¹ * σ * (d⁻¹)⁻¹ := by rw [inv_inv]
       rw [hxd]
-      exact s11s_ca_conj_involution hσ
+      exact sec41_conj_sq hσ
     have hu2' : (s * (d⁻¹ * σ * d)) * (s * (d⁻¹ * σ * d)) = 1 := by
       rw [hsx]
       exact hu2
@@ -263,6 +247,6 @@ theorem s11s_caseA_core {D : Subgroup G} {t s σ a w z : G}
     apply hw2
     rw [hkw]
     have h1 : (y ^ kw * t) * (y ^ kw * t) = y ^ kw * (t * y ^ kw * t) := by group
-    rw [h1, s11s_ca_conj_inv_zpow ht ht_y kw, mul_inv_cancel]
+    rw [h1, s11s_conj_zpow_inv ht ht_y kw, mul_inv_cancel]
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -16,9 +16,6 @@ theorem natCard_statedSp_three : Nat.card (StatedSp 3 (ZMod 3)) = 9170703360 := 
     Finset.prod_pair (by decide)]
   norm_num
 
-theorem natCard_statedSp_two_three : Nat.card (StatedSp 2 (ZMod 3)) = 51840 :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three
-
 theorem card_v6_le (h : V6Check) :
     Finite (PG 12 v6Words) ∧ Nat.card (PG 12 v6Words) ≤ 9170703360 := by
   obtain ⟨hL, hI⟩ := h

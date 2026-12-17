@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt72
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -277,8 +279,6 @@ private theorem step1_core (τ : Perm α) (Ω : Finset α) (hΩ : 4 ≤ Ω.card)
     (hne y hy).symm (hne z hz).symm
   exact no_two_of_pow (p := 3) Nat.prime_three (by norm_num) hcube (ne_one_of_apply hval (hne x hx)) k hk
 
-private theorem perm_apply_inv_self' {β : Type} (f : Perm β) (x : β) : f (f⁻¹ x) = x := by simp
-
 end I2013Aux
 
 open I2013Aux Equiv
@@ -318,7 +318,7 @@ theorem i2013At_holds : I2013At := by
       rw [alternatingGroup.mem_range_ofSubtype_iff]
       intro i hi
       by_contra hiΩ
-      exact (Equiv.Perm.mem_support.1 hi) (hσ j hj i hiΩ)
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (hσ j hj i hiΩ)
     · have h1 : Nat.card J = Nat.card (alternatingGroup (Fin m)) := Nat.card_congr ψ.toEquiv
       have hcardΩ : Nat.card ↥Ω = m := by
         rw [Nat.card_eq_fintype_card, Fintype.card_coe, hΩcard]
@@ -338,7 +338,7 @@ theorem i2013At_holds : I2013At := by
       rw [alternatingGroup.mem_range_ofSubtype_iff]
       intro i hi
       by_contra hiΩ
-      exact (Equiv.Perm.mem_support.1 hi) (hq i hiΩ)
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (hq i hiΩ)
     rw [← hG] at hmem
     obtain ⟨j, hj, hjq⟩ := Subgroup.mem_map.1 hmem
     have : j = q := e.injective hjq
@@ -350,11 +350,11 @@ theorem i2013At_holds : I2013At := by
       rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hxy,
         Equiv.Perm.sign_swap hyz]
       norm_num
-    have hsupp : ((⟨swap x y * swap y z, hmemA⟩ : alternatingGroup (Fin N)) : Perm (Fin N)).support
+    have hsupp : ((⟨swap x y * swap y z, hmemA⟩ : alternatingGroup (Fin N)) : Perm (Fin N)).supportFinset
         ⊆ Ω := by
       intro i hi
       by_contra hiΩ
-      apply (Equiv.Perm.mem_support.1 hi)
+      apply (Equiv.Perm.mem_supportFinset_iff.1 hi)
       show (swap x y * swap y z) i = i
       have h1 : i ≠ x := fun h => hiΩ (h ▸ hx)
       have h2 : i ≠ y := fun h => hiΩ (h ▸ hy)
@@ -428,9 +428,9 @@ theorem i2013At_holds : I2013At := by
       Equiv.Perm.inv_eq_iff_eq.2 (hσ j hj i hi).symm
     have hτi : ((e t : alternatingGroup (Fin N)) : Perm (Fin N))⁻¹ i ∉ Ω := fun hmem => hi (by
       have := hstep t htT _ hmem
-      rwa [perm_apply_inv_self'] at this)
+      rwa [sylApplyInv] at this)
     have hσ' := hσ j hj _ hτi
-    simp only [Perm.mul_apply, hσi, hσ', perm_apply_inv_self']
+    simp only [Perm.mul_apply, hσi, hσ', sylApplyInv]
   have hone := hJT_bot _ hJm (hcomm j hj t htT)
   calc t * j = (t * j * t⁻¹ * j⁻¹) * (j * t) := by group
     _ = j * t := by rw [hone, one_mul]

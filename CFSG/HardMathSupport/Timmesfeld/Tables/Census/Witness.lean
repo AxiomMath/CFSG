@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.GLADefs
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -81,28 +82,6 @@ theorem ThreeTwoWitness.of_commuting {g x : G} (hg : g ^ 2 = 1) (hg1 : g ≠ 1)
           _ = y := by group
       rwa [h5] at hy
 
-theorem mem_normalizer_of_conj_le [Finite G] {P : Subgroup G} {x : G}
-    (h : ∀ y ∈ P, x * y * x⁻¹ ∈ P) : x ∈ Subgroup.normalizer (P : Set G) := by
-  have hle : P.map (MulAut.conj x).toMonoidHom ≤ P := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have hcard : Nat.card P ≤ Nat.card (P.map (MulAut.conj x).toMonoidHom) :=
-    (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge
-  have heq : P.map (MulAut.conj x).toMonoidHom = P :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h y
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := by
-      have h1 : x * z * x⁻¹ = x * y * x⁻¹ := hzy
-      have h2 := mul_right_cancel h1
-      exact mul_left_cancel h2
-    rwa [this] at hz
-
 theorem ThreeTwoWitness.of_klein [Finite G] (d1 d2 c : G) (hd1 : d1 * d1 = 1) (hd2 : d2 * d2 = 1)
     (hcomm : d1 * d2 = d2 * d1) (hd1ne : d1 ≠ 1) (hc : orderOf c = 3)
     (h1 : c * d1 * c⁻¹ = d2) (h2 : c * d2 * c⁻¹ = d1 * d2) : ThreeTwoWitness G := by
@@ -143,7 +122,7 @@ theorem ThreeTwoWitness.of_klein [Finite G] (d1 d2 c : G) (hd1 : d1 * d1 = 1) (h
     show y ^ 2 ^ 1 = 1
     rw [pow_one, pow_two]
     rcases hy' with rfl | rfl | rfl | rfl <;> simp [hd1, hd2, e6]
-  · refine mem_normalizer_of_conj_le fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     have hy' : y = 1 ∨ y = d1 ∨ y = d2 ∨ y = d1 * d2 := hy
     show c * y * c⁻¹ = 1 ∨ c * y * c⁻¹ = d1 ∨ c * y * c⁻¹ = d2 ∨ c * y * c⁻¹ = d1 * d2
     rcases hy' with rfl | rfl | rfl | rfl

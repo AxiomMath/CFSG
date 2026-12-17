@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearNeighb
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Neighbour
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RootSL2
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -122,7 +123,7 @@ theorem exists_surjective_neighbourCore_linearUnitary_two {m : ℕ} (hset : Seit
     fun y => ?_, ?_, fun hin => ?_, hov.2.2.2⟩
   · rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
-    exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center qh hqker hx
+    exact mem_center_of_map_mem_center qh hqker hx
   · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hθ, centerQuotientAut_mk]
   · rw [← F4Pilot.centerQuotientAut_mul, hτK2, F4Pilot.centerQuotientAut_one]
   · exact hov.1 (F4Pilot.mem_range_conj_of_centerQuotientAut (MonoidHom.id Kb)
@@ -184,7 +185,7 @@ theorem exists_mulEquiv_neighbourCore_linear_two {m : ℕ} (hset : SeitzSetting 
   have hρinj : Function.Injective ρ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact hker.trans hZ.le
-  have hadm : StatedLieAdmissible .PSL (r' + 1) 2 1 := F4Pilot.statedLieAdmissible_of_lieModel hS
+  have hadm : StatedLieAdmissible .PSL (r' + 1) 2 1 := LieModel.admissible hS
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ :=
     CFSG.ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hS
   set εS : S ≃* LinearFlag.projectiveSL (r' + 1) F :=
@@ -211,14 +212,14 @@ theorem exists_mulEquiv_neighbourCore_linear_two {m : ℕ} (hset : SeitzSetting 
       ext z
       rfl
     rw [h1] at hin
-    exact hout ((FixedFourGroup.congr_mem_inner_iff εS τ).1 hin)
+    exact hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv εS τ).1 hin)
   · have h1 : MulAut.congr (ρe.trans εS) ((centralizerPerfectCore X).normalizerMonoidHom
         ⟨t, hN⟩) = MulAut.congr εS τ := by
       rw [← hcongr]
       ext z
       rfl
     rw [h1]
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv εS τ) hfix
 
 end Lift

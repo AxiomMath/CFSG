@@ -7,6 +7,8 @@ import CFSG.Assembly.ComponentTypeDefs
 import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3InvolveCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -217,10 +219,10 @@ theorem exists_injective_map_a15Base_eq {Y : Type} [Group Y] [Finite Y] {K : Sub
     rw [hQ, Subgroup.card_map_of_injective e.symm.injective, card_a15Base]
   obtain ⟨S, hQS⟩ := (IsPGroup.of_card hQcard).exists_le_sylow
   have hQS' : Q = S := Subgroup.eq_of_le_of_card_ge hQS
-    (by rw [hQcard, card_sylow_eq_pow_of_card_eq hcard hm S])
+    (by rw [hQcard, sylow_card_of hcard hm S])
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K S (T.subtype hTK)
   have h1 := congrArg (fun S : Sylow 5 K => (S : Subgroup K)) hk
-  simp only [sylow_conjugate_eq_map, Sylow.coe_subtype] at h1
+  simp only [sylow_smul_subgroup_eq, Sylow.coe_subtype] at h1
   refine ⟨K.subtype.comp ((MulAut.conj k).toMonoidHom.comp e.symm.toMonoidHom),
     K.subtype_injective.comp ((MulAut.conj k).injective.comp e.symm.injective),
     fun x => (_ : K).2, ?_⟩

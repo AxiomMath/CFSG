@@ -90,7 +90,7 @@ private theorem gfr7_card_le_49_of_mulAut_projectiveSL {K : Type} [Field K] [Fin
       (A : GL (Fin 3) K) ∈ Subgroup.center (GL (Fin 3) K) := by
     intro A
     rw [CFSG.HardMathSupport.Timmesfeld.LinearRank.mem_center_iff]
-    exact conjAut_eq_one_iff le_rfl _
+    exact GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _
   have hBρ : B ≤ ρ.range := by
     intro α hα
     obtain ⟨A, rfl⟩ := hBD hα

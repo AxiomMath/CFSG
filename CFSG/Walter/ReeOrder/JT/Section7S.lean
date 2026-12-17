@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7R
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,11 +12,6 @@ open scoped IsMulCommutative Pointwise MatrixGroups
 open CFSG
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem prime_dvd_six {r : ℕ} (hr : r.Prime) (h6 : r ∣ 6) : r = 2 ∨ r = 3 := by
-  have := Nat.le_of_dvd (by norm_num) h6
-  have := hr.two_le
-  interval_cases r <;> first | exact absurd hr (by decide) | simp_all
 
 theorem eq_six_or_twelve {n : ℕ} (hπ : ∀ r : ℕ, r.Prime → r ∣ n → r = 2 ∨ r = 3)
     (h6 : 6 ∣ n) (h8 : ¬ 8 ∣ n) (h9 : ¬ 9 ∣ n) : n = 6 ∨ n = 12 := by
@@ -129,7 +126,7 @@ theorem lemma_7_10
   have hρ1 : ∀ n : ND, ρ n = 1 ↔ (n : G) ∈ CD := fun n => conjHom_eq_one_iff D n
   have hCDN : ∀ n : ND, (n : G) ∈ Subgroup.normalizer (CD : Set G) := by
     intro n
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     rw [Subgroup.mem_centralizer_iff] at hz ⊢
     intro d hd
     have hd' : (n : G)⁻¹ * d * n ∈ D := by
@@ -228,7 +225,7 @@ theorem lemma_7_10
   have hYbcard : Nat.card Yb = 6 := by
     have hN : Subgroup.zpowers ub ≤ Subgroup.normalizer (Subgroup.zpowers yb : Set (MulAut D)) := by
       rw [Subgroup.zpowers_le]
-      refine mem_normalizer_of_conj_mem fun a ha => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun a ha => ?_
       rw [← hQ₁z] at ha ⊢
       exact hu'Q₁ a ha
     have hdisj : Disjoint (Subgroup.zpowers ub) (Subgroup.zpowers yb) := by

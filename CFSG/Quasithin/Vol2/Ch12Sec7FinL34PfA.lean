@@ -9,6 +9,8 @@ public import CFSG.LieType.Simplicity.Classical
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -55,10 +57,6 @@ theorem isSylowIn_map_conj {S H : Subgroup G} (hS : IsSylowIn 2 S H) (g : G) :
   rw [Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
   exact hS.2.2
 
-theorem isSylowIn_of_le {P Q H : Subgroup G} (hP : IsSylowIn 2 P H) (hPQ : P ≤ Q)
-    (hQH : Q ≤ H) (hQ : IsPGroup 2 Q) : IsSylowIn 2 Q H :=
-  ⟨hQH, hQ, fun h2 => hP.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left H hPQ))⟩
-
 variable [Finite G]
 
 theorem exists_conj_le_of_isSylowIn {S H P : Subgroup G} (hS : IsSylowIn 2 S H) (hPH : P ≤ H)
@@ -92,12 +90,6 @@ theorem isSylowIn_of_card_le {P H : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2
   have hSP : S = P := (Subgroup.eq_of_le_of_card_ge hPS (h S hPS hS.1 hS.2.1)).symm
   rw [← hSP]
   exact hS
-
-theorem card_of_isPSL_two {Y : Type} [Group Y] (h : IsPSL 2 2 2 Y) : Nat.card Y = 60 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_four h
-
-theorem isSimpleGroup_of_isPSL_two {X : Type} [Group X] (h : IsPSL 2 2 2 X) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 2 2 h).2
 
 theorem eq_oTwoUpper_of_simple {Y : Type*} [Group Y] {A : Subgroup Y}
     (hs : IsSimpleGroup ↥A) {a : Y} (ha : a ∈ A) (ha1 : a ≠ 1) (hao : Odd (orderOf a)) :
@@ -135,7 +127,7 @@ theorem isPSL_oTwoUpper_quot {W P R : Subgroup G} (hPW : P ≤ W) (hRP : R ≤ P
       exact (Subgroup.mem_normalizer_iff.1 (hWR w.2) n).1 hn⟩
     have hp : IsPGroup 2 (R.subgroupOf W) := hR2.of_equiv (Subgroup.subgroupOfEquivOfLe hRW).symm
     exact le_sSup ⟨hn, hp⟩
-  have hs := isSimpleGroup_of_isPSL_two hPR
+  have hs := S127.isSimpleGroup_of_isPSL hPR
   have h60 := card_of_isPSL_two hPR
   have hker : θ.ker = R.subgroupOf P := by
     refine le_antisymm ?_ ?_

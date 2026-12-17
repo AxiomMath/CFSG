@@ -3,6 +3,10 @@ module
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviCentral
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.QuasisimpleTwoNonabBridge
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GraphOrbitDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -12,13 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.AGLEmbeddingD2.McLaughli
 open scoped commutatorElement
 
 variable {G G' : Type*} [Group G] [Group G']
-
-private theorem eq_one_of_odd_of_dvd_two_pow {n k : ℕ} (hodd : Odd n) (hd : n ∣ 2 ^ k) :
-    n = 1 := by
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  rcases Nat.eq_zero_or_pos j with h0 | hpos
-  · rw [h0, pow_zero]
-  · exact absurd hodd (Nat.not_odd_iff_even.2 (Nat.even_pow.2 ⟨even_two, hpos.ne'⟩))
 
 private theorem exists_two_part_map {A B : Type*} [Group A] [Finite A] [Group B] (ψ : A →* B)
     (x : A) {k : ℕ} (hk : orderOf (ψ x) = 2 ^ k) :
@@ -30,7 +27,7 @@ private theorem exists_two_part_map {A B : Type*} [Group A] [Finite A] [Group B]
     exact ⟨xo, hxo, rfl⟩
   have hd1 : orderOf (ψ xo) ∣ 2 ^ k := hk ▸ orderOf_dvd_of_mem_zpowers h1
   have hd2 : Odd (orderOf (ψ xo)) := Odd.of_dvd_nat hodd (orderOf_map_dvd ψ xo)
-  have : ψ xo = 1 := orderOf_eq_one_iff.1 (eq_one_of_odd_of_dvd_two_pow hd2 hd1)
+  have : ψ xo = 1 := orderOf_eq_one_iff.1 (SBc15.L3.odd_dvd_two_pow hd2 hd1)
   conv_rhs => rw [hx]
   rw [map_mul, this, mul_one]
 
@@ -176,18 +173,12 @@ private theorem exists_pCore_mul_ker_of_map_mem_pCore {A B : Type*} [Group A] [F
     obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.1 CFSG.pCore_isPGroup) ⟨φ no, hmem⟩
     have hj' : orderOf (φ no) = 2 ^ j := by simpa using hj
     have hodd' : Odd (orderOf (φ no)) := Odd.of_dvd_nat hodd (orderOf_map_dvd φ no)
-    exact orderOf_eq_one_iff.1 (eq_one_of_odd_of_dvd_two_pow hodd' (dvd_of_eq hj'))
+    exact orderOf_eq_one_iff.1 (SBc15.L3.odd_dvd_two_pow hodd' (dvd_of_eq hj'))
   refine ⟨n₂, hN₂le ?_, no, hφno, hodd, hnn⟩
   have hn₂N : n₂ ∈ N := hzN hn₂
   have hn₂o : orderOf (⟨n₂, hn₂N⟩ : ↥N) = 2 ^ k := by
     rw [← hk]; exact Subgroup.orderOf_mk n₂ hn₂N
   exact ⟨⟨n₂, hn₂N⟩, hP _ ⟨k, hn₂o⟩, rfl⟩
-
-private theorem conj_mem_pCoreOf {K : Subgroup G} {k o : G} (hk : k ∈ K) (ho : o ∈ pCoreOf 2 K) :
-    k * o * k⁻¹ ∈ pCoreOf 2 K := by
-  rw [pCoreOf] at ho ⊢
-  obtain ⟨o', ho', rfl⟩ := ho
-  exact ⟨⟨k, hk⟩ * o' * ⟨k, hk⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
 
 private theorem exists_pCoreOf_mul_of_map_mem [Finite G] (φ : G →* G') {W : Subgroup G}
     (hc : ∀ k ∈ W, φ k = 1 → ∀ w ∈ W, k * w = w * k) {c : G} (hcW : c ∈ W)
@@ -226,7 +217,7 @@ private theorem commutator_mem_pCoreOf_of_two_pow [Finite G] (φ : G →* G') {W
     | zero => exact ⟨1, (pCoreOf 2 W).one_mem, by simp⟩
     | succ n ih =>
       obtain ⟨s, hs, hsn⟩ := ih
-      refine ⟨(x * s * x⁻¹) * t, (pCoreOf 2 W).mul_mem (conj_mem_pCoreOf hxW hs) ht, ?_⟩
+      refine ⟨(x * s * x⁻¹) * t, (pCoreOf 2 W).mul_mem (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hxW hs) ht, ?_⟩
       calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹
           = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by rw [pow_succ']; group
         _ = x * (s * z ^ n * y) * x⁻¹ := by rw [hsn]
@@ -263,12 +254,12 @@ theorem commutator_le_pCoreOf_of_map [Finite G] (φ : G →* G') {W C C' : Subgr
         have e : ⁅x₁ * x₂, y⁆ = x₁ * ⁅x₂, y⁆ * x₁⁻¹ * ⁅x₁, y⁆ := by
           simp only [commutatorElement_def]; group
         rw [e]
-        exact (pCoreOf 2 W).mul_mem (conj_mem_pCoreOf hx₁.1 (hx₂.2 y hy)) (hx₁.2 y hy)⟩
+        exact (pCoreOf 2 W).mul_mem (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hx₁.1 (hx₂.2 y hy)) (hx₁.2 y hy)⟩
       inv_mem' := fun {x} hx => ⟨W.inv_mem hx.1, fun y hy => by
         have e : ⁅x⁻¹, y⁆ = x⁻¹ * ⁅x, y⁆⁻¹ * x⁻¹⁻¹ := by
           simp only [commutatorElement_def]; group
         rw [e]
-        exact conj_mem_pCoreOf (W.inv_mem hx.1) ((pCoreOf 2 W).inv_mem (hx.2 y hy))⟩ }
+        exact EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (W.inv_mem hx.1) ((pCoreOf 2 W).inv_mem (hx.2 y hy))⟩ }
   have hgen : pElementSubgroup 2 C ≤ D := by
     unfold pElementSubgroup
     rw [Subgroup.closure_le]
@@ -358,11 +349,6 @@ private theorem isQuasisimpleTwoNonab_of_central_odd_cover {X X₁ : Type*} [Gro
     obtain ⟨t, ht, htb⟩ := lift b hb
     refine ⟨P.map D.subtype, hP2.map _, s, hs, t, ht, fun hst => hab ?_⟩
     rw [← hsa, ← htb, ← map_mul, ← map_mul, hst]
-
-private theorem map_commutator_top {H K : Type*} [Group H] [Group K] (f : H →* K)
-    (hf : Function.Surjective f) : (commutator H).map f = commutator K := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective f hf]
 
 private theorem commutator_quotient_pCore_eq_top {Γ B : Type*} [Group Γ] [Finite Γ] [Group B]
     (A : Subgroup Γ) [A.Normal] (hA2 : ∀ y : Γ, ∃ k : ℕ, y ^ 2 ^ k ∈ A)
@@ -458,7 +444,7 @@ private theorem commutator_quotient_pCore_eq_top {Γ B : Type*} [Group Γ] [Fini
       (commutator ↥A ⊔ CFSG.pCore 2 ↥A).map (QuotientGroup.mk' (CFSG.pCore 2 ↥A)) := ⟨a, ha, rfl⟩
   rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq] at h2
 
-private theorem quasisimpleModTwoNonab_of_mulEquiv_self {A B : Type*} [Group A] [Group B]
+public theorem quasisimpleModTwoNonab_of_mulEquiv_self {A B : Type*} [Group A] [Group B]
     (e : A ≃* B) (h : QuasisimpleModTwoNonab A) : QuasisimpleModTwoNonab B :=
   (quasisimpleModTwoNonab_iff B).2 (IsQuasisimpleTwoNonab.of_mulEquiv
     (QuotientGroup.congr (CFSG.pCore 2 A) (CFSG.pCore 2 B) e (CFSG.pCore_map_iso 2 e))

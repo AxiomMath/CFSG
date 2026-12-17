@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25J1
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem crossIn_fix9 (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h9 : p ^ f = 9) {K : Sub
       classicalInvolutionOddCore ↥(K ⊓ Subgroup.centralizer ({b} : Set G)) ≃*
         SL(2, GaloisField 3 1)) := by
   obtain ⟨e₀, hfe, he₀, ⟨φ'⟩⟩ := fs_fix_equiv' hp hq e hbN hb2 hσ1
-  obtain ⟨hp3, hf2⟩ := eq_three_two_of_pow_eq_nine (Fact.out : p.Prime) h9
+  obtain ⟨hp3, hf2⟩ := eq_of_pow_eq_nine (Fact.out : p.Prime) h9
   have he₁ : e₀ = 1 := by omega
   subst he₁
   subst hp3

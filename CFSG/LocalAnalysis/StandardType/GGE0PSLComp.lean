@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE0LiftGeneric
 public import CFSG.LocalAnalysis.StandardType.GGCentInnerDiagLinear
 public import CFSG.LocalAnalysis.StandardType.GGSixTCLiftGroup
 public import CFSG.LieType.SemisimpleCentralizers.LinearCommutant
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -136,7 +137,7 @@ theorem isComponentOf_centralizer_statedSL_iff {N : ℕ} {F : Type} [Field F] [F
         ((Subgroup.centralizer ({s} : Set ↥(CFSG.Open.StatedSL N F))).map (CFSG.Open.StatedSL N F).subtype) := by
   have hmap : (Subgroup.centralizer ({s} : Set ↥(CFSG.Open.StatedSL N F))).map (CFSG.Open.StatedSL N F).subtype =
       CFSG.Open.StatedSL N F ⊓ Subgroup.centralizer ({(s : GL (Fin N) F)} : Set (GL (Fin N) F)) := by
-    have h := CFSG.ABGDGroups.map_inf_centralizer_of_injective (CFSG.Open.StatedSL N F).subtype
+    have h := map_inf_centralizer_singleton (CFSG.Open.StatedSL N F).subtype
       (Subtype.val_injective) (⊤ : Subgroup ↥(CFSG.Open.StatedSL N F)) s
     simpa only [Subgroup.map_top, Subgroup.range_subtype, top_inf_eq, Subgroup.coe_subtype] using h
   rw [hmap]

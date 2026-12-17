@@ -57,28 +57,6 @@ theorem h3b_not_isSolvable_projSL_two {F : Type} [Field F] [Finite F] (h4 : 4 �
     (Group.isSolvable_of_surjective (f := (Sec4.projSLEquivPSL F).toMonoidHom)
       (MulEquiv.surjective _))
 
-theorem h3b_isSolvable_slPi_false (hK : Sec4.PiField false p f K) (h2 : p ^ f = 2) :
-    Group.IsSolvable ↥(Sec4.slPi false 3 (p ^ f) K) := by
-  have hcard : Nat.card K = (2 ^ 1) ^ 2 := by
-    rw [hK.card]
-    norm_num [Sec4.piCard, h2]
-  have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 K :=
-    ⟨Nat.prime_two, le_rfl, by rw [hcard]; norm_num⟩
-  have hc : Nat.card (CFSG.Open.StatedSU 3 (2 ^ 1) K) = 216 :=
-    CFSG.RankThree.CentralLiftU.card_statedSU_three_two hU rfl
-  have hfin : Finite ↥(CFSG.Open.StatedSU 3 (2 ^ 1) K) :=
-    Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  have := Fintype.ofFinite ↥(CFSG.Open.StatedSU 3 (2 ^ 1) K)
-  have hsolv : Group.IsSolvable ↥(CFSG.Open.StatedSU 3 (2 ^ 1) K) :=
-    CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3) (b := 3)
-      Nat.prime_two Nat.prime_three (by norm_num)
-      (by rw [← Nat.card_eq_fintype_card, hc]; norm_num)
-  have heq : Sec4.slPi false 3 (p ^ f) K = CFSG.Open.StatedSU 3 (2 ^ 1) K := by
-    show CFSG.Open.StatedSU 3 (p ^ f) K = _
-    simp only [h2, pow_one]
-  rw [heq]
-  exact hsolv
-
 omit [Finite P] in
 theorem h3b_two_lt_of_not_isSolvable {Xh : Subgroup P}
     (hK : Sec4.PiField π p f K) (hq : Sec4.ModThree π (p ^ f))
@@ -100,7 +78,7 @@ theorem h3b_two_lt_of_not_isSolvable {Xh : Subgroup P}
       simp [Sec4.ModThree, h2] at hq
   subst hπ
   have : Group.IsSolvable ↥(Sec4.slPi false 3 (p ^ f) K) :=
-    h3b_isSolvable_slPi_false hK h2
+    Sec13.isSolvable_slPi_two hK h2
   have : Group.IsSolvable ↥(projImage (Sec4.slPi false 3 (p ^ f) K)) :=
     Group.isSolvable_of_surjective (Sec4.projOf_surjective _)
   have hχ : Function.Injective

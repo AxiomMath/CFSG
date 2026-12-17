@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S132210B
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3C137Z
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -28,11 +29,11 @@ theorem s134_lemma13_2_2_ten_F4 (hC137 : C137StatementFiveZ_F4)
     have hJQ : thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
       rw [← hQ]
       exact iSup₂_le fun A hA => le_inf hA.1 (hJV A hA)
-    have hJeq := B6.thompsonJ_eq_of_le hJQ (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+    have hJeq := GammaExtra.thompsonJ_eq_of_le hJQ (F53Push.pCoreOf_le_of_sylow hTsyl)
     have hJB : thompsonJ (baum T) = thompsonJ T :=
-      B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum _) inf_le_left
-    refine ⟨thompsonJ T, B6.thompsonJ_le_baum _, ?_, ?_, ?_⟩
-    · exact S1414.thompsonJ_ne_bot S.h13.sylow.1 fun h =>
+      GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' _) inf_le_left
+    refine ⟨thompsonJ T, C5.thompsonJ_le_baum' _, ?_, ?_, ?_⟩
+    · exact thompsonJ_ne_bot' S.h13.sylow.1 fun h =>
         S.irr.2.1 (le_bot_iff.1 (h ▸ S.V_le_T))
     · rw [← hJB]
       exact S1414.characteristic_thompsonJ _
@@ -74,7 +75,7 @@ theorem s134_lemma13_2_2_ten_F4 (hC137 : C137StatementFiveZ_F4)
   · exact absurd h4 (s134_card_autOn_ne S)
   · exfalso
     have hAN : A ≤ normalizer (V : Set G) := hA.1.trans S.frame.T_le
-    rw [card_autOn_eq_relIndex hAN] at hA2
+    rw [AutOn.card_autOn_eq_relIndex hAN] at hA2
     by_cases hAC : A ≤ centralizer (V : Set G)
     · rw [inf_eq_left.2 hAC, relIndex_self] at hA2
       omega

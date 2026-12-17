@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKRepDefs
 public import Mathlib.RingTheory.Henselian
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -33,7 +35,7 @@ theorem nk_three_le_finrank {E W : Type} [Field E] [Finite E]
     (hinj : Function.Injective θ) : 3 ≤ Module.finrank E W := by
   by_contra hlt
   have hlt' : Module.finrank E W < 3 := by omega
-  have hGS : Nat.card GS = 168 := natCard_linearEquiv finrank_V3
+  have hGS : Nat.card GS = 168 := natCard_linearEquiv finrank_vec
   have hdvd : Nat.card GS ∣ Nat.card (W ≃ₗ[E] W) := Subgroup.card_dvd_of_injective θ hinj
   rw [hGS, natCard_linearEquiv_prod E W] at hdvd
   exact not_dvd_prod_of_lt_three E hE _ hlt' hdvd

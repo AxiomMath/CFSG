@@ -89,7 +89,7 @@ theorem pCoreOf_map_ne_bot (hc : PairCtx H K₁ K₂ φ) {g : G} (hgH : g ∈ H)
   have hOK : pCoreOf 2 X ≤ K₁ ⊔ K₂ := (CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXK
   have hgO : g ∈ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X hgX
-  obtain ⟨w, hwO, hwK⟩ := IsConcreteLE.not_le_iff_exists.mp hO
+  obtain ⟨w, hwO, hwK⟩ := not_le_iff_exists_mem_notMem.mp hO
   have hφw : φ ⟨w, hOK hwO⟩ ≠ 1 := by
     intro h
     have h1 : (⟨w, hOK hwO⟩ : ↥(K₁ ⊔ K₂)) ∈ φ.ker := h

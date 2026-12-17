@@ -51,7 +51,7 @@ theorem exists_isHStar {G : Type} [Group G] [Finite G] (S : Setting G) (f : S.M 
     have h1 : a1C * a1C = tC := by
       apply Subtype.ext
       apply Subtype.ext
-      exact alpha1_sq
+      exact CertificateChecks.Parrott946.Alg.alpha1_sq
     rw [← h1]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))
@@ -59,7 +59,7 @@ theorem exists_isHStar {G : Type} [Group G] [Finite G] (S : Setting G) (f : S.M 
     intro h
     have h1 : (⟨u, u_mem_Q⟩ : QP45.originalSubgroup) = 1 :=
       (Subgroup.mk_eq_one (H := C0)).mp h
-    exact u_ne_one ((Subgroup.mk_eq_one (H := QP45.originalSubgroup)).mp h1)
+    exact CertificateChecks.Parrott946.Alg.u_ne_one ((Subgroup.mk_eq_one (H := QP45.originalSubgroup)).mp h1)
   have hutC_ne_tC : uC * tC ≠ tC := by
     intro h
     have h' := congrArg (fun x : C0 => x * tC⁻¹) h

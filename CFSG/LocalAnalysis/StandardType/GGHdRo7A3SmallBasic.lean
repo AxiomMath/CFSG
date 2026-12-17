@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7A3SmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7A3Basic
 import Mathlib.Tactic.Module
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -29,20 +30,6 @@ private theorem hdRo7A9BasicAux_theta_eq_of_const (hM : θ (fun _ => 1) = 0)
     abel
   rw [hab, hκ, map_add, hdRo7A9BasicAux_theta_const hM, add_zero]
 
-private theorem hdRo7A9BasicAux_eq_sum_single (u : Fin 9 → ZMod 3) :
-    u = ∑ i, u i • (Pi.single i (1 : ZMod 3) : Fin 9 → ZMod 3) := by
-  have h := LinearMap.pi_apply_eq_sum_univ
-    (LinearMap.id : (Fin 9 → ZMod 3) →ₗ[ZMod 3] (Fin 9 → ZMod 3)) u
-  calc u = ∑ i, u i • (fun j => if i = j then (1 : ZMod 3) else 0) := h
-    _ = ∑ i, u i • (Pi.single i (1 : ZMod 3) : Fin 9 → ZMod 3) := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        congr 1
-        funext j
-        rw [Pi.single_apply]
-        by_cases h : i = j
-        · simp [h]
-        · simp [h, Ne.symm h]
-
 private theorem hdRo7A9BasicAux_sum_E {u : Fin 9 → ZMod 3} (hu : u ∈ a3Aug 3 9) :
     ∑ i, u i • a9E i 8 = u := by
   have hu0 : ∑ i, u i = 0 := hu
@@ -52,7 +39,7 @@ private theorem hdRo7A9BasicAux_sum_E {u : Fin 9 → ZMod 3} (hu : u ∈ a3Aug 3
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ => by rw [a9E, smul_sub]
   rw [hstep, ← Finset.sum_smul, hu0, zero_smul, sub_zero]
-  exact (hdRo7A9BasicAux_eq_sum_single u).symm
+  exact (pk4_pi_single_expand u).symm
 
 private theorem hdRo7A9BasicAux_const_of_ker (hfr : A3Frame 3 9 θ z) (hM : θ (fun _ => 1) = 0)
     {u : Fin 9 → ZMod 3} (hu : u ∈ a3Aug 3 9) {c : ZMod 3}
@@ -108,7 +95,7 @@ private theorem hdRo7A9BasicAux_liftQ_apply
     LinearMap.quotKerEquivOfSurjective_apply_mk F hF x
   have h2 : (LinearMap.quotKerEquivOfSurjective F hF).symm (F x) = Submodule.Quotient.mk x := by
     rw [← h1, LinearEquiv.symm_apply_apply]
-  simp only [hdRo7A9BasicAux_liftQ, LinearMap.comp_apply, LinearEquiv.coe_coe, h2,
+  simp only [hdRo7A9BasicAux_liftQ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h2,
     Submodule.liftQ_apply]
 
 private noncomputable def hdRo7A9BasicAux_coord (i : Fin 9) :

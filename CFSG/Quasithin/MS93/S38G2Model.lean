@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42U33Off
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -188,7 +189,7 @@ theorem IsOffG2.map_conj {B : Subgroup ↥(quasithinG2 (ZMod 2))} (hB : IsOffG2 
     rw [← map_mul, ← map_mul, hBc a ha b hb]
   · rintro _ ⟨b, hb, rfl⟩
     rw [← map_pow, hB2 b hb, map_one]
-  · rw [Subgroup.card_map_of_injective hinj, map_conj_map_g2QAct, fixV_map_congr,
+  · rw [Subgroup.card_map_of_injective hinj, map_conj_map_g2QAct, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := (g2QAct (ZMod 2) g).toMonoidHom)
         (g2QAct (ZMod 2) g).injective]
     exact hff
@@ -213,7 +214,7 @@ theorem mem_of_fix_off {P B : Subgroup ↥(quasithinG2 (ZMod 2))} (hP : IsPGroup
   obtain ⟨g, hg⟩ := exists_conj_le_sSubG hP
   have h := mem_of_fix_sylow ((Subgroup.map_mono hBP).trans hg) (hB.map_conj g)
     (hg ⟨y, hy, rfl⟩) (fun v hv => by
-      rw [map_conj_map_g2QAct, fixV_map_congr] at hv
+      rw [map_conj_map_g2QAct, H11P.fixV_map_congr] at hv
       obtain ⟨w, hw, rfl⟩ := hv
       change g2QAct (ZMod 2) (g * y * g⁻¹) (g2QAct (ZMod 2) g w) = g2QAct (ZMod 2) g w
       rw [map_mul, map_mul, map_inv, MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self,
@@ -249,7 +250,7 @@ theorem card_mul_card_fixV_le {B : Subgroup ↥(quasithinG2 (ZMod 2))}
   push Not at hlt
   have hB1 : B ≠ ⊥ := by
     rintro rfl
-    rw [Subgroup.map_bot, B1.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hlt
+    rw [Subgroup.map_bot, S146zU.UF0.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hlt
     exact lt_irrefl _ hlt
   have hinj : Function.Injective (g2QAct (ZMod 2)) := g2QAct_injective
   have hle : B.map (g2QAct (ZMod 2)) ≤ (g2QAct (ZMod 2)).range := Subgroup.map_le_range _ _

@@ -14,17 +14,10 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Assembly.RankThreeEven
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-theorem two_ne_zero_of_unitaryFieldData (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) :
-    (2 : K) ≠ 0 := by
-  have : CharP K p := h.charP
-  intro h0
-  have := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h0)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).mp this)
-
 theorem le_localRank_unitaryPSU [Finite K] (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {n r : ℕ}
     (hr : 1 ≤ r) (hn : 2 * r < n) : f * r ^ 2 ≤ localRank p (unitaryPSU h n) := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have h2 := two_ne_zero_of_unitaryFieldData h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P, hP⟩ := exists_evenFrame h h2 (n := n) (r := r) hn.le
   have hP' : hadj h P * P = frameGram r (n - 2 * r) K := hP
   have hnm : 2 * r + (n - 2 * r) = n := by omega
@@ -37,7 +30,7 @@ theorem le_localRank_unitaryPSU [Finite K] (h : UnitaryFieldData p f K) (hp2 : p
 theorem le_localRank_unitaryPSU_four [Finite K] (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) :
     2 * f ≤ localRank p (unitaryPSU h 4) := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have h2 := two_ne_zero_of_unitaryFieldData h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P, hP⟩ := exists_fourFrame h h2
   have hP' : hadj h P * P = hypGram2 2 K := hP
   obtain ⟨c, hc⟩ := h.exists_bar_ne

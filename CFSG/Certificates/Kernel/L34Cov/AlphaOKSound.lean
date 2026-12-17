@@ -109,7 +109,7 @@ theorem extra_one {v vA vB eA eB p : ℕ} {E₀ E₁ : ℤ}
     (hr : relZ v vA vB eA eB p = true) :
     zc v ^ p * zc vA ^ ((p : ℤ) * E₀) * zc vB ^ ((p : ℤ) * E₁) = 1 := by
   unfold relZ at hr
-  simp only [andB_eq, Bool.and_eq_true] at hr
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hr
   obtain ⟨r1, r2, r3⟩ := hr
   have d1 : 4 ∣ p * (v % 4 + eA * (vA % 4) + eB * (vB % 4)) :=
     Nat.dvd_of_mod_eq_zero (Nat.eq_of_beq_eq_true r1)
@@ -153,7 +153,7 @@ theorem extra_of {b : List (Fin 2 × Bool)} {k p vA vB : ℕ}
   unfold extraOK at h
   rw [bindB_eq] at h
   generalize zvC V TA TB _ = v at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨hz, hr⟩ := h
   have hU : [uA.map letterCode, uB.map letterCode] = [uA, uB].map (List.map letterCode) := rfl
   rw [hk, hU, ← map_letterCode_substWord] at hz
@@ -185,7 +185,7 @@ theorem alphaHom_of_alphaOK
     substC [uA.map letterCode, uB.map letterCode] (FW.getD 0 [])) = vA at h
   generalize zvC V TA TB (invW (uB.map letterCode) ++
     substC [uA.map letterCode, uB.map letterCode] (FW.getD 1 [])) = vB at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨hzA, hzB, hR, h9, h10, h11, h12⟩ := h
   have hU : [uA.map letterCode, uB.map letterCode] = [uA, uB].map (List.map letterCode) := rfl
   have eA : invW (uA.map letterCode) ++ substC [uA.map letterCode, uB.map letterCode]

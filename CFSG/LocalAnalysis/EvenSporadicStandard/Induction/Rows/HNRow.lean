@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.RowData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.HNFFinal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HLambda
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +58,7 @@ theorem lemma36DataQ_hn (hmult : OddMultTrivial .HN) (hfix : HNFixesElem) :
   have hKC : K ≤ L ⊓ centralizer ({u} : Set H) := fun k hk =>
     ⟨hKL hk, mem_centralizer_singleton_iff.2 (hKu k hk)⟩
   obtain ⟨huK, hC⟩ := central_eq_of_hsCover huL hu2 hcovS
-  have hcentC := card_centralizer_le_two_of_central_eq huL hu2 hKL hC
+  have hcentC := card_centralizer_subgroupOf_le_two huL hu2 hKL hC
   have hout : OutTwo ↥L := hn_outTwo_of_isSporadic hL
   refine ⟨hu2, huK, hKC, ?_,
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKC)

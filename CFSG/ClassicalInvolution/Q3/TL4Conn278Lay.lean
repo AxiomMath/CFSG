@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ConnDefs
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -64,21 +65,8 @@ theorem closure_twoElts_coreAt (L : Subgroup G) :
 
 end Core
 
-omit [Finite G] in
-theorem le_oddCoreOf_of_normal_odd {M N : Subgroup G} (hNM : N ≤ M)
-    (hn : M ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M := by
-  have hnorm : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hn
-  have hodd' : Odd (Nat.card ↥(N.subgroupOf M)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv]
-  have hle : N.subgroupOf M ≤ classicalInvolutionOddCore ↥M := by
-    unfold classicalInvolutionOddCore
-    exact le_sSup ⟨hnorm, hodd'⟩
-  intro y hy
-  exact ⟨⟨y, hNM hy⟩, hle hy, rfl⟩
-
 theorem inf_oddCoreOf_le {L M : Subgroup G} (hML : M ≤ L) : M ⊓ oddCoreOf L ≤ oddCoreOf M :=
-  le_oddCoreOf_of_normal_odd inf_le_left
+  S1911.le_oddCoreOf_of_le_of_odd inf_le_left
     (fun m hm => by
       have hmN : m ∈ Subgroup.normalizer (oddCoreOf L : Set G) :=
         mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hML hm))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2QOne
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2CentE2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -54,22 +55,12 @@ theorem ct : Subgroup.centralizer ({xv 1} : Set (C K)) ≤ Pa K := by
   have h := Subgroup.mem_centralizer_singleton_iff.1 hg
   exact congrArg Subtype.val h
 
-theorem weylElt_conj_gX (i : Fin Tag.G2.rank) {γ : Fin Tag.G2.rank → ℤ} (hγ : IsRoot Tag.G2 γ)
-    (s : K) : weylElt Tag.G2 K i 1 * gX γ s * (weylElt Tag.G2 K i 1)⁻¹ =
-      gX (reflect Tag.G2 i γ) s := by
-  obtain ⟨ε, hε, h⟩ := weylElt_mul_pinnedX_mul_inv K i hγ
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hε1 : ε = 1 := by
-    have : (ε - 1) * (ε - 1) = 0 := by linear_combination hε + (1 - ε) * h2
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp this)
-  rw [h s, hε1, one_mul]
-
 theorem nR_mem_centralizer_xc (s : K) :
     (⟨weylElt Tag.G2 K i1 1, weylElt_mem_adjointGroup i1 1⟩ : C K) ∈
       Subgroup.centralizer ({xc s} : Set (C K)) := by
   refine Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_)
   have hrc : IsRoot Tag.G2 rC := (pos_TC rC (Set.mem_singleton _)).1
-  have h := weylElt_conj_gX (K := K) i1 hrc s
+  have h := NQCat.G2Rad.weyl_conj (K := K) i1 hrc s
   have hr : reflect Tag.G2 i1 rC = rC := List.ofFn_injective (by decide +kernel)
   rw [hr] at h
   exact mul_inv_eq_iff_eq_mul.1 h
@@ -79,7 +70,7 @@ theorem nA_mem_centralizer_xv :
       Subgroup.centralizer ({xv 1} : Set (C K)) := by
   refine Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_)
   have hrv : IsRoot Tag.G2 rV := (pos_TVBC rV (Or.inl rfl)).1
-  have h := weylElt_conj_gX (K := K) i0 hrv 1
+  have h := NQCat.G2Rad.weyl_conj (K := K) i0 hrv 1
   rw [reflect_a_v] at h
   exact mul_inv_eq_iff_eq_mul.1 h
 
@@ -100,7 +91,7 @@ theorem reflect_image_TC_r : reflect Tag.G2 i1 '' TC = TC := by
 
 theorem weylElt_r_mem_normalizer_TC :
     weylElt Tag.G2 K i1 1 ∈ Subgroup.normalizer (rootSpan Tag.G2 K TC : Set (ModGL Tag.G2 K)) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [map_conj_weylElt_rootSpan K i1 1 (fun α hα => (pos_TC α hα).1), reflect_image_TC_r]
 
 theorem parabolic_r_le_normalizer_TC :

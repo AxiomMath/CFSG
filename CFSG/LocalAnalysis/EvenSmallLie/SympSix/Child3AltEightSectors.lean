@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -55,7 +56,7 @@ theorem sector_evenLinear_of_GL3Source {Y : Type} [Group Y] [Finite Y] {D : Subg
       h.nonab h.centralizer_eq h.orderOf_eq h.le hcomp ⟨ψ⟩ ℓ f).2
   · exact ((SteinbergBK.Sp6AlternatingExclusion.isEmpty_alternating_of_GL3_component h.simple
       h.nonab h.centralizer_eq h.orderOf_eq h.le hcomp
-      (SteinbergBK.Sp6AlternatingExclusion.componentType_isStandardSubgroup hstd) ψ n
+      (IsStandardSubgroup.assembly hstd) ψ n
       hn).false φ).elim
 
 end CFSG.EvenSmallLie.Child3

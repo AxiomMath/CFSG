@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22b
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront11
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22o
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -165,7 +166,7 @@ theorem uc22p22vd_hyp53_centralizesZ (D : Data G) (Ch : Choice2011 G) (_h1930 : 
       rfl
     exact congrArg Subtype.val h3
   have hgZ : (g : G) ∈ D.Z := by
-    refine CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.2
+    refine CGT.PushingUp.mem_omegaOneCenterIn_iff.2
       ⟨uc22p22na_le_T_of_inCalV D hV g.2, fun k hk => ?_, hV.2.2.2.2 g g.2⟩
     calc k * (g : G) = (k * (g : G) * k⁻¹) * k := by group
       _ = (g : G) * k := by rw [hgT k hk]

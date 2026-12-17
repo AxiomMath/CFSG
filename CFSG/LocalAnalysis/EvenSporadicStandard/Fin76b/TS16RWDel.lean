@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate27822
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -86,12 +87,6 @@ theorem sameSet_of_finOf_eq {S T : Array ℕ} (hS : ∀ x ∈ S, x < 128) (hT : 
     rw [← h] at h1
     exact mem_finOf.1 h1
 
-theorem card_range_filter_eq (Q : ℕ → Bool) (n : ℕ) :
-    ((Finset.range n).filter fun i => Q i = true).card = ((List.range n).filter Q).length := by
-  have hfun : (fun i => decide (Q i = true)) = Q := funext fun i => by cases Q i <;> rfl
-  rw [Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card, hfun]
-
 theorem gen_mem {gi : ℕ} (hgi : gi < 36) : permOfArr 128 sgsArr[gi]! ∈ Pg :=
   Subgroup.subset_closure (RawSchreierDatum.mem_ofArrays_original.2 ⟨gi, hgi, rfl⟩)
 
@@ -120,10 +115,6 @@ theorem x45_facts :
   · simpa [hne] using hB i hi i' hi'
   · obtain ⟨⟨h1, h2⟩, h3⟩ := hC k (by omega)
     exact ⟨h1, h2, h3⟩
-
-theorem rep_gen {gi : ℕ} (hgi : gi < 36) : Rep 128 sgsArr[gi]! (permOfArr 128 sgsArr[gi]!) := by
-  have hs : sgsArr.size = 36 := by decide
-  exact (rep_permOfArr ((chainCheckFacts chain_check).strong_inv gi (hgi.trans_eq hs.symm))).1
 
 theorem gen_smul {gi i : ℕ} (hgi : gi < 36) (hi : i < 45) :
     ∃ j < 45, permOfArr 128 sgsArr[gi]! • x45Fin i = x45Fin j := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQS1312M
 public import CFSG.Quasithin.H13.U3Codim3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,11 +86,6 @@ theorem form_eq_b0
   have := congrArg (fun C : LinearMap.BilinForm (ZMod 2) W6 => C (Φ x) (Φ y)) hBb
   simpa [hBapp] using this
 
-theorem eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  fin_cases a
-  · exact absurd rfl h
-  · rfl
-
 theorem exists_conj_line
     {L : Subgroup G}
     (hLV : L ≤ normalizer (V : Set G))
@@ -98,7 +95,7 @@ theorem exists_conj_line
     (huv : b0 (Φ (Additive.ofMul ⟨u, hu⟩)) (Φ (Additive.ofMul ⟨v, hv⟩)) ≠ 0) :
     ∃ l ∈ L, l * ptOf Φ (vecOf 15) * l⁻¹ = u ∧
       (l * ptOf Φ (vecOf 52) * l⁻¹ = v ∨ l * ptOf Φ (vecOf 52) * l⁻¹ = v * u) := by
-  obtain ⟨j, hj, hj15, hj52⟩ := exists_J6_line (eq_one_of_ne_zero huv)
+  obtain ⟨j, hj, hj15, hj52⟩ := exists_J6_line (zmod_two_eq_one huv)
   obtain ⟨l, hl, hlj⟩ := hΦLs j hj
   refine ⟨l, hl, ?_, ?_⟩
   · rw [conj_ptOf (hLV hl) hlj, hj15, ← eq_ptOf hu]
@@ -118,9 +115,9 @@ theorem exists_k_mem_L {L : Subgroup G} (hLV : L ≤ normalizer (V : Set G))
         k * ptOf Φ (vecOf 52) * k⁻¹ = ptOf Φ (vecOf 52) := by
   obtain ⟨k, hk, hkj⟩ := hΦLs kGL kGL_mem_J6
   refine ⟨k, hk, hkj, ?_, ?_⟩
-  · rw [conj_ptOf (hLV hk) hkj, glLin_vecOf_of_coe coe_kGL,
+  · rw [conj_ptOf (hLV hk) hkj, glLin_vecOf coe_kGL,
       ((kc_fix_iff 15 (by norm_num)).2 (by norm_num))]
-  · rw [conj_ptOf (hLV hk) hkj, glLin_vecOf_of_coe coe_kGL,
+  · rw [conj_ptOf (hLV hk) hkj, glLin_vecOf coe_kGL,
       ((kc_fix_iff 52 (by norm_num)).2 (by norm_num))]
 
 theorem exists_c6List_of_centralizes

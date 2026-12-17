@@ -7,6 +7,7 @@ import CFSG.OddTranspositions.PartThree.Ten.CentralSymSplit
 import CFSG.Timmesfeld.Bridge.Asc72Bender
 import CFSG.Timmesfeld.Bridge.Asc72BenderInvolution
 import CFSG.GroupTheory.SmallSymmetric
+import CFSG.Init.Core
 
 public section
 
@@ -54,7 +55,7 @@ theorem cube_eq_inl_of_three {P : L2Wreath f 3} {s t : PSL2Model f} {i j k : Fin
     rw [pow_three_left, hPr, hρik, hρ2k, hPi, hPj, hPk]
     rw [mul_one, hst]
   ext p
-  · rcases CFSG.GroupTheory.eq_or_eq_or_eq_of_fin_three hij hik hjk p with rfl | rfl | rfl
+  · rcases cases_three hij hik hjk p with rfl | rfl | rfl
     · exact hQi
     · exact hQj
     · exact hQk
@@ -201,7 +202,7 @@ theorem left_eq_one_of_normalized_three {f : ℕ} (hf : 2 ≤ f)
   have hsne : s ≠ 1 := by rwa [hsdef]
   have hssq : s * s = 1 := by
     have h := CFSG.OddTranspositions.PartThree.WreathClass.left_mul_left_eq_one
-      (CFSG.OddTranspositions.PartThree.WreathClass.mul_self_eq_one_of_mem hC hc) k
+      (IsOddTransp.mul_self_eq_one hC hc) k
     rw [hr, swap_inv, swap_apply_of_ne_of_ne hik.symm hjk.symm] at h
     simpa [hsdef] using h
   obtain ⟨a, ha, hcomm⟩ := exists_conj_ne_commute_of_involution hf hssq hsne
@@ -223,7 +224,7 @@ theorem mem_swapSet_of_isSwap_right_three_four {f m : ℕ} (hf : 2 ≤ f) (hm : 
     {c : L2Wreath f m} (hc : c ∈ C) (hsw : c.right.IsSwap) :
     c ∈ WreathEndgame.swapSet f m := by
   obtain ⟨i, j, hij, hr⟩ := hsw
-  have hcc : c * c = 1 := WreathClass.mul_self_eq_one_of_mem hC hc
+  have hcc : c * c = 1 := IsOddTransp.mul_self_eq_one hC hc
   have hinv : c.right⁻¹ = swap i j := by rw [hr, swap_inv]
   have hij1 : c.left i * c.left j = 1 := by
     have h := WreathClass.left_mul_left_eq_one hcc i

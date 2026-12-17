@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Misc.XiOrb
 public import CFSG.Certificates.Kernel.Misc.XiRows
 public import CFSG.Certificates.Kernel.Misc.XiTab
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -164,14 +165,14 @@ theorem rows_ok {TP HS ML RW AB : Nat → Nat} {XP YP J0 PA : Nat} (hG : GenFact
         intro p hp
         by_cases h1 : e % 2 = 1
         · simp only [hGf, ite_eq_left h1]
-          rw [fd_compP _ _ hp]
+          rw [KD.Misc.T46.fdComp _ _ hp]
           exact hG.ylt _ (hG.ylt _ hp)
         · simp only [hGf, ite_eq_right h1]; exact hG.xlt p hp
       have hinv2 : ∀ p < 693, gf (Gf p) = p := by
         intro p hp
         by_cases h1 : e % 2 = 1
         · simp only [hGf, hgf, ite_eq_left h1]
-          rw [fd_compP _ _ hp, hG.yyy p hp]
+          rw [KD.Misc.T46.fdComp _ _ hp, hG.yyy p hp]
         · simp only [hGf, hgf, ite_eq_right h1]
           exact hG.xx p hp
       have hconj : ∀ f < 693, ∀ q < 693, fd 10 (TP f) (gf q) = gf (fd 10 (TP (Gf f)) q) := by
@@ -180,9 +181,9 @@ theorem rows_ok {TP HS ML RW AB : Nat → Nat} {XP YP J0 PA : Nat} (hG : GenFact
         · simp only [hGf, hgf, ite_eq_left h1]
           have hq' : fd 10 YP q < 693 := hG.ylt q hq
           have hp0 : fd 10 (compP 693 10 YP YP) f < 693 := by
-            rw [fd_compP _ _ hf]; exact hG.ylt _ (hG.ylt _ hf)
+            rw [KD.Misc.T46.fdComp _ _ hf]; exact hG.ylt _ (hG.ylt _ hf)
           have := hCj.cy _ hp0 _ hq'
-          rw [fd_compP _ _ hf] at this ⊢
+          rw [KD.Misc.T46.fdComp _ _ hf] at this ⊢
           rw [hG.yyy q hq, hG.yyy f hf] at this
           exact this.symm
         · simp only [hGf, hgf, ite_eq_right h1]
@@ -237,7 +238,7 @@ theorem rootFlagsG_eq {UL : List Nat} {UP PP : Nat} (H : Pts UL UP PP) (c : Nat)
       (nzC (UL.getD p 0) == 2 || (nzC (UL.getD p 0) == 6 && prodCoordC (UL.getD p 0) == c)) := by
     unfold rootFlagsG
     rw [getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
-    simp only [list_toArray_getElem!]
+    simp only [arr_get]
   rw [e, ← H.fd12 p hp, Bool.eq_iff_iff, hroot, nzK_eq, prodK_eq]
   simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq]
   constructor
@@ -252,7 +253,7 @@ theorem perpCountOK_of {P : Array Flags} {PB : Nat → Nat} {R : Nat}
       cnt (fun p => R.testBit p && (PB f).testBit p) 693 = 30) :
     perpCountOK P (fl R) = true := by
   unfold perpCountOK
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   intro f _ hf
   simp only [Bool.or_eq_true, beq_iff_eq]
   rcases hR f hf with h | h
@@ -272,7 +273,7 @@ theorem xiInterOK_of {H A : Array Flags} {HS AB : Nat → Nat}
       if (AB 0).testBit i = true then 30 else 18) :
     xiInterOK H A = true := by
   unfold xiInterOK
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   intro i hi1 hi2
   have hc : ((members H[0]!).filter (fun p => (H[i]!)[p]!)).length =
       cnt (fun p => (HS 0).testBit p && (HS i).testBit p) 693 := by
@@ -289,7 +290,7 @@ theorem xiInterOK_of {H A : Array Flags} {HS AB : Nat → Nat}
 
 theorem anyIn_iff {n : Nat} {p : Nat → Bool} : anyIn n p = true ↔ ∃ i < n, p i = true := by
   unfold anyIn
-  rw [Bool.not_eq_true', Bool.eq_false_iff, Ne, allIn_iff']
+  rw [Bool.not_eq_true', Bool.eq_false_iff, Ne, KS.PK.mth_allIn_iff]
   simp only [Bool.not_eq_true']
   constructor
   · intro h
@@ -311,7 +312,7 @@ theorem xiDiamOK_of {A : Array Flags} {AB : Nat → Nat}
         (AB v).testBit w = true → Nat.land (Nat.land (AB 0) (AB v)) (AB w) ≠ 0) :
     xiDiamOK A = true := by
   unfold xiDiamOK
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   intro v hv1 hv2
   simp only [Bool.or_eq_true, Bool.and_eq_true]
   by_cases h0 : (A[0]!)[v]! = true
@@ -337,7 +338,7 @@ theorem xiDiamOK_of {A : Array Flags} {AB : Nat → Nat}
         simpa using this
       rw [Bool.and_eq_true, hA 0 (by omega) x hx1408, hA x hx1408 v hv2, hsym x hx1408 v hv2]
       exact hx'
-    · rw [allIn_iff']
+    · rw [KS.PK.mth_allIn_iff]
       intro w hw1 hw2
       simp only [Bool.or_eq_true, Bool.not_eq_true']
       by_cases hw0 : (A[0]!)[w]! = true
@@ -385,7 +386,7 @@ theorem xiMuOK_of {A : Array Flags} {AB MT : Nat → Nat}
         (AB (fd 11 (MT v) (i + 1))).testBit (fd 11 (MT v) (j + 1)) = true) :
     xiMuOK A = true := by
   unfold xiMuOK
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   intro v hv1 hv2
   simp only [Bool.or_eq_true]
   by_cases h0 : (A[0]!)[v]! = true
@@ -449,7 +450,7 @@ theorem hypEnum_sets {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : List Int}
     refine ⟨h.1, fun i hi => ?_⟩
     show ap (compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)) i =
       fd 10 (compP 693 10 YP YP) i ∧ fd 10 (compP 693 10 YP YP) i < 693
-    rw [fd_compP _ _ hi]
+    rw [KD.Misc.T46.fdComp _ _ hi]
     exact h.2 i hi
   have hyp : OrbHyp (rootFlagsG UL.toArray c) #[powG UL.toArray 3 xw, powG UL.toArray 2 yw]
       #[powG UL.toArray 3 xw, compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)]
@@ -470,7 +471,7 @@ theorem hypEnum_sets {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : List Int}
       · exact ⟨hG.xx x hx, hG.xx x hx⟩
       · show fd 10 (compP 693 10 YP YP) (fd 10 YP x) = x ∧
           fd 10 YP (fd 10 (compP 693 10 YP YP) x) = x
-        rw [fd_compP _ _ (hG.ylt x hx), fd_compP _ _ hx]
+        rw [KD.Misc.T46.fdComp _ _ (hG.ylt x hx), KD.Misc.T46.fdComp _ _ hx]
         exact ⟨hG.yyy x hx, hG.yyy x hx⟩
     · intro p hp
       rw [rootFlagsG_eq H c, fl_get _ hp]
@@ -576,12 +577,12 @@ theorem xiImgOKG_of {U : Array Nat} {H : Array Flags} {Im Iv : Array (Array Nat)
     (hIm : ∀ k < 1408, ∀ f < 693, (Im[k]!)[f]! = fd 11 (RW k) f)
     (hIv : ∀ k < 1408, InvInv (H[k]!) (Im[k]!) 693 (Iv[k]!)) : xiImgOKG U H Im Iv = true := by
   unfold xiImgOKG
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   intro k _ hk
   have hS : ∀ f < 693, (H[k]!)[f]! = (HS k).testBit f := fun f hf => by
     rw [hH k (by omega), fl_get _ hf]
   obtain ⟨hsz, h2, h3⟩ := hIv k hk
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_iff', Bool.or_eq_true, decide_eq_true_eq,
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff, Bool.or_eq_true, decide_eq_true_eq,
     bne_iff_ne, ne_eq]
   refine ⟨⟨hsz, fun f _ hf => ?_⟩, fun i _ hi => ?_⟩
   · by_cases hb : (H[k]!)[f]! = true

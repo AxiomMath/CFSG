@@ -87,15 +87,15 @@ theorem false_of_step177MainMB (hM : Step177MainMB) {A : Subgroup G} {c : G}
   have hcNV : c ∈ Subgroup.normalizer (V : Set G) := hMV hcM
   have hUV : U ≤ V :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (Subgroup.zpowers_le.mpr hcNV)
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hVab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun a ha =>
-    centralizer_singleton_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
       (h.toSec13Data.commute ha hcA))
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
     (Subgroup.le_normalizer.trans h.normalizer_le).trans hMV
-  have hcU : c ∈ Subgroup.normalizer (U : Set G) := le_normalizer_commutator hAV hAc hcA
+  have hcU : c ∈ Subgroup.normalizer (U : Set G) := le_normalizer_commutator_of hAV hAc hcA
   have hUU : U = ⁅U, Subgroup.zpowers c⁆ :=
     eq_commutator_of_le_commutator (pow_three_of_std h hcA) hV2 hVcomm hcNV hcU le_rfl
   have hUb : ∀ b ∈ B, b ≠ 1 → U ⊓ pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) = ⊥ :=
@@ -115,7 +115,7 @@ theorem false_of_step177MainMB (hM : Step177MainMB) {A : Subgroup G} {c : G}
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVM hMV hV2
   have hle : X ⊓ CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (le_normalizer_inf Subgroup.le_normalizer
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (hXM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right)
   have hUO : U ≤ CFSG.Open.pCoreOf 2 X := fun u hu => hle ⟨hUX hu, hVO (hUV hu)⟩
@@ -139,15 +139,15 @@ theorem step1712SevenY0_of_MB (hM : Step177MainMB) (h1514 : Item1514S17) (h176 :
   have hAM : A ≤ M := Subgroup.le_normalizer.trans h.normalizer_le
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := hAM.trans hMV
   have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun a ha =>
-    centralizer_singleton_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
       (h.toSec13Data.commute ha hcA))
-  have hAW : A ≤ Subgroup.normalizer (W : Set G) := le_normalizer_commutator hAV hAc
+  have hAW : A ≤ Subgroup.normalizer (W : Set G) := le_normalizer_commutator_of hAV hAc
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     le_centralizer_of_mem_thetaComponentsAt h.toSec13Data.mem_lA.1
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := (h.le_y0.trans Subgroup.le_normalizer).trans hMV
   have hLzc : L ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun l hl =>
-    centralizer_singleton_le_normalizer_zpowers c (hLc hl)
-  have hLW : L ≤ Subgroup.normalizer (W : Set G) := le_normalizer_commutator hLV hLzc
+    ggCentralizer_le_normalizer_zpowers c (hLc hl)
+  have hLW : L ≤ Subgroup.normalizer (W : Set G) := le_normalizer_commutator_of hLV hLzc
   have hWL : ⁅W, L⁆ = ⊥ := by
     have h1 : ⁅W, L⁆ ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hLW
     have h2 : ⁅W, L⁆ ≤ Y₀ := by
@@ -171,9 +171,9 @@ theorem step1712SevenY0_of_MB (hM : Step177MainMB) (h1514 : Item1514S17) (h176 :
   · exact (Proof17Res5.false_of_step177MainMB hM h (h1514 G A c L Y₀ h)
       (h176 G A c L h.toSec15R) hΩ hVM hMV hVab hWC hVc hU).elim
   · obtain ⟨U, hU', hUW, -⟩ := Proof1712.exists_fourGroupsMinus_le_of_le_commutator hA hcA
-      hVab hAV (le_normalizer_inf hAW hOQ.1.2.2) inf_le_left hU
+      hVab hAV (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAW hOQ.1.2.2) inf_le_left hU
     exact ⟨U, hU'.1, hUW.trans inf_le_left,
-      mem_scriptQ_of_le (mem_scriptQ_of_le hOQ inf_le_right (le_normalizer_inf hAW hOQ.1.2.2))
+      mem_scriptQ_of_le (mem_scriptQ_of_le hOQ inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAW hOQ.1.2.2))
         hUW hU'.1.1.2.2⟩
 
 end CFSG.RankThree.PartTwo.Sec17

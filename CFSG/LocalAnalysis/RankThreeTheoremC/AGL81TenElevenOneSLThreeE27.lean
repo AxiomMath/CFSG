@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneSLThreeIrred
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldB
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -47,7 +49,7 @@ theorem exists_commute_slThree
       ∀ x : G, x ^ 3 = 1 → x ∉ zpowers z →
         ∃ w : G, w * x = x * w ∧ w ^ 3 = 1 ∧ w ∉ zpowers x ⊔ zpowers z := by
   obtain ⟨φ, hφ, hφ3⟩ := exists_frob hK hf
-  have hψ := eq_or_eq_sq_of_pow hφ hσ
+  have hψ := eq_or_eq_sq_of_pow' hφ hσ
   obtain ⟨e₁, ha₁, -⟩ := exists_normalized_field_of_pow hK hq hf hφ hφ3 hψ e
     (slAct_pow_three e ha3) (mem_glPi_true _ g) haσ
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
@@ -56,7 +58,7 @@ theorem exists_commute_slThree
   have hψτ := apply_tau_eq hq₀ hφ hψ hτ
   obtain ⟨c, hc⟩ := exists_apply_ne hφ3 hψ
   have haLC := not_mem_sup_of_frob e₁ hc ha₁
-  have haL : a ∉ L := fun h => haLC (mem_sup_left h)
+  have haL : a ∉ L := fun h => haLC (Subgroup.mem_sup_left h)
   have hq2 : 2 < p ^ f := by
     have := hK.one_le
     calc 2 < 2 ^ 3 := by norm_num
@@ -93,7 +95,7 @@ theorem exists_commute_slThree
       exact exists_w_of_irred hK hq hf hq₀ hφ hφ3 hψ e₁ hτ hτ1 ht ha3 haLC ha₁ hx3 hyP hcube hyℓ
   · have hf₀ : f₀' = f₀ := by omega
     subst hf₀
-    have hψ' := eq_or_eq_sq_of_pow hφ hσ'
+    have hψ' := eq_or_eq_sq_of_pow' hφ hσ'
     obtain ⟨e₂, hx₂, -⟩ := exists_normalized_field_of_pow hK hq hf hφ hφ3 hψ' e₁
       (slAct_pow_three e₁ hx3) (mem_glPi_true _ g') hg'
     obtain ⟨c'', hc''⟩ := exists_apply_ne hφ3 hψ'

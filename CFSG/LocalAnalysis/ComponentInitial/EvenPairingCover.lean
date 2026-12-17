@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,47 +17,6 @@ namespace EvenCoverPairing
 section Commutators
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left_eq (a a' b : G) :
-    ⁅a * a', b⁆ = a * ⁅a', b⁆ * a⁻¹ * ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right_eq (a b b' : G) :
-    ⁅a, b * b'⁆ = ⁅a, b⁆ * (b * ⁅a, b'⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_commutatorElement_mul (a b : G) : a * b * a⁻¹ = ⁅a, b⁆ * b := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_commutatorElement (g a b : G) :
-    ⁅g * a * g⁻¹, g * b * g⁻¹⁆ = g * ⁅a, b⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_eq_one_of_mem_center_left {a : G} (ha : a ∈ center G) (b : G) :
-    ⁅a, b⁆ = 1 := by
-  rw [commutatorElement_def, (mem_center_iff.mp ha b).symm]
-  group
-
-theorem commutatorElement_eq_one_of_mem_center_right (a : G) {b : G} (hb : b ∈ center G) :
-    ⁅a, b⁆ = 1 := by
-  rw [← commutatorElement_inv, commutatorElement_eq_one_of_mem_center_left hb, inv_one]
-
-theorem conj_eq_self_of_mem_center (g : G) {a : G} (ha : a ∈ center G) : g * a * g⁻¹ = a := by
-  rw [mem_center_iff.mp ha g, mul_inv_cancel_right]
-
-theorem conj_mem_commutator {H K : Subgroup G} {g : G} (hH : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (hK : ∀ x ∈ K, g * x * g⁻¹ ∈ K) {x : G} (hx : x ∈ ⁅H, K⁆) : g * x * g⁻¹ ∈ ⁅H, K⁆ := by
-  have h := mem_map_of_mem (MulAut.conj g).toMonoidHom hx
-  rw [map_commutator] at h
-  refine commutator_mono ?_ ?_ h
-  · rintro _ ⟨y, hy, rfl⟩
-    simpa using hH y hy
-  · rintro _ ⟨y, hy, rfl⟩
-    simpa using hK y hy
 
 theorem abelianization_of_eq_iff {Q : Subgroup G} (u u' : Q) :
     Group.Abelianization.of u = Group.Abelianization.of u' ↔ (u : G)⁻¹ * u' ∈ ⁅Q, Q⁆ := by
@@ -170,7 +131,7 @@ theorem conj_inv_mul_mem_of_lift (hη : Function.Surjective η)
   rw [mul_inv_rev, inv_inv] at h3
   rw [show (t * η s * t⁻¹)⁻¹ * η s' = t * ((η s)⁻¹ * a) * t⁻¹ * ((t * a * t⁻¹)⁻¹ * η s') by
     group]
-  exact mul_mem (conj_mem_commutator htQ htQ h1) h3
+  exact mul_mem (LargeExtraspecial.S14.conj_mem_commutator htQ htQ h1) h3
 
 theorem inv_mul_mem_of_abelianization_of_eq_mul (hη : Function.Surjective η)
     (hker : η.ker ≤ ⁅Q.comap η, Q.comap η⁆) {s s' s'' : E} (hs : η s ∈ Q) (hs' : η s' ∈ Q)
@@ -188,11 +149,6 @@ section Averaging
 
 variable {E J : Type*} [Group E] [Group J]
 
-theorem commutator_le_self (P : Subgroup E) : ⁅P, P⁆ ≤ P :=
-  commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem sq_mem_commutator_commutator {P : Subgroup E} (hDcen : ⁅⁅P, P⁆, P⁆ ≤ center E)
     (hsqP : ∀ b ∈ P, b ^ 2 ∈ ⁅P, P⁆) (hcomm : ∀ x ∈ ⁅P, P⁆, ∀ y ∈ ⁅P, P⁆, x * y = y * x) :
     ∀ x ∈ ⁅P, P⁆, x ^ 2 ∈ ⁅⁅P, P⁆, P⁆ := by
@@ -204,7 +160,7 @@ theorem sq_mem_commutator_commutator {P : Subgroup E} (hDcen : ⁅⁅P, P⁆, P�
     have hab : ⁅a, b⁆ ∈ ⁅P, P⁆ := commutator_mem_commutator ha hb
     have hz : ⁅⁅a, b⁆, b⁆ ∈ ⁅⁅P, P⁆, P⁆ := commutator_mem_commutator hab hb
     have h1 : ⁅a, b ^ 2⁆ = ⁅a, b⁆ * (⁅⁅a, b⁆, b⁆⁻¹ * ⁅a, b⁆) := by
-      rw [sq, commutatorElement_mul_right_eq, conj_eq_commutatorElement_mul, commutatorElement_inv]
+      rw [sq, commutatorElement_mul_right', conj_eq_commutator_mul, commutatorElement_inv]
     have hc := mem_center_iff.mp (inv_mem (hDcen hz)) ⁅a, b⁆
     have h2 : ⁅a, b⁆ ^ 2 = ⁅⁅a, b⁆, b⁆ * ⁅a, b ^ 2⁆ := by
       calc ⁅a, b⁆ ^ 2 = ⁅⁅a, b⁆, b⁆ * (⁅⁅a, b⁆, b⁆⁻¹ * ⁅a, b⁆ * ⁅a, b⁆) := by rw [sq]; group
@@ -260,7 +216,7 @@ theorem ker_le_commutator_commutator_comap [Finite J] (hη : Function.Surjective
     rw [← commutatorElement_inv]
     exact inv_mem (hDmem r hr a ha)
   have hDP' : ⁅⁅P, P⁆, P⁆ ≤ ⁅P, P⁆ := hD.trans hker
-  have hP'P : ⁅P, P⁆ ≤ P := commutator_le_self P
+  have hP'P : ⁅P, P⁆ ≤ P := Subgroup.commutator_le_self P
   have hsqP : ∀ b ∈ P, b ^ 2 ∈ ⁅P, P⁆ := fun b hb =>
     (mem_commutator_comap_iff hη hker).mpr (by rw [map_pow]; exact hVsq _ hb)
   have hsq := sq_mem_commutator_commutator hDcen hsqP hcomm
@@ -275,9 +231,9 @@ theorem ker_le_commutator_commutator_comap [Finite J] (hη : Function.Surjective
     rw [map_mul, map_mul, map_inv, htl]
     exact hTQ t t.2 _ hx
   have htlP' : ∀ t : T, ∀ x ∈ ⁅P, P⁆, tl t * x * (tl t)⁻¹ ∈ ⁅P, P⁆ := fun t x hx =>
-    conj_mem_commutator (htlP t) (htlP t) hx
+    LargeExtraspecial.S14.conj_mem_commutator (htlP t) (htlP t) hx
   have htlD : ∀ t : T, ∀ x ∈ ⁅⁅P, P⁆, P⁆, tl t * x * (tl t)⁻¹ ∈ ⁅⁅P, P⁆, P⁆ := fun t x hx =>
-    conj_mem_commutator (htlP' t) (htlP t) hx
+    LargeExtraspecial.S14.conj_mem_commutator (htlP' t) (htlP t) hx
   have : Fintype T := Fintype.ofFinite T
   set ρT : E → ZMod 2 := fun x => ∑ t : T, ρ (tl t * x * (tl t)⁻¹) with hρT
   have hρTadd : ∀ x ∈ ⁅P, P⁆, ∀ y ∈ ⁅P, P⁆, ρT (x * y) = ρT x + ρT y := fun x hx y hy => by
@@ -301,14 +257,14 @@ theorem ker_le_commutator_commutator_comap [Finite J] (hη : Function.Surjective
     intro a ha a' ha' b hb
     have h1 := hPP' a' ha' b hb
     have h2 := hDmem' a ha _ h1
-    rw [commutatorElement_mul_left_eq, conj_eq_commutatorElement_mul,
+    rw [commutatorElement_mul_left_eq_conj_mul, conj_eq_commutator_mul,
       hρTadd _ (mul_mem (hDP' h2) h1) _ (hPP' a ha b hb), hρTadd _ (hDP' h2) _ h1, hρTD _ h2,
       zero_add, add_comm]
   have hg_right : ∀ a ∈ P, ∀ b ∈ P, ∀ b' ∈ P, ρT ⁅a, b * b'⁆ = ρT ⁅a, b⁆ + ρT ⁅a, b'⁆ := by
     intro a ha b hb b' hb'
     have h1 := hPP' a ha b' hb'
     have h2 := hDmem' b hb _ h1
-    rw [commutatorElement_mul_right_eq, conj_eq_commutatorElement_mul,
+    rw [commutatorElement_mul_right', conj_eq_commutator_mul,
       hρTadd _ (hPP' a ha b hb) _ (mul_mem (hDP' h2) h1), hρTadd _ (hDP' h2) _ h1, hρTD _ h2,
       zero_add]
   have hg_wd : ∀ a ∈ P, ∀ a' ∈ P, ∀ b ∈ P, ∀ b' ∈ P, a⁻¹ * a' ∈ ⁅P, P⁆ → b⁻¹ * b' ∈ ⁅P, P⁆ →
@@ -350,7 +306,7 @@ theorem ker_le_commutator_commutator_comap [Finite J] (hη : Function.Surjective
     intro t ht a b ha hb hta htb
     change ρT ⁅_, _⁆ = ρT ⁅_, _⁆
     rw [← hρTconj ⟨t, ht⟩ ⁅sV (Group.Abelianization.of ⟨a, ha⟩), sV (Group.Abelianization.of ⟨b, hb⟩)⁆,
-      ← conj_commutatorElement]
+      ← commutatorElement_conj]
     exact hg_wd _ (htlP ⟨t, ht⟩ _ (hsV _)) _ (hsV _) _ (htlP ⟨t, ht⟩ _ (hsV _)) _ (hsV _)
       (hconjV t ht a ha hta) (hconjV t ht b hb htb)
   have hf0 := hpair f hf1 hf2 hf3
@@ -436,8 +392,8 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
       rw [MonoidHom.mem_ker, map_mul, map_inv, hrr, inv_mul_cancel]
     obtain ⟨k, hk', rfl⟩ : ∃ k ∈ η.ker, r' = r * k := ⟨r⁻¹ * r', hk, by group⟩
     obtain ⟨u, hu, rfl⟩ : ∃ u ∈ ⁅P, P⁆, s' = s * u := ⟨s⁻¹ * s', hss, by group⟩
-    rw [commutatorElement_mul_left_eq, commutatorElement_eq_one_of_mem_center_left (hcen hk'),
-      mul_one, mul_inv_cancel, one_mul, commutatorElement_mul_right_eq, hcomm1 r hr u hu,
+    rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_of_mem_center_left (hcen hk'),
+      mul_one, mul_inv_cancel, one_mul, commutatorElement_mul_right', hcomm1 r hr u hu,
       mul_one, mul_inv_cancel, mul_one]
   have hWlift : ∀ w : ↥⁅Q, Q⁆, ∃ r ∈ ⁅P, P⁆, η r = w := fun w => by
     obtain ⟨r, hr, h⟩ := (map_comap_commutator hη).ge w.2
@@ -462,7 +418,7 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
     induction hx using closure_induction with
     | mem x hx =>
       obtain ⟨r, hr, s, hs, rfl⟩ := hx
-      have h := commutatorElement_mul_right_eq r s s
+      have h := commutatorElement_mul_right' r s s
       rw [conj_eq_self_of_mem_center _ (hcenD r hr s hs), ← sq, ← sq,
         hcomm1 r hr _ (hsqP s hs)] at h
       exact h.symm
@@ -495,7 +451,7 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
     rw [Subgroup.coe_mul, hβ, hβ, hβ, hwd (rW w * rW w') (mul_mem (hrW w) (hrW w'))
       (rW (w * w')) (hrW _) (by rw [map_mul, hηrW, hηrW, hηrW, Subgroup.coe_mul]) (sV v)
       (hsV v) (sV v) (hsV v) (by rw [inv_mul_cancel]; exact one_mem _),
-      commutatorElement_mul_left_eq, conj_eq_self_of_mem_center _ (hcenD _ (hrW w') _ (hsV v))]
+      commutatorElement_mul_left_eq_conj_mul, conj_eq_self_of_mem_center _ (hcenD _ (hrW w') _ (hsV v))]
     exact mem_center_iff.mp (hcenD _ (hrW w) _ (hsV v)) _
   ·
     apply Subtype.ext
@@ -503,7 +459,7 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
       (sV v * sV v') (P.mul_mem (hsV v) (hsV v')) (sV (v * v')) (hsV _)
       (inv_mul_mem_of_abelianization_of_eq_mul hη hker (hsV v) (hsV v') (hsV _)
         (by rw [hsVx, hsVx, hsVx])),
-      commutatorElement_mul_right_eq, conj_eq_self_of_mem_center _ (hcenD _ (hrW w) _ (hsV v'))]
+      commutatorElement_mul_right', conj_eq_self_of_mem_center _ (hcenD _ (hrW w) _ (hsV v'))]
   ·
     refine le_antisymm ((closure_le _).mpr ?_) (hCD.le.trans ((Subgroup.commutator_def _ _).le.trans
       (closure_mono ?_)))
@@ -521,23 +477,23 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
       exact htQ _ hx
     have hgsV := hgP _ (hsV (Group.Abelianization.of ⟨a, ha⟩))
     apply Subtype.ext
-    rw [hform (g * rW ⟨w, hw⟩ * g⁻¹) (conj_mem_commutator hgP hgP (hrW _))
+    rw [hform (g * rW ⟨w, hw⟩ * g⁻¹) (LargeExtraspecial.S14.conj_mem_commutator hgP hgP (hrW _))
       (g * sV (Group.Abelianization.of ⟨a, ha⟩) * g⁻¹) hgsV ⟨t * w * t⁻¹, htw⟩
-      (by rw [map_mul, map_mul, map_inv, hg, hηrW]) _ ?_, conj_commutatorElement,
+      (by rw [map_mul, map_mul, map_inv, hg, hηrW]) _ ?_, commutatorElement_conj,
       conj_eq_self_of_mem_center _ (hcenD _ (hrW _) _ (hsV _))]
     rw [abelianization_of_eq_iff]
     have h0 := (abelianization_of_eq_iff _ _).mp (hsVx (Group.Abelianization.of ⟨a, ha⟩))
     simp only [map_mul, map_inv, hg] at h0 ⊢
     rw [show (t * η (sV (Group.Abelianization.of ⟨a, ha⟩)) * t⁻¹)⁻¹ * (t * a * t⁻¹) =
       t * ((η (sV (Group.Abelianization.of ⟨a, ha⟩)))⁻¹ * a) * t⁻¹ by group]
-    exact conj_mem_commutator htQ htQ h0
+    exact LargeExtraspecial.S14.conj_mem_commutator htQ htQ h0
   ·
     obtain ⟨x, rfl⟩ := hη a
     obtain ⟨y, rfl⟩ := hη b
     obtain ⟨z, rfl⟩ := hη c
     have hJ : ∀ x ∈ P, ∀ y ∈ P, ∀ z ∈ P, ⁅⁅x, y⁆, y * z * y⁻¹⁆ = ⁅⁅x, y⁆, z⁆ := by
       intro x hx y hy z hz
-      rw [conj_eq_commutatorElement_mul, commutatorElement_mul_right_eq,
+      rw [conj_eq_commutator_mul, commutatorElement_mul_right',
         hcomm1 _ (hPP' x hx y hy) _ (hPP' y hy z hz), one_mul,
         conj_eq_self_of_mem_center _ (hcenD _ (hPP' x hx y hy) z hz)]
     apply Subtype.ext

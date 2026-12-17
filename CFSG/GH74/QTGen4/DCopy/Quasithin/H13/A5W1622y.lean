@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622p
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622v
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622x
 public import CFSG.Quasithin.H13.A5W1620Ta
+import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 
 public section
 
@@ -85,7 +86,7 @@ theorem kbar_cases_L32_F4
           _ ≤ p ^ e := Nat.le_self_pow (by omega) p
       cases s
       · obtain ⟨K', _, _, hK', ⟨eK⟩⟩ := hSL
-        have h2 := card_statedSU_three_of hK'
+        have h2 := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK'
         rw [← Nat.card_congr eK.toEquiv, h504] at h2
         exact (sl3_su3_card_ne hq2 (Or.inl rfl)).2 h2.symm
       · obtain ⟨K', _, _, hK', ⟨eK⟩⟩ := hSL
@@ -203,7 +204,7 @@ theorem false_of_L32_F4
     have h2 : IsPGroup 2 ↥(S.WK K) := by
       have hT2 : IsPGroup 2 ↥S.Tv := hsyl.2.1
       exact hT2.to_le hWT
-    exact le_pCoreOf_of_normalizes (hWT.trans le_sup_right) (sup_le hK₀W hTW) h2
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' (hWT.trans le_sup_right) (sup_le hK₀W hTW) h2
   have hsylX : IsSylowTwoOf S.Tv (K₀ ⊔ S.Tv) :=
     C1GN.isSylowTwoOf_of_le hsyl le_sup_right (sup_le hK₀G S.Tv_le_Gv)
   have hred : IsTwoReducedIn (K₀ ⊔ S.Tv) (conjClosure S.V1 (K₀ ⊔ S.Tv)) :=

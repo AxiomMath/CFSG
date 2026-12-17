@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcConn
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningRoots
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
+import CFSG.Shared.ClassicalInvolution.WeakCT.Sides
 
 public section
 
@@ -103,13 +104,6 @@ theorem vuv_apply_zero_one (a b : F) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem uSL_one_mul_vSL_neg_one_mul_uSL_one :
-    (uSL (1 : F) * vSL (-1) * uSL 1 : SL2 F) = vSL (-1) * uSL 1 * vSL (-1) := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem scalar_inv_of_conj_swap (hF : ringChar F ≠ 2) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     {g : ModGL τ F} {μ μ' : F} (hμ' : μ' ≠ 0)
     (h1 : ∀ c : F, g * pinnedX τ F β c * g⁻¹ = pinnedX τ F (-β) (μ * c))
@@ -126,7 +120,7 @@ theorem scalar_inv_of_conj_swap (hF : ringChar F ≠ 2) {β : Fin τ.rank → �
     rw [hu, ← mul_assoc, hs, one_mul]
   have hY : ∀ c : F, pinnedX τ F (-β) c = ρ (vSL (ε * c)) := fun c => by
     rw [hv, ← mul_assoc, hε, one_mul]
-  have hbr := congrArg ρ (uSL_one_mul_vSL_neg_one_mul_uSL_one (F := F))
+  have hbr := congrArg ρ (RankThree.PartOne.KA5L.braid_one (K := F))
   rw [map_mul, map_mul, map_mul, map_mul, hu, hv] at hbr
   have hconj := congrArg (fun x => g * x * g⁻¹) hbr
   have e1 : ∀ x y z : ModGL τ F, g * (x * y * z) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) *
@@ -155,7 +149,7 @@ variable {F : Type} [Field F] {H : Type*} [Group H]
 theorem hom_ext_sl3_tv {f g : SL(3, F) →* H} (h01 : ∀ c, f (tv 0 1 c) = g (tv 0 1 c))
     (h10 : ∀ c, f (tv 1 0 c) = g (tv 1 0 c)) (h12 : ∀ c, f (tv 1 2 c) = g (tv 1 2 c))
     (h21 : ∀ c, f (tv 2 1 c) = g (tv 2 1 c)) : f = g := by
-  refine hom_ext_sl3 (hom_ext_sl2 (fun c => ?_) (fun c => ?_))
+  refine Phan.PhanE.sl3_hom_ext (hom_ext_sl2 (fun c => ?_) (fun c => ?_))
     (hom_ext_sl2 (fun c => ?_) (fun c => ?_))
   · change f (blk F 0 (tv 0 1 c)) = g (blk F 0 (tv 0 1 c))
     rw [blk_zero_tv01]
@@ -175,13 +169,6 @@ end Hom
 section Torus
 
 variable {k : Type} [Field k] [IsAlgClosed k]
-
-theorem exists_unit_pow_eq (x : kˣ) {n : ℕ} (hn : 0 < n) : ∃ z : kˣ, z ^ n = x := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (x : k) hn
-  have hz0 : z ≠ 0 := fun h => by
-    rw [h, zero_pow hn.ne'] at hz
-    exact x.ne_zero hz.symm
-  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
 
 theorem exists_torus_pow (r₁ r₂ : kˣ) {n : ℕ} (hn : 0 < n) :
     ∃ a b : kˣ, (a ^ 2 * b⁻¹) ^ n = r₁ ∧ (a⁻¹ * b ^ 2) ^ n = r₂ := by
@@ -263,16 +250,6 @@ section DiagAct
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootChar_one' (v : Fin τ.rank → ℤ) :
-    rootChar (1 : Fin τ.rank → Kˣ) v = 1 := by
-  simp [rootChar]
-
-theorem rootChar_neg' (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  have h := rootChar_add a v (-v)
-  rw [add_neg_cancel, rootChar_zero] at h
-  exact (inv_eq_of_mul_eq_one_right h.symm).symm
-
 variable (τ K) in
 @[expose] def diagActSubgroup (S : Set (Fin τ.rank → ℤ)) : Subgroup (ModGL τ K) where
   carrier := {g | ∃ a : Fin τ.rank → Kˣ, ∀ γ ∈ S, IsRoot τ γ → ∀ c : K,
@@ -284,13 +261,13 @@ variable (τ K) in
         g₁ * (g₂ * pinnedX τ K γ c * g₂⁻¹) * g₁⁻¹ := by group
       _ = _ := by
         rw [h₂ γ hγ hr, h₁ γ hγ hr, rootChar_mul, Units.val_mul, mul_assoc]
-  one_mem' := ⟨1, fun γ _ _ c => by simp [rootChar_one']⟩
+  one_mem' := ⟨1, fun γ _ _ c => by simp [RankThree.PartOne.KE.CTTorus.rootChar_one]⟩
   inv_mem' := by
     rintro g ⟨a, h⟩
     refine ⟨a⁻¹, fun γ hγ hr c => ?_⟩
     have h1 := h γ hγ hr ((((rootChar a γ)⁻¹ : Kˣ) : K) * c)
     rw [← mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul] at h1
-    rw [rootChar_inv_apply, inv_inv]
+    rw [HardMathSupport.C14Torus.rootChar_inv_left, inv_inv]
     calc g⁻¹ * pinnedX τ K γ c * g =
         g⁻¹ * (g * pinnedX τ K γ ((((rootChar a γ)⁻¹ : Kˣ) : K) * c) * g⁻¹) * g := by rw [h1]
       _ = _ := by group

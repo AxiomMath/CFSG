@@ -43,7 +43,7 @@ theorem le_nParam_of_tau {H T A U : Subgroup G} {f : ℕ} (hT : IsSylowIn 2 T H)
       rw [e]
       exact H.mul_mem (H.mul_mem hh (hAH hx)) (H.inv_mem hh)
     · rintro _ ⟨h, hh, rfl⟩
-      exact isElemAbelian_map' _ hA
+      exact SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hA
     · rintro _ ⟨h, hh, rfl⟩ g hg
       exact ⟨g * h, H.mul_mem hg hh, by rw [A1b.conjSub_mul]⟩
   have hAΩ : A ∈ Ω := ⟨1, H.one_mem, (A1b.conjSub_one A).symm⟩

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Co1BS0
 public import CFSG.Certificates.Kernel.Co1BSpinSound
 public import CFSG.Certificates.Kernel.Co1BSound
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -14,7 +15,7 @@ theorem okC131_cases {c : Char} (h : okC131 c = true) :
     (Nat.blt 47 c.toNat = true → c.isDigit = true ∧ nlSp c = c ∧ (c == ' ') = false) ∧
       (Nat.blt 47 c.toNat = false → nlSp c = ' ') := by
   unfold okC131 at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KC.SurjK.Pf.strictB_m] at h
   have hn : (47 < c.toNat ∧ c.toNat < 58) ∨ c.toNat = 32 ∨ c.toNat = 10 := by
     revert h
     cases h1 : Nat.blt 47 c.toNat <;> cases h2 : Nat.blt c.toNat 58 <;>
@@ -41,10 +42,6 @@ theorem nums131R_cons (c : Char) (cs : List Char) (v : Nat) (b : Bool) :
     nums131R (c :: cs) v b = Bool.rec (motive := fun _ => List Nat)
       (Bool.rec (motive := fun _ => List Nat) (nums131R cs 0 false) (v :: nums131R cs 0 false) b)
       (nums131R cs (Nat.add (Nat.mul v 10) (Nat.sub c.toNat 48)) true) (Nat.blt 47 c.toNat) := rfl
-
-theorem decVal_snoc (ds : List Char) (c : Char) :
-    CFSG.KC.Str.decVal (ds ++ [c]) = CFSG.KC.Str.decVal ds * 10 + (c.toNat - 48) := by
-  simp [CFSG.KC.Str.decVal, List.foldl_append]
 
 theorem scan131_aux :∀ (cs acc : List Char), good131R cs = true → (∀ c ∈ acc, c.isDigit = true) →
     ((List.splitOnPPrepend (· == ' ') (cs.map nlSp) acc).all fun p => p.all Char.isDigit) = true ∧
@@ -80,7 +77,7 @@ theorem scan131_aux :∀ (cs acc : List Char), good131R cs = true → (∀ c ∈
         · exact hdig
         · exact hacc x hx)
       refine ⟨g, ?_⟩
-      rw [e, List.reverse_cons, decVal_snoc]
+      rw [e, List.reverse_cons, CFSG.KC.Th.Spec.plDecVal_snoc]
       rfl
 
 theorem scan131 (cs : List Char) (h : good131R cs = true) :

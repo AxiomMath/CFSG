@@ -85,7 +85,7 @@ theorem isPGroup_center_of_oddCoreIn_eq_bot {H L : Subgroup G} (hLH : L ≤ H)
     exact (Nat.not_odd_iff_even.mpr even_two) h2
   have hObot : O = ⊥ := by
     rw [eq_bot_iff, ← hO]
-    exact le_oddCoreIn_of_odd hOH hnorm hodd
+    exact Out21.le_oddCoreIn' hOH hnorm hodd
   intro z
   have hz : ((z : ↥L) : G) ∈ Z := ⟨z, z.2, rfl⟩
   set w : G := ((z : ↥L) : G)

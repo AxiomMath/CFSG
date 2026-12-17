@@ -52,7 +52,7 @@ theorem false_of_lineN₀_eq {a d x y : G} (C : LineConf D a d x y) {K : Type*} 
   have hw2 := hext.mul_self_eq_one hK2 hw
   have hx'D : n * x * n⁻¹ ∈ D := conj_mem_of_isClass C.isClass n C.hx
   have hcomm : Commute x (n * x * n⁻¹) := by
-    rw [commute_iff_mul_sq_eq_one (hD.mul_self_eq_one C.hx) (hD.mul_self_eq_one hx'D)]
+    rw [commute_iff_sq_eq_one (hD.mul_self_eq_one C.hx) (hD.mul_self_eq_one hx'D)]
     rw [show x * (n * x * n⁻¹) = x * n * x⁻¹ * n⁻¹ by rw [hD.inv_eq C.hx]; group, sq]
     exact hw2
   exact hnNa (C.mem_Na_of_commute hnN hcomm)

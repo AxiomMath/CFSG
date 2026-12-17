@@ -177,17 +177,17 @@ theorem exists_spFrame_matrix (hD : SpBlockExists K ℓ D c) (hℓ : 1 ≤ ℓ) 
         Φ (d, w) = Φ (fun i => (c ^ k i) (d i), w) := by
     intro k d w
     have h1 : Q' *ᵥ Φ (d, w) = dCoords β eι eκ (d, w) ∘ ε := by
-      rw [hQ', LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe, hΨ'symm]
+      rw [hQ', LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap, hΨ'symm]
     have h2 : ∀ z, Q *ᵥ z = Ψ' z := fun z => by
-      rw [hQ, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe]
+      rw [hQ, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap]
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, h1, submatrix_mulVec_equiv,
       Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id, ← dCoords_mul, h2, hΨ'app]
   refine ⟨Fintype.card ι, Fintype.card κ, ε, A₀, fun x hx => ?_, fun k => ?_⟩
   · obtain ⟨k, hk⟩ := hΦS (Matrix.toLinAlgEquiv' x) ⟨x, hx, rfl⟩
     refine ⟨k ∘ eι.symm, ?_⟩
     rw [hA₀v, hA₀i]
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
     rw [hkey]
     have h1 := hk d w

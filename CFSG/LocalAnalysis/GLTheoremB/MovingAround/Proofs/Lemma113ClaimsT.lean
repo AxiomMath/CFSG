@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsI3011
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -256,14 +259,10 @@ theorem comm_E {c w : G} (hc : c ∈ E) (hw : w ∈ T) : ∃ k : Fin 3, ⁅c, w�
   obtain ⟨k, q, hq, rfl⟩ := h.E_decomp hc
   exact ⟨k, h.comm_Qe_pow hq hw k⟩
 
-omit [Finite G] h in
-theorem comm_mem_T {x y : G} (hx : x ∈ T) (hy : y ∈ T) : ⁅x, y⁆ ∈ T :=
-  T.mul_mem (T.mul_mem (T.mul_mem hx hy) (T.inv_mem hx)) (T.inv_mem hy)
-
 omit [Finite G] in
 theorem comm_mem_E {x y : G} (hx : x ∈ T) (hy : y ∈ T) : ⁅x, y⁆ ∈ E := by
   have hxy : x * y * x⁻¹ ∈ T := T.mul_mem (T.mul_mem hx hy) (T.inv_mem hx)
-  refine h.mem_E (Hyp.comm_mem_T hx hy) ?_
+  refine h.mem_E (comm_mem_T hx hy) ?_
   rw [commutatorElement_def x y, h.θ_mul hxy (T.inv_mem hy), h.θ_conj hx hy, h.θ_inv hy,
     mul_inv_cancel]
 
@@ -323,14 +322,6 @@ theorem comm_mul_central_left {x z c : G} (hc : z * c = c * z) : ⁅x * c, z⁆ 
   calc ⁅x * c, z⁆ = x * (c * z) * c⁻¹ * x⁻¹ * z⁻¹ := by simp only [commutatorElement_def]; group
     _ = x * (z * c) * c⁻¹ * x⁻¹ * z⁻¹ := by rw [hc]
     _ = ⁅x, z⁆ := by simp only [commutatorElement_def]; group
-
-omit h in
-omit [Finite G] in
-theorem comm_mul_central_right {x y c : G} (hc : x * c = c * x) : ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  have hc' : c * x⁻¹ = x⁻¹ * c := ((show Commute x c from hc).inv_left).eq.symm
-  calc ⁅x, y * c⁆ = x * y * (c * x⁻¹) * c⁻¹ * y⁻¹ := by simp only [commutatorElement_def]; group
-    _ = x * y * (x⁻¹ * c) * c⁻¹ * y⁻¹ := by rw [hc']
-    _ = ⁅x, y⁆ := by simp only [commutatorElement_def]; group
 
 theorem comm_mul_left {x y z : G} (hx : x ∈ T) (hy : y ∈ T) (hz : z ∈ T) :
     ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
@@ -515,7 +506,7 @@ theorem F_comm {F : Subgroup G} (hFT : F ≤ T) (hmF : ∀ x ∈ F, m * x * m⁻
   have hcq : ∀ x ∈ T, ∀ y ∈ T, ∀ q ∈ Q0, ∀ q' ∈ Q0, ⁅x * q, y * q'⁆ = ⁅x, y⁆ := by
     intro x hx y hy q hq q' hq'
     rw [comm_mul_central_left (h.Qcent _ (T.mul_mem hy (h.QT hq')) q hq),
-      comm_mul_central_right (h.Qcent x hx q' hq')]
+      OddStandard.SmallF3.Omega.commutatorElement_mul_right_central (h.Qcent x hx q' hq')]
   have hβ := vanishing_V1 h.Qel h.Qcard h.mQ h.m13Q h.exists_moved (fun a b => ⁅σ a, σ b⁆)
     (fun a ha b hb => h.comm_mem_Q (hσT a ha) (hσT b hb))
     (fun a ha a' ha' b hb => by
@@ -530,7 +521,7 @@ theorem F_comm {F : Subgroup G} (hFT : F ≤ T) (hmF : ∀ x ∈ F, m * x * m⁻
         (σ (b * b')) (hσF _ (Q0.mul_mem hb hb'))
         (by rw [h.θ_mul (hσT b hb) (hσT b' hb'), hσθ b hb, hσθ b' hb', hσθ _ (Q0.mul_mem hb hb')])
       show ⁅σ a, σ (b * b')⁆ = ⁅σ a, σ b⁆ * ⁅σ a, σ b'⁆
-      rw [hqe, comm_mul_central_right (h.Qcent _ (hσT a ha) q hq),
+      rw [hqe, OddStandard.SmallF3.Omega.commutatorElement_mul_right_central (h.Qcent _ (hσT a ha) q hq),
         h.comm_mul_right (hσT a ha) (hσT b hb) (hσT b' hb')])
     (fun a _ => commutatorElement_self _)
     (fun a ha b hb => by

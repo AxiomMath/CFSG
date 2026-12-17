@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22InS3
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyNineDecomp
 import CFSG.GroupTheory.ThompsonOffender
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtyNineAbFinal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -16,17 +17,12 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace InS3
 
-private theorem pRank_eq_pRank_group (X : Subgroup G) :
-    CFSG.Open.pRank 2 X = CFSG.pRank 2 ↥X := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top,
-    CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-
 theorem le_thompsonJ_of_max {X A : Subgroup G} (hAX : A ≤ X)
     (hAel : IsElemAbelian 2 A) (hAcard : Nat.card A = 2 ^ CFSG.Open.pRank 2 X) :
     A ≤ InS3.thompsonJ X := by
   have hcardX : Nat.card (A.subgroupOf X) = 2 ^ CFSG.pRank 2 ↥X := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAX).toEquiv, hAcard,
-      pRank_eq_pRank_group]
+      GH74.GLS.Th2.Obs.open_pRank_eq_pRank]
   have hAelX : CFSG.IsElementaryAbelian 2 (A.subgroupOf X) := by
     have : CFSG.IsElementaryAbelian 2 A := hAel.isElementaryAbelian
     exact CFSG.IsElementaryAbelian.subgroupOf (p := 2) hAX
@@ -46,7 +42,7 @@ theorem thompsonJ_le_of_forall_max {X Y : Subgroup G}
     exact h (B.map X.subtype) (Subgroup.map_subtype_le B)
       ((CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr hB.1).map X.subtype)
       (by rw [Subgroup.card_map_of_injective X.subtype_injective, hB.2,
-        pRank_eq_pRank_group]) ⟨x, hx, rfl⟩
+        GH74.GLS.Th2.Obs.open_pRank_eq_pRank]) ⟨x, hx, rfl⟩
   have h2 : (CFSG.elemThompson ↥X 2).map X.subtype ≤ Y :=
     Subgroup.map_le_iff_le_comap.mpr hmain
   simpa [InS3.thompsonJ, CFSG.inSubgroup] using h2
@@ -98,7 +94,7 @@ private theorem exists_pCoreOf_sup_decomp (D : Data G) (Ch : Choice2011 G)
   have hS_eq : c.L ⊔ D.T = S := sup_eq_sup_centTV D Ch h4 h23 h1930 c
   have hrS : r ∈ S := by
     rw [← hS_eq]
-    exact uc22main1_pCoreOf_le _ hr
+    exact uc22p20b_pCoreOf_le _ hr
   have hnormS : S ≤ Subgroup.normalizer (c.L : Set G) :=
     sup_le (Subgroup.le_normalizer (H := c.L)) (inf_le_left.trans c.hL.1.1)
   have : (c.L.subgroupOf S).Normal :=
@@ -134,11 +130,11 @@ private theorem exists_pCoreOf_sup_decomp (D : Data G) (Ch : Choice2011 G)
 private theorem pCoreOf_L_of_mem_pCoreOf (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch)
     {l : G} (hlL : l ∈ c.L) (hlR : l ∈ CFSG.Open.pCoreOf 2 (c.L ⊔ D.T)) :
     l ∈ CFSG.Open.pCoreOf 2 c.L := by
-  refine uc22main1_le_pCoreOf (K := c.L)
-    (P := CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) ⊓ c.L) inf_le_right ?_ ?_ ⟨hlR, hlL⟩
+  refine uc22main1_le_pCoreOf (Y := c.L)
+    (W := CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) ⊓ c.L) inf_le_right ?_ ?_ ⟨hlR, hlL⟩
   · exact (uc22main1_isPGroup_pCoreOf (c.L ⊔ D.T)).to_le inf_le_left
   · intro k hk y hy
-    exact ⟨uc22main1_conj_mem_pCoreOf_self ((le_sup_left : c.L ≤ c.L ⊔ D.T) hk) hy.1,
+    exact ⟨Quasithin.H13.kzPCoreOfConj_kz3 ((le_sup_left : c.L ≤ c.L ⊔ D.T) hk) hy.1,
       c.L.mul_mem (c.L.mul_mem hk hy.2) (c.L.inv_mem hk)⟩
 
 private theorem exists_pCoreOf_L_mul_centTV_of_mem (D : Data G) (Ch : Choice2011 G)
@@ -154,12 +150,12 @@ private theorem cent_sup_le_pCoreOf (D : Data G) (Ch : Choice2011 G) (h4 : S23_4
     (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch) :
     (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G) ≤
       CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) :=
-  uc22main1_le_pCoreOf (K := c.L ⊔ D.T)
-    (P := (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G)) inf_le_left
+  uc22main1_le_pCoreOf (Y := c.L ⊔ D.T)
+    (W := (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G)) inf_le_left
     (isPGroup_sup_inf_centralizer_V D Ch h4 h23 h1930 c)
     (conj_mem_sup_inf_centralizer_V D Ch c)
 
-private theorem pCoreOf_le_cent_sup (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
+public theorem pCoreOf_le_cent_sup (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
     (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch) :
     CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) ≤ Subgroup.centralizer (c.V : Set G) := by
   have hO2L := pCoreOf_L_eq_cent D Ch h4 h23 h1930 c
@@ -177,7 +173,7 @@ theorem cent_sup_eq_pCoreOf (D : Data G) (Ch : Choice2011 G)
     (c.L ⊔ D.T) ⊓ Subgroup.centralizer (c.V : Set G) =
       CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) :=
   le_antisymm (cent_sup_le_pCoreOf D Ch h4 h23 h1930 c)
-    (le_inf (uc22main1_pCoreOf_le _) (pCoreOf_le_cent_sup D Ch h4 h23 h1930 c))
+    (le_inf (uc22p20b_pCoreOf_le _) (pCoreOf_le_cent_sup D Ch h4 h23 h1930 c))
 
 end Ctx23L
 

@@ -139,8 +139,8 @@ private lemma ifield_Tinv_mem_siegelY {ι F : Type} [Fintype ι] [DecidableEq ι
     rw [← hb']
     exact hb
   intro x hx
-  rw [← siegelMovedSpace_eq (Q := Q) (P := P) (P' := P') h] at hx
-  rw [← siegelMovedSpace_eq (Q := Q) (P := P) (P' := P') h]
+  rw [← Radical.frame_movedSpace_eq (Q := Q) (P := P) (P' := P') h] at hx
+  rw [← Radical.frame_movedSpace_eq (Q := Q) (P := P) (P' := P') h]
   induction hx using Submodule.span_induction with
   | mem w hw =>
       obtain ⟨g, hg, v, rfl⟩ := hw

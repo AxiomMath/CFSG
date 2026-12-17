@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.Models.PGLOrders
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -64,9 +70,6 @@ theorem eq_bot_of_normal_isPGroup_two_perm_three {K : Subgroup (Equiv.Perm (Fin 
   rw [pow_succ, pow_two, htt, one_mul] at hg3
   exact hg3
 
-theorem card_alternatingGroup_four : Nat.card (alternatingGroup (Fin 4)) = 12 :=
-  alternatingGroup.card_of_card_eq_four (by simp)
-
 theorem card_le_four_of_normal_isPGroup_two
     {H : Subgroup (Equiv.Perm (Fin 3) × alternatingGroup (Fin 4))} (hHn : H.Normal)
     (hH2 : IsPGroup 2 H) : Nat.card H ≤ 4 := by
@@ -93,41 +96,6 @@ theorem card_le_four_of_normal_isPGroup_two
 section PCore
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem normalizer_le_normalizer_centralizer (H : Subgroup X) :
-    Subgroup.normalizer (H : Set X) ≤
-      Subgroup.normalizer (Subgroup.centralizer (H : Set X) : Set X) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro g
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg h hh
-    have h' : n⁻¹ * h * n ∈ H := (hn _).mpr (by simpa [mul_assoc] using hh)
-    have := hg _ h'
-    calc h * (n * g * n⁻¹) = n * (n⁻¹ * h * n * g) * n⁻¹ := by group
-      _ = n * (g * (n⁻¹ * h * n)) * n⁻¹ := by rw [this]
-      _ = n * g * n⁻¹ * h := by group
-  · intro hg h hh
-    have h' : n * h * n⁻¹ ∈ H := (hn h).mp hh
-    have := hg _ h'
-    have h2 : n * (h * g) * n⁻¹ = n * (g * h) * n⁻¹ := by
-      calc n * (h * g) * n⁻¹ = n * h * n⁻¹ * (n * g * n⁻¹) := by group
-        _ = n * g * n⁻¹ * (n * h * n⁻¹) := this
-        _ = n * (g * h) * n⁻¹ := by group
-    simpa using h2
-
-omit [Finite X] in
-theorem centralizer_zpowers_eq (c : X) :
-    Subgroup.centralizer ((Subgroup.zpowers c : Subgroup X) : Set X) =
-      Subgroup.centralizer ({c} : Set X) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite X] in
-theorem centralizer_eq_of_zpowers_eq {c d : X} (h : Subgroup.zpowers c = Subgroup.zpowers d) :
-    Subgroup.centralizer ({c} : Set X) = Subgroup.centralizer ({d} : Set X) := by
-  rw [← centralizer_zpowers_eq, h, centralizer_zpowers_eq]
 
 omit [Finite X] in
 theorem map_inSubgroup_pCore_two {X' : Type} [Group X'] (φ : X ≃* X') (H : Subgroup X) :
@@ -163,9 +131,9 @@ theorem normalizer_zpowers_le_normalizer_pCore (c : X) :
     Subgroup.normalizer (Subgroup.zpowers c : Set X) ≤
       Subgroup.normalizer
         (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({c} : Set X)) : Set X) := by
-  refine (normalizer_le_normalizer_centralizer (Subgroup.zpowers c)).trans ?_
-  rw [centralizer_zpowers_eq]
-  exact CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map _ _
+  refine (normalizer_le_normalizer_CE (Subgroup.zpowers c)).trans ?_
+  rw [centralizer_zpowers']
+  exact normalizer_le_normalizer_characteristic_map _ _
     inferInstance
 
 theorem j2_card_pCore_two_centralizer_le_four (h415 : Sec4.Item4_15)
@@ -180,7 +148,7 @@ theorem j2_card_pCore_two_centralizer_le_four (h415 : Sec4.Item4_15)
   set V := inSubgroup (CFSG.pCore 2) C with hV
   have hVC : V ≤ C := Subgroup.map_subtype_le _
   have hCN : C ≤ N := by
-    rw [hC, hN, ← centralizer_zpowers_eq]
+    rw [hC, hN, ← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hVN : V ≤ N := hVC.trans hCN
   have hVn : (V.subgroupOf N).Normal :=
@@ -223,11 +191,6 @@ theorem sup_zpowers_eq_of_not_mem (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* 
     exact hxA (heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers x))
   · exact Subgroup.eq_of_le_of_card_ge hle (by rw [h, h27])
 
-omit [Finite X] in
-theorem commute_of_mem_inf_centralizer {P : Subgroup X} {z y : X}
-    (hz : z ∈ P ⊓ Subgroup.centralizer (P : Set X)) (hy : y ∈ P) : y * z = z * y :=
-  Subgroup.mem_centralizer_iff.mp hz.2 y hy
-
 theorem j2_mem_inf_centralizer_eq (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* NativeSporadic.J2)) (P : Sylow 3 X) {u w : X}
     (hu : u ∈ (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X)) (hu1 : u ≠ 1)
@@ -237,7 +200,7 @@ theorem j2_mem_inf_centralizer_eq (h415 : Sec4.Item4_15)
   obtain ⟨⟨-, -, -, hZ3⟩, -, hexp⟩ := hHeis
   set Z := (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) with hZdef
   have hZ3' : Nat.card Z = 3 := by
-    rw [hZdef, ← Sec14.map_subtype_center_eq,
+    rw [hZdef, ← map_center,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact hZ3
   have hu3 : u ^ 3 = 1 := by
@@ -357,33 +320,6 @@ theorem j2_zpowers_conj_of_eq (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* Nati
       _ = a * w * u := by rw [hwdef]; group
       _ = a * (u * u * u) := by rw [h]; group
       _ = a := by rw [hu3, mul_one]
-
-omit [Finite X] in
-theorem closure_pair_inv_right (a b : X) :
-    Subgroup.closure {a, b⁻¹} = Subgroup.closure ({a, b} : Set X) := by
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro y (rfl | rfl)
-    · exact Subgroup.subset_closure (Set.mem_insert _ _)
-    · exact inv_mem (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
-  · rw [Subgroup.closure_le]
-    rintro y (rfl | rfl)
-    · exact Subgroup.subset_closure (Set.mem_insert _ _)
-    · have : y⁻¹ ∈ Subgroup.closure {a, y⁻¹} :=
-        Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-      simpa using inv_mem this
-
-omit [Finite X] in
-theorem conjugate_eq_of_mem_normalizer {H : Subgroup X} {x : X}
-    (hx : x ∈ Subgroup.normalizer (H : Set X)) : conjugate H x = H := by
-  rw [conjugate]
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (inv_mem hx)
-
-omit [Finite X] in
-theorem mem_normalizer_of_conjugate_eq {H : Subgroup X} {x : X} (h : conjugate H x = H) :
-    x ∈ Subgroup.normalizer (H : Set X) := by
-  rw [conjugate] at h
-  simpa using inv_mem (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
 
 theorem j2_exists_maxInvariant_ne_inf_ne_bot (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* NativeSporadic.J2)) (P : Sylow 3 X) {A : Subgroup X}
@@ -525,7 +461,7 @@ theorem j2_exists_maxInvariant_ne_inf_ne_bot (h415 : Sec4.Item4_15)
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
     rw [hcomm] at hm
     have hm' := Subgroup.mem_map_of_mem (P : Subgroup X).subtype hm
-    rw [Sec14.map_subtype_center_eq] at hm'
+    rw [map_center] at hm'
     have heq : ((P : Subgroup X).subtype
         ⁅(⟨c⁻¹, inv_mem hc⟩ : ↥(P : Subgroup X)), ⟨x⁻¹, inv_mem hxP⟩⁆) =
           c⁻¹ * (x⁻¹ * c * x) := by
@@ -571,7 +507,7 @@ theorem j2_exists_maxInvariant_ne_inf_ne_bot (h415 : Sec4.Item4_15)
         have huu : (u * u)⁻¹ = u := inv_eq_iff_mul_eq_one.mpr hu3
         rw [inv_inv, hbx', ← mul_assoc, hcb, mul_assoc, mul_inv_cancel, mul_one, huu]
       have := j2_zpowers_conj_of_eq h415 hX P hAP hA9 haA (inv_mem hbA)
-        (by rw [closure_pair_inv_right]; exact hab) hxa hinv.symm hφZ hker
+        (by rw [closure_pair_inv]; exact hab) hxa hinv.symm hφZ hker
       rcases this with h' | h'
       · left
         rw [h', Subgroup.zpowers_inv]
@@ -582,14 +518,14 @@ theorem j2_exists_maxInvariant_ne_inf_ne_bot (h415 : Sec4.Item4_15)
     exact ⟨x, hxP, rfl⟩
   have hne : S ≠ conjugate S x := by
     intro h
-    have hxN : x ∈ Subgroup.normalizer (S : Set X) := mem_normalizer_of_conjugate_eq h.symm
+    have hxN : x ∈ Subgroup.normalizer (S : Set X) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h.symm
     have hPN : (P : Subgroup X) ≤ Subgroup.normalizer (S : Set X) := by
       rw [← hPx]
       exact sup_le hS.prop.2.2 (Subgroup.zpowers_le.mpr hxN)
     have hsub : maxInvariantPiSubgroups ⊤ A (piOf 2) ⊆ {S} := by
       rw [hSP]
       rintro _ ⟨y, hy, rfl⟩
-      exact conjugate_eq_of_mem_normalizer (hPN hy)
+      exact CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hPN hy)
     have := Set.ncard_le_ncard hsub (Set.finite_singleton S)
     rw [hS3, Set.ncard_singleton] at this
     norm_num at this
@@ -599,12 +535,12 @@ theorem j2_exists_maxInvariant_ne_inf_ne_bot (h415 : Sec4.Item4_15)
     refine fun hbot => hVb1 (eq_bot_iff.mpr ?_)
     rw [← hbot]
     refine le_inf hVbS ?_
-    rw [centralizer_eq_of_zpowers_eq h.symm, ← conjugate_inSubgroup_pCore_centralizer]
+    rw [centralizer_singleton_eq_of_zpowers_eq h.symm, ← conjugate_inSubgroup_pCore_centralizer]
     exact Subgroup.map_mono hVaS
   · refine fun hbot => hVa1 (eq_bot_iff.mpr ?_)
     rw [← hbot]
     refine le_inf hVaS ?_
-    rw [centralizer_eq_of_zpowers_eq h.symm, ← conjugate_inSubgroup_pCore_centralizer]
+    rw [centralizer_singleton_eq_of_zpowers_eq h.symm, ← conjugate_inSubgroup_pCore_centralizer]
     exact Subgroup.map_mono hVbS
 
 end Signalizer

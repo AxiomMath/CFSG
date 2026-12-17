@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.I112Ctx
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs105
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1314
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Facts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem i114At_of_facts (Tb : Tables112) (TL : TableL2) (TT : Tables112Types)
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.isComponentOf_barX_of_glaPComponent hK
   have hBbar : IsElemAbelian 3 (barX 3 X B) := isElemAbelian_barX hB3
   have hZ' : Nat.card (Subgroup.center ↥(barX 3 X K)) = 3 := by
-    rw [← card_center_of_mulEquiv (quotEquivBarX hp hK.1 hK.2.1)]
+    rw [← card_center_transfer (quotEquivBarX hp hK.1 hK.2.1)]
     exact hZ
   have hcat' : catalogIs (↥(barX 3 X K) ⧸ Subgroup.center ↥(barX 3 X K)) S9.isL3char2 :=
     catalogIs_center_quot_of_mulEquiv (quotEquivBarX hp hK.1 hK.2.1) hcat

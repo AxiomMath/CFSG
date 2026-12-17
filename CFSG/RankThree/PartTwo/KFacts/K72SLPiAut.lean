@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 
@@ -30,23 +33,6 @@ theorem frobGL_mul_apply (σ τ : K ≃+* K) (A : GL (Fin 3) K) :
   rw [coe_frobGL, coe_frobGL, coe_frobGL]
   ext i j
   rfl
-
-theorem trace_frobGL (σ : K ≃+* K) (A : GL (Fin 3) K) :
-    ((frobGL σ A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      σ ((A : Matrix (Fin 3) (Fin 3) K).trace) := by
-  rw [coe_frobGL, AddMonoidHom.map_trace σ]
-
-theorem trace_conj_gl (H A : GL (Fin 3) K) :
-    ((H * A * H⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      (A : Matrix (Fin 3) (Fin 3) K).trace := by
-  rw [Units.val_mul, Units.val_mul]
-  exact Matrix.trace_units_conj H _
-
-theorem trace_conj_gl' (H A : GL (Fin 3) K) :
-    ((H⁻¹ * A * H : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      (A : Matrix (Fin 3) (Fin 3) K).trace := by
-  have h := trace_conj_gl H⁻¹ A
-  rwa [inv_inv] at h
 
 theorem coe_torusHom_inv (μ : Kˣ) :
     ((torusHom (μ, μ⁻¹) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -130,7 +116,7 @@ theorem trace_fixed_of_field {ζ : MulAut (slPi π 3 q K)} {σ : K ≃+* K} {H :
       ((s : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace := by
   have e := congrArg (fun x : slPi π 3 q K => ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace)
     hs
-  rwa [hζ s, trace_conj_gl, trace_frobGL, trace_conj_gl'] at e
+  rwa [hζ s, trace_conj_gl, trace_frobGL, trace_inv_conj] at e
 
 theorem eq_smul_one_of_commute_diagonal {d₀ d₁ d₂ : K} (h01 : d₀ ≠ d₁) (h02 : d₀ ≠ d₂)
     (h12 : d₁ ≠ d₂) {M : Matrix (Fin 3) (Fin 3) K}
@@ -208,15 +194,6 @@ section Linear
 
 variable {K : Type} [Field K]
 
-theorem eq_of_descendAut_eq {β γ : MulAut (SpecialLinearGroup (Fin 3) K)}
-    (h : descendAut 3 K β = descendAut 3 K γ) : β = γ := by
-  have : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
-  apply mulAut_eq_of_inv_mul_mem_center
-  intro g
-  rw [← scalars_eq_center, ← ker_proj, MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one,
-    ← descendAut_proj, ← descendAut_proj, h]
-
 theorem exists_eq_slConjugation_of_descendAut_mem {β : MulAut (SpecialLinearGroup (Fin 3) K)}
     (hD : descendAut 3 K β ∈ linearAutGroup 3 K) :
     ∃ A : GL (Fin 3) K, β = slConjugation 3 K A := by
@@ -260,19 +237,6 @@ end Linear
 section Unitary
 
 variable {p f : ℕ} {K : Type} [Field K]
-
-theorem eq_of_centerDescend_eq (h : UnitaryFieldData p f K) (hq2 : 2 < p ^ f)
-    {β γ : MulAut (unitarySU p f K 3)}
-    (hβγ : MulAut.congr (suCenterEquiv h hq2) (centerDescend _ β) =
-      MulAut.congr (suCenterEquiv h hq2) (centerDescend _ γ)) : β = γ := by
-  have : Group.IsPerfect (unitarySU p f K 3) := isPerfect_unitarySU_three h hq2
-  have hγ' : centerDescend _ β = centerDescend _ γ := (MulAut.congr _).injective hβγ
-  apply mulAut_eq_of_inv_mul_mem_center
-  intro g
-  have h1 := congrArg (fun τ : MulAut (unitarySU p f K 3 ⧸ Subgroup.center _) =>
-    τ (g : unitarySU p f K 3 ⧸ Subgroup.center _)) hγ'
-  simp only [centerDescend_mk] at h1
-  exact QuotientGroup.eq.mp h1.symm
 
 theorem exists_conj_of_psuConj_mem (h : UnitaryFieldData p f K) (hq2 : 2 < p ^ f)
     {ζ : MulAut (slPi false 3 (p ^ f) K)}
@@ -372,12 +336,6 @@ theorem mem_torusPow {μ a b : Kˣ} (ha : a ∈ Subgroup.zpowers μ)
     (hb : b ∈ Subgroup.zpowers μ) : torusHom (a, b) ∈ torusPow μ :=
   ⟨(a, b), Subgroup.mem_prod.mpr ⟨ha, hb⟩, rfl⟩
 
-theorem pow_eq_one_of_mem_zpowers {G : Type*} [Group G] {μ x : G} {k : ℕ} (hμ : μ ^ k = 1)
-    (hx : x ∈ Subgroup.zpowers μ) : x ^ k = 1 := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hμ,
-    _root_.one_zpow]
-
 theorem isPGroup_torusPow {μ : Kˣ} {k : ℕ} (hμ : μ ^ 3 ^ k = 1) :
     IsPGroup 3 (torusPow μ) := by
   apply IsPGroup.map
@@ -410,7 +368,7 @@ theorem isPGroup_zpowers_cycThree :
   rintro ⟨g, hg⟩
   refine ⟨1, Subtype.ext ?_⟩
   simp only [SubgroupClass.coe_pow, OneMemClass.coe_one, pow_one]
-  exact pow_eq_one_of_mem_zpowers cycThree_pow_three hg
+  exact pow_eq_one_of_mem_zpowers Sec13.RonanItem137PGL.cycThree_cube hg
 
 theorem isPGroup_cycTorus {μ : Kˣ} {k : ℕ} (hμ : μ ^ 3 ^ k = 1) :
     IsPGroup 3 (Subgroup.zpowers (cycThree : GL (Fin 3) K) ⊔ torusPow μ : Subgroup _) :=
@@ -437,16 +395,6 @@ theorem cycTorus_le_slPi {π : Bool} {p f : ℕ} (hK : PiField π p f K) {μ : K
   have hle : Subgroup.zpowers μ ≤ rootsOfUnity (qSubPi π (p ^ f)) K :=
     Subgroup.zpowers_le.mpr hμ
   exact torusHom_mem_slPi hK (hle ha) (hle hb)
-
-theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (T : Sylow p G) {P : Subgroup G} (hP : IsPGroup p P) :
-    ∃ x : G, ∀ g ∈ P, x * g * x⁻¹ ∈ (T : Subgroup G) := by
-  obtain ⟨S, hS⟩ := hP.exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq G S T
-  refine ⟨x, fun g hg => ?_⟩
-  rw [← hx, Sylow.coe_subgroup_smul]
-  have := Subgroup.smul_mem_pointwise_smul g (MulAut.conj x) (S : Subgroup G) (hS hg)
-  rwa [MulAut.smul_def, MulAut.conj_apply] at this
 
 theorem exists_orderOf_eq_of_dvd_card {G : Type*} [Group G] [IsCyclic G] [Finite G] {d : ℕ}
     (hd : d ∣ Nat.card G) : ∃ g : G, orderOf g = d := by

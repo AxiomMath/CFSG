@@ -321,7 +321,7 @@ theorem lemma3Lift_holds : Lemma3Lift := by
       refine mem_Y_of_mem_K C hz₀3X (C.mem_K.2 ⟨C.S.le hz₀3X, ?_⟩)
       have e : (⟨z₀ ^ 3, C.S.le hz₀3X⟩ : ↥M) = (⟨z₀, C.S.le hz₀X⟩ : ↥M) ^ 3 := rfl
       rw [e, map_pow, hθz₀, esc1_mul_esc2_pow_three]
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' X ⟨z₀ ^ 3, hz₀3Y⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X ⟨z₀ ^ 3, hz₀3Y⟩
     have hj' : (z₀ ^ 3) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
     have hzX : z₀ ^ (2 ^ j) ∈ X := X.pow_mem hz₀X _
     refine ⟨⟨z₀ ^ (2 ^ j), hzX⟩, Subgroup.pow_mem _ hz₀N _, ?_, ?_⟩

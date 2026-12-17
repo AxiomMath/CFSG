@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofSevenE
 import CFSG.RankThree.PartTwo.Sec18.Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -113,7 +114,7 @@ theorem normalizer_le_of_isMaxParabolic
       (Subgroup.relIndex_dvd_index_of_le hRP))⟩
   have hT₀P : (T₀ : Subgroup (SpecialLinearGroup (Fin 3) (GaloisField 2 n))) ≤ P :=
     Subgroup.le_normalizer.trans hT₀
-  obtain ⟨p₀, hp₀, hU₀⟩ := Sec18.exists_map_conj_eq_of_isSylowOf (hsyl T₀ hT₀P) (hsyl U hUP)
+  obtain ⟨p₀, hp₀, hU₀⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (hsyl T₀ hT₀P) (hsyl U hUP)
   rw [hU₀, ← Subgroup.map_equiv_normalizer_eq]
   intro x hx
   obtain ⟨w, hw, rfl⟩ := hx
@@ -134,7 +135,7 @@ theorem exists_and_not_mem_of_borel (hn : Odd n)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hq : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n hn.pos.ne']
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   have hNUP := normalizer_le_of_isMaxParabolic hP U hUP
   obtain ⟨hPc, -, -⟩ := hP
   obtain ⟨Ut, hUt⟩ := LinearFlag.exists_sylow_unitriangular (K := GaloisField 2 n) 2 (n := 3)
@@ -145,7 +146,7 @@ theorem exists_and_not_mem_of_borel (hn : Odd n)
     intro R
     rw [CFSG.ABGLocalTools.isSylowOf_iff, Subgroup.relIndex_top_right]
     exact ⟨le_top, R.isPGroup, R.not_dvd_index⟩
-  obtain ⟨g, -, hg⟩ := Sec18.exists_map_conj_eq_of_isSylowOf (hsylTop U) (hsylTop Ut)
+  obtain ⟨g, -, hg⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (hsylTop U) (hsylTop Ut)
   rw [hUt] at hg
   set φ := MulAut.conj g with hφ
   have hB : LinearFlag.upperTriangular 3 (GaloisField 2 n) =
@@ -180,7 +181,7 @@ theorem exists_and_not_mem_of_borel (hn : Odd n)
       exact ⟨x, hx, rfl⟩
   obtain ⟨hPI, -⟩ := LinearFlag.borel_overgroups (P.map φ.toMonoidHom) hBP₁
   obtain ⟨d, hdmem⟩ : (LinearFlag.borelOvergroupCuts (P.map φ.toMonoidHom)).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     apply hP₁.1
     rw [hPI, h, LinearFlag.flagStabilizer_empty]
@@ -206,7 +207,7 @@ theorem exists_and_not_mem_of_borel (hn : Odd n)
     rw [← hPd] at hxd
     exact (hmemP₁ x).mp hxd
   have hIne : (LinearFlag.borelOvergroupCuts (X₁ ⊔ B)).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hI
     have hAtop : X₁ ⊔ B = ⊤ := by rw [hAI, hI, LinearFlag.flagStabilizer_empty]
     have hX₁n : X₁.Normal := by

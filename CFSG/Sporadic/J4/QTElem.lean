@@ -225,3 +225,19 @@ theorem word_conj {ι : Type*} (X : ι → G) (act : ι → ℕ → ℕ) (w : Li
 end Elem
 
 end CFSG.Sporadic.J4.QT
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT
+open scoped Matrix
+
+public theorem burnsideJ4NP_col_eta_congr {G : Type*} [Group G] (u : ℕ → G) {k c d : ℕ}
+    (h : ∀ j < k, c.testBit j = d.testBit j) : eta u k c = eta u k d := by
+  induction k with
+  | zero => simp [eta]
+  | succ k ih =>
+    rw [eta_succ, eta_succ, ih (fun j hj => h j (Nat.lt_succ_of_lt hj)), h k (Nat.lt_succ_self k)]
+
+end CFSG.ASVolI

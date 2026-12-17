@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24E
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24WreathA8
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA CFSG.GH74.Uniqueness.SU.SU5
 
 variable {G : Type} [Group G] {ι : Elem2 6 →* G} {a : G}
-
-private theorem v6_add_self (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-private theorem zmod_two_eq (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c; decide
 
 private theorem coordElt_injective_of (h : Setting24 ι a) :
     Function.Injective (coordElt ι) := by
@@ -30,7 +24,7 @@ private theorem coordElt_commute (v w : V6) : Commute (coordElt ι v) (coordElt 
 
 private theorem coordElt_smul (c : ZMod 2) (w : V6) :
     coordElt ι (c • w) = (coordElt ι w) ^ c.val := by
-  rcases zmod_two_eq c with h | h
+  rcases zmod2_cases c with h | h
   · rw [h, zero_smul, coordElt_zero, show (0 : ZMod 2).val = 0 from ZMod.val_zero, pow_zero]
   · rw [h, one_smul, show (1 : ZMod 2).val = 1 from ZMod.val_one 2, pow_one]
 
@@ -77,7 +71,7 @@ private theorem exists_involution_lift (h : Setting24 ι a) {x : G} (hxP : x ∈
         = coordElt ι y * (x * coordElt ι y * x⁻¹) * (x * x) := by group
       _ = coordElt ι y * coordElt ι (g y) * coordElt ι s := by rw [hmul, hs]
       _ = coordElt ι (y + g y + s) := by rw [← coordElt_add, ← coordElt_add]
-      _ = 1 := by rw [hysum, v6_add_self, coordElt_zero]
+      _ = 1 := by rw [hysum, L27.v6_add_self, coordElt_zero]
 
 private theorem coordElt_mem_closure (_h : Setting24 ι a) {e u w : G}
     (he : e = coordElt ι tv) (huind : Induces ι u uV) (hwind : Induces ι w wV) :
@@ -152,7 +146,7 @@ theorem isA8Type_P24 (h : Setting24 ι a) : IsA8Type ↥(P24 ι a) := by
   set e : G := coordElt ι tv with he
   have heP : e ∈ P24 ι a := coordElt_mem_P24 h tv_mem_Fix3
   have he_sq : e * e = 1 := by
-    rw [he, ← coordElt_add, v6_add_self, coordElt_zero]
+    rw [he, ← coordElt_add, L27.v6_add_self, coordElt_zero]
   obtain ⟨u0, hu0P, hu0ind⟩ := exists_lift_P24 h (mem_Vg_iff.mpr (Or.inr (Or.inl rfl)))
   obtain ⟨u1, hu1P, hu1ind, hu1_sq⟩ :=
     exists_involution_lift h hu0P hu0ind uV_wV_facts.1 Fix3_split_u
@@ -190,7 +184,7 @@ theorem isA8Type_P24 (h : Setting24 ι a) : IsA8Type ↥(P24 ι a) := by
   have hrfix : r ∈ Fix3 := hrr ▸ hr'fix
   have hκsq : κ * κ = 1 := by
     have hcr : coordElt ι r * coordElt ι r = 1 := by
-      rw [← coordElt_add, v6_add_self, coordElt_zero]
+      rw [← coordElt_add, L27.v6_add_self, coordElt_zero]
     simpa only [hr] using hcr
   have huk : u1 * κ * u1⁻¹ = κ := by
     change u1 * (u1 * w1 * u1 * w1) * u1⁻¹ = u1 * w1 * u1 * w1
@@ -228,7 +222,7 @@ theorem isA8Type_P24 (h : Setting24 ι a) : IsA8Type ↥(P24 ι a) := by
     have hh := (induces_coordElt (ι := ι) y).mul hu1ind
     simpa using hh
   have hcy_sq : coordElt ι y * coordElt ι y = 1 := by
-    rw [← coordElt_add, v6_add_self, coordElt_zero]
+    rw [← coordElt_add, L27.v6_add_self, coordElt_zero]
   have hu_sq : u * u = 1 := by
     change (coordElt ι y * u1) * (coordElt ι y * u1) = 1
     have hmul := hu1ind y
@@ -236,7 +230,7 @@ theorem isA8Type_P24 (h : Setting24 ι a) : IsA8Type ↥(P24 ι a) := by
         = coordElt ι y * (u1 * coordElt ι y * u1⁻¹) * (u1 * u1) := by group
       _ = coordElt ι y * coordElt ι (uV y) * 1 := by rw [hmul, hu1_sq]
       _ = coordElt ι (y + uV y) := by rw [← coordElt_add, mul_one]
-      _ = coordElt ι 0 := by rw [huVy, v6_add_self]
+      _ = coordElt ι 0 := by rw [huVy, L27.v6_add_self]
       _ = 1 := coordElt_zero ι
   have hcyinv : (coordElt ι y)⁻¹ = coordElt ι y := inv_eq_of_mul_eq_one_left hcy_sq
   have huw_comm : u * w1 = w1 * u := by
@@ -259,7 +253,7 @@ theorem isA8Type_P24 (h : Setting24 ι a) : IsA8Type ↥(P24 ι a) := by
         _ = 1 := by
               rw [show y + r + wV y = 0 from by
                     rw [show y + r + wV y = r + (y + wV y) from by abel,
-                      hysum, v6_add_self],
+                      hysum, L27.v6_add_self],
                   coordElt_zero]
     calc (coordElt ι y * u1) * w1
         = (coordElt ι y * u1) * w1 * (coordElt ι y * u1)⁻¹ * w1⁻¹ *

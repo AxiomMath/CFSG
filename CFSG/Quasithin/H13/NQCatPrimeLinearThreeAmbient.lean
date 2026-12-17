@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQCatPrimeLinearThreeAffine
 public import CFSG.Quasithin.H13.NQCatExcludesSmallMatrix
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_elementaryAbelian_of_pRank {P : Type*} [Group P] [Finite P] {p r 
       apply hr0
       rw [← hr]
       change sSup s = 0
-      rw [h, csSup_empty]
+      rw [h, sSup_empty]
       rfl
     · exact h
   have hbdd : BddAbove s := by
@@ -113,7 +115,7 @@ theorem prime_linear_three_ambient_model_identifies_original_witness_with_actual
   have hTcoe : (T : Subgroup (SL3 F ⧸ D)) = (S : Subgroup K).map ψ := Sylow.coe_mapSurjective _ _
   have hB : A.map ψ ∈ cComp (A.map ψ ⊔ (T : Subgroup (SL3 F ⧸ D))) := by
     rw [hTcoe, ← Subgroup.map_sup]
-    exact LocDbl.map_mem_cComp_of_ker ψ hkerS hA
+    exact NQTerm.map_mem_cComp_of_isSolvable_ker ψ hkerS hA
   have hker2 : IsPGroup 2 ↥(ψ.subgroupMap A).ker := by
     intro x
     have hxN : ((x : ↥A) : K) ∈ N :=
@@ -128,7 +130,7 @@ theorem prime_linear_three_ambient_model_identifies_original_witness_with_actual
     obtain ⟨e⟩ := quotient_pCore_mulEquiv_of_surjective (ψ.subgroupMap A)
       (ψ.subgroupMap_surjective A) hker2
     exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2
-      (isQuasisimple_quotient_pCore_of_isQuasisimple hq)
+      (NQTerm.isQuasisimple_quotient_pCore_two hq)
   obtain ⟨hO2M, V, hVdim, hMP, hBres, hUle, hUel, hUcard, ⟨lam, hlams, hlamker⟩, hnat, hdual⟩ :=
     prime_linear_three_nonquasisimple_local_actual_affine_production hI hFq hq5 D hD T hBq hB
   have hMP' : (A ⊔ (S : Subgroup K)).map ψ ≤ (stabilizer V).map (QuotientGroup.mk' D) := by
@@ -136,14 +138,14 @@ theorem prime_linear_three_ambient_model_identifies_original_witness_with_actual
     exact hMP
   have hO2B : CFSG.pCore 2 ↥(A.map ψ) = ⊥ := by
     have hBMs := (mem_cComp_top_iff_isCComponent.mp (subgroupOf_mem_cComp hB)).2.2.1
-    have h1 := map_pCore_le_pCore_of_isSubnormal' (p := 2) hBMs
+    have h1 := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hBMs
     rw [hO2M, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ (subtype_injective _)] at h1
-    have h2 := CFSG.LieType.SteinbergBR.pCore_map_equiv 2
+    have h2 := pCore_map_iso 2
       (subgroupOfEquivOfLe (le_sup_left : A.map ψ ≤ A.map ψ ⊔ (T : Subgroup (SL3 F ⧸ D))))
     rw [h1, Subgroup.map_bot] at h2
     exact h2.symm
   have h4 : ∃ s : Finset F, s.card = 4 := exists_finset_card_four_of_le (by omega)
-  have hSLq := isQuasisimple_SL2_of_four h4
+  have hSLq := RankThree.Classical.isQuasisimple_SL2 h4
   have hXB : X.map ψ ≤ A.map ψ := map_mono hXA
   let μ : ↥X →* Matrix.SpecialLinearGroup (Fin 2) F :=
     lam.comp ((Subgroup.inclusion hXB).comp (ψ.subgroupMap X))
@@ -178,7 +180,7 @@ theorem prime_linear_three_ambient_model_identifies_original_witness_with_actual
   have hμcen : μ.range ≤ center (Matrix.SpecialLinearGroup (Fin 2) F) := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hSLq hμnorm with htop | hc
     · exfalso
-      apply not_isSolvable_of_isQuasisimple hSLq
+      apply RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hSLq
       have : Group.IsSolvable ↥μ.range :=
         Group.isSolvable_of_surjective μ.rangeRestrict_surjective
       have h1 : Group.IsSolvable ↥(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) :=

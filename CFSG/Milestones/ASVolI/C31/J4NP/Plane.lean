@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.C31.J4NP.PlaneNative
 public import Certificates.Certificate7850
 public import CFSG.Quasithin.Vol2.KGFactJ4M4Card
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4Fac
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,7 +40,7 @@ theorem burnsideJ4NP_piRow_eq (hM : MatFacts) {k : ℕ} (hk : k < 31) :
 theorem burnsideJ4NP_piRow_zero :
     burnsideJ4NP_piRow 0 = w₀ := by
   have hM := j4Facts.mat
-  rw [burnsideJ4NP_piRow_eq hM (by norm_num), kwRow_zero chkKW_true hM, smul_inv_smul]
+  rw [burnsideJ4NP_piRow_eq hM (by norm_num), kwRow_zero CertificateChecks.KernelJ4M4F.chkKW_ok hM, smul_inv_smul]
 
 @[expose] noncomputable def burnsideJ4NP_PiSet : Set Row :=
   {v | ∃ k < 31, v = burnsideJ4NP_piRow k}
@@ -240,7 +242,7 @@ theorem burnsideJ4NP_Stab_eq :
   have h1 := burnsideJ4NP_card_Stab_le
   have h2 := burnsideJ4NP_two_mul_card_le
   have h3 := burnsideJ4NP_card_N8_le
-  have h4 := card_Hj hF
+  have h4 := J4Facts.cardHj hF
   have h5 : Nat.card ↥burnsideJ4NP_M4c = 10239344640 := by
     rw [burnsideJ4NP_M4c, Subgroup.card_map_of_injective (f := (MulAut.conj gJ).toMonoidHom)
       (MulAut.conj gJ).injective]
@@ -276,7 +278,7 @@ theorem burnsideJ4NP_normalizer_F4c_le_Stab :
   apply burnsideJ4NP_le_Stab
   rintro n hn _ ⟨k, hk, rfl⟩
   have hpt : burnsideJ4NP_piRow k = (gJ * CFSG.Quasithin.J4M4Card.tJ k * gJ⁻¹) • w₀ := by
-    rw [burnsideJ4NP_piRow_eq hM hk, mul_smul, mul_smul, ← kwRow_zero chkKW_true hM,
+    rw [burnsideJ4NP_piRow_eq hM hk, mul_smul, mul_smul, ← kwRow_zero CertificateChecks.KernelJ4M4F.chkKW_ok hM,
       CFSG.Quasithin.J4M4Card.tJ_smul hk]
   have hfixv : ∀ x ∈ burnsideJ4NP_F4c, x • (n • burnsideJ4NP_piRow k) = n • burnsideJ4NP_piRow k := by
     intro x hx
@@ -295,29 +297,6 @@ theorem burnsideJ4NP_normalizer_F4c_le_Stab :
   rw [hg] at hfixv ⊢
   exact burnsideJ4NP_fix_F4c_subset hfixv
 
-theorem burnsideJ4NP_mem_map_conj {G : Type*} [Group G] {X : Subgroup G} {c x : G} :
-    x ∈ X.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨c⁻¹ * x * c, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem burnsideJ4NP_map_conj_inv_map_conj {G : Type*} [Group G] (X : Subgroup G) (c : G) :
-    (X.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = X := by
-  ext x
-  rw [burnsideJ4NP_mem_map_conj, burnsideJ4NP_mem_map_conj]
-  simp [mul_assoc]
-
-theorem burnsideJ4NP_normalizer_map_conj {G : Type*} [Group G] (X : Subgroup G) (c : G) :
-    Subgroup.normalizer ((X.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (X : Set G)).map (MulAut.conj c).toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq X (MulAut.conj c)).symm
-
-theorem burnsideJ4NP_M4_le_normalizer :
-    CFSG.Quasithin.KGJ4.M4 ≤ Subgroup.normalizer (F4 j4Facts.mat chkF_true : Set J) :=
-  M4_le_eNorm j4Facts.mat chkF_true
-
 theorem burnsideJ4NP_normalizer_F4c :
     Subgroup.normalizer (burnsideJ4NP_F4c : Set J) = burnsideJ4NP_M4c := by
   apply le_antisymm
@@ -331,7 +310,7 @@ theorem burnsideJ4NP_normalizer_F4 :
   have h := congrArg (fun K : Subgroup J => K.map (MulAut.conj gJ⁻¹).toMonoidHom)
     burnsideJ4NP_normalizer_F4c
   simp only [burnsideJ4NP_F4c, burnsideJ4NP_normalizer_map_conj, burnsideJ4NP_M4c,
-    burnsideJ4NP_map_conj_inv_map_conj] at h
+    conj_conj_inv] at h
   exact h
 
 theorem burnsideJ4NP_centralizer_F4 :

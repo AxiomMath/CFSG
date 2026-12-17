@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE114D4Quot
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,33 +13,6 @@ open scoped MatrixGroups
 section Sup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSolvable_sup_of_isPGroup {N T : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hN : Group.IsSolvable ↥N) :
-    Group.IsSolvable ↥(N ⊔ T) := by
-  have hDN : N ⊔ T ≤ Subgroup.normalizer (N : Set G) :=
-    sup_le Subgroup.le_normalizer hTN
-  have hnorm : (N.subgroupOf (N ⊔ T)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hDN
-  have hN' : Group.IsSolvable ↥(N.subgroupOf (N ⊔ T)) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe (le_sup_left : N ≤ N ⊔ T)).toMonoidHom)
-      (MulEquiv.injective _)
-  have hq : IsPGroup 2 (↥(N ⊔ T) ⧸ N.subgroupOf (N ⊔ T)) := by
-    intro x
-    obtain ⟨d, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨k, hk⟩ := B6.isTwoQuotient_of_sup_eq hT hDN (by rw [sup_comm]) (d : G) d.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-    simpa using hk
-  have hqs : Group.IsSolvable (↥(N ⊔ T) ⧸ N.subgroupOf (N ⊔ T)) := by
-    have := hq.isNilpotent
-    infer_instance
-  have := hN'
-  have := hqs
-  exact Group.isSolvable_of_ker_le_range (N.subgroupOf (N ⊔ T)).subtype
-    (QuotientGroup.mk' (N.subgroupOf (N ⊔ T)))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 theorem nParam_le_of_levi_sup {J T : Subgroup G} (hT : IsPGroup 2 ↥T)
     (hTJ : T ≤ Subgroup.normalizer (J : Set G)) {F : Type} [Field F] [Finite F] {m : ℕ}
@@ -99,7 +73,7 @@ theorem nParam_top_le_of_parabolics {T B : Subgroup G} (hT : IsSylowIn 2 T ⊤)
   have hnJ : ∀ j, E1.nParam (J j ⊔ T) ≤ (M : ℕ∞) := by
     intro j
     rcases hJ j with hs | ⟨F, _, _, m, hF, hm2, hmM, π, hπ, hker⟩
-    · exact hone _ (isSolvable_sup_of_isPGroup hT2 (hTJ j) hs)
+    · exact hone _ (isSolvable_sup_pGroup hT2 (hTJ j) hs)
     · exact (nParam_le_of_levi_sup hT2 (hTJ j) hF hm2 π hπ hker).trans (by exact_mod_cast hmM)
   have hn : ∀ D ∈ Δ, E1.nParam D ≤ (M : ℕ∞) := by
     intro D hD
@@ -107,7 +81,7 @@ theorem nParam_top_le_of_parabolics {T B : Subgroup G} (hT : IsSylowIn 2 T ⊤)
     rcases hD with rfl | rfl | rfl
     · exact hnJ 0
     · exact hnJ 1
-    · exact hone _ (isSolvable_sup_of_isPGroup hT2 hTB hBs)
+    · exact hone _ (isSolvable_sup_pGroup hT2 hTB hBs)
   exact E1.nParam_le_of_generated hT hΔ hTΔ hn
 
 end Assembly

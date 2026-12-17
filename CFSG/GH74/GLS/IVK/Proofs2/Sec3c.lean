@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Sec3Fac
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -94,9 +95,9 @@ theorem prodSL2_invol_conj (h : ProdSL2 H K₁ K₂ F₁ F₂) {z w : H} (hz : z
     (hx : ∃ k ∈ K₁ ⊔ K₂, x = k * w) (hy : ∃ k ∈ K₁ ⊔ K₂, y = k * w)
     (hx2 : orderOf x = 2) (hy2 : orderOf y = 2) : ConjUnder (K₁ ⊔ K₂) x y := by
   obtain ⟨gx, hgx, hgx'⟩ := prodSL2_invol_conj_w h hz hw2 hw₁ hw₂ f₁ f₂ hx
-    (CFSG.GH74.GLS.IVK.Proofs2.mul_self_eq_one_of_orderOf_eq_two hx2)
+    (mul_self_of_orderOf_eq_two hx2)
   obtain ⟨gy, hgy, hgy'⟩ := prodSL2_invol_conj_w h hz hw2 hw₁ hw₂ f₁ f₂ hy
-    (CFSG.GH74.GLS.IVK.Proofs2.mul_self_eq_one_of_orderOf_eq_two hy2)
+    (mul_self_of_orderOf_eq_two hy2)
   refine ⟨gy * gx⁻¹, (K₁ ⊔ K₂).mul_mem hgy ((K₁ ⊔ K₂).inv_mem hgx), ?_⟩
   rw [← hgx', ← hgy']
   group
@@ -116,7 +117,7 @@ theorem card_sylow_two_of_four_mul_odd {G : Type*} [Group G] [Finite G] {m : ℕ
     exact absurd hm (by decide)
   have hfac : (4 * m).factorization 2 = 2 := by
     have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-    rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply, h4,
+    rw [Nat.factorization_mul (by norm_num) hm0, add_apply, h4,
       Nat.Prime.factorization_pow Nat.prime_two]
     have : m.factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd
@@ -134,7 +135,7 @@ theorem prodSL2_card_centralizer_w (h : ProdSL2 H K₁ K₂ F₁ F₂) {z w : H}
   obtain ⟨S₂, hS₂, m₂, hm₂, hc₂⟩ := f₂.card
   obtain ⟨x₁, hx₁, hx₁z, hwx₁⟩ := f₁.twist
   obtain ⟨hint, hzo⟩ := h.inter_eq hz hz1
-  have hzz : z * z = 1 := CFSG.GH74.GLS.IVK.Proofs2.mul_self_eq_one_of_orderOf_eq_two hzo
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hzo
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
   have hwz : w * z = z * w := w_comm_z h hz hz1 hw₁ hw₂
   have hwzw : w * z * w⁻¹ = z := by
@@ -300,8 +301,8 @@ theorem factorFacts_of_diag
   have := hN₂
   obtain ⟨Q₁⟩ := QuotData.of_equiv K₂ (K₁ ⊔ K₂ ⊔ Subgroup.zpowers w) θ₁
   obtain ⟨Q₂⟩ := QuotData.of_equiv K₁ (K₁ ⊔ K₂ ⊔ Subgroup.zpowers w) θ₂
-  refine ⟨factorFacts h (odd_card_left h hz hz1) hz hz1 hw2 hw₁ hw₂ rfl Q₁, ?_⟩
-  exact factorFacts h.symm (odd_card_left h.symm hz' hz1) hz' hz1 hw2 hw₂ hw₁
+  refine ⟨factorFacts h (Lemma31g.odd_card_fst h hz hz1) hz hz1 hw2 hw₁ hw₂ rfl Q₁, ?_⟩
+  exact factorFacts h.symm (Lemma31g.odd_card_fst h.symm hz' hz1) hz' hz1 hw2 hw₂ hw₁
     (by rw [sup_comm K₂ K₁]) Q₂
 
 theorem prodSL2_exists_z (h : ProdSL2 H K₁ K₂ F₁ F₂) : ∃ z ∈ K₁ ⊓ K₂, z ≠ 1 := by
@@ -312,7 +313,7 @@ theorem prodSL2_exists_z (h : ProdSL2 H K₁ K₂ F₁ F₂) : ∃ z ∈ K₁ �
 
 theorem ivk_3_1c : IVK_3_1c := by
   intro F₁ F₂ _ _ H _ _ K₁ K₂ h T w _ hw2 hd
-  have hww : w * w = 1 := CFSG.GH74.GLS.IVK.Proofs2.mul_self_eq_one_of_orderOf_eq_two hw2
+  have hww : w * w = 1 := mul_self_of_orderOf_eq_two hw2
   obtain ⟨z, hz, hz1⟩ := prodSL2_exists_z h
   obtain ⟨f₁, f₂⟩ := factorFacts_of_diag h hz hz1 hww hd
   obtain ⟨hw₁, hw₂, -⟩ := hd

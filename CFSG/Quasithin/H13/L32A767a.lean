@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -85,13 +86,13 @@ theorem centralizer_V2_le (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stm
     have hqd2 : q ∣ 2 ^ k := hyo ▸ orderOf_dvd_of_pow_eq_one hk'
     exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow hqd2))
   refine le_of_isPGroup_of_le_normalizer h hX2 fun t ht => ?_
-  rw [← conjSub_eq_self_iff, ← conjSub_centralizer, conjSub_eq_self_iff.mpr (hV2.2.2.1 ht)]
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff, ← conjSub_centralizer, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hV2.2.2.1 ht)]
 
 theorem normalizer_V2_le (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) (h63 : Thm14_7_63) (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
     {V₂ : Subgroup G} (hV2 : A6.IsV2 T V V₂) : Subgroup.normalizer (V₂ : Set G) ≤ L ⊔ T := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
   obtain ⟨z, a, b, hz0, hz1, ha, haV, -, -⟩ := S14.exists_basis
@@ -143,7 +144,7 @@ theorem normalizer_V_eq (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt1
     (h1334 : A6.Stmt13_3_4) (h63 : Thm14_7_63) (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) :
     L ⊔ T = Subgroup.normalizer (V : Set G) := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨-, -, hLTV, -, -⟩ := hMod G T L V h.hyp h.fsu
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   refine le_antisymm hLTV fun g hg => ?_
@@ -162,33 +163,11 @@ theorem normalizer_V_eq (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt1
   rw [show g = l * (l⁻¹ * g) by group]
   exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hcT)
 
-omit [Finite G] in
-theorem exists_two_of_card_four {F : Subgroup G} (hF : Nat.card ↥F = 4) :
-    ∃ f₁ ∈ F, ∃ f₂ ∈ F, f₁ ≠ 1 ∧ f₂ ≠ 1 ∧ f₁ ≠ f₂ := by
-  have hfin : Finite ↥F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
-  by_contra hne
-  push Not at hne
-  obtain ⟨f₁, hf₁, hf₁1⟩ : ∃ f₁ ∈ F, f₁ ≠ 1 := by
-    by_contra h0
-    push Not at h0
-    have : F = ⊥ := (Subgroup.eq_bot_iff_forall _).mpr h0
-    rw [this, Subgroup.card_bot] at hF
-    omega
-  have hsub : (F : Set G) ⊆ {1, f₁} := fun f hf => by
-    by_cases hf1 : f = 1
-    · exact Or.inl hf1
-    · exact Or.inr (hne f₁ hf₁ f hf hf₁1 hf1).symm
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 := Set.ncard_insert_le (1 : G) {f₁}
-  rw [Set.ncard_singleton] at h2
-  rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe, hF] at h1
-  omega
-
 theorem exists_conj_V2 (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) {V₂ : Subgroup G} (hV2 : A6.IsV2 T V V₂) {F : Subgroup G}
     (hFV : F ≤ V) (hF4 : Nat.card ↥F = 4) : ∃ l ∈ L, conjSub l V₂ = F := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
   obtain ⟨z, a, b, hz0, hz1, ha, haV, -, -⟩ := S14.exists_basis
@@ -222,7 +201,7 @@ theorem conjSub_V_eq (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3
     {F : Subgroup G} (hFV : F ≤ V) (hF4 : Nat.card ↥F = 4) {g : G} (hFg : F ≤ conjSub g V) :
     conjSub g V = V := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨-, -, hLTV, -, -⟩ := hMod G T L V h.hyp h.fsu
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have hF' : conjSub g⁻¹ F ≤ V := (conjSub_le_iff g⁻¹ ).mpr (by rwa [inv_inv])
@@ -231,13 +210,13 @@ theorem conjSub_V_eq (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3
   obtain ⟨l₁, hl₁, hl₁F⟩ := exists_conj_V2 h h1222 h1332 h1334 hV2 hFV hF4
   obtain ⟨l₂, hl₂, hl₂F⟩ := exists_conj_V2 h h1222 h1332 h1334 hV2 hF' hF'4
   have hn : l₁⁻¹ * g * l₂ ∈ Subgroup.normalizer (V₂ : Set G) := by
-    rw [← conjSub_eq_self_iff, conjSub_mul, hl₂F, ← conjSub_mul,
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_mul, hl₂F, ← conjSub_mul,
       show l₁⁻¹ * g * g⁻¹ = l₁⁻¹ by group, ← hl₁F, conjSub_conjSub_inv]
   have hnV := hLTV (normalizer_V2_le h h1222 h1332 h1334 h63 hF hV2 hn)
   have hl₁V := hLTV (Subgroup.mem_sup_left hl₁)
   have hl₂V := hLTV (Subgroup.mem_sup_left hl₂)
   have e : g = l₁ * (l₁⁻¹ * g * l₂) * l₂⁻¹ := by group
-  rw [e, conjSub_eq_self_iff]
+  rw [e, ASVolI.burnsideF437_conjSub_eq_iff]
   exact mul_mem (mul_mem hl₁V hnV) (inv_mem hl₂V)
 
 theorem lemma14_7_67_one_two_five (h : Hyp147 G T L V) (h1222 : Stmt12_2_2)
@@ -247,7 +226,7 @@ theorem lemma14_7_67_one_two_five (h : Hyp147 G T L V) (h1222 : Stmt12_2_2)
       Subgroup.normalizer (V₂ : Set G) ≤ Subgroup.normalizer (L : Set G)) ∧
     (∀ F : Subgroup G, F ≤ V → Nat.card F = 4 → ∀ g : G, F ≤ conjSub g V → conjSub g V = V) ∧
     L ⊔ T = Subgroup.normalizer (V : Set G) := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   refine ⟨fun V₂ hV2 => (normalizer_V2_le h h1222 h1332 h1334 h63 hF hV2).trans
       (sup_le Subgroup.le_normalizer fun t ht => h.normalizes h13322 ht),
     fun F hFV hF4 g hFg => conjSub_V_eq h h1222 h1332 h1334 h63 hF hFV hF4 hFg,

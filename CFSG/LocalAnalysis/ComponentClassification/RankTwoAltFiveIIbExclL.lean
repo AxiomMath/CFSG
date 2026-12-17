@@ -54,10 +54,10 @@ theorem inv_mul_b_sq_conj_not_mem {b₀ b : G} (hb₀N : b₀ ∈ normalizer (V�
     (hbc : ∀ y ∈ P, ∀ r ∈ R, ⁅b * y * b⁻¹, r⁆ = b₀ * ⁅y, r⁆ * b₀⁻¹)
     {c : G} (hc : c ∈ P) (hcV : c ∉ R ⊔ T) : c⁻¹ * (b * b * c * (b * b)⁻¹) ∉ R ⊔ T := by
   intro hv
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
   obtain ⟨r, hr, hr1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
   have hbcP : b * c * b⁻¹ ∈ P := (mem_normalizer_iff.mp hbP c).mp hc
   have hbbc : b * b * c * (b * b)⁻¹ = b * (b * c * b⁻¹) * b⁻¹ := by group
   have hbbcP : b * b * c * (b * b)⁻¹ ∈ P := by
@@ -68,13 +68,13 @@ theorem inv_mul_b_sq_conj_not_mem {b₀ b : G} (hb₀N : b₀ ∈ normalizer (V�
     have e : b * b * c * (b * b)⁻¹ = c * (c⁻¹ * (b * b * c * (b * b)⁻¹)) := by group
     rw [e, h.commP_mul_left hP hPC hc hvP hrP]
     have hvr : ⁅c⁻¹ * (b * b * c * (b * b)⁻¹), r⁆ = 1 := by
-      rw [commutatorElement_def, h.comm hv (mem_sup_left hr)]
+      rw [commutatorElement_def, h.comm hv (Subgroup.mem_sup_left hr)]
       group
     rw [hvr, mul_one]
   rw [hbbc, hbc _ hbcP r hr, hbc c hc r hr] at h1
   have hcr := h.commP_mem hP hPC hc hrP
   have hcr1 : ⁅c, r⁆ ≠ 1 := fun he => hr1 (by
-    have := h.mem_V₀_of_commP_eq_one hP hPC hc hcV (mem_sup_left hr) he
+    have := h.mem_V₀_of_commP_eq_one hP hPC hc hcV (Subgroup.mem_sup_left hr) he
     have h2 : r ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr, this⟩
     rwa [h.inf_R_V₀, mem_bot] at h2)
   have hb₀3' : b₀ ^ 3 = 1 := by rw [← hb₀3]; exact pow_orderOf_eq_one b₀
@@ -203,12 +203,12 @@ theorem isSylowOf_top_of_isVprime (hP64 : Nat.card P = 64) :
     IsSylowOf 2 (P ⊔ zpowers x) ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS₁ := h.outer_isSylowOf_sup hP hPC hx hP64
-  obtain ⟨S, hS, hS₁S⟩ := exists_isSylowOf_le le_top hS₁.isPGroup
+  obtain ⟨S, hS, hS₁S⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge le_top hS₁.isPGroup
   have hS₁N : P ⊔ zpowers x ≤ normalizer ((R ⊔ T : Subgroup G) : Set G) := hS₁.le
   have hVS₁ : R ⊔ T ≤ P ⊔ zpowers x := (hPC ▸ inf_le_left : R ⊔ T ≤ P).trans le_sup_left
   by_contra hne
   have hlt : P ⊔ zpowers x < S := lt_of_le_of_ne hS₁S fun he => hne (he ▸ hS)
-  obtain ⟨n, hn, hnS₁⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer hS.isPGroup hlt)
+  obtain ⟨n, hn, hnS₁⟩ := exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hS.isPGroup hlt)
   obtain ⟨hnS, hnN⟩ := mem_inf.mp hn
   have hnV : n ∈ normalizer ((R ⊔ T : Subgroup G) : Set G) := by
     have hS₁n : rightConjugate (P ⊔ zpowers x) n = P ⊔ zpowers x :=
@@ -223,7 +223,7 @@ theorem isSylowOf_top_of_isVprime (hP64 : Nat.card P = 64) :
   have hT2 : IsPGroup 2 ((P ⊔ zpowers x) ⊔ zpowers n : Subgroup G) :=
     hS.isPGroup.to_le (sup_le hS₁S (zpowers_le.mpr hnS))
   have heq := hS₁.eq_of_le le_sup_left (sup_le hS₁N (zpowers_le.mpr hnV)) hT2
-  exact hnS₁ (heq ▸ mem_sup_right (mem_zpowers n))
+  exact hnS₁ (heq ▸ Subgroup.mem_sup_right (mem_zpowers n))
 
 theorem false_of_outer_isVprime (hGold : Asc76X.GoldschmidtTheoremA)
     (hP64 : Nat.card P = 64) : False := by
@@ -248,7 +248,7 @@ theorem false_of_outer_isVprime (hGold : Asc76X.GoldschmidtTheoremA)
       exact hXn.conj_mem z (hV₀X hzV₀) c
     have hS₁2 : IsPGroup 2 (P ⊔ zpowers x : Subgroup G) := hS₁.isPGroup
     obtain ⟨k, hkP, hkext, hkC⟩ := h.exists_conj_mem_of_thompson_X hS₁ le_sup_left
-      (outer_relIndex_sup hx) (mem_sup_right (mem_zpowers x)) hx.not_mem hxX (fun y n _ => by
+      (outer_relIndex_sup hx) (Subgroup.mem_sup_right (mem_zpowers x)) hx.not_mem hxX (fun y n _ => by
         rw [pow_mul, sq, hx.sq, one_pow, mul_one, inv_mul_cancel]
         exact one_mem P)
     have hzS₁ : ∀ t ∈ P ⊔ zpowers x, t * z = z * t := by
@@ -269,9 +269,9 @@ theorem false_of_outer_isVprime (hGold : Asc76X.GoldschmidtTheoremA)
       (mem_centralizer_singleton_iff.mp (hS₁y hv)).symm
     have hyz : k⁻¹ * x * k = z := by
       rcases h.outer_eq_of_comm hP hPC hx hV' hkP
-        (fun v hv => hcomm v (mem_sup_left (hVP hv)))
-        (fun v hv => hcomm v (mem_sup_left (hV'.le hv)))
-        (hcomm x (mem_sup_right (mem_zpowers x))) with h1 | h1
+        (fun v hv => hcomm v (Subgroup.mem_sup_left (hVP hv)))
+        (fun v hv => hcomm v (Subgroup.mem_sup_left (hV'.le hv)))
+        (hcomm x (Subgroup.mem_sup_right (mem_zpowers x))) with h1 | h1
       · exfalso
         apply hx.not_mem
         have hx1 : x = 1 := by
@@ -281,14 +281,14 @@ theorem false_of_outer_isVprime (hGold : Asc76X.GoldschmidtTheoremA)
         exact one_mem P
       · exact h1
     have hr₁C : r₁ ∈ (P ⊔ zpowers x) ⊓ centralizer ({x} : Set G) :=
-      mem_inf.mpr ⟨mem_sup_left (hVP (mem_sup_left hx.r_mem)),
+      mem_inf.mpr ⟨Subgroup.mem_sup_left (hVP (Subgroup.mem_sup_left hx.r_mem)),
         mem_centralizer_singleton_iff.mpr hx.r_comm.symm⟩
     obtain ⟨hdS, hdC⟩ := mem_inf.mp (hkC r₁ hr₁C)
     rw [hyz] at hdC
     have hdz : k⁻¹ * r₁ * k * z = z * (k⁻¹ * r₁ * k) := mem_centralizer_singleton_iff.mp hdC
     have hd2 : k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = 1 := by
       calc k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = k⁻¹ * (r₁ * r₁) * k := by group
-        _ = 1 := by rw [h.mul_self (mem_sup_left hx.r_mem)]; group
+        _ = 1 := by rw [h.mul_self (Subgroup.mem_sup_left hx.r_mem)]; group
     have hd1 : k⁻¹ * r₁ * k ≠ 1 := by
       intro h1
       apply hx.r_ne
@@ -348,9 +348,9 @@ theorem false_of_outer_isVprime (hGold : Asc76X.GoldschmidtTheoremA)
       omega
     have hr₁S : r₁ ∈ (S : Subgroup G) := by
       rw [hSS]
-      exact mem_sup_left (hVP (mem_sup_left hx.r_mem))
+      exact Subgroup.mem_sup_left (hVP (Subgroup.mem_sup_left hx.r_mem))
     have hr₁X := h.outer_r_mem_X hx
-    have hr₁2 : r₁ ^ 2 = 1 := by rw [sq]; exact h.mul_self (mem_sup_left hx.r_mem)
+    have hr₁2 : r₁ ^ 2 = 1 := by rw [sq]; exact h.mul_self (Subgroup.mem_sup_left hx.r_mem)
     have hr₁V₀ : r₁ ∉ V₀ := fun h0 => hx.r_ne (by
       have h2 : r₁ ∈ R ⊓ V₀ := mem_inf.mpr ⟨hx.r_mem, h0⟩
       rwa [h.inf_R_V₀, mem_bot] at h2)
@@ -383,7 +383,7 @@ theorem false_of_outer_isVprime (hGold : Asc76X.GoldschmidtTheoremA)
             _ = 1 := by rw [h.mul_self (h.V₀_le hw')]; group
       have hr₁W := (h.goldschmidt_X hGold S (by rw [hSS]; exact hV'.le.trans le_sup_left)
         hV'.elem.1 hcl (fun he => hV₀1 (le_bot_iff.mp (he ▸ hV₀V')))).2 r₁ hr₁S hr₁X hr₁2
-      exact hr₁V₀ (hV'.inf ▸ mem_inf.mpr ⟨mem_sup_left hx.r_mem, hr₁W⟩)
+      exact hr₁V₀ (hV'.inf ▸ mem_inf.mpr ⟨Subgroup.mem_sup_left hx.r_mem, hr₁W⟩)
     ·
       push Not at hcase
       have hcl : ∀ a ∈ V₀, ∀ y : G, y⁻¹ * a * y ∈ (S : Subgroup G) → y⁻¹ * a * y ∈ V₀ := by

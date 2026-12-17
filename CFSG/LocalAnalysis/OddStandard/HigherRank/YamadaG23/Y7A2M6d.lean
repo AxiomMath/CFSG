@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7S1
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2M6c
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2Top
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,48 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma y7a_conj_closure_mem {S : Set G} {K : Subgroup G} {x : G}
-    (hgen : ∀ y ∈ S, x * y * x⁻¹ ∈ K) :
-    ∀ c ∈ Subgroup.closure S, x * c * x⁻¹ ∈ K := by
-  have hle : Subgroup.closure S ≤ K.comap (MulAut.conj x).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    exact Subgroup.mem_comap.mpr (show x * y * x⁻¹ ∈ K from hgen y hy)
-  intro c hc
-  exact Subgroup.mem_comap.mp (hle hc)
-
-omit [Finite G] in
-private lemma y7a_comm_conj_mem {H : Subgroup G} {x : G}
-    (hx : ∀ m ∈ H, x * m * x⁻¹ ∈ H) :
-    ∀ d ∈ ⁅H, H⁆, x * d * x⁻¹ ∈ ⁅H, H⁆ := by
-  intro d hd
-  rw [Subgroup.commutator_def] at hd ⊢
-  refine y7a_conj_closure_mem (S := {g | ∃ g₁ ∈ H, ∃ g₂ ∈ H, ⁅g₁, g₂⁆ = g}) ?_ d hd
-  rintro g ⟨g₁, hg₁, g₂, hg₂, rfl⟩
-  have he : x * ⁅g₁, g₂⁆ * x⁻¹ = ⁅x * g₁ * x⁻¹, x * g₂ * x⁻¹⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]; group
-  rw [he]
-  exact Subgroup.commutator_mem_commutator (hx g₁ hg₁) (hx g₂ hg₂)
-
-omit [Finite G] in
-private lemma y7a_mem_normalizer_of_conj {H : Subgroup G} {x : G}
-    (h : ∀ y ∈ H, x * y * x⁻¹ ∈ H) (hi : ∀ y ∈ H, x⁻¹ * y * x ∈ H) :
-    x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  have := hi (x * y * x⁻¹) hy
-  rwa [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at this
-
-omit [Finite G] in
-private lemma y7a_mem_normalizer_sup {H K : Subgroup G} {x : G}
-    (hH : x ∈ Subgroup.normalizer (H : Set G))
-    (hK : x ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
 theorem y7a_M6_comm_eq_V1 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     (h71 : c.Fact71) : ⁅M6 c.e, M6 c.e⁆ = V1 c.e := by
   have h := c.y7acfg hH
@@ -66,7 +27,7 @@ theorem y7a_M6_comm_eq_V1 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Fa
     y7a_C6_le_X c hH hF
       (y7a_C1_le_C6 c hH hF (Subgroup.mem_sup_right (y7a_t_mem_C0 h)))
   have htD : ∀ d ∈ ⁅M6 c.e, M6 c.e⁆, c.s.t * d * c.s.t⁻¹ ∈ ⁅M6 c.e, M6 c.e⁆ :=
-    y7a_comm_conj_mem (x := c.s.t) (fun m hm => y7a_M6_normal c hH hF c.s.t htX m hm)
+    conj_mem_commutator_cv (h := c.s.t) (fun m hm => y7a_M6_normal c hH hF c.s.t htX m hm)
   have htz : c.s.t * c.s.fr.z * c.s.t⁻¹ = c.s.fr.z := by
     rw [← s3_comm_t_of_mem_A c.s (y7a_z_mem_A h)]
     group
@@ -129,14 +90,14 @@ theorem y7a_M6_comm_eq_V1 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Fa
     intro m hmM3
     have hmM6 : m ∈ M6 c.e := h71.2.2.2.1 hmM3
     have hnormA : m ∈ Subgroup.normalizer (c.s.fr.A : Set G) := by
-      refine y7a_mem_normalizer_of_conj (hM6_norm_A m hmM6) ?_
+      refine mem_normalizer_of_conj' (hM6_norm_A m hmM6) ?_
       intro y hy
       have hh := hM6_norm_A m⁻¹ ((M6 c.e).inv_mem hmM6) y hy
       rwa [inv_inv] at hh
     have hFt_eq : (c.s.fr.A ⊔ (c.s.fr.F ⊔ zpowers c.s.t) : Subgroup G) =
         c.s.fr.A ⊔ zpowers c.s.t := by
       rw [← sup_assoc, sup_eq_left.mpr (s3_F_le_A c.s)]
-    have hnorm := y7a_mem_normalizer_sup hnormA (hnormF m hmM3)
+    have hnorm := mem_normalizer_sup_of_mem hnormA (hnormF m hmM3)
     rwa [hFt_eq] at hnorm
   have hM3_conj_t : ∀ m ∈ M3 c.s,
       m * c.s.t * m⁻¹ = c.s.t ∨ m * c.s.t * m⁻¹ = c.s.fr.z * c.s.t := by

@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2119End5Proof2127C
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofTools
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,44 +22,6 @@ open scoped Pointwise
 namespace Item2119End6Proof
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isElemAbelian_sup_of_commute {B S : Subgroup G} (hB : IsElemAbelian 3 B)
-    (hS : IsElemAbelian 3 S) (hc : ∀ b ∈ B, ∀ s ∈ S, b * s = s * b) (hBS : B ⊓ S = ⊥) :
-    IsElemAbelian 3 (B ⊔ S) ∧ Nat.card (B ⊔ S : Subgroup G) = Nat.card B * Nat.card S := by
-  obtain ⟨hcard, hset⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute B S hc
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hSc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hS.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hmem : ∀ u ∈ (B ⊔ S : Subgroup G), ∃ b ∈ B, ∃ s ∈ S, u = b * s := by
-    intro u hu
-    have hu' : u ∈ ((B ⊔ S : Subgroup G) : Set G) := hu
-    rw [hset] at hu'
-    obtain ⟨b, hb, s, hs, rfl⟩ := hu'
-    exact ⟨b, hb, s, hs, rfl⟩
-  refine ⟨⟨⟨⟨fun u v => ?_⟩⟩, fun u hu => ?_⟩, ?_⟩
-  · obtain ⟨b, hb, s, hs, hu⟩ := hmem u u.2
-    obtain ⟨b', hb', s', hs', hv⟩ := hmem v v.2
-    apply Subtype.ext
-    change (u : G) * v = v * u
-    rw [hu, hv]
-    have h1 : Commute b b' := hBc b hb b' hb'
-    have h2 : Commute b s' := hc b hb s' hs'
-    have h3 : Commute s b' := (hc b' hb' s hs).symm
-    have h4 : Commute s s' := hSc s hs s' hs'
-    exact (Commute.mul_left (h1.mul_right h2) (h3.mul_right h4)).eq
-  · obtain ⟨b, hb, s, hs, rfl⟩ := hmem u hu
-    have hbs : Commute b s := hc b hb s hs
-    rw [hbs.mul_pow, hB.2 b hb, hS.2 s hs, one_mul]
-  · rw [hBS, Subgroup.card_bot, mul_one] at hcard
-    exact hcard
-
-theorem mem_normalizer_of_mem_centralizer {T : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.centralizer (T : Set G)) : g ∈ Subgroup.normalizer (T : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun t ht => ?_
-  have h := Subgroup.mem_centralizer_iff.mp hg t ht
-  rw [← h, mul_inv_cancel_right]
-  exact ht
 
 end Item2119End6Proof
 
@@ -78,13 +45,13 @@ theorem item2127Rank_holds : Item2127Rank := by
     Sec6.le_centralizer_of_mem_thetaComponentsAt hLc
   obtain ⟨eL⟩ := hP.l34
   have hZ : Subgroup.center (lBar L) = ⊥ :=
-    Item2119End3Proof.center_eq_bot_of_mulEquiv' eL
+    GorensteinWalter.center_eq_bot_of_mulEquiv eL
       (Item21Early2Proof.center_projSL_three_eq_bot (by norm_num) (by decide))
   obtain ⟨⟨hyC, -⟩, hyT⟩ := hy
   have hyc' : y * c = c * y := Subgroup.mem_centralizer_singleton_iff.mp hyC
   set B := Subgroup.zpowers c ⊔ Subgroup.zpowers y with hBdef
   obtain ⟨hBe, hBcard⟩ := Item2119End3Proof.isElemAbelian_sup_zpowers
-    (Item2119End3Proof.isElemAbelian_zpowers' hc3) hy3 (fun b hb => by
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) hy3 (fun b hb => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (Commute.zpow_right (show Commute y c from hyc') k).eq)
   have hB9 : Nat.card B = 9 := by
@@ -140,7 +107,7 @@ theorem item2127Rank_holds : Item2127Rank := by
     exact three_not_dvd_card_aschbacherSolvableCore h1
   set e' := eL.trans (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)) with he'
   obtain ⟨xb, hxb3, hxb1, R, hR1, hR2, hxbR⟩ := exists_normalizer_two_of_localRank
-    (KFacts.L34.localRank_three_of_mulEquiv KFacts.L34.card_galoisField_two_two e')
+    (KFacts.L34.localRank_three_of_mulEquiv card_galoisField_two_two e')
   have hzx3 : IsPGroup 3 (Subgroup.zpowers xb) := by
     rintro ⟨g, n, rfl⟩
     refine ⟨1, Subtype.ext ?_⟩
@@ -156,7 +123,7 @@ theorem item2127Rank_holds : Item2127Rank := by
     have h9 : Nat.card ((Eb : Subgroup (lBar L)).map e'.toMonoidHom) = 9 := by
       rw [Subgroup.card_map_of_injective e'.injective, hEb9]
     have hEA := KFacts.L34.isElementaryAbelian_of_card_eq_nine
-      KFacts.L34.card_galoisField_two_two h9
+      card_galoisField_two_two h9
     refine ⟨⟨⟨fun u v => ?_⟩⟩, fun u hu => ?_⟩
     · apply Subtype.ext
       apply e'.injective
@@ -262,7 +229,7 @@ theorem item2127Rank_holds : Item2127Rank := by
     rw [Subgroup.mem_bot]
     exact Item2119End3Proof.eq_one_of_mem_thetaQuotCentralizer hZ (hKL (hSGK hx.2))
       (hBC hx.1) (hBe.2 x hx.1)
-  obtain ⟨hA0e, hA0card⟩ := isElemAbelian_sup_of_commute hBe hSGe
+  obtain ⟨hA0e, hA0card⟩ := Sec18.isElemAbelian_sup_of_commute hBe hSGe
     (fun b hb s hs => hBK b hb s (hSGK hs)) hBSG
   have hSG9 : Nat.card SG = 9 := by
     rw [hSG, Subgroup.card_map_of_injective K.subtype_injective, hS9]

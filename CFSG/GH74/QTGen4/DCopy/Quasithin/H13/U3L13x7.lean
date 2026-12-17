@@ -4,6 +4,13 @@ public import CFSG.Quasithin.H13.U3L13x7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S135Gen
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -31,7 +38,7 @@ theorem stmt13_3_7_of_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4) : A6.St
   have hCM : centralizer (V : Set G) ≤ normalizer (L : Set G) := by
     have hV2 : IsPGroup 2 V := hH.sylow.1.to_le hVT
     obtain ⟨M', hM', hle⟩ :=
-      exists_maxTwoLocal_ge (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (normalizer (V : Set G)))
+      NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (normalizer (V : Set G)))
     have hM'eq := huniq M' hM' ((sup_le hLV hTV).trans hle)
     exact (centralizer_le_normalizer _).trans (hM'eq ▸ hle)
 
@@ -41,11 +48,11 @@ theorem stmt13_3_7_of_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4) : A6.St
     rcases hcase with he | ⟨-, hz, ⟨e⟩⟩
     · left
       obtain ⟨e⟩ := he
-      rw [Nat.card_congr e.toEquiv, card_alt6]
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     · right
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (center (↥L ⧸ CFSG.pCore 2 ↥L))
-      rw [Nat.card_congr e.toEquiv, card_alt6, hz] at h1
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hz] at h1
       rw [h1]
 
   have h3L : ∀ x ∈ normalizer (L : Set G), orderOf x = 3 → x ∈ L := by
@@ -57,11 +64,11 @@ theorem stmt13_3_7_of_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4) : A6.St
       rcases h with he5 | h32
       · obtain ⟨e5⟩ := he5
         have := Nat.card_congr e5.toEquiv
-        rw [card_alt5] at this
+        rw [card_alternatingGroup_fin_five] at this
         omega
-      · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+      · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
         have := Nat.card_congr e3.toEquiv
-        rw [HSType.card_SL_three_two] at this
+        rw [E9P2.FinL3.card_sl3] at this
         omega
     · rw [h]
       exact subset_closure ⟨hx, hx3⟩
@@ -91,9 +98,9 @@ theorem stmt13_3_7_of_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4) : A6.St
       alternatingGroup.isSimpleGroup (by simp)
     have hsQ : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr e6).2 hs
     have hna : ∃ a b : ↥L ⧸ CFSG.pCore 2 ↥L, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := alt6_nonabelian
+      obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
       exact ⟨e6.symm a, e6.symm b, fun h => hab (by simpa using congrArg e6 h)⟩
-    have hcen := center_eq_bot_of_isSimpleGroup hna
+    have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
     have hy1 : y ∈ CFSG.pCore 2 ↥L := by
       have : QuotientGroup.mk' (CFSG.pCore 2 ↥L) y ∈ center (↥L ⧸ CFSG.pCore 2 ↥L) := hy
       rw [hcen, mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this

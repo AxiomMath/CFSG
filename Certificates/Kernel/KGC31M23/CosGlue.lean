@@ -15,7 +15,6 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
 import Mathlib.Tactic.Group
 public import Certificates.Kernel.J4Count.FixCE
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
@@ -29,7 +28,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -42,7 +40,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -51,7 +48,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -61,11 +57,10 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.Vol2.KGFactC31A7
-public import CFSG.Quasithin.Vol2.KGFactC31M23RefBase
 public import CFSG.Sporadic.Schreier.M23
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -79,11 +74,9 @@ open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31.M23
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.M23OC
 open CFSG.KS.SporSch.MOC CFSG.Monster.B.Mathieu CFSG.KC.CosetConj CFSG.Blueprint CFSG.Certificates
 
-theorem hsz : szOK 23 5 = true := szOK'
+theorem ppA : PP 23 5 (M23Q.S 0) := CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M23OC.szOK' pA
 
-theorem ppA : PP 23 5 (M23Q.S 0) := CFSG.KC.HeGlueK.PP_of_permOK2 hsz pA
-
-theorem ppB : PP 23 5 (M23Q.S 1) := CFSG.KC.HeGlueK.PP_of_permOK2 hsz pB
+theorem ppB : PP 23 5 (M23Q.S 1) := CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M23OC.szOK' pB
 
 theorem ppG (l : Int) : PP 23 5 (G l) := by
   unfold G
@@ -98,9 +91,9 @@ theorem gensT_eq (l : Int) : gensT l = tabP 23 5 (G l) := by
   · exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img imgB
 
 theorem wordT_eq (wd : List Int) : wordT 23 gensT wd = tabP 23 5 (pw wd) :=
-  wordT_tabP hsz gensT_eq ppG wd
+  wordT_tabP CertificateChecks.KernelSporSch.M23OC.szOK' gensT_eq ppG wd
 
-theorem ppw' (wd : List Int) : PP 23 5 (pw wd) := PP_pword hsz ppG wd
+theorem ppw' (wd : List Int) : PP 23 5 (pw wd) := PP_pword CertificateChecks.KernelSporSch.M23OC.szOK' ppG wd
 
 theorem ppL (ws : List (List Int)) : ∀ b ∈ ws.map pw, PP 23 5 b := by
   intro b hb
@@ -130,7 +123,7 @@ theorem rep_pcj (w v : List ℤ) :
 
 theorem rep_eq {T : Table} {g h : Equiv.Perm (Fin 23)} (hg : Rep 23 T g) (hh : Rep 23 T h) :
     g = h :=
-  Equiv.ext fun i => Fin.ext ((rep_apply hg i).symm.trans (rep_apply hh i))
+  Equiv.ext fun i => Fin.ext ((CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hg i).symm.trans (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hh i))
 
 @[expose] noncomputable def bv (ws : List (List ℤ)) : Fin ws.length → Equiv.Perm (Fin 23) :=
   fun i => ev (ws.get i)
@@ -143,7 +136,7 @@ theorem forall₂_bv (ws : List (List ℤ)) :
   exact rep_elt _
 
 theorem eb_of {ws : List (List ℤ)} (h : pebasis 23 5 (ws.map pw) = true) : EBasis (bv ws) :=
-  ebasis_of_ebasisOK hn23 (forall₂_bv ws) (by rw [mapW, ebasisOK_tabP hsz (ppL ws)]; exact h)
+  ebasis_of_ebasisOK hn23 (forall₂_bv ws) (by rw [mapW, ebasisOK_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppL ws)]; exact h)
 
 theorem normAll_eq (ws : List (List ℤ)) (hE : EBasis (bv ws)) {T : Table}
     {g : Equiv.Perm (Fin 23)} (hT : Rep 23 T g) :
@@ -152,7 +145,7 @@ theorem normAll_eq (ws : List (List ℤ)) (hE : EBasis (bv ws)) {T : Table}
 
 theorem mem_eNorm_of {ws : List (List ℤ)} (hE : EBasis (bv ws)) {v : List ℤ}
     (h : pnormAll 23 5 (ws.map pw) (pw v) (pinv 23 5 (pw v)) = true) : ev v ∈ eNorm hE := by
-  rw [← normAll_eq ws hE (rep_pw v), mapW, normAll_tabP hsz (ppL ws) (ppw' v)]
+  rw [← normAll_eq ws hE (rep_pw v), mapW, normAll_tabP CertificateChecks.KernelSporSch.M23OC.szOK' (ppL ws) (ppw' v)]
   exact h
 
 @[expose] noncomputable def C : Subgroup (Equiv.Perm (Fin 23)) :=
@@ -181,10 +174,10 @@ theorem cbT_eq : cbT = cbG.map toTable :=
   pfilterProducts 23 5 (fun _ => true) (trPL 23 5 M23C1.LR M23C1.TR 4) (pidn 23 5) []
 
 theorem ppTR : ∀ L ∈ trPL 23 5 M23C1.LR M23C1.TR 4, ∀ t ∈ L, PP 23 5 t := fun L hL t ht =>
-  PP_of_permOK hsz (List.all_eq_true.1 (List.all_eq_true.1 kTR L hL) t ht)
+  PP_of_permOK CertificateChecks.KernelSporSch.M23OC.szOK' (List.all_eq_true.1 (List.all_eq_true.1 kTR L hL) t ht)
 
 theorem ppP1 : ∀ c ∈ P1, PP 23 5 c :=
-  PP_pfilterProducts hsz _ ppTR _ [] (PP.id hsz) (fun _ h => absurd h List.not_mem_nil)
+  PP_pfilterProducts CertificateChecks.KernelSporSch.M23OC.szOK' _ ppTR _ [] (PP.id CertificateChecks.KernelSporSch.M23OC.szOK') (fun _ h => absurd h List.not_mem_nil)
 
 theorem ppCB : ∀ c ∈ CB, PP 23 5 c := by
   intro c hc
@@ -195,9 +188,9 @@ theorem allQ1 : allTables m23CentQ1 = P1.map (tabP 23 5) := by
   have hL : levelTables m23CentQ1 =
       (trPL 23 5 M23C1.LR M23C1.TR 4).map (List.map (tabP 23 5)) :=
     levelTables_eq chainC1 (by decide) (by decide)
-  rw [allTables, hL, idT_tabP hsz]
+  rw [allTables, hL, idT_tabP CertificateChecks.KernelSporSch.M23OC.szOK']
   have := filterProducts_tabP (f := allTrue) (fk := fun _ => true) (fun _ _ => rfl) _ ppTR
-    (pidn 23 5) [] (PP.id hsz)
+    (pidn 23 5) [] (PP.id CertificateChecks.KernelSporSch.M23OC.szOK')
   rwa [List.map_nil] at this
 
 theorem validQ1 : ValidSchreier m23CentQ1 := chainK_valid chainC1 (by decide) (by decide)
@@ -334,15 +327,11 @@ theorem cosetCount_eq {f : Table → Bool} {ws : List (List ℤ)}
     cosetCount 23 cbT (ws.map (wordT 23 gensT)) f = ws.length * cbT.countP f :=
   cosetCount_eq_of h
 
-theorem beq_nat (x y : Nat) : (x == y) = Nat.beq x y := by
-  rw [Bool.eq_iff_iff, beq_iff_eq]
-  exact ⟨fun h => h ▸ Nat.beq_refl x, Nat.eq_of_beq_eq_true⟩
-
 theorem htri : ∀ i ∈ triT, i < 23 := by decide
 
 theorem fix_tabP {X : Nat} (hX : PP 23 5 X) : fixesAll (tabP 23 5 X) triT = pfix triT X := by
   rw [fixesAll, pfix]
-  exact all_congr' fun i hi => by rw [ap_tabP' hX (htri i hi), beq_nat]
+  exact all_congr' fun i hi => by rw [ap_tabP' hX (htri i hi), CFSG.KC.NatBuckets.beqN]
 
 theorem fix_mul {v : List ℤ} (hv : ∀ i : Fin 23, i.val ∈ triT → ev v i = i)
     (g : Equiv.Perm (Fin 23)) : fixesAll (toTable (ev v * g)) triT = fixesAll (toTable g) triT := by

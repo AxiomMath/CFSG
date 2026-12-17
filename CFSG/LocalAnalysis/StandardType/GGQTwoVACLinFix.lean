@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeBasic
 public import CFSG.GroupTheory.ElementaryAbelianBasis
 public import CFSG.LieType.BorelTits.LeviOrder
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylLeviPerf
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -102,41 +105,6 @@ theorem blockIdx_succ (n : ℕ) (j : Fin (blockCount n)) :
   rw [Fin.val_succ, blockIdx_val, torusFrame_symm_inl]
   norm_num
 
-theorem weylRep_eq_transvections (n : ℕ) (k : Fin n) :
-    weylRep n F2 k =
-      SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 *
-        SpecialLinearGroup.transvection
-          ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm 1 *
-        SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 := by
-  rw [← slPerm_swap_castSucc_succ gf2_two k]
-  exact slPerm_swap_eq_transvections gf2_two
-    (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
-
-theorem omegaBlock_eq_transvections (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 *
-        SpecialLinearGroup.transvection
-          ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm 1 := by
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  set x : SpecialLinearGroup (Fin (n + 1)) F2 :=
-    SpecialLinearGroup.transvection
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1
-  set y : SpecialLinearGroup (Fin (n + 1)) F2 :=
-    SpecialLinearGroup.transvection
-      ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm 1
-  have hxx : x * x = 1 := by
-    rw [show x = SpecialLinearGroup.transvection
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 from rfl]
-    rw [← SpecialLinearGroup.transvection_add, one_add_one_eq_two, gf2_two]
-    exact SpecialLinearGroup.transvection_coeff_zero _
-  rw [omegaBlock, weylRep_eq_transvections]
-  calc (x * y * x) * x = x * y * (x * x) := by group
-    _ = x * y := by rw [hxx, mul_one]
-
 theorem weylRep_commute_omegaBlock_of_even (n : ℕ) {p : Fin n} (hp : p.val % 2 = 0)
     {j : Fin (blockCount n)} (h : p ≠ blockIdx n j) :
     Commute (weylRep n F2 (blockIdx n j)) (omegaBlock n p) := by
@@ -157,7 +125,7 @@ theorem weylRep_commute_omegaBlock_of_even (n : ℕ) {p : Fin n} (hp : p.val % 2
     intro hv
     exact h (Fin.succ_injective n hv)
   have hne : p.castSucc ≠ p.succ := (Fin.castSucc_lt_succ (i := p)).ne
-  rw [omegaBlock_eq_transvections]
+  rw [omegaBlock_eq_xy]
   exact (weylRep_commute_transvection_of_two gf2_two (blockIdx n j) hne hcc hcs hsc hss 1).mul_right
     (weylRep_commute_transvection_of_two gf2_two (blockIdx n j)
       hne.symm hsc hss hcc hcs 1)
@@ -241,7 +209,7 @@ theorem weylRep_mem_slOn_compl (n : ℕ) {P : Fin n} (hP : P.val % 2 = 0)
     transvection_mem_slOn (S := S)
       ((show (blockIdx n j).castSucc < (blockIdx n j).succ from Fin.castSucc_lt_succ).ne).symm 1
       ⟨hsc, hss⟩ ⟨hcc, hcs⟩
-  rw [weylRep_eq_transvections]
+  rw [weylRep_eq_xyx]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy) hx
 
 theorem weylRep_mem_normalizer_halfTorus (n : ℕ) (j : Fin (blockCount n)) :
@@ -289,47 +257,19 @@ theorem weylRep_mem_normalizer_halfTorus (n : ℕ) (j : Fin (blockCount n)) :
         _ = t := by rw [hww]; group
     rwa [h'] at h
 
-theorem omegaBlock_coe (n : ℕ) (k : Fin n) :
-    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
-      1 + Matrix.single k.castSucc k.succ (1 : F2) +
-        Matrix.single k.succ k.castSucc 1 + Matrix.single k.castSucc k.castSucc 1 := by
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  set x : SpecialLinearGroup (Fin (n + 1)) F2 :=
-    SpecialLinearGroup.transvection
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1
-  set y : SpecialLinearGroup (Fin (n + 1)) F2 :=
-    SpecialLinearGroup.transvection
-      ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm 1
-  have hxx : x * x = 1 := by
-    rw [show x = SpecialLinearGroup.transvection
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 from rfl]
-    rw [← SpecialLinearGroup.transvection_add, one_add_one_eq_two, gf2_two]
-    exact SpecialLinearGroup.transvection_coeff_zero _
-  have hxy : omegaBlock n k = x * y := by
-    rw [omegaBlock, weylRep_eq_transvections]
-    calc (x * y * x) * x = x * y * (x * x) := by group
-      _ = x * y := by rw [hxx, mul_one]
-  rw [hxy, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.transvection_coe,
-    Matrix.SpecialLinearGroup.transvection_coe]
-  rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
-  rw [Matrix.single_mul_single_same, one_mul]
-  abel
-
 theorem omegaBlock_frame_inl_inl (n : ℕ) (j : Fin (blockCount n))
     (a b : Fin 2) (j' j'' : Fin (blockCount n)) :
     (((omegaBlock n (blockIdx n j) : SpecialLinearGroup (Fin (n + 1)) F2) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) F2).submatrix (torusFrame n).symm
           (torusFrame n).symm) (Sum.inl (a, j')) (Sum.inl (b, j'')) =
       (Matrix.blockDiagonal (Pi.mulSingle j TorusSupp.omega2)) (a, j') (b, j'') := by
-  rw [Matrix.submatrix_apply, omegaBlock_coe]
+  rw [Matrix.submatrix_apply, coe_omegaBlock_sum]
   fin_cases a <;> fin_cases b
   ·
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Matrix.blockDiagonal_apply,
       Pi.mulSingle_apply]
     split_ifs <;> simp_all [Fin.ext_iff, blockIdx_val, torusFrame_symm_inl,
-      TorusSupp.omega2, TorusSupp.f2_one_add_one] <;> omega
+      TorusSupp.omega2, one_add_one_f2] <;> omega
   ·
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Matrix.blockDiagonal_apply,
       Pi.mulSingle_apply]
@@ -339,19 +279,19 @@ theorem omegaBlock_frame_inl_inl (n : ℕ) (j : Fin (blockCount n))
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Matrix.blockDiagonal_apply,
       Pi.mulSingle_apply]
     split_ifs <;> simp_all [Fin.ext_iff, blockIdx_val, torusFrame_symm_inl,
-      TorusSupp.omega2, TorusSupp.f2_one_add_one] <;> omega
+      TorusSupp.omega2, one_add_one_f2] <;> omega
   ·
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Matrix.blockDiagonal_apply,
       Pi.mulSingle_apply]
     split_ifs <;> simp_all [Fin.ext_iff, blockIdx_val, torusFrame_symm_inl,
-      TorusSupp.omega2, TorusSupp.f2_one_add_one] <;> omega
+      TorusSupp.omega2, one_add_one_f2] <;> omega
 
 theorem omegaBlock_frame_inl_inr (n : ℕ) (j : Fin (blockCount n))
     (a : Fin 2) (j' : Fin (blockCount n)) (i : Fin (blockExtra n)) :
     (((omegaBlock n (blockIdx n j) : SpecialLinearGroup (Fin (n + 1)) F2) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) F2).submatrix (torusFrame n).symm
           (torusFrame n).symm) (Sum.inl (a, j')) (Sum.inr i) = 0 := by
-  rw [Matrix.submatrix_apply, omegaBlock_coe]
+  rw [Matrix.submatrix_apply, coe_omegaBlock_sum]
   fin_cases a
   ·
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
@@ -365,7 +305,7 @@ theorem omegaBlock_frame_inr_inl (n : ℕ) (j : Fin (blockCount n))
     (((omegaBlock n (blockIdx n j) : SpecialLinearGroup (Fin (n + 1)) F2) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) F2).submatrix (torusFrame n).symm
           (torusFrame n).symm) (Sum.inr i) (Sum.inl (b, j'')) = 0 := by
-  rw [Matrix.submatrix_apply, omegaBlock_coe]
+  rw [Matrix.submatrix_apply, coe_omegaBlock_sum]
   fin_cases b
   ·
     simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
@@ -380,7 +320,7 @@ theorem omegaBlock_frame_inr_inr (n : ℕ) (j : Fin (blockCount n))
         Matrix (Fin (n + 1)) (Fin (n + 1)) F2).submatrix (torusFrame n).symm
           (torusFrame n).symm) (Sum.inr i) (Sum.inr i') =
       (1 : Matrix (Fin (blockExtra n)) (Fin (blockExtra n)) F2) i i' := by
-  rw [Matrix.submatrix_apply, omegaBlock_coe]
+  rw [Matrix.submatrix_apply, coe_omegaBlock_sum]
   simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   by_cases h : i = i'
   · subst h
@@ -461,7 +401,7 @@ noncomputable def moveSub (n : ℕ) (t : SpecialLinearGroup (Fin (n + 1)) F2) :
 theorem mem_fixSub_iff {n : ℕ} {t : SpecialLinearGroup (Fin (n + 1)) F2}
     {v : Fin (n + 1) → F2} :
     v ∈ fixSub n t ↔ ((t : Matrix (Fin (n + 1)) (Fin (n + 1)) F2) - 1) *ᵥ v = 0 := by
-  rw [fixSub, LinearMap.mem_ker, Matrix.toLin'_apply]
+  rw [fixSub, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem mem_moveSub_iff {n : ℕ} {t : SpecialLinearGroup (Fin (n + 1)) F2}
     {v : Fin (n + 1) → F2} :
@@ -469,9 +409,9 @@ theorem mem_moveSub_iff {n : ℕ} {t : SpecialLinearGroup (Fin (n + 1)) F2}
   rw [moveSub, LinearMap.mem_range]
   constructor
   · rintro ⟨w, hw⟩
-    exact ⟨w, by rwa [Matrix.toLin'_apply] at hw⟩
+    exact ⟨w, by rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw⟩
   · rintro ⟨w, hw⟩
-    exact ⟨w, by rwa [Matrix.toLin'_apply]⟩
+    exact ⟨w, by rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
 
 theorem frameEquiv_sub_one_smul (n : ℕ) {t : SpecialLinearGroup (Fin (n + 1)) F2}
     {v : Fin (blockCount n) → Multiplicative (ZMod 3)}
@@ -485,41 +425,12 @@ theorem frameEquiv_sub_one_smul (n : ℕ) {t : SpecialLinearGroup (Fin (n + 1)) 
     torusBlk n v *ᵥ frameEquiv n x - frameEquiv n x
   rw [frameEquiv_smul n hmat]
 
-theorem neg_one_f2 : (-1 : F2) = 1 := by
-  rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-
-theorem isUnit_omega2 : IsUnit TorusSupp.omega2 := by
-  rw [Matrix.isUnit_iff_isUnit_det]
-  have hdet : TorusSupp.omega2.det = -1 := by
-    rw [Matrix.det_fin_two]
-    simp [TorusSupp.omega2]
-  rw [hdet, neg_one_f2]
-  exact isUnit_one
-
-theorem isUnit_omega2_sub_one : IsUnit (TorusSupp.omega2 - 1) := by
-  rw [Matrix.isUnit_iff_isUnit_det]
-  have hdet : (TorusSupp.omega2 - 1).det = -1 := by
-    rw [Matrix.det_fin_two]
-    simp [TorusSupp.omega2, Matrix.sub_apply]
-  rw [hdet, neg_one_f2]
-  exact isUnit_one
-
-theorem omega2_sq_sub_one_eq : TorusSupp.omega2 ^ 2 - 1 = TorusSupp.omega2 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [TorusSupp.omega2, pow_two, Matrix.mul_apply, Matrix.sub_apply,
-      Fin.sum_univ_two, gf2_two, neg_one_f2]
-
-theorem isUnit_omega2_sq_sub_one : IsUnit (TorusSupp.omega2 ^ 2 - 1) := by
-  rw [omega2_sq_sub_one_eq]
-  exact isUnit_omega2
-
 theorem isUnit_omega2_pow_sub_one_of_ne_zero {e : ℕ} (he : e ≠ 0) (hlt : e < 3) :
     IsUnit (TorusSupp.omega2 ^ e - 1) := by
   have hcases : e = 1 ∨ e = 2 := by omega
   rcases hcases with rfl | rfl
-  · simpa using isUnit_omega2_sub_one
-  · exact isUnit_omega2_sq_sub_one
+  · simpa using TorusSupp.isUnit_omega2_sub_one
+  · exact TorusSupp.isUnit_omega2_sq_sub_one
 
 theorem blockDiagonal_mulVec_apply {o m : Type*} [Fintype o] [Fintype m]
     [DecidableEq o] (f : o → Matrix m m F2) (x : m × o → F2) (a : m) (i : o) :
@@ -781,17 +692,6 @@ noncomputable def fixPermHom (n : ℕ) (t : SpecialLinearGroup (Fin (n + 1)) F2)
     ext f
     simp [mul_smul]
 
-theorem monoidHom_eq_one_of_perfect_of_solvable {G H : Type*} [Group G] [Group H]
-    [Group.IsPerfect G] [Group.IsSolvable H] (f : G →* H) : f = 1 := by
-  have : Group.IsPerfect ↥f.range := Group.IsPerfect.ofSurjective
-    (MonoidHom.rangeRestrict_surjective f)
-  have : Group.IsSolvable ↥f.range := inferInstance
-  have hsub : Subsingleton ↥f.range := by
-    by_contra h
-    have : Nontrivial ↥f.range := not_subsingleton_iff_nontrivial.mp h
-    exact (Group.IsPerfect.not_isSolvable ↥f.range) inferInstance
-  exact MonoidHom.range_eq_bot_iff.mp (Subgroup.eq_bot_of_subsingleton (H := f.range))
-
 theorem finrank_fixSub_add_supp (n : ℕ) (t : SpecialLinearGroup (Fin (n + 1)) F2) :
     Module.finrank F2 (fixSub n t) + supp t = n + 1 := by
   have hfin : Module.finrank F2 (Fin (n + 1) → F2) = n + 1 := by
@@ -832,7 +732,7 @@ theorem fixPermHom_eq_one (n : ℕ) (t : SpecialLinearGroup (Fin (n + 1)) F2)
     [Group.IsPerfect ↥K] (hcard : Nat.card (fixSub n t) ≤ 4) :
     fixPermHom n t K hK = 1 := by
   have : Group.IsSolvable (Equiv.Perm ↥(fixSub n t)) := Equiv.Perm.isSolvable hcard
-  exact monoidHom_eq_one_of_perfect_of_solvable _
+  exact hom_eq_one _
 
 theorem fixPermHom_apply_eq_self (n : ℕ) (t : SpecialLinearGroup (Fin (n + 1)) F2)
     (K : Subgroup (SpecialLinearGroup (Fin (n + 1)) F2))
@@ -1144,7 +1044,7 @@ theorem torusGen_commute_of_fixPerm (n : ℕ)
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  simpa [Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.SpecialLinearGroup.smul_def]
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.SpecialLinearGroup.smul_def]
     using hcomm_vec x
 
 theorem closure_range_torusGen (n : ℕ) :

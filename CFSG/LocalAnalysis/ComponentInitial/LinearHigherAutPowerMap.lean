@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.Cover
 public import CFSG.Quasithin.H13.NQCatL34AutPoint
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3R
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -23,7 +28,7 @@ theorem odd_card_ker_of_le_scalars {K : Type} [Field K] [Finite K] [CharP K 2]
     {f : SpecialLinearGroup (Fin n) K →* X} (hf : f.ker ≤ scalars n K) :
     Odd (Nat.card f.ker) := by
   have hsc : Nat.card (scalars n K) ∣ Nat.card K - 1 := card_scalars_dvd hn
-  exact (RankTwoExceptional.odd_card_sub_one (K := K)).of_dvd_nat
+  exact (odd_card_sub_one (F := K)).of_dvd_nat
     ((Subgroup.card_dvd_of_le hf).trans hsc)
 
 theorem map_eq_of_map_map_eq {G H : Type*} [Group G] [Finite G] [Group H] {f : G →* H}
@@ -168,7 +173,7 @@ theorem exists_cover_of_odd_center
   obtain ⟨K, hKf, hKfin, hcard, he⟩ :=
     LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   obtain ⟨e⟩ := he
-  have : CharP K 2 := uc22pwlie_charP_two hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have : Group.IsPerfect Y := ⟨hq.1⟩
   have hsplit : ∀ (E : Type) [Group E] [Finite E]
       (π : E →* SpecialLinearGroup (Fin 3) K), Function.Surjective π →
@@ -268,7 +273,7 @@ theorem exists_lift_sl3_of_odd_cover
         exact (Commute.mul_pow (Subgroup.mem_center_iff.1 hzc u₀) _)
       rw [hN1, hpow u₀ hu₀, one_mul] at h2
       exact h2.symm
-    have hz3 := uc22pwI3_center_pow_three hzc
+    have hz3 := QuasithinUnique.Setup.Family.center_cube hzc
     have hord : orderOf (u₀⁻¹ * ν s) ∣ Nat.gcd (2 ^ k) 3 :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hz1) (orderOf_dvd_of_pow_eq_one hz3)
     have hgcd : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left k (by norm_num)
@@ -366,7 +371,7 @@ theorem sl3_powerMap_of_fixes_flagParabolics {K : Type} [Field K] [Finite K] [Ch
     ∃ j : ℕ, ∀ x ∈ normalizer ((unitriangular 3 K : Subgroup _) : Set _),
       θ x * (x ^ 2 ^ j)⁻¹ ∈ unitriangular 3 K := by
   obtain ⟨A, σ, ε, hε, hθeq⟩ := CFSG.Quasithin.H13.Ch4.KGSL3.exists_standard θ
-  obtain ⟨j, hj⟩ := uc22pwlie_ringEquiv_pow σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   have hε0 : ε = 0 := by
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hε with h | h
     · exact h
@@ -379,8 +384,8 @@ theorem sl3_powerMap_of_fixes_flagParabolics {K : Type} [Field K] [Finite K] [Ch
           stabilizer ((coordImage σ
             (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.dotOrth (flagSpace 3 K 1))).map
               (mulVecLin (A : Matrix (Fin 3) (Fin 3) K))) := by
-        rw [hθeq1, CFSG.Quasithin.H13.NQCat.L34Aut.map_mul_toMonoidHom',
-          CFSG.Quasithin.H13.NQCat.L34Aut.map_mul_toMonoidHom',
+        rw [hθeq1, map_mul_toMonoidHom,
+          map_mul_toMonoidHom,
           MulEquiv.toMonoidHom_eq_coe, MulEquiv.toMonoidHom_eq_coe,
           MulEquiv.toMonoidHom_eq_coe,
           map_stabilizer_slGraphAut, map_stabilizer_slFieldAut, map_stabilizer_slConjugation]
@@ -410,7 +415,7 @@ theorem sl3_powerMap_of_fixes_flagParabolics {K : Type} [Field K] [Finite K] [Ch
         rw [finrank_flagSpace (by omega)]
         norm_num
       have hWeq : W = flagSpace 3 K 1 :=
-        CFSG.Quasithin.H13.NQCat.L34Aut.eq_of_projStabilizer_eq hWdim hFdim hproj
+        KDiagL3.eq_of_projStabilizer_eq hWdim hFdim hproj
       have hdim : finrank K W = 1 := by rw [hWeq, finrank_flagSpace (by omega)]
       omega
   have hmat : ∀ s : SpecialLinearGroup (Fin 3) K,

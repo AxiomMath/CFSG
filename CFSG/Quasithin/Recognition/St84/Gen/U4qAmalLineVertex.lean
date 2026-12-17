@@ -10,6 +10,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.VertexIsoSylow
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Gaschutz
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -22,16 +23,6 @@ open scoped MatrixGroups
 section Acts
 
 variable {G : Type*} [Group G] {F : Type*} [Field F] {n : ℕ} {Q : Subgroup G}
-
-private theorem actsByMatrix_mul' {β : ↥Q ≃* Multiplicative (Fin n → F)} {p q : G}
-    (hq : ∀ x : ↥Q, ∃ y : ↥Q, (y : G) = q * x * q⁻¹) {A B : Matrix (Fin n) (Fin n) F}
-    (hA : ActsByMatrix β p A) (hB : ActsByMatrix β q B) : ActsByMatrix β (p * q) (A * B) := by
-  intro x y hy
-  obtain ⟨z, hz⟩ := hq x
-  have hy' : (y : G) = p * z * p⁻¹ := by
-    rw [hy, hz]
-    group
-  rw [hA z y hy', hB x z hz, Matrix.mulVec_mulVec]
 
 private theorem exists_conj_of_mem_normalizer {q : G}
     (hq : q ∈ Subgroup.normalizer (Q : Set G)) (x : ↥Q) :
@@ -50,7 +41,7 @@ private def actsByMatrixSubgroup (β : ↥Q ≃* Multiplicative (Fin n → F))
     rintro p q ⟨hp, M, hM, hpM⟩ ⟨hq, N, hN, hqN⟩
     refine ⟨Subgroup.mul_mem _ hp hq, M * N, Subgroup.mul_mem _ hM hN, ?_⟩
     rw [Units.val_mul]
-    exact actsByMatrix_mul' (exists_conj_of_mem_normalizer hq) hpM hqN
+    exact actsByMatrix_mul (exists_conj_of_mem_normalizer hq) hpM hqN
   inv_mem' := by
     rintro p ⟨hp, M, hM, hpM⟩
     refine ⟨Subgroup.inv_mem _ hp, M⁻¹, Subgroup.inv_mem _ hM, fun x y hy => ?_⟩
@@ -420,7 +411,7 @@ private theorem U4qLocalData.exists_actsByMatrix_of_mem_u4Gamma2 (hH : Hyp111 L1
     hdetAB⟩
   refine ⟨(x : G) * d, Subgroup.mul_mem _ (Subgroup.mem_sup_left x.2)
     (Subgroup.mem_sup_right hdB), ?_⟩
-  have hprod := actsByMatrix_mul' (exists_conj_of_mem_normalizer hdQ)
+  have hprod := actsByMatrix_mul (exists_conj_of_mem_normalizer hdQ)
     (c₂.actsByMatrix_coordEquiv hU x) hdB'
   have hxB : (c₂.α x : Matrix (Fin 2) (Fin 2) K) * (B : Matrix (Fin 2) (Fin 2) K) =
       (A : Matrix (Fin 2) (Fin 2) K) := by

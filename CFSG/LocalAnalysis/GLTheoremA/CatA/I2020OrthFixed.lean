@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupScalarSquareSignCh
 public import CFSG.RankThree.PartOne.KC.OrthogonalRegularQuasisimple
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHFixed
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddOrthogonal
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalRegularCoverage
 
 public section
 
@@ -79,7 +80,7 @@ private theorem eq_supportedFixedDerived_of_quasisimple_normal (hx : OddOrderIso
     · exfalso
       have hsol : Group.IsSolvable
           ↥(TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace x).subtype)) :=
-        isSolvable_orthogonalGroup_of_smallFixedException
+        HardMathSupport.Solomon.Coordinator.LieSemisimple.isSolvable_orthogonalGroup_of_smallFixedException
           _ hx.polarBilin_fixed_nondegenerate h3 hSE
       have hFB : Ω ≤ supportedBlock Q x (X - 1) := supportedFixedDerived_le_supportedBlock
       let ψ : ↥F →* (↥(fixedSpace x) ≃ₗ[K] ↥(fixedSpace x)) :=

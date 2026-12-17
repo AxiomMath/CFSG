@@ -69,7 +69,7 @@ theorem lineAct_coordLine_eq_iff (g : StatedSU 3 3 F) (j k : Fin 3) :
         (lineAct hF g (coordLine hF j)).1 := by
       rw [lineAct_val]
       exact ⟨coordVec j, by rw [coordLine_val]; exact Submodule.mem_span_singleton_self _,
-        Matrix.toLin'_apply _ _⟩
+        Matrix.mulVecLin_apply _ _⟩
     rw [h, coordLine_val, Submodule.mem_span_singleton] at hmem
     obtain ⟨c, hc⟩ := hmem
     exact ⟨c, hc.symm⟩
@@ -81,7 +81,7 @@ theorem lineAct_coordLine_eq_iff (g : StatedSU 3 3 F) (j k : Fin 3) :
         (show _ *ᵥ coordVec j = _ *ᵥ (0 : Fin 3 → F) by rw [hc, Matrix.mulVec_zero]))
     apply Subtype.ext
     rw [lineAct_val, coordLine_val, coordLine_val, Submodule.map_span, Set.image_singleton,
-      Matrix.toLin'_apply, hc]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, hc]
     exact Submodule.span_singleton_smul_eq hc0.isUnit _
 
 @[expose] def pointStab (L : NonisoLine F) : Subgroup (StatedSU 3 3 F) where

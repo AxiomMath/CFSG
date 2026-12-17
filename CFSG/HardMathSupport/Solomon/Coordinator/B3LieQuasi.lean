@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamSplit
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieRes
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,14 +12,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
-
-theorem b3Lie_intertwine_pow {K Q : Type*} [Group K] [Group Q] (π : K →* Q) (α : MulAut K)
-    (β : MulAut Q) (h : ∀ k, π (α k) = β (π k)) (m : ℕ) (k : K) :
-    π ((α ^ m) k) = (β ^ m) (π k) := by
-  induction m generalizing k with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, ih, h]
 
 theorem input14_5Lie_of_bpSimpleLie (hB : BpSimpleLie) : Input14_5Lie := by
   intro Y _ _ p hp hp2 K hq hK ⟨idx, ⟨e⟩⟩ x hx hnc hxp J hJ
@@ -44,7 +37,7 @@ theorem input14_5Lie_of_bpSimpleLie (hB : BpSimpleLie) : Input14_5Lie := by
   have hβp : β ^ p = 1 := by
     refine MulEquiv.ext fun q => ?_
     obtain ⟨k, rfl⟩ := hπ q
-    rw [← b3Lie_intertwine_pow π α₀ β hαβ, hα₀p]
+    rw [← intertwine_pow π α₀ β hαβ, hα₀p]
     rfl
   have hnab : ∃ a b : ↥K ⧸ Z, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq
@@ -94,7 +87,7 @@ theorem input14_5Lie_of_bpSimpleLie (hB : BpSimpleLie) : Input14_5Lie := by
   have e₂ : ↥J₁ ≃* ↥J :=
     (J₁.equivMapOfInjective K.subtype K.subtype_injective).trans
       (MulEquiv.subgroupCongr hJ₁map)
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hQ1'
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hQ1'
 
 theorem input14_5Lie_of_unipotentCore (hU : LieUnipotentCore) (hss : LieSemisimpleCent)
     (hout : LieDefCharOuter) : Input14_5Lie :=

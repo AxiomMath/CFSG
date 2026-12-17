@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineTorus
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -23,11 +25,6 @@ theorem det_eq_zero_of_col_one {M : Matrix (Fin 3) (Fin 3) K} (h0 : M 0 1 = 0) (
 section CharTwo
 
 variable [CharP K 2]
-
-theorem eq_one_of_sq_eq_one_charTwo {x : K} (hx : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hsq : (x - 1) ^ 2 = 0 := by linear_combination hx + (1 - x) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsq)
 
 omit [C.Normal] in
 theorem eq_subline_mul_torus_of_commute [Finite K]
@@ -72,7 +69,7 @@ theorem eq_subline_mul_torus_of_commute [Finite K]
     by_cases hrow : l * u - (l ^ 2)⁻¹ = 0
     · by_cases hcol : (l ^ 2)⁻¹ * u - l = 0
       · apply hu1
-        apply eq_one_of_sq_eq_one_charTwo
+        apply eq_one_of_sq_eq_one
         have : l * (u ^ 2 - 1) = 0 := by linear_combination u * hrow + hcol
         rcases mul_eq_zero.mp this with h | h
         · exact absurd h hl0
@@ -133,7 +130,7 @@ theorem eq_subline_mul_torus_of_commute [Finite K]
     have h11 : M 1 1 * J.conj (M 1 1) = 1 := by linear_combination E5
     linear_combination -(δ * J.conj δ) * h11 + (J.conj (M 1 1) * J.conj δ) * hdet' + h
   have hN : r * J.conj r = 1 := by
-    apply eq_one_of_sq_eq_one_charTwo
+    apply eq_one_of_sq_eq_one
     have h := hNδ
     rw [hr, map_mul] at h
     linear_combination h
@@ -217,11 +214,6 @@ theorem centralizer_eq_sublineL_sup_torusL [Finite K]
     exact Subgroup.mul_mem_sup ⟨m, rfl⟩ ⟨d, rfl⟩
   · refine sup_le ((sublineL_le_centralizer_torusL hJ).trans (Subgroup.centralizer_le hA))
       ((torusL_le_centralizer_torusL hJ).trans (Subgroup.centralizer_le hA))
-
-theorem eq_one_of_sq_of_pow_odd {G : Type*} [Group G] {t : G} {n : ℕ} (hn : Odd n)
-    (h2 : t ^ 2 = 1) (htn : t ^ n = 1) : t = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rwa [pow_succ, pow_mul, h2, one_pow, one_mul] at htn
 
 theorem mem_sublineL_of_sq_eq_one [Finite K] (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
     (hC : C ≤ scalarCenter J) (hodd : Odd (Nat.card (normOne J))) {c : normOne J}

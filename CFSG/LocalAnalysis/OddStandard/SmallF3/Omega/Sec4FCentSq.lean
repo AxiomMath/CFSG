@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FDelta
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,7 +66,7 @@ theorem Sec4FSetup.no_sqrt_t (h : Sec4FSetup t L S z A B φ) {c : G}
   have hc₁sup : c₁ ∈ B ⊔ centralizer (L : Set G) := h.mem_B_sup_cent hc₁N hc₁B
   have hcomm : ∀ x ∈ B, ∀ y ∈ centralizer (L : Set G), x * y = y * x :=
     fun x hx y hy => Subgroup.mem_centralizer_iff.mp hy x (h.B_le_L hx)
-  obtain ⟨b, hb, d, hd, hc₁bd⟩ := sec4F_mem_sup_comm hcomm hc₁sup
+  obtain ⟨b, hb, d, hd, hc₁bd⟩ := exists_mul_of_mem_sup_of_comm hcomm hc₁sup
   have hbd : b * d = d * b :=
     Subgroup.mem_centralizer_iff.mp hd b (h.B_le_L hb)
   have hbd_sq : (b * d) * (b * d) = d * d := by

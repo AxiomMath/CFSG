@@ -13,11 +13,6 @@ variable {M : Type} [CommGroup M] (φ : M ≃* Multiplicative Vec)
 
 include φ
 
-omit φ in
-theorem mem_fixV_zpowers {a : MulAut M} {m : M} :
-    m ∈ fixV (Subgroup.zpowers a) ↔ a m = m :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem card_fixV_zpowers_invol {a : MulAut M} (h2 : a ^ 2 = 1) (h1 : a ≠ 1) :
     Nat.card (fixV (Subgroup.zpowers a)) = 4 := by
   have hinv : IsInvol (psi φ a) := by
@@ -26,7 +21,7 @@ theorem card_fixV_zpowers_invol {a : MulAut M} (h2 : a ^ 2 = 1) (h1 : a ≠ 1) :
   have h4 := invol_fixS_card _ hinv
   rw [← h4, ← Fintype.card_coe, ← Nat.card_eq_fintype_card]
   refine Nat.card_congr (Equiv.subtypeEquiv (crdEquiv φ) fun m => ?_)
-  rw [mem_fixV_zpowers]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   simp only [crdEquiv_apply, fixS, Finset.mem_filter, Finset.mem_univ, true_and]
   rw [act_psi]
   exact (crd_injective φ).eq_iff.symm

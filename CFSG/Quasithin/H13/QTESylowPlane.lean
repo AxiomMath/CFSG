@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQBlockOddRankOneBridge
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -33,28 +35,9 @@ theorem isCyclic_of_mulEquiv_of_pGroups_cyclic {X Y : Type*} [Group X] [Group Y]
   have e' := A.equivMapOfInjective e.toMonoidHom e.injective
   exact isCyclic_of_surjective e'.symm.toMonoidHom e'.symm.surjective
 
-theorem center_sl2_eq_bot_of_charTwo {K : Type*} [Field K] [CharP K 2] :
-    Subgroup.center (SL(2, K)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hA
-  obtain ⟨r, hr, hrA⟩ := hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h : (r - 1) ^ 2 = 0 := by
-      have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-      have e1 : (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
-      have e2 : (1 : K) + 1 = 2 := by norm_num
-      rw [e1, hr, h2, zero_mul, sub_zero, e2, h2]
-    exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hrA, hr1]
-  simp
-
 @[expose] noncomputable def pslEquivSlOfCharTwo (K : Type*) [Field K] [CharP K 2] :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* SL(2, K) :=
-  (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot_of_charTwo).trans
+  (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans
     (QuotientGroup.quotientBot)
 
 section Coordinate

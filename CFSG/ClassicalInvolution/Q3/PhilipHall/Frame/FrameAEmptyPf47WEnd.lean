@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf47WCaseA
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FStar.BenderNormal
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YLemma42T1
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -87,7 +88,7 @@ variable {T : Type} [Group T] [Finite T] {K : Subgroup T} {z : T} {J : Subgroup 
 theorem not_fstar_le_wQ [CaseIAmbient T] (cfg : WCfg K z J zJ H S) :
     ¬ genFittingFStar T ≤ wQ K := by
   intro hFQ
-  have hFn : (genFittingFStar T).Normal := genFittingFStar_normal T
+  have hFn : (genFittingFStar T).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal T
   have hFHt : genFittingFStar T ≤ firstFactor K := hFQ.trans (wQ_le K)
   obtain ⟨e⟩ := cfg.ht
   let ψ : ↥(genFittingFStar T) →* G192 := e.toMonoidHom.comp
@@ -126,7 +127,7 @@ theorem false_of_thm1 [CaseIAmbient T]
     (h1 : CFSG.ComponentClassification.Asc76.Asc76Theorem1) (cfg : WCfg K z J zJ H S) : False := by
   have hz := cfg.datum.unique
   have hzQ : z ∈ wQ K := cfg.z_mem_Q
-  have hFn : (genFittingFStar T).Normal := genFittingFStar_normal T
+  have hFn : (genFittingFStar T).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal T
   obtain ⟨G₁, hG₁⟩ : ∃ G₁ : Subgroup T, genFittingFStar T ⊔ wQ K = G₁ := ⟨_, rfl⟩
   have hFG : genFittingFStar T ≤ G₁ := hG₁ ▸ le_sup_left
   have hQG : wQ K ≤ G₁ := hG₁ ▸ le_sup_right

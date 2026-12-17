@@ -44,6 +44,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,16 +52,9 @@ namespace CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
 
 open Module
 
-private theorem zmod2_cases : ∀ x : ZMod 2, x = if x = 1 then 1 else 0 := by decide
-
-private theorem zmod2_eq_zero_or_one : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-
 section Sums
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem add_self_eq_zero' (x : W) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 variable [Fintype W] [DecidableEq W]
 
@@ -74,7 +68,7 @@ theorem two_mul_card_fiber_one (f : Module.Dual (ZMod 2) W) {w : W} (hw : f w = 
   have hneg : (Finset.univ.filter fun v => ¬f v = 1) = Finset.univ.filter fun v => f v = 0 := by
     ext v
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases zmod2_eq_zero_or_one (f v) with h | h <;> simp [h]
+    rcases zmod2_cases (f v) with h | h <;> simp [h]
   have hfib' : (Finset.univ.filter fun v => f v = 1).card =
       (Finset.univ.filter fun v => f v = 0).card := hfib
   rw [hneg, ← hfib', Finset.card_univ] at hpart
@@ -85,7 +79,7 @@ theorem sum_dual_eq_zero (hW : 4 ∣ Fintype.card W) (f : Module.Dual (ZMod 2) W
     ∑ w, f w = 0 := by
   have hsum : ∑ w, f w = ((Finset.univ.filter fun w => f w = 1).card : ZMod 2) := by
     rw [← Finset.sum_boole]
-    exact Finset.sum_congr rfl fun w _ => zmod2_cases (f w)
+    exact Finset.sum_congr rfl fun w _ => zmod_two_eq_ite (f w)
   rw [hsum]
   by_cases h1 : ∃ w, f w = 1
   · obtain ⟨w, hw⟩ := h1
@@ -147,17 +141,17 @@ theorem sum_smul_self_eq_zero (hV : finrank (ZMod 2) V = 3) (f : Module.Dual (ZM
         zero_add]
     have hleft : ∀ v ∈ s, j (i v) = v := fun v hv => by
       have hv1 : f v = 1 := (Finset.mem_filter.mp hv).2
-      simp only [i, j, hv1, one_smul, add_assoc, add_self_eq_zero', add_zero]
+      simp only [i, j, hv1, one_smul, add_assoc, f2_add_self, add_zero]
     have hright : ∀ h : LinearMap.ker f, i (j h) = h := fun h => by
       have hh := LinearMap.mem_ker.mp h.2
       apply Subtype.ext
-      simp only [i, j, map_add, hh, hw, zero_add, one_smul, add_assoc, add_self_eq_zero', add_zero]
+      simp only [i, j, map_add, hh, hw, zero_add, one_smul, add_assoc, f2_add_self, add_zero]
     have hcardK : Fintype.card (LinearMap.ker f) = 4 := by
       rw [← hs, ← Finset.card_univ]
       exact (Finset.card_nbij' i j (fun _ _ => Finset.mem_univ _) (fun h _ => hj h) hleft
         (fun h _ => hright h)).symm
     have hfv : ∀ v, f v • v = if f v = 1 then v else 0 := fun v => by
-      rcases zmod2_eq_zero_or_one (f v) with h | h <;> simp [h]
+      rcases zmod2_cases (f v) with h | h <;> simp [h]
     have hsum : ∑ v, f v • v = ∑ h : LinearMap.ker f, ((h : V) + w) := by
       simp only [hfv]
       rw [← Finset.sum_filter]
@@ -166,9 +160,9 @@ theorem sum_smul_self_eq_zero (hV : finrank (ZMod 2) V = 3) (f : Module.Dual (ZM
     rw [hsum, Finset.sum_add_distrib, ← Submodule.coe_sum,
       sum_univ_eq_zero (by rw [hcardK]), Submodule.coe_zero, zero_add, Finset.sum_const,
       Finset.card_univ, hcardK, show (4 : ℕ) = 2 * 2 from rfl, mul_nsmul, two_nsmul,
-      add_self_eq_zero']
+      f2_add_self]
   · have h0 : ∀ v, f v = 0 := fun v => by
-      rcases zmod2_eq_zero_or_one (f v) with h | h
+      rcases zmod2_cases (f v) with h | h
       · exact h
       · exact absurd ⟨v, h⟩ h1
     simp [h0]
@@ -282,7 +276,7 @@ theorem theta_surjective (hV : finrank (ZMod 2) V = 3) : Function.Surjective (th
   have hu0 : u ≠ 0 := fun h => hu (h ▸ Submodule.zero_mem _)
   have huv0 : u + v ≠ 0 := fun h => hu (by
     have huv : u = v := by
-      calc u = u + (v + v) := by rw [add_self_eq_zero', add_zero]
+      calc u = u + (v + v) := by rw [f2_add_self, add_zero]
         _ = (u + v) + v := by rw [add_assoc]
         _ = v := by rw [h, zero_add]
     rw [huv]
@@ -301,7 +295,7 @@ theorem theta_surjective (hV : finrank (ZMod 2) V = 3) : Function.Surjective (th
     Finset.sum_eq_single ⟨u + v, huv0⟩ (fun b _ hb => by simp [hb])
       (fun h => absurd (Finset.mem_univ _) h)]
   simp only [Pi.single_eq_same, one_smul]
-  rw [← add_assoc, add_self_eq_zero', zero_add]
+  rw [← add_assoc, f2_add_self, zero_add]
 
 theorem natCard_augmentation (hV : finrank (ZMod 2) V = 3) :
     Nat.card (augmentation V) = 64 := by
@@ -333,7 +327,7 @@ theorem natCard_ker_theta (hV : finrank (ZMod 2) V = 3) :
   let Θ := (augmentationMap V).prod (thetaFull V)
   have hsurj : Function.Surjective Θ := by
     rintro ⟨c, v⟩
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · obtain ⟨x, hx⟩ := theta_surjective hV v
       exact ⟨x, Prod.ext (mem_augmentation.mp x.2) hx⟩
     · have hpos : 0 < Fintype.card (Points V) := by rw [card_points hV]; norm_num
@@ -350,7 +344,7 @@ theorem natCard_ker_theta (hV : finrank (ZMod 2) V = 3) :
         change v + (p : V) + ∑ q, (Pi.single p 1 : Points V → ZMod 2) q • (q : V) = v
         rw [Finset.sum_eq_single p (fun b _ hb => by simp [hb])
           (fun h => absurd (Finset.mem_univ _) h), Pi.single_eq_same, one_smul, add_assoc,
-          add_self_eq_zero', add_zero]
+          f2_add_self, add_zero]
   have hker := AddSubgroup.card_ker_mul_card_range Θ.toAddMonoidHom
   rw [AddMonoidHom.range_eq_top.mpr hsurj, AddSubgroup.card_top, Nat.card_fun, Nat.card_zmod,
     Nat.card_eq_fintype_card (α := Points V), card_points hV, Nat.card_prod, Nat.card_zmod,

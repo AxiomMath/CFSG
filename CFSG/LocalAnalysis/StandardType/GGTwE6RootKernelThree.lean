@@ -37,7 +37,7 @@ theorem exists_killed_index_le {K : Type} [Field K] [Finite K] {σ : K ≃+* K} 
   have hT : ∀ x : A, diagG D.g0 D.c x.1 ∈ (rootDiagUnitHom Tag.E6 L).range := by
     intro x
     obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.1 (D.hc x.1 x.2)
-    obtain ⟨a, ha⟩ := ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup (Subgroup.mem_inf.1 hs).1
+    obtain ⟨a, ha⟩ := ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (Subgroup.mem_inf.1 hs).1
     have hsx' : D.g0 * s * D.g0⁻¹ = baseChangeGL (algebraMap K L) (D.c * x.1 * D.c⁻¹) := hsx
     have h1 : s = D.g0⁻¹ * baseChangeGL (algebraMap K L) (D.c * x.1 * D.c⁻¹) * D.g0 := by
       rw [← hsx']

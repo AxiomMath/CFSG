@@ -12,12 +12,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CF
 open CFSG.ComponentClassification
 open scoped commutatorElement MatrixGroups
 
-theorem odd_orderOf_of_mem_oddCore {X : Type*} [Group X] [Finite X] {g : X}
-    (hg : g ∈ classicalInvolutionOddCore X) : Odd (orderOf g) := by
-  have h := orderOf_dvd_natCard (⟨g, hg⟩ : classicalInvolutionOddCore X)
-  rw [Subgroup.orderOf_mk] at h
-  exact (OddCore.odd_card X).of_dvd_nat h
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem mem_centralizer_of_eq_mul {T : Subgroup G} (hTc : IsComponent T) {z v o : G}
@@ -71,7 +65,7 @@ theorem false_of_map_eq {L : Subgroup G} {z : G} (hz : IsClassicalMember3 L z)
   set Lb := (L.subgroupOf C).map π with hLb
   set T1 := conjSub σ T with hT1
   have hT1c : IsComponent T1 := isComponent_map_mulEquiv (MulAut.conj σ) hTc
-  have hLC : L ≤ C := isSubnormal_le hz.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hz.subnormal
   obtain ⟨e1⟩ := Uniform.nonempty_quotEquiv_subgroupOf hLC (Classical.choice hz.nonempty_equiv)
   let eL : Lb ≃* SL(2, ZMod 3) := (Components.oddCore_image_equiv (L.subgroupOf C)
     (Uniform.isSubnormal_subgroupOf_top hz.subnormal)).symm.trans e1
@@ -108,7 +102,7 @@ theorem false_of_map_eq {L : Subgroup G} {z : G} (hz : IsClassicalMember3 L z)
         _ = (w : G) * v * (w : G)⁻¹ * b := by group
     · simp [map_mul, map_inv, hvh, hwk]
   have hKsub : IsSubnormal Kb ⊤ :=
-    IsSubnormal.step hKN hKNn (isSubnormal_of_normal_subgroupOf le_top inferInstance)
+    IsSubnormal.step hKN hKNn (Quasithin.A3.subnormal_of_normal le_top inferInstance)
   by_cases hKbot : Kb = ⊥
   · have hdV : (⟨σ⁻¹ * (x * σ * x⁻¹), hdC⟩ : C) ∈ V := by
       show σ⁻¹ * (x * σ * x⁻¹) ∈ layer G ⊓ Subgroup.centralizer (T1 : Set G)
@@ -122,7 +116,7 @@ theorem false_of_map_eq {L : Subgroup G} {z : G} (hz : IsClassicalMember3 L z)
     rw [hKbot, Subgroup.mem_bot] at hdK
     have hdO : (⟨σ⁻¹ * (x * σ * x⁻¹), hdC⟩ : C) ∈ classicalInvolutionOddCore C :=
       (QuotientGroup.eq_one_iff _).mp (congrArg Subtype.val hdK)
-    have hodd := odd_orderOf_of_mem_oddCore hdO
+    have hodd := odd_orderOf_of_mem_oddCore_fin hdO
     rw [Subgroup.orderOf_mk] at hodd
     exact hxc (mem_centralizer_of_acts_as hodd hx2
       (fun a ha => T.mul_mem (T.mul_mem hxT ha) (T.inv_mem hxT)) (acts_as_d hTc hσ hσT hxT hx2).1)
@@ -130,7 +124,7 @@ theorem false_of_map_eq {L : Subgroup G} {z : G} (hz : IsClassicalMember3 L z)
     have hzLb : π zC ∈ Lb := Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hz.mem)
     have hzO : π zC ≠ 1 := by
       intro h1
-      have hodd := odd_orderOf_of_mem_oddCore ((QuotientGroup.eq_one_iff _).mp h1)
+      have hodd := odd_orderOf_of_mem_oddCore_fin ((QuotientGroup.eq_one_iff _).mp h1)
       rw [hzC, Subgroup.orderOf_mk, hz.orderOf_eq_two] at hodd
       exact (Nat.not_odd_iff_even.mpr even_two) hodd
     have hz2 : π zC ^ 2 = 1 := by
@@ -144,7 +138,7 @@ theorem false_of_map_eq {L : Subgroup G} {z : G} (hz : IsClassicalMember3 L z)
     obtain ⟨v, hv, hvz⟩ := Subgroup.mem_subgroupOf.mp hzK
     have h1 : π (v⁻¹ * zC) = 1 := by rw [map_mul, map_inv, hvz, inv_mul_cancel]
     have hoO : v⁻¹ * zC ∈ classicalInvolutionOddCore C := (QuotientGroup.eq_one_iff _).mp h1
-    have hodd := odd_orderOf_of_mem_oddCore hoO
+    have hodd := odd_orderOf_of_mem_oddCore_fin hoO
     rw [← Subgroup.orderOf_coe] at hodd
     have hzT1 : z ∈ Subgroup.centralizer (T1 : Set G) :=
       mem_centralizer_of_eq_mul hT1c (by rw [← pow_two]; exact hz.sq_eq_one)
@@ -160,8 +154,8 @@ theorem core_false {L : Subgroup G} {z : G} (hz : IsClassicalMember3 L z) {T : S
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hxzx : x * z * x⁻¹ = z := by rw [hxz, mul_inv_cancel_right]
   have hL' : IsClassicalMember3 (conjSub x L) z := hxzx ▸ hz.conj x
-  have hLC : L ≤ C := isSubnormal_le hz.subnormal
-  have hL'C : conjSub x L ≤ C := isSubnormal_le hL'.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hz.subnormal
+  have hL'C : conjSub x L ≤ C := IsSubnormal.le hL'.subnormal
   have hσC : σ ∈ C := hLC hσL
   have hσ'L' : x * σ * x⁻¹ ∈ conjSub x L := conj_mem_conjSub hσL
   have hσ'C : x * σ * x⁻¹ ∈ C := hL'C hσ'L'
@@ -197,7 +191,7 @@ theorem core_false {L : Subgroup G} {z : G} (hz : IsClassicalMember3 L z) {T : S
         σ⁻¹ * (σ⁻¹ * (x * σ * x⁻¹)) * σ * (σ⁻¹ * (x * σ * x⁻¹))⁻¹ := by
       simp only [hs, hs', Subgroup.coe_mul, Subgroup.coe_inv, commutatorElement_def]
       group
-    have hodd := odd_orderOf_of_mem_oddCore heO
+    have hodd := odd_orderOf_of_mem_oddCore_fin heO
     rw [← Subgroup.orderOf_coe, he] at hodd
     exact hxc (mem_centralizer_of_acts_as hodd hx2 hxN (acts_as_e hTc hσ hσT hxT))
 

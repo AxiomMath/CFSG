@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInnerD4SmallContracts
 public import CFSG.LocalAnalysis.StandardType.MarkingClassical
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.ClassicalInvolution.RouteD.TWRExoticArith
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -18,7 +19,7 @@ private theorem ltrsm4_ordD_four_two_pow_le (n : ℕ) (hn : 1 ≤ n) :
     norm_num
   rw [hbase, CFSG.ClassicalInvolution.RouteD.TWR.ordD_four_eq,
     CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one
-      (CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := n) (n := 4) hn
+      (odd_pow_sub_one_two_pow (n := n) (j := 4) hn
         (by norm_num)),
     Nat.div_one]
   have h2 : 2 ≤ 2 ^ n := by

@@ -76,24 +76,6 @@ theorem z_mem_Op2_Cen {z : G} (hz2 : orderOf z = 2) : z ∈ Op 2 (Cen z) := by
         exact Subgroup.zpow_mem_zpowers z m) hW
   exact hle (Subgroup.mem_zpowers z)
 
-omit [Finite G] in
-theorem conjugate_inv_conjugate (M : Subgroup G) (g : G) : conjugate (conjugate M g) g⁻¹ = M := by
-  ext x
-  rw [L193.mem_conjugate_iff', L193.mem_conjugate_iff']
-  have e : g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x := by group
-  rw [e]
-
-omit [Finite G] in
-theorem conjugate_of_mem {M : Subgroup G} {g : G} (hg : g ∈ M) : conjugate M g = M := by
-  ext x
-  rw [L193.mem_conjugate_iff']
-  constructor
-  · intro hx
-    have := M.mul_mem (M.mul_mem (M.inv_mem hg) hx) hg
-    simpa [mul_assoc] using this
-  · intro hx
-    exact M.mul_mem (M.mul_mem hg hx) (M.inv_mem hg)
-
 end Small
 
 section Main
@@ -160,7 +142,7 @@ theorem prop18_13_of (h171 : Prop17_1) (h178 : Prop17_8) (h1812 : Prop18_12)
           omega
         obtain ⟨⟨y, hyV⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hVne
         have hy1' : y ≠ 1 := fun h' => hy1 (Subtype.ext h')
-        exact hFsM q hq y (hVP hyV) hy1' ((isElemAbelian_iff.1 hVE).2 y hyV) hqM
+        exact hFsM q hq y (hVP hyV) hy1' ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hVE).2 y hyV) hqM
     · exfalso
       have : p ^ 3 ≤ 9 := hV9 ▸ hV3
       have h27 : 3 ^ 3 ≤ p ^ 3 := Nat.pow_le_pow_left hp3 3
@@ -171,10 +153,10 @@ theorem prop18_13_of (h171 : Prop17_1) (h178 : Prop17_8) (h1812 : Prop18_12)
     have hVr := exists_V_b h hUP hUn hUe hUc hVQ hVe
     rcases key V hVP hVe hVnc hVr hzVH with ⟨hFs, hz2H⟩ | ⟨-, -, hOdd⟩
     ·
-      have hHM : conjugate H g⁻¹ = M := hHg ▸ conjugate_inv_conjugate M g
+      have hHM : conjugate H g⁻¹ = M := hHg ▸ Quasithin.H13.conjugate_conjugate_inv' M g
       have ht : g * z * g⁻¹ ∈ Op 2 M := by
         have h1 : g * z * g⁻¹ ∈ conjugate (Op 2 H) g⁻¹ := by
-          rw [L193.mem_conjugate_iff']
+          rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           have e : g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z := by group
           rw [e]
           exact hz2H
@@ -193,12 +175,12 @@ theorem prop18_13_of (h171 : Prop17_1) (h178 : Prop17_8) (h1812 : Prop18_12)
         calc g * z = g * z * g⁻¹ * g := by group
           _ = z * g := this
       rw [hHg]
-      exact conjugate_of_mem hgM
+      exact Quasithin.H13.conjugate_eq_self_of_mem hgM
     ·
       exfalso
       have hz'H : g⁻¹ * z * g ∈ Op 2 H := by
         have h1 : g⁻¹ * z * g ∈ conjugate (Op 2 M) g := by
-          rw [L193.mem_conjugate_iff']
+          rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           have e : g * (g⁻¹ * z * g) * g⁻¹ = z := by group
           rw [e]
           exact hzOp
@@ -211,7 +193,7 @@ theorem prop18_13_of (h171 : Prop17_1) (h178 : Prop17_8) (h1812 : Prop18_12)
         rw [this]
         exact orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective z
       have hz'F : g⁻¹ * z * g ∈ H ⊓ centralizer (Em H : Set G) := by
-        refine Subgroup.mem_inf.2 ⟨Bender.Thm1.Op_le 2 H hz'H, ?_⟩
+        refine Subgroup.mem_inf.2 ⟨Bender.Thm2.Op_le' 2 H hz'H, ?_⟩
         rw [Subgroup.mem_centralizer_iff]
         intro b hb
         exact (Fm_commute_Em H (Bender.Thm1.Op_le_Fm 2 Nat.prime_two H hz'H) hb).symm

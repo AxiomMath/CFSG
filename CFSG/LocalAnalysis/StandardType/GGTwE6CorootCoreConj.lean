@@ -2,6 +2,7 @@ module
 
 public import CFSG.Foundations.QuasisimpleMulEquiv
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public section
 
@@ -91,7 +92,7 @@ theorem seven_and_pow_dvd_ordTwistedA_five {f : ℕ} (hf : 1 ≤ f) :
     have hF : ∀ {i : ℕ}, 2 ≤ i → i ≤ 6 → Even i → (2 ^ f) ^ i - 1 ∣
         ∏ j ∈ Finset.Icc 2 (5 + 1), (((2 ^ f : ℕ) : ℤ) ^ j - (-1) ^ j).toNat := by
       intro i h2 h6 he
-      rw [← CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq he]
+      rw [← toNat_even hq he]
       exact Finset.dvd_prod_of_mem (fun j => (((2 ^ f : ℕ) : ℤ) ^ j - (-1) ^ j).toNat)
         (Finset.mem_Icc.2 ⟨h2, h6⟩)
     refine Nat.dvd_div_of_mul_dvd (Nat.Coprime.mul_dvd_of_dvd_of_dvd

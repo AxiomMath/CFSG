@@ -32,7 +32,7 @@ theorem not_isConj_of_mem_J_of_lemma32 (h : Tim79a.ParrottHyp z)
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
       exact hz2
     have hnot : g * z * g⁻¹ ∉ Subgroup.zpowers z := fun hm => by
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 hm with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hz2 hm with h1 | h1
       · rw [h1, orderOf_one] at hord
         exact absurd hord (by norm_num)
       · exact hne h1
@@ -87,13 +87,6 @@ theorem normalizer_le_centralizer_of_lemma43 (hZ : centerIn (J z) = centerIn (H 
     rw [h4]
     exact Subgroup.mul_mem _ (hKU h3) (hz₁H hh₀H)
 
-omit [Finite G] in
-private theorem exists_sylow_coe_eq_of_isSylowOf_top [Finite G] {p : ℕ} [Fact p.Prime]
-    {T : Subgroup G} (hT : IsSylowOf p T ⊤) : ∃ P : Sylow p G, (P : Subgroup G) = T := by
-  obtain ⟨-, hp, hdvd⟩ := isSylowOf_iff.mp hT
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hp.toSylow hdvd, IsPGroup.toSylow_coe _ _⟩
-
 theorem exists_mem_normalizer_of_isConj_of_mem (h : Tim79a.ParrottHyp z)
     (hZ : centerIn (J z) = centerIn (H z)) {E : Subgroup G} (hE : IsParrottE z E)
     (hweak : ∀ T : Subgroup G, IsSylowOf 2 T (H z) → E ≤ T →
@@ -108,7 +101,7 @@ theorem exists_mem_normalizer_of_isConj_of_mem (h : Tim79a.ParrottHyp z)
     refine ⟨(Q : Subgroup ↥(H z)).map (H z).subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
     exact ⟨⟨x, hEH hx⟩, hQ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   have hTtop : IsSylowOf 2 T ⊤ := isSylowOf_top_of_isSylowOf_H h hZ T hT
-  obtain ⟨P, hP⟩ := exists_sylow_coe_eq_of_isSylowOf_top hTtop
+  obtain ⟨P, hP⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hTtop
   obtain ⟨g, hg⟩ := isConj_iff.mp hab
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     (commute_of_mem_of_isMulCommutative hE.2.2.2.1.1 hx hy).eq

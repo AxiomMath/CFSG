@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42NHyp
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79.LemmaN
 open CFSG
 
 theorem gl32_isPerfect : Group.IsPerfect (GL (Fin 3) (ZMod 2)) := by
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   rw [Group.isPerfect_def]
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     (commutator (GL (Fin 3) (ZMod 2))) with h | h
@@ -25,7 +26,7 @@ variable {G : Type} [Group G]
 
 theorem isSimpleGroup_of_iso {L : Subgroup G} (e : L ≃* GL (Fin 3) (ZMod 2)) :
     IsSimpleGroup L := by
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact e.isSimpleGroup
 
 theorem commutator_self_of_iso {L : Subgroup G} (e : L ≃* GL (Fin 3) (ZMod 2)) :

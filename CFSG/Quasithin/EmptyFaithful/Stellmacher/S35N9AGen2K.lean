@@ -11,8 +11,6 @@ namespace CFSG.Quasithin.F53.Stellmacher.S35.N9K
 
 open Equiv CFSG.Permutation.FinPack CFSG.Quasithin.F53Mod CFSG.Quasithin.F53.Stellmacher.S35.N9
 
-theorem h16 : 5 ≤ 16 := by norm_num
-
 @[expose] def sylL : List (Perm (Fin 5)) :=
   [1, S5g, S5g ^ 2, S5g ^ 3, swap 0 2, S5g * swap 0 2, S5g ^ 2 * swap 0 2, S5g ^ 3 * swap 0 2]
 
@@ -25,7 +23,7 @@ theorem mem_sylL (s : Perm (Fin 5)) : s ∈ S5SylF ↔ s ∈ sylL := by
   simp [sylL]
 
 theorem mem_S5SylF_iff (s : Perm (Fin 5)) : s ∈ S5SylF ↔ memK (enc s) SylC = true := by
-  rw [mem_sylL, mem_iff_enc h16, sylL_enc, memK_iff]
+  rw [mem_sylL, mem_iff_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, sylL_enc, memK_iff]
 
 theorem exists_of_mem_SylC {d : ℕ} (hd : d ∈ SylC) : ∃ s ∈ S5SylF, enc s = d := by
   rw [← sylL_enc, List.mem_map] at hd
@@ -52,11 +50,11 @@ theorem mem_reach_iff (gens : List (Perm (Fin 5))) :
       List.mem_map, exists_exists_and_eq_and]
     refine or_congr Iff.rfl ⟨?_, ?_⟩
     · rintro ⟨s, hs, g, hg, rfl⟩
-      exact ⟨g, hg, s, s.isLt, (ih s).1 hs, rd_enc h16 g s⟩
+      exact ⟨g, hg, s, s.isLt, (ih s).1 hs, rd_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5 g s⟩
     · rintro ⟨g, hg, i, hi, h1, h2⟩
       refine ⟨⟨i, hi⟩, (ih ⟨i, hi⟩).2 h1, g, hg, Fin.ext ?_⟩
       rw [← h2]
-      exact (rd_enc h16 g ⟨i, hi⟩).symm
+      exact (rd_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5 g ⟨i, hi⟩).symm
 
 theorem reach_eq_univ {gens : List (Perm (Fin 5))} {n : ℕ}
     (h : Nat.beq (orbK 5 (gens.map enc) n 1) 31 = true) : reach gens n = Finset.univ := by
@@ -93,7 +91,7 @@ theorem core_walk : walkK 5 (fun g => !repK g || (coreAK g && coreK g)) 5 0 0 0 
 
 theorem enc_conj (g a : Perm (Fin 5)) :
     enc (g * a * g⁻¹) = conjK (enc g) (invPK 5 (enc g)) (enc a) := by
-  rw [conjK, enc_mul h16, enc_mul h16, enc_inv h16]
+  rw [conjK, enc_mul EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, enc_mul EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, enc_inv EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5]
 
 theorem enc_swap02 : enc (swap (0 : Fin 5) 2) = 274450 := by decide +kernel
 
@@ -110,11 +108,11 @@ theorem cond_of (A B C : Perm (Fin 5)) (h : condK (enc A) (enc B) (enc C) = true
     reach [swap 0 2, swap 1 3, A, B, C] 4 = Finset.univ := by
   rw [condK.eq_1] at h
   rw [mem_S5SylF_iff, Bool.not_eq_true] at ha hb hab
-  rw [enc_mul h16, enc_inv h16] at hab
+  rw [enc_mul EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, enc_inv EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5] at hab
   rw [ha, hb, hab, Bool.false_or, Bool.false_or, Bool.false_or, Bool.or_eq_true] at h
   rcases h with h | h
   · refine absurd (Fin.ext ?_) hc
-    rw [← rd_enc h16 C 4]
+    rw [← rd_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5 C 4]
     exact Nat.eq_of_beq_eq_true h
   · exact reach_of_condK A B C h
 
@@ -123,10 +121,10 @@ theorem false_of_condAK (A B : Perm (Fin 5)) (h : condAK (enc A) (enc B) = true)
     (hab : A⁻¹ * B ∉ S5SylF) : False := by
   have e : ∀ {C : Perm (Fin 5)}, C 4 = 4 → Nat.beq (rd (enc C) 4) 4 = true := fun {C} hc => by
     rw [Nat.beq_eq]
-    exact (rd_enc h16 C 4).trans (congrArg Fin.val hc)
+    exact (rd_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5 C 4).trans (congrArg Fin.val hc)
   rw [condAK.eq_1, e ha4, e hb4] at h
   rw [mem_S5SylF_iff, Bool.not_eq_true] at ha hb hab
-  rw [enc_mul h16, enc_inv h16] at hab
+  rw [enc_mul EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, enc_inv EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5] at hab
   rw [ha, hb, hab] at h
   exact absurd h Bool.false_ne_true
 

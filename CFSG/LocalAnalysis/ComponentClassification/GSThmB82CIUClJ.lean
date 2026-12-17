@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIUClBar
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClLinCore
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -75,14 +77,14 @@ theorem exists_component_of_J {Q : Type} [Group Q] [Finite Q]
   let eJ : ↥J ≃* ↥J' := (Subgroup.subgroupOfEquivOfLe hJt).symm.trans
     ((J.subgroupOf (centralizer ({t} : Set Q))).equivMapOfInjective φ.toMonoidHom φ.injective)
   have hJm' : LieModel (↥J' ⧸ pPrimeCore 2 ↥J') .PSL 2 p e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)) hJm
-  have hZO := QPUCl.center_eq_pPrimeCore_of_simple hq (QPUCl.lieModel_psl_two_isSimpleGroup hJm')
+  have hZO := QPUCl.center_eq_pPrimeCore_of_simple hq (LieModel.isSimpleGroup_psl_two hJm')
   refine ⟨J', ⟨hq, hsn⟩, fun z hz hzc hzz => ?_,
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm hJm'⟩
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO).symm hJm'⟩
   have hzc' : (⟨z, hz⟩ : J') ∈ center ↥J' :=
     mem_center_iff.mpr fun y => Subtype.ext (hzc y y.2).symm
   exact congrArg Subtype.val
-    (QPUCl.eq_one_of_mem_center_of_eq_pPrimeCore hZO hzc' (Subtype.ext hzz))
+    (CatLeafProof.X10Sp.eq_one_of_mem_center hZO hzc' (Subtype.ext hzz))
 
 end CFSG.ComponentClassification.GSThmB.QPUJ6Cl

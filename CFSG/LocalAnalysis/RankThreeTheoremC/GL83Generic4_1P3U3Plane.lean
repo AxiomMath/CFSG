@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3L45
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,14 +72,14 @@ theorem u3plane_facts {P : Sylow 3 G} {M : Subgroup G} {x : G} {J : Subgroup G}
     apply Subtype.ext
     exact hAc a a.2 b (hAT b b.2)
   have hAcent : A ≤ centralizer ((zpowers x : Subgroup G) : Set G) := fun a ha => by
-    rw [p34_centralizer_zpowers x]
+    rw [centralizer_zpowers' x]
     exact mem_centralizer_singleton_iff.mpr (hAx a ha)
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hUdef : u3VPlane (P : Subgroup G) J x = A ⊔ zpowers x := rfl
   rw [hUdef]
   refine ⟨CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hAel
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) hAcent, ?_,
-    sup_le (fun a ha => hTP (hAT a ha)) (zpowers_le.mpr hxP), mem_sup_right (mem_zpowers x), ?_, ?_⟩
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hAcent, ?_,
+    sup_le (fun a ha => hTP (hAT a ha)) (zpowers_le.mpr hxP), Subgroup.mem_sup_right (mem_zpowers x), ?_, ?_⟩
   · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three A hx3 hxA hAx, hAcard]
     norm_num
   · intro h
@@ -98,7 +100,7 @@ theorem u3plane_facts {P : Sylow 3 G} {M : Subgroup G} {x : G} {J : Subgroup G}
       exact J.mul_mem (J.inv_mem (hAT a ha).2) hu.2
     have hv1 : v = 1 := by
       by_contra hv1
-      have hzv := p34_zpowers_eq_of_mem hxo hv hv1
+      have hzv := zpowers_eq_of_mem hxo hv hv1
       exact hxJ (zpowers_le.mpr hvJ (by rw [hzv]; exact mem_zpowers x))
     have hau : a = u := by simpa [hv1] using hav
     rw [← hau]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderBasic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderDefs
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF
 open CFSG.RankThree.FFModules
 
 variable {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem glRep_mul_apply (ρ : Representation (ZMod 2) G V) (a b : G) (v : V) :
-    ρ (a * b) v = ρ a (ρ b v) := by
-  rw [map_mul, mul_apply_eq_comp]
 
 theorem glRep_inv_apply (ρ : Representation (ZMod 2) G V) (a : G) (v : V) :
     ρ a⁻¹ (ρ a v) = v := by
@@ -170,12 +167,9 @@ theorem imgGL_le_normalizer {K : Subgroup G} (hK : H ≤ Subgroup.normalizer (K 
   have := imgGL_conj_mem hK ((imgGL ρ H U hU H).inv_mem hx) hy
   simpa [mul_assoc] using this
 
-theorem isElementaryAbelian_of_le {A B : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 A)
-    (hBA : B ≤ A) : CFSG.IsElementaryAbelian 2 B := CFSG.IsElementaryAbelian.of_le hA hBA
-
 theorem isElementaryAbelian_imgGL {B A : Subgroup G} (hB : B ≤ H) (hA : CFSG.IsElementaryAbelian 2 A)
     (hBA : B ≤ A) : CFSG.IsElementaryAbelian 2 (imgGL ρ H U hU B) := by
-  have : CFSG.IsElementaryAbelian 2 B := isElementaryAbelian_of_le hA hBA
+  have : CFSG.IsElementaryAbelian 2 B := Quasithin.SteinbergBK.isElementaryAbelian_of_le_of_isElementaryAbelian hA hBA
   have : CFSG.IsElementaryAbelian 2 (B.subgroupOf H) := CFSG.IsElementaryAbelian.subgroupOf hB
   exact CFSG.IsElementaryAbelian.map _
 

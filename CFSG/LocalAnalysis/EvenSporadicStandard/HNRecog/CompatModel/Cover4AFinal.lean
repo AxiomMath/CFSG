@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.Sh
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVProof.TableVBasic
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Elem2Rec
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,16 +25,12 @@ section Closure
 
 variable {G : Type*} [Group G]
 
-theorem cover_mul_self_eq_one {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  have h := pow_orderOf_eq_one x
-  rwa [hx, pow_two] at h
-
 theorem cover_card_closure_triple [Finite G] {s a w : G} (hs : orderOf s = 2)
     (ha : orderOf a = 2) (hw : orderOf w = 2) (hsa : s * a = a * s) (hsw : s * w = w * s)
     (haw : a * w = w * a) (hs1 : s ≠ 1) (hsa' : s ≠ a) (hsw' : s ≠ w) (hsaw : s ≠ a * w)
     (haw' : a ≠ w) : Nat.card ↥(closure ({s, a, w} : Set G)) = 8 := by
-  have haa := cover_mul_self_eq_one ha
-  have hww := cover_mul_self_eq_one hw
+  have haa := mul_self_of_orderOf_eq_two ha
+  have hww := mul_self_of_orderOf_eq_two hw
   have ha1 : a ≠ 1 := fun h => by rw [h, orderOf_one] at ha; omega
   have hw1 : w ≠ 1 := fun h => by rw [h, orderOf_one] at hw; omega
   have hK : closure ({a, w} : Set G) ≤ centralizer ({s} : Set G) := by
@@ -43,10 +43,10 @@ theorem cover_card_closure_triple [Finite G] {s a w : G} (hs : orderOf s = 2)
   have hdisj : Disjoint (zpowers s) (closure ({a, w} : Set G)) := by
     rw [Subgroup.disjoint_def]
     intro x hx hxK
-    rcases CFSG.EvenSporadicStandard.HSStd.HL34.eq_one_or_eq_of_mem_zpowers hs hx with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hs hx with rfl | rfl
     · rfl
     · exfalso
-      rcases (CFSG.EvenSporadicStandard.HNRecog.TwoHSData.mem_closure_pair_iff haa hww haw).1
+      rcases (mem_four_iff haa hww haw).1
           hxK with h | h | h | h
       · exact hs1 h
       · exact hsa' h
@@ -78,8 +78,8 @@ theorem cover_no_triple {G : Type} [Group G] [Finite G] {P : Subgroup G}
     · intro x hx
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with rfl | rfl | rfl <;> rw [pow_two] <;>
-        first | exact cover_mul_self_eq_one hs |
-          exact cover_mul_self_eq_one ha | exact cover_mul_self_eq_one hw
+        first | exact mul_self_of_orderOf_eq_two hs |
+          exact mul_self_of_orderOf_eq_two ha | exact mul_self_of_orderOf_eq_two hw
   · exact (cover_card_closure_triple hs ha hw hsa hsw haw hs1 hsa' hsw' hsaw haw').trans
       (by norm_num)
 
@@ -134,7 +134,7 @@ theorem cover_card_KQ (h : F5Std a z) {y : G} (hy : y ∈ orb4A a z a) :
     Nat.card ↥(Gxy a y ⊓ Qz ((a * y) ^ 2)) = 2 ^ 7 := by
   have := h.finite
   have hw : F5Std a ((a * y) ^ 2) := h.of_isConj (IsConj.refl a) hy.2
-  have haa := cover_mul_self_eq_one h.typ.orderOf_a
+  have haa := mul_self_of_orderOf_eq_two h.typ.orderOf_a
   have hw2 := cover_orderOf_w h hy
   have hya : y ≠ a := by
     rintro rfl
@@ -164,7 +164,7 @@ theorem cover_inv_mem_Qz (h : F5Std a z) {y : G} (hy : y ∈ orb4A a z a) {t : G
   have hNn : ((Qz ((a * y) ^ 2)).subgroupOf (Gxy a y)).Normal :=
     ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
-      exact tableIII_conj_mem_Qz (hKw g.2) hn⟩
+      exact Section3.gzNo_conj_mem_Qz (hKw g.2) hn⟩
   have hNcard : Nat.card ↥((Qz ((a * y) ^ 2)).subgroupOf (Gxy a y)) = 2 ^ 7 := by
     rw [← Subgroup.card_map_of_injective (Gxy a y).subtype_injective,
       Subgroup.subgroupOf_map_subtype, inf_comm]
@@ -219,7 +219,7 @@ theorem cover_fixed (h : F5Std a z) {y : G} (hy : y ∈ orb4A a z a) {ρ : G}
   have haQ := cover_a_mem_Qz h hy
   have hwK := cover_w_mem_K h hy
   have haK := cover_a_not_mem_K h hy
-  have hww := cover_mul_self_eq_one hw2
+  have hww := mul_self_of_orderOf_eq_two hw2
   have hQ := isExtraspecialPlusByA5WrTwoWith_pCore (z := (a * y) ^ 2) hw.typ.cent_z
   have hwQ := cover_self_mem_Qz hw2 hQ
   have hρa : ρ * a = a * ρ := (mem_Gx.1 (mem_Gxy.1 hρK).1).symm
@@ -283,15 +283,15 @@ theorem cover_transfer {w : G} (hw2 : orderOf w = 2)
   have hw1' : GxSelf w ≠ 1 := fun h1 => hw1 (congrArg Subtype.val h1)
   have hρw' : (⟨ρ, hρw⟩ : ↥(Gx w)) * GxSelf w = GxSelf w * ⟨ρ, hρw⟩ :=
     Subtype.ext (mem_Gx.1 hρw).symm
-  have haw0 : a ∈ Gx w := tableIII_Qz_le w haQ
-  have hdw0 : d ∈ Gx w := tableIII_Qz_le w hdQ
-  have htw0 : t ∈ Gx w := tableIII_Qz_le w htQ
+  have haw0 : a ∈ Gx w := Section3.gzNo_Qz_le w haQ
+  have hdw0 : d ∈ Gx w := Section3.gzNo_Qz_le w hdQ
+  have htw0 : t ∈ Gx w := Section3.gzNo_Qz_le w htQ
   have ha' : (⟨a, haw0⟩ : ↥(Gx w)) ∉ centerOf (CFSG.pCore 2 ↥(Gx w)) := by
     rw [hcenter]
     intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
     have hk' : w ^ k = a := by simpa [GxSelf] using congrArg Subtype.val hk
-    rcases CFSG.EvenSporadicStandard.HSStd.HL34.eq_one_or_eq_of_mem_zpowers hw2
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hw2
         (Subgroup.mem_zpowers_iff.2 ⟨k, hk'⟩) with h1 | h1
     · exact ha1 h1
     · exact haw h1

@@ -52,13 +52,13 @@ theorem alt6_noFixed (h113 : StageLemma14113) (c : Ctx15330 T Mc M V₁ V₂ Yp 
   have hSM : Sgp153 T V₁ ≤ M ⊓ I := le_inf (inf_le_right.trans c.c29.norm_le) hsyl.1
   have hYM : Yp ≤ M ⊓ I := by
     rw [hF.yp_eq]
-    exact SBc5.oPrimeResidualOf_le 3 _
+    exact oPrimeResidualOf_le1516 3 _
   have hQsyl : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L := B6.isSylowTwoOf_inf_normal hsyl hLI hIL
   have hSN : Sgp153 T V₁ ≤ Subgroup.normalizer (Yp : Set G) := SBc7.Sgp_le_normalizer_Yp c
   let Ybar : Subgroup ↥(alternatingGroup (Fin 6)) := (Yp.subgroupOf L).map α
   let Tbar : Subgroup ↥(alternatingGroup (Fin 6)) := ((Sgp153 T V₁ ⊓ L).subgroupOf L).map α
   have hTbar : IsSylowTwoOf Tbar ⊤ :=
-    SBc5.isSylowTwoOf_map_surjective α hαs (SBc5.isSylowTwoOf_subgroupOf_top hQsyl)
+    SBc5.isSylowTwoOf_map_surjective α hαs (isSylowTwoOf_top_subgroupOf hQsyl)
   have hN : ∀ τ ∈ Tbar, ∀ y ∈ Ybar, τ * y * τ⁻¹ ∈ Ybar := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨y, hy, rfl⟩
     refine ⟨s * y * s⁻¹, ?_, by simp⟩

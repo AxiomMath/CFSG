@@ -101,10 +101,6 @@ theorem eq_dTau_of_reflection {m : ℕ} {u : DVec m ≃ₗ[ZMod 3] DVec m} (hu :
         rw [hsgn, hcj]
       · rw [dTau_apply_of_ne m _ hk1 hk2, (hfix k hk1 hk2).1, (hfix k hk1 hk2).2, one_smul]
 
-theorem e_dPermW {m : ℕ} (e : (ggCoxeterMatrixD m).Group ≃* dEven m) (π : Equiv.Perm (Fin m)) :
-    ((e (dPermW e π) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) = dPerm m π := by
-  rw [dPermW, MulEquiv.apply_symm_apply]
-
 theorem exists_conj_of_image_eq {m : ℕ} {e : (ggCoxeterMatrixD m).Group ≃* dEven m}
     {t : Fin m} {ε : Bool} {a b : Fin m} (hab : a ≠ b)
     (hs : ((e ((ggCoxeterMatrixD m).simple t) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
@@ -122,7 +118,7 @@ theorem exists_conj_of_image_eq {m : ℕ} {e : (ggCoxeterMatrixD m).Group ≃* d
   have hπa : π a = p := by simpa using hπ 0
   have hπb : π b = q := by simpa using hπ 1
   refine ⟨dPermW e π, ?_⟩
-  rw [coe_conj, hs, e_dPermW, dPerm_conj_dTau, hπa, hπb]
+  rw [coe_conj, hs, plh_e_dPermW, dPerm_conj_dTau, hπa, hπb]
 
 theorem exists_conj_simple_of_dTau {m : ℕ} (hm : 4 ≤ m)
     {e : (ggCoxeterMatrixD m).Group ≃* dEven m} (he : IsDEquiv m e) (ε : Bool) {p q : Fin m}
@@ -136,7 +132,7 @@ theorem exists_conj_simple_of_dTau {m : ℕ} (hm : 4 ≤ m)
     let q₀ : Fin m := ⟨0, h0⟩
     let q₁ : Fin m := ⟨1, hm1⟩
     have hs : ((e ((ggCoxeterMatrixD m).simple q₀) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
-        dTau m false q₀ q₁ := e_simple_of_lt he (j := q₀) (by simp [q₀]; omega)
+        dTau m false q₀ q₁ := plh_e_simple_of_lt he (j := q₀) (by simp [q₀]; omega)
     obtain ⟨u, hu⟩ := exists_conj_of_image_eq (Fin.ne_of_val_ne (by simp [q₀, q₁])) hs hpq
     exact ⟨u, q₀, hu⟩
   · have hlt : m - 1 < m := by omega

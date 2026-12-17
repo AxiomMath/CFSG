@@ -67,12 +67,11 @@ import CFSG.RankThree.PartTwo.Sec4.Item426A6
 import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.PartTwo.Sec8.Steps
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.HeldB.Common
 import CFSG.Sporadic.Recognition.JankoWongPSLNine
 import CFSG.Sporadic.Schreier.RuPair
 import CFSG.Sporadic.Schreier.RuSylow
-import Certificates.Certificate7233Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -144,69 +143,6 @@ theorem ggOTwoPrime_exists_ne_comm_of_card_six {Y : Subgroup G}
   have hdvd : orderOf x ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr (hsq x)
   rw [hxord] at hdvd
   norm_num at hdvd
-private lemma eq_or_eq_inv_of_mem_zpowers_of_orderOf_three {K : Type*} [Group K] {y z : K}
-    (hy : orderOf y = 3) (hz : z ∈ Subgroup.zpowers y) (hz1 : z ≠ 1) :
-    z = y ∨ z = y⁻¹ := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hk3 : z = y ^ (k % (3 : ℤ)) := by
-    rw [← hk, ← zpow_mod_orderOf, hy]; norm_num
-  have hb1 : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  have hb2 : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  have hcases : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hcases with h0 | h1 | h2
-  · exfalso
-    rw [hk3, h0] at hz1
-    exact hz1 (zpow_zero y)
-  · left
-    rw [hk3, h1]
-    simp
-  · right
-    rw [hk3, h2]
-    have hy3 : y ^ 3 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-    have hy2 : y ^ 2 = y⁻¹ := by
-      have h : y ^ 2 * y = 1 := by simpa [pow_succ] using hy3
-      calc y ^ 2 = y ^ 2 * y * y⁻¹ := by group
-        _ = 1 * y⁻¹ := by rw [h]
-        _ = y⁻¹ := one_mul _
-    simpa using hy2
-private lemma conj_eq_self_of_pow_three {K : Type*} [Group K] {x y : K}
-    (hx : x ^ 3 = 1) (hy : orderOf y = 3)
-    (h : x * y * x⁻¹ ∈ Subgroup.zpowers y) : x * y * x⁻¹ = y := by
-  have hy1 : y ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hy
-    norm_num at hy
-  have hz1 : x * y * x⁻¹ ≠ 1 := by
-    intro h1
-    have h2 : y = 1 := by
-      have := congrArg (fun t : K => x⁻¹ * t * x) h1
-      simpa [mul_assoc] using this
-    exact hy1 h2
-  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_three hy h hz1 with h' | h'
-  · exact h'
-  · exfalso
-    have h2 : x * (x * y * x⁻¹) * x⁻¹ = y := by
-      rw [h']
-      calc x * y⁻¹ * x⁻¹ = (x * y * x⁻¹)⁻¹ := by group
-        _ = y := by rw [h']; simp
-    have h3 : x * (x * (x * y * x⁻¹) * x⁻¹) * x⁻¹ = y⁻¹ := by
-      rw [h2]
-      exact h'
-    have h4 : x ^ 3 * y * (x ^ 3)⁻¹ = y⁻¹ := by
-      calc x ^ 3 * y * (x ^ 3)⁻¹
-          = x * (x * (x * y * x⁻¹) * x⁻¹) * x⁻¹ := by
-            rw [pow_three]
-            group
-        _ = y⁻¹ := h3
-    have hy_eq : y = y⁻¹ := by simpa [hx] using h4
-    have hy2 : y ^ 2 = 1 := by
-      have hyy : y * y = 1 := by
-        nth_rewrite 1 [hy_eq]
-        exact inv_mul_cancel y
-      simpa [sq] using hyy
-    have hdvd : orderOf y ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hy2
-    rw [hy] at hdvd
-    norm_num at hdvd
 theorem exists_root_ggRankOne [Finite G] {Bs : Subgroup G} (hBs : IsElemAbelian 3 Bs)
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs)
     {r : MulAut ↥Bs} (hrI : r ∈ ggInduced ⊤ Bs) (h6 : Nat.card (ggRankOne Bs r) = 6) :
@@ -247,7 +183,7 @@ theorem exists_root_ggRankOne [Finite G] {Bs : Subgroup G} (hBs : IsElemAbelian 
     intro h
     rw [← h, Subgroup.card_bot] at hP3
     norm_num at hP3
-  obtain ⟨x, hxP, hxbot⟩ := _root_.IsConcreteLE.exists_of_lt hPbot
+  obtain ⟨x, hxP, hxbot⟩ := _root_.exists_mem_notMem_of_lt hPbot
   have hx1 : x ≠ 1 := by simpa using hxbot
   have hxcube : x ^ 3 = 1 := (hPy x).1 hxP
   have hxord : orderOf x = 3 := by
@@ -348,7 +284,7 @@ theorem exists_root_ggRankOne [Finite G] {Bs : Subgroup G} (hBs : IsElemAbelian 
       have := congrArg (fun t : G => (n : G)⁻¹ * t * (n : G)) h1
       simpa [mul_assoc] using this
     exact hx1 (Subtype.ext hx1G)
-  have hndich := eq_or_eq_inv_of_mem_zpowers_of_orderOf_three hordxG hdnzp hdnzp1
+  have hndich := eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hordxG hdnzp hdnzp1
   have hrc : r c = c⁻¹ := by
     rcases hndich with hfix | hinv
     · exfalso

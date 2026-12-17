@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TE
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerHW
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -69,7 +71,7 @@ theorem mem_pPrimeCore_of_mem_oddTwoCore (hsimp : IsSimpleGroup (OddBar h.K)) {s
       rw [ht]
       exact mem_top y
     obtain ⟨n, hn, rfl⟩ := hy
-    obtain ⟨e, he⟩ := B5a.exists_pow_mem_of_mem_oddTwoCore hn
+    obtain ⟨e, he⟩ := CatFactsSmall.A10.exists_pow_mem_of_mem_oddTwoCore hn
     refine ⟨e, ?_⟩
     rw [← map_pow]
     apply (QuotientGroup.eq_one_iff _).2
@@ -91,7 +93,7 @@ theorem mem_oddTwoCore_of_mem_pPrimeCore (hKN : h.W ≤ normalizer (h.K : Set H)
   set M : Subgroup h.W := (pPrimeCore 2 h.K).map (inclusion (K_le_W h)) with hM
   have hMn : M.Normal := ⟨fun m hm w => by
     obtain ⟨o, ho, rfl⟩ := hm
-    have hw := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.K
+    have hw := normalizer_le_normalizer_map_characteristic h.K
       (pPrimeCore 2 h.K) (hKN w.2)
     obtain ⟨o', ho', hoe⟩ := mem_map.1 ((mem_normalizer_iff.1 hw (o : H)).1 ⟨o, ho, rfl⟩)
     refine ⟨o', ho', Subtype.ext ?_⟩
@@ -259,7 +261,7 @@ theorem false_of_fixed_conj {w : h.W} (hw2 : ∃ n : ℕ, w ^ 2 ^ n = 1)
     rw [Subgroup.orderOf_mk] at h3
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (h2v.trans h3))
   apply hxN
-  apply CatFactsL4U4.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have h4 : kbar hKa ((g⁻¹ * x * g) * y * (g⁻¹ * x * g)⁻¹) ∈ L := by
     rw [map_mul, map_mul, map_inv, ← hu]

@@ -10,11 +10,22 @@ import CFSG.ClassicalInvolution.ModelFacts.MF15Sign
 import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelRoot
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
 import CFSG.ClassicalInvolution.ModelFacts.MF15Sq
-import CFSG.ClassicalInvolution.Models.LinearPairs
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
 import CFSG.LieType.CurtisTits.Symplectic
-import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Signs
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -24,7 +35,6 @@ open QuadraticMap
 open CFSG.Timmesfeld.Bridge CFSG.RankThree.Classical CFSG.RankThree.PartOne.KCSpFull
 open CFSG.Open CFSG.OddTranspositions.PartFour CFSG.RankThree.PartOne.AUTSL
 open CFSG.GroupTheory.WeirSylow
-open CFSG.ComponentClassification.UnbalancedCatalog (polar_self_charTwo)
 
 variable {k : ℕ} {F : Type} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
   {Q₀ : QuadraticForm F (Fin k ⊕ Fin k → F)}
@@ -102,9 +112,9 @@ private lemma exists_mem_span_mU_Y_add_polar_eq_zero {Y : MSpace k F}
   have hYX : Y ∈ Submodule.span F {mU, Y} := Submodule.subset_span (by simp)
   have hUX : mU ∈ Submodule.span F {mU, Y} := Submodule.subset_span (by simp)
   have hUU : polar (mForm Q₀) mU mU = 0 :=
-    polar_self_charTwo (mForm Q₀) mU
+    polar_self_char_two (mForm Q₀) mU
   have hYY : polar (mForm Q₀) Y Y = 0 :=
-    polar_self_charTwo (mForm Q₀) Y
+    polar_self_char_two (mForm Q₀) Y
   have hUY : polar (mForm Q₀) mU Y = Y.1.2 := polar_mU_eq_snd Y
   have hYU : polar (mForm Q₀) Y mU = Y.1.2 := by
     rw [polar_comm (mForm Q₀) Y mU]
@@ -172,8 +182,8 @@ private lemma polar_smul_mU_add_smul {Y : MSpace k F}
     CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
     CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
     CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-    polar_self_charTwo (mForm Q₀) mU,
-    polar_self_charTwo (mForm Q₀) Y,
+    polar_self_char_two (mForm Q₀) mU,
+    polar_self_char_two (mForm Q₀) Y,
     polar_mU_eq_snd Y,
     polar_comm (mForm Q₀) Y mU, polar_mU_eq_snd Y]
   ring
@@ -214,13 +224,13 @@ private lemma mRefl_mul_apply_smul_mU_add_one {Y : MSpace k F} (hY : mForm Q₀ 
   rw [mRefl_mul_apply hY]
   have hYv : polar (mForm Q₀) Y (u • mU + Y) = u * Y.1.2 := by
     rw [polar_add_right, CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-      polar_self_charTwo (mForm Q₀) Y,
+      polar_self_char_two (mForm Q₀) Y,
       polar_comm (mForm Q₀) Y mU,
       polar_mU_eq_snd Y]
     ring
   have hUv : polar (mForm Q₀) mU (u • mU + Y) = Y.1.2 := by
     rw [polar_add_right, CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-      polar_self_charTwo (mForm Q₀) mU,
+      polar_self_char_two (mForm Q₀) mU,
       polar_mU_eq_snd Y]
     ring
   rw [hYv, hUv]
@@ -239,13 +249,13 @@ private lemma mRefl_mul_apply_add_smul_mU_add_one {Y : MSpace k F} (hY : mForm Q
   rw [mRefl_mul_apply hY]
   have hYv : polar (mForm Q₀) Y ((Y.1.2 + u) • mU + Y) = (Y.1.2 + u) * Y.1.2 := by
     rw [polar_add_right, CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-      polar_self_charTwo (mForm Q₀) Y,
+      polar_self_char_two (mForm Q₀) Y,
       polar_comm (mForm Q₀) Y mU,
       polar_mU_eq_snd Y]
     ring
   have hUv : polar (mForm Q₀) mU ((Y.1.2 + u) • mU + Y) = Y.1.2 := by
     rw [polar_add_right, CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-      polar_self_charTwo (mForm Q₀) mU,
+      polar_self_char_two (mForm Q₀) mU,
       polar_mU_eq_snd Y]
     ring
   rw [hYv, hUv]
@@ -282,7 +292,7 @@ private lemma finrank_span_mU_Y (Q₀ : QuadraticForm F (Fin k ⊕ Fin k → F))
     rw [polar_mU_eq_snd Y]
     exact hβ
   have h₂ : polar (mForm Q₀) Y Y = 0 :=
-    polar_self_charTwo (mForm Q₀) Y
+    polar_self_char_two (mForm Q₀) Y
   have h₃ : polar (mForm Q₀) Y mU ≠ 0 := by
     rw [polar_comm (mForm Q₀) Y mU, polar_mU_eq_snd Y]
     exact hβ
@@ -394,7 +404,7 @@ private lemma orderOf_mRefl_mul_dvd_card_sub_one_of_sq_add_mul_add_one {Y : MSpa
     orderOf (mRefl Q₀ mU * mRefl Q₀ Y) ∣ Fintype.card F - 1 := by
   have hUe : polar (mForm Q₀) mU (u • mU + Y) = Y.1.2 := by
     rw [polar_add_right, CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-      polar_self_charTwo (mForm Q₀) mU,
+      polar_self_char_two (mForm Q₀) mU,
       polar_mU_eq_snd Y]
     ring
   have he0 : u • mU + Y ≠ 0 := by

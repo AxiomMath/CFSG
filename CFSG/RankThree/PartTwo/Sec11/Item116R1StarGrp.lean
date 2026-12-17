@@ -3,6 +3,11 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,29 +19,6 @@ open scoped commutatorElement
 namespace CFSG.RankThree.PartTwo.Sec11
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-lemma h2_perfect_top {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := by
-  have hmap : Subgroup.map K.subtype (⊤ : Subgroup K) = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective (f := K.subtype) K.subtype_injective
-  rw [Subgroup.map_commutator, hmap]
-  exact hK
-
-lemma h2_eq_one_of_solvable_perfect {D : Type*} [Group D] [Group.IsSolvable D]
-    (hD : ⁅(⊤ : Subgroup D), (⊤ : Subgroup D)⁆ = ⊤) (d : D) : d = 1 := by
-  have hder : ∀ n : ℕ, Subgroup.derivedSeries D n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, hD]
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, Subgroup.derivedSeries D n = ⊥ := Group.IsSolvable.solvable
-  have htb : (⊤ : Subgroup D) = ⊥ := by rw [← hder n, hn]
-  have hd : d ∈ (⊥ : Subgroup D) := by
-    rw [← htb]
-    exact Subgroup.mem_top d
-  exact Subgroup.mem_bot.mp hd
 
 lemma h2_perf_solv {A B Q : Type*} [Group A] [Group B] [Group Q] [Group.IsSolvable B]
     (hA : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤) (f : A →* Q) (g : B →* Q)
@@ -56,7 +38,7 @@ lemma h2_perf_solv {A B Q : Type*} [Group A] [Group B] [Group Q] [Group.IsSolvab
     apply Subgroup.map_injective (f := f.range.subtype) f.range.subtype_injective
     rw [Subgroup.map_commutator, hmap]
     exact hR
-  have hel := h2_eq_one_of_solvable_perfect hD ⟨f a, ⟨a, rfl⟩⟩
+  have hel := pel_eq_one_of_solvable_perfect hD ⟨f a, ⟨a, rfl⟩⟩
   exact congrArg Subtype.val hel
 
 omit [Finite G] in
@@ -83,33 +65,10 @@ lemma h2_comm_centr {S : Subgroup G} {y g : G} (hy : ∀ s ∈ S, y * s * y⁻¹
     _ = s := hy s hs
 
 omit [Finite G] in
-lemma h2_mem_normalizer_of_centr {S : Subgroup G} {y : G} (hy : ∀ s ∈ S, y * s * y⁻¹ = s) :
-    y ∈ Subgroup.normalizer (S : Set G) := by
-  have hinv := h2_inv_centr hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [hy x hx]
-    exact hx
-  · intro hx
-    have h2 := hinv _ hx
-    have h3 : y⁻¹ * (y * x * y⁻¹) * y = x := by group
-    rw [h3] at h2
-    rw [h2]
-    exact hx
-
-omit [Finite G] in
-lemma h2_conj_inv_mem {S : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G))
-    {s : G} (hs : s ∈ S) : g⁻¹ * s * g ∈ S := by
-  have h := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (S : Set G)).inv_mem hg) s).mp hs
-  rwa [inv_inv] at h
-
-omit [Finite G] in
 lemma h2_witness {S θ : Subgroup G} {X Y u : G} (hY : Y = u * X)
     (hYc : ∀ s ∈ S, Y * s * Y⁻¹ = s) (hu : u ∈ θ) (hX : X ∈ Subgroup.normalizer (S : Set G)) :
     ∃ n ∈ θ, n ∈ Subgroup.normalizer (S : Set G) ∧ ∀ s ∈ S, X * s * X⁻¹ = n * s * n⁻¹ := by
-  have hYN : Y ∈ Subgroup.normalizer (S : Set G) := h2_mem_normalizer_of_centr hYc
+  have hYN : Y ∈ Subgroup.normalizer (S : Set G) := mem_normalizer_of_forall_conj_eq hYc
   have hinv : u⁻¹ = X * Y⁻¹ := by rw [hY]; group
   refine ⟨u⁻¹, θ.inv_mem hu, ?_, fun s hs => ?_⟩
   · rw [hinv]
@@ -140,7 +99,7 @@ theorem five_nc_lemma {θ H S K : Subgroup G} [(θ.subgroupOf K).Normal]
     (hsimp : IsSimpleGroup (K ⧸ θ.subgroupOf K)) (hnt : ∃ k ∈ K, ∃ s ∈ S, k * s * k⁻¹ ≠ s)
     {k m y : G} (hk : k ∈ K) (hm : m ∈ H) (hmK : ∀ g ∈ K, ⁅m, g⁆ ∈ θ)
     (hy : (k * m)⁻¹ * y ∈ θ) (hyS : ∀ s ∈ S, y * s * y⁻¹ = s) : k ∈ θ := by
-  have hKperf' : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := h2_perfect_top hperf
+  have hKperf' : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := top_perfect hperf
   have hθconj : ∀ x ∈ H, ∀ z ∈ θ, x * z * x⁻¹ ∈ θ := fun x hx z hz =>
     (Subgroup.mem_normalizer_iff.mp (hHθ hx) z).mp hz
   obtain ⟨t, ht, rfl⟩ : ∃ t ∈ θ, y = k * m * t := ⟨(k * m)⁻¹ * y, hy, by group⟩
@@ -167,7 +126,7 @@ theorem five_nc_lemma {θ H S K : Subgroup G} [(θ.subgroupOf K).Normal]
       refine ⟨K.inv_mem ha, n⁻¹, θ.inv_mem hnθ,
         (Subgroup.normalizer (S : Set G)).inv_mem hnN, ?_⟩
       intro s hs
-      have e := hn _ (h2_conj_inv_mem (hKS ha) hs)
+      have e := hn _ (Quasithin.Asc94.conj_mem_of_normalizer (hKS ha) hs)
       simp only [inv_inv]
       calc a⁻¹ * s * a = n⁻¹ * (n * (a⁻¹ * s * a) * n⁻¹) * n := by group
         _ = n⁻¹ * (a * (a⁻¹ * s * a) * a⁻¹) * n := by rw [e]
@@ -184,7 +143,7 @@ theorem five_nc_lemma {θ H S K : Subgroup G} [(θ.subgroupOf K).Normal]
         ((Subgroup.normalizer (S : Set G)).mul_mem (hKS hg) hnN)
         ((Subgroup.normalizer (S : Set G)).inv_mem (hKS hg))
     · intro s hs
-      have e := hn _ (h2_conj_inv_mem (hKS hg) hs)
+      have e := hn _ (Quasithin.Asc94.conj_mem_of_normalizer (hKS hg) hs)
       calc g * l * g⁻¹ * s * (g * l * g⁻¹)⁻¹ = g * (l * (g⁻¹ * s * g) * l⁻¹) * g⁻¹ := by group
         _ = g * (n * (g⁻¹ * s * g) * n⁻¹) * g⁻¹ := by rw [e]
         _ = g * n * g⁻¹ * s * (g * n * g⁻¹)⁻¹ := by group
@@ -220,7 +179,7 @@ theorem five_nc_lemma {θ H S K : Subgroup G} [(θ.subgroupOf K).Normal]
       have hXK : k * g * k⁻¹ * g⁻¹ ∈ K :=
         K.mul_mem (K.mul_mem (K.mul_mem hk hg) (K.inv_mem hk)) (K.inv_mem hg)
       exact hLθ _ ((hL _).mpr ⟨hXK, h2_witness hY
-        (h2_comm_centr hyS (fun s hs => h2_conj_inv_mem (hKS hg) hs)) hU (hKS hXK)⟩)
+        (h2_comm_centr hyS (fun s hs => Quasithin.Asc94.conj_mem_of_normalizer (hKS hg) hs)) hU (hKS hXK)⟩)
     have hcent : ∀ g ∈ K, (g * k)⁻¹ * (k * g) ∈ θ := by
       intro g hg
       have h1 : k * g⁻¹ * k⁻¹ * g ∈ θ := by
@@ -370,14 +329,6 @@ theorem h4_conj_mem {X : Type*} [Group X] (K : Subgroup X) {g h : X} (hg : g ∈
   · intro hh
     have h2 := K.mul_mem (K.mul_mem (K.inv_mem hg) hh) hg
     rwa [show g⁻¹ * (g * h * g⁻¹) * g = h by group] at h2
-
-theorem h4_mem_normalizer_inf {X : Type*} [Group X] {θ S : Subgroup X} {g : X}
-    (hgθ : g ∈ Subgroup.normalizer (θ : Set X)) (hgS : g ∈ Subgroup.normalizer (S : Set X)) :
-    g ∈ Subgroup.normalizer ((θ ⊓ Subgroup.normalizer (S : Set X) : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp hgθ h) (h4_conj_mem _ hgS)
 
 theorem h4_comm_of_gen {Q : Type*} [Group Q] {a b : Q} (hab : a * b = b * a)
     (hgen : ∀ q : Q, q ∈ Subgroup.closure ({a, b} : Set Q)) :
@@ -600,8 +551,8 @@ theorem exists_five_lifts {θ H S K₁ K₂ : Subgroup G}
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rw [SetLike.mem_coe]
       rcases hx with hx | hx
-      · rw [hx]; exact h4_mem_normalizer_inf (hHθ (hK₁H hx₁)) (hK₁S hx₁)
-      · rw [hx]; exact h4_mem_normalizer_inf (hHθ (hK₂H hx₂)) (hK₂S hx₂)
+      · rw [hx]; exact mem_normalizer_inf_normalizer (hHθ (hK₁H hx₁)) (hK₁S hx₁)
+      · rw [hx]; exact mem_normalizer_inf_normalizer (hHθ (hK₂H hx₂)) (hK₂S hx₂)
     · exact Subgroup.le_normalizer
   obtain ⟨P, hP5, hPE, hcov⟩ := h4_lift_gen (θ ⊓ Subgroup.normalizer (S : Set G)) hnorm hcomm'
     (h4_pow_of_zpowers hx₁5) (h4_pow_of_zpowers hx₂5)

@@ -4,6 +4,7 @@ public import CFSG.Holt.H78.Sec4Prop43A
 public import CFSG.Holt.H78.Sec4FinalA
 public import CFSG.Holt.H78.Sec4KnownKV
 public import CFSG.Holt.H78.Start
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,21 +62,6 @@ section Helpers
 
 variable {K : Type*} [Group K]
 
-theorem fusionIsSylowIn_inf_of_conj_mem' [Finite K] {p : ℕ} [Fact p.Prime] {S H N : Subgroup K}
-    (hS : fusionIsSylowIn p S H) (hNH : N ≤ H) (hN : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) :
-    fusionIsSylowIn p (S ⊓ N) N := by
-  refine ⟨inf_le_right, hS.2.1.to_le inf_le_left, fun P hPN hP hle => ?_⟩
-  obtain ⟨R, hPR, hR⟩ := exists_fusionIsSylowIn_ge hP (hPN.trans hNH)
-  obtain ⟨k, hk, hkR⟩ := exists_mem_conj_of_fusionIsSylowIn hS hR
-  have hconj : ∀ x ∈ P, k⁻¹ * x * k ∈ S ⊓ N := fun x hx => ⟨(hkR x).mp (hPR hx), by
-    simpa using hN k⁻¹ (inv_mem hk) x (hPN hx)⟩
-  have hcard : Nat.card P ≤ Nat.card ↥(S ⊓ N) := Nat.card_le_card_of_injective
-    (fun x : P => (⟨k⁻¹ * x * k, hconj x x.2⟩ : ↥(S ⊓ N))) (fun x y h => by
-      have h' := congrArg Subtype.val h
-      simp only [mul_left_inj, mul_right_inj] at h'
-      exact Subtype.ext h')
-  exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
-
 theorem fusionIsSylowIn_subgroupOf_top {p : ℕ} {S H : Subgroup K}
     (hS : fusionIsSylowIn p S H) : fusionIsSylowIn p (S.subgroupOf H) ⊤ := by
   refine ⟨le_top, hS.2.1.comap_of_injective H.subtype H.subtype_injective, fun Q _ hQ hSQ => ?_⟩
@@ -91,14 +77,6 @@ theorem fusionIsSylowIn_subgroupOf_top {p : ℕ} {S H : Subgroup K}
   · intro hx
     exact hSQ hx
 
-theorem mem_map_conj_iff {L : Subgroup K} {h x : K} :
-    x ∈ L.map (MulAut.conj h).toMonoidHom ↔ h⁻¹ * x * h ∈ L := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨h⁻¹ * x * h, hx, by simp [mul_assoc]⟩
-
 theorem conj_mem_normalizer_of_conj_eq {ι : Type*} {L : ι → Subgroup K} {h n : K}
     {σ : ι ≃ ι} (hσ : ∀ j, L (σ j) = (L j).map (MulAut.conj h).toMonoidHom)
     (hn : ∀ j, n ∈ Subgroup.normalizer (L j : Set K)) (k : ι) :
@@ -106,7 +84,7 @@ theorem conj_mem_normalizer_of_conj_eq {ι : Type*} {L : ι → Subgroup K} {h n
   obtain ⟨j, rfl⟩ := σ.surjective k
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [hσ j, mem_map_conj_iff, mem_map_conj_iff]
+  rw [hσ j, mem_map_conj_iff', mem_map_conj_iff']
   convert Subgroup.mem_normalizer_iff.mp (hn j) (h⁻¹ * x * h) using 2
   group
 
@@ -337,12 +315,12 @@ variable [Finite G]
 theorem fusionIsSylowIn_calK (hP : fusionIsSylowIn 2 C.calP C.calG) :
     fusionIsSylowIn 2 (C.calP ⊓ C.calK) C.calK :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  fusionIsSylowIn_inf_of_conj_mem' hP C.calK_le_calG fun _ hh _ hn => C.conj_mem_calK hh hn
+  fusionIsSylowIn_inf_of_conj_mem'' hP C.calK_le_calG fun _ hh _ hn => C.conj_mem_calK hh hn
 
 theorem fusionIsSylowIn_kerC (hP : fusionIsSylowIn 2 C.calP C.calG) (i : C.D.ι) :
     fusionIsSylowIn 2 (C.calP ⊓ C.kerC i) (C.kerC i) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := fusionIsSylowIn_inf_of_conj_mem' (C.fusionIsSylowIn_calK hP) (C.kerC_le_calK i)
+  have h := fusionIsSylowIn_inf_of_conj_mem'' (C.fusionIsSylowIn_calK hP) (C.kerC_le_calK i)
     fun _ hh _ hn => C.conj_mem_kerC hh hn
   rwa [inf_assoc, inf_eq_right.mpr (C.kerC_le_calK i)] at h
 
@@ -429,7 +407,7 @@ theorem fusionIsSylowIn_Qimg_inf (hS : Sec4Setting G Ω) (hP : fusionIsSylowIn 2
     rintro a ⟨ha, haγ⟩
     obtain ⟨g, hg⟩ := C.exists_kerCHom_eq hS ha haγ
     exact ⟨g, trivial, hg⟩
-  have h2 := fusionIsSylowIn_inf_of_conj_mem' h1 hle (by
+  have h2 := fusionIsSylowIn_inf_of_conj_mem'' h1 hle (by
     intro x hx n hn
     obtain ⟨g, -, rfl⟩ := hx
     obtain ⟨hnA, hnγ⟩ := Subgroup.mem_inf.mp hn

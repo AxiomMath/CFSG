@@ -15,7 +15,6 @@ public import CFSG.Monster.Code.Weights
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -29,13 +28,13 @@ public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
 public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.E3Cent
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 100000
 set_option Elab.async false
@@ -178,28 +177,12 @@ theorem closedK_of_doneK {n d : ℕ} {G : List ℕ} (h : doneK n G d = true) :
     | cons a l => intro h; exact absurd h Bool.false_ne_true
   exact closedG_of_stK (CFSG.KC.LQT.P.mul n) G h2
 
-theorem allA_iff' {α : Type} (l : List α) (f : α → Bool) :
-    allA l f = true ↔ ∀ x ∈ l, f x = true := by
-  induction l with
-  | nil => simp [allA]
-  | cons x l ih =>
-    change CFSG.KC.Ord.andB (f x) (allA l f) = true ↔ _
-    rw [CFSG.KC.LQT.P.andB_iff, ih]
-    simp only [List.mem_cons, forall_eq_or_imp]
-
-theorem recMap' {α β : Type} (f : α → β) : ∀ l : List α,
-    List.rec (motive := fun _ => List β) [] (fun x _ ih => f x :: ih) l = l.map f
-  | [] => rfl
-  | x :: l => by
-    change f x :: List.rec (motive := fun _ => List β) [] (fun x _ ih => f x :: ih) l = _
-    rw [recMap' f l, List.map_cons]
-
 theorem closedOKK_of_done {n d : ℕ} {MG T : List ℕ} {lat : List (List ℕ)}
     (h : ∀ L ∈ MG :: T :: lat, doneK n L d = true) : closedOKK n d MG T lat = true := by
   have hmem : membersK n d T lat = (T :: lat).map (fun L => (L, bfsK n L d)) :=
-    recMap' (fun L => (L, bfsK n L d)) (T :: lat)
+    listRec_map (fun L => (L, bfsK n L d)) (T :: lat)
   unfold closedOKK
-  rw [CFSG.KC.LQT.P.andB_iff, allA_iff', hmem]
+  rw [CFSG.KC.LQT.P.andB_iff, KC.LQT.L.allA_eq_true, hmem]
   refine ⟨closedK_of_doneK (h MG (List.mem_cons.2 (Or.inl rfl))), fun p hp => ?_⟩
   obtain ⟨L, hL, rfl⟩ := List.mem_map.1 hp
   exact closedK_of_doneK (h L (List.mem_cons.2 (Or.inr hL)))
@@ -208,7 +191,7 @@ theorem p1_done : allA (cert.mGens.map code :: cert.tGens.map code :: cert.lat.m
     (fun L => doneK 28 L cert.depth) = true := by quickRfl
 theorem p1 : closedOKK 28 cert.depth (cert.mGens.map code) (cert.tGens.map code)
     (cert.lat.map (List.map code)) = true :=
-  closedOKK_of_done ((allA_iff' _ _).1 p1_done)
+  closedOKK_of_done ((KC.LQT.L.allA_eq_true _ _).1 p1_done)
 theorem p2 : coverK 28 cert.depth (cert.mGens.map code) (cert.tGens.map code) (repsCode cert) =
     true := by quickRfl
 theorem p3 : repsK 28 (cert.tGens.map code)

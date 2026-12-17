@@ -5,6 +5,8 @@ public import CFSG.RankThree.LocalRank.ThetaPlaneCentralLine
 public import CFSG.RankThree.GroupTheory.ThetaComponents
 public import CFSG.Open.RankThreeDefs
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -235,7 +237,7 @@ theorem pRank_eq_three_of_mem_partTwoE {E : Subgroup G} (hE : E ∈ partTwoE G) 
   apply le_antisymm
   · have hle := CFSG.RankThreeEvenClassification.Helpers.pRank_le_log_card 3 Nat.prime_three E
     rwa [hE.2.1, show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.log_pow (by norm_num)] at hle
-  · exact le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three E)
+  · exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three E)
       ⟨E, le_rfl, hE.1, by rw [hE.2.1]; norm_num⟩
 
 theorem aschCore_eq_gamma_of_mem_partTwoE {E : Subgroup G} (hE : E ∈ partTwoE G) :
@@ -267,7 +269,7 @@ theorem map_gamma {G' : Type*} [Group G'] [Finite G'] (φ : G ≃* G') (k : ℕ)
     (gamma k A).map φ.toMonoidHom = gamma k (A.map φ.toMonoidHom) := by
   refine le_antisymm (map_gamma_le φ k A) ?_
   have h := Subgroup.map_mono (f := φ.toMonoidHom) (map_gamma_le φ.symm k (A.map φ.toMonoidHom))
-  rwa [CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm,
+  rwa [map_symm_map_mulEquiv,
     Subgroup.map_map, show φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id G' from
       MonoidHom.ext φ.apply_symm_apply, Subgroup.map_id] at h
 
@@ -319,15 +321,6 @@ theorem thetaComponentsAt_eq_thetaComponentsIn (a : G) :
 theorem mem_thetaComponentFamily_iff {A L : Subgroup G} :
     L ∈ thetaComponentFamily 3 A ↔ ∃ a ∈ A, a ≠ 1 ∧ L ∈ thetaComponentsAt 3 a := by
   simp only [thetaComponentFamily, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop, and_assoc]
-
-theorem mem_image_map_subtype_iff {H L : Subgroup G} {S : Set (Subgroup H)} :
-    L ∈ (fun L' : Subgroup H => L'.map H.subtype) '' S ↔ L ≤ H ∧ L.subgroupOf H ∈ S := by
-  constructor
-  · rintro ⟨L', hL', rfl⟩
-    refine ⟨Subgroup.map_subtype_le L', ?_⟩
-    rwa [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  · rintro ⟨hLH, hL⟩
-    exact ⟨_, hL, Subgroup.map_subgroupOf_eq_of_le hLH⟩
 
 theorem mem_thetaComponentsIn_iff {H L : Subgroup G} :
     L ∈ thetaComponentsIn H ↔ L ≤ H ∧ L.subgroupOf H ∈ thetaComponents 3 H :=
@@ -561,20 +554,6 @@ theorem map_inSubgroup_aschbacherSolvableCore [Finite G] (φ : G ≃* G') (X : S
   rw [inSubgroup, map_map_subtype_mulEquiv, aschbacherSolvableCore_map_mulEquiv Nat.prime_three,
     inSubgroup]
 
-theorem map_centralizer_singleton (φ : G ≃* G') (a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ a} : Set G') := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    change φ x * φ a = φ a * φ x
-    rw [← map_mul, ← map_mul, hx]
-  · intro hy
-    refine ⟨φ.symm y, Subgroup.mem_centralizer_singleton_iff.mpr (φ.injective ?_), by simp⟩
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
 theorem map_mem_thetaComponentsIn [Finite G] (φ : G ≃* G') {H L : Subgroup G}
     (hL : L ∈ thetaComponentsIn H) :
     L.map φ.toMonoidHom ∈ thetaComponentsIn (H.map φ.toMonoidHom) := by
@@ -591,7 +570,7 @@ theorem map_mem_oTwoComponentsIn (φ : G ≃* G') {H L : Subgroup G}
 
 theorem map_mem_thetaComponentsAt [Finite G] (φ : G ≃* G') {a : G} {L : Subgroup G}
     (hL : L ∈ thetaComponentsAt 3 a) : L.map φ.toMonoidHom ∈ thetaComponentsAt 3 (φ a) := by
-  rw [thetaComponentsAt_eq_thetaComponentsIn, ← map_centralizer_singleton]
+  rw [thetaComponentsAt_eq_thetaComponentsIn, ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
   exact map_mem_thetaComponentsIn φ hL
 
 theorem map_mem_thetaComponentFamily [Finite G] (φ : G ≃* G') {A L : Subgroup G}
@@ -600,11 +579,6 @@ theorem map_mem_thetaComponentFamily [Finite G] (φ : G ≃* G') {A L : Subgroup
   obtain ⟨a, haA, ha1, haL⟩ := mem_thetaComponentFamily_iff.mp hL
   exact mem_thetaComponentFamily_iff.mpr ⟨φ a, Subgroup.mem_map_of_mem φ.toMonoidHom haA,
     (map_ne_one_iff φ φ.injective).mpr ha1, map_mem_thetaComponentsAt φ haL⟩
-
-theorem map_map_symm (φ : G ≃* G') (K : Subgroup G') :
-    (K.map φ.symm.toMonoidHom).map φ.toMonoidHom = K := by
-  rw [Subgroup.map_map, show φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id G' from
-    MonoidHom.ext φ.apply_symm_apply, Subgroup.map_id]
 
 theorem llRel_map [Finite G] (φ : G ≃* G') {L K : Subgroup G} (h : llRel L K) :
     llRel (L.map φ.toMonoidHom) (K.map φ.toMonoidHom) := by
@@ -616,16 +590,16 @@ theorem llRel_map_iff [Finite G] [Finite G'] (φ : G ≃* G') {L K : Subgroup G}
     llRel (L.map φ.toMonoidHom) (K.map φ.toMonoidHom) ↔ llRel L K := by
   refine ⟨fun h => ?_, llRel_map φ⟩
   have h' := llRel_map φ.symm h
-  rwa [CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm,
-    CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm] at h'
+  rwa [map_symm_map_mulEquiv,
+    map_symm_map_mulEquiv] at h'
 
 theorem map_mem_lStar [Finite G] [Finite G'] (φ : G ≃* G') {A L : Subgroup G}
     (hL : L ∈ lStar A) : L.map φ.toMonoidHom ∈ lStar (A.map φ.toMonoidHom) := by
   refine ⟨map_mem_thetaComponentFamily φ hL.1, fun K' hK' hLK' => ?_⟩
   have hK : K'.map φ.symm.toMonoidHom ∈ thetaComponentFamily 3 A := by
     have h := map_mem_thetaComponentFamily φ.symm hK'
-    rwa [CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm] at h
-  rw [← map_map_symm φ K'] at hLK' ⊢
+    rwa [map_symm_map_mulEquiv] at h
+  rw [← LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv φ K'] at hLK' ⊢
   exact llRel_map φ (hL.2 _ hK ((llRel_map_iff φ).mp hLK'))
 
 theorem map_mem_lStarOf [Finite G] [Finite G'] (φ : G ≃* G') {A E L : Subgroup G}
@@ -654,9 +628,9 @@ theorem map_mem_partTwoF (φ : G ≃* G') {A : Subgroup G} (hA : A ∈ partTwoF 
     fun B hB hAB => ?_, E.map φ.toMonoidHom, map_mem_partTwoE φ hE, Subgroup.map_mono hEA⟩
   have hB' := hmax _ (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3
     φ.symm.toMonoidHom B hB) (by
-      rw [← CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm φ A]
+      rw [← map_symm_map_mulEquiv φ A]
       exact Subgroup.map_mono hAB)
-  rw [← hB', map_map_symm]
+  rw [← hB', LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv]
 
 theorem map_mem_lZero [Finite G] (φ : G ≃* G') {E L : Subgroup G} (hL : L ∈ lZero E) :
     L.map φ.toMonoidHom ∈ lZero (E.map φ.toMonoidHom) := by
@@ -688,3 +662,151 @@ theorem map_mem_lZeroStarAt [Finite G] [Finite G'] (φ : G ≃* G') {A L : Subgr
 end Transport
 
 end CFSG.RankThree.PartTwo
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1423
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem map_conj_mem_thetaComponentsIn1423 {M : Subgroup G} {a : G}
+    (ha : a ∈ Subgroup.normalizer (M : Set G)) {X : Subgroup G}
+    (hX : X ∈ thetaComponentsIn M) :
+    X.map (MulAut.conj a).toMonoidHom ∈ thetaComponentsIn M := by
+  have hM : M.map (MulAut.conj a).toMonoidHom = M := Subgroup.mem_normalizer_iff_map_conj_eq.mp ha
+  set σ : ↥M ≃* ↥M := ((MulAut.conj a).subgroupMap M).trans (MulEquiv.subgroupCongr hM)
+  obtain ⟨X', hX', rfl⟩ := hX
+  refine ⟨X'.map σ.toMonoidHom, map_mulEquiv_mem_thetaComponents Nat.prime_three σ hX', ?_⟩
+  change (X'.map σ.toMonoidHom).map M.subtype = (X'.map M.subtype).map (MulAut.conj a).toMonoidHom
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1423
+
+namespace CFSG.RankThree.PartTwo.Sec18
+open CFSG.RankThree.LocalRank
+
+public theorem quasisimple_of_mem_thetaComponentsIn {G : Type} [Group G] [Finite G] {M K : Subgroup G}
+    (hK : K ∈ thetaComponentsIn M) :
+    CFSG.IsQuasisimple (↥K ⧸ aschbacherSolvableCore 3 ↥K) := by
+  obtain ⟨hKM, hθ⟩ := mem_thetaComponentsIn_iff.mp hK
+  obtain ⟨-, -, hQ⟩ := hθ
+  let e : ↥(K.subgroupOf M) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKM
+  have hmap : Subgroup.map e.toMonoidHom (aschbacherSolvableCore 3 ↥(K.subgroupOf M)) =
+      aschbacherSolvableCore 3 ↥K :=
+    aschbacherSolvableCore_map_mulEquiv Nat.prime_three e
+  let e2 : ↥(K.subgroupOf M) ⧸ aschbacherSolvableCore 3 ↥(K.subgroupOf M) ≃*
+      ↥K ⧸ aschbacherSolvableCore 3 ↥K :=
+    QuotientGroup.congr _ _ e hmap
+  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e2 hQ
+
+end CFSG.RankThree.PartTwo.Sec18
+
+namespace CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof.ne_bot_of_mem_thetaComponentsIn' {H J : Subgroup G} (hJ : J ∈ thetaComponentsIn H) :
+    J ≠ ⊥ := by
+  rintro rfl
+  obtain ⟨L, hL, hLJ⟩ := hJ
+  have hLb : L = ⊥ := by
+    rw [eq_bot_iff]
+    intro l hl
+    have : (l : G) ∈ (⊥ : Subgroup G) := hLJ ▸ ⟨l, hl, rfl⟩
+    rw [Subgroup.mem_bot] at this
+    rw [Subgroup.mem_bot]
+    exact Subtype.ext this
+  subst hLb
+  obtain ⟨-, -, hq⟩ := hL
+  obtain ⟨-, -, u, v, huv⟩ := hq
+  have hcore : Subsingleton (↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H)) :=
+    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel _)
+  have hquot : Subsingleton ((↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H)) ⧸
+      Subgroup.center (↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H))) :=
+    @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel _) hcore
+  exact huv (@Subsingleton.elim _ hquot (u * v) (v * u))
+
+end CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
+
+namespace CFSG.RankThree.PartTwo.Sec19.SimsC198.U48Comp
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec21.Item21Res7Proof.theta_eq_bot_of_center {G : Type*} [Group G] [Finite G]
+    (hq : CFSG.IsQuasisimple G) (hZ : ∀ z ∈ Subgroup.center G, z ^ 3 = 1) :
+    CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G = ⊥ := by
+  obtain ⟨hsolv, hchar, h3, -⟩ :=
+    CFSG.RankThree.LocalRank.solvable_prime_complement_core_characterization (H := G)
+      Nat.prime_three
+  have hnormal : (CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G).Normal := inferInstance
+  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hnormal with h | h
+  · exfalso
+    have : Nontrivial G := CFSG.LocalCores.isQuasisimple_nontrivial hq
+    have hG : Group.IsSolvable G := by
+      rw [h] at hsolv
+      exact Group.isSolvable_of_surjective (G := (⊤ : Subgroup G))
+        (f := (Subgroup.topEquiv (G := G)).toMonoidHom) (Subgroup.topEquiv (G := G)).surjective
+    have := hq.1
+    exact Group.IsPerfect.not_isSolvable G hG
+  · rw [eq_bot_iff]
+    intro x hx
+    have hx3 : x ^ 3 = 1 := hZ x (h hx)
+    have hord : orderOf (⟨x, hx⟩ : CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) ∣ 3 := by
+      apply orderOf_dvd_of_pow_eq_one
+      exact Subtype.ext hx3
+    have hord2 : orderOf (⟨x, hx⟩ : CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) ∣
+        Nat.card (CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) := orderOf_dvd_natCard _
+    have : orderOf (⟨x, hx⟩ : CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) = 1 := by
+      rcases (Nat.dvd_prime Nat.prime_three).mp hord with h1 | h1
+      · exact h1
+      · rw [h1] at hord2
+        exact absurd hord2 h3
+    rw [orderOf_eq_one_iff, Subgroup.mk_eq_one] at this
+    exact this ▸ Subgroup.one_mem _
+
+end CFSG.RankThree.PartTwo.Sec19.SimsC198.U48Comp
+
+namespace CFSG.RankThree.PartTwo.Sec16
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.LocalRank
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec18.isPerfect_of_mem_thetaComponentsIn189 {X K : Subgroup G} (hK : K ∈ thetaComponentsIn X) :
+    Group.IsPerfect ↥K := by
+  obtain ⟨hKX, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
+  have : Group.IsPerfect ↥(K.subgroupOf X) := hK'.1
+  exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKX).toMonoidHom)
+    (Subgroup.subgroupOfEquivOfLe hKX).surjective
+
+end CFSG.RankThree.PartTwo.Sec16
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item2119EndProof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem thetaComponentsAt_eq_of_zpowers_eq {x y : G}
+    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
+    thetaComponentsAt 3 x = thetaComponentsAt 3 y := by
+  have hc : Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
+    have hx : Subgroup.centralizer ({x} : Set G) =
+        Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
+      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
+    have hy : Subgroup.centralizer ({y} : Set G) =
+        Subgroup.centralizer (Subgroup.zpowers y : Set G) := by
+      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
+    rw [hx, hy, h]
+  rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn, hc]
+
+end CFSG.RankThree.PartTwo.Sec21.Item2119EndProof

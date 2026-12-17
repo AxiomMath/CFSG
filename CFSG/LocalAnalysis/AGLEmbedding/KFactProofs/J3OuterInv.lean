@@ -1,10 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3CoverA6
-public import Certificates.Certificate9466
 import all CFSG.Sporadic.Bridge.Common
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvGroup
+import Certificates.Kernel.J3Coset.Model
 
 public section
 
@@ -13,19 +13,6 @@ namespace CFSG.AGLEmbedding
 open KFactProofs.J3Sylow KFactProofs.J3OuterInv CFSG.Quasithin CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.TwoGen
   CFSG.Sporadic.Bridge.TwoGen.Native CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem outer_check : ∀ (J : Type) [Group J] [Finite J],
-    Nonempty (J ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) → IsSimpleGroup J →
-      Nat.card J = 50232960 → ∃ (T : Sylow 3 J) (φ : MulAut J),
-        (∀ x ∈ (T : Subgroup J), φ x ∈ (T : Subgroup J)) ∧
-        φ ∉ (MulAut.conj : J →* MulAut J).range ∧
-        (∀ z ∈ centerOf (T : Subgroup J), z ≠ 1 →
-          Subgroup.centralizer {z} ≤ Subgroup.normalizer ((T : Subgroup J) : Set J) →
-          Subgroup.centralizer {z} ≤ T) ∧
-        (∀ x ∈ Subgroup.normalizer ((T : Subgroup J) : Set J), (MulAut.conj x * φ) ^ 2 = 1 →
-          ∀ E : Subgroup J, E ≤ T → IsMulCommutative E → (∀ y ∈ E, y ^ 3 = 1) →
-            Nat.card E = 9 → ∃ y ∈ E, (MulAut.conj x * φ) y ≠ y) :=
-  Certificates.certificate9466
 
 theorem outer_mul_inv_mem {J : Type*} [Group J] [Finite J] (hOut : Nat.card (Outer J) ≤ 2)
     {β γ : MulAut J} (hβ : β ∉ (MulAut.conj : J →* MulAut J).range)
@@ -61,7 +48,7 @@ theorem kFactJ3OuterInvolution_of
   have hsimple : IsSimpleGroup J := MulEquiv.isSimpleGroup (H := Blueprint.NativeSporadic.J3) f
   have hJcard : Nat.card J = 50232960 := by
     rw [Nat.card_congr f.toEquiv]; exact CFSG.Sporadic.J3.card_J3
-  obtain ⟨PJS, φ, hφT, hφout, hcent, hfinal⟩ := outer_check J ⟨eJ⟩ hsimple hJcard
+  obtain ⟨PJS, φ, hφT, hφout, hcent, hfinal⟩ := CertificateChecks.KernelJ3C.fact9466 J ⟨eJ⟩ hsimple hJcard
   have hF : J3SylowFacts J (PJS : Subgroup J) := kFactJ3Sylow J ⟨eJ⟩ PJS
   have hnonab : ∃ x y : J, x * y ≠ y * x := by
     obtain ⟨x, -, y, -, hxy⟩ := hF.nonabelian
@@ -75,7 +62,7 @@ theorem kFactJ3OuterInvolution_of
           have hx : x ∈ Subgroup.center J := h ▸ Subgroup.mem_top x
           exact absurd (Subgroup.mem_center_iff.1 hx y).symm hxy
       overgroup := hover PJS
-      Zc := fun z hz x hx => (mem_centerOf.1 hz).2 x hx
+      Zc := fun z hz x hx => (A1c.mem_centerOf_iff.1 hz).2 x hx
       Zcomm := by
         have := hF.center_elem.1.1
         exact this

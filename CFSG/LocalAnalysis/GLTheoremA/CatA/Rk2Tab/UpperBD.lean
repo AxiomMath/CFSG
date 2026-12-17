@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KF.ClsOmega
 public import CFSG.RankThree.PartOne.KF.ClsPSLSmall
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4RestLevi
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.FieldBonusIso
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -21,7 +22,7 @@ theorem twoLocalPrimeRank_statedSp_le {K : Type} [Field K] [Finite K] [CharP K 2
     localRank p (StatedSp ℓ K) ≤ ℓ - 1 := by
   refine twoLocalPrimeRank_le_of_card_le hp ?_
   intro R E hR hR2 hER hE
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_ne_two (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd (K := K) hp hp2
   have hcomm : ∀ g ∈ E, ∀ h ∈ E, g * h = h * g := fun g hg h hh =>
     congrArg Subtype.val (hE.1.is_comm.comm ⟨g, hg⟩ ⟨h, hh⟩)
   have hexp : ∀ g ∈ E, g ^ p = 1 := by
@@ -65,7 +66,7 @@ theorem twoLocalPrimeRank_statedProj_statedSL_four_le_two {K : Type} [Field K] [
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
   refine localRank_statedProj_le (n := 4) hp hp2 hp4 ?_
   intro E _ hcomm hexp
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_ne_two (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd (K := K) hp hp2
   have hEel : CFSG.Open.IsElemAbelian p E :=
     ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, hexp⟩
   have hb := CFSG.StandardType.F4Rest.card_le_pow_of_injective_GL

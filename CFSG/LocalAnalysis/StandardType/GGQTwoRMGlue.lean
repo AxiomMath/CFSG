@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMPrimeInputs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveJoinPrimed
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoMain
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGlobLin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,30 +26,6 @@ theorem reflGen_of_routeCfg {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgr
   have h' := ggSecFiveRouteCfg'_of_routeCfg h
   simpa only [GGSecFiveWeylCase'] using h'.2.1
 
-
-private lemma qTwoRM_eps_zpowers_eq {x b : G} {p : ℕ} (hp : p.Prime)
-    (hox : orderOf x = p) (hbx : b ∈ Subgroup.zpowers x) (hb1 : b ≠ 1) :
-    x ∈ Subgroup.zpowers b := by
-  have hdvd : orderOf b ∣ p := by rw [← hox]; exact orderOf_dvd_of_mem_zpowers hbx
-  have hordb : orderOf b = p :=
-    ((Nat.dvd_prime hp).mp hdvd).resolve_left (fun h => hb1 (orderOf_eq_one_iff.mp h))
-  have hle : Subgroup.zpowers b ≤ Subgroup.zpowers x := Subgroup.zpowers_le.mpr hbx
-  have hcardx : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hox]
-  have hcardb : Nat.card (Subgroup.zpowers b) = p := by rw [Nat.card_zpowers, hordb]
-  have heq : Subgroup.zpowers b = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcardx, hcardb])
-  exact heq.symm ▸ Subgroup.mem_zpowers x
-
-private theorem nbr_le_ainf {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    {y : G} {K : Subgroup G} (hnbr : GGNbr p B x D J y K) :
-    ggAutomizer K Bs ≤ ggAInf p B Bs x L D J := by
-  rw [ggAInf]
-  refine le_sup_of_le_right ?_
-  exact (le_iSup (fun _ : GGNbr p B x D J y K => ggAutomizer K Bs) hnbr).trans
-    ((le_iSup (fun K' : Subgroup G =>
-        ⨆ (_ : GGNbr p B x D J y K'), ggAutomizer K' Bs) K).trans
-      (le_iSup (fun y' => ⨆ K' : Subgroup G,
-        ⨆ (_ : GGNbr p B x D J y' K'), ggAutomizer K' Bs) y))
 
 theorem qTwo_ainf_fixes_x {B Bs L D J : Subgroup G} {x : G} {𝒦 : Finset (Subgroup G)}
     (_hcfg : GGSecFiveRouteCfg 3 B Bs x L D J 𝒦) {m : ℕ} (hLM : QTwoLocalModel m Bs L x)
@@ -67,7 +44,7 @@ theorem qTwo_ainf_fixes_x {B Bs L D J : Subgroup G} {x : G} {𝒦 : Finset (Subg
     simpa using hbmem
   have hxpow : x ^ 3 = 1 := hLM.elemAb.2 x hLM.mem
   have hox : orderOf x = 3 := orderOf_eq_prime hxpow hx1
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (qTwoRM_eps_zpowers_eq Nat.prime_three hox hbmem hbG1)
+  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_ne_one' Nat.prime_three hox hbmem hbG1)
   intro φ hφ
   have hφb : φ b = b := hb φ hφ
   have hbn : b ^ n = (⟨x, hLM.mem⟩ : ↥Bs) := by
@@ -90,7 +67,7 @@ theorem qTwo_rm_fixed {B Bs L D J : Subgroup G} {x : G} {𝒦 : Finset (Subgroup
     rw [hgen y K hnbr]
     refine (Subgroup.closure_le (K := ggAutomizer L Bs)).mpr ?_
     rintro t ⟨htK, htr⟩
-    have htA : t ∈ ggAInf 3 B Bs x L D J := nbr_le_ainf hnbr htK
+    have htA : t ∈ ggAInf 3 B Bs x L D J := ggAutomizer_le_ggAInf_of_nbr hnbr htK
     exact hLM.direct t (ggRM_ainf_le_induced htA) htr (hfix t htA)
   exact hKL.trans (by rw [ggAutomizerJoin]; exact le_sup_left)
 

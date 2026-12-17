@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBWNormE8Split
 public import CFSG.LocalAnalysis.StandardType.GGResLeviLE3BridgeA
 public import CFSG.LieType.Chevalley.EvenQuadraticGraphFieldDescent
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveTwoNorm
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -81,9 +82,9 @@ theorem not_ggIsReflection_of_mem_ggAutomizer_of_perfect_normalizer_image
   have hEf : IsElemAbelian p (E.map f) := TableB.isElemAbelian_map hE f
   intro hrefl
   have hr₀refl : GGIsReflection p r₀ :=
-    (F4AutRefl.ggIsReflection_congr_iff ε r₀).mp (by
+    (ggIsReflection_congr_iff ε r₀).mp (by
       simpa only [heq] using hrefl)
-  have hηrefl := (F4AutRefl.ggIsReflection_congr_iff η r₀).mpr hr₀refl
+  have hηrefl := (ggIsReflection_congr_iff η r₀).mpr hr₀refl
   exact not_ggIsReflection_of_mem_perfect hp2 hEf hrange hηrefl
 
 namespace E8WNorm
@@ -163,7 +164,7 @@ theorem ggTorusWNormSC_recipe_E8_five_split {K : Type} [Field K] [Finite K]
     have : Group.IsPerfect H.normalizerMonoidHom.range :=
       CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSE8Five.universal_nonToral_normalizer_isPerfect
         H hH hNT hHcard
-    let i : Γ := Classical.choice (l05nBL_nonempty hMw)
+    let i : Γ := Classical.choice (ZS.weylMatrix_nonempty hMw)
     have hi : φ i ∈ ggAutomizer Λ₀.range A := by
       rw [hΛr, hgen]
       exact Subgroup.subset_closure (Set.mem_range_self i)

@@ -120,3 +120,18 @@ open KFactsSmall
       False
 
 end CFSG.LocalAnalysis.RankThreeUC.S15
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K21bAbsProof
+open KFactsSmall
+open scoped Pointwise
+
+public theorem permutable_map {G H : Type} [Group G] [Group H] (f : G →* H) {E U : Subgroup G}
+    (h : Permutable E U) : Permutable (E.map f) (U.map f) := by
+  have h' : (E : Set G) * (U : Set G) = (U : Set G) * (E : Set G) := h
+  show ((E.map f : Subgroup H) : Set H) * ((U.map f : Subgroup H) : Set H) =
+    ((U.map f : Subgroup H) : Set H) * ((E.map f : Subgroup H) : Set H)
+  rw [Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, ← Set.image_mul, h']
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K21bAbsProof

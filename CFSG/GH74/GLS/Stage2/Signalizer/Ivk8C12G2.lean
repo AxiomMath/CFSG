@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12D4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Sl2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Cbar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12G2Aut
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -96,13 +97,13 @@ theorem cellAbs_G2 : CellAbs FG2 := by
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
-  have hns : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := not_isSolvable_quot_of_quasisimple hJ.1
+  have hns : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := EvenSporadicStandard.Induction.Hyp.not_isSolvable_cq_of_isQuasisimple hJ.1
   have hnk : ¬ KindFactorAll Kind.ly (↥J ⧸ center ↥J) := not_kfa_G2 hp hp2 hf hm
   obtain ⟨hZ, hcomp, -⟩ := hfr.reduce hJ hnk
   obtain ⟨φ, hφinj, -⟩ := hfr.embed_aut hJ hZ hcomp
   let e : (↥J ⧸ center ↥J) ≃* ↥J :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have hmJ : LieModel ↥J .G2 0 p f := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm
+  have hmJ : LieModel ↥J .G2 0 p f := LieModel.of_mulEquiv e hm
   have hnsJ : ¬ Group.IsSolvable ↥J := not_isSolvable_of_quot (center ↥J) hns
   obtain ⟨u, hu⟩ := exists_involution_of_not_solvable hnsJ
   by_cases hq5 : p ^ f ≤ 5

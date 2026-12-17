@@ -325,7 +325,7 @@ theorem lattice (H : Subgroup G) (hH : d.T ≤ H) : H = d.T ∨ H = d.A ∨ H = 
   by_cases hHT : H ≤ d.T
   · exact Or.inl (le_antisymm hHT hH)
   right
-  obtain ⟨g, hgH, hgT⟩ : ∃ g ∈ H, g ∉ d.T := IsConcreteLE.not_le_iff_exists.1 hHT
+  obtain ⟨g, hgH, hgT⟩ : ∃ g ∈ H, g ∉ d.T := not_le_iff_exists_mem_notMem.1 hHT
   obtain ⟨j, i₁, i₂, hg, hjH⟩ := d.D_mem_of_le hH hgH
   have hj0 : j ≠ d.j0 := by
     rintro rfl
@@ -337,7 +337,7 @@ theorem lattice (H : Subgroup G) (hH : d.T ≤ H) : H = d.T ∨ H = d.A ∨ H = 
     by_cases hHA : H ≤ d.A
     · exact Or.inl (le_antisymm hHA hAH)
     right
-    obtain ⟨g', hg'H, hg'A⟩ : ∃ g ∈ H, g ∉ d.A := IsConcreteLE.not_le_iff_exists.1 hHA
+    obtain ⟨g', hg'H, hg'A⟩ : ∃ g ∈ H, g ∉ d.A := not_le_iff_exists_mem_notMem.1 hHA
     obtain ⟨j', k₁, k₂, hg', hj'H⟩ := d.D_mem_of_le hH hg'H
     have hj'0 : j' ≠ d.j0 ∧ j' ≠ d.ja := by
       constructor
@@ -354,7 +354,7 @@ theorem lattice (H : Subgroup G) (hH : d.T ≤ H) : H = d.T ∨ H = d.A ∨ H = 
     by_cases hHB : H ≤ d.B
     · exact Or.inl (le_antisymm hHB hBH)
     right
-    obtain ⟨g', hg'H, hg'B⟩ : ∃ g ∈ H, g ∉ d.B := IsConcreteLE.not_le_iff_exists.1 hHB
+    obtain ⟨g', hg'H, hg'B⟩ : ∃ g ∈ H, g ∉ d.B := not_le_iff_exists_mem_notMem.1 hHB
     obtain ⟨j', k₁, k₂, hg', hj'H⟩ := d.D_mem_of_le hH hg'H
     have hj'0 : j' ≠ d.j0 ∧ j' ≠ d.jb := by
       constructor

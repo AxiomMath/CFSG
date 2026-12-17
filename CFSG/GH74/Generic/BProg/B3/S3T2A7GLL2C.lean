@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7GLL2A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -48,17 +49,6 @@ theorem mem_normalizer_of_act {x c : Y} (hc : c ∈ L) (h : ∀ y ∈ L, x * y *
     rw [h2]
     exact mul_mem (mul_mem (inv_mem hc) hy) hc
 
-omit [Finite Y] in
-theorem eq_one_or_eq_of_mem_zpowers {s x : Y} (hs : s * s = 1) (hx : x ∈ zpowers s) :
-    x = 1 ∨ x = s := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have hs2 : s ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hs
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hs2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hs2, one_zpow, one_mul]
-
 theorem two_le_pRank_sup (hs : Setting125 Y L B X₀ z) {D : Subgroup Y} (hDB : D ≤ B) {s t : Y}
     (hsD : s ∈ D) (htD : t ∈ D) (hs1 : s ≠ 1) (ht1 : t ≠ 1) (hst : s ≠ t) :
     zpowers s ⊔ zpowers t ≤ D ∧ 2 ≤ pRank 2 ↥(zpowers s ⊔ zpowers t) := by
@@ -68,7 +58,7 @@ theorem two_le_pRank_sup (hs : Setting125 Y L B X₀ z) {D : Subgroup Y} (hDB : 
   have hle : zpowers s ⊔ zpowers t ≤ D := sup_le (zpowers_le.mpr hsD) (zpowers_le.mpr htD)
   refine ⟨hle, ?_⟩
   have hel : CFSG.IsElementaryAbelian 2 ↥(zpowers s ⊔ zpowers t) :=
-    Th2Sig6.isElementaryAbelian_of_le hs.B_el (hle.trans hDB)
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hs.B_el (hle.trans hDB)
   have hos : Nat.card ↥(zpowers s) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [sq]; exact hs2) hs1
@@ -77,9 +67,9 @@ theorem two_le_pRank_sup (hs : Setting125 Y L B X₀ z) {D : Subgroup Y} (hDB : 
     exact orderOf_eq_prime (by rw [sq]; exact ht2) ht1
   have h1 := Obs.card_mul_le_of_trivial_inter (le_sup_left : zpowers s ≤ zpowers s ⊔ zpowers t)
     le_sup_right fun x hxs hxt => by
-      rcases eq_one_or_eq_of_mem_zpowers hs2 hxs with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hs2 hxs with h | h
       · exact h
-      · rcases eq_one_or_eq_of_mem_zpowers ht2 hxt with h' | h'
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hxt with h' | h'
         · exact h'
         · exact absurd (h.symm.trans h') hst
   rw [hos, hot, C3.Layer1.Back.card_eq_two_pow_pRank hel] at h1

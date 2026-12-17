@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotWeakCTNormal
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGen
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -89,7 +90,7 @@ theorem le_iSup_pieceCore_of_le_unitary (hset : StandardSetting G L)
       intro i
       rw [hC, CFSG.Quasithin.map_perfectCore, hB, Subgroup.map_comap_eq_self_of_surjective hπs,
         CFSG.Quasithin.perfectCore_eq_self_of_perfect
-          (LinearPilot.commutator_blockSL_eq_of_card_two (LinearPilot.card_nodePair i) hF4)]
+          (LinearPilot.commutator_blockSL_eq_of_card_two (card_nodePair i) hF4)]
     simp_rw [hi]
     rw [hI, LinearPilot.iSup_blockSL_pair_eq_top K m, Subgroup.comap_top]
   intro g hg

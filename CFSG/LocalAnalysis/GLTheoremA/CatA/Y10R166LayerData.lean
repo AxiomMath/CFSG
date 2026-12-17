@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Build
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.CentralizerSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,11 +30,11 @@ theorem LayerData166.of_mulEquiv {J R : Type} [Group J] [Group R] [Finite J] [Fi
   obtain ⟨BJ, SJ, EJ, hBJel, hBJcard, hSJ2, hBJN, hBJcent, hEJB, hEJcard, hEJlayer⟩ := h
   have hmapc : (Subgroup.centralizer (SJ : Set R)).map e.symm.toMonoidHom =
       Subgroup.centralizer ((SJ.map e.symm.toMonoidHom : Subgroup J) : Set J) := by
-    rw [CFSG.Walter.map_centralizer_mulEquiv e.symm (SJ : Set R), ← MulEquiv.coe_toMonoidHom,
+    rw [map_centralizer_set e.symm (SJ : Set R), ← MulEquiv.coe_toMonoidHom,
       Subgroup.coe_map]
   have hmapcE : (Subgroup.centralizer (EJ : Set R)).map e.symm.toMonoidHom =
       Subgroup.centralizer ((EJ.map e.symm.toMonoidHom : Subgroup J) : Set J) := by
-    rw [CFSG.Walter.map_centralizer_mulEquiv e.symm (EJ : Set R), ← MulEquiv.coe_toMonoidHom,
+    rw [map_centralizer_set e.symm (EJ : Set R), ← MulEquiv.coe_toMonoidHom,
       Subgroup.coe_map]
   have htrans : (GLAPLayer q (Subgroup.centralizer (EJ : Set R))).map e.symm.toMonoidHom =
       GLAPLayer q (Subgroup.centralizer ((EJ.map e.symm.toMonoidHom : Subgroup J) : Set J)) := by
@@ -122,7 +125,7 @@ theorem exists_concl166S_of_layerData_of_comp {K : Type} [Group K] [Finite K] {p
       have hb' : y ∈ BJ.map J.subtype ⊔ Subgroup.zpowers x := by
         rw [sup_comm]
         exact hyB
-      obtain ⟨j, hj, k, rfl⟩ := exists_mul_zpow_eq_of_mem_sup_zpowers
+      obtain ⟨j, hj, k, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup
         (fun b hb => hxcomm b (hBJmapJ hb)) hb'
       have hxk : x ^ k ∈ J := by
         have h2 : j⁻¹ * (j * x ^ k) ∈ J := J.mul_mem (J.inv_mem (hBJmapJ hj)) hyJ
@@ -160,7 +163,7 @@ theorem exists_concl166S_of_layerData_of_comp {K : Type} [Group K] [Finite K] {p
     have hq3 : q * q ^ 2 = q ^ 3 := by
       rw [mul_comm, ← pow_succ]
     rw [card_zpowers_sup_eq_mul hxq hx1 hq hcE hinfE, hcardEj, hq3]
-  have hxel : IsElemAbelian q (Subgroup.zpowers x) := isElemAbelian_zpowers hxq
+  have hxel : IsElemAbelian q (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxq
   have hBJel' : IsElemAbelian q (BJ.map J.subtype) := hBJel.map J.subtype
   have hEJel : IsElemAbelian q (EJ.map J.subtype) :=
     hBJel'.mono (Subgroup.map_mono hEJB)
@@ -187,7 +190,7 @@ theorem exists_concl166S_of_layerData_of_comp {K : Type} [Group K] [Finite K] {p
     intro s hs
     exact hxcomm s (hSJ' hs)
   have hBS : B' ≤ Subgroup.normalizer (S : Set K) :=
-    sup_le hxN (map_le_normalizer_map hBJN)
+    sup_le hxN (normalizer_map_subtype hBJN)
   have hBJSbot : B' ⊓ J ⊓ Subgroup.centralizer (S : Set K) = ⊥ := by
     rw [hB'J, inf_centralizer_map, hBJcent, Subgroup.map_bot]
   have hBJS : B' ⊓ J ⊓ Subgroup.centralizer (S : Set K) ≤ Subgroup.zpowers x := by

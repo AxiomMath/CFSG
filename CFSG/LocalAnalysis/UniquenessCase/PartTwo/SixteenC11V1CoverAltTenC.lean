@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1CoverAltTenB
 public import CFSG.Quasithin.H13.VolIAltCoverSeven
 public import CFSG.Quasithin.H13.VolIAltCoverUniversal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -138,10 +141,10 @@ theorem comm_mem_Y {σ : ↥(alternatingGroup (Fin 10))}
       intro v
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with rfl | rfl | rfl | rfl
-      · exact mem_sup_left (mem_sup_left ⟨v, rfl⟩)
-      · exact mem_sup_left (mem_sup_right ⟨v, rfl⟩)
-      · exact mem_sup_right (mem_sup_left ⟨v, rfl⟩)
-      · exact mem_sup_right (mem_sup_right ⟨v, rfl⟩)
+      · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨v, rfl⟩)
+      · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨v, rfl⟩)
+      · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨v, rfl⟩)
+      · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨v, rfl⟩)
     | one =>
       intro v
       rw [map_one, MulAut.one_apply, mul_inv_cancel]
@@ -196,12 +199,12 @@ theorem card_Y_le [Finite W] (hW2 : ∀ v : W, v ^ 2 = 1) : Nat.card C.Y ≤ 2 ^
         Nat.card ↥((commMap (C.ρ s16c11_v1_c123)).range ⊔
           (commMap (C.ρ s16c11_v1_c345)).range) *
           Nat.card ↥((commMap (C.ρ s16c11_v1_c567)).range ⊔
-            (commMap (C.ρ s16c11_v1_c789)).range) := card_sup_le_mul _ _
+            (commMap (C.ρ s16c11_v1_c789)).range) := card_sup_le _ _
     _ ≤ (Nat.card (commMap (C.ρ s16c11_v1_c123)).range *
           Nat.card (commMap (C.ρ s16c11_v1_c345)).range) *
           (Nat.card (commMap (C.ρ s16c11_v1_c567)).range *
             Nat.card (commMap (C.ρ s16c11_v1_c789)).range) :=
-        Nat.mul_le_mul (card_sup_le_mul _ _) (card_sup_le_mul _ _)
+        Nat.mul_le_mul (card_sup_le _ _) (card_sup_le _ _)
     _ ≤ (4 * 4) * (4 * 4) := Nat.mul_le_mul (Nat.mul_le_mul h1 h2) (Nat.mul_le_mul h3 h4)
     _ = 2 ^ 8 := by norm_num
 
@@ -214,9 +217,9 @@ theorem exists_mem_Y (q : DnQuot 10) : ∃ y ∈ C.Y, C.β y = q := by
   obtain ⟨x, hx⟩ := C.surj (QuotientGroup.mk ⟨d, s16c11_v1_lifts789Ten_mem d hd⟩)
   refine ⟨C.ρ s16c11_v1_c123 u * u⁻¹ * (C.ρ s16c11_v1_c345 v * v⁻¹) *
       (C.ρ s16c11_v1_c567 w * w⁻¹) * (C.ρ s16c11_v1_c789 x * x⁻¹),
-    mul_mem (mul_mem (mul_mem (mem_sup_left (mem_sup_left ⟨u, rfl⟩))
-      (mem_sup_left (mem_sup_right ⟨v, rfl⟩))) (mem_sup_right (mem_sup_left ⟨w, rfl⟩)))
-      (mem_sup_right (mem_sup_right ⟨x, rfl⟩)), ?_⟩
+    mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨u, rfl⟩))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨v, rfl⟩))) (Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨w, rfl⟩)))
+      (Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨x, rfl⟩)), ?_⟩
   rw [C.β_comm4 s16c11_v1_c123 s16c11_v1_c345 s16c11_v1_c567 s16c11_v1_c789 _ _ _ _
     hu hv hw hx]
   rcases hm with hm | hm
@@ -255,7 +258,7 @@ theorem card_eq [Finite W] (hW2 : ∀ v : W, v ^ 2 = 1) :
   have hN : C.Y ≤ normalizer (C.β.ker : Set W) := by
     rw [normalizer_eq_top]
     exact le_top
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   rw [C.sup_ker hW2, C.inf_ker hW2, card_top, card_bot, mul_one, C.card_Y hW2] at h
   exact h
 
@@ -280,7 +283,7 @@ theorem sup_eq_top_ten : C.Y ⊔ C.sY = ⊤ := by
   have hP : ∀ σ : ↥(alternatingGroup (Fin 10)), ∀ v, C.ρ σ v * v⁻¹ ∈ C.Y ⊔ C.sY := by
     intro σ
     by_cases h0 : (σ : Perm (Fin 10)) 0 = 0
-    · exact fun v => mem_sup_left (C.comm_mem_Y (by
+    · exact fun v => Subgroup.mem_sup_left (C.comm_mem_Y (by
         rw [mem_altSub]
         exact ⟨Perm.mem_alternatingGroup.1 σ.2, fun i hi => by
           rw [s16c11_v1_mem_T] at hi
@@ -319,16 +322,16 @@ theorem sup_eq_top_ten : C.Y ⊔ C.sY = ⊤ := by
         show σ = r * s16c11_v1_m012 * ((r * s16c11_v1_m012)⁻¹ * σ)
         group
       have hrY : ∀ v, C.ρ r v * v⁻¹ ∈ C.Y ⊔ C.sY := fun v =>
-        mem_sup_left (C.comm_mem_Y (by
+        Subgroup.mem_sup_left (C.comm_mem_Y (by
           rw [mem_altSub]
           exact ⟨Perm.mem_alternatingGroup.1 r.2, fun i hi => by
             rw [s16c11_v1_mem_T] at hi
             rw [show i = 0 from not_not.mp hi]
             exact hr0⟩) v)
       have hmY : ∀ v, C.ρ s16c11_v1_m012 v * v⁻¹ ∈ C.Y ⊔ C.sY := fun v =>
-        mem_sup_right (C.comm_mem_sY hmfix v)
+        Subgroup.mem_sup_right (C.comm_mem_sY hmfix v)
       have hκY : ∀ v, C.ρ κ v * v⁻¹ ∈ C.Y ⊔ C.sY := fun v =>
-        mem_sup_left (C.comm_mem_Y hκmem v)
+        Subgroup.mem_sup_left (C.comm_mem_Y hκmem v)
       rw [e]
       exact C.comm_mul (C.comm_mul hrY hmY) hκY v
   rw [eq_top_iff]
@@ -485,7 +488,7 @@ theorem card_le (C : s16c11_v1_AltCover10 W) [Finite W] (hW2 : ∀ v : W, v ^ 2 
   have hN : C.Y ≤ normalizer (C.sY : Set W) := by
     rw [normalizer_eq_top]
     exact le_top
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   have hsY : Nat.card C.sY = 2 ^ 8 := by
     show Nat.card ↥(C.Y.map (C.ρ s16c11_v1_h).toMonoidHom) = 2 ^ 8
     rw [card_map_of_injective (f := (C.ρ s16c11_v1_h).toMonoidHom)
@@ -604,11 +607,5 @@ theorem s16c11_v1_coreMod_ten_gen (m : ↥(coreMod 10)) :
   · rwa [show m = m4 from Subtype.ext hm]
   · rw [show m = m4 * ⟨allOnes 10, s16c11_v1_allOnes_ten_mem⟩ from Subtype.ext hm]
     exact mul_mem h4 h1
-
-theorem s16c11_v1_permMod_sq {n : ℕ} (x : PermMod n) : x ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_pow, toAdd_one, Pi.smul_apply, two_nsmul, Pi.zero_apply]
-  exact zmod2_add_self _
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

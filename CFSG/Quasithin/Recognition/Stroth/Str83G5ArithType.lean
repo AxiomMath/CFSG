@@ -10,6 +10,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.Bool
 
 public section
 
@@ -22,10 +23,6 @@ private def wt (n : ℕ) (δ : Bool) : ZMod (2 ^ n - 1) := if δ then cen n else
 private theorem wt_true : wt n true = cen n := rfl
 
 private theorem wt_false : wt n false = 1 := rfl
-
-private theorem sgn_true : sgn (n := n) true = -1 := rfl
-
-private theorem sgn_false : sgn (n := n) false = 1 := rfl
 
 private theorem sgn_mul_sgn (a b : Bool) :
     sgn (n := n) a * sgn (n := n) b = sgn (n := n) (xor a b) := by
@@ -48,18 +45,12 @@ private theorem isUnit_wt (hn : Odd n) (δ : Bool) : IsUnit (wt n δ) := by
   · rw [wt_false]; exact isUnit_one
   · rw [wt_true]; exact isUnit_cen hn
 
-private theorem smul_neg_vec (a : ZMod (2 ^ n - 1)) (v : Coord n) : a • -v = -(a • v) := by
-  ext <;> simp
-
 private theorem neg_one_smul_vec (v : Coord n) : (-1 : ZMod (2 ^ n - 1)) • v = -v := by
   ext <;> simp
 
 private theorem isUnit_link (hn : Odd n) (h5 : 5 ≤ n) (u : ℕ) (η δ : Bool) :
     IsUnit ((2 : ZMod (2 ^ n - 1)) ^ u * sgn (n := n) η * wt n δ) :=
   (((isUnit_two (by omega)).pow u).mul (isUnit_sgn η)).mul (isUnit_wt hn δ)
-
-private theorem bool_xor_eq_false {a b : Bool} (h : xor a b = false) : a = b := by
-  revert h; cases a <;> cases b <;> simp
 
 private theorem cancel_sgn {g a₁ a₂ : ZMod (2 ^ n - 1)} (hg : IsUnit g) {ε₁ ε₂ : Bool}
     (h₁ : a₁ = g * sgn (n := n) ε₁) (h₂ : a₂ = g * sgn (n := n) ε₂) {x v : Coord n}
@@ -283,7 +274,7 @@ private theorem redA_eq {A : ℤ → Bool → Prop} {Δ r : ℕ} {e : Bool}
   rcases Nat.eq_zero_or_pos r with hr | hr
   · obtain ⟨hs, hη⟩ := h0 hr _ _ hA (hb hr)
     have ht : t₁ = t₂ := by omega
-    have hε : ε₁ = ε₂ := bool_xor_eq_false hη
+    have hε : ε₁ = ε₂ := xor_eq_false hη
     rw [ht, hε]
   · obtain ⟨⟨q, hq⟩, hη⟩ := h1 hr _ _ hA
     have hrne : (r : ℤ) ≠ 0 := by exact_mod_cast hr.ne'
@@ -529,7 +520,7 @@ private theorem linked_canon (hn : Odd n) (h5 : 5 ≤ n) {r : ℕ} (hr : 0 < r) 
     intro t₁ t₂ ε₁ ε₂ c₁ c₂ h
     obtain ⟨hc, hA⟩ := psi_psi_class k₀ m₀ hn h5 h
     obtain ⟨hd, hη⟩ := hg _ _ hA
-    exact ⟨hc, bool_xor_eq_false hη, hmod _ _ (dvd_sub_comm.mp hd)⟩
+    exact ⟨hc, xor_eq_false hη, hmod _ _ (dvd_sub_comm.mp hd)⟩
   have key_cc : ∀ {t₁ t₂ : ℤ} {ε₁ ε₂ c₁ c₂ : Bool},
       cls (Lab.val k₀ m₀ ⟨false, t₁, ε₁, c₁⟩) = cls (Lab.val k₀ m₀ ⟨false, t₂, ε₂, c₂⟩) →
       ε₁ = ε₂ ∧ (r : ℤ) ∣ t₁ - t₂ := by
@@ -540,7 +531,7 @@ private theorem linked_canon (hn : Odd n) (h5 : 5 ≤ n) {r : ℕ} (hr : 0 < r) 
       unfold Apsi
       exact (link_iff k₀ m₀ (isUnit_link hn h5 u₀ η₀ δ₀) hl _ _).mpr hA
     obtain ⟨hd, hη⟩ := hg _ _ hA'
-    exact ⟨bool_xor_eq_false hη, dvd_sub_comm.mp hd⟩
+    exact ⟨xor_eq_false hη, dvd_sub_comm.mp hd⟩
   have key_pc : ∀ {t t' : ℤ} {ε ε' δ c : Bool},
       cls (Lab.val k₀ m₀ ⟨true, t, ε, δ⟩) = cls (Lab.val k₀ m₀ ⟨false, t', ε', c⟩) →
       (AType.linked r η₀ δ₀).canon ⟨true, t, ε, δ⟩ =

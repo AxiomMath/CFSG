@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C1PackC19
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlockCentrality
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -60,7 +61,7 @@ theorem normalizer_le_of_seven {X L : Subgroup G} (hX : CharTwo X) (hSQ : IsSQTK
     sup_le (hEL.trans hL.2.1) ((Subgroup.zpowers_le.2 y.2).trans hL₂.2.1)
   rw [hEcard] at hcard'
   have hrank : CFSG.Open.pRank 3 L + 1 ≤ CFSG.Open.pRank 3 X :=
-    le_pRank Nat.prime_three hle hE' (by rw [hcard', pow_succ])
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hle hE' (by rw [hcard', pow_succ])
   have htop : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) = CFSG.Open.pRank 3 X :=
     pRank_top_subtype (p := 3) X
   have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) ≤ 2 :=

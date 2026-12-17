@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.GLADefs
 
 public section
 

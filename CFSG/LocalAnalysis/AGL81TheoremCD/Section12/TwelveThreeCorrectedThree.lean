@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.NineTenBranches
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeNineStatements
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenInputs
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase5
-public import Certificates.Certificate1322001
 import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Main
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeTenAtStarQuot
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.SmallSympDLeK
@@ -20,6 +19,8 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenSL2Y
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeTenConstrained
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeConclusion
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenFiveA
+import Certificates.Kernel.Sp43K.GlueSyl
+public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Gen
 
 public section
 
@@ -69,7 +70,7 @@ private theorem branchCThree_starImg_le_sup (h10 : NineTenGen) (h : TwelveCtx G 
     have htopP : IsPGroup 3 (⊤ : Subgroup ↥(kStar 3 M H)) :=
       hNp.of_equiv (Subgroup.topEquiv (G := ↥(kStar 3 M H))).symm
     have htop : CFSG.pCore 3 ↥(kStar 3 M H) = ⊤ :=
-      le_antisymm le_top (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+      le_antisymm le_top (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup
         Subgroup.normal_top htopP)
     have hcard1 : Nat.card (KStarQuot 3 M H) = 1 := by
       refine Nat.card_eq_one_iff_unique.mpr ⟨?_, inferInstance⟩
@@ -142,7 +143,7 @@ private theorem false_of_sixThreeOneList_three {X : Type} [Group X] [Finite X] {
 theorem twelveThreeCorrectedThreeFacts_holds :
     TwelveThreeCorrectedThreeFacts :=
   ⟨CFSG.LocalAnalysis.AGL81I.Section3.threeTenCase5Sp4_holds,
-    Certificates.certificate1322001.1⟩
+    KD.Sp43K.sp43_facts.1⟩
 
 theorem false_of_branchC_three (h10 : NineTenGen) (h310 : ThreeTen) (hI : NineNineOneInput)
     (hC3 : TwelveThreeCorrectedThreeFacts) (h : TwelveCtx G M p Q H)

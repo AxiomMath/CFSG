@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.OddSolvableUnitary.ExtraspecialModule
 public import CFSG.LinearAlgebra.OddSolvableUnitary.ExtraspecialObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,21 +38,6 @@ theorem exists_fixed_of_card_eq_four {G α : Type*} [Group G] [Finite G] [MulAct
   obtain ⟨x, hx⟩ := hP3.nonempty_fixed_point_of_prime_not_dvd_card s (by rw [hs']; norm_num)
   refine ⟨x, x.2, fun g => ?_⟩
   exact congrArg Subtype.val (hx ⟨MulAction.toPermHom G s g, g, rfl⟩)
-
-theorem card_filter_mem_and_not_mem {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-    {K L : Subgroup G} [DecidablePred (· ∈ K)] [DecidablePred (· ∈ L)] (hKL : K ≤ L) :
-    ((Finset.univ : Finset G).filter fun x => x ∈ L ∧ x ∉ K).card =
-      Nat.card L - Nat.card K := by
-  have h := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset G).filter fun x => x ∈ L) (fun x => x ∈ K)
-  rw [Finset.filter_filter, Finset.filter_filter] at h
-  have hK : ((Finset.univ : Finset G).filter fun x => x ∈ L ∧ x ∈ K).card = Nat.card K := by
-    rw [Finset.filter_congr fun x _ =>
-      (show x ∈ L ∧ x ∈ K ↔ x ∈ K from ⟨fun h => h.2, fun h => ⟨hKL h, h⟩⟩),
-      Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have hL : ((Finset.univ : Finset G).filter fun x => x ∈ L).card = Nat.card L := by
-    rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
-  omega
 
 theorem ncard_setOf_card_eq_nine {G : Type*} [Group G] [Finite G] {D Z : Subgroup G}
     (hZD : Z ≤ D) (hD : Nat.card D = 27) (hZ : Nat.card Z = 3)

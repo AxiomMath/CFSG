@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBML
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,10 +51,10 @@ theorem D88_le_L : D88 ≤ L01 ⊔ L02 := by
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false, Set.mem_ofPred_eq] at hg
   rcases hg with rfl | rfl | rfl | rfl
-  · exact mem_sup_left u1_mem
-  · exact mem_sup_left v1_mem
-  · exact mem_sup_right u2_mem
-  · exact mem_sup_right v2_mem
+  · exact Subgroup.mem_sup_left u1_mem
+  · exact Subgroup.mem_sup_left v1_mem
+  · exact Subgroup.mem_sup_right u2_mem
+  · exact Subgroup.mem_sup_right v2_mem
 
 variable (i : Fin 4)
 
@@ -95,11 +98,11 @@ theorem GB_le_sup : GB i ≤ (L01 ⊔ L02) ⊔ TB i := by
   rcases hg with hg | hg
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (subset_closure (by simp)))
-    · exact mem_sup_left (mem_sup_left (subset_closure (by simp)))
-    · exact mem_sup_left (mem_sup_right (subset_closure (by simp)))
-    · exact mem_sup_left (mem_sup_right (subset_closure (by simp)))
-  · exact mem_sup_right (subset_closure (List.mem_append_right _ hg))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (subset_closure (by simp)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (subset_closure (by simp)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (subset_closure (by simp)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (subset_closure (by simp)))
+  · exact Subgroup.mem_sup_right (subset_closure (List.mem_append_right _ hg))
 
 theorem mem_normalizer_of_map_le {H : Subgroup P16} {g : P16}
     (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set P16) := by
@@ -144,10 +147,10 @@ theorem GB_le_normalizer (h : GNormChk (([a1, b1, a2, b2] ++ bGens i).map code) 
   rcases h1 (code x) hx' with h2 | h2
   · rw [← code_conj] at h2
     rw [← L_eq_closure]
-    exact mem_sup_left ((l1_desc.mem _).2 h2)
+    exact Subgroup.mem_sup_left ((l1_desc.mem _).2 h2)
   · rw [← code_conj] at h2
     rw [← L_eq_closure]
-    exact mem_sup_right ((l2_desc.mem _).2 h2)
+    exact Subgroup.mem_sup_right ((l2_desc.mem _).2 h2)
 
 abbrev L1b : Subgroup ↥(GB i) := L01.subgroupOf (GB i)
 
@@ -171,11 +174,11 @@ theorem cent_L : centralizer ((L1b i ⊔ L2b i : Subgroup ↥(GB i)) : Set ↥(G
   apply eq_one_of_commute
   · intro x hx
     have := mem_centralizer_iff.1 hz ⟨x, L01_le_GB i hx⟩
-      (mem_sup_left (show (⟨x, L01_le_GB i hx⟩ : ↥(GB i)) ∈ L1b i from hx))
+      (Subgroup.mem_sup_left (show (⟨x, L01_le_GB i hx⟩ : ↥(GB i)) ∈ L1b i from hx))
     exact (congrArg Subtype.val this).symm
   · intro x hx
     have := mem_centralizer_iff.1 hz ⟨x, L02_le_GB i hx⟩
-      (mem_sup_right (show (⟨x, L02_le_GB i hx⟩ : ↥(GB i)) ∈ L2b i from hx))
+      (Subgroup.mem_sup_right (show (⟨x, L02_le_GB i hx⟩ : ↥(GB i)) ∈ L2b i from hx))
     exact (congrArg Subtype.val this).symm
 
 theorem three_L : ∃ y ∈ L1b i, orderOf y = 3 := by
@@ -207,23 +210,6 @@ theorem map_conj_subgroupOf {H K : Subgroup P16} {g : P16} (hg : g ∈ K) :
 theorem commute_L1b_L2b {x y : ↥(GB i)} (hx : x ∈ L1b i) (hy : y ∈ L2b i) : x * y = y * x :=
   Subtype.ext (commute_L01_L02 hx hy)
 
-theorem le_normalizer_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (h : ∀ k ∈ K, ∀ x ∈ H, k * x = x * k) : K ≤ normalizer (H : Set G) := by
-  intro k hk
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : k * x * k⁻¹ = x := by rw [h k hk x hx, mul_inv_cancel_right]
-    rw [this]
-    exact hx
-  · intro hx
-    have h2 := h k⁻¹ (inv_mem hk) _ hx
-    have e : x = k⁻¹ * (k * x * k⁻¹) * k := by group
-    have e2 : k⁻¹ * (k * x * k⁻¹) * k = k * x * k⁻¹ := by rw [h2]; group
-    rw [e, e2]
-    exact hx
-
 theorem commutator_le_inf_of_le_normalizer {G : Type*} [Group G] {M H : Subgroup G} [M.Normal]
     (h : M ≤ normalizer (H : Set G)) : ⁅M, H⁆ ≤ M ⊓ H := by
   refine le_inf (commutator_le_left M H) ?_
@@ -247,14 +233,6 @@ theorem map_conj_le_of_normal {G : Type*} [Group G] {K H : Subgroup G} (hK : K.N
   rintro _ ⟨y, hy, rfl⟩
   exact hK.conj_mem y (hHK hy) g
 
-theorem map_conj_inv_map_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [map_map]
-  have : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id G := by
-    ext y
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [this, map_id]
-
 theorem le_of_normal_L (h : GNormChk (([a1, b1, a2, b2] ++ bGens i).map code) = true)
     {w : P16} (hw : w ∈ GB i) (hwL : L02 = L01.map (MulAut.conj w).toMonoidHom) :
     ∀ K : Subgroup ↥(GB i), K.Normal → (∃ x ∈ K, orderOf x = 2) → L1b i ⊔ L2b i ≤ K := by
@@ -267,7 +245,7 @@ theorem le_of_normal_L (h : GNormChk (([a1, b1, a2, b2] ++ bGens i).map code) = 
   have h12 : L2b i = (L1b i).map (MulAut.conj wX).toMonoidHom := by
     rw [map_conj_subgroupOf, ← hwL]
   have h21 : L1b i = (L2b i).map (MulAut.conj wX⁻¹).toMonoidHom := by
-    rw [h12, map_conj_inv_map_conj]
+    rw [h12, CFSG.conj_conj_inv]
   set M := K ⊓ (L1b i ⊔ L2b i) with hMdef
   have hMn : M.Normal := inferInstance
   have hMK : M ≤ K := inf_le_left
@@ -278,9 +256,9 @@ theorem le_of_normal_L (h : GNormChk (([a1, b1, a2, b2] ++ bGens i).map code) = 
     rw [commutator_eq_bot_iff_le_centralizer, cent_L] at h1
     exact hx1 ((mem_bot).1 (h1 hxK))
   have hN1 : L1b i ⊔ L2b i ≤ normalizer (L1b i : Set ↥(GB i)) :=
-    sup_le le_normalizer (le_normalizer_of_commute fun k hk y hy => (commute_L1b_L2b i hy hk).symm)
+    sup_le le_normalizer (le_normalizer_of_forall_comm fun k hk y hy => (commute_L1b_L2b i hy hk).symm)
   have hN2 : L1b i ⊔ L2b i ≤ normalizer (L2b i : Set ↥(GB i)) :=
-    sup_le (le_normalizer_of_commute fun k hk y hy => commute_L1b_L2b i hk hy) le_normalizer
+    sup_le (le_normalizer_of_forall_comm fun k hk y hy => commute_L1b_L2b i hk hy) le_normalizer
   have hs1 := isSimpleGroup_L1b i
   have hs2 := isSimpleGroup_L2b i
   by_cases h1 : M ⊓ L1b i = ⊥
@@ -312,7 +290,7 @@ theorem card_L : Nat.card (L01 ⊔ L02 : Subgroup P16) = 28224 := by
     intro n hn g
     rw [mem_subgroupOf] at hn ⊢
     have hg : (g : P16) ∈ normalizer (L02 : Set P16) :=
-      sup_le (le_normalizer_of_commute fun k hk y hy => commute_L01_L02 hk hy) le_normalizer g.2
+      sup_le (le_normalizer_of_forall_comm fun k hk y hy => commute_L01_L02 hk hy) le_normalizer g.2
     exact (mem_normalizer_iff.1 hg n).1 hn
   have htop : H ⊔ N = ⊤ := by
     rw [← subgroupOf_sup le_sup_left le_sup_right, subgroupOf_self]

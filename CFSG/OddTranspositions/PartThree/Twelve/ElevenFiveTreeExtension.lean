@@ -69,9 +69,9 @@ theorem isFiveNondeg_span_fiveHyperbolic {k : ℕ} {ε : Bool} {b b' : Fin (k + 
     hxorth b (Submodule.subset_span (by simp))
   have hα : fiveForm k ε (α • b + β • b') b' = 0 :=
     hxorth b' (Submodule.subset_span (by simp))
-  rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, hbs,
+  rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, hbs,
     fiveForm_comm k ε b' b, hbb'] at hβ
-  rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, hbb', hb's] at hα
+  rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, hbb', hb's] at hα
   simp only [mul_one, mul_zero, add_zero, zero_add] at hβ hα
   rw [hα, hβ, zero_smul, zero_smul, add_zero]
 
@@ -99,7 +99,7 @@ theorem exists_fiveHyperbolicPartner {k : ℕ} {ε : Bool}
       fiveForm k ε A b = 1 →
       fiveForm k ε (A + L • b) (A + L • b) = fiveForm k ε A A + 2 * L := by
     intro A L hAb
-    rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right, fiveForm_smul_right,
+    rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right, fiveForm_smul_right,
       fiveForm_smul_left, fiveForm_smul_left, fiveForm_smul_right, fiveForm_comm k ε b A,
       hAb, hbs]
     ring
@@ -179,7 +179,7 @@ theorem exists_fiveForm_eq_of_nondeg_orth_add {k : ℕ} {ε : Bool}
           exact hc hQ.symm
         · simp only [fiveForm_add_add, fiveForm_comm k ε b u, hbs, hub, huQ, mul_zero, add_zero]
           ring
-        · simp only [fiveForm_add_left, hbs, hub, add_zero, hγ]
+        · simp only [fiveForm_add_left', hbs, hub, add_zero, hγ]
     · set μ : ZMod 5 := c * (2 * γ)⁻¹ with hμdef
       have hQ_gen : ∀ (L M : ZMod 5),
           fiveForm k ε (L • b' + M • b) (L • b' + M • b) = 2 * L * M := by
@@ -189,7 +189,7 @@ theorem exists_fiveForm_eq_of_nondeg_orth_add {k : ℕ} {ε : Bool}
         ring
       have hB_gen : ∀ (L M : ZMod 5), fiveForm k ε (L • b' + M • b) b = L := by
         intro L M
-        simp only [fiveForm_add_left, fiveForm_smul_left]
+        simp only [fiveForm_add_left', fiveForm_smul_left]
         rw [fiveForm_comm k ε b' b, hbb', hbs]
         ring
       have hQw' : fiveForm k ε (γ • b' + μ • b) (γ • b' + μ • b) = c := by
@@ -239,7 +239,7 @@ theorem exists_fiveForm_eq_of_nondeg_orth_add {k : ℕ} {ε : Bool}
     have hBu : ∀ (L : ZMod 5) (u : Fin (k + 1) → ZMod 5), fiveForm k ε u b = 0 →
         fiveForm k ε (L • b + u) b = L * fiveForm k ε b b := by
       intro L u hu
-      simp only [fiveForm_add_left, fiveForm_smul_left, hu, add_zero]
+      simp only [fiveForm_add_left', fiveForm_smul_left, hu, add_zero]
     have hQu : ∀ (L : ZMod 5) (u : Fin (k + 1) → ZMod 5), fiveForm k ε u b = 0 →
         fiveForm k ε (L • b + u) (L • b + u) =
           L ^ 2 * fiveForm k ε b b + fiveForm k ε u u := by
@@ -437,7 +437,7 @@ theorem fiveReflOf_mem_sup_of_decomposition {k : ℕ} {ε π : Bool}
   have hBvx : fiveForm k ε ((g₀ : Matrix (Fin (k + 1)) (Fin (k + 1)) (ZMod 5)) *ᵥ y) x =
       γ + s * t * fiveForm k ε n n := by
     rw [hv, hxs]
-    simp only [fiveForm_add_left, fiveForm_add_right, fiveForm_smul_left, fiveForm_smul_right,
+    simp only [fiveForm_add_left', fiveForm_add_right, fiveForm_smul_left, fiveForm_smul_right,
       fiveForm_comm k ε w' n, hnorth w' hw'H, hnorth b hbH, hw'b, mul_zero,
       add_zero]
     ring
@@ -524,7 +524,7 @@ theorem fiveReflOf_mem_fiveReflectionGroupIn_sup_of_hyperplane {k : ℕ} {ε π 
     intro hb_eq
     apply hxh
     have h1 : fiveForm k ε x h = fiveForm k ε b h := by
-      rw [hxs, fiveForm_add_left, fiveForm_smul_left, hnorth h hh, mul_zero, add_zero]
+      rw [hxs, fiveForm_add_left', fiveForm_smul_left, hnorth h hh, mul_zero, add_zero]
     rw [h1, hb_eq]
     simp [fiveForm]
   obtain ⟨w, hwH, t, hyw⟩ := exists_eq_add_smul_of_mem_sup_span (by rw [← hAeq]; exact hyA)

@@ -3,6 +3,9 @@ module
 public import Mathlib.FieldTheory.Finiteness
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 
 public section
 
@@ -20,7 +23,7 @@ theorem sq_eq_one_of_mem_rootGroup (h2 : (2 : K) = 0) {u : V} {g : V ≃ₗ[K] V
 theorem polar_apply_eichler_self {u w : V} (hu : Q u = 0) (hw : polar Q u w = 0) (y : V) :
     polar Q y (eichler Q u w y) = 2 * Q y - Q w * polar Q y u ^ 2 := by
   rw [eichler_apply hu hw, polar_sub_right, polar_add_right, polar_smul_right_eq,
-    polar_smul_right_eq, polar_self_eq_two_mul]
+    polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   ring
 
 private theorem eq_add_smul_of_smul_sub_eq {a : K} (ha : a ≠ 0) {w w' u : V} {d : K}

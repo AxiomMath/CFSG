@@ -99,18 +99,6 @@ section Frobenius
 
 variable {K : Type*} [Field K] [Finite K] [CharP K 2]
 
-theorem exists_ringEquiv_eq_pow_two (σ : K ≃+* K) : ∃ j : ℕ, ∀ x : K, σ x = x ^ 2 ^ j := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  let g : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := σ) fun x =>
-    congrArg (fun f : ZMod 2 →+* K => f x)
-      (Subsingleton.elim (σ.toRingHom.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 K g
-  refine ⟨i, fun x => ?_⟩
-  have := hi x
-  rw [Nat.card_zmod] at this
-  exact this
-
 end Frobenius
 
 section Extension

@@ -8,7 +8,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
@@ -40,9 +39,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -60,6 +57,7 @@ public import Certificates.Certificate8
 public import Certificates.Certificate8117
 public import Certificates.Certificate9
 public import Certificates.Kernel.SporSch.Th.Plane2320
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -226,7 +224,7 @@ private theorem not_exists_neg_of_disc
   have hsl : ∀ γ ∈ Ψ, iform γ γ = 2 := by
     rintro _ ⟨α, hα, rfl⟩
     rw [iform_smul]
-    exact iform_self_E6 hα.1
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα.1
   have hmem : v • μ ∈ Submodule.span ℤ Ψ := by
     rw [hΨ]
     exact smul_mem_span_smul hμ v

@@ -183,7 +183,7 @@ theorem peShortWord_mem_levi {i : Fin (n - 1)} (hi : ¬ i.val + 1 < n - 1)
     peShortWord n hirr i ∈ CFSG.LieType.CurtisTits.levi (minusRootGroup n hirr) J := by
   have h := CFSG.LieType.CurtisTits.rankOne_le_levi (minusRootGroup n hirr) hJ
   rw [rankOne_minusRootGroup_of_not_lt n hirr hi] at h
-  exact mul_mem (h (mem_sup_left ⟨_, rfl⟩)) (h (mem_sup_right ⟨_, rfl⟩))
+  exact mul_mem (h (Subgroup.mem_sup_left ⟨_, rfl⟩)) (h (Subgroup.mem_sup_right ⟨_, rfl⟩))
 
 theorem minusWeyl_mem_levi {k : Fin (n - 1)} {J : Finset (Fin (n - 1))} (hk : k ∈ J) :
     minusWeyl n hirr k ∈ CFSG.LieType.CurtisTits.levi (minusRootGroup n hirr) J :=

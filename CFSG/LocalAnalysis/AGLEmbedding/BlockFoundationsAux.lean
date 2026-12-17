@@ -98,12 +98,6 @@ theorem not_sq_dvd_mul_of {p a b : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) (hb : �
   hb (Nat.Coprime.dvd_of_dvd_mul_right
     (Nat.Coprime.pow_left 2 ((Nat.Prime.coprime_iff_not_dvd hp).mpr ha)) h)
 
-theorem commutator_eq_self_of_open_isQuasisimple {Y : Type*} [Group Y] {X : Subgroup Y}
-    (h : Open.IsQuasisimple ↥X) : ⁅X, X⁆ = X := by
-  have h1 : (commutator ↥X).map X.subtype = ⁅X, X⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← h1, h.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem not_sq_dvd_card_of_quasisimple_of_altSqC {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
     (hp : p.Prime) {J : Subgroup Y} (hJ : PerfectSectionsAltSqC p J) {X : Subgroup Y}
     (hXJ : X ≤ J) (hX : Open.IsQuasisimple ↥X) : ¬ p ^ 2 ∣ Nat.card X := by
@@ -134,11 +128,11 @@ theorem not_sq_dvd_card_of_quasisimple_of_altSqC {Y : Type*} [Group Y] [Finite Y
       · exact hKN k.2
       · rw [hNt]; exact Subgroup.mem_top _
     · exact hcen k (hKZ k.2) hkp hfk
-  rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX N with hNZ | hNt
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX N with hNZ | hNt
   · rw [← Subgroup.index_mul_card N]
     exact not_sq_dvd_mul_of hp (hcentral N hNZ (Or.inl le_rfl)) hNi
   · set g := (MonoidHom.fst _ _).comp f
-    rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX g.ker with hK | hK
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX g.ker with hK | hK
     · rw [← Subgroup.index_mul_card g.ker, Subgroup.index_ker]
       exact not_sq_dvd_mul_of hp (hcentral g.ker hK (Or.inr hNt))
         (fun h2 => not_sq_dvd_card_alternatingGroup_prime hp
@@ -167,7 +161,7 @@ theorem exists_hom_alternating_of_altSq {Y : Type*} [Group Y] [Finite Y] {p : �
     ∃ φ : ↥X →* alternatingGroup (Fin p), φ.ker ≤ Subgroup.center ↥X := by
   obtain ⟨V₀, hV₀X, -, hV₀p, f, hf⟩ := hJ X hXJ (commutator_eq_self_of_open_isQuasisimple hX)
   have hfZ : f.ker ≤ Subgroup.center ↥X := by
-    rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX f.ker with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX f.ker with h | h
     · exact h
     · exfalso
       have hXV : X ≤ V₀ := by
@@ -178,7 +172,7 @@ theorem exists_hom_alternating_of_altSq {Y : Type*} [Group Y] [Finite Y] {p : �
       have := Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXV) hV₀p
       exact hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd this hpX)
   set g₁ := (MonoidHom.fst _ _).comp f
-  rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX g₁.ker with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX g₁.ker with h | h
   · exact ⟨g₁, h⟩
   · refine ⟨(MonoidHom.snd _ _).comp f, fun x hx => hfZ ?_⟩
     have h1 : (f x).1 = 1 := by

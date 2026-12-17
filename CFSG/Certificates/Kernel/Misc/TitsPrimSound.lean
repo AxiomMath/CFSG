@@ -11,6 +11,10 @@ import CFSG.Certificates.Kernel.Common.StrSplit
 import CFSG.Certificates.Kernel.YModel.TextSound
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.String.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import all Init.Data.String.Slice.Numeric
 
 public section
 
@@ -18,12 +22,6 @@ namespace CFSG.KC.TitsPrim
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.IntLines CFSG.KC.LQT.Cov
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Quasithin
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
 
 section Words
 
@@ -45,7 +43,7 @@ theorem letter_pt (hS : S.size = kS) (hb : ∀ j < kS, S[j]! = unpack n w (PS j)
       simp only [letterA, hpos, ite_true]
       rfl
     have e2 : letP PS PSI (Int.ofNat k) = PS (k - 1) := rfl
-    rw [e1, e2, hb _ (by omega), CFSG.KS.Raw.Orb.unpack_get hy]
+    rw [e1, e2, hb _ (by omega), SporSch.unpack_getT hy]
     exact ⟨rfl, ((CFSG.KC.LQT.Cov.T.perm_facts (hp _ (by omega))).1 y hy).1⟩
   | negSucc k =>
     have hkk : k < kS := by
@@ -60,7 +58,7 @@ theorem letter_pt (hS : S.size = kS) (hb : ∀ j < kS, S[j]! = unpack n w (PS j)
     have e2 : letP PS PSI (Int.negSucc k) = PSI k := rfl
     have hP := hp k hkk
     rw [e1, e2, rawInvs_getElem! (by omega), hb k hkk, CFSG.KC.LQT.Cov.T.invCand_unpack hP,
-      CFSG.KS.Raw.Orb.unpack_get hy]
+      SporSch.unpack_getT hy]
     refine ⟨rfl, ?_⟩
     obtain ⟨hpr, hs⟩ := CFSG.KC.LQT.Cov.T.perm_facts hP
     obtain ⟨i, hi, e⟩ := hs y hy
@@ -80,8 +78,8 @@ theorem wordA_pt (hS : S.size = kS) (hb : ∀ j < kS, S[j]! = unpack n w (PS j))
     obtain ⟨⟨hz0, hzk⟩, hl⟩ := hl
     obtain ⟨e, hlt⟩ := wordA_pt hS hb hp wd hl x hx
     have ep : ptK w PS PSI (z :: wd) x = pg w (mask w) (letP PS PSI z) (ptK w PS PSI wd x) :=
-      strictN_eq _ _
-    rw [wordA, compA_get hx, e, ep]
+      PF.strictN_eqP _ _
+    rw [wordA, CertificateChecks.KernelSpor.OddCore.compA_get hx, e, ep]
     exact letter_pt hS hb hp hz0 hzk hlt
 
 theorem fixK_sound (hS : S.size = kS) (hb : ∀ j < kS, S[j]! = unpack n w (PS j))
@@ -93,14 +91,14 @@ theorem fixK_sound (hS : S.size = kS) (hb : ∀ j < kS, S[j]! = unpack n w (PS j
       decide_eq_true_eq] at hl
     obtain ⟨⟨hz0, hzk⟩, hl⟩ := hl
     have hf' : (Nat.beq (pg w (mask w) (PS (z.natAbs - 1)) x) x && fixK w PS x wd) = true := by
-      rw [← bAnd_eq]
+      rw [← Orb.bAnd_eq]
       exact hf
     rw [Bool.and_eq_true, Nat.beq_eq] at hf'
     have ih := fixK_sound hS hb hx wd hl hf'.2
     have hz1 : z.natAbs - 1 < kS := by omega
     simp only [fixLetters, List.all_cons, Bool.and_eq_true, beq_iff_eq]
     refine ⟨?_, ih⟩
-    rw [hb _ hz1, CFSG.KS.Raw.Orb.unpack_get hx]
+    rw [hb _ hz1, SporSch.unpack_getT hx]
     exact hf'.1
 
 end Words
@@ -126,7 +124,7 @@ theorem intsSK_parse : ∀ (ts : List (List Char)) (xs : List Int), intsSK ts = 
         rw [hr] at h
         have hx := CFSG.KC.LQT.Cov.T.intK_sound hk
         have he : (String.ofList (c :: cs)).isEmpty = false := by
-          rw [CFSG.KC.YModel.TextSem.isEmpty_ofList]
+          rw [ofList_isEmpty]
           rfl
         rw [List.filterMap_cons, he, intsSK_parse ts ys hr, ← Option.some.inj h]
         have ht : (String.ofList (c :: cs)).toInt! = x := by
@@ -138,13 +136,13 @@ theorem intsSK_parse : ∀ (ts : List (List Char)) (xs : List Int), intsSK ts = 
 theorem parseInts_eq {l : List Char} {xs : List Int} (h : intsSK (tokK l) = some xs) :
     CFSG.YGroups.ModelNative.parseInts (String.ofList l) = xs := by
   unfold CFSG.YGroups.ModelNative.parseInts
-  rw [CFSG.KC.LQT.Cov.Parse.sp_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map,
+  rw [space_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map,
     ← CFSG.KC.LQT.Cov.Parse.tokK_eq]
   exact intsSK_parse _ xs h
 
 theorem lines_ofList (cs : List Char) :
     ((String.ofList cs).splitOn "\n").drop 1 = ((linesK cs).drop 1).map String.ofList := by
-  rw [CFSG.KC.LQT.Cov.Parse.nl_eq, CFSG.KC.Str.splitOn_ofList,
+  rw [nl_eq, CFSG.KC.Str.splitOn_ofList,
     ← CFSG.KC.LQT.Cov.Parse.linesK_eq, List.map_drop]
 
 theorem walkK_nil_nil {n : Nat} {ok : Nat → List Int → List Int → Bool} {p : Nat} :
@@ -178,7 +176,7 @@ theorem walkK_sound {n : Nat} {ok : Nat → List Int → List Int → Bool} :
       | some b =>
         rw [hb] at h
         change bAnd(ok p a b, walkK n ok T H (Nat.succ p)) = true at h
-        rw [bAnd_eq, Bool.and_eq_true] at h
+        rw [Orb.bAnd_eq, Bool.and_eq_true] at h
         obtain ⟨h1, h2, h3⟩ := walkK_sound T H (Nat.succ p) h.2
         refine ⟨by simp [h1], by simp only [List.length_cons]; omega, fun i hi => ?_⟩
         rcases i with _ | i
@@ -217,7 +215,7 @@ theorem primCheck_of_walk {n w kS k x : Nat} {PS PSI L R : Nat → Nat} {S : Arr
       ← parseInts_eq eb, List.getD_eq_getElem _ _ hpH]
   rw [gT, gH, hS]
   unfold primOK at hok
-  simp only [bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at hok
+  simp only [Orb.bAnd_eq, Raw.strictB_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at hok
   obtain ⟨hla, hpa, hlb, hfb, hlk, hrn, hpb⟩ := hok
   rw [CFSG.KS.Co2SShape.lettersK_eq] at hla hlb
   have hlab := hL p hpn

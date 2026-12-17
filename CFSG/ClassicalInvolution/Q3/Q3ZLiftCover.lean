@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Cover
 public import CFSG.LieType.Steinberg.CentralExt.Families
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,32 +14,6 @@ open CFSG.ClassicalInvolution.ModelFacts.OddCover CFSG.LieType.Steinberg
 open scoped MatrixGroups
 
 universe u v
-
-theorem exists_section_of_coprime {R : Type u} {H : Type v} [Group R] [Group H] [Finite R]
-    (ρ : R →* H) (hρ : Function.Surjective ρ)
-    (hcop : Nat.Coprime (Nat.card ρ.ker) (Nat.card H)) : ∃ s : H →* R, ∀ x, ρ (s x) = x := by
-  have hidx : ρ.ker.index = Nat.card H := by
-    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hρ, Subgroup.card_top]
-  obtain ⟨C, hC⟩ := Subgroup.exists_right_complement'_of_coprime (N := ρ.ker)
-    (by rw [hidx]; exact hcop)
-  let φ : C →* H := ρ.comp C.subtype
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    intro c hc
-    exact Subtype.ext (Subgroup.disjoint_def.mp hC.disjoint hc c.2)
-  have hsurj : Function.Surjective φ := by
-    intro h
-    obtain ⟨r, rfl⟩ := hρ h
-    obtain ⟨⟨⟨n, hn⟩, c⟩, hnc⟩ := hC.2 r
-    refine ⟨c, ?_⟩
-    have hn1 : ρ n = 1 := hn
-    have : r = n * (c : R) := hnc.symm
-    change ρ (c : R) = ρ r
-    rw [this, map_mul, hn1, one_mul]
-  let e : C ≃* H := MulEquiv.ofBijective φ ⟨hinj, hsurj⟩
-  refine ⟨C.subtype.comp e.symm.toMonoidHom, fun x => ?_⟩
-  change φ (e.symm x) = x
-  exact e.apply_symm_apply x
 
 theorem exists_lift_of_coprime {H : Type v} [Group H] [Finite H] {E : Type u} [Group E] [Finite E]
     {G : Type*} [Group G] (π : E →* G) (hπ : Function.Surjective π)
@@ -53,13 +28,6 @@ theorem exists_lift_of_coprime {H : Type v} [Group H] [Finite H] {E : Type u} [G
   have h2 := mem_pullback.1 (s x).2
   rw [h1] at h2
   exact h2.symm
-
-private theorem card_sl2_three : Nat.card SL(2, GaloisField 3 1) = 24 := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := by
-    rw [GaloisField.card 3 1 one_ne_zero]
-    norm_num
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
-  norm_num
 
 theorem isPerfect_sp4_three : Group.IsPerfect (StatedSp 2 (GaloisField 3 1)) := by
   have hF : Nat.card (GaloisField 3 1) = 3 := by

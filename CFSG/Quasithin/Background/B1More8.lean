@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,14 +17,6 @@ section Conj
 
 variable {V : Type*} [CommGroup V]
 
-theorem conj_mem_centSub {U : Subgroup V} {g c : MulAut V} (hg : g ∈ stabSub U)
-    (hc : c ∈ centSub U) : g * c * g⁻¹ ∈ centSub U := by
-  intro u hu
-  have h1 : g⁻¹ u ∈ U := ((stabSub U).inv_mem hg u).2 hu
-  change g (c (g⁻¹ u)) = u
-  rw [hc _ h1]
-  simp
-
 theorem conj_mem_centQuot {W : Subgroup V} {g c : MulAut V} (hg : g ∈ stabSub W)
     (hc : c ∈ centQuot W) : g * c * g⁻¹ ∈ centQuot W := by
   intro v
@@ -34,10 +27,6 @@ theorem conj_mem_centQuot {W : Subgroup V} {g c : MulAut V} (hg : g ∈ stabSub 
     simp
   rw [← h3]
   exact h2
-
-theorem conj_mem_centSec {W U : Subgroup V} {g c : MulAut V} (hgW : g ∈ stabSub W)
-    (hgU : g ∈ stabSub U) (hc : c ∈ centSec W U) : g * c * g⁻¹ ∈ centSec W U :=
-  CFSG.Quasithin.StabLat.conj_mem_centSec hgW hgU hc
 
 end Conj
 
@@ -165,10 +154,6 @@ theorem sq_eq_one_quotient (hV : ∀ v : V, v ^ 2 = 1) (U : Subgroup V) :
   induction x using QuotientGroup.induction_on with
   | H v => rw [← QuotientGroup.mk_pow, hV v]; rfl
 
-theorem sq_eq_one_sec (hV : ∀ v : V, v ^ 2 = 1) (W U : Subgroup V) :
-    ∀ x : Sec W U, x ^ 2 = 1 :=
-  sq_eq_one_quotient (B1.sq_eq_one_sub hV W) _
-
 theorem not_isStrongFFModule_of_one_le_qOf [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {X : Subgroup (MulAut V)} (hq : (1 : WithTop ℚ) ≤ qOf X) : ¬ IsStrongFFModule X := by
   intro h
@@ -205,7 +190,7 @@ theorem B1_5_8 (hV : ∀ v : V, v ^ 2 = 1) {G A : Subgroup (MulAut V)}
     refine B1More.normal_le_center_genFitting inf_le_left ?_ hL ?_
     · intro g hg n hn
       exact ⟨G.mul_mem (G.mul_mem hg hn.1) (G.inv_mem hg),
-        conj_mem_centSec (hGW hg) (hGU hg) hn.2⟩
+        StabLat.conj_mem_centSec (hGW hg) (hGU hg) hn.2⟩
     · intro hLN
       apply hS
       rw [commSub, Subgroup.closure_le]
@@ -264,7 +249,7 @@ theorem B1_5_8 (hV : ∀ v : V, v ^ 2 = 1) {G A : Subgroup (MulAut V)}
       obtain ⟨h1, h2⟩ := B1More.normal_le_center_genFitting
         (G := G) (N := G ⊓ (centSub U ⊓ centQuot W)) inf_le_left
         (fun g hg n hn => ⟨G.mul_mem (G.mul_mem hg hn.1) (G.inv_mem hg),
-          conj_mem_centSub (hGU hg) hn.2.1, conj_mem_centQuot (hGW hg) hn.2.2⟩) hL hLC
+          B15P4.conj_mem_centSub (hGU hg) hn.2.1, conj_mem_centQuot (hGW hg) hn.2.2⟩) hL hLC
       exact hAne (B1More.eq_bot_of_le_center_genFitting hO2 hApg (hAC.trans h1) (hAC.trans h2))
     exact ⟨hP, sup_le (hAC.trans inf_le_right) (hLC.trans inf_le_right), hWsup⟩
 

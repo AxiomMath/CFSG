@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S5Q2UC
 public import CFSG.Quasithin.MS93.S5BAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem not_cX_le_centralizer_jOff (hd : S5.IsSp4Data M T L 1 F a)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hρ hρε
-  rw [cX_smul h, S5B.jOff_smul h.le hLn, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff]
+  rw [cX_smul h, S5B.jOff_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff]
   intro hle
   obtain ⟨_, ⟨j, hj, rfl⟩, hjo⟩ := Set.not_subset.1 hJo
   have hjst : (puAmalgam h.le).ofA j ∈ stab _ (baseA (puAmalgam h.le)) := by

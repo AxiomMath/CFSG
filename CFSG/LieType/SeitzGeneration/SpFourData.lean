@@ -12,7 +12,7 @@ open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.KCSpFull CFSG.RankThree.C
 variable {r : ℕ} {K : Type} [Field K]
 
 theorem eq_one_of_spEnd_fix {g : StatedSp r K} (h : ∀ v, spEnd g v = v) : g = 1 := by
-  have : spEnd g = spEnd 1 := LinearMap.ext fun v => by rw [spEnd_one_apply]; exact h v
+  have : spEnd g = spEnd 1 := LinearMap.ext fun v => by rw [spEnd_one_apply_aux]; exact h v
   exact spLin_injective (Units.ext this)
 
 theorem linearIndependent_pair_of_spForm {w w' : Fin r ⊕ Fin r → K}
@@ -173,3 +173,19 @@ theorem exists_planeBlocks (h3 : (3 : K) ≠ 0) {E : Subgroup (StatedSp 2 K)}
 end Blocks
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open CFSG.Open
+open CFSG.LieType.SeitzGeneration
+open CFSG.RankThree.PartOne.KCSpFull
+open CFSG.RankThree.Classical
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem spTransvection_pow_ringChar (u : Fin r ⊕ Fin r → K) (t : K) :
+    spTransvection u t ^ ringChar K = 1 := by
+  refine eq_one_of_spEnd_fix fun y => ?_
+  rw [spEnd_spTransvection_pow, ringChar.Nat.cast_ringChar, zero_mul, zero_mul, zero_smul, add_zero]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d

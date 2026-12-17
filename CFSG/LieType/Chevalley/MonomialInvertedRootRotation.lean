@@ -198,7 +198,7 @@ private theorem exists_conj_aux (hk : ringChar k ≠ 2) (a : Fin τ.rank → kˣ
           exact ⟨hα, hχα, hinv'⟩
         rw [hne] at hmem
         exact absurd hmem (Finset.notMem_empty α)
-    · obtain ⟨β, hβmem⟩ := Finset.nonempty_iff_ne_empty.2 hne
+    · obtain ⟨β, hβmem⟩ := Finset.ne_empty_iff_nonempty.1 hne
       rw [mem_invertedRootFinset] at hβmem
       obtain ⟨hβ, hχβ, hwβ⟩ := hβmem
       obtain ⟨y, hyL, hyn, hπ⟩ := monomial_inverted_root_SL2_rotation hk hn hn2 hβ hwβ

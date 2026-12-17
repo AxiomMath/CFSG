@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Row
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Glue
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -39,7 +40,7 @@ theorem pPrimeCore_entrywiseFixedGroup_eq_bot {K : Type} [Field K] [Finite K]
     exact e.isSimpleGroup
   have hJeven : Even (Nat.card J') := by
     rw [Nat.card_congr e.toEquiv]
-    exact even_card_of_isQuasisimple (LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
+    exact GH74.GLS.Prop27.even_card_of_quasisimple (LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
   rw [pPrimeCore_eq_bot_iff]
   intro N hNn hNodd
   have hNJ : N ⊓ J' = ⊥ := by
@@ -108,7 +109,7 @@ theorem eq_one_of_odd_fix_fixedFieldImage {K : Type} [Field K] [Finite K] (hK : 
       have he : (1 * simpleRootSL2 .E7 K (e7Node 0) (conjGL 1 (Matrix.SpecialLinearGroup.map
           (algebraMap (fixSubfield δ) K) A)) * 1⁻¹ : ModGL .E7 K) =
             baseChangeGL (fixSubfield δ).subtype y := by
-        rw [hy, conjGL_one', one_mul, inv_one, mul_one, baseChangeGL_simpleRootSL2]
+        rw [hy, RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one, baseChangeGL_simpleRootSL2]
         rfl
       change σ _ = _
       rw [he]

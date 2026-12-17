@@ -15,6 +15,11 @@ public import Certificates.Certificate260402
 public import Certificates.Certificate260431
 public import Certificates.Certificate260433
 public import Certificates.Certificate7061
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Cfg
+import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,12 +60,6 @@ theorem wt24_eq_card (v : PM24) :
   unfold wt24
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
-theorem allOnes24_mul_self : G6.allOnes 24 * G6.allOnes 24 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  change (1 : ZMod 2) + 1 = 0
-  decide
-
 theorem sq24 (x : PM24) : x * x = 1 := by
   apply Multiplicative.toAdd.injective
   funext i
@@ -73,7 +72,7 @@ theorem inv24_eq (x : PM24) : x⁻¹ = x := inv_eq_of_mul_eq_one_right (sq24 x)
 
 theorem allOnes24_zpow (k : ℤ) :
     G6.allOnes 24 ^ k = 1 ∨ G6.allOnes 24 ^ k = G6.allOnes 24 := by
-  have hsq : G6.allOnes 24 ^ (2 : ℤ) = 1 := (zpow_two _).trans allOnes24_mul_self
+  have hsq : G6.allOnes 24 ^ (2 : ℤ) = 1 := (zpow_two _).trans CFSG.Quasithin.H.Mathieu.allOnes_sq
   obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
   · left
     have h2 : G6.allOnes 24 ^ (2 * n) = (G6.allOnes 24 ^ (2 : ℤ)) ^ n := zpow_mul _ _ _
@@ -119,7 +118,7 @@ theorem hasComplementWeight24_mk_iff (representative : PM24) (weight : ℕ) :
       · right
         have h1 : r⁻¹ * representative = G6.allOnes 24 := hk.symm.trans h
         have h2 : representative = r * G6.allOnes 24 := inv_mul_eq_iff_eq_mul.1 h1
-        rw [h2, mul_assoc, allOnes24_mul_self, mul_one]
+        rw [h2, mul_assoc, CFSG.Quasithin.H.Mathieu.allOnes_sq, mul_one]
     · rintro (rfl | rfl)
       · exact ⟨0, (zpow_zero _).trans (inv_mul_cancel _).symm⟩
       · exact ⟨1, (zpow_one _).trans e.symm⟩
@@ -175,10 +174,6 @@ theorem mem_pairKer_iff_dot24 (a b : Fin 24) (representative : PM24) :
   rw [hdot]
   exact Iff.rfl
 
-theorem h13_zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 theorem mem_golayC_iff' (x : PM24) : x ∈ golayC ↔ Multiplicative.toAdd x ∈ CFSG.Monster.Code.C :=
   Iff.rfl
 
@@ -231,12 +226,6 @@ theorem mem_coreMod_iff_dot_allOnes (v : PM24) :
 
 theorem golay_dot_eq_zero {c d : PM24} (hc : c ∈ golayC) (hd : d ∈ golayC) : dot24 c d = 0 :=
   CFSG.Monster.Code.dotProduct_eq_zero ((mem_golayC_iff' c).1 hc) ((mem_golayC_iff' d).1 hd)
-
-theorem allOnes_mem_golayC : G6.allOnes 24 ∈ golayC :=
-  (mem_golayC_iff' _).2 CFSG.Monster.Code.Ω_mem_C
-
-theorem golayC_le_coreMod : golayC ≤ G6.coreMod 24 := fun x hx =>
-  (mem_coreMod_iff_dot_allOnes x).2 (golay_dot_eq_zero hx allOnes_mem_golayC)
 
 theorem golay_mem_of_dot (w : PM24) (h : ∀ c ∈ golayC, dot24 w c = 0) : w ∈ golayC := by
   refine (mem_golayC_iff' w).2 ((CFSG.Monster.Code.mem_C_iff_forall_dotProduct _).2 fun y hy => ?_)
@@ -337,7 +326,7 @@ theorem exists_dot_coreMod_of_golay_not_zpowers (c : PM24) (hc : c ∈ golayC)
     push Not at h
     apply hcz
     have hc' : c = 1 ∨ c = G6.allOnes 24 := by
-      rcases h13_zmod2_cases (Multiplicative.toAdd c 0) with h0 | h0
+      rcases zmod2_cases (Multiplicative.toAdd c 0) with h0 | h0
       · left
         apply Multiplicative.toAdd.injective
         funext i
@@ -363,14 +352,6 @@ theorem exists_dot_coreMod_of_golay_not_zpowers (c : PM24) (hc : c ∈ golayC)
     revert x y
     decide
 
-theorem zmod2_add_eq_zero_iff (x y : ZMod 2) : x + y = 0 ↔ x = y := by
-  revert x y
-  decide
-
-theorem h13_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
 theorem exists_golay_dot_of_not_mem_coreMod_pair (a b : Fin 24) (hab : a ≠ b) (w : PM24)
     (hw : ∀ c ∈ golayC ⊓ pairKer a b, dot24 c w = 0) :
     w ∈ golayC ⊔ Subgroup.zpowers (pairVec a b) := by
@@ -386,11 +367,11 @@ theorem exists_golay_dot_of_not_mem_coreMod_pair (a b : Fin 24) (hab : a ≠ b) 
   obtain ⟨c0, hc0g, hc0p⟩ := hc0
   have hkey : ∀ c ∈ golayC, dot24 c w = dot24 c (pairVec a b) * dot24 c0 w := by
     intro c hc
-    rcases h13_zmod2_cases (dot24 c (pairVec a b)) with hg | hg
+    rcases zmod2_cases (dot24 c (pairVec a b)) with hg | hg
     · have hD : c ∈ golayC ⊓ pairKer a b := ⟨hc, (mem_pairKer_iff_dot24 a b c).2 hg⟩
       rw [hw c hD, hg, zero_mul]
     · have hc0' : dot24 c0 (pairVec a b) = 1 := by
-        rcases h13_zmod2_cases (dot24 c0 (pairVec a b)) with h0 | h0
+        rcases zmod2_cases (dot24 c0 (pairVec a b)) with h0 | h0
         · exact absurd h0 hc0p
         · exact h0
       have hmem : c * c0 ∈ golayC ⊓ pairKer a b := by
@@ -400,8 +381,8 @@ theorem exists_golay_dot_of_not_mem_coreMod_pair (a b : Fin 24) (hab : a ≠ b) 
       have h1 := hw _ hmem
       rw [dot24_mul_left] at h1
       rw [hg, one_mul]
-      exact (zmod2_add_eq_zero_iff _ _).1 h1
-  rcases h13_zmod2_cases (dot24 c0 w) with hl | hl
+      exact (mixedParity_zero_iff _ _).1 h1
+  rcases zmod2_cases (dot24 c0 w) with hl | hl
   · have hw0 : ∀ c ∈ golayC, dot24 w c = 0 := fun c hc => by
       rw [dot24_comm, hkey c hc, hl, mul_zero]
     exact (le_sup_left : golayC ≤ golayC ⊔ Subgroup.zpowers (pairVec a b))
@@ -410,7 +391,7 @@ theorem exists_golay_dot_of_not_mem_coreMod_pair (a b : Fin 24) (hab : a ≠ b) 
       apply golay_mem_of_dot
       intro c hc
       rw [dot24_mul_left, dot24_comm w c, dot24_comm (pairVec a b) c, hkey c hc, hl, mul_one]
-      exact h13_add_self _
+      exact two_add_self _
     have hwp : w = (w * pairVec a b) * pairVec a b := by
       rw [mul_assoc, sq24, mul_one]
     rw [hwp]
@@ -487,15 +468,6 @@ theorem natCard_eq_two_mul_of_cover {G : Type*} [Group G] (H K : Subgroup G) (g 
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hcard
   omega
 
-theorem natCard_golayC : Nat.card golayC = 4096 := by
-  rw [← CFSG.Monster.Code.card_CFin, ← Nat.card_eq_finsetCard]
-  exact Nat.card_congr
-    { toFun := fun x => ⟨Multiplicative.toAdd (x : PM24), (CFSG.Monster.Code.mem_CFin).2 x.2⟩
-      invFun := fun y => ⟨Multiplicative.ofAdd (y : Fin 24 → ZMod 2),
-        (CFSG.Monster.Code.mem_CFin).1 y.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 theorem natCard_PM24 : Nat.card PM24 = 2 ^ 24 := by
   rw [Nat.card_congr Multiplicative.ofAdd.symm]
   simp [Nat.card_eq_fintype_card]
@@ -519,7 +491,7 @@ theorem natCard_coreMod : Nat.card (G6.coreMod 24) = 2 ^ 23 := by
       simp only [toAdd_mul, Pi.add_apply, Finset.sum_add_distrib, sum_toAdd_eY,
         Finset.card_singleton]
       norm_num
-    rcases h13_zmod2_cases (∑ i, Multiplicative.toAdd x i) with h0 | h0
+    rcases zmod2_cases (∑ i, Multiplicative.toAdd x i) with h0 | h0
     · left
       rw [G6.mem_coreMod]
       exact h0
@@ -569,12 +541,12 @@ theorem natCard_golay_pair (a b : Fin 24) (hab : a ≠ b) :
     Nat.card ↥(golayC ⊓ pairKer a b) = 2048 := by
   obtain ⟨c0, hc0, hc0p⟩ := exists_golay_dot_pairVec_ne a b hab
   have hc1 : dot24 c0 (pairVec a b) = 1 := by
-    rcases h13_zmod2_cases (dot24 c0 (pairVec a b)) with h0 | h0
+    rcases zmod2_cases (dot24 c0 (pairVec a b)) with h0 | h0
     · exact absurd h0 hc0p
     · exact h0
   have h := natCard_eq_two_mul_of_cover golayC (golayC ⊓ pairKer a b) c0 ?_ (sq24 c0) hc0
     inf_le_left ?_
-  · rw [natCard_golayC] at h
+  · rw [GH74.QTGen4.Ch7.card_golayC] at h
     omega
   · intro hK
     have h1 := (mem_pairKer_iff_dot24 a b c0).1 (Subgroup.mem_inf.1 hK).2
@@ -586,7 +558,7 @@ theorem natCard_golay_pair (a b : Fin 24) (hab : a ≠ b) :
       exact Subgroup.mem_inf.2 ⟨hx, (mem_pairKer_iff_dot24 a b x).2 hxp⟩
     · right
       have hx1 : dot24 x (pairVec a b) = 1 := by
-        rcases h13_zmod2_cases (dot24 x (pairVec a b)) with h0 | h0
+        rcases zmod2_cases (dot24 x (pairVec a b)) with h0 | h0
         · exact absurd h0 hxp
         · exact h0
       refine Subgroup.mem_inf.2 ⟨Subgroup.mul_mem golayC hx hc0, (mem_pairKer_iff_dot24 a b _).2 ?_⟩
@@ -599,7 +571,7 @@ theorem rk_eq_of_natCard {W : Type*} [Group W] (k : ℕ) (h : Nat.card W = 2 ^ k
   rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_golayC : CFSG.Quasithin.rk ↥golayC = 12 :=
-  rk_eq_of_natCard 12 (by rw [natCard_golayC]; norm_num)
+  rk_eq_of_natCard 12 (by rw [GH74.QTGen4.Ch7.card_golayC]; norm_num)
 
 theorem rk_top_PM24 : CFSG.Quasithin.rk ↥(⊤ : Subgroup PM24) = 24 :=
   rk_eq_of_natCard 24 natCard_top_PM24
@@ -613,7 +585,7 @@ theorem rk_zpowers_allOnes : CFSG.Quasithin.rk ↥(Subgroup.zpowers (G6.allOnes 
 theorem rk_golay_sup (a b : Fin 24) (hab : a ≠ b) :
     CFSG.Quasithin.rk ↥(golayC ⊔ Subgroup.zpowers (pairVec a b)) = 13 :=
   rk_eq_of_natCard 13 (by
-    rw [natCard_golay_sup _ (pairVec_not_mem_golayC a b hab) (sq24 _), natCard_golayC]
+    rw [natCard_golay_sup _ (pairVec_not_mem_golayC a b hab) (sq24 _), GH74.QTGen4.Ch7.card_golayC]
     norm_num)
 
 theorem rk_golay_pair (a b : Fin 24) (hab : a ≠ b) :
@@ -686,7 +658,7 @@ theorem golayC_eq_closure_octads :
       unfold eY
       congr 1
       funext j
-      rcases h13_zmod2_cases (CFSG.Monster.Code.B i j) with h0 | h0 <;> simp [h0]
+      rcases zmod2_cases (CFSG.Monster.Code.B i j) with h0 | h0 <;> simp [h0]
     have hoct : IsOctad (Finset.univ.filter fun j : Fin 24 => CFSG.Monster.Code.B i j ≠ 0) := by
       refine ⟨hsupp, ?_⟩
       rw [heY]
@@ -709,7 +681,7 @@ theorem golayC_eq_closure_octads :
         exact Subgroup.one_mem _
       smul_mem' := fun c {x} hx => by
         show Multiplicative.ofAdd (c • x) ∈ Subgroup.closure S
-        rcases h13_zmod2_cases c with h0 | h0
+        rcases zmod2_cases c with h0 | h0
         · rw [h0, zero_smul, ofAdd_zero]
           exact Subgroup.one_mem _
         · rw [h0, one_smul]
@@ -978,10 +950,10 @@ theorem conjHom22_injective : Function.Injective conjHom22 := by
   exact rho10_mog22plus_injective (by rw [hcent, map_one])
 
 theorem conjHom22_bijective : Function.Bijective conjHom22 := by
-  have : Finite (MulAut ↥mog22) := finite_mulAut ↥mog22
+  have : Finite (MulAut ↥mog22) := finite_mulAut_of_finite ↥mog22
   apply Function.Injective.bijective_of_nat_card_le conjHom22_injective
   have h1 := CFSG.Sporadic.Schreier.m22_mulAut_card
-  rw [CFSG.Sporadic.Schreier.m22_card] at h1
+  rw [CFSG.Sporadic.Mathieu.card_M22] at h1
   rw [card_mulAut_congr mog22EquivM22, card_mog22plus]
   omega
 
@@ -991,7 +963,7 @@ theorem conjHom22_bijective : Function.Bijective conjHom22 := by
 theorem nonempty_iso_M23g (a : Fin 24) :
     Nonempty (↥(M23g a) ≃* ↥CFSG.Blueprint.NativeSporadic.M23) := by
   obtain ⟨b, hb⟩ := exists_ne a
-  obtain ⟨τ, hτ, hτ0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hb.symm
+  obtain ⟨τ, hτ, hτ0, -⟩ := Monster.Schur.autPerm_maps_two' a b hb.symm
   have hmap : mog23.map (MulAut.conj τ).toMonoidHom = M23g a := by
     refine map_conj_eq_of_iff τ hτ mog23 (M23g a) (fun x => x a = a) (fun h => h 0 = 0)
       (fun x => mem_M23g_iff a x) (fun h => ?_) (fun h => ?_)
@@ -1006,7 +978,7 @@ theorem nonempty_iso_M23g (a : Fin 24) :
 
 theorem nonempty_iso_M22g (a b : Fin 24) (hab : a ≠ b) :
     Nonempty (↥(M22g a b) ≃* ↥CFSG.Blueprint.NativeSporadic.M22) := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' a b hab
   have hmap : mog22.map (MulAut.conj τ).toMonoidHom = M22g a b := by
     refine map_conj_eq_of_iff τ hτ mog22 (M22g a b) (fun x => x a = a ∧ x b = b)
       (fun h => h 0 = 0 ∧ h 1 = 1) (fun x => mem_M22g_iff a b x) (fun h => ?_) (fun h => ?_)
@@ -1023,7 +995,7 @@ theorem nonempty_iso_M22g (a b : Fin 24) (hab : a ≠ b) :
 
 theorem nonempty_iso_M2ab (a b : Fin 24) (hab : a ≠ b) :
     Nonempty (↥(M2ab a b) ≃* MulAut ↥CFSG.Blueprint.NativeSporadic.M22) := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' a b hab
   have hmap : mog22plus.map (MulAut.conj τ).toMonoidHom = M2ab a b := by
     refine map_conj_eq_of_iff τ hτ mog22plus (M2ab a b)
       (fun x => (x a = a ∧ x b = b) ∨ (x a = b ∧ x b = a))
@@ -1045,7 +1017,7 @@ theorem nonempty_iso_M2ab (a b : Fin 24) (hab : a ≠ b) :
 
 theorem H_13_1_partial_holds : H_13_1_partial := by
   refine ⟨⟨fun g _ u v => dot24_permAct g u v, fun u hu => exists_dot24_ne_zero hu,
-      fun v => mem_coreMod_iff_dot_allOnes v, golayC_le_coreMod, allOnes_mem_golayC⟩,
+      fun v => mem_coreMod_iff_dot_allOnes v, Quasithin.golayC_le_coreMod, Quasithin.allOnes_mem_golayC⟩,
     ⟨fun u hu v hv => golay_dot_eq_zero hu hv, fun w hw => golay_mem_of_dot w hw⟩,
     ⟨rk_golayC, ?_, ?_, ?_⟩,
     ⟨fun c hc hcz => exists_dot_coreMod_of_golay_not_zpowers c hc hcz, ?_⟩, ?_⟩
@@ -1144,3 +1116,42 @@ theorem as_H_13_2 : H_13_2 := by
 end H13Two
 
 end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI.AppH
+open scoped Pointwise
+open CFSG.ASVolI.ChH
+open CFSG.Quasithin
+variable {d : ℕ} {a : Fin 24} {b : Fin 24} {Γ : Subgroup S24}
+
+public theorem ker_eq_of_ne22 (hd : d ≠ 22) :
+    (mathModel false d a b Γ).ker = golayC := by
+  unfold mathModel FFModel.golaySec
+  exact ite_eq_right hd
+
+end CFSG.ASVolI.AppH
+
+namespace CFSG.ASVolI.AppH
+open scoped Pointwise
+open CFSG.ASVolI.ChH
+open CFSG.Quasithin
+variable {d : ℕ} {a : Fin 24} {b : Fin 24} {Γ : Subgroup S24}
+
+public theorem ker_eq_of_eq22 (hd : d = 22) :
+    (mathModel false d a b Γ).ker = golayC ⊔ Subgroup.zpowers (pairVec a b) := by
+  unfold mathModel FFModel.golaySec
+  exact ite_eq_left hd
+
+end CFSG.ASVolI.AppH
+
+namespace CFSG.Quasithin.H13.AS91.ResM24T
+open scoped Pointwise
+open Subgroup
+open CFSG.ASVolI.ChH (IsTrio IsSextet M24g S24)
+
+public theorem map_conj_M24g {σ : S24} (hσ : σ ∈ M24g) :
+    M24g.map (MulAut.conj σ).toMonoidHom = M24g :=
+  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hσ)
+
+end CFSG.Quasithin.H13.AS91.ResM24T

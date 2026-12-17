@@ -1,13 +1,13 @@
 module
 
-public import CFSG.Sporadic.FischerOddCore.Fi22CentCheck
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
-public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheck
 public import Certificates.Data.CFSGNative.FischerOddCore.Checks
-public meta import CFSG.Sporadic.FischerOddCore.Fi22CentCheck
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphBoundCheck
 public meta import Certificates.Data.CFSGNative.FischerOddCore.Checks
+public import CFSG.Sporadic.FischerOddCore.Fi22CentCheckInputs
+public meta import CFSG.Sporadic.FischerOddCore.Fi22CentCheckInputs
+public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
+public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
+public meta import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
 
 public section
 

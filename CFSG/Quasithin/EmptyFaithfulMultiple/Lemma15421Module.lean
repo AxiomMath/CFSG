@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19
 public import CFSG.Quasithin.Background.B1Key
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.B6Offenders
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -188,7 +191,7 @@ theorem ffJ_eq_iSup_of_noComponent (hB19 : InputB19) (hW : ∀ w : W, w ^ 2 = 1)
         ((fittingOfSub X : Subgroup (MulAut W)) : Set (MulAut W)) :=
       Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot)
     exact hB.1.2.1 (eq_bot_of_le_centralizer_fitting hO hnc hB.1.1
-      (B6.isPGroup_two_of_isElemAbelian2 hB.1.2.2.1) hBC)
+      (IsElemAbelian2.isPGroup hB.1.2.2.1) hBC)
   obtain ⟨B₀, hB₀⟩ := (B1_7 hW hFF).1
   have hFne : ⁅fittingOfSub X, ffJP Pst X⁆ ≠ ⊥ := by
     intro hbot
@@ -274,22 +277,14 @@ section OTwo
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem commutator_le_right_of_le_normalizer {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) : ⁅H, K⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  rw [commutatorElement_def]
-  exact K.mul_mem ((Subgroup.mem_normalizer_iff.mp (hHK hh) k).mp hk) (K.inv_mem hk)
-
 theorem mem_normalizer_oTwoUpper {N : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (N : Set G)) :
     g ∈ Subgroup.normalizer (oTwoUpper N : Set G) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
     refine mem_oTwoUpper_of_odd ((Subgroup.mem_normalizer_iff.mp hg y).mp hy.1) ?_
-    rw [gold_orderOf_conj]
+    rw [Monster.GMS.orderOf_conj_aux]
     exact hy.2
   | one => simp
   | mul y z _ _ ihy ihz =>
@@ -333,12 +328,12 @@ theorem omegaOneCenter_le_T₀ :
   have hZ : quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
     (Subgroup.closure_le _).mpr fun z hz => hz.1
   have hET : omegaOneCenterOf (thompsonJ T) ≤ T :=
-    ((B2F.omegaOneCenterOf_le_centerOf _).trans inf_le_left).trans (thompsonJ_le_self T)
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_left).trans (thompsonJ_le_self T)
   have hZS : quasithinOmegaOneCenter T ≤ baum T :=
     hZ.trans (le_inf inf_le_left (inf_le_right.trans (Subgroup.centralizer_le hET)))
   refine (Subgroup.closure_le _).mpr fun z hz => Subgroup.subset_closure ⟨⟨?_, ?_⟩, hz.2⟩
-  · exact baum_le_T₀ s (hZS (Subgroup.subset_closure hz))
-  · exact Subgroup.centralizer_le (T₀_le s) hz.1.2
+  · exact Setting15419.baum_le_T₀ s (hZS (Subgroup.subset_closure hz))
+  · exact Subgroup.centralizer_le (Setting15419.T₀_le s) hz.1.2
 
 omit [Finite G] in
 theorem inf_centralizer_le (h8 : Stmt1548 G T) :
@@ -353,18 +348,18 @@ theorem inf_centralizer_eq (hyp : MultipleCentralizerHypothesis G T) (h8 : Stmt1
   set V := conjClosure (quasithinOmegaOneCenter s.T₀) s.I with hVdef
   have hred := (conjClosure_isTwoReducedIn_of_charTwo hT₀ hF le_rfl).2.2
   refine le_antisymm ?_ (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 s.I)
-    (pCoreOf_le_centralizer_of_isTwoReducedIn hred))
+    (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred))
   have hCT : s.I ⊓ Subgroup.centralizer (V : Set G) ≤ T :=
     (inf_le_inf_left _ (Subgroup.centralizer_le (le_conjClosure _ _))).trans
       (inf_centralizer_le s h8)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
     (hyp.sylow.1.to_le hCT)
-  exact B2F.le_normalizer_inf Subgroup.le_normalizer
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
     ((le_normalizer_conjClosure _ _).trans (B2F.normalizer_le_normalizer_centralizer V))
 
 theorem thompsonJ_le_thompsonJ_I (hT₀ : IsSylowTwoOf s.T₀ s.I) :
     thompsonJ T ≤ thompsonJ s.I := by
-  rw [thompsonJ_eq_of_le (thompsonJ_le_T₀ s) (T₀_le s)]
+  rw [thompsonJ_eq_of_le (thompsonJ_le_T₀ s) (Setting15419.T₀_le s)]
   exact thompsonJ_le_thompsonJ_of_isSylowTwoOf hT₀
 
 theorem not_thompsonJ_le (hyp : MultipleCentralizerHypothesis G T) (h8 : Stmt1548 G T)
@@ -381,7 +376,7 @@ theorem not_thompsonJ_le (hyp : MultipleCentralizerHypothesis G T) (h8 : Stmt154
   have hL : s.L₁ ≤ pCoreOf 2 s.I := by
     rw [← (commutator_L₁ s)]
     exact (Subgroup.commutator_mono hLI hJO).trans
-      (commutator_le_right_of_le_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
+      (commutator_le_of_le_normalizer_right (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
   exact not_isPGroup_of_relIndex_eq_three (factor_L₁ s).relIndex_eq
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 s.I).to_le hL)
 

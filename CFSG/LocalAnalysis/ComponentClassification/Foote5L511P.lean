@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511O
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -110,7 +113,7 @@ theorem false_of_pgl_mem_E (hD : Foote5AutData 𝕊 Lin)
       rw [show MulAut.conj (psi L ε ⟨(ρ₀ : G), ρ₀.2⟩) * α * (MulAut.conj (psi L ε ⟨(ρ₀ : G),
           ρ₀.2⟩))⁻¹ * α⁻¹ = MulAut.conj (psi L ε ρ₀) * (α * MulAut.conj (psi L ε ρ₀)⁻¹ * α⁻¹)
           by rw [map_inv]; group]
-      rw [mulAut_mul_conj_mul_inv, map_inv, ← map_mul]
+      rw [Fischer.mul_conj_mul_inv, map_inv, ← map_mul]
     have hcmem : actG L ε ((ρ₀ : G) * e * (ρ₀ : G)⁻¹ * e⁻¹) ∈ Eb ⊓ innAut5 𝕊 :=
       mem_inf.mpr ⟨actG_mem_actImage ε hEN hcE, by rw [hcact]; exact ⟨_, rfl⟩⟩
     rcases hEbinn _ hcmem with h1 | h1
@@ -131,7 +134,7 @@ theorem false_of_pgl_mem_E (hD : Foote5AutData 𝕊 Lin)
     by_cases hex : ∃ ρ₁ ∈ (h.Rbar ε : Subgroup 𝕊), α ρ₁ ≠ ρ₁
     · obtain ⟨ρ₁, hρ₁, hρ₁α⟩ := hex
       have hρ₁t := (hmove ρ₁ hρ₁).resolve_left hρ₁α
-      have h1 := card_le_two_mul_of_cover (P := (h.Rbar ε : Subgroup 𝕊)) (S := F) (h := ρ₁)
+      have h1 := ClassicalInvolution.Q3.TC.Thin.card_le_two_mul_of_mem_or (K := (h.Rbar ε : Subgroup 𝕊)) (C := F) (k₀ := ρ₁)
         fun x hx => by
           rcases hmove x hx with h2 | h2
           · exact Or.inl (mem_inf.mpr ⟨hx, h2⟩)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF3
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF4Iso
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
+import CFSG.Timmesfeld.Orders.ExceptionalTwisted
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,18 +34,6 @@ theorem forall_normal_isPGroup_eq_bot_of_mulEquiv_symm {A B : Type*} [Group A] [
   rw [h1, mem_bot] at hx'
   rw [mem_bot]
   simpa using hx'
-
-theorem center_le_ker_of_surjective_of_center_eq_bot {f : E →* X} (hf : Function.Surjective f)
-    (hX : center X = ⊥) : center E ≤ f.ker := by
-  intro z hz
-  rw [MonoidHom.mem_ker]
-  have hfz : f z ∈ center X := by
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := hf y
-    rw [← map_mul, ← map_mul, mem_center_iff.1 hz x]
-  rw [hX, mem_bot] at hfz
-  exact hfz
 
 theorem isPGroup_map_comap {p : ℕ} {π : E →* C} {κ : E →* X} (hπκ : π.ker ≤ κ.ker)
     {R : Subgroup C} (hR : IsPGroup p R) : IsPGroup p ((R.comap π).map κ) := by
@@ -90,25 +82,6 @@ theorem map_comap_ne_bot {p : ℕ} [Fact p.Prime] {π : E →* C} {κ : E →* X
       (orderOf_dvd_of_pow_eq_one h2)
   rw [Nat.coprime_self] at hc
   exact orderOf_eq_one_iff.1 hc
-
-theorem card_mul_card_le_card_sup_of_inf_eq_bot {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (h : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card (A ⊔ B : Subgroup G) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun x => ⟨(x.1 : G) * x.2, mul_mem (mem_sup_left x.1.2) (mem_sup_right x.2.2)⟩) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  have e : (a : G) * b = a' * b' := congrArg Subtype.val hab
-  have hmem : (a' : G)⁻¹ * a ∈ A ⊓ B := by
-    refine mem_inf.2 ⟨mul_mem (inv_mem a'.2) a.2, ?_⟩
-    have e' : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← e, mul_inv_cancel_right]
-    rw [e']
-    exact mul_mem b'.2 (inv_mem b.2)
-  rw [h, mem_bot, inv_mul_eq_one] at hmem
-  have ha : a = a' := Subtype.ext hmem.symm
-  subst ha
-  have hb : (b : G) = b' := mul_left_cancel e
-  exact Prod.ext rfl (Subtype.ext hb)
 
 theorem card_le_card_of_isPGroup_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ}
     [hp : Fact p.Prime] {U H : Subgroup G} (hU : ¬ p ∣ U.index) (hH : IsPGroup p H) :
@@ -211,12 +184,6 @@ section Centre
 
 variable {K : Type} [Field K]
 
-theorem endo_pow_e6 (g : e6Data_valid.minGroup K) (n : ℕ) :
-    e6Data_valid.endo K (g ^ n) = e6Data_valid.endo K g ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, MinData.Valid.endo_one]
-  | succ n ih => rw [pow_succ, MinData.Valid.endo_mul, ih, pow_succ]
-
 theorem diagOp_pow_e6 {d : ℕ} (f : Fin d → K) (n : ℕ) : diagOp f ^ n = diagOp (f ^ n) := by
   induction n with
   | zero => rw [pow_zero, pow_zero, diagOp_one]
@@ -255,23 +222,6 @@ theorem pow_card_sub_one_eq_one_of_mem_center_e6 [Finite K] {z : e6Data_valid.mi
 
 end Centre
 
-theorem coprime_two_card_sub_one {K : Type} [Field K] [Finite K] [CharP K 2] :
-    Nat.Coprime 2 (Nat.card K - 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn, Nat.coprime_two_left]
-  have h2 : Even (2 ^ (n : ℕ)) := (Nat.even_pow' n.ne_zero).2 even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h2 odd_one
-
-theorem ncard_posRoots_e6 :
-    {α : Fin TwistTag.E6.tag.rank → ℤ | IsRoot TwistTag.E6.tag α ∧ 0 < height α}.ncard = 36 := by
-  have h : {α : Fin TwistTag.E6.tag.rank → ℤ | IsRoot TwistTag.E6.tag α ∧ 0 < height α} =
-      ↑((rootFinset TwistTag.E6.tag).filter fun α => 0 < height α) := by
-    ext α
-    simp [mem_rootFinset]
-  rw [h, Set.ncard_coe_finset]
-  decide +kernel
-
 theorem sixteen_le_card_filter_e6 :
     ∀ i : Fin TwistTag.E6.tag.rank,
       16 ≤ ((rootFinset TwistTag.E6.tag).filter fun α => 0 < height α ∧ α i ≠ 0).card := by
@@ -305,7 +255,7 @@ theorem forall_normal_isPGroup_eq_bot_adjointGroup_f4 :
 
 theorem card_posUnipotent_subgroupOf_f4 :
     Nat.card ((posUnipotent .F4 K).subgroupOf (adjointGroup .F4 K)) = Nat.card K ^ 24 := by
-  rw [card_subgroupOf_of_le posUnipotent_le_adjointGroup, card_posUnipotent, ncard_f4_posRoots]
+  rw [natCard_subgroupOf_eq_natCard_of_le posUnipotent_le_adjointGroup, card_posUnipotent, ncard_f4_posRoots]
 
 theorem false_of_mulEquiv_f4_of_le_parabolicSubgroup {J : Set (Fin TwistTag.E6.tag.rank)}
     (hJ : J ≠ Set.univ) {H : Subgroup (adjointGroup TwistTag.E6.tag K)}
@@ -320,9 +270,9 @@ theorem false_of_mulEquiv_f4_of_le_parabolicSubgroup {J : Set (Fin TwistTag.E6.t
     (parabolicRadical_le_posUnipotent _).trans posUnipotent_le_adjointGroup
   obtain ⟨hQcard', hQp', -⟩ :=
     (parabolic_root_radical_Levi_factors TwistTag.E6.tag K J).2.2.2.2.2.2.2.2.2.2.2.2 2
-  have hQp : IsPGroup 2 Q := F4Pilot.isPGroup_subgroupOf_of_le hQC hQp'
+  have hQp : IsPGroup 2 Q := FeitThompson.isPGroup_subgroupOf hQC hQp'
   have hQcard : Nat.card Q = Nat.card K ^ (parabolicRadicalRoots TwistTag.E6.tag J).ncard := by
-    rw [hQ, card_subgroupOf_of_le hQC, hQcard']
+    rw [hQ, natCard_subgroupOf_eq_natCard_of_le hQC, hQcard']
   have hHN : H ≤ normalizer (Q : Set (adjointGroup TwistTag.E6.tag K)) := by
     intro x hx
     rw [mem_normalizer_iff]
@@ -363,9 +313,9 @@ theorem false_of_mulEquiv_f4_of_le_parabolicSubgroup {J : Set (Fin TwistTag.E6.t
     (posUnipotent_le_adjointGroup (τ := TwistTag.E6.tag) (K := K))
     (card_posUnipotent (τ := TwistTag.E6.tag) (K := K))
   have hUcard : Nat.card ((posUnipotent TwistTag.E6.tag K).subgroupOf (adjointGroup TwistTag.E6.tag K)) = Nat.card K ^ 36 := by
-    rw [card_subgroupOf_of_le posUnipotent_le_adjointGroup, card_posUnipotent, ncard_posRoots_e6]
+    rw [natCard_subgroupOf_eq_natCard_of_le posUnipotent_le_adjointGroup, card_posUnipotent, Timmesfeld.ExceptionalOrders.ncard_posRoots_twistedE6]
   have hle := card_le_card_of_isPGroup_of_not_dvd_index hUi hSQp
-  have hge := card_mul_card_le_card_sup_of_inf_eq_bot hSQ
+  have hge := card_mul_card_le_card_sup hSQ
   rw [hScard, hQcard, hUcard] at *
   have h16 := sixteen_le_ncard_parabolicRadicalRoots_e6 hJ
   have hq : 1 < Nat.card K := Finite.one_lt_card
@@ -413,7 +363,7 @@ theorem eq_bot_of_le_e6Levi_of_uF4AS_le_normalizer {R : Subgroup (adjointGroup .
   by_contra hne
   have hπκ : (e6ToE7 K).ker ≤ (e6IsogenyT K).ker :=
     (ker_e6ToE7_le_center (K := K)).trans
-      (center_le_ker_of_surjective_of_center_eq_bot (f := e6IsogenyT K) e6IsogenyT_surjective
+      (center_le_ker_of_surjective_of_center_eq_bot (π := e6IsogenyT K) e6IsogenyT_surjective
         center_adjointGroup_eq_bot)
   have hR' := isPGroup_map_comap (κ := e6IsogenyT K) hπκ hR
   have hne' : (R.comap (e6ToE7 K)).map (e6IsogenyT K) ≠ ⊥ :=
@@ -431,11 +381,11 @@ theorem parabolicLevi_le_rootSpan_parabolicRoots_sup_torusGroup {τ : Tag}
   refine sup_le le_sup_right ((closure_le _).2 ?_)
   rintro _ ⟨j, hj, c, rfl | rfl⟩
   · rw [SetLike.mem_coe, ← pinnedX_single]
-    refine mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots τ J)
+    refine Subgroup.mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots τ J)
       ⟨isRoot_single τ j, fun i hi => ?_⟩ c)
     exact Pi.single_eq_of_ne (by rintro rfl; exact hi hj) _
   · rw [SetLike.mem_coe, ← pinnedX_neg_single]
-    refine mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots τ J)
+    refine Subgroup.mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots τ J)
       ⟨isRoot_neg_single τ j, fun i hi => ?_⟩ c)
     rw [Pi.neg_apply, Pi.single_eq_of_ne (by rintro rfl; exact hi hj), neg_zero]
 

@@ -29,17 +29,6 @@ section Model
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
-omit [FiniteDimensional K V] in
-private theorem commutes_of_orth' (hodd : Odd (Nat.card K)) {L L' : Subgroup (V ≃ₗ[K] V)}
-    {i i' : V ≃ₗ[K] V} (h : IsFundamental Q L i) (h' : IsFundamental Q L' i')
-    (horth : ∀ x ∈ negSpace i, ∀ y ∈ negSpace i', polar Q x y = 0) : Commutes L L' := by
-  have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  obtain ⟨F, rfl, rfl⟩ := h
-  obtain ⟨F', rfl, rfl⟩ := h'
-  rw [negSpace_La_neg_one h2, negSpace_La_neg_one h2] at horth
-  rintro _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
-  exact Frame.La_comm_of_orth (fun X Y => horth _ ⟨X, rfl⟩ _ ⟨Y, rfl⟩) A B
-
 theorem orthCross_model (hodd : Odd (Nat.card K)) (hdim : 9 ≤ Module.finrank K V) :
     OrthCross (scalars K V) (fundSet Q) := by
   refine ⟨?_⟩
@@ -49,11 +38,11 @@ theorem orthCross_model (hodd : Odd (Nat.card K)) (hdim : 9 ≤ Module.finrank K
     · exact h
     · exact absurd (indist_of_eq hodd hdim hK hJ hKJ h) nKJ
   have oKN : ∀ x ∈ negSpace iK, ∀ y ∈ negSpace iN, polar Q x y = 0 := by
-    rcases orth_or_twin hodd hK hN (commutes_symm kNK) with h | h
+    rcases orth_or_twin hodd hK hN (Commutes.symm kNK) with h | h
     · exact h
     · exact absurd (indist_of_eq hodd hdim hK hN hKN h) nKN
   have oJN : ∀ x ∈ negSpace iJ, ∀ y ∈ negSpace iN, polar Q x y = 0 := by
-    rcases orth_or_twin hodd hJ hN (commutes_symm kNJ) with h | h
+    rcases orth_or_twin hodd hJ hN (Commutes.symm kNJ) with h | h
     · exact h
     · exact absurd (indist_of_eq hodd hdim hJ hN hJN h) nJN
   obtain ⟨cm₁, N₁, C₁⟩ := adj_data hodd hdim hK hβ a1
@@ -73,7 +62,7 @@ theorem orthCross_model (hodd : Odd (Nat.card K)) (hdim : 9 ≤ Module.finrank K
   have heq : P₁ ⊔ P₂ = negSpace iβ := by
     refine Submodule.eq_of_le_of_finrank_eq hle ?_
     rw [hsup, pd₁.finrank_U₂, pd₂.finrank_U₂, finrank_negSpace hodd hβ]
-  refine commutes_of_orth' hodd hN hβ fun x hx y hy => ?_
+  refine Exotic.commutes_of_orth_negSpace hodd hN hβ fun x hx y hy => ?_
   rw [← heq] at hy
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hy
   rw [polar_add_right]
@@ -158,12 +147,12 @@ theorem cross_config (cx : TCtx p f tY nY Ω W x)
   obtain ⟨hβJ1, hβJ2, hβJ3, hβJ4⟩ := hβJ
   have hKL : IsLayerMember cx K := IsLayerMember.of_not_commutes cx hK hβ hKβ1 hKβ2
   have hβL : IsLayerMember cx β :=
-    IsLayerMember.of_not_commutes cx hβ hK hKβ1.symm (fun h => hKβ2 (commutes_symm h))
+    IsLayerMember.of_not_commutes cx hβ hK hKβ1.symm (fun h => hKβ2 (Commutes.symm h))
   have hJL : IsLayerMember cx J :=
-    IsLayerMember.of_not_commutes cx hJ hβ hβJ1.symm (fun h => hβJ2 (commutes_symm h))
+    IsLayerMember.of_not_commutes cx hJ hβ hβJ1.symm (fun h => hβJ2 (Commutes.symm h))
   have hNL : IsLayerMember cx N := by
     obtain ⟨d, v, hd, hvd, hdK, hdN, -, -, -, hdn⟩ := sKN
-    exact IsLayerMember.of_not_commutes cx hN hd hdN.symm (fun h => hdn (commutes_symm h))
+    exact IsLayerMember.of_not_commutes cx hN hd hdN.symm (fun h => hdn (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   obtain ⟨RJ, hRJ, hJR⟩ := hJL.exists_fund

@@ -47,7 +47,7 @@ theorem conjStepK_sound (P : ℕ → Prop) (G Gi : ℕ → ℕ)
     have e : conjStepK G Gi ((p, j) :: steps) acc = andB (Nat.blt p (lenN acc))
         (letB (mulB (mulB (G j) (nthV acc p)) (Gi j)) fun y =>
           andB (notB (memN y acc)) (conjStepK G Gi steps (snocN acc y))) := rfl
-    rw [e, letB_eq', andB_eq', andB_eq', Bool.and_eq_true, Bool.and_eq_true, notB_eq',
+    rw [e, letB_eq', andB_eq', andB_eq', Bool.and_eq_true, Bool.and_eq_true, LQT.Cov.Parse.notB_eq',
       Bool.not_eq_true', Nat.blt_eq, lenN_eq_length] at h
     obtain ⟨hp, hmem, hrest⟩ := h
     have hy : mulB (mulB (G j) (nthV acc p)) (Gi j) ∉ acc := by

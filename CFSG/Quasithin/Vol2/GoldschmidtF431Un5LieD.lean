@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieC
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieB
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public noncomputable section
 
@@ -14,14 +15,6 @@ open Matrix CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.LieType.BorelTits
 section Core
 
 variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
-
-theorem lev_mem_u5LnStab (A : Matrix (Fin 2) (Fin 2) K) (hA : IsUnit A.det) :
-    lev (hK := h) A hA ∈ u5LnStab h := by
-  rw [mem_u5LnStab_iff]
-  intro a b hb ha
-  rw [mat_lev]
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl <;>
-    simp [oddDiag, ιz, ιe₁, ιe₂, ιf₁, ιf₂]
 
 theorem U_le_u5LnP : hypProjUnitriangular h 2 1 ≤ u5LnP h := by
   intro x hx

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1131Holds
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1122Holds
 public import CFSG.LocalAnalysis.StandardType.ChevTwoMarking
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatSingle
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -103,17 +105,9 @@ structure S10CatInputs (G : Type) [Group G] [Finite G] (p : ℕ) : Prop where
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem catDistinctCtx_holds
-    : CatDistinct.Ctx :=
-  ⟨CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds,
-    CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput,
-    fun _ _ d hd e => CFSG.StandardType.ChevTwo.exists_lieModel_two_of_valid d hd e,
-    (CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-      TauCeti.SporadicName.M22).trans (by decide)⟩
-
 theorem catDistinctAt_holds
     : CatDistinctAt :=
-  catDistinctAt_of catDistinctCtx_holds
+  catDistinctAt_of CatDistinct.ctx_holds
 
 theorem i112SingleU38At_holds
     (hsimple : IsSimpleGroup G) (hKP : CFSG.Open.IsKProper G) :
@@ -121,8 +115,8 @@ theorem i112SingleU38At_holds
   i112SingleU38At_of_tables CFSG.HardMathSupport.Timmesfeld.Coordinator.tables112_holds
     CFSG.HardMathSupport.Timmesfeld.Tables.Census.tableL2_unconditional
     CFSG.HardMathSupport.Solomon.Coordinator.tables112Types_holds
-    CFSG.HardMathSupport.Solomon.Coordinator.tables112More_holds input18_3_4_holds hsimple hKP
-    catDistinctCtx_holds.bridge catDistinctCtx_holds.m22
+    CFSG.HardMathSupport.Solomon.Coordinator.tables112More_holds HardMathSupport.Solomon.Coordinator.input18_3_4_holds hsimple hKP
+    CatDistinct.ctx_holds.bridge CatDistinct.ctx_holds.m22
 
 theorem i112SingleStdAt_holds
     (hsimple : IsSimpleGroup G) (hKP : CFSG.Open.IsKProper G) :
@@ -130,13 +124,13 @@ theorem i112SingleStdAt_holds
   i112SingleStdAt_of_tables CFSG.HardMathSupport.Timmesfeld.Coordinator.tables112_holds
     CFSG.HardMathSupport.Timmesfeld.Tables.Census.tableL2_unconditional
     CFSG.HardMathSupport.Solomon.Coordinator.tables112Types_holds
-    CFSG.HardMathSupport.Solomon.Coordinator.tables112More_holds input18_3_4_holds hsimple hKP
-    catDistinctCtx_holds.bridge catDistinctCtx_holds.m22
+    CFSG.HardMathSupport.Solomon.Coordinator.tables112More_holds HardMathSupport.Solomon.Coordinator.input18_3_4_holds hsimple hKP
+    CatDistinct.ctx_holds.bridge CatDistinct.ctx_holds.m22
 
 theorem S10CatInputs.toS10Inputs
     {m : ℕ} (hctx : ThmACtx G m) (hp : p ∈ Mu G m)
     (h : S10CatInputs G p) : S10Inputs G p :=
-  ⟨input18_3_4_holds, CFSG.HardMathSupport.Solomon.Coordinator.input18_3_12_holds,
+  ⟨HardMathSupport.Solomon.Coordinator.input18_3_4_holds, CFSG.HardMathSupport.Solomon.Coordinator.input18_3_12_holds,
     i1131At_holds hctx.1.simple hctx.1.nonabelian hctx.1.kProper hp.1.1 hp.1.2.1,
     i1122IsoAt_holds hctx.1.simple hctx.1.nonabelian hctx.1.kProper hp.1.1 hp.1.2.1, h.chev2,
     h.dich, h.aut, h.indep, h.cent, h.i148, h.i155, h.i2023, h.i156, h.i2021, h.i91cent, h.u38,

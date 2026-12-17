@@ -1,6 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3LineCert
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridge
 public import CFSG.Certificates.MergePrimitivity
 public import CFSG.LargeExtraspecial.S4CEOmegaSpin
@@ -9,19 +8,10 @@ public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.LargeExtraspecial.O62Model
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S4SevenInput
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -31,15 +21,25 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import Certificates.Kernel.AS81.Facts
+public import Certificates.Certificate15064
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -51,9 +51,6 @@ namespace CFSG.ComponentClassification.AS81.MinusLines
 open CFSG.EvenSmallLie.OmegaEight CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates
 open CFSG.Certificates.Native CFSG.Sporadic.Schreier.Tits
 
-theorem lineGens_size : lineGens.size = 8 := by
-  simp [lineGens, omega1Gens]
-
 theorem omega1Gens_get {i : ℕ} (hi : i < 8) : omega1Gens[i]! = copy0Arr genArrs[i]! := by
   rw [omega1Gens, getElem!_ofFn_of_lt _ hi]
 
@@ -62,7 +59,7 @@ theorem lineGens_parts : allPermsOK 1120 lineGens = true ∧
       onLine lineArr[(lineGens[i]!)[t]!]! (omega1Gens[i]!)[lineArr[t]!.1]! = true ∧
       onLine lineArr[(lineGens[i]!)[t]!]! (omega1Gens[i]!)[lineArr[t]!.2.1]! = true ∧
       onLine lineArr[(lineGens[i]!)[t]!]! (omega1Gens[i]!)[lineArr[t]!.2.2]! = true := by
-  have h := lineGens_check
+  have h := CertificateChecks.KernelAS81.lineGens_check
   simp only [lineGensCheck, Bool.and_eq_true] at h
   refine ⟨h.1, fun i hi t ht => ?_⟩
   have := allLt_spec (allLt_spec h.2 hi) ht
@@ -72,7 +69,7 @@ theorem lineGens_parts : allPermsOK 1120 lineGens = true ∧
 
 theorem rep_linePerm {i : ℕ} (hi : i < 8) :
     Rep 1120 lineGens[i]! (linePerm i) :=
-  rep_of_allPermsOK lineGens_parts.1 (by rw [lineGens_size]; exact hi)
+  rep_of_allPermsOK lineGens_parts.1 (by rw [CertificateChecks.KernelAS81.lg_size]; exact hi)
 
 @[expose] def lineP : Subgroup (Equiv.Perm (Fin 1120)) :=
   Subgroup.closure (Set.range fun i : Fin 8 => linePerm i)
@@ -81,7 +78,7 @@ theorem linePerm_mem {i : ℕ} (hi : i < 8) : linePerm i ∈ lineP :=
   Subgroup.subset_closure ⟨⟨i, hi⟩, rfl⟩
 
 theorem lineP_eq_genGroup : lineP = genGroup lineGens linePerm := by
-  rw [lineP, genGroup, lineGens_size]
+  rw [lineP, genGroup, CertificateChecks.KernelAS81.lg_size]
   congr 1
   ext g
   simp only [Set.mem_range, Set.mem_image, Set.mem_ofPred_eq]
@@ -89,23 +86,20 @@ theorem lineP_eq_genGroup : lineP = genGroup lineGens linePerm := by
 
 theorem lineP_pretransitive :
     MulAction.IsPretransitive lineP (Fin 1120) := by
-  have h := lineTrans_check
+  have h := CertificateChecks.KernelAS81.lineTrans_check
   unfold lineTransCheck forestOK at h
   rw [lineP_eq_genGroup]
-  exact pretransitive_of_orbitLabelOK h fun i hi => rep_linePerm (by rwa [lineGens_size] at hi)
+  exact pretransitive_of_orbitLabelOK h fun i hi => rep_linePerm (by rwa [CertificateChecks.KernelAS81.lg_size] at hi)
 
 @[expose] def lineH0Gen (j : ℕ) : Equiv.Perm (Fin 1120) := wordIn 8 linePerm (lineH0Words.getD j [])
 
 @[expose] def lineH0 : Subgroup (Equiv.Perm (Fin 1120)) := genGroup lineH0Arrs lineH0Gen
 
-theorem lineH0Arrs_size : lineH0Arrs.size = 4 := by
-  simp [lineH0Arrs, lineH0Words]
-
 theorem lineH0_parts : (∀ w ∈ lineH0Words, lettersOK 8 w = true) ∧
     (∀ j < 4, (lineH0Arrs[j]!)[0]! = 0) ∧
     orbitLabelOK 1120 lineH0Arrs 5 lineH0Forest.1 lineH0Reps lineH0Forest.2.1 lineH0Forest.2.2.1
       lineH0Forest.2.2.2 = true := by
-  have h := lineH0_check
+  have h := CertificateChecks.KernelAS81.lineH0_check
   simp only [lineH0Check, Bool.and_eq_true, List.all_eq_true] at h
   exact ⟨h.1.1, fun j hj => by simpa using allLt_spec h.1.2 hj, h.2⟩
 
@@ -118,10 +112,10 @@ theorem lineH0Arrs_get {j : ℕ} (hj : j < 4) :
 theorem rep_lineH0Gen :
     ∀ j < lineH0Arrs.size, Rep 1120 lineH0Arrs[j]! (lineH0Gen j) := by
   intro j hj
-  rw [lineH0Arrs_size] at hj
+  rw [CertificateChecks.KernelAS81.h0_size] at hj
   rw [lineH0Arrs_get hj, lineH0Gen]
-  refine rep_wordArr (by rw [lineGens_size]) (fun i hi => rep_linePerm hi)
-    (fun i hi => isInvA_of_allPermsOK lineGens_parts.1 (by rw [lineGens_size]; exact hi)) ?_
+  refine rep_wordArr (by rw [CertificateChecks.KernelAS81.lg_size]) (fun i hi => rep_linePerm hi)
+    (fun i hi => isInvA_of_allPermsOK lineGens_parts.1 (by rw [CertificateChecks.KernelAS81.lg_size]; exact hi)) ?_
   refine lineH0_parts.1 _ ?_
   rw [List.getD_eq_getElem _ _ (by simp [lineH0Words]; omega)]
   exact List.getElem_mem _
@@ -132,7 +126,7 @@ theorem lineH0_le : lineH0 ≤ lineP := by
   exact wordIn_mem (fun i hi => linePerm_mem hi) _
 
 theorem lineH0Gen_fix {j : ℕ} (hj : j < 4) : lineH0Gen j 0 = 0 := by
-  have h := (rep_lineH0Gen j (by rw [lineH0Arrs_size]; exact hj)).apply
+  have h := (rep_lineH0Gen j (by rw [CertificateChecks.KernelAS81.h0_size]; exact hj)).apply
     (show 0 < 1120 by norm_num)
   rw [lineH0_parts.2.1 j hj] at h
   exact Fin.ext h.symm
@@ -142,7 +136,7 @@ theorem lineH0_fix : ∀ h ∈ lineH0, h 0 = 0 := by
   induction hh using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨j, hj, rfl⟩ := hx
-    exact lineH0Gen_fix (by rwa [lineH0Arrs_size] at hj)
+    exact lineH0Gen_fix (by rwa [CertificateChecks.KernelAS81.h0_size] at hj)
   | one => rfl
   | mul x y _ _ hx hy => rw [Equiv.Perm.mul_apply, hy, hx]
   | inv x _ hx => rw [Equiv.Perm.inv_eq_iff_eq, hx]
@@ -172,7 +166,7 @@ theorem lineMerge_valid (j : Fin 4) :
     ValidInvariantMerge (fun i : Fin 8 => linePerm i) 0 (finPt 1120 lineH0Reps[(j : ℕ) + 1]!)
       (lineMerge j) := by
   refine validInvariantMerge_of_mergeOK (G := lineGens) (fun i => rep_linePerm i.2) ?_
-  have h := allLt_spec lineMerge_check j.2
+  have h := allLt_spec CertificateChecks.KernelAS81.lineMerge_check j.2
   have hx : ((finPt 1120 lineH0Reps[(j : ℕ) + 1]! : Fin 1120) : ℕ) = lineH0Reps[(j : ℕ) + 1]! :=
     finPt_val (by fin_cases j <;> decide)
   rw [hx]
@@ -192,7 +186,7 @@ theorem line_parts : (∀ t < 1120, lineArr[t]!.1 < lineArr[t]!.2.1 ∧
       pairLine[120 * a + b]! < 1120 ∧ onLine lineArr[pairLine[120 * a + b]!]! a = true ∧
         onLine lineArr[pairLine[120 * a + b]!]! b = true ∧
         onLine lineArr[pairLine[120 * a + b]!]! (thirdPt a b) = true := by
-  have h := line_check
+  have h := CertificateChecks.KernelAS81.line_check
   simp only [lineCheck, Bool.and_eq_true] at h
   refine ⟨fun t ht => ?_, fun a ha b hb hab hB => ?_⟩
   · have := allLt_spec h.1 ht
@@ -290,7 +284,7 @@ theorem exists_linePerm
     obtain ⟨σ, hσ, hσt⟩ := ih
     refine ⟨σ⁻¹, inv_mem hσ, fun t => ?_⟩
     have := hσt (σ⁻¹ t)
-    rw [perm_apply_inv] at this
+    rw [perm_apply_inv_self] at this
     rw [← this, Finset.image_image]
     simp
 
@@ -384,7 +378,7 @@ theorem image_act0_nsPts (h : orthElementaryGroup q₀)
   · rintro ⟨j, hj, rfl⟩
     exact ⟨_, hj, (nsEquiv_act0 card_zmod_two_eq h j).symm⟩
   · rintro ⟨u, hu, hk⟩
-    rw [LinearEquiv.coe_coe] at hk
+    rw [LinearEquiv.coe_toLinearMap] at hk
     have hq : q₀ u = 1 := by
       rw [← quadPlus_elementary h u, hk]
       exact (nsVec card_zmod_two_eq k).2
@@ -401,7 +395,7 @@ theorem eq_of_nsPts_eq {U U' : Submodule (ZMod 2) V₀}
   have key : ∀ {U U' : Submodule (ZMod 2) V₀}, (∀ u ∈ U, q₀ u = 0 → u = 0) →
       nsPts U = nsPts U' → U ≤ U' := by
     intro U U' hU h u hu
-    rcases eq_zero_or_eq_one_of_card_eq_two card_zmod_two_eq (q₀ u) with h0 | h1
+    rcases eq_zero_or_one_of_card_two card_zmod_two_eq (q₀ u) with h0 | h1
     · rw [hU u hu h0]
       exact U'.zero_mem
     · obtain ⟨j, hj⟩ := (nsVec_bijective card_zmod_two_eq).2 ⟨u, h1⟩
@@ -412,10 +406,6 @@ theorem eq_of_nsPts_eq {U U' : Submodule (ZMod 2) V₀}
 
 theorem nsArr_lt (j : Fin 120) : nsArr[(j : ℕ)]! < 256 :=
   (ns_ok.2.2.1 j j.2).1
-
-theorem xor_lt_256 {a b : ℕ} (ha : a < 256) (hb : b < 256) : a ^^^ b < 256 := by
-  rw [show (256 : ℕ) = 2 ^ 8 by norm_num] at ha hb ⊢
-  exact Nat.xor_lt_two_pow ha hb
 
 theorem exists_linePts_eq_nsPts
     {U : Submodule (ZMod 2) V₀} (h2 : Module.finrank (ZMod 2) U = 2)
@@ -432,19 +422,19 @@ theorem exists_linePts_eq_nsPts
   have huv0 : u + v ≠ 0 := by
     intro h
     apply huv
-    have := charP_two_of_card_eq_two hK
+    have := charP_two_of_card_two hK
     rw [← sub_eq_zero, CharTwo.sub_eq_add]
     exact h
   have hns : ∀ x ∈ U, x ≠ 0 → q₀ x = 1 := fun x hx hx0 =>
-    (eq_zero_or_eq_one_of_card_eq_two hK (q₀ x)).resolve_left fun h => hx0 (hU x hx h)
+    (eq_zero_or_one_of_card_two hK (q₀ x)).resolve_left fun h => hx0 (hU x hx h)
   have hmem : ∀ x ∈ U, x = 0 ∨ x = u ∨ x = v ∨ x = u + v := by
     intro x hx
     have e := (b.sum_repr ⟨x, hx⟩).symm
     rw [Fin.sum_univ_two] at e
     have ex := congrArg Subtype.val e
     simp only [Submodule.coe_add, Submodule.coe_smul] at ex
-    rcases eq_zero_or_eq_one_of_card_eq_two hK (b.repr ⟨x, hx⟩ 0) with c0 | c0 <;>
-      rcases eq_zero_or_eq_one_of_card_eq_two hK (b.repr ⟨x, hx⟩ 1) with c1 | c1 <;>
+    rcases eq_zero_or_one_of_card_two hK (b.repr ⟨x, hx⟩ 0) with c0 | c0 <;>
+      rcases eq_zero_or_one_of_card_two hK (b.repr ⟨x, hx⟩ 1) with c1 | c1 <;>
       rw [c0, c1] at ex <;> simp only [zero_smul, one_smul, zero_add, add_zero] at ex <;>
       simp [ex, hu, hv]
   obtain ⟨a₀, ha₀⟩ := (nsVec_bijective hK).2 ⟨u, hns u (b 0).2 hu0⟩
@@ -554,8 +544,8 @@ theorem aniso_map_orth {W : Submodule (ZMod 2) V} (hWa : ∀ w ∈ W, Q w = 0 �
     {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) :
     ∀ x ∈ W.map (g : V →ₗ[ZMod 2] V), Q x = 0 → x = 0 := by
   rintro _ ⟨w, hw, rfl⟩ h
-  rw [LinearEquiv.coe_coe, map_of_mem hg] at h
-  rw [LinearEquiv.coe_coe, hWa w hw h, map_zero]
+  rw [LinearEquiv.coe_toLinearMap, map_of_mem hg] at h
+  rw [LinearEquiv.coe_toLinearMap, hWa w hw h, map_zero]
 
 variable [FiniteDimensional (ZMod 2) V]
 
@@ -597,8 +587,8 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem aniso_map_L {W : Submodule (ZMod 2) V} (hWa : ∀ w ∈ W, Q w = 0 → w = 0) :
     ∀ x ∈ W.map (L : V →ₗ[ZMod 2] V₀), q₀ x = 0 → x = 0 := by
   rintro _ ⟨w, hw, rfl⟩ h
-  rw [LinearEquiv.coe_coe, hL] at h
-  rw [LinearEquiv.coe_coe, hWa w hw h, map_zero]
+  rw [LinearEquiv.coe_toLinearMap, hL] at h
+  rw [LinearEquiv.coe_toLinearMap, hWa w hw h, map_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_line

@@ -20,39 +20,39 @@ theorem torusHom_mem_centralizer (x : Fin p → Kˣ) :
 
 omit [NeZero p] in
 theorem mk_mem_centralizer_of_rel {M : GL (Fin p) K} {c : Kˣ}
-    (h : (P⁻¹ * M * P) * TauCeti.diagGL (rootVec ζ) =
-      GeneralLinearGroup.scalar (Fin p) c * (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * M * P))) :
+    (h : (P⁻¹ * M * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
+      GeneralLinearGroup.scalar (Fin p) c * (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * M * P))) :
     mk M ∈ Subgroup.centralizer {frameElt P ζ} := by
-  have h2 : M * (P * TauCeti.diagGL (rootVec ζ) * P⁻¹) = GeneralLinearGroup.scalar (Fin p) c *
-      ((P * TauCeti.diagGL (rootVec ζ) * P⁻¹) * M) := by
-    calc M * (P * TauCeti.diagGL (rootVec ζ) * P⁻¹) =
-        P * ((P⁻¹ * M * P) * TauCeti.diagGL (rootVec ζ)) * P⁻¹ := by group
+  have h2 : M * (P * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * P⁻¹) = GeneralLinearGroup.scalar (Fin p) c *
+      ((P * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * P⁻¹) * M) := by
+    calc M * (P * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * P⁻¹) =
+        P * ((P⁻¹ * M * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ)) * P⁻¹ := by group
       _ = P * GeneralLinearGroup.scalar (Fin p) c *
-          (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * M * P)) * P⁻¹ := by rw [h]; group
+          (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * M * P)) * P⁻¹ := by rw [h]; group
       _ = GeneralLinearGroup.scalar (Fin p) c * P *
-          (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * M * P)) * P⁻¹ := by rw [mul_scalar_comm c P]
+          (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * M * P)) * P⁻¹ := by rw [mul_scalar_comm c P]
       _ = _ := by group
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   rw [Set.mem_singleton_iff.1 hy]
-  change mk (P * TauCeti.diagGL (rootVec ζ) * P⁻¹) * mk M =
-    mk M * mk (P * TauCeti.diagGL (rootVec ζ) * P⁻¹)
+  change mk (P * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * P⁻¹) * mk M =
+    mk M * mk (P * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * P⁻¹)
   rw [← map_mul, ← map_mul, h2, map_mul mk (GeneralLinearGroup.scalar (Fin p) c), mk_scalar,
     one_mul]
 
 theorem frameScalar_eq_of_rel {M : GL (Fin p) K} {c : Kˣ}
-    (h : (P⁻¹ * M * P) * TauCeti.diagGL (rootVec ζ) =
-      GeneralLinearGroup.scalar (Fin p) c * (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * M * P))) :
+    (h : (P⁻¹ * M * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
+      GeneralLinearGroup.scalar (Fin p) c * (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * M * P))) :
     frameScalar P ζ ⟨mk M, mk_mem_centralizer_of_rel P h⟩ = c :=
   (frameScalar_mk P ζ ⟨M, mk_mem_centralizer_of_rel P h⟩).trans
     (frameScalarFun_eq P ζ ⟨M, mk_mem_centralizer_of_rel P h⟩ h)
 
 theorem frameScalar_torusHom (x : Fin p → Kˣ) :
     frameScalar P ζ ⟨torusHom P x, torusHom_mem_centralizer P x⟩ = 1 := by
-  have h : (P⁻¹ * (P * TauCeti.diagGL x * P⁻¹) * P) * TauCeti.diagGL (rootVec ζ) =
+  have h : (P⁻¹ * (P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
       GeneralLinearGroup.scalar (Fin p) 1 *
-        (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * (P * TauCeti.diagGL x * P⁻¹) * P)) := by
-    rw [map_one, one_mul, show P⁻¹ * (P * TauCeti.diagGL x * P⁻¹) * P = TauCeti.diagGL x by group,
+        (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * (P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) * P)) := by
+    rw [map_one, one_mul, show P⁻¹ * (P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) * P = Matrix.GeneralLinearGroup.diagonal x by group,
       ← map_mul, ← map_mul, mul_comm]
   exact frameScalar_eq_of_rel P h
 
@@ -61,7 +61,7 @@ theorem frameScalar_pow (y : Subgroup.centralizer {frameElt P ζ}) : frameScalar
   rw [frameScalar_mk]
   have h := frameScalarHat_spec P ζ M
   generalize P⁻¹ * (M : GL (Fin p) K) * P = N at h
-  generalize TauCeti.diagGL (rootVec ζ) = D at h
+  generalize Matrix.GeneralLinearGroup.diagonal (rootVec ζ) = D at h
   have hs : Matrix.GeneralLinearGroup.det
       (GeneralLinearGroup.scalar (Fin p) (frameScalarHat P ζ M)) = frameScalarHat P ζ M ^ p := by
     ext
@@ -72,14 +72,14 @@ theorem frameScalar_pow (y : Subgroup.centralizer {frameElt P ζ}) : frameScalar
   exact h2
 
 variable {W : GL (Fin p) K}
-  (hW : W * TauCeti.diagGL (rootVec ζ) =
-    GeneralLinearGroup.scalar (Fin p) ζ⁻¹ * (TauCeti.diagGL (rootVec ζ) * W))
+  (hW : W * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
+    GeneralLinearGroup.scalar (Fin p) ζ⁻¹ * (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * W))
 
 omit [NeZero p] in
 include hW in
-theorem cycle_rel : (P⁻¹ * (P * W * P⁻¹) * P) * TauCeti.diagGL (rootVec ζ) =
+theorem cycle_rel : (P⁻¹ * (P * W * P⁻¹) * P) * Matrix.GeneralLinearGroup.diagonal (rootVec ζ) =
     GeneralLinearGroup.scalar (Fin p) ζ⁻¹ *
-      (TauCeti.diagGL (rootVec ζ) * (P⁻¹ * (P * W * P⁻¹) * P)) := by
+      (Matrix.GeneralLinearGroup.diagonal (rootVec ζ) * (P⁻¹ * (P * W * P⁻¹) * P)) := by
   rw [show P⁻¹ * (P * W * P⁻¹) * P = W by group]
   exact hW
 

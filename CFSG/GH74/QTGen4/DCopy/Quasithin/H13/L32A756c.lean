@@ -31,9 +31,9 @@ theorem θG_eq_one_of_comm_F4 (C : Ctx753 T L V K)
   set Cq := conjClosure V (hz T V) ⊓ Subgroup.centralizer (pCoreOf 2 (hz T V) : Set G) with hCq
   have hHC : hz T V ≤ Subgroup.normalizer (Cq : Set G) := by
     intro k hk
-    rw [← conjSub_eq_self_iff, hCq, conjSub_inf, ← conjSub_centralizer,
-      conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ hk),
-      conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hk)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hCq, conjSub_inf, ← conjSub_centralizer,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ hk),
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hk)]
   have huC : u ∈ Cq := ⟨hu, Subgroup.mem_centralizer_iff.mpr fun q hq => hc q hq⟩
   have hV1C : fsuV1 T V ≤ Cq := le_inf ((inf_le_left : fsuV1 T V ≤ V).trans
     (le_conjClosure V _)) fun z hz => Subgroup.mem_centralizer_iff.mpr fun q hq =>
@@ -65,7 +65,7 @@ theorem θG_eq_one_of_comm_F4 (C : Ctx753 T L V K)
         rw [C.θG_conj E hkH hu₀U, hcv, map_one]
       have h2 := C.mem_V1_of_θG E hkH hu₀U h1
       have hcomm : ∀ a ∈ conjClosure V (hz T V), ∀ b ∈ conjClosure V (hz T V), a * b = b * a :=
-        fun a ha b hb => F7.isElemAbelian_comm hF.F911_3 ha hb
+        fun a ha b hb => StandardType.a8nr_comm_of_mem hF.F911_3 ha hb
       have hku : k * u₀⁻¹ * k⁻¹ ∈ conjClosure V (hz T V) :=
         (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V _ hkH) _).mp (inv_mem hu₀U)
       have e1 : u₀ * k * u₀⁻¹ * k⁻¹ = (u₀⁻¹ * (k * u₀ * k⁻¹))⁻¹ := by

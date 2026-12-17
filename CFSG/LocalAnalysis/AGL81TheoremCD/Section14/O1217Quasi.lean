@@ -49,14 +49,14 @@ private theorem kSubStarMap_ker (hq : q.Prime) :
       rw [show CFSG.Open.relPPrimeCore q H =
           (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥H) q).map
             H.subtype from
-        CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+        AGL81C.relPPrimeCore_eq_map_self
           hq H]
       exact Subgroup.mem_map_of_mem H.subtype hx
     · intro hx
       rw [show CFSG.Open.relPPrimeCore q H =
           (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥H) q).map
             H.subtype from
-        CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+        AGL81C.relPPrimeCore_eq_map_self
           hq H] at hx
       obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
       rw [← show y = Subgroup.inclusion (AGL81C.kSub_le q M H) x from Subtype.ext hyx]

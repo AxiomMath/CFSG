@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,17 +14,15 @@ namespace Sec7
 
 variable {G : Type*} [Group G]
 
-theorem O_le (H : Subgroup G) : O H ≤ H := map_subtype_le _
-
 theorem normalizer_le_normalizer_O [Finite G] (H : Subgroup G) :
     normalizer (H : Set G) ≤ normalizer (O H : Set G) := by
   intro s hs
   let φ : MulAut H := H.normalizerMonoidHom ⟨s, hs⟩
   have hle : (CFSG.oddCore H).map φ.toMonoidHom ≤ CFSG.oddCore H :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal ((CFSG.oddCore_normal H).map _ φ.surjective)
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal ((CFSG.oddCore_normal H).map _ φ.surjective)
       (by
         rw [Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective]
-        exact CFSG.ABGLocalTools.odd_card_oddCore)
+        exact GH74.GLS.SP.Local.zstar_odd_card_oddCore)
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   obtain ⟨y, hy, rfl⟩ := hx
   have hφy : φ y ∈ CFSG.oddCore H := hle ⟨y, hy, rfl⟩
@@ -31,7 +31,7 @@ theorem normalizer_le_normalizer_O [Finite G] (H : Subgroup G) :
 theorem le_O_of_normal [Finite G] {N H : Subgroup G} (hNH : N ≤ H)
     (hN : (N.subgroupOf H).Normal) (hodd : Odd (Nat.card N)) : N ≤ O H := by
   have h : N.subgroupOf H ≤ CFSG.oddCore H :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal hN
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN
       (by rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv])
   intro x hx
   exact ⟨⟨x, hNH hx⟩, h hx, rfl⟩
@@ -39,32 +39,19 @@ theorem le_O_of_normal [Finite G] {N H : Subgroup G} (hNH : N ≤ H)
 theorem O_le_O_of_normal [Finite G] {C K : Subgroup G} (hCK : C ≤ K)
     (hC : (C.subgroupOf K).Normal) : O C ≤ O K := by
   have hKC : K ≤ normalizer (C : Set G) := (normal_subgroupOf_iff_le_normalizer hCK).mp hC
-  refine le_O_of_normal ((O_le C).trans hCK)
-    ((normal_subgroupOf_iff_le_normalizer ((O_le C).trans hCK)).mpr
+  refine le_O_of_normal ((G4b.O_le_self C).trans hCK)
+    ((normal_subgroupOf_iff_le_normalizer ((G4b.O_le_self C).trans hCK)).mpr
       (hKC.trans (normalizer_le_normalizer_O C))) (card_O_odd C)
 
 section SimplePerfect
 
 variable {L : Type*} [Group L] [IsSimpleGroup L]
 
-theorem exists_mul_ne_of_perfect (hL : commutator L = ⊤) : ∃ a b : L, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hbot : commutator L = ⊥ := by
-    rw [_root_.commutator_def, eq_bot_iff, commutator_le]
-    intro a _ b _
-    rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact h a b
-  obtain ⟨x, y, hxy⟩ := IsSimpleGroup.toNontrivial (G := L) |>.exists_pair_ne
-  have : (⊤ : Subgroup L) = ⊥ := hL.symm.trans hbot
-  exact hxy ((Subgroup.eq_bot_iff_forall _).mp this _ (mem_top x) ▸
-    ((Subgroup.eq_bot_iff_forall _).mp this _ (mem_top y)).symm)
-
 theorem eq_bot_of_normal_of_comm (hL : commutator L = ⊤) {N : Subgroup L} (hN : N.Normal)
     (hc : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) : N = ⊥ := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · exact h
-  · obtain ⟨a, b, hab⟩ := exists_mul_ne_of_perfect hL
+  · obtain ⟨a, b, hab⟩ := exists_ne_comm hL
     exact absurd (hc a (h ▸ mem_top a) b (h ▸ mem_top b)) hab
 
 theorem eq_bot_of_normal_of_odd [Finite L] (hL : commutator L = ⊤) {N : Subgroup L}
@@ -82,19 +69,6 @@ theorem eq_bot_of_normal_of_odd [Finite L] (hL : commutator L = ⊤) {N : Subgro
 
 end SimplePerfect
 
-theorem commutator_mul_central {u₁ u₂ z₁ z₂ : G} (h₁₂ : Commute z₁ u₂) (h₂₁ : Commute z₂ u₁)
-    (h : Commute z₁ z₂) :
-    u₁ * z₁ * (u₂ * z₂) * (u₁ * z₁)⁻¹ * (u₂ * z₂)⁻¹ = u₁ * u₂ * u₁⁻¹ * u₂⁻¹ := by
-  have e1 : u₁ * z₁ * (u₂ * z₂) * (u₁ * z₁)⁻¹ * (u₂ * z₂)⁻¹ =
-      u₁ * (z₁ * u₂) * z₂ * z₁⁻¹ * u₁⁻¹ * z₂⁻¹ * u₂⁻¹ := by group
-  rw [e1, h₁₂.eq]
-  have e2 : u₁ * (u₂ * z₁) * z₂ * z₁⁻¹ * u₁⁻¹ * z₂⁻¹ * u₂⁻¹ =
-      u₁ * u₂ * (z₁ * z₂ * z₁⁻¹) * u₁⁻¹ * z₂⁻¹ * u₂⁻¹ := by group
-  rw [e2, h.eq, mul_inv_cancel_right]
-  have e3 : u₁ * u₂ * z₂ * u₁⁻¹ * z₂⁻¹ * u₂⁻¹ = u₁ * u₂ * (z₂ * u₁⁻¹) * z₂⁻¹ * u₂⁻¹ := by group
-  rw [e3, (h₂₁.inv_right).eq]
-  group
-
 theorem commutator_le_of_forall_mul {H U : Subgroup G} (hUH : U ≤ H)
     (hdec : ∀ h ∈ H, ∃ u ∈ U, ∃ z ∈ H, (∀ k ∈ H, Commute z k) ∧ h = u * z) :
     ⁅H, H⁆ ≤ ⁅U, U⁆ := by
@@ -104,7 +78,7 @@ theorem commutator_le_of_forall_mul {H U : Subgroup G} (hUH : U ≤ H)
   obtain ⟨u₂, hu₂, z₂, hz₂, hc₂, rfl⟩ := hdec h₂ hh₂
   have key := commutator_mem_commutator hu₁ hu₂
   rw [commutatorElement_def] at key ⊢
-  rwa [commutator_mul_central (hc₁ _ (hUH hu₂)) (hc₂ _ (hUH hu₁)) (hc₁ _ hz₂)]
+  rwa [commutator_mul_commute (hc₁ _ (hUH hu₂)) (hc₂ _ (hUH hu₁)) (hc₁ _ hz₂)]
 
 theorem surjective_of_ker_le {P L₁ L₂ : Type*} [Group P] [Finite P] [Group L₁] [Group L₂]
     [Finite L₁] (φ : P →* L₁) (ψ : P →* L₂) (hψ : Function.Surjective ψ)

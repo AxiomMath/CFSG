@@ -58,10 +58,6 @@ private theorem tAut_conj_mem_u0Sub {h : MulAut W} (hh : h ∈ u0Sub S) :
   rw [tAut_mul_jHom S p]
   exact Subgroup.mem_map.mpr ⟨(p.2, p.1), Subgroup.mem_prod.mpr ⟨hp2, hp1⟩, rfl⟩
 
-private theorem uHom_coe {K : Type} [Field K] (a : Multiplicative K) :
-    ((uHom K a : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) =
-      !![1, Multiplicative.toAdd a; 0, 1] := rfl
-
 theorem tAut_not_mem_u0Sub : tAut S ∉ u0Sub S := by
   intro hmem
   obtain ⟨p, hp, hpj⟩ := Subgroup.mem_map.mp hmem
@@ -80,7 +76,7 @@ theorem tAut_not_mem_u0Sub : tAut S ∉ u0Sub S := by
     simpa [M, w0, S.vec_jHom, S.vec_tAut, toMat_ofMat, vec_ofVec] using hw
   have h01 := congrFun (congrFun hmat 0) 1
   have h10 : (1 : S.K) = 0 := by
-    simp [uHom_coe, M, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] at h01
+    simp [CFSG.LocalAnalysis.UniquenessCase.PartTwo.coe_uHom, M, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] at h01
   exact one_ne_zero h10
 
 @[expose] def t0Sub : Subgroup (MulAut W) := u0Sub S ⊔ Subgroup.zpowers (tAut S)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec3Eight
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -40,7 +41,7 @@ theorem Sec3.exists_lift_involution' (hS : Sec3 T T₁)
     simpa [mul_assoc] using hyT
   · intro hM
     exact hab1 (hπa ▸ (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_subgroupOf.2 hM))
-  · have hyy : (y : G) * y = 1 := elemAbelian_mul_self hS.cfg.wc.1 hyT
+  · have hyy : (y : G) * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 hyT
     rw [hcoe]
     calc (g : G) * y * (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹)
         = (g : G) * ((y : G) * y) * (g : G)⁻¹ := by group
@@ -159,7 +160,7 @@ theorem Sec3.centralizer_cfgM_eq_bot_of_odd_dihedral [Finite G] (hS : Sec3 T T�
     (hx1 : QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)) ⟨x, hxX⟩ ≠ 1) :
     ∀ m ∈ cfgM T T₁, x * m * x⁻¹ = m → m = 1 := by
   obtain ⟨hcov, hprod⟩ := dihedral_cov_prod hn e hS.map_ne_bot fun s hs =>
-    elemAbelian_mul_self hS.isElemAbelian_map hs
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.isElemAbelian_map hs
   exact hS.centralizer_cfgM_eq_bot_of_odd' (fun u hu hu1 => hcov u hu hu1) hprod hxX hodd hx1
 
 end Quotient

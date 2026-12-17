@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -67,13 +69,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
           (∃ (p e : ℕ) (_ : Fact p.Prime), p ≠ 2 ∧ 1 ≤ e ∧ p ^ e % 3 = 1 ∧
             Nonempty (↥(yAlpha M X T c) ≃* projSU 3 p e))) →
           CoveredByNormalizer M X T c i ∨ CoveredByNormalizer M X T c j
-
-theorem odd_of_two_pow_mod_three {m : ℕ} (h : 2 ^ m % 3 = 2) : Odd m := by
-  rcases Nat.even_or_odd m with ⟨k, rfl⟩ | ho
-  · exfalso
-    rw [← two_mul, pow_mul, Nat.pow_mod] at h
-    norm_num at h
-  · exact ho
 
 theorem step204AscL3_of_split (hE : Step204AscL3Even) (hO : Step204AscL3Odd) : Step204AscL3 := by
   intro G _ _ A M L N c T i j P hset X hX hXM hm hL2m hYK h

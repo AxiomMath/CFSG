@@ -15,7 +15,7 @@ abbrev conjSubgroup (g : G) (A : Subgroup G) : Subgroup G :=
   A.map (MulAut.conj g).toMonoidHom
 
 theorem mem_conjSubgroup_iff {A : Subgroup G} {g x : G} :
-    x ∈ conjSubgroup g A ↔ g⁻¹ * x * g ∈ A := mem_map_conj_iff
+    x ∈ conjSubgroup g A ↔ g⁻¹ * x * g ∈ A := CGT.Foote81L6.TStruct.mem_map_conj
 
 theorem mem_conjSubgroup_of_mem {A : Subgroup G} {g a : G} (ha : a ∈ A) :
     g * a * g⁻¹ ∈ conjSubgroup g A :=
@@ -242,31 +242,6 @@ theorem tightlyEmbeddedIn : TightlyEmbeddedIn Q S :=
 
 end TightData
 
-theorem exists_mem_normalizer_not_mem [Finite G] {p : ℕ} [Fact p.Prime] {S N : Subgroup G}
-    (hS : IsPGroup p S)
-    (hNS : N ≤ S) (hne : N ≠ S) :
-    ∃ s ∈ S, s ∈ Subgroup.normalizer (N : Set G) ∧ s ∉ N := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hnc : NormalizerCondition S := Group.normalizerCondition_of_isNilpotent
-  have hlt : N.subgroupOf S < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hne (le_antisymm hNS fun x hx => ?_)
-    have : (⟨x, hx⟩ : S) ∈ N.subgroupOf S := by rw [h]; exact Subgroup.mem_top _
-    exact this
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
-  refine ⟨(x : G), x.2, ?_, hxn⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  by_cases hgS : g ∈ S
-  · have := (Subgroup.mem_normalizer_iff.mp hx) ⟨g, hgS⟩
-    exact this
-  · have hg1 : g ∉ N := fun h => hgS (hNS h)
-    have hg2 : (x : G) * g * (x : G)⁻¹ ∉ N := fun h => by
-      have h1 := S.mul_mem (S.mul_mem (S.inv_mem x.2) (hNS h)) x.2
-      have h3 : (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) = g := by group
-      rw [h3] at h1
-      exact hgS h1
-    exact ⟨fun h => absurd h hg1, fun h => absurd h hg2⟩
-
 namespace TightData
 
 variable [Finite G] {K H Q S : Subgroup G} (d : TightData K H Q S)
@@ -278,7 +253,7 @@ theorem card_sq_le_card_normalizer (hS : ¬ S ≤ Subgroup.normalizer (Q : Set G
   have hNS : N ≤ S := inf_le_left
   have hQN : Q ≤ N := le_inf d.le_S Subgroup.le_normalizer
   have hne : N ≠ S := fun e => hS (e ▸ inf_le_right)
-  obtain ⟨x, hxS, hxN, hxnot⟩ := exists_mem_normalizer_not_mem d.two hNS hne
+  obtain ⟨x, hxS, hxN, hxnot⟩ := AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem d.two hNS hne
   have hxQ : conjSubgroup x Q ≠ Q := fun e => hxnot ⟨hxS, conjSubgroup_eq_self_iff.mp e⟩
   have hle : conjSubgroup x Q ≤ N := by
     rw [← conjSubgroup_eq_self_iff.mpr hxN]

@@ -1,17 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.OddStandard.AltStdSmall4.GL62
 
 open scoped Matrix
-
-theorem add_self_eq_zero' (w : Fin 3 → ZMod 2) : w + w = 0 := by
-  have h : ∀ a : ZMod 2, a + a = 0 := by decide
-  funext i
-  exact h (w i)
 
 @[expose] def T₁ : Set (Fin 6 → ZMod 2) := Set.range fun w : Fin 3 → ZMod 2 => Fin.append 0 w
 
@@ -86,9 +83,9 @@ theorem z0_mem_pairStab : z₀ ∈ pairStab := by
   · rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
     exact ⟨w, by dsimp only; rw [z0_mulVec, zero_add]⟩
   · rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
-    exact ⟨w, by dsimp only; rw [z0_mulVec, add_self_eq_zero']⟩
+    exact ⟨w, by dsimp only; rw [z0_mulVec, add_self_v]⟩
   · rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
-    exact ⟨w, by dsimp only; rw [z0_mulVec, add_self_eq_zero']⟩
+    exact ⟨w, by dsimp only; rw [z0_mulVec, add_self_v]⟩
   · rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
     exact ⟨w, by dsimp only; rw [z0_mulVec, zero_add]⟩
 
@@ -293,3 +290,24 @@ theorem MG_le_normalizer :
   MG_le_normC.trans normC_le_normalizer
 
 end CFSG.OddStandard.AltStdSmall4.GL62
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Matrix
+open CFSG.OddStandard.AltStdSmall4.GL62
+
+public theorem n24_cGL_mem_MS : cGL ∈ MS := by
+  let A0 : GL (Fin 3) (ZMod 2) :=
+    ⟨!![0, 0, 1; 0, 1, 0; 1, 0, 0], !![0, 0, 1; 0, 1, 0; 1, 0, 0], by decide, by decide⟩
+  let A1 : GL (Fin 3) (ZMod 2) :=
+    ⟨!![1, 1, 0; 0, 1, 0; 0, 1, 1], !![1, 1, 0; 0, 1, 0; 0, 1, 1], by decide, by decide⟩
+  have e : cGL = (dg A0 * z₀) * gS * (dg A1 * z₀) * gS * dg A0 := by
+    refine Units.ext ?_
+    decide
+  rw [e]
+  have hS : gS ∈ MS := Subgroup.mem_sup_right (Subgroup.mem_zpowers gS)
+  exact MS.mul_mem (MS.mul_mem (MS.mul_mem (MS.mul_mem (MS.mul_mem (n24_dg_mem_MS A0)
+    n24_z0_mem_MS) hS) (MS.mul_mem (n24_dg_mem_MS A1) n24_z0_mem_MS)) hS) (n24_dg_mem_MS A0)
+
+end CFSG.OddStandard.HigherRank.YamadaG23

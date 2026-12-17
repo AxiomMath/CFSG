@@ -158,7 +158,7 @@ theorem card_le_three_of_le_parabolic_singleton [Finite K] [CharP K 2] (hK : Nat
     rw [Sylow.card_eq_multiplicity R, card_SL2_eight hK]
     have h504 : (504 : ℕ).factorization 3 = 2 := by
       have h : (504 : ℕ) = 3 ^ 2 * 56 := by norm_num
-      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.factorization_pow_self Nat.prime_three,
         Nat.factorization_eq_zero_of_not_dvd (show ¬ (3 : ℕ) ∣ 56 by norm_num)]
     rw [h504]

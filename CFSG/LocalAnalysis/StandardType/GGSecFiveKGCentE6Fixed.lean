@@ -91,10 +91,10 @@ theorem theta_add_self_eq_sum_E6 {w : WeylGroup Tag.E6} {ε : ℕ} (hε : ε % 2
   have hm : ∀ m, g m.succ = -(g 0 * iform v (r m)) := by
     intro m
     have h := congrArg (fun x => iform x (r m)) hg
-    simp only [iform_add_left_E6, iform_sum_left_E6, iform_smul_left_E6,
+    simp only [iform_add_left_E6, iform_sum_left_E6, TablePThreeKG.tableZCube_iform_smul_left,
       iform_zero_left_E6] at h
     rw [Finset.sum_eq_single m (fun k _ hk => by rw [horth k m hk, mul_zero])
-      (fun h => absurd (Finset.mem_univ m) h), iform_self_eq_two_of_isRoot_E6 (hroot m)] at h
+      (fun h => absurd (Finset.mem_univ m) h), HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (hroot m)] at h
     have hth : iform (thetaLinE6 w v) (r m) = iform v (r m) := by
       have h' := thetaLinE6_iso w v (r m)
       rwa [hfix' m] at h'

@@ -100,7 +100,7 @@ private theorem commute_nu_of_mid (hn : 3 ≤ n) {i j : ℤ} (hj2 : 2 * j = 2 * 
   have hcomm : ⁅v, x⁆ ∈ win T.U (j + 1) (i + n - 1) := by
     have hx' : ⁅x, v⁆ ∈ win T.U (j + 1) (i + n - 1) := by
       have h := T.comm j (i + n) hj (by omega) x hx v hv
-      refine _root_.IsConcreteLE.le_iff.mp ?_ h
+      refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
       refine iSup₂_le fun k hk => ?_
       have hk1 : j + 1 ≤ k := by linarith [hk.1]
       have hk2 : k ≤ i + n - 1 := by linarith [hk.2]
@@ -287,7 +287,7 @@ theorem lemma212_iii (hn : 3 ≤ n) {i j : ℤ} (hij : i < j) (hj : 2 * j < 2 * 
     group
   have hA : ⁅vb⁻¹, mx⁆ ∈ win T.U (i + 1) (2 * i + n - j - 1) := by
     have h := T.comm i (2 * i + n - j) (by omega) (by omega) vb⁻¹ hvb' mx hmx
-    refine _root_.IsConcreteLE.le_iff.mp ?_ h
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
     refine iSup₂_le fun k hk => ?_
     have hk1 : i + 1 ≤ k := by linarith [hk.1]
     have hk2 : k ≤ 2 * i + n - j - 1 := by linarith [hk.2]
@@ -297,7 +297,7 @@ theorem lemma212_iii (hn : 3 ≤ n) {i j : ℤ} (hij : i < j) (hj : 2 * j < 2 * 
     have hcomm : ⁅v, x⁆ ∈ win T.U (j + 1) (i + n - 1) := by
       have hx' : ⁅x, v⁆ ∈ win T.U (j + 1) (i + n - 1) := by
         have h := T.comm j (i + n) (by omega) (by omega) x hx v hv
-        refine _root_.IsConcreteLE.le_iff.mp ?_ h
+        refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
         refine iSup₂_le fun k hk => ?_
         have hk1 : j + 1 ≤ k := by linarith [hk.1]
         have hk2 : k ≤ i + n - 1 := by linarith [hk.2]
@@ -522,7 +522,7 @@ theorem lemma29 (hn : 3 ≤ n) {u v : G} (hu : u ∈ T.U 1) (hu1 : u ≠ 1) (hv 
     have h := T.comm (1 : ℤ) (n : ℤ) (by omega) (by omega) u hu v hv
     have he : u * v * u⁻¹ * v⁻¹ = ⁅u, v⁆ := by simp [commutatorElement_def]
     rw [he] at h
-    refine _root_.IsConcreteLE.le_iff.mp ?_ h
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
     refine iSup₂_le fun j hj => ?_
     obtain ⟨hj1, hj2⟩ := hj
     exact le_iSup₂_of_le j ⟨by omega, by omega⟩ le_rfl
@@ -828,7 +828,7 @@ theorem lemma29 (hn : 3 ≤ n) {u v : G} (hu : u ∈ T.U 1) (hu1 : u ≠ 1) (hv 
       have h := T.comm ((k : ℤ) + 1) ((k : ℤ) + n) (by omega) (by omega)
         z hzmem c hcmem
       have h' : ⁅z, c⁆ ∈ win T.U ((k : ℤ) + 2) ((k : ℤ) + n - 1) := by
-        refine _root_.IsConcreteLE.le_iff.mp ?_ h
+        refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
         refine iSup₂_le fun t ht => ?_
         obtain ⟨ht1, ht2⟩ := ht
         exact le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl

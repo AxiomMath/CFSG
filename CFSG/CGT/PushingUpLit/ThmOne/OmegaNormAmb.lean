@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.ThmOne.OmegaNormModel
 public import CFSG.CGT.PushingUpLit.ThmOne.AmbKSharp
 public import CFSG.CGT.PushingUpLit.ThmOne.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -17,23 +18,6 @@ open scoped commutatorElement
 namespace OmegaNorm
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_of_le_omega {V W : Subgroup G} (hV : IsElemAbelian 2 V) (hWV : W ≤ V) :
-    IsElemAbelian 2 W := CFSG.Open.IsElemAbelian.mono hV hWV
-
-theorem mem_normalizer_commutator_omega [Finite G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  have h1 : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨c, hc, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hH c).mp hc
-  have h2 : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨c, hc, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hK c).mp hc
-  have := Subgroup.commutator_mono h1 h2
-  rw [← Subgroup.map_commutator] at this
-  exact this ⟨x, hx, rfl⟩
 
 theorem exists_mulEquiv_isModelAct {D W : Subgroup G} (hDW : D ≤ Subgroup.normalizer (W : Set G))
     {Sg M : Type} [Group Sg] [CommGroup M] {act : Sg → M → M} (hnat : IsNatBy act D W)
@@ -100,7 +84,7 @@ theorem commOn_irreducible_of_isShortGroup [Finite G] {W Y : Subgroup G} (hW : I
   have hNn : ∀ g ∈ Y, ∀ x ∈ J.map W.subtype, g * x * g⁻¹ ∈ J.map W.subtype := by
     rintro g hg _ ⟨j, hj, rfl⟩
     have hmem : conjAct W ⟨g, hYW hg⟩ ∈ autOn Y W := ⟨⟨g, hYW hg⟩, hg, rfl⟩
-    exact ⟨_, hJ _ hmem j hj, BHS.conjAct_apply' W ⟨g, hYW hg⟩ j⟩
+    exact ⟨_, hJ _ hmem j hj, AutOn.coe_conjAct_apply W ⟨g, hYW hg⟩ j⟩
   rcases blockU_irred_of_short hY _ hZN hNU hNn with h | h
   · left
     exact Subgroup.map_injective W.subtype_injective (h.trans hC.symm)
@@ -114,39 +98,22 @@ theorem commOn_inf_fixOn_lt_of_isShortGroup [Finite G] {W Y : Subgroup G}
   rw [← Subgroup.map_lt_map_iff_of_injective W.subtype_injective, hU, hC]
   exact blockZ_lt_of_short hY
 
-theorem conjAct_normalizes_autOn {D W : Subgroup G} {r : G}
-    (hrW : r ∈ Subgroup.normalizer (W : Set G)) (hrD : r ∈ Subgroup.normalizer (D : Set G)) :
-    conjAct W ⟨r, hrW⟩ ∈ Subgroup.normalizer (autOn D W : Set (MulAut ↥W)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨r, hrW⟩ * x * ⟨r, hrW⟩⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
-    exact (Subgroup.mem_normalizer_iff.mp hrD x).mp hx
-  · rintro ⟨x, hx, hxs⟩
-    refine ⟨⟨r, hrW⟩⁻¹ * x * ⟨r, hrW⟩, ?_, ?_⟩
-    · have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem hrD) x).mp hx
-      rw [inv_inv] at h1
-      exact h1
-    · rw [map_mul, map_mul, map_inv, hxs]
-      group
-
 theorem conjAct_commute_of_commutator_mem {V W Y : Subgroup G} (hV : IsElemAbelian 2 V)
     (hWV : W ≤ V) {r : G} (hrW : r ∈ Subgroup.normalizer (W : Set G))
     (hrc : ∀ y ∈ Y, ⁅r, y⁆ ∈ V) :
     ∀ y ∈ autOn Y W, conjAct W ⟨r, hrW⟩ * y = y * conjAct W ⟨r, hrW⟩ := by
   rintro _ ⟨y, hy, rfl⟩
   refine MulEquiv.ext fun w => Subtype.ext ?_
-  simp only [MulAut.mul_apply, BHS.conjAct_apply']
+  simp only [MulAut.mul_apply, AutOn.coe_conjAct_apply]
   have hc : ⁅r, (y : G)⁆ ∈ V := hrc y hy
   have hyw : (y : G) * w * (y : G)⁻¹ ∈ W := by
-    rw [← BHS.conjAct_apply' W y w]
+    rw [← AutOn.coe_conjAct_apply W y w]
     exact (conjAct W y w).2
   have hrw : (y : G) * (r * w * r⁻¹) * (y : G)⁻¹ ∈ W := by
     have h1 : r * w * r⁻¹ ∈ W := by
-      rw [← BHS.conjAct_apply' W ⟨r, hrW⟩ w]
+      rw [← AutOn.coe_conjAct_apply W ⟨r, hrW⟩ w]
       exact (conjAct W ⟨r, hrW⟩ w).2
-    rw [← BHS.conjAct_apply' W y ⟨_, h1⟩]
+    rw [← AutOn.coe_conjAct_apply W y ⟨_, h1⟩]
     exact (conjAct W y ⟨_, h1⟩).2
   have := hV.1
   have hcomm : ⁅r, (y : G)⁆ * ((y : G) * (r * w * r⁻¹) * (y : G)⁻¹) =
@@ -176,9 +143,9 @@ theorem omega_setup [Finite G] {V Y D : Subgroup G} (hV : IsElemAbelian 2 V)
       Nat.card ↥⁅D, V⁆ = 2 ^ (4 * n) ∧ Nat.card ↥(commOn hW Y) = 2 ^ (3 * n) := by
   obtain ⟨-, -, -, -, n, hn, hnat, hWC, -, -, -, -, -, -, hcardU⟩ := hO
   have hWV : ⁅D, V⁆ ≤ V := commutator_le_of_le_normalizer hDV
-  have hW : IsElemAbelian 2 ⁅D, V⁆ := isElemAbelian_of_le_omega hV hWV
+  have hW : IsElemAbelian 2 ⁅D, V⁆ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hV hWV
   have hDW : D ≤ Subgroup.normalizer ((⁅D, V⁆ : Subgroup G) : Set G) := fun d hd =>
-    mem_normalizer_commutator_omega (Subgroup.le_normalizer hd) (hDV hd)
+    mem_normalizer_commutator (Subgroup.le_normalizer hd) (hDV hd)
   have hYW := hYD.trans hDW
   have hWY : ⁅Y, ⁅D, V⁆⁆ = blockU Y := commutator_commutator_eq_blockU hYD hDV hY.residual_eq hU
   obtain ⟨hUmap, -⟩ := map_commOn_eq_blockU hW hYW hWY

@@ -51,10 +51,10 @@ theorem ggPhiTwoD0_frameSpan_le_rootSpan {L : Type} [Field L] :
     frameSpan L ≤ rootSpan .E7 L e7A1D6Roots := by
   rw [frameSpan]
   refine iSup_le fun i => ?_
-  rw [range_rootSL2_of_isRoot (e7Frame_isRoot i)]
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (e7Frame_isRoot i)]
   exact sup_le
-    (rootSubgroup_le_rootSpan (frameE7Root_mem_e7A1D6Roots i))
-    (rootSubgroup_le_rootSpan (e7A1D6Roots_neg_mem (frameE7Root_mem_e7A1D6Roots i)))
+    (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (frameE7Root_mem_e7A1D6Roots i))
+    (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (e7A1D6Roots_neg_mem (frameE7Root_mem_e7A1D6Roots i)))
 
 theorem ggPhiTwoD0_torus_le_rootSpan {L : Type} [Field L]
     (hsq : ∀ x : L, ∃ z : L, z ^ 2 = x) :

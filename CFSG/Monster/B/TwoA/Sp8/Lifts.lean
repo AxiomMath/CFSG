@@ -14,6 +14,7 @@ public import CFSG.Certificates.Kernel.AxisPlane.Orbit
 public import Certificates.Data.Kernel.VisFrame.Gens
 public import CFSG.Monster.B.TwoA.Co2Inv.RowsInputs
 public import CFSG.Monster.B.TwoA.Co2Inv.CentOrder
+import CFSG.Shared.Monster.B.Cbar.FourGroupSpin_2
 
 public noncomputable section
 
@@ -27,18 +28,9 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Co2Inv CFSG.Monster.B.Rep4371
   CFSG.Monster.B.TwoA.Census
 
-theorem foldP_checks :
-    (∀ v w : Fin 8 → ZMod 2, foldP (v + w) = Model.Pauli.mul (foldP v) (foldP w)) ∧
-    (∀ k : Fin 8, foldP (Pi.single k 1) = liftP k) ∧
-    (∀ v : Fin 8 → ZMod 2, foldP v = (false, 0, 0) → v = 0) ∧
-    (∀ v : Fin 8 → ZMod 2, foldP v = (false, 0, 191) → v = Pi.single 7 1) ∧
-    (∀ v : Fin 8 → ZMod 2, (foldP v).2.1 < 2 ^ 12 ∧ (foldP v).2.2 < 2 ^ 12) ∧
-    (∀ v : Fin 8 → ZMod 2, Model.conjYN 3 (foldP v) = foldP v) :=
-  Certificates.certificate3057
-
 theorem PhiQ_add (v w : Fin 8 → ZMod 2) : PhiQ (v + w) = PhiQ v *
     PhiQ w := by
-  rw [PhiQ, foldP_checks.1, pauliQ_mul]
+  rw [PhiQ, Certificates.certificate3057.1, pauliQ_mul]
   rfl
 
 theorem PhiQ_comm (v w : Fin 8 → ZMod 2) : PhiQ v * PhiQ w = PhiQ w *
@@ -47,7 +39,7 @@ theorem PhiQ_comm (v w : Fin 8 → ZMod 2) : PhiQ v * PhiQ w = PhiQ w *
 
 theorem PhiQ_single (k : Fin 8) : PhiQ (Pi.single k 1) = pauliQ
     (liftP k) := by
-  rw [PhiQ, foldP_checks.2.1]
+  rw [PhiQ, Certificates.certificate3057.2.1]
 
 theorem PhiQ_seven : PhiQ (Pi.single 7 1) = rStar := by
   rw [PhiQ_single, rStar_eq]
@@ -64,7 +56,7 @@ theorem PhiQ_eq_one_iff (v : Fin 8 → ZMod 2) : PhiQ v = 1 ↔ v = 0 :=
   · have h0 : pauliQ (foldP v) = pauliQ (false, 0, 0) := by
       rw [show pauliQ (false, 0, 0) = 1 from pauliQ_sqPauli_one]
       exact h
-    exact foldP_checks.2.2.1 v (pauliQ_injective_box (foldP_checks.2.2.2.2.1 v)
+    exact Certificates.certificate3057.2.2.1 v (pauliQ_injective_box (Certificates.certificate3057.2.2.2.2.1 v)
       ⟨by norm_num, by norm_num⟩ h0)
   · subst h
     have h0 : PhiQ 0 * PhiQ 0 = PhiQ 0 * 1 := by rw [← PhiQ_add, add_zero, mul_one]
@@ -76,7 +68,7 @@ theorem PhiQ_eq_rStar_iff (v : Fin 8 → ZMod 2) : PhiQ v = rStar ↔ v =
   have h0 : pauliQ (foldP v) = pauliQ (false, 0, 191) := by
     rw [rStar_eq] at h
     exact h
-  exact foldP_checks.2.2.2.1 v (pauliQ_injective_box (foldP_checks.2.2.2.2.1 v)
+  exact Certificates.certificate3057.2.2.2.1 v (pauliQ_injective_box (Certificates.certificate3057.2.2.2.2.1 v)
     ⟨by norm_num, by norm_num⟩ h0)
 
 @[expose] def PhiC (v : Fin 8 → ZMod 2) : Cgen :=
@@ -125,13 +117,13 @@ theorem PhiC_eq_one_iff (v : Fin 8 → ZMod 2) : PhiC v = 1 ↔ v = 0 :=
   constructor
   · intro h
     have h' : rhoEquiv (PhiQ v) = rhoEquiv 1 := by
-      rw [rhoEquiv_one']
+      rw [Short.rhoEquiv_one]
       exact congrArg Subtype.val h
     exact rhoEquiv_injective h'
   · intro h
     apply Subtype.ext
     show rhoEquiv (PhiQ v) = 1
-    rw [h, rhoEquiv_one']
+    rw [h, Short.rhoEquiv_one]
 
 theorem PhiD_eq_one_iff (v : Fin 8 → ZMod 2) : PhiD v = 1 ↔ v = 0 ∨ v
     = Pi.single 7 1 := by
@@ -145,7 +137,7 @@ theorem PhiD_single_zero : PhiD (Pi.single 0 1) = xhat := by
   have h : PhiC (Pi.single 0 1) = xC := Subtype.ext (by
     show rhoEquiv (PhiQ (Pi.single 0 1)) = xmat
     rw [PhiQ_single, xmat]
-    exact congrArg rhoEquiv pauliQ_z)
+    exact congrArg rhoEquiv CFSG.Monster.B.TwoA.Census.pauliQ_z)
   show iotaD (kappa (PhiC (Pi.single 0 1))) = piD (inclGen xC)
   rw [h, iotaD_kappa]
 

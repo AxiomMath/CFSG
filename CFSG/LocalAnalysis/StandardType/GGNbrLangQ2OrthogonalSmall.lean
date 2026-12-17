@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangRegKG
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1TorLinLift
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1TorLinMark
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2CoverData
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -57,7 +58,7 @@ theorem q2_orthogonalPlus_d3
   obtain ⟨F, hFld, hFfin, hFcard, hcont⟩ := hrawA3
   let : Field F := hFld
   let : Finite F := hFfin
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   obtain ⟨-, -, θL, hfit, hsplit, hNL, hact⟩ := hcont
   obtain ⟨-, -, -, hn2, hKcard⟩ :=
     q2RowFits_orthogonalPlus_parameters hlabΛ hfit
@@ -123,7 +124,7 @@ theorem q2_orthogonalPlus_d3
     have h3odd : Odd 3 := by norm_num
     have hFodd : Odd (Nat.card F - 1) := by
       rw [hFcard]
-      exact CFSG.StandardType.ggOdd_two_pow_sub_one hn1
+      exact odd_two_pow_sub_one' hn1
     exact (h3odd.mul hFodd).of_dvd_nat hdvd
   let Jsub : Subgroup ↥L := J.subgroupOf L
   let J0 : Subgroup R := Jsub.map (q2CoverMap θL)

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.E64F
 public import CFSG.Quasithin.Vol2.KGFactE64Inputs
 public import Mathlib.Data.List.Sort
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -12,38 +14,6 @@ open CFSG.Quasithin.H13.KGE64 CFSG.QuasithinUnique.Ch1.SporLat
 
 @[expose] def Good (n : Nat) (t : Array Nat) (f : Nat → Nat) : Prop :=
   t.size = n ∧ ∀ p < n, t.getD p 0 = f p ∧ f p < n
-
-theorem all_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self,
-      ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem fa_append {α β : Type} {R : α → β → Prop} {l1 m1 : List α} {l2 m2 : List β}
-    (h1 : List.Forall₂ R l1 l2) (h2 : List.Forall₂ R m1 m2) : List.Forall₂ R (l1 ++ m1) (l2 ++ m2) := by
-  induction h1 with
-  | nil => exact h2
-  | cons r _ ih => exact List.Forall₂.cons r ih
-
-theorem fa_filter {α β : Type} {R : α → β → Prop} {P : α → Bool} {Q : β → Bool}
-    (hPQ : ∀ a b, R a b → P a = Q b) {l1 : List α} {l2 : List β} (h : List.Forall₂ R l1 l2) :
-    List.Forall₂ R (l1.filter P) (l2.filter Q) := by
-  induction h with
-  | nil => exact List.Forall₂.nil
-  | @cons a b _ _ r _ ih =>
-    rw [List.filter_cons, List.filter_cons, hPQ a b r]
-    cases Q b
-    · exact ih
-    · exact List.Forall₂.cons r ih
-
-theorem fa_all {α β : Type} {R : α → β → Prop} {P : α → Bool} {Q : β → Bool}
-    (hPQ : ∀ a b, R a b → P a = Q b) {l1 : List α} {l2 : List β} (h : List.Forall₂ R l1 l2) :
-    l1.all P = l2.all Q := by
-  induction h with
-  | nil => rfl
-  | @cons a b _ _ r _ ih => rw [List.all_cons, List.all_cons, hPQ a b r, ih]
 
 theorem getD_map_arr {t : Array Nat} {h : Nat → Nat} {p : Nat} (hp : p < t.size) :
     (t.map h).getD p 0 = h (t.getD p 0) := by
@@ -107,13 +77,13 @@ theorem ev_eq {n : Nat} {ts : List (Array Nat)} {fs : List (Nat → Nat)}
 theorem isId_eq {n : Nat} {B : List Nat} (hB : ∀ b ∈ B, b < n) {ts : List (Array Nat)}
     {fs : List (Nat → Nat)} (h : List.Forall₂ (Good n) ts fs) : isId B ts = isIdF B fs := by
   unfold isId isIdF
-  exact all_congr' fun p hp => by rw [(ev_eq h p (hB p hp)).1]
+  exact all_eq_of fun p hp => by rw [(ev_eq h p (hB p hp)).1]
 
 theorem eqOn_eq {n : Nat} {B : List Nat} (hB : ∀ b ∈ B, b < n) {us vs : List (Array Nat)}
     {fu fv : List (Nat → Nat)} (hu : List.Forall₂ (Good n) us fu)
     (hv : List.Forall₂ (Good n) vs fv) : eqOn B us vs = eqOnF B fu fv := by
   unfold eqOn eqOnF
-  exact all_congr' fun p hp => by rw [(ev_eq hu p (hB p hp)).1, (ev_eq hv p (hB p hp)).1]
+  exact all_eq_of fun p hp => by rw [(ev_eq hu p (hB p hp)).1, (ev_eq hv p (hB p hp)).1]
 
 theorem fa_replicate {n : Nat} {y : Array Nat} {f : Nat → Nat} (hy : Good n y f) :
     ∀ k, List.Forall₂ (Good n) (List.replicate k y) (List.replicate k f)
@@ -149,7 +119,7 @@ theorem commAll_eq {n : Nat} {B : List Nat} (hB : ∀ b ∈ B, b < n) {pw : Arra
     {fa fb : Nat → Nat} (ha : Good n a fa) (hb : Good n b fb) :
     commAll B pw a b = commAllF B Y fa fb := by
   unfold commAll commAllF
-  refine all_congr' fun i hi => all_congr' fun j hj => ?_
+  refine all_eq_of fun i hi => all_eq_of fun j hj => ?_
   rw [List.mem_range] at hi hj
   exact eqOn_eq hB (fa_append (fa_cj hpw ha (by omega)) (fa_cj hpw hb (by omega)))
     (fa_append (fa_cj hpw hb (by omega)) (fa_cj hpw ha (by omega)))
@@ -158,14 +128,14 @@ theorem pairCheck_eq {n : Nat} {B : List Nat} (hB : ∀ b ∈ B, b < n) {y : Arr
     {fy : Nat → Nat} (hy : Good n y fy) {ts : List (Array Nat)} {fs : List (Nat → Nat)}
     (hts : List.Forall₂ (Good n) ts fs) : pairCheck n B y ts = pairCheckF B fy fs := by
   unfold pairCheck pairCheckF
-  refine all_congr' fun k _ => ?_
+  refine all_eq_of fun k _ => ?_
   have hpw : ∀ i < 8, Good n ((powers n (tPow n y k)).getD i #[]) (fy^[k])^[i] := by
     intro i hi
     rw [powers_getD n _ hi]
     exact good_pow (good_pow hy k) i
   dsimp only
-  refine fa_all (fun a fa ha => ?_) (fa_filter (fun a fa ha => condA_eq hB hpw ha) hts)
-  refine fa_all (fun b fb hb => ?_) (fa_filter (fun b fb hb => condB_eq hB hpw hb) hts)
+  refine all_f2 (fun a fa ha => ?_) (fa_filter (fun a fa ha => condA_eq hB hpw ha) hts)
+  refine all_f2 (fun b fb hb => ?_) (fa_filter (fun b fb hb => condB_eq hB hpw hb) hts)
   rw [commAll_eq hB hpw ha hb]
 
 theorem insO_eq (a : Nat) : ∀ l : List Nat, insO a l = l.orderedInsert (· ≤ ·) a
@@ -231,7 +201,7 @@ theorem e64_sound {n : Nat} {B : List Nat} {ltabs : Array (Array Nat)} {L : Nat 
     exact h5
   · rw [List.all_map]
     rw [← h6]
-    refine all_congr' fun w hw => all_congr' fun Lb hLb => ?_
+    refine all_eq_of fun w hw => all_eq_of fun Lb hLb => ?_
     have e : Lb.map (fun p => (wordTabA ltabs n w).getD p 0) = Lb.map (wordF L w) :=
       List.map_congr_left fun p hp => ((good_word hL (hw2 w hw)).2 p (hlab Lb hLb p hp)).1
     simp only [ptAct, e, sortN_eq]
@@ -241,3 +211,23 @@ theorem e64_sound {n : Nat} {B : List Nat} {ltabs : Array (Array Nat)} {L : Nat 
 end CFSG.KC.E64F
 
 end
+
+namespace CFSG.KD.J1Dc
+open CFSG.KC.E64F
+set_option maxRecDepth 100000
+
+public theorem _root_.CFSG.KC.DcK.chkAll_of_chkAllK_good_congr {n : ℕ} {t : Array ℕ} {f g : ℕ → ℕ} (h : Good n t f) (e : ∀ p < n, f p = g p) :
+    Good n t g :=
+  ⟨h.1, fun p hp => by rw [← e p hp]; exact h.2 p hp⟩
+
+end CFSG.KD.J1Dc
+
+namespace CFSG.KD.J27031
+open CFSG.KC.E64F
+set_option maxRecDepth 100000
+
+public theorem good_ofFn {n : Nat} {f : Nat → Nat} (hf : ∀ p < n, f p < n) :
+    Good n (Array.ofFn (n := n) fun i => f i.val) f :=
+  ⟨Array.size_ofFn, fun p hp => ⟨by simp [Array.getD_eq_getD_getElem?, hp], hf p hp⟩⟩
+
+end CFSG.KD.J27031

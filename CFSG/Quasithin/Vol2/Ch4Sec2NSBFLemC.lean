@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBKStd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,19 +12,16 @@ namespace CFSG.Quasithin.H13.Ch4.NSB
 
 open Matrix
 
-private theorem nsbfc_zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
-  decide
-
 private theorem nsbfc_map_smul {j n : ℕ} (ι : (Fin j → ZMod 2) →+ (Fin n → ZMod 2))
     (c : ZMod 2) (w : Fin j → ZMod 2) : ι (c • w) = c • ι w := by
-  rcases nsbfc_zmod_two_cases c with rfl | rfl <;> simp
+  rcases zmod2_cases c with rfl | rfl <;> simp
 
 theorem exists_functional_sep {j : ℕ} {w₀ w₁ : Fin j → ZMod 2} (hw₁ : w₁ ≠ 0) (hne : w₁ ≠ w₀) :
     ∃ f : (Fin j → ZMod 2) →+ ZMod 2, f w₀ = 0 ∧ f w₁ = 1 := by
   have hnot : w₁ ∉ Submodule.span (ZMod 2) {w₀} := by
     rw [Submodule.mem_span_singleton]
     rintro ⟨a, rfl⟩
-    rcases nsbfc_zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · exact hw₁ (by simp)
     · exact hne (by simp)
   obtain ⟨f, hfw₁, hfmap⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hnot inferInstance
@@ -32,7 +30,7 @@ theorem exists_functional_sep {j : ℕ} {w₀ w₁ : Fin j → ZMod 2} (hw₁ : 
       Submodule.mem_map_of_mem (Submodule.mem_span_singleton_self w₀)
     rw [hfmap, Submodule.mem_bot] at hmem
     exact hmem
-  have hf1 : f w₁ = 1 := (nsbfc_zmod_two_cases _).resolve_left hfw₁
+  have hf1 : f w₁ = 1 := (zmod2_cases _).resolve_left hfw₁
   exact ⟨f.toAddMonoidHom, hf0, hf1⟩
 
 theorem exists_gl_extend_transvection {n j : ℕ} (ι : (Fin j → ZMod 2) →+ (Fin n → ZMod 2))

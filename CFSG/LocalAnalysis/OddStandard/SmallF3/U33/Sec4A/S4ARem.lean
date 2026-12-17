@@ -33,9 +33,6 @@ theorem tG_inf_four (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
 theorem card_S_seven (hc : Ctx4 t L S x₁ x₂ lam rho tau) : Nat.card S = 2 ^ 7 :=
   S4A.card_S_of hc.toCtx hc.l43
 
-theorem m12Rel (hc : Ctx4 t L S x₁ x₂ lam rho tau) : M12Rel x₁ x₂ lam tau :=
-  S4A.m12Rel_of_ctx hc.toCtx hc.l44.1
-
 theorem S_eq_prod (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
     S = zpowers t ⊔ m12Grp x₁ x₂ lam tau ∧ zpowers t ⊓ m12Grp x₁ x₂ lam tau = ⊥ :=
   S4A.S_eq_prod_of hc.toCtx hc.l43 hc.l44.1

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.BenesSound
 import Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -9,18 +13,12 @@ namespace CFSG.KC.YModel.Sch
 
 open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop CFSG.KC.Benes CFSG.KC.YModel
 
-theorem blt_false' {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false :=
-  Bool.eq_false_iff.mpr fun h' => h (Nat.blt_eq.mp h')
-
-theorem testBit_ones' (W q : Nat) : (ones W).testBit q = decide (q < W) := by
-  rw [ones_eq, Nat.testBit_two_pow_sub_one]
-
 theorem stBit_eq (k i : Nat) : KDense.stBit k i = if i < k then k - 1 - i else i + 1 - k := by
   unfold KDense.stBit
   by_cases h : i < k
   · rw [Nat.blt_eq.mpr h, ite_eq_left h]
     rfl
-  · rw [blt_false' h, ite_eq_right h]
+  · rw [blt_false h, ite_eq_right h]
     rfl
 
 theorem stBit_rev {k i : Nat} (hi : i < 2 * k - 1) :
@@ -32,29 +30,10 @@ theorem stageShift_rev {k i : Nat} (hi : i < 2 * k - 1) :
     stageShift k i = stageShift k (2 * k - 1 - 1 - i) := by
   rw [stageShift_eq, stageShift_eq, stBit_rev hi]
 
-theorem testBit_orRec (f : Nat → Nat) (q : Nat) : ∀ c,
-    (Nat.rec (motive := fun _ => Nat) 0 (fun i acc => Nat.lor acc (f i)) c).testBit q = true ↔
-      ∃ i < c, (f i).testBit q = true
-  | 0 => by
-    change Nat.testBit 0 q = true ↔ _
-    simp
-  | c + 1 => by
-    change (Nat.lor (Nat.rec (motive := fun _ => Nat) 0 (fun i acc => Nat.lor acc (f i)) c)
-      (f c)).testBit q = true ↔ _
-    rw [nlor, Nat.testBit_or, Bool.or_eq_true, testBit_orRec f q c]
-    constructor
-    · rintro (⟨i, hi, h⟩ | h)
-      · exact ⟨i, by omega, h⟩
-      · exact ⟨c, by omega, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact Or.inl ⟨i, hi, h⟩
-      · exact Or.inr h
-
 theorem testBit_benesMask {k N i r : Nat} :
     (benesMask k N i).testBit r = (decide (r < 2 ^ k) && N.testBit (i * 2 ^ k + r)) := by
   unfold benesMask
-  rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones', Bool.and_comm]
+  rw [nland, nshr, nmul, Nat.testBit_and, Nat.testBit_shiftRight, E8TenTwoBits.ones_testBit, Bool.and_comm]
 
 theorem block_eq {W i j r : Nat} (h1 : j * W ≤ i * W + r) (h2 : i * W + r - j * W < W)
     (hr : r < W) : j = i := by
@@ -100,9 +79,9 @@ theorem benesMask_netRev {k N i : Nat} (hi : i < 2 * k - 1) :
   · rw [decide_eq_true hr, Bool.true_and, Bool.true_and]
     apply Bool.eq_iff_iff.mpr
     have hw : wid k = 2 ^ k := Nat.one_shiftLeft k
-    rw [netRev_eq, hw, testBit_orRec]
-    simp only [nshl, nland, nshr, nmul, nsub, Nat.testBit_shiftLeft, Bool.and_eq_true,
-      decide_eq_true_eq, Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones']
+    rw [netRev_eq, hw, orRec_bit]
+    simp only [CFSG.r_shl, nland, nshr, nmul, nsub, Nat.testBit_shiftLeft, Bool.and_eq_true,
+      decide_eq_true_eq, Nat.testBit_and, Nat.testBit_shiftRight, E8TenTwoBits.ones_testBit]
     constructor
     · rintro ⟨i', hi', h1, h3, h2⟩
       have e := block_eq h1 h2 hr
@@ -128,19 +107,6 @@ theorem benesPerm_netRev {k N : Nat} (r : Nat) : benesPerm k (netRev k N) r = be
   intro i _ hi
   rw [stageShift_rev (by omega : i < 2 * k - 1), benesMask_netRev (by omega : i < 2 * k - 1)]
 
-theorem recAll_intro {P : Nat → Bool} : ∀ n, (∀ i < n, P i = true) →
-    (Nat.rec (motive := fun _ => Bool) true (fun i ih => (Bool.rec false ih (P i) : Bool)) n) = true
-  | 0, _ => rfl
-  | n + 1, h => by
-    change (Bool.rec false (Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => (Bool.rec false ih (P i) : Bool)) n) (P n) : Bool) = true
-    rw [h n (by omega), recAll_intro n fun i hi => h i (by omega)]
-
-theorem bandB_intro {a b : Bool} (ha : a = true) (hb : b = true) : (Bool.rec false b a : Bool) = true := by
-  subst ha
-  subst hb
-  rfl
-
 theorem netRev_lt {k N : Nat} : netRev k N < 2 ^ ((2 * k - 1) * 2 ^ k) := by
   apply Nat.lt_pow_two_of_testBit
   intro q hq
@@ -149,10 +115,10 @@ theorem netRev_lt {k N : Nat} : netRev k N < 2 ^ ((2 * k - 1) * 2 ^ k) := by
   | true =>
   exfalso
   have hw : wid k = 2 ^ k := Nat.one_shiftLeft k
-  rw [netRev_eq, hw, testBit_orRec] at hc
+  rw [netRev_eq, hw, orRec_bit] at hc
   obtain ⟨i, hi, hb⟩ := hc
-  simp only [nshl, nland, nshr, nmul, nsub, Nat.testBit_shiftLeft, Bool.and_eq_true,
-    decide_eq_true_eq, Nat.testBit_and, testBit_ones'] at hb hi
+  simp only [CFSG.r_shl, nland, nshr, nmul, nsub, Nat.testBit_shiftLeft, Bool.and_eq_true,
+    decide_eq_true_eq, Nat.testBit_and, E8TenTwoBits.ones_testBit] at hb hi
   have e1 : (2 * k - 2 - i + 1) * 2 ^ k ≤ (2 * k - 1) * 2 ^ k := Nat.mul_le_mul_right _ (by omega)
   rw [Nat.succ_mul] at e1
   omega
@@ -161,14 +127,14 @@ theorem netOK_netRev {k N : Nat} (h : KDense.netOK k N = true) : KDense.netOK k 
   obtain ⟨-, h2⟩ := andB_true h
   have h3 := recAll_left _ h2
   unfold KDense.netOK
-  refine bandB_intro ?_ (recAll_intro _ fun i hi => ?_)
+  refine oBandI ?_ (recAll_intro _ fun i hi => ?_)
   · rw [Nat.blt_eq]
-    simp only [KDense.wK, nshl, nmul, nsub, Nat.one_shiftLeft]
+    simp only [KDense.wK, CFSG.r_shl, nmul, nsub, Nat.one_shiftLeft]
     exact netRev_lt
   · replace hi : i < 2 * k - 1 := hi
     have hi' : 2 * k - 1 - 1 - i < 2 * k - 1 := by omega
     have h4 := h3 (2 * k - 1 - 1 - i) hi'
-    simp only [Nat.beq_eq, KDense.wK, nshl, Nat.one_shiftLeft] at h4 ⊢
+    simp only [Nat.beq_eq, KDense.wK, CFSG.r_shl, Nat.one_shiftLeft] at h4 ⊢
     change Nat.land (benesMask k N (2 * k - 1 - 1 - i)) (idPlane (2 ^ k) (KDense.stBit k (2 * k - 1 - 1 - i))) = 0
       at h4
     change Nat.land (benesMask k (netRev k N) i) (idPlane (2 ^ k) (KDense.stBit k i)) = 0

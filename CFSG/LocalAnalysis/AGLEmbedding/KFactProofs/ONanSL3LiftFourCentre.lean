@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,7 +60,7 @@ theorem eq_top_of_perfect_of_dec {G : Type*} [Group G] (hG : commutator G = ⊤)
     intro a _ b _
     obtain ⟨z, hz, l, hl, rfl⟩ := hdec a
     obtain ⟨z', hz', l', hl', rfl⟩ := hdec b
-    rw [commutatorElement_mul_mul_of_mem_center hz hz']
+    rw [commutatorElement_mul_central' hz hz']
     simp only [commutatorElement_def]
     exact L.mul_mem (L.mul_mem (L.mul_mem hl hl') (L.inv_mem hl)) (L.inv_mem hl')
   rw [hG] at hcomm

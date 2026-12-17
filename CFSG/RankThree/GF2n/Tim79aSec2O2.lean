@@ -4,13 +4,24 @@ public import CFSG.RankThree.GF2n.Tim79aSec2Basic
 public import CFSG.RankThree.GF2n.Tim77Prop24Core
 public import CFSG.CGT.Timmesfeld75.Sec3Thirteen
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
-public import CFSG.Foundations
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.GF2n.Statements
 public import CFSG.RankThree.GF2n.Tim77TI
 public import CFSG.RankThree.GF2n.Tim78S4Basic
 public import CFSG.RankThree.GF2n.Tim79aSec2Defs
 public import Certificates.Certificate43
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -27,11 +38,11 @@ include hc
 
 theorem eOf_inf_V_ne_bot : eOf H ⊓ V ≠ ⊥ := by
   have hP2 : IsPGroup 2 P := hc.isPGroup_P
-  have hE2 : IsPGroup 2 (eOf H) := (isPGroup_pCore H).to_le (eOf_le_pCore H)
+  have hE2 : IsPGroup 2 (eOf H) := (Stroth80.HS9.isPGroup_pCoreIn H).to_le (eOf_le_pCore H)
   have hO : inSubgroup (pCore 2) H ≠ ⊥ := hc.o2H
   have hEne : eOf H ≠ ⊥ := by
     have := SignalizerFunctorTheorem.Glauberman.Steps678.inf_centralizer_ne_bot Nat.prime_two
-      (isPGroup_pCore H) (isPGroup_pCore H) hO Subgroup.le_normalizer
+      (Stroth80.HS9.isPGroup_pCoreIn H) (Stroth80.HS9.isPGroup_pCoreIn H) hO Subgroup.le_normalizer
     exact this
   have hPN : P ≤ Subgroup.normalizer (eOf H : Set G) := fun p hp =>
     H_le_normalizer_eOf H (hc.PleH hp)

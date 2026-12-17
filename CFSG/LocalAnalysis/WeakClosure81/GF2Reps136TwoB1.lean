@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136Defs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136T
 import CFSG.Quasithin.Background.ConjugateSectionAction
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem w1369_commutator_eq_self_of_isQuasisimple {G : Type*} [Group G]
-    {L : Subgroup G} (h : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [h.1] at h1
-  rw [← h1, Subgroup.map_top, Subgroup.range_subtype]
 
 noncomputable abbrev Lc (L : Subgroup (MulAut W)) (g : MulAut W) : Subgroup (MulAut W) :=
   L.map (MulAut.conj g).toMonoidHom
@@ -41,10 +35,10 @@ theorem swap_comp {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut
     intro h
     exact S.gN ((Subgroup.mem_normalizer_iff_map_conj_eq).mpr h)
   have hcomp : IsComponentOf (Lc L g) Y :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj S.ctx.comp S.gY
+    CGT.Foote82.BranchAAux.isComponentOf_conj S.ctx.comp S.gY
   exact ⟨hcomp, hne,
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hcomp S.ctx.comp hne,
-    w1369_commutator_eq_self_of_isQuasisimple hcomp.2.2, hcomp.1⟩
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hcomp S.ctx.comp hne,
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2, hcomp.1⟩
 
 theorem swap_nontriv (hw2 : ∀ w : W, w * w = 1) {Y : Subgroup (MulAut W)} {t : MulAut W}
     {L : Subgroup (MulAut W)} {g : MulAut W} (S : Swap136 Y t L g) :
@@ -58,7 +52,7 @@ theorem swap_nontriv (hw2 : ∀ w : W, w * w = 1) {Y : Subgroup (MulAut W)} {t :
   have hLR : ⁅L, Lc L g⁆ = ⊥ := by
     rw [Subgroup.commutator_comm]
     exact (swap_comp S).2.2.1
-  have hbot := lemmaT hw2 (w1369_commutator_eq_self_of_isQuasisimple S.ctx.comp.2.2)
+  have hbot := lemmaT hw2 (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple S.ctx.comp.2.2)
     (swap_comp S).2.2.2.1 hLR hfix
   exact S.nontriv hbot
 
@@ -80,7 +74,7 @@ theorem swap_ctx (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mu
     have hZeq : commSub ⊤ (Subgroup.zpowers (g * t * g⁻¹)) =
         (commSub ⊤ (Subgroup.zpowers t)).map g.toMonoidHom := by
       rw [hzt]
-      simpa using s15_Core_commSub_map_conj (⊤ : Subgroup W) (Subgroup.zpowers t) g
+      simpa using UniquenessCase.PartTwo.s15_Kbar_commSub_map_conj (⊤ : Subgroup W) (Subgroup.zpowers t) g
     rw [hZeq]
     have hcard : Nat.card ↥((commSub ⊤ (Subgroup.zpowers t)).map g.toMonoidHom) =
         Nat.card ↥(commSub ⊤ (Subgroup.zpowers t)) :=
@@ -103,7 +97,7 @@ theorem swap_ctx (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mu
       K.map (MulAut.conj (g * t * g⁻¹)).toMonoidHom = K := by
     intro K hK
     have hKg : IsComponentOf (K.map (MulAut.conj g⁻¹).toMonoidHom) Y :=
-      CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (Y.inv_mem S.gY)
+      CGT.Foote82.BranchAAux.isComponentOf_conj hK (Y.inv_mem S.gY)
     have h := S.ctx.hfix _ hKg
     have h2 := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) h
     simp only [Subgroup.map_map] at h2
@@ -158,6 +152,6 @@ theorem swap_ctx (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mu
 omit [Finite W] in
 theorem swap_Wd (L : Subgroup (MulAut W)) (g : MulAut W) :
     Wd (Lc L g) = (Wd L).map g.toMonoidHom := by
-  simpa [Wd, Lc] using s15_Core_commSub_map_conj (⊤ : Subgroup W) L g
+  simpa [Wd, Lc] using UniquenessCase.PartTwo.s15_Kbar_commSub_map_conj (⊤ : Subgroup W) L g
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

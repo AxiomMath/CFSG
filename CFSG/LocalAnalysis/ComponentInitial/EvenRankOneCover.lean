@@ -3,17 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearCentralCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryCentralCover
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup
-
-theorem ker_comp_mulEquiv {E Q X : Type*} [Group E] [Group Q] [Group X] (η : E →* Q)
-    (e : Q ≃* X) : (e.toMonoidHom.comp η).ker = η.ker := by
-  ext x
-  exact e.map_eq_one_iff
 
 theorem even_linear_unitary_rank_one_catalog_central_two_cover_trivial {E : Type*} {Q : Type}
     [Group E] [Group Q] [Finite E] [Group.IsPerfect E] (η : E →* Q)
@@ -28,7 +25,7 @@ theorem even_linear_unitary_rank_one_catalog_central_two_cover_trivial {E : Type
     let : Fintype K := Fintype.ofFinite K
     have : CharP K 2 := charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
     let e' := e.trans (LinearCover.projectiveSLTwoEquivSL K)
-    have hk := ker_comp_mulEquiv η e'
+    have hk := EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv η e'
     rw [← hk]
     exact CFSG.ShultStronglyClosedTI.large_even_linear_central_two_cover_kernel_eq_bot f hf
       hcard (e'.toMonoidHom.comp η) (e'.surjective.comp hη) (by rw [hk]; exact hC)
@@ -39,7 +36,7 @@ theorem even_linear_unitary_rank_one_catalog_central_two_cover_trivial {E : Type
       let : Fintype K := Fintype.ofFinite K
       have : CharP K 2 := charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
       let e' : Q ≃* CFSG.Open.GLAProj (CFSG.Open.GLASUGroup (Fin 3) K (2 ^ f)) := e
-      have hk := ker_comp_mulEquiv η e'
+      have hk := EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv η e'
       rw [← hk]
       exact (CFSG.ShultStronglyClosedTI.even_unitary_three_perfect_central_two_cover_trivial f
         hf hcard' (e'.toMonoidHom.comp η) (e'.surjective.comp hη) (by rw [hk]; exact hC)

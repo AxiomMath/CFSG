@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3UG2D4
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.ClassicalInvolution.Uniform.U5Three
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -15,7 +17,6 @@ namespace CFSG.ClassicalInvolution.Uniform
 
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
   CFSG.Assembly.LowTwoRank
-open CFSG.ClassicalInvolution.Asc77.T3CII (injOn_of_natCard_map neg_one_eq_commutator_sl2)
 open scoped MatrixGroups commutatorElement
 
 section Model
@@ -53,32 +54,6 @@ theorem conj_eq_of_mem_normalizer {K : Subgroup X} {z n : X} (hz : IsUniqueInvol
     rw [h] at this
     simpa using this
   · exact h
-
-theorem uniqueInvolution_map [Finite M] (ψ : M →* X) {R : Subgroup M}
-    (e : R ≃* SL(2, GaloisField 3 1)) (hcard : Nat.card (R.map ψ) = 24) :
-    IsUniqueInvolution (R.map ψ) (ψ (sl2Inv e)) ∧ ∀ r ∈ R, ∀ s ∈ R, ψ r = ψ s → r = s := by
-  have hFcard : Nat.card (GaloisField 3 1) = 3 := by
-    rw [GaloisField.card 3 1 (by norm_num)]
-    norm_num
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hFcard]; decide
-  have hRcard : Nat.card R = Nat.card (R.map ψ) := by
-    rw [hcard, Nat.card_congr e.toEquiv]
-    exact natCard_sl2_galoisField_three
-  have hinj := injOn_of_natCard_map ψ hRcard
-  refine ⟨⟨Subgroup.mem_map_of_mem ψ (sl2Inv_mem e), ?_, ?_, ?_⟩, hinj⟩
-  · intro h
-    apply sl2Inv_ne_one hodd e
-    exact hinj _ (sl2Inv_mem e) 1 R.one_mem (h.trans (map_one ψ).symm)
-  · rw [← map_mul, sl2Inv_mul_self hodd e, map_one]
-  · rintro _ ⟨r, hr, rfl⟩ hy
-    have hrr : r * r = 1 :=
-      hinj _ (R.mul_mem hr hr) 1 R.one_mem (by rw [map_mul, hy, map_one])
-    by_cases hr1 : r = 1
-    · left
-      rw [hr1, map_one]
-    · right
-      have h2 : orderOf r = 2 := orderOf_eq_prime (by rwa [pow_two]) hr1
-      rw [eq_sl2Inv_of_orderOf_eq_two hodd e hr h2]
 
 theorem center_map_eq [Finite M] (ψ : M →* X) {R : Subgroup M} (e : R ≃* SL(2, GaloisField 3 1))
     (hcard : Nat.card (R.map ψ) = 24) {z : X} (hz : IsUniqueInvolution (R.map ψ) z) :
@@ -121,7 +96,7 @@ theorem mem_of_four_group [Finite M] (ψ : M →* X) {R₁ R₂ : Subgroup M}
   obtain ⟨uJ, -⟩ := uniqueInvolution_map ψ e₂ h₂
   have hbot := inf_eq_bot_of_commutes ψ e₁ e₂ h₁ h₂ hKJ hz hzJ
   obtain ⟨u, huA, hu1, huz⟩ := thm5IH_exists_ne hA4 1 z
-  obtain ⟨k', hk', j', hj', hkj⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hKJ (hAKJ huA)
+  obtain ⟨k', hk', j', hj', hkj⟩ := ModelFacts.TG3.mem_sup_of_commutes hKJ (hAKJ huA)
   have huu : u * u = 1 := hA2 u huA
   have hkjc : k' * j' = j' * k' := hKJ k' hk' j' hj'
   have hkk : k' * k' = (j' * j')⁻¹ := by

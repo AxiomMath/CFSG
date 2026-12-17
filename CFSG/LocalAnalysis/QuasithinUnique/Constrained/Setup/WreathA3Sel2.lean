@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Sel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatContract
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Sub3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathShortMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -40,7 +42,7 @@ theorem iSup_blockQ_eq_commutator {Q N : Subgroup G} {r : ℕ} {L : Fin r → Su
         have : l * (x * y) * l⁻¹ = (l * x * l⁻¹) * (l * y * l⁻¹) := by group
         rw [this]
         exact U.mul_mem hx hy
-    exact mem_normalizer_of_conj_mem (key l hl)
+    exact mem_normalizer_of_both (key l hl)
       (fun x hx => by simpa using key l⁻¹ ((L i).inv_mem hl) x hx)
   apply le_antisymm
   · refine iSup_le fun i => ?_
@@ -67,28 +69,6 @@ theorem iSup_blockQ_eq_commutator {Q N : Subgroup G} {r : ℕ} {L : Fin r → Su
         rw [hN] at hnN
         refine (iSup_le hLU : (⨆ i, L i) ≤ normalizer (U : Set G)) hnN
       exact (Subgroup.mem_normalizer_iff.mp hnU _).mp hn2
-
-omit [Finite G] in
-theorem relIndex_sup_right_of_le_normalizer {Q L' : Subgroup G}
-    (h : L' ≤ normalizer (Q : Set G)) : Q.relIndex (L' ⊔ Q) = Q.relIndex L' := by
-  set M : Subgroup G := L' ⊔ Q with hM
-  have hLM : L' ≤ M := le_sup_left
-  have hQM : Q ≤ M := le_sup_right
-  have hMn : M ≤ normalizer (Q : Set G) := sup_le h Subgroup.le_normalizer
-  have : (Q.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hQM).2 hMn
-  have h1 : L'.subgroupOf M ⊔ Q.subgroupOf M = ⊤ := by
-    refine top_unique fun x _ => ?_
-    obtain ⟨q, hq, l, hl, hql⟩ := CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul h
-      (show (x : G) ∈ Q ⊔ L' by rw [sup_comm]; exact x.2)
-    have hx : x = ⟨q, hQM hq⟩ * ⟨l, hLM hl⟩ := Subtype.ext hql
-    rw [hx]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mpr hq))
-      (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mpr hl))
-  have h2 : Q.relIndex M = (Q.subgroupOf M).relIndex (L'.subgroupOf M) := by
-    rw [← Subgroup.relIndex_sup_right (H := L'.subgroupOf M) (K := Q.subgroupOf M), h1,
-      Subgroup.relIndex_top_right]
-    rfl
-  rw [h2, Subgroup.relIndex_subgroupOf hLM]
 
 theorem exists_conjEnum (T L : Subgroup G) : ∃ (r : ℕ) (Lf : Fin r → Subgroup G), ConjEnum T L Lf := by
   classical
@@ -258,10 +238,10 @@ theorem centralizer_NR_U :
       calc u * (g * w * g⁻¹) = g * ((g⁻¹ * u * g) * w) * g⁻¹ := by group
         _ = g * (w * (g⁻¹ * u * g)) * g⁻¹ := by rw [hc]
         _ = (g * w * g⁻¹) * u := by group
-    exact mem_normalizer_of_conj_mem (key g hg) (fun w hw => by simpa using key g⁻¹ ((N ⊔ R).inv_mem hg) w hw)
+    exact mem_normalizer_of_both (key g hg) (fun w hw => by simpa using key g⁻¹ ((N ⊔ R).inv_mem hg) w hw)
   apply le_antisymm
-  · exact le_pCoreOf_of_normalizes inf_le_left hWn hW2
-  · refine le_inf (C1.blockQ_le _) (fun q hq => Subgroup.mem_centralizer_iff.mpr fun u hu => ?_)
+  · exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left hWn hW2
+  · refine le_inf (Campbell.blockQ_le_self _) (fun q hq => Subgroup.mem_centralizer_iff.mpr fun u hu => ?_)
     exact ((mem_centerTorsion_iff.mp (hUZ hu)).2.1 q hq).symm
 
 theorem Q_inf_conj {t : G} (ht : t ∈ T) :
@@ -277,9 +257,9 @@ theorem Q_inf_conj {t : G} (ht : t ∈ T) :
       · exact (L.map (MulAut.conj t).toMonoidHom).mul_mem
           ((L.map (MulAut.conj t).toMonoidHom).mul_mem hl hy.2)
           ((L.map (MulAut.conj t).toMonoidHom).inv_mem hl)
-    exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ inf_le_right
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ inf_le_right
       hnormal (Q_two.to_le inf_le_left)
-  · exact le_inf ((h.conj_facts ht).2.1.trans (centerTorsion_le 2 _)) (C1.blockQ_le _)
+  · exact le_inf ((h.conj_facts ht).2.1.trans (centerTorsion_le 2 _)) (Campbell.blockQ_le_self _)
 
 omit [Finite G] in
 theorem relIndex_blockQ_conj (t : G) :
@@ -289,13 +269,13 @@ theorem relIndex_blockQ_conj (t : G) :
     (L.map (MulAut.conj t).toMonoidHom)).index = 3
   have : (blockQ (L.map (MulAut.conj t).toMonoidHom)).subgroupOf (L.map (MulAut.conj t).toMonoidHom) =
       CFSG.pCore 2 ↥(L.map (MulAut.conj t).toMonoidHom) := by
-    rw [blockQ_eq_map]
+    rw [HardMathSupport.Curtis.Proving.blockQ_eq_map]
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   rw [this, Subgroup.index_eq_card, h3]
 
 theorem relIndex_Q_conj {t : G} (ht : t ∈ T) :
     (blockQ (N ⊔ R)).relIndex (L.map (MulAut.conj t).toMonoidHom ⊔ blockQ (N ⊔ R)) = 3 := by
-  rw [relIndex_sup_right_of_le_normalizer
+  rw [relIndex_sup_of_le_normalizer_ctl
     (fun x hx => NR_norm_Q (h.conj_P_le ht ((Subgroup.map_mono h.L_le) hx))),
     ← Subgroup.inf_relIndex_right, h.Q_inf_conj ht]
   exact h.relIndex_blockQ_conj t

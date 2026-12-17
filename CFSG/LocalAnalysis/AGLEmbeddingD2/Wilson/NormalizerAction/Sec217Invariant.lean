@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3FrameI
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CoverConsumers
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -31,7 +33,7 @@ theorem Cover217.quasi_card_center {A E U : Subgroup G} {c : G} {L : Subgroup G}
     (h : Cover217 A E U c L) (hθ : aschbacherSolvableCore 3 L = ⊥) :
     IsQuasisimple ↥L ∧ Nat.card (Subgroup.center ↥L) = 3 := by
   refine ⟨LocalCores.isQuasisimple_of_mulEquiv (lBarEquivOfTheta hθ) h.isQuasisimple_lBar, ?_⟩
-  rw [← CFSG.RankThree.Classical2.natCard_center_eq_of_mulEquiv (lBarEquivOfTheta hθ)]
+  rw [← card_center_congr (lBarEquivOfTheta hθ)]
   exact h.cover.1
 
 theorem Cover217.orderOf_c {A E U : Subgroup G} {c : G} {L : Subgroup G}

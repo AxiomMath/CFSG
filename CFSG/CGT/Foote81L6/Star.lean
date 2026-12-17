@@ -104,12 +104,12 @@ noncomputable def eAt : ↥(D.A ⊔ zpowers D.t) ≃* DihedralGroup (2 ^ m) := D
 
 noncomputable def jt : ZMod (2 ^ m) := (D.At_iso_apply_t D.eAt).choose
 
-theorem eAt_t : D.eAt ⟨D.t, mem_sup_right (mem_zpowers _)⟩ = sr D.jt :=
+theorem eAt_t : D.eAt ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ = sr D.jt :=
   (D.At_iso_apply_t D.eAt).choose_spec
 
-theorem eAt_a : D.eAt ⟨D.a, mem_sup_left D.a_mem⟩ = zc m := D.At_iso_apply_a D.eAt
+theorem eAt_a : D.eAt ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ = zc m := D.At_iso_apply_a D.eAt
 
-theorem eAt_a_eq : D.eAt ⟨D.a, mem_sup_left D.a_mem⟩ = r ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)) := by
+theorem eAt_a_eq : D.eAt ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ = r ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)) := by
   rw [D.eAt_a]
   obtain ⟨k, hk⟩ : ∃ k, m = k + 1 := ⟨m - 1, by have := D.one_le_m; omega⟩
   subst hk
@@ -147,7 +147,7 @@ theorem zpar_of_eAt_sr {x : ↥(D.A ⊔ zpowers D.t)} (hx : (x : G) ∈ D.A) {i 
     obtain ⟨c, hc⟩ := (zpar_eq_zero_iff D.one_le_m).1 h0'
     have hy := D.eAt_symm_r_double_mem c
     apply D.t_not_mem_A
-    have he : D.eAt (x * D.eAt.symm (r (c + c))) = D.eAt ⟨D.t, mem_sup_right (mem_zpowers _)⟩ := by
+    have he : D.eAt (x * D.eAt.symm (r (c + c))) = D.eAt ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ := by
       rw [map_mul, MulEquiv.apply_symm_apply, hi, sr_mul_r, D.eAt_t, ← hc]
       congr 1
       ring
@@ -173,10 +173,10 @@ theorem mem_A_iff_eAt (g : ↥(D.A ⊔ zpowers D.t)) :
     · rcases D.mem_At_iff.1 g.2 with h | h
       · exact h
       · exfalso
-        have hgt : (g : G) * D.t = ((g * ⟨D.t, mem_sup_right (mem_zpowers _)⟩ :
+        have hgt : (g : G) * D.t = ((g * ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ :
             ↥(D.A ⊔ zpowers D.t)) : G) := rfl
         rw [hgt] at h
-        have hr : D.eAt (g * ⟨D.t, mem_sup_right (mem_zpowers _)⟩) = r (D.jt - i) := by
+        have hr : D.eAt (g * ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩) = r (D.jt - i) := by
           rw [map_mul, hi, D.eAt_t, sr_mul_sr]
         have := D.zpar_of_eAt_r h hr
         rw [show D.jt - i = -(i - D.jt) by ring, map_neg, hpar] at this
@@ -227,7 +227,7 @@ theorem At_le_T : D.A ⊔ zpowers D.t ≤ T := sup_le D.A_le_T (zpowers_le.2 D.t
 theorem starHom_apply (g : ↥(D.A ⊔ zpowers D.t)) :
     D.starHom g = (g : G) * D.bHom (D.delta g) := rfl
 
-theorem starHom_t : D.starHom ⟨D.t, mem_sup_right (mem_zpowers _)⟩ = D.t := by
+theorem starHom_t : D.starHom ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩ = D.t := by
   rw [starHom_apply, delta, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, D.eAt_t,
     twistChar_sr, sub_self, map_zero, D.bHom_ofAdd_zero, mul_one]
 
@@ -250,7 +250,7 @@ theorem b_not_mem_At : D.b ∉ D.A ⊔ zpowers D.t := by
   · apply D.t_not_mem_T₀
     have : D.t = D.b⁻¹ * (D.b * D.t) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (inv_mem D.b_mem_B)) (mem_sup_left h)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem D.b_mem_B)) (Subgroup.mem_sup_left h)
 
 theorem starHom_injective : Function.Injective D.starHom := by
   rw [injective_iff_map_eq_one]
@@ -280,7 +280,7 @@ theorem eAt_sr_of_involution {x : ↥(D.A ⊔ zpowers D.t)} (hx : (x : G) ∈ D.
       rw [this, OneMemClass.coe_one, orderOf_one] at hx2
       omega
     · apply hxa
-      have : x = ⟨D.a, mem_sup_left D.a_mem⟩ :=
+      have : x = ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ :=
         D.eAt.injective (by rw [h, hh, D.eAt_a_eq, Nat.add_sub_cancel])
       rw [this]
   · exact ⟨i, rfl⟩
@@ -296,7 +296,7 @@ theorem orderOf_eAt_symm_sr (v : ZMod (2 ^ m)) : orderOf ((D.eAt.symm (sr v) : G
 
 theorem eAt_symm_sr_ne_a (v : ZMod (2 ^ m)) : ((D.eAt.symm (sr v) : G)) ≠ D.a := by
   intro h
-  have : D.eAt.symm (sr v) = ⟨D.a, mem_sup_left D.a_mem⟩ := Subtype.ext h
+  have : D.eAt.symm (sr v) = ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ := Subtype.ext h
   have h2 := congrArg D.eAt this
   rw [MulEquiv.apply_symm_apply, D.eAt_a_eq] at h2
   exact absurd h2 (by simp)
@@ -305,9 +305,9 @@ theorem Astar_eq_map : D.Astar = D.Apart.map D.starHom := by
   apply le_antisymm
   · rw [Astar, closure_le]
     rintro g ⟨x, hx, hx2, hxa, rfl⟩
-    obtain ⟨i, hi⟩ := D.eAt_sr_of_involution (x := ⟨x, mem_sup_left hx⟩) hx hx2 hxa
-    have hpar := D.zpar_of_eAt_sr (x := ⟨x, mem_sup_left hx⟩) hx hi
-    exact ⟨⟨x, mem_sup_left hx⟩, mem_subgroupOf.2 hx, D.starHom_of_refl hi hpar⟩
+    obtain ⟨i, hi⟩ := D.eAt_sr_of_involution (x := ⟨x, Subgroup.mem_sup_left hx⟩) hx hx2 hxa
+    have hpar := D.zpar_of_eAt_sr (x := ⟨x, Subgroup.mem_sup_left hx⟩) hx hi
+    exact ⟨⟨x, Subgroup.mem_sup_left hx⟩, mem_subgroupOf.2 hx, D.starHom_of_refl hi hpar⟩
   · rintro _ ⟨g, hg, rfl⟩
     replace hg : (g : G) ∈ D.A := mem_subgroupOf.1 hg
     have hgen : ∀ {v : ZMod (2 ^ m)}, zpar m D.one_le_m (v - D.jt) = 1 →
@@ -349,7 +349,7 @@ theorem mem_Apart_iff {g : ↥(D.A ⊔ zpowers D.t)} : g ∈ D.Apart ↔ (g : G)
 
 theorem starHom_mem_T₀ {g : ↥(D.A ⊔ zpowers D.t)} (hg : g ∈ D.Apart) : D.starHom g ∈ D.T₀ := by
   rw [starHom_apply]
-  refine mul_mem (mem_sup_left (D.mem_Apart_iff.1 hg)) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left (D.mem_Apart_iff.1 hg)) (Subgroup.mem_sup_right ?_)
   rcases D.bHom_mem (D.delta g) with h | h <;> rw [h]
   · exact one_mem _
   · exact D.b_mem_B
@@ -363,15 +363,15 @@ theorem Astar_le_T : D.Astar ≤ T := D.Astar_le_T₀.trans D.T₀_le_T
 
 theorem Astar_sup_B : D.Astar ⊔ D.B = D.A ⊔ D.B := by
   refine le_antisymm (sup_le D.Astar_le_T₀ le_sup_right) (sup_le (fun x hx => ?_) le_sup_right)
-  have hg : (⟨x, mem_sup_left hx⟩ : ↥(D.A ⊔ zpowers D.t)) ∈ D.Apart := D.mem_Apart_iff.2 hx
-  have hmem : D.starHom ⟨x, mem_sup_left hx⟩ ∈ D.Astar := by
+  have hg : (⟨x, Subgroup.mem_sup_left hx⟩ : ↥(D.A ⊔ zpowers D.t)) ∈ D.Apart := D.mem_Apart_iff.2 hx
+  have hmem : D.starHom ⟨x, Subgroup.mem_sup_left hx⟩ ∈ D.Astar := by
     rw [D.Astar_eq_map]
     exact ⟨_, hg, rfl⟩
-  have e : x = D.starHom ⟨x, mem_sup_left hx⟩ * (D.bHom (D.delta ⟨x, mem_sup_left hx⟩))⁻¹ := by
+  have e : x = D.starHom ⟨x, Subgroup.mem_sup_left hx⟩ * (D.bHom (D.delta ⟨x, Subgroup.mem_sup_left hx⟩))⁻¹ := by
     rw [starHom_apply, mul_inv_cancel_right]
   rw [e]
-  refine mul_mem (mem_sup_left hmem) (mem_sup_right (inv_mem ?_))
-  rcases D.bHom_mem (D.delta ⟨x, mem_sup_left hx⟩) with h | h <;> rw [h]
+  refine mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right (inv_mem ?_))
+  rcases D.bHom_mem (D.delta ⟨x, Subgroup.mem_sup_left hx⟩) with h | h <;> rw [h]
   · exact one_mem _
   · exact D.b_mem_B
 
@@ -409,11 +409,11 @@ theorem conj_t_Astar : ∀ x ∈ D.Astar, D.t * x * D.t⁻¹ ∈ D.Astar := by
   intro x hx
   rw [D.Astar_eq_map] at hx ⊢
   obtain ⟨g, hg, rfl⟩ := hx
-  set t' : ↥(D.A ⊔ zpowers D.t) := ⟨D.t, mem_sup_right (mem_zpowers _)⟩
+  set t' : ↥(D.A ⊔ zpowers D.t) := ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩
   refine ⟨t' * g * t'⁻¹, D.mem_Apart_iff.2 (D.conj_t_A _ (D.mem_Apart_iff.1 hg)), ?_⟩
   rw [map_mul, map_mul, map_inv, D.starHom_t]
 
-theorem starHom_a : D.starHom ⟨D.a, mem_sup_left D.a_mem⟩ = D.a := by
+theorem starHom_a : D.starHom ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ = D.a := by
   refine D.starHom_of_rot D.eAt_a_eq ?_
   rw [zpar_natCast]
   exact (ZMod.natCast_eq_zero_iff _ _).2 (dvd_pow_self 2 (by have := D.two_le_m; omega))
@@ -423,15 +423,15 @@ theorem a_mem_Astar : D.a ∈ D.Astar := by
   exact ⟨_, D.mem_Apart_iff.2 D.a_mem, D.starHom_a⟩
 
 theorem starHom_range : D.starHom.range = D.Astar ⊔ zpowers D.t := by
-  set t' : ↥(D.A ⊔ zpowers D.t) := ⟨D.t, mem_sup_right (mem_zpowers _)⟩
+  set t' : ↥(D.A ⊔ zpowers D.t) := ⟨D.t, Subgroup.mem_sup_right (mem_zpowers _)⟩
   have htop : D.Apart ⊔ zpowers t' = ⊤ := by
     refine eq_top_iff.2 fun g _ => ?_
     rcases D.mem_At_iff.1 g.2 with h | h
-    · exact mem_sup_left (D.mem_Apart_iff.2 h)
+    · exact Subgroup.mem_sup_left (D.mem_Apart_iff.2 h)
     · have hgt : g * t' ∈ D.Apart := D.mem_Apart_iff.2 h
       have e : g = (g * t') * t'⁻¹ := by group
       rw [e]
-      exact mul_mem (mem_sup_left hgt) (mem_sup_right (inv_mem (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left hgt) (Subgroup.mem_sup_right (inv_mem (mem_zpowers _)))
   rw [MonoidHom.range_eq_map, ← htop, Subgroup.map_sup, MonoidHom.map_zpowers, D.starHom_t,
     ← D.Astar_eq_map]
 
@@ -500,7 +500,7 @@ theorem exists_of_involution_Astar {y : G} (hy : y ∈ D.Astar) (hy2 : orderOf y
   have hga : (g : G) ≠ D.a := by
     intro h
     apply hya
-    have : g = ⟨D.a, mem_sup_left D.a_mem⟩ := Subtype.ext h
+    have : g = ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ := Subtype.ext h
     rw [this, D.starHom_a]
   obtain ⟨i, hi⟩ := D.eAt_sr_of_involution hgA hg2 hga
   exact ⟨g, hgA, hg2, hga, D.starHom_of_refl hi (D.zpar_of_eAt_sr hgA hi)⟩
@@ -530,7 +530,7 @@ theorem star_Astar : D.star.Astar = D.A := by
       have hne : (y : G) * D.b ≠ D.a := by
         intro h
         apply D.eAt_symm_sr_ne_a v
-        have h1 : D.starHom y = D.starHom ⟨D.a, mem_sup_left D.a_mem⟩ := by
+        have h1 : D.starHom y = D.starHom ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ := by
           rw [hsy, D.starHom_a, h]
         exact congrArg Subtype.val (D.starHom_injective h1)
       have : (y : G) * D.b * D.star.b ∈ D.star.Astar :=
@@ -542,7 +542,7 @@ theorem star_Astar : D.star.Astar = D.A := by
         rw [star_b, mul_assoc, D.b_mul_b, mul_one]
       rw [e]
       exact this
-    set g : ↥(D.A ⊔ zpowers D.t) := ⟨x, mem_sup_left hx⟩
+    set g : ↥(D.A ⊔ zpowers D.t) := ⟨x, Subgroup.mem_sup_left hx⟩
     rcases (D.mem_A_iff_eAt g).1 hx with ⟨i, hi, hpar⟩ | ⟨i, hi, hpar⟩
     · have hu : zpar m D.one_le_m ((D.jt + 1) - D.jt) = 1 := by
         rw [add_sub_cancel_left, map_one]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.TrialityCoverForms
 public import CFSG.LieType.Chevalley.ExceptionalFieldFourCoverLifts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -13,16 +14,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped commutatorElement
 
 variable {K : Type} [Field K] (σ : K ≃+* K)
-
-theorem map_conj_self_of_mem {M : Type*} [Group M] {H : Subgroup M} {g : M} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact mul_mem (mul_mem hg hy) (inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, mul_mem (mul_mem (inv_mem hg) hx) hg, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
 
 theorem map_conj_orbitGroup
     {w : WeylGroup TwistTag.D4.tag} (hw : w ∈ relWeylTwist TwistTag.D4)

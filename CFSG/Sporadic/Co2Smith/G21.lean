@@ -95,7 +95,7 @@ theorem exists_sylow_eq_map
   have hnil : Group.IsNilpotent P := P.isPGroup.isNilpotent
   obtain ⟨⟨u, huP⟩, hu, hunot⟩ :
       ∃ u ∈ normalizer ((T'.subgroupOf P : Subgroup P) : Set P), u ∉ T'.subgroupOf P :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hnorm : ∀ (v : P), v ∈ normalizer ((T'.subgroupOf P : Subgroup P) : Set P) → ∀ t ∈ T',
       (v : G) * t * (v : G)⁻¹ ∈ T' := by
     intro v hv t ht

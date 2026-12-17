@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE111Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -63,20 +68,6 @@ theorem quotNormalizerMap {φ : G →* H} (hφ : Function.Surjective φ) (Mq : S
   rw [Subgroup.mem_comap, Subgroup.mem_comap, map_mul, map_mul, map_inv] at hx
   exact hx
 
-open scoped Pointwise in
-theorem quotSupMul {V U : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V : Set G)) {x : G}
-    (hx : x ∈ V ⊔ U) : ∃ v ∈ V, ∃ u ∈ U, x = v * u := by
-  have hx' : x ∈ (V : Set G) * (U : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left V U hUV]
-    exact hx
-  obtain ⟨v, hv, u, hu, rfl⟩ := hx'
-  exact ⟨v, hv, u, hu, rfl⟩
-
-theorem quotCongrApply {A B : Type} [Group A] [Group B] (e : A ≃* B) (α : MulAut A) (z : A) :
-    MulAut.congr e α (e z) = e (α z) := by
-  show e (α (e.symm (e z))) = e (α z)
-  rw [MulEquiv.symm_apply_apply]
-
 theorem quotCongrSymmApply {A B : Type} [Group A] [Group B] (e : A ≃* B) (α : MulAut B)
     (z : A) : e (((MulAut.congr e).symm α) z) = α (e z) := by
   show e (e.symm (α (e z))) = α (e z)
@@ -102,7 +93,7 @@ theorem quotInduces {φ : G →* H} (hφ : Function.Surjective φ) (Mq Kq : Subg
   · have hy' : quotRestrict φ Mq ⟨x, hxM⟩ = y := Subtype.ext hx
     have hy : (QuotientGroup.mk y : ↥Mq ⧸ Kq.subgroupOf Mq) = e (QuotientGroup.mk ⟨x, hxM⟩) := by
       rw [he, hy']
-    rw [hy, quotCongrApply, hx'α, he]
+    rw [hy, congr_apply_mk, hx'α, he]
     rfl
 
 theorem quotInducesSymm {φ : G →* H} (_hφ : Function.Surjective φ) (Mq Kq : Subgroup H)
@@ -125,15 +116,6 @@ theorem quotInducesSymm {φ : G →* H} (_hφ : Function.Surjective φ) (Mq Kq :
   rw [hw1, map_mul, map_mul, map_inv]
   rfl
 
-theorem quotFiniteMulAut (A : Type) [Group A] [Finite A] : Finite (MulAut A) :=
-  Finite.of_injective (fun φ : MulAut A => (φ : A → A)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem quotNonabelian {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : B, a * b ≠ b * a) : ∃ a b : A, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e.symm a, e.symm b, fun h' => hab ?_⟩
-  simpa using congrArg e h'
-
 theorem quotNParamMap [Finite G] [Finite H] {φ : G →* H} (hφ : Function.Surjective φ)
     (T : Subgroup G) (Mq Kq : Subgroup H) [(Kq.subgroupOf Mq).Normal]
     [((Kq.comap φ).subgroupOf (Mq.comap φ)).Normal] :
@@ -154,7 +136,7 @@ theorem quotNParamMap [Finite G] [Finite H] {φ : G →* H} (hφ : Function.Surj
       ∃ g' ∈ Mq ⊔ (T.map φ ⊓ Subgroup.normalizer (Mq : Set H) ⊓ Subgroup.normalizer (Kq : Set H)),
         ∀ α, Induces (Mq.comap φ) (Kq.comap φ) g α → Induces Mq Kq g' (MulAut.congr e α) := by
     intro g hg
-    obtain ⟨m, hm, s, hs, rfl⟩ := quotSupMul hSM hg
+    obtain ⟨m, hm, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSM hg
     rw [Subgroup.mem_inf, Subgroup.mem_inf] at hs
     obtain ⟨⟨hsT, hsM⟩, hsK⟩ := hs
     refine ⟨φ (m * s), ?_, fun α hα => quotInduces hφ Mq Kq he hα⟩
@@ -167,7 +149,7 @@ theorem quotNParamMap [Finite G] [Finite H] {φ : G →* H} (hφ : Function.Surj
         ∀ α', Induces Mq Kq g' α' →
           Induces (Mq.comap φ) (Kq.comap φ) g ((MulAut.congr e).symm α') := by
     intro g' hg'
-    obtain ⟨mq, hmq, sq, hsq, rfl⟩ := quotSupMul hSbar hg'
+    obtain ⟨mq, hmq, sq, hsq, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSbar hg'
     rw [Subgroup.mem_inf, Subgroup.mem_inf] at hsq
     obtain ⟨⟨hsT, hsMq⟩, hsKq⟩ := hsq
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hsT
@@ -206,7 +188,7 @@ theorem HypT.quotient {G : Type} [Group G] [Finite G] {n : ℕ} {T N : Subgroup 
   have hsM : IsSimpleGroup (↥(Mq.comap (QuotientGroup.mk' N)) ⧸
       (Kq.comap (QuotientGroup.mk' N)).subgroupOf (Mq.comap (QuotientGroup.mk' N))) :=
     (MulEquiv.isSimpleGroup_congr e).mpr hs
-  have hnabM := quotNonabelian e hnab
+  have hnabM := exists_noncomm_of_mulEquiv e hnab
   rw [quotNParamMap hsurj T Mq Kq]
   exact h (Mq.comap (QuotientGroup.mk' N)) (Kq.comap (QuotientGroup.mk' N)) hKM hMsn hTK hsM hnabM
 

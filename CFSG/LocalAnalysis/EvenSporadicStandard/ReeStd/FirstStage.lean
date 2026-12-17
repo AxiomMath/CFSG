@@ -2,6 +2,8 @@ module
 
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.FirstStage
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.RCCases
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +41,7 @@ theorem LocalSetting.conj_mem_V_of_first_stage (H : LocalSetting G) (h0 : Stage 
   by_contra hxV
   have hx2 : x * x = 1 := H.sq_of_isConj hc
   have h2 : ∀ y : G, y * y = 1 → y ∈ H.RC H.V → y ∈ H.V := fun y hy2 hyR =>
-    hcase (zpowers y) (isPGroup_zpowers (k := 1) (by rw [pow_one, pow_two]; exact hy2))
+    hcase (zpowers y) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hy2))
       (zpowers_le.2 hyR) (mem_zpowers y)
   have hRD : H.RC H.V = H.DC H.V := by
     rw [h0.RC_eq_of_forall_le hV hcase]
@@ -123,7 +125,7 @@ theorem LocalSetting.conj_mem_V_of_first_stage (H : LocalSetting G) (h0 : Stage 
     exact one_mem P, rfl⟩
   have hxA : x ∈ A := Subgroup.mem_map.2 ⟨X, Subgroup.mem_comap.2 hαP, rfl⟩
   have hxp : IsPGroup 2 (zpowers x) :=
-    isPGroup_zpowers (k := 1) (by rw [pow_one, pow_two]; exact hx2)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hx2)
   obtain ⟨Q, hQp, hVQ, hxQ', hQA, hQodd⟩ :=
     exists_isPGroup_of_normal h0.pgroup hVA hAN hxp (zpowers_le.2 hxA)
   have hxQ : x ∈ Q := hxQ' (mem_zpowers x)

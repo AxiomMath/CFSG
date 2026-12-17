@@ -38,12 +38,12 @@ theorem card_le_four_of_hallConclusion
   have hB3 := Goldschmidt75.corollaryB3 T' (hT' ▸ hS₀T) (by rw [hT']; exact hsc)
     (fun n hn => FooteLit.F5.pow_mem_centralizer_of_isPGroup_mulAut hAut hn)
   obtain ⟨hle, hp, hmax⟩ := hB3
-  obtain ⟨B, hB, hS₀B⟩ := FooteLit.exists_isSylowOf_ge_of_le hle hp
+  obtain ⟨B, hB, hS₀B⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hle hp
   have hBeq : B = S₀ := hmax B hB.le hB.isPGroup hS₀B
   rw [hBeq] at hB
   have hPM : P ≤ normalClosure (S₀ : Set G) :=
     hP.le.trans (normalClosure_mono (show (D : Set G) ⊆ S₀ from hDS₀))
-  obtain ⟨k, -, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hB hPM hP.isPGroup
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hB hPM hP.isPGroup
   have hEk : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ S₀ := by
     rintro _ ⟨x, hx, rfl⟩
     simpa using hk x (hEP hx)

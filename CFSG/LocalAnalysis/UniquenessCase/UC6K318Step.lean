@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K318Red
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -126,15 +127,6 @@ theorem glOf_eq_one_iff {M : Type*} [AddCommGroup M] [Module F M] [FiniteDimensi
     apply Units.ext
     simp [glOf, h]
 
-theorem one_add_pow_of_sq_eq_zero {A : Type*} [Ring A] {N : A} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + k • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, add_mul, one_mul, mul_add, mul_one, smul_mul_assoc, hN, smul_zero,
-      add_zero, succ_nsmul]
-    abel
-
 theorem pow_eq_one_of_unipotent {q : ℕ} [Fact q.Prime] {g : GL (Fin d) (ZMod q)}
     {W : Submodule (ZMod q) (Fin d → ZMod q)}
     (h1 : ∀ w ∈ W, (g : Matrix (Fin d) (Fin d) (ZMod q)) *ᵥ w = w)
@@ -145,12 +137,12 @@ theorem pow_eq_one_of_unipotent {q : ℕ} [Fact q.Prime] {g : GL (Fin d) (ZMod q
   have hNN : N * N = 0 := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [map_zero, LinearMap.zero_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hNv v,
+    rw [map_zero, LinearMap.zero_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hNv v,
       hNv, h1 _ (h2 v), sub_self]
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, Units.val_one]
   have hg : (g : Matrix (Fin d) (Fin d) (ZMod q)) = 1 + N := by rw [hN]; abel
-  rw [hg, one_add_pow_of_sq_eq_zero hNN, ← Nat.cast_smul_eq_nsmul (ZMod q), ZMod.natCast_self,
+  rw [hg, one_add_pow_of_mul_self hNN, ← Nat.cast_smul_eq_nsmul (ZMod q), ZMod.natCast_self,
     zero_smul, add_zero]
 
 theorem exists_lower_of_reducible {L : Type} [Group L] [Finite L] [Group.IsPerfect L] {q : ℕ}

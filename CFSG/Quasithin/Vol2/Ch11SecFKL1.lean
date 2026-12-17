@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecFW
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

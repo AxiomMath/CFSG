@@ -1,6 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.K1Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,18 +58,18 @@ theorem Z_le_of_le_T {E' : Subgroup G} (hE'T : E' ≤ T) (hE'ab : IsElemAb2 E')
   by_contra huE
   have hc : ∀ e ∈ E', ∀ b ∈ Subgroup.zpowers u, e * b = b * e := by
     intro e he b hb
-    rcases zpowers_sq_cases hu.2.1 hb with rfl | rfl
+    rcases mem_zpowers_involution hu.2.1 hb with rfl | rfl
     · simp
     · exact (hu.2.2 e (hE'T he)).symm
   have hd : E' ⊓ Subgroup.zpowers u = ⊥ := by
     rw [eq_bot_iff]
     rintro b ⟨hbE, hbu⟩
-    rcases zpowers_sq_cases hu.2.1 hbu with rfl | rfl
+    rcases mem_zpowers_involution hu.2.1 hbu with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hbE huE
   have hu1 : u ≠ 1 := fun e => huE (by rw [e]; exact E'.one_mem)
   have h16 : Nat.card (E' ⊔ Subgroup.zpowers u : Subgroup G) = 16 := by
-    rw [card_sup_of_commute hc hd, hE'8, card_zpowers_of_sq hu.2.1 hu1]
+    rw [card_sup_of_comm hc hd, hE'8, card_zpowers_of_sq hu.2.1 hu1]
   have hab : IsElemAb2 (E' ⊔ Subgroup.zpowers u) := hE'ab.sup (isElemAb2_zpowers hu.2.1) hc
   have hle : E' ⊔ Subgroup.zpowers u ≤ Subgroup.centralizer ({x} : Set G) :=
     sup_le (hE'T.trans c.base.T_le_C) ((Subgroup.zpowers_le).2 (c.base.T_le_C hu.1))
@@ -85,9 +92,9 @@ theorem card_norm_le_of_le_R {E' : Subgroup G} (hE'R : E' ≤ P ⊔ Subgroup.zpo
       exact hxE.2))
   have hEle : E' ≤ (E' ⊓ P) ⊔ Subgroup.zpowers x := by
     intro e he
-    obtain ⟨p, hp, b, hb, rfl⟩ := mem_sup_of_commute c.P_comm_x (hE'R he)
+    obtain ⟨p, hp, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm c.P_comm_x (hE'R he)
     have hbE : b ∈ E' := by
-      rcases zpowers_sq_cases c.base.x_sq hb with rfl | rfl
+      rcases mem_zpowers_involution c.base.x_sq hb with rfl | rfl
       · exact E'.one_mem
       · exact hxE
     have hpE : p ∈ E' := by
@@ -100,7 +107,7 @@ theorem card_norm_le_of_le_R {E' : Subgroup G} (hE'R : E' ≤ P ⊔ Subgroup.zpo
     have hd : (E' ⊓ P) ⊓ Subgroup.zpowers x = ⊥ :=
       le_bot_iff.1 (c.PX_disj ▸ inf_le_inf_right _ inf_le_right)
     have h1 := Subgroup.card_le_of_le hEle
-    rw [card_sup_of_commute hc hd, card_zpowers_of_sq c.base.x_sq c.base.x_ne_one, hE'8] at h1
+    rw [card_sup_of_comm hc hd, card_zpowers_of_sq c.base.x_sq c.base.x_ne_one, hE'8] at h1
     omega
   have hzB : z ∈ E' ⊓ P := ⟨hzE, c.hz.z_mem_P⟩
   have hBn : ((E' ⊓ P : Subgroup G) : Set G).ncard = Nat.card (E' ⊓ P : Subgroup G) := by
@@ -136,9 +143,9 @@ theorem conj_mem_wP (hRdT : Rd = T) {w : G} (hwT : w ∈ T) (hwR : w ∉ P ⊔ S
     {t : G} (htT : t ∈ T) : w⁻¹ * (t * w * t⁻¹) ∈ P := by
   have key : ∀ r ∈ P ⊔ Subgroup.zpowers x, w⁻¹ * (r * w * r⁻¹) ∈ P := by
     intro r hr
-    obtain ⟨p, hp, b, hb, rfl⟩ := mem_sup_of_commute c.P_comm_x hr
+    obtain ⟨p, hp, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm c.P_comm_x hr
     have hbw : b * w = w * b := by
-      rcases zpowers_sq_cases c.base.x_sq hb with rfl | rfl
+      rcases mem_zpowers_involution c.base.x_sq hb with rfl | rfl
       · simp
       · exact c.base.x_central w hwT
     have e : w⁻¹ * (p * b * w * (p * b)⁻¹) = (w⁻¹ * p * w) * p⁻¹ := by
@@ -160,7 +167,7 @@ theorem conj_mem_wP (hRdT : Rd = T) {w : G} (hwT : w ∈ T) (hwR : w ∉ P ⊔ S
 theorem card_norm_le_of_le_T {E' : Subgroup G} (hE'T : E' ≤ T)
     (hE'R : ¬ E' ≤ P ⊔ Subgroup.zpowers x) (hE'ab : IsElemAb2 E') (hE'8 : Nat.card E' = 8) :
     Nat.card (T ⊓ Subgroup.normalizer (E' : Set G) : Subgroup G) ≤ 16 := by
-  obtain ⟨w, hwE, hwR⟩ := IsConcreteLE.not_le_iff_exists.1 hE'R
+  obtain ⟨w, hwE, hwR⟩ := not_le_iff_exists_mem_notMem.1 hE'R
   have hZE := c.Z_le_of_le_T hE'T hE'ab hE'8
   have hwT := hE'T hwE
   have hw2 := (hE'ab w hwE).1
@@ -210,7 +217,7 @@ theorem card_norm_le_of_le_T {E' : Subgroup G} (hE'T : E' ≤ T)
 theorem card_norm_le_of_not_le_T (hS2 : T.relIndex S = 2) {E' : Subgroup G} (hE'S : E' ≤ S)
     (hE'T : ¬ E' ≤ T) (hE'ab : IsElemAb2 E') (hE'8 : Nat.card E' = 8) (hzE : z ∈ E') :
     Nat.card (T ⊓ Subgroup.normalizer (E' : Set G) : Subgroup G) ≤ 16 := by
-  obtain ⟨e, heE, heT⟩ := IsConcreteLE.not_le_iff_exists.1 hE'T
+  obtain ⟨e, heE, heT⟩ := not_le_iff_exists_mem_notMem.1 hE'T
   have hxE : x ∉ E' := fun hx => heT (c.base.extremal e (hE'S heE) ((hE'ab e heE).2 x hx))
   have hT0 : T.relIndex S ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hrel : T.relIndex E' ≤ 2 := (Subgroup.relIndex_le_of_le_right hE'S hT0).trans hS2.le

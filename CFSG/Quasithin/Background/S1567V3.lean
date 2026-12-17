@@ -22,7 +22,7 @@ theorem false_of_twoLocal_ge (h11 : StageLemma14111) (h113 : StageLemma14113)
     (hTn : T ≤ Subgroup.normalizer (A : Set G)) (hXEn : XE153 E ≤ Subgroup.normalizer (A : Set G))
     (hYFn : YF153 Mc M E s ≤ Subgroup.normalizer (A : Set G)) : False := by
   have hloc : IsTwoLocal (Subgroup.normalizer (A : Set G)) := ⟨A, hAne, hApg, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hInM : InM T M' := ⟨hM', hTn.trans hle⟩
   rcases (k.c.hyp.lemma_15_3_2_three h11).mp hInM with rfl | rfl
   · exact r67.XE_not_le (fun x hx => hle (hXEn hx))

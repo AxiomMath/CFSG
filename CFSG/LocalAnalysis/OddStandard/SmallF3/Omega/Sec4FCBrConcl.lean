@@ -12,12 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec4FC_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem Sec4FDConcl.of_oddCent {L : Subgroup G} {s : G} {D E O : Subgroup G} (hDE : D ≤ E)
     (hEO : E ≤ D ⊔ O) (hO : Sec4FOddCent O E) (h : Sec4FDConcl L s E) :
     Sec4FDConcl L s D := by
@@ -66,7 +60,7 @@ theorem sec4FC_oddCent_odd [Finite G] {L : Subgroup G} (hL : IsOmega7Group L) {E
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp (hle hô) ⟨x, hE hx⟩)).symm
   · unfold Sec4FOdd
     rw [Subgroup.card_subtype]
-    exact sec4FC_odd_card_oddCore ↥L
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L
 
 theorem sec4FC_inf_conjugate_le_left {t : G} {L : Subgroup G} (ht : t ∈ centralizer (L : Set G))
     (g : G) : L ⊓ CFSG.conjugate L g ≤ L ⊓ centralizer ({g⁻¹ * t * g} : Set G) := by

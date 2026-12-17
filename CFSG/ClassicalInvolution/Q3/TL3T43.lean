@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T36
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -9,69 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.AE
 open Wr
 
 variable {n : ℕ}
-
-theorem ofPerm_conj_embed_trans (σ : Equiv.Perm (Fin n)) (ι : Fin 4 ↪ Fin n) (a : Wr 4) :
-    ofPerm σ * embed ι a * (ofPerm σ)⁻¹ = embed (ι.trans σ.toEmbedding) a := by
-  classical
-  have hr : ∀ x, σ.symm x ∈ Set.range ι ↔ x ∈ Set.range (ι.trans σ.toEmbedding) := by
-    intro x
-    constructor
-    · rintro ⟨i, hi⟩
-      refine ⟨i, ?_⟩
-      rw [Function.Embedding.trans_apply, hi]
-      exact σ.apply_symm_apply x
-    · rintro ⟨i, hi⟩
-      refine ⟨i, ?_⟩
-      rw [← hi, Function.Embedding.trans_apply]
-      exact (σ.symm_apply_apply (ι i)).symm
-  have hx' : ∀ i, (ι.trans σ.toEmbedding) i = σ (ι i) := fun i => rfl
-  refine Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
-  · rw [ofPerm_conj_vec, embed_vec, embed_vec]
-    by_cases hx : σ.symm x ∈ Set.range ι
-    · obtain ⟨i, hi⟩ := hx
-      have e : x = (ι.trans σ.toEmbedding) i := by
-        rw [hx', hi]
-        exact (σ.apply_symm_apply x).symm
-      rw [← hi, embedVec_apply, e, embedVec_apply]
-    · rw [embedVec_of_not_mem ι _ hx, embedVec_of_not_mem _ _ (fun h => hx ((hr x).mpr h))]
-  · rw [ofPerm_conj_perm, embed_perm, embed_perm]
-    show σ (embedPerm ι a.perm (σ⁻¹ x)) = embedPerm (ι.trans σ.toEmbedding) a.perm x
-    by_cases hx : σ.symm x ∈ Set.range ι
-    · obtain ⟨i, hi⟩ := hx
-      have e : x = (ι.trans σ.toEmbedding) i := by
-        rw [hx', hi]
-        exact (σ.apply_symm_apply x).symm
-      rw [Equiv.Perm.inv_def, ← hi, embedPerm_apply, e, embedPerm_apply, hx']
-    · rw [Equiv.Perm.inv_def, embedPerm_of_not_mem ι _ hx, Equiv.apply_symm_apply,
-        embedPerm_of_not_mem _ _ (fun h => hx ((hr x).mpr h))]
-
-theorem embed_perm_trans (ρ : Equiv.Perm (Fin 4)) (ι : Fin 4 ↪ Fin n) (a : Wr 4) :
-    embed (ρ.toEmbedding.trans ι) a = embed ι (ofPerm ρ * a * (ofPerm ρ)⁻¹) := by
-  classical
-  have hr : Set.range (ρ.toEmbedding.trans ι) = Set.range ι := by
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨ρ i, rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨ρ.symm i, by
-        rw [Function.Embedding.trans_apply]
-        exact congrArg ι (ρ.apply_symm_apply i)⟩
-  have hj : ∀ j, ι j = (ρ.toEmbedding.trans ι) (ρ.symm j) := fun j => by
-    rw [Function.Embedding.trans_apply]
-    exact congrArg ι (ρ.apply_symm_apply j).symm
-  refine Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
-  · rw [embed_vec, embed_vec]
-    by_cases hx : x ∈ Set.range ι
-    · obtain ⟨j, rfl⟩ := hx
-      rw [embedVec_apply, ofPerm_conj_vec, hj, embedVec_apply]
-    · rw [embedVec_of_not_mem ι _ hx, embedVec_of_not_mem _ _ (by rwa [hr])]
-  · rw [embed_perm, embed_perm]
-    by_cases hx : x ∈ Set.range ι
-    · obtain ⟨j, rfl⟩ := hx
-      rw [embedPerm_apply, ofPerm_conj_perm, hj, embedPerm_apply, Function.Embedding.trans_apply]
-      rfl
-    · rw [embedPerm_of_not_mem ι _ hx, embedPerm_of_not_mem _ _ (by rwa [hr])]
 
 theorem perm_conj_kList : ∀ ρ : Equiv.Perm (Fin 4),
     (∀ k ∈ kList, ofPerm ρ * k * (ofPerm ρ)⁻¹ ∈ kList) ∨
@@ -160,7 +98,7 @@ theorem exists_conj_ofPerm_memAt (σ : Equiv.Perm (Fin n)) (α : Finset (Fin n))
   refine MonoidHom.ext fun a => ?_
   show ofPerm σ * embed (emb α h) a * (ofPerm σ)⁻¹ =
     embed (emb β hβc) (ofPerm ρ * a * (ofPerm ρ)⁻¹)
-  rw [ofPerm_conj_embed_trans, hρ, embed_perm_trans]
+  rw [PhilipHall.Frame.TwinThinPf.conj_perm_embed, hρ, embed_perm_trans]
 
 theorem exists_conj_ofPerm_memBar (σ : Equiv.Perm (Fin n)) (α : Finset (Fin n)) (h : α.card = 4)
     (b : Bool) : ∃ b' : Bool, (memBar α h b).map (MulAut.conj (mkQ n (ofPerm σ))).toMonoidHom =
@@ -199,13 +137,6 @@ theorem conj_ofPerm_mem_memSpan (σ : Equiv.Perm (Fin n)) {x : AEQ n} (hx : x �
     exact memBar_le_memSpan _ _ _ hmem
   exact hle ⟨x, hx, rfl⟩
 
-theorem ofVec_mul_ofPerm (a : Wr n) : ofVec a.vec * ofPerm a.perm = a := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · show a.vec i + (0 : ZMod 2) = a.vec i
-    rw [add_zero]
-  · show (1 : Equiv.Perm (Fin n)) * a.perm = a.perm
-    rw [one_mul]
-
 theorem sign_embedPerm (ι : Fin 4 ↪ Fin n) (σ : Equiv.Perm (Fin 4)) :
     Equiv.Perm.sign (embedPerm ι σ) = Equiv.Perm.sign σ := by
   classical
@@ -237,7 +168,7 @@ theorem aeModel_le_memSpan (hn : 5 ≤ n) : TL4.aeModel n ≤ memSpan n := by
       memBar_le_memSpan α hα true ⟨embed ι a, ⟨a, ha, rfl⟩, rfl⟩
     have h2 : ofVec (embed ι a).vec * ofPerm (embedPerm ι d₁) = embed ι a := by
       rw [← hap]
-      exact ofVec_mul_ofPerm (embed ι a)
+      exact TL4.Mdl117.ofVec_mul_ofPerm (embed ι a)
     have h3 : mkQ n (ofVec (embed ι a).vec) ∈ memSpan n :=
       hvec _ (by rw [embed_vec, sum_embedVec]; exact (kList_even a ha).1)
     rw [← h2, map_mul] at h1
@@ -261,7 +192,7 @@ theorem aeModel_le_memSpan (hn : 5 ≤ n) : TL4.aeModel n ≤ memSpan n := by
     rw [hbot, Subgroup.mem_bot] at this
     exact congrArg Subtype.val this
   rintro _ ⟨w, hw, rfl⟩
-  rw [← ofVec_mul_ofPerm w, map_mul]
+  rw [← TL4.Mdl117.ofVec_mul_ofPerm w, map_mul]
   refine (memSpan n).mul_mem (hvec _ hw.1) ?_
   have : (⟨w.perm, hw.2⟩ : alternatingGroup (Fin n)) ∈ Q := hQtop ▸ Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.mp this
@@ -269,12 +200,6 @@ theorem aeModel_le_memSpan (hn : 5 ≤ n) : TL4.aeModel n ≤ memSpan n := by
 theorem vec_conj_kList_even : ∀ u : Fin 4 → ZMod 2,
     (∀ k ∈ kList, ofVec u * k * (ofVec u)⁻¹ ∈ kList) → ∑ i, u i = 0 := by
   decide +kernel
-
-theorem ofVec_inv (v : Fin n → ZMod 2) : (ofVec v)⁻¹ = ofVec v := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · rfl
-  · show (1 : Equiv.Perm (Fin n))⁻¹ = 1
-    rw [inv_one]
 
 theorem ofVec_conj_embed (v : Fin n → ZMod 2) (ι : Fin 4 ↪ Fin n) (a : Wr 4) :
     ofVec v * embed ι a * (ofVec v)⁻¹ = embed ι (ofVec (v ∘ ι) * a * (ofVec (v ∘ ι))⁻¹) := by
@@ -289,7 +214,7 @@ theorem ofVec_conj_embed (v : Fin n → ZMod 2) (ι : Fin 4 ↪ Fin n) (a : Wr 4
       rw [embedVec_apply, embedPerm_symm_apply, embed_vec, embedVec_apply, mul_vec, mul_vec]
       rfl
     · rw [embedVec_of_not_mem ι _ hx, embedPerm_symm_of_not_mem ι _ hx, embed_vec,
-        embedVec_of_not_mem ι _ hx, add_zero, zmod_two_add_self]
+        embedVec_of_not_mem ι _ hx, add_zero, zmod2_add_self]
   · show embedPerm ι a.perm x = embedPerm ι ((1 : Equiv.Perm (Fin 4)) * a.perm * 1) x
     rw [one_mul, mul_one]
 
@@ -327,7 +252,7 @@ theorem eq_one_of_normalizes_memBar (hn : 5 ≤ n) (hn8 : n ≠ 8) {x : AEQ n}
       TC.Thin.comm_of_mem_ker_permQ (by rw [TC.Thin.permQ_mkQ]; rfl)
         (by rw [zBar, TC.Thin.permQ_mkQ, zOf_perm])
     have e := hz α h
-    rw [← ofVec_mul_ofPerm w, map_mul] at e
+    rw [← TL4.Mdl117.ofVec_mul_ofPerm w, map_mul] at e
     calc mkQ n (ofPerm w.perm) * zBar α h * (mkQ n (ofPerm w.perm))⁻¹
         = (mkQ n (ofVec w.vec))⁻¹ *
             (mkQ n (ofVec w.vec) * mkQ n (ofPerm w.perm) * zBar α h *
@@ -356,7 +281,7 @@ theorem eq_one_of_normalizes_memBar (hn : 5 ≤ n) (hn8 : n ≠ 8) {x : AEQ n}
     · exact hi h2
     · exact (Finset.mem_erase.mp (Finset.mem_erase.mp (ht h2)).2).1 rfl
   have hw : w = ofVec w.vec := by
-    rw [← ofVec_mul_ofPerm w, hperm, ofPerm_one, mul_one]
+    rw [← TL4.Mdl117.ofVec_mul_ofPerm w, hperm, ofPerm_one, mul_one]
     rfl
   set v := w.vec with hv
   have hsum : ∀ (α : Finset (Fin n)) (h : α.card = 4), ∑ k : Fin 4, v (emb α h k) = 0 := by

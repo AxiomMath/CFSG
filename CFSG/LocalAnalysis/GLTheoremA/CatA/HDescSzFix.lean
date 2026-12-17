@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.LocalAnalysis.UniqueFourCatalog.ClosureTop
 public import CFSG.LocalAnalysis.GL83PartI.I713.Chain
 public import CFSG.RankThree.PartOne.K159.AutSzModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
 
 public section
 
@@ -19,28 +21,10 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (fixSubgroupCongrEquiv)
 open CFSG.RankThree.PartOne.K159.SzAbs (SzSylow)
 open scoped commutatorElement
 
-theorem exists_noncomm_of_commutator_eq_top {G : Type*} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ∃ x y : G, x * y ≠ y * x := by
-  by_contra hcomm
-  push Not at hcomm
-  have hbot : commutator G = ⊥ := by
-    rw [commutator, eq_bot_iff, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm x y
-  obtain ⟨g, hg⟩ := exists_ne (1 : G)
-  have hg' : g ∈ commutator G := h ▸ Subgroup.mem_top g
-  rw [hbot, Subgroup.mem_bot] at hg'
-  exact hg hg'
-
 section Fix
 
 
 variable {S : Type} [Group S] [Finite S] {f : ℕ}
-
-omit [Finite S] in
-theorem suzuki_outer_cyclic (hS : SuzukiModel S 2 f) : IsCyclic (Outer S) :=
-  (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} S 2 f hS).1.1
 
 theorem suzuki_rank_one (hS : SuzukiModel S 2 f) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     ∀ E : Subgroup S, IsElemAbelian p E → Nat.card E ≤ p := by
@@ -73,7 +57,7 @@ theorem suzuki_outer_fix (hS : SuzukiModel S 2 f) {p : ℕ} (hp : p.Prime) (hp2 
   have hαord : orderOf (MulAut.congr e α) = p := by
     rw [MulEquiv.orderOf_eq (MulAut.congr e) α, hα]
   have hαinn : MulAut.congr e α ∉ inner (suzukiGroup a F) :=
-    fun h => hout ((FQ.congr_mem_range_conj e α).1 h)
+    fun h => hout ((congr_mem_range_conj_iff e α).1 h)
   obtain ⟨σ, h, b, k, hkF, hkfin, hσp, hbp, hkcard, hconj, ⟨eH⟩⟩ :=
     CFSG.RankThree.PartOne.KE.suzukiPrimeFieldCosetDescent a ha F hF' p hp hp2 (MulAut.congr e α)
       hαord hαinn
@@ -91,55 +75,11 @@ theorem suzuki_outer_fix (hS : SuzukiModel S 2 f) {p : ℕ} (hp : p.Prime) (hp2 
     have := hsimple
     have := hnt
     refine ⟨e₁.isSimpleGroup, ?_⟩
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_commutator_eq_top
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_perfect
       (CFSG.LieType.Ree.suzuki_perfect hb1 hkcard).1
     refine ⟨e₁.symm x, e₁.symm y, fun hc => hxy ?_⟩
     have := congrArg e₁ hc
     simpa using this
-
-theorem isQuasisimple_of_simple_nonab' {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : CFSG.Open.IsQuasisimple L := by
-  have hZ : Subgroup.center L = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
-theorem glaPLayer_ne_bot_of_simple {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
-    {X : Subgroup Y} (hs : IsSimpleGroup ↥X) (hnc : ∃ x y : ↥X, x * y ≠ y * x)
-    (hdvd : p ∣ Nat.card X) : GLAPLayer p X ≠ ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have := hs
-  have hq : CFSG.Open.IsQuasisimple ↥X := isQuasisimple_of_simple_nonab' hnc
-  have hcore : GLAPPrimeCore p ↥X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p ↥X) with h | h
-    · exact h
-    · exfalso
-      have hcop : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥X)) :=
-        CFSG.pPrimeCore_coprime_card (p := p) (G := ↥X)
-      rw [h, Subgroup.card_top] at hcop
-      exact hp.one_lt.ne' (hcop.eq_one_of_dvd hdvd)
-  have hcomp := glaPComponent_self_p hq hcore
-  intro hbot
-  have hle : X ≤ GLAPLayer p X := le_sSup hcomp
-  rw [hbot] at hle
-  obtain ⟨x, y, hxy⟩ := hnc
-  apply hxy
-  have hx : (x : Y) ∈ (⊥ : Subgroup Y) := hle x.2
-  rw [Subgroup.mem_bot] at hx
-  have hx1 : x = 1 := Subtype.ext hx
-  rw [hx1, one_mul, mul_one]
 
 omit [Finite S] in
 theorem szSylow_of_model_five (hS : SuzukiModel S 2 5) : SzSylow S := by
@@ -200,18 +140,6 @@ section RankOne
 
 variable {S : Type} [Group S] [Finite S] {f : ℕ}
 
-omit [Finite S] in
-theorem map_conj_eq_of_mem_normalizer {T : Subgroup S} {s : S}
-    (hs : s ∈ Subgroup.normalizer (T : Set S)) : T.map (MulAut.conj s).toMonoidHom = T := by
-  ext x
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    simpa [MulAut.conj_apply] using (Subgroup.mem_normalizer_iff.1 hs t).1 ht
-  · intro hx
-    refine ⟨s⁻¹ * x * s, ?_, by simp [MulAut.conj_apply]; group⟩
-    refine (Subgroup.mem_normalizer_iff.1 hs (s⁻¹ * x * s)).2 ?_
-    simpa [mul_assoc] using hx
-
 theorem suzuki_twoLocalRankLE1 (hS : SuzukiModel S 2 f) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     TwoLocalRankLE1 p S :=
   fun E _ hE _ _ _ => suzuki_rank_one hS hp hp2 E hE
@@ -240,8 +168,8 @@ theorem suzuki_outerFixLayer (hS : SuzukiModel S 2 f) {p : ℕ} (hp : p.Prime) (
     rw [hf5] at hS
     have hSyl := szSylow_of_model_five hS
     rw [hp5] at hs
-    exact not_five_normalizes_two hSyl hT2 hT1 hs (map_conj_eq_of_mem_normalizer hsT)
-  · exact glaPLayer_ne_bot_of_simple hp hsimple hnc hdvd
+    exact not_five_normalizes_two hSyl hT2 hT1 hs (map_conj_eq_self hsT)
+  · exact MovingAround.Claims139.glaPLayer_ne_bot_of_simple hp hsimple hnc hdvd
 
 end RankOne
 

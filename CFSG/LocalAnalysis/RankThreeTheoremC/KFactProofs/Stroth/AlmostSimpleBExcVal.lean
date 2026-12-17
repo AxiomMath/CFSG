@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusArith
 public import CFSG.Timmesfeld.Orders.ExceptionalWeylCert
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -62,7 +63,7 @@ theorem factorization_geomSum (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ q) 
     omega
   have hmul : (geomSum n s q * (q ^ s - 1)).factorization p = (q ^ (s * n) - 1).factorization p := by
     rw [geomSum_mul_sub_one n s q (by omega)]
-  rw [Nat.factorization_mul hG hq1, Finsupp.add_apply,
+  rw [Nat.factorization_mul hG hq1, add_apply,
     vp_pow_sub_one hp hp2 hpq hq he (Nat.mul_ne_zero hs.ne' hn.ne') h1,
     vp_pow_sub_one hp hp2 hpq hq he hs.ne' h2] at hmul
   by_cases hsn : e ∣ s * n
@@ -148,7 +149,7 @@ theorem factorization_prod_geomSum (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p �
     have hG : geomSum f.1 f.2 q ≠ 0 := (geomSum_pos f.2 hn (by omega)).ne'
     rw [List.map_cons, List.prod_cons]
     refine ⟨mul_ne_zero hG ih0, ?_⟩
-    rw [Nat.factorization_mul hG ih0, Finsupp.add_apply, ih1,
+    rw [Nat.factorization_mul hG ih0, add_apply, ih1,
       factorization_geomSum hp hp2 hpq hq he hn hs h1 h2]
     unfold cntFactors
     by_cases hc : e ∣ f.2 * f.1 ∧ ¬ e ∣ f.2

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
 import CFSG.RankThree.PartOne.KC.OrthogonalFixedRestrict
 import CFSG.RankThree.PartOne.KC.OrthogonalBlockScalar
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -42,11 +43,6 @@ theorem orderOf_root_eq_three (hx : OddOrderIsometry Q 3 x) (hh : h ∈ primaryF
   obtain ⟨hlam0, hord⟩ := hx.orderOf_root Nat.prime_three hh hX
   rw [← hord, ← orderOf_units]
   rfl
-
-theorem finite_adjoinRoot : Finite (AdjoinRoot h) := by
-  have : Module.Finite K (AdjoinRoot h) :=
-    (AdjoinRoot.powerBasis (Fact.out : Irreducible h).ne_zero).finite
-  exact Module.finite_of_finite K
 
 theorem perfectNoncycThreeIn_orthPaired (hx : OddOrderIsometry Q 3 x)
     (hh : h ∈ primaryFactors x.toLinearMap) (hX : h ≠ X - 1) (hne : h ≠ reciprocalPolynomial h)

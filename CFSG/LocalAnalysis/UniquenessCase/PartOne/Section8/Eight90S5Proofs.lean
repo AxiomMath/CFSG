@@ -21,6 +21,12 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Totient
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -58,7 +64,7 @@ private theorem r90d3_equiv_quotient {G L : Type} [Group G] [Finite G] [Group L]
     Nonempty ((L ⧸ CFSG.pCore 2 L) ≃* (G ⧸ CFSG.solvableRadical G)) := by
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hP : (CFSG.pCore 2 L).map f ≤ CFSG.solvableRadical (G ⧸ CFSG.solvableRadical G) := by
-    refine CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    refine Timmesfeld.Bridge.le_solvableRadical'
       (Subgroup.Normal.map inferInstance f hf) ?_
     have hp : IsPGroup 2 ((CFSG.pCore 2 L).map f) :=
       (CFSG.pCore_isPGroup (p := 2) (G := L)).map f
@@ -145,14 +151,6 @@ private theorem r90d3_pCoreOf_radical {D : Type} [Group D] [Finite D] :
   rw [CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot] at hle
   exact le_bot_iff.mp hle
 
-private theorem r90d3_card_pCore_not_dvd {D : Type} [Group D] [Finite D] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : ¬ p ∣ Nat.card (CFSG.pCore 2 D) := by
-  have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (CFSG.pCore_isPGroup (p := 2) (G := D))
-  rw [hk]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
 private theorem r90d3_rank_radical {D : Type} [Group D] [Finite D]
     (hrank : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p (⊤ : Subgroup D) ≤ 3) :
     ∀ p : ℕ, p.Prime → p ≠ 2 →
@@ -163,14 +161,14 @@ private theorem r90d3_rank_radical {D : Type} [Group D] [Finite D]
       ≤ CFSG.Open.pRank p (⊤ : Subgroup (D ⧸ CFSG.pCore 2 D)) :=
         CFSG.SectionRank.pRank_mono hp.one_lt le_top
     _ = CFSG.Open.pRank p (⊤ : Subgroup D) :=
-        CFSG.SectionRank.pRank_quotient_eq _ (r90d3_card_pCore_not_dvd hp hp2)
+        CFSG.SectionRank.pRank_quotient_eq _ (Quasithin.H13.NQTerm.not_dvd_card_pCore_two_of_ne hp hp2)
     _ ≤ 3 := hrank p hp hp2
 
 private theorem r90d3_map_le_radical {D : Type} [Group D] [Finite D] (U : Subgroup D) [U.Normal]
     (hU : Odd (Nat.card U)) :
     U.map (QuotientGroup.mk' (CFSG.pCore 2 D)) ≤ CFSG.solvableRadical (D ⧸ CFSG.pCore 2 D) := by
   have : Group.IsSolvable U := CFSG.FeitThompson.isSolvable_of_odd_natCard U hU
-  refine CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+  refine Timmesfeld.Bridge.le_solvableRadical'
     (Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)) ?_
   exact Group.isSolvable_of_surjective
     ((QuotientGroup.mk' (CFSG.pCore 2 D)).subgroupMap_surjective U)
@@ -294,7 +292,7 @@ theorem r890_lemma5d3 : Lemma5d3_890 := by
   set O : Subgroup X := CFSG.oddCore X with hO
   set H : Subgroup X := O ⊔ Ls with hH
   set D : Subgroup X := CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf H with hD
-  have hLD : Ls ≤ D := CFSG.GH74.Generic.S1.le_perfectResidualOf le_sup_right hperf
+  have hLD : Ls ≤ D := AGLEmbedding.le_perfectResidualOf_of_perfect' le_sup_right hperf
   have hDH : D ≤ H := Subgroup.map_subtype_le _
   have hDnorm : H ≤ normalizer (D : Set X) :=
     Subgroup.le_normalizer.trans
@@ -309,7 +307,7 @@ theorem r890_lemma5d3 : Lemma5d3_890 := by
       _ ≤ 3 := hrank p hp hp2
   have hcenter : O.subgroupOf D ≤ center D :=
     r90d3_core hK (hKX.subgroup D) hrk (Subgroup.inclusion hLD) (Subgroup.inclusion_injective hLD)
-      hSz (O.subgroupOf D) (r90d3_odd_subgroupOf (CFSG.ABGLocalTools.odd_card_oddCore (H := X)) D)
+      hSz (O.subgroupOf D) (r90d3_odd_subgroupOf (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := X)) D)
       (r90d3_sup_eq_top hLD hDH)
   have hcomm : ⁅O, Ls⁆ ≤ centralizer (Ls : Set X) := by
     rw [Subgroup.commutator_le]
@@ -339,202 +337,11 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase
 open scoped commutatorElement IsMulCommutative
 
-open Module in
-private theorem r90e1_three_fix {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (a b : V →ₗ[F] V) (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) :
-    finrank F V ≤ finrank F (LinearMap.ker (a - 1)) + finrank F (LinearMap.ker (b - 1)) +
-      finrank F (LinearMap.ker (a * b - 1)) := by
-  have hax : ∀ v, a (a v) = v := fun v => by
-    simpa using congrArg (fun f : V →ₗ[F] V => f v) ha
-  have hbx : ∀ v, b (b v) = v := fun v => by
-    simpa using congrArg (fun f : V →ₗ[F] V => f v) hb
-  have habx : ∀ v, a (b v) = b (a v) := fun v => by
-    simpa using congrArg (fun f : V →ₗ[F] V => f v) hab
-  have hc : (2 : F)⁻¹ * 2 = 1 := inv_mul_cancel₀ h2
-  have hcov : (⊤ : Submodule F V) ≤
-      LinearMap.ker (a - 1) ⊔ LinearMap.ker (b - 1) ⊔ LinearMap.ker (a * b - 1) := by
-    intro w _
-    set c : F := (2 : F)⁻¹ with hcdef
-    set u : V := c • (w - a w) with hu
-    have hau : a u = -u := by
-      rw [hu, map_smul, map_sub, hax, ← smul_neg]
-      congr 1
-      abel
-    have hbu : a (b u) = -b u := by
-      rw [habx, hau, map_neg]
-    have h1 : c • (w + a w) ∈ LinearMap.ker (a - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, map_smul, map_add, hax]
-      simp [add_comm]
-    have h2' : c • (u + b u) ∈ LinearMap.ker (b - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, map_smul, map_add, hbx]
-      simp [add_comm]
-    have h3 : c • (u - b u) ∈ LinearMap.ker (a * b - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, mul_apply_eq_comp, map_smul, map_sub, hbx,
-        map_smul, map_sub, hau, hbu, one_apply_eq_self]
-      simp only [smul_sub, smul_neg]
-      abel
-    have e1 : c • (u + b u) + c • (u - b u) = u := by
-      rw [← smul_add]
-      have : u + b u + (u - b u) = (2 : F) • u := by rw [two_smul]; abel
-      rw [this, smul_smul, hc, one_smul]
-    have e2 : c • (w + a w) + u = w := by
-      rw [hu, ← smul_add]
-      have : w + a w + (w - a w) = (2 : F) • w := by rw [two_smul]; abel
-      rw [this, smul_smul, hc, one_smul]
-    have hsum : w = (c • (w + a w) + c • (u + b u)) + c • (u - b u) := by
-      rw [add_assoc, e1, e2]
-    rw [hsum]
-    exact Submodule.add_mem_sup (Submodule.add_mem_sup h1 h2') h3
-  calc finrank F V = finrank F (⊤ : Submodule F V) := (finrank_top F V).symm
-    _ ≤ finrank F (LinearMap.ker (a - 1) ⊔ LinearMap.ker (b - 1) ⊔
-          LinearMap.ker (a * b - 1) : Submodule F V) := Submodule.finrank_mono hcov
-    _ ≤ finrank F (LinearMap.ker (a - 1) ⊔ LinearMap.ker (b - 1) : Submodule F V) +
-          finrank F (LinearMap.ker (a * b - 1)) := Submodule.finrank_add_le_finrank_add_finrank _ _
-    _ ≤ (finrank F (LinearMap.ker (a - 1)) + finrank F (LinearMap.ker (b - 1))) +
-          finrank F (LinearMap.ker (a * b - 1)) := by
-        gcongr
-        exact Submodule.finrank_add_le_finrank_add_finrank _ _
-
-private theorem r90e1_eight {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n)
-    (h : IsSz X n) :
-    ∃ E : Subgroup X, IsMulCommutative E ∧ (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 8 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hB := CFSG.LocalAnalysis.EvenBN.GMSK.fusionBenderBorel_of_lieModel_twistedB2 h
-  obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 2 X))
-  obtain ⟨-, -, hsq, hZ, -⟩ := hB Q
-  set Z := Subgroup.center (Q : Subgroup X)
-  obtain ⟨E, hE⟩ := Sylow.exists_subgroup_card_pow_prime (G := Z) 2 (n := 3)
-    (by rw [hZ]; exact pow_dvd_pow 2 hn)
-  set f : Z →* X := (Q : Subgroup X).subtype.comp Z.subtype
-  have hf : Function.Injective f :=
-    (Q : Subgroup X).subtype_injective.comp Z.subtype_injective
-  refine ⟨E.map f, ⟨⟨fun a b => ?_⟩⟩, ?_, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    change (a : X) * b = b * a
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (Subgroup.mem_center_iff.mp y.2 (x : Q))
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow]
-    have : x ^ 2 = 1 := Subtype.ext (hsq x x.2)
-    rw [this, map_one]
-  · rw [Subgroup.card_map_of_injective hf, hE]
-    norm_num
-
-private theorem r90e1_pair {R : Type} [Group R] [Finite R] (h : 2 ≤ twoRank R) :
-    ∃ a b : R, orderOf a = 2 ∧ orderOf b = 2 ∧ a ≠ b ∧ Commute a b := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E, -, ⟨hcomm, hsq⟩, hcard⟩ :=
-    CFSG.SectionRank.exists_pRank (G := R) (p := 2) (by norm_num) ⊤
-  have h' : 2 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup R) := h
-  have h4 : 4 ≤ Nat.card E := by
-    rw [hcard]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ CFSG.Open.pRank 2 (⊤ : Subgroup R) := Nat.pow_le_pow_right (by norm_num) h'
-  obtain ⟨a, haE, ha1⟩ : ∃ a ∈ E, a ≠ 1 := by
-    by_contra hno
-    push Not at hno
-    have : E = ⊥ := eq_bot_iff.mpr fun a ha => Subgroup.mem_bot.mpr (hno a ha)
-    rw [this, Subgroup.card_bot] at h4
-    omega
-  have hao : orderOf a = 2 := orderOf_eq_prime (hsq a haE) ha1
-  obtain ⟨b, hbE, hbn⟩ : ∃ b ∈ E, b ∉ Subgroup.zpowers a := by
-    by_contra hno
-    push Not at hno
-    have hle : E ≤ Subgroup.zpowers a := fun b hb => hno b hb
-    have := Subgroup.card_le_of_le hle
-    rw [Nat.card_zpowers, hao] at this
-    omega
-  have hb1 : b ≠ 1 := fun h1 => hbn (h1 ▸ Subgroup.one_mem _)
-  refine ⟨a, b, hao, orderOf_eq_prime (hsq b hbE) hb1,
-    fun hab => hbn (hab ▸ Subgroup.mem_zpowers a), ?_⟩
-  exact congrArg Subtype.val (hcomm.is_comm.comm ⟨a, haE⟩ ⟨b, hbE⟩)
-
-private theorem r90e1_two_gen_quat (m : ℕ) [NeZero m] :
-    ∃ x y : QuaternionGroup m, ∀ g : QuaternionGroup m,
-      g ∈ Subgroup.closure ({x, y} : Set (QuaternionGroup m)) := by
-  refine ⟨QuaternionGroup.a 1, QuaternionGroup.xa 0, fun g => ?_⟩
-  have ha : ∀ i : ZMod (2 * m), QuaternionGroup.a i ∈
-      Subgroup.closure ({QuaternionGroup.a 1, QuaternionGroup.xa 0} :
-        Set (QuaternionGroup m)) := by
-    intro i
-    obtain ⟨k, rfl⟩ := ZMod.natCast_zmod_surjective i
-    rw [← QuaternionGroup.a_one_pow]
-    exact pow_mem (Subgroup.subset_closure (by simp)) k
-  cases g with
-  | a i => exact ha i
-  | xa i =>
-    have : QuaternionGroup.xa i = QuaternionGroup.xa 0 * QuaternionGroup.a i := by
-      rw [QuaternionGroup.xa_mul_a, zero_add]
-    rw [this]
-    exact mul_mem (Subgroup.subset_closure (by simp)) (ha i)
-
-private theorem r90e1_two_gen_cyclic {R : Type} [Group R] [IsCyclic R] :
-    ∃ x y : R, ∀ r : R, r ∈ Subgroup.closure ({x, y} : Set R) := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := R)
-  refine ⟨g, g, fun r => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg r)
-  exact zpow_mem (Subgroup.subset_closure (by simp)) k
-
-private theorem r90e1_two_gen_map {R E : Type} [Group R] [Group E] (f : R →* E)
-    (hf : Function.Surjective f)
-    (h : ∃ x y : R, ∀ r : R, r ∈ Subgroup.closure ({x, y} : Set R)) :
-    ∃ u v : E, ∀ e : E, e ∈ Subgroup.closure ({u, v} : Set E) := by
-  obtain ⟨x, y, hxy⟩ := h
-  refine ⟨f x, f y, fun e => ?_⟩
-  obtain ⟨r, rfl⟩ := hf e
-  have := Subgroup.mem_map_of_mem f (hxy r)
-  rwa [MonoidHom.map_closure, Set.image_pair] at this
-
-private theorem r90e1_not_two_gen {E : Type} [Group E] [Finite E]
-    (hcomm : ∀ a b : E, a * b = b * a) (hsq : ∀ a : E, a ^ 2 = 1) (hcard : Nat.card E = 8) :
-    ¬ ∃ u v : E, ∀ e : E, e ∈ Subgroup.closure ({u, v} : Set E) := by
-  rintro ⟨u, v, huv⟩
-  have hu : u ^ 2 = 1 := hsq u
-  have hv : v ^ 2 = 1 := hsq v
-  have e1 : u * u = 1 := by rw [← pow_two]; exact hu
-  have e2 : v * v = 1 := by rw [← pow_two]; exact hv
-  have e3 : v * u = u * v := hcomm v u
-  have e4 : u * (u * v) = v := by rw [← mul_assoc, e1, one_mul]
-  have e6 : v * (u * v) = u := by rw [← mul_assoc, e3, mul_assoc, e2, mul_one]
-  have e7 : u * v * u = v := by rw [mul_assoc, e3, e4]
-  have e8 : u * v * v = u := by rw [mul_assoc, e2, mul_one]
-  have e9 : u * v * (u * v) = 1 := by rw [mul_assoc, e6, e1]
-  have hsub' : ∀ g ∈ Subgroup.closure ({u, v} : Set E), g = 1 ∨ g = u ∨ g = v ∨ g = u * v := by
-    intro g hg
-    refine Subgroup.closure_induction (p := fun g _ => g = 1 ∨ g = u ∨ g = v ∨ g = u * v)
-      ?_ ?_ ?_ ?_ hg
-    · rintro x (rfl | rfl)
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    · exact Or.inl rfl
-    · intro x y _ _ hx hy
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp [e1, e2, e3, e4, e6, e7, e8, e9]
-    · intro x _ hx
-      rcases hx with rfl | rfl | rfl | rfl
-      · simp
-      · exact Or.inr (Or.inl (by rw [inv_eq_of_mul_eq_one_right e1]))
-      · exact Or.inr (Or.inr (Or.inl (by rw [inv_eq_of_mul_eq_one_right e2])))
-      · exact Or.inr (Or.inr (Or.inr (by rw [inv_eq_of_mul_eq_one_right e9])))
-  have hsub : (Set.univ : Set E) ⊆ ({1, u, v, u * v} : Set E) := fun e _ => hsub' e (huv e)
-  have h4 : Nat.card E ≤ 4 := by
-    rw [← Set.ncard_univ]
-    refine (Set.ncard_le_ncard hsub (Set.toFinite _)).trans ?_
-    refine (Set.ncard_insert_le _ _).trans ?_
-    refine Nat.succ_le_succ ((Set.ncard_insert_le _ _).trans (Nat.succ_le_succ ?_))
-    refine (Set.ncard_insert_le _ _).trans ?_
-    simp
-  omega
-
 private theorem r90e1_klein {Kt : Type} [Group Kt] [Finite Kt] {n : ℕ} (hn : 3 ≤ n)
     (hSz : IsSz (Kt ⧸ CFSG.pCore 2 Kt) n) :
     ∃ a b : Kt, orderOf a = 2 ∧ orderOf b = 2 ∧ a ≠ b ∧ Commute a b := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E, hEc, hEs, hE8⟩ := r90e1_eight hn hSz
+  obtain ⟨E, hEc, hEs, hE8⟩ := Sz5.sz5e1_kfo_eight hn hSz
   set U : Subgroup Kt := CFSG.pCore 2 Kt with hU
   set π : Kt →* Kt ⧸ U := QuotientGroup.mk' U with hπ
   set R : Subgroup Kt := E.comap π with hR
@@ -554,7 +361,7 @@ private theorem r90e1_klein {Kt : Type} [Group Kt] [Finite Kt] {n : ℕ} (hn : 3
   have hrank : CFSG.Open.twoRank R ≤ 1 := by
     by_contra h
     push Not at h
-    obtain ⟨a, b, ha, hb, hab, hc⟩ := r90e1_pair (R := R) h
+    obtain ⟨a, b, ha, hb, hab, hc⟩ := Sz5.sz5e1_kfo_pair (R := R) h
     exact hno (a : Kt) (b : Kt) (by rw [Subgroup.orderOf_coe]; exact ha)
       (by rw [Subgroup.orderOf_coe]; exact hb) (fun h => hab (Subtype.ext h))
       (hc.map R.subtype)
@@ -569,10 +376,10 @@ private theorem r90e1_klein {Kt : Type} [Group Kt] [Finite Kt] {n : ℕ} (hn : 3
   have hgen : ∃ x y : ↥R, ∀ r : ↥R, r ∈ Subgroup.closure ({x, y} : Set ↥R) := by
     rcases CFSG.TwoRankLowerBound.Helpers.rank_one_two_group_cyclic_or_quaternion ↥R hRp
       hrank with hcyc | ⟨e, -, ⟨iso⟩⟩
-    · exact r90e1_two_gen_cyclic
-    · exact r90e1_two_gen_map iso.symm.toMonoidHom iso.symm.surjective (r90e1_two_gen_quat _)
-  exact r90e1_not_two_gen (fun a b => hEc.is_comm.comm a b)
-    (fun a => Subtype.ext (hEs a a.2)) hE8 (r90e1_two_gen_map f hf hgen)
+    · exact sz5e1_kfo_two_gen_cyclic
+    · exact sz5e1_kfo_two_gen_map iso.symm.toMonoidHom iso.symm.surjective (sz5e1_kfo_two_gen_quat _)
+  exact sz5e1_kfo_not_two_gen (fun a b => hEc.is_comm.comm a b)
+    (fun a => Subtype.ext (hEs a a.2)) hE8 (sz5e1_kfo_two_gen_map f hf hgen)
 
 private theorem r90e1_preimage {Kt Γ : Type} [Group Kt] [Finite Kt] [Group Γ] [Group.IsPerfect Γ]
     (hsimple : IsSimpleGroup (Kt ⧸ CFSG.pCore 2 Kt)) (ρ' : Kt →* Γ)
@@ -658,55 +465,6 @@ private theorem r90e1_image_sz {p : ℕ} [Fact p.Prime]
       (QuotientGroup.quotientKerEquivOfSurjective φ hφs)
   exact ⟨Γ, N, hNn, CFSG.Blueprint.LieModel.of_mulEquiv e hSz⟩
 
-private theorem r90e1_abel_card {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {X C : Subgroup G} (hCX : C ≤ X) (hXp : IsPGroup p X) (hXexp : ∀ x ∈ X, x ^ p = 1)
-    (hXcl : ⁅⁅X, X⁆, X⁆ = ⊥) (hrk : CFSG.pRank p ↥C ≤ 3) :
-    Nat.card (↥C ⧸ commutator ↥C) ≤ p ^ 4 := by
-  have hCp : IsPGroup p ↥C := hXp.to_le hCX
-  have hexp : ∀ x : ↥C, x ^ p = 1 := fun x => Subtype.ext (hXexp x (hCX x.2))
-  have hcl : commutator ↥C ≤ Subgroup.center ↥C := by
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [Subgroup.mem_center_iff]
-    intro z
-    apply Subtype.ext
-    have h1 : ⁅⁅(a : G), (b : G)⁆, (z : G)⁆ = 1 := by
-      have : ⁅⁅(a : G), (b : G)⁆, (z : G)⁆ ∈ ⁅⁅X, X⁆, X⁆ :=
-        Subgroup.commutator_mem_commutator (Subgroup.commutator_mem_commutator (hCX a.2) (hCX b.2))
-          (hCX z.2)
-      rw [hXcl] at this
-      exact Subgroup.mem_bot.mp this
-    have h2 := commutatorElement_eq_one_iff_mul_comm.mp h1
-    simpa [commutatorElement_def, mul_assoc] using h2.symm
-  have h4 := (CFSG.RankThree.PartTwo.class_two_small_rank_order_bounds hCp hexp hcl).2.2 hrk
-  obtain ⟨k, hk⟩ := (hCp.to_quotient (commutator ↥C)).exists_card_eq
-  have := (CFSG.RankThree.PartTwo.quotient_commutator_rank hp.out hexp hk).2
-  rw [hk]
-  exact Nat.pow_le_pow_right hp.out.pos (this ▸ h4)
-
-private theorem r90e1_not_two_dvd {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    (hp2 : p ≠ 2) {X : Subgroup G} (hXp : IsPGroup p X) (Y' : Subgroup ↥X) :
-    ¬ 2 ∣ Nat.card Y' := by
-  intro hdvd
-  obtain ⟨m, hm⟩ := hXp.exists_card_eq
-  have h1 : Nat.card Y' ∣ p ^ m := hm ▸ Subgroup.card_subgroup_dvd_card Y'
-  have h2' : 2 ∣ p := Nat.prime_two.dvd_of_dvd_pow (hdvd.trans h1)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp.out).mp h2').symm
-
-private theorem r90e1_zpowers_fix {G M : Type} [Group G] [Group M] (t : G)
-    (ψ : ↥(Subgroup.zpowers t) →* MulAut M) {q : M}
-    (h : ψ ⟨t, Subgroup.mem_zpowers t⟩ q = q) (a : ↥(Subgroup.zpowers t)) : ψ a q = q := by
-  let S : Subgroup ↥(Subgroup.zpowers t) := (MulAction.stabilizer (MulAut M) q).comap ψ
-  have htS : (⟨t, Subgroup.mem_zpowers t⟩ : ↥(Subgroup.zpowers t)) ∈ S := by
-    rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have hzS : Subgroup.zpowers (⟨t, Subgroup.mem_zpowers t⟩ : ↥(Subgroup.zpowers t)) ≤ S :=
-    Subgroup.zpowers_le.mpr htS
-  have haz : a ∈ Subgroup.zpowers (⟨t, Subgroup.mem_zpowers t⟩ : ↥(Subgroup.zpowers t)) := by
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext (by simpa using hk)⟩
-  have := hzS haz
-  rwa [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
 private theorem r90e1_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) {X Y K : Subgroup G} (hXp : IsPGroup p X) (hKX : K ≤ normalizer (X : Set G))
     (hKY : K ≤ normalizer (Y : Set G)) [(Y.subgroupOf X).Normal]
@@ -766,60 +524,6 @@ private theorem r90e1_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp : F
   calc s * (c : G) = (s * c * s⁻¹) * s := by group
     _ = c * s := by rw [h3]
 
-private theorem r90e1_fix_count {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {X Y T : Subgroup G} (hXp : IsPGroup p X) (hXexp : ∀ x ∈ X, x ^ p = 1)
-    (hXcl : ⁅⁅X, X⁆, X⁆ = ⊥) [(Y.subgroupOf X).Normal]
-    [CFSG.IsElementaryAbelian p (↥X ⧸ Y.subgroupOf X)]
-    (hrank : CFSG.Open.pRank p (normalizer (T : Set G)) ≤ 3)
-    (F : Submodule (ZMod p) (Additive (↥X ⧸ Y.subgroupOf X)))
-    (key : ∀ v ∈ F, ∃ c : ↥X, (c : G) ∈ Subgroup.centralizer (T : Set G) ∧
-      Additive.ofMul (c : ↥X ⧸ Y.subgroupOf X) = v) :
-    Module.finrank (ZMod p) F ≤ 4 := by
-  classical
-  set Y' : Subgroup ↥X := Y.subgroupOf X with hY'
-  set C : Subgroup G := X ⊓ Subgroup.centralizer (T : Set G) with hC
-  have hCX : C ≤ X := inf_le_left
-  have hCN : C ≤ normalizer (T : Set G) :=
-    inf_le_right.trans (Subgroup.centralizer_le_normalizer (T : Set G))
-  have hrk : CFSG.pRank p ↥C ≤ 3 := by
-    rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-    calc CFSG.Open.pRank p (⊤ : Subgroup ↥C)
-        ≤ CFSG.Open.pRank p ((⊤ : Subgroup ↥C).map C.subtype) :=
-          CFSG.SectionRank.pRank_le_map hp.out.one_lt C.subtype C.subtype_injective ⊤
-      _ ≤ CFSG.Open.pRank p (normalizer (T : Set G)) := by
-          refine CFSG.SectionRank.pRank_mono hp.out.one_lt ?_
-          rw [Subgroup.map_top, Subgroup.range_subtype]
-          exact hCN
-      _ ≤ 3 := hrank
-  have hbound := r90e1_abel_card hCX hXp hXexp hXcl hrk
-  let h : ↥C →* ↥X ⧸ Y' := (QuotientGroup.mk' Y').comp (Subgroup.inclusion hCX)
-  have hker : commutator ↥C ≤ h.ker := by
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm' _ _)
-  let q : ↥C ⧸ commutator ↥C →* ↥X ⧸ Y' := QuotientGroup.lift (commutator ↥C) h hker
-  have hmemq : ∀ v : F, Additive.toMul (v : Additive (↥X ⧸ Y')) ∈ Set.range q := by
-    intro v
-    obtain ⟨c, hcC, hcv⟩ := key v v.2
-    have hcC' : (c : G) ∈ C := Subgroup.mem_inf.mpr ⟨c.2, hcC⟩
-    refine ⟨((⟨c, hcC'⟩ : ↥C) : ↥C ⧸ commutator ↥C), ?_⟩
-    have h1 : q ((⟨c, hcC'⟩ : ↥C) : ↥C ⧸ commutator ↥C) = (c : ↥X ⧸ Y') := rfl
-    rw [h1, ← hcv]
-    rfl
-  have hinj : Function.Injective
-      (Set.codRestrict (fun v : F => Additive.toMul (v : Additive (↥X ⧸ Y'))) (Set.range q)
-        hmemq) := by
-    rw [Set.injective_codRestrict]
-    intro v w hvw
-    exact Subtype.ext (Additive.toMul.injective hvw)
-  have hF4 : Nat.card F ≤ p ^ 4 :=
-    (Nat.card_le_card_of_injective _ hinj).trans ((Finite.card_range_le q).trans hbound)
-  have hfin : Module.Finite (ZMod p) F := inferInstance
-  have hcard : Nat.card F = p ^ Module.finrank (ZMod p) F := by
-    rw [Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod]
-  rw [hcard] at hF4
-  exact (Nat.pow_le_pow_iff_right hp.out.one_lt).mp hF4
-
 private theorem r90e1_fix {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) {X Y K : Subgroup G} (hXp : IsPGroup p X) (hXexp : ∀ x ∈ X, x ^ p = 1)
     (hXcl : ⁅⁅X, X⁆, X⁆ = ⊥) (hKX : K ≤ normalizer (X : Set G))
@@ -829,20 +533,7 @@ private theorem r90e1_fix {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p
     Module.finrank (ZMod p)
       (LinearMap.ker ((CFSG.ABGLocalTools.chiefRep (p := p) hKX hKY ⟨t, htK⟩ :
         LinearMap.GeneralLinearGroup (ZMod p) _).val - 1)) ≤ 4 :=
-  r90e1_fix_count hXp hXexp hXcl hrank _ (r90e1_fix_lift hp2 hXp hKX hKY htK ht)
-
-private theorem r90e1_normalizes_map {G : Type} [Group G] {A H : Subgroup G}
-    (hH : H ≤ normalizer (A : Set G)) (D : Subgroup ↥A) [hD : D.Characteristic] :
-    H ≤ normalizer ((D.map A.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  rintro h hh _ ⟨d, hd, rfl⟩
-  let α : MulAut ↥A := CFSG.ABGLocalTools.chiefConj hH ⟨h, hh⟩
-  have hα : ((α d : ↥A) : G) = h * (d : G) * h⁻¹ :=
-    CFSG.ABGLocalTools.chiefConj_apply_coe hH ⟨h, hh⟩ d
-  have hmem : α d ∈ D := by
-    have h1 := Subgroup.mem_map_of_mem α.toMonoidHom hd
-    rwa [Subgroup.characteristic_iff_map_eq.mp hD α] at h1
-  exact ⟨α d, hmem, hα⟩
+  Sz5.sz5e1_fc2_fix_count hXp hXexp hXcl hrank _ (r90e1_fix_lift hp2 hXp hKX hKY htK ht)
 
 private theorem r90e1_prime {G : Type} [Group G] [Finite G] {K H A : Subgroup G}
     (hKK : ⁅K, K⁆ = K) (hKH : K ≤ H) (hHA : H ≤ normalizer (A : Set G))
@@ -896,7 +587,7 @@ private theorem r90e1_critical {G : Type} [Group G] [Finite G] {K H Q : Subgroup
   obtain ⟨D, hDchar, -, hDcomm, hDexp, hDfix⟩ :=
     CFSG.SectionRank.Ccomm.odd_critical_exponent_subgroup (p := p) hp2 hQp
   refine ⟨D.map Q.subtype, Subgroup.map_subtype_le D, (hQp.to_subgroup D).map Q.subtype, ?_, ?_,
-    r90e1_normalizes_map hHQ D, ?_⟩
+    le_normalizer_map_of_characteristic hHQ D, ?_⟩
   · rintro y ⟨d, hd, rfl⟩
     simpa [Subgroup.coe_pow] using congrArg Subtype.val (hDexp d hd)
   · have hDD : ⁅D, D⁆ ≤ D ⊓ Subgroup.centralizer (D : Set ↥Q) :=
@@ -940,12 +631,6 @@ private theorem r90e1_critical {G : Type} [Group G] [Finite G] {K H Q : Subgroup
     calc q * k = (k * q * k⁻¹) * k := by rw [h2]
       _ = k * q := by group
 
-private theorem r90e1_section_normal {G : Type} [Group G] {X Y : Subgroup G} (hYX : Y ≤ X)
-    (hc : ⁅X, X⁆ ≤ Y) : (Y.subgroupOf X).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hYX,
-    Subgroup.le_normalizer_iff_commutator_le_left]
-  exact (Subgroup.commutator_mono hYX le_rfl).trans hc
-
 private theorem r90e1_section_elem {G : Type} [Group G] {p : ℕ} {X Y : Subgroup G}
     [(Y.subgroupOf X).Normal] (hc : ⁅X, X⁆ ≤ Y) (hexp : ∀ x ∈ X, x ^ p = 1) :
     CFSG.IsElementaryAbelian p (↥X ⧸ Y.subgroupOf X) where
@@ -982,12 +667,12 @@ private theorem r90e1_reduce {G : Type} [Group G] [Finite G] {K H : Subgroup G}
     exact ⟨⟨h, hh⟩ * d * ⟨h, hh⟩⁻¹, (CFSG.oddCore_normal ↥H).conj_mem d hd ⟨h, hh⟩, rfl⟩
   have hAodd : Odd (Nat.card ↥A) := by
     rw [hA, oddCore890, Subgroup.card_map_of_injective H.subtype_injective]
-    exact CFSG.ABGLocalTools.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   obtain ⟨p, hp, hp2, hpne⟩ := r90e1_prime hKK hKH hHA hAodd hne
   have : Fact p.Prime := ⟨hp⟩
   set Q : Subgroup G := (CFSG.pCore p ↥A).map A.subtype with hQ
   have hQp : IsPGroup p Q := (CFSG.pCore_isPGroup (p := p) (G := ↥A)).map A.subtype
-  have hHQ : H ≤ normalizer (Q : Set G) := r90e1_normalizes_map hHA (CFSG.pCore p ↥A)
+  have hHQ : H ≤ normalizer (Q : Set G) := le_normalizer_map_of_characteristic hHA (CFSG.pCore p ↥A)
   have hQH : Q ≤ H := (Subgroup.map_subtype_le _).trans hAH
   obtain ⟨D, hDQ, hDp, hDexp, hDcl, hHD, hKD⟩ := r90e1_critical hp2 hKK hKH hHQ hQp hpne
   have hDH : D ≤ H := hDQ.trans hQH
@@ -1025,7 +710,7 @@ private theorem r90e1_dim_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Kt V : Ty
       have hb' : b = a⁻¹ := eq_inv_of_mul_eq_one_right h
       have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact ha2)
       exact hab (hb'.trans hai).symm
-  have hrel := r90e1_three_fix h2 (ρ a).val (ρ b).val
+  have hrel := sz5e1_ksu_three_fix h2 (ρ a).val (ρ b).val
     (by rw [← Units.val_mul, ← map_mul, ← pow_two, ha2, map_one, Units.val_one])
     (by rw [← Units.val_mul, ← map_mul, ← pow_two, hb2, map_one, Units.val_one])
     (by rw [← Units.val_mul, ← Units.val_mul, ← map_mul, ← map_mul, hcomm.eq])
@@ -1208,7 +893,7 @@ private theorem r90y12_final {G : Type} [Group G] [Finite G] (Y E : Subgroup G)
     have h := hS.card_eq
     rw [hE] at h
     exact (Nat.pow_right_injective (by norm_num) h).symm
-  have hdvd := CFSG.GH74.GLS.Stage4.Q9.relIndex_centralizer_normalizer_dvd_totient Y
+  have hdvd := relIndex_centralizer_normalizer_dvd_totient Y
   rw [hY, Nat.totient_prime Nat.prime_three] at hdvd
   have hCN : centralizer (Y : Set G) ≤ normalizer (Y : Set G) :=
     Subgroup.centralizer_le_normalizer (Y : Set G)
@@ -1218,7 +903,7 @@ private theorem r90y12_final {G : Type} [Group G] [Finite G] (Y E : Subgroup G)
   have hN0 : Nat.card (normalizer (Y : Set G)) ≠ 0 := Nat.card_pos.ne'
   rw [← hmul] at hN0 ⊢
   rw [Nat.factorization_mul (left_ne_zero_of_mul hN0) (right_ne_zero_of_mul hN0),
-    Finsupp.add_apply, hv, Nat.factorization_eq_zero_of_not_dvd, zero_add]
+    add_apply, hv, Nat.factorization_eq_zero_of_not_dvd, zero_add]
   intro h3
   have := Nat.dvd_trans h3 hdvd
   omega

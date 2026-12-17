@@ -5,12 +5,12 @@ public import CFSG.Sporadic.Schreier.J4SOrderBase
 
 public import CFSG.Sporadic.Schreier.J4SOrbitCheck
 public import CFSG.Sporadic.Schreier.J4SChain
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Q.Mat
 
 @[expose] public noncomputable section
 
@@ -35,15 +35,15 @@ theorem kset_invariant :
   rintro g (rfl | rfl) w ⟨i, hi, rfl⟩
   · obtain ⟨-, h2, h3, -⟩ := ksetCheck_parts.2 i hi
     refine ⟨_, h2, ?_⟩
-    rw [kvec, kvec, inv_smul_toRow (rep_x matFacts), h3]
+    rw [kvec, kvec, inv_smul_toRow (rep_x CertificateChecks.KernelJ4Q.matFacts), h3]
   · obtain ⟨-, -, -, h4, h5, -⟩ := ksetCheck_parts.2 i hi
     refine ⟨_, h4, ?_⟩
-    rw [kvec, kvec, inv_smul_toRow (rep_y matFacts), h5]
+    rw [kvec, kvec, inv_smul_toRow (rep_y CertificateChecks.KernelJ4Q.matFacts), h5]
 
 theorem z_not_mem_K : z ∉ K := by
   intro hz
   have h := kset_invariant z⁻¹ (K.inv_mem hz) (kvec 0) ⟨0, by norm_num [ksetSize], rfl⟩
-  rw [kvec, inv_smul_toRow (rep_z matFacts)] at h
+  rw [kvec, inv_smul_toRow (rep_z CertificateChecks.KernelJ4Q.matFacts)] at h
   obtain ⟨j, hj, e⟩ := h
   have hj' : j < ksetSize := hj
   obtain ⟨h1, -, -, -, -, h7⟩ := ksetCheck_parts.2 j hj'
@@ -374,9 +374,9 @@ theorem rootCheck_parts :
 theorem H_le_stabilizer_v : H ≤ MulAction.stabilizer J v := by
   rw [H, Subgroup.closure_le]
   rintro _ (rfl | rfl | rfl)
-  · exact smul_v_of (rep_x matFacts) rootCheck_parts.1
-  · exact smul_v_of (rep_y matFacts) rootCheck_parts.2.1
-  · exact smul_v_of (rep_z matFacts) rootCheck_parts.2.2
+  · exact smul_v_of (rep_x CertificateChecks.KernelJ4Q.matFacts) rootCheck_parts.1
+  · exact smul_v_of (rep_y CertificateChecks.KernelJ4Q.matFacts) rootCheck_parts.2.1
+  · exact smul_v_of (rep_z CertificateChecks.KernelJ4Q.matFacts) rootCheck_parts.2.2
 
 theorem ρK_eq (k : K) : ρK k = ρH (Subgroup.inclusion K_le_H k) := by
   ext n

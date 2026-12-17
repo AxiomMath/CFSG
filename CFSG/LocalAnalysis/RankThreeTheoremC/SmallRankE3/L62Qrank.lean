@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62NoPlane
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62Catalog
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62QuotRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62Lift
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -23,8 +24,8 @@ theorem kFactThreeComponentsQRank_of_catalog (hNC : T29.NoncyclicCentreRank)
   have hcatH : CFSG.AGLEmbedding.CatalogSimpleSections (Bar X) :=
     hcat.quotient (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := X) 3)
   obtain ⟨L₂, L₃, hT⟩ := l62_triData hH hrk hL hg3 hgL
-  have hc₂ : IsComponentOf L₂ ⊤ := hT.cyc₁ ▸ isComponentOf_map_conj hL g
-  have hc₃ : IsComponentOf L₃ ⊤ := hT.cyc₂ ▸ isComponentOf_map_conj hc₂ g
+  have hc₂ : IsComponentOf L₂ ⊤ := hT.cyc₁ ▸ RankThreeUC.S15.isComponentOf_conj_aux hL g
+  have hc₃ : IsComponentOf L₃ ⊤ := hT.cyc₂ ▸ RankThreeUC.S15.isComponentOf_conj_aux hc₂ g
   have hno : ∀ E : Subgroup ↥L, IsElemAbelian 3 E → Nat.card E = 9 → False := by
     intro E hE hE9
     refine l62_no_plane_of_triData hNC hcatH hH hrk hT hc₂ hc₃ (E := E.map L.subtype) ?_ ?_ ?_

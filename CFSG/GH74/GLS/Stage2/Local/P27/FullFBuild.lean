@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P27.DatumPlus
 public import CFSG.GH74.GLS.Stage2.Local.P27.S45E
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,26 +36,8 @@ theorem fullFT1_of_extra {z x t' : G} {T D₁ D₂ U : Subgroup G} {n : ℕ}
 
 theorem Jx_conj [Finite G] (x g : G) : Jx (g * x * g⁻¹) = cmap g (Jx x) := by
   unfold Jx
-  rw [← Stage1.Thm2.Recip.map_centralizer_singleton_conj x g]
+  rw [← map_centralizer_singleton_conj x g]
   exact pLayerOf_cmap g _
-
-theorem exists_conj_le_of_isSylowOf [Finite G] {K T R : Subgroup G} (hT : IsSylowOf 2 T K) (hRK : R ≤ K)
-    (hR : IsPGroup 2 ↥R) : ∃ k ∈ K, ∀ y ∈ R, k⁻¹ * y * k ∈ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hT.exists_sylow_eq_subgroupOf
-  have hR' : IsPGroup 2 ↥(R.subgroupOf K) := hR.comap_subtype
-  obtain ⟨Q', hQ'⟩ := hR'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥K Q Q'
-  refine ⟨(g : G), g.2, fun y hy => ?_⟩
-  have hyK : y ∈ K := hRK hy
-  have h1 : (⟨y, hyK⟩ : ↥K) ∈ (Q' : Subgroup ↥K) := hQ' hy
-  rw [← hg] at h1
-  have h2 : g⁻¹ * (⟨y, hyK⟩ : ↥K) * g ∈ (Q : Subgroup ↥K) := by
-    change (⟨y, hyK⟩ : ↥K) ∈ MulAut.conj g • (Q : Subgroup ↥K) at h1
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply] at h1
-    exact h1
-  rw [hQ] at h2
-  exact h2
 
 @[expose] def DihQuot (x : G) : Prop :=
   x ∉ Jx x ∧ ∀ R : Subgroup G, R ≤ centralizer ({x} : Set G) → IsPGroup 2 ↥R → R ⊓ Jx x = ⊥ →
@@ -68,7 +51,7 @@ theorem dihQuot_of_T1 {x : G} {T T₁ : Subgroup G} (hT : IsSylowOf 2 T (central
     (hxJ : x ∉ Jx x) (hT₁ : T₁ ≤ T) (hsup : (T ⊓ Jx x) ⊔ T₁ = T) (hinf : T₁ ⊓ Jx x = ⊥)
     (hdih : IsDihedral ↥T₁) : DihQuot x := by
   refine ⟨hxJ, fun R hRC hR2 hRJ => ?_⟩
-  obtain ⟨k, hk, hkR⟩ := exists_conj_le_of_isSylowOf hT hRC hR2
+  obtain ⟨k, hk, hkR⟩ := Bg.Pu5.L295B.exists_conj_forall_mem hT hRC hR2
   have hJn : ∀ c ∈ centralizer ({x} : Set G), ∀ j : G, j ∈ Jx x ↔ c * j * c⁻¹ ∈ Jx x := fun c hc j =>
     Subgroup.mem_normalizer_iff.1 (S45.mem_normalizer_Jx hc) j
   have hAT : cmap k⁻¹ R ≤ T := by

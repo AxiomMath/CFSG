@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6LocalOut
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6ThreeCentral
 import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Order
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -92,7 +93,7 @@ theorem noOuterFixes_of_threeCentral {Q : Type} [Group Q] [Finite Q]
     apply hσi
     refine ⟨e.symm c, ?_⟩
     apply (MulAut.congr e).injective
-    rw [congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hc.symm
   have hHfix : ∀ h ∈ (P : Subgroup Q).map e.toMonoidHom, MulAut.congr e σ h = h := by
     rintro _ ⟨t, ht, rfl⟩

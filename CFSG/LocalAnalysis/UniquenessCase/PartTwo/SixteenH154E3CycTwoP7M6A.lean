@@ -12,11 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_e3_CycTwoP7M6A_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
 theorem s16h_e3_CycTwoP7M6_bad
     (D : Data G) (S : s16h_Std D) (hr3 : CFSG.Open.evenRank G = 3) (hσ : D.sig = D.sig1)
     {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V) (h : Setting16 D V₀ V L)
@@ -43,6 +38,6 @@ theorem s16h_e3_CycTwoP7M6_bad
     exact s16h_e3_CycTwoP7M6A_pCoreOf_elemAbelian D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp7
       hm hbad
   refine ⟨7, Or.inr rfl, hp7 ▸ hLp, ?_, hsig, s16h_pRank_eq_three D S hr3 h7, hfstar⟩
-  · rw [hm, s16h_e3_CycTwoP7M6A_dParam_seven]
+  · rw [hm, s16n9b_dParam_seven]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

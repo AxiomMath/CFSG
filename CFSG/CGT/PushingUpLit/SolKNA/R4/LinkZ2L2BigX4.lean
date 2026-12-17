@@ -58,7 +58,7 @@ theorem Z2SetR.t_mem_linkLayerAt (hs : Z2SetR r n R S t J u R₀ T₀ P) :
   exact coreAt_le_linkLayerAt hKJ (Subgroup.subset_closure
     ⟨⟨hs.large.datum.isUniqueInvolution_core.mem,
       Subgroup.mem_centralizer_singleton_iff.mpr hs.tu_comm⟩,
-      Balance.isPGroup_zpowers_of_mul_self_eq_one hs.t2⟩)
+      RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs.t2⟩)
 
 theorem Z2SetR.centAConcl_t (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 ≤ r) :
     CentAConcl r (↥(linkLayer R t) ⧸ classicalInvolutionOddCore ↥(linkLayer R t)) := by

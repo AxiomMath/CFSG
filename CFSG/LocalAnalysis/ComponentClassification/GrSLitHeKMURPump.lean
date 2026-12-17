@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMURStrict
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMUMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMUEq
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMUW
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -43,12 +44,12 @@ theorem isPComponent_of_pump'
     rintro rfl
     rw [orderOf_one] at hw2
     norm_num at hw2
-  have hwtop := HeKC.centralizer_ne_top hsimp hnab hw1
+  have hwtop := asm_centralizer_ne_top hsimp hnab hw1
   obtain ⟨htype, z₁, hz₁, z₂, hz₂, hs₁, hs₂, hn₁, hn₂, hz, hcz⟩ :=
     HeKMC.type_and_pair hset ha hLa hLc hu hMu hMp hne hfix hc
   have hMcw : M ≤ centralizer ({c} : Set X) ⊓ centralizer ({w} : Set X) := le_inf hMc hMw
   obtain ⟨N, hNw, hNp, hMNc, hMNcp, hle, hdiag, heq⟩ := HeK.exists_pump hS hK hc2 hcw hwtop hMcw
-    (UnbalancedCorr.isPComponent_subgroupOf_of_le hMcw inf_le_left hMcp)
+    (GSThmB.B5a.isPComponent_subgroupOf_of_le hMcw inf_le_left hMcp)
   by_cases hNc : conjugate N c = N
   · have hNN : N ⊔ conjugate N c = N := by rw [hNc, sup_idem]
     have hMNc' : M ≤ N ⊓ centralizer ({c} : Set X) := hNN ▸ hMNc
@@ -117,7 +118,7 @@ theorem heldKDiagonalComponentRestStep_of_pumpUp'
     have hzz : z * z = 1 := by rw [← pow_two, ← hz2, pow_orderOf_eq_one]
     have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
     have hzu : u * z = z * u := by
-      rw [hzdef, HeKMUR.mul_pow_eq_inv_mul huu hww k, ← hzdef, hzi]
+      rw [hzdef, EvenSporadicStandard.HNRecog.AutGamma.help_ar_pow huu hww k, ← hzdef, hzi]
     have hw' : w = u * (u * w) := by rw [← mul_assoc, huu, one_mul]
     have hzw : z * w = w * z := by
       have hxz : (u * w) * z = z * (u * w) := by rw [hzdef, ← pow_succ', ← pow_succ]

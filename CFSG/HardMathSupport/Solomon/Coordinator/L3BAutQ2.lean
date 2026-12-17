@@ -137,7 +137,7 @@ theorem normal_R : (heisR X P).Normal := by
   have hfac : (Nat.card M).factorization 3 = 3 := by
     rw [H.card]
     have h : (216 : ℕ) = 2 ^ 3 * 3 ^ 3 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_three]
     simp
   let Rs : Sylow 3 M := Sylow.ofCard (heisR X P) (by rw [H.card_R, hfac]; norm_num)
@@ -343,3 +343,60 @@ theorem sylowCentreInn_of_heis {X P w F : M} (H : HeisData M X P w F) : SylowCen
     (fun d _ hd => H.inner_of_fixes d hd)
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.StandardType.KGPSU
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem normal_coprime_eq_bot_of_heis {Q : Type} [Group Q] [Finite Q] {X P w F : Q}
+    (H : HeisData Q X P w F) {N : Subgroup Q} (hN : N.Normal)
+    (hcop : Nat.Coprime 3 (Nat.card N)) : N = ⊥ := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hR : (heisR X P).Normal := H.normal_R
+  have hR27 : Nat.card (heisR X P) = 27 := H.card_R
+  have hcop27 : Nat.Coprime (Nat.card N) 27 := by
+    rw [show (27 : ℕ) = 3 ^ 3 by norm_num]
+    exact Nat.Coprime.pow_right 3 hcop.symm
+  have hNR : N ⊓ heisR X P = ⊥ := by
+    have hd1 : Nat.card ↥(N ⊓ heisR X P) ∣ Nat.card N := Subgroup.card_dvd_of_le inf_le_left
+    have hd2 : Nat.card ↥(N ⊓ heisR X P) ∣ 27 := by
+      have h := Subgroup.card_dvd_of_le (inf_le_right : N ⊓ heisR X P ≤ heisR X P)
+      rwa [hR27] at h
+    have hcopd : Nat.Coprime (Nat.card ↥(N ⊓ heisR X P)) 27 :=
+      Nat.Coprime.coprime_dvd_left hd1 hcop27
+    exact Subgroup.eq_bot_of_card_eq _ (Nat.Coprime.eq_one_of_dvd hcopd hd2)
+  have hcomm : ∀ n ∈ N, ∀ x ∈ heisR X P, n * x = x * n := by
+    intro n hn x hx
+    have hc1 : n * x * n⁻¹ * x⁻¹ ∈ N := by
+      have h1 : x * n⁻¹ * x⁻¹ ∈ N := hN.conj_mem n⁻¹ (N.inv_mem hn) x
+      have h2 : n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) := by simp only [mul_assoc]
+      rw [h2]
+      exact N.mul_mem hn h1
+    have hc2 : n * x * n⁻¹ * x⁻¹ ∈ heisR X P := by
+      have h1 : n * x * n⁻¹ ∈ heisR X P := hR.conj_mem x hx n
+      exact (heisR X P).mul_mem h1 ((heisR X P).inv_mem hx)
+    have hc3 : n * x * n⁻¹ * x⁻¹ ∈ N ⊓ heisR X P := ⟨hc1, hc2⟩
+    rw [hNR, Subgroup.mem_bot] at hc3
+    have h4 : n * x * n⁻¹ = x := mul_inv_eq_one.mp hc3
+    exact mul_inv_eq_iff_eq_mul.mp h4
+  have hone : ∀ n ∈ N, n = 1 := by
+    intro n hn
+    have hnX : n * X = X * n := hcomm n hn X (X_mem_heisR X P)
+    have hnP : n * P = P * n := hcomm n hn P (P_mem_heisR X P)
+    have hz : n ∈ Subgroup.center Q := H.cent n hnX hnP
+    have hzw : n ∈ Subgroup.zpowers w := H.center_le n hz
+    have hdvd3 : orderOf n ∣ 3 := by
+      have h := orderOf_dvd_of_mem_zpowers hzw
+      rwa [orderOf_eq_prime H.w_pow H.w_ne] at h
+    have hdvdN : orderOf n ∣ Nat.card N := by
+      rw [← Nat.card_zpowers n]
+      exact Subgroup.card_dvd_of_le (Subgroup.zpowers_le.2 hn)
+    have hcopn : Nat.Coprime (orderOf n) 3 := Nat.Coprime.coprime_dvd_left hdvdN hcop.symm
+    exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcopn hdvd3)
+  rw [eq_bot_iff]
+  intro n hn
+  rw [Subgroup.mem_bot]
+  exact hone n hn
+
+end CFSG.StandardType.KGPSU

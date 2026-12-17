@@ -54,7 +54,7 @@ theorem lt_pRank_of_lt_rParam {T M V X : Subgroup G} (h : HypE61 T M V) (hVX : V
 theorem le_inf_centralizer_of_le {T M V U : Subgroup G} (h : HypE61 T M V) (hUV : U ≤ V) :
     V ≤ M ⊓ Subgroup.centralizer (U : Set G) :=
   le_inf (h.le.trans h.inM.2) fun _v hv => Subgroup.mem_centralizer_iff.2 fun _u hu =>
-    B2F.isElemAbelian_comm h.isElemAbelian (hUV hu) hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hUV hu) hv
 
 theorem mem_alphaBeta_of_ne_bot (hPT : ParabolicTorusFact) {T M V U : Subgroup G}
     (h : HypE61 T M V) (hr : 1 < E3.rParam V) (hUV : U ≤ V) (hU1 : U ≠ ⊥)

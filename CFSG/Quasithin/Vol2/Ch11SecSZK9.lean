@@ -29,7 +29,7 @@ theorem typeData_of_le
   have hKH : K ≤ Kp ⊔ T := hKKp.trans le_sup_left
   have hI : Kp ∈ cComp (Kp ⊔ T) := cComp_of_isLocal hKpl
   obtain ⟨e₁⟩ := modO2Image_quotEquiv hKH
-  have hD := l34Data_of (isPSL_of_mulEquiv e₁.symm h.psl)
+  have hD := l34Data_of (H.ZTrans.isPSL_of_mulEquiv' e₁.symm h.psl)
   obtain ⟨e₂⟩ := modO2_mulEquiv hI
   rcases CFSG.Quasithin.lemma_1_2_4_list h.hyp.fsu.qtke h.hyp.fsu.simple h.hyp.fsu.nonabelian
       h312 hKpl.2.2.2 hS hKH (mem_lFamily_of_isLocal h.isLocal_K) hI hKKp with heq | hc | hnq

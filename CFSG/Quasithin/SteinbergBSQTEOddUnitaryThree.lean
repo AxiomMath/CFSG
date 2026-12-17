@@ -88,7 +88,7 @@ theorem glEquiv_toLinearMap (n : ℕ) (g : GL (Fin n) K) :
       exact ((mem_unitarySU_iff_isometry h).1 g.2).2 x y⟩, by
     rw [mem_specialIsometry_iff]
     change LinearMap.det (glEquiv K 3 (g : GL (Fin 3) K)).toLinearMap = 1
-    rw [glEquiv_toLinearMap, LinearMap.det_toLin']
+    rw [glEquiv_toLinearMap, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact ((mem_unitarySU_iff_isometry h).1 g.2).1⟩
   map_one' := Subtype.ext (Subtype.ext (map_one (glEquiv K 3)))
   map_mul' g g' := Subtype.ext (Subtype.ext (map_mul (glEquiv K 3) (g : GL (Fin 3) K) g'))
@@ -104,7 +104,7 @@ theorem unitaryHom_bijective (h : UnitaryFieldData p f K) :
     have hmem : g₀ ∈ unitarySU p f K 3 := by
       rw [mem_unitarySU_iff_isometry h]
       refine ⟨?_, fun x y => ?_⟩
-      · rw [← LinearMap.det_toLin', ← glEquiv_toLinearMap, hg₀e]
+      · rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← glEquiv_toLinearMap, hg₀e]
         exact (mem_specialIsometry_iff (frobForm h 3) e.val).1 e.2
       · rw [← glEquiv_apply, ← glEquiv_apply, hg₀e, ← frobForm_apply, ← frobForm_apply]
         exact e.val.2 x y
@@ -206,7 +206,7 @@ theorem eigenScalar_mem_normOne (h2 : (2 : K) ≠ 0) (hW : Module.finrank K W = 
   obtain ⟨hm, hp⟩ := finrank_eigenspaces_eq_one h2 hW ha2 ha1 han
   have hinv : Function.Involutive (a : Module.End K W) := fun v => by
     have h' := congrArg (fun e : W ≃ₗ[K] W => e v) ha2
-    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_coe] using h'
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_toLinearMap] using h'
   have hcompl := involution_spaces_isCompl h2 (a : Module.End K W) hinv
   have horth : ∀ x ∈ minusSpace (a : Module.End K W), ∀ y ∈ plusSpace (a : Module.End K W),
       B x y = 0 := fun x hx y hy => involution_eigenspaces_orthogonal B h2 a haB x y hx hy
@@ -336,8 +336,8 @@ theorem unitary_two_twoLocal (hp : p ≠ 2) (hW : Module.finrank K W = 2)
     have e1 : ((r + 2) * (r + 2) * ((r + 1) * r)).factorization 2 =
         ((r + 2) * (r + 2)).factorization 2 + ((r + 1).factorization 2 + r.factorization 2) := by
       rw [Nat.factorization_mul (a := (r + 2) * (r + 2)) hrr (Nat.mul_ne_zero (by omega) hr0),
-        Finsupp.add_apply, Nat.factorization_mul (a := r + 1) (b := r) (by omega) hr0,
-        Finsupp.add_apply]
+        add_apply, Nat.factorization_mul (a := r + 1) (b := r) (by omega) hr0,
+        add_apply]
     rw [hU, e1]
     omega
   ·

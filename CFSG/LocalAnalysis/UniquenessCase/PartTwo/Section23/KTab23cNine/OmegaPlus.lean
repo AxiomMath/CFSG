@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
 import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelSplit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KAdj.OmegaPlusModel
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 
 public section
 
@@ -24,25 +25,6 @@ private lemma single_inl_zero_eq_single_inl_zero {K : Type} [Field K] :
       Pi.single (Sum.inl (⟨0, by omega⟩ : Fin 3)) (1 : K) := by
   rw [show (Sum.inl (0 : Fin 3) : Fin 3 ⊕ Fin 3) = Sum.inl ⟨0, by omega⟩ from
     congrArg Sum.inl (Fin.ext rfl)]
-
-private lemma map_mem_inf_borel {K : Type} [Field K] [Finite K] [CharP K 2]
-    {t : ↥(StatedOmega (StatedQuadPlus 3 K))}
-    (ht : t ∈ Hinf (omegaPlusQAlpha K) ⊓ omegaPlusQZero K) :
-    omegaPlusEmb K t ∈ Hinf (plusFlagStab K 3 ({2, 3} : Finset ℕ)) ⊓
-      plusFlagStab K 3 ({1} : Finset ℕ) := by
-  have : Finite (PlusLin K) :=
-    Finite.of_injective
-      (fun g : PlusLin K => (g : (Fin 3 ⊕ Fin 3 → K) → (Fin 3 ⊕ Fin 3 → K)))
-      DFunLike.coe_injective
-  refine ⟨?_, ?_⟩
-  · have h1 : omegaPlusEmb K t ∈ (Hinf (omegaPlusQAlpha K)).map (omegaPlusEmb K) :=
-      Subgroup.mem_map.mpr ⟨t, ht.1, rfl⟩
-    rw [Hinf_map (omegaPlusEmb K) (omegaPlusQAlpha K)] at h1
-    exact CFSG.RankThree.PartTwo.Sec18.inSubgroup_perfectResidual_mono
-      (map_omegaPlusQAlpha_le K) h1
-  · have h2 : omegaPlusEmb K t ∈ (omegaPlusQZero K).map (omegaPlusEmb K) :=
-      Subgroup.mem_map.mpr ⟨t, ht.2, rfl⟩
-    rwa [map_omegaPlusQZero K] at h2
 
 private lemma eq_one_of_mem_hinf_plusFlagStab_vecStab {K : Type} [Field K] [Finite K] [CharP K 2]
     {u : PlusLin K}
@@ -155,7 +137,7 @@ theorem kTab23cNineAt_omegaPlusSix {W : Type} [CommGroup W] [Finite W]
       rw [Nat.card_eq_fintype_card]
       exact Fintype.one_lt_card
     omega
-  have : CharP K 2 := uc22p22d_charP_two hn1 hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hKcard
   exact kTab23cNineAt_of_realizes_omegaPlusSix H hreal
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KTab23cNine

@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.RankThree.PartTwo.Sec14.Item148ResProofONTools
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeReflCore
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,11 +21,6 @@ variable {R : Type} [Group R]
     (∀ i, ∀ y ∈ Y, ∃ k : ℕ, ρ i * y * (ρ i)⁻¹ = h i ^ k * y) ∧
     (∀ i, ρ i * h i * (ρ i)⁻¹ = (h i)⁻¹) ∧ 3 ^ 5 ≤ Nat.card (Subgroup.closure (Set.range h))
 
-theorem congr_conj {R' : Type} [Group R'] (e : R ≃* R') (r : R) :
-    MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem ReflData.of_comap {R' : Type} [Group R'] (e : R ≃* R') {Y' : Subgroup (MulAut R')}
     (hY : ReflData (Y'.comap (MulAut.congr e).toMonoidHom)) : ReflData Y' := by
   obtain ⟨ρ, h, hρ, hh, hρy, hρh, hcard⟩ := hY
@@ -34,7 +30,7 @@ theorem ReflData.of_comap {R' : Type} [Group R'] (e : R ≃* R') {Y' : Subgroup 
     refine ⟨e r, ?_⟩
     change MulAut.conj (e r) = Φ (ρ i)
     rw [← hr]
-    exact (congr_conj e r).symm
+    exact (ggCongr_conj_eq e r).symm
   · obtain ⟨k, hk⟩ := hρy i (Φ.symm y) (show Φ (Φ.symm y) ∈ Y' by rwa [MulEquiv.apply_symm_apply])
     refine ⟨k, ?_⟩
     have h1 := congrArg Φ.toMonoidHom hk

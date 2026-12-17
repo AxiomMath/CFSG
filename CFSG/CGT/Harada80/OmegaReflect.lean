@@ -5,6 +5,9 @@ public import CFSG.CGT.Harada80.Setting
 public import CFSG.ClassicalGroups.Orthogonal.ReflectPairs
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,9 +45,9 @@ theorem reflect_vec {m u : ℕ}
     (hu : CFSG.PGLModel.minusQuadForm m (1 : ZMod 2) 1 (vec m u) ≠ 0) (x : ℕ) :
     reflect (quadQ m) (vec m u) (vec m x) = vec m (reflCode m u x) := by
   have hu1 : quadQ m (vec m u) = 1 := by
-    apply CFSG.ClassicalGroups.Orthogonal.zmod_two_eq_one_of_ne_zero
+    apply zmod_two_eq_one
     rwa [coe_quadQ]
-  rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hu1, polar_vec,
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hu1, polar_vec,
     ← vec_reflCode]
 
 noncomputable def reflProd (m : ℕ) (cs : List ℕ) :
@@ -201,7 +204,7 @@ theorem omegaMinusTwo_le_closure {m k : ℕ} (hm : 2 ≤ m)
       exact hv (by rw [coe_quadQ]; exact h0)
     obtain ⟨w, hw⟩ := hword (code v) hu_lt hu_ne
     refine Subgroup.mem_map.2 ⟨CFSG.Quasithin.JonesParshall.wordEval gens w,
-      CFSG.Quasithin.SteinbergCB.I16.wordEval_mem_closure_range gens w, ?_⟩
+      Quasithin.JonesParshall.wordEval_mem_closure gens w, ?_⟩
     refine LinearEquiv.ext fun y => ?_
     have hy : y = vec m (code y) := (vec_code y).symm
     rw [hy, MulEquiv.coe_toMonoidHom, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply,

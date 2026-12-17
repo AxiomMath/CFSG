@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleClassi
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleOddB
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLForm
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -64,7 +66,7 @@ theorem pRank_le_one_of_mulEquiv_SL {K : Type} [Field K] (hK : ringChar K ≠ 2)
       apply hu1
       have : (⟨u, hEL hu⟩ : L) = 1 := e.injective (h.trans (map_one e).symm)
       exact congrArg Subtype.val this
-    have hcoe := LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (e ⟨u, hEL hu⟩)
+    have hcoe := SL2_coe_eq_neg_one_of_sq h2 (e ⟨u, hEL hu⟩)
       (by rw [← map_pow, hsq, map_one]) hne
     exact Subtype.ext (hcoe.trans (by simp))
   have hinj : Function.Injective (fun v : E => if v = 1 then (0 : Fin 2) else 1) := by
@@ -141,7 +143,7 @@ theorem false_of_bigComponentUniqueAt {T : Type} [Group T] [Finite T] [IsSimpleG
     have hga : g * a * g⁻¹ = a := by
       rw [mem_centralizer_singleton_iff] at hg
       rw [hg, mul_inv_cancel_right]
-    rw [map_conj_centralizer_singleton, hga] at hc
+    rw [map_centralizer_conj, hga] at hc
     have hr : 2 ≤ CFSG.Open.pRank 2 (conjSub g X) :=
       hXr.trans (SectionRank.pRank_le_map (by norm_num) (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective X)
@@ -304,7 +306,7 @@ theorem bigComponentUniqueAt_adjointGroup {τ : Tag} (hform : OddExcInnerDiagSLF
   refine bigComponentUniqueAt_of_forms hK2 fun c hc => ?_
   obtain ⟨hαg, hαo⟩ := conj_innerDiag hZ hc
   let e : centralizer ({c} : Set (adjointGroup τ K)) ≃* fixedSubgroup (MulAut.conj c) :=
-    MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizer c).symm
+    MulEquiv.subgroupCongr (OddStandard.AltStdSec.lookup_fixedSubgroup_conj c).symm
   exact ⟨slComponentForm_of_mulEquiv e (hform K p f hp hp2 hK _ c 1 hαg hαo).2,
     nonSLComponentUnique_of_mulEquiv e (huniq K p f hp hp2 hK _ c 1 hαg hαo)⟩
 

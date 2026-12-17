@@ -67,7 +67,7 @@ theorem exists_conj_Pstd (P : Subgroup (Perm (Fin 4))) (hP : Nat.card P = 8) :
   have hfac : (Nat.card (Perm (Fin 4))).factorization 2 = 3 := by
     rw [h24]
     have h := Nat.factorization_mul (show (8 : ℕ) ≠ 0 by norm_num) (show (3 : ℕ) ≠ 0 by norm_num)
-    rw [show (24 : ℕ) = 8 * 3 by norm_num, h, Finsupp.add_apply,
+    rw [show (24 : ℕ) = 8 * 3 by norm_num, h, add_apply,
       show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]

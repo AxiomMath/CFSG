@@ -127,7 +127,7 @@ theorem e7_conj_into_posU7 (A : Subgroup (e7Data_valid.minGroup K)) (hA : IsPGro
     ∃ g : e7Data_valid.minGroup K, A.map (MulAut.conj g).toMonoidHom ≤ posU7 K := by
   have := finite_minGroup7 K
   obtain ⟨P, hP⟩ := e7_posU7_sylow K
-  obtain ⟨g, hg⟩ := exists_conj_le_sylow P A hA
+  obtain ⟨g, hg⟩ := Wreathed.SmallerRecognitionOriginalField.two_subgroup_conjugate_into_original_sylow P A hA
   exact ⟨g, hP ▸ hg⟩
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc

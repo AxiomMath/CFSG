@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcTwBad
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedStd
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcTwD4Layer
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -98,12 +99,12 @@ theorem bad27_d4_std (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f : ℕ} (hf : 
       (Equiv.swap_apply_left _ _) (Equiv.swap_apply_right _ _)
       (Equiv.swap_apply_of_ne_of_ne n12 n14)
       (Equiv.swap_apply_of_ne_of_ne n23.symm n43.symm)
-  · obtain ⟨e1, e2, e3⟩ := formPerm_three_vals n12 n24 n14
+  · obtain ⟨e1, e2, e3⟩ := ssTw_formPerm_three n12 n24 n14
     refine bad27_layer_cycle hτ' hf hgen m1 m2 m4 m3 c12 c14 c24 c31 c32 c34 e1 e2 e3 ?_
     refine List.formPerm_apply_of_notMem ?_
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
     exact ⟨n13.symm, n23.symm, n43.symm⟩
-  · obtain ⟨e1, e2, e3⟩ := formPerm_three_vals n14 n24.symm n12
+  · obtain ⟨e1, e2, e3⟩ := ssTw_formPerm_three n14 n24.symm n12
     refine bad27_layer_cycle hτ' hf hgen m1 m4 m2 m3 c14 c12 c42 c31 c34 c32 e1 e2 e3 ?_
     refine List.formPerm_apply_of_notMem ?_
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]

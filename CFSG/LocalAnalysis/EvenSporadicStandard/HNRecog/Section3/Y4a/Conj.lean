@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Perm
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 

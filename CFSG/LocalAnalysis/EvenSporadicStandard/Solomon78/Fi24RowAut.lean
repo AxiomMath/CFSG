@@ -97,7 +97,7 @@ theorem fi24_centerInv : ∀ a ∈ (JR : Subgroup R), orderOf a = 2 → ∀ z �
   intro a ha ha2
   obtain ⟨c, hc, h | h⟩ := fi24_cases_JR hPF ha ha2
   · exact centerInv_conj hc h fun z hz hzz hza hall => fi24_ci_tJ hPF hfix22 he hz hza hall
-  · exact centerInv_conj hc h fun z hz hzz hza hall => fi24_ci_r2 hzz hall
+  · exact centerInv_conj hc h fun z hz hzz hza hall => fi24_twoB_centralizer hzz hall
 
 include hPF hfix22 he in
 theorem fi24_outerLe : ∀ a ∈ (JR : Subgroup R), orderOf a = 2 → ∀ w ∈ (⊤ : Subgroup R),

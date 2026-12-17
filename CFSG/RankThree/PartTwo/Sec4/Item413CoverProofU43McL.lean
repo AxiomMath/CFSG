@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofL3Nine
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofCover
 public import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res3ProofRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Models.PGLOrders
 
 public section
 
@@ -49,12 +52,12 @@ theorem le_and_center_eq_of_lift (h45 : Item4_5) {H : Type} [Group H]
   obtain ⟨m, hm5, hm⟩ := exists_card_eq_of_four_lt_pRank hA hr
   have hcAC : c ∈ A ⊓ Subgroup.centralizer (L : Set G) := hAc ▸ Subgroup.mem_zpowers c
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    h45 G hG A (isPGroup_of_isElemAbelian hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
+    h45 G hG A (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
       (mem_thetaComponents_of_isComponent3 hL)
   set θ := aschbacherSolvableCore 3 L with hθdef
   set X := L ⧸ θ
   have hXq : CFSG.IsQuasisimple X :=
-    (CFSG.LocalCores.quasisimple_central_quotient hL.1 θ (aschbacherSolvableCore_le_center hL.1)).1
+    (CFSG.LocalCores.quasisimple_central_quotient hL.1 θ (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1)).1
   have : Group.IsPerfect X := hXq.1
   have hZX3 : ∀ z ∈ Subgroup.center X, z ^ 3 = 1 := fun z hz => by
     have h := pow_card_eq_one' (G := Subgroup.center X) (x := ⟨z, hz⟩)
@@ -64,7 +67,7 @@ theorem le_and_center_eq_of_lift (h45 : Item4_5) {H : Type} [Group H]
   have hRe : CFSG.Assembly.IsElemAbelian 3 R := isElemAbelian_range_thetaAct hAN hA
   have hRinn : R ≤ (MulAut.conj : X →* MulAut X).range := by
     rintro _ ⟨a, rfl⟩
-    refine mem_range_conj_of_pow_three (not_three_dvd_card_outer_of_quotient φ hOut) ?_
+    refine Item434Kit.mem_range_conj_of_pow_three (not_three_dvd_card_outer_of_quotient φ hOut) ?_
     have ha3 : a ^ 3 = 1 := Subtype.ext (by simpa using hA.2 _ a.2)
     rw [← map_pow, ha3, map_one]
   have hRcard : Nat.card R = 3 ^ (m - 1) := by
@@ -76,11 +79,11 @@ theorem le_and_center_eq_of_lift (h45 : Item4_5) {H : Type} [Group H]
       omega
     rw [h2] at h1
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
-  obtain ⟨hρ, hker⟩ := Res417Five.surjective_ker_of_mulEquiv φ
+  obtain ⟨hρ, hker⟩ := surjective_ker_of_mulEquiv φ
   set ρ := φ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X)) with hρdef
   set Bh : Subgroup X := R.comap (MulAut.conj : X →* MulAut X) with hBh
   have hconj1 : ∀ z ∈ Subgroup.center X, MulAut.conj z = 1 := fun z hz => by
-    rw [← MonoidHom.mem_ker, ker_conj_eq_center]
+    rw [← MonoidHom.mem_ker, conj_ker_eq_center]
     exact hz
   have hZBh : Subgroup.center X ≤ Bh := fun z hz => by
     change MulAut.conj z ∈ R
@@ -102,7 +105,7 @@ theorem le_and_center_eq_of_lift (h45 : Item4_5) {H : Type} [Group H]
         rw [map_mul, map_mul, map_mul, map_inv, map_inv, hRcomm _ hy₁ _ hy₂]
         group
       have hmem : y₁ * y₂ * y₁⁻¹ * y₂⁻¹ ∈ ρ.ker := by
-        rw [hker, ← ker_conj_eq_center, MonoidHom.mem_ker]
+        rw [hker, ← conj_ker_eq_center, MonoidHom.mem_ker]
         exact hc
       rw [MonoidHom.mem_ker] at hmem
       calc ρ (y₁ * y₂) = ρ (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) * ρ (y₂ * y₁) := by
@@ -114,13 +117,13 @@ theorem le_and_center_eq_of_lift (h45 : Item4_5) {H : Type} [Group H]
         rw [map_pow]
         exact hRe.2 _ hy
       have hmem : y ^ 3 ∈ ρ.ker := by
-        rw [hker, ← ker_conj_eq_center, MonoidHom.mem_ker]
+        rw [hker, ← conj_ker_eq_center, MonoidHom.mem_ker]
         exact hc
       exact hmem
   have hBhcard : Nat.card Bh = 3 ^ (m - 1) * 3 := by
     set κ := (MulAut.conj : X →* MulAut X).rangeRestrict with hκ
     have hκs : Function.Surjective κ := MonoidHom.rangeRestrict_surjective _
-    have h1 := Res417Five.card_comap_of_surjective κ hκs
+    have h1 := sdwU_card_comap κ hκs
       (R.subgroupOf (MulAut.conj : X →* MulAut X).range)
     have h2 : (R.subgroupOf (MulAut.conj : X →* MulAut X).range).comap κ = Bh := by
       ext y
@@ -129,11 +132,11 @@ theorem le_and_center_eq_of_lift (h45 : Item4_5) {H : Type} [Group H]
     have h3 : Nat.card (R.subgroupOf (MulAut.conj : X →* MulAut X).range) = Nat.card R :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRinn).toEquiv
     have h4 : Nat.card κ.ker = 3 := by
-      rw [hκ, MonoidHom.ker_rangeRestrict, ker_conj_eq_center, hZ3]
+      rw [hκ, MonoidHom.ker_rangeRestrict, conj_ker_eq_center, hZ3]
     rw [h2, h3, h4, hRcard] at h1
     exact h1
   have hBcard : Nat.card B = 3 ^ (m - 1) := by
-    have h1 := Res417Five.card_comap_of_surjective ρ hρ B
+    have h1 := sdwU_card_comap ρ hρ B
     rw [hBcomap, hBhcard, hker, hZ3] at h1
     exact (Nat.eq_of_mul_eq_mul_right (by norm_num) h1).symm
   have h81 : 81 ≤ Nat.card B := by
@@ -215,7 +218,7 @@ theorem theta_eq_bot_of_card_center_dvd {L : Subgroup G} (hL : CFSG.IsQuasisimpl
   have hθ3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
     (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
   have hdvd : Nat.card (aschbacherSolvableCore 3 L) ∣ 3 :=
-    (Subgroup.card_dvd_of_le (aschbacherSolvableCore_le_center hL)).trans h
+    (Subgroup.card_dvd_of_le (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL)).trans h
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h1
   · exact Subgroup.eq_bot_of_card_eq _ h1
   · rw [h1] at hθ3
@@ -227,7 +230,7 @@ theorem theta_eq_bot_of_u43 {L : Subgroup G} (hL : CFSG.IsQuasisimple L)
   have hθ3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
     (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
   have hdvd : Nat.card (aschbacherSolvableCore 3 L) ∣ Nat.card (Subgroup.center L) :=
-    Subgroup.card_dvd_of_le (aschbacherSolvableCore_le_center hL)
+    Subgroup.card_dvd_of_le (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL)
   by_contra hne
   have h1 : Nat.card (aschbacherSolvableCore 3 L) ≠ 1 := fun h =>
     hne (Subgroup.eq_bot_of_card_eq _ h)
@@ -245,7 +248,7 @@ theorem theta_eq_bot_of_u43 {L : Subgroup G} (hL : CFSG.IsQuasisimple L)
     rw [h3] at hpθ
     exact hθ3 hpθ
   refine Res4Three.not_dvd_card_center_of_not_sq_dvd hL.1.commutator_eq_top hpp ?_ hpZ
-  rw [Nat.card_congr e.toEquiv, Res4Three.card_U43]
+  rw [Nat.card_congr e.toEquiv, PGLModel.card_projSU_four_three]
   exact Res4Three.not_sq_dvd_of_eq_mul (i := 7) (j := 6) (m := 35) (by norm_num) hpp hp2 hp3
     (Res4Three.no_sq_of_le (by norm_num) (by norm_num) (by decide))
 
@@ -302,7 +305,7 @@ theorem odd_card_center_of_hyp413 (h45 : Item4_5) {L A E : Subgroup G} {c : G}
   have hA := hT.1.prop
   obtain ⟨m, hm5, hm⟩ := exists_card_eq_of_four_lt_pRank hA hr
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    h45 G hG A (isPGroup_of_isElemAbelian hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
+    h45 G hG A (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
       (mem_thetaComponents_of_isComponent3 hL)
   exact odd_card_center_of_le_normalizer hG hA (by omega) hm hAN
 
@@ -331,7 +334,7 @@ theorem inputs413CoverU43McL_of (h45 : Item4_5) : Inputs413CoverU43McL := by
   ·
     have hXq : CFSG.IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L) :=
       (CFSG.LocalCores.quasisimple_central_quotient hL.1 _
-        (aschbacherSolvableCore_le_center hL.1)).1
+        (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1)).1
     have hZS : Subgroup.center Blueprint.NativeSporadic.McL = ⊥ :=
       center_carrier_eq_bot_of_cover (s := .McL) (by simp [sporadicCovers46])
     obtain ⟨hZ3, ⟨e₁⟩⟩ := center_eq_of_isExtOf hXq hZS hext

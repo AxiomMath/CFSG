@@ -55,7 +55,7 @@ theorem exists_coreHyp (s : Setting28 T M L Mm I H K n)
     intro h1
     have h2 : (⟨g, hgKs⟩ : ↥K) ∈ α.ker := MonoidHom.mem_ker.mpr h1
     rw [hαm.2] at h2
-    exact hgK ((mem_pCoreOf_iff' ⟨g, hgKs⟩).mpr h2)
+    exact hgK ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨g, hgKs⟩).mpr h2)
   have hVQ : ⁅reducedAggregate (L ⊔ T), L⁆ ≤ c134Q (K ⊔ pCoreOf 2 I) K :=
     V_le_Q s.c s.hy h37 h38 h39 s.hKH hMS
   have hVΩ : ⁅reducedAggregate (L ⊔ T), L⁆ ≤ omegaOneCenterOf (pCoreOf 2 I) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.LinearAlgebra.SL2CoprimeOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -255,7 +256,7 @@ theorem sl2_elem_abelian_card_le [Finite F] {r : ℕ} (hr : r.Prime) (hr2 : r �
     have hgc : g ∉ Subgroup.center SL(2, F) := by
       intro hc
       apply hg1
-      have hsq := CFSG.GH74.GLS.IVK.Lifted.sq_eq_one_of_mem_center_sl2 hc
+      have hsq := center_mul_self hc
       obtain ⟨k, hk⟩ := hodd
       have h := hexp g hgX
       rw [hk, pow_succ, pow_mul, sq, hsq, one_pow, one_mul] at h

@@ -23,10 +23,6 @@ section Entries
 variable {A M : Matrix (Fin 3) (Fin 3) F} (h10 : A 1 0 = 0) (h20 : A 2 0 = 0)
 include h10 h20
 
-theorem det_of_par : A.det = A 0 0 * (A 1 1 * A 2 2 - A 1 2 * A 2 1) := by
-  rw [Matrix.det_fin_three, h10, h20]
-  ring
-
 theorem cnj_col0 (i : Fin 3) (hi : i ≠ 0) :
     cnj A M i 0 = (A 1 1 * A 2 2 - A 1 2 * A 2 1) * (A i 1 * M 1 0 + A i 2 * M 2 0) := by
   have hi0 : A i 0 = 0 := by fin_cases i <;> simp_all

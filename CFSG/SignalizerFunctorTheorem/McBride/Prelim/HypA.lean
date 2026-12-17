@@ -98,7 +98,7 @@ theorem not_signalizerNearPSolvable_of_not_isSolvable_smear
     push Not at h
     exact hnc (isMulCommutative_iff.mpr h)
   have hmodel : signalizerNearSimpleModel p ↥J := nearSimpleModel_of_nearPSolvable hnc' hnear
-  obtain ⟨b, hbB, hbC⟩ := IsConcreteLE.not_le_iff_exists.mp hact
+  obtain ⟨b, hbB, hbC⟩ := not_le_iff_exists_mem_notMem.mp hact
   obtain ⟨hbA, hbN⟩ := Subgroup.mem_inf.mp hbB
   let f : MulAut ↥J := J.normalizerMonoidHom ⟨b, hbN⟩
   have hfc : ∀ t : J, ((f t : J) : G) = b * t * b⁻¹ :=

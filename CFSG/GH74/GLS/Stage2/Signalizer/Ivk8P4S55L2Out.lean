@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenT
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenF
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -87,14 +88,6 @@ theorem fieldAut_ne_neg {p : ℕ} (hp : Odd p) (σ : F ≃+* F) (hσ : σ ^ p = 
 end Torus
 
 section Descent
-
-theorem mem_of_odd_pow_eq_one {G : Type*} [Group G] {H : Subgroup G} (hH : H.index = 2) {x : G}
-    {n : ℕ} (hn : Odd n) (hx : x ^ n = 1) : x ∈ H := by
-  obtain ⟨m, rfl⟩ := hn
-  have h1 : x = (x ^ 2) ^ (m + 1) := by
-    rw [← pow_mul, show 2 * (m + 1) = (2 * m + 1) + 1 by ring, pow_succ, hx, one_mul]
-  have h2 : (x ^ 2) ^ (m + 1) ∈ H := H.pow_mem (Subgroup.sq_mem_of_index_two hH x) (m + 1)
-  rwa [← h1] at h2
 
 variable {F : Type} [Field F] [Finite F]
 

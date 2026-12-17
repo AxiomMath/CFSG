@@ -10,25 +10,17 @@ namespace CFSG.Fischer
 
 open CFSG.F4.Native Matrix
 
-theorem codeOf_vecOfCode {c : ℕ} (hc : c < 4096) : codeOf (vecOfCode c) = c := by
-  show c / 4 ^ 0 % 4 + 4 * (c / 4 ^ 1 % 4) + 16 * (c / 4 ^ 2 % 4) + 64 * (c / 4 ^ 3 % 4) +
-    256 * (c / 4 ^ 4 % 4) + 1024 * (c / 4 ^ 5 % 4) = c
-  norm_num
-  omega
-
 theorem lead_smul {c : F4} (hc : c ≠ 0) (w : Fin 6 → F4) : lead (c • w) = c * lead w := by
   unfold lead
   simp only [Pi.smul_apply, smul_eq_mul, ne_eq, mul_eq_zero, hc, false_or]
   split_ifs <;> simp_all
-
-private theorem cube_eq_one : ∀ c : F4, c ≠ 0 → c * c * c = 1 := by decide
 
 theorem normV_smul {c : F4} (hc : c ≠ 0) (w : Fin 6 → F4) : normV (c • w) = normV w := by
   unfold normV
   rw [lead_smul hc, smul_smul]
   congr 1
   calc c * lead w * (c * lead w) * c = (c * c * c) * (lead w * lead w) := by ring
-    _ = lead w * lead w := by rw [cube_eq_one c hc, one_mul]
+    _ = lead w * lead w := by rw [Quasithin.SimsF5.mk_cube c hc, one_mul]
 
 theorem lead_ne_zero {w : Fin 6 → F4} (hw : w ≠ 0) : lead w ≠ 0 := by
   unfold lead
@@ -127,7 +119,7 @@ theorem uPts_nodup : uPts.toList.Nodup := by
   omega
 
 theorem codeOf_uVec {i : ℕ} (hi : i < 693) : codeOf (uVec i) = uPts[i]! :=
-  codeOf_vecOfCode (mem_uPts.1 (uPts_get_mem hP hi)).1
+  KC.Misc.Lines.codeOf_vecOfCode' (mem_uPts.1 (uPts_get_mem hP hi)).1
 
 theorem uVec_ne_zero {i : ℕ} (hi : i < 693) : uVec i ≠ 0 := by
   intro h
@@ -138,7 +130,7 @@ theorem uVec_ne_zero {i : ℕ} (hi : i < 693) : uVec i ≠ 0 := by
 theorem uVec_iso {i : ℕ} (hi : i < 693) : hermStd (uVec i) (uVec i) = 0 := by
   have := (mem_uPts.1 (uPts_get_mem hP hi)).2.2.1
   rw [← codeOf_uVec hP hi, hermC_codeOf] at this
-  exact (code_eq_zero_iff _).1 this
+  exact (AGLEmbedding.code_val_eq_zero_iff _).1 this
 
 theorem normC_mem {w : W} (hw : w ≠ 0) (hiso : hermStd w w = 0) : normC (codeOf w) ∈ uPts :=
   hP.complete (codeOf w) (codeOf_lt w) (fun h0 => hw ((codeOf_eq_zero_iff w).1 h0))

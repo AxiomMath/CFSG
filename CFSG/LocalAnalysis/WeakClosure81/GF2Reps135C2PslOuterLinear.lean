@@ -72,7 +72,7 @@ theorem w135c2_psl_outer_linear
   have hd : d = Module.finrank k' (BModel k' ε) := by
     have hcardA : Nat.card W = Nat.card (Additive W) := (Nat.card_congr Additive.toMul).symm
     have h : 2 ^ (s * d) = 2 ^ (s * Module.finrank k' (BModel k' ε)) := by
-      rw [← hrk, ← w135_card_eq_two_pow_rk hW, hcardA, hcardW]
+      rw [← hrk, ← SmithD37.natCard_eq_two_pow_rk hW, hcardA, hcardW]
     exact Nat.eq_of_mul_eq_mul_left hs1 (Nat.pow_right_injective le_rfl h)
   rcases w135c2_psl_outer_range (n := m + 1) (by omega) hs1 hr1 hsu ε h0 hact hper hdvd hmv hd with
     ⟨r₀, j, hone, hεj, hj⟩ | ⟨_, hf3, _⟩ | ⟨hn6, hf1, hs1', hd20⟩ |
@@ -90,7 +90,7 @@ theorem w135c2_psl_outer_linear
     subst hf1
     have hlie' : LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 6 2 1 := by simpa using hlie
     have hcard20 : Nat.card W = 2 ^ 20 := by
-      rw [w135_card_eq_two_pow_rk hW, hrk, hs1', hd20]
+      rw [SmithD37.natCard_eq_two_pow_rk hW, hrk, hs1', hd20]
     have h4 := finRowStmt_psl_six_twenty W hW Y L t hctx htY ht2 hlie' hcard20
     omega
   · exfalso
@@ -98,7 +98,7 @@ theorem w135c2_psl_outer_linear
     subst hf1
     have hlie' : LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 8 2 1 := by simpa using hlie
     have hcard28 : Nat.card W = 2 ^ 28 := by
-      rw [w135_card_eq_two_pow_rk hW, hrk, hs1', hd28]
+      rw [SmithD37.natCard_eq_two_pow_rk hW, hrk, hs1', hd28]
     have h4 := finRowStmt_psl_eight_twentyeight W hW Y L t hctx htY ht2 hlie' hcard28
     omega
   · exact absurd ⟨hn4, hf1⟩ hn41

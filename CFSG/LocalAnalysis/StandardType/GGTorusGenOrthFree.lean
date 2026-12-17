@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusGenOrthKer
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnBlock
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorusWitt
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmSmallBlock
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -167,7 +169,7 @@ private theorem orbitSpace_le_piece_of_unique (hQ : (polarBilin Q).Nondegenerate
     orbitSpace (F.ι s).toLinearMap h ≤ F.U i := by
   intro v hv
   obtain ⟨u, hu, w, hw, huv⟩ :=
-    exists_add_of_isCompl (SevOmSmall.isCompl_orthogonal (F.nondeg i)) v
+    exists_add_of_isCompl (isCompl_polarOrth (F.nondeg i)) v
   have hx := F.oddOrderIsometry hQ hp2 hp hEΩ s
   have hwO : w ∈ orbitSpace (F.ι s).toLinearMap h := by
     have hw_eq : w = v - u := by rw [← huv]; abel
@@ -308,7 +310,7 @@ private theorem pow_eq_one_of_pow_mul_eq_one (F : SevOm.Frame Q p E r) {i j : Fi
     {a b : ℕ} (hab : zi ^ a * zj ^ b = 1) : zi ^ a = 1 := by
   ext w
   obtain ⟨u0, hu0, w0, hw0, huw⟩ :=
-    exists_add_of_isCompl (SevOmSmall.isCompl_orthogonal (F.nondeg i)) w
+    exists_add_of_isCompl (isCompl_polarOrth (F.nondeg i)) w
   rw [← huw, map_add]
   have hfix_i : (zi ^ a) u0 = u0 := by
     have hzj_u : zj u0 = u0 := by

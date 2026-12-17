@@ -10,6 +10,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLT237
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLTrans
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLTri
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLTwin
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLT237
 
 public section
 
@@ -28,15 +30,8 @@ section S4
 
 open Equiv
 
-theorem s3_eq_of_comm_sq : ∀ p q : Perm (Fin 3), p * p = 1 → q * q = 1 → p * q = q * p →
-    p = 1 ∨ q = 1 ∨ p = q := by
-  decide +kernel
-
 theorem s4_comm_three : ∀ a v : Perm (Fin 4), a ^ 3 = 1 → a ≠ 1 → v * v = 1 → v ≠ 1 →
     a * v ≠ v * a := by
-  decide +kernel
-
-theorem s4_pow_twelve : ∀ a : Perm (Fin 4), a ^ 12 = 1 := by
   decide +kernel
 
 theorem s4_eq_top_of_hasS3Quot {H : Subgroup (Perm (Fin 4))} (hH : HasS3Quot ↥H)
@@ -46,7 +41,7 @@ theorem s4_eq_top_of_hasS3Quot {H : Subgroup (Perm (Fin 4))} (hH : HasS3Quot ↥
   have hy2 : (⟨x, hx⟩ * ⟨x, hx⟩ : ↥H) = 1 := Subtype.ext hx2
   have hy'2 : (⟨x', hx'⟩ * ⟨x', hx'⟩ : ↥H) = 1 := Subtype.ext hx'2
   have hyc : (⟨x, hx⟩ * ⟨x', hx'⟩ : ↥H) = ⟨x', hx'⟩ * ⟨x, hx⟩ := Subtype.ext hc
-  have hp := s3_eq_of_comm_sq (π ⟨x, hx⟩) (π ⟨x', hx'⟩) (by rw [← map_mul, hy2, map_one])
+  have hp := s3_comm_sq (π ⟨x, hx⟩) (π ⟨x', hx'⟩) (by rw [← map_mul, hy2, map_one])
     (by rw [← map_mul, hy'2, map_one]) (by rw [← map_mul, ← map_mul, hyc])
   obtain ⟨v, hv1, hv2, hvk⟩ : ∃ v : ↥H, (v : Perm (Fin 4)) ≠ 1 ∧
       (v : Perm (Fin 4)) * v = 1 ∧ π v = 1 := by
@@ -71,7 +66,7 @@ theorem s4_eq_top_of_hasS3Quot {H : Subgroup (Perm (Fin 4))} (hH : HasS3Quot ↥
     decide
   have ha3 : ((a ^ 4 : ↥H) : Perm (Fin 4)) ^ 3 = 1 := by
     rw [Subgroup.coe_pow, ← pow_mul]
-    exact s4_pow_twelve _
+    exact perm4_pow_twelve _
   have ha1 : ((a ^ 4 : ↥H) : Perm (Fin 4)) ≠ 1 := by
     intro h
     have h1 : a ^ 4 = 1 := Subtype.ext h
@@ -337,66 +332,6 @@ section Main
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y} {Z V : Subgroup Y}
 
-theorem twin_pair_of_sylow_237 (hc : P23Cfg n Y R S t K' W u e g)
-    (hL1 : SecCoresTwoGroup (Om R) V) {P₀ P₀' : Subgroup Y} (hP₀ : IsSylow2In P₀ (tightCore R))
-    (hP₀' : IsSylow2In P₀' K') (hP₀C : P₀ ≤ Subgroup.centralizer (V : Set Y))
-    (hP₀'C : P₀' ≤ Subgroup.centralizer (V : Set Y)) :
-    secImage (rLayerSub (Om R) V) P₀ ∈ p23SecFamV R V ∧
-      secImage (rLayerSub (Om R) V) P₀' ∈ p23SecFamV R V ∧
-      secImage (rLayerSub (Om R) V) P₀' ≠ secImage (rLayerSub (Om R) V) P₀ ∧
-      (∃ zb : SecQuot (rLayerSub (Om R) V),
-        IsUniqueInvolution (secImage (rLayerSub (Om R) V) P₀) zb ∧
-          IsUniqueInvolution (secImage (rLayerSub (Om R) V) P₀') zb) ∧
-      (∀ J ∈ p23SecFamV R V, J ≠ secImage (rLayerSub (Om R) V) P₀ →
-        J ≤ Subgroup.normalizer ((secImage (rLayerSub (Om R) V) P₀ :
-          Subgroup (SecQuot (rLayerSub (Om R) V))) : Set (SecQuot (rLayerSub (Om R) V))) →
-          J = secImage (rLayerSub (Om R) V) P₀') ∧
-      (∀ J ∈ p23SecFamV R V, J ≠ secImage (rLayerSub (Om R) V) P₀' →
-        J ≤ Subgroup.normalizer ((secImage (rLayerSub (Om R) V) P₀' :
-          Subgroup (SecQuot (rLayerSub (Om R) V))) : Set (SecQuot (rLayerSub (Om R) V))) →
-          J = secImage (rLayerSub (Om R) V) P₀) := by
-  have hC := CoreData.of_S hc.std.perp.core
-  have hΩ : HypOmegaGen (Om R) := hC.hyp
-  have hK₀ : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
-  have hK'Ω : K' ∈ Om R := hc.std.hK'.1
-  have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
-  have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
-  have hP₀X : P₀ ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀C
-  have hP₀'X : P₀' ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'C
-  have htX : t ∈ rLayerSub (Om R) V := hP₀X (mem_sylow_of_isUniqueInvolution hΩ hK₀ hP₀ hz)
-  have hperp : KPerp (Om R) (tightCore R) = {tightCore R, K'} :=
-    hc.std.perp.perp.trans (twinSet_eq_pair hc.std.two hc.std.hK' hc.std.hne)
-  have hperp' : KPerp (Om R) K' = {K', tightCore R} := by
-    rw [A7T22.kPerp_eq_of_twin hΩ hK₀ hc.std.hK', hperp, Set.pair_comm]
-  refine ⟨⟨P₀, mem_RSet_of_isSylow2In hK₀ hP₀, hP₀C, rfl⟩,
-    ⟨P₀', mem_RSet_of_isSylow2In hK'Ω hP₀', hP₀'C, rfl⟩, ?_,
-    ⟨QuotientGroup.mk' (classicalInvolutionOddCore ↥(rLayerSub (Om R) V)) ⟨t, htX⟩,
-      isUniqueInvolution_secImage hΩ hK₀ hP₀ hP₀X hz htX,
-      isUniqueInvolution_secImage hΩ hK'Ω hP₀' hP₀'X hz' htX⟩,
-    perp_lift hΩ hL1 hK₀ hK'Ω hP₀ hP₀' hP₀C hP₀'C hperp,
-    perp_lift hΩ hL1 hK'Ω hK₀ hP₀' hP₀ hP₀'C hP₀C hperp'⟩
-  exact secImage_ne_of_twin hΩ hK₀ hK'Ω hP₀ hP₀' hP₀X hP₀'X hz hz' hc.std.hne
-    (fun c hodd hcC => (hc.conjSub_eq_of_odd hcC hodd).1)
-
-theorem centModE_of_central_237 (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z)
-    (hVZ : V ≤ Z) {c₁ c₂ : Y} (hc₁ : c₁ ∈ p23Orb Z t e) (hVc₁ : V ≤ aSub R Z c₁)
-    (hc₂ : c₂ ∈ Z) (hc₂X : c₂ ∈ rLayerSub (Om R) V)
-    (hcen : QuotientGroup.mk' (classicalInvolutionOddCore ↥(rLayerSub (Om R) V)) ⟨c₂, hc₂X⟩ ∈
-      Subgroup.center (SecQuot (rLayerSub (Om R) V))) : CentModE R c₁ c₂ := by
-  have hΩ : HypOmegaGen (Om R) := (CoreData.of_S hc.std.perp.core).hyp
-  obtain ⟨-, hE₀E, hE₀X, hcov⟩ := p23_cover_V hc hZ hVZ hc₁ hVc₁
-  have hc₁Z : c₁ ∈ Z := hZ.orb_le hc₁
-  have hA : c₂ ∈ Subgroup.centralizer ((V ⊔ Subgroup.zpowers c₁ : Subgroup Y) : Set Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact hZ.comm h ((sup_le hVZ (Subgroup.zpowers_le.mpr hc₁Z)) hh) c₂ hc₂
-  have hN := F7L.mem_normalizer_rLayerSub hΩ hA
-  exact L7.centMod_of_central_cover hE₀E hE₀X hcov hc₂X hcen
-    (fun y hy => (Subgroup.mem_normalizer_iff.mp hN y).mp hy)
-    (fun o ho => F7C.conj_mem_oddCoreOf_rLayer hΩ (hZ.le_cent hc₁Z hc₂) ho)
-
 theorem lemLNoW_of_coreTwo {n : ℕ} (hT : Thm4RTwinBelow 3 n) (hL1 : LemLCoreTwo n) :
     LemLNoW n := by
   intro hcit hP Y _ _ R S t K' W u e g Z V f₁ f₂ ctx ⟨Wh, hW1⟩
@@ -418,7 +353,7 @@ theorem lemLNoW_of_coreTwo {n : ℕ} (hT : Thm4RTwinBelow 3 n) (hL1 : LemLCoreTw
   have hPf' : ∀ x ∈ P₀', f₁ * x = x * f₁ := fun x hx =>
     Subgroup.mem_centralizer_iff.mp (hP₀'C' hx) f₁ hfV
   obtain ⟨hKb, hKb', hne', ⟨zb, hzb, hzb'⟩, hperp, hperp'⟩ :=
-    twin_pair_of_sylow_237 hc hL hP₀ hP₀' hP₀C hP₀'C
+    L7.p23_twin_pair_of_sylow hc hL hP₀ hP₀' hP₀C hP₀'C
   have hlt := card_secQuot_lt hc hV1
   have hΦΩ := p23SecFamV_hypOmegaGen hc hZd hVZ hL
   have F : Q8Pre (SecQuot (rLayerSub (Om R) V)) (p23SecFamV R V) :=
@@ -435,7 +370,7 @@ theorem lemLNoW_of_coreTwo {n : ℕ} (hT : Thm4RTwinBelow 3 n) (hL1 : LemLCoreTw
   have hcen := mem_center_of_wSet F hKb ⟨hKb', zb, hzb, hzb'⟩ hne' hperp hperp' ha
     (secImage_le_centralizer_mk hf₁X hPf) (secImage_le_centralizer_mk hf₁X hPf') hW1
   exact not_centModE_of_ne_237 hP hc hE hno hZs hZd hf₂ hf₁ (Ne.symm hne)
-    (centModE_of_central_237 hc hZd hVZ hf₂ h₂ hf₁Z hf₁X hcen)
+    (L7.centModE_of_central hc hZd hVZ hf₂ h₂ hf₁Z hf₁X hcen)
 
 end Main
 

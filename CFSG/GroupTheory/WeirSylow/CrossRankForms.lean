@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.WeirSylow.Orthogonal
 import CFSG.GroupTheory.WeirSylow.CrossRankLinear
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevSigma
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,16 +22,6 @@ theorem pRank_top_statedSp_eq {p : ℕ} [Fact p.Prime] (hp : Odd p) {K : Type} [
   rw [Nat.card_eq_fintype_card]
   exact CFSG.LocalAnalysis.RankThreeUC.S15.RankChevProof.pRank_eq_of_sylow_sigmaModel p
     (one_le_weirA hpK') fun P => sylow_Sp hp K hpK' n P
-
-private theorem not_dvd_of_dvd_sq_sub_one {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q ^ 2 - 1)
-    (hp1 : p ≠ 1) : ¬ p ∣ q := by
-  intro hd
-  have h2 : p ∣ q ^ 2 := hd.trans (dvd_pow_self q two_ne_zero)
-  have h3 : p ∣ q ^ 2 - (q ^ 2 - 1) := Nat.dvd_sub h2 h
-  have hq2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have : q ^ 2 - (q ^ 2 - 1) = 1 := by omega
-  rw [this] at h3
-  exact hp1 (Nat.dvd_one.1 h3)
 
 private theorem orderOf_natCast_dvd_two {p q : ℕ} [Fact p.Prime] (hq : 1 ≤ q)
     (h : p ∣ q ^ 2 - 1) : orderOf (q : ZMod p) ∣ 2 := by
@@ -50,20 +41,6 @@ theorem pRank_top_statedSp_eq_of_dvd {p : ℕ} [Fact p.Prime] (hp : Odd p) {K : 
   · rw [h1]; simp
   · rw [h1]; simp
 
-private theorem pRank_top_eq_of_sylow_mulEquiv {p : ℕ} [hp : Fact p.Prime] {G G' : Type}
-    [Group G] [Finite G] [Group G'] [Finite G'] (P : Sylow p G) (P' : Sylow p G')
-    (φ : P ≃* P') :
-    CFSG.Open.pRank p (⊤ : Subgroup G) = CFSG.Open.pRank p (⊤ : Subgroup G') := by
-  calc CFSG.Open.pRank p (⊤ : Subgroup G) = CFSG.Open.pRank p (P : Subgroup G) :=
-        ((CFSG.SectionRank.pRank_sylow P).1).symm
-    _ = CFSG.Open.pRank p (⊤ : Subgroup P) :=
-        CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P : Subgroup G)
-    _ = CFSG.Open.pRank p (⊤ : Subgroup P') :=
-        CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.out.one_lt φ
-    _ = CFSG.Open.pRank p (P' : Subgroup G') :=
-        (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P' : Subgroup G')).symm
-    _ = CFSG.Open.pRank p (⊤ : Subgroup G') := (CFSG.SectionRank.pRank_sylow P').1
-
 theorem pRank_top_orthogonalGroup_odd_eq {p : ℕ} [Fact p.Prime] (hp : Odd p) {K : Type}
     [Field K] [Finite K] (hK : Odd (Nat.card K)) (hpK : ¬ p ∣ Nat.card K) {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {n : ℕ}
@@ -78,7 +55,7 @@ theorem pRank_top_orthogonalGroup_odd_eq {p : ℕ} [Fact p.Prime] (hp : Odd p) {
   obtain ⟨P⟩ : Nonempty (Sylow p (TauCeti.QuadraticMap.orthogonalGroup Q)) := inferInstance
   obtain ⟨P'⟩ : Nonempty (Sylow p (StatedSp n K)) := inferInstance
   obtain ⟨φ⟩ := sylow_orthogonal_odd hp hK' hpK' hdim Q hQ P P'
-  exact pRank_top_eq_of_sylow_mulEquiv P P' φ
+  exact LocalAnalysis.RankFourTheoremC.pRank_top_eq_of_sylow_mulEquiv P P' φ
 
 theorem pRank_top_statedOmega_quadOdd_le {p : ℕ} [Fact p.Prime] (hp : Odd p) {K : Type}
     [Field K] [Finite K] (hK : Odd (Nat.card K)) (hpK : ¬ p ∣ Nat.card K) (n : ℕ) :

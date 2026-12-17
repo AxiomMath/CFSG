@@ -154,19 +154,17 @@ theorem mul_B0_of_mem {g : ↥hatM22Γ₀} (hg : g ∈ hatH) :
     gmat g * hatM22B 0 = hatM22B 0 * (hatM22L 0 * gmat g * hatM22B 0) := by
   have hmov := moves_hatM22Act g 0
   rw [mem_hatH.1 hg] at hmov
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
   have hx : Matrix.toLin' (gmat g) (Matrix.toLin' (hatM22B 0) x) ∈ hatM22U 0 := by
     rw [← hmov]
     exact ⟨_, ⟨x, rfl⟩, rfl⟩
   obtain ⟨y, hy⟩ := hx
-  simp only [Matrix.toLin'_mul, LinearMap.comp_apply]
-  change Matrix.toLin' (gmat g) (Matrix.toLin' (hatM22B 0) x) =
-    Matrix.toLin' (hatM22B 0) (Matrix.toLin' (hatM22L 0) (Matrix.toLin' (gmat g)
-      (Matrix.toLin' (hatM22B 0) x)))
-  rw [← hy, ← LinearMap.comp_apply (Matrix.toLin' (hatM22L 0)), ← Matrix.toLin'_mul,
-    hatM22L0_mul_B0, Matrix.toLin'_one, LinearMap.id_apply]
+  simp only [Matrix.toLin'_apply'] at hy
+  simp only [Matrix.mulVecLin_mul, LinearMap.comp_apply]
+  rw [← hy, ← LinearMap.comp_apply (hatM22L 0).mulVecLin, ← Matrix.mulVecLin_mul,
+    hatM22L0_mul_B0, Matrix.mulVecLin_one, LinearMap.id_apply]
 
 theorem F0_mul_of_mem {g : ↥hatM22Γ₀} (hg : g ∈ hatH) :
     hatM22F 0 * gmat g = hatM22F 0 * gmat g * hatM22R0 * hatM22F 0 := by

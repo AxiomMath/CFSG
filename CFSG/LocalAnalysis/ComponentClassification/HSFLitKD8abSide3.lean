@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abSide2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -21,10 +22,10 @@ variable (V : ISide S T₁)
 
 theorem elemAbelianTwo_ki : ElemAbelianTwo (zpowers V.ki) := elemAbelianTwo_zpowers V.ki_sq'
 
-theorem t_not_mem_ki : t ∉ zpowers V.ki := fun h => V.t_not_mem_zk (mem_sup_right h)
+theorem t_not_mem_ki : t ∉ zpowers V.ki := fun h => V.t_not_mem_zk (Subgroup.mem_sup_right h)
 
 theorem t_comm_ki {a : X} (ha : a ∈ zpowers V.ki) : t * a = a * t := by
-  rcases eq_one_or_eq_of_mem_zpowers V.ki_sq' ha with rfl | rfl
+  rcases mem_zpowers_of_sq V.ki_sq' ha with rfl | rfl
   · group
   · exact V.F.kF_comm_t.symm
 
@@ -44,7 +45,7 @@ theorem exists_C₁ : ∃ c ∈ V.D.C₁, c ∉ (zpowers V.ki ⊔ zpowers t : Su
   norm_num at this
 
 theorem ki_mem_E0' {d : X} (hd : d ∈ zpowers V.ki) : d ∈ S.E0 V.yi V.ki :=
-  V.zk_le_E0 (mem_sup_right hd)
+  V.zk_le_E0 (Subgroup.mem_sup_right hd)
 
 theorem option : (V.D.w₂ * V.vN = V.vN * V.D.w₂ ∧ V.w₁N * V.vN = V.vN * V.w₁N) ∨
     (V.D.w₂ * V.vN * V.D.w₂⁻¹ = V.vN * V.yi ∧ V.w₁N * V.vN * V.w₁N⁻¹ = V.vN * S.z) := by
@@ -126,14 +127,14 @@ theorem C₁_cases : (∃ d ∈ zpowers V.ki, d * V.vN ∈ V.D.C₁) ∨
 
 theorem ki_mem_Q0C1 {d : X} (hd : d ∈ zpowers V.ki) :
     d ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂ ⊔ V.D.C₁ :=
-  mem_sup_left (V.E0_le_Q0 (V.ki_mem_E0' hd))
+  Subgroup.mem_sup_left (V.E0_le_Q0 (V.ki_mem_E0' hd))
 
 theorem vN_mem_Q0C1 (h : V.D.w₂ * V.vN = V.vN * V.D.w₂) :
     V.vN ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂ ⊔ V.D.C₁ := by
   rcases V.C₁_cases with ⟨d, hd, hc⟩ | ⟨d, hd, hc⟩
   · have : V.vN = d⁻¹ * (d * V.vN) := by group
     rw [this]
-    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (mem_sup_right hc)
+    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (Subgroup.mem_sup_right hc)
   · exfalso
     have hcQ := V.D.C₁_comm _ hc V.D.w₂ V.w₂_mem_Q0
     have hdw : d * V.D.w₂ = V.D.w₂ * d := by
@@ -169,7 +170,7 @@ theorem tvN_mem_Q0C1 (h : V.D.w₂ * V.vN * V.D.w₂⁻¹ = V.vN * V.yi) :
     exact V.F.yF_ne_one (mul_eq_left.mp h3)
   · have : t * V.vN = d⁻¹ * (d * (t * V.vN)) := by group
     rw [this]
-    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (mem_sup_right hc)
+    exact mul_mem (V.ki_mem_Q0C1 (inv_mem hd)) (Subgroup.mem_sup_right hc)
 
 end ISide
 

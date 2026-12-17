@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -76,9 +77,6 @@ theorem eq_of_normal_odd_index_perm_five {X C : Subgroup G}
   have htop := normal_eq_top_of_odd_index_perm_five (N := (C.subgroupOf X).map π) (by rwa [hidx])
   have h1 : C.relIndex X = 1 := by rw [← hidx, htop, Subgroup.index_top]
   exact le_antisymm hCX (Subgroup.relIndex_eq_one.mp h1)
-
-theorem card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm]; simp [Nat.factorial]
 
 theorem card_le_four_of_exp_two_five {X : Type*} [Group X] [Finite X] (hcard : Nat.card X = 120)
     (x : X) (hx2 : x ^ 2 ≠ 1) (hx4 : x ^ 4 = 1)

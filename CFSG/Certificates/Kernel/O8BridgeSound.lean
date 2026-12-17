@@ -9,9 +9,6 @@ namespace CFSG.KC.O8
 
 open CFSG.EvenSmallLie.OmegaEight.Stage2 CFSG.EvenSmallLie.OmegaEight.Stage1
 
-theorem kronK_eq (rows : Array ℕ) : kronK rows = kron6K fun i => rows.getD i 0 := by
-  apply kronK_eq_proved
-
 theorem stage1Gens_getD (ε : Eps) {j : ℕ} (hj : j < 7) :
     (stage1Gens ε).getD j (0, 0) = if j = 0 then (phiK, phiK) else
       (kronK (genRows ε (j - 1)), kronK (genInvRows ε (j - 1))) := by

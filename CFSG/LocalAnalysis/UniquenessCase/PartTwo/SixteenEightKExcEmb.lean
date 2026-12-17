@@ -11,34 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
 
-private theorem s16k_isPGroup_top_of_sq_eq_one {W : Type} [Group W]
-    (h : ∀ x : W, x ^ 2 = 1) : IsPGroup 2 (⊤ : Subgroup W) := fun x =>
-  ⟨1, Subtype.ext (by simpa using h (x : W))⟩
-
-private theorem s16k_exists_induced_hom {W : Type} [CommGroup W] {A : Subgroup (MulAut W)}
-    {Z : Subgroup W} (hZA : ∀ a ∈ A, ∀ z ∈ Z, a z ∈ Z) :
-    ∃ ρ : ↥A →* MulAut (W ⧸ Z),
-      ∀ (a : ↥A) (w : W), ρ a (QuotientGroup.mk' Z w) = QuotientGroup.mk' Z ((a : MulAut W) w) := by
-  have hex : ∀ a : ↥A, ∃ ψ : MulAut (W ⧸ Z),
-      ∀ w : W, ψ (QuotientGroup.mk' Z w) = QuotientGroup.mk' Z ((a : MulAut W) w) := by
-    intro a
-    refine s16g_exists_induced_aut (QuotientGroup.mk' Z) (QuotientGroup.mk'_surjective Z) ?_
-    intro w
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply]
-    exact ⟨fun hw => (QuotientGroup.eq_one_iff ((a : MulAut W) w)).2
-        (hZA a a.2 w ((QuotientGroup.eq_one_iff w).1 hw)), fun haw => by
-      have haw' := (QuotientGroup.eq_one_iff ((a : MulAut W) w)).1 haw
-      have h2 := hZA a⁻¹ (inv_mem a.2) ((a : MulAut W) w) haw'
-      exact (QuotientGroup.eq_one_iff w).2 (by simpa using h2)⟩
-  choose ρ₀ hρ₀ using hex
-  have hmul : ∀ a b : ↥A, ρ₀ (a * b) = ρ₀ a * ρ₀ b := by
-    intro a b
-    ext q
-    obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective Z q
-    rw [hρ₀ (a * b) w, MulAut.mul_apply, hρ₀ b w, hρ₀ a ((b : MulAut W) w)]
-    rfl
-  exact ⟨MonoidHom.mk' ρ₀ hmul, fun a w => hρ₀ a w⟩
-
 private theorem s16k_rho_injective {W : Type} [CommGroup W] [Finite W]
     {H A : Subgroup (MulAut W)} (hHA : H ≤ A)
     (hHn : ∀ a ∈ A, ∀ h ∈ H, a * h * a⁻¹ ∈ H)
@@ -344,7 +316,7 @@ theorem s16k_exists_quot_data (h : S16gRowCtx D V₀ V L hV) :
       (barSub_mono V₀ V hV h.setting.hyp151.le)
       (fun a ha x hx =>
         (Subgroup.mem_normalizer_iff.1 (h.mBar_le_normalizer ha) x).1 hx)
-      h.quasi h.comm_top (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      h.quasi h.comm_top (s15_LP_vtil_sq_eq_one V₀ V hV)
   refine ⟨Q, hQc, hQf, L', N, hexp, ?_, hiso, ?_, hnorm, hrank, ?_⟩
   · rw [h.comm_top, top_inf_eq]
     exact hcard

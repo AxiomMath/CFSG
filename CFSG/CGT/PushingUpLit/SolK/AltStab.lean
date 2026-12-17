@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.MaximalSubgroups
+import CFSG.Mathlib.Data.Finset.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,19 +12,6 @@ open Equiv Equiv.Perm MulAction
 open scoped Pointwise
 
 variable {d : ℕ}
-
-theorem swap_stab {A : Finset (Fin d)} {p q : Fin d} (h : p ∈ A ↔ q ∈ A) :
-    ∀ z, swap p q z ∈ A ↔ z ∈ A := by
-  intro z
-  by_cases hp : z = p
-  · subst hp
-    rw [swap_apply_left]
-    exact h.symm
-  · by_cases hq : z = q
-    · subst hq
-      rw [swap_apply_right]
-      exact h
-    · rw [swap_apply_of_ne_of_ne hp hq]
 
 theorem mem_stabilizer_alt_iff (I : Finset (Fin d)) (σ : ↥(alternatingGroup (Fin d))) :
     σ ∈ stabilizer (alternatingGroup (Fin d)) (I : Set (Fin d)) ↔
@@ -43,12 +32,6 @@ theorem mem_stabilizer_alt_iff (I : Finset (Fin d)) (σ : ↥(alternatingGroup (
       simp
     rw [e] at this
     simpa using this.symm
-
-theorem swap_mul_swap_mem_alt' {a b c e : Fin d} (hab : a ≠ b) (hce : c ≠ e) :
-    swap a b * swap c e ∈ alternatingGroup (Fin d) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hce]
-  decide
 
 theorem exists_alt_stab_map (hd : 5 ≤ d) {A : Finset (Fin d)} {a b : Fin d} (ha : a ∈ A)
     (hb : b ∈ A) (hab : a ≠ b) :
@@ -71,16 +54,16 @@ theorem exists_alt_stab_map (hd : 5 ≤ d) {A : Finset (Fin d)} {a b : Fin d} (h
       rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton] at hx hy
       push Not at hx hy
       exact ⟨x, y, hxy, ⟨fun _ => hy.1, fun _ => hx.1⟩, hx.2.1, hx.2.2, hy.2.1, hy.2.2⟩
-  refine ⟨swap a b * swap x y, swap_mul_swap_mem_alt' hab hxy, fun z => ?_, ?_⟩
+  refine ⟨swap a b * swap x y, swap_mul_swap_mem hab hxy, fun z => ?_, ?_⟩
   · rw [mul_apply]
-    exact (swap_stab ⟨fun _ => hb, fun _ => ha⟩ (swap x y z)).trans (swap_stab hxyA z)
+    exact (swap_mem_iff ⟨fun _ => hb, fun _ => ha⟩ (swap x y z)).trans (swap_mem_iff hxyA z)
   · rw [mul_apply, swap_apply_of_ne_of_ne (Ne.symm hxa) (Ne.symm hya), swap_apply_left]
 
 theorem isCoatom_altStab (hdodd : Odd d) {I : Finset (Fin d)} (hI : I.Nonempty)
     (hIe : Even I.card) :
     IsCoatom (stabilizer (alternatingGroup (Fin d)) (I : Set (Fin d))) := by
   have hIc : Iᶜ.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     have h1 := Finset.card_add_card_compl I
     rw [h, Finset.card_empty, Fintype.card_fin] at h1

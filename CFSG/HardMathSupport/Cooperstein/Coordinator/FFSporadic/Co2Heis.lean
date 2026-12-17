@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2Slp
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
 public import Certificates.Certificate129081
 public import CFSG.Sporadic.Co2Schreier.ThirdOrderBase1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.SporSch.Co2M.Chains2049
 
 public noncomputable section
 
@@ -27,10 +29,10 @@ theorem repTuple_triple {x y z : Array ℕ} {a b c : Equiv.Perm (Fin 2300)} (hx 
   · exact hz
 
 theorem heis_triple : RepTuple 2300 #[zArr, tArr, uArr] [locZ, locT, locU] :=
-  repTuple_triple rep_z rep_t rep_u
+  repTuple_triple rep_z CertificateChecks.KernelSporSch.Co2M.repK_t rep_u
 
 theorem heis_base_rep : RepTuple 2300 (heisBase ()) heisgs :=
-  repTuple_a.append heis_triple
+  CertificateChecks.KernelSporSch.Co2M.repTupleK_a.append heis_triple
 
 theorem heisgs_mem : ∀ g ∈ heisgs, g ∈ co2P := by
   intro g hg
@@ -43,22 +45,13 @@ theorem heisgs_mem : ∀ g ∈ heisgs, g ∈ co2P := by
 
 @[expose] def heisVals : List (Equiv.Perm (Fin 2300)) := extendTuple heisgs heisSlp
 
-theorem heis_getD_one_mem' {H : Subgroup (Equiv.Perm (Fin 2300))} {l : List (Equiv.Perm (Fin 2300))}
-    (hl : ∀ g ∈ l, g ∈ H) (i : ℕ) : l.getD i 1 ∈ H := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => exact H.one_mem
-  | some g => exact hl g (List.mem_of_getElem? h)
-
 theorem heisVals_mem (i : ℕ) : heisVals.getD i 1 ∈ co2P :=
-  heis_getD_one_mem' (extendTuple_mem co2P heisgs heisSlp heisgs_mem) i
-
-theorem heis_checks : heisCheck () = true := Certificates.certificate129081
+  getD_one_mem_of (extendTuple_mem co2P heisgs heisSlp heisgs_mem) i
 
 theorem heis_stage :
     (∀ e ∈ heisEqs, wordValue heisVals e.1 = wordValue heisVals e.2) ∧
       (∀ e ∈ heisNes, wordValue heisVals e.1 ≠ wordValue heisVals e.2) :=
-  slpOK_sound heis_base_rep heis_checks
+  slpOK_sound heis_base_rep Certificates.certificate129081
 
 theorem heis_extendTuple_getD_lt : ∀ (ds : List (List ℤ)) (gs : List (Equiv.Perm (Fin 2300))) (i : ℕ),
     i < gs.length → (extendTuple gs ds).getD i 1 = gs.getD i 1

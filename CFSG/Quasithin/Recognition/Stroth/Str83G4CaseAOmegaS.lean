@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseASuzuki
 import CFSG.Quasithin.Recognition.Stroth.Str83G4CP
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseATheta
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4NMGen
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -79,7 +80,7 @@ theorem caseA_le_sup_Q1_of_commute
       rw [inf_of_le_left hle]
       exact Subgroup.relIndex_eq_one.mpr le_rfl
     rw [hAidx] at h1
-    exact absurd h1 (ne_of_gt (one_lt_pow' (by norm_num : (1 : ℕ) < 2) (by omega)))
+    exact absurd h1 (ne_of_gt (one_lt_pow (by norm_num : (1 : ℕ) < 2) (by omega)))
   have hA : ∀ s : G, s ∈ A ⊔ pCoreOf 2 (L1 ⊔ S) ↔
       s ∈ S ∧ s ^ 2 ∈ pCoreOf 2 (L1 ⊔ S) := fun s => by rw [hpCore]; exact hC s
   simpa [hpCore] using

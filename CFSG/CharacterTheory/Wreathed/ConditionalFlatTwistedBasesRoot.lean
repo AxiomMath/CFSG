@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalFlatTwistedBasesLocal
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatTwistedBasesTwist
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityCentralProduct
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityActualColumns
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +71,7 @@ theorem root_centralizer_structure [Finite G] (hn : 2 ≤ n) :
     apply Subgroup.eq_of_le_of_card_ge
       (Subgroup.zpowers_le.mpr (Subgroup.zpow_mem_zpowers (actualRoot S e) h))
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_odd_power hy2 hh, hy2]
-  rw [← centralizer_zpowers_eq_singleton, hz, centralizer_zpowers_eq_singleton]
+  rw [← centralizer_zpowers', hz, centralizer_zpowers']
 
 theorem root_centralizer_quotient [Finite G] (hn : 2 ≤ n) {h : ℤ} (hh : Odd h) :
     ∃ (N : Subgroup (Subgroup.centralizer (Subgroup.zpowers
@@ -88,7 +89,7 @@ theorem root_centralizer_quotient [Finite G] (hn : 2 ≤ n) {h : ℤ} (hh : Odd 
     rw [hyord, pow_succ, Nat.mul_comm]
   have hyh : orderOf (actualRoot S e ^ h) = 2 * 2 ^ n := by
     rw [orderOf_odd_power hy2 hh, pow_succ, Nat.mul_comm]
-  rw [root_eq_actualRoot, centralizer_zpowers_eq_singleton]
+  rw [root_eq_actualRoot, centralizer_zpowers']
   obtain ⟨hodd, -, -, -, -, hquot, hcyc, -⟩ :=
     maximal_root_centralizer_direct_product n hn S e (actualRoot S e ^ h) hyh
   have hcard := (maximal_root_centralizer_index n hn S e (actualRoot S e ^ h) hyh).2.1

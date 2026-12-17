@@ -4,6 +4,7 @@ public import CFSG.GH74.KGH
 public import CFSG.GH74.Constrained
 public import CFSG.GH74.SmallRanks
 public import CFSG.GH74.Statements
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,34 +26,10 @@ open Subgroup Blueprint Assembly.LowTwoRank
     3 ≤ Open.twoRank G → Gen4 G → KGH G →
     (∀ x : G, orderOf x = 2 → layerBar x = ⊥) → GH74Conclusion G
 
-open scoped commutatorElement in
-theorem commutator_eq_top_of_nonabelian_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases (inferInstance : (commutator G).Normal).eq_bot_or_eq_top with h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    have hmem : ⁅a, b⁆ ∈ commutator G := Subgroup.commutator_mem_commutator
-      (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact absurd hmem hab
-  · exact h
-
-theorem pPrimeCore_two_eq_bot_of_nonabelian_simple {X : Type} [Group X] [Finite X]
-    [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a) : pPrimeCore 2 X = ⊥ := by
-  rcases (inferInstance : (pPrimeCore 2 X).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := pPrimeCore_coprime_card
-    rw [h, Subgroup.card_top] at hcop
-    have heven := even_card_of_nonabelian_simple hnonab
-    obtain ⟨k, hk⟩ := heven
-    rw [hk, ← two_mul] at hcop
-    exact absurd (Nat.Coprime.coprime_mul_right_right hcop) (by norm_num)
-
 theorem nonempty_quotient_commutator_mulEquiv {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) :
     Nonempty ((↥(commutator G) ⧸ pPrimeCore 2 ↥(commutator G)) ≃* G) := by
-  have hC := commutator_eq_top_of_nonabelian_simple hnonab
+  have hC := commutator_eq_top_of_simple hnonab
   let e₁ : ↥(commutator G) ≃* G := (MulEquiv.subgroupCongr hC).trans Subgroup.topEquiv
   have : IsSimpleGroup ↥(commutator G) := e₁.isSimpleGroup
   have hnonab' : ∃ a b : ↥(commutator G), a * b ≠ b * a := by
@@ -99,7 +76,7 @@ theorem gh74Conclusion_of_solvable_locals
   have hlist := hI G hns hgen hloc
   have L := fun {t : StatedLieTag} {n p f : ℕ}
     (h : LieModel (↥(commutator G) ⧸ pPrimeCore 2 ↥(commutator G)) t n p f) =>
-    lieModel_of_mulEquiv e h
+    LieModel.of_mulEquiv e h
   rcases hlist with ⟨p, f, hp, hp2, hf, h⟩ | h | h | h | h | h | h | h | h
   · have := twoRank_le_two_of_lieModel_PSL_two_odd hp hp2 (L h)
     omega
@@ -115,7 +92,7 @@ theorem gh74Conclusion_of_solvable_locals
   · obtain ⟨e'⟩ := h
     have := twoRank_le_two_of_alternating_seven (e.symm.trans e')
     omega
-  · have := twoRank_le_two_of_M11 (isSporadic_of_mulEquiv e h)
+  · have := twoRank_le_two_of_M11 (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h)
     omega
 
 theorem gh74Conclusion_of_constrained_centralizer (hIID : S_partII_D)

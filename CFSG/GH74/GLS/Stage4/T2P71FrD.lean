@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P71FrC
 public import CFSG.GH74.GLS.Stage4.RestX2Q3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -54,7 +57,7 @@ theorem p71Frattini_core (h : T6Ctx N u p) (h' : T6Ctx N.swap u p)
     intro n hn hnT _ t ht
     have hmem := hnT N.z (Subgroup.mem_zpowers _)
     have hnz : n * N.z * n⁻¹ = N.z := by
-      rcases t2C_zpowers_cases hz2 hmem with h1 | h1
+      rcases zpowers_cases hz2 hmem with h1 | h1
       · exfalso
         have : N.z = n⁻¹ * (n * N.z * n⁻¹) * n := by group
         rw [h1] at this
@@ -78,7 +81,7 @@ theorem p71Frattini_core (h : T6Ctx N u p) (h' : T6Ctx N.swap u p)
       intro hd
       exact h.p_ne_two ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hd))
     rw [hKcard, Nat.card_zpowers, hzord, Nat.factorization_mul Nat.card_pos.ne' (by norm_num),
-      Finsupp.add_apply, h2p]
+      add_apply, h2p]
     simp
   have hQA : Q ≤ A := hQK.trans hKA
   have hQB : Q ≤ Subgroup.normalizer (P : Set G) := hQA.trans (Subgroup.centralizer_le_normalizer (P : Set G))
@@ -159,7 +162,7 @@ theorem p71Frattini_core (h : T6Ctx N u p) (h' : T6Ctx N.swap u p)
     have : t = t⁻¹ := by rw [← hzt, hzt']
     calc t * t = t * t⁻¹ := by rw [← this]
       _ = 1 := by group
-  have hodd := t6_odd_of_pGroup hp h.p_ne_two hQp htQ
+  have hodd := odd_orderOf_of_isPGroup hp h.p_ne_two hQp htQ
   have hdvd : orderOf t ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h4 | h4
   · exact hqt (orderOf_eq_one_iff.1 h4)

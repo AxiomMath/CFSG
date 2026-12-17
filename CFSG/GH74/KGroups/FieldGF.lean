@@ -115,3 +115,47 @@ instance : Field GF16 :=
 end GF16
 
 end CFSG.GH74.KGroups
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.IV229
+open CFSG.GH74.KGroups
+
+public theorem toNat_inj {a b : GF16} (h : a.toNat = b.toNat) : a = b := by
+  cases a with
+  | mk a =>
+    cases b with
+    | mk b => exact congrArg GF16.mk (Fin.ext h)
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8.IV229
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.IV229
+open CFSG.GH74.KGroups
+
+public theorem toNat_lt (a : GF16) : a.toNat < 16 := a.val.isLt
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8.IV229
+
+namespace CFSG.Quasithin.AppendixH.H14
+open CFSG.GH74.KGroups
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.Sp44.w183finSp44_rad_card_GF4 : Nat.card GF4 = 4 := by
+  rw [Nat.card_eq_fintype_card]
+  decide
+
+end CFSG.Quasithin.AppendixH.H14
+
+namespace CFSG.GH74.KGroups.L34
+
+public theorem card_F : Nat.card GF4 = 2 ^ 2 := by
+  rw [Nat.card_eq_fintype_card]
+  decide
+
+end CFSG.GH74.KGroups.L34
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.Sp6
+open CFSG.GH74.KGroups
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec8.HeringU38M.card_GF4_fintype : Fintype.card GF4 = 4 := by decide
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.Sp6

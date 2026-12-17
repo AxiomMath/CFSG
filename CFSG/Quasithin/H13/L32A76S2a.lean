@@ -7,22 +7,23 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.F1Amalgam
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.End
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,11 +51,11 @@ theorem centralizes_of_rank_four (hV : ∀ w : W, w ^ 2 = 1) {d d' : MulAut W}
   rw [hdec] at hw
   have hfixC : ∀ c ∈ (⊤ : Subgroup W) ⊓ fixV (Subgroup.zpowers d), d' c = c := by
     intro c hc
-    have hcd : d c = c := mem_fixV_zpowers_iff.mp hc.2
+    have hcd : d c = c := mem_fixV_zpowers_iff_apply.mp hc.2
     have h1 : d' c * c⁻¹ ∈ (⊤ : Subgroup W).map (commHom d') := ⟨c, Subgroup.mem_top _, rfl⟩
     rw [← heq] at h1
     have h2 : d' c * c⁻¹ ∈ fixV (Subgroup.zpowers d) := by
-      rw [mem_fixV_zpowers_iff, map_mul, map_inv, hcd]
+      rw [mem_fixV_zpowers_iff_apply, map_mul, map_inv, hcd]
       congr 1
       rw [← MulAut.mul_apply, hdd', MulAut.mul_apply, hcd]
     have h3 : d' c * c⁻¹ ∈ (⊤ : Subgroup W).map (commHom d) ⊓ fixV (Subgroup.zpowers d) :=
@@ -66,7 +67,7 @@ theorem centralizes_of_rank_four (hV : ∀ w : W, w ^ 2 = 1) {d d' : MulAut W}
     intro u hu
     obtain ⟨c, hc, v, hv, rfl⟩ := Subgroup.mem_sup.mp hu
     rw [map_mul, hfi v hv, MulAut.mul_apply,
-      Q511.pow_apply_eq_self (mem_fixV_zpowers_iff.mp hc.2), hfixC c hc]
+      pow_apply_of_fix (mem_fixV_zpowers_iff_apply.mp hc.2), hfixC c hc]
   exact hall w hw
 
 abbrev cw (g : MulAut W) : Subgroup W := (⊤ : Subgroup W).map (commHom g)
@@ -119,7 +120,7 @@ theorem inf_eq_bot : cw d₁ ⊓ cw d₂ = ⊥ := by
   rw [eq_bot_iff]
   intro w hw
   have h1 : d₁ w = w := h.fix₂ w hw.2
-  have : w ∈ cw d₁ ⊓ fixV (Subgroup.zpowers d₁) := ⟨hw.1, mem_fixV_zpowers_iff.mpr h1⟩
+  have : w ∈ cw d₁ ⊓ fixV (Subgroup.zpowers d₁) := ⟨hw.1, mem_fixV_zpowers_iff_apply.mpr h1⟩
   rwa [h.fpf₁] at this
 
 theorem cw_pow₁ {a : ℕ} (ha : 0 < a) (ha5 : a < 5) : cw (d₁ ^ a) = cw d₁ :=
@@ -131,7 +132,7 @@ theorem cw₁_le_mixed {a c : ℕ} (ha : 0 < a) (ha5 : a < 5) :
   set e := d₁ ^ a * d₂ ^ c with he
   have hT : ∀ (g : MulAut W), ∀ w ∈ (⊤ : Subgroup W), g w ∈ (⊤ : Subgroup W) :=
     fun _ _ _ => Subgroup.mem_top _
-  have hd₂ : ∀ w ∈ cw d₁, (d₂ ^ c) w = w := fun w hw => pow_apply_eq_self (h.fix₁ w hw) c
+  have hd₂ : ∀ w ∈ cw d₁, (d₂ ^ c) w = w := fun w hw => pow_apply_of_fix (h.fix₁ w hw) c
   have hact : ∀ w ∈ cw d₁, e w = (d₁ ^ a) w := fun w hw => by
     rw [he, MulAut.mul_apply, hd₂ w hw]
   have hinv : ∀ w ∈ cw d₁, e w ∈ cw d₁ := fun w hw => by
@@ -143,7 +144,7 @@ theorem cw₁_le_mixed {a c : ℕ} (ha : 0 < a) (ha5 : a < 5) :
     obtain ⟨hwU, hwe⟩ := mem_inf_fix.mp hw
     rw [hact w hwU] at hwe
     have h1 : d₁ w = w := apply_eq_of_pow_apply_eq (by norm_num) h.h5₁ ha ha5 hwe
-    have : w ∈ cw d₁ ⊓ fixV (Subgroup.zpowers d₁) := ⟨hwU, mem_fixV_zpowers_iff.mpr h1⟩
+    have : w ∈ cw d₁ ⊓ fixV (Subgroup.zpowers d₁) := ⟨hwU, mem_fixV_zpowers_iff_apply.mpr h1⟩
     rwa [h.fpf₁] at this
   have heq := map_commHom_eq_of_fix_eq_bot h.hV hinv hfix
   rw [← heq]
@@ -659,9 +660,9 @@ theorem offender {B : Subgroup (MulAut W)} (hB : IsElemAbelian2 B) (hne : B ≠ 
     obtain ⟨hr₁, hle₁⟩ := h.rk_inv (hsq b₁ hb₁B) hb₁₁
     obtain ⟨hr₂, hle₂⟩ := h.symm.rk_inv (hsq b₂ hb₂B) hb₂₂
     have hW₁ : cw d₁ ≤ fixV (Subgroup.zpowers b₂) := fun w hw =>
-      mem_fixV_zpowers_iff.mpr (h.symm.fix_of_comm (hsq b₂ hb₂B) hc₁₂ w hw)
+      mem_fixV_zpowers_iff_apply.mpr (h.symm.fix_of_comm (hsq b₂ hb₂B) hc₁₂ w hw)
     have hW₂ : cw d₂ ≤ fixV (Subgroup.zpowers b₁) := fun w hw =>
-      mem_fixV_zpowers_iff.mpr (h.fix_of_comm (hsq b₁ hb₁B) hc₂₁ w hw)
+      mem_fixV_zpowers_iff_apply.mpr (h.fix_of_comm (hsq b₁ hb₁B) hc₂₁ w hw)
     have hA₁ : rk ((cw d₁).map (commHom b₁)) ≤
         rk ((fixV (Subgroup.zpowers b₂)).map (commHom b₁)) := rk_mono (Subgroup.map_mono hW₁)
     have hA₂ : rk ((cw d₂).map (commHom b₂)) ≤

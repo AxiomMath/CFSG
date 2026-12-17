@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KGD.D4QTorus
 public import CFSG.RankThree.Lattice.SteinbergBITrialityA2
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public noncomputable section
 
@@ -29,10 +30,6 @@ theorem d4T36M_eq (ε : ℤ) : d4T36M ε = ε • trialityA := by
   rw [trialityA_eq, ← d4T36A_eq]
   rfl
 
-theorem d4T36_prod {M : Type*} [CommMonoid M] (f : Fin TwistTag.D4.tag.rank → M) :
-    ∏ i, f i = f 0 * f 1 * f 2 * f 3 :=
-  Fin.prod_univ_four f
-
 theorem d4T36M_mulVec_single (ε : ℤ) (j i : Fin TwistTag.D4.tag.rank) :
     (d4T36M ε *ᵥ (Pi.single j 1 : Fin TwistTag.D4.tag.rank → ℤ)) i = ε * d4T36A i j := by
   simp [Matrix.mulVec, dotProduct, d4T36M, Pi.single_apply]
@@ -54,7 +51,7 @@ theorem rootChar_d4T36M_single (a : Fin TwistTag.D4.tag.rank → Lˣ) (ε : ℤ)
         (a 0 * a 1 * a 2 * a 3)⁻¹ ^ ε := by
   obtain ⟨⟨c00, c10, c20, c30⟩, ⟨c01, c11, c21, c31⟩, ⟨c02, c12, c22, c32⟩,
     ⟨c03, c13, c23, c33⟩⟩ := d4T36A_col
-  simp only [rootChar, d4T36_prod, d4T36M_mulVec_single, c00, c10, c20, c30, c01, c11, c21,
+  simp only [rootChar, Chevalley.prod_D4, d4T36M_mulVec_single, c00, c10, c20, c30, c01, c11, c21,
     c31, c02, c12, c22, c32, c03, c13, c23, c33]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> apply Additive.ofMul.injective <;>
     simp only [ofMul_mul, ofMul_inv, ofMul_zpow] <;> module
@@ -162,7 +159,7 @@ theorem rootChar_mulVec_eq_prod
   conv_lhs => rw [hu]
   rw [Matrix.mulVec_sum, rootChar_sum_D4]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [Matrix.mulVec_smul, rootChar_zsmul]
+  rw [Matrix.mulVec_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
 
 theorem mem_fixedCharTuples_d4T36 {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (hFr : ∀ c, Fr c = c ^ q)
     (a : Fin TwistTag.D4.tag.rank → Lˣ) :
@@ -320,7 +317,7 @@ theorem eq_one_of_cols_det (a : Fin TwistTag.D4.tag.rank → Lˣ)
     | 3 => exact h.2.2.2
   rw [← hv, hcol, rootChar_sum_D4]
   refine Finset.prod_eq_one fun k _ => ?_
-  rw [rootChar_zsmul, hk k, one_zpow]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hk k, one_zpow]
 
 theorem rootChar_mulA_eq_one {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
     {a : Fin TwistTag.D4.tag.rank → Lˣ} (ha : a ∈ fixedCharTuples (d4T36M ε) Fr)
@@ -330,7 +327,7 @@ theorem rootChar_mulA_eq_one {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
   rw [hu, map_one] at h
   have hMu : d4T36M ε *ᵥ u = ε • (d4T36A *ᵥ u) := by
     rw [d4T36M, Matrix.smul_mulVec]
-  rw [hMu, rootChar_zsmul] at h
+  rw [hMu, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul] at h
   rcases hε with rfl | rfl
   · simpa using h
   · simpa using h
@@ -475,7 +472,7 @@ theorem d4T36_ordProj {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p q : ℕ} (hp : p.
   refine CTTw.ordProj_eq_of_int_cofactor hn₀
     (R := (q : ℤ) ^ 12 * ((q : ℤ) - 1) ^ 2 * ((q : ℤ) + 1) ^ 2 * ((q : ℤ) ^ 2 - ε * q + 1) ^ 2 *
       ((q : ℤ) ^ 4 - (q : ℤ) ^ 2 + 1)) ?_ ?_
-  · simp only [Nat.cast_mul, CTTw.cast_pow_sub_one hq1, Nat.cast_add, Nat.cast_pow, Nat.cast_one,
+  · simp only [Nat.cast_mul, cast_pow_sub_one hq1, Nat.cast_add, Nat.cast_pow, Nat.cast_one,
       hdz]
     rcases hε with rfl | rfl <;> ring
   · intro hR

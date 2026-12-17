@@ -87,7 +87,7 @@ theorem exists_far : ∃ v ∈ Vv V (p (m + 1)), v ∉ ballStab 1 (p 0) := by
   have hV0 : Vv V (p 0) = V := by
     rw [e.start]
     exact Vv_γ₀ h.natural.reduced.2.1
-  obtain ⟨x, hxV, hxn⟩ := IsConcreteLE.not_le_iff_exists.mp e.not_le
+  obtain ⟨x, hxV, hxn⟩ := not_le_iff_exists_mem_notMem.mp e.not_le
   have hx0 : x ∈ Vv V (p 0) := by rw [hV0]; exact hxV
   have hxa : x ∈ stab (p (m + 1)) := by
     refine h.Vv_le_stab_A e.crit hv0 ?_ hx0
@@ -177,7 +177,7 @@ theorem false_of_even (hU : Nat.card (conjClosure V B) = 16)
     (e.adj (i := m) (j := m + 1) rfl (by omega)).symm
   have hadjm : (graph (A ⊔ B) A B).Adj (p (m - 1)) (p m) := e.adj (by omega) (by omega)
   have hbad := not_W_le_Q h e hU (by norm_num)
-  obtain ⟨g₀, hg₀W, hg₀n⟩ := IsConcreteLE.not_le_iff_exists.mp hbad
+  obtain ⟨g₀, hg₀W, hg₀n⟩ := not_le_iff_exists_mem_notMem.mp hbad
   obtain ⟨v, hv, hvn⟩ := exists_far h e
   have hvT := Vv_far_le_stab h e hv
   have hgood := good h e

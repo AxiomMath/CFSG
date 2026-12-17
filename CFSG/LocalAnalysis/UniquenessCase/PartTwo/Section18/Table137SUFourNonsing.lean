@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Table137Opp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -95,26 +97,20 @@ theorem exists_vecStab_SU4_nonsing_equiv {n : ℕ} (hn : 2 ≤ n) {F : Type} [Fi
   exact ⟨((MulEquiv.subgroupCongr hstab).trans
     (MulAction.stabilizerEquivStabilizer ht.symm).symm).trans e3⟩
 
-theorem three_two_pow_ne {n : ℕ} (hn : 2 ≤ n) : ((3 : ℕ), 2 ^ n) ≠ (3, 2) := by
-  intro h
-  have h2 : 2 ^ n = 2 := congrArg Prod.snd h
-  have h4 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  omega
-
 theorem isSU3_statedSU_three {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ n) ^ 2) : IsSU3 ↥(StatedSU 3 (2 ^ n) F) n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hq, hZ⟩ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2)
-    (f := n) hF le_rfl (three_two_pow_ne hn)
+    (f := n) hF le_rfl (three_pair_ne hn)
   refine ⟨⟨hq.1.commutator_eq_top, hq.2.1⟩, Or.inl ⟨by simp [CFSG.Blueprint.classicalTags],
-    ⟨Nat.prime_two, by omega, le_rfl, three_two_pow_ne hn⟩, F, inferInstance, inferInstance, hF,
+    ⟨Nat.prime_two, by omega, le_rfl, three_pair_ne hn⟩, F, inferInstance, inferInstance, hF,
     ⟨QuotientGroup.quotientMulEquivOfEq hZ⟩⟩⟩
 
 theorem pCore_two_statedSU_three {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ n) ^ 2) : CFSG.pCore 2 ↥(StatedSU 3 (2 ^ n) F) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hq, hZ⟩ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2)
-    (f := n) hF le_rfl (three_two_pow_ne hn)
+    (f := n) hF le_rfl (three_pair_ne hn)
   have hle := GL83.I243.pCore_le_center Nat.prime_two
     (⟨hq.1.commutator_eq_top, hq.2.1⟩ : CFSG.Open.IsQuasisimple ↥(StatedSU 3 (2 ^ n) F))
   rw [eq_bot_iff]

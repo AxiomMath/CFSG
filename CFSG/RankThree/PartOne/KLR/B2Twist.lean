@@ -372,7 +372,7 @@ theorem twist_eq_on_B2Q {n' : ModGL ReeTag.F4.tag L} {w' ε : WeylGroup ReeTag.F
       unfold twistMap
       rw [D.isFrob.twist_pinnedX hperm (IsRoot.neg (isRoot_single _ i)),
         D.isFrob.twist_pinnedX hm (IsRoot.neg (isRoot_single _ i)),
-        dualRoot_neg (isRoot_single _ i), ReeTag.dualRoot_single, smul_neg, smul_neg]
+        Chevalley.dualRoot_neg_F4 (isRoot_single _ i), ReeTag.dualRoot_single, smul_neg, smul_neg]
       rcases (mem_f4B2Support i).1 hi with rfl | rfl
       · rw [perm_f4Index_one, ← hε2]
       · rw [perm_f4Index_two, ← hε1]

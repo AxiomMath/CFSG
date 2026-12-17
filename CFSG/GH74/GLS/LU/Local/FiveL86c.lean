@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL86b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -96,7 +100,7 @@ theorem Cfg2.H_cent_X2_le_K1 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
   have hmem : h ∈ centralizer ((XB t X₁ : Subgroup G) : Set G) ⊓ centralizer ({z} : Set G) :=
     ⟨hC, Subgroup.mem_centralizer_singleton_iff.mpr hz⟩
   rw [c.b82.CC_X2] at hmem
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute (A := XB t X₁) (B := K₁)
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute (A := XB t X₁) (C := K₁)
     (fun a ha b hb => (c.hc.comm b hb a (c.X2_le_K2 ha)).symm)).mp hmem
   have hab : Commute a b := (c.hc.comm b hb a (c.X2_le_K2 ha)).symm
   have h4 := c.H_pow_four _ hH
@@ -162,7 +166,7 @@ theorem Cfg3.CU_inf_N_X2_le_H (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {
     have := mem_cjL_self (g := l) he
     rwa [hcj] at this
   obtain ⟨e, he, h, hh, rfl⟩ := mem_sup_of_normalizes hnormH hmem
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hcommXK).mp he
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hcommXK).mp he
   have hu1 : u * a * u⁻¹ = a⁻¹ := c.u_inv_X2 a ha
   have hu2 : u * b * u⁻¹ ∈ K₁ := (Subgroup.mem_normalizer_iff.mp c.hs.u_norm b).mp hb
   have hu3 : u * h * u⁻¹ = h := by

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.SignalizerFunctor.SolvablePrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,7 +71,7 @@ theorem le_pPrimeCoreOf_of_signalFix {L : Subgroup G} {e : G}
     have hker : ¬ 3 ∣ Nat.card π.ker := by
       rw [hπ, QuotientGroup.ker_mk']
       exact hθ3
-    exact not_three_dvd_card_comap π hW3 hker (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
+    exact not_dvd_card_comap π hW3 hker (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hRn : L ⊓ Subgroup.centralizer ({e} : Set G) ≤ Subgroup.normalizer (R : Set G) := by
     intro g hg
     have hgL : g ∈ L := hg.1
@@ -79,7 +80,7 @@ theorem le_pPrimeCoreOf_of_signalFix {L : Subgroup G} {e : G}
     have hπg : π g' ∈ Subgroup.normalizer (W : Set (↥L ⧸ θ)) :=
       hWN (mem_thetaFix_of_mem_centralizer he hg.2)
     have hg'N : g' ∈ Subgroup.normalizer (((W.comap π) ⊓ CL : Subgroup ↥L) : Set ↥L) :=
-      Late.le_normalizer_inf (A := Subgroup.zpowers g')
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := Subgroup.zpowers g')
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer_comap π hπg))
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hg'C)) (Subgroup.mem_zpowers g')
     exact Subgroup.le_normalizer_map L.subtype ⟨g', hg'N, rfl⟩
@@ -165,7 +166,7 @@ theorem exists_closure_pair_of_mem {A B : Subgroup G} (hA : Late.IsE27 A) (hB : 
     have := congrArg (fun S : Subgroup G => Nat.card S) h
     simp only [hc3, hB9] at this
     omega
-  obtain ⟨e, heB, heC⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨e, heB, heC⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨e, heB, heC, ?_⟩
   have hle : Subgroup.closure {c, e} ≤ B := by
     rw [Subgroup.closure_le]
@@ -226,7 +227,7 @@ theorem step142LThreePiPGL_of (hsig : KS142SignalPGL) (hcore : Step142PGLCore) :
   have hCBc : Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({c} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcB)
   set Z := ⁅Y', A⁆ with hZdef
-  have hZY' : Z ≤ Y' := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y' A hAY'
+  have hZY' : Z ≤ Y' := commutator_le_of_normalized Y' A hAY'
   have hZL : Z ≤ L :=
     commutator_le_of_eq_sup_inf hAeq hB.1 hAab hAL' inf_le_right
       ((inf_le_left.trans hQc).trans hCL)
@@ -241,7 +242,7 @@ theorem step142LThreePiPGL_of (hsig : KS142SignalPGL) (hcore : Step142PGLCore) :
     · exact (Subgroup.mem_centralizer_singleton_iff.mp hx.2).symm
   have hCB : Subgroup.centralizer (B : Set G) ≤
       Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hCBc.trans hCL) (hCBe.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCBc.trans hCL) (hCBe.trans Subgroup.le_normalizer)
   obtain ⟨W, hW3, hWN, hWle⟩ := hsig G A c L hD hPGL hx B hB hcB hAL e heB hec heN
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set π := QuotientGroup.mk' θ with hπ

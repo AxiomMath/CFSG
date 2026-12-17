@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Base.PairSpace
 public import CFSG.Monster.B.TwoA.Base.Space34AInputs
 public import CFSG.Monster.B.TwoA.Base.SevenPairA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -15,8 +16,6 @@ namespace CFSG.Monster.B.TwoA
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.SpinLattice
   CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG.Sporadic.Mathieu
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 theorem offPair7 (i : Fin 7) : OffPair (pa7 i) (pb7 i) :=
   ⟨by fin_cases i <;> decide, by fin_cases i <;> decide, by fin_cases i <;> decide,

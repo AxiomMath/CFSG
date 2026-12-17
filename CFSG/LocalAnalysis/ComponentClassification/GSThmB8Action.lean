@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerSemidihedralTwoComponents
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -40,7 +41,7 @@ theorem oddBarAction_apply_mk (L : Subgroup G) (g : normalizer (L : Set G)) (l :
 theorem mem_ker_oddBarAction {L : Subgroup G} {g : normalizer (L : Set G)} :
     g ∈ (oddBarAction L).ker ↔ (g : G) ∈ coreActionKernel L := by
   have hON : (g : G) ∈ normalizer ((pPrimeCore 2 L).map L.subtype : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L) g.2
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L) g.2
   rw [MonoidHom.mem_ker, mem_coreActionKernel]
   have key : ∀ l : L, (oddBarAction L g (l : L ⧸ pPrimeCore 2 L) = (l : L ⧸ pPrimeCore 2 L)) ↔
       (l : G)⁻¹ * (g : G)⁻¹ * l * g ∈ (pPrimeCore 2 L).map L.subtype := by

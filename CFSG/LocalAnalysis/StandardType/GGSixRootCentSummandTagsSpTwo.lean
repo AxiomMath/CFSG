@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSp
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructPSL
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A3Model
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -27,7 +31,7 @@ theorem quot_equiv_of_disjoint {Q L : Subgroup G} (hLQ : L ≤ normalizer (Q : S
     intro z
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective _ z
     have hx' : x ∈ L ⊔ Q := by rwa [sup_comm] at hx
-    obtain ⟨l, hl, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hLQ hx'
+    obtain ⟨l, hl, q, hq, rfl⟩ := CFSG.mem_sup_decomp hLQ hx'
     refine ⟨⟨l, hl⟩, ?_⟩
     rw [hf, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -98,14 +102,14 @@ theorem exists_sThree_piece [Finite G] {V R₀ Q : Subgroup G} (hQR : Q ≤ R₀
     exact one_mem _
   · have h1 : Nat.card S = Nat.card ((alternatingGroup (Fin 3)).comap f) :=
       Nat.card_congr (Subgroup.equivMapOfInjective _ _ R₀.subtype_injective).symm.toEquiv
-    rw [h1, ggRCSS_card_comap_of_surjective f hfs, ggRCSS_card_alternating_three, hfker]
+    rw [h1, ggRCSS_card_comap_of_surjective f hfs, QuasithinUnique.L246.card_alt3, hfker]
     congr 1
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQR).toEquiv
   · intro _
     exact ⟨(QuotientGroup.quotientMulEquivOfEq rfl).trans e⟩
   · refine ⟨⟨y, hy⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap, Equiv.Perm.mem_alternatingGroup]
-    refine ggRCSS_sign_of_pow_three _ ?_
+    refine sign_eq_one_of_pow_three _ ?_
     rw [← map_pow]
     have : (⟨y, hy⟩ : ↥R₀) ^ 3 = 1 := Subtype.ext (by simpa using hy3)
     rw [this, map_one]
@@ -146,7 +150,7 @@ theorem eq_one_of_commute_spCompl12 {t : StatedSp (n + 3) F} (ht : t ∈ spCompl
     apply e.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact Subtype.ext (h _ (e g).2).symm
-  rw [center_statedSp_eq_bot, mem_bot] at hc
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot] at hc
   have := congrArg (fun x => ((e x : spCompl12 F n) : StatedSp (n + 3) F)) hc
   simpa using this
 
@@ -275,8 +279,8 @@ theorem layer_short_two_three (hK : Nat.card F = 2) (hn : 2 ≤ n)
   have hdec : ∀ x ∈ X, ∃ s ∈ Sψ, ∃ t ∈ Tψ, ∃ q ∈ Q, x = s * t * q := by
     intro x hx
     rw [hX, sup_comm] at hx
-    obtain ⟨l, hl, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hLQ hx
-    obtain ⟨s', hs', t, ht, rfl⟩ := ggRCST_exists_of_mem_sup hSTN hl
+    obtain ⟨l, hl, q, hq, rfl⟩ := CFSG.mem_sup_decomp hLQ hx
+    obtain ⟨s', hs', t, ht, rfl⟩ := CFSG.mem_sup_decomp hSTN hl
     exact ⟨s', hs', t, ht, q, hq, rfl⟩
   set φ := QuotientGroup.mk' (Q.subgroupOf X) with hφ
   have hφq : ∀ q (hq : q ∈ Q), φ ⟨q, hQX hq⟩ = 1 := fun q hq => by
@@ -297,10 +301,10 @@ theorem layer_short_two_three (hK : Nat.card F = 2) (hn : 2 ≤ n)
       have hdX := hDX hd
       rw [comm_mem_iff hxX hdX]
       rw [sup_comm] at hx
-      obtain ⟨s, hs, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hSψQ hx
+      obtain ⟨s, hs, q, hq, rfl⟩ := CFSG.mem_sup_decomp hSψQ hx
       rw [hD] at hd
       have hd' : d ∈ Tψ ⊔ Q := by rwa [sup_comm] at hd
-      obtain ⟨t, ht, q', hq', rfl⟩ := ggRCST_exists_of_mem_sup hTψQ hd'
+      obtain ⟨t, ht, q', hq', rfl⟩ := CFSG.mem_sup_decomp hTψQ hd'
       have e1 : (⟨s * q, hxX⟩ : ↥X) = ⟨s, hSX hs⟩ * ⟨q, hQX hq⟩ := rfl
       have e2 : (⟨t * q', hdX⟩ : ↥X) = ⟨t, hTX ht⟩ * ⟨q', hQX hq'⟩ := rfl
       rw [e1, e2, map_mul, map_mul, hφq q hq, hφq q' hq', mul_one, mul_one]
@@ -329,7 +333,7 @@ theorem layer_short_two_three (hK : Nat.card F = 2) (hn : 2 ≤ n)
         calc t * t' = (t * t' * t⁻¹ * t'⁻¹) * (t' * t) := by group
           _ = t' * t := by rw [h5, one_mul]
       rw [ht1, mul_one]
-      exact mul_mem (mem_sup_right hs) (mem_sup_left hq)
+      exact mul_mem (Subgroup.mem_sup_right hs) (Subgroup.mem_sup_left hq)
   have hVR : V ≤ normalizer ((Q ⊔ Sψ : Subgroup G) : Set G) := by
     have key : ∀ v ∈ V, ∀ x ∈ Q ⊔ Sψ, v * x * v⁻¹ ∈ Q ⊔ Sψ := by
       intro v hv x hx
@@ -352,7 +356,7 @@ theorem layer_short_two_three (hK : Nat.card F = 2) (hn : 2 ≤ n)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQR]
     exact sup_le le_normalizer hSψQ
   obtain ⟨eS⟩ := quot_equiv_of_disjoint hSψQ (hdQL.mono_right le_sup_left)
-  obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := F) hK
+  obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := F) hK
   have e : ↥(Q ⊔ Sψ) ⧸ Q.subgroupOf (Q ⊔ Sψ) ≃* Equiv.Perm (Fin 3) :=
     ((eS.trans (S.equivMapOfInjective ψ hψ).symm).trans
       (MonoidHom.ofInjective (shortBlock_injective h12)).symm).trans e3
@@ -381,15 +385,15 @@ theorem layer_short_two_three (hK : Nat.card F = 2) (hn : 2 ≤ n)
       rw [hφ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
       have h2 : s ^ 3 * t ^ 3 ∈ Q := by simpa using h1
       have h3 : s ^ 3 * t ^ 3 ∈ Sψ ⊔ Tψ :=
-        mul_mem (mem_sup_left (pow_mem hs 3)) (mem_sup_right (pow_mem ht 3))
+        mul_mem (Subgroup.mem_sup_left (pow_mem hs 3)) (Subgroup.mem_sup_right (pow_mem ht 3))
       have h4 := (Subgroup.disjoint_def.mp hdQL) h2 h3
       have h5 : s ^ 3 = (t ^ 3)⁻¹ := eq_inv_of_mul_eq_one_left h4
       have h6 : s ^ 3 ∈ Tψ := h5 ▸ Tψ.inv_mem (pow_mem ht 3)
       exact (Subgroup.disjoint_def.mp hdST) (pow_mem hs 3) h6
-    have hsSp : s ∈ Sp := hSpcov s (mem_sup_right hs) hs3
+    have hsSp : s ∈ Sp := hSpcov s (Subgroup.mem_sup_right hs) hs3
     have htqD : t * q ∈ D := by
       rw [hD]
-      exact mul_mem (mem_sup_right ht) (mem_sup_left hq)
+      exact mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hq)
     have hle₁ : Sp ≤ sSup ({D, Sp} : Set (Subgroup G)) := le_sSup (by simp)
     have hle₂ : D ≤ sSup ({D, Sp} : Set (Subgroup G)) := le_sSup (by simp)
     rw [mul_assoc]

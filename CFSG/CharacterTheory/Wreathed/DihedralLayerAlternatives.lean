@@ -81,7 +81,7 @@ theorem dihedral_layer_alternatives
     DihedralFourPointAlternative E n J ∨
       DihedralSimpleLayerAlternative E n J := by
   have hprimecore : CFSG.pPrimeCore 2 E = ⊥ := by
-    rw [← weakClosure_oddCore_eq_pPrimeCore]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hcore
   have eP' : P ≃* DihedralGroup (2 ^ (n + 2 - 2)) := by
     rw [show n + 2 - 2 = n by omega]

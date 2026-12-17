@@ -6,6 +6,11 @@ import CFSG.RankThree.PartOne.S11d.OrthSplitModel
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOBlock
 import CFSG.RankThree.PartOne.S11d.OrthCaseH
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,19 +21,6 @@ open Module QuadraticMap CFSG.RankThree.Classical2 CFSG.RankThree.PartOne
 open scoped commutatorElement
 
 section Helpers
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ¬ ∀ x y : G, x * y = y * x) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    apply hna
-    intro x y
-    exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y)) x
-
-theorem card_quotient_center_of_center_eq_bot {G : Type*} [Group G]
-    (h : Subgroup.center G = ⊥) : Nat.card (G ⧸ Subgroup.center G) = Nat.card G :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).toEquiv
 
 end Helpers
 
@@ -78,7 +70,7 @@ theorem unsplit_a5_charTwo (Q : QuadraticForm K W) (hQ : (polarBilin Q).Nondegen
       rw [h1] at h2
       simpa using h2.symm
     have hΩ60 : Nat.card ↥(orthDerived Q) = 60 := by
-      rw [← hcardΩ, ← card_quotient_center_of_center_eq_bot hZ]
+      rw [← hcardΩ, ← card_quot_center_of_bot hZ]
       exact h60
     have hO := card_orthDerived_mul_two Q hQ ⟨T, hT3, hTQ⟩
     rw [hΩ60] at hO
@@ -175,12 +167,12 @@ theorem unsplit_a5_charTwo (Q : QuadraticForm K W) (hQ : (polarBilin Q).Nondegen
           have := hsimple
           have hZ : Subgroup.center ↥(commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) =
               ⊥ := by
-            have h1 : Subgroup.center ↥(orthDerived Q) = ⊥ := center_eq_bot_of_simple hna
+            have h1 : Subgroup.center ↥(orthDerived Q) = ⊥ := center_eq_bot_of_simple_of_not_comm hna
             have h2 := Subgroup.map_center_eq Φ.symm
             rw [h1] at h2
             simpa using h2.symm
           have hΩ60 : Nat.card ↥(orthDerived Q) = 60 := by
-            rw [← hcardΩ, ← card_quotient_center_of_center_eq_bot hZ]
+            rw [← hcardΩ, ← card_quot_center_of_bot hZ]
             exact h60
           have hq60 : Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) = 60 := by
             rw [← hcard]
@@ -202,12 +194,12 @@ theorem unsplit_a5_charTwo (Q : QuadraticForm K W) (hQ : (polarBilin Q).Nondegen
           have := hsimple
           have hZ : Subgroup.center ↥(commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) =
               ⊥ := by
-            have h1 : Subgroup.center ↥(orthDerived Q) = ⊥ := center_eq_bot_of_simple hna
+            have h1 : Subgroup.center ↥(orthDerived Q) = ⊥ := center_eq_bot_of_simple_of_not_comm hna
             have h2 := Subgroup.map_center_eq Φ.symm
             rw [h1] at h2
             simpa using h2.symm
           have hΩ60 : Nat.card ↥(orthDerived Q) = 60 := by
-            rw [← hcardΩ, ← card_quotient_center_of_center_eq_bot hZ]
+            rw [← hcardΩ, ← card_quot_center_of_bot hZ]
             exact h60
           have hq60 : Nat.card K ^ 6 * (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 + 1) *
               (Nat.card K ^ 4 - 1) = 60 := by
@@ -252,15 +244,11 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem card_sl_two_of_card_four (hK : Nat.card K = 4) : Nat.card SL(2, K) = 60 := by
-  rw [CFSG.OrderReductions.LinearOrders.card_specialLinear K 2 (by norm_num), hK]
-  norm_num [Finset.Icc_self]
-
 theorem exists_elemAbelian_determinant [CharP K 2] (hK : Nat.card K = 4) :
     ∃ E : Subgroup (DeterminantIsometries K), CFSG.Open.IsElemAbelian 5 E ∧ Nat.card E = 25 := by
   classical
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have h5 : 5 ∣ Nat.card SL(2, K) := by rw [card_sl_two_of_card_four hK]; norm_num
+  have h5 : 5 ∣ Nat.card SL(2, K) := by rw [card_sl2_four hK]; norm_num
   obtain ⟨A, hA⟩ := exists_prime_orderOf_dvd_card' 5 h5
   obtain ⟨B, hB⟩ := exists_prime_orderOf_dvd_card' 5 h5
   have hA5 : A ^ 5 = 1 := by have := pow_orderOf_eq_one A; rwa [hA] at this

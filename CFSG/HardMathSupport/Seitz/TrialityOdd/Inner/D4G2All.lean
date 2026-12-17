@@ -41,7 +41,7 @@ theorem d4_coeffOp_comp_of_checkAll_single (K : Type) [CommRing K] {y : Bool}
   have e := vecOf_eq_of_normalize_eq (τ := Tag.D4) (R := K) (h p hp n (by omega))
   simp only [d4OrbitLhs, d4OrbitRhs, hn, ↓reduceIte] at e
   rw [LinearMap.comp_apply, LinearMap.comp_apply, g2ToD4Module_posVec K hp,
-    (coeffOp_vecOf simpleRow_D4_all d4_allValid K y i hn (validVec_g2ToD4Pos p)).1, e,
+    (coeffOp_vecOf simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i hn (validVec_g2ToD4Pos p)).1, e,
     g2ToD4Module_coeffOp K y j hn hp]
 
 theorem d4_coeffOp_comp_of_checkAll_triple (K : Type) [CommRing K] {y : Bool}
@@ -75,12 +75,12 @@ theorem d4_coeffOp_comp_of_checkAll_triple (K : Type) [CommRing K] {y : Bool}
     · rw [ite_eq_left hc, ite_eq_left hc]
       have hk4 : k < 4 := by have := Finset.mem_range.1 hk; omega
       have hl4 : l < 4 := by have := Finset.mem_range.1 hl; omega
-      obtain ⟨e1, hv1⟩ := coeffOp_vecOf (k := n - (k + l)) simpleRow_D4_all d4_allValid K y i''
+      obtain ⟨e1, hv1⟩ := coeffOp_vecOf (k := n - (k + l)) simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i''
         (by omega) (validVec_g2ToD4Pos p)
-      obtain ⟨e2, hv2⟩ := coeffOp_vecOf simpleRow_D4_all d4_allValid K y i' hl4 hv1
+      obtain ⟨e2, hv2⟩ := coeffOp_vecOf simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i' hl4 hv1
       rw [LinearMap.comp_apply, mul_apply_eq_comp, mul_apply_eq_comp,
         g2ToD4Module_posVec K hp, e1, e2,
-        (coeffOp_vecOf simpleRow_D4_all d4_allValid K y i hk4 hv2).1]
+        (coeffOp_vecOf simpleRow_D4_all CertificateChecks.Batch48.d4_allValid K y i hk4 hv2).1]
     · rw [ite_eq_right hc, ite_eq_right hc]
       simp
   have hsum : ∑ k ∈ Finset.range 3, (∑ l ∈ Finset.range 3,

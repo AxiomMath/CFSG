@@ -103,24 +103,6 @@ theorem swapJ_not_mem_range : swapJ K ∉ (levi K).range := by
       (Sum.inl 0) (Sum.inr 0)) hA
   simp [coe_levi, leviMat, swapJ, formJ_eq_fromBlocks] at h
 
-private theorem card_centralizer_conj' {G : Type*} [Group G] (g x : G) :
-    Nat.card (centralizer ({g⁻¹ * x * g} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  have h : (centralizer ({x} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =
-      centralizer ({g⁻¹ * x * g} : Set G) := by
-    ext z
-    rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    simp only [inv_inv, MulAut.conj_symm_apply]
-    constructor
-    · intro hz
-      calc z * (g⁻¹ * x * g) = g⁻¹ * ((g * z * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * z * g⁻¹)) * g := by rw [hz]
-        _ = g⁻¹ * x * g * z := by group
-    · intro hz
-      calc g * z * g⁻¹ * x = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by group
-        _ = g * ((g⁻¹ * x * g) * z) * g⁻¹ := by rw [hz]
-        _ = x * (g * z * g⁻¹) := by group
-  rw [← h, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
-
 theorem card_GL_le_card_centralizer_U0 [Finite K] (h2 : (2 : K) ≠ 0) (hc : c * c = -1) :
     Nat.card (GL (Fin 2) K) ≤
       Nat.card (centralizer ({proj 2 K (U0 hc)} : Set (StatedProj (StatedSp 2 K)))) := by

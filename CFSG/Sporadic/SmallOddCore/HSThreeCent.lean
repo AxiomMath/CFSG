@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.SmallOddCore.HS
-public import Certificates.Certificate450001
+import Certificates.Kernel.HS3850.Facts450001
+public import CFSG.Sporadic.SmallOddCore.HSThreeCentInputs
 
 public section
 
@@ -15,19 +16,19 @@ theorem hs_three_basic :
       (natArr (hsCentTbl (k + 21))).size = 3850) ∧
     (permOK 3850 (hsCentTbl 32) = true ∧ (natArr (hsCentTbl 32)).size = 3850) ∧
     (∀ i ∈ hsThreeX0Word, i < 5) ∧ (∀ j < 3, ∀ i ∈ hsThreeWords.getD j [], i < 5) :=
-  Certificates.certificate450001.1
+  KD.HS3850.T450001.hsThree_true.1
 
 theorem hs_three_word :
     wordTabS 3850 hsThreeBase hsThreeX0Word = natArr (hsCentTbl 32) ∧
     comp 3850 (comp 3850 (natArr (hsCentTbl 32)) (natArr (hsCentTbl 32)))
       (natArr (hsCentTbl 32)) = idTab 3850 ∧
     natArr (hsCentTbl 32) ≠ idTab 3850 :=
-  Certificates.certificate450001.2.1
+  KD.HS3850.T450001.hsThree_true.2.1
 
 theorem hs_three_enum :
     enumOK 3850 hsThreeGens hsThreeEnum = true ∧ hsThreeEnum.tabs.size = 720 ∧
     commAll 3850 hsThreeGens (natArr (hsCentTbl 32)) = true :=
-  Certificates.certificate450001.2.2
+  KD.HS3850.T450001.hsThree_true.2.2
 
 @[expose] noncomputable def hsThreeF (j : ℕ) : Equiv.Perm (Fin 3850) :=
   tp 3850 (hsCentTbl (j + 21))
@@ -35,20 +36,16 @@ theorem hs_three_enum :
 @[expose] noncomputable def hsThreeGen (j : ℕ) : Equiv.Perm (Fin 3850) :=
   ((hsThreeWords.getD j []).map hsThreeF).prod
 
-private theorem tabRep_natArr_of_permOK {n : ℕ} {T : CFSG.Sporadic.Th.Native.Table} (hp : permOK n T = true)
-    (hs : (natArr T).size = n) : TabRep (natArr T) (tp n T) := by
-  exact ⟨hs, co2Rep_natArr_iff.2 (rep_tp hp)⟩
-
 theorem tabRep_hsThreeBase :
     ∀ j < hsThreeBase.size, TabRep hsThreeBase[j]! (hsThreeF j) := by
   intro j hj
   have hj5 : j < 5 := by simpa [hsThreeBase] using hj
   rw [hsThreeBase, getElem!_pos _ j (by simpa using hj5), Array.getElem_ofFn]
-  exact tabRep_natArr_of_permOK (hs_three_basic.1 j hj5).1 (hs_three_basic.1 j hj5).2
+  exact tabRep_natArr (hs_three_basic.1 j hj5).1 (hs_three_basic.1 j hj5).2
 
 theorem tabRep_hsThreeX0 :
     TabRep (natArr (hsCentTbl 32)) (tp 3850 (hsCentTbl 32)) := by
-  exact tabRep_natArr_of_permOK hs_three_basic.2.1.1 hs_three_basic.2.1.2
+  exact tabRep_natArr hs_three_basic.2.1.1 hs_three_basic.2.1.2
 
 theorem tabRep_hsThreeGens :
     ∀ j < hsThreeGens.size, TabRep hsThreeGens[j]! (hsThreeGen j) := by

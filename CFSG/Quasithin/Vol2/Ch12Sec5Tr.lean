@@ -21,15 +21,12 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F9G2
@@ -42,7 +39,6 @@ public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S153D44
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
@@ -54,10 +50,9 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -84,21 +79,21 @@ theorem autOn_inSubgroup_perfectResidual {X : Subgroup G}
     ext a
     constructor
     · rintro ⟨x, rfl⟩
-      exact mem_autOn_iff_exists.mpr ⟨x, hXV x.2, x.2, rfl⟩
+      exact FLc.mem_autOn_iff.mpr ⟨x, hXV x.2, x.2, rfl⟩
     · intro ha
-      obtain ⟨x, hx, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
+      obtain ⟨x, hx, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
       exact ⟨⟨x, hxX⟩, rfl⟩
   have h1 := (CFSG.perfect_residual_transport φ).1
-  rw [perfectResidual_map_subtype_congr hrange] at h1
+  rw [ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq hrange] at h1
   rw [← h1]
   ext a
   constructor
   · intro ha
-    obtain ⟨x, hx, hxR, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨x, hx, hxR, rfl⟩ := FLc.mem_autOn_iff.mp ha
     obtain ⟨y, hy, rfl⟩ := hxR
     exact ⟨y, hy, rfl⟩
   · rintro ⟨y, hy, rfl⟩
-    exact mem_autOn_iff_exists.mpr ⟨y, hXV y.2, ⟨y, hy, rfl⟩, rfl⟩
+    exact FLc.mem_autOn_iff.mpr ⟨y, hXV y.2, ⟨y, hy, rfl⟩, rfl⟩
 
 theorem autOn_inf_eq_mi (F : Frame125 T L V)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hTV : T ≤ Subgroup.normalizer (V : Set G))
@@ -108,13 +103,13 @@ theorem autOn_inf_eq_mi (F : Frame125 T L V)
   · exact A4.autOn_mono (inf_le_inf_right _ le_sup_left)
   · intro a ha
     have haL : a ∈ autOn L V := autOn_mi_le F hLV hTV W ha
-    obtain ⟨l, hl, hlL, rfl⟩ := mem_autOn_iff_exists.mp haL
+    obtain ⟨l, hl, hlL, rfl⟩ := FLc.mem_autOn_iff.mp haL
     have hmap := (mem_autOn_mi_iff hWV ⟨_, haL⟩).1 ha
     have hlW : l ∈ Subgroup.normalizer (W : Set G) := by
-      apply mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       intro w hw
       exact hmap ⟨w, hWV hw⟩ hw
-    exact mem_autOn_iff_exists.mpr ⟨l, hl, ⟨hlL, hlW⟩, rfl⟩
+    exact FLc.mem_autOn_iff.mpr ⟨l, hl, ⟨hlL, hlW⟩, rfl⟩
 
 @[expose] noncomputable def lbarSub (F : Frame125 T L V) (P : Subgroup SL5) :
     Subgroup (MulAut ↥V) :=

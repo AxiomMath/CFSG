@@ -1,9 +1,10 @@
 module
 
 public import CFSG.GroupTheory.AlternatingFive.SylowTwo
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 import CFSG.RankThree.PartOne.S10.TransitiveSemisimpleOddKernel
 import CFSG.Assembly.InCatalog
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -68,7 +69,7 @@ private lemma piSylow_eq (S : Sylow 2 (ι → A5)) :
 
 private lemma nat_card_coordSylow (S : Sylow 2 (ι → A5)) (i : ι) :
     Nat.card (coordSylow S i) = 4 :=
-  card_sylow_two_eq (coordSylow S i)
+  Quasithin.SteinbergCB.nat_card_sylow_two_alternating_five (coordSylow S i)
 
 private lemma nat_card_S (S : Sylow 2 (ι → A5)) :
     Nat.card S = 4 ^ Nat.card ι := by

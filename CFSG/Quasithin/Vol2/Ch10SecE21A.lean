@@ -37,20 +37,16 @@ theorem normalizer_le_fsuM_of_sylow (h311 : Theorem311Stmt) (h331 : Stmt3_3_1)
   · rw [sup_comm]
     exact hnorm
 
-omit [Finite G] in
-theorem le_normalizer_baum (T : Subgroup G) : T ≤ Subgroup.normalizer (baum T : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
-
 theorem baum_ne_bot (hyp : Hyp10 G T L I) : baum T ≠ ⊥ := by
   have hT : T ≠ ⊥ := fun h => SecA.fsuVM_ne_bot hyp.fsu (le_bot_iff.mp (h ▸ SecA.fsuVM_le_T hyp))
   have hJ := thompsonJ_ne_bot_of_isPGroup hyp.fsu.sylow.1 hT
-  exact fun h => hJ (le_bot_iff.mp (h ▸ B2F.thompsonJ_le_baum T))
+  exact fun h => hJ (le_bot_iff.mp (h ▸ C5.thompsonJ_le_baum' T))
 
 theorem normalizer_baum_le_of_thompsonJ (h3210 : Ch10.TmpL6_3_2_10_eight) (hyp : Hyp10 G T L I)
     (hJ : thompsonJ T ≤ Subgroup.centralizer (fsuVM T L I : Set G)) :
     Subgroup.normalizer (baum T : Set G) ≤ fsuM T L := by
   have hS2 : IsPGroup 2 (baum T) := hyp.fsu.sylow.1.to_le inf_le_left
-  have hJS : thompsonJ T ≤ baum T := B2F.thompsonJ_le_baum T
+  have hJS : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   by_cases hiii : Ch10.Sub326iii T L I
   · exact (h3210 G T L I (fsuVM T L I) hyp.fsu (Or.inl ⟨hiii, rfl⟩) hJ (baum T) hS2 hJS).2
   · exact (h3210 G T L I (fsuV T I) hyp.fsu (Or.inr ⟨hiii, rfl⟩)
@@ -93,6 +89,6 @@ theorem normalizer_baum_le_case1
     Subgroup.normalizer (baum T : Set G) ≤ fsuM T L :=
   normalizer_le_fsuM_of_sylow h311 h331 h37 h38 hyp
     (exists_isUniqueMaxOver_L0T h37 h38 hshape hyp (Or.inl ⟨n, h1⟩)) (baum_ne_bot hyp)
-    inf_le_left (le_normalizer_baum T) (e23_case1 he23 h37 h38 h322 hshape h3228 hyp h1 hJ).1
+    inf_le_left (CGT.PushingUpLit.BHS7.le_normalizer_baum T) (e23_case1 he23 h37 h38 h322 hshape h3228 hyp h1 hJ).1
 
 end CFSG.Quasithin.Vol2.Ch10.SecE

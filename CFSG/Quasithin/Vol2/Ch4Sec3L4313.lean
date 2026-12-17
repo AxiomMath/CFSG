@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4312Lev
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -113,14 +115,6 @@ theorem eq_top_of_stabE0_le {X : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F)}
   have := X.mul_mem hxX (hX hxh)
   rwa [mul_inv_cancel_left] at this
 
-theorem exists_mulVec_eq {v w : Fin 3 → F} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 3) F, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v = w := by
-  obtain ⟨gv, hgv⟩ := exists_mulVec_e0 hv
-  obtain ⟨gw, hgw⟩ := exists_mulVec_e0 hw
-  refine ⟨gw * gv⁻¹, ?_⟩
-  rw [← hgv, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel_right,
-    hgw]
-
 theorem eq_bot_of_normal_isPGroup_SL3 [Finite F] [CharP F 2]
     {N : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F)} (hNn : N.Normal) (hN : IsPGroup 2 N) :
     N = ⊥ := by
@@ -168,7 +162,7 @@ theorem eq_bot_of_normal_isPGroup_SL3 [Finite F] [CharP F 2]
     intro n hn w
     by_cases hw0 : w = 0
     · rw [hw0, Matrix.mulVec_zero]
-    obtain ⟨g, hg⟩ := exists_mulVec_eq hv0 hw0
+    obtain ⟨g, hg⟩ := C41Pf.SL3N.exists_sl3_mulVec_eq hv0 hw0
     have hconj : g⁻¹ * n * g ∈ N := by
       have := hNn.conj_mem n hn g⁻¹
       simpa using this
@@ -286,7 +280,7 @@ theorem α_moves_e0 {l : G} (hl : l ∈ L) (hlN : l ∉ Subgroup.normalizer (ZS 
   set d := ((((α ⟨l, s.sk.L_le_K hl⟩ : ↥(StatedSL 3 F)) : GL (Fin 3) F) :
     Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0]) 0 with hd
   apply hlN
-  apply mem_normalizer_of_map_conj_le
+  apply mem_normalizer_of_map_le
   rintro _ ⟨z, hz, rfl⟩
   have hzU := s.ZS_le_U hz
   have hlK := s.sk.L_le_K hl
@@ -337,7 +331,7 @@ theorem exists_mul_of_mem_K (h135 : AsC135Three) (hR : L2RankOneSylowFact)
   refine ⟨j, Subgroup.mem_subgroupOf.mp hj, ?_⟩
   have h1 : α (j⁻¹ * ⟨k, hk⟩) = 1 := by rw [map_mul, map_inv, hjk, inv_mul_cancel]
   have h2 : j⁻¹ * ⟨k, hk⟩ ∈ CFSG.pCore 2 ↥K := by rw [← s.modO2.2]; exact h1
-  have h3 := (mem_pCoreOf_iff' _).mpr h2
+  have h3 := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
   rw [s.pCoreOf_K_eq h135 hR hC h37 h38 h39] at h3
   simpa using h3
 
@@ -397,7 +391,7 @@ theorem pCoreOf_J_eq (h135 : AsC135Three) (hR : L2RankOneSylowFact)
       have := congrArg e hmem
       rwa [MulEquiv.apply_symm_apply, map_one] at this
     have h2 : (⟨x, hxK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by rw [← s.modO2.2]; exact hα1
-    have h3 := (mem_pCoreOf_iff' _).mpr h2
+    have h3 := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
     rwa [s.pCoreOf_K_eq h135 hR hC h37 h38 h39] at h3
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (fun j hj => ?_)
       ((isPGroup_q4311 I K).to_le inf_le_right)
@@ -459,7 +453,7 @@ theorem U_le_J : u4311 I K ≤ L ⊔ K₂ := by
     exact Subgroup.one_mem _
   have hβc := hne ⟨c, hcU⟩ (fun h => hc1 (congrArg Subtype.val h))
   have hβv := hne ⟨v, hv⟩ (fun h => hv1 (congrArg Subtype.val h))
-  obtain ⟨g, hg⟩ := SL3Pt.exists_mulVec_eq hβc hβv
+  obtain ⟨g, hg⟩ := C41Pf.SL3N.exists_sl3_mulVec_eq hβc hβv
   have hgJ : specialLinearGroupEquivStatedSL 3 F g ∈ ((L ⊔ K₂).subgroupOf K).map α :=
     s.map_J_eq_top ▸ Subgroup.mem_top _
   obtain ⟨j, hj, hjg⟩ := hgJ
@@ -495,7 +489,7 @@ theorem K_le_normalizer_pCoreOf_J (h135 : AsC135Three) (hR : L2RankOneSylowFact)
   have hjN : j ∈ Subgroup.normalizer (((L ⊔ K₂) ⊓ q4311 I K : Subgroup G) : Set G) :=
     mem_normalizer_inf (Subgroup.le_normalizer hj) (hKQ (s.J_le_K hj))
   have hqN : j⁻¹ * k ∈ Subgroup.normalizer (((L ⊔ K₂) ⊓ q4311 I K : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨x, hx, rfl⟩
     have hc := s.comm_mem_u ((q4311 I K).inv_mem hx.2) hq
     have hcJ := s.U_le_J hc

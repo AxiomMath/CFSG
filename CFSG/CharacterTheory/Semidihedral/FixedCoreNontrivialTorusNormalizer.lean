@@ -2,6 +2,12 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusStep
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -14,32 +20,12 @@ variable {G : Type} [Group G] {t s d : G} {J B W : Subgroup G}
 theorem le_normalizer_of_core_eq [Finite G] {F : Subgroup G}
     (hF : (CFSG.pPrimeCore 2 F).map F.subtype = W) : F ≤ Subgroup.normalizer (W : Set G) := by
   intro f hf
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   rw [← hF] at hx ⊢
   obtain ⟨y, hy, rfl⟩ := hx
   exact ⟨⟨f, hf⟩ * y * ⟨f, hf⟩⁻¹,
     (CFSG.pPrimeCore_normal (p := 2) (G := F)).conj_mem y hy ⟨f, hf⟩, rfl⟩
-
-theorem mem_normalizer_centralizer [Finite G] {X : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (X : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  apply mem_normalizer_of_conj_mem
-  intro c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro y hy
-  have hy' : x⁻¹ * y * x⁻¹⁻¹ ∈ X :=
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) y).mp hy
-  rw [inv_inv] at hy'
-  have h1 := hc _ hy'
-  calc y * (x * c * x⁻¹) = x * ((x⁻¹ * y * x) * c) * x⁻¹ := by group
-    _ = x * (c * (x⁻¹ * y * x)) * x⁻¹ := by rw [h1]
-    _ = x * c * x⁻¹ * y := by group
-
-theorem centralizer_singleton_eq_zpowers (w : G) :
-    Subgroup.centralizer ({w} : Set G) =
-      Subgroup.centralizer ((Subgroup.zpowers w : Subgroup G) : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 namespace LocalData
 
@@ -131,7 +117,7 @@ theorem normalizer_eq_sup [Finite G] (hW1 : W ≠ ⊥)
     rw [Subgroup.mem_subgroupOf]
     have hxN : (x : G) ∈ Subgroup.normalizer
         ((Subgroup.zpowers d ⊔ Subgroup.zpowers s : Subgroup G) : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro y hy
       rw [← hP] at hy ⊢
       obtain ⟨z, hz, rfl⟩ := hy
@@ -174,7 +160,7 @@ theorem centralizer_centralizer_eq
   rw [← hsup] at hxV
   have hVW : ∀ v ∈ V, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
     Subgroup.mem_centralizer_iff.mp (hWCV hw) v hv
-  obtain ⟨v, hv, w, hw, rfl⟩ := exists_mul_of_mem_sup hVW hxV
+  obtain ⟨v, hv, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hVW hxV
   have hvC : v ∈ Subgroup.centralizer
       ((Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
     have h1 : v = v * w * w⁻¹ := by group
@@ -284,9 +270,9 @@ theorem torus_normalizer
     apply le_antisymm
     · intro x hx
       have hxK : x ∈ Subgroup.normalizer (K : Set G) := by
-        have h1 := mem_normalizer_centralizer hx
+        have h1 := mem_normalizer_centralizer_of hx
         rwa [hCW₀ W₀ hW₀ hne] at h1
-      have h2 := mem_normalizer_centralizer hxK
+      have h2 := mem_normalizer_centralizer_of hxK
       rwa [hCK] at h2
     · intro x hx
       rcases hdich x hx with hc | hi
@@ -303,7 +289,7 @@ theorem torus_normalizer
       have h1 := Subgroup.mem_zpowers w
       rw [hb] at h1
       exact Subgroup.mem_bot.mp h1
-    rw [centralizer_singleton_eq_zpowers, hCW₀ _ hz hzne]
+    rw [y10xA_centralizer_singleton_eq, hCW₀ _ hz hzne]
   have hOK : (CFSG.pPrimeCore 2 K).map K.subtype = W := by
     apply le_antisymm
     · exact h.oddCore_le W le_rfl hW1 K (Subgroup.centralizer_le_normalizer _) hVK hV.card_four

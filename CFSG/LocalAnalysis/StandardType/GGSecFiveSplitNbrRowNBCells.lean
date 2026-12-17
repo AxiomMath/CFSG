@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpElt
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKnownDefs
 import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorus
 import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneTransfer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

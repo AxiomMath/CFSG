@@ -18,7 +18,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem s16t_two_lt_mBar_of_case4_seven (D : Data G) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) {r : ℕ} (hr : 1 < r)
     (h4At : Case168_4At D V₀ V hV L 7 r) : 2 < mBar D.M V₀ V hV :=
-  s16t_two_lt_mParam_of_case4_seven (s15_Infra_vtil_sq_eq_one V₀ V hV) hr h4At.1
+  s16t_two_lt_mParam_of_case4_seven (s15_LP_vtil_sq_eq_one V₀ V hV) hr h4At.1
     (s16n9b_case4_pcore D hV hc (by norm_num) hr h4At.1) h4At.2.1
 
 theorem s16t_k_lt_mBar_of_case4 (D : Data G) (hin : In10 D) (h1217 : R1217 D)
@@ -26,11 +26,11 @@ theorem s16t_k_lt_mBar_of_case4 (D : Data G) (hin : In10 D) (h1217 : R1217 D)
     (hc : Counterex16 D V₀ V L hV) {p r : ℕ} (hp : p = 3 ∨ p = 7) (hr : 1 < r)
     (h4At : Case168_4At D V₀ V hV L p r) : D.k < mBar D.M V₀ V hV := by
   rcases hp with rfl | rfl
-  · have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219 h4At.2.2
+  · have hk : D.k = 1 := s16c13beta_main_k_eq_one D hin.hSg hin.h1219 h4At.2.2
     have h1 := s16t_one_lt_mBar_of_three D h1217 h153 hc
     omega
   · have h2 := s16t_two_lt_mBar_of_case4_seven D hc hr h4At
-    have hk := s16c167_k_le_two D
+    have hk := TwelveSeven.k_le_two D
     omega
 
 section Certified
@@ -42,9 +42,9 @@ theorem s16t_no_calOStar_of_case4_seven (D : Data G) {V₀ V L : Subgroup G}
   intro hO
   obtain ⟨Ut, B, hBM, hB1, hB2, hUt, hk, hA3, hA4, -⟩ :=
     s16c1610_directData_of_calOStar D hc.setting.hyp16.hyp125 hO
-  exact s16t_false_of_direct_seven (s15_Infra_vtil_sq_eq_one V₀ V hV) hr h4At.1
+  exact s16t_false_of_direct_seven (s15_LP_vtil_sq_eq_one V₀ V hV) hr h4At.1
     (s16n9b_case4_pcore D hV hc (by norm_num) hr h4At.1) h4At.2.1 hBM hB1 hB2 hUt
-    (hk.trans (s16c167_k_le_two D)) hA3 hA4
+    (hk.trans (TwelveSeven.k_le_two D)) hA3 hA4
 
 theorem s16t_no_calOStar_of_case4 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) {p r : ℕ} (hp : p = 3 ∨ p = 7)

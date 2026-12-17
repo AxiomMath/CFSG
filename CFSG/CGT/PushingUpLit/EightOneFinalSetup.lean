@@ -47,7 +47,7 @@ theorem mem_normalizer (hN : IsCharacteristicP 2 ↥N') (hX : InClassX ↥X) (h 
   have hconj : conjugate L g = L := conjugate_block_eq hN hX h.isBlockOfInX h.le hgN hgX
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [← ThreeFromEight.mem_conjugate_iff, hconj]
+  rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hconj]
 
 end BlockAbove
 

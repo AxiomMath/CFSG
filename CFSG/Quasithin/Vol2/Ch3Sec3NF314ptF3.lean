@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptF3a
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptF3b
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptF2
 public import CFSG.Quasithin.MS93.S45C1
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,11 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG
 open CFSG.Quasithin.H13.Ch3Sec3
 open CFSG.QuasithinUnique.Vol2Native (A37ForSQTKCat A38ForSQTKCat A39ForSQTKCat)
 open scoped commutatorElement
-
-theorem f3_modO2_mono {G : Type} [Group G] {H L L' : Subgroup G} (h : L ≤ L') :
-    CFSG.Quasithin.modO2Image H L ≤ CFSG.Quasithin.modO2Image H L' := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)), rfl⟩
 
 theorem f3_final {G : Type} [Group G] [Finite G] {G1 TL J L2 B : Subgroup G} {q : ℕ}
     (hA : LeafA312) (h312 : CFSG.QuasithinUnique.Vol2Native.A312ForSQTKCat)
@@ -35,7 +31,7 @@ theorem f3_final {G : Type} [Group G] [Finite G] {G1 TL J L2 B : Subgroup G} {q 
   exact hA (↥G1 ⧸ CFSG.pCore 2 ↥G1) (CFSG.Quasithin.modO2Image G1 L2)
     (CFSG.Quasithin.modO2Image G1 B) (CFSG.Quasithin.modO2Image G1 J) q hq hq24
     (f3_isPSL_modO2 hL2G1 hPSL2) (f3_isPSL_modO2 hBG1 hPSLB)
-    (f3_modO2_mono hL2J) (f3_modO2_mono hBJ) hd1 hd2
+    (L32A.modO2Image_mono hL2J) (L32A.modO2Image_mono hBJ) hd1 hd2
 
 theorem leafF3_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat)
     (h312 : CFSG.QuasithinUnique.Vol2Native.A312ForSQTKCat) (hA : LeafA312) : LeafF3 := by
@@ -88,7 +84,7 @@ theorem leafF3_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (h39 : A39ForSQ
       (Subgroup.commutator_mono hK'JK' hL2JL).trans (hp2.1.trans hp2.2)
     apply hY2
     rw [hK₀eq]
-    exact CFSG.Quasithin.MS93.S45.commutator_sup_left_le
+    exact CFSG.commutator_sup_le_of
       (fun x hx => (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hKG1 hx)))
       (fun x hx => (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hK'G1 hx)))
       hKL2 hK'L2

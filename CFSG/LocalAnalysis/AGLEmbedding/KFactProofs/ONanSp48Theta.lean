@@ -53,7 +53,7 @@ theorem sylow_conj_sp8 (hcard : Nat.card Sp8 = 3 ^ 4 * 13045760) (S : Subgroup S
       (by norm_num : (3 ^ 4 * 13045760 : ℕ) ≠ 0)).1 h
     have hfac : (3 ^ 4 * 13045760 : ℕ).factorization 3 = 4 := by
       rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-      simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three]
+      simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three]
       have h2 : (13045760 : ℕ).factorization 3 = 0 :=
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)
       simp [h2]

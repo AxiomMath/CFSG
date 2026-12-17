@@ -15,27 +15,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Sol
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs
   CFSG.RankThree.PartTwo.KFacts CFSG.HardMathSupport.Dickson.KD
 
-theorem d4_fixSub_conj_eq_centralizer {T : Type*} [Group T] (u : T) :
-    fixSub (MulAut.conj u) = Subgroup.centralizer ({u} : Set T) := by
-  ext y
-  rw [mem_fixSub, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm
-  · intro h
-    exact mul_inv_eq_iff_eq_mul.2 h.symm
-
-theorem center_quotient_center_eq_bot {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (Y ⧸ Subgroup.center Y)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := CFSG.HardMathSupport.Dickson.Sec6.I923.exists_not_comm_of_quasisimple hq
-    have ha : a ∈ Subgroup.center (Y ⧸ Subgroup.center Y) := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
 theorem exists_order_three_of_inner {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y)
     {ξ : MulAut Y} (hξ : IsInnerAut ξ) (hξ3 : ξ ^ 3 = 1) (hξ1 : ξ ≠ 1) :
     ∃ u : Y ⧸ Subgroup.center Y, orderOf u = 3 ∧
@@ -44,7 +23,7 @@ theorem exists_order_three_of_inner {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasi
   obtain ⟨x, hx⟩ := hξ
   have hψ : centerDescend Y ξ = MulAut.conj (x : Y ⧸ Subgroup.center Y) := by
     rw [← hx, CFSG.RankThree.PartTwo.KFacts.centerDescend_conj]
-  have hcen := center_quotient_center_eq_bot hq
+  have hcen := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   have h3 : (x : Y ⧸ Subgroup.center Y) ^ 3 = 1 := by
     have h1 : (MulAut.conj (x : Y ⧸ Subgroup.center Y)) ^ 3 = 1 := by
       rw [← hψ, ← map_pow, hξ3, map_one]
@@ -84,6 +63,6 @@ theorem Y1431Cfg.false_of_char3 {V : InndiagVocab} {Y : Type} [Group Y] [Finite 
   have hle : A ≤ GLAPLayer 3 (Subgroup.centralizer ({u} : Set (Y ⧸ Subgroup.center Y))) :=
     le_sSup hA
   rw [hKD u hu] at hle
-  exact glaPComponent_ne_bot hA (le_bot_iff.1 hle)
+  exact LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA (le_bot_iff.1 hle)
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

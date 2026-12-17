@@ -31,7 +31,7 @@ theorem action : ∀ k < 63, ∀ r < 36, (co3Sp36Arrs[k]!)[r]! < 36 ∧
     co3A.getD (co3Sp36Arrs[k]!)[r]! 0 = co3A.getD r 0 ^^^
       (if co3Sp6Form (co3A.getD r 0) (co3Vec6 (k + 1)) = 0 then co3Sp6J (k + 1) else 0) := by
   intro k hk r hr
-  rw [Co3Sp36.arr_eq k (by omega), unpack_get hr]
+  rw [Co3Sp36.arr_eq k (by omega), SporSch.unpack_getT hr]
   exact actionP k hk r hr
 
 theorem moversP : ∀ c < 36, 1 ≤ c → ∃ j < 63, pg 6 (mask 6) (Co3Sp36.S j) 0 = 0 ∧
@@ -42,7 +42,7 @@ theorem movers : ∀ c < 36, 1 ≤ c → ∃ j < 63, (co3Sp36Arrs[j]!)[0]! = 0 �
   intro c hc h1
   obtain ⟨j, hj, h⟩ := moversP c hc h1
   refine ⟨j, hj, ?_⟩
-  rw [Co3Sp36.arr_eq j (by omega), unpack_get (by norm_num), unpack_get hc]
+  rw [Co3Sp36.arr_eq j (by omega), SporSch.unpack_getT (by norm_num), SporSch.unpack_getT hc]
   exact h
 
 theorem orbits : rawOrbitSizes 36 co3Sp36Arrs co3Sp36BaseArr = [36, 35, 18, 8, 4, 2] := by

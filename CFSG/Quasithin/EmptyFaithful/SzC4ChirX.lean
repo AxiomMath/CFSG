@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzC4ChirPos
 public import CFSG.Quasithin.EmptyFaithful.SzC4ChirQ
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem chiC_X (A : ChiAPI) {L S : Subgroup G} {α : ↥L →* SLt 4} {Pbar Rbar
   have hKO : K ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ S) : Set G) := fun l hl =>
     le_normalizer_pCoreOf 2 (K ⊔ S) (Subgroup.mem_sup_left hl)
   have hgQ : g ∈ Subgroup.normalizer (Q : Set G) :=
-    SBd5.mem_normalizer_commutator_of (hKO hgK) (Subgroup.le_normalizer hgK)
+    mem_normalizer_commutator_of_mem (hKO hgK) (Subgroup.le_normalizer hgK)
   have hgX : g ∈ Subgroup.normalizer (X : Set G) := le_normalizer_pCoreOf 2 L (hKL hgK)
   have hgQ0 : g ∈ Subgroup.normalizer ((Q ⊓ X : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hgQ, hgX⟩
@@ -76,12 +77,12 @@ theorem chiC_X (A : ChiAPI) {L S : Subgroup G} {α : ↥L →* SLt 4} {Pbar Rbar
       have hxH : (x : G) ∈ K ⊔ S := (X_le_PP h.ker hpb |>.trans h.PKS) x.2
       have hQN : K ⊔ S ≤ Subgroup.normalizer (Q : Set G) := by
         refine sup_le (fun k hk => ?_) (fun s hs => ?_)
-        · exact SBd5.mem_normalizer_commutator_of (hKO hk) (Subgroup.le_normalizer hk)
+        · exact mem_normalizer_commutator_of_mem (hKO hk) (Subgroup.le_normalizer hk)
         · have hSO : s ∈ Subgroup.normalizer (pCoreOf 2 (K ⊔ S) : Set G) :=
             le_normalizer_pCoreOf 2 (K ⊔ S) (Subgroup.mem_sup_right hs)
           have hSK : s ∈ Subgroup.normalizer (K : Set G) :=
             normalizer_le_normalizer_perfectCore P (h.SP hs)
-          exact SBd5.mem_normalizer_commutator_of hSO hSK
+          exact mem_normalizer_commutator_of_mem hSO hSK
       exact (Subgroup.mem_normalizer_iff.mp (hQN hxH) n).mp hn.1
     · exact X.mul_mem (X.mul_mem x.2 hn.2) (X.inv_mem x.2)
   let π' : ↥X →* ↥X ⧸ (Q ⊓ X).subgroupOf X := QuotientGroup.mk' ((Q ⊓ X).subgroupOf X)

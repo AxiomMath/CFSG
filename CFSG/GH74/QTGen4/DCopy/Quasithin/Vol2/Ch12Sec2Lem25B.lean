@@ -5,6 +5,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem20
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem25Stmts
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,8 +67,8 @@ theorem lem12225Star_of_F4
     · exfalso
       apply hhM
       refine hNVM (Subgroup.mem_normalizer_iff.mpr fun x => ?_)
-      rw [← BlueprintB2.mem_conjugate_iff, h1]
-    · have : v ∈ V ⊓ CFSG.conjugate V h := ⟨hv, BlueprintB2.mem_conjugate_iff.mpr (by
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h1]
+    · have : v ∈ V ⊓ CFSG.conjugate V h := ⟨hv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr (by
         rw [show h * v * h⁻¹ = v by rw [hc]; group]
         exact hv)⟩
       rw [h1] at this
@@ -127,7 +130,7 @@ theorem lem12225Star_of_F4
       Subgroup.centralizer (I : Set G) with hT₀
     have hT₀2 : IsPGroup 2 T₀ := S.isPGroup.to_le (inf_le_left.trans inf_le_left)
     have hloc : IsTwoLocal (Subgroup.normalizer (T₀ : Set G)) := ⟨T₀, hne, hT₀2, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hLN : L ≤ Subgroup.normalizer (T₀ : Set G) :=
       (Subgroup.le_centralizer_iff.mp (inf_le_left.trans inf_le_right)).trans
         (Subgroup.centralizer_le_normalizer _)
@@ -192,10 +195,10 @@ theorem lem12225Star_of_F4
     set X := (L ⊔ (S : Subgroup G)) ⊓ Subgroup.centralizer (V : Set G) with hX
     have hX2 : IsPGroup 2 X := by
       intro ⟨x, hx⟩
-      obtain ⟨l, hl, t, ht, hlt⟩ := Lem24.exists_mul_of_mem_sup_normal hH.normalizes hx.1
+      obtain ⟨l, hl, t, ht, hlt⟩ := sixK_mem_sup_factor hH.normalizes hx.1
       obtain ⟨k, hk⟩ := S.isPGroup ⟨t, ht⟩
       have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      obtain ⟨z, hz, hzt⟩ := Lem24.exists_pow_eq_mul_pow hl (hH.normalizes ht) (2 ^ k)
+      obtain ⟨z, hz, hzt⟩ := exists_pow_eq_mul hl (hH.normalizes ht) (2 ^ k)
       rw [hk', mul_one] at hzt
       have hzV : z ∈ Subgroup.centralizer (V : Set G) := by
         rw [← hzt, hlt]
@@ -218,10 +221,10 @@ theorem lem12225Star_of_F4
     · exfalso
       apply hhM
       refine hNVM (Subgroup.mem_normalizer_iff.mpr fun x => ?_)
-      rw [← BlueprintB2.mem_conjugate_iff, h1]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h1]
     · exact h1
   have hBase : I62.Base V A := ⟨hVe, isElemAbelian_conjugate' hVe h,
-    conjugate_one V ▸ isTISetIn_conjugate hTI 1, isTISetIn_conjugate hTI h, hVA⟩
+    OddStandard.SmallF3.Omega.sec5b517_conjugate_one V ▸ isTISetIn_conjugate hTI 1, isTISetIn_conjugate hTI h, hVA⟩
   have hUN : U ≤ Subgroup.normalizer (V : Set G) := hUT.trans hTV
 
   have htiU : ASInputs.tiU V A ≠ V := by
@@ -229,8 +232,8 @@ theorem lem12225Star_of_F4
     have hVNA : V ≤ Subgroup.normalizer (A : Set G) := htU ▸ inf_le_right
     have hI2 : IsPGroup 2 I := by
       rw [hI]
-      exact IsPGroup.to_sup_of_normal_right' (B2F.isPGroup_of_isElemAbelian hVe)
-        (B2F.isPGroup_of_isElemAbelian (isElemAbelian_conjugate' hVe h)) hVNA
+      exact IsPGroup.to_sup_of_normal_right' (G92.isPGroup_two_of_elem hVe)
+        (G92.isPGroup_two_of_elem (isElemAbelian_conjugate' hVe h)) hVNA
     obtain ⟨_, ⟨eD⟩⟩ := hD
     have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (U.subgroupOf I)
     rw [Nat.card_congr eD.toEquiv, DihedralGroup.nat_card] at hcard
@@ -347,7 +350,7 @@ theorem lem12225Star_of_F4
     have h2 := (Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper H (hTH hy)) h).mp h1
     rwa [hK, hPh, sup_comm] at h2
   have hAW : ∀ a ∈ U ⊓ CFSG.conjugate V h, h * a * h⁻¹ ∈ U ⊓ V := fun a ha =>
-    ⟨(Subgroup.mem_normalizer_iff.mp hhU a).mp ha.1, BlueprintB2.mem_conjugate_iff.mp ha.2⟩
+    ⟨(Subgroup.mem_normalizer_iff.mp hhU a).mp ha.1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp ha.2⟩
   have hUP' : U ⊓ Subgroup.centralizer (Subgroup.zpowers h : Set G) = ⊥ := hPh ▸ hUP
   obtain ⟨v₀, hv₀V, hv₀U⟩ : ∃ v₀ ∈ V, v₀ ∉ U := by
     by_contra hno
@@ -536,7 +539,7 @@ theorem lem12225Star_of_F4
     apply le_antisymm
     · intro t ht
       obtain ⟨l, hl, c, hc, hlc⟩ :=
-        Lem24.exists_mul_of_mem_sup_normal (inf_le_left.trans hH.normalizes) (hTLC ht)
+        sixK_mem_sup_factor (inf_le_left.trans hH.normalizes) (hTLC ht)
       have hcQ : c ∈ V ⊔ ((S : Subgroup G) ⊓ Subgroup.centralizer (L : Set G)) := hc3 ▸ hCVQ hc
       obtain ⟨v, hv, c', hc', hvc⟩ := exists_mul_of_mem_sup_centralizer
         ((inf_le_right).trans hCLV) hcQ
@@ -753,7 +756,7 @@ theorem lem12225Star_of_F4
   have hJ1 : ∀ y ∈ U ⊔ Q, y ∈ (S : Subgroup G) ⊓ Subgroup.centralizer (U : Set G) ∨
       v₀⁻¹ * y ∈ (S : Subgroup G) ⊓ Subgroup.centralizer (U : Set G) := by
     intro y hy
-    obtain ⟨u, hu, k, hk, rfl⟩ := Lem24.exists_mul_of_mem_sup_normal
+    obtain ⟨u, hu, k, hk, rfl⟩ := sixK_mem_sup_factor
       (fun k hk => hHU (hTH (hQT hk))) hy
     have hk' : k ∈ V ⊔ ((S : Subgroup G) ⊓ Subgroup.centralizer (L : Set G)) := hc3 ▸ hk
     obtain ⟨v, hv, c, hc, rfl⟩ := exists_mul_of_mem_sup_centralizer
@@ -829,7 +832,7 @@ theorem lem12225Star_of_F4
         right_inv := fun w => Subtype.ext (by show h * (h⁻¹ * (w : G) * h) * h⁻¹ = w; group) }
     · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hhU) w).mp w.2.1
       rwa [inv_inv] at this
-    · refine BlueprintB2.mem_conjugate_iff.mpr ?_
+    · refine GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_
       rw [show h * (h⁻¹ * (w : G) * h) * h⁻¹ = w by group]
       exact w.2.2
   have hWcard : Nat.card ↥(U ⊓ V) * 2 = 2 ^ n := by

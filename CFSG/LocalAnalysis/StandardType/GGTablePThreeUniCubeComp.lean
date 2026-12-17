@@ -20,7 +20,7 @@ theorem uni_cube_block_component {K : Type} [Field K] [Finite K] [CharP K 2] {q 
       Nonempty (Q ⧸ Subgroup.center Q ≃*
         LargeEvenProj (LargeEvenSUGroup (Fin (Module.finrank K (cubeEigen d μ))) K q)) := by
   refine ⟨eigBlock q d μ, ?_, fun x => mem_eigBlock_iff, ?_⟩
-  · exact uni_cube_eigBlock_isComponent hK hq3 hn hd hd3 hδ hμ hQS
+  · exact uni_cube_eigBlock_isComponent_aux hK hq3 hn hd hd3 hδ hμ hQS
   · exact uni_cube_eigBlock_centerQuot hK hq3 hn hd hd3 hμ
 
 theorem uni_cube_component_block {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ}

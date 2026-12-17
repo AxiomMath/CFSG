@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftNatY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

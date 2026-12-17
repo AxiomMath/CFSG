@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P41Vert
 public import CFSG.GH74.GLS.C3.Layer1.St1P41Rank
 public import CFSG.GH74.GLS.C3.Layer1.St1P41Lift
 public import CFSG.GH74.GLS.C3.Layer1.St1P41Fus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -94,7 +96,7 @@ theorem exists_fusion
   have haY : (g₁ : G) * x * (g₁ : G)⁻¹ ∈ Y := Y.mul_mem (Y.mul_mem g₁.2 hxY) (Y.inv_mem g₁.2)
   have hbY : z * x ∈ Y := Y.mul_mem hzY hxY
   have ha2 : orderOf ((g₁ : G) * x * (g₁ : G)⁻¹) = 2 := by
-    rw [PumpL42.orderOf_conj' (g₁ : G) x, hx2]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq (g₁ : G) x, hx2]
   have hb2 : orderOf (z * x) = 2 := by
     have hbb : z * x * (z * x) = 1 := by
       calc z * x * (z * x) = z * (x * z) * x := by group
@@ -109,7 +111,7 @@ theorem exists_fusion
     have h1 := (QuotientGroup.eq).1 hbar
     exact ⟨_, h1, rfl⟩
   obtain ⟨o, ho, hoab⟩ := exists_conj_of_involutions_mod_odd haY hbY ha2 hb2 hab
-  have hoY : o ∈ Y := TwoThin.pPrimeCoreOf_le Y ho
+  have hoY : o ∈ Y := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Y ho
   refine ⟨o * g₁, mem_centralizer_singleton_iff.1 (Y.mul_mem hoY g₁.2), ?_⟩
   calc o * (g₁ : G) * x * (o * (g₁ : G))⁻¹ = o * ((g₁ : G) * x * (g₁ : G)⁻¹) * o⁻¹ := by group
     _ = z * x := hoab
@@ -125,9 +127,9 @@ theorem vertConfig_false
   have hL : HasL2Model (kBar K) Odd :=
     Back.hasL2Model_mono (fun q hq => by rw [hq]; exact ⟨2, rfl⟩) h5
   have hKz : Subgroup.center (kBar K) = ⊥ :=
-    center_eq_bot_of_simple_quasisimple hKs (isQuasisimple_hat hK)
+    Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hKs (isQuasisimple_hat hK)
   have hnorm := Th2.L625.normal_of_pRank_le_four hr4 hxK hL
-  have hxC : x ∈ CxK x K := Iv251.self_mem_CxK hK.1
+  have hxC : x ∈ CxK x K := Generic.BProg.mem_CxK_self hK.1
   have hxQ : x ∈ Q :=
     Iv251.mem_of_isSylowOf_of_central hQ hxC hx2 fun c hc =>
       (mem_centralizer_singleton_iff.1 hc.1).symm
@@ -202,9 +204,9 @@ theorem vertConfig_false
         _ = g⁻¹ * (y * u * y⁻¹) * g := by group
     rwa [e] at h1
   have hũ2 : orderOf (g⁻¹ * (y * u * y⁻¹) * g) = 2 := by
-    have h1 := PumpL42.orderOf_conj' g⁻¹ (y * u * y⁻¹)
+    have h1 := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ (y * u * y⁻¹)
     rw [inv_inv] at h1
-    rw [h1, PumpL42.orderOf_conj' y u, hu2]
+    rw [h1, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq y u, hu2]
   have hũne : g⁻¹ * (y * u * y⁻¹) * g ≠ u := by
     intro h
     apply hno

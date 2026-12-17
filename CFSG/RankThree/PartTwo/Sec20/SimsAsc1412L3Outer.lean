@@ -10,6 +10,7 @@ import CFSG.Models.PGL
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.Quasithin.Vol2.Ch11SecU1L3IQ
 import CFSG.Quasithin.Vol2.Ch11SecU1L3IV
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -113,7 +114,7 @@ theorem outerData_L3 (hp : 5 ≤ p) {L : Subgroup G} [L.Normal]
     exact ⟨‹L.Normal›.conj_mem h hhL g, Subgroup.mem_centralizer_singleton_iff.mpr
       ((hgb.mul_left hhb).mul_left hgb.inv_left).eq⟩
   refine ⟨⟨e₀⟩, fun g hg => ?_, ?_, ?_⟩
-  · apply mem_normalizer_commutator
+  · apply elemMod_normalizer_comm
     rw [Subgroup.mem_normalizer_iff]
     intro h
     refine ⟨key g hg h, fun hh => ?_⟩
@@ -217,7 +218,7 @@ theorem outerData_U3 {F : Type} [Field F] (hp5 : 5 ≤ p) (hF : Nat.card F = p ^
       (((⁅M, M⁆).equivMapOfInjective (embU ψh.symm) (embU_injective ψh.symm)).symm.trans
         ((MulEquiv.subgroupCongr hMM).trans
           (((commutator ↥(isometrySL R)).equivMapOfInjective φ hφinj).symm.trans E₂)))⟩,
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ _ _
+    normalizes_commutator_pair _ _ _
       (centralizer_le_normalizer_inf hLn b) (centralizer_le_normalizer_inf hLn b), ?_, ?_⟩
   · rw [← hL₀, inf_centralizer_map_embU ψh.symm, hMM,
       centralizer_map_commutator_eq_bot (uniData hF) hp5 hRdet hRs hHW hWH hmat, Subgroup.map_bot]

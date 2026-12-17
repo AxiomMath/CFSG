@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieOddFactor
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

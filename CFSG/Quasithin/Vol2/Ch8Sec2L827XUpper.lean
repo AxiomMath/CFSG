@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.E3Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,25 +12,6 @@ open CFSG.Quasithin.E3
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
-
-omit [Group Γ] in
-theorem relIndex_sup_of_le_normalizer [Group Γ] {H K : Subgroup Γ}
-    (hH : H ≤ Subgroup.normalizer (K : Set Γ)) :
-    K.relIndex (H ⊔ K) = K.relIndex H := by
-  set C : Subgroup Γ := H ⊔ K with hCdef
-  have hHC : H ≤ C := le_sup_left
-  have hKC : K ≤ C := le_sup_right
-  have hCN : C ≤ Subgroup.normalizer (K : Set Γ) := sup_le hH Subgroup.le_normalizer
-  have hN : (K.subgroupOf C).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKC).mpr hCN
-  have : (K.subgroupOf C).Normal := hN
-  have hsup : H.subgroupOf C ⊔ K.subgroupOf C = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hHC hKC]
-    exact Subgroup.subgroupOf_self C
-  have key := Subgroup.relIndex_sup_right (H.subgroupOf C) (K.subgroupOf C)
-  rw [hsup, Subgroup.relIndex_top_right] at key
-  have e1 : K.relIndex C = (K.subgroupOf C).index := rfl
-  rw [e1, key]
-  exact Subgroup.relIndex_subgroupOf hHC
 
 theorem mQuot_commutator_le_five [Finite Γ] {V U W₀ W₁ R : Subgroup Γ} {v : Γ}
     (hV : IsPGroup 2 ↥V) (hU : Nat.card ↥U = 16) (hVc : Nat.card ↥V ≤ 2 ^ 10)
@@ -51,7 +34,7 @@ theorem mQuot_commutator_le_five [Finite Γ] {V U W₀ W₁ R : Subgroup Γ} {v 
   have hW₀A : W₀ ≤ A := le_sup_right
   have h1 : W₀.relIndex A ∣ W₀.relIndex (P ⊔ W₀) :=
     Dvd.intro _ (Subgroup.relIndex_mul_relIndex W₀ A (P ⊔ W₀) hW₀A hA)
-  have h2 : W₀.relIndex (P ⊔ W₀) = W₀.relIndex P := relIndex_sup_of_le_normalizer hPN
+  have h2 : W₀.relIndex (P ⊔ W₀) = W₀.relIndex P := relIndex_sup_right_of_le_normalizer hPN
   have h3 : W₀.relIndex P ∣ U.relIndex P := Subgroup.relIndex_dvd_of_le_left (L := P) hUW₀
   have h4 : U.relIndex V = U.relIndex P * P.relIndex V :=
     (Subgroup.relIndex_mul_relIndex U P V hUP hPV).symm

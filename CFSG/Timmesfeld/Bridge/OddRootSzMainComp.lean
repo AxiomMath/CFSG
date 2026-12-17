@@ -7,6 +7,7 @@ import CFSG.CGT.T75M.SzBorel
 import CFSG.StronglyEmbedded.BenderCentre
 import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFactsBasic
 public import CFSG.Timmesfeld.Closure.Bender
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -194,7 +195,7 @@ theorem SzCfg.exists_szS (c : SzCfg G D d E e n) {a : G} (ha : a ∈ E) :
     ∃ P : Sylow 2 (SzBar E), a ∈ szS E P := by
   let aH : ↥(Subgroup.closure E) := ⟨a, Subgroup.subset_closure ha⟩
   have hP : IsPGroup 2 (Subgroup.zpowers (szMk E aH)) :=
-    RootClosure.isPGroup_zpowers_of_mul_self_eq_one (szMk_mul_self_eq_one c ha)
+    isPGroup_two_zpowers_of_mul_self (szMk_mul_self_eq_one c ha)
   obtain ⟨P, hle⟩ := hP.exists_le_sylow
   refine ⟨P, ?_⟩
   rw [mem_szS_iff]
@@ -219,7 +220,7 @@ theorem SzCfg.exists_conj_of_inv_mul_mem (c : SzCfg G D d E e n) {u u' : G} (hu 
   obtain ⟨x, hx, hxu⟩ := c.exists_not_commute hu
   let xH : H := ⟨x, Subgroup.subset_closure hx⟩
   have hxuH : ¬ Commute uH xH := fun hc =>
-    hxu (((commute_coe_iff (H := H)).mpr hc).symm)
+    hxu (((commute_coe_iff_of_subgroup (H := H)).mpr hc).symm)
   have hmk' : szMk E ⟨u', hu'H⟩ = szMk E ⟨u, huH⟩ :=
     szMk_eq_of_inv_mul_mem huH hu'H h
   have hxu'H : ¬ Commute u'H xH := fun hc => hxuH (by
@@ -272,12 +273,12 @@ theorem SzCfg.mem_szS_iff_commute (c : SzCfg G D d E e n) (P : Sylow 2 (SzBar E)
     have hcommK : Commute (szMk E uH) (szMk E aH) :=
       (Asc72.IsBenderGroup.commute_of_mul_self_eq_one c.isBenderGroup P huPK hu2
         (szMk E aH) haPK)
-    exact (commute_coe_iff (H := H)).mpr
+    exact (commute_coe_iff_of_subgroup (H := H)).mpr
       ((c.commute_mk_iff (u := uH) (v := aH) hu ha).mp hcommK)
   · intro hcomm
     have hcommK : Commute (szMk E uH) (szMk E aH) :=
       (c.commute_mk_iff (u := uH) (v := aH) hu ha).mpr
-        ((commute_coe_iff (H := H)).mp hcomm)
+        ((commute_coe_iff_of_subgroup (H := H)).mp hcomm)
     obtain ⟨q, k, hB, -⟩ := Asc72.IsBenderGroup.exists_fusionBenderBorel c.isBenderGroup
     have hSE := (hB P).1
     have haN : szMk E aH ∈
@@ -326,7 +327,7 @@ theorem SzCfg.mem_szN_of_conj_mem (c : SzCfg G D d E e n) (P : Sylow 2 (SzBar E)
       exact Sylow.smul_eq_iff_mem_normalizer.mp h1⟩)
   have hmemgP : szMk E hH * szMk E aH * (szMk E hH)⁻¹ ∈
       (((szMk E hH) • P : Sylow 2 (SzBar E)) : Subgroup (SzBar E)) := by
-    rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff]
+    rw [CGT.T75B.mem_smul_sylow]
     have hEq : (szMk E hH)⁻¹ * (szMk E hH * szMk E aH * (szMk E hH)⁻¹) * szMk E hH =
         szMk E aH := by group
     rw [hEq]
@@ -491,7 +492,7 @@ theorem SzCfg.exists_comp_of_mem_sylowCenter (c : SzCfg G D d E e n)
     have hbK : Commute (szMk E ⟨b, hbH⟩) (szMk E aH) := by
       rw [hbimg]
       exact ((mem_sylowCenter.mp hw).2 (szMk E aH) haPK).symm
-    exact (commute_coe_iff (H := H)).mpr
+    exact (commute_coe_iff_of_subgroup (H := H)).mpr
       ((c.commute_mk_iff (u := ⟨b, hbH⟩) (v := aH) hbE ha).mp hbK)
   exact ⟨b, ⟨hbE, hbcomm⟩, hbH, hbimg⟩
 
@@ -583,7 +584,7 @@ private theorem generation_image_top (c : SzCfg G D d E e n) {a b : G} (ha : a �
       exact h
     have hcommH : Commute bH aH :=
       (c.commute_mk_iff (u := bH) (v := aH) hb ha).mp hzcomm.symm
-    exact hab (((commute_coe_iff (H := H)).mpr hcommH).symm)
+    exact hab (((commute_coe_iff_of_subgroup (H := H)).mpr hcommH).symm)
   have hgenK : sylowCenter (P : Subgroup (SzBar E)) ⊔
       Subgroup.zpowers (szMk E bH) = ⊤ :=
     sylowCenter_sup_zpowers_eq_top hL2Sz P hbN
@@ -680,7 +681,7 @@ theorem SzCfg.closure_insert_comp_top (c : SzCfg G D d E e n) {a b : ↥(Subgrou
     (ha : (a : G) ∈ E) (hb : (b : G) ∈ E) (hab : ¬ Commute a b) :
     Subgroup.closure (insert b {f | f ∈ szE E ∧ Commute f a}) = ⊤ := by
   let H : Subgroup G := Subgroup.closure E
-  have hG := c.closure_insert_comp ha hb (fun h => hab ((commute_coe_iff (H := H)).mp h))
+  have hG := c.closure_insert_comp ha hb (fun h => hab ((commute_coe_iff_of_subgroup (H := H)).mp h))
   have hset : ((↑) : H → G) '' (insert b {f | f ∈ szE E ∧ Commute f a}) =
       insert (b : G) (szComp E a) := by
     ext x
@@ -688,12 +689,12 @@ theorem SzCfg.closure_insert_comp_top (c : SzCfg G D d E e n) {a b : ↥(Subgrou
     · rintro ⟨y, hy, rfl⟩
       rcases hy with rfl | ⟨hyE, hycomm⟩
       · exact Or.inl rfl
-      · exact Or.inr ⟨hyE, (commute_coe_iff (H := H)).mpr hycomm⟩
+      · exact Or.inr ⟨hyE, (commute_coe_iff_of_subgroup (H := H)).mpr hycomm⟩
     · intro hx
       rcases hx with rfl | ⟨hxE, hxcomm⟩
       · exact ⟨b, Or.inl rfl, rfl⟩
       · exact ⟨⟨x, Subgroup.subset_closure hxE⟩,
-          Or.inr ⟨hxE, (commute_coe_iff (H := H)).mp hxcomm⟩, rfl⟩
+          Or.inr ⟨hxE, (commute_coe_iff_of_subgroup (H := H)).mp hxcomm⟩, rfl⟩
   have hmap : (Subgroup.closure (insert b {f | f ∈ szE E ∧ Commute f a})).map H.subtype = H := by
     rw [MonoidHom.map_closure]
     change Subgroup.closure (((↑) : H → G) '' insert b {f | f ∈ szE E ∧ Commute f a}) = H

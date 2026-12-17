@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S512GOff
 public import CFSG.Quasithin.MS93.S512LOff
 public import CFSG.Quasithin.MS93.S5Q2Hat
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -36,18 +37,6 @@ theorem relIndex_le_of_forall_exists {Γ : Type*} [Group Γ] {F Z V : Subgroup �
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
 
-theorem commutator_vv_le_xm (h52 : S52) (h : PUHyp M T L) (hmin : PUMin M T L)
-    (hb : 2 < critDist (puAmalgam h.le)) (hd : S5.IsSp4Data M T L k F a)
-    {α' : Vtx (puAmalgam h.le)} (hc : IsCritical _ (baseA (puAmalgam h.le)) α')
-    {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ) :
-    ⁅Vv (puAmalgam h.le) δ, Vv (puAmalgam h.le) δ⁆ ≤ XM _ δ := by
-  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
-  have key := (h52 G M T L h hmin hb k F _ _ a hd α' hc).2.2.1
-  change ⁅Vi (puAmalgam h.le) (g • baseA _) 2, Vi (puAmalgam h.le) (g • baseA _) 2⁆ ≤
-    XM _ (g • baseA (puAmalgam h.le))
-  rw [vi_smul, xm_smul, ← Subgroup.map_commutator]
-  exact Subgroup.map_mono key
-
 theorem secHyp_nclStab (h32 : S32) (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
     (hdαδ : (puAmalgam h.le).treeGraph.dist (baseA _) δ = 2)
@@ -57,7 +46,7 @@ theorem secHyp_nclStab (h32 : S32) (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
     S512N.SecHyp h (S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ δ)) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hVv : S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ δ) ≤ Vv _ (baseA (puAmalgam h.le)) :=
     S512N.nclStab_le_vv h hδ hdαδ.le
   have hXB : XM _ (baseA (puAmalgam h.le)) ⊓ Vv _ (baseA (puAmalgam h.le)) ≤
@@ -81,13 +70,6 @@ theorem secHyp_nclStab (h32 : S32) (h : PUHyp M T L) (hb : 2 < critDist (puAmalg
     rw [← map_pow, hz2, map_one]
   · intro hle
     exact hZB ((S512N.le_nclStab _ _ _).trans hle)
-
-theorem isElemAbelian_two_of_le {Γ : Type*} [Group Γ] {E E' : Subgroup Γ} (hEE' : E ≤ E')
-    (hE' : CFSG.Open.IsElemAbelian 2 E') : CFSG.Open.IsElemAbelian 2 E := by
-  refine ⟨IsMulCommutative.of_comm fun x y => ?_, fun x hx => hE'.2 x (hEE' hx)⟩
-  apply Subtype.ext
-  have hxy := congrArg Subtype.val ((isMulCommutative_iff.mp hE'.1) ⟨x, hEE' x.2⟩ ⟨y, hEE' y.2⟩)
-  exact hxy
 
 theorem false_of_frame (h14 : MS14AS) (hSQ : SQTKQuot)
     (hT : S32.TypeFacts) (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54) (h55 : S55)
@@ -114,14 +96,14 @@ theorem false_of_frame (h14 : MS14AS) (hSQ : SQTKQuot)
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have hb : 2 < critDist (puAmalgam h.le) := by omega
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hq1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
   have hd4 : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 4 := hc.2.1.trans hb4
   have hβγ : (puAmalgam h.le).treeGraph.Adj (baseB _) (geo _ (baseA (puAmalgam h.le)) α' 2) := by
     have := adj_geo _ (u := baseA (puAmalgam h.le)) (w := α') (i := 1) (by omega)
     rwa [hαβ] at this
   have hγM : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) :=
-    (isMVtx_iff_of_adj _ hβγ.symm).2 (not_isMVtx_baseB _)
+    (isMVtx_iff_of_adj _ hβγ.symm).2 (PU.not_isMVtx_baseB _)
   have hαγ : (puAmalgam h.le).treeGraph.dist (baseA _) (geo _ (baseA (puAmalgam h.le)) α' 2) =
       2 := dist_geo _ (by omega)
   have hα'M : IsMVtx _ α' := hc.isMVtx_right _ hyp
@@ -169,7 +151,7 @@ theorem false_of_frame (h14 : MS14AS) (hSQ : SQTKQuot)
             S5.jOff h.le L (2 ^ k) (baseA _) (baseB _) :=
         le_inf (S5B.qv_le_jOff h hq1 hγM hβγ.symm) hQJ
       have hfin : Finite ↥(Qv (puAmalgam h.le) (baseB _)) :=
-        finite_qv _ hyp (not_isMVtx_baseB _)
+        finite_qv _ hyp (PU.not_isMVtx_baseB _)
       have hJfin : Finite ↥(S5.jOff h.le L (2 ^ k) (geo _ (baseA (puAmalgam h.le)) α' 2)
           (baseB _) ⊓ S5.jOff h.le L (2 ^ k) (baseA _) (baseB _)) :=
         Finite.of_injective _ (Subgroup.inclusion_injective
@@ -284,7 +266,7 @@ theorem false_of_frame (h14 : MS14AS) (hSQ : SQTKQuot)
           Subgroup.inf_relIndex_left _ _
       _ ≤ 2 ^ k := hBγ
   have hV2 : IsPGroup 2 V :=
-    (isPGroup_qv _ hyp (not_isMVtx_baseB _)).to_le
+    (isPGroup_qv _ hyp (PU.not_isMVtx_baseB _)).to_le
       (hVQ.trans (qv_le_qv _ hyp hα (adj_baseA_baseB _)))
   have hVst : V ≤ stab _ (geo _ (baseA (puAmalgam h.le)) α' 2) :=
     hVQ.trans (qv_le_stab_of_dist_le_two _ hyp hα hαγ.le)
@@ -299,7 +281,7 @@ theorem false_of_frame (h14 : MS14AS) (hSQ : SQTKQuot)
       (geo _ (baseA (puAmalgam h.le)) α' 2) by omega)
     rw [hd4', hmid] at this
     exact this
-  have hV := secHyp_nclStab h32 h hb hγM hαγ (commutator_vv_le_xm h52 h hmin hb hd hc hα)
+  have hV := secHyp_nclStab h32 h hb hγM hαγ (S5B.commutator_vv_le_xm_at h52 h hmin hb hd hc hα)
     (S512L.zm_not_le_bSub h hb hcγμ hmid')
   obtain ⟨-, -, hEs, hRX', -, -⟩ := S5B.crit_facts h hc
   have hEe : CFSG.Open.IsElemAbelian 2 (S5.zHat _ (baseA (puAmalgam h.le)) α') :=

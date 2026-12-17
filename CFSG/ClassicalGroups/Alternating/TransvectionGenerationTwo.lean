@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.TransvectionGeneration
 import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,14 +13,6 @@ open LinearMap (BilinForm)
 open CFSG.LocalAnalysis.ComponentInitial
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
-
-theorem eq_zero_or_eq_one_of_card_eq_two [Finite K] (hcard : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  rcases eq_or_ne x 0 with h | h
-  · exact Or.inl h
-  · right
-    obtain ⟨y, hy0, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hcard
-    rw [hy x h, hy 1 one_ne_zero]
 
 theorem closure_symplecticTransvection_pair_eq_bilinIsometryGroup [Finite K] [CharP K 2]
     [FiniteDimensional K V] (hcard : Nat.card K = 2) (hB : B.IsAlt) (hBn : B.Nondegenerate)
@@ -49,14 +42,14 @@ theorem closure_symplecticTransvection_pair_eq_bilinIsometryGroup [Finite K] [Ch
     rintro _ ⟨w, c, hew, rfl⟩
     obtain ⟨t, rfl⟩ := exists_eq_smul_of_apply_eq_zero hB hBn hdim he0 hew
     have hstep : siegel B hB e (t • e) c = siegel B hB e 0 c := by
-      simpa using siegel_add_smul_self_of_two_eq_zero h2 hB (v := e) (w := 0) (map_zero (B e)) t c
-    rw [hstep, siegel_zero_right]
-    rcases eq_zero_or_eq_one_of_card_eq_two hcard c with rfl | rfl
+      simpa using siegel_add_smul_self_eq h2 hB (v := e) (w := 0) (map_zero (B e)) t c
+    rw [hstep, siegel_zero_eq]
+    rcases eq_zero_or_eq_one_of_natCard_two hcard c with rfl | rfl
     · rw [symplecticTransvection_zero]
       exact one_mem H
     · exact hTe
   have hsf : siegel B hB f 0 1 ∈ H := by
-    rw [siegel_zero_right]
+    rw [siegel_zero_eq]
     exact hTf
   have hBfe : B f e ≠ 0 := by
     rw [← hB.neg_eq e f, hef]
@@ -219,17 +212,17 @@ theorem pointRadical_le_of_transvections [Finite K] [CharP K 2] (hcard : Nat.car
   have huw : B e w = 0 := hwe
   have hstep : siegel B hB e (α • e + (w : V)) c = siegel B hB e (w : V) c := by
     rw [add_comm (α • e) (w : V)]
-    exact siegel_add_smul_self_of_two_eq_zero h2 hB huw α c
+    exact siegel_add_smul_self_eq h2 hB huw α c
   rw [hstep]
   have hsig1 : siegel B hB e w 1 =
       symplecticTransvection B hB (e + w) 1 * symplecticTransvection B hB w 1 := by
     simpa using siegel_smul_eq_mul h2 hB huw (1 : K)
-  rcases eq_zero_or_eq_one_of_card_eq_two hcard c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_natCard_two hcard c with rfl | rfl
   · rcases eq_or_ne w 0 with rfl | hw0
     · rw [siegel_zero]
       exact one_mem H
     · have hm : siegel B hB e w 1 * symplecticTransvection B hB e 1 = siegel B hB e w 0 := by
-        rw [← siegel_zero_right hB e 1]
+        rw [← siegel_zero_eq hB e 1]
         have hmul := siegel_mul hB huw (map_zero (B e)) (1 : K) 1
         rw [map_zero, add_zero, CharTwo.add_self_eq_zero, zero_add] at hmul
         exact hmul
@@ -237,7 +230,7 @@ theorem pointRadical_le_of_transvections [Finite K] [CharP K 2] (hcard : Nat.car
       exact mul_mem (mul_mem (hTew ⟨w, hw⟩ (fun h => hw0 (congrArg Subtype.val h)))
         (hTw ⟨w, hw⟩)) hTe
   · rcases eq_or_ne w 0 with rfl | hw0
-    · rw [siegel_zero_right]
+    · rw [siegel_zero_eq]
       exact hTe
     · rw [hsig1]
       exact mul_mem (hTew ⟨w, hw⟩ (fun h => hw0 (congrArg Subtype.val h))) (hTw ⟨w, hw⟩)
@@ -369,7 +362,7 @@ theorem exists_card_le_five_closure_eq_two [Finite K] [CharP K 2] [FiniteDimensi
   have hL : pointRadical B hB e' ≤ H :=
     pointRadical_le_of_transvections hcard hB he'f₁ hcompl' hUW' H hTe' hTw hTew
   have hsf : siegel B hB f₁ 0 1 ∈ H := by
-    rw [siegel_zero_right]
+    rw [siegel_zero_eq]
     exact hTf₁
   have hBf₁e' : B f₁ e' ≠ 0 := by
     rw [← hB.neg_eq e' f₁, he'f₁]
@@ -611,7 +604,7 @@ private theorem exists_card_le_closure_eq_aux_two {K : Type u} [Field K] [Finite
         have hL : pointRadical B hB e ≤ H :=
           pointRadical_le_of_transvections hcard hB hef hcompl hHW H hTe hTw hTew
         have hsf : siegel B hB f 0 1 ∈ H := by
-          rw [siegel_zero_right]
+          rw [siegel_zero_eq]
           exact hTf
         have hBfe' : B f e ≠ 0 := by
           rw [hBfe]

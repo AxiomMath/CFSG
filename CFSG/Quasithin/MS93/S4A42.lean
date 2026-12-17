@@ -54,10 +54,10 @@ theorem commutator_zm_le_dloc (hb : 2 < critDist (puAmalgam h.le))
   have hKQ : K ≤ Qv _ α := sup_le (hZY.trans hZQ) hDQ
   have hKs : K ≤ stab _ α := hKQ.trans hQαs
   have hLK : Ltil h.le L α ≤ Subgroup.normalizer (K : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun l hl => ?_
-    rw [hK, Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hDn (hLs hl))]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => ?_
+    rw [hK, Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hDn (hLs hl))]
     refine sup_le ?_ le_sup_right
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hYn (hLs hl)),
+    rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hYn (hLs hl)),
       Subgroup.commutator_le]
     rintro _ ⟨z, hz, rfl⟩ y hy
     have hzV : z⁻¹ ∈ Vv (puAmalgam h.le) α := by
@@ -82,7 +82,7 @@ theorem commutator_zm_le_dloc (hb : 2 < critDist (puAmalgam h.le))
       exact bot_le
     · exact Subgroup.le_normalizer_iff_commutator_le_left.mp (hQδα.trans hDn)
   have hJK : ⁅⁅Ltil h.le L α, Qv (puAmalgam h.le) δ⁆, K⁆ ≤ Dloc h.le L α := by
-    refine three_subgroups_le (hLs.trans hDn) (hQδα.trans hDn) (hKs.trans hDn) ?_ ?_
+    refine covtwoc_three_subgroups_le (hLs.trans hDn) (hQδα.trans hDn) (hKs.trans hDn) ?_ ?_
     · have : ⁅Qv (puAmalgam h.le) δ, K⁆ ≤ Dloc h.le L α := by
         rw [Subgroup.commutator_comm]
         exact hKQδ
@@ -100,7 +100,7 @@ theorem commutator_zm_le_dloc (hb : 2 < critDist (puAmalgam h.le))
         Subgroup.normalizer (Qv (puAmalgam h.le) α : Set (puAmalgam h.le).Universal) :=
       stab_le_normalizer_qv _ α
     have h3 : ⁅⁅Ltil h.le L α, Ltil h.le L α⁆, Qv (puAmalgam h.le) δ⁆ ≤ Qv _ α := by
-      refine three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hQδα.trans hQn) (hc.trans hO) ?_
+      refine covtwoc_three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hQδα.trans hQn) (hc.trans hO) ?_
       rw [Subgroup.commutator_comm (Qv (puAmalgam h.le) δ) (Ltil h.le L α)]
       exact hc.trans hO
     rw [ltil_perfect h hα] at h3

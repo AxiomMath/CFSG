@@ -1,9 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAutCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Link
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3XFacts
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndCentralizer
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.K3920G
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3920
+public import Certificates.Certificate3920
 
 public noncomputable section
 
@@ -16,7 +19,7 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaSec3
 theorem basic_spec : validA 693 dTab = true ∧ validA 693 sTab = true ∧
     eqA 693 (compA 693 dTab d2Tab) (idA 693) = true ∧ eqA 693 (compA 693 sTab sTab) (idA 693) = true ∧
     eqA 693 (compA 693 (compA 693 sTab dTab) (compA 693 sTab dTab)) (idA 693) = true := by
-  have h := basic_check
+  have h := CertificateChecks.KernelU6.Sec3.basic_k
   simp only [basicCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -56,11 +59,11 @@ theorem sP_conj_dP : sP * dP * sP⁻¹ = dP⁻¹ := by
 theorem mem_T46_iff {g : Array ℕ} {G : Equiv.Perm (Fin 693)} (hG : Rep 693 g G) :
     G ∈ T46 ↔ siftA 693 lvL chL.B 0 g = true := by
   rw [← chL_eq_T46]
-  exact ChainData.mem_grp_iff tabs_check gensOK_chL chL_ok nodup_chL hG
+  exact ChainData.mem_grp_iff CertificateChecks.KernelU6.Sec3.tabs_k gensOK_chL chL_ok nodup_chL hG
 
 theorem normL_spec : ∀ w ∈ chL.gens, dP * wP w * dP⁻¹ ∈ T46 ∧ sP * wP w * sP⁻¹ ∈ T46 := by
   intro w hw
-  have h := all_O_spec normL_check w hw
+  have h := all_O_spec CertificateChecks.KernelU6.Sec3.normL_k' w hw
   simp only [Bool.and_eq_true] at h
   exact ⟨(mem_T46_iff (rep_conjA basic_spec.1 (rep_wA_gens gensOK_chL hw))).2 h.1,
     (mem_T46_iff (rep_conjA basic_spec.2.1 (rep_wA_gens gensOK_chL hw))).2 h.2⟩
@@ -84,7 +87,7 @@ theorem conj_mem_T46_iff {x : Equiv.Perm (Fin 693)} (hx : x ∈ autT) {g : Equiv
   ((mem_normalizer_iff.1 hx) g).symm
 
 theorem outer_spec : dP ∉ T46 ∧ dP * dP ∉ T46 ∧ sP ∉ T46 ∧ dP * sP ∉ T46 ∧ dP * dP * sP ∉ T46 := by
-  have h := outer_check
+  have h := CertificateChecks.KernelU6.Sec3.outer_k'
   simp only [outerCheck, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
@@ -155,7 +158,7 @@ theorem centralizer_T46 : centralizer (T46 : Set (Equiv.Perm (Fin 693))) = ⊥ :
   have h0 : c 0 = 0 := fix_unique fun s hs => by
     have hsT : s ∈ T46 := grp_le_T46 gensOK_chS hs
     have := congrArg (fun f : Equiv.Perm (Fin 693) => f 0) (hc s hsT)
-    simp only [Equiv.Perm.mul_apply, S_fix s hs] at this
+    simp only [Equiv.Perm.mul_apply, YamadaSec3.S_fix0 s hs] at this
     exact this
   refine Equiv.ext fun p => ?_
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq T46 (0 : Fin 693) p
@@ -202,12 +205,9 @@ theorem autConj_injective : Function.Injective autConj := by
   rw [centralizer_T46, mem_bot] at hc
   exact mem_bot.2 (Subtype.ext hc)
 
-theorem finite_mulAut_T46 : Finite (MulAut T46) :=
-  Finite.of_injective (fun α : MulAut T46 => (α : T46 → T46)) DFunLike.coe_injective
-
 theorem card_mulAut_T46_le : Nat.card (MulAut T46) ≤ 6 * Nat.card T46 := by
   have h := YamadaEnd.card_mulAut_dvd (X := T46)
-  rw [YamadaEnd.card_outer_of_lieModel_PSU lieModel_T46] at h
+  rw [card_outer_of_lieModel lieModel_T46] at h
   exact Nat.le_of_dvd (by rw [card_T46]; norm_num) h
 
 theorem card_autT_eq : Nat.card autT = 6 * Nat.card T46 := by
@@ -280,7 +280,7 @@ theorem normObj_spec : normBy chS lvS = true ∧
     normBy chX1Z lvX1Z = true ∧
     normBy chP2 lvP2 = true ∧
     normBy chX6Z lvX6Z = true := by
-  have h := normObj_check
+  have h := CertificateChecks.KernelU6.Sec3.normObj_k'
   simp only [normObjCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩,
     h11⟩, h12⟩, h13⟩, h14⟩, h15⟩, h16⟩, h17⟩, h18⟩, h19⟩, h20⟩, h21⟩ := h
@@ -306,20 +306,20 @@ theorem norm_chZ2S : dP ∈ normalizer (chZ2S.grp : Set (Equiv.Perm (Fin 693))) 
 theorem letter_spec : (∀ k ∈ dLetters, dP * gP k = gP k * dP) ∧
     (∀ k ∈ sLetters, sP * gP k = gP k * sP) ∧
     ∀ k ∈ sPairs, sP * gP (k + 1) * sP⁻¹ = gP k * gP (k + 1) := by
-  have h := letter_check
+  have h := CertificateChecks.KernelU6.Sec3.letter_k
   simp only [letterCheck, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   have hd : ∀ k ∈ dLetters, k < 18 := by decide
   have hs : ∀ k ∈ sLetters, k < 18 := by decide
   have hp : ∀ k ∈ sPairs, k + 1 < 18 := by decide
   refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk => ?_⟩
-  · exact eq_of_eqA (rep_compA rep_dTab (rep_gA tabs_check (hd k hk)))
-      (rep_compA (rep_gA tabs_check (hd k hk)) rep_dTab) (h1 k hk)
-  · exact eq_of_eqA (rep_compA rep_sTab (rep_gA tabs_check (hs k hk)))
-      (rep_compA (rep_gA tabs_check (hs k hk)) rep_sTab) (h2 k hk)
+  · exact eq_of_eqA (rep_compA rep_dTab (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (hd k hk)))
+      (rep_compA (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (hd k hk)) rep_dTab) (h1 k hk)
+  · exact eq_of_eqA (rep_compA rep_sTab (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (hs k hk)))
+      (rep_compA (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (hs k hk)) rep_sTab) (h2 k hk)
   · have hk' : k < 18 := by have := hp k hk; omega
-    exact eq_of_eqA (rep_conjA basic_spec.2.1 (rep_gA tabs_check (hp k hk)))
-      (rep_compA (rep_gA tabs_check hk') (rep_gA tabs_check (hp k hk))) (h3 k hk)
+    exact eq_of_eqA (rep_conjA basic_spec.2.1 (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (hp k hk)))
+      (rep_compA (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k hk') (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (hp k hk))) (h3 k hk)
 
 theorem dP_comm_wP : ∀ w : List ℕ, (∀ k ∈ w, k ∈ dLetters) → dP * wP w = wP w * dP
   | [], _ => by simp [wP]

@@ -11,9 +11,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.SectionRank CFSG.Open.SQTKTauCeti
 
-theorem A3.pCore_eq_openCore (p : ℕ) (K : Type*) [Group K] :
-    CFSG.pCore p K = CFSG.Open.pCore p K := (CFSG.Open.pCore_eq_pCore p K).symm
-
 namespace SQTKHyp
 
 variable {G : Type} [Group G]
@@ -21,7 +18,7 @@ variable {G : Type} [Group G]
 theorem sqtkGroup [Finite G] (hG : SQTKHyp G) : SQTKGroup G := ⟨hG.sqt, hG.kgroup⟩
 
 theorem subgroup [Finite G] (hG : SQTKHyp G) (H : Subgroup G) : SQTKGroup ↥H :=
-  ⟨sqt_subgroup hG.sqt H, kGroup_subgroup hG.kgroup H⟩
+  ⟨sqt_subgroup hG.sqt H, IsKGroupCat.subgroup hG.kgroup H⟩
 
 theorem pRank_le [Finite G] (hG : SQTKHyp G) (H : Subgroup G) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : CFSG.Open.pRank p H ≤ 2 :=
@@ -48,7 +45,7 @@ theorem pCoreOf_two_of_subnormal (hG : SQTKHyp G) {L : Subgroup G} (hL : IsSubno
   have h1 := pCoreOf_le_of_subnormal 2 hL
   have h2 : pCoreOf 2 (⊤ : Subgroup G) = ⊥ :=
     (CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := G))).trans
-      ((A3.pCore_eq_openCore 2 G).symm.trans hG.o2)
+      ((Open.pCore_eq_pCore 2 G).symm.trans hG.o2)
   rw [h2] at h1
   exact le_bot_iff.mp h1
 
@@ -99,7 +96,7 @@ theorem SQTKHyp.of_sqtkGroup (X : Type) [Group X] [Finite X] (hX : SQTKGroup X) 
     SQTKHyp (X ⧸ CFSG.pCore 2 X) where
   finite := inferInstance
   sqt := sqt_quotient_two_group hX.1 (CFSG.pCore 2 X) CFSG.pCore_isPGroup
-  kgroup := kGroup_quotient hX.2 _
+  kgroup := IsKGroupCat.quotient hX.2 _
   o2 := pCore_two_quotient_pCore_two X
 
 end CFSG.Quasithin

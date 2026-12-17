@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGShapes
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGWeyl
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGModel
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGFieldAlg
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,16 +17,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.StandardType.TableBUE CFSG.StandardType.TableBUD CFSG.Assembly CFSG.StandardType
 
 variable {K : Type} [Field K] {n : ℕ}
-
-private lemma zpow_mul_mono {K : Type} [Field K] {X Y Z : GL (Fin 6) K}
-    (hXZ : X * Z = Z * X) (hYZ : Y * Z = Z * Y) (r i j k : ℕ) :
-    Z ^ r * (X ^ i * Y ^ j * Z ^ k) = (X ^ i * Y ^ j * Z ^ k) * Z ^ r := by
-  have hZX : Commute Z X := hXZ.symm
-  have hZY : Commute Z Y := hYZ.symm
-  have hZZ : Commute Z Z := Commute.refl Z
-  have h := ((hZX.pow_right i).pow_left r).mul_right
-    (((hZY.pow_right j).pow_left r).mul_right ((hZZ.pow_right k).pow_left r))
-  simpa only [mul_assoc] using h.eq
 
 theorem perLineOn_of_fieldTriple [Finite K] (hKd : UnitaryFieldData 2 n K)
     (hpq : 3 ∣ 2 ^ n + 1) (hperfSU : commutator (unitarySU 2 n K 6) = ⊤)
@@ -271,7 +262,7 @@ theorem perLineOn_of_fieldTriple [Finite K] (hKd : UnitaryFieldData 2 n K)
       obtain ⟨s, rfl⟩ := hφs l
       rw [hMm_eq, show (MulAut.conj n₀ * a₀ * (MulAut.conj n₀)⁻¹) =
         a₀ ^ mm from hcm.symm]
-      exact TypeA.induced_pow ψ hx mm (φ s)
+      exact induced_pow ψ hx mm (φ s)
     have hEqZ : TableB.projConj (unitarySU 2 n K 6)
           ⟨(X ^ i * Y ^ j * Z ^ k) * Z ^ j, hMZ⟩ =
         TableB.projConj (unitarySU 2 n K 6)

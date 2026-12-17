@@ -178,7 +178,7 @@ theorem exists_summand_of_isComponent {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : 
   obtain ⟨-, -, hpos, -⟩ := hsq 1 (one_pow 2)
   obtain ⟨-, -, -, -, -, e, he⟩ := hpos (div_one 1)
   rcases fst_eq_or_snd_eq_of_isComponent_prod
-      (isComponent_map_of_isComponent ((centralizerSimEquiv T).trans e) hL) with h2 | h1
+      (LocalCores.isComponent_map_mulEquiv ((centralizerSimEquiv T).trans e) hL) with h2 | h1
   · have hfix : ∀ x ∈ L, ∀ w ∈ eigenMinus 1 (spOp T), spOp (x : sesqUnitaryGroup B) w = w := by
       intro x hx w hw
       have h3 := h2 _ (Subgroup.mem_map_of_mem ((centralizerSimEquiv T).trans e).toMonoidHom hx)

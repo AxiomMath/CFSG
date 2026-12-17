@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc13JRaOdd
 public import CFSG.Quasithin.EmptyFaithful.SBc13ACComp
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.Quasithin.Vol2.Ch1Prop121
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -14,22 +15,6 @@ namespace SBc13
 section Transport
 
 variable {G : Type} [Group G]
-
-theorem mem_cComp_conjSub_of_mem {X J : Subgroup G} (hJ : J ∈ cComp X) {y : G} (hy : y ∈ X) :
-    conjSub y J ∈ cComp X := by
-  have h1 := cComp_map_mulEquiv (MulAut.conj y) hJ
-  have h2 : X.map (MulAut.conj y).toMonoidHom = X :=
-    conjSub_eq_self_of_mem_normalizer (Subgroup.le_normalizer hy)
-  rw [h2] at h1
-  exact h1
-
-theorem map_conjSub_hom {A B : Type*} [Group A] [Group B] (φ : A →* B) (a : A) (H : Subgroup A) :
-    (conjSub a H).map φ = conjSub (φ a) (H.map φ) := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem modO2Image_conjSub {X J : Subgroup G} {y : G} (hy : y ∈ X) :
     modO2Image X (conjSub y J) =
@@ -55,9 +40,9 @@ theorem mem_normalizer_of_odd_of_A38Part3 (h : A38Part3 Q) {J : Subgroup Q}
     exact Subgroup.mem_top y
   · refine mem_normalizer_of_odd_of_two_conjugates htn (fun z => ?_) hy
     have htC : conjSub t J ∈ cComp (⊤ : Subgroup Q) :=
-      mem_cComp_conjSub_of_mem hJ (Subgroup.mem_top t)
+      H13.L1233.conjSub_mem_cComp hJ (Subgroup.mem_top t)
     have hzC : conjSub z J ∈ cComp (⊤ : Subgroup Q) :=
-      mem_cComp_conjSub_of_mem hJ (Subgroup.mem_top z)
+      H13.L1233.conjSub_mem_cComp hJ (Subgroup.mem_top z)
     have hz : conjSub z J ≤ conjClosure J ⊤ := by
       intro x hx
       simpa [mul_assoc] using mem_conjClosure (Subgroup.mem_top z) (mem_conjSub.mp hx)
@@ -80,10 +65,10 @@ theorem mem_normalizer_of_odd_of_sqtk (h38 : A38ForSQTK) {X J : Subgroup G} (hX 
     have hdvd := orderOf_map_dvd (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) (⟨y, hy⟩ : ↥X)
     rw [Subgroup.orderOf_mk] at hdvd
     exact hodd.of_dvd_nat hdvd
-  have hfix := conjSub_eq_self_of_mem_normalizer
+  have hfix := SzVB.OddAux.conjSub_eq_of_mem_normalizer'
     (mem_normalizer_of_odd_of_A38Part3 hA (modO2Image_mem_cComp hJ) hyodd)
   have heq : conjSub y J = J :=
-    modO2Image_injOn X (mem_cComp_conjSub_of_mem hJ hy) hJ ((modO2Image_conjSub hy).trans hfix)
+    modO2Image_injOn X (H13.L1233.conjSub_mem_cComp hJ hy) hJ ((modO2Image_conjSub hy).trans hfix)
   exact mem_normalizer_of_conjSub_eq_self heq
 
 theorem le_normalizer_of_odd_gen (h38 : A38ForSQTK) {X J K : Subgroup G} (hX : SQTKGroup ↥X)

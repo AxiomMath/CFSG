@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC134ResZ
 public import CFSG.Quasithin.EmptyFaithful.FLc2EndNode
 public import CFSG.Quasithin.EmptyFaithful.FLc6MS
 public import CFSG.Quasithin.EmptyFaithful.FLcRank2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem normalizes_Y2_Q2_15129 {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} {n : 
     rw [hP1b, hQCS]
     have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
       hTM.trans (le_normalizer_V154 T Mc M)
-    have hTC := hTV.trans (normalizer_le_normalizer_centralizer (V154 T Mc M))
+    have hTC := hTV.trans (normalizer_le_centralizer_normalizer (V154 T Mc M))
     exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hx, hTC hx⟩
   have hY2 : ∀ t ∈ T, conjByElt t (oTwoUpper (pPar15129 T Z₁ L n W 2)) =
@@ -58,7 +59,7 @@ theorem normalizes_Y2_Q2_15129 {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} {n : 
   have hPG : pPar15129 T Z₁ L n W 2 ≤ g1_1516 Z₁ :=
     (flagParab_le _ n W 2).trans (sup_le hLG hSG)
   have hPSyl : IsSylowTwoOf (s1516 T Z₁) (pPar15129 T Z₁ L n W 2) :=
-    FLc.isSylowTwoOf_restrict h18.four hSP hPG
+    ya7_isSylowTwoOf_restrict h18.four hSP hPG
   have hTS : T ≤ Subgroup.normalizer (s1516 T Z₁ : Set G) :=
     (hc.base.ctx.setting.extra_small (Or.inl hF.four)).s_normal
   have hTP2 : T ≤ Subgroup.normalizer (pPar15129 T Z₁ L n W 2 : Set G) := by

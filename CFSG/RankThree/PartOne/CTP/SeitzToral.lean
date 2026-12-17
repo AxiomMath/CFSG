@@ -7,6 +7,7 @@ public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -178,14 +179,6 @@ theorem conj_cancel {G Gi : Matrix (Fin n) (Fin n) F} (hg : Gi * G = 1)
     (M : Matrix (Fin n) (Fin n) F) : Gi * (G * M * Gi) * G = M := by
   calc Gi * (G * M * Gi) * G = (Gi * G) * M * (Gi * G) := by simp only [Matrix.mul_assoc]
     _ = M := by rw [hg]; simp
-
-theorem unit_inv_mul (g : GL (Fin n) F) :
-    ((g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) * (g : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-theorem unit_mul_inv (g : GL (Fin n) F) :
-    (g : Matrix (Fin n) (Fin n) F) * ((g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
 
 theorem conj_comm_transfer {G Gi X H : Matrix (Fin n) (Fin n) F} (hgi : Gi * G = 1)
     (h : H * (G * X * Gi) = (G * X * Gi) * H) :

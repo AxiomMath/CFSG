@@ -55,7 +55,7 @@ theorem stmt8_2_11_of
       conjAct V ⟨t, ht⟩ z' = z' := by
     intro t ht htN
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply,
+    rw [F95gens_conjAct_apply,
       Subgroup.mem_centralizer_iff.mp hzT t ht, mul_inv_cancel_right]
   have hSz : z' ∈ fixV (autOn (T ⊓ L) V) := by
     rintro _ ⟨t, ht, rfl⟩

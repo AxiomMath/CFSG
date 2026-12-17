@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 private lemma mem_normalizer_of_conj_mem {Ξ : Subgroup G} {ρ : G}
     (hρΞ : ∀ x ∈ Ξ, ρ * x * ρ⁻¹ ∈ Ξ) : ρ ∈ normalizer (Ξ : Set G) := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact map_eq_of_forall_mem (MulAut.conj ρ) Ξ (fun x hx => by
+  exact LocalAnalysis.UniquenessCase.UCK.UC46.K22p.map_eq_of_pointwise_invariant (MulAut.conj ρ) Ξ (fun x hx => by
     simpa [MulAut.conj_apply] using hρΞ x hx)
 
 theorem sq_comm_mem_of_fpf_quot {Ξ Y V' : Subgroup G} {ρ : G} (hρ3 : ρ ^ 3 = 1)
@@ -74,7 +74,7 @@ theorem sq_comm_mem_of_fpf_quot {Ξ Y V' : Subgroup G} {ρ : G} (hρ3 : ρ ^ 3 =
       simpa using h.symm
     exact Subtype.ext (hfpf g.1 g.2 hcomm)
   have hNinv : N.map ρ₀.toMonoidHom = N :=
-    map_eq_of_forall_mem ρ₀ N (fun n hn => by
+    LocalAnalysis.UniquenessCase.UCK.UC46.K22p.map_eq_of_pointwise_invariant ρ₀ N (fun n hn => by
       have hnV : n.1 ∈ V' := by
         have h := hn
         change n.1 ∈ V' at h

@@ -15,10 +15,6 @@ theorem nine_finrank_permCore_five_le : Module.finrank (ZMod 2) ↥(permCore 5) 
   have h := g119_finrank_permCore (n := 5) (by norm_num)
   omega
 
-theorem nine_permAct_one {n : ℕ} (x : Fin n → ZMod 2) : permAct (1 : Equiv.Perm (Fin n)) x = x := by
-  funext i
-  simp [permAct]
-
 @[expose] noncomputable def nineMatLin (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 2)) :
     (Fin 2 → GaloisField 2 2) →ₗ[ZMod 2] (Fin 2 → GaloisField 2 2) :=
   (Matrix.mulVecLin M).restrictScalars (ZMod 2)
@@ -64,7 +60,7 @@ theorem nine_clause_perm5 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finit
       exact coe_nineAct 3 σ' a
     have h2 : ((b : permCore 5) : Fin 5 → ZMod 2) = permAct (φ g).2 b := by
       rw [hg]
-      exact (nine_permAct_one _).symm
+      exact (CFSG.Quasithin.G11.P4InspEnd.p4inspend_permAct_one _).symm
     exact hψ g a (nineAct 3 σ' a) b b h1 h2
   have hT' : ∃ (σ : Equiv.Perm (Fin 3)) (τ : permCore 5 →ₗ[ZMod 2] permCore 5),
       ∀ (a : permCore 3) (b : permCore 5),
@@ -95,7 +91,7 @@ theorem nine_clause_core5 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finit
       exact coe_nineAct 3 σ' a
     have h2 : ((b : permCore 5) : Fin 5 → ZMod 2) = permAct ((φ g).2 : Equiv.Perm (Fin 5)) b := by
       rw [hg]
-      exact (nine_permAct_one _).symm
+      exact (CFSG.Quasithin.G11.P4InspEnd.p4inspend_permAct_one _).symm
     exact hψ g a (nineAct 3 σ' a) b b h1 h2
   have hT' : ∃ (σ : Equiv.Perm (Fin 3)) (τ : permCore 5 →ₗ[ZMod 2] permCore 5),
       ∀ (a : permCore 3) (b : permCore 5),

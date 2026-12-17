@@ -122,7 +122,7 @@ theorem lemma_6_11_signs_map_of_commute [FiniteDimensional K V]
     · exact absurd (hiff.mp hs₁) hs₃
   · rcases hd₃₂ with ⟨hs₃, -⟩ | ⟨hs₃, hu₃⟩
     · exact absurd (hiff.mpr hs₃) hs₁
-    · exact Or.inr ⟨hs₁, hs₃, hu₁, unitaryBlockStandardPair_swap hu₃⟩
+    · exact Or.inr ⟨hs₁, hs₃, hu₁, RouteD.typeU_standardPair_symm hu₃⟩
 
 end Lifts
 

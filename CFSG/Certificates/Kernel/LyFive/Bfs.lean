@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LySevBfs
 public import Certificates.Data.CFSGNative.LyFive.Conj
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Std.Data.HashMap.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Std.Data.HashMap.Basic
 
 public section
 
@@ -23,15 +28,6 @@ theorem red_mul7 (X Y : Array Nat) : Red (mul7 X Y) := by
   rw [Array.mem_ofFn] at hx
   obtain ⟨t, rfl⟩ := hx
   exact Nat.mod_lt _ (by norm_num)
-
-theorem get!_push_lt {α : Type} [Inhabited α] (xs : Array α) (x : α) {i : Nat}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-theorem get!_push_eq {α : Type} [Inhabited α] (xs : Array α) (x : α) :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
 
 structure Inv (root : Array Nat) (gens : Array (Array Nat × Array Nat)) (h : Nat)
     (index : Std.HashMap (Array Nat) Nat) (pts : Array (Array Nat)) (par lab : Array Nat) : Prop where
@@ -239,12 +235,12 @@ theorem conjBFS_treeOK (hroot : Red root) : conjTreeOK root gens (conjBFS root g
     rw [getElem!_pos T.1 i hi] at hr
     simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq]
     exact ⟨hr.1, fun r hr' => hr.2 _ (Array.getElem_mem hr')⟩
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro k hk1 hk2
     obtain ⟨a, b, c⟩ := I.tree k hk1 hk2
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
     exact ⟨⟨a, b⟩, c⟩
-  · rw [allIn_iff']
+  · rw [PK.mth_allIn_iff]
     intro k _ hk2
     rw [beq_iff_eq]
     exact index_getD _ I.inj hk2
@@ -294,7 +290,7 @@ theorem conjBFS_closedOK (hroot : Red root) (hcap : (conjBFS root gens cap).1.si
   set T := conjBFS root gens cap
   unfold conjClosedOK
   dsimp only
-  rw [allIn_iff']
+  rw [PK.mth_allIn_iff]
   intro k _ hk
   rw [Array.all_eq_true]
   intro j hj

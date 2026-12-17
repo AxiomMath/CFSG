@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,27 +49,15 @@ private theorem mem_zpowers_allOnes_iff (z : G6.PermMod 12) :
       rw [toAdd_allOnes_zpow]
       simp [h1 i]
 
-private theorem zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-private theorem eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : b = a := by
-  revert a b
-  decide
-
 private theorem eq_add_one_of_add_eq_one {a b : ZMod 2} (h : a + b = 1) : b = a + 1 := by
   revert a b
-  decide
-
-private theorem zmod2_ne_add_one (a : ZMod 2) : a ≠ a + 1 := by
-  revert a
   decide
 
 private theorem toAdd_comm (σ : Equiv.Perm (Fin 12)) (x : G6.PermMod 12) (i : Fin 12) :
     Multiplicative.toAdd (G6.permAct 12 σ x * x⁻¹) i =
       Multiplicative.toAdd x (σ⁻¹ i) + Multiplicative.toAdd x i := by
   rw [toAdd_mul, toAdd_inv, Pi.add_apply, Pi.neg_apply, G6.permAct_apply]
-  rcases zmod2_eq_zero_or_one (Multiplicative.toAdd x i) with h | h
+  rcases zmod2_cases (Multiplicative.toAdd x i) with h | h
   · rw [h, show (-(0 : ZMod 2)) = 0 by decide]
   · rw [h, show (-(1 : ZMod 2)) = 1 by decide]
 
@@ -199,7 +190,7 @@ theorem mem_zpowers_allOnes_of_order_eleven (σ : Equiv.Perm (Fin 12)) (h11 : σ
       have hσi : σ⁻¹ (σ i) = i := Equiv.symm_apply_apply σ i
       have hi := congrFun hc (σ i)
       rw [toAdd_comm, hσi] at hi
-      exact eq_of_add_eq_zero hi
+      exact ASVolI.ChH.ncc_z2_eq hi
     obtain ⟨i0, hi0⟩ := hne
     have hper : Function.IsPeriodicPt (⇑σ) 11 i0 := by
       show (⇑σ)^[11] i0 = i0
@@ -244,7 +235,7 @@ theorem mem_zpowers_allOnes_of_order_eleven (σ : Equiv.Perm (Fin 12)) (h11 : σ
     have hvp : Multiplicative.toAdd x p = Multiplicative.toAdd x i0 := by
       have hdec := Finset.sum_add_sum_compl O (fun i => Multiplicative.toAdd x i)
       rw [hsumO, hsumCompl, hsum] at hdec
-      exact eq_of_add_eq_zero hdec
+      exact ASVolI.ChH.ncc_z2_eq hdec
     have hconst_all : ∀ i, Multiplicative.toAdd x i = Multiplicative.toAdd x i0 := by
       intro i
       by_cases hi : i ∈ O
@@ -254,7 +245,7 @@ theorem mem_zpowers_allOnes_of_order_eleven (σ : Equiv.Perm (Fin 12)) (h11 : σ
       · have hi' : i ∈ Oᶜ := Finset.mem_compl.mpr hi
         rw [hp, Finset.mem_singleton] at hi'
         rw [hi', hvp]
-    rcases zmod2_eq_zero_or_one (Multiplicative.toAdd x i0) with hv | hv
+    rcases zmod2_cases (Multiplicative.toAdd x i0) with hv | hv
     · left; funext i; rw [hconst_all i, hv]; rfl
     · right; intro i; rw [hconst_all i, hv]
   ·
@@ -288,21 +279,16 @@ private theorem zmod2_cancel_pair (x y z : ZMod 2) : (x + y) + (z + y) = z + x :
 private theorem inv_eq_self_of_mul_self {γ : Equiv.Perm (Fin 12)} (hγ : γ * γ = 1) :
     γ⁻¹ = γ := inv_eq_of_mul_eq_one_right hγ
 
-private theorem apply_apply_self {γ : Equiv.Perm (Fin 12)} (hγ : γ * γ = 1) (x : Fin 12) :
-    γ (γ x) = x := by
-  rw [← Equiv.Perm.mul_apply, hγ]
-  rfl
-
 private theorem evec_comp {γ : Equiv.Perm (Fin 12)} (hγ : γ * γ = 1) (p i : Fin 12) :
     evec p (γ i) = evec (γ p) i := by
   simp only [evec]
   by_cases h : γ i = p
   · have hi : i = γ p := by
       have h' := congrArg γ h
-      rw [apply_apply_self hγ] at h'
+      rw [OddStandard.AltStdSec.SwapPartner.perm_mul_self_apply hγ] at h'
       exact h'
     rw [ite_eq_left h, ite_eq_left hi]
-  · have hi : i ≠ γ p := fun hh => h (by rw [hh, apply_apply_self hγ])
+  · have hi : i ≠ γ p := fun hh => h (by rw [hh, OddStandard.AltStdSec.SwapPartner.perm_mul_self_apply hγ])
     rw [ite_eq_right h, ite_eq_right hi]
 
 private theorem toAdd_comm_pairVec_fixed {γ : Equiv.Perm (Fin 12)} (hγ : γ * γ = 1)
@@ -420,9 +406,9 @@ theorem exists_independent_commutators (γ : Equiv.Perm (Fin 12)) (hγ : γ * γ
     have hcA : ∀ k, c ≠ a k := fun k h => hc (by rw [h]; exact ha_mem k)
     have hcB : ∀ k, c ≠ b k := fun k h => hc (by rw [h]; exact hb_mem k)
     have hgcA : ∀ k, γ c ≠ a k := by
-      intro k h; apply hc; rw [← apply_apply_self hγ c, h, (hab k).1]; exact hb_mem k
+      intro k h; apply hc; rw [← OddStandard.AltStdSec.SwapPartner.perm_mul_self_apply hγ c, h, (hab k).1]; exact hb_mem k
     have hgcB : ∀ k, γ c ≠ b k := by
-      intro k h; apply hc; rw [← apply_apply_self hγ c, h, (hab k).2]; exact ha_mem k
+      intro k h; apply hc; rw [← OddStandard.AltStdSec.SwapPartner.perm_mul_self_apply hγ c, h, (hab k).2]; exact ha_mem k
     have hcgc : c ≠ γ c := fun h => hno c h.symm
     have hpy : ∀ s, γ (px s) = py s := by
       intro s
@@ -526,8 +512,6 @@ theorem exists_independent_commutators (γ : Equiv.Perm (Fin 12)) (hγ : γ * γ
 private def aPairX (k : Fin 4) : Fin 12 := ![0, 2, 4, 5] k
 private def aPairY (k : Fin 4) : Fin 12 := ![3, 9, 10, 11] k
 
-private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := CharTwo.add_self_eq_zero a
-
 private def aPair (k : Fin 4) : G6.PermMod 12 := pairVec (aPairX k) (aPairY k)
 
 private theorem toAdd_finset_prod (S : Finset (Fin 4)) (u : Fin 4 → G6.PermMod 12) :
@@ -565,7 +549,7 @@ theorem commutators_le_closure_m12gA :
     rw [toAdd_finset_prod, Finset.sum_apply]
     simp only [toAdd_aPair_pow]
     rw [Fin.sum_univ_four]
-    fin_cases i <;> simp [hd, aPairX, aPairY, evec, zmod2_add_self] <;> ring
+    fin_cases i <;> simp [hd, aPairX, aPairY, evec, two_add_self] <;> ring
   rw [hw]
   exact Subgroup.prod_mem (Subgroup.closure (Set.range aPair))
     (fun k _ => Subgroup.pow_mem (Subgroup.closure (Set.range aPair))

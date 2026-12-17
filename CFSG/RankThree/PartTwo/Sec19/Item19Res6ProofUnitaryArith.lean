@@ -61,16 +61,13 @@ theorem bar_eq_of_cube (h : UnitaryFieldData p f K) (hQ : p ^ f % 3 = 2) {c : K}
   obtain ⟨m, hm⟩ : ∃ m, p ^ f = 3 * m + 2 := ⟨p ^ f / 3, by omega⟩
   rw [hm, pow_add, pow_mul, hc, one_pow, one_mul]
 
-theorem bar_norm_eq (h : UnitaryFieldData p f K) (d : K) : h.bar (h.norm d) = h.norm d := by
-  rw [UnitaryFieldData.norm, map_mul, h.bar_bar, mul_comm]
-
 theorem norm_pow_three (h : UnitaryFieldData p f K) (d : K) :
     h.norm (d ^ 3) = h.norm d ^ 3 := by
   rw [UnitaryFieldData.norm, UnitaryFieldData.norm, map_pow, mul_pow]
 
 theorem norm_eq_one_of_pow_three (h : UnitaryFieldData p f K) (hQ : p ^ f % 3 = 2) {d α : K}
     (hα : h.norm α = 1) (hd : d ^ 3 = α) : h.norm d = 1 := by
-  refine eq_one_of_bar_eq_of_cube h hQ (bar_norm_eq h d) ?_
+  refine eq_one_of_bar_eq_of_cube h hQ (LieType.SeitzGeneration.singerU_norm_fixed h d) ?_
   rw [← norm_pow_three, hd, hα]
 
 theorem exists_norm_one_twist (h : UnitaryFieldData p f K) (hQ : p ^ f % 3 = 2) {σ : K ≃+* K}
@@ -92,11 +89,6 @@ theorem exists_norm_one_twist (h : UnitaryFieldData p f K) (hQ : p ^ f % 3 = 2) 
   · rw [map_div₀, CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.map_bar_comm h σ y, hσy,
       map_mul, map_inv₀, hbc]
     field_simp
-
-theorem card_rootsOfUnity_eq (h : UnitaryFieldData p f K) :
-    Nat.card (rootsOfUnity (p ^ f + 1) K) = p ^ f + 1 := by
-  rw [← h.ker_normUnits]
-  exact h.card_ker_normUnits_and_surjective.1
 
 theorem pow_succ_eq_one_of_mem {k : Subfield K} [Finite k] {e : ℕ} (hfe : f = 3 * e)
     (hk : Nat.card k = p ^ (2 * e)) {w : K} (hwk : w ∈ k) (hw : w ^ (p ^ f + 1) = 1) :
@@ -140,7 +132,7 @@ theorem exists_norm_one_twisted (h : UnitaryFieldData p f K) {σ : K ≃+* K} (h
     simpa [pow_succ] using this
   set U := rootsOfUnity (p ^ f + 1) K with hU
   set τ := normOneTwist σ (p ^ f + 1) with hτ
-  have hUcard : Nat.card U = p ^ f + 1 := card_rootsOfUnity_eq h
+  have hUcard : Nat.card U = p ^ f + 1 := GH74.Uniqueness.Bender.Frame.card_rootsOfUnity_eq h
   have hker : Nat.card τ.ker ≤ p ^ e + 1 := by
     have hinj : Function.Injective (fun w : τ.ker =>
         (⟨((w : U) : Kˣ), by

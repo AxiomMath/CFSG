@@ -288,3 +288,299 @@ structure Stage2Ctx (G : Type) [Group G] [Finite G] (z : G) (k : Kind) (S : Subg
   rank_three : (k = Kind.g2 ∨ k = Kind.m12) → pRank 2 G = 3
 
 end CFSG.GH74.GLS.Stage2.Local
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Thm6.Prod
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+variable {G : Type} [Group G] (z : G)
+
+public theorem toBar_surj : Function.Surjective (toBar z) := QuotientGroup.mk'_surjective _
+
+end CFSG.GH74.GLS.Stage1.Thm6.Prod
+
+namespace CFSG.GH74.GLS.Stage2.Local.Prop28
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+
+public theorem Jx_le_cen {G : Type} [Group G] (y : G) : Jx y ≤ centralizer ({y} : Set G) :=
+  sSup_le fun _ hL => hL.1
+
+end CFSG.GH74.GLS.Stage2.Local.Prop28
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2012
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+public theorem odd_card_OddCore (z : G) : Odd (Nat.card ↥(OddCore z)) := by
+  have h1 : Odd (Nat.card ↥(pPrimeCore 2 ↥(Cen z))) :=
+    Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥(Cen z)))
+  have h2 : Nat.card ↥(OddCore z) = Nat.card ↥(pPrimeCore 2 ↥(Cen z)) :=
+    Subgroup.card_map_of_injective (Cen z).subtype_injective
+  rw [h2]
+  exact h1
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L2012
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm4.EvenOver
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_Cen_conj_iff_aux (z g x : G) :
+    x ∈ Cen (g * z * g⁻¹) ↔ g⁻¹ * x * g ∈ Cen z := by
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · intro h
+    have h1 : g⁻¹ * (x * (g * z * g⁻¹)) * g = g⁻¹ * ((g * z * g⁻¹) * x) * g := by rw [h]
+    calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
+      _ = g⁻¹ * ((g * z * g⁻¹) * x) * g := h1
+      _ = z * (g⁻¹ * x * g) := by group
+  · intro h
+    have h1 : g * (g⁻¹ * x * g * z) * g⁻¹ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
+    calc x * (g * z * g⁻¹) = g * (g⁻¹ * x * g * z) * g⁻¹ := by group
+      _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := h1
+      _ = (g * z * g⁻¹) * x := by group
+
+end CFSG.GH74.GLS.Stage2.Final.Thm4.EvenOver
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+
+public theorem isDihedral_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : IsDihedral B) :
+    IsDihedral A := by
+  obtain ⟨m, k, hm, hk, ⟨f⟩⟩ := h
+  exact ⟨m, k, hm, hk, ⟨e.trans f⟩⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.GH74.GLS.Stage1.Main
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem swaps_symm {t : G} {A B : Subgroup (CentralizerBar z)} (h : Swaps z t A B) :
+    Swaps z t B A := by
+  obtain ⟨ht, h1, h2⟩ := h
+  exact ⟨ht, h2, h1⟩
+
+end CFSG.GH74.GLS.Stage1.Main
+
+namespace CFSG.GH74.GLS.Stage2.Local.P27
+
+public theorem O2Of_le {G : Type} [Group G] (X : Subgroup G) : O2Of X ≤ X := Subgroup.map_subtype_le _
+
+end CFSG.GH74.GLS.Stage2.Local.P27
+
+namespace CFSG.GH74.GLS.Stage2.Final.L26
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage12
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+
+public theorem m12_data {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
+    (hctx : Stage2Ctx G z Kind.m12 S) : Stage1M12 G z S := by
+  have hd := hctx.data
+  cases hd with
+  | m12 h => exact h
+
+end CFSG.GH74.GLS.Stage2.Final.L26
+
+namespace CFSG.GH74.GLS.Stage2.Final.L26
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {A : Type} {B : Type} [Group A] [Group B]
+
+omit [Group B] in
+public theorem mem_O2Of_of_odd {A' : Subgroup A} {n : A} (hn : n ∈ A') (ho : Nat.Coprime (orderOf n) 2) :
+    n ∈ O2Of A' :=
+  ⟨⟨n, hn⟩, Subgroup.subset_closure (by
+    change Nat.Coprime (orderOf (⟨n, hn⟩ : ↥A')) 2
+    rwa [Subgroup.orderOf_mk]), rfl⟩
+
+end CFSG.GH74.GLS.Stage2.Final.L26
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P85
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound.bar_mem_barOf_iff {P : Subgroup G} {x : CentralizerBar z} :
+    x ∈ barOf z P ↔ ∃ (y : G) (hy : y ∈ Cen z), y ∈ P ∧ toBar z ⟨y, hy⟩ = x := by
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    exact ⟨(a : G), a.2, Subgroup.mem_subgroupOf.mp ha, rfl⟩
+  · rintro ⟨y, hy, hyP, rfl⟩
+    exact ⟨⟨y, hy⟩, Subgroup.mem_subgroupOf.mpr hyP, rfl⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P85
+
+namespace CFSG.GH74.GLS.Stage1.Main
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem lc_le_cen (z : G) : LC z ≤ Cen z := Subgroup.map_subtype_le _
+
+end CFSG.GH74.GLS.Stage1.Main
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem barIn_mono {H X Y : Subgroup G} (h : X ≤ Y) : barIn H X ≤ barIn H Y :=
+  Subgroup.map_mono (Subgroup.comap_mono h)
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L20
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem OddCore_le_Cen (z : G) : OddCore z ≤ Cen z := Subgroup.map_subtype_le _
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L20
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Final.Thm6.L20.OddCore_norm (z : G) {c : G} (hc : c ∈ Cen z) {b : G} (hb : b ∈ OddCore z) :
+    c * b * c⁻¹ ∈ OddCore z := by
+  obtain ⟨y', hy', rfl⟩ := hb
+  exact ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, (CFSG.pPrimeCore_normal).conj_mem y' hy' ⟨c, hc⟩, rfl⟩
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2012
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem barOf_mono {K K' : Subgroup G} (h : K ≤ K') : barOf z K ≤ barOf z K' :=
+  Subgroup.map_mono (fun _ hx => Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)))
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L2012
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011.Ad.ClaimG
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+public theorem odd_orderOf_oddCore {a : G} (ha : a ∈ OddCore z) : Odd (orderOf a) := by
+  obtain ⟨a', ha', rfl⟩ := ha
+  show Odd (orderOf (a' : G))
+  rw [Subgroup.orderOf_coe]
+  exact IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' ha'
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L2011.Ad.ClaimG
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSolvable_cbar_m12 {z : G} {S : Subgroup G} (h : Stage1M12 G z S) :
+    Group.IsSolvable (CentralizerBar z) := by
+  obtain ⟨A, B, hprod, ⟨eA⟩, ⟨eB⟩, -⟩ := h.W_shape
+  obtain ⟨hsup, hcomm, -⟩ := hprod
+  obtain ⟨hWn, ⟨eq⟩⟩ := h.quot
+  have hQ8 : Group.IsSolvable (QuaternionGroup 2) := by
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    have hp : IsPGroup 2 (QuaternionGroup 2) :=
+      IsPGroup.of_card (n := 3) (by rw [Nat.card_eq_fintype_card, QuaternionGroup.card]; norm_num)
+    have := hp.isNilpotent
+    infer_instance
+  have hA : Group.IsSolvable ↥A := Group.isSolvable_of_isSolvable_injective (f := eA.toMonoidHom) eA.injective
+  have hB : Group.IsSolvable ↥B := Group.isSolvable_of_isSolvable_injective (f := eB.toMonoidHom) eB.injective
+  have hW : Group.IsSolvable ↥(WBar z) := by
+    rw [← hsup]
+    exact q3_isSolvable_sup_of_commute hcomm
+  have := hWn
+  have hP3 : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
+  have hq : Group.IsSolvable (CentralizerBar z ⧸ WBar z) :=
+    Group.isSolvable_of_isSolvable_injective (f := eq.toMonoidHom) eq.injective
+  exact Group.isSolvable_of_ker_le_range (WBar z).subtype (QuotientGroup.mk' (WBar z)) (by simp)
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.GH74.GLS.IVK.Lifted32.Pull
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open scoped commutatorElement
+variable {G : Type} [Group G] {z : G}
+
+public theorem barOf_sup {K₁ K₂ : Subgroup G} (h₁ : K₁ ≤ Cen z) (h₂ : K₂ ≤ Cen z) :
+    barOf z (K₁ ⊔ K₂) = barOf z K₁ ⊔ barOf z K₂ := by
+  unfold barOf
+  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
+
+end CFSG.GH74.GLS.IVK.Lifted32.Pull

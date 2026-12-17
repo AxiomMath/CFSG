@@ -2,21 +2,13 @@ module
 
 public import CFSG.CGT.Timmesfeld75.BenderWC
 import CFSG.CGT.Timmesfeld75.BenderInputsBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.CGT.Timmesfeld75
 
 open CFSG.BenderSuzuki
-
-private theorem isPGroup_two_zpowers_aux {K : Type*} [Group K] {b : K} (hb : b * b = 1) :
-    IsPGroup 2 (Subgroup.zpowers b) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hb2 : b ^ 2 = 1 := by rw [pow_two]; exact hb
-  rw [Subgroup.coe_pow, ← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hb2]
 
 theorem benderWCInput_of_repo : BenderWCInput := by
   intro K _ _ hK T hT _ g hg
@@ -27,12 +19,12 @@ theorem benderWCInput_of_repo : BenderWCInput := by
   have hsT : s ∈ T := (Subgroup.mem_inf.1 hsmem).1
   have hsN : s ∈ Subgroup.normalizer (conjSubgroup g T : Set K) := (Subgroup.mem_inf.1 hsmem).2
   have hs2 : s * s = 1 := by rw [← pow_two]; exact hT.1.2 s hsT
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   have hsQ : s ∈ Q := hTQ hsT
   have hTg : IsPGroup 2 (conjSubgroup g T) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hT.1 g)
+    Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hT.1 g)
   have hP : IsPGroup 2 (Subgroup.zpowers s ⊔ conjSubgroup g T : Subgroup K) :=
-    (isPGroup_two_zpowers_aux hs2).to_sup_of_normal_right' hTg
+    (isPGroup_two_zpowers_of_mul_self hs2).to_sup_of_normal_right' hTg
       (Subgroup.zpowers_le.2 hsN)
   obtain ⟨Q', hPQ'⟩ := hP.exists_le_sylow
   have hsQ' : s ∈ Q' := hPQ' (Subgroup.mem_sup_left (Subgroup.mem_zpowers s))

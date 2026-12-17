@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3NineFinish
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,16 +58,9 @@ theorem exists_pow_two_element {Y : Type*} [Group Y] (f : X →* Y) (c : X) {j :
       pow_orderOf_eq_one, one_pow]
   · rw [map_pow, pow_mul, hm']
 
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow {z : X} {k : ℕ} (hk : z ^ (2 ^ k) = 1) :
-    IsPGroup 2 (Subgroup.zpowers z) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hi])
-
 theorem mem_of_isSylowOf_of_isMulCommutative {P K : Subgroup X} (hP : IsSylowOf 2 P K)
     (hK : IsMulCommutative K) {z : X} (hz : z ∈ K) {k : ℕ} (hk : z ^ (2 ^ k) = 1) : z ∈ P := by
-  obtain ⟨c, hc, hle⟩ := exists_rightConjugate_le_of_isSylowOf hP (isPGroup_zpowers_of_pow hk)
+  obtain ⟨c, hc, hle⟩ := exists_rightConjugate_le_of_isSylowOf hP (HSFLit.Sec8.isPGroup_zpowers_of_pow hk)
     (Subgroup.zpowers_le.mpr hz)
   have h := hle (conj_mem_rightConjugate (Subgroup.mem_zpowers z) c)
   have hcz : c * z = z * c := congrArg Subtype.val (hK.is_comm.comm ⟨c, hc⟩ ⟨z, hz⟩)
@@ -81,11 +76,6 @@ theorem mk_eq_one_of_odd {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card N)) {P 
   obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
   exact eq_one_of_two_pow_of_odd ((QuotientGroup.eq_one_iff x).mp h1) hN
     (congrArg Subtype.val hk)
-
-theorem odd_card_oddCore_map (A : Subgroup X) :
-    Odd (Nat.card ((CFSG.oddCore A).map A.subtype)) := by
-  rw [Subgroup.card_map_of_injective A.subtype_injective]
-  exact odd_card_oddCore A
 
 structure Pre49 (A T S Q H : Subgroup X) : Prop where
   sylowFrame : SylowFrame A T S
@@ -112,10 +102,10 @@ theorem oddCore_normal (p : Pre49 A T S Q H) : ((CFSG.oddCore A).map A.subtype).
   have : (CFSG.oddCore A).Characteristic := OddCore.characteristic A
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
   intro x _
-  exact mem_normalizer_map_of_characteristic (CFSG.oddCore A) (p.normal (Subgroup.mem_top x))
+  exact mem_normalizer_map_subtype_of_characteristic (CFSG.oddCore A) (p.normal (Subgroup.mem_top x))
 
 theorem oddCore_le (p : Pre49 A T S Q H) : (CFSG.oddCore A).map A.subtype ≤ H := by
-  obtain ⟨E, hET, hE4, hEel⟩ := exists_four_le p.pRank_lt
+  obtain ⟨E, hET, hE4, hEel⟩ := Asc76.L26.exists_four_le p.pRank_lt
   have : ((CFSG.oddCore A).map A.subtype).Normal := p.oddCore_normal
   have hON : E ≤ Subgroup.normalizer
       (((CFSG.oddCore A).map A.subtype : Subgroup X) : Set X) := by
@@ -151,7 +141,7 @@ theorem quasisimple_quotient (p : Pre49 A T S Q H)
   have hq := Quasisimple.range_quasisimple_of_ker_ne_top p.quasisimple f hker
   have hrange : f.range = A.map (QuotientGroup.mk' N) := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  exact Components.quasisimple_of_equiv (MulEquiv.subgroupCongr hrange).symm hq
+  exact Open.IsQuasisimple.of_mulEquiv (MulEquiv.subgroupCongr hrange).symm hq
 
 omit [Finite X] in
 theorem ker_subgroupMap (hN : N = (CFSG.oddCore A).map A.subtype) :
@@ -171,7 +161,7 @@ theorem oddCore_quotient (hN : N = (CFSG.oddCore A).map A.subtype) :
   set ρ := (QuotientGroup.mk' N).subgroupMap A
   have hρ : Function.Surjective ρ := (QuotientGroup.mk' N).subgroupMap_surjective A
   have hker : ρ.ker = CFSG.oddCore A := ker_subgroupMap hN
-  have hle := comap_oddCore_le ρ hρ (by rw [hker]; exact odd_card_oddCore A)
+  have hle := comap_oddCore_le ρ hρ (by rw [hker]; exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore A)
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨a, rfl⟩ := hρ x

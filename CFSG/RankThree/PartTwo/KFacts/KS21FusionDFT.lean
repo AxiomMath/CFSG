@@ -74,13 +74,6 @@ theorem permGL3_pow_three : (permGL3 : GL (Fin 3) K) ^ 3 = 1 :=
 theorem coe_dftGL (h2 : (2 : K) = 0) {ω : K} (hω : ω ^ 2 + ω + 1 = 0) :
     (dftGL h2 hω : Matrix (Fin 3) (Fin 3) K) = dftMat ω := rfl
 
-theorem sq_add_add_one_eq_zero {ω : Kˣ} (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) :
-    (ω : K) ^ 2 + ω + 1 = 0 := by
-  have h3' : (ω : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, h3, Units.val_one]
-  have h1' : (ω : K) - 1 ≠ 0 := sub_ne_zero.mpr fun h => h1 (Units.ext h)
-  have : ((ω : K) - 1) * ((ω : K) ^ 2 + ω + 1) = 0 := by linear_combination h3'
-  exact (mul_eq_zero.mp this).resolve_left h1'
-
 @[expose] def expHom {m : ℕ} [NeZero m] (ζ : Kˣ) (hζ : ζ ^ m = 1) :
     Multiplicative (ZMod m) →* Kˣ where
   toFun a := ζ ^ (Multiplicative.toAdd a).val
@@ -170,24 +163,24 @@ theorem powVec_injective {m : ℕ} [NeZero m] {ζ : Kˣ} (hζ : ζ ^ m = 1) (h :
   exact Multiplicative.ofAdd.injective (expHom_injective hζ h this)
 
 theorem permGL3_mul_diagGL (t : Fin 3 → Kˣ) :
-    permGL3 * TauCeti.diagGL t = TauCeti.diagGL ![t 2, t 0, t 1] * permGL3 := by
+    permGL3 * Matrix.GeneralLinearGroup.diagonal t = Matrix.GeneralLinearGroup.diagonal ![t 2, t 0, t 1] * permGL3 := by
   apply Units.ext
-  simp only [Units.val_mul, coe_permGL3, TauCeti.diagGL_coe]
+  simp only [Units.val_mul, coe_permGL3, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   rw [permMat3_mul_diagonal]
   congr 2
   funext i
   fin_cases i <;> rfl
 
 theorem dftGL_mul_diagGL_const (h2 : (2 : K) = 0) {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (a : Kˣ) :
-    dftGL h2 hω * TauCeti.diagGL (fun _ => a) = TauCeti.diagGL (fun _ => a) * dftGL h2 hω := by
+    dftGL h2 hω * Matrix.GeneralLinearGroup.diagonal (fun _ => a) = Matrix.GeneralLinearGroup.diagonal (fun _ => a) * dftGL h2 hω := by
   apply Units.ext
-  simp only [Units.val_mul, coe_dftGL, TauCeti.diagGL_coe]
+  simp only [Units.val_mul, coe_dftGL, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   exact (diagonal_const_mul_comm _ _).symm
 
 theorem dftGL_mul_permGL3 (h2 : (2 : K) = 0) {ω : Kˣ} (hω : (ω : K) ^ 2 + ω + 1 = 0) :
-    dftGL h2 hω * permGL3 = TauCeti.diagGL ![1, ω, ω ^ 2] * dftGL h2 hω := by
+    dftGL h2 hω * permGL3 = Matrix.GeneralLinearGroup.diagonal ![1, ω, ω ^ 2] * dftGL h2 hω := by
   apply Units.ext
-  simp only [Units.val_mul, coe_dftGL, coe_permGL3, TauCeti.diagGL_coe]
+  simp only [Units.val_mul, coe_dftGL, coe_permGL3, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   rw [dftMat_mul_permMat3 hω]
   congr 2
   funext i
@@ -198,16 +191,16 @@ section Tau3
 variable {ω : Kˣ} (hω3 : ω ^ 3 = 1)
 
 @[expose] def tau3 : Multiplicative (Fin 3 → ZMod 3) →* GL (Fin 3) K :=
-  TauCeti.diagGL.comp (powVec ω hω3)
+  Matrix.GeneralLinearGroup.diagonal.comp (powVec ω hω3)
 
 theorem tau3_apply (v : Fin 3 → ZMod 3) :
-    tau3 hω3 (.ofAdd v) = TauCeti.diagGL fun i => ω ^ (v i).val := rfl
+    tau3 hω3 (Multiplicative.ofAdd v) = Matrix.GeneralLinearGroup.diagonal fun i => ω ^ (v i).val := rfl
 
 theorem tau3_injective (h : orderOf ω = 3) : Function.Injective (tau3 hω3) :=
-  TauCeti.diagGL_injective.comp (powVec_injective hω3 h)
+  Matrix.GeneralLinearGroup.diagonal_injective.comp (powVec_injective hω3 h)
 
 theorem permGL3_mul_tau3 (v : Fin 3 → ZMod 3) :
-    permGL3 * tau3 hω3 (.ofAdd v) = tau3 hω3 (.ofAdd (rot3 v)) * permGL3 := by
+    permGL3 * tau3 hω3 (Multiplicative.ofAdd v) = tau3 hω3 (Multiplicative.ofAdd (rot3 v)) * permGL3 := by
   rw [tau3_apply, tau3_apply, permGL3_mul_diagGL]
   congr 2
   funext i
@@ -215,13 +208,13 @@ theorem permGL3_mul_tau3 (v : Fin 3 → ZMod 3) :
 
 theorem dftGL_mul_tau3_of_fixed (h2 : (2 : K) = 0) {ω' : K} (hω' : ω' ^ 2 + ω' + 1 = 0)
     {c : Fin 3 → ZMod 3} (hc : rot3 c = c) :
-    dftGL h2 hω' * tau3 hω3 (.ofAdd c) = tau3 hω3 (.ofAdd c) * dftGL h2 hω' := by
+    dftGL h2 hω' * tau3 hω3 (Multiplicative.ofAdd c) = tau3 hω3 (Multiplicative.ofAdd c) * dftGL h2 hω' := by
   have hc' := rot3_fixed hc
   rw [tau3_apply, hc']
   exact dftGL_mul_diagGL_const h2 hω' _
 
 theorem dftGL_mul_permGL3_tau3 (h2 : (2 : K) = 0) (hω : (ω : K) ^ 2 + ω + 1 = 0) :
-    dftGL h2 hω * permGL3 = tau3 hω3 (.ofAdd ![0, 1, 2]) * dftGL h2 hω := by
+    dftGL h2 hω * permGL3 = tau3 hω3 (Multiplicative.ofAdd ![0, 1, 2]) * dftGL h2 hω := by
   rw [dftGL_mul_permGL3 h2 hω, tau3_apply]
   congr 2
   funext i
@@ -245,12 +238,12 @@ variable {ζ : Kˣ} (hζ9 : ζ ^ 9 = 1)
 theorem rot9_apply (u : Fin 3 → ZMod 9) (d : ZMod 9) : rot9 (u, d) = (rot3 u, d) := rfl
 
 @[expose] def tau9 : Multiplicative ((Fin 3 → ZMod 9) × ZMod 9) →* GL (Fin 3) K × Kˣ :=
-  MonoidHom.prod ((TauCeti.diagGL.comp (powVec ζ hζ9)).comp
+  MonoidHom.prod ((Matrix.GeneralLinearGroup.diagonal.comp (powVec ζ hζ9)).comp
       (AddMonoidHom.toMultiplicative (AddMonoidHom.fst _ _)))
     ((expHom ζ hζ9).comp (AddMonoidHom.toMultiplicative (AddMonoidHom.snd _ _)))
 
 theorem tau9_apply (u : Fin 3 → ZMod 9) (d : ZMod 9) :
-    tau9 hζ9 (.ofAdd (u, d)) = (TauCeti.diagGL fun i => ζ ^ (u i).val, ζ ^ d.val) := rfl
+    tau9 hζ9 (.ofAdd (u, d)) = (Matrix.GeneralLinearGroup.diagonal fun i => ζ ^ (u i).val, ζ ^ d.val) := rfl
 
 theorem tau9_injective (h : orderOf ζ = 9) : Function.Injective (tau9 hζ9) := by
   intro x y hxy
@@ -258,7 +251,7 @@ theorem tau9_injective (h : orderOf ζ = 9) : Function.Injective (tau9 hζ9) := 
   obtain ⟨⟨u', d'⟩, rfl⟩ := Multiplicative.ofAdd.surjective y
   rw [tau9_apply, tau9_apply, Prod.mk.injEq] at hxy
   have hu : powVec ζ hζ9 (.ofAdd u) = powVec ζ hζ9 (.ofAdd u') :=
-    TauCeti.diagGL_injective hxy.1
+    Matrix.GeneralLinearGroup.diagonal_injective hxy.1
   have hd : expHom ζ hζ9 (.ofAdd d) = expHom ζ hζ9 (.ofAdd d') := hxy.2
   rw [Multiplicative.ofAdd.injective (powVec_injective hζ9 h hu),
     Multiplicative.ofAdd.injective (expHom_injective hζ9 h hd)]

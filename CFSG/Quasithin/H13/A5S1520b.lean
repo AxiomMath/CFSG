@@ -2,6 +2,10 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -20,23 +24,9 @@ theorem zpow_eq_of_emod {x : W} (hx : x ^ 3 = 1) {m n : ℤ} (h : m % 3 = n % 3)
   rw [← Int.emod_add_mul_ediv m 3, ← Int.emod_add_mul_ediv n 3, zpow_add, zpow_add, zpow_mul,
     zpow_mul, h3, one_zpow, one_zpow, h]
 
-theorem eq_of_mem_zpowers_of_cube {a b : W} (ha : a ^ 3 = 1) (hb : b ∈ Subgroup.zpowers a) :
-    b = 1 ∨ b = a ∨ b = a * a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [zpow_eq_of_emod ha (Int.emod_emod k 3).symm]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h1 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  obtain h | h | h : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  · rw [h, zpow_zero]
-    exact Or.inl rfl
-  · rw [h, zpow_one]
-    exact Or.inr (Or.inl rfl)
-  · rw [h, zpow_two]
-    exact Or.inr (Or.inr rfl)
-
 theorem fix_of_mem_zpowers {γ : W →* W} (hγ : ∀ w, γ (γ (γ w)) = w) {a : W} (ha : a ^ 3 = 1)
     (h : γ a ∈ Subgroup.zpowers a) : γ a = a := by
-  rcases eq_of_mem_zpowers_of_cube ha h with h | h | h
+  rcases mem_zpowers_cases ha h with h | h | h
   · have h1 : a = 1 := by rw [← hγ a, h, map_one, map_one]
     rw [h, h1]
   · exact h
@@ -284,47 +274,6 @@ section Rank
 
 variable {K : Type*} [Group K]
 
-theorem exists_mul_of_mem_sup {A B : Subgroup K} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : K} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have comm : ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) :=
-    fun m n => hcomm m m.2 n n.2
-  have hrange := MonoidHom.noncommCoprod_range A.subtype B.subtype comm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
-theorem card_sup_of_commute {A B : Subgroup K} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hdisj : Disjoint A B) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have comm : ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) :=
-    fun m n => hcomm m m.2 n n.2
-  have hinj := (MonoidHom.noncommCoprod_injective A.subtype B.subtype comm).2
-    ⟨A.subtype_injective, B.subtype_injective, by simpa [Subgroup.range_subtype] using hdisj⟩
-  have hrange := MonoidHom.noncommCoprod_range A.subtype B.subtype comm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem mem_zpowers_of_mem_zpowers {x y : K} (hx : x ^ 3 = 1) (hy : y ∈ Subgroup.zpowers x)
-    (hy1 : y ≠ 1) : x ∈ Subgroup.zpowers y := by
-  rcases eq_of_mem_zpowers_of_cube hx hy with h | h | h
-  · exact absurd h hy1
-  · rw [h]
-    exact Subgroup.mem_zpowers x
-  · have e : y * y = x := by
-      rw [h]
-      calc x * x * (x * x) = x ^ 3 * x := by rw [pow_three]; simp only [mul_assoc]
-        _ = x := by rw [hx, one_mul]
-    rw [← e]
-    exact Subgroup.mul_mem _ (Subgroup.mem_zpowers y) (Subgroup.mem_zpowers y)
-
-theorem disjoint_zpowers {A : Subgroup K} {x : K} (hx : x ^ 3 = 1) (hxA : x ∉ A) :
-    Disjoint A (Subgroup.zpowers x) := by
-  rw [Subgroup.disjoint_def]
-  intro y hyA hyx
-  by_contra hy1
-  exact hxA (Subgroup.zpowers_le.mpr hyA (mem_zpowers_of_mem_zpowers hx hyx hy1))
-
 theorem three_le_pRank [Finite K] {x z c : K} (hxz : x * z = z * x) (hxc : x * c = c * x)
     (hzc : z * c = c * z) (hx : x ^ 3 = 1) (hz : z ^ 3 = 1) (hc : c ^ 3 = 1) (hz1 : z ≠ 1)
     (hxz' : x ∉ Subgroup.zpowers z) (hc' : c ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers x) :
@@ -341,26 +290,26 @@ theorem three_le_pRank [Finite K] {x z c : K} (hxz : x * z = z * x) (hxc : x * c
   have hA : ∀ a ∈ Subgroup.zpowers z, ∀ b ∈ Subgroup.zpowers x, a * b = b * a :=
     hcz hxz.symm
   have hcardA : Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers x) = 3 ^ 2 := by
-    rw [card_sup_of_commute hA (disjoint_zpowers hx hxz'), Nat.card_zpowers, Nat.card_zpowers,
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hA (disjoint_zpowers hx hxz'), Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_prime hz hz1, orderOf_eq_prime hx hx1]
     norm_num
   have hAc : ∀ a ∈ Subgroup.zpowers z ⊔ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers c,
       a * b = b * a := by
     intro a ha b hb
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup hA ha
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA ha
     have h1 := hcz hzc a₁ ha₁ b hb
     have h2 := hcz hxc a₂ ha₂ b hb
     rw [mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
   set E := (Subgroup.zpowers z ⊔ Subgroup.zpowers x) ⊔ Subgroup.zpowers c with hE
   have hcardE : Nat.card E = 3 ^ 3 := by
-    rw [hE, card_sup_of_commute hAc (disjoint_zpowers hc hc'), hcardA, Nat.card_zpowers,
+    rw [hE, RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hAc (disjoint_zpowers hc hc'), hcardA, Nat.card_zpowers,
       orderOf_eq_prime hc hc1]
     norm_num
   have hmemE : ∀ e ∈ E, ∃ a₁ ∈ Subgroup.zpowers z, ∃ a₂ ∈ Subgroup.zpowers x,
       ∃ b ∈ Subgroup.zpowers c, e = a₁ * a₂ * b := by
     intro e he
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hAc he
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup hA ha
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAc he
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA ha
     exact ⟨a₁, ha₁, a₂, ha₂, b, hb, rfl⟩
   have hcube : ∀ {y : K}, y ^ 3 = 1 → ∀ u ∈ Subgroup.zpowers y, u ^ 3 = 1 := by
     intro y hy u hu

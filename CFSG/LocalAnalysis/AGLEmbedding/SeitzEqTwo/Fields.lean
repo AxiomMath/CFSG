@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzCyc.EqTwoRank
 public import CFSG.LieType.SeitzGeneration.ExcOuterSplit
 import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.E6Three
 import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.OrderSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,26 +30,26 @@ theorem exists_plane_F4 {k : Type} [Field k] [Finite k] {p : ℕ} (hp : p.Prime)
   rcases degCount_F4_eq_two hcnt with h3 | h4 | h6
   · exact (sylowTorus_F4_three k hp hp3
       (dvd_sq_add_add_one_of_orderOf_eq_three hp h3).1).exists_elemAbelian
-  · exact (sylowTorus_F4_four k hp hp3 (dvd_sq_add_one_of_orderOf_eq_four hp h4)).exists_elemAbelian
+  · exact (sylowTorus_F4_four k hp hp3 (dvd_sq_add_one_of_orderOf hp h4)).exists_elemAbelian
   · exact (sylowTorus_F4_six k hp hp3
       (dvd_sq_sub_add_one_of_orderOf_eq_six hp h6).1).exists_elemAbelian
 
 theorem exists_plane_E6 {k : Type} [Field k] [Finite k] {p : ℕ} (hp : p.Prime)
     (hcnt : degCount Tag.E6 (orderOf ((Nat.card k : ℕ) : ZMod p)) = 2) :
     ∃ A : Subgroup (adjointGroup .E6 k), IsElemAbelian p A ∧ Nat.card A = p ^ 2 := by
-  rcases degCount_E6_eq_two hcnt with h4 | h6
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E6_eq_two hcnt with h4 | h6
   · exact (sylowTorus_E6_four k hp h4).exists_elemAbelian
   · exact (sylowTorus_E6_six k hp h6).exists_elemAbelian
 
 theorem exists_plane_E7 {k : Type} [Field k] [Finite k] {p : ℕ} (hp : p.Prime)
     (hcnt : degCount Tag.E7 (orderOf ((Nat.card k : ℕ) : ZMod p)) = 2) :
     ∃ A : Subgroup (adjointGroup .E7 k), IsElemAbelian p A ∧ Nat.card A = p ^ 2 :=
-  (sylowTorus_E7_four k hp (degCount_E7_eq_two hcnt)).exists_elemAbelian
+  (sylowTorus_E7_four k hp (LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E7_eq_two hcnt)).exists_elemAbelian
 
 theorem exists_plane_E8 {k : Type} [Field k] [Finite k] {p : ℕ} (hp : p.Prime)
     (hcnt : degCount Tag.E8 (orderOf ((Nat.card k : ℕ) : ZMod p)) = 2) :
     ∃ A : Subgroup (adjointGroup .E8 k), IsElemAbelian p A ∧ Nat.card A = p ^ 2 := by
-  rcases degCount_E8_eq_two hcnt with h5 | h8 | h10 | h12
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E8_eq_two hcnt with h5 | h8 | h10 | h12
   · exact (sylowTorus_E8_five k hp h5).exists_elemAbelian
   · exact (sylowTorus_E8_eight k hp h8).exists_elemAbelian
   · exact (sylowTorus_E8_ten k hp h10).exists_elemAbelian

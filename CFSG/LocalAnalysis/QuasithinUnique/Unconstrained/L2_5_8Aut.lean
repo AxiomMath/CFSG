@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -69,8 +70,8 @@ theorem isSylowTwoOf_inf_of_mul {H N S : Subgroup G} (hS : IsSylowTwoOf S H) (hN
     have hf : Function.Bijective f := by
       constructor
       · intro a b
-        induction a using Quotient.inductionOn' with | _ a => ?_
-        induction b using Quotient.inductionOn' with | _ b => ?_
+        induction a using Quotient.inductionOn with | _ a => ?_
+        induction b using Quotient.inductionOn with | _ b => ?_
         intro hab
         have h1 : (⟨(a : G), hNH a.2⟩ : H)⁻¹ * ⟨(b : G), hNH b.2⟩ ∈ S.subgroupOf H :=
           QuotientGroup.leftRel_apply.mp (Quotient.exact' hab)
@@ -79,7 +80,7 @@ theorem isSylowTwoOf_inf_of_mul {H N S : Subgroup G} (hS : IsSylowTwoOf S H) (hN
         refine Subgroup.mem_subgroupOf.mpr ⟨Subgroup.mem_subgroupOf.mp h1, ?_⟩
         exact N.mul_mem (N.inv_mem a.2) b.2
       · intro q
-        induction q using Quotient.inductionOn' with | _ h => ?_
+        induction q using Quotient.inductionOn with | _ h => ?_
         obtain ⟨n, hn, s, hs, hh⟩ := hprod h h.2
         refine ⟨Quotient.mk'' ⟨n, hn⟩, ?_⟩
         show Quotient.mk'' (⟨n, hNH hn⟩ : H) = Quotient.mk'' h
@@ -136,17 +137,17 @@ theorem isSylowTwoOf_autOn_of_mul [Finite G] {H S V : Subgroup G} (hS : IsSylowT
     · rintro ⟨a, c⟩
       exact ⟨a, hS.1 a, c⟩
   rw [h2] at h1
-  have h3 := Setup.isSylowTwoOf_autOn (V := V) h1 inf_le_right
+  have h3 := AutOn.isSylowTwoOf_autOn (V := V) h1 inf_le_right
   rw [autOn_eq_inf_normalizer H V, autOn_eq_inf_normalizer S V]
   exact h3
 
 theorem autOn_le_stabAut (S K : Subgroup G) :
     autOn S K ≤ stabAut ((S ⊓ K).subgroupOf K) := by
   intro φ hφ
-  obtain ⟨g, hgS, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+  obtain ⟨g, hgS, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
   rw [mem_stabAut]
   intro y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Setup.coe_conjAct_apply]
+  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Quasithin.F95gens_conjAct_apply]
   have hgS' : (g : G) ∈ S := hgS
   constructor
   · intro h
@@ -158,7 +159,7 @@ theorem autOn_le_stabAut (S K : Subgroup G) :
     refine ⟨?_, ?_⟩
     · exact S.mul_mem (S.mul_mem hgS' h.1) (S.inv_mem hgS')
     · have := (conjAct K g y).2
-      rwa [Setup.coe_conjAct_apply] at this
+      rwa [Quasithin.F95gens_conjAct_apply] at this
 
 theorem mem_autOn_of_mem_stabAut [Finite G] {H S K : Subgroup G}
     (hsyl : IsSylowTwoOf (autOn S K) (autOn H K)) (hSH : S ≤ H)
@@ -199,31 +200,6 @@ theorem isFourSubgroup_subgroupOf {F K : Subgroup G} (hFK : F ≤ K) (hF : IsFou
     exact this
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFK).toEquiv]
     exact hcard
-
-theorem inf_normalizer_subgroupOf {F K : Subgroup G} (hFK : F ≤ K) :
-    (K ⊓ Subgroup.normalizer (F : Set G)).subgroupOf K =
-      Subgroup.normalizer (F.subgroupOf K : Set ↥K) := by
-  ext k
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff,
-    Subgroup.mem_normalizer_iff]
-  constructor
-  · rintro ⟨-, hk⟩ y
-    have := hk (y : G)
-    simpa [Subgroup.mem_subgroupOf] using this
-  · intro hk
-    refine ⟨k.2, fun g => ?_⟩
-    constructor
-    · intro hg
-      have hgK : g ∈ K := hFK hg
-      have := (hk ⟨g, hgK⟩).mp (Subgroup.mem_subgroupOf.mpr hg)
-      simpa [Subgroup.mem_subgroupOf] using this
-    · intro hg
-      have hgK : g ∈ K := by
-        have : (k : G)⁻¹ * ((k : G) * g * (k : G)⁻¹) * (k : G) ∈ K :=
-          K.mul_mem (K.mul_mem (K.inv_mem k.2) (hFK hg)) k.2
-        simpa [mul_assoc] using this
-      have := (hk ⟨g, hgK⟩).mpr (by simpa [Subgroup.mem_subgroupOf] using hg)
-      simpa [Subgroup.mem_subgroupOf] using this
 
 noncomputable def infNormalizerEquiv {F K : Subgroup G} (hFK : F ≤ K) :
     ↥(K ⊓ Subgroup.normalizer (F : Set G)) ≃*

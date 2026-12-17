@@ -44,8 +44,8 @@ theorem exists_inner_jZero_of_inner_wPre {M H L : Subgroup G} (hX : H ⊓ L ≤ 
       rw [map_jZero_eq_wSup M H L hX]
       exact hv'
     obtain ⟨x₀, hx₀, hx₀v⟩ := h1
-    exact Set.nonempty_iff_ne_empty.mp ⟨x₀, hx₀v, hx₀⟩
-  obtain ⟨x₀, hx₀v, hx₀J⟩ := Set.nonempty_iff_ne_empty.mpr hvW
+    exact Set.ne_empty_iff_nonempty.mpr ⟨x₀, hx₀v, hx₀⟩
+  obtain ⟨x₀, hx₀v, hx₀J⟩ := Set.ne_empty_iff_nonempty.mp hvW
   have hx₀v' : hatHom M X hX x₀ = QuotientGroup.mk' (CFSG.pCore 2 ↥P) v' := hx₀v
   have hj'J : (x₀ : G) ∈ J := hx₀J
   have hoO : (barHom M X hX x₀)⁻¹ * v' ∈ CFSG.pCore 2 ↥P := by
@@ -136,14 +136,6 @@ theorem exists_inner_jZero_of_inner_wPre {M H L : Subgroup G} (hX : H ⊓ L ≤ 
     exact ⟨_, hker, rfl⟩
   exact hcore ⟨hgO, hgJ⟩
 
-theorem not_dvd_card_of_isPGroup_two {K : Type*} [Group K] [Finite K] (hK : IsPGroup 2 K)
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK
-  rw [hn]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
 theorem dvd_card_wPre_of_dvd_jZero {M H L : Subgroup G} (hX : H ⊓ L ≤ M) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ Nat.card (jZero H L)) :
     p ∣ Nat.card (wPre (barM M (H ⊓ L))) := by
@@ -199,11 +191,11 @@ theorem pRank_wPre_le_pRank_jZero {M H L : Subgroup G} (hX : H ⊓ L ≤ M) {p :
   have h2 : Open.pRank p C ≤ Open.pRank p (C.map (QuotientGroup.mk' (CFSG.pCore 2 ↥P))) :=
     CFSG.RankThree.OddKernel.pRank_le_map_of_not_dvd hp _ C (by
       rw [QuotientGroup.ker_mk']
-      exact not_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup hp hp2)
+      exact LieType.CentralExt.not_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup hp hp2)
   have hmapW : ((jZero H L).subgroupOf X).map (hatHom M X hX) = Wh := map_jZero_eq_wSup M H L hX
   rw [map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _), ← hmapW] at h2
   have h3 := TenElevenOneLie.pRank_map_le hp (hatHom M X hX)
-    (not_dvd_card_of_isPGroup_two (isPGroup_ker_hatHom M X hX) hp hp2) ((jZero H L).subgroupOf X)
+    (LieType.CentralExt.not_dvd_card_of_isPGroup_two (isPGroup_ker_hatHom M X hX) hp hp2) ((jZero H L).subgroupOf X)
   have h4 : Open.pRank p ((jZero H L).subgroupOf X) ≤
       Open.pRank p (((jZero H L).subgroupOf X).map X.subtype) :=
     CFSG.RankThree.OddKernel.pRank_le_map_of_not_dvd hp _ _ (hbot X)

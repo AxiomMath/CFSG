@@ -36,7 +36,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4SecIdLeaves
 public import CFSG.ClassicalInvolution.Q3.TL4SepSub
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFree
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -49,7 +48,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 
 public section

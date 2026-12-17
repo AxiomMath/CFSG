@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealCore
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBFam
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -16,28 +17,12 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Dickson.Sec6.I923
 
-theorem u6r_desc_map_fixSub {Y : Type*} [Group Y] {η ε : MulAut Y} (h : ε * η = η * ε) :
-    (Lemma510Ns.fixSub η).map ε.toMonoidHom = Lemma510Ns.fixSub η := by
-  ext y
-  simp only [Subgroup.mem_map, Lemma510Ns.mem_fixSub, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have h1 : (ε * η) x = (η * ε) x := by rw [h]
-    simp only [MulAut.mul_apply] at h1
-    rw [← h1, hx]
-  · intro hy
-    refine ⟨ε.symm y, ?_, by simp⟩
-    have h1 : (ε * η) (ε.symm y) = (η * ε) (ε.symm y) := by rw [h]
-    simp only [MulAut.mul_apply, MulEquiv.apply_symm_apply, hy] at h1
-    have h2 := congrArg ε.symm h1
-    simpa using h2
-
 theorem u6r_desc_type {Y P : Type} [Group Y] [Finite Y] [Group P] [Finite P] (π : Y →* P)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center Y) (α : MulAut Y)
     (β : MulAut P) (hαβ : ∀ y, π (α y) = β (π y)) {H : Subgroup Y}
     (hH : GLAPComponent 3 (fixSubgroup α) H) {r : ℕ} (hT : IsTypeL2 r (barOf 3 (H.map π))) :
     IsTypeL2 r (barOf 3 H) := by
-  have hq := CaseThreeNs.isQuasisimple_barOf_of_glaPComponent Nat.prime_three hH
+  have hq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hH
   exact (isTypeL2_congr_of_central (Group.isPerfect_def.2 hq.1) (barMap π H)
     (barMap_surjective π H) (barMap_ker_le_center π hπ hker α β hαβ hH)).2 hT
 
@@ -119,7 +104,7 @@ theorem u6r_concl_of_descend {V : InndiagVocab} {Y P : Type} [Group Y] [Finite Y
           inf_bot_eq, Subgroup.card_bot]
         exact Nat.coprime_one_right 3
       have h1 := glaPComponent_map Nat.prime_three ε.toMonoidHom hk ((hiff' H).2 hH)
-      rwa [u6r_desc_map_fixSub hcomm] at h1
+      rwa [u6r_tr_map_fixSub hcomm] at h1
     · rw [Subgroup.map_map, show π.comp ε.toMonoidHom = (descendHom e ε).toMonoidHom.comp π from
         MonoidHom.ext (descendHom_compat e ε), ← Subgroup.map_map, hmap]
 

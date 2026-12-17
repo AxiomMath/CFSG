@@ -27,14 +27,14 @@ private theorem involution_fixed_card_two
   have hσ : σ ^ 2 = 1 := by
     change (MulAction.toPermHom G X s)^2 = 1
     rw [← map_pow, hs, map_one]
-  have heven : 2 ∣ σ.support.card := Equiv.Perm.two_dvd_card_support hσ
-  have hfix : (fixedBy X s).ncard = Fintype.card X - σ.support.card := by
+  have heven : 2 ∣ σ.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset hσ
+  have hfix : (fixedBy X s).ncard = Fintype.card X - σ.supportFinset.card := by
     rw [← Nat.card_coe_set_eq]
     change Nat.card (Function.fixedPoints σ) = _
     rw [Nat.card_eq_fintype_card, Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType]
   obtain ⟨k, hk⟩ := hdiv
   obtain ⟨j, hj⟩ := heven
-  have hle : σ.support.card ≤ Fintype.card X := Finset.card_le_univ _
+  have hle : σ.supportFinset.card ≤ Fintype.card X := Finset.card_le_univ _
   omega
 
 theorem not_four_dvd_degree

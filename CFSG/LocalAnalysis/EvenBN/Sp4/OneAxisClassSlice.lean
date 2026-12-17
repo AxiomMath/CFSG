@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Sp4.OneAxisData
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCQuotientCoset
 public import CFSG.LocalAnalysis.EvenBN.Common.FreeSeries
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +89,7 @@ theorem closure_orbit_eq [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M)
   rw [h.orbit_eq]
   set X := {x : G | ∃ a b : K, x = t * ((φ.symm (uElt a b 0 0) : L) : G)}
   have hu : ∀ a b : K, ((φ.symm (uElt a b 0 0) : L) : G) ∈ closure X := fun a b => by
-    have ht : t ∈ closure X := subset_closure ⟨0, 0, by rw [uElt_zero_eq_one, map_one,
+    have ht : t ∈ closure X := subset_closure ⟨0, 0, by rw [UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, map_one,
       OneMemClass.coe_one, mul_one]⟩
     have hx : t * ((φ.symm (uElt a b 0 0) : L) : G) ∈ closure X := subset_closure ⟨a, b, rfl⟩
     have := mul_mem (inv_mem ht) hx
@@ -93,9 +97,9 @@ theorem closure_orbit_eq [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M)
   apply le_antisymm
   · rw [closure_le]
     rintro _ ⟨a, b, rfl⟩
-    exact mul_mem (mem_sup_left (mem_zpowers t))
-      (mem_sup_right (symm_mem_pull.mpr ⟨a, b, 0, rfl⟩))
-  · refine sup_le (zpowers_le.mpr (subset_closure ⟨0, 0, by rw [uElt_zero_eq_one, map_one,
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t))
+      (Subgroup.mem_sup_right (symm_mem_pull.mpr ⟨a, b, 0, rfl⟩))
+  · refine sup_le (zpowers_le.mpr (subset_closure ⟨0, 0, by rw [UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, map_one,
       OneMemClass.coe_one, mul_one]⟩)) fun y hy => ?_
     obtain ⟨z, ⟨a, b, c, rfl⟩, rfl⟩ := exists_eq_symm_of_mem_pull hy
     rw [uElt_eq_mul_mul_mul, map_mul, map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul,
@@ -113,7 +117,7 @@ theorem V₁_inf_centralizer [Finite G] [Finite K] (h : OneAxisData L K n φ TG 
   rw [h.heis.hyp.T_eq] at hc
   have hc' : c = 1 ∨ c = t := by
     obtain ⟨j, rfl⟩ := hc
-    exact zpow_eq_one_or_eq h.t_mul_t j
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq h.t_mul_t j
   rcases hc' with rfl | rfl
   · rw [mul_one]
     exact hp
@@ -140,7 +144,7 @@ theorem mem_E_of_comm_mem [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M
   rw [e] at hvt
   have hZ : ((φ.symm (uElt x (y + d * x) 0 0) : L) : G) ∈ 𝐙 := by
     rw [← h.M₁_inf_B₂]
-    exact mem_inf.mpr ⟨hvt, mem_sup_right (symm_mem_pull.mpr ⟨x, y + d * x, 0, rfl⟩)⟩
+    exact mem_inf.mpr ⟨hvt, Subgroup.mem_sup_right (symm_mem_pull.mpr ⟨x, y + d * x, 0, rfl⟩)⟩
   obtain ⟨b, c, hbc⟩ := symm_mem_pull.mp hZ
   have hx0 : x = 0 := (uElt_inj hbc).1
   rw [← h.V_inf_R]
@@ -168,8 +172,8 @@ theorem fixed_eq_range [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M) :
     set y₁ : G := ((φ.symm (uElt 0 0 0 d) : L) : G)
     set z : G := ((φ.symm (uElt a b 0 0) : L) : G)
     set y₂ : G := ((φ.symm (uElt 0 0 c 0) : L) : G)
-    have hy₁ : y₁ ∈ 𝐌₁ := mem_sup_right (symm_mem_pull.mpr ⟨0, 0, d, rfl⟩)
-    have hy₂ : y₂ ∈ 𝐌₁ := mem_sup_left (h.U₂_le (symm_mem_pull.mpr ⟨c, rfl⟩))
+    have hy₁ : y₁ ∈ 𝐌₁ := Subgroup.mem_sup_right (symm_mem_pull.mpr ⟨0, 0, d, rfl⟩)
+    have hy₂ : y₂ ∈ 𝐌₁ := Subgroup.mem_sup_left (h.U₂_le (symm_mem_pull.mpr ⟨c, rfl⟩))
     have hzP : z ∈ 𝐏 := symm_mem_pull.mpr ⟨a, b, 0, 0, rfl⟩
     have hz : z ∈ 𝐕 := hPV hzP
     have hp' : ((φ.symm (uElt a b c d) : L) : G) = y₁ * z * y₂ := by
@@ -178,7 +182,7 @@ theorem fixed_eq_range [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M) :
         h.V₁ ⧸ h.M₁.subgroupOf h.V₁) = QuotientGroup.mk ⟨z, hz⟩ := by
       rw [QuotientGroup.eq, mem_subgroupOf]
       have hzS : z⁻¹ ∈ 𝐒 := inv_mem (AxisHyp.P_le_S hzP)
-      have hconj := h.conj₁ _ hzS _ (inv_mem (mul_mem (mem_sup_left hm : m ∈ 𝐌₁) hy₁))
+      have hconj := h.conj₁ _ hzS _ (inv_mem (mul_mem (Subgroup.mem_sup_left hm : m ∈ 𝐌₁) hy₁))
       have e : ((⟨m * ((φ.symm (uElt a b c d) : L) : G), hv⟩⁻¹ * ⟨z, hz⟩ : h.V₁) : G) =
           y₂⁻¹ * (z⁻¹ * (m * y₁)⁻¹ * z⁻¹⁻¹) := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, hp']
@@ -187,7 +191,7 @@ theorem fixed_eq_range [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M) :
       exact mul_mem (inv_mem hy₂) hconj
     obtain ⟨m', hm', hab⟩ := h.exists_mem_M₂_hAct a b
     have hm'V : m'⁻¹ ∈ 𝐕 := inv_mem ((le_sup_right : 𝐌₂ ≤ 𝐕) hm')
-    have ht' : t⁻¹ * m'⁻¹ * t ∈ 𝐕 := inv_mul_mul_mem_of_mem_normalizer h.t_mem_normalizer_V₁ hm'V
+    have ht' : t⁻¹ * m'⁻¹ * t ∈ 𝐕 := Quasithin.Asc94.conj_mem_of_normalizer h.t_mem_normalizer_V₁ hm'V
     have hR : (QuotientGroup.mk (⟨m'⁻¹, hm'V⟩ : h.V₁) : h.V₁ ⧸ h.M₁.subgroupOf h.V₁)⁻¹ *
         α (QuotientGroup.mk ⟨m'⁻¹, hm'V⟩) = QuotientGroup.mk ⟨z, hz⟩ := by
       rw [hα, sectionRightConj_mk h.t_mem_normalizer_V₁ h.t_mem_normalizer_M₁ ⟨m'⁻¹, hm'V⟩
@@ -234,7 +238,7 @@ theorem class_slice [Finite G] [Finite K]
     obtain ⟨c, hc, v, hv, hcv⟩ := Set.mem_mul.mp hgT'
     have hc' : c = 1 ∨ c = t := by
       obtain ⟨j, rfl⟩ := hc
-      exact zpow_eq_one_or_eq h.t_mul_t j
+      exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq h.t_mul_t j
     rcases hc' with rfl | hct
     · exfalso
       rw [one_mul] at hcv
@@ -251,7 +255,7 @@ theorem class_slice [Finite G] [Finite K]
       rw [h.involution_coset_eq] at hmem
       obtain ⟨w, hw, a, ha, hwa⟩ := hmem
       have hta : t * a ∈ {x : G | (∃ g : G, x = g⁻¹ * t * g) ∧ x ∈ 𝐁₁} := by
-        refine ⟨⟨g * w⁻¹, ?_⟩, mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right ha)⟩
+        refine ⟨⟨g * w⁻¹, ?_⟩, mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right ha)⟩
         have e : t * a = w * (g⁻¹ * t * g) * w⁻¹ := by rw [hwa]; group
         rw [e]
         group

@@ -5,6 +5,12 @@ public import CFSG.Quasithin.EmptyFaithful.R3c2Hat
 public import CFSG.Quasithin.EmptyFaithful.SBc17L45
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent1
 public import CFSG.Quasithin.H13.NQS1312U
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -15,58 +21,16 @@ namespace CFSG.Quasithin.H13.U3.NLine
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.Quasithin.SteinbergCB CFSG.Assembly.LowTwoRank
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top)
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup_line {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer_line {K W : Subgroup G} {g : G}
-    (hK : g ∈ normalizer (K : Set G)) (hW : g ∈ normalizer (W : Set G)) :
-    g ∈ normalizer ((K ⊓ centralizer (W : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ c : G, c ∈ centralizer (W : Set G) ↔ g * c * g⁻¹ ∈ centralizer (W : Set G) := by
-    intro c
-    simp only [mem_centralizer_iff]
-    constructor
-    · intro hc w hw
-      have hw' : g⁻¹ * w * g ∈ W := by
-        have := (mem_normalizer_iff.1 (inv_mem hW) w).1 hw
-        simpa using this
-      have h1 := hc _ hw'
-      calc w * (g * c * g⁻¹) = g * ((g⁻¹ * w * g) * c) * g⁻¹ := by group
-        _ = g * (c * (g⁻¹ * w * g)) * g⁻¹ := by rw [h1]
-        _ = g * c * g⁻¹ * w := by group
-    · intro hc w hw
-      have hw' : g * w * g⁻¹ ∈ W := (mem_normalizer_iff.1 hW w).1 hw
-      have h1 := hc _ hw'
-      have h2 : g * (w * c) * g⁻¹ = g * (c * w) * g⁻¹ := by
-        calc g * (w * c) * g⁻¹ = g * w * g⁻¹ * (g * c * g⁻¹) := by group
-          _ = g * c * g⁻¹ * (g * w * g⁻¹) := h1
-          _ = g * (c * w) * g⁻¹ := by group
-      simpa using h2
-  rw [mem_normalizer_iff]
-  intro c
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, ← key, ← mem_normalizer_iff.1 hK c]
-
-omit [Finite G] in
-theorem mem_normalizer_omegaV_line {K Q : Subgroup G} {g : G} (hK : g ∈ normalizer (K : Set G))
-    (hQ : g ∈ normalizer (Q : Set G)) :
-    g ∈ normalizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) : Set G) :=
-  A4.normalizer_le_normalizer_omegaOneCenterOf _
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (mem_normalizer_sup_line hK hQ))
 
 omit [Finite G] in
 theorem le_omegaOneCenterOf_line {V : Subgroup G} [IsElementaryAbelian 2 V] {K Q : Subgroup G}
     (hc : CharTwo (K ⊔ Q)) (hO : pCoreOf 2 (K ⊔ Q) ≤ Q) (hVQ : V ≤ Q)
     (hQC : Q ≤ centralizer (V : Set G)) : V ≤ omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) := by
   have hVO : V ≤ pCoreOf 2 (K ⊔ Q) := by
-    refine fun v hv => hc ⟨mem_sup_right (hVQ hv), mem_centralizer_iff.2 fun q hq => ?_⟩
+    refine fun v hv => hc ⟨Subgroup.mem_sup_right (hVQ hv), mem_centralizer_iff.2 fun q hq => ?_⟩
     exact (mem_centralizer_iff.1 (hQC (hO hq)) v hv).symm
   intro v hv
   refine Subgroup.subset_closure ⟨⟨hVO hv, mem_centralizer_iff.2 fun q hq => ?_⟩, ?_⟩
@@ -80,14 +44,14 @@ theorem pCoreOf_le_centralizer_omegaV_line {K Q : Subgroup G}
   rw [mem_centralizer_iff]
   intro v hv
   exact (mem_centralizer_iff.mp
-    (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ hv))
-    q (SBc17.pCoreOf_le_pCoreOf_sup hQK hq)).symm
+    (A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hv))
+    q (pCoreOf_le_pCoreOf_sup_of_normalizer hQK hq)).symm
 
 theorem le_pCoreOf_of_le_oTwoZIn (h36 : A36ForSQTK) {N K Y : Subgroup G} (hN : SQTKGroup ↥N)
     (hK : K ∈ cComp N) (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K))
     (hYZ : Y ≤ oTwoZIn K) (hY3 : ¬ 3 ∣ Nat.card Y) : Y ≤ pCoreOf 2 K := by
   intro y hy
-  obtain ⟨hyK, hc⟩ := SBc17.mem_oTwoZIn_iff.1 (hYZ hy)
+  obtain ⟨hyK, hc⟩ := Sec1211Nq.mem_oTwoZIn.1 (hYZ hy)
   have h3 : y ^ 3 ∈ pCoreOf 2 K := by
     refine SBc17.pow_three_mem_of_central hN (h36 _ (SQTKHyp.of_sqtkGroup ↥N hN)) hK hq hyK
       fun w hw => ?_
@@ -95,16 +59,16 @@ theorem le_pCoreOf_of_le_oTwoZIn (h36 : A36ForSQTK) {N K Y : Subgroup G} (hN : S
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.1 hc _)
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h2 := (coe_mem_pCoreOf_iff_line K _).2 h1
+    have h2 := (GC137.mem_pCoreOf_iff_gc K _).2 h1
     simpa [commutatorElement_def] using h2
   set yb : ↥K ⧸ CFSG.pCore 2 ↥K := QuotientGroup.mk ⟨y, hyK⟩ with hyb
   have hyb3 : yb ^ 3 = 1 := by
     rw [hyb, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact (coe_mem_pCoreOf_iff_line K _).1 h3
+    exact (GC137.mem_pCoreOf_iff_gc K _).1 h3
   have hdvd : orderOf yb ∣ 3 := orderOf_dvd_of_pow_eq_one hyb3
   rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h1 | h3'
   · rw [orderOf_eq_one_iff, hyb, QuotientGroup.eq_one_iff] at h1
-    exact (coe_mem_pCoreOf_iff_line K _).2 h1
+    exact (GC137.mem_pCoreOf_iff_gc K _).2 h1
   · exfalso
     apply hY3
     have h1 : orderOf yb ∣ orderOf (⟨y, hyK⟩ : ↥K) :=
@@ -141,11 +105,11 @@ theorem inf_centralizer_le_pCoreOf_line (h36 : A36ForSQTK) (hA3 : A3Orbits G) (h
   obtain ⟨hk₁K, hNK⟩ := le_normalizer_of_commute_three hA3 h38 hSQ lineH_le_lineN
     lineN_le_normalizer_lineH hKN hKH hK3 hxN (lineH_le_lineN hk₁H) hx3 hk₁3 hxk hk₁H hxH
   have hxQ : x ∈ normalizer (Q : Set G) :=
-    CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T) (mem_sup_left hxL)
+    CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T) (Subgroup.mem_sup_left hxL)
   have hxK : x ∈ normalizer (K : Set G) := hNK hxN
-  have hxY := mem_normalizer_inf_centralizer_line hxK (mem_normalizer_omegaV_line hxK hxQ)
-  have hk₁Y := mem_normalizer_inf_centralizer_line (Subgroup.le_normalizer hk₁K)
-    (SBc17.le_normalizer_V K Q hk₁K)
+  have hxY := mem_N_CLE hxK (SBc17.mem_normalizer_V hxK hxQ)
+  have hk₁Y := mem_N_CLE (Subgroup.le_normalizer hk₁K)
+    (Sec77.le_normalizer_omegaOneCenterOf_sup K Q hk₁K)
   have hY3 : ¬ 3 ∣ Nat.card (K ⊓ centralizer (VK : Set G) : Subgroup G) := by
     intro h3
     have hk₁Y' := mem_of_commute_three (hSQ.1 3 Nat.prime_three (by norm_num)) lineH_le_lineN
@@ -160,9 +124,9 @@ theorem inf_centralizer_le_pCoreOf_line (h36 : A36ForSQTK) (hA3 : A3Orbits G) (h
 
 theorem ker_actOn_line {K Q : Subgroup G} (hQK : Q ≤ normalizer (K : Set G))
     (hle : K ⊓ centralizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) : Set G) ≤ pCoreOf 2 K) :
-    (SBc17.actOn (SBc17.le_normalizer_V K Q)).ker = CFSG.pCore 2 ↥K := by
+    (SBc17.actOn (Sec77.le_normalizer_omegaOneCenterOf_sup K Q)).ker = CFSG.pCore 2 ↥K := by
   ext y
-  rw [MonoidHom.mem_ker, SBc17.actOn_eq_one_iff, ← coe_mem_pCoreOf_iff_line]
+  rw [MonoidHom.mem_ker, SBc17.actOn_eq_one_iff, ← GC137.mem_pCoreOf_iff_gc]
   exact ⟨fun h => hle ⟨y.2, h⟩, fun h => pCoreOf_le_centralizer_omegaV_line hQK h⟩
 
 omit [Finite G] in
@@ -172,7 +136,7 @@ theorem closure_orderOf_three_hat6 {X : Type} [Group X] [Finite X]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hne
   have := R3c2.normal_closure_orderOf_eq (X := X) 3
-  have hle := le_center_of_normal_ne_top hHat.1 hne
+  have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hHat.1 hne
   obtain ⟨a, b, ha1, ha3, hb3, -, hba⟩ := FFC.threeRank2_hat hHat
   have hao : orderOf a = 3 := orderOf_eq_prime ha3 ha1
   have hb1 : b ≠ 1 := fun h => hba (h ▸ Subgroup.one_mem _)
@@ -226,9 +190,9 @@ theorem false_of_hat6_line (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForS
     rw [hψdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy
     have h1 : (y : G) ∈ pCoreOf 2 (lineN Φ) :=
       A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKN)
-        ((coe_mem_pCoreOf_iff_line K y).2 hy)
+        ((GC137.mem_pCoreOf_iff_gc K y).2 hy)
     exact A318.pCore_two_le_pPrimeCore (by norm_num)
-      ((coe_mem_pCoreOf_iff_line (lineN Φ) ⟨y, hKN' y.2⟩).1 h1)
+      ((GC137.mem_pCoreOf_iff_gc (lineN Φ) ⟨y, hKN' y.2⟩).1 h1)
   have hr : 2 ≤ CFSG.Open.pRank 3 K := by
     rw [R3c.pRank_three_eq_pCore_quotient K]
     exact (FFC.threeRank2_hat hHat).pRank_two_le
@@ -283,7 +247,7 @@ theorem false_of_autOn_statedSL_line
   set VK := omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) with hVK
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQC : Q ≤ centralizer (V : Set G) := hTC ▸ inf_le_right
-  have hKV : K ≤ normalizer (VK : Set G) := SBc17.le_normalizer_V K Q
+  have hKV : K ≤ normalizer (VK : Set G) := Sec77.le_normalizer_omegaOneCenterOf_sup K Q
   have hyp : HypC23 (lineH Φ) Q (lineH Φ ⊓ normalizer (L : Set G)) :=
     hypC23_line h1332 hH hF hΦLs hΦN
   have hKc : CharTwo K :=
@@ -331,9 +295,9 @@ theorem false_of_c27L45_line
   obtain ⟨he | he, -, -⟩ := h
   · obtain ⟨e⟩ := he
     exact false_of_autOn_statedSL_line h1332 hF318 h36 h38 hA3 hH hU3 hF hΦLs hΦN hΦT hK hq hQK
-      hC1 (by norm_num) (by rw [SBc17.card_sl_four]; norm_num) hKF.l42 e
+      hC1 (by norm_num) (by rw [card_SL_four_two]; norm_num) hKF.l42 e
   · obtain ⟨e⟩ := he
     exact false_of_autOn_statedSL_line h1332 hF318 h36 h38 hA3 hH hU3 hF hΦLs hΦN hΦT hK hq hQK
-      hC1 (by norm_num) (by rw [SBc17.card_sl_five]; norm_num) hKF.l52 e
+      hC1 (by norm_num) (by rw [card_sl_five_zmod_two]; norm_num) hKF.l52 e
 
 end CFSG.Quasithin.H13.U3.NLine

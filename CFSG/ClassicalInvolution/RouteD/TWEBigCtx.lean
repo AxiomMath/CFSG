@@ -31,7 +31,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -43,12 +42,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -61,6 +57,17 @@ public import Certificates.Certificate9
 import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -104,22 +111,6 @@ variable {G : Type} [Group G] [Finite G]
 end Shape
 
 section Fin3
-
-theorem eq_cases_of_card_three {n : ℕ} (hn : n = 3) {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c)
-    (hac : a ≠ c) (j : Fin n) : j = a ∨ j = b ∨ j = c := by
-  have hj := j.2
-  have h0 := a.2
-  have h1 := b.2
-  have h2 := c.2
-  have n01 : a.val ≠ b.val := fun e => hab (Fin.ext e)
-  have n12 : b.val ≠ c.val := fun e => hbc (Fin.ext e)
-  have n02 : a.val ≠ c.val := fun e => hac (Fin.ext e)
-  by_contra hcon
-  push Not at hcon
-  have a1 : j.val ≠ a.val := fun e => hcon.1 (Fin.ext e)
-  have a2 : j.val ≠ b.val := fun e => hcon.2.1 (Fin.ext e)
-  have a3 : j.val ≠ c.val := fun e => hcon.2.2 (Fin.ext e)
-  omega
 
 end Fin3
 
@@ -178,9 +169,9 @@ theorem classical_of_range {N : Subgroup G} (hN : N ∈ tqMembers Ω z) {w : G}
   have hwY : w ∈ exactLayer Ω z :=
     exactCore_le_exactLayer hN (C.involution_mem_exactCore hN hw)
   obtain ⟨o, ho, hwo⟩ := C.exists_conj_of_oddQuotMk_eq hwY C.z_mem_exactLayer
-    (isCentralInvolution_of_isClassicalMember hw).sq C.hKz.sq heq
+    (IsClassicalMember.isCentralInvolution hw).sq C.hKz.sq heq
   rw [hwo]
-  exact conj_eq_of_mem_centralizer_singleton
+  exact t_conj_of_mem_C
     (exactLayer_le_centralizer Ω z (oddCoreIn_le _ ho))
 
 variable (C)

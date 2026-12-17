@@ -54,7 +54,7 @@ theorem sub_mem_LatP_of_cong7D {u v : Native.DVec}
   rcases i with z | c | ⟨s, j⟩
   · rw [ModFive.basisB_repr_inl]
     induction z using Sym2.ind with
-    | h i j =>
+    | mk i j =>
       rw [symEntry_mk]
       exact cf_sub_div_seven_mem h (by have := aIdx_lt_300 i j; omega)
   · rw [ModFive.basisB_repr_inr_inl]

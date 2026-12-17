@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Sporadic.Fi22.C3151ABase
 
 public import CFSG.Monster.B.Fischer.Fi22CoverBase1
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -14,7 +15,7 @@ namespace CertificateChecks.KernelSpor.Fi22C3151
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.Text
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Monster.B.Fischer CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22F2
-open CertificateChecks.KernelSpor.Fi22LabA (unpack_get' strictB_eq' tr3_eq tlev offs_parts)
+open CertificateChecks.KernelSpor.Fi22LabA (tr3_eq tlev offs_parts)
 
 theorem prod_apply (x : Fin 1024 × Fin 32 × Fin 4) (p : Fin 3510) :
     (fi22TProd x p : Nat) = g3 x.1 x.2.1 x.2.2 p := by
@@ -24,7 +25,7 @@ theorem gI_eq {I : Nat} (h : I < 131072) (p : Fin 3510) :
     gI I p = (fi22TProd (xF I) p : Nat) := by
   rw [prod_apply]
   unfold gI xF
-  simp only [div_eq', mod_eq']
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq]
   rw [Nat.mod_eq_of_lt (by omega : I / 128 < 1024)]
 
 theorem gI_eq' {I p : Nat} (h : I < 131072) (hp : p < 3510) :

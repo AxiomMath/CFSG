@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQCatC2JH
 public import CFSG.Quasithin.H13.NQCatC2Syl
 public import CFSG.Quasithin.H13.NQCatT513L2p
 public import CFSG.Quasithin.H13.NQCatC2Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -13,15 +16,6 @@ open CFSG.Walter.J1 CFSG.QuasithinUnique CFSG.Quasithin.H13.NQCat.T513
 open scoped Pointwise
 
 variable {A : Type} [Group A]
-
-theorem comm_of_isCyclic {C : Subgroup A} (hC : IsCyclic ↥C) {a b : A} (ha : a ∈ C)
-    (hb : b ∈ C) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := hC.exists_generator
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have := (Commute.zpow_zpow_self g i j).eq
-  rw [hi, hj] at this
-  exact congrArg Subtype.val this
 
 theorem false_of_cube_mul {T : Subgroup A} (hT : IsPGroup 2 ↥T) {y t : A}
     (hyN : y ∈ Subgroup.normalizer (T : Set A)) (hy3 : y ^ 3 = 1) (ht : t ∈ T)
@@ -86,7 +80,7 @@ theorem le_normalizer_of_perm {T C : Subgroup A} (hT : IsSylowTwoOf T Q) (hCQ : 
     have hPq : Nat.card P = q := by rw [Nat.card_zpowers, hpow hqm]
     have hPC : P ≤ C := Subgroup.zpowers_le.mpr (C.pow_mem g.2 _)
     have hCP : C ≤ Subgroup.normalizer (P : Set A) :=
-      le_normalizer_of_forall_comm fun a ha b hb => comm_of_isCyclic hCc (hPC ha) hb
+      LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => mul_comm_of_isCyclic hCc (hPC ha) hb
     have hPH : P ≤ C ⊔ T := hPC.trans le_sup_left
     have hP'card : Nat.card ↥(P.subgroupOf (C ⊔ T)) = q := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPH).toEquiv, hPq]
@@ -141,7 +135,7 @@ theorem le_normalizer_of_perm {T C : Subgroup A} (hT : IsSylowTwoOf T Q) (hCQ : 
     have hnorm := Subgroup.index_eq_one.mp hn1
     have hTP : T ≤ Subgroup.normalizer (P : Set A) := by
       intro t ht
-      apply mem_normalizer_of_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       have h1 : (⟨t, Subgroup.mem_sup_right ht⟩ : ↥(C ⊔ T)) ∈
           Subgroup.normalizer (PS : Set ↥(C ⊔ T)) := by
@@ -217,7 +211,7 @@ theorem le_normalizer_of_perm {T C : Subgroup A} (hT : IsSylowTwoOf T Q) (hCQ : 
   have hCeq : C = O := Subgroup.eq_of_le_of_card_ge hCO hOm.le
   have hTC : T ≤ Subgroup.normalizer (C : Set A) := by
     intro t ht
-    apply mem_normalizer_of_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro c hc
     have := hON.conj_mem ⟨c, hOH (hCO hc)⟩ (Subgroup.mem_subgroupOf.mpr (hCO hc))
       ⟨t, Subgroup.mem_sup_right ht⟩

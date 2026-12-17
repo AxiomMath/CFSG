@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RestRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

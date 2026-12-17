@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineOrthSiegel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,11 +11,7 @@ open Matrix CFSG.Quasithin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem two_ne_zero_zmod_three : (2 : ZMod 3) ≠ 0 := by decide
-
 private theorem two_ne_zero_zmod_five : (2 : ZMod 5) ≠ 0 := by decide
-
-private theorem neg_two_ne_zero_zmod_three : (-2 : ZMod 3) ≠ 0 := by decide
 
 private theorem neg_two_ne_zero_zmod_five : (-2 : ZMod 5) ≠ 0 := by decide
 
@@ -189,7 +186,7 @@ theorem orthReflConj_a_of_mem_U (hp : p = 3 ∨ p = 5) {v : Fin m → ZMod p} (h
     ring
   have h2 : (2 : ZMod p) ≠ 0 := by
     rcases hp with rfl | rfl
-    · exact two_ne_zero_zmod_three
+    · exact two_ne_zero_z3
     · exact two_ne_zero_zmod_five
   exact (orthReflConj_of_ne_zero f hp F.symm F.norm_a hzz (by rw [haz]; exact h2)).trans
     (orthReflConj_of_ne_zero f hp F.symm hzz hvv (by rw [hzv]; exact h2))
@@ -200,7 +197,7 @@ theorem siegel_smul_mem_orthConjSup [Fact p.Prime] (hp : p = 3 ∨ p = 5) {v : F
   have hvs := (F.mem_U.1 hv).1
   have hn2 : (-2 : ZMod p) ≠ 0 := by
     rcases hp with rfl | rfl
-    · exact neg_two_ne_zero_zmod_three
+    · exact hdRo7SUReduceVAux_neg_two_ne_zero
     · exact neg_two_ne_zero_zmod_five
   have hT : F.siegel (c • v) = orthRefl f v * orthRefl f (v + (-c) • F.s) := by
     rw [show c • v = -((-c) • v) by rw [neg_smul, neg_neg]]

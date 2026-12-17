@@ -56,7 +56,7 @@ theorem three_conj_false {G : Type} [Group G] [Finite G] {M X : Subgroup G} (c :
       ((CFSG.CGT.PushingUpLit.SolK.pCoreOf_le_self X) hw) a haX2
     exact hw1 (ha.fix w hw (by rw [← hc]; group))
   have hRM : pCoreOf 2 M ≤ M := CFSG.CGT.PushingUpLit.SolK.pCoreOf_le_self M
-  have hR2 : IsPGroup 2 ↥(pCoreOf 2 M) := CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' M
+  have hR2 : IsPGroup 2 ↥(pCoreOf 2 M) := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M
   have hRn : ∀ k ∈ M, conjSub k (pCoreOf 2 M) = pCoreOf 2 M := fun k hk => by
     rw [← L34.pCoreOf_conjSub, conjSub_eq_self_of_mem hk]
   have hR1 : pCoreOf 2 M ≠ ⊥ := by

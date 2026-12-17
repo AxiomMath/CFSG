@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5Frame
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FiveSplit
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcF4W
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -74,12 +76,6 @@ theorem threeToralCubeRest_E7_one (K : Type) [Field K] [Finite K] (hK : Nat.card
 end E7One
 
 section Split
-
-theorem normalizesRGroup_of_native' {τ : Tag} {K : Type} [Field K]
-    {E₀ : Subgroup (adjointGroup τ K)} (h : NormalizesRNative τ K E₀) :
-    NormalizesRGroup (ringChar K) E₀ := by
-  obtain ⟨R, hR1, hRp, hRn⟩ := h
-  exact ⟨R, hR1, hRp, fun x hx => (map_conj_eq_iff_mem_normalizer R x).2 (hRn hx)⟩
 
 theorem f4_normalizesRNative_of_split_datum {K : Type} [Field K] [Finite K]
     {E₀ : Subgroup (adjointGroup Tag.F4 K)} (D : LangPlaneData Tag.F4 K E₀)
@@ -162,38 +158,16 @@ open CFSG.HardMathSupport.Curtis.UnitaryLevi
 
 namespace Aux
 
-theorem charVal_single' {τ : Tag} {R : Type*} [CommRing R] (z : Fin τ.rank → R) (k : Fin τ.rank) :
-    charVal z (Pi.single k 1 : Fin τ.rank → ℤ) = z k := by
-  unfold charVal
-  rw [Finset.sum_eq_single k (fun i _ hi => by simp [hi])
-    (fun h => absurd (Finset.mem_univ k) h)]
-  simp
-
 theorem mem_dualWeylStabilizer_iff_single {τ : Tag} {R : Type*} [CommRing R]
     {z : Fin τ.rank → R} {w : WeylGroup τ} :
     w ∈ dualWeylStabilizer z ↔ ∀ k, charVal z (w • (Pi.single k 1 : Fin τ.rank → ℤ)) = z k := by
   constructor
   · intro h k
-    rw [h, charVal_single']
+    rw [h, RankThree.E6.charVal_single]
   · intro h x
     rw [charVal_smul_eq_sum]
     simp only [h]
     rfl
-
-theorem pow_mod_three_of_cube {G : Type*} [Monoid G] {g : G} (h : g ^ 3 = 1) (n : ℕ) :
-    g ^ n = g ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3]
-  rw [pow_add, pow_mul, h, one_pow, mul_one]
-
-theorem exists_pow_eq_of_pow_three {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 3) {b : Lˣ}
-    (hb : b ^ 3 = 1) : ∃ n : ℕ, b = ζ ^ n := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hprim : IsPrimitiveRoot ((ζ : Lˣ) : L) 3 :=
-    IsPrimitiveRoot.coe_units_iff.2 (IsPrimitiveRoot.iff_orderOf.2 hζ)
-  have hi : ((b : Lˣ) : L) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hb, Units.val_one]
-  obtain ⟨n, -, hn⟩ := hprim.eq_pow_of_pow_eq_one hi
-  exact ⟨n, Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hn.symm)⟩
 
 theorem card_fix_wordW_le (l : List (Fin Tag.F4.rank))
     (h : (Finset.univ.filter (fun z : Fin Tag.F4.rank → ZMod 3 =>
@@ -213,7 +187,7 @@ theorem card_fix_wordW_le (l : List (Fin Tag.F4.rank))
 theorem card_fix_QF4_le {s : WeylGroup Tag.F4} (hs : s ∈ QF4) (hs1 : s ≠ 1) :
     Nat.card {z : Fin Tag.F4.rank → ZMod 3 // s ∈ dualWeylStabilizer z} ≤ 9 := by
   obtain ⟨i, j, rfl⟩ := mem_QF4 hs
-  rw [pow_mod_three_of_cube wa_cube i, pow_mod_three_of_cube wb_cube j] at hs1 ⊢
+  rw [pow_eq_pow_mod_three wa_cube i, pow_eq_pow_mod_three wb_cube j] at hs1 ⊢
   have hi : i % 3 < 3 := Nat.mod_lt _ (by norm_num)
   have hj : j % 3 < 3 := Nat.mod_lt _ (by norm_num)
   generalize i % 3 = i' at hi hs1 ⊢
@@ -253,7 +227,7 @@ theorem f4_cube_stab_eq_one {L : Type} [Field L] (A : Subgroup (Fin Tag.F4.rank 
     intro a
     by_cases ha : a ∈ A
     · have : ∀ i, ∃ n : ℕ, a i = a₀ i₀ ^ n := fun i =>
-        Aux.exists_pow_eq_of_pow_three hζ (by simpa using congrFun (hA3 a ha) i)
+        exists_eq_pow_of_pow_three hζ (by simpa using congrFun (hA3 a ha) i)
       choose e he using this
       exact ⟨e, fun _ => he⟩
     · exact ⟨0, fun h => absurd h ha⟩
@@ -324,7 +298,7 @@ theorem f4_cube_stab_eq_one {L : Type} [Field L] (A : Subgroup (Fin Tag.F4.rank 
         have h2 : col a = col b := by
           funext i
           have := congrArg (fun z => charVal z (g • (Pi.single i 1 : Fin Tag.F4.rank → ℤ))) h1
-          simp only [hT, inv_smul_smul, Aux.charVal_single'] at this
+          simp only [hT, inv_smul_smul, RankThree.E6.charVal_single] at this
           exact this
         apply Subtype.ext
         funext i
@@ -365,28 +339,7 @@ section F4Datum
 
 namespace Aux
 
-theorem rootChar_inv' {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
-theorem rootChar_neg' {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  refine eq_inv_of_mul_eq_one_left ?_
-  rw [← rootChar_add, neg_add_cancel, rootChar_zero]
-
 end Aux
-
-theorem diagMap_mem_twistedTorus {τ : Tag} {K : Type} [Field K] [Finite K]
-    {A : Subgroup (adjointGroup τ K)} (D : LangPlaneData τ K A) {x : adjointGroup τ K}
-    (hx : x ∈ A) :
-    diagMap D x ∈ twistedTorusOf (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) D.w)
-      (Units.map (entrywiseHom D.Fr)) := by
-  obtain ⟨t, ht, hte⟩ := D.hc x hx
-  have : diagMap D x = t := by
-    rw [diagMap_apply, ← hte]
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [this]
-  exact ht
 
 theorem eq_bot_of_neg_datum_of_mod_three_eq_one {τ : Tag} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K % 3 = 1) {E₀ : Subgroup (adjointGroup τ K)} (hE₀p : ∀ x ∈ E₀, x ^ 3 = 1)
@@ -394,9 +347,9 @@ theorem eq_bot_of_neg_datum_of_mod_three_eq_one {τ : Tag} {K : Type} [Field K] 
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
-  obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+  obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
   have hT := (mem_twistedTorusOf.1 (diagMap_mem_twistedTorus D hx)).2
-  rw [← ha, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hT
+  rw [← ha, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hT
   have htw := (rootDiagUnit_eq_conj_canonicalRep_iff a _ D.w).1 hT.symm
   have ha3 : a ^ 3 = 1 := by
     apply CFSG.LieType.Chevalley.rootDiagUnit_injective (τ := τ)
@@ -408,13 +361,13 @@ theorem eq_bot_of_neg_datum_of_mod_three_eq_one {τ : Tag} {K : Type} [Field K] 
   have hFa : (fun i => Units.map D.Fr.toMonoidHom (a i)) = a := by
     funext i
     have e : Units.map D.Fr.toMonoidHom (a i) = a i ^ Nat.card K := Units.ext (by simp [D.hFr])
-    rw [e, Aux.pow_mod_three_of_cube (hai3 i), hK, pow_one]
+    rw [e, pow_eq_pow_mod_three (hai3 i), hK, pow_one]
   have hsingle : ∀ i, rootChar a (Pi.single i 1 : Fin τ.rank → ℤ) = a i := fun i => by
     simpa using rootChar_nsmul_single a i 1
   have hai : ∀ i, a i = 1 := by
     intro i
     have h1 := htw (Pi.single i 1)
-    rw [hw, Aux.rootChar_neg', hFa, hsingle] at h1
+    rw [hw, ClassicalInvolution.G2D4Models.rootChar_neg_inv, hFa, hsingle] at h1
     have h2 : a i * a i = 1 := by
       calc a i * a i = a i * (a i)⁻¹ := by rw [h1]
         _ = 1 := mul_inv_cancel _
@@ -437,7 +390,7 @@ theorem f4_regular_datum_w {K : Type} [Field K] [Finite K]
     CFSG.LieType.Chevalley.rootDiagUnit_injective
   have hrange : E₀.map (diagMap D) ≤ (rootDiagUnitHom Tag.F4 (AlgebraicClosure K)).range := by
     rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     exact ⟨a, ha⟩
   have hAmap : A.map (rootDiagUnitHom Tag.F4 (AlgebraicClosure K)) = E₀.map (diagMap D) :=
     Subgroup.map_comap_eq_self hrange
@@ -459,14 +412,14 @@ theorem f4_regular_datum_w {K : Type} [Field K] [Finite K]
     push Not at h
     apply hreg α hα
     intro x hx
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     exact ⟨a, by rw [ha, diagMap_apply], h a ((hmemA a).2 ⟨x, hx, ha.symm⟩)⟩
   have htw : ∀ a ∈ A, ∀ v, rootChar a (D.w • v) =
       rootChar (fun i => Units.map D.Fr.toMonoidHom (a i)) v := by
     intro a ha v
     obtain ⟨x, hx, hxa⟩ := (hmemA a).1 ha
     have hT := (mem_twistedTorusOf.1 (diagMap_mem_twistedTorus D hx)).2
-    rw [hxa, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hT
+    rw [hxa, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hT
     exact (rootDiagUnit_eq_conj_canonicalRep_iff a _ D.w).1 hT.symm v
   have hFra : ∀ a ∈ A, ∀ i, Units.map D.Fr.toMonoidHom (a i) = a i ^ Nat.card K := fun a _ i =>
     Units.ext (by simp [D.hFr])
@@ -477,13 +430,13 @@ theorem f4_regular_datum_w {K : Type} [Field K] [Finite K]
     have hFa : ∀ a ∈ A, (fun i => Units.map D.Fr.toMonoidHom (a i)) = a := by
       intro a ha
       funext i
-      rw [hFra a ha i, Aux.pow_mod_three_of_cube (hcube a ha i), hK, pow_one]
+      rw [hFra a ha i, pow_eq_pow_mod_three (hcube a ha i), hK, pow_one]
     exact f4_cube_stab_eq_one A hA hA3 hreg' fun a ha v => by rw [htw a ha v, hFa a ha]
   · intro hK
     have hFa : ∀ a ∈ A, (fun i => Units.map D.Fr.toMonoidHom (a i)) = a⁻¹ := by
       intro a ha
       funext i
-      rw [hFra a ha i, Aux.pow_mod_three_of_cube (hcube a ha i), hK, Pi.inv_apply]
+      rw [hFra a ha i, pow_eq_pow_mod_three (hcube a ha i), hK, Pi.inv_apply]
       refine eq_inv_of_mul_eq_one_left ?_
       rw [← pow_succ, hcube a ha i]
     have hneg : ∀ u : Fin Tag.F4.rank → ℤ,
@@ -491,14 +444,14 @@ theorem f4_regular_datum_w {K : Type} [Field K] [Finite K]
       rw [inv_smul_eq_iff, CFSG.HardMathSupport.Timmesfeld.CrossChar.f4Neg_smul, neg_neg]
     have hy := f4_cube_stab_eq_one A hA hA3 hreg'
       (y := (CFSG.HardMathSupport.Timmesfeld.CrossChar.f4Neg)⁻¹ * D.w) fun a ha v => by
-        rw [mul_smul, hneg, Aux.rootChar_neg', htw a ha v, hFa a ha, Aux.rootChar_inv', inv_inv]
+        rw [mul_smul, hneg, ClassicalInvolution.G2D4Models.rootChar_neg_inv, htw a ha v, hFa a ha, C14Torus.rootChar_inv_left, inv_inv]
     exact (inv_mul_eq_one.1 hy).symm
 
 theorem threeToralCubeRest_F4_one (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 1)
     (E₀ : Subgroup (adjointGroup .F4 K)) (hE₀ : IsElemAbelian 3 E₀) (hc : Nat.card E₀ = 3 ^ 3)
     (hN : ¬ NormalizesRGroup (ringChar K) E₀) (D : LangPlaneData .F4 K E₀)
     (hreg : ∀ α : Fin Tag.F4.rank → ℤ, IsRoot .F4 α → ¬ D.Kills α) : False :=
-  hN (normalizesRGroup_of_native'
+  hN (ExcHigh.normalizesRGroup_of_native
     (f4_normalizesRNative_of_split_datum D ((f4_regular_datum_w hE₀ hc D hreg).1 hK)))
 
 end F4Datum
@@ -527,8 +480,6 @@ end Residual
 
 section Reduction
 
-theorem mod_three_cases {n : ℕ} (h : ¬ 3 ∣ n) : n % 3 = 1 ∨ n % 3 = 2 := by omega
-
 theorem threeToralCubeRest_F4 : ThreeToralCubeRest .F4 LieTypeIndex.F4 := by
   intro K _ _ hK3 hs E₀ hE₀ hc hN D hreg
   rcases mod_three_cases hK3 with h1 | h2
@@ -551,7 +502,7 @@ theorem seitzThreeResidual4_of_residual5 (h : SeitzThreeResidual5) : SeitzThreeR
     · exact hE7n K h2 hs E₀ hE₀ hc hN hD
   · intro K _ _ hK3 hs E₀ hE₀ hc hN D hreg
     by_cases hw : D.w = 1
-    · exact (hN (normalizesRGroup_of_native' (e8_normalizesRNative_of_split_datum D hw))).elim
+    · exact (hN (ExcHigh.normalizesRGroup_of_native (e8_normalizesRNative_of_split_datum D hw))).elim
     by_cases hneg : ∀ u : Fin Tag.E8.rank → ℤ, D.w • u = -u
     · rcases mod_three_cases hK3 with h1 | h2
       · have hbot := eq_bot_of_neg_datum_of_mod_three_eq_one h1 hE₀.2 D hneg

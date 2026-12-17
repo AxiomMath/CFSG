@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicCover
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsSL
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -96,12 +97,6 @@ theorem apply_mem_center_of_commute_blockSL {b : ι} {w : PiGL E m}
 
 end Blocks
 
-theorem exists_ne_one_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ∃ x : Q, x ≠ 1 := by
-  obtain ⟨a, b, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hQ
-  refine ⟨a, fun ha => hab ?_⟩
-  rw [ha, one_mul, mul_one]
-
 theorem isCyclic_center_GL {k : ℕ} {D : Type*} [Field D] [Finite D] :
     IsCyclic (Subgroup.center (GL (Fin k) D)) := by
   rw [GeneralLinearGroup.center_eq_range_scalar]
@@ -133,7 +128,7 @@ theorem ggModelLayerCyclic_slConjugation {n : ℕ} {F : Type} [Field F] [Finite 
       (blockSL D d b.1).map θ ≤ ι.range := by
     intro b
     have hperf : ⁅blockSL D d b.1, blockSL D d b.1⁆ = blockSL D d b.1 :=
-      CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
         (isPerfect_blockSL b.1 b.2.1 b.2.2)
     rw [← hperf, Subgroup.map_commutator]
     refine (Subgroup.commutator_mono le_top le_top).trans ?_
@@ -187,11 +182,11 @@ theorem ggModelLayerCyclic_slConjugation {n : ℕ} {F : Type} [Field F] [Finite 
     have h := (LayerFacts.ggLayer_of_core (MonoidHom.id (SpecialLinearGroup (Fin n) F))
       (by rw [MonoidHom.ker_id]; exact bot_le) (H := C₀) (C₀ := C₀) (by rw [Subgroup.map_id])
       (by rw [Subgroup.map_id, Subgroup.subgroupOf_self]; infer_instance)
-      (by rw [Subgroup.map_id]; exact CFSG.RankThree.PartOne.KCUnitary.commutator_self_le C₀)
+      (by rw [Subgroup.map_id]; exact Subgroup.commutator_le_self C₀)
       S' hSC₀ hSn hSq hder hZ).1
     rwa [Subgroup.map_id] at h
   set Ly := LargeEvenLayer C₀ with hLy
-  have hEq : CFSG.IsQuasisimple Ly := (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+  have hEq : CFSG.IsQuasisimple Ly := (AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hSE' : ∀ b, S' b ≤ Ly := fun b => by
     rw [hlayer]
     exact le_iSup S' b
@@ -220,13 +215,13 @@ theorem ggModelLayerCyclic_slConjugation {n : ℕ} {F : Type} [Field F] [Finite 
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact hSn b₁ g (largeEvenLayer_le C₀ g.2) x hx
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hEq hNnormal with h | h
-    · obtain ⟨⟨x, hx⟩, hx1⟩ := exists_ne_one_of_isQuasisimple (hSq b₂)
+    · obtain ⟨⟨x, hx⟩, hx1⟩ := GH74.E2.Box.exists_ne_one_of_quasisimple (hSq b₂)
       have hxN : (⟨x, hSE' b₂ hx⟩ : Ly) ∈ (S' b₁).subgroupOf Ly := by
         rw [h]
         exact Subgroup.mem_top _
       rw [Subgroup.mem_subgroupOf] at hxN
       exact hx1 (Subtype.ext (hdisj b₁ b₂ hne x hxN hx))
-    · obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple (hSq b₁)
+    · obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hSq b₁)
       have hxZ := h (show (⟨x, hSE' b₁ hx⟩ : Ly) ∈ (S' b₁).subgroupOf Ly from hx)
       have h1 := Subgroup.mem_center_iff.mp hxZ ⟨y, hSE' b₁ hy⟩
       apply hxy
@@ -236,7 +231,7 @@ theorem ggModelLayerCyclic_slConjugation {n : ℕ} {F : Type} [Field F] [Finite 
     by_contra hemp
     rw [not_nonempty_iff] at hemp
     have hbot : (⨆ b, S' b) = ⊥ := iSup_of_empty _
-    obtain ⟨x, hx1⟩ := exists_ne_one_of_isQuasisimple hEq
+    obtain ⟨x, hx1⟩ := GH74.E2.Box.exists_ne_one_of_quasisimple hEq
     apply hx1
     have hx : (x : SpecialLinearGroup (Fin n) F) ∈
         (⊥ : Subgroup (SpecialLinearGroup (Fin n) F)) := by

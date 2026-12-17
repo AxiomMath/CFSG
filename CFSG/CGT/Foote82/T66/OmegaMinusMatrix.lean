@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote82.T66.CitedBAS
 import CFSG.CGT.Foote82.T66.FaithfulBasic
 import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,45 +16,6 @@ open Matrix CFSG.Open CFSG.Quasithin.G11 CFSG.RankThree.PartTwo
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {m : ℕ}
 
-private theorem glv_mul_apply (a b : GLV V) (v : V) : (a * b) v = a (b v) := rfl
-
-private theorem glv_inv_apply_apply (a : GLV V) (v : V) : a⁻¹ (a v) = v :=
-  a.symm_apply_apply v
-
-private theorem glv_apply_inv_apply (a : GLV V) (v : V) : a (a⁻¹ v) = v :=
-  a.apply_symm_apply v
-
-theorem apply_mem_commSpace {L : Subgroup (GLV V)} {x : GLV V}
-    (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ commSpace L ⊤) :
-    x w ∈ commSpace L ⊤ := by
-  have hle : commSpace L ⊤ ≤ (commSpace L ⊤).comap (x : V →ₗ[ZMod 2] V) := by
-    refine commSpace_le_iff.2 fun k hk u _ => ?_
-    show x (k u - u) ∈ commSpace L ⊤
-    have e : x (k u - u) = (x * k * x⁻¹) (x u) - x u := by
-      rw [map_sub, glv_mul_apply, glv_mul_apply, glv_inv_apply_apply]
-    rw [e]
-    exact sub_mem_commSpace ((Subgroup.mem_normalizer_iff.1 hx k).1 hk) Submodule.mem_top
-  exact hle hw
-
-theorem apply_mem_fixedSpace {L : Subgroup (GLV V)} {x : GLV V}
-    (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ fixedSpace L) :
-    x w ∈ fixedSpace L := by
-  intro k hk
-  have hk' : x⁻¹ * k * x ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hx) k).1 hk
-    simpa using this
-  have := hw _ hk'
-  rw [glv_mul_apply, glv_mul_apply] at this
-  have h2 := congrArg x this
-  rwa [glv_apply_inv_apply] at h2
-
-private theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {e k : G} (he : e * e = 1)
-    (hk : k ∈ Subgroup.zpowers e) : k = 1 ∨ k = e := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have h2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two, he]
-  rw [zpow_eq_zpow_emod n h2]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> rw [h] <;> simp
-
 theorem injective_alpha {L : Subgroup (GLV V)} {α : ↥L →* ↥(omegaMinusTwo m)}
     {β : ↥(commSpace L ⊤) →+ (Fin m ⊕ Fin m ⊕ Fin 2 → ZMod 2)}
     (hβk : ∀ w, β w = 0 ↔ (w : V) ∈ fixedSpace L)
@@ -63,7 +26,7 @@ theorem injective_alpha {L : Subgroup (GLV V)} {α : ↥L →* ↥(omegaMinusTwo
   rw [injective_iff_map_eq_one]
   intro ℓ hℓ
   refine Subtype.ext (hf ℓ ℓ.2 fun w hw => ?_)
-  have hw' : (ℓ : GLV V) w ∈ commSpace L ⊤ := apply_mem_commSpace (Subgroup.le_normalizer ℓ.2) hw
+  have hw' : (ℓ : GLV V) w ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer (Subgroup.le_normalizer ℓ.2) hw
   have h := hrel ℓ ⟨w, hw⟩ ⟨_, hw'⟩ rfl
   rw [hℓ, OneMemClass.coe_one, Units.val_one, one_mulVec] at h
   have h0 : β (⟨_, hw'⟩ - ⟨w, hw⟩) = 0 := by
@@ -77,7 +40,7 @@ theorem exists_matrix {L : Subgroup (GLV V)}
     ∃ D : GL (Fin m ⊕ Fin m ⊕ Fin 2) (ZMod 2), D * D = 1 ∧
       ∀ w w' : ↥(commSpace L ⊤), (w' : V) = d w →
         β w' = (D : Matrix (Fin m ⊕ Fin m ⊕ Fin 2) (Fin m ⊕ Fin m ⊕ Fin 2) (ZMod 2)) *ᵥ β w := by
-  let dU : ↥(commSpace L ⊤) → ↥(commSpace L ⊤) := fun w => ⟨d w, apply_mem_commSpace hd w.2⟩
+  let dU : ↥(commSpace L ⊤) → ↥(commSpace L ⊤) := fun w => ⟨d w, BAS.apply_mem_commSpace_of_normalizer hd w.2⟩
   have hdU_eq : ∀ w₁ w₂, β w₁ = β w₂ → β (dU w₁) = β (dU w₂) := by
     intro w₁ w₂ h
     rw [← sub_eq_zero, ← map_sub, hβk] at h ⊢
@@ -90,7 +53,7 @@ theorem exists_matrix {L : Subgroup (GLV V)}
     Subtype.ext (map_add d (w₁ : V) w₂)
   have hdUdU : ∀ w, dU (dU w) = w := fun w => Subtype.ext (by
     show d (d w) = w
-    rw [← glv_mul_apply, hdd]
+    rw [← BAS.glv_mul_apply, hdd]
     rfl)
   let w₀ := Function.surjInv hβs
   have hw₀ : ∀ x, β (w₀ x) = x := Function.surjInv_eq hβs
@@ -154,7 +117,7 @@ theorem orderOf_dvd {L : Subgroup (GLV V)}
       rw [e, pow_zero, Units.val_one, one_mulVec]
     | succ n ih =>
       refine ⟨fun w hw => by
-        rw [pow_succ', glv_mul_apply]
+        rw [pow_succ', BAS.glv_mul_apply]
         exact hx _ (ih.1 w hw), ?_⟩
       rw [pow_succ', pow_succ']
       exact rel_mul ih.1 hX ih.2
@@ -188,10 +151,10 @@ theorem conj_eq {L : Subgroup (GLV V)} {α : ↥L →* ↥(omegaMinusTwo m)}
   rw [Units.val_mul, Units.val_mul, ext_iff_mulVec]
   intro v
   obtain ⟨w, rfl⟩ := hβs v
-  have hw₁ : d w ∈ commSpace L ⊤ := apply_mem_commSpace hd w.2
+  have hw₁ : d w ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer hd w.2
   have hw₂ : (ℓ : GLV V) (d w) ∈ commSpace L ⊤ :=
-    apply_mem_commSpace (Subgroup.le_normalizer ℓ.2) hw₁
-  have hw₃ : d ((ℓ : GLV V) (d w)) ∈ commSpace L ⊤ := apply_mem_commSpace hd hw₂
+    BAS.apply_mem_commSpace_of_normalizer (Subgroup.le_normalizer ℓ.2) hw₁
+  have hw₃ : d ((ℓ : GLV V) (d w)) ∈ commSpace L ⊤ := BAS.apply_mem_commSpace_of_normalizer hd hw₂
   rw [← mulVec_mulVec, ← mulVec_mulVec, ← hD w ⟨_, hw₁⟩ rfl, ← hrel ℓ ⟨_, hw₁⟩ ⟨_, hw₂⟩ rfl,
     ← hD ⟨_, hw₂⟩ ⟨_, hw₃⟩ rfl]
   refine hrel ℓ' w ⟨_, hw₃⟩ ?_
@@ -212,7 +175,7 @@ theorem finrank_range_add [Finite V] {L : Subgroup (GLV V)}
       Module.finrank (ZMod 2) ↥(BAS.tvComm L d) := by
   have hTU : BAS.tvComm L d ≤ commSpace L ⊤ :=
     sup_le (commSpace_le_iff.2 fun k hk u hu =>
-      (commSpace L ⊤).sub_mem (apply_mem_commSpace ((Subgroup.zpowers_le.2 hd) hk) hu) hu)
+      (commSpace L ⊤).sub_mem (BAS.apply_mem_commSpace_of_normalizer ((Subgroup.zpowers_le.2 hd) hk) hu) hu)
       inf_le_right
   let ψ : ↥(BAS.tvComm L d) →ₗ[ZMod 2] (Fin m ⊕ Fin m ⊕ Fin 2 → ZMod 2) :=
     (β.toZModLinearMap 2).comp (Submodule.inclusion hTU)
@@ -225,7 +188,7 @@ theorem finrank_range_add [Finite V] {L : Subgroup (GLV V)}
           β ⟨u, hu⟩ := by
     intro u hu
     have e : (⟨d u - u, hTU (hdU u hu)⟩ : ↥(commSpace L ⊤)) =
-        ⟨d u, apply_mem_commSpace hd hu⟩ - ⟨u, hu⟩ := rfl
+        ⟨d u, BAS.apply_mem_commSpace_of_normalizer hd hu⟩ - ⟨u, hu⟩ := rfl
     rw [e, map_sub, hD ⟨u, hu⟩ _ rfl, sub_mulVec, one_mulVec]
   have hrange : LinearMap.range ψ = LinearMap.range (mulVecLin
       ((D : Matrix (Fin m ⊕ Fin m ⊕ Fin 2) (Fin m ⊕ Fin m ⊕ Fin 2) (ZMod 2)) - 1)) := by
@@ -238,7 +201,7 @@ theorem finrank_range_add [Finite V] {L : Subgroup (GLV V)}
             (Fin m ⊕ Fin m ⊕ Fin 2) (ZMod 2)) - 1))).comap
             (β.toZModLinearMap 2)).map (commSpace L ⊤).subtype := by
         refine commSpace_le_iff.2 fun k hk u hu => ?_
-        rcases eq_one_or_eq_of_mem_zpowers hdd hk with hk1 | hk1
+        rcases mem_zpowers_involution hdd hk with hk1 | hk1
         · rw [hk1, show (1 : GLV V) u = u from rfl, sub_self]
           exact Submodule.zero_mem _
         · rw [hk1]
@@ -301,7 +264,7 @@ theorem exists_matrix_data [Finite V] {L : Subgroup (GLV V)} (hL : IsOmegaMinusM
     have hαℓi : ((α ℓ⁻¹ : ↥(omegaMinusTwo m)) : GL (Fin m ⊕ Fin m ⊕ Fin 2) (ZMod 2)) = G⁻¹ := by
       rw [map_inv, Subgroup.coe_inv, hαℓ]
     have hU : ∀ x ∈ Subgroup.normalizer (L : Set (GLV V)), ∀ w ∈ commSpace L ⊤,
-        x w ∈ commSpace L ⊤ := fun x hx w hw => apply_mem_commSpace hx hw
+        x w ∈ commSpace L ⊤ := fun x hx w hw => BAS.apply_mem_commSpace_of_normalizer hx hw
     have hℓN : (ℓ : GLV V) ∈ Subgroup.normalizer (L : Set (GLV V)) := Subgroup.le_normalizer ℓ.2
     have hℓiN : ((ℓ⁻¹ : ↥L) : GLV V) ∈ Subgroup.normalizer (L : Set (GLV V)) :=
       Subgroup.le_normalizer (ℓ⁻¹).2

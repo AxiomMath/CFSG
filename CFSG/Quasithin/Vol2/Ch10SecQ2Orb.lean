@@ -26,10 +26,6 @@ theorem cjSub_mul (x y : G) (B : Subgroup G) : cjSub (x * y) B = cjSub x (cjSub 
   ext z
   simp [mem_cjSub, mul_assoc]
 
-theorem cjSub_one (B : Subgroup G) : cjSub 1 B = B := by
-  ext z
-  simp [mem_cjSub]
-
 theorem cjSub_eq_iff {g : G} {V : Subgroup G} :
     cjSub g V = V ↔ g ∈ Subgroup.normalizer (V : Set G) :=
   Subgroup.mem_normalizer_iff_map_conj_eq.symm
@@ -44,7 +40,7 @@ theorem mem_orbF {N V B : Subgroup G} : B ∈ orbF N V ↔ ∃ x ∈ N, cjSub x 
   rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
 
 theorem self_mem_orbF (N V : Subgroup G) : V ∈ orbF N V :=
-  mem_orbF.mpr ⟨1, N.one_mem, cjSub_one V⟩
+  mem_orbF.mpr ⟨1, N.one_mem, U3.GC137.cjSub_one_gc V⟩
 
 theorem cjSub_mem_orbF {N V B : Subgroup G} {x : G} (hx : x ∈ N) (hB : B ∈ orbF N V) :
     cjSub x B ∈ orbF N V := by

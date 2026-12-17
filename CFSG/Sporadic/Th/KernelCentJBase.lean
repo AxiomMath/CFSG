@@ -2,7 +2,6 @@
 module
 
 public import CFSG.Sporadic.Th.KernelCent
-public import CFSG.Sporadic.Th.KernelOrderBase
 public import CFSG.Certificates.Kernel.ThCent.WitSoundBase
 public import CFSG.Certificates.Kernel.Th.Spec.FwdExtBase
 public import CFSG.Certificates.Kernel.Th.SoundnessGenBase

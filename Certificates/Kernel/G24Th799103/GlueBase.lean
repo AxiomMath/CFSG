@@ -16,6 +16,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
 public import CFSG.Sporadic.Co1Block.TwoBComp
+import CFSG.Init.Prelude
 
 @[expose] public section
 
@@ -36,13 +37,9 @@ abbrev Pm := Equiv.Perm (Fin 1365)
 
 theorem g24sz : CFSG.KS.Raw.szOK 1365 11 = true := by quickRfl
 
-theorem band {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
 theorem rep_toPerm {p : Nat} (hp : PP 1365 11 p) :
     Rep 1365 (unpack 1365 11 p) (toPerm 1365 11 p) :=
-  fun x => by rw [Orb.unpack_get x.2, toPerm_apply hp]
+  fun x => by rw [SporSch.unpack_getT x.2, toPerm_apply hp]
 
 theorem permOfArr_unpack {p : Nat} (hp : PP 1365 11 p) :
     permOfArr 1365 (unpack 1365 11 p) = toPerm 1365 11 p := by
@@ -65,10 +62,10 @@ theorem toPerm_TG {k : Nat} (hk : k < 13) (hp : PP 1365 11 (TG.F k)) :
   rw [g24ThArr, TG.eq, hexTable3_sound TG.all k hk, permOfArr_unpack hp]
 
 theorem pp_TG3 : ∀ k < 3, PP 1365 11 (TG.F k) := fun k hk =>
-  pp_of (Orb.allN_iff.1 (band ch799103_iperm).1 k hk)
+  pp_of (Orb.allN_iff.1 (CFSG.and_of ch799103_iperm).1 k hk)
 
 theorem pp_rG : ∀ k < 3, PP 1365 11 (rG k) := fun k hk =>
-  pp_of (Orb.allN_iff.1 (band ch799103_iperm).2 k hk)
+  pp_of (Orb.allN_iff.1 (CFSG.and_of ch799103_iperm).2 k hk)
 
 theorem pp_tau : PP 1365 11 (TG.F 2) := pp_TG3 2 (by norm_num)
 
@@ -230,7 +227,7 @@ theorem toPerm_y : toPerm 1365 11 (LC.S 1) = yBar := by
 theorem mem_D_of_inDK {g : Nat} (hg : PP 1365 11 g) (h : inDK g = true) :
     toPerm 1365 11 g ∈ twoBD := by
   unfold inDK at h
-  obtain ⟨hc, hs⟩ := band h
+  obtain ⟨hc, hs⟩ := CFSG.and_of h
   exact CertificateChecks.KernelG24.Cls27203.mem_of_sift (rep_toPerm hg) hc hs
 
 noncomputable abbrev tau : Pm := toPerm 1365 11 (TG.F 2)
@@ -238,8 +235,8 @@ noncomputable abbrev tau : Pm := toPerm 1365 11 (TG.F 2)
 theorem tau_eq : tau = permOfArr 1365 g24ThTau := toPerm_TG (by norm_num) pp_tau
 
 theorem tau_parts : tau * tau = 1 ∧ tau * xBar * tau ∈ twoBD ∧ tau * yBar * tau ∈ twoBD := by
-  obtain ⟨h12, h3⟩ := band ch799103_itau
-  obtain ⟨h1, h2⟩ := band h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of ch799103_itau
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   have p0 : PP 1365 11 (LC.S 0) := pp_rG 0 (by norm_num)
   have p1 : PP 1365 11 (LC.S 1) := pp_rG 1 (by norm_num)
   refine ⟨?_, ?_, ?_⟩

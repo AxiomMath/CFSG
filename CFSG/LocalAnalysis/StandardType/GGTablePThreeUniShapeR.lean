@@ -29,12 +29,6 @@ section UniShapeAux
 open Matrix Module CFSG CFSG.Assembly CFSG.AGLEmbedding
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LinearGroups CFSG.ClassicalGroups.UnitaryFlag
 
-private theorem uniShapeR_isHermIsometry_iff_stdHermForm {K : Type} [Field K] {f n : ℕ}
-    (h : UnitaryFieldData 2 f K) {A : Matrix (Fin n) (Fin n) K} :
-    IsHermIsometry (2 ^ f) A ↔
-      ∀ x y, stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
-  simp only [IsHermIsometry, stdHermForm_apply, h.bar_apply]
-
 private theorem uniShapeR_isHermIsometry_iff_mem_unitaryI {K : Type} [Field K] [Finite K] [CharP K 2]
     {f n : ℕ} (h : UnitaryFieldData 2 f K) {g : GL (Fin n) K} :
     IsHermIsometry (2 ^ f) (g : Matrix (Fin n) (Fin n) K) ↔
@@ -44,14 +38,14 @@ private theorem uniShapeR_isHermIsometry_iff_mem_unitaryI {K : Type} [Field K] [
   · intro hg
     rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary]
     have hmat := CFSG.StandardType.SUTB.map_bar_transpose_mul_of_isometry h
-      ((uniShapeR_isHermIsometry_iff_stdHermForm h).mp hg)
+      ((isHermIsometry_iff_stdHermForm h).mp hg)
     simpa using hmat
   · intro hg
     rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary] at hg
     have hmat : ((g : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ * (g : Matrix (Fin n) (Fin n) K) =
         1 := by
       simpa using hg
-    exact (uniShapeR_isHermIsometry_iff_stdHermForm h).mpr
+    exact (isHermIsometry_iff_stdHermForm h).mpr
       (CFSG.ComponentClassification.Burgoyne.U.stdHermForm_mulVec h hmat)
 
 private theorem uniShapeR_isometry_mem_normalizer {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
@@ -63,59 +57,6 @@ private theorem uniShapeR_isometry_mem_normalizer {K : Type} [Field K] [Finite K
     CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.unitaryI_le_normalizer h
       ((uniShapeR_isHermIsometry_iff_mem_unitaryI h).mp hg)
   rwa [CFSG.Assembly.largeEvenSUGroup_eq_statedSU]
-
-private theorem uniShapeR_normalizes_of_mem_normalizer {G : Type} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer H) : ∀ k ∈ H, g * k * g⁻¹ ∈ H :=
-  fun k hk => (Subgroup.mem_normalizer_iff.mp hg k).mp hk
-
-private theorem uniShapeR_isConjBy_mul {n q : ℕ} {K : Type} [Field K] {g g' : GL (Fin n) K}
-    {a a' : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g' * k * g'⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h1 : IsConjBy g a) (h2 : IsConjBy g' a') : IsConjBy (g * g') (a * a') := by
-  intro x x' hx
-  let x'' : ↥(LargeEvenSUGroup (Fin n) K q) :=
-    ⟨g' * (x : GL (Fin n) K) * g'⁻¹, hnorm x x.2⟩
-  have hx'' : (x'' : GL (Fin n) K) = g' * (x : GL (Fin n) K) * g'⁻¹ := rfl
-  have h2' : a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x) =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'' := h2 x x'' hx''
-  have h1' : a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' :=
-    h1 x'' x' (by
-      show (x' : GL (Fin n) K) = g * (x'' : GL (Fin n) K) * g⁻¹
-      rw [hx, hx'']
-      group)
-  calc (a * a') (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a (a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)) := rfl
-    _ = a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') := by rw [h2']
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := h1'
-
-private theorem uniShapeR_isConjBy_inv {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a : MulAut (PSUg n K q)} (h1 : IsConjBy g a) : IsConjBy g⁻¹ a⁻¹ := by
-  intro x x' hx
-  have hrel : (x : GL (Fin n) K) = g * (x' : GL (Fin n) K) * g⁻¹ := by rw [hx]; group
-  have h := h1 x' x hrel
-  calc a⁻¹ (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a⁻¹ (a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x')) := by rw [← h]
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-
-private theorem uniShapeR_isConjBy_mul_central_iff {n q : ℕ} {K : Type} [Field K] {s : GL (Fin n) K}
-    (hs : ∀ x : GL (Fin n) K, s * x = x * s) {A : GL (Fin n) K} {a : MulAut (PSUg n K q)} :
-    IsConjBy (s * A) a ↔ IsConjBy A a := by
-  have hrel_eq : ∀ x : GL (Fin n) K, (s * A) * x * (s * A)⁻¹ = A * x * A⁻¹ := by
-    intro x
-    rw [_root_.mul_inv_rev]
-    calc (s * A) * x * (A⁻¹ * s⁻¹) = s * (A * x * A⁻¹) * s⁻¹ := by group
-      _ = A * x * A⁻¹ := by rw [hs]; group
-  constructor
-  · intro h x x' hx
-    exact h x x' (by
-      show (x' : GL (Fin n) K) = (s * A) * (x : GL (Fin n) K) * (s * A)⁻¹
-      rw [hx, hrel_eq x])
-  · intro h x x' hx
-    exact h x x' (by
-      show (x' : GL (Fin n) K) = A * (x : GL (Fin n) K) * A⁻¹
-      rw [hx, ← hrel_eq x])
 
 end UniShapeAux
 
@@ -145,8 +86,8 @@ theorem uniR_shape {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} (hK :
         uniShapeR_isometry_mem_normalizer h (hL.iso g hg)
       have hnormg := uniShapeR_normalizes_of_mem_normalizer hgN
       have hga3 : IsConjBy (g ^ 3) (a ^ 3) := by
-        have h2 : IsConjBy (g * g) (a * a) := uniShapeR_isConjBy_mul hnormg hga hga
-        have h3 : IsConjBy ((g * g) * g) ((a * a) * a) := uniShapeR_isConjBy_mul hnormg h2 hga
+        have h2 : IsConjBy (g * g) (a * a) := uniCubeRank_isConjBy_mul hnormg hga hga
+        have h3 : IsConjBy ((g * g) * g) ((a * a) * a) := uniCubeRank_isConjBy_mul hnormg h2 hga
         simpa [pow_succ, pow_two] using h3
       have hconj : IsConjBy (g ^ 3) (1 : MulAut (PSUg 3 K (2 ^ f))) := by
         rw [← hR.elem.2 a ha]
@@ -168,11 +109,11 @@ theorem uniR_shape {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} (hK :
       have hnormgi := uniShapeR_normalizes_of_mem_normalizer (Subgroup.inv_mem _ hgN)
       have hnormk := uniShapeR_normalizes_of_mem_normalizer hkN
       have hnormki := uniShapeR_normalizes_of_mem_normalizer (Subgroup.inv_mem _ hkN)
-      have hgk : IsConjBy (g * k) (a * b) := uniShapeR_isConjBy_mul hnormk hga hkb
+      have hgk : IsConjBy (g * k) (a * b) := uniCubeRank_isConjBy_mul hnormk hga hkb
       have hgki : IsConjBy (g * k * g⁻¹) (a * b * a⁻¹) :=
-        uniShapeR_isConjBy_mul hnormgi hgk (uniShapeR_isConjBy_inv hga)
+        uniCubeRank_isConjBy_mul hnormgi hgk (uniCubeRank_isConjBy_inv hga)
       have hfinal : IsConjBy (g * k * g⁻¹ * k⁻¹) (a * b * a⁻¹ * b⁻¹) :=
-        uniShapeR_isConjBy_mul hnormki hgki (uniShapeR_isConjBy_inv hkb)
+        uniCubeRank_isConjBy_mul hnormki hgki (uniCubeRank_isConjBy_inv hkb)
       have hab : a * b = b * a := CFSG.Open.IsElemAbelian.comm hR.elem ha hb
       have hone : a * b * a⁻¹ * b⁻¹ = 1 := by rw [hab]; group
       have hconj : IsConjBy (g * k * g⁻¹ * k⁻¹) (1 : MulAut (PSUg 3 K (2 ^ f))) := by
@@ -198,8 +139,8 @@ theorem uniR_shape {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} (hK :
         d * k * d⁻¹ ∈ LargeEvenSUGroup (Fin N) K (2 ^ f) :=
       uniShapeR_normalizes_of_mem_normalizer (uniShapeR_isometry_mem_normalizer h (hL.iso d hdA))
     have hδ3 : IsConjBy (d ^ 3) (δ' ^ 3) := by
-      have h2 : IsConjBy (d * d) (δ' * δ') := uniShapeR_isConjBy_mul hnormd hδ hδ
-      have h3 : IsConjBy ((d * d) * d) ((δ' * δ') * δ') := uniShapeR_isConjBy_mul hnormd h2 hδ
+      have h2 : IsConjBy (d * d) (δ' * δ') := uniCubeRank_isConjBy_mul hnormd hδ hδ
+      have h3 : IsConjBy ((d * d) * d) ((δ' * δ') * δ') := uniCubeRank_isConjBy_mul hnormd h2 hδ
       simpa [pow_succ, pow_two] using h3
     have hconj : IsConjBy (d ^ 3) (1 : MulAut (PSUg N K (2 ^ f))) := by
       rw [← hR.elem.2 δ' hR.mem]
@@ -231,7 +172,7 @@ theorem uniR_shape {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} (hK :
         have hone : (s⁻¹) ^ 3 * c = 1 := by rw [← hsc]; group
         rw [hone, map_one]
       have hδ₁ : IsConjBy d₁ δ' :=
-        (uniShapeR_isConjBy_mul_central_iff (s := Matrix.GeneralLinearGroup.scalar (Fin N) s⁻¹)
+        (isConjBy_mul_central_iff (s := Matrix.GeneralLinearGroup.scalar (Fin N) s⁻¹)
           hscomm (A := d) (a := δ')).mpr hδ
       exact uniR_cube hK hq3 hN4 hR hL hcard hd₁A hd₁3 hδ₁
     ·

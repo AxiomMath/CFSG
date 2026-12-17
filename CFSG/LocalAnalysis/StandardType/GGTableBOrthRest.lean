@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,7 +31,7 @@ theorem endNode_data (hZ : Subgroup.center R = ⊥) (hZp : GGCenterPrime p R)
     ∃ r, GGTorusLift p r R ∧ GGEndNodeAdm p r R (LargeEvenInnSet R) := by
   refine ⟨r, hT, TableBUR.ggEndNodeAdm_of_eltAdm (fun _ hφ => hφ) hZ ?_ hE⟩
   intro L' _ _ ψ hψ hker hperf
-  rw [TableBUR.ker_eq_center_of_surjective hψ hker hZ]
+  rw [ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ]
   exact hZp L' ψ hψ hker hperf
 
 end Data

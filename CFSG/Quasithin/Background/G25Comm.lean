@@ -38,6 +38,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -122,15 +125,6 @@ theorem mul_self_mem_iSup {ι : Type*} (N J : Subgroup G)
     rw [this]
     exact N.inv_mem ih
 
-theorem iSup_fin_three (f : Fin 3 → Subgroup G) : ⨆ k, f k = f 0 ⊔ f 1 ⊔ f 2 := by
-  apply le_antisymm
-  · refine iSup_le fun k => ?_
-    fin_cases k
-    · exact le_sup_left.trans le_sup_left
-    · exact le_sup_right.trans le_sup_left
-    · exact le_sup_right
-  · exact sup_le (sup_le (le_iSup f 0) (le_iSup f 1)) (le_iSup f 2)
-
 structure TripleGrp (I S : Subgroup G) (Uk : Fin 3 → Subgroup G) : Prop where
   I_eq : I = Uk 0 ⊔ Uk 1 ⊔ Uk 2
   S_norm : ∀ x ∈ I, ∀ y ∈ S, x * y * x⁻¹ ∈ S
@@ -160,16 +154,11 @@ theorem S₂_le_Uk (k : Fin 3) : S₂ Uk ≤ Uk k := by
 
 theorem mem_S₂_of_forall {x : G} (hx : ∀ k, x ∈ Uk k) : x ∈ S₂ Uk := ⟨⟨hx 0, hx 1⟩, hx 2⟩
 
-theorem fin_three_cases (i j k m : Fin 3) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    m = i ∨ m = j ∨ m = k := by
-  revert i j k m
-  decide
-
 theorem inf_inf_le_S₂ {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     Uk i ⊓ Uk j ⊓ Uk k ≤ S₂ Uk := by
   intro x hx
   refine mem_S₂_of_forall fun m => ?_
-  rcases fin_three_cases i j k m hij hik hjk with rfl | rfl | rfl
+  rcases eq_or_eq_or_eq_of_distinct i j k m hij hik hjk with rfl | rfl | rfl
   · exact hx.1.1
   · exact hx.1.2
   · exact hx.2
@@ -257,8 +246,8 @@ theorem comm_S₃_S {a b : G} (ha : a ∈ S₃ S Uk) (hb : b ∈ S) : ⁅a, b⁆
   let A : Fin 3 → Subgroup G :=
     ![W S Uk 0 ⊓ W S Uk 1, W S Uk 0 ⊓ W S Uk 2, W S Uk 1 ⊓ W S Uk 2]
   let B : Fin 3 → Subgroup G := fun k => W S Uk k
-  have hA : (⨆ i, A i) = S₃ S Uk := by rw [iSup_fin_three]; rfl
-  have hB : (⨆ k, B k) = S := by rw [iSup_fin_three]; exact h.S_eq.symm
+  have hA : (⨆ i, A i) = S₃ S Uk := by rw [iSup_fin_three_subgroup]; rfl
+  have hB : (⨆ k, B k) = S := by rw [iSup_fin_three_subgroup]; exact h.S_eq.symm
   refine comm_mem_iSup (S₂ Uk) S (fun x hx z hz => h.S₂_norm x (h.S_le_I hx) z hz) A B ?_ ?_ ?_
     a (hA ▸ ha) b (hB ▸ hb)
   · intro i
@@ -282,7 +271,7 @@ theorem S₃_norm_S {s y : G} (hs : s ∈ S) (hy : y ∈ S₃ S Uk) : s * y * s�
 
 theorem S_abel {a b : G} (ha : a ∈ S) (hb : b ∈ S) : ⁅a, b⁆ ∈ S₃ S Uk := by
   let B : Fin 3 → Subgroup G := fun k => W S Uk k
-  have hB : (⨆ k, B k) = S := by rw [iSup_fin_three]; exact h.S_eq.symm
+  have hB : (⨆ k, B k) = S := by rw [iSup_fin_three_subgroup]; exact h.S_eq.symm
   refine comm_mem_iSup (S₃ S Uk) S (fun x hx z hz => h.S₃_norm_S hx hz) B B (fun k => inf_le_right)
     (fun k => inf_le_right) ?_ a (hB ▸ ha) b (hB ▸ hb)
   intro i j a ha b hb
@@ -293,7 +282,7 @@ theorem S_abel {a b : G} (ha : a ∈ S) (hb : b ∈ S) : ⁅a, b⁆ ∈ S₃ S U
 
 theorem S_sq {a : G} (ha : a ∈ S) : a * a ∈ S₃ S Uk := by
   let B : Fin 3 → Subgroup G := fun k => W S Uk k
-  have hB : (⨆ k, B k) = S := by rw [iSup_fin_three]; exact h.S_eq.symm
+  have hB : (⨆ k, B k) = S := by rw [iSup_fin_three_subgroup]; exact h.S_eq.symm
   refine mul_self_mem_iSup (S₃ S Uk) S (fun x hx z hz => h.S₃_norm_S hx hz) B
     (fun k => inf_le_right) (fun a ha b hb => h.S_abel (hB ▸ ha) (hB ▸ hb)) ?_ a (hB ▸ ha)
   intro i a ha
@@ -302,7 +291,7 @@ theorem S_sq {a : G} (ha : a ∈ S) : a * a ∈ S₃ S Uk := by
 theorem S₃_sq {a : G} (ha : a ∈ S₃ S Uk) : a * a ∈ S₂ Uk := by
   let A : Fin 3 → Subgroup G :=
     ![W S Uk 0 ⊓ W S Uk 1, W S Uk 0 ⊓ W S Uk 2, W S Uk 1 ⊓ W S Uk 2]
-  have hA : (⨆ i, A i) = S₃ S Uk := by rw [iSup_fin_three]; rfl
+  have hA : (⨆ i, A i) = S₃ S Uk := by rw [iSup_fin_three_subgroup]; rfl
   have hAS : ∀ i, A i ≤ S := by
     intro i
     fin_cases i
@@ -316,15 +305,6 @@ theorem S₃_sq {a : G} (ha : a ∈ S₃ S Uk) : a * a ∈ S₂ Uk := by
   · exact h.sq_U 0 a ha.1.1
   · exact h.sq_U 0 a ha.1.1
   · exact h.sq_U 1 a ha.1.1
-
-omit h in
-theorem le_normalizer_of_forall_conj {X K : Subgroup G} (hK : ∀ x ∈ X, ∀ w ∈ K, x * w * x⁻¹ ∈ K) :
-    X ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => hK x hx w hw, fun hw => ?_⟩
-  simpa [mul_assoc] using hK x⁻¹ (X.inv_mem hx) _ hw
 
 theorem S_le_normalizer_Wij {i j : Fin 3} :
     S ≤ Subgroup.normalizer ((W S Uk i ⊓ W S Uk j : Subgroup G) : Set G) :=
@@ -404,7 +384,7 @@ theorem U_inf_normalizer_le {a c : Fin 3} (hac : a ≠ c) :
     · subst hq
       exact hmul _ (h.comm_U q x hx.1 y hy.2.1) (by group)
     have hcy : y ∈ W S Uk c := by
-      rcases fin_three_cases a p q c (Ne.symm hp) (Ne.symm hq) hpq with hca | hcp | hcq
+      rcases eq_or_eq_or_eq_of_distinct a p q c (Ne.symm hp) (Ne.symm hq) hpq with hca | hcp | hcq
       · exact absurd hca.symm hac
       · rw [hcp]; exact hy.1
       · rw [hcq]; exact hy.2

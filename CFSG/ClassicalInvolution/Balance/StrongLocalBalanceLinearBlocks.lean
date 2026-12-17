@@ -207,7 +207,7 @@ theorem isQuasisimple_SL_of_two_le [Finite k] {m : ℕ} (hm : 2 ≤ m) (h4 : 4 �
 
 theorem isQuasisimple_coordBlockSL [Finite k] {J : Finset (Fin n)} (hJ : 2 ≤ J.card)
     (h4 : 4 ≤ Nat.card k) : CFSG.Open.IsQuasisimple (coordBlockSL k J) :=
-  Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     ((MonoidHom.ofInjective (blockSLOn_injective (k := k) J)).trans
       (MulEquiv.subgroupCongr (range_blockSLOn J))).symm
     (isQuasisimple_SL_of_two_le hJ h4)
@@ -339,7 +339,7 @@ theorem isComponentOf_block_centralizer [Finite k] (h2 : (2 : k) ≠ 0) (h4 : 4 
       intro i hi j hj
       rw [mem_coordSet] at hi hj
       rw [hi, hj]
-    refine ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle ?_,
+    refine ⟨hle, Quasithin.A3.subnormal_of_normal hle ?_,
       isQuasisimple_coordBlockSL hcard h4⟩
     rw [Subgroup.normal_subgroupOf_iff hle]
     intro s y hs hy

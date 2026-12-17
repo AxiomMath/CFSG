@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2Fac
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2Br
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22finA
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -31,8 +32,8 @@ theorem repFixedSpace_comp_subtype {G : Type} [Group G] (ρ : Representation (ZM
 
 theorem isIrreducible_comp_equiv {K : Type} [Group K] (σ : Representation (ZMod 2) H X)
     (f : K ≃* H) (h : σ.IsIrreducible) : Representation.IsIrreducible (σ.comp f.toMonoidHom) := by
-  obtain ⟨hnt, hU⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ).mp h
-  refine (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mpr
+  obtain ⟨hnt, hU⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ).mp h
+  refine (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mpr
     ⟨hnt, fun U hU' => hU U fun g u hu => ?_⟩
   simpa using hU' (f.symm g) u hu
 
@@ -51,7 +52,7 @@ theorem NoTrivSec.exists_ne_one [Nontrivial X] {σ : Representation (ZMod 2) K X
 theorem NoTrivSec.injective [Nontrivial X] [Finite F] [CharP F 2]
     {σ : Representation (ZMod 2) K X} (h : NoTrivSec σ) (h4 : 4 ≤ Nat.card F)
     (e : K ≃* SL(2, F)) : Function.Injective (σ.comp e.symm.toMonoidHom) := by
-  have := CFSG.LocalAnalysis.UniquenessCase.UC22.P22y.isSimpleGroup_sl2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (σ.comp e.symm.toMonoidHom).ker with h0 | h0
   · exact (MonoidHom.ker_eq_bot_iff _).mp h0
   · obtain ⟨g, hg⟩ := h.exists_ne_one e
@@ -69,7 +70,7 @@ theorem two_mul_le_finrank_of_invariant [Finite X] [Fintype F] [CharP F 2] (e : 
     NoTrivSec.sub (ι := MonoidHom.id K) (by rwa [MonoidHom.comp_id]) U
   rw [MonoidHom.comp_id] at hNT
   have : Nontrivial U.toSubmodule :=
-    ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hU).1
+    ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hU).1
   exact (two_mul_le_finrank hn hF _ (isIrreducible_comp_equiv _ e.symm hU)
     (hNT.exists_ne_one e)).trans (Submodule.finrank_mono hUY)
 
@@ -95,7 +96,7 @@ theorem trichotomy_incL (ht : t * t = 1) (e : ↥L ≃* SL(2, F)) {n : ℕ} (hn 
             ((σ.comp (incL L t)).comp e.symm.toMonoidHom)) ∨
         (∃ s, n = 2 * s ∧ 3 * s ≤
           Module.finrank (ZMod 2) Y - Module.finrank (ZMod 2) (repFixedSpace σ {tElt L t}))) := by
-  have : Nontrivial Y := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hirr).1
+  have : Nontrivial Y := ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hirr).1
   have h4 : 4 ≤ Nat.card F := by
     rw [Nat.card_eq_fintype_card, hF]
     calc 4 = 2 ^ 2 := by norm_num
@@ -179,7 +180,7 @@ theorem k147L2N_holds : K147L2N := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have := P22y.isSimpleGroup_sl2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   have hnt : ∃ l ∈ L, ρ l ≠ 1 := by
     obtain ⟨g, hg⟩ := exists_ne (1 : SL(2, F))
     refine ⟨(e.symm g : G), (e.symm g).2, fun h => hg ?_⟩
@@ -236,7 +237,7 @@ theorem k147L2N_holds : K147L2N := by
             (by omega) hl e hTop (restr ρ hTop) (fun _ _ => rfl)
             (isOrthModule_of_equiv ho Submodule.topEquiv.toAddEquiv (fun _ _ => rfl))))⟩)
         · refine Or.inr (Or.inr ⟨rfl, hL2, secIrr_of_card ρ hTop ?_ fun C _ hC =>
-            ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hL).2 C
+            ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hL).2 C
               fun g u hu => hC g g.2 u hu⟩)
           rw [natCard_eq_two_pow, finrank_top, h8]
       · exact Or.inr (Or.inl ⟨s, hs, Or.inl (secSum_one (natOmegaMinus4_of_isOrthModule ρ
@@ -246,17 +247,17 @@ theorem k147L2N_holds : K147L2N := by
     · have := two_mul_le_finrank_of_invariant e (by omega) hF' (π.comp (incL L t)) hNT hY₀ hY₀0
       omega
   ·
-    have hVnt : Nontrivial V := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
+    have hVnt : Nontrivial V := ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).1
     obtain ⟨U, hU, hU0, hUt⟩ : ∃ U : Submodule (ZMod 2) V, (∀ h, ∀ u ∈ U, π h u ∈ U) ∧
         U ≠ ⊥ ∧ U ≠ ⊤ := by
       by_contra hc
       push Not at hc
-      exact hπ ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff π).mpr
+      exact hπ ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff π).mpr
         ⟨hVnt, fun U hU => or_iff_not_imp_left.mpr (hc U hU)⟩)
     obtain ⟨U', hU'U, hU'⟩ := exists_irreducible_sub π hU hU0
     have hU'top : U'.toSubmodule ≠ ⊤ := fun h => hUt (top_le_iff.mp (by rw [← h]; exact hU'U))
     have : Nontrivial U'.toSubmodule :=
-      ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hU').1
+      ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hU').1
     have : Finite (V ⧸ U'.toSubmodule) := Finite.of_surjective _ (Submodule.mkQ_surjective _)
     have : Nontrivial (V ⧸ U'.toSubmodule) := Submodule.Quotient.nontrivial_iff.mpr hU'top
     have hNTU := NoTrivSec.sub hNT U'

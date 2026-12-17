@@ -5,6 +5,14 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Count
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Restrict
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Consistency
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma51
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.OddStandard.Solomon75Sec6Defs
+import CFSG.Shared.LocalAnalysis.OddStandard.Solomon75Sec6Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -19,43 +27,9 @@ section Toolkit
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-private theorem bc_sq {g : X} (hg : orderOf g = 2) : g ^ 2 = 1 := by
-  rw [← hg]
-  exact pow_orderOf_eq_one g
-
-omit [Finite X] in
-private theorem bc_mul_self {g : X} (hg : orderOf g = 2) : g * g = 1 := by
-  rw [← sq]
-  exact bc_sq hg
-
-omit [Finite X] in
-private theorem bc_comm_of_mem_cen {a b : X} (h : a ∈ cen b) : a * b = b * a :=
-  Subgroup.mem_centralizer_singleton_iff.1 h
-
-omit [Finite X] in
-private theorem bc_mem_cen_symm {a b : X} (h : a ∈ cen b) : b ∈ cen a :=
-  Subgroup.mem_centralizer_singleton_iff.2 (bc_comm_of_mem_cen h).symm
-
-omit [Finite X] in
 private theorem bc_conj_mem {S : Subgroup X} {c h : X} (hc : c ∈ normalizer (S : Set X))
     (hh : h ∈ S) : c * h * c⁻¹ ∈ S :=
   (Subgroup.mem_normalizer_iff.1 hc h).1 hh
-
-omit [Finite X] in
-private theorem bc_comm_mem_of_mem {O : Subgroup X} {o g : X} (ho : o ∈ O)
-    (hg : g ∈ normalizer (O : Set X)) : ⁅o, g⁆ ∈ O := by
-  have : ⁅o, g⁆ = o * (g * o⁻¹ * g⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [this]
-  exact O.mul_mem ho (bc_conj_mem hg (O.inv_mem ho))
-
-private theorem bc_not_mem_of_odd {Y : Type*} [Group Y] {O : Subgroup Y} (hO : Odd (Nat.card O))
-    {g : Y} (hg : orderOf g = 2) : g ∉ O := by
-  intro hgO
-  have h1 : orderOf (⟨g, hgO⟩ : ↥O) ∣ Nat.card O := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk, hg] at h1
-  exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h1)
 
 private def bcComm (N : Subgroup X) (g : X) : Subgroup X where
   carrier := {k | k ∈ normalizer (N : Set X) ∧ ⁅k, g⁆ ∈ N}
@@ -87,7 +61,7 @@ private theorem bc_centModOdd_of_cover {F R : Subgroup X} {g : X} (hRF : R ≤ F
     (hcov : F = oddCoreOf F ⊔ R) (hgO : g ∈ normalizer (oddCoreOf F : Set X))
     (hR : ∀ r ∈ R, ⁅r, g⁆ ∈ oddCoreOf F) : CentModOdd F g := by
   have hle : oddCoreOf F ⊔ R ≤ bcComm (oddCoreOf F) g := by
-    refine sup_le (fun o ho => bc_mem_bcComm (le_normalizer ho) (bc_comm_mem_of_mem ho hgO))
+    refine sup_le (fun o ho => bc_mem_bcComm (le_normalizer ho) (comm_mem_of_normalizer ho hgO))
       (fun r hr => bc_mem_bcComm (le_normalizer_oddCoreOf F (hRF hr)) (hR r hr))
   intro a ha
   have ha' : a ∈ oddCoreOf F ⊔ R := by
@@ -96,114 +70,21 @@ private theorem bc_centModOdd_of_cover {F R : Subgroup X} {g : X} (hRF : R ≤ F
   exact (hle ha').2
 
 omit [Finite X] in
-private theorem bc_cov {E K : Subgroup X} (hEK : E ≤ K)
-    (hcov : E.subgroupOf K ⊔ pPrimeCore 2 ↥K = ⊤) : K = oddCoreOf K ⊔ E :=
-  ((covers_subgroupOf_iff hEK).1 hcov).symm.trans (sup_comm _ _)
-
-private theorem bc_oddCoreOf_le_of_cov {F K : Subgroup X} (hFK : F ≤ K)
-    (hcov : F.subgroupOf K ⊔ pPrimeCore 2 ↥K = ⊤) : oddCoreOf F ≤ oddCoreOf K := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let φ : ↥F →* ↥K ⧸ pPrimeCore 2 ↥K :=
-    (QuotientGroup.mk' (pPrimeCore 2 ↥K)).comp (Subgroup.inclusion hFK)
-  have hφ : Function.Surjective φ := by
-    intro x
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-    have hx : x ∈ F.subgroupOf K ⊔ pPrimeCore 2 ↥K := hcov ▸ Subgroup.mem_top x
-    obtain ⟨f, hf, o, ho, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
-    refine ⟨⟨(f : X), hf⟩, ?_⟩
-    have h1 : (QuotientGroup.mk (f * o) : ↥K ⧸ pPrimeCore 2 ↥K) = QuotientGroup.mk f := by
-      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff o).2 ho, mul_one]
-    rw [h1]
-    rfl
-  have hN : ((pPrimeCore 2 ↥F).map φ).Normal := Subgroup.Normal.map inferInstance φ hφ
-  have hcard : Nat.card ((pPrimeCore 2 ↥F).map φ) ∣ Nat.card (pPrimeCore 2 ↥F) :=
-    Subgroup.card_map_dvd _ _
-  have hle : (pPrimeCore 2 ↥F).map φ ≤ pPrimeCore 2 (↥K ⧸ pPrimeCore 2 ↥K) :=
-    le_sSup ⟨hN, Nat.Coprime.coprime_dvd_right hcard pPrimeCore_coprime_card⟩
-  rw [pPrimeCore_quotient_pPrimeCore_eq_bot] at hle
-  rintro _ ⟨a, ha, rfl⟩
-  have h2 : φ a = 1 := Subgroup.mem_bot.1 (hle ⟨a, ha, rfl⟩)
-  exact ⟨Subgroup.inclusion hFK a, (QuotientGroup.eq_one_iff (Subgroup.inclusion hFK a)).1 h2,
-    rfl⟩
-
-omit [Finite X] in
-private theorem bc_isPCompIn {n : ℕ} {H L : Subgroup X} (hL : Sec6KComp X n H L) :
-    IsPCompIn 2 H L := by
-  rcases hL with ⟨⟨u, hu⟩, -⟩ | ⟨hM, -⟩
-  · exact hu.2.2.1
-  · exact hM.1
-
-private theorem bc_isTwoGenQuasi {H L : Subgroup X} (hL : IsPCompIn 2 H L) :
-    IsTwoGenQuasi ↥L :=
-  (isTwoGenQuasi_subgroupOf_iff hL.1).1 (isPComponent_two_iff.1 hL.2).2
-
-omit [Finite X] in
-private theorem bc_le_sec6K {n : ℕ} {H L : Subgroup X} (hL : Sec6KComp X n H L) :
-    L ≤ Sec6K X n H :=
-  le_sSup (s := {L | Sec6KComp X n H L}) hL
-
-omit [Finite X] in
-private theorem bc_le_sec6M {n : ℕ} {H M : Subgroup X} (hM : Sec6MComp X n H M) :
-    M ≤ Sec6M X n H :=
-  le_sSup (s := {M | Sec6MComp X n H M}) hM
-
-omit [Finite X] in
 private theorem bc_sec6K_le {n : ℕ} {H : Subgroup X} : Sec6K X n H ≤ H := by
   unfold Sec6K
-  exact sSup_le fun L hL => (bc_isPCompIn hL).1
+  exact sSup_le fun L hL => (ctl_isPCompIn hL).1
 
 omit [Finite X] in
 private theorem bc_sec6M_le {n : ℕ} {H : Subgroup X} : Sec6M X n H ≤ H := by
   unfold Sec6M
   exact sSup_le fun L hL => hL.1.1.1
 
-omit [Finite X] in
-private theorem bc_conj_mem' {M : Subgroup X} {g : X} (hg : ∀ m ∈ M, ⁅m, g⁆ ∈ M) {x : X}
-    (hx : x ∈ M) : g * x * g⁻¹ ∈ M := by
-  have h1 := M.mul_mem hx (hg x⁻¹ (M.inv_mem hx))
-  have h2 : x * ⁅x⁻¹, g⁆ = g * x * g⁻¹ := by
-    rw [commutatorElement_def]
-    group
-  rwa [h2] at h1
-
-omit [Finite X] in
-private theorem bc_mem_normalizer {M : Subgroup X} {j : X} (h : ∀ m ∈ M, ⁅m, j⁆ ∈ M)
-    (h' : ∀ m ∈ M, ⁅m, j⁻¹⁆ ∈ M) : j ∈ normalizer (M : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨bc_conj_mem' h, fun hx => ?_⟩
-  have := bc_conj_mem' h' hx
-  rwa [show j⁻¹ * (j * x * j⁻¹) * j⁻¹⁻¹ = x by group] at this
-
-private theorem bc_comm_mem {H M J : Subgroup X} (hM : IsPCompIn 2 H M)
-    (hJ : IsPCompIn 2 H J) (hne : M ≠ J) {m j : X} (hm : m ∈ M) (hj : j ∈ J) :
-    ⁅m, j⁆ ∈ oddCoreOf M := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hne' : M.subgroupOf H ≠ J.subgroupOf H := by
-    intro h
-    apply hne
-    rw [Subgroup.subgroupOf_inj, inf_of_le_left hM.1, inf_of_le_left hJ.1] at h
-    exact h
-  obtain ⟨-, -, hcore, -⟩ :=
-    (distinct_p_components_core_commutation 2 Nat.prime_two _ _ hM.2 hJ.2).2 hne'
-  have hc : ⁅(⟨m, hM.1 hm⟩ : ↥H), (⟨j, hJ.1 hj⟩ : ↥H)⁆ ∈
-      (pPrimeCore 2 ↥(M.subgroupOf H)).map (M.subgroupOf H).subtype :=
-    (hcore.trans inf_le_left) (Subgroup.commutator_mem_commutator hm hj)
-  obtain ⟨y, hy, hyeq⟩ := hc
-  let e : ↥(M.subgroupOf H) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hM.1
-  have hey : e y ∈ pPrimeCore 2 ↥M := by
-    rw [← pPrimeCore_map_iso 2 e]
-    exact ⟨y, hy, rfl⟩
-  refine ⟨e y, hey, ?_⟩
-  change ((y : ↥H) : X) = ⁅m, j⁆
-  exact congrArg Subtype.val hyeq
-
 private theorem bc_mem_normalizer_of_isPCompIn {H M J : Subgroup X} (hM : IsPCompIn 2 H M)
     (hJ : IsPCompIn 2 H J) {j : X} (hj : j ∈ J) : j ∈ normalizer (M : Set X) := by
   by_cases hMJ : M = J
   · subst hMJ
     exact le_normalizer hj
-  · exact bc_mem_normalizer (fun m hm => oddCoreOf_le M (bc_comm_mem hM hJ hMJ hm hj))
+  · exact cn_mem_normalizer (fun m hm => oddCoreOf_le M (bc_comm_mem hM hJ hMJ hm hj))
       (fun m hm => oddCoreOf_le M (bc_comm_mem hM hJ hMJ hm (J.inv_mem hj)))
 
 private theorem bc_mem_centralizerSection {H M J : Subgroup X} (hM : IsPCompIn 2 H M)
@@ -213,28 +94,17 @@ private theorem bc_mem_centralizerSection {H M J : Subgroup X} (hM : IsPCompIn 2
     mem_normalizer_oddCoreOf_of_mem_normalizer (bc_mem_normalizer_of_isPCompIn hM hJ hj),
     fun _ hm => bc_comm_mem hM hJ hne hm hj⟩
 
-private theorem bc_sec6K_le_normalizer {n : ℕ} {H G : Subgroup X} (hG : Sec6KComp X n H G) :
-    Sec6K X n H ≤ normalizer (G : Set X) := by
-  unfold Sec6K
-  exact sSup_le fun J hJ _ hj =>
-    bc_mem_normalizer_of_isPCompIn (bc_isPCompIn hG) (bc_isPCompIn hJ) hj
-
 private theorem bc_oddCoreOf_le_oddCoreOf_sec6K {n : ℕ} {b : X} {F : Subgroup X}
     (hF : Sec6KComp X n (cen b) F) : oddCoreOf F ≤ oddCoreOf (Sec6K X n (cen b)) := by
-  have hFK : F ≤ Sec6K X n (cen b) := bc_le_sec6K hF
-  have hpc := bc_isPCompIn hF
+  have hFK : F ≤ Sec6K X n (cen b) := restr_le_sec6K hF
+  have hpc := ctl_isPCompIn hF
   have h1 : oddCoreOf F ≤ oddCoreOf (cen b) :=
     pPrimeCoreOf_le_oddCoreOf hpc.1 (isPComponent_two_iff.1 hpc.2).1
   have h2 : oddCoreOf (cen b) ⊓ Sec6K X n (cen b) ≤ oddCoreOf (Sec6K X n (cen b)) := by
     refine le_oddCoreOf_of_normalized inf_le_right (fun k hk => ?_)
       ((odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
-    exact mem_normalizer_inf (le_normalizer_oddCoreOf _ (bc_sec6K_le hk)) (le_normalizer hk)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf _ (bc_sec6K_le hk)) (le_normalizer hk)
   exact (le_inf h1 ((oddCoreOf_le F).trans hFK)).trans h2
-
-omit [Finite X] in
-private theorem bc_mem_normalizer_oTwoPrimeOf {H : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (H : Set X)) : g ∈ normalizer (oTwoPrimeOf H : Set X) :=
-  oTwoPrimeOf_normalizes ((Subgroup.zpowers_le).2 hg) (Subgroup.mem_zpowers g)
 
 end Toolkit
 
@@ -252,41 +122,20 @@ theorem sec6Covers_of_forall_centModOdd {X : Type} [Group X] [Finite X] {n : ℕ
       obtain ⟨-, hd⟩ := hC.dich x hx hx2 L F hL hF hLF
       rcases hd with heq | ⟨-, hnt, -⟩
       · refine heq.le.trans (sup_le ((bc_oddCoreOf_le_oddCoreOf_sec6K hF).trans le_sup_left)
-          (le_sup_of_le_right (le_inf (hLF.trans (bc_le_sec6K hF)) ?_)))
-        exact ((oTwoPrimeOf_le _).trans inf_le_left).trans (bc_le_sec6K hL)
+          (le_sup_of_le_right (le_inf (hLF.trans (restr_le_sec6K hF)) ?_)))
+        exact ((oTwoPrimeOf_le _).trans inf_le_left).trans (restr_le_sec6K hL)
       · exact absurd (h F hF) hnt
 
 section Pieces
 
 variable {X : Type} [Group X] [Finite X]
 
-private theorem bc_card_lt
-    {n : ℕ} {Q K : Type} [Group Q] [Group K] (hT : IsSec6MType n Q)
-    (hK : IsDoubleCoverOfAlt K n) : Nat.card K < Nat.card Q := by
-  have hcardK : Nat.card K ≤ 2 * Nat.factorial n := by
-    obtain ⟨-, hc, ⟨e⟩⟩ := hK
-    have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center K)
-    rw [Nat.card_congr e.toEquiv, hc] at h1
-    have h2 : Nat.card (alternatingGroup (Fin n)) ≤ Nat.factorial n := by
-      calc Nat.card (alternatingGroup (Fin n)) ≤ Nat.card (Equiv.Perm (Fin n)) :=
-            Subgroup.card_le_card_group _
-        _ = Nat.factorial n := by
-          rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    omega
-  rcases hT with ⟨rfl, ⟨e⟩⟩ | ⟨rfl, ⟨e⟩⟩
-  · rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.McL.card_McL]
-    have h8 : Nat.factorial 8 = 40320 := by norm_num [Nat.factorial]
-    omega
-  · rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Ly.card_Ly']
-    have h11 : Nat.factorial 11 = 39916800 := by norm_num [Nat.factorial]
-    omega
-
 omit [Finite X] in
 private theorem bc_modOddCard_le
     {n : ℕ} {H G L : Subgroup X} (hL : IsSec6MType n (↥L ⧸ pPrimeCore 2 ↥L))
     (hG : Sec6KComp X n H G) : modOddCard G ≤ modOddCard L := by
   rcases hG with ⟨-, hGn⟩ | hGM
-  · exact (bc_card_lt hL hGn).le
+  · exact (cn_card_lt hL hGn).le
   · exact (modOddCard_eq_of_sec6MComp hL hGM).le
 
 private theorem bc_centModOdd_of_mpiece
@@ -295,13 +144,13 @@ private theorem bc_centModOdd_of_mpiece
     (hG : Sec6KComp X n (cen b) G) (hLG : sec6Piece L b ≤ G)
     (htG : t ∈ normalizer (G : Set X)) : CentModOdd G t := by
   have hPL : sec6Piece L b ≤ L := (oTwoPrimeOf_le _).trans inf_le_left
-  obtain ⟨-, hcov⟩ := isPCompIn_restrict hL.1.1 (bc_sq hb2) hbL
+  obtain ⟨-, hcov⟩ := isPCompIn_restrict hL.1.1 (Sec6Fus.sq_eq_one_of_orderOf hb2) hbL
   have hPcard : modOddCard (sec6Piece L b) = modOddCard L :=
     modOddCard_eq_of_covers hPL (bc_cov hPL hcov)
   have hcovG := covers_of_card_le hLG ((bc_modOddCard_le hL.2 hG).trans hPcard.ge)
   refine bc_centModOdd_of_cover hLG (bc_cov hLG hcovG)
     (mem_normalizer_oddCoreOf_of_mem_normalizer htG) fun p hp => ?_
-  rw [commutatorElement_eq_one_iff_mul_comm.2 (bc_comm_of_mem_cen (hL.1.1.1 (hPL hp)))]
+  rw [commutatorElement_eq_one_iff_mul_comm.2 (sca_comm (hL.1.1.1 (hPL hp)))]
   exact one_mem _
 
 private theorem bc_centModOdd_of_Q {n : ℕ} {t x v : X} (hK : Sec6Lemma51 X n)
@@ -311,9 +160,9 @@ private theorem bc_centModOdd_of_Q {n : ℕ} {t x v : X} (hK : Sec6Lemma51 X n)
     (hvF : v ∈ centralizerSection F (pPrimeCoreOf 2 F)) : CentModOdd F t := by
   set R : Subgroup X := oTwoPrimeOf (F ⊓ cen v) with hRdef
   have hRF : R ≤ F := (oTwoPrimeOf_le _).trans inf_le_left
-  obtain ⟨-, hRcov⟩ := isPCompIn_restrict (bc_isPCompIn hF) (bc_sq hv2) hvF
-  have hRK : Sec6KComp X n (cen x ⊓ cen v) R := sec6KComp_restrict hF (bc_sq hv2) hvF
-  have hRKv : R ≤ Sec6K X n (cen v) := (bc_le_sec6K hRK).trans (hK.sub v hv2 _ inf_le_right).1
+  obtain ⟨-, hRcov⟩ := isPCompIn_restrict (ctl_isPCompIn hF) (Sec6Fus.sq_eq_one_of_orderOf hv2) hvF
+  have hRK : Sec6KComp X n (cen x ⊓ cen v) R := sec6KComp_restrict hF (Sec6Fus.sq_eq_one_of_orderOf hv2) hvF
+  have hRKv : R ≤ Sec6K X n (cen v) := (restr_le_sec6K hRK).trans (hK.sub v hv2 _ inf_le_right).1
   have hcv := hLa v hvQ hv2
   have hvt : v ∈ cen t := (Subgroup.mem_inf.1 hvQ).1
   have htv : t ∈ cen v := bc_mem_cen_symm hvt
@@ -328,13 +177,13 @@ private theorem bc_centModOdd_of_Q {n : ℕ} {t x v : X} (hK : Sec6Lemma51 X n)
       exact hk
     have hle : oddCoreOf (Sec6K X n (cen v)) ⊔ (Sec6K X n (cen v) ⊓ Sec6K X n (cen t)) ≤
         bcComm (oddCoreOf (Sec6K X n (cen v))) t := by
-      refine sup_le (fun o ho => bc_mem_bcComm (le_normalizer ho) (bc_comm_mem_of_mem ho htOKv))
+      refine sup_le (fun o ho => bc_mem_bcComm (le_normalizer ho) (comm_mem_of_normalizer ho htOKv))
         (fun k hk => bc_mem_bcComm (le_normalizer_oddCoreOf _ hk.1) ?_)
-      rw [commutatorElement_eq_one_iff_mul_comm.2 (bc_comm_of_mem_cen (bc_sec6K_le hk.2))]
+      rw [commutatorElement_eq_one_iff_mul_comm.2 (sca_comm (bc_sec6K_le hk.2))]
       exact one_mem _
     exact (hle hk').2
   have htR : t ∈ normalizer (R : Set X) :=
-    bc_mem_normalizer_oTwoPrimeOf (mem_normalizer_inf htF (le_normalizer htv))
+    ZPerm.mem_normalizer_oTwoPrimeOf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htF (le_normalizer htv))
   have hRO : ∀ r ∈ R, ⁅r, t⁆ ∈ oddCoreOf F := by
     intro r hr
     have h1 : ⁅r, t⁆ ∈ R := by
@@ -353,16 +202,6 @@ end Pieces
 section Pump
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem bc_mem_pPrimeCore_iff {F : Subgroup X} (y : ↥F) :
-    y ∈ pPrimeCore 2 ↥F ↔ (y : X) ∈ oddCoreOf F :=
-  ⟨fun h => ⟨y, h, rfl⟩, fun ⟨z, hz, hzy⟩ => by rwa [← Subtype.ext hzy]⟩
-
-omit [Finite X] in
-private theorem bc_pi_eq_one_iff {F : Subgroup X} (y : ↥F) :
-    QuotientGroup.mk' (pPrimeCore 2 ↥F) y = 1 ↔ (y : X) ∈ oddCoreOf F := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, bc_mem_pPrimeCore_iff]
 
 omit [Finite X] in
 private theorem bc_centModOdd_iff {F : Subgroup X} {c : X} (hcF : c ∈ normalizer (F : Set X)) :
@@ -498,14 +337,6 @@ private theorem bc_cent_doubleCover
   · obtain ⟨h1, h2, h3⟩ := CFSG.Sporadic.LySchreier.involution_centralizers_quasisimple he q hq
     exact ⟨h1, h2, h3⟩
 
-private theorem bc_card_eq {A B : Type} [Group A] [Group B] {n : ℕ}
-    (hA : IsDoubleCoverOfAlt A n) (hB : IsDoubleCoverOfAlt B n) : Nat.card A = Nat.card B := by
-  obtain ⟨-, hA2, ⟨eA⟩⟩ := hA
-  obtain ⟨-, hB2, ⟨eB⟩⟩ := hB
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center A),
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (center B), hA2, hB2,
-    Nat.card_congr eA.toEquiv, Nat.card_congr eB.toEquiv]
-
 omit [Finite X] in
 private theorem bc_pump_comm {F : Subgroup X} {t f : X} (htF : t ∈ normalizer (F : Set X))
     (hfF : f ∈ F) (hft : CentModOdd F (f * t)) {p : X} (hpF : p ∈ F) (hpt : p ∈ cen t) :
@@ -517,7 +348,7 @@ private theorem bc_pump_comm {F : Subgroup X} {t f : X} (htF : t ∈ normalizer 
   have he : (⟨t * p * t⁻¹, bc_conj_mem htF hpF⟩ : ↥F) = ⟨p, hpF⟩ := by
     apply Subtype.ext
     show t * p * t⁻¹ = p
-    rw [← bc_comm_of_mem_cen hpt]
+    rw [← sca_comm hpt]
     group
   rw [he] at h
   calc _ = QuotientGroup.mk' (pPrimeCore 2 ↥F) (⟨f, hfF⟩ : ↥F) *
@@ -525,29 +356,6 @@ private theorem bc_pump_comm {F : Subgroup X} {t f : X} (htF : t ∈ normalizer 
           QuotientGroup.mk' (pPrimeCore 2 ↥F) (⟨p, hpF⟩ : ↥F) *
             QuotientGroup.mk' (pPrimeCore 2 ↥F) (⟨f, hfF⟩ : ↥F)) := by group
     _ = _ := by rw [← h]
-
-private theorem bc_ker_le {F P : Subgroup X} (hPF : P ≤ F) :
-    ((QuotientGroup.mk' (pPrimeCore 2 ↥F)).comp (Subgroup.inclusion hPF)).ker ≤
-      pPrimeCore 2 ↥P := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set φ := (QuotientGroup.mk' (pPrimeCore 2 ↥F)).comp (Subgroup.inclusion hPF)
-  have hodd : Nat.Coprime 2 (Nat.card φ.ker) := by
-    let g : φ.ker →* pPrimeCore 2 ↥F :=
-      { toFun := fun a => ⟨Subgroup.inclusion hPF (a : ↥P), by
-          have h := a.2
-          rw [MonoidHom.mem_ker] at h
-          exact (QuotientGroup.eq_one_iff _).1 h⟩
-        map_one' := rfl
-        map_mul' := fun a b => rfl }
-    have hg : Function.Injective g := by
-      intro a b hab
-      apply Subtype.ext
-      apply Subtype.ext
-      have := congrArg (fun y : pPrimeCore 2 ↥F => ((y : ↥F) : X)) hab
-      exact this
-    exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_injective g hg)
-      pPrimeCore_coprime_card
-  exact le_sSup ⟨inferInstance, hodd⟩
 
 private theorem bc_pump_img
     {n : ℕ} {F P : Subgroup X}
@@ -608,7 +416,7 @@ private theorem bc_pump_img
       rw [hkerEq]
       exact hy
     rw [MonoidHom.mem_ker] at hy'
-    exact (bc_pi_eq_one_iff (Subgroup.inclusion hPF y)).1 hy'
+    exact (ec_mk_eq_one_iff (Subgroup.inclusion hPF y)).1 hy'
 
 private theorem bc_pump_two
     {n : ℕ} {F P P' : Subgroup X}
@@ -635,7 +443,7 @@ private theorem bc_pump_two
     obtain ⟨p', hp', hpb⟩ := himg' b.1 b.2
     show (a : ↥F ⧸ pPrimeCore 2 ↥F) * b = b * a
     rw [← hpa, ← hpb, ← commutatorElement_eq_one_iff_mul_comm, ← map_commutatorElement,
-      bc_pi_eq_one_iff]
+      ec_mk_eq_one_iff]
     exact hO (hcomm p hp p' hp')
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hab']
 
@@ -666,7 +474,7 @@ private theorem bc_pump_center
     obtain ⟨p, hp, hpc⟩ := himg c c.2
     show (c : ↥F ⧸ pPrimeCore 2 ↥F) * w = w * c
     rw [← hpc, ← commutatorElement_eq_one_iff_mul_comm, hwdef, ← map_commutatorElement,
-      bc_pi_eq_one_iff]
+      ec_mk_eq_one_iff]
     exact hO (hz p hp)
   have hgZ : (⟨g, hgC⟩ : ↥C) ∈ center ↥C := by
     rw [Subgroup.mem_center_iff]
@@ -676,7 +484,7 @@ private theorem bc_pump_center
   have hw1 : (⟨⟨w, hwC⟩, hwZ⟩ : ↥(center ↥C)) ≠ 1 := by
     intro h
     have h1 : w = 1 := congrArg (fun y : ↥(center ↥C) => ((y : ↥C) : ↥F ⧸ pPrimeCore 2 ↥F)) h
-    exact hzO ((bc_pi_eq_one_iff _).1 h1)
+    exact hzO ((ec_mk_eq_one_iff _).1 h1)
   have hg1 : (⟨⟨g, hgC⟩, hgZ⟩ : ↥(center ↥C)) ≠ 1 := by
     intro h
     have h1 : g = 1 := congrArg (fun y : ↥(center ↥C) => ((y : ↥C) : ↥F ⧸ pPrimeCore 2 ↥F)) h
@@ -747,15 +555,6 @@ private theorem bc_centModOdd_mul_left {L : Subgroup X} {c y : X} (hc : CentModO
   rw [e]
   exact hc a ha
 
-omit [Finite X] in
-private theorem bc_mem_normalizer_of_comm {F : Subgroup X} {y : X}
-    (hy : ∀ a ∈ F, a * y = y * a) : y ∈ normalizer (F : Set X) := by
-  refine bc_mem_normalizer (fun m hm => ?_) (fun m hm => ?_)
-  · rw [commutatorElement_eq_one_iff_mul_comm.2 (hy m hm)]
-    exact one_mem _
-  · rw [commutatorElement_eq_one_iff_mul_comm.2 ((Commute.inv_right (hy m hm)).eq)]
-    exact one_mem _
-
 private def bcInner (L : Subgroup X) : Subgroup X where
   carrier := {g | g ∈ normalizer (L : Set X) ∧ ∃ m ∈ L, CentModOdd L (m * g)}
   one_mem' := ⟨one_mem _, 1, one_mem _, fun a _ => by simp⟩
@@ -777,7 +576,7 @@ private theorem bc_le_bcInner {n : ℕ} {t : X} {L : Subgroup X} (hL : Sec6KComp
   unfold Sec6M
   refine sSup_le fun M hM g hg => ?_
   have hMpc : IsPCompIn 2 (cen t) M := hM.1.1
-  have hLpc := bc_isPCompIn hL
+  have hLpc := ctl_isPCompIn hL
   by_cases hLM : L = M
   · subst hLM
     refine ⟨le_normalizer hg, g⁻¹, L.inv_mem hg, ?_⟩
@@ -788,31 +587,6 @@ private theorem bc_le_bcInner {n : ℕ} {t : X} {L : Subgroup X} (hL : Sec6KComp
     rw [one_mul]
     intro a ha
     exact bc_comm_mem hLpc hMpc hLM ha hg
-
-private theorem bc_primeResidual_top {Q : Type} [Group Q] [Finite Q] {m : ℕ} (hm : 4 ≤ m)
-    (hQ : IsDoubleCoverOfAlt Q m) : primeResidual 2 Q = ⊤ := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : (primeResidual 2 Q).Characteristic := primeResidual_characteristic 2 Q
-  have hN : (primeResidual 2 Q).Normal := inferInstance
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ.1 hN with h | h
-  · exact h
-  · exfalso
-    have h1 : (center Q).index ∣ (primeResidual 2 Q).index := Subgroup.index_dvd_of_le h
-    obtain ⟨e⟩ := hQ.2.2
-    have h2 : (center Q).index = Nat.card (alternatingGroup (Fin m)) := by
-      rw [Subgroup.index, Nat.card_congr e.toEquiv]
-    have h3 : 2 ∣ Nat.card (alternatingGroup (Fin m)) := by
-      have hnt : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 (by omega)
-      have h4 := two_mul_card_alternatingGroup (α := Fin m)
-      rw [Fintype.card_perm, Fintype.card_fin] at h4
-      have h5 : Nat.factorial 4 ∣ Nat.factorial m := Nat.factorial_dvd_factorial hm
-      have h6 : Nat.factorial 4 = 24 := by norm_num [Nat.factorial]
-      rw [h6] at h5
-      rw [Nat.card_eq_fintype_card]
-      omega
-    have h4 : 2 ∣ (primeResidual 2 Q).index := (h2 ▸ h3).trans h1
-    have h5 := primeResidual_coprime_index 2 Q
-    exact absurd (Nat.dvd_gcd (dvd_refl 2) h4) (by rw [h5]; decide)
 
 private theorem bc_inner_piece
     {n : ℕ} {L : Subgroup X}
@@ -863,7 +637,7 @@ private theorem bc_inner_piece
         have haO : (a : X) ^ (2 ^ k) ∈ oddCoreOf L := by
           have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥L) (a ^ (2 ^ k)) = 1 := by
             rw [map_pow, ha, hyk]
-          have h2 := (bc_pi_eq_one_iff _).1 h1
+          have h2 := (ec_mk_eq_one_iff _).1 h1
           simpa using h2
         obtain ⟨e, he1, he2⟩ := exists_zpow_twoElt_of_pow_mem
           (Nat.coprime_two_left.2 (odd_card_oddCoreOf L)) haO
@@ -890,14 +664,14 @@ private theorem bc_inner_piece
     CFSG.ComponentClassification.GSThmB.OddQuot.not_two_dvd_card_ker
   obtain ⟨q₂⟩ := CFSG.ComponentClassification.GSThmB.OddQuot.nonempty_quotient_pPrimeCore_equiv
     (QuotientGroup.mk' (pPrimeCore 2 ↥L)) hker (P.subgroupOf L)
-  obtain ⟨q₃⟩ := nonempty_quotPPrimeCore_equiv (MulEquiv.subgroupCongr himg)
-  obtain ⟨q₅⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hPL)
+  obtain ⟨q₃⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (MulEquiv.subgroupCongr himg)
+  obtain ⟨q₅⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hPL)
   have hbot := pPrimeCore_eq_bot_of_doubleCover hC
   let q₄ : ↥(centralizer ({g} : Set (↥L ⧸ pPrimeCore 2 ↥L))) ⧸
       pPrimeCore 2 ↥(centralizer ({g} : Set (↥L ⧸ pPrimeCore 2 ↥L))) ≃*
       ↥(centralizer ({g} : Set (↥L ⧸ pPrimeCore 2 ↥L))) :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  exact isDoubleCoverOfAlt_congr' (q₅.symm.trans (q₂.trans (q₃.trans q₄))).symm hC
+  exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv (q₅.symm.trans (q₂.trans (q₃.trans q₄))).symm hC
 
 private theorem bc_inner_center
     {n : ℕ} {L : Subgroup X} {x m : X} (hT : IsSec6MType n (↥L ⧸ pPrimeCore 2 ↥L))
@@ -920,7 +694,7 @@ private theorem bc_inner_center
   have hm2 : m ^ (2 ^ 1) ∈ oddCoreOf L := by
     have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥L) ((⟨m, hmL⟩ : ↥L) ^ 2) = 1 := by
       rw [map_pow, ← hgdef, hgg]
-    have h2 := (bc_pi_eq_one_iff _).1 h1
+    have h2 := (ec_mk_eq_one_iff _).1 h1
     simpa using h2
   obtain ⟨e, he1, he2⟩ := exists_zpow_twoElt_of_pow_mem
     (Nat.coprime_two_left.2 (odd_card_oddCoreOf L)) hm2
@@ -956,16 +730,8 @@ private theorem bc_inner_center
           ⁅(⟨p, hPL hp⟩ : ↥L), (⟨z, hzL⟩ : ↥L)⁆ = 1 := by
         rw [map_commutatorElement, hpz, commutatorElement_eq_one_iff_mul_comm]
         exact hc
-      exact (bc_pi_eq_one_iff _).1 h3
+      exact (ec_mk_eq_one_iff _).1 h3
     exact inf_pPrimeCoreOf_le_pPrimeCoreOf hPL ⟨h1, h2⟩
-
-omit [Finite X] in
-private theorem bc_iSup_subgroupOf_eq {H : Subgroup X} (S : Finset (Subgroup X))
-    (hle : ∀ L ∈ S, L ≤ H) : ⨆ L ∈ S, L.subgroupOf H = (⨆ L ∈ S, L).subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le (iSup₂_le hle)]
-  simp only [Subgroup.map_iSup]
-  exact iSup_congr fun L => iSup_congr fun hL => Subgroup.map_subgroupOf_eq_of_le (hle L hL)
 
 private theorem bc_not_mem_sec6M
     {n : ℕ} {t : X} (ht : orderOf t = 2) : t ∉ Sec6M X n (cen t) := by
@@ -990,7 +756,7 @@ private theorem bc_not_mem_sec6M
     intro L hL a ha hab
     have hsub : (L.subgroupOf (cen t)).IsSubnormal := (isPComponent_two_iff.1 (hpc L hL)).1
     obtain ⟨e₁⟩ := nonempty_quot_pPrimeCore_mulEquiv_map hsub
-    obtain ⟨e₂⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe (hLC L hL))
+    obtain ⟨e₂⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe (hLC L hL))
     have hZ : center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥ := bc_center_eq_bot ((hS L).1 hL).2
     have hZ' : center ↥((L.subgroupOf (cen t)).map π) = ⊥ := by
       rw [← Subgroup.map_center_eq (e₂.symm.trans e₁), hZ, Subgroup.map_bot]
@@ -1008,7 +774,7 @@ private theorem bc_not_mem_sec6M
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact bc_comm_of_mem_cen y.2
+    exact sca_comm y.2
   have hT4 : ∀ S' : Finset (Subgroup X), S' ⊆ S →
       π t' ∈ ⨆ L ∈ S', (L.subgroupOf (cen t)).map π → π t' = 1 := by
     intro S'
@@ -1032,7 +798,7 @@ private theorem bc_not_mem_sec6M
           intro d hd
           exact hT1 L hLS L' (hS'S hL') (fun h => hLS' (h ▸ hL')) d hd c hc
         exact Subgroup.mem_centralizer_iff.1 (hle hb) a ha
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_eq_of_mem_sup_of_mul_comm hcomm hmem
+      obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm hmem
       have ha1 : a = 1 := by
         refine hT2 L hLS a ha fun c hc => ?_
         have hbc : Commute b c := (hcomm c hc b hb).symm
@@ -1049,7 +815,7 @@ private theorem bc_not_mem_sec6M
   have ht'M : t' ∈ (⨆ L ∈ S, L).subgroupOf (cen t) := by
     rw [Subgroup.mem_subgroupOf, ← hMS]
     exact htM
-  rw [← bc_iSup_subgroupOf_eq S hLC] at ht'M
+  rw [← iSup_subgroupOf_eq S hLC] at ht'M
   have hmem : π t' ∈ ⨆ L ∈ S, (L.subgroupOf (cen t)).map π := by
     have h1 : π t' ∈ (⨆ L ∈ S, L.subgroupOf (cen t)).map π := ⟨t', ht'M, rfl⟩
     simpa only [Subgroup.map_iSup] using h1
@@ -1060,13 +826,13 @@ private theorem bc_not_mem_sec6M
   have ht'2 : orderOf t' = 2 := by
     rw [ht', Subgroup.orderOf_mk]
     exact ht
-  exact bc_not_mem_of_odd hodd ht'2 h1
+  exact Goldschmidt.LemmaX.not_mem_of_odd_card hodd ht'2 h1
 
 omit [Finite X] in
 private theorem bc_t_mem_Q {n : ℕ} {t : X} : t ∈ Sec6Q X n (cen t) := by
   refine Subgroup.mem_inf.2 ⟨self_mem_centralizer t, mem_QOf_iff.2
     ⟨Sec6K_cen_normal n t (self_mem_centralizer t), fun k hk => ?_⟩⟩
-  rw [commutatorElement_eq_one_iff_mul_comm.2 (bc_comm_of_mem_cen (bc_sec6K_le hk))]
+  rw [commutatorElement_eq_one_iff_mul_comm.2 (sca_comm (bc_sec6K_le hk))]
   exact one_mem _
 
 private theorem bc_cover_of_normalized {D G W : Subgroup X} (hDq : IsTwoGenQuasi ↥D)
@@ -1095,7 +861,7 @@ private theorem bc_cover_of_normalized {D G W : Subgroup X} (hDq : IsTwoGenQuasi
     have hc : QuotientGroup.mk' (pPrimeCore 2 ↥D) ⁅(⟨a, hWD ha⟩ : ↥D), (⟨b, hWD hb⟩ : ↥D)⁆ = 1 := by
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.1 haN _).symm
-    exact (bc_pi_eq_one_iff _).1 hc
+    exact (ec_mk_eq_one_iff _).1 hc
 
 end Inner
 
@@ -1111,8 +877,8 @@ theorem sec6_mpiece_unpumped
   · exact h
   exfalso
   have ht2 : orderOf t = 2 := hS.choice.inv
-  have htt : t * t = 1 := bc_mul_self ht2
-  have hxx : x * x = 1 := bc_mul_self hx2
+  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
+  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2
   have hLt : L ≤ cen t := hL.1.1.1
   have hxt : x ∈ cen t := bc_sec6M_le hx
   obtain ⟨hxL, m, hmL, hmx⟩ := bc_le_bcInner (Or.inr hL) hx
@@ -1125,16 +891,16 @@ theorem sec6_mpiece_unpumped
   have hPn : IsDoubleCoverOfAlt (↥(sec6Piece L x) ⧸ pPrimeCore 2 ↥(sec6Piece L x)) n :=
     bc_inner_piece hL.2 hxx hxL hmL hmx hxc
   obtain ⟨z, hzP, hz2, hzc, hxz⟩ := bc_inner_center hL.2 hxx hxL hmL hmx hxc
-  have hzO : z ∉ oddCoreOf F := bc_not_mem_of_odd (odd_card_oddCoreOf F) hz2
+  have hzO : z ∉ oddCoreOf F := Goldschmidt.LemmaX.not_mem_of_odd_card (odd_card_oddCoreOf F) hz2
   have htz : CentModOdd F (t * z) :=
     bc_pump_center hFM.2 htt htF hfF hft hnt hLF hPt hPn hzP hzc hzO
   have hzx : z ∈ cen x := hPx hzP
   have hzt : z ∈ cen t := hPt hzP
   have hzL : z ∈ L := hPL hzP
-  have cxt : x * t = t * x := bc_comm_of_mem_cen hxt
-  have czx : z * x = x * z := bc_comm_of_mem_cen hzx
-  have czt : z * t = t * z := bc_comm_of_mem_cen hzt
-  have hzz : z * z = 1 := bc_mul_self hz2
+  have cxt : x * t = t * x := sca_comm hxt
+  have czx : z * x = x * z := sca_comm hzx
+  have czt : z * t = t * z := sca_comm hzt
+  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
   have hu2 : t * x * z * (t * x * z) = 1 := by
     calc t * x * z * (t * x * z) = t * x * (z * t) * x * z := by group
       _ = t * x * (t * z) * x * z := by rw [czt]
@@ -1144,7 +910,7 @@ theorem sec6_mpiece_unpumped
       _ = (t * t) * x * (x * z) * z := by rw [czx]
       _ = (t * t) * (x * x) * (z * z) := by group
       _ = 1 := by rw [htt, hxx, hzz, one_mul, one_mul]
-  have hxzM : x * z ∈ Sec6M X n (cen t) := mul_mem hx (bc_le_sec6M hL hzL)
+  have hxzM : x * z ∈ Sec6M X n (cen t) := mul_mem hx (restr_le_sec6M hL hzL)
   have hu1 : t * x * z ≠ 1 := by
     intro h
     apply bc_not_mem_sec6M (n := n) ht2
@@ -1163,32 +929,32 @@ theorem sec6_mpiece_unpumped
   have hux : t * x * z ∈ cen x :=
     mul_mem (mul_mem (bc_mem_cen_symm hxt) (self_mem_centralizer x)) hzx
   have hut : t * x * z ∈ cen t := mul_mem (mul_mem (self_mem_centralizer t) hxt) hzt
-  have hxF : x ∈ normalizer (F : Set X) := bc_mem_normalizer_of_comm fun a ha =>
-    bc_comm_of_mem_cen ((bc_isPCompIn hF).1 ha)
+  have hxF : x ∈ normalizer (F : Set X) := sixH_mem_normalizer_of_comm fun a ha =>
+    sca_comm ((ctl_isPCompIn hF).1 ha)
   have huNF : t * x * z ∈ normalizer (F : Set X) :=
     mul_mem (mul_mem htF hxF) (le_normalizer (hLF hzP))
   have huF : t * x * z ∈ centralizerSection F (pPrimeCoreOf 2 F) := by
     refine ⟨huNF, mem_normalizer_oddCoreOf_of_mem_normalizer huNF, ?_⟩
     have e : t * x * z = t * z * x := by rw [mul_assoc, ← czx, ← mul_assoc]
     rw [e]
-    exact bc_centModOdd_mul_right htz fun a ha => bc_comm_of_mem_cen ((bc_isPCompIn hF).1 ha)
+    exact bc_centModOdd_mul_right htz fun a ha => sca_comm ((ctl_isPCompIn hF).1 ha)
   have htL : t ∈ normalizer (L : Set X) :=
-    bc_mem_normalizer_of_comm fun a ha => bc_comm_of_mem_cen (hLt ha)
+    sixH_mem_normalizer_of_comm fun a ha => sca_comm (hLt ha)
   have huNL : t * x * z ∈ normalizer (L : Set X) := mul_mem (mul_mem htL hxL) (le_normalizer hzL)
   have huL : t * x * z ∈ centralizerSection L (pPrimeCoreOf 2 L) := by
     refine ⟨huNL, mem_normalizer_oddCoreOf_of_mem_normalizer huNL, ?_⟩
     rw [mul_assoc]
     exact bc_centModOdd_mul_left hxz (mul_mem hxL (le_normalizer hzL))
-      fun a ha => (bc_comm_of_mem_cen (hLt ha)).symm
-  obtain ⟨hDpc, hDcov⟩ := isPCompIn_restrict (bc_isPCompIn hF) husq huF
+      fun a ha => (sca_comm (hLt ha)).symm
+  obtain ⟨hDpc, hDcov⟩ := isPCompIn_restrict (ctl_isPCompIn hF) husq huF
   have hDF : oTwoPrimeOf (F ⊓ cen (t * x * z)) ≤ F := (oTwoPrimeOf_le _).trans inf_le_left
   have hDK : oTwoPrimeOf (F ⊓ cen (t * x * z)) ≤ Sec6K X n (cen (t * x * z)) :=
-    (bc_le_sec6K (sec6KComp_restrict hF husq huF)).trans (hK.sub _ hu _ inf_le_right).1
+    (restr_le_sec6K (sec6KComp_restrict hF husq huF)).trans (hK.sub _ hu _ inf_le_right).1
   obtain ⟨G, hG, hP'G⟩ := hC.land _ huMQ hu L (Or.inr hL)
   obtain ⟨htG, -⟩ := hC.dich _ huMQ hu L G (Or.inr hL) hG hP'G
   have hGt : CentModOdd G t := bc_centModOdd_of_mpiece hu hL huL hG hP'G htG
   have huNP : t * x * z ∈ normalizer (sec6Piece L x : Set X) :=
-    bc_mem_normalizer_oTwoPrimeOf (mem_normalizer_inf huNL (le_normalizer hux))
+    ZPerm.mem_normalizer_oTwoPrimeOf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf huNL (le_normalizer hux))
   have huP : t * x * z ∈ centralizerSection (sec6Piece L x) (pPrimeCoreOf 2 (sec6Piece L x)) := by
     refine ⟨huNP, mem_normalizer_oddCoreOf_of_mem_normalizer huNP, fun p hp => ?_⟩
     have h1 : ⁅p, t * x * z⁆ ∈ sec6Piece L x := by
@@ -1210,17 +976,17 @@ theorem sec6_mpiece_unpumped
     (oTwoPrimeOf_mono (inf_le_inf_right _ hPL)).trans hP'G
   have hDq : IsTwoGenQuasi ↥(oTwoPrimeOf (F ⊓ cen (t * x * z))) := bc_isTwoGenQuasi hDpc
   have hDG : oTwoPrimeOf (F ⊓ cen (t * x * z)) ≤ normalizer (G : Set X) :=
-    hDK.trans (bc_sec6K_le_normalizer hG)
+    hDK.trans (ctl_K_le_normalizer hG)
   have hDcov' := bc_cover_of_normalized hDq hDG hWD hWG hWq
   have htD : t ∈ normalizer (oTwoPrimeOf (F ⊓ cen (t * x * z)) : Set X) :=
-    bc_mem_normalizer_oTwoPrimeOf (mem_normalizer_inf htF (le_normalizer (bc_mem_cen_symm hut)))
+    ZPerm.mem_normalizer_oTwoPrimeOf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htF (le_normalizer (bc_mem_cen_symm hut)))
   have hDt : ∀ d ∈ oTwoPrimeOf (F ⊓ cen (t * x * z)),
       ⁅d, t⁆ ∈ oddCoreOf (oTwoPrimeOf (F ⊓ cen (t * x * z))) := by
     have hle : oddCoreOf (oTwoPrimeOf (F ⊓ cen (t * x * z))) ⊔
         (oTwoPrimeOf (F ⊓ cen (t * x * z)) ⊓ G) ≤
         bcComm (oddCoreOf (oTwoPrimeOf (F ⊓ cen (t * x * z)))) t := by
       refine sup_le (fun o ho => bc_mem_bcComm (le_normalizer ho)
-        (bc_comm_mem_of_mem ho (mem_normalizer_oddCoreOf_of_mem_normalizer htD)))
+        (comm_mem_of_normalizer ho (mem_normalizer_oddCoreOf_of_mem_normalizer htD)))
         (fun d hd => bc_mem_bcComm (le_normalizer_oddCoreOf _ hd.1) ?_)
       have h1 : ⁅d, t⁆ ∈ oTwoPrimeOf (F ⊓ cen (t * x * z)) := by
         have e : ⁅d, t⁆ = d * (t * d⁻¹ * t⁻¹) := by
@@ -1231,7 +997,7 @@ theorem sec6_mpiece_unpumped
       have h2 : ⁅d, t⁆ ∈ oddCoreOf G := hGt d hd.2
       refine le_oddCoreOf_of_normalized
         (N := oTwoPrimeOf (F ⊓ cen (t * x * z)) ⊓ oddCoreOf G) inf_le_left
-        (fun k hk => mem_normalizer_inf (le_normalizer hk)
+        (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk)
           (mem_normalizer_oddCoreOf_of_mem_normalizer (hDG hk)))
         ((odd_card_oddCoreOf G).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)) ⟨h1, h2⟩
     intro d hd
@@ -1255,7 +1021,7 @@ private theorem bc_sec6M_le_centralizerSection
     Sec6M X n (cen t) ≤ centralizerSection A (pPrimeCoreOf 2 A) := by
   unfold Sec6M
   refine sSup_le fun M hM => ?_
-  have hApc : IsPCompIn 2 (cen t) A := bc_isPCompIn (Or.inl hA)
+  have hApc : IsPCompIn 2 (cen t) A := ctl_isPCompIn (Or.inl hA)
   have hne : A ≠ M := by
     rintro rfl
     have hZ := bc_center_eq_bot hM.2
@@ -1269,9 +1035,9 @@ private theorem bc_witness_mem_Q {n : ℕ} {t x v : X} {A : Subgroup X}
     (hA : Sec5Comp X n (cen t) A) (hx2 : orderOf x = 2)
     (hxA : x ∈ centralizerSection A (pPrimeCoreOf 2 A))
     (hv : IsIntrinsicIn X (cen t ⊓ cen x) (sec6Piece A x) v) : v ∈ Sec6Q X n (cen t) := by
-  have hApc : IsPCompIn 2 (cen t) A := bc_isPCompIn (Or.inl hA)
+  have hApc : IsPCompIn 2 (cen t) A := ctl_isPCompIn (Or.inl hA)
   have hPA : sec6Piece A x ≤ A := (oTwoPrimeOf_le _).trans inf_le_left
-  obtain ⟨-, hcovA⟩ := isPCompIn_restrict hApc (bc_sq hx2) hxA
+  obtain ⟨-, hcovA⟩ := isPCompIn_restrict hApc (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA
   obtain ⟨-, hvP, -, hPeq, -⟩ := hv
   have hvA : v ∈ A := hPA hvP
   have hvt : v ∈ cen t := hApc.1 hvA
@@ -1280,7 +1046,7 @@ private theorem bc_witness_mem_Q {n : ℕ} {t x v : X} {A : Subgroup X}
     refine bc_centModOdd_of_cover ((oTwoPrimeOf_le _).trans inf_le_left) hPeq
       (mem_normalizer_oddCoreOf_of_mem_normalizer (le_normalizer hvP)) fun e he => ?_
     rw [commutatorElement_eq_one_iff_mul_comm.2
-      (bc_comm_of_mem_cen (((oTwoPrimeOf_le _).trans inf_le_right) he))]
+      (sca_comm (((oTwoPrimeOf_le _).trans inf_le_right) he))]
     exact one_mem _
   have hvA' : CentModOdd A v :=
     bc_centModOdd_of_cover hPA (bc_cov hPA hcovA)
@@ -1291,12 +1057,12 @@ private theorem bc_witness_mem_Q {n : ℕ} {t x v : X} {A : Subgroup X}
     have hle : sSup {L | Sec6KComp X n (cen t) L} ≤
         bcComm (oddCoreOf (Sec6K X n (cen t))) v := by
       refine sSup_le fun L hL l hl =>
-        bc_mem_bcComm (le_normalizer_oddCoreOf _ (bc_le_sec6K hL hl)) ?_
+        bc_mem_bcComm (le_normalizer_oddCoreOf _ (restr_le_sec6K hL hl)) ?_
       by_cases hLA : L = A
       · rw [hLA] at hl
         exact bc_oddCoreOf_le_oddCoreOf_sec6K (Or.inl hA) (hvA' l hl)
       · exact bc_oddCoreOf_le_oddCoreOf_sec6K hL
-          (bc_comm_mem (bc_isPCompIn hL) hApc hLA hl hvA)
+          (bc_comm_mem (ctl_isPCompIn hL) hApc hLA hl hvA)
     exact (hle hk).2
   exact Subgroup.mem_inf.2 ⟨hvt, mem_QOf_iff.2 ⟨Sec6K_cen_normal n t hvt, hKt⟩⟩
 
@@ -1307,7 +1073,7 @@ private theorem bc_centModOdd_of_eq_piece {n : ℕ} {t x : X} {L F : Subgroup X}
   refine bc_centModOdd_of_cover hLF heq (mem_normalizer_oddCoreOf_of_mem_normalizer htF)
     fun p hp => ?_
   rw [commutatorElement_eq_one_iff_mul_comm.2
-    (bc_comm_of_mem_cen ((bc_isPCompIn hL).1 (((oTwoPrimeOf_le _).trans inf_le_left) hp)))]
+    (sca_comm ((ctl_isPCompIn hL).1 (((oTwoPrimeOf_le _).trans inf_le_left) hp)))]
   exact one_mem _
 
 omit [Finite X] in
@@ -1329,7 +1095,7 @@ private theorem bc_apiece_le
     {A : Subgroup X} (hA : Sec5Comp X n (cen t) A) : sec6Piece A x ≤ F := by
   have hxMQ : x ∈ Sec6M X n (cen t) ⊔ Sec6Q X n (cen t) := Subgroup.mem_sup_left hx
   have hxA := bc_sec6M_le_centralizerSection hA hx
-  obtain ⟨⟨v, hv⟩, -⟩ := sec5Comp_restrict hA (bc_sq hx2) hxA
+  obtain ⟨⟨v, hv⟩, -⟩ := sec5Comp_restrict hA (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA
   have hvQ := bc_witness_mem_Q hA hx2 hxA hv
   obtain ⟨G, hG, hPG⟩ := hC.land x hxMQ hx2 A (Or.inl hA)
   by_contra hPF
@@ -1337,7 +1103,7 @@ private theorem bc_apiece_le
   obtain ⟨L, hL, hLF⟩ := hC.piece x hxMQ hx2 F hF
   obtain ⟨htF, -⟩ := hC.dich x hxMQ hx2 L F hL hF hLF
   have hvF : v ∈ centralizerSection F (pPrimeCoreOf 2 F) :=
-    bc_mem_centralizerSection (bc_isPCompIn hF) (bc_isPCompIn hG) (Ne.symm hGF) (hPG hv.2.1)
+    bc_mem_centralizerSection (ctl_isPCompIn hF) (ctl_isPCompIn hG) (Ne.symm hGF) (hPG hv.2.1)
   exact hnt (bc_centModOdd_of_Q hK hLa hF htF hvQ hv.1 hvF)
 
 private theorem bc_pumped_apiece
@@ -1369,19 +1135,19 @@ private theorem bc_unique_A
   obtain ⟨htF, hFM, f, hfF, hft⟩ := bc_pump_data hC hxMQ hx2 (Or.inl hA) hF hPA hnt
   have hxA := bc_sec6M_le_centralizerSection hA hx
   have hxA' := bc_sec6M_le_centralizerSection hA' hx
-  have hApc : IsPCompIn 2 (cen t) A := bc_isPCompIn (Or.inl hA)
-  have hA'pc : IsPCompIn 2 (cen t) A' := bc_isPCompIn (Or.inl hA')
-  obtain ⟨hPApc, -⟩ := isPCompIn_restrict hApc (bc_sq hx2) hxA
-  obtain ⟨hPA'pc, -⟩ := isPCompIn_restrict hA'pc (bc_sq hx2) hxA'
-  obtain ⟨-, hPAn⟩ := sec5Comp_restrict hA (bc_sq hx2) hxA
-  obtain ⟨-, hPA'n⟩ := sec5Comp_restrict hA' (bc_sq hx2) hxA'
+  have hApc : IsPCompIn 2 (cen t) A := ctl_isPCompIn (Or.inl hA)
+  have hA'pc : IsPCompIn 2 (cen t) A' := ctl_isPCompIn (Or.inl hA')
+  obtain ⟨hPApc, -⟩ := isPCompIn_restrict hApc (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA
+  obtain ⟨hPA'pc, -⟩ := isPCompIn_restrict hA'pc (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA'
+  obtain ⟨-, hPAn⟩ := sec5Comp_restrict hA (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA
+  obtain ⟨-, hPA'n⟩ := sec5Comp_restrict hA' (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA'
   have hPAA : sec6Piece A x ≤ A := (oTwoPrimeOf_le _).trans inf_le_left
   have hPA'A' : sec6Piece A' x ≤ A' := (oTwoPrimeOf_le _).trans inf_le_left
   have hneP : sec6Piece A x ≠ sec6Piece A' x := by
     intro h
     exact hne (eq_of_isPCompIn_of_le hApc hA'pc hPAA ((le_of_eq h).trans hPA'A')
       (bc_isTwoGenQuasi hPApc))
-  exact bc_pump_two hFM.2 (bc_mul_self hS.choice.inv) htF hfF hft hnt hPA
+  exact bc_pump_two hFM.2 (mul_self_eq_one_of_orderOf_eq_two hS.choice.inv) htF hfF hft hnt hPA
     (hPAA.trans hApc.1) hPAn hPA' (hPA'A'.trans hA'pc.1) hPA'n
     fun p hp p' hp' => bc_comm_mem hPApc hPA'pc hneP hp hp'
 
@@ -1436,22 +1202,22 @@ theorem sec6L61_bc
     exact hA.2
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hxMQ : x ∈ Sec6M X n (cen t) ⊔ Sec6Q X n (cen t) := Subgroup.mem_sup_left hx
-  have htt : t * t = 1 := bc_mul_self hS.choice.inv
+  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hS.choice.inv
   have hxt : x ∈ cen t := bc_sec6M_le hx
   obtain ⟨F, hF, hnt⟩ := bc_exists_pumped hC hx hx2 hncov
   obtain ⟨A, hA, hPA⟩ := bc_pumped_apiece hS hK hC hx hx2 hF hnt
   have huniq : ∀ A', Sec5Comp X n (cen t) A' → A' = A :=
     fun A' hA' => (bc_unique_A hS hK hLa hC hx hx2 hF hnt hA hA').symm
   obtain ⟨htF, hFM, f, hfF, hft⟩ := bc_pump_data hC hxMQ hx2 (Or.inl hA) hF hPA hnt
-  have hApc : IsPCompIn 2 (cen t) A := bc_isPCompIn (Or.inl hA)
+  have hApc : IsPCompIn 2 (cen t) A := ctl_isPCompIn (Or.inl hA)
   have hxA := bc_sec6M_le_centralizerSection hA hx
-  obtain ⟨hPApc, -⟩ := isPCompIn_restrict hApc (bc_sq hx2) hxA
-  obtain ⟨-, hPAn⟩ := sec5Comp_restrict hA (bc_sq hx2) hxA
+  obtain ⟨hPApc, -⟩ := isPCompIn_restrict hApc (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA
+  obtain ⟨-, hPAn⟩ := sec5Comp_restrict hA (Sec6Fus.sq_eq_one_of_orderOf hx2) hxA
   have hPAq := bc_isTwoGenQuasi hPApc
   have hPAA : sec6Piece A x ≤ A := (oTwoPrimeOf_le _).trans inf_le_left
   have hPAt : sec6Piece A x ≤ cen t := hPAA.trans hApc.1
   set Kx := Sec6K X n (cen x) with hKx
-  have hFK : F ≤ Kx := bc_le_sec6K hF
+  have hFK : F ≤ Kx := restr_le_sec6K hF
   have hKxx : Kx ≤ cen x := bc_sec6K_le
   have hM0K : oddCoreOf Kx ⊔ F ≤ Kx := sup_le (oddCoreOf_le _) hFK
   have hOFK : oddCoreOf F ≤ oddCoreOf Kx := bc_oddCoreOf_le_oddCoreOf_sec6K hF
@@ -1478,16 +1244,16 @@ theorem sec6L61_bc
       rcases hL with hA' | hM
       · exfalso
         rw [huniq L hA'] at hLG
-        exact hGF (eq_of_isPCompIn_of_le (bc_isPCompIn hG) (bc_isPCompIn hF) hLG hPA hPAq)
+        exact hGF (eq_of_isPCompIn_of_le (ctl_isPCompIn hG) (ctl_isPCompIn hF) hLG hPA hPAq)
       · have heq := sec6_mpiece_unpumped hS hK hC hx hx2 hM hG hLG
         refine heq.le.trans (sup_le ?_ ?_)
         · exact (bc_oddCoreOf_le_oddCoreOf_sec6K hG).trans (le_sup_left.trans le_sup_left)
         · exact le_sup_of_le_right (le_inf
-            (((oTwoPrimeOf_le _).trans inf_le_left).trans (bc_le_sec6M hM))
-            (hLG.trans (bc_le_sec6K hG)))
+            (((oTwoPrimeOf_le _).trans inf_le_left).trans (restr_le_sec6M hM))
+            (hLG.trans (restr_le_sec6K hG)))
   ·
     have htM0 : t ∈ normalizer ((oddCoreOf Kx ⊔ F : Subgroup X) : Set X) :=
-      mem_normalizer_sup
+      mem_normalizer_sup_of_mem
         (mem_normalizer_oddCoreOf_of_mem_normalizer (Sec6K_cen_normal n x (bc_mem_cen_symm hxt)))
         htF
     have hfM0 : f ∈ oddCoreOf Kx ⊔ F := hFM0 hfF
@@ -1511,7 +1277,7 @@ theorem sec6L61_bc
         (le_inf inf_le_right (inf_le_left.trans (hM0K.trans hKxx)))
     show sSup {E | Sec6KComp X n ((oddCoreOf Kx ⊔ F) ⊓ cen t) E} ≤ _
     refine sSup_le fun E hE => ?_
-    have hEpc := bc_isPCompIn hE
+    have hEpc := ctl_isPCompIn hE
     have hEM0 : E ≤ oddCoreOf Kx ⊔ F := hEpc.1.trans inf_le_left
     have hEt : E ≤ cen t := hEpc.1.trans inf_le_right
     rcases hE with ⟨-, hEn⟩ | hEM
@@ -1526,7 +1292,7 @@ theorem sec6L61_bc
       apply hntM0
       refine bc_centModOdd_of_cover hEM0 (bc_cov hEM0 hcovE)
         (mem_normalizer_oddCoreOf_of_mem_normalizer htM0) fun e he => ?_
-      rw [commutatorElement_eq_one_iff_mul_comm.2 (bc_comm_of_mem_cen (hEt he))]
+      rw [commutatorElement_eq_one_iff_mul_comm.2 (sca_comm (hEt he))]
       exact one_mem _
 
 theorem sec6L61_of

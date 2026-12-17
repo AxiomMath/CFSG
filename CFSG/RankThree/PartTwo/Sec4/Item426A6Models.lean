@@ -18,6 +18,9 @@ import CFSG.Sporadic.McL.Simple
 import CFSG.Sporadic.HS
 import CFSG.Sporadic.He
 import CFSG.Sporadic.Ru
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,59 +30,12 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.KFacts
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
-theorem center_quotient_center_eq_bot {Y : Type*} [Group Y]
-    (hP : Group.IsPerfect (Y ⧸ Subgroup.center Y)) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  rw [eq_bot_iff]
-  intro q hq
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  have hc : ∀ g : Y, x * g * x⁻¹ * g⁻¹ ∈ Subgroup.center Y := fun g => by
-    have h1 := Subgroup.mem_center_iff.mp hq (g : Y ⧸ Subgroup.center Y)
-    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
-      QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv, ← h1]
-    group
-  let χ : Y →* Subgroup.center Y :=
-    { toFun := fun g => ⟨x * g * x⁻¹ * g⁻¹, hc g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun g g' => by
-        apply Subtype.ext
-        simp only [Subgroup.coe_mul]
-        have h1 := Subgroup.mem_center_iff.mp (hc g') (x * g * x⁻¹)
-        have h2 := Subgroup.mem_center_iff.mp (hc g') (x * g * x⁻¹ * g⁻¹)
-        calc x * (g * g') * x⁻¹ * (g * g')⁻¹ = (x * g * x⁻¹) * (x * g' * x⁻¹ * g'⁻¹) * g⁻¹ := by
-              group
-          _ = (x * g' * x⁻¹ * g'⁻¹) * (x * g * x⁻¹) * g⁻¹ := by rw [h1]
-          _ = (x * g' * x⁻¹ * g'⁻¹) * (x * g * x⁻¹ * g⁻¹) := by group
-          _ = x * g * x⁻¹ * g⁻¹ * (x * g' * x⁻¹ * g'⁻¹) := h2.symm }
-  have hZ : Subgroup.center Y ≤ χ.ker := fun z hz => by
-    apply Subtype.ext
-    change x * z * x⁻¹ * z⁻¹ = 1
-    rw [Subgroup.mem_center_iff.mp hz x]
-    group
-  set χ' := QuotientGroup.lift (Subgroup.center Y) χ hZ with hχ'
-  have hker : commutator (Y ⧸ Subgroup.center Y) ≤ χ'.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro u _ v _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul]
-    exact Subgroup.mem_center_iff.mp (χ' v).2 _
-  have hx : x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : χ' (g : Y ⧸ Subgroup.center Y) = 1 :=
-      hker (hP.commutator_eq_top ▸ Subgroup.mem_top _)
-    have hg' : x * g * x⁻¹ * g⁻¹ = 1 := congrArg Subtype.val hg
-    calc g * x = (x * g * x⁻¹ * g⁻¹)⁻¹ * (x * g) := by group
-      _ = x * g := by rw [hg', inv_one, one_mul]
-  exact (QuotientGroup.eq_one_iff x).mpr hx
-
 theorem center_eq_bot_of_mulEquiv_quotient_center {X Y : Type*} [Group X] [Group Y]
     (hX : IsQuasisimple X) (e : X ≃* Y ⧸ Subgroup.center Y) : Subgroup.center X = ⊥ := by
   have : Group.IsPerfect X := hX.1
   have hP : Group.IsPerfect (Y ⧸ Subgroup.center Y) :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact center_eq_bot_of_mulEquiv e (center_quotient_center_eq_bot hP)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_quotient_center_eq_bot_of_isPerfect hP)
 
 namespace Config426
 
@@ -157,7 +113,7 @@ theorem false_of_alternating (h : Config426 X α P) {n : ℕ}
       Fintype.card_fin] at h1
     have h2 := hd.trans h1
     interval_cases n <;> revert h2 <;> decide
-  · exact h.false_of_center_eq_bot (center_eq_bot_of_mulEquiv e
+  · exact h.false_of_center_eq_bot (GorensteinWalter.center_eq_bot_of_mulEquiv e
       (alternatingGroup.center_eq_bot (by simpa using hn)))
 
 theorem false_of_chevalleyExceptional (h : Config426 X α P)

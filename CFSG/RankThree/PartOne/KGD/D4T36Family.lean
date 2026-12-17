@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.SLnDescended
 import CFSG.GH74.Generic.BProg.B3.S1IdentSl2
 public import CFSG.RankThree.PartOne.KGD.D4T36Torus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -56,17 +57,6 @@ end Twist
 
 section SL2
 
-open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
-theorem blockSL_injective' {K : Type} [Field K] {a m : ℕ} :
-    Function.Injective (blockSL K a m) := by
-  intro X Y h
-  apply Subtype.ext
-  ext i j
-  have h1 := congrFun (congrFun (congrArg Subtype.val h) (finSumFinEquiv (Sum.inl i)))
-    (finSumFinEquiv (Sum.inl j))
-  rw [coe_blockSL, coe_blockSL, blockGL_apply_inl, blockGL_apply_inl] at h1
-  exact h1
-
 theorem map_sl_injective {k L : Type} [Field k] [Field L] (φ : k →+* L) {m : ℕ} :
     Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin m) φ) := by
   intro X Y h
@@ -75,10 +65,6 @@ theorem map_sl_injective {k L : Type} [Field k] [Field L] (φ : k →+* L) {m : 
   have h1 := congrFun (congrFun (congrArg Subtype.val h) i) j
   simpa using φ.injective h1
 
-theorem card_SL2_field {k : Type} [Field k] [Finite k] :
-    Nat.card SL(2, k) = Nat.card k * (Nat.card k ^ 2 - 1) :=
-  CFSG.GH74.Generic.BProg.B3.S1IdentSl2.card_sl2
-
 theorem exists_sl2_orderOf {k : Type} [Field k] [Finite k] {r : ℕ} (hr : r.Prime)
     (hrq : r ∣ Nat.card k + 1) : ∃ Y : SL(2, k), orderOf Y = r := by
   have : Fact r.Prime := ⟨hr⟩
@@ -86,7 +72,7 @@ theorem exists_sl2_orderOf {k : Type} [Field k] [Finite k] {r : ℕ} (hr : r.Pri
     have := Finite.one_lt_card (α := k)
     omega
   refine exists_prime_orderOf_dvd_card' r ?_
-  rw [card_SL2_field]
+  rw [card_specialLinearGroup_two]
   have : r ∣ Nat.card k ^ 2 - 1 := by
     have h : Nat.card k ^ 2 - 1 = (Nat.card k + 1) * (Nat.card k - 1) := by
       have : 1 ≤ Nat.card k := by omega

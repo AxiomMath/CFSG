@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.FzUT.Norm3
 public import CFSG.Certificates.Kernel.FzUT.Codes
 public import CFSG.Certificates.Kernel.FzUT.Transport
+import CFSG.Init.Core
+public import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -19,9 +21,6 @@ theorem bimp_iff (c a : Bool) : bimp c a = true ↔ (c = true → a = true) := b
 
 theorem bnot_iff (a : Bool) : bnot a = true ↔ a = false := by
   cases a <;> simp [bnot]
-
-theorem beq_iff (a b : Nat) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
 
 theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
@@ -111,8 +110,6 @@ theorem evD_gc (σ : MulAut FzUT) (x : FzUT) : evD (gc σ) (enc x) = enc (σ x) 
   rw [gc, evD_pk4 (enc_lt _) (enc_lt _) (enc_lt _) (enc_lt _)]
   exact (hom_evN σ.toMonoidHom x).symm
 
-theorem enc_dec' {n : Nat} (hn : n < 64) : enc (dec n) = n := enc_dec ⟨n, hn⟩
-
 theorem gc_lt (σ : MulAut FzUT) : gc σ < 16777216 := by
   have := enc_lt (σ fzE1)
   have := enc_lt (σ fzEW)
@@ -152,21 +149,19 @@ theorem enc_ew : enc fzEW = 2 := by decide +kernel
 
 theorem enc_fw : enc fzFW = 8 := by decide +kernel
 
-theorem f4_add_self (a : F4c) : a + a = 0 := kcF4_add_self a
-
 @[expose] def tauA : MulAut FzUT where
   toFun x := ⟨x.b, x.a, x.c + x.a * x.b⟩
   invFun x := ⟨x.b, x.a, x.c + x.a * x.b⟩
   left_inv x := UT3.ext rfl rfl (by
     change x.c + x.a * x.b + x.b * x.a = x.c
-    linear_combination f4_add_self (x.a * x.b))
+    linear_combination GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (x.a * x.b))
   right_inv x := UT3.ext rfl rfl (by
     change x.c + x.a * x.b + x.b * x.a = x.c
-    linear_combination f4_add_self (x.a * x.b))
+    linear_combination GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (x.a * x.b))
   map_mul' x y := UT3.ext rfl rfl (by
     change x.c + y.c + x.a * y.b + (x.a + y.a) * (x.b + y.b) =
       x.c + x.a * x.b + (y.c + y.a * y.b) + x.b * y.a
-    linear_combination f4_add_self (x.a * y.b))
+    linear_combination GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (x.a * y.b))
 
 @[expose] def scHom (lam mu q q' : F4c) : FzUT →* FzUT where
   toFun x := ⟨lam * x.a, mu * x.b, lam * mu * x.c + q * (x.a * x.a) + q' * (x.b * x.b)⟩
@@ -220,8 +215,6 @@ theorem tauP_eq : ∀ x : FzUT, tauP (enc x) = enc (tauA x) := by decide +kernel
 theorem enc4_dec4 {n : Nat} (hn : n < 4) : enc4 (dec4 n) = n := by
   interval_cases n <;> decide +kernel
 
-theorem land3_lt (n : Nat) : n &&& 3 < 4 := Nat.lt_succ_of_le Nat.and_le_right
-
 theorem dec4_ne {n : Nat} (hn : n < 4) (h : n ≠ 0) : dec4 n ≠ 0 := by
   intro h'
   apply h
@@ -231,19 +224,19 @@ theorem dec4_ne {n : Nat} (hn : n < 4) (h : n ≠ 0) : dec4 n ≠ 0 := by
 @[expose] noncomputable def betaA (p : Nat) (hp : pOK p = true) : MulAut FzUT :=
   (Bool.rec (motive := fun _ => MulAut FzUT) 1 tauA (Nat.beq ((p >>> 8) &&& 1) 1)).trans
     (scA (dec4 (p &&& 3)) (dec4 ((p >>> 2) &&& 3)) (dec4 ((p >>> 4) &&& 3)) (dec4 ((p >>> 6) &&& 3))
-      (dec4_ne (land3_lt p) (by
+      (dec4_ne (and_three_lt p) (by
         have := (band_iff _ _).mp hp
         exact fun h0 => by rw [h0] at this; simp [bnot] at this))
-      (dec4_ne (land3_lt _) (by
+      (dec4_ne (and_three_lt _) (by
         have := (band_iff _ _).mp hp
         exact fun h0 => by rw [h0] at this; simp [bnot] at this)))
 
 theorem betaP_eq (p : Nat) (hp : pOK p = true) (x : FzUT) :
     betaP p (enc x) = enc (betaA p hp x) := by
-  have e1 := enc4_dec4 (land3_lt p)
-  have e2 := enc4_dec4 (land3_lt (p >>> 2))
-  have e3 := enc4_dec4 (land3_lt (p >>> 4))
-  have e4 := enc4_dec4 (land3_lt (p >>> 6))
+  have e1 := enc4_dec4 (and_three_lt p)
+  have e2 := enc4_dec4 (and_three_lt (p >>> 2))
+  have e3 := enc4_dec4 (and_three_lt (p >>> 4))
+  have e4 := enc4_dec4 (and_three_lt (p >>> 6))
   unfold betaP betaA
   cases Nat.beq ((p >>> 8) &&& 1) 1
   · change scP (p &&& 3) ((p >>> 2) &&& 3) ((p >>> 4) &&& 3) ((p >>> 6) &&& 3) (enc x) =
@@ -304,9 +297,9 @@ theorem gc_cj_of_conjOK {p Y T' : Nat} (hp : pOK p = true) (σ : MulAut FzUT)
   have key : ∀ k < 4, enc (cj (betaA p hp) σ (genE k)) = c4 T' k := by
     intro k hk
     obtain ⟨h1, h2⟩ := (band_iff _ _).mp (h k hk)
-    rw [beq_iff] at h1 h2
+    rw [nat_beq_iff] at h1 h2
     set y := dec (c4 Y k)
-    have hy : enc y = c4 Y k := enc_dec' (c4_lt Y k)
+    have hy : enc y = c4 Y k := enc_dec_lt (c4_lt Y k)
     rw [← hy, betaP_eq p hp, ← enc_genE hk] at h1
     have hy' : (betaA p hp).symm (genE k) = y := by
       rw [← enc_injective h1, MulEquiv.symm_apply_apply]
@@ -364,40 +357,40 @@ theorem inv_of_aut (σ : MulAut FzUT) (g : FzUT) (hg : g * g = 1) (h1 : g ≠ 1)
 theorem mem_of_invOK {IV : Nat} (hIV : invOK IV = true) {v : Nat} (hv : v < 64)
     (hsq : pmulP v v = 0) (h0 : v ≠ 0) : ∃ a < 27, fldN IV 6 63 a = v := by
   rw [invOK, allN_iff] at hIV
-  have h := (bimp_iff _ _).mp (hIV v hv) ((beq_iff _ _).mpr hsq)
+  have h := (bimp_iff _ _).mp (hIV v hv) ((nat_beq_iff _ _).mpr hsq)
   have hb : Nat.beq v 0 = false := by
     cases hb : Nat.beq v 0
     · rfl
-    · exact absurd ((beq_iff _ _).mp hb) h0
+    · exact absurd ((nat_beq_iff _ _).mp hb) h0
   rw [hb] at h
   obtain ⟨a, ha, hav⟩ := (anyN_iff _ _).mp h
-  exact ⟨a, ha, (beq_iff _ _).mp hav⟩
+  exact ⟨a, ha, (nat_beq_iff _ _).mp hav⟩
 
 theorem fix_codes (_h : FzValidTriple t s l) {F : Nat} (hF : fixOK (gc t) F = true) {u : FzUT}
     (hu : t u = u) : ∃ a < 16, fldN F 6 63 a = enc u := by
   rw [fixOK, allN_iff] at hF
-  have h' := (bimp_iff _ _).mp (hF (enc u) (enc_lt u)) ((beq_iff _ _).mpr (by rw [evD_gc, hu]))
+  have h' := (bimp_iff _ _).mp (hF (enc u) (enc_lt u)) ((nat_beq_iff _ _).mpr (by rw [evD_gc, hu]))
   obtain ⟨a, ha, hav⟩ := (anyN_iff _ _).mp h'
-  exact ⟨a, ha, (beq_iff _ _).mp hav⟩
+  exact ⟨a, ha, (nat_beq_iff _ _).mp hav⟩
 
 theorem sCheap_of_valid (h : FzValidTriple t s l) : sCheap (gc t) (gc s) = true := by
   rw [sCheap, band_iff, band_iff, allN_iff, allN_iff, bnot_iff]
   refine ⟨fun k hk => ?_, ?_, fun x hx => ?_⟩
-  · rw [band_iff, beq_iff, beq_iff, c4_gc s hk, c4_gc t hk, evD_gc, evD_gc, evD_gc, h.s_sq,
+  · rw [band_iff, nat_beq_iff, nat_beq_iff, c4_gc s hk, c4_gc t hk, evD_gc, evD_gc, evD_gc, h.s_sq,
       h.ts, enc_genE hk]
     exact ⟨rfl, rfl⟩
   · cases hb : Nat.beq (gc s) (pk4 1 2 4 8)
     · rfl
     · obtain ⟨x, hx⟩ := h.s_ne
-      exact absurd (eq_of_gc (((beq_iff _ _).mp hb).trans gc_one.symm) x) hx
-  · rw [bimp_iff, beq_iff, beq_iff, ← enc_dec' hx, evD_gc, evD_gc, invP_eq]
+      exact absurd (eq_of_gc (((nat_beq_iff _ _).mp hb).trans gc_one.symm) x) hx
+  · rw [bimp_iff, nat_beq_iff, nat_beq_iff, ← enc_dec_lt hx, evD_gc, evD_gc, invP_eq]
     intro hf
     rw [h.s_inv _ (enc_injective hf)]
 
 theorem lCheap_of_valid (h : FzValidTriple t s l) : lCheap (gc t) (gc l) = true := by
   rw [lCheap, band_iff, band_iff, allN_iff, anyN_iff, anyN_iff]
   refine ⟨fun k hk => ?_, ?_, ?_⟩
-  · rw [band_iff, beq_iff, beq_iff, c4_gc l hk, c4_gc t hk]
+  · rw [band_iff, nat_beq_iff, nat_beq_iff, c4_gc l hk, c4_gc t hk]
     simp only [evD_gc]
     rw [h.l_sq, h.tl, enc_genE hk]
     exact ⟨rfl, rfl⟩
@@ -412,7 +405,7 @@ theorem lCheap_of_valid (h : FzValidTriple t s l) : lCheap (gc t) (gc l) = true 
       rw [bnot_iff]
       cases hb : Nat.beq (evD (gc l) n) n
       · rfl
-      · exact absurd ((beq_iff _ _).mp hb) hn
+      · exact absurd ((nat_beq_iff _ _).mp hb) hn
     rcases inZ_codes z hz with e | e | e | e
     · exact absurd e hz0
     · rw [e] at hne
@@ -426,7 +419,7 @@ theorem lCheap_of_valid (h : FzValidTriple t s l) : lCheap (gc t) (gc l) = true 
     rw [bnot_iff, evD_gc, invP_eq, ← enc_mul, evD_gc]
     cases hb : Nat.beq (enc (t (l x * x⁻¹))) (enc (l x * x⁻¹))
     · rfl
-    · exact absurd (enc_injective ((beq_iff _ _).mp hb)) hx
+    · exact absurd (enc_injective ((nat_beq_iff _ _).mp hb)) hx
 
 theorem pow_cases (z : FzUT) (hz : z * z = 1) (i : Fin 4) : z ^ (i : ℕ) = 1 ∨ z ^ (i : ℕ) = z := by
   fin_cases i <;> simp [pow_succ, hz]
@@ -479,21 +472,21 @@ theorem tStage {TG TR : Nat} (ht : tScan TG TR = true) (h : FzValidTriple t s l)
       obtain ⟨-, h1⟩ := (band_iff _ _).mp h1
       obtain ⟨hp, h1⟩ := (band_iff _ _).mp h1
       obtain ⟨-, h1⟩ := (band_iff _ _).mp h1
-      exact Or.inr ⟨_, hp, _, land3_lt _, gc_cj_of_conjOK hp t (fld24_lt _ _) h1⟩
+      exact Or.inr ⟨_, hp, _, and_three_lt _, gc_cj_of_conjOK hp t (fld24_lt _ _) h1⟩
     · rw [hk1] at h1
       left
       apply noX_of_elemab h
       intro x hx
       rw [elemabOK, allN_iff] at h1
-      have := (bimp_iff _ _).mp (h1 (enc x) (enc_lt x)) ((beq_iff _ _).mpr (by rw [evD_gc, hx]))
-      rw [beq_iff, ← enc_mul, ← enc_one] at this
+      have := (bimp_iff _ _).mp (h1 (enc x) (enc_lt x)) ((nat_beq_iff _ _).mpr (by rw [evD_gc, hx]))
+      rw [nat_beq_iff, ← enc_mul, ← enc_one] at this
       exact enc_injective this
   · rw [hk0] at h1
     exfalso
     apply id_impossible h
     intro x
     have := evD_gc t x
-    rw [(beq_iff _ _).mp h1, evD_pk4 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
+    rw [(nat_beq_iff _ _).mp h1, evD_pk4 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
       evN_id] at this
     exact (enc_injective this).symm
 
@@ -523,7 +516,7 @@ theorem sStage {RP F Lp K Bp IV : Nat} (hfix : fixOK (gc t) F = true) (hiv : inv
   have hinL := lScan_ok hiv hl h
   rw [inL, anyN_iff] at hinL
   obtain ⟨j, hj, ej⟩ := hinL
-  rw [beq_iff] at ej
+  rw [nat_beq_iff] at ej
   rw [sScan, allN_iff] at hs
   have h1 := (allN_iff _ _).mp (hs a ha) b hb
   rw [sb_eq, ea, eb, ← es] at h1
@@ -536,13 +529,13 @@ theorem sStage {RP F Lp K Bp IV : Nat} (hfix : fixOK (gc t) F = true) (hiv : inv
       true := by
     rw [allN_iff]
     intro k hk
-    rw [beq_iff, c4_gc s hk, c4_gc l hk, evD_gc, evD_gc, h.sl]
+    rw [nat_beq_iff, c4_gc s hk, c4_gc l hk, evD_gc, evD_gc, h.sl]
   have h4 := (bimp_iff _ _).mp h3 hcomm
   obtain ⟨-, h4⟩ := (band_iff _ _).mp h4
   obtain ⟨hp, h4⟩ := (band_iff _ _).mp h4
   obtain ⟨ht', h4⟩ := (band_iff _ _).mp h4
   obtain ⟨hs', hl'⟩ := (band_iff _ _).mp h4
-  exact ⟨_, hp, _, land3_lt _, gc_cj_of_conjOK hp t (gc_lt t) ht',
+  exact ⟨_, hp, _, and_three_lt _, gc_cj_of_conjOK hp t (gc_lt t) ht',
     gc_cj_of_conjOK hp s (fld24_lt _ _) hs', gc_cj_of_conjOK hp l (fld24_lt _ _) hl'⟩
 
 theorem genE0_ne : genE 0 ≠ 1 := by decide +kernel

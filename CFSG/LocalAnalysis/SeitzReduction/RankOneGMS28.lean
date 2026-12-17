@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS28Elem
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push28Compl
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearStageZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,45 +19,6 @@ open scoped commutatorElement
 namespace GMS28
 
 variable {D : Type} [Group D]
-
-theorem commutator_mem_of_sq_mem {W A : Subgroup D} (hWA : ∀ r ∈ W, ∀ a ∈ A, r * a = a * r)
-    (hsq : ∀ x ∈ W, x * x ∈ A) {x z : D} (hx : x ∈ W) (hz : z ∈ W) :
-    x * z * x⁻¹ * z⁻¹ ∈ A := by
-  have e1 : x * z * x⁻¹ * z⁻¹ = (x * z * (x * z)) * (z⁻¹ * (x * x)⁻¹ * z) * (z * z)⁻¹ := by group
-  have h1 : z⁻¹ * (x * x)⁻¹ * z = (x * x)⁻¹ := by
-    rw [mul_assoc, ← hWA z hz _ (inv_mem (hsq x hx)), ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [e1, h1]
-  exact mul_mem (mul_mem (hsq _ (mul_mem hx hz)) (inv_mem (hsq x hx))) (inv_mem (hsq z hz))
-
-theorem mem_normalizer_of_conj_mem_of_finite [Finite D] {H : Subgroup D} {g : D}
-    (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set D) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using hg x hx
-  exact map_conj_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_conj]))
-
-theorem exists_mul_two_odd [Finite D] (g : D) :
-    ∃ a ∈ zpowers g, ∃ b ∈ zpowers g, g = a * b ∧ (∃ k : ℕ, a ^ 2 ^ k = 1) ∧
-      Odd (orderOf b) := by
-  obtain ⟨k, m, hm, hN⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm)
-  have hb := Nat.gcd_eq_gcd_ab (2 ^ k) m
-  rw [Nat.Coprime.gcd_eq_one hcop, Nat.cast_one] at hb
-  set α := Nat.gcdA (2 ^ k) m
-  set β := Nat.gcdB (2 ^ k) m
-  have hNz : ((orderOf g : ℕ) : ℤ) = (2 ^ k : ℕ) * (m : ℤ) := by rw [hN, Nat.cast_mul]
-  have hone : g ^ ((orderOf g : ℕ) : ℤ) = 1 := by rw [zpow_natCast, pow_orderOf_eq_one]
-  refine ⟨g ^ ((m : ℤ) * β), zpow_mem (mem_zpowers g) _, g ^ (((2 ^ k : ℕ) : ℤ) * α),
-    zpow_mem (mem_zpowers g) _, ?_, ⟨k, ?_⟩, ?_⟩
-  · rw [← zpow_add, add_comm, ← hb, zpow_one]
-  · rw [← zpow_natCast, ← zpow_mul]
-    have : (m : ℤ) * β * ((2 ^ k : ℕ) : ℤ) = ((orderOf g : ℕ) : ℤ) * β := by rw [hNz]; ring
-    rw [this, zpow_mul, hone, one_zpow]
-  · apply hm.of_dvd_nat
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← zpow_natCast, ← zpow_mul]
-    have : ((2 ^ k : ℕ) : ℤ) * α * (m : ℤ) = ((orderOf g : ℕ) : ℤ) * α := by rw [hNz]; ring
-    rw [this, zpow_mul, hone, one_zpow]
 
 variable {J R X U P V₁ : Subgroup D} {n : ℕ} {t y d : D}
 
@@ -114,7 +79,7 @@ theorem pow_conj_U (hT : IsTorus U R V₁ t y d) (k : ℕ) :
     have hku : y ^ k * u * (y ^ k)⁻¹ ∈ U :=
       (mem_normalizer_iff.mp (pow_mem hT.mem_normalizer_U k) u).mp hu
     calc d ^ (k + 1) * u * (d ^ (k + 1))⁻¹ = d * (d ^ k * u * (d ^ k)⁻¹) * d⁻¹ := by group
-      _ = y * (y ^ k * u * (y ^ k)⁻¹) * y⁻¹ := by rw [ih u hu, hT.conj_eq _ (mem_sup_left hku)]
+      _ = y * (y ^ k * u * (y ^ k)⁻¹) * y⁻¹ := by rw [ih u hu, hT.conj_eq _ (Subgroup.mem_sup_left hku)]
       _ = y ^ (k + 1) * u * (y ^ (k + 1))⁻¹ := by group
 
 theorem eq_one_of_conj_eq [Finite D] (hT : IsTorus U R V₁ t y d) (hS : Setup J R X U P n t)
@@ -138,7 +103,7 @@ theorem eq_one_of_conj_eq [Finite D] (hT : IsTorus U R V₁ t y d) (hS : Setup J
   have hcard := card_le_of_le hle
   rw [Nat.card_zpowers] at hcard
   have hord : orderOf u ≤ 2 :=
-    orderOf_le_of_pow_eq_one (by norm_num) (gms_sq_V hS.data u (mem_sup_left hu))
+    orderOf_le_of_pow_eq_one (by norm_num) (gms_sq_V hS.data u (Subgroup.mem_sup_left hu))
   obtain ⟨hn3, -, -, -, ⟨-, -, -, hUcard⟩, -⟩ := hS.data
   have h8 : 8 ≤ 2 ^ n :=
     calc 8 = 2 ^ 3 := by norm_num
@@ -190,7 +155,7 @@ theorem IsV₁.exists_conj_eq_of_mem_centralizer [Finite D] (hV₁ : IsV₁ U R 
     have hp := hV₁.isPGroup.to_sup_of_normal_left' hap (zpowers_le.mpr (hzN ha))
     have heq := hV₁.sylow.eq_of_le le_sup_left
       (sup_le hV₁.sylow.le (zpowers_le.mpr (hCTr (hzC ha)))) hp
-    have haV₁ : a ∈ V₁ := heq ▸ mem_sup_right (mem_zpowers a)
+    have haV₁ : a ∈ V₁ := heq ▸ Subgroup.mem_sup_right (mem_zpowers a)
     exact hV₁.mem_V_of_commute hS haV₁ (mem_centralizer_iff.mp (hzC ha) t hS.t_mem_V).symm
   have hbC := hzC hb
   have hbt : b * t = t * b := (mem_centralizer_iff.mp hbC t hS.t_mem_V).symm
@@ -206,7 +171,7 @@ theorem IsV₁.exists_conj_eq_of_mem_centralizer [Finite D] (hV₁ : IsV₁ U R 
           _ = t := by rw [← hbt]; group
       have e1 : (b * x * b⁻¹) * t * (b * x * b⁻¹)⁻¹ * t =
           b * (x * (b⁻¹ * t * b) * x⁻¹ * (b⁻¹ * t * b)) * b⁻¹ := by group
-      rw [e1, hbt', ← mem_centralizer_iff.mp hbC _ (mem_sup_left hc), mul_inv_cancel_right]
+      rw [e1, hbt', ← mem_centralizer_iff.mp hbC _ (Subgroup.mem_sup_left hc), mul_inv_cancel_right]
     have hzV : z ∈ U ⊔ R := by
       rw [← hV₁.comm_eq_one_iff_mem hS hzV₁, hz,
         hS.comm_mul (hV₁.le_tr (inv_mem hx)) (hV₁.le_tr hbx), hV₁.comm_inv hS hx, hcb]
@@ -304,7 +269,7 @@ theorem IsV₁.exists_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J 
       have hdx : d * x * d⁻¹ = (d * x * d⁻¹ * x⁻¹) * x := by group
       have hc := hS.comm_mem (hV₁.le_tr hx)
       have h1 : (d * x * d⁻¹) * t * (d * x * d⁻¹)⁻¹ * t = x * t * x⁻¹ * t := by
-        rw [hdx, hS.comm_mul (hS.V_le_tr (mem_sup_left ha)) (hV₁.le_tr hx),
+        rw [hdx, hS.comm_mul (hS.V_le_tr (Subgroup.mem_sup_left ha)) (hV₁.le_tr hx),
           hS.comm_eq_one_iff.mpr (hS.commute_t ha), one_mul]
       rw [hT.comm_conj hV₁ hS hx] at h1
       exact hxV ((hV₁.comm_eq_one_iff_mem hS hx).mp (hT.eq_one_of_conj_eq hS hc h1))
@@ -321,9 +286,9 @@ theorem IsV₁.exists_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J 
       odd := hT.odd
       fix := hfix }
   obtain ⟨U₁, hAU, hUV₁, hUV, hfac, hUd, hmax⟩ := CFSG.ComponentClassification.GMS78.exists_compl hD
-  have hdN : d ∈ normalizer (U₁ : Set D) := mem_normalizer_of_conj_mem_of_finite hUd
+  have hdN : d ∈ normalizer (U₁ : Set D) := mem_normalizer_of_forall_conj_mem hUd
   have hV₁N : V₁ ≤ normalizer (U₁ : Set D) := fun x hx =>
-    mem_normalizer_of_conj_mem_of_finite fun u hu => by
+    mem_normalizer_of_forall_conj_mem fun u hu => by
       have h1 := hcomm x hx u (hUV₁ hu)
       have e : x * u * x⁻¹ = (x * u * x⁻¹ * u⁻¹) * u := by group
       rw [e]
@@ -333,13 +298,13 @@ theorem IsV₁.exists_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J 
     intro x hx
     have hxU : x ∈ U := by
       rw [← hUV]
-      exact mem_inf.mpr ⟨(mem_inf.mp hx).1, mem_sup_right (mem_inf.mp hx).2⟩
+      exact mem_inf.mpr ⟨(mem_inf.mp hx).1, Subgroup.mem_sup_right (mem_inf.mp hx).2⟩
     have h1 := mem_inf.mpr ⟨hxU, (mem_inf.mp hx).2⟩
     rwa [hS.inf_eq_bot] at h1
   have hsup : U₁ ⊔ R = V₁ := by
     refine le_antisymm (sup_le hUV₁ (le_sup_right.trans hV₁.le)) fun x hx => ?_
     obtain ⟨u, hu, z, hz, rfl⟩ := hfac x hx
-    exact mul_mem (mem_sup_left hu) ((sup_le_sup_right hAU R) hz)
+    exact mul_mem (Subgroup.mem_sup_left hu) ((sup_le_sup_right hAU R) hz)
   have hcU₁ : ∀ u ∈ U₁, u * t * u⁻¹ * t ∈ U := fun u hu => hS.comm_mem (hV₁.le_tr (hUV₁ hu))
   have hcmul : ∀ a ∈ U₁, ∀ b ∈ U₁,
       a * b * t * (a * b)⁻¹ * t = (a * t * a⁻¹ * t) * (b * t * b⁻¹ * t) := fun a ha b hb =>
@@ -351,7 +316,7 @@ theorem IsV₁.exists_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J 
     · intro huV
       rw [← hUV]
       exact mem_inf.mpr ⟨hu, huV⟩
-    · exact fun huU => mem_sup_left huU
+    · exact fun huU => Subgroup.mem_sup_left huU
   have hconto : ∀ u ∈ U, ∃ u₁ ∈ U₁, u₁ * t * u₁⁻¹ * t = u := by
     intro u hu
     obtain ⟨x, hx, hxt⟩ := htr u hu
@@ -363,7 +328,7 @@ theorem IsV₁.exists_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J 
   have hcd : ∀ u ∈ U₁,
       (d * u * d⁻¹) * t * (d * u * d⁻¹)⁻¹ * t = d * (u * t * u⁻¹ * t) * d⁻¹ := by
     intro u hu
-    rw [hT.comm_conj hV₁ hS (hUV₁ hu), hT.conj_eq _ (mem_sup_left (hcU₁ u hu))]
+    rw [hT.comm_conj hV₁ hS (hUV₁ hu), hT.conj_eq _ (Subgroup.mem_sup_left (hcU₁ u hu))]
   have hcard : Nat.card U₁ = (2 ^ n) ^ 2 := by
     obtain ⟨-, -, -, -, ⟨-, -, -, hUcard⟩, -⟩ := hS.data
     let φ : U₁ →* U :=
@@ -406,10 +371,10 @@ theorem IsV₁.exists_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J 
     obtain ⟨a, ha, hau⟩ := hT.exists_conj_mul_eq hS u hu
     have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hS.mul_self_U ha)
     have h2 : d * a * d⁻¹ * a⁻¹ = u := by
-      rw [hT.conj_eq a (mem_sup_left ha), ha']
+      rw [hT.conj_eq a (Subgroup.mem_sup_left ha), ha']
       exact hau
     rw [← h2]
-    exact hmemC a (hV₁.le (mem_sup_left ha))
+    exact hmemC a (hV₁.le (Subgroup.mem_sup_left ha))
   have hge : U₁ ≤ ⁅zpowers d, V₁⁆ := by
     intro u₁ hu₁
     obtain ⟨a, ha, hau⟩ := hT.exists_conj_mul_eq hS _ (hcU₁ u₁ hu₁)
@@ -475,7 +440,7 @@ theorem IsV₁.le_normalizer_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : S
   have hwV₁ := hV₁.le_normalizer hw
   obtain ⟨k, v, hv, hvx⟩ := hT.exists_conj_eq_of_mem_P hV₁ hS hyX hygen hw
   obtain ⟨U', hU'⟩ : ∃ U' : Subgroup D, U' = U₁.map (MulAut.conj w).toMonoidHom := ⟨_, rfl⟩
-  have hmemU' : ∀ x, x ∈ U' ↔ w⁻¹ * x * w ∈ U₁ := fun x => by rw [hU', mem_map_conj_iff]
+  have hmemU' : ∀ x, x ∈ U' ↔ w⁻¹ * x * w ∈ U₁ := fun x => by rw [hU', mem_map_conj_iff']
   have hconjU : ∀ a ∈ U, w⁻¹ * a * w ∈ U := fun a ha => by
     have := (mem_normalizer_iff.mp (inv_mem hwU) a).mp ha
     rwa [inv_inv] at this
@@ -504,7 +469,7 @@ theorem IsV₁.le_normalizer_U₁ [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : S
     rw [e1, hvx _ (hUV₁ hu)]
     exact hvk
   have hle := hmax U' hAU' hU'V₁ hU'V hU'd
-  refine mem_normalizer_of_conj_mem_of_finite fun u hu => hle ?_
+  refine mem_normalizer_of_forall_conj_mem fun u hu => hle ?_
   rw [hmemU', show w⁻¹ * (w * u * w⁻¹) * w = u by group]
   exact hu
 
@@ -618,7 +583,7 @@ theorem psl2_lemma28_of_card_sylow_eq_two (hGold : Goldschmidt1974) {L : Subgrou
     have hVel := gms_isElementaryAbelian_V hdata
     have hV1 : T ⊓ L ⊔ zpowers t ≠ ⊥ := by
       intro hbot
-      have htV : t ∈ T ⊓ L ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+      have htV : t ∈ T ⊓ L ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
       rw [hbot, mem_bot] at htV
       exact ht1 htV
     exact false_of_stronglyClosed_abelian_of_goldschmidt hGold h (Or.inl ⟨f, hf, hL⟩) S hVS

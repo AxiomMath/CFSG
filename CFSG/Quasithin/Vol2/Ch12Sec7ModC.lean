@@ -181,7 +181,7 @@ theorem arc_unique : ∀ q ∈ ptCodes, ∀ r ∈ ptCodes, arc [1, 4, 16, 21, q,
   decide +kernel
 
 theorem decV_std (i : Fin 3) : decV (![1, 4, 16] i) = Pi.single i 1 := by
-  fin_cases i <;> funext j <;> fin_cases j <;> apply f4_ext <;> rfl
+  fin_cases i <;> funext j <;> fin_cases j <;> apply F112R.St84.Heis.F4.ext_code <;> rfl
 
 theorem exists_frame {x₁ x₂ x₃ x₄ : Fin 3 → F4} (h123 : Ind3 x₁ x₂ x₃) (h124 : Ind3 x₁ x₂ x₄)
     (h134 : Ind3 x₁ x₃ x₄) (h234 : Ind3 x₂ x₃ x₄) :
@@ -255,7 +255,7 @@ theorem exists_frame {x₁ x₂ x₃ x₄ : Fin 3 → F4} (h123 : Ind3 x₁ x₂
     simp
   · have h21 : decV 21 = fun _ => 1 := by
       funext j
-      fin_cases j <;> apply f4_ext <;> rfl
+      fin_cases j <;> apply F112R.St84.Heis.F4.ext_code <;> rfl
     have e : F.mulVec (fun _ => 1) = x₄ := by
       rw [hF, h4]
       simp

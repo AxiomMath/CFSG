@@ -41,7 +41,7 @@ theorem noPSL2Odd_e8_toral_D8_component
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* ↥(⨆ k, e8D8Chain K k) := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁.symm)
   exact noPSL2Odd_of_lieModel hO hp2 (by unfold ExcCompTag; decide) (by decide) hadm
-    (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
+    (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
 
 theorem noPSL2Odd_e8_toral_E7_component
     (hO : LieOrderFormulasInput)
@@ -75,8 +75,8 @@ theorem noPSL2Odd_e8_toral_E7_component
   obtain ⟨-, ⟨eQ⟩, -, hfin⟩ := odd_arbitrary_root_pair_SL2_p_components .E8 K hK2 isRoot_hiE8
   have hQmap : (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
       rootGroup (rootOperatorFamily .E8) K (-hiE8)).map (adjointGroup .E8 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE8,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE8,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE8)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E8) K).rootGroup
       (e8E7Node k)) (rootGroup (rootOperatorFamily .E8) K hiE8 ⊔
         rootGroup (rootOperatorFamily .E8) K (-hiE8)) :=
@@ -106,7 +106,7 @@ theorem noPSL2Odd_e8_toral_E7_component
       NoPSL2Odd M := fun h => by
     let e : M ≃* H := (MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hHX)
     exact noPSL2Odd_of_lieModel hO hp2 (by unfold ExcCompTag; decide) (by decide) hadm
-      (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
+      (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
   by_cases h5 : 5 ≤ Nat.card K
   · have hc2 : Nat.card K ≠ 2 := by omega
     have hc3 : Nat.card K ≠ 3 := by omega
@@ -153,7 +153,7 @@ theorem excInnerNoPSL2_E8
   obtain ⟨b, hb, hb1, ⟨Θ⟩⟩ :=
     exists_toralCentralizer_equiv_of_innerDiag (Or.inr (Or.inr (Or.inr rfl))) hKodd hαg hα
   refine NoPSL2Odd.of_mulEquiv (L.equivMapOfInjective Θ.toMonoidHom Θ.injective)
-    (noPSL2Odd_toralCentralizer_component_of_orbitCheck hK2 e8SignOrbit_check
+    (noPSL2Odd_toralCentralizer_component_of_orbitCheck hK2 CertificateChecks.Batch3952.e8SignOrbit_check_0
       (fun ρ hρ hne N hN => ?_) hb (hb1 hα1) (LocalCores.isComponent_map_mulEquiv Θ hL))
   have hlen : e8SignReps.length = 3 := rfl
   rw [hlen] at hρ

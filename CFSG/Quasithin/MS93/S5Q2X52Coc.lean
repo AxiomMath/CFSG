@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S5A53
 public import CFSG.Quasithin.MS93.S33XKF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -26,7 +29,7 @@ theorem uCoord_mul_of_mem {n₁ n₂ : G} (hn₁ : n₁ ∈ Uq M T L ⊔ S5.cXL 
     S5.uCoord nv (n₁ * n₂) = S5.uCoord nv n₁ + S5.uCoord nv n₂ := by
   obtain ⟨u₁, hu₁, c₁, hc₁, rfl⟩ := (S5.mem_Uq_sup_cXL h).1 hn₁
   obtain ⟨u₂, hu₂, c₂, hc₂, rfl⟩ := (S5.mem_Uq_sup_cXL h).1 hn₂
-  have hcomm : c₁ * u₂ = u₂ * c₁ := S5.commute_of_mem_Xq (S5.cXL_le hc₁) (h.Uq_le_Xq hu₂)
+  have hcomm : c₁ * u₂ = u₂ * c₁ := S33.xq_comm (S5.cXL_le hc₁) (h.Uq_le_Xq hu₂)
   have e : u₁ * c₁ * (u₂ * c₂) = (u₁ * u₂) * (c₁ * c₂) := by
     calc u₁ * c₁ * (u₂ * c₂) = u₁ * (c₁ * u₂) * c₂ := by group
       _ = u₁ * (u₂ * c₁) * c₂ := by rw [hcomm]
@@ -69,14 +72,14 @@ theorem comm_mul_eq {m y₁ y₂ : G} (hy₁ : y₁ ∈ Xq M) (hy₂ : ⁅m, y�
   have e : ⁅m, y₁ * y₂⁆ = ⁅m, y₁⁆ * (y₁ * ⁅m, y₂⁆ * y₁⁻¹) := by
     simp only [commutatorElement_def]
     group
-  rw [e, S5.commute_of_mem_Xq hy₁ hy₂, mul_inv_cancel_right]
+  rw [e, S33.xq_comm hy₁ hy₂, mul_inv_cancel_right]
 
 variable (h : PUHyp M T L)
 
 include h in
 theorem le_normalizer_uq_sup_cXL :
     M ≤ Subgroup.normalizer ((Uq M T L ⊔ S5.cXL M L : Subgroup G) : Set G) :=
-  le_normalizer_sup (le_normalizer_Uq h.le_normalizer) (S5.le_normalizer_cXL h)
+  A1a.le_normalizer_sup (le_normalizer_Uq h.le_normalizer) (S5.le_normalizer_cXL h)
 
 include h in
 theorem uq_sup_cXL_le_xq : Uq M T L ⊔ S5.cXL M L ≤ Xq M := sup_le h.Uq_le_Xq S5.cXL_le
@@ -94,7 +97,7 @@ theorem uq_sup_cXL_le_xq : Uq M T L ⊔ S5.cXL M L ≤ Xq M := sup_le h.Uq_le_Xq
       simp only [commutatorElement_def]
       group
     have hX := uq_sup_cXL_le_xq h ((Uq M T L ⊔ S5.cXL M L).inv_mem (hy.2 m hm))
-    rw [e, S5.commute_of_mem_Xq ((Xq M).inv_mem hy.1) hX, inv_mul_cancel_right]
+    rw [e, S33.xq_comm ((Xq M).inv_mem hy.1) hX, inv_mul_cancel_right]
     exact (Uq M T L ⊔ S5.cXL M L).inv_mem (hy.2 m hm)⟩
 
 theorem xFix_le : xFix h ≤ Xq M := fun _ hy => hy.1
@@ -117,7 +120,7 @@ theorem forall_mem_of_L_T {x : G} (hL : ∀ l ∈ L, ⁅l, x⁆ ∈ Uq M T L ⊔
   let S : Subgroup G :=
     { carrier := {m | m ∈ M ∧ ⁅m, x⁆ ∈ Uq M T L ⊔ S5.cXL M L}
       mul_mem' := fun {m₁ m₂} h₁ h₂ => ⟨M.mul_mem h₁.1 h₂.1, by
-        rw [S5.commutatorElement_mul_left']
+        rw [commutatorElement_mul_left']
         exact (Uq M T L ⊔ S5.cXL M L).mul_mem
           ((Subgroup.mem_normalizer_iff.1 (hNn h₁.1) _).1 h₂.2) h₁.2⟩
       one_mem' := ⟨M.one_mem, by
@@ -145,7 +148,7 @@ theorem exists_mem_xFix_not_mem (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
   obtain ⟨x, hxX, hxN, hxT⟩ := S5.exists_fixed_mod_of_isPGroup h.isPGroup
     (hQ2.to_le ((sup_le le_rfl hNX).trans (Xq_le_pCoreOf M)))
     (h.le.trans (le_normalizer_Xq M)) (h.le.trans hNn) ((Xq_le M).trans hNn)
-    (S5.le_normalizer_of_commute fun n hn y hy => S5.commute_of_mem_Xq (hNX hn) hy) hY
+    (CFSG.q_normalizes_of_comm fun n hn y hy => S33.xq_comm (hNX hn) hy) hY
   refine ⟨x, ⟨hxX, forall_mem_of_L_T h (fun l hl => ?_) hxT⟩, hxN⟩
   have := hXL (Subgroup.commutator_mem_commutator hxX hl)
   rw [← commutatorElement_inv]
@@ -172,7 +175,7 @@ theorem mem_of_cob (nv : S5.NatVec M T L a) {x : G} (hx : x ∈ xFix h) {m₀ : 
     abel
   have hL : x * (u₀ : G) ∈ Subgroup.centralizer (L : Set G) :=
     S33.mem_centralizer_of_perfect h.perfect
-      (fun b hb b' hb' => S5.commute_of_mem_Xq (S5.cXL_le hb) (S5.cXL_le hb')) inf_le_right
+      (fun b hb b' hb' => S33.xq_comm (S5.cXL_le hb) (S5.cXL_le hb')) inf_le_right
       fun l hl => by
         have := hcomm l hl
         rwa [commutatorElement_def] at this

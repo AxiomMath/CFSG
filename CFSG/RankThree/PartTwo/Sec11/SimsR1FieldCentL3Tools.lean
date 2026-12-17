@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3KFact
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -93,14 +95,6 @@ theorem hasPRank_of_injective {X : Type*} [Group X] (S : Subgroup X) (r k : ℕ)
   · exact ⟨((MonoidHom.ofInjective hψ'inj).symm : ψ'.range ≃* _).toMonoidHom,
       (MonoidHom.ofInjective hψ'inj).symm.surjective⟩
 
-theorem isSimpleGroup_of_quasisimple_center_eq_bot {K : Type*} [Group K] (hK : IsQuasisimple K)
-    (hZ : Subgroup.center K = ⊥) : IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, hs, a, b, hab⟩ := hK
-  let e : K ⧸ Subgroup.center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨e.symm.isSimpleGroup, e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h]
-
 theorem simple_nonab_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (hs : IsSimpleGroup H) (hn : ∃ a b : H, a * b ≠ b * a) :
     IsSimpleGroup G ∧ ∃ a b : G, a * b ≠ b * a :=
@@ -108,22 +102,9 @@ theorem simple_nonab_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H
     obtain ⟨a, b, hab⟩ := hn
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩⟩
 
-theorem isPerfect_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Group.IsPerfect S := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hc : ⁅a, b⁆ ∈ commutator S :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hc
-  · exact h
-
 theorem inSubgroup_perfectResidual_eq {X : Type*} [Group X] (Y : Subgroup X) [IsSimpleGroup Y]
     (hnab : ∃ a b : Y, a * b ≠ b * a) : inSubgroup perfectResidual Y = Y := by
-  have : Group.IsPerfect Y := isPerfect_of_simple hnab
+  have : Group.IsPerfect Y := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hP : perfectResidual Y = ⊤ := by
     unfold perfectResidual
     simp

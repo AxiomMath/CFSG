@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.Leaf.LAWords
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.Subfield.Defs
 
 public noncomputable section
 
@@ -21,14 +23,6 @@ theorem two_term {A B t₀ : K} (ht0 : t₀ ≠ 0) (ht1 : t₀ ≠ 1)
   refine ⟨?_, hB0⟩
   rw [hB0] at h1
   linear_combination h1
-
-theorem cast_ne_zero_of_abs_eq_one {z : ℤ} (h : |z| = 1) : (z : K) ≠ 0 := by
-  rcases (abs_eq zero_le_one).1 h with rfl | rfl <;> simp
-
-theorem cast_ne_zero_of_abs_eq_two {z : ℤ} (h : |z| = 2) (h2 : (2 : K) ≠ 0) : (z : K) ≠ 0 := by
-  rcases (abs_eq (by norm_num : (0 : ℤ) ≤ 2)).1 h with rfl | rfl
-  · simpa using h2
-  · simpa using h2
 
 theorem fixed_eq {γ : Fin Tag.F4.rank → ℤ} {c : (Fin Tag.F4.rank → ℤ) → K}
     (hfix : ∀ t : K, actFun a1 a2 γ t c = c) (ν : Fin Tag.F4.rank → ℤ) (t : K) :
@@ -83,16 +77,9 @@ theorem fixed_support_tops (hK : ∃ t : K, t ≠ 0 ∧ t ≠ 1) (h1 : Adm1 a1) 
     have hab := (h1.short γ hγS ν hνD).1 hr
     by_cases hmem : ν - γ ∈ rootFinset .F4
     · rw [ite_eq_left hmem] at hab
-      exact hν ((mul_eq_zero.1 hco.1).resolve_left (cast_ne_zero_of_abs_eq_two hab h2K))
+      exact hν ((mul_eq_zero.1 hco.1).resolve_left (Words.cast_ne_zero_of_abs_eq_two hab h2K))
     · rw [ite_eq_right hmem] at hab
       exact hν ((mul_eq_zero.1 hco.1).resolve_left (cast_ne_zero_of_abs_eq_one hab))
-
-theorem exists_max_aux {P : ℕ → Prop} (h0 : P 0) : ∀ n, ¬ P n → ∃ k, P k ∧ ¬ P (k + 1)
-  | 0, h => absurd h0 h
-  | n + 1, h => by
-    by_cases hn : P n
-    · exact ⟨n, hn, h⟩
-    · exact exists_max_aux h0 n hn
 
 theorem exists_fixed_vector
     (W : Set ((Fin Tag.F4.rank → ℤ) → K))

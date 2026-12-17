@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14333h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14333f
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,7 +60,7 @@ theorem cocycle_V_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V)) 
     rw [natAct3_apply] at h1
     have e : conjAct V ⟨l, D'.hnorm l.2⟩ ⟨v, hv⟩ = ⟨(l : G) * v * (l : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (D'.hnorm l.2) v).mp hv⟩ :=
-      Subtype.ext (conjAct_coe_apply V _ _)
+      Subtype.ext (AutOn.coe_conjAct_apply V _ _)
     rw [e] at h1
     rw [h1]
     rfl
@@ -148,7 +150,7 @@ theorem comm_mem_P_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V))
     Subgroup.mem_centralizer_iff.mpr fun p hp => (htP p hp).symm⟩
   have hLN : L ⊔ T ≤ Subgroup.normalizer (N : Set G) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hy,
-      normalizer_le_normalizer_centralizer'' _
+      normalizer_le_centralizer_normalizer _
         ((sup_le (le_normalizer_pCoreOf 2 L)
           (c.T_le_normL_F4.trans (normalizer_le_normalizer_pCoreOf 2 L))) hy)⟩
   have h1 : l * t⁻¹ * l⁻¹ ∈ N :=

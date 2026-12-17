@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadNbhd
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -20,12 +21,6 @@ section Leaf
 
 
 variable {G : Type} [Group G]
-
-theorem mul_self_mul_of_comm' {a b : G} (h : a * b = b * a) :
-    (a * b) * (a * b) = (a * a) * (b * b) := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [← h]
-    _ = (a * a) * (b * b) := by group
 
 theorem pspLayersSp4Leaf_proved : PspLayersSp4Leaf := by
   intro G _ _ _ Ω K J S R T W z t K' hset t₁ t₂ t₃ R₁ R₂ R₃ hax hK hJ hK'
@@ -67,7 +62,7 @@ theorem pspLayersSp4Leaf_proved : PspLayersSp4Leaf := by
       ⟨ht3K', Subgroup.mem_centralizer_singleton_iff.mpr cz3.symm⟩
     have hw : t₂ * t₃ ∈ nbrLayer Ω K z := (nbrLayer Ω K z).mul_mem h2 h3
     have hww : (t₂ * t₃) * (t₂ * t₃) = z := by
-      rw [mul_self_mul_of_comm' c23, hax.sq₂, hax.sq₃]
+      rw [alg_sq c23, hax.sq₂, hax.sq₃]
       calc t * (z * t) = (t * z) * t := by group
         _ = (z * t) * t := by rw [← hzt]
         _ = z * (t * t) := by group
@@ -82,7 +77,7 @@ theorem pspLayersSp4Leaf_proved : PspLayersSp4Leaf := by
       ⟨ht3K', Subgroup.mem_centralizer_singleton_iff.mpr ct3.symm⟩
     have hw : t₁ * t₃ ∈ nbrLayer Ω J t := (nbrLayer Ω J t).mul_mem h1 h3
     have hww : (t₁ * t₃) * (t₁ * t₃) = t := by
-      rw [mul_self_mul_of_comm' c13, hax.sq₁, hax.sq₃]
+      rw [alg_sq c13, hax.sq₁, hax.sq₃]
       calc z * (z * t) = (z * z) * t := by group
         _ = t := by rw [hzz]; group
     have hs : t₁ * t₂ * t₃ = t₂ * (t₁ * t₃) := by
@@ -97,7 +92,7 @@ theorem pspLayersSp4Leaf_proved : PspLayersSp4Leaf := by
       ⟨ht2J, Subgroup.mem_centralizer_singleton_iff.mpr cw2⟩
     have hw : t₁ * t₂ ∈ nbrLayer Ω K' (z * t) := (nbrLayer Ω K' (z * t)).mul_mem h1 h2
     have hww : (t₁ * t₂) * (t₁ * t₂) = z * t := by
-      rw [mul_self_mul_of_comm' c12, hax.sq₁, hax.sq₂]
+      rw [alg_sq c12, hax.sq₁, hax.sq₂]
     have hs : t₁ * t₂ * t₃ = t₃ * (t₁ * t₂) := by
       calc t₁ * t₂ * t₃ = t₁ * (t₂ * t₃) := by group
         _ = t₁ * (t₃ * t₂) := by rw [c23]

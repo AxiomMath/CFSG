@@ -2,9 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2G4Red
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1UH
-public import Certificates.Certificate416201
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1UA
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Arr
+import Certificates.Kernel.CU43Aut.ModelFacts
+import Certificates.Kernel.PermCent.U43SpGlue
+public import Certificates.Data.U43SProp
 
 public section
 
@@ -44,7 +46,7 @@ theorem spW_iff {w : List (Array ℕ)} {g : Equiv.Perm (Fin 820)} (hw : RepW 820
         have e1 : twW b b (t :: w) = decide (g * T * B = B * (g * T)) := by
           rw [Bool.eq_iff_iff, decide_eq_true_iff]
           exact twW_iff hy hbB hbB
-        rw [e1, eqA_eq hbB rep_idA, eqA_eq hbB rep_r0]
+        rw [e1, GH74.KGroups.NativeChecks.eqA_eq_decide hbB rep_idA, GH74.KGroups.NativeChecks.eqA_eq_decide hbB rep_r0]
         by_cases h1 : g * T * B = B * (g * T) <;> by_cases h2 : B = 1 <;>
           by_cases h3 : B = r0P <;> simp [h1, h2, h3]]
     simp only [List.all_eq_true, decide_eq_true_eq]
@@ -63,9 +65,9 @@ theorem sp_none
   classical
   have h := forall_lt_eight_of_all_map (f := fun k => countW (spW (tArr k) (u0A ()) (v0A ())
     (u1A ()) (v1A ()) (r0A ()) (q8A 820 (r0A ()) (u1A ()) (v1A ()))) blocks [])
-    Certificates.certificate416201
+    CertificateChecks.KernelPermCent.U43Sp.spCountCheck_true
   have hc := card_eq_countW_P (Pr := fun g => SpCore (g * tP k))
-    (fun w g hw _ => spW_iff hw (rep_tArr k))
+    (fun w g hw _ => spW_iff hw (CertificateChecks.KernelCU43Aut.rep_tA k))
   have hc0 := hc.trans (h k hk)
   intro hcfg
   have : Nonempty {x : P // SpCore ((x : Equiv.Perm (Fin 820)) * tP k)} := ⟨⟨⟨g, hg⟩, hcfg⟩⟩

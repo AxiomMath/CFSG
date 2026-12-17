@@ -20,7 +20,7 @@ theorem s16nt_s15_eq_one_of_alt_nine_eleven
     (hA : UC22.IsAlt ↥(lBar V₀ V hV L) n) :
     s15 D.M V₀ V hV L = 1 := by
   have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) :=
-    s16c167_cfg2_simple_alt (by omega) hA
+    UCK.K332Route.isSimpleGroup_of_isAlt (by omega) hA
   have hA' := hA
   obtain ⟨eA⟩ := hA'
   have hrank : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(lBar V₀ V hV L)) :=

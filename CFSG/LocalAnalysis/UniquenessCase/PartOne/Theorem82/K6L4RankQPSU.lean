@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Unitary
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4RankQ
 import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -243,7 +244,7 @@ theorem two_le_pRank_centralizer_stdDiagHomH_univ_su {K : Type} [Field K] [Finit
     rw [hK]
     rw [show q ^ 2 - 1 = (q + 1) * (q - 1) by simpa using Nat.sq_sub_sq q 1]
     exact hpq.mul_right (q - 1)
-  obtain ⟨a, ha⟩ := exists_units_orderOf_eq_prime hp hpK
+  obtain ⟨a, ha⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hp hpK
   refine two_le_pRank_centralizer_of_diagTorus (H := StatedSU 4 q K) hp ha ?_ _ ?_
   · intro x hx y hy
     have hx1 : x ^ (q + 1) = 1 := by

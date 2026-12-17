@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43YInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,25 +46,6 @@ theorem a10y_F_normalizes (c : A10YCaseC Y P x t₁ t₂ J₁ J₂ F A A) {f : Y
     a10y_comp_eq_of_perfect_le c.comp₁ hA' hperf hne h3 h4
   exact CFSG.LocalAnalysis.GLTheoremB.mem_normalizer_iff_gLBConj_eq.2 heq.symm
 
-omit [Finite Y] in
-theorem a10y_fix_mem_sup {S R : Subgroup Y} (hc : ∀ a ∈ S, ∀ b ∈ R, a * b = b * a) {w : Y}
-    (hw : w ∈ S ⊔ R) : ∃ a ∈ S, ∃ b ∈ R, a * b = w := by
-  rw [Subgroup.sup_eq_closure] at hw
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hw
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, R.one_mem, mul_one y⟩
-    · exact ⟨1, S.one_mem, y, hy, one_mul y⟩
-  · exact ⟨1, S.one_mem, 1, R.one_mem, mul_one 1⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, S.mul_mem hy₁ hy₂, z₁ * z₂, R.mul_mem hz₁ hz₂, ?_⟩
-    have e := hc y₂ hy₂ z₁ hz₁
-    calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-      _ = y₁ * (z₁ * y₂) * z₂ := by rw [e]
-      _ = y₁ * z₁ * (y₂ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, S.inv_mem hy, z⁻¹, R.inv_mem hz, ?_⟩
-    rw [hc y hy z hz, mul_inv_rev]
-
 theorem a10y_fix_W (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {Z : Subgroup Y}
     (hFZ : ∀ f ∈ F, ∀ z ∈ Z, f * z * f⁻¹ ∈ Z)
     (hTZ : (zpowers t₁ ⊔ zpowers t₂) ⊓ Z = ⊥) (hxZ : x ∉ Z) {w : Y}
@@ -72,7 +54,7 @@ theorem a10y_fix_W (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {Z : Subgroup Y}
   have hVP := (a10y_V h).2.2.1
   have hcomm : ∀ a ∈ zpowers t₁ ⊔ zpowers t₂, ∀ b ∈ zpowers x, a * b = b * a := fun a ha b hb =>
     setLike_mul_comm (s := P) (hVP (Subgroup.mem_sup_left ha)) (hVP (Subgroup.mem_sup_right hb))
-  obtain ⟨t, ht, y, hy, rfl⟩ := a10y_fix_mem_sup hcomm hwV
+  obtain ⟨t, ht, y, hy, rfl⟩ := exists_mul_of_mem_sup' hcomm hwV
   have hfix : ∀ f ∈ F, f * t * f⁻¹ = t := by
     intro f hf
     have hfx : Commute f x := Subgroup.mem_centralizer_singleton_iff.1 (h.F_le hf)

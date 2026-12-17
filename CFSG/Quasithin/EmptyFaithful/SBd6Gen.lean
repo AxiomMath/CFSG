@@ -4,6 +4,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,12 +17,6 @@ open scoped commutatorElement
 section Gen
 
 variable {G : Type} [Group G]
-
-theorem commutator_eq_bot_of_double {E Y : Subgroup G} (hE : ⁅E, E⁆ = E)
-    (h : ⁅⁅Y, E⁆, E⁆ = ⊥) : ⁅Y, E⁆ = ⊥ := by
-  have h1 : ⁅⁅E, Y⁆, E⁆ = ⊥ := by rw [Subgroup.commutator_comm E Y]; exact h
-  have h2 := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := E) (H₂ := E) (H₃ := Y) h1 h
-  rwa [hE, Subgroup.commutator_comm] at h2
 
 theorem commutator_le_of_double_le {A L N : Subgroup G} (hperf : ⁅L, L⁆ = L)
     (hAN : A ≤ Subgroup.normalizer (N : Set G)) (hLN : L ≤ Subgroup.normalizer (N : Set G))

@@ -107,10 +107,10 @@ theorem p13e7_polarV_coord_coord
     by_cases h : i = j
     · subst h
       simp only [ite_true]
-      rw [← polar_qForm, e7LiftP11_polarV_redV]
+      rw [← polar_qForm, e7LiftP11_polarV_redV_aux]
       rw [TableBExcTwo.iform_self_eq_two_of_isRoot frameE7.symm_one (frameE7.isRoot i)]
       norm_num
-    · rw [ite_eq_right h, ← polar_qForm, e7LiftP11_polarV_redV, frameE7.orth i j h]
+    · rw [ite_eq_right h, ← polar_qForm, e7LiftP11_polarV_redV_aux, frameE7.orth i j h]
       norm_num
   calc
     ∑ i, u i * ∑ j, v j * polarV (redV (frameE7.root i)) (redV (frameE7.root j))
@@ -157,7 +157,7 @@ theorem p13e7Aux_frameCoord_eq
     (γ : Fin Tag.E7.rank → ℤ) (s : V) :
     ∑ j, (γ j : ZMod 3) * ExcFrames.frameCoord .E7 3 s j = polarV (redV γ) s := by
   obtain ⟨σ, rfl⟩ := redV_surj s
-  rw [← polar_qForm, e7LiftP11_polarV_redV, iform]
+  rw [← polar_qForm, e7LiftP11_polarV_redV_aux, iform]
   simp only [ExcFrames.frameCoord, redV]
   push_cast
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -239,10 +239,6 @@ theorem p13e7_polarV_rhoEquiv
     exact hmem (x + y)
   simp only [QuadraticMap.polar]
   rw [h1, h2, h3]
-
-theorem p13e7Aux_zmod3_eq_one_or_two {c : ZMod 3} (hc : c ≠ 0) : c = 1 ∨ c = 2 := by
-  revert c
-  decide
 
 
 section Hyp
@@ -396,7 +392,7 @@ theorem p13e7_famKernel {L : Type} [Field L] {ω : Lˣ} (hω : orderOf ω = 3) (
       intro hc0
       exact p13a2_E7_redV_ne_zero α hα (by rw [hc, hc0, zero_smul])
     refine ⟨hα, ?_⟩
-    rcases p13e7Aux_zmod3_eq_one_or_two hc0 with h1 | h2
+    rcases zmod_three_eq_one_or_two hc0 with h1 | h2
     · left
       rw [hc, h1, one_smul]
     · right

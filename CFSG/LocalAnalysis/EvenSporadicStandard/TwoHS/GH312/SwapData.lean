@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.DihedralPerm
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -48,25 +51,6 @@ theorem mk_eq_symm_r_two {u : X} (hu1 : u ≠ 1)
   rcases (mem_center_iff_of_mulEquiv_dihedral_prod_perm e _).1 hc with h | h
   · exact absurd (congrArg Subtype.val h) hu1
   · exact h
-
-private theorem card_centralizer_960 {u : X}
-    (e : ↥(centralizer ({u} : Set X)) ≃* DihedralGroup 4 × Equiv.Perm (Fin 5)) :
-    Nat.card ↥(centralizer ({u} : Set X)) = 960 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, DihedralGroup.nat_card, Nat.card_perm, Nat.card_fin]
-  norm_num [Nat.factorial]
-
-private theorem factorization_960_two : Nat.factorization 960 2 = 6 := by
-  have hcop : Nat.Coprime (2 ^ 6) 15 := by norm_num
-  have h960 : (960 : ℕ) = 2 ^ 6 * 15 := by norm_num
-  rw [h960, Nat.factorization_mul_apply_of_coprime hcop,
-    Nat.factorization_pow_self (p := 2) (n := 6) Nat.prime_two]
-  have h15 : (15 : ℕ).factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  rw [h15, Nat.add_zero]
-
-private theorem center_dihedral_four (x : DihedralGroup 4) :
-    x ∈ Subgroup.center (DihedralGroup 4) ↔ x = 1 ∨ x = DihedralGroup.r 2 := by
-  revert x; decide +kernel
 
 private noncomputable def dihedralSubgroupIso :
     ↥dihedralSubgroup ≃* DihedralGroup 4 where
@@ -175,12 +159,12 @@ theorem exists_swapData [Finite X] {u : X} (hu1 : u ≠ 1)
     ∃ (B S : Subgroup X) (τ : X), SwapData e B S τ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcardC : Nat.card ↥(centralizer ({u} : Set X)) = 960 := card_centralizer_960 e
+  have hcardC : Nat.card ↥(centralizer ({u} : Set X)) = 960 := card_centralizer_eq_of_mulEquiv e
   let Q : Sylow 2 ↥(centralizer ({u} : Set X)) := default
   let B : Subgroup X := (Q : Subgroup ↥(centralizer ({u} : Set X))).map
     (centralizer ({u} : Set X)).subtype
   have hcardQ : Nat.card ↥(Q : Subgroup ↥(centralizer ({u} : Set X))) = 2 ^ 6 := by
-    rw [Sylow.card_eq_multiplicity Q, hcardC, factorization_960_two]
+    rw [Sylow.card_eq_multiplicity Q, hcardC, factorization_960]
   have hcardB : Nat.card ↥B = 2 ^ 6 := by
     show Nat.card ↥((Q : Subgroup ↥(centralizer ({u} : Set X))).map
       (centralizer ({u} : Set X)).subtype) = 2 ^ 6
@@ -207,7 +191,7 @@ theorem exists_swapData [Finite X] {u : X} (hu1 : u ≠ 1)
     rw [hcardS] at h1
     norm_num at h1
   have hBSlt : B < (S : Subgroup X) := lt_of_le_of_ne hBS hBneS
-  obtain ⟨τ, hτS, hτB⟩ := IsConcreteLE.exists_of_lt hBSlt
+  obtain ⟨τ, hτS, hτB⟩ := exists_mem_notMem_of_lt hBSlt
   have huB : u ∈ B := by
     let uC : ↥(centralizer ({u} : Set X)) := ⟨u, mem_centralizer_singleton_iff.mpr rfl⟩
     have huC2 : uC ^ 2 = 1 := by

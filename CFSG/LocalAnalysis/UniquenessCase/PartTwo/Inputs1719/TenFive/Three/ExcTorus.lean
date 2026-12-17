@@ -10,7 +10,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
-open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar rootChar_single_eq)
+open CFSG.ClassicalInvolution.Balance (rootDiagAut_xPar)
 
 
 theorem exists_rootDiag_inv_extraGood {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -29,7 +29,7 @@ theorem exists_rootDiag_inv_extraGood {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 �
   · have hc : ((b i : Kˣ) : K) * 1 = -1 := by
       rw [hbi']
       simp
-    rw [rootDiagAut_xPar b (isRoot_single τ i) 1, rootChar_single_eq, hc]
+    rw [rootDiagAut_xPar b (isRoot_single τ i) 1, RankThree.PartOne.KE.CTTorus.rootChar_single, hc]
     exact (xPar_neg (F := rootOperatorFamily τ) (Pi.single i 1) 1).symm
   · exact isExtraGood_xPar_single hτ hK i 1
 

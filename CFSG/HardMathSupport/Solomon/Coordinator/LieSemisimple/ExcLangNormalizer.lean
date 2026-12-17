@@ -15,12 +15,6 @@ open CFSG.HardMathSupport.Timmesfeld.Steinberg (toralCentralizer_eq_toralRootGro
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
   {a : Fin τ.rank → Lˣ}
 
-private theorem mem_normalizer_commutator_self {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  rw [Subgroup.map_commutator, hg]
-
 theorem toralRootGroup_le_normalizer_rationalRoots (hT : rootDiagUnit τ a ∈ S.D.torus)
     (i : KernelComponent (rootCharHom a)) :
     toralRootGroup τ L a ≤ Subgroup.normalizer

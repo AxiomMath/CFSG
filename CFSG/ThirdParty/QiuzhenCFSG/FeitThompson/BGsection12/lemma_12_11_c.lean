@@ -16,30 +16,6 @@ section Section12
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-public theorem CFSG.section12_normalizer_ne_top_of_ne_bot_ne_top
-    {Q : Subgroup G} (hQ_ne_bot : Q ≠ ⊥) (hQ_ne_top : Q ≠ ⊤) :
-    Subgroup.normalizer (Q : Set G) ≠ ⊤ := by
-  intro hNtop
-  have hQnormal : Q.Normal := Subgroup.normalizer_eq_top_iff.mp hNtop
-  let : IsSimpleGroup G := IsMinCE.simple
-  rcases hQnormal.eq_bot_or_eq_top with hQbot | hQtop
-  · exact hQ_ne_bot hQbot
-  · exact hQ_ne_top hQtop
-
-public theorem CFSG.section12_primeOrder_ne_top
-    {A X : Subgroup G} {p : Nat.Primes}
-    (hX : X ∈ section10PrimeOrderSubgroupsIn p A) :
-    X ≠ ⊤ := by
-  rcases (by simpa [section10PrimeOrderSubgroupsIn] using hX) with ⟨_hXA, hXcard⟩
-  intro htop
-  have hGcard : Nat.card G = p.val := by
-    simpa [htop] using hXcard
-  have : Fact p.val.Prime := ⟨p.2⟩
-  have : IsCyclic G := by
-    exact isCyclic_of_prime_card (α := G) (p := p.val) hGcard
-  have hsolv : Group.IsSolvable G := by infer_instance
-  exact IsMinCE.not_solvable (G := G) hsolv
-
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_normalizer_le_normalizer_centralizer
@@ -126,9 +102,9 @@ public theorem CFSG.lemma_12_11_c
   have hqrankC_le_one : primeRank q.val C ≤ 1 := by
     let eC : C.subgroupOf M ≃* C := Subgroup.subgroupOfEquivOfLe hC_le_M
     have hqrankC_le_Csub : primeRank q.val C ≤ primeRank q.val (C.subgroupOf M) :=
-      section12_primeRank_le_of_equiv (R := C.subgroupOf M) (S := C) q.val eC
+      CFSG.primeRank_le_of_equiv (R := C.subgroupOf M) (S := C) q.val eC
     have hqrankCsub_le_M : primeRank q.val (C.subgroupOf M) ≤ primeRank q.val M := by
-      exact section8_primeRank_le_of_subgroup (G := M) (C.subgroupOf M) q.val
+      exact CFSG.primeRank_le_of_subgroup (R := M) (C.subgroupOf M) q.val
     have hqrankC_le_M : primeRank q.val C ≤ primeRank q.val M :=
       hqrankC_le_Csub.trans hqrankCsub_le_M
     simpa [hqτ1M.2.2] using hqrankC_le_M.trans (le_of_eq hqτ1M.2.2)
@@ -147,9 +123,9 @@ public theorem CFSG.lemma_12_11_c
   have hQ0_ne_bot : Q0 ≠ ⊥ :=
     section12_primeOrder_ne_bot (G := G) (A := C) (X := Q0) (p := q) hQ0_primeOrder
   have hQ0_ne_top : Q0 ≠ ⊤ :=
-    section12_primeOrder_ne_top (G := G) (A := C) (X := Q0) (p := q) hQ0_primeOrder
+    CFSG.section12_primeOrder_ne_top_pre (G := G) (A := C) (X := Q0) (p := q) hQ0_primeOrder
   have hNQ0_ne_top : Subgroup.normalizer (Q0 : Set G) ≠ ⊤ :=
-    section12_normalizer_ne_top_of_ne_bot_ne_top hQ0_ne_bot hQ0_ne_top
+    CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hQ0_ne_bot hQ0_ne_top
   have hQ0_p : IsPGroup q.val Q0 := by
     refine IsPGroup.of_card (p := q.val) (G := Q0) (n := 1) ?_
     simpa [pow_one] using hQ0_primeOrder.2
@@ -305,7 +281,7 @@ public theorem CFSG.lemma_12_11_c
   have hqrank_two : 2 ≤ primeRank q.val Mtwo := by
     simp [hqτ2two.2]
   obtain ⟨Bqsub, hBqsub_p, hBqsub_comm, hBqsub_gen⟩ :=
-    section12_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank
+    CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank_pre
       (p := q.val) (R := Mtwo) hqrank_two
   have hBqsub_noncyc : ¬ IsCyclic Bqsub := by
     intro hBqsub_cyc
@@ -497,9 +473,9 @@ public theorem CFSG.lemma_12_11_c
     have hqrankE_le_one : primeRank q.val E ≤ 1 := by
       let eE : E.subgroupOf M ≃* E := Subgroup.subgroupOfEquivOfLe hE.1.2.1
       have hqrankE_le_Esub : primeRank q.val E ≤ primeRank q.val (E.subgroupOf M) :=
-        section12_primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) q.val eE
+        CFSG.primeRank_le_of_equiv (R := E.subgroupOf M) (S := E) q.val eE
       have hqrankEsub_le_M : primeRank q.val (E.subgroupOf M) ≤ primeRank q.val M := by
-        exact section8_primeRank_le_of_subgroup (G := M) (E.subgroupOf M) q.val
+        exact CFSG.primeRank_le_of_subgroup (R := M) (E.subgroupOf M) q.val
       exact hqrankE_le_Esub.trans (hqrankEsub_le_M.trans (le_of_eq hqτ1M.2.2))
     have hQe_cyc : IsCyclic (Qe : Subgroup E) :=
       section12_sylow_cyclic_of_primeRank_le_one hq_odd hqrankE_le_one Qe
@@ -527,7 +503,7 @@ public theorem CFSG.lemma_12_11_c
       section12_omegaOneSubgroup_card_eq_prime_of_cyclic_pSubgroup
         (p := q) hQE_p hQE_cyc hQE_ne_bot
     have hQ0_le_OmegaQE : Q0 ≤ section12OmegaOneSubgroup q QE :=
-      section12_primeOrder_le_omegaOneSubgroup_of_le (H := QE) (X := Q0) hQ0_in_QE
+      CFSG.section12_primeOrder_le_omegaOneSubgroup_of_le_pre (H := QE) (X := Q0) hQ0_in_QE
     have hOmegaQE_eq_Q0 : section12OmegaOneSubgroup q QE = Q0 := by
       exact (Subgroup.eq_of_le_of_card_ge hQ0_le_OmegaQE (by
         rw [hOmegaQE_card, hQ0_primeOrder.2])).symm
@@ -535,7 +511,7 @@ public theorem CFSG.lemma_12_11_c
       intro r hrQ0
       have hr_eq_q : r = q := by
         simpa using
-          (section8_isPiSubgroup_singleton_of_isPGroup (G := G) hQ0_p r hrQ0)
+          (CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hQ0_p r hrQ0)
       subst r
       simpa using hqτ2star.1
     have hqSylow_abelian :
@@ -570,7 +546,7 @@ public theorem CFSG.lemma_12_11_c
           hMstar.1 hEstar hqτ2star hBstar).1
       have hQ0_normEstar : section10NormalIn Q0 Estar := by
         simpa [hQ0_eq_fixed] using
-          section12_CA_msigma_normalIn_E
+          CFSG.section12_CA_msigma_normalIn_E_pre
             (G := G) (M := Mstar) (E := Estar) (E₁₂ := Estar₁₂)
             (E₁ := Estar₁) (E₂ := Estar₂) (E₃ := Estar₃) (A := Bstar)
             hEstar hBstar_normEstar
@@ -583,7 +559,7 @@ public theorem CFSG.lemma_12_11_c
       have hMsigma_cent_Q0 :
           section10Msigma Mstar ≤ Subgroup.centralizer (Q0 : Set G) := by
         simpa [hQ0_eq_fixed] using
-          section12_subgroupCentralizerIn_commute Bstar (section10Msigma Mstar)
+          CFSG.section12_subgroupCentralizerIn_commute_pre Bstar (section10Msigma Mstar)
       have hMsigma_norm_Q0 :
           section10Msigma Mstar ≤ Subgroup.normalizer (Q0 : Set G) :=
         hMsigma_cent_Q0.trans (centralizer_le_normalizer Q0)
@@ -673,7 +649,7 @@ public theorem CFSG.lemma_12_11_c
           exact inf_le_left), hX_W.2⟩
       have hX_le_Q0 : X ≤ Q0 := by
         simpa [hOmegaQE_eq_Q0] using
-          section12_primeOrder_le_omegaOneSubgroup_of_le (H := QE) (X := X) hX_in_QE
+          CFSG.section12_primeOrder_le_omegaOneSubgroup_of_le_pre (H := QE) (X := X) hX_in_QE
       have hX_le_Vstar : X ≤ Vstar := hX_W.1.trans inf_le_right
       have hX_bot : X = ⊥ := by
         apply le_bot_iff.mp

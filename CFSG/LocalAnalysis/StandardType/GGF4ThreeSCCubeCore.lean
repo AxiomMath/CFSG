@@ -33,7 +33,7 @@ theorem exists_transvection_of_SC_cube {p : ℕ} (hp : p.Prime)
     refine lt_of_le_of_ne le_sup_right ?_
     intro heq
     exact hTE (le_sup_left.trans heq.ge)
-  obtain ⟨n, hnH, hnN, hnE⟩ := exists_mem_normalizer_not_mem hHp hElt
+  obtain ⟨n, hnH, hnN, hnE⟩ := kx_exists_mem_normalizer_not_mem_of_lt hHp hElt
   have hHE := Subgroup.coe_mul_of_right_le_normalizer_left T E hN
   have hnH' : n ∈ (↑(T ⊔ E) : Set G) := hnH
   rw [hHE] at hnH'

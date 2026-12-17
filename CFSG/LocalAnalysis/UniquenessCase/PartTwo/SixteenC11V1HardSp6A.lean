@@ -81,7 +81,7 @@ theorem s16c11_v1_rf3_sp_six (h : H1SpSixNatural) (D : Data G) (hin : In10 D) (h
   rw [hD'eq] at hRD'
   have hJ2 : ∀ w : ↥J₀, w ^ 2 = 1 := fun w => Subtype.ext (by
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-    exact s15_Infra_vtil_sq_eq_one ⊥ V hV (w : Vtil ⊥ V hV))
+    exact s15_LP_vtil_sq_eq_one ⊥ V hV (w : Vtil ⊥ V hV))
   have hcov := s16c11_v1_cover_sp_six h (K := K) hK2 (↥J₀) hJ2 φ.range (fixV φ.range)
     le_rfl hcomm hRD'
   obtain ⟨-, Q, hQ, hQi, hQrad, hQZ⟩ := hcov.resolve_left hfixne
@@ -94,7 +94,7 @@ theorem s16c11_v1_rf3_sp_six (h : H1SpSixNatural) (D : Data G) (hin : In10 D) (h
       (∀ k' ∈ kBar D.M ⊥ V hV L, k * k' = k' * k) → k = 1 := by
     intro k hk hkc
     have h1 : (⟨k, hk⟩ : ↥(kBar D.M ⊥ V hV L)) = 1 :=
-      s16c167_center_of_isSym_three hK ⟨k, hk⟩
+      s16c2m_center_of_isSym_three hK ⟨k, hk⟩
         (fun y => Subtype.ext (hkc (y : MulAut (Vtil ⊥ V hV)) y.2).symm)
     exact congrArg Subtype.val h1
   have hLM : lBar ⊥ V hV L ≤ Mbar D.M ⊥ V hV := s16e_two_lBar_le D hc.setting.hyp151 hV
@@ -106,7 +106,7 @@ theorem s16c11_v1_rf3_sp_six (h : H1SpSixNatural) (D : Data G) (hin : In10 D) (h
     intro l hl k hk
     exact (s16c11_comm_of_isInternalDirect hdir k hk l (hle hl)).symm
   have hJ : ∀ l ∈ lBar ⊥ V hV L, ∀ j ∈ J₀, l j ∈ J₀ :=
-    fun l hl j hj => s16c11_mem_of_model (s15_Infra_vtil_sq_eq_one ⊥ V hV) hM
+    fun l hl j hj => s16c11_mem_of_model (s15_LP_vtil_sq_eq_one ⊥ V hV) hM
       (hLM hl) (hLK l hl) hj
   have hinj : Function.Injective (CFSG.Quasithin.H13.VolI.resHom (lBar ⊥ V hV L) J₀ hJ) :=
     s16c11_v1_resHom_injective hM hLM hLK hJ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 

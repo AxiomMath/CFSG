@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenWitt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23Unique
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24R
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qm
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,27 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16n9b_succ_le_two_pow_of_dvd_sub {p a b : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hba : b < a) (h : p ∣ 2 ^ a - 2 ^ b) : p + 1 ≤ 2 ^ a := by
-  have hsplit : 2 ^ a - 2 ^ b = 2 ^ b * (2 ^ (a - b) - 1) := by
-    have hab : a = b + (a - b) := (Nat.add_sub_cancel' (le_of_lt hba)).symm
-    have h2a : 2 ^ a = 2 ^ b * 2 ^ (a - b) := by rw [← pow_add, ← hab]
-    rw [h2a, Nat.mul_sub_left_distrib, mul_one]
-  have hcop : Nat.Coprime p (2 ^ b) :=
-    ((Nat.coprime_primes hp Nat.prime_two).2 hp2).pow_right b
-  have hdiv : p ∣ 2 ^ (a - b) - 1 := by
-    rw [hsplit] at h
-    exact hcop.dvd_of_dvd_mul_left h
-  have hpos : 0 < 2 ^ (a - b) - 1 := by
-    have h1 : 1 ≤ a - b := Nat.sub_pos_of_lt hba
-    have h2 : 2 ≤ 2 ^ (a - b) := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ (a - b) := Nat.pow_le_pow_right (by norm_num) h1
-    omega
-  have hple : p ≤ 2 ^ (a - b) - 1 := Nat.le_of_dvd hpos hdiv
-  have hsub : 2 ^ (a - b) ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) (Nat.sub_le a b)
-  omega
 
 theorem s16n9b_exists_index_fixV {W : Type*} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -149,7 +129,7 @@ theorem s16n9b_exists_index_fixV {W : Type*} [CommGroup W] [Finite W]
   have hba : rk ↥(fixV A) < rk ↥(fixV (B.map A.subtype)) :=
     (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp hpowa
   exact ⟨B.map A.subtype, Subgroup.map_subtype_le B, hrel,
-    s16n9b_succ_le_two_pow_of_dvd_sub hp hp2 hba hdiv⟩
+    succ_le_two_pow_of_dvd_sub hp hp2 hba hdiv⟩
 
 theorem s16n9b_exists_noncyclic_fix (D : Data G) (hSg : UC6S846.SigmaStd D)
     (h1219 : D.sig = D.sig1) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
@@ -186,7 +166,7 @@ theorem s16n9b_exists_noncyclic_fix (D : Data G) (hSg : UC6S846.SigmaStd D)
     rw [hbot] at hmem
     exact Subgroup.mem_bot.1 hmem
   obtain ⟨Q, hQA, hQrel, hQfix⟩ :=
-    s16n9b_exists_index_fixV (W := Vtil V₀ V hV) (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    s16n9b_exists_index_fixV (W := Vtil V₀ V hV) (s15_LP_vtil_sq_eq_one V₀ V hV)
       hpP hp2 hEbar hEbar_ne
   let B : Subgroup G := preBarSub E V₀ V hV Q
   have hBE : B ≤ E := inf_le_left

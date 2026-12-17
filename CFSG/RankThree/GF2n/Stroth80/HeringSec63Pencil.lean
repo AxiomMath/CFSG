@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Zsig
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -475,28 +477,12 @@ theorem PencilData.torus_mem_Sset (_hℓ : ℓ ∈ Lines) {θ : ℓ ≃* Multipl
     rw [← CFSG.RankThree.GF2n.Stroth80.HS6.PencilData.torus_Esub hc hE] at h
     exact mapA_inj γ h
 
-omit [CommGroup N] [CommGroup M] [Finite N] [Finite M] D in
-theorem PencilData.exists_ne_zero_one (hq : 4 ≤ Nat.card K) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := by
-    intro c _
-    by_cases hc : c = 0
-    · simp [hc]
-    · simp [h c hc]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at this
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
 theorem PencilData.not_mem_of_Sset (hq : 4 ≤ Nat.card K) (hℓ : ℓ ∈ Lines)
     {S : Subgroup (N × M)} (hS : S ∈ Sset Γ ℓ) {e₀ : M} (he₀ : e₀ ∈ ℓ) (hne : e₀ ≠ 1) :
     (1, e₀) ∉ S := by
   intro h1
   obtain ⟨θ, hT⟩ := D.torus ℓ hℓ
-  obtain ⟨c, hc0, hc1⟩ := PencilData.exists_ne_zero_one hq
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq
   obtain ⟨γ, hγΓ, hγN, hγE⟩ := hT c hc0
   have hγE' : ∀ e : ℓ, γ (1, (e : M)) = (1, ((muMap θ c e : ℓ) : M)) := hγE
   have hS' : mapA γ S ∈ Sset Γ ℓ := CFSG.RankThree.GF2n.Stroth80.HS6.PencilData.torus_mem_Sset hℓ hc0 hγΓ hγN hγE' hS
@@ -570,7 +556,7 @@ theorem PencilData.Sset_card (hq : 4 ≤ Nat.card K) (hℓ : ℓ ∈ Lines) :
   · left
     rw [hemp, Set.ncard_empty]
   right
-  obtain ⟨S₀, hS₀⟩ := Set.nonempty_iff_ne_empty.mpr hemp
+  obtain ⟨S₀, hS₀⟩ := Set.ne_empty_iff_nonempty.mp hemp
   obtain ⟨θ, hT⟩ := D.torus ℓ hℓ
   have hup : (Sset Γ ℓ).ncard ≤ Nat.card K - 1 := by
     let ev : Subgroup (N × M) → N := fun S =>

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmA4Sec3L4Ap2
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4KA5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Sec3L4KA5
 
 
 public section
@@ -13,34 +16,12 @@ open CFSG.Assembly (KProper InCatalog)
 
 section Generic
 
-theorem mapEquiv_of_injOn {X Y : Type*} [Group X] [Group Y] (T : Subgroup X) (f : X →* Y)
-    (hinj : ∀ x ∈ T, ∀ y ∈ T, f x = f y → x = y) : Nonempty (↥T ≃* ↥(T.map f)) := by
-  have : Function.Injective (f.subgroupMap T) := by
-    intro x y hxy
-    exact Subtype.ext (hinj x x.2 y y.2 (congrArg Subtype.val hxy))
-  exact ⟨MulEquiv.ofBijective _ ⟨this, f.subgroupMap_surjective T⟩⟩
-
-theorem not_isPGroup_three_of_card_sixty {Y : Type*} [Group Y] [Finite Y] (K : Subgroup Y)
-    (h : Nat.card K = 60) : ¬ IsPGroup 3 K := by
-  intro hK
-  obtain ⟨n, hn⟩ := hK.exists_card_eq
-  rw [h] at hn
-  have h5 : 5 ∣ 3 ^ n := hn ▸ (by norm_num : 5 ∣ 60)
-  have := Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 5) h5
-  omega
-
 end Generic
 
 section K
 
 variable {G : Type} [Group G] [Finite G]
 variable {b : G} {J B A P D : Subgroup G} {a : G}
-
-theorem sec34_K1_a5 (hU : FF79Sec34UFacts b a J A) (hK : IsLnq 2 2 2 (Lay (J ⊓ Cen a))) :
-    Nonempty ((Lay (J ⊓ Cen a)).subgroupOf (CenS (U34 b a J A)) ≃*
-      alternatingGroup (Fin 5)) := by
-  obtain ⟨e⟩ := nonempty_equiv_alt5_of_isLnq hK
-  exact ⟨(Subgroup.subgroupOfEquivOfLe hU.K_cen_U).trans e⟩
 
 theorem sec34_K_inf_core (hU : FF79Sec34UFacts b a J A) (hK : IsLnq 2 2 2 (Lay (J ⊓ Cen a))) :
     ∀ x ∈ (Lay (J ⊓ Cen a)).subgroupOf (CenS (U34 b a J A)),

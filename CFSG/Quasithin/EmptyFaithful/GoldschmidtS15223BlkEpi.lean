@@ -10,27 +10,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_quotient_of_map_eq_top {Y : Subgroup G} {A : Type} [Group A] {α : ↥Y →* A}
-    (hk : α.ker = CFSG.pCore 2 ↥Y) {N : Subgroup ↥Y} [N.Normal] (hN : N.map α = ⊤) :
-    IsPGroup 2 (↥Y ⧸ N) := by
-  intro c
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective c
-  have hy : α y ∈ N.map α := by rw [hN]; exact Subgroup.mem_top _
-  obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp hy
-  have hq : x⁻¹ * y ∈ CFSG.pCore 2 ↥Y := by
-    rw [← hk, MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
-  obtain ⟨m, hm⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥Y)) ⟨_, hq⟩
-  have hm' : (x⁻¹ * y) ^ 2 ^ m = 1 := by
-    have := congrArg (fun y : ↥(CFSG.pCore 2 ↥Y) => (y : ↥Y)) hm
-    simpa using this
-  refine ⟨m, ?_⟩
-  have hmk : (QuotientGroup.mk y : ↥Y ⧸ N) = QuotientGroup.mk (x⁻¹ * y) := by
-    rw [QuotientGroup.eq]
-    have hNn : N.Normal := inferInstance
-    simpa [mul_assoc] using hNn.conj_mem _ (N.inv_mem hx) y⁻¹
-  rw [hmk, ← QuotientGroup.mk_pow, hm']
-  rfl
-
 theorem commutator_eq_self_of_epi {Y : Subgroup G}
     (hY : ∀ (N : Subgroup ↥Y) [N.Normal], IsPGroup 2 (↥Y ⧸ N) → N = ⊤)
     {A : Type} [Group A] [Group.IsPerfect A] {α : ↥Y →* A} (hs : Function.Surjective α)
@@ -41,7 +20,7 @@ theorem commutator_eq_self_of_epi {Y : Subgroup G}
   have hN : (commutator ↥Y).map α = ⊤ := by
     rw [commutator_def, Subgroup.map_commutator, htop, ← commutator_def]
     exact Group.IsPerfect.commutator_eq_top
-  have h2 := isPGroup_quotient_of_map_eq_top hk (N := commutator ↥Y) hN
+  have h2 := isPGroup_quotient_of_map_eq_top_ord3 hk (N := commutator ↥Y) hN
   exact Subgroup.isPerfect_iff.1 ⟨hY _ h2⟩
 
 variable [Finite G]
@@ -87,7 +66,7 @@ theorem eq_oPrimeResidualOf_of_epi_simple {Y : Subgroup G}
     have h3dvd : 3 ∣ 2 ^ m := hk3 ▸ orderOf_dvd_of_pow_eq_one hm1
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3dvd) (by norm_num)
   ·
-    have htop' : N' = ⊤ := hY N' (isPGroup_quotient_of_map_eq_top hk htop)
+    have htop' : N' = ⊤ := hY N' (isPGroup_quotient_of_map_eq_top_ord3 hk htop)
     exact le_antisymm (Subgroup.subgroupOf_eq_top.mp htop') hNY
 
 end CFSG.Quasithin.S15223

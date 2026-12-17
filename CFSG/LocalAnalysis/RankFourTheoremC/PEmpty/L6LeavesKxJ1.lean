@@ -25,7 +25,7 @@ theorem false_of_j1 (hE : KFactJ1Sylow) (h27 : KFactJ1L27) (c : KxCfg p P M x z 
   set R : Subgroup G := ⁅zpowers z, S⁆ with hR
   have hzR : z ∈ normalizer (R : Set G) := c.conf.z_le_normalizer_R (mem_zpowers z)
   have hRM : R ≤ M := c.conf.R_le_S.trans c.conf.S_le_M
-  obtain ⟨E, hEsyl, hRE⟩ := exists_isSylowOf_ge (f := 2) c.commutator_le c.conf.R_isPGroup
+  obtain ⟨E, hEsyl, hRE⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := 2) c.commutator_le c.conf.R_isPGroup
   obtain ⟨-, hEcard⟩ := hE G L E c.isSimple h hEsyl
   have hRcard : Nat.card R ∣ 8 := hEcard ▸ Subgroup.card_dvd_of_le hRE
   obtain ⟨hp7, hR8⟩ := eq_seven_of_not_centralizes hp5 c.orderOf_z hzR hRcard c.exists_not_commute

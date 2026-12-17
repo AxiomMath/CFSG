@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotientsSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,17 +13,6 @@ namespace CFSG.Semidihedral.Local
 open CFSG.Open
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_map_of_normal {N : Subgroup G} (L : Subgroup N) [L.Normal] {m : G}
-    (hm : m ∈ N) : m ∈ Subgroup.normalizer ((L.map N.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := L) N.subtype
-  rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h hm
-
-theorem mul_comm_of_mul_mul_inv_mul_inv_eq_one {M : Type*} [Group M] {x a : M}
-    (h : x * a * x⁻¹ * a⁻¹ = 1) : x * a = a * x :=
-  calc x * a = (x * a * x⁻¹ * a⁻¹) * (a * x) := by group
-    _ = a * x := by rw [h, one_mul]
 
 theorem commutator_mem_of_mem_center {A : Subgroup G} (K : Subgroup A) [K.Normal] {t : G}
     (htA : t ∈ A)
@@ -107,7 +98,7 @@ theorem le_map_pPrimeCore_of_le_normalizer (p : ℕ) [Fact p.Prime] {H J : Subgr
   have hn : (J.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJH).mpr hHJ
   have hc : Nat.Coprime p (Nat.card (J.subgroupOf H)) := by
-    rwa [card_subgroupOf_eq, inf_eq_left.mpr hJH]
+    rwa [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hJH]
   have hle : J.subgroupOf H ≤ pPrimeCore p H := le_sSup ⟨hn, hc⟩
   have := Subgroup.map_mono (f := H.subtype) hle
   rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hJH] at this
@@ -197,7 +188,7 @@ theorem sup_inf_normalizer_eq {H A V : Subgroup G} (hAH : A ≤ H)
   have hVsub : V.subgroupOf H ≤ A.subgroupOf H := fun x hx => hVA hx
   have hc : Nat.card ((V.subgroupOf H).subgroupOf (A.subgroupOf H)) =
       2 ^ (Nat.card (A.subgroupOf H)).factorization 2 := by
-    rw [card_subgroupOf_eq, inf_eq_left.mpr hVsub, card_subgroupOf_eq, card_subgroupOf_eq,
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hVsub, Monster.B.TwoA.Fischer.natCard_subgroupOf, Monster.B.TwoA.Fischer.natCard_subgroupOf,
       inf_eq_left.mpr hVH, inf_eq_left.mpr hAH, hcard]
   have hF := Sylow.normalizer_sup_eq_top (Sylow.ofCard _ hc)
   rw [Sylow.coe_ofCard, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hVsub,

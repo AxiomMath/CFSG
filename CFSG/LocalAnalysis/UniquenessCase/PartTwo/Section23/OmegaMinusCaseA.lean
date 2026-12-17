@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusQ
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusStructure
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -30,10 +31,10 @@ private theorem zOneOf_QV_eq (c : Ctx23L D Ch) (_hV : IsElemAbelian 2 c.V)
       show (CFSG.higherElemThompson ↥D.T 1).map D.T.subtype ≤ c.QV
       simpa [jOneOf, CFSG.inSubgroup] using hJ1)
   have hm : 1 < CFSG.pRank 2 ↥D.T := by
-    have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+    have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
     have hmono : CFSG.Open.pRank 2 D.Z ≤ CFSG.Open.pRank 2 D.T :=
       CFSG.SectionRank.pRank_mono (by norm_num) (hZV.trans (c.V_le_T h4 h1930))
-    rw [CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [SectionRank.pRank_coe_eq_openPRank]
     omega
   obtain ⟨-, -, hthird⟩ :=
     CFSG.Quasithin.SteinbergBK.higher_elementary_thompson_intersections_and_central_involutions
@@ -192,19 +193,6 @@ private theorem B0_ne_bot_of (c : Ctx23L D Ch) (h1930 : H1930 D)
   rw [Subgroup.card_bot] at hpdvd
   exact hp.not_dvd_one hpdvd
 
-private theorem exists_prime_dvd_two_pow_sub_one {m : ℕ} (hm : 2 ≤ m) :
-    ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ m - 1 := by
-  have hne : 2 ^ m - 1 ≠ 1 := by
-    have h4le : 4 ≤ 2 ^ m := by
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-    have hdecomp : 2 ^ m = (2 ^ m - 1) + 1 :=
-      (Nat.sub_add_cancel Nat.one_le_two_pow).symm
-    intro h
-    rw [h] at hdecomp
-    omega
-  exact Nat.exists_prime_and_dvd hne
-
 private theorem not_dvd_two_pow_add_one_of_dvd_two_pow_sub_one {m r : ℕ} (hm : 2 ≤ m)
     (hrp : r.Prime) (hrdvd : r ∣ 2 ^ m - 1) : ¬ r ∣ 2 ^ m + 1 := by
   intro hdvd2
@@ -229,7 +217,7 @@ private theorem exists_mem_not_mem_centralizer (c : Ctx23L D Ch)
     (hpiC : piSet (c.B ⊓ Subgroup.centralizer (D.Z : Set G)) =
       {p | p.Prime ∧ p ∣ 2 ^ CFSG.Open.pRank 2 D.Z + 1}) :
     ∃ b ∈ c.B, (b : G) ∉ Subgroup.centralizer (D.Z : Set G) := by
-  obtain ⟨r, hrp, hrdvd⟩ := exists_prime_dvd_two_pow_sub_one hm
+  obtain ⟨r, hrp, hrdvd⟩ := uc22p20v_exists_prime_dvd_sub_one hm
   have hrpow : r ∣ 2 ^ c.n - 1 := by
     rw [hcn]
     have hpow : (2 : ℕ) ^ (2 * CFSG.Open.pRank 2 D.Z) =

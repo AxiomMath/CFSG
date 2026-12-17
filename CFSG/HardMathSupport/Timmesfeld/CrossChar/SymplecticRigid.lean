@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SymplecticRigidLines
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerGraph
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LieType.SeitzGeneration.SpHyperRad
 
 public section
 
@@ -111,13 +113,13 @@ theorem SpPlaneSetupQ.exists_mixing_factor (S : SpPlaneSetupQ ℓ f p r K Ahat)
   have hcoe : ((tL ^ j : ↥Ahat) : StatedSp r K) = (tL : StatedSp r K) ^ j :=
     Subgroup.coe_pow Ahat tL j
   have hTfac : T = (spEnd (tL : StatedSp r K)) ^ j * spEnd (tN : StatedSp r K) := by
-    rw [hT, ha, Subgroup.coe_mul, spEnd_mul, hcoe, spEnd_npow]
+    rw [hT, ha, Subgroup.coe_mul, spEnd_mul, hcoe, LieType.SeitzGeneration.spEnd_pow]
   have hTL : ∀ s ∈ spLineSpace L, T s = spEnd (tN : StatedSp r K) s := by
     intro s hs
     have hs' := S.spLineSpace_stable tN hs
     have h1 : spEnd ((tL ^ j : ↥Ahat) : StatedSp r K) (spEnd (tN : StatedSp r K) s) =
         spEnd (tN : StatedSp r K) s := mem_fixSub.mp hs'.1 (tL ^ j) (pow_mem htL j)
-    rw [hTfac, mul_apply_eq_comp, ← spEnd_npow, ← hcoe]
+    rw [hTfac, mul_apply_eq_comp, ← LieType.SeitzGeneration.spEnd_pow, ← hcoe]
     exact h1
   have hTN : ∀ s ∈ spLineSpace N, T s = (spEnd (tL : StatedSp r K) ^ j) s := by
     intro s hs
@@ -125,7 +127,7 @@ theorem SpPlaneSetupQ.exists_mixing_factor (S : SpPlaneSetupQ ℓ f p r K Ahat)
     rw [hTfac, mul_apply_eq_comp, h1]
   have hUstab : ∀ s ∈ spLineSpace N, (spEnd (tL : StatedSp r K) ^ j) s ∈ spLineSpace N := by
     intro s hs
-    rw [← spEnd_npow, ← hcoe]
+    rw [← LieType.SeitzGeneration.spEnd_pow, ← hcoe]
     exact S.spLineSpace_stable (tL ^ j) hs
   have hfv : aeval T f₁ v = 0 := by
     rw [aeval_apply_eq_of_agree (fun s hs => S.spLineSpace_stable tN hs) hTL f₁ hvL]
@@ -153,7 +155,7 @@ theorem SpPlaneSetupQ.exists_mixing_factor (S : SpPlaneSetupQ ℓ f p r K Ahat)
       rw [ha] at h3
       exact eq_inv_of_mul_eq_one_right h3
     have h3 : tN ∈ L ⊓ N := ⟨h2 ▸ L.inv_mem (L.pow_mem htL j), htN⟩
-    rw [inf_eq_bot_of_card_prime S.prime_p hL hN hLN] at h3
+    rw [inf_eq_bot_of_card_prime' S.prime_p hL hN hLN] at h3
     exact congrArg Subtype.val (Subgroup.mem_bot.mp h3)
   exact ⟨a, a.2, ha1, f₁, hmem, hf₁1, hm2, ⟨v, hvL, mem_primaryComponent.mpr hfv, hv0⟩,
     ⟨w, hwN, mem_primaryComponent.mpr hfw, hw0⟩⟩

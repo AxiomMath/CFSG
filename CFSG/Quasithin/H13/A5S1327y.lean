@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A5S1327x
 public import CFSG.Quasithin.EmptyFaithful.S14110
 public import CFSG.Quasithin.H13.A5S1327w
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -125,7 +128,7 @@ theorem cj_blk {t₀ : G} (ht₀ : t₀ ∈ Subgroup.normalizer (U : Set G))
     have ht₀' : t₀⁻¹ ∈ Subgroup.normalizer (U : Set G) := Subgroup.inv_mem _ ht₀
     have ht' : B1.conjAut (convI hU ⟨t₀⁻¹, ht₀'⟩) K₂ = K₁ := by
       rw [show (⟨t₀⁻¹, ht₀'⟩ : ↥(Subgroup.normalizer (U : Set G))) = (⟨t₀, ht₀⟩)⁻¹ from rfl,
-        map_inv, ← ht, ← S1417.conjAut_mul, inv_mul_cancel]
+        map_inv, ← ht, ← A6.A6Tv.conjAut_mul', inv_mul_cancel]
       exact S1417.conjAut_eq_of_mem (Subgroup.one_mem _)
     have h1 := conj_mem_blk ht₀' hx
     rw [ht'] at h1
@@ -239,7 +242,7 @@ theorem false_of_pCoreOf_le_UH (h331 : Stmt3_3_1)
       (TwoBlocks.mem_normalizer_blk hc₂N hc₂K)).1 hy
     obtain ⟨hw₁U, hw₁K⟩ := mem_blk.1 hw₁
     obtain ⟨hw₂U, hw₂K⟩ := mem_blk.1 hw₂
-    have hww : Commute w₁ w₂ := B2F.isElemAbelian_comm hU hw₁U hw₂U
+    have hww : Commute w₁ w₂ := LocalAnalysis.RankThreeTheoremC.parity_comm hU hw₁U hw₂U
     have hcw₂ : Commute c₁ w₂ := by
       have h1 : convI hU ⟨c₁, hc₁N⟩ (IntMod.mk hU ⟨w₂, hw₂U⟩) = IntMod.mk hU ⟨w₂, hw₂U⟩ :=
         B.apply_eq₁ hc₁K hw₂K
@@ -280,7 +283,7 @@ theorem false_of_pCoreOf_le_UH (h331 : Stmt3_3_1)
     have hcz : ∀ a ∈ Subgroup.zpowers (convI hU ⟨c₁, hc₁N⟩),
         ∀ b ∈ Subgroup.zpowers (convI hU ⟨c₂, hc₂N⟩), a * b = b * a := fun a ha b hb =>
       B.comm a ((Subgroup.zpowers_le).2 hc₁K ha) b ((Subgroup.zpowers_le).2 hc₂K hb)
-    obtain ⟨p, ⟨i, rfl⟩, q, ⟨j, rfl⟩, hpq⟩ := S1417.exists_mul_of_mem_sup_of_commute hcz hxL
+    obtain ⟨p, ⟨i, rfl⟩, q, ⟨j, rfl⟩, hpq⟩ := mem_sup_of_comm hcz hxL
     have hdN : c₁ ^ i * c₂ ^ j ∈ Subgroup.normalizer ((S.UH H) : Set G) :=
       Subgroup.mul_mem _ (Subgroup.zpow_mem _ hc₁N i) (Subgroup.zpow_mem _ hc₂N j)
     have hdv : convI hU ⟨c₁ ^ i * c₂ ^ j, hdN⟩ =
@@ -323,7 +326,7 @@ theorem false_of_pCoreOf_le_UH (h331 : Stmt3_3_1)
     · refine le_trans ?_ hR
       refine le_pCoreOf_of_le_normalizer ?_ (hHM₁.trans (le_normalizer_pCoreOf 2 M₁))
         (pCoreOf_isPGroup 2 _)
-      exact (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTM₁)).trans hTH
+      exact (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTM₁)).trans hTH
     · exact le_pCoreOf_of_le_normalizer (hUH.trans hHM₁) hM₁U hU2
   have hQne : pCoreOf 2 M₁ ≠ ⊥ := by
     rw [hQ]
@@ -439,7 +442,7 @@ theorem false_of_pCoreOf_le_UH (h331 : Stmt3_3_1)
         Subgroup.le_normalizer hgU
       have h1 : convI hU ⟨⁅c₁, (j₁ : G)⁆, hgN'⟩ = 1 :=
         (convI_eq_one_iff hU _).2 (Subgroup.mem_centralizer_iff.2 fun v hv =>
-          (B2F.isElemAbelian_comm hU hv hgU))
+          (LocalAnalysis.RankThreeTheoremC.parity_comm hU hv hgU))
       have h2 : convI hU ⟨⁅c₁, (j₁ : G)⁆, hgN'⟩ = convI hU ⟨c₁, hc₁N⟩ * s₁ *
           (convI hU ⟨c₁, hc₁N⟩)⁻¹ * s₁⁻¹ := by
         rw [← hj₁, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
@@ -475,12 +478,12 @@ theorem false_of_pCoreOf_le_UH (h331 : Stmt3_3_1)
       have hkq' : k * q * k⁻¹ * q⁻¹ ∈ K := by
         have h1 : q * k⁻¹ * q⁻¹ ∈ K := by
           refine ⟨M₁.mul_mem (M₁.mul_mem hqM (M₁.inv_mem hk.1)) (M₁.inv_mem hqM), ?_⟩
-          have := conj_mem_centralizer_of_mem_normalizer hqM (Subgroup.inv_mem _ hk.2)
+          have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hqM (Subgroup.inv_mem _ hk.2)
           exact this
         have e : k * q * k⁻¹ * q⁻¹ = k * (q * k⁻¹ * q⁻¹) := by group
         rw [e]; exact K.mul_mem hk h1
       have hQT : pCoreOf 2 M₁ ≤ T :=
-        pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTM₁)
+        F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTM₁)
       have h1 : k * q * k⁻¹ * q⁻¹ ∈ K ⊓ T := ⟨hkq', hQT hkq⟩
       rw [hKT, Subgroup.mem_bot] at h1
       calc k * q = (k * q * k⁻¹ * q⁻¹) * (q * k) := by group
@@ -489,7 +492,7 @@ theorem false_of_pCoreOf_le_UH (h331 : Stmt3_3_1)
     have hkC : k ∈ M₁ ⊓ Subgroup.centralizer (pCoreOf 2 M₁ : Set G) :=
       ⟨hk.1, Subgroup.mem_centralizer_iff.2 fun q hq => (hKQ k hk q hq).symm⟩
     have hkQ := hcharM hkC
-    have hkT : k ∈ T := pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTM₁) hkQ
+    have hkT : k ∈ T := F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTM₁) hkQ
     have : k ∈ K ⊓ T := ⟨hk, hkT⟩
     rwa [hKT] at this
   have hWQ : blk hU K₁ ≤ pCoreOf 2 M₁ := by rw [hQ]; exact blk_le K₁
@@ -498,7 +501,7 @@ theorem false_of_pCoreOf_le_UH (h331 : Stmt3_3_1)
     unfold cj at h1
     rw [h1, hQ]; exact blk_le K₂
   have hQR : pCoreOf 2 M₁ ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTM₁)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTM₁)
   have hiso := nonempty_mulEquiv_wreath_of_two_conj S.h13.sylow hTM₁ hX₁ hX₂ hTC hX₁M₁
     (cj_le hX₁M₁ (hTM₁ ht₀T)) hcomm hWQ hW'Q hQR le_rfl hJ hK
   exact h1391 G T S.h13.simple S.h13.nonabelian S.h13.qtke S.h13.sylow M₁ hM₁max hTM₁ hiso

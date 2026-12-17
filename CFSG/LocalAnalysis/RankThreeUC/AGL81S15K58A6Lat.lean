@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K58SylLat
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K58Lattice
 public import CFSG.Quasithin.Background.SmithC27RLieA6
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.A6Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -13,7 +14,7 @@ open Subgroup CFSG.QuasithinUnique CFSG.QuasithinUnique.Borel252.A6
 
 theorem sylLatAt_alt6 :
     SylLatAt (D0.subgroupOf A6s) (Sa.subgroupOf A6s) (Sb.subgroupOf A6s) 15 := by
-  have : IsSimpleGroup ↥A6s := CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.isSimpleGroup_alt6
+  have : IsSimpleGroup ↥A6s := isSimpleGroup_alt6
   have hA6 : Nat.card ↥A6s = 360 := card_A6
   have hidx : ∀ {H : Subgroup (Equiv.Perm (Fin 6))}, H ≤ A6s →
       Nat.card H * (H.subgroupOf A6s).index = 360 := fun hH => by

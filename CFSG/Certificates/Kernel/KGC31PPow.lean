@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.KGC31PSound
 public import CFSG.Certificates.Kernel.PermCent.ConjInv
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -10,7 +13,6 @@ namespace CFSG.KC.KGC31P
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KC.HeGlueK
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Quasithin.KGC31.Native
 open CFSG.KC.Child3 (tabP)
-open CFSG.Certificates.Kernel.PkCV.ConjInv (all_congr_mem)
 
 section Grp
 
@@ -86,7 +88,7 @@ theorem gorbIs_perm {O O' : List G} (hp : O.Perm O') (hc : ∀ a ∈ O, ∀ b �
     hc a (hp.mem_iff.2 ha) b (hp.mem_iff.2 hb)
   have e : ∀ s, s ∈ gspan O' ↔ s ∈ gspan O := fun s =>
     ⟨mem_gspan_perm hp.symm hc', mem_gspan_perm hp hc⟩
-  rw [gorbIs, gorbIs, all_congr_mem (fun x => (hp.mem_iff (a := x)).symm)]
+  rw [gorbIs, gorbIs, all_congr_list (fun x => (hp.mem_iff (a := x)).symm)]
   simp only [e]
 
 theorem range_mul_mod_perm {a p : Nat} (hp : 1 < p) (hc : Nat.Coprime a p) :
@@ -112,10 +114,6 @@ theorem range_mul_mod_perm {a p : Nat} (hp : 1 < p) (hc : Nat.Coprime a p) :
     exact this.symm
 
 omit [DecidableEq G] in
-theorem pow_mod_eq {g : G} {p : Nat} (hg : g ^ p = 1) (k : Nat) : g ^ k = g ^ (k % p) := by
-  conv_lhs => rw [← Nat.mod_add_div k p, pow_add, pow_mul, hg, one_pow, mul_one]
-
-omit [DecidableEq G] in
 theorem gorb_pow_perm {g t : G} {p a : Nat} (hg : g ^ p = 1) (hp : 1 < p)
     (hc : Nat.Coprime a p) : (gorb p (g ^ a) t).Perm (gorb p g t) := by
   have e : gorb p (g ^ a) t =
@@ -123,7 +121,7 @@ theorem gorb_pow_perm {g t : G} {p a : Nat} (hg : g ^ p = 1) (hp : 1 < p)
     rw [gorb, List.map_map]
     refine List.map_congr_left fun j _ => ?_
     simp only [Function.comp, ← pow_mul]
-    rw [pow_mod_eq hg (a * j)]
+    rw [y10xF_pow_mod hg (a * j)]
   rw [e, gorb]
   exact (range_mul_mod_perm hp hc).map _
 
@@ -138,13 +136,13 @@ theorem conj_eq_iff_pow {g t : G} {p a : Nat} (hg : g ^ p = 1) (hp : 1 < p)
   constructor
   · intro h
     have h' := h.pow_left b
-    rwa [← pow_mul, pow_mod_eq hg, hb, pow_one] at h'
+    rwa [← pow_mul, y10xF_pow_mod hg, hb, pow_one] at h'
   · intro h
     exact h.pow_left a
 
 theorem gbad_pow {g t : G} {p a : Nat} (hg : g ^ p = 1) (hp : 1 < p) (hc : Nat.Coprime a p) :
     gbad p (g ^ a) t = gbad p g t := by
-  rw [gbad, gbad, all_congr_mem (fun x => (gorb_pow_perm (t := t) hg hp hc).mem_iff (a := x))]
+  rw [gbad, gbad, all_congr_list (fun x => (gorb_pow_perm (t := t) hg hp hc).mem_iff (a := x))]
   simp only [conj_eq_iff_pow hg hp hc]
 
 theorem gorb_comm {g t : G} {p : Nat} (h : gbad p g t = true) :
@@ -179,7 +177,7 @@ theorem gone_pow {g t : G} {p a : Nat} (hg : g ^ p = 1) (hp : 1 < p) (hc : Nat.C
   cases h : gbad p g t
   · rfl
   · simp only [Bool.not_true, Bool.false_or]
-    exact any_congr' (f := gorbIs (gorb p (g ^ a) t)) (g := gorbIs (gorb p g t))
+    exact KTabPack.any_congr_mem (p := gorbIs (gorb p (g ^ a) t)) (q := gorbIs (gorb p g t))
       fun B _ => gorbIs_perm (gorb_pow_perm hg hp hc).symm (gorb_comm h) B
 
 theorem gbad_one (m : Nat) (t : G) : gbad m 1 t = false := by
@@ -266,7 +264,7 @@ theorem porbOne_eq (hsz : szOK n w = true) {m x t : Nat} {cands : List (List Nat
       (cands.map (List.map (sg n w))).any (gorbIs (gorb m (sg n w x) (sg n w t)))) := by
   rw [porbOne, pbadAct_eq hx ht, List.any_map]
   congr 1
-  refine any_congr' fun c hcc => ?_
+  refine KTabPack.any_congr_mem fun c hcc => ?_
   rw [porbIs_eq hsz (PP_porbTabs hx hx.pinv ht) (hc c hcc), porbTabs_map hx ht]
   rfl
 

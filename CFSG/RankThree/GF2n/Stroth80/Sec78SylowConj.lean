@@ -16,7 +16,7 @@ theorem sec7ctr_exists_conj_of_sylow {H : Type*} [Group H] [Finite H] {P₁ P₂
   have hm2 : ¬ 2 ∣ m := hm.not_two_dvd_nat
   have h2e : 2 ^ e ≠ 0 := by positivity
   have hfac : (Nat.card H).factorization 2 = e := by
-    rw [hH, Nat.factorization_mul h2e hm0, Finsupp.add_apply,
+    rw [hH, Nat.factorization_mul h2e hm0, add_apply,
       Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm2,
       add_zero]
   have hc₁ : Nat.card ↥P₁ = 2 ^ (Nat.card H).factorization 2 := by

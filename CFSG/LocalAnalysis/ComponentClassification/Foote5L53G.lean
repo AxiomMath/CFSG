@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53E
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -11,23 +12,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_centralizer_conj (c x : G) :
-    Nat.card (centralizer ({c * x * c⁻¹} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  have h1 : centralizer ({c * x * c⁻¹} : Set G) = conjugate (centralizer ({x} : Set G)) c⁻¹ := by
-    ext y
-    rw [mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, inv_inv]
-    constructor
-    · intro h2
-      calc c⁻¹ * y * c * x = c⁻¹ * (y * (c * x * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * x * c⁻¹) * y) * c := by rw [h2]
-        _ = x * (c⁻¹ * y * c) := by group
-    · intro h2
-      calc y * (c * x * c⁻¹) = c * (c⁻¹ * y * c * x) * c⁻¹ := by group
-        _ = c * (x * (c⁻¹ * y * c)) * c⁻¹ := by rw [h2]
-        _ = c * x * c⁻¹ * y := by group
-  rw [h1, card_conjugate_eq_card]
 
 theorem exists_normalizer_conj_of_isSylowOf {P : Subgroup G} {x y : G}
     (hx : IsSylowOf 2 P (centralizer ({x} : Set G)))
@@ -44,10 +28,10 @@ theorem exists_normalizer_conj_of_isSylowOf {P : Subgroup G} {x y : G}
       _ = c * x * c⁻¹ * (c * p * c⁻¹) := by group
   have hsyl : IsSylowOf 2 (conjugate P c⁻¹) (centralizer ({c * x * c⁻¹} : Set G)) := by
     refine isSylowOf_of_twoPart_le (hx.isPGroup.map _) hle ?_
-    rw [card_conjugate_eq_card, hx.card_eq, twoPart, card_centralizer_conj]
+    rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hx.card_eq, twoPart, nat_card_centralizer_conj]
   obtain ⟨k, hkC, hk⟩ := exists_conj_eq_of_isSylowOf hy hsyl
-  refine ⟨c⁻¹ * k, mem_normalizer_of_conjugate_eq ?_, ?_⟩
-  · rw [← UnbalancedLayer.conjugate_conjugate]
+  refine ⟨c⁻¹ * k, CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' ?_, ?_⟩
+  · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact hk
   · rw [show (c⁻¹ * k)⁻¹ * x * (c⁻¹ * k) = k⁻¹ * (c * x * c⁻¹) * k by group,
       mul_assoc, ← mem_centralizer_singleton_iff.mp hkC, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -58,7 +42,7 @@ theorem isSylowOf_centralizer_of_isConj {P : Subgroup G} {x y : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c, rfl⟩ := isConj_iff.mp hxy
   refine isSylowOf_of_twoPart_le hP.isPGroup hPy ?_
-  rw [hP.card_eq, twoPart, card_centralizer_conj]
+  rw [hP.card_eq, twoPart, nat_card_centralizer_conj]
 
 namespace Sec5
 

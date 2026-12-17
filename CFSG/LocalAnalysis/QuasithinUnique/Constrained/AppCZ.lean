@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBinary
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,16 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem mem_pCore_iff_mem_blockQ (x : ↥L) : x ∈ CFSG.pCore 2 L ↔ (x : G) ∈ blockQ L := by
-  show x ∈ CFSG.pCore 2 L ↔ (x : G) ∈ pCoreOf 2 L
-  unfold pCoreOf
-  exact (Subgroup.mem_map_iff_mem L.subtype_injective).symm
-
-omit [Finite G] in
-theorem isElemAbelian_blockU (hL : IsShort2 L) : IsElemAbelian 2 (blockU L) :=
-  C5.isElemAbelian_two_iff.2 (C1.elemAb2_blockU hL)
 
 instance instFactSqIntMod {V : Subgroup G} {hV : IsElemAbelian 2 V} :
     Fact (∀ w : IntMod V hV, w * w = 1) :=
@@ -41,7 +32,7 @@ theorem blockZ_eq_bot_of_alt5 (hL : IsShort2 L) (h5 : IsAltType L 5) : blockZ L 
   have hker : α.ker ≤ ρ₀.ker := by
     intro ℓ hℓ
     rw [hαk] at hℓ
-    have hQ : (ℓ : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ ℓ).1 hℓ
+    have hQ : (ℓ : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' ℓ).1 hℓ
     rw [MonoidHom.mem_ker]
     have h1 : κ ℓ = 1 :=
       (convI_eq_one_iff hU (Subgroup.inclusion hLN ℓ)).2
@@ -82,7 +73,7 @@ theorem blockZ_eq_bot_of_alt5 (hL : IsShort2 L) (h5 : IsAltType L 5) : blockZ L 
     { toFun := π₀
       map_add' := π₀.map_add
       map_smul' := fun c e => by
-        rcases SL2Modules.zmod2_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp only [zero_smul, map_zero]
         · simp only [one_smul, RingHom.id_apply] }
   have hπapp : ∀ e, ((π e : ↥(SL2Modules.evenWeight (Fin 5))) : Fin 5 → ZMod 2) =

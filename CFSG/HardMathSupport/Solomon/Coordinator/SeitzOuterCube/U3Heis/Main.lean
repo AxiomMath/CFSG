@@ -44,10 +44,6 @@ theorem sup_zpowers_eq {G : Type*} [Group G] {a b K : G} {k : ℕ} :
 
 variable {ℓ f : ℕ} {F : Type} [Field F]
 
-theorem diagGL_val (a b c : Fˣ) :
-    ((diagGL F a b c : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      diagonal ![(a : F), b, c] := rfl
-
 theorem diagGL_mem_unitaryIsom3 (h : UnitaryFieldData ℓ f F) {a b c : Fˣ}
     (ha : h.bar (a : F) * a = 1) (hb : h.bar (b : F) * b = 1) (hc : h.bar (c : F) * c = 1) :
     diagGL F a b c ∈ unitaryIsom3 h := by

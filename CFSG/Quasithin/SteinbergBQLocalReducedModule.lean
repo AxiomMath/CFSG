@@ -126,10 +126,6 @@ theorem le_centralizer_of_le_centralizer_fix [Finite X] {P L : Subgroup X}
 
 end Linear
 
-theorem le_pCore_of_normal_of_isPGroup {G : Type*} [Group G] {p : ℕ} {N : Subgroup G}
-    (hN : N.Normal) (hp : IsPGroup p N) : N ≤ CFSG.pCore p G :=
-  le_sSup ⟨hN, hp⟩
-
 theorem linear_normal_perfect_local_reduced_module {X : Type*} [Group X] [Finite X] {p : ℕ}
     [hp : Fact p.Prime] (L : Subgroup X) [hLn : L.Normal] (hLperf : ⁅L, L⁆ = L)
     [hsimp : IsSimpleGroup (↥L ⧸ CFSG.pCore p ↥L)]
@@ -169,13 +165,13 @@ theorem linear_normal_perfect_local_reduced_module {X : Type*} [Group X] [Finite
     exact CFSG.pCore_isPGroup
   have hRP : R ≤ P := by
     rw [hP]
-    exact le_pCore_of_normal_of_isPGroup hRn hRp
+    exact SteinbergCC.le_pCore_of_normal_of_isPGroup hRn hRp
   have hPLR : P ⊓ L ≤ R := by
     intro x hx
     have hN : ((P ⊓ L).subgroupOf L).Normal := Subgroup.Normal.subgroupOf inferInstance L
     have hNp : IsPGroup p ((P ⊓ L).subgroupOf L) :=
       (hPp.to_le inf_le_left).of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
-    have hle := le_pCore_of_normal_of_isPGroup hN hNp
+    have hle := SteinbergCC.le_pCore_of_normal_of_isPGroup hN hNp
     rw [hR]
     exact ⟨⟨x, hx.2⟩, hle (show (⟨x, hx.2⟩ : L) ∈ (P ⊓ L).subgroupOf L from hx), rfl⟩
   have hcommPL : ⁅P, L⁆ ≤ R := (Subgroup.commutator_le_inf P L).trans hPLR
@@ -274,7 +270,7 @@ theorem linear_normal_perfect_local_reduced_module {X : Type*} [Group X] [Finite
   have hCV : Subgroup.centralizer (V : Set X) = P := by
     refine le_antisymm ?_ hPV
     rw [hP]
-    refine le_pCore_of_normal_of_isPGroup inferInstance fun c => ?_
+    refine SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance fun c => ?_
     obtain ⟨k, hk⟩ := hXL (QuotientGroup.mk (c : X))
     have hckL : (c : X) ^ p ^ k ∈ L := by
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at hk

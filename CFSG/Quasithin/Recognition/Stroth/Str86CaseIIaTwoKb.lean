@@ -46,7 +46,7 @@ theorem str86_caseIIa_two_Kb {L1 L2 S : Subgroup G} {m : ℕ}
       F1.borelOf_le_normalizer L2 S
     have h2 : borelOf L2 S ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
       ((F1.borelOf_le L2 S).trans le_sup_left).trans hP2NQ2
-    have h3 := F1.le_normalizer_sup h1 h2
+    have h3 := A1a.le_normalizer_sup h1 h2
     rwa [hS2.symm] at h3
   have hNHS : (L2 ⊔ S) ⊓ Subgroup.normalizer (S : Set G) =
       borelOf L2 S ⊔ Q2 L1 L2 S := by

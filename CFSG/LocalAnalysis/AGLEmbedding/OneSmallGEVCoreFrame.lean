@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroFusion
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreDual
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -58,7 +60,7 @@ theorem false_of_frame_dual {P R T : Subgroup G} {z : G} (hP : IsPGroup 3 P) (hR
         rw [← this]
         exact hr'
     have hR'R : R' ≤ Subgroup.normalizer (R : Set G) := hR'N.trans inf_le_right
-    have hc := card_sup_mul_card_inf_eq_of_le_normalizer hR'R
+    have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hR'R
     have hsup : Nat.card (R ⊔ R' : Subgroup G) ≤ 81 :=
       (Subgroup.card_le_of_le (sup_le hRN hR'N)).trans hNcard
     have hE : 9 ≤ Nat.card (R ⊓ R' : Subgroup G) := by

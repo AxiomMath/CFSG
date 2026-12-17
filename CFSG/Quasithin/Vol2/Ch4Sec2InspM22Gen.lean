@@ -16,7 +16,7 @@ theorem no_m22_surj_of_not_dvd {S : Type} [Group S]
     ¬ Function.Surjective φ := by
   intro hφ
   apply h
-  have hM : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Schreier.m22_card
+  have hM : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Mathieu.card_M22
   rw [← hM]
   exact (Subgroup.card_dvd_of_surjective hφ).trans (Subgroup.card_subgroup_dvd_card A)
 
@@ -135,12 +135,12 @@ theorem prop3_generic
     ·
       have hcard : Nat.card S = 7920 := by
         rw [Nat.card_congr e.toEquiv]
-        exact CFSG.Sporadic.Schreier.m11_card
+        exact CFSG.Sporadic.Mathieu.card_M11
       exact no_m22_surj_of_not_dvd (by rw [hcard]; norm_num) A φ
     ·
       have hcard : Nat.card S = 95040 := by
         rw [Nat.card_congr e.toEquiv]
-        exact CFSG.Sporadic.Schreier.m12_card
+        exact CFSG.Sporadic.Mathieu.card_M12
       exact no_m22_surj_of_not_dvd (by rw [hcard]; norm_num) A φ
     · exact (hnot _ (by simp) ⟨e⟩).elim
     · exact (hnot _ (by simp) ⟨e⟩).elim

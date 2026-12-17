@@ -12,15 +12,10 @@ public import CFSG.ClassicalInvolution.Asc77.Lemma310
 public import CFSG.ClassicalInvolution.Asc77.ThmEStatement
 public import CFSG.ClassicalInvolution.Balance.LocalBalance
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Statements
 public import CFSG.GH74.M12.HypT2
 public import CFSG.GH74.M12.Reductions
@@ -31,7 +26,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -57,12 +51,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -75,7 +67,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -84,7 +75,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -92,17 +82,13 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Timmesfeld.Moufang.Cases
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
@@ -119,8 +105,31 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Goldschmidt.Steps.G75Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+public import Certificates.Certificate7014
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -141,69 +150,13 @@ variable {Q : Type} [Group Q] [Finite Q]
 local notation "O" => standardComponentOddCore Q
 local notation "π" => QuotientGroup.mk' (standardComponentOddCore Q)
 
-omit [Finite Q] in
-theorem rightConjugate_map_mk' (H : Subgroup Q) (q : Q) :
-    rightConjugate (H.map π) (π q) = (rightConjugate H q).map π := by
-  ext y
-  obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective O y
-  rw [mem_rightConjugate_iff, mem_map, mem_map]
-  constructor
-  · rintro ⟨h, hh, he⟩
-    refine ⟨q⁻¹ * h * q, (mem_rightConjugate_iff H q _).mpr (by simpa [mul_assoc] using hh), ?_⟩
-    rw [map_mul, map_mul, map_inv, he]
-    group
-  · rintro ⟨h, hh, he⟩
-    refine ⟨q * h * q⁻¹, (mem_rightConjugate_iff H q h).mp hh, ?_⟩
-    rw [map_mul, map_mul, map_inv, he]
-
-omit [Finite Q] in
-theorem mem_of_mem_sup {M N : Subgroup Q} [N.Normal] (hodd : Odd (Nat.card N))
-    (hNM : N ≤ centralizer (M : Set Q)) {x : Q} (hx : x ∈ M ⊔ N) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x ∈ M := by
-  obtain ⟨m, hm, n, hn, rfl⟩ := mem_sup_of_normal_right.mp hx
-  have hc : Commute m n := (mem_centralizer_iff.mp (hNM hn)) m hm
-  have h1 : n ^ 2 ^ k = (m ^ 2 ^ k)⁻¹ := by
-    rw [hc.mul_pow] at hk
-    exact eq_inv_of_mul_eq_one_right hk
-  have hcop : Nat.Coprime (2 ^ k) (orderOf n) := by
-    refine Nat.Coprime.pow_left k (Nat.prime_two.coprime_iff_not_dvd.mpr fun h2 => ?_)
-    have : Odd (orderOf n) := by
-      have h := Subgroup.orderOf_dvd_natCard N hn
-      exact hodd.of_dvd_nat h
-    exact (Nat.not_even_iff_odd.mpr this) (even_iff_two_dvd.mpr h2)
-  obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime hcop
-  have hnM : n ∈ M := by
-    rw [← hj, h1]
-    exact pow_mem (inv_mem (pow_mem hm _)) j
-  exact mul_mem hm hnM
-
-theorem inf_eq_bot_of_two {P N : Subgroup Q} (hP : IsPGroup 2 P) (hodd : Odd (Nat.card N)) :
-    P ⊓ N = ⊥ :=
-  AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ N hP.to_inf_left hodd inf_le_right
-
-theorem mk'_injOn_of_two {P : Subgroup Q} (hP : IsPGroup 2 P) {x y : Q} (hx : x ∈ P) (hy : y ∈ P)
-    (h : π x = π y) : x = y := by
-  have h1 : x⁻¹ * y ∈ P ⊓ O := by
-    rw [mem_inf]
-    refine ⟨mul_mem (inv_mem hx) hy, ?_⟩
-    rw [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rw [inf_eq_bot_of_two hP RankTwoSporadic.odd_card_standardComponentOddCore, mem_bot,
-    inv_mul_eq_one] at h1
-  exact h1
-
-theorem card_map_mk'_of_two {P : Subgroup Q} (hP : IsPGroup 2 P) :
-    Nat.card (P.map π) = Nat.card P :=
-  (Nat.card_congr (Equiv.ofBijective ((QuotientGroup.mk' O).subgroupMap P)
-    ⟨fun x y hxy => Subtype.ext (mk'_injOn_of_two hP x.2 y.2 (congrArg Subtype.val hxy)),
-      (QuotientGroup.mk' O).subgroupMap_surjective P⟩)).symm
-
 theorem oddCore_le_of_rankTwoHypNF {M : Subgroup Q} (hH : RankTwoHypNF Q M) :
     O ≤ centralizer (M : Set Q) :=
   standardComponentOddCore_le_centralizer hH.standard hH.rank
 
 theorem rankTwoHyp_map {M : Subgroup Q} (hH : RankTwoHypNF Q M) :
     RankTwoHypNF (Q ⧸ O) (M.map π) := by
-  have hodd := odd_card_standardComponentOddCore (G := Q)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := Q)
   have hNA := oddCore_le_of_rankTwoHypNF hH
   refine ⟨?_, ?_, ?_⟩
   · exact standard_map hH.standard hodd hNA
@@ -238,7 +191,7 @@ theorem isSylowOf_map {M : Subgroup Q} (hH : RankTwoHypNF Q M) {R : Subgroup Q}
     (hR : IsSylowOf 2 R (centralizer (M : Set Q))) :
     IsSylowOf 2 (R.map π) (centralizer ((M.map π : Subgroup (Q ⧸ O)) : Set (Q ⧸ O))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [centralizer_map_eq odd_card_standardComponentOddCore (oddCore_le_of_rankTwoHypNF hH)
+  rw [centralizer_map_eq GMS78.odd_card_standardComponentOddCore' (oddCore_le_of_rankTwoHypNF hH)
     hH.standard.1.1]
   exact RankTwoSporadic.IsSylowOf.map hR π
 
@@ -255,7 +208,7 @@ theorem not_conj_le_map {M : Subgroup Q} (hH : RankTwoHypNF Q M) {R : Subgroup Q
     rwa [comap_map_eq, QuotientGroup.ker_mk'] at this
   have hRq : IsPGroup 2 (rightConjugate R q) := hR.map _
   obtain ⟨k, hk⟩ := hRq ⟨x, hx⟩
-  exact mem_of_mem_sup odd_card_standardComponentOddCore (oddCore_le_of_rankTwoHypNF hH) hxMO
+  exact mem_of_mem_sup GMS78.odd_card_standardComponentOddCore' (oddCore_le_of_rankTwoHypNF hH) hxMO
     (by simpa using congrArg Subtype.val hk)
 
 theorem exists_lift {M : Subgroup Q} (hH : RankTwoHypNF Q M) {R : Subgroup Q}
@@ -265,7 +218,7 @@ theorem exists_lift {M : Subgroup Q} (hH : RankTwoHypNF Q M) {R : Subgroup Q}
     ∃ b : Q, b ^ 2 = 1 ∧ π b = t ∧ b ∈ normalizer (M : Set Q) ∧
       b ∈ normalizer (R : Set Q) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd := odd_card_standardComponentOddCore (G := Q)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := Q)
   set Rb := R.map π with hRb
   set Tb := Rb ⊔ zpowers t with hTb
   have hz : IsPGroup 2 (zpowers t) := by
@@ -275,7 +228,7 @@ theorem exists_lift {M : Subgroup Q} (hH : RankTwoHypNF Q M) {R : Subgroup Q}
   have hTb2 : IsPGroup 2 Tb :=
     IsPGroup.to_sup_of_normal_left' (hR.map π) hz (zpowers_le.mpr htR)
   set X := Tb.comap π with hX
-  have hRX : R ≤ X := fun r hr => mem_sup_left ⟨r, hr, rfl⟩
+  have hRX : R ≤ X := fun r hr => Subgroup.mem_sup_left ⟨r, hr, rfl⟩
   obtain ⟨S, hS, hRS⟩ : ∃ S : Subgroup Q, IsSylowOf 2 S X ∧ R ≤ S := by
     have hR' : IsPGroup 2 (R.subgroupOf X) := hR.comap_subtype
     obtain ⟨P, hP⟩ := hR'.exists_le_sylow
@@ -290,7 +243,7 @@ theorem exists_lift {M : Subgroup Q} (hH : RankTwoHypNF Q M) {R : Subgroup Q}
   obtain ⟨b, hbS, hbt⟩ : ∃ b ∈ S, π b = t := by
     have : t ∈ S.map π := by
       rw [hSmap]
-      exact mem_sup_right (mem_zpowers t)
+      exact Subgroup.mem_sup_right (mem_zpowers t)
     obtain ⟨b, hb, hbt⟩ := this
     exact ⟨b, hb, hbt⟩
   refine ⟨b, ?_, hbt, ?_, ?_⟩
@@ -337,11 +290,6 @@ theorem centralizer_normalClosure_eq_bot {M : Subgroup Q} (hH : RankTwoHypNF Q M
   rw [eq_bot_iff, ← hO]
   exact le_standardComponentOddCore hNn (hodd.of_dvd_nat (card_dvd_of_le hle))
 
-omit [Finite Q] in
-theorem map_normalClosure_mk' (M : Subgroup Q) :
-    (normalClosure (M : Set Q)).map π = rankTwoX (M.map π) := by
-  rw [map_normalClosure _ _ (QuotientGroup.mk'_surjective _), rankTwoX, coe_map]
-
 theorem oddCore_le_centralizer_normalClosure {M : Subgroup Q} (hH : RankTwoHypNF Q M) :
     O ≤ centralizer (normalClosure (M : Set Q) : Set Q) := by
   rw [← le_centralizer_iff]
@@ -358,23 +306,6 @@ theorem inf_oddCore_eq_bot {M : Subgroup Q} (hH : RankTwoHypNF Q M) (hZ : center
     exact Subtype.ext ((mem_centralizer_iff.mp (oddCore_le_of_rankTwoHypNF hH hmO)) z z.2)
   rw [hZ, mem_bot] at hc
   exact (mem_bot).mpr (congrArg Subtype.val hc)
-
-omit [Finite Q] in
-theorem mk'_injOn_of_inf {M : Subgroup Q} (hMO : M ⊓ O = ⊥) {x y : Q} (hx : x ∈ M)
-    (hy : y ∈ M) (h : π x = π y) : x = y := by
-  have h1 : x⁻¹ * y ∈ M ⊓ O := by
-    rw [mem_inf]
-    refine ⟨mul_mem (inv_mem hx) hy, ?_⟩
-    rw [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rw [hMO, mem_bot, inv_mul_eq_one] at h1
-  exact h1
-
-omit [Finite Q] in
-theorem card_map_mk'_of_inf {M : Subgroup Q} (hMO : M ⊓ O = ⊥) :
-    Nat.card (M.map π) = Nat.card M :=
-  (Nat.card_congr (Equiv.ofBijective ((QuotientGroup.mk' O).subgroupMap M)
-    ⟨fun x y hxy => Subtype.ext (mk'_injOn_of_inf hMO x.2 y.2 (congrArg Subtype.val hxy)),
-      (QuotientGroup.mk' O).subgroupMap_surjective M⟩)).symm
 
 theorem commutator_lift {M : Subgroup Q} (hH : RankTwoHypNF Q M) {x : Q} (hxM : x ∈ M)
     {c : Q ⧸ O} (hc : c ∈ ⁅rankTwoX (M.map π) ⊓ centralizer ({π x} : Set (Q ⧸ O)),
@@ -417,34 +348,6 @@ theorem commutator_lift {M : Subgroup Q} (hH : RankTwoHypNF Q M) {x : Q} (hxM : 
   obtain ⟨c', hc', rfl⟩ := hc
   exact ⟨c', hCx hc', rfl⟩
 
-omit [Finite Q] in
-theorem isPGroup_of_isElemAbelian {R : Subgroup Q} (hR : IsElemAbelian 2 R) : IsPGroup 2 R :=
-  CFSG.Open.IsElemAbelian.isPGroup hR
-
-omit [Finite Q] in
-theorem card_map_mk'_mul (E : Subgroup Q) :
-    Nat.card (E.map π) * Nat.card ↥(E ⊓ O) = Nat.card E := by
-  set f := (QuotientGroup.mk' O).subgroupMap E
-  have hker : Nat.card f.ker = Nat.card ↥(E ⊓ O) := by
-    rw [← card_map_of_injective E.subtype_injective]
-    suffices h : f.ker.map E.subtype = E ⊓ O by rw [h]
-    ext q
-    constructor
-    · rintro ⟨e, he, rfl⟩
-      refine ⟨e.2, ?_⟩
-      have : π e = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp he)
-      rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    · rintro ⟨hqE, hqO⟩
-      refine ⟨⟨q, hqE⟩, ?_, rfl⟩
-      rw [SetLike.mem_coe, MonoidHom.mem_ker]
-      apply Subtype.ext
-      change π q = 1
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-      exact hqO
-  rw [f.ker.card_eq_card_quotient_mul_card_subgroup,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f
-      ((QuotientGroup.mk' O).subgroupMap_surjective E)).toEquiv, hker]
-
 theorem centralizer_rankTwoX_eq_bot {M : Subgroup Q} (hH : RankTwoHypNF Q M) :
     centralizer (rankTwoX (M.map π) : Set (Q ⧸ O)) = ⊥ :=
   centralizer_normalClosure_eq_bot (rankTwoHyp_map hH) standardComponentOddCore_quotient_eq_bot
@@ -484,7 +387,7 @@ theorem exists_conj_not_mem_centralizer
     rw [Subgroup.orderOf_mk, hx5] at h
     simpa using h
   have hRX := map_le_rankTwoX hH hJ2 hR hRM hZM hxM hx5
-  have hR2 := isPGroup_of_isElemAbelian hR
+  have hR2 := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR
   have hstd := stdIn_of_isSporadic hJ hJ2
   set y : ↥X := ⟨π x, hx'X⟩ with hy
   set V := (R.map π).subgroupOf X with hV
@@ -550,7 +453,7 @@ theorem le_normalClosure_of_elem
     rw [← map_normalClosure_mk'] at hrX
     have h1 : r ∈ ((normalClosure (M : Set Q)).map π).comap π := mem_comap.mpr hrX
     rwa [comap_map_eq, QuotientGroup.ker_mk'] at h1
-  exact mem_of_mem_sup odd_card_standardComponentOddCore
+  exact mem_of_mem_sup GMS78.odd_card_standardComponentOddCore'
     (oddCore_le_centralizer_normalClosure hH) hrBO (k := 1) (by rw [pow_one]; exact hR.2 r hr)
 
 theorem mem_oddCore_of_central {M : Subgroup Q} (hH : RankTwoHypNF Q M) {z : Q}
@@ -563,16 +466,6 @@ theorem mem_oddCore_of_central {M : Subgroup Q} (hH : RankTwoHypNF Q M) {z : Q}
     rw [← map_mul, ← map_mul, hzc w' hw']
   rw [centralizer_rankTwoX_eq_bot hH, mem_bot] at h1
   rwa [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker]
-
-omit [Finite Q] in
-theorem card_normalClosure {M : Subgroup Q}
-    (hJ2 : NativeSporadic.IsSporadic (rankTwoX (M.map π)) .J2) :
-    Nat.card (normalClosure (M : Set Q)) =
-      604800 * Nat.card ↥(normalClosure (M : Set Q) ⊓ O) := by
-  rw [← card_map_mk'_mul, map_normalClosure_mk']
-  obtain ⟨f⟩ := hJ2
-  rw [Nat.card_congr f.toEquiv]
-  exact congrArg (· * _) CFSG.Sporadic.J2.card_J2
 
 theorem card_rankTwoX_le
     (h5 : Asc08Lemma310NF) {M R : Subgroup Q} (hH : RankTwoHypNF Q M)
@@ -591,20 +484,6 @@ theorem card_rankTwoX_le
     have h : Nat.card (NativeSporadic.Carrier .M12) = 95040 := CFSG.Sporadic.Mathieu.card_M12
     rw [h]
     norm_num
-
-omit [Finite Q] in
-theorem normal_sup_of_card [Finite Q] {M E : Subgroup Q} (hE : E ≤ normalClosure (M : Set Q))
-    (hX : Nat.card (rankTwoX (M.map π)) ≤ 604800) (hcard : 604800 ≤ Nat.card (E.map π)) :
-    (E ⊔ O).Normal := by
-  have hle : E.map π ≤ rankTwoX (M.map π) := by
-    rw [← map_normalClosure_mk']
-    exact map_mono hE
-  have heq : E.map π = rankTwoX (M.map π) := eq_of_le_of_card_ge hle (hX.trans hcard)
-  have hn : (E.map π).Normal := by
-    rw [heq]
-    exact normalClosure_normal
-  have h1 := hn.comap π
-  rwa [comap_map_eq, QuotientGroup.ker_mk'] at h1
 
 theorem isSporadic_j2_of_standard (h5 : Asc08Lemma310NF) {M R : Subgroup Q}
     (hH : RankTwoHypNF Q M)
@@ -641,27 +520,6 @@ omit [Finite G] in
 theorem conjAut_apply {A : Subgroup G} {s : G} (hs : s ∈ normalizer (A : Set G)) (x : ↥A) :
     ((conjAut hs x : ↥A) : G) = s * x * s⁻¹ :=
   rfl
-
-omit [Finite G] in
-theorem two_le_pRank_centralizer_subgroupOf' [Finite G] {A W L : Subgroup G} (hWA : W ≤ A)
-    (hLA : L ≤ A) (hrank : 2 ≤ Open.pRank 2 (centralizer (A : Set G))) :
-    2 ≤ Open.pRank 2 (centralizer ((L.subgroupOf (centralizer (W : Set G)) :
-      Subgroup ↥(centralizer (W : Set G))) : Set ↥(centralizer (W : Set G)))) := by
-  obtain ⟨U, hUK, hU, hU4⟩ := exists_four_le_of_two_le_pRank hrank
-  have hUW : U ≤ centralizer (W : Set G) := hUK.trans (centralizer_le hWA)
-  refine CFSG.SectionRank.le_pRank one_lt_two (E := U.subgroupOf (centralizer (W : Set G)))
-    ?_ ?_ ?_
-  · intro x hx
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact Subtype.ext (mem_centralizer_iff.1 (hUK (mem_subgroupOf.1 hx)) y
-      (hLA (mem_subgroupOf.1 hy)))
-  · refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-    · have h := congrArg Subtype.val (hU.1.is_comm.comm ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩)
-      simpa using h
-    · simpa using hU.2 _ hx
-  · rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hU4]
-    exact Nat.card_congr (subgroupOfEquivOfLe hUW).toEquiv
 
 structure Cfg76 (A R Y L : Subgroup G) : Prop where
   hyp : RankTwoHypNF G A
@@ -706,7 +564,7 @@ theorem rank : 2 ≤ Open.pRank 2 (centralizer (A : Set G)) := hc.hyp.rank
 theorem rankTwoHyp :
     RankTwoHypNF ↥(centralizer (Y : Set G)) (L.subgroupOf (centralizer (Y : Set G))) :=
   ⟨hc.standard, hc.not_normal,
-    two_le_pRank_centralizer_subgroupOf' hc.Y_le hc.L_le_A hc.rank⟩
+    RankTwoL3Even.two_le_pRank_centralizer_subgroupOf hc.Y_le hc.L_le_A hc.rank⟩
 
 theorem isSporadic_j2 (h5 : Asc08Lemma310NF) :
     NativeSporadic.IsSporadic (rankTwoX ((L.subgroupOf (centralizer (Y : Set G))).map
@@ -721,7 +579,7 @@ theorem isSporadic_j2 (h5 : Asc08Lemma310NF) :
     ⟨(QuotientGroup.congr (center _) (center _) e (Subgroup.map_center_eq e)).trans f⟩ ?_ ?_ ?_ ?_
   · rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact hc.oddCenter
-  · rw [Lemma37.centralizer_subgroupOf hLC,
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hLC,
       ← Subgroup.inf_subgroupOf_left (centralizer (L : Set G)) C,
       Lemma37.isSylowOf_subgroupOf_iff hRC inf_le_left]
     exact hc.isSylowOf_inf
@@ -877,10 +735,6 @@ end Cfg76
 @[expose] def O76 (Y : Subgroup G) : Subgroup G :=
   (standardComponentOddCore ↥(centralizer (Y : Set G))).map (centralizer (Y : Set G)).subtype
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf' {p : ℕ} {V X : Subgroup G} (hV : IsElemAbelian p V) :
-    IsElemAbelian p (V.subgroupOf X) := CFSG.Open.IsElemAbelian.subgroupOf hV X
-
 namespace Cfg76
 
 variable {A R Y L : Subgroup G} (hc : Cfg76 A R Y L)
@@ -897,7 +751,7 @@ theorem center_eq_bot : center ↥(L.subgroupOf (centralizer (Y : Set G))) = ⊥
 
 theorem isElemAbelian_R (h32 : Lemma32) :
     IsElemAbelian 2 (R.subgroupOf (centralizer (Y : Set G))) :=
-  isElemAbelian_subgroupOf' (h32 G A hc.hyp31 R hc.sylowR)
+  LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf (h32 G A hc.hyp31 R hc.sylowR)
 
 theorem four_le_R : 4 ≤ Nat.card (R.subgroupOf (centralizer (Y : Set G))) := by
   rw [Nat.card_congr (subgroupOfEquivOfLe hc.R_le_centralizer_Y).toEquiv]
@@ -906,7 +760,7 @@ theorem four_le_R : 4 ≤ Nat.card (R.subgroupOf (centralizer (Y : Set G))) := b
 theorem R_le_centralizer' : R.subgroupOf (centralizer (Y : Set G)) ≤
     centralizer ((L.subgroupOf (centralizer (Y : Set G)) : Subgroup ↥(centralizer (Y : Set G))) :
       Set ↥(centralizer (Y : Set G))) := by
-  rw [Lemma37.centralizer_subgroupOf hc.L_le_centralizer]
+  rw [StandardSubgroupAPI.centralizer_subgroupOf hc.L_le_centralizer]
   intro r hr
   exact mem_subgroupOf.mpr (hc.R_le_centralizer_L (mem_subgroupOf.mp hr))
 
@@ -923,7 +777,7 @@ theorem exists_conj
   refine ⟨c, mem_inf.mpr ⟨c.2, ?_⟩, r, mem_subgroupOf.mp hr, fun hmem => hcr ?_⟩
   · rw [mem_centralizer_singleton_iff] at hcx ⊢
     exact congrArg Subtype.val hcx
-  · rw [Lemma37.centralizer_subgroupOf hc.L_le_centralizer, mem_subgroupOf]
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hc.L_le_centralizer, mem_subgroupOf]
     simpa using hmem
 
 omit [Finite G] hc in
@@ -992,7 +846,7 @@ theorem conj_mem_E
     rw [mem_subgroupOf] at h1 ⊢
     simpa using h1
   have hH₂ : RankTwoHypNF ↥CZ (L.subgroupOf CZ) :=
-    ⟨hstd, hnn, two_le_pRank_centralizer_subgroupOf' hZA hc.L_le_A hc.rank⟩
+    ⟨hstd, hnn, RankTwoL3Even.two_le_pRank_centralizer_subgroupOf hZA hc.L_le_A hc.rank⟩
   set e := subgroupOfEquivOfLe hLCZ
   obtain ⟨f⟩ := hc.a5
   have hX : Nat.card (rankTwoX ((L.subgroupOf CZ).map
@@ -1001,7 +855,7 @@ theorem conj_mem_E
       ⟨(QuotientGroup.congr (center _) (center _) e (Subgroup.map_center_eq e)).trans f⟩ ?_ ?_ ?_
     · rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
       exact hc.oddCenter
-    · rw [Lemma37.centralizer_subgroupOf hLCZ,
+    · rw [StandardSubgroupAPI.centralizer_subgroupOf hLCZ,
         ← Subgroup.inf_subgroupOf_left (centralizer (L : Set G)) CZ,
         Lemma37.isSylowOf_subgroupOf_iff hRZ inf_le_left]
       exact Lemma37.isSylowOf_of_isSylowOf_inf_normalizer hRL
@@ -1054,13 +908,13 @@ theorem conj_mem_E
   have hN := normal_sup_of_card hEZ hX hcard
   intro c hc' r hr hr2
   have hrZ : (⟨r, hEC hr⟩ : ↥CZ) ∈ EZ := mem_subgroupOf.mpr hr
-  have h1 := hN.conj_mem _ (mem_sup_left hrZ) ⟨c, hc'⟩
+  have h1 := hN.conj_mem _ (Subgroup.mem_sup_left hrZ) ⟨c, hc'⟩
   have h2 : (⟨c, hc'⟩ * ⟨r, hEC hr⟩ * (⟨c, hc'⟩ : ↥CZ)⁻¹) ^ 2 ^ 1 = 1 := by
     apply Subtype.ext
     simp only [Subgroup.coe_pow, Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one, pow_one]
     rw [sq, show c * r * c⁻¹ * (c * r * c⁻¹) = c * (r * r) * c⁻¹ by group, ← sq, hr2]
     group
-  have h3 := mem_of_mem_sup odd_card_standardComponentOddCore hOE h1 h2
+  have h3 := mem_of_mem_sup GMS78.odd_card_standardComponentOddCore' hOE h1 h2
   exact mem_subgroupOf.mp h3
 
 end Cfg76
@@ -1100,7 +954,7 @@ theorem Cfg76.facts_at {A R Y L Z : Subgroup G} (hc : Cfg76 A R Y L)
     exact hc.oddCenter
   obtain ⟨hZ, h60⟩ := center_eq_bot_of_a5 hstd.1 hodd ha5
   have hH : RankTwoHypNF ↥C (L.subgroupOf C) :=
-    ⟨hstd, hnn, two_le_pRank_centralizer_subgroupOf' hZA hc.L_le_A hc.rank⟩
+    ⟨hstd, hnn, RankTwoL3Even.two_le_pRank_centralizer_subgroupOf hZA hc.L_le_A hc.rank⟩
   have hRL : IsSylowOf 2 R (C ⊓ centralizer (L : Set G)) := by
     refine Lemma37.isSylowOf_of_isSylowOf_inf_normalizer ?_
     refine isSylowOf_of_noInvolutory hc.hyp31 hc.sylowR hnoZ
@@ -1108,7 +962,7 @@ theorem Cfg76.facts_at {A R Y L Z : Subgroup G} (hc : Cfg76 A R Y L)
     intro x hx
     obtain ⟨⟨hxZ, hxL⟩, -⟩ := mem_inf.mp hx
     exact mem_centralizer_sup hxZ hxL
-  refine ⟨hH, hZ, h60, commutator_eq_self_of_perfect hstd.1.1,
+  refine ⟨hH, hZ, h60, commutator_self_eq_of_perfect hstd.1.1,
     ?_, ?_, ?_, ?_, ?_, ha5, hodd⟩
   · have hV := h32 G A hc.hyp31 R hc.sylowR
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
@@ -1119,10 +973,10 @@ theorem Cfg76.facts_at {A R Y L Z : Subgroup G} (hc : Cfg76 A R Y L)
       exact Subtype.ext (by simpa using hV.2 _ ha)
   · rw [Nat.card_congr (subgroupOfEquivOfLe hRC).toEquiv]
     exact Lemma36.four_le_card hc.hyp31 hc.sylowR
-  · rw [Lemma37.centralizer_subgroupOf hLZ]
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hLZ]
     intro r hr
     exact mem_subgroupOf.mpr (hc.R_le_centralizer_L (mem_subgroupOf.mp hr))
-  · rw [Lemma37.centralizer_subgroupOf hLZ,
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hLZ,
       ← Subgroup.inf_subgroupOf_left (centralizer (L : Set G)) C,
       Lemma37.isSylowOf_subgroupOf_iff hRC inf_le_left]
     exact hRL

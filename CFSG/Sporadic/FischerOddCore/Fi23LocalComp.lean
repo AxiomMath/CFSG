@@ -4,6 +4,7 @@ public import CFSG.Sporadic.FischerOddCore.PairComp
 public import CFSG.Sporadic.FischerOddCore.Fi23UniqCheck
 public import CFSG.Sporadic.FischerOddCore.Fi23Stab
 public import CFSG.Sporadic.Fi23.InvCover
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -67,7 +68,7 @@ theorem fi23_pair_unique
   have hcert := fi23Uniq_certificate
   unfold fi23UniqOK at hcert
   dsimp only at hcert
-  have h := allIn_eq_true.1 hcert k (Nat.zero_le _) hk
+  have h := KS.PK.mth_allIn_iff.1 hcert k (Nat.zero_le _) hk
   simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   rcases h with ((h | h) | h) | h
   · left
@@ -138,18 +139,12 @@ theorem fi23_d1_mem_Cd :
     CFSG.Sporadic.Fi23.d1 ∈ CFSG.Sporadic.Fi23.Cd :=
   CFSG.Sporadic.Fi23.mem_Cd.2 CFSG.Sporadic.Fi23.d1_commute
 
-theorem mul_self_eq_one_of_mem_center {H : Type*} [Group H] (h2 : Nat.card (Subgroup.center H) = 2)
-    {y : H} (hy : y ∈ Subgroup.center H) : y * y = 1 := by
-  have h := pow_card_eq_one' (G := Subgroup.center H) (x := ⟨y, hy⟩)
-  rw [h2, sq] at h
-  exact congrArg Subtype.val h
-
 theorem fi22Kappa_eq_one
     {y : CFSG.Sporadic.Fi22.Ca} (hy : fi22Kappa y = 1) : y * y = 1 := by
   have hyZ : y ∈ Subgroup.center CFSG.Sporadic.Fi22.Ca := by
     rw [← ker_fi22Kappa]
     exact hy
-  exact @mul_self_eq_one_of_mem_center CFSG.Sporadic.Fi22.Ca inferInstance
+  exact @ProperTwoGeneratedCore.Lemma37.CoverExclusion.mul_self_eq_one_of_mem_center CFSG.Sporadic.Fi22.Ca inferInstance
     CFSG.Sporadic.Fi22.card_center_Ca y hyZ
 
 theorem exists_hom_fi23_inf :

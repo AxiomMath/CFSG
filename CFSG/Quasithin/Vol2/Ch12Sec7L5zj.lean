@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zi
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,10 +39,6 @@ section QuotConj
 
 variable {G : Type*} [Group G]
 
-theorem normalizerMonoidHom_coe (P : Subgroup G) (n : ↥(Subgroup.normalizer (P : Set G))) (p : ↥P) :
-    ((P.normalizerMonoidHom n p : ↥P) : G) = (n : G) * p * (n : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe _ _ p
-
 theorem map_conj_subgroupOf [Finite G] {P C : Subgroup G} {k : G}
     (hkP : k ∈ Subgroup.normalizer (P : Set G)) (hkC : k ∈ Subgroup.normalizer (C : Set G)) :
     (C.subgroupOf P).map (P.normalizerMonoidHom ⟨k, hkP⟩).toMonoidHom = C.subgroupOf P := by
@@ -51,7 +48,7 @@ theorem map_conj_subgroupOf [Finite G] {P C : Subgroup G} {k : G}
   rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hc
   rw [Subgroup.mem_subgroupOf]
   show ((P.normalizerMonoidHom ⟨k, hkP⟩ c : ↥P) : G) ∈ C
-  rw [normalizerMonoidHom_coe]
+  rw [nmh_coe]
   exact (Subgroup.mem_normalizer_iff.mp hkC c).mp hc
 
 @[expose] noncomputable def quotConj [Finite G] (P C K : Subgroup G) [(C.subgroupOf P).Normal]
@@ -280,7 +277,7 @@ theorem comm_le_of_transv {L Q V A : Subgroup G} {O : Subgroup ↥L} [O.Normal]
         ⟨(l' : G) * p * (l' : G)⁻¹, (Subgroup.mem_normalizer_iff.mp (hLQ l'.2) p).mp p.2⟩ := by
     intro l' p
     rw [hψb, quotConj_mk]
-    exact congrArg _ (Subtype.ext (normalizerMonoidHom_coe Q _ p))
+    exact congrArg _ (Subtype.ext (nmh_coe Q _ p))
   obtain ⟨Ω, hΩ⟩ : ∃ Ω : Subgroup (↥Q ⧸ C₀.subgroupOf Q), ∀ w, w ∈ Ω ↔
       w ∈ Subgroup.center (↥Q ⧸ C₀.subgroupOf Q) ∧ w ^ 2 = 1 :=
     ⟨{ carrier := {w | w ∈ Subgroup.center (↥Q ⧸ C₀.subgroupOf Q) ∧ w ^ 2 = 1}

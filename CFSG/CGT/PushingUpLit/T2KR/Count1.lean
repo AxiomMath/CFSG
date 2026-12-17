@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.MMCoord
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -69,7 +70,7 @@ theorem cent_le (hP : PairFacts H P B D) : QM L M ⊓ Subgroup.centralizer (B : 
 
 theorem rank (hP : PairFacts H P B D) : P.relIndex (QM L M) ≤ D.relIndex P := by
   classical
-  obtain ⟨b, hbB, hbD⟩ := IsConcreteLE.not_le_iff_exists.1
+  obtain ⟨b, hbB, hbD⟩ := not_le_iff_exists_mem_notMem.1
     (fun h : B ≤ D => hP.D_ne_B (le_antisymm hP.D_le_B h))
   have hQc : ∀ a ∈ QM L M, ∀ c ∈ QM L M, a * c = c * a := H.Q_comm
   have hbt : ∀ t ∈ QM L M, ⁅b, t⁆ ∈ P := fun t ht => by
@@ -120,12 +121,6 @@ theorem rank (hP : PairFacts H P B D) : P.relIndex (QM L M) ≤ D.relIndex P := 
   exact h1.trans (h2.symm ▸ h3)
 
 theorem D_le_Q (hP : PairFacts H P B D) : D ≤ QM L M := hP.D_le_P.trans hP.P_le_Q
-
-omit [Finite G] in
-theorem relIndex_mul_card_of_le {A C : Subgroup G} (h : A ≤ C) :
-    A.relIndex C * Nat.card A = Nat.card C := by
-  have := Subgroup.relIndex_mul_card A C
-  rwa [inf_of_le_left h] at this
 
 theorem four_le_card (H : MData G L M n) : 4 ≤ Nat.card (Fq n) := by
   have hn : n ≠ 0 := H.n_ne_zero

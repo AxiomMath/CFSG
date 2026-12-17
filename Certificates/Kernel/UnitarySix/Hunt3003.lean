@@ -1,8 +1,9 @@
 module
 
 public import Certificates.Kernel.UnitarySix.Hunt3003Checks
-public import CFSG.Certificates.Kernel.U6Sound3003
 public import CFSG.Certificates.Kernel.U6Hunt.ChunkL
+import CFSG.Certificates.Kernel.U6Hunt.Count
+import CFSG.Certificates.Kernel.U6Hunt.Search
 
 public section
 
@@ -65,7 +66,7 @@ theorem cert3003 : (rootCheck 256 tab8 list8 = true ∧ rootCheck 256 tab0 list0
     ∧ (m22Count (fun f => commB (tf tab8) f = true) = 1344)
     ∧ (m22Count (fun f => commB (tf tab0) f = true) = 320)
     ∧ (m22Count (fun f => commB (tf tabY) f = true) = 384) := by
-  have hc := sound3003C M22C.binds permC M22C.hl M22C.raw M22C.gens M22C.sizes kDig
+  have hc := CountPf.sound3003C' M22C.binds permC M22C.hl M22C.raw M22C.gens M22C.sizes kDig
     (fun k hk => (kKeys k hk).1) kChunks Nat.one_pos
   obtain ⟨c0, c1, c2, c3, c4, c5⟩ := hc
   have hN : ∀ k < 6, fget (sumN 22 fun a => VN.getD a 0) k 20 =
@@ -75,12 +76,12 @@ theorem cert3003 : (rootCheck 256 tab8 list8 = true ∧ rootCheck 256 tab0 list0
     simpa [List.getD_eq_getElem?_getD, hk] using this
   have hm : ∀ L : List Nat, (∀ k ∈ L, k ∈ keys8 ++ keys0 ++ keysY) →
       ∀ x ∈ L, x < 2 ^ 110 ∧ ∀ i < 22, fget (unkey x) i 5 < 22 := fun L hL x hx => kKeys x (hL x hx)
-  refine ⟨⟨sound3003R (kDig _ (by simp)) (hm _ (fun k hk => by simp [hk])) kRoot8,
-    sound3003R (kDig _ (by simp)) (hm _ (fun k hk => by simp [hk])) kRoot0,
-    sound3003R (kDig _ (by simp)) (hm _ (fun k hk => by simp [hk])) kRootY,
-    sound3003P kSorted.1 (fun k hk => (kKeys k (by simp [hk])).1),
-    sound3003P kSorted.2.1 (fun k hk => (kKeys k (by simp [hk])).1),
-    sound3003P kSorted.2.2 (fun k hk => (kKeys k (by simp [hk])).1)⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨HuntPf.sound3003R' (kDig _ (by simp)) (hm _ (fun k hk => by simp [hk])) kRoot8,
+    HuntPf.sound3003R' (kDig _ (by simp)) (hm _ (fun k hk => by simp [hk])) kRoot0,
+    HuntPf.sound3003R' (kDig _ (by simp)) (hm _ (fun k hk => by simp [hk])) kRootY,
+    HuntPf.sound3003P' kSorted.1 (fun k hk => (kKeys k (by simp [hk])).1),
+    HuntPf.sound3003P' kSorted.2.1 (fun k hk => (kKeys k (by simp [hk])).1),
+    HuntPf.sound3003P' kSorted.2.2 (fun k hk => (kKeys k (by simp [hk])).1)⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← card_m22_subtype]; exact c0.trans (hN 0 (by norm_num))
   · rw [← card_m22_subtype]; exact c1.trans (hN 1 (by norm_num))
   · rw [← card_m22_subtype]; exact c2.trans (hN 2 (by norm_num))

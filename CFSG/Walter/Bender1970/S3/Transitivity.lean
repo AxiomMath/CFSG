@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Walter.Bender1970.S3.TransitivityMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -70,8 +76,8 @@ theorem le_normalizer_omegaOneCenter {H P : Subgroup G} (hP : IsNormalIn P H) (p
   have key : ∀ g ∈ H, ∀ z ∈ omegaOneCenter P p, g * z * g⁻¹ ∈ omegaOneCenter P p := by
     rintro g hg z ⟨hzP, hzC, hzp⟩
     refine ⟨hP.2 g hg z hzP, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (Bender35.mem_normalizer_centralizer
-        (le_normalizer_of_isNormalIn hP hg)) z).mp hzC
+    · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer
+        (GorensteinWalter.le_normalizer_of_isNormalIn_local hP hg)) z).mp hzC
     · rw [conj_pow, hzp, mul_one, mul_inv_cancel]
   intro h hh
   rw [Subgroup.mem_normalizer_iff]
@@ -124,7 +130,7 @@ theorem bender1970_3_7_of_le_centralizer
   have hV'exp : ∀ x ∈ V', x ^ p = 1 := by
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      mem_sup_of_le_normalizer (hVP.trans (hPn.1.trans hΩH)) hx
+      gmh_exists_mul_of_mem_sup (hVP.trans (hPn.1.trans hΩH)) hx
     have hcomm : Commute a b := (Subgroup.mem_centralizer_iff.mp (hΩV hb)) a ha
     rw [hcomm.mul_pow, hVexp a ha, pow_eq_one_of_mem_omegaOneCenter hb, one_mul]
   have hV'3 : p ^ 3 ≤ Nat.card V' := hV3.trans (Subgroup.card_le_of_le le_sup_left)
@@ -138,7 +144,7 @@ theorem qCoreOf_two_le_centralizer (hG : BenderCounterexample G) {t : G} (ht : o
     {X : Subgroup G} (htX : t ∈ X) : qCoreOf X 2 ≤ Subgroup.centralizer ({t} : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htN : t ∈ Subgroup.normalizer (qCoreOf X 2 : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in X 2) htX
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in X 2) htX
   have htp : IsPGroup 2 (Subgroup.zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
   have hP : IsPGroup 2 (Subgroup.zpowers t ⊔ qCoreOf X 2 : Subgroup G) :=
@@ -170,7 +176,7 @@ theorem bender1970_3_7_of_not_le_centralizer
   obtain ⟨hVvF, hVvsn⟩ := Bender35.le_and_isSubnormal hp hVvP
   have hVvt : t ∈ Subgroup.normalizer (Vv : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [centralizer_zpowers_eq', Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_singleton_iff.mp (htP hv)).symm
   obtain ⟨U, hUA, hUV, hUt⟩ : ∃ U ∈ benderABar H, U ≤ Subgroup.centralizer (Vv : Set G) ∧
       ⁅U, Subgroup.zpowers t⁆ = U := by
@@ -196,7 +202,7 @@ theorem bender1970_3_7_of_not_le_centralizer
             (Subgroup.zpowers_le.mpr (htL L hL.1)) with h | h
         · exfalso
           apply hL.2
-          rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq'] at h
+          rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om] at h
           exact h
         · exact h
       set U := sSup 𝒦 with hUdef
@@ -215,12 +221,12 @@ theorem bender1970_3_7_of_not_le_centralizer
       have hmap : ∀ g ∈ Subgroup.centralizer ({t} : Set G), ∀ L ∈ 𝒦,
           L.map (MulAut.conj g).toMonoidHom ∈ 𝒦 := by
         intro g hg L hL
-        refine ⟨fstar_isComponentOf_conjugateSubgroup_of_mem hL.1 g (hCH hg), fun h => hL.2 ?_⟩
+        refine ⟨GorensteinWalter.isComponentOf_conjugateSubgroup_of_mem hL.1 g (hCH hg), fun h => hL.2 ?_⟩
         have h' := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) h
-        rwa [map_conj_map_conj_inv, map_conj_eq_self_of_mem (Subgroup.inv_mem _ hg)] at h'
+        rwa [wj_map_conj_map_conj_inv, ggRCS_map_conj_eq_of_mem (Subgroup.inv_mem _ hg)] at h'
       have hUC : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (U : Set G) :=
         fun c hc => mem_normalizer_sSup_of_map_mem (hmap c hc) (hmap c⁻¹ (Subgroup.inv_mem _ hc))
-      refine ⟨U, bender1970_3_1_i hG ht hH hU1 hUF hUsn hUC, ?_, ?_⟩
+      refine ⟨U, BenderCounterexample.mem_benderABar_of_centralizer_le_normalizer hG ht hH hU1 hUF hUsn hUC, ?_, ?_⟩
       · exact hUE.trans ((componentLayerOf_le_centralizer_fitting H).trans
           (Subgroup.centralizer_le (hVvP.trans (qCoreOf_le_fittingSubgroupOf H p hp))))
       · exact le_antisymm (commutator_zpowers_le_of_mem_normalizer hUtN)
@@ -233,13 +239,13 @@ theorem bender1970_3_7_of_not_le_centralizer
         rintro rfl
         exact hqt (qCoreOf_two_le_centralizer hG ht htH)
       have htN : t ∈ Subgroup.normalizer (qCoreOf H q : Set G) :=
-        le_normalizer_of_isNormalIn (qCoreOf_normal_in H q) htH
+        GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q) htH
       set U := ⁅qCoreOf H q, Subgroup.zpowers t⁆ with hUdef
       have hUO : U ≤ qCoreOf H q := commutator_zpowers_le_of_mem_normalizer htN
       have hU1 : U ≠ ⊥ := by
         intro h
         apply hqt
-        rw [hUdef, Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq'] at h
+        rw [hUdef, Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om] at h
         exact h
       have hUF : U ≤ generalizedFittingSubgroupOf H :=
         hUO.trans ((qCoreOf_le_fittingSubgroupOf H q hq).trans le_sup_left)
@@ -249,17 +255,17 @@ theorem bender1970_3_7_of_not_le_centralizer
           (isSubnormal_subgroupOf_of_isNormalIn (qCoreOf_isNormalIn_generalizedFitting H hq))
       have hUC : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (U : Set G) := by
         intro c hc
-        refine mem_normalizer_commutator
-          (le_normalizer_of_isNormalIn (qCoreOf_normal_in H q) (hCH hc))
+        refine mem_normalizer_commutator'
+          (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q) (hCH hc))
           (Subgroup.centralizer_le_normalizer _ ?_)
-        rw [centralizer_zpowers_eq']
+        rw [centralizer_zpowers_om]
         exact hc
       have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers t)) (Nat.card (qCoreOf H q)) := by
         have : Fact q.Prime := ⟨hq⟩
         obtain ⟨k, hk⟩ := (qCoreOf_isPGroup H q).exists_card_eq
         rw [Nat.card_zpowers, ht, hk]
         exact Nat.Coprime.pow_right k ((Nat.coprime_primes Nat.prime_two hq).mpr (Ne.symm hq2))
-      refine ⟨U, bender1970_3_1_i hG ht hH hU1 hUF hUsn hUC, ?_, ?_⟩
+      refine ⟨U, BenderCounterexample.mem_benderABar_of_centralizer_le_normalizer hG ht hH hU1 hUF hUsn hUC, ?_, ?_⟩
       · exact hUO.trans ((qCoreOf_centralizer_of_ne H hp hq (Ne.symm hqp)).trans
           (Subgroup.centralizer_le hVvP))
       · exact le_antisymm (commutator_zpowers_le_of_mem_normalizer (hUC htC))
@@ -295,8 +301,8 @@ theorem bender1970_3_7_of_not_le_centralizer
     have hFn := generalizedFittingSubgroupOf_isNormalIn H
     apply htF
     refine (le_qCoreOf_of_normal_isPGroup H _ p hFn.1 ?_ hFp).trans htP
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer hFn.1).mpr (le_normalizer_of_isNormalIn hFn)
-  exact (centralizer_singleton_le_normalizer_zpowers v).trans (hVvA.2.2.1 hπ)
+    exact (Subgroup.normal_subgroupOf_iff_le_normalizer hFn.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hFn)
+  exact (ggCentralizer_le_normalizer_zpowers v).trans (hVvA.2.2.1 hπ)
 
 theorem bender1970_3_7
     (hG : BenderCounterexample G) {t : G} (ht : orderOf t = 2)

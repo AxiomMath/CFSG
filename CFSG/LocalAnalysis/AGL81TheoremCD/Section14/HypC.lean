@@ -9,12 +9,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -94,7 +90,7 @@ theorem isTwoLocal_of_mem_H2StarFam [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
   have hHK : H ≤ normalizer (pCoreOf 2 H : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H
   have hKmem : normalizer (pCoreOf 2 H : Set G) ∈ H2Fam M E :=
-    ⟨CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hnonab _ hK,
+    ⟨RankThreeEvenClassification.Helpers.twoLocal_ne_top hnonab _ hK,
       hH.1.2.1.trans hHK, fun hKM => hH.1.2.2.1 (hHK.trans hKM), hchar _ hK⟩
   exact ⟨pCoreOf 2 H, hO, CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H,
     (hH.2 _ hKmem hHK).symm⟩
@@ -240,7 +236,7 @@ theorem exists_hypCGen (hC : CStarGen G) {M : Subgroup G}
       (hRE.trans hEQ) hR).trans hΓ
   have hEH₀ : E ≤ H₀ := hEQ.trans hQH₀
   have hH₀mem : H₀ ∈ H2Fam M E :=
-    ⟨CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hC.nonab H₀ hH₀, hEH₀, hH₀M,
+    ⟨RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.nonab H₀ hH₀, hEH₀, hH₀M,
       hC.charTwo H₀ hH₀⟩
   obtain ⟨H₂, hH₂star, -⟩ := exists_mem_H2StarFam_le hH₀mem
   obtain ⟨K, hKmem, hKmax⟩ := (Set.toFinite (kSub q M '' H2StarFam M E)).exists_maximal

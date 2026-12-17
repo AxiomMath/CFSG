@@ -8,6 +8,8 @@ public import CFSG.LieType.Chevalley.DiagramFixedModelSchreier
 public import CFSG.LieType.Chevalley.ExceptionalSmallRankSchreier
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -152,7 +154,7 @@ theorem exists_injective_eq_range_of_swap {M₁ M₂ : Subgroup G}
           _ = t * a * t⁻¹ := by rw [htinv]
       exact ⟨⟨a, ha⟩, by rw [hφ, hb']⟩
     · rintro ⟨x, rfl⟩
-      refine mem_inf.2 ⟨mul_mem (mem_sup_left x.2) (mem_sup_right (h12 x x.2)), ?_⟩
+      refine mem_inf.2 ⟨mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right (h12 x x.2)), ?_⟩
       have h12' : t * x * t ∈ M₂ := by simpa [htinv] using h12 x x.2
       have h := hcomm x x.2 (t * x * t) h12'
       rw [mem_centralizer_singleton_iff, hφ, htinv]
@@ -203,8 +205,8 @@ theorem card_centralizer_dvd_F4 (hset : StandardSetting G L) {f : ℕ} {K : Type
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     Nat.card (centralizer ({t} : Set G)) ∣ 4 * f * CFSG.Open.ordF4 (2 ^ f) := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf := one_le_of_natCard_eq_two_pow hK
   have hc : CharP K ReeTag.F4.prime := ‹CharP K 2›
   have h := card_centralizer_dvd_two_mul_card_mulAut e ht

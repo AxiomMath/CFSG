@@ -13,24 +13,6 @@ namespace GoldB1
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem centralizer_fStar_eq_bot (hsF : IsSimpleGroup ↥(GeneralizedFitting.subgroup G))
-    (hnF : ∃ a b : GeneralizedFitting.subgroup G, a * b ≠ b * a) :
-    centralizer ((GeneralizedFitting.subgroup G : Subgroup G) : Set G) = ⊥ := by
-  set F := GeneralizedFitting.subgroup G with hFdef
-  set C := centralizer (F : Set G) with hCdef
-  have hFn : F.Normal := GeneralizedFitting.normal G
-  have hCn : C.Normal := Subgroup.normal_centralizer
-  have hCF : C ≤ F := GeneralizedFitting.centralizer_le G
-  have hnorm : (C.subgroupOf F).Normal := Subgroup.Normal.subgroupOf hCn F
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hsF _ hnorm with h | h
-  · rw [Subgroup.subgroupOf_eq_bot] at h
-    exact disjoint_self.mp (h.mono_right hCF)
-  · exfalso
-    rw [Subgroup.subgroupOf_eq_top] at h
-    obtain ⟨a, b, hab⟩ := hnF
-    apply hab
-    exact Subtype.ext (mem_centralizer_iff.mp (h b.2) (a : G) a.2)
-
 theorem fStar_le_of_normal (hsF : IsSimpleGroup ↥(GeneralizedFitting.subgroup G))
     (hnF : ∃ a b : GeneralizedFitting.subgroup G, a * b ≠ b * a) {N : Subgroup G}
     (hN : N.Normal) (hN1 : N ≠ ⊥) : GeneralizedFitting.subgroup G ≤ N := by

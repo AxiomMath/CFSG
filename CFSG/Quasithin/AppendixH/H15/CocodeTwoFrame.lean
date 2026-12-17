@@ -26,9 +26,6 @@ variable {d : ℕ} {a b : Fin 24} {O : Finset (Fin 24)} {Tr S : Finset (Finset (
 private theorem rho11_eq_rhoM24 (hΓ : Γ ≤ AutPerm) (k : ↥Γ) :
     rho11 Γ hΓ k = rhoM24 ⟨(k : S24), hΓ k.2⟩ := rfl
 
-private theorem hasArr_koPerm_priv (t : Fin 16) : HasArr (koPerm t) (koArr t) :=
-  hasArr_permOfArr (koArr_ok t).1
-
 private theorem koPerm_mem_AutPerm_priv (t : Fin 16) : koPerm t ∈ AutPerm :=
   mem_AutPerm_of_arr (koArr_ok t).1 (koArr_ok t).2.1
 
@@ -37,12 +34,12 @@ private theorem koPerm_mem_mog22plus_priv (t : Fin 16) : koPerm t ∈ mog22plus 
 
 private theorem rhoM24_koPerm_toW (t : Fin 16) (m : ℕ) :
     rhoM24 ⟨koPerm t, koPerm_mem_AutPerm_priv t⟩ (toW 11 m) = toW 11 (act11 (koArr t) m) :=
-  rho11_toW AutPerm le_rfl ⟨koPerm t, _⟩ (hasArr_koPerm_priv t) m
+  rho11_toW AutPerm le_rfl ⟨koPerm t, _⟩ (H.Code22.hasArr_koPerm t) m
 
 private theorem rho10_koPerm_toW (t : Fin 16) (m : ℕ) :
     rho10 mog22plus le_rfl ⟨koPerm t, koPerm_mem_mog22plus_priv t⟩ (toW 10 m) =
       toW 10 (act10 (koArr t) m) :=
-  rho10_toW mog22plus le_rfl ⟨koPerm t, _⟩ (hasArr_koPerm_priv t) m
+  rho10_toW mog22plus le_rfl ⟨koPerm t, _⟩ (H.Code22.hasArr_koPerm t) m
 
 private theorem koMats11_length : koMats11.length = 16 := rfl
 
@@ -94,7 +91,7 @@ private theorem actM_koMats10 (t m : ℕ) (ht : t < 16) :
     actM_matOf (xorLin_act10 (koArr t)) 10 (m % 2 ^ 10) (Nat.mod_lt _ (Nat.two_pow_pos 10))]
   exact act10_mod (koArr t) m
 
-private theorem conj_mem_mog22plus {a b : Fin 24} (hab : a ≠ b) {τ : S24}
+public theorem conj_mem_mog22plus {a b : Fin 24} (hab : a ≠ b) {τ : S24}
     (hτ : τ ∈ M24g) (h0 : τ 0 = a) (h1 : τ 1 = b) {Γ : Subgroup S24}
     (hΓ : Γ ≤ M2ab a b) (x : ↥Γ) : τ⁻¹ * (x : S24) * τ ∈ mog22plus := by
   obtain ⟨hxM, hxcase⟩ := (mem_M2ab_iff a b hab (x : S24)).1 (hΓ x.2)

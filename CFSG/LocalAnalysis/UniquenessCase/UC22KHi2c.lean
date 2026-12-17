@@ -130,12 +130,12 @@ theorem uc22k_Hi_exists_two (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch)
     have hnat : CFSG.Quasithin.IsNaturalL2Prime 1 (CFSG.Quasithin.twoResidual P) V₀ :=
       kp.nat _ hLM hLK3 (hLP.trans hF.norm) ⟨y₀, hy₀L, hy₀⟩
     have hJ : ⁅V₀, CFSG.ASVolI.ChB.Jj T₁ 0⁆ ≠ ⊥ := by
-      rw [Jj_zero, thompsonJ_T1 D hST, ← uc22p22se_jOf_eq]
+      rw [ASVolI.burnsideB2a_Jj_zero, thompsonJ_T1 D hST, ← uc22p22se_jOf_eq]
       exact kp.hat_ne
     obtain ⟨-, hB2, -⟩ := CFSG.ASVolI.as_B_6_10 G P T₁ ((P ⊓ centralizer (V₀ : Set G)) ⊔ T₁) V₀
       (CFSG.Quasithin.twoResidual P) 1 hF.minParabolic
       ((CFSG.Quasithin.quasithinGenFitting_eq_pCoreOf_iff P 2).2 hF.fstar) hF.isTwoReduced hLsub hnat hJ
-    rw [baumOf_eq, baum_T1 D hST] at hB2
+    rw [ASVolI.burnsideB2a_baumOf_eq_baum, baum_T1 D hST] at hB2
     exact hB2.2.2
   set ψH : ↥H →* MulAut ↥V₀ := s3_psi hHN with hψH
   have hψs : Function.Surjective ψH := by

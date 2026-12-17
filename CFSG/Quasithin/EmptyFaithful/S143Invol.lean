@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143Aux
 public import CFSG.Quasithin.EmptyFaithful.S143Struct
 public import CFSG.Quasithin.EmptyFaithful.S143Q8
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -70,7 +74,7 @@ theorem exists_involution_mem_diff_RU {g : G} {A : Subgroup G} {t : G}
   have hTM : T ≤ M := hc.hyp.m_max.1.2
   have hLM : L ≤ M := yOfL22_le T M
   have hPM : P ≤ M := sup_le hLM hTM
-  have hUT : U ≤ T := uOfL22_le_T_of_hyp h1281
+  have hUT : U ≤ T := Hyp1281Two.uOfL22_le_T h1281
   have hUI : U ≤ I₂ := le_conjClosure _ _
   have hI₂P : I₂ ≤ P := by
     refine conjClosure_le fun l hl u hu => ?_
@@ -82,7 +86,7 @@ theorem exists_involution_mem_diff_RU {g : G} {A : Subgroup G} {t : G}
   have hRN : R ≤ N := le_pCoreOf_of_le_normalizer 2 (hRI.trans hI₂P)
     (fun x hx => hRnorm (hPM hx)) (pCoreOf_isPGroup 2 I₂)
   have hsyl : IsSylowTwoOf T P := sylow_LT_of_hyp h1281
-  have hNT : N ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hNT : N ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hcardT : Nat.card T = 2 * Nat.card N := card_sylow_eq_two_mul hsyl h1281.sThree
   have hRT : R ≤ T := le_sup_left.trans (rq_le_of_hyp h1281)
   have hRUT : R ⊔ U ≤ T := sup_le hRT hUT
@@ -93,7 +97,7 @@ theorem exists_involution_mem_diff_RU {g : G} {A : Subgroup G} {t : G}
     ext x
     simp only [wOf, Subgroup.mem_inf]
     exact ⟨fun ⟨⟨_, hxC⟩, hxU⟩ => ⟨hxU, hxC⟩, fun ⟨hxU, hxC⟩ => ⟨⟨hUI hxU, hxC⟩, hxU⟩⟩
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hUR
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hUR
   rw [hRU, hW, c18.b.card_R, hc.c15.q8sq.1] at hprod
   have hRUcard : Nat.card ↥(R ⊔ U) = 128 := by omega
   have hTcard : Nat.card T = 256 := by

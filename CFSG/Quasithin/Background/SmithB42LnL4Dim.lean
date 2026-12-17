@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42LnL4Codes
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -238,7 +239,7 @@ theorem l4Model_of_offender_core [Module (ZMod 2) (Additive V)] (hHyp : B4HypCor
     intro a₀ ha₀ ha₀L
     obtain ⟨P, hP⟩ := exists_conjG4_eq_core hHyp hZ e (hAG ha₀) ha₀L
     exact ⟨P, hAG ha₀, hP, conjG4_fix_core hHyp e hel ha₀ (hAG ha₀)⟩
-  obtain ⟨k, hk⟩ := (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_two_of_forall_sq S h2S).exists_card_eq
   by_cases hk0 : k = 0
   · subst hk0
     have hS1 : ∀ s ∈ S, s = 1 := by
@@ -279,7 +280,7 @@ theorem l4Model_of_offender_core [Module (ZMod 2) (Additive V)] (hHyp : B4HypCor
     have hB0 : (fixV (B 0)).index ≤ 2 :=
       (index_fixV_mono ((Subgroup.zpowers_le).2 ha₀)).trans (hidx.trans hA2)
     have hB1 : (fixV (B 1)).index = (fixV (B 0)).index :=
-      CFSG.QuasithinUnique.B42A57.index_fixV_conj _ _
+      B45Exc.HSRu.index_fixV_map_conj _ _
     have h2 := card_le_of_inv4 e hfixL hx2 hx1 (Subgroup.mem_zpowers _)
     have h3 : (fixV (Subgroup.zpowers (fL4 e (conjG4_core hHyp e haG γ * γ)))).index ≤ 4 := by
       rw [hB1] at h1
@@ -304,7 +305,7 @@ theorem l4Model_of_offender_core [Module (ZMod 2) (Additive V)] (hHyp : B4HypCor
     calc Nat.card A ^ 4 ≤ 4 ^ 4 := Nat.pow_le_pow_left hA4 4
       _ < 2 ^ 12 := by norm_num
   have hk2 : 2 ≤ k := by omega
-  obtain ⟨h, hh⟩ := exists_conj_le_U4 (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S)
+  obtain ⟨h, hh⟩ := exists_conj_le_U4 (isPGroup_two_of_forall_sq S h2S)
   set T := codesOf S h with hTdef
   have hT : IsCodeGroup T := isCodeGroup_codesOf hcS h2S
   have hTc : T.card = 2 ^ k := by rw [card_codesOf hh, hk]

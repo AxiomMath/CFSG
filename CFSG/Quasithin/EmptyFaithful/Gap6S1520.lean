@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152NTrans
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,7 +17,7 @@ omit [Finite G] in
 theorem relIndex_sup_pCoreOf_eq {A : Subgroup G} (hA : A ≤ H) :
     (pCoreOf 2 H).relIndex (A ⊔ pCoreOf 2 H) = (A ⊓ pCoreOf 2 H).relIndex A := by
   have hAN : A ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := hA.trans (le_normalizer_pCoreOf 2 H)
-  rw [A4.relIndex_sup_eq_of_le_normalizer' hAN, inf_comm, Subgroup.inf_relIndex_right]
+  rw [relIndex_sup_of_le_normalizer_ctl hAN, inf_comm, Subgroup.inf_relIndex_right]
 
 theorem relIndex_eq_two_of_mem_deltaSet
     (hex : ∃ A : Subgroup G, IsMaxElemAbelian H A ∧ ¬ A ≤ pCoreOf 2 H ∧

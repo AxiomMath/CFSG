@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs15
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,75 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    normalizer (V : Set G) ≤ normalizer (centralizer (V : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx v hv
-    have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.1 hg v).1 hv
-    have h1 := hx (g⁻¹ * v * g) hv'
-    calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * v := by group
-  · intro hx v hv
-    have hv' : g * v * g⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hg v).1 hv
-    have h1 := hx (g * v * g⁻¹) hv'
-    calc v * x = g⁻¹ * ((g * v * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * v * g⁻¹)) * g := by rw [h1]
-      _ = x * v := by group
-
-omit [Finite G] in
-private theorem le_normalizer_inf {H K L : Subgroup G} (hH : L ≤ normalizer (H : Set G))
-    (hK : L ≤ normalizer (K : Set G)) : L ≤ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  have h1 := Subgroup.mem_normalizer_iff.1 (hH hg)
-  have h2 := Subgroup.mem_normalizer_iff.1 (hK hg)
-  exact ⟨fun hx => ⟨(h1 x).1 hx.1, (h2 x).1 hx.2⟩,
-    fun hx => ⟨(h1 x).2 hx.1, (h2 x).2 hx.2⟩⟩
-
-private theorem card_le_of_isCyclic_of_isElemAbelian {H : Type*} [Group H] [Finite H] {p : ℕ}
-    {E : Subgroup H} (hE : IsElemAbelian p E) (hp : 0 < p) (hc : IsCyclic ↥E) :
-    Nat.card ↥E ≤ p := by
-  have h1 : Monoid.exponent ↥E = Nat.card E := IsCyclic.exponent_eq_card
-  have h2 : Monoid.exponent ↥E ∣ p :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (by simpa using hE.2 x x.2)
-  rw [← h1]
-  exact Nat.le_of_dvd hp h2
-
-omit [Finite G] in
-private theorem mem_normalizer_iff_conjSubgroup_eq {T : Subgroup G} {g : G} :
-    g ∈ normalizer (T : Set G) ↔ CFSG.CGT.Timmesfeld75.conjSubgroup g T = T := by
-  constructor
-  · intro h
-    ext x
-    rw [CFSG.CGT.Timmesfeld75.mem_conjSubgroup]
-    have hx := Subgroup.mem_normalizer_iff.1 h (g⁻¹ * x * g)
-    simpa [mul_assoc] using hx
-  · intro h
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    have h2 : g * y * g⁻¹ ∈ T ↔ y ∈ T := by
-      have h3 : g * y * g⁻¹ ∈ T ↔ g⁻¹ * (g * y * g⁻¹) * g ∈ T := by
-        rw [← CFSG.CGT.Timmesfeld75.mem_conjSubgroup, h]
-      rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h3
-    exact h2.symm
-
-theorem s15_13A_le_T {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) : V ≤ D.T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS : CFSG.Quasithin.IsSylowIn 2 D.T D.M :=
-    CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM
-  have hN : (V.subgroupOf D.M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h.pairFacts.le_M).mpr
-      h.pairFacts.le_normalizer
-  exact hS.le_of_normal h.pairFacts.le_M hN h.isElemAbelian.isPGroup
 
 theorem s15_13A_le_wClos {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) :
     V ≤ E3.wClos V 0 D.T := by
@@ -97,7 +32,7 @@ theorem s15_13A_isSylowOf_inf_centralizer (D : Data G) {V₀ V : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCM : centralizer (V : Set G) ≤ D.M := centralizer_le_of_inCalV D h.inCalV
   have hMN : D.M ≤ normalizer (centralizer (V : Set G) : Set G) :=
-    h.pairFacts.le_normalizer.trans (normalizer_le_normalizer_centralizer V)
+    h.pairFacts.le_normalizer.trans (normalizer_le_normalizer_CE V)
   rw [inf_eq_right.mpr hCM]
   exact CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer D.sylowM hCM hMN
 
@@ -160,7 +95,7 @@ theorem s15_13A_isTI_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subg
     have hgN : g ∈ normalizer (D.M : Set G) := UC6.uniqueFourConj_eq_self_iff.1 heq
     rwa [UC6.normalizer_eq_of_isMaxTwoLocal D.maxLocal] at hgN
   have hconjV : CFSG.CGT.Timmesfeld75.conjSubgroup g V = V :=
-    mem_normalizer_iff_conjSubgroup_eq.1 (h.pairFacts.le_normalizer hgM)
+    RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj.1 (h.pairFacts.le_normalizer hgM)
   rw [hconjV, inf_idem]
 
 theorem s15_13A_isCyclic_of_le_centralizer (D : Data G) (h129 : R129_1 D) (h61 : UC6.R6_1 D)
@@ -205,7 +140,7 @@ theorem s15_13A_not_cyclic_of_card {Q C E R : Subgroup G} {p : ℕ} (hp : p.Prim
     rw [hEQdef]
     exact (hE.subgroupOf Q).map π
   have hcardmap : Nat.card (EQ.map π) ≤ p :=
-    card_le_of_isCyclic_of_isElemAbelian hEQmapel hp.pos hEQmapcyc
+    HardMathSupport.Solomon.LocalBalance.card_le_of_isCyclic_of_isElemAbelian hEQmapel hp.pos hEQmapcyc
   let φ : EQ →* Q ⧸ CQ := π.comp EQ.subtype
   have hrange : φ.range = EQ.map π := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -365,13 +300,13 @@ theorem s15_13A_exists_noncyclic (D : Data G) (h129 : R129_1 D) (h61 : UC6.R6_1 
   have hCCV : C ≤ centralizer (V : Set G) := inf_le_right
   have hMN : D.M ≤ normalizer (C : Set G) := by
     rw [hCdef]
-    exact le_normalizer_inf Subgroup.le_normalizer
-      (h.pairFacts.le_normalizer.trans (normalizer_le_normalizer_centralizer V))
+    exact le_normalizer_inf_of Subgroup.le_normalizer
+      (h.pairFacts.le_normalizer.trans (normalizer_le_normalizer_CE V))
   obtain ⟨E, hEM, hEel, hEcard⟩ :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp2 D.M
   have hcard3 : p ^ 3 ≤ Nat.card E := by
     rw [hEcard]
-    exact Nat.pow_le_pow_right hp2.pos (UC6.groupPRank_eq_pRank p D.M ▸ hrk p hp)
+    exact Nat.pow_le_pow_right hp2.pos (UniqueFourCatalog.groupPRank_eq_pRank p D.M ▸ hrk p hp)
   set Q : Subgroup G := C ⊔ E with hQdef
   have hCQ : C ≤ Q := le_sup_left
   have hEQ : E ≤ Q := le_sup_right
@@ -391,7 +326,7 @@ theorem s15_13A_exists_noncyclic (D : Data G) (h129 : R129_1 D) (h61 : UC6.R6_1 
       s15_13A_isCyclic_of_le_centralizer D h129 h61 h hp
         (le_trans inf_le_left hEM) (le_trans inf_le_right hCCV)
         (hEel.mono inf_le_left).isPGroup
-    exact card_le_of_isCyclic_of_isElemAbelian (hEel.mono inf_le_left) hp2.pos hcyc
+    exact HardMathSupport.Solomon.LocalBalance.card_le_of_isCyclic_of_isElemAbelian (hEel.mono inf_le_left) hp2.pos hcyc
   have hQsup : Q ≤ C ⊔ (Q ⊓ normalizer (S : Set G)) :=
     s15_13A_le_sup_inf_normalizer hCQ hQN hS
   obtain ⟨R, hR⟩ := CFSG.ABGLocalTools.exists_isSylowOf p (Q ⊓ normalizer (S : Set G))

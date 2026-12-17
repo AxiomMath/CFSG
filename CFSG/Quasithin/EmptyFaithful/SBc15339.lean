@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153I38
 public import CFSG.Quasithin.EmptyFaithful.SBc15312
 public import CFSG.Quasithin.EmptyFaithful.S153D52
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,26 +17,6 @@ namespace SBc
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup' {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [hAB a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h1 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-        rw [mul_inv_rev, h1] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
 
 theorem centralizes_of_mem_inf_left {L L' V A : Subgroup G}
     (hcomm : ∀ l ∈ L, ∀ l' ∈ L', l * l' = l' * l) (hV : V ≤ L ⊔ L')
@@ -196,7 +177,7 @@ theorem input15339Diag_holds (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : 
     intro h
     apply hsz
     have : s * z * s⁻¹ ∈ L' := by
-      rw [hL', A38.mem_map_conj]
+      rw [hL', burnsideJ27_mem_map_conj]
       have e : s⁻¹ * (s * z * s⁻¹) * s = z := by group
       rw [e]
       exact hz
@@ -289,7 +270,7 @@ theorem input15339Diag_holds (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : 
     have hV₂L : V₂ ≤ L := hWeq ▸ inf_le_right
     have hV₂L' : V₂ ≤ L' := by
       intro v hv
-      rw [hL', A38.mem_map_conj]
+      rw [hL', burnsideJ27_mem_map_conj]
       have : s⁻¹ * v * s ∈ V₂ := by
         have := (Subgroup.mem_normalizer_iff.mp (hSV₂ (Sgp153 T V₁ |>.inv_mem hs)) v).mp hv
         simpa using this
@@ -316,7 +297,7 @@ theorem input15339Diag_holds (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : 
     have h1 : s⁻¹ * x * s ∈ V₂ := by
       have := (Subgroup.mem_normalizer_iff.mp (hSV₂ ((Sgp153 T V₁).inv_mem hs)) x).mp hxV
       simpa using this
-    have h2 : s⁻¹ * x * s ∈ L := A38.mem_map_conj.mp hxL'
+    have h2 : s⁻¹ * x * s ∈ L := burnsideJ27_mem_map_conj.mp hxL'
     have h3 : s⁻¹ * x * s ∈ V₂ ⊓ L := ⟨h1, h2⟩
     rw [hVL, Subgroup.mem_bot] at h3
     have : x = 1 := by

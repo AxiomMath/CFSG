@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -74,15 +75,6 @@ theorem mem_elat {W : Submodule K (Fin n → K)} {g : SpecialLinearGroup (Fin n)
       ∀ w ∈ W, ((g : Matrix (Fin n) (Fin n) K) - 1) *ᵥ w = 0 :=
   mem_elationGenerators
 
-theorem one_add_pow_of_mul_self {N : Matrix (Fin n) (Fin n) K} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + (k : K) • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, add_mul, mul_add, mul_add, one_mul, mul_one, one_mul, smul_mul_assoc, hN,
-      smul_zero, add_zero, Nat.cast_succ, add_smul, one_smul]
-    abel
-
 theorem pow_char_eq_one_of_mem_elat {r : ℕ} [CharP K r] {W : Submodule K (Fin n → K)}
     {g : SpecialLinearGroup (Fin n) K} (hg : g ∈ elat W) : g ^ r = 1 := by
   set N : Matrix (Fin n) (Fin n) K := (g : Matrix (Fin n) (Fin n) K) - 1 with hN
@@ -91,11 +83,11 @@ theorem pow_char_eq_one_of_mem_elat {r : ℕ} [CharP K r] {W : Submodule K (Fin 
       rw [← Matrix.mulVec_mulVec]
       exact (mem_elat.mp hg).2 _ ((mem_elat.mp hg).1 v)
     exact Matrix.toLin'.injective (LinearMap.ext fun v => by
-      rw [Matrix.toLin'_apply, h, map_zero, LinearMap.zero_apply])
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, h, map_zero, LinearMap.zero_apply])
   apply Subtype.ext
   change (g : Matrix (Fin n) (Fin n) K) ^ r = 1
   have hg' : (g : Matrix (Fin n) (Fin n) K) = 1 + N := by rw [hN]; abel
-  rw [hg', one_add_pow_of_mul_self hNN, CharP.cast_eq_zero, zero_smul, add_zero]
+  rw [hg', one_add_pow_of_sq_zero hNN, CharP.cast_eq_zero, zero_smul, add_zero]
 
 theorem isPGroup_elat {r : ℕ} [CharP K r] (W : Submodule K (Fin n → K)) :
     IsPGroup r ↥(elat W) := by

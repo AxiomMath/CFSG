@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering88NZorn
 public import CFSG.RankThree.PartTwo.Sec8.Hering88NG2Exp
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -18,17 +20,6 @@ theorem pow_three_eq_zero_of_isNilpotent {L V : Type*} [Field L] [AddCommGroup V
     rw [hn, LinearMap.ker_zero] at this
     exact LinearMap.ker_eq_top.mp (top_unique this)
   rw [show 3 = (3 - Module.finrank L V) + Module.finrank L V by omega, pow_add, h, mul_zero]
-
-theorem commute_aeval_right {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A] {a b : A}
-    (h : Commute a b) (p : R[X]) : Commute a (aeval b p) := by
-  refine Polynomial.induction_on p (fun c => ?_) (fun p q hp hq => ?_) (fun n c _ => ?_)
-  · rw [aeval_C]
-    exact (show Commute a (algebraMap R A c) from (Algebra.commutes c a).symm)
-  · rw [map_add]
-    exact hp.add_right hq
-  · rw [map_mul, map_pow, aeval_C, aeval_X]
-    exact (show Commute a (algebraMap R A c) from (Algebra.commutes c a).symm).mul_right
-      (h.pow_right (n + 1))
 
 theorem pow_three_eq_zero_of_commute {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (hirr : ∀ a : K, a ^ 2 + a + 1 ≠ 0) (g : Module.End K V)
@@ -108,7 +99,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
   set Y : Module.End K (quasithinZorn K) :=
     ((y : quasithinZorn K ≃ₗ[K] quasithinZorn K) : Module.End K (quasithinZorn K)) with hYdef
   have hZ3 : Z ^ 3 = 1 := by
-    rw [hZdef, ← coe_end_pow, ← Subgroup.coe_pow, hz3]
+    rw [hZdef, ← coe_pow_eq, ← Subgroup.coe_pow, hz3]
     rfl
   have hYZ : Commute Y Z := by
     have h1 := congrArg (fun w : quasithinG2 K =>
@@ -179,7 +170,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
       _ = 0 := by rw [mul_apply_eq_comp, hx, map_zero]
   obtain ⟨k, hk⟩ := hy
   have hYk : Y ^ 2 ^ k = 1 := by
-    rw [hYdef, ← coe_end_pow, ← Subgroup.coe_pow, hk]
+    rw [hYdef, ← coe_pow_eq, ← Subgroup.coe_pow, hk]
     rfl
   have hNk : N ^ 2 ^ k = 0 := by
     rw [hNdef, sub_pow_char_pow_of_commute (p := 2) (h := Commute.one_right Y), one_pow, hYk,
@@ -243,7 +234,7 @@ theorem quasithinThreeCentTwoExp_holds : QuasithinThreeCentTwoExp := by
   apply LinearEquiv.toLinearMap_injective
   rw [Subgroup.coe_pow]
   show ((y ^ 4 : quasithinZorn K ≃ₗ[K] quasithinZorn K) : Module.End K (quasithinZorn K)) = 1
-  rw [coe_end_pow]
+  rw [coe_pow_eq]
   exact hY4
 
 theorem g2ThreeCentTwoExp_holds :

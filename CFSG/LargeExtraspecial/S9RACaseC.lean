@@ -45,13 +45,13 @@ theorem mul_eq_one_or_conj_of_caseB' [hN : NQHyp S g t] (h4 : finrank (ZMod 2) (
     obtain ⟨v, hvV, hv⟩ := hw
     have hv0 : v ≠ 0 := by
       rintro rfl
-      rw [LinearEquiv.coe_coe, map_zero] at hv
-      exact cl_conj_z_ne_zero S haQ H.conj_ne
+      rw [LinearEquiv.coe_toLinearMap, map_zero] at hv
+      exact Setting.cl_conj_z_ne_zero S haQ H.conj_ne
         ((LinearEquiv.map_eq_zero_iff _).mp hv.symm)
     obtain ⟨r, hr, hrv⟩ := mem_orbit_of_ne_zero ht hSp.transitive hvV hv0
     have hyw : ((y⁻¹ * w : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
         (r : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by
-      rw [coe_mul_apply, ← hv, LinearEquiv.coe_coe, inv_apply_apply_O, hrv]
+      rw [coe_mul_apply, ← hv, LinearEquiv.coe_toLinearMap, inv_apply_apply_O, hrv]
     obtain ⟨f', hf'F, hf'⟩ := conj_Fbar_eq_of_apply_eq H (S.Mbar.mul_mem (inv_mem hyM) hwM)
       (Rbar_le_Mbar hr) hyw hf
     refine ⟨r, hr, f', hf'F, ?_⟩
@@ -171,7 +171,7 @@ theorem false_of_caseB [hN : NQHyp S g t] (h4 : finrank (ZMod 2) (Vt S g t) = 4)
     exact mem_zpowers t)
   have htφ₀F : t * φ₀ ∈ Fbar S g t := mul_mem (self_mem_Fbar ht) hn₀F
   have hcomm : t * φ₀ = φ₀ * t :=
-    Lbar_comm S haQ ht ((Fbar_le_Lbar : Fbar S g t ≤ S.Lbar g) hn₀F)
+    Setting.Lbar_comm S haQ ht ((Fbar_le_Lbar : Fbar S g t ≤ S.Lbar g) hn₀F)
   have hB2 : ∃ φ ∈ Fbar S g t, φ ≠ 1 ∧ ∃ k : S.M, S.ρ k ∈ Rbar S g t ∧
       x * φ * x⁻¹ ∈ S.Lbar ((k : G) * g) ⊓ Nbar S g t := by
     obtain ⟨y₂, hy₂M, hy₂⟩ := hconjF φ₀ hn₀F hφ₀1
@@ -231,7 +231,7 @@ theorem false_of_caseB [hN : NQHyp S g t] (h4 : finrank (ZMod 2) (Vt S g t) = 4)
       rw [eq_inv_of_mul_eq_one_right h1, inv_eq_of_mul_eq_one_right htt]
     refine hβ 1 (by rw [map_one]; exact one_mem _) ⟨?_, ?_⟩
     · rw [hτ]; simpa using ht
-    · rw [hτ]; exact self_mem_Nbar H ht
+    · rw [hτ]; exact S5.mem_Nbar_self H ht
   · refine conj_ne_mul_t_of_typeII H C ht ht1 hVQ hSp.transitive hL hxM hτt hβ z ?_
     rw [← hz]
     exact hτt.symm

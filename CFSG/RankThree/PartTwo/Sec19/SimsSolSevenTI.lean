@@ -10,23 +10,8 @@ namespace CFSG.RankThree.PartTwo.Sec19.SolSeven
 
 open CFSG CFSG.QuasithinUnique CFSG.RankThree.PartTwo
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
-open CFSG.CGT.PushingUpLit.SolK (pCoreOf_le_self isPGroup_pCoreOf' le_pCoreOf_of_normalized
-  pCoreOf_normalized)
+open CFSG.CGT.PushingUpLit.SolK (pCoreOf_le_self le_pCoreOf_of_normalized pCoreOf_normalized)
 open scoped commutatorElement
-
-theorem inf_centralizer_le_of_fitting {G : Type} [Group G] [Finite G] {Y : Subgroup G}
-    (hF : generalizedFitting ↥Y = CFSG.pCore 2 ↥Y) :
-    Y ⊓ Subgroup.centralizer (CFSG.Open.pCoreOf 2 Y : Set G) ≤ CFSG.Open.pCoreOf 2 Y := by
-  rintro y ⟨hyY, hyC⟩
-  have h1 : (⟨y, hyY⟩ : Y) ∈ Subgroup.centralizer (generalizedFitting ↥Y : Set ↥Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    rw [hF] at hz
-    have hz' : (z : G) ∈ CFSG.Open.pCoreOf 2 Y := ⟨z, hz, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hyC _ hz')
-  have h2 := centralizer_generalizedFitting_le ↥Y h1
-  rw [hF] at h2
-  exact ⟨⟨y, hyY⟩, h2, rfl⟩
 
 theorem mem_conjSubgroup_inv {G : Type*} [Group G] {g x : G} {T : Subgroup G} :
     x ∈ conjSubgroup g⁻¹ T ↔ g * x * g⁻¹ ∈ T := by
@@ -57,7 +42,7 @@ theorem M_normalizes_R {m : G} (hm : m ∈ M) {r : G}
   have hNC : N ≤ C := by
     rintro _ ⟨z, hz, rfl⟩
     exact S.M_normalizes_C hm (pCoreOf_le_self C hz)
-  have hN2 : IsPGroup 2 N := (isPGroup_pCoreOf' C).map (MulAut.conj m).toMonoidHom
+  have hN2 : IsPGroup 2 N := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C).map (MulAut.conj m).toMonoidHom
   have hNnorm : ∀ c ∈ C, ∀ z ∈ N, c * z * c⁻¹ ∈ N := by
     rintro c hc _ ⟨z, hz, rfl⟩
     have h1 : m⁻¹ * c * m ∈ C := by
@@ -70,13 +55,13 @@ theorem M_normalizes_R {m : G} (hm : m ∈ M) {r : G}
 theorem R_le_Q :
     CFSG.Open.pCoreOf 2 (Subgroup.centralizer (X : Set G)) ≤ CFSG.Open.pCoreOf 2 M :=
   le_pCoreOf_of_normalized ((pCoreOf_le_self _).trans S.centralizer_le)
-    (fun _ hm _ hr => S.M_normalizes_R hm hr) (isPGroup_pCoreOf' _)
+    (fun _ hm _ hr => S.M_normalizes_R hm hr) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _)
 
 theorem Q_inf_C_le_R :
     CFSG.Open.pCoreOf 2 M ⊓ Subgroup.centralizer (X : Set G) ≤
       CFSG.Open.pCoreOf 2 (Subgroup.centralizer (X : Set G)) := by
   refine le_pCoreOf_of_normalized inf_le_right (fun c hc z hz => ?_)
-    ((isPGroup_pCoreOf' M).to_le inf_le_left)
+    ((LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).to_le inf_le_left)
   exact ⟨pCoreOf_normalized M (S.centralizer_le hc) hz.1,
     (Subgroup.centralizer (X : Set G)).mul_mem
       ((Subgroup.centralizer (X : Set G)).mul_mem hc hz.2)
@@ -161,7 +146,7 @@ theorem normalizer_eq_of_normalized {P : Subgroup G} (hP2 : IsPGroup 2 P) (hP1 :
     simpa [mul_assoc] using this
 
 theorem normalizer_Q : Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G) = M :=
-  S.normalizer_eq_of_normalized (isPGroup_pCoreOf' M) S.Q_ne_bot fun _ hm _ hp =>
+  S.normalizer_eq_of_normalized (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) S.Q_ne_bot fun _ hm _ hp =>
     pCoreOf_normalized M hm hp
 
 include hR2 in
@@ -270,12 +255,12 @@ theorem pCoreOf_centralizer_eq {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 M) (hx1 :
     have := pCoreOf_normalized H (H.inv_mem (hQH hq)) hn
     simpa [mul_assoc] using this
   have hQxM : Qx ⊓ M ≤ Q := by
-    refine S.le_Q_of_normalized hR2 hx ((isPGroup_pCoreOf' H).to_le inf_le_left) inf_le_right
+    refine S.le_Q_of_normalized hR2 hx ((LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf H).to_le inf_le_left) inf_le_right
       (fun p hp => hxH.mp (pCoreOf_le_self H hp.1)) (fun m hm hmx p hp => ?_)
     exact ⟨pCoreOf_normalized H (hxH.mpr hmx) hp.1, M.mul_mem (M.mul_mem hm hp.2) (M.inv_mem hm)⟩
   set P := Qx ⊔ Q with hP
-  have hP2 : IsPGroup 2 P := IsPGroup.to_sup_of_normal_left' (isPGroup_pCoreOf' H)
-    (isPGroup_pCoreOf' M) hQnorm
+  have hP2 : IsPGroup 2 P := IsPGroup.to_sup_of_normal_left' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf H)
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hQnorm
   have hQP : Q ≤ P := le_sup_right
   have hself : ∀ g ∈ P, g ∈ Subgroup.normalizer (Q : Set G) → g ∈ Q := by
     intro g hg hgN
@@ -338,7 +323,7 @@ theorem Q_isTI (g : G) :
   have hQq := S.pCoreOf_centralizer_eq hRab hR2 hq hq1
   have hle : conjSubgroup g Q ≤ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({x} : Set G)) := by
     refine le_pCoreOf_of_normalized (fun y hy => ?_) (fun c hc y hy => ?_)
-      ((isPGroup_pCoreOf' M).map _)
+      ((LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map _)
     ·
       have hy' : g⁻¹ * y * g ∈ Q := mem_conjSubgroup.mp hy
       have hc := S.Q_comm hRab hq hy'
@@ -408,7 +393,7 @@ theorem omegaQ_ne_bot : S.omegaQ hRab ≠ ⊥ := by
 
 include hRab in
 theorem isPGroup_omegaQ : IsPGroup 2 (S.omegaQ hRab) :=
-  (isPGroup_pCoreOf' M).to_le (S.omegaQ_le_Q hRab)
+  (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).to_le (S.omegaQ_le_Q hRab)
 
 include hRab in
 theorem conj_mem_omegaQ {b g : G} (hb : b ∈ S.omegaQ hRab)

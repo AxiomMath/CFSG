@@ -50,7 +50,7 @@ theorem two_le_pRank_centralizer_of_e9_le_X
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hX_le_M').mpr hMX')
   have hO_eq : O = X ⊓ CFSG.Open.pCoreOf 2 S.M := by
     rw [hOdef]
-    exact pCoreOf_eq_inf_pCoreOf_of_subnormal hXsub
+    exact PartTwo.s15_Three_pCoreOf_eq_inf hXsub
   have hO_le_M : O ≤ S.M := by
     rw [hOdef]
     exact (CFSG.LieType.BorelTits.pCoreOf_le (r := 2) X).trans hX_le_M'
@@ -103,7 +103,7 @@ theorem two_le_pRank_centralizer_of_e9_le_X
     have hpcm : (⟨(b : G) * e * (b : G)⁻¹ * e⁻¹, hmemM⟩ : ↥S.M) ∈
         CFSG.pCore 2 ↥S.M := (QuotientGroup.eq_one_iff _).mp hq
     have hpc : (b : G) * e * (b : G)⁻¹ * e⁻¹ ∈ CFSG.Open.pCoreOf 2 S.M :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) ⟨_, hmemM⟩).mpr hpcm
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) ⟨_, hmemM⟩).mpr hpcm
     have hmemX : (b : G) * e * (b : G)⁻¹ * e⁻¹ ∈ X := by
       have hmap : X.map (MulAut.conj (b : G)).toMonoidHom = X :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hMX' b.2)

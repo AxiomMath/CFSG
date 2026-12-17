@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.PCountW
 public import CFSG.Certificates.Kernel.Spor.PCountSound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

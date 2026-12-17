@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SL14
 import CFSG.RankThree.PartTwo.Sec12.Item125Act
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,20 +18,6 @@ section Frame
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L E T : Subgroup G} {d : G}
-
-omit [Finite G] in
-private theorem frame611_mem_normalizer_of_commute_forall {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x = x * g) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hz
-    have hc := h _ hz
-    have e : g * y * g⁻¹ = y := mul_left_cancel (a := g) (by rw [hc, inv_mul_cancel_right])
-    exact e ▸ hz
 
 theorem Frame611.cd_inf_L (F : Frame611 G A c L E T d) :
     (Subgroup.zpowers c ⊔ Subgroup.zpowers d) ⊓ L = ⊥ := by
@@ -63,7 +51,7 @@ theorem Frame611.cd_inf_L (F : Frame611 G A c L E T d) :
   rintro x ⟨hxP, hxL⟩
   have hxA : x ∈ A := hPA hxP
   have hle : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
-    refine Subgroup.zpowers_le.mpr (frame611_mem_normalizer_of_commute_forall ?_)
+    refine Subgroup.zpowers_le.mpr (normalizer_of_commute ?_)
     intro y hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (hcd.zpow_right m).eq
@@ -107,7 +95,7 @@ theorem Frame611.cd_inf_L (F : Frame611 G A c L E T d) :
       (QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨c ^ s * d ^ (3 * k), hxL⟩) = 1 := by
     rw [← hρx]
     exact hρ1
-  have hπ := Sec12.mem_center_of_conj_eq_one hconj1
+  have hπ := mem_center_of_conj_eq_one hconj1
   rw [F.center_L_bot, Subgroup.mem_bot, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hπ
   have hθ : c ^ s * d ^ (3 * k) ∈ inSubgroup (aschbacherSolvableCore 3) L :=
@@ -149,7 +137,7 @@ theorem Frame611.card_cd (F : Frame611 G A c L E T d) :
         exact inf_le_left
       exact F.d_not_mem (hdc (Subgroup.mem_zpowers d))
   have hnorm : Subgroup.zpowers d ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    refine Subgroup.zpowers_le.mpr (frame611_mem_normalizer_of_commute_forall ?_)
+    refine Subgroup.zpowers_le.mpr (normalizer_of_commute ?_)
     intro y hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact ((hcd.symm).zpow_right m).eq
@@ -164,7 +152,7 @@ theorem Frame611.A_eq_sup (h45 : Sec4.Item4_5) (F : Frame611 G A c L E T d) :
   have hnorm : A ⊓ L ≤ Subgroup.normalizer
       ((Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) : Set G) := by
     intro k hk
-    refine frame611_mem_normalizer_of_commute_forall ?_
+    refine normalizer_of_commute ?_
     intro x hx
     exact F.comm_of_mem (Subgroup.mem_inf.mp hk).1 (hPA hx)
   have hdisj : Disjoint (Subgroup.zpowers c ⊔ Subgroup.zpowers d) (A ⊓ L) := by

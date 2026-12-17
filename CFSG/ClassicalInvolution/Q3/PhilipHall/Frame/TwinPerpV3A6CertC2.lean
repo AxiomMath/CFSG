@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6ModelSmall
 public import Certificates.Certificate517506
 public import Mathlib.Data.List.Sections
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -21,13 +23,9 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.Certificates CFSG.Sporadic.
 theorem repPair_one : RepPair (idT 360, idT 360) 1 := by
   unfold RepPair
   dsimp only
-  refine ⟨Rep.idT degree_lt, ?_⟩
+  refine ⟨Rep.idT n360_lt, ?_⟩
   rw [inv_one]
-  exact Rep.idT degree_lt
-
-theorem rep_of_tblEq' {n : ℕ} {S T : Table} {g : Equiv.Perm (Fin n)} (hS : Rep n S g)
-    (h : tblEq n S T = true) : Rep n T g :=
-  fun i hi => ((tblEq_iff.1 h) i hi).symm.trans (hS i hi)
+  exact Rep.idT n360_lt
 
 theorem getD_map_lt {α β : Type*} (l : List α) (f : α → β) {i : ℕ} (hi : i < l.length) (d : β)
     (d' : α) : (l.map f).getD i d = f (l.getD i d') := by
@@ -54,7 +52,7 @@ theorem rep_tableEval {HT : List (Table × Table)} {xs : List (Equiv.Perm (Fin 3
       split_ifs
       · exact hk.1
       · exact hk.2
-  exact key w _ _ (Rep.idT degree_lt)
+  exact key w _ _ (Rep.idT n360_lt)
 
 theorem rep_wordTable {HT : List (Table × Table)} {xs : List (Equiv.Perm (Fin 360))}
     (h : ∀ j, RepPair (HT.getD j (idT 360, idT 360)) (xs.getD j 1)) (w : List ℕ) :
@@ -71,21 +69,10 @@ theorem rep_wordTable {HT : List (Table × Table)} {xs : List (Equiv.Perm (Fin 3
       have hk := h i
       unfold RepPair at hk
       exact ih _ _ (Rep.compT hacc hk.1)
-  have := key w (idT 360) 1 (Rep.idT degree_lt)
+  have := key w (idT 360) 1 (Rep.idT n360_lt)
   rw [one_mul] at this
   unfold wordTable
   exact this
-
-theorem curtisEval_map' {G H : Type*} [Group G] [Group H] (f : G →* H) (l : List G)
-    (w : List ℕ) : A6.curtisEval (l.map f) w = f (A6.curtisEval l w) := by
-  induction w with
-  | nil => simp [A6.curtisEval_nil]
-  | cons c w ih =>
-    have hg : (l.map f).getD (c / 2) 1 = f (l.getD (c / 2) 1) := by
-      rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-      cases l[c / 2]? <;> simp
-    rw [A6.curtisEval_cons, A6.curtisEval_cons, ih, hg, map_mul]
-    split_ifs <;> simp
 
 theorem forall₂_filterProducts_levelTables {n : ℕ} (hn : n < 2 ^ 32)
     (Q : RawSchreierDatum n) {f : Table → Bool} {P : Equiv.Perm (Fin n) → Prop}
@@ -125,12 +112,12 @@ theorem mem_c2Qs {i : ℕ} (hi : i < 8) {T : Table} (hT : T ∈ (c2Qs ()).getD i
     ∃ q ∈ (plQ ()).originalSubgroup, Rep 360 T q ∧
       (curtisPerms ()).getD i 1 * q * ((curtisPerms ()).getD i 1)⁻¹ ∈
         (plQ ()).originalSubgroup := by
-  have hn := degree_lt
+  have hn := n360_lt
   have hlen : (c2Qs ()).length = 8 := c2_basic.1
   rw [List.getD_eq_getElem _ _ (by rw [hlen]; exact hi)] at hT
   simp only [c2Qs, List.getElem_map, List.getElem_range, List.mem_filter] at hT
   obtain ⟨hTP, hTc⟩ := hT
-  obtain ⟨q, hq, hqT⟩ := exists_of_forall₂_left (forall₂_allTables hn (plQ ())) hTP
+  obtain ⟨q, hq, hqT⟩ := exists_of_forall₂ (forall₂_allTables hn (plQ ())) hTP
   rw [List.mem_reverse, mem_enumeration_iff (plQ ()) plQ_valid] at hq
   refine ⟨q, hq, hqT, ?_⟩
   exact mem_of_memT_allTables hn plQ_valid
@@ -144,7 +131,7 @@ theorem commT_of_comm {i : ℕ} (hi : i < 8) {c : AE6Om}
     (hc : ∀ q ∈ ae6ModelP, A6.curtisGen ⟨i, hi⟩ * q * (A6.curtisGen ⟨i, hi⟩)⁻¹ ∈ ae6ModelP →
       c * q = q * c) :
     ∀ T ∈ (c2Qs ()).getD i [], commT 360 (toTable (c : Equiv.Perm (Fin 360))) T = true := by
-  have hn := degree_lt
+  have hn := n360_lt
   intro T hT
   obtain ⟨q, hq, hqT, hgq⟩ := mem_c2Qs hi hT
   set qA : AE6Om := ⟨q, plQ_le hq⟩
@@ -156,7 +143,7 @@ theorem commT_of_comm {i : ℕ} (hi : i < 8) {c : AE6Om}
     simpa [qA, hg] using hgq
   have h1 := congrArg Subtype.val (hc qA hqP hgqP)
   simp only [Subgroup.coe_mul] at h1
-  exact (commT_iff_commute (rep_toTable hn _) hqT).mpr h1
+  exact (OddStandard.commT_iff (rep_toTable hn _) hqT).mpr h1
 
 theorem rep_c2Qs {i : ℕ} (hi : i < 8) {T : Table} (hT : T ∈ (c2Qs ()).getD i []) :
     Rep 360 T (tablePerm 360 T) := by
@@ -167,20 +154,20 @@ theorem rep_c2Qs {i : ℕ} (hi : i < 8) {T : Table} (hT : T ∈ (c2Qs ()).getD i
 theorem commT_c2Qs_iff {i : ℕ} (hi : i < 8) {T X : Table} (hT : T ∈ (c2Qs ()).getD i [])
     {x : Equiv.Perm (Fin 360)} (hX : Rep 360 X x) :
     commT 360 X T = true ↔ x * tablePerm 360 T = tablePerm 360 T * x :=
-  commT_iff_commute hX (rep_c2Qs hi hT)
+  OddStandard.commT_iff hX (rep_c2Qs hi hT)
 
 theorem mem_c2Ls {i : ℕ} (hi : i < 8) {c : AE6Om}
     (hc : ∀ q ∈ ae6ModelP, A6.curtisGen ⟨i, hi⟩ * q * (A6.curtisGen ⟨i, hi⟩)⁻¹ ∈ ae6ModelP →
       c * q = q * c) :
     ∃ T ∈ (c2Ls ()).getD i [], Rep 360 T (c : Equiv.Perm (Fin 360)) := by
   classical
-  have hn := degree_lt
+  have hn := n360_lt
   have hcomm := commT_of_comm hi hc
   obtain ⟨hz, h3⟩ := c2_basic.2.1 _ (c2Qs_getD_mem hi)
   have hcz : (c : Equiv.Perm (Fin 360)) * z0 () = z0 () * c := by
     obtain ⟨T, hT, hTz⟩ := List.any_eq_true.mp hz
     have := hcomm T hT
-    rwa [commT_iff_commute (rep_toTable hn _) (rep_of_tblEq' (rep_toTable hn _) hTz)] at this
+    rwa [OddStandard.commT_iff (rep_toTable hn _) (EvenSmallLie.Sp6.rep_of_tblEq_symm (rep_toTable hn _) hTz)] at this
   have hcC : (c : Equiv.Perm (Fin 360)) ∈ (czQ ()).originalSubgroup := by
     rw [← centralizerIn_z0, mem_centralizerIn]
     exact ⟨c.2, hcz⟩
@@ -191,7 +178,7 @@ theorem mem_c2Ls {i : ℕ} (hi : i < 8) {c : AE6Om}
     have hrep := rep_c2Qs hi hT'
     have hrepT : Rep 360 T (tablePerm 360 T') := rep_of_tblEq hrep hTT'
     rw [tablePerm_eq hrepT]
-    exact (commT_iff_commute (rep_toTable hn _) hrep).mp (hcomm T' hT')
+    exact (OddStandard.commT_iff (rep_toTable hn _) hrep).mp (hcomm T' hT')
   have hF := forall₂_filterProducts_levelTables hn (czQ ())
     (f := fun T => ((c2Qs ()).getD 3 []).all fun q => commT 360 T q)
     (P := fun g => ∀ T ∈ (c2Qs ()).getD 3 [], g * tablePerm 360 T = tablePerm 360 T * g)
@@ -205,7 +192,7 @@ theorem mem_c2Ls {i : ℕ} (hi : i < 8) {c : AE6Om}
     rw [List.mem_reverse, List.mem_filter, mem_enumeration_iff (czQ ()) czQ_valid,
       decide_eq_true_iff]
     exact ⟨hcC, hQ3⟩
-  obtain ⟨T, hT, hTc⟩ := exists_of_forall₂_right hF hmem
+  obtain ⟨T, hT, hTc⟩ := exists_mem_of_forall₂ hF hmem
   refine ⟨T, ?_, hTc⟩
   have hlen : (c2Qs ()).length = 8 := c2_basic.1
   have hLs : c2Ls () = (c2Qs ()).map fun Q =>
@@ -213,8 +200,8 @@ theorem mem_c2Ls {i : ℕ} (hi : i < 8) {c : AE6Om}
   have hiQ : i < (c2Qs ()).length := by rw [hlen]; exact hi
   rw [hLs, getD_map_lt _ _ hiQ [] []]
   refine List.mem_filter.mpr ⟨hT, List.all_eq_true.mpr fun q hq' => ?_⟩
-  rw [commT_iff_commute hTc (rep_c2Qs hi hq')]
-  exact (commT_iff_commute (rep_toTable hn _) (rep_c2Qs hi hq')).mp (hcomm q hq')
+  rw [OddStandard.commT_iff hTc (rep_c2Qs hi hq')]
+  exact (OddStandard.commT_iff (rep_toTable hn _) (rep_c2Qs hi hq')).mp (hcomm q hq')
 
 theorem c2_search : ∀ cs ∈ List.sections (c2Ls ()),
     ((pWordsC2.map fun w => (w, toTable (aeWord (curtisPerms ()) w))).all (fun wt =>
@@ -248,7 +235,7 @@ theorem length_curtisPerms : (curtisPerms ()).length = 8 := by
   rw [curtisPerms, List.length_map, List.length_range]
 
 theorem ae6C2Search_proved : AE6C2Search := by
-  have hn := degree_lt
+  have hn := n360_lt
   have hwords : pWordsC2 = ae6PWords.map fun w => w.map Fin.val := rfl
   refine ⟨fun w hw => ?_, fun c h1 h2 h3 => ?_⟩
   · refine le_ae6ModelP _ ?_
@@ -310,7 +297,7 @@ theorem ae6C2Search_proved : AE6C2Search := by
       rw [hwords] at hw
       obtain ⟨w', hw', rfl⟩ := List.mem_map.mp hw
       dsimp only
-      rw [tblEq_iff_eq (rep_wordTable hGT _) (rep_toTable hn _)]
+      rw [KS.Tbl.tblEq_iff_eq (rep_wordTable hGT _) (rep_toTable hn _)]
       have h := congrArg Subtype.val (h3 w' hw')
       rw [coe_ae6Word] at h
       rw [← h, List.map_map, ← Subgroup.coe_subtype, map_list_prod, List.map_map]
@@ -321,15 +308,15 @@ theorem ae6C2Search_proved : AE6C2Search := by
     have hr : (A6.curtisRels.all fun r => tblEq 360 (tableEval (c2HT GT cs) r) (idT 360)) =
         true := by
       refine List.all_eq_true.mpr fun r hr => ?_
-      rw [tblEq_iff_eq (rep_tableEval hGT r) (Rep.idT hn)]
-      have h := curtisEval_map' omegaT.subtype (List.ofFn fun i => A6.curtisGen i * c i) r
+      rw [KS.Tbl.tblEq_iff_eq (rep_tableEval hGT r) (Rep.idT hn)]
+      have h := curtisEval_map omegaT.subtype (List.ofFn fun i => A6.curtisGen i * c i) r
       rw [h2 r hr, map_one, List.map_ofFn] at h
       exact h
     rcases c2_search cs hcs ⟨hw, hr⟩ with h1 | h1
     · left
       funext i
       have := List.all_eq_true.mp h1 i.val (List.mem_range.mpr i.2)
-      rw [hcsget i, tblEq_iff_eq (hTr i) (Rep.idT hn)] at this
+      rw [hcsget i, KS.Tbl.tblEq_iff_eq (hTr i) (Rep.idT hn)] at this
       exact Subtype.ext this
     · right
       funext i
@@ -337,7 +324,7 @@ theorem ae6C2Search_proved : AE6C2Search := by
       rw [hcsget i, getD_map_lt _ _ (by rw [List.length_range]; exact i.2) _ 0] at this
       have hrange : (List.range 8).getD i.val 0 = i.val := by
         rw [List.getD_eq_getElem _ _ (by rw [List.length_range]; exact i.2), List.getElem_range]
-      rw [hrange, tblEq_iff_eq (hTr i) (rep_toTable hn _)] at this
+      rw [hrange, KS.Tbl.tblEq_iff_eq (hTr i) (rep_toTable hn _)] at this
       apply Subtype.ext
       rw [this, curtisPerms_getD i.2]
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_ae6ModelZ]

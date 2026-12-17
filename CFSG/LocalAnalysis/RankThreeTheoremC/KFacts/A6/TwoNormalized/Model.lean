@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem hm_conj : ∀ a : GF9, hm * um a * hmi = um (GF9.ofNat' 6 * a) := by dec
 theorem hmi_conj : ∀ a : GF9, hmi * um a * hm = um (GF9.ofNat' 3 * a) := by decide +kernel
 
 theorem hb_mem_normalizer : hb ∈ Subgroup.normalizer (uHom.range : Set PSL29) := by
-  refine mem_normalizer_of_conj (fun t ht => ?_) (fun t ht => ?_)
+  refine mem_normalizer_of_conj' (fun t ht => ?_) (fun t ht => ?_)
   · obtain ⟨a, rfl⟩ := mem_range_iff.mp ht
     refine mem_range_iff.mpr ⟨GF9.ofNat' 6 * a, ?_⟩
     rw [hb_inv]

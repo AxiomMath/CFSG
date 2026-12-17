@@ -164,7 +164,7 @@ theorem glaPLayer_ne_bot_of_subBlock (hp : p.Prime) (hA : ∀ a : ↥Aε, a ^ p 
         glRep Aε x (glEquiv g v) := by
       intro v
       have hgx2 : g * (x : GL ι K) = x * g := Subgroup.mem_centralizer_singleton_iff.mp hgx
-      simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
+      simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_toLinearMap]
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx2]
     obtain ⟨hg₂U, hg₂W⟩ := preserves_of_comm_supported (glRep Aε) hp hA hpK hx hx' _ hgx'
     refine conj_mem_blkI hgβ (fun u hu => ?_) (fun w hw => ?_) hf

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.HeisAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,10 +25,6 @@ theorem mem_inf_centralizer_iff (z : G) :
     intro g hg
     exact congrArg Subtype.val ((Subgroup.mem_center_iff.1 hz') ⟨g, hg⟩)
 
-theorem normalizerMonoidHom_coe (n : normalizer (Q : Set G)) (q : Q) :
-    ((Q.normalizerMonoidHom n q : Q) : G) = (n : G) * q * (n : G)⁻¹ := by
-  simp
-
 namespace HeisCoordData
 
 variable (D : HeisCoordData p Q)
@@ -50,7 +47,7 @@ theorem conj_eq_zpow_mul_center (n : normalizer (Q : Set G)) (k : ℤ)
     rw [← D.ker_eq]; exact hπ
   refine ⟨(((q ^ k)⁻¹ * Q.normalizerMonoidHom n q : Q) : G),
     (mem_inf_centralizer_iff _).2 ⟨⟨_, hz⟩, rfl⟩, ?_⟩
-  rw [← normalizerMonoidHom_coe]
+  rw [← kgLangS1AUniCompAux_normalizerMonoidHom_coe]
   simp
 
 end HeisCoordData
@@ -135,7 +132,7 @@ theorem pow_not_mem_normalizer_of_no_eigenvector
   have hntG : (nt : G) = (t : G) ^ j := by simp [hnt]
   have hcF : Q.normalizerMonoidHom nt q ∈ F' := by
     show ((Q.normalizerMonoidHom nt q : Q) : G) ∈ F
-    rw [normalizerMonoidHom_coe, hntG]
+    rw [kgLangS1AUniCompAux_normalizerMonoidHom_coe, hntG]
     exact (Subgroup.mem_normalizer_iff.1 hn _).1 hqF
   have hmem : D.π (Q.normalizerMonoidHom nt q) ∈ Subgroup.zpowers (D.π q) := by
     rw [hzp]; exact Subgroup.mem_map_of_mem _ hcF

@@ -37,11 +37,11 @@ theorem exists_std_U4 {H : Type} [Group H] [Finite H] {p f : ℕ} (hp : p.Prime)
   classical
   set N := generalizedFitting H with hNdef
   have : N.Normal := (LocalCores.generalized_fitting_characteristic (G := H)).2
-  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   have : Finite K := h.finite
   set Φ := AZ.actE eU with hΦ
-  have hJp : ⁅J₁, J₁⁆ = J₁ := P211.commutator_eq_of_isPComp hJC hJ
+  have hJp : ⁅J₁, J₁⁆ = J₁ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJ
   have hJN : J₁ ≤ N := AZ.le_of_perfect_of_le_inner N hC
     (AZ.le_inner_of_mulEquiv eU (fun J hJ => DiagU.le_range_conj_of_perfect_U h hp2 hJ)) hJp
   obtain ⟨s, hs, hs2, hsq, hsJ⟩ := AZ.exists_prime_dvd_card_of_isSec8JType hp hp2 hf hJt
@@ -87,7 +87,7 @@ theorem exists_std_U4 {H : Type} [Group H] [Finite H] {p f : ℕ} (hp : p.Prime)
     have hdet : ((Yα : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = 1 :=
       ((mem_unitarySU_iff h).1 Yα.2).1
     have h1 := congrArg Matrix.det hAP
-    rw [Matrix.det_mul, Matrix.det_mul, hdet, one_mul, CSU.det_X1] at h1
+    rw [Matrix.det_mul, Matrix.det_mul, hdet, one_mul, OCU.det_X1'] at h1
     have hP0 : (P : Matrix (Fin 4) (Fin 4) K).det ≠ 0 :=
       ((Matrix.isUnit_iff_isUnit_det _).1 P.isUnit).ne_zero
     exact (mul_right_eq_self₀.mp h1.symm).resolve_right hP0

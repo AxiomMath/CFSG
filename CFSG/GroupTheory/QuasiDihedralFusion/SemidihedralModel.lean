@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotientsSupport
 public import CFSG.GroupTheory.QuasiDihedralFusion.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -93,7 +97,7 @@ theorem sd_orderFour_cases (hn : 4 ≤ n) (g : SemidihedralGroup n) (hg : orderO
   change orderOf (element n (by omega) i e) = 4 at hg
   change IsConj (r n ^ (2 ^ (n - 3))) (element n (by omega) i e) ∨
     IsConj (r n * s n) (element n (by omega) i e)
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact Or.inl (rotation_four_conjugate_quarter n hn i hg).symm
   · exact Or.inr (odd_exterior_conjugate n hn i
       ((outside_order_four_iff n (by omega) i).mp hg))
@@ -120,7 +124,7 @@ theorem zpowers_sdV_normal (hn : 4 ≤ n) : (Subgroup.zpowers (r n ^ (2 ^ (n - 3
     have hr := (rotationSubgroup_normal n (by omega)).conj_mem _ (sdV_mem_rotationSubgroup n) g
     have ho : orderOf (g * r n ^ (2 ^ (n - 3)) * g⁻¹) = 4 := by
       rw [← orderOf_sdV hn]
-      exact (conjugate_orderOf_eq (isConj_iff.mpr ⟨g, rfl⟩)).symm
+      exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g, rfl⟩)).symm
     rcases sd_rotation_orderFour hn _ hr ho with h | h
     · rw [h]
       exact Subgroup.mem_zpowers _
@@ -148,34 +152,6 @@ end Model
 section Ambient
 
 variable {H : Type u} [Group H] {n : ℕ}
-
-theorem map_conj_map {A : Type*} [Group A] (P : Subgroup A) (ι : A →* H) (a : A) :
-    (P.map (MulAut.conj a).toMonoidHom).map ι = (P.map ι).map (MulAut.conj (ι a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-
-theorem map_conj_mul (P : Subgroup H) (a b : H) :
-    (P.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      P.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
-theorem mem_normalizer_of_map_conj_eq {P : Subgroup H} {h : H}
-    (hP : P.map (MulAut.conj h).toMonoidHom = P) : h ∈ Subgroup.normalizer (P : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hP]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← hP] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_left_inj, mul_right_inj] at hyx
-    rw [← hyx]
-    exact hy
 
 theorem ambientHom_mem (S : Subgroup H) (f : SemidihedralGroup n ≃* S)
     (x : SemidihedralGroup n) : FocalFusion.ambientHom n S f x ∈ S := (f x).property
@@ -226,7 +202,7 @@ theorem exists_conj_eq_qdFour (hn : 4 ≤ n) (S : Subgroup H) (f : SemidihedralG
   obtain ⟨g, -, hg⟩ := Local.kleinFour_conj hn (MulEquiv.refl (SemidihedralGroup n))
     (sdFourSubgroup n) W₀
   refine ⟨ι g, ambientHom_mem S f g, ?_⟩
-  rw [← hW₀, hg, map_conj_map]
+  rw [← hW₀, hg, fusion_map_conj]
   rfl
 
 theorem exists_conj_eq_qdQuaternion (hn : 4 ≤ n) (S : Subgroup H)
@@ -244,9 +220,96 @@ theorem exists_conj_eq_qdQuaternion (hn : 4 ≤ n) (S : Subgroup H)
     (MulEquiv.refl (SemidihedralGroup n))).2.1 (sdQuaternionEight n) W₀
     (sdQuaternionEight_equiv hn) hW₀Q
   refine ⟨ι g, ambientHom_mem S f g, ?_⟩
-  rw [← hW₀, hg, map_conj_map]
+  rw [← hW₀, hg, fusion_map_conj]
   rfl
 
 end Ambient
 
 end CFSG.QuasiDihedralFusion
+
+end
+
+namespace CFSG.ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD
+open CFSG.QuasiDihedralFusion
+open scoped Pointwise commutatorElement
+open CFSG.Open
+open CFSG.Semidihedral
+open CFSG.Wreathed (Wreath)
+
+public theorem dq_wreath_not_embed {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
+    (ι : Wreath (2 ^ (k + 1)) →* SemidihedralGroup n) (hι : Function.Injective ι) : False := by
+  have := presentation_finite n (by omega)
+  obtain ⟨hx2, hxw⟩ := AllPrime.wreath_half_involution k
+  set x := Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 with hx
+  set y := Wreathed.element (2 ^ (k + 1)) 1 0 0 with hy
+  set w := Wreathed.element (2 ^ (k + 1)) 0 0 1 with hw
+  have hxy : x * y = y * x := by
+    rw [hx, hy, Wreathed.element_base_mul, Wreathed.element_base_mul, Wreathed.element_eq_iff]
+    exact ⟨add_comm _ _, rfl, rfl⟩
+  have hy2 : y ^ 2 ≠ 1 := by
+    rw [hy, Wreathed.element_base_pow]
+    intro h2
+    rw [Wreathed.element_base_eq_one_iff] at h2
+    have h2' : ((2 : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by simpa [nsmul_eq_mul] using h2.1
+    rw [ZMod.natCast_eq_zero_iff] at h2'
+    have hle := Nat.le_of_dvd (by norm_num) h2'
+    have h4 : 2 ^ 2 ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  have hX2 : orderOf (ι x) = 2 := by rw [orderOf_injective ι hι, hx2]
+  have hXz : ι x ∉ Subgroup.zpowers (z n) := by
+    intro h
+    rcases (KleinFourOddKernel.mem_zpowers_involution _ _ (orderOf_z n (by omega))).mp h with
+      h1 | h1
+    · rw [h1, orderOf_one] at hX2
+      omega
+    · apply hxw
+      apply hι
+      rw [map_mul, map_mul, map_inv, h1,
+        Subgroup.mem_center_iff.mp (z_mem_center n hn) (ι w), mul_inv_cancel_right]
+  obtain ⟨h1, -, -⟩ := Local.semidihedral_four_subgroup_centralizers n hn
+    (MulEquiv.refl (SemidihedralGroup n))
+  have hz : (MulEquiv.refl (SemidihedralGroup n)) (r n) ^ (2 ^ (n - 1) / 2) = z n := by
+    rw [MulEquiv.refl_apply, two_pow_div_two hn]
+    rfl
+  rw [hz] at h1
+  obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
+  have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← hxy, map_mul]
+  rw [hC] at hYC
+  have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
+    Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
+  apply hy2
+  apply hι
+  rw [map_pow, map_one, pow_two]
+  exact hYsq
+
+end CFSG.ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD
+
+namespace CFSG.ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD
+open CFSG.QuasiDihedralFusion
+open scoped Pointwise commutatorElement
+open CFSG.Open
+open CFSG.Wreathed (Wreath)
+
+public theorem dq_not_hasWreathedSylow {G : Type} [Group G] [Finite G] {n : ℕ}
+    (hG : HasSemidihedralSylow G n) (K : Subgroup G) (m : ℕ) : ¬ HasWreathedSylow K m := by
+  rintro ⟨hm, hW⟩
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
+  obtain ⟨e⟩ := hW P
+  have hP' : IsPGroup 2 ((P : Subgroup K).map K.subtype) := P.isPGroup.map K.subtype
+  obtain ⟨S', hS'⟩ := hP'.exists_le_sylow
+  obtain ⟨f'⟩ := hG.2 S'
+  let ι : Wreath (2 ^ m) →* SemidihedralGroup n :=
+    f'.symm.toMonoidHom.comp ((Subgroup.inclusion hS').comp
+      (((P : Subgroup K).equivMapOfInjective K.subtype K.subtype_injective).toMonoidHom.comp
+        e.symm.toMonoidHom))
+  have hι : Function.Injective ι := by
+    intro a b hab
+    have h1 := congrArg Subtype.val (f'.symm.injective hab)
+    apply e.symm.injective
+    exact Subtype.ext (Subtype.ext h1)
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
+  exact dq_wreath_not_embed hG.1 (by omega) ι hι
+
+end CFSG.ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD

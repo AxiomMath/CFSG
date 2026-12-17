@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
 public import CFSG.Quasithin.Background.SmithC27RTypeU33
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K33PartialRanks
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,12 +20,6 @@ variable {W : Type} [CommGroup W]
 private instance s16h_H5C_finite_mulAut [Finite W] : Finite (MulAut W) :=
   Finite.of_injective (fun _f : MulAut W => (_f : W → W)) (fun _f _g h => MulEquiv.ext (congrFun h))
 
-private theorem s16h_H5C_commutator_le_self {Γ : Type*} [Group Γ] (H : Subgroup Γ) :
-    ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 private theorem s16h_H5C_false_of_oddRankTwo [Finite W] {A L : Subgroup (MulAut W)}
     {t : MulAut W} (hc : s16h_H5Cfg A L t) (h : CFSG.Quasithin.A3Facts.OddRankTwo ↥L) :
     False := by
@@ -33,24 +28,6 @@ private theorem s16h_H5C_false_of_oddRankTwo [Finite W] {A L : Subgroup (MulAut 
     rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup L]
     exact hc.thin q hq hq2
   omega
-
-private theorem s16h_H5C_injective_of_surjective_simple {G S : Type} [Group G] [Group S]
-    [IsSimpleGroup G] [Nontrivial S] (f : G →* S) (hf : Function.Surjective f) :
-    Function.Injective f := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal f.ker with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := exists_pair_ne S
-    obtain ⟨x, rfl⟩ := hf a
-    obtain ⟨y, rfl⟩ := hf b
-    exact hab (by rw [MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top x),
-      MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top y)])
-
-private theorem s16h_H5C_nontrivial_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
 
 private theorem s16h_H5C_not_isCyclic_of_isElemAbelian_sq {G : Type*} [Group G] {p : ℕ}
     [Fact p.Prime] {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian p E)
@@ -112,9 +89,9 @@ theorem s16h_H5_not_thin_of_g2
     False := by
   obtain ⟨F, iF, fF, hF, π, hπ⟩ := h
   have hF2 : Nat.card F = 2 := hF.trans (pow_one 2)
-  have : CharP F 2 := CFSG.Quasithin.FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   let e := CFSG.Quasithin.FFC.equivOfRealizes
-    (CFSG.Quasithin.FFC.zornQ_faithful _ (s16h_H5C_commutator_le_self _)) hπ
+    (CFSG.Quasithin.FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
   have hP : IsPSU 3 3 1 ↥L :=
     CFSG.Quasithin.SmithC27.isPSU_of_equiv_g2Derived hF2 e.symm
   have hLM : CFSG.Blueprint.LieModel ↥L .PSU 3 3 1 := Or.inl ⟨by decide, hP⟩
@@ -180,8 +157,8 @@ theorem s16h_H5_not_thin_of_a7 [Finite W] {A L : Subgroup (MulAut W)} {t : MulAu
   obtain ⟨α, hR⟩ := h
   obtain ⟨π, hπ⟩ := hR
   have : IsSimpleGroup (FFModel.a7Four α).Gam := alternatingGroup.isSimpleGroup (by simp)
-  have : Nontrivial ↥L := s16h_H5C_nontrivial_of_isQuasisimple hc.comp.2.2
-  have hinj : Function.Injective π := s16h_H5C_injective_of_surjective_simple π hπ.1
+  have : Nontrivial ↥L := s16h_nontrivial_of_isQuasisimple hc.comp.2.2
+  have hinj : Function.Injective π := injective_of_simple π hπ.1
   let e : ↥L ≃* ↥(alternatingGroup (Fin 7)) :=
     (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm
   refine s16h_H5C_false_of_oddRankTwo hc ⟨3, Nat.prime_three, by norm_num, ?_⟩

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.HypOneBaseInputs
 public import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Shared.Mathlib.Algebra.Order.Group.Nat
 
 public section
 
@@ -72,13 +75,6 @@ theorem tr_map {n : Nat} {T L : Table} {f g : Nat → Nat} (hT : TR n T f) (hf :
 theorem tr_unique {n : Nat} {T : Table} {f g : Nat → Nat} (hf : TR n T f) (hg : TR n T g) :
     ∀ x < n, f x = g x := fun x hx => by rw [← hf.2 x hx, hg.2 x hx]
 
-theorem invT_eq_foldl (n : Nat) (P : Table) :
-    invT n P = (List.range' 0 n).foldl
-      (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0) := by
-  unfold invT
-  simp [Id.run]
-  rfl
-
 theorem invT_foldl_spec {n : Nat} (P : Table) (hlt : ∀ i < n, (P[i]!).toNat < n)
     (hinj : ∀ i < n, ∀ i' < n, (P[i]!).toNat = (P[i']!).toNat → i = i') :
     ∀ m ≤ n, ((List.range' 0 m).foldl
@@ -133,20 +129,10 @@ theorem tr_invT {n : Nat} (hn : n < 2 ^ 32) {T : Table} {f g : Nat → Nat} (hT 
   unfold ap
   rw [h, UInt32.toNat_ofNat_of_lt' (Nat.lt_trans hgy hn)]
 
-theorem allIn_iff {n : Nat} {p : Nat → Bool} : allIn 0 n p = true ↔ ∀ i < n, p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    have := h ⟨i, by omega⟩ (List.mem_finRange _)
-    simpa using this
-  · intro h k _
-    simpa using h k.val (by have := k.isLt; omega)
-
 theorem invOK_of {n : Nat} {T R : Table} {f g : Nat → Nat} (hT : TR n T f) (hR : TR n R g)
     (hb : Bij n f g) : invOK n T R = true := by
   unfold invOK
-  rw [allIn_iff]
+  rw [TW.allIn_iff]
   intro i hi
   rw [hT.2 i hi, hR.2 _ (hb.1 i hi), hb.2.2.1 i hi, beq_self_eq_true]
 
@@ -177,7 +163,7 @@ theorem apP_idP {i : Nat} (hi : i < 4060) : apP idP i = i :=
 theorem wordP_cons (G GI : Nat → Nat) (l : Int) (w : List Int) :
     wordP G GI (l :: w) = mulP (letP G GI l) (wordP G GI w) := by
   change strictN (wordP G GI w) _ = _
-  rw [CFSG.KS.PackFld.strictN_eqP]
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem apP_wordP {G GI : Nat → Nat} (w : List Int)
@@ -269,10 +255,6 @@ theorem getS_packL {L : List Nat} (h : ∀ x ∈ L, x < 2 ^ 48720) {j : Nat} (hj
   rw [CFSG.KS.PackFld.pg_of_fld (w := 48720) (i := j) (g := fun j => L.getD j 0)
     (fld_packL L h) hb, e]
 
-theorem lt_of_shr {x k : Nat} (h : x >>> k = 0) : x < 2 ^ k := by
-  rw [Nat.shiftRight_eq_div_pow] at h
-  exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos k)).1 h
-
 theorem mulP_lt (p q : Nat) : mulP p q < 2 ^ 48720 :=
   lt_of_shr (CFSG.KS.PackFld.pcomp_shr (n := 4060) (w := 12) (p := p) (q := q) (by decide)
     (by decide))
@@ -281,22 +263,13 @@ theorem wordP_lt (G GI : Nat → Nat) : ∀ w : List Int, wordP G GI w < 2 ^ 487
   | [] => lt_of_shr (CFSG.KS.PF.pidn_shr (n := 4060) (w := 12) (by decide) (by decide))
   | l :: w => by rw [wordP_cons]; exact mulP_lt _ _
 
-theorem bAnd_eq' (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = (if c then t else e) := by
-  cases c <;> rfl
-
-theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  ⟨allN_spec, CFSG.KS.PackFld.allN_of_forall⟩
-
 theorem ptK_spec {H HI : Nat → Nat} {b : Nat} {ss : List (List Int)} {fs : List (Nat × List Int)}
     (h : ptK H HI b ss fs = true) :
     (∀ s ∈ ss, apP (wordP H HI s) b = b) ∧
     (∀ i < 4060, (∃ f ∈ fs, f.1 = i) ∨ ∃ s ∈ ss, apP (wordP H HI s) i ≠ i) ∧
     ∀ f ∈ fs, apP (wordP H HI f.2) b = f.1 ∧ apP (wordP H HI f.2) f.1 = b := by
   unfold ptK at h
-  rw [CFSG.KS.PackFld.strictB_eqP, bAnd_eq', bAnd_eq', Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [CFSG.KS.PackFld.strictB_eqP, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hlt : ∀ x ∈ ss.map (wordP H HI), x < 2 ^ 48720 := by
     intro x hx
@@ -311,7 +284,7 @@ theorem ptK_spec {H HI : Nat → Nat} {b : Nat} {ss : List (List Int)} {fs : Lis
     rw [hget j hj] at this
     exact Nat.eq_of_beq_eq_true this
   · have := allN_spec h2 i hi
-    rw [bIf_eq, bIf_eq] at this
+    rw [Orb.bIf_eq, Orb.bIf_eq] at this
     by_cases ha : (fs.any fun f => Nat.beq f.1 i) = true
     · left
       rw [List.any_eq_true] at ha
@@ -323,7 +296,7 @@ theorem ptK_spec {H HI : Nat → Nat} {b : Nat} {ss : List (List Int)} {fs : Lis
           Nat.beq (apP (getS (packL (ss.map (wordP H HI))) j) i) i) = true
       · rw [ite_eq_left hb] at this
         exact absurd this Bool.false_ne_true
-      · rw [allN_iff] at hb
+      · rw [CFSG.KS.Raw.Orb.allN_iff] at hb
         simp only [not_forall] at hb
         obtain ⟨j, hj, hne⟩ := hb
         refine ⟨ss[j], List.getElem_mem hj, fun e => hne ?_⟩
@@ -331,7 +304,7 @@ theorem ptK_spec {H HI : Nat → Nat} {b : Nat} {ss : List (List Int)} {fs : Lis
         exact Nat.beq_refl i
   · rw [List.all_eq_true] at h3
     have := h3 f hf
-    rw [CFSG.KS.PackFld.strictB_eqP, bAnd_eq', Bool.and_eq_true] at this
+    rw [CFSG.KS.PackFld.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at this
     exact ⟨Nat.eq_of_beq_eq_true this.1, Nat.eq_of_beq_eq_true this.2⟩
 
 theorem fourBaseK_sound {p : Nat} {gs : List (Array Nat)} {G H HI : Nat → Nat}
@@ -365,11 +338,11 @@ theorem fourBaseK_sound {p : Nat} {gs : List (Array Nat)} {G H HI : Nat → Nat}
       rw [e1]
       have h := tr_tblOfArr (n := 4060) (a := unpack 4060 12 (G k)) (by simp [unpack])
         (fun x hx => by
-          rw [CFSG.KS.Raw.Orb.unpack_get hx]
+          rw [SporSch.unpack_getT hx]
           exact Nat.lt_trans (CFSG.KS.PackFld.pg_lt 12 _ _) (by decide))
       refine ⟨h.1, fun x hx => ?_⟩
       rw [h.2 x hx]
-      exact CFSG.KS.Raw.Orb.unpack_get hx
+      exact SporSch.unpack_getT hx
     have e2 : (gens.map (invT 4060))[k]! = invT 4060 gens[k]! := by
       rw [getElem!_pos _ k (by simpa [hgsz] using hk), Array.getElem_map,
         getElem!_pos gens k (by rw [hgsz]; exact hk)]
@@ -434,12 +407,12 @@ theorem fourBaseK_sound {p : Nat} {gs : List (Array Nat)} {G H HI : Nat → Nat}
           intro x hx
           rw [List.replicate_succ, wordP_cons, apP_mulP hx, ih x hx]
           change _ = apP (strictN (powP (H i) e) (fun a => mulP (H i) a)) x
-          rw [CFSG.KS.PackFld.strictN_eqP, apP_mulP hx]
+          rw [QMdlK.strictN_q, apP_mulP hx]
           rfl
       intro x hx
       rw [e p x hx, Nat.eq_of_beq_eq_true (hHo i hi'), apP_idP hx]
     unfold tblEq
-    rw [allIn_iff]
+    rw [TW.allIn_iff]
     intro x hx
     rw [hr.2 x hx, hpow x hx, (tr_idT hn).2 x hx, beq_self_eq_true]
   · rw [List.all_eq_true]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OPlane
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OFields
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -42,10 +44,10 @@ theorem exists_gl_isometry_pair {F : Type} [Field F] [Finite F] [CharP F 2] {b c
     (by
       simp only [Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one]
       refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-      · rw [polar_self_eq_two_mul, polar_self_eq_two_mul, hw, quad_eV, mul_zero]
+      · rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hw, quad_eV, mul_zero]
       · rw [hwu, hee]
       · rw [polar_comm, hwu, hee]
-      · rw [polar_self_eq_two_mul, polar_self_eq_two_mul, hu, quad_eV, mul_zero])
+      · rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hu, quad_eV, mul_zero])
   obtain ⟨G₀, hG₀⟩ : ∃ G₀ : GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F,
       G₀ = (toLinEquiv (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F).symm g₀ := ⟨_, rfl⟩
   have hG₀mul : ∀ x : OW F, gv G₀ x = g₀ x := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.LinearCombination
+public import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,14 +14,6 @@ open scoped MatrixGroups
 section Conj
 
 variable {K : Type} [Field K]
-
-theorem glInv_mul (P : GL (Fin 2) K) :
-    ((P⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * (P : Matrix (Fin 2) (Fin 2) K) = 1 :=
-  Units.inv_mul P
-
-theorem mul_glInv (P : GL (Fin 2) K) :
-    (P : Matrix (Fin 2) (Fin 2) K) * ((P⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 :=
-  Units.mul_inv P
 
 theorem conj_mul_aux (Pm Pi X Y : Matrix (Fin 2) (Fin 2) K) (h : Pi * Pm = 1) :
     Pm * (X * Y) * Pi = (Pm * X * Pi) * (Pm * Y * Pi) := by

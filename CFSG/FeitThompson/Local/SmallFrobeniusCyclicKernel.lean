@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Local.PGroupCyclicAbelianizationCyclic
 import CFSG.FeitThompson.Local.NilpotentFrobeniusAbelianizationPrimePower
 import CFSG.FeitThompson.Local.NilpotentAbelianizationSamePrimes
 import CFSG.FeitThompson.Local.FixedFreeComplementNilpotentSections
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -77,7 +78,7 @@ theorem isCyclic_of_relIndex_commutator_self_le_of_prime_dvd
 theorem isCyclic_of_relIndex_commutator_self_le_of_prime_dvd_of_isComplement'
     (hHE : H.IsComplement' E) (hbd : (⁅H, H⁆).relIndex H ≤ 4 * H.index ^ 2 + 1)
     (hep : H.index ∣ p - 1) : IsCyclic ↥H := by
-  rw [index_eq_natCard_of_isComplement' hHE] at hbd hep
+  rw [index_eq_card_of_isComplement' hHE] at hbd hep
   exact isCyclic_of_relIndex_commutator_self_le_of_prime_dvd (E := E) hL hH hC hp hpH hbd hep
 
 end Main

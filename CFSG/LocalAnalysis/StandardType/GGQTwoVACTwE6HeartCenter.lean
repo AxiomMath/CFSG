@@ -124,7 +124,7 @@ theorem twE6HeartQuot_congr_ggBeta {G : Type}
   congr 1
   rw [ggBeta_eq, ggQuotHom_apply, ggLAut_apply, ggQuotHom_apply]
   exact congrArg (fun z : ↥L => θ (z : L ⧸ Subgroup.center L))
-    (Subtype.ext (by rw [normalizerMonoidHom_coe, ggGamma_coe]))
+    (Subtype.ext (by rw [nmh_coe, ggGamma_coe]))
 
 theorem twE6HeartRecipe_exists_y {G : Type}
     [Group G] [Finite G] {Bs L : Subgroup G}
@@ -322,7 +322,7 @@ theorem twE6HeartCenter_exists_fixed
       (USixTwo.qmk_perfect hperf) (twE6HeartRecipe_odd_ker θ ε) hA hAcard.ge
       (fun a ha => let ⟨y, hy, hay⟩ := hAY a ha; ⟨y, hYI hy, hay⟩) hYea hYI hYcard hAY
   have hA3 : IsPGroup 3 (ggGamma L hN).range :=
-    CFSG.StandardType.Line63.H5.isPGroup_three_of_isElemAbelian (QTwoCav.gamma_hyps hS hN).1
+    HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian (QTwoCav.gamma_hyps hS hN).1
   refine ⟨E, hEEA, ?_, twE6HeartCenter_map_le_inf hN hA3 hSC hEEA hEfix⟩
   rw [hcenter] at hEcard
   calc 3 ^ 6 = 3 * 3 ^ 5 := by norm_num

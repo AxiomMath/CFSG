@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ8.D4Core
 public import CFSG.RankThree.PartOne.SEITZ7.D4Close
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,10 +30,6 @@ theorem xAB_add (σ : K →+* K) (a b : K) : xAB σ (a + b) = xAB σ a * xAB σ 
 
 theorem xAB_mul_self (σ : K →+* K) (a : K) : xAB σ a * xAB σ a = 1 := by
   rw [← xAB_add, CharTwo.add_self_eq_zero, xAB_zero]
-
-omit [CharP K 2] in
-theorem conj_mul3 {G : Type*} [Group G] (n x y z : G) :
-    n * (x * y * z) * n⁻¹ = n * x * n⁻¹ * (n * y * n⁻¹) * (n * z * n⁻¹) := by group
 
 omit [CharP K 2] [Field K] in
 theorem reflect_AB_check :

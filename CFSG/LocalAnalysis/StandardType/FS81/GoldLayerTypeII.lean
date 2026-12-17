@@ -11,10 +11,15 @@ import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSubgroupLeQCore
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.Walter.Bender1970.S3.OStar
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -91,7 +96,7 @@ theorem goldLayer_exists_not_le_of_typeII
     intro y hyL hyN
     by_contra hyS
     exact h ⟨y, hyL, hyN, hyS⟩
-  obtain ⟨P, hP⟩ := SStarTransport.exists_sylow_of_isSylowIn (p := 2) hTsyl
+  obtain ⟨P, hP⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn (p := 2) hTsyl
   have hPleB : (P : Subgroup L) ≤ B.subgroupOf L := by
     intro z hz
     rw [hP] at hz

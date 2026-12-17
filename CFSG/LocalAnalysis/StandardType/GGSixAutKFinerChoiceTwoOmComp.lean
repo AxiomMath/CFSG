@@ -115,7 +115,7 @@ theorem mem_of_fixedBlock (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenera
         ((L₁.subgroupOf F).equivMapOfInjective ρ hρinj)) hLq
   have hTs : CFSG.Assembly.IsSubnormal T OW := by
     have h1 : CFSG.Assembly.IsSubnormal L₁ F :=
-      ggSubnormal_mono hL'.2.1 hLF (supportedBlock_le_isometryCentralizer _)
+      ggIsSubnormal_of_le_of_le hL'.2.1 hLF (supportedBlock_le_isometryCentralizer _)
     have h2 := ggSubnormal_comap F.subtype h1
     rw [show F.comap F.subtype = ⊤ from Subgroup.subgroupOf_self F] at h2
     have h3 := ggSubnormal_map ρ h2

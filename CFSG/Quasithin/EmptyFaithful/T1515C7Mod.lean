@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,15 +17,12 @@ variable {V : Type*} [CommGroup V]
 theorem comm_apply_of {y z : MulAut V} (hyz : y * z = z * y) (u : V) : z (y u) = y (z u) :=
   (congrArg (fun φ : MulAut V => φ u) hyz).symm
 
-theorem pow_apply_three {g : MulAut V} (hg : g ^ 3 = 1) (u : V) : g (g (g u)) = u :=
-  apply_cube_c4 hg u
-
 theorem decomp_identity (hsq : ∀ v : V, v * v = 1) {y z : MulAut V} (hz3 : z ^ 3 = 1)
     (hyz : y * z = z * y) (w : V) :
     w = normOf y (normOf z w) * normOf z w * normOf y w * normOf (y * z) w *
       normOf (y * z ^ 2) w := by
   have hc := comm_apply_of hyz
-  have hz := pow_apply_three hz3
+  have hz := apply_three hz3
   have hz2 : z ^ 2 = z * z := pow_two z
   have key : ∀ a00 a01 a02 a10 a11 a12 a20 a21 a22 : V, a00 = a00 * a10 * a20 * (a01 * a11 * a21) *
       (a02 * a12 * a22) * (a00 * a01 * a02) * (a00 * a10 * a20) * (a00 * a11 * a22) *
@@ -53,7 +52,7 @@ theorem normOf_cross {y z : MulAut V} (hz3 : z ^ 3 = 1)
     (hyz : y * z = z * y) {c : V} {j k : ℕ} (hj : j < 3) (hk : k < 3) (hjk : j ≠ k)
     (hc : (y * z ^ k) c = c) : normOf (y * z ^ j) c = normOf z c := by
   have hcm := comm_apply_of hyz
-  have hz := pow_apply_three hz3
+  have hz := apply_three hz3
   have hy' : ∀ u : V, y (z u) = z (y u) := fun u => (hcm u).symm
   have hcz : ∀ u : V, z (z (z u)) = u := hz
   have hyk : (k = 0 → y c = c) ∧ (k = 1 → y c = z (z c)) ∧ (k = 2 → y c = z c) := by
@@ -251,16 +250,6 @@ theorem card_eq_cube (hsq : ∀ v : V, v * v = 1) {y z x : MulAut V} (hy3 : y ^ 
   rw [h0]
   ring
 
-theorem no_cube_four (m : ℕ) : m ^ 3 ≠ 4 := by
-  intro h
-  have : m ≤ 2 := by
-    by_contra hlt
-    have h3 : 3 ≤ m := by omega
-    have := Nat.pow_le_pow_left h3 3
-    norm_num at this
-    omega
-  interval_cases m <;> simp at h
-
 theorem no_cube_sixteen (m : ℕ) : m ^ 3 ≠ 16 := by
   intro h
   have : m ≤ 2 := by
@@ -372,7 +361,7 @@ theorem klein_cases {C : Subgroup V} (hC4 : Nat.card C = 4)
     {ζ : MulAut V} (hζ3 : ζ ^ 3 = 1) (hζC : ∀ c ∈ C, ζ c ∈ C)
     (hfpf : ∀ c ∈ C, ζ c = c → c = 1) {c : V} (hc : c ∈ C) (hc1 : c ≠ 1) :
     ∀ d ∈ C, d = 1 ∨ d = c ∨ d = ζ c ∨ d = ζ (ζ c) := by
-  have hz := pow_apply_three hζ3
+  have hz := apply_three hζ3
   have hζ1 : ζ c ≠ c := fun h => hc1 (hfpf c hc h)
   have hζζ : ζ (ζ c) ≠ c := by
     intro h
@@ -426,7 +415,7 @@ theorem klein_trivial {C : Subgroup V} (hC4 : Nat.card C = 4)
   intro c hc
   by_cases hc1 : c = 1
   · rw [hc1, map_one]
-  have hz := pow_apply_three hζ3
+  have hz := apply_three hζ3
   have hcomm : ∀ n : ℕ, ∀ u : V, w ((ζ ^ n) u) = (ζ ^ n) (w u) := by
     intro n u
     induction n with

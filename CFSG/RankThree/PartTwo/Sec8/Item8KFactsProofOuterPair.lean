@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87Res2ProofField
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofTwo
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofOuter
 import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofE9
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,21 +15,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
 namespace Item8KFactsProof
-
-theorem mem_normalizer_residual_of_commute {G : Type} [Group G] [Finite G] {L : Subgroup G}
-    {a b : G} (ha : a ∈ Subgroup.normalizer (L : Set G)) (hba : b * a = a * b) :
-    a ∈ Subgroup.normalizer
-      (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) : Set G) := by
-  have haC : a ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) :=
-    Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hba.symm)
-  have haLb : a ∈ Subgroup.normalizer
-      ((L ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp ha y),
-      (Subgroup.mem_normalizer_iff.mp haC y)]
-  exact CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
-    _ haLb
 
 
 theorem isoGTwoEven_of_isoGTwo {X : Type} [Group X] {q : TauCeti.PrimePower} {f : ℕ}
@@ -59,7 +45,7 @@ theorem odd_of_sec8Pair
     · exact Or.inl hR
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hSp))))
     · exact Or.inr (Or.inr (Or.inr (Or.inl hU)))
-    · have := two_pow_mod_three_of_odd (Odd.mul (by decide : Odd 3) hm)
+    · have := two_pow_mod_three_odd (Odd.mul (by decide : Odd 3) hm)
       omega
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨K, inferInstance, inferInstance, hK, hS⟩))))
   have hmn := Item86ResProof.eq_of_isGammaType hm.pos

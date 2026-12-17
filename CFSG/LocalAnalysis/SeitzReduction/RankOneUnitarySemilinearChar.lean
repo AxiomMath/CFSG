@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySemilinearCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
 
 public section
 
@@ -48,13 +50,6 @@ private theorem two_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {A C : Su
     have hCeq : C = A := eq_of_le_of_card_ge hCA (by rw [hA, hkC, heq])
     exact haC (hCeq ▸ ha)
 
-private theorem two_mul_lt_two_pow {f : ℕ} (hf : 3 ≤ f) : 2 * f < 2 ^ f := by
-  induction f, hf using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-    rw [pow_succ]
-    omega
-
 namespace U3R2
 
 variable {G : Type} [Group G] [Finite G] {L T₁ R₂ : Subgroup G} {t : G} {f : ℕ}
@@ -67,7 +62,7 @@ theorem exists_eq_mul_t_of_not_mem (hR : U3R2 G L T₁ R₂ t f) {a : G} (ha : a
   rw [coe_mul_of_right_le_normalizer_left (T₁ ⊔ R₂) (zpowers t) hzN] at ha'
   obtain ⟨w, hw, z, hz, hwz'⟩ := ha'
   have hwz : w * z = a := hwz'
-  rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with rfl | rfl
+  rcases mem_zpowers_of_sq hR.t_sq hz with rfl | rfl
   · exact absurd (by rw [← hwz, mul_one]; exact hw) haH
   · exact ⟨w, hw, hwz.symm⟩
 
@@ -100,7 +95,7 @@ theorem mem_sup_zpowers_of_comm (hR : U3R2 G L T₁ R₂ t f) {x : G} (hx : x �
         _ = t * (w * z) := h1
         _ = t * w * z := by group
     exact mul_right_cancel h2
-  exact mul_mem (mem_sup_left (hR.mem_T₁_of_comm_t hw hwt)) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left (hR.mem_T₁_of_comm_t hw hwt)) (Subgroup.mem_sup_right hz)
 
 theorem card_le_sq_of_comm_mul_t (hR : U3R2 G L T₁ R₂ t f)
     (hab : ∀ B : Subgroup G, B ≤ T₁ → (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
@@ -147,7 +142,7 @@ theorem card_le_mul_of_card_sylow (h : U3Start G L f t T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨φ, hφ, -⟩ := h.exists_outHom_of_card_sylow hS2
   obtain ⟨e, Q, hB, -, -⟩ := h.exists_bender_of_card_sylow hS2
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   obtain ⟨Dd, hDn, -, hDcard, -, hQcard⟩ := hB.outer_unitary
   have hout : Nat.card (Outer L) = Nat.gcd 3 (2 ^ f + 1) * (2 * f) := by
     rw [← hDcard, ← hQcard, mul_comm]

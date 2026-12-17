@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.Core
 public import CFSG.Milestones.ASVolI.F4Native
 public import CFSG.Milestones.ASVolI.F4Conjugacy
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem burnsideF48_yamPair_two {κ : ChF.GLKind} {f : ℕ} (hf : 2 ≤ f) {E : 
   · obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 hyp4
     let := fK
     have := finK
-    have : CharP K 2 := burnsideF4f_charP_of_card (by omega) hcard
+    have : CharP K 2 := burnsideB49_charP_two (by omega) hcard
     have hK3 : 3 ≤ Nat.card K := by
       rw [hcard]
       have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -69,7 +70,7 @@ theorem burnsideF48_yamPair_two {κ : ChF.GLKind} {f : ℕ} (hf : 2 ≤ f) {E : 
 theorem burnsideF48_concl_two_ge4_of_compat (hcompat : ChF.NativeChartCompatibilityGoal)
     {κ : ChF.GLKind} {f : ℕ} (hf : 2 ≤ f) {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 κ 2 f Gp M₁ M₂) : ChF.F48Concl κ 2 f Gp M₁ M₂ :=
-  burnsideF48_concl_two_ge4 hf hyp (burnsideF48_parabolics_of_compat hcompat hyp)
+  burnsideF48_concl_two_ge4 hf hyp (burnsideF4j_parabolics hcompat hyp)
     (burnsideF48_yamPair_two hf hyp)
 
 end

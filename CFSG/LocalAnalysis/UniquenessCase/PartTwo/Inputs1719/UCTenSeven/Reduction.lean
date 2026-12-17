@@ -11,6 +11,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.Generation228
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwentyNine
 import CFSG.LocalAnalysis.UniquenessCase.UC22K108Norm
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -64,7 +67,7 @@ theorem quot_transfer_of_star {H M T B : Subgroup G} (Q : Subgroup ↥H) [Q.Norm
       simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
       exact hbN
     exact (Subgroup.map_mono hBT').trans (Subgroup.le_normalizer_map _)
-  · obtain ⟨b₀, hb₀B, hb₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 hBQ
+  · obtain ⟨b₀, hb₀B, hb₀Q⟩ := not_le_iff_exists_mem_notMem.1 hBQ
     have hcard : Nat.card (B.subgroupOf H) = p := by
       rw [← hBp]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBH).toEquiv
@@ -352,7 +355,7 @@ theorem centralizer_inf_le_of_star {M T L B : Subgroup G} (hLs : IsSimpleGroup �
     sup_le Subgroup.le_normalizer hBP
   have hCN : L ⊔ T ⊔ B ≤
       normalizer ((centralizer (L : Set G) ⊓ (L ⊔ T ⊔ B) : Subgroup G) : Set G) :=
-    (le_inf (fun g hg => UC22.P22so.mem_normalizer_centralizer_of (hNL hg))
+    (le_inf (fun g hg => mem_normalizer_centralizer_of_mem_normalizer (hNL hg))
       Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hZ : Subgroup.center ↥L = ⊥ := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hLnab).2
   have hCL : ∀ x ∈ centralizer (L : Set G), x ∈ L → x = 1 := by
@@ -519,7 +522,7 @@ theorem uc2_10_7c_of_as (has : UC2_10_7as) : UC2_10_7c := by
   have := hXn
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hp⟩
-  have hp7 : 7 ≤ p := PartTwo.s13_seven_le_of_dvd hs hp hdvd
+  have hp7 : 7 ≤ p := seven_le_of_prime_dvd_two_pow_sub_one hs hp hdvd
   have hp2 : p ≠ 2 := by omega
   have hBcyc : IsCyclic ↥B := isCyclic_of_prime_card hBp
   obtain ⟨⟨b, hbB⟩, hgen⟩ := hBcyc.exists_generator
@@ -711,7 +714,7 @@ theorem uc2_10_7as_of_inputs (hK101 : UC22.F10.K101) (hK105 : UC22.F10.K105)
   classical
   have := hLn
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp7 : 7 ≤ p := PartTwo.s13_seven_le_of_dvd hs hp hdvd
+  have hp7 : 7 ≤ p := seven_le_of_prime_dvd_two_pow_sub_one hs hp hdvd
   have hpodd : Odd p := hp.odd_of_ne_two (by omega)
   have hBprime : (Nat.card B).Prime := hBp ▸ hp
   have hBodd : Odd (Nat.card B) := hBp ▸ hpodd

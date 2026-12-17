@@ -79,7 +79,7 @@ theorem PhiM_surjective (e : ↥(muGroup Ω Wg) ≃* Equiv.Perm (Fin 4)) :
   rw [hco] at hm'
   obtain ⟨x, hx, o, ho, rfl⟩ := hm'
   have hxN : x ∈ Subgroup.normalizer (Wg : Set G) := MGrp_le_normalizer Ω Wg hx
-  have hoN : o ∈ Subgroup.normalizer (Wg : Set G) := OCW_le_normalizer Wg ho
+  have hoN : o ∈ Subgroup.normalizer (Wg : Set G) := Sec7.OCW_le_normalizer Wg ho
   have hpo : piG Wg o = 1 := piG_of_mem_sup (Subgroup.mem_sup_right ho)
   have hpx : ((e.symm g : ↥(muGroup Ω Wg)) : NQuot (Wg ⊔ OCW Wg)) = piG Wg x := by
     rw [hqm, piG_mul hxN hoN, hpo, mul_one]

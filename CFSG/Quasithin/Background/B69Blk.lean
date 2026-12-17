@@ -90,7 +90,7 @@ omit [Finite V] in
 theorem blk_le_ffJ {X L : Subgroup (MulAut V)} (hL : CFSG.Open.IsComponentOf L X)
     (hact : ∃ A, IsFFStarMin X A ∧ ⁅L, A⁆ = L) : blk X L ≤ ffJ X := by
   obtain ⟨A₀, hA₀, hLA₀⟩ := hact
-  exact blk_le_iff.2 ⟨B1Red.K_le_ffJ hL.1 hA₀.1 hLA₀, fun _ hA _ => B6.le_ffJ hA.1⟩
+  exact blk_le_iff.2 ⟨B1Red.K_le_ffJ hL.1 hA₀.1 hLA₀, fun _ hA _ => B19.le_ffJ hA.1⟩
 
 theorem commV_mem_irrPlus (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (MulAut V)}
     (hctx : ShapeCtx X T M) (hA : IsFFStarMin X A) (hL : CFSG.Open.IsComponentOf L X)

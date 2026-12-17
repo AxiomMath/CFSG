@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.TableC.OrthGram
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepA2
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoOneLinear
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoUnitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,66 +21,6 @@ open CFSG.LieType.Universal CFSG.RankThree.Classical2
 open CFSG.StandardType.ClassicalPosition
 open CFSG.StandardType.ClassicalBlocks
 
-private lemma j3a_adjoin_comm {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {S : Set (GL ι K)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin K (Units.val '' S), ∀ b ∈ Algebra.adjoin K (Units.val '' S),
-      a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι K)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι K) * (s' : Matrix ι ι K) = (s' : Matrix ι ι K) * (s : Matrix ι ι K)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  intro a ha b hb
-  have : IsMulCommutative (Algebra.adjoin K (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin K hcommS
-  have h := mul_comm' (⟨a, ha⟩ : Algebra.adjoin K (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin K (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
-private lemma j3a_isPrim_formAdj {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K]
-    {G : Matrix ι ι K} (hG : IsUnit G.det)
-    (hGh : Matrix.transpose (G.map (RingHom.id K)) = G)
-    {S : Set (GL ι K)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hSU : ∀ s ∈ S, Matrix.transpose ((s : Matrix ι ι K).map (RingHom.id K)) * G *
-      (s : Matrix ι ι K) = G)
-    {e : Matrix ι ι K} (he : IsPrimIdemIn (Algebra.adjoin K (Units.val '' S)) e) :
-    IsPrimIdemIn (Algebra.adjoin K (Units.val '' S)) (formAdj (RingHom.id K) G e) := by
-  have hmem : ∀ {a : Matrix ι ι K}, a ∈ Algebra.adjoin K (Units.val '' S) →
-      formAdj (RingHom.id K) G a ∈ Algebra.adjoin K (Units.val '' S) :=
-    fun {a} ha => Geo.formAdj_mem_adjoin (RingHom.id K) hG hSU ha
-  have hff : formAdj (RingHom.id K) G (formAdj (RingHom.id K) G e) = e :=
-    Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG hGh e
-  refine ⟨hmem he.1, ?_, ?_, ?_⟩
-  · rw [isIdempotentElem_iff]
-    calc formAdj (RingHom.id K) G e * formAdj (RingHom.id K) G e
-        = formAdj (RingHom.id K) G (e * e) :=
-          (Geo.formAdj_mul (RingHom.id K) hG e e).symm
-      _ = formAdj (RingHom.id K) G e := by rw [he.2.1.eq]
-  · intro h0
-    have : e = 0 := by
-      rw [← hff, h0]
-      simp [formAdj]
-    exact he.2.2.1 this
-  · intro x hx hxidem hxe
-    have hxmem : formAdj (RingHom.id K) G x ∈ Algebra.adjoin K (Units.val '' S) := hmem hx
-    have hxidem' : IsIdempotentElem (formAdj (RingHom.id K) G x) := by
-      rw [isIdempotentElem_iff]
-      calc formAdj (RingHom.id K) G x * formAdj (RingHom.id K) G x
-          = formAdj (RingHom.id K) G (x * x) :=
-            (Geo.formAdj_mul (RingHom.id K) hG x x).symm
-        _ = formAdj (RingHom.id K) G x := by rw [hxidem.eq]
-    have hxe' : formAdj (RingHom.id K) G x * e = formAdj (RingHom.id K) G x := by
-      have h := congrArg (formAdj (RingHom.id K) G) hxe
-      rw [Geo.formAdj_mul (RingHom.id K) hG x (formAdj (RingHom.id K) G e), hff] at h
-      rw [j3a_adjoin_comm hS (formAdj (RingHom.id K) G x) hxmem e he.1]
-      exact h
-    rcases he.2.2.2 (formAdj (RingHom.id K) G x) hxmem hxidem' hxe' with h0 | heq
-    · left
-      rw [← Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG hGh x, h0]
-      simp [formAdj]
-    · right
-      rw [← Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG hGh x, heq]
-
 private lemma j3a_orth_sum_cases {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     {S : Set (GL ι K)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
     {e e₁ e₂ : Matrix ι ι K}
@@ -88,7 +29,7 @@ private lemma j3a_orth_sum_cases {ι K : Type} [Fintype ι] [DecidableEq ι] [Fi
     (he₂ : IsPrimIdemIn (Algebra.adjoin K (Units.val '' S)) e₂)
     (hdecomp : e = e * e₁ + e * e₂) :
     e = e₁ ∨ e = e₂ ∨ e = e₁ + e₂ := by
-  have hAcomm := j3a_adjoin_comm hS
+  have hAcomm := gbr_adjoin_comm hS
   have hx₁idem : IsIdempotentElem (e * e₁) :=
     IsIdempotentElem.mul_of_commute (hAcomm e he.1 e₁ he₁.1) he.2.1 he₁.2.1
   have hx₁ : e * e₁ = 0 ∨ e * e₁ = e₁ :=
@@ -137,7 +78,7 @@ theorem isPrimIdemIn_cases {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   · right
     let e₂ : Matrix ι ι K := formAdj (RingHom.id K) G e₁
     have he₂ : IsPrimIdemIn (Algebra.adjoin K (Units.val '' S)) e₂ :=
-      j3a_isPrim_formAdj hG hGh hS hSU' he₁
+      gbr_isPrim_formAdj hG hGh hS hSU' he₁
     have horth : e₁ * e₂ = 0 := by
       have h1 : e₁ * (e₁ + e₂) = e₁ + e₁ * e₂ := by rw [Matrix.mul_add, he₁.2.1.eq]
       have h2 : e₁ * (e₁ + e₂) = e₁ := by rw [← hεeq]; exact he₁ε
@@ -200,53 +141,12 @@ private def j3b_orth {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
         Matrix.one_mulVec]
     exact (ha (((a⁻¹ : GL ι K) : Matrix ι ι K).mulVec v)).symm.trans h1
 
-private lemma j3b_iso_of_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) {A : GL ι K} (hA : A ∈ StatedOmega ⇑Φ) :
-    ∀ v, Φ ((A : Matrix ι ι K).mulVec v) = Φ v := by
-  have h : StatedOmega ⇑Φ = ⁅j3b_orth Φ, j3b_orth Φ⁆ := by
-    have hcl : Subgroup.closure {A : GL ι K | ∀ v, Φ ((A : Matrix ι ι K).mulVec v) = Φ v} =
-        j3b_orth Φ := Subgroup.closure_eq (j3b_orth Φ)
-    unfold StatedOmega
-    rw [hcl]
-  rw [h] at hA
-  exact Subgroup.commutator_le_self (j3b_orth Φ) hA
-
-private lemma j3b_polar_eq_dot {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma j3b_gram_of_quad {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (M : Matrix ι ι F)
-    (hM : ∀ x : ι → F, Q (M.mulVec x) = Q x) :
-    M.transpose * LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) * M =
-      LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  have hpol : ∀ x y, QuadraticMap.polar Q (M.mulVec x) (M.mulVec y) =
-      QuadraticMap.polar Q x y := by
-    intro x y
-    rw [QuadraticMap.polar, QuadraticMap.polar, ← Matrix.mulVec_add, hM (x + y), hM x, hM y]
-  apply (LinearEquiv.injective Matrix.toBilin')
-  apply LinearMap.ext
-  intro x
-  apply LinearMap.ext
-  intro y
-  rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply']
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-    Matrix.vecMul_transpose, ← j3b_polar_eq_dot Q (M.mulVec x) (M.mulVec y),
-    ← j3b_polar_eq_dot Q x y]
-  exact hpol x y
-
-private lemma j3b_gram_of_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+public lemma j3b_gram_of_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K)) {s : GL ι K} (hs : s ∈ StatedOmega ⇑Φ) :
     Matrix.transpose (s : Matrix ι ι K) * LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) *
         (s : Matrix ι ι K) =
       LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) :=
-  j3b_gram_of_quad Φ (s : Matrix ι ι K) (j3b_iso_of_mem_statedOmega Φ hs)
+  og_isometry_of_quad Φ (s : Matrix ι ι K) (j1b_quad_isometry_of_mem_statedOmega Φ hs)
 
 private lemma j3b_two_le_of_lt_mul {f d : ℕ} (hlt : f < f * d) : 2 ≤ d := by
   by_contra h
@@ -322,7 +222,7 @@ theorem blockDeg_of_fieldExt
   have : Finite K := Finite.of_fintype K
   let A : Subalgebra K (Matrix ι ι K) := Algebra.adjoin K (Units.val '' S)
   let G : Matrix ι ι K := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-  have hGt : Matrix.transpose G = G := polarGram_transpose Φ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Φ
   have hGu : IsUnit G.det := polarGram_isUnit_det Φ hΦ
   have hSΩ : ∀ s ∈ S, s ∈ StatedOmega ⇑Φ := by
     intro s hs
@@ -369,6 +269,7 @@ theorem blockDeg_of_fieldExt
             have hcard := fieldExt_one_card ψ hψ hJ' hK Φ₁ hΦ₁nd hGiso' hFE
             rw [← hcardι₁, hcard]
           · rw [← hcardι₁, hcard4]
+        rw [Matrix.rank_eq_finrank_range_toLin ε (Pi.basisFun K _) (Pi.basisFun K _)]
         exact hfin
       right
       right

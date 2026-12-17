@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313In
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -54,9 +58,6 @@ variable {K : Type*} [Field K] {R : Type*} [Ring R] [Algebra K R]
 
 @[expose] def heisInv (X Xi Y : R) (κ : K) : R :=
   X * cp Y (1 : K) 1 1 + Xi * cp Y (κ ^ 2) κ 1 + cp Y κ (κ ^ 2) 1
-
-theorem cube_eq_one_of_sq_add {κ : K} (hκ : κ ^ 2 + κ + 1 = 0) : κ ^ 3 = 1 := by
-  linear_combination (κ - 1) * hκ
 
 theorem inv_mul_of_comm {X Xi Y : R} {κ : K} (hκ : κ ^ 2 + κ + 1 = 0) (hXY : X * Y = κ • (Y * X))
     (hXXi : X * Xi = 1) (hXiX : Xi * X = 1) : Xi * Y = (κ ^ 2) • (Y * Xi) := by
@@ -176,18 +177,6 @@ section Scalars
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem coe_scalar_mul (c : Kˣ) (g : GL (Fin n) K) :
-    ((GeneralLinearGroup.scalar (Fin n) c * g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (c : K) • (g : Matrix (Fin n) (Fin n) K) := by
-  rw [Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, ← smul_eq_diagonal_mul]
-
-theorem scalar_injective (hn : 1 ≤ n) :
-    Function.Injective (GeneralLinearGroup.scalar (Fin n) : Kˣ →* GL (Fin n) K) := by
-  intro c d hcd
-  have h1 := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩) hcd
-  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h1
-  exact Units.ext h1
-
 theorem mul_cube_of_comm {R : Type*} [Ring R] [Algebra K R] {X Y : R} {κ : K}
     (hXY : X * Y = κ • (Y * X)) : X * (Y * Y * Y) = κ ^ 3 • (Y * Y * Y * X) := by
   have e2 : X * (Y * Y) = κ ^ 2 • (Y * Y * X) := by
@@ -219,7 +208,7 @@ theorem cube_mul_of_comm (hn : 1 ≤ n) {g g' : GL (Fin n) K} {c : Kˣ}
     (hg3 : ∃ d : Kˣ, g' ^ 3 = GeneralLinearGroup.scalar (Fin n) d) :
     (g * g') ^ 3 = g ^ 3 * g' ^ 3 := by
   have hgg' : (g : Matrix (Fin n) (Fin n) K) * g' = (c : K) • ((g' : Matrix (Fin n) (Fin n) K) * g) := by
-    rw [← Units.val_mul, hgg, coe_scalar_mul, Units.val_mul]
+    rw [← Units.val_mul, hgg, val_scalar_mul_eq_smul, Units.val_mul]
   have hc3 := cube_eq_one_of_comm hn hgg' hg3
   have hc0 : (c : K) ≠ 0 := c.ne_zero
   apply Units.ext
@@ -382,7 +371,7 @@ theorem diag_mul_swap_comm {D : Matrix (Fin n) (Fin n) K} (hD : D.IsDiag) {i₀ 
     D * (Equiv.swap i₀ i₁).permMatrix K = (Equiv.swap i₀ i₁).permMatrix K * D := by
   rw [← hD.diagonal_diag]
   ext a b
-  rw [Matrix.diagonal_mul, Matrix.mul_diagonal, CFSG.RankThree.Classical.permMatrix_apply']
+  rw [Matrix.diagonal_mul, Matrix.mul_diagonal, permMatrix_apply]
   split_ifs with hab
   · rw [mul_one, one_mul, ← hab]
     simp only [Matrix.diag_apply]
@@ -412,7 +401,7 @@ theorem exists_swap_involution [CharP K 2] (hn : 2 ≤ n) (W : GL (Fin n) K)
   set s : GL (Fin n) K := CFSG.RankThree.Classical.unitaryPermGL (Equiv.swap i₀ i₁) with hsdef
   have hmap : ((Equiv.swap i₀ i₁).permMatrix K).map h.bar = (Equiv.swap i₀ i₁).permMatrix K :=
     Matrix.ext fun a b => by
-      rw [Matrix.map_apply, CFSG.RankThree.Classical.permMatrix_apply']
+      rw [Matrix.map_apply, permMatrix_apply]
       split_ifs <;> simp
   have hs : s ∈ gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     refine mem_gramSU.2 ⟨?_, ?_⟩
@@ -435,7 +424,7 @@ theorem exists_swap_involution [CharP K 2] (hn : 2 ≤ n) (W : GL (Fin n) K)
       rw [e1, hc, (commute_scalar c W⁻¹).eq, mul_assoc, inv_mul_cancel, mul_one]
     have e2 := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) i₁ i₀) hsc
     simp only [hsdef, CFSG.RankThree.Classical.coe_unitaryPermGL,
-      CFSG.RankThree.Classical.permMatrix_apply', Equiv.swap_apply_right, ite_true,
+      permMatrix_apply, Equiv.swap_apply_right, ite_true,
       GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_ne _ h01.symm] at e2
     exact one_ne_zero e2
   · intro e hD hd
@@ -476,7 +465,7 @@ theorem exists_centralized_involution [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) (hn : 
     obtain ⟨c, hc⟩ := hcomm g hg z hz
     have hc' : (g : Matrix (Fin n) (Fin n) K) * z =
         (c : K) • ((z : Matrix (Fin n) (Fin n) K) * g) := by
-      rw [← Units.val_mul, hc, coe_scalar_mul, Units.val_mul]
+      rw [← Units.val_mul, hc, val_scalar_mul_eq_smul, Units.val_mul]
     have hc3 : (c : K) ^ 3 = 1 := cube_eq_one_of_comm hn1 hc' (hcube z hz)
     refine ⟨⟨c, (mem_rootsOfUnity 3 c).2
       (Units.ext (by rw [Units.val_pow_eq_pow_val, hc3, Units.val_one]))⟩, ?_⟩
@@ -498,7 +487,7 @@ theorem exists_centralized_involution [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) (hn : 
     obtain ⟨c, hc⟩ := hcomm x hxP y hyP
     have hc' : (x : Matrix (Fin n) (Fin n) K) * y =
         (c : K) • ((y : Matrix (Fin n) (Fin n) K) * x) := by
-      rw [← Units.val_mul, hc, coe_scalar_mul, Units.val_mul]
+      rw [← Units.val_mul, hc, val_scalar_mul_eq_smul, Units.val_mul]
     have hc1 : (c : K) ≠ 1 := by
       intro h1
       apply hxy
@@ -541,9 +530,9 @@ theorem exists_centralized_involution [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) (hn : 
       exact cube_mul_of_comm hn1 hc (hcube g' hg')
     let ψ : ↥P →* Kˣ :=
       { toFun := fun g => (hcs g).choose
-        map_one' := scalar_injective hn1 (by
+        map_one' := l937z_suu_scalar_units_injective hn1 (by
           rw [← (hcs 1).choose_spec, Subgroup.coe_one, one_pow, map_one])
-        map_mul' := fun g g' => scalar_injective hn1 (by
+        map_mul' := fun g g' => l937z_suu_scalar_units_injective hn1 (by
           rw [map_mul, ← (hcs g).choose_spec, ← (hcs g').choose_spec, ← (hcs (g * g')).choose_spec,
             Subgroup.coe_mul, hmul3 g g.2 g' g'.2]) }
     have hψ : ∀ g : ↥P, (g : GL (Fin n) K) ^ 3 = GeneralLinearGroup.scalar (Fin n) (ψ g) :=
@@ -601,7 +590,7 @@ theorem exists_centralized_involution [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) (hn : 
       have hDg : D g = ((d : Kˣ) : K) •
           ((W⁻¹ * a * W : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
         simp only [hDdef]
-        rw [hconjga, coe_scalar_mul]
+        rw [hconjga, val_scalar_mul_eq_smul]
       rw [hDg]
       exact hDa.smul _
     have hDmul : ∀ g g' : ↥P, D (g * g') = D g * D g' := fun g g' => by
@@ -691,12 +680,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ} (h : UnitaryFieldData p f K)
 
-theorem scalar_mem_primeFormUnitary {z : Kˣ} (hz : h.norm (z : K) = 1) :
-    GeneralLinearGroup.scalar (Fin n) z ∈
-      primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-  rw [mem_primeFormUnitary, GeneralLinearGroup.coe_scalar, scalar_barTranspose_mul_mul, hz,
-    one_smul]
-
 theorem exists_scalar_of_conjHom_eq_one (hn : 3 ≤ n)
     {A : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)}
     (hA : primeFormConjHom h _ A = 1) :
@@ -726,7 +709,7 @@ theorem starConcl_of_le_primeFormD [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) (hn : 3 �
     congrArg Subtype.val (hD.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hZ : ∀ z : Kˣ, h.norm (z : K) = 1 → GeneralLinearGroup.scalar (Fin n) z ∈ P := by
     intro z hz
-    have hzU := scalar_mem_primeFormUnitary h (n := n) hz
+    have hzU := UnitaryHigher.scalar_mem_primeFormUnitary_one h (n := n) hz
     refine (hmemP ⟨_, hzU⟩).2 ?_
     rw [hcdef, CFSG.RankThree.Classical.primeFormConjHom_scalar h n z hzU]
     exact one_mem D
@@ -894,11 +877,6 @@ theorem starConcl_two (h : UnitaryFieldData p f K) (hp : p = 2) (hf : f = 1) (hn
   have h3 : θ ^ 3 = 1 := by rw [← map_pow, hD.2 β hβ, map_one]
   calc θ = θ ^ 3 * (θ ^ 2)⁻¹ := by group
     _ = 1 := by rw [h3, h2, one_mul, inv_one]
-
-theorem mulAut_congr_eq {G : Type*} [Group G] (φ α : MulAut G) :
-    MulAut.congr φ α = φ * α * φ⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 theorem starConcl_eight (h : UnitaryFieldData p f K) (hp : p = 2) (hf : f = 3) (hn : 4 ≤ n)
     (D : Subgroup (MulAut (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))))

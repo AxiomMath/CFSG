@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTWDNatCheck2
 public import Certificates.Data.Kernel.TWDK
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -91,29 +93,9 @@ theorem twDot_add_left (a b v : GGDepAE p N) :
     ggDepAdot (a + b) v = ggDepAdot a v + ggDepAdot b v := by
   simp [ggDepAdot, add_mul, Finset.sum_add_distrib]
 
-theorem twDot_smul_left (k : ZMod p) (a v : GGDepAE p N) :
-    ggDepAdot (k • a) v = k * ggDepAdot a v := by
-  simp [ggDepAdot, Finset.mul_sum, mul_assoc]
-
-theorem twDot_sub_left (a b v : GGDepAE p N) :
-    ggDepAdot (a - b) v = ggDepAdot a v - ggDepAdot b v := by
-  simp [ggDepAdot, sub_mul, Finset.sum_sub_distrib]
-
-theorem twDot_add_right (a v w : GGDepAE p N) :
-    ggDepAdot a (v + w) = ggDepAdot a v + ggDepAdot a w := by
-  simp [ggDepAdot, mul_add, Finset.sum_add_distrib]
-
-theorem twDot_sub_right (a v w : GGDepAE p N) :
-    ggDepAdot a (v - w) = ggDepAdot a v - ggDepAdot a w := by
-  simp [ggDepAdot, mul_sub, Finset.sum_sub_distrib]
-
 theorem twDot_smul_right (k : ZMod p) (a v : GGDepAE p N) :
     ggDepAdot a (k • v) = k * ggDepAdot a v := by
   simp [ggDepAdot, Finset.mul_sum, mul_left_comm]
-
-theorem twDot_single_right (a : GGDepAE p N) (k : Fin N) :
-    ggDepAdot a (Pi.single k 1) = a k := by
-  simp [ggDepAdot, Pi.single_apply]
 
 theorem twDot_single_left (k : Fin N) (v : GGDepAE p N) :
     ggDepAdot (Pi.single k 1) v = v k := by
@@ -150,11 +132,11 @@ theorem twA_short (i : Fin (N - 1)) (hi : i.val + 2 < N) :
 
 theorem twDot_h_short (f : GGDepAE p N) (i : Fin (N - 1)) (hi : i.val + 2 < N) :
     ggDepAdot f (ggDepAh p N i) = vAt f i.val - vAt f (i.val + 1) := by
-  rw [twH_short i hi, twDot_sub_right, twDot_single_right, twDot_single_right, vAt_lt, vAt_lt]
+  rw [twH_short i hi, l05nNA_dot_sub, l05nNA_dot_single, l05nNA_dot_single, vAt_lt, vAt_lt]
 
 theorem twDot_A_short (v : GGDepAE p N) (i : Fin (N - 1)) (hi : i.val + 2 < N) :
     ggDepAdot (ggDepAα p N i) v = vAt v i.val - vAt v (i.val + 1) := by
-  rw [twA_short i hi, twDot_sub_left, twDot_single_left, twDot_single_left, vAt_lt, vAt_lt]
+  rw [twA_short i hi, l05nNB_dot_sub_left, twDot_single_left, twDot_single_left, vAt_lt, vAt_lt]
 
 theorem twDot_A_x (hN : 1 ≤ N) (i : Fin (N - 1)) : ggDepAdot (ggDepAα p N i) (ggDepAx p N) = 0 := by
   rw [twDot_x hN, vAt_lt _ (by omega : N - 1 < N)]
@@ -199,18 +181,18 @@ theorem twT_apply (ψ v : GGDepAE p N) : twT ψ v = v + ggDepAdot ψ v • ggDep
 
 theorem twDot_twT (f ψ v : GGDepAE p N) :
     ggDepAdot f (twT ψ v) = ggDepAdot (f + ggDepAdot f (ggDepAx p N) • ψ) v := by
-  rw [twT_apply, twDot_add_right, twDot_smul_right, twDot_add_left, twDot_smul_left]
+  rw [twT_apply, l05nNA_dot_add, twDot_smul_right, twDot_add_left, l05nNB_dot_smul_left]
   ring
 
 theorem twT_comp (ψ ψ' : GGDepAE p N) (h : ψ + (1 + ggDepAdot ψ (ggDepAx p N)) • ψ' = 0) :
     twT ψ * twT ψ' = 1 := by
   apply LinearMap.ext
   intro v
-  rw [mul_apply_eq_comp, one_apply_eq_self, twT_apply ψ, twT_apply ψ', twDot_add_right,
+  rw [mul_apply_eq_comp, one_apply_eq_self, twT_apply ψ, twT_apply ψ', l05nNA_dot_add,
     twDot_smul_right]
   have h2 : ggDepAdot (ψ + (1 + ggDepAdot ψ (ggDepAx p N)) • ψ') v = 0 := by
     rw [h]; simp [ggDepAdot]
-  rw [twDot_add_left, twDot_smul_left] at h2
+  rw [twDot_add_left, l05nNB_dot_smul_left] at h2
   have h3 : ggDepAdot ψ' v + (ggDepAdot ψ v + ggDepAdot ψ' v * ggDepAdot ψ (ggDepAx p N)) = 0 := by
     linear_combination h2
   rw [add_assoc, ← add_smul, h3, zero_smul, add_zero]
@@ -220,7 +202,7 @@ theorem twT_comm (ψ c f : GGDepAE p N) (hψc : ggDepAdot ψ c = 0)
     twT ψ * ggDepARefl c f = ggDepARefl c f * twT ψ := by
   apply LinearMap.ext
   intro v
-  simp only [mul_apply_eq_comp, l05nPT_refl_apply, twT_apply, twDot_sub_right, twDot_add_right,
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, twT_apply, l05nNA_dot_sub, l05nNA_dot_add,
     twDot_smul_right, hψc, hfx, mul_zero, sub_zero, add_zero]
   abel
 
@@ -471,10 +453,6 @@ theorem twChainA (hN : 5 ≤ N) (pos : GGTWPos) (c0 : ℕ) (n : ZMod p) (v : GGD
   have := hv ⟨k, by omega⟩ hJ
   rwa [twDot_h_short v ⟨k, by omega⟩ hk] at this
 
-theorem twNat_eq {x y : ℕ} (hx : x < p) (hy : y < p) (h : (x : ZMod p) = (y : ZMod p)) : x = y := by
-  have hv := congrArg ZMod.val h
-  rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at hv
-
 theorem twNDot_eq [Fact p.Prime] {la lh : List ℕ} (hla : la.length = N) (hlh : lh.length = N)
     {k : ℕ} (hk : k < p)
     (h : ggDepAdot (ggDepANToZ p N la) (ggDepANToZ p N lh) = (k : ZMod p)) :
@@ -522,15 +500,6 @@ theorem mem_kInner {pos : ℕ} {o : GGDepANPair} {a b t u : ℕ} (ha : a < p) (h
   rw [ite_eq_left (beq_iff_eq.mpr h1), List.mem_filterMap]
   exact ⟨u, List.mem_range.mpr hu, by simp [h2, h3]⟩
 
-theorem twPat1_wit {pos : GGTWPos} {c0 : ℕ} {m n : ℤ} (h : GGTWPat1 N pos c0 m n) :
-    ∃ mi ni : ℕ, (mi = 1 ∨ mi = 2) ∧ (ni = 1 ∨ ni = 2) ∧ m = -(mi : ℤ) ∧ n = -(ni : ℤ) := by
-  obtain ⟨hm, hn⟩ := ggTWPat1_mn h
-  rcases hm with rfl | rfl <;> rcases hn with rfl | rfl
-  · exact ⟨1, 1, Or.inl rfl, Or.inl rfl, rfl, rfl⟩
-  · exact ⟨1, 2, Or.inl rfl, Or.inr rfl, rfl, rfl⟩
-  · exact ⟨2, 1, Or.inr rfl, Or.inl rfl, rfl, rfl⟩
-  · exact ⟨2, 2, Or.inr rfl, Or.inr rfl, rfl, rfl⟩
-
 theorem twPosNat_mem (pos : GGTWPos) : ggTWPosNat pos = 0 ∨ ggTWPosNat pos = 1 := by
   cases pos <;> simp [ggTWPosNat]
 
@@ -540,7 +509,7 @@ theorem twdk_cells1 [Fact p.Prime] (hp2 : p ≠ 2) (hpN : p ∣ N) (hN : 5 ≤ N
     (hS : ∀ i < S.length, kSingleAt p N F S i = true) : GGTWDCells1 p N := by
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   intro pos c0 m n hpat ha αa hpair hdot hx
-  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := twPat1_wit hpat
+  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := l05nLC_pat1_wit hpat
   have hpatB := (ggTWNPat1B_iff pos c0.val mi ni hmi hni).mpr hpat
   obtain ⟨wits, idx, hchk⟩ := single_of_cover hC hS (ggTWPosNat pos) c0.val mi ni
     (twPosNat_mem pos) c0.isLt hmi hni hpatB

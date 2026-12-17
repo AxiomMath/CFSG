@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.H158KT
 public import CFSG.Quasithin.Background.H158UTrio
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -137,36 +139,6 @@ theorem Kperm_le_pCoreOf :
   rw [Subgroup.map_subgroupOf_eq_of_le hle] at this
   exact this
 
-theorem s3_key : ∀ x : Equiv.Perm (Fin 3), (∀ c : Equiv.Perm (Fin 3), (x * (c * x * c⁻¹)) ^ 2 = 1) →
-    x = 1 := by
-  decide +kernel
-
-theorem s3_normal_two_trivial (N : Subgroup (Equiv.Perm (Fin 3))) [hN : N.Normal]
-    (hP : IsPGroup 2 ↥N) : N = ⊥ := by
-  have hsq : ∀ x ∈ N, x ^ 2 = 1 := by
-    intro x hx
-    obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-    have hk' : x ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-    have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-    have h2 : orderOf x ∣ 6 := by
-      have := orderOf_dvd_natCard x
-      rwa [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at this
-    obtain ⟨j, -, hjo⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-    have hj : j ≤ 1 := by
-      by_contra hcon
-      push Not at hcon
-      have h4 : 2 ^ 2 ∣ orderOf x := hjo ▸ (pow_dvd_pow 2 hcon)
-      have := h4.trans h2
-      omega
-    have : orderOf x ∣ 2 := by
-      rw [hjo]
-      exact (pow_dvd_pow 2 hj).trans (by norm_num)
-    exact orderOf_dvd_iff_pow_eq_one.1 this
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  refine s3_key x fun c => hsq _ (N.mul_mem hx (hN.conj_mem x hx c))
-
 @[expose] noncomputable def trioHom (hSP : stabUTP ≤ trioP) : ↥stabUTP →* Equiv.Perm (Fin 3) :=
   (blockHom (lab := lab) (rep := trRep) lab_trRep).comp (Subgroup.inclusion hSP)
 
@@ -212,7 +184,7 @@ theorem pCoreOf_le_trQ :
   have hN : ((CFSG.pCore 2 ↥stabUTP).map (trioHom hSP)).Normal :=
     hQn.map _ (trioHom_surjective hSP)
   have hP : IsPGroup 2 ↥((CFSG.pCore 2 ↥stabUTP).map (trioHom hSP)) := hQp.map _
-  have hbot := s3_normal_two_trivial _ hP
+  have hbot := normal_isPGroup_perm_three_eq_bot _ hP
   rintro σ ⟨q, hq, rfl⟩
   have h1 : trioHom hSP q = 1 := by
     have : trioHom hSP q ∈ (CFSG.pCore 2 ↥stabUTP).map (trioHom hSP) := ⟨q, hq, rfl⟩

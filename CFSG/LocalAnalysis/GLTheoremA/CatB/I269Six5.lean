@@ -57,8 +57,8 @@ theorem T1_bot {Ê J : Subgroup M6} (hperf : ⁅J, J⁆ = J)
     intro i
     simp only [δ]
     split_ifs
-    · rw [div_pow, f4_cube x1 hx1, f4_cube a ha0, div_one]
-    · rw [div_pow, f4_cube x2 hx2, f4_cube b hb0, div_one]
+    · rw [div_pow, Monster.B.Classical.ThreePlane.cube_eq_one x1 hx1, Monster.B.Classical.ThreePlane.cube_eq_one a ha0, div_one]
+    · rw [div_pow, Monster.B.Classical.ThreePlane.cube_eq_one x2 hx2, Monster.B.Classical.ThreePlane.cube_eq_one b hb0, div_one]
     · exact one_pow 3
   have hδconst : ∀ i j, d i = d j → δ i = δ j := by
     intro i j hij

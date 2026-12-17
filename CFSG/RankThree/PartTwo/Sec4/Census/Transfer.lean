@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Census.Criteria
 import CFSG.RankThree.PartOne.Census3.Interface
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -34,7 +35,7 @@ theorem sectionFourHyp_of_mulEquiv {X Y : Type} [Group X] [Finite X] [Group Y] [
 theorem sectionFourHyp_of_section (h41 : Item4_1) {G : Type} [Group G] [Finite G]
     (hG : SectionFourHyp G) (H : Subgroup G) (N : Subgroup H) [N.Normal]
     (hq : IsQuasisimple (H ⧸ N)) : SectionFourHyp (H ⧸ N) := by
-  obtain ⟨⟨hlt, h3⟩, -⟩ := h41 G hG H N (CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hq)
+  obtain ⟨⟨hlt, h3⟩, -⟩ := h41 G hG H N (WholeGroup.layer_eq_top_of_isQuasisimple hq)
   refine ⟨CFSG.SectionRank.K_group_section_closure_inCatalog hG.kGroup H N (MulEquiv.refl _),
     evenRank_le_of_localRank_le fun p hp hp2 => ?_, hlt⟩
   by_cases hp3 : p = 3

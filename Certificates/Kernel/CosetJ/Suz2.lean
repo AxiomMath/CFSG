@@ -73,25 +73,13 @@ theorem bval_rep1 {G : Type*} [Group G] (g : ℕ → G) :
   | 0 => by simp [bval]
   | n + 1 => by
     have h1 : wLet (rep1 (n + 1)) 0 = 1 := by
-      rw [wLet_eq, Nat.mul_zero, pow_zero, Nat.div_one, rep1]
+      rw [KernelCo2.wLet_eq, Nat.mul_zero, pow_zero, Nat.div_one, rep1]
       omega
     have h2 : rep1 (n + 1) / 256 = rep1 n := by
       rw [rep1]
       omega
     rw [bval_succ, h1, h2, bval_rep1 g n, pow_succ']
     rfl
-
-theorem card_le_step' {G : Type*} [Group G] {H K : Subgroup G} {N M : ℕ}
-    (h : H.relIndex K ≠ 0 ∧ H.relIndex K ≤ N) (hH : Nat.card H ≠ 0 ∧ Nat.card H ≤ M) :
-    Nat.card K ≠ 0 ∧ Nat.card K ≤ N * M := by
-  have hfin : Finite H := Nat.finite_of_card_ne_zero hH.1
-  have hle : Nat.card (H ⊓ K : Subgroup G) ≤ Nat.card H := Subgroup.card_le_of_le inf_le_left
-  have h0 : Nat.card (H ⊓ K : Subgroup G) ≠ 0 := by
-    have : Finite (H ⊓ K : Subgroup G) := Finite.of_injective _
-      (Subgroup.inclusion_injective (inf_le_left : H ⊓ K ≤ H))
-    exact Nat.card_pos.ne'
-  rw [← Subgroup.inf_relIndex_right] at h
-  exact KB.card_le_step ⟨inf_le_right, h⟩ ⟨h0, hle.trans hH.2⟩
 
 theorem card : SuzCardP2 := by
   have hT : (Subgroup.closure ((fun j => bval gen (wWord (CFSG.KD.CJSuz2T.selST j))
@@ -129,7 +117,7 @@ theorem card : SuzCardP2 := by
       omega
     rw [e1, Set.image_singleton]
   rw [← eW] at hcyc
-  have cT := card_le_step' hT hcyc
+  have cT := KernelCo1.card_le_step' hT hcyc
   have hm : (subsetOf (subsetOf gcS [0, 1, 2, 3, 4, 6]).length [0, 1, 2, 3, 4]).length = 5 := rfl
   have e10 : {g : ℕ | 2 * g < 10} =
       {g | g < (subsetOf (subsetOf gcS [0, 1, 2, 3, 4, 6]).length [0, 1, 2, 3, 4]).length} := by

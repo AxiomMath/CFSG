@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S9SevenI
 public import CFSG.LargeExtraspecial.S111ADisj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -82,7 +84,7 @@ theorem swap : Pair111 S (h * g) (A.map (MulAut.conj h).toMonoidHom) h⁻¹ k' k
   disj := inf_map_conj_symm P.disj
   mem := P.mem'
   ne := P.ne'
-  mem' := by rw [map_conj_inv_map_conj]; exact P.mem
+  mem' := by rw [conj_conj_inv]; exact P.mem
   ne' := P.ne
 
 theorem memQ : k * S.z * k⁻¹ ∈ S.QG := P.cfg.inc.le_QG P.mem

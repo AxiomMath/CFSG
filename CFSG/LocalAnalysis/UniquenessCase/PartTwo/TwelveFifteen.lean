@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveFifteenA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.LocalAnalysis.UniquenessCase.UC22DataExt
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEight
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +25,7 @@ theorem eq_or_eq_of_inCalV0 {M V₀ V V₁ V₂ : Subgroup G} (h0 : InCalV0 M V�
   have key : ∀ V' : Subgroup G, M ≤ normalizer (V' : Set G) → V' ≤ V → ¬ V' ≤ V₀ →
       V = V' := by
     intro V' hM' hV'V hnot
-    obtain ⟨v, hv, hv0⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+    obtain ⟨v, hv, hv0⟩ := not_le_iff_exists_mem_notMem.1 hnot
     have h1 := hgen v (hV'V hv) hv0
     refine le_antisymm ?_ hV'V
     rw [← h1, closure_le]
@@ -59,12 +60,12 @@ theorem inCalW_of_le (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) {U V : Sub
     have := (D.sig_prime p hp).2
     omega
   have hP9 : 9 ≤ Nat.card P := le_trans (by nlinarith) hP2
-  have hUel : IsElemAbelian 2 U := uc22p22n_isElemAbelian_of_le hUV hV.2.2.2
+  have hUel : IsElemAbelian 2 U := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hUV hV.2.2.2
   have hU8 : 8 ≤ Nat.card U := by
     have h4 : ¬ Nat.card U ≤ 4 := fun h4 =>
       uc22p22nb_false_of_card_le_four (hPM.trans hMU) hPU h4 hP9
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hUel)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hUel)
     rw [hk] at h4 ⊢
     by_contra h8'
     have hk3 : k < 3 := by
@@ -120,20 +121,20 @@ theorem exists_isTI_sup_eq (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   have hU₂V : U₂ ≤ V := hU₂.trans h2V
   have hU₀W : InCalW D.M D.T (U₁ ⊔ U₂) :=
     TwelveFifteen.inCalW_of_le D hx h61 hVW hTI (sup_le hU₁V hU₂V)
-      (TwelveFifteen.le_normalizer_sup hMU₁ hMU₂) hC
+      (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hMU₁ hMU₂) hC
   have hVU : V = U₁ ⊔ U₂ := (hWs.2 _ hU₀W (sup_le hU₁V hU₂V)).symm
-  have hel₁ : IsElemAbelian 2 U₁ := uc22p22n_isElemAbelian_of_le hU₁V hVc.2.2.2
-  have hel₂ : IsElemAbelian 2 U₂ := uc22p22n_isElemAbelian_of_le hU₂V hVc.2.2.2
+  have hel₁ : IsElemAbelian 2 U₁ := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hU₁V hVc.2.2.2
+  have hel₂ : IsElemAbelian 2 U₂ := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hU₂V hVc.2.2.2
   have hred : TwoReduced D.M (U₁ ⊔ U₂) := hVU ▸ hVW.2.2
   have hred' : TwoReduced D.M (U₂ ⊔ U₁) := by rw [sup_comm]; exact hred
   have htr₁ : TwoReduced D.M U₁ := by
-    refine TwelveFifteen.twoReduced_of_forall_eq (uc22p22e_isPGroup_of_elem hel₁) hMU₁ hMU₂
+    refine TwelveFifteen.twoReduced_of_forall_eq (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hel₁) hMU₁ hMU₂
       hred fun U' hU' hMU' hCU' => ?_
     have hle := hmin (U', U₂) ⟨hU'.trans hU₁, hU₂, hMU', hMU₂, by rw [hVU]; exact hCU'⟩
     simp only at hle
     exact Subgroup.eq_of_le_of_card_ge hU' (by omega)
   have htr₂ : TwoReduced D.M U₂ := by
-    refine TwelveFifteen.twoReduced_of_forall_eq (uc22p22e_isPGroup_of_elem hel₂) hMU₂ hMU₁
+    refine TwelveFifteen.twoReduced_of_forall_eq (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hel₂) hMU₂ hMU₁
       hred' fun U' hU' hMU' hCU' => ?_
     have hle := hmin (U₁, U') ⟨hU₁, hU'.trans hU₂, hMU₁, hMU', by
       rw [hVU, sup_comm U₁ U₂, sup_comm U₁ U']; exact hCU'⟩

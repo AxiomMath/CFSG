@@ -158,3 +158,53 @@ def alphaLetter (l : ℤ) : OLq :=
 theorem alphaWord_cons (l : ℤ) (w : List ℤ) : alphaWord (l :: w) = alphaLetter l * alphaWord w := rfl
 
 end CFSG.Monster.B.Co2
+
+namespace CFSG.Monster.B.TwoA.Sp8
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.B.Short
+open CFSG.Monster.B
+open CFSG.Monster.VisCert
+open CFSG.Monster.B.Co2
+
+public theorem decW_actD (n : ℕ) (rows : Array ℕ) (c : ℕ) :
+    decW (Native.actD n rows c) =
+      ∑ i ∈ Finset.range n, if c.testBit i then decW rows[i]! else 0 := by
+  rw [Native.actD, xorHom_actGo decW decW_xor, decW_zero, zero_add]
+
+end CFSG.Monster.B.TwoA.Sp8
+
+namespace CFSG.Monster.B.TwoA.Unitary
+open CFSG.Monster
+open CFSG.Monster.B.Short
+open CFSG.Monster.B.Co2
+
+public theorem add_self_W (x : Wv v0) : x + x = 0 := by
+  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
+
+end CFSG.Monster.B.TwoA.Unitary
+
+namespace CFSG.Monster.Tri.Leech
+open CFSG.Monster
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.VisCert
+open CFSG.Monster.B.Co2
+
+public theorem dec_12288 : dec 12288 = v0 := vShort_eq_v0
+
+end CFSG.Monster.Tri.Leech
+
+namespace CFSG.Monster.B.TwoA.Unitary
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.B.Short
+open CFSG.Monster.B.Co2
+open scoped TensorProduct
+
+public theorem neg_W (x : Wv v0) : -x = x := by
+  have h : x + x = 0 := by rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
+  exact neg_eq_of_add_eq_zero_right h
+
+end CFSG.Monster.B.TwoA.Unitary

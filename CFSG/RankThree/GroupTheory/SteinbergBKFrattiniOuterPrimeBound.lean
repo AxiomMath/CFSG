@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.SelfCentralizingCoreAutomorphisms
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ theorem card_mulAut_dvd_pow_mul_card_GL {q : ℕ} [Fact q.Prime] {P : Type*} [Gr
   have : Finite (MulAut P) := Finite.of_injective _ (DFunLike.coe_injective (F := MulAut P))
   obtain ⟨-, hcomm, hpow, -, -⟩ := CFSG.GroupTheory.frattini_elementary_quotient hP
   obtain ⟨-, hker⟩ := CFSG.GroupTheory.frattini_automorphism_kernel hP
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (fun a b => hcomm.is_comm.comm a b) hpow hd
   set ρ := quotientAutomorphism (frattini P) with hρ
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hker
@@ -43,7 +44,7 @@ theorem pow_factorization_card_mulAut_dvd {p q : ℕ} [Fact p.Prime] [Fact q.Pri
   have hA0 : Nat.card (MulAut P) ≠ 0 := Nat.card_pos.ne'
   refine pow_dvd_pow p ?_
   have h := (Nat.factorization_le_iff_dvd hA0 (mul_ne_zero hq0 hGL)).mpr hk p
-  rw [Nat.factorization_mul hq0 hGL, Finsupp.add_apply, Nat.factorization_pow,
+  rw [Nat.factorization_mul hq0 hGL, add_apply, Nat.factorization_pow,
     (Fact.out : q.Prime).factorization] at h
   simpa [hpq] using h
 

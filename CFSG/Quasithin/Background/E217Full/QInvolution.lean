@@ -11,17 +11,6 @@ open CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
 
-theorem mem_fixV_zpowers {z : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers z) ↔ z v = v := by
-  constructor
-  · intro h
-    exact h z (Subgroup.mem_zpowers z)
-  · intro h x hx
-    have : Subgroup.zpowers z ≤ MulAction.stabilizer (MulAut V) v := by
-      rw [Subgroup.zpowers_le]
-      exact h
-    exact this hx
-
 theorem commSeries_zpowers_three [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {z : MulAut V}
     (hz : z * z = 1) : commSeries (Subgroup.zpowers z) 3 = ⊥ := by
   have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact hz
@@ -64,7 +53,7 @@ theorem index_fixV_zpowers [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hV16 : Nat.ca
     apply hz1
     ext v
     have hv : v ∈ fixV (Subgroup.zpowers z) := by rw [h1]; exact Subgroup.mem_top v
-    rw [mem_fixV_zpowers] at hv
+    rw [mem_fixV_zpowers_iff_apply] at hv
     rw [hv, MulAut.one_apply]
   rw [hj] at hne ⊢
   have hj2 : j ≤ 2 := by omega

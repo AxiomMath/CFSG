@@ -13,7 +13,7 @@ namespace FiveTransitive.Degree60FiveCycle
 theorem exists_even_five_cycle
     (X : Type) [Fintype X] [DecidableEq X] (hcard : 5 ≤ Fintype.card X) :
     ∃ g : Equiv.Perm X, g ∈ alternatingGroup X ∧ orderOf g = 5 ∧
-      g.support.card = 5 ∧
+      g.supportFinset.card = 5 ∧
       Fintype.card (Function.fixedPoints g) = Fintype.card X - 5 := by
   classical
   obtain ⟨e⟩ : Nonempty (Fin 5 ↪ X) := Function.Embedding.nonempty_of_card_le (by simpa using hcard)
@@ -37,8 +37,8 @@ theorem exists_even_five_cycle
     · exact h
     · rw [h] at hsign5
       norm_num at hsign5
-  have hs : g.support.card = 5 := by
-    change (c.viaEmbedding e).support.card = 5
+  have hs : g.supportFinset.card = 5 := by
+    change (c.viaEmbedding e).supportFinset.card = 5
     rw [SmallSupportSeven.support_card_viaEmbedding]
     decide
   refine ⟨g,Equiv.Perm.mem_alternatingGroup.mpr hsign,hg,hs,?_⟩

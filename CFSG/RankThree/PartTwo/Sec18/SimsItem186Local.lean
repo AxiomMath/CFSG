@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec18.Item186Three
 import CFSG.RankThree.PartTwo.Sec18.Item186Rank
 import CFSG.RankThree.PartTwo.Sec18.SylowPlane
 import CFSG.RankThree.PartTwo.Sec5.Items52
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -27,7 +28,7 @@ theorem mem_oTwoComponentsIn_of_le (hAlt : Item182Alt1At H) (h : Sec18Std G A M)
   have hXH : CFSG.Open.pCoreOf 2 X ≤ CFSG.Open.pCoreOf 2 H :=
     le_pCoreOf_of_mem_scriptHStar h hH (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
       (hHX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H
   have hQK : CFSG.Open.pCoreOf 2 K ≤ Subgroup.normalizer (L : Set G) :=
     (pCoreOf_le_pCoreOf_of_mem_oTwoComponentsIn hK).trans
       (hXH.trans ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hHL))
@@ -60,7 +61,7 @@ theorem pCoreOf_perfectResidual_ne_bot (hAlt : Item182Alt1At H) (h : Sec18Std G 
   have hX : CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (Q : Set G)) := ⟨Q, hH2, hQ2, rfl⟩
   exact Late.pCoreOf_ne_bot_of_mem_oTwoComponentsIn h.charTwoType hX
     (mem_oTwoComponentsIn_of_le hAlt h hH (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
-      (normalizer_ne_top_of_isPGroup_two h.nonabelian hQ2 hH2))
+      (SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonabelian hQ2 hH2))
 
 theorem pCoreOf_ne_bot_of_isCoatom (hAlt : Item182Alt1At H) (h : Sec18Std G A M)
     (hH : H ∈ scriptHStar A M) (hH2 : CFSG.Open.pCoreOf 2 H ≠ ⊥) {X : Subgroup G}
@@ -76,7 +77,7 @@ theorem eq_normalizer_of_isCoatom (hAlt : Item182Alt1At H) (h : Sec18Std G A M)
     X = Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) := by
   have : IsSimpleGroup G := h.isSimpleGroup
   rcases hX.le_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X) with htop | heq
-  · exact absurd htop (normalizer_ne_top_of_isPGroup_two h.nonabelian
+  · exact absurd htop (SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonabelian
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
       (pCoreOf_ne_bot_of_isCoatom hAlt h hH hH2 hX hHX))
   · exact heq.symm
@@ -170,7 +171,7 @@ theorem scriptN_eq (h1812 : Item181_2) (h184 : Item184_1) (hAlt : Item182Alt1At 
     exact eq_normalizer_perfectResidual_of_isCoatom h1812 h184 hAlt hH hHs hH2 hX hHX
   · rintro rfl
     exact ⟨isCoatom_normalizer h1812 h184 hAlt hH hHs hH2,
-      le_normalizer_inSubgroup_perfectResidual H⟩
+      Sec6.le_normalizer_residual H⟩
 
 theorem isMaximalTwoLocal_normalizer (h1812 : Item181_2) (h184 : Item184_1)
     (hAlt : Item182Alt1At H) (hH : Sec18H G A M H c) (hHs : H ∈ scriptHStar A M)
@@ -180,13 +181,13 @@ theorem isMaximalTwoLocal_normalizer (h1812 : Item181_2) (h184 : Item184_1)
   have : IsSimpleGroup G := h.isSimpleGroup
   set N := Subgroup.normalizer (inSubgroup perfectResidual H : Set G) with hN
   have hNc := isCoatom_normalizer h1812 h184 hAlt hH hHs hH2
-  have hHN : H ≤ N := le_normalizer_inSubgroup_perfectResidual H
+  have hHN : H ≤ N := Sec6.le_normalizer_residual H
   refine ⟨⟨CFSG.Open.pCoreOf 2 N, pCoreOf_ne_bot_of_isCoatom hAlt h hHs hH2 hNc hHN,
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N,
     eq_normalizer_of_isCoatom hAlt h hHs hH2 hNc hHN⟩, fun Y hNY hY => ?_⟩
   obtain ⟨P, hP1, hP2, hYP⟩ := hY
   have hYtop : Y = ⊤ := hNc.2 Y hNY
-  exact normalizer_ne_top_of_isPGroup_two h.nonabelian hP2 hP1 (hYP ▸ hYtop)
+  exact SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonabelian hP2 hP1 (hYP ▸ hYtop)
 
 theorem normalizer_le_normalizer (h1812 : Item181_2) (h1813 : Item181_3) (h184 : Item184_1)
     (hAlt : Item182Alt1At H) (hH : Sec18H G A M H c) (hHs : H ∈ scriptHStar A M)
@@ -206,11 +207,11 @@ theorem normalizer_le_normalizer (h1812 : Item181_2) (h1813 : Item181_3) (h184 :
     hC1 ((Subgroup.map_eq_bot_iff_of_injective C (Subgroup.subtype_injective S)).mp hb)
   obtain ⟨X, hX, hCX⟩ := (IsCoatomic.eq_top_or_exists_le_coatom
     (Subgroup.normalizer (C' : Set G))).resolve_left
-    (normalizer_ne_top_of_isPGroup_two h.nonabelian hC'2 hC'1)
+    (SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonabelian hC'2 hC'1)
   have hXeq := eq_normalizer_perfectResidual_of_isCoatom h1812 h184 hAlt hH hHs hH2 hX
     (hHC.trans hCX)
   have := hCc
-  exact (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic C).trans
+  exact (Holt.General.NoRelevant.normalizer_le_normalizer_map C).trans
     (hCX.trans hXeq.le)
 
 theorem mem_maxInvariantPiSubgroups (h1812 : Item181_2) (h1813 : Item181_3) (h184 : Item184_1)

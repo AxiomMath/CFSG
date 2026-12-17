@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDefiningComponent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem unitary_defining_prime_actual_component_parameter_restriction {X : Type}
   obtain ⟨⟨-, hf, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := hmod
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   obtain ⟨φ, hφ, hker⟩ :=
-    CFSG.RankThree.CentralLift.exists_top_cover (e.trans (unitaryPSUEquiv h (by omega)).symm)
+    exists_top_cover (e.trans (unitaryPSUEquiv h (by omega)).symm)
   have hw := unitary_defining_prime_central_cover_two_local_rank_witness ⊤ h hp3 hn φ hφ hker
   rcases (show n = 3 ∨ n = 4 ∨ 5 ≤ n by omega) with rfl | rfl | h5
   · have h1 := hw.2.2.1 1 le_rfl (by norm_num)

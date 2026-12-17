@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NM22Model2
 public import CFSG.Quasithin.H13.L32NS7Model3
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -39,9 +40,6 @@ theorem oB_spec :
   · obtain ⟨y, hy, h1⟩ := List.any_eq_true.mp l
     exact ⟨y, hy, 1, List.mem_range.mpr (by norm_num), h1⟩
   · simpa [Std.HashSet.contains_ofList, List.contains_iff_mem] using a3 x hx
-
-theorem mem_zero_one {i : ℕ} (hi : i < 2) : i ∈ [0, 1] := by
-  interval_cases i <;> simp
 
 theorem oddOf_sub {M : List (List ℕ)} : ∀ x ∈ oddOf M, x ∈ M := fun _ hx =>
   (List.mem_filter.mp hx).1

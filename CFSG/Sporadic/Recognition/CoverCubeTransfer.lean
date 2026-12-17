@@ -54,7 +54,7 @@ theorem ker_eq_bot_of_sylow_subgroup {E S : Type} [Group E] [Finite E] [Group.Is
       (Nat.factorization_le_iff_dvd hM0 hE0).2 hMdvd 3
     have h2 : (Nat.card E).factorization 3 ≤ (Nat.card M).factorization 3 := by
       rw [hcardE, hcardM, Nat.factorization_mul hR0 hK0, Nat.factorization_mul hN0 hK0,
-        Finsupp.add_apply, Finsupp.add_apply]
+        add_apply, add_apply]
       omega
     omega
   obtain ⟨P⟩ : Nonempty (Sylow 3 M) := inferInstance

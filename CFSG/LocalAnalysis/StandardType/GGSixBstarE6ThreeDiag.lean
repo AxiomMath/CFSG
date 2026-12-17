@@ -79,12 +79,6 @@ theorem diag3Hyp_injective {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 = 1)
   intro x y h
   exact Multiplicative.toAdd.injective (Subtype.ext (Multiplicative.toAdd.injective h))
 
-theorem card_multiplicative_pi_zmod :
-    Nat.card (Multiplicative (Fin Tag.E6.rank → ZMod 3)) = 3 ^ 6 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin Tag.E6.rank → ZMod 3) ≃ _),
-    Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  rfl
-
 theorem card_vAd {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 = 1) :
     Nat.card (vAd (K := K) ζ hζ) = 3 ^ 6 := by
   unfold vAd

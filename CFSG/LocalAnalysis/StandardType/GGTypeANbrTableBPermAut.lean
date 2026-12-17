@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTypeA
 public import TauCeti.GroupTheory.Perm.FinThree.Basic
 public import CFSG.Mathlib.GroupTheory.Perm.S3Kernel
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -22,11 +25,11 @@ theorem perm_eq_one_of_pairVec_of_coprime (hd : 3 ≤ d) (hcp : Nat.Coprime d p)
       ∀ m, ggPairVec k l ζ (σ m) = c * ggPairVec k l ζ m) : σ = 1 := by
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hζ1 : ζ ≠ 1 := hζ.ne_one hp.one_lt
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   apply Equiv.ext
   intro k
   change σ k = k
-  obtain ⟨l, hlk⟩ := exists_ne_of_two hd k k
+  obtain ⟨l, hlk⟩ := exists_ne_ne hd k k
   obtain ⟨c, hc⟩ := h k l (Ne.symm hlk.1)
   have hprod : c ^ d = 1 := by
     have he := congrArg (fun v : Fin d → K => ∏ m, v m) (funext hc)
@@ -57,16 +60,6 @@ theorem perm_eq_one_of_pairVec_of_coprime (hd : 3 ≤ d) (hcp : Nat.Coprime d p)
     · simp [ggPairVec_apply, hsk, hsl] at he
       exact (hζ1 he.symm).elim
 
-private theorem exists_ne_of_three (hd : 4 ≤ d) (a b c : Fin d) :
-    ∃ x : Fin d, x ≠ a ∧ x ≠ b ∧ x ≠ c := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c} : Finset (Fin d))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]
-        exact Finset.card_le_three.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-  exact ⟨i, hi.1, hi.2.1, hi.2.2⟩
-
 theorem perm_eq_one_of_pairVec (hd : 4 ≤ d) {ζ : K} (hζ1 : ζ ≠ 1) (hζinv : ζ ≠ ζ⁻¹)
     {σ : Equiv.Perm (Fin d)}
     (h : ∀ k l : Fin d, k ≠ l → ∃ c : K, ∀ m, ggPairVec k l ζ (σ m) = c * ggPairVec k l ζ m) :
@@ -78,8 +71,8 @@ theorem perm_eq_one_of_pairVec (hd : 4 ≤ d) {ζ : K} (hζ1 : ζ ≠ 1) (hζinv
     exact hσ (Equiv.ext fun i => by rw [hcon i, Equiv.Perm.one_apply])
   set j : Fin d := σ i with hj
   have hji : j ≠ i := by rw [hj]; exact hi
-  obtain ⟨m₀, hm₀i, hm₀j⟩ := exists_ne_of_two (by omega : 3 ≤ d) i j
-  obtain ⟨x, hxi, hxj, hxm₀⟩ := exists_ne_of_three hd i j m₀
+  obtain ⟨m₀, hm₀i, hm₀j⟩ := exists_ne_ne (by omega : 3 ≤ d) i j
+  obtain ⟨x, hxi, hxj, hxm₀⟩ := exists_ne_three hd i j m₀
   set v : Fin d → K := ggPairVec j m₀ ζ with hv
   obtain ⟨c, hc⟩ := h j m₀ (Ne.symm hm₀j)
   have hvj : v j = ζ := by
@@ -218,10 +211,10 @@ theorem permAut_injective [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣
     simpa using h
   obtain ⟨ζ, hζ⟩ := TypeA.exists_isPrimitiveRoot hp hpK
   have hζ1 : ζ ≠ 1 := hζ.ne_one hp.one_lt
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   refine inv_eq_one.mp (perm_eq_one_of_pairVec hd hζ1 hζinv (σ := σ.symm) fun k l _ => ?_)
-  obtain ⟨m₀, hm₀k, hm₀l⟩ := exists_ne_of_two (by omega : 3 ≤ d) k l
+  obtain ⟨m₀, hm₀k, hm₀l⟩ := exists_ne_ne (by omega : 3 ≤ d) k l
   set v : Fin d → K := ggPairVec k l ζ with hv
   have hvm₀ : v m₀ = 1 := by
     rw [hv, ggPairVec_apply, ite_eq_right hm₀k, ite_eq_right hm₀l, mul_one]
@@ -316,10 +309,6 @@ private theorem exists_lam_of_conj_fixes
   obtain ⟨lam, hlam⟩ := exists_smul_of_actsDiag_same hφker (ht a) hconj
   exact ⟨lam, fun i => by simpa [Function.comp_apply] using hlam i⟩
 
-private theorem finRotate_symm_zero : (finRotate 3).symm 0 = 2 := by decide +kernel
-private theorem finRotate_symm_one : (finRotate 3).symm 1 = 0 := by decide +kernel
-private theorem finRotate_symm_two : (finRotate 3).symm 2 = 1 := by decide +kernel
-
 private theorem lam_pow_three_of_rel {K : Type} [Field K] {t : Fin 3 → K} {lam : K}
     (ht0 : t 0 ≠ 0)
     (h : ∀ i, t ((finRotate 3).symm i) = lam * t i) :
@@ -327,7 +316,7 @@ private theorem lam_pow_three_of_rel {K : Type} [Field K] {t : Fin 3 → K} {lam
   have h0 := h 0
   have h1 := h 1
   have h2 := h 2
-  simp only [finRotate_symm_zero, finRotate_symm_one, finRotate_symm_two] at h0 h1 h2
+  simp only [finRotate3_symm_zero, finRotate_symm_one, finRotate_symm_two] at h0 h1 h2
   have hchain : t 0 = lam ^ 3 * t 0 := by
     calc t 0 = lam * t 1 := h1
       _ = lam * (lam * t 2) := by rw [h2]
@@ -366,7 +355,7 @@ private theorem lam_injective
     field_simp [hlam0 a, hlam0 b, (ht a).ne_zero i, (ht b).ne_zero i]
   have hu20 : u 2 = u 0 := by
     have h := hpoint 0
-    rw [finRotate_symm_zero] at h
+    rw [finRotate3_symm_zero] at h
     exact h
   have hu01 : u 0 = u 1 := by
     have h := hpoint 1

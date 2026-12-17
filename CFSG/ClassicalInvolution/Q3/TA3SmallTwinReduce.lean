@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinGood
 public import CFSG.ClassicalInvolution.Q3.TA3SmallDescent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,7 +55,7 @@ theorem isQuasisimple_fstar (hQ : TightFStarQuasisimple Y) :
   have hperf : commutator (↥(genFittingFStar Y) ⧸ Subgroup.center ↥(genFittingFStar Y)) = ⊤ := by
     rw [_root_.commutator_def, ← Subgroup.map_top_of_surjective _ hs, ← Subgroup.map_commutator,
       ← _root_.commutator_def, hQ.1, Subgroup.map_top_of_surjective _ hs]
-  exact ⟨⟨hQ.1⟩, hQ.2, exists_ne_comm_of_commutator_eq_top hperf⟩
+  exact ⟨⟨hQ.1⟩, hQ.2, exists_mul_ne_of_perfect hperf⟩
 
 theorem isPGroup_center_fstar (hc : TightCls Y R S t) :
     IsPGroup 2 ↥(Subgroup.center ↥(genFittingFStar Y)) := fun z => by

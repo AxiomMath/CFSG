@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208P2
 public import CFSG.GH74.GLS.Stage2.Final.L26.G2Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -98,7 +99,7 @@ theorem g2_toBar_mem_Nfrak (hctx : Stage2Ctx G z Kind.g2 S) (h4a : Thm4a (Cen z)
       rw [Nat.card_congr eW.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
     have hL₂card : Nat.card ↥L₂ = 24 := L26.card_eq_of_hasSL2Model_three hm₂
     have hLsup : toBar z x ∈ L₁ ⊔ L₂ := by rw [hsup]; exact hL
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hcomm hLsup
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hLsup
     obtain ⟨k, hk⟩ : ∃ k : ℕ, (toBar z x) ^ (2 ^ k) = 1 := by
       obtain ⟨a', ha'⟩ := hx
       exact ⟨a', by rw [← map_pow, ← ha', pow_orderOf_eq_one, map_one]⟩

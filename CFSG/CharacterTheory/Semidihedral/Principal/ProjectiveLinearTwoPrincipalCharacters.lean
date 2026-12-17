@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.CharacterTheory.Semidihedral.Principal.DoublyTransitiveAugmentation
 public import CFSG.CharacterTheory.Semidihedral.Principal.LinearTwistBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionPrincipalTransport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -296,7 +297,7 @@ section Sign
     by_cases ht : t = 1
     · simp [ht]
     have hst : s * t = 1 := by
-      have hts : t = s := eq_of_nonone_of_card_two hQ ht hs
+      have hts : t = s := eq_of_ne_one_of_card_two hQ ht hs
       have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
       have hdvd : orderOf s ∣ 2 := hQ ▸ orderOf_dvd_natCard s
       rw [hts, ← pow_two]
@@ -740,7 +741,7 @@ theorem projective_linear_two_four_principal_odd_degree_characters {p f : ℕ} (
       ∀ y : L, (basisL.representation l).character y = φ y := by
     intro basisL
     obtain ⟨principalL, hprincipalL⟩ :=
-      finiteIrreducibleCharacterBasis_exists_principal_label basisL
+      FiveKernel.exists_principal_label basisL
     have hsmulL : ∀ (y : L) (x : Omega F), y • x = (Γ.subtype.comp (ρ.comp L.subtype)) y x :=
       fun _ _ => rfl
     have htwoL : MulAction.IsMultiplyPretransitive L (Omega F) 2 :=

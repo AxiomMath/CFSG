@@ -6,8 +6,15 @@ public import CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenM12
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenM22
 public import Certificates.Certificate232401
-public import Certificates.Certificate232402
-public import Certificates.Certificate232403
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.C232403.Glue
+import Certificates.Kernel.Misc.Perm.J2VGen232402
+public import Certificates.Data.Inputs2324QJ2
+public import Certificates.Data.Inputs2324QM22
+import CFSG.Shared.RankThree.PartTwo.Sec4.Sporadic.M12Sig
 
 public section
 
@@ -35,18 +42,6 @@ theorem map_pCoreOf_le {X X' : Type*} [Group X] [Group X'] [Finite X] (f : X ≃
   exact Subgroup.le_normalizer_map f.toMonoidHom
     (Subgroup.mem_map_of_mem _ (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hh))
 
-theorem map_centralizer_singleton {X X' : Type*} [Group X] [Group X'] (f : X ≃* X') (x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map f.toMonoidHom = Subgroup.centralizer {f x} := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map f.toMonoidHom
-  · intro hy
-    refine ⟨f.symm y, ?_, f.apply_symm_apply y⟩
-    apply f.injective
-    rw [map_mul, map_mul, f.apply_symm_apply, hy]
-
 theorem GenPlane.of_map {X X' : Type} [Group X] [Group X'] [Finite X'] (f : X ≃* X')
     {P : Subgroup X} (h : GenPlane (P.map f.toMonoidHom)) : GenPlane P := by
   have key : (⨆ (x' : X') (_ : x' ∈ P.map f.toMonoidHom) (_ : x' ≠ 1),
@@ -58,7 +53,7 @@ theorem GenPlane.of_map {X X' : Type} [Group X] [Group X'] [Finite X'] (f : X �
     obtain ⟨x, hx, rfl⟩ := hx'
     have hx1 : x ≠ 1 := fun h1 => hx'1 (by rw [h1, map_one])
     refine (map_pCoreOf_le f.symm _).trans ?_
-    rw [map_centralizer_singleton]
+    rw [map_centralizer_singleton_eq]
     refine le_iSup_of_le x (le_iSup_of_le hx (le_iSup_of_le hx1 ?_))
     simp only [MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply, le_refl]
   intro g _
@@ -93,7 +88,7 @@ theorem fixSub_conj {X : Type} [Group X] (x : X) :
 
 theorem genAut_of_genPlane {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) {P : Subgroup X}
     (h : GenPlane P) : GenAut (P.map (MulAut.conj : X →* MulAut X)) := by
-  have hinj := CFSG.RankThree.PartTwo.Sec4.Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   refine h.trans (iSup_le fun x => iSup_le fun hx => iSup_le fun hx1 => ?_)
   refine le_iSup_of_le (MulAut.conj x) (le_iSup_of_le (Subgroup.mem_map_of_mem _ hx)
     (le_iSup_of_le (fun h1 => hx1 (hinj (h1.trans (map_one _).symm))) ?_))
@@ -104,7 +99,7 @@ theorem pCoreOf_two_le {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine Subgroup.map_mono ?_
   obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).exists_card_eq
-  refine CFSG.le_pPrimeCore_of_normal_coprime CFSG.pCore_normal ?_
+  refine ComponentInitial.le_pPrimeCore CFSG.pCore_normal ?_
   rw [hk]
   exact Nat.Coprime.pow_right k (by norm_num)
 
@@ -150,42 +145,16 @@ end Lift
 
 section Balance
 
-theorem mem_normalizer_of_map_le {G : Type*} [Group G] {T : Subgroup G} {a : G}
-    (h1 : T.map (MulAut.conj a).toMonoidHom ≤ T) (h2 : T.map (MulAut.conj a⁻¹).toMonoidHom ≤ T) :
-    a ∈ Subgroup.normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact h1 ⟨n, hn, rfl⟩
-  · intro hn
-    have e : (MulAut.conj a⁻¹).toMonoidHom (a * n * a⁻¹) = n := by
-      rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [← e]
-    exact h2 ⟨_, hn, rfl⟩
-
-theorem map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {L : Subgroup G} {b : G}
-    (hb : b ∈ Subgroup.normalizer (L : Set G)) : L.map (MulAut.conj b).toMonoidHom = L := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hb y).1 hy
-  · intro hx
-    have e : b * (b⁻¹ * x * b) * b⁻¹ = x := by group
-    refine ⟨b⁻¹ * x * b, (Subgroup.mem_normalizer_iff.1 hb _).2 (by rw [e]; exact hx), ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, e]
-
 theorem normalizer_le_normalizer_pCoreOf {G : Type*} [Group G] [Finite G] (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := by
   intro a ha
-  refine mem_normalizer_of_map_le ?_ ?_
+  refine Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le ?_ ?_
   · calc (pCoreOf 2 L).map (MulAut.conj a).toMonoidHom
           ≤ pCoreOf 2 (L.map (MulAut.conj a).toMonoidHom) := map_pCoreOf_le (MulAut.conj a) L
-      _ = pCoreOf 2 L := by rw [map_conj_eq_of_mem_normalizer ha]
+      _ = pCoreOf 2 L := by rw [map_conj_eq_of_mem_normalizer' ha]
   · calc (pCoreOf 2 L).map (MulAut.conj a⁻¹).toMonoidHom
           ≤ pCoreOf 2 (L.map (MulAut.conj a⁻¹).toMonoidHom) := map_pCoreOf_le (MulAut.conj a⁻¹) L
-      _ = pCoreOf 2 L := by rw [map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ ha)]
+      _ = pCoreOf 2 L := by rw [map_conj_eq_of_mem_normalizer' (Subgroup.inv_mem _ ha)]
 
 theorem localDeltaTwoIn_eq_bot {K : Type*} [Group K] [Finite K] {A D H : Subgroup (MulAut K)}
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hDA : D ≤ A) (hD : D ≠ ⊥)
@@ -261,7 +230,7 @@ theorem genAut_or_noSig {S X : Type} [Group S] [Group X] [Finite S] [Finite X] (
     {E : Subgroup (MulAut S)} (hE : IsElemAbelian 3 E) (hE9 : Nat.card E = 9) :
     GenAut E ∨ ∀ W : Subgroup (MulAut S), ¬ 3 ∣ Nat.card W →
       E ≤ Subgroup.normalizer (W : Set (MulAut S)) → W = ⊥ := by
-  have hinj := CFSG.RankThree.PartTwo.Sec4.Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hEinn : ∀ φ ∈ E, φ ∈ (MulAut.conj : S →* MulAut S).range := fun φ hφ =>
     CFSG.RankThree.PartTwo.Sec4.Item434Kit.mem_range_conj_of_pow_three hout (hE.2 φ hφ)
   set PS : Subgroup S := E.comap (MulAut.conj : S →* MulAut S) with hPS
@@ -269,7 +238,7 @@ theorem genAut_or_noSig {S X : Type} [Group S] [Group X] [Finite S] [Finite X] (
     rw [hPS, Subgroup.map_comap_eq]
     exact inf_eq_right.2 fun φ hφ => hEinn φ hφ
   have hPSel : IsElemAbelian 3 PS :=
-    CFSG.RankThree.PartTwo.Sec4.Item434Kit.isElemAbelian_of_map_injective hinj (hPSE ▸ hE)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPSE ▸ hE)
   have hPScard : Nat.card PS = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hPSE]
     exact hE9
@@ -327,18 +296,6 @@ theorem tbl_prod_elt_pairs (L : List (ℕ × Idx)) :
     rw [List.map_cons, List.prod_cons, tblG_mul, ih, tbl_elt]
     rfl
 
-theorem ai_ne_one (i : Fin 3) :
-    ai i ≠ 1 := by
-  intro h
-  have h1 := card_C i
-  have h2 : Subgroup.centralizer ({ai i} : Set G12) = ⊤ := by
-    rw [h]
-    exact (Subgroup.eq_top_iff' _).mpr fun g =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right g)
-  rw [h2, Subgroup.card_top] at h1
-  have h3 : Nat.card G12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
-  omega
-
 theorem genPlane_A :
     GenPlane basisA.sub := by
   set T : Subgroup G12 := ⨆ (x : G12) (_ : x ∈ basisA.sub) (_ : x ≠ 1),
@@ -346,7 +303,7 @@ theorem genPlane_A :
   have hV : ∀ i : Fin 3, V i ≤ T := fun i => by
     have h1 : V i ≤ pCoreOf 2 (Subgroup.centralizer {ai i}) := (pCore_centralizer i).ge
     exact h1.trans (le_iSup_of_le (ai i) (le_iSup_of_le (mul_mem (pow_mem z_mem_A _) a_mem_A)
-      (le_iSup_of_le (ai_ne_one i) le_rfl)))
+      (le_iSup_of_le (RankThree.PartTwo.Sec14.Proof1413Res3.ai_ne_one i) le_rfl)))
   have hmem : ∀ p ∈ m12VWordA ++ m12VWordB, elt p.2 ∈ T := by
     intro p hp
     obtain ⟨hp3, hpk⟩ := m12_vgen_parts.1 p hp
@@ -443,18 +400,9 @@ theorem rep_j2VProd :
 theorem j2_vgen_parts :
     (∀ j ∈ j2VWordA ++ j2VWordB, j < 6) ∧ eqA 315 (j2VProd j2VWordA) autStrong[0]! = true ∧
       eqA 315 (j2VProd j2VWordB) autStrong[1]! = true := by
-  have h := (Certificates.certificate232402 : j2VGenCheck = true)
+  have h := (CertificateChecks.KernelMisc.J2Fam.j2VGenCheck_K : j2VGenCheck = true)
   simp only [j2VGenCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
-
-theorem aJ_ne_one
-    (k : Fin 3) : aJ k ≠ 1 := by
-  intro h
-  have hc := (c_spec k).2
-  rw [h] at hc
-  apply xJ_ne_one
-  calc xJ = (cJ k)⁻¹ * (cJ k * xJ * (cJ k)⁻¹) * cJ k := by group
-    _ = 1 := by rw [hc]; group
 
 theorem genPlane_E0 :
     GenPlane (Ej 0) := by
@@ -463,7 +411,7 @@ theorem genPlane_E0 :
   have hV : ∀ k : Fin 3, VkJ k ≤ T := fun k => by
     have h1 : VkJ k ≤ pCoreOf 2 (Subgroup.centralizer {aJ k}) := (pCore_centralizer_a k).ge
     exact h1.trans (le_iSup_of_le (aJ k) (le_iSup_of_le (aJ_mem_E0 k)
-      (le_iSup_of_le (aJ_ne_one k) le_rfl)))
+      (le_iSup_of_le (CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.aJ_ne_one k) le_rfl)))
   have hmem : ∀ j < 6, j2VElt j ∈ T := by
     intro j hj
     have h : j / 2 < 3 := by omega
@@ -537,7 +485,7 @@ theorem m22_elt_parts :
         (compA 22 (m22EArr j) (m22VArr (2 * j))) = true ∧
       eqA 22 (compA 22 (m22VArr (2 * j + 1)) (m22EArr j))
         (compA 22 (m22EArr j) (m22VArr (2 * j + 1))) = true := by
-  have h := (Certificates.certificate232403).1
+  have h := (CertificateChecks.KernelC232403.facts232403).1
   simp only [m22VEltCheck, m22Levels, m22GenS, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, fun k hk => ?_, fun j hj => ?_⟩
@@ -551,14 +499,14 @@ theorem m22_elt_parts :
 theorem m22_vgen_parts :
     (∀ k ∈ m22VWordA ++ m22VWordB, k < 6) ∧ eqA 22 (m22VProd m22VWordA) m22GenA = true ∧
       eqA 22 (m22VProd m22VWordB) m22GenB = true := by
-  have h := (Certificates.certificate232403).2.2.2.2
+  have h := (CertificateChecks.KernelC232403.facts232403).2.2.2.2
   simp only [m22VGenCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem m22BadB_eq_false {j : ℕ}
     (hj : j < 3) (x : M22G) : m22BadB j ⇑x.1 = false := by
   have h0 : m22Count (fun g => m22BadB j g = true) = 0 := by
-    have h := (Certificates.certificate232403)
+    have h := (CertificateChecks.KernelC232403.facts232403)
     interval_cases j
     · exact h.2.1
     · exact h.2.2.1
@@ -656,11 +604,6 @@ theorem m22Intertw_iff (g u w : Equiv.Perm (Fin 22)) :
   · rintro h x -
     rw [beq_iff_eq]
     exact congrArg (fun σ : Equiv.Perm (Fin 22) => σ x) h
-
-theorem conj_eq_of_mul_eq {G : Type*} [Group G] {g u x : G} (h : g * u = x * g) :
-    g * u * g⁻¹ = x := by
-  rw [h]
-  group
 
 theorem m22_conj_facts
     (j : Fin 3) {g : M22G}
@@ -800,12 +743,6 @@ end M22
 
 section Main
 
-theorem center_quot_eq_bot {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-  exact CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup
-    (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq)
-
 theorem top_le_of_model {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X]
     (hq : CFSG.Open.IsQuasisimple Y) (hO : GLAPPrimeCore 3 Y = ⊥) (f : (Y ⧸ Subgroup.center Y) ≃* X)
     (hout : Nat.card (Outer (Y ⧸ Subgroup.center Y)) ≤ 2)
@@ -817,7 +754,7 @@ theorem top_le_of_model {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X]
       GLAPPrimeCoreOf 3 (fixSub α) := by
   have hperf : commutator Y = ⊤ := hq.1
   have hZ : IsPGroup 3 ↥(Subgroup.center Y) :=
-    AltFacts2.isPGroup_center_of_core_eq_bot Nat.prime_three hO
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hO
   have hφ := quotientCenterAut'_injective hperf
   have hĀ : IsElemAbelian 3 (A.map (quotientCenterAut' Y)) := CFSG.Open.IsElemAbelian.map hA _
   have hĀcard : Nat.card (A.map (quotientCenterAut' Y)) = Nat.card A :=
@@ -832,7 +769,7 @@ theorem top_le_of_model {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X]
     have hpos : 0 < Nat.card (Outer (Y ⧸ Subgroup.center Y)) := Nat.card_pos
     have := Nat.le_of_dvd hpos hd
     omega
-  rcases genAut_or_noSig f (center_quot_eq_bot hq) hout3 hK hĀ hĀ9 with hg | hn
+  rcases genAut_or_noSig f (GLTheoremA.Y10F.center_centerQuot_eq_bot hq) hout3 hK hĀ hĀ9 with hg | hn
   · exact top_le_of_genAut hperf hZ hg
   · exfalso
     obtain ⟨h1, h2⟩ := balanced_of_noSig hA (hĀcard ▸ hĀ9) (noSig_of_quot hperf hn)
@@ -846,7 +783,7 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.Census (offPair_M12 offPair_M22 offP
 theorem input23_24Q_holds :
     Inputs123b.Input23_24Q := by
   intro Y _ _ s hq hO hs hsp A hA hA9 hbal
-  have hcen := center_quot_eq_bot hq
+  have hcen := GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   obtain ⟨e₀⟩ := hsp
   rcases hs with rfl | rfl | rfl
   ·
@@ -863,8 +800,8 @@ theorem input23_24Q_holds :
     let f : (Y ⧸ Subgroup.center Y) ≃* ↥CFSG.Blueprint.NativeSporadic.M22 := e₀.trans b.symm
     have hout : Nat.card (Outer (Y ⧸ Subgroup.center Y)) ≤ 2 := by
       rw [Nat.card_congr (equivalence f).toEquiv]
-      exact CFSG.RankThree.PartTwo.Sec4.card_outer_le_two_of_card_mulAut_le
-        CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card
+      exact HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot
+        Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card
     exact top_le_of_model hq hO f hout
       (autRankLe2_of_offPair Nat.prime_three (by norm_num) (by decide) offPair_M22 f hcen hout)
       (fun P hP hP9 => Or.inl (kill_m22 P hP hP9)) hA hA9 hbal

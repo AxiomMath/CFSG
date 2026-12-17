@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModCoord
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,16 +17,6 @@ open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL diagSL coe_diagSL fixed_of
   exists_add_frobPow_ne_zero unipSL_mul_self)
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_inf {T L : Subgroup G} {t : G} (htT : t ∈ T)
-    (htL : t ∈ Subgroup.normalizer (L : Set G)) :
-    t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  have h1 := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer htT) s
-  have h2 := Subgroup.mem_normalizer_iff.mp htL s
-  simp only [Subgroup.mem_inf]
-  exact and_congr h1 h2
 
 theorem pow_three_autHom {L W : Subgroup G} (hLW : L ≤ Subgroup.normalizer (W : Set G))
     {d : G} (hdL : d ∈ L) (hd3 : orderOf d = 3) : autHom hLW ⟨d, hdL⟩ ^ 3 = 1 := by
@@ -54,15 +48,15 @@ theorem exists_moving {n : ℕ} (hn : 1 ≤ n) (hcard : Nat.card F = 2 ^ n)
         (ψ (autHom hLW ⟨d, hdL⟩) : Matrix (Fin 2) (Fin 2) F) 0 0 := by
   by_contra hno
   apply hdT
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro t ht
   set xd := autHom hLW ⟨d, hdL⟩ with hxd
   set c := (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 with hc
   set τ : Subgroup.normalizer ((autOn L W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    ⟨conjAct W ⟨t, hTW ht⟩, conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)⟩ with hτ
+    ⟨conjAct W ⟨t, hTW ht⟩, S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)⟩ with hτ
   have hτP : (τ : MulAut ↥W) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (mem_normalizer_inf ht (hTL ht))
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (H23P4.mem_normalizer_inf_of_mem ht (hTL ht))
   obtain ⟨h, σ, hh, hασ, -⟩ := exists_upper_of_normalizes hn hcard ψ hP τ hτP
   have hy' : ∀ y y' : ↥(autOn L W), (y' : MulAut ↥W) =
       conjAct W ⟨t, hTW ht⟩ * y * (conjAct W ⟨t, hTW ht⟩)⁻¹ →
@@ -144,12 +138,12 @@ theorem card_fix_eq_two_orth {m : ℕ} {d : G} (hW : IsOrthCh5 L W (2 * m)) (hm 
   set xd := autHom hLW ⟨d, hd.1⟩ with hxd
   have hxdN : (xd : MulAut ↥W) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
   have hxd10 := upper_of_mem_normalizer ψ hP xd hxdN
   set c := (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 with hc
   have hc3 : c ^ 3 = 1 := by
     have h1 : ψ xd ^ 3 = 1 := by rw [← map_pow, pow_three_autHom hLW hd.1 hd3, map_one]
-    have h2 := (upper_pow hxd10 3).2
+    have h2 := (pow_entries_of_lower_eq_zero hxd10 3).2
     rw [h1] at h2
     simpa using h2.symm
   obtain ⟨t, ht, h, σ, hh, hασ, hσc⟩ :=
@@ -188,7 +182,7 @@ theorem card_fix_eq_two_orth {m : ℕ} {d : G} (hW : IsOrthCh5 L W (2 * m)) (hm 
     rw [map_one]
     apply Multiplicative.toAdd.injective
     rw [toAdd_one]
-    exact mat2_ext (by rw [h00]; rfl) (by rw [h01]; rfl) (by rw [h10]; rfl) (by rw [h11]; rfl)
+    exact mat_two_eq (by rw [h00]; rfl) (by rw [h01]; rfl) (by rw [h10]; rfl) (by rw [h11]; rfl)
   have hborel : ∀ (x : ↥(autOn L W)) (v : ↥W), (ψ x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 →
       (v : G) ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) →
       (Multiplicative.toAdd (Y ((x : MulAut ↥W) v))) 0 0 = (ψ x : Matrix (Fin 2) (Fin 2) F) 0 0 *
@@ -207,7 +201,7 @@ theorem card_fix_eq_two_orth {m : ℕ} {d : G} (hW : IsOrthCh5 L W (2 * m)) (hm 
       conjAct W ⟨t, hTW ht⟩ v = v := by
     intro v hv
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have := Subgroup.mem_centralizer_iff.mp hv t ht
     calc t * (v : G) * t⁻¹ = (v : G) * t * t⁻¹ := by rw [this]
       _ = v := by group
@@ -238,12 +232,12 @@ theorem card_fix_eq_two_orth {m : ℕ} {d : G} (hW : IsOrthCh5 L W (2 * m)) (hm 
       apply Multiplicative.toAdd.injective
       obtain ⟨e00, e01, e10, e11⟩ := hborel b₀ v₁ hb₀10 hv₁'
       obtain ⟨h01, h10, h11⟩ := hline v₂ hv₂'
-      refine mat2_ext ?_ (by rw [e01, h01]) (by rw [e10, h10]) (by rw [e11, h11])
+      refine mat_two_eq ?_ (by rw [e01, h01]) (by rw [e10, h10]) (by rw [e11, h11])
       rw [e00, hb₀00, ← hy₁def, ← hy₂def, ← hky, ← hNk]
       ring
     set τ := conjAct W ⟨t, hTW ht⟩ with hτ
     have hτb : τ * (b₀ : MulAut ↥W) * τ⁻¹ ∈ autOn L W :=
-      (Subgroup.mem_normalizer_iff.mp (conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)) _).mp
+      (Subgroup.mem_normalizer_iff.mp (S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)) _).mp
         b₀.2
     set b₁ : ↥(autOn L W) := ⟨τ * (b₀ : MulAut ↥W) * τ⁻¹, hτb⟩ with hb₁def
     have hψb₁ : ψ b₁ = h * Matrix.SpecialLinearGroup.map σ.toRingHom (ψ b₀) * h⁻¹ :=
@@ -273,7 +267,7 @@ theorem card_fix_eq_two_orth {m : ℕ} {d : G} (hW : IsOrthCh5 L W (2 * m)) (hm 
     apply Multiplicative.toAdd.injective
     obtain ⟨a01, a10, a11⟩ := hline v₁ hv₁'
     obtain ⟨b01, b10, b11⟩ := hline v₂ hv₂'
-    exact mat2_ext hy.symm (by rw [a01, b01]) (by rw [a10, b10]) (by rw [a11, b11])
+    exact mat_two_eq hy.symm (by rw [a01, b01]) (by rw [a10, b10]) (by rw [a11, b11])
   have hW2 : IsPGroup 2 W := by
     intro w
     refine ⟨1, hYinj ?_⟩
@@ -333,12 +327,12 @@ theorem card_fix_eq_two_nat {n : ℕ} {d : G} (hW : IsNatModCh5 L W n) (hn : n =
   set xd := autHom hLW ⟨d, hd.1⟩ with hxd
   have hxdN : (xd : MulAut ↥W) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨d, hLW hd.1⟩ hd.2
   have hxd10 := upper_of_mem_normalizer ψ hP xd hxdN
   set c := (ψ xd : Matrix (Fin 2) (Fin 2) F) 0 0 with hc
   have hc3 : c ^ 3 = 1 := by
     have h1 : ψ xd ^ 3 = 1 := by rw [← map_pow, pow_three_autHom hLW hd.1 hd3, map_one]
-    have h2 := (upper_pow hxd10 3).2
+    have h2 := (pow_entries_of_lower_eq_zero hxd10 3).2
     rw [h1] at h2
     simpa using h2.symm
   obtain ⟨t, ht, h, σ, hh, hασ, hσc⟩ :=
@@ -395,7 +389,7 @@ theorem card_fix_eq_two_nat {n : ℕ} {d : G} (hW : IsNatModCh5 L W n) (hn : n =
       conjAct W ⟨t, hTW ht⟩ v = v := by
     intro v hv
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have := Subgroup.mem_centralizer_iff.mp hv t ht
     calc t * (v : G) * t⁻¹ = (v : G) * t * t⁻¹ := by rw [this]
       _ = v := by group
@@ -428,7 +422,7 @@ theorem card_fix_eq_two_nat {n : ℕ} {d : G} (hW : IsNatModCh5 L W n) (hn : n =
         rw [e1, hline v₂ hv₂']
     set τ := conjAct W ⟨t, hTW ht⟩ with hτ
     have hτb : τ * (b₀ : MulAut ↥W) * τ⁻¹ ∈ autOn L W :=
-      (Subgroup.mem_normalizer_iff.mp (conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)) _).mp
+      (Subgroup.mem_normalizer_iff.mp (S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)) _).mp
         b₀.2
     set b₁ : ↥(autOn L W) := ⟨τ * (b₀ : MulAut ↥W) * τ⁻¹, hτb⟩ with hb₁def
     have hψb₁ : ψ b₁ = h * Matrix.SpecialLinearGroup.map σ.toRingHom (ψ b₀) * h⁻¹ :=

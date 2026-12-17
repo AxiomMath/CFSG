@@ -38,11 +38,8 @@ section Pow
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spEnd_pow (a : StatedSp r K) (n : ℕ) : spEnd (a ^ n) = spEnd a ^ n :=
-  CFSG.LieType.SeitzGeneration.spEnd_pow a n
-
 theorem spEnd_eq_one_of_pow {a : StatedSp r K} {n : ℕ} (h : a ^ n = 1) : spEnd a ^ n = 1 := by
-  rw [← spEnd_pow, h]
+  rw [← LieType.SeitzGeneration.spEnd_pow, h]
   change ((spLin r K 1 : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
     Module.End K (Fin r ⊕ Fin r → K)) = _
   rw [map_one, Units.val_one]

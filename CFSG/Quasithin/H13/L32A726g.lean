@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.H13.L32A726f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -60,7 +67,7 @@ variable {T L V H D : Subgroup G}
 theorem oTwoUpper_hd_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D) :
     oTwoUpper (H ⊓ Subgroup.centralizer ({d} : Set G)) = oTwoUpper H := by
   apply le_antisymm (oTwoUpper_mono inf_le_left)
-  calc oTwoUpper H = oTwoUpper (oTwoUpper H) := (A4.oTwoUpper_oTwoUpper H).symm
+  calc oTwoUpper H = oTwoUpper (oTwoUpper H) := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' H).symm
     _ ≤ oTwoUpper (H ⊓ Subgroup.centralizer ({d} : Set G)) := oTwoUpper_mono (k_le_hd_726 hc hdD)
 
 theorem isPOnePlusTwo_hd_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D) :
@@ -80,7 +87,7 @@ theorem exists_card_h_726 (hc : Ctx726 G T L V H D) : ∃ a : ℕ, Nat.card H = 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, ha⟩ := exists_card_k_726 hc
   have hTK : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) := t_le_normalizer_k_726 hc
-  have e := card_sup_mul_726 hTK
+  have e := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hTK
   rw [sup_comm, ← hc.eq_kt, ha] at e
   obtain ⟨b, hb⟩ := hc.setting.hyp.hyp.h13.sylow.1.exists_card_eq
   obtain ⟨c, -, hcd⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
@@ -138,23 +145,10 @@ theorem mem_of_normal_y_726 (hc : Ctx726 G T L V H D) {x : G} {Y E₁ E₂ : Sub
   obtain ⟨c, hcc', hc3⟩ := exists_pow_orderOf_three_726 hX.y_pgroup (hNY hc'N) hc'1
   have hcN : c ∈ N := (Subgroup.zpowers_le.mpr hc'N) hcc'
   have hcc : ∀ y ∈ Y, c * y = y * c := fun y hy =>
-    (commute_zpowers_726 (hc'c y hy).symm hcc').symm
+    (conclC_comm_zpowers (hc'c y hy).symm hcc').symm
   have heq := zpowers_eq_of_mem_center_726 hc hX (hNY hcN) hcc hc3
   have hxc : x ∈ Subgroup.zpowers c := by rw [heq]; exact Subgroup.mem_zpowers x
   exact (Subgroup.zpowers_le.mpr hcN) hxc
-
-omit [Finite G] in
-theorem le_normalizer_map_726 {X : Subgroup G} {M : Subgroup ↥X} (hM : M.Normal) :
-    X ≤ Subgroup.normalizer ((M.map X.subtype : Subgroup G) : Set G) := by
-  have key : ∀ h ∈ X, ∀ g ∈ M.map X.subtype, h * g * h⁻¹ ∈ M.map X.subtype := by
-    rintro h hh _ ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, hM.conj_mem k hk ⟨h, hh⟩, rfl⟩
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨key h hh g, fun hg => ?_⟩
-  have := key h⁻¹ (X.inv_mem hh) _ hg
-  rwa [show h⁻¹ * (h * g * h⁻¹) * h⁻¹⁻¹ = g by group] at this
 
 theorem isPGroup_ker_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D) {x : G}
     {Y E₁ E₂ : Subgroup G} (hX : XData726 (oTwoUpper H) (L32A.l1 T L V) x Y E₁ E₂)
@@ -167,14 +161,14 @@ theorem isPGroup_ker_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D) {x : 
   obtain ⟨a, ha⟩ := exists_card_hd_726 hc hdD
   rw [hHd] at ha
   have hv : (Nat.card Hd).factorization 3 = 3 := by
-    rw [ha, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply,
+    rw [ha, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 2 by norm_num),
       show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.factorization_pow]
     simp [Nat.Prime.factorization_self Nat.prime_three]
   have hYsyl : IsSylowOf 3 Y Hd := isSylowOf_of_card hYHd (by rw [hX.y_card, hv]; norm_num)
   set kerG : Subgroup G := ψ.ker.map Hd.subtype with hkerG
-  have hHdk : Hd ≤ Subgroup.normalizer (kerG : Set G) := le_normalizer_map_726 ψ.normal_ker
+  have hHdk : Hd ≤ Subgroup.normalizer (kerG : Set G) := le_normalizer_map_subtype_of_normal ψ.normal_ker
   have h3 : ∀ m ∈ ψ.ker, m ^ 27 = 1 → m = 1 := by
     intro m hm hm27
     by_contra hm1
@@ -284,37 +278,6 @@ theorem pCoreOf_range_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
   rw [pCoreOf, h1, h2, Subgroup.map_map]
   rfl
 
-omit [Finite G] in
-theorem mem_normalizer_sup_726 {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (A : Set G) →
-      g ∈ Subgroup.normalizer (B : Set G) → ∀ y ∈ A ⊔ B, g * y * g⁻¹ ∈ A ⊔ B := by
-    intro g hA hB y hy
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := sup_le
-      (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
-      (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb))
-    exact hle hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key g hA hB y, fun hy => ?_⟩
-  have h := key g⁻¹ (inv_mem hA) (inv_mem hB) _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at h
-
-omit [Finite G] in
-theorem range_le_normalizer_map_726 {X : Type*} [Group X] {A₀ : Type*} [Group A₀]
-    (ψ : X →* A₀) {M : Subgroup X} (hM : M.Normal) :
-    ψ.range ≤ Subgroup.normalizer ((M.map ψ : Subgroup A₀) : Set A₀) := by
-  have key : ∀ h : X, ∀ b ∈ M.map ψ, ψ h * b * (ψ h)⁻¹ ∈ M.map ψ := by
-    rintro h _ ⟨m, hm, rfl⟩
-    exact ⟨h * m * h⁻¹, hM.conj_mem m hm h, by simp⟩
-  rintro _ ⟨h, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨key h b, fun hb => ?_⟩
-  have h1 := key h⁻¹ _ hb
-  rwa [map_inv, show (ψ h)⁻¹ * (ψ h * b * (ψ h)⁻¹) * (ψ h)⁻¹⁻¹ = b by group] at h1
-
 theorem pCoreOf_l1_le_726 (hc : Ctx726 G T L V H D) :
     pCoreOf 2 (L32A.l1 T L V) ≤ pCoreOf 2 H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -345,7 +308,7 @@ theorem range_le_normalizer_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D
       refine (conjClosure_mono le_rfl (pCoreOf_l1_le_726 hc)).trans ?_
       exact A3.conjClosure_le_sup _ _
   have hHN : H ≤ Subgroup.normalizer ((L32A.l1 T L V ⊔ Q : Subgroup G) : Set G) :=
-    fun h hh => mem_normalizer_sup_726 (hc.l1_normal hh) (le_normalizer_pCoreOf 2 H hh)
+    fun h hh => mem_normalizer_sup_of_mem (hc.l1_normal hh) (le_normalizer_pCoreOf 2 H hh)
   have hN1n : N1.Normal := by
     refine ⟨fun n hn g => ?_⟩
     have hnG : (n : G) ∈ N1.map Hd.subtype := ⟨n, hn, rfl⟩
@@ -359,7 +322,7 @@ theorem range_le_normalizer_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D
   have heq : Subgroup.zpowers (ψ ⟨x, hxHd⟩) ⊔ pCoreOf 2 ψ.range = N1.map ψ := by
     rw [pCoreOf_range_726 hc hdD hdV hQ hX hHd ψ hx, hN1, Subgroup.map_sup, MonoidHom.map_zpowers]
   rw [heq]
-  exact range_le_normalizer_map_726 ψ hN1n
+  exact range_le_normalizer_map ψ hN1n
 
 end Ctx
 

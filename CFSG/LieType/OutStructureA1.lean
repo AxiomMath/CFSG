@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.OutStructureDispatch
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

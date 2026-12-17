@@ -24,7 +24,7 @@ private theorem invoOK_iff_sq {n : ℕ} {T : Table} {g : Equiv.Perm (Fin n)} (hT
     rw [idx_of_lt _ i.2] at this
     exact this
   · intro h
-    rw [invoOK, allIn_eq_true]
+    rw [invoOK, KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hT i hi, hT _ (idx_lt g hi), ← idx_mul, ← pow_two, h, idx_one]
 
@@ -42,7 +42,7 @@ theorem card_sq_sChain :
     simp only [one_mul, List.map_id']
     rfl
   rw [hcount, sChain, ofArrays_levelTables sChain_ok]
-  exact Certificates.certificate919240
+  exact CertificateChecks.Batch919240.sqOneCount_eq
 
 end J3Syl
 

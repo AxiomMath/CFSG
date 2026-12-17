@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.K0Eigen
 public import CFSG.RankThree.PartOne.KF.K0SU3Form
+import CFSG.Mathlib.Algebra.Field.Opposite
 
 public section
 
@@ -52,14 +53,8 @@ theorem hf_aeval_mulVec (u : ↥(SU σ 3)) {v : Fin 3 → K} {c : K}
       hpow]
     ring
 
-theorem eq_one_of_sq_of_pow {p : ℕ} (hpodd : Odd p) {b : K} (h2 : b ^ 2 = 1) (hp : b ^ p = 1) :
-    b = 1 := by
-  obtain ⟨k, hk⟩ := hpodd
-  have h3 : b ^ p = b := by rw [hk, pow_succ, pow_mul, h2, one_pow, one_mul]
-  exact h3.symm.trans hp
-
 theorem sq_ne_one_of_ne_one {p : ℕ} (hpodd : Odd p) {b : K} (hp : b ^ p = 1) (h1 : b ≠ 1) :
-    b ^ 2 ≠ 1 := fun h2 => h1 (eq_one_of_sq_of_pow hpodd h2 hp)
+    b ^ 2 ≠ 1 := fun h2 => h1 (eq_one_of_sq_eq_one_of_pow_odd hpodd h2 hp)
 
 theorem exists_coords {v x w : Fin 3 → K} (hli : LinearIndependent K ![v, x, w]) (y : Fin 3 → K) :
     ∃ a b c : K, y = a • v + b • x + c • w := by
@@ -195,7 +190,7 @@ theorem exists_eigenbasis (hσ : ∀ c, σ (σ c) = c) {p : ℕ} (hp : 0 < p) (h
       rw [hab, hf_smul_left, hf_smul_right, hσb] at h
       have : (b ^ 2 - 1) * hf σ x x = 0 := by linear_combination h
       exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hxx)
-    rw [hab, eq_one_of_sq_of_pow hpodd hb2 hbp, one_smul]
+    rw [hab, eq_one_of_sq_eq_one_of_pow_odd hpodd hb2 hbp, one_smul]
   exact ⟨l, v, w, x, hlp, hl1, hv, hUw, hUx, hvv, hww, hxx, hli⟩
 
 theorem eigen_isotropic_cases {u : ↥(SU σ 3)} {l : K} {v w x : Fin 3 → K}

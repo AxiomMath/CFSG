@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.MitchellFourBasic
 public import CFSG.RankThree.SubgroupLists.SymplecticTwoRotations
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,10 +15,6 @@ local notation "V₄" => Fin 2 ⊕ Fin 2
 
 variable {K : Type} [Field K]
 
-theorem one_ne_neg_one_matTwo (h2 : (2 : K) ≠ 0) : (1 : Matrix (Fin 2) (Fin 2) K) ≠ -1 := by
-  intro h
-  exact one_ne_neg_one_of_two h2 (by simpa using congrFun (congrFun h 0) 0)
-
 theorem sq_ne_smul_one_of_pow_four (h2 : (2 : K) ≠ 0) {A : Matrix (Fin 2) (Fin 2) K}
     (hA : A.det = 1) (hA4 : A ^ 4 = -1) (c : K) : A ^ 2 ≠ c • 1 := by
   intro h
@@ -26,7 +23,7 @@ theorem sq_ne_smul_one_of_pow_four (h2 : (2 : K) ≠ 0) {A : Matrix (Fin 2) (Fin
     rw [Matrix.det_pow, hA, one_pow, Matrix.det_smul, Matrix.det_one, Fintype.card_fin, mul_one,
       sq] at this
     exact this.symm
-  apply one_ne_neg_one_matTwo h2
+  apply one_ne_neg_one_mat h2
   rw [← hA4, show (4 : ℕ) = 2 + 2 from rfl, pow_add, h, smul_mul_smul_comm, one_mul, hc, one_smul]
 
 theorem commute_of_sq_commute (h2 : (2 : K) ≠ 0) {A B : Matrix (Fin 2) (Fin 2) K}
@@ -85,7 +82,7 @@ theorem pow_ne_one_of_pow_three_eq_neg_one (h2 : (2 : K) ≠ 0) {m : Matrix (Fin
   obtain rfl | rfl | rfl | rfl | rfl : j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 := by omega
   · exact h1 (by rwa [pow_one] at hj)
   · exact hm1 (by rw [← h3, pow_succ, hj, one_mul])
-  · exact one_ne_neg_one_matTwo h2 (hj.symm.trans h3)
+  · exact one_ne_neg_one_mat h2 (hj.symm.trans h3)
   · exact hm1 (neg_eq_iff_eq_neg.mp (by rw [← hj, pow_succ, h3, neg_one_mul]))
   · have hsq : m ^ 2 = -1 :=
       neg_eq_iff_eq_neg.mp (by rw [← hj, show (5 : ℕ) = 3 + 2 from rfl, pow_add, h3, neg_one_mul])
@@ -138,7 +135,7 @@ theorem orderOf_plusBar_of_pow_four (h2 : (2 : K) ≠ 0) {G : Subgroup (GL V₄ 
     orderOf (plusBar h2 hxG hxC) = 4 := by
   have hxt := (mem_stdCent.mp hxC).2
   have hP4 := plusBlock_pow_four_of h2 hxt hx4
-  have hne := one_ne_neg_one_matTwo h2
+  have hne := one_ne_neg_one_mat h2
   refine orderOf_eq_prime_pow (p := 2) (n := 1) ?_ ?_
   · rw [pow_one, plusBar_pow, plusBar_eq_one_iff, Units.val_pow_eq_pow_val, plusBlock_pow h2 hxt]
     rintro (h | h)
@@ -158,7 +155,7 @@ theorem plusBlock_sq_commutator_eq_one_or_neg {x y : GL V₄ K}
     (hx4 : x ^ 4 = -1) (hy4 : y ^ 4 = -1) :
     plusBlock ((x ^ 2 * y ^ 2 * (x ^ 2)⁻¹ * (y ^ 2)⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) = 1 ∨
       plusBlock ((x ^ 2 * y ^ 2 * (x ^ 2)⁻¹ * (y ^ 2)⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) = -1 := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   obtain ⟨f, hF⟩ := card_eq_pow_of_finite (K := K) (p := p)
   have hcomm := sq_mul_sq_comm_of_orderOf_four hF _ (not_dvd_card_plusImage hp2 hU0)
     (orderOf_plusBar_of_pow_four h2 hxG hxC hx4) (orderOf_plusBar_of_pow_four h2 hyG hyC hy4)
@@ -185,7 +182,7 @@ theorem plusBlock_commutator_cube {x y : GL V₄ K} (hxG : x ∈ G)
       plusBlock ((x * y * x⁻¹ * y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) ^ 3 = -1) ∧
       plusBlock ((x * y * x⁻¹ * y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) ≠ 1 ∧
       plusBlock ((x * y * x⁻¹ * y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) ≠ -1 := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   obtain ⟨f, hF⟩ := card_eq_pow_of_finite (K := K) (p := p)
   have hwG : x * y * x⁻¹ * y⁻¹ ∈ G :=
     G.mul_mem (G.mul_mem (G.mul_mem hxG hyG) (G.inv_mem hxG)) (G.inv_mem hyG)
@@ -202,7 +199,7 @@ theorem plusBlock_commutator_cube {x y : GL V₄ K} (hxG : x ∈ G)
     rw [plusBlock_commutator_eq h2 (pow_mem hxC 2) (pow_mem hyC 2), plusHom_pow h2 hxC,
       plusHom_pow h2 hyC, sq_commutator_eq_one_of_commutator hw,
       Matrix.SpecialLinearGroup.coe_one] at h
-    exact one_ne_neg_one_matTwo h2 h
+    exact one_ne_neg_one_mat h2 h
   obtain ⟨h3, h1⟩ := commutator_pow_three_of_orderOf_four hF _
     (not_dvd_card_plusImage hp2 hU0) (orderOf_plusBar_of_pow_four h2 hxG hxC hx4)
     (orderOf_plusBar_of_pow_four h2 hyG hyC hy4) hxy

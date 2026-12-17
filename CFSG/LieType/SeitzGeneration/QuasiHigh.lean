@@ -5,6 +5,9 @@ public import CFSG.LieType.SeitzGeneration.QuasiHighClassical
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 import CFSG.LocalAnalysis.AGLEmbeddingD2.FiveCover
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LieType.Simplicity.Exceptional
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,8 +18,7 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3 (SeitzQuasiHigh equ
   seitzHyperGamma_eq_top_of_plane not_d2Exc isLThreeFour_congr)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (ExcIndex IsSixIndex Seitz2310CubeSimple
   closure_eq_seitzHyperGamma)
-open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux (exists_noncomm_quot
-  center_eq_bot_of_simple isQuasisimple_of_simple)
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux (exists_noncomm_quot)
 open CFSG.AGLEmbeddingD2 (KFactSeitzRankTwo)
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 
@@ -24,25 +26,13 @@ section Induced
 
 variable {K : Type*} [Group K]
 
-theorem quotAut_eq_quotientCenterAut' (f : MulAut K) : quotAut f = quotientCenterAut' K f := by
-  ext s
-  induction s using QuotientGroup.induction_on with
-  | H x =>
-    rw [quotAut_mk]
-    simp [quotientCenterAut', QuotientGroup.congr_mk]
-
-theorem quotientCenterAut'_conj (k : K) :
-    quotientCenterAut' K (MulAut.conj k) = MulAut.conj (k : K ⧸ Subgroup.center K) := by
-  ext s
-  rw [← quotAut_eq_quotientCenterAut', quotAut_conj, MulAut.conj_apply]
-
 theorem map_quotientCenterAut'_le_range_conj {E : Subgroup (MulAut K)}
     (hinn : E ≤ (MulAut.conj : K →* MulAut K).range) :
     E.map (quotientCenterAut' K) ≤
       (MulAut.conj : K ⧸ Subgroup.center K →* MulAut (K ⧸ Subgroup.center K)).range := by
   rintro _ ⟨f, hf, rfl⟩
   obtain ⟨k, rfl⟩ := hinn hf
-  exact ⟨(k : K ⧸ Subgroup.center K), (quotientCenterAut'_conj k).symm⟩
+  exact ⟨(k : K ⧸ Subgroup.center K), (MovingAround.Inputs123b.quotientCenterAut'_conj k).symm⟩
 
 theorem closure_fixed_quotAut_of_seitzHyperGamma (hperf : commutator K = ⊤) {p : ℕ}
     {E : Subgroup (MulAut K)} (h : seitzHyperGamma p (E.map (quotientCenterAut' K)) = ⊤) :
@@ -63,7 +53,7 @@ theorem closure_fixed_quotAut_of_seitzHyperGamma (hperf : commutator K = ⊤) {p
     rw [← Subgroup.relIndex_map_map_of_injective (F₀.comap (quotientCenterAut' K) ⊓ E) E hinj,
       hmap, hrel]
   · rintro f ⟨hf, -⟩
-    rw [quotAut_eq_quotientCenterAut']
+    rw [QuasiHigh2.quotAut_eq_quotientCenterAut_model]
     exact hs _ hf
 
 end Induced
@@ -98,7 +88,7 @@ theorem ne_bot_of_card {G : Type*} [Group G] {p k : ℕ} (hp : p.Prime) (hk : 1 
 theorem seitzSimpleAt_two (h2 : KFactSeitzRankTwo) : SeitzSimpleAt 2 := by
   intro p hp hp2 S _ _ hs hnab d hd hpd hL34 E hE hcard hex
   obtain ⟨e⟩ := hd
-  have hZ := center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   exact seitzHyperGamma_eq_top_of_plane h2 hp hp2 hZ d ((equivCenterQuot hZ).symm.trans e) hpd
     (not_d2Exc d e (hex.imp_right And.left) hL34) hE hcard
 
@@ -132,7 +122,7 @@ theorem seitzHyperGamma_eq_top_of_simpleAt {k : ℕ} (hk : 1 ≤ k) (hS : SeitzS
       (MulAut.conj : K ⧸ Subgroup.center K →* MulAut (K ⧸ Subgroup.center K)).range) :=
     hex.imp_right fun h => ⟨h.1, map_quotientCenterAut'_le_range_conj h.2⟩
   have hgen := hS p hp hp2 (K ⧸ Subgroup.center K) hs hnab d hd hpd hL34 _ hĒ hĒc hex'
-  exact seitzHyperGamma_eq_top_of_coprime_center hperf hz (isPGroup_of_isElemAbelian hE)
+  exact seitzHyperGamma_eq_top_of_coprime_center hperf hz (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
     (closure_fixed_quotAut_of_seitzHyperGamma hperf hgen)
 
 @[expose] def CoverIndex (p : ℕ) : TauCeti.LieTypeIndex → Prop
@@ -147,7 +137,7 @@ theorem coverIndex_of_dvd_card_center (hGA : GriessMultipliersAllModels) {p : �
     (d : TauCeti.ValidLieTypeIndex) (e : K ⧸ Subgroup.center K ≃* Cat d)
     (hpd : p ≠ d.1.characteristic) (hz : p ∣ Nat.card (Subgroup.center K)) : CoverIndex p d.1 := by
   have hq' : CFSG.IsQuasisimple K :=
-    CFSG.AGLEmbedding.KFactProofs.CoverFive.isQuasisimple_of_open hq
+    Quasithin.E2.isQuasisimple_of_open hq
   have hchar3 : ∀ q : TauCeti.PrimePower, q.card = 3 → q.p = 3 := fun q hq3 =>
     (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).1 (by
       rw [← hq3, TauCeti.PrimePower.card_def]
@@ -284,7 +274,7 @@ theorem seitzExcParabolicRFor_twisted (t : TwistTag)
     rw [← hord]
     exact pow_orderOf_eq_one σ
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [TauCeti.PrimePower.card_def]
     exact hσ'' x
@@ -292,7 +282,7 @@ theorem seitzExcParabolicRFor_twisted (t : TwistTag)
   have hperf := finite_fixed_root_group_perfect t q.prime_p q.exponent_pos K hK σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup t K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   let e : Cat ⟨c q, hv⟩ ≃* ↥(graphFixedRootGroup t K σ.toRingHom) := φ.symm.trans ψ
   have hsimple : IsSimpleGroup (Cat ⟨c q, hv⟩) :=
     hS q hv _ ⟨K, inferInstance, inferInstance, hK, σ.toRingHom, hσ'', ⟨φ.symm⟩⟩
@@ -321,21 +311,21 @@ theorem seitzExcParabolicRChevalley : SeitzExcParabolicRFor IsChevalleyExcIndex 
       (SeitzExcParabolicRFor.union
         (seitzExcParabolicRFor_untwisted .F4 TauCeti.LieTypeIndex.F4
           (fun _ => TauCeti.LieTypeIndex.characteristic_F4 _) Even.chevalleyBridgesAll.f4
-          fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+          fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
             (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K))
         (SeitzExcParabolicRFor.union
           (seitzExcParabolicRFor_untwisted .E6 TauCeti.LieTypeIndex.E6
             (fun _ => TauCeti.LieTypeIndex.characteristic_E6 _) Even.chevalleyBridgesAll.e6
-            fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+            fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
               (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K))
           (SeitzExcParabolicRFor.union
             (seitzExcParabolicRFor_untwisted .E7 TauCeti.LieTypeIndex.E7
               (fun _ => TauCeti.LieTypeIndex.characteristic_E7 _) Even.chevalleyBridgesAll.e7
-              fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+              fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
                 (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K))
             (seitzExcParabolicRFor_untwisted .E8 TauCeti.LieTypeIndex.E8
               (fun _ => TauCeti.LieTypeIndex.characteristic_E8 _) Even.chevalleyBridgesAll.e8
-              fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+              fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
                 (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K))))))
     (SeitzExcParabolicRFor.union
       (seitzExcParabolicRFor_twisted .D4 TauCeti.LieTypeIndex.trialityD4

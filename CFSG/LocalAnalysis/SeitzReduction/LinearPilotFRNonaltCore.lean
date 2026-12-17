@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRNonaltLevi
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

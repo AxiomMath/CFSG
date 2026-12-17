@@ -137,7 +137,7 @@ theorem gen_of_bridge (T : Subgroup (Perm (Fin 10)))
   have hprim : MulAction.IsPreprimitive T (Fin 10) :=
     MulAction.isPreprimitive_of_is_two_pretransitive h2t
   have c3 : (c[0, 1, 2] : Perm (Fin 10)).IsThreeCycle :=
-    _root_.card_support_eq_three_iff.1 (by decide +kernel)
+    _root_.card_supportFinset_eq_three_iff.1 (by decide +kernel)
   have c3T : (c[0, 1, 2] : Perm (Fin 10)) ∈ T := by
     refine h1 _ c3.mem_alternatingGroup (fun i hi => ?_)
     revert i; decide +kernel
@@ -190,27 +190,27 @@ theorem two_fixed_of_stable (σ : Perm (Fin 10)) (h : σ ^ 3 = 1 ∨ σ ^ 7 = 1)
   classical
   let f : Perm {x // x ∈ S} := σ.subtypePerm hσS
   have hcardS : Fintype.card {x // x ∈ S} = 5 := by simp [hS]
-  have key : 1 < f.supportᶜ.card := by
-    have hle : f.supportᶜ.card ≤ 5 := by
-      calc f.supportᶜ.card ≤ Fintype.card {x // x ∈ S} := Finset.card_le_univ _
+  have key : 1 < f.supportFinsetᶜ.card := by
+    have hle : f.supportFinsetᶜ.card ≤ 5 := by
+      calc f.supportFinsetᶜ.card ≤ Fintype.card {x // x ∈ S} := Finset.card_le_univ _
         _ = 5 := hcardS
     rcases h with h | h
     · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       have hf : f ^ 3 ^ 1 = 1 := by
         simp only [f, pow_one, Equiv.Perm.subtypePerm_pow, h]; rfl
-      have := Equiv.Perm.card_compl_support_modEq hf
+      have := Equiv.Perm.card_compl_supportFinset_modEq hf
       rw [hcardS] at this
       unfold Nat.ModEq at this
       omega
     · have : Fact (Nat.Prime 7) := ⟨by decide⟩
       have hf : f ^ 7 ^ 1 = 1 := by
         simp only [f, pow_one, Equiv.Perm.subtypePerm_pow, h]; rfl
-      have := Equiv.Perm.card_compl_support_modEq hf
+      have := Equiv.Perm.card_compl_supportFinset_modEq hf
       rw [hcardS] at this
       unfold Nat.ModEq at this
       omega
   obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.1 key
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hu hv
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hu hv
   refine ⟨u, v, u.2, v.2, fun h => huv (Subtype.ext h), ?_, ?_⟩
   · exact congrArg Subtype.val hu
   · exact congrArg Subtype.val hv

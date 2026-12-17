@@ -7,65 +7,11 @@ public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.TD4Le
 
-theorem mem_map_conj_iff {G : Type*} [Group G] (H : Subgroup G) (g y : G) :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro h
-    refine ⟨g⁻¹ * y * g, h, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-theorem coe_smul_sylow_eq_map {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] (g : G)
-    (P : Sylow p G) :
-    ((g • P : Sylow p G) : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, mem_map_conj_iff]
-  rw [MulAut.smul_def]
-  simp
-
-theorem isPGroup_pCoreOf (p : ℕ) {G : Type*} [Group G] (P : Subgroup G) :
-    IsPGroup p ↥(CFSG.Open.pCoreOf p P) :=
-  (CFSG.pCore_isPGroup (p := p) (G := ↥P)).map P.subtype
-
-theorem pCoreOf_le_self (p : ℕ) {G : Type*} [Group G] (P : Subgroup G) :
-    CFSG.Open.pCoreOf p P ≤ P := by
-  rintro _ ⟨t, -, rfl⟩
-  exact t.2
-
 theorem conj_mem_pCoreOf (p : ℕ) {G : Type*} [Group G] (P : Subgroup G) :
     ∀ x ∈ P, ∀ y ∈ CFSG.Open.pCoreOf p P, x * y * x⁻¹ ∈ CFSG.Open.pCoreOf p P := by
   rintro x hx _ ⟨t, ht, rfl⟩
   refine ⟨⟨x, hx⟩ * t * ⟨x, hx⟩⁻¹, ?_, by simp⟩
   exact (CFSG.pCore_normal (p := p) (G := ↥P)).conj_mem t ht ⟨x, hx⟩
-
-theorem card_sup_mul_card_inf_of_normal {X : Type*} [Group X] (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set X)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc _ hAN, hc _ hB] at h
-  exact h
 
 theorem exists_conj_mem_of_not_dvd_relIndex {G : Type*} [Group G] [Finite G] {p : ℕ}
     [hp : Fact p.Prime] {H P : Subgroup G} (_hHP : H ≤ P) (hidx : ¬ p ∣ H.relIndex P) {z : G}

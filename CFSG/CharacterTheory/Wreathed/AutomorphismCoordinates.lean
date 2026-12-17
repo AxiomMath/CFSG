@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CharacteristicBase
 public import CFSG.CharacterTheory.Wreathed.Generators
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -57,7 +58,7 @@ theorem automorphism_swap_coordinates (m : ℕ) (hm : 2 < m) (φ : MulAut (Wreat
   obtain ⟨⟨a, b, e⟩, heq⟩ := (coordinateEquiv m).symm.surjective (φ (element m 0 0 1))
   change element m a b e = φ (element m 0 0 1) at heq
   have he : e = 1 := by
-    rcases swap_exponent_cases e with he | he
+    rcases zmod2_cases e with he | he
     · have hmem : φ (element m 0 0 1) ∈ baseSubgroup m := by
         rw [← heq, element_mem_base, he]
       have hb := (automorphism_mem_base_iff m hm φ _).mp hmem

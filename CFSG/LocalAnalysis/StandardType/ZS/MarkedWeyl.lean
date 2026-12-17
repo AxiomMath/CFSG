@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterFaithfulE6Three
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -378,21 +380,6 @@ private theorem zg_par_unique8 : ∀ i j : Fin 8, i < j →
   intro i j hij h
   fin_cases i <;> fin_cases j <;> simp_all [zg_par8, zg_ord8, CoxeterMatrix.E₈]
 
-private theorem zg_labels6 :
-    ∀ i j : Fin 6, i ≠ j → CoxeterMatrix.E₆ i j = 2 ∨ CoxeterMatrix.E₆ i j = 3 := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₆]
-
-private theorem zg_labels7 :
-    ∀ i j : Fin 7, i ≠ j → CoxeterMatrix.E₇ i j = 2 ∨ CoxeterMatrix.E₇ i j = 3 := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₇]
-
-private theorem zg_labels8 :
-    ∀ i j : Fin 8, i ≠ j → CoxeterMatrix.E₈ i j = 2 ∨ CoxeterMatrix.E₈ i j = 3 := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₈]
-
 private theorem zg_notdvd_six {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) :
     ¬ (p : ℤ) ∣ (CartanMatrix.E 6).det := by
   rw [CartanMatrix.E₆_det]
@@ -449,7 +436,7 @@ private theorem zg_linWeyl_E_regular {p : ℕ} [Fact p.Prime] {U : Type} [AddCom
     rw [det_eq_of_ggIntCartan_reindex hC₀ hone e hC']
     exact hnotdvd
   have hind : LinearIndependent (ZMod p) h' := by
-    refine linearIndependent_of_det_ne_zero h' α' ?_
+    refine alg_linearIndependent_of_det_ne_zero h' α' ?_
     have hmap : (Matrix.of fun i j => α' i (h' j)) =
         (ggCartanMatrix M).map fun x : ℤ => (x : ZMod p) := by
       ext i j

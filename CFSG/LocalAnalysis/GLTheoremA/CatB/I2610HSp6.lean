@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I2610HL2
 import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFixInf
 import CFSG.Timmesfeld.LieEmbed.SpF4
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,13 +36,13 @@ theorem card_pSimple_sp6_of_pow_three {K : Type} [Field K] [Finite K] (hK : Nat.
   have ht3 : t ^ 3 = 1 := by
     have h1 : MulAut.conj (t ^ 3) = 1 := by rw [map_pow, hα]
     have h2 : t ^ 3 ∈ Subgroup.center (StatedProj (StatedSp 3 K)) :=
-      mem_center_of_conj_eq_one h1
-    rw [center_eq_bot_of_simple hnc, Subgroup.mem_bot] at h2
+      ii4_mem_center_of_conj_eq_one h1
+    rw [center_eq_bot_of_nonabelian hnc, Subgroup.mem_bot] at h2
     exact h2
   by_cases ht1 : t = 1
   · subst ht1
     rw [fixSubgroup_conj_one] at hJ
-    obtain ⟨f⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv Nat.prime_three hnc hJ
+    obtain ⟨f⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hnc hJ
     exact Or.inr (by rw [Nat.card_congr f.toEquiv, hcardT])
   · have hord : orderOf t = 3 := orderOf_eq_prime ht3 ht1
     have hK' : Nat.card K = 2 ^ 1 := by rw [hK]; norm_num
@@ -57,7 +61,7 @@ theorem card_pSimple_sp6_of_pow_three {K : Type} [Field K] [Finite K] (hK : Nat.
       rintro rfl
       exact ht1 (map_one _)
     obtain ⟨e⟩ := components_A6 hK hx3 hx1 hblocks hJ
-    exact Or.inl (by rw [Nat.card_congr e.toEquiv, card_alternating_six])
+    exact Or.inl (by rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
 
 theorem not_catalogIs_isL2prime_of_card_eq_360 {X : Type} [Group X] (h : Nat.card X = 360) :
     ¬ catalogIs X isL2prime := by

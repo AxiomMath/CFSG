@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSubA
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SQA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -66,7 +68,7 @@ theorem M_le_evenSub {π : ↥H →* Equiv.Perm (Fin 3)}
 theorem relIndex_M_evenSub {π : ↥H →* Equiv.Perm (Fin 3)} (hπ : Function.Surjective π)
     (hπk : ∀ x : ↥H, π x = 1 ↔ (x : D) ∈ pCoreOf 2 H) :
     (N ⊔ Subgroup.zpowers w).relIndex (evenSub H π) = 2 := by
-  have h1 := card_eq_relIndex_mul (d.M_le_evenSub hπk)
+  have h1 := card_eq_relIndex_mul_card (d.M_le_evenSub hπk)
   have h2 := card_evenSub hπ
   rw [d.card_H] at h2
   rw [d.card_M] at h1
@@ -86,7 +88,7 @@ theorem conj_w_mem_M {π : ↥H →* Equiv.Perm (Fin 3)} (hπ : Function.Surject
   have hmem : g * w * g⁻¹ ∈ evenSub H π :=
     (mem_evenSub hhH).mpr (Equiv.Perm.mem_alternatingGroup.mpr (sign_eq_one_of_cube hcube))
   have hsq : (g * w * g⁻¹) * (g * w * g⁻¹) ∈ N ⊔ Subgroup.zpowers w :=
-    sq_mem_of_relIndex_two (d.relIndex_M_evenSub hπ hπk) hmem
+    mul_self_mem_of_relIndex_eq_two (d.relIndex_M_evenSub hπ hπk) hmem
   have hmain : ((g * w * g⁻¹) * (g * w * g⁻¹)) * ((g * w * g⁻¹) * (g * w * g⁻¹)) ∈
       N ⊔ Subgroup.zpowers w := (N ⊔ Subgroup.zpowers w).mul_mem hsq hsq
   have e : ((g * w * g⁻¹) * (g * w * g⁻¹)) * ((g * w * g⁻¹) * (g * w * g⁻¹)) = g * w * g⁻¹ := by
@@ -97,7 +99,7 @@ theorem conj_w_mem_M {π : ↥H →* Equiv.Perm (Fin 3)} (hπ : Function.Surject
 
 theorem M_normal : H ≤ Subgroup.normalizer ((N ⊔ Subgroup.zpowers w : Subgroup D) : Set D) := by
   obtain ⟨π, hπ, hπk⟩ := d.vertex.exists_hom
-  refine le_normalizer_of_conj_mem fun g hg m hm => ?_
+  refine le_normalizer_of_forall_conj fun g hg m hm => ?_
   have hle : N ⊔ Subgroup.zpowers w ≤
       (N ⊔ Subgroup.zpowers w).comap (MulAut.conj g).toMonoidHom := by
     refine sup_le (fun n hn => ?_) (Subgroup.zpowers_le.mpr ?_)

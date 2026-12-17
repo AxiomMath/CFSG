@@ -85,7 +85,7 @@ theorem lemma_4_1 (H : Hyp4 S g) (h : S.M)
     (g * S.z * g⁻¹) * ((h : G) * g * S.z * ((h : G) * g)⁻¹) =
       ((h : G) * g * S.z * ((h : G) * g)⁻¹) * (g * S.z * g⁻¹) := by
   obtain ⟨x, hxL, hxN, hx1⟩ := hx
-  obtain ⟨y, hy, rfl⟩ := (mem_Lbar S).mp hxL
+  obtain ⟨y, hy, rfl⟩ := (Setting.mem_Lbar_iff S).mp hxL
   have hyQ : (y : G) ∉ S.QG := fun h' => hx1 ((S.ρ_eq_one_iff y).mpr h')
   have hfix := fix_of_mem_normalizer H hxN
   rw [S.ρ_cl y H.conj_mem] at hfix
@@ -99,7 +99,7 @@ theorem lemma_4_1_conj (H : Hyp4 S g) (h₁ h₂ : S.M)
     ((h₁ : G) * g * S.z * ((h₁ : G) * g)⁻¹) * ((h₂ : G) * g * S.z * ((h₂ : G) * g)⁻¹) =
       ((h₂ : G) * g * S.z * ((h₂ : G) * g)⁻¹) * ((h₁ : G) * g * S.z * ((h₁ : G) * g)⁻¹) := by
   obtain ⟨x, hxL, hxN, hx1⟩ := hx
-  obtain ⟨y, hy, rfl⟩ := (mem_Lbar S).mp hxL
+  obtain ⟨y, hy, rfl⟩ := (Setting.mem_Lbar_iff S).mp hxL
   have hyQ : (y : G) ∉ S.QG := fun h' => hx1 ((S.ρ_eq_one_iff y).mpr h')
   have hfix : ((S.ρ y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
       (S.cl ((h₂ : G) * g * S.z * ((h₂ : G) * g)⁻¹)) =

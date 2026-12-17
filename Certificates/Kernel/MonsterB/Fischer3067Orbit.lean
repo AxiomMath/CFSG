@@ -68,22 +68,12 @@ theorem forIn_loopB {α β : Type} (R : α → β → Prop) (n : Nat) (f : Nat �
       exact ih (i + 1) (by omega) a' (g i b) h'
   exact key n 0 (by omega) a b h0
 
-theorem vecMulL_zero : ∀ (R : List Nat), vecMulL R 0 = 0
-  | [] => rfl
-  | r :: R => by
-    change Nat.xor (Bool.rec (motive := fun _ => Nat) 0 r (Nat.beq (Nat.land 0 1) 1))
-      (vecMulL R (Nat.shiftRight 0 1)) = 0
-    have h : Nat.shiftRight 0 1 = 0 := rfl
-    have h2 : Nat.land 0 1 = 0 := Nat.zero_and 1
-    rw [h, vecMulL_zero R, h2]
-    exact Nat.zero_xor 0
-
 theorem vecMulL_take : ∀ (R : List Nat) (n v : Nat), v < 2 ^ n → vecMulL (R.take n) v = vecMulL R v
   | [], n, v, _ => by rw [List.take_nil]
   | r :: R, 0, v, hv => by
     have : v = 0 := by simpa using hv
     subst this
-    rw [List.take_zero, vecMulL_zero, vecMulL_zero]
+    rw [List.take_zero, CFSG.KC.FischerK.vecMulL_zeroC, CFSG.KC.FischerK.vecMulL_zeroC]
   | r :: R, n + 1, v, hv => by
     rw [List.take_succ_cons]
     change Nat.xor _ (vecMulL (R.take n) (Nat.shiftRight v 1)) =

@@ -30,11 +30,6 @@ theorem mem_fixV_sup {A B : Subgroup (MulAut V)} {v : V} (hA : v ∈ fixV A) (hB
     calc x⁻¹ v = x⁻¹ (x v) := by rw [hx]
       _ = v := by simp
 
-theorem fixV_sup_eq (A B : Subgroup (MulAut V)) : fixV (A ⊔ B) = fixV A ⊓ fixV B :=
-  le_antisymm (fun _ hv => ⟨fun x hx => hv x (le_sup_left (a := A) hx),
-      fun x hx => hv x (le_sup_right (b := B) hx)⟩)
-    fun _ hv => mem_fixV_sup hv.1 hv.2
-
 theorem commV_le_iff {X : Subgroup (MulAut V)} {U : Subgroup V} :
     commV X ≤ U ↔ ∀ x ∈ X, ∀ v : V, x v * v⁻¹ ∈ U := by
   constructor
@@ -127,3 +122,87 @@ theorem mem_stabSub_commV_of_mem_normalizer {X : Subgroup (MulAut V)} {g : MulAu
 end FixVLat
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Insp9
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem commV_bot' : commV (⊥ : Subgroup (MulAut W)) = ⊥ :=
+  FixVLat.commV_bot
+
+end CFSG.Quasithin.Insp9
+
+namespace CFSG.GroupTheory
+open CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem le_stabSub_commV_of_le_normalizer {N R : Subgroup (MulAut W)}
+    (hR : R ≤ Subgroup.normalizer (N : Set (MulAut W))) : R ≤ stabSub (commV N) := by
+  intro r hr
+  have hN : N.map (MulAut.conj r).toMonoidHom = N :=
+    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hR hr)
+  have hH : (commV N).map r.toMonoidHom = commV N := by
+    rw [← CFSG.Quasithin.commV_map_conj_eq N r, hN]
+  intro u
+  constructor
+  · intro hu
+    have hu' : r u ∈ (commV N).map r.toMonoidHom := by rwa [hH]
+    have := (Subgroup.mem_map_equiv).mp hu'
+    simpa using this
+  · intro hu
+    have : r u ∈ (commV N).map r.toMonoidHom := Subgroup.mem_map_of_mem r.toMonoidHom hu
+    rwa [hH] at this
+
+end CFSG.GroupTheory
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem rkIdx_fixV_zpowers_conj (g y : MulAut W) :
+    rkIdx (fixV (Subgroup.zpowers (g * y * g⁻¹))) = rkIdx (fixV (Subgroup.zpowers y)) := by
+  unfold rkIdx
+  rw [FixVLat.index_fixV_zpowers_conj]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V]
+
+public theorem _root_.CFSG.Quasithin.commV_sup_le151c (A B : Subgroup (MulAut V)) : commV (A ⊔ B) ≤ commV A ⊔ commV B :=
+  CFSG.Quasithin.FixVLat.commV_sup_le A B
+
+end CFSG.CGT.PushingUpLit.CGT6
+
+namespace CFSG.Quasithin
+variable {V : Type*} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem _root_.CFSG.Quasithin.B19.commV_sup (A B : Subgroup (MulAut V)) : commV (A ⊔ B) = commV A ⊔ commV B :=
+  le_antisymm (FixVLat.commV_sup_le A B) (sup_le (H13.Mat.commV_mono_mat le_sup_left) (H13.Mat.commV_mono_mat le_sup_right))
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem d321p_normalizer_le_stabSub_commV (L : Subgroup (MulAut W)) :
+    Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commV L) :=
+  RonanD34.leStab_of_inv fun _ hx _ hw => LRed4.commV_invariant_of_normalizer hx hw
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.HatM22
+variable {V : Type} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem index_fixV_conj (g h : MulAut V) :
+    (fixV (Subgroup.zpowers (g * h * g⁻¹))).index = (fixV (Subgroup.zpowers h)).index :=
+  CFSG.Quasithin.FixVLat.index_fixV_zpowers_conj g h
+
+end CFSG.Quasithin.HatM22

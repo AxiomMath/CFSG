@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHLoc
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHS5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHFix
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -77,11 +79,11 @@ theorem mem_left_of_fix (h : LocalPair τ D S eD eS) (hα : Fintype.card α = 9)
 theorem sign_eq_neg_one_of_mem_left (h : LocalPair τ D S eD eS) (hα : Fintype.card α = 9)
     {d : Perm α} (hd : d ∈ D) (h4 : orderOf d = 4) : sign d = -1 := by
   refine sign_eq_neg_one_of_orderOf_eq_four h4 ?_
-  have hsub : d.support ⊆ τ.support := by
+  have hsub : d.supportFinset ⊆ τ.supportFinset := by
     intro x hx
-    rw [mem_support] at hx ⊢
+    rw [mem_supportFinset_iff] at hx ⊢
     exact fun hτ => hx (fix_of_mem_left h hα hd hτ)
-  rw [← card_support_of_cycleType_eq_two_two (cycleType_tau h hα)]
+  rw [← card_support_of_cycleType (cycleType_tau h hα)]
   exact Finset.card_le_card hsub
 
 theorem sign_eq_sign_fixRestrict (h : LocalPair τ D S eD eS) (hα : Fintype.card α = 9)

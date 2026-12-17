@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.R3Model
 public import CFSG.Fischer.Classification.Orthogonal3.Mu
 public import CFSG.Fischer.Classification.Basic.Local
 public import CFSG.Fischer.Classification.Skeleton
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,14 +22,6 @@ section Transport
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem isQuasisimple_of_mulEquiv (e : A ≃* B) (hA : CFSG.Open.IsQuasisimple A) :
-    CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
-theorem card_quotient_center_congr (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
-
 theorem isSimpleGroup_commutator_of_mulEquiv (e : A ≃* B) [IsSimpleGroup (commutator A)] :
     IsSimpleGroup (commutator B) := by
   have hmap : (commutator A).map (e : A →* B) = commutator B := by
@@ -45,14 +38,10 @@ section Components
 
 variable {X : Type} [Group X]
 
-theorem isSubnormal_subgroupOf {A B : Subgroup X} (h : IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
 theorem isComponent_subgroupOf {K C : Subgroup X} (hK : IsComponentOf K C) :
     CFSG.IsComponent (K.subgroupOf C) :=
   ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hK.1).symm
-    (localCores_isQuasisimple hK.2.2), isSubnormal_subgroupOf hK.2.1⟩
+    (localCores_isQuasisimple hK.2.2), ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hK.2.1⟩
 
 theorem commute_of_commutator_eq_bot {C A B : Subgroup X} (hA : A ≤ C) (hB : B ≤ C)
     (h : ⁅A.subgroupOf C, B.subgroupOf C⁆ = ⊥) : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
@@ -127,10 +116,6 @@ theorem conj_mem_localGroup (hP : Pair X E) {d k h : X}
     rw [this]
     exact inv_mem hx
 
-theorem localGroup_le_centralizer (d : X) :
-    LocalGroup E d ≤ Subgroup.centralizer ({d} : Set X) := fun _ hx =>
-  Subgroup.mem_centralizer_singleton_iff.2 (commute_of_mem_localGroup' hx)
-
 theorem normal_localGroup_subgroupOf (hP : Pair X E) (d : X) :
     ((LocalGroup E d).subgroupOf (Subgroup.centralizer ({d} : Set X))).Normal := by
   rw [Subgroup.normal_subgroupOf_iff (localGroup_le_centralizer d)]
@@ -155,7 +140,7 @@ theorem conj_mem_of_mem_localClass [Finite X] (hP : Pair X E) {d : X} {K : Subgr
       change e * (e⁻¹ * x * e) * e⁻¹ = x
       group
   have hK'c : IsComponentOf K' C := by
-    have := IsComponentOf.map_mulEquiv φ hK
+    have := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map φ hK
     rwa [hCφ] at this
   have hmemK' : ∀ k ∈ K, e * k * e⁻¹ ∈ K' := fun k hk => ⟨k, hk, rfl⟩
   rcases CFSG.LocalCores.distinct_components_commute (isComponent_subgroupOf hK)
@@ -214,11 +199,11 @@ theorem nonabelian_commutator_R3 (hf : IsF3Form f) (hm : 5 ≤ m)
       exact one_ne_zero (neg_eq_zero.1 hwv)
   have hc : reflBar f v * reflBar f w = reflBar f w * reflBar f v :=
     (reflBar_commute_iff hf (by omega) hv hw).2 (Or.inl hvw)
-  have key : ∀ σ τ : Equiv.Perm (Fin 3), σ.support.card = 2 → τ.support.card = 2 →
+  have key : ∀ σ τ : Equiv.Perm (Fin 3), σ.supportFinset.card = 2 → τ.supportFinset.card = 2 →
       σ * τ = τ * σ → σ = τ := by
     decide
-  have hsw : ∀ {u}, f u u = 1 → (φ (reflBar f u)).support.card = 2 := fun hu =>
-    Equiv.Perm.card_support_eq_two.2 ((hφ _).1 (reflBar_mem_D3 hu))
+  have hsw : ∀ {u}, f u u = 1 → (φ (reflBar f u)).supportFinset.card = 2 := fun hu =>
+    Equiv.Perm.card_supportFinset_eq_two.2 ((hφ _).1 (reflBar_mem_D3 hu))
   exact hne (φ.injective (key _ _ (hsw hv) (hsw hw) (by rw [← map_mul, ← map_mul, hc])))
 
 theorem le_localGroup (hf : IsF3Form f) (hm : 5 ≤ m) (hS : IsSimpleGroup (commutator (R3 f)))
@@ -246,7 +231,7 @@ theorem le_localGroup (hf : IsF3Form f) (hm : 5 ≤ m) (hS : IsSimpleGroup (comm
         exact one_mem _
       · rw [h']
         exact Subgroup.mem_zpowers d
-    refine IsQuasisimple.not_le_of_comm hK.2.2 (A := Subgroup.zpowers d) ?_ hKd
+    refine HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hK.2.2 (A := Subgroup.zpowers d) ?_ hKd
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact Commute.zpow_zpow_self d i j
 
@@ -276,7 +261,7 @@ theorem componentOrder_R3 (hf : IsF3Form f) (hm : 5 ≤ m)
   have hK₂n : K₂.Normal := hKn.map Ψ.toMonoidHom Ψ.surjective
   let eK : K ≃* K₂ := (Subgroup.subgroupOfEquivOfLe hKL).symm.trans
     ((K.subgroupOf _).equivMapOfInjective Ψ.toMonoidHom Ψ.injective)
-  have hK₂q : CFSG.Open.IsQuasisimple K₂ := isQuasisimple_of_mulEquiv eK hK.2.2
+  have hK₂q : CFSG.Open.IsQuasisimple K₂ := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK hK.2.2
   obtain ⟨i, z, hi, hz, hcard⟩ := card_reflGroup_eq hf' (by omega) hK₂n hK₂q
   rw [← card_quotient_center_congr eK, ← hNdef] at hcard
   have h11R : 11 ∣ Nat.card (F3.reflGroup (restrictForm f e)) := by
@@ -307,8 +292,8 @@ theorem componentOrder_case5 {G : Type} [Group G] [Finite G] {D : Set G} (hH : H
   obtain ⟨v, hv, hvd⟩ := mem_D3_iff.1 ((hψ d).1 hd)
   have := hH.simple
   have hS : IsSimpleGroup (commutator (R3 f)) := R3.isSimpleGroup_commutator_of_mulEquiv ψ
-  have hK' := IsComponentOf.map_mulEquiv ψ hK
-  rw [map_centralizer_singleton, ← hvd] at hK'
+  have hK' := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map ψ hK
+  rw [Walter.map_centralizer_singleton_mulEquiv, ← hvd] at hK'
   rw [← card_quotient_center_map_mulEquiv ψ K]
   exact R3.componentOrder_R3 hf hm hS hv hK'
 

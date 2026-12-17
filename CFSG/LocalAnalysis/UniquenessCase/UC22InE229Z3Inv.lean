@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3Good
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,18 +11,6 @@ open CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22ine229_eq_of_ne_one {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q ≤ 2) {c d : Q}
-    (hc : c ≠ 1) (hd : d ≠ 1) : c = d := by
-  classical
-  by_contra hcd
-  have := Fintype.ofFinite Q
-  have h3 : ({1, c, d} : Finset Q).card = 3 := by
-    rw [Finset.card_eq_three]
-    exact ⟨1, c, d, hc.symm, hd.symm, hcd, rfl⟩
-  have h := Finset.card_le_univ ({1, c, d} : Finset Q)
-  rw [h3, ← Nat.card_eq_fintype_card] at h
-  omega
 
 theorem uc22ine229_normalizer_le_or_card_le_two (k : Sec7Core4 G) (hp3 : k.p = 3)
     (hK3 : StronglyEmbeddedThree) {X : Subgroup G} (hX : X ≠ ⊥) (hXM : X ≤ k.M)
@@ -62,8 +51,8 @@ theorem uc22ine229_le_centralizer3 {M Y X B₁ : Subgroup G} (hB₁M : B₁ ≤ 
     by_cases h1 : c = 1
     · rw [h1]
       group
-    · refine congrArg Subtype.val (uc22ine229_eq_of_ne_one hQ (c := ⟨b * c * b⁻¹, hbQ⟩)
-        (d := ⟨c, hcQ⟩) (fun h => h1 ?_) fun h => h1 (congrArg Subtype.val h))
+    · refine congrArg Subtype.val (eq_of_ne_one_of_card_le_two hQ (a := ⟨b * c * b⁻¹, hbQ⟩)
+        (b := ⟨c, hcQ⟩) (fun h => h1 ?_) fun h => h1 (congrArg Subtype.val h))
       have h2 : b * c * b⁻¹ = 1 := congrArg Subtype.val h
       simpa using h2
   have key : ∀ x : G, b * (c * x) * b⁻¹ = c * (b * x * b⁻¹) := fun x => by
@@ -85,8 +74,8 @@ theorem uc22ine229_le_centralizer3 {M Y X B₁ : Subgroup G} (hB₁M : B₁ ≤ 
     by_contra hne
     have hc2 : c * c = 1 := by
       by_contra hne2
-      have heq := uc22ine229_eq_of_ne_one hQ (c := ⟨c * c, Subgroup.mul_mem _ hcQ hcQ⟩)
-        (d := ⟨c, hcQ⟩) (fun h => hne2 (congrArg Subtype.val h))
+      have heq := eq_of_ne_one_of_card_le_two hQ (a := ⟨c * c, Subgroup.mul_mem _ hcQ hcQ⟩)
+        (b := ⟨c, hcQ⟩) (fun h => hne2 (congrArg Subtype.val h))
         (fun h => hne (congrArg Subtype.val h))
       have h5 : c * c = c := congrArg Subtype.val heq
       exact hne (by simpa using h5)

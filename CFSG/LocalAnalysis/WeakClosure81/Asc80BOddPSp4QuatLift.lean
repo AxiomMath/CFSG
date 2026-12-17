@@ -166,11 +166,11 @@ theorem conjAut_ne_one_of_anticommute {r : ℕ} (hr : 1 ≤ r) (h2 : (2 : F) ≠
       rw [mul_one]
     have hsqx : x * x = spTransvection (MB *ᵥ v)
         (2 * (((multiplier r F B)⁻¹ : Fˣ) : F)) := by
-      rw [hxform, spConf_transvection_mul]
+      rw [hxform, SpSeitz.spTransvection_mul_same]
       congr 1
       ring
     have hsqT : T * T = spTransvection v (2 : F) := by
-      rw [show T = spTransvection v 1 from rfl, spConf_transvection_mul]
+      rw [show T = spTransvection v 1 from rfl, SpSeitz.spTransvection_mul_same]
       congr 1
       norm_num
     have heq : spTransvection (MB *ᵥ v)

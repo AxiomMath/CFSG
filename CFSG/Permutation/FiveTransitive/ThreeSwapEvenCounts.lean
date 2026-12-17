@@ -23,7 +23,7 @@ theorem local_five
   let _ : Fintype (Fixed (X := X) Q) := Fintype.ofFinite _
   rw [← FixedNormalizerLocalCard.fixed_card Q u, hu, Nat.card_eq_fintype_card,
     Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType,
-    Equiv.Perm.card_support_swap hne, ← Nat.card_eq_fintype_card, hseven]
+    Equiv.Perm.card_supportFinset_swap hne, ← Nat.card_eq_fintype_card, hseven]
 
 theorem coset_outside_two
     {G X : Type*} [Group G] [Fintype X] [MulAction G X]

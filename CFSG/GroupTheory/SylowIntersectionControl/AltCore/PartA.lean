@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.PartStab
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.NonEven
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -178,16 +179,6 @@ theorem card_pieceSetoid_of_not_mem {t₁ : Setoid β} {x : β} (hx : x ∉ U) (
     exact ⟨fun h => h.2.2, fun h => ⟨(ht y h).1, (ht y h).2, h⟩⟩)
 
 end Classes
-
-omit [DecidableEq α] in
-theorem exists_card_orbit_eq_two_pow' {P : Subgroup (Perm α)} (hP : IsPGroup 2 P)
-    (x : α) : ∃ j, Nat.card (orbit P x) = 2 ^ j := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := hP.exists_card_eq
-  have h1 : (stabilizer P x).index ∣ Nat.card P := index_dvd_card _
-  rw [index_stabilizer, hm] at h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  exact ⟨j, by rw [Nat.card_coe_set_eq, hj]⟩
 
 omit [DecidableEq α] in
 private theorem omegaOneCenter_bot_of_card_orbit (hH : IsPGroup 2 H) {x₀ : α}

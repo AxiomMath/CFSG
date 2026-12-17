@@ -130,45 +130,6 @@ theorem chain_own (c ℓ : ℕ → G) {n qo : ℕ} (hqo : qo < n)
   rw [inv_mul_cancel_right, hP qo, ← mul_assoc] at f3
   exact f1.symm.trans f3.symm
 
-theorem exists_tree (nf : ℕ) (T : ℕ → Prop) (p c : ℕ → ℕ) (g : ℕ → G)
-    (hpc : ∀ i < nf, T i → p i < c i)
-    (hinj : ∀ i < nf, ∀ i' < nf, T i → T i' → c i = c i' → i = i') :
-    ∃ wv : ℕ → G, wv 0 = 1 ∧ ∀ i < nf, T i → wv (c i) = wv (p i) * g i := by
-  classical
-  have key : ∀ B, ∃ wv : ℕ → G, wv 0 = 1 ∧
-      ∀ i < nf, T i → c i < B → wv (c i) = wv (p i) * g i := by
-    intro B
-    induction B with
-    | zero => exact ⟨fun _ => 1, rfl, fun i _ _ h => absurd h (Nat.not_lt_zero _)⟩
-    | succ B ih =>
-      obtain ⟨wv, hw0, hw⟩ := ih
-      refine ⟨fun D => if D = B then
-          (if hB : ∃ i, i < nf ∧ T i ∧ c i = B then wv (p hB.choose) * g hB.choose else wv B)
-        else wv D, ?_, ?_⟩
-      · dsimp only
-        by_cases h0 : (0 : ℕ) = B
-        · have hn : ¬∃ i, i < nf ∧ T i ∧ c i = B := fun ⟨i, hi, hT, hc⟩ => by
-            have := hpc i hi hT
-            omega
-          rw [ite_eq_left h0, dite_eq_right hn, ← h0, hw0]
-        · rw [ite_eq_right h0, hw0]
-      · intro i hi hTi hci
-        dsimp only
-        have hpB : p i ≠ B := by
-          have := hpc i hi hTi
-          omega
-        rw [ite_eq_right hpB]
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hci with hlt | heq
-        · rw [ite_eq_right (by omega : c i ≠ B)]
-          exact hw i hi hTi hlt
-        · have hB : ∃ i, i < nf ∧ T i ∧ c i = B := ⟨i, hi, hTi, heq⟩
-          rw [ite_eq_left heq, dite_eq_left hB]
-          have hs := hB.choose_spec
-          rw [hinj _ hs.1 _ hi hs.2.1 hTi (hs.2.2.trans heq.symm)]
-  obtain ⟨wv, hw0, hw⟩ := key ((Finset.range nf).sup c + 1)
-  exact ⟨wv, hw0, fun i hi hTi =>
-    hw i hi hTi (Nat.lt_succ_of_le (Finset.le_sup (f := c) (Finset.mem_range.2 hi)))⟩
-
 end CFSG.Certificates.DceTw
 
 end

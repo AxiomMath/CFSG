@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Steinberg.PrimeCentralizer
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.PurityLang
 public import CFSG.RankThree.PartOne.KE.SuzukiDescent
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangInner
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem mem_map_baseChange_of_frobenius_fixed_E8_of_bijective {K L : Type} [Fiel
   set σ : L ≃+* L := RingEquiv.ofBijective Fr hbij
   have hσ : σ.toRingHom = Fr := RingHom.ext fun _ => rfl
   have hσfix : ∀ c, σ c = c → c ∈ Set.range (algebraMap K L) := fun c hc =>
-    CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
+    Chevalley.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
   have hg' : g ∈ entrywiseFixedGroup Tag.E8 σ := ⟨hg, by
     change Units.map (entrywiseHom σ.toRingHom) g = g
     rw [hσ]
@@ -37,7 +38,7 @@ theorem mem_map_baseChange_of_frobenius_fixed_E8_of_bijective {K L : Type} [Fiel
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hhT
   have hbσ : (fun i => Units.map σ.toRingHom.toMonoidHom (b i)) = b := by
     apply rootDiagUnit_injective (τ := Tag.E8) (K := L)
-    rw [← baseChangeGL_rootDiagUnit, ← units_map_entrywiseHom_eq_baseChangeGL]
+    rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact hhF
   have hbK : ∀ i, ∃ c : Kˣ, Units.map (algebraMap K L).toMonoidHom c = b i := by
     intro i
@@ -60,7 +61,7 @@ theorem mem_map_baseChange_of_frobenius_fixed_E8_of_bijective {K L : Type} [Fiel
       exact ⟨yUnit Tag.E8 K i c', yUnit_mem_adjointGroup i c', baseChangeGL_yUnit _ i c'⟩
   obtain ⟨jK, hjKC, rfl⟩ := hjK
   have hb : rootDiagUnit Tag.E8 b = baseChangeGL (algebraMap K L) (rootDiagUnit Tag.E8 bK) := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     exact (hbK i).symm

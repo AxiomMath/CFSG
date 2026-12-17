@@ -163,17 +163,6 @@ private lemma ggOmW4_AA {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [C
     exact sub_eq_zero.mp (mul_self_eq_zero.mp h3)
   rw [← hc, hc1, map_one]
 
-private lemma ggOmW4_arith {f f₀ N : ℕ} (hf : f = 2 * f₀) (hf₀ : 0 < f₀)
-    (h : f * N = f₀ * N) : N = 0 := by
-  have h1 : f₀ * N = 0 := by
-    have h2 : f₀ * N + f₀ * N = f₀ * N + 0 := by
-      rw [← two_mul, ← mul_assoc, add_zero, ← hf]
-      exact h
-    exact Nat.add_left_cancel h2
-  rcases Nat.mul_eq_zero.mp h1 with h' | h'
-  · exact absurd h' (Nat.ne_of_gt hf₀)
-  · exact h'
-
 theorem isMulCommutative_centralizer_of_fieldInv_Omega {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] [Fintype K] [CharP K 2] (σ : K ≃+* K) (hσ : σ ≠ RingEquiv.refl K)
     (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
@@ -234,7 +223,7 @@ theorem isMulCommutative_centralizer_of_fieldInv_Omega {ι K : Type} [Fintype ι
       Module.finrank (ZMod 2) K₀ * blockExp true (b : Matrix ι ι K) := by
     rw [← hblockExp] at heq
     exact heq
-  have hN : blockExp true (b : Matrix ι ι K) = 0 := ggOmW4_arith hf_eq hf₀pos heq'
+  have hN : blockExp true (b : Matrix ι ι K) = 0 := ggJSa1_arith hf_eq hf₀pos heq'
   have hcomm := commutative_centralizer_of_blockExp_eq_zero_Omega Φ hΦ h8 b hb hodd hN
   intro x hx y hy
   have hx' : (⟨x, hx.2⟩ : ↥(StatedOmega ⇑Φ)) ∈

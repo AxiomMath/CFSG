@@ -68,12 +68,4 @@ theorem inv_mul_mem_of_index_two {A B : Subgroup G} (hBA : B ≤ A) (hA : Nat.ca
   rw [show x⁻¹ * y ∈ B ↔ _ from h3]
   simp [hyB, hxB]
 
-theorem mul_comm_of_mul_self_eq_one {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) * (x * y) = 1) : x * y = y * x := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h := inv_eq_of_mul_eq_one_right hxy
-  rw [mul_inv_rev, hxi, hyi] at h
-  exact h.symm
-
 end CFSG.EvenSporadicStandard.RuStd.S2.Fano

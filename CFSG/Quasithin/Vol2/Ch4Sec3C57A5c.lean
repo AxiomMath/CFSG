@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3C57A5b
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCPf
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -111,9 +114,9 @@ theorem exists_decomp (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) {x 
     calc u * (v⁻¹ * a) = ((v⁻¹ * a) * u * (v⁻¹ * a)⁻¹) * (v⁻¹ * a) := by rw [this]
       _ = (v⁻¹ * a) * u := by group
   rw [h.pCoreOf_eq_sup h5] at hp
-  have hUK : blockU K ≤ K := (C1.blockU_le_blockQ h.short).trans (C1.blockQ_le K)
-  obtain ⟨u, hu, d, hd, hud⟩ := C5.mem_sup_of_commute (A := blockU K)
-    (B := R ⊓ Subgroup.centralizer (K : Set G))
+  have hUK : blockU K ≤ K := (G2Ru.blockU_le_blockQ h.short).trans (Setup.Campbell.blockQ_le_self K)
+  obtain ⟨u, hu, d, hd, hud⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := blockU K)
+    (R := R ⊓ Subgroup.centralizer (K : Set G))
     (fun u hu d hd => Subgroup.mem_centralizer_iff.mp hd.2 u (hUK hu)) hp
   exact ⟨v, hv, u, hu, d, hd, by rw [← hud]; group⟩
 
@@ -131,7 +134,7 @@ theorem eq_conj_of_im (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) {x 
   have hAN : A ≤ Subgroup.normalizer (K : Set G) := hA.1.trans h.R_le_normalizer_K
   have hVR : V ≤ R := h.conj_le_R hx
   have hVN : V ≤ Subgroup.normalizer (K : Set G) := hVR.trans h.R_le_normalizer_K
-  have hUK : U ≤ K := (C1.blockU_le_blockQ h.short).trans (C1.blockQ_le K)
+  have hUK : U ≤ K := (G2Ru.blockU_le_blockQ h.short).trans (Setup.Campbell.blockQ_le_self K)
   have hDQ : D ≤ pCoreOf 2 H := by rw [h.pCoreOf_eq_sup h5]; exact le_sup_right
   have hDV : ∀ d ∈ D, ∀ v ∈ V, d * v = v * d := fun d hd v hv =>
     h.comm_conj h5 P hR hx hx1 hd hv
@@ -152,7 +155,7 @@ theorem eq_conj_of_im (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) {x 
         _ = (v * d) * u * d' := by group
         _ = (d * v) * u * d' := by rw [h1]
         _ = d * (v * (u * d')) := by group
-    have hDe : IsElemAbelian 2 D := B2F.isElemAbelian_mono hDQ hQmax.2.1
+    have hDe : IsElemAbelian 2 D := Fan86.Sigma3.elem_mono hDQ hQmax.2.1
     have hADe := B2F.isElemAbelian_sup_of_commute hA.2.1 hDe hcomm
     have hADR : A ⊔ D ≤ R := sup_le hA.1 inf_le_left
     have heq := Subgroup.eq_of_le_of_card_ge (le_sup_left : A ≤ A ⊔ D) (hA.2.2 _ hADR hADe)
@@ -186,8 +189,8 @@ theorem eq_conj_of_im (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) {x 
         rw [mem_Estd]
         unfold partner
         split_ifs
-        · exact t2_mem_Eset
-        · exact t1_mem_Eset
+        · exact A5.StdCfg.cert14951_swap_two_three_mem_Eset
+        · exact A5.StdCfg.cert14951_swap_zero_one_mem_Eset
       rw [← hE] at hpE
       obtain ⟨a', ha', ha'σ⟩ := (P.mem_im_pf hAN).1 hpE
       obtain ⟨v', hv', u', hu', d', hd', rfl⟩ := hdec ha'
@@ -230,8 +233,8 @@ theorem eq_conj_of_im (h5 : IsAltType K 5) (P : A5Pi K) (hR : P.im R = Dstd) {x 
       have hpE' : partner (P.pf v) ∈ Eset := by
         unfold partner
         split_ifs
-        · exact t2_mem_Eset
-        · exact t1_mem_Eset
+        · exact A5.StdCfg.cert14951_swap_two_three_mem_Eset
+        · exact A5.StdCfg.cert14951_swap_zero_one_mem_Eset
       rw [hσ', hinv _ hpE', hinv _ hσE] at hrel
       rw [hσ'] at hw'
       have hfix := fin_comm (P.pf v) hσE hσ1 (P.bf u).1 (P.bf u').1

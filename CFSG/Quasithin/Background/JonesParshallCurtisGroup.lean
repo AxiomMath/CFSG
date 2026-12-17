@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Certificate17000
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -95,30 +96,15 @@ theorem eq_loMat {M : Matrix (Fin 5) (Fin 5) (ZMod 2)} (h : IsLoU M) :
   ext a b
   fin_cases a <;> fin_cases b <;> simp [loMat, (h _ _).2 rfl] <;> exact (h _ _).1 (by decide)
 
-theorem xE_mul_self : ∀ s, xE s * xE s = 1 :=
-  Certificates.certificate17000.1
+theorem xE_mem (s : Fin 4) : xE s ∈ Ugrp := CertificateChecks.Batch17000.xE_upU_6 s
 
-theorem yE_mul_self : ∀ s, yE s * yE s = 1 :=
-  Certificates.certificate17000.2.1
-
-theorem sE_mul_self : ∀ s, sE s * sE s = 1 :=
-  Certificates.certificate17000.2.2.1
-
-theorem xE_upU : ∀ s, IsUpU (xE s : Matrix (Fin 5) (Fin 5) (ZMod 2)) :=
-  Certificates.certificate17000.2.2.2.2.2.2.1
-
-theorem yE_loU : ∀ s, IsLoU (yE s : Matrix (Fin 5) (Fin 5) (ZMod 2)) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.1
-
-theorem xE_mem (s : Fin 4) : xE s ∈ Ugrp := xE_upU s
-
-theorem yE_mem (s : Fin 4) : yE s ∈ Lgrp := yE_loU s
+theorem yE_mem (s : Fin 4) : yE s ∈ Lgrp := CertificateChecks.Batch17000.yE_loU_7 s
 
 theorem xE_inv
-    (s : Fin 4) : (xE s)⁻¹ = xE s := inv_eq_of_mul_eq_one_right (xE_mul_self s)
+    (s : Fin 4) : (xE s)⁻¹ = xE s := inv_eq_of_mul_eq_one_right (CertificateChecks.Batch17000.xE_mul_self_0 s)
 
 theorem yE_inv
-    (s : Fin 4) : (yE s)⁻¹ = yE s := inv_eq_of_mul_eq_one_right (yE_mul_self s)
+    (s : Fin 4) : (yE s)⁻¹ = yE s := inv_eq_of_mul_eq_one_right (CertificateChecks.Batch17000.yE_mul_self_1 s)
 
 @[expose] def IsQm (s : Fin 4) (M : Matrix (Fin 5) (Fin 5) (ZMod 2)) : Prop :=
   IsLoU M ∧ M s.succ s.castSucc = 0
@@ -143,54 +129,16 @@ theorem transpose_Qm {s : Fin 4} {M : Matrix (Fin 5) (Fin 5) (ZMod 2)} (h : IsQm
     IsQs s Mᵀ :=
   ⟨transpose_loU h.1, h.2⟩
 
-theorem xM_transpose : ∀ s, (xM s)ᵀ = yM s :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.1
-
-theorem yM_transpose : ∀ s, (yM s)ᵀ = xM s :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_x0 : ∀ c1 c2 c3 c4 c5 c6 c7 c8 c9 : ZMod 2,
-    IsQs 0 (xM 0 * upMat 0 c1 c2 c3 c4 c5 c6 c7 c8 c9 * xM 0) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_y0 : ∀ c1 c2 c3 c4 c5 c6 c7 c8 c9 : ZMod 2,
-    IsQs 0 (yM 0 * upMat 0 c1 c2 c3 c4 c5 c6 c7 c8 c9 * yM 0) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_x1 : ∀ c0 c1 c2 c3 c5 c6 c7 c8 c9 : ZMod 2,
-    IsQs 1 (xM 1 * upMat c0 c1 c2 c3 0 c5 c6 c7 c8 c9 * xM 1) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_y1 : ∀ c0 c1 c2 c3 c5 c6 c7 c8 c9 : ZMod 2,
-    IsQs 1 (yM 1 * upMat c0 c1 c2 c3 0 c5 c6 c7 c8 c9 * yM 1) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_x2 : ∀ c0 c1 c2 c3 c4 c5 c6 c8 c9 : ZMod 2,
-    IsQs 2 (xM 2 * upMat c0 c1 c2 c3 c4 c5 c6 0 c8 c9 * xM 2) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_y2 : ∀ c0 c1 c2 c3 c4 c5 c6 c8 c9 : ZMod 2,
-    IsQs 2 (yM 2 * upMat c0 c1 c2 c3 c4 c5 c6 0 c8 c9 * yM 2) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_x3 : ∀ c0 c1 c2 c3 c4 c5 c6 c7 c8 : ZMod 2,
-    IsQs 3 (xM 3 * upMat c0 c1 c2 c3 c4 c5 c6 c7 c8 0 * xM 3) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Qs_conj_y3 : ∀ c0 c1 c2 c3 c4 c5 c6 c7 c8 : ZMod 2,
-    IsQs 3 (yM 3 * upMat c0 c1 c2 c3 c4 c5 c6 c7 c8 0 * yM 3) :=
-  Certificates.certificate17000.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-
 theorem Qs_conj_x
     {s : Fin 4} {M : Matrix (Fin 5) (Fin 5) (ZMod 2)} (h : IsQs s M) :
     IsQs s (xM s * M * xM s) := by
   obtain ⟨h1, h2⟩ := h
   rw [eq_upMat h1]
   fin_cases s <;> simp only [Fin.isValue] at h2 ⊢
-  · rw [show M 0 1 = 0 from h2]; exact Qs_conj_x0 _ _ _ _ _ _ _ _ _
-  · rw [show M 1 2 = 0 from h2]; exact Qs_conj_x1 _ _ _ _ _ _ _ _ _
-  · rw [show M 2 3 = 0 from h2]; exact Qs_conj_x2 _ _ _ _ _ _ _ _ _
-  · rw [show M 3 4 = 0 from h2]; exact Qs_conj_x3 _ _ _ _ _ _ _ _ _
+  · rw [show M 0 1 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_x0_11 _ _ _ _ _ _ _ _ _
+  · rw [show M 1 2 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_x1_13 _ _ _ _ _ _ _ _ _
+  · rw [show M 2 3 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_x2_15 _ _ _ _ _ _ _ _ _
+  · rw [show M 3 4 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_x3_17 _ _ _ _ _ _ _ _ _
 
 theorem Qs_conj_y
     {s : Fin 4} {M : Matrix (Fin 5) (Fin 5) (ZMod 2)} (h : IsQs s M) :
@@ -198,38 +146,34 @@ theorem Qs_conj_y
   obtain ⟨h1, h2⟩ := h
   rw [eq_upMat h1]
   fin_cases s <;> simp only [Fin.isValue] at h2 ⊢
-  · rw [show M 0 1 = 0 from h2]; exact Qs_conj_y0 _ _ _ _ _ _ _ _ _
-  · rw [show M 1 2 = 0 from h2]; exact Qs_conj_y1 _ _ _ _ _ _ _ _ _
-  · rw [show M 2 3 = 0 from h2]; exact Qs_conj_y2 _ _ _ _ _ _ _ _ _
-  · rw [show M 3 4 = 0 from h2]; exact Qs_conj_y3 _ _ _ _ _ _ _ _ _
+  · rw [show M 0 1 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_y0_12 _ _ _ _ _ _ _ _ _
+  · rw [show M 1 2 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_y1_14 _ _ _ _ _ _ _ _ _
+  · rw [show M 2 3 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_y2_16 _ _ _ _ _ _ _ _ _
+  · rw [show M 3 4 = 0 from h2]; exact CertificateChecks.Batch17000.Qs_conj_y3_18 _ _ _ _ _ _ _ _ _
 
 theorem Qm_conj_x
     {s : Fin 4} {M : Matrix (Fin 5) (Fin 5) (ZMod 2)} (h : IsQm s M) :
     IsQm s (xM s * M * xM s) := by
   have h' := transpose_Qs (Qs_conj_y (transpose_Qm h))
-  rwa [transpose_mul, transpose_mul, transpose_transpose, yM_transpose, ← mul_assoc] at h'
+  rwa [transpose_mul, transpose_mul, transpose_transpose, CertificateChecks.Batch17000.yM_transpose_10, ← mul_assoc] at h'
 
 theorem Qm_conj_y
     {s : Fin 4} {M : Matrix (Fin 5) (Fin 5) (ZMod 2)} (h : IsQm s M) :
     IsQm s (yM s * M * yM s) := by
   have h' := transpose_Qs (Qs_conj_x (transpose_Qm h))
-  rwa [transpose_mul, transpose_mul, transpose_transpose, xM_transpose, ← mul_assoc] at h'
+  rwa [transpose_mul, transpose_mul, transpose_transpose, CertificateChecks.Batch17000.xM_transpose_9, ← mul_assoc] at h'
 
 theorem xM_eq (s : Fin 4) : xM s = Matrix.transvection s.castSucc s.succ 1 := rfl
 
 theorem yM_eq (s : Fin 4) : yM s = Matrix.transvection s.succ s.castSucc 1 := rfl
-
-theorem zmod2_eq_one {x : ZMod 2} (h : x ≠ 0) : x = 1 := by
-  revert x h
-  decide
 
 theorem decomp_up
     {s : Fin 4} {M : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hM : IsUpU M) :
     IsQs s M ∨ IsQs s (xM s * M) := by
   by_cases h : M s.castSucc s.succ = 0
   · exact Or.inl ⟨hM, h⟩
-  · refine Or.inr ⟨upU_mul (xE_upU s) hM, ?_⟩
-    rw [xM_eq, transvection_mul_apply_same, zmod2_eq_one h, (hM _ _).2 rfl]
+  · refine Or.inr ⟨upU_mul (CertificateChecks.Batch17000.xE_upU_6 s) hM, ?_⟩
+    rw [xM_eq, transvection_mul_apply_same, zmod_two_eq_one h, (hM _ _).2 rfl]
     decide
 
 theorem decomp_lo
@@ -237,8 +181,8 @@ theorem decomp_lo
     IsQm s M ∨ IsQm s (yM s * M) := by
   by_cases h : M s.succ s.castSucc = 0
   · exact Or.inl ⟨hM, h⟩
-  · refine Or.inr ⟨loU_mul (yE_loU s) hM, ?_⟩
-    rw [yM_eq, transvection_mul_apply_same, zmod2_eq_one h, (hM _ _).2 rfl]
+  · refine Or.inr ⟨loU_mul (CertificateChecks.Batch17000.yE_loU_7 s) hM, ?_⟩
+    rw [yM_eq, transvection_mul_apply_same, zmod_two_eq_one h, (hM _ _).2 rfl]
     decide
 
 theorem upU_upMat (c₀ c₁ c₂ c₃ c₄ c₅ c₆ c₇ c₈ c₉ : ZMod 2) :

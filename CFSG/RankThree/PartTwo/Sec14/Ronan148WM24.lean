@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate148009
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
@@ -10,6 +9,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.SmallOddCore.HSWordBoundBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Ronan148.WM24InvFacts
+public import CFSG.RankThree.PartTwo.Sec14.Ronan148WM24Inputs
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_inv_spec {p : Perm (Fin 24)}
     (hp3 : p ^ 3 = 1) :
     ∃ q ∈ NativeSporadic.M24, q * permOfArr 24 m24xA * q⁻¹ = (permOfArr 24 m24xA)⁻¹ ∧
       ∃ i j : ℕ, q * p * q⁻¹ = permOfArr 24 m24xA ^ i * p ^ j := by
-  have h := Certificates.certificate148009
+  have h := CertificateChecks.KernelRonan148.WM24Inv.invCheck_true
   simp only [invCheck, Bool.and_eq_true] at h
   obtain ⟨⟨hxv, hQ⟩, hC⟩ := h
   have hxr : Rep 24 m24xA (permOfArr 24 m24xA) := rep_of_validA hxv
@@ -121,14 +123,14 @@ theorem exists_inv_of_m24 {X : Type} [Group X] [Finite X] (e : X ≃* NativeSpor
           = Nat.card ↥((centralizer ({x} : Set X)).map e.toMonoidHom) :=
             (Subgroup.card_map_of_injective e.injective).symm
         _ = Nat.card ↥(centralizer ({e x} : Set NativeSporadic.M24)) := by
-            rw [CFSG.AGLEmbeddingD2.Wilson.Proving.centralizer_map_mulEquiv_wilson e x]
+            rw [map_centralizer_singleton_eq e x]
         _ = Nat.card ↥((centralizer ({e x} : Set NativeSporadic.M24)).map
               NativeSporadic.M24.subtype) :=
             (Subgroup.card_map_of_injective NativeSporadic.M24.subtype_injective).symm
         _ = Nat.card ↥(NativeSporadic.M24 ⊓
               centralizer ({((e x : NativeSporadic.M24) : Perm (Fin 24))} :
                 Set (Perm (Fin 24)))) := by
-            rw [CFSG.Sporadic.SmallOddCore.map_subtype_centralizer]
+            rw [map_subtype_centralizer]
         _ = Nat.card ↥(centralizer ({((e x : NativeSporadic.M24) : Perm (Fin 24))} :
               Set (Perm (Fin 24))) ⊓ NativeSporadic.M24) := by rw [inf_comm]
         _ = Nat.card ↥(centralizer ({tp 24 m24Row3B.rep} : Set (Perm (Fin 24))) ⊓

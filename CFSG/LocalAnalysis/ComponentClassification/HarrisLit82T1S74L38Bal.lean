@@ -4,21 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU2
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreGamma
 public import CFSG.RankThree.OddKernel.FixedPlaneKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1.S74.L38
 
 open CFSG Subgroup CFSG.OddStandard.Solomon75 CFSG.OddStandard.Solomon75.CoreAux
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
 
 section Quotient
 
@@ -58,7 +50,7 @@ theorem pPrimeCore_centralizer_eq_bot_of_cover {p f : ℕ} (h5 : 5 ≤ p ^ f) {L
     intro c hc
     have hc' : (c : Cb) ∈ cen s :=
       mem_centralizer_singleton_iff.mpr (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc))
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_of_both (fun y hy => ?_) (fun y hy => ?_)
     · exact hYD _ hc' _ hy
     · have := hYD _ (inv_mem hc') _ hy
       rwa [inv_inv] at this
@@ -69,7 +61,7 @@ theorem pPrimeCore_centralizer_eq_bot_of_cover {p f : ℕ} (h5 : 5 ≤ p ^ f) {L
         refine normalizer_eq_top_iff.mp (eq_top_iff.mpr fun l _ => hY₀N ?_)
         exact mem_centralizer_singleton_iff.mpr (mem_center_iff.mp hZ l)
       have h2L : 2 ∣ Nat.card ↥Lb := hs' ▸ orderOf_dvd_natCard s'
-      rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hL.1 Y₀ with h | h
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hL.1 Y₀ with h | h
       · have hdvd : Nat.card Y₀ ∣ 2 := hL.2.1 ▸ card_dvd_of_le h
         rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
         · exact card_eq_one.mp h1
@@ -164,7 +156,7 @@ theorem oddCoreOf_inf_cen_le {z : G} {p f : ℕ} (h5 : 5 ≤ p ^ f) {Lb : Subgro
     rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
     · exfalso
       rw [orderOf_eq_one_iff, ← MonoidHom.mem_ker, hker] at h
-      have h1 := eq_one_of_mem_pPrimeCore_of_two_pow h ⟨1, by rw [hx₀, pow_one]⟩
+      have h1 := GH74.Generic.BProg.B3.S3Sec29I1.eq_one_of_mem_pPrimeCore h ⟨1, by rw [hx₀, pow_one]⟩
       rw [h1, orderOf_one] at hx₀
       exact absurd hx₀ (by decide)
     · exact h
@@ -195,7 +187,7 @@ theorem oddCoreOf_inf_cen_le {z : G} {p f : ℕ} (h5 : 5 ≤ p ^ f) {Lb : Subgro
       rw [CFSG.RankThree.OddKernel.map_centralizer_eq_of_odd π hπs hkodd hx₀]
       exact hc
     obtain ⟨h₀, hh₀, rfl⟩ := hc'
-    refine mem_normalizer_of_conj_mem (hconj h₀ hh₀) fun e he => ?_
+    refine mem_normalizer_of_both (hconj h₀ hh₀) fun e he => ?_
     have := hconj h₀⁻¹ (inv_mem hh₀) e he
     rwa [map_inv, inv_inv] at this
   have hE : E = ⊥ := by

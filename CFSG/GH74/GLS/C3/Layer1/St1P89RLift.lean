@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
 public import CFSG.GH74.GLS.C3.Layer1.Back93
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,25 +18,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem factorization_two_mul_odd' {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  have hb0 : b ≠ 0 := hb.pos.ne'
-  have hb2 : b.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd
-      (by rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact hb)
-  rw [Nat.factorization_mul ha hb0, Finsupp.add_apply, hb2, add_zero]
-
-
-omit [Finite G] in
-private theorem mem_zpowers_of_sq' {a g : G} (ha : a ^ 2 = 1) (hg : g ∈ zpowers a) : g = 1 ∨ g = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    show a ^ (2 * m) = 1
-    rw [zpow_mul, zpow_two, ← pow_two, ha, one_zpow]
-  · right
-    show a ^ (2 * m + 1) = a
-    rw [zpow_add, zpow_mul, zpow_two, ← pow_two, ha, one_zpow, one_mul, zpow_one]
 
 theorem exists_normalizer_lift {K : Subgroup G} {f : G} {V : Subgroup G} (hVK : V ≤ K)
     (hV2 : IsPGroup 2 ↥V) (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
@@ -43,10 +27,10 @@ theorem exists_normalizer_lift {K : Subgroup G} {f : G} {V : Subgroup G} (hVK : 
       n₀ * v * n₀⁻¹ * v'⁻¹ ∈ pPrimeCoreOf 2 K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O : Subgroup G := pPrimeCoreOf 2 K with hO
-  have hOK : O ≤ K := TwoThin.pPrimeCoreOf_le K
+  have hOK : O ≤ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K
   have hOn : ∀ k ∈ K, ∀ o ∈ O, k * o * k⁻¹ ∈ O := fun k hk o ho =>
     TwoThin.pPrimeCoreOf_normalized K hk ho
-  have hOodd : Odd (Nat.card ↥O) := TwoThin.card_pPrimeCoreOf_odd K
+  have hOodd : Odd (Nat.card ↥O) := Stage2.Signalizer.L52Two.odd_card_O K
   set O' : Subgroup G := O ⊓ centralizer ({f} : Set G) with hO'
   have hO'f : ∀ o ∈ O', Commute f o := fun o ho =>
     (mem_centralizer_singleton_iff.1 ho.2).symm
@@ -94,7 +78,7 @@ theorem exists_normalizer_lift {K : Subgroup G} {f : G} {V : Subgroup G} (hVK : 
   have hcardH : Nat.card ↥H = Nat.card ↥O' * Nat.card ↥V := le_antisymm hcard_le hcard_ge
   have hSyl : IsSylowOf 2 V H := by
     refine isSylowOf_of_card le_sup_right ?_
-    rw [hcardH, mul_comm, hm, factorization_two_mul_odd' (by positivity) hO'odd,
+    rw [hcardH, mul_comm, hm, factorization_two_mul_odd (by positivity) hO'odd,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have hV'le : V.map (MulAut.conj n₀).toMonoidHom ≤ H := by
     rintro _ ⟨v, hv, rfl⟩
@@ -107,7 +91,7 @@ theorem exists_normalizer_lift {K : Subgroup G} {f : G} {V : Subgroup G} (hVK : 
       simp [MulAut.conj_apply]
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ho') (Subgroup.mem_sup_right hv')
-  obtain ⟨k, hkH, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hSyl hV'le (hV2.map _)
+  obtain ⟨k, hkH, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSyl hV'le (hV2.map _)
   obtain ⟨o₁, ho₁, v₁, hv₁, hkinv⟩ := hmemH k⁻¹ (H.inv_mem hkH)
   have hkK : k ∈ K := (hHK hkH).1
   have hkf : Commute f k := (mem_centralizer_singleton_iff.1 (hHK hkH).2).symm
@@ -155,12 +139,12 @@ theorem exists_normalizer_lift_klein {K : Subgroup G} {f z s z' s' n₀ : G} (hz
     TwoThin.pPrimeCoreOf_normalized K hk ho
   have hcomm : ∀ a ∈ zpowers z, ∀ b ∈ zpowers s, a * b = b * a := by
     intro a ha b hb
-    rcases mem_zpowers_of_sq' hz2 ha with rfl | rfl <;> rcases mem_zpowers_of_sq' hs2 hb with rfl | rfl <;>
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 ha with rfl | rfl <;> rcases eq_one_or_eq_of_mem_zpowers_of_sq hs2 hb with rfl | rfl <;>
       simp [hzs]
   have hVlist : ∀ g ∈ V, g = 1 ∨ g = z ∨ g = s ∨ g = z * s := by
     intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm hg
-    rcases mem_zpowers_of_sq' hz2 ha with rfl | rfl <;> rcases mem_zpowers_of_sq' hs2 hb with rfl | rfl <;>
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 ha with rfl | rfl <;> rcases eq_one_or_eq_of_mem_zpowers_of_sq hs2 hb with rfl | rfl <;>
       simp
   have hzV : z ∈ V := Subgroup.mem_sup_left (mem_zpowers z)
   have hsV : s ∈ V := Subgroup.mem_sup_right (mem_zpowers s)

@@ -53,9 +53,9 @@ theorem IsDecP.case13One_of_act (S : Setting146 G T M) {PQ : Subgroup G} (hred :
   have hHN : H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     (S.le_mcOf hH).trans S.normalizer_Z.ge
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hcard : Nat.card (Wsub h91 (uHi T M H H₁)) = 4 := by
-    rw [card_Wsub h91 hi₁, card_tildeOf_eq_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ),
+    rw [card_Wsub h91 hi₁, S146zU.UF3.card_tildeOf_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ),
       HypF98.relIndex_eq_two_pow_mIdx (hUp.to_le hi₁), hr]
     norm_num
   have hxH : x ∈ H := hUkH hx
@@ -125,9 +125,9 @@ theorem input14613B1P_of_act (hact : Input14613B1Act) : Input14613B1P := by
   · refine Or.inr (h.swap.case13One_of_act S hred hkg hUkH hUle ?_ hx hu hn hr₂)
     intro y hy
     rcases h.normalizer_or_swap S hred (hUkH hy) with ⟨-, -, h2⟩ | ⟨h1, -⟩
-    · exact mem_normalizer_of_conjSub_eq h2
+    · exact SBc13.mem_normalizer_of_conjSub_eq_self h2
     · exfalso
-      have h1' := conjSub_eq_of_mem_normalizer (hnorm hy)
+      have h1' := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hnorm hy)
       rw [h1'] at h1
       have hZeq : uHi T M H H₁ = quasithinOmegaOneCenter T := by
         have h3 : uHi T M H H₁ ⊓ uHi T M H H₂ = quasithinOmegaOneCenter T := h.dir_inf

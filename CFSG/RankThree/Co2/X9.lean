@@ -3,28 +3,17 @@ module
 public import CFSG.RankThree.Co2.Exclude
 public import CFSG.RankThree.Co2.Sqrt
 public import CFSG.RankThree.Co2.CrMat
-public import CFSG.RankThree.Co2.X9Cert
 public import Certificates.Certificate3054
-public import Certificates.Certificate8101
-public import Certificates.Certificate8102
 public import Certificates.Certificate8108
 public import Certificates.Certificate8111
-public import Certificates.Certificate8113
 public import Certificates.Certificate16022
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate16000
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
-public import Certificates.Certificate3138
 
 public noncomputable section
 
@@ -52,7 +41,7 @@ theorem le_C9 : subW xWords9 ≤ Subgroup.centralizer ({rep 9} : Set Cr) := by
   apply crMat_injective
   simp only [map_mul]
   rw [crMat_gensW9 hk, crMat_rep (by norm_num)]
-  exact x9Facts_cert.comm9 ⟨k, hk⟩
+  exact Certificates.certificate8111.comm9 ⟨k, hk⟩
 
 theorem card_C9 : Nat.card (Subgroup.centralizer ({rep 9} : Set Cr)) = 6144 :=
   card_C 9 (by norm_num) (by decide) (classSizes_pos (by norm_num))
@@ -61,13 +50,13 @@ theorem card_subW9 : Nat.card (subW xWords9) = 6144 := by
   apply le_antisymm
   · rw [← card_C9]
     exact Subgroup.card_le_of_le le_C9
-  · exact x9Facts_cert.card.trans (card_matGrp_le x9_letters.1)
+  · exact Certificates.certificate8111.card.trans (card_matGrp_le x9_letters.1)
 
 theorem subW_eq_C9 : subW xWords9 = Subgroup.centralizer ({rep 9} : Set Cr) :=
   Subgroup.eq_of_le_of_card_ge le_C9 (by rw [card_C9, card_subW9])
 
 theorem matGrp9_eq : matGrp xWords9 = (subW xWords9).toSubmonoid.map crMat :=
-  matGrp_eq_map x9_letters.1 (by rw [card_subW9]; exact x9Facts_cert.card)
+  matGrp_eq_map x9_letters.1 (by rw [card_subW9]; exact Certificates.certificate8111.card)
 
 theorem mem_subW9_iff {y : Cr} : y ∈ subW xWords9 ↔ crMat y ∈ matGrp xWords9 := by
   rw [matGrp9_eq]
@@ -83,13 +72,13 @@ theorem crMat_d9 : crMat d9 = wordMat dWord :=
   crMat_wordCr x9_letters.2
 
 theorem d9_mem : d9 ∈ subW xWords9 := by
-  obtain ⟨y, hy, hyy⟩ := x9Facts_cert.sq
+  obtain ⟨y, hy, hyy⟩ := Certificates.certificate8111.sq
   rw [mem_subW9_iff, crMat_d9, ← hyy]
   exact Submonoid.mul_mem _ hy hy
 
 theorem d9_ne_one : d9 ≠ 1 := by
   intro e
-  apply x9Facts_cert.ne
+  apply Certificates.certificate8111.ne
   rw [← crMat_d9, e, map_one]
 
 theorem d9_central : ∀ y ∈ subW xWords9, y * d9 = d9 * y := by
@@ -100,12 +89,12 @@ theorem d9_central : ∀ y ∈ subW xWords9, y * d9 = d9 * y := by
     apply crMat_injective
     simp only [map_mul]
     rw [crMat_gensW9 hk, crMat_d9]
-    exact x9Facts_cert.commD ⟨k, hk⟩
+    exact Certificates.certificate8111.commD ⟨k, hk⟩
   intro y hy
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hy)
 
 theorem exists_sq_d9 : ∃ y ∈ subW xWords9, y * y = d9 := by
-  obtain ⟨y, hy, hyy⟩ := x9Facts_cert.sq
+  obtain ⟨y, hy, hyy⟩ := Certificates.certificate8111.sq
   rw [matGrp9_eq] at hy
   obtain ⟨y', hy', rfl⟩ := hy
   refine ⟨y', hy', crMat_injective ?_⟩
@@ -121,7 +110,7 @@ theorem sq_central_C9 {y : Cr} (hy : y ∈ subW xWords9)
     rw [matGrp9_eq] at hx
     obtain ⟨x', hx', rfl⟩ := hx
     simpa only [map_mul] using congrArg crMat (hc x' hx')
-  rcases x9Facts_cert.cen hcard (crMat y) (mem_subW9_iff.1 hy) hc' with e | e
+  rcases Certificates.certificate8111.cen hcard (crMat y) (mem_subW9_iff.1 hy) hc' with e | e
   · left
     apply crMat_injective
     rw [map_mul, e, map_one]
@@ -130,7 +119,7 @@ theorem sq_central_C9 {y : Cr} (hy : y ∈ subW xWords9)
     rw [map_mul, e, crMat_d9]
 
 theorem isConj_rep9_mul_d9 : IsConj (rep 9) (rep 9 * d9) := by
-  obtain ⟨g, hg, e⟩ := x9Facts_cert.conj9
+  obtain ⟨g, hg, e⟩ := Certificates.certificate8111.conj9
   obtain ⟨g', rfl⟩ := MonoidHom.mem_mrange.1 (Cm_le_mrange hg)
   have e' : g' * rep 9 = rep 9 * d9 * g' := by
     apply crMat_injective
@@ -140,7 +129,7 @@ theorem isConj_rep9_mul_d9 : IsConj (rep 9) (rep 9 * d9) := by
   exact isConj_iff.2 ⟨g', by rw [e', mul_inv_cancel_right]⟩
 
 theorem isConj_rep1_r_mul_d9 : IsConj (rep 1) (rCr * d9) := by
-  obtain ⟨g, hg, e⟩ := x9Facts_cert.conj1
+  obtain ⟨g, hg, e⟩ := Certificates.certificate8111.conj1
   obtain ⟨g', rfl⟩ := MonoidHom.mem_mrange.1 (Cm_le_mrange hg)
   have e' : g' * rep 1 = rep 0 * d9 * g' := by
     apply crMat_injective

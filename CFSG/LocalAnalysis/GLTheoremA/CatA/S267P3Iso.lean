@@ -28,7 +28,7 @@ variable {q : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω}
 theorem P3Hyp.center_eq_bot_of_multiplier (H : P3Hyp q S B) {T : Type} [Group T]
     (e : PSimple 3 S ≃* T) (hM : ¬ 3 ∣ Nat.card (CFSG.Open.griessHopfMultiplier T)) :
     Subgroup.center ↥S = ⊥ := by
-  have hperf : Group.IsPerfect ↥S := ⟨S267.perfect_of_commutator_self_eq H.perfect⟩
+  have hperf : Group.IsPerfect ↥S := ⟨commutator_top_of_perfect H.perfect⟩
   have hdvd := CFSG.AGLEmbedding.card_center_dvd_card_griessHopfMultiplier hperf
     ((psimpleEquivCenterQuot H).symm.trans e)
   have hp := CFSG.LocalAnalysis.GLTheoremA.SFM5.isPGroup_center_of_glaPPrimeCore_eq_bot H.core

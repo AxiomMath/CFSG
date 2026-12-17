@@ -60,7 +60,7 @@ theorem four_point_connected_involution_graph_and_trivial_original_odd_core
   have hclass : ∀ a b : G, orderOf a = 2 → orderOf b = 2 → IsConj a b :=
     all_involutions_conjugate_of_simple_wreathed hnonab 2 hn S e
   have hRP : CFSG.pPrimeCore 2 (Subgroup.centralizer ({x} : Set G)) = R :=
-    (weakClosure_oddCore_eq_pPrimeCore _).symm
+    (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two _).symm
   have hlocal : InvolutionOddCoreLocalHypotheses x := by
     refine localHypotheses_of_quotient x (centralizerOddCoreMap 2 S e)
       ((QuotientGroup.ker_mk' (centralizerOddCore 2 S e)).trans hRP.symm) (fun y hy r hr => ?_)

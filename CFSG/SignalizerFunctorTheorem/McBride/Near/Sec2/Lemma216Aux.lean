@@ -2,6 +2,10 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210a
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,26 +20,11 @@ namespace Lemma216
 
 variable {Γ : Type*} [Group Γ]
 
-theorem conj_eq_commutator_mul (x y : Γ) : x * y * x⁻¹ = ⁅x, y⁆ * y := by
-  simp [commutatorElement_def]
-
 theorem commutator_mem_of_mem_normalizer {X : Subgroup Γ} {x y : Γ}
     (hx : x ∈ Subgroup.normalizer (X : Set Γ)) (hy : y ∈ X) : ⁅x, y⁆ ∈ X := by
   have h1 := (Subgroup.mem_normalizer_iff.mp hx y).mp hy
   have := mul_mem h1 (inv_mem hy)
   simpa [commutatorElement_def] using this
-
-theorem mem_normalizer_inf {b : Γ} {X Y : Subgroup Γ} (hX : b ∈ Subgroup.normalizer (X : Set Γ))
-    (hY : b ∈ Subgroup.normalizer (Y : Set Γ)) :
-    b ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hX hY ⊢
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj b).injective, hX, hY]
-
-theorem mem_normalizer_sup {b : Γ} {X Y : Subgroup Γ} (hX : b ∈ Subgroup.normalizer (X : Set Γ))
-    (hY : b ∈ Subgroup.normalizer (Y : Set Γ)) :
-    b ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hX hY ⊢
-  rw [Subgroup.map_sup, hX, hY]
 
 theorem conj_mem_centralizer {b z : Γ} {Y : Subgroup Γ} (hb : b ∈ Subgroup.normalizer (Y : Set Γ))
     (hz : z ∈ Subgroup.centralizer (Y : Set Γ)) :
@@ -62,12 +51,12 @@ theorem mem_normalizer_centralizer {b : Γ} {Y : Subgroup Γ}
 theorem mem_normalizer_cenIn {b : Γ} {X Y : Subgroup Γ} (hX : b ∈ Subgroup.normalizer (X : Set Γ))
     (hY : b ∈ Subgroup.normalizer (Y : Set Γ)) :
     b ∈ Subgroup.normalizer ((cenIn X (Y : Set Γ) : Subgroup Γ) : Set Γ) :=
-  mem_normalizer_inf hX (mem_normalizer_centralizer hY)
+  i183_mem_normalizer_inf hX (mem_normalizer_centralizer hY)
 
 theorem mem_normalizer_norIn {b : Γ} {X Y : Subgroup Γ} (hX : b ∈ Subgroup.normalizer (X : Set Γ))
     (hY : b ∈ Subgroup.normalizer (Y : Set Γ)) :
     b ∈ Subgroup.normalizer ((norIn X (Y : Set Γ) : Subgroup Γ) : Set Γ) :=
-  mem_normalizer_inf hX (Subgroup.le_normalizer hY)
+  i183_mem_normalizer_inf hX (Subgroup.le_normalizer hY)
 
 theorem mem_normalizer_fittingSubgroupOf {a : Γ} {H : Subgroup Γ}
     (ha : a ∈ Subgroup.normalizer (H : Set Γ)) :
@@ -77,14 +66,6 @@ theorem mem_normalizer_fittingSubgroupOf {a : Γ} {H : Subgroup Γ}
   refine ⟨fun hx => fittingSubgroupOf_conj_mem_of_mem_normalizer ha hx, fun hx => ?_⟩
   have := fittingSubgroupOf_conj_mem_of_mem_normalizer (inv_mem ha) hx
   simpa [mul_assoc] using this
-
-theorem le_normalizer_of_le_centralizer {B Y : Subgroup Γ}
-    (h : Y ≤ Subgroup.centralizer (B : Set Γ)) : B ≤ Subgroup.normalizer (Y : Set Γ) := by
-  refine le_normalizer_of_conj_mem fun c hc x hx => ?_
-  have := Subgroup.mem_centralizer_iff.mp (h hx) c hc
-  have e : c * x * c⁻¹ = x := by rw [this]; group
-  rw [e]
-  exact hx
 
 theorem mem_sectionCentralizer_iff_of_le {X Y : Subgroup Γ} (hXY : X ≤ Y) {x : Γ} :
     x ∈ sectionCentralizer X Y ↔
@@ -131,9 +112,9 @@ theorem cenIn_kOf_le (G A : Subgroup Γ) : cenIn (kOf G) A ≤ cenIn G A :=
 
 theorem admits_cenIn_kOf [Finite Γ] (G A : Subgroup Γ) :
     Admits (cenIn G A ⊔ A) (cenIn (kOf G) A) := by
-  refine sup_le (fun d hd => ?_) (le_normalizer_of_le_centralizer inf_le_right)
+  refine sup_le (fun d hd => ?_) (section13_le_normalizer_of_le_centralizer inf_le_right)
   obtain ⟨hdG, hdc⟩ := mem_cenIn_iff.mp hd
-  exact mem_normalizer_cenIn (Nonsolv.le_normalizer_kOf G hdG)
+  exact mem_normalizer_cenIn (Thm41Aux.le_normalizer_kOf G hdG)
     (Subgroup.centralizer_le_normalizer _ hdc)
 
 variable {p : ℕ} {A G S : Subgroup Γ}
@@ -186,8 +167,8 @@ theorem admits_mOf : Admits (cenIn G A ⊔ A) (mOf A (kOf G)) := by
   have h1 : d ∈ Subgroup.normalizer ((cenIn (kOf G) A : Subgroup Γ) : Set Γ) :=
     admits_cenIn_kOf G A (Subgroup.mem_sup_left hd)
   have h2 := mem_normalizer_fittingSubgroupOf h1
-  exact mem_normalizer_norIn (Nonsolv.le_normalizer_kOf G hdG)
-    (mem_normalizer_cenIn (Nonsolv.le_normalizer_kOf G hdG) h2)
+  exact mem_normalizer_norIn (Thm41Aux.le_normalizer_kOf G hdG)
+    (mem_normalizer_cenIn (Thm41Aux.le_normalizer_kOf G hdG) h2)
 
 theorem s0_eq_mOf :
     s0 G S = mOf A (kOf G) := by

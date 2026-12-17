@@ -51,7 +51,7 @@ theorem input15338_of_rest_F4 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 :
     rcases hcase with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩
     · exact kRest G T Mc M V₁ V₂ Yp I L t c hL0 hn2 hYL hy hY hNL hYY hB hBM hQV h1 h2 h3 h4
     ·
-      have hS := sgp153_swap c.hyp.hyp c.hyp.decomp
+      have hS := Hyp153.Sgp153_eq_inf_normalizer_V₂ c.hyp.hyp c.hyp.decomp
       have c' := ctxComp2_swap c hYY
       have hL0' : L = conjClosure L (Sgp153 T V₂) := by rw [hS]; exact hL0
       rw [← hS] at hB hBM hQV

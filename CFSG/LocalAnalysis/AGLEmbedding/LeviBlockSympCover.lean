@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBorel
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -18,7 +20,7 @@ open SymplecticHigher (flagStabilizer)
 noncomputable def spFlagProjEquiv (r : ℕ) (K : Type) [Field K] [CharP K 2] :
     StatedProj (StatedSp r K) ≃* StatedSp r K :=
   (QuotientGroup.quotientMulEquivOfEq
-    (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot r)).trans
+    (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot r)).trans
     QuotientGroup.quotientBot
 
 theorem exists_mulEquiv_statedSp_of_idxB (hZ : OddCenterRest) {Y : Type} [Group Y] [Finite Y]

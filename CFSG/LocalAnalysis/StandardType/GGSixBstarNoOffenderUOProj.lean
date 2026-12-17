@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderUOProjCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -201,18 +202,13 @@ variable {G : Type} [Group G] {p n : ℕ}
 theorem IsProjRep.one (κ : G → (Fin n → ZMod p)) (Bs : Subgroup G) : IsProjRep κ Bs 1 1 1 :=
   fun _ _ => ⟨0, fun i => by simp⟩
 
-theorem inv_mul_mul_mem_of_mem_normalizer {Bs : Subgroup G} {g b : G}
-    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) (hb : b ∈ Bs) : g⁻¹ * b * g ∈ Bs := by
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) b).mp hb
-  rwa [inv_inv] at this
-
 theorem IsProjRep.mul {κ : G → (Fin n → ZMod p)} {Bs : Subgroup G} {g g' : G}
     {π π' : Equiv.Perm (Fin n)} {s s' : ZMod p} (h : IsProjRep κ Bs g π s)
     (h' : IsProjRep κ Bs g' π' s') (hg : g ∈ Subgroup.normalizer (Bs : Set G)) :
     IsProjRep κ Bs (g * g') (π * π') (s * s') := by
   intro b hb
   obtain ⟨c, hc⟩ := h b hb
-  obtain ⟨c', hc'⟩ := h' _ (inv_mul_mul_mem_of_mem_normalizer hg hb)
+  obtain ⟨c', hc'⟩ := h' _ (conj_inv_mem_of_mem_normalizer hg hb)
   refine ⟨s' * c + c', fun i => ?_⟩
   have e : (g * g')⁻¹ * b * (g * g') = g'⁻¹ * (g⁻¹ * b * g) * g' := by group
   rw [e, hc' i, hc (π' i), Equiv.Perm.mul_apply]
@@ -297,7 +293,7 @@ theorem noOffender_of_projRep (hp : p.Prime) (hp2 : p ≠ 2) (hn : 4 ≤ n)
   have hker : ∀ e : E, π e = 1 → ∀ b ∈ Bs, (e : G) * b = b * e := by
     intro e he b hb
     obtain ⟨c, hc⟩ := hπs e b hb
-    have hb' : (e : G)⁻¹ * b * e ∈ Bs := inv_mul_mul_mem_of_mem_normalizer (hEB e.2) hb
+    have hb' : (e : G)⁻¹ * b * e ∈ Bs := conj_inv_mem_of_mem_normalizer (hEB e.2) hb
     have h1 : (e : G)⁻¹ * b * e = b := hinj _ hb' b hb ⟨c, fun i => by
       rw [hc i, he, hs1 e, one_mul]
       rfl⟩
@@ -450,7 +446,7 @@ theorem noOffender_of_projRep (hp : p.Prime) (hp2 : p ≠ 2) (hn : 4 ≤ n)
       have h1 := card_le_card_of_realize hreal2
       rw [Nat.card_coe_set_eq, Set.ncard_insert_of_notMem hnot (Set.toFinite _),
         ← Nat.card_coe_set_eq, hH] at h1
-      obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hBs)
+      obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBs)
       rw [hk] at h1 ⊢
       have hlt : n - 2 < k := (Nat.pow_lt_pow_iff_right (by omega)).mp
         (Nat.lt_iff_add_one_le.mpr h1)

@@ -3,26 +3,13 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialQuotient
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.Semidihedral.FixedCoreNontrivial
 
 variable {G : Type*} [Group G]
-
-theorem exists_zpow_of_mem_normalizer {W : Subgroup G} (hW : IsCyclic W) {c : G}
-    (hc : c ∈ Subgroup.normalizer (W : Set G)) :
-    ∃ k : ℤ, ∀ w ∈ W, c * w * c⁻¹ = w ^ k := by
-  obtain ⟨g, hg⟩ := hW.exists_generator
-  have hgen : ∀ w ∈ W, ∃ k : ℤ, w = (g : G) ^ k := by
-    intro w hw
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨w, hw⟩)
-    exact ⟨k, by rw [← Subgroup.coe_zpow, hk]⟩
-  have hcg : c * (g : G) * c⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hc g).mp g.2
-  obtain ⟨k, hk⟩ := hgen _ hcg
-  refine ⟨k, fun w hw => ?_⟩
-  obtain ⟨j, rfl⟩ := hgen w hw
-  rw [← conj_zpow, hk, ← zpow_mul, ← zpow_mul, mul_comm]
 
 theorem inv_commutator_mem_centralizer_of_isCyclic {W : Subgroup G} (hW : IsCyclic W)
     {a b : G} (ha : a ∈ Subgroup.normalizer (W : Set G))
@@ -45,14 +32,6 @@ theorem inv_commutator_mem_centralizer_of_isCyclic {W : Subgroup G} (hW : IsCycl
   calc w * (a⁻¹ * b⁻¹ * a * b) = (b * a)⁻¹ * ((b * a) * w * (b * a)⁻¹) * (a * b) := by group
     _ = (b * a)⁻¹ * ((a * b) * w * (a * b)⁻¹) * (a * b) := by rw [h1]
     _ = a⁻¹ * b⁻¹ * a * b * w := by group
-
-theorem commutator_mem_centralizer_of_isCyclic {W : Subgroup G} (hW : IsCyclic W)
-    {a b : G} (ha : a ∈ Subgroup.normalizer (W : Set G))
-    (hb : b ∈ Subgroup.normalizer (W : Set G)) :
-    a * b * a⁻¹ * b⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-  have h := inv_commutator_mem_centralizer_of_isCyclic hW (Subgroup.inv_mem _ ha)
-    (Subgroup.inv_mem _ hb)
-  simpa only [inv_inv] using h
 
 theorem dichotomy_of_mem_sup {X : Subgroup G} {d h : G} (hd : ∀ x ∈ X, d * x * d⁻¹ = x⁻¹)
     (hh : h ∈ Subgroup.centralizer (X : Set G) ⊔ Subgroup.zpowers d) :

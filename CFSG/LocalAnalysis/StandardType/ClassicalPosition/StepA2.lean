@@ -12,8 +12,11 @@ public import CFSG.LieType.Universal.Spin.Twisted.Datum
 public import Mathlib.LinearAlgebra.SymplecticGroup
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import CFSG.Assembly.Subnormal
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Algebra.Subalgebra.Matrix
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -22,33 +25,7 @@ namespace CFSG.StandardType.ClassicalPosition
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType
 
-private lemma sA2_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ {a b : Matrix ι ι F}, a ∈ Algebra.adjoin F (Units.val '' S) →
-      b ∈ Algebra.adjoin F (Units.val '' S) → a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι F)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι F) * (s' : Matrix ι ι F) = (s' : Matrix ι ι F) * (s : Matrix ι ι F)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  let : IsMulCommutative (Algebra.adjoin F (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin F hcommS
-  intro a b ha hb
-  have h := mul_comm' (⟨a, ha⟩ : Algebra.adjoin F (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin F (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
-private lemma sA2_mem_block {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (A : Subalgebra F (Matrix ι ι F)) (x e : Matrix ι ι F) :
-    x ∈ (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) ↔ ∃ a ∈ A, a * e = x := by
-  rw [Submodule.mem_map]
-  constructor
-  · rintro ⟨a, ha, hfa⟩
-    exact ⟨a, (Subalgebra.mem_toSubmodule A).mp ha, by rwa [LinearMap.mulRight_apply] at hfa⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨a, (Subalgebra.mem_toSubmodule A).mpr ha, by rw [LinearMap.mulRight_apply]⟩
-
-private lemma sA2_blockDegree_lt {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma sA2_blockDegree_lt {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (A : Subalgebra F (Matrix ι ι F))
     (hAcomm : ∀ {a b : Matrix ι ι F}, a ∈ A → b ∈ A → a * b = b * a)
     {e x : Matrix ι ι F} (hxA : x ∈ A)
@@ -57,16 +34,16 @@ private lemma sA2_blockDegree_lt {ι F : Type} [Fintype ι] [DecidableEq ι] [Fi
   have hle : (Subalgebra.toSubmodule A).map (LinearMap.mulRight F x) ≤
       (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
     intro y hy
-    rw [sA2_mem_block] at hy ⊢
+    rw [feomeg_mem_block] at hy ⊢
     obtain ⟨a, ha, rfl⟩ := hy
     exact ⟨a * x, Subalgebra.mul_mem A ha hxA, by rw [Matrix.mul_assoc, hxe]⟩
   have hne : (Subalgebra.toSubmodule A).map (LinearMap.mulRight F x) ≠
       (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
     intro hEq
     have he_in : e ∈ (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
-      rw [sA2_mem_block]
+      rw [feomeg_mem_block]
       exact ⟨1, Subalgebra.one_mem A, by rw [Matrix.one_mul]⟩
-    rw [← hEq, sA2_mem_block] at he_in
+    rw [← hEq, feomeg_mem_block] at he_in
     obtain ⟨a, ha, hae⟩ := he_in
     have hxe' : e - x = (a - 1) * x := by
       rw [Matrix.sub_mul, Matrix.one_mul, hae]
@@ -93,7 +70,7 @@ theorem exists_isPrimIdemIn_of_isPrimAdjIdemIn {ι F : Type} [Fintype ι] [Decid
       (e = ε ∨ (e ≠ ε ∧ formAdj σ G e ≠ e ∧ ε = e + formAdj σ G e)) := by
   let A : Subalgebra F (Matrix ι ι F) := Algebra.adjoin F (Units.val '' S)
   have hAcomm : ∀ {a b : Matrix ι ι F}, a ∈ A → b ∈ A → a * b = b * a :=
-    sA2_adjoin_comm hS
+    o5b_adjoin_comm hS
   let T : Set (Matrix ι ι F) :=
     {e | e ∈ A ∧ IsIdempotentElem e ∧ e ≠ 0 ∧ e * ε = e}
   have hεT : ε ∈ T := ⟨hε.1, hε.2.1, hε.2.2.1, by rw [hε.2.1]⟩
@@ -176,25 +153,11 @@ theorem exists_isPrimIdemIn_of_isPrimAdjIdemIn {ι F : Type} [Fintype ι] [Decid
     intro h
     exact hfix (by rw [h, hstar_eps])
 
-private lemma sA2_psp_eq_J {n f : ℕ} :
-    Matrix.fromBlocks (0 : Matrix (Fin n) (Fin n) (GaloisField 2 f))
-      (1 : Matrix (Fin n) (Fin n) (GaloisField 2 f))
-      (-1 : Matrix (Fin n) (Fin n) (GaloisField 2 f)) 0
-      = Matrix.J (Fin n) (GaloisField 2 f) := by
-  have hneg : (-1 : Matrix (Fin n) (Fin n) (GaloisField 2 f)) = 1 := by
-    ext i j
-    by_cases h : i = j
-    · subst h
-      simp [CharTwo.neg_eq]
-    · simp [h]
-  rw [Matrix.J, Matrix.fromBlocks_inj]
-  exact ⟨rfl, hneg.symm, hneg, rfl⟩
-
-private lemma sA2_psp_isUnit {n f : ℕ} :
+public lemma sA2_psp_isUnit {n f : ℕ} :
     IsUnit (Matrix.fromBlocks (0 : Matrix (Fin n) (Fin n) (GaloisField 2 f))
       (1 : Matrix (Fin n) (Fin n) (GaloisField 2 f))
       (-1 : Matrix (Fin n) (Fin n) (GaloisField 2 f)) 0).det := by
-  rw [sA2_psp_eq_J]
+  rw [rckRPfe_J_eq_matJ]
   exact Matrix.isUnit_det_J (Fin n) (GaloisField 2 f)
 
 private lemma sA2_psp_transpose {n f : ℕ} :
@@ -211,7 +174,7 @@ private lemma sA2_psp_transpose {n f : ℕ} :
       simp [CharTwo.neg_eq]
     · simp [h]
   rw [show (⇑(RingHom.id (GaloisField 2 f)) : GaloisField 2 f → GaloisField 2 f) = id
-    from rfl, Matrix.map_id, sA2_psp_eq_J, Matrix.J, Matrix.fromBlocks_transpose,
+    from rfl, Matrix.map_id, rckRPfe_J_eq_matJ, Matrix.J, Matrix.fromBlocks_transpose,
     Matrix.fromBlocks_inj]
   refine ⟨rfl, ?_, ?_, rfl⟩
   · rw [Matrix.transpose_one]
@@ -252,40 +215,7 @@ private lemma sA2_psu_involutive (g : ℕ) :
   intro x
   exact CFSG.LieType.BorelTits.unitaryInvolution_involutive hcard x
 
-private lemma sA2_gram_isUnit {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F))
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det := by
-  have hEqB : Matrix.toLinearMap₂' F (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q))
-      = QuadraticMap.polarBilin Q := by
-    rw [show LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)
-      = LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) from rfl]
-    exact Matrix.toLinearMap₂'_toMatrix' _
-  have hJnd : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).Nondegenerate := by
-    refine ⟨Matrix.separatingLeft_def.mpr fun v hv => ?_,
-      Matrix.separatingRight_def.mpr fun w hw => ?_⟩
-    · apply hnd.1 v
-      intro w
-      have h := hv w
-      rwa [← Matrix.toLinearMap₂'_apply' (M := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)),
-        hEqB] at h
-    · apply hnd.2 w
-      intro v
-      have h := hw v
-      rwa [← Matrix.toLinearMap₂'_apply' (M := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)),
-        hEqB] at h
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp hJnd)
-
-private lemma sA2_gram_transpose {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) :
-    Matrix.transpose ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).map (RingHom.id F))
-      = LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  rw [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id]
-  ext i j
-  rw [Matrix.transpose_apply, LinearMap.toMatrix₂'_apply, LinearMap.toMatrix₂'_apply]
-  exact QuadraticMap.polar_comm Q (Pi.single j 1) (Pi.single i 1)
-
-private lemma sA2_gram_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma sA2_gram_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (Q : QuadraticForm F (ι → F)) {s : GL ι F}
     (hs : s ∈ (Spin.spinMatrix Q).range) :
     Matrix.transpose ((s : Matrix ι ι F).map (RingHom.id F)) *
@@ -303,7 +233,7 @@ private lemma sA2_gram_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Fie
       (Spin.spinMatrix Q x : Matrix ι ι F)) = Matrix.toBilin' G := by
     rw [← hcomp]
     refine LinearMap.ext fun v => LinearMap.ext fun w => ?_
-    rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, hEqB,
+    rw [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hEqB,
       QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply]
     simp only [Spin.spinMatrix_mulVec]
     exact Spin.polar_spinAction Q x v w
@@ -383,8 +313,8 @@ theorem exists_isPrimIdemIn_of_isPrimAdjIdemIn_POmegaPlus (k f : ℕ)
         (QuadraticMap.polarBilin (Spin.quadPlus (k + 3) (GaloisField 2 f)))) e)) := by
   have hnd := Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f)
   refine exists_isPrimIdemIn_of_isPrimAdjIdemIn (RingHom.id (GaloisField 2 f)) (fun x => rfl)
-    (sA2_gram_isUnit (Spin.quadPlus (k + 3) (GaloisField 2 f)) hnd)
-    (sA2_gram_transpose (Spin.quadPlus (k + 3) (GaloisField 2 f))) hS ?_ hε
+    (polarGram_isUnit_det (Spin.quadPlus (k + 3) (GaloisField 2 f)) hnd)
+    (ggOmegaBlk_G_transpose (Spin.quadPlus (k + 3) (GaloisField 2 f))) hS ?_ hε
   intro s hs
   exact sA2_gram_isometry (Spin.quadPlus (k + 3) (GaloisField 2 f)) (hSU s hs)
 
@@ -414,7 +344,7 @@ theorem exists_isPrimIdemIn_of_isPrimAdjIdemIn_POmegaMinus (n f : ℕ)
   have hnd := Spin.nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 2 f)
     (minusCoeffs_irr 2 f)
   refine exists_isPrimIdemIn_of_isPrimAdjIdemIn (RingHom.id (GaloisField 2 f)) (fun x => rfl)
-    (sA2_gram_isUnit _ hnd) (sA2_gram_transpose _) hS ?_ hε
+    (polarGram_isUnit_det _ hnd) (ggOmegaBlk_G_transpose _) hS ?_ hε
   intro s hs
   exact sA2_gram_isometry _ (hSU s hs)
 

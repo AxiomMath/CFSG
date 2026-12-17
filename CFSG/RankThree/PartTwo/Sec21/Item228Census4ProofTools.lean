@@ -47,43 +47,6 @@ theorem isSimpleGroup_of_mulEquiv {Q : Type*} [Group Q] {m : ℕ} (hm : 2 ≤ m)
   have := isSimpleGroup_projSL_two hm
   exact e.isSimpleGroup
 
-theorem two_le_of_even {m : ℕ} (hm : 0 < m) (he : Even m) : 2 ≤ m := by
-  obtain ⟨r, hr⟩ := he
-  omega
-
-theorem exists_cube_root_of_unity {F : Type*} [Field F] [Finite F] (h3 : 3 ∣ Nat.card F - 1) :
-    ∃ τ : F, τ ^ 3 = 1 ∧ τ ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 (by rw [Nat.card_units]; exact h3)
-  refine ⟨u, ?_, ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  · intro h
-    have h1 : u = 1 := Units.ext h
-    rw [h1, orderOf_one] at hu
-    norm_num at hu
-
-theorem exists_piField_true (F : Type) [Field F] [Finite F] :
-    ∃ p f : ℕ, Sec4.PiField true p f F := by
-  have := Fintype.ofFinite F
-  have := ringChar.charP F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  exact ⟨ringChar F, n, ⟨hp, n.pos, by
-    rw [Sec4.piCard, Bool.cond_true, Nat.card_eq_fintype_card, hn]⟩⟩
-
-theorem two_ne_zero_of_odd_card {F : Type*} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  intro h2
-  have := Fintype.ofFinite F
-  have hdvd : ringChar F ∣ 2 := (ringChar.spec F 2).mp (by exact_mod_cast h2)
-  have hc : ringChar F = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-    · exact absurd h1 (CharP.ringChar_ne_one)
-    · exact h1
-  have hev := FiniteField.even_card_iff_char_two.mp hc
-  rw [← Nat.card_eq_fintype_card] at hev
-  obtain ⟨k, hk⟩ := h
-  omega
-
 theorem charP_two_of_even_card {F : Type*} [Field F] [Finite F] (h : Even (Nat.card F)) :
     CharP F 2 := by
   have := Fintype.ofFinite F
@@ -92,12 +55,6 @@ theorem charP_two_of_even_card {F : Type*} [Field F] [Finite F] (h : Even (Nat.c
   exact Nat.even_iff.mp h
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem thetaQuotMulAut_pow_three {X : Subgroup G} {b : G}
-    (hbN : b ∈ Subgroup.normalizer (X : Set G)) (hb3 : b ^ 3 = 1) :
-    Sec4.thetaQuotMulAut X (Sec4.compAction X ⟨b, hbN⟩) ^ 3 = 1 := by
-  have h : (⟨b, hbN⟩ : Subgroup.normalizer (X : Set G)) ^ 3 = 1 := Subtype.ext (by simpa using hb3)
-  rw [← map_pow, ← map_pow, h, map_one, map_one]
 
 theorem mem_range_conj_of_not_inducesOuterTheta {X : Subgroup G} {b : G}
     (hbN : b ∈ Subgroup.normalizer (X : Set G)) (h : ¬ Sec4.InducesOuterTheta b X) :

@@ -47,3 +47,11 @@ theorem ncard_isConj_subtype {M : Type} [Group M] (P : Subgroup M) (t : ↥P) :
   rw [← himg, Set.ncard_image_of_injective _ Subtype.val_injective]
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3Model
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
+
+public theorem wordP_wordAZ : wordP wordAZ = pA * pZ := Subtype.ext elemW_wordAZ
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3Model

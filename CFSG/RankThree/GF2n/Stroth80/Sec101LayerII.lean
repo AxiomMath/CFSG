@@ -27,13 +27,13 @@ private theorem le_normalizer_of_le_normalizer_of_sup_eq_layer {Γ : Type} [Grou
       (isComponent_conjSubgroup e hXc) with h | h
     · exact h
     · exfalso
-      have hYconj : conjSubgroup e Y = Y := conjSubgroup_eq_self_iff.mpr (hN he)
+      have hYconj : conjSubgroup e Y = Y := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN he)
       have h1 : conjSubgroup e X = conjSubgroup e Y := by rw [h, hYconj]
       have h2 := congrArg (conjSubgroup e⁻¹) h1
       rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one, ← conjSubgroup_mul,
         inv_mul_cancel, conjSubgroup_one] at h2
       exact hXYne h2
-  exact conjSubgroup_eq_self_iff.mp hconj
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconj
 
 private theorem inf_normalizer_le_normalizer_of_conj_eq {Γ : Type} [Group Γ]
     {Λ X Y : Subgroup Γ} {s : Γ} (hΛ : SwapHyp Γ Λ) (hs : s ∈ Λ)
@@ -45,9 +45,9 @@ private theorem inf_normalizer_le_normalizer_of_conj_eq {Γ : Type} [Group Γ]
       _ = conjSubgroup (e * s) Y := (conjSubgroup_mul e s Y).symm
       _ = conjSubgroup (s * e) Y := by rw [hΛ.comm e he.1 s hs]
       _ = conjSubgroup s (conjSubgroup e Y) := conjSubgroup_mul s e Y
-      _ = conjSubgroup s Y := by rw [conjSubgroup_eq_self_iff.mpr he.2]
+      _ = conjSubgroup s Y := by rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr he.2]
       _ = X := hYX
-  exact conjSubgroup_eq_self_iff.mp hconj
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconj
 
 private theorem bar_inf_CN_comm_of_component [(Q.subgroupOf M).Normal]
     (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} (H : Sec10Hyp hc n)
@@ -170,7 +170,7 @@ theorem Sec10Hyp.false_of_sl2_factor_normal [(Q.subgroupOf M).Normal]
       (fun y hy x hx => (hcomm' x hx y hy).symm) hYq
   have hXYne : X ≠ Y := by
     rintro rfl
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hXc
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hXc
     exact hab (Subtype.ext (hcomm' a.1 a.2 b.1 b.2))
   have hcs : CompSimple (Mbar M Q) := hc.compSimple h34 h44 H.width H.n_gt H.noA2 H.gen
   have hΛ : SwapHyp (Mbar M Q) (bar M Q (LB M Q B)) :=
@@ -189,7 +189,7 @@ theorem Sec10Hyp.false_of_sl2_factor_normal [(Q.subgroupOf M).Normal]
   have hXR : X ≤ bar M Q (Rt M (LB M Q B) (t : G)) :=
     hc.component_le_bar_Rt h34 H.width H.n_gt H.noA2 H.gen hcs hXc htLB hcentX
   obtain ⟨m, hm2, hm⟩ :=
-    H.exists_SLMNat_of_le_bar_Rt htLB htQ hXR (exists_noncomm_of_isComponent hXc)
+    H.exists_SLMNat_of_le_bar_Rt htLB htQ hXR (LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hXc)
   exact false_of_bar_inf_CN_of_normal h34 h44 hc H hXY hcomm' hXc hYc hXYne hYSL hN
     hr hZr htLB htQ hm2 hm hXR
 
@@ -272,13 +272,13 @@ theorem Sec10Hyp.false_of_sl2_factor_swap [(Q.subgroupOf M).Normal]
       (fun y hy x hx => (hcomm' x hx y hy).symm) hYq
   have hXYne : X ≠ Y := by
     rintro rfl
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hXc
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hXc
     exact hab (Subtype.ext (hcomm' a.1 a.2 b.1 b.2))
   have hcs : CompSimple (Mbar M Q) := hc.compSimple h34 h44 H.width H.n_gt H.noA2 H.gen
   have hΛ : SwapHyp (Mbar M Q) (bar M Q (LB M Q B)) :=
     hc.swapHyp H.width H.n_gt H.noA2
   obtain ⟨s, hsΛ, hsN⟩ := Set.not_subset.mp hN
-  have hne : conjSubgroup s Y ≠ Y := fun h => hsN (conjSubgroup_eq_self_iff.mp h)
+  have hne : conjSubgroup s Y ≠ Y := fun h => hsN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
   have hYX : conjSubgroup s Y = X := by
     rcases eq_or_eq_of_sup_eq_layer hXY hcomm' hXc hYc
       (isComponent_conjSubgroup s hYc) with h | h

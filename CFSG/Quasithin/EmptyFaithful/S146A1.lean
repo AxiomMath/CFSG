@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146A0
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.EmptyFaithful.S146Stmts
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -53,12 +54,6 @@ theorem normalizer_preimH {H : Subgroup G} {N : Subgroup (OTwoQuot H)} [N.Normal
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (preimH_le H N)).mp this
 
 end Preim
-
-omit [Finite G] in
-theorem S146A.oTwoUpper_idem (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
 
 theorem exists_odd_pCore_ne_bot {H : Subgroup G} (h : ¬ OddCoreModTwoTrivial H) :
     ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ CFSG.pCore q (OTwoQuot H) ≠ ⊥ := by
@@ -113,7 +108,7 @@ theorem exists_odd_pCore_ne_bot {H : Subgroup G} (h : ¬ OddCoreModTwoTrivial H)
         exact (Nat.even_pow.mpr ⟨even_two, hpos.ne'⟩))
   refine ⟨q, hq, hq2, fun hbot => hMne ?_⟩
   have hle : M ≤ CFSG.pCore q (OTwoQuot H) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hMn hMp
+    SteinbergCC.le_pCore_of_normal_of_isPGroup hMn hMp
   rw [hbot] at hle
   exact le_bot_iff.mp hle
 
@@ -197,7 +192,7 @@ theorem exists_redCE (h4 : Stage1461Four) {T M : Subgroup G} (S : Setting146 G T
     exact (QuotientGroup.eq_one_iff _).mpr hy
   have hXne : oTwoUpper PQ ≠ ⊥ := by
     intro hbot
-    obtain ⟨y, hyPQ, hyQ⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyPQ, hyQ⟩ := exists_mem_notMem_of_lt hlt
     obtain ⟨a, ha⟩ := exists_pow_mem_oTwoUpper PQ hyPQ
     rw [hbot, Subgroup.mem_bot] at ha
     obtain ⟨k, hk⟩ := hpSec y hyPQ
@@ -216,7 +211,7 @@ theorem exists_redCE (h4 : Stage1461Four) {T M : Subgroup G} (S : Setting146 G T
     have hXnorm : ((oTwoUpper PQ).subgroupOf H).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr
         (hHPQ.trans (normalizer_le_normalizer_oTwoUpper PQ))
-    have h14 := h4 G T M S H hH (oTwoUpper PQ) hXne (S146A.oTwoUpper_idem PQ) hXH hXnorm
+    have h14 := h4 G T M S H hH (oTwoUpper PQ) hXne (S15221.oTwoUpper_idem_eq PQ) hXH hXnorm
     exact fun hM => h14.2 ((sup_le_sup_right (oTwoUpper_le PQ) T).trans hM)
   have hpcH' : CFSG.pCore p (OTwoQuot H') ≠ ⊥ := by
     set π' : ↥H' →* OTwoQuot H' := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H') with hπ'
@@ -236,8 +231,8 @@ theorem exists_redCE (h4 : Stage1461Four) {T M : Subgroup G} (S : Setting146 G T
       rw [← hzw, ← map_pow]
       exact h1
     have hWle : (PQ.subgroupOf H').map π' ≤ CFSG.pCore p (OTwoQuot H') :=
-      CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hWn hWp
-    obtain ⟨y, hyPQ, hyQ⟩ := IsConcreteLE.exists_of_lt hlt
+      SteinbergCC.le_pCore_of_normal_of_isPGroup hWn hWp
+    obtain ⟨y, hyPQ, hyQ⟩ := exists_mem_notMem_of_lt hlt
     have hyQ' : y ∉ pCoreOf 2 H' := by
       intro hyQ'
       obtain ⟨a, ha⟩ := pCoreOf_isPGroup 2 H' ⟨y, hyQ'⟩

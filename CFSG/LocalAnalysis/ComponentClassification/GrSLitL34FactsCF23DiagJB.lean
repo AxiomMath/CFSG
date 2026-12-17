@@ -11,10 +11,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.CatFactsL4U4
 open scoped commutatorElement
 
-theorem eq_top_or_le_center_of_isSubnormal {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    {U : Subgroup Q} (hU : U.IsSubnormal) : U = ⊤ ∨ U ≤ center Q := by
-  exact CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQ hU
-
 variable {H : Type} [Group H] [Finite H] (h : Hyp52 H)
 
 theorem D_le_JB : h.D ≤ GSLit.fixedLayer h.J h.B := by
@@ -84,7 +80,7 @@ theorem range_psiJB_le : (psiJB h).range ≤ (delta h hKa).range := by
   rintro _ ⟨j₁, -, rfl⟩ _ ⟨j₂, -, rfl⟩
   obtain ⟨k₁, c₁, hc₁, e₁⟩ := hdec j₁
   obtain ⟨k₂, c₂, hc₂, e₂⟩ := hdec j₂
-  rw [e₁, e₂, SectionRank.commutatorElement_mul_mem_center _ _ hc₁ hc₂, ← map_commutatorElement]
+  rw [e₁, e₂, comm_mul_central _ _ hc₁ hc₂, ← map_commutatorElement]
   exact ⟨_, rfl⟩
 
 theorem exists_comm_lift (g : ↥h.V) (hg : sigmaBar h (psi h g) = psi h g) :
@@ -96,7 +92,7 @@ theorem exists_comm_lift (g : ↥h.V) (hg : sigmaBar h (psi h g) = psi h g) :
   have hoe : (o : H) = h.a⁻¹ * (g : H)⁻¹ * h.a * g := by
     rw [ho, Subgroup.coe_mul, Subgroup.coe_inv, coe_sigmaV]
     group
-  have ha2 := a_sq h
+  have ha2 := Six.a_mul_a_self h
   have hao' : h.a * (o : H) = (g : H)⁻¹ * h.a * g := by
     rw [hoe]
     group
@@ -104,7 +100,7 @@ theorem exists_comm_lift (g : ↥h.V) (hg : sigmaBar h (psi h g) = psi h g) :
     rw [hao']
     calc (g : H)⁻¹ * h.a * g * ((g : H)⁻¹ * h.a * g) = (g : H)⁻¹ * (h.a * h.a) * g := by group
       _ = 1 := by rw [ha2]; group
-  obtain ⟨n, hn⟩ := exists_zpow_conj_eq_of_odd ha2 hao (odd_orderOf_of_mem_oddCoreIn hoO)
+  obtain ⟨n, hn⟩ := exists_zpow_conj_eq_of_odd ha2 hao (SolMax.odd_orderOf_of_mem_oddCoreIn hoO)
   refine ⟨g * o ^ n, ?_, ?_⟩
   · have e : ((g : H) * (o : H) ^ n)⁻¹ * h.a * ((g : H) * (o : H) ^ n) = h.a := by
       calc ((g : H) * (o : H) ^ n)⁻¹ * h.a * ((g : H) * (o : H) ^ n) =
@@ -176,7 +172,7 @@ theorem range_delta_le_psiJB : (delta h hKa).range ≤ (psiJB h).range := by
   have hU' : (U.map (QuotientGroup.mk' (pPrimeCore 2 ↥h.K))).IsSubnormal :=
     ((isSubnormal_psiJB h).comap δY).map (QuotientGroup.mk'_surjective _)
   have hmemU : ∀ k : ↥h.K, k ∈ U ↔ delta h hKa k ∈ (psiJB h).range := fun k => Iff.rfl
-  rcases eq_top_or_le_center_of_isSubnormal h.isQuasisimple_K hU' with htop | hZ
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center h.isQuasisimple_K hU' with htop | hZ
   · rintro _ ⟨k, rfl⟩
     have hk : (k : OddBar h.K) ∈ U.map (QuotientGroup.mk' (pPrimeCore 2 ↥h.K)) := by
       rw [htop]
@@ -233,7 +229,7 @@ theorem oddJB_le_ker : pPrimeCore 2 ↥(GSLit.fixedLayer h.J h.B) ≤ (psiJB h).
       rw [← hk]
       exact delta_mem_center h hKa (hZ hkM)
     have hodd : Odd (orderOf o) := by
-      have := odd_orderOf_of_mem_oddCoreIn (K := GSLit.fixedLayer h.J h.B) ⟨o, ho, rfl⟩
+      have := SolMax.odd_orderOf_of_mem_oddCoreIn (K := GSLit.fixedLayer h.J h.B) ⟨o, ho, rfl⟩
       rwa [Subgroup.coe_subtype, Subgroup.orderOf_coe] at this
     exact eq_one_of_mem_center_of_odd hc (Odd.of_dvd_nat hodd (orderOf_map_dvd _ _))
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP4Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,7 +41,7 @@ theorem mTypeOfSLTwoSection_holds :
         commutatorElement_eq_one_iff_mul_comm]
       exact (h _).symm
   have hZcard : Nat.card ↥(Open.fusionZStar J) = Nat.card O * Nat.card ↥(center (J ⧸ O)) := by
-    rw [hZ, P4.card_comap_of_surjective _ (QuotientGroup.mk'_surjective O), QuotientGroup.ker_mk']
+    rw [hZ, card_comap_of_surjective _ (QuotientGroup.mk'_surjective O), QuotientGroup.ker_mk']
   set Y := J ⧸ O with hYdef
   have hY : IsQuasisimple Y := hJ.2
   have h2 : IsPGroup 2 ↥(center Y) := by
@@ -56,7 +59,7 @@ theorem mTypeOfSLTwoSection_holds :
   let e : Y ⧸ center Y ≃* J ⧸ Open.fusionZStar J := (QuotientGroup.liftEquiv _ hψ hψk).symm
   have hm' : Blueprint.LieModel (Y ⧸ center Y) .PSL (2 * n) p r ∨
       Blueprint.LieModel (Y ⧸ center Y) .PSU (2 * n) p r :=
-    hm.imp (GSThmB.OddQuot.lieModel_of_equiv e.symm) (GSThmB.OddQuot.lieModel_of_equiv e.symm)
+    hm.imp (Blueprint.LieModel.of_mulEquiv e.symm) (Blueprint.LieModel.of_mulEquiv e.symm)
   set A := N.map (QuotientGroup.mk' O) with hA
   have hAsl : HarrisLit.IsSLTwoOver q₀ (↥A ⧸ pPrimeCore 2 ↥A) := by
     have hker : ¬ 2 ∣ Nat.card (QuotientGroup.mk' O).ker := by
@@ -89,12 +92,12 @@ theorem mTypeOfSLTwoSection_holds :
         ordProj[2] (Nat.card (Open.griessHopfMultiplier (Y ⧸ center Y))) by
     obtain ⟨K, _, _, H, π, hπ, hπN, hord⟩ := H
     have hZY := P4.card_center_eq_of_scalar_cover h2 π hπ hπN hq₀ h5 hAsl hcbA hcbZ hcbb hcb1
-    rw [hZcard, Nat.mul_comm (Nat.card ↥O), P4.ordProj_two_mul_odd Nat.card_pos.ne' hOodd,
+    rw [hZcard, Nat.mul_comm (Nat.card ↥O), ordProj_two_mul_odd Nat.card_pos.ne' hOodd,
       ← Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv,
       ← hord, ← hZY]
     obtain ⟨a, ha⟩ := h2.exists_card_eq
     rw [ha]
-    exact P4.ordProj_two_pow a
+    exact ordProj_two_pow a
   rcases hm' with hmL | hmU
   · obtain ⟨K, _, _, π, hπ, hπN, hord⟩ :=
       P4.exists_psl_cover hY h2 hp2 (hmL.statedClassicalModel_of_ne_zero h2n)

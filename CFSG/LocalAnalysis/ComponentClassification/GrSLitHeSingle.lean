@@ -59,7 +59,7 @@ theorem not_isHeldType_of_lt (hHN : HeldNotProperFixedInput)
   have haN : a ∈ normalizer (M : Set X) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMa]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMa]
   set c : MulAut M := M.normalizerMonoidHom ⟨a, haN⟩ with hcdef
   have hcapp : ∀ x : M, ((c x : M) : X) = a * x * a⁻¹ := fun x => rfl
   have hc : ∀ x, c (c x) = x := by
@@ -70,7 +70,7 @@ theorem not_isHeldType_of_lt (hHN : HeldNotProperFixedInput)
       _ = x := by rw [haa]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({a} : Set X)).subgroupOf M := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx

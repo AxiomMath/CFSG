@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.SimsE214FourNineY
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -97,7 +100,7 @@ theorem fpf_of_inv_mul_mem (hp : E2.Pair X T M V g) {a b : Γ} (ha : a ∈ X) (h
           y * (i * (y⁻¹ * p * y⁻¹⁻¹) * i⁻¹ * (y⁻¹ * p * y⁻¹⁻¹)⁻¹) * y⁻¹ := by group
       rw [e1, hZfix y hy _ (k _ hp'')]
       exact k _ hp''
-    exact fun y hy => B6.mem_normalizer_of_forall_mem (key y hy)
+    exact fun y hy => r5e_mem_normalizer_of_conj (key y hy)
       (fun i hi => by simpa using key y⁻¹ (X.inv_mem hy) i hi)
   have hKn : (K.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).2 hXK
   have hPK : ∀ q ∈ P, q ∈ K := fun q hq =>
@@ -189,7 +192,7 @@ theorem fpf_of_star_eq (hp : E2.Pair X T M V g) (hJ : pCoreOf 2 X = kerIn M X) {
   have hgenX : X ≤ (V ⊔ B6.conjSub w V) ⊔ pCoreOf 2 X := by
     rw [hJ]
     refine le_sup_kerIn ?_
-    rw [star_sup hp.V_le hwVX]
+    rw [E2.E22N.plumb_star_sup hp.V_le hwVX]
     exact hgen
   have hL := fixed_of_sup hJ2 hJX hp.P_le_pCoreOf hp.le_normalizer_P hZc
     (fun p hp' q hq => (hp.commutator_sq_mem_Z hp' hq).1)
@@ -314,7 +317,7 @@ theorem e214NineSz_holds :
   have hW' : E2.star (M ⊓ I) I (B6.conjSub g⁻¹ V) = W.map (MulAut.conj h₀⁻¹).toMonoidHom := by
     rw [star_conjSub (I.inv_mem hg) hp.V_le, hVW, hh₀, inv_inv]
   have hgenY : W ⊔ W.map (MulAut.conj h₀⁻¹).toMonoidHom = ⊤ := by
-    rw [← hW', ← hVW, ← star_sup hp.V_le hp.conj_le, ← hp.gen]
+    rw [← hW', ← hVW, ← E2.E22N.plumb_star_sup hp.V_le hp.conj_le, ← hp.gen]
     exact E2P.star_top _ _
   have hW2 : ∀ w ∈ W, w * w = 1 := fun w hw =>
     E2.sq_eq_one_of_mem_star (M := M) (I := I) hp.elem (hVW ▸ hw)
@@ -331,14 +334,14 @@ theorem e214NineSz_holds :
     exact Subgroup.map_mono (Subgroup.subgroupOf_mono I hXM)
   have hXodd : Odd (Nat.card X) := by
     rw [hXc]
-    exact Ch3E213M.odd_two_pow_sub_one (by omega)
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   have hXJ : kerIn (M ⊓ I) I ⊓ X = ⊥ := by
     refine eq_bot_iff.mpr fun z hz => (Subgroup.mem_bot).mpr ?_
     by_contra hz1
     have hzo : Odd (orderOf z) := Odd.of_dvd_nat hXodd (Subgroup.orderOf_dvd_natCard X hz.2)
     exact E214.not_mem_pCoreOf_of_odd hz1 hzo (hJ ▸ hz.1)
   have hXc' : Nat.card (E2.star (M ⊓ I) I X) = 2 ^ k - 1 := by
-    rw [E2.card_star_of_le hXI, hXJ, Subgroup.relIndex_bot_left, hXc]
+    rw [SimsE210.natCard_star_eq_relIndex hXI, hXJ, Subgroup.relIndex_bot_left, hXc]
   obtain ⟨x₀, hx₀X, hx₀1, hx₀o⟩ := E214.exists_ne_one_odd_of_card hk1 hXc
   have hx₀I : x₀ ∈ I := hXI hx₀X
   have hx₀' : π ⟨x₀, hx₀I⟩ ∈ E2.star (M ⊓ I) I X := by

@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +24,7 @@ theorem isLocallyBalancedAbs_two_of_autModel_planes {M : Type*} [Group M] {P R :
           y = 1) :
     IsLocallyBalancedAbs p 2 S := by
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   set κ : MulAut S →* M := h.hom.comp (MulAut.congr θ).toMonoidHom with hκ
   have hκinj : Function.Injective κ := h.hom_injective.comp (MulAut.congr θ).injective
   have hκR : ∀ α, κ α ∈ R := fun α => h.elt_mem _
@@ -86,7 +88,7 @@ theorem isLocallyBalancedAbs_two_of_autModel_planes {M : Type*} [Group M] {P R :
     have hcd1 : MulAut.conj s ≠ 1 := fun h1 => hs1 (hinj (by rw [h1, map_one]))
     have h1 := Subgroup.mem_map_of_mem κ (hmem _ hcd hcd1)
     rw [map_glaPPrimeCoreOf_of_injective p κ hκinj,
-      map_inf_centralizer_of_injective κ hκinj, hκinn] at h1
+      map_inf_centralizer_singleton κ hκinj, hκinn] at h1
     exact h1
 
 end CFSG.HardMathSupport.Dickson.LocalTwoBalance.HeAux

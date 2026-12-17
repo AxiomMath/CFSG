@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S46R468B3
 public import CFSG.Quasithin.MS93.S46R468C4A
 public import CFSG.Quasithin.MS93.S46R468C4T
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -89,7 +93,7 @@ theorem qv_inf_ptQ_le_ptSub_sup (h464 : I464) (h465 : I465) (h466a : I466a) (c :
   have hUn : U ≤ Subgroup.normalizer (Qv (puAmalgam c.pu.le) γ : Set _) :=
     (hUA.trans hAs).trans (stab_le_normalizer_qv _ γ)
   have h1 : (Qv (puAmalgam c.pu.le) γ).relIndex (U ⊔ Qv _ γ) =
-      (Qv (puAmalgam c.pu.le) γ).relIndex U := S46.relIndex_sup_of_le_normalizer hUn
+      (Qv (puAmalgam c.pu.le) γ).relIndex U := C5.relIndex_sup_eq_of_le_normalizer hUn
   have hmul := Subgroup.relIndex_mul_relIndex (Qv (puAmalgam c.pu.le) γ) (U ⊔ Qv _ γ) A
     le_sup_right (sup_le hUA hQA)
   rw [relIndex_qv_inf_ptQ h464 h465 h466a c hγ hγβ hq₀, h1] at hmul
@@ -129,7 +133,7 @@ theorem zm_le_usup_sup_zh (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
     exact le_inf inf_le_right (inf_le_left.trans hYZβ')
   have hZtc : Zt ≤ Subgroup.centralizer (stab (puAmalgam c.pu.le) γ : Set _) :=
     zloc_le_centralizer_stab c.pu hfull hγ
-  have hPU : P ≤ Uloc c.pu.le L γ := inf_le_left.trans (usup_le_uloc' c.pu hfull hγ hγβ)
+  have hPU : P ≤ Uloc c.pu.le L γ := inf_le_left.trans (S46.usup_le_uloc c.pu hfull hγ hγβ)
   have hUs : Uloc c.pu.le L γ ≤ stab (puAmalgam c.pu.le) γ := puTrans_le_stab c.pu.le _ γ
   have e1 : Nat.card ↥((Y ⊓ Zβ) ⊔ Zt) = Nat.card ↥(Y ⊓ Zβ) * Nat.card ↥Zt :=
     card_sup_of_commute (hZtc.trans (Subgroup.centralizer_le
@@ -151,8 +155,8 @@ theorem zm_le_usup_sup_zh (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have hYn : Y ≤ Subgroup.normalizer (Zβ : Set (puAmalgam c.pu.le).Universal) :=
     (hYZγ.trans ((zm_le_qv_self _ hγ hb0).trans ((qv_le_qv _ c.pu.hyp20 hγ hγβ).trans
       (qv_le_stab _ β)))).trans (stab_le_normalizer_of_smul _ (fun g y => zh_smul _ g y) β)
-  have h1 : Zβ.relIndex (Y ⊔ Zβ) = Zβ.relIndex Y := S46.relIndex_sup_of_le_normalizer hYn
-  have h2 := QjAux.relIndex_mul_card_inf' Zβ Y
+  have h1 : Zβ.relIndex (Y ⊔ Zβ) = Zβ.relIndex Y := C5.relIndex_sup_eq_of_le_normalizer hYn
+  have h2 := relIndex_mul_card_inf Zβ Y
   rw [hYc, inf_comm] at h2
   have hq : 0 < Fintype.card F := Fintype.card_pos
   have h3 : Fintype.card F ≤ Zβ.relIndex Y := by
@@ -345,7 +349,7 @@ theorem BadConf.usup_le_ptSub (h464 : I464) (h465 : I465) (h466a : I466a)
   obtain ⟨ψ, hψs, hψU, hδc, hψT⟩ := exists_coord_pt h464 h465 h466a c hα hαβ hδ
   have : CharP F 2 := charP_two_of_isSL3FullVia c.via
   obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  have : Finite ↥(stab (puAmalgam c.pu.le) α) := finite_stab c.pu hα
+  have : Finite ↥(stab (puAmalgam c.pu.le) α) := S310.finite_stab_of_isMVtx c.pu hα
   have : Finite ↥(ptL (puAmalgam c.pu.le) α ψ) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (ptL_le_stab ψ))
   have hUs : U ≤ stab (puAmalgam c.pu.le) α := (ptSub_le_vv c hα δ).trans (vv_le_stab_self c α)
@@ -356,7 +360,7 @@ theorem BadConf.usup_le_ptSub (h464 : I464) (h465 : I465) (h466a : I466a)
     fun k hk => map_conj_eq_of_coord hψU hδU hδU hδc hδc ⟨k, ptL_le_stab ψ hk⟩
       (map_pt0_of_mem_stabE0 (mem_ptL_iff.mp hk).snd)
   have hKδ : ptL (puAmalgam c.pu.le) α ψ ≤ Subgroup.normalizer (δ : Set _) := fun k hk =>
-    mem_normalizer_of_map_conj_le (hconjδ k hk).le (hconjδ k⁻¹ (Subgroup.inv_mem _ hk)).le
+    Ch1Sec3.mem_normalizer_of_map_conj_le (hconjδ k hk).le (hconjδ k⁻¹ (Subgroup.inv_mem _ hk)).le
   have hKV : ptL (puAmalgam c.pu.le) α ψ ≤ Subgroup.normalizer (U : Set _) :=
     le_normalizer_ptSub (ptL_le_stab ψ) hKδ
   have hKZ : ptL (puAmalgam c.pu.le) α ψ ≤ Subgroup.normalizer (ZM (puAmalgam c.pu.le) α : Set _) :=
@@ -458,7 +462,7 @@ theorem BadConf.usup_le_ptSub (h464 : I464) (h465 : I465) (h466a : I466a)
     have hconj : k * ⁅v, t⁆ * k⁻¹ ∈ Vv (puAmalgam c.pu.le) ℓ := by
       rw [← hVkβ, show Vv (puAmalgam c.pu.le) (k • β) = (Vv _ β).map (MulAut.conj k).toMonoidHom
         from vi_smul _ k β 2]
-      exact conj_mem_map_conj hyV
+      exact conj_mem_map hyV
     have e : ⁅v, t⁆ = ⁅k, ⁅v, t⁆⁆⁻¹ * (k * ⁅v, t⁆ * k⁻¹) := by
       conv_rhs => rw [commutatorElement_def k]
       group

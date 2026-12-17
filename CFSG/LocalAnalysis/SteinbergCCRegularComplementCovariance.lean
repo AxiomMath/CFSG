@@ -208,7 +208,7 @@ theorem binary_regular_complement_stabilizer_covariance {V : Type*} [AddCommGrou
       obtain ⟨v, rfl⟩ := hu
       rw [← hrange _ hh₁ hh₁ne]
       refine ⟨a v, ?_⟩
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub]
+      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub]
       rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
         LinearEquiv.symm_apply_apply]
     exact Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq a U)

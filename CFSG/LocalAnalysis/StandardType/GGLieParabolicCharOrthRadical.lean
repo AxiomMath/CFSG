@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -407,15 +408,6 @@ private theorem exists_polar_zero_and_one {Q : QuadraticForm K V}
   · rw [polar_smul_left_eq, hxw, mul_zero]
   · rw [polar_smul_left_eq, inv_mul_cancel₀ hxw']
 
-private theorem exists_polar_left_eq_one {Q : QuadraticForm K V}
-    (hQ : (polarBilin Q).Nondegenerate) {w : V} (hwne : w ≠ 0) :
-    ∃ x, polar Q x w = 1 := by
-  obtain ⟨y, hy⟩ := exists_polar_ne_zero hQ hwne
-  refine ⟨(polar Q w y)⁻¹ • y, ?_⟩
-  rw [polar_smul_left_eq]
-  rw [polar_comm Q y w]
-  exact inv_mul_cancel₀ hy
-
 private theorem smul_orbit_subset_span {Q : QuadraticForm K V} {W : Submodule K V}
     (hW : ∀ w ∈ W, Q w = 0) (hQ : (polarBilin Q).Nondegenerate)
     {w₀ : V} (hw₀ : w₀ ∈ W) (hw₀ne : w₀ ≠ 0)
@@ -548,7 +540,7 @@ theorem exists_scalar_mul_mem_orthRadical (p : ℕ) [Fact p.Prime] [CharP K p] (
   obtain ⟨μ, hμne, hμw⟩ := exists_scalar_on_W hw₀ hw₀ne hline
   have hspan : ∀ y ∈ perp Q W, (s : V ≃ₗ[K] V) y - μ⁻¹ • y ∈ K ∙ w₀ := by
     intro y hy
-    obtain ⟨x₁, hx₁⟩ := exists_polar_left_eq_one hQ hw₀ne
+    obtain ⟨x₁, hx₁⟩ := SeitzReduction.SymplecticPilot.omegaInv_exists_polar_eq_one hQ hw₀ne
     have hE1 := eichler_conj_eq hW hw₀ hw₀ne hs hc hw₀ hy
     have hQsw : Q ((s : V ≃ₗ[K] V) w₀) = 0 := by
       rw [map_of_mem (elementaryGroup_le_orthogonalGroup Q s.2), hW w₀ hw₀]

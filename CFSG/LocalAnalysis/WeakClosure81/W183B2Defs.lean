@@ -98,3 +98,16 @@ structure Br2ED (Γ : Set (Subgroup (LGL 2 V)))
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open CFSG.Quasithin
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] {Y : Subgroup (LGL 2 V)} {T : Subgroup (LGL 2 V)}
+
+public theorem w183_master2_exists_conj_le_T {D : Subgroup (LGL 2 V)}
+    (hSY : IsSylowIn 2 T Y) (hDY : D ≤ Y) (hD2 : IsPGroup 2 D) :
+    ∃ y ∈ Y, cj y D ≤ T :=
+  exists_conj_le_of_isSylowTwoOf (A := D) hSY hDY hD2
+
+end CFSG.LocalAnalysis.WeakClosure81

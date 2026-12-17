@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem ncard_conjClass_of_reps [Finite M] {ng N : ℕ} (g : ℕ → M) {t : M} 
       exact ha _ (hb y hy)
     | inv a _ ha =>
       intro y hy
-      obtain ⟨z, hz, e⟩ := CFSG.KC.OrbGroup.surj_of_mapsTo (fun z => a * z * a⁻¹)
+      obtain ⟨z, hz, e⟩ := surj_of_mapsTo (fun z => a * z * a⁻¹)
         (fun u v e => by simpa using e) ha y hy
       have e2 : a⁻¹ * y * a⁻¹⁻¹ = z := by
         rw [← e]
@@ -69,7 +70,7 @@ theorem oddCore_eq_bot_of_three (K : Subgroup M) [Finite K] {a : ℕ}
     (hK : Nat.card K = 2 ^ a * 3) {x h : M} (hx : x ∈ K) (hh : h ∈ K) (hx3 : orderOf x = 3)
     (hw : 2 ∣ orderOf (x * (h * x * h⁻¹))) : CFSG.oddCore ↥K = ⊥ := by
   set O := CFSG.oddCore ↥K
-  have hOodd : Odd (Nat.card O) := CFSG.ComponentClassification.SmallLocal.odd_card_oddCore
+  have hOodd : Odd (Nat.card O) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hOdvd : Nat.card O ∣ 2 ^ a * 3 := hK ▸ Subgroup.card_subgroup_dvd_card O
   have hO3 : Nat.card O ∣ 3 :=
     (Nat.Coprime.pow_right a hOodd.coprime_two_right).dvd_of_dvd_mul_left hOdvd

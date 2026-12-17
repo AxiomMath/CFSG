@@ -26,14 +26,6 @@ theorem LieModel.statedClassicalModel (h : LieModel G t n p f)
   simp only [Blueprint.classicalTags, Finset.mem_insert, Finset.mem_singleton] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> cases i <;> simp [NamesTag]
 
-theorem LieModel.of_blueprint (ht : t ∈ Blueprint.classicalTags)
-    (h : Blueprint.LieModel G t n p f) : LieModel G t n p f :=
-  ⟨h.admissible, .inl (h.statedClassicalModel ht)⟩
-
-theorem LieModel.of_blueprint_of_ne_zero (hn : n ≠ 0) (h : Blueprint.LieModel G t n p f) :
-    LieModel G t n p f :=
-  ⟨h.admissible, .inl (h.statedClassicalModel_of_ne_zero hn)⟩
-
 theorem LieModel.toBlueprint (ht : t ∈ Blueprint.classicalTags) (h : LieModel G t n p f) :
     Blueprint.LieModel G t n p f :=
   .inl ⟨ht, h.statedClassicalModel ht⟩

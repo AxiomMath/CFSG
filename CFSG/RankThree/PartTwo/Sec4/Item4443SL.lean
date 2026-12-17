@@ -22,7 +22,7 @@ theorem false_of_mulEquiv_projSL_of_mulEquiv_SL {X : Type*} [Group X]
     (e₁ : X ≃* projSL 3 (GaloisField 2 2))
     (e₂ : X ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) : False := by
   have hcard := Nat.card_congr (e₁.symm.trans e₂).toEquiv
-  rw [KFacts.L34.card_projSL, KFacts.KS14.card_SL_three_four] at hcard
+  rw [KFacts.L34.card_projSL, RonanK429F.card_SL3_gf4] at hcard
   norm_num at hcard
 
 theorem item4_44_3SL_of_item4_44_3 (h : Item4_44_3) : Item4_44_3SL := by

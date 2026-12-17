@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupInner
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 public import CFSG.GH74.GLS.Classes
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.GH74.GLS.Classes
 
 public section
 
@@ -26,15 +28,6 @@ open scoped MatrixGroups
 
 theorem mem_fixSub {L : Type*} [Group L] {σ : MulAut L} {l : L} : l ∈ fixSub σ ↔ σ l = l :=
   Iff.rfl
-
-theorem quot_center_equiv_psl {A : Type} [Group A] {r : ℕ} (hA : HasSL2Model A (fun q => q = r)) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = r ∧
-      Nonempty (A ⧸ Subgroup.center A ≃* PSL2 F) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hA
-  refine ⟨F, inferInstance, inferInstance, hF, ⟨?_⟩⟩
-  let e' : SL(2, F) ≃* A := (specialLinearGroupEquivStatedSL 2 F).trans e.symm
-  exact (QuotientGroup.congr (Subgroup.center SL(2, F)) (Subgroup.center A) e'
-    (Subgroup.map_center_eq e')).symm
 
 theorem fourgroup_inner_of_psl2 {S : Type} [Group S] {F : Type} [Field F] [Finite F]
     (hodd : IsOddPrimePower (Nat.card F)) (e : S ≃* PSL2 F) (W : Subgroup (MulAut S))
@@ -73,11 +66,11 @@ theorem isSolvable_centralizer_psl2 {S : Type} [Group S] {F : Type} [Field F] [F
   rcases hqmod with hq | hq
   · obtain ⟨-, ⟨φ⟩⟩ := h1 hq
     have : NeZero ((p ^ f - 1) / 2) := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup ((p ^ f - 1) / 2)
+    have := isSolvable_dihedralGroup ((p ^ f - 1) / 2)
     exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
   · obtain ⟨-, ⟨φ⟩⟩ := h3 hq
     have : NeZero ((p ^ f + 1) / 2) := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup ((p ^ f + 1) / 2)
+    have := isSolvable_dihedralGroup ((p ^ f + 1) / 2)
     exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
 
 theorem exists_solvable_fix {M : Type} [Group M] [Finite M] [Group.IsPerfect M]
@@ -90,7 +83,7 @@ theorem exists_solvable_fix {M : Type} [Group M] [Finite M] [Group.IsPerfect M]
       Φ = PerfectAutomorphisms.centerQuotientHom M := ⟨_, rfl⟩
   have hΦinj : Function.Injective Φ := by
     rw [hΦ]
-    exact CentralCover.perfect_central_quotient_automorphism_faithful M
+    exact PerfectAutomorphisms.centerQuotientHom_injective M
   have hΦapp : ∀ (σ : MulAut M) (g : M),
       Φ σ (QuotientGroup.mk g : M ⧸ center M) = QuotientGroup.mk (σ g) := by
     intro σ g
@@ -152,7 +145,7 @@ theorem exists_solvable_fix_sl2 {M : Type} [Group M] [Finite M] [Group.IsPerfect
     (hM : HasSL2Model M (fun q => q = r)) (D : Subgroup (MulAut M))
     (hD2 : ∀ d ∈ D, d * d = 1) (hD4 : Nat.card D = 4) :
     ∃ d ∈ D, d ≠ 1 ∧ Group.IsSolvable ↥(fixSub d) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := quot_center_equiv_psl hM
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := Stage2.Signalizer.Odd87.P85.quot_center_equiv_psl hM
   obtain ⟨p, f, hp, hp2, hf, hrpf⟩ := hr
   have hodd : IsOddPrimePower (Nat.card F) :=
     ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, hF.trans hrpf⟩

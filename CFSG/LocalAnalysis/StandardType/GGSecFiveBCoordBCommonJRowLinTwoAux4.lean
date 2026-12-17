@@ -77,7 +77,7 @@ theorem ggCommonJRowLinTwo_hcompDichotomy {d m : ℕ} (hd : d = 2 * m ∨ d = 2 
         Set (Matrix.SpecialLinearGroup (Fin (d - 1 + 1)) F2))) := by
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ
       e.toMonoidHom e.injective
-    rwa [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e
+    rwa [Walter.map_centralizer_singleton_mulEquiv e
       ((ggCommonJRowLinTwo_torus ε) f)] at h
   obtain ⟨Z, Λ, hZiso, hΛiso, -, -, -, hcover⟩ :=
     sl6b_centralizer_blocks_equiv (n := d - 1)

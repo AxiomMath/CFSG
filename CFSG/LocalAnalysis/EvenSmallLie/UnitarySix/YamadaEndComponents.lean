@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,52 +13,11 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_mul_card_inf [Finite G] {A B : Subgroup G}
-    (hAB : A ≤ normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set M := A ⊔ B with hM
-  have hBM : B ≤ M := le_sup_right
-  have hAM : A ≤ M := le_sup_left
-  have hMN : M ≤ normalizer (B : Set G) := sup_le hAB le_normalizer
-  have : (B.subgroupOf M).Normal := (normal_subgroupOf_iff_le_normalizer hBM).mpr hMN
-  have h1 := Subgroup.relIndex_sup_right (A.subgroupOf M) (B.subgroupOf M)
-  have htop : A.subgroupOf M ⊔ B.subgroupOf M = ⊤ := by
-    rw [← subgroupOf_sup hAM hBM]
-    exact subgroupOf_self M
-  rw [htop, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hAM] at h1
-  have h2 : Nat.card M = Nat.card B * (B.subgroupOf M).index := by
-    rw [← Subgroup.card_mul_index (B.subgroupOf M)]
-    congr 1
-    exact Nat.card_congr (subgroupOfEquivOfLe hBM).toEquiv
-  have h3 := Subgroup.relIndex_mul_card B A
-  rw [inf_comm] at h3
-  rw [h2, h1, ← h3]
-  ring
-
-theorem card_sup_le [Finite G] {A B : Subgroup G} (hAB : A ≤ normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) ≤ Nat.card A * Nat.card B := by
-  have h := card_sup_mul_card_inf hAB
-  have hpos : 0 < Nat.card (A ⊓ B : Subgroup G) := Nat.card_pos
-  calc Nat.card (A ⊔ B : Subgroup G) ≤ Nat.card (A ⊔ B : Subgroup G) *
-        Nat.card (A ⊓ B : Subgroup G) := Nat.le_mul_of_pos_right _ hpos
-    _ = Nat.card A * Nat.card B := h
-
 theorem card_sup_of_inf_eq_bot [Finite G] {A B : Subgroup G}
     (hAB : A ≤ normalizer (B : Set G)) (hinf : A ⊓ B = ⊥) :
     Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
   have h := card_sup_mul_card_inf hAB
   rwa [hinf, card_bot, mul_one] at h
-
-theorem eq_one_of_pow_of_odd {A : Subgroup G} (hA : Odd (Nat.card A)) {x : G} (hx : x ∈ A)
-    {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf (⟨x, hx⟩ : A) ∣ Nat.card A := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h2
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card A) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hA)
-  have h3 : orderOf x ∣ 1 := hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2
-  rw [Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
 
 section CentralProduct
 
@@ -84,7 +45,7 @@ theorem eq_of_mul_eq_mul (hc : ⁅M, M'⁆ = ⊥) (hodd : Odd (Nat.card (M ⊓ M
       rw [pow_add, mul_comm (2 ^ k), pow_mul, hk', one_pow]
     rw [hy'eq, (show Commute y c from hyc).mul_pow, h1, one_mul] at h2
     exact h2
-  have hc1 := eq_one_of_pow_of_odd hodd hcM hcpow
+  have hc1 := eq_one_of_mem_odd hodd hcM hcpow
   have hyy : y = y' := by rw [hy'eq, hc1, mul_one]
   refine ⟨hyy, ?_⟩
   rw [hyy] at h
@@ -129,7 +90,7 @@ theorem sup_inf_sup (hc : ⁅M, M'⁆ = ⊥) (hodd : Odd (Nat.card (M ⊓ M' : S
   obtain ⟨k', hk'⟩ := hA'2 ⟨a', ha'⟩
   have e := eq_of_mul_eq_mul hc hodd (hA ha) (hA' ha') (hB hb) (hB' hb') hab.symm
     (k := k) (k' := k') (congrArg Subtype.val hk) (congrArg Subtype.val hk')
-  refine mul_mem (mem_sup_left ⟨ha, e.1 ▸ ha'⟩) (mem_sup_right ⟨hb, e.2 ▸ hb'⟩)
+  refine mul_mem (Subgroup.mem_sup_left ⟨ha, e.1 ▸ ha'⟩) (Subgroup.mem_sup_right ⟨hb, e.2 ▸ hb'⟩)
 
 
 theorem card_sup_of_le (hc : ⁅M, M'⁆ = ⊥) (hodd : Odd (Nat.card (M ⊓ M' : Subgroup G)))
@@ -159,7 +120,7 @@ theorem sylow_eq_sup (hc : ⁅M, M'⁆ = ⊥) (hodd : Odd (Nat.card (M ⊓ M' : 
     have h : (Nat.card (M ⊔ M' : Subgroup G) * Nat.card (M ⊓ M' : Subgroup G)).factorization 2 =
         (Nat.card M * Nat.card M').factorization 2 := by rw [hprod]
     rw [Nat.factorization_mul (hne _) (hne _), Nat.factorization_mul (hne _) (hne _)] at h
-    simp only [Finsupp.coe_add, Pi.add_apply] at h
+    simp only [FunLike.coe_add, Pi.add_apply] at h
     have h0 : (Nat.card (M ⊓ M' : Subgroup G)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h2 => by
         rcases hodd with ⟨k, hk⟩

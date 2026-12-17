@@ -55,7 +55,7 @@ theorem reindex_uniHom (W : Matrix (Fin 4) (Fin 1) (ZMod 2)) :
       (uniHom (ZMod 2) (Fin 4) (Fin 1) (Multiplicative.ofAdd W)) : SL5) :
         Matrix (Fin 5) (Fin 5) (ZMod 2)) = uniM fun a => W a 0 := by
   ext a b
-  rw [S125Nat.reindex_apply, uniHom_val, uniM, Matrix.of_apply]
+  rw [S125Gen.reindex_apply5, uniHom_val, uniM, Matrix.of_apply]
   by_cases hb : b.val < 4
   · rw [sumEquiv_symm_of_lt _ hb, ite_eq_left hb]
     by_cases ha : a.val < 4
@@ -108,7 +108,7 @@ theorem reindex_row4 {g : SL41}
     rw [← S125Pb.parJL_eq_parQ_of_fin_one] at hg
     exact (mem_parJL.1 hg).2
   have h21 : g.val.toBlocks₂₁ = 0 := hg
-  rw [S125Nat.reindex_apply, sumEquiv41_four]
+  rw [S125Gen.reindex_apply5, sumEquiv41_four]
   by_cases hb : b.val < 4
   · rw [sumEquiv_symm_of_lt _ hb]
     have hb4 : b ≠ 4 := fun h => by rw [h] at hb; exact absurd hb (by decide)

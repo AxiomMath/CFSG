@@ -79,7 +79,7 @@ theorem mk_eq_one_A3 (w : List (Fin 3 × Bool))
     (fo := CoxA3.fo) (refs := CoxA3.refs) (pl := CoxA3.pl) (ffi := CoxA3.ffi)
     (live := CoxA3.live) (rels := wordRels relsA3) relsA3 CoxA3.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) CoxA3.live_zero (by norm_num)
-    CoxA3.facts_all CoxA3.cover_all w hwalk
+    CFSG.Timmesfeld.Bridge.RootClosure.CoxA3.facts_0 CFSG.Timmesfeld.Bridge.RootClosure.CoxA3.cover_0 w hwalk
 
 theorem mk_eq_one_D4 (w : List (Fin 4 × Bool))
     (hwalk : Moufang.Exc.coverWalk (2 * 4) CoxD4.fx CoxD4.fy CoxD4.ffi 0 (w.map letterCode) =
@@ -90,7 +90,7 @@ theorem mk_eq_one_D4 (w : List (Fin 4 × Bool))
     (fo := CoxD4.fo) (refs := CoxD4.refs) (pl := CoxD4.pl) (ffi := CoxD4.ffi)
     (live := CoxD4.live) (rels := wordRels relsD4) relsD4 CoxD4.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) CoxD4.live_zero (by norm_num)
-    CoxD4.facts_all CoxD4.cover_all w hwalk
+    CFSG.Timmesfeld.Bridge.RootClosure.CoxD4.facts_0 CFSG.Timmesfeld.Bridge.RootClosure.CoxD4.cover_0 w hwalk
 
 theorem mk_eq_one_B3 (w : List (Fin 3 × Bool))
     (hwalk : Moufang.Exc.coverWalk (2 * 3) CoxB3.fx CoxB3.fy CoxB3.ffi 0 (w.map letterCode) =
@@ -101,7 +101,7 @@ theorem mk_eq_one_B3 (w : List (Fin 3 × Bool))
     (fo := CoxB3.fo) (refs := CoxB3.refs) (pl := CoxB3.pl) (ffi := CoxB3.ffi)
     (live := CoxB3.live) (rels := wordRels relsB3) relsB3 CoxB3.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) CoxB3.live_zero (by norm_num)
-    CoxB3.facts_all CoxB3.cover_all w hwalk
+    CFSG.Timmesfeld.Bridge.RootClosure.CoxB3.facts_0 CFSG.Timmesfeld.Bridge.RootClosure.CoxB3.cover_0 w hwalk
 
 theorem mk_eq_one_S4 (w : List (Fin 3 × Bool))
     (hwalk : Moufang.Exc.coverWalk (2 * 3) CoxS4.fx CoxS4.fy CoxS4.ffi 0 (w.map letterCode) =
@@ -112,7 +112,7 @@ theorem mk_eq_one_S4 (w : List (Fin 3 × Bool))
     (fo := CoxS4.fo) (refs := CoxS4.refs) (pl := CoxS4.pl) (ffi := CoxS4.ffi)
     (live := CoxS4.live) (rels := wordRels (relsE 3)) (relsE 3) CoxS4.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) CoxS4.live_zero (by norm_num)
-    CoxS4.facts_all CoxS4.cover_all w hwalk
+    CFSG.Timmesfeld.Bridge.RootClosure.CoxS4.facts_0 CFSG.Timmesfeld.Bridge.RootClosure.CoxS4.cover_0 w hwalk
 
 theorem mk_eq_one_Q2 (w : List (Fin 3 × Bool))
     (hwalk : Moufang.Exc.coverWalk (2 * 3) CoxQ2.fx CoxQ2.fy CoxQ2.ffi 0 (w.map letterCode) =
@@ -123,7 +123,7 @@ theorem mk_eq_one_Q2 (w : List (Fin 3 × Bool))
     (fo := CoxQ2.fo) (refs := CoxQ2.refs) (pl := CoxQ2.pl) (ffi := CoxQ2.ffi)
     (live := CoxQ2.live) (rels := wordRels (relsE 2)) (relsE 2) CoxQ2.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) CoxQ2.live_zero (by norm_num)
-    CoxQ2.facts_all CoxQ2.cover_all w hwalk
+    CFSG.Timmesfeld.Bridge.RootClosure.CoxQ2.facts_0 CFSG.Timmesfeld.Bridge.RootClosure.CoxQ2.cover_0 w hwalk
 
 theorem mk_wA3₁ : PresentedGroup.mk (wordRels relsA3) (FreeGroup.mk wA3₁) = 1 :=
   mk_eq_one_A3 _ (by decide +kernel)

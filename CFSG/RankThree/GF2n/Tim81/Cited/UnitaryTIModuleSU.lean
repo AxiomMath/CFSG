@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.ModelSUTransvLe
 import CFSG.RankThree.GF2n.Tim79aSUGenCriterion
 public import CFSG.Timmesfeld.Transvection.ModelSUTheta
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -161,7 +162,7 @@ theorem eq_top_of_uTransLe_outer (hF : Nat.card F = (2 ^ f) ^ 2) {m : ℕ} (hm :
   have hw₀ : w₀ ∈ perpPair (unitaryInvolution F 2 f) a d :=
     ⟨by rw [ha_x, hw₀def, Pi.single_eq_of_ne hi₁l.symm],
       by rw [hd_x, hw₀def, Pi.single_eq_of_ne hi₁0.symm]⟩
-  have hw₀0 : w₀ ≠ 0 := single_one_ne_zero i₁
+  have hw₀0 : w₀ ≠ 0 := LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero i₁
   have hw₀w₀ : uForm (unitaryInvolution F 2 f) w₀ w₀ = 0 := uForm_single_self hi₁r
   have haw : uForm (unitaryInvolution F 2 f) a w₀ = 0 := hw₀.1
   have hwa : uForm (unitaryInvolution F 2 f) w₀ a = 0 := uForm_eq_zero_comm hσ hw₀.1

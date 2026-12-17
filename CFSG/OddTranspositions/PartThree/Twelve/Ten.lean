@@ -8,6 +8,8 @@ import CFSG.OddTranspositions.WidthSylow
 import CFSG.OddTranspositions.SevenFourEight.SevenSix
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -221,7 +223,7 @@ private theorem mem_or_mul_mem_of_mem_normalizer_hypLineGroup (hC : HypothesisC 
       center_Hbar_eq_bot hC, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hz
     have h1 := hMZ hz
     rw [hZ] at h1
-    exact (mem_zpowers_of_mul_self hu2).mp h1
+    exact (mem_zpowers_sq hu2).mp h1
   have himg' : ∀ y, y ∈ spOrthSubgroup Q ↔
       ∃ x : Halpha D hC.alpha, (x : G) ∈ hypLineGroup D hC.d w ∧ ρ x = y := by
     intro y

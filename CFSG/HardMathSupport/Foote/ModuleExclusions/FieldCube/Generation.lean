@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.FieldCube.Arith
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -97,23 +99,6 @@ theorem tbar_add {i j : Fin 3} (hij : i ≠ j) (c d : F) :
   have := Matrix.transvection_mul_transvection_same i j hij c d
   simpa [CFSG.LinearGroups.coe_transvection, Matrix.transvection] using this.symm
 
-theorem diag_conj_transvection' (v : Fin 3 → F) (hv : ∀ i, v i ≠ 0) (a b : Fin 3) (t : F) :
-    diagonal v * Matrix.transvection a b t * diagonal (fun i => (v i)⁻¹) =
-      Matrix.transvection a b (v a * t * (v b)⁻¹) := by
-  ext i j
-  rw [mul_diagonal, diagonal_mul, Matrix.transvection, Matrix.transvection, Matrix.add_apply,
-    Matrix.add_apply, mul_add, add_mul]
-  congr 1
-  · by_cases hij : i = j
-    · subst hij
-      rw [one_apply_eq, mul_one, mul_inv_cancel₀ (hv i)]
-    · rw [one_apply_ne hij, mul_zero, zero_mul]
-  · rw [single_apply, single_apply]
-    split_ifs with h
-    · obtain ⟨rfl, rfl⟩ := h
-      simp [mul_assoc]
-    · simp
-
 theorem conjAut_diagGL_tbar (d : Fin 3 → Fˣ) {i j : Fin 3} (hij : i ≠ j) (c : F) :
     conjAut 3 F (diagGL d) (tbar hij c) = tbar hij ((d i : F) * c * ((d j)⁻¹ : Fˣ)) := by
   unfold tbar
@@ -121,7 +106,7 @@ theorem conjAut_diagGL_tbar (d : Fin 3 → Fˣ) {i j : Fin 3} (hij : i ≠ j) (c
   congr 1
   apply Subtype.ext
   rw [coe_slConjugation, coe_diagGL, coe_diagGL_inv]
-  have := diag_conj_transvection' (fun k => (d k : F)) (fun k => (d k).ne_zero)
+  have := diag_conj_transvection (fun k => (d k : F)) (fun k => (d k).ne_zero)
     i j c
   simpa [CFSG.LinearGroups.coe_transvection, Matrix.transvection, Units.val_inv_eq_inv_val]
     using this
@@ -187,12 +172,6 @@ structure SplitData (σ : F ≃+* F) (A B : Subgroup (MulAut (projectiveSL 3 F))
   Ad : ∀ a ∈ A, ∃ d : Fin 3 → Fˣ, a = conjAut 3 F (diagGL d)
   Bf : ∀ b ∈ B, ∃ k : ℕ, ∃ a ∈ A, b = fieldAut 3 F σ ^ k * a
 
-omit [Finite F] in
-theorem pow_apply_of_fixed {x : F} (hx : σ x = x) (k : ℕ) : (σ ^ k) x = x := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ_apply, ih, hx]
-
 theorem SplitData.act_tbar {A B : Subgroup (MulAut (projectiveSL 3 F))} (h : SplitData σ A B)
     {i j : Fin 3} (hij : i ≠ j) {c : F} (hc : σ c = c) {b : MulAut (projectiveSL 3 F)}
     (hb : b ∈ B) : ∃ μ : F, μ ^ 3 = 1 ∧ b (tbar hij c) = tbar hij (μ * c) := by
@@ -203,7 +182,7 @@ theorem SplitData.act_tbar {A B : Subgroup (MulAut (projectiveSL 3 F))} (h : Spl
   · rw [← map_pow, hl, map_one]
   · rw [MulAut.mul_apply, conjAut_diagGL_tbar, ← map_pow, fieldAut_tbar]
     congr 1
-    rw [map_mul, map_mul, map_mul, pow_apply_of_fixed hc]
+    rw [map_mul, map_mul, map_mul, fixed_pow hc]
     ring
 
 theorem SplitData.ncard_orbit_tbar {A B : Subgroup (MulAut (projectiveSL 3 F))}

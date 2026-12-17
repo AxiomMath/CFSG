@@ -8,6 +8,7 @@ public import Certificates.Data.Kernel.Misc.ArrEnum
 import CFSG.Certificates.Kernel.Child3Inv
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.SiftEq
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -39,10 +40,6 @@ theorem pcomp_id' {n w p : Nat} (hp : canonK n w (mask w) (n * w) p = true) :
   · rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw hi]
   · rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw (hpr i hi)]
 
-private theorem canon_pidn {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
-    canonK n w (mask w) (n * w) (pidn n w) = true :=
-  canonK_of hn hw (PF.pidn_shr hn hw) fun i hi => by rw [PF.pg_pidn hn hw hi]; exact hi
-
 private theorem prodK_nil (n w : Nat) : prodK n w [] = pidn n w := rfl
 
 private theorem prodK_cons (n w X : Nat) (ws : List Nat) :
@@ -69,9 +66,6 @@ private theorem canon_ppow {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) 
     ∀ e, canonK n w (mask w) (n * w) (ppow n w (mask w) (pidn n w) P e) = true
   | 0 => by rw [ppow_zero]; exact canon_pidn hn hw
   | e + 1 => by rw [ppow_succ]; exact canon_pcomp hP (canon_ppow hn hw hP e)
-
-private theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
 
 private theorem rec_divParts (m : Nat) (g : Nat → Bool) : ∀ k : Nat,
     Nat.rec (motive := fun _ => Bool) true
@@ -106,7 +100,7 @@ private theorem ordPK_eq (n w m X : Nat) :
   have h := rec_divParts m (fun e => Nat.beq (ppow n w (mask w) (pidn n w) X e) (pidn n w))
     (m + 1)
   unfold ordPK
-  rw [bAnd_eq]
+  rw [C690.gcBA]
   congr 1
 
 private theorem apW_cons (t : Table) (l : List Table) (i : Nat) :
@@ -151,7 +145,7 @@ private theorem powFixW_prodK {n w : Nat} {ws : List Nat} (hn : n < 16777216)
   have hw0 := PF.w_pos hw
   have hE := canon_ppow hn hw (canon_prodK hn hw ws hc) e
   obtain ⟨-, -, hE0, -⟩ := PF.canon_facts hE
-  rw [Bool.eq_iff_iff, powFixW, CFSG.Sporadic.Th.allIn_eq_true, Nat.beq_eq]
+  rw [Bool.eq_iff_iff, powFixW, PK.mth_allIn_iff, Nat.beq_eq]
   constructor
   · intro H
     refine PF.eq_of_fields hw0 hE0 (PF.pidn_shr hn hw) fun i hi => ?_
@@ -220,7 +214,7 @@ private theorem tblEq_tabP {n w A B : Nat} (hA : canonK n w (mask w) (n * w) A =
     fun i hi => ap_tabP hi (by have := hAr i hi; omega)
   have hapB : ∀ i < n, ap (tabP n w B) i = pg w (mask w) B i :=
     fun i hi => ap_tabP hi (by have := hBr i hi; omega)
-  rw [Bool.eq_iff_iff, tblEq, CFSG.Sporadic.Th.allIn_eq_true, Nat.beq_eq]
+  rw [Bool.eq_iff_iff, tblEq, PK.mth_allIn_iff, Nat.beq_eq]
   constructor
   · intro H
     refine PF.eq_of_fields (PF.w_pos hw) hA0 hB0 fun i hi => ?_
@@ -280,20 +274,13 @@ private theorem pairCntK_eq (rk : Nat → Nat → Bool) (M : List Nat) : ∀ L :
     rw [PF.strictN_eqP, pairCntK_eq rk M L, cntL_eq, List.map_cons, List.sum_cons]
     exact Nat.add_comm _ _
 
-private theorem foldl_add_sum {α : Type} (g : α → Nat) : ∀ (L : List α) (a : Nat),
-    L.foldl (fun c x => c + g x) a = a + (L.map g).sum
-  | [], a => by simp
-  | x :: L, a => by
-    rw [List.foldl_cons, foldl_add_sum g L, List.map_cons, List.sum_cons]
-    omega
-
 theorem pairCount_map' {n w : Nat} {L M : List Nat} {r : Table → Table → Bool}
     {rk : Nat → Nat → Bool}
     (h : ∀ x ∈ L, ∀ y ∈ M, r (arrTable n (unpack n w x)) (arrTable n (unpack n w y)) = rk x y) :
     pairCount (L.map fun X => arrTable n (unpack n w X)) (M.map fun X => arrTable n (unpack n w X))
       r = pairCntK L M rk := by
   unfold pairCount
-  rw [foldl_add_sum (fun x => (M.map fun X => arrTable n (unpack n w X)).countP (r x)),
+  rw [foldl_addS (fun x => (M.map fun X => arrTable n (unpack n w X)).countP (r x)),
     pairCntK_eq, Nat.zero_add, List.map_map]
   congr 1
   refine List.map_congr_left fun x hx => ?_

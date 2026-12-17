@@ -7,6 +7,7 @@ import CFSG.GroupTheory.CoprimeSectionStability
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,29 +19,6 @@ open scoped commutatorElement
 section Generic
 
 variable {L : Type} [Group L]
-
-private theorem le_center_of_card_eq_two' (N : Subgroup L) [N.Normal]
-    (hN : Nat.card N = 2) : N ≤ Subgroup.center L := by
-  obtain ⟨z, hz, huniq⟩ := (Nat.card_eq_two_iff' (1 : N)).mp hN
-  intro x hx
-  apply Subgroup.mem_center_iff.mpr
-  intro g
-  by_cases hxone : x = 1
-  · simp [hxone]
-  have hxne : (⟨x, hx⟩ : N) ≠ 1 := by
-    intro h
-    exact hxone (congrArg Subtype.val h)
-  let y : N := ⟨g * x * g⁻¹, (inferInstance : N.Normal).conj_mem x hx g⟩
-  have hyne : y ≠ 1 := by
-    intro h
-    have hconj : g * x * g⁻¹ = 1 := congrArg Subtype.val h
-    have hmul : g * x = g := by
-      simpa using (mul_inv_eq_iff_eq_mul.mp hconj)
-    exact hxone (mul_left_cancel (hmul.trans (mul_one g).symm))
-  have hyx : y = (⟨x, hx⟩ : N) := (huniq y hyne).trans (huniq _ hxne).symm
-  have hval : g * x * g⁻¹ = x := congrArg Subtype.val hyx
-  calc g * x = g * x * g⁻¹ * g := by group
-    _ = x * g := by rw [hval]
 
 private theorem zpowers_le_comap_centralizer (N : Subgroup L) [N.Normal] {d : L}
     {y : L ⧸ N} (hy : (d : L ⧸ N) * y = y * (d : L ⧸ N)) :
@@ -55,20 +33,6 @@ private theorem le_normalizer_of_normal' (N : Subgroup L) [N.Normal] (H : Subgro
     H ≤ Subgroup.normalizer (N : Set L) := by
   rw [Subgroup.normalizer_eq_top]
   exact le_top
-
-private theorem isPerfect_inSubgroup_perfectResidual' [Finite L] (H : Subgroup L) :
-    Group.IsPerfect ↥(inSubgroup perfectResidual H) := by
-  have h := (perfect_residual_characterization (G := ↥H)).2.2.1
-  have := h
-  exact Group.IsPerfect.ofSurjective
-    (f := ((perfectResidual ↥H).equivMapOfInjective _ H.subtype_injective).toMonoidHom)
-    (MulEquiv.surjective _)
-
-private theorem isPerfect_subgroupOf' {K X : Subgroup L} (hKX : K ≤ X)
-    (hK : Group.IsPerfect ↥K) : Group.IsPerfect ↥(K.subgroupOf X) := by
-  have := hK
-  exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKX).symm.toMonoidHom)
-    (MulEquiv.surjective _)
 
 variable [Finite L]
 
@@ -206,7 +170,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
   set W := R ⊓ Subgroup.centralizer ({d} : Set L) with hWdef
   set K := inSubgroup perfectResidual (Subgroup.centralizer ({d} : Set L)) with hKdef
   have hKC : K ≤ Subgroup.centralizer ({d} : Set L) := Subgroup.map_subtype_le _
-  have hKperf : Group.IsPerfect ↥K := isPerfect_inSubgroup_perfectResidual' _
+  have hKperf : Group.IsPerfect ↥K := Sec8.Item87Proof.isPerfect_residual _
   obtain ⟨z, hzRK, hz1⟩ : ∃ z ∈ R ⊓ K, z ≠ 1 :=
     (Subgroup.bot_or_exists_ne_one (R ⊓ K)).resolve_left hK
   have hzR : z ∈ R := (Subgroup.mem_inf.mp hzRK).1
@@ -337,7 +301,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
       · right
         exact hR₁max K' hK'n (hR₁bot ▸ bot_lt_iff_ne_bot.mpr hK'b) hK'R
     have hRcard : Nat.card ↥R = 2 := hfix L hJ R hRn le_rfl hR1 hmin d hd hd3 hWcard
-    have hRc : R ≤ Subgroup.center L := le_center_of_card_eq_two' R hRcard
+    have hRc : R ≤ Subgroup.center L := r925_le_center_of_normal_card_two R hRcard
     have hcov := hcover L hperf R hRc hRcard hJ d hd hd3
     exact hz1 (Subgroup.mem_bot.mp (hcov ▸ hzRK))
   push Not at hzR₁
@@ -513,7 +477,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
     exact hL₁R r (h ▸ Subgroup.mem_top r) hr
   set L₀ := inSubgroup perfectResidual L₁ with hL₀def
   have hL₀L₁ : L₀ ≤ L₁ := Subgroup.map_subtype_le _
-  have hL₀perf : Group.IsPerfect ↥L₀ := isPerfect_inSubgroup_perfectResidual' L₁
+  have hL₀perf : Group.IsPerfect ↥L₀ := Sec8.Item87Proof.isPerfect_residual L₁
   have hLRperf : Group.IsPerfect (L ⧸ R) :=
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective R)
   have hL₀dec : ∀ x : L, ∃ y ∈ L₀, ∃ r ∈ R, x = y * r := by
@@ -621,7 +585,7 @@ private theorem four_le_aux (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
       exact le_sSup (s := {K' : Subgroup ↥L₀ | K'.Normal ∧ IsPGroup 2 K'}) ⟨hn', h2⟩
         (Subgroup.mem_subgroupOf.mpr hzR₁)
     have hz₀K : z₀ ∈ inSubgroup perfectResidual (Subgroup.centralizer ({d₀} : Set ↥L₀)) := by
-      have hKsub : Group.IsPerfect ↥(K.subgroupOf L₀) := isPerfect_subgroupOf' hKL₀ hKperf
+      have hKsub : Group.IsPerfect ↥(K.subgroupOf L₀) := PartOne.S15K.isPerfect_subgroupOf hKL₀ hKperf
       have hKsubC : K.subgroupOf L₀ ≤ Subgroup.centralizer ({d₀} : Set ↥L₀) := by
         intro k hk
         rw [Subgroup.mem_centralizer_singleton_iff]
@@ -673,14 +637,14 @@ theorem J2Config.four_le_card (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCove
     exact (Subgroup.map_subtype_le _).trans inf_le_right
   have hLBperf : Group.IsPerfect ↥LB := by
     rw [h.lB_eq]
-    exact isPerfect_inSubgroup_perfectResidual' _
+    exact Sec8.Item87Proof.isPerfect_residual _
   have hK : CFSG.pCore 2 ↥L ⊓ inSubgroup perfectResidual
       (Subgroup.centralizer ({d'} : Set ↥L)) ≠ ⊥ := by
     obtain ⟨u, hu, hu1⟩ := (Subgroup.bot_or_exists_ne_one (CFSG.Open.pCoreOf 2 LB)).resolve_left hU
     have huL : u ∈ CFSG.Open.pCoreOf 2 L := h.pCoreOf_le hu
     obtain ⟨u', hu'P, hu'u⟩ := Subgroup.mem_map.mp huL
     have huLB : u ∈ LB := (Subgroup.map_subtype_le _) hu
-    have hsub : Group.IsPerfect ↥(LB.subgroupOf L) := isPerfect_subgroupOf' hLBL hLBperf
+    have hsub : Group.IsPerfect ↥(LB.subgroupOf L) := PartOne.S15K.isPerfect_subgroupOf hLBL hLBperf
     have hsubC : LB.subgroupOf L ≤ Subgroup.centralizer ({d'} : Set ↥L) := by
       intro x hx
       rw [Subgroup.mem_centralizer_singleton_iff]

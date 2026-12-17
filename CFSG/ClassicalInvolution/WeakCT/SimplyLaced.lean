@@ -20,33 +20,28 @@ theorem blk_zero_tv01 (c : F) : blk F 0 (tv 0 1 c) = tv 0 1 c := by
   show ((blockSL F 3 2 0 (by omega) (tv 0 1 c) : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = _
   rw [coe_blockSL_three_zero, cm_tv01]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [tv01_eq_sl2Upper, coe_sl2Upper]
+  fin_cases a <;> fin_cases b <;> simp [tv01_eq_sl2Upper, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper']
 
 theorem blk_zero_tv10 (c : F) : blk F 0 (tv 1 0 c) = tv 1 0 c := by
   apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
   show ((blockSL F 3 2 0 (by omega) (tv 1 0 c) : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = _
   rw [coe_blockSL_three_zero, cm_tv10]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [tv10_eq_sl2Lower, coe_sl2Lower]
+  fin_cases a <;> fin_cases b <;> simp [tv10_eq_sl2Lower, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
 
 theorem blk_one_tv01 (c : F) : blk F 1 (tv 0 1 c) = tv 1 2 c := by
   apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
   show ((blockSL F 3 2 1 (by omega) (tv 0 1 c) : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = _
   rw [coe_blockSL_three_one, cm_tv12]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [tv01_eq_sl2Upper, coe_sl2Upper]
+  fin_cases a <;> fin_cases b <;> simp [tv01_eq_sl2Upper, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper']
 
 theorem blk_one_tv10 (c : F) : blk F 1 (tv 1 0 c) = tv 2 1 c := by
   apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
   show ((blockSL F 3 2 1 (by omega) (tv 1 0 c) : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = _
   rw [coe_blockSL_three_one, cm_tv21]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [tv10_eq_sl2Lower, coe_sl2Lower]
-
-theorem tv_zero_one_one_ne_one : (tv 0 1 (1 : F) : SL(2, F)) ≠ 1 := by
-  intro h
-  have h' := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simp [tv01_eq_sl2Upper, coe_sl2Upper] at h'
+  fin_cases a <;> fin_cases b <;> simp [tv10_eq_sl2Lower, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
 
 theorem range_le_of_tv {H : Type*} [Group H] (ρ : SL(2, F) →* H) (T : Subgroup H)
     (hu : ∀ c, ρ (tv 0 1 c) ∈ T) (hv : ∀ c, ρ (tv 1 0 c) ∈ T) : ρ.range ≤ T := by
@@ -139,7 +134,7 @@ theorem weakCT_of_frame {t : StatedLieTag} {n p f : ℕ}
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inl ⟨c, rfl⟩⟩)
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inr ⟨c, rfl⟩⟩)
   have hnt : ∃ k c, ρ k (tv 0 1 c) ≠ 1 := ⟨k₀, 1, fun h =>
-    tv_zero_one_one_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
+    tv01_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
   obtain ⟨Ψ, hΨu, hΨv, hsurj, hker, hqs, hcent, hmodel⟩ :=
     exists_surjective_of_simplyLacedFrame hCT hL hD hfr hgen' hnt
   refine ⟨Ψ, hsurj, hker, hqs, hcent, hmodel, fun k => ?_⟩

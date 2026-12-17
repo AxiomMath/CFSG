@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.Quasithin.F134.LieOdd
 open Matrix
 
 variable {K : Type} [Field K]
-
-theorem offDiag_eq_zero_of_commute_diagonal {A : Matrix (Fin 3) (Fin 3) K} {δ : Fin 3 → K}
-    (h : A * diagonal δ = diagonal δ * A) {i j : Fin 3} (hij : δ i ≠ δ j) : A i j = 0 := by
-  have h' := congrFun (congrFun h i) j
-  rw [mul_diagonal, diagonal_mul] at h'
-  have : A i j * (δ j - δ i) = 0 := by rw [mul_sub, h']; ring
-  rcases mul_eq_zero.1 this with h0 | h0
-  · exact h0
-  · exact absurd (sub_eq_zero.1 h0).symm hij
 
 @[expose] def IsDiag3 (A : Matrix (Fin 3) (Fin 3) K) : Prop := ∀ i j, i ≠ j → A i j = 0
 
@@ -38,7 +31,7 @@ theorem IsDiag3.commute {A B : Matrix (Fin 3) (Fin 3) K} (hA : IsDiag3 A) (hB : 
 
 theorem isDiag3_of_commute_diagonal {A : Matrix (Fin 3) (Fin 3) K} {δ : Fin 3 → K}
     (hδ : Function.Injective δ) (h : A * diagonal δ = diagonal δ * A) : IsDiag3 A :=
-  fun _ _ hij => offDiag_eq_zero_of_commute_diagonal h (hδ.ne hij)
+  fun _ _ hij => entry_eq_zero_of_commute_diagonal h (hδ.ne hij)
 
 @[expose] def IsRegular (y : Matrix (Fin 3) (Fin 3) K) : Prop :=
   ∃ C C' : Matrix (Fin 3) (Fin 3) K, C * C' = 1 ∧ C' * C = 1 ∧ ∃ δ : Fin 3 → K,
@@ -170,12 +163,6 @@ theorem isRegular_diag_mul_cyc_sq {d₀ d₁ d₂ ω : K} (hd : d₀ * d₁ * d�
         | linear_combination (d₂ * (ω - 1)) * hω
         | linear_combination (-d₁ * d₂ * ω * (ω - 1)) * hω
 
-theorem eq_neg_one_of_mul_self {x : K} (h : x * x = 1) (h1 : x ≠ 1) : x = -1 := by
-  have : (x - 1) * (x + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 this with h' | h'
-  · exact absurd (sub_eq_zero.1 h') h1
-  · exact eq_neg_of_add_eq_zero_left h'
-
 theorem diag_involution_cases (h2 : (2 : K) ≠ 0) {a : Fin 3 → K} (ha : ∀ i, a i * a i = 1)
     (had : a 0 * a 1 * a 2 = 1) (ha1 : ¬ ∀ i, a i = 1) :
     a = ![1, -1, -1] ∨ a = ![-1, 1, -1] ∨ a = ![-1, -1, 1] := by
@@ -219,11 +206,6 @@ theorem separate_of_involutions (h2 : (2 : K) ≠ 0) {a b : Fin 3 → K}
     first
       | exact absurd rfl hab
       | fin_cases i <;> fin_cases j <;> simp_all
-
-theorem conj_mul_conj {C C' A B : Matrix (Fin 3) (Fin 3) K} (hCC' : C * C' = 1) :
-    C' * A * C * (C' * B * C) = C' * (A * B) * C := by
-  calc C' * A * C * (C' * B * C) = C' * A * (C * C') * B * C := by simp only [Matrix.mul_assoc]
-    _ = C' * (A * B) * C := by rw [hCC', Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
 theorem IsRegular.commute_of_involutions (h2 : (2 : K) ≠ 0) {y v₁ v₂ : Matrix (Fin 3) (Fin 3) K}
     (hy : IsRegular y) (hv₁ : v₁ * v₁ = 1) (hv₂ : v₂ * v₂ = 1) (hd₁ : v₁.det = 1)
@@ -284,8 +266,8 @@ theorem IsRegular.commute_of_involutions (h2 : (2 : K) ≠ 0) {y v₁ v₂ : Mat
     intro i j hij
     rcases separate_of_involutions h2 ha hb had hbd (hnot1 v₁ a hea h₁) (hnot1 v₂ b heb h₂)
       hab hij with hij' | hij'
-    · exact offDiag_eq_zero_of_commute_diagonal (by rw [← hea]; exact hc v₁ hg₁) hij'
-    · exact offDiag_eq_zero_of_commute_diagonal (by rw [← heb]; exact hc v₂ hg₂) hij'
+    · exact entry_eq_zero_of_commute_diagonal (by rw [← hea]; exact hc v₁ hg₁) hij'
+    · exact entry_eq_zero_of_commute_diagonal (by rw [← heb]; exact hc v₂ hg₂) hij'
   have hyd : IsDiag3 (C' * y * C) := by
     rw [hyδ]
     intro i j hij

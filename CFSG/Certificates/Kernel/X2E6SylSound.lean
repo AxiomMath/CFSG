@@ -363,13 +363,13 @@ theorem exists_fam {gw : List (List ℕ)} {mel : List (List ℕ)} (hq : qOK gw =
     have hKcard : Nat.card K = 3 ^ n := by
       rw [hKdef, Subgroup.card_map_of_injective Subtype.val_injective]
       exact hK'
-    obtain ⟨H, hH, hMK⟩ := ih K (hKR.trans hRQ) (isElemAbelian_mono hA hKR) hKcard
+    obtain ⟨H, hH, hMK⟩ := ih K (hKR.trans hRQ) (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hKR) hKcard
     have hcardK : Nat.card R = 3 * Nat.card K := by
       rw [hcard, hKcard, pow_succ, Nat.mul_comm]
     have hKlt : Nat.card K < Nat.card R := by
       have : 0 < 3 ^ n := by positivity
       omega
-    obtain ⟨x, hxR, hxK⟩ : ∃ x ∈ R, x ∉ K := IsConcreteLE.not_le_iff_exists.1 fun hRK =>
+    obtain ⟨x, hxR, hxK⟩ : ∃ x ∈ R, x ∉ K := not_le_iff_exists_mem_notMem.1 fun hRK =>
       lt_irrefl _ (hKlt.trans_le (Subgroup.card_le_of_le hRK))
     have hHQ : ∀ B ∈ H, B ∈ qEls gw := by
       obtain ⟨m, -, rfl⟩ := List.mem_map.1 hH
@@ -411,7 +411,7 @@ theorem exists_fam {gw : List (List ℕ)} {mel : List (List ℕ)} (hq : qOK gw =
     have hcomm : ∀ B ∈ H, mulL A B = mulL B A := by
       intro B hB
       obtain ⟨g, hgK, hg⟩ := hmatK B hB
-      have hc : x * g = g * x := isElemAbelian_commute hA hxR (hKR hgK)
+      have hc : x * g = g * x := LocalAnalysis.RankThreeUC.S15.tiPair_comm hA hxR (hKR hgK)
       apply dec_inj (canon_mulL _ _) (canon_mulL _ _)
       rw [dec_mulL, dec_mulL, hAx, ← hg]
       have h2 := congrArg Units.val hc

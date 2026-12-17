@@ -2,6 +2,13 @@ module
 
 public import CFSG.LargeExtraspecial.OrthoF2Basic
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -30,7 +37,7 @@ theorem linearIndependent_pair_iff {x y : V} :
     · intro h
       exact ⟨hx, fun hy => h 0 (by rw [zero_smul, hy]), fun hxy => h 1 (by rw [one_smul, hxy])⟩
     · rintro ⟨-, hy, hxy⟩ a
-      rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
       · rw [zero_smul]
         exact Ne.symm hy
       · rw [one_smul]
@@ -40,12 +47,6 @@ theorem linearIndependent_pair_symm {x y : V} (h : LinearIndependent (ZMod 2) ![
     LinearIndependent (ZMod 2) ![y, x] := by
   obtain ⟨hx, hy, hxy⟩ := linearIndependent_pair_iff.mp h
   exact linearIndependent_pair_iff.mpr ⟨hy, hx, Ne.symm hxy⟩
-
-theorem finrank_span_pair {x y : V} (h : LinearIndependent (ZMod 2) ![x, y]) :
-    finrank (ZMod 2) (Submodule.span (ZMod 2) {x, y}) = 2 := by
-  have := finrank_span_eq_card h
-  rwa [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-    Set.singleton_union, Fintype.card_fin] at this
 
 theorem not_mem_span_singleton_of_pair {x y : V} (h : LinearIndependent (ZMod 2) ![x, y]) :
     y ∉ (ZMod 2) ∙ x := by
@@ -98,7 +99,7 @@ theorem exists_polar_eq_one_polar_eq_zero [FiniteDimensional (ZMod 2) V]
   obtain ⟨z, hz, hvz⟩ := CFSG.RankThree.OrthogonalInvolutions.exists_polar_ne_zero hq hv
   refine ⟨z, ?_, ?_⟩
   · rw [polar_comm]
-    exact zmod2_eq_one_of_ne_zero hvz
+    exact zmod_two_eq_one hvz
   · rw [polar_comm]
     exact hz w (Submodule.mem_span_singleton_self w)
 
@@ -106,11 +107,7 @@ end OrthoF2
 
 theorem eichler_apply_zmod2 {a u : V} (ha : q a = 0) (hau : polar q a u = 0) (x : V) :
     eichler q a u x = x + polar q x a • u + (polar q x u + q u * polar q x a) • a := by
-  rw [eichler_apply ha hau, sub_eq_add_neg, ← neg_smul, zmod2_neg]
-
-theorem eichler_mul_self {a u : V} (hau : polar q a u = 0) :
-    eichler q a u * eichler q a u = 1 := by
-  rw [eichler_mul hau hau, vec_add_self, eichler_zero_right]
+  rw [eichler_apply ha hau, sub_eq_add_neg, ← neg_smul, neg_zmod2]
 
 theorem commSpace_eichler_le (a u : V) :
     commSpace (eichler q a u) ≤ Submodule.span (ZMod 2) {a, u} := by
@@ -163,7 +160,7 @@ theorem eichler_isTypeA [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
       commSpace (eichler q a u) = Submodule.span (ZMod 2) {a, u} := by
   have hc := commSpace_eichler hq ha hau hli
   refine ⟨⟨TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (eichler_mem_orthogonalGroup q a u),
-    eichler_ne_one hq ha hau hli, eichler_mul_self hau, by rw [hc, finrank_span_pair hli],
+    eichler_ne_one hq ha hau hli, AS35YR.siegel_mul_self hau, by rw [hc, finrank_span_pair hli],
     fun x hx => ?_⟩, hc⟩
   rw [hc] at hx
   exact map_eq_zero_of_mem_span_pair ha hu hau hx
@@ -182,7 +179,7 @@ theorem eichler_isTypeC [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
       exact zero_ne_one hu
   have hc := commSpace_eichler hq ha hau hli
   refine ⟨⟨TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (eichler_mem_orthogonalGroup q a u),
-    eichler_ne_one hq ha hau hli, eichler_mul_self hau, by rw [hc, finrank_span_pair hli],
+    eichler_ne_one hq ha hau hli, AS35YR.siegel_mul_self hau, by rw [hc, finrank_span_pair hli],
     even_two, u, by rw [hc]; exact Submodule.subset_span (by simp), by rw [hu]; exact one_ne_zero⟩,
     hc⟩
 
@@ -247,7 +244,7 @@ theorem eq_one_or_eq_eichler_of_totallySingular [FiniteDimensional (ZMod 2) V]
     rw [map_add, map_add, map_smul, map_smul, hty', htxv, htxw, hβγ]
     conv_rhs => rw [hy]
     module
-  rcases zmod2_eq_zero_or_eq_one β with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one β with h0 | h1
   · left
     ext y
     rw [hgen, h0, zero_smul, add_zero]
@@ -329,3 +326,22 @@ theorem isTypeA_of_totallySingular_finrank_two [FiniteDimensional (ZMod 2) V]
     exact ⟨hA, hc⟩
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.S12I4M
+open Module
+open CFSG.LargeExtraspecial.OrthoF2
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
+
+public theorem _root_.CFSG.LargeExtraspecial.s12_span_pair_eq {U : Submodule (ZMod 2) V} (hU : finrank (ZMod 2) U = 2) {x y : V}
+    (hx : x ∈ U) (hy : y ∈ U) (hx0 : x ≠ 0) (hy0 : y ≠ 0) (hxy : x ≠ y) :
+    Submodule.span (ZMod 2) {x, y} = U := by
+  have hli := linearIndependent_pair_iff.mpr ⟨hx0, hy0, hxy⟩
+  refine Submodule.eq_of_le_of_finrank_eq ?_ (by rw [finrank_span_pair hli, hU])
+  rw [Submodule.span_le]
+  rintro z (rfl | rfl)
+  · exact hx
+  · exact hy
+
+end CFSG.LargeExtraspecial.S12I4M

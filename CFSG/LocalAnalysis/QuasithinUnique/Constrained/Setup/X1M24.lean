@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Inner
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -16,7 +17,7 @@ abbrev S24 : Type := ↥NativeSporadic.M24
 section Facts
 
 theorem m24_card_eq : Nat.card S24 = 2 ^ 10 * 239085 := by
-  rw [m24_card]
+  rw [CFSG.Sporadic.Mathieu.card_M24]
   norm_num
 
 theorem m24_Rl_mem {x : S24} (hx : x ∈ m24rl) : x ∈ Subgroup.closure {g | g ∈ m24rg} := by
@@ -84,7 +85,7 @@ theorem m24_weight_lt_or_tight
       (Nat.card E = 2 ^ 6 ∧ (fixV E).index = 2 ^ 6) := by
   have e' : CQ L ≃* S24 := e
   have hAut : ∀ φ : S24 ≃* S24, ∃ s : S24, ∀ x, φ x = s * x * s⁻¹ :=
-    autInner_of_card_le m24_center_eq_bot' m24_mulAut_card
+    autInner_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card
   have hEL : E ≤ L := le_of_autInner hW hq.1 hirr hE hEel e' hAut
   have hcard : Nat.card E ≤ 2 ^ 6 := card_le_two_pow_of_le hW hirr hEL hEel e' m24_rank_le
   have hBcomm := imgSub_comm (hEL := hEL) (e := e') hEel

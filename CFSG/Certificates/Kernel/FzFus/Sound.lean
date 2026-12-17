@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.FzFus.Codes
 public import CFSG.Certificates.Kernel.FzJt.Sound
 import Mathlib.Tactic.Group
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -65,7 +69,7 @@ theorem mulR_rawc (g h : Model) : mulR (rawc g) (rawc h) = rawc (g * h) := by
   unfold mulR mul5R
   rw [a1, a2, a3, a4, b1, b2, b3, b4]
   obtain ⟨⟨q1, q2, q3⟩, e⟩ := g
-  rcases zmod2' e with rfl | rfl
+  rcases CFSG.zmodTwo_cases e with rfl | rfl
   · rw [mul_one_left]
     unfold mul8R rawc
     simp only
@@ -85,7 +89,7 @@ theorem dec_rawc (g : Model) : dec (rawc g) = g :=
 theorem isInvR_rawc {m : Model} : isInvR (rawc m) = true ↔ IsInvM m := by
   have h1 : nz (rawc (m * m)) = 0 ↔ KEq (m * m) 1 := code_eq_zero
   have h2 : nz (rawc m) = 0 ↔ KEq m 1 := code_eq_zero
-  rw [isInvR, bA_iff, bN_iff, Bool.eq_false_iff, Ne, beq_iff, beq_iff, mulR_rawc, IsInvM, h1, h2]
+  rw [isInvR, bA_iff, bN_iff, Bool.eq_false_iff, Ne, CFSG.beq_eq_true, CFSG.beq_eq_true, mulR_rawc, IsInvM, h1, h2]
 
 theorem clsF : ∀ x y z : Fin 8, ∀ e : Fin 2,
     clsN (mk x y z e) = clsIdx (clsOf (dec (mk x y z e))) := by
@@ -115,12 +119,6 @@ theorem clsIdx_lt (C : Cls) : clsIdx C < 24 := by
 theorem repR_clsIdx (C : Cls) : repR (clsIdx C) = rawc (rep C) := by
   cases C <;> decide +kernel
 
-theorem dec_lt {c : Nat} (hc : c < 1024) : rawc (dec c) = c := rawc_dec hc
-
-theorem land_1023_lt (x : Nat) : Nat.land x 1023 < 1024 := by
-  have : Nat.land x 1023 ≤ 1023 := Nat.and_le_right
-  omega
-
 theorem keq_conj_of {G m R : Model} (h : KEq (G * m) (R * G)) : KEq (G * m * G⁻¹) R := by
   have h' := KEq.mul h (KEq.refl G⁻¹)
   simpa [mul_assoc] using h'
@@ -134,11 +132,11 @@ theorem classB_sound {W : List Nat} (h : classB W = true) : ClassFact := by
     exact ⟨rawc_lt m, isInvR_rawc.mpr hm⟩
   obtain ⟨x, hx, hxc⟩ := mem_lowL.mp hc
   have hk := hW x hx
-  rw [conjOK, bA_iff, beq_iff, hxc] at hk
+  rw [conjOK, bA_iff, CFSG.beq_eq_true, hxc] at hk
   obtain ⟨hg, hk⟩ := hk
   have hg : Nat.shiftRight x 10 < 1024 := by simpa using hg
   refine ⟨dec (Nat.shiftRight x 10), keq_conj_of (keq_iff_nz.mpr ?_)⟩
-  rw [← mulR_rawc, ← mulR_rawc, dec_lt hg, ← repR_clsIdx, ← clsN_rawc]
+  rw [← mulR_rawc, ← mulR_rawc, Certificates.FzJt.K.rawc_dec hg, ← repR_clsIdx, ← clsN_rawc]
   exact hk
 
 theorem shift_land (T : Nat) :
@@ -178,9 +176,9 @@ theorem rowsB_sound {W : List Nat} (h : rowsB rowsT W = true) : RowsFact := by
     rw [hx20, s3, hxT]
     omega
   rw [rowOK, e1, e2, e3, repR_clsIdx] at hk
-  simp only [bA_iff, bN_iff, beq_iff] at hk
+  simp only [bA_iff, bN_iff, CFSG.beq_eq_true] at hk
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hk
-  have hw := dec_lt (land_1023_lt x)
+  have hw := Certificates.FzJt.K.rawc_dec (CFSG.land1023_lt x)
   refine ⟨dec (Nat.land x 1023), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [keq_iff_nz, ← mulR_rawc, ← mulR_rawc, hw]
     exact h1
@@ -229,7 +227,7 @@ theorem subsB_sound (h : subsB subsT = true) : SubsFact := by
       subOK s.1.val s.2.1.val (s.2.2.map clsIdx) := rfl
   rw [hr', subOK, allN_iff] at hr
   have hm' := hr _ (rawc_lt m)
-  rw [bI_iff, bI_iff, beq_iff, memL_iff, clsN_rawc] at hm'
+  rw [bI_iff, bI_iff, CFSG.beq_eq_true, memL_iff, clsN_rawc] at hm'
   obtain ⟨C, hC, hCm⟩ := List.mem_map.mp
     (hm' (isInvR_rawc.mpr hm) ((phi_eq_one_iff _ _ m).mp hphi))
   exact clsIdx_inj hCm ▸ hC
@@ -285,7 +283,7 @@ theorem pA_code {a : Model} (h1 : ¬ KEq (a * a) 1) (h2 : ¬ KEq (a * a) z3M) :
     pA (code a) = true := by
   rw [pA, bN_iff, Bool.eq_false_iff]
   intro hc
-  rw [bO_iff, beq_iff, beq_iff, ← code_mul, ← code_one, ← code_z3M, code_eq_iff,
+  rw [bO_iff, CFSG.beq_eq_true, CFSG.beq_eq_true, ← code_mul, ← code_one, ← code_z3M, code_eq_iff,
     code_eq_iff] at hc
   rcases hc with hc | hc
   · exact h1 hc
@@ -294,7 +292,7 @@ theorem pA_code {a : Model} (h1 : ¬ KEq (a * a) 1) (h2 : ¬ KEq (a * a) z3M) :
 theorem d5K_code {a b : Model} (h : D5M z3M a b) : d5K (code a) (code b) = true := by
   unfold D5M at h
   obtain ⟨h1, -, -, -, h5, -, -, h8, h9, h10, h11⟩ := h
-  simp only [d5K, bA_iff, bN_iff, Bool.eq_false_iff, ne_eq, beq_iff, ← code_mul]
+  simp only [d5K, bA_iff, bN_iff, Bool.eq_false_iff, ne_eq, CFSG.beq_eq_true, ← code_mul]
   rw [← code_one, ← code_z3M, commK_code]
   simp only [code_eq_iff]
   exact ⟨h1, h5, h8, h9, h10, h11⟩
@@ -313,7 +311,7 @@ theorem p7B_sound {A P X : List Nat} (h : p7B A P X = true) : Pair7Fact := by
   obtain ⟨-, -, ha1, hb1, -, ha3, hb3, -, -, -, -⟩ := hd'
   obtain ⟨x, hx, hxa⟩ := mem_lowL.mp (hX ▸ memA a ha1 ha3)
   have hk := hC x hx
-  rw [conjP, bA_iff, bA_iff, bA_iff, memL_iff, beq_iff, hxa] at hk
+  rw [conjP, bA_iff, bA_iff, bA_iff, memL_iff, CFSG.beq_eq_true, hxa] at hk
   obtain ⟨hg, hr, hrP, hk⟩ := hk
   set G := dec (Nat.land (Nat.shiftRight x 10) 1023)
   set R := dec (Nat.shiftRight x 20)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section166C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.GH74.Uniqueness.Cor166
 open Subgroup
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
-
-omit [Finite X] in
-theorem exists_mem_ne_ne {W : Subgroup X} (hW4 : Nat.card W = 4) (a : X) :
-    ∃ w ∈ W, w ≠ 1 ∧ w ≠ a := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (W : Set X) ⊆ {1, a} := fun w hw => by
-    by_cases h1 : w = 1
-    · exact Or.inl h1
-    · exact Or.inr (hcon w hw h1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, a} : Set X).ncard ≤ 2 := by
-    have := Set.ncard_insert_le (1 : X) ({a} : Set X)
-    rwa [Set.ncard_singleton] at this
-  have h3 : Nat.card W = (W : Set X).ncard := Nat.card_coe_set_eq (W : Set X)
-  omega
 
 theorem cor166d_pair
     (S : ZDSetup X Z M) (c : Conf16 Z M) (h163 : Lemma163Stmt Z M)
@@ -87,7 +72,7 @@ theorem cor166d_pair
       calc w = b⁻¹ * (b * w * b⁻¹) * b := by group
         _ = 1 := by rw [h]; group)
     have hord : orderOf (b * w * b⁻¹) = 2 := orderOf_eq_prime (by rw [sq]; exact hw'2) hne
-    exact hwZ (hZb w (hB.invol _ (Q_le_B0 c hQ) hord))
+    exact hwZ (hZb w (hB.invol _ (Sec164.Q_le_B0 c hQ) hord))
   · have heq : b * w * b⁻¹ * c.u = b * (w * c.u) * b⁻¹ := by
       calc b * w * b⁻¹ * c.u = b * w * b⁻¹ * (b * c.u * b⁻¹) := by rw [hbu]
         _ = b * (w * c.u) * b⁻¹ := by group
@@ -101,9 +86,9 @@ theorem cor166d_pair
             group
         _ = b * (w * (w * c.u) * c.u) * b⁻¹ := by rw [← hwuB]
         _ = b * ((w * w) * (c.u * c.u)) * b⁻¹ := by group
-        _ = 1 := by rw [hw2, u_mul_self c]; group
+        _ = 1 := by rw [hw2, Conf16.u_mul_self c]; group
     have hord : orderOf (b * (w * c.u) * b⁻¹) = 2 := orderOf_eq_prime (by rw [sq]; exact hsq) hne
-    exact hwuZ (hZb _ (hB.invol _ (Q_le_B0 c hQ) hord))
+    exact hwuZ (hZb _ (hB.invol _ (Sec164.Q_le_B0 c hQ) hord))
 
 theorem cor166d
     (S : ZDSetup X Z M) (c : Conf16 Z M) (h163 : Lemma163Stmt Z M)

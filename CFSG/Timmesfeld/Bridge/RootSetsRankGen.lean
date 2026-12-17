@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootSetsRankOne
 public import CFSG.Timmesfeld.RootInductionStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem conj_mem_zpowers_mul {d x : G} (hd : d * d = 1) (hx : x * x = 1) {k : G}
-    (hk : k ∈ Subgroup.zpowers (d * x)) : d * k * d ∈ Subgroup.zpowers (d * x) := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have hr : d * (d * x) * d⁻¹ = (d * x)⁻¹ := by
-    rw [hdinv, mul_inv_rev, inv_eq_of_mul_eq_one_right hx, hdinv, ← mul_assoc, hd, one_mul]
-  have key : d * (d * x) ^ n * d = ((d * x)⁻¹) ^ n := by
-    rw [← hr, conj_zpow, hdinv]
-  rw [key]
-  exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers _)) n
 
 theorem mem_zpowers_or_of_mem_closure {d x : G} (hd : d * d = 1) (hx : x * x = 1) {g : G}
     (hg : g ∈ Subgroup.closure {d, x}) :

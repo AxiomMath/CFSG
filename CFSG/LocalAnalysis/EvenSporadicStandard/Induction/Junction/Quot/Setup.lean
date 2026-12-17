@@ -48,7 +48,7 @@ theorem ker_cqM_le_center : (cqM M).ker ≤ center ↥M := by
 
 theorem range_cqM : (cqM M).range = M.map (cq M) := by
   ext y
-  simp [MonoidHom.mem_range, Subgroup.mem_map]
+  simp [Subgroup.mem_map]
 
 end Quot
 

@@ -16,6 +16,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzOneNo3b
 public import CFSG.Quasithin.Vol2.Ch3g316
 public import CFSG.Quasithin.Vol2.Ch3xStep1414
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WHolds
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -149,7 +150,7 @@ theorem qtfe_frontier21_partC_F4
   have xrankTwoExclF : Input15120RankTwoExclF := Rk2.input15120RankTwoExclF_of' hA3.1 hA3.2.1 xl2Block
     (theoremC118_of_noOuter noOuterFact) h126C h1416 h15CE
 
-  have xcompList : Input15120CompList := input15120CompList_holds lemma115_3_List_native hA3.1 hA3.2.1 hB42 xlj
+  have xcompList : Input15120CompList := input15120CompList_holds QuasithinUnique.list115_proved hA3.1 hA3.2.1 hB42 xlj
     (input15120_pair_of_faithful xb42ListF xrankTwoExclF).1 (theoremC118_of_noOuter noOuterFact) h126C h1416 h15CE
 
   exact ⟨h126C, h1414, hT316, hT317, h319, hD, hN, h157, h158, h15CE, h159, h1511one, hStep, h1512four, h15111, xlj, xb42ListF, xl2Block, xrankTwoExclF, xcompList⟩

@@ -22,7 +22,7 @@ theorem card_mul_commSub_le {Y L : Subgroup (MulAut V)} {g c : MulAut V}
   have hU' : commV Y' = (commV Y).map g.toMonoidHom := commV_map_conj g Y
   have hsup : commV Y ⊔ commV Y' = ⊤ := by
     rw [eq_top_iff, ← hL, ← hgen]
-    exact commV_sup_le Y Y'
+    exact Quasithin.commV_sup_le151c Y Y'
   have hC1 : commSub c ≤ commV Y := by
     rintro _ ⟨v, rfl⟩
     exact Subgroup.subset_closure ⟨c, hcY, v, rfl⟩

@@ -5,6 +5,8 @@ public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.Prod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -49,11 +51,6 @@ instance : Fintype Model :=
 
 instance (g h : Model) : Decidable (KEq g h) := by unfold KEq; infer_instance
 
-private lemma zmod2 (e : Multiplicative (ZMod 2)) :
-    e = 1 ∨ e = Multiplicative.ofAdd 1 := by
-  revert e
-  decide
-
 private lemma q8_a2_central (q : Q8) :
     (QuaternionGroup.a 2 : Q8) * q = q * QuaternionGroup.a 2 := by
   rcases q with i | i
@@ -72,7 +69,7 @@ private lemma swapAut_a2 :
 private lemma act_zeta (e : Multiplicative (ZMod 2)) :
     act e (QuaternionGroup.a 2, QuaternionGroup.a 2, QuaternionGroup.a 2)
       = (QuaternionGroup.a 2, QuaternionGroup.a 2, QuaternionGroup.a 2) := by
-  rcases zmod2 e with rfl | rfl
+  rcases CFSG.zmodTwo_cases e with rfl | rfl
   · simp [act]
   · have hne : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
     simp [act, hne, swapAut_a2]
@@ -159,7 +156,7 @@ private def allModel (_ : Unit := ()) : List Model :=
 
 private lemma allModel_mem (g : Model) : g ∈ allModel () := by
   obtain ⟨⟨q1, q2, q3⟩, e⟩ := g
-  rcases zmod2 e with rfl | rfl <;>
+  rcases CFSG.zmodTwo_cases e with rfl | rfl <;>
     exact List.mem_flatMap.mpr ⟨q1, allQ8_mem q1,
       List.mem_flatMap.mpr ⟨q2, allQ8_mem q2,
         List.mem_flatMap.mpr ⟨q3, allQ8_mem q3, by simp⟩⟩⟩

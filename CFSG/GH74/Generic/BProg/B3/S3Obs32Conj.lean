@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Prop29
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,18 +29,6 @@ theorem mem_cSec_map_conj_iff [Finite G] (g z : G) (J : Subgroup G) :
   · intro h
     exact Recip.mem_cSec_cj h g
 
-theorem mem_normalizer_map_conj {Q : Subgroup G} {n : G} (hn : n ∈ normalizer (Q : Set G))
-    (g : G) :
-    g * n * g⁻¹ ∈ normalizer ((Q.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : ∀ w : G, w ∈ Q.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * w * g ∈ Q :=
-    fun w => Th2.mem_cj_iff g Q w
-  rw [h1, h1]
-  have h2 := Subgroup.mem_normalizer_iff.1 hn (g⁻¹ * x * g)
-  rw [show g⁻¹ * (g * n * g⁻¹ * x * (g * n * g⁻¹)⁻¹) * g = n * (g⁻¹ * x * g) * n⁻¹ by group]
-  exact h2
-
 variable [Finite G]
 
 theorem obs32_map_conj {A : Subgroup G} {a₀ y g : G} {D₀ J₀ : Subgroup G}
@@ -65,7 +54,7 @@ theorem obs32_map_conj {A : Subgroup G} {a₀ y g : G} {D₀ J₀ : Subgroup G}
     rwa [e] at h
   · intro d hd
     obtain ⟨d₀, hd₀, rfl⟩ := hd
-    exact mem_normalizer_map_conj (hobs.D_norm hd₀) g
+    exact conj_mem_normalizer_map (hobs.D_norm hd₀) g
   · intro d hd hne hmem
     obtain ⟨d₀, hd₀, rfl⟩ := hd
     apply hobs.D_faith d₀ hd₀ (fun h => hne (by simp [h]))

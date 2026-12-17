@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF81FS79JT
 public import CFSG.RankThree.PartTwo.Sec21.CarterFS79Sylow
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Dec
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 @[expose] public section
 
@@ -26,7 +27,7 @@ theorem Ctl.of_N_bi {b x : H}
       (Nor (Subgroup.zpowers b) ⊓ Nor (Subgroup.zpowers x)) = Nor (Subgroup.zpowers x)) :
     Ctl b x (Opp 3 (Nor (Subgroup.zpowers x))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨L14.Opp_le 3 _, fun g hg q hq => L14.Opp_conj_mem hg hq, L14.Opp_coprime 3 _, ?_⟩
+  refine ⟨L14.Opp_le 3 _, fun g hg q hq => FF79.m42_Opp_conj_mem hg hq, L14.Opp_coprime 3 _, ?_⟩
   intro g hg
   have hmem : g ∈ setMul (Opp 3 (Nor (Subgroup.zpowers x)))
       (Nor (Subgroup.zpowers b) ⊓ Nor (Subgroup.zpowers x)) := by
@@ -34,14 +35,6 @@ theorem Ctl.of_N_bi {b x : H}
     exact hg
   obtain ⟨q, hq, n, hn, hgqn⟩ := hmem
   exact ⟨q, hq, n, hn, hgqn⟩
-
-omit [Finite H] in
-theorem fs79_cen_le_nor_zpowers (x : H) : Cen x ≤ Nor (Subgroup.zpowers x) := by
-  intro g hg
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp hg : Commute g x) k).eq.symm
 
 omit [Finite H] in
 theorem eq_one_of_mem_coprime_of_pow_three {S : Subgroup H} (hS : Nat.Coprime 3 (Nat.card S))
@@ -72,21 +65,6 @@ theorem FS79Hyp.B_pow_three (h : FS79Hyp b t b₁ b₂ J) {u : H}
   have hE := h.isElemAb_B
   have := hE.1
   exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 3) u hu
-
-omit [Finite H] in
-theorem eq_or_inv_of_mem_zpowers_of_pow_three {x z : H} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
-    (hz : z ∈ Subgroup.zpowers x) (hz1 : z ≠ 1) : z = x ∨ z = x⁻¹ := by
-  have hord : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← zpow_mod_orderOf, hord] at hz1 ⊢
-  have hk : (k % ((3 : ℕ) : ℤ)) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk with h0 | h0 | h0 <;> rw [h0] at hz1 ⊢
-  · exact absurd (zpow_zero x) hz1
-  · left
-    exact zpow_one x
-  · right
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hx3])
 
 omit [Finite H] in
 theorem FS79Hyp.mem_zpowers_of_comm (h : FS79Hyp b t b₁ b₂ J) {y : H}
@@ -183,7 +161,7 @@ theorem Ctl.eq_one_of_mem_M0 (h : FS79Hyp b t b₁ b₂ J) {x : H} {Q : Subgroup
     refine Subgroup.closure_induction (p := fun s _ => β * s * β⁻¹ ∈ K ⊔ Q) ?_ ?_ ?_ ?_ hs
     · intro z hz
       rcases hz with hz | hz
-      · exact Subgroup.mem_sup_left (L14.Opp_conj_mem (hBnorN β hβ) hz)
+      · exact Subgroup.mem_sup_left (FF79.m42_Opp_conj_mem (hBnorN β hβ) hz)
       · exact Subgroup.mem_sup_right (hQ.norm β (hBnorX β hβ) z hz)
     · simp
     · intro a c _ _ ha hc
@@ -214,7 +192,7 @@ theorem Ctl.eq_one_of_mem_M0 (h : FS79Hyp b t b₁ b₂ J) {x : H} {Q : Subgroup
     calc x = j⁻¹ * (j * x * j⁻¹) * j := by group
       _ = 1 := by rw [h1]; group
   have hjx' : j * x * j⁻¹ = x ∨ j * x * j⁻¹ = x⁻¹ :=
-    eq_or_inv_of_mem_zpowers_of_pow_three (h.B_pow_three hxBB) hx1 hjx hjx1
+    zpowers_three_cases (h.B_pow_three hxBB) hx1 hjx hjx1
   have hjB₁ := h.normalizes_B₁_of_conj_line hxB hx1 hj hjx'
   have hbcomm : ∀ a ∈ Subgroup.zpowers b, ∀ c ∈ B₁, Commute a c := by
     intro a ha c hc
@@ -333,7 +311,7 @@ theorem Ctl.conj_in_M0 (h : FS79Hyp b t b₁ b₂ J) {x : H} {Q : Subgroup H} (h
       have := hQ.norm u'⁻¹ ((Nor (Subgroup.zpowers x)).inv_mem hu'x) q hq
       simpa using this
     have h2 : u'⁻¹ * κ * u' ∈ K := by
-      have := L14.Opp_conj_mem hu'N hκ
+      have := FF79.m42_Opp_conj_mem hu'N hκ
       simpa using this
     have h3 : κ⁻¹ ∈ K := K.inv_mem hκ
     have h4 : q⁻¹ ∈ Q := Q.inv_mem hq

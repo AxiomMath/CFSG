@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeOddFrame
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonClass
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,10 +27,6 @@ private lemma nine3_zmodRefl_conj3 (s a : ZMod 3) :
 private lemma nine3_zmod3_eq (a b c : ZMod 3) (hba : b ≠ a) (hca : c ≠ a) (hbc : b ≠ c) :
     c = 2 * a - b := by
   revert a b c
-  decide
-
-private lemma nine3_zmod3_add_one_ne (a : ZMod 3) : a + 1 ≠ a := by
-  revert a
   decide
 
 omit [Finite Γ] in

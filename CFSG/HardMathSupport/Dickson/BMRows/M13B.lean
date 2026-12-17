@@ -107,7 +107,7 @@ theorem noComp_of_conj_pow {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact 
   intro I hI
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp.out
     (MulAut.conj m) hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv] at hI'
+  rw [map_centralizer_singleton_eq] at hI'
   have hms : (MulAut.conj m) s = t ^ k := by
     rw [MulAut.conj_apply]
     exact h
@@ -133,9 +133,9 @@ theorem isSolvable_centralizer_c13 :
     Subgroup.mem_centralizer_singleton_iff.2 hcx.symm
   have hdvd := card_inf_centralizer_dvd (u := xGmat) (h := 1) (f := gw genD13W1)
     (by rw [one_mul, inv_one, mul_one]) hcx orderOf_c13
-  refine isSolvable_of_zStar (v := ⟨xGmat, hxC⟩) (Subtype.ext xGmat_mul_self')
-    (fun h => xGmat_ne_one' (congrArg Subtype.val h))
-    (isolated_of_unique_involution xGmat_mul_self' xGmat_ne_one' hcx.symm hxC
+  refine isSolvable_of_zStar (v := ⟨xGmat, hxC⟩) (Subtype.ext Timmesfeld.SporadicBalance.MonsterEleven.xGmat_mul_self)
+    (fun h => M.xGmat_ne_one (congrArg Subtype.val h))
+    (isolated_of_unique_involution Timmesfeld.SporadicBalance.MonsterEleven.xGmat_mul_self M.xGmat_ne_one hcx.symm hxC
       (fun t ht htx htc => eq_one_or_eq_xGmat_of_involution ht htx htc)) ?_
   apply isSolvable_of_card_dvd_312
   rw [card_centralizer_subtype_eq hxC]

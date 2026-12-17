@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveEigen
 public import CFSG.RankThree.PartOne.S11c.SuFiveAut
 public import CFSG.RankThree.Native.DerivedGenerators
 public import CFSG.RankThree.PartOne.FOC.UnitarySplitAll
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,37 +23,15 @@ variable {f : ℕ}
 
 theorem two_pow_mod_five (h5 : 5 ∣ 2 ^ f + 1) : 2 ^ f % 5 = 4 := by omega
 
-theorem mod_four_eq_two (h5 : 5 ∣ 2 ^ f + 1) : f % 4 = 2 := by
-  have h1 : 2 ^ f % 5 = 4 := two_pow_mod_five h5
-  have h2 : 2 ^ f % 5 = 2 ^ (f % 4) % 5 := by
-    conv_lhs => rw [← Nat.div_add_mod f 4, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h3 : f % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  rw [h1] at h2
-  interval_cases hr : f % 4
-  · norm_num at h2
-  · norm_num at h2
-  · rfl
-  · norm_num at h2
-
 theorem four_le_two_pow (h5 : 5 ∣ 2 ^ f + 1) : 4 ≤ 2 ^ f := by
-  have h4 := mod_four_eq_two h5
+  have h4 := mod_four_of_dvd_five h5
   have : 2 ≤ f := by omega
   calc 4 = 2 ^ 2 := by norm_num
     _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) this
 
 theorem not_two_dvd_succ (h5 : 5 ∣ 2 ^ f + 1) : ¬ 2 ∣ 2 ^ f + 1 := by
-  have h4 := mod_four_eq_two h5
+  have h4 := mod_four_of_dvd_five h5
   have : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-  omega
-
-theorem not_three_dvd_succ (h5 : 5 ∣ 2 ^ f + 1) : ¬ 3 ∣ 2 ^ f + 1 := by
-  have h4 := mod_four_eq_two h5
-  obtain ⟨k, hk⟩ : ∃ k, f = 2 * k := ⟨f / 2, by omega⟩
-  have : 2 ^ f % 3 = 1 := by
-    rw [hk, pow_mul, Nat.pow_mod]
-    norm_num
   omega
 
 theorem coprime_of_two_le_four (h5 : 5 ∣ 2 ^ f + 1) {m : ℕ} (h2 : 2 ≤ m) (h4 : m ≤ 4) :
@@ -193,10 +172,10 @@ theorem su5_quasiFactored (h5 : 5 ∣ 2 ^ f + 1) {P : unit5 h} {c : Kˣ} (hc : c
       apply hns (Units.mk0 μ hμ0)
       apply Units.ext
       rw [Matrix.GeneralLinearGroup.coe_scalar]
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       refine LinearMap.ext fun v => ?_
       have h1 : ((P : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) *ᵥ v = μ • v := hall v
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h1]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h1]
       funext i
       simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
     have hexc : ∀ a : primaryFactors (endP (P : GL (Fin 5) K)),

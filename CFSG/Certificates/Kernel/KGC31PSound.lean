@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.SporSch.TblSound
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
 public import CFSG.Quasithin.Vol2.KGFactC31FrameCheck
 public import CFSG.Certificates.Kernel.SporSch.CodesImg
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -25,23 +27,6 @@ theorem all_congr' {α : Type} : ∀ {l : List α} {f g : α → Bool}, (∀ a �
   | a :: l, f, g, H => by
     rw [List.all_cons, List.all_cons, H a List.mem_cons_self,
       all_congr' fun b hb => H b (List.mem_cons_of_mem _ hb)]
-
-theorem any_congr' {α : Type} : ∀ {l : List α} {f g : α → Bool}, (∀ a ∈ l, f a = g a) →
-    l.any f = l.any g
-  | [], _, _, _ => rfl
-  | a :: l, f, g, H => by
-    rw [List.any_cons, List.any_cons, H a List.mem_cons_self,
-      any_congr' fun b hb => H b (List.mem_cons_of_mem _ hb)]
-
-theorem all_map_congr {α β : Type} {l : List α} {g : α → β} {f : β → Bool} {h : α → Bool}
-    (H : ∀ a ∈ l, f (g a) = h a) : (l.map g).all f = l.all h := by
-  rw [List.all_map]
-  exact all_congr' fun a ha => H a ha
-
-theorem any_map_congr {α β : Type} {l : List α} {g : α → β} {f : β → Bool} {h : α → Bool}
-    (H : ∀ a ∈ l, f (g a) = h a) : (l.map g).any f = l.any h := by
-  rw [List.any_map]
-  exact any_congr' fun a ha => H a ha
 
 theorem tabP_eq {a : Nat} (ha : PP n w a) : tabP n w a = toTable (sg n w a) :=
   (CFSG.ComponentClassification.J2Cover.toTable_eq_arrTable (rep_sg ha)).symm
@@ -101,13 +86,6 @@ theorem conjTab_tabP {x xi t : Nat} (hx : PP n w x) (hxi : PP n w xi) (ht : PP n
   unfold conjTab pcj
   rw [compT_tabP' hx ht, compT_tabP' (hx.pc ht) hxi]
 
-theorem map_eq_compT {P T : Table} (hT : T.size = n) :
-    T.map (fun t => P[t.toNat]!) = compT n P T := by
-  apply Array.ext (by simp [compT, hT])
-  intro i h1 h2
-  simp only [Array.getElem_map, compT, Array.getElem_ofFn]
-  rw [getElem!_pos T i (by simpa using h1)]
-
 theorem wordT_tabP (hsz : szOK n w = true) {gens : ℤ → Table} {G : ℤ → Nat}
     (hG : ∀ l, gens l = tabP n w (G l)) (hP : ∀ l, PP n w (G l)) :
     ∀ wd, wordT n gens wd = tabP n w (pword n w G wd)
@@ -115,7 +93,7 @@ theorem wordT_tabP (hsz : szOK n w = true) {gens : ℤ → Table} {G : ℤ → N
   | l :: wd => by
     have ih := wordT_tabP hsz hG hP wd
     have e : wordT n gens (l :: wd) = (wordT n gens wd).map (fun t => (gens l)[t.toNat]!) := rfl
-    rw [e, map_eq_compT (wordT_size n gens wd), ih, hG l, compT_tabP' (hP l) (PP_pword hsz hP wd)]
+    rw [e, Ivk8N.map_eq_compT' (wordT_size n gens wd), ih, hG l, compT_tabP' (hP l) (PP_pword hsz hP wd)]
     rfl
 where
   PP_pword (hsz : szOK n w = true) {G : ℤ → Nat} (hP : ∀ l, PP n w (G l)) :
@@ -194,14 +172,6 @@ theorem imageList_of_rep {X : Nat} {g : Equiv.Perm (Fin n)}
   rw [e]
   rfl
 
-theorem imageList_of_prep {X : Nat} {g : Equiv.Perm (Fin n)} (h : CFSG.KS.Raw.Orb.PRep n w X g) :
-    CFSG.Monster.B.Mathieu.imageList g = (unpack n w X).toList := by
-  unfold CFSG.Monster.B.Mathieu.imageList unpack
-  rw [Array.toList_ofFn]
-  congr 1
-  funext i
-  exact (h i).symm
-
 theorem filterProducts_size {f : Table → Bool} :
     ∀ (Ts : List (List Table)) (g : Table) (acc : List Table), g.size = n →
       (∀ T ∈ acc, T.size = n) → ∀ T ∈ filterProducts n f Ts g acc, T.size = n
@@ -232,17 +202,17 @@ theorem allTables_size (Q : CFSG.Certificates.RawSchreierDatum n) :
 theorem inSpan_tabP (hsz : szOK n w = true) {bs : List Nat} (h : ∀ b ∈ bs, PP n w b) {t : Nat}
     (ht : PP n w t) : inSpan n (bs.map (tabP n w)) (tabP n w t) = pinSpan n w bs t := by
   rw [inSpan, spanTabs_tabP hsz h, pinSpan]
-  exact any_map_congr fun s hs => tblEq_tabP ht (PP_pspan hsz h s hs)
+  exact any_mapL fun s hs => tblEq_tabP ht (PP_pspan hsz h s hs)
 
 theorem orbIs_tabP (hsz : szOK n w = true) {orb bs : List Nat} (ho : ∀ o ∈ orb, PP n w o)
     (hb : ∀ b ∈ bs, PP n w b) :
     orbIs n (orb.map (tabP n w)) (bs.map (tabP n w)) = porbIs n w orb bs := by
   rw [orbIs, porbIs, spanTabs_tabP hsz hb, spanTabs_tabP hsz ho]
   congr 1
-  · exact all_map_congr fun o hoo =>
-      any_map_congr fun s hs => tblEq_tabP (ho o hoo) (PP_pspan hsz hb s hs)
-  · exact all_map_congr fun b hbb =>
-      any_map_congr fun s hs => tblEq_tabP (hb b hbb) (PP_pspan hsz ho s hs)
+  · exact all_mapL fun o hoo =>
+      any_mapL fun s hs => tblEq_tabP (ho o hoo) (PP_pspan hsz hb s hs)
+  · exact all_mapL fun b hbb =>
+      any_mapL fun s hs => tblEq_tabP (hb b hbb) (PP_pspan hsz ho s hs)
 
 theorem badAct_tabP {m x xi t : Nat} (hx : PP n w x) (hxi : PP n w xi) (ht : PP n w t) :
     badAct n m (tabP n w x) (tabP n w xi) (tabP n w t) = pbadAct n w m x xi t := by
@@ -261,7 +231,7 @@ theorem orbOne_tabP (hsz : szOK n w = true) {m x t : Nat} {cands : List (List Na
       porbOne n w m x cands t := by
   rw [invT_tabP hx, badAct_tabP hx hx.pinv ht, orbTabs_tabP hx hx.pinv ht, porbOne]
   congr 1
-  exact any_map_congr fun c hcc =>
+  exact any_mapL fun c hcc =>
     orbIs_tabP hsz (PP_porbTabs hx hx.pinv ht) (hc c hcc)
 
 theorem actOne_tabP {m x t : Nat} (hx : PP n w x) (ht : PP n w t) :
@@ -284,7 +254,7 @@ theorem apPowW_eq (T : Table) {i : Nat} (hn : n < 2 ^ 32) (hi : i < n) :
 
 theorem powFixW_eq (T : Table) (hn : n < 2 ^ 32) (e : Nat) :
     powFixW n [T] e = tblEq n (powT n e T) (idT n) := by
-  rw [powFixW, tblEq, Bool.eq_iff_iff, allIn_eq_true, allIn_eq_true]
+  rw [powFixW, tblEq, Bool.eq_iff_iff, PK.mth_allIn_iff, PK.mth_allIn_iff]
   refine forall_congr' fun i => forall_congr' fun _ => forall_congr' fun hi => ?_
   rw [apPowW_eq T hn hi e]
   have : ap (idT n) i = i := by
@@ -306,10 +276,10 @@ theorem elabOK_tabP {gs : List Nat} (hg : ∀ g ∈ gs, PP n w g) :
     elabOK n (gs.map (tabP n w)) = pelab n w gs := by
   rw [elabOK, pelab]
   congr 1
-  · exact all_map_congr fun g hgg => by
+  · exact all_mapL fun g hgg => by
       rw [compT_tabP' (hg g hgg) (hg g hgg), idT_tabP (hg g hgg).sz,
         tblEq_tabP ((hg g hgg).pc (hg g hgg)) (PP.id (hg g hgg).sz)]
-  · exact all_map_congr fun g hgg => all_map_congr fun h hh => commT_tabP (hg g hgg) (hg h hh)
+  · exact all_mapL fun g hgg => all_mapL fun h hh => commT_tabP (hg g hgg) (hg h hh)
 
 theorem frameOne_tabP (hsz : szOK n w = true) {m x v : Nat} {ub : List Nat}
     {cands : List (List Nat)} (hx : PP n w x) (hv : PP n w v) (hu : ∀ b ∈ ub, PP n w b)
@@ -327,17 +297,17 @@ theorem frameOne_tabP (hsz : szOK n w = true) {m x v : Nat} {ub : List Nat}
   rw [invT_tabP hx, orbTabs_tabP hx hx.pinv hv, ← List.map_append, inSpan_tabP hsz hu hv,
     elabOK_tabP hl, pframeOne]
   congr 1
-  exact any_map_congr fun c hcc => orbIs_tabP hsz hl (hc c hcc)
+  exact any_mapL fun c hcc => orbIs_tabP hsz hl (hc c hcc)
 
 theorem ebasisOK_tabP (hsz : szOK n w = true) {bs : List Nat} (h : ∀ b ∈ bs, PP n w b) :
     ebasisOK n (bs.map (tabP n w)) = pebasis n w bs := by
   rw [ebasisOK, pebasis, List.length_map]
   congr 1
   · congr 1
-    · exact all_map_congr fun b hb => by
+    · exact all_mapL fun b hb => by
         rw [compT_tabP' (h b hb) (h b hb), idT_tabP hsz,
           tblEq_tabP ((h b hb).pc (h b hb)) (PP.id hsz)]
-    · exact all_map_congr fun b hb => all_map_congr fun c hc => commT_tabP (h b hb) (h c hc)
+    · exact all_mapL fun b hb => all_mapL fun c hc => commT_tabP (h b hb) (h c hc)
   · refine all_congr' fun m _ => ?_
     rw [maskProd_tabP hsz bs h m, idT_tabP hsz, tblEq_tabP (PP_pmask hsz bs h m) (PP.id hsz)]
 

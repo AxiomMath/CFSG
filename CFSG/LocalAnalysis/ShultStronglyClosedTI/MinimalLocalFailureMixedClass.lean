@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClassCentral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,9 +72,9 @@ theorem minimalLocalFailure_mixed_involution_class_closure
       rightCosetTranslate H (rightCosetMk H 1) y = omega} =
       {omega : rightCosetSpace H | rightCosetTranslate H omega u = omega} := hΔorbit.symm
   have huH : u ∈ H := pairPointStabilizer_le_point H beta huB
-  have hu2 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu2 : u * u = 1 := mul_self_of_orderOf_eq_two hu
   have huD : u ∉ involutionPointClass z := not_mem_pointClass_of_two_fixed hdatum hbeta huB
-  have hzu : ¬ IsConj z u := fun hc => huD (mem_pointClass_iff_isConj.mpr hc)
+  have hzu : ¬ IsConj z u := fun hc => huD (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hc)
   have hQH : Q ≤ H := point_subgroup_le hdatum.distinguished_mem hQclass
   have huQ : ∀ v ∈ Q, u⁻¹ * v * u ∈ Q := point_subgroup_normalized hQclass u huH
   have hsqQ : ∀ a ∈ Q, a * a = 1 := fun a ha => by rw [← sq]; exact hQ.2 a ha
@@ -127,12 +128,12 @@ theorem minimalLocalFailure_mixed_involution_class_closure
       rintro x ⟨q, rfl⟩
       exact ⟨q, ⟨hQH q.2, le_normalizer_conjugacyWithin Q u q.2⟩, rfl⟩
   have hmixed : ∀ v ∈ U, ∀ r ∈ D, Commute v r → v * r ∈ U := fun v hv r hr hvr =>
-    mul_mem_of_coset_mem hdatum hQclass horbit (fun x hx g => conj_mem_pointClass hx g)
+    mul_mem_of_coset_mem hdatum hQclass horbit (fun x hx g => ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hx g)
       (fun e he => hΔU ⟨e, he.1, rfl⟩) hv hr hvr
   refine ⟨class_inter_point_eq huH horbit, hΔU, coset_two_transitive hQclass htransE htrans,
     fun hQu => coset_eq_conjugacyWithin hQ hu2 huQ (hnoncent hQu), hmixed, hzu, ?_⟩
   intro v r hv hr hvr
-  exact mem_pointClass_iff_isConj.mp (hmixed v (mem_pointClass_iff_isConj.mpr hv) r
-    (mem_pointClass_iff_isConj.mpr hr) hvr)
+  exact ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp (hmixed v (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hv) r
+    (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr) hvr)
 
 end CFSG.ShultStronglyClosedTI.MixedClass

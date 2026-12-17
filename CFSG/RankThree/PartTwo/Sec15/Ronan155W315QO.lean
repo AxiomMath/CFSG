@@ -189,7 +189,7 @@ theorem false_of_le_centralizer_of_mem_omegaA
   obtain ⟨Ly, hLy, hJy⟩ := hHJ y hyΩ
   have hRy : Sec15R G A y Ly := Sec16.sec15R_of_point h hyΩ hLy
   have hDy := hRy.toSec13Data
-  have hLytop : Ly ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one hRy.toTheoremFourHyp
+  have hLytop : Ly ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top hRy.toTheoremFourHyp
     hDy.ne_one (top_le_iff.mp (htop ▸ hDy.le_centralizer))
   have hperf := Sec6.isPerfect_of_mem_thetaComponentsAt hDy.mem_thetaComponentsAt
   obtain ⟨eJ⟩ := Sec12.gap128OTwoHJ ↥Ly (hRy.toTheoremFourHyp.sectionFourHyp hLytop) hperf hJy

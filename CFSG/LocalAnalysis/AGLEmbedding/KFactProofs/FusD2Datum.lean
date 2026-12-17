@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartOne.SPOR.Outer
 public import CFSG.RankThree.PartTwo.Sec4.Item47Kinds
 public import CFSG.RankThree.PartTwo.Sec4.Item47Native
 public import CFSG.Sporadic.SuzOddCore.Outer
+import CFSG.Shared.Sporadic.SmallOddCore.HSAut
 
 public section
 
@@ -42,8 +43,8 @@ theorem d2IndexDatum_M22_three
   d2IndexDatum_of_fusion e Nat.prime_three (by norm_num)
     (by
       have : Finite (NativeSporadic.Carrier .M22) := inferInstanceAs (Finite NativeSporadic.M22)
-      exact CFSG.RankThree.PartTwo.Sec4.card_outer_le_two_of_card_mulAut_le
-        CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card)
+      exact HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot
+        Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card)
     (by
       rw [show Nat.card (NativeSporadic.Carrier .M22) = 443520 from
         CFSG.Sporadic.Mathieu.card_M22]
@@ -57,7 +58,7 @@ theorem d2IndexDatum_M23_three
     ((CFSG.Sporadic.Schreier.at_m23_schreier).1)
     (by
       rw [show Nat.card (NativeSporadic.Carrier .M23) = 10200960 from
-        CFSG.RankThree.PartOne.CTP.card_M23]
+        Sporadic.Schreier.m23_card]
       norm_num)
     (fusionGenerationOf_M23_three)
 
@@ -101,7 +102,7 @@ theorem d2IndexDatum_Th_seven
     ((CFSG.RankThree.PartOne.SPOR.card_outer_Th).le.trans (by norm_num))
     (by
       rw [show Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 from
-        CFSG.RankThree.PartOne.CTP.card_Th]
+        CFSG.Sporadic.Th.card_nativeTh_kernel]
       norm_num)
     (CFSG.RankThree.PartOne.CTP.fusionGenerationOf_Th)
 

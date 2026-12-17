@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshModelSub
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshESModel
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -72,7 +73,7 @@ variable {d : G} {α k : ℕ}
 
 theorem val_c : val e₀ d α (swN cWord) = cG e₀ := by
   have h : swN cWord = [((0 : Fin 9), true)] ++ [((0 : Fin 9), true)] := by decide
-  rw [h, val, lift_mk_append, lift_mk_single, gen5_a1]
+  rw [h, val, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, gen5_a1]
   exact (sAct_facts e₀).2.2.2.2.2.2.2
 
 theorem ψ_c (E : NEmb e₀ d α k) : ψ E (wp α k (swN cWord)) = cG e₀ := by

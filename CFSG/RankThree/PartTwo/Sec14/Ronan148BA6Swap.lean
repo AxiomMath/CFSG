@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148BA6Img
 public import CFSG.RankThree.PartTwo.Sec14.Std
 import CFSG.RankThree.PartTwo.Sec14.Concrete
 import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBalComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_normalizer_mem_inf148 (hT : KTransport148) {A L : Subgroup G} {c 
     exact (Y ⊔ A).mul_mem ((Y ⊔ A).mul_mem hyM hzM) ((Y ⊔ A).inv_mem hyM)
   have hAF₂ : A.map (MulAut.conj (y * u)).toMonoidHom =
       (Subgroup.zpowers b ⊔ E₂).map (MulAut.conj y).toMonoidHom := by
-    rw [← hAu, Res2LBal.map_conj_map_conj]
+    rw [← hAu, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
   have hF₁p : IsPGroup 3 ↥(Subgroup.zpowers b ⊔ E₁) := by rw [← hAu₁]; exact hAp.map _
   have hF₂p : IsPGroup 3 ↥((Subgroup.zpowers b ⊔ E₂).map (MulAut.conj y).toMonoidHom) := by
     rw [← hAF₂]; exact hAp.map _
@@ -89,7 +90,7 @@ theorem exists_normalizer_mem_inf148 (hT : KTransport148) {A L : Subgroup G} {c 
   have hbα : QuotientGroup.mk' (ker148 A Y) (⟨b, hbM⟩ : ↥(Y ⊔ A)) = bα := by
     rw [hbαdef]; rfl
   have hEx2 : (E.map (MulAut.conj x⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom = E := by
-    rw [Res2LBal.map_conj_map_conj, mul_inv_cancel, Res2LBal.map_conj_one]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one]
   have hEmap : E.map (MulAut.conj x).toMonoidHom =
       Subgroup.zpowers (x * bα * x⁻¹) ⊔ Subgroup.zpowers dα := by
     rw [hEdef, Subgroup.map_sup, hdx, MonoidHom.map_zpowers]
@@ -112,8 +113,8 @@ theorem exists_normalizer_mem_inf148 (hT : KTransport148) {A L : Subgroup G} {c 
   refine ⟨(y * u)⁻¹ * κ * u₁, ?_, ?_⟩
   · rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change A.map (MulAut.conj ((y * u)⁻¹ * κ * u₁)).toMonoidHom = A
-    rw [← Res2LBal.map_conj_map_conj, ← Res2LBal.map_conj_map_conj, hAu₁, ← hκF, ← hAF₂,
-      Res2LBal.map_conj_map_conj, inv_mul_cancel, Res2LBal.map_conj_one]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, ← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, hAu₁, ← hκF, ← hAF₂,
+      LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one]
   · have hu₁b : u₁ * b * u₁⁻¹ = b := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hu₁
       rw [hu₁, mul_inv_cancel_right]
@@ -180,8 +181,8 @@ theorem exists_normalizer_map_inf148 (hT : KTransport148) {A L : Subgroup G} {c 
   refine ⟨κ⁻¹ * u₂, ?_, fun e he => ?_⟩
   · rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change A.map (MulAut.conj (κ⁻¹ * u₂)).toMonoidHom = A
-    rw [← Res2LBal.map_conj_map_conj, hAu₂, hκF, Res2LBal.map_conj_map_conj,
-      inv_mul_cancel, Res2LBal.map_conj_one]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, hAu₂, hκF, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul,
+      inv_mul_cancel, conj_map_one]
   · have hzEt : u₂ * e * u₂⁻¹ ∈ Et := by
       rw [← hALu₂]
       exact ⟨e, he, by simp [MulAut.conj_apply]⟩

@@ -33,7 +33,7 @@ theorem exists_transvection_apply_ne {K V : Type*} [Field K] [AddCommGroup V] [M
     split_ifs at h' with h0 <;> omega
   refine ⟨b.coord j, b i, ?_, ?_⟩
   · rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-    simp [hij]
+    simp [hij.symm]
   · rw [LinearEquiv.transvection.apply]
     intro h
     have h1 : b.coord j v • b i = 0 := by
@@ -202,7 +202,7 @@ theorem eq_bot_of_explicitNaturalThreeExtension {S : Subgroup (E ≃ₗ[ZMod 2] 
       intro i j r hij
       have hfw : (b.coord i) (r • b j) = 0 := by
         rw [map_smul, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-        simp [hij.symm]
+        simp [hij]
       refine LinearMap.ext fun x => ?_
       have := hA (β.symm (LinearEquiv.transvection hfw)) x
       simp only [MulEquiv.apply_symm_apply] at this

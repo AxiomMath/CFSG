@@ -7,6 +7,7 @@ import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -59,7 +60,7 @@ theorem ord4b_of {a b : W} {x y : M4} (ha : R.ρ a = x.toMat) (hb : R.ρ b = y.t
   · apply M4.toMat_injective
     rw [M4.toMat_pw4, M4.toMat_one]
     have hp := pow_orderOf_eq_one ((x.mul y).toMat)
-    rw [h', pow_four_eq] at hp
+    rw [h', kl_pow_four] at hp
     exact hp
   · intro hpw
     have h2 := congrArg M4.toMat hpw

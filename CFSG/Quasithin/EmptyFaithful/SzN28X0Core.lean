@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzN28X0Z
 public import CFSG.Quasithin.EmptyFaithful.SzN28X0Phi
 public import CFSG.Quasithin.Background.G10Basic
 public import CFSG.Quasithin.EmptyFaithful.SzN28X0T
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,7 +84,7 @@ theorem exists_Zw (h : G101Hyp B Γ v₁ W X ⊥) (c : F8Form B Γ A I I' x₀) 
     have h2 : y (y u) = u := by
       have := congrArg (fun g : GLV V => g u) (h.X_sq y hy)
       simpa using this
-    rw [map_sub, h2, vsub_eq_add, vsub_eq_add, add_comm]
+    rw [map_sub, h2, e_sub, e_sub, add_comm]
   have hfixt : ∀ z ∈ Zv, t z = z := by
     intro z hz
     obtain ⟨u, hu, rfl⟩ := hmemZ z hz

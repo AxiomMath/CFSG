@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldCT
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2RowMain
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -158,7 +159,7 @@ theorem conjugate_eq_of_q2 (hw : F4Work L (fixSubfield σ) t 1) (hq : QuadraticF
       perfectCore (centralizer ((((q2NeighbourGE6 e A N).subgroupOf M).map π :
         Subgroup (M ⧸ center M)) : Set (M ⧸ center M))) := by
     intro N
-    rw [hXπ N, ← F4Pilot.map_centralizer_mulEquiv, ← CFSG.Quasithin.map_perfectCore]
+    rw [hXπ N, ← map_centralizer_tri, ← CFSG.Quasithin.map_perfectCore]
     exact Subgroup.map_mono (CFSG.Quasithin.le_perfectCore_of_perfect
       (levi_le_centralizer_map_fixedFieldInclusion hAJ N) (commutator_levi_eq N))
   have htop : (⨆ N, perfectCore (centralizer (((q2NeighbourGE6 e A N).subgroupOf M :
@@ -240,8 +241,8 @@ theorem e6TwoFieldRowCTInput_of_family (hfam : E6TwoFieldFamilyInput) : E6TwoFie
   intro G _ _ L K₀ _ _ _ e₀ t hw A₀ hAJ _ hA htX hk
   obtain ⟨K, _, _, _, σ, hK, hσ, hσc, hkσ⟩ := F4Pilot.exists_quadraticFrobenius_F4 (f := 1) le_rfl
   have hq : QuadraticFrobenius K σ 1 := ⟨hK, hσ, hσc⟩
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have : Finite (fixSubfield σ) := F4Pilot.finite_of_natCard_eq_two_pow hkσ
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have : Finite (fixSubfield σ) := finite_of_card_eq_two_pow hkσ
   let := Fintype.ofFinite K₀
   let := Fintype.ofFinite (fixSubfield σ)
   have hc : Fintype.card K₀ = Fintype.card (fixSubfield σ) := by

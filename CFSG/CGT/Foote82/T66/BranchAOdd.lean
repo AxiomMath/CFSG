@@ -8,6 +8,10 @@ import CFSG.Quasithin.Background.G11Bridge
 import CFSG.CGT.Foote82.T66.Overgroup
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,7 +70,7 @@ theorem nonempty_closure_mulEquiv_dihedral [Finite K] {a b : K} (ha : a * a = 1)
   have : NeZero N := ⟨by omega⟩
   set ρ := a * b with hρdef
   have hρN : ρ ^ N = 1 := by rw [← hN]; exact pow_orderOf_eq_one ρ
-  have hconj := CFSG.QuasithinUnique.Ch1.involution_conj_zpow ha hb
+  have hconj := conj_zpow_invol ha hb
   have haρ : ∀ k : ℤ, a * ρ ^ k = ρ ^ (-k) * a := fun k => by
     calc a * ρ ^ k = (a * ρ ^ k * a) * a := by rw [mul_assoc (a * ρ ^ k), ha, mul_one]
       _ = ρ ^ (-k) * a := by rw [hconj]
@@ -121,12 +125,6 @@ section Involutions
 
 variable {Q : Type*} [Group Q]
 
-theorem inv_mul_zpow {a b : Q} (ha : a * a = 1) (hb : b * b = 1) (k : ℤ) :
-    a * (a * b) ^ k = (a * b) ^ (-k) * a := by
-  calc a * (a * b) ^ k = (a * (a * b) ^ k * a) * a := by
-        rw [mul_assoc (a * (a * b) ^ k), ha, mul_one]
-    _ = (a * b) ^ (-k) * a := by rw [CFSG.QuasithinUnique.Ch1.involution_conj_zpow ha hb]
-
 theorem commute_pow_half {a b : Q} (ha : a * a = 1) (hb : b * b = 1) {k : ℕ}
     (hk : (a * b) ^ (2 * k) = 1) : a * (a * b) ^ k = (a * b) ^ k * a := by
   have h := inv_mul_zpow ha hb k
@@ -148,11 +146,6 @@ theorem sq_eq_one_of_eq_pow {a b : Q} (hb : b * b = 1) (ha : a * a = 1) {k : ℕ
   calc a * b * (a * b) = (a * b * a) * b := by group
     _ = 1 := by rw [hb', hb]
 
-theorem exists_orderOf_eq_two_pow {g : Q} {n : ℕ} (hg : g ^ (2 ^ n) = 1) :
-    ∃ k, orderOf g = 2 ^ k := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hg)
-  exact ⟨k, hk⟩
-
 theorem isPGroup_closure_of_involutions {a b : Q} (ha : a * a = 1) (hb : b * b = 1) {n : ℕ}
     (hn : orderOf (a * b) = 2 ^ n) : IsPGroup 2 (Subgroup.closure ({a, b} : Set Q)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -161,9 +154,9 @@ theorem isPGroup_closure_of_involutions {a b : Q} (ha : a * a = 1) (hb : b * b =
   rw [Subgroup.orderOf_mk]
   have hρ : (a * b) ^ (2 ^ n) = 1 := by rw [← hn]; exact pow_orderOf_eq_one _
   rcases CFSG.QuasithinUnique.Ch1.mem_closure_involutions_cases ha hb hg with ⟨i, rfl⟩ | ⟨i, rfl⟩
-  · refine exists_orderOf_eq_two_pow (n := n) ?_
+  · refine RankThree.PartOne.TCF.exists_orderOf_two_pow (k := n) ?_
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hρ, one_zpow]
-  · refine exists_orderOf_eq_two_pow (n := 1) ?_
+  · refine RankThree.PartOne.TCF.exists_orderOf_two_pow (k := 1) ?_
     rw [pow_one, pow_two]
     calc (a * b) ^ i * a * ((a * b) ^ i * a) = (a * b) ^ i * (a * (a * b) ^ i) * a := by group
       _ = (a * b) ^ i * ((a * b) ^ (-i) * a) * a := by rw [inv_mul_zpow ha hb]
@@ -179,10 +172,6 @@ variable {G L : Subgroup (GLV V)} {z : GLV V}
 omit [Finite V] in
 theorem z_mem_G (h : StdForm G L z) : z ∈ G :=
   h.extremal.setup.S_le (Subgroup.mem_zpowers z)
-
-omit [Finite V] in
-theorem L_le_G (h : StdForm G L z) : L ≤ G :=
-  h.extremal.L_le
 
 omit [Finite V] in
 theorem z_mem_cent (h : StdForm G L z) : z ∈ Subgroup.centralizer (L : Set (GLV V)) :=
@@ -205,15 +194,7 @@ theorem quasisimple_L (h : StdForm G L z) : CFSG.Open.IsQuasisimple ↥L :=
 
 omit [Finite V] in
 theorem perfect_L (h : StdForm G L z) : ⁅L, L⁆ = L :=
-  commutator_eq_self_of_isQuasisimple (quasisimple_L h)
-
-theorem mem_map_conj_iff {Γ : Type*} [Group Γ] {H : Subgroup Γ} {g x : Γ} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [mul_assoc]⟩
+  AGLEmbedding.commutator_eq_self_of_open_isQuasisimple (quasisimple_L h)
 
 omit [Finite V] in
 theorem conj_mem_K {x c : GLV V} (hxG : x ∈ G)
@@ -238,7 +219,7 @@ theorem cent_le_normalizer (h : StdForm G L z) :
   have hgaa : g * a * g⁻¹ = a := by
     rw [Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hg).2, mul_inv_cancel_right]
   have haK : a ∈ (G ⊓ Subgroup.centralizer (L : Set (GLV V))).map (MulAut.conj g).toMonoidHom := by
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have : g⁻¹ * a * g = a := by
       calc g⁻¹ * a * g = g⁻¹ * (g * a * g⁻¹) * g := by rw [hgaa]
         _ = a := by group
@@ -356,10 +337,6 @@ section Rank
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 variable {G L : Subgroup (GLV V)} {z : GLV V}
 
-theorem orderOf_conj_eq {Γ : Type*} [Group Γ] (k x : Γ) : orderOf (k * x * k⁻¹) = orderOf x := by
-  have := MulEquiv.orderOf_eq (MulAut.conj k) x
-  rwa [MulAut.conj_apply] at this
-
 theorem eq_of_commute_of_pRank_one {K : Subgroup (GLV V)} (hK : CFSG.Open.pRank 2 K = 1) {a b : GLV V}
     (ha : a ∈ K) (hb : b ∈ K) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) (hab : a * b = b * a) :
     a = b := by
@@ -393,7 +370,7 @@ theorem exists_conj_of_pRank_one {K : Subgroup (GLV V)} (hK : CFSG.Open.pRank 2 
     exact Subgroup.smul_mem_pointwise_smul _ _ _ (hP (Subgroup.mem_zpowers a'))
   have hRmap : IsPGroup 2 ((R : Subgroup ↥K).map K.subtype) := R.isPGroup.map K.subtype
   have hka : orderOf (((k * a' * k⁻¹ : ↥K) : GLV V)) = 2 := by
-    rw [Subgroup.orderOf_coe, orderOf_conj_eq, ha2']
+    rw [Subgroup.orderOf_coe, Monster.GMS.orderOf_conj_aux, ha2']
   have heq := eq_of_isPGroup_of_pRank_one hK (Subgroup.map_subtype_le _) hRmap
     (a := ((k * a' * k⁻¹ : ↥K) : GLV V)) (b := b) ⟨_, hmem, rfl⟩
     ⟨b', hR (Subgroup.mem_zpowers b'), rfl⟩ hka hb2
@@ -483,7 +460,7 @@ theorem conj_mem_normalizer_of_mem {L : Subgroup (GLV V)} {k z : GLV V}
   rw [Subgroup.mem_normalizer_iff]
   intro l
   have h1 := (Subgroup.mem_normalizer_iff.1 hz) (k⁻¹ * l * k)
-  rw [mem_map_conj_iff, mem_map_conj_iff] at h1
+  rw [mem_map_conj_iff', mem_map_conj_iff'] at h1
   simp only [inv_inv] at h1
   have e1 : k * (k⁻¹ * l * k) * k⁻¹ = l := by group
   have e2 : k * (z * (k⁻¹ * l * k) * z⁻¹) * k⁻¹ = k * z * k⁻¹ * l * (k * z * k⁻¹)⁻¹ := by group
@@ -501,7 +478,7 @@ theorem oddTransp_pair (h : StdForm G L z)
     calc g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [hz2]; group
   have hyG : g * z * g⁻¹ ∈ G := G.mul_mem (G.mul_mem hg (z_mem_G h)) (G.inv_mem hg)
-  have H64 := fun (k : GLV V) (hk : k ∈ G) => CFSG.CGT.Foote82.lemma64 (L_le_G h)
+  have H64 := fun (k : GLV V) (hk : k ∈ G) => CFSG.CGT.Foote82.lemma64 (MC2.stdForm_L_le h)
     (cent_le_normalizer h) (not_commutator_le_inf h) (fix_commSpace h)
     (norm_of_branchA h hrank hA) hzK h.orderOf_s hzK h.orderOf_s hk
   obtain ⟨a, b, hb, hm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (z * (g * z * g⁻¹))).ne'
@@ -593,7 +570,7 @@ theorem oddTransp_pair (h : StdForm G L z)
           rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hy'2, inv_eq_of_mul_eq_one_right hz2]
         rw [hinv, orderOf_inv, hzy', hρb]
       exact false_of_normalizer h hrank hxG hxN hx2 ha
-        (by rw [hconj, orderOf_conj_eq, hyz])
+        (by rw [hconj, Monster.GMS.orderOf_conj_aux, hyz])
 
 theorem oddTransp (h : StdForm G L z)
     (hrank : CFSG.Open.pRank 2 (G ⊓ Subgroup.centralizer (L : Set (GLV V))) = 1)
@@ -604,7 +581,7 @@ theorem oddTransp (h : StdForm G L z)
   intro g hg k hk
   have e : (g * z * g⁻¹) * (k * z * k⁻¹) = g * (z * ((g⁻¹ * k) * z * (g⁻¹ * k)⁻¹)) * g⁻¹ := by
     group
-  rw [e, orderOf_conj_eq]
+  rw [e, Monster.GMS.orderOf_conj_aux]
   exact oddTransp_pair h hrank hA (G.mul_mem (G.inv_mem hg) hk)
 
 end Rank

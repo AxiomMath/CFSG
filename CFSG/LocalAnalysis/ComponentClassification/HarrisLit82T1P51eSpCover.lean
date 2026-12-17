@@ -16,10 +16,10 @@ theorem NoSpin7.of_quotient {L : Type} [Group L] [Finite L] [Group.IsPerfect L] 
   intro r hr hZ hLM
   have hcard := card_center_eq N hN
   have hv : (Nat.card (center (L ⧸ N))).factorization 2 = 1 := by
-    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero] at hZ
     exact hZ
-  exact h r hr hv (LieType.CurtisTits.lieModel_of_mulEquiv (quotientCenterEquiv N hN).symm hLM)
+  exact h r hr hv (Blueprint.LieModel.of_mulEquiv (quotientCenterEquiv N hN).symm hLM)
 
 theorem not_two_dvd_card_oddPart {L : Type} [Group L] [Finite L] :
     ¬ 2 ∣ Nat.card (LieType.Steinberg.oddPart (center L) le_rfl) := by

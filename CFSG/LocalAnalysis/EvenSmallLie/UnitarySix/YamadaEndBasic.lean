@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,19 +12,6 @@ open Subgroup CFSG.ABGLocalTools
 open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem le_derivedSeries_of_perfect {Q : Type*} [Group Q] {X : Subgroup Q} (hX : ⁅X, X⁆ = X)
-    (n : ℕ) : X ≤ Subgroup.derivedSeries Q n := by
-  induction n with
-  | zero => exact le_top
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, ← hX]
-    exact commutator_mono ih ih
-
-theorem eq_bot_of_perfect_of_isSolvable {Q : Type*} [Group Q] [Group.IsSolvable Q] {X : Subgroup Q}
-    (hX : ⁅X, X⁆ = X) : X = ⊥ := by
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
-  exact le_bot_iff.mp (hn ▸ le_derivedSeries_of_perfect hX n)
 
 theorem le_of_perfect_of_le_sup {N G₀ K : Subgroup G} [Group.IsSolvable N]
     (hN : N ≤ normalizer (G₀ : Set G)) (hK : ⁅K, K⁆ = K) (hKle : K ≤ N ⊔ G₀) : K ≤ G₀ := by
@@ -54,7 +42,7 @@ theorem le_of_perfect_of_le_sup {N G₀ K : Subgroup G} [Group.IsSolvable N]
     rw [map_commutator, hK', subgroupOf_map_subtype, inf_of_le_left hKle, hK]
   have himg : ⁅K'.map q, K'.map q⁆ = K'.map q := by
     rw [← map_commutator, hK'perf]
-  have hbot := eq_bot_of_perfect_of_isSolvable himg
+  have hbot := eq_bot_of_commutator_eq himg
   intro k hk
   have hk' : (⟨k, hKle hk⟩ : M) ∈ K' := hk
   have h1 : q ⟨k, hKle hk⟩ = 1 := by
@@ -118,26 +106,6 @@ theorem mem_of_mul_central_odd [Finite G] {A Z : Subgroup G} (hZ : Odd (Nat.card
   rw [← hn, hpow, ← pow_mul]
   exact pow_mem ha _
 
-theorem commutator_eq_self_of_quasisimple {Q : Subgroup G} (hQ : CFSG.Open.IsQuasisimple Q) :
-    ⁅Q, Q⁆ = Q := by
-  have h := congrArg (map Q.subtype) hQ.1
-  rwa [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h
-
-theorem not_le_centralizer_self_of_quasisimple {Q : Subgroup G}
-    (hQ : CFSG.Open.IsQuasisimple Q) : ¬ Q ≤ centralizer (Q : Set G) := by
-  intro h
-  have hbot : ⁅Q, Q⁆ = ⊥ := (commutator_eq_bot_iff_le_centralizer).mpr h
-  rw [commutator_eq_self_of_quasisimple hQ] at hbot
-  have : Subsingleton Q := by
-    rw [hbot]
-    infer_instance
-  have hs := hQ.2
-  have : Nontrivial (Q ⧸ center Q) := hs.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ center Q)
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [Subsingleton.elim a' b'])
-
 theorem eq_of_le_of_not_le_centralizer {Q N : Subgroup G} (hQ : CFSG.Open.IsQuasisimple Q)
     (hNQ : N ≤ Q) (hQN : Q ≤ normalizer (N : Set G)) (hNZ : ¬ N ≤ centralizer (Q : Set G)) :
     N = Q := by
@@ -156,23 +124,11 @@ theorem eq_of_le_of_not_le_centralizer {Q N : Subgroup G} (hQ : CFSG.Open.IsQuas
   have : (⟨q, hq⟩ : Q) ∈ N.subgroupOf Q := htop ▸ mem_top _
   exact this
 
-theorem commutator_le_inf_of_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ normalizer (B : Set G)) (hBA : B ≤ normalizer (A : Set G)) : ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [commutator_le]
-  intro a ha b hb
-  refine ⟨?_, ?_⟩
-  · rw [commutatorElement_def]
-    have : b * a⁻¹ * b⁻¹ ∈ A := (mem_normalizer_iff.mp (hBA hb) _).mp (A.inv_mem ha)
-    simpa [mul_assoc] using A.mul_mem ha this
-  · rw [commutatorElement_def]
-    have : a * b * a⁻¹ ∈ B := (mem_normalizer_iff.mp (hAB ha) _).mp hb
-    exact B.mul_mem this (B.inv_mem hb)
-
 theorem eq_of_quasisimple_of_commutator_ne_bot {G₁ Q : Subgroup G}
     (h₁ : CFSG.Open.IsQuasisimple G₁) (hQ : CFSG.Open.IsQuasisimple Q)
     (hQG : Q ≤ normalizer (G₁ : Set G)) (hGQ : G₁ ≤ normalizer (Q : Set G))
     (hne : ⁅Q, G₁⁆ ≠ ⊥) : Q = G₁ := by
-  have hle : ⁅Q, G₁⁆ ≤ Q ⊓ G₁ := commutator_le_inf_of_le_normalizer hQG hGQ
+  have hle : ⁅Q, G₁⁆ ≤ Q ⊓ G₁ := Quasithin.F7.commutator_le_inf_of_normalizes hQG hGQ
   have hQN : Q ≤ normalizer ((Q ⊓ G₁ : Subgroup G) : Set G) := by
     intro q hq
     rw [mem_normalizer_iff]
@@ -192,22 +148,13 @@ theorem eq_of_quasisimple_of_commutator_ne_bot {G₁ Q : Subgroup G}
       (commutator_eq_bot_iff_le_centralizer).mpr (hle.trans hZ)
     have h2 : ⁅⁅G₁, Q⁆, Q⁆ = ⊥ := by rw [commutator_comm G₁ Q]; exact h1
     have h3 := commutator_commutator_eq_bot_of_rotate (H₁ := Q) (H₂ := Q) (H₃ := G₁) h1 h2
-    rwa [commutator_eq_self_of_quasisimple hQ] at h3
+    rwa [AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hQ] at h3
   have hQG₁ : Q ≤ G₁ := by
     have := eq_of_le_of_not_le_centralizer hQ inf_le_left hQN hnotZ
     rw [← this]
     exact inf_le_right
   exact eq_of_le_of_not_le_centralizer h₁ hQG₁ hGQ fun hc => hne
     ((commutator_eq_bot_iff_le_centralizer).mpr hc)
-
-theorem mem_centralizer_sup {A B : Subgroup G} {y : G} (hA : ∀ a ∈ A, a * y = y * a)
-    (hB : ∀ b ∈ B, b * y = y * b) : y ∈ centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ centralizer ({y} : Set G) :=
-    sup_le (fun a ha => mem_centralizer_singleton_iff.mpr (hA a ha))
-      (fun b hb => mem_centralizer_singleton_iff.mpr (hB b hb))
-  rw [mem_centralizer_iff]
-  intro z hz
-  exact mem_centralizer_singleton_iff.mp (hle hz)
 
 theorem eq_or_eq_of_quasisimple_of_le_sup {G₁ G₂ Q : Subgroup G}
     (h₁ : CFSG.Open.IsQuasisimple G₁) (h₂ : CFSG.Open.IsQuasisimple G₂)
@@ -281,7 +228,7 @@ theorem le_closure_sup_diag {Q₁ : Subgroup G} {t x : G}
   have hQ₁C : Q₁ ≤ centralizer (Q₂ : Set G) := fun u hu =>
     mem_centralizer_iff.mpr fun v hv => (hcomm u hu v hv).symm
   have hdiag : ∀ p ∈ Q₁, p * (t * p * t⁻¹) ∈ W := fun p hp =>
-    mem_sup_right ⟨⟨p, hp⟩, rfl⟩
+    Subgroup.mem_sup_right ⟨⟨p, hp⟩, rfl⟩
   have hx' : x ∈ (Q₁ : Set G) * (Q₂ : Set G) := by
     rw [← coe_mul_of_left_le_normalizer_right Q₁ Q₂ (hQ₁C.trans (centralizer_le_normalizer _))]
     exact hx
@@ -294,7 +241,7 @@ theorem le_closure_sup_diag {Q₁ : Subgroup G} {t x : G}
     rw [this]
     exact Q₂.mul_mem (Q₂.inv_mem hv) ⟨u, hu, rfl⟩
   have hyW : y ∈ W :=
-    W.mul_mem (W.inv_mem (mem_sup_left (subset_closure rfl))) (hdiag u hu)
+    W.mul_mem (W.inv_mem (Subgroup.mem_sup_left (subset_closure rfl))) (hdiag u hu)
   have hyZ : y ∉ centralizer (Q₂ : Set G) := by
     intro hyc
     apply hxJ
@@ -303,7 +250,7 @@ theorem le_closure_sup_diag {Q₁ : Subgroup G} {t x : G}
         (fun b hb => mem_centralizer_iff.mp hyc b hb)
     have : u * v = (u * (t * u * t⁻¹)) * y⁻¹ := by rw [hy]; group
     rw [this]
-    exact mul_mem (mem_sup_left ⟨⟨u, hu⟩, rfl⟩) (mem_sup_right (inv_mem hyM))
+    exact mul_mem (Subgroup.mem_sup_left ⟨⟨u, hu⟩, rfl⟩) (Subgroup.mem_sup_right (inv_mem hyM))
   have hfwd : ∀ q ∈ Q₂, ∀ w ∈ W ⊓ Q₂, q * w * q⁻¹ ∈ W ⊓ Q₂ := by
     rintro q hq w ⟨hwW, hwQ⟩
     refine ⟨?_, Q₂.mul_mem (Q₂.mul_mem hq hwQ) (Q₂.inv_mem hq)⟩

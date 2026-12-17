@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33A
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,7 +17,7 @@ variable {M : Subgroup X} {r : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* altern
 
 theorem IsPermAction.le_coreActionKernel_of_fix (hρ : IsPermAction θ ρ) [Finite X] {a : X}
     (ha : a ∈ normalizer (M : Set X)) (ha2 : a * a = 1)
-    (h5 : 5 ≤ r - (ρ ⟨a, ha⟩).support.card) {Y : Subgroup X} (hYN : Y ≤ normalizer (M : Set X))
+    (h5 : 5 ≤ r - (ρ ⟨a, ha⟩).supportFinset.card) {Y : Subgroup X} (hYN : Y ≤ normalizer (M : Set X))
     (hYO : Y ≤ (pPrimeCore 2 (centralizer ({a} : Set X))).map
       (centralizer ({a} : Set X)).subtype) :
     Y ≤ UnbalancedLayer.coreActionKernel M := by
@@ -32,7 +34,7 @@ theorem IsPermAction.le_coreActionKernel_of_fix (hρ : IsPermAction θ ρ) [Fini
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hOaCa : Oa ≤ Ca := map_subtype_le _
   have hOanorm : ∀ g ∈ Ca, ∀ z ∈ Oa, g * z * g⁻¹ ∈ Oa := fun g hg z hz =>
-    (mem_normalizer_iff.mp (Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hg) z).mp hz
+    (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hg) z).mp hz
   set π : ↥M →* alternatingGroup (Fin r) :=
     θ.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 ↥M)) with hπdef
   have hπ : ∀ x : ↥M, π x = θ (x : ↥M ⧸ pPrimeCore 2 ↥M) := fun _ => rfl
@@ -134,7 +136,7 @@ theorem IsPermAction.le_coreActionKernel_of_fix (hρ : IsPermAction θ ρ) [Fini
       rw [mul_assoc, swap_mul_comm_of_involution hσ2 z, ← mul_assoc,
         swap_mul_comm_of_involution hσ2 x, mul_assoc]
     exact hcomm' ⟨_, hbA⟩ hbσ
-  have hfix : ∀ x ∈ σ.support, ρy x = x := fun x hx =>
+  have hfix : ∀ x ∈ σ.supportFinset, ρy x = x := fun x hx =>
     apply_eq_of_odd_commute_pairs hσ2 hyc hyodd hpairs hx
   have hρy : ρy = 1 := eq_one_of_commute_fixAlt hfix (by omega) hcomm
   exact hρ.mem_coreActionKernel hyN hρy

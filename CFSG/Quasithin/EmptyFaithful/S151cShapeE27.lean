@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeD10
 public import CFSG.Quasithin.Recognition.F112WLocal2
 public import CFSG.GH74.BNPair.L15Maschke
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -124,25 +130,6 @@ private theorem e27_card_nine {P Φ W : Subgroup (MulAut V)} (hP27 : Nat.card P 
   interval_cases n <;> omega
 
 omit [Finite V] in
-private theorem e27_inv_eq (hsq : ∀ v : V, v ^ 2 = 1) (x : V) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hsq x)
-
-omit [Finite V] in
-private theorem e27_sq_apply (hsq : ∀ v : V, v ^ 2 = 1) {g : MulAut V} (hg3 : g ^ 3 = 1)
-    (hf : ∀ v : V, g v = v → v = 1) (v : V) : (g ^ 2) v = v * g v := by
-  have e3 : ∀ u : V, g ((g ^ 2) u) = u := by
-    intro u
-    have := congrArg (fun m : MulAut V => m u) hg3
-    simpa [pow_succ'] using this
-  have e2 : g (g v) = (g ^ 2) v := by rw [pow_two]; rfl
-  have h1 : g (v * g v * (g ^ 2) v) = v * g v * (g ^ 2) v := by
-    rw [map_mul, map_mul, e3 v, e2]
-    ac_rfl
-  have h2 := hf _ h1
-  have h3 : (g ^ 2) v = (v * g v)⁻¹ := eq_inv_of_mul_eq_one_right h2
-  rw [h3, e27_inv_eq hsq]
-
-omit [Finite V] in
 private theorem e27_eq_of_fpf (hsq : ∀ v : V, v ^ 2 = 1) {a w : MulAut V} (ha3 : a ^ 3 = 1)
     (hw3 : w ^ 3 = 1) (hcomm : w * a = a * w) (hfa : ∀ v : V, a v = v → v = 1)
     (hfw : ∀ v : V, w v = v → v = 1) (hfwa : ∀ v : V, (w * a) v = v → v = 1) : a = w := by
@@ -150,9 +137,9 @@ private theorem e27_eq_of_fpf (hsq : ∀ v : V, v ^ 2 = 1) {a w : MulAut V} (ha3
   have hwa3 : (w * a) ^ 3 = 1 := by rw [hC.mul_pow, hw3, ha3, mul_one]
   have hsq2 : (w * a) ^ 2 = w ^ 2 * a ^ 2 := hC.mul_pow 2
   refine MulEquiv.ext fun v => ?_
-  have e1 := e27_sq_apply hsq ha3 hfa
-  have e2 := e27_sq_apply hsq hw3 hfw
-  have e3 := e27_sq_apply hsq hwa3 hfwa
+  have e1 := S3mod_a_sq hsq ha3 hfa
+  have e2 := S3mod_a_sq hsq hw3 hfw
+  have e3 := S3mod_a_sq hsq hwa3 hfwa
   have key : v * w v * (a v * w (a v)) = v * w (a v) := by
     calc v * w v * (a v * w (a v)) = (w ^ 2) ((a ^ 2) v) := by
           rw [e1 v, map_mul, e2 v, e2 (a v)]
@@ -164,7 +151,7 @@ private theorem e27_eq_of_fpf (hsq : ∀ v : V, v ^ 2 = 1) {a w : MulAut V} (ha3
       _ = v * w (a v) := key
   have key3 : w v * a v = 1 := mul_left_cancel key2
   have key4 : a v = (w v)⁻¹ := eq_inv_of_mul_eq_one_right key3
-  rw [key4, e27_inv_eq hsq]
+  rw [key4, inv_eq_self_of_exp hsq]
 
 private theorem e27_fixV_frattiniIn (hsq : ∀ v : V, v ^ 2 = 1) {P : Subgroup (MulAut V)}
     (hP27 : Nat.card P = 27) (hexp : ∀ f ∈ P, f ^ 3 = 1)
@@ -189,7 +176,7 @@ private theorem e27_fixV_frattiniIn (hsq : ∀ v : V, v ^ 2 = 1) {P : Subgroup (
     exact hv z hz
   intro z hz hz1 v hzv
   have hzp : Subgroup.zpowers z = frattiniIn P := zpowers_eq_of_prime_card hΦ3 hz hz1
-  have hv : v ∈ fixV (Subgroup.zpowers z) := mem_fixV_zpowers_iff.mpr hzv
+  have hv : v ∈ fixV (Subgroup.zpowers z) := mem_fixV_zpowers_iff_apply.mpr hzv
   rw [hzp, hfixΦ, Subgroup.mem_bot] at hv
   exact hv
 
@@ -230,17 +217,6 @@ private theorem e27_exists_fixed (hsq : ∀ v : V, v ^ 2 = 1) {P : Subgroup (Mul
     rw [h3, h2, map_one]
   have heq := e27_eq_of_fpf hsq (hexp a haP) (hexp _ hwP) hwc hfa hfw hfwa
   exact haΦ (heq ▸ hwΦ)
-
-omit [Finite V] in
-private theorem e27_le_normalizer {Tb S : Subgroup (MulAut V)}
-    (hS : ∀ τ ∈ Tb, ∀ x ∈ S, τ * x * τ⁻¹ ∈ S) :
-    Tb ≤ Subgroup.normalizer (S : Set (MulAut V)) := by
-  intro τ hτ
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨hS τ hτ y, fun hy => ?_⟩
-  have := hS τ⁻¹ (Tb.inv_mem hτ) _ hy
-  simpa [mul_assoc] using this
 
 private theorem e27_coprime {Tb : Subgroup (MulAut V)} (hTb : IsPGroup 2 Tb) :
     Nat.Coprime 3 (Nat.card Tb) := by
@@ -352,7 +328,7 @@ private theorem e27_irred {X Tb Xc : Subgroup (MulAut V)} (h : Setting151c X Tb 
     calc y * (τ * x * τ⁻¹) = τ * ((τ⁻¹ * y * τ⁻¹⁻¹) * x) * τ⁻¹ := by group
       _ = τ * (x * (τ⁻¹ * y * τ⁻¹⁻¹)) * τ⁻¹ := by rw [h1]
       _ = (τ * x * τ⁻¹) * y := by group
-  refine ⟨hΦlt, e27_le_normalizer hTbP, e27_le_normalizer hTbΦ, ?_⟩
+  refine ⟨hΦlt, le_normalizer_of_conj' hTbP, le_normalizer_of_conj' hTbΦ, ?_⟩
   intro W hΦW hWP hTbW'
   by_contra hne
   obtain ⟨hne1, hne2⟩ := not_or.mp hne
@@ -379,7 +355,7 @@ private theorem e27_irred {X Tb Xc : Subgroup (MulAut V)} (h : Setting151c X Tb 
   have hfixne : ∀ q ∈ P, q ∉ frattiniIn P → fixV (Subgroup.zpowers q) ≠ ⊥ := by
     intro q hqP hqΦ hbot
     obtain ⟨v, hv1, hv⟩ := e27_exists_fixed h.sq hP27 hexp hnc hfix hrk hqP hqΦ
-    have : v ∈ fixV (Subgroup.zpowers q) := mem_fixV_zpowers_iff.mpr hv
+    have : v ∈ fixV (Subgroup.zpowers q) := mem_fixV_zpowers_iff_apply.mpr hv
     rw [hbot, Subgroup.mem_bot] at this
     exact hv1 this
   have hq₁Xc : Subgroup.zpowers q₁ ≤ Xc :=
@@ -409,7 +385,7 @@ private theorem e27_irred {X Tb Xc : Subgroup (MulAut V)} (h : Setting151c X Tb 
   have htop : H.subgroupOf P ⊔ frattini ↥P = ⊤ := by
     rw [← hcomap]
     exact eq_top_iff.mpr fun y _ => hgen y.2
-  have hHtop : H.subgroupOf P = ⊤ := CFSG.lemma_1_7_a (p := 3) _ htop
+  have hHtop : H.subgroupOf P = ⊤ := frattini_nongenerating_of_isPGroup (p := 3) _ htop
   have hPH : P ≤ H := fun y hy => by
     have : (⟨y, hy⟩ : ↥P) ∈ H.subgroupOf P := by rw [hHtop]; exact Subgroup.mem_top _
     exact this
@@ -592,11 +568,6 @@ private theorem e27_zpowers_inv {z : MulAut V} (hz3 : z ^ 3 = 1) {B : Subgroup V
     rw [this]
     exact hzB _ (hzB _ hb)
 
-omit [Finite V] in
-private theorem e27_zpowers_fix {y : MulAut V} {v : V} (hv : y v = v) :
-    ∀ g ∈ Subgroup.zpowers y, g v = v := fun g hg =>
-  (mem_fixV_zpowers_iff.mpr hv) g hg
-
 private theorem e27_zpowers_triv_mod {y : MulAut V} {H : Subgroup V}
     (hy : ∀ v : V, y v * v⁻¹ ∈ H) :
     ∀ g ∈ Subgroup.zpowers y, ∀ w : V, g w * w⁻¹ ∈ H := by
@@ -671,7 +642,7 @@ private theorem e27_cube_eq_one (hsq : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V
     rw [Nat.card_zpowers, hzord]
     norm_num
   have hfixz : fixV (Subgroup.zpowers z) = ⊥ :=
-    (Subgroup.eq_bot_iff_forall _).2 fun v hv => hzf v (mem_fixV_zpowers_iff.mp hv)
+    (Subgroup.eq_bot_iff_forall _).2 fun v hv => hzf v (mem_fixV_zpowers_iff_apply.mp hv)
   have hmod : ∀ B : Subgroup V, (∀ b ∈ B, z b ∈ B) → Nat.card B ≡ 1 [MOD 3] := fun B hB =>
     card_invariant_modEq hPz hfixz (e27_zpowers_inv hz3 hB)
   set φ : V →* V := e27_diff t with hφ
@@ -762,7 +733,7 @@ private theorem e27_cube_eq_one (hsq : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V
     rintro _ ⟨g, hg, w, -, rfl⟩
     exact e27_zpowers_triv_mod hy₁H g hg w
   have hLC : L ≤ ⊤ ⊓ fixV P₁ := fun ℓ hℓ =>
-    ⟨Subgroup.mem_top _, mem_fixV_zpowers_iff.mpr (hy₁L ℓ hℓ)⟩
+    ⟨Subgroup.mem_top _, mem_fixV_zpowers_iff_apply.mpr (hy₁L ℓ hℓ)⟩
   have hDL : D ⊓ L = ⊥ := by
     refine eq_bot_iff.mpr fun x hx => ?_
     have : x ∈ D ⊓ (⊤ ⊓ fixV P₁) := ⟨hx.1, hLC hx.2⟩
@@ -772,7 +743,7 @@ private theorem e27_cube_eq_one (hsq : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V
   have hDy₁ : ∀ d ∈ D, y₁ d ∈ D := e27_commSub_inv rfl
   have hDmod := hmod D hDz
   have hDLcard : Nat.card ↥(D ⊔ L) = Nat.card D * Nat.card L :=
-    card_sup_of_normalizes (fun x _ => by
+    inv_card_sup (fun x _ => by
       rw [Subgroup.mem_normalizer_iff]
       intro h
       simp) hDL
@@ -832,24 +803,6 @@ section Odd27Group151c
 variable {V : Type} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-private theorem e27_mem_zpowers_sq {t x : MulAut V} (ht2 : t ^ 2 = 1) (hx : x ∈ Subgroup.zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h : t ^ n = t ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul]
-    have h2 : t ^ (2 : ℤ) = 1 := by exact_mod_cast ht2
-    rw [h2, one_zpow, mul_one]
-  have hr : n % 2 = 0 ∨ n % 2 = 1 := by omega
-  rcases hr with hr | hr
-  · left
-    rw [h, hr]
-    simp
-  · right
-    rw [h, hr]
-    simp
-
-omit [Finite V] in
 private theorem e27_mem_sup_zpowers {P : Subgroup (MulAut V)} {t j : MulAut V} (ht2 : t ^ 2 = 1)
     (htP : ∀ f ∈ P, t * f * t⁻¹ ∈ P) (hj : j ∈ P ⊔ Subgroup.zpowers t) :
     j ∈ P ∨ ∃ p ∈ P, j = p * t := by
@@ -860,7 +813,7 @@ private theorem e27_mem_sup_zpowers {P : Subgroup (MulAut V)} {t j : MulAut V} (
   refine Subgroup.closure_induction (p := fun j _ => j ∈ P ∨ ∃ p ∈ P, j = p * t) ?_ ?_ ?_ ?_ hj'
   · rintro x (hx | hx)
     · exact Or.inl hx
-    · rcases e27_mem_zpowers_sq ht2 hx with rfl | rfl
+    · rcases w1369_mem_zpowers_two ht2 hx with rfl | rfl
       · exact Or.inl P.one_mem
       · exact Or.inr ⟨1, P.one_mem, by simp⟩
   · exact Or.inl P.one_mem
@@ -1055,7 +1008,7 @@ private theorem e27_false_of_cube_one {X : Subgroup (MulAut V)} (hX : IsQuotient
     have : y ∈ Subgroup.zpowers g := by rw [hgp]; exact Subgroup.mem_zpowers y
     exact (Subgroup.zpowers_le.mpr hg.1) this
   have hQcard : Nat.card Q = 81 := by
-    rw [hQ, card_sup_of_normalizes hyNorm hinf, hP27, hzy_card]
+    rw [hQ, inv_card_sup hyNorm hinf, hP27, hzy_card]
   have hQp : IsPGroup 3 Q := IsPGroup.of_card (n := 4) (by rw [hQcard]; norm_num)
   have hPQ : P ≤ Q := le_sup_left
   have hyQ : y ∈ Q := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
@@ -1088,12 +1041,12 @@ private theorem e27_false_of_cube_one {X : Subgroup (MulAut V)} (hX : IsQuotient
       exact Q.inv_mem ha
   have hAn : ∀ a ∈ Subgroup.zpowers t, ∀ q ∈ Q, a * q * a⁻¹ ∈ Q := by
     intro a ha q hq
-    rcases e27_mem_zpowers_sq ht2 ha with rfl | rfl
+    rcases w1369_mem_zpowers_two ht2 ha with rfl | rfl
     · simpa using hq
     · exact htQ q hq
   have hfaith : ∀ a ∈ Subgroup.zpowers t, (∀ q ∈ Q, a * q = q * a) → a = 1 := by
     intro a ha hcomm
-    rcases e27_mem_zpowers_sq ht2 ha with h | h
+    rcases w1369_mem_zpowers_two ht2 ha with h | h
     · exact h
     · exfalso
       rw [h] at hcomm
@@ -1115,7 +1068,7 @@ private theorem e27_false_of_cube_one {X : Subgroup (MulAut V)} (hX : IsQuotient
       exact hab (((e27_mem_frattiniIn_iff hP27 hexp ⟨a, haP, b, hbP, hab⟩).1 (hall b hbP)).2 a haP)
   have hcyc : IsCyclic ↥(Q ⊓ Subgroup.centralizer ({t} : Set (MulAut V))) :=
     isCyclic_inf_centralizer_of_faithful (X := X) (P := Q) (A := Subgroup.zpowers t) (p := 3)
-      (by norm_num) hQX hQp (isElemAbelian2_zpowers151c ht2) (Subgroup.zpowers_le.mpr htX) hAn hX
+      (by norm_num) hQX hQp (StabLat.isElemAbelian2_zpowers ht2) (Subgroup.zpowers_le.mpr htX) hAn hX
       hfaith (a := t) (Subgroup.mem_zpowers t) ht1
   set K : Subgroup (MulAut V) := Q ⊓ Subgroup.centralizer ({t} : Set (MulAut V)) with hK
   have hzK : z ∈ K := ⟨hPQ hzP, Subgroup.mem_centralizer_iff.mpr fun h hh => by

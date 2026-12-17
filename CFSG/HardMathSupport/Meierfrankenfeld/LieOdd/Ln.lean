@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.LnDim
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.LnOrder
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.LnArith
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderBound
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem noIrrFFOffender_lie_A {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.A r
   let π : ↥L →* CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL (r + 1) K :=
     eL.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥L))
   have hπ : Function.Surjective π := eL.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : π.ker = Subgroup.center ↥L := CFSG.SectionRank.OddCover.ker_comp_mk'_center eL
+  have hker : π.ker = Subgroup.center ↥L := ker_comp_mk'_center eL
   have hdim := two_pow_le_card_of_psln hW hp hK (by omega) π hπ hker.le (hker ▸ hzp)
   have hord := card_sup_le_of_psln hW hK (by omega) hperf hirr eL hEN hel
   by_contra hcon

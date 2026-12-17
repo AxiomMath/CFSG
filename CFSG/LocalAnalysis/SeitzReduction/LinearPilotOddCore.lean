@@ -178,14 +178,6 @@ theorem conj_mem_map_subtype_of_normal {C : Subgroup G} {M : Subgroup C} (hM : M
   obtain ⟨m, hm, rfl⟩ := hp
   exact ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹, hM.conj_mem m hm _, rfl⟩
 
-theorem map_oddCore_le_oddCore_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A]
-    (φ : A ≃* B) : (CFSG.oddCore A).map φ.toMonoidHom ≤ CFSG.oddCore B :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.normal_odd_le_oddCore _
-    ((CFSG.oddCore_normal A).map _ φ.surjective)
-    (by
-      rw [Subgroup.card_map_of_injective φ.injective]
-      exact CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd)
-
 end Generic
 
 section GeneralLinear
@@ -238,7 +230,7 @@ theorem exists_orderOf_eq_two_mem_linearSpecialBlock [CharP k 2]
     intro h1
     have h2 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin m) (AdjoinRoot h) =>
       (A : Matrix (Fin m) (Fin m) (AdjoinRoot h)) ⟨0, by omega⟩ ⟨1, by omega⟩) h1
-    simp [hT, Matrix.SpecialLinearGroup.transvection_coe, hij] at h2
+    simp [hT, hij] at h2
   refine ⟨g.1, g.2, orderOf_eq_prime ?_ ?_⟩
   · have h1 : g ^ 2 = 1 := by
       apply linearSpecialBlockRestrict_injective hsq
@@ -356,36 +348,6 @@ section Projective
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {n : ℕ} {K : Type*} [Field K]
-
-theorem odd_card_scalars [Finite K] [CharP K 2] : Odd (Nat.card (scalars n K)) := by
-  rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-  intro h2
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := scalars n K) 2 h2
-  obtain ⟨c, -, hgc⟩ := g.2
-  have hg2 : g ^ 2 = 1 := hg ▸ pow_orderOf_eq_one g
-  have hg1 : g = 1 := by
-    rcases Nat.eq_zero_or_pos n with hn | hn
-    · subst hn
-      exact Subtype.ext (Subtype.ext (Matrix.ext fun i _ => i.elim0))
-    · have : NeZero n := ⟨hn.ne'⟩
-      have hc2 : (c : K) ^ 2 = 1 := by
-        have h := congrArg (fun y : scalars n K =>
-          ((y : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) 0 0) hg2
-        change ((g : Matrix.SpecialLinearGroup (Fin n) K) ^ 2).val 0 0 =
-          (1 : Matrix (Fin n) (Fin n) K) 0 0 at h
-        rw [Matrix.SpecialLinearGroup.coe_pow, hgc, ← map_pow, Matrix.scalar_apply,
-          Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h
-        exact h
-      have hc1 : (c : K) = 1 := by
-        have h := sub_pow_char (p := 2) (c : K) 1
-        rw [hc2, one_pow, sub_self] at h
-        exact sub_eq_zero.1 ((pow_eq_zero_iff (by norm_num)).1 h)
-      apply Subtype.ext
-      apply Subtype.ext
-      change (g : Matrix.SpecialLinearGroup (Fin n) K).val = 1
-      rw [hgc, hc1, map_one]
-  rw [hg1, orderOf_one] at hg
-  exact absurd hg (by norm_num)
 
 theorem commute_oddCore_centralizer_singleton [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     {x : projectiveSL n K} (hx : Odd (orderOf x)) {z : projectiveSL n K}
@@ -537,7 +499,7 @@ theorem commute_oddCore_centralizer_of_mulEquiv [Finite K] [CharP K 2] (hK : 4 �
   have hze' : (φ z) ^ 2 ^ e = 1 := by rw [← map_pow, hze, map_one]
   intro w hw
   have hw' : ψ w ∈ CFSG.oddCore (centralizer (X' : Set (projectiveSL n K))) :=
-    map_oddCore_le_oddCore_of_mulEquiv ψ ⟨w, hw, rfl⟩
+    Wreathed.OddEigenCyclicActor.oddCore_map_equiv_le ψ ⟨w, hw, rfl⟩
   have h1 := commute_oddCore_centralizer_of_pow_eq_one hK hXc' hXodd' (hcen z hzX) hze' (ψ w) hw'
   apply φ.injective
   rw [map_mul, map_mul]
@@ -591,7 +553,7 @@ theorem map_oddCore_inf_centralizer_le_centralizer [Finite K] [CharP K 2] (hK : 
   have : Finite (L ⊓ centralizer (X : Set G) : Subgroup G) := Finite.of_equiv _ ψ.symm.toEquiv
   rintro _ ⟨w, hw, rfl⟩
   have hw' : ψ w ∈ CFSG.oddCore (centralizer (X₀ : Set L)) :=
-    map_oddCore_le_oddCore_of_mulEquiv ψ ⟨w, hw, rfl⟩
+    Wreathed.OddEigenCyclicActor.oddCore_map_equiv_le ψ ⟨w, hw, rfl⟩
   have h1 := commute_oddCore_centralizer_of_mulEquiv hK φ hXc₀ hXodd₀ hzX₀ hz₀ (ψ w) hw'
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact congrArg Subtype.val h1

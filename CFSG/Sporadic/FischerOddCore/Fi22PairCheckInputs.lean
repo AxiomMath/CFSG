@@ -1,11 +1,11 @@
 module
 
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22QCheckInputs
 public import Certificates.Data.CFSGNative.ONSchreier.Tools
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheck
 public meta import CFSG.Sporadic.FischerOddCore.Fi22QCheckInputs
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
+public import Certificates.Certificate2068
+public meta import Certificates.Certificate2068
 
 public section
 

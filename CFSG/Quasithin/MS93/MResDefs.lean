@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S46Qj
 public import CFSG.Quasithin.MS93.ASSL3
 public import CFSG.Quasithin.MS93.S34FDesc
 public import CFSG.Quasithin.MS93.S45IV
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem card_eq_two_of_via (h : PUHyp M T L) (hL : NotSL3Big L) {F : Type} [Fiel
 
 theorem not_isSL3UEven (h : PUHyp M T L) (hL : NotSL3Big L) : ¬ S34F.IsSL3UEven M T L := by
   rintro ⟨-, -, m, F, _, _, α, hcard, hα, -⟩
-  have h2 := card_eq_two_of_surjective h hL (n := 2 * m) (by rw [hcard, S34F.four_pow_eq]) hα
+  have h2 := card_eq_two_of_surjective h hL (n := 2 * m) (by rw [hcard, four_pow]) hα
   rw [hcard] at h2
   rcases m with _ | m
   · rw [pow_zero] at h2

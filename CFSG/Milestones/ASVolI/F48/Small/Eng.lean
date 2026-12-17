@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.F48.Small.Core
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -85,11 +88,6 @@ theorem burnsideF48s_e_mul_eq (hG : burnsideF48s_eRec G LS LSi) {w₁ w₂ w₃ 
   have h' := burnsideF48s_e_repL_mul hG w₃ w₄
   rw [← h] at h'
   exact eq_of_repL (burnsideF48s_e_repL_mul hG w₁ w₂) h'
-
-theorem burnsideF48s_e_getD_map {α β : Type*} (f : α → β) (l : List α) {i : ℕ}
-    (hi : i < l.length) (d : β) (d' : α) : (l.map f).getD i d = f (l.getD i d') := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ hi]
-  simp
 
 theorem burnsideF48s_e_getD_mem {α : Type*} (l : List α) {i : ℕ} (hi : i < l.length) (d : α) :
     l.getD i d ∈ l := by
@@ -450,24 +448,6 @@ open CFSG.ASVolI.ChF
 variable {N n : ℕ} {X : Subgroup (Equiv.Perm (Fin N))} {G : Fin n → ↥X} {LS LSi : List (List ℕ)}
   {P1 P2 K : Subgroup ↥X} {P1W P2W KW R1 R2 TW U V W : List (List (Fin n × Bool))} {m : ℕ}
 
-theorem burnsideF48s_e_conj_inv_mem {H : Type*} [Group H] {L : Subgroup H} [Finite ↥L] {a : H}
-    (h : ∀ k ∈ L, a * k * a⁻¹ ∈ L) : ∀ k ∈ L, a⁻¹ * k * a ∈ L := by
-  have hle : L.map (MulAut.conj a).toMonoidHom ≤ L := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have heq : L.map (MulAut.conj a).toMonoidHom = L :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj a).injective])
-  intro k hk
-  rw [← heq] at hk
-  obtain ⟨k₁, hk₁, e⟩ := hk
-  have e' : a⁻¹ * k * a = k₁ := by
-    rw [← e]
-    show a⁻¹ * (a * k₁ * a⁻¹) * a = k₁
-    group
-  rw [e']
-  exact hk₁
-
 theorem burnsideF48s_e_core_conj (hM : burnsideF48s_EModel G LS LSi P1 P2 K P1W P2W KW R1 R2)
     (hC : burnsideF48s_ECands G LS LSi P1 P2 P1W P2W KW R1 R2 TW U V W m)
     {Y : Type} [Group Y] (f₁ : ↥P1 →* Y) (f₂ : ↥P2 →* Y)
@@ -568,10 +548,6 @@ theorem burnsideF48s_e_ecore_multi {r : ℕ} {Ks : Fin r → Subgroup ↥X}
   exact burnsideF48s_e_core_conj (hMs j) (hCs j) f₁ f₂ h12 hgen hcard hK''le ht hiff hx hx2 hxK hxx
     hy hy1 hyK hyy hc hrel
 
-theorem burnsideF48s_e_range_comp {A B C : Type*} [Group A] [Group B] [Group C] (g : B →* C)
-    (e : A ≃* B) : (g.comp e.toMonoidHom).range = g.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 e.surjective, ← MonoidHom.range_eq_map]
-
 theorem burnsideF48s_e_qe_of_core {Q : Subgroup ↥X → Prop} (hcore : burnsideF48s_ECore P1 P2 m Q)
     {E : Type} [Group E] [Finite E] {M₁ M₂ : Subgroup E} (θ : ↥X ≃* E)
     {A₁ A₂ : Subgroup ↥X} (hA : (A₁ = P1 ∧ A₂ = P2) ∨ (A₁ = P2 ∧ A₂ = P1))
@@ -625,8 +601,8 @@ theorem burnsideF48s_e_qe_of_core {Q : Subgroup ↥X → Prop} (hcore : burnside
     have hf12 : ∀ (t : ↥X) (h : t ∈ P1 ⊓ P2), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩ := fun t h =>
       h12β (θ t) _ _
     have hfgen : f₁.range ⊔ f₂.range = ⊤ := by
-      rw [show f₁.range = β.φ1.range from burnsideF48s_e_range_comp _ _,
-        show f₂.range = β.φ2.range from burnsideF48s_e_range_comp _ _]
+      rw [show f₁.range = β.φ1.range from range_comp_mulEquiv _ _,
+        show f₂.range = β.φ2.range from range_comp_mulEquiv _ _]
       exact β.gen
     obtain ⟨x, hx, hxa⟩ := hpre hM1 a
     obtain ⟨y, hy, hyb⟩ := hpre hM2 b
@@ -665,10 +641,10 @@ theorem burnsideF48s_e_qe_of_core {Q : Subgroup ↥X → Prop} (hcore : burnside
     have hf12 : ∀ (t : ↥X) (h : t ∈ P1 ⊓ P2), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩ := fun t h =>
       (h12β (θ t) _ _).symm
     have hfgen : f₁.range ⊔ f₂.range = ⊤ := by
-      rw [show f₁.range = β.φ2.range from burnsideF48s_e_range_comp _ _,
-        show f₂.range = β.φ1.range from burnsideF48s_e_range_comp _ _, sup_comm]
+      rw [show f₁.range = β.φ2.range from range_comp_mulEquiv _ _,
+        show f₂.range = β.φ1.range from range_comp_mulEquiv _ _, sup_comm]
       exact β.gen
-    have haK' := burnsideF48s_e_conj_inv_mem haK
+    have haK' := conj_inv_mem_of_conj_mem haK
     have hd : (a : E)⁻¹ * c * a ∈ K' := haK' _ hcK
     have hdM := hK'le hd
     obtain ⟨x, hx, hxb⟩ := hpre hM2 b
@@ -793,7 +769,7 @@ theorem burnsideF48s_e_card_sylow {E : Type} [Group E] [Finite E] {p : ℕ} [hp 
     exact (mul_ne_zero (pow_ne_zero _ hp.out.ne_zero) ha0) h1.symm
   have hf : (S.relIndex Gp * p ^ n).factorization p = (p ^ k * a).factorization p := by rw [h1]
   rw [Nat.factorization_mul hi0 (pow_ne_zero _ hp.out.ne_zero),
-    Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) ha0, Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) ha0, add_apply, add_apply,
     Nat.factorization_pow_self hp.out, Nat.factorization_pow_self hp.out,
     Nat.factorization_eq_zero_of_not_dvd hidx, Nat.factorization_eq_zero_of_not_dvd ha] at hf
   rw [hn]

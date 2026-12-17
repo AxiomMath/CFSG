@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127DegGamma
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127DegNorm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellShort
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -51,8 +56,8 @@ theorem conj_blockU_comm {P T K : Subgroup G} (hP : CharTwo P) (hTP : T ≤ P)
   · have hB1 : IsBlock2 P (conjByElt t K) := IsBlock2.conjByElt_of_mem hK (hTP ht)
     have hB2 : IsBlock2 P (conjByElt t' K) := IsBlock2.conjByElt_of_mem hK (hTP ht')
     have hcomm := distinctBlocksCommuteStatement P (conjByElt t K) (conjByElt t' K) hP hB1 hB2 h
-    have huK : u ∈ K := C1.blockQ_le K (C1.blockU_le_blockQ hK.1 hu)
-    have hu'K : u' ∈ K := C1.blockQ_le K (C1.blockU_le_blockQ hK.1 hu')
+    have huK : u ∈ K := Setup.Campbell.blockQ_le_self K (H13.Ch4.G2Ru.blockU_le_blockQ hK.1 hu)
+    have hu'K : u' ∈ K := Setup.Campbell.blockQ_le_self K (H13.Ch4.G2Ru.blockU_le_blockQ hK.1 hu')
     have hx : t * u * t⁻¹ ∈ conjByElt t K := by
       rw [mem_conjByElt]
       have e : t⁻¹ * (t * u * t⁻¹) * t = u := by group
@@ -63,7 +68,7 @@ theorem conj_blockU_comm {P T K : Subgroup G} (hP : CharTwo P) (hTP : T ≤ P)
       have e : t'⁻¹ * (t' * u' * t'⁻¹) * t' = u' := by group
       rw [e]
       exact hu'K
-    exact Deg.fh7_mul_comm_of_comm_eq_bot hcomm hx hy
+    exact comm_of_commutator_eq_bot hcomm hx hy
 
 theorem isElemAbelian_W0 {P T K : Subgroup G} (hP : CharTwo P) (hTP : T ≤ P)
     (hK : IsBlock2 P K) : IsElemAbelian 2 (W0 T K) := by
@@ -78,7 +83,7 @@ theorem isElemAbelian_W0 {P T K : Subgroup G} (hP : CharTwo P) (hTP : T ≤ P)
     rw [sq]
     calc t * u * t⁻¹ * (t * u * t⁻¹) = t * (u * u) * t⁻¹ := by group
       _ = 1 := by simp [huu]
-  have hcomm := Deg.fh7_closure_comm hScomm
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hScomm
   have hsq := Deg.fh7_closure_sq hScomm hSsq
   exact C5.isElemAbelian_two_iff.2 ⟨hcomm, hsq⟩
 
@@ -107,8 +112,8 @@ theorem K_le_normalizer_W0 {P T K : Subgroup G} (hP : CharTwo P) (hTP : T ≤ P)
           rw [mem_conjByElt]
           have e : t⁻¹ * (t * u * t⁻¹) * t = u := by group
           rw [e]
-          exact C1.blockQ_le K (C1.blockU_le_blockQ hK.1 hu)
-        have hc := Deg.fh7_mul_comm_of_comm_eq_bot hcomm hx hk
+          exact Setup.Campbell.blockQ_le_self K (H13.Ch4.G2Ru.blockU_le_blockQ hK.1 hu)
+        have hc := comm_of_commutator_eq_bot hcomm hx hk
         have : k * (t * u * t⁻¹) * k⁻¹ = t * u * t⁻¹ := by
           rw [← hc]; group
         rw [this]
@@ -130,60 +135,6 @@ theorem K_le_normalizer_W0 {P T K : Subgroup G} (hP : CharTwo P) (hTP : T ≤ P)
     have := key k⁻¹ (K.inv_mem hk) _ hx
     simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem three_subgroups_mod' {X Y Z N : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hZ : Z ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set M := Subgroup.normalizer (N : Set G)
-  have hN : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  set π := QuotientGroup.mk' (N.subgroupOf M)
-  have hmap : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf M, B.subgroupOf M⁆, C.subgroupOf M⁆).map M.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔ ⁅⁅(A.subgroupOf M).map π, (B.subgroupOf M).map π⁆,
-        (C.subgroupOf M).map π⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-omit [Finite G] in
-theorem le_normalizer_commutator' {A B X : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [← conjSubgroup_eq_iff_mem_normalizer, C5.conjSubgroup_commutator,
-    C5.conjSubgroup_eq_self (hA hg), C5.conjSubgroup_eq_self (hB hg)]
-
-theorem commutator_lt_self' {T V : Subgroup G} (hT : IsPGroup 2 T) (hVT : V ≤ T)
-    (hTV : T ≤ Subgroup.normalizer (V : Set G)) (hV : V ≠ ⊥) : ⁅V, T⁆ < V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine lt_of_le_of_ne (Subgroup.le_normalizer_iff_commutator_le_left.1 hTV) fun h => hV ?_
-  have hnil : Group.IsNilpotent T := hT.isNilpotent
-  obtain ⟨m, hm⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries T).mp hnil
-  have key : ∀ k, V ≤ T.lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => exact hVT
-    | succ k ih =>
-      rw [Subgroup.lowerCentralSeries_succ, ← h]
-      exact Subgroup.commutator_mono ih le_rfl
-  rw [eq_bot_iff, ← hm]
-  exact key m
-
 theorem pCoreOf_le_centralizer_blockU {P K : Subgroup G} (hK : IsBlock2 P K) :
     pCoreOf 2 P ≤ Subgroup.centralizer (blockU K : Set G) := by
   have hshort : IsShort2 K := hK.1
@@ -196,9 +147,9 @@ theorem pCoreOf_le_centralizer_blockU {P K : Subgroup G} (hK : IsBlock2 P K) :
   have hNn : (N.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNP).2 hPN
   have hN2 : IsPGroup 2 N := pCoreOf_isPGroup 2 P
   have hNK : ⁅N, K⁆ ≤ U := commutator_le_blockU hshort hsub hNP hNn hN2
-  have hUK : U ≤ K := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le K)
+  have hUK : U ≤ K := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.blockQ_le_self K)
   have hUN : U ≤ N :=
-    (C1.blockU_le_blockQ hshort).trans (Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hKP hK.2.2)
+    (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hKP hK.2.2)
   have hNnK : N ≤ Subgroup.normalizer (K : Set G) := by
     rw [Subgroup.le_normalizer_iff_commutator_le_left, Subgroup.commutator_comm]
     exact hNK.trans hUK
@@ -214,15 +165,15 @@ theorem pCoreOf_le_centralizer_blockU {P K : Subgroup G} (hK : IsBlock2 P K) :
   have hNnN : N ≤ Subgroup.normalizer (N : Set G) := Subgroup.le_normalizer
   set A : Subgroup G := ⁅U, N⁆ with hAdef
   have hAU : A ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.1 hNnU
-  have hKnA : K ≤ Subgroup.normalizer (A : Set G) := le_normalizer_commutator' hKnU hKnN
-  have hNnA : N ≤ Subgroup.normalizer (A : Set G) := le_normalizer_commutator' hNnU hNnN
-  have hUnA : U ≤ Subgroup.normalizer (A : Set G) := le_normalizer_commutator' hUnU hUnN
+  have hKnA : K ≤ Subgroup.normalizer (A : Set G) := H13.A5.le_normalizer_commutator hKnU hKnN
+  have hNnA : N ≤ Subgroup.normalizer (A : Set G) := H13.A5.le_normalizer_commutator hNnU hNnN
+  have hUnA : U ≤ Subgroup.normalizer (A : Set G) := H13.A5.le_normalizer_commutator hUnU hUnN
   have hKnA' : K ≤ Subgroup.normalizer ((⁅A, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hKnA hKnK
+    H13.A5.le_normalizer_commutator hKnA hKnK
   have hNnA' : N ≤ Subgroup.normalizer ((⁅A, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hNnA hNnK
+    H13.A5.le_normalizer_commutator hNnA hNnK
   have hUnA' : U ≤ Subgroup.normalizer ((⁅A, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hUnA hUnK
+    H13.A5.le_normalizer_commutator hUnA hUnK
   have hUU : ⁅U, U⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a ha
@@ -237,7 +188,7 @@ theorem pCoreOf_le_centralizer_blockU {P K : Subgroup G} (hK : IsBlock2 P K) :
   have h2 : ⁅⁅N, U⁆, K⁆ ≤ ⁅A, K⁆ := by
     rw [Subgroup.commutator_comm N U]
   have hmain : ⁅⁅U, K⁆, N⁆ ≤ ⁅A, K⁆ :=
-    three_subgroups_mod' hKnA' hNnA' hUnA' h1 h2
+    three_subgroups_mod hKnA' hNnA' hUnA' h1 h2
   have hUKU : ⁅U, K⁆ = U := C1.commutator_blockU hshort
   rw [hUKU] at hmain
   have hAA : A = ⁅A, K⁆ :=
@@ -246,7 +197,7 @@ theorem pCoreOf_le_centralizer_blockU {P K : Subgroup G} (hK : IsBlock2 P K) :
     have hZnorm : K ≤ Subgroup.normalizer (blockZ K : Set G) := fun g hg =>
       C1.mem_normalizer_blockZ (Subgroup.le_normalizer hg)
     have hW'norm : K ≤ Subgroup.normalizer ((A ⊔ blockZ K : Subgroup G) : Set G) := fun g hg =>
-      C1.mem_normalizer_sup (hKnA hg) (hZnorm hg)
+      mem_normalizer_sup' (hKnA hg) (hZnorm hg)
     have hZU : blockZ K ≤ U := inf_le_left
     rcases hshort.2.2.2.2.2 (A ⊔ blockZ K) le_sup_right (sup_le hAU hZU) hW'norm with h | h
     · have hAZ : A ≤ blockZ K := le_sup_left.trans h.le
@@ -261,7 +212,7 @@ theorem pCoreOf_le_centralizer_blockU {P K : Subgroup G} (hK : IsBlock2 P K) :
         have := hshort.2.2.2.2.1
         rw [← hUdef, hb] at this
         exact not_lt_bot this
-      have hlt := commutator_lt_self' hN2 hUN hNnU hUne
+      have hlt := commutator_lt_self hN2 hUN hNnU hUne
       rw [← hAdef, hAeq] at hlt
       exact lt_irrefl _ hlt
   have hcomm : ⁅N, U⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hAbot
@@ -386,7 +337,7 @@ theorem isTwoReducedIn_W0 {P T M K : Subgroup G} (hmp : MinParabolic P T M) (hP 
   have hDC : C ≤ D ⊔ C := le_sup_right
   have hDP' : D ⊔ C ≤ P := sup_le hDP hCP
   have hDn' : P ≤ Subgroup.normalizer ((D ⊔ C : Subgroup G) : Set G) := fun g hg =>
-    C1.mem_normalizer_sup (hDn hg) (hPnC hg)
+    mem_normalizer_sup' (hDn hg) (hPnC hg)
   have h2pow : ∀ x ∈ D ⊔ C, ∃ k : ℕ, x ^ 2 ^ k ∈ C := by
     intro x hx
     obtain ⟨d, hd, c, hc, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_le_normalizer

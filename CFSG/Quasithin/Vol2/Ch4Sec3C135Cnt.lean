@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Rep
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Tri
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135VEl
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -85,17 +87,6 @@ theorem q2_nat (g : ↥L) (q : ↥(c134Q G₀ L)) :
 end Adapted
 
 end Hyp135
-
-theorem le_normalizer_bot (A : Subgroup G) : A ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) :=
-  fun g _ => Subgroup.mem_normalizer_iff.mpr fun h => by
-    simp only [Subgroup.mem_bot]
-    constructor
-    · rintro rfl
-      group
-    · intro h1
-      have : h = g⁻¹ * (g * h * g⁻¹) * g := by group
-      rw [this, h1]
-      group
 
 theorem semi_eq_one {f : Equiv.Perm (Fin 3 → F)} (hadd : ∀ v w, f (v + w) = f v + f w)
     {σ : F ≃+* F} (hσ : ∀ (c : F) v, f (c • v) = σ c • f v)
@@ -182,7 +173,7 @@ theorem offender [Finite G] [Finite F] [CharP F 2] (hTQ : ¬ pCoreOf 2 G₀ ≤ 
       hAL x (hsq x) hlin
     obtain ⟨P', hP₀', hP₂⟩ := lin_dual H.qU C.q2 hAU hAb hAQ hAW (slNat α) hρ hLU hLQ hnat₀
       hnat₂ hAL x (hsq x) hlin
-    have hPP : P' = P := Subtype.ext (matrix_eq_of_mulVec_eq fun v => by rw [← hP₀', hP₀])
+    have hPP : P' = P := Subtype.ext (matrix_eq_of_mulVec fun v => by rw [← hP₀', hP₀])
     exact ⟨P, hP₀, hP₁, fun v => by rw [hP₂, hPP]⟩
 
 end Hyp135.Adapted

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoQuotientClass
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 

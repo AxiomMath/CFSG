@@ -5,6 +5,14 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Orders
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114FSU
 public import CFSG.Quasithin.Vol2.Ch6Remark612
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -16,7 +24,7 @@ open scoped IsMulCommutative
 
 theorem L2_two_adic {n a b : ℕ} (hn : 1 ≤ n) (hb : Odd b)
     (h : 2 ^ n * ((2 ^ n) ^ 2 - 1) = 2 ^ a * b) : n = a ∧ (2 ^ n) ^ 2 - 1 = b := by
-  have ha := eq_of_two_pow_mul_odd (odd_two_pow_pow_sub_one hn (by norm_num)) hb h
+  have ha := eq_of_pow_mul_odd (odd_pow_sub_one_two_pow hn (by norm_num)) hb h
   subst ha
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
@@ -30,7 +38,7 @@ theorem card_SL3_ne_L2_odd {F : Type} [Field F] [Finite F] {k n : ℕ} (hF : Nat
     · exact h0
   rw [L34Orders.card_SL3, hF] at he
   have hodd : Odd (((2 ^ k) ^ 3 - 1) * ((2 ^ k) ^ 2 - 1)) :=
-    (odd_two_pow_pow_sub_one hk (by norm_num)).mul (odd_two_pow_pow_sub_one hk (by norm_num))
+    (odd_pow_sub_one_two_pow hk (by norm_num)).mul (odd_pow_sub_one_two_pow hk (by norm_num))
   have he2 : 2 ^ n * ((2 ^ n) ^ 2 - 1) =
       2 ^ (k * 3) * (((2 ^ k) ^ 3 - 1) * ((2 ^ k) ^ 2 - 1)) := by
     rw [pow_mul]
@@ -67,7 +75,7 @@ theorem card_statedSp_ne_L2_odd {F : Type} [Field F] [Finite F] {k n : ℕ}
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hF,
     show Finset.Icc 1 2 = {1, 2} by rfl, Finset.prod_pair (by norm_num)] at he
   have hodd : Odd (((2 ^ k) ^ (2 * 1) - 1) * ((2 ^ k) ^ (2 * 2) - 1)) :=
-    (odd_two_pow_pow_sub_one hk (by norm_num)).mul (odd_two_pow_pow_sub_one hk (by norm_num))
+    (odd_pow_sub_one_two_pow hk (by norm_num)).mul (odd_pow_sub_one_two_pow hk (by norm_num))
   have he2 : 2 ^ n * ((2 ^ n) ^ 2 - 1) =
       2 ^ (k * 2 ^ 2) * (((2 ^ k) ^ (2 * 1) - 1) * ((2 ^ k) ^ (2 * 2) - 1)) := by
     rw [pow_mul]
@@ -104,27 +112,11 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_ne_one_mem_centralizer {T X : Subgroup G} (hT : IsPGroup 2 T) (hXT : X ≤ T)
-    (hTX : T ≤ Subgroup.normalizer (X : Set G)) (hX : X ≠ ⊥) :
-    ∃ z ∈ X, z ≠ 1 ∧ z ∈ Subgroup.centralizer (T : Set G) := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (X.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hTX
-  have hne : X.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [← Subgroup.map_subgroupOf_eq_of_le hXT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨y, hy.1, fun h1 => hy1 (Subtype.ext (Subtype.ext h1)), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-
 theorem le_normalizer_centralizer_of_le {T L : Subgroup G}
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) := by
   intro t ht
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro c hc
   rw [Subgroup.mem_centralizer_iff] at hc ⊢
   intro l hl
@@ -176,7 +168,7 @@ theorem inf_centralizer_eq_bot {W : Subgroup G} (hWR : W ≤ reducedAggregate (L
   have hTX : T ≤ Subgroup.normalizer
       ((W ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hTW ht) x).mp hx.1,
       (Subgroup.mem_normalizer_iff.mp (hTC ht) x).mp hx.2⟩
@@ -249,16 +241,16 @@ theorem exists_natural_of_odd (hIrr : IrrPlusBaseNonempty) (h323 : Stmt3_2_3)
       · exact card_SL3_ne_L2_odd hF hn1 ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · exact card_statedSp_ne_L2_odd hF hn ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_alt 6 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
         exact L2_odd_ne_360 hn1 (h1.symm.trans (by norm_num [Nat.factorial]))
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_SL4_two] at h1
+        rw [card_SL_four_two] at h1
         exact L2_odd_ne_20160 hn h1.symm
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_SL5_two] at h1
+        rw [card_sl_five_zmod_two] at h1
         exact L2_odd_ne_9999360 hn h1.symm
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [L34Orders.card_alt 7 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
         exact L2_odd_ne_2520 hn1 (h1.symm.trans (by norm_num [Nat.factorial]))
   obtain ⟨hVeq, hTI⟩ := hcase
   obtain ⟨hVLT, hred, -⟩ := h3228 G T L V₀ hfsu

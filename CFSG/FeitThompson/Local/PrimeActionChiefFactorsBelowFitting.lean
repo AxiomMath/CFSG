@@ -12,6 +12,9 @@ public import CFSG.FeitThompson.Local.FittingModuleFaithfulAction
 public import CFSG.FeitThompson.OddOrder.SemidirectReassociation
 public import CFSG.FeitThompson.Representations.ZeroFixedSpacePrimeComplementCentralizes
 public import CFSG.FeitThompson.Representations.PrimeComplementNoFixedVectorCentralizes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -209,7 +212,7 @@ theorem commutator_le_ker_quotientFactorConj [Finite G] [Group.IsSolvable G]
     ((Subgroup.commutator_mono (le_sup_left : P ≤ X) (le_sup_right : R ≤ X)).trans
       (Subgroup.commutator_le_self X)) hy
   have hx : (⟨y, hyX⟩ : ↥X) ∈ (⁅P.subgroupOf X, R.subgroupOf X⁆ : Subgroup ↥X) := by
-    rw [commutator_subgroupOf le_sup_left le_sup_right, Subgroup.mem_subgroupOf]
+    rw [rcs_commutator_subgroupOf le_sup_left le_sup_right, Subgroup.mem_subgroupOf]
     exact hy
   have h1 := eq_one_of_mem_commutator_of_invariants_eq_bot_zmod hoddX hcompl hcop' hRp' hqPR
     _ hCV' hx
@@ -272,7 +275,7 @@ theorem commutator_commutator_le_of_isChiefFactor_le_fitting [Finite G] [Group.I
         simpa using h)
       have hqR : ¬ q ∣ Nat.card ↥R := fun hdvd =>
         hq.one_lt.ne' (Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd hqK hdvd))
-      rw [natCard_sup_eq_mul_of_le_normalizer hRP hdisj]
+      rw [inv_card_sup hRP hdisj]
       exact fun hdvd => ((Nat.Prime.dvd_mul hq).1 hdvd).elim hqP hqR
     have hPRker : ⁅P, R⁆ ≤ (quotientFactorConj U V).ker :=
       commutator_le_ker_quotientFactorConj hodd hRP hdisj hRprime hcopPR hq hqPR e

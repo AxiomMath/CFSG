@@ -182,14 +182,6 @@ theorem commutes_map_iff {G H : Type*} [Group G] [Group H] (φ : G →* H)
   · rintro h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, h x hx y hy]
 
-theorem commute_conj {G : Type*} [Group G] {x y : G} (h : Commute x y) (P : G) :
-    Commute (P * x * P⁻¹) (P * y * P⁻¹) := by
-  have := h.eq
-  show P * x * P⁻¹ * (P * y * P⁻¹) = P * y * P⁻¹ * (P * x * P⁻¹)
-  calc P * x * P⁻¹ * (P * y * P⁻¹) = P * (x * y) * P⁻¹ := by group
-    _ = P * (y * x) * P⁻¹ := by rw [this]
-    _ = _ := by group
-
 @[expose] def natPair (n a b : ℕ) (ha : a < n) (hb : b < n) (hab : a ≠ b) : Pair n :=
   ⟨{⟨a, ha⟩, ⟨b, hb⟩}, Finset.card_pair (by
     intro h
@@ -313,7 +305,7 @@ theorem exists_partner (h2 : (2 : F) ≠ 0) {k : ℕ} (hk : 2 ≤ k) {hn2 : 2 �
       P * zElt F Tb * P⁻¹ ≠ P * zElt F T' * P⁻¹ := fun {T'} x hx hx' =>
     hconjne (zElt_ne_of_mem h2 hx hx')
   have hcz : ∀ T' : Pair (k + 3), Commute (P * zElt F Tb * P⁻¹) (P * zElt F T' * P⁻¹) := fun T' =>
-    commute_conj (signGroup_comm (zElt_mem_signGroup Tb) (zElt_mem_signGroup T')) P
+    Commute.conj (signGroup_comm (zElt_mem_signGroup Tb) (zElt_mem_signGroup T')) P
   have hk0 : (⟨0, by omega⟩ : Fin (k + 3)) ∈ Tb.1 := by simp [Tb, natPair]
   refine ⟨(Lc F Tb).map (MulAut.conj P).toMonoidHom, P * zElt F Tb * P⁻¹,
     (isLongRootSL2_Lc h2 hn2 Tb).conj P, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

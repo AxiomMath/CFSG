@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137H6InvNC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem swap_mem_pCore {L : Subgroup G} {l₁ l₂ d₁ d₂ : G} (hl₁ : l₁ 
   set e₂ : ↥L := ⟨d₂, hd₂L⟩ with he₂
   have h1 : φ (⁅a₂ * e₁, a₁ * e₂⁆ * ⁅a₁, a₂⁆) = 1 := by
     have hc : ⁅φ a₂ * φ e₁, φ a₁ * φ e₂⁆ = ⁅φ a₂, φ a₁⁆ :=
-      commutator_mul_central_gc (z₁ := φ e₁) (z₂ := φ e₂) hz₁ hz₂ _ _
+      commutator_mul_central_gc (c := φ e₁) (d := φ e₂) hz₁ hz₂ _ _
     rw [map_mul, map_commutatorElement, map_commutatorElement, map_mul, map_mul, hc,
       ← commutatorElement_inv (φ a₁) (φ a₂), inv_mul_cancel]
   have h2 := coe_mem_pCoreOf_iff.2 ((QuotientGroup.eq_one_iff _).1 h1)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.ClassicalInvolution.Balance.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,28 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem relIndex_mul_card' {G : Type} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    H.relIndex K * Nat.card H = Nat.card K := by
-  have h1 := Subgroup.card_mul_index (H.subgroupOf K)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h1
-  rw [mul_comm]
-  exact h1
-
-private theorem eq_of_mem_zpowers_of_orderOf_eq_two {G : Type} [Group G] {t x : G}
-    (ht : orderOf t = 2) (hx : x ∈ zpowers t) (hx2 : orderOf x = 2) : x = t := by
-  have ht2 : t * t = 1 := by
-    have h := pow_orderOf_eq_one t
-    rw [ht, pow_two] at h
-    exact h
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' i
-  · exfalso
-    rw [hk, zpow_mul, zpow_two, ht2, one_zpow] at hi
-    rw [← hi] at hx2
-    simp at hx2
-  · rw [hk, zpow_add, zpow_mul, zpow_two, ht2, one_zpow, one_mul, zpow_one] at hi
-    exact hi.symm
 
 private theorem exists_mul_zpow_of_mem_sup_oddCore {G : Type} [Group G] {H : Subgroup G} {t : G}
     (htH : t ∈ H) {a : G} (ha : a ∈ oddCoreIn H ⊔ zpowers t) :
@@ -139,8 +120,8 @@ theorem sec10_zStar_decomp [Finite G] {H : Subgroup G} {t : G} (htH : t ∈ H) (
           exact absurd hodd (by norm_num)
       simpa using (orderOf_eq_one_iff.mp hx1)
     have hcardX : Nat.card X = Nat.card O * 2 := by
-      have h := CFSG.ClassicalInvolution.natCard_eq_mul_of_inf_eq_bot
-        (M := X) (A := O) (B := zpowers t) le_sup_left le_sup_right hOinf
+      have h := card_eq_mul_of_factor
+        (R := X) (N := O) (X := zpowers t) le_sup_left le_sup_right hOinf
         (fun m hm => by
           obtain ⟨o, ho, i, rfl⟩ := exists_mul_zpow_of_mem_sup_oddCore htH hm
           exact ⟨o, ho, t ^ i, Subgroup.zpow_mem_zpowers t i, rfl⟩)
@@ -151,7 +132,7 @@ theorem sec10_zStar_decomp [Finite G] {H : Subgroup G} {t : G} (htH : t ∈ H) (
       norm_num
     have isSylow_t : IsSylow2Of (zpowers t) X := by
       have hrel : (zpowers t).relIndex X = Nat.card O := by
-        have h := relIndex_mul_card' (show zpowers t ≤ X from le_sup_right)
+        have h := relIndex_mul_card_of_le (show zpowers t ≤ X from le_sup_right)
         rw [Nat.card_zpowers, htord, hcardX] at h
         exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2) h
       exact ⟨le_sup_right, hzt2, by rw [hrel]; exact hOodd.not_two_dvd_nat⟩
@@ -164,7 +145,7 @@ theorem sec10_zStar_decomp [Finite G] {H : Subgroup G} {t : G} (htH : t ∈ H) (
       norm_num
     have isSylow_u : IsSylow2Of (zpowers u) X := by
       have hrel : (zpowers u).relIndex X = Nat.card O := by
-        have h := relIndex_mul_card' (Subgroup.zpowers_le.mpr huX)
+        have h := relIndex_mul_card_of_le (Subgroup.zpowers_le.mpr huX)
         rw [Nat.card_zpowers, huord, hcardX] at h
         exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2) h
       exact ⟨Subgroup.zpowers_le.mpr huX, hzu2, by rw [hrel]; exact hOodd.not_two_dvd_nat⟩
@@ -176,7 +157,7 @@ theorem sec10_zStar_decomp [Finite G] {H : Subgroup G} {t : G} (htH : t ∈ H) (
       rw [huord] at h'
       simpa using h'
     have huat : a⁻¹ * u * a = t :=
-      eq_of_mem_zpowers_of_orderOf_eq_two htord hua_mem hua_ord
+      eq_of_mem_zpowers_involution htord hua_mem hua_ord
     have hua : u = a * t * a⁻¹ := by
       rw [← huat]
       group

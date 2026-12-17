@@ -58,8 +58,8 @@ theorem excTwE6_noTwo {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G
       hcfg.1.2.2.2.2.2.2.2 hcfg.2.2
   have hTbot : Bs ⊓ Subgroup.centralizer (G0 : Set G) = ⊥ := by
     have hTp : IsPGroup 3 ↥(Bs ⊓ Subgroup.centralizer (G0 : Set G)) :=
-      TableB.isPGroup_of_isElemAbelian
-        (TableB.isElemAbelian_mono hcfg.2.1.2.1 inf_le_left)
+      LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian'
+        (RankThree.PartTwo.Sec5.isElemAbelian_of_le hcfg.2.1.2.1 inf_le_left)
     have hTdvd : Nat.card ↥(Bs ⊓ Subgroup.centralizer (G0 : Set G)) ∣
         Nat.card ↥(Subgroup.centralizer (G0 : Set G)) := by
       have h := Subgroup.card_subgroup_dvd_card

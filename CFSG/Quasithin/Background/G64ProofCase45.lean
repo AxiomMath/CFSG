@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Background.G64ProofGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -33,28 +37,28 @@ theorem false_of_case4 (h : Hyp61 G a) (htr : Nat.card (commV (Subgroup.zpowers 
   have hKN1 : K ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) := by
     rw [hK]
     refine sup_le (sup_le Subgroup.le_normalizer ?_) ?_
-    · exact le_normalizer_of_commute fun x hx y hy => (hcomm12 y hy x hx).symm
+    · exact shift_le_normalizer_of_comm fun x hx y hy => (hcomm12 y hy x hx).symm
     · rw [Subgroup.zpowers_le]; exact htN1
   have hKN2 : K ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
     rw [hK]
-    refine sup_le (sup_le (le_normalizer_of_commute hcomm12) Subgroup.le_normalizer) ?_
+    refine sup_le (sup_le (shift_le_normalizer_of_comm hcomm12) Subgroup.le_normalizer) ?_
     rw [Subgroup.zpowers_le]; exact htN2
   have hinv1 : ∀ k ∈ K, ∀ v ∈ V₁, k v ∈ V₁ := fun k hk v hv =>
-    G6.apply_mem_commV (fun x hx => (Subgroup.mem_normalizer_iff.1 (hKN1 hk) x).1 hx) hv
+    commV_apply_mem_of_normalizes (fun x hx => (Subgroup.mem_normalizer_iff.1 (hKN1 hk) x).1 hx) hv
   have hinv2 : ∀ k ∈ K, ∀ v ∈ V₂, k v ∈ V₂ := fun k hk v hv =>
-    G6.apply_mem_commV (fun x hx => (Subgroup.mem_normalizer_iff.1 (hKN2 hk) x).1 hx) hv
+    commV_apply_mem_of_normalizes (fun x hx => (Subgroup.mem_normalizer_iff.1 (hKN2 hk) x).1 hx) hv
   set Kα := K ⊓ fixPt V₂ with hKα
   set Kβ := K ⊓ fixPt V₁ with hKβ
   have hnα : K ≤ Subgroup.normalizer (Kα : Set (MulAut V)) := by
     intro k hk
-    refine mem_normalizer_of_conj_mem fun x hx => ⟨K.mul_mem (K.mul_mem hk hx.1) (K.inv_mem hk),
+    refine mem_normalizer_of_forall fun x hx => ⟨K.mul_mem (K.mul_mem hk hx.1) (K.inv_mem hk),
       fun w hw => ?_⟩
     show k (x (k⁻¹ w)) = w
     rw [hx.2 _ (hinv2 _ (K.inv_mem hk) w hw)]
     simp
   have hnβ : K ≤ Subgroup.normalizer (Kβ : Set (MulAut V)) := by
     intro k hk
-    refine mem_normalizer_of_conj_mem fun x hx => ⟨K.mul_mem (K.mul_mem hk hx.1) (K.inv_mem hk),
+    refine mem_normalizer_of_forall fun x hx => ⟨K.mul_mem (K.mul_mem hk hx.1) (K.inv_mem hk),
       fun w hw => ?_⟩
     show k (x (k⁻¹ w)) = w
     rw [hx.2 _ (hinv1 _ (K.inv_mem hk) w hw)]
@@ -107,16 +111,16 @@ theorem false_of_case4 (h : Hyp61 G a) (htr : Nat.card (commV (Subgroup.zpowers 
       have : d w₁ * w₁⁻¹ ∈ V₁ ⊓ V₂ := ⟨hx₁V, e ▸ hx₂V⟩
       rw [hV12, Subgroup.mem_bot] at this
       exact hx₁1 this
-    exact G6.false_of_card_two hcard (G6.mem_commV_of_mem (Subgroup.mem_zpowers d) w₁)
-      (G6.mem_commV_of_mem (Subgroup.mem_zpowers d) w₂) hx₁1 hx₂1 hne
+    exact G6.false_of_card_two hcard (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers d) w₁)
+      (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers d) w₂) hx₁1 hx₂1 hne
   have hG₁α : G₁ ≤ Kα := fun g hg => ⟨hG₁K hg, fun w hw => by
-    have h1 : g w * w⁻¹ ∈ V₁ := G6.mem_commV_of_mem hg w
+    have h1 : g w * w⁻¹ ∈ V₁ := AGLEmbeddingD2.GN.mem_commV_gen' hg w
     have h2 : g w * w⁻¹ ∈ V₂ := V₂.mul_mem (hinv2 g (hG₁K hg) w hw) (V₂.inv_mem hw)
     have : g w * w⁻¹ ∈ V₁ ⊓ V₂ := ⟨h1, h2⟩
     rw [hV12, Subgroup.mem_bot] at this
     exact mul_inv_eq_one.1 this⟩
   have hG₂β : G₂ ≤ Kβ := fun g hg => ⟨hG₂K hg, fun w hw => by
-    have h1 : g w * w⁻¹ ∈ V₂ := G6.mem_commV_of_mem hg w
+    have h1 : g w * w⁻¹ ∈ V₂ := AGLEmbeddingD2.GN.mem_commV_gen' hg w
     have h2 : g w * w⁻¹ ∈ V₁ := V₁.mul_mem (hinv1 g (hG₂K hg) w hw) (V₁.inv_mem hw)
     have : g w * w⁻¹ ∈ V₁ ⊓ V₂ := ⟨h2, h1⟩
     rw [hV12, Subgroup.mem_bot] at this
@@ -154,8 +158,8 @@ theorem false_of_case4 (h : Hyp61 G a) (htr : Nat.card (commV (Subgroup.zpowers 
   have hztN2 : Subgroup.zpowers t ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
     rw [Subgroup.zpowers_le]; exact htN2
   have hztN : Subgroup.zpowers t ≤ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) :
-      Set (MulAut V)) := fun y hy => mem_normalizer_sup (hztN1 hy) (hztN2 hy)
-  have h12n : G₁ ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := le_normalizer_of_commute hcomm12
+      Set (MulAut V)) := fun y hy => mem_normalizer_sup' (hztN1 hy) (hztN2 hy)
+  have h12n : G₁ ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := shift_le_normalizer_of_comm hcomm12
   have hform : ∀ x ∈ K, ∃ g₁ ∈ G₁, ∃ g₂ ∈ G₂, ∃ j : ℤ, x = g₁ * g₂ * t ^ j := by
     intro x hx
     rw [hK, sup_comm] at hx

@@ -17,7 +17,7 @@ theorem three_inner_of_not_dvd {X : Type} [Group X] [Finite X]
     (h : ¬ 3 ∣ Nat.card (Outer X)) :
     ∀ α : MulAut X, α ^ 3 = 1 → ∃ x : X, α = MulAut.conj x := by
   intro α hα
-  have : Finite (Outer X) := A318P.finite_outer X
+  have : Finite (Outer X) := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer X
   have h1 : (QuotientGroup.mk α : Outer X) ^ 3 = 1 := by
     rw [← QuotientGroup.mk_pow, hα, QuotientGroup.mk_one]
   have h2 : orderOf (QuotientGroup.mk α : Outer X) ∣ 3 := orderOf_dvd_of_pow_eq_one h1

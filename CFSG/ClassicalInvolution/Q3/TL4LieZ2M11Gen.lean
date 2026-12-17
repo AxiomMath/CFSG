@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8B17M
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem sup_centralizer_m11SdY_m11SdZY :
     rw [e]
     exact W.mul_mem (W.mul_mem (W.mul_mem h2 (W.inv_mem h1)) h2) (W.inv_mem h1)
   have hcl : Subgroup.closure ({m11a, m11b} : Set ↥NativeSporadic.M11) = ⊤ :=
-    closure_pair_eq_top m11_eq _ _
+    closure_pair_top m11_eq _ _
   rw [eq_top_iff, ← hcl, Subgroup.closure_le]
   rintro x (rfl | rfl)
   · exact hA

@@ -39,13 +39,6 @@ theorem repCheck_parts (h : repCheck n Qg reps z = true) :
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, List.all_eq_true.2 h3, h4, h5, h6⟩
 
-theorem rep_of_eqA_left {a b : Array ℕ} {g : Equiv.Perm (Fin n)} (hb : Rep n b g)
-    (h : eqA n a b = true) : Rep n a g := fun x => by
-  have := allLt_spec h x.2
-  rw [beq_iff_eq] at this
-  rw [this]
-  exact hb x
-
 theorem repFacts_of {m : ℕ} (hQ : enumCheckN n Qg m = true) (hz : validA n z = true)
     (h : repCheck n Qg reps z = true) : RepFacts n Qg reps z := by
   obtain ⟨hlen, h0, hin, hmul, hcov, hsq⟩ := repCheck_parts h
@@ -59,7 +52,7 @@ theorem repFacts_of {m : ℕ} (hQ : enumCheckN n Qg m = true) (hz : validA n z =
     rw [inLN, List.any_eq_true] at hi
     obtain ⟨t, ht, he⟩ := hi
     have hrt := rep_of_validA (validA_of_mem_elts hQ ht)
-    have hr : Rep n reps[v.val]! (permOfArr n t) := rep_of_eqA_left hrt he
+    have hr : Rep n reps[v.val]! (permOfArr n t) := EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA hrt he
     have e : repV n reps v = permOfArr n t := permOfArr_eq_of_rep hr
     rw [e]
     exact ⟨hr, (mem_grpN_iff hQ).2 ⟨t, ht, hrt⟩⟩

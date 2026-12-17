@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71G2
 public import CFSG.LocalAnalysis.StandardType.GGNbrG2ThreeOffCard
 public import CFSG.LocalAnalysis.StandardType.GGNbrG2ThreeOffTorsion
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -31,10 +33,6 @@ private lemma isElemAbelian_map {H : Type*} [Group H] (e : MulAut H) {B : Subgro
     obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.mp hx
     show (x : H) ^ p = 1
     rw [← hax, ← map_pow, hB.2 a ha, map_one]
-
-private lemma zpow_eq_zpow_emod {H : Type*} [Group H] {x : H} (hx : x ^ 3 = 1) (j : ℤ) :
-    x ^ j = x ^ (j % (3 : ℤ)) :=
-  zpow_eq_zpow_emod' j hx
 
 private lemma exists_mem_mul_zpow_of_card {H : Type*} [Group H] [Finite H]
     {A₁ B : Subgroup H} (hBA : B ≤ A₁) (hcomm : IsMulCommutative ↥A₁)
@@ -92,7 +90,7 @@ private lemma exists_mem_mul_zpow_of_card {H : Type*} [Group H] [Finite H]
       _ = (φ ^ j)⁻¹ * (x * φ ^ j) := by rw [hxφ]
       _ = (φ ^ j)⁻¹ * x * φ ^ j := by group
   have hpow : φ ^ j = φ ^ ((j % 3).toNat) := by
-    rw [zpow_eq_zpow_emod hφ3 j, ← zpow_natCast,
+    rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hφ3 j, ← zpow_natCast,
       Int.toNat_of_nonneg (Int.emod_nonneg j (by norm_num))]
   have hfinal' : x = (x⁻¹ * φ ^ ((j % 3).toNat))⁻¹ * φ ^ ((j % 3).toNat) := by
     rw [hpow] at hfinal
@@ -172,7 +170,7 @@ theorem ggNbrG2Off_stdForm
   let c : MulAut (adjointGroup Tag.G2 K) := (MulAut.conj k)⁻¹
   have hconj_inj : Function.Injective
       (MulAut.conj : adjointGroup Tag.G2 K →* MulAut (adjointGroup Tag.G2 K)) :=
-    mulAut_conj_injective (center_adjointGroup_eq_bot (τ := Tag.G2) (K := K))
+    conj_injective_of_center_bot (center_adjointGroup_eq_bot (τ := Tag.G2) (K := K))
   have hφeq : g2FieldHom K σ = MulAut.conj c α₀ := by
     rw [hα₀eq, MulAut.conj_apply]
     simp only [c]
@@ -193,13 +191,13 @@ theorem ggNbrG2Off_stdForm
     · intro hτ
       obtain ⟨ι, hι, rfl⟩ := Subgroup.mem_map.mp hτ
       obtain ⟨y, rfl⟩ := hι
-      exact ⟨c y, (mul_mulAutConj_mul_inv c y).symm⟩
+      exact ⟨c y, (Fischer.mul_conj_mul_inv c y).symm⟩
     · intro hτ
       obtain ⟨y, rfl⟩ := hτ
       refine Subgroup.mem_map.mpr ⟨MulAut.conj (c⁻¹ y), ?_, ?_⟩
       · exact ⟨c⁻¹ y, rfl⟩
       · change c * MulAut.conj (c⁻¹ y) * c⁻¹ = MulAut.conj y
-        rw [mul_mulAutConj_mul_inv]
+        rw [Fischer.mul_conj_mul_inv]
         simp
   have hcardB₁ : Nat.card ↥(A₁ ⊓ Inn) = 9 := by
     have hmap : (A ⊓ Inn).map (MulAut.conj c).toMonoidHom = A₁ ⊓ Inn := by
@@ -236,7 +234,7 @@ theorem ggNbrG2Off_stdForm
       (hA₁.1.is_comm.comm ⟨φ, hφA⟩ ⟨MulAut.conj y, hyA⟩)
     simp only [Subgroup.coe_mul] at hcomm
     have h1 : MulAut.conj (g2FieldHom K σ y) = MulAut.conj y := by
-      rw [← mul_mulAutConj_mul_inv]
+      rw [← Fischer.mul_conj_mul_inv]
       rw [hcomm]
       change MulAut.conj y * φ * φ⁻¹ = MulAut.conj y
       group
@@ -272,7 +270,7 @@ theorem ggNbrG2Off_stdForm
     have h1 : g2FieldHom K σ * (MulAut.conj g')⁻¹ * (g2FieldHom K σ)⁻¹ =
         (MulAut.conj g')⁻¹ := by
       rw [← map_inv]
-      rw [mul_mulAutConj_mul_inv]
+      rw [Fischer.mul_conj_mul_inv]
       rw [map_inv, hg'fix]
     calc g2FieldHom K σ * (MulAut.conj g')⁻¹
         = (g2FieldHom K σ * (MulAut.conj g')⁻¹ * (g2FieldHom K σ)⁻¹) *

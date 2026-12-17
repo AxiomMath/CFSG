@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveOverlap
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -116,8 +117,8 @@ theorem exists_iso_closure_inter_fiveOrth {D : Set G} {v : G} {k : ℕ} {ε π :
       simpa using hg
   have hmap : (R.subgroupOf A).map (cv.toMulEquiv : A →* fiveReflectionGroup k ε π) =
       (fiveReflectionGroupIn k ε π W).subgroupOf (fiveReflectionGroup k ε π) := by
-    rw [Subgroup.closure_subgroupOf hSA, MonoidHom.map_closure, himg,
-      ← Subgroup.closure_subgroupOf hleG]
+    rw [closure_subgroupOf hSA, MonoidHom.map_closure, himg,
+      ← closure_subgroupOf hleG]
     rfl
   let e1 : R ≃* fiveReflectionGroupIn k ε π W :=
     (Subgroup.subgroupOfEquivOfLe hRA).symm.trans
@@ -198,8 +199,8 @@ theorem exists_iso_closure_inter_commSet {D : Set G} {D' : Set G'} {u v : G} {u'
         (θ.toMulEquiv : B →* B') = R'.subgroupOf B' := by
     change (R.subgroupOf B).map (θ.toMulEquiv : B →* B') =
       (Subgroup.closure S').subgroupOf B'
-    rw [Subgroup.closure_subgroupOf hSB, MonoidHom.map_closure, himg,
-      ← Subgroup.closure_subgroupOf hS'B']
+    rw [closure_subgroupOf hSB, MonoidHom.map_closure, himg,
+      ← closure_subgroupOf hS'B']
   let e : R ≃* R' :=
     (Subgroup.subgroupOfEquivOfLe hRB).symm.trans
       (((θ.toMulEquiv.subgroupMap (R.subgroupOf B)).trans
@@ -247,7 +248,7 @@ theorem fiveOrth_fiveOrth_span_singleton {k : ℕ} {ε : Bool} {a : Fin (k + 1) 
       congr 1
       exact (@neg_smul (ZMod 5) (Fin (k + 1) → ZMod 5) _ _
         (inferInstance : Module (ZMod 5) (Fin (k + 1) → ZMod 5)) c a).symm
-    rw [hxw, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_right, fiveForm_smul_right]
+    rw [hxw, fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_right, fiveForm_smul_right]
     rw [hcdef]
     field_simp [ha0]
     ring

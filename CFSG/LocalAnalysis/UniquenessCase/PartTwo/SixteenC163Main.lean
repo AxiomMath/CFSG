@@ -36,7 +36,6 @@ import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
 import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
 import CFSG.RankThree.PartOne.Q1327T.Defs
 import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115
 import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 import CFSG.RankThree.PartTwo.Sec11.Item116R1CD

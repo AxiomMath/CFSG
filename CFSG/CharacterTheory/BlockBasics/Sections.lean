@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.BlockBasics.Defects
 public import CFSG.CharacterTheory.BlockSectionOrthogonality
 public import CFSG.CharacterTheory.Blocks.IrreducibleCharacterBasis
 public import CFSG.CharacterTheory.TwoRankLowerBound.PrincipalSectionIntertwining
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -216,18 +218,7 @@ theorem blockProjection_eq_characterSubsetProjection (m : Ideal BlocksAlgInt) [m
     (basis.representation l').character • (basis.representation l').character
   refine Finset.sum_congr rfl fun l' _ => ?_
   rw [blocksInnerProduct_eq_characterPairing a
-    (AddSubgroup.subset_closure (basis_character_mem_irr basis l'))]
-
-theorem centralizer_zpowers_eq_centralizer_singleton {G : Type*} [Group G] (u : G) :
-    Subgroup.centralizer (Subgroup.zpowers u : Set G) = Subgroup.centralizer ({u} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h u (Subgroup.mem_zpowers u)).symm
-  · intro h y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact ((Commute.zpow_left h.symm k).eq)
+    (AddSubgroup.subset_closure (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis l'))]
 
 theorem principal_local_section_projection_aux (p : ℕ) (hp : p.Prime) (m : Ideal BlocksAlgInt)
     [hm : m.IsMaximal] [CharP (BlocksAlgInt ⧸ m) p] (G : Type) [Group G] [Fintype G]
@@ -243,8 +234,8 @@ theorem principal_local_section_projection_aux (p : ℕ) (hp : p.Prime) (m : Ide
   obtain ⟨localBasis⟩ :=
     CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists
       (G := Subgroup.centralizer (Subgroup.zpowers u⁻¹ : Set G))
-  obtain ⟨l0, hl0⟩ := exists_label_of_mem_irr basis (trivial_mem_irr G)
-  obtain ⟨l0', hl0'⟩ := exists_label_of_mem_irr localBasis (trivial_mem_irr _)
+  obtain ⟨l0, hl0⟩ := Walter.WardLocal.mem_range_basis basis (trivial_mem_irr G)
+  obtain ⟨l0', hl0'⟩ := Walter.WardLocal.mem_range_basis localBasis (trivial_mem_irr _)
   have hprincipal : BlocksPrincipalBlock m G = BlocksBlockOf m G (basis.representation l0).character
     := by rw [hl0]; rfl
   have hprincipal' : BlocksPrincipalBlock m (Subgroup.centralizer (Subgroup.zpowers u⁻¹ : Set G)) =

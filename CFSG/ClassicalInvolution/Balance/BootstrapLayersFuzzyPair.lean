@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPair
 import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyBalance
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.LieType.CurtisTits
   CFSG.LieType.Steinberg CFSG.LieType.RootSystem CFSG.Blueprint.Chevalley CFSG.LieType
   CFSG.ComponentClassification
 open scoped MatrixGroups
-
-theorem isQuasisimple_map_conj {X : Type*} [Group X] {R : Subgroup X}
-    (h : CFSG.Open.IsQuasisimple ↥R) (g : X) :
-    CFSG.Open.IsQuasisimple ↥(R.map (MulAut.conj g).toMonoidHom) :=
-  Components.quasisimple_of_equiv
-    (Subgroup.equivMapOfInjective R (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm h
 
 theorem fundQuasisimple_of_all_nodes (t : StatedLieTag) (n p e : ℕ) [hp : Fact p.Prime]
     (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n p e)
@@ -37,8 +32,8 @@ theorem fundQuasisimple_of_all_nodes (t : StatedLieTag) (n p e : ℕ) [hp : Fact
       exact absurd hi (Set.notMem_empty i)
   obtain ⟨g', hg'⟩ := exists_map_conj_rankOne hct w
   have h1 := hg' (Pi.single i 1) (Or.inl ⟨1, i, by simp⟩)
-  rw [← h1, map_conj_map_conj]
-  exact isQuasisimple_map_conj (hq i) _
+  rw [← h1, Subgroup.map_conj_map_conj]
+  exact SeitzReduction.LinearPilot.isQuasisimple_map_conj (hq i) _
 
 section G2
 
@@ -68,7 +63,7 @@ theorem g2_rankOne_quasisimple {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.c
       (fun c => by rw [hup']; exact Adjoint.xPar_mem (isRoot_single .G2 l) c)
       (fun c => by rw [hlow']; exact Adjoint.xPar_mem (isRoot_neg_single .G2 l) c) hle
   rw [heq]
-  exact Components.quasisimple_of_equiv (MonoidHom.ofInjective hinj).symm
+  exact Open.IsQuasisimple.of_mulEquiv (MonoidHom.ofInjective hinj).symm
     (CFSG.ClassicalInvolution.isQuasisimple_specialLinearGroup_two h4)
 
 variable (n p e : ℕ) [hp : Fact p.Prime]
@@ -105,13 +100,13 @@ theorem fundQuasisimple_trialityD4 (n p e : ℕ) [hp : Fact p.Prime]
   intro k
   match k with
   | ⟨0, _⟩ =>
-    have hr := Components.quasisimple_of_equiv
+    have hr := Open.IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective (slLong_injective hσ)).symm
       (CFSG.ClassicalInvolution.isQuasisimple_specialLinearGroup_two h4L)
     rw [← rankOne_long_eq_range hσ] at hr
     exact hr
   | ⟨1, _⟩ =>
-    have hr := Components.quasisimple_of_equiv
+    have hr := Open.IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective (slShort_injective hσ)).symm
       (CFSG.ClassicalInvolution.isQuasisimple_specialLinearGroup_two h4S)
     rw [← rankOne_short_eq_range hσ] at hr
@@ -141,7 +136,7 @@ theorem fundQuasisimple_core {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {t : 
     rw [GaloisField.card p e (by have := hadm.2.1; omega)]
     exact h4
   obtain ⟨e'⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm hG2 hD4 hR
-  exact Components.quasisimple_of_equiv e'
+  exact Open.IsQuasisimple.of_mulEquiv e'
     (isQuasisimple_specialLinearGroup_two h4')
 
 section Inputs

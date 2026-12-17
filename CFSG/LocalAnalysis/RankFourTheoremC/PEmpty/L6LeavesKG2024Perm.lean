@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Orbit
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024CaseOne
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Hol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -167,7 +169,7 @@ theorem perm_level {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {z : Perm Ω} (hz : 
     hS2.of_injective (Subgroup.inclusion hTS) (Subgroup.inclusion_injective hTS)
   have hTnorm : z ∈ normalizer (T : Set (Perm Ω)) := Subgroup.mem_set_normalizer_iff.2 hTinv
   have hSnorm : S ≤ normalizer (T : Set (Perm Ω)) := fun s hs =>
-    mem_normalizer_of_commute fun t ht => ((hTU ht).2.1 s hs).symm
+    mem_normalizer_of_commutes fun t ht => ((hTU ht).2.1 s hs).symm
   have hp2 : p ≠ 2 := by omega
   by_cases hfix : ∀ x, z x ≠ x → ∀ t ∈ T, t x = x
   · obtain ⟨Y, hYalt, hYnorm, hzY, hsec, h3⟩ := case_one hp hp5 hz hn T hfix
@@ -180,10 +182,10 @@ theorem perm_level {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {z : Perm Ω} (hz : 
     have hcard : 5 ≤ Nat.card ↥T := by
       classical
       have : Fintype ↥T := Fintype.ofFinite ↥T
-      have hsubset : z.support ⊆
+      have hsubset : z.supportFinset ⊆
           (Finset.univ : Finset ↥T).image (fun s : ↥T => (s : Perm Ω) o) := by
         intro x hx
-        obtain ⟨s, hs, hsx⟩ := hsub x (Equiv.Perm.mem_support.1 hx)
+        obtain ⟨s, hs, hsx⟩ := hsub x (Equiv.Perm.mem_supportFinset_iff.1 hx)
         exact Finset.mem_image.2 ⟨⟨s, hs⟩, Finset.mem_univ _, hsx⟩
       have h1 := Finset.card_le_card hsubset
       have h2 := Finset.card_image_le (s := (Finset.univ : Finset ↥T))

@@ -8,6 +8,8 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.MonomialTwo
 import CFSG.LieType.Chevalley.LangQuadraticFieldCosetConjugacy
 import CFSG.GH74.GLS.Stage1.Main.BrTwoClassE
 import CFSG.RankThree.PartOne.CTP.StrongPG2
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -25,7 +27,7 @@ private lemma rootChar_eq_one_of_two_dvd
     {α : Fin τ.rank → ℤ} (hd : (2 : ℤ) ∣ ∑ i, α i * (k i : ℤ)) : rootChar a α = 1 := by
   obtain ⟨m, hm⟩ := hd
   have h1 : rootChar a α = (-1 : Lˣ) ^ (∑ i, α i * (k i : ℤ)) := by
-    rw [rootChar, ← prod_zpow_eq_zpow_sum_of_group]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [hak i, ← zpow_natCast, ← zpow_mul, mul_comm]
   rw [h1, hm, zpow_mul]
@@ -61,8 +63,8 @@ theorem exists_rElement_commute_toral_pair_e7 {K : Type} [Field K] [Finite K]
   have hcomm : x₁ * x₂ = x₂ * x₁ := by
     have ht₁ : g⁻¹ * baseChangeGL ι x₁ * g ∈ torusGroup .E7 L := hg₁
     have ht₂ : g⁻¹ * baseChangeGL ι x₂ * g ∈ torusGroup .E7 L := hg₂
-    obtain ⟨a₁, ha₁⟩ := exists_rootDiagUnit_of_mem_torusGroup ht₁
-    obtain ⟨a₂, ha₂⟩ := exists_rootDiagUnit_of_mem_torusGroup ht₂
+    obtain ⟨a₁, ha₁⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht₁
+    obtain ⟨a₂, ha₂⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht₂
     have hprod : (g⁻¹ * baseChangeGL ι x₁ * g) * (g⁻¹ * baseChangeGL ι x₂ * g) =
         (g⁻¹ * baseChangeGL ι x₂ * g) * (g⁻¹ * baseChangeGL ι x₁ * g) := by
       rw [← ha₁, ← ha₂]
@@ -119,7 +121,7 @@ theorem exists_rElement_commute_toral_pair_e7 {K : Type} [Field K] [Finite K]
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hFixAL : ∀ y ∈ AL, entrywiseFrobGL .E7 L ℓ (f : ℕ) y = y := by
     rintro _ ⟨x, hx, rfl⟩
@@ -165,7 +167,7 @@ theorem exists_rElement_commute_toral_pair_e7 {K : Type} [Field K] [Finite K]
     intro x hx
     obtain ⟨t, ht, hte⟩ := D.hc x hx
     have htor : t ∈ torusGroup .E7 L := (Subgroup.mem_inf.1 ht).1
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup htor
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup htor
     have hte' : D.g0 * t * D.g0⁻¹ = baseChangeGL ι (D.c * x * D.c⁻¹) := by
       simpa [MulAut.conj_apply] using hte
     have hDt : rootDiagUnit .E7 a = D.g0⁻¹ * baseChangeGL ι (D.c * x * D.c⁻¹) * D.g0 := by
@@ -266,7 +268,7 @@ theorem exists_rElement_commute_inndiag_inv_e7 {K : Type} [Field K] [Finite K]
   have hdaL : rootDiagUnit .E7 (fun i => Units.map ι.toMonoidHom (a i)) ∈ adjointGroup .E7 L :=
     (exceptional_Lang_adjoint_diagonal_lift .E7 L (fun i => Units.map ι.toMonoidHom (a i))).1
   have hxmem : x ∈ adjointGroup .E7 L := by
-    rw [hxdef, htdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, htdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup ι g.2) hdaL
   set B : Subgroup (ModGL .E7 L) := Subgroup.zpowers x with hB
   have hBle : B ≤ adjointGroup .E7 L := (Subgroup.zpowers_le.2 hxmem)
@@ -287,7 +289,7 @@ theorem exists_rElement_commute_inndiag_inv_e7 {K : Type} [Field K] [Finite K]
   obtain ⟨c, hcC, hcn⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_conj_le_monomial_bar (τ := .E7)
       (L := L) (ℓ := ℓ) (p := 2) hℓ2
-      (CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite K ℓ)
+      (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ)
       hBle hBfin hBexp
   have hn : c * x * c⁻¹ ∈ monomialSubgroup .E7 L :=
     hcn x (Subgroup.mem_zpowers x)
@@ -369,7 +371,7 @@ theorem exists_fixed_rElement_involution_e7 {K : Type} [Field K] [Finite K]
     have hzAdj : baseChangeGL ι (t ^ 2) ∈ adjointGroup .E7 L := by
       rw [map_pow]
       refine pow_mem ?_ 2
-      rw [htdef, map_mul, baseChangeGL_rootDiagUnit]
+      rw [htdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact mul_mem (baseChangeGL_mem_adjointGroup ι g.2) hdaL
     obtain ⟨-, -, hfaith, -⟩ :=
       exceptional_Lang_finite_root_centralizer_faithfulness .E7 K hodd L ι

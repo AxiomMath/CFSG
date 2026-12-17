@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L43L34
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.LieType.SteinbergBRUnitaryThreePerfect
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311Y
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -69,7 +70,7 @@ theorem eq_or_isPGroup_of_sl2 {Ω : Type*} [Group Ω] [Finite Ω] {K : Subgroup 
       exact Group.isSolvable_of_isSolvable_injective (f := (⊤ : Subgroup (↥K ⧸ N')).subtype)
         Subtype.val_injective
     have htop : ⁅(⊤ : Subgroup (↥K ⧸ N')), ⊤⁆ = ⊤ := Group.isPerfect_def.mp hKq
-    have hbot := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable htop
+    have hbot := eq_bot_of_perfect_of_isSolvable htop
     have hN'top : N' = ⊤ := by
       rw [eq_top_iff]
       intro g _
@@ -199,14 +200,14 @@ theorem exists_elt_K₂ {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ∣ 2 
   have hlev : s.levi ⟨a₁, ha₁K⟩ = s.levi a₀ := by
     have hb1 : s.levi ⟨b, hBK hb⟩ = 1 := by
       rw [← MonoidHom.mem_ker, s.ker_levi]
-      exact (mem_pCoreOf_iff' _).mp hb
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hb
     have e : (⟨a₁, ha₁K⟩ : ↥K₂) = a₀ * ⟨b, hBK hb⟩ := rfl
     rw [e, map_mul, hb1, mul_one]
   have hpB : a₁ ^ p ∈ B := by
     have h1 : s.levi (⟨a₁, ha₁K⟩ ^ p) = 1 := by
       rw [map_pow, hlev, ← map_pow, ← ha₀, pow_orderOf_eq_one, map_one]
     rw [← MonoidHom.mem_ker, s.ker_levi] at h1
-    have := (mem_pCoreOf_iff' _).mpr h1
+    have := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
     simpa using this
   obtain ⟨e, he⟩ := (pCoreOf_isPGroup 2 K₂) ⟨_, hpB⟩
   have he' : (a₁ ^ p) ^ 2 ^ e = 1 := congrArg Subtype.val he
@@ -253,7 +254,7 @@ theorem exists_KZ (h37 : A37ForSQTK) (h39 : A39ForSQTK) :
   have hyp := s.sk.base.hyp
   have hH₀GZ : H₀ ≤ GZ := Subgroup.centralizer_le_normalizer _
   have hGZH₀ : GZ ≤ Subgroup.normalizer (H₀ : Set G) := fun g hg =>
-    A4.mem_normalizer_centralizer hg
+    RankThree.GF2n.mem_normalizer_centralizer hg
   have hH₀ : pCoreOf 2 H₀ ≠ ⊥ := fun h => s.ZS_ne_bot (le_bot_iff.mp (h ▸ s.ZS_le_pCoreOf_H₀))
   have hO₂ : pCoreOf 2 H₀ ≤ QZ := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((pCoreOf_le 2 H₀).trans hH₀GZ) (hGZH₀.trans (normalizer_le_normalizer_pCoreOf 2 H₀))
@@ -404,7 +405,7 @@ theorem exists_KZ (h37 : A37ForSQTK) (h39 : A39ForSQTK) :
     refine ⟨L₁.map (MulAut.conj y').toMonoidHom, ?_, ?_⟩
     · have h1 := cComp_map_mulEquiv (MulAut.conj y') hL₁
       have h2 : H₀.map (MulAut.conj y').toMonoidHom = H₀ :=
-        A38.map_conj_eq_iff.mpr (hGZH₀ hy'N)
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hGZH₀ hy'N)
       rwa [h2] at h1
     · ext w
       constructor
@@ -541,7 +542,7 @@ theorem KZ_normal (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h122 : Lemma122A) {KZ :
     rw [hcl] at hy
     have hle : conjClosure KZ (Subgroup.normalizer (ZS : Set G)) ≤
         Subgroup.centralizer (ZS : Set G) := conjClosure_le fun g hg k hk =>
-      (Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer hg) k).mp
+      (Subgroup.mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer hg) k).mp
         (le_of_mem_cComp hKZ hk)
     exact hyC (hle hy)
 

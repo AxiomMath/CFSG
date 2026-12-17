@@ -29,9 +29,7 @@ private theorem exists_conj_le_map_of_sylow_trn {M Y : Type*} [Group M] [Finite 
   have := congrArg Subtype.val hqe
   simpa [MulAut.smul_def] using this
 
-private theorem mem_ssS_trn {x : WrE} : x ∈ ssS ↔ x.e = false ∧ x.a ∈ S ∧ x.b ∈ S := Iff.rfl
-
-private theorem conj_noswap_trn (c₁ c₂ p q : Equiv.Perm (Fin 42)) :
+public theorem conj_noswap_trn (c₁ c₂ p q : Equiv.Perm (Fin 42)) :
     (⟨c₁, c₂, false⟩ : WrE) * ⟨p, q, false⟩ * (⟨c₁, c₂, false⟩ : WrE)⁻¹ =
       ⟨c₁ * p * c₁⁻¹, c₂ * q * c₂⁻¹, false⟩ := by
   simp [WrE.mul_def, WrE.inv_def, mul_assoc]
@@ -116,33 +114,21 @@ private theorem exists_conj_of_type_trn {B : Subgroup WrE}
     obtain ⟨s', hsS', hs1', hs2', h1'⟩ := exists_A_normal_trn hB hsw hx'
     obtain ⟨c, hcS, hc⟩ := inner_invol_conj hsS hsS' hs2 hs2' hs1 hs1'
     have h3 : CJtrn B ⟨s, 1, false⟩ ⟨s', 1, false⟩ :=
-      ⟨⟨c, 1, false⟩, hss (mem_ssS_trn.mpr ⟨rfl, hcS, S.one_mem⟩), by
+      ⟨⟨c, 1, false⟩, hss (mem_ssS.mpr ⟨rfl, hcS, S.one_mem⟩), by
         rw [conj_noswap_trn, hc]; simp⟩
     exact CJtrn.trans_trn (CJtrn.trans_trn h1 h3) (CJtrn.symm_trn h1')
   · obtain ⟨p, q, rfl, hpS, hqS, hp1, hq1, hp2, hq2⟩ := isD_decomp_trn hx
     obtain ⟨p', q', rfl, hpS', hqS', hp1', hq1', hp2', hq2'⟩ := isD_decomp_trn hx'
     obtain ⟨c₁, hc₁S, hc₁⟩ := inner_invol_conj hpS hpS' hp2 hp2' hp1 hp1'
     obtain ⟨c₂, hc₂S, hc₂⟩ := inner_invol_conj hqS hqS' hq2 hq2' hq1 hq1'
-    exact ⟨⟨c₁, c₂, false⟩, hss (mem_ssS_trn.mpr ⟨rfl, hc₁S, hc₂S⟩), by
+    exact ⟨⟨c₁, c₂, false⟩, hss (mem_ssS.mpr ⟨rfl, hc₁S, hc₂S⟩), by
       rw [conj_noswap_trn, hc₁, hc₂]⟩
   · obtain ⟨p, q, rfl, hp, hq⟩ := isUU_decomp_trn hx
     obtain ⟨p', q', rfl, hp', hq'⟩ := isUU_decomp_trn hx'
     obtain ⟨c₁, hc₁S, hc₁⟩ := uni_conj hp hp'
     obtain ⟨c₂, hc₂S, hc₂⟩ := uni_conj hq hq'
-    exact ⟨⟨c₁, c₂, false⟩, hss (mem_ssS_trn.mpr ⟨rfl, hc₁S, hc₂S⟩), by
+    exact ⟨⟨c₁, c₂, false⟩, hss (mem_ssS.mpr ⟨rfl, hc₁S, hc₂S⟩), by
       rw [conj_noswap_trn, hc₁, hc₂]⟩
-
-private theorem ssS_le_range_trn {G : Type} [Group G] {M K : Subgroup G} {t : G}
-    {ρ : ↥M →* WrE} (hρ : TwModel M K t ρ) : ssS ≤ ρ.range := by
-  rintro ⟨xa, xb, xe⟩ hx
-  obtain ⟨he, haS, hbS⟩ := mem_ssS_trn.mp hx
-  change xe = false at he
-  subst he
-  obtain ⟨m₁, -, hm₁⟩ := hρ.K_surj xa haS
-  obtain ⟨m₂, -, hm₂⟩ := hρ.Kt_surj xb hbS
-  refine ⟨m₁ * m₂, ?_⟩
-  rw [map_mul, hm₁, hm₂]
-  simp [WrE.mul_def]
 
 private theorem odd_card_ker_trn {G : Type} [Group G] [Finite G] {M K : Subgroup G} {t : G}
     {ρ : ↥M →* WrE} (hρ : TwModel M K t ρ) : Odd (Nat.card ρ.ker) := by
@@ -175,7 +161,7 @@ theorem invol_conj_of_type (h : TwHyp G a x J S' W K T t)
   have hB : ρ.range ≤ wrR := by
     rintro _ ⟨m, rfl⟩
     exact hρ.mem_wrR m
-  obtain ⟨c, ⟨g, rfl⟩, hc⟩ := exists_conj_of_type_trn hB (ssS_le_range_trn hρ) hsw hty
+  obtain ⟨c, ⟨g, rfl⟩, hc⟩ := exists_conj_of_type_trn hB (Good.ssS_le_range hρ) hsw hty
   have h3 : ρ (g * m₁ * g⁻¹) = ρ m₂ := by
     rw [map_mul, map_mul, map_inv]
     exact hc

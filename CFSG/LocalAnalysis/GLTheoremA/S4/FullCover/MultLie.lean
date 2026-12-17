@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultBound
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
 public import CFSG.Foundations.SteinbergCADefinitionNodes
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -27,15 +28,6 @@ theorem card_center_dvd_of_table (hGA : CFSG.Open.GriessAllModelsStatement)
     ((CFSG.Foundations.SteinbergCA.quasisimple_iff Q).2.2.1.2 hQ) hm (by rw [hg, he]; exact hne)
   rwa [hg, he] at h
 
-
-theorem primePower_eq_of_card_eq {q : TauCeti.PrimePower} {r s : ℕ} (hr : r.Prime) (hs : 0 < s)
-    (h : q.card = r ^ s) : q.p = r ∧ q.exponent = s := by
-  rw [TauCeti.PrimePower.card_def] at h
-  obtain ⟨m, hm⟩ : ∃ m, q.exponent = m + 1 := ⟨q.exponent - 1, by have := q.exponent_pos; omega⟩
-  obtain ⟨k, hk⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
-  rw [hm, hk] at h
-  obtain ⟨h1, h2⟩ := Nat.Prime.pow_inj q.prime_p hr h
-  exact ⟨h1, by omega⟩
 
 theorem false_of_pGroup_dvd {p m : ℕ} (hp : p.Prime) {Z : Type} [Group Z] [Finite Z]
     (hZ : IsPGroup p Z) [hnt : Nontrivial Z] (hd : Nat.card Z ∣ m) (hpm : ¬ p ∣ m) : False :=
@@ -111,24 +103,13 @@ theorem lieCase_A_two (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ) (q : 
   · exact ⟨rfl, (pGroup_card_of_dvd Nat.prime_three hZ inferInstance hdvd48).2 (by norm_num),
       trivial⟩
 
-theorem lieModel_twistedA' {G : Type} [Group G] (r : ℕ) (q : PrimePower)
-    (hv : (LieTypeIndex.twistedA r q).Valid)
-    (e : G ≃* ValidLieTypeIndex.Group ⟨.twistedA r q, hv⟩) :
-    CFSG.Models.LieModel G .PSU (r + 1) q.p q.exponent := by
-  have hc : ValidLieTypeIndex.characteristic ⟨.twistedA r q, hv⟩ = q.p :=
-    LieTypeIndex.characteristic_twistedA r q
-  have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = q.exponent :=
-    LieTypeIndex.fieldExponent_twistedA r q
-  have h := CFSG.Models.lieModel_twistedA r q hv e
-  rwa [hc, hf] at h
-
 theorem lieCase_twistedA_two (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ) (q : PrimePower)
     (hv : (LieTypeIndex.twistedA 2 q).Valid) :
     ListedMultiplierBoundAt p (.lie ⟨.twistedA 2 q, hv⟩) := by
   intro hi Q _ _ hQ π hπ hker hZ hne
   have : Nontrivial (Subgroup.center Q) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
   have e := centralIso π hπ hker
-  have hm := lieModel_twistedA' 2 q hv e
+  have hm := lieModel_twistedA_pp 2 q hv e
   have hg : genericOrders .PSU (2 + 1) q.p q.exponent =
       (Nat.gcd (2 + 1) (q.p ^ q.exponent + 1), 1) := rfl
   have he : exceptionalOrders .PSU (2 + 1) q.p q.exponent = (1, 1) := by
@@ -154,9 +135,9 @@ theorem lieCase_twistedA_three (hGA : CFSG.Open.GriessAllModelsStatement) (p : �
   rcases hi with ⟨rfl, hq8⟩ | ⟨-, h⟩
   swap
   · exact h.elim
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq8.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hQ hm (a := 1) (b := 1) (c := 1) (d := 1)
     (by decide) (by decide) (by norm_num)
@@ -171,9 +152,9 @@ theorem lieCase_twistedA_four (hGA : CFSG.Open.GriessAllModelsStatement) (p : �
   rcases hi with ⟨rfl, hq2⟩ | ⟨-, h⟩
   swap
   · exact h.elim
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' 4 q hv e
+  have hm := lieModel_twistedA_pp 4 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hQ hm (a := 1) (b := 1) (c := 1) (d := 1)
     (by decide) (by decide) (by norm_num)
@@ -188,9 +169,9 @@ theorem lieCase_twistedA_five (hGA : CFSG.Open.GriessAllModelsStatement) (p : �
   rcases hi with ⟨rfl, hq2⟩ | ⟨-, h⟩
   swap
   · exact h.elim
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' 5 q hv e
+  have hm := lieModel_twistedA_pp 5 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hQ hm (a := 3) (b := 1) (c := 2) (d := 2)
     (by decide) (by decide) (by norm_num)
@@ -205,7 +186,7 @@ theorem lieCase_B_two (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ) (q : 
   rcases hi with ⟨rfl, hq8⟩ | ⟨-, h⟩
   swap
   · exact h.elim
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq8.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 2 q hv e with hm | hm
   · rw [h1, h2] at hm
@@ -225,7 +206,7 @@ theorem lieCase_B_three (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ) (q 
   rcases hi with ⟨rfl, hq2⟩ | ⟨-, h⟩
   swap
   · exact h.elim
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 3 q hv e with hm | hm
   · rw [h1, h2] at hm
@@ -245,7 +226,7 @@ theorem lieCase_D_four (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ) (q :
   rcases hi with ⟨rfl, hq2⟩ | ⟨-, h⟩
   swap
   · exact h.elim
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [h1, h2] at hm
@@ -261,7 +242,7 @@ theorem lieCase_G2 (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ) (q : Pri
   rcases hi with ⟨rfl, hq8⟩ | ⟨-, h⟩
   swap
   · exact h.elim
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq8.trans (by norm_num))
   have hr := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
   have hq : q.card = q.p ^ q.exponent := PrimePower.card_def q

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S5A56Sp
 public import CFSG.Quasithin.MS93.MSPOrd3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -216,7 +217,7 @@ theorem forall_ne_zero_of_card_two (hq : Nat.card F = 2) {P : V4 F → Prop}
     (h10 : P (f₁ F + f₂ F)) (h11 : P (e₁ F + e₂ F + f₁ F)) (h12 : P (e₁ F + e₂ F + f₂ F))
     (h13 : P (e₁ F + f₁ F + f₂ F)) (h14 : P (e₂ F + f₁ F + f₂ F))
     (h15 : P (e₁ F + e₂ F + f₁ F + f₂ F)) (u : V4 F) (hu : u ≠ 0) : P u := by
-  have h01 := eq_zero_or_eq_one_of_card_two hq
+  have h01 := eq_zero_or_eq_one_of_card hq
   have hu' : u = u (.inl 0) • e₁ F + u (.inl 1) • e₂ F + u (.inr 0) • f₁ F +
       u (.inr 1) • f₂ F := by
     refine ext4 ?_ ?_ ?_ ?_ <;> simp

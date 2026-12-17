@@ -113,7 +113,7 @@ theorem not_mem_pCoreOf {y : G} (hyP : y ∈ P)
       _ = ⁅y, w⁆ := by rw [commutatorElement_def]; group
   have hcO : ⁅y, a⁆ ∈ pCoreOf 2 K := by
     rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (conj_mem_pCoreOf K y hyK a haO) (Subgroup.inv_mem _ haO)
+    exact Subgroup.mul_mem _ (H13.I1277.pcore_normal K y hyK a haO) (Subgroup.inv_mem _ haO)
   obtain ⟨n, hn⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨_, hcO⟩
   apply hy w hwL hwV hww n
   rw [← hc]

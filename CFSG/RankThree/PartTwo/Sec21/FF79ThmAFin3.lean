@@ -89,7 +89,7 @@ theorem false_of_commuting_involution (hNo : FF79KNoInvA5) {n : ℕ} (hn : n = 4
       have := Subgroup.mem_center_iff.mp hc ⟨j, hj⟩
       exact (congrArg Subtype.val this).symm
   have hKmodel : StatedClassicalModel φ.range .PSL 2 2 2 :=
-    model_of_mulEquiv ((MonoidHom.ofInjective hinj).symm.trans e) hK
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv ((MonoidHom.ofInjective hinj).symm.trans e) hK
   have hζnc : ¬ ∀ j ∈ J, ζ * j = j * ζ := hnz ζ hζJ hζ
   have hq1 : (QuotientGroup.mk (⟨ζ, hζJ⟩ : ↥J) : ↥J ⧸ Subgroup.center ↥J) ≠ 1 := by
     intro h

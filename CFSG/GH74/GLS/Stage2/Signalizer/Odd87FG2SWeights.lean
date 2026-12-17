@@ -167,12 +167,6 @@ theorem exists_endomorphism_embedding_algebraicClosure {k V₀ : Type*} [Field k
   have h2 := Matrix.map_injective (algebraMap k (AlgebraicClosure k)).injective h1
   exact (LinearMap.toMatrixAlgEquiv b).injective h2
 
-theorem sl2_unipotent_pow_nsmul {F : Type*} [Field F] (t : F) (n : ℕ) :
-    (unipotent t) ^ n = unipotent (n • t) := by
-  induction n with
-  | zero => simp [unipotent_zero]
-  | succ n ih => rw [pow_succ, ih, ← unipotent_add, succ_nsmul]
-
 theorem sl2_faithful_finrank {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime]
     (hpF : ringChar F ≠ p) {V₀ : Type*} [AddCommGroup V₀] [Module (ZMod p) V₀]
     [Module.Finite (ZMod p) V₀] (ρ : SL(2, F) →* Module.End (ZMod p) V₀)

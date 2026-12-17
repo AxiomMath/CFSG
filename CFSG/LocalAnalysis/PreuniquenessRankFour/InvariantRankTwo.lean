@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.NormalRankTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

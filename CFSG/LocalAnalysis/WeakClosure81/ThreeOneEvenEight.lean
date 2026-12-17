@@ -14,13 +14,6 @@ open CFSG.Quasithin Equiv
 
 namespace ThreeOne
 
-private theorem isSylowIn_map_of_injective {G G' : Type*} [Group G] [Group G']
-    {f : G →* G'} (hf : Function.Injective f) {p : ℕ} {P H : Subgroup G}
-    (h : IsSylowIn p P H) : IsSylowIn p (P.map f) (H.map f) := by
-  refine ⟨Subgroup.map_mono h.le, h.isPGroup.map f, ?_⟩
-  rw [Subgroup.relIndex_map_map_of_injective P H hf]
-  exact h.not_dvd_relIndex
-
 theorem eq_alternatingGroup_or_isE8L3 {Ω : Type} [Fintype Ω]
     [DecidableEq Ω] (hΩ : Fintype.card Ω = 8) {S K : Subgroup (Perm Ω)}
     (hK : K ≤ alternatingGroup Ω) (hS : IsSylowIn 2 S (alternatingGroup Ω)) (hSK : S ≤ K)
@@ -40,7 +33,7 @@ theorem eq_alternatingGroup_or_isE8L3 {Ω : Type} [Fintype Ω]
     change Perm.sign (φ.symm x) = 1 ↔ Perm.sign x = 1
     rw [hsign]
   have hS8 : IsSylowIn 2 S8 (alternatingGroup (Fin 8)) := by
-    have h := isSylowIn_map_of_injective (f := φ.toMonoidHom) φ.injective hS
+    have h := H13.NQCore.isSylowIn_map (φ := φ.toMonoidHom) φ.injective hS
     rw [hAgmap] at h
     simpa [S8] using h
   have hK8 : K8 ≤ alternatingGroup (Fin 8) := by

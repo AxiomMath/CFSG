@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoStatements
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,30 +12,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTen
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem mem_zpowers_three {a x : G} (ha : orderOf a = 3) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a ∨ x = a⁻¹ := by
-  obtain ⟨k, rfl⟩ := hx
-  have h3 : a ^ (3 : ℤ) = 1 := by
-    rw [zpow_ofNat, ← ha, pow_orderOf_eq_one]
-  have hk : a ^ k = a ^ (k % 3) := by
-    conv_lhs => rw [← Int.ediv_mul_add_emod k 3, zpow_add, mul_comm, zpow_mul, h3, one_zpow,
-      one_mul]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  change a ^ k = 1 ∨ a ^ k = a ∨ a ^ k = a⁻¹
-  rw [hk]
-  rcases hr with h | h | h <;> rw [h]
-  · left; exact zpow_zero a
-  · right; left; exact zpow_one a
-  · right; right
-    rw [← mul_eq_one_iff_eq_inv, ← zpow_add_one, show (2 : ℤ) + 1 = 3 by norm_num, h3]
-
-theorem ne_inv_of_orderOf_three {a : G} (ha : orderOf a = 3) : a ≠ a⁻¹ := by
-  intro h
-  have h2 : a ^ 2 = 1 := by rw [sq]; nth_rw 2 [h]; exact mul_inv_cancel a
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [ha] at this
-  omega
 
 theorem conj_eq_of_odd {a x : G} (ha : orderOf a = 3) (hx : Odd (orderOf x))
     (hxa : x ∈ normalizer (zpowers a : Set G)) : x * a * x⁻¹ = a := by
@@ -85,28 +64,6 @@ theorem le_centralizer_of_isPGroup {a : G} (ha : orderOf a = 3) {X : Subgroup G}
   calc a ^ k * x = x * a ^ k * x⁻¹ * x := by rw [this]
     _ = x * a ^ k := by group
 
-theorem mem_normalizer_centralizer {A : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (A : Set G)) :
-    g ∈ normalizer (centralizer (A : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hx a ha
-    have ha' : g⁻¹ * a * g ∈ A := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) a).mp ha
-      rwa [inv_inv] at this
-    have := hx _ ha'
-    calc a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * a := by group
-  · intro hx a ha
-    have ha' : g * a * g⁻¹ ∈ A := (mem_normalizer_iff.mp hg a).mp ha
-    have := hx _ ha'
-    calc a * x = g⁻¹ * ((g * a * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * a * g⁻¹)) * g := by rw [this]
-      _ = x * a := by group
-
 theorem mem_normalizer_oddCoreOf [Finite G] {C : Subgroup G} {g : G}
     (hg : g ∈ normalizer (C : Set G)) : g ∈ normalizer (oddCoreOf C : Set G) := by
   set O := oddCoreOf C
@@ -117,7 +74,7 @@ theorem mem_normalizer_oddCoreOf [Finite G] {C : Subgroup G} {g : G}
     exact (mem_normalizer_iff.mp hg x).mp (hOC hx)
   have hCO' : C ≤ normalizer (O' : Set G) := by
     intro c hc
-    refine Walter.J1.mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     obtain ⟨x, hx, rfl⟩ := hw
     have hc' : g⁻¹ * c * g ∈ C := by
       have := (mem_normalizer_iff.mp (inv_mem hg) c).mp hc
@@ -130,11 +87,7 @@ theorem mem_normalizer_oddCoreOf [Finite G] {C : Subgroup G} {g : G}
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact odd_card_oddCoreOf C
   have hle : O' ≤ O := le_oddCoreOf hO'C hCO' hodd
-  exact Walter.J1.mem_normalizer_of_conj_mem fun x hx => hle ⟨x, hx, rfl⟩
-
-theorem conj_mem_of_le_normalizer {C K : Subgroup G} (hCK : C ≤ normalizer (K : Set G)) {c x : G}
-    (hc : c ∈ C) (hx : x ∈ K) : c * x * c⁻¹ ∈ K :=
-  (mem_normalizer_iff.mp (hCK hc) x).mp hx
+  exact mem_normalizer_of_forall fun x hx => hle ⟨x, hx, rfl⟩
 
 variable [Finite G] {z : G}
 
@@ -175,7 +128,7 @@ theorem commute_of_mem_C₁ (fr : JankoFrame G z) {c p : G}
 
 theorem C₁_le_normalizer_P₁ (fr : JankoFrame G z) :
     centralizer (fr.P₁ : Set G) ≤ normalizer (fr.P₁ : Set G) := fun c hc =>
-  Walter.J1.mem_normalizer_of_conj_mem fun x hx => by
+  mem_normalizer_of_forall fun x hx => by
     rw [commute_of_mem_C₁ fr hc hx, mul_inv_cancel_right]
     exact hx
 
@@ -194,7 +147,7 @@ theorem t_conj_of_mem_P₁ (fr : JankoFrame G z) {x : G} (hx : x ∈ fr.P₁) :
   rw [← conj_zpow, fr.t_mul_s₁, inv_zpow]
 
 theorem t_mem_normalizer_P₁ (fr : JankoFrame G z) : fr.t ∈ normalizer (fr.P₁ : Set G) :=
-  Walter.J1.mem_normalizer_of_conj_mem fun x hx => by
+  mem_normalizer_of_forall fun x hx => by
     rw [t_conj_of_mem_P₁ fr hx]; exact inv_mem hx
 
 omit [Finite G] in
@@ -212,12 +165,8 @@ theorem P₁_inf_centralizer_t (fr : JankoFrame G z) :
     _ = 1 := by rw [h2, h3]; group
 
 omit [Finite G] in
-theorem t_mul_z (fr : JankoFrame G z) : fr.t * z = z * fr.t :=
-  mem_centralizer_singleton_iff.mp fr.t_mem
-
-omit [Finite G] in
 theorem t_mul_t (fr : JankoFrame G z) : fr.t * fr.t = 1 :=
-  (Walter.J1.orderOf_eq_two_iff.mp fr.orderOf_t).1
+  (orderOf_two_iff.mp fr.orderOf_t).1
 
 omit [Finite G] in
 theorem ℓ_pow_eight (fr : JankoFrame G z) : fr.ℓ ^ 8 = 1 := by

@@ -155,7 +155,7 @@ theorem ggL48_irred_labels_exhaustive {p : ℕ} {lab : LargeEvenLabel} (hp : p.P
       · rw [hn1, hp3]; norm_num
     by_cases hp3 : p = 3
     · exact (ht (Or.inr ⟨rfl, hp3, by simpa [hp3] using hq2⟩)).elim
-    · have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hq2
+    · have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hq2
       have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
       have h : GGL48IrredOpenLabel p ⟨.twE6, l, n⟩ := Or.inl ⟨rfl, hp5⟩
       simp only [h, or_true]

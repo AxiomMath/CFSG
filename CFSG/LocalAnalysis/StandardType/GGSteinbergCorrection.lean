@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionSL
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRestSU
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionExceptional
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionTwistedE6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -192,15 +194,6 @@ private theorem ggStB_step1
           rw [show (MulAut.conj g₁⁻¹).toMonoidHom.comp (MulAut.conj g₁).toMonoidHom =
             MonoidHom.id G by ext x; simp [mul_assoc], Subgroup.map_id]
 
-private theorem ggStBa_map_conj_map {K : Type*} [Group K] {G : Type*} [Group G]
-    (ψ : K →* G) (S : Subgroup K) (a : K) :
-    (S.map (MulAut.conj a).toMonoidHom).map ψ =
-      (S.map ψ).map (MulAut.conj (ψ a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 private theorem ggStB_step2
     {K : Type*} [Group K] [Finite K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
     {H : Fin D.rank → Subgroup K}
@@ -228,7 +221,7 @@ private theorem ggStB_step2
   have hPi : ¬ 2 ∣ (P.subgroupOf ψ.range).index := hSU.2
   have hconjn : (posUnipotent D).map (MulAut.conj (nrep hct w₀)).toMonoidHom = negUnipotent D :=
     map_conj_nrep_posUnipotent hct hw₀
-  have hmapconj := ggStBa_map_conj_map ψ (posUnipotent D) (nrep hct w₀)
+  have hmapconj := subgroup_map_conjugate ψ (posUnipotent D) (nrep hct w₀)
   rw [hconjn] at hmapconj
   have hψn₀ : ψ (nrep hct w₀) ∈ ψ.range := ⟨nrep hct w₀, rfl⟩
   have hψn₀norm : ψ (nrep hct w₀) ∈ Subgroup.normalizer (ψ.range : Set G) :=
@@ -252,7 +245,7 @@ private theorem ggStB_step2
   obtain ⟨k, hk⟩ := MonoidHom.mem_range.1 hg₁
   rw [← hk] at heq
   have hL7eq : ((posUnipotent D).map (MulAut.conj k).toMonoidHom).map ψ = Q :=
-    (ggStBa_map_conj_map ψ (posUnipotent D) k).trans heq.symm
+    (subgroup_map_conjugate ψ (posUnipotent D) k).trans heq.symm
   have hZT : Subgroup.center K ≤ (⨆ i, H i : Subgroup K) := by
     rw [center_eq_normalCore_borel hct hext hBU]
     exact normalCore_borel_le_iSup hct hBU
@@ -315,9 +308,9 @@ private theorem ggStB_step2
       calc N.map (MulAut.conj m₁).toMonoidHom
           = P.map (MulAut.conj (ψ k)).toMonoidHom := heq
         _ = ((posUnipotent D).map (MulAut.conj k).toMonoidHom).map ψ :=
-              (ggStBa_map_conj_map ψ (posUnipotent D) k).symm
+              (subgroup_map_conjugate ψ (posUnipotent D) k).symm
         _ = ((negUnipotent D).map (MulAut.conj v).toMonoidHom).map ψ := hc
-        _ = N.map (MulAut.conj (ψ v)).toMonoidHom := ggStBa_map_conj_map ψ (negUnipotent D) v
+        _ = N.map (MulAut.conj (ψ v)).toMonoidHom := subgroup_map_conjugate ψ (negUnipotent D) v
     have hcomp : (MulAut.conj ((ψ v)⁻¹ * m₁)).toMonoidHom =
         (MulAut.conj (ψ v)⁻¹).toMonoidHom.comp (MulAut.conj m₁).toMonoidHom := by
       ext x
@@ -329,53 +322,6 @@ private theorem ggStB_step2
           MonoidHom.id G := by ext x; simp [mul_assoc]
       rw [hid, Subgroup.map_id]
     rw [hcomp, ← Subgroup.map_map, hQm₁, hcancel]
-
-private theorem ggStBb_map_map_conj {K G : Type*} [Group K] [Group G] (ψ : K →* G)
-    (S : Subgroup K) (k : K) :
-    (S.map ψ).map (MulAut.conj (ψ k)).toMonoidHom =
-      (S.map (MulAut.conj k).toMonoidHom).map ψ := by
-  have hcomp : (MulAut.conj (ψ k)).toMonoidHom.comp ψ =
-      ψ.comp (MulAut.conj k).toMonoidHom := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [Subgroup.map_map, Subgroup.map_map, hcomp]
-
-private theorem ggStBb_mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {S : Subgroup G}
-    {g : G} (h : S.map (MulAut.conj g).toMonoidHom = S) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← h]
-    exact Subgroup.mem_map_of_mem _ hx
-  · rw [← h] at hx
-    obtain ⟨s, hs, e⟩ := hx
-    have hsr : s = x := (MulAut.conj g).injective (by simpa [MulAut.conj_apply] using e)
-    rwa [hsr] at hs
-
-private theorem ggStBb_map_conj_inv {G : Type*} [Group G] {S : Subgroup G} {x : G}
-    (h : S.map (MulAut.conj x).toMonoidHom = S) :
-    S.map (MulAut.conj x⁻¹).toMonoidHom = S := by
-  have h1 := congrArg (fun T : Subgroup G => T.map (MulAut.conj x⁻¹).toMonoidHom) h
-  rw [Subgroup.map_map] at h1
-  have hcomp : (MulAut.conj x⁻¹).toMonoidHom.comp (MulAut.conj x).toMonoidHom =
-      MonoidHom.id G := by
-    ext g
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [hcomp, Subgroup.map_id] at h1
-  exact h1.symm
-
-private theorem ggStBb_map_conj_conj_inv {G : Type*} [Group G] (S : Subgroup G) (x : G) :
-    (S.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = S := by
-  have h1 : MulAut.conj (1 : G) = 1 := map_one (MulAut.conj)
-  rw [← steinbergAut_map_conj_mul' S x⁻¹ x, inv_mul_cancel x, h1]
-  change Subgroup.map (MonoidHom.id G) S = S
-  exact Subgroup.map_id S
-
-private theorem ggStBb_map_conj_inv_conj {G : Type*} [Group G] (S : Subgroup G) (x : G) :
-    (S.map (MulAut.conj x⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom = S := by
-  have h1 : MulAut.conj (1 : G) = 1 := map_one (MulAut.conj)
-  rw [← steinbergAut_map_conj_mul' S x x⁻¹, mul_inv_cancel x, h1]
-  change Subgroup.map (MonoidHom.id G) S = S
-  exact Subgroup.map_id S
 
 private theorem ggStBb_mem_borel_of_normalizes_pos {K G : Type*} [Group K] [Finite K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
@@ -400,7 +346,7 @@ private theorem ggStBb_mem_borel_of_normalizes_pos {K G : Type*} [Group K] [Fini
   have heq : (posUnipotent D).map (MulAut.conj k).toMonoidHom = posUnipotent D :=
     le_antisymm hle1 hle2
   rw [← normalizer_posUnipotent hct hext]
-  exact ggStBb_mem_normalizer_of_map_conj_eq heq
+  exact mem_normalizer_of_map_conj_eq' heq
 
 private theorem ggStBb_mem_negBorel_of_normalizes_neg {K G : Type*} [Group K] [Finite K]
     {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
@@ -428,7 +374,7 @@ private theorem ggStBb_mem_negBorel_of_normalizes_neg {K G : Type*} [Group K] [F
   have heq : (negUnipotent D).map (MulAut.conj k).toMonoidHom = negUnipotent D :=
     le_antisymm hle1 hle2
   rw [← normalizer_negUnipotent hct hext hw₀]
-  exact ggStBb_mem_normalizer_of_map_conj_eq heq
+  exact mem_normalizer_of_map_conj_eq' heq
 
 private theorem ggStBb_map_conj_image_normalizer_le {K G : Type*} [Group K] [Group G]
     {S N : Subgroup K} (ψ : K →* G) {x : G}
@@ -440,16 +386,16 @@ private theorem ggStBb_map_conj_image_normalizer_le {K G : Type*} [Group K] [Gro
   have hxr : ∀ g : G, g ∈ ψ.range ↔ x * g * x⁻¹ ∈ ψ.range :=
     fun g => (Subgroup.mem_normalizer_iff.1 hx g)
   have hxSin : (S.map ψ).map (MulAut.conj x⁻¹).toMonoidHom = S.map ψ :=
-    ggStBb_map_conj_inv hxS
+    pa450010_map_conj_inv hxS
   have hpn : ∀ n ∈ N, (S.map ψ).map (MulAut.conj (ψ n)).toMonoidHom = S.map ψ :=
     fun n hn => by
-      rw [ggStBb_map_map_conj ψ S n, steinbergAut_map_conj_of_mem_normalizer (hNS hn)]
+      rw [ggStBb_map_map_conj ψ S n, map_conj_eq_of_mem_normalizer' (hNS hn)]
   rintro y ⟨a, ⟨n, hn, rfl⟩, rfl⟩
   obtain ⟨k, hk⟩ := (hxr (ψ n)).1 ⟨n, rfl⟩
   have hkey : (S.map ψ).map (MulAut.conj (ψ k)).toMonoidHom = S.map ψ := by
     rw [show ψ k = x * ψ n * x⁻¹ from by simpa [MulAut.conj_apply] using hk]
-    rw [steinbergAut_map_conj_mul' (S.map ψ) (x * ψ n) x⁻¹, hxSin,
-      steinbergAut_map_conj_mul' (S.map ψ) x (ψ n), hpn n hn, hxS]
+    rw [map_conj_mul_eq (S.map ψ) (x * ψ n) x⁻¹, hxSin,
+      map_conj_mul_eq (S.map ψ) x (ψ n), hpn n hn, hxS]
   exact ⟨k, hN k hkey, by simpa [MulAut.conj_apply] using hk⟩
 
 private theorem ggStBb_map_conj_image_normalizer {K G : Type*} [Group K] [Group G]
@@ -461,10 +407,10 @@ private theorem ggStBb_map_conj_image_normalizer {K G : Type*} [Group K] [Group 
     (N.map ψ).map (MulAut.conj x).toMonoidHom = N.map ψ := by
   refine le_antisymm (ggStBb_map_conj_image_normalizer_le ψ hx hxS hNS hN) ?_
   have hle := ggStBb_map_conj_image_normalizer_le ψ (inv_mem hx)
-    (ggStBb_map_conj_inv hxS) hNS hN
+    (pa450010_map_conj_inv hxS) hNS hN
   calc (N.map ψ)
       = ((N.map ψ).map (MulAut.conj x⁻¹).toMonoidHom).map
-          (MulAut.conj x).toMonoidHom := (ggStBb_map_conj_inv_conj (N.map ψ) x).symm
+          (MulAut.conj x).toMonoidHom := (conj_inv_conj (N.map ψ) x).symm
     _ ≤ (N.map ψ).map (MulAut.conj x).toMonoidHom :=
         Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) hle
 
@@ -501,7 +447,7 @@ private theorem ggStB_step3
   have hTwin : ((⨆ i, H i : Subgroup K).map ψ) =
       (borel D H).map ψ ⊓
         ((borel D H).map (MulAut.conj (nrep hct w₀)).toMonoidHom).map ψ := by
-    rw [← steinbergAut_map_inf_of_ker_le ψ hZB, borel_inf_negBorel hct hBU hw₀]
+    rw [← ComponentClassification.GSThmB.map_inf_of_ker_le ψ hZB, borel_inf_negBorel hct hBU hw₀]
   refine ⟨hB, hB', ?_⟩
   rw [hTwin, Subgroup.map_inf _ _ (MulAut.conj x).toMonoidHom (MulAut.conj x).injective,
     hB, hB']
@@ -560,7 +506,7 @@ private theorem ggStB_atoms {K : Type*} [Group K] {G : Type*} [Group G] (ψ : K 
     ∀ i, ∃ j, ((P i).map ψ).map (MulAut.conj x).toMonoidHom = (P j).map ψ := by
   intro i
   have hxSin : (B.map ψ).map (MulAut.conj x⁻¹).toMonoidHom = B.map ψ :=
-    ggStBb_map_conj_inv hxB
+    pa450010_map_conj_inv hxB
   have hBY : B.map ψ ≤ ((P i).map ψ).map (MulAut.conj x).toMonoidHom := by
     rw [← hxB]
     exact Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom)
@@ -571,7 +517,7 @@ private theorem ggStB_atoms {K : Type*} [Group K] {G : Type*} [Group G] (ψ : K 
     exact (Subgroup.mem_normalizer_iff.1 hx y).1 ((Subgroup.map_le_range ψ (P i)) hy)
   have hYinv : (((P i).map ψ).map (MulAut.conj x).toMonoidHom).map
       (MulAut.conj x⁻¹).toMonoidHom = (P i).map ψ :=
-    ggStBb_map_conj_conj_inv ((P i).map ψ) x
+    conj_conj_inv ((P i).map ψ) x
   have hne : B.map ψ ≠ ((P i).map ψ).map (MulAut.conj x).toMonoidHom := by
     intro heq
     have hmap : (P i).map ψ = B.map ψ := by
@@ -592,10 +538,10 @@ private theorem ggStB_atoms {K : Type*} [Group K] {G : Type*} [Group G] (ψ : K 
     rcases hbase (Z.map (MulAut.conj x⁻¹).toMonoidHom) h1 h2 with h | h
     · left
       rw [show Z = (Z.map (MulAut.conj x⁻¹).toMonoidHom).map
-          (MulAut.conj x).toMonoidHom from (ggStBb_map_conj_inv_conj Z x).symm, h, hxB]
+          (MulAut.conj x).toMonoidHom from (conj_inv_conj Z x).symm, h, hxB]
     · right
       rw [show Z = (Z.map (MulAut.conj x⁻¹).toMonoidHom).map
-          (MulAut.conj x).toMonoidHom from (ggStBb_map_conj_inv_conj Z x).symm, h]
+          (MulAut.conj x).toMonoidHom from (conj_inv_conj Z x).symm, h]
   have hQmem : B ≤ Subgroup.comap ψ (((P i).map ψ).map (MulAut.conj x).toMonoidHom) :=
     (Subgroup.map_le_iff_le_comap).1 hBY
   have hQne : B ≠ Subgroup.comap ψ (((P i).map ψ).map (MulAut.conj x).toMonoidHom) := by
@@ -635,7 +581,7 @@ private theorem ggStB_L11
         posUnipotent D = D.rootGroup (Pi.single (σ j) 1) := by
   have hmapX : (D.rootGroup (-Pi.single j 1)).map
       (MulAut.conj (nrep hct w₀)).toMonoidHom = D.rootGroup (Pi.single (σ j) 1) := by
-    rw [actsAs_nrep hct w₀ (-Pi.single j 1) (steinbergAut_neg_single_mem_roots j), map_neg,
+    rw [actsAs_nrep hct w₀ (-Pi.single j 1) (SeitzReduction.F4Pilot.neg_single_mem_roots j), map_neg,
       hσ j, neg_neg]
   rw [← map_conj_nrep_negUnipotent hct hw₀]
   refine le_antisymm ?_ ?_
@@ -655,22 +601,7 @@ private theorem ggStB_L11
     refine le_inf (Subgroup.map_mono ?_) (Subgroup.map_mono ?_)
     · exact (le_sup_right : D.rootGroup (-Pi.single j 1) ≤ rankOne D.rootGroup j).trans
         (le_sup_right : rankOne D.rootGroup j ≤ borel D H ⊔ rankOne D.rootGroup j)
-    · exact rootGroup_le_negUnipotent (steinbergAut_neg_single_mem_roots j) (ht_neg_single_neg j)
-
-private theorem ggStB_map_inf {K G : Type*} [Group K] [Group G] (f : K →* G)
-    (hf : Function.Injective f) (A B : Subgroup K) :
-    (A ⊓ B).map f = A.map f ⊓ B.map f :=
-  Subgroup.map_inf A B f hf
-
-private theorem ggStB_map_le_centralizer {K G : Type*} [Group K] [Group G] (ψ : K →* G)
-    {A B : Subgroup K} (h : A ≤ Subgroup.centralizer (B : Set K)) :
-    A.map ψ ≤ Subgroup.centralizer (B.map ψ : Set G) := by
-  rintro _ ⟨a, ha, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨b, hb, rfl⟩
-  calc ψ b * ψ a = ψ (b * a) := (map_mul ψ b a).symm
-    _ = ψ (a * b) := by rw [Subgroup.mem_centralizer_iff.1 (h ha) b hb]
-    _ = ψ a * ψ b := map_mul ψ a b
+    · exact rootGroup_le_negUnipotent (SeitzReduction.F4Pilot.neg_single_mem_roots j) (ht_neg_single_neg j)
 
 private theorem ggStB_map_conj_le_centralizer_iff {G : Type*} [Group G] (x : G)
     {A B : Subgroup G} :
@@ -803,7 +734,7 @@ private theorem ggStB_simple_roots
   have hQsplit : ∀ k, (D.rootGroup (Pi.single k 1)).map ψ =
       (Q (σ.symm k)).map ψ ⊓ (posUnipotent D).map ψ := by
     intro k
-    rw [← hQinf k, steinbergAut_map_inf_of_ker_le ψ (hkerQj (σ.symm k))]
+    rw [← hQinf k, ComponentClassification.GSThmB.map_inf_of_ker_le ψ (hkerQj (σ.symm k))]
   have hQsplit' : ∀ m, (D.rootGroup (Pi.single (σ m) 1)).map ψ =
       (Q m).map ψ ⊓ (posUnipotent D).map ψ := by
     intro m
@@ -823,7 +754,7 @@ private theorem ggStB_simple_roots
     intro k
     have hC3 : ((borel D H ⊔ rankOne D.rootGroup k) ⊓ negUnipotent D).map ψ =
         (borel D H ⊔ rankOne D.rootGroup k).map ψ ⊓ (negUnipotent D).map ψ :=
-      steinbergAut_map_inf_of_ker_le ψ (hkerB.trans le_sup_left)
+      ComponentClassification.GSThmB.map_inf_of_ker_le ψ (hkerB.trans le_sup_left)
     rw [← minParabolic_inf_negUnipotent hct hext hBU k, hC3]
   have hXneg : ∀ i, ((D.rootGroup (-Pi.single i 1)).map ψ).map
       (MulAut.conj x).toMonoidHom = (D.rootGroup (-Pi.single (π i) 1)).map ψ := by
@@ -837,7 +768,7 @@ private theorem ggStB_simple_roots
     have h1 : (D.rootGroup (Pi.single (ρ' i) 1)).map ψ ≤
         Subgroup.centralizer
           (((D.rootGroup (-Pi.single (π i) 1)).map ψ : Subgroup G) : Set G) :=
-      ggStB_map_le_centralizer ψ (rootGroup_single_le_centralizer hext hne)
+      map_le_centralizer_map_of_le ψ (rootGroup_single_le_centralizer hext hne)
     have h2 : (((D.rootGroup (Pi.single i 1)).map ψ).map
         (MulAut.conj x).toMonoidHom) ≤
         Subgroup.centralizer
@@ -876,7 +807,7 @@ private theorem ggStB_weyl_reps
     (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
   have hsi : Pi.single i 1 ∈ D.roots := hsingle i
   have hsj : Pi.single (π i) 1 ∈ D.roots := hsingle (π i)
-  have hsjneg : -Pi.single (π i) 1 ∈ D.roots := steinbergAut_neg_single_mem_roots (D := D) (π i)
+  have hsjneg : -Pi.single (π i) 1 ∈ D.roots := SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) (π i)
   have hconj_rank : ((rankOne D.rootGroup i).map ψ).map (MulAut.conj x).toMonoidHom =
       (rankOne D.rootGroup (π i)).map ψ := by
     simp only [rankOne, Subgroup.map_sup, (hπ i).1, (hπ i).2]
@@ -891,7 +822,7 @@ private theorem ggStB_weyl_reps
   have hψn' : ((D.rootGroup (-Pi.single i 1)).map ψ).map
       (MulAut.conj (ψ (n i))).toMonoidHom = (D.rootGroup (Pi.single i 1)).map ψ := by
     rw [← map_map_conj ψ (n i) (D.rootGroup (-Pi.single i 1))]
-    rw [actsAs_n hct i (-Pi.single i 1) (steinbergAut_neg_single_mem_roots (D := D) i), map_neg,
+    rw [actsAs_n hct i (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) i), map_neg,
       weylAction_simple_single D.isFiniteType i, neg_neg]
   have hkey : ((D.rootGroup (Pi.single (π i) 1)).map
       (MulAut.conj y).toMonoidHom).map ψ = (D.rootGroup (-Pi.single (π i) 1)).map ψ := by
@@ -1148,7 +1079,7 @@ theorem ggSteinbergCorrectionAt_twistedE6
     (TwistedE6.twistedDatum_steinbergExtras
       (CFSG.LieType.Steinberg.Exceptional.frobQ 2 f) hθ)
     (TwistedE6.twistedDatum_bruhatExtras (CFSG.LieType.Steinberg.Exceptional.frobQ 2 f))
-    (fun β hβ => CFSG.LieType.HighestRoot.isPGroup_twistedE6_rootGroup
+    (fun β hβ => ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup_e6
       (CFSG.LieType.Steinberg.Exceptional.frobQ 2 f)
       (TwistedE6.isRoot_of_mem_twistedDatum_roots
         (CFSG.LieType.Steinberg.Exceptional.frobQ 2 f) hβ))

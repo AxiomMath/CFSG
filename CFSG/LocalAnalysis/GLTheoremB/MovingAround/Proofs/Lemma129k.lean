@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input319
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129g
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -112,10 +115,10 @@ open Equiv Equiv.Perm
 
 theorem exists_two_cycles_avoiding {α : Type} [Fintype α] [DecidableEq α] {C : Finset (Perm α)}
     (hdisj : (C : Set (Perm α)).Pairwise Equiv.Perm.Disjoint) (hC4 : 4 ≤ C.card) (x y : α) :
-    ∃ c ∈ C, ∃ c' ∈ C, c ≠ c' ∧ x ∉ c.support ∧ y ∉ c.support ∧ x ∉ c'.support ∧
-      y ∉ c'.support := by
+    ∃ c ∈ C, ∃ c' ∈ C, c ≠ c' ∧ x ∉ c.supportFinset ∧ y ∉ c.supportFinset ∧ x ∉ c'.supportFinset ∧
+      y ∉ c'.supportFinset := by
   classical
-  have hone : ∀ z : α, (C.filter (fun c => z ∈ c.support)).card ≤ 1 := by
+  have hone : ∀ z : α, (C.filter (fun c => z ∈ c.supportFinset)).card ≤ 1 := by
     intro z
     apply Finset.card_le_one.2
     intro a ha b hb
@@ -123,19 +126,19 @@ theorem exists_two_cycles_avoiding {α : Type} [Fintype α] [DecidableEq α] {C 
     have ha' := Finset.mem_filter.1 ha
     have hb' := Finset.mem_filter.1 hb
     rcases hdisj (Finset.mem_coe.2 ha'.1) (Finset.mem_coe.2 hb'.1) hne z with h1 | h1
-    · exact (mem_support.1 ha'.2) h1
-    · exact (mem_support.1 hb'.2) h1
-  set D : Finset (Perm α) := C.filter (fun c => x ∉ c.support ∧ y ∉ c.support) with hD
-  have hcov : C ⊆ D ∪ (C.filter (fun c => x ∈ c.support) ∪ C.filter (fun c => y ∈ c.support)) := by
+    · exact (mem_supportFinset_iff.1 ha'.2) h1
+    · exact (mem_supportFinset_iff.1 hb'.2) h1
+  set D : Finset (Perm α) := C.filter (fun c => x ∉ c.supportFinset ∧ y ∉ c.supportFinset) with hD
+  have hcov : C ⊆ D ∪ (C.filter (fun c => x ∈ c.supportFinset) ∪ C.filter (fun c => y ∈ c.supportFinset)) := by
     intro c hc
-    by_cases hx : x ∈ c.support
+    by_cases hx : x ∈ c.supportFinset
     · exact Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hc, hx⟩))
-    · by_cases hy : y ∈ c.support
+    · by_cases hy : y ∈ c.supportFinset
       · exact Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hc, hy⟩))
       · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hc, hx, hy⟩)
   have h1 := Finset.card_le_card hcov
-  have h2 := Finset.card_union_le D (C.filter (fun c => x ∈ c.support) ∪ C.filter (fun c => y ∈ c.support))
-  have h3 := Finset.card_union_le (C.filter (fun c => x ∈ c.support)) (C.filter (fun c => y ∈ c.support))
+  have h2 := Finset.card_union_le D (C.filter (fun c => x ∈ c.supportFinset) ∪ C.filter (fun c => y ∈ c.supportFinset))
+  have h3 := Finset.card_union_le (C.filter (fun c => x ∈ c.supportFinset)) (C.filter (fun c => y ∈ c.supportFinset))
   have h4 := hone x
   have h5 := hone y
   have hD2 : 1 < D.card := by omega
@@ -167,7 +170,7 @@ theorem core_gamma2 {Cb : Type} [Group Cb] [Finite Cb] {p n s : ℕ} (hp : p.Pri
   set π : Equiv.Perm (Fin n) := ι e1 with hπ
   set C : Finset (Equiv.Perm (Fin n)) := π.cycleFactorsFinset with hC
   have hodd : Odd p := hp.odd_of_ne_two hp2
-  have hCc : ∀ c ∈ C, c.IsCycle ∧ c.support.card = p := fun c hc =>
+  have hCc : ∀ c ∈ C, c.IsCycle ∧ c.supportFinset.card = p := fun c hc =>
     ⟨(Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc).1, Lemma116.card_support_of_mem hcyc hc⟩
   have hCcard : C.card = s := Lemma116.card_cycleFactorsFinset_of hcyc
   have hCdisj : (C : Set (Equiv.Perm (Fin n))).Pairwise Equiv.Perm.Disjoint :=
@@ -239,12 +242,12 @@ theorem core_gamma2 {Cb : Type} [Group Cb] [Finite Cb] {p n s : ℕ} (hp : p.Pri
     exact hQ x hx
   have hPK : P ≤ Kb := Subgroup.map_subtype_le _
   obtain ⟨w, hw⟩ := Lemma116.exists_fixed_of_card_lt hcyc (by simpa using hn)
-  have hwπ : w ∉ π.support := by
-    rw [Equiv.Perm.mem_support, not_not]
+  have hwπ : w ∉ π.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, not_not]
     exact hw
-  have hwC : ∀ c ∈ C, w ∉ c.support := fun c hc hwc =>
-    hwπ (Equiv.Perm.mem_cycleFactorsFinset_support_le hc hwc)
-  set Tset : Set (Equiv.Perm (Fin n)) := {τ | τ.IsThreeCycle ∧ w ∈ τ.support} with hTset
+  have hwC : ∀ c ∈ C, w ∉ c.supportFinset := fun c hc hwc =>
+    hwπ (Equiv.Perm.mem_cycleFactorsFinset_supportFinset_le hc hwc)
+  set Tset : Set (Equiv.Perm (Fin n)) := {τ | τ.IsThreeCycle ∧ w ∈ τ.supportFinset} with hTset
   have hT_gen : Subgroup.closure Tset = alternatingGroup (Fin n) :=
     Lemma116.closure_threeCycles_through w
   set Tk : Set ↥Kb := {x | ι x ∈ Tset} with hTk
@@ -273,14 +276,14 @@ theorem core_gamma2 {Cb : Type} [Group Cb] [Finite Cb] {p n s : ℕ} (hp : p.Pri
     intro x hx
     have hx' : ι x ∈ Tset := hx
     obtain ⟨h3, hwτ⟩ := hx'
-    have hE : ((ι x).support.erase w).card = 2 := by
-      rw [Finset.card_erase_of_mem hwτ, h3.card_support]
+    have hE : ((ι x).supportFinset.erase w).card = 2 := by
+      rw [Finset.card_erase_of_mem hwτ, h3.card_supportFinset]
     obtain ⟨a, b, hab, hEq⟩ := Finset.card_eq_two.1 hE
-    have hmemτ : ∀ y, y ∈ (ι x).support → y = w ∨ y = a ∨ y = b := by
+    have hmemτ : ∀ y, y ∈ (ι x).supportFinset → y = w ∨ y = a ∨ y = b := by
       intro y hy
       by_cases hyw : y = w
       · exact Or.inl hyw
-      · have hy2 : y ∈ (ι x).support.erase w := Finset.mem_erase.2 ⟨hyw, hy⟩
+      · have hy2 : y ∈ (ι x).supportFinset.erase w := Finset.mem_erase.2 ⟨hyw, hy⟩
         rw [hEq] at hy2
         simp only [Finset.mem_insert, Finset.mem_singleton] at hy2
         exact Or.inr hy2
@@ -290,10 +293,10 @@ theorem core_gamma2 {Cb : Type} [Group Cb] [Finite Cb] {p n s : ℕ} (hp : p.Pri
     obtain ⟨xc', hxc', hιxc'⟩ := hKc_surj c' hc'
     have hdisj : ∀ d ∈ C, (d = c ∨ d = c') → Equiv.Perm.Disjoint d (ι x) := by
       intro d hd hdc y
-      by_cases hy : y ∈ d.support
+      by_cases hy : y ∈ d.supportFinset
       · right
         by_contra hne
-        have hyτ : y ∈ (ι x).support := Equiv.Perm.mem_support.2 hne
+        have hyτ : y ∈ (ι x).supportFinset := Equiv.Perm.mem_supportFinset_iff.2 hne
         rcases hmemτ y hyτ with h | h | h
         · exact hwC d hd (h ▸ hy)
         · rcases hdc with rfl | rfl
@@ -304,7 +307,7 @@ theorem core_gamma2 {Cb : Type} [Group Cb] [Finite Cb] {p n s : ℕ} (hp : p.Pri
           · exact hbc' (h ▸ hy)
       · left
         by_contra hne
-        exact hy (Equiv.Perm.mem_support.2 hne)
+        exact hy (Equiv.Perm.mem_supportFinset_iff.2 hne)
     have hxcx : xc * x = x * xc := by
       apply hι_inj
       rw [map_mul, map_mul, hιxc]
@@ -401,7 +404,7 @@ theorem core_le_M (h : Sec11 G m p B M E A) {r : ℕ} (hr2 : 2 ≤ r) (hnot : ¬
     · exact h3
   have hSp : IsPGroup p S := hSab.isPGroup
   have hScard : p ^ (p ^ (r - 1)) ≤ Nat.card S := by
-    rw [Lemma116.card_eq_pow_pRank hp hSab]
+    rw [Claims1116.card_eq_pow_pRank' hp hSab]
     exact Nat.pow_le_pow_right hp.pos hrank
   obtain ⟨F, hFS, hFab, hFcard⟩ := Lemma116.exists_sub_card hp hSab (j := p ^ (r - 1)) hScard
   have hFM : F ≤ M := hFS.trans hSM
@@ -431,19 +434,19 @@ theorem core_le_M (h : Sec11 G m p B M E A) {r : ℕ} (hr2 : 2 ≤ r) (hnot : ¬
     input31_9_holds G p r hp hp2 hr2 hnot R hRp F U hFek hUek
   have hk1 : CFSG.Open.pRank p (E ⊓ A) + 1 ≤ r + 1 := by omega
   have hconnk := Lemma116.isKConnectedIn_lower hp hk1 hRconn
-  obtain ⟨Es, hEsSC, hS_Es⟩ := Lemma116.exists_isSCp_above hSab
+  obtain ⟨Es, hEsSC, hS_Es⟩ := exists_isSCp_top_above hSab
   have hcardEs : p ^ (CFSG.Open.pRank p (E ⊓ A) + 1) ≤ Nat.card Es := by
     have h1 : p ^ (CFSG.Open.pRank p (E ⊓ A) + 1) ≤ p ^ (p ^ (r - 1)) :=
-      Nat.pow_le_pow_right hp.pos (hk1.trans (Lemma116.succ_le_pow_pred hp3 hr2))
+      Nat.pow_le_pow_right hp.pos (hk1.trans (succ_le_pow_pred hp3 hr2))
     exact h1.trans (hScard.trans (Subgroup.card_le_of_le hS_Es))
   have hcardB'' : p ^ (CFSG.Open.pRank p (E ⊓ A) + 1) ≤ Nat.card (GLBConj y B) := by
     refine le_trans ?_ hcardB'
-    exact Nat.pow_le_pow_right hp.pos (hk1.trans (Lemma116.succ_le_pow_pred hp3 hr2))
+    exact Nat.pow_le_pow_right hp.pos (hk1.trans (succ_le_pow_pred hp3 hr2))
   have hconnE : IsKConnectedIn p (CFSG.Open.pRank p (E ⊓ A) + 1) ⊤ Es (GLBConj y B) :=
     Lemma116.isKConnectedIn_extend hp le_top hconnk (hFS.trans hS_Es) hUB hEsSC.2.1 hB'ab hcardEs
       hcardB'' le_top le_top
   have hEsD : inD p M Es := lemma104_iii_holds h.toSec10Fails h.pair hEsSC hB'D hconnE
-  exact (Lemma116.glbCore_mono hS_Es).trans hEsD.2.clause_d
+  exact (HardMathSupport.Solomon.Proving.GLBCore_mono hS_Es).trans hEsD.2.clause_d
 
 end CoreM
 
@@ -471,7 +474,7 @@ theorem orbit_regular {α : Type} [Finite α] {B : Subgroup (Equiv.Perm α)}
 
 theorem cycleType_of_pow_three {α : Type} [Fintype α] [DecidableEq α] {b : Equiv.Perm α}
     (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1) :
-    ∃ s : ℕ, b.cycleType = Multiset.replicate s 3 ∧ b.support.card = s * 3 := by
+    ∃ s : ℕ, b.cycleType = Multiset.replicate s 3 ∧ b.supportFinset.card = s * 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hord : orderOf b = 3 := orderOf_eq_prime hb3 hb1
   obtain ⟨k, hk⟩ := Equiv.Perm.cycleType_prime_order (hσ := by rw [hord]; exact Nat.prime_three)
@@ -551,7 +554,7 @@ theorem alt_rank_two (h239 : Input23_9) (h23 : Input23_5) (h121 : Prop121_corSta
   have hH : barX 3 N (E ⊓ A) ≤
       Subgroup.normalizer (barX 3 N K : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) :=
     barX_le_normalizer (inf_le_right.trans hAK)
-  have hHp : IsPGroup 3 ↥(barX 3 N (E ⊓ A)) := Lemma129.isPGroup_barX hA0el.isPGroup hA0N
+  have hHp : IsPGroup 3 ↥(barX 3 N (E ⊓ A)) := GLTheoremA.S10.lemma105more_r4_isPGroup_map hA0el.isPGroup hA0N
   obtain ⟨κ₀, hκ₀⟩ := exists_implementer (by omega) (by omega) D'.ψ hp hp2 hH hHp
   have hκself : ∀ a : ↥(barX 3 N (E ⊓ A)), κ₀ a = ⟨(a : ↥N ⧸ GLAPPrimeCore 3 ↥N), hA0K a.2⟩ := by
     intro a
@@ -560,14 +563,14 @@ theorem alt_rank_two (h239 : Input23_9) (h23 : Input23_5) (h121 : Prop121_corSta
     rw [← hκ₀ a x]
   have hAr : CFSG.Open.pRank 3 A = CFSG.Open.pRank 3 F + 1 := by
     have h1 := card_A_of_ne hp hs hFA
-    rw [card_eq_pow_pRank hp (A_el h), card_eq_pow_pRank hp ((A_el h).mono hFA'),
+    rw [Claims1116.card_eq_pow_pRank' hp (A_el h), Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA'),
       ← pow_succ'] at h1
     exact (Nat.pow_right_injective hp.two_le) h1
   obtain ⟨i, hi⟩ := alt_orbit_big h23 h hs D' hAK (Or.inr ⟨rfl, hδ4, hAr⟩) κ₀ hκ₀
   have hA0card : Nat.card (E ⊓ A : Subgroup G) ≤ 3 ^ CFSG.Open.pRank 3 F := by
     have hAcard : Nat.card A = 3 ^ (CFSG.Open.pRank 3 F + 1) := by
-      rw [card_eq_pow_pRank hp (A_el h), hAr]
-    have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := card_lt_of_lt' (A0_lt_A h)
+      rw [Claims1116.card_eq_pow_pRank' hp (A_el h), hAr]
+    have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := SignalizerFunctor.Helpers.subgroup_card_strict_mono (A0_lt_A h)
     have hdvd : Nat.card (E ⊓ A : Subgroup G) ∣ 3 ^ (CFSG.Open.pRank 3 F + 1) := by
       have := Subgroup.card_dvd_of_le (inf_le_right : E ⊓ A ≤ A)
       rwa [hAcard] at this
@@ -612,15 +615,15 @@ theorem alt_rank_two (h239 : Input23_9) (h23 : Input23_5) (h121 : Prop121_corSta
   have hA0eq : Nat.card (E ⊓ A : Subgroup G) = 3 ^ CFSG.Open.pRank 3 F := by omega
   have hB₀card' : Nat.card (permImage D'.ψ (barX 3 N (E ⊓ A))) = 3 ^ CFSG.Open.pRank 3 F := by
     rw [hB₀card, hA0eq]
-  have hreg := orbit_regular (fun a ha b hb => elemAbelian_comm hB₀el ha hb) (i := i)
+  have hreg := orbit_regular (fun a ha b hb => StandardType.a8nr_comm_of_mem hB₀el ha hb) (i := i)
     (by rw [hΩ₁, hB₀card'])
   have hrkH : CFSG.Open.pRank 3 (barX 3 N (E ⊓ A)) = CFSG.Open.pRank 3 F := by
     have h1 := card_barX_of_isPGroup hp hA0N hA0el.isPGroup
-    rw [card_eq_pow_pRank hp (isElemAbelian_barX hA0el), hA0eq] at h1
+    rw [Claims1116.card_eq_pow_pRank' hp (isElemAbelian_barX hA0el), hA0eq] at h1
     exact (Nat.pow_right_injective hp.two_le) h1
   have hrkA0 : CFSG.Open.pRank 3 (E ⊓ A) = CFSG.Open.pRank 3 F := by
     have h1 := hA0eq
-    rw [card_eq_pow_pRank hp hA0el] at h1
+    rw [Claims1116.card_eq_pow_pRank' hp hA0el] at h1
     exact (Nat.pow_right_injective hp.two_le) h1
   obtain ⟨b, hbB₀, hb1⟩ : ∃ b ∈ permImage D'.ψ (barX 3 N (E ⊓ A)), b ≠ 1 := by
     by_contra hcon
@@ -639,8 +642,8 @@ theorem alt_rank_two (h239 : Input23_9) (h23 : Input23_5) (h121 : Prop121_corSta
     intro j hj hbj
     exact hb1 (hreg b hbB₀ j hj hbj)
   have hΩsub : {j : Fin D'.n | ∃ g ∈ permImage D'.ψ (barX 3 N (E ⊓ A)), g i = j} ⊆
-      (b.support : Set (Fin D'.n)) := fun j hj => by
-    rw [Finset.mem_coe, Equiv.Perm.mem_support]
+      (b.supportFinset : Set (Fin D'.n)) := fun j hj => by
+    rw [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
     exact hmoves j hj
   have hsc_ge : 3 ^ CFSG.Open.pRank 3 F ≤ sc * 3 := by
     have h1 := Set.ncard_le_ncard hΩsub (Finset.finite_toSet _)
@@ -648,7 +651,7 @@ theorem alt_rank_two (h239 : Input23_9) (h23 : Input23_5) (h121 : Prop121_corSta
     exact h1
   have hsc_le : sc * 3 ≤ D'.n := by
     rw [← hsupp]
-    simpa using Finset.card_le_univ b.support
+    simpa using Finset.card_le_univ b.supportFinset
   obtain ⟨t, ht⟩ : ∃ t, 3 ^ CFSG.Open.pRank 3 F = 3 * t ∧ 9 ≤ t := by
     obtain ⟨r', hr'⟩ : ∃ r', CFSG.Open.pRank 3 F = r' + 3 := ⟨CFSG.Open.pRank 3 F - 3, by omega⟩
     refine ⟨3 ^ (r' + 2), by rw [hr']; ring, ?_⟩
@@ -674,20 +677,20 @@ theorem alt_rank_two (h239 : Input23_9) (h23 : Input23_5) (h121 : Prop121_corSta
     intro x hx
     rw [hψe1] at hx
     have hcycle := (Equiv.Perm.mem_cycleFactorsFinset_iff.1 hx).1
-    obtain ⟨i', hi'⟩ := hcycle.nonempty_support
+    obtain ⟨i', hi'⟩ := hcycle.nonempty_supportFinset
     have hcb : ((D'.ψ x : alternatingGroup (Fin D'.n)) : Equiv.Perm (Fin D'.n)) = b.cycleOf i' :=
       Equiv.Perm.cycle_is_cycleOf hi' hx
-    have hi'b : i' ∈ b.support := Equiv.Perm.mem_cycleFactorsFinset_support_le hx hi'
+    have hi'b : i' ∈ b.supportFinset := Equiv.Perm.mem_cycleFactorsFinset_supportFinset_le hx hi'
     have hmov : ∃ b' ∈ permImage D'.ψ (barX 3 N (E ⊓ A)), b' i' ≠ i' :=
-      ⟨b, hbB₀, Equiv.Perm.mem_support.1 hi'b⟩
+      ⟨b, hbB₀, Equiv.Perm.mem_supportFinset_iff.1 hi'b⟩
     have hgsupp : ∀ j : Fin D'.n, (∀ b' ∈ permImage D'.ψ (barX 3 N (E ⊓ A)), b' i' ≠ j) →
         ((D'.ψ x : alternatingGroup (Fin D'.n)) : Equiv.Perm (Fin D'.n)) j = j := by
       intro j hj
       by_contra hne
-      have hjs : j ∈ (((D'.ψ x : alternatingGroup (Fin D'.n)) : Equiv.Perm (Fin D'.n))).support :=
-        Equiv.Perm.mem_support.2 hne
+      have hjs : j ∈ (((D'.ψ x : alternatingGroup (Fin D'.n)) : Equiv.Perm (Fin D'.n))).supportFinset :=
+        Equiv.Perm.mem_supportFinset_iff.2 hne
       rw [hcb] at hjs
-      obtain ⟨⟨k, hk⟩, -⟩ := Equiv.Perm.mem_support_cycleOf_iff.1 hjs
+      obtain ⟨⟨k, hk⟩, -⟩ := Equiv.Perm.mem_supportFinset_cycleOf_iff.1 hjs
       exact hj (b ^ k) (zpow_mem hbB₀ k) hk
     have hmem := cycle_factor_mem_core h239 (r := CFSG.Open.pRank 3 F) D'.ψ hA0K
       (isElemAbelian_barX hA0el) hrkH.ge hmov (D'.ψ x).2 hgsupp
@@ -714,7 +717,7 @@ theorem alt_rank_two (h239 : Input23_9) (h23 : Input23_5) (h121 : Prop121_corSta
     have h1 := card_barX_of_isPGroup hp hS₁N hS₁p
     rw [hS₁bar] at h1
     have h2 : 3 ^ sc ≤ Nat.card S₁ := h1 ▸ hPcard
-    rw [card_eq_pow_pRank hp hS₁el] at h2
+    rw [Claims1116.card_eq_pow_pRank' hp hS₁el] at h2
     have h3 := (Nat.pow_le_pow_iff_right hp.one_lt).1 h2
     have h4 : 3 ^ (CFSG.Open.pRank 3 F - 1) ≤ sc := by
       have h5 : 3 ^ CFSG.Open.pRank 3 F = 3 * 3 ^ (CFSG.Open.pRank 3 F - 1) := by

@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.ONPermArr
 public import CFSG.Certificates.Kernel.Spor.CBfsKSound
 public import CFSG.Certificates.Kernel.Spor.ChainKGen
 public import Mathlib
+import CFSG.Mathlib.Data.Array
 
 public section
 

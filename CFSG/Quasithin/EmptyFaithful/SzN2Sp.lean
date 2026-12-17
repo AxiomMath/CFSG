@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4Block
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -49,17 +50,12 @@ theorem sp4_le_borel_of_solvable [Finite K] (hK4 : ∃ s : Finset K, s.card = 4)
     · simpa using (succ_mem_borelCuts_iff A (1 : Fin 2)).mpr (key 1)
   exact mem_flagStabilizer.mp (hle hg) x hx'
 
-theorem isSylowTwoOf_unipotent [Finite K] [CharP K 2] :
-    IsSylowTwoOf (unipotent 2 K) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := K) 2 2
-  exact hP ▸ isSylowTwoOf_top_of_sylow P
-
 theorem sp4_solvable_overgroup_le_normalizer [Finite K] [CharP K 2]
     (hK4 : ∃ s : Finset K, s.card = 4) :
     ∀ Ū Y : Subgroup (StatedSp 2 K), IsSylowTwoOf Ū ⊤ → Ū ≤ Y → Group.IsSolvable ↥Y →
       Y ≤ Subgroup.normalizer (Ū : Set (StatedSp 2 K)) :=
   fun _ _ hŪ hUY hY =>
-    solvable_overgroup_le_normalizer_of_sylow isSylowTwoOf_unipotent
+    solvable_overgroup_le_normalizer_of_sylow LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top
       (fun _ hY hs => by rw [normalizer_unipotent]; exact sp4_le_borel_of_solvable hK4 hY hs)
       hŪ hUY hY
 
@@ -87,7 +83,7 @@ theorem sp4_rankTwoData [Finite K] [CharP K 2] (hK : ∃ k : ℕ, Nat.card K = 2
         ∀ j, Subgroup.normalizer (Ū : Set (StatedSp 2 K)) ≤ P j := by
   intro Ū hŪ
   obtain ⟨φ, hφ, hres⟩ := (sp4_residualOvergroupsAt hK).exists_iso_of_isSylow (MulEquiv.refl _)
-    isSylowTwoOf_unipotent hŪ
+    LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top hŪ
   refine ⟨fun j => (Q2 K j).map φ.symm.toMonoidHom, hres.1, hres.2.2.1, fun j x hx => ?_⟩
   have h1 : (Subgroup.normalizer (Ū : Set (StatedSp 2 K))).map φ.toMonoidHom =
       Subgroup.normalizer (unipotent 2 K : Set (StatedSp 2 K)) := by

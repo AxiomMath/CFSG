@@ -13,16 +13,11 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {n : ℕ}
 
 omit [Finite G] in
-private theorem orderOf_conj' (z g : G) : orderOf (g⁻¹ * z * g) = orderOf z := by
-  have h3 := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulEquiv.injective _) z
-  simpa [MulAut.conj_apply] using h3
-
-omit [Finite G] in
 private theorem involution_of_mem {z : G} {n : ℕ} (hC : Config z n) {b : G}
     (hb : Fused z b) : b ^ 2 = 1 ∧ b ≠ 1 := by
   obtain ⟨g, rfl⟩ := hb
   have hord : orderOf (g⁻¹ * z * g) = 2 := by
-    rw [orderOf_conj', hC.orderOf_eq]
+    rw [orderOf_conj_eq', hC.orderOf_eq]
   refine ⟨?_, ?_⟩
   · rw [← hord]
     exact pow_orderOf_eq_one _
@@ -36,7 +31,7 @@ private theorem not_mem_center_of_fused {z : G} {n : ℕ} (hC : Config z n) {b :
   apply hb1
   obtain ⟨g, rfl⟩ := hb
   apply hC.eq_of_mem_center hmem
-  rw [orderOf_conj', hC.orderOf_eq]
+  rw [orderOf_conj_eq', hC.orderOf_eq]
 
 private theorem mul_z_mem_F {z : G} {n : ℕ} (hC : Config z n) {b : G}
     (hb : Fused z b) (hbQ : b ∈ coreAt z) (hb1 : b ≠ z) :
@@ -185,21 +180,6 @@ theorem CaseA.ncard_le (hC : Config z n) (hA : CaseA z) {a x : G}
   have h4 := PairSet_ncard_le hC hA ha haQ haz hx hxQ hxz hax
   omega
 
-private theorem isElemAbelian_two_of_sq {G : Type} [Group G] (U : Subgroup G)
-    (h : ∀ u ∈ U, u ^ 2 = 1) : CFSG.Open.IsElemAbelian 2 U := by
-  refine ⟨⟨⟨fun u v => Subtype.ext ?_⟩⟩, fun u hu => ?_⟩
-  · show (u : G) * v = v * u
-    have huu : (u : G) * u = 1 := by rw [← sq]; exact h u.1 u.2
-    have hvv : (v : G) * v = 1 := by rw [← sq]; exact h v.1 v.2
-    have huv : ((u : G) * v) * ((u : G) * v) = 1 := by
-      rw [← sq]; exact h _ (U.mul_mem u.2 v.2)
-    have hui : (u : G)⁻¹ = u := inv_eq_of_mul_eq_one_right huu
-    have hvi : (v : G)⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
-    calc (u : G) * v = ((u : G) * v)⁻¹ := eq_inv_of_mul_eq_one_left huv
-      _ = (v : G)⁻¹ * (u : G)⁻¹ := mul_inv_rev _ _
-      _ = v * u := by rw [hui, hvi]
-  · exact h u hu
-
 private theorem card_inter_centralizer_le {a x : G} {n : ℕ} (hCa : Config a n) (P : Subgroup G)
     (hP : P ≤ coreAt a) (hax : a * x ≠ x * a) :
     Nat.card (P ⊓ centralizer ({x} : Set G) : Subgroup G) ≤ 2 ^ n := by
@@ -228,7 +208,7 @@ private theorem card_inter_centralizer_le {a x : G} {n : ℕ} (hCa : Config a n)
     rw [← hya]
     exact hyx.eq
   exact hCa.card_elem_le_of_disjoint _ (inf_le_left.trans hP)
-    (isElemAbelian_two_of_sq _ hsq) hdisj
+    (Quasithin.H13.I1277.isElemAbelian_two_of_sq _ hsq) hdisj
 
 omit [Finite G] in
 private theorem card_centralizer_core {a z : G} {n : ℕ} (hCa : Config a n)

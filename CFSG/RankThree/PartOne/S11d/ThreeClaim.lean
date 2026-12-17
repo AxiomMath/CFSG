@@ -70,6 +70,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -93,7 +94,7 @@ theorem one_le_pRank_of_mem {p : ℕ} (hp : p.Prime) {X : Subgroup G} {x : G} (h
   have hel : IsElementaryAbelian p (zpowers x') := IsElementaryAbelian.zpowers_of_pow_eq_one hx'p
   have hcard : Nat.card (zpowers x') = p ^ 1 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx'p hx'1, pow_one]
-  exact CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian hp.one_lt hel hcard
+  exact SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hel hcard
 
 theorem threeClaim_of (hS : SchreierFor InCatalog) (h112 : InSec11Two) (h114 : FourClaim)
     (hT : ThreeComponents) (hP4a : FieldOnComponentOuter)
@@ -177,9 +178,9 @@ theorem threeClaim_of (hS : SchreierFor InCatalog) (h112 : InSec11Two) (h114 : F
       centralizer ({f} : Set G) ⊓ centralizer ({d} : Set G) :=
     fun y hy => Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hy).2, hI₁d (Subgroup.mem_inf.mp hy).1⟩
   have hcomp₁ : IsComponentOf (I₁ ⊓ centralizer ({c} : Set G)) K₁ :=
-    ⟨le_inf hK₁I₁ hK₁c, hK₁.2.1, isSubnormal_subgroupOf_of_le hX₁ hsn₁⟩
+    ⟨le_inf hK₁I₁ hK₁c, hK₁.2.1, isSubnormal_subgroupOf_mono hX₁ hsn₁⟩
   have hcomp₂ : IsComponentOf (I₁ ⊓ centralizer ({f} : Set G)) K₂ :=
-    ⟨le_inf hK₂I hK₂f, hK₂.2.1, isSubnormal_subgroupOf_of_le hX₂ hsn₂⟩
+    ⟨le_inf hK₂I hK₂f, hK₂.2.1, isSubnormal_subgroupOf_mono hX₂ hsn₂⟩
   exact clash_of_components hP4a hP4b sit.setup hdA hd1 hcA hfA hfc hI₁ hcomp₂ hcomp₁ hcK₂ hfK₁
     hfield₂ hfield₁
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutCenterAut
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutOrder16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem FpfNonab.card_center (h : FpfNonab S ρ) : Nat.card (center S) = 4 := by
     rw [← Finite.one_lt_card_iff_nontrivial, h.card]; norm_num
   have hntZ : Nontrivial (center S) := IsPGroup.center_nontrivial (p := 2) (G := S) hP
   have hmod : Nat.card (center S) % 3 = 1 :=
-    card_mod_three_of_fpf ρ h.cube h.fpf (center S) (fun z hz => rho_mem_center ρ hz)
+    card_mod_three_of_fpf ρ h.cube h.fpf (center S) (fun z hz => CFSG.aut_mem_center ρ hz)
   have hdvd : Nat.card (center S) ∣ 2 ^ 6 := by
     have hdvd0 := Subgroup.card_subgroup_dvd_card (center S)
     rw [h.card] at hdvd0
@@ -109,7 +110,7 @@ theorem FpfNonab.sq_center (h : FpfNonab S ρ) : ∀ z ∈ center S, z * z = 1 :
     intro w hw
     have hgen : ρ (z * z) ∈ Subgroup.zpowers (z * z) := by
       have hzrho : ρ z ∈ Subgroup.zpowers z := by
-        rw [hZp]; exact rho_mem_center ρ hz
+        rw [hZp]; exact CFSG.aut_mem_center ρ hz
       rw [Subgroup.mem_zpowers_iff] at hzrho
       obtain ⟨j, hj⟩ := hzrho
       rw [Subgroup.mem_zpowers_iff]

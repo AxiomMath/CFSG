@@ -15,18 +15,12 @@ variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
 private abbrev sylowMap (P : Sylow 2 ↥(CFSG.pPrimeCore 3 X)) : Subgroup X :=
   (P : Subgroup ↥(CFSG.pPrimeCore 3 X)).map (CFSG.pPrimeCore 3 X).subtype
 
-private lemma pCore_two_le_pPrimeCore_three : CFSG.pCore 2 X ≤ CFSG.pPrimeCore 3 X := by
-  refine le_sSup ⟨CFSG.pCore_normal, ?_⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := X))
-  rw [hn]
-  exact Nat.Coprime.pow_right n (by norm_num)
-
 private lemma pCore_le_sylowMap (P : Sylow 2 ↥(CFSG.pPrimeCore 3 X)) :
     CFSG.pCore 2 X ≤ sylowMap P := by
   intro q hq
   have hp : IsPGroup 2 ((CFSG.pCore 2 X).subgroupOf (CFSG.pPrimeCore 3 X)) :=
     CFSG.pCore_isPGroup.comap_subtype
-  exact ⟨⟨q, pCore_two_le_pPrimeCore_three hq⟩, hp.le_sylow_of_normal P hq, rfl⟩
+  exact ⟨⟨q, LocalAnalysis.UniquenessCase.PartTwo.Small.pCore_two_le_pPrimeCore_three hq⟩, hp.le_sylow_of_normal P hq, rfl⟩
 
 private lemma sylowMap_le_pCore (h : Hyp1411 X L S) (P : Sylow 2 ↥(CFSG.pPrimeCore 3 X)) :
     sylowMap P ≤ CFSG.pCore 2 X := by
@@ -47,7 +41,7 @@ theorem relIndex_pCore_le_card_map_of_hyp1411 (h : Hyp1411 X L S) {A : Subgroup 
   have hAK : A ⊓ CFSG.pPrimeCore 3 X ≤ CFSG.pCore 2 X := fun x hx =>
     mem_pCore_of_mem_pPrimeCore_of_hyp1411 h (hAS hx.1) hx.2
   have hinf : A ⊓ CFSG.pCore 2 X = A ⊓ CFSG.pPrimeCore 3 X :=
-    le_antisymm (inf_le_inf_left _ pCore_two_le_pPrimeCore_three) (le_inf inf_le_left hAK)
+    le_antisymm (inf_le_inf_left _ LocalAnalysis.UniquenessCase.PartTwo.Small.pCore_two_le_pPrimeCore_three) (le_inf inf_le_left hAK)
   have h1 : (CFSG.pCore 2 X).relIndex A = (CFSG.pPrimeCore 3 X).relIndex A := by
     rw [← inf_relIndex_left A (CFSG.pCore 2 X), hinf, inf_relIndex_left]
   have h2 : (CFSG.pPrimeCore 3 X).relIndex A =

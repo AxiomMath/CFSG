@@ -24,7 +24,7 @@ theorem sec4I5OuterAction_of (hAsc : AschbacherNoPolarInput)
   have hb₁N : b₁ ∈ sec4N T T₁ T₂ := normIn_le_sec4N_right hb₁
   have hww : w * w = 1 := by
     have h1 : (a₁ * b₁) * (a₁ * b₁) = 1 :=
-      elemAbelian_mul_self hNab ((sec4N T T₁ T₂).mul_mem ha₁N hb₁N)
+      Sporadic.Co2Heavy.mul_self_of_isElemAbelian hNab ((sec4N T T₁ T₂).mul_mem ha₁N hb₁N)
     rw [hwg]
     calc g * (a₁ * b₁) * g⁻¹ * (g * (a₁ * b₁) * g⁻¹) = g * ((a₁ * b₁) * (a₁ * b₁)) * g⁻¹ := by
           group
@@ -40,11 +40,11 @@ theorem sec4I5OuterAction_of (hAsc : AschbacherNoPolarInput)
     · apply hwR
       rw [hwg, hb1]
       simp
-    · exact hwR (hDS w (hwg ▸ conj_mem_classD (h.mem_props_normIn₂ hb₁ hb1).2.1 g) hwS)
+    · exact hwR (hDS w (hwg ▸ Timmesfeld75.classD_conj_mul (h.mem_props_normIn₂ hb₁ hb1).2.1 g) hwS)
   have hb₁1 : b₁ ≠ 1 := by
     intro h1
     rw [h1, mul_one] at hwg
-    exact hwR (hDS w (hwg ▸ conj_mem_classD (h.mem_props_normIn₁ ha₁ ha₁1).2.1 g) hwS)
+    exact hwR (hDS w (hwg ▸ Timmesfeld75.classD_conj_mul (h.mem_props_normIn₁ ha₁ ha₁1).2.1 g) hwS)
   obtain ⟨w', hw'Y, hw'T, hwT₁, hfixT, hfixT₁, hwT₂⟩ :=
     h.exists_normalizing_conj_fix hAsc hq hW hwK hwN' hww hout
   have h' := h.conj_normalizer hw'T
@@ -62,7 +62,7 @@ theorem sec4I5OuterAction_of (hAsc : AschbacherNoPolarInput)
     have e := normIn_conj w' T₂ T
     rwa [hTw'] at e
   have hq' : 2 * Nat.card (normIn T (conjSubgroup w' T₁)) < Nat.card T := by
-    rw [hL', card_conjSubgroup]
+    rw [hL', RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hq
   have hE' : EClosure T (conjSubgroup w' T₁) (conjSubgroup w' T₂) := fun U hU hRU hUN =>
     h'.closure_inter_sec4E_eq hnab hind hAsc hA hC hq' h16 hU hRU hUN

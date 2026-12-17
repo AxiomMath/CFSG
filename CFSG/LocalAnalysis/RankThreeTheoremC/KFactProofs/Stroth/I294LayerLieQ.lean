@@ -15,53 +15,10 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 
 open CFSG CFSG.Open Subgroup
 
-private theorem lieIndexChar_eq_characteristic' (d : TauCeti.LieTypeIndex) :
-    CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar d = d.characteristic := by
-  cases d <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar]
-
-private theorem isChevIndexOfChar_of_lieIndexChar' {p : ℕ} {d : TauCeti.LieTypeIndex}
-    (h : CFSG.HardMathSupport.Solomon.Coordinator.lieIndexChar d = p) :
-    CFSG.HardMathSupport.Solomon.Coordinator.IsChevIndexOfChar p d := by
-  cases d with
-  | A r q =>
-    match r with
-    | 0 => exact h
-    | 1 => exact Or.inl h
-    | r + 2 => exact h
-  | twistedA r q =>
-    match r with
-    | 0 => exact h
-    | 1 => exact h
-    | 2 => exact Or.inl h
-    | r + 3 => exact h
-  | _ => exact h
-
 theorem isChevOfChar_of_characteristic {L : Type} [Group L] {d : TauCeti.ValidLieTypeIndex}
     {p : ℕ} (hd : d.1.characteristic = p) (e : L ≃* (TauCeti.CFSGIndex.lie d).Group) :
     CFSG.HardMathSupport.Solomon.Coordinator.IsChevOfChar p L :=
-  ⟨d, isChevIndexOfChar_of_lieIndexChar' (by rw [lieIndexChar_eq_characteristic', hd]), ⟨e⟩⟩
-
-private theorem comp_le_or_commute_aux {M : Type*} [Group M] [Finite M] {B H K : Subgroup M}
-    (hB : CFSG.Assembly.IsComponentOf B H) (hKH : K ≤ H)
-    (hK : H ≤ Subgroup.normalizer (K : Set M)) : B ≤ K ∨ ⁅B, K⁆ = ⊥ := by
-  have hBH := hB.1
-  have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hBH).1 hB
-  have hKn : (K.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).2 hK
-  rcases CFSG.LocalCores.component_normal_subgroup hc hKn with h | h
-  · left
-    intro x hx
-    have hx' : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
-    exact Subgroup.mem_subgroupOf.1 (h hx')
-  · right
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x hx
-    have hx' : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
-    have h1 := (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h) hx'
-    rw [Subgroup.mem_centralizer_iff] at h1
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : (⟨y, hKH hy⟩ : H) ∈ K.subgroupOf H := Subgroup.mem_subgroupOf.2 hy
-    exact congrArg Subtype.val (h1 ⟨y, hKH hy⟩ hy')
+  ⟨d, isChevIndexOfChar_of_lieIndexChar' (by rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic, hd]), ⟨e⟩⟩
 
 section Constrained
 
@@ -75,14 +32,6 @@ private theorem pow_eq_one_of_mem_pCoreOf {p : ℕ} {N : Subgroup Y} {x : Y}
   refine ⟨k, ?_⟩
   have h2 : y ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
   simpa using congrArg N.subtype h2
-
-omit [Finite Y] in
-private theorem conj_mem_pCoreOf {p : ℕ} {N : Subgroup Y} {n x : Y} (hn : n ∈ N)
-    (hx : x ∈ CFSG.Open.pCoreOf p N) : n * x * n⁻¹ ∈ CFSG.Open.pCoreOf p N := by
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
-  refine Subgroup.mem_map.2 ⟨(⟨n, hn⟩ : ↥N) * y * (⟨n, hn⟩ : ↥N)⁻¹,
-    (CFSG.pCore_normal (p := p) (G := ↥N)).conj_mem y hy _, ?_⟩
-  simp
 
 theorem glaPPrimeCoreOf_eq_bot_of_constrained {p : ℕ} (hp : p.Prime) {N : Subgroup Y}
     (hc : ∀ x ∈ N, (∀ r ∈ CFSG.Open.pCoreOf p N, x * r = r * x) → x ∈ CFSG.Open.pCoreOf p N) :
@@ -99,7 +48,7 @@ theorem glaPPrimeCoreOf_eq_bot_of_constrained {p : ℕ} (hp : p.Prime) {N : Subg
       have h2 := (GLAPPrimeCoreOf p N).mul_mem hm h1
       simpa only [mul_assoc] using h2
     have hc2 : m * x * m⁻¹ * x⁻¹ ∈ CFSG.Open.pCoreOf p N :=
-      (CFSG.Open.pCoreOf p N).mul_mem (conj_mem_pCoreOf hmN hx)
+      (CFSG.Open.pCoreOf p N).mul_mem (ASVolI.burnsideF48_pCoreOf_conj hmN hx)
         ((CFSG.Open.pCoreOf p N).inv_mem hx)
     obtain ⟨k, hk⟩ := pow_eq_one_of_mem_pCoreOf hc2
     have hcop :=
@@ -133,7 +82,7 @@ theorem glaPLayer_eq_bot_of_constrained {p : ℕ} (hp : p.Prime) {N H : Subgroup
   have hPnorm : ((CFSG.Open.pCoreOf p N).subgroupOf N).Normal :=
     ⟨fun x hx g => by
       rw [Subgroup.mem_subgroupOf] at hx ⊢
-      simpa using conj_mem_pCoreOf g.2 hx⟩
+      simpa using ASVolI.burnsideF48_pCoreOf_conj g.2 hx⟩
   have hNP : N ≤ Subgroup.normalizer (CFSG.Open.pCoreOf p N : Set Y) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPN).1 hPnorm
   refine eq_bot_iff.2 (sSup_le fun J hJ => ?_)

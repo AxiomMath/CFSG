@@ -3,6 +3,14 @@ module
 public import CFSG.Sporadic.Schreier.ONPerfect
 public import CFSG.Sporadic.Schreier.ONStandardAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.ON3.Final
+import Certificates.Kernel.Sporadic.ON3.Small
+import Certificates.Kernel.Sporadic.ON3.U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public noncomputable section
 
@@ -16,13 +24,13 @@ theorem prep_q :
 
 theorem onq_mem_L :
     onq ∈ onL := by
-  have h := lFacts.mem prep_q (evalS_mem _) qt_cert.1
+  have h := lFacts.mem prep_q (evalS_mem _) CertificateChecks.KernelSpor.ON3.qt_part.1
   rwa [onLChain_sub] at h
 
 theorem onq_pow4 :
     onq ^ 4 = 1 := by
   have h := eq_of_peq (prep_pcomp prep_q (prep_pcomp prep_q (prep_pcomp prep_q prep_q)))
-    prep_pid qt_cert.2.1
+    prep_pid CertificateChecks.KernelSpor.ON3.qt_part.2.1
   calc onq ^ 4 = onq * (onq * (onq * onq)) := by simp [pow_succ, mul_assoc]
     _ = 1 := h
 
@@ -31,7 +39,7 @@ theorem onq_sq_ne :
   intro h
   have h1 : peq nPts (pcomp nPts qArr qArr) (pid nPts) = true :=
     (peq_iff (prep_pcomp prep_q prep_q) prep_pid).2 (by rw [← h, sq])
-  rw [qt_cert.2.2.1] at h1
+  rw [CertificateChecks.KernelSpor.ON3.qt_part.2.2.1] at h1
   exact absurd h1 (by decide)
 
 theorem orderOf_onq :
@@ -58,7 +66,7 @@ theorem onL_le_centralizer_q :
   have hj2 : j < 2 := by rw [onLgens_length] at hj; exact hj
   have h := eq_of_peq (prep_pcomp (prep_onLgens j hj) prep_q)
     (prep_pcomp prep_q (prep_onLgens j hj))
-    (allBelowN_spec qt_cert.2.2.2.1 hj2)
+    (allBelowN_spec CertificateChecks.KernelSpor.ON3.qt_part.2.2.2.1 hj2)
   exact Subgroup.mem_centralizer_singleton_iff.2 h
 
 theorem onQ_le_centralizer_L :
@@ -67,14 +75,12 @@ theorem onQ_le_centralizer_L :
   intro g hg
   exact (Subgroup.mem_centralizer_singleton_iff.1 (onL_le_centralizer_q hg))
 
-theorem qblocks_size : Data.quotientBlocks.size = 120 := by decide
-
 theorem blocks_wf {i : ℕ} (hi : i < 120) :
     Data.quotientBlocks[i]!.size = 2 ∧ (Data.quotientBlocks[i]!)[0]! < N ∧
       (Data.quotientBlocks[i]!)[1]! < N ∧
       (Data.quotientBlocks[i]!)[0]! ≠ (Data.quotientBlocks[i]!)[1]! ∧
       bPos[(Data.quotientBlocks[i]!)[0]!]! = i ∧ bPos[(Data.quotientBlocks[i]!)[1]!]! = i := by
-  have h := block_cert.1
+  have h := CertificateChecks.KernelSpor.ON3.block_facts.1
   simp only [blocksOK, Bool.and_eq_true, beq_iff_eq] at h
   have := allBelowN_spec h.2 (by rw [qblocks_size]; exact hi)
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, bne_iff_ne, ne_eq] at this
@@ -210,10 +216,6 @@ theorem smul_bset
       ⟨(Data.quotientBlocks[t[i]!]!)[1]!, hd⟩ := fun e => hne' (Fin.mk.inj e)
   exact smul_pair hab hcd (img_mem hg ha hc hd h0) (img_mem hg hb hc hd h1)
 
-theorem prep_onMgens' :
-    ∀ j (hj : j < onMgens.length), PRep N (wordArrs Data.MWords)[j]! onMgens[j] :=
-  prep_wordArrs words_ok.2.1
-
 theorem onMgens_preserve :
     ∀ g ∈ onMgens, ∀ S ∈ onBsets, g • S ∈ onBsets := by
   intro g hg S hS
@@ -221,7 +223,7 @@ theorem onMgens_preserve :
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hS
   have hj3 : j < 3 := by rw [onMgens_length] at hj; exact hj
   have hk' : k < 120 := by rwa [onBsets_length] at hk
-  obtain ⟨ht, he⟩ := smul_bset (prep_onMgens' j hj) (allBelowN_spec block_cert.2.1 hj3) hk'
+  obtain ⟨ht, he⟩ := smul_bset (CFSG.ONSchreier.prep_onMgens j hj) (allBelowN_spec CertificateChecks.KernelSpor.ON3.block_facts.2.1 hj3) hk'
   rw [he]
   exact List.getElem_mem _
 
@@ -280,10 +282,10 @@ theorem prep_rhoM_gen :
   have hj3 : j < 3 := by simp only [Array.size_map, wordArrs_size] at hj; omega
   have hjl : j < onMgens.length := by rw [onMgens_length]; exact hj3
   have hjs : j < (wordArrs Data.MWords).size := by rw [wordArrs_size]; exact hjl
-  rw [getElem!_map' _ _ hjs]
-  apply prep_rhoM (g := mGen j) _ (allBelowN_spec block_cert.2.1 hj3)
+  rw [getElem!_map_of_lt _ _ hjs]
+  apply prep_rhoM (g := mGen j) _ (allBelowN_spec CertificateChecks.KernelSpor.ON3.block_facts.2.1 hj3)
   rw [mGen_val hjl]
-  exact prep_onMgens' j hjl
+  exact CFSG.ONSchreier.prep_onMgens j hjl
 
 theorem m120_gens_size : Data.M120Chain.generators.size = 2 := by decide
 
@@ -293,8 +295,8 @@ theorem rhoM_range :
     smallChain_sub]
   have h3 : ((wordArrs Data.MWords).map bTab).size = 3 := by
     rw [Array.size_map, wordArrs_size]; exact onMgens_length
-  have := closure_eq_of_coversOK prep_rhoM_gen (prep_smallGen small_chain_certs.2.1)
-    block_cert.2.2.2.1 block_cert.2.2.2.2.1
+  have := closure_eq_of_coversOK prep_rhoM_gen (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.1)
+    CertificateChecks.KernelSpor.ON3.block_facts.2.2.2.1 CertificateChecks.KernelSpor.ON3.block_facts.2.2.2.2.1
   rw [h3] at this
   exact this
 
@@ -307,7 +309,7 @@ theorem card_rhoM_range :
 
 theorem rhoM_q :
     rhoM qM = 1 :=
-  (prep_rhoM (g := qM) prep_q block_cert.2.2.2.2.2.2.2).unique prep_pid
+  (prep_rhoM (g := qM) prep_q CertificateChecks.KernelSpor.ON3.block_facts.2.2.2.2.2.2.2).unique prep_pid
 
 theorem onQ_subgroupOf_M :
     onQ.subgroupOf onM = Subgroup.zpowers qM := by
@@ -321,7 +323,7 @@ theorem card_onQ_subgroupOf_M :
 
 theorem rhoM_ker :
     rhoM.ker = onQ.subgroupOf onM := by
-  have h := card_range_mul_ker rhoM
+  have h := card_eq_range_mul_ker rhoM
   rw [card_rhoM_range, card_onM] at h
   have hle : onQ.subgroupOf onM ≤ rhoM.ker := by
     rw [onQ_subgroupOf_M, Subgroup.zpowers_le, MonoidHom.mem_ker]
@@ -369,11 +371,11 @@ theorem prep_rhoL_gen :
   have hj2 : j < 2 := by simp only [Array.size_map, wordArrs_size] at hj; omega
   have hjl : j < onLgens.length := by rw [onLgens_length]; exact hj2
   have hjs : j < (wordArrs Data.LWords).size := by rw [wordArrs_size]; exact hjl
-  rw [getElem!_map' _ _ hjs]
+  rw [getElem!_map_of_lt _ _ hjs]
   have hg : PRep N (wordArrs Data.LWords)[j]! (lGen j : Equiv.Perm (Fin N)) := by
     rw [lGen_val hjl]
     exact prep_onLgens j hjl
-  exact prep_rhoM_of_le onL_le_M hg (allBelowN_spec block_cert.2.2.1 hj2)
+  exact prep_rhoM_of_le onL_le_M hg (allBelowN_spec CertificateChecks.KernelSpor.ON3.block_facts.2.2.1 hj2)
 
 theorem l120_gens_size : Data.L120Chain.generators.size = 2 := by decide
 
@@ -383,8 +385,8 @@ theorem rhoL_range :
     smallChain_sub]
   have h2 : ((wordArrs Data.LWords).map bTab).size = 2 := by
     rw [Array.size_map, wordArrs_size]; exact onLgens_length
-  have := closure_eq_of_coversOK prep_rhoL_gen (prep_smallGen small_chain_certs.2.2.1)
-    block_cert.2.2.2.2.2.1 block_cert.2.2.2.2.2.2.1
+  have := closure_eq_of_coversOK prep_rhoL_gen (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.1)
+    CertificateChecks.KernelSpor.ON3.block_facts.2.2.2.2.2.1 CertificateChecks.KernelSpor.ON3.block_facts.2.2.2.2.2.2.1
   rw [h2] at this
   exact this
 
@@ -403,7 +405,7 @@ theorem onQ_subgroupOf_L :
 
 theorem rhoL_ker :
     rhoL.ker = onQ.subgroupOf onL := by
-  have h := card_range_mul_ker rhoL
+  have h := card_eq_range_mul_ker rhoL
   rw [card_rhoL_range, card_onL] at h
   have hle : onQ.subgroupOf onL ≤ rhoL.ker := by
     rw [onQ_subgroupOf_L, Subgroup.zpowers_le, MonoidHom.mem_ker]
@@ -414,11 +416,11 @@ theorem rhoL_ker :
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hc]; omega)).symm
 
 theorem prep_u :
-    PRep 120 Data.quotientConjugator onu := (prep_permOfArr u_cert.1).1
+    PRep 120 Data.quotientConjugator onu := (prep_permOfArr CertificateChecks.KernelSpor.ON3.u_facts.1).1
 
 theorem prep_u_inv :
     PRep 120 (pinvCand 120 Data.quotientConjugator) onu⁻¹ :=
-  (prep_permOfArr u_cert.1).2
+  (prep_permOfArr CertificateChecks.KernelSpor.ON3.u_facts.1).2
 
 theorem psl120_mem
     {g : Array ℕ} {G : Equiv.Perm (Fin 120)} (hg : PRep 120 g G)
@@ -443,11 +445,11 @@ theorem rhoL_conj :
       have : (evalList Data.LWords).length = 2 := onLgens_length
       omega
     have hrep := prep_rhoL_gen j hj'
-    rw [getElem!_map' _ _ (by simpa using hj')] at hrep
+    rw [getElem!_map_of_lt _ _ (by simpa using hj')] at hrep
     have h2 := prep_pcomp prep_u (prep_pcomp hrep prep_u_inv)
     rw [← mul_assoc] at h2
     show onu * rhoL (lGen j) * onu⁻¹ ∈ onX
-    exact psl120_mem h2 (allBelowN_spec u_cert.2 hj2)
+    exact psl120_mem h2 (allBelowN_spec CertificateChecks.KernelSpor.ON3.u_facts.2 hj2)
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [card_onX, Nat.card_congr (Subgroup.equivMapOfInjective _ conjU
     (MulAut.conj onu).injective).toEquiv.symm, card_rhoL_range]

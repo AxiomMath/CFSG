@@ -2,6 +2,8 @@ module
 
 import Lean
 public import CFSG.LocalAnalysis.StandardType.GGNsq2QuotHyp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -106,26 +108,6 @@ theorem Datum.tau_apply (hD : Datum p N f L Bs Z) (b : ↥Bs) :
 
 end NsQuot
 
-theorem congr_apply_tau {A A' : Type*} [Group A] [Group A'] (σ : A ≃* A') (φ : MulAut A) (b : A) :
-    (MulAut.congr σ φ) (σ b) = σ (φ b) := by
-  show σ (φ (σ.symm (σ b))) = σ (φ b)
-  rw [MulEquiv.symm_apply_apply]
-
-theorem card_fixed_congr {A A' : Type*} [Group A] [Group A'] (σ : A ≃* A') (φ : MulAut A) :
-    Nat.card {b : A' // (MulAut.congr σ φ) b = b} = Nat.card {b : A // φ b = b} := by
-  refine Nat.card_congr (Equiv.subtypeEquiv σ.symm.toEquiv fun b' => ?_)
-  obtain ⟨b, rfl⟩ := σ.surjective b'
-  show (MulAut.congr σ φ) (σ b) = σ b ↔ φ (σ.symm (σ b)) = σ.symm (σ b)
-  rw [congr_apply_tau, MulEquiv.symm_apply_apply]
-  exact ⟨fun h => σ.injective h, fun h => by rw [h]⟩
-
-theorem ggIsReflection_congr_iff {G G' : Type} [Group G] [Group G'] {p : ℕ} {Bs : Subgroup G}
-    {Bs' : Subgroup G'} (σ : ↥Bs ≃* ↥Bs') (φ : MulAut ↥Bs) :
-    GGIsReflection p (MulAut.congr σ φ) ↔ GGIsReflection p φ := by
-  unfold GGIsReflection
-  rw [card_fixed_congr σ φ, Nat.card_congr σ.symm.toEquiv, ← map_pow,
-    map_eq_one_iff _ (MulAut.congr σ).injective]
-
 theorem ggIsTransvection_congr {G G' : Type} [Group G] [Group G'] {p : ℕ} {Bs : Subgroup G}
     {Bs' : Subgroup G'} (σ : ↥Bs ≃* ↥Bs') (φ : MulAut ↥Bs) :
     GGIsTransvection p (MulAut.congr σ φ) ↔ GGIsTransvection p φ := by
@@ -133,10 +115,10 @@ theorem ggIsTransvection_congr {G G' : Type} [Group G] [Group G'] {p : ℕ} {Bs 
   rw [card_fixed_congr σ φ, Nat.card_congr σ.symm.toEquiv]
   refine and_congr Iff.rfl ⟨fun h b => ?_, fun h b' => ?_⟩
   · have h1 := h (σ b)
-    rw [congr_apply_tau, ← map_inv, ← map_mul, congr_apply_tau] at h1
+    rw [CFSG.mulAut_congr_apply_apply, ← map_inv, ← map_mul, CFSG.mulAut_congr_apply_apply] at h1
     exact σ.injective h1
   · obtain ⟨b, rfl⟩ := σ.surjective b'
-    rw [congr_apply_tau, ← map_inv, ← map_mul, congr_apply_tau, h b]
+    rw [CFSG.mulAut_congr_apply_apply, ← map_inv, ← map_mul, CFSG.mulAut_congr_apply_apply, h b]
 
 namespace NsQuot
 
@@ -153,7 +135,7 @@ theorem Datum.congr_eq_of_induced (hD : Datum p N f L Bs Z) {n z : ↥N} (hz : z
   intro b'
   obtain ⟨b, rfl⟩ := hD.tau.surjective b'
   apply Subtype.ext
-  rw [congr_apply_tau, hD.tau_apply, hφg, hD.tau_apply]
+  rw [CFSG.mulAut_congr_apply_apply, hD.tau_apply, hφg, hD.tau_apply]
   have e5 : (⟨((ψ b : ↥Bs) : G), hD.BsN (ψ b).2⟩ : ↥N) =
       (z⁻¹ * n) * ⟨(b : G), hD.BsN b.2⟩ * (z⁻¹ * n)⁻¹ := Subtype.ext (hψ b)
   rw [e5]

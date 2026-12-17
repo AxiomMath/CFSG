@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.RankThree.PGroups.ZJCenterIntersection
 public import CFSG.Foundations.MaxCardThompson
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -72,11 +75,11 @@ instance ambientOrderZJ_isMulCommutative (S : Subgroup G) :
 
 theorem normalizer_le_normalizer_ambientOrderZJ (S : Subgroup G) :
     normalizer (S : Set G) ≤ normalizer (ambientOrderZJ S : Set G) :=
-  normalizer_le_normalizer_image_of_characteristic S (orderZJ S)
+  normalizer_le_normalizer_map_characteristic S (orderZJ S)
 
 theorem normalizer_le_normalizer_ambientOrderThompson (S : Subgroup G) :
     normalizer (S : Set G) ≤ normalizer (ambientOrderThompson S : Set G) :=
-  normalizer_le_normalizer_image_of_characteristic S (orderThompson S)
+  normalizer_le_normalizer_map_characteristic S (orderThompson S)
 
 end General
 
@@ -88,10 +91,6 @@ theorem maxAbelianOrder_bddAbove :
     BddAbove {n : ℕ | ∃ A : Subgroup G, IsMulCommutative A ∧ Nat.card A = n} :=
   ⟨Nat.card G, by rintro _ ⟨A, -, rfl⟩; exact A.card_le_card_group⟩
 
-theorem card_le_maxAbelianOrder_of_isMulCommutative {A : Subgroup G} (hA : IsMulCommutative A) :
-    Nat.card A ≤ maxAbelianOrder G :=
-  RankThree.PGroups.card_le_maxAbelianOrder hA
-
 theorem maxOrderAbelianFamily_nonempty : (maxOrderAbelianFamily G).Nonempty :=
   RankThree.PGroups.exists_mem_maxOrderAbelianFamily
 
@@ -99,11 +98,11 @@ theorem isMaxCardAbelian_iff_mem_maxOrderAbelianFamily {A : Subgroup G} :
     IsMaxCardAbelian A ↔ A ∈ maxOrderAbelianFamily G := by
   constructor
   · rintro ⟨hA, hmax⟩
-    refine ⟨hA, le_antisymm (card_le_maxAbelianOrder_of_isMulCommutative hA) ?_⟩
+    refine ⟨hA, le_antisymm (RankThree.PGroups.card_le_maxAbelianOrder hA) ?_⟩
     obtain ⟨B, hB, hcard⟩ := maxOrderAbelianFamily_nonempty (G := G)
     exact hcard ▸ hmax B hB
   · rintro ⟨hA, hcard⟩
-    exact ⟨hA, fun B hB => hcard ▸ card_le_maxAbelianOrder_of_isMulCommutative hB⟩
+    exact ⟨hA, fun B hB => hcard ▸ RankThree.PGroups.card_le_maxAbelianOrder hB⟩
 
 theorem setOf_isMaxCardAbelian_eq :
     {A : Subgroup G | IsMaxCardAbelian A} = maxOrderAbelianFamily G :=
@@ -124,7 +123,7 @@ theorem mem_maxOrderAbelianFamily_iff_forall_card_le {A : Subgroup G} :
 
 theorem eq_of_mem_maxOrderAbelianFamily_of_le {A B : Subgroup G}
     (hA : A ∈ maxOrderAbelianFamily G) (hB : IsMulCommutative B) (hAB : A ≤ B) : A = B :=
-  eq_of_le_of_card_ge hAB (hA.2 ▸ card_le_maxAbelianOrder_of_isMulCommutative hB)
+  eq_of_le_of_card_ge hAB (hA.2 ▸ RankThree.PGroups.card_le_maxAbelianOrder hB)
 
 theorem mem_of_mem_centralizer_of_mem_maxOrderAbelianFamily {A : Subgroup G}
     (hA : A ∈ maxOrderAbelianFamily G) {x : G} (hx : x ∈ centralizer (A : Set G)) : x ∈ A := by
@@ -142,30 +141,27 @@ theorem center_le_of_mem_maxOrderAbelianFamily {A : Subgroup G}
     (hA : A ∈ maxOrderAbelianFamily G) : center G ≤ A :=
   fun _ hx => mem_of_mem_centralizer_of_mem_maxOrderAbelianFamily hA (center_le_centralizer _ hx)
 
-theorem orderZJ_eq_sInf : orderZJ G = sInf (maxOrderAbelianFamily G) :=
-  RankThree.PGroups.zj_center_intersection
-
 theorem orderZJ_eq_iInf : orderZJ G = ⨅ A ∈ maxOrderAbelianFamily G, A := by
-  rw [orderZJ_eq_sInf, sInf_eq_iInf]
+  rw [RankThree.PGroups.zj_center_intersection, sInf_eq_iInf]
 
 theorem orderZJ_eq_iInf_subtype :
     orderZJ G = ⨅ A : maxOrderAbelianFamily G, (A : Subgroup G) := by
-  rw [orderZJ_eq_sInf, sInf_eq_iInf']
+  rw [RankThree.PGroups.zj_center_intersection, sInf_eq_iInf']
 
 theorem orderZJ_le_of_mem_maxOrderAbelianFamily {A : Subgroup G}
     (hA : A ∈ maxOrderAbelianFamily G) : orderZJ G ≤ A := by
-  rw [orderZJ_eq_sInf]
+  rw [RankThree.PGroups.zj_center_intersection]
   exact sInf_le hA
 
 theorem mem_orderZJ_iff {x : G} : x ∈ orderZJ G ↔ ∀ A ∈ maxOrderAbelianFamily G, x ∈ A := by
-  rw [orderZJ_eq_sInf, mem_sInf]
+  rw [RankThree.PGroups.zj_center_intersection, mem_sInf]
 
 theorem center_le_orderThompson : center G ≤ orderThompson G := by
   obtain ⟨A, hA⟩ := maxOrderAbelianFamily_nonempty (G := G)
   exact (center_le_of_mem_maxOrderAbelianFamily hA).trans (le_orderThompson hA)
 
 theorem center_le_orderZJ_of_finite : center G ≤ orderZJ G := by
-  rw [orderZJ_eq_sInf]
+  rw [RankThree.PGroups.zj_center_intersection]
   exact le_sInf fun _ hA => center_le_of_mem_maxOrderAbelianFamily hA
 
 theorem orderZJ_ne_bot_of_isPGroup [Nontrivial G] {p : ℕ} (hp : p.Prime) (hG : IsPGroup p G) :
@@ -250,7 +246,7 @@ theorem maxAbelianOrder_prod {R P : Type*} [Group R] [Group P] [Finite R] [Finit
       rw [← hb, ← hc, ← map_mul, ← map_mul]
       exact congrArg f (isMulCommutative_iff.mp hB b c)
     have hrange_le : Nat.card f.range ≤ maxAbelianOrder P :=
-      card_le_maxAbelianOrder_of_isMulCommutative hrange_comm
+      RankThree.PGroups.card_le_maxAbelianOrder hrange_comm
     change Nat.card B ≤ Nat.card R * maxAbelianOrder P
     rw [← hcardker]
     exact Nat.mul_le_mul hker_le hrange_le
@@ -269,7 +265,7 @@ theorem maxAbelianOrder_prod {R P : Type*} [Group R] [Group P] [Finite R] [Finit
         Nat.card R * maxAbelianOrder P := by
       rw [Nat.card_congr (Subgroup.prodEquiv (⊤ : Subgroup R) A₀).toEquiv, Nat.card_prod,
         Subgroup.card_top, hA₀.2]
-    have hle := card_le_maxAbelianOrder_of_isMulCommutative hcommA
+    have hle := RankThree.PGroups.card_le_maxAbelianOrder hcommA
     rw [← hcard]
     exact hle
 
@@ -308,7 +304,7 @@ theorem mem_maxOrderAbelianFamily_prod_iff {R P : Type*} [Group R] [Group P]
       rw [← hb, ← hc, ← map_mul, ← map_mul]
       exact congrArg f (isMulCommutative_iff.mp hB.1 b c)
     have hrange_le : Nat.card f.range ≤ maxAbelianOrder P :=
-      card_le_maxAbelianOrder_of_isMulCommutative hrange_comm
+      RankThree.PGroups.card_le_maxAbelianOrder hrange_comm
     have hker_eq : Nat.card f.ker = Nat.card R := by
       by_contra hne
       have hlt : Nat.card f.ker < Nat.card R := lt_of_le_of_ne hker_le hne
@@ -492,7 +488,7 @@ theorem maxAbelianOrder_eq_of_outside_bound
       Subgroup.subgroupOf_isMulCommutative (K := S) (H := B.map W.subtype)
     have hCcard : Nat.card C = Nat.card (B.map W.subtype) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBle).toEquiv
-    have hcard := card_le_maxAbelianOrder_of_isMulCommutative (G := ↥S) hCcomm
+    have hcard := RankThree.PGroups.card_le_maxAbelianOrder (S := ↥S) hCcomm
     calc maxAbelianOrder ↥W = Nat.card B := hB.2.symm
       _ = Nat.card (B.map W.subtype) := hBcard.symm
       _ = Nat.card C := hCcard.symm
@@ -512,7 +508,7 @@ theorem maxAbelianOrder_eq_of_outside_bound
             (H := (A : Subgroup ↥S).map S.subtype)
         have hBcard : Nat.card B = Nat.card (A.map S.subtype) :=
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAW).toEquiv
-        have hcard := card_le_maxAbelianOrder_of_isMulCommutative (G := ↥W) hBcomm
+        have hcard := RankThree.PGroups.card_le_maxAbelianOrder (S := ↥W) hBcomm
         calc Nat.card A = Nat.card (A.map S.subtype) := hAcard.symm
           _ = Nat.card B := hBcard.symm
           _ ≤ maxAbelianOrder ↥W := hcard

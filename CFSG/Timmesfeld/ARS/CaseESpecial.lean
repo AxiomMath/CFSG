@@ -10,10 +10,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
-theorem le_normalizer_of_commuting {E U : Subgroup G} (h : Commuting E U) :
-    U ≤ Subgroup.normalizer (E : Set G) := fun u hu =>
-  conjSub_eq_self_iff.1 (conjSub_of_forall_commute fun e he => (h e he u hu).symm)
-
 theorem commutator_eq_of_bruhat (h : Hyp G R) {A A₀ : Subgroup G} (hA : A ∈ R)
     (hAne : sigmaSet R A ≠ lambdaSet R A) (hmax : IsSigmaMaximal R (centralGroup R A))
     (hA₀ : A₀ ∈ omegaSet R A) {ι κ : Type*} {U U' T : Subgroup G} {P Q : ι → Subgroup G}
@@ -35,9 +31,9 @@ theorem commutator_eq_of_bruhat (h : Hyp G R) {A A₀ : Subgroup G} (hA : A ∈ 
   obtain ⟨-, -, hcommA, hcentA, hMP⟩ := Q_eq_M h hA
   have hER : E ∈ R := hE.1.1.1
   have hCR : C ∈ R := hC.1.1.1
-  have hEN : T ⊔ U ≤ Subgroup.normalizer (E : Set G) := sup_le hET (le_normalizer_of_commuting hEU)
+  have hEN : T ⊔ U ≤ Subgroup.normalizer (E : Set G) := sup_le hET (ExclNS.le_normalizer_of_commuting' hEU)
   have hCN : T ⊔ U' ≤ Subgroup.normalizer (C : Set G) :=
-    sup_le hCT (le_normalizer_of_commuting hCU)
+    sup_le hCT (ExclNS.le_normalizer_of_commuting' hCU)
   have key : Commuting E C → ∀ k, Commuting (conjSub E (x k)) C := by
     intro hEC k
     induction hk : ℓ k using Nat.strong_induction_on generalizing k with

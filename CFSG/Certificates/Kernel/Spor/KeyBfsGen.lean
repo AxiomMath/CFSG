@@ -1,12 +1,14 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.KeyBfsSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
 namespace CFSG.KS.KeyBfsG
 
-open CFSG.KS.KeyBfs (forIn_range'_yield push_lt push_eq)
 
 variable {α : Type} [Inhabited α]
 
@@ -104,14 +106,6 @@ theorem lt_of_mul_lt {k a b c : Nat} (h : k * a + b < k * c) : a < c := by
   have := Nat.mul_le_mul_left k hle
   omega
 
-theorem step_eq {k a b c d : Nat} (hb : b < k) (hd : d < k) (h : k * a + b = k * c + d) :
-    a = c ∧ b = d := by
-  have h1 : c ≤ a := le_of_mul_le hb (by omega)
-  have h2 : a ≤ c := le_of_mul_le hd (by omega)
-  have e : a = c := Nat.le_antisymm h2 h1
-  subst e
-  exact ⟨rfl, by omega⟩
-
 section
 
 variable {κ : α → Nat} {st : Nat → α → α} {k : Nat} {root : α} {key0 cnt Ec : Nat}
@@ -175,7 +169,7 @@ theorem ainv_inner (R : GRec κ st k root key0 cnt Ec T P L POS) {h j : Nat} {s 
     by_cases hnew : 0 < q ∧ k * P q + L q = k * h + j
     · obtain ⟨hq0, hSq⟩ := hnew
       obtain ⟨-, hLq, hTq⟩ := R.tree q hq0 hq
-      obtain ⟨ePh, eLj⟩ := step_eq hLq hj hSq
+      obtain ⟨ePh, eLj⟩ := pos_unique hLq hj hSq
       rw [ePh, eLj] at hTq
       have hqm : q = s.1.size := by
         refine Nat.le_antisymm ?_ (Nat.le_of_not_lt fun hlt => ?_)
@@ -230,12 +224,12 @@ theorem ainv_inner (R : GRec κ st k root key0 cnt Ec T P L POS) {h j : Nat} {s 
         change (s.1.push (T q))[i]! = T i ∧ (s.2.1.push h)[i]! = P i ∧ (s.2.2.1.push j)[i]! = L i
         rw [Array.size_push] at hi
         rcases Nat.lt_or_ge i s.1.size with a | a
-        · rw [push_lt a, push_lt (by omega : i < s.2.1.size), push_lt (by omega : i < s.2.2.1.size)]
+        · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < s.2.1.size), ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < s.2.2.1.size)]
           exact hget i a hic
         · have e : i = s.1.size := by omega
-          have e1 : (s.2.1.push h)[s.1.size]! = h := by rw [← hp]; exact push_eq
-          have e2 : (s.2.2.1.push j)[s.1.size]! = j := by rw [← hl]; exact push_eq
-          rw [e, push_eq, e1, e2, ← hqm]
+          have e1 : (s.2.1.push h)[s.1.size]! = h := by rw [← hp]; exact BfsReplay.push_eq
+          have e2 : (s.2.2.1.push j)[s.1.size]! = j := by rw [← hl]; exact BfsReplay.push_eq
+          rw [e, BfsReplay.push_eq, e1, e2, ← hqm]
           exact ⟨rfl, ePh.symm, eLj.symm⟩
       · intro x
         change (s.2.2.2.insert (κ (T q))).contains x = true ↔
@@ -290,7 +284,7 @@ theorem ainv_inner (R : GRec κ st k root key0 cnt Ec T P L POS) {h j : Nat} {s 
               · exact Or.inl hi0
               · exfalso
                 obtain ⟨-, hLi, hTi⟩ := R.tree i (by omega) hi
-                obtain ⟨e1, e2⟩ := step_eq hLi hj (by omega : k * P i + L i = k * h + j)
+                obtain ⟨e1, e2⟩ := pos_unique hLi hj (by omega : k * P i + L i = k * h + j)
                 have ek : κ (T i) = κ (T q) := by rw [hTi, e1, e2, hx]
                 have := R.inj i hi q hq ek
                 subst this
@@ -319,7 +313,7 @@ theorem ainv_inner (R : GRec κ st k root key0 cnt Ec T P L POS) {h j : Nat} {s 
       intro i hi hic
       have a : i < s.1.size := by omega
       change (s.1.push _)[i]! = T i ∧ (s.2.1.push h)[i]! = P i ∧ (s.2.2.1.push j)[i]! = L i
-      rw [push_lt a, push_lt (by omega : i < s.2.1.size), push_lt (by omega : i < s.2.2.1.size)]
+      rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < s.2.1.size), ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < s.2.2.1.size)]
       exact hget i a hic
 
 theorem ainv_head (R : GRec κ st k root key0 cnt Ec T P L POS) {h : Nat} {s : GSt α}

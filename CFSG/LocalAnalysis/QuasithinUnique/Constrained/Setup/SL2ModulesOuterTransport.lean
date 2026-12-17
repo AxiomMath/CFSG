@@ -22,10 +22,10 @@ variable {F : Type*} [Field F] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] 
     Module.End (EndRing ρ) W →+* Module.End E ((J → Fin 2) → E) where
   toFun a := Φ.toLinearEquiv.conj (Matrix.toLin' ((LinearMap.toMatrix b b a).map ιD))
   map_one' := by
-    rw [LinearMap.toMatrix_one, Matrix.map_one ιD (map_zero ιD) (map_one ιD), Matrix.toLin'_one]
+    rw [LinearMap.toMatrix_one, Matrix.map_one ιD (map_zero ιD) (map_one ιD), Matrix.toLin'_apply', Matrix.mulVecLin_one]
     exact LinearEquiv.conj_id _
   map_mul' a a' := by
-    rw [LinearMap.toMatrix_mul, Matrix.map_mul, Matrix.toLin'_mul]
+    rw [LinearMap.toMatrix_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     exact LinearEquiv.conj_comp _ _ _
   map_zero' := by
     rw [map_zero, Matrix.map_zero ιD (map_zero ιD), map_zero, map_zero]

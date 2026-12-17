@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.Delta
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.TwoSignalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,24 +35,6 @@ end Defs
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_inf {H K : Subgroup G} {x : G}
-    (hH : x ∈ Subgroup.normalizer (H : Set G)) (hK : x ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH y, hK y]
-
-theorem odd_card_sup_of_le_normalizer [Finite G] {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) (hH : Odd (Nat.card H)) (hN : Odd (Nat.card N)) :
-    Odd (Nat.card (H ⊔ N : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
 
 theorem centralOddCore_le_centralizer (A : Subgroup G) :
     centralOddCore A ≤ Subgroup.centralizer (A : Set G) :=
@@ -88,7 +73,7 @@ theorem le_normalizer_deltaStar {A : Subgroup G} (hA : IsMulCommutative A) {a : 
   have key : ∀ x ∈ A, ∀ y ∈ deltaStar A a, x * y * x⁻¹ ∈ deltaStar A a := by
     intro x hx y hy
     obtain ⟨n, hn, t, ht, rfl⟩ :=
-      (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing _ _
+      (mem_sup_of_normalizing _ _
         (centralOddCore_le_normalizer ha) y).mp hy
     have hxt : x * t = t * x :=
       Subgroup.mem_centralizer_iff.mp (centralOddCore_le_centralizer A ht) x hx
@@ -121,7 +106,7 @@ theorem inf_centralizer_le_centralOddCore {A Y : Subgroup G} (hYodd : Odd (Nat.c
     (hY : Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (Y : Set G)) :
     Y ⊓ Subgroup.centralizer (A : Set G) ≤ centralOddCore A := by
   refine le_oddCoreIn_of_normalizes inf_le_right ?_ ?_
-  · exact fun x hx => mem_normalizer_inf (hY hx) (Subgroup.le_normalizer hx)
+  · exact fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hY hx) (Subgroup.le_normalizer hx)
   · exact hYodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
 
 theorem inf_centralizer_le_deltaStar {A P : Subgroup G} {b : G} (hA : IsElemAbelian 2 A)
@@ -130,13 +115,13 @@ theorem inf_centralizer_le_deltaStar {A P : Subgroup G} {b : G} (hA : IsElemAbel
     (hbal : ⁅P ⊓ Subgroup.centralizer {b}, A⁆ ≤ involutionOddCore b) :
     P ⊓ Subgroup.centralizer {b} ≤ deltaStar A b := by
   have hAQ : A ≤ Subgroup.normalizer ((P ⊓ Subgroup.centralizer {b} : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (hP hx)
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hP hx)
       (Subgroup.le_normalizer (mem_centralizer_singleton_of_mem hA.1 hx hb))
   have hQodd : Odd (Nat.card (P ⊓ Subgroup.centralizer {b} : Subgroup G)) :=
     hPodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
     Nat.prime_two A (P ⊓ Subgroup.centralizer {b})
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 A hA) hAQ
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 A hA) hAQ
     (Nat.coprime_two_left.mpr hQodd)
   refine hfac.symm.trans_le (sup_le (hbal.trans le_sup_left) ?_)
   exact ((inf_le_inf_right _ inf_le_left).trans hPC).trans le_sup_right
@@ -145,7 +130,7 @@ theorem deltaStar_inf_centralizer_le {A : Subgroup G} (hA : IsElemAbelian 2 A)
     (hW : WeakBalanced A) {a b : G} (ha : a ∈ A) (ha1 : a ≠ 1) (hb : b ∈ A) (hb1 : b ≠ 1) :
     deltaStar A a ⊓ Subgroup.centralizer {b} ≤ deltaStar A b := by
   intro x hx
-  obtain ⟨n, hn, t, ht, hnt⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing _ _
+  obtain ⟨n, hn, t, ht, hnt⟩ := (mem_sup_of_normalizing _ _
     (centralOddCore_le_normalizer ha) x).mp hx.1
   have htb : t ∈ Subgroup.centralizer {b} := centralOddCore_le_centralizer_singleton hb ht
   have hnb : n ∈ involutionOddCore a ⊓ Subgroup.centralizer {b} := by

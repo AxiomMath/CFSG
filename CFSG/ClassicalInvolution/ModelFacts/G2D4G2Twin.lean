@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2NC
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem noTwins_standard_g2 (hp2 : p ≠ 2) (he : 1 ≤ e) {γ : Fin Tag.G2.rank
   have hodd : Odd (Nat.card F) := by
     rw [GaloisField.card p e (by omega)]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   set ι : ↥(adjointGroup Tag.G2 F) →* ModGL Tag.G2 F := (adjointGroup Tag.G2 F).subtype with hι
   have hιinj : Function.Injective ι := Subtype.val_injective
   set Q : Subgroup ↥(adjointGroup Tag.G2 F) :=

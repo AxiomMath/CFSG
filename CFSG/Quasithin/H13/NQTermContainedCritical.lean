@@ -11,19 +11,6 @@ open scoped commutatorElement
 
 variable {H : Type*} [Group H] [Finite H]
 
-omit [Finite H] in
-theorem pCore_two_quotient_eq_bot : pCore 2 (H ⧸ pCore 2 H) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set π := QuotientGroup.mk' (pCore 2 H)
-  have hN : IsPGroup 2 ((pCore 2 (H ⧸ pCore 2 H)).comap π) :=
-    (pCore_isPGroup (p := 2) (G := H ⧸ pCore 2 H)).comap_of_ker_isPGroup π
-      (by rw [QuotientGroup.ker_mk']; exact pCore_isPGroup)
-  have hle : (pCore 2 (H ⧸ pCore 2 H)).comap π ≤ pCore 2 H :=
-    le_sSup ⟨Subgroup.Normal.comap inferInstance π, hN⟩
-  have := Subgroup.map_mono (f := π) hle
-  rwa [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _),
-    QuotientGroup.map_mk'_self, le_bot_iff] at this
-
 theorem contained_critical_fitting_layer_forces_exact_intersection_two_core
     (D : (r : ℕ) → Subgroup (pCore r (H ⧸ pCore 2 H)))
     (hD : ∀ r ∈ oddPrimeCoreSupport (H ⧸ pCore 2 H), IsOddCriticalDetector r (D r))
@@ -36,7 +23,7 @@ theorem contained_critical_fitting_layer_forces_exact_intersection_two_core
   set π := QuotientGroup.mk' P with hπ
   set Θ := oddCriticalLayer (H ⧸ P) D with hΘ
   obtain ⟨-, hdet⟩ := odd_critical_fitting_layer_detects_every_two_subgroup (H ⧸ P)
-    pCore_two_quotient_eq_bot
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   obtain ⟨hΘc, hΘ2, hCodd⟩ := hdet D hD
   rw [← hΘ] at hΘc hΘ2 hCodd
   have hΘn : Θ.Normal := inferInstance

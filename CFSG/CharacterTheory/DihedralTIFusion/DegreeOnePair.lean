@@ -17,7 +17,7 @@ theorem inner_sub_sub_of_irr {K : Type} [Group K] [Fintype K] {a b c : K → ℂ
     (ha : a ∈ BlocksIrr K) (hb : b ∈ BlocksIrr K) (hc : c ∈ BlocksIrr K)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     BlocksInnerProduct (a - b - c) (a - b - c) = 3 ∧ BlocksInnerProduct (a - b - c) b = -1 := by
-  simp only [SmallDefect.blocksInnerProduct_sub_left, SmallDefect.blocksInnerProduct_sub_right,
+  simp only [Semidihedral.Principal.GL2OddKernel.ip_sub_left, SquareRootSmallCharacterRigidity.innerProduct_sub_right,
     SmallDefect.blocksInnerProduct_irr ha ha, SmallDefect.blocksInnerProduct_irr ha hb,
     SmallDefect.blocksInnerProduct_irr ha hc, SmallDefect.blocksInnerProduct_irr hb ha,
     SmallDefect.blocksInnerProduct_irr hb hb, SmallDefect.blocksInnerProduct_irr hb hc,
@@ -33,9 +33,9 @@ theorem inner_add_one_of {K : Type} [Group K] [Fintype K] {f : K → ℂ}
     rw [SmallDefect.blocksInnerProduct_irr (χ := (1 : K → ℂ)) (ψ := 1) (trivial_mem_irr K)
       (trivial_mem_irr K), ite_eq_left rfl]
   have h1f : BlocksInnerProduct (1 : K → ℂ) f = -1 := by
-    rw [SmallDefect.blocksInnerProduct_conj_symm, hf1, map_neg, map_one]
-  rw [SmallDefect.blocksInnerProduct_add_left, SmallDefect.blocksInnerProduct_add_left,
-    SmallDefect.blocksInnerProduct_add_right, SmallDefect.blocksInnerProduct_add_right, hff,
+    rw [PSL2Table.bip_conj_symm, hf1, map_neg, map_one]
+  rw [Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.GL2OddKernel.ip_add_left,
+    SquareRootSmallCharacterRigidity.innerProduct_add_right, SquareRootSmallCharacterRigidity.innerProduct_add_right, hff,
     hf1, h1f, h11]
   norm_num
 
@@ -47,8 +47,8 @@ theorem norm_two_degree_one_difference {K : Type} [Group K] [Fintype K] {β : K 
   have hirr1 : (1 : K → ℂ) ∈ BlocksIrr K := trivial_mem_irr K
   have hpair : BlocksInnerProduct β 1 = e₁ * BlocksInnerProduct (χ₁ : K → ℂ) 1 +
       e₂ * BlocksInnerProduct (χ₂ : K → ℂ) 1 := by
-    rw [hβeq, SmallDefect.blocksInnerProduct_add_left, SmallDefect.blocksInnerProduct_smul_left,
-      SmallDefect.blocksInnerProduct_smul_left]
+    rw [hβeq, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul,
+      Semidihedral.Principal.blocksInnerProduct_left_smul]
   rw [SmallDefect.blocksInnerProduct_irr χ₁.2 hirr1, SmallDefect.blocksInnerProduct_irr χ₂.2 hirr1,
     hβ1] at hpair
   have hne' : (χ₁ : K → ℂ) ≠ χ₂ := fun h => hne (Subtype.ext h)

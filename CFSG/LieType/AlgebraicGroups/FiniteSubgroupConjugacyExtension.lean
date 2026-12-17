@@ -277,7 +277,7 @@ private theorem exists_point_eq (n : Γ → ℕ) (ℓ : ∀ a, Fin (n a) → Let
             unitEntry (f p.1.2 : ModGL τ L) (sep p).1 (sep p).2)⁻¹ :=
         MvPolynomial.aeval_X values (.inr p)
       rw [hzX, mul_inv_cancel₀ hne, sub_self]
-  have hker : Ideal.span (Set.range (relation (k := k) n ℓ sep)) ≤ RingHom.ker z := by
+  have hker : Ideal.span (Set.range (relation (k := k) n ℓ sep)) ≤ RingHom.ker z.toRingHom := by
     rw [Ideal.span_le]
     rintro _ ⟨r, rfl⟩
     exact hz r
@@ -357,11 +357,6 @@ private def centralizerEquations (z : ModGL τ k)
   unitEntry
     (baseChangeGLRing (algebraMap k (FamilyCoord (k := k) n ℓ sep N (m w))) z *
       familyConjUnit n ℓ sep α w (β w) r.1) r.2.1 r.2.2
-
-private theorem mapWord_comp {R S T : Type} [CommRing R] [CommRing S] [CommRing T]
-    (f : R →+* S) (g : S →+* T) (w : List (Letter τ × R)) :
-    mapWord g (mapWord f w) = mapWord (g.comp f) w := by
-  simp only [mapWord, List.map_map, Function.comp_def, RingHom.coe_comp]
 
 omit [Fintype Γ] in
 private theorem mapWord_familyWord (n : Γ → ℕ) (ℓ : ∀ a, Fin (n a) → Letter τ)

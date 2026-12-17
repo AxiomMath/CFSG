@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.Q1327T.Item7U3
 public import CFSG.RankThree.PartOne.FOC.SU5Cen
 public import CFSG.RankThree.PartOne.Q1327C.BU5Ab
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -60,7 +63,7 @@ theorem false_of_unitary_diag_center (hp : p.Prime) (hn : 5 ≤ n) (hf : 1 ≤ f
       Ē ≤ F → F ≤ Ē ⊔ Subgroup.center Q) : False := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   have hfinK : Finite K := hU.finite
   obtain ⟨E₀, hE₀, hE₀card, hE₀map⟩ := exists_lift_elementaryAbelian π hp hker Ē
     (fun y _ => hπ y) hcard
@@ -302,8 +305,8 @@ theorem comap_commutative {π : M →* Q} (hkerc : π.ker ≤ Subgroup.center M)
     intro y hy
     have hy' : π y ∈ Ē := hy
     rw [hgen] at hy'
-    obtain ⟨s, hs, t, ht, hst⟩ := KLR.exists_mul_of_mem_sup_of_commute
-      (A := Subgroup.zpowers c) (B := Subgroup.zpowers x) (fun a ha b hb => by
+    obtain ⟨s, hs, t, ht, hst⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+      (V := Subgroup.zpowers c) (R := Subgroup.zpowers x) (fun a ha b hb => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact (Commute.zpow_zpow (show Commute c x from hcx) i j).eq) hy'
@@ -425,10 +428,6 @@ end ShiftCase
 
 section Main
 
-theorem scalars_subgroupOf_le_center5 {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (M : Subgroup (GL ι K)) : (StatedScalars ι K).subgroupOf M ≤ Subgroup.center M :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _
-
 theorem dvd_of_fifth_power {f : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ f) ^ 2)
     (h5 : 5 ∣ 2 ^ f + 1) {ω : Kˣ} (hω5 : ω ^ 5 = 1) (hω1 : ω ≠ 1) (b : K) (hb : b ^ 5 = ω) :
     25 ∣ 2 ^ f + 1 := by
@@ -480,7 +479,7 @@ theorem u5Five_false
   classical
   have hp : (5 : ℕ).Prime := Nat.prime_five
   have : Fact (Nat.Prime 5) := ⟨hp⟩
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   have : Finite K := hU.finite
   have := h.elem
   have hadm : StatedLieAdmissible .PSU 5 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
@@ -509,10 +508,10 @@ theorem u5Five_false
           (by norm_num : 1 ≤ 5)).2.2, Nat.gcd_eq_left h5]
     have hkerc : π.ker ≤ Subgroup.center (StatedSU 5 (2 ^ f) K) := by
       rw [hπk']
-      exact scalars_subgroupOf_le_center5 _
+      exact Open.StatedAPI.statedScalars_subgroupOf_le_center _
     obtain ⟨c, hcE, hc1, Kb, x, hKbc, hKbN, hmodKb, hxK, hxo, hgen⟩ := h.conf
     have hKbq := S15K.isQuasisimple_of_model hmodKb
-    have hKbp : ⁅Kb, Kb⁆ = Kb := commutator_eq_self_of_perfect hKbq.1
+    have hKbp : ⁅Kb, Kb⁆ = Kb := PartTwo.Sec6.commutator_self_eq_of_isPerfect hKbq.1
     have hKb1 : Kb ≠ ⊥ := by
       intro hb
       rw [hb, Subgroup.mem_bot] at hxK

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRType
 import CFSG.Models.PGLSimple
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases11
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -19,11 +23,11 @@ theorem not_a314_thirteen {B L : Subgroup Q} (hBL : B < L) (hq : CFSG.IsQuasisim
   intro h
   have hBL' : B ≤ L := hBL.le
   set B' := B.subgroupOf L with hB'
-  have hO := oddCore_le_center_of_quasisimple hq
+  have hO := EvenSporadicStandard.Induction.Hyp.oddCore_le_center hq
   have htop : (⊤ : Subgroup ↥L) = B' ⊔ Subgroup.center ↥L := by
     have h1 := congrArg (fun H : Subgroup Q => H.subgroupOf L) h
     rw [Subgroup.subgroupOf_self, Subgroup.subgroupOf_sup hBL' (Subgroup.map_subtype_le _),
-      A4.subgroupOf_map_subtype'] at h1
+      subgroupOf_subtype_map] at h1
     exact le_antisymm (h1.le.trans (sup_le_sup_left hO _)) le_top
   have hZN : Subgroup.center ↥L ≤ Subgroup.normalizer (B' : Set ↥L) := by
     intro z hz
@@ -34,9 +38,9 @@ theorem not_a314_thirteen {B L : Subgroup Q} (hBL : B < L) (hq : CFSG.IsQuasisim
     rw [Subgroup.commutator_le]
     intro x hx y hy
     rw [htop] at hx hy
-    obtain ⟨b, hb, z, hz, rfl⟩ := QuasithinUnique.Setup.Family.mem_sup_of_le_normalizer hZN hx
-    obtain ⟨b', hb', z', hz', rfl⟩ := QuasithinUnique.Setup.Family.mem_sup_of_le_normalizer hZN hy
-    rw [H13.A7.commutatorElement_mul_center hz hz']
+    obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_sup hZN hx
+    obtain ⟨b', hb', z', hz', rfl⟩ := exists_mul_of_sup hZN hy
+    rw [CFSG.commutatorElement_mul_center hz hz']
     exact B'.mul_mem (B'.mul_mem (B'.mul_mem hb hb') (B'.inv_mem hb)) (B'.inv_mem hb')
   have hperf : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := hq.1.commutator_eq_top
   rw [hperf] at hcomm

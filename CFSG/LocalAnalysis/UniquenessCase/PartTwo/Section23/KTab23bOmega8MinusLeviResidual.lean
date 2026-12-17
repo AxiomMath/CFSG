@@ -26,7 +26,7 @@ theorem t3P0_residual (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {m : ℕ}
       commutator_mem_tailUnipotent (r := 3) (by norm_num) hirr h₁ h₂
   have h := isL2_or_hinf_eq_bot_tailRankOneParabolic
     (qA := minusTailForm K b c) (a₀ := t3a0 K) (r := 3) (i := 0)
-    (by decide) (t3q_anisotropic hirr) (t3a0_ne_zero K) hcomm hK
+    (by decide) (OmegaMinus6Tail.t2q_anisotropic hirr) (t3a0_ne_zero K) hcomm hK
   have hPE : tailRankOneParabolic (minusTailForm K b c) (t3a0 K) (0 : Fin 3) ≤ T3G K b c :=
     tailRankOneParabolic_le_orthElementaryGroup (0 : Fin 3)
   rcases h with hL2 | ⟨hm, hbot⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOrdFam
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -14,7 +16,7 @@ theorem lieSOrd_orderE6 {q : ℕ} (hq : IsPrimePow q) (hN : orderE6 q ∈ lieSOr
   have hGd : Nat.gcd 3 (q - 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 3 (q - 1) * orderE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -33,7 +35,7 @@ theorem lieSOrd_orderTwistedE6 {q : ℕ} (hq : IsPrimePow q) (hN : orderTwistedE
   have hGd : Nat.gcd 3 (q + 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (add_one_dvd_sq_sub_one q (by omega))) _) _
+      (l154_dvd_sq_sub_one q (by omega))) _) _
   have hmul : Nat.gcd 3 (q + 1) * orderTwistedE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -51,7 +53,7 @@ theorem lieSOrd_orderE7 {q : ℕ} (hq : IsPrimePow q) (hN : orderE7 q ∈ lieSOr
   have hGd : Nat.gcd 2 (q - 1) ∣ q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
       (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 2 (q - 1) * orderE7 q = q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) *
       (q ^ 12 - 1) * (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -122,14 +124,6 @@ theorem lieSOrd_orderTits (hN : orderTits ∈ lieSOrdN) : False := by
   revert hN
   unfold orderTits lieSOrdN
   decide +kernel
-
-theorem lieSOrd_p_eq {q : TauCeti.PrimePower} {r k : ℕ} (hr : r.Prime) (h : q.card = r ^ k) :
-    q.p = r := by
-  have h1 : q.p ∣ q.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  rw [h] at h1
-  exact lieSOrd_eq_of_dvd_pow q.prime_p hr h1
 
 theorem lieSOrd_cases {e : TauCeti.LieTypeIndex} (he : e.Valid)
     (hN : lieOrderFormula e ∈ lieSOrdN) :

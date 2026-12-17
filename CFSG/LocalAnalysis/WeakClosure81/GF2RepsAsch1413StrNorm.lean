@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4CoverCore
 public import CFSG.GH74.GLS.Stage2.Local.P34Sp4Max
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K2a
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch1413StrAux1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -53,7 +54,7 @@ private theorem a1413StrSwapProj_mem_centralizer_u1 (h2 : (2 : K) ≠ 0) :
             rw [heu]
       _ = (a1413StrSwapProj (K := K) * e * (a1413StrSwapProj (K := K))⁻¹) *
           (a1413StrSwapProj (K := K) * u1 K * (a1413StrSwapProj (K := K))⁻¹) := by group
-  rcases a1413Str_eq_one_or_u1_of_central_E2 h2 hsu1 hcent with h | h
+  rcases ComponentClassification.CatFactsSp4.eq_one_or_u1_of_central_E2 h2 hsu1 hcent with h | h
   · exfalso
     have h1 : u1 K = 1 := by
       calc u1 K = (a1413StrSwapProj (K := K))⁻¹ *
@@ -76,7 +77,7 @@ private theorem psp4_u1_derived_le_of_normalized (hodd : Odd (Nat.card K))
       c * n * c⁻¹ ∈ N)
     (_hu1N : u1 K ∈ N) (hNne : ¬ N ≤ zpowers (u1 K)) :
     X0 K ≤ N := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   let Cu : Subgroup (StatedProj (StatedSp 2 K)) :=
     centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))
@@ -138,7 +139,7 @@ private theorem psp4_u1_derived_le_of_normalized (hodd : Odd (Nat.card K))
             ((a1413StrSwapProj (K := K))⁻¹ * x * a1413StrSwapProj (K := K)) *
             (a1413StrSwapProj (K := K))⁻¹ = x
         group
-  rcases quasisimple_normal_subgroups (Q := E1 K) (isQuasisimple_E1 h2 h4) hN1 with h1top | h1cen
+  rcases LocalCores.quasisimple_normal_subgroups (Q := E1 K) (isQuasisimple_E1 h2 h4) hN1 with h1top | h1cen
   · have hE1le : E1 K ≤ M := by
       intro e he
       have hmem : (⟨e, he⟩ : E1 K) ∈ (M ⊓ E1 K).subgroupOf (E1 K) := h1top ▸ Subgroup.mem_top _
@@ -148,9 +149,9 @@ private theorem psp4_u1_derived_le_of_normalized (hodd : Odd (Nat.card K))
         (f := (MulAut.conj (a1413StrSwapProj (K := K))).toMonoidHom)
       rwa [a1413StrConjSwap_E1, hMs] at hmap
     have : X0 K ≤ M := by
-      rw [a1413StrX0_eq_sup h2]; exact sup_le hE1le hE2le
+      rw [ClassicalInvolution.Q3.TA3.Q5Sp4.X0_eq_sup h2]; exact sup_le hE1le hE2le
     exact this.trans inf_le_left
-  · rcases quasisimple_normal_subgroups (Q := E2 K) (isQuasisimple_E2 h2 h4) hN2 with h2top | h2cen
+  · rcases LocalCores.quasisimple_normal_subgroups (Q := E2 K) (isQuasisimple_E2 h2 h4) hN2 with h2top | h2cen
     · have hE2le : E2 K ≤ M := by
         intro e he
         have hmem : (⟨e, he⟩ : E2 K) ∈ (M ⊓ E2 K).subgroupOf (E2 K) := h2top ▸ Subgroup.mem_top _
@@ -160,7 +161,7 @@ private theorem psp4_u1_derived_le_of_normalized (hodd : Odd (Nat.card K))
           (f := (MulAut.conj (a1413StrSwapProj (K := K))).toMonoidHom)
         rwa [a1413StrConjSwap_E2, hMs] at hmap
       have : X0 K ≤ M := by
-        rw [a1413StrX0_eq_sup h2]; exact sup_le hE1le hE2le
+        rw [ClassicalInvolution.Q3.TA3.Q5Sp4.X0_eq_sup h2]; exact sup_le hE1le hE2le
       exact this.trans inf_le_left
     · have hcent1 : ⁅M, E1 K⁆ ≤ Subgroup.centralizer (E1 K : Set (StatedProj (StatedSp 2 K))) := by
         rw [Subgroup.commutator_le]
@@ -232,7 +233,7 @@ theorem psp4_derived_le_of_normalized (hodd : Odd (Nat.card K)) (h7 : 7 ≤ Nat.
     (hzN : z ∈ N) (hNz : ¬ N ≤ zpowers z) :
     ⁅centralizer ({z} : Set (StatedProj (StatedSp 2 K))),
         centralizer ({z} : Set (StatedProj (StatedSp 2 K)))⁆ ≤ N := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   obtain ⟨r, hr⟩ := isConj_iff.mp hz
   let φ : MulAut (StatedProj (StatedSp 2 K)) := MulAut.conj r
@@ -241,7 +242,7 @@ theorem psp4_derived_le_of_normalized (hodd : Odd (Nat.card K)) (h7 : 7 ≤ Nat.
     rw [MulAut.conj_apply]; exact hr
   have hCu : (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))).map φ.toMonoidHom =
       centralizer ({z} : Set (StatedProj (StatedSp 2 K))) := by
-    rw [a1413StrMapCentralizerSingleton φ (u1 K), hφ]
+    rw [map_centralizer_singleton_mulAut φ (u1 K), hφ]
   have hXz : ⁅centralizer ({z} : Set (StatedProj (StatedSp 2 K))),
       centralizer ({z} : Set (StatedProj (StatedSp 2 K)))⁆ =
       (X0 K).map φ.toMonoidHom := by
@@ -289,7 +290,7 @@ theorem psp4_derived_le_of_normalized (hodd : Odd (Nat.card K)) (h7 : 7 ≤ Nat.
 private theorem eq_u1_of_mem_X0_of_conj (hodd : Odd (Nat.card K))
     {x : StatedProj (StatedSp 2 K)} (hx : x ∈ X0 K)
     (hconj : ∃ g, g⁻¹ * x * g = u1 K) : x = u1 K := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hx1 : x ≠ 1 := by
     rintro rfl
     obtain ⟨g, hg⟩ := hconj
@@ -329,7 +330,7 @@ private theorem psp4_u1_sup_conj_derived_eq_top (hodd : Odd (Nat.card K))
     (hne : h * u1 K * h⁻¹ ≠ u1 K)
     (hcomm : (h * u1 K * h⁻¹) * u1 K = u1 K * (h * u1 K * h⁻¹)) :
     X0 K ⊔ (X0 K).map (MulAut.conj h).toMonoidHom = ⊤ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   let Cu : Subgroup (StatedProj (StatedSp 2 K)) :=
     centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))
@@ -394,7 +395,7 @@ theorem psp4_sup_conj_derived_eq_top (hodd : Odd (Nat.card K)) (h7 : 7 ≤ Nat.c
       (⁅centralizer ({z} : Set (StatedProj (StatedSp 2 K))),
         centralizer ({z} : Set (StatedProj (StatedSp 2 K)))⁆).map
           (MulAut.conj h).toMonoidHom = ⊤ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   obtain ⟨r, hr⟩ := isConj_iff.mp hz
   let φ : MulAut (StatedProj (StatedSp 2 K)) := MulAut.conj r
@@ -403,7 +404,7 @@ theorem psp4_sup_conj_derived_eq_top (hodd : Odd (Nat.card K)) (h7 : 7 ≤ Nat.c
     rw [MulAut.conj_apply]; exact hr
   have hCu : (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))).map φ.toMonoidHom =
       centralizer ({z} : Set (StatedProj (StatedSp 2 K))) := by
-    rw [a1413StrMapCentralizerSingleton φ (u1 K), hφ]
+    rw [map_centralizer_singleton_mulAut φ (u1 K), hφ]
   have hX : ⁅centralizer ({z} : Set (StatedProj (StatedSp 2 K))),
       centralizer ({z} : Set (StatedProj (StatedSp 2 K)))⁆ = (X0 K).map φ.toMonoidHom := by
     rw [← hCu, ← Subgroup.map_commutator, a1413StrCommutator_C_eq_X0 h2 h4]

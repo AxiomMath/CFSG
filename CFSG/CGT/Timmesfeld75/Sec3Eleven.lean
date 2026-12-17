@@ -131,7 +131,7 @@ theorem Sec3.conjSubgroup_sup_conj_eq (hS : Sec3 T T₁) {f : ℕ} (hf : f ≠ 0
       obtain ⟨u, hu, rfl⟩ : ∃ u ∈ U, w = t * u * t⁻¹ :=
         ⟨t⁻¹ * w * t, mem_conjSubgroup.1 hw, by group⟩
       rw [htU] at hw
-      have haa : a * a = 1 := elemAbelian_mul_self hS.cfg.wc.1 haT
+      have haa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 haT
       have hau : a * u * a⁻¹ = u := by
         rw [elemAbelian_mul_comm hS.cfg.wc.1 haT (hUT hu), mul_inv_cancel_right]
       have hodd : Odd (orderOf (a * t)) := by rw [hord]; decide

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zb
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5ze
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -197,7 +198,7 @@ include s
 theorem U_le_N
     (h1222 : Stmt12_2_2) :
     U714 T L V z ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := fun _ hu =>
-  centralizer_le_normalizer_zpowers z (s.le_cent ((s.U_le_T h1222).1 hu))
+  ggCentralizer_le_normalizer_zpowers z (s.le_cent ((s.U_le_T h1222).1 hu))
 
 @[expose] noncomputable def piU
     (h1222 : Stmt12_2_2) : ↥(U714 T L V z) →* ↥(Ut T L V z) :=

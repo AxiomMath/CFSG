@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.CertTwoF4Pi
 public import CFSG.Quasithin.Recognition.CertIndexTwoLattice
 public import CFSG.Quasithin.Recognition.CertTitsTwoLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -43,16 +45,6 @@ variable {G : Type*} [Group G] {M A : Subgroup G}
 theorem eq_subgroupOf_of_map_eq (X : Subgroup M) (hA : A ≤ M) (h : X.map M.subtype = A) :
     X = A.subgroupOf M :=
   Subgroup.map_injective M.subtype_injective (h.trans (Subgroup.map_subgroupOf_eq_of_le hA).symm)
-
-theorem mem_normalizer_subgroupOf {g : M} (h : (g : G) ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer ((A.subgroupOf M : Subgroup M) : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  exact Subgroup.mem_normalizer_iff.1 h (m : G)
-
-theorem subgroupOf_le_iff {B : Subgroup G} (hA : A ≤ M) :
-    A.subgroupOf M ≤ B.subgroupOf M ↔ A ≤ B :=
-  ⟨fun h x hx => h (show (⟨x, hA hx⟩ : M) ∈ A.subgroupOf M from hx), fun h _ hx => h hx⟩
 
 end Translate
 
@@ -141,7 +133,7 @@ theorem not_titsN_le_titsH'
 theorem twoF4_sylowS_p
     : IsPGroup 2 (titsS.subgroupOf twoF4M) :=
   IsPGroup.of_card (n := 11) (by
-    rw [card_subgroupOf_eq titsS_le_twoF4M, titsQS_facts.2.2.2]
+    rw [natCard_subgroupOf titsS_le_twoF4M, titsQS_facts.2.2.2]
     norm_num)
 
 theorem twoF4_sylowS_idx :
@@ -194,14 +186,14 @@ theorem twoF4_loc₁
   obtain ⟨-, -, -, -, -, -, hJn, -⟩ := AT_Tits_intrinsic_local_pair
   have hHJ : titsH ≤ Subgroup.normalizer (titsJ : Set (Equiv.Perm (Fin 1755))) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer titsJ_le_titsH).1 hJn
-  refine ⟨titsJ.subgroupOf twoF4M, ?_, ?_, fun h hh => mem_normalizer_subgroupOf (hHJ hh),
-    mem_normalizer_subgroupOf tπ_norm_J⟩
+  refine ⟨titsJ.subgroupOf twoF4M, ?_, ?_, fun h hh => aor_mem_normalizer_subgroupOf_of_mem (hHJ hh),
+    aor_mem_normalizer_subgroupOf_of_mem tπ_norm_J⟩
   · intro h
-    have h1 := card_subgroupOf_eq titsJ_le_twoF4M
+    have h1 := natCard_subgroupOf titsJ_le_twoF4M
     rw [h, Subgroup.card_bot, titsQJ_facts.2.2.2] at h1
     omega
   · exact IsPGroup.of_card (n := 9) (by
-      rw [card_subgroupOf_eq titsJ_le_twoF4M, titsQJ_facts.2.2.2]
+      rw [natCard_subgroupOf titsJ_le_twoF4M, titsQJ_facts.2.2.2]
       norm_num)
 
 theorem twoF4_loc₂
@@ -211,14 +203,14 @@ theorem twoF4_loc₂
   obtain ⟨-, -, -, -, -, -, -, hKn, -⟩ := AT_Tits_intrinsic_local_pair
   have hNK : titsN ≤ Subgroup.normalizer (titsK : Set (Equiv.Perm (Fin 1755))) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer titsK_le_titsN).1 hKn
-  refine ⟨titsK.subgroupOf twoF4M, ?_, ?_, fun h hh => mem_normalizer_subgroupOf (hNK hh),
-    mem_normalizer_subgroupOf tπ_norm_K⟩
+  refine ⟨titsK.subgroupOf twoF4M, ?_, ?_, fun h hh => aor_mem_normalizer_subgroupOf_of_mem (hNK hh),
+    aor_mem_normalizer_subgroupOf_of_mem tπ_norm_K⟩
   · intro h
-    have h1 := card_subgroupOf_eq titsK_le_twoF4M
+    have h1 := natCard_subgroupOf titsK_le_twoF4M
     rw [h, Subgroup.card_bot, titsQK_facts.2.2.2] at h1
     omega
   · exact IsPGroup.of_card (n := 10) (by
-      rw [card_subgroupOf_eq titsK_le_twoF4M, titsQK_facts.2.2.2]
+      rw [natCard_subgroupOf titsK_le_twoF4M, titsQK_facts.2.2.2]
       norm_num)
 
 @[expose] def twoF4Data
@@ -247,9 +239,9 @@ theorem twoF4_loc₂
   normS := twoF4_normS
   noNormal := twoF4_noNormal
   centD := twoF4_centD
-  q_norm_S := mem_normalizer_subgroupOf tπ_norm_S
-  q_norm_P₁ := mem_normalizer_subgroupOf tπ_norm_H
-  q_norm_P₂ := mem_normalizer_subgroupOf tπ_norm_N
+  q_norm_S := aor_mem_normalizer_subgroupOf_of_mem tπ_norm_S
+  q_norm_P₁ := aor_mem_normalizer_subgroupOf_of_mem tπ_norm_H
+  q_norm_P₂ := aor_mem_normalizer_subgroupOf_of_mem tπ_norm_N
   loc₁ := twoF4_loc₁
   loc₂ := twoF4_loc₂
 
@@ -257,3 +249,17 @@ theorem twoF4_loc₂
     : TwoLocalLattice ↥twoF4M := twoF4Data.toLattice
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Sporadic.Schreier.Tits
+
+public theorem burnsideF4h_tits_Dm_perfect :
+    ⁅titsD.subgroupOf twoF4M, titsD.subgroupOf twoF4M⁆ = titsD.subgroupOf twoF4M := by
+  apply Subgroup.map_injective twoF4M.subtype_injective
+  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le titsD_le_twoF4M]
+  exact titsD_commutator
+
+end CFSG.ASVolI

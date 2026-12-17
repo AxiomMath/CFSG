@@ -35,18 +35,13 @@ theorem y923_lieRest_of_cover {Fam : StatedLieTag → ℕ → ℕ → ℕ → Pr
   fun Y _ _ hq hcore hL2 t n p f hadm ht hm =>
     h Y hq hcore hL2 t n p f hadm ht (hcov t n p f hadm ht) hm
 
-theorem congr_trans_apply {A B : Type*} [Group A] [Group B] (e : A ≃* B) (δ : MulAut B)
-    (φ : MulAut A) : MulAut.congr (e.trans δ) φ = δ * MulAut.congr e φ * δ⁻¹ := by
-  ext b
-  simp [MulAut.congr_apply]
-
 theorem noL2_of_conj_descent {Y P : Type} [Group Y] [Finite Y] [Group P]
     (e : (Y ⧸ Subgroup.center Y) ≃* P) (α : MulAut Y) {ψ : MulAut P}
     (hψ : MulAut.congr e (centerDescend Y α) = ψ) {γ f : MulAut P} (hγ : ψ = γ * f * γ⁻¹)
     (h : NoL2Layer f) {J : Subgroup Y} (hJ : GLAPComponent 3 (Lemma510Ns.fixSub α) J) {r : ℕ}
     (hr : 10 ≤ r) : ¬ IsTypeL2 r (barOf 3 J) := by
   refine noL2_of_descent (e.trans (γ⁻¹ : MulAut P)) α ?_ h hJ hr
-  rw [congr_trans_apply, hψ, hγ]
+  rw [RankThree.PartTwo.KFacts.congr_trans_mulAut, hψ, hγ]
   group
 
 @[expose] def FamOK (P : Type) [Group P] : Prop :=

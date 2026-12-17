@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.IndexThree
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -120,24 +121,6 @@ theorem card_le_nine_of_surjective {A : Type*} [CommGroup A] (f : WreathThree �
       rw [← pow_eq_pow_mod i hx, ← pow_eq_pow_mod j hy]
     calc Nat.card A ≤ Nat.card (Fin 3 × Fin 3) := Nat.card_le_card_of_surjective _ hsurj
       _ = 9 := by simp
-
-private lemma exists_abelian_normal {X : Type*} [Group X] [Group.IsSolvable X] [Nontrivial X] :
-    ∃ A : Subgroup X, A.Normal ∧ A ≠ ⊥ ∧ ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
-  classical
-  have hex : ∃ n, Subgroup.derivedSeries X n = ⊥ := Group.IsSolvable.solvable
-  obtain ⟨n, hn, hmin⟩ : ∃ n, Subgroup.derivedSeries X n = ⊥ ∧
-      ∀ k < n, Subgroup.derivedSeries X k ≠ ⊥ :=
-    ⟨Nat.find hex, Nat.find_spec hex, fun k hk => Nat.find_min hex hk⟩
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := by
-    refine Nat.exists_eq_succ_of_ne_zero ?_
-    rintro rfl
-    exact top_ne_bot hn
-  refine ⟨Subgroup.derivedSeries X m, Subgroup.derivedSeries_normal X m,
-    hmin m (Nat.lt_succ_self m), ?_⟩
-  intro x hx y hy
-  have hxy : _ ∈ Subgroup.derivedSeries X (m + 1) := commutator_mem_commutator hx hy
-  rw [hn, mem_bot] at hxy
-  exact commutatorElement_eq_one_iff_mul_comm.mp hxy
 
 private theorem exists_normal_index_three_of_wreath_aux :
     ∀ (n : ℕ) (X : Type) [Group X] [Finite X], Nat.card X = n → Odd (Nat.card X) →

@@ -438,7 +438,7 @@ theorem concA_sp_of_weights (hp : p.Prime) (hp2 : p ≠ 2) [hSn : S.Normal]
   have hJ : ∀ v, Matrix.toBilin' (formJ r K) v v = 0 := toBilin'_formJ_self
   have hJnd : (Matrix.toBilin' (formJ r K)).SeparatingLeft :=
     (LinearMap.BilinForm.nondegenerate_toBilin'_of_det_ne_zero' _
-      CFSG.RankThree.Classical.SteinbergBY.det_formJ_ne_zero).1
+      StandardType.AutPSp.formJ_det).1
   have hUW := isCompl_ker_range_projI (glRep Aε) hp hA hpK I
   have horth : ∀ u ∈ wtU Aε I, ∀ w ∈ wtW Aε I,
       Matrix.toBilin' (formJ r K) u w = 0 ∧ Matrix.toBilin' (formJ r K) w u = 0 :=
@@ -663,7 +663,7 @@ theorem concA_sp (hp : p.Prime) (hp2 : p ≠ 2) [hSn : S.Normal]
     · have hJ : ∀ v, Matrix.toBilin' (formJ r K) v v = 0 := toBilin'_formJ_self
       have hJnd : (Matrix.toBilin' (formJ r K)).SeparatingLeft :=
         (LinearMap.BilinForm.nondegenerate_toBilin'_of_det_ne_zero' _
-          CFSG.RankThree.Classical.SteinbergBY.det_formJ_ne_zero).1
+          StandardType.AutPSp.formJ_det).1
       refine glaPLayer_blkI_inf_centralizer_ne_bot hodd hp hp2 hpK hA hJ hJnd hAεβ hH₂I ?_
         ((hT H₀).1 hH₀) (fun H' hH' => by rw [Finset.mem_singleton.1 hH']; exact (hT _).1 hH₁)
         ((hT H₂).1 hH₂) ha ha' hx hx'
@@ -725,7 +725,7 @@ theorem badClsAt_C (n : ℕ) (Q : TauCeti.PrimePower)
   rw [TauCeti.LieTypeIndex.characteristic_C] at hchar
   subst hchar
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.C n Q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hKc : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.C n Q, hv⟩) =
       Q.p ^ Q.exponent := CFSG.Models.card_fixedField_of
     (TauCeti.LieTypeIndex.characteristic_C n Q) (TauCeti.LieTypeIndex.fieldExponent_C n Q)
@@ -743,7 +743,7 @@ theorem badClsAt_B_two (Q : TauCeti.PrimePower)
   rw [TauCeti.LieTypeIndex.characteristic_B] at hchar
   subst hchar
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 2 Q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hKc : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 2 Q, hv⟩) =
       Q.p ^ Q.exponent := CFSG.Models.card_fixedField_of
     (TauCeti.LieTypeIndex.characteristic_B 2 Q) (TauCeti.LieTypeIndex.fieldExponent_B 2 Q)

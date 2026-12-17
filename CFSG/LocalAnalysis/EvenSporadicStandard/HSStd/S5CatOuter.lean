@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Transfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -115,7 +116,7 @@ theorem centralizer_le_commutator_of_catNoOuterHS (hCat : CatNoOuterHS) {A : Sub
   by_contra hnle
   obtain ⟨t, htC, ht2, htD⟩ := exists_involution_not_mem hidx hnle hsyl
   have hAD : A ≤ commutator H := Transfer.le_commutator_of_quasisimple_open A hA.1
-  obtain ⟨a, b, hab⟩ := Transfer.exists_noncomm_of_quasisimple_open hA.1
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hA.1
   have hnab : ∃ x y : ↥(commutator H), x * y ≠ y * x :=
     ⟨⟨a, hAD a.2⟩, ⟨b, hAD b.2⟩, fun h => hab (Subtype.ext
       (congrArg (fun z : ↥(commutator H) => (z : H)) h))⟩
@@ -174,7 +175,7 @@ theorem centralizer_le_commutator_of_catNoOuterHS (hCat : CatNoOuterHS) {A : Sub
     have hcomm : (g : H) * t = t * (g : H) := by
       calc (g : H) * t = (t * (g : H) * t⁻¹) * t := by rw [hg']
         _ = t * (g : H) := by group
-    exact (Transfer.mem_normalizer_subgroupOf_iff hAD g).2
+    exact (kg7One_mem_normalizer_iff hAD g).2
       (mem_normalizer_of_commute_involution hA ht2 htC hcomm)
 
 end

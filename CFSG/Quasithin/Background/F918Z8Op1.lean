@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.D2Decomp
 public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -114,7 +115,7 @@ theorem opq1_cyclic_aux {G : Type*} [Group G] [Finite G] {M : Subgroup G}
   have hconcl := A1c.A131Concl_of_surjective hp2 hF _ S φ hφ rfl (hSrk p hp hp2)
   let τ' : ↥Q := ⟨τ, hτQ⟩
   have hτ'2 : τ' ^ 2 = 1 := Subtype.ext (by simpa [pow_two] using hτ)
-  have hT2 : IsPGroup 2 ↥(Subgroup.zpowers τ') := A1c.isPGroup_two_zpowers hτ'2
+  have hT2 : IsPGroup 2 ↥(Subgroup.zpowers τ') := GroupTheory.isPGroup_zpowers_of_sq_eq_one hτ'2
   have hT1 : Subgroup.zpowers τ' ≠ ⊥ := by
     intro h
     rw [Subgroup.zpowers_eq_bot] at h

@@ -23,7 +23,7 @@ theorem orderOf_mul_eq_four_of_normalizes {U : Subgroup G} (hU : IsElemAbelian 2
   have hsqU : (a * β) ^ 2 ∈ U := by
     rw [hsq]
     exact U.mul_mem hmem hβ
-  have h2 : (a * β) ^ 2 * (a * β) ^ 2 = 1 := elemAbelian_mul_self hU hsqU
+  have h2 : (a * β) ^ 2 * (a * β) ^ 2 = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hU hsqU
   have h1 : (a * β) ^ 2 ≠ 1 := by
     intro h
     apply hne
@@ -80,7 +80,7 @@ theorem Sec6Ctx.false_of_big_group (h77 : Sec77) (hc : Sec6Ctx T T₁ n m)
   have hTab := hTwc.1
   have hxD : x ∈ classD T := mem_classD_of_mem hxT hx1
   have hzD : z ∈ classD T := hz.1
-  have hx2 : x * x = 1 := elemAbelian_mul_self hTab hxT
+  have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hxT
   have hz2 : z * z = 1 := mul_self_eq_one_of_mem_classD hTab hzD
   have hxz1 : x * z ≠ 1 := by
     intro h

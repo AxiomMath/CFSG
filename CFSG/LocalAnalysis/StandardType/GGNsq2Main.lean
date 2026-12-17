@@ -3,11 +3,7 @@ module
 import Lean
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSQ2CellsDefs
 public import CFSG.LocalAnalysis.StandardType.GGNsq2Cited
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
-public import Certificates.Certificate1009
 public import Certificates.Certificate10015
-public import Certificates.Certificate10016
 public import Certificates.Certificate10017
 public import Certificates.Certificate10018
 import CFSG.LocalAnalysis.StandardType.GGNsq2QuotActs
@@ -190,7 +186,7 @@ theorem ggNsq2Member_exists_rankOne_of_or
       obtain ⟨h₀, rfl⟩ := hD.tau.surjective h₁
       have hh₀fix : r₀ h₀ = h₀ := by
         apply hD.tau.injective
-        rw [← congr_apply_tau hD.tau r₀ h₀, hr₀rbar]
+        rw [← CFSG.mulAut_congr_apply_apply hD.tau r₀ h₀, hr₀rbar]
         exact hh₁fix
       have hh₀H : (h₀ : G) ∈ ggHyperplane Bs r₀ := Subgroup.mem_map.2 ⟨h₀, hh₀fix, rfl⟩
       intro z hz hcz

@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.KC.LinearCommutantBlocks
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -170,7 +171,7 @@ theorem semilinGLAct_scalar (g : SemiGL (Fin n) K) (c : Kˣ) :
     · subst hij
       simp [Matrix.scalar_apply]
     · simp [Matrix.scalar_apply, hij]
-  rw [h, (commute_scalar_gl _ M).symm.eq, mul_inv_cancel_right]
+  rw [h, (StandardType.TypeA.commute_scalar_GL _ M).symm.eq, mul_inv_cancel_right]
 
 @[expose] noncomputable def commutantEquivFin {x : Module.End K (Fin n → K)}
     (hsq : Squarefree (minpoly K x)) :

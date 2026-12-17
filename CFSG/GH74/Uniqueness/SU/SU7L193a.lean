@@ -4,6 +4,8 @@ public import CFSG.GH74.Uniqueness.SU.SU7Claim
 public import CFSG.GH74.Uniqueness.SU.SU7Model
 public import CFSG.GH74.Uniqueness.SU.SU7Gen5
 public import CFSG.GH74.Uniqueness.SU.SU7Gen7
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -55,7 +57,7 @@ theorem core_le_M (hc : Ctx19 S U M V x z A B R) {F : Subgroup G} (hFE : IsE 4 F
   have hFa : F ≤ centralizer ({a} : Set G) := fun f hf => mem_centralizer_iff.2 (fun h hh => by
     rw [Set.mem_singleton_iff] at hh; rw [hh]; exact hFcomm a haF f hf)
   have hFW : F ≤ normalizer (core a : Set G) := fun f hf =>
-    Gen.mem_normalizer_of_conj_le (fun w hw => core_conj a (hFa hf) hw)
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun w hw => core_conj a (hFa hf) hw)
   have hFnt : Nontrivial ↥F := by
     have : 1 < Nat.card F := by rw [hFE.2]; norm_num
     exact Finite.one_lt_card_iff_nontrivial.1 this
@@ -66,7 +68,7 @@ theorem core_le_M (hc : Ctx19 S U M V x z A B R) {F : Subgroup G} (hFE : IsE 4 F
     have h1 := Subgroup.card_mul_index (E.subgroupOf F)
     rw [hEi, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEF).toEquiv, hFE.2] at h1
     omega
-  have hE : IsE 3 E := ⟨SU1.IsElemAbelian.mono hEF hFE.1, by rw [hEcard]; norm_num⟩
+  have hE : IsE 3 E := ⟨RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hEF hFE.1, by rw [hEcard]; norm_num⟩
   have hN : normalizer (E : Set G) ≤ M := Claim.normalizer_le_M_of_isE hc.hyp (E := E) (F := F)
     (n := 3) (m := 4) (fun e he => Base.T_le_S (hFT (hEF he))) hE (by norm_num)
     (fun f hf => Subgroup.mem_inf.2 ⟨mem_centralizer_iff.2 (fun e he => hFcomm e (hEF he) f hf),
@@ -131,7 +133,7 @@ theorem core_le_O (hKI3 : K.KI3) (hc : Ctx19 S U M V x z A B R) {F : Subgroup G}
     · obtain ⟨hLie, -, -⟩ := ha'
       have hGH : SU0.GHGroup (Mbar M) :=
         SU0.GHGroup.of_kgh_quotient hH.kgh hH.maximal.1 (pPrimeCore 2 ↥M)
-      have hO : pPrimeCore 2 (Mbar M) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥M
+      have hO : pPrimeCore 2 (Mbar M) = ⊥ := pPrimeCore_quotient_pPrimeCore ↥M
       obtain ⟨-, hcore, -⟩ := hKI3 (Mbar M) hGH hO hLie ab (hcl.T_le habT) hab2
       have hQc : Qb ≤ centralizer ({ab} : Set (Mbar M)) := fun q hq =>
         mem_centralizer_iff.2 (fun h hh => by

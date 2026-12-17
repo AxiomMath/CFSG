@@ -190,7 +190,7 @@ theorem charTwo_facts
     simp [height] at this
   set s : Fin n → WeylGroup τ := fun i => (coxeterSystem τ).wordProd (W.sepWord i)
   have hact : ∀ i j, (s i) • (W.root j).1 = (W.sepWord i).foldr (reflect τ) (W.vec j) :=
-    fun i j => by rw [root_val, wordProd_smul]
+    fun i j => by rw [root_val, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   have hfix : ∀ i j, i ≠ j → s i • W.root j = W.root j := fun i j hij => Subtype.ext (by
     rw [coe_smul_root, hact, root_val]
     rcases (hO i).2 j with h | h

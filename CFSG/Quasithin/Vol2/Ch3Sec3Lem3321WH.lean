@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321W
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -27,25 +31,18 @@ local instance instDecEqW3'' : DecidableEq W3 := fun a b =>
 local instance instDecN0''' : DecidablePred (· ∈ S152N.W3.N0) := fun a =>
   inferInstanceAs (Decidable (a.right = 1 ∧ ∀ q, a.left q * a.left q * a.left q = 1))
 
-theorem mem_N0_of_comm : ∀ w : S152N.W3,
-    (∀ c : S152N.W3, c ∈ S152N.W3.N0 → w * c = c * w) → w ∈ S152N.W3.N0 := by
-  decide +kernel
-
-theorem pow_three_of_mem_N0 : ∀ c : S152N.W3, c ∈ S152N.W3.N0 → c ^ 3 = 1 := by
-  decide +kernel
-
 theorem normal_isPGroup_eq_bot {N : Subgroup S152N.W3} (hN : N.Normal) (h2 : IsPGroup 2 N) :
     N = ⊥ := by
   have hdisj : ∀ x ∈ N, x ∈ S152N.W3.N0 → x = 1 := by
     intro x hxN hx0
     obtain ⟨a, ha⟩ := h2 ⟨x, hxN⟩
     have ha' : x ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    exact eq_one_of_pow_two_pow_three (b := 1) ha'
-      (by rw [pow_one]; exact pow_three_of_mem_N0 x hx0)
+    exact He9.WrH.eq_one_of_pow_two_three (k := 1) ha'
+      (by rw [pow_one]; exact W3.pow_three_of_mem_N0 x hx0)
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
-  refine hdisj x hx (mem_N0_of_comm x fun c hc => ?_)
+  refine hdisj x hx (Der6D.W3Facts.centralizer_N0_le x fun c hc => ?_)
   have h1 : x * c * x⁻¹ * c⁻¹ ∈ N := by
     have := hN.conj_mem x⁻¹ (N.inv_mem hx) c
     simpa [mul_assoc] using N.mul_mem hx this
@@ -104,36 +101,12 @@ theorem indAut_of_mem (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore
   rw [indAut_apply, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
   rfl
 
-theorem exists_pow_mem (hT2 : IsPGroup 2 T) (hTL : T ≤ Subgroup.normalizer (L : Set G)) {x : G}
-    (hx : x ∈ L ⊔ T) : ∃ b : ℕ, x ^ 2 ^ b ∈ L := by
-  have hx' : x ∈ ((T ⊔ L : Subgroup G) : Set G) := by rw [sup_comm]; exact hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right T L hTL] at hx'
-  obtain ⟨t, ht, l, hl, rfl⟩ := hx'
-  have key : ∀ m : ℕ, ∃ l' ∈ L, (t * l) ^ m = t ^ m * l' := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, L.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨l', hl', e⟩ := ih
-      have hc : t⁻¹ * l' * t ∈ L := by
-        have := (Subgroup.mem_normalizer_iff.mp (hTL (T.inv_mem ht)) l').mp hl'
-        simpa using this
-      refine ⟨(t⁻¹ * l' * t) * l, L.mul_mem hc hl, ?_⟩
-      rw [pow_succ, e, pow_succ]
-      group
-  obtain ⟨b, hb⟩ := hT2 ⟨t, ht⟩
-  have hb' : t ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-  obtain ⟨l', hl', e⟩ := key (2 ^ b)
-  refine ⟨b, ?_⟩
-  rw [e, hb', one_mul]
-  exact hl'
-
 theorem exists_pow_eq_one_of_indAut [Finite G] (hα : Function.Surjective α)
     (hker : α.ker = CFSG.pCore 2 ↥L) (hT2 : IsPGroup 2 T)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (x : ↥(Subgroup.normalizer (L : Set G)))
     (hxLT : (x : G) ∈ L ⊔ T) (hx : indAut hα hker x = 1) : ∃ n : ℕ, (x : G) ^ 2 ^ n = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨b, hb⟩ := exists_pow_mem hT2 hTL hxLT
+  obtain ⟨b, hb⟩ := exists_two_pow_mem_of_mem_sup hT2 hTL hxLT
   have h1 : indAut hα hker (x ^ 2 ^ b) = 1 := by rw [map_pow, hx, one_pow]
   have h2 : (x ^ 2 ^ b : ↥(Subgroup.normalizer (L : Set G))) =
       ⟨(⟨(x : G) ^ 2 ^ b, hb⟩ : ↥L), Subgroup.le_normalizer hb⟩ := Subtype.ext (by simp)
@@ -229,7 +202,7 @@ theorem nonempty_wreath [Finite G] (hα : Function.Surjective α) (hker : α.ker
     apply hout
     intro t ht
     obtain ⟨u, hu, k, hk⟩ := exists_xiHom_of_map_Ut _ (map_Ut_indAut hα hker hTL hU ht)
-    rcases mult_z2_cases k with rfl | rfl
+    rcases zmodTwo_cases k with rfl | rfl
     · rw [xiHom_mk, map_one, mul_one] at hk
       obtain ⟨y, hy⟩ := hα u
       refine ⟨y, y.2, fun x hx => ?_⟩
@@ -265,7 +238,7 @@ theorem nonempty_wreath [Finite G] (hα : Function.Surjective α) (hker : α.ker
     rw [indAut_of_mem, xiHom_mk, map_one, mul_one, hl]
   have hψs : Function.Surjective ψ := by
     intro w
-    rcases mult_z2_cases w.right with hw | hw
+    rcases zmodTwo_cases w.right with hw | hw
     · exact hbase w hw
     · have hr : (ψ ⟨t₀, ht₀H⟩).right = Multiplicative.ofAdd 1 := by
         rw [hψt₀, chiHom_mk, RegularWreathProduct.mul_right, RegularWreathProduct.right_inl,

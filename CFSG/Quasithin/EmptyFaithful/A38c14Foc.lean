@@ -45,7 +45,7 @@ theorem card_sylow_three {X : Type} [Group X] [Finite X] (P : Sylow 3 X) {k m : 
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 

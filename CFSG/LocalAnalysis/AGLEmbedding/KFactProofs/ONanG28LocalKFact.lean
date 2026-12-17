@@ -31,7 +31,7 @@ theorem kFactG28Local : KFactG28Local := by
   obtain ⟨F, _, _, hF, ⟨e₁⟩⟩ := hmodel
   rw [hq2, hq3] at hF
   have hF8 : Nat.card F = 8 := by rw [hF]; norm_num
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨M⟩ := exists_model (K := F) hF8
   have hZF := CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := F)
   let eC : AdjointQuotient .G2 F ≃* adjointGroup .G2 F :=

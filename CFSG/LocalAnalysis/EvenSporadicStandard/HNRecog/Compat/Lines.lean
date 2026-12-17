@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpTheta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpLineAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -130,18 +131,18 @@ theorem theta_line (h : F5Std a z) (h' : F5Std a' z') (hα : IsIsoOn (Gx a) (Gx 
       (Or.inl (hθxy ▸ hθ.typed h h' hα hxy'))
   have hne : x ≠ y := by
     intro hxy_eq
-    have h1 : x * y = 1 := by rw [hxy_eq]; exact cp_mul_self_eq_one_of_orderOf_eq_two hy2
-    exact cp_ne_one_of_orderOf_eq_two h.typ.orderOf_a (isConj_one_left.mp (h1 ▸ hxy'))
+    have h1 : x * y = 1 := by rw [hxy_eq]; exact mul_self_of_orderOf_eq_two hy2
+    exact fendel_ne_one h.typ.orderOf_a (isConj_one_left.mp (h1 ▸ hxy'))
   have hθx_ne_θy : θ x ≠ θ y := fun heq =>
     hne (hψ.injOn x hxt_mem y hyt_mem (by
       rw [← hθ.eq_app x hx t hxt, ← hθ.eq_app y hy' t hyt]
       exact heq))
   have hres := cp_isLine_of_comm (c := a') (u := θ x) (v := θ y)
-    (cp_ne_one_of_orderOf_eq_two h'.typ.orderOf_a)
+    (fendel_ne_one h'.typ.orderOf_a)
     (hθ.typed h h' hα hx) (hθ.typed h h' hα hy')
     (hθxy ▸ hθ.typed h h' hα hxy')
-    (cp_mul_self_eq_one_of_orderOf_eq_two hxθord)
-    (cp_mul_self_eq_one_of_orderOf_eq_two hyθord) hcomm hθx_ne_θy
+    (mul_self_of_orderOf_eq_two hxθord)
+    (mul_self_of_orderOf_eq_two hyθord) hcomm hθx_ne_θy
   simpa [hθxy] using hres
 
 theorem theta_line_one (h : F5Std a z) (h' : F5Std a' z') (hα : IsIsoOn (Gx a) (Gx a') α)

@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -162,8 +163,8 @@ theorem case_ten_of_projSU_four [Finite G] (h211 : Item211) {A E U L : Subgroup 
     have hc := Item218Res2Proof.card_SL3 hm1
     rw [← Nat.card_congr f.some.toEquiv] at hc
     have hvm : padicValNat 2 (Nat.card (lBar L)) = 3 * m := by
-      rw [hc, Item218Res2Proof.padicValNat_two_pow_cube_mul_odd
-        (Item218Res2Proof.odd_sl3Part hm1)]
+      rw [hc, padicValNat_two_pow_cube_mul_odd
+        (Quasithin.SmithC27.odd_sl3 hm1)]
     have hMN : Nat.card (lBar L) = Nat.card (projSU 4 2 n) := by
       rcases hM with h | h
       · rw [h, Nat.padicValNat_def, multiplicity_one_right] at hvm
@@ -228,7 +229,7 @@ theorem case_ten_of_projSU_four [Finite G] (h211 : Item211) {A E U L : Subgroup 
     rcases hM with h' | h'
     · rw [hc] at h'
       omega
-    · rw [hc, Item21Early2Proof.card_projSU_four_one] at h'
+    · rw [hc, PGLModel.card_projSU_four_two] at h'
       omega
   ·
     have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two h5).1 rfl

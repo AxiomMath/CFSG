@@ -3,6 +3,13 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
 public import CFSG.CharacterTheory.Semidihedral.CentralKernelTorusSplit
 public import CFSG.CharacterTheory.Semidihedral.EscapingLocalEigensubgroups
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -64,7 +71,7 @@ theorem field_factor_one_torus_local_data (G : Type) [Group G] [Finite G]
   have htV : t ∈ V := Subgroup.subset_closure (by simp)
   have hsV : s ∈ V := Subgroup.subset_closure (by simp)
   have hVmem : ∀ v ∈ V, v = 1 ∨ v = t ∨ v = s ∨ v = t * s :=
-    fun v hv => mem_closure_pair_cases htsc ht2 hs2 hv
+    fun v hv => TwoLinearLocal.mem_closure_pair htsc ht2 hs2 hv
   have hVsq : ∀ v ∈ V, v * v = 1 := by
     intro v hv
     rcases hVmem v hv with rfl | rfl | rfl | rfl
@@ -212,9 +219,9 @@ theorem field_factor_one_torus_local_data (G : Type) [Group G] [Finite G]
         rw [eq_inv_of_mul_eq_one_left hsq]
         exact W.inv_mem (W.pow_mem hw 2)
       exact hWA₀ _ hxW (A₀.pow_mem hx 2)
-    have hx1 : x = 1 := eq_one_of_sq_eq_one_of_odd (hA₀odd x hx) hx2
+    have hx1 : x = 1 := OddStandard.AltStdSec.eq_one_of_odd_of_sq (hA₀odd x hx) hx2
     have hw2 : w ^ 2 = 1 := by rwa [hx2, one_mul] at hsq
-    have hw1 : w = 1 := eq_one_of_sq_eq_one_of_odd (hWodd w hw) hw2
+    have hw1 : w = 1 := OddStandard.AltStdSec.eq_one_of_odd_of_sq (hWodd w hw) hw2
     refine ⟨?_, hx1, hw1⟩
     rw [hx1, hw1, mul_one, mul_one] at h
     exact h
@@ -243,12 +250,12 @@ theorem field_factor_one_torus_local_data (G : Type) [Group G] [Finite G]
       rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
       exact hRodd.of_dvd_nat (orderOf_dvd_natCard r)
     have hrY : ((r : KleinFourOddKernel.centralizer sC) : C t) ∈ Y :=
-      mem_of_index_two_of_odd_orderOf hY hrodd
+      mem_of_odd_of_index_two hY hrodd
     have hrWA : ((r : KleinFourOddKernel.centralizer sC) : C t) ∈
         Wc ⊔ (N t ⊓ Subgroup.centralizer ({sC} : Set (C t))) := by
       rw [← hRY]
       exact ⟨hrR, hrY⟩
-    obtain ⟨w, hw, y, hy, hwy⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨w, hw, y, hy, hwy⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun w hw y hy => (hcommWA w hw y hy).eq) hrWA
     refine ⟨(v : C t), hvV, (y : G), (hA₀mem _).mpr ⟨y.2, hy⟩, (w : G),
       (hWmem' _).mpr ⟨w.2, hw⟩, ?_⟩
@@ -296,7 +303,7 @@ theorem field_factor_one_torus_local_data (G : Type) [Group G] [Finite G]
     have htCJ : tInC t ∈ J ⊓ Subgroup.centralizer ({sC} : Set (C t)) :=
       ⟨htJ, Subgroup.mem_centralizer_singleton_iff.mpr (htc sC)⟩
     have htC2 : orderOf (tInC t) = 2 := by rw [← Subgroup.orderOf_coe]; exact ht
-    exact hsCt (eq_of_orderOf_eq_two_of_isCyclic hCJcyc hsCJ htCJ hsC2 htC2)
+    exact hsCt (LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hCJcyc hsCJ htCJ hsC2 htC2)
   have h2elt : ∀ g ∈ (S : Subgroup G), ∃ k : ℕ, orderOf g ∣ 2 ^ k := by
     intro g hg
     obtain ⟨k, hk⟩ := S.isPGroup ⟨g, hg⟩

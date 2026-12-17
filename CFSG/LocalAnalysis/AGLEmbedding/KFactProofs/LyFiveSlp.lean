@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.LyFiveDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.LyThreeSlp
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -38,7 +39,7 @@ theorem stabOK_of_mem_stabU
   congr 1
   funext m
   have h1 := congrFun (congrFun e i) m
-  simp only [toMatU, mulXU, mulUR, Matrix.of_apply, ofFn_get!' _ i.isLt, ofFn_get!' _ m.isLt] at h1
+  simp only [toMatU, mulXU, mulUR, Matrix.of_apply, getElem!_ofFn_lt _ i.isLt, getElem!_ofFn_lt _ m.isLt] at h1
   have h2 := (ZMod.natCast_eq_natCast_iff' _ _ 5).1 h1
   simpa [Nat.mod_mod] using h2
 
@@ -52,7 +53,7 @@ theorem ly_rep_reg {C : MCert}
         (certRegs (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LySeed2 C)[r]! :=
     val_regUnit (specP 5 111) hC hf
   show toMat 5 111 _ = _
-  exact (h2.symm.trans (lyEquivJ_val _).symm)
+  exact (h2.symm.trans (lyEquivJ_val_aux _).symm)
 
 section Gen5
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.PerfectCommutator
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,18 +13,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_commutator' {H P Q : Subgroup G}
-    (hP : H ≤ Subgroup.normalizer (P : Set G)) (hQ : H ≤ Subgroup.normalizer (Q : Set G)) :
-    H ≤ Subgroup.normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hP hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hQ hh)]
-
 theorem commutator_commutator_le {Q L : Subgroup G}
     (hLQ : L ≤ Subgroup.normalizer (Q : Set G)) : ⁅⁅Q, L⁆, L⁆ ≤ ⁅Q, L⁆ := by
   have hn : L ≤ Subgroup.normalizer ((⁅Q, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hLQ Subgroup.le_normalizer
+    le_normalizer_commutator_of hLQ Subgroup.le_normalizer
   rw [Subgroup.commutator_le]
   intro x hx l hl
   have h1 : l * x⁻¹ * l⁻¹ ∈ (⁅Q, L⁆ : Subgroup G) :=
@@ -43,9 +36,9 @@ theorem commutator_commutator_eq_of_perfect' {Q L : Subgroup G} (hL : ⁅L, L⁆
   have hYQ : Y ≤ Subgroup.normalizer (Q : Set G) := sup_le Subgroup.le_normalizer hLQ
   have hYL : Y ≤ Subgroup.normalizer (L : Set G) := sup_le hQL Subgroup.le_normalizer
   have hYQL : Y ≤ Subgroup.normalizer ((⁅Q, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hYQ hYL
+    le_normalizer_commutator_of hYQ hYL
   have hYK : Y ≤ Subgroup.normalizer ((⁅⁅Q, L⁆, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hYQL hYL
+    le_normalizer_commutator_of hYQL hYL
   have hQLL : (⁅Q, L⁆ : Subgroup G) ≤ L := by
     rw [Subgroup.commutator_le]
     intro q hq l hl
@@ -74,7 +67,7 @@ theorem commutator_commutator_eq_of_perfect' {Q L : Subgroup G} (hL : ⁅L, L⁆
       (⁅⁅Q, L⁆, L⁆ : Subgroup G).subgroupOf Y := by
     refine Subgroup.map_le_iff_le_comap.mp ?_
     rw [key2 Q L L hQY hLY hLY]
-  have h3 := CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.three_subgroups_mod_normal
+  have h3 := three_subgroups_mod_normal
     (A := L.subgroupOf Y) (B := Q.subgroupOf Y) (C := L.subgroupOf Y) hAB hBC
   have h4 := Subgroup.map_le_iff_le_comap.mpr h3
   rw [key2 L L Q hLY hLY hQY, hL] at h4
@@ -120,7 +113,7 @@ theorem commutator_eq_of_short {Q V L₁ : Subgroup G} (hS : IsShort2 L₁) (hpe
     have := Subgroup.mem_centralizer_iff.mp hzC g hg
     rw [this]; group
   have hWnorm : L₁ ≤ Subgroup.normalizer (W₁ : Set G) :=
-    le_normalizer_commutator' hLV Subgroup.le_normalizer
+    le_normalizer_commutator_of hLV Subgroup.le_normalizer
   have hZnorm : L₁ ≤ Subgroup.normalizer (Z₁ : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
@@ -155,7 +148,7 @@ theorem commutator_eq_of_short {Q V L₁ : Subgroup G} (hS : IsShort2 L₁) (hpe
     intro x hx l hl
     rw [← hWZ] at hx
     have hUnorm : L₁ ≤ Subgroup.normalizer (U₁ : Set G) :=
-      le_normalizer_commutator'
+      le_normalizer_commutator_of
         (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 L₁)
         Subgroup.le_normalizer
     have hmain : ∀ x ∈ W₁ ⊔ Z₁, x ∈ U₁ ∧ ∀ l ∈ L₁, ⁅x, l⁆ ∈ W₁ := by

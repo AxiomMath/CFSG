@@ -49,7 +49,7 @@ theorem conjSub_le_of_mem_sylow (hd : Sec19DataT p f K z S W L t V) {y : G}
         (isPGroup_zpowers_of_mul_self_eq_one hu.sq hu.ne_one))
     · refine not_le_normalizer_of_mem_rSet hd.tight.edgeless hJ
         (CoreAssembly.mem_conjClass_self K) hJK hBR hJsyl.1 ?_
-      rw [normalizer_eq_centralizer_of_tight htb]
+      rw [S19R.TightStdDelta.normEq htb]
       exact (sup_le hU'S (hηS B hBη)).trans hd.hSz
 
 theorem le_normalizer_of_inf_sec19Y (hd : Sec19DataT p f K z S W L t V) :

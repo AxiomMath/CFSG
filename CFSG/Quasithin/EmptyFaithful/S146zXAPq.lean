@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zLSgn
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 public import CFSG.Quasithin.EmptyFaithful.S152Y22
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,15 +25,6 @@ theorem mem_sup_of_pow_mem {x : Γ} {m n : ℕ} (h : Nat.Coprime m n) {A B : Sub
     rw [this, zpow_one]
   rw [e]
   exact Subgroup.mul_mem_sup (A.zpow_mem hm u) (B.zpow_mem hn v)
-
-theorem le_normalizer_of_forall_conj {S Y : Subgroup Γ}
-    (h : ∀ g ∈ S, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) : S ≤ Subgroup.normalizer (Y : Set Γ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
 
 theorem card_zpowers_sup [Finite Γ] {p : ℕ} (hp : p.Prime) {A B : Γ} (hAB : A * B = B * A)
     (hAp : A ^ p = 1) (hBp : B ^ p = 1) (hA1 : A ≠ 1) (hB1 : B ≠ 1)
@@ -105,7 +97,7 @@ theorem mem_pq_of_pow_mem (S : Setting146 G T M) (hred : IsRedCE T M H PQ p) {x 
   have hxPT : x ∈ PQ ⊔ T := by
     rw [← hred.eq]
     exact hx
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 (hTH.trans hred.normal) hxPT
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 (hTH.trans hred.normal) hxPT
   have hcop : Nat.Coprime (p ^ n) (2 ^ k) :=
     Nat.Coprime.pow n k ((Nat.coprime_primes hred.prime Nat.prime_two).mpr hred.odd)
   simpa using mem_sup_of_pow_mem hcop hn hk
@@ -119,7 +111,7 @@ theorem exists_mul_of_mem_pq (hred : IsRedCE T M H PQ p) {y : G} (hy : y ∈ PQ)
   have hy' : y ∈ pCoreOf 2 H ⊔ oTwoUpper H := by
     rw [sup_comm]
     exact mem_sup_of_pow_mem hcop hi hj
-  exact (Ch1Sec3.mem_sup_iff_of_le_normalizer ((oTwoUpper_le H).trans
+  exact (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' ((oTwoUpper_le H).trans
     (le_normalizer_pCoreOf 2 H))).mp hy'
 
 omit [Finite G] in

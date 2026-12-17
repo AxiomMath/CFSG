@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCClass
-import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4IStr
+public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4IStr
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -121,20 +122,12 @@ theorem eq_one_of_pow_char_qAlg {p : ℕ} [Fact p.Prime] [CharP K p] (h2 : (2 : 
 
 variable {a : K}
 
-theorem gI_mem_fixI (ha : a ≠ 0) (k : Matrix.SpecialLinearGroup (Fin 2) K) :
-    gI ha k ∈ fixI a ha :=
-  CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.gI_mem_fixI ha k
-
 theorem gI_injective (ha : a ≠ 0) : Function.Injective (gI ha) := by
   intro k k' h
   have h' := congrArg (fun x : StatedSp 2 K => ((x : GL (Fin 2 ⊕ Fin 2) K) :
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) h
   simp only [coe_gI] at h'
   exact Subtype.ext (kron_one_injective (bA_conj_eq_iff ha h'))
-
-theorem detI_gI (ha : a ≠ 0) (k : Matrix.SpecialLinearGroup (Fin 2) K) :
-    detI ha ⟨gI ha k, gI_mem_fixI ha k⟩ = 1 :=
-  CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.detI_gI ha k
 
 theorem card_fixI [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (h2 : (2 : K) ≠ 0)
     (ha : a ≠ 0) : ∃ m, ¬ p ∣ m ∧
@@ -149,11 +142,11 @@ theorem card_fixI [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (h2 : (2 : K) 
     · rintro ⟨k, hk⟩
       apply Units.ext
       change detI ha g = 1
-      have : g = ⟨gI ha k, gI_mem_fixI ha k⟩ := Subtype.ext hk.symm
-      rw [this, detI_gI]
+      have : g = ⟨gI ha k, GH74.GLS.Stage2.Signalizer.Ivk8.gI_mem_fixI ha k⟩ := Subtype.ext hk.symm
+      rw [this, GH74.GLS.Stage2.Signalizer.Ivk8.detI_gI]
   have hle : (gI ha).range ≤ fixI a ha := by
     rintro _ ⟨k, rfl⟩
-    exact gI_mem_fixI ha k
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.gI_mem_fixI ha k
   refine ⟨Nat.card φ.range, ?_, ?_⟩
   · intro hpd
     obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := φ.range) p hpd
@@ -165,7 +158,7 @@ theorem card_fixI [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (h2 : (2 : K) 
     exact (Fact.out : p.Prime).one_lt.ne hu
   · have hkc : Nat.card φ.ker = Nat.card K * (Nat.card K ^ 2 - 1) := by
       rw [hker, Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv,
-        ← Nat.card_congr (MonoidHom.ofInjective (gI_injective ha)).toEquiv, card_SL2]
+        ← Nat.card_congr (MonoidHom.ofInjective (gI_injective ha)).toEquiv, card_specialLinearGroup_two]
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, hkc, mul_comm]
 
@@ -283,7 +276,7 @@ theorem exists_typeII_of_admissible {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
           d • formJ 2 K := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
   have hqodd : Odd (p ^ f) := hK ▸ hodd
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have : Fact p.Prime := ⟨hp⟩
   have hchar : CharP K p := finite_field_prime_power_characteristic hp hf hK
   have hrc : ringChar K ≠ 2 := by

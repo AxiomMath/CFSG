@@ -1,6 +1,5 @@
 module
 
-public import CFSG.ClassicalInvolution.RouteD.TWS6D4V
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleWitt
 public import CFSG.ClassicalInvolution.RouteD.GapsFrSpin
 public import Certificates.Certificate45
@@ -51,6 +50,12 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.ClassicalInvolution.Asc77.AscT7HS2
+public import CFSG.ClassicalInvolution.Asc77.WP3SCSD4Gen
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -127,22 +132,6 @@ theorem commutes_map_equiv (σ : K ≃* K) {A B : Subgroup K} :
     show σ a * σ b = σ b * σ a
     rw [← map_mul, ← map_mul, h a ha b hb]
 
-theorem map_mem_center (σ : K ≃* K) {g : K} (hg : g ∈ Subgroup.center K) :
-    σ g ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff] at hg ⊢
-  intro y
-  obtain ⟨y', rfl⟩ := σ.surjective y
-  rw [← map_mul, ← map_mul, hg y']
-
-theorem map_map_symm_equiv (σ : K ≃* K) (A : Subgroup K) :
-    (A.map σ.toMonoidHom).map σ.symm.toMonoidHom = A := by
-  ext y
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    simpa using ha
-  · intro hy
-    exact ⟨σ y, ⟨y, hy, rfl⟩, by simp⟩
-
 theorem map_datum_equiv {t : StatedLieTag} {M : LieUniversal} {R R' : Subgroup M.K}
     {x x' : M.K} (hd : TwinDatumOn t M R R' x x') (σ : M.K ≃* M.K)
     (hσ : ∀ R ∈ fundamentalSubgroups t M.D, R.map σ.toMonoidHom ∈ fundamentalSubgroups t M.D) :
@@ -164,7 +153,7 @@ theorem map_datum_equiv {t : StatedLieTag} {M : LieUniversal} {R R' : Subgroup M
   nx := fun h => hd.nx (σ.injective (by rw [h, map_one]))
   nx' := fun h => hd.nx' (σ.injective (by rw [h, map_one]))
   same := by
-    have := map_mem_center σ hd.same
+    have := mulEquiv_mem_center σ hd.same
     simpa [map_mul, map_inv] using this
 
 end Transport
@@ -192,10 +181,10 @@ theorem spinCtx8_plus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := 4) (e := f) trivial hadm (by omega)
   have hnc : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p f) hn3),
       ∀ r ∈ R, r ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p f))) → r = 1 :=
-    fund_noncentral_modelUniv (p := p) (e := f) (t := .POmegaPlus) (n := 4) trivial hadm
+    S28.fund_noncentral_center (p := p) (f := f) (t := .POmegaPlus) (n := 4) trivial hadm
       (by simp)
   have hcorr := Exotic.fundCorr_plus hp2 hq (le_refl 4)
-  exact ⟨hodd, five_le_card_galoisField hq, nondegenerate_polarBilin_quadPlus 4 _,
+  exact ⟨hodd, five_le_card_gf hq, nondegenerate_polarBilin_quadPlus 4 _,
     range_spinAction_quadPlus hn3, this, centerScalar_quadPlus hn3, hdim,
     fun F₁ => exists_frame_in_perp_plus4 h2 F₁, hcorr.1, hcorr.2, hperf, hnc⟩
 
@@ -221,7 +210,7 @@ theorem preservesFund_symm (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hSR' : S.map σ.toMonoidHom = R := hSR
   have : R.map σ.symm.toMonoidHom = S := by
     rw [← hSR']
-    exact map_map_symm_equiv σ S
+    exact SignalizerFunctorTheorem.Glauberman.map_map_symm σ S
   rw [this]
   exact hS
 

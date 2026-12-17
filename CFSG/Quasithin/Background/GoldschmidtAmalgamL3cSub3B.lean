@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cSub3A
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cSub2A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -76,7 +79,7 @@ theorem Gen3.comm_conjSub_mem_V (hU : Nat.card (conjClosure V B) = 8) {h : D} (h
     w * q * w⁻¹ * q⁻¹ ∈ V := by
   have hu : h⁻¹ * w * h ∈ conjClosure V B := mem_conjSub.mp hw
   have hq' : h⁻¹ * q * h ∈ pCoreOf 2 A := by
-    have := conj_mem_pCoreOf_left (A.inv_mem hh) hq
+    have := LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two (A.inv_mem hh) hq
     simpa using this
   have h1 := g.hyp.commutator_mem_V_of_pCoreOf_left hU hu hq'
   have h2 := g.conj_mem_V hh h1
@@ -88,7 +91,7 @@ theorem Gen3.mem_ceA_of_mem_conjSub (hU : Nat.card (conjClosure V B) = 8) {h : D
     {w : D} (hw : w ∈ conjSub h (conjClosure V B)) : w ∈ g.ceA := by
   have hu : h⁻¹ * w * h ∈ conjClosure V B := mem_conjSub.mp hw
   refine ⟨?_, fun q hq => g.comm_conjSub_mem_V hU hh hw hq, ?_⟩
-  · have := conj_mem_pCoreOf_left hh (g.hyp.conjClosure_le_pCoreOf_left hu)
+  · have := LocalAnalysis.EvenBN.Tits.N.P4.conj_mem_pCoreOf_two hh (g.hyp.conjClosure_le_pCoreOf_left hu)
     have e : h * (h⁻¹ * w * h) * h⁻¹ = w := by group
     rwa [e] at this
   · have h2 := g.hyp.abelian.2 _ hu
@@ -164,7 +167,7 @@ theorem YDat.conjSub_le_NA (hU : Nat.card (conjClosure V B) = 8) (hyA : y ∈ A)
 theorem YDat.A_le_normalizer_NA (hU : Nat.card (conjClosure V B) = 8) (hyA : y ∈ A)
     (hy3 : orderOf y = 3) :
     A ≤ Subgroup.normalizer ((conjClosure V B ⊔ Y : Subgroup D) : Set D) := by
-  refine le_normalizer_of_conj_mem fun h hh m hm => ?_
+  refine le_normalizer_of_forall_conj fun h hh m hm => ?_
   have hle : conjClosure V B ⊔ Y ≤
       (conjClosure V B ⊔ Y).comap (MulAut.conj h).toMonoidHom := by
     refine sup_le (fun u hu => ?_) (fun w hw => ?_)
@@ -195,7 +198,7 @@ theorem YDat.card_NA (hU : Nat.card (conjClosure V B) = 8) (hyA : y ∈ A) :
     Nat.card ↥(conjClosure V B ⊔ Y) = 32 := by
   have hn : conjClosure V B ≤ Subgroup.normalizer (Y : Set D) :=
     (g.hyp.conjClosure_le_pCoreOf_left.trans (pCoreOf_le 2 A)).trans d.norm
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hn
+  have h1 := card_sup_mul_card_inf_of_normalizes hn
   rw [d.inf_Y_eq g hU hyA, g.hyp.natural.card_eq, hU, d.card] at h1
   omega
 
@@ -310,14 +313,14 @@ theorem YDat.card_K (hU : Nat.card (conjClosure V B) = 8) (hT : Nat.card ↥(A �
     have := Subgroup.index_ker (g.chi hU)
     rw [hker, hrange, g.hyp.natural.card_eq] at this
     exact this
-  have h1 := card_eq_relIndex_mul (coreIn_right_le_pCoreOf_left (A := A) (B := B))
+  have h1 := card_eq_relIndex_mul_card (coreIn_right_le_pCoreOf_left (A := A) (B := B))
   rw [hidx, g.card_QA' hT] at h1
   omega
 
 theorem YDat.relIndex_U_K (hU : Nat.card (conjClosure V B) = 8)
     (hT : Nat.card ↥(A ⊓ B) = 128) :
     (conjClosure V B).relIndex (coreIn (pCoreOf 2 A ⊓ pCoreOf 2 B) B) = 2 := by
-  have h1 := card_eq_relIndex_mul g.hyp.conjClosure_le_coreIn
+  have h1 := card_eq_relIndex_mul_card g.hyp.conjClosure_le_coreIn
   rw [d.card_K g hU hT, hU] at h1
   omega
 
@@ -348,7 +351,7 @@ theorem Gen3.K_sq_mem (hU : Nat.card (conjClosure V B) = 8)
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_coreIn _ _ g.x_mem) k).mp hk
     have hxkU : x * k * x⁻¹ ∉ conjClosure V B := fun h =>
       hkU ((Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V B g.x_mem) k).mpr h)
-    have hu := mul_inv_mem_of_relIndex_two h2 hxk hk hxkU hkU
+    have hu := mul_inv_mem_of_relIndex_eq_two h2 hxk hk hxkU hkU
     set u := x * k * x⁻¹ * k⁻¹ with hu_def
     have hcomm : u * k = k * u := g.hyp.comm_of_mem_coreIn hk u hu
     have hxk' : x * k * x⁻¹ = u * k := by rw [hu_def]; group

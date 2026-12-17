@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ParabolicLocalCharacteristicTransfer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,21 +26,6 @@ theorem mem_setStabilizer {U : Subgroup C} {α : MulAut C} :
     α ∈ setStabilizer U ↔ ∀ x, α x ∈ U ↔ x ∈ U :=
   Iff.rfl
 
-theorem mul_conj_mul_inv (α : MulAut C) (c : C) :
-    α * MulAut.conj c * α⁻¹ = MulAut.conj (α c) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem conj_injective (hZ : center C = ⊥) :
-    Function.Injective (MulAut.conj : C →* MulAut C) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro c hc
-  rw [← hZ, mem_center_iff]
-  intro x
-  have h := DFunLike.congr_fun (MonoidHom.mem_ker.mp hc) x
-  rw [MulAut.conj_apply, MulAut.one_apply] at h
-  exact (mul_inv_eq_iff_eq_mul.mp h).symm
-
 variable [Finite C]
 
 theorem full_inner_p_centralizer_core_from_equivariant_radical (hZ : center C = ⊥)
@@ -50,7 +38,7 @@ theorem full_inner_p_centralizer_core_from_equivariant_radical (hZ : center C = 
     (H : Subgroup (MulAut C)) (hιH : (MulAut.conj : C →* MulAut C).range ≤ H) (hHA : H ≤ A) :
     pPrimeCore p ↥(H ⊓ centralizer {MulAut.conj t}) = ⊥ := by
   classical
-  have hιinj : Function.Injective (MulAut.conj : C →* MulAut C) := conj_injective hZ
+  have hιinj : Function.Injective (MulAut.conj : C →* MulAut C) := conj_injective_of_center_bot hZ
   set CH := H ⊓ centralizer ({MulAut.conj t} : Set (MulAut C)) with hCH
   set R := pPrimeCore p ↥CH with hR
   have hRcop : Nat.Coprime p (Nat.card R) := pPrimeCore_coprime_card
@@ -97,7 +85,7 @@ theorem full_inner_p_centralizer_core_from_equivariant_radical (hZ : center C = 
     refine mem_subgroupOf.mpr (mem_subgroupOf.mpr (mem_map.mpr ⟨(g : MulAut C) u,
       ((mem_subgroupOf.mp g.2) u).mpr hu, ?_⟩))
     simp only [coe_mul, coe_inv, ← hwu]
-    exact (mul_conj_mul_inv _ _).symm
+    exact (Fischer.mul_conj_mul_inv _ _).symm
   have hWp : IsPGroup p W :=
     (hU.map _).comap_of_injective H₀.subtype H₀.subtype_injective
   have hCW : centralizer (W : Set H₀) ⊓ P ≤ W := by
@@ -108,7 +96,7 @@ theorem full_inner_p_centralizer_core_from_equivariant_radical (hZ : center C = 
     have hcomm : MulAut.conj u * (g : MulAut C) = (g : MulAut C) * MulAut.conj u :=
       congrArg Subtype.val (mem_centralizer_iff.mp hgc _ hwW)
     apply hιinj
-    rw [← mul_conj_mul_inv, ← hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hcomm, mul_inv_cancel_right]
   have hQP : Q ≤ P := by
     rw [hQ, zpowers_le]
     exact mem_subgroupOf.mpr (hstab _ (hιA₀ ⟨t, rfl⟩) rfl)

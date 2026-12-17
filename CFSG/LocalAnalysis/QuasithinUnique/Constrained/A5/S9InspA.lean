@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9InspKit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.TabBigKlein
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9Main
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,17 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.DoubleA3
 section Basic
 
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G} {z u : G} {A V K : Subgroup G}
-
-omit [Finite G] in
-theorem ne_bot_of_isQuasisimple (hq : CFSG.IsQuasisimple ↥K) : K ≠ ⊥ := by
-  intro h
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  apply hab
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  have hx : x = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall K).mp h x x.2)
-  have hy : y = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall K).mp h y y.2)
-  rw [hx, hy]
 
 theorem Tu_isPGroup (cfg : A5Cfg G T M H S L) : IsPGroup 2 ↥(T ⊓ centralizerElem u) :=
   cfg.cs.setting.isPGroup.to_le inf_le_left
@@ -122,7 +113,7 @@ theorem A_inf_centralizer_eq_bot (D : U9Data T M H S L z u A V)
     (hAK : A ≤ Subgroup.normalizer (K : Set G)) :
     A ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
   by_contra hne
-  have hV := k32_le_of_normal_ne_bot D.hA inf_le_left (k32_le_normalizer_inf_centralizer hAK) hne
+  have hV := k32_le_of_normal_ne_bot D.hA inf_le_left (normalizer_inf_centralizer hAK) hne
   have huzC : u * z ∈ Subgroup.centralizer (K : Set G) := (hV D.uz_mem).2
   have hKG : K ≤ centralizerElem u := hK.1
   have hzc : ∀ k ∈ K, z * k = k * z := by
@@ -144,7 +135,7 @@ theorem A_inf_centralizer_eq_bot (D : U9Data T M H S L z u A V)
     exact ((Commute.zpow_left (show Commute z k from hzc k hk) n)).eq
   have hbot : ⁅K, Subgroup.zpowers z⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hKz
   rw [hcomm] at hbot
-  exact ne_bot_of_isQuasisimple (BenderBranch.isQuasisimple_of_isComponentIn hK) hbot
+  exact S152V.ne_bot_of_quasisimple (BenderBranch.isQuasisimple_of_isComponentIn hK) hbot
 
 theorem V_not_le_centerR (D : U9Data T M H S L z u A V) : ¬ V ≤ centerOf (baum S) := by
   intro hVc

@@ -14,14 +14,6 @@ open CFSG.EvenSporadicStandard.M23Std
 instance isSimpleGroup_alternatingGroup_six : IsSimpleGroup (alternatingGroup (Fin 6)) :=
   alternatingGroup.isSimpleGroup (by simp)
 
-theorem even_natCard_alternatingGroup_six : Even (Nat.card (alternatingGroup (Fin 6))) := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp only [Fintype.card_fin]
-  exact ⟨180, by decide⟩
-
-theorem center_alternatingGroup_six : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by simp)
-
 open Equiv Equiv.Perm in
 @[expose] def sigma6 : Perm (Fin 6) := swap 0 1 * swap 1 2 * swap 2 3 * swap 4 5
 

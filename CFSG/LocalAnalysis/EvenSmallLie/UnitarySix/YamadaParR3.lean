@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParModel
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParFormsCheck
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.UnitarySix.FormsW
+public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParFormsCert
 
 public section
 
@@ -11,7 +13,7 @@ open Matrix
 
 theorem aM_conj (j i : ℕ) (hj : j < 2) (hi : i < 4) :
     n0M j * aM i * n1M j = ∑ l : Fin 4, cM j l i • aM l := by
-  have h := aConjCheck_eq_true
+  have h := CertificateChecks.Batch3192.aConjCheck_eq_true_0
   simp only [aConjCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have := congrArg (toMat 8 8) (h.1 j hj i hi)
   rw [toMat_bmul, toMat_bmul, toMat_msum, msumM, Finset.sum_range] at this
@@ -34,7 +36,7 @@ theorem blocksOf_candCols (z : ℕ) (c : Fin 8) :
 
 theorem candBlock_indep (z : ℕ) (hz : z < 8) (e : Fin 8 → ZMod 2)
     (he : ∑ c, e c • candBlock z c = 0) : e = 0 := by
-  have h := indepCheck_eq_true
+  have h := CertificateChecks.Batch3194.indepCheck_eq_true_3
   simp only [indepCheck, List.all_eq_true, List.mem_range] at h
   have hR : toMat 64 8 (btr 8 64 (candCols z)) *ᵥ e = 0 := by
     rw [toMat_btr, toMat_transpose_mulVec]
@@ -50,15 +52,6 @@ theorem candBlock_indep (z : ℕ) (hz : z < 8) (e : Fin 8 → ZMod 2)
     rfl
   exact eq_zero_of_injCheck (h z hz) hR
 
-theorem mat8_add_self (x : Mat8) : x + x = 0 := by
-  ext a b
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  generalize x a b = c
-  revert c; decide
-
-theorem zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b; decide
-
 theorem mat8_add_self16 (x : Mat16) : x + x = 0 := by
   ext a b
   simp only [Matrix.add_apply, Matrix.zero_apply]
@@ -71,10 +64,6 @@ theorem mat8_sub_eq_add (x y : Mat8) : x - y = x + y := by
   generalize x a b = c
   generalize y a b = d
   revert c d; decide
-
-theorem mat8_eq_of_add_eq_zero {x y : Mat8} (h : x + y = 0) : x = y := by
-  ext a b
-  exact zmod2_eq_of_add_eq_zero (by simpa using congrFun (congrFun h a) b)
 
 theorem card_span_of_indep {n : ℕ} (v : Fin n → Mat8)
     (hv : ∀ e : Fin n → ZMod 2, ∑ c, e c • v c = 0 → e = 0) :
@@ -121,12 +110,6 @@ theorem sum_smul_mem {Ψ : Set Mat8} (h0 : (0 : Mat8) ∈ Ψ)
     rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (c a) with h | h
     · rw [h, zero_smul]; exact h0
     · rw [h, one_smul]; exact hva
-
-theorem bitsOf_lt (n : ℕ) (f : ℕ → Bool) : bitsOf n f < 2 ^ n := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [testBit_bitsOf]
-  simp [Nat.not_lt.mpr hi]
 
 @[expose] def zIndex (z : Fin 3 → ZMod 2) : ℕ :=
   bitsOf 3 fun q => if h : q < 3 then z ⟨q, h⟩ == 1 else false
@@ -193,7 +176,7 @@ theorem exists_eq_psiZ {Ψ : Set Mat8} (h0 : (0 : Mat8) ∈ Ψ)
       rw [hXdef, delta_conj_step (tM_n0M j j.isLt) (tM_n1M j j.isLt) hφ i,
         aM_conj j i j.isLt i.isLt]
       exact mat8_add_self _
-    have hXa : X ∈ aSpan := hfix X hXΨ (mat8_eq_of_add_eq_zero hδX)
+    have hXa : X ∈ aSpan := hfix X hXΨ (YamadaN2.eq_of_add_eq_zero8 hδX)
     obtain ⟨lam, hlam⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod 2)).mp hXa
     exact ⟨lam, by rw [← hXdef, hlam]; exact mat8_add_self _⟩
   choose lam hlam using hX
@@ -279,7 +262,7 @@ theorem formBlockM_smul (z : ℕ) (a : ZMod 2) (B : Mat16) (k : ℕ) :
 theorem toVec_formFb (z v : ℕ) : toVec (12 * (16 * 16)) (formFb z v) =
     formF z (toVec (1 * (16 * 16)) v) := by
   rw [formFb, toVec_packN]
-  simp only [formF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+  simp only [formF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
     blocksEquivN_apply, LinearMap.proj_apply, formLin, LinearMap.coe_mk, AddHom.coe_mk]
   congr 1
   ext1 k
@@ -293,7 +276,7 @@ theorem lt_four_of_form {z : ℕ} (hz : z < 8) {B : Mat16} (hB : B ≠ 0) (hsymm
     (hD : ∀ ψ ∈ psiZ z, (1 + embedM ψ)ᵀ * B * (1 + embedM ψ) = B) : z < 4 := by
   by_contra hz4
   have hcheck : formCheckW z = true := by
-    have h := formsCheckW_eq_true
+    have h := CertificateChecks.KernelU6.formsCheckW_true
     simp only [formsCheckW, Bool.and_eq_true] at h
     interval_cases z
     · exact h.1.1.1
@@ -303,7 +286,7 @@ theorem lt_four_of_form {z : ℕ} (hz : z < 8) {B : Mat16} (hB : B ≠ 0) (hsymm
   have hR : toMat (12 * 256) 256 (linBits 256 (12 * 256) (formFb z)) *ᵥ
       vecOfN 16 1 (fun _ => B) = 0 := by
     rw [toMat_linBits_mulVec (formFb z) (formF z) (fun j => by rw [toVec_formFb, toVec_two_pow])]
-    simp only [formF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+    simp only [formF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
       blocksEquivN_apply, LinearMap.proj_apply, formLin, LinearMap.coe_mk, AddHom.coe_mk,
       blocksOfN_vecOfN]
     have : (fun k : Fin 12 => formBlockM z B k) = 0 := by

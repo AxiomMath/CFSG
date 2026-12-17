@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.Semidirect
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 namespace CFSG
 end CFSG
@@ -263,7 +264,7 @@ public theorem huppertV813_lower_frattini_ambient_facts
     simpa [Φ] using (frattini_characteristic (G := N))
   have hΦamb_normal : Φamb.Normal := by
     have : Φ.Characteristic := hΦ_char
-    simpa [Φamb] using (hkt_map_characteristic_of_normal_normal (Q := Q) N Φ)
+    simpa [Φamb] using (normal_map_subtype_of_characteristic (M := Q) N Φ)
   have hΦamb_invariant : IsInvariant (Subgroup.zpowers φ) Q Φamb := by
     have : IsInvariant (Subgroup.zpowers φ) Q N := hNinv
     have hΦ_invariant_N : IsInvariant (Subgroup.zpowers φ) N Φ := by
@@ -430,7 +431,7 @@ public theorem hkt_frattini_map_subtype_le_frattini_of_normal
     infer_instance
   have hΦamb_normal : Φamb.Normal := by
     have : Φ.Characteristic := hΦ_char
-    simpa [Φamb] using hkt_map_characteristic_of_normal_normal (Q := G) N Φ
+    simpa [Φamb] using normal_map_subtype_of_characteristic (M := G) N Φ
   intro x hx
   change x ∈ Φamb at hx
   rcases hx with ⟨y, hyΦ, rfl⟩
@@ -678,7 +679,7 @@ public theorem huppertV813_lower_distinct_prime_regular_action
   have hcard : Nat.card (Subgroup.zpowers (invariantSubgroupAut φ N hNφ)) = p :=
     natCard_zpowers_eq_prime_of_orderOf_eq (invariantSubgroupAut φ N hNφ) horder
   have hcyc : IsCyclic (Subgroup.zpowers (invariantSubgroupAut φ N hNφ)) :=
-    isCyclic_zpowers (invariantSubgroupAut φ N hNφ)
+    Subgroup.isCyclic_zpowers (invariantSubgroupAut φ N hNφ)
   have hpgroup : IsPGroup p (Subgroup.zpowers (invariantSubgroupAut φ N hNφ)) :=
     isPGroup_zpowers_of_orderOf_eq_prime (invariantSubgroupAut φ N hNφ) horder
   have hregular :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofBSU
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseAMat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,9 +15,8 @@ open CFSG.ComponentClassification.CatalogueBUnitaryIsometry (Uid mem_Uid_iff)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 open CFSG.LocalAnalysis.RankFourTheoremC (l212in_suConj l212in_suConj_coe l212in_suPhi
   l212in_suPhi_mk l212in_detU l212in_conj_scalar_su l212in_aut_su l212in_exists_zpow_units
-  l212in_conj_mem_statedSU l212in_scalar_unitary l212in_det_scalar l212in_glAut_mem_Uid
-  l212in_det_glAut l212in_glAut_scalar l212in_conj_scalar l212in_dvd_of_pow_mem
-  scalar_mem_statedSU_iff)
+  l212in_conj_mem_statedSU l212in_scalar_unitary l212in_glAut_mem_Uid l212in_det_glAut
+  l212in_glAut_scalar l212in_dvd_of_pow_mem scalar_mem_statedSU_iff)
 
 section Unitary
 
@@ -43,7 +43,7 @@ theorem detU_eq_pow_of_suPhi_eq_one (hp5 : 5 ≤ p) (hK : Nat.card K = (r ^ f) ^
   refine ⟨⟨z, (mem_rootsOfUnity _ _).2 hzu⟩, ?_⟩
   apply Subtype.ext
   show GeneralLinearGroup.det (B : GL (Fin p) K) = z ^ p
-  rw [hz, l212in_det_scalar]
+  rw [hz, det_scalar_GL]
 
 theorem lift_data_uni (hp5 : 5 ≤ p) (hK : Nat.card K = (r ^ f) ^ 2)
     (γ : MulAut (StatedProj (StatedSU p (r ^ f) K))) :

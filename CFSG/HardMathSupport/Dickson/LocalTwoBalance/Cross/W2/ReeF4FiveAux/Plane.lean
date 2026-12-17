@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.Kernel
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4ElementCentralizerDecomp
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4PlaneCentralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -95,15 +96,6 @@ end Twisted
 
 section Arith
 
-theorem five_dvd_phi4 (a : ℕ) : 5 ∣ (2 ^ (2 * a + 1)) ^ 2 + 1 := by
-  have h : (2 ^ (2 * a + 1)) ^ 2 + 1 = 4 * 16 ^ a + 1 := by
-    have : (2 ^ (2 * a + 1)) ^ 2 = 4 * 16 ^ a := by
-      rw [← pow_mul, show (2 * a + 1) * 2 = 2 + 4 * a by ring, pow_add, pow_mul]
-      norm_num
-    rw [this]
-  rw [h, Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem exists_primitive_five (L : Type) [Field L] [CharP L 2] [IsAlgClosed L] :
     ∃ ξ : Lˣ, IsPrimitiveRoot ξ 5 := by
   have hp : (5 : L) ≠ 0 := by
@@ -116,10 +108,6 @@ theorem exists_primitive_five (L : Type) [Field L] [CharP L 2] [IsAlgClosed L] :
   lift ξ₀ to Lˣ using hξ₀.isUnit (by norm_num)
   rw [IsPrimitiveRoot.coe_units_iff] at hξ₀
   exact ⟨ξ₀, hξ₀⟩
-
-theorem zpow_pow_five_aux {L : Type} [Field L] {x : Lˣ} (hx : x ^ 5 = 1) (n : ℤ) :
-    (x ^ n) ^ 5 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 end Arith
 

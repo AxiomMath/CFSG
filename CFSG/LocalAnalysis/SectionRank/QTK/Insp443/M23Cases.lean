@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.RefConfig
 public import CFSG.Quasithin.Vol2.KGFactC31M23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +65,7 @@ theorem KConfig.eq_of_orbSub_s
     hNWMK.trans h.MK_le_normalizer
   have hLNW : L ≤ Subgroup.normalizer (Wt : Set G₀) := by
     rw [← hCV]
-    exact h.le_normalizer.trans (normalizer_le_normalizer_centralizer V)
+    exact h.le_normalizer.trans (normalizer_le_normalizer_CE V)
   have hNW : Subgroup.normalizer (Wt : Set G₀) = Nt := by
     have h := map_normalizer_eq f hf (eSub basis_w)
     rw [hftop, top_inf_eq] at h
@@ -74,7 +78,7 @@ theorem KConfig.eq_of_orbSub_s
     sup_le (hLNW.trans (le_of_eq hNW)) (Subgroup.le_normalizer.trans (le_of_eq hNW))
   have hNsup : Nt ≤ Subgroup.normalizer ((L ⊔ Wt : Subgroup G₀) : Set G₀) := by
     intro g hg
-    exact mem_normalizer_sup (hN'L hg) (hN'W hg)
+    exact mem_normalizer_sup' (hN'L hg) (hN'W hg)
   have hdW : RefData Wt Nt := by
     rw [hWt, hNt]
     exact RefData.map_mulEquiv refData_w (MulAut.conj c)
@@ -95,7 +99,7 @@ theorem KConfig.eq_of_orbSub_s
   ·
     have hNinf : Nt ≤ Subgroup.normalizer ((L ⊓ Wt : Subgroup G₀) : Set G₀) := by
       intro g hg
-      exact mem_normalizer_inf (hN'L hg) (hN'W hg)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hN'L hg) (hN'W hg)
     have hInf_case : L ⊓ Wt = ⊥ ∨ L ⊓ Wt = Wt :=
       irr_map f hf inf_le_right hNinf
     have hVinf : V ≤ L ⊓ Wt :=
@@ -178,7 +182,7 @@ theorem KConfig.m23_cases
     ext z
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
-  rcases prime_dvd_m23 hp hp5 hpd with rfl | rfl | rfl | rfl
+  rcases primes_M23 hp hp5 hpd with rfl | rfl | rfl | rfl
   ·
     obtain ⟨g, y₁, t₁, hg, hmv, hord, hcm, hU⟩ := key x5 orderOf_x5 (by norm_num)
     rcases orbSub_cases5 hg hord hmv (fun j _ => hcm j) with ⟨c, hcase⟩ | ⟨c, hcase⟩

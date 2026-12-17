@@ -6,6 +6,10 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.RankThree.PGroups.SolvableFittingSelfCentralizing
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneModels
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Background.B1Key
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,45 +57,6 @@ theorem isCyclic_of_le_of_odd [Finite G] {T D B Y : Subgroup G} (hT : IsPGroup 2
   exact isCyclic_of_surjective (subgroupOfEquivOfLe hYB).toMonoidHom
     (subgroupOfEquivOfLe hYB).surjective
 
-theorem centralizer_singleton_le_normalizer_zpowers (a : G) :
-    centralizer ({a} : Set G) ≤ normalizer ((zpowers a : Subgroup G) : Set G) := by
-  intro c hc
-  have hca : c * a = a * c := mem_centralizer_singleton_iff.1 hc
-  have hcomm : Commute c a := hca
-  rw [mem_normalizer_iff]
-  intro x
-  have key : ∀ n : ℤ, c * a ^ n * c⁻¹ = a ^ n := fun n => by
-    rw [(hcomm.zpow_right n).eq, mul_inv_cancel_right]
-  constructor
-  · rintro ⟨n, rfl⟩
-    exact ⟨n, (key n).symm⟩
-  · rintro ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    have h1 : c * x * c⁻¹ = c * a ^ n * c⁻¹ := by
-      rw [key n]
-      exact hn.symm
-    simpa using h1.symm
-
-theorem odd_card_fittingSubgroup_of_pCore_eq_bot {H : Type*} [Group H] [Finite H]
-    (h : CFSG.pCore 2 H = ⊥) : Odd (Nat.card (CFSG.fittingSubgroup H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 (CFSG.fittingSubgroup H)) := inferInstance
-  have hle := Sylow.map_le_pCore (fittingSubgroup_normal (G := H))
-    (fittingSubgroup_nilpotent (G := H)) 2 P
-  rw [h, le_bot_iff, map_eq_bot_iff_of_injective _ (subtype_injective _)] at hle
-  have hcard := P.card_eq_multiplicity
-  rw [hle, card_bot] at hcard
-  have hv : (Nat.card (CFSG.fittingSubgroup H)).factorization 2 = 0 := by
-    by_contra hv
-    have : 2 ≤ 2 ^ (Nat.card (CFSG.fittingSubgroup H)).factorization 2 :=
-      Nat.le_self_pow hv 2
-    omega
-  rw [Nat.factorization_eq_zero_iff] at hv
-  rcases hv with h2 | h2 | h2
-  · exact absurd Nat.prime_two h2
-  · exact Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h2)
-  · exact absurd h2 Nat.card_pos.ne'
-
 theorem le_normalizer_of_isSolvable_of_fusionBenderBorel [Finite G] {q k : ℕ}
     (hB : fusionBenderBorel G q k) (hq : 4 ≤ q) (T : Sylow 2 G) {M : Subgroup G}
     (hTM : (T : Subgroup G) ≤ M) (hM : Group.IsSolvable M) :
@@ -126,7 +91,7 @@ theorem le_normalizer_of_isSolvable_of_fusionBenderBorel [Finite G] {q k : ℕ}
     exact hxT
   set F := CFSG.fittingSubgroup M
   set X := F.map M.subtype with hXdef
-  have hFodd : Odd (Nat.card F) := odd_card_fittingSubgroup_of_pCore_eq_bot hO2
+  have hFodd : Odd (Nat.card F) := B1.fitting_card_odd hO2
   have hXodd : Odd (Nat.card X) := by
     rwa [hXdef, card_map_of_injective M.subtype_injective]
   have hMX : M ≤ normalizer (X : Set G) := hnorm F fittingSubgroup_normal
@@ -156,7 +121,7 @@ theorem le_normalizer_of_isSolvable_of_fusionBenderBorel [Finite G] {q k : ℕ}
       exact orderOf_eq_prime ha2 ha1
     · intro h
       exact ha1 ((zpowers_eq_bot).1 h)
-    · exact centralizer_singleton_le_normalizer_zpowers a
+    · exact ggSix_centralizer_le_normalizer_zpowers a
   have hXc : IsCyclic X := hcyc X hXB hXodd
   have hFc : IsCyclic F := isCyclic_of_surjective (F.equivMapOfInjective M.subtype
     M.subtype_injective).symm.toMonoidHom (MulEquiv.surjective _)

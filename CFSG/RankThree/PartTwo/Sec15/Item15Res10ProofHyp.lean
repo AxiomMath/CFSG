@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res10ProofEnd
 import CFSG.RankThree.PartTwo.Sec15.Item15Res4ProofPassage
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionProperHullCommutator
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CentralizerZpowers
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,9 +28,9 @@ theorem le_normalizer_commutatorR (h : Conf1515HJ A c L L) :
         Subgroup G) : Set G) := by
   have hD := h.sec13Data
   intro a ha
-  refine mem_normalizer_commutator ((hD.le_normalizer.trans
+  refine q15_mem_normalizer_commutator ((hD.le_normalizer.trans
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)) ha) ?_
-  refine CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers c ?_
+  refine ggSix_centralizer_le_normalizer_zpowers c ?_
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact hD.commute ha hD.mem_A
 
@@ -88,13 +91,13 @@ theorem commutator_mem_scriptQ
   have hRL : R ≤ Subgroup.centralizer (L : Set G) := commutator_le_centralizer hD.le_centralizer
   set Rc := R ⊓ Subgroup.centralizer ({c} : Set G) with hRcdef
   have hARc : A ≤ Subgroup.normalizer (Rc : Set G) := by
-    refine Late.le_normalizer_inf hAR ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAR ?_
     intro a ha
     exact Subgroup.le_normalizer
       (Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute ha hD.mem_A))
   have hRcQ : Rc ∈ scriptQ A (lB A) :=
     (mem_scriptQ_of_hj_point hS h.j2 ⟨inf_le_right.trans
-      (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers c),
+      (ggSix_centralizer_le_normalizer_zpowers c),
       h3 Rc (hR2.to_le inf_le_left), hARc⟩).1
   refine mem_scriptQ_iff.mpr ⟨h3 R hR2, hAR, fun B hB => ?_⟩
   by_cases hBL : B ≤ L
@@ -110,9 +113,9 @@ theorem commutator_mem_scriptQ
     obtain ⟨x, hxB, hxL⟩ := Set.not_subset.mp hBL
     have hxA : x ∈ A := hB.1 hxB
     have hcAL : Subgroup.zpowers c ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-      Subgroup.zpowers_le.mpr (Late.le_normalizer_inf Subgroup.le_normalizer hD.le_normalizer
+      Subgroup.zpowers_le.mpr (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hD.le_normalizer
         hD.mem_A)
-    obtain ⟨m, hm, o, ho, hxmo⟩ := exists_mul_of_mem_sup hcAL (hAc ▸ hxA)
+    obtain ⟨m, hm, o, ho, hxmo⟩ := mem_sup_decomp hcAL (hAc ▸ hxA)
     have hmL : m ∉ L := by
       intro hmL'
       exact hxL (hxmo ▸ L.mul_mem hmL' ho.2)

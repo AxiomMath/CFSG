@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
 
 public noncomputable section
 
@@ -10,23 +12,6 @@ namespace CFSG.ComponentClassification.GSThmB
 namespace Catalog7Std
 
 open CFSG Subgroup
-
-theorem card_le_four_of_sq_eq_one_psl2 {F : Type} [Field F] [Finite F]
-    (hpp : GorensteinWalter.IsOddPrimePower (Nat.card F))
-    (E : Subgroup (GorensteinWalter.PSL2 F)) (hE : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE2 : IsPGroup 2 E := fun x => ⟨1, by
-    rw [pow_one, pow_two]
-    exact Subtype.ext (hE _ x.2)⟩
-  obtain ⟨S, hES⟩ := hE2.exists_le_sylow
-  obtain ⟨m, hm, ⟨eD⟩⟩ := GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model F hpp S
-  have h := QuasithinUnique.dihedral_card_le_four hm ((E.subgroupOf S).map eD.toMonoidHom)
-    (by
-      rintro _ ⟨y, hy, rfl⟩
-      rw [pow_two, ← map_mul]
-      have : y * y = 1 := Subtype.ext (hE _ (mem_subgroupOf.mp hy))
-      rw [this, map_one])
-  rwa [QuasithinUnique.natCard_map_subgroupOf hES] at h
 
 theorem closure_sq_eq_one {G : Type*} [Group G] {a b c : G} (ha : a * a = 1) (hb : b * b = 1)
     (hc : c * c = 1) (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
@@ -170,7 +155,7 @@ theorem rowAlt : RowAlt := by
   set P : Subgroup Kp := zpowers (e c.b) with hPdef
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb', pow_one])
   have hN : normalizer (P : Set Kp) = centralizer ({e c.b} : Set Kp) :=
-    UnbalancedCorr.normalizer_zpowers_eq_centralizer hb'
+    normalizer_zpowers_eq hb'
   have hCmap : (centralizer ({c.b} : Set H)).map e.toMonoidHom =
       centralizer ({e c.b} : Set Kp) := by
     ext y

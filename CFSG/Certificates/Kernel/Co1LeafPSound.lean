@@ -3,7 +3,9 @@ module
 public import Certificates.Data.Kernel.Co1LeafP
 import CFSG.Certificates.Kernel.F2WordSound
 public import Aesop.BuiltinRules
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Nat.Notation
 public import Mathlib.Order.Defs.PartialOrder
 public import Mathlib.Tactic.Finiteness.Attr
@@ -48,6 +50,11 @@ import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Init
 import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -67,12 +74,6 @@ section Lemmas
 open CFSG.KC.Co1Leaf (selK crdK strictL)
 open CFSG.KLie.CT (andB allN pw2 fget maskN)
 
-theorem lp_andB {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h Bool.false_ne_true
-
-theorem lp_strictB (y : ℕ) (k : ℕ → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem lp_strictL (y : ℕ) (k : ℕ → List ℕ) : strictL y k = k y := by
   cases y <;> rfl
 
@@ -84,63 +85,25 @@ theorem lp_allN {f : ℕ → Bool} : ∀ {n : ℕ}, allN n f = true → ∀ k < 
     · exact lp_allN h2 k hk
     · exact h1
 
-theorem lp_pw2 (w : ℕ) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
-
-theorem lp_lenL : ∀ L : List ℕ, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lp_lenL L)
-
-theorem lp_getL (x : ℕ) : ∀ (L : List ℕ) (i : ℕ), getL x L i = L.getD i x
-  | [], _ => by rw [List.getD_nil]; rfl
-  | a :: L, 0 => by rw [List.getD_cons_zero]; rfl
-  | a :: L, i + 1 => by rw [List.getD_cons_succ]; exact lp_getL x L i
-
 theorem lp_getLP : ∀ (L : List (List ℕ)) (i : ℕ), getLP L i = L.getD i []
   | [], _ => by rw [List.getD_nil]; rfl
   | a :: L, 0 => by rw [List.getD_cons_zero]; rfl
   | a :: L, i + 1 => by rw [List.getD_cons_succ]; exact lp_getLP L i
 
-theorem lp_xor4 (a b c e : ℕ) : (a ^^^ b) ^^^ (c ^^^ e) = (a ^^^ c) ^^^ (b ^^^ e) := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [Nat.testBit_xor]
-  cases a.testBit j <;> cases b.testBit j <;> cases c.testBit j <;> cases e.testBit j <;> rfl
-
-theorem lp_x1 (x a b : ℕ) : a ^^^ b = (x ^^^ a) ^^^ (x ^^^ b) := by
-  rw [lp_xor4, Nat.xor_self, Nat.zero_xor]
-
-theorem lp_x2 (x a b : ℕ) : x ^^^ (a ^^^ b) = (x ^^^ a) ^^^ b := (Nat.xor_assoc x a b).symm
-
-theorem lp_x3 (x a b : ℕ) : x ^^^ (a ^^^ b) = a ^^^ (x ^^^ b) := by
-  rw [← Nat.xor_assoc, Nat.xor_comm x a, Nat.xor_assoc]
-
-theorem lp_rec_succ {z : ℕ} {s : ℕ → ℕ → ℕ} (n : ℕ) :
-    Nat.rec (motive := fun _ => ℕ) z s (n + 1) = s n (Nat.rec (motive := fun _ => ℕ) z s n) := rfl
-
 theorem lp_xor_lt {a b : ℕ} (ha : a < 2 ^ 24) (hb : b < 2 ^ 24) : a ^^^ b < 2 ^ 24 :=
   Nat.xor_lt_two_pow ha hb
-
-theorem lp_shr_xor (a b : ℕ) : (a ^^^ b) >>> 1 = (a >>> 1) ^^^ (b >>> 1) := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [Nat.testBit_shiftRight, Nat.testBit_xor]
-
-theorem lp_bit0 (a : ℕ) : Nat.beq (Nat.land a 1) 1 = a.testBit 0 := by
-  have e : Nat.land a 1 = a % 2 := Nat.and_one_is_mod a
-  rw [e, Nat.testBit_eq_decide_div_mod_eq, pow_zero, Nat.div_one]
-  rcases Nat.mod_two_eq_zero_or_one a with h | h <;> (rw [h]; rfl)
 
 theorem lp_selK_t {x : ℕ} {L : List ℕ} {a : ℕ} (h : a.testBit 0 = true) :
     selK (x :: L) a = x ^^^ selK L (a >>> 1) := by
   change Bool.rec (motive := fun _ => ℕ) (selK L (Nat.shiftRight a 1))
     (Nat.xor x (selK L (Nat.shiftRight a 1))) (Nat.beq (Nat.land a 1) 1) = _
-  rw [lp_bit0, h]; rfl
+  rw [KS.ON.land_one_beq, h]; rfl
 
 theorem lp_selK_f {x : ℕ} {L : List ℕ} {a : ℕ} (h : a.testBit 0 = false) :
     selK (x :: L) a = selK L (a >>> 1) := by
   change Bool.rec (motive := fun _ => ℕ) (selK L (Nat.shiftRight a 1))
     (Nat.xor x (selK L (Nat.shiftRight a 1))) (Nat.beq (Nat.land a 1) 1) = _
-  rw [lp_bit0, h]; rfl
+  rw [KS.ON.land_one_beq, h]; rfl
 
 theorem lp_selK_nil (a : ℕ) : selK [] a = 0 := rfl
 
@@ -155,11 +118,11 @@ theorem lp_selK_xor : ∀ (L : List ℕ) (a b : ℕ), selK L (a ^^^ b) = selK L 
     cases ha : a.testBit 0 <;> cases hb : b.testBit 0
     · rw [lp_selK_f (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_f ha, lp_selK_f hb, lp_shr_xor, ih]
     · rw [lp_selK_t (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_f ha, lp_selK_t hb, lp_shr_xor,
-        ih, lp_x3]
+        ih, Nat.xor_left_comm]
     · rw [lp_selK_t (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_t ha, lp_selK_f hb, lp_shr_xor,
-        ih, lp_x2]
+        ih, xor_xor_left]
     · rw [lp_selK_f (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_t ha, lp_selK_t hb, lp_shr_xor,
-        ih, ← lp_x1]
+        ih, ← xor_cc]
 
 theorem lp_selK_lt : ∀ (L : List ℕ), (∀ x ∈ L, x < 2 ^ 24) → ∀ a, selK L a < 2 ^ 24
   | [], _, _ => Nat.two_pow_pos 24
@@ -204,9 +167,9 @@ theorem lp_rec_xor (r : ℕ → ℕ) (a b : ℕ) : ∀ n,
     cases a.testBit n <;> cases b.testBit n <;>
       simp only [Bool.false_xor, Bool.true_xor, Bool.not_true, Bool.not_false, Bool.false_eq_true,
         ↓reduceIte]
-    · exact lp_x3 _ _ _
-    · exact lp_x2 _ _ _
-    · exact lp_x1 _ _ _
+    · exact Nat.xor_left_comm _ _ _
+    · exact xor_xor_left _ _ _
+    · exact xor_cc _ _ _
 
 theorem lp_vmF_xor (M a b : ℕ) : vmF 24 M (a ^^^ b) = vmF 24 M a ^^^ vmF 24 M b := by
   rw [CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec]
@@ -230,7 +193,7 @@ theorem lp_rec_xorM (rA rB r : ℕ → ℕ) (hr : ∀ k, r k = rA k ^^^ rB k) (v
     simp only
     rw [lp_rec_xorM rA rB r hr v n, hr]
     cases v.testBit n <;> simp only [Bool.false_eq_true, ↓reduceIte]
-    exact lp_xor4 _ _ _ _
+    exact xor_xor_xor _ _ _ _
 
 theorem lp_vmF_xorM (A B v : ℕ) : vmF 24 (A ^^^ B) v = vmF 24 A v ^^^ vmF 24 B v := by
   rw [CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec]
@@ -390,7 +353,7 @@ theorem lp_levelOK {i : ℕ} {E : List ℕ} {m u : ℕ} {T : List (List ℕ)} {I
       vmF 24 (selK BT m) u = u ∧ memK XB u = true ∧ testsUK XB BT U i T = true ∧
       IM = imgsK BT E := by
   unfold levelOK at h
-  rw [lp_strictB] at h
+  rw [SurjK.Pf.strictB_m] at h
   obtain ⟨-, h⟩ := lp_andB h
   obtain ⟨h1, h⟩ := lp_andB h
   obtain ⟨h2, h⟩ := lp_andB h
@@ -398,7 +361,7 @@ theorem lp_levelOK {i : ℕ} {E : List ℕ} {m u : ℕ} {T : List (List ℕ)} {I
   obtain ⟨h4, h5⟩ := lp_andB h
   refine ⟨fun r hr => ?_, Nat.eq_of_beq_eq_true h2, h3, h4, lp_eqLL _ _ h5⟩
   have := lp_allN h1 r hr
-  rw [lp_strictB] at this
+  rw [SurjK.Pf.strictB_m] at this
   exact Nat.eq_of_beq_eq_true this
 
 theorem lp_slotU_lt (c : ℕ) : slotU BT U c < 2 ^ 24 := lp_vmF_lt _ _

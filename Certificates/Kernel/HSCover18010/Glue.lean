@@ -9,6 +9,7 @@ public import Certificates.Kernel.HSCover18010.Tabs
 public import Certificates.Kernel.HSCover18010.ActAll
 public import Certificates.Kernel.HSCover18010.TabK
 import Certificates.Kernel.HSMult.TabK
+import CFSG.Init.Data.List.FinRange
 
 set_option maxRecDepth 100000
 
@@ -19,8 +20,6 @@ namespace CertificateChecks.KernelHS18010
 open CFSG.CosetTable CFSG.LieType.Multipliers CFSG.LocalAnalysis.HigmanSimsCover CFSG.KC.MiscCoset
   CFSG.KC.StrLitToList CFSG.Certificates.CosetEnumeration
 
-theorem finRange_three : List.finRange 3 = [0, 1, 2] := by decide
-
 theorem relsA : rels.map encW = CFSG.KBRoute.F18010a.rels := by
   simp only [rels, parseXYT, List.map_cons, List.map_nil, strLitToList]
   decide +kernel
@@ -30,13 +29,13 @@ theorem relsB : (restrictWords (subsetOf 3 [0, 1]) rels).map encW = CFSG.KBRoute
   decide +kernel
 
 theorem coverC : coverWs.map encW = CFSG.KBRoute.F18010c.rels := by
-  simp only [coverWs, coverWords, rels, parseXYT, finRange_three, List.map_cons, List.map_nil,
+  simp only [coverWs, coverWords, rels, parseXYT, CFSG.finRange_three, List.map_cons, List.map_nil,
     List.flatMap_cons, List.flatMap_nil, pairs, strLitToList]
   decide +kernel
 
 theorem coverD : (restrictWords (subsetOf 3 [0, 1]) coverWs).map encW =
     CFSG.KBRoute.F18010d.rels := by
-  simp only [coverWs, coverWords, rels, parseXYT, finRange_three, List.map_cons, List.map_nil,
+  simp only [coverWs, coverWords, rels, parseXYT, CFSG.finRange_three, List.map_cons, List.map_nil,
     List.flatMap_cons, List.flatMap_nil, pairs, strLitToList]
   decide +kernel
 
@@ -63,7 +62,7 @@ theorem hR : codes rels = CFSG.KHS18010.R := by
 
 theorem hW : codes ((List.finRange 3).map fun i => (i, false) :: commWords (pairs i)) ++
     codes ([] : List (List (Fin 3 × Bool))) = CFSG.KHS18010.W := by
-  simp only [finRange_three, List.map_cons, List.map_nil, pairs, parseXYT, strLitToList]
+  simp only [CFSG.finRange_three, List.map_cons, List.map_nil, pairs, parseXYT, strLitToList]
   decide +kernel
 
 theorem hC : kerWord.map letterCode = CFSG.KHS18010.C0 := by
@@ -97,7 +96,7 @@ theorem hG : genWords.map natWord = CFSG.KHS18010.G := by
 
 open CFSG.Sporadic.Recognition.CoverRecipe in
 theorem hQ : hsPairs18.map (fun q => (natWord q.1, natWord q.2)) = CFSG.KHS18010.Q := by
-  simp only [hsPairs18, rels, abWords, finRange_three, pairs, parseXYT, List.map_cons,
+  simp only [hsPairs18, rels, abWords, CFSG.finRange_three, pairs, parseXYT, List.map_cons,
     List.map_nil, List.cons_append, List.nil_append, strLitToList]
   decide +kernel
 

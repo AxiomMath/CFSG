@@ -9,20 +9,6 @@ namespace Subgroup
 
 variable {Y : Type*} [Group Y]
 
-theorem conjNormal_injective_of_centralizer_eq_bot {N : Subgroup Y} [N.Normal]
-    (hC : centralizer (N : Set Y) = ⊥) :
-    Function.Injective (MulAut.conjNormal : Y →* MulAut N) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ centralizer (N : Set Y) := by
-    intro n hn
-    have h := congrArg (fun f : MulAut N => ((f ⟨n, hn⟩ : N) : Y)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h
-    have hgn : g * n = n * g := by
-      simpa [mul_assoc] using congrArg (fun x : Y => x * g) h
-    exact hgn.symm
-  simpa [hC] using hmem
-
 theorem conjNormal_injective_of_centralizer_le {N : Subgroup Y} [N.Normal]
     (hC : centralizer (N : Set Y) ≤ N) (hZ : center N = ⊥) :
     Function.Injective (MulAut.conjNormal : Y →* MulAut N) := by

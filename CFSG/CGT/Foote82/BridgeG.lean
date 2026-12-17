@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote82.TildeULin
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -31,70 +32,11 @@ private theorem not_le_center_of_isQuasisimple {P : Type*} [Group P] {K : Subgro
   exact hab (by
     rw [(QuotientGroup.eq_one_iff a).mpr (hc a), (QuotientGroup.eq_one_iff b).mpr (hc b)])
 
-private theorem isQuasisimple_native {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
-
-private theorem isQuasisimple_open {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-private theorem layer_eq_of_normal_quasisimple {Y : Type*} [Group Y] (E : Subgroup Y) [E.Normal]
-    (hE : CFSG.IsQuasisimple ↥E) (hsolv : Group.IsSolvable (Y ⧸ E)) : CFSG.layer Y = E := by
-  refine le_antisymm (sSup_le fun K hK => ?_)
-    (le_sSup ⟨hE, Subgroup.Normal.isSubnormal inferInstance⟩)
-  have hperf : Group.IsPerfect ↥K := hK.1.1
-  let f : ↥K →* Y ⧸ E := (QuotientGroup.mk' E).comp K.subtype
-  have : Group.IsPerfect ↥f.range := Group.IsPerfect.range f
-  intro x hx
-  by_contra hxE
-  have hnt : Nontrivial ↥f.range := by
-    refine ⟨⟨⟨f ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩, 1, fun h => hxE ?_⟩⟩
-    have h1 : f ⟨x, hx⟩ = 1 := congrArg Subtype.val h
-    exact (QuotientGroup.eq_one_iff x).mp h1
-  exact Group.IsPerfect.not_isSolvable ↥f.range inferInstance
-
-private theorem normalClosure_conj_mem {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    {Γ L : Subgroup (GLV V)} {γ x : GLV V} (hγ : γ ∈ Γ) (hx : x ∈ normalClosure Γ L) :
-    γ * x * γ⁻¹ ∈ normalClosure Γ L := by
-  unfold normalClosure at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨γ', hγ', l, hl, rfl⟩ := hy
-    exact Subgroup.subset_closure ⟨γ * γ', Γ.mul_mem hγ hγ', l, hl, by group⟩
-  | one => simp
-  | mul y z _ _ hy hz =>
-    have : γ * (y * z) * γ⁻¹ = (γ * y * γ⁻¹) * (γ * z * γ⁻¹) := by group
-    rw [this]; exact mul_mem hy hz
-  | inv y _ hy =>
-    have : γ * y⁻¹ * γ⁻¹ = (γ * y * γ⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem hy
-
-private theorem le_normalClosure {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    (Γ L : Subgroup (GLV V)) : L ≤ normalClosure Γ L := fun l hl =>
-  Subgroup.subset_closure ⟨1, Γ.one_mem, l, hl, by simp⟩
-
-private theorem normalClosure_le {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    {Γ L : Subgroup (GLV V)} (h : L ≤ Γ) : normalClosure Γ L ≤ Γ := by
-  unfold normalClosure
-  rw [Subgroup.closure_le]
-  rintro _ ⟨γ, hγ, l, hl, rfl⟩
-  exact Γ.mul_mem (Γ.mul_mem hγ (h hl)) (Γ.inv_mem hγ)
-
 private theorem isIrr_top_mono {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {K K' : Subgroup (GLV V)} (h : IsIrr K ⊤) (hK : K ≤ K') : IsIrr K' ⊤ := by
   obtain ⟨-, hlt, hirr⟩ := h
   exact ⟨fun _ _ _ _ => Submodule.mem_top, hlt,
     fun J hJ h1 h2 => hirr J (fun k hk u hu => hJ k (hK hk) u hu) h1 h2⟩
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf {J : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer (J : Set G))
-    {q : G} (hq : q ∈ pCoreOf 2 J) : t * q * t⁻¹ ∈ pCoreOf 2 J := by
-  obtain ⟨q', hq', rfl⟩ := hq
-  have h := CFSG.pCore_map_iso 2 (J.normalizerMonoidHom ⟨t, ht⟩)
-  have : (J.normalizerMonoidHom ⟨t, ht⟩) q' ∈ CFSG.pCore 2 ↥J := by
-    rw [← h]; exact Subgroup.mem_map_of_mem _ hq'
-  exact ⟨_, this, rfl⟩
 
 private def centMod (J₂ T : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ J₂ ∧ ∀ t ∈ T, t * x * t⁻¹ * x⁻¹ ∈ pCoreOf 2 J₂}
@@ -102,7 +44,7 @@ private def centMod (J₂ T : Subgroup G) : Subgroup G where
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
     refine ⟨J₂.mul_mem ha hb, fun t ht => ?_⟩
     have h1 := (pCoreOf 2 J₂).mul_mem (ha' t ht)
-      (conj_mem_pCoreOf (J := J₂) (Subgroup.le_normalizer ha) (hb' t ht))
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (K := J₂) (Subgroup.le_normalizer ha) (hb' t ht))
     have h2 : t * (a * b) * t⁻¹ * (a * b)⁻¹ =
         t * a * t⁻¹ * a⁻¹ * (a * (t * b * t⁻¹ * b⁻¹) * a⁻¹) := by group
     rw [h2]
@@ -111,7 +53,7 @@ private def centMod (J₂ T : Subgroup G) : Subgroup G where
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨J₂.inv_mem ha, fun t ht => ?_⟩
-    have h1 := conj_mem_pCoreOf (J := J₂) (Subgroup.le_normalizer (J₂.inv_mem ha))
+    have h1 := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (K := J₂) (Subgroup.le_normalizer (J₂.inv_mem ha))
       ((pCoreOf 2 J₂).inv_mem (ha' t ht))
     have h2 : t * a⁻¹ * t⁻¹ * (a⁻¹)⁻¹ = a⁻¹ * (t * a * t⁻¹ * a⁻¹)⁻¹ * (a⁻¹)⁻¹ := by group
     rw [h2]
@@ -124,7 +66,7 @@ omit [Finite G] in
 private theorem pCoreOf_le_centMod {J₂ T : Subgroup G}
     (hTN : T ≤ Subgroup.normalizer (J₂ : Set G)) : pCoreOf 2 J₂ ≤ centMod J₂ T := fun _q hq =>
   ⟨Subgroup.map_subtype_le _ hq, fun _t ht =>
-    (pCoreOf 2 J₂).mul_mem (conj_mem_pCoreOf (hTN ht) hq) ((pCoreOf 2 J₂).inv_mem hq)⟩
+    (pCoreOf 2 J₂).mul_mem (LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (hTN ht) hq) ((pCoreOf 2 J₂).inv_mem hq)⟩
 
 omit [Finite G] in
 private theorem centralizerBarIn_eq (J₂ T : Subgroup G) :
@@ -159,7 +101,7 @@ private theorem normalClosure_eq_top {J₁ J₂ : Subgroup G} (h2 : IsFooteBlock
   have hbar_le : barIn J₂ J₁ ≤ N.map (QuotientGroup.mk' Q) :=
     Subgroup.map_mono (Subgroup.subset_normalClosure)
   have hNQ : N ⊔ Q = ⊤ := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top h2.quasisimple
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple h2.quasisimple
       (N.map (QuotientGroup.mk' Q)) with hc | htop
     · exact absurd (hbar_le.trans hc) (not_le_center_of_isQuasisimple hq)
     · have := Subgroup.comap_map_eq (QuotientGroup.mk' Q) N
@@ -360,10 +302,10 @@ theorem setup6Irr_img (h1 : IsFooteBlock J₁ J₁) (h2 : IsFooteBlock J₂ J₂
     have hker : ¬ barIn J₂ J₁ ≤ (lin.ρbar h2 hJX).ker := fun hle =>
       BridgeG.not_le_center_of_isQuasisimple hbar
         (hle.trans (lin.ker_ρbar_le_center h2 hJX))
-    have := CFSG.LocalCores.isQuasisimple_map (BridgeG.isQuasisimple_native hbar)
+    have := CFSG.LocalCores.isQuasisimple_map (Quasithin.C126.c126_isQuasisimple_of_open hbar)
       (lin.ρbar h2 hJX) hker
     rw [← BridgeG.img_eq_map_barIn lin h2 hJ₁J₂] at this
-    exact BridgeG.isQuasisimple_open this
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native this
   have hsub : IsSubnormal (lin.img J₁)
       (lin.img (J₂ ⊔ T) ⊓ Subgroup.centralizer (lin.img T : Set (GLV V))) := by
     have h := hcomp.2.1.map (lin.ρbar h2 hJX)
@@ -397,7 +339,7 @@ theorem setup6Irr_img (h1 : IsFooteBlock J₁ J₁) (h2 : IsFooteBlock J₂ J₂
       have hsub : Subgroup.normalClosure ((J₁.subgroupOf J₂ : Subgroup ↥J₂) : Set ↥J₂) ≤
           M.comap f :=
         Subgroup.normalClosure_le_normal fun a ha =>
-          BridgeG.le_normalClosure _ _ ⟨Subgroup.inclusion hJX a, ha, rfl⟩
+          Quasithin.G11.le_normalClosure _ _ ⟨Subgroup.inclusion hJX a, ha, rfl⟩
       exact hsub (hN ▸ Subgroup.mem_top (⟨x, hx⟩ : ↥J₂))
     · exact sup_le (BridgeG.normalClosure_le (BridgeG.img_mono lin hJ₁X))
         (BridgeG.img_mono lin le_sup_right)
@@ -417,7 +359,7 @@ theorem layerIn_img (h2 : IsFooteBlock J₂ J₂) (hT : IsPGroup 2 T)
     exact (Subgroup.mem_normalizer_iff.mp (BridgeG.img_le_normalizer lin hXN hk) d).mp hd
   have hq : CFSG.IsQuasisimple ↥(E.subgroupOf Gm) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEG).symm
-      (BridgeG.isQuasisimple_native (lin.isQuasisimple_img h2 hJX))
+      (Quasithin.C126.c126_isQuasisimple_of_open (lin.isQuasisimple_img h2 hJX))
   have hSp : IsPGroup 2 ↥S :=
     (hT.comap_of_injective (J₂ ⊔ T).subtype Subtype.val_injective).map lin.ρ
   have : Finite (GLV V) :=
@@ -441,7 +383,7 @@ theorem layerIn_img (h2 : IsFooteBlock J₂ J₂) (hT : IsPGroup 2 T)
     have := (hSp'.of_surjective _ hsurj).isNilpotent
     infer_instance
   have hlayer : CFSG.layer ↥Gm = E.subgroupOf Gm :=
-    BridgeG.layer_eq_of_normal_quasisimple _ hq hsolv
+    OddStandard.SmallF3.Omega.LayerS6.layer_eq_of_normal_quasisimple _ hq hsolv
   change (CFSG.layer ↥Gm).map Gm.subtype = E
   rw [hlayer, Subgroup.map_subgroupOf_eq_of_le hEG]
 

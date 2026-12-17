@@ -107,11 +107,6 @@ theorem card_le_three_of_normalizes (h : UnitaryFieldData 2 n K) (hodd : n % 2 =
 
 
 
-theorem isPGroup_of_isElemAbelian' {p : ℕ} {G : Type*} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) : IsPGroup p E := fun g => ⟨1, by
-  rw [pow_one]
-  exact Subtype.ext (by simpa using hE.2 g g.2)⟩
-
 theorem kdSU3_holds : KDSU3 := by
   intro L _ _ hL E T hE hT0 hT2 hnorm
   obtain ⟨K, _, _, n, hodd, h1, h3, hcard, ⟨e⟩⟩ := hL
@@ -119,7 +114,7 @@ theorem kdSU3_holds : KDSU3 := by
     ⟨Nat.prime_two, by omega, by rw [hcard, ← pow_mul, mul_comm]⟩
   obtain ⟨Φ, hΦ⟩ := exists_autHom_injective h hodd h1 e
   have hE3 : IsPGroup 3 (E.map Φ) :=
-    (isPGroup_of_isElemAbelian' hE).map Φ
+    (LinearGroups.isPGroup_of_isElemAbelian hE).map Φ
   have hT2' : IsPGroup 2 (T.map Φ) := hT2.map Φ
   have hT0' : T.map Φ ≠ ⊥ := by
     intro hbot

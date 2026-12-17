@@ -5,7 +5,6 @@ public import CFSG.Monster.B.GSide.HInnerFusion
 public import CFSG.Monster.B.CTIB.HOuter
 meta import Certificates.Data.CFSGNative.CTIB.Coset
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.NativeFactsInputs
-public import Certificates.Certificate3128
 public import Certificates.Certificate3121
 public import Certificates.Certificate45
 public import Certificates.Certificate46
@@ -44,27 +43,20 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3044
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -72,7 +64,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -84,22 +75,13 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3122
 public import Certificates.Certificate3123
@@ -119,14 +101,11 @@ public import Certificates.Certificate16033
 public import Certificates.Certificate16035
 public import Certificates.Certificate16036
 public import Certificates.Certificate16040
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
@@ -134,11 +113,11 @@ public import Certificates.Certificate16042
 public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.TwoE6.FourGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -165,7 +144,7 @@ theorem sq_eq_one_of_sq_mem_center
   have hmem : ((a ^ 2 : commutator Eam) : Eam) ∈ Subgroup.zpowers cE' := by
     rw [← short_F4_derived_standard_perfect_cover.2.2.2.1]
     exact ⟨_, ha, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers hc2 hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hc2 hmem with h | h
   · exact Subtype.ext h
   · refine absurd ?_ (mul_self_ne_cE' a)
     rw [← h, Subgroup.coe_pow, sq]
@@ -178,9 +157,6 @@ theorem sq_eq_one_of_sq_mem_center_of_mulEquiv
   refine sq_eq_one_of_sq_mem_center (φ a) ?_
   rw [← map_pow]
   exact (mem_center_iff_of_mulEquiv φ).1 ha
-
-theorem fgOK_eq_true : fgOK = true :=
-  Certificates.certificate3128
 
 theorem qS_mul_hs6
     (n : ℕ) :
@@ -267,7 +243,7 @@ theorem four_Ce
       (t : Sbp) * qS a = qS a * ((t : Sbp) * qS v) ∧ Commute (qS v) (t : Sbp)) :
     ∃ V : Subgroup CSe, V ≤ commutator CSe ∧ Nat.card V = 4 ∧
       V ≤ Subgroup.centralizer ({t} : Set CSe) ∧ ∀ v ∈ V, v ≠ 1 → IsConj (v * t) t := by
-  have h := fgOK_eq_true
+  have h := CertificateChecks.KernelTwoE6.cert3128
   simp only [fgOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₁₂⟩, h₂₁⟩ := h
   have p₁ := pair_Ce h₁ (ht h₁)
@@ -347,21 +323,13 @@ theorem frameHom_eq
   apply Subtype.ext
   rw [coe_frameHom, coe_vStabEam, ← hw, show g * (g⁻¹ * (w : Shat) * g) * g⁻¹ = w by group]
 
-theorem cE'_mem_commutator :
-    cE' ∈ commutator Eam := by
-  have h := Subgroup.mem_zpowers cE'
-  rw [← short_F4_derived_standard_perfect_cover.2.2.2.1] at h
-  obtain ⟨w, -, hw⟩ := h
-  rw [← hw]
-  exact w.2
-
 theorem eq_one_or_eq_cE'_of_map_eq_one
     {ρ : vStab cv0 →* GStar}
     {iv : cgraph.neighborSet cv0 ≃ StdF4.rootClass} (hρ : IsCompatLocal cv0 ρ iv) {w : Eam}
     (hw : ρ (vStabEam.symm w) = 1) : w = 1 ∨ w = cE' := by
   have hmem : vStabEam.symm w ∈ Subgroup.zpowers (cStab cv0) :=
     ker_eq_zpowers_cStab hρ.2.1 ▸ MonoidHom.mem_ker.2 hw
-  rcases eq_one_or_eq_of_mem_zpowers (orderOf_cStab cv0) hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_cStab cv0) hmem with h | h
   · left
     rw [← vStabEam.apply_symm_apply w, h, map_one vStabEam]
   · right
@@ -385,7 +353,7 @@ theorem map_not_mem_Ginl
     simp only [map_mul, map_inv, hwy', inv_mul_cancel]
   rcases eq_one_or_eq_cE'_of_map_eq_one hρ hk with h | h
   · exact hy (by rw [hy', h, mul_one]; exact hw)
-  · exact hy (by rw [hy', h]; exact mul_mem hw cE'_mem_commutator)
+  · exact hy (by rw [hy', h]; exact mul_mem hw CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator)
 
 theorem isConj_map_of_outer_involution
     {ρ : vStab cv0 →* GStar}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsSp64Blocks
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -310,7 +311,7 @@ theorem components_std1 {Y : Subgroup C1} (hY : CFSG.IsComponent Y) :
        (Subgroup.normal_subgroupOf_iff_le_normalizer Levi2_le_C1).mpr C1_le_normalizer_Levi2⟩)
     (fun P hP => by
       intro g hg
-      have hd : d2 g = 1 := perfect_hom_trivial hP (d2.comp P.subtype) ⟨g, hg⟩
+      have hd : d2 g = 1 := StandardType.GGHalf.perfect_hom_eq_one hP (d2.comp P.subtype) ⟨g, hg⟩
       obtain ⟨g₀, hg₀, g₁, hg₁, hgg⟩ := decomp_C1 (g : Sp) g.2 hd
       have hgeq : g = ⟨g₀, S2_le_C1 hg₀⟩ * ⟨g₁, Levi2_le_C1 hg₁⟩ := Subtype.ext hgg
       rw [hgeq]
@@ -349,7 +350,7 @@ theorem good_Levi2 {D : Set (MulAut A0)}
   refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_map.mpr ⟨⟨g, hPC1 hg⟩, MonoidHom.mem_ker.mpr ?_, rfl⟩,
     hid g hg⟩
   apply Units.ext
-  exact perfect_hom_trivial hP (d2.comp (Subgroup.inclusion hPC1)) ⟨g, hg⟩
+  exact StandardType.GGHalf.perfect_hom_eq_one hP (d2.comp (Subgroup.inclusion hPC1)) ⟨g, hg⟩
 
 end CFSG.RankThree.PartTwo.Sec21.HeringRootsSp64
 

@@ -16,10 +16,6 @@ open Subgroup
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-theorem ff_piOrth_not_mem_omega (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
-    (hsgn : quadSign Q = 1) : piOrth Q ∉ omegaGroup hQ := by
-  exact ff_piOrth_not_mem_omegaGroup_six_plus hQ hdim hsgn
-
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ff_fixSub_orthToSim (t : OGroup Q) :
     fixSub (simAct Q (orthToSim Q t)) = Subgroup.centralizer ({t} : Set (OGroup Q)) := by
@@ -38,7 +34,7 @@ theorem ff_mem_ffFix_sim_iff (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod
     w ∈ ffFix hQ (by omega) (QuotientGroup.mk ρ : ProjSim Q) ↔
       ∃ g ∈ omegaGroup hQ ⊓ fixSub (simAct Q ρ), toProj Q g = (w : ProjOrth Q) := by
   have h2 : 2 ≤ Module.finrank (ZMod 3) V := by omega
-  have hπ := ff_piOrth_not_mem_omega hQ hdim hsgn
+  have hπ := ff_piOrth_not_mem_omegaGroup_six_plus hQ hdim hsgn
   obtain ⟨w, hw⟩ := w
   obtain ⟨g₀, hg₀, rfl⟩ := (mem_omegaProj_iff hQ).mp hw
   constructor
@@ -66,7 +62,7 @@ theorem ff_fixEquiv_sim (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V
       ∀ g, (((e g : ↥(ffFix hQ (by omega) (QuotientGroup.mk ρ : ProjSim Q))) :
         ↥(omegaProj hQ)) : ProjOrth Q) = toProj Q (g : OGroup Q) := by
   have h2 : 2 ≤ Module.finrank (ZMod 3) V := by omega
-  have hπ := ff_piOrth_not_mem_omega hQ hdim hsgn
+  have hπ := ff_piOrth_not_mem_omegaGroup_six_plus hQ hdim hsgn
   let f1 : ↥(omegaGroup hQ ⊓ fixSub (simAct Q ρ)) →* ↥(omegaProj hQ) :=
     ((toProj Q).comp (Subgroup.subtype _)).codRestrict (omegaProj hQ) (fun c =>
       (mem_omegaProj_iff hQ).mpr ⟨c, (Subgroup.mem_inf.mp c.2).1, rfl⟩)
@@ -197,10 +193,5 @@ theorem ff_layerModel_congr {A B : Type} [Group A] [Group B] (e : A ≃* B)
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
   obtain ⟨a, rfl⟩ := e.surjective b
   exact ⟨QuotientGroup.mk a, rfl⟩
-
-theorem ff_solvable_congr {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : Group.IsSolvable A) : Group.IsSolvable B := by
-  have := h
-  exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -57,7 +57,7 @@ theorem standard_LE_of_lemma37
       · exfalso
         obtain ⟨⟨r, hr⟩, hr1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hc.R_ne_bot
         have hrH : (⟨r, np.le_B hr⟩ : B) ∈ N.subgroupOf B :=
-          mem_subgroupOf.mpr (mem_sup_right (hRc hr))
+          mem_subgroupOf.mpr (Subgroup.mem_sup_right (hRc hr))
         rw [h, mem_bot] at hrH
         exact hr1 (Subtype.ext (show r = 1 from congrArg Subtype.val hrH))
       · intro b hb
@@ -74,7 +74,7 @@ theorem standard_LE_of_lemma37
       have hle : Lemma34.conj np.LE c ≤ normalizer (np.LE : Set G) :=
         hcL.trans (Subgroup.centralizer_le_normalizer _)
       set f : np.LE × Lemma34.conj np.LE c → N := fun p =>
-        ⟨(p.1 : G) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ with hf
+        ⟨(p.1 : G) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ with hf
       have hfs : Function.Surjective f := by
         rintro ⟨y, hy⟩
         have hy' : y ∈ ((np.LE : Set G) * (Lemma34.conj np.LE c : Set G)) := by

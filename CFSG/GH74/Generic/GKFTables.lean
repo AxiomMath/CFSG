@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.GH74.Generic
 
 open CFSG CFSG.Blueprint CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
   CFSG.RankThree.PerfectCover
-
-open CFSG.ComponentClassification.TBLit in
-theorem card_hopfMultiplier_of_griess (hGA : GriessMultipliersAllModels) {X : Type} [Group X]
-    {t : StatedLieTag} {n p f : ℕ} (hm : CFSG.Models.LieModel X t n p f) :
-    Nat.card (hopfMultiplier X) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  obtain ⟨-, ⟨e⟩⟩ := hGA X t n p f hm
-  rw [← Nat.card_congr (hopfMultiplierEquivGriess X).toEquiv, Nat.card_congr e.toEquiv,
-    Nat.card_prod]
-  unfold generic exceptional
-  simp only [Nat.card_prod, Nat.card_congr (Multiplicative.toAdd : _ ≃ _), Nat.card_zmod]
 
 open CFSG.ComponentClassification.TBLit in
 theorem noTwoCover_of_griess (hGA : GriessMultipliersAllModels) {X : Type} [Group X]

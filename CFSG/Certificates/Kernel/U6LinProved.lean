@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.U6LinSound
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParFormsData
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -11,33 +14,7 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar (bmul bxor unpackN packN linBits certCheckWith
   injCheckWith testBit_bitsOf xorFold xorFold_succ rowMul testBit_rowMul btr)
 
-private theorem pw2_eqU (w : ℕ) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
-
-private theorem maskN_eqU (w : ℕ) : maskN w = 2 ^ w - 1 := by
-  rw [maskN, pw2_eqU]
-  rfl
-
-private theorem testBit_fgetU (X i w p : ℕ) :
-    (fget X i w).testBit p = (decide (p < w) && X.testBit (i * w + p)) := by
-  change ((X >>> (i * w)) &&& maskN w).testBit p = _
-  rw [maskN_eqU, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one,
-    Bool.and_comm]
-
-private theorem bit_eqU (X i : ℕ) : bit X i = X.testBit i := by
-  have e : bit X i = Nat.beq ((X >>> i) % 2) 1 := by
-    change Nat.beq ((X >>> i) &&& 1) 1 = _
-    rw [Nat.and_one_is_mod]
-  have h2 : X.testBit i = decide ((X >>> i) % 2 = 1) := by
-    rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-  rw [e, h2]
-  rcases Nat.mod_two_eq_zero_or_one (X >>> i) with h | h <;> rw [h] <;> rfl
-
-private theorem testBit_nIfU (c : Bool) (x y t : ℕ) :
-    (Bool.rec (motive := fun _ => ℕ) y x c).testBit t = (if c then x.testBit t else y.testBit t) := by
-  cases c <;> rfl
-
-private theorem testBit_ltU {x w j : ℕ} (hx : x < 2 ^ w) (hj : w ≤ j) : x.testBit j = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hj))
+public theorem pw2_eqU (w : ℕ) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
 
 theorem testBit_packM (d : ℕ) (A : Array ℕ) (p : ℕ) :
     (packM d A).testBit p = (decide (p < d * d) && (A.getD (p / d) 0).testBit (p % d)) := by
@@ -72,7 +49,7 @@ private theorem testBit_orN_shift {w : ℕ} {X : ℕ → ℕ} (hX : ∀ i, X i <
         have h3 : p ≥ w * n := by omega
         simp [h1, h2, h3, e1, e2]
       · have h4 : (X n).testBit (p - w * n) = false :=
-          testBit_ltU (hX n) (by rw [Nat.mul_succ] at h2; omega)
+          bit_hi (hX n) (by rw [Nat.mul_succ] at h2; omega)
         simp [h1, h2, h4]
 
 theorem packM_lt_proved (d : ℕ) (A : Array ℕ) : packM d A < 2 ^ (d * d) := by
@@ -100,7 +77,7 @@ theorem packM_bxor_proved (d : ℕ) (A B : Array ℕ) :
 theorem packM_unpackN_proved (n v s : ℕ) : packM n (unpackN n v s) = fget v s (n * n) := by
   apply Nat.eq_of_testBit_eq
   intro p
-  rw [testBit_packM, testBit_fgetU]
+  rw [testBit_packM, GMS.S17.testBit_fget]
   by_cases hp : p < n * n
   · have hn : 0 < n := by
       rcases Nat.eq_zero_or_pos n with hn | hn
@@ -122,7 +99,7 @@ theorem getD_unpackN_proved {n r : ℕ} (v s : ℕ) (hr : r < n) :
     (unpackN n v s).getD r 0 = fget (fget v s (n * n)) r n := by
   apply Nat.eq_of_testBit_eq
   intro p
-  rw [testBit_fgetU, testBit_fgetU]
+  rw [GMS.S17.testBit_fget, GMS.S17.testBit_fget]
   simp only [unpackN, Array.getD_eq_getD_getElem?, Array.getElem?_ofFn, hr, ↓reduceDIte,
     Option.getD_some, testBit_bitsOf]
   by_cases hp : p < n
@@ -139,7 +116,7 @@ theorem packN_eq_proved (n k : ℕ) (f : ℕ → Array ℕ) :
     packN n k f = orN k fun s => Nat.shiftLeft (packM n (f s)) (Nat.mul s (n * n)) := by
   have e : (orN k fun s => Nat.shiftLeft (packM n (f s)) (Nat.mul s (n * n))) =
       orN k fun s => Nat.shiftLeft (packM n (f s)) (Nat.mul (n * n) s) := by
-    apply orN_congr
+    apply CTIBq.Aux.orN_congr
     intro s _
     congr 1
     exact Nat.mul_comm _ _
@@ -162,16 +139,9 @@ theorem packN_eq_proved (n k : ℕ) (f : ℕ → Array ℕ) :
   · have hp' : ¬ p < n * n * k := by rw [Nat.mul_comm]; exact hp
     simp [hp, hp']
 
-private theorem xorFold_congrU {k : ℕ} {f g : ℕ → Bool} (h : ∀ l < k, f l = g l) :
-    xorFold k f = xorFold k g := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [xorFold_succ, xorFold_succ, ih (fun l hl => h l (by omega)), h k (by omega)]
-
 private theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
   change ((X >>> (i * w)) &&& maskN w) < 2 ^ w
-  rw [maskN_eqU]
+  rw [U6.CountPf.maskN_eq]
   have h1 : (X >>> (i * w)) &&& (2 ^ w - 1) ≤ 2 ^ w - 1 := Nat.and_le_right
   have h2 : 1 ≤ 2 ^ w := Nat.one_le_two_pow
   omega
@@ -203,7 +173,7 @@ private theorem testBit_vmAux (d M v q : ℕ) : ∀ c,
 
 private theorem testBit_rowF_packM {d i : ℕ} (A : Array ℕ) (hi : i < d) (q : ℕ) :
     (rowF d (packM d A) i).testBit q = (decide (q < d) && (A.getD i 0).testBit q) := by
-  rw [rowF, testBit_fgetU, testBit_packM]
+  rw [rowF, GMS.S17.testBit_fget, testBit_packM]
   by_cases hq : q < d
   · have h1 : i * d + q < d * d := by
       have : i * d + d ≤ d * d := by rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ hi
@@ -218,7 +188,7 @@ private theorem testBit_rowF_packM {d i : ℕ} (A : Array ℕ) (hi : i < d) (q :
 theorem packM_bmul_proved (d : ℕ) (A B : Array ℕ) :
     packM d (bmul d d A B) = mulF d (packM d A) (packM d B) := by
   unfold mulF
-  rw [strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   have e : (orN d fun i => Nat.shiftLeft (vmF d (packM d B) (rowF d (packM d A) i)) (Nat.mul d i)) =
       orN d fun i => Nat.shiftLeft (vmAux d (packM d B) (rowF d (packM d A) i) d) (Nat.mul d i) :=
     rfl
@@ -239,13 +209,13 @@ theorem packM_bmul_proved (d : ℕ) (A B : Array ℕ) :
     simp only [bmul, Array.getD_eq_getD_getElem?, Array.getElem?_ofFn, hq, ↓reduceDIte,
       Option.getD_some]
     rw [testBit_rowMul]
-    apply xorFold_congrU
+    apply O8.xorFold_congr'
     intro l hl
-    rw [bit_eqU, testBit_rowF_packM A hq, testBit_rowF_packM B hl]
+    rw [F2Mat.bit_eq_testBit, testBit_rowF_packM A hq, testBit_rowF_packM B hl]
     simp [hl, hr, Array.getD_eq_getD_getElem?]
   · simp [hp]
 
-private theorem testBit_orN_any (f : ℕ → ℕ) (p : ℕ) : ∀ n,
+public theorem testBit_orN_any (f : ℕ → ℕ) (p : ℕ) : ∀ n,
     (orN n f).testBit p = (List.range n).any fun i => (f i).testBit p
   | 0 => by
     have e : orN 0 f = 0 := rfl
@@ -258,7 +228,7 @@ private theorem testBit_orN_any (f : ℕ → ℕ) (p : ℕ) : ∀ n,
 
 private theorem bit_packM_eq {d i j : ℕ} (A : Array ℕ) (hi : i < d) (hj : j < d) :
     bit (packM d A) (d * j + i) = (A.getD j 0).testBit i := by
-  rw [bit_eqU, testBit_packM]
+  rw [F2Mat.bit_eq_testBit, testBit_packM]
   have h1 : d * j + i < d * d := by
     have : d * j + d ≤ d * d := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hj
     omega
@@ -271,13 +241,13 @@ private theorem bit_packM_eq {d i j : ℕ} (A : Array ℕ) (hi : i < d) (hj : j 
 theorem packM_btr_proved(d : ℕ) (A : Array ℕ) :
     packM d (CFSG.EvenSmallLie.UnitarySix.YamadaPar.btr d d A) = trK d (packM d A) := by
   unfold trK
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   apply Nat.eq_of_testBit_eq
   intro p
   rw [testBit_packM, testBit_orN_any]
   apply Bool.eq_iff_iff.2
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true, List.mem_range]
-  simp only [testBit_orN_any, List.any_eq_true, List.mem_range, testBit_nIfU, pw2_eqU,
+  simp only [testBit_orN_any, List.any_eq_true, List.mem_range, testBit_nIfF, pw2_eqU,
     Nat.testBit_two_pow]
   constructor
   · rintro ⟨hp, hb⟩
@@ -331,10 +301,10 @@ theorem packM_diag16_proved (B : Array ℕ) :
       CFSG.EvenSmallLie.UnitarySix.YamadaPar.id16, Array.getD_eq_getD_getElem?, Nat.testBit_and]
   · simp [hp]
 
-private theorem packM_zero8 : packM 8 CFSG.EvenSmallLie.UnitarySix.YamadaPar.zero8 = 0 := by
+public theorem packM_zero8 : packM 8 CFSG.EvenSmallLie.UnitarySix.YamadaPar.zero8 = 0 := by
   decide
 
-private theorem packM_foldl_msum (mask : ℕ) (f : ℕ → Array ℕ) : ∀ k,
+public theorem packM_foldl_msum (mask : ℕ) (f : ℕ → Array ℕ) : ∀ k,
     packM 8 ((List.range k).foldl (fun acc m => if mask.testBit m then bxor 8 acc (f m) else acc)
       CFSG.EvenSmallLie.UnitarySix.YamadaPar.zero8) = msumK k mask fun m => packM 8 (f m)
   | 0 => packM_zero8
@@ -343,7 +313,7 @@ private theorem packM_foldl_msum (mask : ℕ) (f : ℕ → Array ℕ) : ∀ k,
     have e : msumK (k + 1) mask (fun m => packM 8 (f m)) =
         Bool.rec (motive := fun _ => ℕ) (msumK k mask fun m => packM 8 (f m))
           (Nat.xor (packM 8 (f k)) (msumK k mask fun m => packM 8 (f m))) (bit mask k) := rfl
-    rw [e, bit_eqU]
+    rw [e, F2Mat.bit_eq_testBit]
     cases h : mask.testBit k
     · simp only [Bool.false_eq_true, ↓reduceIte]
       exact packM_foldl_msum mask f k
@@ -360,25 +330,25 @@ private theorem fget_lor_lo {P U n : ℕ} (hP : P < 2 ^ n) :
     fget (Nat.lor P (Nat.shiftLeft U n)) 0 n = P := by
   apply Nat.eq_of_testBit_eq
   intro q
-  rw [testBit_fgetU]
+  rw [GMS.S17.testBit_fget]
   change (decide (q < n) && (P ||| U <<< n).testBit (0 * n + q)) = _
   rw [Nat.zero_mul, Nat.zero_add, Nat.testBit_or, Nat.testBit_shiftLeft]
   by_cases hq : q < n
   · have : ¬ q ≥ n := by omega
     simp [hq, this]
-  · simp [hq, testBit_ltU (j := q) hP (by omega)]
+  · simp [hq, bit_hi (i := q) hP (by omega)]
 
 private theorem fget_lor_hi {P U n : ℕ} (hP : P < 2 ^ n) (hU : U < 2 ^ n) :
     fget (Nat.lor P (Nat.shiftLeft U n)) 1 n = U := by
   apply Nat.eq_of_testBit_eq
   intro q
-  rw [testBit_fgetU]
+  rw [GMS.S17.testBit_fget]
   change (decide (q < n) && (P ||| U <<< n).testBit (1 * n + q)) = _
-  rw [Nat.one_mul, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_ltU hP (by omega)]
+  rw [Nat.one_mul, Nat.testBit_or, Nat.testBit_shiftLeft, bit_hi hP (by omega)]
   by_cases hq : q < n
   · have e : n + q - n = q := by omega
     simp [hq, e]
-  · simp [hq, testBit_ltU (j := q) hU (by omega)]
+  · simp [hq, bit_hi (i := q) hU (by omega)]
 
 theorem urPairK_eq_proved {d : ℕ} {I Z : Array ℕ} {gen C : ℕ → Array ℕ} {G CL : List ℕ}
     {w : List ℕ}
@@ -400,13 +370,11 @@ theorem urPairK_eq_proved {d : ℕ} {I Z : Array ℕ} {gen C : ℕ → Array ℕ
           Nat.lor (mulF d g (fget X 0 (Nat.mul d d)))
             (Nat.shiftLeft (Nat.xor (mulF d g (fget X 1 (Nat.mul d d)))
               (mulF d (getLD 0 CL s) (fget X 0 (Nat.mul d d)))) (Nat.mul d d)) := rfl
-    rw [e, strictN_eq, strictN_eq, ih', hG s (List.mem_cons_self ..), hC s (List.mem_cons_self ..),
+    rw [e, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, ih', hG s (List.mem_cons_self ..), hC s (List.mem_cons_self ..),
       fget_lor_lo (n := Nat.mul d d) (packM_lt_proved _ _),
       fget_lor_hi (n := Nat.mul d d) (packM_lt_proved _ _) (packM_lt_proved _ _),
       ← packM_bmul_proved, ← packM_bmul_proved, ← packM_bmul_proved, ← packM_bxor_proved]
     rfl
-
-private theorem andB_eqU (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
 
 private noncomputable def rowOK (n : ℕ) (B Q : List ℕ) (f e l : ℕ) : Bool :=
   Nat.beq (Nat.land (Nat.xor (rowMulK e B) (rowMulK f Q)) (maskN n)) (pw2 l)
@@ -420,7 +388,7 @@ private theorem seg_spec (n : ℕ) (B Q : List ℕ) : ∀ (F E : List ℕ) (l : 
   | f :: F, e :: E, l, h => by
     have e0 : idRowsSeg n B Q (f :: F) (e :: E) l =
         andB (rowOK n B Q f e l) (idRowsSeg n B Q F E (Nat.succ l)) := rfl
-    rw [e0, andB_eqU, Bool.and_eq_true] at h
+    rw [e0, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     obtain ⟨h1, h2⟩ := seg_spec n B Q F E (Nat.succ l) h.2
     refine ⟨by simp [h1], fun j hj => ?_⟩
     cases j with
@@ -438,14 +406,14 @@ private theorem aux_of (n : ℕ) (B Q : List ℕ) : ∀ (F E : List ℕ) (l : �
         idRowsAux n B Q F E l = true
   | [], [], l, _, hl, _ => by
     have e0 : idRowsAux n B Q [] [] l = andB (Nat.beq l n) true := rfl
-    rw [e0, andB_eqU]
+    rw [e0, CertificateChecks.KernelCo1B.andB_eq_and]
     simpa using hl
   | [], _ :: _, _, h, _, _ => absurd h (by simp)
   | _ :: _, [], _, h, _, _ => absurd h (by simp)
   | f :: F, e :: E, l, hlen, hl, hr => by
     have e0 : idRowsAux n B Q (f :: F) (e :: E) l =
         andB (rowOK n B Q f e l) (idRowsAux n B Q F E (Nat.succ l)) := rfl
-    rw [e0, andB_eqU, Bool.and_eq_true]
+    rw [e0, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true]
     refine ⟨by simpa using hr 0 (by simp), aux_of n B Q F E (Nat.succ l) (by simpa using hlen)
       (by simp at hl; omega) fun j hj => ?_⟩
     have := hr (j + 1) (by simp; omega)
@@ -487,7 +455,7 @@ theorem idRowsK_of_segs_proved {n c k : ℕ} (f : ℕ → ℕ) {E B Q : List ℕ
   rw [eF, eE] at this
   exact this
 
-private theorem xorFold_succ' (f : ℕ → Bool) : ∀ k,
+public theorem xorFold_succ' (f : ℕ → Bool) : ∀ k,
     xorFold (k + 1) f = (f 0 ^^ xorFold k fun t => f (t + 1))
   | 0 => by simp [xorFold]
   | k + 1 => by
@@ -507,10 +475,10 @@ private theorem testBit_rmAux (i : ℕ) : ∀ (B : List ℕ) (a acc : ℕ),
     have e : rmAux (b :: B) a acc =
         rmAux B (a >>> 1) (Bool.rec (motive := fun _ => ℕ) acc (Nat.xor acc b) (bit a 0)) := by
       change strictN _ _ = _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       rfl
     rw [e, testBit_rmAux i B, List.length_cons, xorFold_succ']
-    simp only [Nat.testBit_shiftRight, List.getD_cons_succ, List.getD_cons_zero, bit_eqU]
+    simp only [Nat.testBit_shiftRight, List.getD_cons_succ, List.getD_cons_zero, F2Mat.bit_eq_testBit]
     have e2 : ∀ t, a.testBit (1 + t) = a.testBit (t + 1) := fun t => by rw [Nat.add_comm]
     simp only [e2]
     cases a.testBit 0
@@ -530,7 +498,7 @@ private theorem rowOK_bit {n : ℕ} {B Q : List ℕ} {f e l : ℕ} (h : rowOK n 
     ((rowMulK e B).testBit i ^^ (rowMulK f Q).testBit i) = decide (l = i) := by
   have h' := congrArg (fun x => x.testBit i) (Nat.eq_of_beq_eq_true h)
   change ((rowMulK e B ^^^ rowMulK f Q) &&& maskN n).testBit i = (pw2 l).testBit i at h'
-  rw [Nat.testBit_and, maskN_eqU, Nat.testBit_two_pow_sub_one, Nat.testBit_xor, pw2_eqU,
+  rw [Nat.testBit_and, U6.CountPf.maskN_eq, Nat.testBit_two_pow_sub_one, Nat.testBit_xor, pw2_eqU,
     Nat.testBit_two_pow] at h'
   simpa [hi] using h'
 
@@ -540,17 +508,17 @@ private theorem aux_spec (n : ℕ) (B Q : List ℕ) : ∀ (F E : List ℕ) (l : 
         ∀ j < F.length, rowOK n B Q (F.getD j 0) (E.getD j 0) (l + j) = true
   | [], [], l, h => by
     have e0 : idRowsAux n B Q [] [] l = andB (Nat.beq l n) true := rfl
-    rw [e0, andB_eqU] at h
+    rw [e0, CertificateChecks.KernelCo1B.andB_eq_and] at h
     exact ⟨rfl, by simpa using h, fun j hj => by simp at hj⟩
   | [], e :: E, l, h => by
     have e0 : idRowsAux n B Q [] (e :: E) l = andB (Nat.beq l n) false := rfl
-    rw [e0, andB_eqU] at h
+    rw [e0, CertificateChecks.KernelCo1B.andB_eq_and] at h
     simp at h
   | _ :: _, [], _, h => absurd h (by simp [idRowsAux])
   | f :: F, e :: E, l, h => by
     have e0 : idRowsAux n B Q (f :: F) (e :: E) l =
         andB (rowOK n B Q f e l) (idRowsAux n B Q F E (Nat.succ l)) := rfl
-    rw [e0, andB_eqU, Bool.and_eq_true] at h
+    rw [e0, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := aux_spec n B Q F E (Nat.succ l) h.2
     refine ⟨by simp [h1], by simp; omega, fun j hj => ?_⟩
     cases j with
@@ -573,14 +541,11 @@ theorem idRowsK_bit_proved {n : ℕ} {F E B Q : List ℕ} (h : idRowsK n F E B Q
   have hr := rowOK_bit (hrows j (by omega)) hi
   rwa [testBit_rowMulK, testBit_rowMulK] at hr
 
-private theorem getD_toList (A : Array ℕ) (t : ℕ) : A.toList.getD t 0 = A.getD t 0 := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, Array.getD_eq_getD_getElem?]
-
 private theorem btr_row_bit {n m i j : ℕ} (A : Array ℕ) (hi : i < m) (hj : j < n) :
     ((btr n m A).getD i 0).testBit j = (A.getD j 0).testBit i := by
   simp [btr, Array.getD_eq_getD_getElem?, hi, testBit_bitsOf, hj]
 
-private theorem bmul_row_bit {n k i j : ℕ} (A B : Array ℕ) (hi : i < n) :
+public theorem bmul_row_bit {n k i j : ℕ} (A B : Array ℕ) (hi : i < n) :
     ((bmul n k A B).getD i 0).testBit j =
       xorFold k fun l => (A.getD i 0).testBit l && (B.getD l 0).testBit j := by
   simp only [bmul, Array.getD_eq_getD_getElem?, Array.getElem?_ofFn, hi, ↓reduceDIte,
@@ -614,15 +579,15 @@ theorem certCheckWith_of_idRowsK_proved {n m p : ℕ} {Fb : ℕ → ℕ} {Bcols 
   have e1 : (xorFold m fun l => ((btr m n Bcols).getD i 0).testBit l &&
       ((btr n m Ecols).getD l 0).testBit j) =
       xorFold m fun t => (Ecols.toList.getD j 0).testBit t && (Bcols.toList.getD t 0).testBit i := by
-    apply xorFold_congrU
+    apply O8.xorFold_congr'
     intro l hl
-    rw [btr_row_bit _ hi hl, btr_row_bit _ hl hj, getD_toList, getD_toList, Bool.and_comm]
+    rw [btr_row_bit _ hi hl, btr_row_bit _ hl hj, toList_getD, toList_getD, Bool.and_comm]
   have e2 : (xorFold p fun l => ((btr p n Qcols).getD i 0).testBit l &&
       ((linBits n p Fb).getD l 0).testBit j) =
       xorFold p fun t => (F.getD j 0).testBit t && (Qcols.toList.getD t 0).testBit i := by
-    apply xorFold_congrU
+    apply O8.xorFold_congr'
     intro l hl
-    rw [btr_row_bit _ hi hl, linBits_bit hF hl hj, getD_toList Qcols l, Bool.and_comm]
+    rw [btr_row_bit _ hi hl, linBits_bit hF hl hj, toList_getD Qcols l, Bool.and_comm]
   rw [e1, e2, hr]
   simp [eq_comm]
 
@@ -643,73 +608,11 @@ theorem injCheckWith_of_idRowsK_proved {n p : ℕ} {Fb : ℕ → ℕ} {Qcols : A
   have e2 : (xorFold p fun l => ((btr p n Qcols).getD i 0).testBit l &&
       ((linBits n p Fb).getD l 0).testBit j) =
       xorFold p fun t => (F.getD j 0).testBit t && (Qcols.toList.getD t 0).testBit i := by
-    apply xorFold_congrU
+    apply O8.xorFold_congr'
     intro l hl
-    rw [btr_row_bit _ hi hl, linBits_bit hF hl hj, getD_toList Qcols l, Bool.and_comm]
+    rw [btr_row_bit _ hi hl, linBits_bit hF hl hj, toList_getD Qcols l, Bool.and_comm]
   rw [e2, hr]
   simp [eq_comm]
-
-theorem packN_eq (n k : ℕ) (f : ℕ → Array ℕ) :
-    packN n k f = orN k fun s => Nat.shiftLeft (packM n (f s)) (Nat.mul s (n * n)) :=
-  by apply packN_eq_proved
-
-theorem packM_unpackN (n v s : ℕ) : packM n (unpackN n v s) = fget v s (n * n) :=
-  by apply packM_unpackN_proved
-
-theorem packM_bmul (d : ℕ) (A B : Array ℕ) :
-    packM d (bmul d d A B) = mulF d (packM d A) (packM d B) :=
-  by apply packM_bmul_proved
-
-theorem packM_bxor (d : ℕ) (A B : Array ℕ) :
-    packM d (bxor d A B) = Nat.xor (packM d A) (packM d B) :=
-  by apply packM_bxor_proved
-
-theorem packM_lt (d : ℕ) (A : Array ℕ) : packM d A < 2 ^ (d * d) :=
-  by apply packM_lt_proved
-
-theorem packM_msum (k mask : ℕ) (f : ℕ → Array ℕ) :
-    packM 8 (CFSG.EvenSmallLie.UnitarySix.YamadaPar.msum k mask f) =
-      msumK k mask fun m => packM 8 (f m) :=
-  by apply packM_msum_proved
-
-theorem packM_btr (d : ℕ) (A : Array ℕ) :
-    packM d (CFSG.EvenSmallLie.UnitarySix.YamadaPar.btr d d A) = trK d (packM d A) :=
-  by apply packM_btr_proved
-
-theorem packM_diag16 (B : Array ℕ) :
-    packM 16 (CFSG.EvenSmallLie.UnitarySix.YamadaPar.diag16 B) =
-      Nat.land (packM 16 B) (packM 16 CFSG.EvenSmallLie.UnitarySix.YamadaPar.id16) :=
-  by apply packM_diag16_proved
-
-theorem getD_unpackN {n r : ℕ} (v s : ℕ) (hr : r < n) :
-    (unpackN n v s).getD r 0 = fget (fget v s (n * n)) r n :=
-  by apply getD_unpackN_proved; assumption
-
-theorem urPairK_eq {d : ℕ} {I Z : Array ℕ} {gen C : ℕ → Array ℕ} {G CL : List ℕ} {w : List ℕ}
-    (hG : ∀ s ∈ w, getLD 0 G s = packM d (gen s)) (hC : ∀ s ∈ w, getLD 0 CL s = packM d (C s))
-    (hI : packM d I = idF d) (hZ : packM d Z = 0) :
-    urPairK d G CL w = Nat.lor (packM d (urPairG d I Z gen C w).1)
-      (Nat.shiftLeft (packM d (urPairG d I Z gen C w).2) (Nat.mul d d)) :=
-  by apply urPairK_eq_proved <;> assumption
-
-theorem idRowsK_of_segs {n c k : ℕ} (f : ℕ → ℕ) {E B Q : List ℕ} (hn : n = c * k)
-    (h : ∀ i < k, idRowsSeg n B Q ((List.range' (c * i) c).map f) ((E.drop (c * i)).take c)
-      (c * i) = true) (hE : E.length = n) :
-    idRowsK n ((List.range n).map f) E B Q = true :=
-  by apply idRowsK_of_segs_proved <;> assumption
-
-theorem certCheckWith_of_idRowsK {n m p : ℕ} {Fb : ℕ → ℕ} {Bcols Ecols Qcols : Array ℕ}
-    {F B : List ℕ} (hF : ∀ l < n, Fb (2 ^ l) = getLD 0 F l) (hB : Bcols.toList = B)
-    (hm : B.length = m) (hp : Qcols.size = p)
-    (h : idRowsK n F Ecols.toList B Qcols.toList = true) :
-    certCheckWith n m p (linBits n p Fb) Bcols Ecols Qcols = true :=
-  by apply certCheckWith_of_idRowsK_proved <;> assumption
-
-theorem injCheckWith_of_idRowsK {n p : ℕ} {Fb : ℕ → ℕ} {Qcols : Array ℕ} {F : List ℕ}
-    (hF : ∀ l < n, Fb (2 ^ l) = getLD 0 F l) (hp : Qcols.size = p)
-    (h : idRowsK n F (List.replicate n 0) [] Qcols.toList = true) :
-    injCheckWith n p (linBits n p Fb) Qcols = true :=
-  by apply injCheckWith_of_idRowsK_proved <;> assumption
 
 end CFSG.KC.U6F2
 

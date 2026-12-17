@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzPS8Kbar
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Insp
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.Quasithin.EmptyFaithful.SzN28PDefs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -114,8 +115,8 @@ theorem borel_le_M (hyp : Hyp1421 G T M) (h11 : StageLemma14111) (h113 : StageLe
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
   have hLc : L ∈ cComp (L ⊔ T) := cComp_mem_of_le hL le_sup_left (sup_le hLH hTH)
   have hsylL : IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hLc) hsylLT
-  have hpc : pCoreOf 2 L ≤ T ⊓ L := pCoreOf_two_le_of_isSylowTwoOf hsylL
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLc) hsylLT
+  have hpc : pCoreOf 2 L ≤ T ⊓ L := F53Push.pCoreOf_le_of_sylow hsylL
   set S : Subgroup G := T ⊓ L with hS
   have hSL : S ≤ L := inf_le_right
   have hST : S ≤ T := inf_le_left
@@ -252,7 +253,7 @@ theorem excl11 (h11 : StageLemma14111) (h113 : StageLemma14113) (h36 : A36ForSQT
   obtain ⟨hsimp, hcard⟩ := H13.L1294I.fstar_of_concl11 hc
   obtain ⟨-, ⟨e⟩⟩ := hc
   have hKn : (genFittingFStar ↥(D.img (mcOf T))).Normal :=
-    CFSG.ClassicalInvolution.genFittingFStar_normal _
+    SzG11S.B5b.fstar_normal _
   have hKnc : ¬ IsMulCommutative ↥(genFittingFStar ↥(D.img (mcOf T))) := fun hcomm => by
     obtain ⟨a, b, hab⟩ := nonab_of_card_ordL2 hsimp (m := 3) (by norm_num)
       (by rw [hcard]; norm_num [ordL2])

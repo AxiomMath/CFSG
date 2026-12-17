@@ -14,22 +14,10 @@ open CFSG.RankThree.Classical
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootSL2_injective_of_field (β : Fin τ.rank → ℤ) : Function.Injective (rootSL2 τ K β) := by
-  by_cases hK : ringChar K = 2
-  · have : CharP K 2 := ringChar.of_eq hK
-    intro A B h
-    rw [rootSL2_apply, rootSL2_apply] at h
-    exact simpleRootSL2_injective_of_charTwo _ (by simpa using h)
-  · exact ((exceptional_Lang_root_rank_one_data τ K β).2.2.2.2.2.2.2.1 hK).1
-
-theorem range_rootSL2_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    (rootSL2 τ K β).range = rootSubgroup τ K β ⊔ rootSubgroup τ K (-β) :=
-  (exceptional_Lang_root_rank_one_torus_transport τ K hβ).1
-
 @[expose] def rootSL2Equiv {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
     SL2 K ≃* (rootSubgroup τ K β ⊔ rootSubgroup τ K (-β) : Subgroup (ModGL τ K)) :=
   (MonoidHom.ofInjective (rootSL2_injective_of_field β)).trans
-    (MulEquiv.subgroupCongr (range_rootSL2_of_isRoot hβ))
+    (MulEquiv.subgroupCongr (ComponentClassification.ExcSelector.range_rootSL2_eq hβ))
 
 theorem coe_rootSL2Equiv {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (A : SL2 K) :
     (rootSL2Equiv hβ A : ModGL τ K) = rootSL2 τ K β A :=
@@ -69,12 +57,8 @@ theorem baseChangeGL_rootSL2_of_field {L : Type} [Field L] (f : K →+* L) (β :
 theorem entrywise_rootSL2_of_field (σ : K →+* K) (β : Fin τ.rank → ℤ) (A : SL2 K) :
     Units.map (entrywiseHom σ) (rootSL2 τ K β A) =
       rootSL2 τ K β (Matrix.SpecialLinearGroup.map σ A) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   exact baseChangeGL_rootSL2_of_field σ β A
-
-theorem rootChar_neg' (a : Fin τ.rank → Kˣ) (β : Fin τ.rank → ℤ) :
-    rootChar a (-β) = (rootChar a β)⁻¹ := by
-  rw [show -β = 0 - β by rw [zero_sub], rootChar_sub, rootChar_zero, one_mul]
 
 theorem rootDiagUnit_conj_rootSL2 (a : Fin τ.rank → Kˣ) {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (A : SL2 K) :
@@ -94,7 +78,7 @@ theorem rootDiagUnit_conj_rootSL2 (a : Fin τ.rank → Kˣ) {β : Fin τ.rank �
           MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         change rootDiagUnit τ a * rootSL2 τ K β (vSL c) * (rootDiagUnit τ a)⁻¹ =
           rootSL2 τ K β (vSL (((rootChar a β)⁻¹ : Kˣ) * c))
-        rw [hv, hv, rootDiagUnit_conj_pinnedX a (IsRoot.neg hβ), rootChar_neg']
+        rw [hv, hv, rootDiagUnit_conj_pinnedX a (IsRoot.neg hβ), ClassicalInvolution.G2D4Models.rootChar_neg_inv]
         ring_nf
   exact DFunLike.congr_fun h A
 
@@ -139,7 +123,7 @@ theorem conj_rootSL2_mem {n : ModGL τ K} (hn : n ∈ monomialSubgroup τ K) {w 
         hπ, smul_neg, hγ]
       exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨_, rfl⟩)
   have hA : rootSL2 τ K β A ∈ rootSubgroup τ K β ⊔ rootSubgroup τ K (-β) := by
-    rw [← range_rootSL2_of_isRoot hβ]
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     exact ⟨A, rfl⟩
   exact hle hA
 
@@ -197,3 +181,64 @@ theorem exists_conj_rootSL2_eq {n : ModGL τ K} (hn : n ∈ monomialSubgroup τ 
   congr 2
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.StandardType.SCFourCover
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+
+public theorem diagUnitOne_fix_HSL {Ω : Type} [Field Ω] (s ζ : Ωˣ) :
+    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne s) (HSL ζ) = HSL ζ := by
+  refine Subtype.ext ?_
+  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
+    CFSG.RankThree.Classical.coe_diagUnitOne_inv, CFSG.LieType.Chevalley.coe_HSL]
+  have hs : (s : Ω) * (s : Ω)⁻¹ = 1 := mul_inv_cancel₀ s.ne_zero
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+  linear_combination (ζ : Ω) * hs
+
+end CFSG.StandardType.SCFourCover
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem excTL_not_comm_negRoot {τ : Tag} {K : Type} [Field K] {β : Fin τ.rank → ℤ}
+    (hβ : IsRoot τ β) {u : K} (hu : u ≠ 0) :
+    ∃ ε : K, pinnedX τ K (-β) ε * pinnedX τ K β u ≠ pinnedX τ K β u * pinnedX τ K (-β) ε := by
+  obtain ⟨ε, hεε, hv⟩ := exists_rootSL2_vSL_eq (K := K) hβ
+  refine ⟨ε, fun heq => hu ?_⟩
+  have hss : ∀ x : K, (pinnedData τ β).2.2 • ((pinnedData τ β).2.2 • x) = x := by
+    intro x
+    rcases pinnedSign_eq τ β with h | h <;> rw [h] <;> simp
+  have e1 : pinnedX τ K (-β) ε = rootSL2 τ K β (vSL 1) := by rw [hv 1, mul_one]
+  have e2 : pinnedX τ K β u = rootSL2 τ K β (uSL ((pinnedData τ β).2.2 • u)) := by
+    rw [rootSL2_uSL_eq, hss]
+  rw [e1, e2, ← map_mul, ← map_mul] at heq
+  have h := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 0)
+    (rootSL2_injective_of_field β heq)
+  simp only [Matrix.SpecialLinearGroup.coe_mul] at h
+  simp [vSL, uSL, Matrix.mul_apply, Fin.sum_univ_two] at h
+  rcases h with h | h
+  · exfalso
+    rcases pinnedSign_eq τ β with hs | hs <;> rw [hs] at h <;> simp at h
+  · exact h
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+namespace CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Classical
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.StandardType.TwE6NormThree.conjSL_diagUnitOne_WSL_eq (l : Kˣ) : conjSL (diagUnitOne l) (WSL : SL2 K) = HSL l * WSL := by
+  ext i j
+  rw [coe_conjSL, coe_diagUnitOne, coe_diagUnitOne_inv]
+  fin_cases i <;> fin_cases j <;>
+    simp [coe_HSL, coe_WSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl

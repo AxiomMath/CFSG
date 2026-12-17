@@ -94,6 +94,8 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofNarrow
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofTools
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -130,7 +132,7 @@ theorem sporGenPairs_of_open (h : SporGenOpen) : SporGenPairs := by
   have hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hBr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers :=
     CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicMultipliers_of_census
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds

@@ -11,6 +11,7 @@ public import CFSG.LieType.BorelTits.DerivedQuotient
 public import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQRee
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_fixSub_equiv_reeGamma {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field 
   set α' : MulAut (F4.reeGamma K a) := MulAut.congr e f with hα'
   have hα'p : α' ^ p = 1 := by rw [hα', ← map_pow, hfp, map_one]
   have hα'inn : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma K a) :=
-    fun h => hF f hf hord (((congr_mem_inner_iff e f).mp h))
+    fun h => hF f hf hord (((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e f).mp h))
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK
   obtain ⟨⟨x, β⟩, hxβ, -⟩ := hNF α'
   have hΨα : Ψ ⟨x, β⟩ = α' := by rw [hΨ x β]; exact hxβ.symm
@@ -71,7 +72,7 @@ theorem exists_fixSub_equiv_reeGamma {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field 
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK hp β hβord α'
     hα'p ⟨x, hxβ⟩
-  obtain ⟨b, hbp, hbcard, hfix⟩ := largeRee_fixed_data_of_odd hK hp hp2 β hβord
+  obtain ⟨b, hbp, hbcard, hfix⟩ := SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 β hβord
   have e₂ : ↥(FP.fixSub α') ≃* ↥(FP.fixSub (F4.reeGammaFieldAut K a β)) :=
     (MulEquiv.subgroupCongr (congrArg FP.fixSub hg)).trans
       (fixSubEquivConj (MulAut.conj g) (F4.reeGammaFieldAut K a β)).symm
@@ -103,7 +104,7 @@ theorem twF4Quot_simple {b : ℕ} (hb : 1 ≤ b) {k : Type} [Field k] [Finite k]
   have := gff_isSimpleGroup_reeGamma hb hk
   have : Group.IsPerfect ↥(ReeTag.F4.reeGamma k b) :=
     ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk⟩
-  obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_isPerfect ↥(ReeTag.F4.reeGamma k b)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_perfect_nontrivial ↥(ReeTag.F4.reeGamma k b)
   refine ⟨eR.isSimpleGroup, eR.symm x, eR.symm y, fun h => hxy ?_⟩
   simpa using congrArg eR h
 
@@ -116,7 +117,7 @@ theorem nonempty_titsQuot_equiv {k : Type} [Field k] [Finite k] [CharP k ReeTag.
     ((MulEquiv.subgroupCongr (reeFixedGroup_eq_map_reeFixed ReeTag.F4 k 0)).trans
       ((reeFixed ReeTag.F4 k 0).equivMapOfInjective _ Subtype.val_injective).symm)
   exact ⟨(e₁.trans e₂).trans ((QuotientGroup.quotientMulEquivOfEq
-    (CFSG.RankThree.PartTwo.KFacts.KS14.center_commutator_reeFixed_tits_eq_bot hk)).trans
+    (ComponentInitial.center_commutator_reeFixed_eq_bot hk)).trans
       QuotientGroup.quotientBot)⟩
 
 theorem fixGapTwF4_holds : FixGapTwF4 := by
@@ -139,10 +140,10 @@ theorem fixGapTwF4_holds : FixGapTwF4 := by
     subst hb0
     have hk2 : Nat.card k = 2 := by simpa using hk
     obtain ⟨eT⟩ := nonempty_titsQuot_equiv hk2
-    have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := gff_isSimpleGroup_tits hk2
+    have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := Sporadic.Schreier.Tits.commutator_reeFixed_simple hk2
     have : Group.IsPerfect ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) :=
       (CFSG.LieType.Simplicity.titsData k hk2).isPerfect hk2
-    obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_isPerfect ↥(commutator ↥(reeFixed ReeTag.F4 k 0))
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_perfect_nontrivial ↥(commutator ↥(reeFixed ReeTag.F4 k 0))
     refine ⟨LargeEvenCenterQuot (LargeEvenTwF4H 0 k), inferInstance, ⟨.twF4der, 0, 1⟩,
       eT.isSimpleGroup, ⟨eT.symm x, eT.symm y, fun h => hxy (by simpa using congrArg eT h)⟩,
       ⟨le_rfl, rfl, rfl⟩, ?_, ?_, ?_⟩

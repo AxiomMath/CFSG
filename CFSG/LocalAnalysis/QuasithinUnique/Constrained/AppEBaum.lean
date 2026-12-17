@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppERed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppELin2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppELoc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245NaturalMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +44,7 @@ theorem exists_u : ∃ u ∈ blockU L, u ∉ blockZ L ∧ ∀ y ∈ baum (R1 S L
     have h2 : (blockZ L).relIndex (blockU L) = q ^ 2 := hZ
     rw [h2, hidxW] at h1
     nlinarith
-  obtain ⟨u, huW, huZ⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  obtain ⟨u, huW, huZ⟩ := not_le_iff_exists_mem_notMem.mp hW
   refine ⟨u, hWU huW, huZ, fun y hy => ?_⟩
   by_cases hyQ : y ∈ baum (R1 S L) ⊓ centralizer (blockU L : Set G)
   · exact Subgroup.mem_centralizer_iff.1 hyQ.2 u (hWU huW)
@@ -55,10 +57,10 @@ theorem baum_le_R1 : baum S ≤ R1 S L := by
   have hJ : thompsonJ S ≤ baum (R1 S L) := by
     rw [← D.thompsonJ_R1]; exact C5.thompsonJ_le_baum' _
   have huJ : ∀ j ∈ thompsonJ S, u * j = j * u := fun j hj => hucomm j (hJ hj)
-  obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian S
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian S
   have huA₀ : u ∈ A₀ := C56.mem_of_isMaxElemAbelian_of_commute hA₀ huS
-    (fun a ha => (huJ a (GammaExtra.le_thompsonJ hA₀ ha)).symm) hu2
-  have huJS : u ∈ thompsonJ S := GammaExtra.le_thompsonJ hA₀ huA₀
+    (fun a ha => (huJ a (B6.le_thompsonJ hA₀ ha)).symm) hu2
+  have huJS : u ∈ thompsonJ S := B6.le_thompsonJ hA₀ huA₀
   have huΩ : u ∈ omegaOneCenterOf (thompsonJ S) :=
     Subgroup.subset_closure ⟨show u ∈ thompsonJ S ⊓ centralizer ((thompsonJ S : Subgroup G) : Set G)
       from ⟨huJS, Subgroup.mem_centralizer_iff.mpr fun j hj => (huJ j hj).symm⟩, hu2⟩
@@ -70,7 +72,7 @@ theorem baum_le_R1 : baum S ≤ R1 S L := by
     rw [← D.conjR_eq_t_of_not_mem hbS hbR, C56.conjR_eq, mem_conjSubgroup_iff]
     have e : b * u * b⁻¹ = u := by rw [← hbu]; group
     rw [e]
-    exact (C1.blockU_le_blockQ D.hL).trans (C1.blockQ_le L) huU |> fun h => by simpa using h
+    exact (H13.Ch4.G2Ru.blockU_le_blockQ D.hL).trans (Setup.Campbell.blockQ_le_self L) huU |> fun h => by simpa using h
   have huC : u ∈ centralizer (L : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun l hl => D.comm_elem l hl u hu₂
   exact huZ ⟨huU, huC⟩
@@ -102,7 +104,7 @@ theorem loc : ∃ (q : ℕ) (W : Subgroup G),
   have hKQ : L ≤ normalizer ((baum S ⊓ centralizer (blockU L : Set G) : Subgroup G) : Set G) := by
     rw [hQX]
     exact hLX.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _)
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLsh).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLsh).trans (Setup.Campbell.blockQ_le_self L)
   have hXU : L ⊔ baum S ≤ normalizer (blockU L : Set G) :=
     sup_le (C1.le_normalizer_blockU L) hBU
   have hUB : blockU L ≤ baum S :=
@@ -113,8 +115,8 @@ theorem loc : ∃ (q : ℕ) (W : Subgroup G),
   have hR1 : C5.Rank1 (baum S) (baum S ⊓ centralizer (blockU L : Set G)) (blockU L) W q :=
     { U_le_Q := hUQ
       Q_le_B := inf_le_left
-      B_le_normQ := fun _ hb => C5.mem_normalizer_inf (Subgroup.le_normalizer hb)
-        (C5.mem_normalizer_centralizer (hBU hb))
+      B_le_normQ := fun _ hb => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
+        (mem_normalizer_centralizer_of_mem (hBU hb))
       B_le_normU := hBU
       Q_eq := rfl
       W_le_U := hWU

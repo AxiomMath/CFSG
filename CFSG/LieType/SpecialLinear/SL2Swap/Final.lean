@@ -4,6 +4,8 @@ public import CFSG.LieType.SpecialLinear.SL2Swap.Collapse
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQ5
 public import CFSG.LieType.SpecialLinear.SL2Swap.Basic
 public import CFSG.LieType.SpecialLinear.SL2Swap.Faithful
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

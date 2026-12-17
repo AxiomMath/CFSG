@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankClsThree
 import CFSG.GroupTheory.PRankQuotientLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankFourLin
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankFourOrth
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -60,7 +61,7 @@ private theorem psl_K01 (hN : uc22p20rNativeGriess) (K : Type) [Group K] [Finite
   have hZ : Nat.card (Subgroup.center K) = 3 :=
     Nat.dvd_antisymm (uc22p20v_center_dvd_three_psl hN hq hodd hM) h3
   have hmod : Nat.card K' % 3 = 1 := by
-    rw [hK', uc22p20v_two_pow_mod_three_even hfeven]
+    rw [hK', two_pow_mod_three_even hfeven]
   have h1 := psl_three_two_le_pRank_three (K := K') hmod
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e] at h1
   exact ⟨rfl, hfeven, hZ, CFSG.GroupTheory.two_le_pRank_of_quotient (Subgroup.center K)
@@ -80,7 +81,7 @@ private theorem psu_K01 (hN : uc22p20rNativeGriess) (K : Type) [Group K] [Finite
   have hadd : 3 ∣ 2 ^ f + 1 := h3g.trans (Nat.gcd_dvd_right _ _)
   have hfodd : Odd f := by
     rw [← Nat.not_even_iff_odd]
-    exact fun heven => uc22p20v_not_three_dvd_add_one heven hadd
+    exact fun heven => not_three_dvd_two_pow_add_one_of_even heven hadd
   have hm6 : ¬ 6 ≤ m := by
     intro hm6
     obtain ⟨-, K', _, _, hK', ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by omega) hM
@@ -95,7 +96,7 @@ private theorem psu_K01 (hN : uc22p20rNativeGriess) (K : Type) [Group K] [Finite
 
 
 theorem k_ThreeCentralRankTwo_holds : K_ThreeCentralRankTwo := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have hN := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20r_nativeGriess
   intro K _ _ t m f hadm hM hq hodd h3 hprank
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -105,11 +106,11 @@ theorem k_ThreeCentralRankTwo_holds : K_ThreeCentralRankTwo := by
   | PSL => exact Or.inl ⟨rfl, psl_K01 hN K hadm hM hq hodd h3 h3Q⟩
   | PSU => exact Or.inr ⟨rfl, psu_K01 hN K hadm hM hq hodd h3 h3Q⟩
   | E6 =>
-    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := uc22p20v_exc_model hM (by decide)
+    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)
     have h1 := CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (by simp) hm
     omega
   | twistedE6 =>
-    obtain ⟨-, ⟨⟨-, hf, -⟩, hm⟩⟩ := uc22p20v_exc_model hM (by decide)
+    obtain ⟨-, ⟨⟨-, hf, -⟩, hm⟩⟩ := LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)
     have h1 := CFSG.SectionRank.four_le_pRank_three_of_twistedE6Model_two hf hm
     omega
   | PSp => exact (oddFree_K01 hN K hadm hM hq hodd h3 (by decide)).elim

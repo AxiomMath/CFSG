@@ -87,18 +87,6 @@ theorem le_pUMul_fixV {E : Subgroup (MulAut W)} (hq : IsQuadratic E) : E ≤ pUM
   refine ⟨fun u hu => (mem_fixV.1 hu) g hg, fun w => ?_⟩
   exact hq (Subgroup.subset_closure ⟨g, hg, w, rfl⟩)
 
-theorem zpow_apply_eq_of_apply_eq {g : MulAut W} {u : W} (hu : g u = u) (k : ℤ) :
-    (g ^ k) u = u := by
-  refine Int.induction_on k ?_ ?_ ?_
-  · exact congrArg (fun f : MulAut W => f u) (zpow_zero g)
-  · intro n ih
-    rw [zpow_add_one, MulAut.mul_apply, hu, ih]
-  · intro n ih
-    have hinv : g⁻¹ u = u := by
-      have h1 : g⁻¹ (g u) = u := MulEquiv.symm_apply_apply g u
-      rwa [hu] at h1
-    rw [zpow_sub_one, MulAut.mul_apply, hinv, ih]
-
 theorem le_fixV_zpowers_of_mem_pUMul {U : Subgroup W} {g : MulAut W} (hg : g ∈ pUMul U) :
     U ≤ fixV (Subgroup.zpowers g) := by
   obtain ⟨hg1, _⟩ := mem_pUMul.1 hg
@@ -106,18 +94,7 @@ theorem le_fixV_zpowers_of_mem_pUMul {U : Subgroup W} {g : MulAut W} (hg : g ∈
   rw [mem_fixV]
   intro x hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact zpow_apply_eq_of_apply_eq (hg1 u hu) k
-
-theorem apply_mem_fixV_zpowers_of_commute {a c : MulAut W} (hca : c * a = a * c) {u : W}
-    (hu : u ∈ fixV (Subgroup.zpowers a)) : c u ∈ fixV (Subgroup.zpowers a) := by
-  rw [mem_fixV] at hu ⊢
-  intro x hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hcomm : Commute c (a ^ k) := (show Commute c a from hca).zpow_right k
-  calc (a ^ k) (c u) = (a ^ k * c) u := rfl
-    _ = (c * a ^ k) u := by rw [← hcomm.eq]
-    _ = c ((a ^ k) u) := rfl
-    _ = c u := by rw [hu (a ^ k) hx]
+  exact w16g_zpow_apply_eq (hg1 u hu) k
 
 theorem card_fixV_sq_le_of_inverts_sq_fpf [Finite W] {ζ t : MulAut W}
     (hfpf : ∀ w : W, ζ (ζ w) = w → w = 1) (hinv : t * ζ * t⁻¹ = ζ⁻¹) :
@@ -131,7 +108,7 @@ theorem card_fixV_sq_le_of_inverts_sq_fpf [Finite W] {ζ t : MulAut W}
   have hmemC : ∀ c : W, c ∈ fixV (Subgroup.zpowers t) ↔ t c = c := fun c =>
     ⟨fun h => (mem_fixV.1 h) t (Subgroup.mem_zpowers t), fun h => mem_fixV.2 (fun x hx => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-      exact zpow_apply_eq_of_apply_eq h k)⟩
+      exact w16g_zpow_apply_eq h k)⟩
   let f : ↥(fixV (Subgroup.zpowers t)) × ↥(fixV (Subgroup.zpowers t)) → W :=
     fun p => (p.1 : W) * ζ (p.2 : W)
   have hf : Function.Injective f := by
@@ -162,24 +139,5 @@ theorem card_fixV_sq_le_of_inverts_sq_fpf [Finite W] {ζ t : MulAut W}
     exact Prod.ext (Subtype.ext hdd) (Subtype.ext hbb.symm)
   have := Nat.card_le_card_of_injective f hf
   simpa [Nat.card_prod] using this
-
-theorem eq_one_of_mem_center_of_mul_self {G : Type} [Group G] [Finite G]
-    (hodd : Odd (Nat.card (Subgroup.center G))) {ζ : G} (hζ : ζ ∈ Subgroup.center G)
-    (h2 : ζ * ζ = 1) : ζ = 1 := by
-  have key : ∀ z : Subgroup.center G, z ^ 2 = 1 → z = 1 := by
-    intro z hz2
-    have hd1 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one hz2
-    have hd2 : orderOf z ∣ Nat.card (Subgroup.center G) := orderOf_dvd_natCard z
-    have hodd' : Odd (orderOf z) := Odd.of_dvd_nat hodd hd2
-    rcases (Nat.dvd_prime Nat.prime_two).1 hd1 with h1 | h1
-    · exact orderOf_eq_one_iff.1 h1
-    · exfalso
-      rw [h1] at hodd'
-      obtain ⟨m, hm⟩ := hodd'
-      omega
-  have hz : (⟨ζ, hζ⟩ : Subgroup.center G) = 1 :=
-    key _ (Subtype.ext (by simp [pow_two, h2]))
-  have := congrArg Subtype.val hz
-  simpa using this
 
 end CFSG.HardMathSupport.Meierfrankenfeld.Proving

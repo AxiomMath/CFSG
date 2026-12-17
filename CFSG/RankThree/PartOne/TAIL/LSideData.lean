@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.TAIL.LSideSL
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Adapters.StatedSLTwoField
 
 public section
 
@@ -58,7 +59,7 @@ theorem lData_of_model {L B : Subgroup G} {n : ℕ} (hn : n = 6 ∨ n = 7)
     rcases hn with rfl | rfl
     · exact ⟨0, by norm_num, rfl⟩
     · exact ⟨1, by norm_num, rfl⟩
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two hL
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hL
   let B' : Subgroup (Matrix.SpecialLinearGroup (Fin (6 + k)) (ZMod 2)) :=
     (B.subgroupOf L).map e.toMonoidHom
   have hBL' : Nat.card (B.subgroupOf L) = 49 := by

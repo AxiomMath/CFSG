@@ -3,21 +3,14 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.FeitThompson.OddOrderTheorem
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG
-
-theorem perfect_map_eq_one {Γ : Type*} [Group Γ] [Group.IsPerfect Γ] {M : Type*} [Group M]
-    [IsMulCommutative M] (χ : Γ → M) (hχ : ∀ g h, χ (g * h) = χ g * χ h) : ∀ g, χ g = 1 := by
-  let f : Γ →* M := MonoidHom.mk' χ hχ
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  intro s
-  have h : (⟨f s, s, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h
 
 section Stable
 
@@ -111,36 +104,6 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem coe_normConj (X : Subgroup G) (y : G) (hy : y ∈ Subgroup.normalizer (X : Set G))
     (x : ↥X) : ((normConj X y hy x : ↥X) : G) = y * x * y⁻¹ := rfl
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype_of_characteristic {X : Subgroup G} (K : Subgroup ↥X)
-    [hK : K.Characteristic] {y : G} (hy : y ∈ Subgroup.normalizer (X : Set G)) :
-    y ∈ Subgroup.normalizer ((K.map X.subtype : Subgroup G) : Set G) := by
-  have hfix := Subgroup.characteristic_iff_map_eq.mp hK (normConj X y hy)
-  have hiff : ∀ k : ↥X, normConj X y hy k ∈ K ↔ k ∈ K := by
-    intro k
-    constructor
-    · intro hk
-      rw [← hfix] at hk
-      obtain ⟨k', hk', hkk⟩ := hk
-      have : k' = k := (normConj X y hy).injective hkk
-      rwa [← this]
-    · intro hk
-      rw [← hfix]
-      exact ⟨k, hk, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨normConj X y hy k, (hiff k).mpr hk, rfl⟩
-  · rintro ⟨k', hk', hz⟩
-    have hzX : z ∈ X := by
-      have h1 : y * z * y⁻¹ ∈ X := by rw [← hz]; exact k'.2
-      exact (Subgroup.mem_normalizer_iff.mp hy z).mpr h1
-    refine ⟨⟨z, hzX⟩, (hiff ⟨z, hzX⟩).mp ?_, rfl⟩
-    have : normConj X y hy ⟨z, hzX⟩ = k' := Subtype.ext hz.symm
-    rw [this]
-    exact hk'
 
 theorem exists_prime_pCore_not_centralized {X Y : Subgroup G} (hY : ⁅Y, Y⁆ = Y)
     (hXs : Group.IsSolvable ↥X) (hYX : Y ≤ Subgroup.normalizer (X : Set G))

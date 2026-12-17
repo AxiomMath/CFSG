@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.SpF2.Core
 public import CFSG.LieType.SeitzGeneration.SpF2.Config
 public import CFSG.LieType.SeitzGeneration.RootPairSpOdd
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -12,12 +13,6 @@ open Matrix CFSG.RankThree.PartOne.CTP CFSG.RankThree.Classical CFSG.RankThree.P
   CFSG.Assembly.LowTwoRank CFSG.LieType.SeitzGeneration.RootPair
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (subfieldSpHom)
-
-theorem charP_two_of_subfield_card_two {K : Type} [Field K] {k : Subfield K}
-    (hk : Nat.card k = 2) : CharP K 2 := by
-  rcases SpF2.eq_zero_or_eq_one_of_card_two hk (k.add_mem k.one_mem k.one_mem) with h | h
-  · exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (by push_cast; linear_combination h)
-  · exact absurd (by linear_combination h : (1 : K) = 0) one_ne_zero
 
 theorem subfieldPairSpF2_holds : SubfieldPairSpF2 := by
   intro K _ _ k p hp hp2 hK hk r hr A hne
@@ -70,7 +65,7 @@ theorem subfieldPairSpF2_holds : SubfieldPairSpF2 := by
     push Not at hall
     exact hv₀ (funext hall)
   have hi1 : (v₀ i : K) = 1 := by
-    rcases SpF2.eq_zero_or_eq_one_of_card_two hk (v₀ i).2 with h | h
+    rcases zero_or_one_of_mem_card_two hk (v₀ i).2 with h | h
     · exact absurd (Subtype.ext h) hi
     · exact h
   set w₀ : Fin r ⊕ Fin r → k := -(dualVec i : Fin r ⊕ Fin r → k) with hw₀def
@@ -95,8 +90,8 @@ theorem subfieldPairSpF2_holds : SubfieldPairSpF2 := by
   have hM : M = ⊤ := by
     refine sl2_eq_top_of_root_groups hp hp2 hK one_ne_zero hμ2 one_ne_zero ?_ ?_
     · intro c₁ hc₁ c₂ hc₂
-      rcases SpF2.eq_zero_or_eq_one_of_card_two hk hc₁ with rfl | rfl <;>
-        rcases SpF2.eq_zero_or_eq_one_of_card_two hk hc₂ with rfl | rfl
+      rcases zero_or_one_of_mem_card_two hk hc₁ with rfl | rfl <;>
+        rcases zero_or_one_of_mem_card_two hk hc₂ with rfl | rfl
       · rw [show (0 : K) * 1 + 0 * (μ * μ) = 0 by ring, u2_zero]; exact M.one_mem
       · rw [show (0 : K) * 1 + 1 * (μ * μ) = μ * μ by ring]; exact hmemM _ hTμ
       · rw [show (1 : K) * 1 + 0 * (μ * μ) = 1 by ring]; exact hmemM _ (hrat1 v₀)

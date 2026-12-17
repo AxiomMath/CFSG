@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.Quasithin.H13.NQS1345B
 public import CFSG.Quasithin.H13.U3L14Blk
 public import CFSG.Quasithin.Recognition.HSTypeModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.H13.StatementsL2
+import CFSG.Shared.Quasithin.H13.U3L15Core
 
 public section
 
@@ -19,20 +24,11 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem pCoreOf_le_o2Z (K : Subgroup G) : pCoreOf 2 K ≤ A6.o2Z K := by
-  intro x hx
-  have hxK : x ∈ K := LieType.BorelTits.pCoreOf_le 2 K hx
-  refine ⟨⟨x, hxK⟩, ?_, rfl⟩
-  show ((⟨x, hxK⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) ∈ center (↥K ⧸ CFSG.pCore 2 ↥K)
-  rw [(QuotientGroup.eq_one_iff _).2 ((A6.mem_pCore_iff _).2 hx)]
-  exact one_mem _
-
-omit [Finite G] in
 theorem relIndex_o2Z_of_center_eq_bot {K : Subgroup G}
     (hZK : center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) :
     (A6.o2Z K).relIndex K = Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
-  rw [le_antisymm (o2Z_le_pCoreOf_of_center hZK) (pCoreOf_le_o2Z K),
-    U3.relIndex_pCoreOf_eq_card]
+  rw [le_antisymm (o2Z_le_pCoreOf_of_center hZK) (U3.pCoreOf_le_o2Z K),
+    S15223P4.B.relIndex_pCoreOf_eq_card_quot]
 
 omit [Finite G] in
 theorem relIndex_o2Z_eq (K : Subgroup G) :
@@ -60,7 +56,7 @@ theorem card_autOn_of_type {K W : Subgroup G} (hKW : K ≤ normalizer (W : Set G
       Nat.card ↥(autOn K W) = 360) ∧
     (A6.IsHatA6 K → Nat.card ↥(autOn K W) = 360) := by
   have h1 : Nat.card ↥(autOn K W) = (A6.o2Z K).relIndex K := by
-    rw [card_autOn_eq_relIndex hKW, ← ho2Z]
+    rw [AutOn.card_autOn_eq_relIndex hKW, ← ho2Z]
   have h360 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide
@@ -72,7 +68,7 @@ theorem card_autOn_of_type {K W : Subgroup G} (hKW : K ≤ normalizer (W : Set G
     rw [h1, relIndex_o2Z_of_center_eq_bot (center_eq_bot_of_simple_types (Or.inl ⟨e⟩)),
       Nat.card_congr e.toEquiv, h60]
   · rw [h1, relIndex_o2Z_of_center_eq_bot (center_eq_bot_of_simple_types (Or.inr (Or.inl h3))),
-      card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 h3)]
+      StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 h3)]
   · obtain ⟨e⟩ := he
     rw [h1, relIndex_o2Z_of_center_eq_bot (center_eq_bot_of_simple_types (Or.inr (Or.inr ⟨e⟩))),
       Nat.card_congr e.toEquiv, h360]
@@ -84,7 +80,7 @@ theorem autOn_mulEquiv_alt {K W : Subgroup G} [IsMulCommutative ↥W] {n : ℕ} 
     (h : AlternatingNatural (V := ↥W) (autOn K W) ⊤ ⊥ n) :
     Nonempty (↥(autOn K W) ≃* ↥(alternatingGroup (Fin n))) := by
   obtain ⟨π, hπ⟩ := h
-  have hinj := hπ.injective_of_faithful (A6.altDn_faithful hn)
+  have hinj := hπ.injective_of_faithful (altDn_faithful_of_five_le hn)
   exact ⟨(MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩
 
 omit [Finite G] in
@@ -124,7 +120,7 @@ theorem card_autOn_of_module {K W : Subgroup G} [IsMulCommutative ↥W] :
     rw [Nat.card_congr e.toEquiv, h360]
   · obtain ⟨e⟩ := autOn_mulEquiv_SL32 h
     rw [Nat.card_congr e.toEquiv]
-    exact HSType.card_SL_three_two
+    exact E9P2.FinL3.card_sl3
 
 omit [Finite G] in
 theorem match13410 {K W : Subgroup G} [IsMulCommutative ↥W] (hKW : K ≤ normalizer (W : Set G))
@@ -175,12 +171,5 @@ theorem match13410 {K W : Subgroup G} [IsMulCommutative ↥W] (hKW : K ≤ norma
     · exact Or.inr (Or.inr ⟨Or.inl h, Or.inr hc⟩)
     · exact Or.inr (Or.inr ⟨Or.inr h, Or.inr hc⟩)
   · exact Or.inr (Or.inl ⟨h3, hn⟩)
-
-omit [Finite G] in
-theorem autOn_mulEquiv_of_inf_eq {K W W' : Subgroup G} (hKW : K ≤ normalizer (W : Set G))
-    (hKW' : K ≤ normalizer (W' : Set G))
-    (h : K ⊓ centralizer (W : Set G) = K ⊓ centralizer (W' : Set G)) :
-    Nonempty (↥(autOn K W) ≃* ↥(autOn K W')) :=
-  CFSG.Quasithin.InternalSec.nonempty_autOn_equiv hKW hKW' h
 
 end CFSG.Quasithin.H13.NQS134

@@ -61,6 +61,8 @@ public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.Ree.Perm
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
 public import Certificates.Data.U62Rank.Check
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 
 public section
 
@@ -80,7 +82,7 @@ theorem lieSEight_card_quot_center (hLO : LieOrderBridge) {G : Type} [Group G] [
     (hT : catalogIs (PSimple 3 J) S8.L84.isSp48) :
     Nat.card (↥J ⧸ Subgroup.center ↥J) = 1056706560 := by
   rw [Nat.card_congr (CFSG.LocalAnalysis.GLTheoremA.S171.chevIso' Nat.prime_three hJ hq).toEquiv]
-  exact lieSInn_card_sp48 hLO hT
+  exact S8.L84.ClsRed.card_sp48 hLO hT
 
 theorem lieSEight_slIndex {E : Type} [Field E] [Fintype E] {m g : ℕ} (hm : 2 ≤ m) (hg : 3 ≤ g)
     (hE : Fintype.card E = 2 ^ g) :
@@ -145,8 +147,8 @@ theorem lieSEightNoAt_linear (hLO : LieOrderBridge) :
     rw [GaloisField.card q.p q.exponent q.exponent_pos.ne']
     exact (TauCeti.PrimePower.card_def q).symm
   have hk8 : Nat.card k = 8 := hcard.trans hq8
-  have h2 : (2 : k) = 0 := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.two_eq_zero_of_natCard_pow
-    (m := 3) (by rw [hk8]; norm_num)
+  have h2 : (2 : k) = 0 := two_eq_zero_of_natCard_pow
+    (n := 3) (by rw [hk8]; norm_num)
   have eModel : (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.A n q, hv⟩).Group ≃*
       projectiveSL (n + 1) k :=
     (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL n q hv).trans

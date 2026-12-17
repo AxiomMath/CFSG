@@ -6,20 +6,15 @@ public meta import CFSG.Quasithin.Background.HMathieuCodeMask
 public meta import CFSG.Quasithin.Background.HMathieuCent
 public meta import CFSG.Monster.Code.Basis
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2202
-public import Certificates.Certificate2204
-public import Certificates.Certificate2205
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3046
 public import Certificates.Certificate3157
 public import CFSG.Quasithin.Background.HMathieuCodeCentInputs
 public import Certificates.Certificate7061
 public import Certificates.Certificate7060
-public import Certificates.Certificate7065
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,7 +99,7 @@ theorem eq_one_of_permWord_B {σ : Equiv.Perm (Fin 24)}
   have hcol : ∀ p : Fin 24,
       syndCols.getD (σ⁻¹ p) 0 = syndCols.getD p 0 ^^^ e := by
     intro p
-    refine bvec_inj (syndCols_getD_lt _ (σ⁻¹ p).2)
+    refine KC.BvecLoop.bvec_inj (syndCols_getD_lt _ (σ⁻¹ p).2)
       (Nat.xor_lt_two_pow (syndCols_getD_lt _ p.2) he) ?_
     funext i
     rw [bvec_xor, Pi.add_apply, ← B_col, ← B_col, hε']
@@ -150,7 +145,7 @@ theorem rhoC11_injective (Γ : Subgroup (Equiv.Perm (Fin 24)))
     rw [toAdd_mul, toAdd_permAct, toAdd_ofAdd] at h4
     rw [zero_smul, add_zero]
     funext p
-    exact zmod2_eq_of_add (congrFun h4 p)
+    exact CFSG.zmod2_eq_of_add_eq_zero (congrFun h4 p)
   · refine ⟨1, ?_⟩
     rw [toAdd_mul, toAdd_permAct, toAdd_ofAdd] at h4
     rw [one_smul]
@@ -182,7 +177,7 @@ theorem eq_one_of_permWord_lift22
   have hcol : ∀ p : Fin 24,
       cc10Cols.getD (σ⁻¹ p) 0 = cc10Cols.getD p 0 ^^^ e := by
     intro p
-    refine bvec_inj (cc10Cols_getD_lt _ (σ⁻¹ p).2)
+    refine KC.BvecLoop.bvec_inj (cc10Cols_getD_lt _ (σ⁻¹ p).2)
       (Nat.xor_lt_two_pow (cc10Cols_getD_lt _ p.2) he) ?_
     funext j
     rw [bvec_xor, Pi.add_apply, ← lift22_col, ← lift22_col, hε']
@@ -257,7 +252,7 @@ theorem rhoC10_mog22plus_injective :
     rw [toAdd_mul, toAdd_permAct, toAdd_ofAdd] at h4
     rw [zero_smul, add_zero]
     funext p
-    exact zmod2_eq_of_add (congrFun h4 p)
+    exact CFSG.zmod2_eq_of_add_eq_zero (congrFun h4 p)
   · refine ⟨1, ?_⟩
     rw [toAdd_mul, toAdd_permAct, toAdd_ofAdd] at h4
     rw [one_smul]
@@ -277,7 +272,7 @@ theorem range_rhoC10_mog22 : (rhoC10 mog22 mog22_le_mog22plus).range =
 theorem normalizer_rhoC10_mog22 :
     Subgroup.normalizer ((rhoC10 mog22 mog22_le_mog22plus).range : Set (MulAut W10)) =
       (rhoC10 mog22plus le_rfl).range := by
-  have := finite_mulAut W10
+  have := finite_mulAut_of_finite W10
   rw [range_rhoC10_mog22]
   refine normalizer_map_eq _ rhoC10_mog22plus_injective _ ?_ ?_
   · rw [← range_rhoC10_mog22]
@@ -285,7 +280,7 @@ theorem normalizer_rhoC10_mog22 :
   · rw [card_mulAut_congr ((Subgroup.subgroupOfEquivOfLe mog22_le_mog22plus).trans mog22EquivM22),
       card_mog22plus]
     have h := CFSG.Sporadic.Schreier.m22_mulAut_card
-    rw [CFSG.Sporadic.Schreier.m22_card] at h
+    rw [CFSG.Sporadic.Mathieu.card_M22] at h
     exact h
 
 theorem range_rhoC11_eq_map_top (Γ : Subgroup (Equiv.Perm (Fin 24))) (hΓ : Γ ≤ AutPerm) :
@@ -295,7 +290,7 @@ theorem range_rhoC11_eq_map_top (Γ : Subgroup (Equiv.Perm (Fin 24))) (hΓ : Γ 
 theorem normalizer_rhoC11_mog23 :
     Subgroup.normalizer ((rhoC11 mog23 inf_le_left).range : Set (MulAut W11)) =
       (rhoC11 mog23 inf_le_left).range := by
-  have := finite_mulAut W11
+  have := finite_mulAut_of_finite W11
   have hcard : Nat.card (MulAut ↥(⊤ : Subgroup ↥mog23)) ≤ Nat.card ↥mog23 := by
     rw [card_mulAut_congr (Subgroup.topEquiv.trans mog23EquivM23)]
     have h := CFSG.Sporadic.Schreier.m23_mulAut_card
@@ -309,11 +304,11 @@ theorem normalizer_rhoC11_mog23 :
 theorem normalizer_rhoC11_autPerm :
     Subgroup.normalizer ((rhoC11 AutPerm le_rfl).range : Set (MulAut W11)) =
       (rhoC11 AutPerm le_rfl).range := by
-  have := finite_mulAut W11
+  have := finite_mulAut_of_finite W11
   have hcard : Nat.card (MulAut ↥(⊤ : Subgroup ↥AutPerm)) ≤ Nat.card ↥AutPerm := by
     rw [card_mulAut_congr (Subgroup.topEquiv.trans autPermEquivM24')]
     have h := CFSG.Sporadic.Schreier.m24_mulAut_card
-    rw [CFSG.Sporadic.Schreier.m24_card] at h
+    rw [CFSG.Sporadic.Mathieu.card_M24] at h
     rw [card_AutPerm]
     exact h
   have h := normalizer_map_eq (rhoC11 AutPerm le_rfl) (rhoC11_injective _ _) ⊤

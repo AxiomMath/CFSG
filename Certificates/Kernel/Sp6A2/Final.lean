@@ -7,6 +7,8 @@ public import Certificates.Kernel.Sp6A2.ChecksS3
 public import Certificates.Kernel.Sp6A2.ChecksD
 public import Certificates.Kernel.Sp6Two.Final
 public import Certificates.Kernel.Sp62.Final
+import CFSG.Init.Data.List.FinRange
+import CFSG.Init.Prelude
 
 public section
 
@@ -271,7 +273,7 @@ theorem cen_799751 {a t : List ℕ} {A T : ℕ} (ha : canon6 a = true ∧ pk a =
     countP_comm (hi := 11) (CFSG.KD.Sp6Two.size_of_closureOK c7_799751.1) c7_799751.2
       (mulE (mulE v8 ht) v8)
       (by decide)]
-  simp only [nIf_eq']
+  simp only [nIf_eq]
 
 theorem dPair_799751 {a t : List ℕ} {A T : ℕ} (ha : canon6 a = true ∧ pk a = A)
     (ht : canon6 t = true ∧ pk t = T) (h : dF CFSG.KD.Sp62.REC REC 17715 5661 A T = true) :

@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B2.FixFourS45
 public import CFSG.Walter.W67.JR.OutRigid
 public import CFSG.Walter.ReeOrder.JTFinal
 public import CFSG.GH74.Generic.BProg.B3.Obs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -44,7 +45,7 @@ section Ree
 theorem finite_of_qShape4 {T : Type} [Group T] (h : QShape4 T) : Finite T := by
   obtain ⟨f, hf⟩ := h
   obtain ⟨a, K, _, _, _, -, -, ⟨e⟩⟩ :=
-    B1.PilotS4.ree_model_data' (B1.PilotS4.reeTitsModel_of_lieModel hf)
+    B1.PilotS4.ree_model_data' (ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf)
   have : Finite (CFSG.LieType.Ree.ReeTag.G2.reeGamma K a) := by
     have := CFSG.LieType.Chevalley.finite_modGL (τ := CFSG.LieType.Ree.ReeTag.G2.tag) (K := K)
     infer_instance
@@ -67,7 +68,7 @@ theorem exists_jrGroup {T : Type} [Group T] [Finite T] (h : QShape4 T) {z : T} (
             f := f
             p_ne_two := by norm_num
             f_pos := by omega
-            index_ne_two := fun N _ => CFSG.Walter.index_ne_two_of_isSimpleGroup hnonab N
+            index_ne_two := fun N _ => index_ne_two_of_simple hnonab N
             card_sylow := fun P => (hE8.all P).2
             elementary_sylow := fun P => (hE8.all P).1
             J := z

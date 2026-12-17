@@ -29,7 +29,6 @@ import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.Monster.B.Geometry.CoxeterWords
 import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.A1Action
 import CFSG.RankThree.PartOne.KE.A1Levi
 import CFSG.RankThree.PartOne.KE.A1TwistedE6
@@ -41,6 +40,7 @@ import CFSG.RankThree.PartOne.KE.ThreeA1Group
 import CFSG.RankThree.PartOne.KGD.D4Frame
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,40 +52,19 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 
-private theorem root_coeff_one : ∀ α ∈ rootFinset Tag.E6, -2 ≤ α 1 ∧ α 1 ≤ 2 := by
-  decide +kernel
-
 private theorem root_coeff_three : ∀ α ∈ rootFinset Tag.E6, α 1 = 0 → -1 ≤ α 3 ∧ α 3 ≤ 1 := by
   decide +kernel
-
-private theorem card_root_coeff_one :
-    ((rootFinset Tag.E6).filter fun α => α 1 = 0).card = 30 := by
-  decide +kernel
-
-private theorem coeff_one_eq_zero {α : Fin Tag.E6.rank → ℤ}
-    (hα : IsRoot Tag.E6 α) (h : (3 : ℤ) ∣ α 1) : α 1 = 0 := by
-  have := root_coeff_one α (mem_rootFinset.2 hα)
-  omega
 
 private theorem rootChar_mulSingle {Ω : Type} [Field Ω] (j : Fin Tag.E6.rank) (c : Ωˣ)
     (v : Fin Tag.E6.rank → ℤ) : rootChar (Pi.mulSingle j c) v = c ^ v j := by
   rw [rootChar, Finset.prod_eq_single j (fun i _ hij => by rw [Pi.mulSingle_eq_of_ne hij, one_zpow])
     (fun h => absurd (Finset.mem_univ j) h), Pi.mulSingle_eq_same]
 
-private theorem rootChar_mul_tuple {Ω : Type} [Field Ω] (a b : Fin Tag.E6.rank → Ωˣ)
-    (v : Fin Tag.E6.rank → ℤ) : rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 private theorem rootChar_xtd {Ω : Type} [Field Ω] (ω : Ωˣ) (v : Fin Tag.E6.rank → ℤ) :
     rootChar (Pi.mulSingle 1 ω * Pi.mulSingle 3 (ω ^ 2) : Fin Tag.E6.rank → Ωˣ) v =
       ω ^ (v 1 + 2 * v 3) := by
-  rw [rootChar_mul_tuple, rootChar_mulSingle, rootChar_mulSingle, ← zpow_natCast, ← zpow_mul,
+  rw [ExcFrames.rootChar_mul_E6, rootChar_mulSingle, rootChar_mulSingle, ← zpow_natCast, ← zpow_mul,
     ← zpow_add]
-  norm_num
-
-private theorem zpow_eq_one_iff_three {Ω : Type} [Field Ω] {ω : Ωˣ} (hω : orderOf ω = 3)
-    (k : ℤ) : ω ^ k = 1 ↔ (3 : ℤ) ∣ k := by
-  rw [← orderOf_dvd_iff_zpow_eq_one, hω]
   norm_num
 
 private def fixTwo : Subgroup (WeylGroup Tag.E6) where
@@ -114,7 +93,7 @@ private theorem fixTwo_of_stab
     rw [kernelRoots_rootCharHom]
     ext α
     simp only [Set.mem_ofPred_eq, Finset.coe_filter, mem_rootFinset, rootChar_mulSingle,
-      zpow_eq_one_iff_three hω]
+      zpow_eq_one_iff_three_dvd hω]
     exact ⟨fun h => ⟨h.1, coeff_one_eq_zero h.1 h.2⟩, fun h => ⟨h.1, h.2 ▸ dvd_zero 3⟩⟩
   have hk : (kernelRoots (rootCharHom (Pi.mulSingle 1 ω : Fin Tag.E6.rank → Ωˣ))).ncard ∈
       ({22, 30, 40} : Set ℕ) := by
@@ -125,7 +104,7 @@ private theorem fixTwo_of_stab
     rintro _ ⟨u, i, hu, rfl⟩ v
     have hu1 : (u • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) 1 = 0 := by
       obtain ⟨hr, hc⟩ := hu
-      rw [rootChar_mulSingle, zpow_eq_one_iff_three hω] at hc
+      rw [rootChar_mulSingle, zpow_eq_one_iff_three_dvd hω] at hc
       exact coeff_one_eq_zero hr hc
     rw [mul_smul, mul_smul, simple_smul, reflect, smul_sub, smul_inv_smul, smul_comm u]
     simp [hu1]
@@ -242,7 +221,7 @@ private theorem torus_le_thirdTorus_sup_blockGroup
       rootDiagUnit Tag.E6 (fun i => s ^ corootPair (Pi.single j 1) (Pi.single i 1)) ∈
         blockGroup Ω := by
     intro j s h1 h3
-    rw [← rootSL2_HSL_eq (isRoot_single _ _)]
+    rw [← LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (isRoot_single _ _)]
     have hn : -(Pi.single j 1 : Fin Tag.E6.rank → ℤ) ∈ blockRoots := by
       obtain ⟨hr, h1', h3'⟩ := hroot j h1 h3
       exact ⟨IsRoot.neg hr, by simp [h1'], by simp [h3']⟩
@@ -292,8 +271,8 @@ theorem mem_thirdTorus_sup_blockGroup_of_commute
     rintro α ⟨hα, hχ⟩
     have hc1 := hχ _ (Set.mem_insert _ _)
     have hc2 := hχ _ (Set.mem_insert_of_mem _ rfl)
-    rw [rootChar_mulSingle, zpow_eq_one_iff_three hω] at hc1
-    rw [rootChar_xtd, zpow_eq_one_iff_three hω] at hc2
+    rw [rootChar_mulSingle, zpow_eq_one_iff_three_dvd hω] at hc1
+    rw [rootChar_xtd, zpow_eq_one_iff_three_dvd hω] at hc2
     have h0 := coeff_one_eq_zero hα hc1
     have hb := root_coeff_three α (mem_rootFinset.2 hα) h0
     refine ⟨hα, h0, ?_⟩
@@ -322,7 +301,7 @@ theorem mem_thirdTorus_sup_blockGroup_of_commute
       rw [rootChar_xtd, rootChar_xtd] at h
       have h' : ω ^ (((w • v) 1 + 2 * (w • v) 3) - (v 1 + 2 * v 3)) = 1 := by
         rw [zpow_sub, h, mul_inv_cancel]
-      rw [zpow_eq_one_iff_three hω, hP v] at h'
+      rw [zpow_eq_one_iff_three_dvd hω, hP v] at h'
       omega
   have hS : ∀ α ∈ blockRoots, IsRoot Tag.E6 α := fun α h => h.1
   have hSn : ∀ α ∈ blockRoots, -α ∈ blockRoots := fun α ⟨hr, h1', h3'⟩ =>

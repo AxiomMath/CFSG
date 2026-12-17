@@ -5,6 +5,7 @@ import CFSG.LinearAlgebra.CubeRootBlock
 import CFSG.ClassicalGroups.Symplectic.StandardForm
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical.Frame
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.ClassicalGroups.Symplectic
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (ofSymplecticMat)
 open Matrix
 open LinearMap (BilinForm)
-
-private theorem k328r7c_perfect_hom_eq_one {G : Type*} [Group G] [Group.IsPerfect G]
-    {A : Type*} [CommGroup A] (f : G →* A) : f = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : IsMulCommutative f.range := isMulCommutative_iff.mpr fun a b =>
-    Subtype.ext (by simp only [Subgroup.coe_mul]; exact mul_comm _ _)
-  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  ext x
-  exact congrArg Subtype.val
-    (Subsingleton.elim (⟨f x, MonoidHom.mem_range.mpr ⟨x, rfl⟩⟩ : f.range)
-      ⟨1, MonoidHom.mem_range.mpr ⟨1, f.map_one⟩⟩)
 
 private theorem k328r7c_no_cube_root (F : Type) [Field F] [Fintype F] [DecidableEq F] (hF : Fintype.card F = 8) (t : F)
     (h : t ^ 2 + t + 1 = 0) : False := by
@@ -297,7 +287,7 @@ private theorem k328r7c_detHom_eq_one (F : Type) [Field F] [Fintype F] [Decidabl
     (hXc : X ≤ Subgroup.centralizer ({z} : Set (GL (Fin 3 ⊕ Fin 3) F)))
     (hXperf : ⁅X, X⁆ = X) : k328r7c_detHom F X z hXc = 1 := by
   have : Group.IsPerfect X := Subgroup.isPerfect_iff.mpr hXperf
-  exact k328r7c_perfect_hom_eq_one (k328r7c_detHom F X z hXc)
+  exact perfect_hom_to_commutative_eq_one (k328r7c_detHom F X z hXc)
 
 private theorem k328r7c_omega_sq_eq (F : Type) [Field F] [Fintype F] [DecidableEq F] :
     (QuadraticAlgebra.omega : QuadraticAlgebra F 1 1) ^ 2 =
@@ -626,7 +616,7 @@ private theorem k328r7c_conj (F : Type) [Field F] [Fintype F] [DecidableEq F] [C
   have hform : (spForm 3 F).comp (Matrix.toLin' M) (Matrix.toLin' M) = spForm 3 F := by
     apply LinearMap.BilinForm.ext_basis (Pi.basisFun F (Fin 3 ⊕ Fin 3))
     intro i j
-    rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       Pi.basisFun_apply, Pi.basisFun_apply, Matrix.mulVec_single_one, Matrix.mulVec_single_one,
       hMcol, k328r7c_spForm_single]
     exact (hspJ i j).symm
@@ -635,7 +625,7 @@ private theorem k328r7c_conj (F : Type) [Field F] [Fintype F] [DecidableEq F] [C
     intro x y
     rw [hg₀coe]
     have h := congrArg (fun B : BilinForm F (k328r7c_V F) => B x y) hform
-    simpa only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using h
+    simpa only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have hzsq : ∀ x : k328r7c_V F,
       ((z : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) *
           (z : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F)) *ᵥ x =

@@ -10,10 +10,6 @@ namespace CFSG.StandardType.Line63.H5
 
 open CFSG.Assembly CFSG.StandardType
 
-theorem isPGroup_three_of_isElemAbelian {X : Type*} [Group X] {E : Subgroup X}
-    (hE : CFSG.Open.IsElemAbelian 3 E) : IsPGroup 3 E :=
-  fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
-
 theorem exists_sylow_lift {H Q : Type*} [Group H] [Finite H] [Group Q] (π : H →* Q)
     (hker : IsPGroup 2 π.ker) {Sbar : Subgroup Q} (hS : IsPGroup 3 Sbar)
     (hSr : Sbar ≤ π.range) {B : Subgroup H} (hB : IsPGroup 3 B) (hBS : B.map π ≤ Sbar) :

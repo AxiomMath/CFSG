@@ -90,7 +90,7 @@ theorem b_mem_upperP_two_of_relIndex_eq_two
     intro s hs
     have he : c.s.h.a * c.b * (s * (c.s.h.a * c.b) * s⁻¹) ∈ zpowers c.s.h.a := by
       rw [← c.s.C_eq]
-      refine mem_inf.mpr ⟨mul_mem hpP (Six.conj_mem_P c.s.h hs hpP),
+      refine mem_inf.mpr ⟨mul_mem hpP (Hyp52.conj_mem_P_aux c.s.h hs hpP),
         mem_centralizer_iff.mpr fun v hv => ?_⟩
       exact (mul_conj_comm_of_index_two hidx' hpS hpH hpc hpp hs hv).symm
     have hq : s * (c.s.h.a * c.b) * s⁻¹ =

@@ -71,7 +71,7 @@ theorem mem_Cen_of_normalizes_pow
     (hp : p = 7 ∨ p = 13) {Y : Subgroup G} (hYL : Y ≤ Ls s) (hY : Nat.card Y = p) {g : G}
     (hg : g ∈ Subgroup.normalizer (Y : Set G)) {k : ℕ} (hk : g ^ p ^ k = 1) : g ∈ Cen s := by
   have hgS : g ∈ Subgroup.normalizer (M.S0 : Set G) :=
-    mem_normalizer_of_conj_mem fun a ha => M.conj_mem_S0_of_normalizes hs hs1 hp hYL hY hg ha
+    A4.mem_normalizer_of_conj_mem fun a ha => M.conj_mem_S0_of_normalizes hs hs1 hp hYL hY hg ha
   have h1 : orderOf (autNHom M.S0 ⟨g, hgS⟩) ∣ p ^ k := by
     refine (orderOf_map_dvd _ _).trans (orderOf_dvd_of_pow_eq_one ?_)
     exact Subtype.ext (by simpa using hk)
@@ -100,7 +100,7 @@ theorem card_of_sylow_Ls
     Nat.card Y = p := by
   obtain ⟨Q, hQ⟩ := hYQ
   have : Fact p.Prime := ⟨by rcases hp with rfl | rfl <;> norm_num⟩
-  rw [← card_subgroupOf_of_le hYL, ← hQ, Q.card_eq_multiplicity, M.card_Ls hs hs1]
+  rw [← GH74.GLS.TwoThin.card_subgroupOf_eq hYL, ← hQ, Q.card_eq_multiplicity, M.card_Ls hs hs1]
   rcases hp with rfl | rfl
   · rw [factorization_29120_seven, pow_one]
   · rw [factorization_29120_thirteen, pow_one]
@@ -123,9 +123,9 @@ theorem exists_sylow_Y
     exact Subgroup.mem_subgroupOf.mp hxS
   have : Group.IsNilpotent Q := hQ.isNilpotent
   obtain ⟨q, hqN, hqS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent S hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent S hlt)
   have hqY : (q : G) ∈ Subgroup.normalizer (Y : Set G) := by
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
     have hyS : (⟨y, hle hy⟩ : Q) ∈ S := Subgroup.mem_subgroupOf.mpr hy
     have h := (Subgroup.mem_normalizer_iff.mp hqN _).mp hyS
     rw [hSdef, Subgroup.mem_subgroupOf] at h
@@ -193,7 +193,7 @@ theorem card_autG_Y
     rw [IsCyclic.card_mulAut, hY, Nat.totient_prime hpp]
   have hR : Nat.card (autNHom Y).range ∣ p - 1 := hAut ▸ Subgroup.card_subgroup_dvd_card _
   obtain ⟨l, -, hlY, hlc⟩ := M.exists_conj_three hs hs1 hp hYL hY
-  have hgN : l * M.bel * l⁻¹ ∈ Subgroup.normalizer (Y : Set G) := mem_normalizer_of_conj_mem hlY
+  have hgN : l * M.bel * l⁻¹ ∈ Subgroup.normalizer (Y : Set G) := A4.mem_normalizer_of_conj_mem hlY
   have h3 : orderOf (autNHom Y ⟨l * M.bel * l⁻¹, hgN⟩) = 3 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     refine orderOf_eq_prime ?_ ?_
@@ -218,7 +218,7 @@ theorem card_autG_Y
     · exact (M.normalizer_Ls_thirteen hs hs1 P).1
   have hNY : ∀ x : Subgroup.normalizer ((P : Subgroup (Ls s)) : Set (Ls s)),
       ((x : Ls s) : G) ∈ Subgroup.normalizer (Y : Set G) := fun x =>
-    mem_normalizer_of_conj_mem fun y hy => by
+    A4.mem_normalizer_of_conj_mem fun y hy => by
       have hyP : (⟨y, hYL hy⟩ : Ls s) ∈ (P : Subgroup (Ls s)) := Subgroup.mem_subgroupOf.mpr hy
       have h : (x : Ls s) * ⟨y, hYL hy⟩ * (x : Ls s)⁻¹ ∈ Y.subgroupOf (Ls s) :=
         (Subgroup.mem_normalizer_iff.mp x.2 _).mp hyP
@@ -241,7 +241,7 @@ theorem card_autG_Y
       intro y hy
       exact comm_Y hp hY h hy
   have hcardK : Nat.card ((autNHom Y).comp f).ker = p := by
-    rw [hker, card_subgroupOf_of_le Subgroup.le_normalizer, hPc, card_subgroupOf_of_le hYL, hY]
+    rw [hker, GH74.GLS.TwoThin.card_subgroupOf_eq Subgroup.le_normalizer, hPc, GH74.GLS.TwoThin.card_subgroupOf_eq hYL, hY]
   have hrange : Nat.card ((autNHom Y).comp f).range = (p - 1) / 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ((autNHom Y).comp f).ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange ((autNHom Y).comp f)).toEquiv,
@@ -288,7 +288,7 @@ theorem lemma_J210
       IsCyclic (autNHom Y).range ∧ Nat.card (autNHom Y).range = p - 1) := by
   have hY := M.card_of_sylow_Ls hs hs1 hp hYL hYQ
   refine ⟨⟨M.exists_sylow_Y hs hs1 hp hYL hY, hY⟩, fun g hg =>
-    mem_normalizer_of_conj_mem fun a ha => M.conj_mem_S0_of_normalizes hs hs1 hp hYL hY hg ha,
+    A4.mem_normalizer_of_conj_mem fun a ha => M.conj_mem_S0_of_normalizes hs hs1 hp hYL hY hg ha,
     le_antisymm ?_ ?_, isCyclic_autG_Y hp hY, M.card_autG_Y hs hs1 hp hYL hY⟩
   · refine sup_le (fun y hy => ?_) (M.S0_le_centralizer hs hs1 hYL)
     rw [Subgroup.mem_centralizer_iff]

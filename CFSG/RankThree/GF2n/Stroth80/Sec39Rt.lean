@@ -78,23 +78,9 @@ theorem Ctx.CQt_conj (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M)
   show x ∈ CQt Q Z (conjSubgroup m (LB M Q B)) ↔ _
   rw [hc.mem_CQt_conj_iff hm, h35]
   have hZm : conjSubgroup m (B ⊔ Z : Subgroup G) = conjSubgroup m B ⊔ Z := by
-    rw [conjSubgroup_sup', hc.conj_Z_eq hm]
+    rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hm]
   rw [← hZm]
   exact mem_conjSubgroup.symm
-
-omit [Finite G] in
-theorem isElemAbelian_two_closure {T : Set G} (hcomm : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x)
-    (hsq : ∀ x ∈ T, x ^ 2 = 1) : CFSG.Open.IsElemAbelian 2 (Subgroup.closure T) := by
-  have hc : IsMulCommutative (Subgroup.closure T) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm x hx y hy
-  refine ⟨hc, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hsq x hx
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 theorem Ctx.Vt_isElemAbelian (hc : Ctx M Q Z B)
     (h35 : CQt Q Z (LB M Q B) = ((B ⊔ Z : Subgroup G) : Set G)) {t : G} (ht : t ∈ LB M Q B)
@@ -108,8 +94,8 @@ theorem Ctx.Vt_isElemAbelian (hc : Ctx M Q Z B)
     exact Subgroup.subset_closure (Or.inr ⟨m, hm, htm, hx⟩)
   have hTV : ∀ x ∈ T, x ∈ Vt M (LB M Q B) B Z t := by
     rintro x (hx | ⟨m, hm, htm, hx⟩)
-    · exact sec39_Z_le_Vt hx
-    · exact sec39_conjB_le_Vt hm htm hx
+    · exact aux_Z_le_Vt hx
+    · exact aux_le_Vt hm htm hx
   have hcomm : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := fun x hx y hy =>
     hc.Vt_comm (fun m hm => hc.CQt_conj hm h35) ht htQ x (hTV x hx) y (hTV y hy)
   have hsq : ∀ x ∈ T, x ^ 2 = 1 := by
@@ -133,7 +119,7 @@ theorem Ctx.not_Rt_le_CN (hc : Ctx M Q Z B)
   have hBle : conjSubgroup m B ≤ Z ⊔ B := by
     rw [sup_comm]
     intro v hv
-    have hvV : v ∈ Vt M (LB M Q B) B Z t := sec39_conjB_le_Vt hm htm hv
+    have hvV : v ∈ Vt M (LB M Q B) B Z t := aux_le_Vt hm htm hv
     have hvC : v ∈ CQt Q Z (LB M Q B) :=
       ⟨hc.Vt_le_Q t hvV, fun l hl =>
         (Ctx.mem_CN.mp (hle (le_Rt (M := M) (LB M Q B) ht hl))).2 v hvV⟩
@@ -143,9 +129,21 @@ theorem Ctx.not_Rt_le_CN (hc : Ctx M Q Z B)
   have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
   have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
   have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
   have h : conjSubgroup m (LB M Q B) = LB M Q B := by
     rw [← hc.LB_conj hm, ← hpB, hc.LB_conj hpM, hLp]
   exact h.le
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem endgO_Q_le_CN {G : Type} [Group G] [Finite G]
+    {M Q Z B : Subgroup G} (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) :
+    Q ≤ hc.CN t :=
+  fun _x hx => Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hx, fun _v hv =>
+    hc.hyp.toHyp79.comm_mem_V hx (hc.Vt_le_Q t hv)⟩
 
 end CFSG.RankThree.GF2n.Stroth80

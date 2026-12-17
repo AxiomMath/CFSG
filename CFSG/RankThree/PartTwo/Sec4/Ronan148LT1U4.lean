@@ -6,6 +6,14 @@ import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofU4Inner
 import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofE27
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LValid
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -28,8 +36,8 @@ open TauCeti (PrimePower LieTypeIndex ValidLieTypeIndex)
 section Blocks
 
 open CFSG.RankThree.PartOne.KFU (diagU diagU_val apply_eq_zero_of_commute_diagU)
-open CFSG.RankThree.PartTwo.Sec21.Item2130Res4Proof (blk3SU blk3SUEquiv mem_blk3SU_of
-  blk3SU_le_uS blk3SU_le_centralizer mem_blk3SU_diagonal pattern_of_commute statedSU_eq_uS)
+open CFSG.RankThree.PartTwo.Sec21.Item2130Res4Proof (blk3SU blk3SUEquiv mem_blk3SU_of blk3SU_le_uS
+  blk3SU_le_centralizer mem_blk3SU_diagonal statedSU_eq_uS)
 open CFSG.RankThree.PartTwo.Sec21.U4OddLines (blk2 blkGL2 coe_blkGL2 blkSU2 dvecD0
   blkSU2_le_centralizer nonempty_blkSU2_mulEquiv mem_blkSU2_of)
 open CFSG.RankThree.PartTwo.Sec4.Item419Res3 (blk2L blkGL2L coe_blkGL2L blkSU2L dvecC centC
@@ -140,7 +148,7 @@ theorem u4Odd_caseB {n : ℕ} (h : UnitaryFieldData 2 n L) (hn : 2 ≤ n) {ω : 
   obtain ⟨hq, hcard⟩ := (sl2_block_facts h (nonempty_blkSU2_mulEquiv h)).1 hn
   have h3N : 3 ∣ Nat.card (blkSU2 n L) := by
     rw [hcard]
-    exact Dvd.dvd.mul_left (Res419Two.three_dvd_two_pow_sq_sub_one n) _
+    exact Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _
   exact eq_bot_of_le_quasisimple hK₂N hBC hs hq h3N hperf h3
 
 theorem u4Odd_caseC {n : ℕ} (h : UnitaryFieldData 2 n L) (hn : 2 ≤ n) {ω : Lˣ}
@@ -150,7 +158,7 @@ theorem u4Odd_caseC {n : ℕ} (h : UnitaryFieldData 2 n L) (hn : 2 ≤ n) {ω : 
   have := h.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CharP h.fixedField 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq h.card_fixedField
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' h.card_fixedField
   have hM : blkSU2 n L ⊔ blkSU2L n L ≤ centC n L ω :=
     sup_le (blkSU2_le_centC h ω) (blkSU2L_le_centC h ω)
   have hK₂M : K₂ ≤ blkSU2 n L ⊔ blkSU2L n L := by
@@ -222,14 +230,14 @@ theorem u4Odd_caseC {n : ℕ} (h : UnitaryFieldData 2 n L) (hn : 2 ≤ n) {ω : 
   obtain ⟨hqN₂, hcardN₂⟩ := (sl2_block_facts h (nonempty_blkSU2L_mulEquiv h)).1 hn
   have hZ₁ : Subgroup.center (blkSU2 n L) = ⊥ := by
     obtain ⟨φ⟩ := nonempty_blkSU2_mulEquiv h
-    exact center_eq_bot_of_mulEquiv φ Sec19.Item19Res2Proof.center_sl2_eq_bot
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ center_SL2_eq_bot'
   have hZ₂ : Subgroup.center (blkSU2L n L) = ⊥ := by
     obtain ⟨φ⟩ := nonempty_blkSU2L_mulEquiv h
-    exact center_eq_bot_of_mulEquiv φ Sec19.Item19Res2Proof.center_sl2_eq_bot
-  have hX : IsSimpleGroup (blkSU2 n L) := isSimpleGroup_of_isQuasisimple_center hqN₁ hZ₁
-  have hY : IsSimpleGroup (blkSU2L n L) := isSimpleGroup_of_isQuasisimple_center hqN₂ hZ₂
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ center_SL2_eq_bot'
+  have hX : IsSimpleGroup (blkSU2 n L) := Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hqN₁ hZ₁
+  have hY : IsSimpleGroup (blkSU2L n L) := Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hqN₂ hZ₂
   have h3q : 3 ∣ 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-    Dvd.dvd.mul_left (Res419Two.three_dvd_two_pow_sq_sub_one n) _
+    Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _
   let eH : ↥H ≃* ↥K₂ :=
     (Subgroup.equivMapOfInjective H Φ hΦinj).trans (MulEquiv.subgroupCongr hmapK)
   apply h3
@@ -273,7 +281,7 @@ theorem u4OddInner_noSz {n : ℕ} (hodd : Odd n) (hn2' : 2 ≤ n) {S : Type} [Gr
   have hU : UnitaryFieldData 2 n Lf :=
     ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have := hU.finite
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hodd
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hodd
   have hFexp : ∀ y ∈ Subgroup.zpowers x, y ^ 3 = 1 := by
     intro y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -296,9 +304,9 @@ theorem u4OddInner_noSz {n : ℕ} (hodd : Odd n) (hn2' : 2 ≤ n) {S : Type} [Gr
     rw [← ψ.apply_symm_apply x, h1, map_one]
   have hdvd : 3 ∣ Nat.card Lf - 1 := by
     rw [hU.card]
-    have h4 := Res419Two.three_dvd_two_pow_sq_sub_one n
+    have h4 := three_dvd_sq_sub_one n
     rwa [← pow_mul, mul_comm] at h4
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   obtain ⟨π, ω, hω3, hω1, hnf⟩ := Item419Res3.exists_perm_normal_form hζ hv3 hvp hv1
   have hω2 : ω ≠ ω⁻¹ := by
     intro hh
@@ -390,7 +398,7 @@ theorem three_dvd_card_unitarySU_four {k : ℕ} {F : Type} [Field F] (h₀ : Uni
     3 ∣ Nat.card (unitarySU 2 k F 4) := by
   rw [Item419Res3.card_unitarySU_four h₀]
   exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (Dvd.dvd.mul_right
-    (Res419Two.three_dvd_two_pow_sq_sub_one k) _) _) _
+    (three_dvd_sq_sub_one k) _) _) _
 
 section Row
 
@@ -405,7 +413,7 @@ theorem kT1_seven_SU4 (n : ℕ) (hn : 1 ≤ n) : RowOf143 (projSU 4 2 n) := by
     (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.unitary_classical_model_schreier
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 _ hv (eS.trans eX))).2
   have hZ : Subgroup.center S = ⊥ :=
-    center_eq_bot_of_mulEquiv eS (Sec4.RonanK432.center_projSU_four_two_eq_bot hn)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eS (Sec4.RonanK432.center_projSU_four_two_eq_bot hn)
   refine row143_of_inner_kgroup hs hna
     (fun P _ hPp _ => le_inner_of_perfect_outSolvable hOut P hPp)
     fun β hβ Y hY hsn _ hp h3Y => ?_
@@ -436,7 +444,7 @@ theorem kT1_seven_SU4 (n : ℕ) (hn : 1 ≤ n) : RowOf143 (projSU 4 2 n) := by
       hY hsn h3Y
   by_cases hin : IsInnerAut β
   · obtain ⟨s, rfl⟩ := hin
-    have hinj := conj_injective_of_center_eq_bot hZ
+    have hinj := conj_inj_of_center_bot hZ
     have hs3 : s ^ 3 = 1 := hinj (by rw [map_pow, hβ, map_one])
     have hs1 : s ≠ 1 := fun h => hβ1 (by rw [h, map_one])
     rcases Nat.even_or_odd n with hev | hodd
@@ -476,10 +484,10 @@ theorem kT1_seven_SU4 (n : ℕ) (hn : 1 ≤ n) : RowOf143 (projSU 4 2 n) := by
           calc 4 = 2 ^ 2 := by norm_num
             _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
         have hNq : IsQuasisimple N := CFSG.LocalCores.isQuasisimple_of_mulEquiv ι'.symm
-          (RonanKChevTwo.SpFour.isQuasisimple_sl2 h4)
+          (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
         have h3N : 3 ∣ Nat.card N := by
-          rw [Nat.card_congr ι'.toEquiv, card_SL_two, hFm]
-          exact Dvd.dvd.mul_left (Res419Two.three_dvd_two_pow_sq_sub_one m) _
+          rw [Nat.card_congr ι'.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hFm]
+          exact Dvd.dvd.mul_left (three_dvd_sq_sub_one m) _
         exact eq_bot_of_le_quasisimple hYN hNC hsn hNq h3N hp h3Y
       have hn2' : 2 ≤ n := by obtain ⟨j, rfl⟩ := hev; omega
       rcases hres with h | h
@@ -493,7 +501,7 @@ theorem kT1_seven_SU4 (n : ℕ) (hn : 1 ≤ n) : RowOf143 (projSU 4 2 n) := by
     have hαout : ¬ IsInnerAut α := fun h => hin ((isInnerAut_congr eS β).mp h)
     obtain ⟨k, -, -, F, _, h₀, ⟨eα⟩⟩ := exists_autFix_mulEquiv_unitarySU_four hn hα3 hαout
     exact eq_bot_of_equiv_simple ((Sec4.autFixCongrEquiv eS β).symm.trans eα)
-      (isSimpleGroup_unitarySU_four' h₀) (three_dvd_card_unitarySU_four h₀) hY hsn h3Y
+      (RonanK429Lie.isSimpleGroup_unitarySU_four h₀) (three_dvd_card_unitarySU_four h₀) hY hsn h3Y
 
 end Row
 

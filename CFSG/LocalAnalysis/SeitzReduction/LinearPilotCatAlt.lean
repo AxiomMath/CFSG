@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatStatement
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -17,7 +19,7 @@ open scoped Nat
 theorem card_of_lieModel_PSL_two {X : Type} [Group X] {m f : ℕ} (h : LieModel X .PSL m 2 f) :
     Nat.card X = Open.ordA (m - 1) (2 ^ f) :=
   (Timmesfeld.card_statedClassicalModel_two
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl h)).1 rfl
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h)).1 rfl
 
 theorem ordA_two_pow_bounds {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
     2 ^ (f * (n * (n + 1) / 2)) ∣ Open.ordA n (2 ^ f) ∧ 0 < Open.ordA n (2 ^ f) ∧
@@ -67,18 +69,6 @@ theorem ordA_two_pow_bounds {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
         congr 1
         ring
 
-theorem two_pow_lt_factorial_of_thirteen_le {M : ℕ} (hM : 13 ≤ M) :
-    2 ^ (3 * M + 1) < (M + 2)! := by
-  induction M, hM using Nat.le_induction with
-  | base => decide
-  | succ M hM ih =>
-    calc 2 ^ (3 * (M + 1) + 1) = 2 ^ (3 * M + 1) * 8 := by ring
-      _ < (M + 2)! * 8 := Nat.mul_lt_mul_of_pos_right ih (by norm_num)
-      _ ≤ (M + 2)! * (M + 2 + 1) := Nat.mul_le_mul_left _ (by omega)
-      _ = (M + 1 + 2)! := by
-        rw [mul_comm]
-        exact (Nat.factorial_succ (M + 2)).symm
-
 theorem ordA_two_pow_eq_factorial_div_two {n f k : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f)
     (hk : Open.ordA n (2 ^ f) = k ! / 2) : (n = 2 ∧ f = 2) ∨ (n = 3 ∧ f = 1) := by
   obtain ⟨hdvd, hpos, hle⟩ := ordA_two_pow_bounds (by omega : 1 ≤ n) hf
@@ -101,7 +91,7 @@ theorem ordA_two_pow_eq_factorial_div_two {n f k : ℕ} (hn : 2 ≤ n) (hf : 1 �
     omega
   have hM12 : M ≤ 12 := by
     by_contra h
-    have := two_pow_lt_factorial_of_thirteen_le (show 13 ≤ M by omega)
+    have := ggTwo_pow_lt_factorial (show 13 ≤ M by omega)
     omega
   have hT3 : 3 ≤ n * (n + 1) / 2 := by
     have : 2 * 3 ≤ n * (n + 1) := Nat.mul_le_mul (by omega) (by omega)
@@ -131,7 +121,7 @@ theorem ordA_two_pow_eq_factorial_div_two {n f k : ℕ} (hn : 2 ≤ n) (hf : 1 �
 theorem catSLmAlternating : CatSLmAlternating := by
   intro S _ _ _ _ ⟨n, hn, ⟨e⟩⟩ σ hσ m f D hm hD hDm
   have hf : 1 ≤ f :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hDm).1.2.1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hDm).1.2.1
   have hcardDZ := card_of_lieModel_PSL_two hDm
   obtain ⟨hdvd, -, -⟩ := ordA_two_pow_bounds (by omega : 1 ≤ m - 1) hf
   have hσ2 : σ ^ 2 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
@@ -150,7 +140,7 @@ theorem catSLmAlternating : CatSLmAlternating := by
     rw [hσ1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have hPC : ProperFixedComponent σ P :=
-    ⟨hσσ, hPF, hPsub ▸ LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD, hPne⟩
+    ⟨hσσ, hPF, hPsub ▸ GH74.E2.isPComponent_two_of_component hD, hPne⟩
   have hcardP : Nat.card P = Nat.card D :=
     card_map_of_injective (fixedSubgroup σ).subtype_injective
   have hdvdS : Nat.card (D ⧸ center D) ∣ Nat.card S :=

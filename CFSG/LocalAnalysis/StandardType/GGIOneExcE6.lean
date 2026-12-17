@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Three
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaOutdiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,9 +27,6 @@ open scoped commutatorElement
   ∀ (K : Type) [Field K] [Finite K] (n : ℕ), 1 ≤ n → Nat.card K = 2 ^ n → 3 ∣ 2 ^ n - 1 →
     ∀ φ : MulAut (TableBExc.RecipeGroup .E6 K), φ ^ 3 = 1 →
       φ ∉ TableBExc.RecipeID .E6 K → 3 ∣ n
-
-theorem ggIE_finite_mulAut {R : Type} [Group R] [Finite R] : Finite (MulAut R) :=
-  Finite.of_injective (fun φ : MulAut R => (φ : R → R)) DFunLike.coe_injective
 
 section Certs
 

@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Recognition.LyonsLocalEdge
 public import CFSG.Sporadic.Recognition.LyonsLocalNormalizerA3
 public import CFSG.Sporadic.Recognition.LyonsAmalgamExtAut
 import CFSG.Sporadic.Recognition.LyonsAmalgamLines
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -60,10 +63,6 @@ theorem mem_NN_iff {a b g : G} : g ∈ NN a b ↔ g ∈ normalizer (zpowers a : 
     g ∈ normalizer (zpowers b : Set G) := by
   simp only [NN, Subgroup.mem_inf]
 
-theorem conj_mem_zpowers_of_mem_normalizer {a g : G} (hg : g ∈ normalizer (zpowers a : Set G)) :
-    g * a * g⁻¹ ∈ zpowers a :=
-  (mem_normalizer_iff.1 hg a).1 (mem_zpowers a)
-
 theorem mem_KN_iff {a b c g : G} : g ∈ KN a b c ↔ g ∈ normalizer (zpowers a : Set G) ∧
     g ∈ normalizer (zpowers b : Set G) ∧ g ∈ normalizer (zpowers c : Set G) := by
   simp only [KN, NN, Subgroup.mem_inf]
@@ -77,7 +76,7 @@ theorem mem_EN_of_mem_NN [Finite G] {a b g : G} (hg : g ∈ NN a b) : g ∈ EN a
 theorem KN_le_TrN [Finite G] (a b c : G) : KN a b c ≤ TrN a b c := by
   intro g hg
   obtain ⟨ha, hb, hc⟩ := mem_KN_iff.1 hg
-  refine McLAS.mem_normalizer_closure (S := ({a, b, c} : Set G)) fun s hs => ?_
+  refine GroupTheory.mem_normalizer_closure (s := ({a, b, c} : Set G)) fun s hs => ?_
   have hs' : s = a ∨ s = b ∨ s = c := by simpa using hs
   have key : ∀ {d : G}, d ∈ ({a, b, c} : Set G) → g ∈ normalizer (zpowers d : Set G) →
       g * d * g⁻¹ ∈ Subgroup.closure ({a, b, c} : Set G) := by
@@ -93,7 +92,7 @@ theorem KN_le_TxN [Finite G] (a b c : G) : KN a b c ≤ TxN a b c :=
 
 theorem swap_mem_TrN [Finite G] {a b c s : G} (h1 : s * a * s⁻¹ = b) (h2 : s * b * s⁻¹ = a)
     (h3 : s * c * s⁻¹ = c) : s ∈ TrN a b c := by
-  refine McLAS.mem_normalizer_closure (S := ({a, b, c} : Set G)) fun e he => ?_
+  refine GroupTheory.mem_normalizer_closure (s := ({a, b, c} : Set G)) fun e he => ?_
   have he' : e = a ∨ e = b ∨ e = c := by simpa using he
   rcases he' with rfl | rfl | rfl
   · rw [h1]; exact subset_closure (by simp)
@@ -102,7 +101,7 @@ theorem swap_mem_TrN [Finite G] {a b c s : G} (h1 : s * a * s⁻¹ = b) (h2 : s 
 
 theorem swap_mem_EN [Finite G] {a b s : G} (h1 : s * a * s⁻¹ = b) (h2 : s * b * s⁻¹ = a) :
     s ∈ EN a b := by
-  refine McLAS.mem_normalizer_closure (S := ({a, b} : Set G)) fun e he => ?_
+  refine GroupTheory.mem_normalizer_closure (s := ({a, b} : Set G)) fun e he => ?_
   have he' : e = a ∨ e = b := by simpa using he
   rcases he' with rfl | rfl
   · rw [h1]; exact subset_closure (by simp)
@@ -113,14 +112,6 @@ theorem conj_swap_mem_KN {a b c s g : G} (h1 : s * a * s⁻¹ = b) (h2 : s * b *
   obtain ⟨ha, hb, hc⟩ := mem_KN_iff.1 hg
   exact mem_KN_iff.2 ⟨conj_mem_normalizer_zpowers_amalgam h2 hb,
     conj_mem_normalizer_zpowers_amalgam h1 ha, conj_mem_normalizer_zpowers_amalgam h3 hc⟩
-
-theorem mul_inv_mem_of_index_two {E : Type*} [Group E] {Y : Subgroup E} (h : Y.index = 2)
-    {k s : E} (hk : k ∉ Y) (hs : s ∉ Y) : k * s⁻¹ ∈ Y := by
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.1 h
-  have hk' : k * a ∈ Y := ((ha k).resolve_right (fun h => hk h.1)).1
-  have hs' : s * a ∈ Y := ((ha s).resolve_right (fun h => hs h.1)).1
-  have := Y.mul_mem hk' (Y.inv_mem hs')
-  simpa [mul_assoc] using this
 
 end Generic
 

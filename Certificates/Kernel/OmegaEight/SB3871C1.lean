@@ -50,3 +50,14 @@ theorem check1 : sAutCheck1 = true := by
 end CertificateChecks.KernelO8.SB3871
 
 end
+
+namespace CertificateChecks.KernelO8.SB3880
+open CertificateChecks.KernelO8.SB3871
+set_option maxRecDepth 400000
+set_option maxHeartbeats 0
+
+public theorem all_range_65536 {P : ℕ → Bool}
+    (h : ∀ s < 8, (List.range' (8192 * s) 8192).all P = true) : (List.range 65536).all P = true :=
+  all_range_chunks 8192 8 h
+
+end CertificateChecks.KernelO8.SB3880

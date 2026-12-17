@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec9.Hyp91SmallModels
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 public import CFSG.RankThree.PartTwo.Sec13.Item131a
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,7 +76,7 @@ theorem thetaAlpha_autThetaQuot_centralizer_eq_bot_of_fixedCore {A L : Subgroup 
           change MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 L) l) * (b : MulAut _) =
             (b : MulAut _) * MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 L) l)
           rw [hε] at hℓ
-          have h1 := KFacts.mul_conj_mul_inv (b : MulAut _)
+          have h1 := Fischer.mul_conj_mul_inv (b : MulAut _)
             (QuotientGroup.mk' (aschbacherSolvableCore 3 L) l)
           rw [hℓ] at h1
           calc MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 L) l) * (b : MulAut _) =

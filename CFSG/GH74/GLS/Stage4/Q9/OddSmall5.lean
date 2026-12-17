@@ -279,7 +279,7 @@ theorem odd_core_small5 {G : Type*} [Group G] [Finite G] {z t x : G}
         _ = Nat.card (O ⧸ N) * 5 * 5 := by ring
     have hle := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_five hP0).1 hdvd
     rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hle
-    simp only [Finsupp.add_apply] at hle
+    simp only [add_apply] at hle
     omega
   have hcard1 := eq_one_of_sl2_nine_fixedPointFree hF eb ρ z₀ hz₀ hfix hprimeY h3Y h5Y
   intro o ho

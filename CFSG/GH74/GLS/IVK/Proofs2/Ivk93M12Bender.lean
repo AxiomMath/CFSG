@@ -13,7 +13,7 @@ public import CFSG.GroupTheory.Fitting.CoprimeAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCSemidihedralKernel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
-public import CFSG.Walter.J1
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -40,7 +40,7 @@ theorem ivk93m12_l216 :
 theorem ivk93m12_u34 :
     Ivk93M12Empty (fun X _ => LieModel X .PSU 3 2 2) := by
   intro J _ _ hJ y D
-  have hS := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  have hS := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   obtain ⟨e⟩ := (RankTwoShapes.statedClassicalModel_PSU_three_two_iff J 2 le_rfl).1 hS
   have hB : BenderType J 2 3 _ := .unitary 2 le_rfl e
   have hcard := bender_card_centralizer_involution hB D.mul_self_eq_one D.ne_one

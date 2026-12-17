@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630FiveN
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Final
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630NineA
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630NineB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -141,11 +142,11 @@ theorem stepNineFPF_of (hI : KFactI2026) (hL613 : L613f3) (hS6 : SigmaSixSection
     simpa using hFe.2 e e.2
   obtain ⟨hscal, hinv⟩ := hI f F hf hf2 hcomm hexp hFc _ _ _ hPX hPcard hSX hSO hSP hSQ8
   set Γ : Subgroup (MulAut F) := ψ.range with hΓdef
-  have hOX : rankThreePrimeCore 2 Γ ≤ Γ := rankThreePrimeCore_le_self 2 Γ
-  have hQX : pCoreOf 2 Γ ≤ Γ := pCoreOf_le_self 2 Γ
+  have hOX : rankThreePrimeCore 2 Γ ≤ Γ := RankThreeTheoremC.stepA_primeCore_le 2 Γ
+  have hQX : pCoreOf 2 Γ ≤ Γ := RankThreeUC.Section5.uc59_pCoreOf_le 2 Γ
   have hOn : ((rankThreePrimeCore 2 Γ).subgroupOf Γ).Normal :=
     rankThreePrimeCore_subgroupOf_normal Nat.prime_two Γ
-  have hQn : ((pCoreOf 2 Γ).subgroupOf Γ).Normal := pCoreOf_subgroupOf_normal 2 Γ
+  have hQn : ((pCoreOf 2 Γ).subgroupOf Γ).Normal := StandardType.pCoreOf_normal_subgroupOf' 2 Γ
   have hK0n : (((rankThreePrimeCore 2 Γ) ⊔ pCoreOf 2 Γ).subgroupOf Γ).Normal :=
     sup_subgroupOf_normal Γ _ _ hOX hQX hOn hQn
   set K0 : Subgroup Γ := ((rankThreePrimeCore 2 Γ) ⊔ pCoreOf 2 Γ).subgroupOf Γ with hK0def
@@ -162,7 +163,7 @@ theorem stepNineFPF_of (hI : KFactI2026) (hL613 : L613f3) (hS6 : SigmaSixSection
         hL.situation hL.point hQ
     have hxC : x ∈ C := mem_centralizer_iff.mpr
       (fun a ha => mem_centralizer_singleton_iff.mp (smallRankF_le_centralizer (p := 5) hf ha))
-    have hzNC : z ∈ normalizer (C : Set G) := normalizer_centralizer_of_mem hzN
+    have hzNC : z ∈ normalizer (C : Set G) := mem_normalizer_centralizer_of_mem_normalizer hzN
     have hzC : z ∉ C := by
       intro hzC
       obtain ⟨a', ha'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hFne
@@ -196,7 +197,7 @@ theorem stepNineFPF_of (hI : KFactI2026) (hL613 : L613f3) (hS6 : SigmaSixSection
     calc z * c = z * c * z⁻¹ * z := by group
       _ = c * z := by rw [hzc]
   have hxc : x * c = c * x := (mem_centralizer_singleton_iff.mp (hR_le_Cx hcR)).symm
-  have hcM : c ∈ M := pCoreOf_le_self 2 M (hRM hcR)
+  have hcM : c ∈ M := RankThreeUC.Section5.uc59_pCoreOf_le 2 M (hRM hcR)
   have hC_c : centralizer ({c} : Set G) ≤ M :=
     centralizer_singleton_le_of_involution hL.prop614 hc2 hc1 hcM hxc hzc'
   have hxC : x ∈ C := mem_centralizer_iff.mpr

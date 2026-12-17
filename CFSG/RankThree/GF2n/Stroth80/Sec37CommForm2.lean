@@ -16,15 +16,6 @@ namespace CFSG.RankThree.GF2n.Stroth80.Tim37
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank CFSG.LargeExtraspecial.S4
 
-theorem pCore_two_eq_bot_of_normal {X : Type} [Group X]
-    (hO2 : ∀ N : Subgroup X, N.Normal → IsPGroup 2 N → N = ⊥) (N : Subgroup X) [N.Normal] :
-    CFSG.pCore 2 N = ⊥ := by
-  have h := CFSG.ABGLocalTools.map_pCore_le_of_injective_of_normal (p := 2) N.subtype
-    N.subtype_injective (by rw [Subgroup.range_subtype]; infer_instance)
-  have h0 : CFSG.pCore 2 X = ⊥ := hO2 _ CFSG.pCore_normal CFSG.pCore_isPGroup
-  rw [h0, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective] at h
-  exact h
-
 noncomputable def mulEquivQuotientPCore {N : Type*} [Group N] (hP : CFSG.pCore 2 N = ⊥) :
     N ≃* N ⧸ CFSG.pCore 2 N :=
   MulEquiv.ofBijective (QuotientGroup.mk' (CFSG.pCore 2 N))
@@ -36,22 +27,6 @@ theorem exists_mulEquiv_Form2Q {X : Type} [Group X] {L : Subgroup X}
     ∃ φ : Subgroup.normalClosure (L : Set X) ≃* Form2Q X L,
       (L.subgroupOf (Subgroup.normalClosure (L : Set X))).map φ.toMonoidHom = Form2L X L :=
   ⟨mulEquivQuotientPCore hP, rfl⟩
-
-theorem card_map_mk_of_odd {K : Type*} [Group K] [Finite K] {T : Subgroup K}
-    (hT : IsElemAbelian 2 T) (Z : Subgroup K) [Z.Normal] (hZodd : Odd (Nat.card Z)) :
-    Nat.card (T.map (QuotientGroup.mk' Z)) = Nat.card T := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun t : T => (⟨QuotientGroup.mk' Z t, Subgroup.mem_map_of_mem _ t.2⟩ :
-      T.map (QuotientGroup.mk' Z))) ⟨?_, ?_⟩)
-  · intro a b hab
-    have h1 : QuotientGroup.mk' Z (a : K) = QuotientGroup.mk' Z (b : K) :=
-      congrArg Subtype.val hab
-    have h2 : (a : K)⁻¹ * b ∈ Z := QuotientGroup.eq.mp h1
-    have h3 : (a : K)⁻¹ * b ∈ T := T.mul_mem (T.inv_mem a.2) b.2
-    exact Subtype.ext (inv_mul_eq_one.mp (eq_one_of_mem_of_odd_card hT hZodd h3 h2))
-  · rintro ⟨_, t, ht, rfl⟩
-    exact ⟨⟨t, ht⟩, rfl⟩
 
 theorem eleven_dvd_card_of_isSporadic
     {G : Type} [Group G]
@@ -145,7 +120,7 @@ theorem form2Dichotomy_of_lifts
     (hA : OddCentralLiftStatement) (hB : NormalLiftStatement) :
     Form2DichotomyStatement := by
   intro hF2 X _ _ L hL hO2 hwc h16
-  have hP := pCore_two_eq_bot_of_normal hO2 (Subgroup.normalClosure (L : Set X))
+  have hP := corB_pCore_sub_eq_bot hO2 (Subgroup.normalClosure (L : Set X))
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_Form2Q hP
   have hTcard : Nat.card (Form2L X L) = Nat.card L := by
     rw [← hφ, Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective]

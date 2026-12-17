@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotKernel
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotTorusLayer
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -129,7 +131,7 @@ theorem centralizer_pairPerpOf (hQ : (polarBilin Q).Nondegenerate)
   have hγ : γ = 1 := by
     apply eq_one_of_mul_self_eq_one
     have h1 := map_of_mem hgO (Pi.single a₂ 1 + Pi.single b₂ 1)
-    rw [hgγ' _ ((perpSub K a b).add_mem hu₂.1 hu₂.2), map_smul_eq_sq, h₂.map_single_add] at h1
+    rw [hgγ' _ ((perpSub K a b).add_mem hu₂.1 hu₂.2), ClassicalGroups.Orthogonal.map_smul_eq_sq, h₂.map_single_add] at h1
     linear_combination h1
   have hGU : ∀ x ∈ perpSub K a b, G x = x := fun x hx => by rw [hgγ' x hx, hγ, one_smul]
   set s := G (Pi.single a 1) a with hs
@@ -215,7 +217,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 theorem centralizer_pairPerp {n : ℕ} (hn : 3 ≤ n) (k : Fin n) :
     centralizer (pairPerp (K := K) k : Set (matrixProjectiveDerived (coordinateQuadPlus n K))) =
       pairTorus k := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne hn k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct hn k
   exact centralizer_pairPerpOf (regular_coordinateQuadPlus n K hn).1
     (isHypCoord_coordinateQuadPlus k) (isHypCoord_coordinateQuadPlus i)
     (isHypCoord_coordinateQuadPlus j) (pairDisjoint_plus hik.symm) (pairDisjoint_plus hjk.symm)
@@ -226,7 +228,7 @@ theorem centralizer_minusPairPerp {n : ℕ} (hn : 4 ≤ n) {b c : K}
     centralizer (minusPairPerp (K := K) (by omega : 1 ≤ n) b c k :
       Set (matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c))) =
       minusPairTorus (by omega) b c k := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by omega : 3 ≤ n - 1) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by omega : 3 ≤ n - 1) k
   exact centralizer_pairPerpOf (regular_coordinateQuadMinus n K b c hn hirr).1
     (isHypCoord_coordinateQuadMinus _ b c k) (isHypCoord_coordinateQuadMinus _ b c i)
     (isHypCoord_coordinateQuadMinus _ b c j) (pairDisjoint_minus _ hik.symm)
@@ -236,7 +238,7 @@ theorem exists_mem_pairTorus_eq_conj (hq : 4 ≤ Nat.card K) {n : ℕ} (hn : 5 �
     {β : MulAut (matrixProjectiveDerived (coordinateQuadPlus n K))}
     (hX : ∀ x ∈ pairTorus (K := K) k, β x = x) (hD : ∀ x ∈ pairPerp (K := K) k, β x = x) :
     ∃ x ∈ pairTorus (K := K) k, β = MulAut.conj x := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by omega : 3 ≤ n) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by omega : 3 ≤ n) k
   refine exists_mem_pairTorusOf_eq_conj (regular_coordinateQuadPlus n K (by omega)).1
     (isHypCoord_coordinateQuadPlus k) (isHypCoord_coordinateQuadPlus i)
     (isHypCoord_coordinateQuadPlus j) (pairDisjoint_plus hik.symm) (pairDisjoint_plus hjk.symm)
@@ -248,7 +250,7 @@ theorem eq_one_of_two_pow_fix_pairTorus (hq : 4 ≤ Nat.card K) {n : ℕ} (hn : 
     {β : MulAut (matrixProjectiveDerived (coordinateQuadPlus n K))} {m : ℕ} (hβ : β ^ 2 ^ m = 1)
     (hX : ∀ x ∈ pairTorus (K := K) k, β x = x) (hD : ∀ x ∈ pairPerp (K := K) k, β x = x) :
     β = 1 := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by omega : 3 ≤ n) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by omega : 3 ≤ n) k
   refine eq_one_of_two_pow_fix_pairTorusOf (regular_coordinateQuadPlus n K (by omega)).1
     (isHypCoord_coordinateQuadPlus k) (isHypCoord_coordinateQuadPlus i)
     (isHypCoord_coordinateQuadPlus j) (pairDisjoint_plus hik.symm) (pairDisjoint_plus hjk.symm)
@@ -262,7 +264,7 @@ theorem exists_mem_minusPairTorus_eq_conj (hq : 4 ≤ Nat.card K) {n : ℕ} (hn 
     (hX : ∀ x ∈ minusPairTorus (K := K) (one_le_of_four_le hn) b c k, β x = x)
     (hD : ∀ x ∈ minusPairPerp (K := K) (one_le_of_four_le hn) b c k, β x = x) :
     ∃ x ∈ minusPairTorus (K := K) (one_le_of_four_le hn) b c k, β = MulAut.conj x := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by omega : 3 ≤ n - 1) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by omega : 3 ≤ n - 1) k
   refine exists_mem_pairTorusOf_eq_conj (regular_coordinateQuadMinus n K b c hn hirr).1
     (isHypCoord_coordinateQuadMinus _ b c k) (isHypCoord_coordinateQuadMinus _ b c i)
     (isHypCoord_coordinateQuadMinus _ b c j) (pairDisjoint_minus _ hik.symm)
@@ -275,7 +277,7 @@ theorem eq_one_of_two_pow_fix_minusPairTorus (hq : 4 ≤ Nat.card K) {n : ℕ} (
     {β : MulAut (matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c))} {m : ℕ}
     (hβ : β ^ 2 ^ m = 1) (hX : ∀ x ∈ minusPairTorus (K := K) (one_le_of_four_le hn) b c k, β x = x)
     (hD : ∀ x ∈ minusPairPerp (K := K) (one_le_of_four_le hn) b c k, β x = x) : β = 1 := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by omega : 3 ≤ n - 1) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by omega : 3 ≤ n - 1) k
   refine eq_one_of_two_pow_fix_pairTorusOf (regular_coordinateQuadMinus n K b c hn hirr).1
     (isHypCoord_coordinateQuadMinus _ b c k) (isHypCoord_coordinateQuadMinus _ b c i)
     (isHypCoord_coordinateQuadMinus _ b c j) (pairDisjoint_minus _ hik.symm)

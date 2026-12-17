@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C126A5Core1
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 set_option linter.unusedSectionVars false
 
@@ -12,12 +15,6 @@ namespace CFSG.Quasithin.C126.A5
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.B6 CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSolvable_of_isPGroup_two {K : Subgroup G} (h : IsPGroup 2 K) :
-    Group.IsSolvable ↥K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := h.isNilpotent
-  infer_instance
 
 namespace Setting
 
@@ -39,7 +36,7 @@ theorem P₁_le_normalizer : Y ⊔ R₁ H T ≤ Subgroup.normalizer (Y : Set G) 
 
 theorem card_P₁ : Nat.card ↥(Y ⊔ R₁ H T) * Nat.card ↥(Y ⊓ R₁ H T) =
     Nat.card Y * Nat.card (R₁ H T) :=
-  card_sup_mul_card_inf_of_le_normalizer s.R_le_normalizer
+  GroupTheory.card_sup_mul_card_inf_of_normalizes s.R_le_normalizer
 
 theorem relIndex_R_P₁ : (R₁ H T).relIndex (Y ⊔ R₁ H T) = 3 := by
   have h1 := Subgroup.relIndex_mul_card (R₁ H T) (Y ⊔ R₁ H T)
@@ -86,7 +83,7 @@ theorem not_Y_le_normalizer_baum : ¬ Y ≤ Subgroup.normalizer (baum T : Set G)
   have hH : H ≤ Subgroup.normalizer (baum T : Set G) := s.gen ▸ sup_le hY hT
   have hS : baum T ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 (s.S_le_T.trans s.hT.1) hH (s.hT.2.1.to_le s.S_le_T)
-  exact s.hJ ((B6.thompsonJ_le_baum T).trans (hS.trans s.Q_le_C))
+  exact s.hJ ((C5.thompsonJ_le_baum' T).trans (hS.trans s.Q_le_C))
 
 theorem not_P₁_le_normalizer : ¬ Y ⊔ R₁ H T ≤ Subgroup.normalizer (R₁ H T : Set G) := by
   intro h
@@ -145,12 +142,12 @@ theorem isSolvable_Y : Group.IsSolvable ↥Y := by
     isSolvable_of_isPGroup_two ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
   have h3 : Group.IsSolvable ↥(Subgroup.zpowers x) := inferInstance
   rw [s.Y_eq_sup hxY hx3]
-  exact A3.isSolvable_sup_of_le_normalizer hN
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hN
 
 theorem isSolvable_P₁ : Group.IsSolvable ↥(Y ⊔ R₁ H T) := by
   have h1 := s.isSolvable_Y
   have h2 := isSolvable_of_isPGroup_two s.R_pGroup
-  exact A3.isSolvable_sup_of_le_normalizer s.R_le_normalizer
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer s.R_le_normalizer
 
 theorem charTwo_P₁ : CharTwo (Y ⊔ R₁ H T) :=
   charTwo_of_pCore_le s.charTwo (s.Q_le_R.trans s.R_le_P₁) s.P₁_le
@@ -160,7 +157,7 @@ theorem sqtk_P₁ : IsSQTKTC (Y ⊔ R₁ H T) := C1GN.IsSQTKTC.mono s.P₁_le s.
 theorem twoResidual_P₁ : twoResidual (Y ⊔ R₁ H T) = Y := by
   refine le_antisymm (twoResidual_le_of_isTwoQuotient s.Y_le_P₁ s.P₁_le_normalizer
     (isTwoQuotient_of_sup_eq s.R_pGroup s.P₁_le_normalizer (sup_comm _ _))) ?_
-  have := twoResidual_mono s.Y_le_P₁
+  have := ASVolI.burnsideJ2b_twoResidual_mono s.Y_le_P₁
   rwa [s.Y_res] at this
 
 end Setting

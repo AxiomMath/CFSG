@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SmallOddCore.Co3Aut
 public import CFSG.Sporadic.SmallOddCore.Co3Odd
 public import CFSG.Sporadic.Co3
 public import Certificates.Certificate24438
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -40,7 +42,7 @@ theorem fourClassesLarge_centralizerIn :
 theorem center_native :
     Subgroup.center NativeSporadic.Co3 = ⊥ := by
   obtain ⟨hf, -, hs⟩ := CFSG.Sporadic.Co3.fam_co3_simplicity
-  exact center_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.Co3.card_Co3]; norm_num)
+  exact ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [CFSG.Sporadic.Co3.card_Co3]; norm_num)
 
 theorem hypothesisOne_native :
     HypothesisOne NativeSporadic.Co3 :=

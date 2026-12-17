@@ -172,11 +172,11 @@ theorem sec5p510_wclass_twist_six (φ : (Fin 6 → ZMod 2) → G) :
   ext u
   constructor
   · rintro ⟨v, hv, rfl⟩
-    have hv1 : v = 1 := sec5b6_eq_one_of_weight_six hv
+    have hv1 : v = 1 := sec5b6_eq_one_of_weight_six_aux hv
     show vecWeight (sec5p510_twist v) = 6
     rw [hv1, h1, sec5b6_vecWeight_one]
   · intro hu
-    have hu1 : u = 1 := sec5b6_eq_one_of_weight_six hu
+    have hu1 : u = 1 := sec5b6_eq_one_of_weight_six_aux hu
     refine ⟨sec5p510_twist u, ?_, sec5p510_twist_twist u⟩
     show vecWeight (sec5p510_twist u) = 6
     rw [hu1, h1, sec5b6_vecWeight_one]

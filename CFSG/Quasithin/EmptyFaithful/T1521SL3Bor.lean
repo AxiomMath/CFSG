@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SL3Defs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -104,18 +105,11 @@ theorem torus_mem_upperTriangular (a : Kˣ) : (torus a : SpecialLinearGroup (Fin
   intro i j hij
   fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | simp
 
-theorem odd_card_units [Finite K] [CharP K 2] : Odd (Nat.card Kˣ) := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  have hK : Nat.card K = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hn
-  rw [Nat.card_units, hK]
-  exact Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow' n.ne_zero).mpr even_two) odd_one
-
 theorem odd_orderOf_proj_torus [Finite K] [CharP K 2] (a : Kˣ) :
     Odd (orderOf (proj 3 K (torus a))) := by
   have h1 : (proj 3 K (torus a)) ^ Nat.card Kˣ = 1 := by
     rw [← map_pow, torus_pow, pow_card_eq_one', torus_one, map_one]
-  exact odd_card_units.of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
+  exact CGT.PushingUpLit.A78Sp4.odd_card_units.of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
 
 theorem orderOf_proj_conj (g h : SpecialLinearGroup (Fin 3) K) :
     orderOf (proj 3 K (g * h * g⁻¹)) = orderOf (proj 3 K h) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
 public import CFSG.LocalAnalysis.StandardType.GGIntCartanLeafKer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -15,10 +16,6 @@ private theorem lr7dk_E6_cartan_pair {a b : Fin 6} (hab : a ≠ b) :
     (CartanMatrix.E 6 a b = 0 ∧ CartanMatrix.E 6 b a = 0 ∧ CoxeterMatrix.E₆ a b = 2) ∨
       (CartanMatrix.E 6 a b = -1 ∧ CartanMatrix.E 6 b a = -1 ∧ CoxeterMatrix.E₆ a b = 3) := by
   fin_cases a <;> fin_cases b <;> first | exact absurd rfl hab | decide
-
-private theorem lr7dk_E6_symm (i j : Fin 6) :
-    CartanMatrix.E 6 i j = CartanMatrix.E 6 j i :=
-  congrFun (congrFun (CartanMatrix.E_transpose 6) j) i
 
 private theorem lr7dk_coxeter_of_cartan {ι : Type} [Fintype ι] [DecidableEq ι]
     {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ} (hC : GGIntCartan M C)

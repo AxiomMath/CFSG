@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnStr
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.Core
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -123,7 +124,7 @@ theorem exists_langSetup_conj_of_inndiag_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (
   have hup : u ^ p = 1 := by rw [hu, ← map_pow, hp1, map_one]
   have hu1 : u ≠ 1 := fun h' => hh1 (baseChangeGL_injective ι₁ (by rw [map_one]; exact h'))
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hpℓ.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huG hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huG hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_twisted TwistTag.E6 f hf hufix hconj
   set ι₀ : ↥(twistedE6RootGroup K σ) →* ModGL TwistTag.E6.tag L :=
     (baseChangeGL ι₁).comp (twistedE6RootGroup K σ).subtype with hι₀

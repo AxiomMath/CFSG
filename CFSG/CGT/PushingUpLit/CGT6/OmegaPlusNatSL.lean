@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbEndNat
 public import CFSG.CGT.PushingUpLit.CGT6.EmbRes
 public import CFSG.CGT.PushingUpLit.CGT6.EmbOmegaData
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.NatSL2Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -72,7 +73,7 @@ theorem slLift_eq_commV_of_ne_bot {θ : X ≃* SLq n}
     have h3 : u = 1 := congrArg (fun y : ↥(commV X) => (y : V)) h2
     rw [h3]
     exact A.one_mem
-  · obtain ⟨g, hg⟩ := Glue.exists_sl2_mulVec_eq_of_ne_zero hv₀ hv
+  · obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hv₀ hv
     have hxU : ((θ.symm g : ↥X) : MulAut V) (a₀ : V) ∈ commV X :=
       hinv _ (θ.symm g).2 _ ha₀U
     have h1 : β ⟨((θ.symm g : ↥X) : MulAut V) (a₀ : V), hxU⟩ = β ⟨u, hu⟩ := by
@@ -193,7 +194,7 @@ theorem slLift_shortU (hV : ∀ v : V, v ^ 2 = 1) (hn : 2 ≤ n) {θ : X ≃* SL
 theorem slLift_perfect (hV : ∀ v : V, v ^ 2 = 1) (hn : 2 ≤ n) {θ : X ≃* SLq n}
     (hnat : IsNatSectionWith (slAct n) θ (commV X) ⊥) : Group.IsPerfect ↥(yuHol X) := by
   have hXp : Group.IsPerfect ↥X := by
-    have := isPerfect_sl2 hn
+    have := BHS6.isPerfect_sl2_galoisField hn
     exact Group.IsPerfect.ofSurjective (f := θ.symm.toMonoidHom) θ.symm.surjective
   refine ⟨?_⟩
   rw [eq_top_iff]

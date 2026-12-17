@@ -1,24 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.F153L3K
 
 open CFSG CFSG.GH74.GLS CFSG.RankThree.PartTwo.Sec14
-
-theorem eq_one_of_pow_two_of_odd_card {Z : Type} [Group Z] [Finite Z] (hZ : Odd (Nat.card Z))
-    {z : Z} (h : z ^ 2 = 1) : z = 1 := by
-  have h2 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  have hn : orderOf z ∣ Nat.card Z := orderOf_dvd_natCard z
-  rw [← orderOf_eq_one_iff]
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h1 | h1
-  · exact h1
-  · exfalso
-    rw [h1] at hn
-    obtain ⟨k, hk⟩ := hZ
-    omega
 
 theorem orderOf_quot_center_of_involution {Q : Type} [Group Q] [Finite Q]
     (hZ : Odd (Nat.card (Subgroup.center Q))) {x : Q} (hx : orderOf x = 2) :
@@ -55,7 +44,7 @@ theorem eq_of_involution_lift {Q : Type} [Group Q] [Finite Q]
     exact hy2
   rw [hc.mul_pow, hx2, one_mul] at hkey
   have hz1 : (⟨x⁻¹ * y, hz⟩ : Subgroup.center Q) = 1 := by
-    apply eq_one_of_pow_two_of_odd_card hZ
+    apply eq_one_of_pow_two_of_odd hZ
     apply Subtype.ext
     simpa using hkey
   have hz1' : x⁻¹ * y = 1 := congrArg Subtype.val hz1

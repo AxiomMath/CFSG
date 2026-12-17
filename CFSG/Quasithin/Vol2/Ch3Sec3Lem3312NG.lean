@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312NF
 public import CFSG.Quasithin.Vol2.KGFactAutSylowL2pOuter
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312H
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,13 +15,6 @@ namespace CFSG.Quasithin.H13.L3312
 open CFSG.Open CFSG.QuasithinUnique
 
 namespace NQ
-
-theorem subgroupOf_sup_eq_top {X : Type} [Group X] (H K : Subgroup X) :
-    H.subgroupOf (H ⊔ K) ⊔ K.subgroupOf (H ⊔ K) = ⊤ := by
-  apply Subgroup.map_injective (H ⊔ K).subtype_injective
-  rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_of_le_left le_sup_left, inf_of_le_left le_sup_right, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 end NQ
 
@@ -68,7 +62,7 @@ theorem fact3312Nonquasi_of (hNorm : FactL2pSylowNorm)
     have eB : ↥(B.subgroupOf L) ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) :=
       (Subgroup.subgroupOfEquivOfLe hBL).trans
         ((Subgroup.subgroupOfEquivOfLe le_sup_left).symm.trans
-          ((NQ.equivQuotOfCompl hinf (NQ.subgroupOf_sup_eq_top _ _)).trans e5))
+          ((NQ.equivQuotOfCompl hinf (subgroupOf_sup_eq_top _ _)).trans e5))
     exact NQ.oddNorm_case22 hNorm hFour hOut hcomm hcase hext htype₀ (hO1 hOL) hp hp5 hp8 hSL
       ⟨eB⟩
 

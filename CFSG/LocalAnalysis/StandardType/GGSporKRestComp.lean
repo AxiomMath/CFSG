@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestDefs
 public import CFSG.Assembly.Subnormal
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,18 +21,6 @@ private theorem ggSporKRestComp_map_pCore_of_normal {G : Type*} [Group G] [Finit
     inf_eq_left.2 hNK, Subgroup.map_map] at hmap
   rw [← hmap, ← CFSG.pCore_map_iso p (Subgroup.subgroupOfEquivOfLe hNK), Subgroup.map_map]
   rfl
-
-private theorem ggSporKRestComp_index_ne_two_of_isPerfect {E : Type*} [Group E]
-    [Group.IsPerfect E] (D : Subgroup E) : D.index ≠ 2 := by
-  intro h2
-  have : D.Normal := Subgroup.normal_of_index_eq_two h2
-  have hcard : Nat.card (E ⧸ D) = 2 := h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (E ⧸ D) := isCyclic_of_prime_card hcard
-  have : IsMulCommutative (E ⧸ D) := inferInstance
-  have : Subsingleton (E ⧸ D) := Group.IsPerfect.subsingleton_of_isMulCommutative
-  have h1 : Nat.card (E ⧸ D) = 1 := Nat.card_unique
-  omega
 
 theorem ggSporKRest_component_transfer {W : Type} [Group W] [Finite W] {H N : Subgroup W}
     (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hidx : (N.subgroupOf H).index ≤ 2)
@@ -101,7 +90,7 @@ theorem ggSporKRest_component_transfer {W : Type} [Group W] [Finite W] {H N : Su
       exact le_trans (Nat.le_of_dvd hpos hdvd) hRindex
     have hDtop : (((N.subgroupOf H).map π).subgroupOf C) = ⊤ := by
       have hne2 : (((N.subgroupOf H).map π).subgroupOf C).index ≠ 2 :=
-        ggSporKRestComp_index_ne_two_of_isPerfect _
+        no_index_two_of_perfect _
       have hne0 : (((N.subgroupOf H).map π).subgroupOf C).index ≠ 0 :=
         Subgroup.index_ne_zero_of_finite (H := ((N.subgroupOf H).map π).subgroupOf C)
       exact Subgroup.index_eq_one.mp (by omega)

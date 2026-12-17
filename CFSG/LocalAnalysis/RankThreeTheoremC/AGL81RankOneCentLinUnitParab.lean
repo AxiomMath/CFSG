@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 import CFSG.Adapters.LinearCatalog
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCovers
 import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,14 +18,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.LinUnitParab
 open CFSG.AGLEmbedding CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.QuasithinUnique.Setup.X7b (centralQuotientEquiv odd_card_center_quotient_twoPart)
 open CFSG.LocalAnalysis.ComponentInitial.LinearCover (twoPart twoPart_le_center isPGroup_twoPart)
-
-theorem isQuasisimple_of_open {Q : Type} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
-
-theorem isQuasisimple_to_open {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
 
 theorem exists_mulEquiv_projectiveSL_three {X : Type} [Group X] {d : TauCeti.ValidLieTypeIndex}
     {q : TauCeti.PrimePower} (hq : q.p = 2) (hd : d.1 = .A 2 q)
@@ -66,19 +61,9 @@ theorem three_dvd_card_center_quotient {Q : Type} [Group Q] [Finite Q] {A : Subg
   rw [hcard] at h3
   exact (Nat.Coprime.pow_right n (by norm_num : Nat.Coprime 3 2)).dvd_of_dvd_mul_right h3
 
-theorem not_two_dvd_index_map_of_surjective' {G P : Type*} [Group G] [Group P] {φ : G →* P}
-    (hφ : Function.Surjective φ) {T : Subgroup G} (hT : ¬ 2 ∣ T.index) :
-    ¬ 2 ∣ (T.map φ).index := by
-  rw [← Subgroup.index_comap_of_surjective _ hφ, Subgroup.comap_map_eq]
-  exact fun h => hT (h.trans (Subgroup.index_dvd_of_le le_sup_left))
-
 @[expose] noncomputable def topCenterEquiv (G : Type) [Group G] :
     ↥(⊤ : Subgroup G) ⧸ Subgroup.center ↥(⊤ : Subgroup G) ≃* G ⧸ Subgroup.center G :=
   QuotientGroup.congr _ _ Subgroup.topEquiv (Subgroup.map_center_eq Subgroup.topEquiv)
-
-theorem card_center_top (G : Type) [Group G] :
-    Nat.card ↥(Subgroup.center ↥(⊤ : Subgroup G)) = Nat.card ↥(Subgroup.center G) :=
-  Nat.card_congr (Subgroup.centerCongr Subgroup.topEquiv).toEquiv
 
 section OddCentre
 
@@ -110,11 +95,11 @@ theorem solvNormalCentral_parabolic_of_quasisimple (hGA : CFSG.Open.GriessAllMod
     SolvNormalCentral (↥P ⧸ CFSG.pCore 2 ↥P) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hYc : CFSG.IsQuasisimple ↥Y := isQuasisimple_of_open hY
+  have hYc : CFSG.IsQuasisimple ↥Y := Quasithin.E2.isQuasisimple_of_open hY
   set Z2 : Subgroup ↥Y := twoPart (Subgroup.center ↥Y) le_rfl with hZ2
   have hZ2n : Z2.Normal := Subgroup.normal_of_le_center twoPart_le_center
   obtain ⟨hqq, hcomap, hmap⟩ := quasisimple_central_quotient hYc (A := Z2) twoPart_le_center
-  have hq₁ : CFSG.Open.IsQuasisimple (↥Y ⧸ Z2) := isQuasisimple_to_open hqq
+  have hq₁ : CFSG.Open.IsQuasisimple (↥Y ⧸ Z2) := LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hqq
   have hodd₁ : Odd (Nat.card ↥(Subgroup.center (↥Y ⧸ Z2))) :=
     odd_card_center_quotient_twoPart hZ2 hYc
   have e₁ : ↥Y ⧸ Subgroup.center ↥Y ≃* (↥Y ⧸ Z2) ⧸ Subgroup.center (↥Y ⧸ Z2) :=
@@ -143,7 +128,7 @@ theorem solvNormalCentral_parabolic_of_quasisimple (hGA : CFSG.Open.GriessAllMod
     · exact fun hu => ⟨u, hu, rfl⟩
   have hJ₁par : IsParabolicTwo (⊤ : Subgroup (↥Y ⧸ Z2)) J₁ := by
     refine ⟨le_top, T₀.map (QuotientGroup.mk' Z2), ⟨le_top, hT₀2.map _, ?_⟩, ?_⟩
-    · have h := not_two_dvd_index_map_of_surjective' (QuotientGroup.mk'_surjective Z2) hTi
+    · have h := not_two_dvd_index_map_of_surjective (QuotientGroup.mk'_surjective Z2) hTi
       change ¬ 2 ∣ (T₀.map (QuotientGroup.mk' Z2)).relIndex ⊤
       rwa [Subgroup.relIndex_top_right]
     · intro y₁ hy₁
@@ -161,7 +146,7 @@ theorem solvNormalCentral_parabolic_of_quasisimple (hGA : CFSG.Open.GriessAllMod
       have hyP : (y : X) ∈ P := hTP ⟨y.2, hyN⟩
       exact ⟨⟨y, hyP⟩, rfl⟩
   have hL₁ : IsComponentOf (⊤ : Subgroup (↥Y ⧸ Z2)) ⊤ :=
-    CFSG.LocalAnalysis.GLTheoremA.isComponentOf_top_of_isQuasisimple hq₁
+    Goldschmidt.isComponentOf_top_of hq₁
   have hodd₁' : Odd (Nat.card ↥(Subgroup.center ↥(⊤ : Subgroup (↥Y ⧸ Z2)))) := by
     rw [card_center_top]
     exact hodd₁

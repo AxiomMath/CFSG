@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415AutInputs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSplitCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOddClosure
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterCent
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -82,7 +84,7 @@ theorem mem_of_mem_sup_of_ne {G : Type*} [Group G] {U : Subgroup G} {w v : G} (h
     (hww : w * w = 1) (hwinv : ∀ x ∈ U, w * x * w⁻¹ = x⁻¹) (hv : v ∈ U ⊔ zpowers w)
     (hv2 : v * v ≠ 1) : v ∈ U := by
   obtain ⟨u, hu, rfl | rfl⟩ :=
-    (GorensteinWalter.mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp hv
+    (mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp hv
   · exact hu
   · exfalso
     apply hv2
@@ -97,7 +99,7 @@ theorem mem_of_mem_sup_of_commute {G : Type*} [Group G] {U : Subgroup G} {w v u 
     (hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x) (hv : v ∈ U ⊔ zpowers w) (hu : u ∈ U)
     (hu2 : u * u ≠ 1) (hvu : v * u = u * v) : v ∈ U := by
   obtain ⟨u', hu', rfl | rfl⟩ :=
-    (GorensteinWalter.mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp hv
+    (mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp hv
   · exact hu'
   · exfalso
     apply hu2
@@ -349,7 +351,7 @@ theorem autPSL2InvolutionCentralizer : AutPSL2InvolutionCentralizerInput := by
   intro Y _ _ p n hp hp2 hY y hy
   obtain ⟨-, hn1, -, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl2_data hY
   have hodd := isOddPrimePower_of hp hp2 hn1 hF
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hy2 : BenderSuzuki.PFAppendixIII.IsInvolution (e y) := by
     have hord : orderOf (e y) = 2 := by rw [MulEquiv.orderOf_eq, hy]

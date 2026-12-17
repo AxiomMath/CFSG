@@ -1,44 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Interface
+import CFSG.Mathlib.GroupTheory.PGroup.EqBotOfNormalIsPGroupSymFive
 
 @[expose] public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.CSide
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem natCard_elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-
-private theorem grpS5_normal_two_subgroup_eq_bot (M : Subgroup (Equiv.Perm (Fin 5)))
-    (hMnormal : M.Normal) (hM : IsPGroup 2 M) : M = ⊥ := by
-  have hcard8 : Nat.card M ∣ 8 := by
-    obtain ⟨n, hn⟩ := hM.exists_card_eq
-    rw [hn]
-    have hdvd : 2 ^ n ∣ 120 := by
-      have h := Subgroup.card_subgroup_dvd_card M
-      rw [hn, Nat.card_perm, Nat.card_fin] at h
-      norm_num at h
-      exact h
-    have hn3 : n ≤ 3 := by
-      by_contra h
-      have h4 : 4 ≤ n := by omega
-      have h16 : (2 : ℕ) ^ 4 ∣ 120 := (pow_dvd_pow 2 h4).trans hdvd
-      norm_num at h16
-    simpa using Nat.pow_dvd_pow 2 hn3
-  have hpow : ∀ x ∈ M, x ^ 8 = 1 := fun x hx =>
-    orderOf_dvd_iff_pow_eq_one.mp ((Subgroup.orderOf_dvd_natCard M hx).trans hcard8)
-  have hcheck : ∀ g : Equiv.Perm (Fin 5), g ≠ 1 → g ^ 8 = 1 →
-      ∃ h : Equiv.Perm (Fin 5), (h * g * h⁻¹ * g⁻¹) ^ 8 ≠ 1 := by
-    decide +kernel
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  by_contra hg1
-  obtain ⟨h, hh⟩ := hcheck g hg1 (hpow g hg)
-  exact hh (hpow _ (by
-    have hconj : h * g * h⁻¹ ∈ M := hMnormal.conj_mem g hg h
-    exact mul_mem hconj (inv_mem hg)))
 
 theorem cSide_isShapeTwoTwoSixS5_exists {X : Type*} [Group X] (h : IsShapeTwoTwoSixS5 X) :
     ∃ (N : Subgroup X) (_ : N.Normal), IsPGroup 2 N ∧
@@ -50,18 +19,12 @@ theorem cSide_isShapeTwoTwoSixS5_exists {X : Type*} [Group X] (h : IsShapeTwoTwo
   apply IsPGroup.of_card (n := 8)
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (V.subgroupOf N)]
   have hNq : Nat.card (N ⧸ V.subgroupOf N) = 2 ^ 6 := by
-    rw [Nat.card_congr eN.toEquiv, natCard_elem2]
+    rw [Nat.card_congr eN.toEquiv, Section3.card_Elem2_eq]
   have hVq : Nat.card (V.subgroupOf N) = 2 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVN).toEquiv,
-      Nat.card_congr eV.toEquiv, natCard_elem2]
+      Nat.card_congr eV.toEquiv, Section3.card_Elem2_eq]
   rw [hNq, hVq]
   norm_num
-
-theorem cSide_isPGroup_ker_comp {X D A : Type*} [Group X] [Group D] [Group A] (ψ : X →* D)
-    (φ : D →* A) (hψ : IsPGroup 2 ψ.ker) (hφ : IsPGroup 2 φ.ker) :
-    IsPGroup 2 (φ.comp ψ).ker := by
-  rw [← MonoidHom.comap_ker φ ψ]
-  exact hφ.comap_of_ker_isPGroup ψ hψ
 
 theorem cSide_noS5 {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     (_hN : IsPGroup 2 N) (e : X ⧸ N ≃* Equiv.Perm (Fin 5)) (φ : X →* alternatingGroup (Fin 5))
@@ -74,7 +37,7 @@ theorem cSide_noS5 {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
   let M' : Subgroup (Equiv.Perm (Fin 5)) := M.map e.toMonoidHom
   have hM'normal : M'.Normal := hMnormal.map e.toMonoidHom e.surjective
   have hM'pg : IsPGroup 2 M' := hMpg.map e.toMonoidHom
-  have hM'bot : M' = ⊥ := grpS5_normal_two_subgroup_eq_bot M' hM'normal hM'pg
+  have hM'bot : M' = ⊥ := eq_bot_of_normal_isPGroup_sym_five M' hM'normal hM'pg
   have hMbot : M = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro m hm

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightExclusio
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExactTwoPowerPointIndex
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LinearDegreeNormalizerSolvableQuotient
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LinearDegreeNormalizerSolvableOrderFour
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -49,7 +51,7 @@ theorem linear_degree_involution_coset_normalizer_solvable
         (localInvolutionPointHull z w ⊓ H).subtype) :
     Group.IsSolvable (cosetNormalizerPerm (rootCoset H z w)).range := by
   classical
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   have hrank : twoRank (pairPointStabilizer H beta) = 1 :=
     ((pairStabilizerRankOneTheorem_of_generation hgen.pairGenerationTheorem) H z h beta hbeta).1
@@ -150,7 +152,7 @@ theorem linear_degree_involution_coset_normalizer_solvable
     intro x hx hx1 hwx
     have hzx : IsConj z x := mem_involutionPointClass_iff.mp (hUclass ⟨hx, hx1⟩)
     exact hwD (mem_involutionPointClass_iff.mpr (hzx.trans hwx.symm))
-  have hindex := @RankOnePair.index_ne_two_of_isSimpleGroup G _ hsimple hnonab
+  have hindex := @index_ne_two_of_isSimpleGroup G _ hsimple hnonab
   have : IsElementaryAbelian 2 U := hUelem
   have hexcl := ExceptionalEight.exceptional_eight_involution_coset_normalizer_exclusion
     (E := Subgroup.zpowers w ⊔ U) (N := Subgroup.normalizer (rootCoset H z w)) hindex hw hU8

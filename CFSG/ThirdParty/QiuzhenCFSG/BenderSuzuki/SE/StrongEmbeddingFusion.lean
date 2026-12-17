@@ -89,7 +89,7 @@ public theorem involution_fixed_coset_unique_of_controlsInvolutionFusion
     simpa using hxg
   refine ⟨q, hq, ?_⟩
   intro r
-  refine Quotient.inductionOn' r ?_
+  refine Quotient.inductionOn r ?_
   intro h hr
   have hxh : x ∈ rightConjugate M h⁻¹ :=
     (fixed_coset_iff_mem_rightConjugate M h x).mp hr

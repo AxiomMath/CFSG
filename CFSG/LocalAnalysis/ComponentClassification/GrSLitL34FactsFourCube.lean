@@ -5,34 +5,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFourCubeT
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFourCubeNormal
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
 namespace CFSG.ComponentClassification.GrSLit.L34Facts.FourCube
 
 open CFSG Subgroup
-
-theorem card_GL32 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
-theorem factorization_two_eq {k m : ℕ} (hm : Odd m) : (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact absurd hm (by decide)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.2 hm)
-      (even_iff_two_dvd.2 h2)), add_zero]
-
-theorem exists_sylow_of_equiv {Γ G P : Type*} [Group Γ] [Group G] [Group P] [Finite P]
-    (e : G ≃* P) (S : Sylow 2 P) (f : Γ ≃* ↥(S : Subgroup P)) :
-    ∃ R : Sylow 2 G, Nonempty (Γ ≃* ↥(R : Subgroup G)) := by
-  have : Finite G := Finite.of_equiv _ e.symm.toEquiv
-  have eK : ↥(S : Subgroup P) ≃* ↥((S : Subgroup P).map e.symm.toMonoidHom) :=
-    (S : Subgroup P).equivMapOfInjective _ e.symm.injective
-  have hc : Nat.card ↥((S : Subgroup P).map e.symm.toMonoidHom) =
-      2 ^ (Nat.card G).factorization 2 := by
-    rw [← Nat.card_congr eK.toEquiv, S.card_eq_multiplicity, Nat.card_congr e.toEquiv]
-  exact ⟨Sylow.ofCard _ hc,
-    ⟨f.trans (eK.trans (MulEquiv.subgroupCongr (Sylow.coe_ofCard _ hc).symm))⟩⟩
 
 theorem exists_sylow_hs :
     ∃ R : Sylow 2 Blueprint.NativeSporadic.HS,
@@ -49,7 +30,7 @@ theorem exists_sylow_hs :
       2 ^ (Nat.card CFSG.RankThree.Native.hs100P).factorization 2 := by
     rw [← Nat.card_congr eH.toEquiv, card_range_hsGam, CFSG.RankThree.Native.card_hs100P,
       show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num,
-      factorization_two_eq (k := 9) (m := 86625) ⟨43312, rfl⟩]
+      factorization_two_pow_mul_odd (k := 9) (m := 86625) ⟨43312, rfl⟩]
     norm_num
   exact exists_sylow_of_equiv CFSG.RankThree.Native.hs100Equiv (Sylow.ofCard _ hS)
     ((MonoidHom.ofInjective hinj).trans
@@ -92,10 +73,10 @@ theorem fourCubeSylow :
       (card_range_ge ι' ha hb ha2 hb2 hd)
   have hL : Nat.card L = 2 ^ 9 * 21 := by
     rw [T.card_eq_card_quotient_mul_card_subgroup, card_T ι', ← hφk,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv, card_GL32]
+      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv, card_gl32]
     norm_num
   let P : Sylow 2 L := Sylow.ofCard (gamHom ι' ha hb ha2 hb2 hd).range (by
-    rw [hR, hL, factorization_two_eq (k := 9) (m := 21) ⟨10, rfl⟩]
+    rw [hR, hL, factorization_two_pow_mul_odd (k := 9) (m := 21) ⟨10, rfl⟩]
     norm_num)
   have eQ : ↥(Q : Subgroup L) ≃* ↥(P : Subgroup L) := Q.equiv P
   have eP : ↥(P : Subgroup L) ≃* Gam d := (MonoidHom.ofInjective hinj).symm
@@ -108,9 +89,5 @@ theorem fourCubeSylow :
 end CFSG.ComponentClassification.GrSLit.L34Facts.FourCube
 
 namespace CFSG.ComponentClassification.GrSLit
-
-theorem fourCubeSylowFact :
-    FourCubeSylowFact :=
-  L34Facts.FourCube.fourCubeSylow
 
 end CFSG.ComponentClassification.GrSLit

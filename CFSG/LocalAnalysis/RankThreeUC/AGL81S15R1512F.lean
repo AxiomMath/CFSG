@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511B
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RowStmts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -265,7 +267,7 @@ theorem lift_inf_gnC_le_pCore_of_isUFour (hKSMU4 : KSMU4) {T L : Subgroup X}
     have : z = k := Subtype.ext hzk
     rwa [← this]
   have hker_eq : f.ker = Subgroup.center ↥(barO2 L) :=
-    lift_inf_gnC_le_pCore_of_U4_aux1 f hf hkerf (lift_inf_gnC_le_pCore_of_U4_aux2 hQ2 hd e)
+    ker_eq_center_of_surjective f hf hkerf (lift_inf_gnC_le_pCore_of_U4_aux2 hQ2 hd e)
   let eK : (↥(barO2 L) ⧸ Subgroup.center ↥(barO2 L)) ≃* (TauCeti.CFSGIndex.lie d).Group :=
     ((QuotientGroup.quotientMulEquivOfEq hker_eq.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective f hf)).trans e

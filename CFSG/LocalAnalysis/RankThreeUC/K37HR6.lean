@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.K37HRGlue
 public import CFSG.RankThree.PartOne.N143.O7
 public import CFSG.LocalAnalysis.RankThreeUC.K37HDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -20,7 +21,7 @@ theorem k37Rest₆_holds : K37Rest₆ := by
   obtain ⟨φ, hφ, hker, h3, hodd⟩ := k37R_exists_cover hs.core hc
   obtain ⟨dd, hv⟩ := d
   obtain rfl : dd = .B 3 q := hd
-  obtain ⟨hp3, -⟩ := CFSG.RankThree.PartOne.N143.primePower_eq_three hq3
+  obtain ⟨hp3, -⟩ := primePower_eq_three hq3
   have hp2 : q.p ≠ 2 := by omega
   have hmodel := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 q hv hp2 le_rfl
     (G := (CFSGIndex.lie ⟨.B 3 q, hv⟩).Group) (MulEquiv.refl _)

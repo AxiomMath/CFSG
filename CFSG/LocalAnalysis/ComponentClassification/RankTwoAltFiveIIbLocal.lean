@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbOuter
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveInner
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -84,12 +85,12 @@ theorem mem_V₀_of_commP_eq_one {y v : G} (hy : y ∈ P) (hyV : y ∉ R ⊔ T) 
 theorem commP_injective {y r r' : G} (hy : y ∈ P) (hyV : y ∉ R ⊔ T) (hr : r ∈ R) (hr' : r' ∈ R)
     (he : ⁅y, r⁆ = ⁅y, r'⁆) : r = r' := by
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
-  have hrP : r ∈ P := hVP (mem_sup_left hr)
-  have hr'P : r' ∈ P := hVP (mem_sup_left hr')
+  have hrP : r ∈ P := hVP (Subgroup.mem_sup_left hr)
+  have hr'P : r' ∈ P := hVP (Subgroup.mem_sup_left hr')
   have h1 : ⁅y, r * r'⁻¹⁆ = 1 := by
     rw [h.commP_mul_right hP hPC hy hrP (inv_mem hr'P), h.commP_inv_right hP hPC hy hr'P, he,
       mul_inv_cancel]
-  have h2 := h.mem_V₀_of_commP_eq_one hP hPC hy hyV (mem_sup_left (mul_mem hr (inv_mem hr'))) h1
+  have h2 := h.mem_V₀_of_commP_eq_one hP hPC hy hyV (Subgroup.mem_sup_left (mul_mem hr (inv_mem hr'))) h1
   have h3 : r * r'⁻¹ ∈ R ⊓ V₀ := mem_inf.mpr ⟨mul_mem hr (inv_mem hr'), h2⟩
   rw [h.inf_R_V₀, mem_bot] at h3
   calc r = r * r'⁻¹ * r' := by group
@@ -98,7 +99,7 @@ theorem commP_injective {y r r' : G} (hy : y ∈ P) (hyV : y ∉ R ⊔ T) (hr : 
 theorem exists_commP_eq {y : G} (hy : y ∈ P) (hyV : y ∉ R ⊔ T) {w : G} (hw : w ∈ V₀) :
     ∃ r ∈ R, ⁅y, r⁆ = w := by
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
-  let φ : ↥R → ↥V₀ := fun r => ⟨⁅y, (r : G)⁆, h.commP_mem hP hPC hy (hVP (mem_sup_left r.2))⟩
+  let φ : ↥R → ↥V₀ := fun r => ⟨⁅y, (r : G)⁆, h.commP_mem hP hPC hy (hVP (Subgroup.mem_sup_left r.2))⟩
   have hinj : Function.Injective φ := fun r r' he =>
     Subtype.ext (h.commP_injective hP hPC hy hyV r.2 r'.2 (congrArg Subtype.val he))
   have hbij := hinj.bijective_of_nat_card_le (le_of_eq (by rw [h.cardR, h.card_V₀]))
@@ -114,7 +115,7 @@ include hIIb
 
 theorem mem_centralizer_R_of_mem_sup {m : G} (hmN : m ∈ normalizer (R : Set G))
     (hm : m ∈ A ⊔ centralizer (A : Set G)) : m ∈ centralizer (R : Set G) := by
-  obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_sup hm
+  obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_eq_of_mem_sup_centralizer hm
   have haR : a ∈ centralizer (R : Set G) := le_centralizer_iff.mp h.sylowR.le ha
   have hkN : k ∈ normalizer (R : Set G) := by
     have := mul_mem (inv_mem (centralizer_le_normalizer _ haR)) hmN

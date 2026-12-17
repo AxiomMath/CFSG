@@ -46,20 +46,6 @@ theorem cartanD4_connected (i j : Fin Tag.D4.rank) :
     · exact Relation.ReflTransGen.single ⟨by decide, by decide⟩
   exact (h1 i).trans (h2 j)
 
-theorem isSimpleGroup_adjointGroup_D4 (K : Type) [Field K] [Finite K] :
-    IsSimpleGroup ↥(adjointGroup Tag.D4 K) := by
-  have hq : CFSG.IsQuasisimple ↥(adjointGroup Tag.D4 K) := by
-    refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective
-      (CFSG.LieType.Universal.Spin.isQuasisimple_statedOmega_quadPlus (K := K)
-        (by norm_num : 3 ≤ 4))
-      (CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.thetaOmega_surjective K) ?_
-    obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.exists_ne_one_adjointGroup_D4 K
-    obtain ⟨x, rfl⟩ := CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.thetaOmega_surjective K c
-    exact ⟨x, hc⟩
-  have hZ : Subgroup.center ↥(adjointGroup Tag.D4 K) = ⊥ := center_adjointGroup_eq_bot
-  exact CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hq
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-
 theorem IsMaxHeightRoot.commute_xPar_of_cone {τ : Tag} {θ : Fin τ.rank → ℤ}
     (hθ : IsMaxHeightRoot τ θ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (hpos : 0 < height γ)
     {K : Type} [Field K] (a b : K) :
@@ -75,7 +61,7 @@ theorem IsMaxHeightRoot.commute_xPar_of_cone {τ : Tag} {θ : Fin τ.rank → �
       exfalso
       obtain ⟨m, n, hm, hn, hδe⟩ := hδ
       have h1 := hθ.2 δ.1 δ.2
-      rw [hδe, height_add_eq] at h1
+      rw [hδe, Chevalley.height_add] at h1
       have e1 : height (m • θ) = m * height θ := by simp [height, Finset.mul_sum]
       have e2 : height (n • γ) = n * height γ := by simp [height, Finset.mul_sum]
       rw [e1, e2] at h1

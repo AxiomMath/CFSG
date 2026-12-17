@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotWeakCTGlobal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

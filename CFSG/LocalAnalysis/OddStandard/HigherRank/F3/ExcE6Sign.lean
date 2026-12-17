@@ -60,26 +60,10 @@ theorem orderOf_negOneSix {K : Type} [Field K] (h2 : (2 : K) ≠ 0) :
       rw [show (2 : K) = 1 - (-1) by ring, h', sub_self]
     exact h2 this
 
-theorem gf3_eq_zero_or_one_or_neg_one (x : GaloisField 3 1) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  let : Fintype (GaloisField 3 1) := Fintype.ofFinite _
-  have hcard : Fintype.card (GaloisField 3 1) = 3 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact CFSG.ClassicalInvolution.Q3.Q3W.card_gf3
-  have h3 : x ^ 3 = x := by
-    have := FiniteField.pow_card x
-    rwa [hcard] at this
-  have h4 : x * ((x - 1) * (x + 1)) = 0 := by
-    linear_combination h3
-  rcases mul_eq_zero.1 h4 with h | h
-  · exact Or.inl h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h))
-    · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h))
-
 theorem eq_one_or_eq_negOneSix_of_mem_center {g : SL(6, GaloisField 3 1)}
     (hg : g ∈ center SL(6, GaloisField 3 1)) : g = 1 ∨ g = negOneSix (GaloisField 3 1) := by
   obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hg
-  rcases gf3_eq_zero_or_one_or_neg_one r with rfl | rfl | rfl
+  rcases TG3.eq_zero_or_one_or_neg_one_three r with rfl | rfl | rfl
   · simp at hr
   · left
     apply Subtype.ext
@@ -224,7 +208,7 @@ theorem e6Eps_theta_block_neg
     have h4 : blockSL2 (GaloisField 3 1) 5 i (negOneTwo (GaloisField 3 1)) ∈ Θ.ker := h3
     have h5 := eq_one_of_blockSL_mem_center (K := GaloisField 3 1) (m := 6) (k := 2)
       (i := (i : ℕ)) (by omega) (by omega) (hker h4)
-    exact negOneTwo_ne_one (CFSG.ClassicalInvolution.Q3.Q3W.two_ne_zero_gf3) h5
+    exact negOneTwo_ne_one (two_ne_zero_gf3) h5
   · exact h1
 
 theorem e6Eps_theta_negOneSix

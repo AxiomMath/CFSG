@@ -12,24 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma card_sup_le_mul_of_comm {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  have hnorm : ∀ k ∈ K, ∀ h ∈ H, k * h * k⁻¹ ∈ H := by
-    intro k hk h hh
-    rw [← hcomm h hh k hk, mul_assoc, mul_inv_cancel, mul_one]
-    exact hh
-  have hsurj : Function.Surjective
-      (fun p : ↥H × ↥K =>
-        (⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(H ⊔ K))) := by
-    intro x
-    obtain ⟨h, hh, k, hk, hx⟩ :=
-      (S4B.mem_sup_iff_of_normalizes (H := H) (K := K) hnorm).mp x.2
-    exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hx.symm⟩
-  calc Nat.card ↥(H ⊔ K) ≤ Nat.card (↥H × ↥K) :=
-        Nat.card_le_card_of_surjective _ hsurj
-    _ = Nat.card H * Nat.card K := Nat.card_prod (↥H) (↥K)
-
 private lemma card_closure_pair_le {a b : G} (hab : a * b = b * a)
     (ha4 : a ^ 4 = 1) (hb4 : b ^ 4 = 1) :
     Nat.card ↥(Subgroup.closure ({a, b} : Set G)) ≤ 16 := by

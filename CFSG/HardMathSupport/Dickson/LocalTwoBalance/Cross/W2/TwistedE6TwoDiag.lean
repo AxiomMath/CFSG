@@ -25,7 +25,7 @@ theorem rootDiagUnit_zpowMatrix_cartan_mem_graphFixed {K : Type} [Field K] (σ :
       compatTorus (t := TwistTag.E6) σ.toRingHom :=
     (mem_compatTorus σ.toRingHom).2 ⟨c, hc, rfl⟩
   have h := compatTorus_le_graphFixedRootGroup (t := TwistTag.E6) (K := K) σ.toRingHom hT
-  rwa [torusCoordHom_eq_rootDiagUnit] at h
+  rwa [Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit'] at h
 
 theorem compatDiagAutHom_mem_inner_of_zpowMatrix {K : Type} [Field K] (σ : K ≃+* K)
     (c : Fin TwistTag.E6.tag.rank → Kˣ) (hc : c ∈ compatSubgroup (t := TwistTag.E6) σ.toRingHom)

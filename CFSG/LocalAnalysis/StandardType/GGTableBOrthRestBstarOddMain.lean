@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddSemi
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailBstar
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -219,7 +221,7 @@ theorem ggBstarBoundInnR_gamma {f n p : ℕ} (hf : Nat.card K = 2 ^ f) (hn4 : 4 
   obtain ⟨hnd, hT3⟩ := regular_coordinateQuadMinus n K b c hn4 hirr
   have hZ : Subgroup.center (matrixDerived (Qm n hn4 b c)) = ⊥ :=
     OrthRestOdd.center_matrixDerived_eq_bot hnd (by omega)
-  have hinj := OrthRest.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have : Finite (GL (Fin (2 * n)) K) := Finite.of_injective (fun g : GL (Fin (2 * n)) K =>
     (g : Matrix (Fin (2 * n)) (Fin (2 * n)) K)) Units.val_injective
   have : Finite (MulAut (matrixDerived (Qm n hn4 b c))) :=
@@ -283,7 +285,7 @@ theorem ggBstarBoundInnR_gamma {f n p : ℕ} (hf : Nat.card K = 2 ^ f) (hn4 : 4 
     intro t ht
     have hcomm := TableB.IsElemAbelian.comm hEh hφEh ht.1
     apply hinj
-    rw [← OrthRestOdd.conj_map_mulAut, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   have hGT : ∀ t ∈ Tt, ∀ w, ((t : GL (Fin (2 * n)) K)).val *ᵥ G w =
       G (((t : GL (Fin (2 * n)) K)).val *ᵥ w) := by
     intro t ht w

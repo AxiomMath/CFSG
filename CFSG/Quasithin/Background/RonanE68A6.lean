@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanE68Inn
 public import CFSG.Quasithin.Background.RonanE68S6
 public import CFSG.Quasithin.Background.RonanE68A6Aut
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -35,20 +36,6 @@ theorem mem_or_mem_of_relIndex_two {V C : Subgroup G} (h2 : C.relIndex V = 2) {v
 end Dichotomy
 
 section ZPowers
-
-theorem mem_zpowers_of_mul_self {Y : Type*} [Group Y] {y : Y} (hy : y * y = 1) {g : Y} :
-    g ∈ Subgroup.zpowers y ↔ g = 1 ∨ g = y := by
-  constructor
-  · intro h
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-    rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-    · left
-      rw [zpow_mul, zpow_two, hy, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_two, hy, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 end ZPowers
 
@@ -270,7 +257,7 @@ theorem rootClause_a6_core {L V X : Subgroup G} (e : ↥L ≃* alternatingGroup 
   have hroot : ((autSubInduced L V).subgroupOf (autSubInduced L (L ⊔ V))).map
       marking.toMonoidHom = Subgroup.zpowers (Psi.symm σ) := by
     ext g
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, mem_zpowers_of_mul_self hy2, hRmem]
+    rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, wsup_mem_zpowers_iff hy2, hRmem]
     constructor
     · rintro (h | h)
       · left

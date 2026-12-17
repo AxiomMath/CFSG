@@ -24,7 +24,7 @@ theorem torusRootChar_neg_of_mem {t : ModGL τ L} (ht : t ∈ torusGroup τ L) {
   have key : ∀ β, IsRoot τ β → torusRootChar (rootDiagUnit τ a) β = ((rootChar a β : Lˣ) : L) :=
     fun β hβ => (eq_torusRootChar_of_conj ht hβ
       (fun c => rootDiagUnit_conj_pinnedX a hβ c)).symm
-  rw [key _ (IsRoot.neg hα), key _ hα, rootChar_neg', Units.val_inv_eq_inv_val]
+  rw [key _ (IsRoot.neg hα), key _ hα, ClassicalInvolution.G2D4Models.rootChar_neg_inv, Units.val_inv_eq_inv_val]
 
 omit hτ in
 theorem exists_torus_split_of_word {J : Set (Fin τ.rank)} {r : ℕ} (idx : Fin r → Fin τ.rank)

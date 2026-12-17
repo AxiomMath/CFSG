@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.CTP.SpAut
 public import CFSG.RankThree.PartOne.CTP.SpPair
 public import CFSG.RankThree.PartOne.CTP.LinearEdge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -203,10 +205,10 @@ theorem sp_edge_pair_cases {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
   have heBB : eB ∈ Subgroup.normalizer (B : Set G) := le_normalizer_of_dec hE.decB heBE
   have hXA : eA ∈ Subgroup.normalizer (θ.range : Set G) := by
     rw [← hAB]
-    exact mem_normalizer_sup heAA heAB
+    exact mem_normalizer_sup' heAA heAB
   have hXB : eB ∈ Subgroup.normalizer (θ.range : Set G) := by
     rw [← hAB]
-    exact mem_normalizer_sup heBA heBB
+    exact mem_normalizer_sup' heBA heBB
   have heApow : eA ^ p = 1 := by rw [← hAord]; exact pow_orderOf_eq_one eA
   have heBpow : eB ^ p = 1 := by rw [← hBord]; exact pow_orderOf_eq_one eB
   obtain ⟨gA, hgApow, hgA⟩ := exists_sp_of_normalizes (by omega) hK θ hθ hXA hpodd heApow hordA

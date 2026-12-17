@@ -33,23 +33,6 @@ theorem card_commutator_map_conj (g : G) (X : Subgroup G) :
       Nat.card ↥⁅X, X⁆ := by
   rw [← Subgroup.map_commutator, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
-theorem map_conj_centralizer_singleton (g x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    calc g * c * g⁻¹ * (g * x * g⁻¹) = g * (c * x) * g⁻¹ := by group
-      _ = g * (x * c) * g⁻¹ := by rw [hc]
-      _ = g * x * g⁻¹ * (g * c * g⁻¹) := by group
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by group⟩
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-      _ = x * (g⁻¹ * y * g) := by group
-
 end Derived
 
 section Core
@@ -120,7 +103,7 @@ theorem local_core3 (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2) (hI : 
       exact ht3
     have hGt' : Subgroup.centralizer ({amalgamMap b1 b2 t} : Set G) =
         (Subgroup.centralizer ({amalgamMap b1 b2 z} : Set G)).map (MulAut.conj g).toMonoidHom := by
-      rw [map_conj_centralizer_singleton, hg]
+      rw [map_conj_cen, hg]
     rw [hGt', card_commutator_map_conj, hcard1] at hdvd
     exact hz3 hdvd
   exact ⟨hnf, hb1, hrange2 ▸ cent_t_le_oriented D C hI LK cz ct hb hnf⟩

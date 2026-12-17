@@ -22,8 +22,6 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.SzOneV2d
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -61,7 +59,7 @@ theorem unitary_eq (hF : Nat.card F = p ^ 2) {M : GL (Fin 2) F} (hM : M ∈ GU2S
 theorem f1At_special_u (hF : Nat.card F = p ^ 2) (hp4 : p % 4 = 1)
     {U : Subgroup (PSU3F p F)} (hU : SpecialSylowU hF U) : F1At (PSU3F p F) U := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_u hp2 hF
+  have h2 : (2 : F) ≠ 0 := A312U3.two_ne_zero_of_card_sq hp2 hF
   obtain ⟨-, hUB, c, d, hQ, hc, hd⟩ := hU
   intro E hE hEU hUN t ht
   refine ⟨hEU ht, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩

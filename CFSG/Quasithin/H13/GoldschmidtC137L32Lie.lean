@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.H13.GoldschmidtC137Concl
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -10,18 +13,6 @@ namespace CFSG.Quasithin.H13.U3.GC137
 open Subgroup CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem statedClassicalModel_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {n p f : ℕ} (h : StatedClassicalModel A .PSL n p f) : StatedClassicalModel B .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  obtain ⟨x, y, hxy⟩ := hnc
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exact absurd (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top y) x) hxy
 
 theorem isRankTwoLie2Derived_L32 [Finite G] {L : Subgroup G}
     (hlie : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
@@ -32,9 +23,9 @@ theorem isRankTwoLie2Derived_L32 [Finite G] {L : Subgroup G}
     rcases hlie with ⟨-, hc⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact hc
     all_goals exact absurd h0 (by norm_num)
-  obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlie
+  obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlie
   have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    (MulEquiv.isSimpleGroup_congr e).mpr HSType.isSimpleGroup_SL_three_two
+    (MulEquiv.isSimpleGroup_congr e).mpr ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hnp : ¬ (Nat.card (↥L ⧸ CFSG.pCore 2 ↥L)).Prime := by
     rw [card_of_psl32 hlie]
     norm_num
@@ -44,14 +35,14 @@ theorem isRankTwoLie2Derived_L32 [Finite G] {L : Subgroup G}
     let _ : CommGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
       { (inferInstance : Group (↥L ⧸ CFSG.pCore 2 ↥L)) with mul_comm := h }
     exact hnp IsSimpleGroup.prime_card
-  have hZ := center_eq_bot_of_simple hs hnc
-  exact statedClassicalModel_of_equiv
+  have hZ := sd_center_eq_bot_of_simple hs hnc
+  exact CGT.PushingUpLit.CGT6.stated_psl_congr
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hmodel
 
 theorem exists_modO2Surj_L32 {L : Subgroup G}
     (hlie : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
     ∃ α : ↥L →* ↥(StatedSL 3 (ZMod 2)), IsModO2Surj L α := by
-  obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlie
+  obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlie
   let f : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* ↥(StatedSL 3 (ZMod 2)) :=
     e.trans (specialLinearGroupEquivStatedSL 3 (ZMod 2))
   refine ⟨f.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥L)), ?_, ?_⟩

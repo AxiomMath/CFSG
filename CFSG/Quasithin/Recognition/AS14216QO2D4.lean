@@ -6,6 +6,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.Background.A4Four
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
 public import CFSG.Quasithin.Recognition.AS14216QO2Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.S63K.I21111
 
 public section
 
@@ -200,7 +202,7 @@ theorem pCoreOf_le_pCoreOf_of_d4 {X K1 : Subgroup G} (hKX : K1 ≤ X)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hx : Commute (⟨z, hzX⟩ : ↥X) x := Subtype.ext (hXz x x.2).symm
     exact (Commute.map hx (e'.toMonoidHom.comp ψ)).symm
-  have hfin := S1421QA27.finite_trialityGroup8
+  have hfin := CertificateChecks.KernelS63.I21111.finite_d4
   have hle1 := Subgroup.card_le_of_le hcent
   have hX : Nat.card X = 258048 := by
     rcases he' with h | h

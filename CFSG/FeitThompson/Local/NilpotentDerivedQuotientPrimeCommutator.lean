@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Foundations.NilpotentNormalizerCondition
 import CFSG.FeitThompson.Foundations.NilpotentSylowNormalCharacteristic
 import CFSG.FeitThompson.Foundations.HallImageQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 namespace CFSG.FeitThompson
 
@@ -15,10 +17,6 @@ open Subgroup
 
 variable {L : Type*} [Group L] {q : ℕ}
 
-theorem ker_mk'_comp_subtype_of_normal (H D : Subgroup L) [D.Normal] :
-    ((QuotientGroup.mk' D).comp H.subtype).ker = D.subgroupOf H := by
-  rw [ker_mk'_comp_subtype, inf_subgroupOf_right]
-
 noncomputable def subgroupQuotientEquivMapMk' (H D : Subgroup L) [D.Normal] :
     H ⧸ D.subgroupOf H ≃* H.map (QuotientGroup.mk' D) :=
   (QuotientGroup.quotientMulEquivOfEq (ker_mk'_comp_subtype_of_normal H D).symm).trans
@@ -29,11 +27,6 @@ noncomputable def subgroupQuotientEquivMapMk' (H D : Subgroup L) [D.Normal] :
 theorem subgroupQuotientEquivMapMk'_mk (H D : Subgroup L) [D.Normal] (x : H) :
     (subgroupQuotientEquivMapMk' H D (QuotientGroup.mk x) : L ⧸ D) = QuotientGroup.mk (x : L) :=
   (rfl)
-
-theorem map_commutator_mk' (D : Subgroup L) [D.Normal] :
-    (commutator L).map (QuotientGroup.mk' D) = commutator (L ⧸ D) := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective _ (QuotientGroup.mk'_surjective D),
-    _root_.commutator_def]
 
 theorem exists_normal_isPGroup_forall_le [Finite L] [Fact q.Prime] (C : Subgroup L) [C.Normal]
     [Group.IsNilpotent C] :
@@ -87,7 +80,7 @@ theorem commutator_le_of_isNilpotent_commutator_quotientGroup [Finite L] [Fact q
     (hV : (Nat.card V).Coprime q) (hnorm : Q ≤ normalizer (V : Set L)) :
     ⁅V, Q⁆ ≤ D := by
   refine commutator_le_of_isNilpotent_commutator_quotient hD ?_ hQ hQp hV hnorm
-  rw [← map_commutator_mk' D] at hnil
+  rw [← map_commutator_mk D] at hnil
   exact Group.nilpotent_of_mulEquiv (subgroupQuotientEquivMapMk' (commutator L) D).symm
 
 theorem IsCentralSeries.commutator_le_of_isPGroup [Finite L] [Fact q.Prime]

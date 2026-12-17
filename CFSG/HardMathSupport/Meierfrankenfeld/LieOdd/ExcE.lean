@@ -28,7 +28,7 @@ theorem card_sup_le_card_center_mul_card_mulAut {W : Type} [CommGroup W] [Finite
   have hL : Nat.card ↥L = Nat.card (Subgroup.center ↥L) * Nat.card S := by
     rw [← Nat.card_congr θ.toEquiv, mul_comm]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [card_mulAut_eq_mul_card_outer hS]
+  rw [Solomon.Proving.fi22_card_mulAut hS]
   calc Nat.card ↥(L ⊔ E) ≤ _ := hsup
     _ = _ := by rw [hL]; ring
 

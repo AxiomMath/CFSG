@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,10 +14,6 @@ open Equiv
 
 local notation "t₀" => (swap (0 : Fin 5) 1)
 local notation "d₀" => (swap (0 : Fin 5) 1 * swap 2 3)
-
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 theorem card_comm_swap : Nat.card {σ : Perm (Fin 5) // σ * t₀ = t₀ * σ} = 12 := by
   rw [Nat.card_eq_fintype_card]
@@ -37,18 +35,6 @@ theorem card_dbl : Nat.card {σ : Perm (Fin 5) //
     σ * σ = 1 ∧ σ ≠ 1 ∧ ∀ ρ : Perm (Fin 5), σ ≠ ρ * t₀ * ρ⁻¹} = 15 := by
   rw [Nat.card_eq_fintype_card]
   decide +kernel
-
-theorem card_centralizer_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') (a : K) :
-    Nat.card (Subgroup.centralizer ({e a} : Set K')) =
-      Nat.card (Subgroup.centralizer ({a} : Set K)) := by
-  refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  exact (commute_map_iff e.injective).symm
-
-theorem card_centralizer_conj {G : Type*} [Group G] (g a : G) :
-    Nat.card (Subgroup.centralizer ({g * a * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) :=
-  card_centralizer_mulEquiv (MulAut.conj g) a
 
 theorem dihedral {G : Type*} [Group G] [Finite G] {a v : G} (ha : a * a = 1) (hv : v * v = 1) :
     (∃ z : G, z * z = 1 ∧ z ≠ 1 ∧ z * a = a * z ∧ z * v = v * z) ∨
@@ -288,7 +274,7 @@ theorem card_centralizer_swap (hA : Nat.card (Subgroup.centralizer ({ψ t₀} : 
           _ = g⁻¹ * (g * ψ σ * g⁻¹ * ψ t₀) * g := by rw [h1]
           _ = ψ σ * (g⁻¹ * ψ t₀ * g) := by group
     have hconjtd : ψ t₀ = g * ψ d₀ * g⁻¹ := by rw [← hu]; group
-    have := card_centralizer_conj g (ψ d₀)
+    have := natCard_centralizer_conj g (ψ d₀)
     rw [← hconjtd] at this
     omega
   · omega
@@ -344,7 +330,7 @@ theorem mem_of_involution (hA : Nat.card (Subgroup.centralizer ({ψ t₀} : Set 
       _ = g⁻¹ * (g' * ψ d₀ * g'⁻¹) * g := by rw [← hg, hg']
       _ = (g⁻¹ * g') * ψ d₀ * (g⁻¹ * g')⁻¹ := by group
   have h1 := E.card_centralizer_swap hA hB
-  rw [htd, card_centralizer_conj] at h1
+  rw [htd, natCard_centralizer_conj] at h1
   omega
 
 theorem le_card : 1320 ≤ Nat.card G := by
@@ -380,7 +366,7 @@ theorem card_le (hA : Nat.card (Subgroup.centralizer ({ψ t₀} : Set G)) ∣ 26
         _ = g⁻¹ * (ψ ρ * ψ t₀ * (ψ ρ)⁻¹) * g := by rw [hxe, hρ, map_mul, map_mul, map_inv]
         _ = (g⁻¹ * ψ ρ) * ψ t₀ * (g⁻¹ * ψ ρ)⁻¹ := by group
     have h1 := E.card_centralizer_swap hA hB
-    rw [← card_centralizer_conj (g⁻¹ * ψ ρ) (ψ t₀), ← hdt] at h1
+    rw [← natCard_centralizer_conj (g⁻¹ * ψ ρ) (ψ t₀), ← hdt] at h1
     omega
   have hind : (Subgroup.centralizer ({ψ d₀} : Set G)).index ≤ 15 := by
     rw [Subgroup.index_centralizer_eq_ncard]

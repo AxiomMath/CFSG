@@ -7,27 +7,14 @@ public import CFSG.GH74.GLS.Classes
 import CFSG.LocalAnalysis.OddStandard.ChildHeHeld
 import CFSG.LocalAnalysis.OddStandard.OddLieHarris82Mult
 import CFSG.GH74.E2.ComponentsBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.OddStandard.HigherRank
 
 open Subgroup CFSG.Blueprint
-
-private theorem fixedSubgroup_conj_eq_centralizer_gen' {X : Type*} [Group X] (z : X) :
-    CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup (MulAut.conj z) =
-      Subgroup.centralizer {z} := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change MulAut.conj z x = x ↔ x * z = z * x
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    calc x * z = (z * x * z⁻¹) * z := by rw [h]
-      _ = z * x := by group
-  · intro h
-    calc z * x * z⁻¹ = (x * z) * z⁻¹ := by rw [h]
-      _ = x := by group
 
 theorem properFixedComponent_of_standard {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hS : StandardSetting G L) {t : G} (ht : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2) :
@@ -36,7 +23,7 @@ theorem properFixedComponent_of_standard {G : Type} [Group G] [Finite G] {L : Su
   obtain ⟨hLT, hcomp⟩ := isPComponent_two_of_standard hS.standard ht ht2
     (even_iff_two_dvd.1 (even_card_of_standard hS.standard))
   have hfix : CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup (MulAut.conj t) =
-      Subgroup.centralizer ({t} : Set G) := fixedSubgroup_conj_eq_centralizer_gen' t
+      Subgroup.centralizer ({t} : Set G) := ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
   have htt : t * t = 1 := by
     have h := pow_orderOf_eq_one t
     rw [ht2, pow_two] at h
@@ -57,7 +44,7 @@ theorem properFixedComponent_of_standard {G : Type} [Group G] [Finite G] {L : Su
       intro x
       exact Subgroup.mem_centralizer_iff.mp ht x (by rw [htop]; exact Subgroup.mem_top x)
     have ht1 : t = 1 := by
-      rw [ComponentClassification.CatLeaf.center_eq_bot_of_simple hS.nonab] at htcenter
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hS.nonab] at htcenter
       simpa using htcenter
     rw [ht1, orderOf_one] at ht2
     norm_num at ht2

@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientDefs
 public import CFSG.RankThree.PartOne.S9.Defs
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniModuleRealization
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -17,42 +22,6 @@ open scoped IsMulCommutative commutatorElement
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem normal_subgroupOf_sup {R A : Subgroup G} (hAR : A ≤ Subgroup.normalizer (R : Set G)) :
-    (R.subgroupOf (R ⊔ A)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left]
-  exact sup_le (Subgroup.le_normalizer) hAR
-
-theorem card_sup_dvd {R A : Subgroup G} (hAR : A ≤ Subgroup.normalizer (R : Set G)) :
-    Nat.card ↥(R ⊔ A) ∣ Nat.card R * Nat.card A := by
-  let L := R ⊔ A
-  let R' : Subgroup L := R.subgroupOf L
-  let A' : Subgroup L := A.subgroupOf L
-  have : R'.Normal := normal_subgroupOf_sup hAR
-  have hsup : R' ⊔ A' = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-  let π : ↥L →* ↥L ⧸ R' := QuotientGroup.mk' R'
-  have hmap : A'.map π = ⊤ := by
-    have h1 : (R' ⊔ A').map π = ⊤ := by
-      rw [hsup]
-      exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective R')
-    rw [Subgroup.map_sup] at h1
-    have h2 : R'.map π = ⊥ := by
-      rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    rwa [h2, bot_sup_eq] at h1
-  have hsurj : Function.Surjective (π.comp A'.subtype) := by
-    intro v
-    have : v ∈ A'.map π := by rw [hmap]; exact Subgroup.mem_top v
-    obtain ⟨a, ha, rfl⟩ := this
-    exact ⟨⟨a, ha⟩, rfl⟩
-  have h1 : Nat.card (↥L ⧸ R') ∣ Nat.card A' := Subgroup.card_dvd_of_surjective hsurj
-  have hR'card : Nat.card R' = Nat.card R :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : R ≤ R ⊔ A)).toEquiv
-  have hA'card : Nat.card A' = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : A ≤ R ⊔ A)).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup R', hR'card, mul_comm]
-  rw [hA'card] at h1
-  exact mul_dvd_mul_left _ h1
 
 end Aux
 
@@ -155,17 +124,6 @@ theorem map_actionCommutator_sup {R A D : Subgroup G}
     rw [e]
     exact Subgroup.subset_closure ⟨_, ⟨x⁻¹, X₀.inv_mem hx, n, rfl⟩, rfl⟩
 
-theorem map_frattini_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (frattini G).map e.toMonoidHom = frattini H :=
-  OrderIso.map_radical (MulEquiv.mapSubgroup e)
-
-theorem inSubgroup_frattini_map' {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Injective f) (K : Subgroup G) :
-    inSubgroup frattini (K.map f) = (inSubgroup frattini K).map f := by
-  unfold inSubgroup
-  rw [← map_frattini_mulEquiv' (K.equivMapOfInjective f hf), Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 end Transport
 
 section Realize
@@ -191,7 +149,7 @@ theorem exists_realization {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {A D R : Sub
   have hLq : ¬ q ∣ Nat.card ↥L := by
     intro h
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hR2
-    have h1 := h.trans (card_sup_dvd hAR)
+    have h1 := h.trans (uc22p22j_card_sup_dvd hAR)
     rcases (Nat.Prime.dvd_mul hq).mp h1 with h2 | h2
     · rw [ha] at h2
       exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h2))
@@ -246,11 +204,11 @@ theorem exists_realization {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {A D R : Sub
   have hmemX : ∀ x : ↥D, (x : G) ∈ X ↔ x ∈ X₀ := fun x =>
     ⟨fun ⟨y, hy, hyx⟩ => by rwa [← Subtype.ext hyx], fun hx => ⟨x, hx, rfl⟩⟩
   have hLX : L ≤ Subgroup.normalizer (X : Set G) := by
-    refine le_normalizer_of_conj_mem fun c hc g hg => ?_
+    refine le_normalizer_of_forall_conj fun c hc g hg => ?_
     obtain ⟨x, hx, rfl⟩ := hg
     exact ⟨(⟨c, hc⟩ : ↥L) • x, hX₀inv ⟨c, hc⟩ x hx, rfl⟩
   have hΦX : inSubgroup frattini X = (X₀ ⊓ frattini ↥D).map D.subtype := by
-    rw [inSubgroup_frattini_map' D.subtype D.subtype_injective X₀, hX₀frat]
+    rw [OddCore37.inSubgroup_frattini_map D.subtype D.subtype_injective X₀, hX₀frat]
     rfl
   have hmemΦX : ∀ x : ↥D, (x : G) ∈ inSubgroup frattini X ↔ x ∈ X₀ ∧ x ∈ frattini ↥D := by
     intro x

@@ -77,7 +77,7 @@ theorem eq_t_of_step5 (hR5 : Timmesfeld92Step5Residual.{u}) (hCE : CentralExtInp
     (hxM : x ∈ S.Mbar) (hτt : x * t * x⁻¹ * t = t * (x * t * x⁻¹)) : x * t * x⁻¹ = t := by
   by_contra hne
   have hL : ∀ y ∈ S.Mbar, y * t * y⁻¹ ∈ S.Lbar g → y * t * y⁻¹ ∈ Nbar S g t :=
-    fun y hy hyL => by rw [hR y hy hyL]; exact self_mem_Nbar H ht
+    fun y hy hyL => by rw [hR y hy hyL]; exact S5.mem_Nbar_self H ht
   have hβ : ∀ k : S.M, S.ρ k ∈ Rbar S g t →
       x * t * x⁻¹ ∉ S.Lbar ((k : G) * g) ⊓ Nbar S g t := by
     intro k hk hmem

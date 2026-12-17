@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19Basic
 public import CFSG.LocalAnalysis.WeakClosure81.W19Fstar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C124YLH6Elim2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 set_option linter.unusedSectionVars false
 set_option maxRecDepth 100000
@@ -18,14 +20,6 @@ theorem actHom_scalar {K : Type} [Field K] {Γ₀ : Subgroup (GL (Fin 3) K)} {z0
   congr 1
   show (mat Γ₀ z0).mulVec _ = _
   rw [h, Matrix.smul_mulVec, Matrix.one_mulVec]
-
-theorem zpow_two_cases {G : Type*} [Group G] {r : G} (hr2 : r * r = 1) (k : ℤ) :
-    r ^ k = 1 ∨ r ^ k = r := by
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hr2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hr2, one_zpow, one_mul, zpow_one]
 
 namespace HatCtx
 
@@ -63,7 +57,7 @@ theorem no_outer_offender {Xs : Subgroup (MulAut W)} (hLX : Ls ≤ Xs)
       exact h ⟨r, hr⟩ (Subgroup.mem_zpowers r)
     · intro h x hx
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx
-      rcases zpow_two_cases hr2 k with h1 | h1
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hr2 k with h1 | h1
       · have hx1 : x = 1 := Subtype.ext (by rw [← hk, h1]; rfl)
         rw [hx1, map_one]
         rfl

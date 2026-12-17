@@ -22,6 +22,7 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem tabK_spec {P RT PA PB lo m : ℕ} (h : tabK P RT PA PB lo m = true) (hm 
     change lo + (i - lo) = i
     omega
   dsimp only at this
-  rw [e, bAnd_eq, Bool.and_eq_true, recAnd_iff] at this
+  rw [e, C690.gcBA, Bool.and_eq_true, allRec_iff] at this
   exact ⟨Nat.eq_of_beq_eq_true this.1, fun j hj => Nat.eq_of_beq_eq_true (this.2 j hj)⟩
 
 theorem colK_spec {P C lo m : ℕ} (h : colK P C lo m = true) (hm : m ≤ 128)
@@ -49,7 +50,7 @@ theorem colK_spec {P C lo m : ℕ} (h : colK P C lo m = true) (hm : m ≤ 128)
     change lo + (i - lo) = i
     omega
   dsimp only at this
-  rw [e, recAnd_iff] at this
+  rw [e, allRec_iff] at this
   exact fun j hj => Nat.eq_of_beq_eq_true (this j hj)
 
 theorem invK_spec {P V : ℕ} (h : invK P V = true) : ∀ i < 128, atR (rowT P i) (atR V i) = 0 :=
@@ -63,7 +64,7 @@ theorem parR_spec {RT PA PB m hi : ℕ} (h : parR RT PA PB m hi = true) (hm : m 
   intro j hj
   have := allBelow_spec h hm j hj
   dsimp only at this
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at this
+  rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at this
   exact ⟨Nat.le_of_ble_eq_true this.1, by have := this.2.1; rwa [Nat.blt_eq] at this,
     Nat.eq_of_beq_eq_true this.2.2⟩
 

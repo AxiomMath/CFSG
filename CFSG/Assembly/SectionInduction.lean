@@ -2,19 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
 namespace CFSG.Assembly
 
 open CFSG.Blueprint CFSG.SectionRank
-
-theorem card_section_lt {G : Type} [Group G] [Finite G] {K : Subgroup G} (hK : K ≠ ⊤)
-    (L : Subgroup K) : Nat.card (K ⧸ L) < Nat.card G :=
-  calc Nat.card (K ⧸ L)
-      ≤ Nat.card K := Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
-    _ < Nat.card (⊤ : Subgroup G) := Subgroup.card_lt_of_lt (lt_top_iff_ne_top.2 hK)
-    _ = Nat.card G := Subgroup.card_top
 
 theorem section_induction (C : GroupProp)
     (hK : ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G], KProper C G → C G)

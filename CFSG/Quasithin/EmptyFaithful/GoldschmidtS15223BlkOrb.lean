@@ -52,7 +52,7 @@ theorem exists_conj_eq_of_block {I S X : Subgroup G}
     refine ⟨s, hsS, ?_⟩
     have h3 : conjByElt (g⁻¹ * s) X = X := C2Eleven.mem_normalizer_iff_conjByElt.1 hgs.1
     calc conjByElt g X = conjByElt g (conjByElt (g⁻¹ * s) X) := by rw [h3]
-      _ = conjByElt (g * (g⁻¹ * s)) X := (C2Eleven.conjByElt_mul _ _ _).symm
+      _ = conjByElt (g * (g⁻¹ * s)) X := (GoldMLA.conjByElt_mul' _ _ _).symm
       _ = conjByElt s X := by rw [mul_inv_cancel_left]
 
 omit [Finite G] in

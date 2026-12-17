@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13HE64b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -74,7 +75,7 @@ theorem P1_le_W1 : E64.P1 α b₁ b₂ w₀ ≤ c.W1 := by
 omit hw₀ in
 theorem P1_conj {b : G} (hb : b ∈ closure ({b₁, b₂} : Set G)) {p : G}
     (hp : p ∈ E64.P1 α b₁ b₂ w₀) : b * p * b⁻¹ ∈ E64.P1 α b₁ b₂ w₀ := by
-  refine I13HE64.conj_mem_closure b ?_ p hp
+  refine conj_mem_closure_of_gen_mcl b ?_ p hp
   rintro s (hs | hs)
   · rw [Set.mem_singleton_iff.1 hs]
     have : b * α * b⁻¹ = α := by

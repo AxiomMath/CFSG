@@ -16,7 +16,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -28,29 +28,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 section Induced
 
 variable {G : Type} [Group G] {A : Subgroup G} {P : Type*} [Group P] {θ : ↥A →* P}
-
-theorem eq_of_inv_mul_mem_center {H M : Type*} [Group H] [Group M] [Group.IsPerfect H]
-    (f g : H →* M) (h : ∀ x, (f x)⁻¹ * g x ∈ center M) : f = g := by
-  let d : H →* center M :=
-    { toFun := fun x => ⟨(f x)⁻¹ * g x, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        change (f (x * y))⁻¹ * g (x * y) = (f x)⁻¹ * g x * ((f y)⁻¹ * g y)
-        have hc := mem_center_iff.mp (h x) ((f y)⁻¹)
-        calc (f (x * y))⁻¹ * g (x * y) = (f y)⁻¹ * ((f x)⁻¹ * g x) * g y := by
-              rw [map_mul, map_mul]
-              group
-          _ = (f x)⁻¹ * g x * ((f y)⁻¹ * g y) := by
-              rw [hc]
-              group }
-  ext x
-  have hx : x ∈ d.ker :=
-    Group.Abelianization.commutator_le_ker d (by rw [Group.IsPerfect.commutator_eq_top]; trivial)
-  have h1 : (f x)⁻¹ * g x = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-  exact inv_mul_eq_one.mp h1
 
 variable (hker : θ.ker = center ↥A) (hθ : Function.Surjective θ)
 include hker hθ

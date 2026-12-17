@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -87,30 +88,10 @@ theorem oddElements_card : Nat.card (oddElements A) = ordCompl[2] (Nat.card A) :
 
 variable {B H : Type*} [Group B] [Group H]
 
-theorem oddCore_odd_card [Finite H] : Odd (Nat.card (CFSG.oddCore H)) :=
-  CFSG.ComponentClassification.OddCore.odd_card H
-
-theorem le_oddCore_of_normal_odd (R : Subgroup H)
-    (hR : R.Normal) (hodd : Odd (Nat.card R)) : R ≤ CFSG.oddCore H :=
-  le_sSup ⟨hR, hodd⟩
-
-theorem card_comap_of_surjective (phi : B →* H)
-    (hphi : Function.Surjective phi) (R : Subgroup H) :
-    Nat.card (R.comap phi) = Nat.card phi.ker * Nat.card R := by
-  have hle : phi.ker ≤ R.comap phi := Subgroup.ker_le_comap phi R
-  have hmap : (R.comap phi).map phi = R :=
-    Subgroup.map_comap_eq_self_of_surjective hphi R
-  have hmul := (phi.ker.subgroupOf (R.comap phi)).card_mul_index
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at hmul
-  change Nat.card phi.ker * phi.ker.relIndex (R.comap phi) = Nat.card (R.comap phi)
-    at hmul
-  rw [Subgroup.relIndex_ker, hmap] at hmul
-  exact hmul.symm
-
 theorem comap_odd_card (phi : B →* H) (hphi : Function.Surjective phi)
     (hker : Odd (Nat.card phi.ker)) (R : Subgroup H) (hR : Odd (Nat.card R)) :
     Odd (Nat.card (R.comap phi)) := by
-  rw [card_comap_of_surjective phi hphi R]
+  rw [Semidihedral.FixedFieldCentralizer.preimage_card phi hphi R]
   exact hker.mul hR
 
 theorem map_le_center_of_surjective (phi : B →* H) (hphi : Function.Surjective phi)
@@ -178,7 +159,7 @@ theorem quotient_oddCore_eq (kappa : A →* B) (hkappa : Function.Injective kapp
   let R := CFSG.oddCore H
   let P := R.comap phi
   have hPodd : Odd (Nat.card P) :=
-    comap_odd_card phi hphi hkerodd R oddCore_odd_card
+    comap_odd_card phi hphi hkerodd R GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hPnormal : P.Normal := Subgroup.Normal.comap inferInstance phi
   have hPscalar : P ≤ (oddElements A).map kappa :=
     odd_subgroup_le_oddScalarImage kappa hkappa P hPodd (hnormal P hPnormal hPodd)
@@ -194,7 +175,7 @@ theorem quotient_oddCore_eq (kappa : A →* B) (hkappa : Function.Injective kapp
   · change R ≤ _
     rw [← hmap]
     exact Subgroup.map_mono hPscalar
-  · apply le_oddCore_of_normal_odd
+  · apply BrauerSuzuki.Helpers.normal_odd_le_oddCore
     · exact Subgroup.normal_of_le_center
         (map_le_center_of_surjective phi hphi _ (oddScalarImage_le_center kappa hcenter))
     · rw [oddScalarQuotient_card kappa hkappa phi hkerodd hker]

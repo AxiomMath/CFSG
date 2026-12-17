@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -115,35 +116,6 @@ theorem exists_eq_vecMulVec_of_sq_eq_zero {N : Matrix (Fin 3) (Fin 3) F} (hN : N
   · by_contra hne
     exact hψ0 (by simpa [hne] using h4)
 
-theorem exists_eigen_of_commute_vecMulVec {g : Matrix (Fin 3) (Fin 3) F} {w ψ : Fin 3 → F}
-    (hw : w ≠ 0) (hψ : ψ ≠ 0) (hc : g * vecMulVec w ψ = vecMulVec w ψ * g) :
-    ∃ κ : F, g *ᵥ w = κ • w ∧ ψ ᵥ* g = κ • ψ := by
-  rw [mul_vecMulVec, vecMulVec_mul] at hc
-  obtain ⟨j, hj⟩ : ∃ j, ψ j ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hψ (funext hcon)
-  obtain ⟨i, hi⟩ : ∃ i, w i ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hw (funext hcon)
-  set κ := (ψ ᵥ* g) j / ψ j with hκ
-  have hgw : g *ᵥ w = κ • w := by
-    funext k
-    have := congrFun (congrFun hc k) j
-    rw [vecMulVec_apply, vecMulVec_apply] at this
-    rw [Pi.smul_apply, smul_eq_mul, hκ]
-    field_simp
-    linear_combination this
-  refine ⟨κ, hgw, funext fun l => ?_⟩
-  have := congrFun (congrFun hc i) l
-  rw [vecMulVec_apply, vecMulVec_apply, hgw, Pi.smul_apply, smul_eq_mul] at this
-  rw [Pi.smul_apply, smul_eq_mul]
-  have h2 : w i * ((ψ ᵥ* g) l - κ * ψ l) = 0 := by linear_combination -this
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · exact absurd h3 hi
-  · linear_combination h3
-
 variable [CharP F 2]
 
 theorem exists_homology_of_commute {g h : Matrix (Fin 3) (Fin 3) F} {c s : F} (hc : c ≠ 0)
@@ -164,7 +136,7 @@ theorem exists_homology_of_commute {g h : Matrix (Fin 3) (Fin 3) F} {c s : F} (h
   obtain ⟨w, ψ, hw0, hψ0, hψw, hNw⟩ := exists_eq_vecMulVec_of_sq_eq_zero hN hN0
   have hgN : g * vecMulVec w ψ = vecMulVec w ψ * g := by
     rw [← hNw, hNdef, mul_sub, sub_mul, hgh, mul_smul_comm, mul_one, smul_mul_assoc, one_mul]
-  obtain ⟨κ, hgw, hψg⟩ := exists_eigen_of_commute_vecMulVec hw0 hψ0 hgN
+  obtain ⟨κ, hgw, hψg⟩ := eigen_of_commute_vecMulVec hw0 hψ0 hgN
   have hg3w : (g ^ 3) *ᵥ w = κ ^ 3 • w := by
     simp only [pow_three', ← mulVec_mulVec, hgw, mulVec_smul, smul_smul]
     congr 1

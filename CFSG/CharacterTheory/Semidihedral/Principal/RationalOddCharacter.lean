@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Divisibility
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_6
+import CFSG.Mathlib.RingTheory.Complex
 
 public section
 
@@ -12,14 +13,6 @@ open TwoRankLowerBound.Helpers
 open scoped commutatorElement
 
 namespace RationalOddCharacter
-
-theorem trace_mul_of_finrank_eq_one {W : Type*} [AddCommGroup W] [Module ℂ W]
-    [FiniteDimensional ℂ W] (h : Module.finrank ℂ W = 1) (f g : Module.End ℂ W) :
-    LinearMap.trace ℂ W (f * g) = LinearMap.trace ℂ W f * LinearMap.trace ℂ W g := by
-  let b := Module.finBasisOfFinrankEq ℂ W h
-  rw [LinearMap.trace_eq_matrix_trace ℂ b, LinearMap.trace_eq_matrix_trace ℂ b,
-    LinearMap.trace_eq_matrix_trace ℂ b, LinearMap.toMatrix_mul]
-  simp [Matrix.trace_fin_one, Matrix.mul_apply]
 
 theorem character_commutator_of_finrank_eq_one {A W : Type*} [Group A] [AddCommGroup W]
     [Module ℂ W] [FiniteDimensional ℂ W] (h : Module.finrank ℂ W = 1)
@@ -166,7 +159,7 @@ theorem rational_odd_character_degree_le_five_linear {A V : Type} [Group A] [Fin
         exact_mod_cast h'
       rw [hχ1, ← hσχ, character_commutator_of_finrank_eq_one hW]
     have hone : ρ ⁅a, b⁆ = 1 := by
-      apply CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank (ρ ⁅a, b⁆)
+      apply BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank (ρ ⁅a, b⁆)
         (orderOf_pos ⁅a, b⁆).ne'
       · rw [← map_pow, pow_orderOf_eq_one, map_one]
       · change ρ.character ⁅a, b⁆ = _

@@ -23,8 +23,6 @@ open CFSG.KC.BM CFSG.KC.BM.Dyadic
   [CL25_0.b0, CL25_1.b0, CL25_2.b0, CL25_3.b0, CL25_4.b0, CL25_5.b0, CL25_6.b0, CL25_7.b0,
     CL25_8.b0, CL25_9.b0, CL25_10.b0, CL25_11.b0, CL25_12.b0, CL25_13.b0, CL25_14.b0, CL25_15.b0]
 
-theorem shifts : shifts16 dyDs = true := by quickRfl
-
 theorem mono_aligned : allAlignedL monoMs = true := by quickRfl
 
 theorem colors24_aligned : allAlignedL colors24 = true := by quickRfl

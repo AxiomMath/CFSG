@@ -95,17 +95,6 @@ theorem abelian_overgroup_normalizes_delta {Ambient : Type groupUniverse} [Group
   exact hcentralizes.trans ((Subgroup.centralizer_le_normalizer (Plane : Set Ambient)).trans
     (delta_normalized_by_plane_normalizer hprime Plane))
 
-theorem commutator_le_of_normalized {Ambient : Type groupUniverse} [Group Ambient]
-    (Invariant Acting : Subgroup Ambient)
-    (hnormalizes : Acting ≤ Subgroup.normalizer (Invariant : Set Ambient)) :
-    ⁅Invariant, Acting⁆ ≤ Invariant := by
-  apply Subgroup.commutator_le.mpr
-  intro element helement conjugator hconjugator
-  rw [commutatorElement_def]
-  have hconjugate := (Subgroup.mem_normalizer_iff.mp (hnormalizes hconjugator)
-    element⁻¹).mp (Invariant.inv_mem helement)
-  simpa only [mul_assoc] using Invariant.mul_mem helement hconjugate
-
 theorem normalizes_commutator_of_normalized {Ambient : Type groupUniverse} [Group Ambient]
     (Invariant Acting : Subgroup Ambient)
     (hnormalizes : Acting ≤ Subgroup.normalizer (Invariant : Set Ambient)) :

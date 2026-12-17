@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TypeDet
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEPSL
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockModelPSL
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
+import CFSG.Mathlib.Algebra.Central.Matrix
 
 public section
 
@@ -35,10 +36,6 @@ private lemma tcPSL_nontrivial_of_quasisimple {G : Type} [Group G]
   have : Nontrivial (G ⧸ Subgroup.center G) := hq.2.toNontrivial
   exact (QuotientGroup.mk_surjective :
     Function.Surjective (QuotientGroup.mk : G → G ⧸ Subgroup.center G)).nontrivial
-
-private lemma tcPSL_pow_two_eq_two {f : ℕ} (h : 2 ^ f = 2) : f = 1 := by
-  have h' : 2 ^ f = 2 ^ 1 := by rw [h, pow_one]
-  exact Nat.pow_right_injective (le_refl 2) h'
 
 section WP1
 
@@ -100,7 +97,7 @@ theorem two_le_blockDegree_PSL
     by_cases hk2 : k + 1 = 2
     · right
       intro hpow
-      exact hnot22 ⟨hk2, tcPSL_pow_two_eq_two hpow⟩
+      exact hnot22 ⟨hk2, pow_two_eq_two hpow⟩
     · exact Or.inl hk2
   have hqSL : CFSG.Assembly.IsQuasisimple
       (Matrix.SpecialLinearGroup (Fin (k + 1)) (GaloisField 2 f)) :=
@@ -116,7 +113,7 @@ theorem two_le_blockDegree_PSL
     unfold CFSG.Open.StatedLieAdmissible
     refine ⟨Nat.prime_two, by omega, h2k, ?_, ?_⟩
     · intro heq
-      exact hnot22 ⟨(Prod.mk.inj heq).1, tcPSL_pow_two_eq_two (Prod.mk.inj heq).2⟩
+      exact hnot22 ⟨(Prod.mk.inj heq).1, pow_two_eq_two (Prod.mk.inj heq).2⟩
     · intro heq
       have h2d : 2 ∣ 2 ^ f := dvd_pow_self 2 hf0
       rw [(Prod.mk.inj heq).2] at h2d
@@ -244,29 +241,6 @@ private lemma tcPSL_eq_one_of_pow {F : Type} [Field F] [Finite F] {p : ℕ} (hp 
   have h4 : u = 1 := orderOf_eq_one_iff.mp h3
   simpa [u] using congrArg Units.val h4
 
-private lemma tcPSL_commute_of_mem_adjoin_set {N : ℕ} {F : Type} [Field F]
-    {T : Set (Matrix (Fin N) (Fin N) F)} {g : Matrix (Fin N) (Fin N) F}
-    (hg : ∀ a ∈ T, g * a = a * g) {x : Matrix (Fin N) (Fin N) F}
-    (hx : x ∈ Algebra.adjoin F T) : g * x = x * g := by
-  have hle : Algebra.adjoin F T ≤
-      Subalgebra.centralizer F ({g} : Set (Matrix (Fin N) (Fin N) F)) := by
-    apply Algebra.adjoin_le
-    intro a ha
-    rw [SetLike.mem_coe, Subalgebra.mem_centralizer_iff]
-    intro z hz
-    rw [Set.mem_singleton_iff.mp hz]
-    exact hg a ha
-  have hmem := hle hx
-  rw [Subalgebra.mem_centralizer_iff] at hmem
-  exact hmem _ rfl
-
-private lemma tcPSL_mem_glBlock_iff' {N : ℕ} {F : Type} [Field F] (S : Set (GL (Fin N) F))
-    (ε : Matrix (Fin N) (Fin N) F) (w : Matrix.SpecialLinearGroup (Fin N) F) :
-    w ∈ glBlockCentralizer Matrix.SpecialLinearGroup.toGL S ε ↔
-      Matrix.SpecialLinearGroup.toGL w ∈ Subgroup.centralizer S ∧
-        (Matrix.SpecialLinearGroup.toGL w : Matrix (Fin N) (Fin N) F) * (1 - ε) = 1 - ε :=
-  Iff.rfl
-
 private lemma tcPSL_pow_mul_eq {N : ℕ} {F : Type} [Field F] (M : GL (Fin N) F)
     (e : Matrix (Fin N) (Fin N) F) (h : (M : Matrix (Fin N) (Fin N) F) * e = e) (j : ℕ) :
     ((M ^ j : GL (Fin N) F) : Matrix (Fin N) (Fin N) F) * e = e := by
@@ -326,7 +300,7 @@ theorem dvd_card_J_PSL
   set d := blockDegree (Algebra.adjoin 𝔽 (Units.val '' S)) e with hd
   have hfd : f * d ≠ 0 := Nat.mul_ne_zero hf (by omega)
   have hKcard : Nat.card (GaloisField 2 (f * d)) = 2 ^ (f * d) := GaloisField.card 2 (f * d) hfd
-  obtain ⟨m', hm'2, ⟨φ⟩⟩ := fePSL_dualPair_blockGroup_iso m f (by omega) S hS hodd he hdeg hJe
+  obtain ⟨m', hm'2, ⟨φ⟩⟩ := ClassicalPosition.fePSL_blockGroup_commutator_iso m f (by omega) S hS hodd he hdeg hJe
     (GaloisField 2 (f * d)) hKcard
   have hK4 : 4 ≤ Nat.card (GaloisField 2 (f * d)) := by
     rw [hKcard]
@@ -460,16 +434,16 @@ theorem f_eq_one_of_not_dvd_PSL
   have hJ'D : ∀ u ∈ J', ∀ d ∈ D, Matrix.SpecialLinearGroup.toGL u * τ d =
       τ d * Matrix.SpecialLinearGroup.toGL u := by
     intro u hu d hd
-    have hu1 := ((tcPSL_mem_glBlock_iff' _ _ u).mp (hJ'GE u hu)).1
+    have hu1 := ((tcPSL_mem_glBlock_iff _ _ u).mp (hJ'GE u hu)).1
     have hu2 : σ d * Matrix.SpecialLinearGroup.toGL u = Matrix.SpecialLinearGroup.toGL u * σ d :=
       Subgroup.mem_centralizer_iff.mp hu1 (σ d) ⟨d, hd, rfl⟩
     rw [hτσD d hd]
     exact ((Commute.symm (show Commute (σ d) (Matrix.SpecialLinearGroup.toGL u) from hu2)).mul_right
       (hscalar_comm _ _)).eq
   have hJ'e : ∀ u ∈ J', (Matrix.SpecialLinearGroup.toGL u : Matrix (Fin (m + 1)) (Fin (m + 1)) 𝔽) *
-      (1 - e) = 1 - e := fun u hu => ((tcPSL_mem_glBlock_iff' _ _ u).mp (hJ'GE u hu)).2
+      (1 - e) = 1 - e := fun u hu => ((tcPSL_mem_glBlock_iff _ _ u).mp (hJ'GE u hu)).2
   have hJq : CFSG.IsQuasisimple ↥J :=
-    (CFSG.StandardType.TableBSymp.isQuasisimple_iff _).mp h.j_comp.2.2
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp h.j_comp.2.2
   have hxB : x ∈ B := hDB h.x_mem
   have hxp : x ^ p = 1 := hBp x hxB
   by_cases hx : (τ x : Matrix (Fin (m + 1)) (Fin (m + 1)) 𝔽) * e = e

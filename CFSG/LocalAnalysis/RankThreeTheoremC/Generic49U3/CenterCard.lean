@@ -65,3 +65,46 @@ theorem card_inf_centralizer_of_nonabelian_card_p_cube {p : ℕ} [Fact p.Prime] 
   exact card_center_of_nonabelian_card_p_cube hcard hnc
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {p : ℕ}
+
+omit [Finite G] in
+public theorem exists_noncomm_commutator_central {p : ℕ} [Fact p.Prime] {A : Subgroup G}
+    (hcard : Nat.card A = p ^ 3) (hnc : ¬ IsMulCommutative A) :
+    ∃ s ∈ A, ∃ t ∈ A, s * t * s⁻¹ * t⁻¹ ≠ 1 ∧
+      ∀ u ∈ A, u * (s * t * s⁻¹ * t⁻¹) = (s * t * s⁻¹ * t⁻¹) * u := by
+  have hpair : ∃ s t : A, s * t ≠ t * s := by
+    by_contra hcon
+    push Not at hcon
+    exact hnc ⟨⟨fun a b => hcon a b⟩⟩
+  obtain ⟨s, t, hst⟩ := hpair
+  have hZc : Nat.card (center A) = p := card_center_of_nonabelian_card_p_cube hcard hnc
+  have hq : Nat.card (A ⧸ center A) = p ^ 2 := by
+    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (center A)
+    rw [hcard, hZc] at h
+    apply Nat.eq_of_mul_eq_mul_right (Fact.out : p.Prime).pos
+    rw [← h]
+    ring
+  have hQcomm : IsMulCommutative (A ⧸ center A) := IsPGroup.isMulCommutative_of_card_eq_prime_sq hq
+  have hcomm : s * t * s⁻¹ * t⁻¹ ∈ center A := by
+    rw [← QuotientGroup.eq_one_iff]
+    have h : (QuotientGroup.mk s : A ⧸ center A) * QuotientGroup.mk t =
+        QuotientGroup.mk t * QuotientGroup.mk s := hQcomm.is_comm.comm _ _
+    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
+    rw [h]
+    group
+  have hw1 : s * t * s⁻¹ * t⁻¹ ≠ 1 := by
+    intro h
+    apply hst
+    calc s * t = (s * t * s⁻¹ * t⁻¹) * (t * s) := by group
+      _ = t * s := by rw [h, one_mul]
+  refine ⟨(s : G), s.2, (t : G), t.2, fun h => hw1 (Subtype.ext h), ?_⟩
+  intro u hu
+  have := Subgroup.mem_center_iff.1 hcomm ⟨u, hu⟩
+  exact (congrArg Subtype.val this)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3

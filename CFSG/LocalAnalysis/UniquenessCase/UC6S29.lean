@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S25
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -8,27 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4 Setup4 TheoremCAt Theorem614Four)
-
-theorem mem_normalizer_of_forward_uc6 {G : Type*} [Group G] [Finite G] {W : Subgroup G} {k : G}
-    (h : ∀ w ∈ W, k * w * k⁻¹ ∈ W) : k ∈ normalizer (W : Set G) := by
-  have hle : W.map (MulAut.conj k).toMonoidHom ≤ W := by
-    rintro _ ⟨w, hw, rfl⟩
-    simpa [MulAut.conj_apply] using h w hw
-  have heq : W.map (MulAut.conj k).toMonoidHom = W :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj k).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h x hx
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨w, hw, hwx⟩ := hx
-    have : w = x := by
-      have h2 : k * w * k⁻¹ = k * x * k⁻¹ := by simpa [MulAut.conj_apply] using hwx
-      simpa using h2
-    exact this ▸ hw
 
 namespace Mz614
 
@@ -85,7 +67,7 @@ theorem le_U_of_normal_coprime {N : Subgroup G} (hNK : N ≤ m.K)
   have hN' : (N.subgroupOf m.K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 hn
   have hcard : Nat.card (N.subgroupOf m.K) = Nat.card N :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv
-  have hle := CFSG.le_pPrimeCore_of_normal_coprime (p := m.r) hN' (by rw [hcard]; exact hc)
+  have hle := ComponentInitial.le_pPrimeCore (p := m.r) hN' (by rw [hcard]; exact hc)
   have := Subgroup.map_mono (f := m.K.subtype) hle
   rwa [Subgroup.map_subgroupOf_eq_of_le hNK] at this
 
@@ -96,7 +78,7 @@ theorem conj_U_le {g : G} (hg : g ∈ m.M) : ∀ u ∈ m.U, g * u * g⁻¹ ∈ m
     exact m.conj_mem_K hg (m.U_le_K hu)
   have hKW : m.K ≤ normalizer (W : Set G) := by
     intro k hk
-    refine mem_normalizer_of_forward_uc6 ?_
+    refine mem_normalizer_of_forall ?_
     rintro _ ⟨u, hu, rfl⟩
     have hk' : g⁻¹ * k * g ∈ m.K := by
       simpa using m.conj_mem_K (m.M.inv_mem hg) hk
@@ -134,9 +116,9 @@ theorem Z_le_of_normal_gt_U (hcyc : ∀ S : Sylow m.r ↥m.K, IsCyclic ↥S) {N 
   have hYK : Y ≤ m.K := hYN.trans hNK
   have hYp : IsPGroup m.r Y := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hYcard)
   have hZp : IsPGroup m.r m.Z := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact m.card_Z)
-  obtain ⟨S, hS, hZS⟩ := exists_isSylowOf_ge m.Z_le_K hZp
+  obtain ⟨S, hS, hZS⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge m.Z_le_K hZp
   have hScyc : IsCyclic S := m.isCyclic_of_isSylowOf hcyc hS
-  obtain ⟨k, hkK, hk⟩ := exists_conj_le_of_isSylowOf hS hYK hYp
+  obtain ⟨k, hkK, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hS hYK hYp
   set Y' : Subgroup G := Y.map (MulAut.conj k⁻¹).toMonoidHom with hY'
   have hY'S : Y' ≤ S := by
     rintro _ ⟨y, hy, rfl⟩
@@ -145,7 +127,7 @@ theorem Z_le_of_normal_gt_U (hcyc : ∀ S : Sylow m.r ↥m.K, IsCyclic ↥S) {N 
   have hY'card : Nat.card Y' = m.r := by
     rw [hY', Subgroup.card_map_of_injective (MulAut.conj k⁻¹).injective, hYcard]
   have hYZ : Y' = m.Z :=
-    eq_of_card_eq_of_isCyclic hScyc hY'S hZS (by rw [hY'card, m.card_Z])
+    eq_of_le_of_isCyclic hScyc hY'S hZS (by rw [hY'card, m.card_Z])
   intro z hz
   rw [← hYZ] at hz
   obtain ⟨y, hy, rfl⟩ := hz
@@ -164,7 +146,7 @@ theorem eq_K_of_normal_gt_U (hcyc : ∀ S : Sylow m.r ↥m.K, IsCyclic ↥S) {N 
     simpa [MulAut.conj_apply] using m.conj_mem_K (m.M.inv_mem hg) (hNK hn')
   have hKN' : m.K ≤ normalizer (N' : Set G) := by
     intro k hk
-    refine mem_normalizer_of_forward_uc6 ?_
+    refine mem_normalizer_of_forall ?_
     rintro _ ⟨n, hn', rfl⟩
     have hk' : g * k * g⁻¹ ∈ m.K := m.conj_mem_K hg hk
     have hmem := (mem_normalizer_iff.1 (hn hk') n).1 hn'

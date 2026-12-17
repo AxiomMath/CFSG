@@ -42,7 +42,7 @@ theorem ff84_4_8_of (h41 : FF84_4_1) (h43 : FF84_4_3) (h44 : FF84_4_4) (h46 : FF
       set C := S ⊓ Cen (b₁ * b₂) with hCdef
       have hCEA : EA2 C := hSEA.mono inf_le_left
       have hbC : b ∈ Nor C := by
-        refine nor_inf hbN (Subgroup.le_normalizer ?_)
+        refine FF79.nor_inf hbN (Subgroup.le_normalizer ?_)
         refine Subgroup.mem_centralizer_singleton_iff.2 ?_
         have h1 := c.hBcomm b (mem_b hs) b₁ (mem_b₁ hs)
         have h2 := c.hBcomm b (mem_b hs) b₂ (mem_b₂ hs)

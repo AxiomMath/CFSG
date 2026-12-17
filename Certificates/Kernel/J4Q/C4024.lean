@@ -4,6 +4,7 @@ public import CFSG.Sporadic.J4.QTRankNative
 public import Certificates.Kernel.J4Q.MaskBlk
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -75,8 +76,8 @@ theorem c4024 : (tabL.Nodup)
     obtain ⟨⟨⟨ha, ea⟩, hb⟩, eb⟩ := h
     generalize getN 0 (getL mkCAB (e / 32)) (4 * (e % 32) + i) = a at ha ea
     generalize getN 0 (getL mkCBB (e / 32)) (4 * (e % 32) + i) = b at hb eb
-    have ha' := mkLt ha
-    have hb' := mkLt hb
+    have ha' := CFSG.lt_of_blt ha
+    have hb' := CFSG.lt_of_blt hb
     rw [tabAt_eq he, tabAt_eq ha', getL_eq] at ea
     rw [tabAt_eq he, tabAt_eq hb', getL_eq] at eb
     rw [kTab_eq hi, kInvTab_eq hi, compT_eq, compT_eq, ea, eb]

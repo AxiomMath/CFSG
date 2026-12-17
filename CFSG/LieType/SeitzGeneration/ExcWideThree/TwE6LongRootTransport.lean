@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -11,42 +14,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Abstract
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem normalizer_map_equiv (φ : G ≃* G') (H : Subgroup G) :
-    Subgroup.normalizer ((H.map φ.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.normalizer (H : Set G)).map φ.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := φ.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_normalizer_iff,
-    Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h h'
-    have := h (φ h')
-    rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, ← map_inv, ← map_mul, ← map_mul,
-      Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at this
-    exact this
-  · intro h h'
-    obtain ⟨h'', rfl⟩ := φ.surjective h'
-    rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, ← map_inv, ← map_mul, ← map_mul,
-      Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-    exact h h''
-
-theorem centralizer_map_equiv (φ : G ≃* G') (H : Subgroup G) :
-    Subgroup.centralizer ((H.map φ.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.centralizer (H : Set G)).map φ.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := φ.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h h' hh'
-    have := h (φ h') ((Subgroup.mem_map_equiv).2 (by simpa using hh'))
-    rw [← map_mul, ← map_mul] at this
-    exact φ.injective this
-  · intro h h' hh'
-    obtain ⟨h'', rfl⟩ := φ.surjective h'
-    have hh : h'' ∈ H := by simpa using ((Subgroup.mem_map_equiv).1 hh')
-    rw [← map_mul, ← map_mul, h h'' hh]
 
 theorem pCore_map_subtype_equiv (p : ℕ) (φ : G ≃* G) (P P' : Subgroup G)
     (h : P' = P.map (φ : G →* G)) :
@@ -67,24 +34,6 @@ theorem map_conj_map_conj (g g' : G) (M : Subgroup G) :
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev,
     inv_inv]
   group
-
-theorem map_conj_map_conj_inv (g : G) (M : Subgroup G) :
-    (M.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = M := by
-  rw [Subgroup.map_map]
-  ext x
-  simp only [Subgroup.mem_map, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-    rw [this]
-    exact hy
-  · intro hx
-    exact ⟨x, hx, by group⟩
-
-theorem map_conj_inv_map_conj (g : G) (M : Subgroup G) :
-    (M.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = M := by
-  have := map_conj_map_conj_inv g⁻¹ M
-  rwa [inv_inv] at this
 
 end Abstract
 
@@ -127,7 +76,7 @@ theorem twE6LongRootLevi_map (φ : twistedE6RootGroup K σ ≃* twistedE6RootGro
     twE6LongRootLevi (X.map φ.toMonoidHom) (Xm.map φ.toMonoidHom) =
       (twE6LongRootLevi X Xm).map φ.toMonoidHom := by
   unfold twE6LongRootLevi
-  rw [twE6LongRootSL2_map, centralizer_map_equiv, Subgroup.map_commutator]
+  rw [twE6LongRootSL2_map, centralizer_map_mulEquiv_toMonoidHom, Subgroup.map_commutator]
 
 end Transport
 
@@ -160,7 +109,7 @@ theorem irreducible_of_standard
         (MulAut.conj g).toMonoidHom := by
     rw [twE6LongRootLevi_map, twE6LongRootTorus_map, Subgroup.map_sup]
   set M₀ := M.map (MulAut.conj g⁻¹).toMonoidHom with hM₀
-  have hback : M = M₀.map (MulAut.conj g).toMonoidHom := (map_conj_inv_map_conj g M).symm
+  have hback : M = M₀.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv_self g M).symm
   have h1 : stdX σ ≤ M₀ := by
     intro x hx
     refine Subgroup.mem_map.2 ⟨g * x * g⁻¹, hXM (Subgroup.mem_map.2 ⟨x, hx, rfl⟩), ?_⟩

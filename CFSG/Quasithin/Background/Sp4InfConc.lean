@@ -66,11 +66,6 @@ theorem bSp_pow_five : bSp ^ 5 = 1 := by
   rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, coe_bSp, bM_pow_five]
   rfl
 
-theorem commutant_ab :
-    ∀ M : Matrix I4 I4 (ZMod 2), M * aM = aM * M → M * bM = bM * M →
-    M = 0 ∨ M = 1 :=
-  Certificates.certificate8068
-
 @[expose] def tauAM : Matrix I4 I4 (ZMod 2) :=
   mk4 ![![0, 0, 0, 1], ![0, 0, 1, 0], ![0, 1, 1, 0], ![1, 0, 0, 1]]
 

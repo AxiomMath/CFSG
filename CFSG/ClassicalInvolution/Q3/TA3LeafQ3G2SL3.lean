@@ -10,12 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 open CFSG CFSG.LieType.HighestRoot Matrix
 open scoped MatrixGroups
 
-theorem commute_of_commutator_mem {G : Type*} [Group G] {m : G} {X : Set G} {Z : Subgroup G}
-    {n : ℕ} (hX : ∀ x ∈ X, x ^ n = 1) (hZ : ∀ z ∈ Z, z ^ n = 1 → z = 1)
-    (hZX : ∀ z ∈ Z, ∀ x ∈ X, z * x = x * z) (h : ∀ x ∈ X, m * x * m⁻¹ * x⁻¹ ∈ Z) :
-    ∀ g ∈ Subgroup.closure X, m * g = g * m :=
-  CFSG.ClassicalInvolution.Q3.TA3.Q3L4.commute_of_commutator_mem hX hZ hZX h
-
 namespace SL3
 
 theorem sl23_mul_ne_mul :
@@ -96,7 +90,7 @@ theorem commute_of_commutator_mem_sl23 (hK : Nat.card K = 3) {G : Type*} [Group 
     {A Z : Subgroup G} (e : A ≃* SL(2, K)) (hZ : ∀ z ∈ Z, z ^ 3 = 1 → z = 1)
     (hZA : ∀ z ∈ Z, ∀ a ∈ A, z * a = a * z) {m : G} (h : ∀ a ∈ A, m * a * m⁻¹ * a⁻¹ ∈ Z) :
     ∀ a ∈ A, m * a = a * m := fun a ha =>
-  commute_of_commutator_mem (X := {x | x ∈ A ∧ x ^ 3 = 1}) (fun _ hx => hx.2) hZ
+  Q3L4.commute_of_commutator_mem (X := {x | x ∈ A ∧ x ^ 3 = 1}) (fun _ hx => hx.2) hZ
     (fun z hz x hx => hZA z hz x hx.1) (fun x hx => h x hx.1) a
     (le_closure_cube_of_mulEquiv hK e ha)
 

@@ -14,19 +14,10 @@ private theorem prime_eq_of_dvd_pow {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {k
     (h : p ∣ q ^ k) : p = q :=
   (Nat.prime_dvd_prime_iff_eq hp hq).1 (hp.dvd_of_dvd_pow h)
 
-private theorem prime_eq_of_dvd_120 {p : ℕ} (hp : p.Prime) (h : p ∣ 120) :
-    p = 2 ∨ p = 3 ∨ p = 5 := by
-  have h' : p ∣ 2 ^ 3 * 3 * 5 := by norm_num; exact h
-  rcases hp.dvd_mul.mp h' with h1 | h5
-  · rcases hp.dvd_mul.mp h1 with h2 | h3
-    · exact Or.inl (prime_eq_of_dvd_pow hp Nat.prime_two h2)
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h3))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h5))
-
 private theorem not_sq_dvd_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 120 := by
   intro h
   have hdvd : p ∣ 120 := (dvd_pow_self p two_ne_zero).trans h
-  rcases prime_eq_of_dvd_120 hp hdvd with rfl | rfl | rfl
+  rcases tfor_prime_dvd_120 hp hdvd with rfl | rfl | rfl
   · exact hp2 rfl
   · norm_num at h
   · norm_num at h
@@ -73,7 +64,7 @@ private theorem not_sq_dvd_40320 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 :
 private theorem card_mulAut_alternating_five (hn : 5 ≤ 5) :
     Nat.card (MulAut (TauCeti.CFSGIndex.alternating 5 hn).Group) = 120 := by
   have h : Nat.card (MulAut (alternatingGroup (Fin 5))) = Nat.factorial 5 :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1116c.card_mulAut_alt
+    GLTheoremB.MovingAround.Input236gt.card_mulAut_alt
       (by norm_num) (by norm_num)
   simpa [Nat.factorial] using h
 
@@ -85,7 +76,7 @@ private theorem card_mulAut_alternating_six (hn : 5 ≤ 6) :
 private theorem card_mulAut_alternating_eight (hn : 5 ≤ 8) :
     Nat.card (MulAut (TauCeti.CFSGIndex.alternating 8 hn).Group) = 40320 := by
   have h : Nat.card (MulAut (alternatingGroup (Fin 8))) = Nat.factorial 8 :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1116c.card_mulAut_alt
+    GLTheoremB.MovingAround.Input236gt.card_mulAut_alt
       (by norm_num) (by norm_num)
   simpa [Nat.factorial] using h
 

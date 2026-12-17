@@ -21,7 +21,7 @@ theorem kDiag_of_isOmega8m {n : ℕ} {X : Type} [Group X] [Finite X] (hX : IsOme
 
 theorem kDiag_holds :
     KDiag :=
-  kDiag_of_omega8m fun {n : ℕ} {X : Type} [Group X] [Finite X] (hX : IsOmega8m X n)
+  kDiag_of_omega8m_case fun {n : ℕ} {X : Type} [Group X] [Finite X] (hX : IsOmega8m X n)
     θ hodd S hSθ P hP hSP x hx =>
     kDiag_of_isOmega8m hX θ hodd S hSθ P hP hSP x hx
 

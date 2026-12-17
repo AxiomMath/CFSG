@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTPipeCosetBfs
 public import CFSG.Certificates.Kernel.LocalQTPipeBasic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.List.Basic_2
 
 public section
 
@@ -10,7 +14,7 @@ namespace CFSG.KC.LQT.PPC
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.PPB
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem foldl_repList {N : Nat} (repR : Array Nat) (_hN : ∀ i, i < N → True) :
     ∀ (l : List Nat) (acc : List Nat), (∀ i ∈ l, i < N) → (∀ y ∈ acc, ∃ i < N, y = repR.getD i 0) →
@@ -70,20 +74,11 @@ theorem blocksOf_size' (ROm : List (Array Nat)) (N : Nat) (Aa Ab par gen : Array
     (xs : Array (List Nat)) : (blocksOf ROm N Aa Ab par gen xs).size = xs.size := by
   simp [blocksOf]
 
-theorem blocksOf_getD' (ROm : List (Array Nat)) (N : Nat) (Aa Ab par gen : Array Nat)
-    (xs : Array (List Nat)) {h : Nat} (hh : h < xs.size) :
-    (blocksOf ROm N Aa Ab par gen xs).getD h #[] =
-      bfsVis N (gensOm ROm N Aa Ab par gen (xs.getD h [])) 0 := by
-  unfold blocksOf
-  rw [Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?, Array.getElem?_map,
-    Array.getElem?_eq_getElem hh]
-  rfl
-
 theorem beq_full_iff {N m : Nat} (hm : ∀ i, N ≤ i → m.testBit i = false) :
     Nat.beq m (Nat.sub (Nat.shiftLeft 1 N) 1) = true ↔ ∀ i < N, m.testBit i = true := by
-  rw [beq_iff]
+  rw [beq_eq_true]
   change m = Nat.shiftLeft 1 N - 1 ↔ _
-  rw [shiftLeft_one]
+  rw [shl_one]
   constructor
   · intro h i hi
     rw [h, Nat.testBit_two_pow_sub_one]; simpa using hi
@@ -97,7 +92,7 @@ theorem beq_full_iff {N m : Nat} (hm : ∀ i, N ≤ i → m.testBit i = false) :
 
 theorem beq_sub_iff {N m m' : Nat} (hm : ∀ i, N ≤ i → m.testBit i = false) :
     Nat.beq (Nat.land m m') m = true ↔ ∀ i < N, m.testBit i = true → m'.testBit i = true := by
-  rw [beq_iff]
+  rw [beq_eq_true]
   change m &&& m' = m ↔ _
   constructor
   · intro h i _ hi
@@ -116,7 +111,7 @@ theorem beq_sub_iff {N m m' : Nat} (hm : ∀ i, N ≤ i → m.testBit i = false)
 
 theorem blkSize_popK {N m : Nat} {b : Array Bool}
     (hb : ∀ i < N, b.getD i false = true ↔ m.testBit i = true) : blkSize N b = popK N m := by
-  rw [blkSize_eq', popK_eq]
+  rw [QuasithinUnique.Setup.X1.blkSize_eq, popK_eq]
   congr 1
   apply List.filter_congr
   intro i hi
@@ -132,7 +127,7 @@ theorem shapeOK_of_shapeK {N : Nat} {BM : List Nat} {h₁ h₂ : Nat} (blocks : 
   unfold shapeK at hs
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hs
   obtain ⟨s1, s2, s3, s4, s5, s6, s7, s8⟩ := hs
-  rw [blt_iff, lenA_eq] at s1 s2
+  rw [blt_eq_true, lenA_eq] at s1 s2
   have bm : ∀ b ∈ BM, ∃ h < blocks.size, getK BM h = b := by
     intro b hb'
     obtain ⟨h, hh, e⟩ := List.mem_iff_getElem.1 hb'
@@ -163,7 +158,7 @@ theorem shapeOK_of_shapeK {N : Nat} {BM : List Nat} {h₁ h₂ : Nat} (blocks : 
   · rw [blkSize_popK (hb h₁ (by omega)), blkSize_popK (hb h₂ (by omega))]
     intro e
     rw [notB_iff] at s5
-    exact s5 (beq_iff.2 e)
+    exact s5 (beq_eq_true.2 e)
   · intro h hh hsub
     rw [allL_iff] at s6
     have := s6 (getK BM h) (memBM h hh)

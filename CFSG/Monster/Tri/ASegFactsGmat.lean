@@ -4,6 +4,7 @@ public import CFSG.Monster.Tri.GmatF1Type
 public import CFSG.Monster.Tri.LeechModelClasses
 public import CFSG.Monster.Tri.LeechModelMaster
 public import CFSG.Monster.Tri.ASegFactsLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -236,7 +237,7 @@ theorem eq_or_mul_self_eq_of_mem_zpowers {H : Type*} [Group H] {z g : H}
     z = g ∨ g * g = z := by
   rcases hE.sq g hg with h | h
   · left
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq (by rw [pow_two]; exact h) hz with h1 | h1
+    rcases mem_zpowers_of_sq (by rw [pow_two]; exact h) hz with h1 | h1
     · exact absurd h1 hE.ne_one
     · exact h1
   · exact Or.inr h
@@ -271,7 +272,7 @@ theorem preconnected_commonNeighbors_rv
       rw [pow_two, ← h2, qCls_mul, add_comm (qCls s) (qCls r)] at h3
       rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (qL (qCls r + qCls s)) with h0 | h0
       · rw [h0, show (0 : ZMod 2).val = 0 from rfl, pow_zero] at h3
-        exact absurd h3 zQ_ne_one
+        exact absurd h3 Existence.zQ_ne_one
       · exact h0
   have hpre : (shortQGraph.induce (shortQGraph.commonNeighbors r s)).Preconnected := by
     rcases hzs with rfl | hq

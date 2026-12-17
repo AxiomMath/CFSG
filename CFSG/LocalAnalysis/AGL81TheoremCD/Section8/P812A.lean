@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.OraclesGen
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812Core
 import CFSG.LocalAnalysis.GLTheoremA.Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,27 +34,6 @@ structure P812Hyp (G : Type) [Group G] [Finite G] (M : Subgroup G) (p : ℕ)
     2 ≤ CFSG.Open.pRank p (M ⊓ Subgroup.centralizer (B : Set G)) →
     ¬ CFSG.HallHigman.IsPSolvable p ↥(M ⊓ Subgroup.centralizer (B : Set G)) →
     Subgroup.normalizer (B : Set G) ≤ M
-
-private theorem card_pPrimeCore_subgroupOf_eq {G : Type*} [Group G] [Finite G]
-    {H L : Subgroup G} (hLH : L ≤ H) (p : ℕ) :
-    Nat.card (CFSG.pPrimeCore p ↥(L.subgroupOf H)) =
-      Nat.card (CFSG.pPrimeCore p ↥L) := by
-  let e : ↥(L.subgroupOf H) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLH
-  rw [← CFSG.pPrimeCore_map_iso p e]
-  exact (Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective).symm
-
-private theorem eq_one_of_mem_pgroup_of_mem_not_dvd {X : Type*} [Group X] [Finite X]
-    {q : ℕ} (hq : q.Prime) {S D : Subgroup X} (hS : IsPGroup q S)
-    (hD : ¬ q ∣ Nat.card D) {z : X} (hzS : z ∈ S) (hzD : z ∈ D) : z = 1 := by
-  have : Fact (Nat.Prime q) := ⟨hq⟩
-  have hordS : orderOf z ∣ Nat.card S := Subgroup.orderOf_dvd_natCard S hzS
-  obtain ⟨n, hn⟩ := hS.exists_card_eq
-  have hqpow : orderOf z ∣ q ^ n := hn ▸ hordS
-  have hznotq : ¬ q ∣ orderOf z := fun hd =>
-    hD (hd.trans (Subgroup.orderOf_dvd_natCard D hzD))
-  have hcop : Nat.Coprime (orderOf z) (q ^ n) :=
-    Nat.Coprime.pow_right n ((Nat.Prime.coprime_iff_not_dvd hq).mpr hznotq).symm
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd hqpow)
 
 theorem p812At_of_hyp {G : Type} [Group G] [Finite G] {M : Subgroup G}
     (h : ∀ p L₁ L₂, P812Hyp G M p L₁ L₂ →
@@ -203,7 +183,7 @@ theorem commute_of_isPComponent {X : Type} [Group X] [Finite X] {p q : ℕ}
     rw [Subgroup.card_map_of_injective K₁.subtype_injective]
     exact hcore₁
   have h1 : ⁅x, y⁆ = 1 :=
-    eq_one_of_mem_pgroup_of_mem_not_dvd hq hS hDq hmemS hmemCore
+    eq_one_of_isPGroup_of_not_dvd hq hS hDq hmemS hmemCore
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
 theorem not_le_of_isPComponent {X : Type} [Group X] [Finite X] {p q : ℕ}
@@ -257,7 +237,7 @@ theorem not_three_dvd_card_pPrimeCore₁ (h : P812Hyp G M p L₁ L₂)
     (X := ↥M) (p := p) (L := L₁.subgroupOf M) h.prime hSch h.comp₁
     h.pRank_three_subgroupOf₁
   intro hd
-  exact h3 ((card_pPrimeCore_subgroupOf_eq h.le₁ p) ▸ hd)
+  exact h3 ((card_pPrimeCore_subgroupOf h.le₁ p) ▸ hd)
 
 theorem not_three_dvd_card_pPrimeCore₂ (h : P812Hyp G M p L₁ L₂)
     (hSch : CFSG.ComponentClassification.LBalance.SchreierSections ↥M) :
@@ -266,7 +246,7 @@ theorem not_three_dvd_card_pPrimeCore₂ (h : P812Hyp G M p L₁ L₂)
     (X := ↥M) (p := p) (L := L₂.subgroupOf M) h.prime hSch h.comp₂
     h.pRank_three_subgroupOf₂
   intro hd
-  exact h3 ((card_pPrimeCore_subgroupOf_eq h.le₂ p) ▸ hd)
+  exact h3 ((card_pPrimeCore_subgroupOf h.le₂ p) ▸ hd)
 
 theorem commute_of_isPGroup (h : P812Hyp G M p L₁ L₂)
     (hSch : CFSG.ComponentClassification.LBalance.SchreierSections ↥M)
@@ -276,7 +256,7 @@ theorem commute_of_isPGroup (h : P812Hyp G M p L₁ L₂)
   have hyM : y ∈ M := h.le₂ (Subgroup.mem_inf.mp hy).2
   have hcore₁ : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore p ↥(L₁.subgroupOf M)) := by
     rw [show Nat.card (CFSG.pPrimeCore p ↥(L₁.subgroupOf M)) =
-        Nat.card (CFSG.pPrimeCore p ↥L₁) from card_pPrimeCore_subgroupOf_eq h.le₁ p]
+        Nat.card (CFSG.pPrimeCore p ↥L₁) from card_pPrimeCore_subgroupOf h.le₁ p]
     exact h.not_three_dvd_card_pPrimeCore₁ hSch
   let xM : ↥M := ⟨x, hxM⟩
   let yM : ↥M := ⟨y, hyM⟩
@@ -295,7 +275,7 @@ theorem not_le_two (h : P812Hyp G M p L₁ L₂)
     (hA : A ≤ L₁) (hA3 : Nat.card A = 3) : ¬ A ≤ L₂ := by
   have hcore₂ : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore p ↥(L₂.subgroupOf M)) := by
     rw [show Nat.card (CFSG.pPrimeCore p ↥(L₂.subgroupOf M)) =
-        Nat.card (CFSG.pPrimeCore p ↥L₂) from card_pPrimeCore_subgroupOf_eq h.le₂ p]
+        Nat.card (CFSG.pPrimeCore p ↥L₂) from card_pPrimeCore_subgroupOf h.le₂ p]
     exact h.not_three_dvd_card_pPrimeCore₂ hSch
   let AM : Subgroup ↥M := A.subgroupOf M
   have hAM₁ : AM ≤ L₁.subgroupOf M := fun a ha => hA (Subgroup.mem_subgroupOf.mp ha)

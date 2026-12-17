@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4QuadOdd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrNP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -51,23 +52,6 @@ theorem closure_comm_two {s : Set Γ} (hc : ∀ x ∈ s, ∀ y ∈ s, x * y = y 
   obtain ⟨n, hn⟩ := key x hx
   exact ⟨n, Subtype.ext (by simpa using hn)⟩
 
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup Γ} {b : Γ}
-    (h : K.map (MulAut.conj b).toMonoidHom = K) : b ∈ normalizer (K : Set Γ) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h2 : b * y * b⁻¹ = b * x * b⁻¹ := hyx
-      simpa using h2
-    rw [← this]
-    exact hy
-
 end Comm
 
 variable {p : ℕ} [Fact p.Prime] {Γ : Type*} [Group Γ] [Finite Γ] {V : Type*} [AddCommGroup V]
@@ -99,7 +83,7 @@ theorem quad_mem_normalizer_component (hp2 : p ≠ 2) (ρ : Γ →* (V →ₗ[ZM
     intro m hm0 hmp u hu w hw
     set K' : Subgroup Γ := K.map (MulAut.conj (a ^ m)).toMonoidHom with hK'
     have hK'c : IsComponent K' := LocalCores.isComponent_map_mulEquiv (MulAut.conj (a ^ m)) hK
-    have hne : K ≠ K' := fun h => hm m hm0 hmp (mem_normalizer_of_map_conj_eq h.symm)
+    have hne : K ≠ K' := fun h => hm m hm0 hmp (mem_normalizer_of_map_conj_eq' h.symm)
     rcases LocalCores.distinct_components_commute hK hK'c with h | h
     · exact absurd h hne
     · have hw' : a ^ m * w * (a ^ m)⁻¹ ∈ K' := ⟨w, hw, rfl⟩

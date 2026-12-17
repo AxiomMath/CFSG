@@ -91,18 +91,18 @@ theorem a5_bundle {Kst Jst Tst : Subgroup (MulAut W)} {I : Finset (Subgroup (Mul
       rw [sup_bot_eq]
       conv_lhs => rw [hJdec, iSup_eq_of_mem_single _ hmem]
     have hsup' : fixV Kst ⊔ commV L₁ ⊔ commV (⊥ : Subgroup (MulAut W)) = ⊤ := by
-      rw [commV_bot, sup_bot_eq]
+      rw [FixVLat.commV_bot, sup_bot_eq]
       have := hsup
       rwa [iSup_eq_of_mem_single _ hmem] at this
     refine ⟨L₁, ⊥, L₁ ⊓ Jst, ⊥, ⟨hblk, BlkProp.bot, fun a _ b hb => ?_, inf_bot_eq _, hsup', ?_, ?_,
       hv, ?_, ?_⟩, hJ, ?_, g, hgK, ?_⟩
     · rw [Subgroup.mem_bot.1 hb]
       simp
-    · rw [commV_bot, sup_bot_eq]
+    · rw [FixVLat.commV_bot, sup_bot_eq]
       exact inf_le_right
-    · rw [commV_bot, bot_inf_eq]
+    · rw [FixVLat.commV_bot, bot_inf_eq]
       exact bot_le
-    · rw [commV_bot, inf_bot_eq]
+    · rw [FixVLat.commV_bot, inf_bot_eq]
     · intro φ hφ w hw
       rw [← hJ] at hφ
       exact hkinv φ hφ w hw

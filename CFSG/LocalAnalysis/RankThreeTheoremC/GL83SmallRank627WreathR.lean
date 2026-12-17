@@ -13,6 +13,8 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,12 +27,12 @@ variable {G : Type} [Group G] [Finite G]
 local notation "W₃" => Multiplicative (ZMod 3) ≀ᵣ Multiplicative (ZMod 3)
 
 omit [Finite G] in
-private theorem wreathR_card_eq_eighty_one {P : Subgroup G} (e : P ≃* W₃) : Nat.card P = 81 := by
+public theorem wreathR_card_eq_eighty_one {P : Subgroup G} (e : P ≃* W₃) : Nat.card P = 81 := by
   rw [Nat.card_congr e.toEquiv, RegularWreathProduct.card, wreath_card_zmod_three]
   norm_num
 
 omit [Finite G] in
-private theorem wreathR_exists_isElemAbelian_card_twentySeven {P : Subgroup G} (e : P ≃* W₃) :
+public theorem wreathR_exists_isElemAbelian_card_twentySeven {P : Subgroup G} (e : P ≃* W₃) :
     ∃ V : Subgroup G, V ≤ P ∧ IsElemAbelian 3 V ∧ Nat.card V = 27 := by
   let ι : W₃ →* G := P.subtype.comp e.symm.toMonoidHom
   have hιinj : Function.Injective ι := P.subtype_injective.comp e.symm.injective
@@ -45,18 +47,7 @@ private theorem wreathR_exists_isElemAbelian_card_twentySeven {P : Subgroup G} (
     rw [← map_pow, wreath_ker_isElemAbelian.2 a ha, map_one]
   · exact (Subgroup.card_map_of_injective hιinj).trans wreath_card_ker
 
-private theorem wreathR_exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {Q P : Subgroup G}
-    (hP : IsPGroup p P) (hQP : Q < P) : ∃ y ∈ P, y ∈ normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : Q.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hQP.ne ?_
-    exact le_antisymm hQP.le (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := P) _ hlt
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQP.le, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
-
-private theorem wreathR_centralizer_le (hS : Setting G) {P : Sylow 3 G} {M : Subgroup G}
+public theorem wreathR_centralizer_le (hS : Setting G) {P : Sylow 3 G} {M : Subgroup G}
     (hsit : SmallRankSituation G 3 P M) {V : Subgroup G} (hVP : V ≤ (P : Subgroup G))
     (hV : IsElemAbelian 3 V) (hVc : Nat.card V = 27) {y : G} (hyV : y ∈ V) (hy1 : y ≠ 1) :
     centralizer ({y} : Set G) ≤ M := by
@@ -83,7 +74,7 @@ theorem exists_noncyclic_le_normalizer_gamma_one_le (hS : Setting G) (hU0 : Full
   have hBP : B ≤ P := sup_le (zpowers_le.mpr hx.mem) (zpowers_le.mpr hz.mem)
   have hBc : Nat.card B = 9 := hplane.card_eq.trans (by norm_num)
   have hBlt : B < (P : Subgroup G) := lt_of_le_of_ne hBP fun h => by rw [h, hPc] at hBc; omega
-  obtain ⟨g, hgP, hgN, hgB⟩ := wreathR_exists_mem_normalizer_not_mem P.isPGroup hBlt
+  obtain ⟨g, hgP, hgN, hgB⟩ := kx_exists_mem_normalizer_not_mem_of_lt P.isPGroup hBlt
   set N : Subgroup G := normalizer (B : Set G)
   have hBNP : B < N ⊓ P := lt_of_le_of_ne (le_inf Subgroup.le_normalizer hBP) fun h =>
     hgB (by rw [h]; exact mem_inf.mpr ⟨hgN, hgP⟩)

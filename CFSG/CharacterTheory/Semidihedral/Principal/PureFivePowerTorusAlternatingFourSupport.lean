@@ -180,7 +180,7 @@ theorem characterPairing_involution_square_sum {G : Type*} [Group G] [Fintype G]
     refine Finset.sum_congr rfl fun χ _ => ?_
     ring
   rw [hF, characterPairing_finset_expansion_right]
-  simp only [characterPairing_basis, mul_ite, mul_one, mul_zero]
+  simp only [KleinFourColumns.pairing_basis, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq Finset.univ c, ite_eq_left (Finset.mem_univ c)]
 
 theorem localized_involution_square_sum {G : Type} [Group G] [Fintype G]
@@ -249,7 +249,7 @@ theorem extendedCentralizer_le_normalizer_of_generator {G : Type*} [Group G] (W 
     (∅ : Finset G) ∅ (by simp) (by simp)
   refine (hext 5 w j a hwo hwj hj).trans ?_
   rw [← hw]
-  exact ParameterElevenTorus.extendedCentralizer_le_normalizer_zpowers w
+  exact LargePrimeTorus.extendedCentralizer_le_normalizer_zpowers w
 
 theorem local_generator_column_pairing {G : Type} [Group G] [Fintype G]
     (W J E H K : Subgroup G) [IsCyclic W] (a : ℕ) (ha : 1 ≤ a) (hWcard : Nat.card W = 5 ^ a)

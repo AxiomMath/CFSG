@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.LinSmallG2
 
 public import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,7 +18,7 @@ theorem KG2Concl.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (φ : Y ≃* Y')
   obtain ⟨hdvd, t', ht'C, ht'3, x', hx'P, hx'root, hcomm'⟩ := h
   have hC : (Subgroup.centralizer ({d} : Set Y)).map φ.toMonoidHom =
       Subgroup.centralizer ({φ d} : Set Y') :=
-    CFSG.centralizer_singleton_map φ d
+    map_centralizer_singleton_eq φ d
   have hcard : Nat.card (Subgroup.centralizer ({d} : Set Y)) =
       Nat.card (Subgroup.centralizer ({φ d} : Set Y')) := by
     rw [← hC, Subgroup.card_map_of_injective φ.injective]

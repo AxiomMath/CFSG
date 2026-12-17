@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitUnipotentInvariant
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitMaximalFamilyCharacter
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem flag_lt_Xstar (hr : 0 < r) : flag r K (r - 1) < Xstar r K hr := by
       Fin r ⊕ Fin r → K) ∈ flag r K (r - 1) := by
     rw [heq]
     exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)
-  have := (mem_flag_iff_coord.1 hf).1 ⟨r - 1, by omega⟩
+  have := (mem_flag.1 hf).1 ⟨r - 1, by omega⟩
   simp at this
 
 theorem eq_flag_top_or_Xstar (hr : 0 < r) {W : Submodule K (Fin r ⊕ Fin r → K)}
@@ -77,7 +79,7 @@ theorem eq_flag_top_or_Xstar (hr : 0 < r) {W : Submodule K (Fin r ⊕ Fin r → 
   by_cases hl : w (Sum.inl z) = 0
   ·
     have hr0 : w (Sum.inr z) ≠ 0 := fun h0 => hwF (by
-      rw [mem_flag_iff_coord]
+      rw [mem_flag]
       refine ⟨fun k => ?_, fun k hk => ?_⟩
       · by_cases hk : k = z
         · rw [hk]; exact h0
@@ -155,7 +157,7 @@ theorem flagStab_le_posBorel (hr : 0 < r)
     rcases eq_flag_top_or_Xstar hr (W := (flag r K r).map (b : _ →ₗ[K] _))
         (by
           rintro _ ⟨v, hv, rfl⟩
-          rw [LinearEquiv.coe_coe, map_of_mem hbO]
+          rw [LinearEquiv.coe_toLinearMap, map_of_mem hbO]
           exact flag_singular r v hv)
         (by rw [LinearEquiv.finrank_map_eq, finrank_flag_of_le le_rfl])
         (by
@@ -195,7 +197,7 @@ theorem map_swapIso_flag_top [Finite K] (hr : 3 ≤ r) :
         (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) ≤ Xstar r K (by omega) := by
     rw [flag, Submodule.map_span_le]
     rintro _ ⟨j, -, rfl⟩
-    rw [LinearEquiv.coe_coe]
+    rw [LinearEquiv.coe_toLinearMap]
     by_cases hj : j = ⟨r - 1, by omega⟩
     · rw [hj, h1]
       exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)
@@ -224,7 +226,7 @@ theorem map_flag_top_ne_Xstar [Finite K] (hr : 3 ≤ r)
       (TauCeti.QuadraticMap.orthogonalGroup (quadPlus r K)) := by
     rw [Subgroup.mem_subgroupOf]
     refine mem_maxStab.2 ⟨(s⁻¹ * ⟨a, haO⟩).2, ?_⟩
-    rw [Subgroup.coe_mul, map_mul_linearEquiv, h, ← hsX, ← map_mul_linearEquiv,
+    rw [Subgroup.coe_mul, map_coe_mul, h, ← hsX, ← map_coe_mul,
       Subgroup.coe_inv, inv_mul_cancel]
     exact Submodule.map_id _
   have h1 := hS hmem
@@ -252,7 +254,7 @@ theorem map_mem_singularFlags {k : ℕ} {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (
   refine ⟨fun i => by rw [LinearEquiv.finrank_map_eq, hd],
     fun i j hij => Submodule.map_mono (hm hij), fun i x hx => ?_⟩
   obtain ⟨v, hv, rfl⟩ := hx
-  rw [LinearEquiv.coe_coe, map_of_mem hg]
+  rw [LinearEquiv.coe_toLinearMap, map_of_mem hg]
   exact hs i v hv
 
 theorem stabilizer_stdFlag :
@@ -405,11 +407,11 @@ theorem normalizer_posUnip (hr : 2 ≤ r)
       (fun j hj hjr => ⟨?_, ?_, ?_⟩) i hi hir
     · rw [LinearEquiv.finrank_map_eq, finrank_flag_of_le (by omega)]
     · rintro _ ⟨v, hv, rfl⟩
-      rw [LinearEquiv.coe_coe, map_of_mem hO]
+      rw [LinearEquiv.coe_toLinearMap, map_of_mem hO]
       exact flag_singular j v hv
     · intro g hg
       have hk := (mem_posBorel.1 (posUnip_le_posBorel (hconj g hg))).2 j
-      rw [← map_mul_linearEquiv, show g * y = y * (y⁻¹ * g * y) by group, map_mul_linearEquiv,
+      rw [← map_coe_mul, show g * y = y * (y⁻¹ * g * y) by group, map_coe_mul,
         hk]
   · intro hx h
     have hxB := flagStab_le_posBorel (by omega) hXX hx
@@ -437,7 +439,7 @@ theorem eq_one_of_mem_posUnip_scalars (hr : 1 ≤ r)
     (hzZ : z ∈ scalars K (Fin r ⊕ Fin r → K)) : z = 1 := by
   obtain ⟨c, hc⟩ := mem_scalars.1 hzZ
   have h1 := (mem_posUnip.1 hzU).2 ⟨0, by omega⟩
-  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, hc] at h1
+  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, hc] at h1
   simp only [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one] at h1
   refine LinearEquiv.ext fun v => ?_
   rw [hc, h1, one_smul]

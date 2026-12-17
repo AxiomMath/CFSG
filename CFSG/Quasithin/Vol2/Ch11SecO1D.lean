@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO1B
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartF
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts6
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -18,10 +19,6 @@ section Torus
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_of_mul_eq {a b : K} (ha : a ≠ 1) (h : a * b = b) : b = 0 := by
-  have h1 : (a - 1) * b = 0 := by rw [sub_mul, one_mul, h, sub_self]
-  exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr ha)
-
 theorem eq_zero_of_forall_tSL {c : Kˣ} (hc : c ≠ 1) {y : Fin 3 → K}
     (h : ∀ t : Kˣ × Kˣ, ((tSL t : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ y =
       y) : y = 0 := by
@@ -32,14 +29,9 @@ theorem eq_zero_of_forall_tSL {c : Kˣ} (hc : c ≠ 1) {y : Fin 3 → K}
   rw [tSL_mulVec] at h1 h2 h3
   funext i
   fin_cases i
-  · exact eq_zero_of_mul_eq hc' (by simpa using congrFun h1 0)
-  · exact eq_zero_of_mul_eq hc' (by simpa using congrFun h2 1)
-  · exact eq_zero_of_mul_eq hc' (by simpa using congrFun h3 2)
-
-theorem exists_units_ne_one [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) :
-    ∃ c : Kˣ, c ≠ 1 := by
-  obtain ⟨c, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
-  exact ⟨Units.mk0 c hc0, fun h => hc1 (by simpa using congrArg Units.val h)⟩
+  · exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc' (by simpa using congrFun h1 0)
+  · exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc' (by simpa using congrFun h2 1)
+  · exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc' (by simpa using congrFun h3 2)
 
 end Torus
 

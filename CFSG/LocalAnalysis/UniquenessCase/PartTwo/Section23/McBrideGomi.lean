@@ -20,7 +20,7 @@ theorem familyControlsFusion_calMOf_of_charNormalizers {G : Type} [Group G] [Fin
     (normal_subgroupOf_iff_le_normalizer hCT).mp inferInstance
   have hloc : IsTwoLocal (normalizer (C : Set G)) :=
     ⟨C, hC, D.sylowG.isPGroup.to_le hCT, rfl⟩
-  obtain ⟨N, hN, hHN⟩ := exists_maxTwoLocal_le_of_isTwoLocal hloc
+  obtain ⟨N, hN, hHN⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le hloc
   exact ⟨N, ⟨hN, hTN.trans hHN⟩, hHN⟩
 
 theorem fusion_of_mcBrideGomi (h : McBrideGomi) {G : Type} [Group G] [Finite G] (D : Data G)
@@ -31,7 +31,7 @@ theorem fusion_of_mcBrideGomi (h : McBrideGomi) {G : Type} [Group G] [Finite G] 
     (h G D.standing.simple D.standing.kProper D.standing.charTwo (fun N hN B hB => ?_) D.T
       D.sylowG)
   have hchar : CFSG.IsCharacteristicP 2 ↥N :=
-    CFSG.QuasithinUnique.charTwo_iff_internal.mp (D.standing.charTwo N hN.1)
+    Quasithin.F6.charTwo_iff_centralizer_le.mp (D.standing.charTwo N hN.1)
   exact h640 N hN B (hB.isBlockInX hchar)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

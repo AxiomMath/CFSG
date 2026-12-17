@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec15.NoModNineTools
 import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,7 +95,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
       hLc l hl)
   have hnc : L.normalizerMonoidHom ⟨c, hcN⟩ = 1 := by
     ext l
-    rw [Sec4.normalizerMonoidHom_apply_coe, ← hLc l l.2, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hLc l l.2, mul_inv_cancel_right]
     rfl
   have hactc : act ⟨c, hcN⟩ = 1 := by
     rw [hactdef, MonoidHom.comp_apply, MonoidHom.comp_apply, hnc, map_one, map_one]
@@ -109,7 +110,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
   have hP81 : Nat.card P = 81 := by
     have hN : Subgroup.zpowers x ≤ Subgroup.normalizer (E : Set G) :=
       Subgroup.zpowers_le.mpr hxNE
-    have hcard := Sec6.card_sup_mul_card_inf hN
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
     have hinf : Subgroup.zpowers x ⊓ E = ⊥ := by
       have hdvd : Nat.card (Subgroup.zpowers x ⊓ E : Subgroup G) ∣ 3 := by
         have h1 := Subgroup.card_dvd_of_le
@@ -206,7 +207,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
     Subtype.ext (by rw [Subgroup.coe_pow, h, Subgroup.coe_one])
   set Q := Subgroup.zpowers (φ ⟨c, hcP⟩) ⊔ Subgroup.zpowers (φ ⟨x, hxP⟩) with hQdef
   have hQab : CFSG.Assembly.IsElemAbelian 3 Q :=
-    Sec13.isElemAbelian_zpowers_sup (by rw [← map_pow, hpow _ hc3, map_one])
+    Sec12.Hering129C.isElemAbelian_zpowers_sup_three (by rw [← map_pow, hpow _ hc3, map_one])
       (by rw [← map_pow, hpow _ hx3, map_one])
       (by rw [← map_mul, ← map_mul]; exact congrArg φ (Subtype.ext hxc.symm))
   have hφQ : ∀ g : P, φ g ∈ Q := by
@@ -276,7 +277,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
         fun m hm => Subgroup.mem_centralizer_singleton_iff.mpr (hkm m hm).symm
     set W := E ⊔ Subgroup.zpowers (k : G) with hWdef
     have hWab : CFSG.Assembly.IsElemAbelian 3 W := by
-      refine Sec13.isElemAbelian_sup hE (Sec13.isElemAbelian_zpowers hk3) fun a ha b hb => ?_
+      refine Sec13.isElemAbelian_sup hE (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hk3) fun a ha b hb => ?_
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hEk ha)
       exact (Commute.zpow_right (show Commute a (k : G) from h1) i).eq
@@ -288,7 +289,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
         Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
           (Subgroup.mem_centralizer_iff.mpr fun a ha =>
             Subgroup.mem_centralizer_singleton_iff.mp (hEk ha)))
-      have hcard := Sec6.card_sup_mul_card_inf hN
+      have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
       have hinf : Subgroup.zpowers (k : G) ⊓ E = ⊥ := by
         have hdvd : Nat.card (Subgroup.zpowers (k : G) ⊓ E : Subgroup G) ∣ 3 := by
           have h1 := Subgroup.card_dvd_of_le
@@ -340,7 +341,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
   have hRsyl : CFSG.ABGLocalTools.IsSylowOf 3 R (⊤ : Subgroup (ProjGenLinGroup (Fin 3) K)) :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top
       (by rw [hR27, Subgroup.card_top, factorization_card_pgl_three_of_card_four hK4]; norm_num)
-  obtain ⟨n, -, hn⟩ := Sec18.exists_map_conj_eq_of_isSylowOf (isSylowOf_stdSylow hK hq hK4) hRsyl
+  obtain ⟨n, -, hn⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (isSylowOf_stdSylow hK hq hK4) hRsyl
   set T := (stdTorus K).map (MulAut.conj n).toMonoidHom with hTdef
   have hTR : T ≤ R := by
     rw [hn]
@@ -348,7 +349,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
   have hT9 : Nat.card T = 9 := by
     rw [hTdef, Subgroup.card_map_of_injective (MulAut.conj n).injective, card_stdTorus hK hq]
   have hTab : CFSG.Assembly.IsElemAbelian 3 T :=
-    Sec13.isElemAbelian_map isElemAbelian_stdTorus (MulAut.conj n).toMonoidHom
+    Quasithin.H.ZTrans.isElemAbelian_map_hom isElemAbelian_stdTorus (MulAut.conj n).toMonoidHom
   have hcommT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a := by
     have := hTab.1
     intro a ha b hb
@@ -387,7 +388,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
     have hd3 : ψ ⟨d, hdP⟩ ^ 3 = 1 := by
       rw [← map_pow, hpow _ (hE.2 d hdE), map_one]
     have hTd : CFSG.Assembly.IsElemAbelian 3 (T ⊔ Subgroup.zpowers (ψ ⟨d, hdP⟩)) := by
-      refine Sec13.isElemAbelian_sup hTab (Sec13.isElemAbelian_zpowers hd3) fun a ha b hb => ?_
+      refine Sec13.isElemAbelian_sup hTab (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hd3) fun a ha b hb => ?_
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (Commute.zpow_right (show Commute a (ψ ⟨d, hdP⟩) from
         (hdc a (hTR ha)).symm) i).eq
@@ -436,7 +437,7 @@ theorem exists_typeC_core {L E : Subgroup G} {c x d : G}
     rw [hg]
     exact T.one_mem
   have hF'27 : Nat.card F' = 27 := by
-    have h1 := Step1914TriProof.card_map_mul_card_ker_subgroupOf ψ F'
+    have h1 := card_map_mul_card_ker_subgroupOf ψ F'
     rw [hF'T, hT9] at h1
     have h2 : Nat.card (ψ.ker.subgroupOf F') = 3 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerF').toEquiv, hker3]

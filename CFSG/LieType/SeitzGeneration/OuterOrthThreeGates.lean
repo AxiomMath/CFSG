@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OuterOrthGeneric
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem plane_inf_inner_card_of_top (hg : OrthogonalGates Q f)
   set H := OuterAutomorphisms.inner (matrixProjectiveDerived Q) with hHdef
   have : H.Normal := OuterAutomorphisms.inner_normal _
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hAE : A ≤ matrixProjectiveImage Q := htop ▸ le_top
   have hADH : A ⊓ D ≤ H := by
     rintro x ⟨hxA, hxD⟩

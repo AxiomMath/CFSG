@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Enum.ZChk
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -12,40 +14,21 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb
 
 variable {n w : Nat}
 
-theorem beq_iff (a b : Nat) : Nat.beq a b = true ↔ a = b := ⟨Nat.eq_of_beq_eq_true, by
-  rintro rfl; exact Nat.beq_refl a⟩
-
-theorem bIf_ft {c : Bool} (h : Bool.rec (motive := fun _ => Bool) true false c = true) :
-    c = false := by
-  cases c
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
-theorem bIf_true {c t e : Bool} (hc : c = true)
-    (h : Bool.rec (motive := fun _ => Bool) e t c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem bIf_false {c t e : Bool} (hc : c = false)
-    (h : Bool.rec (motive := fun _ => Bool) e t c = true) : e = true := by
-  subst hc
-  exact h
-
 theorem eq2_iff {m r p q : Nat} :
     eq2 n w m r p q = true ↔ ∀ i < n, pg w m r i = pg w m p (pg w m q i) := by
   unfold eq2
-  simp only [PK.allN_iff, beq_iff]
+  simp only [PK.allN_iff, nat_beq_iff]
 
 theorem eq3_iff {m r p q s : Nat} :
     eq3 n w m r p q s = true ↔ ∀ i < n, pg w m r i = pg w m p (pg w m q (pg w m s i)) := by
   unfold eq3
-  simp only [PK.allN_iff, beq_iff]
+  simp only [PK.allN_iff, nat_beq_iff]
 
 theorem invoOK_sound {m nw x : Nat} (h : invoOK n w m nw x = true) :
     Nat.shiftRight x nw = 0 ∧ ∀ i < n, pg w m x i < n ∧ pg w m x (pg w m x i) = i := by
   unfold invoOK at h
   simp only [PK.bAnd_eq, Bool.and_eq_true, PK.allN_iff, PK.strictB_eq, Nat.blt_eq,
-    beq_iff] at h
+    nat_beq_iff] at h
   exact h
 
 theorem permOK_sound {m nw p q : Nat} (h : permOK n w m nw p q = true) :
@@ -53,12 +36,8 @@ theorem permOK_sound {m nw p q : Nat} (h : permOK n w m nw p q = true) :
       ∀ i < n, pg w m p i < n ∧ pg w m q (pg w m p i) = i := by
   unfold permOK at h
   simp only [PK.bAnd_eq, Bool.and_eq_true, PK.allN_iff, PK.strictB_eq, Nat.blt_eq,
-    beq_iff] at h
+    nat_beq_iff] at h
   exact h
-
-theorem prep_unique {P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g) (hh : PRep n w P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
 
 theorem prep_one {P : Nat} (h : ∀ i < n, pg w (mask w) P i = i) : PRep n w P 1 :=
   fun x => h x x.2
@@ -132,8 +111,8 @@ theorem lList_prep {T : Nat → Nat} {sh lm rb rm nw pm iw im nL a ai b bi : Nat
   choose U hU using hu
   refine ⟨U, fun i hi => hU i hi, fun i hi => ?_⟩
   obtain ⟨-, ⟨ca, hca, e1⟩, ⟨cb, hcb, e2⟩⟩ := lChk_sound (hL i hi)
-  exact ⟨⟨ca, hca, prep_unique (hU ca hca).1 (eq3_prep e1 ha (hU i hi).1 hai)⟩,
-    ⟨cb, hcb, prep_unique (hU cb hcb).1 (eq3_prep e2 hb (hU i hi).1 hbi)⟩⟩
+  exact ⟨⟨ca, hca, Suz27216.suzPrep_eq (hU ca hca).1 (eq3_prep e1 ha (hU i hi).1 hai)⟩,
+    ⟨cb, hcb, Suz27216.suzPrep_eq (hU cb hcb).1 (eq3_prep e2 hb (hU i hi).1 hbi)⟩⟩
 
 theorem zPowOK_sound {m nw z nZ : Nat} {Z Zi : Nat → Nat} (h : zPowOK n w m nw z Z Zi nZ = true) :
     (∀ p < n, pg w m (Z 0) p = p) ∧ ∀ e < nZ, permOK n w m nw (Z e) (Zi e) = true ∧
@@ -142,14 +121,14 @@ theorem zPowOK_sound {m nw z nZ : Nat} {Z Zi : Nat → Nat} (h : zPowOK n w m nw
   simp only [PK.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   rw [PK.allN_iff] at h1 h2
-  refine ⟨fun p hp => (beq_iff _ _).1 (h1 p hp), fun e he => ?_⟩
+  refine ⟨fun p hp => (nat_beq_iff _ _).1 (h1 p hp), fun e he => ?_⟩
   have h3 := h2 e he
   rw [Bool.and_eq_true] at h3
   refine ⟨h3.1, fun hs => ?_⟩
   have hb : Nat.blt (Nat.succ e) nZ = true := by
     rw [Nat.blt_eq]
     exact hs
-  exact bIf_true hb h3.2
+  exact Raw.bIf_of_true hb h3.2
 
 theorem zPowOK_prep {nw z nZ : Nat} {Z Zi : Nat → Nat} {gz : Equiv.Perm (Fin n)}
     (h : zPowOK n w (mask w) nw z Z Zi nZ = true) (hz : PRep n w z gz) :
@@ -181,7 +160,7 @@ theorem zChk_sound {T : Nat → Nat} {sh lm rb rm m nw pm iw im nL nZ i : Nat} {
   unfold zChk at h
   simp only [PK.bAnd_eq, Bool.and_eq_true, PK.strictB_eq, Nat.blt_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  exact ⟨_, h1, h2, _, h3, _, h4, h5, Nat.ne_of_beq_eq_false (bIf_ft h6)⟩
+  exact ⟨_, h1, h2, _, h3, _, h4, h5, Nat.ne_of_beq_eq_false (MaxD2.bnot_e h6)⟩
 
 theorem zRange_iff {T : Nat → Nat} {sh lm rb rm m nw pm iw im nL nZ lo cnt : Nat}
     {Z Zi : Nat → Nat} :
@@ -199,7 +178,7 @@ theorem zChk_prep {T : Nat → Nat} {sh lm rb rm nw pm iw im nL nZ i : Nat} {Z Z
       U i * U j ≠ U j * U i := by
   obtain ⟨e, he0, he, j, hj, p, hp, h3, hne⟩ := zChk_sound h
   refine ⟨e, he0, he, j, hj,
-    prep_unique (hU j hj) (eq3_prep h3 (hZ e he).1 (hU i hi) (hZ e he).2), fun hc => hne ?_⟩
+    Suz27216.suzPrep_eq (hU j hj) (eq3_prep h3 (hZ e he).1 (hU i hi) (hZ e he).2), fun hc => hne ?_⟩
   have e1 := congrArg (fun g : Equiv.Perm (Fin n) => ((g ⟨p, hp⟩ : Fin n) : Nat)) hc
   simp only [Equiv.Perm.mul_apply] at e1
   rw [prep_at (hU j hj) hp, hU i hi, prep_at (hU i hi) hp, hU j hj]
@@ -208,3 +187,21 @@ theorem zChk_prep {T : Nat → Nat} {sh lm rb rm nw pm iw im nL nZ i : Nat} {Z Z
 end CFSG.KC.EnumSound
 
 end
+
+namespace CFSG.KC.A45Cls
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw.Orb
+variable {n : Nat} {w : Nat}
+
+public theorem eq22_sound {p q r s : Nat} {gp gq gr gs : Equiv.Perm (Fin n)}
+    (h : eq22 n w (mask w) p q r s = true) (hp : PRep n w p gp) (hq : PRep n w q gq)
+    (hr : PRep n w r gr) (hs : PRep n w s gs) : gp * gq = gr * gs := by
+  unfold eq22 at h
+  rw [PK.allN_iff] at h
+  refine Equiv.ext fun x => Fin.ext ?_
+  have e := Nat.eq_of_beq_eq_true (h x x.2)
+  rw [hq x, hp (gq x), hs x, hr (gs x)] at e
+  exact e
+
+end CFSG.KC.A45Cls

@@ -30,12 +30,12 @@ section Thms
 theorem f4_roots_length : f4Certificate.roots.length = 48 := by decide +kernel
 
 theorem isRoot_f4RootVec (m : Fin 48) : IsRoot Tag.F4 (f4RootVec m) :=
-  RootCertificate.isRoot_root f4Certificate_check m (by rw [f4_roots_length]; exact m.2)
+  RootCertificate.isRoot_root CertificateChecks.Batch113.f4Certificate_check m (by rw [f4_roots_length]; exact m.2)
 
 theorem isRoot_iff_exists_f4RootVec {v : Fin Tag.F4.rank → ℤ} :
     IsRoot Tag.F4 v ↔ ∃ m : Fin 48, f4RootVec m = v := by
   refine ⟨fun h => ?_, fun ⟨m, hm⟩ => hm ▸ isRoot_f4RootVec m⟩
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq f4Certificate_check h
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.f4Certificate_check h
   exact ⟨⟨k, f4_roots_length ▸ hk⟩, rfl⟩
 
 theorem isRoot_iff_f4IsRootB {v : Fin Tag.F4.rank → ℤ} : IsRoot Tag.F4 v ↔ f4IsRootB v = true := by

@@ -33,7 +33,7 @@ theorem hyp51At_of_tightInO2 (hΩ : HypOmegaGen Ω) {c t : G} (hc2 : IsPGroup 2 
       (⟨⟨t, htC⟩, htH⟩ : ↥(coreHull Ω c)))) : Hyp51At B c := by
   have hH : IsSubnormal (coreHull Ω c) ⊤ := by
     have := normal_coreHull hΩ hc2
-    exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hq : Quiet c t htC := fun L hL => TL4.quiet_of_inO2_sub hH htH h2 L hL
   exact ⟨fun L₁ L₂ h₁ _ m₁ _ =>
       (moved_false_of_quiet hB htB hcB hc1 ht1 hct htC hq h₁ m₁).elim,

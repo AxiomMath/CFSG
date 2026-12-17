@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153OrthStruct
 public import CFSG.Quasithin.EmptyFaithful.S1417Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,22 +16,6 @@ namespace CFSG.Quasithin
 section General
 
 variable {W : Type*} [CommGroup W]
-
-theorem commV_map_conjAut (g : MulAut W) (L : Subgroup (MulAut W)) :
-    (commV L).map g.toMonoidHom = commV (B1.conjAut g L) := by
-  apply le_antisymm
-  · rw [commV, MonoidHom.map_closure]
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨_, ⟨x, hx, v, rfl⟩, rfl⟩
-    refine Subgroup.subset_closure ⟨g * x * g⁻¹, ?_, g v, ?_⟩
-    · rw [B1.mem_conjAut]
-      simpa [mul_assoc] using hx
-    · simp [MulAut.mul_apply]
-  · refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨x', hx', v', rfl⟩
-    rw [B1.mem_conjAut] at hx'
-    refine ⟨(g⁻¹ * x' * g) (g⁻¹ v') * (g⁻¹ v')⁻¹, Subgroup.subset_closure ⟨_, hx', g⁻¹ v', rfl⟩, ?_⟩
-    simp [MulAut.mul_apply]
 
 theorem coset_of_relIndex_two {G : Type*} [Group G] {H K : Subgroup G} (h : H.relIndex K = 2)
     {x τ : G} (hx : x ∈ K) (hτ : τ ∈ K) (hτH : τ ∉ H) : x ∈ H ∨ x * τ⁻¹ ∈ H := by
@@ -79,13 +67,13 @@ theorem perm (h : OfourStruct X L₁ L₂ t) : ∀ g ∈ X,
       mul_mem' := by
         rintro a b (⟨ha1, ha2⟩ | ⟨ha1, ha2⟩) (⟨hb1, hb2⟩ | ⟨hb1, hb2⟩)
         · left
-          exact ⟨by rw [conjAut_mul, hb1, ha1], by rw [conjAut_mul, hb2, ha2]⟩
+          exact ⟨by rw [H13.A6.A6Tv.conjAut_mul', hb1, ha1], by rw [H13.A6.A6Tv.conjAut_mul', hb2, ha2]⟩
         · right
-          exact ⟨by rw [conjAut_mul, hb1, ha2], by rw [conjAut_mul, hb2, ha1]⟩
+          exact ⟨by rw [H13.A6.A6Tv.conjAut_mul', hb1, ha2], by rw [H13.A6.A6Tv.conjAut_mul', hb2, ha1]⟩
         · right
-          exact ⟨by rw [conjAut_mul, hb1, ha1], by rw [conjAut_mul, hb2, ha2]⟩
+          exact ⟨by rw [H13.A6.A6Tv.conjAut_mul', hb1, ha1], by rw [H13.A6.A6Tv.conjAut_mul', hb2, ha2]⟩
         · left
-          exact ⟨by rw [conjAut_mul, hb1, ha2], by rw [conjAut_mul, hb2, ha1]⟩
+          exact ⟨by rw [H13.A6.A6Tv.conjAut_mul', hb1, ha2], by rw [H13.A6.A6Tv.conjAut_mul', hb2, ha1]⟩
       inv_mem' := by
         rintro a (⟨ha1, ha2⟩ | ⟨ha1, ha2⟩)
         · left
@@ -120,7 +108,7 @@ theorem card_U₁ (h : OfourStruct X L₁ L₂ t) : Nat.card (commV L₁) = 4 :=
   (card_of_actsAsNaturalL2 h.nat₁).2
 
 theorem card_sup (h : OfourStruct X L₁ L₂ t) : Nat.card ↥(L₁ ⊔ L₂) = 36 := by
-  have := B2F.card_sup_mul_card_inf_of_commute h.comm
+  have := card_sup_mul_card_inf_of_comm h.comm
   rw [h.Linf, Subgroup.card_bot, mul_one, h.card_L₁, h.card_L₂] at this
   omega
 
@@ -147,7 +135,7 @@ theorem sup_le_normalizer_L₂ (h : OfourStruct X L₁ L₂ t) :
 theorem t_not_mem_sup (h : OfourStruct X L₁ L₂ t) : t ∉ L₁ ⊔ L₂ := by
   intro ht
   have h1 : B1.conjAut t L₁ = L₁ :=
-    conjAut_eq_iff_mem_normalizer.mpr (h.sup_le_normalizer_L₁ ht)
+    H13.A6.A6Tv.conjAut_eq_iff.mpr (h.sup_le_normalizer_L₁ ht)
   exact h.L₁_ne_L₂ (h1.symm.trans h.conj₁)
 
 theorem normalizer_sup (h : OfourStruct X L₁ L₂ t) :
@@ -289,7 +277,7 @@ theorem conjAut_inf_of_mem (h : OfourStruct X L₁ L₂ t) {T' : Subgroup (MulAu
 theorem commV_apply_mem (g : MulAut W) (L L' : Subgroup (MulAut W)) (hg : B1.conjAut g L = L')
     {u : W} (hu : u ∈ commV L) : g u ∈ commV L' := by
   have : g u ∈ (commV L).map g.toMonoidHom := ⟨u, hu, rfl⟩
-  rw [commV_map_conjAut, hg] at this
+  rw [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hg] at this
   exact this
 
 structure SylowFacts {W : Type*} [CommGroup W] (L₁ L₂ T' : Subgroup (MulAut W))
@@ -326,7 +314,7 @@ theorem exists_sylowFacts [Finite W] (h : OfourStruct X L₁ L₂ t) {T' : Subgr
   have hτsw : B1.conjAut τ L₁ = L₂ ∧ B1.conjAut τ L₂ = L₁ :=
     (h.perm τ hτX).resolve_left fun hh => hτ1 hh.1
   have hτN : τ ∉ L₁ ⊔ L₂ := fun hτN =>
-    hτ1 (conjAut_eq_iff_mem_normalizer.mpr (h.sup_le_normalizer_L₁ hτN))
+    hτ1 (H13.A6.A6Tv.conjAut_eq_iff.mpr (h.sup_le_normalizer_L₁ hτN))
   have hτS := h.conjAut_inf_of_mem hτT hτX
   have key₁ : τ * s₁ * τ⁻¹ = s₂ := by
     have hmS : τ * s₁ * τ⁻¹ ∈ T' ⊓ (L₁ ⊔ L₂) := by
@@ -439,8 +427,8 @@ theorem exists_sylowFacts [Finite W] (h : OfourStruct X L₁ L₂ t) {T' : Subgr
 
 theorem sq_mem_sup' (h : OfourStruct X L₁ L₂ t) {g : MulAut W} (hg : g ∈ X) :
     g * g ∈ L₁ ⊔ L₂ :=
-  sq_mem_sup h.nat₁ h.nat₂ h.comm h.inf h.sup h.perm (fun g _ => commV_map_conjAut g L₁)
-    (fun g _ => commV_map_conjAut g L₂) hg
+  sq_mem_sup h.nat₁ h.nat₂ h.comm h.inf h.sup h.perm (fun g _ => AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut g L₁)
+    (fun g _ => AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut g L₂) hg
 
 theorem odd_mem_sup (h : OfourStruct X L₁ L₂ t) {y : MulAut W} (hy : y ∈ X)
     (hodd : Odd (orderOf y)) : y ∈ L₁ ⊔ L₂ :=
@@ -460,7 +448,7 @@ theorem cube_of_odd {L : Subgroup (MulAut W)} (hc : Nat.card L = 6) {l : MulAut 
 theorem odd_decomp (h : OfourStruct X L₁ L₂ t) {y : MulAut W} (hy : y ∈ L₁ ⊔ L₂)
     (hodd : Odd (orderOf y)) :
     ∃ l₁ ∈ L₁, ∃ l₂ ∈ L₂, y = l₁ * l₂ ∧ l₁ ^ 3 = 1 ∧ l₂ ^ 3 = 1 := by
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := exists_mul_of_mem_sup_of_commute h.comm hy
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm h.comm hy
   have hcomm : l₁ * l₂ = l₂ * l₁ := h.comm l₁ hl₁ l₂ hl₂
   set n := orderOf (l₁ * l₂) with hn
   have hn1 : (l₁ * l₂) ^ n = 1 := pow_orderOf_eq_one _
@@ -797,9 +785,9 @@ theorem L₂_fix₁ (h : OfourStruct X L₁ L₂ t) {l : MulAut W} {x : W} (hl :
 
 theorem sup_le_stab₁ (h : OfourStruct X L₁ L₂ t) : L₁ ⊔ L₂ ≤ stabSub (commV L₁) := by
   refine sup_le (fun l hl => ?_) (fun l hl => ?_)
-  · exact mem_stabSub_of_forall (fun u hu => commV_stable L₁ hl hu)
+  · exact mem_stabSub_of_invariant (fun u hu => commV_stable L₁ hl hu)
       (fun u hu => commV_stable L₁ (L₁.inv_mem hl) hu)
-  · refine mem_stabSub_of_forall (fun u hu => ?_) (fun u hu => ?_)
+  · refine mem_stabSub_of_invariant (fun u hu => ?_) (fun u hu => ?_)
     · rw [h.L₂_fix₁ hl hu]; exact hu
     · rw [h.L₂_fix₁ (L₂.inv_mem hl) hu]; exact hu
 
@@ -843,7 +831,7 @@ theorem mem_L₁_iff (h : OfourStruct X L₁ L₂ t) {x : MulAut W} (hx : x ∈ 
   · intro hfix
     have hxN' : x ∈ L₂ ⊔ L₁ := (h.symm.mem_sup_iff hx).2 fun u hu => by rw [hfix u hu]; exact hu
     rw [sup_comm] at hxN'
-    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := exists_mul_of_mem_sup_of_commute h.comm hxN'
+    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm h.comm hxN'
     have hl₂1 : l₂ = 1 := by
       refine eq_one_of_forall_apply_eq h.nat₂ (fun l hl u hu => commV_stable L₂ hl hu) hl₂ ?_
       intro u hu
@@ -879,7 +867,7 @@ theorem fix_of_fix_mul (h : OfourStruct X L₁ L₂ t) {s₁ s₂ : MulAut W} (h
   have e : (s₁ * s₂) (u₁ * u₂) = (s₁ u₁) * (s₂ u₂) := by
     rw [MulAut.mul_apply, map_mul, e1, map_mul, e3]
   rw [e] at hw
-  obtain ⟨h1, h2⟩ := eq_of_mul_eq_of_inf_eq_bot h.inf hs₁u₁ hu₁ hs₂u₂ hu₂ hw
+  obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul h.inf hs₁u₁ hu₁ hs₂u₂ hu₂ hw
   constructor
   · rw [map_mul, h1, e2]
   · rw [map_mul, e1, h2]
@@ -904,7 +892,7 @@ theorem card_fixV_le_four_of_swap [Finite W] (h : OfourStruct X L₁ L₂ t) {x 
     have hfix : x (u₁ * u₂) = u₁ * u₂ := mem_fixV.1 hw x hxB
     rw [map_mul] at hfix
     have hc : x u₁ * x u₂ = x u₂ * x u₁ := mul_comm _ _
-    obtain ⟨e1, e2⟩ := eq_of_mul_eq_of_inf_eq_bot h.inf hu₁ (hx₂ u₂ hu₂) hu₂ (hx₁ u₁ hu₁)
+    obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul h.inf hu₁ (hx₂ u₂ hu₂) hu₂ (hx₁ u₁ hu₁)
       (hfix.symm.trans hc)
     refine ⟨u₂, hu₂, ?_⟩
     show x u₂ * u₂ = u₁ * u₂
@@ -934,7 +922,7 @@ theorem offender_classification [Finite W] (h : OfourStruct X L₁ L₂ t) {T' :
     have := Subgroup.card_top (G := W)
     have h4 := (card_of_actsAsNaturalL2 h.nat₁).2
     have h4' := (card_of_actsAsNaturalL2 h.nat₂).2
-    have hmul := B2F.card_sup_mul_card_inf_of_commute (A := commV L₁) (B := commV L₂)
+    have hmul := card_sup_mul_card_inf_of_comm (A := commV L₁) (B := commV L₂)
       (fun a _ b _ => mul_comm a b)
     rw [h.sup, h.inf, Subgroup.card_bot, mul_one, h4, h4', Subgroup.card_top] at hmul
     omega
@@ -1136,5 +1124,40 @@ theorem offender_classification [Finite W] (h : OfourStruct X L₁ L₂ t) {T' :
         omega
 
 end OfourStruct
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {V : Type*} [CommGroup V] [Finite V] {O : Subgroup (MulAut V)} {M₁ : Subgroup (MulAut V)} {M₂ : Subgroup (MulAut V)} {s : MulAut V}
+
+omit [Finite V] in
+public theorem conjAut_eq_of_swap (hS : OfourStruct O M₁ M₂ s) {g : MulAut V} (hg : g ∈ O)
+    (hgN : g ∉ M₁ ⊔ M₂) : B1.conjAut g M₁ = M₂ ∧ B1.conjAut g M₂ = M₁ := by
+  rcases hS.perm g hg with ⟨h1, -⟩ | h
+  · exact absurd ((hS.mem_sup_iff hg).mpr fun u hu =>
+      OfourStruct.commV_apply_mem g M₁ M₁ h1 hu) hgN
+  · exact h
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {W : Type*} [CommGroup W] {X : Subgroup (MulAut W)} {L₁ : Subgroup (MulAut W)} {L₂ : Subgroup (MulAut W)} {t : MulAut W}
+
+public theorem OfourStruct.swap_apply_mem (h : OfourStruct X L₁ L₂ t) {x : MulAut W} (hX : x ∈ X)
+    (hxN : x ∉ L₁ ⊔ L₂) :
+    (∀ u ∈ commV L₁, x u ∈ commV L₂) ∧ (∀ u ∈ commV L₂, x u ∈ commV L₁) := by
+  have hxt : x * t ∈ L₁ ⊔ L₂ := (h.mem_or_mul_t_mem hX).resolve_left hxN
+  have htt : ∀ u : W, t (t u) = u := fun u => by
+    have := congrArg (fun φ : MulAut W => φ u) h.tsq
+    simpa using this
+  have hx_eq : ∀ u : W, x u = (x * t) (t u) := fun u => by rw [MulAut.mul_apply, htt]
+  refine ⟨fun u hu => ?_, fun u hu => ?_⟩
+  · rw [hx_eq]
+    exact (mem_stabSub.1 (h.sup_le_stab₂ hxt) (t u)).2 (h.swap₁ u hu)
+  · rw [hx_eq]
+    exact (mem_stabSub.1 (h.sup_le_stab₁ hxt) (t u)).2 (h.swap₂ u hu)
 
 end CFSG.Quasithin

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.M24G.Dual
 public import CFSG.Certificates.Kernel.M24G.ListsSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -38,7 +40,7 @@ theorem filter_range_eq_of_allIdx {α : Type} [Inhabited α] {L : List α} {n : 
     intro p hp
     have := h p hp
     rw [Nat.zero_add, beq_iff_eq] at this
-    rw [toArray_getElem!_eq_getD]
+    rw [toArray_get!]
     exact this
   have hp : ∀ x < L.length, f L.toArray[x]! = true → x ∈ S := by
     intro x hx hx'
@@ -73,11 +75,6 @@ theorem all_congr_mem {β : Type} {l : List β} {p q : β → Bool} (h : ∀ x �
   rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
   exact ⟨fun h' x hx => h x hx ▸ h' x hx, fun h' x hx => (h x hx).symm ▸ h' x hx⟩
 
-theorem any_congr_mem {β : Type} {l : List β} {p q : β → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.any p = l.any q := by
-  rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
-  exact ⟨fun ⟨x, hx, h'⟩ => ⟨x, hx, h x hx ▸ h'⟩, fun ⟨x, hx, h'⟩ => ⟨x, hx, (h x hx).symm ▸ h'⟩⟩
-
 theorem dualCk_congr {LU : List Nat} {tr tr' : Nat → Nat × Nat × Nat}
     (h : ∀ a ∈ LU, tr a = tr' a) (O : List Nat) : dualCk LU tr O = dualCk LU tr' O := by
   have hc : ∀ k D, D ∈ Native.combs k LU → ∀ x ∈ D, tr x = tr' x :=
@@ -107,7 +104,7 @@ theorem dualCk_congr {LU : List Nat} {tr tr' : Nat → Nat × Nat × Nat}
           rw [hc 3 c hc' a ha, hc 3 c hc' b hb]
       have e₂ : (O.any fun o => c.all fun k => (Native.octsT (tr k)).contains o) =
           O.any fun o => c.all fun k => (Native.octsT (tr' k)).contains o :=
-        any_congr_mem fun o _ => all_congr_mem fun k hk => by rw [hc 3 c hc' k hk]
+        KTabPack.any_congr_mem fun o _ => all_congr_mem fun k hk => by rw [hc 3 c hc' k hk]
       rw [e₁, e₂]
   · exact all_congr_mem fun a ha => all_congr_mem fun b hb => by rw [h a ha, h b hb]
 

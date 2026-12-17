@@ -6,6 +6,7 @@ import Certificates.Kernel.HSQuot.Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHSBase
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
+import Certificates.Kernel.HSDc.Facts
 
 public section
 
@@ -19,6 +20,6 @@ theorem hs_Y2_quot
     (N : Subgroup ↥((hsCtx hsLat_of_cert).Y 2)) [N.Normal]
     (hp : IsPGroup 2 (↥((hsCtx hsLat_of_cert).Y 2) ⧸ N)) :
     Nat.card (↥((hsCtx hsLat_of_cert).Y 2) ⧸ N) ≤ 1 :=
-  (Certificates.certificate4102.2.2.2.1).2.2 N hp
+  (CertificateChecks.HSF.facts.2.2.2.1).2.2 N hp
 
 end CFSG.Quasithin.A312Hs

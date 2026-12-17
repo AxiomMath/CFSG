@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.K0SL2
 public import CFSG.RankThree.PartOne.KF.K0SU3Root
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -53,16 +54,6 @@ theorem eq_of_perfect_of_map_center_eq {M₀ : Type} [Group M₀] {A B : Subgrou
     (hB : ⁅B, B⁆ = B) (h : A.map (QuotientGroup.mk' (Subgroup.center M₀)) =
       B.map (QuotientGroup.mk' (Subgroup.center M₀))) : A = B :=
   le_antisymm (le_of_perfect_of_map_center_eq hA h.symm) (le_of_perfect_of_map_center_eq hB h)
-
-theorem exists_primitiveRoot_of_dvd {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime)
-    (hdvd : p ∣ Nat.card F - 1) : ∃ ζ : F, IsPrimitiveRoot ζ p := by
-  classical
-  have := Fact.mk hp
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Nat.card Fˣ = Nat.card F - 1 := by
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_units]
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) p (hcard ▸ hdvd)
-  exact ⟨(x : F), IsPrimitiveRoot.iff_orderOf.2 (by rw [orderOf_units, hx])⟩
 
 section Lift
 

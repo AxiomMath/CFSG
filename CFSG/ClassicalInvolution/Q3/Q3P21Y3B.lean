@@ -22,7 +22,7 @@ theorem top_le_iSup_longRootSetU (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2)
     (hq : p ^ f ≠ 2) :
     (⊤ : Subgroup (Su K p f 4)) ≤
       ⨆ R ∈ longRootSetU (K := K) (p := p) (f := f) (by norm_num : 2 ≤ 4), R := by
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   rw [← iSup_range_blockEmb2 hK hq 3]
   refine iSup_le fun i => ?_
   have hi : (blockEmb2 K p f 3 i).range = LcU K p f (nodePair 3 i.1 i.2) :=
@@ -105,7 +105,7 @@ theorem conjSub_twin_eq_psu4 (c : Q3TP.TCtxS3 .PSU 4 Ω K z) (ht : t * z * t⁻�
   by_contra hne
   have hΩ := c.hΩ.conjInvariant
   have hN₀z : conjSub t T ∈ centralizingMembers Ω {z} :=
-    conjSub_mem_centralizingMembers3 hΩ ht hT
+    TypeEPattern.conjSub_mem_centralizingMembers hΩ ht hT
   have hTK : T ≠ K := c.twin_ne hT hTQ
   have hN₀K : conjSub t T ≠ K := fun h => hTK (by
     have := congrArg (conjSub t) h
@@ -113,7 +113,7 @@ theorem conjSub_twin_eq_psu4 (c : Q3TP.TCtxS3 .PSU 4 Ω K z) (ht : t * z * t⁻�
   have hall : ∀ L ∈ centralizingMembers Ω {z}, L ≠ conjSub t T → Commutes (conjSub t T) L := by
     intro L hL hLN
     have hL' : conjSub t L ∈ centralizingMembers Ω {z} :=
-      conjSub_mem_centralizingMembers3 hΩ ht hL
+      TypeEPattern.conjSub_mem_centralizingMembers hΩ ht hL
     have hne' : conjSub t L ≠ T := fun h => hLN (by
       rw [← Gaps.conjSub_conjSub_self h2t L, h])
     have h1 := (c.commutes_T_of_ne hT hTQ hL' hne').conjSub t
@@ -139,7 +139,7 @@ theorem stab_psu4 (c : Q3TP.TCtxS3 .PSU 4 Ω K z) : StabStmt c := by
       (R.map c.d.ψ).map (Gaps.locAut hΩ ht).toMonoidHom ≤ c.d.ψ.range := by
     intro R hR
     obtain ⟨N, hNz, hNK, hNQ, hNeq⟩ := c.exists_member_of_fund hR
-    have hN'z := conjSub_mem_centralizingMembers3 hΩ ht hNz
+    have hN'z := TypeEPattern.conjSub_mem_centralizingMembers hΩ ht hNz
     have hN'K : conjSub t N ≠ K := fun h => hNK (by
       have := congrArg (conjSub t) h
       rwa [Gaps.conjSub_conjSub_self h2t, hKt] at this)

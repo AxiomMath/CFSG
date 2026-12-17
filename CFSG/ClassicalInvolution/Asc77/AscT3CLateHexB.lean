@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateHexA
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenGraphAll
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
 
 public section
 
@@ -119,10 +120,10 @@ theorem Std20.late_JW (d : Std20 p f K K' J S R R' W V z t) :
       · exact Or.inr h'.symm
       · exact absurd (h.trans h'.symm) hne
   rcases hJ with h | h
-  · have e : J ⊓ W = conjSub n (K ⊓ W) := by rw [h, late_conjSub_inf, hnW]
+  · have e : J ⊓ W = conjSub n (K ⊓ W) := by rw [h, late_conjSub_infE, hnW]
     rw [e]
     exact USet.conj d.hyp.conjInvariant d.late_KW n
-  · have e : J ⊓ W = conjSub n (K' ⊓ W) := by rw [h, late_conjSub_inf, hnW]
+  · have e : J ⊓ W = conjSub n (K' ⊓ W) := by rw [h, late_conjSub_infE, hnW]
     rw [e]
     exact USet.conj d.hyp.conjInvariant d.late_K'W n
 

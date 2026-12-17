@@ -19,7 +19,7 @@ theorem f4_model_data {D : Type} [Group D] {f : ℕ} (hD : LieModel D .twistedF4
     ∃ (a : ℕ) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K F4.prime),
       1 ≤ a ∧ f = 2 * a + 1 ∧ Nat.card K = 2 ^ f ∧ Nonempty (D ≃* Gm K a) := by
   obtain ⟨-, hX⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.reeTits_of_lieModel hD (by decide)
+    LieModel.reeTitsModel hD (by decide)
   exact CFSG.QuasithinUnique.Setup.X6.exists_mulEquiv_largeRee_model hX
 
 theorem finite_gm (K : Type) [Field K] [Finite K] [CharP K F4.prime] (a : ℕ) :
@@ -65,6 +65,6 @@ theorem f431Generation_f4 (f : ℕ) : F431Generation .twistedF4 0 f := by
     obtain ⟨y, hy, hyx⟩ := hx
     have : y = x := e.injective hyx
     rwa [this] at hy
-  exact BN.range_conj_le_K' A htop
+  exact D4q.Hex.range_conj_le_K_of_sup A htop
 
 end CFSG.Quasithin.H13.F431.TwoF4

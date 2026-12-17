@@ -56,7 +56,7 @@ theorem s16c34_preBarSub_le_cElt_v1 (D : Data G) {V₀ V L : Subgroup G} (h : Hy
     preBarSub D.M V₀ V h.isElemAbelian
         (barSub V₀ V h.isElemAbelian (conjSubgroup L c)) ≤ F11.CElt D.M V₀ w := by
   have hV := h.isElemAbelian
-  have hwV : w ∈ V := s15_Infra_v1Sub_le h.hyp125 hV hw
+  have hwV : w ∈ V := s15_LP_v1Sub_le h.hyp125 hV hw
   have hfix : mkTil V₀ V hV (IntMod.mk hV ⟨w, hwV⟩) ∈
       fixV (barSub V₀ V hV (conjSubgroup L c)) :=
     s15_Core_imgTil_v1Sub_le_fixV h hc

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Abs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Mod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Vec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,7 +141,7 @@ theorem s16c1G_add_perp {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ∈ Ω₀ true) (
   rw [hz] at h3
   show g y 1 + y 1 = 0
   rw [← h1, ← h2, h3]
-  exact s16c1G_add_self (V := ZMod 2) _
+  exact add_self_V (V := ZMod 2) _
 
 theorem s16c1G_zS_succ_succ (i : Fin 4) : s16c1G_zS i.succ.succ = 0 := by
   fin_cases i <;> decide
@@ -154,7 +157,7 @@ theorem s16c1G_psiFun_mul {g h : V₀ ≃ₗ[ZMod 2] V₀}
   have ha : (h (vec 2) + vec 2) 1 = 0 := s16c1G_add_perp hh hhz (vec 2)
   have e1 : (g * h) (vec 2) + vec 2 = g (h (vec 2) + vec 2) + (g (vec 2) + vec 2) := by
     rw [map_add, mul_apply_eq_comp]
-    have h2 := s16c1G_add_self (g (vec 2))
+    have h2 := add_self_V (g (vec 2))
     rw [show g (h (vec 2)) + g (vec 2) + (g (vec 2) + vec 2) =
       g (h (vec 2)) + (g (vec 2) + g (vec 2)) + vec 2 by abel, h2, add_zero]
   show ((g * h) (vec 2) + vec 2) i.succ.succ =
@@ -173,7 +176,7 @@ theorem s16c1G_psiFun_one : s16c1G_psiFun 1 = 0 := by
   funext i
   show ((1 : V₀ ≃ₗ[ZMod 2] V₀) (vec 2) + vec 2) i.succ.succ = 0
   have h : (1 : V₀ ≃ₗ[ZMod 2] V₀) (vec 2) = vec 2 := rfl
-  rw [h, s16c1G_add_self]
+  rw [h, add_self_V]
   rfl
 
 theorem s16c1G_psiFun_eq_zero {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ∈ Ω₀ true)
@@ -182,7 +185,7 @@ theorem s16c1G_psiFun_eq_zero {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ∈ Ω₀ t
   have ha1 := s16c1G_add_perp hg hz (vec 2)
   have hc : ∀ i : Fin 4, (g (vec 2) + vec 2) i.succ.succ = 0 := fun i => congrFun h0 i
   have key : g (vec 2) + vec 2 = 0 ∨ g (vec 2) + vec 2 = s16c1G_zS := by
-    rcases zmod2_eq_zero_or_eq_one ((g (vec 2) + vec 2) 0) with h | h
+    rcases zmod2_cases ((g (vec 2) + vec 2) 0) with h | h
     · left
       funext j
       fin_cases j
@@ -204,11 +207,11 @@ theorem s16c1G_psiFun_eq_zero {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ∈ Ω₀ t
   rcases key with k | k
   · left
     calc g (vec 2) = g (vec 2) + vec 2 + vec 2 := by
-          rw [add_assoc, s16c1G_add_self, add_zero]
+          rw [add_assoc, add_self_V, add_zero]
       _ = vec 2 := by rw [k, zero_add]
   · right
     calc g (vec 2) = g (vec 2) + vec 2 + vec 2 := by
-          rw [add_assoc, s16c1G_add_self, add_zero]
+          rw [add_assoc, add_self_V, add_zero]
       _ = vec 2 + s16c1G_zS := by rw [k, add_comm]
 
 theorem s16c1G_eq_one_of_psiFun {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ∈ Ω₀ true)
@@ -230,7 +233,7 @@ theorem s16c1G_eich_check : ∀ m < 16, qB true (4 * m) = true →
 
 theorem s16c1G_eich_apply (m k : ℕ) :
     s16c1G_eich m (vec k) = vec (act (wordC [4 * m, 4 * m ^^^ 1]) k) :=
-  s16c1G_apply_vec (hasCode_wordProd [4 * m, 4 * m ^^^ 1]) k
+  GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode (hasCode_wordProd [4 * m, 4 * m ^^^ 1]) k
 
 theorem s16c1G_eich_mem {m : ℕ} (hm : m < 16) (hq : qB true (4 * m) = true) :
     s16c1G_eich m ∈ Ω₀ true := by
@@ -262,7 +265,7 @@ theorem s16c1G_eich_perp {m : ℕ} (hm : m < 16) (hq : qB true (4 * m) = true) (
   · left
     rw [s16c1G_eich_apply, h]
   · right
-    rw [s16c1G_eich_apply, h, s16c1G_vec_xor]
+    rw [s16c1G_eich_apply, h, GF2Type.Smith1979W3.Cert690.vec_xor]
     rfl
 
 theorem s16c1G_eich_psi {m : ℕ} (hm : m < 16) (hq : qB true (4 * m) = true) :
@@ -270,7 +273,7 @@ theorem s16c1G_eich_psi {m : ℕ} (hm : m < 16) (hq : qB true (4 * m) = true) :
   funext i
   have h := (s16c1G_eich_check m hm hq).2.2 i
   show (s16c1G_eich m (vec 2) + vec 2) i.succ.succ = bitZ m i
-  rw [s16c1G_eich_apply, ← s16c1G_vec_xor]
+  rw [s16c1G_eich_apply, ← GF2Type.Smith1979W3.Cert690.vec_xor]
   exact h
 
 theorem s16c1G_hφS : (LinearMap.proj 0 : V₀ →ₗ[ZMod 2] ZMod 2) s16c1G_zS = 1 := by decide

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFact4413X
 public import CFSG.Quasithin.H13.KGFact22TorL2
 public import CFSG.RankThree.PartOne.K159.BorelSL
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLift
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,11 +40,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 @[expose] noncomputable def dL2 (K : Type) [Field K] [CharP K 2] :
     Subgroup (projectiveSL 2 K) :=
   (tT.range).map (proj 2 K)
-
-omit [Finite K] [CharP K 2] in
-theorem units_pow_card_sub_one (a : Kˣ) : a ^ (Nat.card K - 1) = 1 := by
-  rw [← Nat.card_units]
-  exact pow_card_eq_one'
 
 omit [Finite K] in
 theorem pow_eq_one_of_mem_dL2 {d : projectiveSL 2 K} (hd : d ∈ dL2 K) :
@@ -86,7 +83,7 @@ theorem dL2_complement :
     have hm' : x ^ 2 ^ m = 1 := congrArg Subtype.val hm
     have hodd : Odd (orderOf x) := by
       have h1 := orderOf_dvd_of_pow_eq_one (pow_eq_one_of_mem_dL2 hxD)
-      exact (RankThree.PartOne.K159.odd_card_sub_one (K := K)).of_dvd_nat h1
+      exact (odd_card_sub_one (F := K)).of_dvd_nat h1
     exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_pow_two_pow hodd hm')
 
 theorem index_upperTriangular_two :
@@ -134,7 +131,7 @@ theorem cartanWeyl_projectiveSL2 {n : ℕ} (hK : Nat.card K = 2 ^ n) :
     CartanWeyl (projectiveSL 2 K) n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 2) (by norm_num)
-  have hS : IsSylowTwoOf (projUnitriangular 2 K) ⊤ := hP ▸ isSylowTwoOf_of_sylow P
+  have hS : IsSylowTwoOf (projUnitriangular 2 K) ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨h1, h2, h3⟩ := dL2_complement (K := K)
   exact cartanWeyl_of_exists hS h1 h2 h3 (weylOut_projectiveSL2 hK)
 

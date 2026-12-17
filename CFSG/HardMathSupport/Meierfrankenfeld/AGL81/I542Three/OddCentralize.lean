@@ -166,7 +166,7 @@ theorem le_centralizer_of_odd [Finite G] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     (hAR : A ≤ Subgroup.normalizer (R : Set G)) (hRodd : Odd (Nat.card R))
     (hR3 : ¬ 3 ∣ Nat.card R) : R ≤ Subgroup.centralizer (A : Set G) := by
   obtain ⟨hab, hsq⟩ :=
-    CFSG.GH74.Generic.BProg.B2.WeakSigGen.forall_of_isElementaryAbelian hA2
+    GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hA2
   have hAR' : ∀ a ∈ A, ∀ r ∈ R, a * r * a⁻¹ ∈ R := fun a ha r hr =>
     ((Subgroup.mem_set_normalizer_iff.1 (hAR ha) r).1 hr)
   have hRn : ∀ r ∈ R, r ^ Nat.card R = 1 := fun r hr => by
@@ -177,16 +177,16 @@ theorem le_centralizer_of_odd [Finite G] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     fun E hEA hAE x hx hxE a ha =>
       key_commute hV π hπ hEA hab hsq hAE (hb E hEA) hAR' hRodd hR3 hRn hx hxE ha
   have hcard : Nat.card ↥A = 2 ^ CFSG.pRank 2 ↥A :=
-    CFSG.GH74.Generic.BProg.B2.WeakSigGen.card_eq_two_pow_pRank hA2
+    GH74.GLS.C3.Layer1.Back.card_eq_two_pow_pRank hA2
   by_cases hr : 2 ≤ CFSG.pRank 2 ↥A
   · refine (CFSG.GH74.Generic.BProg.B2.WeakSigGen.le_iSup_centralizer_hyperplanes hA2 hr hAR
       hRodd).trans (iSup_le fun E => iSup_le fun hEA => iSup_le fun hrank => ?_)
     intro x ⟨hxR, hxE⟩
     have hEel : CFSG.IsElementaryAbelian 2 ↥E :=
-      CFSG.GH74.Generic.BProg.B2.WeakSigGen.isElementaryAbelian_of_forall
+      GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
         (fun u hu v hv => hab u (hEA hu) v (hEA hv)) (fun u hu => hsq u (hEA hu))
     have hcardE : Nat.card ↥E = 2 ^ CFSG.pRank 2 ↥E :=
-      CFSG.GH74.Generic.BProg.B2.WeakSigGen.card_eq_two_pow_pRank hEel
+      GH74.GLS.C3.Layer1.Back.card_eq_two_pow_pRank hEel
     have hAE : Nat.card A ≤ 2 * Nat.card E := by
       rw [hcard, hcardE]
       calc 2 ^ CFSG.pRank 2 ↥A ≤ 2 ^ (CFSG.pRank 2 ↥E + 1) :=

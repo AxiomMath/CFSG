@@ -143,9 +143,6 @@ theorem aimg_bot : aimg S α ⊥ = ⊥ := by
   subst this
   simp
 
-theorem exists_map_subtype (hY : Y ≤ S) : ∃ A : Subgroup S, A.map S.subtype = Y :=
-  ⟨Y.subgroupOf S, Subgroup.map_subgroupOf_eq_of_le hY⟩
-
 theorem aimg_map_subtype (A : Subgroup S) :
     aimg S α (A.map S.subtype) = (A.map α.toMonoidHom).map S.subtype := by
   unfold aimg
@@ -270,7 +267,7 @@ theorem sylow_translate_core_aux {p : ℕ} [Fact p.Prime] [Finite G]
   have hApow : ∀ a ∈ aimg S₀ α V, a ^ p = 1 := by
     intro a ha
     obtain ⟨y, hy, rfl⟩ := mem_aimg.mp ha
-    have hy1 : (y : G) ^ p = 1 := (isElementaryAbelian_iff.mp hV).2 _ hy
+    have hy1 : (y : G) ^ p = 1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV).2 _ hy
     have hy2 : y ^ p = 1 := Subtype.ext (by simpa using hy1)
     have : (α y) ^ p = 1 := by rw [← map_pow, hy2, map_one]
     simpa using congrArg Subtype.val this
@@ -353,7 +350,7 @@ theorem sylow_translate_core_aux {p : ℕ} [Fact p.Prime] [Finite G]
   have hQK : ⁅Q, pPrimeGen p (⊤ : Subgroup G)⁆ ≤ centerTorsion p Q :=
     Subgroup.commutator_le.mpr fun q hq k hk => hHE q hq k (hKN hk)
   refine ⟨hQK, ?_, ?_⟩
-  · refine isElementaryAbelian_iff.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+  · refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · obtain ⟨haQ, -, -⟩ := mem_centerTorsion_iff.mp (hQK ha)
       obtain ⟨-, hbc, -⟩ := mem_centerTorsion_iff.mp (hQK hb)
       exact hbc a haQ

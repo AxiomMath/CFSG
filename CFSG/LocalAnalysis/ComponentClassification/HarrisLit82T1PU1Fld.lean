@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBOFrame
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PSemi
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Grp
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RO
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -127,7 +128,7 @@ theorem u1_of_comap [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : 
     (hdvd : (p ^ f) ^ 2 ∣ Nat.card ↥E) :
     ∃ J : Subgroup (spinGroup (quadOdd 3 K)), IsTwoComponentIn J (fixedSubgroup α) ∧
       spinZ K ∈ J ∧ ¬ IsSLTwoOver (p ^ f) (↥J ⧸ pPrimeCore 2 ↥J) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   have hQnd : (quadOdd 3 K).Nondegenerate := nondegenerate_quadOdd 3 K
@@ -177,7 +178,7 @@ theorem u1_of_comap [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : 
     exact h4
   have h3 : Nat.card ↥E ∣ Nat.card ↥J :=
     Subgroup.card_dvd_of_surjective (comapRestrict_surjective π hEr)
-  exact ⟨J, isTwoComponentIn_of_normal_of_pPrimeCore hJC hnorm hJq hO, hzJ,
+  exact ⟨J, P54.isTwoComponentIn_of_normal hJC hnorm hJq hO, hzJ,
     not_isSLTwoOver_of_sq_dvd hO (by omega) (hdvd.trans h3)⟩
 
 end Package
@@ -438,7 +439,7 @@ theorem u1_field_core [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     ∃ J : Subgroup (spinGroup (quadOdd 3 K)), IsTwoComponentIn J (fixedSubgroup α) ∧
       spinZ K ∈ J ∧ ¬ IsSLTwoOver (p ^ f) (↥J ⧸ pPrimeCore 2 ↥J) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have hf : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with h | h
     · rw [h, pow_zero] at h5
@@ -500,7 +501,7 @@ theorem u1_field_core [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hext : ∀ g h : (Fin 3 ⊕ Fin 3 ⊕ Unit → K) ≃ₗ[K] (Fin 3 ⊕ Fin 3 ⊕ Unit → K),
       (∀ x : semilinearFixedSubmodule σ G hG, g x = h x) → g = h := fun g h hgh =>
     LinearEquiv.toLinearMap_injective (bK.ext fun a => by
-      rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, hbK]
+      rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, hbK]
       exact hgh _)
   have eE : fixElem hG ((d : K) • quadOdd 3 K) ≃* elementaryGroup Q₀ :=
     fixElemEquiv hG hQ'G hQ₀' hext

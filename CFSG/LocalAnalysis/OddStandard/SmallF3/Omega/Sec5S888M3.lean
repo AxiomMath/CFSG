@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888B3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888M1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888M2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888M3a
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,18 +30,6 @@ private lemma s888M3_alpha_conj_fixes (hS : PlaneSetup z K α) {t : H}
   calc α t * α q * (α t)⁻¹
       = α (t * q * t⁻¹) := by rw [map_mul, map_mul, map_inv]
     _ = α q := heq
-
-private lemma s888M3_zpowers_two {z t : H} (hzsq : z * z = 1) (ht : t ∈ zpowers z) :
-    t = 1 ∨ t = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two]
-    exact hzsq
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 private theorem s888M3_actsElemAb (hS : PlaneSetup z K α) {U : Subgroup H}
     (hU : U ≤ normalizer (Sec5B517Q8 hS.quad : Set H))
@@ -197,7 +186,7 @@ theorem exists_delta_of_relIndex [Finite H] (hS : PlaneSetup z K α)
     rw [← hS.ker, MonoidHom.mem_ker]
     simp only [map_mul, map_inv]
     rw [hae', mul_inv_cancel]
-  rcases s888M3_zpowers_two hS.quad.z_sq hconjmem with hcase | hcase
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hS.quad.z_sq hconjmem with hcase | hcase
   · exact ⟨1, (Sec5B517Q8 hS.quad).one_mem, by simpa using mul_inv_eq_one.mp hcase⟩
   · have hue : u * e * u⁻¹ = e * z := by
       have h1 : u * e * u⁻¹ = z * e := by
@@ -223,7 +212,7 @@ theorem exists_delta_of_relIndex [Finite H] (hS : PlaneSetup z K α)
         rw [hz_alpha, mul_one, mul_inv_cancel]
       have hk' : u * z * u⁻¹ ∈ zpowers z := by
         rwa [← hS.ker]
-      rcases s888M3_zpowers_two hS.quad.z_sq hk' with h1 | h1
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hS.quad.z_sq hk' with h1 | h1
       · exfalso
         have hz1 : z = 1 := by
           calc z = u⁻¹ * (u * z * u⁻¹) * u := by group

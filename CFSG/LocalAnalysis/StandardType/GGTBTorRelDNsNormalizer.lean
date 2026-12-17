@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenDefs
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,14 +21,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p k : ℕ} {U : Fin k → Submodule F V}
   {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)} {u : Fin k → V} {c t : F}
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem frame_u_ne_zero (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t) (a : Fin k) :
-    u a ≠ 0 := by
-  intro h0
-  have h1 := hF.quad_eq a
-  rw [h0, map_zero] at h1
-  exact hF.c_ne_zero h1.symm
-
 omit [Finite F] [FiniteDimensional F V] in
 private theorem frame_u_linearIndependent (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
     (a : Fin k) : LinearIndependent F ![u a, (e a : V ≃ₗ[F] V) (u a)] := by
@@ -37,7 +30,7 @@ private theorem frame_u_linearIndependent (hF : OmNsRootGen.IsCoherentFrame Q p 
   have htc : t * c ≠ 0 := mul_ne_zero hF.t_ne_zero hF.c_ne_zero
   have hpolar := congrArg (fun z => polar Q (u a) z) hxyV
   rw [polar_zero_right, polar_add_right, polar_smul_right, polar_smul_right,
-    hF.polar_eq a, polar_self_eq_two_mul, hF.quad_eq a, CharTwo.two_eq_zero,
+    hF.polar_eq a, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hF.quad_eq a, CharTwo.two_eq_zero,
     zero_mul, smul_zero, zero_add, smul_eq_mul, mul_eq_zero] at hpolar
   have hy : y = 0 := (hpolar.resolve_right htc)
   subst hy
@@ -111,7 +104,7 @@ omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem fixedSpace_conj {g f : V ≃ₗ[F] V} :
     fixedSpace (g * f * g⁻¹) = (fixedSpace f).map (g : V →ₗ[F] V) := by
   ext x
-  simp only [mem_fixedSpace, Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [mem_fixedSpace, Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · intro hx
     refine ⟨g.symm x, ?_, by simp⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedPlanes
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,25 +12,9 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem k631a_mem_of_pow_mem {N : Subgroup G} {g : G} {m n : ℕ} (h : Nat.Coprime m n)
-    (hm : g ^ m ∈ N) (hn : g ^ n ∈ N) : g ∈ N := by
-  obtain ⟨u, v, huv⟩ := Nat.Coprime.isCoprime h
-  have e : g = (g ^ m) ^ u * (g ^ n) ^ v := by
-    calc g = g ^ (u * (m : ℤ) + v * (n : ℤ)) := by rw [huv, zpow_one]
-      _ = (g ^ m) ^ u * (g ^ n) ^ v := by
-        rw [zpow_add, zpow_mul', zpow_mul']
-        simp
-  rw [e]
-  exact N.mul_mem (N.zpow_mem hm u) (N.zpow_mem hn v)
-
-theorem k631a_exists_pow_eq_one {f : ℕ} {P : Subgroup G} (hP : IsPGroup f P) {g : G}
-    (hg : g ∈ P) : ∃ n : ℕ, g ^ f ^ n = 1 := by
-  obtain ⟨n, hn⟩ := hP ⟨g, hg⟩
-  exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-
 theorem k631a_eq_one_of_mem_inf [Finite G] {f : ℕ} {P O : Subgroup G} (hP : IsPGroup f P)
     (hO : Nat.Coprime f (Nat.card O)) {g : G} (hgP : g ∈ P) (hgO : g ∈ O) : g = 1 := by
-  obtain ⟨n, hn⟩ := k631a_exists_pow_eq_one hP hgP
+  obtain ⟨n, hn⟩ := pgroup_elt hP hgP
   have h1 : orderOf g ∣ f ^ n := orderOf_dvd_of_pow_eq_one hn
   have h2 : orderOf g ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O hgO
   have h3 : Nat.Coprime (f ^ n) (Nat.card O) := hO.pow_left n

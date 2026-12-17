@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -33,7 +34,7 @@ theorem pair_case {M S L : Subgroup G} {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     intro u
     have h1 := perm_mem_normalizer φ (EA (Fin n)) hE
       (mk_mem_normalizer_barM (hUM u.2) (hUL u.2))
-      (mk_mem_normalizer_barM (hUM u.2) (mem_normalizer_inf (hUS u.2) (hUL u.2))) (hπ u) (hAlt u)
+      (mk_mem_normalizer_barM (hUM u.2) (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hUS u.2) (hUL u.2))) (hπ u) (hAlt u)
     rwa [normalizer_EA (by simp; omega)] at h1
   let πA : ↥U →* AltB (Fin n) := π.codRestrict (alternatingGroup _) hAlt
   have hker2 : IsPGroup 2 (blockAction (ι := Fin n)).ker := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1513StepsProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
 import CFSG.RankThree.PartTwo.Sec15.Item15Res6ProofTools
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 

@@ -76,6 +76,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -157,7 +158,7 @@ theorem fiveClaimCore_of (hS : SchreierFor InCatalog) (h112 : InSec11Two)
   have hDKd : D ≤ K ⊓ centralizer ({d} : Set G) := hD.1
   have hFeq := fixedRes_eq_of_field sit.L_mem.2 hfa hcK hEK hKC
   have hEfLf : inSubgroup perfectResidual (L ⊓ centralizer ({f} : Set G)) ≤
-      L ⊓ centralizer ({f} : Set G) := inSubgroup_perfectResidual_le _
+      L ⊓ centralizer ({f} : Set G) := FieldFix.inSubgroup_perfectResidual_le_self _
   have h2L : ∀ x ∈ D ⊓ centralizer ({c} : Set G), (∃ k : ℕ, orderOf x = 2 ^ k) →
       x ∈ L ⊓ centralizer ({f} : Set G) ⊓ centralizer ({d} : Set G) := by
     intro x hx hxk
@@ -209,9 +210,9 @@ theorem fiveClaimCore_of (hS : SchreierFor InCatalog) (h112 : InSec11Two)
       centralizer ({f} : Set G) ⊓ centralizer ({d} : Set G) :=
     fun x hx => Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hx).2, hIEd (Subgroup.mem_inf.mp hx).1⟩
   have hEcomp : IsComponentOf (ID ⊓ centralizer ({c} : Set G)) E :=
-    ⟨le_inf hEID hEc, hE.2.1, isSubnormal_subgroupOf_of_le hX1 hsnE⟩
+    ⟨le_inf hEID hEc, hE.2.1, isSubnormal_subgroupOf_mono hX1 hsnE⟩
   have hDcomp : IsComponentOf (ID ⊓ centralizer ({f} : Set G)) D :=
-    ⟨le_inf hDID hDf, hD.2.1, isSubnormal_subgroupOf_of_le hX2 hsnD⟩
+    ⟨le_inf hDID hDf, hD.2.1, isSubnormal_subgroupOf_mono hX2 hsnD⟩
   have hcnf : c ∉ zpowers f := by
     intro hmem
     apply sit.c_not_mem_sup j hi

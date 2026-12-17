@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGLargeFixDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleAdj
 import CFSG.LocalAnalysis.StandardType.GGTBTorCartan
 import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -13,51 +16,18 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l04fD1_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
-private lemma l04fD1_cartanA_eq_two (m : ℕ) (i : Fin m) : CartanMatrix.A m i i = 2 := by
-  rw [l04fD1_cartanA_entry, ite_eq_left rfl]
-
-private lemma l04fD1_cartanA_adj_up {m : ℕ} (i j : Fin m) (hij : j.val = i.val + 1) :
-    CartanMatrix.A m j i = -1 := by
-  rw [l04fD1_cartanA_entry]
-  rw [ite_eq_right (by intro hh; have hv := congrArg Fin.val hh; omega),
-    ite_eq_left (Or.inr (by omega))]
-
-private lemma l04fD1_cartanA_adj_down {m : ℕ} (i j : Fin m) (hij : j.val = i.val + 1) :
-    CartanMatrix.A m i j = -1 := by
-  rw [l04fD1_cartanA_entry]
-  rw [ite_eq_right (by intro hh; have hv := congrArg Fin.val hh; omega),
-    ite_eq_left (Or.inl (by omega))]
-
-private lemma l04fD1_cartanA_zero_up {m : ℕ} (i j : Fin m) (hij : j.val = i.val + 2) :
-    CartanMatrix.A m i j = 0 := by
-  rw [l04fD1_cartanA_entry]
-  rw [ite_eq_right (by intro hh; have hv := congrArg Fin.val hh; omega),
-    ite_eq_right (by intro hh; rcases hh with hh | hh <;> omega)]
-
 private lemma l04fD1_two_ne_zero {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
     (C : GGLargeDepCase p N h α r s x) : (2 : ZMod p) ≠ 0 :=
-  zmod_two_ne_zero C.lin.p_ne_two
-
-private lemma l04fD1_pair_diag {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
-    {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
-    (C : GGLargeDepCase p N h α r s x) (i : Fin (N - 1)) : α i (h i) = 2 := by
-  rw [C.lin.pair i i, l04fD1_cartanA_eq_two (N - 1) i]
-  norm_num
+  two_ne_zero_of_ne_two C.lin.p_ne_two
 
 private lemma l04fD1_h_ne {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
     (C : GGLargeDepCase p N h α r s x) (i : Fin (N - 1)) : h i ≠ 0 := by
   intro h0
-  have hh := l04fD1_pair_diag C i
+  have hh := l04fD2_pair_diag C i
   rw [h0, map_zero] at hh
   exact (l04fD1_two_ne_zero C) hh.symm
 
@@ -65,7 +35,7 @@ private lemma l04fD1_r_neg_self {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
     (C : GGLargeDepCase p N h α r s x) (i : Fin (N - 1)) : r i (h i) = -h i := by
-  rw [C.lin.refl_form i (h i), l04fD1_pair_diag C i]
+  rw [C.lin.refl_form i (h i), l04fD2_pair_diag C i]
   module
 
 private lemma l04fD1_h_mem_move {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -110,7 +80,7 @@ private theorem l04fD1_r_refl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     rw [mul_apply_eq_comp]
     change r i (r i v) = v
     rw [C.lin.refl_form i (r i v),
-      C.lin.refl_form i v, map_sub, map_smul, l04fD1_pair_diag C i]
+      C.lin.refl_form i v, map_sub, map_smul, l04fD2_pair_diag C i]
     module
   · rw [l04fD1_move_eq_span C i, finrank_span_singleton (l04fD1_h_ne C i)]
 
@@ -143,18 +113,6 @@ private lemma l04fD1_notr {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
       · exact ha
       · exact hb) hg
   exact C.lin.no_transv g hg' ⟨hconj.1, (l04fD1_move_le_fix_iff g).mp hconj.2⟩
-
-private lemma l04fD1_adj_symm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {a b : V ≃ₗ[ZMod p] V} (h : GGLinAdj a b) : GGLinAdj b a :=
-  ⟨h.2, h.1⟩
-
-private lemma l04fD1_eqvGen_of_reflTransGen {ι α : Type*} (f : ι → α) {rel : ι → ι → Prop}
-    {p : α → α → Prop} (h : ∀ a b, rel a b → p (f a) (f b)) {a b : ι}
-    (hab : Relation.ReflTransGen rel a b) : Relation.EqvGen p (f a) (f b) := by
-  induction hab with
-  | refl => exact Relation.EqvGen.refl _
-  | tail hab hbc ih =>
-      exact Relation.EqvGen.trans _ _ _ ih (Relation.EqvGen.rel _ _ (h _ _ hbc))
 
 private lemma l04fD1_move_of_adj {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
@@ -259,7 +217,7 @@ theorem ggLargeDep_connected {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
           rw [← hb, h0, zero_smul] at hh
           exact hh rfl
         have hdiag : a * α i x = 2 := by
-          have hh := l04fD1_pair_diag C i
+          have hh := l04fD2_pair_diag C i
           rw [← ha, map_smul] at hh
           simpa [smul_eq_mul] using hh
         have hpair0 : b * α i x = 0 := by

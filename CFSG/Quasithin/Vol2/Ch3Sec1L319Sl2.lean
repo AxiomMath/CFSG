@@ -23,24 +23,6 @@ private theorem coe_lElt (K : Type) [Field K] :
     ((lElt K : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = !![1, 0; 1, 1] :=
   rfl
 
-private theorem lower_left_eq_zero {K : Type} [Field K] (z : SpecialLinearGroup (Fin 2) K)
-    {r : K} (h : z * unipotent (1 : K) * z⁻¹ = unipotent r) :
-    (z : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-  have key : ((z * unipotent (1 : K) * z⁻¹ : SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) 1 0 =
-      -((z : Matrix (Fin 2) (Fin 2) K) 1 0 * (z : Matrix (Fin 2) (Fin 2) K) 1 0) := by
-    simp [coe_unipotent, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two]; ring
-  have h10 : ((z * unipotent (1 : K) * z⁻¹ : SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) 1 0 =
-      ((unipotent r : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 0 := by
-    rw [h]
-  have hr : ((unipotent r : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-    simp [coe_unipotent]
-  rw [key, hr] at h10
-  have hcc : (z : Matrix (Fin 2) (Fin 2) K) 1 0 * (z : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-    linear_combination -h10
-  exact mul_self_eq_zero.mp hcc
-
 private theorem lower_left_wElt_conj {K : Type} [Field K] (z : SpecialLinearGroup (Fin 2) K) :
     ((wElt K * z * (wElt K)⁻¹ : SpecialLinearGroup (Fin 2) K) :
       Matrix (Fin 2) (Fin 2) K) 1 0 = -(z : Matrix (Fin 2) (Fin 2) K) 0 1 := by
@@ -90,7 +72,7 @@ theorem sl2_normal_le_normalizer_sylow {K : Type} [Field K] [Finite K] [CharP K 
   have hlow : ∀ z ∈ E, (z : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
     intro z hz
     obtain ⟨r, hr⟩ := hconj z hz
-    exact lower_left_eq_zero z hr
+    exact lower_left_eq_zero_G6 z hr
   rw [eq_bot_iff]
   intro γ hγ
   rw [Subgroup.mem_bot]

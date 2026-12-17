@@ -20,6 +20,9 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.YModel.Sound
 import CFSG.Sporadic.Schreier.TitsChain
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.Pi7092
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.Strong8077Base
+import CFSG.Shared.Mathlib.Order.Lattice
 
 public section
 
@@ -42,23 +45,14 @@ private theorem gens_eq {j : Nat} (hj : j < 2) : titsGens[j]! = titsDerivedArrs[
   · exact Certificates.certificate8072.1
   · exact Certificates.certificate8072.2
 
-private theorem sizeD : titsDerivedArrs.size = 13 := by simp [titsDerivedArrs, titsField1755]
-
 private theorem allPermsD : allPermsOK 1755 titsDerivedArrs = true :=
-  allPerms_of sizeD (fun _ hj => der_eq hj) permD
+  allPerms_of Sporadic.Schreier.Tits.titsDerivedArrs_size (fun _ hj => der_eq hj) permD
 
 private theorem rep_d {j : Nat} (hj : j < 2) : Rep 1755 titsGens[j]! (d j) := by
   rw [gens_eq hj]
   exact (rep_permOfArr (isInvA_of_allPermsOK allPermsD (by
-    rw [sizeD]
+    rw [Sporadic.Schreier.Tits.titsDerivedArrs_size]
     omega))).1
-
-private theorem inv_d {j : Nat} (hj : j < 2) :
-    isInvA 1755 titsGens[j]! (invCand 1755 titsGens[j]!) = true := by
-  rw [gens_eq hj]
-  exact isInvA_of_allPermsOK allPermsD (by
-    rw [sizeD]
-    omega)
 
 private theorem allPerms_of_chain {n : ℕ} {O S : Array (Array ℕ)} {base : Array ℕ}
     {W : Array (List ℤ)} {chunks : ℕ} (h : rawChainOK n O S base W chunks = true) :
@@ -70,7 +64,7 @@ private theorem allPerms_of_chain {n : ℕ} {O S : Array (Array ℕ)} {base : Ar
   rw [allLt_iff] at h3 ⊢
   intro j hj
   have := h3 j hj
-  rwa [rawInvs, getElem!_map_of_lt hj] at this
+  rwa [rawInvs, KernelOm2.get_map hj] at this
 
 private theorem base_eq : (titsBase.map Fin.val).toArray = baseArr 1755 (titsBase.map Fin.val) := by
   decide
@@ -94,47 +88,20 @@ private theorem sift_iff {g : Array ℕ} {G : Equiv.Perm (Fin 1755)} (hG : Rep 1
   rw [e]
   rfl
 
-private theorem textLines_nl (cs : List Char) :
-    CFSG.YGroups.ModelNative.textLines (String.ofList ('\n' :: cs)) =
-      CFSG.YGroups.ModelNative.textLines (String.ofList cs) := by
-  rw [CFSG.KS.DecLines.textLines_ofList, CFSG.KS.DecLines.textLines_ofList,
-    List.splitOnP_cons_eq_ite_modifyHead]
-  simp
-
-private theorem textLines_zero (cs : List Char) :
-    CFSG.YGroups.ModelNative.textLines (String.ofList ('0' :: '\n' :: cs)) =
-      "0" :: CFSG.YGroups.ModelNative.textLines (String.ofList cs) := by
-  rw [CFSG.KS.DecLines.textLines_ofList, CFSG.KS.DecLines.textLines_ofList,
-    List.splitOnP_cons_eq_ite_modifyHead, List.splitOnP_cons_eq_ite_modifyHead]
-  simp
-
-private theorem ab_chars : TitsAbC.chars = '\n' :: TitsAbC.chars.tail := by decide +kernel
-
 private theorem words_eq : titsAbWords = (CFSG.KC.YModel.linesW (CFSG.KC.YModel.lget TitsAbT.El) 32
     (fun L => CFSG.KC.YModel.joinW 32 (CFSG.KC.YModel.lgetL TitsAbT.Cl L)) TitsAbT.lines).toList := by
   have h := (CFSG.KC.YModel.decBind_chain (by decide) TitsAbT.ok).2
   rw [← CFSG.KC.YModel.charsOf_eq, TitsOut.abChars, ab_chars] at h
   unfold CFSG.YGroups.ModelNative.chainWords at h
-  rw [textLines_zero] at h
-  rw [titsAbWords, TitsAbC.eq, ab_chars, textLines_nl, ← h]
+  rw [TitsStrong8077.textLines_zero] at h
+  rw [titsAbWords, TitsAbC.eq, ab_chars, Batch8071.textLines_nl, ← h]
   simp
-
-private theorem letters₀ : lettersOK 2 (titsAbWords.getD 0 []) = true := by
-  rw [words_eq]
-  decide +kernel
-
-private theorem letters₁ : lettersOK 2 (titsAbWords.getD 1 []) = true := by
-  rw [words_eq]
-  decide +kernel
 
 private theorem word_mem {w : List ℤ} (hw : lettersOK 2 w = true) :
     titsSift (wordA 1755 titsGens (rawInvs 1755 titsGens) w) = true := by
   have hr : Rep 1755 (wordArr 1755 titsGens w) (wordIn 2 d w) :=
-    rep_wordArr (by decide) (fun i hi => rep_d hi) (fun i hi => inv_d hi) hw
+    rep_wordArr (by decide) (fun i hi => rep_d hi) (fun i hi => Batch8077.isInv_d hi) hw
   exact (sift_iff hr).2 (CFSG.KS.PresPG.wordIn_mem_closure 2 d w)
-
-private theorem pi_eq : titsPiArr = unpack 1755 11 TitsPi.P :=
-  CFSG.KC.TitsPi.cmpL_sound TitsPi.bind
 
 private theorem conj_eq {j : Nat} (hj : j < 2) {s : String}
     (hs : titsArray s = titsDerivedArrs[j]!) :
@@ -142,7 +109,7 @@ private theorem conj_eq {j : Nat} (hj : j < 2) {s : String}
       unpack 1755 11 (TitsOut.cj j) := by
   have hP := permC_spec TitsPi.perm
   have hD := permC_spec (permD_spec j hj)
-  rw [hs, der_eq (by omega), pi_eq, CFSG.KC.BfsPin.invCand_unpack hP.1,
+  rw [hs, der_eq (by omega), TitsJ47.pi_eq, CFSG.KC.BfsPin.invCand_unpack hP.1,
     CFSG.KC.BfsPin.compA_unpack hP.2.1 hD.2.1,
     CFSG.KC.BfsPin.compA_unpack (CFSG.KC.BfsPin.canonK_pcomp hP.2.1 hD.2.1) hP.2.2]
   rfl
@@ -160,7 +127,7 @@ private theorem pi_not_mem : permOfArr 1755 (unpack 1755 11 TitsPi.P) ∉ T := b
   have hf := CFSG.KS.Raw.Orb.siftA_false_of_K bindsD permD KernelSpor.TitsD.hl (by decide)
     (hiOf hP.2.1) (range_of_permOK hP.1) TitsPi.neg_sift
   have ht := (siftA_iff_mem_ofArrays (n := 1755) (hn := by norm_num) (hk := by
-      rw [sizeD]; norm_num) (hb := by decide) (chunks := 4)
+      rw [Sporadic.Schreier.Tits.titsDerivedArrs_size]; norm_num) (hb := by decide) (chunks := 4)
     allPermsD (by norm_num) chainD (rep_of TitsPi.perm).1).2 (by
       rw [originalSubgroup_ofArrays]
       exact hm)
@@ -174,7 +141,7 @@ private theorem labels_eq : titsLabels = CFSG.KC.YModel.unpackA (CFSG.KC.YModel.
   have e : titsLabels = CFSG.YGroups.ModelNative.chainBase titsLabelsText := rfl
   rw [e, TitsLbT.eq]
   unfold CFSG.YGroups.ModelNative.chainBase at h ⊢
-  simp only [List.replicate_one, List.append_eq, List.singleton_append, textLines_nl]
+  simp only [List.replicate_one, List.append_eq, List.singleton_append, Batch8071.textLines_nl]
   exact h
 
 private theorem labels_get {q : Nat} (hq : q < 1755) :
@@ -203,14 +170,14 @@ private theorem titsOuter_check_0 :
     titsSift (compA 1755 (compA 1755 titsPiArr (titsArray CFSG.Open.quasithinTitsData2))
       (invCand 1755 titsPiArr)) = true ∧
     titsSift titsPiArr = false ∧ titsLabelsNontrivial = true := by
-  refine ⟨?_, word_mem letters₀, word_mem letters₁, conj_sift (j := 0) (by norm_num)
+  refine ⟨?_, word_mem TitsStrong8077.letters₀, word_mem TitsStrong8077.letters₁, conj_sift (j := 0) (by norm_num)
     Certificates.certificate8072.1, conj_sift (j := 1) (by norm_num) Certificates.certificate8072.2, ?_,
     labels_ok⟩
-  · rw [pi_eq]
+  · rw [TitsJ47.pi_eq]
     exact isInv_of TitsPi.perm
   · cases h : titsSift titsPiArr
     · rfl
-    · rw [pi_eq] at h
+    · rw [TitsJ47.pi_eq] at h
       exact absurd ((sift_iff (rep_of TitsPi.perm).1).1 h) pi_not_mem
 
 end CertificateChecks.Batch8075

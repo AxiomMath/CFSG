@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofUniExt
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofGraph
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -86,7 +88,7 @@ theorem exists_eq_extAut_conj (hq3 : p ^ f % 3 = 2) {v : MulAut (projectiveSL 3 
     ∃ y : unitaryPSU h 3, v = extAut h hq (MulAut.conj y) := by
   obtain ⟨g, rfl⟩ := hv
   have h1 : MulAut.conj (gammaAut h g) = MulAut.conj g := by
-    rw [← mul_conj_mul_inv', ← hvγ, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hvγ, mul_inv_cancel_right]
   obtain ⟨y, hy⟩ := mem_range_of_gammaAut_eq hq3 (conj_injective_three h1)
   exact ⟨y, by rw [extAut_conj, hy]⟩
 
@@ -262,7 +264,7 @@ theorem ks211L3OuterCentUnitary_holds : KS211L3OuterCentUnitary := by
       rw [gammaExt_inf_innP hq3]
       intro h0
       exact hR ((Subgroup.map_eq_bot_iff_of_injective _ (extAut_injective hq)).mp h0)
-    exact outerCentConcl_of_inf_ne_bot hp3 hK3 (isElemAbelian_map hDe (extAut h hq))
+    exact outerCentConcl_of_inf_ne_bot hp3 hK3 (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hDe (extAut h hq))
       (by rw [Subgroup.card_map_of_injective (extAut_injective hq)]; exact hD9) hU2
       (gammaExt_le_centralizer hTD) (nonabelian_gammaExt hq3 hnab) hRU
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec312Quot
+import CFSG.Mathlib.LinearAlgebra.Basis.Flag
 
 public section
 
@@ -57,44 +58,6 @@ theorem mem_of_sup_pair {G : Type} [Group G] {L₁ L₂ : Subgroup G} (D : Subgr
   obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp (hle x.2)
   have hxy : y = x := Subtype.ext hyx
   rwa [← hxy]
-
-private theorem sl2_toGL_tv01 {W : Submodule K V} (b : Module.Basis (Fin 2) K W) (f : W ≃ₗ[K] W)
-    (c : K) (h0 : (f (b 0) : V) = (b 0 : V)) (h1 : (f (b 1) : V) = (b 1 : V) + c • (b 0 : V)) :
-    ((b.toGL f : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = Matrix.transvection 0 1 c := by
-  have e0 : f (b 0) = b 0 := Subtype.ext h0
-  have e1 : f (b 1) = b 1 + c • b 0 := Subtype.ext (by simp [h1])
-  ext i j
-  rw [toGL_entry]
-  fin_cases i <;> fin_cases j <;>
-    simp [e0, e1, Module.Basis.repr_self, Matrix.transvection]
-
-private theorem sl2_toGL_tv10 {W : Submodule K V} (b : Module.Basis (Fin 2) K W) (f : W ≃ₗ[K] W)
-    (c : K) (h0 : (f (b 0) : V) = (b 0 : V) + c • (b 1 : V)) (h1 : (f (b 1) : V) = (b 1 : V)) :
-    ((b.toGL f : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = Matrix.transvection 1 0 c := by
-  have e0 : f (b 0) = b 0 + c • b 1 := Subtype.ext (by simp [h0])
-  have e1 : f (b 1) = b 1 := Subtype.ext h1
-  ext i j
-  rw [toGL_entry]
-  fin_cases i <;> fin_cases j <;>
-    simp [e0, e1, Module.Basis.repr_self, Matrix.transvection]
-
-private theorem sl2_exists_dual {e₁ e₂ : V} (hind : LinearIndependent K ![e₁, e₂]) (a₁ a₂ : K) :
-    ∃ φ : Module.Dual K V, φ e₁ = a₁ ∧ φ e₂ = a₂ := by
-  obtain ⟨b, hb0, hb1⟩ : ∃ b : Module.Basis (Fin 2) K (Submodule.span K (Set.range ![e₁, e₂])),
-      (b 0 : V) = e₁ ∧ (b 1 : V) = e₂ :=
-    ⟨Module.Basis.span hind, Module.Basis.coe_span_apply hind 0,
-      Module.Basis.coe_span_apply hind 1⟩
-  obtain ⟨φ, hφ⟩ := LinearMap.exists_extend (b.constr K ![a₁, a₂])
-  have key : ∀ w : Submodule.span K (Set.range ![e₁, e₂]),
-      φ (w : V) = b.constr K ![a₁, a₂] w := by
-    intro w
-    rw [← hφ]
-    rfl
-  refine ⟨φ, ?_, ?_⟩
-  · rw [← hb0, key, Module.Basis.constr_basis]
-    rfl
-  · rw [← hb1, key, Module.Basis.constr_basis]
-    rfl
 
 theorem elatPair_quotSat [CharP K 2] {G : Type} [Group G] [Finite G] (L₁ L₂ : Subgroup G)
     [Finite K] (h4 : 4 ≤ Nat.card K) (e₁ e₂ : V) (hind : LinearIndependent K ![e₁, e₂])
@@ -155,14 +118,14 @@ theorem elatPair_quotSat [CharP K 2] {G : Type} [Group G] [Finite G] (L₁ L₂ 
         obtain ⟨c, h0, h1⟩ := hact₁ l hl
         rw [Subgroup.mem_comap, hθe]
         apply mem_statedSL_of_det
-        rw [sl2_toGL_tv01 b _ c (by rw [actionOnSubspace_apply, hb0, h0])
+        rw [orth_toGL_tv01 b _ c (by rw [actionOnSubspace_apply, hb0, h0])
           (by rw [actionOnSubspace_apply, hb0, hb1, h1]),
           Matrix.det_transvection_of_ne 0 1 (show (0 : Fin 2) ≠ 1 by decide)])
       (fun l hl => by
         obtain ⟨c, h0, h1⟩ := hact₂ l hl
         rw [Subgroup.mem_comap, hθe]
         apply mem_statedSL_of_det
-        rw [sl2_toGL_tv10 b _ c (by rw [actionOnSubspace_apply, hb0, hb1, h0])
+        rw [orth_toGL_tv10 b _ c (by rw [actionOnSubspace_apply, hb0, hb1, h0])
           (by rw [actionOnSubspace_apply, hb1, h1]),
           Matrix.det_transvection_of_ne 1 0 (show (1 : Fin 2) ≠ 0 by decide)])
     intro s
@@ -174,14 +137,14 @@ theorem elatPair_quotSat [CharP K 2] {G : Type} [Group G] [Finite G] (L₁ L₂ 
     intro i j hij c
     fin_cases i <;> fin_cases j
     · exact absurd rfl hij
-    · obtain ⟨φ, hφ1, hφ2⟩ := sl2_exists_dual hind 0 c
+    · obtain ⟨φ, hφ1, hφ2⟩ := orth_exists_dual hind 0 c
       obtain ⟨l, hl, hg⟩ := hfull₁ φ hφ1
-      refine ⟨⟨l, Subgroup.mem_sup_left hl⟩, sl2_toGL_tv01 b _ c ?_ ?_⟩
+      refine ⟨⟨l, Subgroup.mem_sup_left hl⟩, orth_toGL_tv01 b _ c ?_ ?_⟩
       · rw [actionOnSubspace_apply, hb0, hg, hφ1, zero_smul, add_zero]
       · rw [actionOnSubspace_apply, hb0, hb1, hg, hφ2]
-    · obtain ⟨φ, hφ1, hφ2⟩ := sl2_exists_dual hind c 0
+    · obtain ⟨φ, hφ1, hφ2⟩ := orth_exists_dual hind c 0
       obtain ⟨l, hl, hg⟩ := hfull₂ φ hφ2
-      refine ⟨⟨l, Subgroup.mem_sup_right hl⟩, sl2_toGL_tv10 b _ c ?_ ?_⟩
+      refine ⟨⟨l, Subgroup.mem_sup_right hl⟩, orth_toGL_tv10 b _ c ?_ ?_⟩
       · rw [actionOnSubspace_apply, hb0, hb1, hg, hφ1]
       · rw [actionOnSubspace_apply, hb1, hg, hφ2, zero_smul, add_zero]
     · exact absurd rfl hij

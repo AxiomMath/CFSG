@@ -57,10 +57,10 @@ theorem four_le_relIndex_of_not_mem_base [Finite G] {H U L N X X₁ F₁ B : Sub
   have hNU : N ≤ U := hs.1.1
   have hLN : L ≤ N := hs.2.2.1.le
   have hab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a :=
-    fun _ ha _ hb => F7.isElemAbelian_comm hU (hNU ha) (hNU hb)
+    fun _ ha _ hb => StandardType.a8nr_comm_of_mem hU (hNU ha) (hNU hb)
   have hLL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_isNormalIn hs.2.1
   have hσH : σ ∈ H := hXH hσX
-  have hN2 : IsPGroup 2 N := (F7.isPGroup_of_isElemAbelian hU).to_le hNU
+  have hN2 : IsPGroup 2 N := (G92.isPGroup_two_of_elem hU).to_le hNU
   have hFdef : fixU H U L N X hU hs = fixMod X L N hab hLN := rfl
   rw [hFdef]
   set F : Subgroup G := fixMod X L N hab hLN with hF

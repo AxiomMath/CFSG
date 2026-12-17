@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.Model
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -203,7 +206,7 @@ theorem torusPair_conj_twoCoordG (hK : Nat.card K = 2 ^ (2 * a + 1)) (s : Fin 4)
     (t : Kˣ × Kˣ) (c : K) :
     torusPair a t * twoCoordG a s c * (torusPair a t)⁻¹ =
       twoCoordG a s ((torusWeight a (twoRoot s 0) t : K) * c) := by
-  rw [twoCoordG_eq, twoCoordG_eq, weyl_conj_mul, torusPair_conj_pinnedX a t (isRoot_twoRoot s 0),
+  rw [twoCoordG_eq, twoCoordG_eq, aux_conj_mul, torusPair_conj_pinnedX a t (isRoot_twoRoot s 0),
     torusPair_conj_pinnedX a t (isRoot_twoRoot s 1),
     torusWeight_eq_sigma hK (block_cartan_check.1 s) t, largeReeSigma_mul]
 
@@ -258,7 +261,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 theorem torusH_le_normalizer_rootV (hK : Nat.card K = 2 ^ (2 * a + 1)) (i : Idx) :
     torusH K a ≤ Subgroup.normalizer (rootV K a i : Set (ModGL F4.tag K)) := by
   rintro _ ⟨t, rfl⟩
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [rootV, MonoidHom.map_closure, ← Set.range_comp]
   congr 1
   ext g
@@ -402,28 +405,6 @@ theorem card_torusHi (hK : Nat.card K = 2 ^ (2 * a + 1)) (i : Idx) :
 
 end Table
 
-theorem map_conj_centralizer {G : Type*} [Group G] (S : Subgroup G) (g : G) :
-    (Subgroup.centralizer (S : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((S.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    obtain ⟨z, hz, rfl⟩ := hh
-    have e := Subgroup.mem_centralizer_iff.1 hy z hz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * z * g⁻¹ * (g * y * g⁻¹) = g * (z * y) * g⁻¹ := by group
-      _ = g * (y * z) * g⁻¹ := by rw [e]
-      _ = g * y * g⁻¹ * (g * z * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, Subgroup.mem_centralizer_iff.2 fun z hz => ?_, ?_⟩
-    · have e := Subgroup.mem_centralizer_iff.1 hx (g * z * g⁻¹) ⟨z, hz, rfl⟩
-      calc z * (g⁻¹ * x * g) = g⁻¹ * ((g * z * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * z * g⁻¹)) * g := by rw [e]
-        _ = g⁻¹ * x * g * z := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
 section WeylTorus
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
@@ -431,14 +412,14 @@ variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 theorem map_conj_weylS_torusHi (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx} (hi : i ≠ .i3) :
     (torusHi K a i).map (MulAut.conj (weylS K)).toMonoidHom = torusHi K a i.sPerm := by
   rw [torusHi, torusHi, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-    map_conj_eq_of_mem_normalizer (weylS_mem_normalizer_torusH hK), map_conj_centralizer,
+    RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (weylS_mem_normalizer_torusH hK), burnsideMag568_map_conj_centralizer,
     map_conj_weylS_rootV hi]
 
 theorem map_conj_weylR_torusHi (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx} (hi1 : i ≠ .i1)
     (hi2 : i ≠ .i2) :
     (torusHi K a i).map (MulAut.conj (weylR K)).toMonoidHom = torusHi K a i.rPerm := by
   rw [torusHi, torusHi, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-    map_conj_eq_of_mem_normalizer (weylR_mem_normalizer_torusH hK), map_conj_centralizer,
+    RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (weylR_mem_normalizer_torusH hK), burnsideMag568_map_conj_centralizer,
     map_conj_weylR_rootV hi1 hi2]
 
 open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom) in
@@ -455,7 +436,7 @@ theorem weylR_commute_torusHi_weylS_commute_torusHi (hK : Nat.card K = 2 ^ (2 * 
     change weylR K * torusPair a (torusHiParam K a _ w) * (weylR K)⁻¹ =
       torusPair a (torusHiParam K a _ w)
     simp only [torusHiParam, MonoidHom.prod_apply, zpowGroupHom_apply, e10, e11, neg_neg]
-    rw [rankOneTorusPair_eq_mul, weyl_conj_mul, weylR_conj_torusTwo hK, weylR,
+    rw [rankOneTorusPair_eq_mul, aux_conj_mul, weylR_conj_torusTwo hK, weylR,
       canonicalRep_conj_torusOne hK, mul_assoc, ← map_inv, ← map_mul]
     congr 2
     rw [← zpow_mul, ← zpow_neg, ← zpow_add]
@@ -468,7 +449,7 @@ theorem weylR_commute_torusHi_weylS_commute_torusHi (hK : Nat.card K = 2 ^ (2 * 
     change weylS K * torusPair a (torusHiParam K a _ w) * (weylS K)⁻¹ =
       torusPair a (torusHiParam K a _ w)
     simp only [torusHiParam, MonoidHom.prod_apply, zpowGroupHom_apply, e30, e31]
-    rw [rankOneTorusPair_eq_mul, weyl_conj_mul, weylS_conj_torusOne hK,
+    rw [rankOneTorusPair_eq_mul, aux_conj_mul, weylS_conj_torusOne hK,
       weylS, canonicalRep_conj_torusTwo hK,
       (rankOne_commute_pairedTorusHom (a := a) 1 2 0 3 _ _).eq, ← mul_assoc, ← map_inv,
       ← map_mul]
@@ -478,5 +459,31 @@ theorem weylR_commute_torusHi_weylS_commute_torusHi (hK : Nat.card K = 2 ^ (2 * 
     ring
 
 end WeylTorus
+
+end CFSG.LocalAnalysis.EvenBN.TwoF4
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.TwoF4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.LieType.Ree.LargeReeCover (torusPair pairedTorusHom f4i nTwo nFour kTwo kFour)
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem torusPair_conj_sylowVec (hK : Nat.card K = 2 ^ (2 * a + 1)) (t : Kˣ × Kˣ)
+    (x : Fin 12 → K) :
+    torusPair a t * sylowVec a K x * (torusPair a t)⁻¹ =
+      sylowVec a K (fun n => (rootChar K a (Idx.ofCoord n) t : K) * x n) := by
+  have e : ∀ y, torusPair a t * y * (torusPair a t)⁻¹ = MulAut.conj (torusPair a t) y :=
+    fun _ => rfl
+  have hc : ∀ (j : Idx) (c : K), MulAut.conj (torusPair a t) (rootElt K a j c) =
+      rootElt K a j ((rootChar K a j t : K) * c) := fun j c => by
+    rw [← e, torusPair_conj_rootElt hK]
+  rw [e, sylowVec_eq_prod_rootElt hK, sylowVec_eq_prod_rootElt hK]
+  simp only [map_mul, hc]
+  rfl
 
 end CFSG.LocalAnalysis.EvenBN.TwoF4

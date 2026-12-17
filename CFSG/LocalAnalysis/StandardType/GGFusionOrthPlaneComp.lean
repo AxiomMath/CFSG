@@ -16,6 +16,9 @@ public import CFSG.LargeExtraspecial.S7Six
 public import CFSG.LargeExtraspecial.S8FusE
 public import CFSG.LargeExtraspecial.S8Lin
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -143,28 +146,17 @@ lemma Q_comp_sumCongr (σ : Equiv.Perm (Fin m)) (v : Fin m ⊕ Fin m → F) :
   exact Equiv.sum_comp σ (fun i => v (Sum.inl i) ^ 2 + v (Sum.inl i) * v (Sum.inr i) +
     v (Sum.inr i) ^ 2)
 
-lemma charP_two (hcard : Nat.card F = 2) : CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype F := Fintype.ofFinite F
-  apply charP_of_card_eq_prime
-  rw [← Nat.card_eq_fintype_card]
-  exact hcard
-
-lemma two_eq_zero (hcard : Nat.card F = 2) : (2 : F) = 0 := by
-  have : CharP F 2 := charP_two hcard
-  exact CharP.cast_eq_zero F 2
-
 lemma three_eq_one (hcard : Nat.card F = 2) : (3 : F) = 1 := by
-  rw [show (3 : F) = (2 : F) + 1 by norm_num, two_eq_zero hcard, zero_add]
+  rw [show (3 : F) = (2 : F) + 1 by norm_num, HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard, zero_add]
 
 lemma five_eq_one (hcard : Nat.card F = 2) : (5 : F) = 1 := by
-  rw [show (5 : F) = (2 : F) * 2 + 1 by norm_num, two_eq_zero hcard, zero_mul, zero_add]
+  rw [show (5 : F) = (2 : F) * 2 + 1 by norm_num, HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard, zero_mul, zero_add]
 
 lemma aGL_mem (hcard : Nat.card F = 2) (i : Fin m) :
     aGL F m i ∈ LargeEvenOrthGroup (ggFusionPlaneQuadratic F m) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP F 2 := charP_two hcard
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have hchar : CharP F 2 := charP_two_of_card_two hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   refine TableBSymp.mem_orthGroup_of_isometry fun v => ?_
   rw [aGL_mulVec, Q_update_inl h2]
   ring_nf
@@ -173,8 +165,8 @@ lemma aGL_mem (hcard : Nat.card F = 2) (i : Fin m) :
 lemma bGL_mem (hcard : Nat.card F = 2) (i : Fin m) :
     bGL F m i ∈ LargeEvenOrthGroup (ggFusionPlaneQuadratic F m) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP F 2 := charP_two hcard
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have hchar : CharP F 2 := charP_two_of_card_two hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   refine TableBSymp.mem_orthGroup_of_isometry fun v => ?_
   rw [bGL_mulVec, Q_update_inr h2]
   ring_nf
@@ -183,7 +175,7 @@ lemma bGL_mem (hcard : Nat.card F = 2) (i : Fin m) :
 lemma tauGL_mem (hcard : Nat.card F = 2) (i j : Fin m) :
     tauGL F m i j ∈ LargeEvenOrthGroup (ggFusionPlaneQuadratic F m) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP F 2 := charP_two hcard
+  have hchar : CharP F 2 := charP_two_of_card_two hcard
   refine TableBSymp.mem_orthGroup_of_isometry fun v => ?_
   rw [tauGL, TableBSymp.permutationGL_mulVec]
   have hπ : (Equiv.Perm.sumCongr (Equiv.swap i j) (Equiv.swap i j))⁻¹ =
@@ -194,8 +186,8 @@ lemma tauGL_mem (hcard : Nat.card F = 2) (i j : Fin m) :
 
 lemma aGL_sq (hcard : Nat.card F = 2) (i : Fin m) : aGL F m i * aGL F m i = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP F 2 := charP_two hcard
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have hchar : CharP F 2 := charP_two_of_card_two hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   apply Units.ext
   rw [Units.val_mul, aGL, TauCeti.coe_transvectionUnit]
   rw [show Matrix.transvection (Sum.inl i) (Sum.inr i) (1 : F) *
@@ -209,8 +201,8 @@ lemma aGL_sq (hcard : Nat.card F = 2) (i : Fin m) : aGL F m i * aGL F m i = 1 :=
 
 lemma bGL_sq (hcard : Nat.card F = 2) (i : Fin m) : bGL F m i * bGL F m i = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : CharP F 2 := charP_two hcard
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have hchar : CharP F 2 := charP_two_of_card_two hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   apply Units.ext
   rw [Units.val_mul, bGL, TauCeti.coe_transvectionUnit]
   rw [show Matrix.transvection (Sum.inr i) (Sum.inl i) (1 : F) *
@@ -274,7 +266,7 @@ lemma T_apply (hcard : Nat.card F = 2) (i : Fin m) (v : Fin m ⊕ Fin m → F) :
     T F m i v = (v (Sum.inl i) + v (Sum.inr i)) • e (F := F) i +
       v (Sum.inl i) • f (F := F) i +
       (v + v (Sum.inl i) • e (F := F) i + v (Sum.inr i) • f (F := F) i) := by
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   rw [T_eq hcard]
   simp only [mul_apply_eq_comp, A_apply, B_apply]
   ext j
@@ -305,7 +297,7 @@ lemma T_sq_add_T_add_one_eq_E (hcard : Nat.card F = 2) (i : Fin m) :
     (T F m i : Module.End F (Fin m ⊕ Fin m → F)) *
         (T F m i : Module.End F (Fin m ⊕ Fin m → F)) +
       (T F m i : Module.End F (Fin m ⊕ Fin m → F)) + 1 = E F m i := by
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   apply LinearMap.ext
   intro v
   change T F m i (T F m i v) + T F m i v + v = E F m i v
@@ -354,7 +346,7 @@ lemma tauLE_sq (_hcard : Nat.card F = 2) (i j : Fin m) :
 lemma tauLE_coord_inr (hcard : Nat.card F = 2) {i j : Fin m} (_hij : i ≠ j)
     (v : Fin m ⊕ Fin m → F) :
     tauLE F m i j v (Sum.inr i) = v (Sum.inr j) := by
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   rw [tauLE_apply]
   have hπ : (Equiv.Perm.sumCongr (Equiv.swap i j) (Equiv.swap i j))⁻¹ (Sum.inr i) =
       Sum.inr j := by
@@ -380,7 +372,7 @@ lemma S_eq (hcard : Nat.card F = 2) (i j : Fin m) :
 lemma SL_apply_of_supported (hcard : Nat.card F = 2) {i j : Fin m} (hij : i ≠ j)
     {v : Fin m ⊕ Fin m → F} (hv : ggFusionPlaneSupported m i v) :
     SL F m i j v = A F m i v := by
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   have hj : v (Sum.inr j) = 0 := (hv j hij.symm).2
   have hA : A F m i (tauLE F m i j v) = tauLE F m i j v := by
     rw [A_apply, tauLE_coord_inr hcard hij, hj, zero_smul, add_zero]
@@ -405,20 +397,17 @@ lemma S_mem (hcard : Nat.card F = 2) (i j : Fin m) :
       LargeEvenOrthGroup (ggFusionPlaneQuadratic F m)⁆ :=
   Subgroup.commutator_mem_commutator (aGL_mem hcard i) (tauGL_mem hcard i j)
 
-lemma one_add_one_eq_zero (hcard : Nat.card F = 2) : (1 : F) + 1 = 0 := by
-  rw [show (1 : F) + 1 = (2 : F) by norm_num, two_eq_zero hcard]
-
 lemma E_e (hcard : Nat.card F = 2) (i : Fin m) :
     E F m i (e (F := F) i) = 0 := by
   ext k
   by_cases hk : k = Sum.inl i <;>
-    simp [E_apply, e, hk, one_add_one_eq_zero hcard]
+    simp [E_apply, e, hk, EvenSmallLie.OmegaEight.one_add_one_eq_zero hcard]
 
 lemma E_f (hcard : Nat.card F = 2) (i : Fin m) :
     E F m i (f (F := F) i) = 0 := by
   ext k
   by_cases hk : k = Sum.inr i <;>
-    simp [E_apply, f, hk, one_add_one_eq_zero hcard]
+    simp [E_apply, f, hk, EvenSmallLie.OmegaEight.one_add_one_eq_zero hcard]
 
 omit [Finite F] in
 lemma supported_of_E_eq_zero (_hcard : Nat.card F = 2) {i : Fin m}
@@ -478,15 +467,15 @@ lemma eq_smul_e_of_supported_of_inr_eq_zero (_hcard : Nat.card F = 2) {i : Fin m
 
 lemma T_T_e (hcard : Nat.card F = 2) (i : Fin m) :
     T F m i (T F m i (e (F := F) i)) = f (F := F) i := by
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   rw [T_apply hcard, T_apply hcard]
   ext k
   rcases k with k | k <;> by_cases hk : k = i
   · subst hk
-    simp [e, f, Pi.add_apply, one_add_one_eq_zero hcard]
+    simp [e, f, Pi.add_apply, EvenSmallLie.OmegaEight.one_add_one_eq_zero hcard]
   · simp [e, f, Pi.add_apply, Pi.smul_apply, hk]
   · subst hk
-    simp [e, f, Pi.add_apply, one_add_one_eq_zero hcard]
+    simp [e, f, Pi.add_apply, EvenSmallLie.OmegaEight.one_add_one_eq_zero hcard]
   · simp [e, f, Pi.add_apply, Pi.smul_apply, hk]
 
 end GGPlaneA
@@ -510,7 +499,7 @@ theorem eq_one_of_commute_aux (hcard : Nat.card F = 2) (hm : 2 ≤ m)
     g = 1 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : (2 : F) = 0 := two_eq_zero hcard
+  have h2 : (2 : F) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hcard
   let Ge : (Fin m ⊕ Fin m → F) ≃ₗ[F] (Fin m ⊕ Fin m → F) :=
     CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin m ⊕ Fin m) F g
   have hTcomm (i : Fin m) : Ge * T F m i = T F m i * Ge := by
@@ -617,7 +606,7 @@ theorem eq_one_of_commute_aux (hcard : Nat.card F = 2) (hm : 2 ≤ m)
         rw [hw, hc, zero_smul]
       have he0 : e (F := F) i = 0 := Ge.injective (by simp [hzero])
       exact e_ne_zero (F := F) i he0
-    rcases CFSG.StandardType.OrthRest.eq_zero_or_eq_one_of_card_two hcard
+    rcases eq_zero_or_one_of_card_two hcard
       (Ge (e (F := F) i) (Sum.inl i)) with hc | hc
     · exact absurd hc hc_ne
     · rw [hw, hc, one_smul]

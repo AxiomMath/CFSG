@@ -28,6 +28,12 @@ public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -65,20 +71,6 @@ omit [Finite G] in
 theorem conj_smul_ne_bot {Y : Subgroup G} (c : G) (h : Y ≠ ⊥) : MulAut.conj c • Y ≠ ⊥ := fun hc =>
   h (by simpa [smul_smul] using congrArg (fun Z => MulAut.conj c⁻¹ • Z) hc)
 
-theorem exists_isHallPiSubgroupOf_ge_of_isPiSubgroup {π : Set ℕ} {X U : Subgroup G}
-    (hsolv : Group.IsSolvable ↥X) (hUX : U ≤ X) (hU : IsPiSubgroup π U) :
-    ∃ H : Subgroup G, IsHallPiSubgroupOf π H X ∧ U ≤ H := by
-  have := hsolv
-  have hU' : IsPiSubgroup π (U.subgroupOf X) := by
-    refine isPiSubgroup_iff.2 fun p hp => isPiSubgroup_iff.1 hU p ?_
-    rwa [natCard_subgroupOf_of_le hUX] at hp
-  obtain ⟨H', hH', hUH'⟩ := exists_isHallSubgroup_ge_of_isPiSubgroup hU'
-  refine ⟨H'.map X.subtype, ⟨Subgroup.map_subtype_le _, ?_⟩, ?_⟩
-  · rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective X.subtype_injective]
-    exact isHallSubgroup_iff_isHallPiSubgroup.1 hH'
-  · calc U = (U.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hUX).symm
-      _ ≤ H'.map X.subtype := Subgroup.map_mono hUH'
-
 theorem exists_mem_conj_smul_eq_of_isHallPiSubgroupOf {π : Set ℕ} {X H K : Subgroup G}
     (hsolv : Group.IsSolvable ↥X) (hH : IsHallPiSubgroupOf π H X)
     (hK : IsHallPiSubgroupOf π K X) : ∃ c ∈ X, MulAut.conj c • H = K := by
@@ -93,8 +85,8 @@ theorem exists_mem_conj_smul_eq_of_isHallPiSubgroupOf {π : Set ℕ} {X H K : Su
     have hxeq : x = (g : G) * ((g : G)⁻¹ * x * g) * (g : G)⁻¹ := by group
     rw [hxeq]
     exact X.mul_mem (X.mul_mem g.2 (hH.1 hx')) (X.inv_mem g.2)
-  exact ⟨g, g.2, le_antisymm (le_of_subgroupOf_le hle hgH.le)
-    (le_of_subgroupOf_le hK.1 hgH.ge)⟩
+  exact ⟨g, g.2, le_antisymm (LocalCores.le_of_subgroupOf_le hle hgH.le)
+    (LocalCores.le_of_subgroupOf_le hK.1 hgH.ge)⟩
 
 theorem dvd_natCard_of_isHallPiSubgroupOf {π : Set ℕ} {H X : Subgroup G}
     (hH : IsHallPiSubgroupOf π H X) {r : ℕ} (hr : r.Prime) (hrπ : r ∈ π)
@@ -102,7 +94,7 @@ theorem dvd_natCard_of_isHallPiSubgroupOf {π : Set ℕ} {H X : Subgroup G}
   by_contra hrH
   have hprod : Nat.card ↥(H.subgroupOf X) * (H.subgroupOf X).index = Nat.card ↥X :=
     Subgroup.card_mul_index _
-  have hcard : Nat.card ↥(H.subgroupOf X) = Nat.card ↥H := natCard_subgroupOf_of_le hH.1
+  have hcard : Nat.card ↥(H.subgroupOf X) = Nat.card ↥H := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hH.1
   have hdvd : r ∣ (H.subgroupOf X).index := by
     refine (hr.dvd_mul.1 (hprod ▸ hrX)).resolve_left ?_
     rwa [hcard]
@@ -113,7 +105,7 @@ theorem exists_isHallPiSubgroupOf_ge_pCoreIn_ne_bot {π : Set ℕ} {C H₀ U : S
     (hsolv : Group.IsSolvable ↥C) (hH₀ : IsHallPiSubgroupOf π H₀ C) (hUC : U ≤ C)
     (hU : IsPiSubgroup π U) {s : ℕ} (hs : CFSG.FeitThompson.pCoreIn s H₀ ≠ ⊥) :
     ∃ H : Subgroup G, IsHallPiSubgroupOf π H C ∧ U ≤ H ∧ CFSG.FeitThompson.pCoreIn s H ≠ ⊥ := by
-  obtain ⟨K, hK, hUK⟩ := exists_isHallPiSubgroupOf_ge_of_isPiSubgroup hsolv hUC hU
+  obtain ⟨K, hK, hUK⟩ := exists_isHallPiSubgroupOf_ge hsolv hUC hU
   obtain ⟨c, -, hconj⟩ := exists_mem_conj_smul_eq_of_isHallPiSubgroupOf hsolv hH₀ hK
   refine ⟨K, hK, hUK, ?_⟩
   rw [← hconj, pCoreIn_conj_smul]
@@ -181,7 +173,7 @@ theorem FBG_two_beta_fixed_cores_hall_position
   have hsolv : Group.IsSolvable ↥C :=
     hG.isSolvable_of_ne_top C (centralizer_ne_top hG' hP)
   obtain ⟨H₀, hH₀, hUH₀⟩ :=
-    exists_isHallPiSubgroupOf_ge_of_isPiSubgroup (π := π) (U := betaCore M ⊓ C) hsolv inf_le_right
+    exists_isHallPiSubgroupOf_ge (π := π) (Q := betaCore M ⊓ C) hsolv inf_le_right
       (((isPiSubgroup_betaCore M).of_le inf_le_left).mono Set.subset_union_left)
   have hH₀ne : H₀ ≠ ⊥ := fun hb => hBM (le_bot_iff.1 (hb ▸ hUH₀))
   obtain ⟨s, hs, hcore⟩ :=

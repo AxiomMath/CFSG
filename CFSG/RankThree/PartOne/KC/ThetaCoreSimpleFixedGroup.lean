@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.LinearThreeFourInnerDefining
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,13 +51,13 @@ theorem inSubgroup_theta_centralizer_eq_bot_of_simple_fixed_group {T : Type*} [G
     rintro _ ⟨x, hx, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hB ⟨x, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := CFSG.RankThree.RegularUnipotent.conj_apply_mulAut a x
+    have h1 := conj_apply_eq a x
     rw [(hH x).mp hx] at h1
     calc MulAut.conj x * a = (a * MulAut.conj x * a⁻¹) * a := by rw [← h1]
       _ = a * MulAut.conj x := by group
   have hWnorm : ∀ c ∈ C, ∀ w ∈ W, c * w * c⁻¹ ∈ W := by
     rintro c hc _ ⟨x, hx, rfl⟩
-    exact ⟨c x, hcH c hc x hx, CFSG.RankThree.RegularUnipotent.conj_apply_mulAut c x⟩
+    exact ⟨c x, hcH c hc x hx, conj_apply_eq c x⟩
   have hSWtriv : ∀ x ∈ H, MulAut.conj x ∈ S → x = 1 := by
     intro x hx hxS
     let N : Subgroup H := S.comap ((MulAut.conj : T →* MulAut T).comp H.subtype)
@@ -100,7 +102,7 @@ theorem inSubgroup_theta_centralizer_eq_bot_of_simple_fixed_group {T : Type*} [G
           = s * MulAut.conj x * s⁻¹ * (MulAut.conj x)⁻¹ * (MulAut.conj x * s) := by group
         _ = MulAut.conj x * s := by rw [← hyeq, one_mul]
     apply hinj
-    rw [CFSG.RankThree.RegularUnipotent.conj_apply_mulAut, h3, mul_inv_cancel_right]
+    rw [conj_apply_eq, h3, mul_inv_cancel_right]
   have hSle : S ≤ zpowers a := fun s hs => hstab s (hSpt s hs)
   have hdvd : Nat.card S ∣ p := by
     have := Subgroup.card_dvd_of_le hSle

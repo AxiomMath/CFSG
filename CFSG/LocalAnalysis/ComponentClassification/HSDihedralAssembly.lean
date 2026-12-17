@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSqClass
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -66,21 +69,6 @@ end Burnside
 section Kernel
 
 variable [Finite X]
-
-theorem le_pPrimeCore_of_normal {G : Type*} [Group G] {K : Subgroup G} (hK : K.Normal)
-    (hc : Nat.Coprime 2 (Nat.card K)) : K ≤ pPrimeCore 2 G :=
-  le_sSup (s := {K : Subgroup G | K.Normal ∧ Nat.Coprime 2 (Nat.card K)}) ⟨hK, hc⟩
-
-theorem eq_of_card_le_two {E : Subgroup X} (hE : Nat.card E ≤ 2) {a b : X} (ha : a ∈ E)
-    (hb : b ∈ E) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  have hne : E ≠ ⊥ := fun h => ha1 (by rw [h] at ha; exact (mem_bot.mp ha))
-  have h2 : Nat.card E = 2 := by
-    have := (Subgroup.one_lt_card_iff_ne_bot E).mpr hne
-    omega
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : E)).mp h2
-  have h1 := hy ⟨a, ha⟩ (fun h => ha1 (congrArg Subtype.val h))
-  have h1' := hy ⟨b, hb⟩ (fun h => hb1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h1'.symm)
 
 theorem card_of_isSylowOf_kernel (h : Config t L p f) {S : Subgroup X}
     (hS : IsSylowOf 2 S (centralizer ({t} : Set X))) (hc : S ⊓ coreActionKernel L = zpowers t)
@@ -211,7 +199,7 @@ theorem pPrimeCore_le_kernel (h : Config t L p f) :
         Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv]
       exact Subgroup.card_dvd_of_le inf_le_left
     exact Nat.Coprime.coprime_dvd_right hle hOodd
-  have hNle : N ≤ pPrimeCore 2 L := le_pPrimeCore_of_normal hNnorm hNodd
+  have hNle : N ≤ pPrimeCore 2 L := CatFactsSmall.A10.le_pPrimeCore_of_coprime hNnorm hNodd
   have hmem : (⟨_, hcL⟩ : L) ∈ N := mem_subgroupOf.mpr ⟨hcO, hcL⟩
   exact ⟨_, hNle hmem, rfl⟩
 
@@ -264,7 +252,7 @@ theorem kernel_eq_of_core (h : Config t L p f) {S : Subgroup X}
             card_map_of_injective K₀.subtype_injective]
         rw [this]
         exact hNodd'
-      have hle := le_pPrimeCore_of_normal hNHn hNHc
+      have hle := CatFactsSmall.A10.le_pPrimeCore_of_coprime hNHn hNHc
       intro m hm
       have hmH : ((m : ↥K₀) : X) ∈ H := (m : ↥K₀).2.1
       have : (⟨_, hmH⟩ : ↥H) ∈ NH := mem_subgroupOf.mpr ⟨m, hm, rfl⟩
@@ -282,7 +270,7 @@ theorem kernel_eq_of_core (h : Config t L p f) {S : Subgroup X}
       rw [Subgroup.orderOf_mk, h.orderOf_eq] at this
       norm_num at this
     by_cases hkN : (⟨k, hk⟩ : ↥K₀) ∈ N
-    · exact mem_sup_left (hNO _ hkN)
+    · exact Subgroup.mem_sup_left (hNO _ hkN)
     · obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥K₀ ⧸ N)).mp hQ
       have h1 := hy (QuotientGroup.mk (⟨k, hk⟩ : ↥K₀))
         (fun h' => hkN ((QuotientGroup.eq_one_iff _).mp h'))
@@ -293,18 +281,8 @@ theorem kernel_eq_of_core (h : Config t L p f) {S : Subgroup X}
       have : k = t * ((⟨t, htK₀⟩ : ↥K₀)⁻¹ * ⟨k, hk⟩ : ↥K₀) := by
         simp
       rw [this]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left h4)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left h4)
   · exact sup_le (le_inf (map_subtype_le _) (pPrimeCore_le_kernel h)) ((zpowers_le).mpr htK₀)
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ∈ zpowers a) : b = 1 ∨ b = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, show a ^ (2 : ℤ) = 1 by exact_mod_cast ha, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, show a ^ (2 : ℤ) = 1 by exact_mod_cast ha, one_zpow, one_mul,
-      zpow_one]
 
 theorem normalizer_eq_of_core (h : Config t L p f) {S : Subgroup X}
     (hS : IsSylowOf 2 S (centralizer ({t} : Set X))) (hc : S ⊓ coreActionKernel L = zpowers t) :
@@ -359,7 +337,7 @@ theorem normalizer_eq_of_core (h : Config t L p f) {S : Subgroup X}
             card_map_of_injective C.subtype_injective]
         rw [this]
         exact hKodd'
-      have hle := le_pPrimeCore_of_normal hKNn hKNc
+      have hle := CatFactsSmall.A10.le_pPrimeCore_of_coprime hKNn hKNc
       intro m hm
       have : (⟨_, hCN (m : ↥C).2⟩ : ↥N) ∈ KN := mem_subgroupOf.mpr ⟨m, hm, rfl⟩
       exact ⟨_, hle this, rfl⟩
@@ -386,7 +364,7 @@ theorem normalizer_eq_of_core (h : Config t L p f) {S : Subgroup X}
       rw [Sylow.coe_ofCard, mem_subgroupOf] at h1
       exact h1
     have hct : (c : X) * (g * t * g⁻¹) * (c : X)⁻¹ = t := by
-      rcases eq_one_or_eq_of_mem_zpowers ht2 hmem with h1 | h1
+      rcases mem_zpowers_of_sq ht2 hmem with h1 | h1
       · exfalso
         have : t = 1 := by
           have h2 : t = (g⁻¹ * (c : X)⁻¹) * ((c : X) * (g * t * g⁻¹) * (c : X)⁻¹) *
@@ -417,7 +395,7 @@ theorem normalizer_eq_of_core (h : Config t L p f) {S : Subgroup X}
       simp
     rw [hg']
     by_cases hcK : c⁻¹ ∈ K
-    · exact mul_mem (mem_sup_left (hKO _ hcK)) (mem_sup_right hcgH)
+    · exact mul_mem (Subgroup.mem_sup_left (hKO _ hcK)) (Subgroup.mem_sup_right hcgH)
     · obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥C ⧸ K)).mp hQ
       have h1 := hy (QuotientGroup.mk c⁻¹) (fun h' => hcK ((QuotientGroup.eq_one_iff _).mp h'))
       have h2 := hy (QuotientGroup.mk (⟨t, htC⟩ : ↥C))
@@ -430,7 +408,7 @@ theorem normalizer_eq_of_core (h : Config t L p f) {S : Subgroup X}
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv, mul_inv_rev]
         group
       rw [h6]
-      exact mul_mem (mem_sup_right htH) (mul_mem (mem_sup_left (inv_mem h4)) (mem_sup_right hcgH))
+      exact mul_mem (Subgroup.mem_sup_right htH) (mul_mem (Subgroup.mem_sup_left (inv_mem h4)) (Subgroup.mem_sup_right hcgH))
   · exact sup_le (map_subtype_le _) (le_normalizer h)
 
 end Kernel
@@ -438,13 +416,6 @@ end Kernel
 section Residual
 
 variable [Finite X]
-
-private theorem innAut_normal_aux (Y : Type*) [Group Y] :
-    (MulAut.conj : Y →* MulAut Y).range.Normal :=
-  ⟨fun _ ⟨s, hs⟩ g => ⟨g s, by
-    rw [← hs]
-    ext y
-    simp [MulAut.mul_apply, MulAut.conj_apply]⟩⟩
 
 omit [Finite X] in
 theorem commutator_mem_innAut (h : Config t L p f) (a b : MulAut (Bar L)) :
@@ -489,7 +460,7 @@ theorem isSolvable_quotient (h : Config t L p f) {S : Subgroup X}
     have := normal_subgroupOf h
     Group.IsSolvable (↥(centralizer ({t} : Set X)) ⧸ L.subgroupOf (centralizer ({t} : Set X))) := by
   have := normal_subgroupOf h
-  have := innAut_normal_aux (Bar L)
+  have := normal_range_conj (Bar L)
   set H := centralizer ({t} : Set X) with hH
   let g₀ : ↥H →* MulAut (Bar L) ⧸ innAut (Bar L) := (QuotientGroup.mk' _).comp (rho h)
   have hg₀ : L.subgroupOf H ≤ g₀.ker := by

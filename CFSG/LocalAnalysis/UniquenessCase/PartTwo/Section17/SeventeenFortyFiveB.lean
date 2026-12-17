@@ -45,7 +45,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P21o
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22sm
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2115Two
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.SmithB42Vacuous
 public import CFSG.Quasithin.Recognition.F4Moufang
 public import CFSG.Quasithin.Recognition.F4Thirtyone
@@ -149,7 +148,7 @@ theorem s17_45_normalizes_borel {D : Data G} {X : Subgroup G}
     exact CFSG.ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTX ht)
   intro t ht
   exact CFSG.ABGLocalTools.mem_normalizer_inf (hTX ht)
-    (CFSG.ABGLocalTools.mem_normalizer_normalizer (hTS ht))
+    (EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux.mem_normalizer_normalizer' (hTS ht))
 
 theorem s17_45_mem_normalizer_borel {D : Data G} {X : Subgroup G} {y : G}
     (hMX : D.M ≤ Subgroup.normalizer (X : Set G)) (hyM : y ∈ D.M)
@@ -164,7 +163,7 @@ theorem s17_45_mem_normalizer_borel {D : Data G} {X : Subgroup G} {y : G}
     rw [← hTX_eq]
     exact CFSG.ABGLocalTools.mem_normalizer_inf hyX hyTN
   exact CFSG.ABGLocalTools.mem_normalizer_inf hyX
-    (CFSG.ABGLocalTools.mem_normalizer_normalizer hyTX)
+    (EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux.mem_normalizer_normalizer' hyTX)
 
 theorem s17_45_exists_A_sylow {D : Data G} {X : Subgroup G} {p r : ℕ} {y : G}
     (hp : p.Prime) (hr : r.Prime) (hyord : orderOf y = p)

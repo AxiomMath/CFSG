@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323Chief
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Gen
 public import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,22 +20,6 @@ open scoped commutatorElement
 namespace Main3324
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_conj {X K : Subgroup G} (h : ∀ x ∈ X, ∀ g ∈ K, x * g * x⁻¹ ∈ K) :
-    X ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨h x hx g, fun hg => ?_⟩
-  have h1 := h x⁻¹ (X.inv_mem hx) _ hg
-  have e : x⁻¹ * (x * g * x⁻¹) * x⁻¹⁻¹ = g := by group
-  rwa [e] at h1
-
-theorem mem_normalizer_comm {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hA, Subgroup.mem_normalizer_iff_map_conj_eq.mp hB]
 
 theorem oTwoUpper_conjClosure {X D : Subgroup G} (hX : oTwoUpper X = X) :
     oTwoUpper (conjClosure X D) = conjClosure X D := by
@@ -103,7 +91,7 @@ theorem false_of_config (h20 : Stmt3_3_20) (h : Hyp331 G T M L D) {X W : Subgrou
     rw [← hcz]
     exact h2
   have hzT : ∀ t ∈ T, t * z₀ = z₀ * t := fun t ht => (Subgroup.mem_centralizer_iff.mp
-    (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht) z₀ hz₀Z).symm
+    (A5.T_le_centralizer_omegaOneCenter T ht) z₀ hz₀Z).symm
   have hHz : H ≤ Subgroup.centralizer ({z₀} : Set G) := by
     refine sup_le (fun y hy => ?_) (fun t ht => ?_)
     · rw [Subgroup.mem_centralizer_iff]
@@ -139,7 +127,7 @@ theorem false_of_config (h20 : Stmt3_3_20) (h : Hyp331 G T M L D) {X W : Subgrou
           group
         rw [e, hcZ₀ a⁻¹ (H.inv_mem ha) _ (Z₀.inv_mem (ha' s hs))]
         exact Z₀.inv_mem (ha' s hs) }
-  have hK₀N : H ≤ Subgroup.normalizer (K₀ : Set G) := le_normalizer_of_conj fun x hx g hg => by
+  have hK₀N : H ≤ Subgroup.normalizer (K₀ : Set G) := CFSG.le_normalizer_of_conj fun x hx g hg => by
     refine ⟨H.mul_mem (H.mul_mem hx hg.1) (H.inv_mem hx), fun s hs => ?_⟩
     have hs' : x⁻¹ * s * x⁻¹⁻¹ ∈ RY :=
       (Subgroup.mem_normalizer_iff.mp (hHRY (H.inv_mem hx)) s).mp hs
@@ -152,7 +140,7 @@ theorem false_of_config (h20 : Stmt3_3_20) (h : Hyp331 G T M L D) {X W : Subgrou
   have hWY : W ≤ Y := hWO.trans (hOXY.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 Y))
   have hWK : W ≤ K₀ := by
     refine (hirr (W ⊓ K₀) inf_le_left ⟨hz₀W, hYH (hWY hz₀W), fun s hs => ?_⟩
-      (fun x hx => ChiefCount.mem_normalizer_inf (hXW hx) (hK₀N (hYH (hXY hx))))
+      (fun x hx => mem_normalizer_inf_of_mem (hXW hx) (hK₀N (hYH (hXY hx))))
       ⟨v₁, ⟨hv₁W, hYH (hWY hv₁W), fun s hs => hv₁T s (hRYT hs)⟩, hv₁z⟩).trans inf_le_right
     have e : ⁅z₀, s⁆ = 1 := by
       rw [commutatorElement_def, ← hzT s (hRYT hs)]
@@ -173,7 +161,7 @@ theorem false_of_config (h20 : Stmt3_3_20) (h : Hyp331 G T M L D) {X W : Subgrou
     rw [hU0, Subgroup.mem_bot] at h1
     exact hv₁z (h1 ▸ Z₀.one_mem)
   have hUc : U ≤ ⁅U, Y⁆ := conjClosure_le fun x hx w hw =>
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_comm (hUN hx) (hHY hx)) w).mp
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_commutator_of_mem (hUN hx) (hHY hx)) w).mp
       ((hWX.trans (Subgroup.commutator_mono (le_conjClosure W H) hXY)) hw)
   obtain ⟨B, hUB, hUBn⟩ := exists_top_factor hUY (hYH.trans hUN) hU2 hU1 hUc
   have h0 : NCAtMost Y U (pCoreOf 2 Y) 0 := by

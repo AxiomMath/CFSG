@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A6S13833a
 public import CFSG.Quasithin.H13.A6S13834Q
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -49,20 +52,9 @@ theorem card_evenWeight6 : Nat.card ↥(evenWeight 6) = 32 := by
   rw [h, Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide
 
-theorem card_constWeight6 : Nat.card ↥(constWeight 6) = 2 := by
-  have h : Nat.card ↥(constWeight 6) =
-      Nat.card {v : Fin 6 → ZMod 2 // ∑ i, v i = 0 ∧ ∀ i j, v i = v j} := by
-    apply Nat.card_congr
-    exact { toFun := fun x => ⟨((x : ↥(evenWeight 6)) : Fin 6 → ZMod 2), sum_eq_zero _, x.2⟩
-            invFun := fun v => ⟨⟨v.1, mem_ev_of_sum_zero v.2.1⟩, v.2.2⟩
-            left_inv := fun _ => rfl
-            right_inv := fun _ => rfl }
-  rw [h, Nat.card_eq_fintype_card, Fintype.card_subtype]
-  decide
-
 theorem card_altHeart6 : Nat.card (AltHeart 6) = 16 := by
   have h := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (constWeight 6)
-  rw [card_evenWeight6, card_constWeight6] at h
+  rw [card_evenWeight6, H23P4.card_constWeight_six] at h
   show Nat.card (↥(evenWeight 6) ⧸ constWeight 6) = 16
   omega
 
@@ -174,7 +166,7 @@ theorem mem_V1_of_fpf_nat {k : ↥S.G1} (hk3 : k ^ 3 = 1) (hk1 : k ≠ 1)
   obtain ⟨r, hr0⟩ := QuotientAddGroup.mk_surjective (Multiplicative.toAdd (β ⟨u, hu⟩))
   have he := hβe k ⟨u, hu⟩ ⟨_, hUN⟩ rfl r hr0
   rw [hβ, ← hr0, mk_eq_mk_iff] at he
-  have hw := fpf3_fix _ h3 hfp (r : Fin 6 → ZMod 2) (sum_eq_zero r) he
+  have hw := fpf3_fix _ h3 hfp (r : Fin 6 → ZMod 2) (A6Coc.sum_eq_zero_of_mem r) he
   have hz : (QuotientAddGroup.mk r : AltHeart 6) = 0 := (mk_eq_zero_iff r).2 hw
   rw [hr0] at hz
   exact (hβk _).1 (Multiplicative.toAdd.injective (by rw [hz, toAdd_one]))
@@ -342,7 +334,7 @@ theorem conj_UH_le_QH_nat {l : G} (hl : l ∈ L) (hz : l * S.z * l⁻¹ ∉ S.V3
   have hBV : ∀ b ∈ B, ∀ w ∈ conjClosure V S.G1, b * w * b⁻¹ * w⁻¹ ∈ B := by
     intro b hb w hw
     have hwy : w * y * w⁻¹ = y := by
-      have := isElemAbelian_comm hF.F911_2 hw (le_conjClosure V S.G1 hyV)
+      have := StandardType.a8nr_comm_of_mem hF.F911_2 hw (le_conjClosure V S.G1 hyV)
       rw [this]; group
     have h := hCyB w hwy _ (B.inv_mem hb)
     have e : b * w * b⁻¹ * w⁻¹ = b * (w * b⁻¹ * w⁻¹) := by group
@@ -359,7 +351,7 @@ theorem conj_UH_le_QH_nat {l : G} (hl : l ∈ L) (hz : l * S.z * l⁻¹ ∉ S.V3
       (Subgroup.mem_sup_right hx)
   have hBO : B ≤ pCoreOf 2 (S.L1 ⊔ T) := hBUL.trans (hULQ.trans hQO)
   have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    isElemAbelian_comm (isElemAbelian_conjSub hF.F911_3) ha hb
+    StandardType.a8nr_comm_of_mem (isElemAbelian_conjSub hF.F911_3) ha hb
   set fB : ↥B →* Perm (Fin 6) := ρ'.comp (Subgroup.inclusion hBH) with hfB
   have hfBe : ∀ w : ↥B, fB w = ρ' ⟨(w : G), hBH w.2⟩ := fun w => rfl
   have hrange : fB.range ≤ e8Sub := by
@@ -432,8 +424,8 @@ theorem conj_UH_le_QH_nat {l : G} (hl : l ∈ L) (hz : l * S.z * l⁻¹ ∉ S.V3
           have := (Subgroup.mem_normalizer_iff.mp hlN (l⁻¹ * x * l)).mp h1
           simpa [mul_assoc] using this
         exact S.V_le_QH hNS h13315 h1356two hG1 hF.F911_3 h2)
-    have hcB32 : Nat.card B = 32 := (CosetGeom.card_conjSub _ _).trans (S.card_UH_nat hβs hβk)
-    have hcV3 : Nat.card ↥(conjSub l S.V3) = 8 := (CosetGeom.card_conjSub _ _).trans S.card_V3
+    have hcB32 : Nat.card B = 32 := (Loc442Q.card_conjSub_eq _ _).trans (S.card_UH_nat hβs hβk)
+    have hcV3 : Nat.card ↥(conjSub l S.V3) = 8 := (Loc442Q.card_conjSub_eq _ _).trans S.card_V3
     have r1 := Subgroup.relIndex_mul_card (B ⊓ Q) B
     rw [inf_eq_left.2 (inf_le_left : B ⊓ Q ≤ B), h2, hcB32] at r1
     have r2 := Subgroup.relIndex_mul_card (conjSub l S.V3) (B ⊓ Q)
@@ -632,7 +624,7 @@ theorem isElemAbelian_UL_nat : IsElemAbelian 2 (conjClosure (conjClosure S.V3 S.
         have := hUN l hlH _ (mem_conjSub.mp hw)
         convert this using 1
         group
-      exact (isElemAbelian_comm hF.F911_3 hu hw').symm
+      exact (StandardType.a8nr_comm_of_mem hF.F911_3 hu hw').symm
     ·
       set y₀ := m * S.z * m⁻¹ with hy₀def
       have hmN : m ∈ Subgroup.normalizer (V : Set G) := S.frame.L_le hmL

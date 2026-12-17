@@ -43,3 +43,23 @@ public abbrev A7OrderThree :=
   {x : ASevenCertificateGroup // x ≠ 1 ∧ x ^ 3 = 1}
 
 end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+
+public theorem a7v_order_four : orderOf a7v = 4 := by
+  change orderOf a7v = 2 ^ 2
+  apply orderOf_eq_prime_pow (p := 2) (n := 1)
+  · decide
+  · decide
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+
+/-- The distinguished double transposition has cycle type `{2,2}`. -/
+public theorem a7t_perm_cycleType :
+    (a7t : Equiv.Perm (Fin 7)).cycleType = {2, 2} := by
+  show (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3).cycleType = {2, 2}
+  exact Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide)
+
+end CFSG.GorensteinWalter

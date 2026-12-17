@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Section310CharB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -8,24 +9,6 @@ namespace CFSG.CGT.Stroth77
 
 variable {G : Type} [Group G] [Finite G] {F : StrothFrame G} {D : Subgroup G}
   {τ : StrothTypeIndex} {dD : StrothWeakTypeData D τ}
-
-theorem card_le_two_mul_card_inf_of_mem_or {K C : Subgroup G} {y₁ : G} (hy₁ : y₁ ∈ K)
-    (hK : ∀ y ∈ K, y ∈ C ∨ y₁⁻¹ * y ∈ C) : Nat.card K ≤ 2 * Nat.card ↥(K ⊓ C) := by
-  classical
-  let f : K → (K ⊓ C : Subgroup G) ⊕ (K ⊓ C : Subgroup G) := fun y =>
-    if hy : (y : G) ∈ C then Sum.inl ⟨y, y.2, hy⟩
-    else Sum.inr ⟨y₁⁻¹ * y, K.mul_mem (K.inv_mem hy₁) y.2, (hK y y.2).resolve_left hy⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    by_cases ha : (a : G) ∈ C <;> by_cases hb : (b : G) ∈ C <;>
-      simp only [f, ha, hb, dite_eq_left, dite_eq_right, not_false_eq_true, Sum.inl.injEq, Sum.inr.injEq,
-        reduceCtorEq] at hab
-    · exact Subtype.ext (congrArg (fun z : (K ⊓ C : Subgroup G) => (z : G)) hab)
-    · exact Subtype.ext (mul_left_cancel
-        (congrArg (fun z : (K ⊓ C : Subgroup G) => (z : G)) hab))
-  calc Nat.card K ≤ Nat.card ((K ⊓ C : Subgroup G) ⊕ (K ⊓ C : Subgroup G)) :=
-        Nat.card_le_card_of_injective f hf
-    _ = 2 * Nat.card ↥(K ⊓ C) := by rw [Nat.card_sum]; ring
 
 theorem StrothFrame.IsD.mem_normalizer_omegaIn_of_count (h : F.IsD D dD) (hτ : τ.m ≠ τ.n)
     (hk : ∀ i, 1 ≤ τ.k i) (huvR : ¬ ∀ w ∈ omegaIn 1 D, w * dD.uv = dD.uv * w)

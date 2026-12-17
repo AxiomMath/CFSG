@@ -4,6 +4,10 @@ public import CFSG.LargeExtraspecial.SMod20BasicCheck
 public import CFSG.Certificates.Kernel.SmithEK.LaneSound
 public import CFSG.Certificates.Kernel.U6Gen
 public import CFSG.Certificates.Kernel.SmithEK.SpanSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,25 +15,10 @@ namespace CFSG.SmithE.K
 
 open CFSG.F4.Native CFSG.SmithE CFSG.Sporadic.Th.Native
 
-theorem rowsC_sound {C : List (List Nat)} {R : Nat → Nat} (hl : C.length = 693)
-    (hc : ∀ k < 693, (C.getD k []).length = 20 ∧ ∀ m < 20, (C.getD k []).getD m 0 < 2 ^ 20)
-    (h : rowsC (pkW 400 (List.replicate 693 1) * l20) (pkW 400 (List.replicate 693 1))
-      (pkW 20 ((List.range 20).map (2 ^ ·))) (pkW 400 (C.map (pkW 20))) (qsOf C) R C
-      (C.map (pkW 20)) 0 = true) :
-    ∀ j < 693, (∀ m < 20, applyL (C.getD j []) ((C.getD j []).getD m 0) = 2 ^ m) ∧
-      ∀ a < 693, fldR R j a < 693 ∧ ∀ m < 20,
-        applyL (C.getD j []) (applyL (C.getD a []) ((C.getD j []).getD m 0)) =
-          (C.getD (fldR R j a) []).getD m 0 := by
-  exact rowsC_lanes hl hc h
-
-theorem ofFn_getC {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) {i : Nat} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem uPos_le' (x : Nat) : uPos[x]! ≤ uPts.size := by
   by_cases hx : x < 4096
   · unfold uPos
-    rw [ofFn_getC _ hx]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hx]
     have := List.idxOf_le_length (a := x) (l := uPts.toList)
     simpa using this
   · rw [getElem!_neg (uPos ()) x (by simp [uPos]; omega)]
@@ -41,9 +30,9 @@ theorem ptImg_eq {R : Nat → Nat} (hn : uPts.size = 693)
     {j a : Nat} (hj : j < 693) (ha : a < 693) : ptImg j a = fldR R j a := by
   have e := hR j hj a ha
   unfold CFSG.KC.U6.tvTabsG at e
-  rw [ofFn_getC _ hj] at e
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj] at e
   unfold ap CFSG.KC.U6.tvTableG at e
-  rw [ofFn_getC _ ha, UInt32.toNat_ofNat', Nat.mod_eq_of_lt
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ha, UInt32.toNat_ofNat', Nat.mod_eq_of_lt
     (lt_of_le_of_lt ((uPos_le' _).trans hn.le) (by norm_num))] at e
   unfold ptImg fldR
   rw [e, CFSG.KC.U6.Snd.fget_eq, Nat.mul_comm a 10]
@@ -92,7 +81,7 @@ theorem chkTvInv_of {C : List (List Nat)} {R : Nat → Nat}
   intro k hk
   rw [hT k]
   refine ⟨by rw [List.size_toArray]; exact (hc k hk).1, fun m hm => ?_⟩
-  rw [getElem!_toArray, applyCols_toArray]
+  rw [arr_get, applyCols_toArray]
   exact ⟨(hc k hk).2 m hm, (hr k hk).1 m hm⟩
 
 theorem chkTvConj_of {C : List (List Nat)} {R : Nat → Nat}
@@ -113,7 +102,7 @@ theorem chkTvConj_of {C : List (List Nat)} {R : Nat → Nat}
   obtain ⟨hb, hm⟩ := (hr j hj').2 a ha'
   rw [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
   refine ⟨hb, fun m hm' => ?_⟩
-  rw [getElem!_toArray, getElem!_toArray, applyCols_toArray, applyCols_toArray, beq_iff_eq]
+  rw [arr_get, arr_get, applyCols_toArray, applyCols_toArray, beq_iff_eq]
   exact hm m (List.mem_range.1 hm')
 
 theorem wordImg_eq {R : Nat → Nat}
@@ -169,11 +158,6 @@ theorem pairWK_get {R : Nat → Nat} {p0 : Nat} : ∀ (W : List (List Nat)) (P :
           cases P <;> simp]
       exact e
 
-theorem arr_getD {α : Type} [Inhabited α] (A : Array α) (i : Nat) :
-    A[i]! = A.toList.getD i default := by
-  rcases A with ⟨l⟩
-  simp [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
 theorem chkPtWords_of {R : Nat → Nat}
     (hb : ∀ j < 693, ∀ b < 693, ptImg j b = fldR R j b ∧ fldR R j b < 693)
     (hl : ptWords.toList.length = 693) (h : ptWK R ptWords.toList 0 = true) :
@@ -197,7 +181,7 @@ theorem chkPairWords_of {R : Nat → Nat} {P : List Nat}
   unfold chkPairWords
   simp only [List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true]
   intro l hl'
-  rw [hP, getElem!_toArray, getElem!_toArray, arr_getD]
+  rw [hP, arr_get, arr_get, arr_getD]
   rcases pairWK_get _ _ 0 h l (by omega) with e | ⟨h1, h2⟩
   · exact Or.inl e
   · refine Or.inr ⟨?_, ?_⟩

@@ -79,7 +79,7 @@ theorem selfDual_of_permCore {L : Subgroup (GLV V)} {f : ↥L ≃* ↥(alternati
       intro i i' h
       let σ : Perm (Fin 7) := ((f γ : ↥(alternatingGroup (Fin 7))) : Perm (Fin 7))
       let x' : ↥(permCore 7) :=
-        ⟨permAct σ (gl (i : V) : Fin 7 → ZMod 2), permAct_mem_permCore σ (gl (i : V)).2⟩
+        ⟨permAct σ (gl (i : V) : Fin 7 → ZMod 2), G112A2.permAct_mem_permCore_nine σ (gl (i : V)).2⟩
       have hm := hequi γ (gl (i : V)) x' rfl
       have h3 : β (gl (i : V)) = (i : V) := (LinearEquiv.ofBijective β hbij).apply_symm_apply _
       rw [h3] at hm

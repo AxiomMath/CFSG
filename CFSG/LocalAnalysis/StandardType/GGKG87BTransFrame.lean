@@ -15,25 +15,15 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeSylow
 public import CFSG.Assembly.Subnormal
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
@@ -93,14 +83,18 @@ import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-import Certificates.Certificate1
 import Certificates.Certificate1953
 import Certificates.Certificate1954
-import Certificates.Certificate2
 import Certificates.Kernel.SporSch.Th.Plane2320
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -170,31 +164,10 @@ private theorem exists_frame_chainB
   obtain ⟨ψ, hψ⟩ := exists_chainHom (Or.inr (Or.inl rfl)) chainB hβ chainB_gram hθ
   exact ⟨ψ, isSLFrame_chainHom (Or.inr (Or.inl rfl)) hβ chainB_gram hψ⟩
 
-private theorem root_coeff_one : ∀ α ∈ rootFinset Tag.E6, -2 ≤ α 1 ∧ α 1 ≤ 2 := by
-  decide +kernel
-
-private theorem card_root_coeff_one :
-    ((rootFinset Tag.E6).filter fun α => α 1 = 0).card = 30 := by
-  decide +kernel
-
-private theorem coeff_one_eq_zero {α : Fin Tag.E6.rank → ℤ}
-    (hα : IsRoot Tag.E6 α) (h : (3 : ℤ) ∣ α 1) : α 1 = 0 := by
-  have := root_coeff_one α (mem_rootFinset.2 hα)
-  omega
-
 private theorem rootChar_mulSingle {Ω : Type} [Field Ω] (j : Fin Tag.E6.rank) (c : Ωˣ)
     (v : Fin Tag.E6.rank → ℤ) : rootChar (Pi.mulSingle j c) v = c ^ v j := by
   rw [rootChar, Finset.prod_eq_single j (fun i _ hij => by rw [Pi.mulSingle_eq_of_ne hij, one_zpow])
     (fun h => absurd (Finset.mem_univ j) h), Pi.mulSingle_eq_same]
-
-private theorem zpow_eq_one_iff_three {Ω : Type} [Field Ω] {ω : Ωˣ} (hω : orderOf ω = 3)
-    (k : ℤ) : ω ^ k = 1 ↔ (3 : ℤ) ∣ k := by
-  rw [← orderOf_dvd_iff_zpow_eq_one, hω]
-  norm_num
-
-private theorem rootChar_single {Ω : Type} [Field Ω] (b : Fin Tag.E6.rank → Ωˣ)
-    (j : Fin Tag.E6.rank) : rootChar b (Pi.single j 1) = b j := by
-  simpa using rootChar_nsmul_single b j 1
 
 private theorem frameRoots_chainB {L : Type} [Field L] {ω : Lˣ}
     (hω : orderOf ω = 3) :
@@ -207,7 +180,7 @@ private theorem frameRoots_chainB {L : Type} [Field L] {ω : Lˣ}
     rw [rootChar_mulSingle, h2, zpow_zero]
   · rintro ⟨hr, hc⟩
     change rootChar _ _ = 1 at hc
-    rw [rootChar_mulSingle, zpow_eq_one_iff_three hω] at hc
+    rw [rootChar_mulSingle, zpow_eq_one_iff_three_dvd hω] at hc
     exact chainB_frame_ge γ (mem_rootFinset.2 hr) (coeff_one_eq_zero hr hc)
 
 private theorem toralCentralizer_xt
@@ -225,7 +198,7 @@ private theorem toralCentralizer_xt
     rw [kernelRoots_rootCharHom]
     ext α
     simp only [Set.mem_ofPred_eq, Finset.coe_filter, mem_rootFinset, rootChar_mulSingle,
-      zpow_eq_one_iff_three hω]
+      zpow_eq_one_iff_three_dvd hω]
     exact ⟨fun h => ⟨h.1, coeff_one_eq_zero h.1 h.2⟩, fun h => ⟨h.1, h.2 ▸ dvd_zero 3⟩⟩
   have hk : (kernelRoots (rootCharHom (Pi.mulSingle 1 ω : Fin Tag.E6.rank → Lˣ))).ncard ∈
       ({22, 30, 40} : Set ℕ) := by
@@ -242,47 +215,23 @@ private def Acts {L : Type} [Field L] (ψ : SL(6, L) →* ModGL Tag.E6 L) (x : M
 private theorem acts_mul {L : Type} [Field L] {ψ : SL(6, L) →* ModGL Tag.E6 L}
     {x x' : ModGL Tag.E6 L} {M M' : GL (Fin 6) L} (h : Acts ψ x M) (h' : Acts ψ x' M') :
     Acts ψ (x * x') (M * M') := fun Y => by
-  rw [KSGen.conjSLn_mul_apply, ← h, ← h']
+  rw [RankThree.Classical2.conjSLn_mul, ← h, ← h']
   group
 
 private theorem acts_inv {L : Type} [Field L] {ψ : SL(6, L) →* ModGL Tag.E6 L}
     {x : ModGL Tag.E6 L} {M : GL (Fin 6) L} (h : Acts ψ x M) : Acts ψ x⁻¹ M⁻¹ := fun Y => by
   have h1 := h (conjSLn M⁻¹ Y)
-  rw [← KSGen.conjSLn_mul_apply, mul_inv_cancel, KSGen.conjSLn_one_apply] at h1
+  rw [← RankThree.Classical2.conjSLn_mul, mul_inv_cancel, RankThree.Classical2.conjSLn_one] at h1
   rw [← h1]
   group
-
-private theorem frame_conj_scalar
-    {L : Type} [Field L] {ψ : SL(6, L) →* ModGL Tag.E6 L}
-    {σ' : Fin 6 → Fin 6 → Fin Tag.E6.rank → ℤ} (hψ : IsSLFrame ψ σ')
-    (M : GL (Fin 6) L) (h : ∀ Y, ψ (conjSLn M Y) = ψ Y) :
-    ∃ c : L, (M : Matrix (Fin 6) (Fin 6) L) = c • 1 := by
-  have : Group.IsPerfect SL(6, L) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
-  have hid : conjSLn M = MonoidHom.id SL(6, L) :=
-    CFSG.LieType.Steinberg.eq_of_comp_eq_of_isPerfect
-      (KSGen.frame_ker_le_center (by norm_num) hψ) (MonoidHom.ext fun Y => h Y)
-  obtain ⟨c, hc⟩ := Matrix.mem_range_scalar_of_commute_single
-    (M := (M : Matrix (Fin 6) (Fin 6) L)) fun i j hij => by
-      have h1 := congrArg Subtype.val
-        (DFunLike.congr_fun hid (Matrix.SpecialLinearGroup.transvection hij 1))
-      rw [coe_conjSLn, MonoidHom.id_apply, CFSG.LinearGroups.coe_transvection] at h1
-      have h2 : (M : Matrix (Fin 6) (Fin 6) L) * (1 + Matrix.single i j (1 : L)) =
-          (1 + Matrix.single i j (1 : L)) * M := by
-        conv_rhs => rw [← h1]
-        rw [Matrix.mul_assoc _ _ (M : Matrix (Fin 6) (Fin 6) L), Units.inv_mul,
-          Matrix.mul_one]
-      rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, add_right_inj] at h2
-      exact h2.symm
-  exact ⟨c, by rw [← hc, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]⟩
 
 private theorem acts_unique
     {L : Type} [Field L] {ψ : SL(6, L) →* ModGL Tag.E6 L}
     {σ' : Fin 6 → Fin 6 → Fin Tag.E6.rank → ℤ} (hψ : IsSLFrame ψ σ')
     {x : ModGL Tag.E6 L} {M M' : GL (Fin 6) L} (h : Acts ψ x M) (h' : Acts ψ x M') :
     ∃ c : L, (M' : Matrix (Fin 6) (Fin 6) L) = c • (M : Matrix (Fin 6) (Fin 6) L) := by
-  obtain ⟨c, hc⟩ := frame_conj_scalar hψ (M⁻¹ * M') fun Y => by
-    rw [KSGen.conjSLn_mul_apply, ← acts_inv h, ← h' Y]
+  obtain ⟨c, hc⟩ := SCFourCover.frame_conj_scalar hψ (M⁻¹ * M') fun Y => by
+    rw [RankThree.Classical2.conjSLn_mul, ← acts_inv h, ← h' Y]
     group
   refine ⟨c, ?_⟩
   have e : M' = M * (M⁻¹ * M') := by rw [mul_inv_cancel_left]
@@ -295,19 +244,6 @@ private theorem acts_rootDiagUnit
     Acts ψ (rootDiagUnit Tag.E6 b) (diagGLn fun i => rootChar b (σ' i k)) := fun Y => by
   rw [hψ.torus k b Y, KSGen.conjDiagn_eq_conjSLn]
 
-private theorem torus_le_normalizer
-    {L : Type} [Field L] {ψ : SL(6, L) →* ModGL Tag.E6 L}
-    {σ' : Fin 6 → Fin 6 → Fin Tag.E6.rank → ℤ} (hψ : IsSLFrame ψ σ') :
-    torusGroup Tag.E6 L ≤ Subgroup.normalizer (ψ.range : Set (ModGL Tag.E6 L)) := by
-  have hc : ∀ t ∈ torusGroup Tag.E6 L, ∀ r ∈ ψ.range, t * r * t⁻¹ ∈ ψ.range := by
-    rintro t ht _ ⟨Y, rfl⟩
-    obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-    exact ⟨_, (acts_rootDiagUnit hψ b 0 Y).symm⟩
-  intro t ht
-  refine Subgroup.mem_normalizer_iff.2 fun r => ⟨hc t ht r, fun hr => ?_⟩
-  have := hc t⁻¹ (inv_mem ht) _ hr
-  rwa [inv_inv, show t⁻¹ * (t * r * t⁻¹) * t = r by group] at this
-
 private theorem mem_torus_of_acts_diag
     {L : Type} [Field L] {ψ : SL(6, L) →* ModGL Tag.E6 L}
     {σ' : Fin 6 → Fin 6 → Fin Tag.E6.rank → ℤ} (hψ : IsSLFrame ψ σ')
@@ -316,20 +252,20 @@ private theorem mem_torus_of_acts_diag
     (hxΔ : Acts ψ x Δ) : x ∈ torusGroup Tag.E6 L := by
   have hx' : x ∈ (torusGroup Tag.E6 L : Set (ModGL Tag.E6 L)) *
       (ψ.range : Set (ModGL Tag.E6 L)) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ (torus_le_normalizer hψ)]
+    rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ (SCFourCover.torus_le_normalizer hψ)]
     exact hx
   obtain ⟨t, ht, r, hr, rfl⟩ := Set.mem_mul.1 hx'
   obtain ⟨z, rfl⟩ := MonoidHom.mem_range.1 hr
   obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (inv_mem ht)
   have he := acts_rootDiagUnit hψ b 0
   rw [← hb] at he
-  obtain ⟨c, hc⟩ := frame_conj_scalar hψ
+  obtain ⟨c, hc⟩ := SCFourCover.frame_conj_scalar hψ
     ((diagGLn fun i => rootChar b (σ' i 0)) * Δ * (Matrix.SpecialLinearGroup.toGL z)⁻¹)
     fun W => by
-      rw [KSGen.conjSLn_mul_apply, KSGen.conjSLn_mul_apply, ← he, ← hxΔ]
+      rw [RankThree.Classical2.conjSLn_mul, RankThree.Classical2.conjSLn_mul, ← he, ← hxΔ]
       have h1 : ψ z * ψ (conjSLn (Matrix.SpecialLinearGroup.toGL z)⁻¹ W) * (ψ z)⁻¹ = ψ W := by
-        rw [← map_inv ψ, ← map_mul ψ, ← map_mul ψ, ← KSGen.conjSLn_toGL_apply,
-          ← KSGen.conjSLn_mul_apply, mul_inv_cancel, KSGen.conjSLn_one_apply]
+        rw [← map_inv ψ, ← map_mul ψ, ← map_mul ψ, ← RankThree.Classical2.conjSLn_toGL,
+          ← RankThree.Classical2.conjSLn_mul, mul_inv_cancel, RankThree.Classical2.conjSLn_one]
       rw [← h1]
       group
   have h2 : ((diagGLn fun i => rootChar b (σ' i 0) : GL (Fin 6) L) :
@@ -402,10 +338,10 @@ private theorem mem_thirdTorus_of_acts_heisD
   have h24 := rootChar_eq_one_of_acts hψ hgM (k := 2) (l := 4) (by rw [hM]; simp [heisD])
   have h13 := rootChar_eq_one_of_acts hψ hgM (k := 1) (l := 3) (by rw [hM]; simp [heisD])
   have h35 := rootChar_eq_one_of_acts hψ hgM (k := 3) (l := 5) (by rw [hM]; simp [heisD])
-  rw [e02, rootChar_single] at h02
-  rw [e24, rootChar_single] at h24
-  rw [e13, rootChar_single] at h13
-  rw [e35, rootChar_single] at h35
+  rw [e02, E6ThreeModel.rootChar_single_E6] at h02
+  rw [e24, E6ThreeModel.rootChar_single_E6] at h24
+  rw [e13, E6ThreeModel.rootChar_single_E6] at h13
+  rw [e35, E6ThreeModel.rootChar_single_E6] at h35
   exact ⟨b, h02, h24, h13, h35, rfl⟩
 
 end CFSG.StandardType.KG87B

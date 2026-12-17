@@ -15,6 +15,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 public import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight99InnerFour
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight99PairFour
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -50,12 +52,12 @@ theorem permutesPair_of_hyp8100 {D : Data G} {L : Fin 2 → Subgroup G} {n : Fin
       (L i).map (MulAut.conj m).toMonoidHom = L 1 := by
     intro i m hm
     have hM : D.M.map (MulAut.conj m).toMonoidHom = D.M :=
-      UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hm)
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hm)
     have hJ : (L i).map (MulAut.conj m).toMonoidHom ∈ calC D.M :=
       UC6S846.calC_map D.M (MulAut.conj m) hM (hLC i)
     have hJle : (L i).map (MulAut.conj m).toMonoidHom ≤ L 0 ⊔ L 1 :=
       ((Subgroup.map_mono (hLX i)).trans
-        (le_of_eq (UC6S846.mem_normalizer_iff_map_conj.mp (hMX hm)))).trans hXle
+        (le_of_eq (sz32b_mem_normalizer_iff_map.mp (hMX hm)))).trans hXle
     exact PartTwo.S19.eq_left_or_right_of_mem_calC_le_sup hJ (hLC 0) (hLC 1) hne hJle
   intro m hm
   rcases hconj 0 m hm with h0 | h0 <;> rcases hconj 1 m hm with h1 | h1
@@ -192,17 +194,17 @@ private theorem le_normalizer_of_permutesPair {M L₀ L₁ : Subgroup G}
     (hperm : PartTwo.PermutesPair M L₀ L₁) (hne : L₀ ≠ L₁) (hL₁M : L₁ ≤ M) :
     L₁ ≤ normalizer (L₀ : Set G) := by
   intro l hl
-  rw [UC6S846.mem_normalizer_iff_map_conj]
+  rw [sz32b_mem_normalizer_iff_map]
   rcases hperm l (hL₁M hl) with ⟨h0, -⟩ | ⟨-, h1⟩
   · exact h0
-  · exact absurd ((UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hl)).symm.trans
+  · exact absurd ((sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hl)).symm.trans
       h1) hne.symm
 
 omit [Finite G] in
 private theorem mem_normalizer_of_permutesPair {M L₀ L₁ : Subgroup G}
     (hperm : PartTwo.PermutesPair M L₀ L₁) (hne : L₀ ≠ L₁) {m : G} (hm : m ∈ M)
     (h0 : m ∈ normalizer (L₀ : Set G)) : m ∈ normalizer (L₁ : Set G) := by
-  rw [UC6S846.mem_normalizer_iff_map_conj] at h0 ⊢
+  rw [sz32b_mem_normalizer_iff_map] at h0 ⊢
   rcases hperm m hm with ⟨-, h1⟩ | ⟨h1, -⟩
   · exact h1
   · exact absurd (h0.symm.trans h1) hne
@@ -213,26 +215,15 @@ private theorem swap_of_permutesPair {M L₀ L₁ : Subgroup G}
     (h0 : m ∉ normalizer (L₀ : Set G)) :
     L₀.map (MulAut.conj m).toMonoidHom = L₁ ∧ L₁.map (MulAut.conj m).toMonoidHom = L₀ := by
   rcases hperm m hm with ⟨h1, -⟩ | h
-  · exact absurd (UC6S846.mem_normalizer_iff_map_conj.2 h1) h0
+  · exact absurd (sz32b_mem_normalizer_iff_map.2 h1) h0
   · exact h
-
-omit [Finite G] in
-private theorem map_conj_mul (u v : G) (K : Subgroup G) :
-    K.map (MulAut.conj (u * v)).toMonoidHom =
-      (K.map (MulAut.conj v).toMonoidHom).map (MulAut.conj u).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have e : (MulAut.conj (u * v)).toMonoidHom =
-      (MulAut.conj u).toMonoidHom.comp (MulAut.conj v).toMonoidHom := by
-    ext x
-    simp [mul_assoc]
-  rw [e]
 
 omit [Finite G] in
 private theorem mul_mem_normalizer_of_swap {M L₀ L₁ : Subgroup G}
     (hperm : PartTwo.PermutesPair M L₀ L₁) {u v : G} (hu : u ∈ M) (hv : v ∈ M)
     (hu0 : u ∉ normalizer (L₀ : Set G)) (hv0 : v ∉ normalizer (L₀ : Set G)) :
     u * v ∈ normalizer (L₀ : Set G) := by
-  rw [UC6S846.mem_normalizer_iff_map_conj, map_conj_mul, (swap_of_permutesPair hperm hv hv0).1,
+  rw [sz32b_mem_normalizer_iff_map, swap_map_conj_mul, (swap_of_permutesPair hperm hv hv0).1,
     (swap_of_permutesPair hperm hu hu0).2]
 
 omit [Finite G] in
@@ -261,24 +252,6 @@ private theorem mem_normalizer_of_odd {M L₀ L₁ : Subgroup G}
       pow_orderOf_eq_one, one_mul]
   rw [e]
   exact pow_mem hsq _
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf {L : Subgroup G} {g x : G} (hg : g ∈ normalizer (L : Set G))
-    (hx : x ∈ pCoreOf 2 L) : g * x * g⁻¹ ∈ pCoreOf 2 L :=
-  (Subgroup.mem_normalizer_iff.1 (UC6S846.normalizer_le_normalizer_pCoreOf L hg) x).1 hx
-
-omit [Finite G] in
-private theorem inf_le_pCoreOf {L P : Subgroup G} (hP : IsPGroup 2 P)
-    (hLP : L ≤ normalizer (P : Set G)) : L ⊓ P ≤ pCoreOf 2 L :=
-  uc22p21c_le_pCoreOf inf_le_left (hP.to_le inf_le_right) fun _ hk x hx =>
-    ⟨L.mul_mem (L.mul_mem hk hx.1) (L.inv_mem hk),
-      (Subgroup.mem_normalizer_iff.1 (hLP hk) x).1 hx.2⟩
-
-omit [Finite G] in
-private theorem inf_pCoreOf_le {M L : Subgroup G} (hLM : L ≤ M) :
-    L ⊓ pCoreOf 2 M ≤ pCoreOf 2 L :=
-  inf_le_pCoreOf (UC6S846.isPGroup_pCoreOf M) fun _ hx =>
-    UC6S846.normalizer_le_normalizer_pCoreOf M (Subgroup.le_normalizer (hLM hx))
 
 omit [Finite G] in
 private theorem not_le_pCoreOf_of_mem_calC {M L : Subgroup G} (hL : L ∈ calC M) :
@@ -341,7 +314,7 @@ private theorem centralizesBar_of_mem {M L₀ L₁ : Subgroup G} (hL₀ : L₀ �
   have hcM : b * a * b⁻¹ * a⁻¹ ∈ pCoreOf 2 M :=
     mem_pCoreOf_of_mul_inv hL₀ hL₁ hne hS₁ hc0 hc1
       (by rw [mul_inv_cancel]; exact (pCoreOf 2 M).one_mem)
-  exact inf_pCoreOf_le hL₀.1.le ⟨hc0, hcM⟩
+  exact AGLEmbedding.AscEightSix.inf_twoCore_le_twoCore hL₀.1.le ⟨hc0, hcM⟩
 
 private theorem centralizesBar_of_centralizesBar_sup {M L₀ L₁ X : Subgroup G}
     (hL₀ : L₀ ∈ calC M) (hL₁ : L₁ ∈ calC M) (hne : L₀ ≠ L₁) {n₁ : ℕ}
@@ -349,8 +322,8 @@ private theorem centralizesBar_of_centralizesBar_sup {M L₀ L₁ X : Subgroup G
     (hLX : L₀ ≤ X) (hXM : X ≤ M) (hMX : M ≤ normalizer (X : Set G))
     {y : G} (hyM : y ∈ M) (hy : CentralizesBar y X) : CentralizesBar y L₀ := by
   have hO : pCoreOf 2 X ≤ pCoreOf 2 M :=
-    uc22p21c_le_pCoreOf ((uc22p21d_pCoreOf_le X).trans hXM) (UC6S846.isPGroup_pCoreOf X)
-      fun k hk x hx => conj_mem_pCoreOf (hMX hk) hx
+    uc22main1_le_pCoreOf ((uc22p20b_pCoreOf_le X).trans hXM) (UC6S846.isPGroup_pCoreOf X)
+      fun k hk x hx => EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj (hMX hk) hx
   have hyN : y ∈ normalizer (L₀ : Set G) := by
     by_contra hyN
     obtain ⟨h01, -⟩ := swap_of_permutesPair hperm hyM hyN
@@ -360,13 +333,13 @@ private theorem centralizesBar_of_centralizesBar_sup {M L₀ L₁ X : Subgroup G
       rw [← h01]
       exact Subgroup.mem_map.2 ⟨a, ha, by simp⟩
     have hba : y * a * y⁻¹ * a⁻¹ ∈ pCoreOf 2 M := hO (hy.2 a (hLX ha))
-    exact inf_pCoreOf_le hL₀.1.le ⟨ha, mem_pCoreOf_of_mul_inv hL₀ hL₁ hne hS₁ ha hb hba⟩
+    exact AGLEmbedding.AscEightSix.inf_twoCore_le_twoCore hL₀.1.le ⟨ha, mem_pCoreOf_of_mul_inv hL₀ hL₁ hne hS₁ ha hb hba⟩
   rw [uc22p21d_centralizesBar_iff]
   intro a ha
   have h1 : y * a * y⁻¹ * a⁻¹ ∈ L₀ :=
     L₀.mul_mem ((Subgroup.mem_normalizer_iff.1 hyN a).1 ha) (L₀.inv_mem ha)
-  exact inf_le_pCoreOf (UC6S846.isPGroup_pCoreOf X)
-    (fun x hx => UC6S846.normalizer_le_normalizer_pCoreOf X (Subgroup.le_normalizer (hLX hx)))
+  exact Quasithin.Vol2.Ch11.SecD.inf_le_pCoreOf_of_normalizer (UC6S846.isPGroup_pCoreOf X)
+    (fun x hx => RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf X (Subgroup.le_normalizer (hLX hx)))
     ⟨h1, hy.2 a (hLX ha)⟩
 
 private theorem innBar_sup {L₀ L₁ X : Subgroup G}
@@ -521,7 +494,7 @@ theorem r8100_sp_or_dihedral {D : Data G}
     obtain ⟨m, hm, hm1⟩ := h1
     refine ⟨m, hm, fun hN => hne ?_⟩
     rw [hm1]
-    exact (UC6S846.mem_normalizer_iff_map_conj.1 hN).symm
+    exact (sz32b_mem_normalizer_iff_map.1 hN).symm
   have hns : ¬ Group.IsSolvable ↥D.M := UC6S846.not_solvable_of_mem_calC (hLC 0)
   have hsp : IsStronglyPEmbedded p D.M := UC6S846.sp_of_mem_sig hSg hns hp
   have hOp : F10.OpRes p D.M = D.M :=
@@ -571,13 +544,13 @@ theorem r8100_sp_or_dihedral {D : Data G}
       · exact uc22p22g_center_bot hX0
       · have : IsSimpleGroup (Bar2 (L 0)) :=
           CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX0
-        exact uc22p21k_center_eq_bot (hLC 0).2.2
+        exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (hLC 0).2.2
     have hZ₁ : center (Bar2 (L 1)) = ⊥ := by
       rcases hshape 1 with hX1 | hX1
       · exact uc22p22g_center_bot hX1
       · have : IsSimpleGroup (Bar2 (L 1)) :=
           CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX1
-        exact uc22p21k_center_eq_bot (hLC 1).2.2
+        exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (hLC 1).2.2
     have hle₀ : ∀ Q : Subgroup (Bar2 (L 0)), IsElemAbelian p Q → Nat.card Q ≤ p := by
       intro Q hQ
       rcases hshape 0 with hX0 | hX0
@@ -664,13 +637,13 @@ theorem r8100_sp_or_dihedral {D : Data G}
       obtain ⟨l, hl, l', hl', rfl⟩ := hXmem x hx
       exact (normalizer _).mul_mem (h01 hl) (Subgroup.le_normalizer hl')
     have hXNX : X ≤ normalizer (pCoreOf 2 X : Set G) := fun x hx =>
-      UC6S846.normalizer_le_normalizer_pCoreOf X (Subgroup.le_normalizer hx)
+      RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf X (Subgroup.le_normalizer hx)
     have hO0 : pCoreOf 2 (L 0) ≤ pCoreOf 2 X :=
-      uc22p21c_le_pCoreOf ((uc22p21d_pCoreOf_le _).trans hL0X) (UC6S846.isPGroup_pCoreOf _)
-        fun k hk x hx => conj_mem_pCoreOf (hXN0 hk) hx
+      uc22main1_le_pCoreOf ((uc22p20b_pCoreOf_le _).trans hL0X) (UC6S846.isPGroup_pCoreOf _)
+        fun k hk x hx => EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj (hXN0 hk) hx
     have hO1 : pCoreOf 2 (L 1) ≤ pCoreOf 2 X := by
-      refine uc22p21c_le_pCoreOf ((uc22p21d_pCoreOf_le _).trans ?_) (UC6S846.isPGroup_pCoreOf _)
-        fun k hk x hx => conj_mem_pCoreOf (hXN1 hk) hx
+      refine uc22main1_le_pCoreOf ((uc22p20b_pCoreOf_le _).trans ?_) (UC6S846.isPGroup_pCoreOf _)
+        fun k hk x hx => EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj (hXN1 hk) hx
       intro x hx
       show x ∈ (X : Set G)
       rw [hX]

@@ -19,15 +19,6 @@ section Conj
 
 variable {Γ : Type} [Group Γ]
 
-theorem conjSubgroup_mul_sec4 (a b : Γ) (T : Subgroup Γ) :
-    conjSubgroup (a * b) T = conjSubgroup a (conjSubgroup b T) := by
-  ext x
-  simp only [mem_conjSubgroup, mul_inv_rev, mul_assoc]
-
-theorem conjSubgroup_one_sec4 (T : Subgroup Γ) : conjSubgroup (1 : Γ) T = T := by
-  ext x
-  simp [mem_conjSubgroup]
-
 theorem mul_mem_conjSubgroup_iff {g x : Γ} {T : Subgroup Γ} :
     g * x * g⁻¹ ∈ conjSubgroup g T ↔ x ∈ T := by
   rw [mem_conjSubgroup]
@@ -36,7 +27,7 @@ theorem mul_mem_conjSubgroup_iff {g x : Γ} {T : Subgroup Γ} :
 
 theorem conjSubgroup_conjSubgroup_of_sq {t : Γ} (ht : t ^ 2 = 1) (T : Subgroup Γ) :
     conjSubgroup t (conjSubgroup t T) = T := by
-  rw [← conjSubgroup_mul_sec4, ← pow_two, ht, conjSubgroup_one_sec4]
+  rw [← endgC_conj_mul, ← pow_two, ht, endgC_conj_one]
 
 end Conj
 
@@ -209,7 +200,7 @@ theorem swap_sq_eq_one_of_mem {s : Γ} (hsY : s ∈ Y) (hψ : s⁻¹ * (t * s * 
 
 theorem swap_not_le_normalizer : ¬ Y ≤ Subgroup.normalizer (Λ : Set Γ) := by
   intro hN
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hY
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hY
   have hsq : ∀ s ∈ Y, s ^ 2 = 1 := by
     intro s hs
     refine swap_sq_eq_one_of_mem hΛ hcs hY hne hs ?_
@@ -262,7 +253,7 @@ theorem swap_sylow_data : ∃ S : Sylow 2 Γ, Λ ≤ (S : Subgroup Γ) ∧
       by_contra hn
       have hodd : Odd (Nat.card ↥Y) := Nat.odd_iff.mpr (by omega)
       have := CFSG.FeitThompson.isSolvable_of_odd_natCard ↥Y hodd
-      obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hY
+      obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hY
       have : Nontrivial ↥Y := by
         by_contra hnt
         rw [not_nontrivial_iff_subsingleton] at hnt
@@ -339,12 +330,12 @@ theorem swap_orbit : ∀ r ∈ Λ, conjSubgroup r Y = Y ∨ conjSubgroup r Y = c
   have hYrc : IsComponent Yr := isComponent_conjSubgroup r hY
   have hY'rc : IsComponent Y'r := isComponent_conjSubgroup r hY'c
   have hconj_rr : ∀ T : Subgroup Γ, conjSubgroup r (conjSubgroup r T) = T := fun T => by
-    rw [← conjSubgroup_mul_sec4, hrr', conjSubgroup_one_sec4]
+    rw [← endgC_conj_mul, hrr', endgC_conj_one]
   have hconj_tt : ∀ T : Subgroup Γ, conjSubgroup t (conjSubgroup t T) = T := fun T => by
-    rw [← conjSubgroup_mul_sec4, htt', conjSubgroup_one_sec4]
+    rw [← endgC_conj_mul, htt', endgC_conj_one]
   have hcomm_rt : ∀ T : Subgroup Γ, conjSubgroup r (conjSubgroup t T) =
       conjSubgroup t (conjSubgroup r T) := fun T => by
-    rw [← conjSubgroup_mul_sec4, ← conjSubgroup_mul_sec4, hrt]
+    rw [← endgC_conj_mul, ← endgC_conj_mul, hrt]
   have d12 : Y ≠ Y' := Ne.symm hne
   have d13 : Y ≠ Yr := Ne.symm h1
   have d14 : Y ≠ Y'r := by
@@ -373,7 +364,7 @@ theorem swap_orbit : ∀ r ∈ Λ, conjSubgroup r Y = Y ∨ conjSubgroup r Y = c
     exact this.symm
   have hbot := hcs.sup_inf_sup_eq_bot hY hY'c hYrc hY'rc d12 d13 d14 d23 d24 d34
   have hdr : d ∈ Yr ⊔ Y'r := by
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute (swap_comm hY hne) hdK
+    obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (swap_comm hY hne) hdK
     have hdd : r * d * r⁻¹ = d := by
       rw [mul_inv_eq_iff_eq_mul, hΛ.comm r hr d hdΛ]
     rw [← hdd, hab]
@@ -410,7 +401,7 @@ theorem swap_normalizes_range : ∀ n ∈ Λ, ∀ x ∈ (swapChi Y t (swap_comm 
   ·
     have hm : t * n ∈ Λ := Λ.mul_mem ht hn
     have hmY : conjSubgroup (t * n) Y = Y := by
-      rw [conjSubgroup_mul_sec4, h, conjSubgroup_conjSubgroup_of_sq htt]
+      rw [endgC_conj_mul, h, conjSubgroup_conjSubgroup_of_sq htt]
     have h1 := key (t * n) hm hmY x hx
     have hxt : ∀ y ∈ (swapChi Y t hc).range, t * y * t⁻¹ = y := by
       rintro _ ⟨g, rfl⟩
@@ -429,7 +420,7 @@ theorem swap_mem_range_of_comm_t : ∀ k ∈ Y ⊔ conjSubgroup t Y, t * k * t�
   have htt : t ^ 2 = 1 := hΛ.sq t ht
   have htt' : t * t = 1 := by rw [← pow_two]; exact htt
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt'
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hk
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hc hk
   obtain ⟨b₀, hb₀, rfl⟩ : ∃ b₀ ∈ Y, b = t * b₀ * t⁻¹ :=
     ⟨t⁻¹ * b * t, (mem_conjSubgroup (g := t) (T := Y) (x := b)).mp hb, by group⟩
   have hua : t * a * t⁻¹ ∈ conjSubgroup t Y := mul_mem_conjSubgroup_iff.mpr ha
@@ -509,21 +500,21 @@ theorem swap_card_eq_two_mul :
     have hcb : (b : Γ) * t = t * (b : Γ) := hΛ.comm _ hb t ht
     have hcomm : conjSubgroup (b : Γ) (conjSubgroup t Y) =
         conjSubgroup t (conjSubgroup (b : Γ) Y) := by
-      rw [← conjSubgroup_mul_sec4, ← conjSubgroup_mul_sec4, hcb]
+      rw [← endgC_conj_mul, ← endgC_conj_mul, hcb]
     rcases swap_orbit hΛ hcs hY ht hne b hb with h | h
     · right
-      refine ⟨Subgroup.mem_subgroupOf.mpr ⟨hb, conjSubgroup_eq_self_iff.mp h⟩, fun hbt => ?_⟩
+      refine ⟨Subgroup.mem_subgroupOf.mpr ⟨hb, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h⟩, fun hbt => ?_⟩
       have h1 : conjSubgroup ((b : Γ) * t) Y = Y :=
-        conjSubgroup_eq_self_iff.mpr (Subgroup.mem_subgroupOf.mp hbt).2
-      rw [conjSubgroup_mul_sec4, hcomm, h] at h1
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_subgroupOf.mp hbt).2
+      rw [endgC_conj_mul, hcomm, h] at h1
       exact hne h1
     · left
-      refine ⟨Subgroup.mem_subgroupOf.mpr ⟨Λ.mul_mem hb ht, conjSubgroup_eq_self_iff.mp ?_⟩,
+      refine ⟨Subgroup.mem_subgroupOf.mpr ⟨Λ.mul_mem hb ht, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_⟩,
         fun hbN => ?_⟩
       · show conjSubgroup ((b : Γ) * t) Y = Y
-        rw [conjSubgroup_mul_sec4, hcomm, h, htt]
+        rw [endgC_conj_mul, hcomm, h, htt]
       · have h1 : conjSubgroup (b : Γ) Y = Y :=
-          conjSubgroup_eq_self_iff.mpr (Subgroup.mem_subgroupOf.mp hbN).2
+          LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_subgroupOf.mp hbN).2
         rw [h1] at h
         exact hne h.symm
   have h1 := Subgroup.index_mul_card (H := (Λ ⊓ Subgroup.normalizer (Y : Set Γ)).subgroupOf Λ)
@@ -533,14 +524,14 @@ theorem swap_card_eq_two_mul :
 omit hΛ ht in
 theorem swap_range_isSimpleGroup :
     IsSimpleGroup ↥(swapChi Y t (swap_comm hY hne)).range := by
-  have := isSimpleGroup_of_center_eq_bot hY (hcs Y hY)
+  have := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hY (hcs Y hY)
   exact (MulEquiv.isSimpleGroup_congr (MonoidHom.ofInjective
     (swapChi_injective (swap_comm hY hne) (swap_inf_eq_bot hcs hY hne)))).mp inferInstance
 
 omit hΛ ht in
 theorem swap_range_nonabelian :
     ∃ a b : ↥(swapChi Y t (swap_comm hY hne)).range, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hY
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hY
   let e := MonoidHom.ofInjective (swapChi_injective (swap_comm hY hne)
     (swap_inf_eq_bot hcs hY hne))
   exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul]; exact h))⟩

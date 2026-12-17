@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL319Triple
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL319ShapeG
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL319CanonA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

@@ -44,10 +44,6 @@ theorem f0_vecOf (m n : ℕ) : f0 (vecOf m) (vecOf n) = if f0b m n then 1 else 0
   revert A B C
   decide
 
-theorem eq_false_of_ite {b : Bool} (h : (if b then (1 : ZMod 2) else 0) = 0) : b = false := by
-  revert h
-  cases b <;> decide
-
 theorem q0b_of_q0 {n : ℕ} (h : q0 (vecOf n) = 1) : q0b n = true := by
   rw [q0_vecOf] at h
   by_contra hn
@@ -109,7 +105,7 @@ theorem orth_fv {a b a' b' : Fin 4} {j j' : Fin 6} {k k' : ZMod 3}
   obtain ⟨h1, h2⟩ := h
   rw [fv_eq, fv_eq, f0_vecOf] at h1
   rw [fv_eq, fv_eq, ← vecOf_theta0N (uc_theta a b j k).1, f0_vecOf] at h2
-  exact ⟨eq_false_of_ite h1, eq_false_of_ite h2⟩
+  exact ⟨CFSG.GF2Type.Smith1979.GammaU.eq_false_of_ite h1, CFSG.GF2Type.Smith1979.GammaU.eq_false_of_ite h2⟩
 
 theorem pair1 {a a' : Fin 4} {j j' : Fin 6} (hj : (j : ℕ) < 3) (hj' : (j' : ℕ) < 3)
     {k k' : ZMod 3} (h : Orth (fv a 0 j k) (fv a' 0 j' k')) : a = a' ∧ j ≠ j' :=
@@ -148,10 +144,6 @@ theorem omegaPow_cancel : ∀ (a b : ZMod 3) (p : ZMod 2 × ZMod 2), p ≠ 0 →
 theorem omegaPow_unit_hi_succ :
     ∀ k : ZMod 3, omegaPow k (0, 1) = omegaPow (k + 1) (1, 0) := by
   decide
-
-theorem f0_map {g : G12} (hg : g ∈ gammaU) (u v : V12) : f0 (g u) (g v) = f0 u v := by
-  rw [← polar_q0, ← polar_q0, QuadraticMap.polar, QuadraticMap.polar, ← map_add,
-    (mem_gammaU.1 hg).1, (mem_gammaU.1 hg).1, (mem_gammaU.1 hg).1]
 
 theorem f0_pairVec_ne {i i' : Fin 6} (h : i ≠ i') (p q : ZMod 2 × ZMod 2) :
     f0 (pairVec i p) (pairVec i' q) = 0 := by

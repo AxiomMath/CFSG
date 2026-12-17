@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem3_2
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem4_1
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -76,76 +77,6 @@ public lemma thompsonCenter_isMulCommutative (P : Subgroup G) :
       (show (thompsonCenter (G := G) P : Set G) ⊆ (thompsonSubgroup (G := G) P : Set G) from
         hle_left)
 
-/-- Conjugation by a normalizer element preserves `A(P)`: if `g ∈ N_G(P)`, then the map
-`A ↦ A^g` is a bijection of `A(P)` onto itself. -/
-private lemma thompsonSubgroup_map_conj_of_normalizer (P : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (P : Set G)) :
-    (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom =
-      thompsonSubgroup (G := G) P := by
-  classical
-  let e : G ≃* G := MulAut.conj g
-  let e' : G ≃* G := MulAut.conj (g⁻¹ : G)
-  have hg' : (P : Subgroup G).map e.toMonoidHom = P :=
-    (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg
-  have hg'inv : g⁻¹ ∈ Subgroup.normalizer (P : Set G) :=
-    (Subgroup.normalizer (P : Set G)).inv_mem hg
-  have hg'inv' : (P : Subgroup G).map e'.toMonoidHom = P :=
-    (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg'inv
-  have himage :
-      (MulEquiv.mapSubgroup e) '' thompsonAbelianSubgroups (G := G) P =
-        thompsonAbelianSubgroups (G := G) P := by
-    ext B
-    constructor
-    · rintro ⟨A, hA, rfl⟩
-      refine ⟨?_, ?_, ?_⟩
-      · change A.map e.toMonoidHom ≤ P
-        exact (Subgroup.map_mono hA.1).trans hg'.le
-      · let : IsMulCommutative A := hA.2.1
-        exact Subgroup.map_isMulCommutative (H := A) e.toMonoidHom
-      · intro C hC hCcomm
-        have hCpre_le : C.map e'.toMonoidHom ≤ P :=
-          (Subgroup.map_mono hC).trans hg'inv'.le
-        have hCpre_comm : IsMulCommutative (C.map e'.toMonoidHom) := by
-          infer_instance
-        have hAmax := hA.2.2 (C.map e'.toMonoidHom) hCpre_le hCpre_comm
-        calc
-          Nat.card C = Nat.card (C.map e'.toMonoidHom) := by
-            symm
-            exact Subgroup.card_map_of_injective (K := C) e'.injective
-          _ ≤ Nat.card A := hAmax
-          _ = Nat.card (A.map e.toMonoidHom) := by
-            symm
-            exact Subgroup.card_map_of_injective (K := A) e.injective
-    · intro hB
-      refine ⟨B.map e'.toMonoidHom, ?_, ?_⟩
-      · refine ⟨?_, ?_, ?_⟩
-        · exact (Subgroup.map_mono hB.1).trans hg'inv'.le
-        · let : IsMulCommutative B := hB.2.1
-          exact Subgroup.map_isMulCommutative (H := B) e'.toMonoidHom
-        · intro C hC hCcomm
-          have hCpre_le : C.map e.toMonoidHom ≤ P :=
-            (Subgroup.map_mono hC).trans hg'.le
-          have hCpre_comm : IsMulCommutative (C.map e.toMonoidHom) := by
-            infer_instance
-          have hBmax := hB.2.2 (C.map e.toMonoidHom) hCpre_le hCpre_comm
-          calc
-            Nat.card C = Nat.card (C.map e.toMonoidHom) := by
-              symm
-              exact Subgroup.card_map_of_injective (K := C) e.injective
-            _ ≤ Nat.card B := hBmax
-            _ = Nat.card (B.map e'.toMonoidHom) := by
-              symm
-              exact Subgroup.card_map_of_injective (K := B) e'.injective
-      · ext x
-        simp [e, e', mul_assoc]
-  calc
-    (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom
-        = (MulEquiv.mapSubgroup e) (sSup (thompsonAbelianSubgroups (G := G) P)) := rfl
-    _ = sSup ((MulEquiv.mapSubgroup e) '' thompsonAbelianSubgroups (G := G) P) := by
-      simp
-    _ = thompsonSubgroup (G := G) P := by
-      simpa [thompsonSubgroup] using congrArg sSup himage
-
 /-- If `P` is a subgroup of `G`, then `N_G(P) ≤ N_G(J(P))`: `J(P)` is characteristic in `P`. -/
 public lemma normalizer_le_normalizer_of_thompsonSubgroup (P : Subgroup G) :
     Subgroup.normalizer (P : Set G) ≤
@@ -153,154 +84,9 @@ public lemma normalizer_le_normalizer_of_thompsonSubgroup (P : Subgroup G) :
   intro g hg
   exact (Subgroup.mem_normalizer_iff_map_conj_eq).2 (thompsonSubgroup_map_conj_of_normalizer P hg)
 
-/-- If `P` is a subgroup of `G`, then `N_G(J(P)) ≤ N_G(Z(J(P)))`: `Z(J(P))` is
-characteristic in `J(P)`. -/
-public lemma normalizer_le_normalizer_of_thompsonCenter (P : Subgroup G) :
-    Subgroup.normalizer ((thompsonSubgroup (G := G) P : Subgroup G) : Set G) ≤
-      Subgroup.normalizer ((thompsonCenter (G := G) P : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hJ : (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom =
-      thompsonSubgroup (G := G) P :=
-    (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg
-  have hcen : (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)).map
-      (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G) := by
-    rw [map_centralizer_eq_of_equiv (G := G) (G' := G) (e := MulAut.conj g)
-      (P := thompsonSubgroup (G := G) P), hJ]
-  calc
-    (thompsonCenter (G := G) P).map (MulAut.conj g).toMonoidHom
-        = ((thompsonSubgroup (G := G) P ⊓
-            Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)) : Subgroup G).map
-            (MulAut.conj g).toMonoidHom := rfl
-    _ = (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom ⊓
-        (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)).map
-          (MulAut.conj g).toMonoidHom := by
-          exact Subgroup.map_inf (thompsonSubgroup (G := G) P)
-            (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G))
-            (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
-    _ = thompsonCenter (G := G) P := by
-      rw [hJ, hcen]
-      rfl
-
 /-! ## Lemma 3.5(a) for arbitrary subgroups -/
 
-/-- If `A ∈ A(P)` then `Z(J(P)) ≤ A`. -/
-private lemma lemma3_5a [Finite G] {P A : Subgroup G}
-    (hA : A ∈ thompsonAbelianSubgroups (G := G) P) :
-    thompsonCenter (G := G) P ≤ A := by
-  classical
-  let Z := thompsonCenter (G := G) P
-  have hZ_le_P : Z ≤ P := thompsonCenter_le (G := G) P
-  have hZ_cent_J : Z ≤ Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G) := by
-    exact inf_le_right
-  have hA_le_J : A ≤ thompsonSubgroup (G := G) P := by
-    exact le_sSup hA
-  have hZA_comm : IsMulCommutative ((Z ⊔ A : Subgroup G)) := by
-    rw [Subgroup.sup_eq_closure]
-    let : IsMulCommutative Z := thompsonCenter_isMulCommutative (G := G) P
-    let : IsMulCommutative A := hA.2.1
-    refine Subgroup.isMulCommutative_closure (k := ((Z : Subgroup G) : Set G) ∪ ((A : Subgroup G) : Set G)) (Set.Pairwise.of_forall₂ ?_)
-    intro y hy z hz
-    show y * z = z * y
-    rcases hy with hyZ | hyA
-    · rcases hz with hzZ | hzA
-      · exact setLike_mul_comm (s := Z) hyZ hzZ
-      · exact (Subgroup.mem_centralizer_iff.mp (hZ_cent_J hyZ) z (hA_le_J hzA)).symm
-    · rcases hz with hzZ | hzA
-      · exact Subgroup.mem_centralizer_iff.mp (hZ_cent_J hzZ) y (hA_le_J hyA)
-      · exact setLike_mul_comm (s := A) hyA hzA
-  have hZA_le_P : Z ⊔ A ≤ P := sup_le hZ_le_P hA.1
-  have hcard : Nat.card (Z ⊔ A : Subgroup G) ≤ Nat.card A :=
-    hA.2.2 (Z ⊔ A : Subgroup G) hZA_le_P hZA_comm
-  have hA_le_ZA : A ≤ Z ⊔ A := le_sup_right
-  have hZA_eq_A : A = Z ⊔ A := Subgroup.eq_of_le_of_card_ge hA_le_ZA hcard
-  exact hZA_eq_A ▸ le_sup_left
-
 /-! ## Sylow subgroups of normal subgroups and the Frattini argument -/
-
-/-- If `N ⊴ G` and `S ∈ Syl_p G`, then `S ∩ N` (viewed as a subgroup of `N`) is a Sylow
-`p`-subgroup of `N`: the standard "Sylow ∩ normal = Sylow of normal". -/
-private lemma sylow_subgroupOf_normal {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite G]
-    (S : Sylow p G) (N : Subgroup G) [N.Normal] :
-    ∃ P : Sylow p (↥N), (P : Subgroup (↥N)).map N.subtype = (S : Subgroup G) ⊓ N := by
-  classical
-  let T : Subgroup (↥N) := (S : Subgroup G).subgroupOf N
-  have hT_map : T.map N.subtype = (S : Subgroup G) ⊓ N := by
-    simp [T, Subgroup.subgroupOf_map_subtype]
-  have hT_p : IsPGroup p T := by
-    intro x
-    let xs : ↥(S : Subgroup G) := ⟨x.1.1, x.2⟩
-    rcases (S.isPGroup xs) with ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa [Subgroup.coe_pow] using congrArg Subtype.val hn
-  have hT_max : ∀ {Q : Subgroup (↥N)}, IsPGroup p Q → T ≤ Q → Q = T := by
-    intro Q hQ hTQ
-    let QG : Subgroup G := Q.map N.subtype
-    have hQG_p : IsPGroup p QG := IsPGroup.map hQ N.subtype
-    obtain ⟨T', hQ_le_T'⟩ := IsPGroup.exists_le_sylow hQG_p
-    obtain ⟨x, hx⟩ : ∃ x : G, x • S = T' := MulAction.exists_smul_eq G S T'
-    have hQG_le_xS : QG ≤ ((x • S : Sylow p G) : Subgroup G) := by
-      simpa [hx] using hQ_le_T'
-    have hQGx_le_S : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ (S : Subgroup G) := by
-      calc
-        QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom
-            ≤ ((x • S : Sylow p G) : Subgroup G).map (MulAut.conj (x⁻¹ : G)).toMonoidHom :=
-              Subgroup.map_mono hQG_le_xS
-        _ = (S : Subgroup G) := by
-          rw [sylow_smul_subgroup_eq_map_conj x S]
-          calc
-            ((S : Subgroup G).map (MulAut.conj (x : G)).toMonoidHom).map
-                (MulAut.conj (x⁻¹ : G)).toMonoidHom
-                = (S : Subgroup G).map
-                    ((MulAut.conj (x⁻¹ : G)).toMonoidHom.comp (MulAut.conj (x : G)).toMonoidHom) := by
-                      rw [Subgroup.map_map]
-            _ = (S : Subgroup G) := by
-              ext g
-              simp [MulAut.conj_apply, mul_assoc]
-    have hQGx_le_N : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ N := by
-      have hNinv : N.map (MulAut.conj (x⁻¹ : G)).toMonoidHom = N := by
-        have hxN : x⁻¹ ∈ Subgroup.normalizer (N : Set G) :=
-          (Subgroup.normalizer_eq_top_iff.mpr (inferInstance : N.Normal)) ▸ trivial
-        exact (Subgroup.mem_normalizer_iff_map_conj_eq).1 hxN
-      calc
-        QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom
-            ≤ N.map (MulAut.conj (x⁻¹ : G)).toMonoidHom := by
-              exact Subgroup.map_mono (by
-                intro y hy
-                rcases Subgroup.mem_map.mp hy with ⟨n, hn, rfl⟩
-                exact n.2)
-        _ = N := hNinv
-    have hQGx_le_T : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ T.map N.subtype := by
-      rw [hT_map]
-      exact le_inf hQGx_le_S hQGx_le_N
-    have hcard_Q_le_T : Nat.card Q ≤ Nat.card T := by
-      calc
-        Nat.card Q = Nat.card QG := by
-          symm
-          exact Subgroup.card_map_of_injective (K := Q) (f := N.subtype) N.subtype_injective
-        _ = Nat.card (QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom) := by
-          symm
-          exact Subgroup.card_map_of_injective (K := QG) (f := (MulAut.conj (x⁻¹ : G)).toMonoidHom)
-            (MulAut.conj (x⁻¹ : G)).injective
-        _ ≤ Nat.card (T.map N.subtype) := Subgroup.card_le_of_le hQGx_le_T
-        _ = Nat.card T := by
-          exact Subgroup.card_map_of_injective (K := T) (f := N.subtype) N.subtype_injective
-    have hTQ_map_le : T.map N.subtype ≤ QG := Subgroup.map_mono hTQ
-    have hcard_QT : Nat.card QG ≤ Nat.card (T.map N.subtype) := by
-      calc
-        Nat.card QG = Nat.card Q := by
-          exact Subgroup.card_map_of_injective (K := Q) (f := N.subtype) N.subtype_injective
-        _ ≤ Nat.card T := hcard_Q_le_T
-        _ = Nat.card (T.map N.subtype) := by
-          symm
-          exact Subgroup.card_map_of_injective (K := T) (f := N.subtype) N.subtype_injective
-    have hTQ_map_eq : T.map N.subtype = QG := Subgroup.eq_of_le_of_card_ge hTQ_map_le hcard_QT
-    apply (Subgroup.map_injective (f := N.subtype) N.subtype_injective)
-    simpa [QG] using hTQ_map_eq.symm
-  refine ⟨⟨T, hT_p, fun {Q} hQ hTQ => (hT_max (Q := Q) hQ hTQ).le⟩, hT_map⟩
 
 /-- The Frattini argument: if `L ⊴ G` and `S ∈ Syl_p G`, then `G = L·N_G(L ∩ S)`;
 here `L ∩ S` is the Sylow `p`-subgroup of `L` supplied by `sylow_subgroupOf_normal`.

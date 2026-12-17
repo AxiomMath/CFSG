@@ -103,7 +103,7 @@ theorem f4B2_fixed_iff {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ Nat.card k) (n 
     ⟨baseChangeGL Fr (g : ModGL Tag.F4 L), baseChangeGL_mem_subsystemGroup Fr g.2⟩ with hΦg
   have hΦ : Units.map (entrywiseHom Fr) (g : ModGL Tag.F4 L) =
       baseChangeGL Fr (g : ModGL Tag.F4 L) :=
-    units_map_entrywiseHom_eq_baseChangeGL_self Fr _
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL Fr _
   have hmat : (((f4B2Equiv L Φg : f4SpGroup L) : GL (Fin 4) L) : Matrix (Fin 4) (Fin 4) L) =
       ((f4B2Equiv L g : f4SpGroup L) : GL (Fin 4) L).val.map (· ^ Nat.card k) := by
     have h := f4B2Equiv_baseChangeGL Fr g

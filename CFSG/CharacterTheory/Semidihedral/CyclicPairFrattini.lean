@@ -460,3 +460,82 @@ theorem matrixCoordinateAction_inversion_ne_one (ell : ℕ) [Fact ell.Prime]
   simpa only [matrixCoordinateAction_toLin, map_one] using hv
 
 end CFSG.Semidihedral.CyclicPairFrattini
+
+end
+
+namespace CFSG.KC.TwD5R
+
+public theorem _root_.CFSG.StandardType.l05nEE_two_cast : (2 : ZMod 3) = -1 := by decide
+
+end CFSG.KC.TwD5R
+
+namespace CFSG.StandardType
+
+public lemma l05nEE_det_of_kernel {p : ℕ} [Fact p.Prime]
+    (a1x a1z a2x a2z lam mu : ZMod p) (hlm : lam ≠ 0 ∨ mu ≠ 0)
+    (h1 : lam * a1x + mu * a1z = 0) (h2 : lam * a2x + mu * a2z = 0) :
+    a1x * a2z = a1z * a2x := by
+  have hD1 : lam * (a1x * a2z - a1z * a2x) = 0 := by
+    have h : a2z * (lam * a1x + mu * a1z) - a1z * (lam * a2x + mu * a2z) = 0 := by
+      rw [h1, h2, mul_zero, mul_zero, sub_zero]
+    have heq : lam * (a1x * a2z - a1z * a2x) =
+        a2z * (lam * a1x + mu * a1z) - a1z * (lam * a2x + mu * a2z) := by
+      ring
+    rw [heq, h]
+  have hD2 : mu * (a1x * a2z - a1z * a2x) = 0 := by
+    have h : a1x * (lam * a2x + mu * a2z) - a2x * (lam * a1x + mu * a1z) = 0 := by
+      rw [h2, h1, mul_zero, mul_zero, sub_zero]
+    have heq : mu * (a1x * a2z - a1z * a2x) =
+        a1x * (lam * a2x + mu * a2z) - a2x * (lam * a1x + mu * a1z) := by
+      ring
+    rw [heq, h]
+  have hD : a1x * a2z - a1z * a2x = 0 := by
+    rcases hlm with hl | hm
+    · exact (mul_eq_zero.mp hD1).resolve_left hl
+    · exact (mul_eq_zero.mp hD2).resolve_left hm
+  exact sub_eq_zero.mp hD
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.HypE27
+
+public theorem _root_.CFSG.StandardType.QTwo.zmod3_eq_zero_of_eq_neg (x : ZMod 3) (h : x = -x) : x = 0 := by
+  revert x h
+  decide
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.HypE27
+
+namespace CFSG.LargeExtraspecial.AS35W
+
+public theorem nonzero_three : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = -1 := by decide
+
+end CFSG.LargeExtraspecial.AS35W
+
+namespace CFSG.StandardType.QTwo
+
+public lemma p9uRMD_if_decide_neg_one {x : ZMod 3} (hx : x = 1 ∨ x = -1) :
+    (if decide (x = -1) = true then (-1 : ZMod 3) else 1) = x := by
+  rcases hx with h | h
+  · rw [h]
+    decide +kernel
+  · rw [h]
+    decide +kernel
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4
+open CFSG
+open QuaternionGroup
+
+public theorem quaternionGroup_a_inv {n : ℕ} (i : ZMod (2 * n)) :
+    (a i : QuaternionGroup n)⁻¹ = a (-i) := rfl
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4
+
+namespace CFSG.KC.TwD5R
+
+public theorem _root_.CFSG.StandardType.QTwo.p9uRMS_sign_mul {a b : ZMod 3} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
+    a * b = 1 ∨ a * b = -1 := by
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> decide
+
+end CFSG.KC.TwD5R

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRConc
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwistedTorus
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -228,7 +229,7 @@ theorem card_le_pow_add_two_twistedE6 {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     RingEquiv.ext fun c => (hσ c).trans (unitaryInvolution_apply K Q.p Q.exponent c).symm
   subst hσ'
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hZX : Subgroup.center ↥(twistedE6RootGroup K (unitaryInvolution K Q.p Q.exponent)) = ⊥ :=
     center_graphFixedRootGroup_eq_bot (unitaryInvolution K Q.p Q.exponent).surjective
   have h := card_le_pow_add_two_of_hom hp hS hperf hB hBC (ec.symm.trans e.symm) hZX Θ hΘ

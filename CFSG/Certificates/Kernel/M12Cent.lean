@@ -4,6 +4,7 @@ module
 public import Certificates.Data.Kernel.M12Cent
 public import CFSG.Certificates.Kernel.ConjKeys
 public import CFSG.RankThree.PartTwo.Toolkit.M12LocalGroups
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -70,22 +71,6 @@ theorem idx_eq_of_incr {l : List ℕ} (h : incr l = true) {i j : ℕ} (hi : i < 
     (hj : j < l.length) (he : l[i] = l[j]) : i = j :=
   ((pairwise_of_incr h).nodup.getElem_inj_iff).1 he
 
-theorem card_centralizer_conj {X : Type*} [Group X] (c g : X) :
-    Nat.card (centralizer ({c * g * c⁻¹} : Set X)) = Nat.card (centralizer ({g} : Set X)) := by
-  refine Nat.card_congr
-    { toFun := fun u => ⟨c⁻¹ * u * c, mem_centralizer_singleton_iff.2 ?_⟩
-      invFun := fun u => ⟨c * u * c⁻¹, mem_centralizer_singleton_iff.2 ?_⟩
-      left_inv := fun u => Subtype.ext (by simp only; group)
-      right_inv := fun u => Subtype.ext (by simp only; group) }
-  · have hu := mem_centralizer_singleton_iff.1 u.2
-    calc c⁻¹ * u * c * g = c⁻¹ * (u * (c * g * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * g * c⁻¹ * u) * c := by rw [hu]
-      _ = g * (c⁻¹ * u * c) := by group
-  · have hu := mem_centralizer_singleton_iff.1 u.2
-    calc c * u * c⁻¹ * (c * g * c⁻¹) = c * (u * g) * c⁻¹ := by group
-      _ = c * (g * u) * c⁻¹ := by rw [hu]
-      _ = c * g * c⁻¹ * (c * u * c⁻¹) := by group
-
 variable {g : G12} {S W C R : List (List ℕ)}
 
 theorem card_centralizer_self
@@ -148,7 +133,7 @@ theorem card_centralizer_of_centCheck
   · exact absurd (eq_iff_tbl.2 (h1.trans tblG_one.symm)) hv1
   · obtain ⟨w, -, hw⟩ := List.any_eq_true.1 hR
     rw [beq_iff_eq, ← tbl_wG_conj] at hw
-    rw [← eq_iff_tbl.2 hw, card_centralizer_conj]
+    rw [← eq_iff_tbl.2 hw, natCard_centralizer_conj]
     exact card_centralizer_self h
 
 end CFSG.KC.M12Cent

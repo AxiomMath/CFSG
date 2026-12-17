@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.A45Cls.Kit
 public import Certificates.Kernel.A45Cls.Checks2
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -17,7 +18,7 @@ local notation "P45" => Equiv.Perm (Fin 45)
 theorem invFixK_iff {f P : ℕ} {g : P45} (hP : PRep 45 6 P g) :
     invFixK 45 6 f P = true ↔ (g * g = 1 ∧ g ≠ 1) ∧ fixC g = f := by
   unfold invFixK
-  rw [bAnd_iff, isInvK_iff hn45 hP, fixK_eq hP, Nat.beq_eq, orderOf_eq_prime_iff, sq]
+  rw [bAnd_iff, isInvK_iff CFSG.KC.Pk442010.hn45' hP, fixK_eq hP, Nat.beq_eq, orderOf_eq_prime_iff, sq]
 
 theorem fix_of_tauFix {m : ℕ} (h : tauFix m = 1152) : m = 13 := by
   unfold tauFix at h
@@ -36,8 +37,8 @@ theorem tA_facts : Certificates.P43Twin.tA () ∈ A ∧
     rw [← bt]
     exact prep_cOf _
   obtain ⟨hw, hmem⟩ := prep_root 0 (by norm_num)
-  have e := prep_eq hp hw
-  have hi := (isInvK_iff hn45 hp).1 (allN_spec rootInv 0 (by norm_num))
+  have e := Suz27216.suzPrep_eq hp hw
+  have hi := (isInvK_iff CFSG.KC.Pk442010.hn45' hp).1 (allN_spec rootInv 0 (by norm_num))
   rw [orderOf_eq_prime_iff, sq] at hi
   exact ⟨e ▸ hmem, hi⟩
 
@@ -50,8 +51,8 @@ theorem tB_facts : Certificates.P43Twin.tB () ∈ A ∧
     rw [← bt]
     exact prep_cOf _
   obtain ⟨hw, hmem⟩ := prep_root 1 (by norm_num)
-  have e := prep_eq hp hw
-  have hi := (isInvK_iff hn45 hp).1 (allN_spec rootInv 1 (by norm_num))
+  have e := Suz27216.suzPrep_eq hp hw
+  have hi := (isInvK_iff CFSG.KC.Pk442010.hn45' hp).1 (allN_spec rootInv 1 (by norm_num))
   rw [orderOf_eq_prime_iff, sq] at hi
   exact ⟨e ▸ hmem, hi⟩
 
@@ -128,17 +129,17 @@ theorem card_cent_mul_of_1152 {a b : P45} (ha : a ∈ A)
     apply hab
     rw [eb, h]
   have hchk := allN_spec prodA i (by rw [orders.2.2.2.2.2.2.2.2.2.2.1]; exact hi)
-  rw [strictB_eq', Bool.or_eq_true] at hchk
+  rw [CFSG.KS.PF.strictB_eqP, Bool.or_eq_true] at hchk
   have hu : invFixK 45 6 13 (CA.T i) = true := (invFixK_iff hp).2 ⟨⟨hb'2, hb'1⟩, hfix⟩
   have hn : (!Nat.beq (CA.T i) (KA.T KA.r0)) = true := by
     rw [Bool.not_eq_true']
     cases e : Nat.beq (CA.T i) (KA.T KA.r0)
     · rfl
-    · exact absurd (prep_eq hp (Nat.eq_of_beq_eq_true e ▸ ht)) hne
+    · exact absurd (Suz27216.suzPrep_eq hp (Nat.eq_of_beq_eq_true e ▸ ht)) hne
   rcases hchk with h | h
   · rw [(bAnd_iff _ _).2 ⟨hu, hn⟩] at h
     exact absurd h (by decide)
-  · obtain ⟨⟨hq2, hq1⟩, hq5⟩ := (invFixK_iff (prep_pcomp hn45 hp ht)).1 h
+  · obtain ⟨⟨hq2, hq1⟩, hq5⟩ := (invFixK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hp ht)).1 h
     have hqA : b' * t ∈ A := mul_mem hb'A tA_facts.1
     have e : g * b' * g⁻¹ * (g * t * g⁻¹) = g * (b' * t) * g⁻¹ := by group
     rw [eb, e, card_cent_conj hg, card_cent_eq hqA hq2 hq1, hq5]

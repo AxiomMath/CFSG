@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3KBTriple
 public import CFSG.ClassicalInvolution.Q3.Q3NGGen
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

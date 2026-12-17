@@ -33,7 +33,7 @@ theorem conjStepThenK_sound (P : ℕ → Prop) (G Gi : ℕ → ℕ) (k : List �
     have e : conjStepThenK G Gi ((p, j) :: steps) k acc = andB (Nat.blt p (lenN acc))
         (letB (mulB (mulB (G j) (nthV acc p)) (Gi j)) fun y =>
           andB (notB (memN y acc)) (conjStepThenK G Gi steps k (snocN acc y))) := rfl
-    rw [e, letB_eq', andB_eq', andB_eq', Bool.and_eq_true, Bool.and_eq_true, notB_eq',
+    rw [e, letB_eq', andB_eq', andB_eq', Bool.and_eq_true, Bool.and_eq_true, LQT.Cov.Parse.notB_eq',
       Bool.not_eq_true', Nat.blt_eq, lenN_eq_length] at h
     obtain ⟨hp, hmem, hrest⟩ := h
     have hy : mulB (mulB (G j) (nthV acc p)) (Gi j) ∉ acc := by
@@ -92,7 +92,7 @@ theorem mulStepK_sound (P : ℕ → Prop) (G : ℕ → ℕ) (n : ℕ) (k : List 
         (Nat.blt p (lenN acc)) (letB (mulB (nthV acc p) (G j)) fun y =>
           andB (notB (memN y acc)) (mulStepK G n steps k (snocN acc y)))) := rfl
     rw [e, letB_eq', andB_eq', andB_eq', andB_eq', Bool.and_eq_true, Bool.and_eq_true,
-      Bool.and_eq_true, notB_eq', Bool.not_eq_true', Nat.blt_eq, Nat.blt_eq, lenN_eq_length] at h
+      Bool.and_eq_true, LQT.Cov.Parse.notB_eq', Bool.not_eq_true', Nat.blt_eq, Nat.blt_eq, lenN_eq_length] at h
     obtain ⟨hj, hp, hmem, hrest⟩ := h
     have hy : mulB (nthV acc p) (G j) ∉ acc := by
       rw [← memN_eq_true_iff, hmem]
@@ -295,7 +295,7 @@ theorem length_le_ncard [Finite H] {L : List ℕ} (hnd : L.Nodup) {S : Set H}
 include hinj in
 theorem ordB_sound {a p : ℕ} {x : H} (ha : R a x) (h : ordB a p = true) : x ^ p = 1 ∧ x ≠ 1 := by
   unfold ordB at h
-  rw [letB_eq', andB_eq', Bool.and_eq_true, notB_eq', Bool.not_eq_true', Nat.beq_eq] at h
+  rw [letB_eq', andB_eq', Bool.and_eq_true, LQT.Cov.Parse.notB_eq', Bool.not_eq_true', Nat.beq_eq] at h
   refine ⟨(hinj (powB_sound R hmul hone ha p) hone).1 h.1, fun e => ?_⟩
   have := (hinj ha hone).2 e
   rw [← Nat.beq_eq, h.2] at this

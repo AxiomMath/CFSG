@@ -11,6 +11,9 @@ public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -42,26 +45,13 @@ theorem adjU_one (hF : UnitaryFieldData p n F) :
     ((1 : Matrix (Fin 3) (Fin 3) F).map hF.bar)ᵀ = 1 := by
   rw [Matrix.map_one _ (map_zero hF.bar) (map_one hF.bar), Matrix.transpose_one]
 
-theorem three_ne_zero_of_cube_rootU {ω : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : (3 : F) ≠ 0 := by
-  intro h
-  apply hω1
-  have h' : (ω - 1) ^ 3 = 0 := by linear_combination hω3 + (ω - ω ^ 2) * h
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h')
-
-theorem cube_root_sq_add_eq_zeroU {ω : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
-    ω ^ 2 + ω + 1 = 0 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω3
-  rcases mul_eq_zero.1 h with h | h
-  · exact absurd (sub_eq_zero.1 h) hω1
-  · exact h
-
 theorem exists_isom_commute_det_eq_aux (hF : UnitaryFieldData p n F)
     {S : Matrix (Fin 3) (Fin 3) F} (hS3 : S ^ 3 = 1) (hdet : S.det = 1) (hns : ∀ r : F, S ≠ r • 1)
     (hSu : (S.map hF.bar)ᵀ * S = 1) {ω : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
     {μ : F} (hμ : hF.bar μ * μ = 1) :
     ∃ Z : Matrix (Fin 3) (Fin 3) F, Z * S = S * Z ∧ Z.det = μ ∧ (Z.map hF.bar)ᵀ * Z = 1 := by
-  have h3 : (3 : F) ≠ 0 := three_ne_zero_of_cube_rootU hω3 hω1
-  have hωs := cube_root_sq_add_eq_zeroU hω3 hω1
+  have h3 : (3 : F) ≠ 0 := twThree_ne_zero hω3 hω1
+  have hωs := kds_quad hω3 hω1
   obtain ⟨P, hP, hSP⟩ := exists_eigenbasis hS3 hdet hns hω3 hω1
   have hPdet : P.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det P).1 hP).ne_zero
   have hS3' : S * (S * S) = 1 := by rw [← pow_three]; exact hS3
@@ -188,7 +178,7 @@ theorem exists_isom_commute_det_eq (h3 : 3 ∣ p ^ n + 1) {S : unitarySU p n F 3
       ring
     rw [hF.card_eq_sq, hsq]
     exact Dvd.dvd.mul_right h3 _
-  obtain ⟨ω, hω3, hω1⟩ := exists_primitive_cube_root h3card
+  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_unity h3card
   have hμ' : hF.bar (μ : F) * (μ : F) = 1 := by
     rw [mul_comm, ← UnitaryFieldData.norm, hF.norm_eq_pow, ← Units.val_pow_eq_pow_val,
       (mem_rootsOfUnity _ _).1 hμ, Units.val_one]

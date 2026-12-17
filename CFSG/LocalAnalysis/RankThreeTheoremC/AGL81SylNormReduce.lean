@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenThreeInspection
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81SylNormW
 public import CFSG.GroupTheory.PCore.QuotMulAut
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_mulAut_of_sylAct {A : Type} [Group A] [Finite A] {P : Subgroup A}
       rw [Subgroup.coe_mul, Subgroup.coe_inv,
         Subgroup.normalizerMonoidHom_apply_apply_coe]
     have hmem : b * w * b⁻¹ * w⁻¹ ∈ pCoreOf 2 P := by
-      have h1 := (CFSG.mem_openPCoreOf_iff (p := 2)
+      have h1 := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2)
         ((α₀ ⟨w, hw⟩) * (⟨w, hw⟩ : ↥P)⁻¹)).2 hpc
       rwa [hcoe] at h1
     exact hwc hmem
@@ -121,6 +122,6 @@ theorem exists_mulAut_of_sylAct {A : Type} [Group A] [Finite A] {P : Subgroup A}
 
 theorem pCore_two_eq_bot_of_mulEquiv {A : Type} [Group A] [Finite A] {P : Subgroup A}
     {Q : Type} [Group Q] (e : ↥P ⧸ CFSG.pCore 2 ↥P ≃* Q) : CFSG.pCore 2 Q = ⊥ := by
-  rw [← CFSG.pCore_map_iso 2 e, pCore_quotient_pCore_eq_bot', Subgroup.map_bot]
+  rw [← CFSG.pCore_map_iso 2 e, Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot, Subgroup.map_bot]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree

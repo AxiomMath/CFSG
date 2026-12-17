@@ -135,3 +135,130 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Mathieu
 end CFSG.KS.Raw
 
 end
+
+namespace CertificateChecks.KernelHeLoc.Seven
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem dihSz : szOK 8330 14 = true := by decide
+
+end CertificateChecks.KernelHeLoc.Seven
+
+namespace CertificateChecks.KernelLC.CF23Suz
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem szOK1782 : szOK 1782 11 = true := rfl
+
+end CertificateChecks.KernelLC.CF23Suz
+
+namespace CFSG.KC.L34Scan
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem hsz42 : szOK 42 6 = true := by decide
+
+end CFSG.KC.L34Scan
+
+namespace CFSG.KC.J2Sig
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem _root_.CertificateChecks.KernelJ2Fix280.c111603W : szOK 315 9 = true := by decide
+
+end CFSG.KC.J2Sig
+
+namespace CertificateChecks.KernelSpor.OddCore
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSporSch.RuG.dword_zero (D : List (List Int)) (i : Nat) : dword D 0 i = D.getD i [] := by
+  change List.rec (motive := fun _ => Nat → List Int) (fun _ => [])
+    (fun x _ ih i => Nat.rec (motive := fun _ => List Int) x (fun i' _ => ih i') i) D i = _
+  induction D generalizing i with
+  | nil => rfl
+  | cons x xs ih =>
+    cases i with
+    | zero => rfl
+    | succ i => exact ih i
+
+end CertificateChecks.KernelSpor.OddCore
+
+namespace CFSG.KC.Q47K
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem hsz64 : szOK 64 7 = true := by decide
+
+end CFSG.KC.Q47K
+
+namespace CertificateChecks.KernelFi22Rank.Q2
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem _root_.CertificateChecks.KernelFi22Twist.szTX : szOK 3510 12 = true := by decide
+
+end CertificateChecks.KernelFi22Rank.Q2
+
+namespace CFSG.KS.Raw.Orb
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem siftK_succ (n w m nw idn : Nat) (LR TRI : Nat → Nat) (BP d l G : Nat) :
+    siftK n w m nw idn LR TRI BP (d + 1) l G =
+      strictB (LR l) (fun R => strictB (rpos w m nw R (pg w m G (pg w m BP l))) (fun k =>
+        bIf(Nat.blt k (rcnt R), strictB (pcomp n w m (TRI (Nat.add (roff n nw R) k)) G)
+          (siftK n w m nw idn LR TRI BP d (Nat.succ l)), false))) := rfl
+
+end CFSG.KS.Raw.Orb
+
+namespace CFSG.KS.Raw.Orb
+
+public theorem siftK_zero (n w m nw idn : Nat) (LR TRI : Nat → Nat) (BP l G : Nat) :
+    siftK n w m nw idn LR TRI BP 0 l G = bAnd(szOK n w, Nat.beq G idn) := rfl
+
+end CFSG.KS.Raw.Orb
+
+namespace CFSG.KD.D42
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem hn360 : szOK 360 9 = true := by decide
+
+end CFSG.KD.D42
+
+namespace CertificateChecks.KernelFi22Rk.A
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem szM : szOK 243 8 = true := by decide
+
+end CertificateChecks.KernelFi22Rk.A
+
+namespace CertificateChecks.KernelMisc.E7043
+open CFSG
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelEvenBN.szOK1755 : szOK 1755 11 = true := by decide
+
+end CertificateChecks.KernelMisc.E7043
+
+namespace CFSG.KS.Raw
+
+public theorem _root_.CertificateChecks.KernelSpor.CF24.wordK_append (n w m idn : Nat) (S SI : Nat → Nat) (a b : List Int) :
+    wordK n w m idn S SI (a ++ b) = wordK n w m (wordK n w m idn S SI b) S SI a := by
+  induction a with
+  | nil => rfl
+  | cons z a ih =>
+    rw [List.cons_append]
+    unfold wordK at ih ⊢
+    dsimp only
+    rw [ih]
+
+end CFSG.KS.Raw

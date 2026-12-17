@@ -75,10 +75,10 @@ theorem exists_sq_ne (H : Hyp156 M n L D K J Mo V U Y) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hno
   push Not at hno
-  obtain ⟨g, hgV, hgE, hgN⟩ := exists_mem_normalizer_not_mem H.F.V_pgroup H.E_le_V H.E_ne_V
+  obtain ⟨g, hgV, hgE, hgN⟩ := GLS.LU.Local.Five.exists_mem_normalizer_of_lt H.F.V_pgroup H.E_le_V H.E_ne_V
   have hgR : g ∈ R1 V Mo U := mem_inf.mpr ⟨hgV, hgN⟩
   obtain ⟨u, hu, hu1⟩ := H.exists_U_ne
-  have huR : u ∈ R1 V Mo U := H.E_le_R1 (mem_sup_right hu)
+  have huR : u ∈ R1 V Mo U := H.E_le_R1 (Subgroup.mem_sup_right hu)
   have hgu : g * u = u * g := by
     have h1 : (g * u)⁻¹ = g * u := inv_eq_of_mul_eq_one_right (hno _ (mul_mem hgR huR))
     have hg' : g⁻¹ = g := inv_eq_of_mul_eq_one_right (hno g hgR)
@@ -115,7 +115,7 @@ theorem ncard_orbitSet (H : Hyp156 M n L D K J Mo V U Y) {x₀ : X} (hx₀ : x�
           _ = x₀⁻¹ * (k'⁻¹ * (k' * x₀ * k'⁻¹ * m' * m⁻¹) * k') := by rw [h2]
           _ = k'⁻¹ * (m' * m⁻¹) * k'⁻¹⁻¹ := by group
       rw [e]
-      exact mem_sup_left (H.F.Mo_normal _ (inv_mem (H.F.K_le_M hk')) _ (mul_mem hm' (inv_mem hm)))
+      exact Subgroup.mem_sup_left (H.F.Mo_normal _ (inv_mem (H.F.K_le_M hk')) _ (mul_mem hm' (inv_mem hm)))
     have hc1 := H.eq_one_of_conj_mem hx₀ hx₀E hcK hmem
     have hkk : k = k' := (inv_mul_eq_one.mp hc1).symm
     subst hkk
@@ -154,11 +154,11 @@ theorem partition (H : Hyp156 M n L D K J Mo V U Y) {x₀ : X} (hx₀ : x₀ ∈
     · rintro _ rfl
       exact one_mem _
     · rintro x ⟨hx, -⟩
-      exact H.E_le_R1 (mem_sup_left hx)
+      exact H.E_le_R1 (Subgroup.mem_sup_left hx)
     · rintro _ ⟨g, hg, a, ha, -, rfl⟩
-      exact hnorm g hg a (H.E_le_R1 (mem_sup_right ha))
+      exact hnorm g hg a (H.E_le_R1 (Subgroup.mem_sup_right ha))
     · rintro _ ⟨k, hk, m, hm, rfl⟩
-      exact mul_mem (H.K_conj_R1 hk hx₀) (H.E_le_R1 (mem_sup_left hm))
+      exact mul_mem (H.K_conj_R1 hk hx₀) (H.E_le_R1 (Subgroup.mem_sup_left hm))
   have hsq_orbit : ∀ y ∈ orbitSet K Mo x₀, y * y ≠ 1 := by
     rintro _ ⟨k, hk, m, hm, rfl⟩ h1
     rw [H.sq_orbit hx₀ hk hm] at h1
@@ -232,7 +232,7 @@ theorem U_eq_pair (H : Hyp156 M n L D K J Mo V U Y) :
   have hpart := H.partition hx₀ hx₀2
   have hinv : ∀ u ∈ U, u ≠ 1 → u * x₀ * u = x₀⁻¹ := by
     intro u hu hu1
-    have huR : u ∈ R1 V Mo U := H.E_le_R1 (mem_sup_right hu)
+    have huR : u ∈ R1 V Mo U := H.E_le_R1 (Subgroup.mem_sup_right hu)
     have hux : u * x₀ ∈ (R1 V Mo U : Set X) := mul_mem huR hx₀
     rw [hpart] at hux
     have hsq : u * x₀ * (u * x₀) = 1 := by
@@ -242,12 +242,12 @@ theorem U_eq_pair (H : Hyp156 M n L D K J Mo V U Y) :
         have h1 : u * x₀ = 1 := hux
         have e : x₀ = u⁻¹ := eq_inv_of_mul_eq_one_right h1
         rw [e]
-        exact inv_mem (mem_sup_right hu)
+        exact inv_mem (Subgroup.mem_sup_right hu)
       · exfalso
         apply hx₀E
         have e : x₀ = u⁻¹ * (u * x₀) := by group
         rw [e]
-        exact mul_mem (inv_mem (mem_sup_right hu)) (mem_sup_left hux)
+        exact mul_mem (inv_mem (Subgroup.mem_sup_right hu)) (Subgroup.mem_sup_left hux)
       · obtain ⟨g, -, a, ha, -, hga⟩ := hux
         rw [hga]
         calc g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by group
@@ -261,9 +261,9 @@ theorem U_eq_pair (H : Hyp156 M n L D K J Mo V U Y) :
             group
           rw [e]
           have h2 : x₀⁻¹ * u * x₀ ∈ Mo ⊔ U := by
-            have := E_normal_R1 (inv_mem hx₀) (mem_sup_right hu : u ∈ Mo ⊔ U)
+            have := E_normal_R1 (inv_mem hx₀) (Subgroup.mem_sup_right hu : u ∈ Mo ⊔ U)
             rwa [inv_inv] at this
-          exact mul_mem h2 (inv_mem (mem_sup_left hm))
+          exact mul_mem h2 (inv_mem (Subgroup.mem_sup_left hm))
         have hk1 := H.eq_one_of_conj_mem hx₀ hx₀E hk hmem
         rw [hk1] at hkm
         have hum : u = x₀ * m * x₀⁻¹ := by
@@ -327,7 +327,7 @@ variable {M : Subgroup X} {n : ℕ} {L D K J Mo V U Y : Subgroup X}
 theorem orbitSet_subset_R1 (H : Hyp156 M n L D K J Mo V U Y) {x₀ : X} (hx₀ : x₀ ∈ R1 V Mo U) :
     orbitSet K Mo x₀ ⊆ (R1 V Mo U : Set X) := by
   rintro _ ⟨k, hk, m, hm, rfl⟩
-  exact mul_mem (H.K_conj_R1 hk hx₀) (H.E_le_R1 (mem_sup_left hm))
+  exact mul_mem (H.K_conj_R1 hk hx₀) (H.E_le_R1 (Subgroup.mem_sup_left hm))
 
 theorem sq_ne_of_mem_orbitSet (H : Hyp156 M n L D K J Mo V U Y) {x₀ : X} (hx₀ : x₀ ∈ R1 V Mo U)
     (hx₀2 : x₀ * x₀ ≠ 1) {y : X} (hy : y ∈ orbitSet K Mo x₀) : y * y ≠ 1 := by
@@ -400,8 +400,8 @@ theorem conf156 (H : Hyp156 M n L D K J Mo V U Y) :
           rw [mul_assoc, hu₀2, mul_one]
           exact hm
       R₁_le := inf_le_left
-      Mo_le_R₁ := fun x hx => H.E_le_R1 (mem_sup_left hx)
-      u_mem_R₁ := H.E_le_R1 (mem_sup_right hu₀)
+      Mo_le_R₁ := fun x hx => H.E_le_R1 (Subgroup.mem_sup_left hx)
+      u_mem_R₁ := H.E_le_R1 (Subgroup.mem_sup_right hu₀)
       R₁_normal := hnorm
       card_R₁ := by rw [H.card_R1, hcardU, pow_succ]
       sq_R₁ := H.sq_R1

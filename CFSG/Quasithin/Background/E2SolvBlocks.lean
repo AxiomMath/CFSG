@@ -130,7 +130,7 @@ theorem mem_autI_twoResidual_of_odd {x : MulAut (IntMod V hV)} (hx : x ∈ autI 
     (hodd : Odd (orderOf x)) : x ∈ autI hV (twoResidual H) := by
   obtain ⟨g, hgH, rfl⟩ := (mem_autI hV).1 hx
   obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient H g hgH
-  refine mem_of_odd_orderOf_of_pow_mem hodd (k := k) ?_
+  refine mem_of_pow_two_mem hodd (n := k) ?_
   rw [← map_pow]
   exact convI_mem_autI hV hk (Subgroup.pow_mem _ g.2 _)
 
@@ -146,7 +146,7 @@ theorem Blocks.isPGroup_autI_twoResidual (B : Blocks hV H 𝓗 I) (h : MinParabo
     obtain ⟨a, ha⟩ := hpow g hgK
     refine ⟨a, Subtype.ext ?_⟩
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← hgx, ← map_pow, convI_eq_one_iff]
-    exact MinParabolic.pCoreOf_le_centralizer hred (by simpa using ha)
+    exact A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred (by simpa using ha)
   have hne := autI_twoResidual_ne_bot (hV := hV) h hred hJ
   obtain ⟨x, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
   obtain ⟨b, hb⟩ := hKp x
@@ -191,7 +191,7 @@ theorem conjAut_autI_thompsonJ {g : MulAut (IntMod V hV)} (hg : g ∈ autI hV H)
     B1.conjAut g (autI hV (thompsonJ H)) = autI hV (thompsonJ H) := by
   obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 hg
   have hyN : (y : G) ∈ Subgroup.normalizer (V : Set G) := y.2
-  rw [conjAut_eq_map, autI_cjSub hV hyN (thompsonJ H),
+  rw [B3.conjAut_eq_map_conj, autI_cjSub hV hyN (thompsonJ H),
     cjSub_eq_of_mem_normalizer (normalizer_le_normalizer_thompsonJ H (Subgroup.le_normalizer hy))]
 
 theorem Blocks.isSylowTwoOf_inf (B : Blocks hV H 𝓗 I) (hred : IsTwoReducedIn H V)
@@ -307,14 +307,14 @@ theorem Blocks.conjAut_eq_of_mem_twoResidual (B : Blocks hV H 𝓗 I) (h : MinPa
     {k : MulAut (IntMod V hV)} (hk : k ∈ autI hV (twoResidual H))
     {L : Subgroup (MulAut (IntMod V hV))} (hL : L ∈ I) : B1.conjAut k L = L := by
   have hkN := B.le_normalizer hL (autI_mono hV (twoResidual_le_thompsonJ h hred hJ) hk)
-  rw [conjAut_eq_map]
+  rw [B3.conjAut_eq_map_conj]
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mp hkN
 
 theorem odd_card_autI_kerIn (h : MinParabolic H T M) (hred : IsTwoReducedIn H V) :
     Odd (Nat.card (autI hV (kerIn M H))) := by
   have hJN : kerIn M H ≤ Subgroup.normalizer (V : Set G) := h.kerIn_le_H.trans hred.2.1
   have hQJ : pCoreOf 2 H ≤ kerIn M H ⊓ Subgroup.centralizer (V : Set G) :=
-    le_inf h.pCoreOf_le_kerIn (MinParabolic.pCoreOf_le_centralizer hred)
+    le_inf h.pCoreOf_le_kerIn (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
   have hsyl := h.isSylowTwoOf_pCoreOf_kerIn
   have e1 := card_autI_mul_card_inf hV hJN
   have e2 := Subgroup.relIndex_mul_relIndex (pCoreOf 2 H) (kerIn M H ⊓ Subgroup.centralizer
@@ -349,7 +349,7 @@ theorem Blocks.transitive (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   have hYH : Y ≤ autI hV H := iSup₂_le fun L hL => B.le_autI (h𝓞I hL)
   have hTY : ∀ t ∈ autI hV T, B1.conjAut t Y ≤ Y := by
     intro t ht
-    rw [conjAut_eq_map, hY, Subgroup.map_iSup]
+    rw [B3.conjAut_eq_map_conj, hY, Subgroup.map_iSup]
     refine iSup_le fun L => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hL => ?_
@@ -357,20 +357,20 @@ theorem Blocks.transitive (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
     have hmem : B1.conjAut t L ∈ 𝓞 := by
       refine Finset.mem_filter.2 ⟨B.conjAut_mem (autI_mono hV h.isSylow.1 ht) hLI,
         t * t', Subgroup.mul_mem _ ht ht', ?_⟩
-      rw [← hL', conjAut_eq_map, conjAut_eq_map, conjAut_eq_map, Subgroup.map_map]
+      rw [← hL', B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj, Subgroup.map_map]
       rfl
     have := le_iSup₂_of_le (f := fun (K : Subgroup (MulAut (IntMod V hV))) (_ : K ∈ 𝓞) => K)
       (B1.conjAut t L) hmem le_rfl
-    rw [conjAut_eq_map] at this
+    rw [B3.conjAut_eq_map_conj] at this
     exact this
   have hKY : ∀ k ∈ autI hV (twoResidual H), B1.conjAut k Y ≤ Y := by
     intro k hk
-    rw [conjAut_eq_map, hY, Subgroup.map_iSup]
+    rw [B3.conjAut_eq_map_conj, hY, Subgroup.map_iSup]
     refine iSup_le fun L => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hL => ?_
     have := B.conjAut_eq_of_mem_twoResidual h hred hJ hk (h𝓞I hL)
-    rw [conjAut_eq_map] at this
+    rw [B3.conjAut_eq_map_conj] at this
     rw [this]
     exact le_iSup₂_of_le (f := fun (K : Subgroup (MulAut (IntMod V hV))) (_ : K ∈ 𝓞) => K) L hL
       le_rfl

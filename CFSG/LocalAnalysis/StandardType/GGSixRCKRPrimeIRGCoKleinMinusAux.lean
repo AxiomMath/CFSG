@@ -236,16 +236,6 @@ private theorem irgK2_map_f0f1 {F K : Type} [Field F] [Field K] [Algebra F K] [F
     rw [hr, neg_neg]
 
 
-private theorem irgK2_ggLongRoot_weylAction_iff {K : Type} [Group K] (D : UniversalRootDatum K)
-    (w : GGWeyl D) (γ : Fin D.rank → ℤ) :
-    GGLongRoot D (weylAction D.isFiniteType w γ) ↔ GGLongRoot D γ := by
-  constructor
-  · rintro ⟨w', γ₀, hγ₀, hmax, hγw⟩
-    refine ⟨w⁻¹ * w', γ₀, hγ₀, hmax, ?_⟩
-    rw [weylAction_mul_apply, ← hγw, weylAction_inv_apply_apply]
-  · rintro ⟨w', γ₀, hγ₀, hmax, hγw⟩
-    exact ⟨w * w', γ₀, hγ₀, hmax, by rw [weylAction_mul_apply, hγw]⟩
-
 theorem irgK2_compat_psiSUEven {F K : Type} [Field F] [Field K] [Algebra F K] [Finite F]
     [CharP F 2] {f : ℕ} [CharP K 2] [Finite K] {b c : F}
     (D : KleinDataEven F K (unitaryInvolution K 2 f) b c)
@@ -271,7 +261,7 @@ theorem irgK2_compat_psiSUEven {F K : Type} [Field F] [Field K] [Algebra F K] [F
     simp only [weylAction_simple, reflection_apply]
     decide +kernel
   have hlong1 : GGLongRoot (Unitary.rootDatum hK 4) (Pi.single (1 : Fin 2) 1) := by
-    exact hw1.symm ▸ (irgK2_ggLongRoot_weylAction_iff _ s0 _).2 hθ
+    exact hw1.symm ▸ (LieKnownR2.Short.ggLongRoot_weylAction_iff _ s0 _).2 hθ
   have hroot1 : Pi.single (1 : Fin 2) 1 ∈ (Unitary.rootDatum hK 4).roots :=
     hw1.symm ▸ weylAction_mem_roots hrootθ s0
   have hw2 : (-Pi.single (1 : Fin 2) 1 : Fin 2 → ℤ) =
@@ -279,7 +269,7 @@ theorem irgK2_compat_psiSUEven {F K : Type} [Field F] [Field K] [Algebra F K] [F
     simp only [weylAction_simple, reflection_apply]
     decide +kernel
   have hlong2 : GGLongRoot (Unitary.rootDatum hK 4) (-Pi.single (1 : Fin 2) 1) := by
-    exact hw2.symm ▸ (irgK2_ggLongRoot_weylAction_iff _ s1 _).2 hlong1
+    exact hw2.symm ▸ (LieKnownR2.Short.ggLongRoot_weylAction_iff _ s1 _).2 hlong1
   have hroot2 : -Pi.single (1 : Fin 2) 1 ∈ (Unitary.rootDatum hK 4).roots :=
     hw2.symm ▸ weylAction_mem_roots hroot1 s1
   have hw3 : (-ggTopRoot 4 : Fin 2 → ℤ) =
@@ -287,7 +277,7 @@ theorem irgK2_compat_psiSUEven {F K : Type} [Field F] [Field K] [Algebra F K] [F
     simp only [weylAction_simple, reflection_apply]
     decide +kernel
   have hlong3 : GGLongRoot (Unitary.rootDatum hK 4) (-ggTopRoot 4) := by
-    exact hw3.symm ▸ (irgK2_ggLongRoot_weylAction_iff _ s0 _).2 hlong2
+    exact hw3.symm ▸ (LieKnownR2.Short.ggLongRoot_weylAction_iff _ s0 _).2 hlong2
   have hroot3 : -ggTopRoot 4 ∈ (Unitary.rootDatum hK 4).roots :=
     hw3.symm ▸ weylAction_mem_roots hroot2 s0
   intro β' _ hlong

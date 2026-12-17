@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBasics
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBenderComponent
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ComponentNumberRestrictionsEven
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineCanonicalRank
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -34,16 +36,6 @@ theorem orderOf_dvd_two_of_mem_center_quaternion {T : Type*} [Group T] {m : ℕ}
       ← QuaternionGroup.one_def]
 
 variable {X : Type} [Group X] [Finite X] {t : X}
-
-theorem two_dvd_card_of_isComponent {L : Subgroup X} (hL : CFSG.IsComponent L) :
-    2 ∣ Nat.card L := by
-  by_contra hodd
-  have hsolv : Group.IsSolvable L :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))
-  have : Group.IsPerfect L := hL.1.1
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.1.2.1
-  have : Nontrivial L := (QuotientGroup.mk'_surjective (Subgroup.center L)).nontrivial
-  exact Group.IsPerfect.not_isSolvable L hsolv
 
 namespace RankBoundHyp
 
@@ -99,7 +91,7 @@ theorem sylow_quaternion {J : Subgroup X} (hJ : CFSG.IsComponent J) (T : Sylow 2
   rw [CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 2 (by decide)] at hrank
   have hnot := LocalCriterionClassFreeAffine.not_twoRankAtLeastTwo_of_twoRank_le_one hrank
   rcases sylowTwo_cyclic_or_quaternion_of_not_twoRank hnot T with hcyc | hquat
-  · exact absurd hcyc (Assembly.not_isCyclic_sylow_two_of_commutator_eq_top
+  · exact absurd hcyc (not_isCyclic_sylow_two_of_perfect
       hJ.1.1.commutator_eq_top (two_dvd_card_of_isComponent hJ) T)
   · exact hquat
 

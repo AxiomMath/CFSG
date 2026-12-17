@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeExcDefs
 public import CFSG.LocalAnalysis.StandardType.GGB36JExcE6Hard
 public import CFSG.LocalAnalysis.StandardType.GGReverseMarkingRaw
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -13,19 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LieType.RootSystem CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos
   CFSG.StandardType.RCKC1 CFSG.StandardType.GGFinModel CFSG.StandardType.LieCore
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
-
-theorem rckExc_three_dvd_two_pow_pred_of_even {f : ℕ} (hf : Even f) : 3 ∣ 2 ^ f - 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h : ∀ j : ℕ, 2 ^ (j + j) % 3 = 1 := by
-    intro j
-    induction j with
-    | zero => norm_num
-    | succ j ih =>
-      rw [show j + 1 + (j + 1) = (j + j) + 2 by ring, pow_add]
-      omega
-  have hpos : 1 ≤ 2 ^ (k + k) := Nat.one_le_two_pow
-  have := h k
-  omega
 
 theorem rckExc_E6_floor
     {X : Type} [Group X] [Finite X] {n f : ℕ} {ψ : (ggU .E6 n f).K →* X} {p : ℕ}
@@ -37,7 +26,7 @@ theorem rckExc_E6_floor
     ⟨hGG, hOddG0, hp, hp2, hAel, hB1A, hDB1, hDcard, hAnorm, hMarkG0, hB1J, hB1Jc,
       hp4, hA2, hrank2, -⟩
   subst hp3
-  have h3 : 3 ∣ 2 ^ f - 1 := rckExc_three_dvd_two_pow_pred_of_even hfe
+  have h3 : 3 ∣ 2 ^ f - 1 := three_dvd_two_pow_sub_one_of_even hfe
   have hlab : GGHasLabel (⟨.E6, 0, f⟩ : LargeEvenLabel) (↥G₀ ⧸ Subgroup.center ↥G₀) := by
     have hc : ChevalleyExceptionalModel (↥G₀ ⧸ Subgroup.center ↥G₀) .E6 2 f :=
       hGG.2.2.2.chevalleyExceptionalModel (by decide)

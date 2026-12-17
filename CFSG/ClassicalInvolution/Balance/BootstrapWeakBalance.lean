@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Balance.BootstrapFunctor
 import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.Balance.PassTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -67,7 +69,7 @@ theorem weakBalanced_of_members [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠
   have hR : involutionOddCore a ⊓ Subgroup.centralizer {b} ≤
       oddCoreIn (Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b}) := by
     refine le_oddCoreIn_of_normalizes (inf_le_inf (involutionOddCore_le_centralizer a) le_rfl)
-      (fun x hx => mem_normalizer_inf (normalizer_oddCoreIn _ hx.1)
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_oddCoreIn _ hx.1)
         (Subgroup.le_normalizer hx.2)) ?_
     exact (odd_card_oddCoreIn (Subgroup.centralizer {a})).of_dvd_nat
       (Subgroup.card_dvd_of_le inf_le_left)

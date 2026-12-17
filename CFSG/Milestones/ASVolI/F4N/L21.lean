@@ -23,18 +23,6 @@ theorem burnsideF4n_f1_smul_lv_iff {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y
   · intro hb
     exact MulAction.mem_stabilizer_iff.mp (burnsideF4b_f1_mem_stv_lv c hb)
 
-theorem burnsideF4n_stv_lv_eq_range {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-    (c : α.Completion Y) : stv c c.lv = (f2 (c := c)).range :=
-  le_antisymm (stv_lv_le_range_f2 c) (by
-    rintro _ ⟨a, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a))
-
-theorem burnsideF4n_f1_alpha1 {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-    (c : α.Completion Y) (d : α.G12) : f1 (c := c) (α.α1 d) = f2 (c := c) (α.α2 d) := by
-  apply Subtype.ext
-  show c.φ1 (α.α1 d) = c.φ2 (α.α2 d)
-  rw [c.comm1, c.comm2]
-
 theorem burnsideF4n_mem_of_normalizer_borel {D : Type} [Group D] [Finite D] {p : ℕ}
     (hp : p.Prime) {B P₁ P₂ : Subgroup D} (h : IsLieParabolics p (⊤ : Subgroup D) B P₁ P₂)
     {e : D} (he : e ∈ Subgroup.normalizer (B : Set D)) : e ∈ B := by

@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -61,16 +62,6 @@ theorem mul_pow_three_of_conj {Q : Type*} [Group Q] {a c : Q} {r : ℕ}
     _ = a ^ (i + r * i + r * (r * i)) * c ^ 3 := by
         rw [pow_three', pow_add, pow_add]; simp only [mul_assoc]
     _ = a ^ (i * (1 + r + r ^ 2)) * c ^ 3 := by ring_nf
-
-theorem conj_pow_iterate {Q : Type*} [Group Q] {a c : Q} {r : ℕ}
-    (h : c * a * c⁻¹ = a ^ r) (j : ℕ) : c ^ j * a * (c ^ j)⁻¹ = a ^ (r ^ j) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    calc c ^ (j + 1) * a * (c ^ (j + 1))⁻¹ = c * (c ^ j * a * (c ^ j)⁻¹) * c⁻¹ := by
-          rw [pow_succ']; group
-      _ = (c * a * c⁻¹) ^ (r ^ j) := by rw [ih, conj_pow]
-      _ = a ^ (r ^ (j + 1)) := by rw [h, ← pow_mul, pow_succ']
 
 theorem nine_le_card_cube_eq {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q = 27)
     (hna : ¬ IsMulCommutative Q) {a : Q} (ha : orderOf a = 9) :

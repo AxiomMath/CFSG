@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundationFlat
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Flat
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4B3Final
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 

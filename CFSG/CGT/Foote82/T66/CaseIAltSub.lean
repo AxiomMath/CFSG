@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Foote82.T66.CaseIHeart
 import CFSG.Quasithin.Background.G11Basic
 public import CFSG.CGT.Foote82.T66.CaseIPerm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +38,7 @@ theorem sum_resVec {k : ℕ} (j₀ : Fin k) (x : Fin (k + 2) → ZMod 2) :
 
 @[expose] def resHom {k : ℕ} (j₀ : Fin k) : evenWeight (k + 2) →+ evenWeight k where
   toFun x := ⟨resVec j₀ x, by
-    have h := sum_evenWeight x
+    have h := EightFive.sum_evenWeight x
     show (∑ j, resVec j₀ (x : Fin (k + 2) → ZMod 2) j) = 0
     rw [sum_resVec, h]⟩
   map_zero' := Subtype.ext (funext fun j => by simp [resVec])
@@ -83,7 +84,7 @@ theorem resHom_evenWeightPerm {k : ℕ} (j₀ : Fin k) (σ : Perm (Fin k)) {x : 
     ((resHom j₀ x : evenWeight k) : Fin k → ZMod 2) (σ⁻¹ j)
   rw [resHom_apply_of_zero j₀ h0 h1]
   have : (iota2 k σ)⁻¹ (shift2 k j) = shift2 k (σ⁻¹ j) := by
-    rw [Perm.inv_eq_iff_eq, iota2_apply_shift, perm_apply_inv]
+    rw [Perm.inv_eq_iff_eq, iota2_apply_shift, perm_apply_inv_self]
   rw [this]
 
 variable {X X' : Subgroup (GLV V)} {k : ℕ} {ρ : ↥X →* Perm (Fin (k + 2))}
@@ -249,7 +250,7 @@ theorem altSub (hk : 5 ≤ k) (hH : HeartFor X (k + 2) ρ X' β) (hinj : Functio
           (y : Fin (k + 2) → ZMod 2) (shift2 k (γ⁻¹ j)) - (y : Fin (k + 2) → ZMod 2) (shift2 k j) := by
         intro j
         have : (iota2 k γ)⁻¹ (shift2 k j) = shift2 k (γ⁻¹ j) := by
-          rw [Perm.inv_eq_iff_eq, iota2_apply_shift, perm_apply_inv]
+          rw [Perm.inv_eq_iff_eq, iota2_apply_shift, perm_apply_inv_self]
         rw [hzi, this]
       have hys : ∀ j, (y : Fin (k + 2) → ZMod 2) (shift2 k j) = if j = j₂ then 1 else 0 := by
         intro j
@@ -291,7 +292,7 @@ theorem altSub (hk : 5 ≤ k) (hH : HeartFor X (k + 2) ρ X' β) (hinj : Functio
         · obtain ⟨j, hj⟩ := (shift2 k).surjective ⟨i, hi⟩
           have hij : i = shift2 k j := by rw [hj]
           rw [hij, show (iota2 k (ρB b))⁻¹ (shift2 k j) = shift2 k ((ρB b)⁻¹ j) by
-            rw [Perm.inv_eq_iff_eq, iota2_apply_shift, perm_apply_inv], hxs, hxs]
+            rw [Perm.inv_eq_iff_eq, iota2_apply_shift, perm_apply_inv_self], hxs, hxs]
         · simp only [not_and_or, not_not] at hi
           rcases hi with rfl | rfl
           · rw [show (iota2 k (ρB b))⁻¹ 0 = 0 by rw [Perm.inv_eq_iff_eq, iota2_apply_zero]]

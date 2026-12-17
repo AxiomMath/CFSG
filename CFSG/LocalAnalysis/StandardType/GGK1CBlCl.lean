@@ -19,13 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.RankThree.Classical (spEnd IsReciprocalTransversal)
 open CFSG.RankThree.PartOne.KCPrimary
 
-private theorem ggK1CBc_commutator_equiv {G B : Type} [Group G] [Group B] {A : Subgroup G}
-    (φ : ↥A ≃* B) : Nonempty (↥⁅A, A⁆ ≃* ↥(commutator B)) := by
-  have e1 : ↥(commutator ↥A) ≃* ↥⁅A, A⁆ :=
-    (Subgroup.equivMapOfInjective (commutator ↥A) A.subtype Subtype.val_injective).trans
-      (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator A))
-  exact ⟨e1.symm.trans (MulEquiv.commutatorCongr φ)⟩
-
 private theorem ggK1CBc_isSolvable_of_mulEquiv {G B : Type} [Group G] [Group B] {A : Subgroup G}
     (φ : ↥A ≃* B) (hB : Group.IsSolvable B) : Group.IsSolvable ↥A := by
   have := hB
@@ -56,7 +49,7 @@ private theorem ggK1CBc_sl_model {G : Type} [Group G] {A : Subgroup G} {m : ℕ}
     (φ : ↥A ≃* Matrix.GeneralLinearGroup (Fin m) K)
     (hcomm : commutator (Matrix.GeneralLinearGroup (Fin m) K) = StatedSL m K) :
     Nonempty (↥⁅A, A⁆ ≃* Matrix.SpecialLinearGroup (Fin m) K) := by
-  obtain ⟨e⟩ := ggK1CBc_commutator_equiv φ
+  obtain ⟨e⟩ := ggK1Dt_commutator_equiv φ
   obtain ⟨eSL⟩ := ggK1CBc_statedSL_equiv m K
   exact ⟨e.trans ((MulEquiv.subgroupCongr hcomm).trans eSL)⟩
 
@@ -64,7 +57,7 @@ private theorem ggK1CBc_sp_model_of_isQuasisimple {G : Type} [Group G] {A : Subg
     {K : Type} [Field K] (φ : ↥A ≃* StatedSp s K)
     (hq : CFSG.IsQuasisimple (StatedSp s K)) :
     Nonempty (↥⁅A, A⁆ ≃* StatedSp s K) := by
-  obtain ⟨e⟩ := ggK1CBc_commutator_equiv φ
+  obtain ⟨e⟩ := ggK1Dt_commutator_equiv φ
   have htop : commutator (StatedSp s K) = ⊤ := Group.isPerfect_def.mp hq.1
   exact ⟨e.trans ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)⟩
 
@@ -242,7 +235,7 @@ theorem ggK1CBl_classical_sp {nf : ℕ} {K : Type} [Field K] [Finite K]
       have hK2 : Nat.card K = 2 := by simpa using hK
       have hqB : CFSG.IsQuasisimple ↥(commutator (StatedSp 2 K)) :=
         TwoThreeOrth.isQuasisimple_commutator_statedSp (k := 2) hK2 le_rfl
-      obtain ⟨eModel⟩ := ggK1CBc_commutator_equiv φ
+      obtain ⟨eModel⟩ := ggK1Dt_commutator_equiv φ
       have hq : CFSG.IsQuasisimple ↥⁅A, A⁆ :=
         CFSG.LocalCores.isQuasisimple_of_mulEquiv eModel.symm hqB
       have hflag : (ggK1CCo_kindOrbit 1 (ggK1CCo_Kind.sp 2)).qs = true :=

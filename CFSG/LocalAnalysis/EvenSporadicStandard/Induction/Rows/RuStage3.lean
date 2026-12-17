@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Commo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.RowDataB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuLocal
 public import CFSG.Sporadic.NativeFinite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -40,17 +44,8 @@ theorem eq_one_of_odd_of_dvd_ru {c : ℕ} (hodd : Odd c) (h : 29120 * c ∣ 1164
   obtain ⟨k, hk⟩ := hodd
   interval_cases c <;> omega
 
-theorem center_eq_bot_of_simple_nonabelian {X : Type} [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ center X := h ▸ mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
 theorem ru_finite : Finite (Carrier .Ru) :=
-  CFSG.Sporadic.finite_carrier_of_ne_M .Ru (by decide)
+  Sporadic.Catalog.finite_carrier_of_ne_M .Ru (by decide)
 
 theorem ru_top_sporadic : IsSporadic ↥(⊤ : Subgroup (Carrier .Ru)) .Ru := ⟨Subgroup.topEquiv⟩
 
@@ -89,8 +84,8 @@ theorem ruK_not_exc (hf : RuLocalFacts) {X : Type} [Group X]
   have := ru_finite
   have hs := ruPinned_simple hf hQ
   have hna : ∃ a b : ↥K, a * b ≠ b * a :=
-    not_comm_of_simple_not_prime (by rw [hQ.2.2.2.2]; norm_num)
-  have hZ : center ↥K = ⊥ := center_eq_bot_of_simple_nonabelian hna
+    nonab_of_simple_card (by rw [hQ.2.2.2.2]; norm_num)
+  have hZ : center ↥K = ⊥ := center_eq_bot_of_nonabelian hna
   have hc1 : Nat.card ↥(center ↥K) = 1 := by
     rw [hZ]
     exact Subgroup.card_bot
@@ -133,7 +128,7 @@ theorem ru_fit (hmult : OddMultTrivial .Ru) {H : Type} [Group H] [Finite H] {L K
   have hdvd : Nat.card K ∣ Nat.card ↥(L ⊓ centralizer ({(t : H)} : Set H)) :=
     Subgroup.card_dvd_of_le hKle
   have hcc := (ruFacts_of_isSporadic hL).card_centralizer t ht2
-  rw [card_centralizer_subtype L t] at hcc
+  rw [card_centralizer_subgroup L t] at hcc
   obtain ⟨u', K', hQ', ⟨f⟩⟩ := ruPinned_of_isK hK
   have hq : Nat.card (↥K ⧸ CFSG.oddCore ↥K) = 29120 := by
     rw [Nat.card_congr f.toEquiv]

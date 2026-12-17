@@ -7,6 +7,7 @@ public import CFSG.RankThree.Classical.SteinbergBJCentralCoprimeLift
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6Outer
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,20 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 open CFSG.StandardType CFSG.Open CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma hdRo7CLCoordAux_eq_one_of_mem_centralizer_of_center_eq_bot {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
 
 private def hdRo7CLCoordAux_prodHom (Bs X : Subgroup G) :
     ↥(Bs ⊓ X) × ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) →* ↥Bs where
@@ -68,7 +55,7 @@ private lemma hdRo7CLCoordAux_prodHom_bijective {p : ℕ} {B Bs X : Subgroup G}
       rw [hz_eq]
       exact (Subgroup.centralizer (X : Set G)).mul_mem hc'C
         ((Subgroup.centralizer (X : Set G)).inv_mem hcC)
-    have hz1 : x'⁻¹ * x = 1 := hdRo7CLCoordAux_eq_one_of_mem_centralizer_of_center_eq_bot hZ hzX hzC
+    have hz1 : x'⁻¹ * x = 1 := thc_eq_one hZ hzX hzC
     have hxeq : x = x' := (inv_mul_eq_one.mp hz1).symm
     have hceq : c = c' := by
       apply mul_left_cancel (a := x)
@@ -173,24 +160,6 @@ theorem hdRo7CLCoordAux_split_equiv_apply (p : ℕ) (B Bs : Subgroup G) (x : G)
       ⟨(t : G) * (c : G), Bs.mul_mem t.2.1 c.2.1⟩ := by
   apply Subtype.ext
   rfl
-
-omit [Finite G] in
-theorem hdRo7CLCoordAux_ker_conj_eq_center (L : Subgroup G) :
-    (MulAut.conj : ↥L →* MulAut ↥L).ker = Subgroup.center ↥L := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro hx y
-    have h1 := congrArg (fun f : MulAut ↥L => f y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc y * x = (x * y * x⁻¹) * x := by rw [h1]
-      _ = x * y := by group
-  · intro hx
-    apply MulEquiv.ext
-    intro y
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    calc x * y * x⁻¹ = (y * x) * x⁻¹ := by rw [hx y]
-      _ = y := by group
 
 theorem hdRo7CLCoordAux_conj_injective_on_p
     {p : ℕ} {L : Subgroup G}

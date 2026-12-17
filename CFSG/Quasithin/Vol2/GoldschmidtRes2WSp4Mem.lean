@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E215MSp4
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ theorem e215ConclW_of_sp4Member {H : Subgroup G} {F₀ : Type} [Field F₀] [Fin
   intro _
   have hdata := e215DataW_of_sp4Member hm
   obtain ⟨hg, hpair, hc2, hne, -, ⟨ψ, hψs, hψk⟩, hVB⟩ := hm
-  obtain ⟨e, he1, hq⟩ := CFSG.QuasithinUnique.Setup.X7b.exists_card_eq_two_pow (K := F₀)
+  obtain ⟨e, he1, hq⟩ := exists_card_eq_two_pow_of_charTwo (K := F₀)
   have hcard : (kerIn (M ⊓ Ch3n.pairI V g) (Ch3n.pairI V g)).relIndex (Ch3n.pairI V g) =
       Nat.card (antiSp F₀) := by
     rw [Subgroup.relIndex, Subgroup.index, ← hψk]

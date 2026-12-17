@@ -134,11 +134,11 @@ theorem oddFiveU45GraphInput_holds : OddFiveU45GraphInput := by
   obtain ⟨L, hL, hLm⟩ := hF.1
   let eF := MulEquiv.subgroupCongr (congrArg fixedSubgroup heq)
   have hL' := LocalCores.isComponent_map_mulEquiv eF hL
-  have hL'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hL'm := LinearPilot.lieModel_quotient_center_congr
     (L.equivMapOfInjective eF.toMonoidHom eF.injective) hLm
   obtain ⟨N, hN, ⟨eN⟩⟩ := FiveList.exists_component_of_map_inf Z hZc ψ hinv φS hφS _ _ hmap
     hnormal hL'
-  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieType.CurtisTits.lieModel_of_mulEquiv eN hL'm
+  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieModel.of_mulEquiv eN hL'm
   obtain ⟨hμ1, ⟨b, hb⟩, ⟨t, ht⟩, hall⟩ := odd_unitary_conjugate_semilinear_involution_descent h
     hodd (by rw [Module.finrank_fin_fun]; omega) (idForm_isSymm h 4) (idForm_separatingLeft h 4)
     τ₀ hτ₀ hτ₀B c hμ
@@ -153,14 +153,14 @@ theorem oddFiveU45GraphInput_holds : OddFiveU45GraphInput := by
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp2 h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
     let Ψ := Φ.trans (MulEquiv.subgroupCongr
       (CatalogueBUnitaryB.isometryGroup_eq_orthogonalGroup B' hsym h2))
     have hN' := LocalCores.isComponent_map_mulEquiv Ψ hN
-    have hN'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := LinearPilot.lieModel_quotient_center_congr
       (N.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hNm
     by_cases hS : ∃ S : Submodule h.fixedField (conjFixed h ((b : K) • τ₀)),
         Module.finrank h.fixedField S = 2 ∧
@@ -204,7 +204,7 @@ theorem oddFiveU45GraphInput_holds : OddFiveU45GraphInput := by
     obtain ⟨eS⟩ := OutcomeLocal.nonempty_altIsometry_mulEquiv_statedSp B' halt hnd hdm
     let Ψ := Φ.trans eS
     have hN' := LocalCores.isComponent_map_mulEquiv Ψ hN
-    have hN'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := LinearPilot.lieModel_quotient_center_congr
       (N.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hNm
     obtain ⟨hadmS, hmodS⟩ := FiveList.lieModel_of_isComponent_statedSp h.prime hp2 le_rfl hkc
       (by omega) hN'

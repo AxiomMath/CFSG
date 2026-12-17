@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,28 +13,6 @@ open scoped commutatorElement
 namespace B5a
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mem_sup_coreActionKernel {K : Subgroup G} {x : G}
-    (hx : x ∈ K ⊔ coreActionKernel K) : ∃ k ∈ K, ∃ c ∈ coreActionKernel K, k * c = x := by
-  have hKN : K ≤ normalizer (K : Set G) := le_normalizer
-  have hCN : coreActionKernel K ≤ normalizer (K : Set G) := fun c hc =>
-    (mem_coreActionKernel.mp hc).1
-  have hxN : x ∈ normalizer (K : Set G) := (sup_le hKN hCN) hx
-  have h1 : (K ⊔ coreActionKernel K).subgroupOf (normalizer (K : Set G)) =
-      K.subgroupOf (normalizer (K : Set G)) ⊔
-        (coreActionKernel K).subgroupOf (normalizer (K : Set G)) := by
-    apply map_injective (normalizer (K : Set G)).subtype_injective
-    rw [Subgroup.map_sup, map_subgroupOf_eq_of_le (sup_le hKN hCN), map_subgroupOf_eq_of_le hKN,
-      map_subgroupOf_eq_of_le hCN]
-  have h2 : (⟨x, hxN⟩ : ↥(normalizer (K : Set G))) ∈
-      ((K.subgroupOf (normalizer (K : Set G)) ⊔
-        (coreActionKernel K).subgroupOf (normalizer (K : Set G)) : Subgroup _) : Set _) := by
-    rw [SetLike.mem_coe, ← h1]
-    exact hx
-  have : (K.subgroupOf (normalizer (K : Set G))).Normal := normal_in_normalizer
-  rw [normal_mul] at h2
-  obtain ⟨k, hk, c, hc, hkc⟩ := h2
-  exact ⟨k, hk, c, hc, congrArg Subtype.val hkc⟩
 
 theorem nonempty_quotient_equiv_of_surjective {G' : Type*} [Group G'] {T B : Subgroup G}
     {T' B' : Subgroup G'} [(B.subgroupOf T).Normal] [(B'.subgroupOf T').Normal]
@@ -48,12 +27,6 @@ theorem nonempty_quotient_equiv_of_surjective {G' : Type*} [Group G'] {T B : Sub
       QuotientGroup.eq_one_iff, mem_subgroupOf, mem_subgroupOf, hker]
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hgk).symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective g hgs)).symm⟩
-
-theorem mem_normalizer_subgroupOf_iff {K G₀ : Subgroup G} (hK : K ≤ G₀) {g : ↥G₀} :
-    g ∈ normalizer ((K.subgroupOf G₀ : Subgroup ↥G₀) : Set ↥G₀) ↔
-      (g : G) ∈ normalizer (K : Set G) := by
-  rw [← subgroupOf_normalizer_eq hK]
-  rfl
 
 end B5a
 
@@ -74,7 +47,7 @@ theorem mem_secG0_of_sq_mem (hy2 : y ^ 2 ∈ h.T) : y ∈ h.secG0 y := by
   have hx2 : y ^ 2 ∈ normalizer (h.B : Set X) := (mem_inf.mp (mem_inf.mp hy2).1).2
   rw [mem_normalizer_iff]
   intro z
-  rw [secB0, mem_inf, mem_inf, mem_conjugate_iff, mem_conjugate_iff]
+  rw [secB0, mem_inf, mem_inf, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
   constructor
   · rintro ⟨hy1, hy2⟩
     refine ⟨hy2, ?_⟩
@@ -162,12 +135,12 @@ theorem secA_mem_sup_iff :
           (subgroupOfEquivOfLe hKG).symm.surjective
       have h4 := B5a.mem_normalizer_of_map
         (le_centralizer_iff.mp (h.subgroupOf_le_centralizer_ker y hKC)) h3
-      exact (B5a.mem_normalizer_subgroupOf_iff hKG).mp h4
+      exact (qdd_mem_normalizer_subgroupOf_iff hKG).mp h4
     have hcK : (k : X)⁻¹ * h.a ∈ coreActionKernel h.K :=
       mem_coreActionKernel_of_secMk hKG hKC hcG hcN (by rw [hc1]; exact hc₁)
     have hak : h.a = (k : X) * ((k : X)⁻¹ * h.a) := by group
     rw [hak]
-    exact mul_mem (mem_sup_left hkK) (mem_sup_right hcK)
+    exact mul_mem (Subgroup.mem_sup_left hkK) (Subgroup.mem_sup_right hcK)
   · intro ha
     obtain ⟨k, hk, c, hcK, hkc⟩ := B5a.exists_mul_of_mem_sup_coreActionKernel ha
     have hkG := hKG hk
@@ -179,9 +152,9 @@ theorem secA_mem_sup_iff :
       rw [← map_mul]
       exact congrArg _ (Subtype.ext hkc.symm)
     rw [h1]
-    exact mul_mem (mem_sup_left (mem_map_of_mem _
+    exact mul_mem (Subgroup.mem_sup_left (mem_map_of_mem _
       (show (⟨k, hkG⟩ : ↥(h.secG0 y)) ∈ h.K.subgroupOf (h.secG0 y) from hk)))
-      (mem_sup_right (secMk_mem_coreActionKernel hKG hcG hcK))
+      (Subgroup.mem_sup_right (secMk_mem_coreActionKernel hKG hcG hcK))
 
 end SecCond
 

@@ -33,7 +33,7 @@ theorem u3hf_inf_card_le {T F : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (hxF : x �
     exact mem_centralizer_singleton_iff.mpr (hcomm s hs)
   have hel : IsElemAbelian 3 (S ⊔ zpowers x : Subgroup G) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hSel
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) hSx
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hSx
   have hle : S ⊔ zpowers x ≤ F := sup_le (hS.trans inf_le_left) (zpowers_le.mpr hxF)
   have h3 := le_pRank_of_elemAbelian_card (p := 3) hle hel hcard27
   omega

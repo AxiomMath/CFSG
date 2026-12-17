@@ -1,7 +1,8 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabA2Check
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import Certificates.Kernel.LocalQT.TabA2.F4043
+public import Certificates.Certificate4043
 
 public section
 
@@ -15,14 +16,14 @@ open CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four CFSG.PSL3Four.Native
 
 theorem hU1 : (allBelow uTabs.size fun i =>
     found (indexOf enumS.tabs) enumS.tabs uTabs[i]! && (uTabs[i]!)[0]! == 0 &&
-      comp 42 uTabs[i]! uTabs[i]! == idTab 42) = true := scanU1_eq
+      comp 42 uTabs[i]! uTabs[i]! == idTab 42) = true := KD.LQT.TA.scanU1_true
 
 theorem hU2
     : (allBelow uTabs.size fun i => allBelow uTabs.size fun j =>
-    found (indexOf uTabs) uTabs (comp 42 uTabs[i]! uTabs[j]!)) = true := scanU2_eq
+    found (indexOf uTabs) uTabs (comp 42 uTabs[i]! uTabs[j]!)) = true := KD.LQT.TA.scanU2_true
 
 theorem hU3
-    : found (indexOf uTabs) uTabs (idTab 42) = true := scanU3_eq
+    : found (indexOf uTabs) uTabs (idTab 42) = true := KD.LQT.TA.scanU3_true
 
 theorem hPU : (allBelow enumS.tabs.size fun k =>
     !((enumS.tabs[k]!)[0]! == 0) ||
@@ -30,15 +31,15 @@ theorem hPU : (allBelow enumS.tabs.size fun k =>
         comp 42 (invTab 42 enumS.tabs[k]!) enumS.tabs[k]! == idTab 42 &&
         allBelow uTabs.size fun j =>
           found (indexOf uTabs) uTabs
-            (conjTab 42 enumS.tabs[k]! (invTab 42 enumS.tabs[k]!) uTabs[j]!))) = true := scanPU_eq
+            (conjTab 42 enumS.tabs[k]! (invTab 42 enumS.tabs[k]!) uTabs[j]!))) = true := KD.LQT.TA.scanPU_true
 
 theorem hR : (comp 42 r₂T r₂T == idTab 42 &&
     allBelow uTabs.size fun j => found (indexOf uTabs) uTabs (conjTab 42 r₂T r₂T uTabs[j]!)) =
-      true := scanR_eq
+      true := KD.LQT.TA.scanR_true
 
 theorem hA0
     : (found (indexOf uTabs) uTabs a0T && !(a0T == idTab 42) &&
-    found (indexOf (centS r₂T)) (centS r₂T) a0T) = true := scanA0_eq
+    found (indexOf (centS r₂T)) (centS r₂T) a0T) = true := KD.LQT.TA.scanA0_true
 
 theorem hTrans : (allBelow uTabs.size fun j =>
     uTabs[j]! == idTab 42 ||
@@ -46,14 +47,14 @@ theorem hTrans : (allBelow uTabs.size fun j =>
         (enumS.tabs[k]!)[0]! == 0 && (invTab 42 enumS.tabs[k]!).size == 42 &&
           comp 42 (invTab 42 enumS.tabs[k]!) enumS.tabs[k]! == idTab 42 &&
           conjTab 42 enumS.tabs[k]! (invTab 42 enumS.tabs[k]!) a0T == uTabs[j]!) = true :=
-  scanTrans_eq
+  KD.LQT.TA.scanTrans_true
 
 theorem hZ
     : (found (indexOf (centS r₂T)) (centS r₂T) zT && zT[0]! == 0 &&
     comp 42 (comp 42 zT zT) zT == idTab 42 && !(zT == idTab 42) &&
     allBelow uTabs.size fun j =>
       !(comp 42 zT uTabs[j]! == comp 42 uTabs[j]! zT) || uTabs[j]! == idTab 42) = true :=
-  scanZ_eq
+  KD.LQT.TA.scanZ_true
 
 theorem hRed : (allBelow (centS r₂T).size fun i =>
     !(comp 42 (centS r₂T)[i]! (centS r₂T)[i]! == idTab 42) ||
@@ -62,13 +63,13 @@ theorem hRed : (allBelow (centS r₂T).size fun i =>
           comp 42 (invTab 42 (centS r₂T)[j]!) (centS r₂T)[j]! == idTab 42 &&
           found (indexOf uTabs) uTabs
             (conjTab 42 (centS r₂T)[j]! (invTab 42 (centS r₂T)[j]!) (centS r₂T)[i]!)) = true :=
-  scanRed_eq
+  KD.LQT.TA.scanRed_true
 
 theorem hWit : (allBelow uTabs.size fun j =>
     !(comp 42 r₂T uTabs[j]! == comp 42 uTabs[j]! r₂T) ||
       anyBelow uTabs.size fun i =>
         comp 42 (comp 42 (comp 42 r₂T uTabs[i]!) r₂T) uTabs[i]! == uTabs[j]!) = true :=
-  scanWit_eq
+  KD.LQT.TA.scanWit_true
 
 theorem rep_zero {t : Tab} {g : Equiv.Perm (Fin 42)} (h : TabRep t g) : t[0]! = (g 0 : ℕ) := by
   simpa using h.apply 0
@@ -89,7 +90,7 @@ theorem U_sound
   obtain ⟨t, ht, hrep⟩ := hg
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht
   have h := hU1
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have hi' := h i (by simpa using hi)
   simp only [Bool.and_eq_true, beq_iff_eq] at hi'
   obtain ⟨⟨hfound, h0⟩, hsq⟩ := hi'
@@ -105,9 +106,9 @@ theorem U_mul
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem hta
   obtain ⟨j, hj, rfl⟩ := exists_getElem!_of_mem htb
   have h := hU2
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h i (by simpa using hi)
-  rw [allBelow_eq_true] at h1
+  rw [KS.BfsReplay.allBelow_iff] at h1
   exact ⟨_, mem_of_found (h1 j (by simpa using hj)), hra.comp hrb⟩
 
 theorem U_one
@@ -125,19 +126,14 @@ theorem U_conj
   obtain ⟨ta, hta, hra⟩ := ha
   obtain ⟨j, hj, rfl⟩ := exists_getElem!_of_mem hta
   have h := hPU
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h k hk
   simp only [Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq, Bool.and_eq_true] at h1
   rcases h1 with h1 | ⟨⟨hsz, hinv⟩, hall⟩
   · exact absurd h0 (by simpa using h1)
   · have hinvrep := hrep.inv (by simpa using hsz) hinv
-    rw [allBelow_eq_true] at hall
+    rw [KS.BfsReplay.allBelow_iff] at hall
     exact ⟨_, mem_of_found (hall j (by simpa using hj)), hrep.conjTab hra hinvrep⟩
-
-theorem r₂_sq : r₂ * r₂ = 1 := by
-  have h := hR
-  simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact ((tabRep_r₂.comp tabRep_r₂).eq_iff TabRep.idTab).1 h.1
 
 theorem U_r
     {a : Equiv.Perm (Fin 42)} (ha : a ∈ USet) : r₂ * a * r₂⁻¹ ∈ USet := by
@@ -147,7 +143,7 @@ theorem U_r
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨hr2, hall⟩ := h
   have hinvrep : TabRep r₂T r₂⁻¹ := tabRep_r₂.inv tabRep_r₂.1 hr2
-  rw [allBelow_eq_true] at hall
+  rw [KS.BfsReplay.allBelow_iff] at hall
   exact ⟨_, mem_of_found (hall j (by simpa using hj)), tabRep_r₂.conjTab hra hinvrep⟩
 
 theorem U_subset_P
@@ -168,9 +164,9 @@ theorem trans_a0
   obtain ⟨ta, hta, hra⟩ := ha
   obtain ⟨j, hj, rfl⟩ := exists_getElem!_of_mem hta
   have h := hTrans
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h j (by simpa using hj)
-  simp only [Bool.or_eq_true, beq_iff_eq, anyBelow_eq_true, Bool.and_eq_true] at h1
+  simp only [Bool.or_eq_true, beq_iff_eq, KS.MaxD2.anyBelow_iff, Bool.and_eq_true] at h1
   rcases h1 with h1 | ⟨k, hk, ⟨⟨h0, hsz⟩, hinv⟩, hconj⟩
   · exact absurd ((hra.eq_iff TabRep.idTab).1 h1) ha1
   · obtain ⟨p, hpS, hprep⟩ := enumerates_S.exists_elt hk
@@ -190,7 +186,7 @@ theorem exists_z
   · intro a ha hza
     obtain ⟨ta, hta, hra⟩ := ha
     obtain ⟨j, hj, rfl⟩ := exists_getElem!_of_mem hta
-    rw [allBelow_eq_true] at hall
+    rw [KS.BfsReplay.allBelow_iff] at hall
     have h1 := hall j (by simpa using hj)
     simp only [Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq] at h1
     rcases h1 with h1 | h1
@@ -206,9 +202,9 @@ theorem red_C₂
     ∃ k' ∈ C₂, k' * k * k'⁻¹ ∈ USet := by
   obtain ⟨i, hi, hrep⟩ := enumerates_C₂.exists_pos hk
   have h := hRed
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h i hi
-  simp only [Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq, anyBelow_eq_true,
+  simp only [Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq, KS.MaxD2.anyBelow_iff,
     Bool.and_eq_true] at h1
   rcases h1 with h1 | ⟨j, hj, ⟨⟨hsz, hinv⟩, hfound⟩⟩
   · exfalso
@@ -224,7 +220,7 @@ theorem exists_rep_uTabs
     {i : ℕ} (hi : i < uTabs.size) :
     ∃ x : Equiv.Perm (Fin 42), TabRep uTabs[i]! x := by
   have h := hU1
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have hi' := h i hi
   simp only [Bool.and_eq_true, beq_iff_eq] at hi'
   obtain ⟨⟨hfound, -⟩, -⟩ := hi'
@@ -237,9 +233,9 @@ theorem wit_r
   obtain ⟨ta, hta, hra⟩ := ha
   obtain ⟨j, hj, rfl⟩ := exists_getElem!_of_mem hta
   have h := hWit
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h j (by simpa using hj)
-  simp only [Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq, anyBelow_eq_true] at h1
+  simp only [Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq, KS.MaxD2.anyBelow_iff] at h1
   rcases h1 with h1 | ⟨i, hi, hx⟩
   · exfalso
     have : (comp 42 r₂T uTabs[j]! == comp 42 uTabs[j]! r₂T) = true :=
@@ -248,7 +244,7 @@ theorem wit_r
     exact absurd h1 (by simp)
   · obtain ⟨x, hxrep⟩ := exists_rep_uTabs (i := i) hi
     refine ⟨x, ⟨_, getElem!_mem hi, hxrep⟩, ?_⟩
-    have hinv : r₂⁻¹ = r₂ := inv_eq_of_mul_eq_one_right r₂_sq
+    have hinv : r₂⁻¹ = r₂ := inv_eq_of_mul_eq_one_right ComponentClassification.GrSLit.L34Facts.r₂_mul_self
     have hrep4 : TabRep (comp 42 (comp 42 (comp 42 r₂T uTabs[i]!) r₂T) uTabs[i]!)
         (r₂ * x * r₂ * x) := ((tabRep_r₂.comp hxrep).comp tabRep_r₂).comp hxrep
     rw [hinv]

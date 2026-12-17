@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79aSec33Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.ARS
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem card_sup_le_mul_of_le_normalizer_count33 {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have e := Subgroup.coe_mul_of_left_le_normalizer_right A B h
-  calc Nat.card ↥(A ⊔ B) = Nat.card ↑((A ⊔ B : Subgroup G) : Set G) := rfl
-    _ = Nat.card ↑((A : Set G) * (B : Set G)) := by rw [e]
-    _ ≤ Nat.card ↑(A : Set G) * Nat.card ↑(B : Set G) := Set.natCard_mul_le
-    _ = Nat.card ↥A * Nat.card ↥B := rfl
 
 theorem card_biSup_le_prod_count33 {ι : Type*} [DecidableEq ι] {W : Subgroup G}
     (hW : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) (A : ι → Subgroup G) (s : Finset ι)
@@ -146,15 +138,6 @@ theorem card_eq_card_barOf_mul_count33 {V H S : Subgroup G} (hSH : S ≤ H) :
         right_inv := fun x => rfl }
   rw [← Subgroup.card_ker_mul_card_range f, hrange, hker, mul_comm]
 
-theorem card_Aof_count33 {V H : Subgroup G} {x : G} (hx : x ∈ H) :
-    Nat.card ↥(Aof V H x) = Nat.card ↥(V ⊓ wOf V H) := by
-  have hW : conjSubgroup x (wOf V H) = wOf V H :=
-    mem_normalizer_iff_conjSubgroup_eq.mp (H_le_normalizer_wOf V H hx)
-  have e : Aof V H x = conjSubgroup x (V ⊓ wOf V H) := by
-    rw [conjSubgroup_inf, hW]
-    rfl
-  rw [e, card_conjSubgroup]
-
 namespace MinCex
 
 variable {M V Q P H : Subgroup G} [Finite G]
@@ -163,7 +146,7 @@ theorem exists_Dy_mem_conj_count33 (hc : MinCex M V Q P H) {y : G} (hy : y ∈ x
     ∃ d ∈ Dy V H, (d : Hbar V H) ∈ barOf V H (conjSubgroup y V) := by
   have hVH : V ≤ H := hc.V_le_H
   have hyH : y ∈ H := xOf_le_H hVH hy
-  obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hwV : y * v * y⁻¹ ∈ conjSubgroup y V := by
     rw [mem_conjSubgroup]
     simpa [mul_assoc] using hvV
@@ -200,7 +183,7 @@ theorem card_wOf_le_pow_count33 (hc : MinCex M V Q P H) (hd : Sec23Data V H)
   set S₀ : Subgroup G := ⨆ g ∈ s, conjSubgroup ((ℓ g : ↥(xOf V H)) : G) V
   set W' : Subgroup G := ⨆ g ∈ s, Aof V H ((ℓ g : ↥(xOf V H)) : G)
   have hsne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     apply hc.Vtilde_ne_bot hd
     have htop : (⊤ : Subgroup (XbarZ V H)) = ⊥ := by
@@ -270,7 +253,7 @@ theorem card_wOf_le_pow_count33 (hc : MinCex M V Q P H) (hd : Sec23Data V H)
       (fun g _ => inf_le_right)
   have hc3 : ∏ g ∈ s, Nat.card ↥(Aof V H ((ℓ g : ↥(xOf V H)) : G)) =
       Nat.card ↥(V ⊓ wOf V H) ^ s.card := by
-    rw [Finset.prod_congr rfl (fun g _ => card_Aof_count33 (hℓH g)), Finset.prod_const]
+    rw [Finset.prod_congr rfl (fun g _ => card_aof_eq (hℓH g)), Finset.prod_const]
   rw [← hc3]
   exact hc1.trans hc2
 
@@ -283,7 +266,7 @@ theorem one_add_mul_le_card_wOf_count33 (hc : MinCex M V Q P H) {T : Finset (Xba
   have himg : ∀ g, imgZ V H (conjSubgroup ((ℓ g : ↥(xOf V H)) : G) V) = conjSub (VZ V H) g :=
     hc.imgZ_surjInv_count33
   refine one_add_card_mul_le_card_count33 T (fun g => Aof V H ((ℓ g : ↥(xOf V H)) : G)) _
-    (fun g _ => inf_le_right) ?_ (fun g _ => card_Aof_count33 (hℓH g))
+    (fun g _ => inf_le_right) ?_ (fun g _ => card_aof_eq (hℓH g))
   intro g hg g' hg' hne
   have hne' : conjSubgroup ((ℓ g' : ↥(xOf V H)) : G) V ≠
       conjSubgroup ((ℓ g : ↥(xOf V H)) : G) V := by

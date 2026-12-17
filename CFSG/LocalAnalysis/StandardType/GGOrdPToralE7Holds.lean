@@ -30,6 +30,7 @@ public import CFSG.RankThree.PartOne.K133H.G2Plane
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,7 +52,7 @@ theorem ggOrdPToralE7RestHard_holds :
   have hK : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   have htor : ∀ a : Fin Tag.E7.rank → (AlgebraicClosure (GaloisField 2 f))ˣ,
       rootDiagUnit .E7 a ∈ adjointGroup .E7 (AlgebraicClosure (GaloisField 2 f)) := fun a =>
-    CFSG.RankThree.Chevalley.torusGroup_le_adjointGroup_of_any (rootDiagUnit_mem_torusGroup_E7 a)
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup_E7 a)
   have hD : ∀ Fr : AlgebraicClosure (GaloisField 2 f) →+* AlgebraicClosure (GaloisField 2 f),
       (∀ c, Fr c = c ^ Nat.card (GaloisField 2 f)) →
       adjointGroup .E7 (AlgebraicClosure (GaloisField 2 f)) ⊓
@@ -62,7 +63,7 @@ theorem ggOrdPToralE7RestHard_holds :
     refine le_antisymm (fun x hx =>
       CFSG.RankThree.PartOne.KE.qplus_frobenius_fixed_mem (Or.inl rfl) Fr hFr hx.1 hx.2) ?_
     rintro _ ⟨g, hg, rfl⟩
-    exact ⟨ExcHighThree.baseChangeGL_mem_adjointGroup' _ hg,
+    exact ⟨Quasithin.R3c18.baseChangeGL_mem_adj _ hg,
       units_map_entrywiseHom_baseChangeGL_algebraMap Fr hFr g⟩
   have hpq' : p ∣ Nat.card (GaloisField 2 f) - 1 ∨ p ∣ Nat.card (GaloisField 2 f) + 1 := by
     rw [hK]
@@ -80,7 +81,7 @@ theorem ggOrdPToralE7RestHard_holds :
       have h7 : degCount .E7 1 = Tag.E7.rank := by decide
       exact h7 ▸ rankLE_E7 hp hp2 he A hA
     · have he : orderOf ((Nat.card (GaloisField 2 f) : ℕ) : ZMod p) = 2 :=
-        OrdPInnerExc.orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h1
+        orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h1
       have h7 : degCount .E7 2 = Tag.E7.rank := by decide
       exact h7 ▸ rankLE_E7 hp hp2 he A hA
   have hp' : p = 3 ∨ p = 5 ∨ p = 7 := by

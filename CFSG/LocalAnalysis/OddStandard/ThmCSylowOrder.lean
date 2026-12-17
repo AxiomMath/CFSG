@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCTFacts
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -46,13 +48,6 @@ theorem toNat_pow_sub_neg_one_even {q i : ℕ} (hi : Even i) :
   rw [h]
   omega
 
-theorem toNat_pow_sub_neg_one_odd {q i : ℕ} (hi : Odd i) :
-    (((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) = q ^ i + 1 := by
-  rw [hi.neg_one_pow]
-  have h : ((q : ℤ) ^ i) = ((q ^ i : ℕ) : ℤ) := by push_cast; rfl
-  rw [h]
-  omega
-
 theorem gcd_four_sub_one_of_mod_one {q : ℕ} (h : q % 4 = 1) : Nat.gcd 4 (q - 1) = 4 :=
   Nat.gcd_eq_left (by omega)
 
@@ -69,10 +64,6 @@ theorem gcd_four_add_one_of_mod_one {q : ℕ} (h : q % 4 = 1) : Nat.gcd 4 (q + 1
   rw [Nat.gcd_rec, h2]
   rfl
 
-theorem ordA_three_eq (q : ℕ) :
-    ordA 3 q = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q - 1) := by
-  simp [ordA, Finset.prod_Icc_succ_top, Nat.mul_assoc]
-
 theorem zmod512_psl4 : ∀ x : ZMod 512, x.val % 4 = 1 →
     x ^ 6 * ((x ^ 2 - 1) * (x ^ 3 - 1) * (x ^ 4 - 1)) = 0 := by decide +kernel
 
@@ -88,7 +79,7 @@ theorem dvd_psl4_numerator {n q : ℕ} (hq : 1 ≤ q)
 
 theorem two_pow_seven_dvd_ordA_three {q : ℕ} (hq : Odd q) : 2 ^ 7 ∣ ordA 3 q := by
   have hq1 : 1 ≤ q := hq.pos
-  rw [ordA_three_eq]
+  rw [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.gomiOddD_ordA_three_eq]
   apply Nat.dvd_div_of_mul_dvd
   have hmod : q % 4 = 1 ∨ q % 4 = 3 := by
     obtain ⟨m, rfl⟩ := hq
@@ -102,7 +93,7 @@ theorem two_pow_seven_dvd_ordA_three {q : ℕ} (hq : Odd q) : 2 ^ 7 ∣ ordA 3 q
 theorem ordTwistedA_three_eq (q : ℕ) :
     ordTwistedA 3 q = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q + 1) := by
   have h2 := toNat_pow_sub_neg_one_even (q := q) (i := 2) (by decide)
-  have h3 := toNat_pow_sub_neg_one_odd (q := q) (i := 3) (by decide)
+  have h3 := toNat_odd (q := q) (i := 3) (by decide)
   have h4 := toNat_pow_sub_neg_one_even (q := q) (i := 4) (by decide)
   have hI : Finset.Icc 2 (3 + 1) = {2, 3, 4} := by decide
   unfold ordTwistedA
@@ -136,11 +127,6 @@ theorem two_pow_seven_dvd_ordTwistedA_three {q : ℕ} (hq : Odd q) : 2 ^ 7 ∣ o
   · rw [gcd_four_add_one_of_mod_three h, show 4 * (2 : ℕ) ^ 7 = 512 by norm_num]
     exact dvd_psu4_numerator hq1 (zmod512_psu4 _ (by rw [ZMod.val_natCast]; omega))
 
-theorem ordA_four_eq (q : ℕ) :
-    ordA 4 q = q ^ 10 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1) * (q ^ 5 - 1)) /
-      Nat.gcd 5 (q - 1) := by
-  simp [ordA, Finset.prod_Icc_succ_top, Nat.mul_assoc]
-
 theorem zmod128_psl5 : ∀ x : ZMod 128, x.val % 2 = 1 →
     x ^ 10 * ((x ^ 2 - 1) * (x ^ 3 - 1) * (x ^ 4 - 1) * (x ^ 5 - 1)) = 0 := by decide +kernel
 
@@ -149,7 +135,7 @@ theorem coprime_two_pow_of_dvd_five {g : ℕ} (hg : g ∣ 5) (k : ℕ) : Nat.Cop
 
 theorem two_pow_seven_dvd_ordA_four {q : ℕ} (hq : Odd q) : 2 ^ 7 ∣ ordA 4 q := by
   have hq1 : 1 ≤ q := hq.pos
-  rw [ordA_four_eq]
+  rw [GH74.Generic.BProg.B2.T1G2.ordA_four_eq]
   set N := q ^ 10 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1) * (q ^ 5 - 1)) with hN
   have h128 : 2 ^ 7 ∣ N := by
     refine dvd_of_cast_eq_zero (n := 2 ^ 7) ?_
@@ -171,9 +157,9 @@ theorem ordTwistedA_four_eq (q : ℕ) :
     ordTwistedA 4 q = q ^ 10 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1)) /
       Nat.gcd 5 (q + 1) := by
   have h2 := toNat_pow_sub_neg_one_even (q := q) (i := 2) (by decide)
-  have h3 := toNat_pow_sub_neg_one_odd (q := q) (i := 3) (by decide)
+  have h3 := toNat_odd (q := q) (i := 3) (by decide)
   have h4 := toNat_pow_sub_neg_one_even (q := q) (i := 4) (by decide)
-  have h5 := toNat_pow_sub_neg_one_odd (q := q) (i := 5) (by decide)
+  have h5 := toNat_odd (q := q) (i := 5) (by decide)
   have hI : Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} := by decide
   unfold ordTwistedA
   rw [hI, Finset.prod_insert (by decide), Finset.prod_insert (by decide),
@@ -203,10 +189,6 @@ theorem two_pow_seven_dvd_ordTwistedA_four {q : ℕ} (hq : Odd q) : 2 ^ 7 ∣ or
   rw [← Nat.mul_div_cancel' hgN] at h128
   exact hcop.dvd_of_dvd_mul_left h128
 
-theorem three_pow_odd_mod_eight (k : ℕ) : 3 ^ (2 * k + 1) % 8 = 3 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem zmod16_ree : ∀ x : ZMod 16, x.val % 8 = 3 → x ^ 3 * (x ^ 3 + 1) * (x - 1) = 8 := by
   decide +kernel
 
@@ -226,8 +208,6 @@ theorem not_two_pow_six_dvd_ordRee (k : ℕ) : ¬ 2 ^ 6 ∣ ordRee (3 ^ (2 * k +
   rw [zmod16_ree _ hv] at hz
   revert hz
   decide +kernel
-
-theorem ordA_one_eight : ordA 1 8 = 504 := by decide +kernel
 
 theorem ordA_one_sixteen : ordA 1 16 = 4080 := by decide +kernel
 

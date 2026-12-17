@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.O1217OTwo
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Conclusion76Basic
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveOneGen
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CStarImgEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +78,7 @@ theorem nineTwelveOneSigmaStrong_holds
     exact CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_subgroupOf_of_le
       (by rw [hk]) (AGL81C.kSub_le q M H) hL.2
   have hZ : Subgroup.center ↥(AGL81C.kStar q M H) = ⊥ :=
-    CFSG.GH74.Generic.BProg.B3.S3T2A7Loc.center_eq_bot_of_centralizer hcent
+    kdSporC_center_eq_bot hcent
   exact s.nine.isTwoPrimeComponentIn_of_not_autSection hS s.not_pLayerIn_le hLK
     (autSection_free s.qPrime s.q_ne_two hq3 hL hk hlist hZ)
 

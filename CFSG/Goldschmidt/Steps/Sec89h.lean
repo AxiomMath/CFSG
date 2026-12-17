@@ -9,6 +9,10 @@ import CFSG.Goldschmidt.Steps.Sec89d
 import CFSG.Goldschmidt.Steps.Sec89g
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,18 +39,18 @@ theorem false_of_not_commutator_le (hset : GoldSetting G S A) (h4 : Nat.card A =
   have hKS : K ≤ (S : Subgroup G) := fun s hs => ((hK s).mp hs).1
   have htK : t ∈ K := (hK t).mpr ⟨htS, hmT⟩
   have hT₁K : T₁ ≤ K := fun w hw => (hK w).mpr ⟨hT₁S hw,
-    T₁.mul_mem (T₁.mul_mem hw (conj_mem_of_mem_normalizer hxT₁ hw))
-      (conj_mem_of_mem_normalizer hxT₁ (conj_mem_of_mem_normalizer hxT₁ hw))⟩
-  have hxK : x ∈ Subgroup.normalizer (K : Set G) := Sec8.mem_normalizer_of_conj_le fun k hk => by
+    T₁.mul_mem (T₁.mul_mem hw (Quasithin.Asc94.conj_mem_of_normalizer hxT₁ hw))
+      (Quasithin.Asc94.conj_mem_of_normalizer hxT₁ (Quasithin.Asc94.conj_mem_of_normalizer hxT₁ hw))⟩
+  have hxK : x ∈ Subgroup.normalizer (K : Set G) := uc611_fus_mem_normalizer_of_conj_le fun k hk => by
     have hkS := hKS hk
-    refine (hK _).mpr ⟨conj_mem_of_mem_normalizer hxS hkS, ?_⟩
+    refine (hK _).mpr ⟨Quasithin.Asc94.conj_mem_of_normalizer hxS hkS, ?_⟩
     have e : orbitProd x (x⁻¹ * k * x) = k⁻¹ * orbitProd x k * k := by
       calc orbitProd x (x⁻¹ * k * x) = (x⁻¹ * k * x) * (x⁻¹ * (x⁻¹ * k * x) * x) *
             (x⁻¹ * (x⁻¹ * (x⁻¹ * k * x) * x) * x) := rfl
         _ = (x⁻¹ * k * x) * (x⁻¹ * (x⁻¹ * k * x) * x) * k := by rw [hx3 k hkS]
         _ = k⁻¹ * orbitProd x k * k := by simp only [orbitProd]; group
     rw [e]
-    exact conj_mem_of_mem_normalizer (hST₁ hkS) ((hK k).mp hk).2
+    exact Quasithin.Asc94.conj_mem_of_normalizer (hST₁ hkS) ((hK k).mp hk).2
   have hfixK : ∀ k ∈ K, x⁻¹ * k * x = k → k = 1 := by
     intro k hk hkx
     have hkS := hKS hk
@@ -81,8 +85,8 @@ theorem false_of_not_commutator_le (hset : GoldSetting G S A) (h4 : Nat.card A =
     obtain ⟨k, hk⟩ := S.isPGroup ⟨c, hKS hc⟩
     exact key k c ⟨hc, hcc⟩ (by simpa using congrArg Subtype.val hk)
   have hyK : (x⁻¹ * t * x) * (x⁻¹ * (x⁻¹ * t * x) * x) ∈ K :=
-    K.mul_mem (conj_mem_of_mem_normalizer hxK htK)
-      (conj_mem_of_mem_normalizer hxK (conj_mem_of_mem_normalizer hxK htK))
+    K.mul_mem (Quasithin.Asc94.conj_mem_of_normalizer hxK htK)
+      (Quasithin.Asc94.conj_mem_of_normalizer hxK (Quasithin.Asc94.conj_mem_of_normalizer hxK htK))
   have hmA : (orbitProd x t)⁻¹ * (x⁻¹ * orbitProd x t * x) ∈ A := by
     have e : (orbitProd x t)⁻¹ * (x⁻¹ * orbitProd x t * x) =
         ((x⁻¹ * t * x) * (x⁻¹ * (x⁻¹ * t * x) * x))⁻¹ * t⁻¹ *

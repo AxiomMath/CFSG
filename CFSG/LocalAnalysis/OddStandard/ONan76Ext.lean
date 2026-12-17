@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONan76Sylow
 public import CFSG.LocalAnalysis.OddStandard.ONanFusInvert
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,25 +14,6 @@ namespace CFSG.OddStandard.ONan76
 open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G]
-
-theorem mem_map_conj {F : Subgroup G} {g x : G} :
-    x ∈ F.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ F := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [mul_assoc]⟩
-
-theorem mem_normalizer_of_conj_mem [Finite G] {F : Subgroup G} {x : G}
-    (h : ∀ f ∈ F, x * f * x⁻¹ ∈ F) : x ∈ normalizer (F : Set G) := by
-  have hle : F.map (MulAut.conj x).toMonoidHom ≤ F := by
-    rintro _ ⟨f, hf, rfl⟩
-    exact h f hf
-  have heq : F.map (MulAut.conj x).toMonoidHom = F :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj x).injective])
-  refine mem_normalizer_iff.2 fun y => ⟨fun hy => h y hy, fun hy => ?_⟩
-  rw [← heq, mem_map_conj] at hy
-  simpa [mul_assoc] using hy
 
 section Ext8
 
@@ -43,9 +27,6 @@ theorem comm_of_mul_mem {x : G} (hx : x * i ∈ H) : x * i = i * x := by
       _ = i * x * i := by rw [h, mul_assoc]
   calc x * i = i * x * i * i := by rw [← h1]
     _ = i * x := by rw [mul_assoc, hi, mul_one]
-
-omit hc in
-theorem inv_eq_self : i⁻¹ = i := inv_eq_of_mul_eq_one_right hi
 
 end Ext8
 
@@ -71,7 +52,7 @@ def ext8 (H : Subgroup G) (i : G) (hi : i * i = 1) (hc : ∀ h ∈ H, h * i = i 
     · refine Or.inr ?_
       have hxi := comm_of_mul_mem hi hc hx
       have e : x⁻¹ * i = (x * i)⁻¹ := by
-        rw [mul_inv_rev, inv_eq_self hi]
+        rw [mul_inv_rev, inv_eq_of_sq hi]
         calc x⁻¹ * i = x⁻¹ * (i * x) * x⁻¹ := by group
           _ = x⁻¹ * (x * i) * x⁻¹ := by rw [hxi]
           _ = i * x⁻¹ := by group
@@ -280,7 +261,7 @@ theorem conj_mem_of_frattini [Finite G] {N F A S V : Subgroup G} {z : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Z := modKer N F z hNF hz2 hzN with hZ
   have hZN : Z ≤ N := fun _ h => h.1
-  have hNZ : N ≤ normalizer (Z : Set G) := fun m hm => mem_normalizer_of_conj_mem fun y hy => by
+  have hNZ : N ≤ normalizer (Z : Set G) := fun m hm => mem_normalizer_of_forall fun y hy => by
     refine ⟨mul_mem (mul_mem hm (hZN hy)) (inv_mem hm), fun f hf => ?_⟩
     have hf' : m⁻¹ * f * m ∈ F := by
       have := (mem_normalizer_iff.1 (hNF (inv_mem hm)) f).1 hf
@@ -300,7 +281,7 @@ theorem conj_mem_of_frattini [Finite G] {N F A S V : Subgroup G} {z : G}
     (mem_inf.1 (mem_inf.1 ((mem_normalizer_iff.1 hxc y).1 hy)).1).1
   set L := A ⊓ A.map (MulAut.conj ν⁻¹).toMonoidHom with hL
   have hmemL : ∀ h, h ∈ L ↔ h ∈ A ∧ ν * h * ν⁻¹ ∈ A := fun h => by
-    rw [hL, mem_inf, mem_map_conj, inv_inv]
+    rw [hL, mem_inf, mem_map_conj_iff', inv_inv]
   have hzL : z ∈ L := (hmemL z).2 ⟨hzA, by rw [hzN ν hνN, mul_inv_cancel_right]; exact hzA⟩
   have hcL : y₁⁻¹ * y₀⁻¹ * y₁ * y₀ ∈ L := by
     refine (hmemL _).2 ⟨hcA, hFV _ ?_ ?_⟩
@@ -482,8 +463,8 @@ theorem normalize [Finite G] {k : G} (hk : k ∈ K) (hkj : k * j * k⁻¹ ∈ V)
   have hVC : V ≤ C := fun v hv =>
     mem_inf.2 ⟨hX.VK hv, mem_centralizer_singleton_iff.2 (hX.V_comm v hv w hkj)⟩
   have hV2 : IsPGroup 2 V := hX.syl.isPGroup.to_le hX.VS
-  obtain ⟨T, hT, hVT⟩ := exists_isSylowOf_ge hVC hV2
-  obtain ⟨d, hdK, hd⟩ := exists_conj_le hX.syl (hT.le.trans inf_le_left) hT.isPGroup
+  obtain ⟨T, hT, hVT⟩ := EvenSporTransfer.exists_isSylowOf_ge hVC hV2
+  obtain ⟨d, hdK, hd⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hX.syl (hT.le.trans inf_le_left) hT.isPGroup
   have hdV : ∀ v ∈ V, d * v * d⁻¹ ∈ V := hX.wc d hdK (fun v hv => hd v (hVT hv))
   have hES : hX.E ≤ S := hX.F8_le_S _ _ _
   have hEC : hX.E.map (MulAut.conj k).toMonoidHom ≤ C := by
@@ -497,7 +478,7 @@ theorem normalize [Finite G] {k : G} (hk : k ∈ K) (hkj : k * j * k⁻¹ ∈ V)
         _ = k * j * k⁻¹ * (k * e * k⁻¹) := by group
   have hE2 : IsPGroup 2 (hX.E.map (MulAut.conj k).toMonoidHom) :=
     (hX.syl.isPGroup.to_le hES).map _
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le hT hEC hE2
+  obtain ⟨c, hcC, hc⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hT hEC hE2
   have hcw : c * w = w * c := mem_centralizer_singleton_iff.1 (mem_inf.1 hcC).2
   refine ⟨d * c * k, mul_mem (mul_mem hdK (mem_inf.1 hcC).1) hk, ?_, fun e he => ?_⟩
   · have e1 : d * c * k * j * (d * c * k)⁻¹ = d * (c * w * c⁻¹) * d⁻¹ := by rw [hw]; group
@@ -556,7 +537,7 @@ theorem trans_act {j' : G} (hj'S : j' ∈ S) (hj'V : j' ∉ V) (hj'2 : j' * j' =
     · rw [hvj e hej, hvj (e * h) heh, mul_assoc, hX.H_sq hh, mul_one]
 
 theorem S_le_normalizer_W [Finite G] : S ≤ normalizer (W : Set G) := fun x hx =>
-  mem_normalizer_of_conj_mem fun w hw => by
+  mem_normalizer_of_forall fun w hw => by
     obtain ⟨hwV, hw2⟩ := (hX.mem_W w).1 hw
     refine (hX.mem_W _).2 ⟨hX.S_V x hx w hwV, ?_⟩
     calc x * w * x⁻¹ * (x * w * x⁻¹) = x * (w * w) * x⁻¹ := by group
@@ -574,7 +555,7 @@ theorem false_of_conj_E_eq_W [Finite G] {g : G} (hg : g ∈ K)
       g * v * g⁻¹ ∈ K ⊓ normalizer (W : Set G) := by
     intro v h hh hv hvH hvj
     refine mem_inf.2 ⟨mul_mem (mul_mem hg (hX.VK hv)) (inv_mem hg),
-      mem_normalizer_of_conj_mem fun w hw => ?_⟩
+      mem_normalizer_of_forall fun w hw => ?_⟩
     rw [hEW]
     have h1 := (hX.trans_act hX.jS hX.jV hX.j2 hh hvH hvj ((hEW w).1 hw)).1
     rwa [show g⁻¹ * (g * v * g⁻¹ * w * (g * v * g⁻¹)⁻¹) * g = v * (g⁻¹ * w * g) * v⁻¹ by
@@ -723,7 +704,7 @@ theorem false_of_conj [Finite G]
   have hE2 : ∀ x ∈ hX.E, x * x = 1 := fun x hx => hX.F8_sq _ _ _ hx
   have hEc : ∀ x ∈ hX.E, ∀ y ∈ hX.E, x * y = y * x := fun x hx y hy => hX.F8_comm _ _ _ hx hy
   set F₀ := hX.E.map (MulAut.conj k').toMonoidHom with hF₀
-  have hmem₀ : ∀ x, x ∈ F₀ ↔ k'⁻¹ * x * k' ∈ hX.E := fun x => mem_map_conj
+  have hmem₀ : ∀ x, x ∈ F₀ ↔ k'⁻¹ * x * k' ∈ hX.E := fun x => mem_map_conj_iff'
   have hF₀S : F₀ ≤ S := by
     rintro _ ⟨e, he, rfl⟩
     exact hk'E e he
@@ -747,11 +728,11 @@ theorem false_of_conj [Finite G]
   have hwH : w ∈ 𝐇 := hX.mem_H_of_mem_F8 hj₂S hj₂V hj₂2 (hF₀eq ▸ hwF₀) hk'j
   set N₀ : Subgroup G := K ⊓ normalizer (F₀ : Set G) with hN₀
   obtain ⟨Q, hQ⟩ := exists_isSylowOf 2 N₀
-  obtain ⟨c, hcK, hc⟩ := exists_conj_le hX.syl (hQ.le.trans inf_le_left) hQ.isPGroup
+  obtain ⟨c, hcK, hc⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hX.syl (hQ.le.trans inf_le_left) hQ.isPGroup
   have hF₀Q : F₀ ≤ Q := le_of_isSylowOf hQ (fun x hx => ⟨hX.SK (hF₀S hx), le_normalizer hx⟩)
     (hX.syl.isPGroup.to_le hF₀S) inf_le_right
   set F₁ := F₀.map (MulAut.conj c).toMonoidHom with hF₁
-  have hmem₁ : ∀ x, x ∈ F₁ ↔ c⁻¹ * x * c ∈ F₀ := fun x => mem_map_conj
+  have hmem₁ : ∀ x, x ∈ F₁ ↔ c⁻¹ * x * c ∈ F₀ := fun x => mem_map_conj_iff'
   have hF₁S : F₁ ≤ S := by
     rintro _ ⟨y, hy, rfl⟩
     exact hc y (hF₀Q hy)
@@ -770,15 +751,15 @@ theorem false_of_conj [Finite G]
   set N₁ : Subgroup G := K ⊓ normalizer (F₁ : Set G) with hN₁
   have hN₁eq : N₀.map (MulAut.conj c).toMonoidHom = N₁ := by
     ext x
-    rw [mem_map_conj, hN₀, hN₁, mem_inf, mem_inf]
+    rw [mem_map_conj_iff', hN₀, hN₁, mem_inf, mem_inf]
     refine and_congr ⟨fun h => ?_, fun h => mul_mem (mul_mem (inv_mem hcK) h) hcK⟩ ⟨fun h => ?_,
       fun h => ?_⟩
     · simpa [mul_assoc] using mul_mem (mul_mem hcK h) (inv_mem hcK)
-    · refine mem_normalizer_of_conj_mem fun f hf => (hmem₁ _).2 ?_
+    · refine mem_normalizer_of_forall fun f hf => (hmem₁ _).2 ?_
       have h1 := (mem_normalizer_iff.1 h _).1 ((hmem₁ f).1 hf)
       rwa [show c⁻¹ * x * c * (c⁻¹ * f * c) * (c⁻¹ * x * c)⁻¹ = c⁻¹ * (x * f * x⁻¹) * c by
         group] at h1
-    · refine mem_normalizer_of_conj_mem fun f hf => ?_
+    · refine mem_normalizer_of_forall fun f hf => ?_
       have h1 := (mem_normalizer_iff.1 h _).1 ((hmem₁ (c * f * c⁻¹)).2 (by
         rwa [show c⁻¹ * (c * f * c⁻¹) * c = f by group]))
       rw [hmem₁] at h1
@@ -833,7 +814,7 @@ theorem false_of_conj [Finite G]
       rw [e, hvj _ (((hmemE₁ f).1 hf).resolve_left h)]
       group
     refine ⟨c * k' * v * (c * k')⁻¹, mem_inf.2 ⟨mul_mem (mul_mem (mul_mem hcK hk') (hX.VK hv))
-      (inv_mem (mul_mem hcK hk')), mem_normalizer_of_conj_mem fun f hf => ?_⟩, hact⟩
+      (inv_mem (mul_mem hcK hk')), mem_normalizer_of_forall fun f hf => ?_⟩, hact⟩
     by_cases h : (c * k')⁻¹ * f * (c * k') ∈ 𝐇
     · rw [(hact f hf).1 h]
       exact hf
@@ -856,7 +837,7 @@ theorem false_of_conj [Finite G]
       rw [e, hvj _ (((hmemF8 f).1 hf).resolve_left h)]
       group
     refine ⟨c * v * c⁻¹, mem_inf.2 ⟨mul_mem (mul_mem hcK (hX.VK hv)) (inv_mem hcK),
-      mem_normalizer_of_conj_mem fun f hf => ?_⟩, hact⟩
+      mem_normalizer_of_forall fun f hf => ?_⟩, hact⟩
     by_cases h : c⁻¹ * f * c ∈ 𝐇
     · rw [(hact f hf).1 h]
       exact hf
@@ -959,7 +940,7 @@ theorem false_of_conj [Finite G]
     have hyN : ∀ {y : G}, y ∈ S → (∀ f, f ∈ 𝐇 ∨ f * j₃ ∈ 𝐇 →
         y * f * y⁻¹ = f ∨ y * f * y⁻¹ = f * z) → y ∈ S ⊓ N₁ := by
       intro y hyS hyz
-      refine mem_inf.2 ⟨hyS, mem_inf.2 ⟨hX.SK hyS, mem_normalizer_of_conj_mem fun f hf => ?_⟩⟩
+      refine mem_inf.2 ⟨hyS, mem_inf.2 ⟨hX.SK hyS, mem_normalizer_of_forall fun f hf => ?_⟩⟩
       rcases hyz f ((hmem₃ f).1 hf) with h | h <;> rw [h]
       · exact hf
       · exact mul_mem hf hzF
@@ -980,7 +961,7 @@ theorem false_of_conj [Finite G]
             (by rw [card_map_of_injective (MulAut.conj (c * k')).injective])
           apply h12
           have : a₂ ∈ (𝐇).map (MulAut.conj (c * k')).toMonoidHom := by rw [heq]; exact ha₂H
-          exact mem_map_conj.1 this
+          exact mem_map_conj_iff'.1 this
         obtain ⟨t, htN, ht⟩ := htrans₁ hh'
         refine ⟨t, htN, a₂, ha₂H, ?_⟩
         rw [(ht a₂ ha₂).2 h12]
@@ -996,7 +977,7 @@ theorem false_of_conj [Finite G]
             (by rw [card_map_of_injective (MulAut.conj c⁻¹).injective])
           apply ha₂H
           have : w ∈ (𝐇).map (MulAut.conj c⁻¹).toMonoidHom := by rw [heq]; exact hwH
-          rw [mem_map_conj, inv_inv] at this
+          rw [mem_map_conj_iff', inv_inv] at this
           exact this
         obtain ⟨t, htN, ht⟩ := htrans₂ hwH
         refine ⟨t, htN, h, hh, ?_⟩

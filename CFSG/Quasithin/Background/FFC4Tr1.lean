@@ -52,26 +52,6 @@ theorem commSub_eq_commV {V₁ V₂ : Subgroup V} (hsup : V₁ ⊔ V₂ = ⊤) {
     rw [this]
     exact Subgroup.subset_closure ⟨x, hx, z, hz, rfl⟩
 
-theorem fixV_sup (G₁ G₂ : Subgroup (MulAut V)) : fixV (G₁ ⊔ G₂) = fixV G₁ ⊓ fixV G₂ :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq G₁ G₂
-
-theorem fixV_invariant {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g⁻¹ * x * g ∈ X) {v : V} (hv : v ∈ fixV X) : g v ∈ fixV X := by
-  intro x hx
-  have h1 := hv (g⁻¹ * x * g) (hg x hx)
-  have h2 : g⁻¹ (x (g v)) = v := by
-    have := congrArg (fun y : MulAut V => y v) (show (g⁻¹ * x * g) = g⁻¹ * (x * g) from mul_assoc _ _ _)
-    simp only [MulAut.mul_apply] at h1
-    exact h1
-  have h3 : x (g v) = g v := by
-    have := congrArg g h2
-    simpa using this
-  exact h3
-
-theorem commV_invariant {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) {v : V} (hv : v ∈ commV X) : g v ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hg hv
-
 end Comm
 
 end FFC

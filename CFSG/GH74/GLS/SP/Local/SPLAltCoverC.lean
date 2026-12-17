@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLAltCoverB
 public import CFSG.GH74.Uniqueness.SU.SU13TA1Invol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,19 +31,6 @@ theorem altCover_two_pow_succ_dvd_normalizer {X : Type} [Group X] [Finite X] {L 
   rw [hmul, hNcard, pow_succ']
   exact mul_dvd_mul h2 hk
 
-theorem altCover_mem_normalizer_of_sq_eq_one {X : Type} [Group X] {L : Subgroup X} {z : X} (hz2 : z * z = 1)
-    (hst : ∀ x ∈ L, z * x * z⁻¹ ∈ L) : z ∈ normalizer (L : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hst h, fun hh => ?_⟩
-  have hz : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  have h2 := hst _ hh
-  have h3 : z * (z * h * z⁻¹) * z⁻¹ = h := by
-    rw [hz]
-    calc z * (z * h * z) * z = (z * z) * h * (z * z) := by group
-      _ = h := by rw [hz2]; group
-  rwa [h3] at h2
-
 theorem altCover_card_facts {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n ≤ 11) :
     n.factorial / 2 ∣ 19958400 ∧ 2 ^ 7 ∣ n.factorial / 2 * 2 := by
   have h : n ∈ Finset.Icc 8 11 := Finset.mem_Icc.mpr ⟨hn8, hn11⟩
@@ -52,11 +42,6 @@ theorem altCover_factorial_mul_dvd {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n ≤ 11) :
   have h : n ∈ Finset.Icc 8 11 := Finset.mem_Icc.mpr ⟨hn8, hn11⟩
   revert h
   decide +revert
-
-theorem altCover_card_alternatingGroup {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem altCover_card_centralizer_cycleType {n : ℕ} (ρ : Equiv.Perm (Fin n))
     (hρ : ρ.cycleType = {2, 2, 2, 2}) :
@@ -78,16 +63,16 @@ theorem altCover_false_of_not_mem {X : Type} [Group X] [Finite X] {z t : X} {A T
   obtain ⟨hdvdN, h2pow⟩ := altCover_card_facts hn8 hn11
   have hAdvd : Nat.card ↥A ∣ 19958400 := by
     have h := altCover_card_dvd_of_ker_le_center hL.A_le hAZ π hπ.ker_le_center
-    rw [altCover_card_alternatingGroup (by omega)] at h
+    rw [card_altGroup (by omega)] at h
     exact h.trans hdvdN
   have hLcard : Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin n)) * 2 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥L), hD.2.1,
       Nat.card_congr hD.2.2.some.toEquiv]
   have h27 : 2 ^ 7 ∣ Nat.card ↥L := by
-    rw [hLcard, altCover_card_alternatingGroup (by omega)]
+    rw [hLcard, card_altGroup (by omega)]
     exact h2pow
   have hz2 := ctx.z_sq
-  have hzN : z ∈ normalizer (L : Set X) := altCover_mem_normalizer_of_sq_eq_one hz2 hL.stable
+  have hzN : z ∈ normalizer (L : Set X) := CFSG.normalizer_of_stable hz2 hL.stable
   have h28 := altCover_two_pow_succ_dvd_normalizer hzN hzL hz2 h27
   obtain ⟨P, hP, hPcard⟩ := altCover_exists_twoSubgroup_of_pow_dvd _ h28
   have := ctx.altCover_card_le_one_two_eight hAdvd hP

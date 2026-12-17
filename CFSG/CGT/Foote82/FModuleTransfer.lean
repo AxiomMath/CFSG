@@ -24,11 +24,6 @@ private structure UMap (K : Subgroup G) (L : Subgroup (GLV V)) where
     ((Multiplicative.toAdd (ψ v) : ↥(commSpace L ⊤)) : V) =
       (φ k : GLV V) ((Multiplicative.toAdd (ψ u) : ↥(commSpace L ⊤)) : V)
 
-omit [Finite G] in
-private theorem conj_mem_blockU_of_mem {k g : G} (hk : k ∈ K) (hg : g ∈ blockU K) :
-    k * g * k⁻¹ ∈ blockU K :=
-  (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_right (blockQ K) K hk) g).mp hg
-
 namespace UMap
 
 private def vec (D : UMap K L) (u : ↥(blockU K)) : V :=
@@ -79,7 +74,7 @@ omit [Finite G] [Finite V] in
 private theorem conj_mem_preU (D : UMap K L) {S : Submodule (ZMod 2) V} (hS : Invariant L S)
     {k g : G} (hk : k ∈ K) (hg : g ∈ D.preU S) : k * g * k⁻¹ ∈ D.preU S := by
   obtain ⟨hgU, hv⟩ := (D.mem_preU).mp hg
-  have hconj : k * g * k⁻¹ ∈ blockU K := conj_mem_blockU_of_mem hk hgU
+  have hconj : k * g * k⁻¹ ∈ blockU K := Quasithin.H13.conj_mem_blockU_ch6 hk hgU
   refine (D.mem_preU).mpr ⟨hconj, ?_⟩
   rw [D.vec_conj ⟨k, hk⟩ ⟨g, hgU⟩ ⟨k * g * k⁻¹, hconj⟩ rfl]
   exact hS _ (D.φ ⟨k, hk⟩).2 _ hv
@@ -88,15 +83,15 @@ omit [Finite G] [Finite V] in
 private theorem hasIrrTildeV (D : UMap K L) (hK : IsFooteBlock K K) : HasIrrTildeV L := by
   unfold HasIrrTildeV IrrSec
   refine ⟨?_, ?_⟩
-  · obtain ⟨g, hgU, hgZ⟩ := _root_.IsConcreteLE.exists_of_lt hK.chief.1
+  · obtain ⟨g, hgU, hgZ⟩ := _root_.exists_mem_notMem_of_lt hK.chief.1
     refine lt_of_le_of_ne inf_le_right fun h => hgZ ?_
     have hv : D.vec ⟨g, hgU⟩ ∈ commSpace L ⊤ := D.vec_mem _
     rw [← h] at hv
     exact (D.vec_mem_fixedSpace_iff _).mp hv.1
   · intro Y hY hCY hYL
     have hZ : blockZ K ≤ D.preU Y := fun z hz => (D.mem_preU).mpr
-      ⟨blockZ_le_blockU K hz,
-        hCY ⟨(D.vec_mem_fixedSpace_iff ⟨z, blockZ_le_blockU K hz⟩).mpr hz, D.vec_mem _⟩⟩
+      ⟨Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU K hz,
+        hCY ⟨(D.vec_mem_fixedSpace_iff ⟨z, Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU K hz⟩).mpr hz, D.vec_mem _⟩⟩
     have hle : D.preU Y ≤ blockU K := fun g hg => ((D.mem_preU).mp hg).1
     have hnorm : K ≤ Subgroup.normalizer (D.preU Y : Set G) :=
       Subgroup.le_normalizer_iff.mpr fun k hk g hg => D.conj_mem_preU hY hk hg
@@ -163,7 +158,7 @@ private theorem tildeVWitness (D : UMap K L) {T M : Type} [Group T] [AddGroup M]
     obtain ⟨k, rfl⟩ := D.φ_surj ℓ
     obtain ⟨u, hu⟩ := D.ψ_surj (Multiplicative.ofAdd w)
     obtain ⟨u', hu'⟩ := D.ψ_surj (Multiplicative.ofAdd w')
-    let v : ↥(blockU K) := ⟨(k : G) * (u : G) * (k : G)⁻¹, conj_mem_blockU_of_mem k.2 u.2⟩
+    let v : ↥(blockU K) := ⟨(k : G) * (u : G) * (k : G)⁻¹, Quasithin.H13.conj_mem_blockU_ch6 k.2 u.2⟩
     have hvec : D.ψ u' = D.ψ v := by
       apply Multiplicative.toAdd.injective
       apply Subtype.ext

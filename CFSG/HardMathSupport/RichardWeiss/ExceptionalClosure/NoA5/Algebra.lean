@@ -1,8 +1,11 @@
 module
 
 public import Mathlib.Tactic.Group
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.SetLike
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,32 +13,15 @@ namespace CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.NoA5
 
 variable {S : Type*} [Group S]
 
-theorem sq_comm {p q : S} (h : (p * q) ^ 2 = 1) : (q * p) ^ 2 = 1 := by
-  simp only [pow_two] at h ⊢
-  calc q * p * (q * p) = p⁻¹ * (p * q * (p * q)) * p := by group
-    _ = 1 := by rw [h]; group
-
 theorem sq_inv {p q : S} (h : (p * q) ^ 2 = 1) : (p⁻¹ * q⁻¹) ^ 2 = 1 := by
-  have h2 := sq_comm h
+  have h2 := sq_swap_eq_one h
   simp only [pow_two] at h2 ⊢
   calc p⁻¹ * q⁻¹ * (p⁻¹ * q⁻¹) = (q * p * (q * p))⁻¹ := by group
     _ = 1 := by rw [h2]; group
 
-theorem inv_eq_sq_of_cube {x : S} (h : x ^ 3 = 1) : x⁻¹ = x * x := by
-  rw [inv_eq_iff_mul_eq_one]
-  rw [← pow_three]; exact h
-
-theorem inv_mul_inv_of_cube {x : S} (h : x ^ 3 = 1) : x⁻¹ * x⁻¹ = x := by
-  rw [inv_eq_sq_of_cube h]
-  calc x * x * (x * x) = x ^ 3 * x := by rw [pow_three]; group
-    _ = x := by rw [h]; group
-
-theorem eq_inv_of_mul_self {t : S} (h : t * t = 1) : t⁻¹ = t := by
-  rw [inv_eq_iff_mul_eq_one]; exact h
-
 theorem l1_core {p t e : S} (hp : p ^ 3 = 1) (hq : (p * t) ^ 3 = 1) (ht : t * t = 1)
     (hte : (t * e) * (t * e) = 1) (hpe : p * e = e * p) (he3 : e ^ 3 = 1) : e = 1 := by
-  have htinv : t⁻¹ = t := eq_inv_of_mul_self ht
+  have htinv : t⁻¹ = t := inv_eq_of_sq ht
   have hpe' : p⁻¹ * e = e * p⁻¹ := by
     calc p⁻¹ * e = p⁻¹ * (e * p) * p⁻¹ := by group
       _ = p⁻¹ * (p * e) * p⁻¹ := by rw [hpe]
@@ -54,8 +40,8 @@ theorem l1_core {p t e : S} (hp : p ^ 3 = 1) (hq : (p * t) ^ 3 = 1) (ht : t * t 
   have hu2sq : (p * t * p⁻¹) * (p * t * p⁻¹) = 1 := by
     calc (p * t * p⁻¹) * (p * t * p⁻¹) = p * (t * t) * p⁻¹ := by group
       _ = 1 := by rw [ht]; group
-  have hu1inv := eq_inv_of_mul_self hu1sq
-  have hu2inv := eq_inv_of_mul_self hu2sq
+  have hu1inv := inv_eq_of_sq hu1sq
+  have hu2inv := inv_eq_of_sq hu2sq
   have htu : t = (p⁻¹ * t * p) * (p * t * p⁻¹) := by
     have : (p * t * p⁻¹) * (p⁻¹ * t * p) = t⁻¹ := by
       rw [eq_inv_iff_mul_eq_one]; exact h21
@@ -110,7 +96,7 @@ theorem l1 {p q r : S} (hp : p ^ 3 = 1) (hq : q ^ 3 = 1) (hr : r ^ 3 = 1)
     rw [hcomm.mul_pow, inv_pow, hp, inv_one, one_mul, hr]
   have hte : ((p⁻¹ * q) * (p⁻¹ * r)) * ((p⁻¹ * q) * (p⁻¹ * r)) = 1 := by
     have hh : q⁻¹ * r = (p⁻¹ * q) * (p⁻¹ * r) := by
-      have := eq_inv_of_mul_self ht2
+      have := inv_eq_of_sq ht2
       calc q⁻¹ * r = (p⁻¹ * q)⁻¹ * (p⁻¹ * r) := by group
         _ = (p⁻¹ * q) * (p⁻¹ * r) := by rw [this]
     rw [← hh, ← pow_two]; exact h2
@@ -129,19 +115,19 @@ theorem v_rel {p t : S} (hp : p ^ 3 = 1) (hq : (p * t) ^ 3 = 1) :
 theorem v_mul {p t : S} (ht : t * t = 1) (hp : p ^ 3 = 1) (hq : (p * t) ^ 3 = 1) :
     (p⁻¹ * t * p) * t = p * t * p⁻¹ := by
   have h := v_rel hp hq
-  have htinv := eq_inv_of_mul_self ht
+  have htinv := inv_eq_of_sq ht
   calc (p⁻¹ * t * p) * t = ((p * t * p⁻¹)⁻¹ * ((p * t * p⁻¹) * (p⁻¹ * t * p) * t)) := by group
     _ = (p * t * p⁻¹)⁻¹ := by rw [h]; group
     _ = p * t * p⁻¹ := by
         have : (p * t * p⁻¹) * (p * t * p⁻¹) = 1 := by
           calc (p * t * p⁻¹) * (p * t * p⁻¹) = p * (t * t) * p⁻¹ := by group
             _ = 1 := by rw [ht]; group
-        exact eq_inv_of_mul_self this
+        exact inv_eq_of_sq this
 
 theorem comm_of_comm_conj {y g : S} (hg : g ^ 3 = 1) (h : (y⁻¹ * g) ^ 2 = 1)
     (hc : y * (g⁻¹ * y * g) = (g⁻¹ * y * g) * y) : y * g = g * y := by
   have hs2 : (y⁻¹ * g) * (y⁻¹ * g) = 1 := by rw [← pow_two]; exact h
-  have hsinv := eq_inv_of_mul_self hs2
+  have hsinv := inv_eq_of_sq hs2
   have hg' : g = y * (y⁻¹ * g) := by group
   have hg3 : (y * (y⁻¹ * g)) * (y * (y⁻¹ * g)) * (y * (y⁻¹ * g)) = 1 := by
     rw [← hg', ← pow_three']; exact hg
@@ -184,7 +170,7 @@ theorem comm_of_comm_conj {y g : S} (hg : g ^ 3 = 1) (h : (y⁻¹ * g) ^ 2 = 1)
 theorem conj_inv_shift {y g' : S} (h : (y⁻¹ * g') ^ 2 = 1) :
     g' * y * g'⁻¹ = y * (g'⁻¹ * y * g') * y⁻¹ := by
   have hs2 : (y⁻¹ * g') * (y⁻¹ * g') = 1 := by rw [← pow_two]; exact h
-  have hsinv := eq_inv_of_mul_self hs2
+  have hsinv := inv_eq_of_sq hs2
   have hg' : g' = y * (y⁻¹ * g') := by group
   generalize y⁻¹ * g' = s at hs2 hsinv hg' h
   subst hg'
@@ -215,26 +201,18 @@ theorem sq_inv' {p q : S} (h : (p⁻¹ * q⁻¹) ^ 2 = 1) : (p * q) ^ 2 = 1 := b
   have := sq_inv h
   simpa using this
 
-theorem comm_of_sq {s u : S} (hs : s * s = 1) (hu : u * u = 1) (h : (s * u) ^ 2 = 1) :
-    s * u = u * s := by
-  have hsi := eq_inv_of_mul_self hs
-  have hui := eq_inv_of_mul_self hu
-  have h' : (s * u) * (s * u) = 1 := by rw [← pow_two]; exact h
-  calc s * u = (s * u)⁻¹ := by rw [eq_inv_iff_mul_eq_one]; exact h'
-    _ = u * s := by rw [mul_inv_rev, hsi, hui]
-
 theorem t_eq_u1u2 {p t : S} (ht : t * t = 1) (hp : p ^ 3 = 1) (hq : (p * t) ^ 3 = 1) :
     t = (p⁻¹ * t * p) * (p * t * p⁻¹) := by
   have h21 := v_rel hp hq
-  have htinv := eq_inv_of_mul_self ht
+  have htinv := inv_eq_of_sq ht
   have hu1sq : (p⁻¹ * t * p) * (p⁻¹ * t * p) = 1 := by
     calc (p⁻¹ * t * p) * (p⁻¹ * t * p) = p⁻¹ * (t * t) * p := by group
       _ = 1 := by rw [ht]; group
   have hu2sq : (p * t * p⁻¹) * (p * t * p⁻¹) = 1 := by
     calc (p * t * p⁻¹) * (p * t * p⁻¹) = p * (t * t) * p⁻¹ := by group
       _ = 1 := by rw [ht]; group
-  have hu1inv := eq_inv_of_mul_self hu1sq
-  have hu2inv := eq_inv_of_mul_self hu2sq
+  have hu1inv := inv_eq_of_sq hu1sq
+  have hu2inv := inv_eq_of_sq hu2sq
   have : (p * t * p⁻¹) * (p⁻¹ * t * p) = t⁻¹ := by
     rw [eq_inv_iff_mul_eq_one]; exact h21
   rw [htinv] at this
@@ -251,8 +229,8 @@ theorem l5_core {p t s : S} (hp : p ^ 3 = 1) (ht : t * t = 1) (hs : s * s = 1)
   have hu2sq : (p * t * p⁻¹) * (p * t * p⁻¹) = 1 := by
     calc (p * t * p⁻¹) * (p * t * p⁻¹) = p * (t * t) * p⁻¹ := by group
       _ = 1 := by rw [ht]; group
-  have c1 := comm_of_sq hs hu1sq h1
-  have c2 := comm_of_sq hs hu2sq h2
+  have c1 := vtri_comm_of_sq hs hu1sq h1
+  have c2 := vtri_comm_of_sq hs hu2sq h2
   have htu := t_eq_u1u2 ht hp hq
   calc s * t = s * ((p⁻¹ * t * p) * (p * t * p⁻¹)) := by rw [← htu]
     _ = (s * (p⁻¹ * t * p)) * (p * t * p⁻¹) := by group
@@ -273,7 +251,7 @@ theorem conj_sq {p q : S} (hp : p ^ 3 = 1) (hq : q ^ 3 = 1) (h : (p⁻¹ * q) ^ 
   generalize p⁻¹ * q = t at ht hv hq'' h
   subst hq''
   have e : p⁻¹ * ((p * t)⁻¹ * p * (p * t)) = (p⁻¹ * t * p) * t := by
-    have htinv := eq_inv_of_mul_self ht
+    have htinv := inv_eq_of_sq ht
     calc p⁻¹ * ((p * t)⁻¹ * p * (p * t)) = p⁻¹ * (t⁻¹ * p⁻¹ * p * (p * t)) := by group
       _ = p⁻¹ * (t * p * t) := by rw [htinv]; group
       _ = (p⁻¹ * t * p) * t := by group

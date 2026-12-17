@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Walter.W67.Lemma22
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -70,17 +75,17 @@ theorem H_le_normalizer_S_of_three
   rw [← fr.isInternalDirectProduct_H.1]
   refine sup_le ((Subgroup.zpowers_le).mpr (Subgroup.le_normalizer fr.J_mem)) (sup_le ?_ ?_)
   · intro k hk
-    refine JT.mem_normalizer_of_conj_mem fun s hs => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun s hs => ?_
     rw [← fr.zpowers_J_sup_T] at hs ⊢
     have hTN : Subgroup.zpowers h.J ≤ Subgroup.normalizer (fr.T : Set G) := by
       rw [Subgroup.zpowers_le]
-      exact JT.mem_normalizer_of_conj_mem fun y hy => by
+      exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by
         rw [← h.commute_J (h.K_le_H hy.2), mul_inv_cancel_right]
         exact hy
     rw [sup_comm] at hs ⊢
     obtain ⟨t, ht, j, hj, rfl⟩ := (mem_sup_iff_of_le_normalizer hTN).mp hs
     have hj' : k * j * k⁻¹ = j := by
-      rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
       · group
       · rw [h.commute_J (h.K_le_H hk), mul_inv_cancel_right]
     have : k * (t * j) * k⁻¹ = (k * t * k⁻¹) * (k * j * k⁻¹) := by group
@@ -120,7 +125,7 @@ theorem pPrimeCore_inf_normalizer_le :
   have hcO : o * s * o⁻¹ * s⁻¹ ∈ CFSG.pPrimeCore 2 G := by
     rw [show o * s * o⁻¹ * s⁻¹ = o * (s * o⁻¹ * s⁻¹) by group]
     exact mul_mem hoO ((CFSG.pPrimeCore_normal).conj_mem _ (inv_mem hoO) s)
-  have h1 := eq_one_of_odd_of_isPGroup fr.S.isPGroup hcS
+  have h1 := eq_one_of_odd_of_mem fr.S.isPGroup hcS
     (Odd.of_dvd_nat hO (Subgroup.orderOf_dvd_natCard _ hcO))
   calc s * o = (o * s * o⁻¹ * s⁻¹)⁻¹ * (o * s) := by group
     _ = o * s := by rw [h1, inv_one, one_mul]
@@ -162,7 +167,7 @@ theorem mem_normalizer_S_of_conj_mem
       _ = g * (s * s') * g⁻¹ := by rw [fr.comm_of_mem_S hs' hs]
       _ = g * s * g⁻¹ * (g * s' * g⁻¹) := by group
   have hle := fr.le_S_of_isPGroup (fr.S.isPGroup.map _) hSg
-  exact JT.mem_normalizer_of_conj_mem fun s' hs' => hle ⟨s', hs', rfl⟩
+  exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun s' hs' => hle ⟨s', hs', rfl⟩
 
 theorem pPrimeCore_le_CS_of_three :
     CFSG.pPrimeCore 2 G ≤ fr.CS := by
@@ -219,7 +224,7 @@ end Three
 theorem K_inf_centralizer_of_three (hq : h.q = 3) {t : G} (ht : t ∈ fr.T) (ht1 : t ≠ 1) :
     h.K ⊓ Subgroup.centralizer ({t} : Set G) = fr.T := by
   have hto : orderOf t = 2 := orderOf_eq_prime (by
-    rw [pow_two]; exact JT.mul_self_of_isKleinFour fr.isKleinFour_T ht) ht1
+    rw [pow_two]; exact mul_self_of_isKleinFour fr.isKleinFour_T ht) ht1
   obtain ⟨y, hy⟩ := PSL2Sub.exists_emb_eq h.iso (fr.T_le_K ht)
   have hyo : orderOf y = 2 := by
     have := orderOf_injective (psl2Emb h.iso) (PSL2Sub.emb_injective h.iso) y
@@ -247,7 +252,7 @@ theorem exists_three (hq : h.q = 3) :
   have hkT : (k : G) ∈ fr.T := by
     rw [← fr.K_inf_centralizer_of_three hq ht ht1]
     exact ⟨k.2, Subgroup.mem_centralizer_singleton_iff.mpr hkt⟩
-  have hk2 : (k : G) * k = 1 := JT.mul_self_of_isKleinFour fr.isKleinFour_T hkT
+  have hk2 : (k : G) * k = 1 := mul_self_of_isKleinFour fr.isKleinFour_T hkT
   have : orderOf (k : G) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hk2)
   rw [Subgroup.orderOf_coe, hk] at this
   omega
@@ -258,13 +263,13 @@ theorem eq_one_or_eq_J_of_commute {k : G} (hk : k ∈ h.K)
   rw [← fr.zpowers_J_sup_T] at hs
   have hTN : Subgroup.zpowers h.J ≤ Subgroup.normalizer (fr.T : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact JT.mem_normalizer_of_conj_mem fun y hy => by
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by
       rw [← h.commute_J (h.K_le_H hy.2), mul_inv_cancel_right]
       exact hy
   rw [sup_comm] at hs
   obtain ⟨t, ht, j, hj, rfl⟩ := (mem_sup_iff_of_le_normalizer hTN).mp hs
   have hkj : k * j = j * k := by
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
     · rw [one_mul, mul_one]
     · exact h.commute_J (h.K_le_H hk)
   have hkt : k * t = t * k := by
@@ -276,7 +281,7 @@ theorem eq_one_or_eq_J_of_commute {k : G} (hk : k ∈ h.K)
         _ = t * k * j := by group
     exact mul_right_cancel h1
   rw [hfix t ht hkt, one_mul]
-  exact eq_one_or_eq_of_mem_zpowers h.orderOf_J hj
+  exact ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj
 
 end Frame
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27Defs
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveGeneral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -123,7 +124,7 @@ theorem mem_zpowers_of_isPGroup (c : Local27 N X t) {g : N}
   have heq : zpowers t = zpowers g ⊔ zpowers t :=
     Subgroup.eq_of_le_of_card_ge hle hcard
   rw [heq]
-  exact mem_sup_left (mem_zpowers g)
+  exact Subgroup.mem_sup_left (mem_zpowers g)
 
 private def conjAct (K D : Subgroup N) (h : ∀ g ∈ D, ∀ x ∈ K, g * x * g⁻¹ ∈ K) :
     ↥D →* MulAut ↥K where
@@ -156,7 +157,7 @@ theorem card_D_dvd (c : Local27 N X t) :
   have hdisj : X ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hy, hyt⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt hyt with rfl | rfl
+    rcases mem_zpowers_involution htt hyt with rfl | rfl
     · exact one_mem _
     · exact absurd hy c.t_not_mem_X
   have hcard := CFSG.OddStandard.card_sup_of_commute hcomm hdisj
@@ -231,17 +232,8 @@ theorem isPGroup_zpowers_mul_of_commute {a b : N} (hab : a * b = b * a)
     exact centralizer_le_normalizer _ hac
   have hP : IsPGroup 2 ↥(zpowers a ⊔ zpowers b) := ha.to_sup_of_normal_right' hb hnorm
   have hle : zpowers (a * b) ≤ zpowers a ⊔ zpowers b :=
-    zpowers_le.2 (Subgroup.mul_mem _ (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers b)))
+    zpowers_le.2 (Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right (mem_zpowers b)))
   exact hP.to_le hle
-
-omit [Finite N] in
-theorem isPGroup_zpowers_of_mul_self {v : N} (h : v * v = 1) : IsPGroup 2 (zpowers v) := by
-  have h2 : orderOf v ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h1 | h1
-  · refine IsPGroup.of_card (n := 0) ?_
-    rw [Nat.card_zpowers, h1, pow_zero]
-  · refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, h1, pow_one]
 
 
 end CFSG.OddStandard.Seitz77

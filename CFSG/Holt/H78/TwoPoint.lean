@@ -14,10 +14,6 @@ section Sylow
 
 variable {G : Type*} [Group G]
 
-private theorem fusionIsSylowIn_of_le_of_le {p : ℕ} {P K L : Subgroup G}
-    (hP : fusionIsSylowIn p P K) (hPL : P ≤ L) (hLK : L ≤ K) : fusionIsSylowIn p P L :=
-  ⟨hPL, hP.2.1, fun Q hQL hQ hPQ => hP.2.2 Q (hQL.trans hLK) hQ hPQ⟩
-
 variable [Finite G]
 
 private theorem fusionIsSylowIn_of_odd_relIndex {P K L : Subgroup G}
@@ -28,7 +24,7 @@ private theorem fusionIsSylowIn_of_odd_relIndex {P K L : Subgroup G}
   rw [card_eq_of_fusionIsSylowIn hP]
   have h := Subgroup.relIndex_mul_card K L
   rw [inf_of_le_left hKL] at h
-  rw [← h, Nat.factorization_mul hodd.pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul hodd.pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, zero_add]
 
 end Sylow
@@ -49,7 +45,7 @@ theorem fusionIsSylowIn_sup_zpowers_stabilizer_pair {α β : Ω} (hαβ : α ≠
     exact Set.smul_mem_smul_set hω
   refine ⟨sup_le (hT.1.trans (stabilizer_inf_le_stabilizer_pair α β))
     (Subgroup.zpowers_le.mpr huX), hT.2.1.to_sup_of_normal_left'
-      (isPGroup_zpowers_of_orderOf_eq_two hu.1.1)
+      (isPGroup_zpowers_of_orderOf_two hu.1.1)
       (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ huT)),
     fun Q hQX hQ hPQ => le_antisymm (fun q hq => ?_) hPQ⟩
   have hQα : Q ⊓ stabilizer G α = T := by

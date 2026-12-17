@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Moufang.Criterion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +66,7 @@ theorem not_special_special_of_opposite (hclass : ∃ d₀ : G, D = {g | IsConj 
       _ = v * u * c * u * c * v := by rw [← huv.eq]
       _ = v * (u * c * (u * c)) * v := by group
   have hoddyx : Odd (orderOf (y * x)) := by
-    rw [hyx, orderOf_conj_eq, orderOf_pow' _ (by norm_num : (2 : ℕ) ≠ 0)]
+    rw [hyx, Monster.GMS.orderOf_conj_aux, orderOf_pow' _ (by norm_num : (2 : ℕ) ≠ 0)]
     exact Odd.of_dvd_nat hodd (Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _))
   have hyx1 : y * x = 1 :=
     eq_of_collinear_of_odd hD hc hcx.symm hxcD hyD hcy.symm hoddyx
@@ -74,6 +76,6 @@ theorem not_special_special_of_opposite (hclass : ∃ d₀ : G, D = {g | IsConj 
     have : (u * c) ^ 2 = v⁻¹ * (v * (u * c) ^ 2 * v⁻¹) * v := by group
     rw [this, h]
     group
-  exact huc ((commute_iff_mul_sq_eq_one hu2 hc2).2 hsq)
+  exact huc ((commute_iff_sq_eq_one hu2 hc2).2 hsq)
 
 end CFSG.Timmesfeld.Closure

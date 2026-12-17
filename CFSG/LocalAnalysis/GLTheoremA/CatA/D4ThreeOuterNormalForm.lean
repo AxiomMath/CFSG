@@ -83,7 +83,7 @@ theorem exists_d4ThreeOuter_normalForm {K : Type} [Field K] [Finite K] {q f : �
         ∀ γ : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)),
           MulAut.conj y • (γ • F) = γ • F := by
       intro y γ
-      rw [← mul_smul, S2019.conj_mul_eq_mul_conj, mul_smul,
+      rw [← mul_smul, Walter.W67.JROut.conj_mul_eq, mul_smul,
         hE _ (CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _)]
     have hcongr_conj : ∀ x : adjointGroup Tag.D4 K, MulAut.congr Φ (MulAut.conj x) =
         MulAut.conj (Φ x) := fun x =>

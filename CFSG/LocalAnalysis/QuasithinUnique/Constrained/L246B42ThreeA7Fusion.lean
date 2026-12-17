@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Orb
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,16 +15,6 @@ namespace CFSG.QuasithinUnique.Bridge.ThreeA7Excl
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.B42A57
 
 variable {W : Type} [CommGroup W]
-
-theorem pow_apply_apply (g : MulAut W) (a b : ℕ) (w : W) :
-    (g ^ a) ((g ^ b) w) = (g ^ (a + b)) w := by
-  rw [← MulAut.mul_apply, ← pow_add]
-
-theorem pow_apply_eq_of_apply_eq {g : MulAut W} {u : W} (h : g u = u) (n : ℕ) :
-    (g ^ n) u = u := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ', MulAut.mul_apply, ih, h]
 
 theorem nrmW_five (x : MulAut W) (t : W) :
     nrmW 5 x t = t * x t * (x ^ 2) t * (x ^ 3) t * (x ^ 4) t := by
@@ -71,20 +66,9 @@ theorem nrmW_apply_of_conj {x y : MulAut W} (hx : x ^ 5 = 1) (hyx : y * x * y⁻
   rw [nrmW_five, nrmW_five, e1, e2, e3, e4, map_mul, map_mul, map_mul, map_mul]
   ac_rfl
 
-theorem inv_mem_of_finite [Finite W] {K : Subgroup W} {g : MulAut W} (h : ∀ k ∈ K, g k ∈ K) :
-    ∀ k ∈ K, g⁻¹ k ∈ K := by
-  intro k hk
-  have hinj : Function.Injective (fun a : K => (⟨g a, h a a.2⟩ : K)) := fun a b hab =>
-    Subtype.ext (g.injective (congrArg Subtype.val hab))
-  obtain ⟨a, ha⟩ := Finite.injective_iff_surjective.1 hinj ⟨k, hk⟩
-  have h1 : g (a : W) = k := congrArg Subtype.val ha
-  have h2 : g⁻¹ k = a := by rw [← h1]; simp
-  rw [h2]
-  exact a.2
-
 theorem eq_one_of_fixed_mem_kerNrm (hW : ∀ w : W, w * w = 1) {x : MulAut W} {u : W}
     (hu : u ∈ kerNrm x) (hxu : x u = u) : u = 1 := by
-  have hfix : ∀ i : ℕ, (x ^ i) u = u := fun i => pow_apply_eq_of_apply_eq hxu i
+  have hfix : ∀ i : ℕ, (x ^ i) u = u := fun i => pow_apply_of_apply_eq hxu i
   have h : nrmW 5 x u = u ^ 5 := by simp [nrmW, hfix]
   rw [mem_kerNrm, h, pow_odd_eq_self_W hW (by decide)] at hu
   exact hu
@@ -98,7 +82,7 @@ theorem card_kerNrm_modEq [Finite W] (hW : ∀ w : W, w * w = 1) {x : MulAut W}
       exact apply_nrmW 5 hx v
     · intro hw
       refine ⟨w, ?_⟩
-      have hfix : ∀ i : ℕ, (x ^ i) w = w := fun i => pow_apply_eq_of_apply_eq hw i
+      have hfix : ∀ i : ℕ, (x ^ i) w = w := fun i => pow_apply_of_apply_eq hw i
       rw [nrmHom_apply]
       have h : nrmW 5 x w = w ^ 5 := by simp [nrmW, hfix]
       rw [h, pow_odd_eq_self_W hW (by decide)]
@@ -150,7 +134,7 @@ theorem sOp_sOp (hW : ∀ w : W, w * w = 1) {x : MulAut W} (hx : x ^ 5 = 1) (u :
     rw [← MulAut.mul_apply, ← pow_succ]
     exact h5 u
   have a4 : (x ^ 4) ((x ^ 4) u) = (x ^ 3) u := by
-    rw [pow_apply_apply]
+    rw [pow_pow_apply]
     have : x ^ (4 + 4) = x ^ 3 := by
       rw [show 4 + 4 = 5 + 3 from rfl, pow_add, hx, one_mul]
     rw [this]
@@ -211,16 +195,16 @@ theorem fixed_lemma (hW : ∀ w : W, w * w = 1) {x z : MulAut W} (hx5 : x ^ 5 = 
       mul_comm d 5]
   have hfix5 : (z ^ (5 * d)) u = u := by
     rw [← hpow]
-    exact pow_apply_eq_of_apply_eq h 5
+    exact pow_apply_of_apply_eq h 5
   by_cases hd : 3 ∣ d
   · obtain ⟨k, rfl⟩ := hd
     have hz1 : z ^ (3 * k) = 1 := by rw [pow_mul, hz3, one_pow]
     rw [hz1, mul_one] at h
     by_cases hc5 : 5 ∣ c
     · exact Or.inr ⟨hc5, ⟨k, rfl⟩⟩
-    · obtain ⟨n, hn⟩ := exists_pow_pow_eq_self_W hx5 hc5
+    · obtain ⟨n, hn⟩ := exists_pow_pow_eq_self hx5 hc5
       have hxu : x u = u := by
-        have := pow_apply_eq_of_apply_eq h n
+        have := pow_apply_of_apply_eq h n
         rwa [hn] at this
       exact Or.inl (eq_one_of_fixed_mem_kerNrm hW hu hxu)
   · have hd' : ¬ 3 ∣ 5 * d := by
@@ -228,9 +212,9 @@ theorem fixed_lemma (hW : ∀ w : W, w * w = 1) {x z : MulAut W} (hx5 : x ^ 5 = 
       rcases (Nat.Prime.dvd_mul (by norm_num : Nat.Prime 3)).1 hdvd with h5' | h5'
       · norm_num at h5'
       · exact hd h5'
-    obtain ⟨n, hn⟩ := exists_pow_pow_eq_self_W hz3 hd'
+    obtain ⟨n, hn⟩ := exists_pow_pow_eq_self hz3 hd'
     have hzu : z u = u := by
-      have := pow_apply_eq_of_apply_eq hfix5 n
+      have := pow_apply_of_apply_eq hfix5 n
       rwa [hn] at this
     exact Or.inl (hzf u hzu)
 
@@ -285,10 +269,10 @@ theorem card_gt_of_fusion [Finite W] (hW : ∀ w : W, w * w = 1) {x y z : MulAut
     intro u hu
     rw [hK, mem_kerNrm] at hu ⊢
     rw [nrmW_apply_of_conj hx5 hyx, hu, map_one]
-  have hKyinv : ∀ u ∈ K, y⁻¹ u ∈ K := inv_mem_of_finite hKy
+  have hKyinv : ∀ u ∈ K, y⁻¹ u ∈ K := omSevenC_inv_mapsTo hKy
   have hKcard : Nat.card K = 16 := by
     have hmod := card_kerNrm_modEq hW hx5
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 ((isPGroup_two hW).to_subgroup K)
+    obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 ((Quasithin.H13.L32A.HeisMod.isPGroup_two hW).to_subgroup K)
     have hle' : Nat.card K ≤ Nat.card W := Subgroup.card_le_card_group K
     have hK1 : Nat.card K ≠ 1 := by
       intro h
@@ -372,7 +356,7 @@ theorem card_gt_of_fusion [Finite W] (hW : ∀ w : W, w * w = 1) {x y z : MulAut
     have h6 : (z ^ b) u = (z ^ (2 * b)) u := by
       refine (x ^ (2 * a)).injective ?_
       simpa only [MulAut.mul_apply] using h5
-    have h7 : (z ^ (2 * b)) u = (z ^ b) ((z ^ b) u) := by rw [pow_apply_apply, two_mul]
+    have h7 : (z ^ (2 * b)) u = (z ^ b) ((z ^ b) u) := by rw [pow_pow_apply, two_mul]
     exact (z ^ b).injective (h6.trans h7)
   have hb0 : b = 0 := by
     have h := hconj v0 hv0K
@@ -397,15 +381,15 @@ theorem card_gt_of_fusion [Finite W] (hW : ∀ w : W, w * w = 1) {x y z : MulAut
     have hu2 : (x ^ a) ((x ^ a) u) ∈ K := by simpa using hKT a 0 _ hu1
     have h1 : sOp x (sOp x (sOp x u)) = (x ^ a) ((x ^ a) ((x ^ a) u)) := by
       rw [hST' u hu, hST' _ hu1, hST' _ hu2]
-    rw [sOp_cube hW hx5 hu, pow_apply_apply, pow_apply_apply] at h1
+    rw [sOp_cube hW hx5 hu, pow_pow_apply, pow_pow_apply] at h1
     exact h1.symm
   have ha0 : a = 0 := by
     by_contra ha0
     have h5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     have hnd : ¬ 5 ∣ a + a + a := by omega
-    obtain ⟨n, hn⟩ := exists_pow_pow_eq_self_W hx5 hnd
+    obtain ⟨n, hn⟩ := exists_pow_pow_eq_self hx5 hnd
     have hxv : x v0 = v0 := by
-      have := pow_apply_eq_of_apply_eq (hcube v0 hv0K) n
+      have := pow_apply_of_apply_eq (hcube v0 hv0K) n
       rwa [hn] at this
     exact hv01 (eq_one_of_fixed_mem_kerNrm hW hv0K hxv)
   subst ha0

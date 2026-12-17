@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU3
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269Red
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.U42
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,69 +18,6 @@ open CFSG.LocalAnalysis.GLTheoremA.LevelLieU
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 section Helpers
-
-theorem conj_eq_one_iff_mem_center' {G : Type} [Group G] {g : G} :
-    MulAut.conj g = 1 ↔ g ∈ Subgroup.center G := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := congrArg (fun φ : MulAut G => φ z) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hz
-    rw [mul_inv_eq_iff_eq_mul] at hz
-    exact hz.symm
-  · intro h
-    ext z
-    rw [Subgroup.mem_center_iff] at h
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h z, mul_inv_cancel_right]
-
-theorem pow_eq_one_of_conj_pow_eq_one {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) {g : G}
-    {n : ℕ} (h : MulAut.conj g ^ n = 1) : g ^ n = 1 := by
-  rw [← map_pow] at h
-  have hc := conj_eq_one_iff_mem_center'.1 h
-  rw [hZ] at hc
-  exact Subgroup.mem_bot.1 hc
-
-theorem conj_injective_of_center' {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) {x y : G}
-    (h : MulAut.conj x = MulAut.conj y) : x = y := by
-  have h1 : MulAut.conj (x⁻¹ * y) = 1 := by
-    rw [map_mul, map_inv, h, inv_mul_cancel]
-  have hc := conj_eq_one_iff_mem_center'.1 h1
-  rw [hZ] at hc
-  exact inv_mul_eq_one.1 (Subgroup.mem_bot.1 hc)
-
-private theorem fixSubgroup_conj_eq_centralizer' {G : Type} [Group G] (g : G) :
-    fixSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set G) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_iff]
-  simp only [MulAut.conj_apply, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    calc g * x = (g * x * g⁻¹) * g := by group
-      _ = x * g := by rw [h]
-  · intro h
-    calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [h]
-      _ = x := by group
-
-theorem congr_conj' {G H : Type} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr, MulAut.conj_apply]
-
-theorem fixSubgroup_congr' {S T : Type} [Group S] [Group T] (e : S ≃* T) (α : MulAut S) :
-    fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map e.toMonoidHom := by
-  ext y
-  rw [mem_fixSubgroup, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [mem_fixSubgroup]
-    apply e.injective
-    simpa [MulAut.congr] using h
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixSubgroup] at hx
-    simp [MulAut.congr, hx]
 
 theorem fixSubgroup_solvable_of_mulEquiv' {S T : Type} [Group S] [Group T] (e : S ≃* T)
     (hT : ∀ β : MulAut T, β ^ 3 = 1 → β ≠ 1 → Group.IsSolvable ↥(fixSubgroup β))
@@ -91,21 +32,9 @@ theorem fixSubgroup_solvable_of_mulEquiv' {S T : Type} [Group S] [Group T] (e : 
     simp only [MulAut.congr, MulAut.one_apply] at this
     simpa using this
   have h := hT _ hβ hβ1
-  rw [fixSubgroup_congr'] at h
+  rw [kdc_fixSubgroup_congr] at h
   have := h
-  exact isSolvable_of_mulEquiv' (Subgroup.equivMapOfInjective (fixSubgroup α) e.toMonoidHom e.injective)
-
-theorem center_eq_bot_of_simple_nonabelian' {K : Type} [Group K] [IsSimpleGroup K]
-    (hnc : ¬ IsMulCommutative K) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    apply hnc
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have ha : a ∈ Subgroup.center K := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 ha b).symm
+  exact isSolvable_of_mulEquiv_lifted (Subgroup.equivMapOfInjective (fixSubgroup α) e.toMonoidHom e.injective)
 
 theorem isElemAbelian_map_congr' {S T : Type} [Group S] [Group T] (e : S ≃* T)
     (E : Subgroup (MulAut S)) (hE : IsElemAbelian 3 E) :
@@ -132,7 +61,7 @@ theorem fixSolv_of_conj_yM5 (E : Subgroup (MulAut M5))
   obtain ⟨Kb, hKbC, hsup, -, hsimp, hnc, -, hcat⟩ := m5_u4_layer
   have := hsimp
   have hZM : Subgroup.center M5 = ⊥ := center_M5_eq_bot
-  have hy3 : yM5 ^ 3 = 1 := pow_eq_one_of_conj_pow_eq_one hZM (hE.2 _ hy)
+  have hy3 : yM5 ^ 3 = 1 := pow_eq_one_of_conj_pow hZM (hE.2 _ hy)
   have hK : ∀ k ∈ Kb, k * yM5 = yM5 * k := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.1 (hKbC hk)
   have hdec : ∀ x ∈ Subgroup.centralizer ({yM5} : Set M5), ∃ k ∈ Kb, ∃ n : ℤ, x = k * yM5 ^ n := by
@@ -158,11 +87,11 @@ theorem fixSolv_of_conj_yM5 (E : Subgroup (MulAut M5))
       exact Nat.le_of_dvd (by norm_num) h2
     omega
   obtain ⟨s₂, hs₂⟩ := exists_conj_of_pow_three α₂ (hE.2 _ hα₂E)
-  have hs₂3 : s₂ ^ 3 = 1 := pow_eq_one_of_conj_pow_eq_one hZM (hs₂ ▸ hE.2 _ hα₂E)
+  have hs₂3 : s₂ ^ 3 = 1 := pow_eq_one_of_conj_pow hZM (hs₂ ▸ hE.2 _ hα₂E)
   have hcomm12 : MulAut.conj yM5 * α₂ = α₂ * MulAut.conj yM5 :=
     congrArg Subtype.val (hE.1.is_comm.comm ⟨MulAut.conj yM5, hy⟩ ⟨α₂, hα₂E⟩)
   have hys₂ : yM5 * s₂ = s₂ * yM5 := by
-    apply conj_injective_of_center' hZM
+    apply eq_of_conj_eq_conj hZM
     rw [hs₂, ← map_mul, ← map_mul] at hcomm12
     exact hcomm12
   obtain ⟨k, hk, m, hkm⟩ := hdec s₂ (Subgroup.mem_centralizer_singleton_iff.2 hys₂.symm)
@@ -189,7 +118,7 @@ theorem fixSolv_of_conj_yM5 (E : Subgroup (MulAut M5))
     rw [h5, map_one]
   have hkk1 : MulAut.conj kk ≠ 1 := by
     intro h
-    have h6 := conj_eq_one_iff_mem_center'.1 h
+    have h6 := ii4_conj_eq_one_iff_mem_center.1 h
     rw [hcenter] at h6
     apply hk1
     exact congrArg Subtype.val (Subgroup.mem_bot.1 h6)
@@ -197,10 +126,10 @@ theorem fixSolv_of_conj_yM5 (E : Subgroup (MulAut M5))
   have hsolvKk : Group.IsSolvable ↥(fixSubgroup (MulAut.conj kk)) :=
     fixSubgroup_solvable_of_mulEquiv' eK (fun β h3 h1 => u42_fixSubgroup_solvable q hv hq β h3 h1)
       (MulAut.conj kk) hkk3 hkk1
-  rw [fixSubgroup_conj_eq_centralizer'] at hsolvKk
+  rw [u42_fix_conj] at hsolvKk
   let A : Subgroup M5 := (Subgroup.centralizer ({kk} : Set Kb)).map Kb.subtype
   have hAsolv : Group.IsSolvable ↥A :=
-    isSolvable_of_mulEquiv' ((Subgroup.equivMapOfInjective _ Kb.subtype Kb.subtype_injective).symm)
+    isSolvable_of_mulEquiv_lifted ((Subgroup.equivMapOfInjective _ Kb.subtype Kb.subtype_injective).symm)
   have hAC : ∀ a ∈ A, a * yM5 = yM5 * a := by
     intro a ha
     obtain ⟨b, _, rfl⟩ := Subgroup.mem_map.1 ha
@@ -263,7 +192,7 @@ theorem fixSolv_of_conj_yM5 (E : Subgroup (MulAut M5))
     refine ⟨((⟨k', hmemA⟩ : ↥A), (⟨yM5 ^ n, Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) n⟩ :
       ↥(Subgroup.zpowers yM5))), ?_⟩
     exact hxk.symm
-  exact isSolvable_of_le_isSolvable hsub
+  exact uni_isSolvable_of_le hsub
 
 end FixSolv
 
@@ -275,7 +204,7 @@ theorem E9Solv_M5 : E9Solv M5 := by
   obtain ⟨α₁, hα₁1⟩ := exists_ne (1 : E)
   have hα₁3 : (α₁.1 : MulAut M5) ^ 3 = 1 := hE.2 α₁.1 α₁.2
   obtain ⟨s₁, hs₁⟩ := exists_conj_of_pow_three α₁.1 hα₁3
-  have hs₁3 : s₁ ^ 3 = 1 := pow_eq_one_of_conj_pow_eq_one center_M5_eq_bot (hs₁ ▸ hα₁3)
+  have hs₁3 : s₁ ^ 3 = 1 := pow_eq_one_of_conj_pow center_M5_eq_bot (hs₁ ▸ hα₁3)
   have hα₁1' : α₁.1 ≠ 1 := fun h => hα₁1 (Subtype.ext h)
   have hs₁1 : s₁ ≠ 1 := by
     rintro rfl
@@ -301,16 +230,16 @@ theorem E9Solv_M5 : E9Solv M5 := by
     have hS := fixSolv_of_conj_yM5 _ hE' hcard' hyE'
     rw [i269Fix_map] at hS
     have := hS
-    exact isSolvable_of_mulEquiv' (Subgroup.equivMapOfInjective (i269Fix E) τ.toMonoidHom τ.injective)
+    exact isSolvable_of_mulEquiv_lifted (Subgroup.equivMapOfInjective (i269Fix E) τ.toMonoidHom τ.injective)
   ·
     have hC : Group.IsSolvable ↥(Subgroup.centralizer ({s₁} : Set M5)) :=
       isSolvable_centralizer_of_equiv τ s₁ (centralizer_diag_solvable (τ s₁) d hd hcnt)
     have hle : i269Fix E ≤ Subgroup.centralizer ({s₁} : Set M5) := by
       intro x hx
-      rw [← fixSubgroup_conj_eq_centralizer', ← hs₁]
+      rw [← u42_fix_conj, ← hs₁]
       exact (mem_i269Fix.1 hx) α₁.1 α₁.2
     have := hC
-    exact isSolvable_of_le_isSolvable hle
+    exact uni_isSolvable_of_le hle
 
 theorem layer_eq_bot_of_u5 {G : Type} [Group G] [Finite G]
     {X L D : Subgroup G} (hL : GLAPComponent 3 X L)

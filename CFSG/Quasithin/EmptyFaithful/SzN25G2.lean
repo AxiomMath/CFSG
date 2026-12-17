@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN24Top
 public import CFSG.Quasithin.EmptyFaithful.SzN21G2
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,24 +16,6 @@ open scoped Pointwise
 namespace SzN25
 
 section Generic
-
-theorem mem_normalizer_of_conj_le {G : Type} [Group G] [Finite G] {U : Subgroup G} {y : G}
-    (h : ∀ u ∈ U, y * u * y⁻¹ ∈ U) : y ∈ Subgroup.normalizer (U : Set G) := by
-  let f : ↥U → ↥U := fun u => ⟨y * u * y⁻¹, h u u.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => h g hg, fun hg => ?_⟩
-  obtain ⟨w, hw⟩ := hsurj ⟨y * g * y⁻¹, hg⟩
-  have := congrArg Subtype.val hw
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact w.2
 
 end Generic
 
@@ -122,7 +105,7 @@ theorem g2_autRigid [Finite F] [CharP F 2] {e : ℕ} (hF : Nat.card F = 2 ^ e) (
     rw [e] at h4
     exact h4
   have hyB : y ∈ Subgroup.normalizer (U : Set ↥(adjointGroup Tag.G2 F)) :=
-    mem_normalizer_of_conj_le hy_conj
+    mem_normalizer_of_forall_conj_mem hy_conj
   have hyB' : (y : ModGL Tag.G2 F) ∈ borelGroup Tag.G2 F := by
     rw [g2Std_normalizer_eq] at hyB
     exact Subgroup.mem_subgroupOf.mp hyB

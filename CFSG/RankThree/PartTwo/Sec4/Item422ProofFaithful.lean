@@ -5,6 +5,9 @@ import CFSG.RankThree.GroupTheory.CentralLineComponentAction
 import CFSG.RankThree.Coprime.PlaneCoreCentralizesComponent
 import CFSG.RankThree.Coprime.ThetaPlaneNormalizesComponent
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.RankThree.PartTwo.Sec13.AlphaMonotone
 
 public section
 
@@ -308,12 +311,12 @@ def pieceCentralizerSetup (s : PieceSetup (X := X)) : PieceCentralizerSetup (X :
     intro K hK hne b hb hb1
     obtain ⟨h1, h2, -⟩ := Coprime.nonfaithful_plane_local_core_product_centralizes_component
       Nat.prime_three s.hBbE s.hBcard' hb hb1 hK
-      (commutator_le_normalizer_of_components s.hBN hK) hne
+      (PartOne.S8.commutator_normalizes_component s.hBN hK) hne
     exact ⟨Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1,
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp h2⟩
   let hVW : ∀ b : X, ⁅thetaCentralizer b, s.Bb⁆ ≤ componentNormalizer (X := X) :=
     fun b x hx => (mem_componentNormalizer (X := X)).mpr fun K hK =>
-      commutator_le_normalizer_of_components s.hBN hK hx
+      PartOne.S8.commutator_normalizes_component s.hBN hK hx
   let hTW : thetaT 3 s.Bb ≤ componentNormalizer (X := X) := by
     intro x hx
     exact (mem_componentNormalizer (X := X)).mpr fun K hK => by
@@ -338,7 +341,7 @@ def centralizerSetup (s : PieceCentralizerSetup (X := X)) : CentralizerSetup (X 
     rw [SetLike.mem_coe, hmemK₀] at hk ⊢
     intro K hK
     exact (Subgroup.mem_normalizer_iff.mp
-      (mem_normalizer_centralizer (s.hWN K hK.1 hw)) k).mp (hk K hK)
+      (mem_normalizer_centralizer_of (s.hWN K hK.1 hw)) k).mp (hk K hK)
   let hWC₀ : componentNormalizer (X := X) ≤
       Subgroup.normalizer (faithfulC₀X s.Bb s.K₁ : Set X) := by
     intro w hw
@@ -346,7 +349,7 @@ def centralizerSetup (s : PieceCentralizerSetup (X := X)) : CentralizerSetup (X 
     obtain ⟨hkW, hkC, hkK₀⟩ := hk
     refine ⟨s.hWn.conj_mem k hkW w, ?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp
-        (mem_normalizer_centralizer (s.hWN s.K₁ s.hK₁ hw)) k).mp hkC
+        (mem_normalizer_centralizer_of (s.hWN s.K₁ s.hK₁ hw)) k).mp hkC
     · exact (Subgroup.mem_normalizer_iff.mp (hWK₀ hw) k).mp hkK₀
   let hC₀𝒮 : ∀ K ∈ insert s.K₁ (faithfulComponents s.Bb s.K₁),
       faithfulC₀X s.Bb s.K₁ ≤ Subgroup.centralizer (K : Set X) := by
@@ -491,7 +494,7 @@ def autSetup (s : TransferSetup (X := X)) : AutSetup (X := X) where
 def normalSetup (s : AutSetup (X := X)) : NormalSetup (X := X) where
   toAutSetup := s
   hnormal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer (autIn_mono le_top)]
+    rw [Subgroup.normal_subgroupOf_iff_le_normalizer (Sec13.autIn_mono le_top)]
     intro σ hσ
     obtain ⟨n, hnN, -, rfl⟩ := mem_autIn_iff.mp hσ
     refine Subgroup.mem_normalizer_fintype fun τ hτ => ?_
@@ -540,7 +543,7 @@ theorem piece_image_le_thetaJ (s : NormalSetup (X := X)) {b : X} (hb : b ∈ s.B
       (componentNormalizer (X := X)),
       s.Bb.subgroupOf (componentNormalizer (X := X))⁆ =
       (⁅thetaCentralizer b, s.Bb⁆ : Subgroup X).subgroupOf (componentNormalizer (X := X)) := by
-    rw [commutator_subgroupOf (s.hVW b) s.hBW, hidem]
+    rw [subgroupOf_commutator_eq (s.hVW b) s.hBW, hidem]
   calc ((⁅thetaCentralizer b, s.Bb⁆ : Subgroup X).subgroupOf
           (componentNormalizer (X := X))).map s.φ
       = ⁅((⁅thetaCentralizer b, s.Bb⁆ : Subgroup X).subgroupOf
@@ -608,7 +611,7 @@ theorem faithfulConclusion (s : NormalSetup (X := X)) :
   have : Finite (MulAut s.K₁) :=
     Finite.of_injective (fun σ : MulAut s.K₁ => (σ : s.K₁ → s.K₁))
       (fun σ τ h => MulEquiv.ext (congrFun h))
-  refine thetaAlpha_ne_bot_of_le' (autIn_mono s.hAW) (autIn_mono le_top) s.hnormal ?_
+  refine Sec13.thetaAlpha_ne_bot_of_le (Sec13.autIn_mono s.hAW) (Sec13.autIn_mono le_top) s.hnormal ?_
   change thetaAlpha 3 (faithfulAutA s.Ab s.K₁) ≠ ⊥
   by_cases hTK : thetaT 3 s.Bb ≤ Subgroup.centralizer (s.K₁ : Set X)
   · exact thetaAlpha_ne_bot_of_thetaT_le s hTK

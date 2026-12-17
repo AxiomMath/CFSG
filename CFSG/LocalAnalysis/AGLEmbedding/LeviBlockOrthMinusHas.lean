@@ -22,7 +22,7 @@ theorem isQuasisimple_or_isSolvable_orthLeviBlock (hirr : ∀ s : K, s ^ 2 + b *
       Group.IsSolvable ↥(Matrix.SpecialLinearGroup.toGL :
         Matrix.SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K →* _).range
     rcases isQuasisimple_or_isSolvable_specialLinear (K := K) (d l.succ - d l.castSucc) with h | h
-    · exact Or.inl (isQuasisimple_of_mulEquiv (slEquivToGLRange _) h)
+    · exact Or.inl (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange _) h)
     · exact Or.inr (Group.isSolvable_of_surjective
         (f := (slEquivToGLRange (K := K) (d l.succ - d l.castSucc)).toMonoidHom)
         (slEquivToGLRange _).surjective)
@@ -44,7 +44,7 @@ theorem card_orthLeviBlock_quotient_center_mem (hirr : ∀ s : K, s ^ 2 + b * s 
       Subgroup.center ↥(Matrix.SpecialLinearGroup.toGL :
         Matrix.SpecialLinearGroup (Fin (d l.succ - d l.castSucc)) K →* _).range) ∈ _
     have h2 := two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq)
+      (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq)
     exact Or.inl ⟨_, h2, card_range_toGL_quotient_center (by omega)⟩
   · obtain ⟨hm, -, h⟩ := card_orthResDer_quotient_center hK hirr hq
     exact Or.inr ⟨r - d (Fin.last s) + 1, by omega, by rw [hK]; exact h⟩

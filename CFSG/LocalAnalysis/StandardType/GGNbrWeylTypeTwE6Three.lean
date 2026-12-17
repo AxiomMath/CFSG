@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrWeylTypeDefs
 
 import CFSG.LocalAnalysis.StandardType.GGNbrWeylTypeTwE6ThreeAux
+import CFSG.Shared.LocalAnalysis.StandardType.GGNbrTableBE6Three
 
 public section
 

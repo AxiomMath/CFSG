@@ -3,10 +3,11 @@ module
 
 public import CFSG.Monster.B.Fischer.Fi22ModelBase
 
-public import CFSG.Monster.B.Fischer.Fi22ModelCheck
 public import CFSG.Monster.B.Fischer.Fi22Graph
 public import CFSG.Monster.B.Fischer.Fi22GraphBoundBase
 public import CFSG.Monster.B.Fischer.Fi22Local
+import Certificates.Kernel.Sporadic.Fi22.F1Model
+public meta import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
 
 @[expose] public noncomputable section
 
@@ -16,13 +17,13 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 
 theorem fi22U_ne_one :
     fi22U ≠ 1 := fun h => by
-  have := fi22Model_check.1
+  have := CertificateChecks.KernelSpor.Fi22F1M.facts3154.1
   rw [← Bool.not_eq_true, eqA_iff rep_fi22U rep_idA] at this
   exact this h
 
 theorem fi22U_mul_self :
     fi22U * fi22U = 1 :=
-  eq_of_eqA (rep_compA rep_fi22U rep_fi22U) rep_idA fi22Model_check.2.1
+  eq_of_eqA (rep_compA rep_fi22U rep_fi22U) rep_idA CertificateChecks.KernelSpor.Fi22F1M.facts3154.2.1
 
 theorem fi22U_inv :
     fi22U⁻¹ = fi22U := inv_eq_of_mul_eq_one_left fi22U_mul_self
@@ -35,7 +36,7 @@ theorem fi22U_not_mem :
     fi22U ∉ fi22P := fun h => by
   have h1 := (siftA_iff_mem_originalSubgroup fi22ChainArrays (by norm_num) fi22Order_check.1
     rep_fi22U).2 h
-  rw [fi22Model_check.2.2.1] at h1
+  rw [CertificateChecks.KernelSpor.Fi22F1M.facts3154.2.2.1] at h1
   exact Bool.false_ne_true h1
 
 theorem fi22U_conj_gen
@@ -44,7 +45,7 @@ theorem fi22U_conj_gen
   have hrep := rep_compA rep_fi22U (rep_compA (rep_fi22OrigArrs_nat k
     (by rw [fi22OrigArrs_size]; exact hk)) rep_fi22U)
   rw [← mul_assoc] at hrep
-  exact mem_fi22P_of_siftA hrep (fi22Model_check.2.2.2.1 k hk)
+  exact CertificateChecks.KernelSpor.Fi22C3150.mem_of_siftA hrep (CertificateChecks.KernelSpor.Fi22F1M.facts3154.2.2.2.1 k hk)
 
 theorem fi22U_conj_mem
     {g : Equiv.Perm (Fin 3510)} (hg : g ∈ fi22P) :
@@ -90,7 +91,7 @@ theorem fi22U_conj_eq :
 theorem fi22M_fix_only_zero
     {p : Fin 3510} (hp : ∀ g ∈ fi22OuterM, g p = p) : p = 0 := by
   by_contra h0
-  obtain ⟨k, hk, hmove⟩ := fi22Model_check.2.2.2.2 p p.2 (fun h => h0 (Fin.ext h))
+  obtain ⟨k, hk, hmove⟩ := CertificateChecks.KernelSpor.Fi22F1M.facts3154.2.2.2.2 p p.2 (fun h => h0 (Fin.ext h))
   apply hmove
   have hrep := rep_fi22OuterMStrong (k := k) (by omega)
   have hmem : permOfArr 3510 (fi22OuterStrong3510 3)[k]! ∈ fi22OuterM := by
@@ -274,3 +275,21 @@ theorem fi22P_conj_injective :
   exact Subtype.ext hc
 
 end CFSG.Monster.B.Fischer
+
+namespace CFSG.EvenSporadicStandard.HypOne.Fi22
+open Subgroup
+open CFSG.Monster.B.Fischer
+
+public theorem center_fi22P :
+    Subgroup.center fi22P = ⊥ := by
+  rw [eq_bot_iff]
+  intro z hz
+  have : (z : Equiv.Perm (Fin 3510)) ∈
+      Subgroup.centralizer (fi22P : Set (Equiv.Perm (Fin 3510))) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro g hg
+    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
+  rw [fi22P_centralizer, Subgroup.mem_bot] at this
+  exact Subgroup.mem_bot.2 (Subtype.ext this)
+
+end CFSG.EvenSporadicStandard.HypOne.Fi22

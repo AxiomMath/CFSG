@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesE6NormalForm
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesIsogenyE6
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesResidualLabels
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTags
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -54,7 +55,7 @@ theorem ggSixBstarExcFrameOn_E6NonsplitGeFive :
   have h1 : ¬ p ∣ Nat.card (GaloisField 2 f) - 1 := by rw [hK]; exact hpq1
   have hAel : IsElemAbelian p (Bs.comap χ) := isElemAbelian_comap_frame χ hχinj hBs
   have hAc : p ^ 4 ≤ Nat.card (Bs.comap χ) := by
-    rw [card_comap_of_le_range χ hχinj hBsR]
+    rw [ktw_card_comap χ hχinj hBsR]
     exact h4
   have hdata : ∀ (K₀ : Type) [Field K₀] [Finite K₀],
       ((Nat.card K₀ : ℕ) : ZMod p) = ((Nat.card (GaloisField 2 f) : ℕ) : ZMod p) →
@@ -102,7 +103,7 @@ theorem ggSixBstarExcFrameOn_E6NonsplitThree (hU : E6ThreeSCUnique) (hE : E6Thre
   have : Finite (adjointGroup .E6 (GaloisField 2 f)) := generated_group_finite .E6 _
   have hAel : IsElemAbelian 3 (Bs.comap χ) := isElemAbelian_comap_frame χ hχinj hBs
   have hAc : 3 ^ 4 ≤ Nat.card (Bs.comap χ) := by
-    rw [card_comap_of_le_range χ hχinj hBsR]
+    rw [ktw_card_comap χ hχinj hBsR]
     exact h4
   have hSC : ∀ c ∈ Subgroup.centralizer ((Bs.comap χ : Subgroup _) : Set (adjointGroup .E6 (GaloisField 2 f))),
       c ^ 3 = 1 → c ∈ Bs.comap χ := by

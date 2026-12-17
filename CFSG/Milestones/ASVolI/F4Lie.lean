@@ -9,6 +9,7 @@ public import CFSG.Milestones.ASVolI.F45.F46Tits
 public import CFSG.Milestones.ASVolI.F45.F46G2d
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F45.Geom
+import CFSG.Shared.Milestones.ASVolI.F45.Core
 
 public section
 
@@ -18,13 +19,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankT
   CFSG.ASVolI.ChF
 
 section LieFacts
-
-theorem burnsideF45_lieFactsAll : burnsideF45_LieFactsAll :=
-  burnsideF45_lieFactsAll_of_classical
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_L3 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_Sp4 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_U4 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_U5 hyp hp _)
 
 end LieFacts
 
@@ -57,7 +51,7 @@ theorem burnside_as_F_4_5_of (hL3 : burnsideF45_C6Kind .L3) (hG2d : burnsideF45_
     (hTits : burnsideF45_ExcKind .Tits) : F_4_5 := by
   intro κ p f E _ Gp M₁ M₂ hyp ι hι
   subst hι
-  have hL := burnsideF45_lieFactsAll
+  have hL := CFSG.ASVolI.burnsideF46_lieFactsAll
   have h1 : IsGenPolygon (incl M₁ M₂).graph κ.m := burnsideF45_C1 hL hyp
   have hm : 2 ≤ κ.m := by cases κ <;> simp [GLKind.m]
   have hexc : (κ = .G2d ∨ κ = .Tits) →
@@ -89,7 +83,7 @@ theorem as_F_4_5 : F_4_5 :=
   burnside_as_F_4_5_of_G2d burnsideF45_excKind_G2d
 
 theorem burnside_as_F_4_6_of (hexc : burnsideF4b_F46Exc) : F_4_6 :=
-  burnsideF4b_F46 (burnsideF45_LieFacts burnsideF45_lieFactsAll burnsideF45_simple)
+  burnsideF4b_F46 (burnsideF45_LieFacts CFSG.ASVolI.burnsideF46_lieFactsAll burnsideF45_simple)
     (fun _ _ _ _ _ _ _ _ hyp => burnsideF45_parabolics hyp.toHypF_4_4g) hexc
 
 theorem burnside_as_F_4_6_of_G2d

@@ -158,7 +158,7 @@ theorem not_almostSimpleCase_imageClass
         have e : c.1 = b.1⁻¹ := eq_inv_of_mul_eq_one_right (orderOf_eq_one_iff.mp h)
         exact hbc (by rw [e]; exact (Commute.refl _).inv_right)
       · exfalso
-        exact hbc ((CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hb2 hc2).mpr
+        exact hbc ((commute_iff_sq_eq_one hb2 hc2).mpr
           (by rw [← h]; exact pow_orderOf_eq_one _))
       · exact h
     have hℓD := DalphaStar_subset hC.isBlock_alpha ((mem_DstarH_iff hC).mp hℓ)

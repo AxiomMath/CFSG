@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Sp4
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalEvenCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -16,19 +18,6 @@ section Alternating
 theorem toAdd_allOnes_zpow (n : ℕ) (k : ℤ) (i : Fin n) :
     Multiplicative.toAdd (G6.allOnes n ^ k) i = (k : ZMod 2) := by
   simp [G6.allOnes, toAdd_zpow]
-
-theorem eq_one_of_mem_zpowers_allOnes {n : ℕ} (hn : Odd n) {x : G6.PermMod n}
-    (hx : x ∈ Subgroup.zpowers (G6.allOnes n)) (hc : x ∈ G6.coreMod n) : x = 1 := by
-  obtain ⟨k, rfl⟩ := hx
-  rw [G6.mem_coreMod] at hc
-  simp only [toAdd_allOnes_zpow, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul] at hc
-  rw [ZMod.natCast_eq_one_iff_odd.mpr hn, one_mul] at hc
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only at hc ⊢
-  rw [toAdd_allOnes_zpow, hc]
-  rfl
 
 theorem toAdd_eq_of_forall_permAct_eq {n : ℕ} (hn : 3 ≤ n) {x : G6.PermMod n}
     (hx : ∀ σ ∈ alternatingGroup (Fin n), G6.permAct n σ x = x) (i j : Fin n) :
@@ -69,7 +58,7 @@ theorem eq_one_of_mem_coreMod_of_fixed {n : ℕ} (hn : Odd n) (h3 : 3 ≤ n) {x 
     funext i
     rw [toAdd_allOnes_zpow, hc i ⟨0, by omega⟩, ← hcdef]
     simp
-  exact eq_one_of_mem_zpowers_allOnes hn ⟨_, hxc.symm⟩ hx
+  exact LocalAnalysis.UniquenessCase.PartTwo.s16e_eq_one_of_mem_zpowers_allOnes hn ⟨_, hxc.symm⟩ hx
 
 theorem fixV_eq_bot_of_alternatingNatural {V : Type*} [CommGroup V] {n : ℕ} (hn : Odd n)
     (h3 : 3 ≤ n) {H : Subgroup (MulAut V)} (h : AlternatingNatural H ⊤ ⊥ n) : fixV H = ⊥ := by
@@ -86,7 +75,7 @@ theorem fixV_eq_bot_of_alternatingNatural {V : Type*} [CommGroup V] {n : ℕ} (h
     have hv' : ((π ⟨σ, hσ⟩ : ↥H) : MulAut V) v = v := hv _ (π ⟨σ, hσ⟩).2
     simp only [hv'] at key
     rw [← hm, QuotientGroup.eq, Subgroup.mem_subgroupOf] at key
-    have h1 : m⁻¹ * ⟨_, hmem⟩ = 1 := Subtype.ext (eq_one_of_mem_zpowers_allOnes hn key.1 key.2)
+    have h1 : m⁻¹ * ⟨_, hmem⟩ = 1 := Subtype.ext (LocalAnalysis.UniquenessCase.PartTwo.s16e_eq_one_of_mem_zpowers_allOnes hn key.1 key.2)
     rw [inv_mul_eq_one] at h1
     exact (congrArg Subtype.val h1).symm
   have hm1 : m = 1 := Subtype.ext (eq_one_of_mem_coreMod_of_fixed hn h3 m.2 hfix)
@@ -97,31 +86,10 @@ theorem fixV_eq_bot_of_alternatingNatural {V : Type*} [CommGroup V] {n : ℕ} (h
 
 end Alternating
 
-theorem not_isPerfect_perm_fin_six : ¬ Group.IsPerfect (Equiv.Perm (Fin 6)) := by
-  intro h
-  have hle : commutator (Equiv.Perm (Fin 6)) ≤ Equiv.Perm.sign.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm _ _
-  rw [h.commutator_eq_top] at hle
-  have hs := hle (Subgroup.mem_top (Equiv.swap (0 : Fin 6) 1))
-  rw [MonoidHom.mem_ker, Equiv.Perm.sign_swap (by decide)] at hs
-  exact absurd hs (by decide)
-
-theorem not_isPerfect_statedSp_of_card_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : ¬ Group.IsPerfect ↥(StatedSp 2 K) := by
-  intro _
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  exact not_isPerfect_perm_fin_six (Group.IsPerfect.ofSurjective
-    (f := (QuasithinUnique.Bridge.Alt57Model.spEquivPerm K hK').toMonoidHom)
-    (QuasithinUnique.Bridge.Alt57Model.spEquivPerm K hK').surjective)
-
 theorem lieModel_psp_of_mulEquiv_statedSp {Q : Type} [Group Q] {K : Type} [Field K] [Finite K]
     {m : ℕ} (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m) (e : Q ≃* ↥(StatedSp 2 K)) :
     LieModel Q .PSp 2 2 m := by
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h4 : 4 ≤ 2 ^ m := (Nat.pow_le_pow_right two_pos hm).trans_eq' (by norm_num)
   refine Or.inl ⟨by decide, ⟨Nat.prime_two, by omega, le_rfl, ?_⟩, K, inferInstance,
     inferInstance, hK, ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq
@@ -151,7 +119,7 @@ theorem autOn_eq_autOn_sup_of_isSimpleGroup {L T V : Subgroup G}
   have hle : autOn L V ≤ autOn (L ⊔ T) V := A4.autOn_mono le_sup_left
   have hN : autOn (L ⊔ T) V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) := by
     rw [autOn_sup_eq_sup_autOn hL hT]
-    exact sup_le Subgroup.le_normalizer (autOn_le_normalizer_autOn hL hT hTL)
+    exact sup_le Subgroup.le_normalizer (autOn_le_normalizer hL hT hTL)
   have hnorm := (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((autOn L V).subgroupOf (autOn (L ⊔ T) V))
     with h | h

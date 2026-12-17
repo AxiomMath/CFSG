@@ -36,6 +36,7 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLAllInvoluti
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCore
 import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponentSplit
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem psp4_outer_involution_noShape {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       QShapeNS (↥L ⧸ Z) := by
   rintro ⟨Z, hZc, -, hZn, hsh⟩
   obtain ⟨-, -, K, _, _, hK, ⟨ψ⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data hY
-  have hchar : ringChar K ≠ 2 := CFSG.GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hK
+  have hchar : ringChar K ≠ 2 := ringChar_ne_two_of_card hp hp2 hK
   have hβ2 : MulAut.congr ψ α * MulAut.congr ψ α = 1 := by rw [← map_mul, hα, map_one]
   have hα1 : α ≠ 1 := fun h => hout ⟨1, by rw [map_one, h]⟩
   have hβ1 : MulAut.congr ψ α ≠ 1 := fun h =>
@@ -93,7 +94,7 @@ theorem psp4_outer_involution_noShape {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.1 hl g]
   ·
     obtain ⟨e, -, hmodel⟩ := psp4_field_component_model hp hp2 hf hK A σ hAσ hσ2 hσ d hd hKc'
-    have hmodelL : LieModel ↥L .PSp 2 p e := LieType.CurtisTits.lieModel_of_mulEquiv eL.symm hmodel
+    have hmodelL : LieModel ↥L .PSp 2 p e := LieModel.of_mulEquiv eL.symm hmodel
     obtain ⟨-, -, F', _, _, hF', ⟨ε⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data hmodelL
     have hodd' : Odd (Nat.card F') := by
       rw [hF']
@@ -107,7 +108,7 @@ theorem psp4_outer_involution_noShape {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       have := congrArg ε (Subgroup.mem_center_iff.1 (hZc hz) (ε.symm g'))
       simpa using this
     have hmodelZ : LieModel (↥L ⧸ Z) .PSp 2 p e :=
-      LieType.CurtisTits.lieModel_of_mulEquiv
+      LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot).symm hmodelL
     exact not_qShapeNS_of_psp4 hp hp2 hmodelZ hsh
 

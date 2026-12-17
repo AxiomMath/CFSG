@@ -6,6 +6,8 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
 import CFSG.GH74.KGroups.PSLN
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -70,7 +72,7 @@ theorem not_le_normalizer_of_nonisotropic (h : UnitaryFieldData 2 m K) (hm : 2 �
     (GaloisField.card (p := 2) (n := m) (by omega)) hL2
   have hcardL : Nat.card L = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
     rw [Nat.card_congr eL.toEquiv]
-    exact CFSG.Walter.psl2_even_card (f := m) (by omega)
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := m) (by omega)
   have hTL : (T : Subgroup (unitarySU 2 m K 3)) ≤ L := by
     intro t ht
     obtain ⟨j, hj⟩ := IsPGroup.iff_orderOf.mp T.isPGroup ⟨t, ht⟩

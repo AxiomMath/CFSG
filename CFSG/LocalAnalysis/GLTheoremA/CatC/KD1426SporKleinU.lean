@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426SporKlein
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -31,7 +33,7 @@ theorem card_sup_zpowers [Finite G] {x y : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) 
       have e : g = y⁻¹ * x ^ k * y := by rw [hk]; group
       rw [e, (hcm.zpow_right k).eq, inv_mul_cancel_right]
       exact Subgroup.zpow_mem_zpowers x k
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hyNx
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hyNx
   have hcx : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
   have hcy : Nat.card (Subgroup.zpowers y) = 3 := by

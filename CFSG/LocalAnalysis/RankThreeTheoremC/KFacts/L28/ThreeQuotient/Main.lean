@@ -6,7 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.ThreeQuotient.Line
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.ThreeQuotient.Small
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.KFactI122FiveOut
-public import CFSG.Open.MonsterY443Finiteness
+public import CFSG.Milestones.FAM_M_finiteness
 
 public section
 
@@ -83,7 +83,7 @@ theorem ThreeQuotient.false_of_le (hLie : Sylow3OmegaLie) (K : Subgroup X) [IsSi
   · exact false_of_le_lie hLie K hnab hcat ⟨t, n, ℓ, f, hadm, hmodel⟩ S hD hSK
   · have hcard : Nat.card K = CFSG.AGLEmbedding.sporOrd s :=
       (Nat.card_congr e.toEquiv).trans
-        (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card s)
+        (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness s)
     have h5 : 3 ^ 5 ∣ CFSG.AGLEmbedding.sporOrd s :=
       hcard ▸ (hD.card ▸ Subgroup.card_dvd_of_le hSK)
     have h6 : ¬ 3 ^ 6 ∣ CFSG.AGLEmbedding.sporOrd s := fun h =>
@@ -98,13 +98,13 @@ theorem kFactL28ThreeQuotient_of_sylow3OmegaLie (hLie : Sylow3OmegaLie) :
   have : K.Normal := hKn
   have : IsSimpleGroup K := hs
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, rfl⟩ := exists_sylow_eq_of_isSylowOf_top hQ
+  obtain ⟨S, rfl⟩ := RankThree.PartTwo.Sec9.exists_sylow_coe_eq hQ
   obtain ⟨Q₀, hD⟩ := ThreeQuotient.L28Shape.shapeData hshape
   rcases pGoodOut_three_or_of_catalog d4ThreeRankFour_holds e6ThreeRankFour_holds
       twistedE6ThreeRankFour_holds hnab hcat with hP | hLU | h4
   · by_cases hSK : (S : Subgroup X) ≤ K
     · exact false_of_le hLie K hnab hcat S hD hSK
-    · obtain ⟨q, hqS, hqK⟩ := IsConcreteLE.not_le_iff_exists.1 hSK
+    · obtain ⟨q, hqS, hqK⟩ := not_le_iff_exists_mem_notMem.1 hSK
       have hq3 : ∃ k : ℕ, q ^ (3 ^ k) = 1 := by
         obtain ⟨k, hk⟩ := S.isPGroup ⟨q, hqS⟩
         exact ⟨k, by simpa using congrArg Subtype.val hk⟩

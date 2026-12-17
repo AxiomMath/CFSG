@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -75,12 +78,6 @@ theorem sl2Lower_zero : sl2Lower K 0 = 1 := by
 
 variable [Finite K]
 
-theorem three_eq_zero (hK : Nat.card K = 3) : (3 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  exact_mod_cast h
-
 theorem orderOf_eq_three_of_hom (hK : Nat.card K = 3) {G : Type*} [Group G] (f : K → G)
     (hf : ∀ a b, f a * f b = f (a + b)) {c : K} (hc : f c ≠ 1) (h0 : f 0 = 1) :
     orderOf (f c) = 3 := by
@@ -88,7 +85,7 @@ theorem orderOf_eq_three_of_hom (hK : Nat.card K = 3) {G : Type*} [Group G] (f :
   refine orderOf_eq_prime ?_ hc
   rw [pow_three, hf, hf, ← h0]
   congr 1
-  linear_combination c * three_eq_zero hK
+  linear_combination c * three_eq_zero_of_card hK
 
 theorem closure_orderOf_three_eq_top (hK : Nat.card K = 3) :
     Subgroup.closure {x : Matrix.SpecialLinearGroup (Fin 2) K | orderOf x = 3} = ⊤ := by
@@ -229,25 +226,6 @@ section CentralProduct
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        rw [mul_assoc, ← mul_assoc b, ← hAB a' ha' b hb]
-        group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by rw [mul_one]⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by rw [mul_one]⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by rw [one_mul]⟩)
-  exact hle hx
-
 theorem conj_mul_commutator {g j l : G} (hgl : g * l = l * g) :
     g * (j * l) * g⁻¹ * (j * l)⁻¹ = g * j * g⁻¹ * j⁻¹ := by
   have h1 : l * g⁻¹ = g⁻¹ * l := ((Commute.inv_left (hgl : Commute g l))).eq.symm
@@ -333,7 +311,7 @@ theorem eq_or_eq_of_le_sup (hK : Nat.card K = 3) {J L₀ L : Subgroup G}
       exact hyZ (mem_center_of_forall_commutator_mem_center hK eA hc)
   have hJL : ∀ x ∈ L, orderOf x = 3 → x ∈ J ∨ x ∈ L₀ := by
     intro x hxL hx3
-    obtain ⟨j, hj, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hLS hxL)
+    obtain ⟨j, hj, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hLS hxL)
     by_cases hjZ : (⟨j, hj⟩ : J) ∈ Subgroup.center J
     · exact Or.inr (mul_mem (hZJ _ hjZ) hl)
     by_cases hlZ : (⟨l, hl⟩ : L₀) ∈ Subgroup.center L₀
@@ -386,3 +364,22 @@ theorem eq_or_eq_of_le_sup (hK : Nat.card K = 3) {J L₀ L : Subgroup G}
 end CentralProduct
 
 end CFSG.LieType.HighestRoot
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Subgroup
+open Matrix
+open CFSG
+open CFSG.LieType.HighestRoot (card_eq_24 eight_le_card_of_normal mem_center_iff_of_mulEquiv slEquivSL23 closure_orderOf_three_eq_top conj_mul_commutator)
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F]
+
+public theorem kaL4B2T_sq_eq_one_of_mem_center (hK : Nat.card F = 3) {J : Type*} [Group J]
+    (e : J ≃* Matrix.SpecialLinearGroup (Fin 2) F) {z : J} (hz : z ∈ Subgroup.center J) :
+    z * z = 1 := by
+  rw [mem_center_iff_of_mulEquiv hK e] at hz
+  apply (e.trans (slEquivSL23 hK)).injective
+  rcases hz with h | h <;> simp [map_mul, h]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

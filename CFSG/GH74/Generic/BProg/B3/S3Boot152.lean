@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3BootDefs
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61Obs
 public import CFSG.GH74.GLS.C3.Layer1.St1Iv85
 public import CFSG.GH74.Generic.BProg.B2.Lemma82Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,22 +21,6 @@ namespace S3Boot152
 section Local
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem conj_mem_centralizer_of_mem_normalizer {L : Subgroup Y} {n z : Y}
-    (hn : n ∈ normalizer (L : Set Y)) (hz : z ∈ centralizer (L : Set Y)) :
-    n * z * n⁻¹ ∈ centralizer (L : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' : n⁻¹ * x * n ∈ L := by
-    rw [Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * x * n)]
-    have : n * (n⁻¹ * x * n) * n⁻¹ = x := by group
-    rw [this]
-    exact hx
-  have h1 := Subgroup.mem_centralizer_iff.mp hz _ hx'
-  calc x * (n * z * n⁻¹) = n * ((n⁻¹ * x * n) * z) * n⁻¹ := by group
-    _ = n * (z * (n⁻¹ * x * n)) * n⁻¹ := by rw [h1]
-    _ = n * z * n⁻¹ * x := by group
 
 theorem comm_mem_centralizer_of_weakLocBal {L : Subgroup Y} (hL : IsComponent L) {P : Subgroup Y}
     (hbal : IsLocBal32 (↥L ⧸ center ↥L) ((P.subgroupOf (normalizer (L : Set Y))).map (rhoL L)))
@@ -70,7 +56,7 @@ theorem comm_mem_centralizer_of_weakLocBal {L : Subgroup Y} (hL : IsComponent L)
     exact hfL fun x hx => (Subgroup.mem_centralizer_iff.mp h2 x hx).symm
   have hc : φ ⟨n, hnM⟩ ∈ involutionOddCore (φ ⟨f, hfM⟩) := by
     refine map_involutionOddCore_le φ hφ (a := (⟨f, hfM⟩ : M))
-      (isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext hf2 : (⟨f, hfM⟩ : M) * ⟨f, hfM⟩ = 1))
+      (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext hf2 : (⟨f, hfM⟩ : M) * ⟨f, hfM⟩ = 1))
       (Subgroup.mem_map_of_mem φ ?_)
     exact subgroupOf_involutionOddCore_le (⟨f, hfM⟩ : M) (Subgroup.mem_subgroupOf.mpr hn)
   have h2 := key (φ ⟨f, hfM⟩) (hmemB hfP hfM) hb1 (φ ⟨n, hnM⟩) hc (φ ⟨a, haM⟩) (hmemB haP haM)
@@ -151,7 +137,7 @@ theorem commute_of_faithful_locBal {L : Subgroup Y} (hL : IsComponent L) {P : Su
       subgroupOf_involutionOddCore_le m
         ((Subgroup.mem_subgroupOf).mpr (hDF (m : Y) hmF hm1 ((Subgroup.mem_subgroupOf).mp hu)))
     exact (Subgroup.map_mono hDm).trans
-      (map_involutionOddCore_le φ hφ (isPGroup_zpowers_of_mul_self_eq_one
+      (map_involutionOddCore_le φ hφ (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq
         (Subtype.ext (hF2 (m : Y) hmF) : m * m = 1)))
   rw [hdelta] at hDle
   intro d hd x hx
@@ -175,21 +161,6 @@ variable {X : Type} [Group X] [Finite X]
       (((A.map (QuotientGroup.mk' (pPrimeCore 2 X))).subgroupOf
         (normalizer (Jb : Set (X ⧸ pPrimeCore 2 X)))).map (rhoL Jb))
 
-theorem card_map_of_injOn {X' Z : Type*} [Group X'] [Group Z] (f : X' →* Z) {S : Subgroup X'}
-    (h : ∀ s ∈ S, f s = 1 → s = 1) : Nat.card ↥(S.map f) = Nat.card ↥S := by
-  have hinj : Function.Injective (f.comp S.subtype) := by
-    intro x y hxy
-    apply Subtype.ext
-    have h1 : f ((x : X')⁻¹ * y) = 1 := by
-      rw [map_mul, map_inv]
-      have : f x = f y := hxy
-      rw [this, inv_mul_cancel]
-    exact inv_mul_eq_one.mp (h _ (S.mul_mem (S.inv_mem x.2) y.2) h1)
-  have hr : (f.comp S.subtype).range = S.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem mk_injOn_two {a : X} (ha : a * a = 1) (h : QuotientGroup.mk' (pPrimeCore 2 X) a = 1) :
     a = 1 :=
   eq_one_of_sq_of_mem_pPrimeCore ha ((QuotientGroup.eq_one_iff a).mp h)
@@ -204,7 +175,7 @@ theorem map_AG_le_deltaCore {D : Subgroup X} (hD2 : ∀ d ∈ D, d * d = 1) :
     rw [C3.Layer1.Iv85.involutionOddCore_eq_pPrimeCoreOf]
     exact Th2Sig6.AG_le_pPrimeCoreOf hd hd1
   exact (Subgroup.map_mono h1).trans (map_involutionOddCore_le _ (QuotientGroup.mk'_surjective _)
-    (isPGroup_zpowers_of_mul_self_eq_one (hD2 d hd)))
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (hD2 d hd)))
 
 theorem mem_or_mul_mem {A F : Subgroup X} (hFA : F ≤ A) (hcard : Nat.card ↥A ≤ 2 * Nat.card ↥F)
     {d : X} (hdA : d ∈ A) (hdF : d ∉ F) {α : X} (hα : α ∈ A) : α ∈ F ∨ α * d ∈ F := by
@@ -259,10 +230,10 @@ theorem AG_le_pPrimeCore_of_loc {A : Subgroup X} (hAel : CFSG.IsElementaryAbelia
   by_contra hne
   set π := QuotientGroup.mk' (pPrimeCore 2 X) with hπ
   obtain ⟨hAc, hAsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hAel
-  have hEel : CFSG.IsElementaryAbelian 2 ↥E := Th2Sig6.isElementaryAbelian_of_le hAel hEA
+  have hEel : CFSG.IsElementaryAbelian 2 ↥E := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hEA
   have hE2 : ∀ e ∈ E, e * e = 1 := fun e he => hAsq e (hEA he)
   have hinj : ∀ a ∈ A, π a = 1 → a = 1 := fun a ha h => mk_injOn_two (hAsq a ha) h
-  have hO : pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _
+  have hO : pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore _
   have hF2 : ∀ f ∈ E.map π, f * f = 1 := by
     rintro _ ⟨e, he, rfl⟩
     rw [← map_mul, hE2 e he, map_one]
@@ -312,7 +283,7 @@ theorem AG_le_pPrimeCore_of_loc {A : Subgroup X} (hAel : CFSG.IsElementaryAbelia
     obtain ⟨S, hSE, hScard⟩ := Th2Sig6.exists_sub_card hEel hr2
     have hS4 : Nat.card ↥S = 4 := by rw [hScard]; norm_num
     have hSmap : Nat.card ↥(S.map π) = 4 := by
-      rw [card_map_of_injOn π (fun s hs h => hinj s (hEA (hSE hs)) h), hS4]
+      rw [card_map_of_ker π (fun s hs h => hinj s (hEA (hSE hs)) h), hS4]
     apply hnc
     intro n hn x hx
     exact commute_of_faithful_locBal hL (P := A.map π) hbal
@@ -333,7 +304,7 @@ theorem comm_AG_le_pPrimeCore_of_loc {A : Subgroup X} (hAel : CFSG.IsElementaryA
   obtain ⟨hAc, hAsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hAel
   have hD₀2 : ∀ d ∈ D₀, d * d = 1 := fun d hd => hAsq d (hD₀A hd)
   have hinj : ∀ a ∈ A, π a = 1 → a = 1 := fun a ha h => mk_injOn_two (hAsq a ha) h
-  have hO : pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _
+  have hO : pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore _
   have hF2 : ∀ f ∈ D₀.map π, f * f = 1 := by
     rintro _ ⟨e, he, rfl⟩
     rw [← map_mul, hD₀2 e he, map_one]
@@ -375,7 +346,7 @@ theorem comm_AG_le_pPrimeCore_of_loc {A : Subgroup X} (hAel : CFSG.IsElementaryA
       have hcen : ∀ c ∈ centralizer (L : Set (X ⧸ pPrimeCore 2 X)),
           n * c * n⁻¹ * c⁻¹ ∈ centralizer (L : Set (X ⧸ pPrimeCore 2 X)) := fun c hc =>
         (centralizer (L : Set (X ⧸ pPrimeCore 2 X))).mul_mem
-          (conj_mem_centralizer_of_mem_normalizer (hN₀L n hn) hc)
+          (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hN₀L n hn) hc)
           ((centralizer (L : Set (X ⧸ pPrimeCore 2 X))).inv_mem hc)
       rcases mem_or_mul_mem hFhA hFhcard (hD₀A hd₀D) hd₀F hα with h | h
       · exact hcen (π α) (hFhcent (Subgroup.mem_map_of_mem π h))
@@ -488,7 +459,7 @@ theorem le_gammaK_self {B : Subgroup G} (hBel : CFSG.IsElementaryAbelian 2 ↥B)
     (hr : 3 ≤ pRank 2 ↥B) : B ≤ gammaK 2 B 3 := by
   obtain ⟨hBc, -⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hBel
   obtain ⟨Q, hQB, hQcard⟩ := Th2Sig6.exists_sub_card hBel (k := 3) hr
-  have hQel := Th2Sig6.isElementaryAbelian_of_le hBel hQB
+  have hQel := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hQB
   have hQr : 3 ≤ pRank 2 ↥Q := (CFSG.pRank_eq_of_card_eq_pow one_lt_two hQcard).ge
   refine le_trans ?_ (le_iSup₂_of_le Q hQB (le_iSup_of_le hQr le_rfl))
   intro b hb
@@ -514,7 +485,7 @@ theorem pPrimeCoreOf_centralizer_le {B M : Subgroup G} (hBel : CFSG.IsElementary
         ((centralizer ({b} : Set G)).inv_mem (hBC hβ)) hy
       have e : β⁻¹ * (β * y * β⁻¹) * β⁻¹⁻¹ = y := by group
       rwa [e] at this
-  have hYodd : Odd (Nat.card ↥Y) := Nat.coprime_two_left.mp (coprime_card_pPrimeCoreOf _)
+  have hYodd : Odd (Nat.card ↥Y) := Nat.coprime_two_left.mp (EvenCore.coprime_card_pPrimeCoreOf_two _)
   refine (B2.le_iSup_centralizer_hyperplanes hBel (by omega) hBY hYodd).trans ?_
   refine iSup_le fun E => iSup_le fun hEB => iSup_le fun hEr => ?_
   have hEγ : normalizer (E : Set G) ≤ gammaK 2 B 3 :=
@@ -549,7 +520,7 @@ theorem thetaHalf_le_map_subgroupOf {M D : Subgroup G} (hDM : D ≤ M) (hD1 : �
     have h1 := hsub D₀ hD₀.1 hD₀1
     have hD₀el' : CFSG.IsElementaryAbelian 2 ↥(D₀.subgroupOf M) :=
       have := hDel
-      have : CFSG.IsElementaryAbelian 2 ↥D₀ := Th2Sig6.isElementaryAbelian_of_le hDel hD₀.1
+      have : CFSG.IsElementaryAbelian 2 ↥D₀ := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hDel hD₀.1
       CFSG.IsElementaryAbelian.subgroupOf (hD₀.1.trans hDM)
     have hD₀' : IsE 1 (D.subgroupOf M) (D₀.subgroupOf M) := by
       refine ⟨fun x hx => hD₀.1 hx, hD₀el', ?_⟩

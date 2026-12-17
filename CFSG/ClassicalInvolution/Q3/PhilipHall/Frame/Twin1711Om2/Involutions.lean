@@ -22,11 +22,6 @@ private theorem iv2_exists_lift (x : WP) : ∃ u : HY, (u : WP × WP).1 = x := b
   obtain ⟨y, hy⟩ := pHat_surjective (sigmaO (pHat x))
   exact ⟨⟨(x, y), mem_YP.2 hy.symm⟩, rfl⟩
 
-private theorem iv2_pHat_zPlus : pHat zPlus = 1 := by
-  have h : pHat (1 : WP) = pHat zPlus := pHat_eq_iff.2 (Or.inr (one_mul zPlus).symm)
-  rw [map_one] at h
-  exact h.symm
-
 private theorem iv2_fst_one {w : HY} (hw : (w : WP × WP).1 = 1) : w = 1 ∨ w = cK 1 := by
   have hker : w ∈ qY.ker := by
     rw [MonoidHom.mem_ker, qY_apply, hw, map_one]
@@ -69,7 +64,7 @@ theorem exists_conj_repY (t : HY) (ht : t * t = 1) (hc : t ∉ Subgroup.center H
   have hz : (t : WP × WP).1 ≠ zPlus := by
     intro h
     have hk : t ∈ qY.ker := by
-      rw [MonoidHom.mem_ker, qY_apply, h, iv2_pHat_zPlus]
+      rw [MonoidHom.mem_ker, qY_apply, h, md_pHat_zPlus]
     exact hc (ker_qY_le_center hk)
   obtain ⟨g, hg⟩ := Om1.exists_conj_rep ((t : WP × WP).1) ha2 h1 hz
   obtain ⟨g', hg'⟩ := iv2_exists_lift g

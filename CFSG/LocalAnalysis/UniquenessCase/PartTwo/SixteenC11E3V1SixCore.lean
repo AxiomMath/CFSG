@@ -45,7 +45,7 @@ theorem s1611e3_v1_case1_aSet_empty_core (hGap : S1611e3V1SixGap) {D : Data G}
   obtain ⟨κ, e, I₀, I₁, hκsurj, hesurj, hκequiv, hκker, hcomm, hfix, hv1, -, -, -, -, -, -⟩ :=
     s16c11_v1_setup_data D (h.in10 h125) h.h1217 hc hs hF
   intro E hE
-  exact hGap (Vtil ⊥ V hV) (vStar D.M ⊥ V hV L) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+  exact hGap (Vtil ⊥ V hV) (vStar D.M ⊥ V hV L) (s15_LP_vtil_sq_eq_one ⊥ V hV)
     (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) (lStar D.M ⊥ V hV L) κ e
     (s16e_two_lBar_le D hc.setting.hyp151 hV) h1.1 h1.2.1 hsumI hκsurj hesurj hκequiv hκker
     hcomm hfix (fun hker => hV1 (hv1 hker)) E hE

@@ -117,7 +117,7 @@ theorem xB_tbasis (t : TIdx) : xB (tbasis t) = oddSign sgnX t • tbasis t := by
 
 theorem coe_xB : (xB : SpaceB →ₗ[ℚ] SpaceB) = toLin tbasis tbasis (oddSignMat sgnX) := by
   refine tbasis.ext fun t => ?_
-  rw [LinearEquiv.coe_coe, xB_tbasis, oddSignMat_eq_diagonal, toLin_diagonal_self]
+  rw [LinearEquiv.coe_toLinearMap, xB_tbasis, oddSignMat_eq_diagonal, toLin_diagonal_self]
 
 @[expose] noncomputable def yB : SpaceB ≃ₗ[ℚ] SpaceB := tauB * xB * tauB⁻¹
 

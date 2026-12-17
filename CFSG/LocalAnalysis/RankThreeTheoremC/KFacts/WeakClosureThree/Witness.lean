@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Dispatch
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.GlueGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -88,7 +89,7 @@ theorem dichThreeLieAt_of_pair_of_le (h : (Nat.card K).factorization 3 ≤ 3)
 
 theorem dichThreeLieAt_of_elemAbelian {E : Subgroup K} (hE : IsElemAbelian 3 E)
     (hcard : Nat.card E = 3 ^ 4) : DichThreeLieAt K :=
-  ⟨Or.inr (Or.inr (le_pRank_of_elemAbelian (by norm_num) le_top hE hcard)),
+  ⟨Or.inr (Or.inr (le_pRank_of_isElemAbelian' (by norm_num) le_top hE hcard)),
     Or.inl (SylowDichotomyAt.of_elemAbelian Nat.prime_three hE hcard le_rfl)⟩
 
 theorem dichThreeAt_of_elemAbelian {E : Subgroup K} (hE : IsElemAbelian 3 E)

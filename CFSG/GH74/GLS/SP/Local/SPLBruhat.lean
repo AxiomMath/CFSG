@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLGlue
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -127,44 +128,6 @@ theorem bruhat_transfer {H Y B₁ X₄ : Subgroup G} {g m t δ : G} (hX₄ : X�
     (δ * k₂)⁻¹ * (δ * x₂ * δ⁻¹) * (δ * k₂), hx₂'', ?_⟩
   rw [hy3]
   group
-
-theorem commutator_le_of_normalizes {H P : Subgroup G} (hHN : H ≤ normalizer (P : Set G))
-    (hab : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) {x y : G} (hx : x ∈ H ⊔ P) (hy : y ∈ H ⊔ P) :
-    ⁅x, y⁆ ∈ P := by
-  have hB : H ⊔ P ≤ normalizer (P : Set G) := sup_le hHN Subgroup.le_normalizer
-  have hmul : ((H ⊔ P : Subgroup G) : Set G) = (H : Set G) * (P : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right H P hHN
-  have hx' : x ∈ (H : Set G) * (P : Set G) := by rw [← hmul]; exact hx
-  have hy' : y ∈ (H : Set G) * (P : Set G) := by rw [← hmul]; exact hy
-  obtain ⟨a₁, ha₁, p₁, hp₁, rfl⟩ := hx'
-  obtain ⟨a₂, ha₂, p₂, hp₂, rfl⟩ := hy'
-  have ha₁' : a₁ ∈ H := ha₁
-  have ha₂' : a₂ ∈ H := ha₂
-  have hp₁' : p₁ ∈ P := hp₁
-  have hp₂' : p₂ ∈ P := hp₂
-  have hN : (P.subgroupOf (H ⊔ P)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (le_sup_right : P ≤ H ⊔ P)).mpr hB
-  let f := QuotientGroup.mk' (P.subgroupOf (H ⊔ P))
-  let A₁ : ↥(H ⊔ P) := ⟨a₁, (le_sup_left : H ≤ H ⊔ P) ha₁'⟩
-  let A₂ : ↥(H ⊔ P) := ⟨a₂, (le_sup_left : H ≤ H ⊔ P) ha₂'⟩
-  let P₁ : ↥(H ⊔ P) := ⟨p₁, (le_sup_right : P ≤ H ⊔ P) hp₁'⟩
-  let P₂ : ↥(H ⊔ P) := ⟨p₂, (le_sup_right : P ≤ H ⊔ P) hp₂'⟩
-  have hfP : ∀ (z : ↥(H ⊔ P)), (z : G) ∈ P → f z = 1 := by
-    intro z hz
-    exact (QuotientGroup.eq_one_iff _).mpr (by simpa [Subgroup.mem_subgroupOf] using hz)
-  have hX : f (A₁ * P₁) = f A₁ := by rw [map_mul, hfP P₁ hp₁', mul_one]
-  have hY : f (A₂ * P₂) = f A₂ := by rw [map_mul, hfP P₂ hp₂', mul_one]
-  have hcA : ⁅A₁, A₂⁆ = 1 := by
-    have : A₁ * A₂ = A₂ * A₁ := Subtype.ext (hab a₁ ha₁' a₂ ha₂')
-    rw [commutatorElement_def, this]
-    group
-  have hcomm : f ⁅A₁ * P₁, A₂ * P₂⁆ = 1 := by
-    rw [map_commutatorElement, hX, hY, ← map_commutatorElement, hcA, map_one]
-  have hmem := (QuotientGroup.eq_one_iff _).mp hcomm
-  have e : ((⁅A₁ * P₁, A₂ * P₂⁆ : ↥(H ⊔ P)) : G) = ⁅a₁ * p₁, a₂ * p₂⁆ := by
-    simp [commutatorElement_def, A₁, A₂, P₁, P₂]
-  rw [Subgroup.mem_subgroupOf, e] at hmem
-  exact hmem
 
 theorem t_not_mem_B {p : ℕ} (hp : p.Prime) {H P B₁ J : Subgroup G} {g m t δ : G}
     (hHN : H ≤ normalizer (P : Set G)) (hab : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a)

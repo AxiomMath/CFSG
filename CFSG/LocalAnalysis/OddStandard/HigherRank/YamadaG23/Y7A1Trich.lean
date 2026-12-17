@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A1T13
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A1PtsA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Q8c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,30 +14,16 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
 
-private lemma y7a_zpowers_two_elems {x : G} (hx : x * x = 1) :
-    ∀ y ∈ zpowers x, y = 1 ∨ y = x := by
-  intro y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-    rw [h2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-    rw [h2, one_zpow, one_mul]
-
 private lemma y7a_zpowers_comm_A (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {w a : G}
     (hw : w ∈ zpowers z) (ha : a ∈ A) : w * a = a * w := by
-  rcases y7a_zpowers_two_elems (y7a_z_sq h) w hw with rfl | rfl
+  rcases m42_zpowers_two (y7a_z_sq h) w hw with rfl | rfl
   · simp
   · exact (y6q8_z_central h.cfg.rel a (by simpa [h.cfg.hA] using ha)).symm
 
 private lemma y7a_not_mem_zpowers_of_sq_z (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {a : G}
     (ha : a * a = z) : a ∉ zpowers z := by
   intro hZ
-  rcases y7a_zpowers_two_elems (y7a_z_sq h) a hZ with h1 | hz
+  rcases m42_zpowers_two (y7a_z_sq h) a hZ with h1 | hz
   · rw [h1] at ha
     exact h.cfg.z_ne (by simpa using ha.symm)
   · rw [hz, y7a_z_sq h] at ha

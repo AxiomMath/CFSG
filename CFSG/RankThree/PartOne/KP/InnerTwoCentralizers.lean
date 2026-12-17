@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -56,19 +58,6 @@ open Subgroup
 @[simp] theorem restrictAut_coe {P : Type*} [Group P] (α : MulAut P) (H : Subgroup P)
     (h : ∀ x, x ∈ H ↔ α x ∈ H) (x : H) : (restrictAut α H h x : P) = α x := rfl
 
-theorem exists_induced_aut {M Q : Type*} [Group M] [Group Q] (φ : M →* Q)
-    (hφ : Function.Surjective φ) (β : MulAut M) (hK : φ.ker.map β.toMonoidHom = φ.ker) :
-    ∃ δ : MulAut Q, ∀ x : M, δ (φ x) = φ (β x) := by
-  let e : (M ⧸ φ.ker) ≃* Q := QuotientGroup.quotientKerEquivOfSurjective φ hφ
-  let c : (M ⧸ φ.ker) ≃* (M ⧸ φ.ker) := QuotientGroup.congr φ.ker φ.ker β hK
-  refine ⟨e.symm.trans (c.trans e), fun x => ?_⟩
-  have h1 : e.symm (φ x) = (QuotientGroup.mk x : M ⧸ φ.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  show e (c (e.symm (φ x))) = φ (β x)
-  rw [h1]
-  rfl
-
 theorem eq_one_of_perfect_of_central {M : Type*} [Group M] (u : M →* Subgroup.center M)
     {L : Subgroup M} (hL : Group.IsPerfect L) (x : M) (hx : x ∈ L) : u x = 1 := by
   let φ : L →* Subgroup.center M := u.comp L.subtype
@@ -77,20 +66,6 @@ theorem eq_one_of_perfect_of_central {M : Type*} [Group M] (u : M →* Subgroup.
   rw [h2] at h1
   have := h1 (Subgroup.mem_top ⟨x, hx⟩)
   exact this
-
-theorem mem_smul_sylow_iff {P : Type*} [Group P] {p : ℕ} (S : Sylow p P) (g x : P) :
-    x ∈ ((g • S : Sylow p P) : Subgroup P) ↔ g⁻¹ * x * g ∈ (S : Subgroup P) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : g⁻¹ * (MulAut.conj g • y) * g = y := by
-      rw [MulAut.smul_def, MulAut.conj_apply]
-      group
-    rwa [e]
-  · intro hx
-    refine ⟨g⁻¹ * x * g, hx, ?_⟩
-    rw [MulAut.smul_def, MulAut.conj_apply]
-    group
 
 theorem mem_centralizer_iff_of_fix {P : Type*} [Group P] (β : MulAut P) {t : P} (h : β t = t)
     (x : P) : x ∈ Subgroup.centralizer ({t} : Set P) ↔
@@ -144,7 +119,7 @@ theorem allInner_of_two_centralizers {P Q : Type*} [Group P] [Finite P] [Group Q
     intro x
     have h1 : α₁ x ∈ (T : Subgroup P) ↔
         g⁻¹ * α₁ x * g ∈ ((T.mapSurjective hsurj : Sylow 2 P) : Subgroup P) := by
-      rw [← mem_smul_sylow_iff, hg]
+      rw [← mem_sylow_smul_iff, hg]
     rw [h1, hα₁]
     have e : g⁻¹ * (g * α x * g⁻¹) * g = α x := by group
     rw [e, Sylow.coe_mapSurjective]
@@ -189,7 +164,7 @@ theorem allInner_of_two_centralizers {P Q : Type*} [Group P] [Finite P] [Group Q
   have hK : κ.ker.map βM1.toMonoidHom = κ.ker := by
     rw [hκker, MonoidHom.map_zpowers]
     exact congrArg Subgroup.zpowers ht'fix
-  obtain ⟨δ, hδ⟩ := exists_induced_aut κ hκsurj βM1 hK
+  obtain ⟨δ, hδ⟩ := exists_aut_of_ker κ hκsurj βM1 hK
   have hfixD : ∀ d : Subgroup.centralizer ({t} : Set P), (d : P) ∈ D0 → βM1 d = d := fun d hd =>
     Subtype.ext (by rw [hβM1]; exact hβM _ (hD0M hd))
   have hδfix : ∀ w ∈ (V : Subgroup Q), δ w = w := by

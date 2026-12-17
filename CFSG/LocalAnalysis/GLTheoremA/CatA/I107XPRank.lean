@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107XCentral
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107ETwB2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,7 +23,7 @@ theorem simplyLaced_pRank_ge {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
   obtain ⟨hroot, -, hpos⟩ := PsiOK_spec hΨ
   have : IsMulCommutative (Subgroup.closure (rootSet τ K Ψ)) :=
     rootSet_isMulCommutative hS hroot hpos
-  have h2 : (2 : K) = 0 := CFSG.LocalAnalysis.GLTheoremA.I107G.two_eq_zero_of_card hn hK
+  have h2 : (2 : K) = 0 := sfm4_two_eq_zero hn hK
   let ψ : Fin Ψ.length → Fin τ.rank → ℤ := fun i => Ψ.get i
   have hψ : ∀ i, ψ i ∈ Ψ := fun i => List.get_mem Ψ i
   have hinj : Function.Injective ψ := List.nodup_iff_injective_get.1 hnd

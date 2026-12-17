@@ -36,7 +36,7 @@ theorem sp4_nonab_two : ∃ Q : Subgroup (StatedSp 2 F),
 omit [Finite F] in
 theorem sp4_center_eq_bot : Subgroup.center (StatedSp 2 F) = ⊥ := by
   rw [CFSG.LieType.Universal.Symplectic.center_eq]
-  exact CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot 2
+  exact SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot 2
 
 theorem sp4_card_quot : Nat.card (StatedSp 2 F ⧸ Subgroup.center (StatedSp 2 F)) =
     Nat.card F ^ 4 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 4 - 1)) := by

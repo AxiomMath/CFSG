@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.H93.ExplicitA1
 public import CFSG.Quasithin.AppendixH.H9.H93.RankGeneric
+import CFSG.Shared.Quasithin.AppendixH.H9.ModelBasic
 
 public section
 
@@ -11,21 +12,6 @@ open scoped Matrix
 open CFSG.Quasithin CFSG.Open
 
 namespace A1FixedPoints
-
-private theorem mZJ_mulVec (a : Fin 4 → ZMod 2) : mZJ *ᵥ a = vZJ a := by
-  revert a
-  decide +kernel
-
-private theorem mZJ_transpose : mZJᵀ = mZJ := by
-  decide +kernel
-
-private theorem pairActN_gZJ_pairVec (a b : Fin 4 → ZMod 2) :
-    pairActN 4 gZJ (pairVec a b) = pairVec (vZJ a) (vZJ b) := by
-  refine (pairActN_pairVec gZJ a b).trans ?_
-  have h1 : ((gZJ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) = mZJ := rfl
-  have h2 : ((dualGLn 4 gZJ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) = mZJ :=
-    (dualGLn_val gZJ).trans mZJ_transpose
-  rw [h1, h2, mZJ_mulVec, mZJ_mulVec]
 
 private theorem card_fixed_by_A1 :
     Fintype.card {p : (Fin 4 → ZMod 2) × (Fin 4 → ZMod 2) //

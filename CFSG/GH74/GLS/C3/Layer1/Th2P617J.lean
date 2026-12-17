@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617H
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,13 +25,13 @@ theorem IsRootFour.swap_eq_of_mem {F : Subgroup (Perm (Fin 7))} (hF : IsRootFour
   have hcomm := IsRootFour.comm_swap hdis
   have ht2 : orderOf t = 2 := ht.orderOf
   obtain ⟨-, -, -, S, hS, hsupp⟩ := hF
-  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun f hf s hs => by
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hs
       exact (Commute.zpow_right (show Commute f t from hcomm f hf) m).eq) hσ
-  have hσ2 : (f * q).support.card = 2 := Equiv.Perm.card_support_eq_two.2 hσs
-  have ht2c : t.support.card = 2 := Equiv.Perm.card_support_eq_two.2 ht
-  rcases mem_zpowers_two ht2 hq with h0 | h0
+  have hσ2 : (f * q).supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.2 hσs
+  have ht2c : t.supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.2 ht
+  rcases eq_one_or_eq_of_mem_zpowers_two ht2 hq with h0 | h0
   · exfalso
     subst h0
     rw [mul_one] at hσ2
@@ -47,8 +48,9 @@ theorem IsRootFour.swap_eq_of_mem {F : Subgroup (Perm (Fin 7))} (hF : IsRootFour
         by_cases hfi : f i = i
         · exact Or.inl hfi
         · exact Or.inr (hdis i ⟨f, hf, hfi⟩)
-      rw [hd.support_mul, hsupp f hf hf1] at hσ2
-      have hdd : Disjoint f.support q.support := Equiv.Perm.disjoint_iff_disjoint_support.1 hd
+      rw [hd.supportFinset_mul, hsupp f hf hf1] at hσ2
+      have hdd : Disjoint f.supportFinset q.supportFinset :=
+        Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 hd
       rw [hsupp f hf hf1] at hdd
       rw [Finset.card_union_of_disjoint hdd, hS, ht2c] at hσ2
       omega
@@ -61,7 +63,7 @@ theorem IsRootFour.centralizes_of_normalizes {F : Subgroup (Perm (Fin 7))} (hF :
     (hgH : ∀ h ∈ H, g * h = h * g) : ∀ w ∈ F ⊔ zpowers t, g * w = w * g := by
   classical
   have ht2 : orderOf t = 2 := ht.orderOf
-  have htW : t ∈ F ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htW : t ∈ F ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hcomm := IsRootFour.comm_swap hdis
   have hgt : g * t = t * g := by
     have hsw : (g * t * g⁻¹).IsSwap := by
@@ -73,7 +75,7 @@ theorem IsRootFour.centralizes_of_normalizes {F : Subgroup (Perm (Fin 7))} (hF :
       _ = t * g := by rw [this]
   have hHt : ∀ h ∈ H, h * t = t * h := by
     intro h hh
-    obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm
       (fun f hf s hs => by
         obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hs
         exact (Commute.zpow_right (show Commute f t from hcomm f hf) m).eq) (hHW hh)
@@ -88,7 +90,7 @@ theorem IsRootFour.centralizes_of_normalizes {F : Subgroup (Perm (Fin 7))} (hF :
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hs
       exact (Commute.zpow_right (show Commute h t from hHt h hh) m).eq
     · refine eq_bot_iff.2 fun w hw => ?_
-      rcases mem_zpowers_two ht2 hw.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two ht2 hw.2 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hw.1) htH
   have hcardHt : Nat.card ↥(H ⊔ zpowers t) = 8 := by
@@ -99,7 +101,7 @@ theorem IsRootFour.centralizes_of_normalizes {F : Subgroup (Perm (Fin 7))} (hF :
     Subgroup.eq_of_le_of_card_ge hHtW (by rw [hcardHt, hW8])
   intro w hw
   rw [← hEq] at hw
-  obtain ⟨h, hh, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute (fun h hh s hs => hcd.comm h hh s hs) hw
+  obtain ⟨h, hh, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun h hh s hs => hcd.comm h hh s hs) hw
   obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hq
   have hgq : g * t ^ m = t ^ m * g := (Commute.zpow_right (show Commute g t from hgt) m).eq
   calc g * (h * t ^ m) = (g * h) * t ^ m := by rw [mul_assoc]

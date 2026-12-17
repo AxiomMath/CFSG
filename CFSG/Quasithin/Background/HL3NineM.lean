@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.FixVZPowers
 public import CFSG.Quasithin.Background.HL3NineNorm
 public import CFSG.Quasithin.Background.HSL3Alpha
 public import CFSG.CGT.Timmesfeld75.SLTransvection
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -17,10 +19,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank Matrix SU3 Tri CFSG.LocalAnalysis.Compon
 open Module
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-
-theorem card_fixV_conj {W : Type*} [CommGroup W] (g t : MulAut W) :
-    Nat.card ↥(fixV (Subgroup.zpowers (g * t * g⁻¹))) = Nat.card ↥(fixV (Subgroup.zpowers t)) :=
-  CFSG.Quasithin.card_fixV_zpowers_conj g t
 
 theorem fix_trGL_entries (hK : Nat.card K = (2 ^ n) ^ 2) {X : HMod n K}
     (hX : rhoT hK (trGL (0 : Fin 3) 2 (by decide) 1) X = X) :
@@ -51,7 +49,7 @@ theorem card_fixV_trGL_le (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
       Fq × Fq × K × Fq := fun X =>
     (⟨mat (X : HMod n K) 0 0, herm_apply _ 0 0⟩, ⟨mat (X : HMod n K) 1 1, herm_apply _ 1 1⟩,
       mat (X : HMod n K) 0 1,
-      ⟨mat (X : HMod n K) 0 2, (fix_trGL_entries hK (mem_fixV_zpowers_iff.mp X.2)).2.2.2⟩)
+      ⟨mat (X : HMod n K) 0 2, (fix_trGL_entries hK (mem_fixV_zpowers_iff_apply.mp X.2)).2.2.2⟩)
   have hf : Function.Injective f := by
     intro X Y h
     have h00 : mat (X : HMod n K) 0 0 = mat (Y : HMod n K) 0 0 := congrArg (fun p => p.1.1) h
@@ -61,8 +59,8 @@ theorem card_fixV_trGL_le (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
       congrArg (fun p => p.2.2.1) h
     have h02 : mat (X : HMod n K) 0 2 = mat (Y : HMod n K) 0 2 :=
       congrArg (fun p => p.2.2.2.1) h
-    obtain ⟨x21, x22, x12, -⟩ := fix_trGL_entries hK (mem_fixV_zpowers_iff.mp X.2)
-    obtain ⟨y21, y22, y12, -⟩ := fix_trGL_entries hK (mem_fixV_zpowers_iff.mp Y.2)
+    obtain ⟨x21, x22, x12, -⟩ := fix_trGL_entries hK (mem_fixV_zpowers_iff_apply.mp X.2)
+    obtain ⟨y21, y22, y12, -⟩ := fix_trGL_entries hK (mem_fixV_zpowers_iff_apply.mp Y.2)
     apply Subtype.ext
     apply mat_injective
     ext i j
@@ -96,7 +94,7 @@ theorem card_fixed_vec [Finite K] {A : Matrix (Fin 3) (Fin 3) K} (hA : A * A = 1
   set f := Matrix.toLin' (A - 1) with hf
   have hker : ∀ w, w ∈ LinearMap.ker f ↔ A *ᵥ w = w := by
     intro w
-    rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+    rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
       sub_eq_zero]
   have hsq : (A - 1) * (A - 1) = 0 := by
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -108,8 +106,9 @@ theorem card_fixed_vec [Finite K] {A : Matrix (Fin 3) (Fin 3) K} (hA : A * A = 1
     rw [h2, zero_smul]
   have hrange : LinearMap.range f ≤ LinearMap.ker f := by
     rintro _ ⟨w, rfl⟩
-    rw [LinearMap.mem_ker, ← LinearMap.comp_apply, hf, ← Matrix.toLin'_mul, hsq, map_zero,
-      LinearMap.zero_apply]
+    rw [LinearMap.mem_ker, ← LinearMap.comp_apply, hf, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hsq,
+      Matrix.mulVecLin_zero, LinearMap.zero_apply]
+
   have hsum := LinearMap.finrank_range_add_finrank_ker f
   rw [Module.finrank_fin_fun] at hsum
   have hle := Submodule.finrank_mono hrange
@@ -125,12 +124,6 @@ theorem card_fixed_vec [Finite K] {A : Matrix (Fin 3) (Fin 3) K} (hA : A * A = 1
   rw [Nat.card_congr (Equiv.subtypeEquivRight fun w => (hker w).symm)]
   change Nat.card ↥(LinearMap.ker f) = _
   rw [Module.natCard_eq_pow_finrank (K := K), h2]
-
-omit [Finite K] in
-theorem eq_one_of_sq_eq_one {x : K} (h : x * x = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (x - 1) * (x - 1) = 0 := by linear_combination h + (1 - x) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h3)
 
 open CFSG.CGT.Timmesfeld75 in
 theorem exists_conj_eq_transvection {u : SpecialLinearGroup (Fin 3) K} (hu : u * u = 1)
@@ -149,7 +142,7 @@ theorem exists_conj_eq_transvection {u : SpecialLinearGroup (Fin 3) K} (hu : u *
   have ht1 : SpecialLinearGroup.transvection (by decide : (0 : Fin 3) ≠ 2) (1 : K) ≠ 1 := by
     intro h
     have := congrArg (fun v : SpecialLinearGroup (Fin 3) K => (v : Matrix (Fin 3) (Fin 3) K) 0 2) h
-    simp [Matrix.SpecialLinearGroup.transvection_coe] at this
+    simp at this
   exact exists_conj_of_isTransvection (isTransvection_of_card_fixed hu hu1 (hcard u hu hu1))
     (isTransvection_of_card_fixed ht2 ht1 (hcard _ ht2 ht1))
 
@@ -201,7 +194,7 @@ theorem card_fixV_le_of_rhoT (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {A :
     Nat.card ↥(fixV (Subgroup.zpowers (rhoT hK A))) ≤ 2 ^ (6 * n) := by
   obtain ⟨A', hA', hA'2⟩ := exists_sq_eq_one hn hK h2
   have hdet : (A' : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    apply eq_one_of_sq_eq_one
+    apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     rw [← Matrix.det_mul, ← Units.val_mul, hA'2, Units.val_one, Matrix.det_one]
   let u : SpecialLinearGroup (Fin 3) K := ⟨A', hdet⟩
   have hu : u * u = 1 := by
@@ -220,7 +213,7 @@ theorem card_fixV_le_of_rhoT (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {A :
     have e1 : rhoT hK A' = rho hK u := (rho_mk hK hdet).symm
     rw [← hA', e1, ← rho_transvection, ← hW, map_mul, map_mul, map_inv]
     group
-  rw [e, card_fixV_conj]
+  rw [e, card_fixV_zpowers_conj]
   exact card_fixV_trGL_le hn hK
 
 theorem card_sym {R : Type*} [Finite R] :
@@ -288,7 +281,7 @@ theorem card_fixV_le_of_twisted (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     rw [hd', hcA, Matrix.smul_mul, hAi] at h1
     have h2 := congrFun (congrFun h1 0) 0
     simpa [conjM] using h2
-  have hd1 : d = 1 := eq_one_of_sq_eq_one (by rw [hdb] at hdd; exact hdd)
+  have hd1 : d = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [hdb] at hdd; exact hdd)
   rw [hd1, one_smul] at hcA
   have hsym : ∀ X : HMod n K, (rhoT hK A * fldAut (bar n) : MulAut (HMod n K)) X = X →
       (((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * mat X)ᵀ =
@@ -315,7 +308,7 @@ theorem card_fixV_le_of_twisted (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     ⟨((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         (mat (p.1 : HMod n K) + z • mat (p.2 : HMod n K)), by
       rw [Matrix.mul_add, Matrix.transpose_add, Matrix.mul_smul, Matrix.transpose_smul,
-        hsym _ (mem_fixV_zpowers_iff.mp p.1.2), hsym _ (mem_fixV_zpowers_iff.mp p.2.2)]⟩
+        hsym _ (mem_fixV_zpowers_iff_apply.mp p.1.2), hsym _ (mem_fixV_zpowers_iff_apply.mp p.2.2)]⟩
   have hherm : ∀ X Y : HMod n K, (conjM n (mat X - mat Y))ᵀ = mat X - mat Y := by
     intro X Y
     have e : conjM n (mat X - mat Y) = conjM n (mat X) - conjM n (mat Y) := by

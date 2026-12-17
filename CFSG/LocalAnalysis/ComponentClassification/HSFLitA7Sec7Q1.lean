@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Core
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Three
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -14,24 +18,10 @@ namespace Sec7
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem mem_normalizer_of_map_le [Finite X] {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set X) := by
-  refine mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge h ?_)
-  rw [card_map_of_injective (MulAut.conj g).injective]
-
-omit [Finite X] in
 theorem map_conj_sup_le {A B H : Subgroup X} {g : X} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ H)
     (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ H) : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ H := by
   rw [map_le_iff_le_comap]
   exact sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-
-omit [Finite X] in
-theorem conj_zpowers_mem {H : Subgroup X} {g b : X} (hb : g * b * g⁻¹ ∈ H) :
-    ∀ c ∈ zpowers b, g * c * g⁻¹ ∈ H := by
-  intro c hc
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hc
-  rw [← conj_zpow]
-  exact zpow_mem hb n
 
 omit [Finite X] in
 theorem sq_mul_eq {a b : X} (h : a * (b * a * b⁻¹ * a⁻¹) = (b * a * b⁻¹ * a⁻¹) * a) :
@@ -63,7 +53,7 @@ theorem comm_w₁'w₂ : C.w₁' * C.D₁.w₂ * C.w₁'⁻¹ * C.D₁.w₂⁻¹
         by group, hk, show C.D₁.w₂ * C.F.yF⁻¹ * C.D₁.w₂⁻¹ = C.F.yF⁻¹ by
           rw [show C.D₁.w₂ * C.F.yF⁻¹ * C.D₁.w₂⁻¹ = (C.D₁.w₂ * C.F.yF * C.D₁.w₂⁻¹)⁻¹ by group,
             C.w₂_E0 C.y_mem_E0],
-      conj_eq_of_comm (C.comm_E0 C.y_mem_E0 C.k_mem_E0)]
+      conj_of_comm (C.comm_E0 C.y_mem_E0 C.k_mem_E0)]
 
 theorem w₂_w₁' : C.D₁.w₂ * C.w₁' * C.D₁.w₂⁻¹ = C.F.kF * C.w₁' := by
   have h := C.comm_w₁'w₂
@@ -79,7 +69,7 @@ theorem w₂_v'_cases : (C.D₁.q0 = .e4q8 ∧ C.D₁.w₂ * C.v' * C.D₁.w₂�
     refine ⟨hq, ?_⟩
     have h := C.v't_comm_Q0 hq C.w₂_mem_Q0
     have h1 : C.D₁.w₂ * (C.v' * S.t) * C.D₁.w₂⁻¹ = C.v' * S.t := by rw [← h, mul_inv_cancel_right]
-    rw [conj_mul_eq, C.w₂_t] at h1
+    rw [conj_mul_eq_mul_conj, C.w₂_t] at h1
     calc C.D₁.w₂ * C.v' * C.D₁.w₂⁻¹ = C.D₁.w₂ * C.v' * C.D₁.w₂⁻¹ * (S.t * C.F.yF) *
           (S.t * C.F.yF)⁻¹ := by group
       _ = C.v' * S.t * (C.F.yF⁻¹ * S.t⁻¹) := by rw [h1]; group
@@ -133,12 +123,12 @@ theorem mem_Tm {W : Subgroup X} {hW : W ≤ C.E₀} {p : X} :
 
 theorem E0_le_Tm (W : Subgroup X) (hW : W ≤ C.E₀) : C.E₀ ≤ C.Tm W hW := by
   intro e he
-  refine ⟨fun f hf => conj_eq_of_comm (C.comm_E0 he hf), ?_⟩
-  rw [conj_eq_of_comm (C.t_comm_E0 he).symm, inv_mul_cancel]
+  refine ⟨fun f hf => conj_of_comm (C.comm_E0 he hf), ?_⟩
+  rw [conj_of_comm (C.t_comm_E0 he).symm, inv_mul_cancel]
   exact one_mem _
 
 theorem t_mem_Tm (W : Subgroup X) (hW : W ≤ C.E₀) : S.t ∈ C.Tm W hW := by
-  refine ⟨fun e he => conj_eq_of_comm (C.t_comm_E0 he), ?_⟩
+  refine ⟨fun e he => conj_of_comm (C.t_comm_E0 he), ?_⟩
   rw [mul_inv_cancel_right, inv_mul_cancel]
   exact one_mem _
 
@@ -174,8 +164,8 @@ theorem P₂_le_Tm : C.P₂ ≤ C.Tm (zpowers C.F.kF) C.kpow_le_E0 :=
   sup_le (C.E₁_le_Tm _ _) (zpowers_le.mpr (C.v'_mem_Tm (mem_zpowers _)))
 
 theorem P₃_le_Tm : C.P₃ ≤ C.Tm (zpowers S.z ⊔ zpowers C.F.kF) C.zk_le_E0 :=
-  sup_le (sup_le (C.E₁_le_Tm _ _) (zpowers_le.mpr (C.v'_mem_Tm (mem_sup_right (mem_zpowers _)))))
-    (zpowers_le.mpr (C.w₁'_mem_Tm (mem_sup_left (mem_zpowers _))))
+  sup_le (sup_le (C.E₁_le_Tm _ _) (zpowers_le.mpr (C.v'_mem_Tm (Subgroup.mem_sup_right (mem_zpowers _)))))
+    (zpowers_le.mpr (C.w₁'_mem_Tm (Subgroup.mem_sup_left (mem_zpowers _))))
 
 theorem Q₁'_le_Tm : C.Q₁' ≤ C.Tm C.E₀ le_rfl :=
   sup_le (sup_le (sup_le (C.E₁_le_Tm _ _) (zpowers_le.mpr (C.v'_mem_Tm C.k_mem_E0)))
@@ -196,7 +186,7 @@ theorem w₁'_not_mem_P₂ : C.w₁' ∉ C.P₂ := by
   have := (C.P₂_le_Tm h).2
   rw [C.w₁'_t, inv_mul_cancel_left] at this
   exact C.k_not_mem_zpowers_z (by
-    rcases eq_one_or_eq_of_mem_zpowers C.F.kF_sq this with h1 | h1
+    rcases mem_zpowers_of_sq C.F.kF_sq this with h1 | h1
     · exact absurd h1 S.z_ne_one
     · rw [← h1]; exact mem_zpowers _)
 
@@ -215,39 +205,39 @@ theorem E0_le_Q₁' : C.E₀ ≤ C.Q₁' := C.E0_le_P₃.trans le_sup_left
 theorem v'_normalizes_E₁ : C.v' ∈ normalizer (C.E₁ : Set X) := by
   refine mem_normalizer_of_map_le ?_
   rw [C.E₁_eq]
-  refine map_conj_sup_le (fun e he => ?_) (conj_zpowers_mem ?_)
-  · rw [C.v'_E0 he]; exact mem_sup_left he
-  · rw [C.v'_t]; exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left C.k_mem_E0)
+  refine map_conj_sup_le (fun e he => ?_) (conj_mem_zpowers_of_conj_mem ?_)
+  · rw [C.v'_E0 he]; exact Subgroup.mem_sup_left he
+  · rw [C.v'_t]; exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left C.k_mem_E0)
 
 theorem w₁'_normalizes_P₂ : C.w₁' ∈ normalizer (C.P₂ : Set X) := by
-  refine mem_normalizer_of_map_le (map_conj_sup_le (fun e he => ?_) (conj_zpowers_mem ?_))
+  refine mem_normalizer_of_map_le (map_conj_sup_le (fun e he => ?_) (conj_mem_zpowers_of_conj_mem ?_))
   · rw [C.E₁_eq] at he
     have hle : (C.E₀ ⊔ zpowers S.t).map (MulAut.conj C.w₁').toMonoidHom ≤ C.P₂ := by
-      refine map_conj_sup_le (fun f hf => ?_) (conj_zpowers_mem ?_)
+      refine map_conj_sup_le (fun f hf => ?_) (conj_mem_zpowers_of_conj_mem ?_)
       · rw [C.w₁'_E0 hf]; exact C.E0_le_P₂ hf
       · rw [C.w₁'_t]
-        exact mul_mem (mem_sup_left C.t_mem_E₁) (C.E0_le_P₂ C.z_mem_E0)
+        exact mul_mem (Subgroup.mem_sup_left C.t_mem_E₁) (C.E0_le_P₂ C.z_mem_E0)
     exact hle ⟨e, he, rfl⟩
   · rw [show C.w₁' * C.v' * C.w₁'⁻¹ = (C.w₁' * C.v' * C.w₁'⁻¹ * C.v'⁻¹) * C.v' by group]
-    exact mul_mem (C.E0_le_P₂ C.c₁_mem) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (C.E0_le_P₂ C.c₁_mem) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem w₂_normalizes_P₃ : C.D₁.w₂ ∈ normalizer (C.P₃ : Set X) := by
-  refine mem_normalizer_of_map_le (map_conj_sup_le (fun p hp => ?_) (conj_zpowers_mem ?_))
+  refine mem_normalizer_of_map_le (map_conj_sup_le (fun p hp => ?_) (conj_mem_zpowers_of_conj_mem ?_))
   · have hle : C.P₂.map (MulAut.conj C.D₁.w₂).toMonoidHom ≤ C.P₃ := by
-      refine map_conj_sup_le (fun e he => ?_) (conj_zpowers_mem ?_)
+      refine map_conj_sup_le (fun e he => ?_) (conj_mem_zpowers_of_conj_mem ?_)
       · rw [C.E₁_eq] at he
         have hle' : (C.E₀ ⊔ zpowers S.t).map (MulAut.conj C.D₁.w₂).toMonoidHom ≤ C.P₃ := by
-          refine map_conj_sup_le (fun f hf => ?_) (conj_zpowers_mem ?_)
+          refine map_conj_sup_le (fun f hf => ?_) (conj_mem_zpowers_of_conj_mem ?_)
           · rw [C.w₂_E0 hf]; exact C.E0_le_P₃ hf
           · rw [C.w₂_t]
-            exact mul_mem (mem_sup_left (mem_sup_left C.t_mem_E₁)) (C.E0_le_P₃ C.y_mem_E0)
+            exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left C.t_mem_E₁)) (C.E0_le_P₃ C.y_mem_E0)
         exact hle' ⟨e, he, rfl⟩
       · rw [show C.D₁.w₂ * C.v' * C.D₁.w₂⁻¹ = (C.D₁.w₂ * C.v' * C.D₁.w₂⁻¹ * C.v'⁻¹) * C.v' by
           group]
-        exact mul_mem (C.E0_le_P₃ C.c₂_mem) (mem_sup_left (mem_sup_right (mem_zpowers _)))
+        exact mul_mem (C.E0_le_P₃ C.c₂_mem) (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
     exact hle ⟨p, hp, rfl⟩
   · rw [C.w₂_w₁']
-    exact mul_mem (C.E0_le_P₃ C.k_mem_E0) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (C.E0_le_P₃ C.k_mem_E0) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem v'_sq_mem : C.v' ^ 2 ∈ C.E₁ := by rw [C.v'_sq]; exact one_mem _
 

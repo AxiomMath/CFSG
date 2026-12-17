@@ -18,6 +18,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1E6Three
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwoNodeLinear
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallTypeA
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,7 +46,7 @@ theorem ggTypLADvd_or_E6_of_cartan_singular
       simpa using he (e.symm i) (e.symm j)
     have hAint : GGIntCartan ((CoxeterMatrix.A n).reindex e) C := by
       rw [hCeq]
-      exact l05nBL_intCartan_reindex (ggIntCartan_A n) e.symm
+      exact l05nTA_intCartan_reindex (ggIntCartan_A n) e.symm
     have hMeq : M = (CoxeterMatrix.A n).reindex e := ggIntCartan_coxeter_eq hC hAint
     refine ⟨⟨n, e, hn, hMeq⟩, ?_⟩
     have hcard : Fintype.card Λ = n := by
@@ -64,7 +66,7 @@ theorem ggFixedSubmodule_pi_ker {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ
     (N : Subgroup (MulAut E)) (hgen : N = Subgroup.closure (Set.range φ)) :
     (LinearMap.pi α).ker = ggFixedSubmodule (p := p) ι N := by
   classical
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hh : ∀ i, h i ≠ 0 := by
     intro i hi
     apply h2
@@ -224,7 +226,7 @@ theorem e6_survivor_linearIndependent
     rw [hmat]
     exact e6_exact_two_survivor_det_ne_zero hS0 hconn0
   have hLI0 : LinearIndependent (ZMod 3) (fun i : I0 => hL i.1) :=
-    linearIndependent_of_det_ne_zero (fun i : I0 => hL i.1)
+    alg_linearIndependent_of_det_ne_zero (fun i : I0 => hL i.1)
       (fun i : I0 => αL i.1) hdet
   have hLI : LinearIndependent (ZMod 3) (fun i : I => h i.1) := by
     have hcomp := hLI0.comp eT.symm eT.symm.injective
@@ -446,7 +448,7 @@ theorem e6_exact_two_kernel_finrank_add_four
     rw [hmat]
     exact e6_exact_two_survivor_det_ne_zero hS hc
   have hli : LinearIndependent (ZMod 3) h' :=
-    linearIndependent_of_det_ne_zero h' α' hdet
+    alg_linearIndependent_of_det_ne_zero h' α' hdet
   have hcard : Fintype.card I = 4 := by
     have hmem : Fintype.card {i : Fin 6 // i ∈ S} = S.card := by
       rw [Fintype.card_subtype]
@@ -551,7 +553,7 @@ theorem ggIntCartan_E6_entries_of_type
     ∀ i j, C (e i) (e j) = CartanMatrix.E 6 i j := by
   have hstd : GGIntCartan M (fun i j => CartanMatrix.E 6 (e.symm i) (e.symm j)) := by
     rw [hM]
-    exact l05nBL_intCartan_reindex ggIntCartan_E₆ e.symm
+    exact l05nTA_intCartan_reindex ggIntCartan_E₆ e.symm
   have hthree : ∀ i j, i ≠ j → M i j ≤ 3 := by
     intro i j hij
     rw [hM]
@@ -594,7 +596,7 @@ theorem ggFixedSubmodule_e6_exact_two_finrank_add_four_reindex
       right_inv := fun i => by ext; simp }
   have hc0 : GGDeletedConnectedS CoxeterMatrix.E₆ S0 := by
     intro i j
-    have hp := l05nBL_rtg_map
+    have hp := tenLinAux_reflTransGen_lift
       (r := fun u v : {i : Λ // i ∉ S} => u ≠ v ∧ M.M u v ≠ 2)
       (p := fun u v : {i : Fin 6 // i ∉ S0} => u ≠ v ∧ CoxeterMatrix.E₆.M u v ≠ 2)
       eT.symm (fun u v huv => by
@@ -796,7 +798,7 @@ theorem ggResFix_automizer_J_eq_centralizer_of_image_card {G : Type} [Group G] [
       have hg' : g = (b : G) := by simpa using hg
       subst g
       exact (Subgroup.mem_centralizer_iff.mp hb j hj).symm
-    exact ggResI_automizer_fix b.2 hJC
+    exact ggResII_automizer_fix b.2 hJC
 
 theorem ggResFix_automizer_J_eq_centralizer_of_A_chart {G : Type} [Group G] [Finite G]
     {p n : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}
@@ -2310,16 +2312,6 @@ theorem GGResLeviDatumCard.dependent_A_or_E6
   · exact Or.inr ⟨hp3, pack (fun ML MK => typ ML MK ∧ ggTypLE6 ML MK)
       ⟨htyp, hE⟩⟩
 
-private lemma zmod3_two_ne_zero : ((2 : ℤ) : ZMod 3) ≠ 0 := by
-  intro h
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h
-  norm_num at h
-
-private lemma zmod3_four_ne_zero : ((4 : ℤ) : ZMod 3) ≠ 0 := by
-  intro h
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h
-  norm_num at h
-
 
 theorem alpha_y_eq_zero_of_fixed
     {G : Type} [Group G] [Finite G]
@@ -2354,7 +2346,7 @@ theorem alpha_y_eq_zero_of_fixed
     intro h0
     have hp := hpair i i
     rw [h0, map_zero, hCKK.1 i] at hp
-    exact zmod3_two_ne_zero hp.symm
+    exact ggQ2g_E7_two_ne hp.symm
   exact (smul_eq_zero.mp hzero).resolve_right hh
 
 theorem K_fixedLine_of_rankFive_nondegenerate
@@ -2394,7 +2386,7 @@ theorem K_fixedLine_of_rankFive_nondegenerate
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hliF : LinearIndependent (ZMod 3) (fun j : Idx => F (h j)) := by
-    apply linearIndependent_of_det_ne_zero
+    apply alg_linearIndependent_of_det_ne_zero
       (h := fun j : Idx => F (h j)) (α := ev)
     have hmat : (Matrix.of fun i j : Idx => ev i (F (h j))) =
         CK.map (Int.castRingHom (ZMod 3)) := by
@@ -2448,7 +2440,7 @@ theorem K_fixedLine_of_rankFive_nondegenerate
       intro h0
       have hp := hpair i i
       rw [h0, map_zero, hCKK.1 i] at hp
-      exact zmod3_two_ne_zero hp.symm
+      exact ggQ2g_E7_two_ne hp.symm
     have hαb : α i (ι (Additive.ofMul b)) = 0 :=
       (smul_eq_zero.mp hzero).resolve_right hh
     simpa [F] using hαb
@@ -2515,7 +2507,7 @@ theorem det_B5_reindex_ne_zero
   have hC' : GGIntCartan ((CoxeterMatrix.B 5).reindex e) CK := hC
   have hbase : ((CartanMatrix.B 5).det : ZMod 3) ≠ 0 := by
     rw [CartanMatrix.B_det (by norm_num)]
-    exact zmod3_two_ne_zero
+    exact ggQ2g_E7_two_ne
   rcases hC'.eq_or_eq_transpose ((ggIntCartan_B 5).reindex e)
       ((ggAtMostOneMultipleEdge_B 5).reindex e) with h | h
   · rw [h, det_reindex_map e (CartanMatrix.B 5)]
@@ -2531,14 +2523,16 @@ theorem det_D5_reindex_ne_zero
     (CK.map (Int.castRingHom (ZMod 3))).det ≠ 0 := by
   subst hM
   have hC' : GGIntCartan ((ggCoxeterMatrixD 5).reindex e) CK := hC
-  have hbase : ((CartanMatrix.D 5).det : ZMod 3) ≠ 0 := by
-    rw [CartanMatrix.D_det (by norm_num)]
-    exact zmod3_four_ne_zero
+  have hbase : (((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).det : ZMod 3) ≠ 0 := by
+    rw [show (CartanMatrix.D 5).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D 5).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by norm_num)]
+    exact ggQ2ad_four_ne
   rcases hC'.eq_or_eq_transpose ((ggIntCartan_D 5).reindex e)
       ((ggAtMostOneMultipleEdge_D 5).reindex e) with h | h
-  · rw [h, det_reindex_map e (CartanMatrix.D 5)]
+  · rw [h, det_reindex_map e ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)]
     exact hbase
-  · rw [h, det_reindex_transpose_map e (CartanMatrix.D 5)]
+  · rw [h, det_reindex_transpose_map e ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)]
     exact hbase
 
 
@@ -2720,7 +2714,7 @@ theorem false_of_all_added_inside_B5D5_raw
   have hy1 : y ≠ 1 := hNbr.1.2.2.1
   have hyfix : ∀ ψ ∈ ggAutomizer K Bs,
       ψ (⟨y, hy⟩ : ↥Bs) = ⟨y, hy⟩ :=
-    ggResI_automizer_fix hy hNbr.1.2.2.2.1
+    ggResII_automizer_fix hy hNbr.1.2.2.2.1
   have hmove : ∃ t ∈ ggAutomizer K Bs,
       t (⟨x, hH.1.tableB_facts.2.2.1⟩ : ↥Bs) ≠ ⟨x, hH.1.tableB_facts.2.2.1⟩ := by
     rcases hKcase with ⟨e, hM⟩ | ⟨e, hM⟩

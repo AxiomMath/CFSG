@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeCommonField
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -124,7 +125,7 @@ theorem outPNice_twistedE6_gen
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 hrp hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, hcube, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hrp hf1 K hcard σ' hσ'
@@ -191,7 +192,7 @@ theorem outPNice_trialityD4_odd
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .D4 hrp hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, hord, -, -, ⟨E⟩⟩ :=
     odd_triality_exact_automorphism_normal_form hrp hr2 hf1 K hcard σ' hσ'

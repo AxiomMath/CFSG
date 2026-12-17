@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item166ResProofDeltaSz
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOCentral
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOFamilies
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOVacuity
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -232,12 +233,12 @@ theorem linkPSL'_holds :
   have hLq : CFSG.IsQuasisimple ↥L := hLc.1
   have : Group.IsPerfect ↥L := hLq.1
   have hpL : CFSG.pCore 2 ↥L = ⊥ := by
-    have h := CFSG.RankThree.PartTwo.Sec16.ProofDeltaSz166.map_pCore_le_pCore_of_isSubnormal
+    have h := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal
       (p := 2) hLc.2
     rw [hO2] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).1 (le_bot_iff.1 h)
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
-    CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.odd_card_center_of_pCore_eq_bot hpL
+    GroupTheory.odd_card_center_of_pCore hpL
   obtain ⟨n, f, hm, hdvd⟩ := hF
   obtain ⟨⟨-, -, hn2, -, -⟩, K, _, _, hK, ⟨e0⟩⟩ := hm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

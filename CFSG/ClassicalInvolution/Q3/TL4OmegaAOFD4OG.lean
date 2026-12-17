@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFD4OP
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_cplx_comm_of_split (hF : Nat.card F = 3) (hQ : (polarBilin Q).Non
     ∃ y : V ≃ₗ[F] V, y ∈ TauCeti.QuadraticMap.orthogonalGroup Q ∧ (∀ v, y (y v) = -v) ∧
       y * a = a * y := by
   have := Gauss.finiteDimensional_gauss F V
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hQq := Gauss.nondegenerate_gaussQuad h2 hω hg hQ
   obtain ⟨ψ, e, -, -, heS⟩ :=
     split_four_determinant_form_isometry (Gauss.gaussQuad Q hω hg) hQq h4 S hS2 hS0
@@ -56,7 +57,7 @@ theorem exists_cplx_comm_of_sq_neg_one {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : �
     (ha2 : ∀ v, a (a v) = -v) :
     ∃ y : V₈ ≃ₗ[𝔽₃] V₈, y ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ ∧ (∀ v, y (y v) = -v) ∧
       y * a = a * y := by
-  have hK : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hK : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have : Fact (Nat.card 𝔽₃ = 3) := ⟨hK⟩
   let _ : Module (GaussField 𝔽₃) V₈ := Gauss.gaussModule a ha2
   have : IsScalarTower 𝔽₃ (GaussField 𝔽₃) V₈ := ⟨fun c z v => by
@@ -78,7 +79,7 @@ theorem exists_cplx_comm_of_sq_neg_one {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : �
 
 theorem simFam_neg_one_neg_one : SimFam (-1) (-1) := by
   intro a hsim ha2 β hodd hβ
-  have hK : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hK : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have ha2' : ∀ v, a (a v) = -v := fun v => by rw [ha2, neg_one_smul]
   obtain ⟨y, hyO, hy2, hya⟩ := exists_cplx_comm_of_sq_neg_one hsim ha2'
   have hmem := mem_commutator_of_sq_neg_one hK (nondegenerate_polarBilin_quadPlus 4 𝔽₃)

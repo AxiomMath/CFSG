@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.N48K
 public import CFSG.Certificates.Kernel.HexaKGlue
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step48NTests
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
 
 public section
 
@@ -12,14 +17,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.HexaK 
 open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.ComponentClassification.AS81.N48
 open CFSG.ComponentClassification.AS81.HeSylow
 open CFSG.KLie.CT (anyN sumN andB orB notB pw2 bit)
-
-theorem bit_eq (X i : Nat) : bit X i = X.testBit i := by
-  have h1 : (X >>> i) &&& 1 = X / 2 ^ i % 2 := by
-    rw [Nat.shiftRight_eq_div_pow]
-    exact Nat.and_two_pow_sub_one_eq_mod _ 1
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [h1, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (X / 2 ^ i) with h | h <;> rw [h] <;> rfl
 
 theorem pw2_eq (c : Nat) : pw2 c = 2 ^ c := by
   change 1 <<< c = 2 ^ c
@@ -84,13 +81,13 @@ theorem fixTab_tabM (a b : Nat) : TabM (fixTab (unpack 64 w a) (unpack 64 w b)) 
   split
   · next h =>
     simp only [h, decide_true, Bool.true_and]
-    rw [andB_eq, pgC_eq, pgC_eq, beq_nat, beq_nat]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, pgC_eq, pgC_eq, beq_nat, beq_nat]
   · next h => simp [h]
 
 theorem shiftM_testBit (C x j : Nat) :
     (shiftM C x).testBit j = (decide (j < 64) && C.testBit (j ^^^ x)) := by
   unfold shiftM
-  rw [(sumMask_spec _ 64).2 j, bit_eq]
+  rw [(sumMask_spec _ 64).2 j, F2Mat.bit_eq_testBit]
   rfl
 
 theorem difM_rec_testBit (a b x : Nat) : ∀ k,
@@ -103,7 +100,7 @@ theorem difM_rec_testBit (a b x : Nat) : ∀ k,
   | 0 => by simp
   | k + 1 => by
     change (strictN _ fun acc => Nat.lor acc _).testBit x = _
-    rw [strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP]
     change Nat.testBit (_ ||| (_ ||| (_ ||| _))) x = _
     rw [Nat.testBit_or, Nat.testBit_or, Nat.testBit_or, difM_rec_testBit a b x k, pw2_eq, pw2_eq,
       pw2_eq, Nat.testBit_two_pow, Nat.testBit_two_pow, Nat.testBit_two_pow, List.range_succ,
@@ -119,7 +116,7 @@ theorem spanLoop_testBit (C D j : Nat) : ∀ k,
   | k + 1 => by
     change (strictN _ fun acc => Bool.rec (motive := fun _ => Nat) acc (Nat.lor acc (shiftM C k))
       (bit D k)).testBit j = _
-    rw [strictN_eq', bit_eq, List.range_succ, List.any_append, List.any_cons, List.any_nil,
+    rw [CFSG.KS.PF.strictN_eqP, F2Mat.bit_eq_testBit, List.range_succ, List.any_append, List.any_cons, List.any_nil,
       Bool.or_false, ← Bool.or_assoc, ← spanLoop_testBit C D j k]
     cases D.testBit k
     · simp
@@ -143,7 +140,7 @@ theorem n48SpanM_testBit {a b C : Nat} (hC : C < 2 ^ 64) (j : Nat) :
         (C.testBit (j ^^^ (v ^^^ pgC 64 w a v)) || C.testBit (j ^^^ (v ^^^ pgC 64 w b v)) ||
           C.testBit (j ^^^ (v ^^^ pgC 64 w a (pgC 64 w b v))))) := by
   unfold spanM
-  rw [strictN_eq', spanLoop_testBit]
+  rw [CFSG.KS.PF.strictN_eqP, spanLoop_testBit]
   unfold n48DifM
   simp only [difM_rec_testBit]
   congr 1
@@ -170,7 +167,7 @@ theorem spanTab_tabM {a b C : Nat} {t : Array Bool} (ht : TabM t C) (hC : C < 2 
     simp only [h, decide_true, Bool.true_and]
     rw [ht y]
     congr 1
-    refine any_congr_mem fun v hv => ?_
+    refine KTabPack.any_congr_mem fun v hv => ?_
     have hv' := List.mem_range.1 hv
     rw [ht, ht, ht]
     simp only [Nat.xor_assoc, pgC_eq]
@@ -181,25 +178,13 @@ theorem spanTab_tabM {a b C : Nat} {t : Array Bool} (ht : TabM t C) (hC : C < 2 
 
 theorem fixM_lt (a b : Nat) : fixM w a b < 2 ^ 64 := (sumMask_spec _ 64).1
 
-theorem sumN_eq_sum (k : Nat) (g : Nat → Nat) : sumN k g = ∑ i ∈ Finset.range k, g i := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    change Nat.add (g k) (sumN k g) = _
-    rw [ih, Finset.sum_range_succ, Nat.add_eq, Nat.add_comm]
-
 theorem cnt_eq_cntM {t : Array Bool} {M : Nat} (ht : TabM t M) : cnt t = cntM M := by
   unfold cnt cntM popK
-  rw [Finset.card_filter, sumN_eq_sum,
+  rw [Finset.card_filter, GmsPath.sumN_eq,
     Fin.sum_univ_eq_sum_range (fun i => if t[i]! = true then 1 else 0) 64]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [ht i, bit_eq]
+  rw [ht i, F2Mat.bit_eq_testBit]
   cases M.testBit i <;> rfl
-
-theorem decide_le (a b : Nat) : decide (a ≤ b) = Nat.ble a b := by
-  cases h : Nat.ble a b
-  · exact decide_eq_false fun h' => by rw [Nat.ble_eq.mpr h'] at h; cases h
-  · exact decide_eq_true (Nat.ble_eq.mp h)
 
 theorem fourCheck_eq {a b C S : Nat} {tC tS : Array Bool} (ha : PP 64 w a) (hb : PP 64 w b)
     (hC : TabM tC C) (hS : TabM tS S) :
@@ -208,10 +193,10 @@ theorem fourCheck_eq {a b C S : Nat} {tC tS : Array Bool} (ha : PP 64 w a) (hb :
   rw [mulN_PP ha hb]
   rw [cnt_eq_cntM (fixTab_tabM (w := w) a a), cnt_eq_cntM (fixTab_tabM (w := w) b b),
     cnt_eq_cntM (fixTab_tabM (w := w) (pcomp 64 w (mask w) a b) (pcomp 64 w (mask w) a b)),
-    cnt_eq_cntM hS, cnt_eq_cntM hC, strictB_eq', anyN_eq]
+    cnt_eq_cntM hS, cnt_eq_cntM hC, CFSG.KS.PF.strictB_eqP, anyN_eq]
   have hS' : ∀ y, tS[y]! = S.testBit y := hS
   have hC' : ∀ y, tC[y]! = C.testBit y := hC
-  simp only [andB_eq, orB_eq, notB_eq, decide_le, blt_eq_decide, bit_eq, pgC_eq, hS', hC',
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, decLeN, blt_eq_decide, F2Mat.bit_eq_testBit, pgC_eq, hS', hC',
     Bool.or_assoc, mul]
   rfl
 
@@ -221,9 +206,9 @@ theorem pairCheck_eq {a b : Nat} (ha : PP 64 w a) (hb : PP 64 w b) :
   have hS := spanTab_tabM (w := w) (a := a) (b := b) hC (fixM_lt a b)
   unfold pairCheck pairK
   dsimp only
-  rw [strictB_eq', strictB_eq', commN_PP ha hb, eqA_id_PP ha, eqA_id_PP hb, eqA_PP ha hb,
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, commN_PP ha hb, eqA_id_PP ha, eqA_id_PP hb, eqA_PP ha hb,
     cnt_eq_cntM hS, fourCheck_eq ha hb hC hS]
-  simp only [andB_eq, orB_eq, notB_eq, decide_le, Bool.or_assoc]
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, decLeN, Bool.or_assoc]
 
 theorem invL_rec (w : Nat) (T : Nat → Nat) : ∀ N acc,
     Nat.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)

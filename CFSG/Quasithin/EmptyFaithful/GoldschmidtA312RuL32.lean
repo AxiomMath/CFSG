@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerOrder168
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedMain
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -75,7 +76,7 @@ theorem cycleType_rho0 : rho0.cycleType = {2, 2, 3} := by
   rfl
 
 theorem rho0_sq : (rho0 ^ 2).IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide)
+  card_supportFinset_eq_three_iff.mp (by decide)
 
 theorem isThreeCycle_sq_of_six (σ : Perm (Fin 7)) (h6 : orderOf σ = 6)
     (hs : Perm.sign σ = 1) : (σ ^ 2).IsThreeCycle := by
@@ -137,7 +138,7 @@ theorem isPSL_three_two_of_perm_seven (hcard : Nat.card H = 168) (ι : H →* Pe
   have hsix := orderOf_ne_six_of_perm_seven hcard ι hι htr
   obtain ⟨-, -, ℓ, φ, -, -, -, hmodel⟩ :=
     simple_order_168_without_six_projective_seven_recognition H hnonab hcard hsix
-  exact CFSG.QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven
+  exact Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven
     hmodel
 
 end CFSG.Quasithin.A312Ru

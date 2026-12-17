@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Layer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.NormalSubgroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,30 +16,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 section Dedekind
 
 variable {Y : Type} [Group Y]
-
-theorem szh1a_mem_sup_mul {Pb N : Subgroup Y} (hPN : ∀ p ∈ Pb, ∀ n ∈ N, p * n * p⁻¹ ∈ N) :
-    ∀ q ∈ Pb ⊔ N, ∃ p ∈ Pb, ∃ n ∈ N, q = p * n := by
-  let S : Subgroup Y :=
-    { carrier := {q | ∃ p ∈ Pb, ∃ n ∈ N, q = p * n}
-      mul_mem' := by
-        rintro _ _ ⟨p, hp, n, hn, rfl⟩ ⟨p', hp', n', hn', rfl⟩
-        refine ⟨p * p', mul_mem hp hp', (p'⁻¹ * n * p'⁻¹⁻¹) * n', mul_mem ?_ hn', ?_⟩
-        · exact hPN p'⁻¹ (inv_mem hp') n hn
-        · group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨p, hp, n, hn, rfl⟩
-        refine ⟨p⁻¹, inv_mem hp, p * n⁻¹ * p⁻¹, ?_, ?_⟩
-        · exact hPN p hp n⁻¹ (inv_mem hn)
-        · group }
-  have hle : Pb ⊔ N ≤ S := by
-    apply sup_le
-    · intro p hp
-      exact ⟨p, hp, 1, one_mem _, by simp⟩
-    · intro n hn
-      exact ⟨1, one_mem _, n, hn, by simp⟩
-  intro q hq
-  exact hle hq
 
 theorem szh1a_dedekind {Pb N C : Subgroup Y}
     (hPC : Pb ≤ C) (hPN : ∀ p ∈ Pb, ∀ n ∈ N, p * n * p⁻¹ ∈ N) (hNC : N ⊓ C = ⊥)

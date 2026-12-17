@@ -171,7 +171,7 @@ theorem false_of_B2der {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
   have hM := CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel
     h.hasLabel_of_innDiag
   have h360 : Nat.card S = 360 := by
-    have hc := CFSG.LocalAnalysis.GLTheoremA.card_of_B2der hM
+    have hc := TableCRes.tcDict_card_B2der hM
     rwa [Nat.card_congr
       (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot h.center_eq_bot).toEquiv] at hc
   have hdvd := h.card_dvd

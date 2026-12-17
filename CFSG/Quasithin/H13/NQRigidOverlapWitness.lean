@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQRigidWitness
 public import CFSG.Quasithin.H13.NQRigidFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -42,19 +44,19 @@ theorem witness_map_props (h : QTNQ T L M) {p : ℕ} (hp : p.Prime) {X₀ : Subg
     QuotientGroup.congr _ _ eX hpc with heQ
   set eW : ((X₀ ⧸ CFSG.pCore 2 X₀) ⧸ frattini (X₀ ⧸ CFSG.pCore 2 X₀)) ≃*
       ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
-    QuotientGroup.congr _ _ eQ (map_frattini_mulEquiv eQ) with heW
+    QuotientGroup.congr _ _ eQ (CFSG.map_frattini_mulEquiv eQ) with heW
   have hX2 : NoPQuotient 2 X := NoPQuotient.of_surjective eX.toMonoidHom eX.surjective
     hX.noTwoQuotient
   have hexp : Monoid.exponent (X ⧸ CFSG.pCore 2 X) = p := by
     rw [← Monoid.exponent_eq_of_mulEquiv eQ, hX.exponent]
   have hrk : CFSG.pRank p (X ⧸ CFSG.pCore 2 X) = 2 := by
-    rw [← pRank_congr hp1 eQ, hX.pRank]
+    rw [← RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp1 eQ, hX.pRank]
   have hW : Nat.card ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) = p ^ 2 := by
     rw [← Nat.card_congr eW.toEquiv, hX.card_W]
   have hXp : IsPGroup p (X ⧸ CFSG.pCore 2 X) := hX.isPGroup.of_equiv eQ
   have hMX : M ≤ normalizer (X : Set G) := by
     rw [h.eq_normalizer]
-    exact NQSetup.normalizer_le_normalizer_of_characteristic hXL hXchar
+    exact normalizer_le_normalizer_of_characteristic hXL hXchar
   have hXM : X ≤ M := hXL.trans h.l_le
   have hO2 : CFSG.pCore 2 X ≠ ⊥ := by
     intro hbot
@@ -122,7 +124,7 @@ theorem not_le_of_witness (hWS : FactWitnessSingleton) (h : QTNQ T L M) {H : Sub
     le_normalizer.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H)
   obtain ⟨M', hM', hNM'⟩ := QuasithinUnique.exists_quasithinIsMaxTwoLocal_ge hloc
   have hmem : M' ∈ CFSG.maximalTwoLocalsContaining ((X₀.map L.subtype ⊔ T : Subgroup G) : Set G) :=
-    ⟨isMaximalTwoLocal_iff_quasithinIsMaxTwoLocal.mpr hM',
+    ⟨NQBlock.isMaximalTwoLocal_iff_maxTwoLocal.mpr hM',
       SetLike.coe_subset_coe.mpr ((sup_le hXH hTH).trans (hHN.trans hNM'))⟩
   rw [hS, Set.mem_singleton_iff] at hmem
   exact hHM (hmem ▸ hHN.trans hNM')

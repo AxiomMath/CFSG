@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.A2Gen
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.A2Card
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.PlanesTwo.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -59,10 +62,6 @@ theorem subP_le (hK : Nat.card K = 2) : subP K ≤ fixedSubgroup (gammaP K (uSL 
   rw [subP, Subgroup.closure_le]
   rintro g (rfl | rfl | rfl)
   exacts [d_mem hK, r_mem hK, y₀_mem hK]
-
-theorem pow_mod_three {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) (a : ℕ) :
-    g ^ a = g ^ (a % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div a 3, pow_add, pow_mul, h, one_pow, mul_one]
 
 theorem exists_pW_of_mem (hK : Nat.card K = 2) {g : ↥(adjointGroup Tag.D4 K)} (hg : g ∈ subP K) :
     ∃ a b e : ℕ, a < 3 ∧ b < 3 ∧ e < 3 ∧ g = wordG K (pW a b e) := by
@@ -123,7 +122,7 @@ theorem wordG_pW_mem (a b e : ℕ) : wordG K (pW a b e) ∈ subP K := by
   · exact Subgroup.subset_closure (Or.inr (Or.inr rfl))
 
 theorem card_subP (hK : Nat.card K = 2) : Nat.card (subP K) = 27 := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   let f : Fin 3 × Fin 3 × Fin 3 → subP K := fun t =>
     ⟨wordG K (pW t.1 t.2.1 t.2.2), wordG_pW_mem _ _ _⟩
   have hf : Function.Bijective f := by
@@ -145,7 +144,7 @@ theorem factorization_three_eq {n : ℕ} (h27 : 27 ∣ n) (hn : n ∣ 12096) : n
     (Nat.factorization_le_iff_dvd hn0 (by norm_num)).2 hn 3
   have h3 : (12096 : ℕ).factorization 3 = 3 := by
     have e : (12096 : ℕ) = 3 ^ 3 * 448 := by norm_num
-    rw [e, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [e, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   omega
@@ -174,7 +173,7 @@ theorem exists_conj_mem_subP (hK : Nat.card K = 2) {x : ↥(adjointGroup Tag.D4 
     · rw [h1, orderOf_one, pow_zero]
     · rw [pow_one]
       exact orderOf_eq_prime hxC3 h1
-  obtain ⟨y, hy⟩ := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.exists_conj_le_sylow' S _ hE
+  obtain ⟨y, hy⟩ := exists_conj_le_sylow_of_isPGroup S _ hE
   have hmem : (MulAut.conj y).toMonoidHom xC ∈ (S : Subgroup C) :=
     hy (Subgroup.mem_map_of_mem _ (Subgroup.mem_zpowers xC))
   refine ⟨(y : ↥(adjointGroup Tag.D4 K)), y.2, ?_⟩
@@ -231,7 +230,7 @@ theorem redTab_spec {a b e : ℕ} (ha : a < 3) (hb : b < 3) (he : e < 3)
 
 theorem conjWords_mem (hK : Nat.card K = 2) :
     ∀ c < 6, wordG K (conjWords.getD c []) ∈ fixedSubgroup (gammaP K (uSL 1 * vSL 1)) := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   intro c hc
   interval_cases c
   · exact Subgroup.one_mem _
@@ -249,7 +248,7 @@ theorem conjWords_mem (hK : Nat.card K = 2) :
 
 theorem repWords_pow_three (hK : Nat.card K = 2) :
     ∀ ρ < 4, wordG K (repWords.getD ρ []) ^ 3 = 1 := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   intro ρ hρ
   interval_cases ρ
   · exact d_pow_three hK
@@ -273,7 +272,7 @@ theorem repWords_gen (hK : Nat.card K = 2) : ∀ ρ < 4,
 theorem closure_quadSet_pW (hK : Nat.card K = 2) {a b e : ℕ} (ha : a < 3) (hb : b < 3)
     (he : e < 3) (hne : (a, b, e) ≠ (0, 0, 0)) :
     Subgroup.closure (quadSet (wordG K (pW a b e)) (gammaP K (uSL 1 * vSL 1))) = ⊤ := by
-  have h2 := two_eq_zero_of_card_two' hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   obtain ⟨hc6, hr4, hid⟩ := redTab_spec ha hb he hne
   set t := redTab.getD (9 * a + 3 * b + e) (0, 0, false)
   set c := conjWords.getD t.1 []

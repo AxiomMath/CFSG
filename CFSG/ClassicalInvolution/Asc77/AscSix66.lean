@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSix66Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -85,7 +86,7 @@ theorem claim_not_normalizes (h62 : L6_2 p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
       omega
     · obtain ⟨R, -, J', -, -, -, hcyc, -, -⟩ := hΩ.exists_data_of_mem_USet hp h.1
       obtain ⟨x, hx, y, hy, hxy⟩ := hAq.exists_not_commute
-      exact hxy (commute_of_isCyclic hcyc hx hy)
+      exact hxy (mul_comm_of_isCyclic hcyc hx hy)
     · exact hnc (commutes_of_commutator_le_oddCoreOf hBJ.1 h.2 hAB)
   ·
     push Not at hall
@@ -119,7 +120,7 @@ theorem claim_not_normalizes (h62 : L6_2 p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
       omega
     · obtain ⟨R, -, J', -, -, -, hcyc, -, -⟩ := hΩ.exists_data_of_mem_USet hp h.1
       obtain ⟨x, hx, y, hy, hxy⟩ := hBq.exists_not_commute
-      exact hxy (commute_of_isCyclic hcyc hx hy)
+      exact hxy (mul_comm_of_isCyclic hcyc hx hy)
     · exact hnc (commutes_of_commutator_le_oddCoreOf hAK.1 h.2 (sup_comm B A ▸ hAB)).symm
 
 theorem card_biSup_conj_lt {S C : Subgroup G} (hS : IsPGroup 2 S) (hC : C < S) :

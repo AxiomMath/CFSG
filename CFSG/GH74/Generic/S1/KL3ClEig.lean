@@ -47,7 +47,7 @@ theorem kl3cl_exists_eig_ne_one [IsAlgClosed Ω] {n : ℕ} (hn : (n : Ω) ≠ 0)
     by_contra hv0
     have hAv : A *ᵥ v = μ • v := by
       have := Module.End.mem_eigenspace_iff.1 hv
-      simpa [hf, Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply] using this
+      simpa [hf, Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hpow : A ^ n *ᵥ v = μ ^ n • v := kl3cl_pow_mulVec_of_eig A hAv n
     have hμn : μ ^ n = 1 := by
       rw [hA, Matrix.one_mulVec] at hpow
@@ -66,7 +66,7 @@ theorem kl3cl_exists_eig_ne_one [IsAlgClosed Ω] {n : ℕ} (hn : (n : Ω) ≠ 0)
     intro v
     have hv : v ∈ f.eigenspace 1 := by rw [h1top]; trivial
     have := Module.End.mem_eigenspace_iff.1 hv
-    simpa [hf, Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply] using this
+    simpa [hf, Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   ext i j
   have := congrFun (hall (Pi.single j 1)) i
   simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply] using this
@@ -155,7 +155,7 @@ theorem kl3cl_frobenius_dim [IsAlgClosed Ω] (h13 : ((13 : ℕ) : Ω) ≠ 0) (A 
       vec ?_
     intro i
     refine ⟨?_, (hvec i).1⟩
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact (hvec i).2
   have := hli.fintype_card_le_finrank
   rwa [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at this
@@ -175,7 +175,8 @@ theorem kl3cl_heisenberg_dim [IsAlgClosed Ω] (h3 : ((3 : ℕ) : Ω) ≠ 0) (A B
       _ = 1 := hμ3)
   let fT : Module.End Ω (ι → Ω) := Matrix.toLin' T
   have hfT : ∀ (κ : Ω) (v : ι → Ω), v ∈ fT.eigenspace κ ↔ T *ᵥ v = κ • v := fun κ v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff]
+    rfl
   have hdim3 : ∀ κ : Ω, κ ≠ 1 → κ ^ 2 ≠ 1 → κ ≠ 0 → (∃ w : ι → Ω, w ≠ 0 ∧ T *ᵥ w = κ • w) →
       3 ≤ Module.finrank Ω ↥(fT.eigenspace κ) := by
     intro κ hκ1 hκ2 hκ0 ⟨w, hw0, hTw⟩
@@ -187,7 +188,7 @@ theorem kl3cl_heisenberg_dim [IsAlgClosed Ω] (h3 : ((3 : ℕ) : Ω) ≠ 0) (A B
     have hAN : ∀ x ∈ N, Matrix.toLin' A x ∈ N := by
       intro x hx
       rw [hN, hfT] at hx ⊢
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hpres A hTA x hx
     have hnontriv : Nontrivial N := ⟨⟨⟨w, (hfT κ w).2 hTw⟩, 0, fun h => hw0 (congrArg Subtype.val h)⟩⟩
     let fA : Module.End Ω N := LinearMap.restrict (Matrix.toLin' A) hAN
@@ -198,7 +199,7 @@ theorem kl3cl_heisenberg_dim [IsAlgClosed Ω] (h3 : ((3 : ℕ) : Ω) ≠ 0) (A B
     have hAx : A *ᵥ (x : ι → Ω) = lam • (x : ι → Ω) := by
       have := Module.End.mem_eigenspace_iff.1 hx.1
       have h2 := congrArg Subtype.val this
-      simpa [fA, LinearMap.coe_restrict_apply, Matrix.toLin'_apply] using h2
+      simpa [fA, LinearMap.coe_restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
     have hlam0 : lam ≠ 0 := by
       intro h0
       rw [h0, zero_smul] at hAx
@@ -248,7 +249,7 @@ theorem kl3cl_heisenberg_dim [IsAlgClosed Ω] (h3 : ((3 : ℕ) : Ω) ≠ 0) (A B
       refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' A) ev hevinj vv ?_
       intro i
       refine ⟨?_, ?_⟩
-      · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         fin_cases i
         · exact hAx
         · exact hAv₂

@@ -41,7 +41,7 @@ theorem exists_swap (F : FanTree Γ G) {v : V} (hv : valence Γ v = 5) {a b : V}
     ∃ s ∈ MulAction.stabilizer G v, s • a = b ∧ s • b = a ∧ s * s ∈ nbrStab Γ G v ∧
       ∃ c, Γ.Adj v c ∧ s • c = c := by
   obtain ⟨x, hx, hxo⟩ := F.exists_orderOf_eq_valence v
-  obtain ⟨t, ⟨htv, hta⟩, htn, ht2⟩ := exists_reflection F ha
+  obtain ⟨t, ⟨htv, hta⟩, htn, ht2⟩ := FanTree.exists_local_involution F ha
   have hfin : Finite (Γ.neighborSet v) := F.finite_neighborSet v
   let _ : Fintype (Γ.neighborSet v) := Fintype.ofFinite _
   have _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

@@ -20,13 +20,6 @@ theorem noOuterFixesCentralizer_of_inner_eq_top {K : Type*} [Group K] (p : ℕ)
     (h : innerAut K = ⊤) : NoOuterFixesCentralizer p K :=
   fun σ _ hσ _ _ => absurd (h ▸ Subgroup.mem_top σ) hσ
 
-theorem innerAut_eq_top_of_forall {K : Type*} [Group K]
-    (h : ∀ α : MulAut K, ∃ g : K, α = MulAut.conj g) : innerAut K = ⊤ := by
-  rw [eq_top_iff]
-  intro σ _
-  obtain ⟨g, hg⟩ := h σ
-  exact ⟨g, hg.symm⟩
-
 theorem sporadicOuterHolds_of_inner (name : TauCeti.SporadicName) (p : ℕ)
     (h : innerAut (NativeSporadic.Carrier name) = ⊤) : SporadicOuterHolds name p :=
   fun _ _ _ _ ⟨e⟩ =>

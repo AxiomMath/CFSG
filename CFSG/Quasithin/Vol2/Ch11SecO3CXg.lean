@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO3CXe
 public import CFSG.Quasithin.Vol2.Ch11SecO3CXc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,7 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecF.O3CX
 
 open CFSG.Quasithin Matrix
 open CFSG.Quasithin.Vol2.KGNat (vec4 mat_mulVec_inv mat_inv_mulVec)
-open CFSG.Quasithin.Vol2.KGNat.KA (gconj_mulVec_sp)
 open CFSG.Assembly.LowTwoRank (StatedSp)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (torusHom)
@@ -100,18 +100,18 @@ theorem exists_roots (ρ : StatedSp 2 K →* MulAut ↥V) (g : StatedSp 2 K)
           (wf d * wf d')⁻¹ * wf (d + d') := by group
       rw [e2]
       exact h1.1
-    · have h2 := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hyC) h1.2
+    · have h2 := conj_mem_of_normalizer (Subgroup.inv_mem _ hyC) h1.2
       rwa [inv_inv] at h2
   ·
     have hys : y * (wf c * wf' d * wf c) ∈ Subgroup.normalizer (W : Set G) := by
       refine hNW _ (Subgroup.mul_mem _ hyV (hsV c d)) (γ * (g * (trv (vec4 1 0 0 0) c *
         trv (vec4 0 0 1 0) (β ^ 2 * d) * trv (vec4 1 0 0 0) c) * g⁻¹)) (β ^ 2 * d * β⁻¹) ?_ ?_
       · rw [SecA.conjV_mul V hyV (hsV c d), hyγ, hsρ, ← map_mul]
-      · rw [map_mul, ← Matrix.mulVec_mulVec, gconj_mulVec_sp, hge, weyl_std_e0 (hstd c d hcd),
+      · rw [map_mul, ← Matrix.mulVec_mulVec, SecA.C11P9B.mat_conj_mulVec, hge, weyl_std_e0 (hstd c d hcd),
           Matrix.mulVec_smul, Matrix.mulVec_smul, hf', hγf, smul_smul]
-    refine Subgroup.mem_inf.mpr ⟨?_, conj_mem_of_mem_normalizer (hsC c d) ha.2⟩
+    refine Subgroup.mem_inf.mpr ⟨?_, conj_mem_of_normalizer (hsC c d) ha.2⟩
     rw [mem_conjSubgroup_iff]
-    have h1 := conj_mem_of_mem_normalizer hys ha.1
+    have h1 := conj_mem_of_normalizer hys ha.1
     have e1 : y * (wf c * wf' d * wf c) * a * (y * (wf c * wf' d * wf c))⁻¹ =
         y * ((wf c * wf' d * wf c) * a * (wf c * wf' d * wf c)⁻¹) * y⁻¹ := by group
     rwa [e1] at h1
@@ -121,10 +121,10 @@ theorem exists_roots (ρ : StatedSp 2 K →* MulAut ↥V) (g : StatedSp 2 K)
         trv (vec4 0 0 1 0) (β ^ 2 * d) * trv (vec4 1 0 0 0) c) * g⁻¹ * γ⁻¹) (β * c) ?_ ?_
       · rw [SecA.conjV_mul V (hsV c d) hyV', hsρ, SecA.conjV_inv V hyV, hyγ, ← map_inv,
           ← map_mul]
-      · rw [map_mul, ← Matrix.mulVec_mulVec, hu, Matrix.mulVec_smul, gconj_mulVec_sp, hgf,
+      · rw [map_mul, ← Matrix.mulVec_mulVec, hu, Matrix.mulVec_smul, SecA.C11P9B.mat_conj_mulVec, hgf,
           weyl_std_f0 (hstd c d hcd), Matrix.mulVec_smul, he', smul_smul]
-    refine Subgroup.mem_inf.mpr ⟨?_, conj_mem_of_mem_normalizer (hsC c d) hb.2⟩
-    have h1 := conj_mem_of_mem_normalizer hsy (mem_conjSubgroup_iff.mp hb.1)
+    refine Subgroup.mem_inf.mpr ⟨?_, conj_mem_of_normalizer (hsC c d) hb.2⟩
+    have h1 := conj_mem_of_normalizer hsy (mem_conjSubgroup_iff.mp hb.1)
     have e1 : (wf c * wf' d * wf c) * y⁻¹ * (y * b * y⁻¹) * ((wf c * wf' d * wf c) * y⁻¹)⁻¹ =
         (wf c * wf' d * wf c) * b * (wf c * wf' d * wf c)⁻¹ := by group
     rwa [e1] at h1

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveSylow
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeToral
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

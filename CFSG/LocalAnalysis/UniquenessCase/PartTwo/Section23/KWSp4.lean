@@ -26,11 +26,6 @@ private theorem torus_two_mul_comm {K : Type} [Field K] {x y : StatedSp 2 K}
     rw [map_mul, map_mul, mul_comm]
   exact congrArg Subtype.val h
 
-private theorem card_torus_two {K : Type} [Field K] [Finite K] :
-    Nat.card (torus 2 K) = (Nat.card K - 1) ^ 2 := by
-  rw [← Nat.card_congr (torusEquiv (r := 2) (k := K)).toEquiv,
-    Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Nat.card_units]
-
 private theorem factorization_card_statedSp_two {K : Type} [Field K] [Finite K] [CharP K 2]
     {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrd : r ∣ Nat.card K - 1) :
     (Nat.card (StatedSp 2 K)).factorization r = 2 * (Nat.card K - 1).factorization r := by
@@ -41,7 +36,7 @@ private theorem factorization_card_statedSp_two {K : Type} [Field K] [Finite K] 
 private theorem factorization_card_torus_two {K : Type} [Field K] [Finite K]
     {r : ℕ} (_hrd : r ∣ Nat.card K - 1) :
     (Nat.card (torus 2 K)).factorization r = 2 * (Nat.card K - 1).factorization r := by
-  rw [card_torus_two, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+  rw [PartTwo.S19.tcsp_card_torus, Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 private theorem exists_conj_mem_torus_of_mem_borel {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : StatedSp 2 K} (hodd : Odd (orderOf h)) (hhB : h ∈ borelSubgroup 2 K) :
@@ -182,7 +177,7 @@ private theorem odd_orderOf_of_inner {X : Type} [Group X] [Finite X] {K : Type} 
     rw [← hconj, MulEquiv.orderOf_eq]
   have hZ : Subgroup.center (StatedSp 2 K) = ⊥ :=
     CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (n := 2) (by norm_num)
-  have hinj := CFSG.LieType.Automorphisms.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   rw [(orderOf_injective (MulAut.conj : StatedSp 2 K →* MulAut (StatedSp 2 K))
     hinj h').symm, hord]
   exact hodd

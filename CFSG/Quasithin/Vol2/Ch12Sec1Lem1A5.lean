@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -39,15 +40,11 @@ theorem c₀_mem_normalizer : c₀ ∈ Subgroup.normalizer (V₀ : Set (alternat
 theorem orderOf_c₀ : orderOf c₀ = 3 :=
   orderOf_eq_prime (by decide +kernel) (by decide +kernel)
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem exists_orderOf_three (P : Subgroup (alternatingGroup (Fin 5))) (hP : Nat.card P = 4) :
     ∃ g ∈ Subgroup.normalizer (P : Set (alternatingGroup (Fin 5))), orderOf g = 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card (alternatingGroup (Fin 5))).factorization 2 = 2 := by
-    rw [card_alt5]
+    rw [card_alternatingGroup_fin_five]
     decide +kernel
   let S₀ : Sylow 2 (alternatingGroup (Fin 5)) := Sylow.ofCard V₀ (by rw [card_V₀, hfac]; norm_num)
   let S : Sylow 2 (alternatingGroup (Fin 5)) := Sylow.ofCard P (by rw [hP, hfac]; norm_num)

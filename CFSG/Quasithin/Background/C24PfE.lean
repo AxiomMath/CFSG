@@ -95,7 +95,7 @@ theorem isComponent_autI {H V L : Subgroup G} (hV : IsElemAbelian 2 V)
       rw [← hgφ]
       rfl
   rw [← hmap]
-  exact (B113.subgroupOf_isSubnormal (subnormal_of_mem_cComp hL)).map hχs
+  exact (IsSubnormal.subgroupOf (subnormal_of_mem_cComp hL)).map hχs
 
 omit [Finite G] in
 theorem le_centralizer_of_autI_eq {H V L K : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -131,8 +131,8 @@ theorem thompsonJ_le_normalizer (h82 : Asc82Thm2) {H R L : Subgroup G} (hHs : Is
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 H with hQ
   set V := omegaOneCenterOf Q with hVdef
-  have hV : IsElemAbelian 2 V := B2F.isElemAbelian_omegaOneCenterOf Q
-  have hVQ : V ≤ Q := omegaOneCenterOf_le Q
+  have hV : IsElemAbelian 2 V := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian Q
+  have hVQ : V ≤ Q := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le Q
   have hQH : Q ≤ H := pCoreOf_le 2 H
   have hHN : H ≤ Subgroup.normalizer (V : Set G) :=
     (le_normalizer_pCoreOf 2 H).trans (normalizer_le_normalizer_omegaOneCenterOf Q)
@@ -144,7 +144,7 @@ theorem thompsonJ_le_normalizer (h82 : Asc82Thm2) {H R L : Subgroup G} (hHs : Is
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact (Subgroup.mem_centralizer_iff.mp
-      ((A4.omegaOneCenterOf_le_centerOf Q hv).2) q hq).symm
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q hv).2) q hq).symm
   have hOL : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
     (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hL)).trans hQC
   have hcomp := isComponent_autI hV hHN hL hLq hOL hLV

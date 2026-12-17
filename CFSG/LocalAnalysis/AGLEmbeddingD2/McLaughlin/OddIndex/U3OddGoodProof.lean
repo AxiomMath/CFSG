@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddGood
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddPSLCard
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.U3TwoAdic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.U3OddIndexTwoPart
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -48,7 +50,7 @@ theorem not_two_dvd_index_of_count {G P : Type*} [Group G] [Finite G] [Group P] 
   have hPv : padicValNat 2 (Nat.card P) + 1 = padicValNat 2 (q ^ 2 - 1) := by
     have h1 := congrArg (padicValNat 2) hPe
     rw [hmul (Nat.card P) 2 hPpos (by norm_num), hmul q (q ^ 2 - 1) hq0 hsub,
-      u3two_padic_of_odd hodd, h22] at h1
+      padicValNat_two_of_odd hodd, h22] at h1
     omega
   have hcv := congrArg (padicValNat 2) hcount
   rw [hmul (Nat.card (W ⊓ K : Subgroup G)) (q - 1) hWKpos hq10,

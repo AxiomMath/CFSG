@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenDefs
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -36,9 +37,9 @@ theorem card_statedProj_statedSp_mul_gcd {k : Type} [Field k] [Finite k] {ℓ f�
     rw [hg, mul_one, CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo, hk]
     rfl
   · have h := CFSG.ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero
-      (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hℓ hℓ2 hk) hn
+      (two_ne_zero_of_card_eq hℓ hℓ2 hk) hn
     rw [hk] at h
-    rw [CFSG.ClassicalInvolution.gcd_two_sub_one_of_odd
+    rw [gcd_two_sub_one_of_odd
       (CFSG.ClassicalInvolution.odd_of_card_eq_prime_pow hℓ hℓ2 rfl), h]
     rfl
 
@@ -58,7 +59,7 @@ theorem card_fixed_PSp {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (StatedProj (StatedSp n F)) :=
-    fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   rw [← card_fixedSubgroup_congr e α]
   have hβ1 : β ≠ 1 := fun h1 =>
     hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
@@ -73,7 +74,7 @@ theorem card_fixed_PSp {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
       (D := spLinearAutGroup n F) (hDH.trans (Nat.gcd_dvd_left 2 _)) hp hp2 hD hβp)
   obtain ⟨hpf, σ, hσord, hcardk, h, hh, hβh⟩ := hdesc p hp β hβE hD hβord
   have hcard1 : Nat.card (fixedSubgroup β) = Nat.card (fixedSubgroup (fieldAut n F σ)) := by
-    refine (card_fixedSubgroup_eq_of_intertwine (h : MulAut _) (fieldAut n F σ) β
+    refine (UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (h : MulAut _) (fieldAut n F σ) β
       fun x => ?_).symm
     rw [hβh]
     simp [MulAut.mul_apply]

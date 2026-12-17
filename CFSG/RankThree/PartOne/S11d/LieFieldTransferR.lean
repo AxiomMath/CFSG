@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.LieFieldTransfer
 public import CFSG.RankThree.PartOne.S11d.ThreeCompAL
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,7 +12,6 @@ open Subgroup CFSG CFSG.Assembly CFSG.RankThree
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.Blueprint (LieModel)
 open CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.PartOne.FieldFix CFSG.RankThree.PartOne.TCX
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 @[expose] def LieFieldOnComponentR : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (J : Subgroup G) (u : G), FieldAutSetting p J u →
@@ -124,12 +124,12 @@ theorem lieFieldOnComponentR_of_tags (hOdd : OddCenterLie)
       rw [Subgroup.mem_center_iff]
       intro h
       exact Subtype.ext (Subgroup.mem_center_iff.mp h2 (h : ↥J))
-    obtain ⟨e₂⟩ := nonempty_centerQuotientEquiv_of_surjective hD'q.1 f hf hker
+    obtain ⟨e₂⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hD'q.1 f hf hker
     let e₁ : ↥D ≃* ↥D' := (Subgroup.subgroupOfEquivOfLe hDJ).symm
     let e₃ : ↥D ⧸ Subgroup.center ↥D ≃* ↥D' ⧸ Subgroup.center ↥D' :=
       QuotientGroup.congr (Subgroup.center ↥D) (Subgroup.center ↥D') e₁
         (Subgroup.map_center_eq e₁)
-    exact ⟨t', n', f', hf', lieModel_of_mulEquiv (e₃.trans e₂).symm hmodel'⟩
+    exact ⟨t', n', f', hf', Blueprint.LieModel.of_mulEquiv (e₃.trans e₂).symm hmodel'⟩
   ·
     obtain ⟨g₁, hg₁D, hug₁, hg₁o, hg₁J, hg₁t⟩ :=
       exists_two_element_lift hp hZ hZ2 hu hup ht₁ hα₁ ho₁

@@ -3,13 +3,15 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Thompson
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Three
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Strong
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95I1920
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
-open CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.Input18 (le_pCoreOf_of_normal)
 open CFSG.LocalAnalysis.GLTheoremB.Prop95I1921
 open CFSG.LieType.ChevTwo (Chev2CoreCent Chev2KDOut autCentralizer)
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)
@@ -101,7 +103,7 @@ theorem congr_iotaY_normalizerMonoidHom (hK : IsComponentOf K ⊤) (hZ : Subgrou
   show ((((iotaY hK hZ hY) (K.normalizerMonoidHom n b) : ↥(KhY K Y)) : ↥Y) : MulAut (Kbar K)) = _
   rw [iotaY_coe]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, iotaY_coe]
-  rw [mulAut_mul_conj_mul_inv, rhoK_mk]
+  rw [Fischer.mul_conj_mul_inv, rhoK_mk]
 
 omit [Finite X] in
 theorem KhY_nonabelian (hK : IsComponentOf K ⊤) {Y : Subgroup (MulAut (Kbar K))}
@@ -114,7 +116,7 @@ theorem KhY_nonabelian (hK : IsComponentOf K ⊤) {Y : Subgroup (MulAut (Kbar K)
 omit [Finite X] in
 theorem isChevTwo_KhY (hK : IsComponentOf K ⊤) {Y : Subgroup (MulAut (Kbar K))}
     (hY : Kinn K ≤ Y) (hCh : IsChevTwo (Kbar K)) : IsChevTwo ↥(KhY K Y) :=
-  CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevTwo_of_mulEquiv (thetaY hK hY) hCh
+  AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr (thetaY hK hY) hCh
 
 end YGeneral
 
@@ -156,7 +158,7 @@ theorem exists_mem_centralizer_of_commute (hK : IsComponentOf K ⊤) (hZ : Subgr
       exact rhoK_conj k
     have h1 : rhoK K dN (QuotientGroup.mk k : Kbar K) = QuotientGroup.mk k := by
       apply conj_injective_of_center_bot (center_Kbar hK)
-      rw [← mulAut_mul_conj_mul_inv, ← hρκ]
+      rw [← Fischer.mul_conj_mul_inv, ← hρκ]
       have := hκa
       calc rhoK K dN * rhoK K κ * (rhoK K dN)⁻¹ = rhoK K κ * rhoK K dN * (rhoK K dN)⁻¹ := by
             rw [← this]
@@ -244,7 +246,7 @@ theorem rho_pCore_subgroupOf_le (hK : IsComponentOf K ⊤) (hZ : Subgroup.center
       pCoreOf 2 (Subgroup.centralizer
         ({(⟨rhoK K d, rho_mem_Yg_of_mem hd⟩ : ↥(Yg K D1))} : Set ↥(Yg K D1))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_pCoreOf_of_normal ?_ ?_ ?_
+  refine OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two ?_ ?_ ?_
   · intro x hx
     obtain ⟨q, hq, hqx⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 hx)
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -427,6 +429,6 @@ theorem input19_20_3_of_kdout_corecent (hKD : Chev2KDOut) (hCore : Chev2CoreCent
     rw [h, Subgroup.mem_bot] at hmem
     have h1 : K.normalizerMonoidHom ⟨s₀, hsN₀⟩ = 1 :=
       (MulAut.congr (iotaY hK hZK hKY)).injective (hmem.trans (map_one _).symm)
-    exact hs₀C ((normalizerMonoidHom_eq_one_iff hsN₀).1 h1)
+    exact hs₀C ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hsN₀).1 h1)
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95I1920

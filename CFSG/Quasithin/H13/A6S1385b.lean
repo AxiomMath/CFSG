@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918P3
 public import CFSG.Quasithin.H13.A6S1372Fourteen
 public import CFSG.Quasithin.H13.A6S1384a
 public import CFSG.Quasithin.H13.A6S138Ia
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -26,30 +27,10 @@ theorem modMk_congr (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G)) {a b : G}
   subst h
   rfl
 
-theorem modMk_eq_one_iff' (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G)) {a : G} (ha : a ∈ IH) :
-    modMk hIHN a ha = 1 ↔ a ∈ V₁ := by
-  constructor
-  · intro h
-    have h1 : secMk (Subgroup.normalizer (V₁ : Set G)) V₁ ⟨a, hIHN ha⟩ = 1 :=
-      congrArg Subtype.val h
-    exact secMk_eq_one_iff.mp h1
-  · intro h
-    exact Subtype.ext (secMk_eq_one_iff.mpr h)
-
-theorem modMk_eq_modMk_iff' (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G)) {a b : G}
-    (ha : a ∈ IH) (hb : b ∈ IH) : modMk hIHN a ha = modMk hIHN b hb ↔ a⁻¹ * b ∈ V₁ := by
-  constructor
-  · intro h
-    have h1 : secMk (Subgroup.normalizer (V₁ : Set G)) V₁ ⟨a, hIHN ha⟩ =
-        secMk (Subgroup.normalizer (V₁ : Set G)) V₁ ⟨b, hIHN hb⟩ := congrArg Subtype.val h
-    exact secMk_eq_secMk_iff.mp h1
-  · intro h
-    exact Subtype.ext (secMk_eq_secMk_iff.mpr h)
-
 theorem modMk_conj_eq_iff' (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G)) {x u : G}
     (hu : u ∈ IH) (hxu : x * u * x⁻¹ ∈ IH) :
     modMk hIHN (x * u * x⁻¹) hxu = modMk hIHN u hu ↔ x * u * x⁻¹ * u⁻¹ ∈ V₁ := by
-  rw [modMk_eq_modMk_iff' hIHN hxu hu]
+  rw [S153M.modMk_eq_modMk_iff hIHN hxu hu]
   constructor
   · intro h1
     have h2 : u⁻¹ * (x * u * x⁻¹) ∈ V₁ := by
@@ -102,18 +83,18 @@ theorem isTransvection_actH (hV₁ : H ≤ Subgroup.normalizer (V₁ : Set G))
     exact modMk_congr hIHN _ _ (by group)
   have hdc : h * x₀ * h⁻¹ * x₀⁻¹ * c⁻¹ ∈ V₁ := (hc x₀ hx₀).resolve_left hd
   refine ⟨fun h1 => hd ((actH_eq_one_iff hV₁ hIHN hIH _).1 h1 x₀ hx₀),
-    modMk hIHN _ (hcomm x₀ hx₀), fun h1 => hd ((modMk_eq_one_iff' hIHN _).1 h1), fun v => ?_⟩
+    modMk hIHN _ (hcomm x₀ hx₀), fun h1 => hd ((S153M.modMk_eq_one_iff hIHN _).1 h1), fun v => ?_⟩
   obtain ⟨⟨a, haN⟩, haIH, hau⟩ := exists_mk_of_mem_tilde v
   have haIH' : a ∈ IH := haIH
   have hv : v = modMk hIHN a haIH' := Subtype.ext hau.symm
   rw [hv, hmul _ haIH']
   rcases hc a haIH' with h1 | h1
   · left
-    rw [(modMk_eq_one_iff' hIHN _).2 h1, one_mul]
+    rw [(S153M.modMk_eq_one_iff hIHN _).2 h1, one_mul]
   · right
     rw [mul_comm]
     congr 1
-    rw [modMk_eq_modMk_iff']
+    rw [S153M.modMk_eq_modMk_iff]
     have hcN : c ∈ Subgroup.normalizer (V₁ : Set G) := by
       have e : c = (h * x₀ * h⁻¹ * x₀⁻¹ * c⁻¹)⁻¹ * (h * x₀ * h⁻¹ * x₀⁻¹) := by group
       rw [e]
@@ -299,7 +280,7 @@ theorem no_transv_of_solvable (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz)
     rw [hwa, actH_modMk hV₁ hIHN hIH ⟨_, hc₀H⟩ haU'] at hcw
     have hcomm := (A6Tv.modMk_conj_eq_iff' hIHN haU' _).1 hcw
     rw [hwa]
-    exact (A6Tv.modMk_eq_one_iff' hIHN haU').2 (mem_V1_of_c012 hρc₀ haV3 hcomm)
+    exact (S153M.modMk_eq_one_iff hIHN haU').2 (mem_V1_of_c012 hρc₀ haV3 hcomm)
   have hTW : ∀ s ∈ (T.subgroupOf H).map (actH hV₁ hIH),
       ∀ w ∈ subM (fsuV1 T V) (conjClosure S.V3 H) S.V3,
         s w ∈ subM (fsuV1 T V) (conjClosure S.V3 H) S.V3 := by

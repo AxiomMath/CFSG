@@ -80,12 +80,6 @@ theorem exists_spanning : ∃ t₁ t₂ t₃ : K, ∀ x : K, ∃ a₁ a₂ a₃ 
 
 end FieldData
 
-theorem dvd_two_pow_sub_one_iff {ℓ : ℕ} (n : ℕ) :
-    ℓ ∣ 2 ^ n - 1 ↔ (2 : ZMod ℓ) ^ n = 1 := by
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub Nat.one_le_two_pow, sub_eq_zero]
-  push_cast
-  rfl
-
 theorem not_dvd_card_SL2 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 3) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
     (hord : orderOf (2 : ZMod ℓ) = 12 * f) :
@@ -95,7 +89,7 @@ theorem not_dvd_card_SL2 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K
   have hQ : Fintype.card K = 2 ^ (3 * f) := by
     rw [← Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm]
   have hno : ∀ n, 0 < n → n < 12 * f → ¬ ℓ ∣ 2 ^ n - 1 := fun n hn hlt h => by
-    rw [dvd_two_pow_sub_one_iff] at h
+    rw [Timmesfeld.Bang.dvd_two_pow_sub_one_iff] at h
     have := Nat.le_of_dvd hn (hord ▸ orderOf_dvd_of_pow_eq_one h)
     omega
   intro h
@@ -152,7 +146,7 @@ theorem not_conj_H_of_inverts {y t : C₀} (hyt : y * t * y⁻¹ = t⁻¹) {ℓ 
         (Xr d4H 1 * (c * t * c⁻¹) * (Xr d4H 1)⁻¹) * (c * t * c⁻¹)⁻¹ := by rw [hzinv]; group
       _ = _ := by rw [hz]
   have hot : orderOf (c * (t : ModGL TwistTag.D4.tag K) * c⁻¹) = orderOf t := by
-    rw [orderOf_conj', Subgroup.orderOf_coe]
+    rw [ComponentClassification.RankTwoClassical.orderOf_conj', Subgroup.orderOf_coe]
   have hdvd' : ℓ ∣ orderOf (Xr d4H 1 * ((c * t * c⁻¹) * Xr d4H 1 * (c * t * c⁻¹)⁻¹)) := by
     rw [hprod, ← sq]
     exact dvd_orderOf_sq hℓ hℓ2 (by rw [orderOf_inv, hot]; exact hdvd)
@@ -410,7 +404,7 @@ theorem dispCriterion_trialityD4 : DispCriterion C₀ := by
       calc G * y * G⁻¹ * (G * t * G⁻¹) * (G * y * G⁻¹)⁻¹ = G * (y * t * y⁻¹) * G⁻¹ := by group
         _ = (G * t * G⁻¹)⁻¹ := by rw [hyt]; group
     refine dispAt_of_inverts hZ (by rw [← map_mul, hξ, map_one]) (c := G * t * G⁻¹)
-      (by rw [MulAut.conj_apply, hξt]) hℓ hℓ2 (by rw [orderOf_conj', hto]) ?_
+      (by rw [MulAut.conj_apply, hξt]) hℓ hℓ2 (by rw [ComponentClassification.RankTwoClassical.orderOf_conj', hto]) ?_
     rw [hord, ← pow_mul]
     refine Nat.pow_lt_pow_right (by norm_num) ?_
     by_cases hev : Even f

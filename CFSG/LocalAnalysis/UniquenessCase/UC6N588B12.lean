@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B11
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B10
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -10,27 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 open Subgroup CFSG.Open CFSG.ABGLocalTools
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Perm
 open CFSG.LocalAnalysis.UniquenessCase.UC6.A10N588
-
-theorem conj_mem_of_map_eq_uc6b {G : Type*} [Group G] {X Y : Subgroup G} {w : G}
-    (h : X.map (MulAut.conj w).toMonoidHom = Y) {x : G} (hx : x ∈ X) : w * x * w⁻¹ ∈ Y := by
-  rw [← h]
-  exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
-theorem conj_inv_mem_of_map_eq_uc6b {G : Type*} [Group G] {X Y : Subgroup G} {w : G}
-    (h : X.map (MulAut.conj w).toMonoidHom = Y) {y : G} (hy : y ∈ Y) : w⁻¹ * y * w ∈ X := by
-  rw [← h] at hy
-  obtain ⟨x, hx, rfl⟩ := hy
-  simpa [MulAut.conj_apply, mul_assoc] using hx
-
-theorem conj_inv_pow_uc6b {G : Type*} [Group G] (k e : G) (n : ℕ) :
-    (k⁻¹ * e * k) ^ n = k⁻¹ * e ^ n * k := by
-  have h := conj_pow (a := k⁻¹) (b := e) (i := n)
-  rwa [inv_inv] at h
-
-theorem isPGroup_zpowers_uc6b {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {x : G} {n : ℕ}
-    (h : x ^ p ^ n = 1) : IsPGroup p (zpowers x) := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
 
 namespace Mz614
 
@@ -41,8 +26,8 @@ variable {G : Type} [Group G] [Finite G] {m : Mz614 G} (D : A10Setup m)
 theorem conj_Z_le_L {w : G} (hw₁ : m.Z.map (MulAut.conj w).toMonoidHom = line₁.map D.ι)
     (hw₂ : (line₁.map D.ι).map (MulAut.conj w).toMonoidHom = m.Z) :
     (∀ z ∈ m.Z, w * z * w⁻¹ ∈ m.L) ∧ (∀ z ∈ m.Z, w⁻¹ * z * w ∈ m.L) :=
-  ⟨fun _ hz => D.map_ι_le_L _ (conj_mem_of_map_eq_uc6b hw₁ hz),
-    fun _ hz => D.map_ι_le_L _ (conj_inv_mem_of_map_eq_uc6b hw₂ hz)⟩
+  ⟨fun _ hz => D.map_ι_le_L _ (conj_mem_of_map_conj_eq_swapRow hw₁ hz),
+    fun _ hz => D.map_ι_le_L _ (conj_mem_of_map_conj hw₂ hz)⟩
 
 include D in
 theorem mem_Z_of_pow_five (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h620 : m.C620)
@@ -61,10 +46,10 @@ theorem mem_Z_of_pow_five (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h620 : m.C6
       _ = e * (z * b) := by rw [h1, mul_assoc]
   have hRsyl : IsSylowOf m.r m.R (centralizer (m.A : Set G)) :=
     m.R_isSylowOf_top.of_le (m.R_le_centralizer_A h69) le_top
-  have hep : IsPGroup m.r (zpowers e) := isPGroup_zpowers_uc6b m.hr (n := 1) (by rw [pow_one, hr, he])
-  obtain ⟨k, hkC, hk⟩ := exists_conj_le_of_isSylowOf hRsyl ((zpowers_le).2 heA) hep
+  have hep : IsPGroup m.r (zpowers e) := isPGroup_zpowers_uc6b m.hr (a := 1) (by rw [pow_one, hr, he])
+  obtain ⟨k, hkC, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hRsyl ((zpowers_le).2 heA) hep
   have hkA : k⁻¹ * e * k ∈ m.A :=
-    hsix.2 _ (hk e (mem_zpowers e)) (by rw [conj_inv_pow_uc6b, hr, he]; group)
+    hsix.2 _ (hk e (mem_zpowers e)) (by rw [Wreathed.BrauerWong.inv_conj_pow, hr, he]; group)
   have heA' : e ∈ m.A := by
     have hc := mem_centralizer_iff.1 hkC _ hkA
     have he' : e = k⁻¹ * e * k := by
@@ -96,7 +81,7 @@ theorem pow_five_of_pow_twentyfive_CHL (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S))
     calc z * d = w⁻¹ * ((w * z * w⁻¹) * e) * w := by rw [hd]; group
       _ = w⁻¹ * (e * (w * z * w⁻¹)) * w := by rw [h1]
       _ = d * z := by rw [hd]; group
-  have hdpow : ∀ n : ℕ, d ^ n = w⁻¹ * e ^ n * w := fun n => conj_inv_pow_uc6b w e n
+  have hdpow : ∀ n : ℕ, d ^ n = w⁻¹ * e ^ n * w := fun n => Wreathed.BrauerWong.inv_conj_pow w e n
   have hd25 : d ^ 25 = 1 := by rw [hdpow, he]; group
   have hd5L : d ^ 5 ∈ m.L := by rw [hdpow]; exact hw₂ _ he5
   obtain ⟨ℓ, hℓL, hc⟩ := D.exists_mem_centralizer_of_chi_eq_one
@@ -155,10 +140,10 @@ theorem card_le_of_le_Ka (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h620 : m.C62
   have hPH : P ≤ m.H := by
     intro x hx
     obtain ⟨k, -, hk⟩ :=
-      exists_conj_le_of_isSylowOf m.R_isSylowOf_top le_top (by rw [hr]; exact hP)
+      RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup m.R_isSylowOf_top le_top (by rw [hr]; exact hP)
     refine mem_centralizer_iff.2 fun z hz => ?_
     have hzA : k⁻¹ * z * k ∈ m.A := hsix.2 _ (hk z (hZP hz)) (by
-      rw [conj_inv_pow_uc6b, (isElemAbelian_of_card_prime m.hr m.card_Z).2 z hz]
+      rw [Wreathed.BrauerWong.inv_conj_pow, (PartTwo.s16h_isElemAbelian_of_card_eq_prime m.hr m.card_Z).2 z hz]
       group)
     have h1 := hsix.1 _ hzA _ (hk x hx)
     calc z * x = k * ((k⁻¹ * z * k) * (k⁻¹ * x * k)) * k⁻¹ := by group
@@ -224,11 +209,11 @@ theorem line₁_le_Ka : line₁.map D.ι ≤ D.Ka := by
 
 theorem card_Z_sup_line₁ (h620 : m.C620) (hr : m.r = 5) :
     Nat.card ↥(m.Z ⊔ line₁.map D.ι) = 25 := by
-  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2
+  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2
   have hdisj : m.Z ⊓ line₁.map D.ι = ⊥ := by
     rw [eq_bot_iff, ← hZL]
     exact inf_le_inf_left _ (D.map_ι_le_L _)
-  rw [card_sup_of_commute_of_disjoint (fun z hz y hy => m.Z_comm_L hz (D.map_ι_le_L _ hy)) hdisj,
+  rw [card_sup_of_comm (fun z hz y hy => m.Z_comm_L hz (D.map_ι_le_L _ hy)) hdisj,
     m.card_Z, D.card_map_ι, card_line₁, hr]
 
 theorem isPGroup_Z_sup_line₁ (h620 : m.C620) (hr : m.r = 5) :
@@ -240,7 +225,7 @@ theorem isSylowOf_Ka (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h620 : m.C620)
     (hw₂ : ∀ z ∈ m.Z, w⁻¹ * z * w ∈ m.L) : IsSylowOf 5 (m.Z ⊔ line₁.map D.ι) D.Ka := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hle : m.Z ⊔ line₁.map D.ι ≤ D.Ka := sup_le D.Z_le_Ka D.line₁_le_Ka
-  obtain ⟨P, hP, hQP⟩ := exists_isSylowOf_ge hle (D.isPGroup_Z_sup_line₁ h620 hr)
+  obtain ⟨P, hP, hQP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hle (D.isPGroup_Z_sup_line₁ h620 hr)
   obtain ⟨hPK, hPp, -⟩ := isSylowOf_iff.1 hP
   have hcard := D.card_le_of_le_Ka h69 h620 hr hw₁ hw₂ hPK hPp (le_sup_left.trans hQP)
   have heq : m.Z ⊔ line₁.map D.ι = P :=

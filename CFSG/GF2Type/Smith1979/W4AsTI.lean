@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S4TwoMain
 public import CFSG.GH74.KGroups.L28
 public import CFSG.GH74.KGH
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCat81E6A8Gen4
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem injective_conjNormal_M0 (H : Hyp4 S g) (hirr : ¬ S.IsReducible) :
 theorem card_Mbar_dvd_1512 (H : Hyp4 S g)
     (hirr : ¬ S.IsReducible) (h : StatedClassicalModel (M0 S g) .PSL 2 2 3) :
     Nat.card S.Mbar ∣ 1512 := by
-  have hL := CFSG.GH74.lieModel_of_statedClassicalModel (by decide) h
+  have hL := GH74.Filter.lieModel_of_classical (by decide) h
   have hdvd := Subgroup.card_dvd_of_injective (MulAut.conjNormal : S.Mbar →* MulAut (M0 S g))
     (injective_conjNormal_M0 H hirr)
   rwa [CFSG.GH74.KGroups.L28.card_mulAut hL] at hdvd
@@ -92,10 +93,6 @@ theorem gen4_Mbar_of_L28 (H : Hyp4 S g)
   have h16' : (2 : ℕ) ^ 4 = 16 := by norm_num
   omega
 
-theorem card_perm9 : Nat.card (Equiv.Perm (Fin 9)) = 362880 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem gen4_perm9 :
     CFSG.GH74.SectionalTwoRankLE (Equiv.Perm (Fin 9)) 4 := by
   classical
@@ -107,7 +104,7 @@ theorem gen4_perm9 :
     rw [Subgroup.card_map_of_injective hf, card_T8]
   have hidx : ¬ 2 ∣ (Subgroup.map f T8).index := by
     have h := (Subgroup.map f T8).card_mul_index
-    rw [hcard, card_perm9] at h
+    rw [hcard, card_perm_nine] at h
     omega
   have hT9 : CFSG.GH74.SectionalTwoRankLE
       (((IsPGroup.map hT8 f).toSylow hidx : Sylow 2 (Equiv.Perm (Fin 9))) :

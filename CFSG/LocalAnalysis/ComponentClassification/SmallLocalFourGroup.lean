@@ -12,16 +12,6 @@ open Subgroup
 
 variable {H : Type*} [Group H]
 
-theorem odd_card_oddCore [Finite H] : Odd (Nat.card (oddCore H)) := by
-  have h := LocalCores.piCore_isPiSubgroup (G := H) {q : Nat.Primes | q.val ≠ 2}
-  rw [← oddCore_eq_piCore] at h
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  exact fun h2 => h ⟨2, Nat.prime_two⟩ h2 rfl
-
-theorem le_oddCore_of_normal_odd {N : Subgroup H} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
-    N ≤ oddCore H :=
-  le_sSup ⟨hN, hodd⟩
-
 theorem eq_one_of_mem_oddCore_of_conj_eq [Finite H] {c : H}
     (hc : oddCore (centralizer ({c} : Set H)) = ⊥) {r : H} (hr : r ∈ oddCore H)
     (hrc : c * r * c⁻¹ = r) : r = 1 := by
@@ -34,7 +24,7 @@ theorem eq_one_of_mem_oddCore_of_conj_eq [Finite H] {c : H}
     rw [← card_map_of_injective C.subtype_injective, subgroupOf_map_subtype]
     exact card_dvd_of_le inf_le_left
   have hle : (oddCore H).subgroupOf C ≤ oddCore C :=
-    le_oddCore_of_normal_odd (Normal.subgroupOf inferInstance C) (odd_card_oddCore.of_dvd_nat hdvd)
+    UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (Normal.subgroupOf inferInstance C) (GH74.GLS.SP.Local.zstar_odd_card_oddCore.of_dvd_nat hdvd)
   have hmem : (⟨r, hrC⟩ : C) ∈ oddCore C := hle (mem_subgroupOf.mpr hr)
   rw [hc, mem_bot] at hmem
   exact congrArg Subtype.val hmem

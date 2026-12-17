@@ -30,7 +30,7 @@ theorem un_sl2_adapted_eq {t s : k} (ht : t ≠ 0) (hts : t * s = 1) :
   have hs : s = t⁻¹ := eq_inv_of_mul_eq_one_right hts
   subst hs
   refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Upper, coe_unSL2W,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, coe_unSL2W,
     coe_unSL2Diag, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ht]
@@ -39,7 +39,7 @@ theorem un_sl2_conj_eq {t s : k} (hts : t * s = 1) (c : k) :
     sl2Lower (-t) * sl2Upper s * sl2Lower c * sl2Upper (-s) * sl2Lower t =
       sl2Upper (-(c * s ^ 2)) := by
   refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Upper, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
   have ht : t ≠ 0 := left_ne_zero_of_mul_eq_one hts
   have hs : s = t⁻¹ := eq_inv_of_mul_eq_one_right hts
   subst hs
@@ -48,13 +48,7 @@ theorem un_sl2_conj_eq {t s : k} (hts : t * s = 1) (c : k) :
 
 theorem un_sl2Upper_inv (a : k) : (sl2Upper a)⁻¹ = sl2Upper (-a) := by
   refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem un_sl2Lower_inv (a : k) : (sl2Lower a)⁻¹ = sl2Lower (-a) := by
-  refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -65,7 +59,7 @@ theorem un_adapted_elt (ρ : Matrix.SpecialLinearGroup (Fin 2) k →* G) (τ : G
     {t : k} (ht : t ≠ 0) (hnorm : t * (κ' * ε t) = 1) :
     (ρ (sl2Lower t))⁻¹ * τ (ρ (sl2Lower t)) =
       ρ (sl2Upper (-(κ' * ε t))) * ρ unSL2W * ρ (unSL2Diag (Units.mk0 t ht)) := by
-  rw [hl, ← map_inv, ← map_mul, ← map_mul, ← map_mul, un_sl2Lower_inv]
+  rw [hl, ← map_inv, ← map_mul, ← map_mul, ← map_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2Lower_inv']
   exact congrArg ρ (un_sl2_adapted_eq ht hnorm)
 
 theorem un_theta_upper (ρ : Matrix.SpecialLinearGroup (Fin 2) k →* G) (τ : G ≃* G)
@@ -74,7 +68,7 @@ theorem un_theta_upper (ρ : Matrix.SpecialLinearGroup (Fin 2) k →* G) (τ : G
     {t : k} (hnorm : t * (κ' * ε t) = 1) (a : k) :
     (ρ (sl2Lower t))⁻¹ * τ (ρ (sl2Lower t) * ρ (sl2Upper a) * (ρ (sl2Lower t))⁻¹) *
         ρ (sl2Lower t) = ρ (sl2Upper (-(κ * ε a * (κ' * ε t) ^ 2))) := by
-  rw [map_mul, map_mul, map_inv, hu, hl, ← map_inv, ← map_inv, un_sl2Lower_inv,
+  rw [map_mul, map_mul, map_inv, hu, hl, ← map_inv, ← map_inv, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2Lower_inv',
     un_sl2Upper_inv]
   have key := un_sl2_conj_eq hnorm (κ * ε a)
   rw [← key]
@@ -86,18 +80,6 @@ section SL2b
 
 variable {k : Type*} [Field k]
 
-theorem un_sl2Upper_add (a b : k) : sl2Upper (a + b) = sl2Upper a * sl2Upper b := by
-  refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [add_comm]
-
-theorem un_sl2Lower_add (a b : k) : sl2Lower (a + b) = sl2Lower a * sl2Lower b := by
-  refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [add_comm]
-
 theorem un_sl2W_diag (t : kˣ) : unSL2W * unSL2Diag t = unSL2Diag t⁻¹ * unSL2W := by
   refine Subtype.ext ?_
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_unSL2W, coe_unSL2Diag, Matrix.mul_fin_two]
@@ -107,7 +89,7 @@ theorem un_sl2W_diag (t : kˣ) : unSL2W * unSL2Diag t = unSL2Diag t⁻¹ * unSL2
 theorem un_sl2Lower_eq {s : k} (hs : s ≠ 0) :
     sl2Lower s = sl2Upper s⁻¹ * unSL2W * unSL2Diag (-(Units.mk0 s hs)) * sl2Upper s⁻¹ := by
   refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Upper, coe_unSL2W,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, coe_unSL2W,
     coe_unSL2Diag, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hs]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S1.TDualLin
 public import CFSG.GH74.Generic.S1.TExoticUni
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -72,17 +75,17 @@ theorem no_exotic_of_fixed_q8_uni (hF : Nat.card F = (p ^ f) ^ 2) (hq : 2 ≤ p 
       ((t : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := fun s t h => by rw [h]
   have rII : I * I = Z := by
     have h := cm (Φ (QuaternionGroup.a 1) * Φ (QuaternionGroup.a 1)) (Φ (QuaternionGroup.a 2))
-      (by rw [← map_mul, q8_rel1])
+      (by rw [← map_mul, q8_a_one_sq])
     rw [mat_mul_coe] at h
     exact h
   have rJJ : J * J = Z := by
     have h := cm (Φ (QuaternionGroup.xa 0) * Φ (QuaternionGroup.xa 0)) (Φ (QuaternionGroup.a 2))
-      (by rw [← map_mul, q8_rel2])
+      (by rw [← map_mul, q8_xa_zero_sq])
     rw [mat_mul_coe] at h
     exact h
   have rZZ : Z * Z = 1 := by
     have h := cm (Φ (QuaternionGroup.a 2) * Φ (QuaternionGroup.a 2)) 1
-      (by rw [← map_mul, q8_rel3, map_one])
+      (by rw [← map_mul, q8_a2_sq, map_one])
     rw [mat_mul_coe] at h
     exact h
   have rJI : J * I = Z * (I * J) := by
@@ -130,9 +133,9 @@ theorem exists_q8_uniBlk (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2) {c d : 
   obtain ⟨e2⟩ := nonempty_equiv_uniBlk hF hcd
   have hodd : Odd (Nat.card ↥(CFSG.LieType.Steinberg.fixedSubfield F p f)) :=
     CFSG.ClassicalInvolution.Models.odd_natCard_fixedSubfield hF hp2
-  have h2 : (2 : ↥(CFSG.LieType.Steinberg.fixedSubfield F p f)) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : ↥(CFSG.LieType.Steinberg.fixedSubfield F p f)) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hK2 : ringChar ↥(CFSG.LieType.Steinberg.fixedSubfield F p f) ≠ 2 :=
-    ringChar_ne_two_of_two_ne_zero h2
+    LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨a, b, hab⟩ := (CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.odd_field_two_dimensional_quaternion_matrices
     hK2).1
   let qh : QuaternionGroup 2 →* SL(2, ↥(CFSG.LieType.Steinberg.fixedSubfield F p f)) :=
@@ -171,7 +174,7 @@ theorem not_exotic_uni_of_frame (hExact : S1LiftExactProp) {x : G} {K : Subgroup
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨c, d, hcd, hci, hcj, hdi, hdj⟩ := choose_coords i j
   set D := layerDataOf hExact hset hfront e with hD
   have hactD : ∀ k, ActsAsReflOn D.iso (barOf (hu k)) (reflDiag F k) := hact
@@ -213,7 +216,7 @@ theorem outer_reflection_uni_of_noExotic {y : G} {K : Subgroup (CentralizerBar y
       (MulAut.congr e (MulAut.conjNormal (barOf hv) : MulAut ↥K))), False := fun hA => by
     apply hnotA
     have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel ↥K) (fun h => h.elim)
-    rwa [congr_symm_congr] at h1
+    rwa [mulAut_congr_symm_congr] at h1
   rcases uniClassify F q hF hq (MulAut.congr e (MulAut.conjNormal (barOf hv) : MulAut ↥K))
     (congr_mul_self_eq_one e hα2) (congr_not_inner e hout) with hA | hR | hG
   · exact (hback hA).elim

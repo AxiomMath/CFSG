@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.H78.Sec4Prop49
 import CFSG.Holt.H78.SEModelFive
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -44,10 +46,6 @@ end Dihedral
 section PermHelpers
 
 variable {X : Type*} [DecidableEq X]
-
-theorem swap_mul_comm_of_fixed {V : Equiv.Perm X} {a b : X} (ha : V a = a) (hb : V b = b) :
-    Equiv.swap a b * V = V * Equiv.swap a b := by
-  rw [Equiv.mul_swap_eq_swap_mul, ha, hb]
 
 omit [DecidableEq X] in
 theorem conj_mul_comm {V W c : Equiv.Perm X} (hW : W * V = V * W) (hc : c * V = V * c) :
@@ -292,7 +290,7 @@ theorem exists_smul_mem_B {g : G} (hg : g ∈ C.stabB) {δ : holtDelta G Ω α C
   have hmem := Set.smul_mem_smul_set (a := g) δ.2
   rw [hgΔ] at hmem
   refine ⟨⟨g • (δ : Ω), hmem⟩, rfl, ?_⟩
-  rw [mem_fixSet_zpowers_iff, ← mul_smul, ← mem_centralizer_zpowers_iff.mp hg.2, mul_smul,
+  rw [mem_fixSet_zpowers_iff, ← mul_smul, ← Walter.J1Props.mem_centralizer_zpowers_iff.mp hg.2, mul_smul,
     mem_fixSet_zpowers_iff.mp hδ]
 
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
@@ -560,9 +558,9 @@ theorem card_fixed_le_three_of_alternating (hS : Sec4Setting G Ω)
   set s₂₃ := Equiv.swap p₂ p₃
   set s₀ := Equiv.swap γ p₂
   set s₂₄ := Equiv.swap p₂ p₄
-  have hc₂₃ : s₂₃ * V = V * s₂₃ := swap_mul_comm_of_fixed hV₂ hV₃
-  have hc₀ : s₀ * V = V * s₀ := swap_mul_comm_of_fixed hγV hV₂
-  have hc₂₄ : s₂₄ * V = V * s₂₄ := swap_mul_comm_of_fixed hV₂ hV₄
+  have hc₂₃ : s₂₃ * V = V * s₂₃ := swap_mul_comm_of_fix hV₂ hV₃
+  have hc₀ : s₀ * V = V * s₀ := swap_mul_comm_of_fix hγV hV₂
+  have hc₂₄ : s₂₄ * V = V * s₂₄ := swap_mul_comm_of_fix hV₂ hV₄
   have hc₄₀ : s₂₄ * s₀ * V = V * (s₂₄ * s₀) := by
     rw [mul_assoc, hc₀, ← mul_assoc, hc₂₄, mul_assoc]
   have hWR : W ∈ (D'.ρ j).range := ⟨_, rfl⟩
@@ -645,7 +643,7 @@ theorem eq_of_one_lt_card_fixed (hS : Sec4Setting G Ω)
     obtain ⟨p, hpF, hpγ⟩ := Finset.exists_mem_ne
       (s := Finset.univ.filter fun ψ => V ψ = ψ) hcard γ
     have hVp : V p = p := (Finset.mem_filter.mp hpF).2
-    have hc : Equiv.swap γ p * V = V * Equiv.swap γ p := swap_mul_comm_of_fixed hγV hVp
+    have hc : Equiv.swap γ p * V = V * Equiv.swap γ p := swap_mul_comm_of_fix hγV hVp
     obtain ⟨c, hc', hcV, hcB⟩ := C.exists_realize hS D' hw hwv j
       (C.conj_mem_range_of_alternating D' hj ⟨wH, rfl⟩ (Equiv.swap γ p))
       (conj_mem_longInv hWJ (Equiv.swap γ p)) (conj_mul_comm hWV hc)
@@ -656,7 +654,7 @@ theorem eq_of_one_lt_card_fixed (hS : Sec4Setting G Ω)
   obtain ⟨γ₂, p₂, q₂, y₂, c₂, hγ₂, hc₂, hc₂V, hc₂B, e₂₁, e₂₂, e₂₃, d₂₁, d₂₂, d₂₃⟩ :=
     hdata j₂ hj₂ h₂
   have hwV : w ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) :=
-    mem_centralizer_zpowers_iff.mpr hwv
+    Walter.J1Props.mem_centralizer_zpowers_iff.mpr hwv
   have hBw := C.mem_stabB hw hwV
   have hB₁ := C.mem_stabB hc₁ hc₁V
   have hB₂ := C.mem_stabB hc₂ hc₂V

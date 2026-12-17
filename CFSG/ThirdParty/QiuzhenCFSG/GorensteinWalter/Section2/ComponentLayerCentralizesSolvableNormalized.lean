@@ -52,7 +52,7 @@ public theorem componentLayerOf_centralizes_solvable_of_le_normalizer
   let S : Subgroup G := E ⊓ N
   have hEleA : E ≤ A := (fstar_componentLayerOf_isNormalIn A).1
   have hNleNormE : N ≤ Subgroup.normalizer (E : Set G) :=
-    hNA.trans (le_normalizer_of_isNormalIn (fstar_componentLayerOf_isNormalIn A))
+    hNA.trans (le_normalizer_of_isNormalIn_local (fstar_componentLayerOf_isNormalIn A))
   have hSnormE : IsNormalIn S E := by
     refine ⟨inf_le_left, ?_⟩
     intro e he s hs
@@ -60,14 +60,14 @@ public theorem componentLayerOf_centralizes_solvable_of_le_normalizer
     exact (Subgroup.mem_normalizer_iff.mp (hEN he) s).mp hs.2
   have hSsubE : (S.subgroupOf E).IsSubnormal := by
     exact (Subgroup.normal_subgroupOf_of_le_normalizer (H := E) (N := S)
-      (le_normalizer_of_isNormalIn hSnormE)).isSubnormal
+      (le_normalizer_of_isNormalIn_local hSnormE)).isSubnormal
   have hSsubA : (S.subgroupOf A).IsSubnormal :=
     fstar_isSubnormal_subgroupOf_of_subnormal_subgroupOf_normal
       inf_le_left hSsubE hEleA (fstar_componentLayerOf_isNormalIn A)
   have hSsolv : Group.IsSolvable S := by
     let : Group.IsSolvable N := hNsolv
     have : Group.IsSolvable (S.subgroupOf N) := inferInstance
-    exact isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe inf_le_right)
+    exact BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe inf_le_right)
   have hEleC : E ≤ Subgroup.centralizer (S : Set G) := by
     dsimp [E]
     rw [componentLayerOf]
@@ -79,7 +79,7 @@ public theorem componentLayerOf_centralizes_solvable_of_le_normalizer
       let : Group.IsSolvable S := hSsolv
       have : Group.IsSolvable (K.subgroupOf S) := inferInstance
       have hKsolv : Group.IsSolvable K :=
-        isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKS)
+        BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKS)
       let : Nontrivial K := hK.2.2.1
       let : Group.IsPerfect K :=
         ⟨by simpa [derivedSubgroup] using hK.2.2.2.1⟩

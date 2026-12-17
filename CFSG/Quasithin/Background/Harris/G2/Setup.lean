@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.OneCompActions
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -25,10 +26,10 @@ theorem repC_apply {F : Type} [Field F] (L : Subgroup (GLV V)) (e : ↥L ≃* �
 
 theorem repC_isIrreducible {F : Type} [Field F] {L : Subgroup (GLV V)}
     (e : ↥L ≃* ↥(cayleyGroup F)) (hL : IsIrr L ⊤) : (repC L e).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   obtain ⟨-, hlt, hirr⟩ := hL
   refine ⟨?_, fun U hU => ?_⟩
-  · obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hlt
+  · obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 0, fun h => hv (h ▸ Submodule.zero_mem _)⟩⟩
   · have hinv : CFSG.Quasithin.G11.Invariant L U := fun l hl u hu => by
       have := hU (e ⟨l, hl⟩) u hu
@@ -52,33 +53,6 @@ theorem repC_nontrivial {F : Type} [Field F] (L : Subgroup (GLV V)) (e : ↥L �
   apply repC_toHomUnits_injective L e
   ext v
   simp [h]
-
-theorem m_le_of_autRank [Finite V] {Γ A L : Subgroup (GLV V)} {m : ℕ}
-    (hs : OneCompSetting Γ A L m) {S : Type} [Group S] (e : ↥L ≃* S) {r : ℕ}
-    (hr : ∀ B : Subgroup (MulAut S), (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
-      (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ r) : m ≤ r := by
-  let ψ' : ↥A →* MulAut S :=
-    (MulAut.congr e).toMonoidHom.comp (CFSG.Quasithin.Background.Harris.OrdinaryProofs.oneCompConjHom hs)
-  have hinj' : Function.Injective ψ' :=
-    (MulAut.congr e).injective.comp
-      (CFSG.Quasithin.Background.Harris.OrdinaryProofs.oneCompConjHom_injective hs)
-  have hcard : Nat.card ψ'.range = 2 ^ m := by
-    rw [← hs.A_card]
-    exact (Nat.card_congr (MonoidHom.ofInjective hinj').toEquiv).symm
-  have hcomm : ∀ x ∈ ψ'.range, ∀ y ∈ ψ'.range, x * y = y * x := by
-    rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact hs.A_elem.1.is_comm.comm a b
-  have hsq : ∀ x ∈ ψ'.range, x * x = 1 := by
-    rintro _ ⟨a, rfl⟩
-    rw [← map_mul]
-    have := hs.A_elem.2 (a : GLV V) a.2
-    have h3 : a * a = 1 := Subtype.ext (by simpa [sq] using this)
-    rw [h3, map_one]
-  have := hr _ hcomm hsq
-  rw [hcard] at this
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
 
 theorem finrank_eq_mul_of_card [Finite V] {D : Type*} [Field D] [Module D V] {d : ℕ}
     (hD : Nat.card D = 2 ^ d) : Module.finrank (ZMod 2) V = d * Module.finrank D V := by

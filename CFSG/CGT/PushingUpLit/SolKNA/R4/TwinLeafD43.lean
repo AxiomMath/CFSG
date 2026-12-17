@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafGLR
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocal2
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafSL2Cent
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Core
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,7 +20,7 @@ theorem localD43_holds : LocalNoQ16Q16' fun F _ => LieModel F .trialityD4 0 3 1 
   have hm : LieModel ↥N .trialityD4 0 3 1 := LieModel.of_mulEquiv e.symm hF
   have hO : Nobq.OutTwoCyclic ↥N :=
     outTwoCyclic_trialityD4 (by decide)
-      (Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide))
+      (LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide))
   obtain ⟨D, Ō, M, hDC, hŌD, hMD, htM, hDn, hŌn, hŌodd, hDŌ, -, hM64⟩ :=
     Q16Q16.local_reduction N hC hO hK hK' h2 h2' hx hy hx' hy' hq hxt
   have htN : t ∈ N := (Subgroup.mem_inf.1 (hDC (hMD htM))).1
@@ -27,7 +29,7 @@ theorem localD43_holds : LocalNoQ16Q16' fun F _ => LieModel F .trialityD4 0 3 1 
     GH74.GLS.IVK.GHInv.exists_shape_D4 Nat.prime_three (by decide) hm _ htN'
   have hF₂ : Nat.card F₂ = 3 := by rw [hc₂, pow_one]
   have hF₁ : Nat.card F₁ = 27 := by rw [hc₁]; norm_num
-  have h3 : (3 : F₂) = 0 := LieType.HighestRoot.three_eq_zero hF₂
+  have h3 : (3 : F₂) = 0 := three_eq_zero_of_card hF₂
   have hzt : ((Sh.z : ↥N) : Y) = t := by rw [hz]
   let P := Q3Sh.toCentShape htN Sh hzt h3 (two_ne_zero_of_three h3)
   have hcomm := commute_of_normal_odd_two (C := N ⊓ Subgroup.centralizer ({t} : Set Y))

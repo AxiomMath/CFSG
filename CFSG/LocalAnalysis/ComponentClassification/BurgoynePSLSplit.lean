@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLThree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLCore
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public noncomputable section
 
@@ -510,3 +511,33 @@ theorem split_propAConclusionIn [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n
     rw [this, conjAut_scalar]
 
 end CFSG.ComponentClassification.Burgoyne.PSL
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Matrix
+open CFSG
+open CFSG.ComponentClassification.Burgoyne.PSL (compInd compInd_compl commute_compInd_compl)
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem kaU4S3_compInd_mul_self (I : Finset (Fin n)) :
+    compInd K I * compInd K I = compInd K I := by
+  rw [compInd, diagonal_mul_diagonal]
+  congr 1
+  funext i
+  by_cases hi : i ∈ I <;> simp [hi]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Matrix
+open CFSG
+open CFSG.ComponentClassification.Burgoyne.PSL (compInd compInd_compl commute_compInd_compl)
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem kaU4S3_compInd_transpose (I : Finset (Fin n)) : (compInd K I)ᵀ = compInd K I := by
+  rw [compInd, diagonal_transpose]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

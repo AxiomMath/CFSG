@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Recognition.LyonsAmalgamStage2
 public import CFSG.Sporadic.Recognition.LyonsAmalgamLines
 public import CFSG.Sporadic.Recognition.LyonsAmalgamExtOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 
 public section
@@ -17,20 +19,12 @@ variable {G : Type*} [Group G]
 
 theorem mem_TrN_of_conj [Finite G] {a b c g : G} (ha : g * a * g⁻¹ ∈ A3 a b c)
     (hb : g * b * g⁻¹ ∈ A3 a b c) (hc : g * c * g⁻¹ ∈ A3 a b c) : g ∈ TrN a b c := by
-  refine McLAS.mem_normalizer_closure (S := ({a, b, c} : Set G)) fun e he => ?_
+  refine GroupTheory.mem_normalizer_closure (s := ({a, b, c} : Set G)) fun e he => ?_
   have he' : e = a ∨ e = b ∨ e = c := by simpa using he
   rcases he' with rfl | rfl | rfl
   · exact ha
   · exact hb
   · exact hc
-
-theorem mem_normalizer_zpowers_of_conj [Finite G] {a g : G} (h : g * a * g⁻¹ ∈ zpowers a) :
-    g ∈ normalizer (zpowers a : Set G) := by
-  rw [zpowers_eq_closure]
-  exact McLAS.mem_normalizer_closure fun s hs => by
-    rw [Set.mem_singleton_iff] at hs
-    subst hs
-    simpa [zpowers_eq_closure] using h
 
 end Generic3
 
@@ -140,9 +134,9 @@ theorem LyData.trLines_eq_one_iff (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x�
   · intro h
     have h' := (lineHom_eq_one_iff (lineData_x S)
       (Subgroup.inclusion (D.TrN_le_permutingLines S) n)).1 h
-    exact mem_KN_iff.2 ⟨mem_normalizer_zpowers_of_conj (by simpa using h' 0),
-      mem_normalizer_zpowers_of_conj (by simpa using h' 1),
-      mem_normalizer_zpowers_of_conj (by simpa using h' 2)⟩
+    exact mem_KN_iff.2 ⟨mem_normalizer_zpowers_of_mem (by simpa using h' 0),
+      mem_normalizer_zpowers_of_mem (by simpa using h' 1),
+      mem_normalizer_zpowers_of_mem (by simpa using h' 2)⟩
   · intro h
     obtain ⟨ha, hb, hc⟩ := mem_KN_iff.1 h
     refine D.trLines_eq_of_linePerm S n (σ := 1) fun i => ?_
@@ -158,9 +152,6 @@ theorem swap_zero_one_apply : (swap (0 : Fin 3) 1) 0 = 1 ∧ (swap (0 : Fin 3) 1
 omit [Finite G] in
 theorem swap_one_two_apply : (swap (1 : Fin 3) 2) 0 = 0 ∧ (swap (1 : Fin 3) 2) 1 = 2 ∧
     (swap (1 : Fin 3) 2) 2 = 1 := by decide
-
-omit [Finite G] in
-theorem perm_fix_zero : ∀ σ : Perm (Fin 3), σ 0 = 0 → σ = 1 ∨ σ = swap 1 2 := by decide
 
 theorem LyData.trLines_surjective (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     Function.Surjective (D.trLines S) := by
@@ -238,7 +229,7 @@ theorem LyData.exists_mulEquiv_Tr (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x�
     · rw [hu2G]; exact Subgroup.subset_closure (by simp)
     · rw [hu3G]; exact Subgroup.subset_closure (by simp)
   have huN : (u : G) ∈ normalizer (zpowers (x₁ : G) : Set G) :=
-    mem_normalizer_zpowers_of_conj (by rw [hu1G]; exact mem_zpowers _)
+    mem_normalizer_zpowers_of_mem (by rw [hu1G]; exact mem_zpowers _)
   have hπu : D.trLines S ⟨(u : G), huTr⟩ = swap 1 2 := by
     refine D.trLines_eq_of_linePerm S _ fun i => ?_
     obtain ⟨e0, e1, e2⟩ := swap_one_two_apply
@@ -339,9 +330,9 @@ theorem LyData.exists_mulEquiv_Tr (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x�
               zpowers (![(x₁ : G), (x₂ : G), (x₃ : G)] 0) :=
             conj_mem_zpowers_of_mem_normalizer hq
           exact (lineData_x S).eq_of_mem hne h h'
-        rcases perm_fix_zero _ hz with h | h
+        rcases CFSG.Monster.B.TwoA.perm_three_fix_zero _ hz with h | h
         · exact absurd h h1'
-        · rcases perm_fix_zero _ (hfix qT) with h2 | h2
+        · rcases CFSG.Monster.B.TwoA.perm_three_fix_zero _ (hfix qT) with h2 | h2
           · exact absurd h2 h2'
           · rw [h, h2]
     · intro x

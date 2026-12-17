@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LemmaBDefs
 import CFSG.GH74.KGroups.A6
 import CFSG.GH74.KGroups.A7
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,14 +49,6 @@ def quotientCenterAut (G : Type*) [Group G] : MulAut G →* MulAut (G ⧸ Subgro
   map_one' := by ext ⟨x⟩; rfl
   map_mul' φ ψ := by ext ⟨x⟩; rfl
 
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a b z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g : G, ⁅z, g⁆ = 1 := fun g =>
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hz g).symm
-  have h2 : ∀ g : G, ⁅g, w⁆ = 1 := fun g =>
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hw g)
-  simp [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_eq_mul_conj, h1, h2]
-
 theorem mem_centralizer_of_quotientCenterAut_eq_one {X : Type} [Group X] {L : Subgroup X}
     (hL : commutator ↥L = ⊤) {u : X} (hu : u ∈ Subgroup.normalizer (L : Set X))
     (h : quotientCenterAut ↥L (L.normalizerMonoidHom ⟨u, hu⟩) = 1) :
@@ -70,7 +63,7 @@ theorem mem_centralizer_of_quotientCenterAut_eq_one {X : Type} [Group X] {L : Su
     obtain ⟨z₂, hz₂, e₂⟩ : ∃ z ∈ Subgroup.center ↥L, c l₂ = l₂ * z :=
       ⟨_, h1 l₂, (mul_inv_cancel_left _ _).symm⟩
     rw [map_commutatorElement, e₁, e₂]
-    exact commutatorElement_mul_central hz₁ hz₂
+    exact commutatorElement_mul_center hz₁ hz₂
   have h3 : ∀ l : ↥L, c l = l := by
     have hle : commutator ↥L ≤ MonoidHom.eqLocus (c : ↥L →* ↥L) (MonoidHom.id ↥L) :=
       Subgroup.commutator_le.2 fun a _ b _ => h2 a b

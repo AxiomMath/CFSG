@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -85,7 +86,7 @@ theorem sixHom_surjective (Z : Subgroup Γ) (pt : Fin 6 → α) (hpt : Function.
   have hcl : Subgroup.closure ({finRotate 6, Equiv.swap 0 (finRotate 6 0)} :
       Set (Equiv.Perm (Fin 6))) = ⊤ :=
     Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 6) isCycle_finRotate
-      support_finRotate 0
+      supportFinset_finRotate 0
   have hr0 : finRotate 6 0 = 1 := by decide
   rw [hr0] at hcl
   rw [← MonoidHom.range_eq_top, eq_top_iff, ← hcl, Subgroup.closure_le]

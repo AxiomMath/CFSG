@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalY
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalVTwoPrelim
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LieType.BorelTits.Basic_4
 
 public section
 
@@ -208,7 +210,7 @@ theorem commutator_mem_tD_of_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     exact (mem_normalizer_iff.1 hwV _).1 ⟨y, hy, rfl⟩
   have hα : ∀ y ∈ d.leviShort, h.act ⟨_, hwC⟩ y * y⁻¹ ∈ d.D := by
     intro y hy
-    have h1 := hwE.2 _ ⟨y, mem_sup_right hy, rfl⟩
+    have h1 := hwE.2 _ ⟨y, Subgroup.mem_sup_right hy, rfl⟩
     rw [show (e * k * e⁻¹ * k⁻¹) * L.subtype y * (e * k * e⁻¹ * k⁻¹)⁻¹ * (L.subtype y)⁻¹ =
       ((h.act ⟨_, hwC⟩ y * y⁻¹ : L) : G) by
         rw [Subgroup.coe_mul, h.coe_act_apply, Subgroup.coe_inv]; rfl] at h1
@@ -217,7 +219,7 @@ theorem commutator_mem_tD_of_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
   rw [eq_one_of_mem_J₁_of_two d hq hj, mul_one] at hnj
   obtain ⟨c, hc, hwc⟩ := h.exists_mul_zpowers_of_act_eq_conj d hwC hnj
   rw [hwc]
-  exact mul_mem (mem_sup_left ⟨n, hn, rfl⟩) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left ⟨n, hn, rfl⟩) (Subgroup.mem_sup_right hc)
 
 theorem two_core_C₁_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hq : 2 ^ f = 2) :
     CoreC₁ d t := by
@@ -244,8 +246,8 @@ theorem two_core_C₁_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hq
   have hxH : x ∈ normalizer ((d.V.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) := by
     have hxtV : x * t * x⁻¹ ∈ d.V.map L.subtype ⊔ zpowers t := by
       rw [hxt']
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hz)
-    refine mem_normalizer_fintype (conj_mem_sup (fun v hv => mem_sup_left ?_) fun n hn => ?_)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hz)
+    refine mem_normalizer_fintype (conj_mem_sup (fun v hv => Subgroup.mem_sup_left ?_) fun n hn => ?_)
     · rw [← mem_centralizer_iff.1 hxV v hv, mul_inv_cancel_right]
       exact hv
     · obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hn
@@ -297,7 +299,7 @@ theorem two_core_C₁_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hq
   set α := leviAct d x hN hD with hαdef
   have hU : ∀ a : d.Γ, ((α ⟨d.x₁ a, d.x₁_mem_leviShort a⟩ : d.leviShort) : L) ∈ d.U₁ := by
     intro a
-    obtain ⟨c, n, hn, hcn⟩ := hconj (d.x₁ a) (mem_sup_right (d.x₁_mem_leviShort a))
+    obtain ⟨c, n, hn, hcn⟩ := hconj (d.x₁ a) (Subgroup.mem_sup_right (d.x₁_mem_leviShort a))
       (d.M_le_centralizer_Y (d.U₁_le_M (d.x₁_mem_U₁ a)))
     have h1 := leviAct_eq_of_mem d hN hD ⟨d.x₁ a, d.x₁_mem_leviShort a⟩
       ⟨d.x₁ (c + a), d.x₁_mem_leviShort _⟩ (by
@@ -314,7 +316,7 @@ theorem two_core_C₁_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hq
   have hJ : ∀ j (hj : j ∈ d.J₆),
       ((α ⟨j, d.J₆_le_leviShort hj⟩ : d.leviShort) : L) * j⁻¹ ∈ d.U₁ := by
     intro j hj
-    obtain ⟨c, n, hn, hcn⟩ := hconj j (mem_sup_right (d.J₆_le_leviShort hj)) (hJY hj.1)
+    obtain ⟨c, n, hn, hcn⟩ := hconj j (Subgroup.mem_sup_right (d.J₆_le_leviShort hj)) (hJY hj.1)
     have h1 := leviAct_eq_of_mem d hN hD ⟨j, d.J₆_le_leviShort hj⟩
       ⟨d.x₁ c * j, mul_mem (d.x₁_mem_leviShort c) (d.J₆_le_leviShort hj)⟩ (by
         change ((d.x₁ c * j : L) : G)⁻¹ * (x * ((j : L) : G) * x⁻¹) ∈ _
@@ -330,11 +332,11 @@ theorem two_core_C₁_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hq
   obtain ⟨s, hs, hsα⟩ := d.exists_conj_eq_of_trivial_on_borel α (leviAct_injective d hN hD) hU hJ
   set e := (s : G) * x with hedef
   have hsH : (s : G) ∈ normalizer ((d.V.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) :=
-    (h.N₀_le_kernel_V d ⟨s, mem_sup_right hs, rfl⟩).1.1
+    (h.N₀_le_kernel_V d ⟨s, Subgroup.mem_sup_right hs, rfl⟩).1.1
   have heH : e ∈ normalizer ((d.V.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) :=
     mul_mem hsH hxH
   have heV : e ∈ centralizer ((d.V.map L.subtype : Subgroup G) : Set G) :=
-    mul_mem (h.N₀_le_kernel_V d ⟨s, mem_sup_right hs, rfl⟩).1.2 hxV
+    mul_mem (h.N₀_le_kernel_V d ⟨s, Subgroup.mem_sup_right hs, rfl⟩).1.2 hxV
   have htriv : ∀ y : L, y ∈ d.leviShort → e * (y : G) * e⁻¹ * (y : G)⁻¹ ∈ d.D.map L.subtype := by
     intro y hy
     obtain ⟨n, hn, hne⟩ := leviAct_spec d hN hD ⟨y, hy⟩
@@ -391,7 +393,7 @@ theorem two_core_C₁_two (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hq
       exact ⟨e, ⟨heH, heV⟩, h.commutator_mem_tD_of_two d hq heH htriv, het⟩
   obtain ⟨h1, -, h3, h4, h5⟩ := hc.two_core (h.isPGroup_tD d) (h.tD_le_kernel_V d)
     (h.normalizer_tV_le_normalizer_tD d) hmax hQtr
-  rw [CoreC₁, yamadaC₁, pCoreOf_two_eq_oTwo_D4]
+  rw [CoreC₁, yamadaC₁, G2.pCoreOf_two_eq_oTwo]
   refine ⟨h1, h3, h4, fun g hg => ?_⟩
   obtain ⟨c, hc', x', hx', rfl⟩ := h5 g hg
   rw [h.normalizer_tV_inf_centralizer d] at hc'

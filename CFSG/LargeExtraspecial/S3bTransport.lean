@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S3Basic
 public import CFSG.LargeExtraspecial.Types
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,10 +27,10 @@ theorem commSpace_eq_map_of_intertwine (φ : V ≃ₗ[ZMod 2] V') {t : V ≃ₗ[
   constructor
   · rintro ⟨v', rfl⟩
     refine ⟨t (φ.symm v') - φ.symm v', sub_mem_commSpace t _, ?_⟩
-    rw [LinearEquiv.coe_coe, map_sub, ← ht, LinearEquiv.apply_symm_apply]
+    rw [LinearEquiv.coe_toLinearMap, map_sub, ← ht, LinearEquiv.apply_symm_apply]
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
-    exact ⟨φ v, by rw [ht, LinearEquiv.coe_coe, map_sub]⟩
+    exact ⟨φ v, by rw [ht, LinearEquiv.coe_toLinearMap, map_sub]⟩
 
 theorem iso_of_intertwine (φ : V ≃ₗ[ZMod 2] V') (hφ : ∀ v, q' (φ v) = q v)
     {t : V ≃ₗ[ZMod 2] V} {t' : V' ≃ₗ[ZMod 2] V'} (ht : ∀ v, t' (φ v) = φ (t v))
@@ -65,7 +66,7 @@ theorem isTypeA_of_intertwine (φ : V ≃ₗ[ZMod 2] V') (hφ : ∀ v, q' (φ v)
     fun x hx => ?_⟩
   rw [commSpace_eq_map_of_intertwine φ ht] at hx
   obtain ⟨y, hy, rfl⟩ := hx
-  rw [LinearEquiv.coe_coe, hφ]
+  rw [LinearEquiv.coe_toLinearMap, hφ]
   exact hsing y hy
 
 theorem isTypeC_of_intertwine (φ : V ≃ₗ[ZMod 2] V') (hφ : ∀ v, q' (φ v) = q v)
@@ -228,3 +229,30 @@ theorem isTypeAOn_conj {h : G} (hh : h ∈ S.M) {m : S.M} {l : ℕ} (hm : S.IsTy
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open Subgroup
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G] (S : Setting G) {g : G}
+
+omit [Finite G] in
+public theorem conj_mem_Dl {m : G} (hmM : m ∈ S.M) (hmx : Commute m (g * S.z * g⁻¹)) {d : G}
+    (hd : d ∈ S.QG ⊓ S.Qa g) : m * d * m⁻¹ ∈ S.QG ⊓ S.Qa g := by
+  have hmT : m ∈ (S.conjBy g).M := mem_centralizer_singleton_iff.mpr hmx.eq
+  exact ⟨S.conj_mem_QG hmM hd.1, (S.conjBy g).conj_mem_QG hmT hd.2⟩
+
+end CFSG.GF2Type.SmithTypeE.E7
+
+namespace CFSG.GF2Type.Smith1979.IdxFour
+open Subgroup
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LargeExtraspecial.Setting.conj_mem_Qa_of_commute_asc (S : Setting G) {g m x : G}
+    (hm : m * (g * S.z * g⁻¹) = (g * S.z * g⁻¹) * m) (hx : x ∈ S.Qa g) : m * x * m⁻¹ ∈ S.Qa g :=
+  (S.conjBy g).conj_mem_QG (mem_centralizer_singleton_iff.mpr hm) hx
+
+end CFSG.GF2Type.Smith1979.IdxFour

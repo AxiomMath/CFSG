@@ -1,9 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcSp6Cert
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcHyp
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.CoverUnique
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcU6
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.LocalComp.ExcSp6.Facts
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcSp6Inputs
 
 public section
 
@@ -239,7 +242,7 @@ theorem fusion_facts (hC : CensusChecks) :
         exact Or.inr (Or.inr ⟨_, hg, hmem⟩)
   · have e : tReps.zip (repSizes 276 (listTables tGens) (listTables (tGens.map (·⁻¹)))
         (tReps.map toTable) 600) = tReps.map fun r => (r, tSize r) := by
-      rw [repSizes, List.map_map, ExcU6.zip_map_self]
+      rw [repSizes, List.map_map, zip_map_self]
       rfl
     rw [e, List.all_map, List.all_eq_true] at hsz
     intro r hr
@@ -445,7 +448,7 @@ theorem exists_conj_le_of_card_le' {K S X : Subgroup (Equiv.Perm (Fin 276))} (hS
     intro R hR
     rw [hcardS, ← Subgroup.card_map_of_injective K.subtype_injective]
     exact hmax _ (by rintro _ ⟨y, -, rfl⟩; exact y.2) (hR.map K.subtype)
-  obtain ⟨c, hc⟩ := ExcU6.exists_conj_le_of_card_le hS' hmax' hX'
+  obtain ⟨c, hc⟩ := exists_conj_le_of_card_le hS' hmax' hX'
   refine ⟨c, c.2, fun x hx => ?_⟩
   have := hc ⟨x, hXK hx⟩ (Subgroup.mem_subgroupOf.2 hx)
   rw [Subgroup.mem_subgroupOf] at this
@@ -727,7 +730,7 @@ theorem exc213_PSp_three_of
 
 theorem exc213_PSp_three :
     Exc213 .PSp 3 :=
-  exc213_PSp_three_of ⟨ExcSp6.census_arr_check, ExcSp6.census_chain_check,
-    ExcSp6.census_cover_check, ExcSp6.census_fusion_check, ExcSp6.census_deriv_check⟩
+  exc213_PSp_three_of ⟨CertificateChecks.KernelLC.ExcSp6.arr_check, CertificateChecks.KernelLC.ExcSp6.chain_check,
+    CertificateChecks.KernelLC.ExcSp6.cover_check, CertificateChecks.KernelLC.ExcSp6.fusion_check, CertificateChecks.KernelLC.ExcSp6.deriv_check⟩
 
 end CFSG.ComponentClassification.RankTwoClassical

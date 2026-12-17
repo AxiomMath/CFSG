@@ -28,7 +28,6 @@ public import CFSG.GH74.E2.KTables
 public import CFSG.GH74.E2.NoM12
 public import CFSG.GH74.E2.Ext2
 public import CFSG.GH74.E2.Tools
-public import CFSG.GH74.E2.SDExtCert
 public import CFSG.GH74.E2.SD16Cert
 public meta import Mathlib
 public meta import CFSG.CharacterTheory.Semidihedral.Model

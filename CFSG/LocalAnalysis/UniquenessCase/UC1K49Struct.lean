@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec18.Item18ResProofAlt1C
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7LemmaS
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,16 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conjugate_conjugate (L : Subgroup G) (y x : G) :
-    CFSG.conjugate (CFSG.conjugate L y) x = CFSG.conjugate L (y * x) := by
-  have h : (MulAut.conj x⁻¹).toMonoidHom.comp (MulAut.conj y⁻¹).toMonoidHom =
-      (MulAut.conj (y * x)⁻¹).toMonoidHom := by
-    ext z
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-    group
-  rw [CFSG.conjugate, CFSG.conjugate, CFSG.conjugate, Subgroup.map_map, h]
 
 omit [Finite G] in
 theorem conjugate_le_of_mem_normalizer {H L : Subgroup G} (hLH : L ≤ H) {x : G}
@@ -78,7 +72,7 @@ theorem pCoreOf_le_normalizer_of_mem_oTwoComponentsIn {H L : Subgroup G}
       Subgroup.normalizer
         (CFSG.inSubgroup CFSG.perfectResidual (L ⊔ CFSG.Open.pCoreOf 2 H) : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.perfectResidual (L ⊔ CFSG.Open.pCoreOf 2 H : Subgroup G)))
   rw [hres] at hnorm
   exact le_sup_right.trans hnorm
@@ -169,11 +163,11 @@ theorem le_normalizer_I {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) :
       refine iSup_le fun y => ?_
       have h1 : (CFSG.conjugate L (y : G)).map (MulAut.conj x).toMonoidHom =
           CFSG.conjugate L ((y : G) * x⁻¹) := by
-        simpa only [CFSG.conjugate, inv_inv] using conjugate_conjugate L (y : G) x⁻¹
+        simpa only [CFSG.conjugate, inv_inv] using GF2Type.CenterFour.cj_conj_conj L (y : G) x⁻¹
       rw [h1]
       exact le_iSup (fun z : X => CFSG.conjugate L (z : G))
         ⟨(y : G) * x⁻¹, X.mul_mem y.2 (X.inv_mem hx)⟩
-    exact CFSG.RankThree.PartTwo.Sec18.Item18ResProof.mem_normalizer_of_map_conj_le key
+    exact mem_normalizer_of_map_le key
   rw [h.H_eq]
   exact sup_le (sup_le hX hL) hQ
 
@@ -183,13 +177,6 @@ theorem commutator_I_eq {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) : ⁅I,
   exact CFSG.Quasithin.A3.commutator_iSup_eq_of_perfect _
     fun x => CFSG.RankThree.PartTwo.Sec18.commutator_eq_of_mem_oTwoComponentsIn
       (conjugate_mem_oTwoComponentsIn h.L_mem (h.X_le x.2))
-
-omit [Finite G] in
-theorem conjugate_one (L : Subgroup G) : CFSG.conjugate L (1 : G) = L := by
-  rw [CFSG.conjugate]
-  have : (MulAut.conj (1 : G)⁻¹).toMonoidHom = MonoidHom.id G := by
-    ext z; simp
-  rw [this, Subgroup.map_id]
 
 theorem commutator_conjugate_le {H X L Q I : Subgroup G} (h : Setup49 H X L Q I)
     {x y : G} (hx : x ∈ X) (hy : y ∈ X)
@@ -221,8 +208,8 @@ private theorem conjugate_sq_ne_conjugate_of_ne {L : Subgroup G} {x : G}
     CFSG.conjugate L (x ^ 2) ≠ CFSG.conjugate L x := by
   intro hc
   have h1 := congrArg (fun K => CFSG.conjugate K x⁻¹) hc
-  rw [conjugate_conjugate, conjugate_conjugate] at h1
-  rw [mul_inv_cancel, conjugate_one] at h1
+  rw [GF2Type.CenterFour.cj_conj_conj, GF2Type.CenterFour.cj_conj_conj] at h1
+  rw [mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h1
   have hxe : x ^ 2 * x⁻¹ = x := by rw [pow_two, mul_assoc, mul_inv_cancel, mul_one]
   rw [hxe] at h1
   exact hneL h1
@@ -232,7 +219,7 @@ theorem exists_generator49 {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) :
       CFSG.conjugate L (x ^ 2) ≠ L ∧
       CFSG.conjugate L (x ^ 2) ≠ CFSG.conjugate L x := by
   obtain ⟨x, hxX, hxN⟩ := by
-    simpa only [_root_.IsConcreteLE.le_iff, not_forall, not_imp] using h.X_nle
+    simpa only [_root_.IsMemLE.le_iff_mem_imp_mem, not_forall, not_imp] using h.X_nle
   have hx1 : x ≠ 1 := by rintro rfl; exact hxN (Subgroup.one_mem _)
   have hord : orderOf x ∣ 3 := by
     have := Subgroup.orderOf_dvd_natCard X hxX
@@ -268,32 +255,6 @@ theorem exists_generator49 {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) :
   exact ⟨x, hxX, hgen, hneL, hneL2, hne2⟩
 
 omit [Finite G] in
-theorem mem_sup_of_le_normalizer {s t : Subgroup G}
-    (h : s ≤ Subgroup.normalizer (t : Set G)) {x : G} :
-    x ∈ s ⊔ t ↔ ∃ y ∈ s, ∃ z ∈ t, y * z = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, t.one_mem, by simp⟩
-      · exact ⟨1, s.one_mem, x, hx, by simp⟩
-    · exact ⟨1, s.one_mem, 1, t.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      have hy₂' : y₂⁻¹ ∈ Subgroup.normalizer (t : Set G) :=
-        (Subgroup.normalizer _).inv_mem (h hy₂)
-      have hz : y₂⁻¹ * z₁ * y₂ ∈ t := by
-        simpa using ((Subgroup.mem_normalizer_iff.mp hy₂') z₁).mp hz₁
-      refine ⟨y₁ * y₂, s.mul_mem hy₁ hy₂, (y₂⁻¹ * z₁ * y₂) * z₂,
-        t.mul_mem hz hz₂, by group⟩
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      have hz' : y * z⁻¹ * y⁻¹ ∈ t :=
-        ((Subgroup.mem_normalizer_iff.mp (h hy)) z⁻¹).mp (t.inv_mem hz)
-      refine ⟨y⁻¹, s.inv_mem hy, y * z⁻¹ * y⁻¹, hz', by group⟩
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
-omit [Finite G] in
 theorem center_bar2_eq_bot {L : Subgroup G} (halt : IsAlt (Bar2 L) 5) :
     Subgroup.center (Bar2 L) = ⊥ := by
   obtain ⟨e⟩ := halt
@@ -311,16 +272,6 @@ theorem center_bar2_eq_bot {L : Subgroup G} (halt : IsAlt (Bar2 L) 5) :
   have := h hz'
   rw [Subgroup.mem_bot] at this
   exact e.injective (by simpa using this)
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff {L : Subgroup G} {x : G} (hx : x ∈ L) :
-    x ∈ CFSG.Open.pCoreOf 2 L ↔ (⟨x, hx⟩ : L) ∈ CFSG.pCore 2 L := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rwa [← this]
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
 
 omit [Finite G] in
 theorem map_quotient_eq_bot_of_odd_of_isAlt {L M : Subgroup G}
@@ -360,24 +311,6 @@ theorem le_pCoreOf_of_odd_of_isAlt {L M : Subgroup G}
     _ ≤ Subgroup.map L.subtype (CFSG.pCore 2 L) := Subgroup.map_mono hle
     _ = CFSG.Open.pCoreOf 2 L := rfl
 
-theorem inf_eq_bot_of_odd_of_isPGroup {A B : Subgroup G} (hAodd : Odd (Nat.card ↥A))
-    (hB : IsPGroup 2 ↥B) : A ⊓ B = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card ↥(A ⊓ B)) :=
-    Odd.of_dvd_nat hAodd (Subgroup.card_dvd_of_le inf_le_left)
-  have hAB : IsPGroup 2 ↥(A ⊓ B) := hB.to_le inf_le_right
-  rcases (IsPGroup.iff_card (p := 2) (G := ↥(A ⊓ B))).mp hAB with ⟨n, hn⟩
-  have hn0 : n = 0 := by
-    cases n with
-    | zero => rfl
-    | succ m =>
-      exfalso
-      rw [pow_succ] at hn
-      rw [hn] at hodd
-      exact (Nat.not_odd_iff_even.mpr ⟨2 ^ m, by ring⟩) hodd
-  rw [hn0, pow_zero] at hn
-  exact Subgroup.card_eq_one.mp hn
-
 theorem commutator_eq_bot_of_odd_of_isAlt {K H N : Subgroup G}
     (hKH : K ≤ H) (hKsub : (K.subgroupOf H).IsSubnormal) (hKperf : ⁅K, K⁆ = K)
     (halt : IsAlt (Bar2 K) 5) (hNH : N ≤ H) (hNn : (N.subgroupOf H).Normal)
@@ -396,7 +329,7 @@ theorem commutator_eq_bot_of_odd_of_isAlt {K H N : Subgroup G}
       Odd.of_dvd_nat hNodd (Subgroup.card_dvd_of_le inf_le_right)
     have hle : K ⊓ N ≤ CFSG.Open.pCoreOf 2 K :=
       le_pCoreOf_of_odd_of_isAlt inf_le_left hnorm hodd halt
-    have h := inf_eq_bot_of_odd_of_isPGroup hodd
+    have h := uc22p2214_inf_eq_bot_of_odd hodd
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
     rwa [inf_eq_left.mpr hle] at h
   have hleK : ⁅K, N⁆ ≤ K := by
@@ -556,7 +489,7 @@ private theorem exists_factor_mem_conjugates {H X L Q I : Subgroup G} (h : Setup
       refine iSup_le fun y => iSup_le fun hy => ?_
       have hy' : y ∈ Subgroup.zpowers x := hgen ▸ hy
       rcases mem_zpowers_of_orderOf_eq_three hord3 hy' with rfl | rfl | rfl
-      · rw [conjugate_one]
+      · rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
         exact (le_sup_left : L ≤ L ⊔ L1).trans le_sup_left
       · exact (le_sup_right : L1 ≤ L ⊔ L1).trans le_sup_left
       · exact le_sup_right
@@ -564,17 +497,17 @@ private theorem exists_factor_mem_conjugates {H X L Q I : Subgroup G} (h : Setup
       · exact conjugate_le_I h hxX
       · exact conjugate_le_I h hx2X
   have hL0NL1 : L ≤ Subgroup.normalizer (L1 : Set G) := by
-    simpa only [conjugate_one] using
-      conjugate_normalize_of_ne h X.one_mem hxX (by rw [conjugate_one]; exact Ne.symm hneL)
+    simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using
+      conjugate_normalize_of_ne h X.one_mem hxX (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm hneL)
   have hL0NL2 : L ≤ Subgroup.normalizer (L2 : Set G) := by
-    simpa only [conjugate_one] using
-      conjugate_normalize_of_ne h X.one_mem hx2X (by rw [conjugate_one]; exact Ne.symm hneL2)
+    simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using
+      conjugate_normalize_of_ne h X.one_mem hx2X (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm hneL2)
   have hL1NL2 : L1 ≤ Subgroup.normalizer (L2 : Set G) :=
     conjugate_normalize_of_ne h hxX hx2X (Ne.symm hne2)
   have hsN : L ⊔ L1 ≤ Subgroup.normalizer (L2 : Set G) := sup_le hL0NL2 hL1NL2
   have hi' : i ∈ (L ⊔ L1) ⊔ L2 := by rw [← hI3]; exact hi
-  obtain ⟨y, hy, l2, hl2, hy_eq⟩ := (mem_sup_of_le_normalizer hsN).mp hi'
-  obtain ⟨l0, hl0, l1, hl1, hl_eq⟩ := (mem_sup_of_le_normalizer hL0NL1).mp hy
+  obtain ⟨y, hy, l2, hl2, hy_eq⟩ := (mem_sup_iff_mul_of_le_normalizer hsN).mp hi'
+  obtain ⟨l0, hl0, l1, hl1, hl_eq⟩ := (mem_sup_iff_mul_of_le_normalizer hL0NL1).mp hy
   exact ⟨l0, hl0, l1, hl1, l2, hl2, by rw [← hy_eq, ← hl_eq]⟩
 
 private theorem commutator_left_mem_pCoreOf {H X L Q I : Subgroup G} (h : Setup49 H X L Q I)
@@ -590,13 +523,13 @@ private theorem commutator_left_mem_pCoreOf {H X L Q I : Subgroup G} (h : Setup4
   intro m hm
   have h1 : ⁅l1, m⁆ ∈ Q := by
     have hle : ⁅CFSG.conjugate L x, L⁆ ≤ Q := by
-      simpa only [conjugate_one] using
-        commutator_conjugate_le h hxX X.one_mem (by rw [conjugate_one]; exact hneL)
+      simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using
+        commutator_conjugate_le h hxX X.one_mem (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact hneL)
     exact (Subgroup.commutator_le.mp hle) l1 hl1 m hm
   have h2 : ⁅l2, m⁆ ∈ Q := by
     have hle : ⁅CFSG.conjugate L (x ^ 2), L⁆ ≤ Q := by
-      simpa only [conjugate_one] using
-        commutator_conjugate_le h hx2X X.one_mem (by rw [conjugate_one]; exact hneL2)
+      simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using
+        commutator_conjugate_le h hx2X X.one_mem (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact hneL2)
     exact (Subgroup.commutator_le.mp hle) l2 hl2 m hm
   exact commutator_first_mem hQn hl0H hl1H h1 h2 (hkey m (le_I h hm))
 
@@ -613,8 +546,8 @@ private theorem commutator_middle_mem_pCoreOf {H X L Q I : Subgroup G} (h : Setu
   intro m hm
   have h0 : ⁅l0, m⁆ ∈ Q := by
     have hle : ⁅L, CFSG.conjugate L x⁆ ≤ Q := by
-      simpa only [conjugate_one] using
-        commutator_conjugate_le h X.one_mem hxX (by rw [conjugate_one]; exact Ne.symm hneL)
+      simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using
+        commutator_conjugate_le h X.one_mem hxX (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm hneL)
     exact (Subgroup.commutator_le.mp hle) l0 hl0 m hm
   have h2 : ⁅l2, m⁆ ∈ Q := by
     have hle : ⁅CFSG.conjugate L (x ^ 2), CFSG.conjugate L x⁆ ≤ Q :=
@@ -635,8 +568,8 @@ private theorem commutator_right_mem_pCoreOf {H X L Q I : Subgroup G} (h : Setup
   intro m hm
   have h0 : ⁅l0, m⁆ ∈ Q := by
     have hle : ⁅L, CFSG.conjugate L (x ^ 2)⁆ ≤ Q := by
-      simpa only [conjugate_one] using
-        commutator_conjugate_le h X.one_mem hx2X (by rw [conjugate_one]; exact Ne.symm hneL2)
+      simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using
+        commutator_conjugate_le h X.one_mem hx2X (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm hneL2)
     exact (Subgroup.commutator_le.mp hle) l0 hl0 m hm
   have h1 : ⁅l1, m⁆ ∈ Q := by
     have hle : ⁅CFSG.conjugate L x, CFSG.conjugate L (x ^ 2)⁆ ≤ Q :=
@@ -666,7 +599,7 @@ theorem mem_pCoreOf_of_commutator_mem {H X L Q I : Subgroup G} (h : Setup49 H X 
   have hc2 :=
     commutator_right_mem_pCoreOf h hxX hl0 hl1 hl2 hneL2 hne2 (hLH hl0) (hL1H hl1) hkey
   have hLinfQ : L ⊓ Q = CFSG.Open.pCoreOf 2 L := by
-    simpa only [conjugate_one] using conjugate_inf_pCoreOf_eq h (X.one_mem : (1 : G) ∈ X)
+    simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using conjugate_inf_pCoreOf_eq h (X.one_mem : (1 : G) ∈ X)
   have hL1infQ : CFSG.conjugate L x ⊓ Q = CFSG.Open.pCoreOf 2 (CFSG.conjugate L x) :=
     conjugate_inf_pCoreOf_eq h hxX
   have hL2infQ : CFSG.conjugate L (x ^ 2) ⊓ Q =
@@ -685,15 +618,8 @@ theorem I_le_normalizer_L {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) :
   refine iSup_le fun y => ?_
   by_cases hy : CFSG.conjugate L (y : G) = L
   · rw [hy]; exact Subgroup.le_normalizer
-  · simpa only [conjugate_one] using
-      conjugate_normalize_of_ne h y.2 X.one_mem (by rw [conjugate_one]; exact hy)
-
-omit [Finite G] in
-theorem conjugate_pow_eq_of_conjugate_eq {K : Subgroup G} {a : G}
-    (ha : CFSG.conjugate K a = K) (j : ℕ) : CFSG.conjugate K (a ^ j) = K := by
-  induction j with
-  | zero => rw [pow_zero, conjugate_one]
-  | succ j ih => rw [pow_succ, ← conjugate_conjugate, ih, ha]
+  · simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using
+      conjugate_normalize_of_ne h y.2 X.one_mem (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact hy)
 
 omit [Finite G] in
 private theorem commutator_mem_of_factor_sup {I Q : Subgroup G} {N : Subgroup G}
@@ -732,13 +658,13 @@ private theorem odd_normal_inf_sup_pCoreOf_eq_bot {H X L Q I : Subgroup G}
     rw [h.Q_eq]; exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hINQ : I ≤ Subgroup.normalizer (Q : Set G) := hI_le_H.trans hQnorm
   have hQ2 : IsPGroup 2 ↥Q := by rw [h.Q_eq]; exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
-  have hNQinf : N ⊓ Q = ⊥ := inf_eq_bot_of_odd_of_isPGroup hNodd hQ2
+  have hNQinf : N ⊓ Q = ⊥ := uc22p2214_inf_eq_bot_of_odd hNodd hQ2
   rw [eq_bot_iff]
   intro n hn
   rw [Subgroup.mem_bot]
   have hnN : n ∈ N := (Subgroup.mem_inf.mp hn).1
   have hnIQ : n ∈ I ⊔ Q := (Subgroup.mem_inf.mp hn).2
-  obtain ⟨i, hiI, q, hqQ, hiq⟩ := (mem_sup_of_le_normalizer hINQ).mp hnIQ
+  obtain ⟨i, hiI, q, hqQ, hiq⟩ := (mem_sup_iff_mul_of_le_normalizer hINQ).mp hnIQ
   have hiQ : i ∈ Q := mem_pCoreOf_of_commutator_mem h hiI
     (commutator_mem_of_factor_sup hIcent hINQ hnN hiI hqQ hiq)
   have hnQ : n ∈ Q := hiq ▸ Q.mul_mem hiQ hqQ
@@ -758,7 +684,7 @@ private theorem card_quotient_le_card_X {H X L Q I : Subgroup G} (h : Setup49 H 
     obtain ⟨h', rfl⟩ := QuotientGroup.mk'_surjective Q' z
     have hh' : (h' : G) ∈ X ⊔ (I ⊔ Q) := by
       rw [sup_comm]; rw [← hHX]; exact h'.2
-    obtain ⟨x, hx, q, hq, hxq⟩ := (mem_sup_of_le_normalizer hXnorm).mp hh'
+    obtain ⟨x, hx, q, hq, hxq⟩ := (mem_sup_iff_mul_of_le_normalizer hXnorm).mp hh'
     refine ⟨⟨x, hx⟩, ?_⟩
     have hqQ' : (⟨q, hIQs hq⟩ : ↥H) ∈ Q' := by
       rw [hQ']; exact Subgroup.mem_subgroupOf.mpr hq
@@ -851,9 +777,9 @@ private theorem conjugate_eq_of_mul_inv_pow_mem {L : Subgroup G} {N : Subgroup G
     have := (Subgroup.normalizer _).inv_mem (hNL hnN)
     rw [CFSG.conjugate]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mp this
-  have hnj : CFSG.conjugate L (n ^ j) = L := conjugate_pow_eq_of_conjugate_eq hLn j
+  have hnj : CFSG.conjugate L (n ^ j) = L := OddStandard.SmallF3.Omega.l34g_conj_pow_of_conj hLn j
   have hxeq : x = (x * (n ^ j)⁻¹) * n ^ j := by group
-  rw [hxeq, ← conjugate_conjugate L (x * (n ^ j)⁻¹) (n ^ j), hq, hnj]
+  rw [hxeq, ← GF2Type.CenterFour.cj_conj_conj L (x * (n ^ j)⁻¹) (n ^ j), hq, hnj]
 
 omit [Finite G] in
 private theorem pi_image_ne_one_of_inf_eq_bot {H Q I : Subgroup G} {N : Subgroup G}

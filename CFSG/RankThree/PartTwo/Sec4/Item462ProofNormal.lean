@@ -117,7 +117,7 @@ theorem mem_normalizer_of_list
     set E := L.map ρ ⊓ A.map ρ with hE
     have hZnX : (Subgroup.zpowers (ρ a)).Normal :=
       Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr haZX)
-    have hAeX : CFSG.Assembly.IsElemAbelian 3 (A.map ρ) := isElemAbelian_map' ρ hAe
+    have hAeX : CFSG.Assembly.IsElemAbelian 3 (A.map ρ) := StandardType.ExcFrames.isElemAbelian_map_frame ρ hAe
     have hEe : CFSG.Assembly.IsElemAbelian 3 E :=
       ⟨⟨⟨fun x y => Subtype.ext (show (x : G ⧸ N) * y = y * x from
         congrArg (Subtype.val : A.map ρ → G ⧸ N)
@@ -151,14 +151,14 @@ theorem mem_normalizer_of_list
       rw [← hAEZ, hAc] at h
       omega
     set E' := E.map σ.toMonoidHom with hE'
-    have hE'e : CFSG.Assembly.IsElemAbelian 3 E' := isElemAbelian_map' _ hEe
+    have hE'e : CFSG.Assembly.IsElemAbelian 3 E' := StandardType.ExcFrames.isElemAbelian_map_frame _ hEe
     have hE'c : Nat.card E' = 9 := by
       rw [hE', Subgroup.card_map_of_injective σ.injective, hEc]
     have hEK : E ≤ L.map ρ := inf_le_left
     have hE'K' : E' ≤ K' := Subgroup.map_mono hEK
     have hEE' : ∀ x ∈ E, ∀ y ∈ E', x * y = y * x := fun x hx y hy =>
       hKK'c x (hEK hx) y (hE'K' hy)
-    have hFe := isElemAbelian_sup_of_commute hEe hE'e hEE'
+    have hFe := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hEe hE'e hEE'
     have hE'N : E' ≤ Subgroup.normalizer (E : Set (G ⧸ N)) := fun y hy =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx =>
         hEE' x hx y hy)
@@ -177,7 +177,7 @@ theorem mem_normalizer_of_list
     obtain ⟨E₀, hE₀, hE₀c⟩ := exists_isElemAbelian_card_of_l27 (η.symm.trans e)
     set E' := (E₀.map (L.map ρ).subtype).map σ.toMonoidHom with hE'
     have hE'e : CFSG.Assembly.IsElemAbelian 3 E' :=
-      isElemAbelian_map' _ (isElemAbelian_map' _ hE₀)
+      StandardType.ExcFrames.isElemAbelian_map_frame _ (StandardType.ExcFrames.isElemAbelian_map_frame _ hE₀)
     have hE'c : Nat.card E' = 27 := by
       rw [hE', Subgroup.card_map_of_injective σ.injective,
         Subgroup.card_map_of_injective (L.map ρ).subtype_injective, hE₀c]
@@ -198,7 +198,7 @@ theorem mem_normalizer_of_list
         Subgroup.mem_center_iff.mpr fun k => Subtype.ext (Subgroup.mem_center_iff.mp haZX k)
       rw [hZK, Subgroup.mem_bot] at hmem
       exact congrArg Subtype.val hmem
-    have hFe := isElemAbelian_sup_of_commute hE'e hZe fun x _ y hy =>
+    have hFe := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hE'e hZe fun x _ y hy =>
       (Subgroup.mem_center_iff.mp ((Subgroup.zpowers_le.mpr haZX) hy) x)
     have hFc : Nat.card (E' ⊔ Subgroup.zpowers (ρ a) : Subgroup (G ⧸ N)) = 3 ^ 4 := by
       rw [card_sup_zpowers_of_not_mem haZX ha3X haE', hE'c]

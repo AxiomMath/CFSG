@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalizedStatements
 import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6Noninner
 import CFSG.RankThree.Chevalley.ExceptionalModelOrderThree
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -44,17 +45,17 @@ theorem twistedE6_zpowers_of_fixes
     rw [← hord]
     exact pow_orderOf_eq_one fr
   have hσfr : σ = fr ^ (d * m) := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr]
   have hκfr : κ = fr ^ (2 * d) := RingEquiv.ext fun c => by
-    rw [hκ, ringAut_pow_apply_of_frobenius hfr]
+    rw [hκ, pow_apply_eq_pow_of_frobenius hfr]
   have hεfr : ε = fr ^ (d * (m + 1)) := RingEquiv.ext fun c => by
-    rw [hε, ringAut_pow_apply_of_frobenius hfr]
+    rw [hε, pow_apply_eq_pow_of_frobenius hfr]
   have hκε : κ = ε ^ 2 := by
     rw [hκfr, hεfr, ← pow_mul, show d * (m + 1) * 2 = 2 * d * m + 2 * d by ring, pow_add, hfr1,
       one_mul]
   have hσκ : σ = fr ^ d * κ ^ j := by
     rw [hσfr, hκfr, ← pow_mul, ← pow_add, hj, show d * (2 * j + 1) = d + 2 * d * j by ring]
-  have hfrd : ∀ c, (fr ^ d) c = c ^ ℓ ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hfrd : ∀ c, (fr ^ d) c = c ^ ℓ ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hstab : ∀ (φ : K ≃+* K) (c : K), φ c = c → ∀ n : ℕ, (φ ^ n) c = c := by
     intro φ c h n
     induction n with
@@ -142,11 +143,11 @@ theorem fieldClauses_twistedE6
   obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ
     (by omega : 1 ≤ 2 * f) hK2f
   obtain ⟨T, hT⟩ : ∃ T : K ≃+* K, ∀ c, T c = c ^ ℓ ^ d :=
-    ⟨fr ^ d, fun c => ringAut_pow_apply_of_frobenius hfr d c⟩
+    ⟨fr ^ d, fun c => pow_apply_eq_pow_of_frobenius hfr d c⟩
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ ℓ ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   obtain ⟨ε, hε⟩ : ∃ ε : K ≃+* K, ∀ c, ε c = c ^ ℓ ^ (d * (p + 1)) :=
-    ⟨fr ^ (d * (p + 1)), fun c => ringAut_pow_apply_of_frobenius hfr (d * (p + 1)) c⟩
+    ⟨fr ^ (d * (p + 1)), fun c => pow_apply_eq_pow_of_frobenius hfr (d * (p + 1)) c⟩
   have hKdp : Nat.card K = ℓ ^ (2 * d * p) := by rw [hK2f, ← hdp, mul_assoc]
   have hσdp : ∀ c, σ c = c ^ ℓ ^ (d * p) := fun c => by rw [hdp, hσ]
   have hσ₀ : ∀ c, (fixSubfieldRestrict T κ c : K) = (c : K) ^ ℓ ^ d := fun c => by

@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.PCore.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -28,16 +27,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem exists_isMaxTwoLocal_ge {H : Subgroup G} (hH : CFSG.Open.IsTwoLocal H) :
-    ∃ N : Subgroup G, CFSG.Open.rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  classical
-  set S : Set (Subgroup G) := {N | CFSG.Open.IsTwoLocal N ∧ H ≤ N} with hS
-  obtain ⟨N, ⟨hN, hHN⟩, hmax⟩ :=
-    Set.exists_max_image S (fun N => Nat.card N) (Set.toFinite S) ⟨H, hH, le_rfl⟩
-  refine ⟨N, ⟨hN, fun K hK hNK => ?_⟩, hHN⟩
-  have hKS : K ∈ S := ⟨hK, hHN.trans hNK⟩
-  exact (Subgroup.eq_of_le_of_card_ge hNK (hmax K hKS)).symm
 
 omit [Finite G] in
 theorem uniqueMax_conjSubgroup {K X : Subgroup G} (h : UniqueMax K X) (g : G) :
@@ -118,7 +107,7 @@ theorem centralizer_le_of_uniqueMax {K : Subgroup G} (hK : rankThreeIsMaxTwoLoca
     (le_of_eq hcent_eq).trans (Subgroup.centralizer_le_normalizer _)
   have hH : CFSG.Open.IsTwoLocal (normalizer (Subgroup.zpowers w : Set G)) :=
     ⟨Subgroup.zpowers w, hQne, hQ2, rfl⟩
-  obtain ⟨N, hN, hHN⟩ := exists_isMaxTwoLocal_ge hH
+  obtain ⟨N, hN, hHN⟩ := RankThreeUC.Section12.NonTI.exists_max_above hH
   have hNmem : N ∈ calMOf (K ⊓ centralizer ({w} : Set G)) :=
     ⟨hN, le_trans inf_le_right (hcent_le.trans hHN)⟩
   rw [huEq] at hNmem

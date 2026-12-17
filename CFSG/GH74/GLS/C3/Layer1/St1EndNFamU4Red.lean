@@ -19,11 +19,11 @@ theorem u4_rowS {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h : L
     ∃ (E : Type) (_ : Field E) (_ : Finite E), Nat.card E = (p ^ f) ^ 2 ∧
       Nonempty (↥K ≃* projectiveSL 2 E) := by
   have := h.normal
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hL
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hst
   have hc := h.isComponentOf_centralizer
   have hcomp : CFSG.Assembly.IsComponentOf K (L ⊓ centralizer ({x} : Set X)) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hc (le_inf h.K_le hc.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hc (le_inf h.K_le hc.1) inf_le_right
   exact IVK.su4_single_rowS h.soc.simple h.exists_noncomm h.centralizer_eq_bot h.hx
     h.x_mem_commutator hcomp h.smallSource hp hp2 hf hF e
 

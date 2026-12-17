@@ -14,13 +14,6 @@ section Restrict
 
 variable {W : Type} [CommGroup W]
 
-theorem le_stabSub_of_inv {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : X ≤ stabSub U := by
-  intro g hg u
-  refine ⟨fun hu => ?_, fun hu => hU g hg u hu⟩
-  have := hU g⁻¹ (X.inv_mem hg) (g u) hu
-  simpa using this
-
 theorem mem_stabSub_of_sq {U : Subgroup W} {a : MulAut W} (ha2 : a ^ 2 = 1)
     (haU : ∀ u ∈ U, a u ∈ U) : a ∈ stabSub U := by
   intro u
@@ -34,7 +27,7 @@ theorem mem_stabSub_of_sq {U : Subgroup W} {a : MulAut W} (ha2 : a ^ 2 = 1)
 theorem sup_zpowers_le_stabSub {K : Subgroup (MulAut W)} {U : Subgroup W} {a : MulAut W}
     (ha2 : a ^ 2 = 1) (hKU : ∀ k ∈ K, ∀ u ∈ U, k u ∈ U) (haU : ∀ u ∈ U, a u ∈ U) :
     K ⊔ Subgroup.zpowers a ≤ stabSub U :=
-  sup_le (le_stabSub_of_inv hKU) (Subgroup.zpowers_le.2 (mem_stabSub_of_sq ha2 haU))
+  sup_le (RonanD34.leStab_of_inv hKU) (Subgroup.zpowers_le.2 (mem_stabSub_of_sq ha2 haU))
 
 @[expose] def resX (X : Subgroup (MulAut W)) (U : Subgroup W) (hX : X ≤ stabSub U) :
     ↥X →* MulAut ↥U :=

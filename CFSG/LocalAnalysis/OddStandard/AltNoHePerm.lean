@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Factors
 
 public section
 
@@ -47,41 +48,27 @@ section Involution
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-theorem card_support_eq_two_of_mem_cycleFactorsFinset {g : Perm α} (hg : g * g = 1)
-    {c : Perm α} (hc : c ∈ g.cycleFactorsFinset) : c.support.card = 2 := by
-  obtain ⟨hcyc, hcg⟩ := mem_cycleFactorsFinset_iff.1 hc
-  have hsq : c ^ 2 = 1 := by
-    ext x
-    by_cases hx : x ∈ c.support
-    · have hcx : c x ∈ c.support := apply_mem_support.2 hx
-      rw [sq, mul_apply, hcg _ hcx, hcg _ hx]
-      exact DFunLike.congr_fun hg x
-    · rw [sq, mul_apply, notMem_support.1 hx, notMem_support.1 hx]
-      rfl
-  have h2 : orderOf c = 2 := orderOf_eq_prime hsq hcyc.ne_one
-  rw [← hcyc.orderOf, h2]
-
 theorem apply_eq_or_apply_eq_of_mem_ker {g : Perm α} (hg : g * g = 1) (k : centralizer {g})
     (hk : k ∈ (toPermHom g).ker) (hfix : ∀ x, g x = x → (k : Perm α) x = x) (x : α) :
     (k : Perm α) x = x ∨ (k : Perm α) x = g x := by
   by_cases hx : g x = x
   · exact Or.inl (hfix x hx)
-  · have hxs : x ∈ g.support := mem_support.2 hx
+  · have hxs : x ∈ g.supportFinset := mem_supportFinset_iff.2 hx
     have hc : g.cycleOf x ∈ g.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.2 hxs
     have hcomm := (mem_ker_toPermHom_iff g k).1 hk _ hc
     have hcx : g.cycleOf x x = g x := cycleOf_apply_self g x
     have hcne : g.cycleOf x x ≠ x := by rw [hcx]; exact hx
-    have hkx : (k : Perm α) x ∈ (g.cycleOf x).support := by
-      rw [mem_support]
+    have hkx : (k : Perm α) x ∈ (g.cycleOf x).supportFinset := by
+      rw [mem_supportFinset_iff]
       intro h
       have h1 : g.cycleOf x ((k : Perm α) x) = (k : Perm α) (g.cycleOf x x) :=
         (DFunLike.congr_fun hcomm.eq x).symm
       rw [h] at h1
       exact hcne ((k : Perm α).injective h1).symm
     obtain ⟨a, b, hab, hs⟩ := Finset.card_eq_two.1
-      (card_support_eq_two_of_mem_cycleFactorsFinset hg hc)
-    have hxs' : x ∈ (g.cycleOf x).support := mem_support.2 hcne
-    have hcxs : g.cycleOf x x ∈ (g.cycleOf x).support := apply_mem_support.2 hxs'
+      (card_support_of_mem_cycleFactorsFinset hg hc)
+    have hxs' : x ∈ (g.cycleOf x).supportFinset := mem_supportFinset_iff.2 hcne
+    have hcxs : g.cycleOf x x ∈ (g.cycleOf x).supportFinset := apply_mem_supportFinset.2 hxs'
     rw [hs, Finset.mem_insert, Finset.mem_singleton] at hxs' hcxs hkx
     rw [← hcx]
     grind
@@ -112,8 +99,8 @@ theorem toPermHom_surjective {g : Perm α} (hg : g * g = 1) :
   have : σ ∈ (toPermHom g).range := by
     rw [mem_range_toPermHom_iff]
     intro c
-    rw [card_support_eq_two_of_mem_cycleFactorsFinset hg (σ c).2,
-      card_support_eq_two_of_mem_cycleFactorsFinset hg c.2]
+    rw [card_support_of_mem_cycleFactorsFinset hg (σ c).2,
+      card_support_of_mem_cycleFactorsFinset hg c.2]
   exact this
 
 theorem exists_even_adjust {g : Perm α} (hg1 : g ≠ 1) (hg2 : g * g = 1) (k : centralizer {g}) :
@@ -122,14 +109,14 @@ theorem exists_even_adjust {g : Perm α} (hg1 : g ≠ 1) (hg2 : g * g = 1) (k : 
   by_cases hs : sign (k : Perm α) = 1
   · exact ⟨k, mem_alternatingGroup.2 hs, rfl, rfl⟩
   · obtain ⟨c, hc⟩ : g.cycleFactorsFinset.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       exact fun h => hg1 (cycleFactorsFinset_eq_empty_iff.1 h)
     have hcc : c ∈ centralizer {g} :=
       mem_centralizer_singleton_iff.2 (self_mem_cycle_factors_commute hc).eq
     refine ⟨k * ⟨c, hcc⟩, ?_, ?_, ?_⟩
     · have hsc : sign c = -1 := by
         rw [(mem_cycleFactorsFinset_iff.1 hc).1.sign,
-          card_support_eq_two_of_mem_cycleFactorsFinset hg2 hc]
+          card_support_of_mem_cycleFactorsFinset hg2 hc]
         simp
       have hsk : sign (k : Perm α) = -1 := by
         rcases Int.units_eq_one_or (sign (k : Perm α)) with h | h
@@ -148,7 +135,7 @@ theorem exists_even_adjust {g : Perm α} (hg1 : g ≠ 1) (hg2 : g * g = 1) (k : 
         ext ⟨x, hx⟩
         have hcx : c x = x := by
           by_contra hne
-          have := (mem_cycleFactorsFinset_iff.1 hc).2 x (mem_support.2 hne)
+          have := (mem_cycleFactorsFinset_iff.1 hc).2 x (mem_supportFinset_iff.2 hne)
           exact hne (this.trans hx)
         exact hcx
       rw [map_mul, this, mul_one]

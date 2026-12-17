@@ -47,23 +47,6 @@ private theorem q2cFT_pow_three_eq_one {N : ℕ} (hN : 2 ≤ N) {F : Type} [Fiel
   rw [hc1] at hc
   simpa using hc.symm
 
-private theorem q2cFT_map_ggAutFixedSubgroup {R R' : Type*} [Group R] [Group R']
-    (e : R ≃* R') (σ : MulAut R) :
-    (ggAutFixedSubgroup σ).map e.toMonoidHom = fixSubgroup (MulAut.congr e σ) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_fixSubgroup]
-    have hy' : σ y = y := (mem_ggAutFixedSubgroup σ y).mp hy
-    simp [MulAut.congr_apply, hy']
-  · intro hx
-    rw [mem_fixSubgroup] at hx
-    have hx' : e (σ (e.symm x)) = x := by simpa [MulAut.congr_apply] using hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    apply e.injective
-    rw [MulEquiv.apply_symm_apply]
-    exact hx'
-
 private theorem q2cFT_dvd_minpoly_of_ker_ne_bot {F V : Type} [Field F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] {x : Module.End F V} {a : F[X]}
     (ha : Irreducible a) (hker : LinearMap.ker (aeval x a) ≠ ⊥) : a ∣ minpoly F x := by
@@ -155,7 +138,7 @@ theorem q2cFT_component {N : ℕ} {F : Type} [Field F] [Finite F] (hF : Nat.card
     q1CentLin_congr_linConjAut g
   have hgrp : (ggAutFixedSubgroup (TableB.linConjAut (Fin N) F g)).map eR.toMonoidHom =
       fixSubgroup (conjAut N F g) := by
-    rw [q2cFT_map_ggAutFixedSubgroup eR (TableB.linConjAut (Fin N) F g), hσ]
+    rw [q2cLI_map_ggAutFixedSubgroup eR (TableB.linConjAut (Fin N) F g), hσ]
   have hgrp' : (fixSubgroup (conjAut N F g)).map eR.symm.toMonoidHom =
       ggAutFixedSubgroup (TableB.linConjAut (Fin N) F g) := by
     rw [← hgrp]
@@ -418,7 +401,7 @@ theorem q2c_rLevel_fieldTwo :
     have hN5 : 5 ≤ l + 1 := by omega
     have hlift : GGTorusLift 3 ((l + 1) / 2)
         (LargeEvenProj (LargeEvenSLGroup (Fin (l + 1)) F)) :=
-      TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) F)
+      TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) F)
         (TwoThree.ggTorusLift_two (K := F) hFcard' hN5)
     have hbig' := hbig ((l + 1) / 2) hlift
     have hle : (l + 1) / 2 ≤ d :=

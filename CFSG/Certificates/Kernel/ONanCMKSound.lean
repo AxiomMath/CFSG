@@ -2,15 +2,13 @@ module
 
 public import Certificates.Data.Kernel.ONanCMK
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Comp
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
 namespace CFSG.OddStandard.ONanRec.CMK
 
 open CFSG.OddStandard.ONanRec.CM CFSG.KC.Enum CFSG.KS CFSG.KS.PK
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem packL_cons (x : Nat) (l : List Nat) : packL (x :: l) = x ||| (packL l <<< 9) := rfl
 
@@ -58,12 +56,7 @@ theorem allLt_spec : ∀ {l : List Nat}, allLt l = true → ∀ x ∈ l, x < 480
     · exact h.1
     · exact allLt_spec h.2 x hx
 
-theorem getElem!_eq_getD {α : Type} [Inhabited α] (a : Array α) (i : Nat) :
-    a[i]! = a.toList.getD i default := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases a[i]? <;> rfl
-
-theorem ap_eq (t : Tab) (x : Nat) : ap t x = t.toList.getD x 0 := getElem!_eq_getD t x
+theorem ap_eq (t : Tab) (x : Nat) : ap t x = t.toList.getD x 0 := arr_getD t x
 
 theorem compTab_size (n : Nat) (s t : Tab) : (compTab n s t).size = n := by simp [compTab]
 
@@ -107,7 +100,7 @@ theorem gen_ap (hL : lettersK = true) {i : Nat} (hi : i < 6) {y : Nat} (hy : y <
   rw [lenL_eq] at hlen
   have hl := allLt_spec hlt
   have e : ap cmGenTabs[i]! y = (genL i).getD y 0 := by
-    rw [ap_eq, getElem!_eq_getD]
+    rw [ap_eq, arr_getD]
     rfl
   have hy' : y < (genL i).length := by omega
   have e' : fd 9 (genK i) y = (genL i).getD y 0 :=
@@ -116,7 +109,7 @@ theorem gen_ap (hL : lettersK = true) {i : Nat} (hi : i < 6) {y : Nat} (hy : y <
   exact ⟨rfl, getD_lt hy' hl⟩
 
 theorem tab_getElem! (a : Array Tab) (i : Nat) : a[i]! = a.toList.getD i #[] := by
-  rw [getElem!_eq_getD]
+  rw [arr_getD]
   rfl
 
 theorem cmLetters_toList : cmLetters.toList =
@@ -200,7 +193,7 @@ theorem wordTab_ap (hL : lettersK = true) (w : List Nat) (hw : ∀ c ∈ w, c < 
 theorem fd_wordK : ∀ w : List Nat, ∀ x < 480, fd 9 (wordK w) x = ptK w x
   | [], _, hx => fd_idK hx
   | c :: w, x, hx => by
-    have e : wordK (c :: w) = mulK (letK c) (wordK w) := strictN_eq' _ _
+    have e : wordK (c :: w) = mulK (letK c) (wordK w) := CFSG.KS.PK.strictN_eq _ _
     rw [e, fd_mulK _ _ hx, fd_wordK w x hx]
     rfl
 

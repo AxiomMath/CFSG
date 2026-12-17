@@ -53,8 +53,8 @@ theorem u5Facts (hM : U5Model) {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime) (hp5 : 
   have hIN : I ≤ Subgroup.normalizer (I : Set G) := Subgroup.le_normalizer
   have hInorm : (I.subgroupOf (Subgroup.normalizer (I : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hIN).2 le_rfl
-  have hSN : pushingUpS T ≤ Subgroup.normalizer (I : Set G) := (pushingUpS_le T).trans hTN
-  have hS2 : IsPGroup 2 (pushingUpS T) := hT.2.1.to_le (pushingUpS_le T)
+  have hSN : pushingUpS T ≤ Subgroup.normalizer (I : Set G) := (CGT.PushingUp.pushingUpS_le T).trans hTN
+  have hS2 : IsPGroup 2 (pushingUpS T) := hT.2.1.to_le (CGT.PushingUp.pushingUpS_le T)
   have hSI : pushingUpS T ≤ I :=
     le_of_rm_le (ρ := U5Act I e) hInorm (U5_surj f I e) hodd hSN hS2
       (hS ▸ hmodel.le_inn)

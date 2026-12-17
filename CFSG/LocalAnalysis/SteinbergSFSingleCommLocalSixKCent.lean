@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.SteinbergSFFullCenterWeylOvergroupsBase
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterRootNormalizersOrbit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
 public import CFSG.LocalAnalysis.SteinbergSFCentralInvolutionFusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,11 +28,6 @@ section SixKAux
 
 variable {G : Type} [Group G]
 
-theorem sixK_conj_mem_of_normal {X T : Subgroup G} (hle : X ≤ T)
-    (hn : (X.subgroupOf T).Normal) {g : G} (hg : g ∈ T) {x : G} (hx : x ∈ X) :
-    g * x * g⁻¹ ∈ X :=
-  ((Subgroup.normal_subgroupOf_iff hle).mp hn) x g hx hg
-
 theorem sixK_mem_normalizer_of_normal {X T : Subgroup G} (hle : X ≤ T)
     (hn : (X.subgroupOf T).Normal) {g : G} (hg : g ∈ T) :
     g ∈ Subgroup.normalizer (X : Set G) := by
@@ -35,42 +35,10 @@ theorem sixK_mem_normalizer_of_normal {X T : Subgroup G} (hle : X ≤ T)
   intro x
   constructor
   · intro hx
-    exact sixK_conj_mem_of_normal hle hn hg hx
+    exact conj_mem_of_normal_subgroupOf hle hn hg hx
   · intro hx
-    have h := sixK_conj_mem_of_normal hle hn (T.inv_mem hg) hx
+    have h := conj_mem_of_normal_subgroupOf hle hn (T.inv_mem hg) hx
     simpa [mul_assoc] using h
-
-theorem sixK_comm_of_conj_eq {t m : G} (h : t * m * t⁻¹ = m) : t * m = m * t := by
-  calc t * m = (t * m * t⁻¹) * t := by group
-    _ = m * t := by rw [h]
-
-theorem sixK_factor_unique {N K : Subgroup G} (hI : N ⊓ K = ⊥) {m₁ m₂ v₁ v₂ : G}
-    (hm₁ : m₁ ∈ N) (hm₂ : m₂ ∈ N) (hv₁ : v₁ ∈ K) (hv₂ : v₂ ∈ K)
-    (h : m₁ * v₁ = m₂ * v₂) : m₁ = m₂ ∧ v₁ = v₂ := by
-  have e : m₂⁻¹ * m₁ = v₂ * v₁⁻¹ := by
-    calc m₂⁻¹ * m₁ = m₂⁻¹ * (m₁ * v₁) * v₁⁻¹ := by group
-      _ = m₂⁻¹ * (m₂ * v₂) * v₁⁻¹ := by rw [h]
-      _ = v₂ * v₁⁻¹ := by group
-  have hmem : m₂⁻¹ * m₁ ∈ N ⊓ K :=
-    Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hm₂) hm₁, by rw [e]; exact mul_mem hv₂ (inv_mem hv₁)⟩
-  rw [hI, Subgroup.mem_bot] at hmem
-  have hm : m₁ = m₂ := (inv_mul_eq_one.mp hmem).symm
-  subst hm
-  exact ⟨rfl, mul_left_cancel h⟩
-
-theorem sixK_mem_sup_factor {N K : Subgroup G} (hK : K ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ N ⊔ K) : ∃ n ∈ N, ∃ k ∈ K, n * k = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left N K hK] at hx
-  exact Set.mem_mul.mp hx
-
-theorem sixK_mem_cent_iff {t x : G} : x ∈ centralizer ({t} : Set G) ↔ t * x = x * t := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact h t (Set.mem_singleton t)
-  · intro h y hy
-    rw [Set.mem_singleton_iff.mp hy]
-    exact h
 
 theorem sixK_conj_comm {t c x : G} (hc : c * t = t * c) (hx : t * x = x * t) :
     t * (c * x * c⁻¹) = c * x * c⁻¹ * t := by
@@ -123,12 +91,6 @@ theorem sixK_P_eq_A_sup (k : Axis) : A φ k ⊔ A φ k.swap = P φ := by
     _ = GomiFusion.pull φ (antiUnipotent K) := by rw [key]
     _ = P φ := rfl
 
-omit [Finite G] [IsSimpleGroup G] [Finite K] in
-theorem sixK_Mhat_le_S (k : Axis) : Mhat φ t i k ≤ S φ t i := by
-  cases k
-  · exact le_sup_left
-  · exact le_sup_right
-
 omit [IsSimpleGroup G] in
 theorem sixK_k11
     (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t i)
@@ -174,16 +136,16 @@ theorem sixK_k11
         _ = s * t * t⁻¹ := by rw [hcomm]
         _ = s := by group
         _ = m * v := hmv.symm
-    have hmt : t * m * t⁻¹ ∈ Mhat φ t i i := sixK_conj_mem_of_normal hleM hnM htT hm
+    have hmt : t * m * t⁻¹ ∈ Mhat φ t i i := conj_mem_of_normal_subgroupOf hleM hnM htT hm
     have hvt : t * v * t⁻¹ ∈ (Vtor φ t i i).map (MulAut.conj (w φ i.swap)⁻¹).toMonoidHom :=
       sixK_t_normalizes_conj htV hwt hv
-    obtain ⟨hmeq, hveq⟩ := sixK_factor_unique hI hmt hm hvt hv hprod
+    obtain ⟨hmeq, hveq⟩ := eq_of_mul_eq_of_inf_eq_bot hI hmt hm hvt hv hprod
     have hmC : m ∈ centralizer ({t} : Set G) :=
-      sixK_mem_cent_iff.mpr (sixK_comm_of_conj_eq hmeq)
+      sixK_mem_cent_iff.mpr (comm_of_conj' hmeq)
     have hmA : m ∈ A φ i := by
       rw [← hMC]
       exact Subgroup.mem_inf.mpr ⟨hm, hmC⟩
-    have hvC : t * v = v * t := sixK_comm_of_conj_eq hveq
+    have hvC : t * v = v * t := comm_of_conj' hveq
     have hyV : w φ i.swap * v * (w φ i.swap)⁻¹ ∈ Vtor φ t i i :=
       FullCenterWeyl.mem_map_conj_inv.mp hv
     have hyC : w φ i.swap * v * (w φ i.swap)⁻¹ ∈ centralizer ({t} : Set G) :=
@@ -192,7 +154,7 @@ theorem sixK_k11
       rw [← hVC]
       exact Subgroup.mem_inf.mpr ⟨hyV, hyC⟩
     have hUA : U φ i ≤ A φ i.swap :=
-      GomiFusion.pull_mono φ ((FullCenter.rootU_le_center (K := K) i).trans
+      GomiFusion.pull_mono φ ((OneAxisRadical.rootU_le_center (K := K) i).trans
         (FullCenter.center_le_rootA (K := K) i.swap))
     have hvA : v ∈ A φ i.swap := (Subgroup.mem_normalizer_iff.mp hwN' v).mpr (hUA hyU)
     rw [← hPA, ← hmv]
@@ -224,8 +186,8 @@ theorem sixK_k12 (hH : SixHConclusion φ t i) (k11 : K11Concl φ t i) :
   have hSn : ((S φ t i).subgroupOf (Tplus φ t i)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff hST).mpr ?_
     intro x g hx hg
-    exact RootAxisTwoCore.conj_mem_sup (fun y hy => sixK_conj_mem_of_normal hle1 hn1 hg hy)
-      (fun y hy => sixK_conj_mem_of_normal hle2 hn2 hg hy) hx
+    exact conj_mem_sup_of_forall (fun y hy => conj_mem_of_normal_subgroupOf hle1 hn1 hg hy)
+      (fun y hy => conj_mem_of_normal_subgroupOf hle2 hn2 hg hy) hx
   have htS : t ∈ normalizer (S φ t i : Set G) := sixK_mem_normalizer_of_normal hST hSn htT
   have hzK : zpowers t ≤ normalizer (S φ t i : Set G) := Subgroup.zpowers_le.mpr htS
   have hzC : zpowers t ≤ centralizer ({t} : Set G) := Subgroup.zpowers_le.mpr ht_cent

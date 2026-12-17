@@ -75,7 +75,7 @@ omit [Finite G] in
 theorem exists_move (h : Obs52 B b D J) (hBel : CFSG.IsElementaryAbelian 2 ↥B) :
     ∃ c ∈ AG D ⊓ centralizer ({b} : Set G), c ∉ centralizerSection J (pPrimeCoreOf 2 J) := by
   rcases h.unbal with ⟨-, hnot⟩ | ⟨-, c, hc, e, he, hce⟩
-  · exact IsConcreteLE.not_le_iff_exists.mp hnot
+  · exact not_le_iff_exists_mem_notMem.mp hnot
   · exact ⟨⁅c, e⁆, commutator_mem h hBel hc he, hce⟩
 
 theorem barAct_mem_deltaCore (h : Obs52 B b D J) {c : G}
@@ -93,7 +93,7 @@ theorem barAct_mem_deltaCore (h : Obs52 B b D J) {c : G}
     have : m = 1 := Subtype.ext h1
     rw [this, map_one]
   exact map_mem_involutionOddCore _ (MonoidHom.rangeRestrict_surjective _) m.2 (hDsq _ hmD) hcM
-    (AG_le_pPrimeCoreOf hmD hm1 hc.1)
+    (Th2Sig6.AG_le_pPrimeCoreOf hmD hm1 hc.1)
 
 theorem centralizes_of_locBal2 (h : Obs52 B b D J) (hloc : IsLocallyKBalanced 2 (kBar J)) :
     AG D ⊓ centralizer ({b} : Set G) ≤ centralizerSection J (pPrimeCoreOf 2 J) := by

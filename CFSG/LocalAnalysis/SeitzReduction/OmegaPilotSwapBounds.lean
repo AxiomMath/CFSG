@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsField
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaInvolutionConjugacy
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsAut
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
 
 public section
 
@@ -27,10 +29,6 @@ section Exclusion
     ∃ g : ℕ, f = 2 * g ∧ (ordD n (2 ^ g) ∣ Nat.card (perfectCore (fixedSubgroup θ)) ∨
       ordTwistedD n (2 ^ g) ∣ Nat.card (perfectCore (fixedSubgroup θ)))
 
-theorem factorization_two_le_of_dvd_ne_zero {A B : ℕ} (h : A ∣ B) (hB : B ≠ 0) :
-    A.factorization 2 ≤ B.factorization 2 :=
-  (Nat.factorization_le_iff_dvd (ne_zero_of_dvd_ne_zero hB h) hB).2 h 2
-
 theorem le_factorization_two_fixedSubgroup {P : Type*} [Group P] [Finite P] {n g : ℕ}
     (hn : 1 ≤ n) (hg : 1 ≤ g) (θ : MulAut P)
     (hd : ordD n (2 ^ g) ∣ Nat.card (perfectCore (fixedSubgroup θ)) ∨
@@ -40,9 +38,9 @@ theorem le_factorization_two_fixedSubgroup {P : Type*} [Group P] [Finite P] {n g
     Subgroup.card_dvd_of_le (perfectCore_le _)
   rcases hd with hd | hd
   · rw [← factorization_two_ordD hg hn]
-    exact factorization_two_le_of_dvd_ne_zero (hd.trans hPC) Nat.card_pos.ne'
+    exact factorization_two_le_of_dvd (hd.trans hPC) Nat.card_pos.ne'
   · rw [← factorization_two_ordTwistedD hg hn]
-    exact factorization_two_le_of_dvd_ne_zero (hd.trans hPC) Nat.card_pos.ne'
+    exact factorization_two_le_of_dvd (hd.trans hPC) Nat.card_pos.ne'
 
 theorem swapPairExclusion_of_involutionBoundsDvd {P : Type*} [Group P] [Finite P] {n f : ℕ}
     (hn : 4 ≤ n) (hf : 2 ≤ f)

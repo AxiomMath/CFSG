@@ -12,15 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S E : Subgroup G}
 
-private theorem sec121_f_inv (F : Sec12Frame t L S) {p : G} (hp : p ∈ secCMB t S L) :
-    sec12f t p⁻¹ = (sec12f t p)⁻¹ := by
-  have hp1 : p⁻¹ ∈ secCMB t S L := (secCMB t S L).inv_mem hp
-  have h1 : sec12f t p * sec12f t p⁻¹ = 1 := by
-    have hmul := sec12E_f_mul F hp hp1
-    rw [mul_inv_cancel] at hmul
-    simpa [sec12f] using hmul.symm
-  exact eq_inv_of_mul_eq_one_right h1
-
 private theorem sec121_conj_mem_V (_F : Sec12Frame t L S) (_hE : IsSylow2Of E (secCMB t S L))
     {a x : G} (ha : a ∈ E) (hx : x ∈ secV t S L E) : a * x * a⁻¹ ∈ secV t S L E := by
   have hle : secV t S L E ≤ (secV t S L E).comap (MulAut.conj a).toMonoidHom := by
@@ -109,7 +100,7 @@ theorem sec121_f_surj_V (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L)
         exact ⟨v * w, (secV t S L E).mul_mem hv hw, sec12E_f_mul F (hVP hv) (hVP hw)⟩
       inv_mem' := by
         rintro x ⟨v, hv, rfl⟩
-        exact ⟨v⁻¹, (secV t S L E).inv_mem hv, sec121_f_inv F (hVP hv)⟩ }
+        exact ⟨v⁻¹, (secV t S L E).inv_mem hv, sec12E_f_inv F (hVP hv)⟩ }
   have hgen : ∀ y ∈ secM t S L ⊓ L, ∀ b' ∈ secB S L, ⁅y, b'⁆ ∈ Ψ := by
     intro y hy b' hb'
     obtain ⟨e, he, hfe⟩ := sec120_f_surj_E F hE hb'
@@ -129,7 +120,7 @@ theorem sec121_f_surj_V (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L)
     calc sec12f t (y * e * y⁻¹ * e⁻¹)
         = sec12f t (y * e * y⁻¹) * sec12f t e⁻¹ := sec12E_f_mul F hyP heiP
       _ = (y * sec12f t e * y⁻¹) * (sec12f t e)⁻¹ := by
-            rw [sec12E_f_conj hyt e, sec121_f_inv F (hE.1 he)]
+            rw [sec12E_f_conj hyt e, sec12E_f_inv F (hE.1 he)]
       _ = ⁅y, b'⁆ := by rw [hfe, commutatorElement_def]
   have hle : ⁅secM t S L ⊓ L, secB S L⁆ ≤ Ψ := Subgroup.commutator_le.mpr hgen
   have hbΨ : b ∈ Ψ := hle (sec12E_B_le_comm F hb)

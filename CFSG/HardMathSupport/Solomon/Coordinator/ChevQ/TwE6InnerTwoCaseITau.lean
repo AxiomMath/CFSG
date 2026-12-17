@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCaseIAux
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoOrthOrbit
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoFixDim
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -170,7 +171,7 @@ theorem twE6CaseI_tau (K : Type) [Field K] [Finite K] (σ : K ≃+* K) (q : ℕ)
         (Subgroup.inv_mem _ (Subgroup.pow_mem _ hh₀' (2 * m)))
       rwa [mul_assoc (x₁ ^ (2 * n)), inv_mul_cancel_left, mul_inv_cancel_right] at h'
     · rw [twE6Frame_mul, twE6Frame_pow, hb, ha, rootDiagUnit_pow, rootDiagUnit_mul]
-    · rw [rootChar_mul_tuple b _ γ₁, rootChar_pow a _ γ₁, ← hm, ← pow_add,
+    · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul b _ γ₁, rootChar_pow a _ γ₁, ← hm, ← pow_add,
         show m + 2 * m = 3 * m by ring, pow_mul, hζ3, one_pow]
   have he1 : e ≠ 1 := fun h => heh (by rw [h]; exact Subgroup.one_mem _)
   have hcT : rootDiagUnit TwistTag.E6.tag c ∈ torusGroup TwistTag.E6.tag (AlgebraicClosure K) :=

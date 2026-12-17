@@ -116,7 +116,7 @@ theorem step76EightTamePair_of (hV : Step71VanishStatement) (hZV : Sec7ZVStateme
   obtain ⟨hfM, g, hgM, hq⟩ := hfc
   obtain ⟨hf'M, g', hg'M, hq'⟩ := hf'c
   have hf'H : f' ∈ H0 M Z := hc.LB_le_H0 hf'L
-  have hu : g * t * g⁻¹ ∈ H0 M Z := sec7_conj_mem_H0 hc hgM (hc.LB_le_H0 ht)
+  have hu : g * t * g⁻¹ ∈ H0 M Z := Ctx.conj_mem_H0 hc hgM (hc.LB_le_H0 ht)
   have hfq : f = (f * (g * t * g⁻¹)⁻¹) * (g * t * g⁻¹) := by group
   have hUtf : Ut Q Z f = conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     refine (congrArg (Ut Q Z) hfq).trans ((Ut_mul_Q hc hu hq).trans ?_)

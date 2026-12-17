@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCMain
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFStruct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -25,12 +28,12 @@ theorem charTwo_sup614 {T M L V M₁ K₁ : Subgroup G} (h : Hyp611 G T M L V 4)
     (hCM₁ : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤ M₁)
     (hK₁ : K₁ ∈ cComp M₁) : CharTwo (K₁ ⊔ T) := by
   have hTC : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    Subgroup.le_centralizer_iff.mpr ((quasithinOmegaOneCenter_le_inf T).trans inf_le_right)
+    Subgroup.le_centralizer_iff.mpr ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have hTM₁ : T ≤ M₁ := hTC.trans hCM₁
   have hKM₁ : K₁ ≤ M₁ := le_of_mem_cComp hK₁
   have hsylM₁ : IsSylowTwoOf T M₁ := h.toHyp5_0_1.isSylowTwoOf hTM₁
-  have hpc : pCoreOf 2 M₁ ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hM₁.1
-  have hpcT : pCoreOf 2 M₁ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hsylM₁
+  have hpc : pCoreOf 2 M₁ ≠ ⊥ := NQCore.pCoreOf_ne_bot_of_isTwoLocal hM₁.1
+  have hpcT : pCoreOf 2 M₁ ≤ T := pCoreOf_le_of_isSylowTwoOf hsylM₁
   have hKT : K₁ ⊔ T ≤ M₁ := sup_le hKM₁ hTM₁
   have hle : pCoreOf 2 M₁ ≤ pCoreOf 2 (K₁ ⊔ T) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hpcT.trans le_sup_right)
@@ -48,7 +51,7 @@ theorem not_mem_K614 (hB : TitsBasicFact) {K : Subgroup G} (htits : IsTits (ModO
     actModO2_614_of_mem K hdKm
   have h1 : MulAut.conj (mk614 K ⟨d, hdKm⟩) = MulAut.conj (1 : ModO2 K) := by
     rw [map_one, ← h0, hΦ]
-  have hm : mk614 K ⟨d, hdKm⟩ = 1 := conj_inj614 (hB _ htits).2.2 h1
+  have hm : mk614 K ⟨d, hdKm⟩ = 1 := eq_of_conj_eq_conj (hB _ htits).2.2 h1
   have hpc := mem_pCoreOf_of_mk614_eq_one hdKm hm
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨d, hpc⟩
   have hdk : d ^ 2 ^ k = 1 := by
@@ -100,7 +103,7 @@ theorem res614TitsCore_of (hT0 : TitsOrderFact) (hB : TitsBasicFact) (hO5 : Tits
     normalizer_ZV614 hdV hdTL
   have hNK := hNZV G T M L V M₁ K₁ X h horth hM₁ hCM₁ hK₁ htits hTK hKZ
   have hdK : d ∈ Subgroup.normalizer (K₁ : Set G) :=
-    normalizes_of_normal614 hNK hdZ (fun k hk => centralizer_le_normalizer614 _ (hKZ hk))
+    normalizes_of_normal614 hNK hdZ (fun k hk => centralizer_le_normalizer_self _ (hKZ hk))
   have hd3 : d ^ 3 = 1 := by
     rw [← hord]
     exact pow_orderOf_eq_one d

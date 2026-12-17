@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HLUBase
 public import CFSG.Quasithin.Background.HParabCode22
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -27,7 +28,7 @@ theorem imgC_hbQ_le_stab : imgC hbQ ≤ stabSub UC := imgC_hbQ_le.trans inf_le_r
 
 theorem card_autSub_hbQ_le :
     Nat.card ↥(autSub (imgC hbQ) UC) ≤ 60 := by
-  have : Finite (MulAut W10) := finite_mulAut_z (V := W10)
+  have : Finite (MulAut W10) := finite_mulAut_z (W := W10)
   have h : Nat.card ↥(autSub (imgC hbQ) UC) * Nat.card ↥(imgC hbQ ⊓ centSub UC) = 960 :=
     (card_autSub_mul imgC_hbQ_le_stab).trans card_imgC_hbQ
   have hle : imgC Q16P ≤ imgC hbQ ⊓ centSub UC :=

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -35,7 +36,7 @@ theorem isAltBlock_of_c132 {L : Subgroup G} (hc : Nat.card (↥L ⧸ CFSG.pCore 
     CFSG.Quasithin.IsAltBlockType L 6 := by
   rcases h with hg | ha | hs | hh | ⟨n, F, hF, hFin, α, hcard, hmod⟩
   · exfalso
-    have := SBc11.card_of_isPSU_three_three hg.2.1
+    have := Vol2.Ch11.SecA.card_of_isPSU_three hg.2.1
     omega
   · exact ha
   · exfalso

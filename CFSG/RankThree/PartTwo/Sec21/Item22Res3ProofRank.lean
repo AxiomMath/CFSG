@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Commute33Rank
 public import CFSG.RankThree.PartTwo.Sec21.Item21EarlyProofQuasi
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem le_three_of_faithful_subgroup {G : Type} [Group G] [Finite G] {s : ℕ} 
     have := hD₀c
     set D : Subgroup G := D₀.map Q.subtype with hDdef
     have hWD : Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (D : Set G) :=
-      SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic Q D₀
+      normalizer_le_normalizer_map_characteristic Q D₀
     let _ : CommGroup V := { (inferInstance : Group V) with mul_comm := hV.1.is_comm.comm }
     have hDp : IsPGroup s D := (hQ.to_subgroup D₀).map Q.subtype
     have hDexp : ∀ x ∈ D, x ^ s = 1 := by
@@ -95,7 +97,7 @@ theorem theta_le_center_of_rank
     by_cases hs3 : 3 < s
     · have hQn : Q.Normal := by
         have h1 : Subgroup.normalizer (T : Set Y) ≤ Subgroup.normalizer (Q : Set Y) :=
-          SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic T (pCore s T)
+          normalizer_le_normalizer_map_characteristic T (pCore s T)
         rw [Subgroup.normalizer_eq_top_iff.mpr hTn] at h1
         exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h1)
       set C := Subgroup.centralizer (Q : Set Y) with hCdef
@@ -112,7 +114,7 @@ theorem theta_le_center_of_rank
               (hCn.map _ (QuotientGroup.mk'_surjective T)) with h | h
           · exfalso
             apply hCtop
-            refine Sec4.Census.eq_top_of_isSolvable_quotient ?_
+            refine eq_top_of_solvable_quotient ?_
             have hsurj : Function.Surjective ((QuotientGroup.mk' C).comp T.subtype) := by
               intro x
               induction x using QuotientGroup.induction_on with
@@ -188,7 +190,7 @@ theorem isQuasisimple_of_theta_le_center [Group.IsPerfect Y]
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' K₀) (QuotientGroup.mk'_surjective _)
     exact Group.IsPerfect.not_isMulCommutative (Y ⧸ K₀) hcomm
   have hK₀Z : K₀ ≤ Subgroup.center Y := by
-    refine Item21EarlyProof.le_center_of_commutator_le (le_trans ?_ hθ)
+    refine le_center_of_commutator_le (le_trans ?_ hθ)
     rw [Subgroup.commutator_le]
     intro k hk y _
     rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement]

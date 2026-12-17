@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableCo
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIICenter
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCentralPoint
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -89,20 +90,13 @@ theorem zpowers_eq_of_isCyclic_sup {c d : G} (hcyc : IsCyclic ↥(zpowers c ⊔ 
   have := congrArg (Subgroup.map Q.subtype) h
   rwa [map_subgroupOf_eq_of_le hcQ, map_subgroupOf_eq_of_le hdQ] at this
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_prime_eq_one {g : G} (hg : g ^ p = 1) :
-    IsPGroup p (zpowers g) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one hg)
-
 theorem mem_zpowers_of_isCyclic_center [Fact p.Prime]
     (hcyc : ∀ P : Subgroup G, P ≤ center G → IsPGroup p P → IsCyclic P)
     {c d : G} (hc : c ∈ center G) (hd : d ∈ center G) (hcp : c ^ p = 1) (hdp : d ^ p = 1)
     (hord : orderOf d = orderOf c) : d ∈ zpowers c := by
   have hQp : IsPGroup p (zpowers c ⊔ zpowers d : Subgroup G) :=
-    (isPGroup_zpowers_of_pow_prime_eq_one hcp).to_sup_of_normal_right'
-      (isPGroup_zpowers_of_pow_prime_eq_one hdp)
+    (ggIsPGroup_zpowers hcp).to_sup_of_normal_right'
+      (ggIsPGroup_zpowers hdp)
       ((zpowers_le.2 hc).trans (center_le_normalizer _))
   have hQZ : zpowers c ⊔ zpowers d ≤ center G := sup_le (zpowers_le.2 hc) (zpowers_le.2 hd)
   rw [zpowers_eq_of_isCyclic_sup (hcyc _ hQZ hQp) hord.symm]

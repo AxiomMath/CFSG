@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.Quasithin.Background.F6CatSmall
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem exists_stable_mem_irrSet {W : Type} [CommGroup W] [Finite W]
     have h1 : ∀ x ∈ X, (a : MulAut W) * x * (a : MulAut W)⁻¹ ∈ X :=
       fun x hx => conj_mem_of_mem_normalizer (hAX a.2) hx
     have h2 : ∀ x ∈ X, (a : MulAut W)⁻¹ * x * (a : MulAut W) ∈ X :=
-      fun x hx => inv_conj_mem_of_mem_normalizer (hAX a.2) hx
+      fun x hx => Asc94.conj_mem_of_normalizer (hAX a.2) hx
     have h := map_mem_irrSet (g := (a : MulAut W)) h1 h2 I.2
     rwa [Subgroup.pointwise_smul_def]
   let : MulAction ↥A ↥(irrSet X) :=

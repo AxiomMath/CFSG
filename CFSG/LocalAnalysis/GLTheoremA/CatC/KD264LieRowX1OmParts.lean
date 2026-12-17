@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1Parts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.OuterThree.LieTwo
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +23,7 @@ theorem kd264X1OmPlusPart_of_core (hcore : KD264OmPlusCore) : KD264X1OmPlusPart 
   intro A hA hrank
   have hq : q.card = 2 := by simpa [ov2Idx, fieldSize] using h4
   obtain ⟨hp2, hf1⟩ :=
-    CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.primePower_card_two' hq
+    primePower_card_two hq
   have hMod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even n q hv hp2
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.D n q, hv⟩).Group)
   have hsimp := (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaPlus
@@ -63,7 +65,7 @@ theorem kd264X1OmMinusPart_of_core (hcore : KD264OmMinusCore) : KD264X1OmMinusPa
   intro A hA hrank
   have hq : q.card = 2 := by simpa [ov2Idx, fieldSize] using h4
   obtain ⟨hp2, hf1⟩ :=
-    CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.primePower_card_two' hq
+    primePower_card_two hq
   have hMod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even n q hv hp2
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedD n q, hv⟩).Group)
   have hsimp := (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus

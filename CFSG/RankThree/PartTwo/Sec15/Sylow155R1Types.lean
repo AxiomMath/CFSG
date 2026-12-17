@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1Defs
 public import CFSG.RankThree.PartTwo.Sec15.Gagen155Y1Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -20,18 +23,6 @@ theorem res1At_iff {A : Subgroup G} {c : G} {L M : Subgroup G} :
     exact ⟨Yc, h1, h2, h3, hY, h5⟩
   · rintro ⟨Yc, h1, h2, h3, hY, h5⟩
     exact ⟨h1, h2, h3, ⟨Yc, hY⟩, h5⟩
-
-theorem odd_of_two_pow_mod_three {n : ℕ} (h : 2 ^ n % 3 = 2) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | hn
-  · rw [← two_mul, pow_mul, Nat.pow_mod] at h
-    norm_num at h
-  · exact hn
-
-theorem even_of_two_pow_mod_three {n : ℕ} (h : 2 ^ n % 3 = 1) : Even n := by
-  rcases Nat.even_or_odd n with hn | ⟨k, rfl⟩
-  · exact hn
-  · rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod] at h
-    norm_num at h
 
 theorem res1_type_cases {Y : Type} [Group Y] (h : Sec18.IsRankOneType189 Y) :
     Res1OddL2Type Y ∨ Res1OddL3Type Y ∨ Res1J1Type Y ∨ Res1SmallType Y ∨ Res1L2OddType Y ∨
@@ -65,7 +56,7 @@ theorem res1_type_cases {Y : Type} [Group Y] (h : Sec18.IsRankOneType189 Y) :
   · by_cases hp2 : p = 2
     · subst hp2
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨f, by omega, even_of_two_pow_mod_three hmod, he⟩))))))
+        ⟨f, by omega, even_of_two_pow_mod_three_eq_one hmod, he⟩))))))
     · exact Or.inr (Or.inl (Or.inr ⟨p, f, hp, hp2, hf, hmod, he⟩))
   · exact Or.inr (Or.inr (Or.inl he))
 

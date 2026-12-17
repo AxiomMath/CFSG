@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.Q3Core
 public import CFSG.GH74.Generic.S1.Exo.Q3SL2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,7 +56,7 @@ theorem c_mem_blkA3 (hDc : D.ι (linZ0 F) = c) : c ∈ blkA3 D := ⟨linZ0 F, li
 theorem yc_mem_blkB3 (hF : Nat.card F = 3) (hDc : D.ι (linZ0 F) = c) (hy : orderOf y = 2)
     (hyK : xbar y ∈ D.K) : y * c ∈ blkB3 D := by
   have hF4 : Nat.card F % 4 = 3 := by omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   refine ⟨linNeg F * linZ0 F, ?_, ?_⟩
   · exact neg_mul_mem_lin hF4 h2 (a := 2) (b := 3) (c := 0) (d := 1) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) ((linNeg_center hF4 _).2 (Or.inr rfl))
@@ -64,8 +67,8 @@ theorem yc_mem_blkB3 (hF : Nat.card F = 3) (hDc : D.ι (linZ0 F) = c) (hy : orde
 theorem blkLin_center_card (hF : Nat.card F = 3) (a b : Fin 4) (hab : a ≠ b) :
     Nat.card (center ↥(blkLin (F := F) a b)) = 2 := by
   obtain ⟨e⟩ := blkLin_equiv (F := F) a b hab
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
-  rw [← natCard_center_eq_of_mulEquiv e]
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
+  rw [← card_center_congr e]
   exact natCard_center_sl2_eq_two h2
 
 omit [Finite G] [Finite F] in
@@ -75,12 +78,12 @@ noncomputable def blkEquiv3 (D : LayerData y (StatedSL 4 F)) (a b : Fin 4) :
 
 theorem blkA3_center_card (hF : Nat.card F = 3) : Nat.card (center ↥(blkA3 D)) = 2 := by
   change Nat.card (center ↥((blkLin (F := F) 0 1).map D.ι)) = 2
-  rw [← natCard_center_eq_of_mulEquiv (blkEquiv3 D 0 1)]
+  rw [← card_center_congr (blkEquiv3 D 0 1)]
   exact blkLin_center_card hF 0 1 (by decide)
 
 theorem blkB3_center_card (hF : Nat.card F = 3) : Nat.card (center ↥(blkB3 D)) = 2 := by
   change Nat.card (center ↥((blkLin (F := F) 2 3).map D.ι)) = 2
-  rw [← natCard_center_eq_of_mulEquiv (blkEquiv3 D 2 3)]
+  rw [← card_center_congr (blkEquiv3 D 2 3)]
   exact blkLin_center_card hF 2 3 (by decide)
 
 omit [Finite F] in

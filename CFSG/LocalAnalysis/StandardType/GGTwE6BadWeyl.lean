@@ -43,17 +43,6 @@ private abbrev tw_WeylE6 : Type :=
 private abbrev tw_simpleE6 (i : Fin 6) : tw_WeylE6 :=
   CFSG.LieType.Chevalley.simple CFSG.Blueprint.Chevalley.Tag.E6 i
 
-private theorem tw_coxeterMatrixE6_eq :
-    CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6) =
-      CoxeterMatrix.E₆ :=
-  coxeterMatrix_eq_of_ggIntCartan
-    (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6)
-    (by
-      rw [show CFSG.Blueprint.Chevalley.Tag.cartan CFSG.Blueprint.Chevalley.Tag.E6 =
-          CartanMatrix.E 6 from CFSG.LieType.Chevalley.cartanE_eq 6]
-      exact ggIntCartan_E₆)
-
 private theorem tw_simple_braid (i j : Fin 6) :
     (tw_simpleE6 i * tw_simpleE6 j) ^ (CoxeterMatrix.E₆ i j) = 1 := by
   have h := CoxeterSystem.simple_mul_simple_pow
@@ -64,15 +53,6 @@ private theorem tw_simple_braid (i j : Fin 6) :
     congrFun (congrFun (congrArg CoxeterMatrix.M tw_coxeterMatrixE6_eq) i) j
   rw [← hM]
   exact h
-
-private theorem tw_innerDiagOnLab {G : Type} [Group G] {p : ℕ} {Bs L : Subgroup G}
-    (hM : GGInnerDiagOnLabel GGTwE6BadLabel p Bs L) :
-    GGInnerDiagOnLab GGTableBTwE6ThreeLabel p Bs L := by
-  refine largeEvenMarking_mono (fun lab R _ I F θ hP => ?_) hM
-  obtain ⟨⟨ht, hp3, hpn⟩, hBN, hBI⟩ := hP
-  refine ⟨⟨ht, hp3, hpn⟩, Or.inr (Or.inl ⟨?_, ?_, by rw [hp3]; exact hpn⟩), hBN, hBI⟩
-  · rw [ht]; exact fun h => h
-  · rw [ht]; decide
 
 theorem ggTwE6Bad_weylOfType_of_rank
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -198,7 +178,7 @@ theorem ggTwE6Bad_weylOfType_of_rank
           obtain ⟨u, hu⟩ := hS_range x hx
           exact ⟨u, Subtype.ext hu⟩
       have hcard := Nat.card_congr (Equiv.ofBijective _ hbij)
-      rw [NoOffExc.card_weyl_E6] at hcard
+      rw [HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at hcard
       exact hcard.symm
     let f : S → ↥(ggAutomizer X Bs) := fun x =>
       ⟨Classical.choose (hS3 x.1 (hSA x.2)),
@@ -217,7 +197,7 @@ theorem ggTwE6Bad_weylOfType_of_rank
     exact hle
   have hE6card : Nat.card CoxeterMatrix.E₆.Group = 51840 := by
     rw [← tw_coxeterMatrixE6_eq]
-    exact NoOffExc.card_weyl_E6
+    exact HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   let F : CoxeterMatrix.E₆.Group →* MulAut ↥Bs :=
     CoxeterMatrix.E₆.toCoxeterSystem.lift ⟨φ, hrel⟩
   have hFsimple : ∀ i : Fin 6, F (CoxeterMatrix.E₆.simple i) = φ i := by
@@ -263,7 +243,7 @@ theorem ggTwE6Bad_weylOfType
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) := GGInnerDiagOn.le_normalizer hHyp.2.2.1.1
   have hZ : Nat.card ↥(Bs ⊓ L ⊓ Subgroup.centralizer (L : Set G)) ≤ p :=
     card_bstar_inf_center_le hcfg
-  have hM' : GGInnerDiagOnLab GGTableBTwE6ThreeLabel p Bs L := tw_innerDiagOnLab hL
+  have hM' : GGInnerDiagOnLab GGTableBTwE6ThreeLabel p Bs L := tm_innerDiagOnLab hL
   have hr : 3 ^ 5 ≤ Nat.card (ggGamma L hN).range :=
     ggTwE6ThreeBstarRankInput_holds G p B Bs x L D J hcfg hM' hN
   exact ggTwE6Bad_weylOfType_of_rank hcfg hHyp.2.2.2.1 hL hN hr hZ
@@ -288,7 +268,7 @@ theorem card_ggAutomizer_of_twE6Bad_nbr
     hTE6R G 3 B Bs x L D J hcfg rfl y K hnb hInnL hN
       (ggTorusSelfCent_ggGamma hN hcfg.2.1.2.2.2)
   obtain ⟨e, -⟩ := ggTwE6Bad_weylOfType_of_rank hcfg hNoTr hK hN hr hZ
-  rw [← Nat.card_congr e.toEquiv, card_coxeterE6_group]
+  rw [← Nat.card_congr e.toEquiv, OrthF3.ct_od2_card_coxeterE6]
 
 end CFSG.StandardType
 

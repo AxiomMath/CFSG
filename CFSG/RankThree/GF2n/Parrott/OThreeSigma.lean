@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.PSp43Model
 import CFSG.GF2Type.Aschbacher1976Full.HSFiniteDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -159,12 +160,6 @@ private theorem mem_closure_list_iff_tabN {l : List ↥QA45.originalSubgroup} {T
     (hcl : ∀ τ ∈ spanN Tgs, ∀ σ ∈ Tgs, mulN τ σ ∈ spanN Tgs) (x : ↥QA45.originalSubgroup) :
     x ∈ Subgroup.closure {y | y ∈ l} ↔ tabN (x : P45) ∈ spanN Tgs := by
   rw [mem_closure_list_iff, mem_closure_iff_tabN hT hcl]
-
-private theorem closure_eq_of_subset {G : Type*} [Group G] {s : Set G} {l : List G}
-    (h1 : ∀ y ∈ s, y ∈ Subgroup.closure {x | x ∈ l})
-    (h2 : ∀ y ∈ l, y ∈ Subgroup.closure s) :
-    Subgroup.closure s = Subgroup.closure {x | x ∈ l} :=
-  le_antisymm ((Subgroup.closure_le _).2 h1) ((Subgroup.closure_le _).2 h2)
 
 private theorem mulN_comm_of_comm {a b : ↥QA45.originalSubgroup} (h : a * b = b * a) :
     mulN (tabN (a : P45)) (tabN (b : P45)) = mulN (tabN (b : P45)) (tabN (a : P45)) := by
@@ -377,7 +372,7 @@ private theorem mem_oThreeSigmaQA45 (x : ↥QA45.originalSubgroup) :
   rw [oThreeSigmaQA45_eq]
   exact mem_closure_list_iff_tabN lU_tab hclU x
 
-private theorem s1A_pow_three : (s1A : ↥QA45.originalSubgroup) ^ 3 = 1 := Subtype.ext sigma1_cube
+private theorem s1A_pow_three : (s1A : ↥QA45.originalSubgroup) ^ 3 = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_cube
 
 private theorem mem_zpowers_s1A (y : ↥QA45.originalSubgroup) :
     y ∈ Subgroup.zpowers s1A ↔ y = 1 ∨ y = s1A ∨ y = s1A * s1A := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312NC
 public import CFSG.Quasithin.Background.A3Structure312Nonquasi
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem odd_card_center (hcomm : A36Common Q) (hext : A36Extra Q) (hO1 : CFSG.od
   have ht2 : (t : Q) * t = 1 := by
     have : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
     exact congrArg Subtype.val this
-  have hOodd := odd_card_oddCore (Q := Q)
+  have hOodd := OddTranspositions.oddCore_odd_cfsg (X := Q)
   have hO2 : ∀ x ∈ CFSG.oddCore Q, x * x = 1 → x = 1 := by
     intro x hx hxx
     have h1 : orderOf (⟨x, hx⟩ : ↥(CFSG.oddCore Q)) ∣ 2 :=
@@ -86,7 +87,7 @@ theorem oddNorm_case21 {B : Subgroup Q}
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hSL : IsSL2 p (Q ⧸ CFSG.oddCore Q)) :
     OddNorm Q B := by
   have : Fact p.Prime := ⟨hp⟩
-  have hOodd := odd_card_oddCore (Q := Q)
+  have hOodd := OddTranspositions.oddCore_odd_cfsg (X := Q)
   have hBO : B ⊓ CFSG.oddCore Q = ⊥ := inf_oddCore_eq_bot htype
   obtain ⟨eSL⟩ := hSL
   have e₀ : ↥B ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod p) :=
@@ -103,7 +104,7 @@ theorem oddNorm_case21 {B : Subgroup Q}
         exact Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
       rcases htype.card with ⟨n, hn, hc⟩ | hc | hc
       · rw [hc] at h2
-        have h4 := Type3312R.three_le_pow hn
+        have h4 := four_le_two_pow hn
         have : 4 * (4 ^ 2 - 1) ≤ 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
           Nat.mul_le_mul h4 (Type3312R.le_sq_sub_one h4)
         omega

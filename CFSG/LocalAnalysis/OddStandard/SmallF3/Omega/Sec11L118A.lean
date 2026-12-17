@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Alt2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10BData
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Comb5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,10 +21,6 @@ private theorem sec11A_z_mem_secB [Finite G] (hp : Asc82Pre11) {t : G} {L S : Su
   have hzL : z ∈ L := (hctx.pocket1.2.1 hctx.pocket1.1).1
   rw [← hBC]
   exact ⟨Subgroup.mem_centralizer_iff.mpr fun b hb' => hctx.central b (secB_le_S S L hb'), hzL⟩
-
-private theorem sec11A_vec_add_self (v : Fin 5 → ZMod 2) : v + v = 0 := by
-  revert v
-  decide +kernel
 
 private theorem sec11A_other_weight4 (v₀ : Fin 5 → ZMod 2) (h : vecWeight v₀ = 4) :
     ∃ v : Fin 5 → ZMod 2, vecWeight v = 4 ∧ v ≠ v₀ ∧ vecWeight (v + v₀) = 2 ∧
@@ -60,7 +57,7 @@ theorem sec11A_exists_u0 [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G}
   have hv : IsEvenVec v := isEvenVec_of_weight_four v hv4
   have hxB : φ v ∈ secB S L := (himg (φ v)).2 ⟨v, hv, rfl⟩
   have hx : IsI4PlusIn L (φ v) := h4 v hv hv4
-  have hx2 : φ v * φ v = 1 := by rw [← hadd v v hv hv, sec11A_vec_add_self, hφ1]
+  have hx2 : φ v * φ v = 1 := by rw [← hadd v v hv hv, pact_add_self, hφ1]
   have hxz : φ v * z = z * φ v := by
     have e1 := hadd v v₀ hv hv₀
     have e2 := hadd v₀ v hv₀ hv

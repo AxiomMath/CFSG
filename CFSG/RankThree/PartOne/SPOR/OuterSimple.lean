@@ -4,16 +4,13 @@ public import CFSG.RankThree.PartOne.SPOR.Outer
 public import CFSG.RankThree.PartOne.SPOR.OuterB
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadic
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
 open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 
 namespace CFSG.RankThree.PartOne.SPOR
-
-theorem sporadicHS_outer_le_two :
-    Nat.card (Outer (NativeSporadic.Carrier .HS)) ≤ 2 :=
-  card_outer_HS_le_two
 
 theorem sporadicOuterOrderLeTwoSimple_holds :
     SporadicOuterOrderLeTwoSimple := by

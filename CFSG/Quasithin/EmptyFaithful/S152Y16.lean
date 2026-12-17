@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Y11
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,27 +33,6 @@ theorem mem_commutator_of_inverted {E R : Subgroup B} {ρ a : B} (hρ : ρ ∈ R
       _ = a := by rw [h1, h2]
   rw [← key]
   exact Subgroup.commutator_mem_commutator ha'E hρ
-
-omit [Finite B] in
-theorem eq_one_or_eq_of_mem_zpowers_Y {b x : B} (hb : b ^ 2 = 1) (hx : x ∈ Subgroup.zpowers b) :
-    x = 1 ∨ x = b := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_ofNat, hb, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, hb, one_zpow, one_mul, zpow_one]
-
-omit [Finite B] in
-theorem eq_one_of_odd_of_two_power {x : B} (ho : Odd (orderOf x)) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rw [hi] at ho
-  have hi0 : i = 0 := by
-    by_contra hne
-    exact absurd ho (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, hne⟩))
-  exact orderOf_eq_one_iff.mp (by rw [hi, hi0]; rfl)
 
 section RCases
 
@@ -100,7 +82,7 @@ theorem rCase_of_omShape (sh : OmShape X) (hRX : R ≤ X) (hR2 : IsPGroup 2 R) (
         _ = ρ * (ρ * b) * b := by rw [hcomm b hb ρ hρ]
         _ = (ρ * ρ) * (b * b) := by group
         _ = 1 := by rw [hsq ρ hρ, hsq b hb, one_mul]
-    have := eq_one_of_odd_of_two_power (hEodd _ hxE) hxsq
+    have := eq_one_of_odd_orderOf (hEodd _ hxE) hxsq
     rw [mul_inv_eq_one] at this
     exact this
   by_cases hYEeq : ⁅E, R⁆ = E
@@ -165,7 +147,7 @@ theorem rCase_of_omShape (sh : OmShape X) (hRX : R ≤ X) (hR2 : IsPGroup 2 R) (
     intro ρ' hρ' hρ'1 a ha
     have hρρ' : ρ' = ρ := by
       rw [hRρ] at hρ'
-      exact (eq_one_or_eq_of_mem_zpowers_Y (hsq' ρ hρ) hρ').resolve_left hρ'1
+      exact (mem_zpowers_of_sq (hsq' ρ hρ) hρ').resolve_left hρ'1
     subst hρρ'
     have hYz : ⁅E, R⁆ = Subgroup.zpowers e₂ :=
       (Subgroup.eq_of_le_of_card_ge hzY (by rw [hcz, hYcard])).symm

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6C4Frame
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public noncomputable section
 
@@ -47,10 +48,10 @@ theorem conj_sl3SignDiag_comp_blk
       (MulAut.conj (sl3SignDiag K)).toMonoidHom.comp (blk K 1) =
         (blk K 1).comp (diagConj K (-1)) := by
   have hu : ∀ c : K, diagConj K (-1) (tv 0 1 c) = tv 0 1 (-c) := fun c => by
-    rw [tv_zero_one_eq_uSL, diagConj_uSL, tv_zero_one_eq_uSL]
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, diagConj_uSL, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL]
     simp
   have hv : ∀ c : K, diagConj K (-1) (tv 1 0 c) = tv 1 0 (-c) := fun c => by
-    rw [tv_one_zero_eq_vSL, diagConj_vSL, tv_one_zero_eq_vSL]
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, diagConj_vSL, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL]
     simp
   refine ⟨hom_ext_sl2 (fun c => ?_) (fun c => ?_), hom_ext_sl2 (fun c => ?_) (fun c => ?_)⟩ <;>
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]

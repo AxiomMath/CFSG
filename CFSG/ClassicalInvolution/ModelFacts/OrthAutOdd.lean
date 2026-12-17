@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutRoot
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutDiagC
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem odd_center_facts (hp2 : p ≠ 2) {m : ℕ} (hn : 3 ≤ m) :
     (∀ ζ ∈ Subgroup.center (spinGroup (quadOdd m F)), ζ ^ p = 1 → ζ = 1) ∧
     (∀ ζ ∈ Subgroup.center (spinGroup (quadOdd m F)),
       ∃ η : F, (η = 1 ∨ η = -1) ∧ ∀ x, spinAction (quadOdd m F) ζ x = η • x) := by
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have : Finite (spinGroup (quadOdd m F)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd h2)
   have : Nonempty (Fin m ⊕ Fin m ⊕ Unit) := ⟨Sum.inl ⟨0, by omega⟩⟩
@@ -182,7 +183,7 @@ theorem toralNormal_odd (hp2 : p ≠ 2) (hf : 1 ≤ f) (hF : Nat.card F = p ^ f)
         ((∀ y ∈ (((oddDatum m F).rootGroup γ ⊔ (oddDatum m F).rootGroup (-γ)).map
             (MulAut.conj k₀).toMonoidHom).map θ, σ y = y) ↔ ∑ i, (γ i : ZMod 2) * v i = 0) := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have hm3 : 3 ≤ m := by omega
   obtain ⟨hZ, hcent⟩ := odd_center_facts (F := F) hp2 hm3
   obtain ⟨α, g, hαθ, hα⟩ := exists_isConj_lift_odd hp2 hm3 hf hF θ hker σ hσ2 hσr

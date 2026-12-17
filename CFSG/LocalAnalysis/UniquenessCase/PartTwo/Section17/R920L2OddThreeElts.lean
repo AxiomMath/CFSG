@@ -16,10 +16,6 @@ open CFSG.GroupTheory.ThreeTranspositions (HasE9)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem normal_map_pCore_subtype {Z : Type} [Group Z] {X : Subgroup Z} [X.Normal] :
-    ((CFSG.pCore 2 ↥X).map X.subtype).Normal :=
-  ConjAct.normal_of_characteristic_of_normal (H := X) (K := CFSG.pCore 2 ↥X)
-
 private theorem isL2_map_quotient_pCore {Z : Type} [Group Z] {X : Subgroup Z} {m : ℕ}
     (Ō : Subgroup Z) [Ō.Normal] (hŌ : Ō = (CFSG.pCore 2 ↥X).map X.subtype)
     (hL2 : IsL2 (Bar2 X) m) : IsL2 ↥(X.map (QuotientGroup.mk' Ō)) m := by
@@ -103,7 +99,7 @@ theorem kFactL2ThreeElts_holds :
   have hE9Z : ¬ HasE9 Z := fun h => absurd h.two_le_pRank (by omega)
   let O : Subgroup ↥X := CFSG.pCore 2 ↥X
   let Ō : Subgroup Z := O.map X.subtype
-  have hŌn : Ō.Normal := normal_map_pCore_subtype
+  have hŌn : Ō.Normal := RankThree.GF2n.Tim79a.map_pCore_two_normal
   have hŌ : Ō = (CFSG.pCore 2 ↥X).map X.subtype := rfl
   have hX'L2 : IsL2 ↥(X.map (QuotientGroup.mk' Ō)) m := isL2_map_quotient_pCore Ō hŌ hL2
   have hX'n : (X.map (QuotientGroup.mk' Ō)).Normal := normal_map_mk'_pCore Ō hXn

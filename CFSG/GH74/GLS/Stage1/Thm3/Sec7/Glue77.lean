@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue77a
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +59,7 @@ theorem core77 (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) (hc73 : C
     have hle : (Pz S z ⊔ zpowers t).relIndex S ≤ 2 := by
       rw [h.Pz_eq_sup hII]
       exact h.Y0_relIndex hII hc73
-    have hpos := C73.relIndex_pos (Pz S z ⊔ zpowers t) S
+    have hpos := relIndex_pos_of_finite (Pz S z ⊔ zpowers t) S
     have hne : (Pz S z ⊔ zpowers t).relIndex S ≠ 1 := fun h1 =>
       hyS₀ (Subgroup.relIndex_eq_one.1 h1 hyS)
     omega
@@ -85,11 +87,11 @@ theorem core77 (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) (hc73 : C
   have hgt : g⁻¹ * t * g ∈ S := hgC t htS hty
   have hgzdt : g⁻¹ * (z * d₀ * t) * g ∈ S := hgC _ hzd₀t hzd₀ty
   have hgzo : orderOf (g⁻¹ * z * g) = 2 :=
-    orderOf_eq_two_of_isConj h.std.std.orderOf_z (isConj_iff.2 ⟨g⁻¹, by group⟩)
+    y4aTypes_orderOf h.std.std.orderOf_z (isConj_iff.2 ⟨g⁻¹, by group⟩)
   have hgto : orderOf (g⁻¹ * t * g) = 2 :=
-    orderOf_eq_two_of_isConj h.t_ord (isConj_iff.2 ⟨g⁻¹, by group⟩)
+    y4aTypes_orderOf h.t_ord (isConj_iff.2 ⟨g⁻¹, by group⟩)
   have hgzdto : orderOf (g⁻¹ * (z * d₀ * t) * g) = 2 :=
-    orderOf_eq_two_of_isConj (orderOf_eq_two_of_isConj h.std.std.orderOf_z hconj)
+    y4aTypes_orderOf (y4aTypes_orderOf h.std.std.orderOf_z hconj)
       (isConj_iff.2 ⟨g⁻¹, by group⟩)
   have claim1 : ∀ y₁ ∈ ({y, y * z} : Set G), g⁻¹ * y₁ * g ∉ Pz S z := by
     intro y₁ hy₁ hy₁P

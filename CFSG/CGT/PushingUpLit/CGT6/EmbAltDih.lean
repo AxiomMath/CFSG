@@ -81,7 +81,7 @@ theorem orderOf_mul_le_three {V : Type} [CommGroup V] [Finite V] {𝒞 : Set (Mu
       rw [Subgroup.zpowers_le]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))
         (Subgroup.pow_mem _ hab i)
-    exact commV_sup_le _ _ (commV_mono h1 (hu1 i))
+    exact Quasithin.commV_sup_le151c _ _ (GroupTheory.commV_mono_g7m h1 (hu1 i))
   have hWcard : Nat.card (commV (Subgroup.zpowers a) ⊔ commV (Subgroup.zpowers b) :
       Subgroup V) ≤ 4 := by
     have hsurj : Function.Surjective

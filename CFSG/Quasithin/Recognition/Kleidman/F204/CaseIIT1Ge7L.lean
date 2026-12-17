@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIO1Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT1Ge7C
 public import CFSG.Quasithin.Recognition.Kleidman.F204.EqZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,15 +19,6 @@ open CFSG.Quasithin.CosetGeom
 set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
-
-private theorem vtype_of_mem_nbrs_L {H M : Subgroup G} {u v : Geo H M} (h : v ∈ nbrs u) :
-    vtype v = !vtype u := by
-  have := vtype_ne_of_adj (show (graph _ _ _).Adj u v from h)
-  cases h1 : vtype u <;> cases h2 : vtype v <;> simp_all
-
-omit [Finite G] in
-private theorem comm_of_elem_L {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hV ha hb
 
 theorem mem_Qv_of_fix_all (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     (hδ : vtype δ = false) {z : G} (hz : z ∈ stab δ) (hz2 : z * z = 1)
@@ -99,7 +91,7 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
     intro q hq
     have hqN : q ∈ Subgroup.normalizer (Vn β : Set G) :=
       stab_le_normalizer_Vn β (pCoreOf_le 2 _ hq)
-    have hVab : ∀ a ∈ Vn β, ∀ b ∈ Vn β, a * b = b * a := fun a ha b hb => comm_of_elem_L hV2 ha hb
+    have hVab : ∀ a ∈ Vn β, ∀ b ∈ Vn β, a * b = b * a := fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV2 ha hb
     set σ := commMap hVab hqN with hσ
     set K : Subgroup G := (((Zv β).subgroupOf (Vn β)).comap σ).map (Vn β).subtype with hK
     have hmemK : ∀ v (hv : v ∈ Vn β), q * v * q⁻¹ * v⁻¹ ∈ Zv β → v ∈ K := by
@@ -116,7 +108,7 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
     have hle : Vn β ≤ K := by
       refine iSup₂_le fun x hx z hz => ?_
       have hxβ : β ∈ nbrs x := mem_nbrs_symm hx
-      have hxt : vtype x = true := by rw [vtype_of_mem_nbrs_L hx, hβ]; rfl
+      have hxt : vtype x = true := by rw [vtype_of_mem_nbrs hx, hβ]; rfl
       have hzV : z ∈ Vn β := hA.Zv_le_Vn hx hz
       refine hmemK z hzV ?_
       have hqx : q ∈ stab x := hA.Qv_le_stab_of_mem_nbrs hx hq
@@ -139,10 +131,10 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
         have hc2 : (q * q) * z = z * (q * q) :=
           (Subgroup.mem_centralizer_iff.mp (hA.Zv_le_centerOf_Qv x hz).2 _ hq2)
         have hz2 : z * z = 1 := by rw [← pow_two]; exact hZx2.2 z hz
-        exact (comm_conj_comm hz2 hc2 (comm_of_elem_L hZx2 hqz hz)).symm
+        exact (comm_conj_comm hz2 hc2 (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZx2 hqz hz)).symm
     exact fun v hv => hKmem v (hle hv)
   obtain ⟨μ, hμ, hA0μ⟩ := t1II_exists_nbr F hT1 hc hII
-  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs_L hμ, hα']; rfl
+  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs hμ, hα']; rfl
   have hα'μ : α' ∈ nbrs μ := mem_nbrs_symm hμ
   obtain ⟨a, haA, haQ⟩ : ∃ a ∈ Zv α ⊓ Qv α', a ∉ Qv μ := by
     by_contra h; push Not at h; exact hA0μ fun a ha => h a ha
@@ -152,7 +144,7 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
   have haV : a ∈ Vn β := hA.Zv_le_Vn hβα haZ
   have ha2 : a * a = 1 := by rw [← pow_two]; exact (hA.isElemAbelian_Zv α).2 a haZ
   have hZμ2 := hA.isElemAbelian_Zv μ
-  have hZab : ∀ x ∈ Zv μ, ∀ y ∈ Zv μ, x * y = y * x := fun x hx y hy => comm_of_elem_L hZμ2 hx hy
+  have hZab : ∀ x ∈ Zv μ, ∀ y ∈ Zv μ, x * y = y * x := fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZμ2 hx hy
   have haN : a ∈ Subgroup.normalizer (Zv μ : Set G) := hA.stab_le_normalizer_Zv μ haμ
   set σ := commMap hZab haN with hσ
   have hCa := inf_centralizer_two_eq F hT1 hμt (hN μ hμt) hα'μ (not_stab_le_centralizer_Zv F hT1 hμt)
@@ -191,7 +183,7 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
     exact hker z
   have hZα'μ : Zv α' ≤ Zv μ := by rw [Zv_eq_inf_centralizer F hT1 hμt hα'μ]; exact inf_le_left
   have hcardker : Nat.card σ.ker = 4 := by
-    rw [hkerσ, natCard_subgroupOf' hZα'μ]
+    rw [hkerσ, natCard_subgroupOf hZα'μ]
     exact hcardα'
   have hcr := Subgroup.card_ker_mul_card_range σ
   rw [hcardker, hcardμ] at hcr
@@ -200,7 +192,7 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨z, rfl⟩
       exact Subgroup.mem_subgroupOf.mpr (hrange z)
-    · rw [hcardrange, natCard_subgroupOf' hZα'μ, hcardα']
+    · rw [hcardrange, natCard_subgroupOf hZα'μ, hcardα']
   have hα'β : Zv α' ≤ Zv β := by
     intro w hw
     have hw' : (⟨w, hZα'μ hw⟩ : ↥(Zv μ)) ∈ σ.range := by
@@ -216,7 +208,7 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
     have hzaz : (z : G) * a⁻¹ * (z : G)⁻¹ ∈ Vn β :=
       (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn β (pCoreOf_le 2 _ hzQ)) _).mp
         ((Vn β).inv_mem haV)
-    have hcomm := comm_of_elem_L hV2 haV hzaz
+    have hcomm := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV2 haV hzaz
     have e : a * z * a⁻¹ * (z : G)⁻¹ = (z : G) * a⁻¹ * (z : G)⁻¹ * a⁻¹⁻¹ := by
       calc a * z * a⁻¹ * (z : G)⁻¹ = a * ((z : G) * a⁻¹ * (z : G)⁻¹) := by group
         _ = ((z : G) * a⁻¹ * (z : G)⁻¹) * a := hcomm
@@ -239,7 +231,7 @@ theorem exists_mu_not_le : ∃ μ ∈ nbrs α', ¬ Zv μ ≤ Qv β := by
     have := (smul_adj zz).mpr (show (graph _ _ _).Adj α' ν from hν)
     rwa [hzzα'] at this
   have hne : ν ≠ zz • ν := fun h => hνz (mem_stab_of_smul_eq (g := zz) h.symm)
-  have hνt : vtype ν = true := by rw [vtype_of_mem_nbrs_L hν, hα']; rfl
+  have hνt : vtype ν = true := by rw [vtype_of_mem_nbrs hν, hα']; rfl
   have hZν : Zv α' ≤ Zv ν := by
     rw [Zv_eq_inf_centralizer F hT1 hνt (mem_nbrs_symm hν)]; exact inf_le_left
   have hle : Zv (zz • ν) ≤ Zv ν := by

@@ -31,7 +31,7 @@ theorem burnsideF429_rank_eq_one_iff {m n : Type} [Fintype m] [Fintype n] [Decid
     Matrix.rank N = 1 ↔ N ≠ 0 ∧ ∀ i j k l, N i k * N j l = N i l * N j k := by
   have hzero : Matrix.rank N = 0 → N = 0 := by
     intro h0
-    rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
+    rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
     ext i j
     have := congrFun (congrArg (fun φ => φ (Pi.single j 1)) h0) i
     simpa [Matrix.mulVecLin_apply, mulVec_single_one] using this
@@ -39,7 +39,7 @@ theorem burnsideF429_rank_eq_one_iff {m n : Type} [Fintype m] [Fintype n] [Decid
   · intro hr
     refine ⟨fun hN => by rw [hN, Matrix.rank_zero] at hr; exact absurd hr (by norm_num), ?_⟩
     obtain ⟨⟨v, hvR⟩, -, hvspan⟩ := (finrank_eq_one_iff' (K := K)
-      (V := LinearMap.range N.mulVecLin)).mp hr
+      (V := LinearMap.range N.mulVecLin)).mp (by rw [Matrix.finrank_range_mulVecLin]; exact hr)
     have hcol : ∀ k, ∃ c : K, ∀ i, N i k = c * v i := by
       intro k
       obtain ⟨c, hc⟩ := hvspan ⟨N *ᵥ Pi.single k 1, Pi.single k 1, rfl⟩

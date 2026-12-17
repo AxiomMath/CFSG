@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2V2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,47 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem y7a_M3_comm (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {x y : G}
-    (hx : x ∈ M3 c.s) (hy : y ∈ M3 c.s) : x * y = y * x := by
-  have : IsMulCommutative ↥(M3 c.s) := (y7a_M3_elemAbelian c hH).1
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : ↥(M3 c.s)) ⟨y, hy⟩)
-
-private theorem y7a_M3_comm_E (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {m : G} (hm : m ∈ M3 c.s)
-    (he0 : (c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂) * m =
-      m * (c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂)) :
-    ∀ x ∈ c.s.fr.E, m * x = x * m := by
-  have hbF : c.s.fr.b₁ * c.s.fr.b₂ ∈ c.s.fr.F := Subgroup.subset_closure (by simp)
-  have hzF : c.s.fr.z ∈ c.s.fr.F := Subgroup.subset_closure (by simp)
-  have hle : c.s.fr.E ≤ centralizer ({m} : Set G) := by
-    change closure ({c.s.fr.b₁ * c.s.fr.b₂, c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂,
-      c.s.fr.z} : Set G) ≤ centralizer ({m} : Set G)
-    rw [Subgroup.closure_le]
-    intro x hx
-    have hx' : x = c.s.fr.b₁ * c.s.fr.b₂ ∨ x = c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂ ∨
-        x = c.s.fr.z := by
-      simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hx
-    refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    rcases hx' with rfl | rfl | rfl
-    · exact y7a_M3_comm c hH hm (y7a_F_le_M3 c hbF)
-    · exact he0.symm
-    · exact y7a_M3_comm c hH hm (y7a_F_le_M3 c hzF)
-  intro x hx
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx)) m (Set.mem_singleton m)
-
-private theorem y7a_M3_cent_e0_le_V2 (c : Ctx7 G L) (hH : F33Hyp c.s c.e)
-    (hF : c.toCtx5.Facts5) (h71 : c.Fact71) :
-    M3 c.s ⊓ centralizer ({(c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂)} : Set G) ≤ V2 c.e := by
-  intro m hm
-  obtain ⟨hmM3, hmc⟩ := Subgroup.mem_inf.mp hm
-  have he0 : (c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂) * m =
-      m * (c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂) :=
-    (Subgroup.mem_centralizer_singleton_iff.mp hmc).symm
-  rw [y7a_V2_mem_iff c hH hF h71]
-  exact ⟨h71.2.2.2.1 hmM3, y7a_M3_comm_E c hH hmM3 he0,
-    fun x hx => y7a_M3_comm c hH hmM3 (y7a_F_le_M3 c hx)⟩
 
 private theorem y7a_F_le_I (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
     c.s.fr.F ≤ centIn (M2 c.s) c.s.fr.F := by
@@ -97,7 +57,7 @@ theorem y7a_V2_le_I (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
             (c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂)
             (y54_M2_le_C2 c.toCtx5 hH (y54_B_le_M2 c.s (y56_E_le_B hH he0E)))
         have hA : ⁅v, c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂⁆ ∈ c.s.fr.A :=
-          s3_F_le_A c.s (y54_V_le_F hH hcenB)
+          s3_F_le_A c.s (y5_V_le_F hH hcenB)
         have hmem : ⁅v, c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂⁆ ∈ c.s.fr.A ⊓ V1 c.e :=
           ⟨hA, hV1⟩
         rw [y7a_A_inf_V (c.y7acfg hH)] at hmem
@@ -152,12 +112,12 @@ theorem y7a_I_eq (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
       have hx' : x ∈ V2 c.e ⊓ c.s.fr.A := ⟨hxV2, s3_F_le_A c.s hxF⟩
       rwa [y7a_V2_inf_A c hH hF h71] at hx'
     · intro x hx
-      exact Subgroup.mem_inf.mpr ⟨y54_V_le_F hH hx, y7a_cenB_le_V2 c hH hF h71 hx⟩
+      exact Subgroup.mem_inf.mpr ⟨y5_V_le_F hH hx, y7a_cenB_le_V2 c hH hF h71 hx⟩
   have hcardF : Nat.card ↥c.s.fr.F = 8 := by rw [(y54_F_isE3 hH).2]; norm_num
   have hV2card : Nat.card ↥(V2 c.e) = 16 := by
     rw [(y7a_V2_data c hH hF h71).1]; norm_num
-  have hinfcard : Nat.card ↥(c.s.fr.F ⊓ V2 c.e) = 4 := by rw [hinf, y54_V_card hH]
-  have hprod := y7a_card_sup_mul_inf (E := c.s.fr.F) (V := V2 c.e) hcomm
+  have hinfcard : Nat.card ↥(c.s.fr.F ⊓ V2 c.e) = 4 := by rw [hinf, y4_card_V hH]
+  have hprod := y7a_card_sup_mul_inf (A := c.s.fr.F) (B := V2 c.e) hcomm
   rw [hinfcard, hcardF, hV2card] at hprod
   have hsupcard : Nat.card ↥(c.s.fr.F ⊔ V2 c.e) = 32 := by omega
   have heq : c.s.fr.F ⊔ V2 c.e = centIn (M2 c.s) c.s.fr.F :=

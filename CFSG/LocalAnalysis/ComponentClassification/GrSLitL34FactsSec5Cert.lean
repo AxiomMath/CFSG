@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate22211
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCentralFourModel
+import Certificates.Kernel.LocalComp.L34T3.Glue
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5CertInputs
 
 public section
 
@@ -17,7 +18,7 @@ structure Sec5Parts : Prop where
   cent : centROK = true
 
 theorem sec5Parts : Sec5Parts := by
-  have h := Certificates.certificate22211
+  have h := CertificateChecks.KernelLC.L34T3.sec5_true
   unfold sec5OK at h
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩

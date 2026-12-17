@@ -26,7 +26,7 @@ theorem fixV_z_le_fixV_x (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X)
   have h1 : g w * w⁻¹ ∈ commV (centR X x) := Subgroup.subset_closure ⟨g, hgP, w, rfl⟩
   rw [hg.hU] at h1
   have h2 : g w ∈ fixV (Subgroup.zpowers z) := by
-    refine fixV_smul_mem (fun p hp => ?_) hw
+    refine B69.mem_fixV_of_conj (fun p hp => ?_) hw
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
     have hcomm : Commute g z := hg.comm g hgP z hg.hz
     have e : g⁻¹ * z ^ m * g = z ^ m := by

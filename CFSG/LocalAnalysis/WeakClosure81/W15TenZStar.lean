@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15TenCore
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenSetup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_oddCore (hI : NamedInputs15 G) (hW : W15Eight1 G)
     exact hP.sylow.not_dvd_relIndex
   let S : Sylow 2 Hs := hPs2.toSylow hPsidx
   have hS_coe : (S : Subgroup Hs) = Ps := rfl
-  obtain ⟨v, hvV₀, hvI⟩ := IsConcreteLE.not_le_iff_exists.1 (hP.not_V₀_le_iHull15 h)
+  obtain ⟨v, hvV₀, hvI⟩ := not_le_iff_exists_mem_notMem.1 (hP.not_V₀_le_iHull15 h)
   have hvH : v ∈ H := hP.V₀_le_H hvV₀
   set t₀ : Hs := π ⟨v, hvH⟩ with ht0_def
   have ht0_ne : t₀ ≠ 1 := by
@@ -85,7 +86,7 @@ theorem exists_oddCore (hI : NamedInputs15 G) (hW : W15Eight1 G)
       fun hx => hnotI (v1Sub15_le_iHull15 V₀ U H hx)
     have hvV₁ : v ∉ v1Sub15 V₀ U := fun hx => hvI (v1Sub15_le_iHull15 V₀ U H hx)
     have hw : ((g : G)⁻¹ * v * (g : G))⁻¹ * v ∈ v1Sub15 V₀ U :=
-      inv_mul_mem_of_relIndex_eq_two (hW.relIndex_eq_two hS h) hgV hvV₀ hgV₁ hvV₁
+      inv_mul_mem_of_relIndex_two (hW.relIndex_eq_two hS h) hgV hvV₀ hgV₁ hvV₁
     rw [ht0_def]
     refine QuotientGroup.eq.2 ?_
     exact Subgroup.mem_subgroupOf.2 (v1Sub15_le_iHull15 V₀ U H hw)
@@ -139,7 +140,7 @@ theorem exists_oddCore (hI : NamedInputs15 G) (hW : W15Eight1 G)
       · have hzV₁ : z ∉ v1Sub15 V₀ U := fun hx => hzI (v1Sub15_le_iHull15 V₀ U H hx)
         have hvV₁ : v ∉ v1Sub15 V₀ U := fun hx => hvI (v1Sub15_le_iHull15 V₀ U H hx)
         have hw : v⁻¹ * z ∈ v1Sub15 V₀ U :=
-          inv_mul_mem_of_relIndex_eq_two (hW.relIndex_eq_two hS h) hvV₀ hz hvV₁ hzV₁
+          inv_mul_mem_of_relIndex_two (hW.relIndex_eq_two hS h) hvV₀ hz hvV₁ hzV₁
         have hgin : (g : G)⁻¹ * (v⁻¹ * z) * (g : G) ∈ iHull15 V₀ U H := by
           have h1 := (Subgroup.mem_normalizer_iff.1
             (le_normalizer_iHull15 V₀ U H (H.inv_mem g.2)) (v⁻¹ * z)).1
@@ -296,7 +297,7 @@ theorem exists_oddCore (hI : NamedInputs15 G) (hW : W15Eight1 G)
     · have hzV₁ : z ∉ v1Sub15 V₀ U := fun hx => hzI (v1Sub15_le_iHull15 V₀ U H hx)
       have hvV₁ : v ∉ v1Sub15 V₀ U := fun hx => hvI (v1Sub15_le_iHull15 V₀ U H hx)
       have hw : v⁻¹ * z ∈ v1Sub15 V₀ U :=
-        inv_mul_mem_of_relIndex_eq_two (hW.relIndex_eq_two hS h) hvV₀ hz hvV₁ hzV₁
+        inv_mul_mem_of_relIndex_two (hW.relIndex_eq_two hS h) hvV₀ hz hvV₁ hzV₁
       have hgwI : g * (v⁻¹ * z) * g⁻¹ ∈ iHull15 V₀ U H :=
         (Subgroup.mem_normalizer_iff.1 (le_normalizer_iHull15 V₀ U H hg) (v⁻¹ * z)).1
           (v1Sub15_le_iHull15 V₀ U H hw)

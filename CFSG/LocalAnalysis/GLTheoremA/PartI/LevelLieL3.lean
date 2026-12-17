@@ -8,6 +8,8 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporExact
 import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 public import CFSG.LocalAnalysis.GLTheoremA.Pump
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,89 +18,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup no_glaPComponent_of_exact)
 
-private theorem lieRowL3_fixSubgroup_one {K : Type*} [Group K] :
-    fixSubgroup (1 : MulAut K) = ⊤ := by
-  ext x
-  rw [mem_fixSubgroup]
-  simp
-
-private theorem lieRowL3_fixSubgroup_conj {K : Type*} [Group K] (u : K) :
-    fixSubgroup (MulAut.conj u) = Subgroup.centralizer ({u} : Set K) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
-private theorem lieRowL3_center_eq_bot {T : Type} [Group T] [IsSimpleGroup T]
-    (hnc : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center T := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
-private theorem lieRowL3_isSubnormal_top {T : Type} [Group T] [IsSimpleGroup T] {H K : Subgroup T}
-    (h : IsSubnormal H K) : K = ⊤ → H = ⊥ ∨ H = ⊤ := by
-  induction h with
-  | refl H => intro hK; exact Or.inr hK
-  | @step H M K hle hn _ ih =>
-    intro hK
-    rcases ih hK with hM | hM
-    · exact Or.inl (le_bot_iff.1 (hM ▸ hle))
-    · subst hM
-      have : H.Normal :=
-        ⟨fun n hn' g => (Subgroup.normal_subgroupOf_iff le_top).1 hn n g hn' (Subgroup.mem_top g)⟩
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H
-
-private theorem lieRowL3_pSimple_top_equiv {p : ℕ} (hp : p.Prime) {T : Type} [Group T] [Finite T]
-    [IsSimpleGroup T] (hnc : ∃ a b : T, a * b ≠ b * a) {I : Subgroup T}
-    (hI : GLAPComponent p (⊤ : Subgroup T) I) : Nonempty (PSimple p I ≃* T) := by
-  have hIeq : I = ⊤ := by
-    rcases lieRowL3_isSubnormal_top hI.2.1 rfl with h | h
-    · exact absurd h (glaPComponent_ne_bot' hI)
-    · exact h
-  subst hIeq
-  have hq : CFSG.Open.IsQuasisimple (PQuot p (⊤ : Subgroup T)) :=
-    isQuasisimple_pQuot_of_glaPComponent hp hI
-  have hnt : Nontrivial (↥(⊤ : Subgroup T) ⧸ GLAPPrimeCore p ↥(⊤ : Subgroup T)) := by
-    have : Nontrivial (PQuot p (⊤ : Subgroup T) ⧸ Subgroup.center (PQuot p (⊤ : Subgroup T))) :=
-      hq.2.toNontrivial
-    exact (QuotientGroup.mk'_surjective
-      (Subgroup.center (PQuot p (⊤ : Subgroup T)))).nontrivial
-  have hOb : GLAPPrimeCore p ↥(⊤ : Subgroup T) = ⊥ := by
-    let ψ : ↥(⊤ : Subgroup T) ≃* T := Subgroup.topEquiv
-    have : ((GLAPPrimeCore p ↥(⊤ : Subgroup T)).map ψ.toMonoidHom).Normal :=
-      Subgroup.Normal.map (GLAPPrimeCore.normal p _) ψ.toMonoidHom ψ.surjective
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-        ((GLAPPrimeCore p ↥(⊤ : Subgroup T)).map ψ.toMonoidHom) with h | h
-    · exact (Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).1 h
-    · exfalso
-      have htop : GLAPPrimeCore p ↥(⊤ : Subgroup T) = ⊤ := by
-        apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
-        rw [h, Subgroup.map_top_of_surjective _ ψ.surjective]
-      obtain ⟨a, b, hab⟩ := exists_pair_ne (↥(⊤ : Subgroup T) ⧸ GLAPPrimeCore p ↥(⊤ : Subgroup T))
-      apply hab
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-      rw [QuotientGroup.eq, htop]
-      exact Subgroup.mem_top _
-  have hZtop : Subgroup.center ↥(⊤ : Subgroup T) = ⊥ := by
-    have h1 := Subgroup.map_center_eq (Subgroup.topEquiv : ↥(⊤ : Subgroup T) ≃* T)
-    rw [lieRowL3_center_eq_bot hnc] at h1
-    exact (Subgroup.map_eq_bot_iff_of_injective _ Subgroup.topEquiv.injective).1 h1
-  let e1 : PQuot p (⊤ : Subgroup T) ≃* ↥(⊤ : Subgroup T) :=
-    (QuotientGroup.quotientMulEquivOfEq hOb).trans QuotientGroup.quotientBot
-  let e2 : PSimple p (⊤ : Subgroup T) ≃*
-      (↥(⊤ : Subgroup T) ⧸ Subgroup.center ↥(⊤ : Subgroup T)) :=
-    QuotientGroup.congr _ _ e1 (Subgroup.map_center_eq e1)
-  let e3 : (↥(⊤ : Subgroup T) ⧸ Subgroup.center ↥(⊤ : Subgroup T)) ≃* ↥(⊤ : Subgroup T) :=
-    (QuotientGroup.quotientMulEquivOfEq hZtop).trans QuotientGroup.quotientBot
-  exact ⟨e2.trans (e3.trans Subgroup.topEquiv)⟩
-
-private theorem lieRowL3_kLevel_le_two {p : ℕ} {S : Type} [Group S] (h : catalogIs S (k2 p)) :
+public theorem lieRowL3_kLevel_le_two {p : ℕ} {S : Type} [Group S] (h : catalogIs S (k2 p)) :
     kLevel p S ≤ 2 := by
   unfold kLevel
   split_ifs <;> first | omega
@@ -142,10 +62,10 @@ private theorem lieRowL3_downLe_of_iso {K : Type} [Group K]
     exact ⟨eS.symm a, eS.symm b, fun h => hab (by
       have := congrArg eS h
       simpa using this)⟩
-  have hZ : Subgroup.center K = ⊥ := lieRowL3_center_eq_bot hnc
+  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_nonabelian hnc
   have hkle : kLevel 13 K ≤ 2 := lieRowL3_kLevel_le_two hk2
   have hcardK : Nat.card K = 5616 := by
-    rw [Nat.card_congr eS.toEquiv, CFSG.GH74.KGroups.L33.card_psl]
+    rw [Nat.card_congr eS.toEquiv, ClassicalInvolution.Q3.TL4.Z2W.card_psl3_three]
   have hcardA : Nat.card (MulAut K) = 11232 := CFSG.GH74.KGroups.L33.card_mulAut eP
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := by
     rw [injective_iff_map_eq_one]
@@ -187,8 +107,8 @@ private theorem lieRowL3_downLe_of_iso {K : Type} [Group K]
   intro β hβ J hJ
   by_cases hβ1 : β = 1
   · subst hβ1
-    rw [lieRowL3_fixSubgroup_one] at hJ
-    obtain ⟨f⟩ := lieRowL3_pSimple_top_equiv hp hnc hJ
+    rw [rtd_fixSubgroup_one] at hJ
+    obtain ⟨f⟩ := rtd_nonempty_pSimple_equiv_top hp hnc hJ
     exact (kLevel_congr 13 f).trans_le hkle
   · exfalso
     obtain ⟨k, rfl⟩ := MonoidHom.mem_range.1 (hmem β hβ)
@@ -208,7 +128,7 @@ private theorem lieRowL3_downLe_of_iso {K : Type} [Group K]
       rw [hZ, Subgroup.mem_bot] at hc
       exact hc
     have hord : orderOf k = 13 := orderOf_eq_prime hk13 hk1
-    rw [lieRowL3_fixSubgroup_conj] at hJ
+    rw [StandardType.ggTBJ_fixSubgroup_conj] at hJ
     exact no_glaPComponent_of_exact hp hord (by rw [hcardK]; norm_num) hJ
 
 theorem lieRow_A2_three_thirteen (q : TauCeti.PrimePower)
@@ -231,7 +151,7 @@ theorem lieRow_A2_three_thirteen (q : TauCeti.PrimePower)
   have hB := CFSG.Models.LieModel.toBlueprint (by decide) hK0
   obtain ⟨eP⟩ := CFSG.GH74.KGroups.L33.equiv_of_lieModel hB
   obtain ⟨eS⟩ := CFSG.GH74.KGroups.PSLN.psl_equiv_of_lieModel (F := ZMod 3) 3 3 1 (by norm_num)
-    CFSG.GH74.KGroups.L33.card_F hB
+    card_zmod3_eq_three_pow_one hB
   have hk2 : catalogIs (TauCeti.ValidLieTypeIndex.Group ⟨.A 2 q, hv⟩) (k2 13) :=
     ⟨.lie ⟨.A 2 q, hv⟩, by simp [k2, k2Lie, hcard], ⟨MulEquiv.refl _⟩⟩
   exact lieRowL3_downLe_of_iso eP eS hk2

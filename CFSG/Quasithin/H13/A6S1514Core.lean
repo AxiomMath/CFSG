@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A6S13710e
 public import CFSG.Quasithin.H13.A6S1515b
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -165,13 +169,6 @@ theorem gen_e0123 : ∀ y : P6, InW4 y → y = 1 ∨ (∃ τ ∈ S5L, act4f τ e
         pCoreOf 2 L = conjClosure V₁ L ∧ conjClosure V H = pCoreOf 2 (lOne L V₁) ∧
         IsQ8Sq ↥(conjClosure V H)
 
-theorem conjSub_eq_self_of_normalizes {G : Type} [Group G] {g : G} {X : Subgroup G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : conjSub g X = X := by
-  ext y
-  rw [mem_conjSub]
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) y).symm
-  simpa using this
-
 namespace Setting4
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting4 G T L V)
@@ -203,7 +200,7 @@ theorem T5_le_T : S.T5 ≤ T := inf_le_left
 theorem isPGroup_T5 : IsPGroup 2 S.T5 := S.h13.sylow.1.to_le S.T5_le_T
 
 theorem oTwoUpper_L5 : S.L5 = oTwoUpper S.L5 := by
-  rw [← oTwoRes_eq_oTwoUpper, L5, oTwoRes_oTwoRes]
+  rw [← oTwoRes_eq_oTwoUpper, L5, S14.oTwoRes_idem]
 
 theorem rho_L5 {x : ↥(Subgroup.normalizer (V : Set G))} (hx : (x : G) ∈ S.L5) :
     S.frame.ρ x 5 = 5 ∧ Perm.sign (S.frame.ρ x) = 1 := by
@@ -249,7 +246,7 @@ theorem L1_le_L5 : S.L1 ≤ S.L5 := by
   have h1 : S.L1 ≤ L ⊓ S.fix5V := fun x hx => by
     have hxN : x ∈ Subgroup.normalizer (V : Set G) := S.frame.L_le (S.L1_le_L hx)
     exact ⟨S.L1_le_L hx, S.mem_fix5V.2 ⟨hxN, (S.rho_L1 (g := ⟨x, hxN⟩) hx).2.1⟩⟩
-  calc S.L1 = oTwoRes S.L1 := (oTwoRes_oTwoRes _).symm
+  calc S.L1 = oTwoRes S.L1 := (S14.oTwoRes_idem _).symm
     _ ≤ S.L5 := Subgroup.closure_mono fun y hy => ⟨h1 hy.1, hy.2⟩
 
 theorem lOne_L5 : lOne S.L5 (fsuV1 T V) = S.L1 := by
@@ -257,13 +254,13 @@ theorem lOne_L5 : lOne S.L5 (fsuV1 T V) = S.L1 := by
   apply le_antisymm
   · exact Subgroup.closure_mono fun y hy =>
       ⟨⟨S.L5_le_L hy.1.1, hy.1.2⟩, hy.2⟩
-  · calc S.L1 = oTwoRes S.L1 := (oTwoRes_oTwoRes _).symm
+  · calc S.L1 = oTwoRes S.L1 := (S14.oTwoRes_idem _).symm
       _ ≤ L₁Of S.L5 (fsuV1 T V) := Subgroup.closure_mono fun y hy =>
         ⟨⟨S.L1_le_L5 hy.1, (S.L1_le hy.1).2⟩, hy.2⟩
 
 theorem T5_le_normalizer_L5 : S.T5 ≤ Subgroup.normalizer (S.L5 : Set G) := by
   refine A5.le_normalizer_oTwoRes_of_le_normalizer
-    (A5.le_normalizer_of_forall_conj_mem fun t ht y hy => ?_)
+    (CFSG.le_normalizer_of_conj fun t ht y hy => ?_)
   obtain ⟨htN, ht5⟩ := S.mem_fix5V.1 ht.2
   obtain ⟨hyN, hy5⟩ := S.mem_fix5V.1 hy.2
   have hN : t * y * t⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
@@ -289,7 +286,7 @@ theorem inf_centralizer_le_T5 (hhat : ¬ IsHatA6 L) :
     S.mem_fix5V.2 ⟨S.frame.L_le hc.1, by rw [(S.rho_eq_one_iff _).2 hc.2]; rfl⟩⟩
 
 theorem pCoreOf_L1_le_T : pCoreOf 2 S.L1 ≤ T :=
-  (pCoreOf_le_pCoreOf_sup S.T_le_normalizer_L1).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+  (U3.pCoreOf_le_pCoreOf_sup_of_le S.T_le_normalizer_L1).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
 
 theorem isSylowTwoOf_T5_inf (hhat : ¬ IsHatA6 L) :
     IsSylowTwoOf (S.T5 ⊓ S.L5) S.L5 := by
@@ -314,7 +311,7 @@ theorem isSylowTwoOf_T5_inf (hhat : ¬ IsHatA6 L) :
       S.frame.ρ ⟨x, hx⟩ ^ 4 = 1 := by
     intro x hxR hx
     obtain ⟨k, hk⟩ := hR ⟨x, hxR⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨x, hx⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -340,7 +337,7 @@ theorem isSylowTwoOf_T5_inf (hhat : ¬ IsHatA6 L) :
 
 theorem isSylowTwoOf_T5 (hhat : ¬ IsHatA6 L) :
     IsSylowTwoOf S.T5 (S.L5 ⊔ S.T5) :=
-  isSylowTwoOf_sup_of_inf S.isPGroup_T5 S.T5_le_normalizer_L5 (S.isSylowTwoOf_T5_inf hhat)
+  A5.S2.isSylow_sup_of_inf S.isPGroup_T5 S.T5_le_normalizer_L5 (S.isSylowTwoOf_T5_inf hhat)
 
 theorem rho_L5' (x : ↥S.L5) :
     S.frame.ρ ⟨x, S.L5_le_NV x.2⟩ 5 = 5 ∧ Perm.sign (S.frame.ρ ⟨x, S.L5_le_NV x.2⟩) = 1 :=
@@ -380,7 +377,7 @@ theorem pCoreOf_L5T5_le_centralizer (hhat : ¬ IsHatA6 L) :
     have : (⟨_, hkN⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk')
     rw [this, map_one]
-  have h4 := pow_four_of_pow_two_pow hρk
+  have h4 := RankThree.Native.ONTriple.perm_six_pow_four_of hρk
   have e : (⟨d * x * d⁻¹ * (x : G)⁻¹, hkN⟩ : ↥(Subgroup.normalizer (V : Set G))) =
       ⟨d, hdN⟩ * x * ⟨d, hdN⟩⁻¹ * x⁻¹ := rfl
   rwa [e, map_mul, map_mul, map_mul, map_inv, map_inv, hρx] at h4
@@ -389,10 +386,10 @@ theorem inf_centralizer_le_pCoreOf_L5T5 (hhat : ¬ IsHatA6 L) :
     S.L5 ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (S.L5 ⊔ S.T5) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left) (sup_le ?_ ?_) ?_
-  · exact F7.le_normalizer_inf Subgroup.le_normalizer
-      (S.L5_le_NV.trans (A5.normalizer_le_normalizer_centralizer' V))
-  · exact F7.le_normalizer_inf S.T5_le_normalizer_L5
-      ((S.T5_le_T.trans S.frame.T_le).trans (A5.normalizer_le_normalizer_centralizer' V))
+  · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (S.L5_le_NV.trans (normalizer_le_normalizer_CE V))
+  · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf S.T5_le_normalizer_L5
+      ((S.T5_le_T.trans S.frame.T_le).trans (normalizer_le_normalizer_CE V))
   · exact (pCoreOf_isPGroup 2 L).to_le fun c hc =>
       S.inf_centralizer_le_pCoreOf hhat ⟨S.L5_le_L hc.1, hc.2⟩
 
@@ -566,7 +563,7 @@ theorem oTwoRes_pCoreOf_sup_L5 :
       rw [← hmul]
       exact hy
     obtain ⟨l, hl, q, hq, rfl⟩ := Set.mem_mul.mp hy'
-    obtain ⟨l', hl', hpow⟩ := pow_mul_mem_of_normalizes hl (hQN hq) m
+    obtain ⟨l', hl', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl (hQN hq) m
     rw [hym] at hpow
     have hqm : q ^ m ∈ S.L5 := by
       have e : q ^ m = l'⁻¹ := eq_inv_of_mul_eq_one_right hpow.symm
@@ -583,7 +580,7 @@ theorem oTwoRes_pCoreOf_sup_L5 :
       rw [← hn]
       exact S.L5.pow_mem hqm n
     exact S.L5.mul_mem hl hqL
-  · calc S.L5 = oTwoRes S.L5 := (oTwoRes_oTwoRes _).symm
+  · calc S.L5 = oTwoRes S.L5 := (S14.oTwoRes_idem _).symm
       _ ≤ oTwoRes (pCoreOf 2 (L ⊔ T) ⊔ S.L5) :=
         Subgroup.closure_mono fun y hy => ⟨(le_sup_right : S.L5 ≤ _) hy.1, hy.2⟩
 
@@ -610,7 +607,7 @@ theorem g248_L5 (hG : StmtG248CoreProv)
     rw [S.lOne_L5]
     exact hA.pCoreOf_L1_le hn
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hG G S.V3 (fsuV1 T V) S.L5 S.T5 H
-    (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) hV1 (S.V1_le_V2.trans S.V2_le_V3)
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) hV1 (S.V1_le_V2.trans S.V2_le_V3)
     S.oTwoUpper_L5 (S.V3_le_V.trans S.V_le_T5) S.T5_le_NV1 S.T5_le_NV3 S.T5_le_normalizer_L5
     (S.isSylowTwoOf_T5 hhat) (S.H_le_NV1 hH) (S.lOne_T5_le_H hH) (S.charTwo_H hH)
     (S.isA5ModuleFor_L5 hhat) S.card_V1 (S.V3_eq_commutator_L5 hhat)
@@ -673,9 +670,9 @@ theorem obl_five (hG : StmtG248CoreProv)
     simp
   have hcH : c⁻¹ ∈ H := H.inv_mem (S.T5_le_H hH hcT5)
   have hUc : conjSub c⁻¹ (conjClosure S.V3 H) = conjClosure S.V3 H :=
-    conjSub_eq_self_of_normalizes (le_normalizer_conjClosure _ _ hcH)
+    conjSub_eq_self152 (le_normalizer_conjClosure _ _ hcH)
   have hL5c : conjSub c⁻¹ S.L5 = S.L5 :=
-    conjSub_eq_self_of_normalizes (S.T5_le_normalizer_L5 (S.T5.inv_mem hcT5))
+    conjSub_eq_self152 (S.T5_le_normalizer_L5 (S.T5.inv_mem hcT5))
   have hKH : S.KH H l = S.L5 := by
     have e1 : S.KH H l = conjClosure S.V3 H ⊔ conjSub (l : G)⁻¹ (conjClosure S.V3 H) := rfl
     have e2 : rconj (conjClosure S.V3 H) x = conjSub (x : G)⁻¹ (conjClosure S.V3 H) := rfl
@@ -715,7 +712,7 @@ theorem obl_four (hG : StmtG248CoreProv)
     S.obl_five hG hNS h13315 h1356two hH hn hna hhat hl'L hl'T h5
   have htH : (t : G) ∈ H := (le_sup_right.trans hH.1.1) htT
   have hUt : ∀ g ∈ H, conjSub g (conjClosure S.V3 H) = conjClosure S.V3 H := fun g hg =>
-    conjSub_eq_self_of_normalizes (le_normalizer_conjClosure _ _ hg)
+    conjSub_eq_self152 (le_normalizer_conjClosure _ _ hg)
   have hconj : S.KH H (t * l * t⁻¹ : ↥(Subgroup.normalizer (V : Set G))) =
       conjSub (t : G) (S.KH H l) := by
     have e1 : ∀ k : G, S.KH H k = conjClosure S.V3 H ⊔ conjSub k⁻¹ (conjClosure S.V3 H) :=
@@ -731,10 +728,10 @@ theorem obl_four (hG : StmtG248CoreProv)
   have hK : S.KH H l = conjSub (t : G)⁻¹ S.L5 := by
     rw [← hKH, conjSub_conjSub_inv]
   have htQ : conjSub (t : G)⁻¹ (pCoreOf 2 (L ⊔ T)) = pCoreOf 2 (L ⊔ T) :=
-    conjSub_eq_self_of_normalizes (le_normalizer_pCoreOf 2 _
+    conjSub_eq_self152 (le_normalizer_pCoreOf 2 _
       ((le_sup_right : T ≤ L ⊔ T) (T.inv_mem htT)))
   have htV : conjSub (t : G)⁻¹ V = V :=
-    conjSub_eq_self_of_normalizes (S.frame.T_le (T.inv_mem htT))
+    conjSub_eq_self152 (S.frame.T_le (T.inv_mem htT))
   refine ⟨?_, ?_, ?_, ?_, hU, hQ8⟩
   · rw [hK]
     nth_rewrite 1 [← htQ]
@@ -742,7 +739,7 @@ theorem obl_four (hG : StmtG248CoreProv)
   · rw [hK]
     exact (Lin2.isShort2_map_equiv_iff (MulAut.conj (t : G)⁻¹) S.L5).2 hsh
   · rw [hK]
-    exact L238.IsAltType.map_equiv halt (MulAut.conj (t : G)⁻¹)
+    exact AppCS2.isAltType_map_equiv halt (MulAut.conj (t : G)⁻¹)
   · rw [hK, pCoreOf_conjSub, hO2, htV]
 
 end Setting4

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88NLinAlg
 public import CFSG.LinearAlgebra.QuadraticPieceDihedral
 public import CFSG.RankThree.GF2n.DihedralCompl
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.OrthFrame
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,8 +20,8 @@ theorem eq_zero_of_eq_add_of_add_self {K : Type*} [Field K] [CharP K 2] {V : Typ
     [AddCommGroup V] [Module K V] {a b : V} (h : a = b + a) : b = 0 := by
   have h' := congrArg (fun z => z + a) h
   have h'' : a + a = b + a + a := h'
-  rw [CFSG.RankThree.GF2n.add_self_eq_zero_of_charTwo K a, add_assoc,
-    CFSG.RankThree.GF2n.add_self_eq_zero_of_charTwo K a, add_zero] at h''
+  rw [add_self_eq_zero_of_charTwo K a, add_assoc,
+    add_self_eq_zero_of_charTwo K a, add_zero] at h''
   exact h''.symm
 
 end Basic
@@ -70,7 +73,7 @@ lemma polar_eq_zero_of_mem_fixedSpace_of_ker [CharP K 2] {x : V ≃ₗ[K] V}
     _ = QuadraticMap.polar Q w (x u) + QuadraticMap.polar Q w u := by
         rw [QuadraticMap.polar_add_right]
     _ = QuadraticMap.polar Q w u + QuadraticMap.polar Q w u := by rw [hwu]
-    _ = 0 := CFSG.RankThree.GF2n.add_self_eq_zero_of_charTwo K _
+    _ = 0 := add_self_eq_zero_of_charTwo K _
 
 omit [FiniteDimensional K V] in
 lemma disjoint_orthogonal_span_pair_of_polar_ne_zero [CharP K 2]
@@ -114,7 +117,7 @@ lemma bilinForm_eq_zero_of_forall_apply_self_eq_zero [CharP K 2]
     have h2 : B u (x u') + B u' (x u) = 0 := by
       simpa [map_add, hall u hu, hall u' hu', add_assoc, add_comm, add_left_comm] using hsum
     have h3 := congrArg (fun z => z + B u' (x u)) h2
-    simpa [add_assoc, CFSG.RankThree.GF2n.add_self_eq_zero_of_charTwo K, add_zero] using h3
+    simpa [add_assoc, add_self_eq_zero_of_charTwo K, add_zero] using h3
   have hstep : B u' (x u) = B u u' + B u (x u') := by
     calc B u' (x u) = B (x u') (x (x u)) := (hxB u' (x u)).symm
       _ = B (x u') (x u + u) := by rw [hUx2 u hu]
@@ -230,7 +233,7 @@ noncomputable def exists_orderThreeFixedData [FiniteDimensional K V] [CharP K 2]
       simpa [pow_two, mul_apply_eq_comp] using hu
     have h2 : T (T u) + (T u + u) = 0 := by rw [← h]; abel
     have h3 := congrArg (fun z => z + (T u + u)) h2
-    simpa [hT, add_assoc, CFSG.RankThree.GF2n.add_self_eq_zero_of_charTwo K] using h3
+    simpa [hT, add_assoc, add_self_eq_zero_of_charTwo K] using h3
   have hUx : ∀ u ∈ U, x u ∈ U := by
     intro u hu
     rw [hU] at hu ⊢
@@ -492,7 +495,7 @@ theorem exists_isometry_of_fixedSpace_eight [Finite K]
     have hle := Submodule.finrank_mono hRW
     rw [hdimR, hW, hfix] at hle
     omega
-  obtain ⟨z, hzR, hzW⟩ := IsConcreteLE.not_le_iff_exists.mp hRnotle
+  obtain ⟨z, hzR, hzW⟩ := not_le_iff_exists_mem_notMem.mp hRnotle
   have hyz : y z = z := hyR z hzR
   have hxz : x z ≠ z := by
     intro h

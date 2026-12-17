@@ -4,6 +4,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBUF4A2CubicDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourNonregular
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicThreeTorus
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusDoubleEdge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -25,7 +27,7 @@ theorem weylElt_pair_zpow_eq_canonicalRep (κ : F4A2Kind) {ε : ℤ} (hε : ε =
       canonicalRep (coxeterSystem .F4) M
         (((coxeterSystem .F4).simple κ.i * (coxeterSystem .F4).simple κ.j) ^ ε) := by
   rw [← canonicalRep_simple (coxeterSystem .F4) (R := M) κ.i,
-    ← canonicalRep_simple (coxeterSystem .F4) (R := M) κ.j, ← canonicalRep_mul_of_charTwo]
+    ← canonicalRep_simple (coxeterSystem .F4) (R := M) κ.j, ← StandardType.KG87B.canonicalRep_mul_two]
   rcases hε with rfl | rfl
   · rw [zpow_one, zpow_one]
   · rw [zpow_neg_one, zpow_neg_one, canonicalRep_inv_of_charTwo]
@@ -41,8 +43,8 @@ theorem canonicalRep_conj_eq_on_subsystemGroup {τ : Tag} {J : Set (Fin τ.rank)
           (canonicalRep (coxeterSystem τ) M v)⁻¹ =
         canonicalRep (coxeterSystem τ) M w * pinnedX τ M α c *
           (canonicalRep (coxeterSystem τ) M w)⁻¹ := fun α hα c => by
-    rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 v hα.1 c,
-      canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα.1 c, hvw α hα]
+    rw [StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v hα.1 c,
+      StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα.1 c, hvw α hα]
   induction hg using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨k, hk, c, rfl | rfl⟩ := hx
@@ -149,7 +151,7 @@ theorem cyclotomic_three_core (h3 : Module.finrank K K₃ = 3) (σ : K₃ ≃+* 
     · intro hg
       obtain ⟨hgQ, hgθ⟩ := Subgroup.mem_inf.1 hg
       rw [hΓ₁]
-      exact Subgroup.mem_inf.2 ⟨hgQ, subsystemGroup_le_adjointGroup' _ hgQ,
+      exact Subgroup.mem_inf.2 ⟨hgQ, subsystemGroup_le_adjointGroup_of_any _ hgQ,
         (hagree g hgQ).trans hgθ⟩
   have hQKmap : QK = ((subsystemGroup .F4 K {κ.i, κ.j}).map
       (baseChangeGL (algebraMap K K₃))).map (MulAut.conj (a : ModGL .F4 K₃)).toMonoidHom := by
@@ -189,11 +191,11 @@ theorem cyclotomic_three_core (h3 : Module.finrank K K₃ = 3) (σ : K₃ ≃+* 
     rw [hR]
     apply le_antisymm
     · exact le_inf ((Subgroup.commutator_mono hDL hDL).trans (commutator_standardLevi_le _))
-        ((commutator_self_le D).trans hDΓ)
+        ((Subgroup.commutator_le_self D).trans hDΓ)
     · rw [← Subgroup.isPerfect_iff.1 hperf]
       exact Subgroup.commutator_mono hR₀D hR₀D
   rw [← hRR₀] at hquasi hperf hR₀D
-  have hlayer : CFSG.layer R = ⊤ := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hquasi
+  have hlayer : CFSG.layer R = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hquasi
   have hRne : R ≠ ⊥ := by
     intro hbot
     obtain ⟨-, hsimpQ, -⟩ := hquasi
@@ -236,49 +238,6 @@ end Core
 section Setup
 
 variable {L Ω : Type} [Field L] [Field Ω] (ι : L →+* Ω)
-
-theorem exists_rootDiagUnit_of_conj_parabolic {p : ℕ} (hp : p.Prime) {x₀ : ModGL Tag.F4 L}
-    (hx₀ : x₀ ∈ torusGroup Tag.F4 L) (hxp : orderOf (baseChangeGL ι x₀) = p)
-    (u : WeylGroup Tag.F4) {J : Set (Fin Tag.F4.rank)}
-    (hu : (fun α => u • α) '' {α | IsRoot Tag.F4 α ∧ torusRootChar (baseChangeGL ι x₀) α = 1} =
-      parabolicRoots Tag.F4 J) :
-    ∃ c : Fin Tag.F4.rank → Lˣ,
-      canonicalRep (coxeterSystem Tag.F4) L u * x₀ * (canonicalRep (coxeterSystem Tag.F4) L u)⁻¹ =
-        rootDiagUnit Tag.F4 c ∧ c ^ p = 1 ∧ c ≠ 1 ∧ rootCharKernel c = parabolicRoots Tag.F4 J := by
-  set y₀ := canonicalRep (coxeterSystem Tag.F4) L u * x₀ *
-    (canonicalRep (coxeterSystem Tag.F4) L u)⁻¹ with hy₀
-  have hy₀H : y₀ ∈ torusGroup Tag.F4 L :=
-    (Subgroup.mem_normalizer_iff.1 (canonicalRep_mem_normalizer u) x₀).1 hx₀
-  have hinj := baseChangeGL_injective (τ := Tag.F4) ι
-  have hord : orderOf y₀ = p := by
-    rw [hy₀, ← MulAut.conj_apply, ← MulEquiv.coe_toMonoidHom,
-      orderOf_injective _ (MulAut.conj _).injective x₀, ← orderOf_injective _ hinj x₀, hxp]
-  obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy₀H
-  have hcp : c ^ p = 1 := rootDiagUnit_injective (by
-    rw [← rootDiagUnit_pow, ← hc, ← hord, pow_orderOf_eq_one, rootDiagUnit_one])
-  have hc1 : c ≠ 1 := fun h1 => by
-    rw [h1, rootDiagUnit_one] at hc
-    rw [hc, orderOf_one] at hord
-    exact hp.one_lt.ne hord
-  have hker₀ : {β | IsRoot Tag.F4 β ∧ torusRootChar y₀ β = 1} = parabolicRoots Tag.F4 J := by
-    rw [← hu]
-    have e := survivingRoots_canonicalRep_conj (L := L) hx₀ u
-    rw [← hy₀] at e
-    rw [e]
-    congr 1
-    ext α
-    simp only [Set.mem_ofPred_eq, torusRootChar_baseChangeGL, map_eq_one_iff _ ι.injective]
-  refine ⟨c, hc, hcp, hc1, ?_⟩
-  rw [← hker₀]
-  ext β
-  constructor
-  · rintro ⟨hβ, h1⟩
-    refine ⟨hβ, ?_⟩
-    rw [hc, torusRootChar_rootDiagUnit c hβ, h1, Units.val_one]
-  · rintro ⟨hβ, h1⟩
-    refine ⟨hβ, ?_⟩
-    rw [hc, torusRootChar_rootDiagUnit c hβ] at h1
-    exact Units.val_eq_one.1 h1
 
 end Setup
 
@@ -361,11 +320,11 @@ theorem cyclotomic_three_transport (K : Type) [Field K] (Ω : Type) [Field Ω] [
   have hcentmap : (C₀ ⊓ Subgroup.centralizer
       ((⁅C₀, C₀⁆ : Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K))).map ι' =
       (D ⊓ Subgroup.centralizer (R : Set (ModGL .F4 Ω))).map ψ := by
-    rw [map_inf_centralizer_of_injective hι'inj, map_inf_centralizer_of_injective hψinj, hCx,
+    rw [tbkls5b_map_inf_centralizer hι'inj, tbkls5b_map_inf_centralizer hψinj, hCx,
       ← Subgroup.coe_map, ← Subgroup.coe_map, hRmap]
   have hZmap : ((Subgroup.center C₀).map C₀.subtype).map ι' =
       ((Subgroup.center D).map D.subtype).map ψ := by
-    rw [map_map_center_subtype_of_injective hι'inj, map_map_center_subtype_of_injective hψinj,
+    rw [map_center_map_subtype hι'inj, map_center_map_subtype hψinj,
       hCx]
   have hcent₀ : C₀ ⊓ Subgroup.centralizer
       ((⁅C₀, C₀⁆ : Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)) =
@@ -379,7 +338,7 @@ theorem cyclotomic_three_transport (K : Type) [Field K] (Ω : Type) [Field Ω] [
     rw [Nat.card_congr (Subgroup.centerCongr eC).toEquiv]
     exact hodd
   refine ⟨x₀, hx₀x, hCx, hRmap, hquasi₀,
-    CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hquasi₀, hcent₀, hodd₀, ?_⟩
+    WholeGroup.layer_eq_top_of_isQuasisimple hquasi₀, hcent₀, hodd₀, ?_⟩
   obtain ⟨g₀, hg₀, rfl⟩ := hgK₃
   obtain ⟨h₀, hh₀, rfl⟩ := hhK₃
   set b₀ := g₀ * h₀⁻¹ * a with hb₀
@@ -504,7 +463,7 @@ theorem even_F4_cyclotomic_three_nonregular_derived_centralizer {f : ℕ} (K : T
   obtain ⟨x₀, hx₀H, hx₀⟩ := hT₀K₃ hx
   have hhι : baseChangeGL ι (canonicalRep (coxeterSystem .F4) K₃ u) = h := by
     rw [hh]
-    exact baseChangeGL_canonicalRep ι u
+    exact HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq ι u
   have hu' : (fun α => u • α) '' {α | IsRoot .F4 α ∧ torusRootChar (baseChangeGL ι x₀) α = 1} =
       parabolicRoots .F4 {κ.i, κ.j} := by
     rw [hx₀]
@@ -520,7 +479,7 @@ theorem even_F4_cyclotomic_three_nonregular_derived_centralizer {f : ℕ} (K : T
       v • α = (((coxeterSystem .F4).simple κ.i * (coxeterSystem .F4).simple κ.j) ^ ε) • α :=
     fun α hα => smul_eq_of_weylAct_eq_on_parabolicRoots huw hα
   have hm : baseChangeGL ι (canonicalRep (coxeterSystem .F4) K₃ v) = h * n * h⁻¹ := by
-    rw [baseChangeGL_canonicalRep, hh, hn, canonicalRep_conj_eq_of_charTwo]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq, hh, hn, canonicalRep_conj_eq_of_charTwo]
   have hhC : h ∈ (adjointGroup .F4 K₃).map (baseChangeGL ι) :=
     ⟨_, canonicalRep_mem_adjointGroup _ K₃ u, hhι⟩
   have hFh : Units.map (entrywiseHom F) h = h := by
@@ -572,7 +531,7 @@ theorem even_F4_cyclotomic_three_nonregular_derived_centralizer {f : ℕ} (K : T
   set D₃ := Γ₃ ⊓ Subgroup.centralizer {rootDiagUnit .F4 b} with hD₃
   set R₃ := ⁅D₃, D₃⁆ with hR₃
   have hDeq : D = D₃.map (baseChangeGL ι) := by
-    rw [hD, hΓ₁eq, hD₃, map_inf_centralizer_of_injective hinj, Set.image_singleton, hyι]
+    rw [hD, hΓ₁eq, hD₃, tbkls5b_map_inf_centralizer hinj, Set.image_singleton, hyι]
   have hReq : R = R₃.map (baseChangeGL ι) := by
     rw [hR, hDeq, Subgroup.map_commutator]
   obtain ⟨hL₀, a, ha, hRR₀, hR₀a, hquasi₃, hperf₃, -, -, hcent₃, hZH₃, hodd₃, hSL2₃⟩ :=
@@ -593,7 +552,7 @@ theorem even_F4_cyclotomic_three_nonregular_derived_centralizer {f : ℕ} (K : T
   have hC : (adjointGroup .F4 K₃).map (baseChangeGL ι) ⊓ Subgroup.centralizer {y} =
       (torusGroup .F4 K₃).map (baseChangeGL ι) ⊔
         (subsystemGroup .F4 K₃ {κ.i, κ.j}).map (baseChangeGL ι) := by
-    rw [← Subgroup.map_sup, ← hL₀, map_inf_centralizer_of_injective hinj, Set.image_singleton,
+    rw [← Subgroup.map_sup, ← hL₀, tbkls5b_map_inf_centralizer hinj, Set.image_singleton,
       hyι]
   have hRQ : R = (subsystemGroup .F4 K₃ {κ.i, κ.j}).map (baseChangeGL ι) ⊓ Γ₁ := by
     rw [hReq, hRR₀, hΓ₁eq, Subgroup.map_inf_eq _ _ _ hinj]
@@ -608,11 +567,11 @@ theorem even_F4_cyclotomic_three_nonregular_derived_centralizer {f : ℕ} (K : T
     rw [baseChangeGL_baseChangeGL, hι, ← IsScalarTower.algebraMap_eq]
   have hcent : D ⊓ Subgroup.centralizer (R : Set (ModGL .F4 Ω)) =
       (Subgroup.center D).map D.subtype := by
-    rw [hDeq, hReq, Subgroup.coe_map, ← map_inf_centralizer_of_injective hinj, hcent₃,
-      map_map_center_subtype_of_injective hinj]
+    rw [hDeq, hReq, Subgroup.coe_map, ← tbkls5b_map_inf_centralizer hinj, hcent₃,
+      map_center_map_subtype hinj]
   have hZD : (Subgroup.center D).map D.subtype ≤
       (torusGroup .F4 K₃).map (baseChangeGL ι) := by
-    rw [hDeq, ← map_map_center_subtype_of_injective hinj]
+    rw [hDeq, ← map_center_map_subtype hinj]
     exact Subgroup.map_mono hZH₃
   have eD : D₃ ≃* D :=
     (Subgroup.equivMapOfInjective D₃ _ hinj).trans (MulEquiv.subgroupCongr hDeq.symm)
@@ -624,7 +583,7 @@ theorem even_F4_cyclotomic_three_nonregular_derived_centralizer {f : ℕ} (K : T
     rw [hReq]
     exact ⟨_, hSL2₃ A, rfl⟩
   refine ⟨hC, a, ha, hRQ, hQa, hquasi, hquasi.1,
-    CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hquasi, hRne, hcent, hZD, hodd, hρR, ?_⟩
+    WholeGroup.layer_eq_top_of_isQuasisimple hquasi, hRne, hcent, hZD, hodd, hρR, ?_⟩
   exact cyclotomic_three_transport K Ω K₃ g hgK₃ Γ hΓ x (hT₀ ▸ hx).2 h y hhC hy Γ₁ D R hΓ₁ hD hR
     hquasi hcent hodd κ a (subsystemGroup_le_adjointGroup_of_any _ ha) hρR
 

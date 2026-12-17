@@ -9,54 +9,10 @@ namespace CFSG.GH74.Generic.S3
 
 open CFSG Subgroup
 open CFSG.GH74.KGroups.L3Eps (InvDataB4)
-open CFSG.GH74.KGroups.Bal (commutator_induction commutator_self_of_quasisimple lift_fixed)
+open CFSG.GH74.KGroups.Bal (commutator_induction lift_fixed)
 open CFSG.QuasithinUnique.Setup.X5 (normalizerAct normalizerAct_of_mem normalizerAct_apply_mk coe_conjOn
   mem_centralizer_of_normalizerAct_eq_one eq_one_of_involution_mem_odd)
 open scoped commutatorElement
-
-theorem normal_le_center_or_eq_top' {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) (N : Subgroup Q)
-    [N.Normal] : N ≤ center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  set π := QuotientGroup.mk' (center Q) with hπ
-  have hNn : (N.map π).Normal :=
-    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  have := hsimple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · right
-    have hNZ : ∀ q : Q, ∃ n ∈ N, n⁻¹ * q ∈ center Q := by
-      intro q
-      have : π q ∈ N.map π := h ▸ mem_top _
-      obtain ⟨n, hn, hnq⟩ := this
-      refine ⟨n, hn, ?_⟩
-      rw [← QuotientGroup.ker_mk' (center Q), MonoidHom.mem_ker, map_mul, map_inv, ← hπ, hnq,
-        inv_mul_cancel]
-    have htop : (⊤ : Subgroup Q) = ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ := by
-      rw [← _root_.commutator_def]
-      exact (@Group.IsPerfect.commutator_eq_top Q _ hperf).symm
-    rw [eq_top_iff, htop, Subgroup.commutator_le]
-    intro x _ y _
-    obtain ⟨n₁, hn₁, hz₁⟩ := hNZ x
-    obtain ⟨n₂, hn₂, hz₂⟩ := hNZ y
-    have hx : x = n₁ * (n₁⁻¹ * x) := by group
-    have hy : y = n₂ * (n₂⁻¹ * y) := by group
-    set z₁ := n₁⁻¹ * x
-    set z₂ := n₂⁻¹ * y
-    have c₁ := Subgroup.mem_center_iff.mp hz₁
-    have c₂ := Subgroup.mem_center_iff.mp hz₂
-    rw [hx, hy, commutatorElement_def]
-    have e : n₁ * z₁ * (n₂ * z₂) * (n₁ * z₁)⁻¹ * (n₂ * z₂)⁻¹ = n₁ * n₂ * n₁⁻¹ * n₂⁻¹ := by
-      calc n₁ * z₁ * (n₂ * z₂) * (n₁ * z₁)⁻¹ * (n₂ * z₂)⁻¹
-          = n₁ * (z₁ * (n₂ * z₂) * z₁⁻¹) * n₁⁻¹ * (n₂ * z₂)⁻¹ := by group
-        _ = n₁ * (n₂ * z₂) * n₁⁻¹ * (n₂ * z₂)⁻¹ := by
-            rw [← c₁ (n₂ * z₂), mul_assoc _ z₁, mul_inv_cancel, mul_one]
-        _ = n₁ * n₂ * (z₂ * n₁⁻¹) * z₂⁻¹ * n₂⁻¹ := by group
-        _ = n₁ * n₂ * (n₁⁻¹ * z₂) * z₂⁻¹ * n₂⁻¹ := by rw [← c₂ n₁⁻¹]
-        _ = n₁ * n₂ * n₁⁻¹ * n₂⁻¹ := by group
-    rw [e]
-    exact mul_mem (mul_mem (mul_mem hn₁ hn₂) (inv_mem hn₁)) (inv_mem hn₂)
 
 section Main
 
@@ -99,7 +55,7 @@ theorem b4_inner {M : Subgroup G} [Group.IsPerfect M] {a : G} (haM : a ∈ M)
       _ = t * σ c := by rw [hσt]
   have hσS : ∀ s ∈ S, σ s ∈ S := by
     intro s hs
-    have hperf : ⁅S, S⁆ = S := commutator_self_of_quasisimple hS.quasisimple
+    have hperf : ⁅S, S⁆ = S := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hS.quasisimple
     rw [← hperf] at hs
     refine commutator_induction (C := fun y => σ y ∈ S) hs ?_ ?_ ?_ ?_
     · intro a₁ ha₁ b₁ hb₁
@@ -120,7 +76,7 @@ theorem b4_inner {M : Subgroup G} [Group.IsPerfect M] {a : G} (haM : a ∈ M)
     have hTn : T.Normal := ⟨fun n hn g => by
       rw [hT, Subgroup.mem_subgroupOf] at hn ⊢
       exact ⟨S.mul_mem (S.mul_mem g.2 hn.1) (S.inv_mem g.2), hRS g g.2 n hn.2⟩⟩
-    rcases normal_le_center_or_eq_top' hS.quasisimple T with hle | htop
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hS.quasisimple T with hle | htop
     · intro w hw
       have hwT : (⟨w, hw.1⟩ : ↥S) ∈ T := hw
       rcases hS.center ⟨w, hw.1⟩ (hle hwT) with h1 | h1
@@ -128,12 +84,12 @@ theorem b4_inner {M : Subgroup G} [Group.IsPerfect M] {a : G} (haM : a ∈ M)
       · have hwR : w ∈ R := hw.2
         have h1' : w = t := h1
         have : w * w = 1 := by rw [h1']; exact htt
-        exact eq_one_of_involution_mem_odd (C := R) hRodd hwR this
+        exact eq_one_of_involution_mem_odd (Z := R) hRodd hwR this
     · exfalso
       have htR : t ∈ R := by
         have : (⟨t, hS.mem⟩ : ↥S) ∈ T := htop ▸ Subgroup.mem_top _
         exact this.2
-      exact ha1 (eq_one_of_involution_mem_odd (C := R) hRodd htR htt)
+      exact ha1 (eq_one_of_involution_mem_odd (Z := R) hRodd htR htt)
   have hfixS : ∀ s ∈ S, σ s = s := by
     intro s hs
     have h1 : σ s * s⁻¹ ∈ S ⊓ R := ⟨S.mul_mem (hσS s hs) (S.inv_mem hs), hfix s hs⟩

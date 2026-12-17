@@ -45,7 +45,7 @@ theorem rank_eq_four_of_central_pair_su3 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p
     (hr₂ : r₂ ∈ R₂) (hrc₂ : ∀ s ∈ R₂, r₂ * s = s * r₂) (hr₂1 : r₂ ≠ 1)
     (hcen : r₁ * r₂ ∈ Subgroup.center (Su K p f n)) : n = 4 := by
   have hU : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have h2F : (2 : CFSG.LieType.Steinberg.fixedSubfield K p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ (odd_natCard_fixedSubfield hK hp)
   obtain ⟨i₁, hi₁⟩ := h₁
@@ -106,7 +106,7 @@ theorem compGen3Twin_psu {k : ℕ} (hadm : StatedLieAdmissible .PSU k 3 1) (hk :
     CompGen3Twin (compModel 3 1 .PSU k) := by
   have hk3 : 3 ≤ k := hadm.2.2.1
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hfin : Finite (compModel 3 1 .PSU k).G :=
     finite_modelUniv (t := .PSU) hp2 Nat.prime_three trivial hadm
   obtain ⟨e, hfund⟩ := psu_model_equiv (p := 3) (f := 1) hp2 hadm

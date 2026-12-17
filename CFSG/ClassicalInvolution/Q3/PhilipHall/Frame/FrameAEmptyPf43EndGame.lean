@@ -15,24 +15,6 @@ section Coset
 
 variable {T : Type} [Group T]
 
-theorem fixesUnique_of_only_base {M : Subgroup T} {a : T} (haM : a ∈ M)
-    (h : ∀ x : T, x⁻¹ * a * x ∈ M → x ∈ M) : ∃! c : T ⧸ M, a • c = c := by
-  refine ⟨((1 : T) : T ⧸ M), ?_, ?_⟩
-  · show ((a * 1 : T) : T ⧸ M) = ((1 : T) : T ⧸ M)
-    rw [QuotientGroup.eq]
-    simpa using M.inv_mem haM
-  · intro c hc
-    revert hc
-    refine QuotientGroup.induction_on c fun x => ?_
-    intro hc
-    have hx : ((a * x : T) : T ⧸ M) = (x : T ⧸ M) := hc
-    rw [QuotientGroup.eq] at hx
-    have hx' : x⁻¹ * a * x ∈ M := by simpa [mul_assoc] using M.inv_mem hx
-    have hxM := h x hx'
-    show (x : T ⧸ M) = ((1 : T) : T ⧸ M)
-    rw [QuotientGroup.eq]
-    simpa using M.inv_mem hxM
-
 end Coset
 
 @[expose] def UniqueCosetZ {T : Type} [Group T] (K : Subgroup T) (z : T) : Prop :=

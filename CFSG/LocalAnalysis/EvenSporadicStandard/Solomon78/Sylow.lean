@@ -71,7 +71,7 @@ theorem exists_sylow_le_centralizer {t u : G} (ht : orderOf t = 2) (hu : orderOf
     have hH : T.subgroupOf P < ⊤ := by
       rw [lt_top_iff_ne_top, Ne, subgroupOf_eq_top]
       exact fun h => hnot h
-    obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨x, hx, hxn⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hH)
     set xg : G := (x : G) with hxg
     have hxP : xg ∈ P := x.2

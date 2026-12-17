@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65CaseA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Cfg
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,7 +26,7 @@ structure AB65 (S K₁ : Subgroup G) (a b : G) : Prop where
 
 omit [Finite G] in
 theorem a₂_order {a b : G} (hAB : AB65 S K₁ a b) : orderOf (t * a * t⁻¹) = 8 := by
-  rw [orderOf_conj_eq'']; exact hAB.ha8
+  rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hAB.ha8
 
 omit [Finite G] in
 theorem b₂_inv {a b : G} (hAB : AB65 S K₁ a b) :
@@ -131,7 +133,7 @@ theorem u_mem_P (hII : II4_4_4_center) : uElt t a ∈ Pz S z := by
   rw [h.Pz_eq_sup hII]
   have h1 : a ^ 2 ∈ Pof S K₁ := pow_mem hAB.ha 2
   have h2 : (aTwo t a) ^ 2 ∈ Pof S K₂ := pow_mem (h.a₂_mem hAB) 2
-  exact mul_mem (mem_sup_left h1) (mem_sup_right h2)
+  exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
 
 theorem u_mem_S (hII : II4_4_4_center) : uElt t a ∈ S := (h.u_mem_P hAB hII).1
 

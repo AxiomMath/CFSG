@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95Setup
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95NonAbCore
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95NonAbLift
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,14 +19,10 @@ section Basic
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {M D X W : Subgroup G}
 
 omit [Finite G] in
-theorem chief_W_le_M (h : Lemma97Chief p M D X W) : W ≤ M :=
-  h.le_core.trans (Subgroup.map_subtype_le _)
-
-omit [Finite G] in
 theorem chief_X_le_W (h : Lemma97Chief p M D X W) : X ≤ W := h.lt.le
 
 omit [Finite G] in
-theorem chief_X_le_M (h : Lemma97Chief p M D X W) : X ≤ M := (chief_X_le_W h).trans (chief_W_le_M h)
+theorem chief_X_le_M (h : Lemma97Chief p M D X W) : X ≤ M := (chief_X_le_W h).trans (L97.chief_le_M h)
 
 omit [Finite G] in
 theorem chief_M_le_normalizer_X (h : Lemma97Chief p M D X W) :
@@ -48,7 +45,7 @@ theorem twoLocal_ne_top {m : ℕ} (hS : GLStanding G m p) (hM : IsTwoLocal M) : 
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with h | h
   · exact hP1 h
   · rw [h] at hP2
-    exact not_isPGroup_two hS.nonabelian (hP2.of_equiv Subgroup.topEquiv)
+    exact Quasithin.H13.NQRigid.not_isPGroup_two_of_simple hS.nonabelian (hP2.of_equiv Subgroup.topEquiv)
 
 
 end Basic
@@ -102,7 +99,7 @@ omit [Finite G] in
 theorem NQ_ne_bot (h : Lemma97Chief p M D X W) : NQ M X W ≠ ⊥ := by
   intro hbot
   obtain ⟨w, hwW, hwX⟩ := Set.exists_of_ssubset h.lt
-  have hwM : w ∈ M := chief_W_le_M h hwW
+  have hwM : w ∈ M := L97.chief_le_M h hwW
   have : piQ M X ⟨w, hwM⟩ ∈ NQ M X W := mem_NQ.2 ⟨⟨w, hwM⟩, hwW, rfl⟩
   rw [hbot, Subgroup.mem_bot, piQ_eq_one_iff] at this
   exact hwX this
@@ -113,8 +110,8 @@ theorem NQ_nonab (h : Lemma97Chief p M D X W) (hnab : ¬ ⁅W, W⁆ ≤ X) :
   rw [Subgroup.commutator_le] at hnab
   push Not at hnab
   obtain ⟨w₁, hw₁, w₂, hw₂, hc⟩ := hnab
-  have hw₁M : w₁ ∈ M := chief_W_le_M h hw₁
-  have hw₂M : w₂ ∈ M := chief_W_le_M h hw₂
+  have hw₁M : w₁ ∈ M := L97.chief_le_M h hw₁
+  have hw₂M : w₂ ∈ M := L97.chief_le_M h hw₂
   refine ⟨piQ M X ⟨w₁, hw₁M⟩, mem_NQ.2 ⟨_, hw₁, rfl⟩, piQ M X ⟨w₂, hw₂M⟩,
     mem_NQ.2 ⟨_, hw₂, rfl⟩, fun heq => hc ?_⟩
   have h1 : piQ M X ⁅(⟨w₁, hw₁M⟩ : ↥M), ⟨w₂, hw₂M⟩⁆ = 1 := by
@@ -127,7 +124,7 @@ theorem NQ_minimal (h : Lemma97Chief p M D X W) :
     ∀ V : Subgroup (QM M X), V.Normal → V ≤ NQ M X W → V = ⊥ ∨ V = NQ M X W := by
   intro V hVn hVN
   have hXM := chief_X_le_M h
-  have hWM := chief_W_le_M h
+  have hWM := L97.chief_le_M h
   let V' : Subgroup G := (V.comap (piQ M X)).map M.subtype
   have hV'M : V' ≤ M := Subgroup.map_subtype_le _
   have hmem : ∀ v : G, v ∈ V' ↔ ∃ hv : v ∈ M, piQ M X ⟨v, hv⟩ ∈ V := by
@@ -261,7 +258,7 @@ theorem GQ_not_centralizes (h : Lemma97Chief p M D X W) (hc : ¬ ⁅gammaD D, W�
   rw [Subgroup.commutator_le]
   intro γ hγ w hw
   have hγM := hΓM hγ
-  have hwM := chief_W_le_M h hw
+  have hwM := L97.chief_le_M h hw
   have := hcen (piQ M X ⟨γ, hγM⟩) (mem_GQ.2 ⟨_, hγ, rfl⟩) (piQ M X ⟨w, hwM⟩)
     (mem_NQ.2 ⟨_, hw, rfl⟩)
   have h1 : piQ M X ⁅(⟨γ, hγM⟩ : ↥M), ⟨w, hwM⟩⁆ = 1 := by
@@ -276,7 +273,7 @@ theorem not_dvd_card_NQ (hp : p.Prime) (h : Lemma97Chief p M D X W) :
   have h1 : Nat.card (NQ M X W) ∣ Nat.card (W.subgroupOf M) :=
     Subgroup.card_dvd_of_surjective (MonoidHom.subgroupMap_surjective (piQ M X) (W.subgroupOf M))
   have h2 : Nat.card (W.subgroupOf M) = Nat.card W :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (chief_W_le_M h)).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (L97.chief_le_M h)).toEquiv
   rw [← h2]
   exact h1
 
@@ -312,8 +309,8 @@ theorem lemma97NonAb_of (h96 : Lemma96) (hodd : FixedOddFact) (htwo : FixedTwoFa
     Lemma97NonAb := by
   intro G _ _ m p hS M D hD X W h hnab
   classical
-  have hp : p.Prime := prime_of_standing hS
-  have hp2 : p ≠ 2 := ne_two_of_standing hS
+  have hp : p.Prime := GLStanding.prime hS
+  have hp2 : p ≠ 2 := GLStanding.ne_two hS
   have : (X.subgroupOf M).Normal := h.normalX
   have hΓM : gammaD D ≤ M := gammaD_le hD
   have hclaim : ¬ ⁅gammaD D, W⁆ ≤ X := (L97.claim1 hD h).1

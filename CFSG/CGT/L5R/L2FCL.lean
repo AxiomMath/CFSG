@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.L5R.L2FDL
 public import CFSG.CGT.L5R.L2FAL
+import Certificates.Kernel.M24L2.L5
 
 public section
 
@@ -46,7 +47,7 @@ theorem fcCheckL_spec :
     stage0L (mkCtx ()) (dListL (mkCtx ())) (thT2 0) ((mkCtx ()).tab rep2Code) = true ∧
     stage1L (mkCtx ()) (dListL (mkCtx ())) (conjMap (mkCtx ()) (mkCtx ()).codes (betaT 0))
       (thT2 0) ((mkCtx ()).tab rep2Code) = true := by
-  have h := Certificates.certificate21196.2.2.2.2.2.2
+  have h := CertificateChecks.KernelM24L2.l5_facts.2.2.2.2.2.2
   simp only [fcCheckL, Bool.and_eq_true] at h
   exact h
 

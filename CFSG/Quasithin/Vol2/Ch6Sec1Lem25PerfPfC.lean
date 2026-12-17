@@ -35,14 +35,6 @@ theorem benderLevi_Q3 {m : ℕ} (hK : Nat.card K = 2 ^ m) (hm : 2 ≤ m) (j : Fi
     have := hk.isNilpotent
     infer_instance, m, isBenderOf_sl2 hK hm⟩
 
-theorem injOn_proj_Q3 (j : Fin 2) :
-    Set.InjOn (proj 3 K) (perfectCore (Q3 K j) : Set (Matrix.SpecialLinearGroup (Fin 3) K)) := by
-  intro x hx y hy hxy
-  have hz : x⁻¹ * y ∈ (proj 3 K).ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
-  have h1 := blk3_scalars j ⟨x⁻¹ * y, mul_mem (inv_mem hx) hy⟩ ((ker_proj 3 K).le hz)
-  exact inv_mul_eq_one.mp (congrArg Subtype.val h1)
-
 theorem hasBenderLevi_l3 {S : Type} [Group S] [Finite S] {k : ℕ} (hk : 2 ≤ k)
     (hS : IsPSL 3 2 k S) : HasBenderLevi S := by
   intro U hU
@@ -50,7 +42,7 @@ theorem hasBenderLevi_l3 {S : Type} [Group S] [Finite S] {k : ℕ} (hk : 2 ≤ k
   refine ⟨_, hres, fun j => ?_⟩
   show BenderLevi (((Q3 K j).map (proj 3 K)).map φ.symm.toMonoidHom)
   exact benderLevi_map_equiv φ.symm
-    (benderLevi_map (proj 3 K) (injOn_proj_Q3 j) (benderLevi_Q3 hcard hk j))
+    (benderLevi_map (proj 3 K) (Ch9.F112Pf.injOn_proj_Q3 j) (benderLevi_Q3 hcard hk j))
 
 end L3
 

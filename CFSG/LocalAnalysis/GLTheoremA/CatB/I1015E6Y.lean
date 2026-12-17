@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Exceptional.TwistedE6Local
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_5
 
 public section
 

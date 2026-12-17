@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import Mathlib.Algebra.Order.Ring.Star
 public import CFSG.LocalAnalysis.ZStar.BrauerCoefficientFormula
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +39,7 @@ theorem twoRegularSum_coeff (X : Type*) [Group X] [Fintype X] (x : X) :
     (twoRegularSum X).coeff x = if Odd (orderOf x) then 1 else 0 := by
   classical
   unfold twoRegularSum
-  rw [MonoidAlgebra.coeff_sum, Finset.sum_apply']
+  rw [MonoidAlgebra.coeff_sum, _root_.sum_apply]
   calc
     (∑ k : X,
         (if Odd (orderOf k) then
@@ -60,7 +62,7 @@ theorem twoRegularSum_central (X : Type*) [Group X] [Fintype X] :
     twoRegularSum_coeff]
   have hconj : g * (g⁻¹ * x) * g⁻¹ = x * g⁻¹ := by group
   have hiff : Odd (orderOf (g⁻¹ * x)) ↔ Odd (orderOf (x * g⁻¹)) := by
-    rw [← hconj, orderOf_conj_eq]
+    rw [← hconj, Monster.GMS.orderOf_conj_aux]
   by_cases h : Odd (orderOf (g⁻¹ * x))
   · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
   · rw [ite_eq_right h, ite_eq_right (fun hx => h (hiff.mpr hx))]

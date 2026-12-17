@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84Defs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 import TauCeti.GroupTheory.Elementary
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,50 +59,6 @@ theorem sec8t84v_exists_mul_of_sylow {G : Type} [Group G] [Finite G] {N S M : Su
       exact hker
     exact Subgroup.mem_subgroupOf.mp hmem
 
-theorem sec8t84v_mem_normalizer_sup_centralizer {G : Type} [Group G] {L : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (L : Set G)) :
-    n ∈ normalizer ((L ⊔ centralizer (L : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.normalizer_le_normalizer_sup_of_normalizer_le_left ?_ hn
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc l hl
-    have hml : m⁻¹ * l * m ∈ L := (Subgroup.mem_normalizer_iff''.mp hm l).mp hl
-    have h1 := hc (m⁻¹ * l * m) hml
-    calc l * (m * c * m⁻¹) = m * ((m⁻¹ * l * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * l * m)) * m⁻¹ := by rw [h1]
-      _ = (m * c * m⁻¹) * l := by group
-  · intro hc l hl
-    have hml : m * l * m⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hm l).mp hl
-    have h1 := hc (m * l * m⁻¹) hml
-    calc l * c = m⁻¹ * ((m * l * m⁻¹) * (m * c * m⁻¹)) * m := by group
-      _ = m⁻¹ * ((m * c * m⁻¹) * (m * l * m⁻¹)) * m := by rw [h1]
-      _ = c * l := by group
-
-theorem sec8t84v_mem_sup_centralizer {G : Type} [Group G] {L : Subgroup G} {x : G}
-    (hx : x ∈ L ⊔ centralizer (L : Set G)) :
-    ∃ l ∈ L, ∃ c ∈ centralizer (L : Set G), x = l * c := by
-  have hLE : L ≤ normalizer (centralizer (L : Set G) : Subgroup G) := by
-    intro l hl
-    rw [Subgroup.mem_normalizer_iff]
-    intro c
-    constructor
-    · intro hc
-      have h : l * c * l⁻¹ = c := by rw [hc l hl, mul_assoc, mul_inv_cancel, mul_one]
-      rw [h]; exact hc
-    · intro hd
-      have hcomm := Subgroup.mem_centralizer_iff.mp hd l hl
-      have hdc : l * c * l⁻¹ = c := by
-        rw [show (l * c * l⁻¹) * l = l * c by group] at hcomm
-        exact mul_left_cancel hcomm
-      rw [← hdc]; exact hd
-  have hx' : x ∈ (L : Set G) * (centralizer (L : Set G) : Set G) := by
-    rwa [← Subgroup.coe_mul_of_left_le_normalizer_right L (centralizer (L : Set G)) hLE]
-  obtain ⟨l, hl, c, hc, hlc⟩ := Set.mem_mul.mp hx'
-  exact ⟨l, hl, c, hc, hlc.symm⟩
-
 theorem sec8t84v_exists_pow_mem_sup_centralizer (hM : Asc82Tab6M) {G : Type} [Group G] [Finite G]
     {L : Subgroup G} (hL : IsOm6M L) {x : G} (hx : x ∈ normalizer (L : Set G)) :
     ∃ k : ℕ, x ^ (2 ^ k) ∈ L ⊔ centralizer (L : Set G) := by
@@ -115,14 +73,6 @@ theorem sec8t84v_exists_pow_mem_sup_centralizer (hM : Asc82Tab6M) {G : Type} [Gr
   have hxN : x ^ (2 ^ k) ∈ normalizer (L : Set G) := pow_mem hx (2 ^ k)
   have hodd : Odd (orderOf (x ^ (2 ^ k))) := by rw [horder]; exact hm
   simpa only [InnerOn] using hM.out_two G L hL (x ^ (2 ^ k)) hxN hodd
-
-private theorem sec8t84v_mem_sup_of_le_normalizer {G : Type} [Group G] {H K : Subgroup G}
-    (h : H ≤ normalizer (K : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h' ∈ H, ∃ k ∈ K, x = h' * k := by
-  have hx' : x ∈ (H : Set G) * (K : Set G) := by
-    rwa [← Subgroup.coe_mul_of_left_le_normalizer_right H K h]
-  obtain ⟨h', hh', k, hk, hk'⟩ := Set.mem_mul.mp hx'
-  exact ⟨h', hh', k, hk, hk'.symm⟩
 
 theorem sec8t84v_cent_decomp (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {t : G}
     {L S : Subgroup G} {z g : G} {B : Subgroup G} (hctx : Sec8Ctx G t L S z g B) {γ : G}
@@ -143,7 +93,7 @@ theorem sec8t84v_cent_decomp (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {
     intro n hn
     have hnN : n ∈ normalizer (centralizer ({t} : Set G) : Set G) := Subgroup.le_normalizer hn
     have hn2 : n ∈ normalizer ((L ⊔ centralizer (L : Set G) : Subgroup G) : Set G) :=
-      sec8t84v_mem_normalizer_sup_centralizer (hnormN n hn)
+      mem_normalizer_sup_centralizer (hnormN n hn)
     exact inf_normalizer_le_normalizer_inf ⟨hnN, hn2⟩
   have h2 : ∀ y ∈ centralizer ({t} : Set G), ∃ k : ℕ,
       y ^ (2 ^ k) ∈ centralizer ({t} : Set G) ⊓ (L ⊔ centralizer (L : Set G)) := by
@@ -153,7 +103,7 @@ theorem sec8t84v_cent_decomp (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {
   intro x hx
   obtain ⟨s, hsS, m, hmM, hxsm⟩ :=
     sec8t84v_exists_mul_of_sylow hctx.sylow inf_le_left hnormM h2 x hx
-  obtain ⟨l₂, hl₂, c₁, hc₁, hmlc⟩ := sec8t84v_mem_sup_centralizer hmM.2
+  obtain ⟨l₂, hl₂, c₁, hc₁, hmlc⟩ := exists_mul_of_mem_sup_centralizer' hmM.2
   have hG_le : zpowers γ ≤ S := by rw [hgen]; exact le_sup_right.trans le_sup_left
   have hP_le : S ⊓ L ≤ S := inf_le_left
   have ht_normP : t ∈ normalizer ((S ⊓ L : Subgroup G) : Set G) :=
@@ -171,8 +121,8 @@ theorem sec8t84v_cent_decomp (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {
   have hA_normG : zpowers t ≤ normalizer (zpowers γ : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer (zpowers γ : Set G) ht_centG)
   have hs_mem : s ∈ zpowers t ⊔ zpowers γ ⊔ (S ⊓ L) := by rw [← hgen]; exact hsS
-  obtain ⟨k, hk, p, hp, hskp⟩ := sec8t84v_mem_sup_of_le_normalizer hAG_normP hs_mem
-  obtain ⟨a, ha, b, hb, hkab⟩ := sec8t84v_mem_sup_of_le_normalizer hA_normG hk
+  obtain ⟨k, hk, p, hp, hskp⟩ := mem_sup_decomp hAG_normP hs_mem
+  obtain ⟨a, ha, b, hb, hkab⟩ := mem_sup_decomp hA_normG hk
   have ha_comm : ∀ y ∈ centralizer ({t} : Set G), a * y = y * a := by
     intro y hy
     have hty : t ∈ centralizer ({y} : Set G) :=

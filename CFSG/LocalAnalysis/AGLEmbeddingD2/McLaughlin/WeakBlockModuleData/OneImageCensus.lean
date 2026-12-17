@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.R
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightSix
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFour
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -68,7 +69,7 @@ theorem false_of_oneImage_nineThreeFour (h93 : Asc81bNineThree) (hD2 : D1NoXBloc
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hfact
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hfact
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H
   have hM4 := hctx.esc.four_le_pRank_M hctx.beta

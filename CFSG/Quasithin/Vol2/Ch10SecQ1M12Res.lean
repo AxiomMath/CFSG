@@ -8,10 +8,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecA.C10P01
 
 open CFSG.Monster.Code CFSG.Quasithin
 
-theorem perm_apply_inv (σ : Equiv.Perm (Fin 24)) (y : Fin 24) : σ (σ⁻¹ y) = y := by simp
-
-theorem perm_inv_apply (σ : Equiv.Perm (Fin 24)) (y : Fin 24) : σ⁻¹ (σ y) = y := by simp
-
 @[expose] def dodecadE : G6.PermMod 24 := Multiplicative.ofAdd dodecadW
 
 theorem dodecadE_mem_golayC : dodecadE ∈ golayC := dodecadW_mem_C
@@ -37,13 +33,13 @@ theorem permAct_dodecadE_eq_iff (σ : Equiv.Perm (Fin 24)) :
   mul_mem' {σ τ} hσ hτ y := (hσ (τ y)).trans (hτ y)
   inv_mem' {σ} hσ y := by
     have := hσ (σ⁻¹ y)
-    rw [perm_apply_inv] at this
+    rw [KC.LQT.PH.pAI24] at this
     exact this.symm
 
 theorem m24Fix_le_presSub : m24Fix dodecadE ≤ presSub := by
   intro σ hσ y
   have h := (permAct_dodecadE_eq_iff σ).1 hσ.2 (σ y)
-  rw [perm_inv_apply] at h
+  rw [KC.LQT.PH.pIA24] at h
   exact h.symm
 
 theorem dodecadW_apply_j12 {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ presSub) (i : Fin 12) :
@@ -56,10 +52,10 @@ theorem dodecadW_apply_j12 {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ presSub) (i 
       invFun := fun i => k12 ((σ : Equiv.Perm (Fin 24))⁻¹ (j12 i))
       left_inv := fun i => by
         simp only
-        rw [j12_k12 _ (dodecadW_apply_j12 σ.2 i), perm_inv_apply, k12_j12]
+        rw [j12_k12 _ (dodecadW_apply_j12 σ.2 i), KC.LQT.PH.pIA24, k12_j12]
       right_inv := fun i => by
         simp only
-        rw [j12_k12 _ (dodecadW_apply_j12 (presSub.inv_mem σ.2) i), perm_apply_inv,
+        rw [j12_k12 _ (dodecadW_apply_j12 (presSub.inv_mem σ.2) i), KC.LQT.PH.pAI24,
           k12_j12] }
   map_one' := Equiv.ext fun i => by
     simp only [Equiv.coe_fn_mk, OneMemClass.coe_one, Equiv.Perm.one_apply]

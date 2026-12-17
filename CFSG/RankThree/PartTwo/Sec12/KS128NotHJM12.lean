@@ -2,9 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.KS128NotHJTools
 public import Certificates.Certificate9950
-public import Certificates.Certificate3086
 public import Certificates.Certificate8174
-public import Certificates.Certificate3139
 import CFSG.RankThree.PartTwo.Sec12.Item128BarProofBar
 import CFSG.RankThree.PartTwo.Sec12.Item128BarProofTools
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item414Local
@@ -23,7 +21,6 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Chevalley.LangRootArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
@@ -43,11 +40,20 @@ public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import Certificates.Certificate2202
 import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.Sporadic.Th.F2Spec
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+public import Certificates.Data.CFSGNative.J2.Certificate
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -70,37 +76,6 @@ theorem le_normalizer_of_card_nine {B P : Subgroup X} (hBP : B ≤ P) (hB : Nat.
   have hmin : (Nat.card P).minFac = 3 := by rw [hP]; norm_num
   have := Subgroup.normal_of_index_eq_minFac_card (hidx.trans hmin.symm)
   exact Subgroup.le_normalizer_of_normal_subgroupOf hBP
-
-theorem mul_comm_of_conj_mem_zpowers {s x : X} (hs3 : s ^ 3 = 1) (hx3 : x ^ 3 = 1)
-    (hmem : s * x * s⁻¹ ∈ Subgroup.zpowers x) : s * x = x * s := by
-  have hcomm : s * x * s⁻¹ = x → s * x = x * s := fun h1 => by
-    calc s * x = s * x * s⁻¹ * s := by group
-      _ = x * s := by rw [h1]
-  rcases Sec13.eq_of_mem_zpowers_of_pow_three hx3 hmem with h0 | h1 | h2
-  · have hx : x = 1 := by
-      calc x = s⁻¹ * (s * x * s⁻¹) * s := by group
-        _ = 1 := by rw [h0]; group
-    rw [hx]
-    group
-  · exact hcomm h1
-  · apply hcomm
-    have hconj : ∀ k : ℕ, s * x ^ k * s⁻¹ = x ^ (2 * k) := fun k => by
-      rw [← conj_pow, h2, ← pow_mul]
-    have hs3' : s * s * s = 1 := by rw [← pow_three']; exact hs3
-    have e1 : x = x ^ 8 := by
-      calc x = (s * s * s) * x * (s * s * s)⁻¹ := by rw [hs3']; group
-        _ = s * (s * (s * x * s⁻¹) * s⁻¹) * s⁻¹ := by group
-        _ = s * (s * x ^ 2 * s⁻¹) * s⁻¹ := by rw [h2]
-        _ = s * x ^ (2 * 2) * s⁻¹ := by rw [hconj 2]
-        _ = x ^ (2 * (2 * 2)) := by rw [hconj (2 * 2)]
-    have e2 : x ^ 8 = x ^ 2 := by
-      rw [show 8 = 3 * 2 + 2 by norm_num, pow_add, pow_mul, hx3, one_pow, one_mul]
-    rw [e2] at e1
-    have hx1 : x = 1 := by
-      have : x * 1 = x * x := by rw [mul_one, ← sq]; exact e1
-      exact (mul_left_cancel this).symm
-    rw [h2, hx1]
-    group
 
 end PGroup
 
@@ -128,7 +103,7 @@ theorem false_of_m12
   obtain ⟨-, ⟨hMp, hMZ⟩, -⟩ := Sec13.sporadicModels131
   obtain ⟨ψ⟩ := Proof128.nonempty_thetaQuot_equiv hAe hK.1 hK.2.1 hAH hMp φ
   have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv ψ hMZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ hMZ
   have haK : a ∉ K := Proof128.not_mem_of_center_eq_bot hK.1 hZ ha3 ha1
   have h9 : Nat.card (A ⊓ K : Subgroup G) = 9 :=
     Proof128.card_inf_eq_nine hAe h27 hK.1 hK.2.1 hAH hMp φ
@@ -141,7 +116,7 @@ theorem false_of_m12
   have hBab : CFSG.Assembly.IsElemAbelian 3 B :=
     Sec13.isElemAbelian_of_injOn K.subtype K.subtype_injective.injOn
       (by rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right]
-          exact Sec13.isElemAbelian_inf_right hAe K)
+          exact Sec18.Item185Proof.irr_isElemAbelian_inf hAe K)
   obtain ⟨S, hBS⟩ := hBp.exists_le_sylow
   set Sb : Sylow 3 (K ⧸ aschbacherSolvableCore 3 K) :=
     S.mapSurjective (QuotientGroup.mk'_surjective _) with hSbdef
@@ -203,7 +178,7 @@ theorem false_of_m12
       have hsup : E ⊔ Subgroup.zpowers (π c') = (Sb : Subgroup _) :=
         Subgroup.eq_of_le_of_card_ge (sup_le hESb (Subgroup.zpowers_le.mpr hcbS))
           (by rw [hSb27, hcard])
-      have hab := Sec13.isElemAbelian_sup hEab (Sec13.isElemAbelian_zpowers hcb3) hcomm
+      have hab := Sec13.isElemAbelian_sup hEab (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hcb3) hcomm
       rw [hsup] at hab
       have htop : Subgroup.center (Sb : Subgroup (K ⧸ aschbacherSolvableCore 3 K)) = ⊤ := by
         have := hab.1
@@ -253,7 +228,7 @@ theorem false_of_m12
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
     have hσc : E.normalizerMonoidHom ⟨nb, hnbN⟩ cE ∈ Subgroup.zpowers cE :=
       Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext (by
-        rw [Subgroup.coe_zpow, Sec4.normalizerMonoidHom_apply_coe]
+        rw [Subgroup.coe_zpow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
         exact hk)⟩
     rw [MonoidHom.map_zpowers]
     exact Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hσc)
@@ -266,7 +241,7 @@ theorem false_of_m12
     have hBb9 : Nat.card (B.map π) = 9 := by rw [Sec13.card_map_eq_of_injOn π hinjB, hB9]
     have hBbS : B.map π ≤ (Sb : Subgroup (K ⧸ aschbacherSolvableCore 3 K)) :=
       hSb ▸ Subgroup.map_mono hBS
-    refine false_of_bar h45 h125 h hty ha3 hK.1 haK hcK (Sec13.isElemAbelian_map hBab π) hBb9
+    refine false_of_bar h45 h125 h hty ha3 hK.1 haK hcK (Quasithin.H.ZTrans.isElemAbelian_map_hom hBab π) hBb9
       (Subgroup.mem_map_of_mem π hc'B) (le_normalizer_of_card_nine hBbS hBb9 hSb27 hsS) ?_
     intro hmem
     exact hsc (mul_comm_of_conj_mem_zpowers (hSb3 s hsS) hcb3 hmem)

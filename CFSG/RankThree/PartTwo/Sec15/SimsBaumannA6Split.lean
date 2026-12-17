@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
 public import CFSG.GH74.GLS.Basic
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,10 +22,6 @@ private theorem sba6s_check_comm : Core.pslLit.all (fun r =>
     Core.cmul r r != Core.cid || r == Core.cid || Core.pslLit.all (fun x =>
       Core.cmul (Core.cmul x x) x != Core.cid || x == Core.cid ||
         Core.cmul r x != Core.cmul x r)) = true := by
-  decide +kernel
-
-private theorem sba6s_check_exp9 : Core.pslLit.all (fun x =>
-    Core.cpow x 9 != Core.cid || Core.cpow x 3 == Core.cid) = true := by
   decide +kernel
 
 private theorem sba6s_check_cent : Core.p0Lit.all (fun b =>
@@ -138,7 +136,7 @@ private theorem sba6s_two_group_trivial {K : Type*} [Group K] [Finite K]
   have hcardle : Nat.card P ≤ Nat.card R := Nat.card_le_card_of_injective f hf
   have hRdvd : Nat.card R ∣ 360 := by
     have h := Subgroup.card_subgroup_dvd_card R
-    rwa [Nat.card_congr e.toEquiv, DoubleA3.card_alt6'] at h
+    rwa [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
   rw [hP9, hn] at hcardle
   rw [hn] at hRdvd
   have h8 : 2 ^ n ∣ 8 := by
@@ -215,50 +213,6 @@ private theorem sba6s_aut_one {K : Type*} [Group K] [Finite K]
       _ = g * b * g⁻¹ * (g * ((φ k : A6Models.psl29) : P10) * g⁻¹) := by group
   exact sba6s_not_dvd hb'P0 hb'1 (hPm9 ▸ Subgroup.card_dvd_of_le hPmC)
 
-private theorem sba6s_normal_oResidual (Y : Type*) [Group Y] : (oResidual 2 Y).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  unfold oResidual at hn ⊢
-  have key : Subgroup.map (MulAut.conj g).toMonoidHom
-      (Subgroup.closure {x : Y | Nat.Coprime (orderOf x) 2}) ≤
-      Subgroup.closure {x : Y | Nat.Coprime (orderOf x) 2} := by
-    rw [MonoidHom.map_closure]
-    apply Subgroup.closure_mono
-    rintro _ ⟨x, hx, rfl⟩
-    show Nat.Coprime (orderOf (MulAut.conj g x)) 2
-    rwa [MulEquiv.orderOf_eq]
-  exact key ⟨n, hn, rfl⟩
-
-private theorem sba6s_exists_pow_mem_oResidual {Y : Type*} [Group Y] [Finite Y] (x : Y) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ oResidual 2 Y := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, Subgroup.subset_closure ?_⟩
-  show Nat.Coprime (orderOf (x ^ 2 ^ k)) 2
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, hn⟩, hn,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm.coprime_two_right
-
-private theorem sba6s_eq_one_of_pow {Y : Type*} [Group Y] {x : Y} {j c : ℕ}
-    (h2 : x ^ 2 ^ j = 1) (hc : x ^ c = 1) (hodd : Odd c) : x = 1 := by
-  have hcop : Nat.Coprime (2 ^ j) c := Nat.Coprime.pow_left j hodd.coprime_two_right.symm
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one hc)
-  rw [hcop.gcd_eq_one, Nat.dvd_one] at h
-  exact orderOf_eq_one_iff.mp h
-
-omit [Finite X] in
-private theorem sba6s_hO2 (N : Subgroup (X ⧸ CFSG.pCore 2 X))
-    (hN : N.Normal) (h2 : IsPGroup 2 N) : N = ⊥ := by
-  have hker : IsPGroup 2 (QuotientGroup.mk' (CFSG.pCore 2 X)).ker := by
-    rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup
-  have hK2 : IsPGroup 2 (N.comap (QuotientGroup.mk' (CFSG.pCore 2 X))) :=
-    IsPGroup.comap_of_ker_isPGroup h2 _ hker
-  have hKn : (N.comap (QuotientGroup.mk' (CFSG.pCore 2 X))).Normal := hN.comap _
-  have hle : N.comap (QuotientGroup.mk' (CFSG.pCore 2 X)) ≤ CFSG.pCore 2 X :=
-    le_sSup ⟨hKn, hK2⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 X) x
-  exact Subgroup.mem_bot.mpr ((QuotientGroup.eq_one_iff y).mpr (hle hx))
-
 private theorem sba6s_two_element_trivial {G : Type} [Group G] [Finite G]
     (hO2 : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N = ⊥) {Y : Subgroup G} (hYn : Y.Normal)
     (hY2 : ∀ g : G, ∃ k : ℕ, g ^ 2 ^ k ∈ Y) {t : G} (ht : ∃ k : ℕ, t ^ 2 ^ k = 1)
@@ -328,7 +282,7 @@ private theorem sba6s_decomp {G : Type} [Group G] [Finite G]
       oResidual 2 G ≤ Zg ⊔ D ∧ Nonempty (↥D ≃* alternatingGroup (Fin 6)) := by
   obtain ⟨hcard, ⟨e⟩⟩ := hT
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hYn : (oResidual 2 G).Normal := sba6s_normal_oResidual G
+  have hYn : (oResidual 2 G).Normal := GH74.Uniqueness.SU.SU4.normal_oResidual G
   set Y : Subgroup G := oResidual 2 G with hY
   have hS6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
@@ -460,7 +414,7 @@ private theorem sba6s_main {G : Type} [Group G] [Finite G]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Zg, D, hZY, hDY, hZn, hDn, hZc, hZ3, hZD, hYZD, ⟨eD⟩⟩ := sba6s_decomp hT hnq
-  have hYn : (oResidual 2 G).Normal := sba6s_normal_oResidual G
+  have hYn : (oResidual 2 G).Normal := GH74.Uniqueness.SU.SU4.normal_oResidual G
   have := hZn
   have := hDn
   set Y : Subgroup G := oResidual 2 G with hY
@@ -482,7 +436,7 @@ private theorem sba6s_main {G : Type} [Group G] [Finite G]
       CFSG.Open.IsElemAbelian.sup_of_commute hZe hB (fun a ha b hb => hZc a ha b (hBY hb))
     exact le_sup_left.trans (hBmax _ hsup le_sup_right).le
   have hD360 : Nat.card D = 360 := by
-    rw [Nat.card_congr eD.toEquiv, DoubleA3.card_alt6']
+    rw [Nat.card_congr eD.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hBD9 : Nat.card ↥(B ⊓ D) ∣ 3 ^ 2 := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (hB.mono (inf_le_left : B ⊓ D ≤ B)).isPGroup
     have hdvd : Nat.card ↥(B ⊓ D) ∣ 360 := hD360 ▸ Subgroup.card_dvd_of_le inf_le_right
@@ -551,7 +505,7 @@ private theorem sba6s_main {G : Type} [Group G] [Finite G]
       rw [this]
       exact D.inv_mem (D.pow_mem hd _)
     rw [hZD, Subgroup.mem_bot] at hzpow
-    have hz1 : z = 1 := sba6s_eq_one_of_pow hzpow (hZ3' z hz) (by decide)
+    have hz1 : z = 1 := eq_one_of_pow_two_of_odd614 hzpow (hZ3' z hz) (by decide)
     subst hz1
     have hdT : d ∈ T ⊓ D := ⟨by simpa using hT', hd⟩
     rw [hTD, Subgroup.mem_bot] at hdT
@@ -602,7 +556,7 @@ private theorem sba6s_main {G : Type} [Group G] [Finite G]
   rw [Subgroup.eq_bot_iff_forall]
   intro t ht
   obtain ⟨k, hk⟩ := hT2 ⟨t, ht⟩
-  exact sba6s_two_element_trivial hO2 hYn (fun g => sba6s_exists_pow_mem_oResidual g)
+  exact sba6s_two_element_trivial hO2 hYn (fun g => sbred_exists_pow_mem g)
     ⟨k, congrArg Subtype.val hk⟩ (hYc t ht)
 
 private theorem sba6s_max_map {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian 3 A)
@@ -622,7 +576,7 @@ private theorem sba6s_max_map {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian
     obtain ⟨j, hj⟩ := hQ2 ⟨a⁻¹ * b, h1⟩
     have hj' : (a⁻¹ * b) ^ 2 ^ j = 1 := congrArg Subtype.val hj
     have h2 : (a⁻¹ * b) ^ c = 1 := hE _ (E.mul_mem (E.inv_mem ha) hb)
-    exact inv_mul_eq_one.mp (sba6s_eq_one_of_pow hj' h2 hc)
+    exact inv_mul_eq_one.mp (eq_one_of_pow_two_of_odd614 hj' h2 hc)
   have hinjA : ∀ a ∈ A, ∀ b ∈ A, π a = π b → a = b := hinj A 3 (by decide) hA.2
   set L : Subgroup X := B'.comap π with hL
   have hAL : A ≤ L := fun a ha => hAB' ⟨a, ha, rfl⟩
@@ -685,7 +639,7 @@ theorem le_pCore_of_isTripleCover_not_quasisimple
   have hSA : A ≤ Subgroup.normalizer (S : Set X) := hS.prop.2.2
   set π : X →* X ⧸ CFSG.pCore 2 X := QuotientGroup.mk' (CFSG.pCore 2 X) with hπ
   have hbot : S.map π = ⊥ :=
-    sba6s_main (fun N hN h2 => sba6s_hO2 N hN h2) hT hnq
+    sba6s_main (fun N hN h2 => CGT.Timmesfeld75.normal_pGroup_quot_pCore_eq_bot N hN h2) hT hnq
       (CFSG.Open.IsElemAbelian.map hA π)
       (fun B' hB' hle => le_antisymm (sba6s_max_map hA hAmax hB' hle) hle)
       (hS2.map π) ((Subgroup.map_mono hSA).trans (Subgroup.le_normalizer_map π))

@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Core
 public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG
 end CFSG
@@ -25,12 +26,6 @@ attribute [local instance] Fintype.ofFinite
 namespace CFSG.Section2
 
 universe u
-
-private theorem mem_elementCentralizer_commute {G : Type u} [Group G] {a c : G}
-    (hc : c ∈ elementCentralizer a) : a * c = c * a := by
-  unfold elementCentralizer at hc
-  rw [Subgroup.mem_centralizer_iff] at hc
-  exact hc a (by simp)
 
 private theorem centralizerIn_le_elementCentralizer {G : Type u} [Group G]
     (L : Subgroup G) (a : G) :
@@ -170,23 +165,6 @@ private theorem conjugateSubgroup_centralizerIn_eq {G : Type u} [Group G]
         exact hcent
     · simp [conjBy, mul_assoc]
 
-private theorem internalSemidirectProduct_left_normal {G : Type u} [Group G]
-    {C H K : Subgroup G} (h : IsInternalSemidirectProduct C H K) :
-    (H.subgroupOf C).Normal := by
-  refine ⟨?_⟩
-  intro y hyH x
-  rcases h.mul_surjective (x : G) x.2 with ⟨h0, hh0, k0, hk0, hx⟩
-  change ((x : G) * (y : G) * (x : G)⁻¹) ∈ H
-  rw [hx]
-  have hky : conjBy k0 (y : G) ∈ H :=
-    h.right_normalizes_left k0 hk0 (y : G) hyH
-  have hcalc :
-      h0 * k0 * (y : G) * (h0 * k0)⁻¹ =
-        h0 * conjBy k0 (y : G) * h0⁻¹ := by
-    simp [conjBy, mul_assoc]
-  rw [hcalc]
-  exact H.mul_mem (H.mul_mem hh0 hky) (H.inv_mem hh0)
-
 private theorem internalSemidirectProduct_conjugate {G : Type u} [Group G]
     {C H K : Subgroup G} (h : IsInternalSemidirectProduct C H K) (x : G) :
     IsInternalSemidirectProduct
@@ -233,21 +211,6 @@ private theorem internalSemidirectProduct_conjugate_to_centralizer {G : Type u} 
   have hconj := internalSemidirectProduct_conjugate h x
   simpa [conjugateSubgroup_elementCentralizer_eq x a,
     conjugateSubgroup_centralizerIn_eq (L := L) (x := x) (a := a) hx] using hconj
-
-private theorem subgroupOf_eq_of_eq {G : Type u} [Group G]
-    {C H K : Subgroup G} (hH : H ≤ C) (hK : K ≤ C)
-    (hEq : H.subgroupOf C = K.subgroupOf C) :
-    H = K := by
-  ext x
-  constructor
-  · intro hx
-    have hx' : (⟨x, hH hx⟩ : C) ∈ H.subgroupOf C := hx
-    rw [hEq] at hx'
-    exact hx'
-  · intro hx
-    have hx' : (⟨x, hK hx⟩ : C) ∈ K.subgroupOf C := hx
-    rw [← hEq] at hx'
-    exact hx'
 
 private theorem hFactor_isHall {G : Type u} [Group G] [Finite G]
     {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
@@ -334,26 +297,7 @@ private theorem hFactor_conjugate_eq {G : Type u} [Group G] [Finite G]
   have hsub :
       ((conjugateSubgroup x (H a)).subgroupOf C') = (H a').subgroupOf C' :=
     IsHallSubgroup.eq_of_normal hHallH hHallK
-  exact subgroupOf_eq_of_eq hHle hKle hsub.symm
-
-private theorem conjBy_pow {G : Type u} [Group G] (x y : G) (n : ℕ) :
-    conjBy x (y ^ n) = conjBy x y ^ n := by
-  simp [conjBy]
-
-private theorem conjugateIn_symm {G : Type u} [Group G] {a b : G}
-    (h : conjugateIn a b) :
-    conjugateIn b a := by
-  rcases h with ⟨x, rfl⟩
-  refine ⟨x⁻¹, ?_⟩
-  simp [conjBy, mul_assoc]
-
-private theorem conjugateIn_trans {G : Type u} [Group G] {a b c : G}
-    (hab : conjugateIn a b) (hbc : conjugateIn b c) :
-    conjugateIn a c := by
-  rcases hab with ⟨x, rfl⟩
-  rcases hbc with ⟨y, rfl⟩
-  refine ⟨y * x, ?_⟩
-  simp [conjBy, mul_assoc]
+  exact eq_of_subgroupOf_eq hHle hKle hsub.symm
 
 private theorem conjugate_base_of_coset_conjugate {G : Type u} [Group G] [Finite G]
     {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
@@ -439,52 +383,6 @@ private theorem conjBy_eq_self_of_mem_elementCentralizer {G : Type u} [Group G]
     _ = a * g * g⁻¹ := by rw [hcomm.symm]
     _ = a := by simp [mul_assoc]
 
-private theorem mem_elementCentralizer_of_conjBy_eq_self {G : Type u} [Group G]
-    {a g : G} (hga : conjBy g a = a) :
-    g ∈ elementCentralizer a := by
-  unfold elementCentralizer
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  rw [Set.mem_singleton_iff] at hz
-  subst z
-  calc
-    a * g = conjBy g a * g := by rw [hga]
-    _ = g * a := by simp [conjBy, mul_assoc]
-
-private theorem conjBy_mem_H_of_mem_elementCentralizer {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h : Hypothesis2 A L H) {a g u : G}
-    (ha : a ∈ A) (hg : g ∈ elementCentralizer a) (hu : u ∈ H a) :
-    conjBy g u ∈ H a := by
-  let C := elementCentralizer a
-  have hprod := h.centralizer_eq_product ha
-  have : ((H a).subgroupOf C).Normal := by
-    simpa [C] using internalSemidirectProduct_left_normal hprod
-  have hmem :=
-    (inferInstance : ((H a).subgroupOf C).Normal).conj_mem
-      (⟨u, hprod.left_le hu⟩ : C) hu (⟨g, hg⟩ : C)
-  change (((⟨g, hg⟩ : C) * (⟨u, hprod.left_le hu⟩ : C) *
-    (⟨g, hg⟩ : C)⁻¹ : C) : G) ∈ H a at hmem
-  simpa [C, conjBy, mul_assoc] using hmem
-
-private theorem conjBy_mem_cosetProduct_of_mem_elementCentralizer
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h : Hypothesis2 A L H) {a g z : G}
-    (ha : a ∈ A) (hg : g ∈ elementCentralizer a)
-    (hz : z ∈ cosetProduct a (H a)) :
-    conjBy g z ∈ cosetProduct a (H a) := by
-  rcases hz with ⟨s, hs, u, hu, rfl⟩
-  rw [Set.mem_singleton_iff] at hs
-  subst s
-  refine ⟨a, by simp, conjBy g u,
-    conjBy_mem_H_of_mem_elementCentralizer h ha hg hu, ?_⟩
-  calc
-    conjBy g (a * u) = conjBy g a * conjBy g u := by
-      simp [conjBy, mul_assoc]
-    _ = a * conjBy g u := by
-      rw [conjBy_eq_self_of_mem_elementCentralizer hg]
-
 private theorem centralizer_le_coset_normalizer {G : Type u} [Group G] [Finite G]
     {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
     (h : Hypothesis2 A L H) {a : G} (ha : a ∈ A) :
@@ -495,11 +393,11 @@ private theorem centralizer_le_coset_normalizer {G : Type u} [Group G] [Finite G
   constructor
   · intro hgz
     have hz :=
-      conjBy_mem_cosetProduct_of_mem_elementCentralizer h ha
+      conjBy_mem_cosetProduct_of_mem_elementCentralizer' h ha
         ((elementCentralizer a).inv_mem hg) hgz
     simpa [conjBy, mul_assoc] using hz
   · intro hz
-    exact conjBy_mem_cosetProduct_of_mem_elementCentralizer h ha hg hz
+    exact conjBy_mem_cosetProduct_of_mem_elementCentralizer' h ha hg hz
 
 private theorem conjBy_eq_base_of_mem_same_coset {G : Type u} [Group G] [Finite G]
     {A : Set G} {L : Subgroup G} {H : G → Subgroup G}

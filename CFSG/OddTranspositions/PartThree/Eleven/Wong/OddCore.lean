@@ -20,18 +20,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem mem_of_relIndex_eq_two_of_odd {K C : Subgroup G} (hidx : K.relIndex C = 2) {x : G}
-    (hxC : x ∈ C) (hx : Odd (orderOf x)) : x ∈ K := by
-  have h2 : (K.subgroupOf C).index = 2 := hidx
-  have hsq : x ^ 2 ∈ K := by
-    simpa [mem_subgroupOf] using sq_mem_of_index_two h2 ⟨x, hxC⟩
-  obtain ⟨j, hj⟩ := hx
-  have hx' : x = (x ^ 2) ^ (j + 1) := by
-    rw [← pow_mul, show 2 * (j + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [hx']
-  exact K.pow_mem hsq _
-
 theorem conj_mem_of_relIndex_eq_two {K C : Subgroup G} (hKC : K ≤ C) (hidx : K.relIndex C = 2)
     {s : G} (hs : s ∈ C) {k : G} (hk : k ∈ K) : s * k * s⁻¹ ∈ K := by
   have h2 : (K.subgroupOf C).index = 2 := hidx
@@ -47,7 +35,7 @@ theorem centralizer_sup_oddCore_eq_top [Finite G] {t : G} (ht : orderOf t = 2)
   rw [eq_top_iff]
   intro g _
   obtain ⟨c, hc, x, hx, rfl⟩ := hfac g
-  exact mul_mem (mem_sup_left hc) (mem_sup_right hx)
+  exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hx)
 
 theorem exists_conj_mem_centralizer_ne [Finite G] {t : G} (ht : orderOf t = 2)
     (hO : centralizer ({t} : Set G) ⊔ CFSG.oddCore G ≠ ⊤) :

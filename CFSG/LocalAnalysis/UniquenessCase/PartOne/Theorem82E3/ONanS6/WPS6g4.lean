@@ -259,7 +259,7 @@ theorem false_of_A_normalizes_orbit'
         have hxnorm : x ∈ Subgroup.normalizer (M.1 : Set G) :=
           hAnorm M.1 hMmem hxA
         have hmap : M.1.map (MulAut.conj x).toMonoidHom = M.1 :=
-          CFSG.LocalAnalysis.GorensteinLyons.map_conj_eq_self_iff.mpr hxnorm
+          map_conjHom_eq_iff_mem_normalizer.mpr hxnorm
         have hfix : (⟨x, hxI⟩ : ↥I) • M = M := by
           apply Subtype.ext
           rw [MulAction.orbit.coe_smul, hsmul]

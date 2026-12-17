@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.SmithB45G2Eng
 public import CFSG.Quasithin.Background.SmithB45G2Quad
 public import CFSG.Quasithin.Background.SmithB45G2Dich
 public import CFSG.Quasithin.Background.SmithB42G2FMain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -16,12 +19,6 @@ open CFSG.QuasithinUnique.Setup.X7 CFSG.QuasithinUnique.Setup.X7b
 section Counting
 
 variable {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
-
-omit [Finite M] in
-theorem neg_eq_self_zmod2 (v : M) : -v = v := by
-  have h : (2 : ZMod 2) • v = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, zero_smul]
-  rw [two_smul] at h
-  exact neg_eq_of_add_eq_zero_right h
 
 theorem card_eq_two_pow_mul_ker (t : M ≃ₗ[ZMod 2] M) :
     Nat.card M = 2 ^ dispRank t * Nat.card (LinearMap.ker (t.toLinearMap - 1)) := by
@@ -116,7 +113,7 @@ theorem lie_inner_lt {f : ℕ} (hK : Fintype.card K = 2 ^ f) (hf : 1 ≤ f)
         have h2 : π δ (π δ m) = m := by
           rw [← mul_apply_eq_comp, ← map_mul, hΓ1 δ hδ, map_one]
           rfl
-        rw [map_sub, h2, sub_eq_add_neg, sub_eq_add_neg, neg_eq_self_zmod2, neg_eq_self_zmod2,
+        rw [map_sub, h2, sub_eq_add_neg, sub_eq_add_neg, neg_V, neg_V,
           add_comm]
       have := fixed_eq_of_card_le π Γ hge hδ (hdisp δ (hΓ1 δ hδ) hδ1) hu γ hγ
       rw [this, sub_self]
@@ -136,7 +133,7 @@ theorem exists_natural_of_twoF {f : ℕ} (hK : Fintype.card K = 2 ^ f) (hf : 2 �
   let ρ : Representation (ZMod 2) ↥(cayleyGroup K) M :=
     (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := ZMod 2) (M := M)).comp π
   have : Fact ρ.IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mpr ⟨hnt, hirr⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mpr ⟨hnt, hirr⟩⟩
   have hρnt : ∃ g, ρ g ≠ 1 := by
     refine ⟨CFSG.Quasithin.Vol2.Ch11.G2Q8.tL (1 : K), fun h => tL_one_ne_one (hπ ?_)⟩
     rw [map_one]

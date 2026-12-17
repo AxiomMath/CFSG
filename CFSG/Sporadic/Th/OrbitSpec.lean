@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,30 +22,6 @@ theorem smul_set_eq_of_subset_of_finite {g : G} {S : Set Y} (hS : S.Finite)
     exact h y hy
   apply Set.eq_of_subset_of_ncard_le hsub _ hS
   rw [Set.ncard_image_of_injective _ (MulAction.injective g)]
-
-theorem inv_smul_mem_of_subset_of_finite {g : G} {S : Set Y} (hS : S.Finite)
-    (h : ∀ y ∈ S, g • y ∈ S) : ∀ y ∈ S, g⁻¹ • y ∈ S := by
-  intro y hy
-  have := smul_set_eq_of_subset_of_finite hS h
-  rw [← this] at hy
-  obtain ⟨z, hz, rfl⟩ := hy
-  simpa using hz
-
-theorem smul_mem_of_closure {a b : G} (hgen : Subgroup.closure ({a, b} : Set G) = ⊤)
-    {S : Set Y} (hS : S.Finite) (ha : ∀ y ∈ S, a • y ∈ S) (hb : ∀ y ∈ S, b • y ∈ S)
-    (g : G) : ∀ y ∈ S, g • y ∈ S := by
-  have hg : g ∈ Subgroup.closure ({a, b} : Set G) := by rw [hgen]; exact Subgroup.mem_top g
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ha
-    · exact hb
-  | one => intro y hy; simpa using hy
-  | mul x z _ _ hx hz =>
-    intro y hy
-    rw [mul_smul]
-    exact hx _ (hz y hy)
-  | inv x _ hx => exact inv_smul_mem_of_subset_of_finite hS hx
 
 theorem orbit_eq_image {a b : G} (hgen : Subgroup.closure ({a, b} : Set G) = ⊤) {n : ℕ}
     (hn : 0 < n) (P : ℕ → Y) {α β : ℕ → ℕ} (hα : ∀ i < n, α i < n ∧ a • P i = P (α i))

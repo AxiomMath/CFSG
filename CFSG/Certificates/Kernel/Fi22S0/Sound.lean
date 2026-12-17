@@ -5,6 +5,12 @@ public import Certificates.Data.Kernel.Fi22S0.Check
 public import CFSG.Certificates.Kernel.SporCov.BaseFix
 public import CFSG.HardMathSupport.Foote.E27.SporFi22Base
 public import CFSG.HardMathSupport.Foote.E27.TableSylow
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
 
 public section
 
@@ -14,18 +20,6 @@ open CFSG.KC.Loop CFSG.KC.Fi22S0 CFSG.KC.SporCov CFSG.KD.SporCov CFSG.Sporadic.T
 open CFSG.Sporadic.Fi22 (J a b)
 open CFSG.Sporadic.Fi22.S0 CFSG.HardMathSupport.Foote.E27 CFSG.HardMathSupport.Foote.E27.Fi22S0
 
-theorem sB_eq (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bRec_and (x y : Bool) : Bool.rec (motive := fun _ => Bool) false y x = (x && y) := by
-  cases x <;> rfl
-
-theorem blt_iff (i k : ℕ) : Nat.blt i k = true ↔ i < k := by
-  rw [Nat.blt_eq]
-
-theorem beq_iff (i k : ℕ) : Nat.beq i k = true ↔ i = k :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => by rw [h, Nat.beq_refl]⟩
-
 theorem ent_lt (P x : ℕ) : ent P x < 4096 := by
   change (P >>> (12 * x)) &&& 4095 < 4096
   exact Nat.lt_succ_of_le Nat.and_le_right
@@ -33,18 +27,13 @@ theorem ent_lt (P x : ℕ) : ent P x < 4096 := by
 @[expose] def pk5 (y : ℕ → ℕ) : ℕ :=
   y 0 ||| (y 1 <<< 12 ||| (y 2 <<< 24 ||| (y 3 <<< 36 ||| y 4 <<< 48)))
 
-theorem testBit_hi {x j : ℕ} (hx : x < 4096) (hj : 12 ≤ j) : x.testBit j = false :=
-  Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx
-    (by calc (4096 : ℕ) = 2 ^ 12 := rfl
-      _ ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) hj))
-
 theorem testBit_shl {x : ℕ} (hx : x < 4096) (s j : ℕ) :
     (x <<< (12 * s)).testBit j = (decide (12 * s ≤ j ∧ j < 12 * s + 12) && x.testBit (j - 12 * s)) := by
   rw [Nat.testBit_shiftLeft]
   by_cases h1 : 12 * s ≤ j
   · by_cases h2 : j < 12 * s + 12
     · simp [h1, h2]
-    · simp [h1, h2, testBit_hi hx (by omega : 12 ≤ j - 12 * s)]
+    · simp [h1, h2, testBit_lt_4096 hx (by omega : 12 ≤ j - 12 * s)]
   · simp [h1]
 
 theorem pk5_testBit (y : ℕ → ℕ) (hy : ∀ t < 5, y t < 4096) (j : ℕ) :
@@ -79,7 +68,7 @@ theorem pk5_fld (y : ℕ → ℕ) (hy : ∀ t < 5, y t < 4096) {t : ℕ} (ht : t
       term_eq (hy 2 (by norm_num)) 2 t hi, term_eq (hy 3 (by norm_num)) 3 t hi,
       term_eq (hy 4 (by norm_num)) 4 t hi]
     interval_cases t <;> simp [hi]
-  · simp [hi, testBit_hi (hy t ht) (by omega : 12 ≤ i)]
+  · simp [hi, testBit_lt_4096 (hy t ht) (by omega : 12 ≤ i)]
 
 theorem pk5_inj {y z : ℕ → ℕ} (hy : ∀ t < 5, y t < 4096) (hz : ∀ t < 5, z t < 4096)
     (h : pk5 y = pk5 z) : ∀ t < 5, y t = z t := fun t ht => by
@@ -96,36 +85,6 @@ theorem mapK_pk5 (P : ℕ) (y : ℕ → ℕ) (hy : ∀ t < 5, y t < 4096) :
   unfold mapK
   rw [d0, d1, d2, d3, d4]
   rfl
-
-theorem inj_of_sorted {key s : ℕ → ℕ} {n : ℕ} (hs : ∀ m < n, s m < n)
-    (hlt : ∀ m, m + 1 < n → key (s m) < key (s (m + 1))) :
-    ∀ i < n, ∀ k < n, key i = key k → i = k := by
-  have mono : ∀ m₁ m₂, m₁ < m₂ → m₂ < n → key (s m₁) < key (s m₂) := by
-    intro m₁ m₂ h12 h2
-    induction m₂ with
-    | zero => omega
-    | succ m ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 h12 with h | rfl
-      · exact lt_trans (ih h (by omega)) (hlt m h2)
-      · exact hlt _ h2
-  have inj : ∀ m₁ < n, ∀ m₂ < n, key (s m₁) = key (s m₂) → m₁ = m₂ := by
-    intro m₁ h1 m₂ h2 e
-    rcases lt_trichotomy m₁ m₂ with h | h | h
-    · exact absurd e (ne_of_lt (mono _ _ h h2))
-    · exact h
-    · exact absurd e (ne_of_gt (mono _ _ h h1))
-  have surj : ∀ i < n, ∃ m < n, s m = i := by
-    intro i hi
-    obtain ⟨m, hm, e⟩ := Finset.surj_on_of_inj_on_of_card_le (s := Finset.range n)
-      (t := Finset.range n) (fun m _ => s m)
-      (fun m hm => Finset.mem_range.2 (hs m (Finset.mem_range.1 hm)))
-      (fun m₁ m₂ h1 h2 e => inj m₁ (Finset.mem_range.1 h1) m₂ (Finset.mem_range.1 h2)
-        (by rw [e])) le_rfl i (Finset.mem_range.2 hi)
-    exact ⟨m, Finset.mem_range.1 hm, e.symm⟩
-  intro i hi k hk e
-  obtain ⟨m₁, h1, rfl⟩ := surj i hi
-  obtain ⟨m₂, h2, rfl⟩ := surj k hk
-  rw [inj m₁ h1 m₂ h2 e]
 
 @[expose] def bp : ℕ → ℕ
   | 0 => 0
@@ -192,7 +151,7 @@ theorem rep_reg {RF oi oj A B : ℕ → ℕ} (hA : ∀ x < 3510, A x = idx 3510 
   generalize e1 : agB (ent (RF (nat_lit 1))) B (nat_lit 3510) (nat_lit 55) = X1 at hbase
   generalize e2 : invB (ent (RF (nat_lit 1))) (ent (RF (nat_lit 2))) (nat_lit 3510) (nat_lit 55) =
     X2 at hbase
-  simp only [bRec_and, Bool.and_eq_true] at hbase
+  simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at hbase
   obtain ⟨rfl, rfl, rfl⟩ := hbase
   have r0 := agB_spec e0 (by norm_num)
   have r1 := agB_spec e1 (by norm_num)
@@ -210,13 +169,13 @@ theorem rep_reg {RF oi oj A B : ℕ → ℕ} (hA : ∀ x < 3510, A x = idx 3510 
       · rw [regJ_two]; exact r2' x hx
     · have hr := hreg k (by omega) hk
       unfold regC at hr
-      simp only [sB_eq] at hr
+      simp only [KS.PackFld.strictB_eqP] at hr
       generalize ec : compOK (RF k) (RF (oi k)) (RF (oj k)) = C at hr
-      simp only [bRec_and, Bool.and_eq_true, blt_iff] at hr
+      simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at hr
       obtain ⟨hi, hj, rfl⟩ := hr
       have hc : allBelow (nat_lit 3510) (nat_lit 55)
           (fun x => Nat.beq (ent (RF k) x) (ent (RF (oi k)) (ent (RF (oj k)) x))) = true := ec
-      have hc' := beq_iff _ _ |>.1 (allBelow_specF hc (by norm_num) x hx)
+      have hc' := nat_beq_iff _ _ |>.1 (allBelow_specF hc (by norm_num) x hx)
       obtain ⟨e1, e2⟩ := hops k (by omega) hk
       rw [regJ_succ ⟨by omega, by rw [e1]; exact hi, by rw [e2]; exact hj⟩, e1, e2, idx_mul, hc',
         ih (oj k) hj (by omega) x hx, ih (oi k) hi (by omega) _ (idx_lt _ hx)]
@@ -259,7 +218,7 @@ theorem key_eq {key pp pj g : ℕ → ℕ} {k0 : ℕ} (hg : ∀ j < 3, RepE (g j
         · omega
         · rfl
       rw [hb] at h
-      simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at h
+      simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at h
       obtain ⟨hp, hj, he⟩ := h
       obtain ⟨e1, e2⟩ := hpar i hi hpos
       have hp' : (par[i]!).1 < i := by rw [e1]; exact hp
@@ -283,13 +242,13 @@ theorem tabData_of {key pp pj g sg : ℕ → ℕ} {lt : ℕ → ℕ → ℕ} {k0
       · omega
       · rfl
     rw [hb] at h
-    simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at h
+    simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at h
     obtain ⟨e1, e2⟩ := hpar i hi hpos
     rw [e1, e2]
     exact ⟨h.1, h.2.1⟩
   · have h := hleft j hj i hi
     unfold leftC at h
-    simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at h
+    simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at h
     obtain ⟨hl, he⟩ := h
     rw [hL j hj i hi]
     refine ⟨hl, eq_of_keyOf ?_⟩
@@ -298,14 +257,14 @@ theorem tabData_of {key pp pj g sg : ℕ → ℕ} {lt : ℕ → ℕ → ℕ} {k0
       intro m hm
       have h := hsort m hm
       unfold sortC at h
-      simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at h
+      simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at h
       refine ⟨h.1, fun hm1 => ?_⟩
       have h2 := h.2
-      have hb : Nat.blt (Nat.succ m) nS = true := (blt_iff _ _).2 hm1
+      have hb : Nat.blt (Nat.succ m) nS = true := (cent_blt _ _).2 hm1
       rw [hb] at h2
-      simp only [blt_iff] at h2
+      simp only [cent_blt] at h2
       exact h2
-    refine inj_of_sorted (fun m hm => (hs m hm).1) (fun m hm => (hs m (by omega)).2 hm) i hi k hk ?_
+    refine KC.Co2SmithS.inj_of_sort (fun m hm => (hs m hm).1) (fun m hm => (hs m (by omega)).2 hm) i hi k hk ?_
     rw [hkey i hi, hkey k hk, e]
 
 end CFSG.KD.Fi22S0

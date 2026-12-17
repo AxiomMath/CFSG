@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Set
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecHyp
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Core
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,29 +17,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace OS1
 
 variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
-
-theorem secImage_sup_secB0 {Y : Subgroup X} (hY : Y ≤ h.secG0 y) :
-    h.secImage y (Y ⊔ h.secB0 y) = h.secImage y Y := by
-  show ((Y ⊔ h.secB0 y).subgroupOf (h.secG0 y)).map (h.secMk y) =
-    (Y.subgroupOf (h.secG0 y)).map (h.secMk y)
-  rw [subgroupOf_sup hY (h.secB0_le_G0 y), Subgroup.map_sup]
-  have h1 : ((h.secB0 y).subgroupOf (h.secG0 y)).map (h.secMk y) = ⊥ := by
-    rw [Subgroup.map_eq_bot_iff, Hyp52.ker_secMk]
-  rw [h1, sup_bot_eq]
-
-omit [Finite X] in
-theorem mem_normalizer_sup {A C : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hC : g ∈ normalizer (C : Set X)) : g ∈ normalizer ((A ⊔ C : Subgroup X) : Set X) := by
-  apply mem_normalizer_of_conjugate_eq
-  show (A ⊔ C).map (MulAut.conj g⁻¹).toMonoidHom = A ⊔ C
-  rw [Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) (conjugate_eq_of_mem_normalizer hA) (conjugate_eq_of_mem_normalizer hC)
-
-theorem mem_normalizer_of_secMk {Y : Subgroup X} (hBY : h.secB0 y ≤ Y) (hYG : Y ≤ h.secG0 y)
-    {g : ↥(h.secG0 y)} (hg : h.secMk y g ∈ normalizer (h.secImage y Y : Set (h.secBar y))) :
-    (g : X) ∈ normalizer (Y : Set X) := by
-  rw [Hyp52.normalizer_secImage hBY hYG] at hg
-  exact (Hyp52.secMk_mem_secImage_iff (hBY.trans le_normalizer) g).mp hg
 
 omit [Finite X] in
 theorem mem_of_isSylowIn {Q Y : Subgroup X} (hQ : Seven.IsSylowIn Q Y) {g : X} (hgY : g ∈ Y)
@@ -89,7 +68,7 @@ theorem secSylow_of_noFusion (haG : h.a ∈ h.secG0 y)
   have hSG : h.S ⊓ h.secG0 y ≤ h.secG0 y := inf_le_right
   have hNJ : normalizer (h.secImage y (GSLit.fixedLayer h.J (h.secB0 y)) : Set (h.secBar y)) =
       h.secImage y (normalizer ((h.secJ0 y ⊔ h.secB0 y : Subgroup X) : Set X)) := by
-    rw [← Hyp52.normalizer_secImage le_sup_right hJBG, OS1.secImage_sup_secB0 hJ0G]
+    rw [← Hyp52.normalizer_secImage le_sup_right hJBG, SubSylAux.secImage_sup_secB0 hJ0G]
   have hNS : normalizer (Sb : Set (h.secBar y)) =
       h.secImage y (normalizer ((h.S ⊓ h.secG0 y : Subgroup X) : Set X)) := by
     rw [← Hyp52.normalizer_secImage hBS hSG, hSb, Hyp52.secImage_W_inf]
@@ -110,7 +89,7 @@ theorem secSylow_of_noFusion (haG : h.a ∈ h.secG0 y)
     · rw [hNJ]
       refine mem_map_of_mem _ (show s ∈ (normalizer ((h.secJ0 y ⊔ h.secB0 y : Subgroup X) :
         Set X)).subgroupOf (h.secG0 y) from ?_)
-      exact OS1.mem_normalizer_sup (mem_normalizer_secJ0 s.2 ((mem_inf.mp (h.S_le hsS)).2)) s.2
+      exact mem_normalizer_sup_of_mem (mem_normalizer_secJ0 s.2 ((mem_inf.mp (h.S_le hsS)).2)) s.2
   have hS2 : IsPGroup 2 Sb := (h.isPGroup_S.comap_subtype).map _
   set S' := Sb.subgroupOf C with hS'
   have hS'2 : IsPGroup 2 S' := hS2.comap_subtype

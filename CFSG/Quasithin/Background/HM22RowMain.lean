@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.HM22RowTwo
 public import CFSG.Quasithin.Background.HM22RowOdd
 public import CFSG.Quasithin.Background.HM22RowHat
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -64,8 +66,8 @@ theorem card_fixV_eq {ψ : ↥G ≃* ↥L} {θ : V ≃* Multiplicative (Fin 12 �
       invFun := fun u => ⟨θ.symm (Multiplicative.ofAdd u.1), ?_⟩
       left_inv := fun v => Subtype.ext (by simp)
       right_inv := fun u => Subtype.ext (by simp) }
-  · rw [← hψθ, mem_fixV_zpowers_iff.mp v.2]
-  · rw [mem_fixV_zpowers_iff]
+  · rw [← hψθ, mem_fixV_zpowers_iff_apply.mp v.2]
+  · rw [mem_fixV_zpowers_iff_apply]
     apply θ.injective
     apply Multiplicative.toAdd.injective
     rw [hψθ, MulEquiv.apply_symm_apply, toAdd_ofAdd, u.2]
@@ -212,7 +214,7 @@ theorem pRank_le_five
     (hdi : ∀ x ∈ Subgroup.normalizer (L : Set (MulAut V)), x ∈ L ∨ x * z * x⁻¹ = z⁻¹)
     (hMN : M ≤ Subgroup.normalizer (L : Set (MulAut V))) : CFSG.Open.pRank 2 M ≤ 5 := by
   have : Finite (MulAut V) := MulEquiv.finite_left
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank M
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness M
   have hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => by
     have := @mul_comm' (↥E) _ hE.1 ⟨x, hx⟩ ⟨y, hy⟩
     exact congrArg Subtype.val this
@@ -254,26 +256,10 @@ theorem eight_le_betaH (hV : ∀ v : V, v ^ 2 = 1) (hc : Nat.card V = 4096) (hz1
     · exact h1
   have h1 := hodd _ hyL p hyp hp'
   have h2 := le_rkIdx_of_card_le hV hc (j := 4) (by simpa using h1)
-  have h3 := rkIdx_anti (fun u hu => mem_fixV_zpowers_iff.mpr (hyU u hu) :
+  have h3 := rkIdx_anti (fun u hu => mem_fixV_zpowers_iff_apply.mpr (hyU u hu) :
     U ≤ fixV (Subgroup.zpowers (x : MulAut V)))
   have h4 : (8 : ℕ) ≤ rkIdx U := by omega
   exact_mod_cast h4
-
-theorem exists_ne_of_two_lt_card {X : Type*} [Group X] {A : Subgroup X} (hA : 2 < Nat.card A)
-    (b : X) : ∃ b' ∈ A, b' ≠ 1 ∧ b' ≠ b := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective fun x : ↥A => decide ((x : X) = 1) := by
-    intro x y hxy
-    simp only [decide_eq_decide] at hxy
-    apply Subtype.ext
-    by_cases hx : (x : X) = 1
-    · rw [hx, hxy.mp hx]
-    · rw [hcon _ x.2 hx, hcon _ y.2 fun hy => hx (hxy.mpr hy)]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
 
 omit [Finite V] in
 theorem inv_apply_eq (hz3 : ∀ v, z (z (z v)) = v) (w : V) : z⁻¹ w = z (z w) := by
@@ -296,7 +282,7 @@ theorem alphaH_eq_one_of_mhat22
   rintro ⟨A, ⟨hAM, hA1, hAc, hAs⟩, hoff⟩
   have hAs' : ∀ a ∈ A, a * a = 1 := fun a ha => by rw [← pow_two]; exact hAs a ha
   have hfixle : ∀ b ∈ A, fixV A ≤ fixV (Subgroup.zpowers b) := fun b hb v hv =>
-    mem_fixV_zpowers_iff.mpr (hv b hb)
+    mem_fixV_zpowers_iff_apply.mpr (hv b hb)
   have hrk5 := rk_le_of_card_le hAs (card_le_of_le_normalizer hL hz1 hdi (hAM.trans hMN) hAc hAs')
   obtain ⟨⟨b, hbA⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hA1
   have hb1' : b ≠ 1 := fun h1 => hb1 (Subtype.ext h1)
@@ -309,12 +295,12 @@ theorem alphaH_eq_one_of_mhat22
       have h1 := le_rkIdx_of_card_le hV hc (j := 8)
         ((Subgroup.card_le_of_le (hfixle b hbA)).trans (by simpa using hb))
       omega
-    · obtain ⟨b', hb'A, hb'1, hb'b⟩ := exists_ne_of_two_lt_card (A := A) (by omega) b
+    · obtain ⟨b', hb'A, hb'1, hb'b⟩ := exists_mem_ne_two (A := A) (by omega) b
       obtain ⟨v, hv, hv'⟩ := hne b (hAL hbA) b' (hAL hb'A) (hAs' b hbA) (hAs' b' hb'A) hb1' hb'1
         (hAc b hbA b' hb'A) (Ne.symm hb'b)
       have hlt : fixV A < fixV (Subgroup.zpowers b) := by
         refine lt_of_le_of_ne (hfixle b hbA) fun heq => hv' ?_
-        have h1 : v ∈ fixV A := heq ▸ mem_fixV_zpowers_iff.mpr hv
+        have h1 : v ∈ fixV A := heq ▸ mem_fixV_zpowers_iff_apply.mpr hv
         exact h1 b' hb'A
       have hcard := Subgroup.card_lt_of_lt hlt
       obtain ⟨j, hj⟩ := exists_card_eq_four_pow hV hz3 hzf (fixV A) fun x hx a ha => by
@@ -376,7 +362,7 @@ theorem alphaH_eq_one_of_mhat22
       have hle : fixV A ≤ fixV (A ⊓ L) ⊓ fixV (Subgroup.zpowers a) := fun v hv =>
         ⟨fun c hc => hv c (Subgroup.mem_inf.mp hc).1, hfixle a haA hv⟩
       have hXb : fixV (A ⊓ L) ≤ fixV (Subgroup.zpowers b0) := fun v hv =>
-        mem_fixV_zpowers_iff.mpr (hv b0 hb0)
+        mem_fixV_zpowers_iff_apply.mpr (hv b0 hb0)
       have h16 : Nat.card ↥(fixV A) ≤ 2 ^ 4 := by
         have h1 : Nat.card ↥(fixV A) ^ 2 ≤ (2 ^ 4) ^ 2 := by
           calc Nat.card ↥(fixV A) ^ 2

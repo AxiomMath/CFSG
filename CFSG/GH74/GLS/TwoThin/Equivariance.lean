@@ -112,7 +112,7 @@ theorem mem_centralizerSection_of_map_eq {Y' K' : Subgroup G} (hK'Y : K' ≤ Y')
   let M := K'.subgroupOf Y'
   let qY : ↥Y' := ⟨q, hq⟩
   have hsub : M.IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hK'2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hK'2.1 Subgroup.IsSubnormal.top
   have hnorm : ((K'.subgroupOf Y').map (barMk ↥Y')).map
       (MulAut.conj (barMk ↥Y' ⟨q, hq⟩)).toMonoidHom = (K'.subgroupOf Y').map (barMk ↥Y') := by
     ext z
@@ -146,14 +146,6 @@ theorem mem_centralizerSection_of_map_eq {Y' K' : Subgroup G} (hK'Y : K' ≤ Y')
   rw [this, map_mul, h1]
   simp
 
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {q : G} (hA : q ∈ normalizer (A : Set G))
-    (hB : q ∈ normalizer (B : Set G)) : q ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [Subgroup.mem_inf]
-  rw [hA h, hB h]
-
 theorem conj_mem_of_unique_isPCompIn {X Λ : Subgroup G} (hΛ : IsPCompIn 2 X Λ)
     (huniq : ∀ L : Subgroup G, IsPCompIn 2 X L → L = Λ) {q : G}
     (hq : q ∈ normalizer (X : Set G)) {a : G} (ha : a ∈ Λ) : q * a * q⁻¹ ∈ Λ := by
@@ -179,3 +171,60 @@ theorem conj_mem_of_unique_isPCompIn {X Λ : Subgroup G} (hΛ : IsPCompIn 2 X Λ
   exact ⟨a, ha, rfl⟩
 
 end CFSG.GH74.GLS.TwoThin
+
+end
+
+namespace CFSG.GH74.GLS.Bg.Pu5
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.GH74.GLS.Bg.Pu5
+
+namespace CFSG.GH74.GLS.Th2.Bal
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.TwoThin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pPrimeCoreOf_le_of_pCompIn {C J : Subgroup G} (hJ : IsPCompIn 2 C J) :
+    pPrimeCoreOf 2 J ≤ pPrimeCoreOf 2 C := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hJC, K', -, hsub, -⟩ := hJ
+  have h1 := CFSG.GH74.GLS.pPrimeCoreOf_le_of_subnormal (X := ↥C) 2 hsub
+  rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf hJC]
+  exact Subgroup.map_mono h1
+
+end CFSG.GH74.GLS.Th2.Bal
+
+namespace CFSG.GH74.GLS.C3.Layer1.PumpCalc
+open scoped commutatorElement
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.TwoThin
+variable {G : Type} [Group G] {H : Subgroup G} [Finite G]
+
+public theorem barMk_eq_one_of_mem_pPrimeCoreOf {Y' H : Subgroup G} (hHY : H ≤ Y')
+    (hsub : (H.subgroupOf Y').IsSubnormal) {k : G} (hk : k ∈ pPrimeCoreOf 2 H) (hkY : k ∈ Y') :
+    barMk ↥Y' ⟨k, hkY⟩ = 1 := by
+  rw [pPrimeCoreOf_eq_map_subgroupOf hHY] at hk
+  obtain ⟨y₁, hy₁, hy₁k⟩ := hk
+  obtain ⟨m, hm, hmy⟩ := hy₁
+  have hmker : m ∈ ((QuotientGroup.mk' (pPrimeCore 2 ↥Y')).comp (H.subgroupOf Y').subtype).ker := by
+    rw [ker_restrict_eq_pPrimeCore hsub]
+    exact hm
+  have h1 : barMk ↥Y' (m : ↥Y') = 1 := hmker
+  have h2 : (⟨k, hkY⟩ : ↥Y') = (m : ↥Y') := by
+    apply Subtype.ext
+    exact ((congrArg Subtype.val hmy).trans hy₁k).symm
+  rw [h2]
+  exact h1
+
+end CFSG.GH74.GLS.C3.Layer1.PumpCalc

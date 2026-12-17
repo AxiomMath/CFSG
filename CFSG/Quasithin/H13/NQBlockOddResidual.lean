@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQBlockCcomponentQuotient
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,16 +36,6 @@ theorem quotient_two_core_setup {L : Type*} [Group L] [Finite L]
   · have h := Ccomponent_solvable_quotient_image (CFSG.pCore 2 L) hNs hLC
     rwa [map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h
 
-theorem map_frattini_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (frattini G).map (e : G →* H) = frattini H := by
-  apply le_antisymm
-  · rw [map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective e.surjective
-  · intro x hx
-    have h1 := frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom) e.symm.surjective
-      hx
-    exact ⟨e.symm x, h1, by simp⟩
-
 @[expose] noncomputable def residualAction {L : Type*} [Group L] (X : Subgroup L)
     [X.Characteristic] :
     L →* MulAut ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
@@ -58,26 +49,6 @@ theorem residualAction_mk {L : Type*} [Group L] (X : Subgroup L) [X.Characterist
       ((((MulAut.conjNormal l x : X) : X ⧸ CFSG.pCore 2 X)) : (X ⧸ CFSG.pCore 2 X) ⧸
         frattini (X ⧸ CFSG.pCore 2 X)) :=
   rfl
-
-theorem exists_odd_pow_map_eq {G K : Type*} [Group G] [Finite G] [Group K] (π : G →* K) (e : G)
-    (hodd : Odd (orderOf (π e))) : ∃ k : ℕ, Odd (orderOf (e ^ k)) ∧ π (e ^ k) = π e := by
-  set a := (orderOf e).factorization 2 with ha
-  have hpos : 0 < orderOf e := orderOf_pos e
-  have hdvd : 2 ^ a ∣ orderOf e := Nat.ordProj_dvd _ _
-  have hcop : Nat.Coprime (2 ^ a) (orderOf (π e)) :=
-    Nat.Coprime.pow_left a (Nat.coprime_comm.mp (Odd.coprime_two_right hodd))
-  obtain ⟨u, hu⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨2 ^ a * u, ?_, ?_⟩
-  · have h1 : orderOf (e ^ 2 ^ a) = orderOf e / 2 ^ a :=
-      orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) hdvd
-    have h2 : Odd (orderOf e / 2 ^ a) := by
-      have h3 := Nat.coprime_ordCompl Nat.prime_two hpos.ne'
-      rw [← ha] at h3
-      exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp ((Nat.Prime.coprime_iff_not_dvd
-        Nat.prime_two).mp h3))
-    rw [pow_mul]
-    exact Odd.of_dvd_nat (h1 ▸ h2) (orderOf_pow_dvd u)
-  · rw [map_pow, pow_mul, hu]
 
 theorem nq_characteristic_radical_odd_residual_witness
     {L : Type*} [Group L] [Finite L]
@@ -371,7 +342,7 @@ theorem ker_mk_comp_subtype_eq_pCore {L : Type*} [Group L] [Finite L] (X : Subgr
     have h1 : (CFSG.pCore 2 X).map X.subtype ≤ CFSG.pCore 2 L := by
       apply le_sSup
       refine ⟨⟨fun n hn g => ?_⟩, CFSG.pCore_isPGroup.map _⟩
-      have h3 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h3 := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 X) (show g ∈ normalizer (X : Set L) by
           rw [normalizer_eq_top_iff.mpr inferInstance]
           exact mem_top g)

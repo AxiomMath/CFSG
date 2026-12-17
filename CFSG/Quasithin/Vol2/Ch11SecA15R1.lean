@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15MS3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,7 +73,7 @@ theorem inf_centralizer_le_ROf (h : Hyp11 G T L I n) :
       rw [h2] at hc
       exact hc
   · exact (le_inf Subgroup.le_normalizer (h.normal.trans
-      (fun t ht => mem_normalizer_centralizer ht))).trans
+      (fun t ht => mem_normalizer_centralizer_of_mem_normalizer ht))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
 
 end CFSG.Quasithin.Vol2.Ch11.SecA

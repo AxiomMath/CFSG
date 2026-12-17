@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointAbelianAux
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointEndgameAux
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointProp34
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -84,18 +86,6 @@ private noncomputable def restrictAut {X : Type*} [Group X] (K : Subgroup X)
   map_mul' σ τ := by
     ext z
     rfl
-
-private theorem normal_centralizer_of_normal' {X : Type*} [Group X] {K : Subgroup X}
-    (hK : K.Normal) : (centralizer (K : Set X)).Normal :=
-  ⟨fun c hc y => by
-    rw [mem_centralizer_iff]
-    intro k hk
-    have h1 : (y⁻¹ * k * y) * c = c * (y⁻¹ * k * y) := by
-      have := mem_centralizer_iff.mp hc (y⁻¹ * k * y) (by simpa using hK.conj_mem k hk y⁻¹)
-      exact this
-    calc k * (y * c * y⁻¹) = y * ((y⁻¹ * k * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * k * y)) * y⁻¹ := by rw [h1]
-      _ = y * c * y⁻¹ * k := by group⟩
 
 theorem BorelData3.conj_mem_QK_of_mem_normalizer {P : Sylow 3 G} {M : Subgroup G} {x : G}
     {n : ℕ} {f : GaloisField 3 n → G} {W : Subgroup G} (hB : BorelData3 P M x f W)

@@ -6,10 +6,11 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.NoIrrEngines
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KernelTrivialThreeFi23
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.BigPrimes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoFischer
-public import Certificates.Certificate129030
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Ledger
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TrivialRows
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.SporadicPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.SlpRelC.Fi23Glue
 
 public section
 
@@ -20,11 +21,6 @@ open CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
 open CFSG.RankThree.PerfectCover CFSG.EvenSporadicStandard
-
-theorem fi23_heisCfg :
-    ∃ (x y : Fin 4 → NativeSporadic.Fi23) (z : NativeSporadic.Fi23),
-      HeisCfg 3 4 x y z ∧ ∀ i, y i ^ 3 = 1 :=
-  Certificates.certificate129030
 
 theorem fi23_outer_bound
     (B : Subgroup (MulAut NativeSporadic.Fi23)) (_ : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
@@ -46,7 +42,7 @@ theorem fi23_carrierFacts : CarrierFacts .Fi23 := by
   have hfin : Finite NativeSporadic.Fi23 :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hperf : Group.IsPerfect NativeSporadic.Fi23 :=
-    isPerfect_of_isSimpleGroup_of_not_prime hs
+    isPerfect_of_isSimpleGroup_of_card_not_prime hs
       (Proving.not_prime_card_of_even_gt_two hcard (by norm_num) (by norm_num))
   exact ⟨hfin, hs, hperf, @exists_not_commute_of_perfect_simple _ _ hperf hs⟩
 
@@ -67,7 +63,7 @@ theorem noIrrFFOffender_Fi23_native
   have h1 : (2 : ZMod 3) ^ 2 = 1 := by decide
   have h2 : (2 : ZMod 3) ≠ 1 := by decide
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨_, _, _, h, hy⟩ := fi23_heisCfg
+  obtain ⟨_, _, _, h, hy⟩ := CertificateChecks.KernelSlpRel.fi23_heisCfg_exists
   have hord : orderOf (2 : ZMod 3) = 2 := orderOf_eq_prime h1 h2
   refine noIrrFFOffender_of_heisCfg (k := 1) (c := 1) (p := 3) (n := 4) (by norm_num)
     fi23_outer_bound ?_ h hy ?_

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81AutRadSub
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Cover
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 

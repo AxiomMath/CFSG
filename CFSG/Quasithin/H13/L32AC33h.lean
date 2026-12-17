@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC33g
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_normalizer_or_of_ncard {K : Subgroup G} (h2 : (conjSubgroupsBy H K).
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, ← MulEquiv.toMonoidHom_eq_coe]
     exact h'
   · right
-    refine mem_normalizer_of_conj_mem_fin fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     have h1 : h * k * h⁻¹ ∈ K.map (MulAut.conj h).toMonoidHom :=
       ⟨k, hk, by simp [MulAut.conj_apply]⟩
     rw [h'] at h1
@@ -74,7 +75,7 @@ theorem false_of_sz (h7 : Lemma14_7_7) (h30 : Lemma14_7_30)
     · push Not at hA
       have hMod := stmtL32NModule_of_inputs h1332 h1334
       have : IsMulCommutative ↥V := (hMod G T L V S₀.hyp.hyp S₀.hyp.fsu).1.1
-      obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S₀.hyp (stmt13_3_2_two_of h1332) hMod h1222
+      obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S₀.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
       have S14 := Hyp147.set14 S₀.hyp h1222 h1332 h1334 hV2
       obtain ⟨t₀, ht₀T, ht₀n⟩ := S14.exists_T_not_triv
       have ht₀N : t₀ ∉ Subgroup.normalizer (K : Set G) := fun h => ht₀n (hA t₀ ht₀T h)

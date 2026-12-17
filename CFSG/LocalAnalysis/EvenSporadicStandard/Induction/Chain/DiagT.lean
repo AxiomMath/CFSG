@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,23 +43,23 @@ theorem orbit_swap_case (hA : IsCompIn A (centralizer (R : Set H)))
     have h1 : (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj g).toMonoidHom =
         A.map (MulAut.conj h).toMonoidHom := by
       calc (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj g).toMonoidHom
-          = A.map (MulAut.conj (g * t)).toMonoidHom := map_conj_map A t g
+          = A.map (MulAut.conj (g * t)).toMonoidHom := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj A t g
         _ = A.map (MulAut.conj (t * g)).toMonoidHom := by rw [htg]
         _ = (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj t).toMonoidHom :=
-            (map_conj_map A g t).symm
+            (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj A g t).symm
         _ = (B : Subgroup H).map (MulAut.conj t).toMonoidHom := by rw [hBg]
         _ = A.map (MulAut.conj h).toMonoidHom := hBh
     have h2 : A.map (MulAut.conj t).toMonoidHom =
         A.map (MulAut.conj (g⁻¹ * h)).toMonoidHom := by
       calc A.map (MulAut.conj t).toMonoidHom
           = (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj (1 : H)).toMonoidHom :=
-            (map_conj_one _).symm
+            (conj_map_one _).symm
         _ = (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj (g⁻¹ * g)).toMonoidHom := by
             rw [inv_mul_cancel]
         _ = ((A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj g).toMonoidHom).map
-              (MulAut.conj g⁻¹).toMonoidHom := (map_conj_map _ g g⁻¹).symm
+              (MulAut.conj g⁻¹).toMonoidHom := (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj _ g g⁻¹).symm
         _ = (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom := by rw [h1]
-        _ = A.map (MulAut.conj (g⁻¹ * h)).toMonoidHom := map_conj_map A h g⁻¹
+        _ = A.map (MulAut.conj (g⁻¹ * h)).toMonoidHom := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj A h g⁻¹
     exact ⟨g⁻¹ * h, N₀.mul_mem (N₀.inv_mem hg) hh, h2⟩
   have hcentE : ∀ B : ↥(orbitSet N₀ A),
       (B : Subgroup H).map (MulAut.conj t).toMonoidHom ≤ centralizer (orbitSup N₀ A : Set H) := by
@@ -102,7 +104,7 @@ theorem orbit_stable_case (hA : IsCompIn A (centralizer (R : Set H)))
     have htg : t * g = g * t := (Subgroup.mem_centralizer_iff.1 htN g hg).symm
     have hB' : (B : Subgroup H).map (MulAut.conj t).toMonoidHom =
         (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-      rw [hBg, map_conj_map, map_conj_map, htg]
+      rw [hBg, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, htg]
     have hmem : (B : Subgroup H).map (MulAut.conj t).toMonoidHom ∈ orbitSet N₀ A := by
       rw [hB']
       exact orbitSet_map hg hAt

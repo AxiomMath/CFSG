@@ -32,7 +32,7 @@ theorem epsElt_mul_self
   have hinv : invoOK degree objTabs[epsReg j.val]! = true := by
     have := objFacts.epsInv
     simp only [epsInvOK] at this
-    exact allIn_zero_iff.1 this j.val j.isLt
+    exact CFSG.KS.TW.allIn_iff.1 this j.val j.isLt
   have h := idx_sq_of_invoOK (rep_epsElt j) hinv i hi
   rw [pow_two] at h
   rw [h, idx_one]
@@ -50,8 +50,8 @@ theorem epsElt_comm_of_lt
   have hcomm : commOK objTabs[epsReg i.val]! objTabs[epsReg j.val]! = true := by
     have := objFacts.epsComm
     simp only [epsCommOK] at this
-    exact allIn_zero_iff.1 (allIn_zero_iff.1 this i.val i.isLt) j.val h
-  have hk' := allIn_zero_iff.1 hcomm k hk
+    exact CFSG.KS.TW.allIn_iff.1 (CFSG.KS.TW.allIn_iff.1 this i.val i.isLt) j.val h
+  have hk' := CFSG.KS.TW.allIn_iff.1 hcomm k hk
   rw [beq_iff_eq] at hk'
   rw [idx_mul_of_rep (rep_epsElt i) (rep_epsElt j) hk,
     idx_mul_of_rep (rep_epsElt j) (rep_epsElt i) hk]
@@ -84,12 +84,12 @@ theorem EpsPairTreeFacts.of_pairTreeOK {tabs : Array Table} {T : PairTree} {p q 
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, and_assoc] at h
   obtain ⟨-, -, -, -, hm, hx, hy, hlt, hedge, hdist⟩ := h
   refine ⟨hm, ⟨hx, hy⟩, fun k hk => ?_, fun k hk0 hk => ?_, fun i hi j hj => ?_⟩
-  · have := allIn_zero_iff.1 hlt k hk
+  · have := CFSG.KS.TW.allIn_iff.1 hlt k hk
     simpa only [Bool.and_eq_true, decide_eq_true_eq] using this
   · have := allIn_one_iff.1 hedge k hk0 hk
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
-  · have := allIn_zero_iff.1 (allIn_zero_iff.1 hdist i hi) j hj
+  · have := CFSG.KS.TW.allIn_iff.1 (CFSG.KS.TW.allIn_iff.1 hdist i hi) j hj
     simp only [Bool.or_eq_true, bne_iff_ne, ne_eq] at this
     exact this
 

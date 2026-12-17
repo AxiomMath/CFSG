@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2NegRU3Basic
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3
 public import CFSG.GroupTheory.WeirSylow.UnitaryBridge
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk41RConj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.Classical Matrix
 
 namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk41RU3
-
-theorem natCard_centralizer_singleton_congr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
-    (z : G) :
-    Nat.card (Subgroup.centralizer ({z} : Set G)) =
-      Nat.card (Subgroup.centralizer ({φ z} : Set G')) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨φ x, ?_⟩
-      invFun := fun y => ⟨φ.symm y, ?_⟩
-      left_inv := fun x => Subtype.ext (φ.symm_apply_apply _)
-      right_inv := fun y => Subtype.ext (φ.apply_symm_apply _) }
-  · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hx.map φ
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Commute.of_map φ.injective (by simpa using hy)
 
 theorem exists_conj_to_base {G : Type*} [Group G] [Finite G] {p n m : ℕ} [Fact p.Prime] {t : G}
     (hC : Nat.card (Subgroup.centralizer ({t} : Set G)) = p ^ n * m) (hm : ¬ p ∣ m)
@@ -127,8 +112,8 @@ theorem rconjU3 {p n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p n K) :
     rw [map_mul, map_mul, map_inv, φ.apply_symm_apply, ← hc₂, ← hc₁]
     group
   have hC : Nat.card (Subgroup.centralizer ({tzU h} : Set (hypSU h 1 1))) = p ^ n * m := by
-    rw [natCard_centralizer_singleton_congr φ (tzU h), ← hc₂, ← hCm,
-      natCard_centralizer_singleton_congr (MulAut.conj c₂) (unitaryInvT h), MulAut.conj_apply]
+    rw [card_centralizer_congr φ (tzU h), ← hc₂, ← hCm,
+      card_centralizer_congr (MulAut.conj c₂) (unitaryInvT h), MulAut.conj_apply]
   obtain ⟨g, hg1, hg2⟩ := exists_conj_to_base hC hpm X0U_le_centralizer_tz (card_X0U h) hconj hXz hXc
   exact ⟨g, hg1, hg2⟩
 

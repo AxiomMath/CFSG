@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S9TIX
 public import CFSG.CGT.Timmesfeld75.StrongClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem dihedral_central_of_even_order_mem {x y : G} (hx : x * x = 1) (hy : y * 
   have hzinv : ((x * y) ^ m)⁻¹ = (x * y) ^ m := inv_eq_of_mul_eq_one_right hzz
   have hxz : x * (x * y) ^ m = (x * y) ^ m * x := by
     have h1 : x * (x * y) ^ m * x⁻¹ = (x * y) ^ m := by
-      rw [← conj_pow, left_invol_inverts hx hy, inv_pow, hzinv]
+      rw [← conj_pow, dihedral_conj hx hy, inv_pow, hzinv]
     exact mul_inv_eq_iff_eq_mul.1 h1
   have hxw : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
   have hyz : y * (x * y) ^ m = (x * y) ^ m * y := by
@@ -44,7 +46,7 @@ theorem dihedral_central_of_even_order_mem {x y : G} (hx : x * x = 1) (hy : y * 
       show 2 * k = m by omega, hzinv, hyz]
   · left
     refine ⟨(x * y) ^ (k + 1), pow_mem hw (k + 1), ?_⟩
-    have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hx hy) (k + 1)
+    have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hx hy) (k + 1)
     calc y * (x * y) ^ m = (x * y)⁻¹ * x * (x * y) ^ m := by rw [← invol_eq_inv_mul_mul hy]
       _ = (x * y)⁻¹ * ((x * y) ^ m * x) := by rw [mul_assoc, hxz]
       _ = (x * y)⁻¹ * (x * y) ^ m * x := (mul_assoc _ _ _).symm
@@ -88,7 +90,7 @@ theorem le_normalizer_Ab (hle : Ab ≤ normalizer (A : Set G)) :
   by_contra haN
   have hBa : Ab ⊓ conjSubgroup a Ab = ⊥ := by
     by_contra hne
-    exact haN (conjSubgroup_eq_self_iff.mp (S.tiAb a (mem_sup_left ha) hne))
+    exact haN (conjSubgroup_eq_self_iff.mp (S.tiAb a (Subgroup.mem_sup_left ha) hne))
   have hcon : ∀ b ∈ Ab, b * a⁻¹ * b⁻¹ * a ∈ A := fun b hb =>
     mul_mem ((mem_normalizer_iff.mp (hle hb) a⁻¹).mp (inv_mem ha)) ha
   let φ : Ab → A := fun b => ⟨(b : G) * a⁻¹ * (b : G)⁻¹ * a, hcon b b.2⟩
@@ -205,14 +207,14 @@ theorem conj_eq_of_commutator_mem {x a b : G} (hxX : x ∈ A ⊔ Ab) (ha : a ∈
         _ = b * (x⁻¹ * a * x) := by rw [hc1, one_mul]
     have hb1 : b ≠ 1 := fun h => hbL (h ▸ one_mem _)
     have ha'X : x⁻¹ * a * x ∈ A ⊔ Ab :=
-      mul_mem (mul_mem (inv_mem hxX) (mem_sup_left ha)) hxX
+      mul_mem (mul_mem (inv_mem hxX) (Subgroup.mem_sup_left ha)) hxX
     have ha'N : x⁻¹ * a * x ∈ normalizer (Ab : Set G) :=
       mem_normalizer_of_commute_of_isTIIn S.tiAb ha'X hb hb1 ha'b
     have ha'M : x⁻¹ * a * x ∈ normalizer (M : Set G) := S.sup_le_normalizer_M ha'X
     have hLbeq : Lb = Ab ⊓ M := S.symm.inf_M.symm
     have ha'NLb : x⁻¹ * a * x ∈ normalizer (Lb : Set G) := by
       rw [hLbeq]
-      exact mem_normalizer_inf' ha'N ha'M
+      exact mem_normalizer_inf_of_mem ha'N ha'M
     obtain ⟨y, hy, hy1, hya'⟩ :=
       exists_ne_one_commute (fun u hu => S.sqAb u (S.Lb_le hu)) S.Lb_ne_bot ha'NLb ha'2
     have hyL : x * y * x⁻¹ ∈ L :=

@@ -1,7 +1,7 @@
 module
 
-public import Certificates.Certificate7851
 public import CFSG.Milestones.ASVolI.C31.J4NP.Lemma9
+import Certificates.Kernel.J4NP.Elab7851Asm
 
 public section
 
@@ -11,7 +11,7 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT
 open CFSG.Quasithin.J4Loc (omegaZ)
 
 theorem burnsideJ4NP_starProp : burnsideJ4NP_StarProp :=
-  Certificates.certificate7851
+  CertificateChecks.KernelJ4NP.star7851
 
 variable {R : Subgroup J}
 

@@ -79,7 +79,7 @@ theorem sporCaseThreePrimeData_Th_five :
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec2 248).cubic_of_check thSylow5HData Certificates.certificate9416.2.2.2.1
   exact sporCaseThreePrimeData_of_cubic (X := NativeSporadic.Th) hx hy hz hzx hzy hQ
-    (by rw [CFSG.RankThree.PartOne.CTP.card_Th]; norm_num) hhx hhy hhz (by decide +revert)
+    (by rw [CFSG.Sporadic.Th.card_nativeTh_kernel]; norm_num) hhx hhy hhz (by decide +revert)
 
 end Th
 
@@ -93,7 +93,7 @@ theorem sporCaseThreePrimeData_ON_seven :
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec3 154).cubic_of_check onSylow7HData Certificates.certificate9416.2.2.2.2
   exact sporCaseThreePrimeData_of_cubic (X := NativeSporadic.ON) hx hy hz hzx hzy hQ
-    (by rw [CFSG.Sporadic.ON.card_ON]; norm_num) hhx hhy hhz (by decide +revert)
+    (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num) hhx hhy hhz (by decide +revert)
 
 end ON
 

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Step1914MoreSProofM12
 public import CFSG.RankThree.PartTwo.Toolkit.M12Facts
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item414Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,7 +32,7 @@ theorem m12b_eq : (CFSG.Sporadic.Mathieu.m12b : G12) =
 theorem normalizer_E_sup_normalizer_F :
     normalizer (E : Set G12) ⊔ normalizer (F : Set G12) = ⊤ := by
   have hg : ∀ w, tbl (wE w).1 = wordT w := tbl_wE
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := gl_tables
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := CertificateChecks.Batch9950.gl_tables
   set N := normalizer (E : Set G12) ⊔ normalizer (F : Set G12) with hN
   have hE : ∀ {g : G12}, g ∈ normalizer (closure (Set.range basisE.vec) : Set G12) → g ∈ N :=
     fun hg' => le_sup_left (a := normalizer (E : Set G12)) (by rwa [basisE.closure_range] at hg')
@@ -54,7 +56,7 @@ theorem normalizer_E_sup_normalizer_F :
     rw [m12b_eq]
     exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem hFR
       hEW) hFW) hER) hEW) hER) hFW) hEW) hER) hES
-  rw [eq_top_iff, ← CFSG.Sporadic.Mathieu.closure_pair_eq_top CFSG.Sporadic.Mathieu.m12_eq
+  rw [eq_top_iff, ← closure_pair_top CFSG.Sporadic.Mathieu.m12_eq
     CFSG.Sporadic.Mathieu.m12a.2 CFSG.Sporadic.Mathieu.m12b.2, closure_le]
   rintro g (rfl | rfl)
   · exact ha
@@ -72,18 +74,18 @@ theorem normGenAt_map {G G' : Type} [Group G] [Group G'] (φ : G ≃* G') {P : S
   have hle : ∀ {B : Subgroup G'}, B ≤ P.map φ.toMonoidHom → B.map φ.symm.toMonoidHom ≤ P := by
     intro B hB
     have h1 := Subgroup.map_mono (f := φ.symm.toMonoidHom) hB
-    rwa [Sec4.Sporadic.map_symm_map] at h1
+    rwa [map_symm_map_mulEquiv] at h1
   have hcard : ∀ {B : Subgroup G'}, Nat.card B = 9 → Nat.card (B.map φ.symm.toMonoidHom) = 9 :=
     fun hB => by rw [Subgroup.card_map_of_injective φ.symm.injective, hB]
   have hne' : E₀.map φ.symm.toMonoidHom ≠ F₀.map φ.symm.toMonoidHom := fun heq => by
     apply hne
-    rw [← Sec4.Sporadic.map_map_symm φ E₀, ← Sec4.Sporadic.map_map_symm φ F₀, heq]
+    rw [← StandardType.GGRootNorm.map_map_symm φ E₀, ← StandardType.GGRootNorm.map_map_symm φ F₀, heq]
   have hgen := h _ _ (hle hE) (hle hF) hne' (hcard hE9) (hcard hF9)
     ⟨(Sec4.Sporadic.autInTopCongr φ.symm E₀).symm.trans eE⟩
     ⟨(Sec4.Sporadic.autInTopCongr φ.symm F₀).symm.trans eF⟩
   have hmap := congrArg (Subgroup.map φ.toMonoidHom) hgen
   rw [Subgroup.map_sup, ← Toolkit.normalizer_map_equiv, ← Toolkit.normalizer_map_equiv,
-    Sec4.Sporadic.map_map_symm, Sec4.Sporadic.map_map_symm,
+    StandardType.GGRootNorm.map_map_symm, StandardType.GGRootNorm.map_map_symm,
     Subgroup.map_top_of_surjective _ φ.surjective] at hmap
   exact hmap
 

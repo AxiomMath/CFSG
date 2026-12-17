@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedDatum
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Order.Basic
 
 public section
 
@@ -10,15 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
   CFSG.ComponentClassification.CatalogueBPrimeJoin CFSG.LocalAnalysis.ComponentInitial
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
 open scoped MatrixGroups
-
-theorem mul_sq_sub_one_lt {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
-    a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have ha2 : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ ha
-  have hb2 : 1 ≤ b ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [ha2, hb2]
-  have : (a : ℤ) < b := by exact_mod_cast hab
-  have : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  nlinarith [mul_pos (by linarith : (0 : ℤ) < a) (by linarith : (0 : ℤ) < b)]
 
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
@@ -69,7 +62,7 @@ theorem exists_eq_range_orbitMapHom_of_isPComponent_cube (hX : Finite D.totalFix
     have hlt : orbitCard O₀ < 3 := by omega
     have hq1 : 1 ≤ D.q ^ orbitCard O₀ := Nat.one_le_pow _ _ (by omega)
     have hlt' : D.q ^ orbitCard O₀ < D.q ^ 3 := Nat.pow_lt_pow_right (by omega) hlt
-    have := mul_sq_sub_one_lt hq1 hlt'
+    have := Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt hq1 hlt'
     omega
   refine ⟨J', O₀, hO₀, hA, hd3, ?_⟩
   rw [hJ']

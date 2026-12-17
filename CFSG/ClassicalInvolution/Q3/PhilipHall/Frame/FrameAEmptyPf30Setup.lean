@@ -21,27 +21,6 @@ open scoped commutatorElement
 
 namespace Out
 
-theorem le_oddCoreOf_of_normalizes {G : Type} [Group G] {H M : Subgroup G} (hMH : M ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (M : Set G)) (hodd : Odd (Nat.card M)) :
-    M ≤ oddCoreOf H := by
-  have hnormal : (M.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hMH).mpr hnorm
-  have hodd' : Odd (Nat.card (M.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hMH).toEquiv]
-  have hle : M.subgroupOf H ≤ classicalInvolutionOddCore ↥H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hMH hk⟩, hle hk, rfl⟩
-
-theorem nonempty_equiv_q8' {G : Type} [Group G] {M : Subgroup G} (h : IsQuatSub M)
-    (h8 : Nat.card M = 8) : Nonempty (↥M ≃* QuaternionGroup 2) := by
-  obtain ⟨k, hk, ⟨e⟩⟩ := h
-  have hc : Nat.card M = 4 * 2 ^ k := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-  have h2 : 2 ^ k = 2 ^ 1 := by omega
-  have hk1 : k = 1 := Nat.pow_right_injective (le_refl 2) h2
-  subst hk1
-  exact ⟨e⟩
-
 end Out
 
 open Out
@@ -55,7 +34,7 @@ theorem kbar_equiv_q8 (d : Std20Frame K K' J S R R' W V z t) : Nonempty (Kbar K 
   have hΩ := d.hyp
   have hKΩ : K ∈ CoreAssembly.conjClass K := CoreAssembly.mem_conjClass_self K
   have hRset : R ∈ RSet (CoreAssembly.conjClass K) := mem_RSet_of_isSylow2In hKΩ d.hR
-  obtain ⟨e⟩ := nonempty_equiv_q8' (Sec6Gen.isQuatSub_of_mem_RSet hΩ hRset) d.card8
+  obtain ⟨e⟩ := Sec13.perpB_q8_iso (Sec6Gen.isQuatSub_of_mem_RSet hΩ hRset) d.card8
   let O : Subgroup ↥K := classicalInvolutionOddCore ↥K
   let f : ↥R →* Kbar K := (QuotientGroup.mk' O).comp (Subgroup.inclusion d.hR.1)
   have hOodd : Odd (Nat.card O) := CFSG.ComponentClassification.OddCore.odd_card ↥K

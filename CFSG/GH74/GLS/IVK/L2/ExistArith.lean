@@ -3,31 +3,12 @@ module
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
 namespace CFSG.GH74.GLS.IVK
-
-private theorem padicValNat_mul' {p a b : ℕ} [Fact p.Prime] (ha : a ≠ 0) (hb : b ≠ 0) :
-    padicValNat p (a * b) = padicValNat p a + padicValNat p b := by
-  simp only [Nat.padicValNat_def]
-  exact Nat.multiplicity_mul ha hb
-
-private theorem padicValNat_eq_zero_of_not_dvd' {p n : ℕ} (h : ¬ p ∣ n) :
-    padicValNat p n = 0 := by
-  simp only [Nat.padicValNat_def]
-  exact multiplicity_eq_zero_of_not_dvd h
-
-private theorem padicValNat_two_two_mul_odd' {m : ℕ} (hm : Odd m) : padicValNat 2 (2 * m) = 1 := by
-  simp only [Nat.padicValNat_def]
-  have h2 : (2 : ℕ) ≠ 0 := by norm_num
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [Nat.multiplicity_mul h2 hm0, Nat.multiplicity_self (by norm_num : 1 < 2)]
-  have : ¬ 2 ∣ m := by
-    rintro ⟨c, hc⟩
-    obtain ⟨k, hk⟩ := hm
-    omega
-  rw [multiplicity_eq_zero_of_not_dvd this, add_zero]
 
 theorem geom_sum_mul_nat (x m : ℕ) (hx : 1 ≤ x) :
     (x - 1) * ∑ i ∈ Finset.range m, x ^ i = x ^ m - 1 := by
@@ -91,10 +72,10 @@ theorem padicValNat_two_sq_sq_sub_one {a : ℕ} (ha : Odd a) (ha1 : 1 < a) :
     omega
   rw [e3]
   have hne1 : b - 1 ≠ 0 := by omega
-  rw [padicValNat_mul' hne1 (by omega)]
+  rw [padicValNat_mul hne1 (by omega)]
   have hv1 : padicValNat 2 (b + 1) = 1 := by
     have : b + 1 = 2 * (4 * c + 1) := by omega
-    rw [this]; exact padicValNat_two_two_mul_odd' ⟨2 * c, by omega⟩
+    rw [this]; exact padicValNat_two_two_mul_odd ⟨2 * c, by omega⟩
   rw [hv1]
 
 theorem padicValNat_card_odd {q₁ n : ℕ} (hq : Odd q₁) (hq1 : 1 < q₁) (hn : Odd n) :
@@ -109,11 +90,11 @@ theorem padicValNat_card_odd {q₁ n : ℕ} (hq : Odd q₁) (hq1 : 1 < q₁) (hn
     omega
   have hodd : ∀ {a : ℕ}, Odd a → padicValNat 2 a = 0 := by
     intro a ha
-    apply padicValNat_eq_zero_of_not_dvd'
+    apply padicValNat_eq_zero_of_not_dvd
     rintro ⟨c, hc⟩
     obtain ⟨k, hk⟩ := ha
     omega
-  rw [padicValNat_mul' (by omega) hX0, padicValNat_mul' (by omega) hq20, hodd hqn, hodd hq, zero_add,
+  rw [padicValNat_mul (by omega) hX0, padicValNat_mul (by omega) hq20, hodd hqn, hodd hq, zero_add,
     zero_add]
   have e1 : (q₁ ^ n) ^ 2 = (q₁ ^ 2) ^ n := by ring
   rw [e1]
@@ -129,3 +110,15 @@ theorem padicValNat_card_even {q₁ m : ℕ} (hq : Odd q₁) (hq1 : 1 < q₁) (h
   exact padicValNat_two_sq_sq_sub_one hq hq1
 
 end CFSG.GH74.GLS.IVK
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1017.Fi22Twist
+
+public theorem factorization_three_mul {a c : ℕ} (hc : ¬ 3 ∣ c) : (3 ^ a * c).factorization 3 = a := by
+  have hc0 : c ≠ 0 := by rintro rfl; exact hc (dvd_zero 3)
+  rw [Nat.factorization_mul (by positivity) hc0, add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd hc, add_zero]
+
+end CFSG.LocalAnalysis.GLTheoremA.H1017.Fi22Twist

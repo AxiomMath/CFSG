@@ -13,27 +13,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Open (StatedLieTag)
 
-private theorem l10lG7_ratOrbit_eq_of_image_eq {τ : Tag}
-    {ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
-    (h : ρ '' Ψ = Ψ) : ratOrbit ρ Ψ = Ψ := by
-  ext γ
-  constructor
-  · rintro ⟨k, δ, hδ, rfl⟩
-    have himg : ∀ x, x ∈ Ψ → ρ x ∈ Ψ := by
-      intro x hx
-      rw [← h]
-      exact ⟨x, hx, rfl⟩
-    have hk : ∀ k : ℕ, ρ^[k] δ ∈ Ψ := by
-      intro k
-      induction k with
-      | zero => simpa using hδ
-      | succ k ih =>
-        rw [Function.iterate_succ_apply']
-        exact himg _ ih
-    exact hk k
-  · intro hγ
-    exact ⟨0, γ, hγ, rfl⟩
-
 theorem ggLieF4A2in_derived
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {D : LangDatum Tag.F4 L}
     {ρ : Equiv.Perm (Fin Tag.F4.rank → ℤ)} {a₁ a₂ : Fin Tag.F4.rank → Lˣ}
@@ -62,7 +41,7 @@ theorem ggLieF4A2in_derived
     exact Subgroup.commutator_eq_self
   have hrat : GGLieF4PlaneRat D ρ a₁ a₂ i = ⁅(M : Subgroup (ModGL Tag.F4 L)), M⁆ := by
     unfold GGLieF4PlaneRat ratComp
-    rw [hΓ, l10lG7_ratOrbit_eq_of_image_eq hρΨ]
+    rw [hΓ, LieKnownR2.ExcPos.lk0xu7n_ratOrbit_eq_of_image_eq_self hρΨ]
   have hgker : e.toMonoidHom.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K) := by
     rw [(MonoidHom.ker_eq_bot_iff e.toMonoidHom).2 e.injective]
     exact bot_le

@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.CentralizingSingletonFixed
 public import CFSG.Permutation.FiveTransitive.Degree36OrderFiveFixed
 public import CFSG.Permutation.FiveTransitive.ThreeGroupTwentySevenNormalizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 

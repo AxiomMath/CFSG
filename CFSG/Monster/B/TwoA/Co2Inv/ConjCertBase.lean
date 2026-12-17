@@ -38,8 +38,6 @@ theorem rowOf_encL : ∀ (l : List ℕ) (t : ℕ), rowOf (encL l) t = l.getD t 0
     rw [Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt (Nat.mod_lt _ (by positivity)),
       zero_add]
 
-theorem rowOf_lt (n t : ℕ) : rowOf n t < 2 ^ 22 := Nat.mod_lt _ (by positivity)
-
 theorem rowsOf_getElem (n : ℕ) {t : ℕ} (ht : t < 22) : (rowsOf n)[t]! = rowOf n t := by
   rw [rowsOf, getElem!_pos _ _ (by simp [ht])]
   simp

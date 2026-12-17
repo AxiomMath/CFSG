@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6StatementsSec2
 public import CFSG.Quasithin.Vol2.Ch6NatFacts
 public import CFSG.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -86,7 +87,7 @@ theorem Hyp611.toNat (h : Hyp611 G T M L V n) (hnat : IsNatModCh5 L ⁅V, L⁆ n
           (hnat.isTwoReducedIn le_sup_left (h.commutator_le.trans h.module.1)
             h.sup_le_normalizer_commutator
             (sup_le Subgroup.le_normalizer (h.T_le.trans h.normal))
-            (B2F.isElemAbelian_mono h.commutator_le h.isElemAbelian))).2,
+            (Fan86.Sigma3.elem_mono h.commutator_le h.isElemAbelian))).2,
         by rw [hnat.commutator_eq]; exact h.module.2.2⟩
       not_a5 := by
         rw [hnat.commutator_eq]

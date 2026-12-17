@@ -9,7 +9,6 @@ import Certificates.Kernel.Co1FiveL.GlueT
 import CFSG.Sporadic.Co1Block.PermCheckInputs
 meta import CFSG.Sporadic.Co1Block.PermData
 meta import CFSG.Sporadic.Schreier.Co1StabFix
-meta import CFSG.Sporadic.Schreier.Co1StabCheck
 meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 meta import Certificates.Data.CFSGNative.Co1.Data
@@ -41,3 +40,22 @@ theorem certificate13671 : ∀ τ < 3, ∀ x y : ↥CFSG.Sporadic.Co1Schreier.GA
   fun _ hτ _ _ hx hy => CertificateChecks.KernelCo1FiveL.planes hτ hx hy
 
 end Certificates
+
+end
+
+namespace CertificateChecks.KernelCo1FiveK
+open CFSG.KS.Raw
+open Timmesfeld.Co1Five
+open CFSG.Sporadic.Co1Schreier.Native
+set_option maxRecDepth 400000
+
+public theorem globalOK_eq_true :
+    globalOK CFSG.Sporadic.Co1.Native.co1Data.rowsA CFSG.Sporadic.Co1.Native.co1Data.rowsB = true := by
+  unfold globalOK
+  dsimp only
+  rewrite [gDag_eq]
+  dsimp only
+  rewrite [qOK_true, a0OK_true, fusOK_true, planeOK_true]
+  rfl
+
+end CertificateChecks.KernelCo1FiveK

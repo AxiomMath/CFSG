@@ -137,3 +137,23 @@ theorem matrixIsometryPairs_le_linearPairs (Q : QuadraticForm K (Fin d → K)) :
     ((mem_matrixIsometryPairs_iff Q g).mp hg).2
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
+open Matrix
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open scoped Pointwise
+variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
+
+public theorem matrixProjectiveConjugationHom_derivedInclusion (A : matrixDerived Q) :
+    matrixProjectiveConjugationHom Q (matrixDerivedInclusion Q A) =
+      MulAut.conj (matrixProjectiveProjection Q A) := by
+  apply MulEquiv.ext
+  intro x
+  obtain ⟨B, rfl⟩ := matrixProjectiveProjection_surjective Q x
+  change matrixProjectiveConjugation Q _ (matrixProjectiveProjection Q B) = _
+  rw [matrixProjectiveConjugation_mk, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
+  congr 1
+
+end CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter

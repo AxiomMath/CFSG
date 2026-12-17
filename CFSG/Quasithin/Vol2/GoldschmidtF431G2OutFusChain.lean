@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutFusConj
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -36,10 +38,6 @@ set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem exists_sq_eq [Finite K] (a : K) : ∃ s : K, s ^ 2 = a := by
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) a
-  exact ⟨s, by rw [hs]; ring⟩
-
 theorem add_mul_div_self {ρ : K} (hρ : ρ ≠ 0) (c : K) : c + ρ * (c / ρ) = 0 := by
   rw [mul_div_cancel₀ c hρ]
   exact CharTwo.add_self_eq_zero c
@@ -64,7 +62,7 @@ theorem pc_R2 {ρ : K} (hρ : ρ ≠ 0) (b c : K) :
 
 theorem pc_R3 [Finite K] {ρ : K} (hρ : ρ ≠ 0) (c : K) :
     PConj (U K) (nf 0 ρ 0 0 0 c) (nf 0 ρ 0 0 0 0) := by
-  obtain ⟨w, hw⟩ := exists_sq_eq (c / ρ)
+  obtain ⟨w, hw⟩ := exists_sq_K (c / ρ)
   have e : c + ρ * w ^ 2 = 0 := by rw [hw]; exact add_mul_div_self hρ c
   have h := PConj.of_mul_eq (P := U K) (nf_mem_U 0 0 w (ρ * w) 0 0) (conj_xuv_R w ρ c)
   rwa [e] at h
@@ -102,7 +100,7 @@ theorem pc_Sa {α : K} (hα : α ≠ 0) (γ : K) : PConj (U K) (nf α 0 0 0 0 γ
 
 theorem pc_T1 [Finite K] {μ : K} (hμ : μ ≠ 0) (β γ : K) :
     PConj (U K) (nf 0 0 μ 0 β γ) (xu μ) := by
-  obtain ⟨s, hs⟩ := exists_sq_eq (β / μ)
+  obtain ⟨s, hs⟩ := exists_sq_K (β / μ)
   have e1 : β + μ * s ^ 2 = 0 := by rw [hs]; exact add_mul_div_self hμ β
   have h1 := PConj.of_mul_eq (P := U K) (nf_mem_U 0 s 0 0 0 0) (conj_xr_T1 s μ β γ)
   rw [e1] at h1

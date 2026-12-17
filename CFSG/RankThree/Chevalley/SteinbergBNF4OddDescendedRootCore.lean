@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBXOddF4A2PointwiseInner
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4DescendedRootCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -76,7 +77,7 @@ theorem odd_F4_descended_root_layer_local_core_contained_in_derived_centralizer
       Function.Injective (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) :=
     mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
   have hfixR := aschbacherSolvableCore_fixes_of_layer_eq_top hinj hp hB x
-    (derived_centralizer_le x) (fun η hη r hr => apply_mem_derived_centralizer hη hr) hRL
+    (derivedCentralizer_le x) (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hRL
   exact aschbacherSolvableCore_le_map_of_fixes hinj hB x _ R₀
     (odd_F4_descended_A2_root_SL2_pointwise_automorphisms_inner hℓ hℓ2 hf K hK M ι κ R₀ g P₀
       hRg).1 hfixR fun s hs r hr => hfixR s hs r (hR₀ hr)

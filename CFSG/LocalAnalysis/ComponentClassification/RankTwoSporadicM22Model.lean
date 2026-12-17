@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM22Tests
 public import CFSG.Monster.B.TwoA.Fischer.M22Aut
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

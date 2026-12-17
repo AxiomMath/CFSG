@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Main
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -183,7 +184,7 @@ theorem subsingleton_H2_of_injective {n : ℕ} (hn : 6 ≤ n) {W : Type} [AddCom
       have : Finite W := Module.finite_of_finite (ZMod 2)
       exact Finite.of_injective (fun f : W ≃ₗ[ZMod 2] W => (f : W → W))
         fun f g h => LinearEquiv.ext (congrFun h)
-    exact (hinj.bijective_of_nat_card_le (card_linearEquiv_eq hW).le).2
+    exact (hinj.bijective_of_nat_card_le (card_linearEquiv hW).le).2
   have hzero : ∀ x : groupCohomology.H2 (Rep.of ρ), x = 0 := by
     intro x
     induction x using groupCohomology.H2_induction_on with
@@ -210,10 +211,10 @@ theorem subsingleton_H2_of_injective {n : ℕ} (hn : 6 ≤ n) {W : Type} [AddCom
     Representation (ZMod 2) (GL (Fin n) (ZMod 2)) (Fin n → ZMod 2) where
   toFun g := Matrix.toLin' ((g⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2))ᵀ
   map_one' := by
-    rw [inv_one, Units.val_one, Matrix.transpose_one, Matrix.toLin'_one]
+    rw [inv_one, Units.val_one, Matrix.transpose_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
-    rw [_root_.mul_inv_rev, Units.val_mul, Matrix.transpose_mul, Matrix.toLin'_mul]
+    rw [_root_.mul_inv_rev, Units.val_mul, Matrix.transpose_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem naturalRep_injective (n : ℕ) : Function.Injective (naturalRep n) := fun _ _ hgh =>

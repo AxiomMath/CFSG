@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146SwapA
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -26,7 +27,7 @@ theorem bar_swap (h38 : CFSG.QuasithinUnique.Vol2Native.A38ForSQTKCat) {T H K : 
   have hkb : E2P.kbar H (cjSub t K) = cjSub (E2P.barMap H ⟨t, htH⟩) (E2P.kbar H K) :=
     kbar_cjSub K htH
   have hne' : E2P.kbar H (cjSub t K) ≠ E2P.kbar H K := fun h =>
-    hne (kbar_injOn (cjSub_mem_cComp hK htH) hK h)
+    hne (kbar_injOn (E2.cjSub_mem_cComp hK htH) hK h)
   have hmem : cjSub (E2P.barMap H ⟨t, htH⟩) (E2P.kbar H K) ∈
       conjSubgroupsBy ((T.subgroupOf H).map (E2P.barMap H)) (E2P.kbar H K) :=
     ⟨_, ⟨⟨t, htH⟩, ht, rfl⟩, rfl⟩
@@ -55,9 +56,9 @@ theorem case1_orbit (h38 : CFSG.QuasithinUnique.Vol2Native.A38ForSQTKCat) {T H K
     exact ⟨_, ⟨⟨s, hsH⟩, hs, rfl⟩, rfl⟩
   rw [hconj, Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
   rcases hmem with h | h
-  · exact Or.inl (Swap.kbar_injOn (Swap.cjSub_mem_cComp hK hsH) hK h)
-  · exact Or.inr (Swap.kbar_injOn (Swap.cjSub_mem_cComp hK hsH)
-      (Swap.cjSub_mem_cComp hK (hT.1 ht)) h)
+  · exact Or.inl (Swap.kbar_injOn (E2.cjSub_mem_cComp hK hsH) hK h)
+  · exact Or.inr (Swap.kbar_injOn (E2.cjSub_mem_cComp hK hsH)
+      (E2.cjSub_mem_cComp hK (hT.1 ht)) h)
 
 end F146Field
 

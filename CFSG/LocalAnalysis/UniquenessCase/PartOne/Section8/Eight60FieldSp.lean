@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusInverters
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.CGT.Stroth77.L4Sylow.Sylow
+import CFSG.Mathlib.Algebra.CharP.LocalRing
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,33 +21,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.Assembly.LowTwoRank
-
-private theorem fieldAut_pow_three_pow_eq_one {K : Type} [Field K] [Finite K] {p f : ℕ}
-    (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (φ : RingAut K)
-    (hφpow : ∀ x : K, φ x = x ^ (p ^ (f / 3 ^ (f.factorization 3)))) :
-    φ ^ (3 ^ (f.factorization 3)) = 1 := by
-  let q₀ := p ^ (f / 3 ^ (f.factorization 3))
-  have hpow : ∀ m : ℕ, ∀ x : K, (φ ^ m) x = x ^ (q₀ ^ m) := by
-    intro m
-    induction m with
-    | zero => intro x; simp
-    | succ m ih =>
-        intro x
-        rw [pow_succ']
-        change φ ((φ ^ m) x) = x ^ (q₀ ^ (m + 1))
-        rw [ih, hφpow, ← pow_mul, pow_succ]
-  have hq0pow : q₀ ^ (3 ^ (f.factorization 3)) = p ^ f := by
-    dsimp only [q₀]
-    rw [← pow_mul, Nat.div_mul_cancel]
-    exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three (by omega)).mpr le_rfl
-  have hpowcard : ∀ x : K, x ^ Nat.card K = x := by
-    intro x
-    have hF : Fintype K := Fintype.ofFinite K
-    simp [Nat.card_eq_fintype_card]
-  apply RingEquiv.ext
-  intro x
-  rw [hpow, hq0pow, ← hK]
-  exact hpowcard x
 
 private theorem pairMat_map {ι : Type*} [DecidableEq ι] {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (a b : ι) (g : Matrix (Fin 2) (Fin 2) R) :
@@ -69,12 +44,6 @@ private theorem map_lam {K : Type} [Field K] (φ : K →+* K) (i : Fin 2) (g : S
   rw [Matrix.GeneralLinearGroup.map_apply, coe_lam, coe_lam]
   exact congrFun (congrFun (pairMat_map φ (Sum.inl i) (Sum.inr i)
     (g : Matrix (Fin 2) (Fin 2) K)) x) y
-
-private theorem not_three_dvd_sq_add_one {q : ℕ} (hq : ¬ 3 ∣ q) : ¬ 3 ∣ q ^ 2 + 1 := by
-  have hmod : q % 3 = 1 ∨ q % 3 = 2 := by omega
-  rintro h
-  rcases hmod with hm | hm <;>
-    simp [Nat.dvd_iff_mod_eq_zero, Nat.pow_mod, Nat.add_mod, hm] at h
 
 private theorem factorization_card_statedSp_two_eq {K : Type} [Field K] [Finite K] (h3 : ¬ 3 ∣ Nat.card K) :
     (Nat.card (StatedSp 2 K)).factorization 3 =
@@ -103,7 +72,7 @@ private theorem factorization_card_statedSp_two_eq {K : Type} [Field K] [Finite 
   rw [e, e2, Nat.factorization_mul hne4 (mul_ne_zero hne1 (mul_ne_zero hne1 hne2)),
     Nat.factorization_mul hne1 (mul_ne_zero hne1 hne2), Nat.factorization_mul hne1 hne2,
     Nat.factorization_mul hne3 hne1]
-  simp only [Finsupp.add_apply, h3q, h3q2, h3q1]
+  simp only [add_apply, h3q, h3q2, h3q1]
   omega
 
 private theorem disjoint_pair {i j : Fin 2} (hij : i ≠ j) :
@@ -152,8 +121,8 @@ private theorem blocksHom_eq_one {K : Type} [Field K] {p : SpecialLinearGroup (F
     rw [h1, one_mul] at h
     exact h
   refine Prod.ext ?_ ?_
-  · exact lam_injective (0 : Fin 2) (by simpa using h1)
-  · exact lam_injective (1 : Fin 2) (by simpa using h2)
+  · exact PartTwo.K330Cfg.k330c_lam_injective (0 : Fin 2) (by simpa using h1)
+  · exact PartTwo.K330Cfg.k330c_lam_injective (1 : Fin 2) (by simpa using h2)
 
 private theorem blocksHom_injective {K : Type} [Field K] : Function.Injective (blocksHom (K := K)) := by
   intro p q hpq

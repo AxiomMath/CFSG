@@ -153,26 +153,26 @@ theorem pairK_parts {n g h u : Nat} (hp : pairK n g h u = true) :
     g < 1440 ∧ h < 1440 ∧ u < 1440 ∧ base2 (fun p => Nat.beq (evPow g n p) p) = true ∧
       base2 (fun p => Nat.beq (evPow h n p) p) = true ∧ invK u = true := by
   unfold pairK at hp
-  obtain ⟨a, hp⟩ := mkA hp
-  obtain ⟨b, hp⟩ := mkA hp
-  obtain ⟨c, hp⟩ := mkA hp
-  obtain ⟨-, hp⟩ := mkA hp
-  obtain ⟨-, hp⟩ := mkA hp
-  obtain ⟨d, hp⟩ := mkA hp
-  obtain ⟨e, f⟩ := mkA hp
+  obtain ⟨a, hp⟩ := SporSch.Pf.band_t hp
+  obtain ⟨b, hp⟩ := SporSch.Pf.band_t hp
+  obtain ⟨c, hp⟩ := SporSch.Pf.band_t hp
+  obtain ⟨-, hp⟩ := SporSch.Pf.band_t hp
+  obtain ⟨-, hp⟩ := SporSch.Pf.band_t hp
+  obtain ⟨d, hp⟩ := SporSch.Pf.band_t hp
+  obtain ⟨e, f⟩ := SporSch.Pf.band_t hp
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.blt_eq.mp c, d, e, f⟩
 
 theorem p5K_parts {P : Nat → Nat} (h : p5K P = true) :
     pairK 5 (P 0) (P 1) (P 2) = true ∧ mulEq (P 0) (P 1) (P 2) = true := by
   unfold p5K at h
-  exact mkA h
+  exact SporSch.Pf.band_t h
 
 theorem p3K_parts {P : Nat → Nat} (h : p3K P = true) :
     pairK 3 (P 0) (P 1) (P 2) = true ∧
       base2 (fun p => Nat.beq (ev (P 0) (ev (P 1) (ev (P 0) (ev (P 1) (ev (P 0) (ev (P 1) p))))))
         (ev (P 2) p)) = true := by
   unfold p3K at h
-  exact mkA h
+  exact SporSch.Pf.band_t h
 
 theorem el_cube (hC : Nat.card cC = 1440) {g h u : Nat} (hg : g < 1440) (hh : h < 1440)
     (hu : u < 1440) (hb : base2 (fun p => Nat.beq (ev g (ev h (ev g (ev h (ev g (ev h p))))))

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.SmithB45MatIndM24
 import CFSG.Quasithin.Background.G9GolayM22
 import CFSG.Quasithin.Background.G9GolayM24
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Exclusion
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -28,13 +29,13 @@ theorem case1_M24_core_dimensionOnly
   obtain ⟨f, -⟩ := exists_mulEquiv_of_cover h.L_comp.2.2 h.H_irr e'
     (fun E _ _ _ π hπ hC hodd => CFSG.SectionRank.M24_perfect_odd_cover_trivial π hπ hC hodd)
   have hAut : ∀ φ : S24 ≃* S24, ∃ s : S24, ∀ x, φ x = s * x * s⁻¹ :=
-    autInner_of_card_le m24_center_eq_bot' m24_mulAut_card
+    autInner_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card
   have hm6 : m ≤ 6 := m_le_of_autInner h e' hAut (r := 6) m24_rank_le
   have hb := h.bound
   have hcard : Nat.card (Multiplicative V) ≤ 2 ^ 36 := by
     rw [natCard_multiplicative]
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hmod := mathieuSmallIrr24_holds (Multiplicative V) mul_self_eq_one_multiplicative
+  have hmod := mathieuSmallIrr24_holds (Multiplicative V) H13.NQBlock.multiplicative_mul_self
     (toMulSub L) ⟨(toMulSubEquiv L).symm.trans f⟩ (isIrrOn_toMulSub h.H_irr).2 hcard
   have hd : Module.finrank (ZMod 2) V = 11 := by
     have h1 := natCard_of_mathieu24 hmod

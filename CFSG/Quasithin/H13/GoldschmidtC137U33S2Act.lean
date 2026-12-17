@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137U33S2Gen
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Z2D8
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Facts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,28 +22,6 @@ theorem z2s4_centralizer_three : ∀ g : Multiplicative (ZMod 2) × Equiv.Perm (
 
 theorem z2d8_not_comm : ∃ a b : Multiplicative (ZMod 2) × DihedralGroup 4, a * b ≠ b * a := by
   decide
-
-theorem card_z2d8 : Nat.card (Multiplicative (ZMod 2) × DihedralGroup 4) = 16 := by
-  rw [Nat.card_prod, DihedralGroup.nat_card]
-  simp
-
-theorem card_le_two_of_forall {X : Type*} [Group X] [Finite X]
-    (h : ∀ a b : X, a ≠ 1 → b ≠ 1 → a = b) : Nat.card X ≤ 2 := by
-  classical
-  have : Fintype X := Fintype.ofFinite X
-  by_cases hX : ∃ a : X, a ≠ 1
-  · obtain ⟨a, ha⟩ := hX
-    have hsub : (Finset.univ : Finset X) ⊆ {1, a} := by
-      intro b _
-      by_cases hb : b = 1
-      · simp [hb]
-      · simp [h b a hb ha]
-    rw [Nat.card_eq_fintype_card, ← Finset.card_univ]
-    exact (Finset.card_le_card hsub).trans ((Finset.card_insert_le _ _).trans (by simp))
-  · push Not at hX
-    have : Subsingleton X := ⟨fun a b => (hX a).trans (hX b).symm⟩
-    rw [Nat.card_unique]
-    norm_num
 
 end Insp15418
 
@@ -95,7 +76,7 @@ theorem false_of_caseEight (hN : ComponentIndexTwo15418) (hc : ¬ CharTwo I)
     rintro x ⟨x', hx', rfl⟩ k hk
     have hc' := Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (d.commutator_pPrimeCore_eq_bot hK) hk
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hc' x' (F6.pCore_le_pPrimeCore hx'))
+    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hc' x' (RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three hx'))
   have hXK := d.oTwoUpper_le_of_index_two hK hidx
   have hPX : ∀ x ∈ P, ∀ y ∈ oTwoUpper G₁, x * y = y * x := by
     intro x hx y hy
@@ -260,7 +241,7 @@ theorem false_of_caseEight (hN : ComponentIndexTwo15418) (hc : ¬ CharTwo I)
     rw [inv_mul_eq_one] at this
     exact this
   have hcardP' : Nat.card ↥P' ≤ 2 :=
-    Insp15418.card_le_two_of_forall fun a b ha hb => Subtype.ext (hP'1 a a.2 b b.2
+    card_le_two_of_forall_eq fun a b ha hb => Subtype.ext (hP'1 a a.2 b b.2
       (fun h => ha (Subtype.ext h)) (fun h => hb (Subtype.ext h)))
   have hcardP : Nat.card ↥P ≤ 2 := by
     rwa [hP', Subgroup.card_map_of_injective (MulAut.conj t).injective] at hcardP'
@@ -289,7 +270,7 @@ theorem false_of_caseEight (hN : ComponentIndexTwo15418) (hc : ¬ CharTwo I)
     rw [d.isGoldschmidtAmalgam.1]
     exact Subgroup.map_mono fun x hx => hAS hx
   have hTcard : Nat.card ↥((G₁.subgroupOf I).map π ⊓ (G₂.subgroupOf I).map π) = 16 := by
-    rw [Nat.card_congr eT.toEquiv, Insp15418.card_z2d8]
+    rw [Nat.card_congr eT.toEquiv, card_z2d8]
   have heq : A'.map π = (G₁.subgroupOf I).map π ⊓ (G₂.subgroupOf I).map π :=
     Subgroup.eq_of_le_of_card_ge hAT (by omega)
   obtain ⟨a, b, hab⟩ := Insp15418.z2d8_not_comm

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBLatticeCheck
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public noncomputable section
 
@@ -36,7 +38,7 @@ theorem codeVec_applyCols (k : Fin 10) (c : ℕ) :
     ← Fin.sum_univ_eq_sum_range (fun j => if c.testBit j then codeVec (actCols k)[j]! i else 0) 10]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hj : (actCols k)[(j : ℕ)]! = actCodes.getD (10 * k + j) 0 % 2 ^ 10 := by
-    rw [actCols, getElem!_ofFn_arr _ j.2]
+    rw [actCols, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ j.2]
   rw [hj, codeVec_mod]
   by_cases hb : c.testBit j
   · simp [hb, actMat, actVec, actCode, codeVec]

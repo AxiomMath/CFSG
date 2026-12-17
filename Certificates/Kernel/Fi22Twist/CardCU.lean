@@ -4,6 +4,8 @@ public import Certificates.Kernel.Fi22Twist.CgFacts
 public import Certificates.Kernel.Fi22Twist.NfChk
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -169,16 +171,16 @@ theorem ob_spec {j k l : ℕ} (hl : l < 64) (h : ch431009ob_ (32 * j + k) = true
     have e : (32 * j + k) % 32 = k := by omega
     exact e
   unfold ch431009ob_ at h
-  simp only [CFSG.KC.Fi22Twist.strictB_eq, ej, ek] at h
+  simp only [CFSG.KC.Pack.strictB_eq, ej, ek] at h
   have e := CFSG.KS.allBlk_spec h l hl
   beta_reduce at e
   have hI : Nat.add (Nat.mul (nat_lit 64) k) l = 64 * k + l := rfl
   rw [hI] at e
   obtain ⟨e1, e2⟩ := (CFSG.KS.bAnd_iff _ _).1 e
   refine ⟨fun hi => ?_, fun hi => ?_⟩
-  · simp only [blt_tt hi] at e1
+  · simp only [CFSG.blt_t hi] at e1
     exact e1
-  · simp only [blt_tt hi] at e2
+  · simp only [CFSG.blt_t hi] at e2
     exact (CFSG.KS.bAnd_iff _ _).1 e2
 
 theorem ob_blk {j k : ℕ} (hj : j < 5) (hk : 64 * k < t12 szC j) :
@@ -312,7 +314,7 @@ theorem nf_lt {j m l : ℕ} (hj : j < 5) (hm : m < t12 ngC j) (hl : l < 6) :
   unfold ch431009nf_ at h
   have e := allBlk_spec0 h m hm
   beta_reduce at e
-  rw [CFSG.KC.Fi22Twist.strictB_eq] at e
+  rw [CFSG.KC.Pack.strictB_eq] at e
   exact Nat.le_of_ble_eq_true (allBlk_spec0 e l hl)
 
 theorem conj_gen_mem {j m t : ℕ} (hj : j < 5) (hm : m < t12 ngC j) (ht : t < t12 ngU j) :
@@ -341,28 +343,11 @@ theorem conj_gen_mem {j m t : ℕ} (hj : j < 5) (hm : m < t12 ngC j) (ht : t < t
   rw [mul_assoc, ← hwe]
   exact hw
 
-theorem mem_normalizer_of_conj {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let φ : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hφ : Function.Injective φ := by
-    intro a b hab
-    apply Subtype.ext
-    have e := congrArg Subtype.val hab
-    simpa [φ] using e
-  obtain ⟨y, hy⟩ := Finite.surjective_of_injective hφ ⟨_, hx⟩
-  have e := congrArg Subtype.val hy
-  have e' : (y : G) = x := by simpa [φ] using e
-  rw [← e']
-  exact y.2
-
 theorem cSub_le_normalizer {j : ℕ} (hj : j < 5) :
     cSub j ≤ Subgroup.normalizer (uSub j : Set (Equiv.Perm (Fin 3510))) := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨m, hm, rfl⟩
-  refine mem_normalizer_of_conj fun x hx => ?_
+  refine CFSG.mem_normalizer_of_forall fun x hx => ?_
   unfold uSub at hx
   induction hx using Subgroup.closure_induction with
   | mem x hx =>

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2LnLift
 import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165Bar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34UniqueP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,17 +17,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16h_e3_map_subgroupOf_map_inclusion {A B Y : Subgroup G}
-    (hYA : Y ≤ A) (hAB : A ≤ B) :
-    (Y.subgroupOf A).map (Subgroup.inclusion hAB) = Y.subgroupOf B := by
-  ext k
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hk
-    exact ⟨⟨(k : G), hYA hk⟩, hk, Subtype.ext rfl⟩
-
 theorem s16h_e3_mBarGT_of_rank (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) {n : ℕ}
     (hn : ∀ τ ∈ Mbar D.M V₀ V h.isElemAbelian, τ ^ 2 = 1 → τ ≠ 1 →
       2 ^ (n + 1) ≤ Nat.card ↥(commSub (⊤ : Subgroup (Vtil V₀ V h.isElemAbelian))
@@ -35,7 +25,7 @@ theorem s16h_e3_mBarGT_of_rank (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D 
     MBarGT D.M V₀ V n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV := h.isElemAbelian
-  have hpow : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hpow : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   rw [Hyp125.mBarGT_iff_lt_mBar h n]
   unfold mBar E3.mParam
   have hev : Even (Nat.card ↥(Mbar D.M V₀ V hV)) := by
@@ -161,7 +151,7 @@ theorem s16h_e3_permuting_lift (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D 
   have hTmap : T'.map φ = barSub V₀ V hV D.T := by
     show (D.T.subgroupOf D.M).map ((actTil V₀ V hV).comp (Subgroup.inclusion hMs)) =
       barSub V₀ V hV D.T
-    rw [← Subgroup.map_map, s16h_e3_map_subgroupOf_map_inclusion D.sylowM.le hMs]
+    rw [← Subgroup.map_map, s16h_map_subgroupOf_map_inclusion D.sylowM.le hMs]
     rfl
   have hTJ' : T'.map φ ≤ J := hTmap ▸ hTJ
   have hJcard' : Nat.card ↥J = 2 ^ a * 3 ^ 2 := by
@@ -171,7 +161,7 @@ theorem s16h_e3_permuting_lift (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D 
     have hker_eq : φ.ker = (F11.CTilde D.M V₀ V).subgroupOf D.M :=
       ker_barHom V₀ V hV hMn hMs
     rw [hker_eq,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (WeakClosure81.cTilde_le_M D.M V₀ V)).toEquiv]
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (c8_cTilde_le D.M V₀ V)).toEquiv]
     exact h3C
   obtain ⟨Y', hY'3, hY'card, hY'perm, hY'le⟩ :=
     s16h_exists_permuting_three_of_ker φ hT2 hTsyl hrange hTJ' hJcard' hK3

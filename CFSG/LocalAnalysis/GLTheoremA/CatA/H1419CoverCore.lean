@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -102,7 +103,7 @@ theorem unique_three_cover {C₁ C₂ L : Type} [Group C₁] [Group C₂] [Group
     hopfMultiplierToKer q₁ hq₁ hk₁
   have hψ : Function.Surjective ψ := hopfMultiplierToKer_surjective q₁ hq₁ hk₁
   have hMc : Nat.card (hopfMultiplier L) = Nat.card q₁.ker * Nat.card ψ.ker :=
-    card_eq_card_mul_card_ker ψ hψ
+    card_eq_mul_card_ker ψ hψ
   set m := Nat.card ψ.ker with hm_def
   have hcardM : Nat.card (hopfMultiplier L) = Nat.card q₁.ker * m := hMc
   have hm3 : Nat.Coprime 3 m := by
@@ -115,59 +116,7 @@ theorem unique_three_cover {C₁ C₂ L : Type} [Group C₁] [Group C₂] [Group
   obtain ⟨α, hα, hcomp⟩ := exists_lift_of_coprime_index3 h₁ h₂ q₁ hq₁ hk₁ q₂ hq₂ hk₂ hE3 m hm3
     hcardM
   have hcards : Nat.card C₁ = Nat.card C₂ := by
-    rw [card_eq_card_mul_card_ker q₁ hq₁, card_eq_card_mul_card_ker q₂ hq₂, hc₁, hc₂]
+    rw [card_eq_mul_card_ker q₁ hq₁, card_eq_mul_card_ker q₂ hq₂, hc₁, hc₂]
   exact ⟨MulEquiv.ofBijective α ((Nat.bijective_iff_surjective_and_card α).mpr ⟨hα, hcards⟩)⟩
-
-theorem isPGroup_three_center_of_pPrimeCore_eq_bot {X : Type} [Group X] [Finite X]
-    (hO : CFSG.pPrimeCore 3 X = ⊥) : IsPGroup 3 (center X) := by
-  intro g
-  have hz : (g : X) ∈ center X := g.2
-  set z : X := (g : X) with hzdef
-  have hzpos : orderOf z ≠ 0 := (orderOf_pos z).ne'
-  have hpow : orderOf z = 3 ^ (orderOf z).primeFactorsList.length := by
-    apply Nat.eq_prime_pow_of_unique_prime_dvd hzpos
-    intro d hd hdvd
-    by_contra hne
-    have hdne : d ≠ 3 := hne
-    set w : X := z ^ (orderOf z / d) with hwdef
-    have hw_ord : orderOf w = d := orderOf_pow_orderOf_div hzpos hdvd
-    have hwc : w ∈ center X := (center X).pow_mem hz _
-    have hnorm : (Subgroup.zpowers w).Normal := by
-      constructor
-      intro n hn g'
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-      have hc : Commute g' w := Subgroup.mem_center_iff.1 hwc g'
-      have : g' * w ^ k * g'⁻¹ = w ^ k := by
-        rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-      rw [this]
-      exact hn
-    have hcop : Nat.Coprime 3 (Nat.card (Subgroup.zpowers w)) := by
-      rw [Nat.card_zpowers, hw_ord]
-      exact (Nat.coprime_primes Nat.prime_three hd).2 (Ne.symm hdne)
-    have hle : Subgroup.zpowers w ≤ CFSG.pPrimeCore 3 X :=
-      le_sSup ⟨hnorm, hcop⟩
-    rw [hO] at hle
-    have hw1 : w = 1 := Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers w))
-    rw [hw1, orderOf_one] at hw_ord
-    exact hd.one_lt.ne' hw_ord.symm
-  refine ⟨(orderOf z).primeFactorsList.length, ?_⟩
-  have : z ^ (3 ^ (orderOf z).primeFactorsList.length) = 1 := by
-    rw [← hpow]
-    exact pow_orderOf_eq_one z
-  exact Subtype.ext this
-
-theorem card_center_dvd_hopf {C : Type} [Group C] [Finite C] (hC : Group.IsPerfect C) :
-    Nat.card (center C) ∣ Nat.card (hopfMultiplier (C ⧸ center C)) := by
-  let q : C →* C ⧸ center C := QuotientGroup.mk' (center C)
-  have hq : Function.Surjective q := QuotientGroup.mk'_surjective _
-  have hk : q.ker = center C := QuotientGroup.ker_mk' _
-  have hkc : q.ker ≤ center C := hk.le
-  let ψ : hopfMultiplier (C ⧸ center C) →* q.ker := hopfMultiplierToKer q hq hkc
-  have hψ : Function.Surjective ψ := hopfMultiplierToKer_surjective q hq hkc
-  have h := card_eq_card_mul_card_ker ψ hψ
-  have hcenter : Nat.card (center C) = Nat.card q.ker := by rw [hk]
-  refine ⟨Nat.card ψ.ker, ?_⟩
-  rw [hcenter]
-  exact h
 
 end CFSG.RankThree.PerfectCover

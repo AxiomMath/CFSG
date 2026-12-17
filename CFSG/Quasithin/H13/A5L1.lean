@@ -11,30 +11,11 @@ namespace CFSG.Quasithin.H13.A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model CFSG.LieType.BorelTits
 
-theorem InK4_mul : ∀ σ τ : Equiv.Perm (Fin 5), InK4 σ → InK4 τ → InK4 (σ * τ) :=
-  Certificates.certificate17038.1
-
-theorem InK4_inv : ∀ σ : Equiv.Perm (Fin 5), InK4 σ → InK4 σ⁻¹ :=
-  Certificates.certificate17038.2.1
-
-theorem InK4_conj' : ∀ σ τ : Equiv.Perm (Fin 5), σ 4 = 4 → σ.sign = 1 → InK4 τ →
-    InK4 (σ * τ * σ⁻¹) :=
-  Certificates.certificate17038.2.2.1
-
-theorem InK4_sq : ∀ σ : Equiv.Perm (Fin 5), InK4 σ → σ * σ = 1 :=
-  Certificates.certificate17038.2.2.2.1
-
-theorem not_InK4_c3p' : ¬ InK4 c3p := by decide
-
-theorem A4_decomp' : ∀ σ : Equiv.Perm (Fin 5), σ.sign = 1 → σ 4 = 4 →
-    InK4 σ ∨ InK4 (c3p * c3p * σ) ∨ InK4 (c3p * σ) :=
-  Certificates.certificate17038.2.2.2.2
-
 @[expose] def K4sub : Subgroup (Equiv.Perm (Fin 5)) where
   carrier := {σ | InK4 σ}
-  mul_mem' := fun {a b} ha hb => InK4_mul a b ha hb
+  mul_mem' := fun {a b} ha hb => CertificateChecks.Batch17038.InK4_mul_0 a b ha hb
   one_mem' := Or.inl rfl
-  inv_mem' := fun {a} ha => InK4_inv a ha
+  inv_mem' := fun {a} ha => CertificateChecks.Batch17038.InK4_inv_1 a ha
 
 namespace Setting
 
@@ -64,7 +45,7 @@ theorem isPGroup_L1K4 : IsPGroup 2 S.L1K4 := by
   obtain ⟨hxN, hK, hL⟩ := S.mem_L1K4.1 hx
   have hsq : S.frame.ρ (⟨x, hxN⟩ * ⟨x, hxN⟩) = 1 := by
     rw [map_mul]
-    exact InK4_sq _ hK
+    exact CertificateChecks.Batch17038.InK4_sq_3 _ hK
   have hC := S.frame.mem_centralizer_of_rho _ hsq
   have hO : x * x ∈ pCoreOf 2 (L ⊔ T) := by
     rw [← S.cLT]
@@ -87,7 +68,7 @@ theorem L1_le_normalizer_L1K4
       (Subgroup.inv_mem _ hlN)⟩ : ↥(Subgroup.normalizer (V : Set G))) =
       ⟨l, hlN⟩ * ⟨x, hxN⟩ * (⟨l, hlN⟩)⁻¹ := rfl
   rw [e, map_mul, map_mul, map_inv]
-  exact InK4_conj' _ _ h4 hs hK
+  exact CertificateChecks.Batch17038.InK4_conj'_2 _ _ h4 hs hK
 
 theorem L1K4_le : S.L1K4 ≤ pCoreOf 2 S.L1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -150,7 +131,7 @@ theorem L1_decomp {x : G} (hx : x ∈ S.L1) :
   obtain ⟨xn, rfl⟩ : ∃ xn : ↥(Subgroup.normalizer (V : Set G)), (xn : G) = x :=
     ⟨⟨x, S.frame.L_le (S.L1_le_L hx)⟩, rfl⟩
   obtain ⟨hs, h4⟩ := S.rho_L1' hx
-  rcases A4_decomp' _ hs h4 with h | h | h
+  rcases CertificateChecks.Batch17038.A4_decomp'_4 _ hs h4 with h | h | h
   · exact Or.inl (S.mem_pCoreOf_L1_of_InK4 hx h)
   · refine Or.inr (Or.inl ?_)
     exact S.mem_pCoreOf_L1_of_InK4 (x := S.cL1 * S.cL1 * xn)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ theorem GGL45Config.kg_inS_of_mem
   · obtain ⟨k, hk⟩ := hcfg.isPGroup ⟨h, hU⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   · obtain ⟨c, hc, hcN, rfl⟩ := mem_ggL45KgE.mp he
-    exact (ggL45_rhoK_fix_iff hcN _).mpr
+    exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff hcN _).mpr
       (Subgroup.mem_centralizer_iff.mp (hcfg.le_centralizer hU) c hc)
 
 theorem GGL45Config.kg_rho_props
@@ -69,7 +70,7 @@ theorem GGL45Config.kg_powmap
     (by rw [hpow]; exact hindp.mpr (U₁.inv_mem hwp))
   refine ⟨k', hk', fun h hh => ?_⟩
   have := congrArg Subtype.val (hact ⟨h, hh.2⟩ (hcfg.kg_inS_of_mem hh.1 hh.2))
-  rw [ggL45_rhoK_coe] at this
+  rw [actN_mk_coe] at this
   simpa using this
 
 theorem GGL45Config.kg_mem_part_of_cent

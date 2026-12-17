@@ -1,16 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonE6Facts
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
-
-theorem dvd_two_cases {a : ℕ} (h : a ∣ 2) : a = 1 ∨ a = 2 := by
-  have := Nat.le_of_dvd (by norm_num) h
-  interval_cases a <;> simp_all
 
 theorem split_five_n {lab : GLALabel} (hs : GLASplit 5 lab) (hdvd : lab.n ∣ 2) : lab.n = 2 := by
   rcases dvd_two_cases hdvd with h1 | h2

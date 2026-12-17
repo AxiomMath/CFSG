@@ -1,6 +1,8 @@
 module
 
-public import CFSG.Sporadic.Co1.Cover.CertChecks
+import Certificates.Kernel.Co1Cover.C10060
+public import CFSG.Sporadic.Co1.Cover.Fox
+public meta import CFSG.Sporadic.Co1.Cover.Fox
 
 public section
 
@@ -10,7 +12,7 @@ open CFSG.Sporadic.SmallF2 Matrix
 
 theorem hl_proof
     (l : Fin 11 → ZMod 2) (hA : Amatᵀ *ᵥ l = l) (hB : Bmatᵀ *ᵥ l = l) : l = 0 := by
-  have h := congrArg (fun M => M *ᵥ l) hl_cert
+  have h := congrArg (fun M => M *ᵥ l) CertificateChecks.KernelCo1Cover.hl_cert
   simp only [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, Matrix.sub_mulVec, hA, hB,
     Matrix.one_mulVec, sub_self, Matrix.mulVec_zero, add_zero] at h
   exact h.symm
@@ -57,7 +59,7 @@ theorem Rinv_mulVec (M c : Matrix (Fin 11) (Fin 11) (ZMod 2)) (h : Mᵀ * c * M 
 theorem hC_proof
     (c : Matrix (Fin 11) (Fin 11) (ZMod 2)) (hs : cᵀ = c) (hd : ∀ i, c i i = 0)
     (hA : Amatᵀ * c * Amat = c) (hB : Bmatᵀ * c * Bmat = c) : c = 0 := by
-  have h := congrArg (fun M => M *ᵥ (fun ij : I2 => c ij.1 ij.2)) hC_cert
+  have h := congrArg (fun M => M *ᵥ (fun ij : I2 => c ij.1 ij.2)) CertificateChecks.KernelCo1Cover.hC_cert
   simp only [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, Rsym_mulVec c hs, Rdiag_mulVec c hd,
     Rinv_mulVec Amat c hA, Rinv_mulVec Bmat c hB, Matrix.mulVec_zero, add_zero,
     Matrix.one_mulVec] at h
@@ -170,7 +172,7 @@ theorem hfox_proof (hrel : ∀ i, eltPos a b (wordsPos i) = 1)
     rw [e, hu, flat_dot, zero_dotProduct, add_zero, dotProduct_comm]
     exact h0
   have key : u = deltaMat Amat Bmat *ᵥ (listMat foxXrows 11 (11 + 11) *ᵥ u) := by
-    have h := congrArg (fun M => M *ᵥ u) fox_cert
+    have h := congrArg (fun M => M *ᵥ u) CertificateChecks.KernelCo1Cover.fox_cert
     simp only [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, hR, hL, Matrix.mulVec_zero, add_zero,
       Matrix.one_mulVec] at h
     exact h.symm

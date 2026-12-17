@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.Basic
 public import CFSG.GroupTheory.CommuteOfSqEqOne
 public import CFSG.GroupTheory.DiagonalTwentySeven
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,7 +16,7 @@ variable {X : Type*} [Group X]
 
 theorem pow_neg_val {M : Type*} [Group M] {x : M} (hx : x ^ 3 = 1) (a : ZMod 3) :
     x ^ (-a).val = (x ^ a.val)⁻¹ := by
-  have h := CFSG.GroupTheory.DiagonalTwentySeven.pow_add_zmod3 x hx a (-a)
+  have h := pow_add_zmod3 x hx a (-a)
   have h0 : a + -a = 0 := add_neg_cancel a
   rw [h0, ZMod.val_zero, pow_zero] at h
   exact eq_inv_of_mul_eq_one_right h.symm
@@ -42,7 +44,7 @@ theorem exists_eigenBasis {Y L : Subgroup X} [Finite X] (h : EigenHyp Y L) :
     exact h.conj
   have hLc : ∀ s ∈ L, ∀ s' ∈ L, s * s' = s' * s := by
     intro s hs t ht
-    exact CFSG.commute_of_sq_eq_one (by simpa [pow_two] using h.sq s hs)
+    exact mul_comm_of_sq (by simpa [pow_two] using h.sq s hs)
       (by simpa [pow_two] using h.sq t ht)
       (by simpa [pow_two] using h.sq (s * t) (L.mul_mem hs ht))
   have hfaith : ∀ s ∈ L, (∀ y ∈ Y, s * y = y * s) → s = 1 := h.centL

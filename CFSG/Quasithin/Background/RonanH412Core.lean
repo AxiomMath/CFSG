@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanH49Base
 public import CFSG.Quasithin.Background.HL3WrWreath
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,14 +47,6 @@ theorem card_Scen_aux : Nat.card ↥Scen = 4 := by
 theorem Shat_le_stabE : Shat ≤ stabE := fun _ hs =>
   mem_stabE_iff.2 ⟨img_le_norm (Shat_le_img hs), Shat_fix_E00 hs⟩
 
-theorem ronanH412_isPGroup_two {G : Type*} [Group G] {K : Subgroup G}
-    (h : ∀ x ∈ K, x * x = 1) : IsPGroup 2 K := by
-  intro g
-  refine ⟨1, ?_⟩
-  show g ^ 2 = 1
-  rw [pow_two]
-  exact Subtype.ext (h g g.2)
-
 theorem fixed_free_aux : ∀ M : Matrix (Fin 3) (Fin 3) (ZMod 2), ∀ x y : ZMod 2,
     M *ᵥ e0 = e0 → M * M * M = 1 → M ≠ 1 → M * scenMat x y = scenMat x y * M →
       x = 0 ∧ y = 0 := by
@@ -77,13 +71,6 @@ theorem conj_mem_Shat {p : MulAut WMod} (hp : p ∈ stabE) {s : MulAut WMod} (hs
       group
     rw [e, h, ← rho_conj a b s2 s1]
     exact rho_mem_Shat (conj_mem_Scen_aux ha hs2) (conj_mem_Scen_aux hb hs1)
-
-theorem Shat_comm {s t : MulAut WMod} (hs : s ∈ Shat) (ht : t ∈ Shat) : s * t = t * s := by
-  obtain ⟨⟨a, b⟩, ⟨ha, hb⟩, rfl⟩ := hs
-  obtain ⟨⟨c, d⟩, ⟨hc, hd⟩, rfl⟩ := ht
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact Prod.ext (Scen_comm_aux ha hc) (Scen_comm_aux hb hd)
 
 theorem card_Shat : Nat.card ↥Shat = 16 := by
   unfold Shat
@@ -115,7 +102,7 @@ theorem pCoreOf_stabE : CFSG.Open.pCoreOf 2 stabE = Shat := by
       Subgroup.map_subgroupOf_eq_of_le Shat_le_stabE
     have hNn : (Shat.subgroupOf stabE).Normal := ⟨fun n hn g =>
       Subgroup.mem_subgroupOf.2 (conj_mem_Shat g.2 (Subgroup.mem_subgroupOf.1 hn))⟩
-    have hNp : IsPGroup 2 (Shat.subgroupOf stabE) := ronanH412_isPGroup_two (fun x hx =>
+    have hNp : IsPGroup 2 (Shat.subgroupOf stabE) := isPGroup_of_mul_self (fun x hx =>
       Subtype.ext (mul_self_eq_one_of_mem_Shat (Subgroup.mem_subgroupOf.1 hx)))
     have hNle : Shat.subgroupOf stabE ≤ CFSG.pCore 2 ↥stabE := by
       unfold CFSG.pCore

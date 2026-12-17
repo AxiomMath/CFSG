@@ -90,7 +90,7 @@ theorem two_mul_card_eq_of_fusionIsSylowIn_alternatingGroup (h2 : 2 ≤ Fintype.
     rw [Nat.card_eq_fintype_card, two_mul_card_alternatingGroup, Fintype.card_perm]
   have hA0 : Nat.card (alternatingGroup X) ≠ 0 := Nat.card_pos.ne'
   rw [card_eq_of_fusionIsSylowIn hU, ← hA, Nat.factorization_mul two_ne_zero hA0,
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one]
+    add_apply, Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one]
 
 end Counting
 
@@ -1006,11 +1006,11 @@ section HalfSystems
 theorem sign_eq_of_sq_eq_one_of_forall_apply_ne {σ : Perm X} (hσ : σ ^ 2 = 1)
     (hfree : ∀ x, σ x ≠ x) : sign σ = (-1) ^ (Fintype.card X / 2) := by
   have hk := cycleType_of_pow_prime_eq_one (p := 2) hσ
-  have hsupp : σ.support.card = Fintype.card X := by
+  have hsupp : σ.supportFinset.card = Fintype.card X := by
     rw [← Finset.card_univ]
     congr 1
     ext x
-    simp [mem_support, hfree x]
+    simp [mem_supportFinset_iff, hfree x]
   have hsum := sum_cycleType σ
   rw [hk, Multiset.sum_replicate, smul_eq_mul, hsupp] at hsum
   rw [sign_of_cycleType, hk, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul,

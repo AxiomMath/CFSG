@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C135.NB
 public import CFSG.Milestones.ASVolI.C135.Cent
 public import CFSG.Milestones.ASVolI.C135.Coords
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,7 +14,7 @@ open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.A
 open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
-open CFSG.Quasithin.H13.Ch4 (le_normalizer_c134Q c134Q_le mem_normalizer_centralizer_of_mem)
+open CFSG.Quasithin.H13.Ch4 (le_normalizer_c134Q c134Q_le)
 open CFSG.Quasithin.H13.Ch4.C135 (cnj coe_cnj slNat slNat_surjective dualHom coe_dualHom
   dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf mix mix_apply commutator_mem_Q
   commute_of_mem_pCoreOf)
@@ -376,14 +378,6 @@ theorem comm_mul_left' {g c w : G} (h : g * (c * w * c⁻¹ * w⁻¹) = (c * w *
         group
     _ = (c * w * c⁻¹ * w⁻¹) * (g * w * g⁻¹ * w⁻¹) := by rw [h]; group
 
-omit H in
-omit [Finite G] in
-theorem comm_mul_right' {g a b : G} (h : a * (g * b * g⁻¹ * b⁻¹) = (g * b * g⁻¹ * b⁻¹) * a) :
-    g * (a * b) * g⁻¹ * (a * b)⁻¹ = (g * a * g⁻¹ * a⁻¹) * (g * b * g⁻¹ * b⁻¹) := by
-  calc g * (a * b) * g⁻¹ * (a * b)⁻¹ = (g * a * g⁻¹ * a⁻¹) * (a * (g * b * g⁻¹ * b⁻¹)) * a⁻¹ := by
-        group
-    _ = (g * a * g⁻¹ * a⁻¹) * (g * b * g⁻¹ * b⁻¹) := by rw [h]; group
-
 omit [Finite G] [Fintype F] [CharP F 2] H in
 theorem U_comm' {u x : G} (hu : u ∈ centerOf (c134Q X L)) (hx : x ∈ c134Q X L) :
     x * u = u * x :=
@@ -428,7 +422,7 @@ theorem exists_mul_mem_V {t : G} (ht : t ∈ pCoreOf 2 X) :
       rfl
     have h2 := hDw _ hmul
     rw [h1] at h2
-    rw [← h2, comm_mul_right' (CFSG.ASVolI.burnsideC135_H1.U_comm' (H.comm_W₁_mem_U ht (hsW x')) (hsQ x)),
+    rw [← h2, comm_mul_of_comm (CFSG.ASVolI.burnsideC135_H1.U_comm' (H.comm_W₁_mem_U ht (hsW x')) (hsQ x)),
       burnsideC135_uc_mul (H.comm_W₁_mem_U ht (hsW x)) (H.comm_W₁_mem_U ht (hsW x'))]
   have hrel : ∀ γ : Matrix.SpecialLinearGroup (Fin 3) F, ∃ y : Fin 3 → F, ∀ v,
       (γ : Matrix (Fin 3) (Fin 3) F) *ᵥ D ((γ : Matrix (Fin 3) (Fin 3) F)ᵀ *ᵥ v) =
@@ -484,7 +478,7 @@ theorem exists_mul_mem_V {t : G} (ht : t ∈ pCoreOf 2 X) :
     rw [e2, comm_mul_left' (H.T_comm_U ht hcwU), burnsideC135_uc_mul hcwU hslU, e3,
       comm_mul_left' (CFSG.ASVolI.burnsideC135_H1.U_comm' hc₂wU hc₁Q)]
     have hc₁w : c₁ * s x * c₁⁻¹ * ((s x : ↥(c134Q X L)) : G)⁻¹ = 1 := by
-      rw [burnsideC135_comm_of_sq hsq₁ hc₁W (hsW x)]; group
+      rw [four_comm hsq₁ hc₁W (hsW x)]; group
     rw [hc₁w, mul_one, H.uc_comm' hc₂W (hsW x), hc₂c, hsc]
     simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
     rw [add_comm]

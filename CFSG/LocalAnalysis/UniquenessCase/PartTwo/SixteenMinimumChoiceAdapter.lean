@@ -12,7 +12,6 @@ public import Certificates.Certificate17430
 public import Certificates.Certificate9726
 public import CFSG.GroupTheory.StronglyClosedTI.OddCore
 public import CFSG.GroupTheory.ThreeTranspositions.Basic
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneKernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_1.Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.Defs

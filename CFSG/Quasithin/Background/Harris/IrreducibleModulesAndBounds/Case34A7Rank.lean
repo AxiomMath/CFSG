@@ -68,7 +68,7 @@ theorem m_le_three {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L m)
     (fun γ hγ l hl => h.H_normal γ hγ l hl) h.A_le h.A_elem h.A_card h.H_irr
   have hq := isQuasisimple_toMulSub h.L_comp.2.2
   have e' := cqEquiv_toMulSub_comp e
-  have h8 := card_elem_le_eight mul_self_eq_one_multiplicative hq.1 hirr hAN hAel e'
+  have h8 := card_elem_le_eight H13.NQBlock.multiplicative_mul_self hq.1 hirr hAN hAel e'
   rw [hAcard] at h8
   have : 2 ^ m ≤ 2 ^ 3 := by simpa using h8
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
@@ -79,7 +79,7 @@ theorem card_facts_threeA7 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, 
     2 ^ 6 < Nat.card W ∧ Nat.card W % 9 = 1 := by
   classical
   have hperf : Group.IsPerfect ↥L := hq.1
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have hZodd : Odd (Nat.card (Subgroup.center ↥L)) := by
     by_contra hev
     rw [Nat.not_odd_iff_even] at hev
@@ -138,20 +138,20 @@ theorem card_facts_threeA7 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, 
     have hinv : ∀ g ∈ L, ∀ u ∈ fixV (Subgroup.zpowers (zL : MulAut W)),
         g u ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := by
       intro g hg u hu
-      rw [mem_fixV_zpowers] at hu ⊢
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hu ⊢
       have := congrArg (fun m : MulAut W => m u) (hzcomm ⟨g, hg⟩)
       simp only [MulAut.mul_apply] at this
       rw [← this, hu]
     rcases hirr.2 _ hinv with h | h
     · intro w hw
-      have hmem : w ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := mem_fixV_zpowers.2 hw
+      have hmem : w ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 hw
       rw [h, Subgroup.mem_bot] at hmem
       exact hmem
     · exfalso
       apply hz1
       ext w
       have hmem : w ∈ fixV (Subgroup.zpowers (zL : MulAut W)) := by rw [h]; trivial
-      exact mem_fixV_zpowers.1 hmem
+      exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hmem
   have hker1 : ∀ g : ↥L, redHom L e g = 1 → g ∈ Subgroup.center ↥L := fun g hg =>
     (redHom_eq_one_iff L e g).1 hg
   have hZ3' : ∀ g ∈ Subgroup.center ↥L, g ^ 3 = 1 := by
@@ -168,7 +168,7 @@ theorem card_facts_threeA7 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, 
   have hbig := card_gt_of_fusion hW hx5' hx1' hyx' (hzcomm x).symm (hzcomm y).symm hz3 hzf
   have h27 : (Nat.card ↥L).factorization 3 = 3 := by
     rw [hL7560, show (7560 : ℕ) = 3 ^ 3 * 280 from rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   exact ⟨hbig, CFSG.Quasithin.B45Exc3A7.card_mod_nine_of hperf h27 hcen hz3 hz1 hzf⟩
@@ -192,7 +192,7 @@ theorem center_eq_bot {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L
     rw [this, Subgroup.mem_bot] at hx'
     rw [Subgroup.mem_bot]
     exact (toMulSubEquiv L).injective (hx'.trans (map_one _).symm)
-  obtain ⟨h1, h2⟩ := card_facts_threeA7 mul_self_eq_one_multiplicative hq hirr e' hZ'
+  obtain ⟨h1, h2⟩ := card_facts_threeA7 H13.NQBlock.multiplicative_mul_self hq hirr e' hZ'
   rw [natCard_multiplicative] at h1 h2
   have hm := m_le_three h e
   have hb := h.bound

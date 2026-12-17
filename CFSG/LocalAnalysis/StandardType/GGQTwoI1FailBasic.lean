@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoPairsDefs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -105,11 +106,6 @@ private lemma ggQ2nP2_Zspan {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] [Fi
       · exact huZ
     · rw [ggQ2nP2_finrank_pair w u hw0 hu, hZ2]
   exact h.symm
-
-private lemma ggQ2nP2_finite_le {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] [Finite V] :
-    Finite (V ≃ₗ[ZMod 3] V) :=
-  Finite.of_injective (fun e : V ≃ₗ[ZMod 3] V => (e : V → V))
-    (fun _e₁ _e₂ h => LinearEquiv.ext (fun x => congrFun h x))
 
 private lemma ggQ2nP2_case_two {V : Type*} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     (Z F : Submodule (ZMod 3) V) (H : Subgroup (V ≃ₗ[ZMod 3] V))

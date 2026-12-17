@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriLHolds
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcomp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -152,7 +153,7 @@ section LieModel
 theorem card_ne_6048_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ}
     (h : LieModel X t n 2 f) : Nat.card X ≠ 6048 := by
   rw [card_eq_evenLieOrder h]
-  exact evenLieOrder_ne_6048 (statedLieAdmissible_of_lieModel h)
+  exact evenLieOrder_ne_6048 (LieModel.admissible h)
 
 theorem card_ne_6048_of_compType {X : Type} [Group X]
     (h : (∃ (t : StatedLieTag) (r e : ℕ), LieModel X t r 2 e) ∨ Nat.card X = 360) :
@@ -182,14 +183,14 @@ theorem false_of_small {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
   rcases ht with rfl | rfl | rfl | rfl
   · obtain ⟨-, rfl, rfl⟩ := hlam
     have hM := markedModel_of_hasLabel hS
-    have h360 := card_of_B2der hM
+    have h360 := StandardType.TableCRes.tcDict_card_B2der hM
     rw [Nat.card_congr
       (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).toEquiv] at h360
     rw [h360] at hdvd
     norm_num at hdvd
   · obtain ⟨-, rfl, rfl⟩ := hlam
     have hM := markedModel_of_hasLabel hS
-    have h6048 := card_of_G2der hM
+    have h6048 := StandardType.TableCRes.tcDict_card_G2der hM
     rw [Nat.card_congr
       (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).toEquiv] at h6048
     have hJle : Nat.card (↥J ⧸ Subgroup.center ↥J) ≤ Nat.card ↥J :=
@@ -211,7 +212,7 @@ theorem false_of_small {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
     have h3 : 3 ∣ Nat.card S := (by norm_num : 3 ∣ 6048).trans hdvd
     rw [hc] at h3
     exact CFSG.LocalAnalysis.EvenBN.GMSK.TypeDet.not_three_dvd_ordSuzuki
-      (CFSG.LocalAnalysis.EvenBN.GMSK.TypeDet.two_pow_mod_three_of_odd hodd) h3
+      (two_pow_mod_three_odd hodd) h3
 
 end Small
 

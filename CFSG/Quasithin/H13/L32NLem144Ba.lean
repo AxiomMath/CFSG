@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14411a
 public import CFSG.Quasithin.H13.L32NLem14332h
 public import CFSG.Quasithin.H13.L32NLem1444a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -143,7 +144,7 @@ theorem mem_normalizer_of_fix (D : HatModelU (fsuU T V)) {a h : G} (ha : a ∈ V
     h ∈ Subgroup.normalizer (V₂ : Set G) := by
   obtain ⟨_, S⟩ := C.set14
   have haU := C.V2U ha
-  rw [D.ρ_π _ a haU, D.π_eq_iff _ (L128A.HatU.conj_mem (L14332.l32nH_le_normalizer_fsuU T V hh)
+  rw [D.ρ_π _ a haU, D.π_eq_iff _ (conj_mem_of_mem_normalizer' (L14332.l32nH_le_normalizer_fsuU T V hh)
     haU) a haU, C.zU] at hfix
   have hha : h * a * h⁻¹ ∈ V₂ := by
     have : h * a * h⁻¹ = a * ((h * a * h⁻¹)⁻¹ * a)⁻¹ := by group
@@ -163,7 +164,7 @@ theorem rho_T_pi_a (D : HatModelU (fsuU T V)) {a t : G} (ha : a ∈ V₂) (haV :
     D.ρ ⟨t, htN⟩ (D.π a) = D.π a := by
   have haU := C.V2U ha
   rw [D.ρ_π _ a haU]
-  exact ((D.π_eq_iff _ (L128A.HatU.conj_mem htN haU) a haU).mpr (C.conj_a_mem ha haV ht))
+  exact ((D.π_eq_iff _ (conj_mem_of_mem_normalizer' htN haU) a haU).mpr (C.conj_a_mem ha haV ht))
 
 theorem rho_Wg_pi_a (D : HatModelU (fsuU T V)) {a w : G} (ha : a ∈ V₂)
     (hw : w ∈ CFSG.conjugate (l32nW T V V₂) g) (hwN : w ∈ Subgroup.normalizer (fsuU T V : Set G)) :

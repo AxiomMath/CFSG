@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.WeakClosed
 import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerBalance
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.MSide
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,13 +45,6 @@ theorem map_mk_layer_n [Fact p.Prime] {N : Subgroup G} (hp5 : 5 ≤ p) {n : ℕ}
     eL.isSimpleGroup hpL
   obtain ⟨e₁⟩ := nonempty_mulEquiv_map_mk_of_inf_eq_bot _ hinj
   exact ⟨hinj, ⟨e₁.symm.trans eL⟩, isSylowOf_map_mk_of_inf_eq_bot hLN hUL hinj⟩
-
-omit [Finite G] in
-theorem fr_coprime_card_map_subgroupOf {Y : Type*} [Group Y] {N W : Subgroup G} (hWN : W ≤ N)
-    (hW : Nat.Coprime p (Nat.card W)) (f : N →* Y) :
-    Nat.Coprime p (Nat.card ((W.subgroupOf N).map f)) :=
-  Nat.Coprime.coprime_dvd_right ((Subgroup.card_map_dvd _ f).trans
-    (dvd_of_eq (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWN).toEquiv))) hW
 
 theorem fr_pRank_sylow_le [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p P M x) {n : ℕ}
     (hUel : CFSG.Open.IsElemAbelian p (frU P x)) (hUcard : Nat.card (frU P x) = p ^ n) :
@@ -111,7 +105,7 @@ theorem fr_caseI_N [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlobal G) (hl : Fr
     (fun _ hDU hD1 => normalizer_le_map_mk_inf hp hOM hUN hUL.isPGroup
       (fun _ hD hD1 => fr_normalizer_le hG hl hD hD1) hDU hD1)
     (not_map_mk_le_map_mk_inf hOM hLN hl.not_le)
-    (fr_coprime_card_map_subgroupOf hWN hWp _) (map_subgroupOf_le_normalizer_map hUW _))
+    (coprime_card_map_subgroupOf hWN hWp _) (map_subgroupOf_le_normalizer_map hUW _))
 
 theorem fr_caseIIHyp [Fact p.Prime] (_hK : FrobKFacts) (hG : FrobGlobal G) (hl : FrobLocal p P M x)
     {N : Subgroup G} (hNtop : N ≠ ⊤) (hLN : layerOf x ≤ N) (hxN : x ∈ N) :
@@ -138,7 +132,7 @@ theorem fr_caseIIHyp [Fact p.Prime] (_hK : FrobKFacts) (hG : FrobGlobal G) (hl :
       exact hp.one_lt.ne hxo',
     by simpa only [hxo'] using pow_orderOf_eq_one (QuotientGroup.mk' O ⟨x, hxN⟩),
     mk_mem_centralizer_map (fr_x_mem_Z0 hl).2,
-    centralizer_mk_le_normalizer_map hp hxo (fr_layer_normal_in_centralizer x),
+    centralizer_mk_le_normalizer_map hp hxo (centralizer_le_normalizer_layerOf x),
     perfect_le_map_mk hp hxo fun _ hJ hJp => fr_perfect_le hG hl _ hJ hJp,
     weaklyClosed_map_mk hxo hab fun Q hxQ g hg => fr_weakly_closed hl Q hxQ g hg⟩
   exact (pRank_le_pRank_sylow hp P Q).trans (fr_pRank_sylow_le hG hl hUe hUc)
@@ -149,6 +143,6 @@ theorem fr_caseII_N [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlobal G) (hl : F
     ∀ w ∈ W, ∀ l ∈ layerOf x, w⁻¹ * (l⁻¹ * w * l) ∈ CFSG.Open.GLBPrimeCore p N := by
   obtain ⟨n, h⟩ := fr_caseIIHyp hK hG hl hNtop hLN hxN
   exact commutator_mem_rankThreePrimeCore hWN hLN (frobCaseII_holds hK.schreier hK.weak hK.inner h
-    (fr_coprime_card_map_subgroupOf hWN hWp _) (map_subgroupOf_le_normalizer_map hUW _))
+    (coprime_card_map_subgroupOf hWN hWp _) (map_subgroupOf_le_normalizer_map hUW _))
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius

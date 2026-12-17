@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713SOrthMinus
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KDOut.Orth
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutTowerThreeRankTwo
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -20,14 +21,6 @@ open CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower
 open CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.RankThreeTheoremC.SevenFourTwo
 
-theorem center_eq_bot_of_simple_nonneab {K : Type} [Group K] [IsSimpleGroup K]
-    (hnab : ∃ a b : K, a * b ≠ b * a) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-
 theorem exists_fieldPart_of_outPChain_outLift_tower {K : Type} [Group K] [Finite K]
     [IsSimpleGroup K] (hnab : ∃ a b : K, a * b ≠ b * a) {p : ℕ} (hp : p.Prime)
     (hChain : OutPChain p K) (hLift : OutLift p K) (hTower : OutTowerAt K p) :
@@ -39,7 +32,7 @@ theorem exists_fieldPart_of_outPChain_outLift_tower {K : Type} [Group K] [Finite
         x ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner K ⊔ F := by
   have : Fact p.Prime := ⟨hp⟩
   exact exists_fieldPart_of_outPChain_outLift hp hChain hLift
-    (sylow_normal_outer_of_outTowerAt (center_eq_bot_of_simple_nonneab hnab) hTower)
+    (sylow_normal_outer_of_outTowerAt (center_eq_bot_of_nonabelian hnab) hTower)
 
 theorem two_le_pRank_three_classical_POmegaMinus_charTwo {S : Type} [Group S] [Finite S]
     {n f : ℕ} (h : StatedClassicalModel S .POmegaMinus n 2 f) :

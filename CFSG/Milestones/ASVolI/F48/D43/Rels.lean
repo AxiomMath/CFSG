@@ -45,8 +45,6 @@ theorem burnsideF48d_ev_xyW :
 theorem burnsideF48d_KW_letters : ∀ w ∈ burnsideF48d_KW, ∀ l ∈ w,
     l = ((2 : Fin 17), true) ∨ l = ((3 : Fin 17), true) := by decide
 
-theorem burnsideF48d_KW_length : burnsideF48d_KW.length = 52 := by decide
-
 theorem burnsideF48d_KW_cons : burnsideF48d_KW = [] :: burnsideF48d_KW.tail := by decide
 
 theorem burnsideF48d_KW_mem_T {w : List (Fin 17 × Bool)} (hw : w ∈ burnsideF48d_KW) :
@@ -59,7 +57,7 @@ theorem burnsideF48d_KW_mem_T {w : List (Fin 17 × Bool)} (hw : w ∈ burnsideF4
 
 theorem burnsideF48d_KW_cov : ∀ c ∈ burnsideF48d_T, ∃ w ∈ burnsideF48d_KW,
     burnsideF48s_ev burnsideF48d_L w = c := by
-  have hlen := burnsideF48d_KW_length
+  have hlen := CertificateChecks.KernelD43.C7803.KW_len
   let f : Fin 52 → ↥burnsideF48d_T := fun i =>
     ⟨burnsideF48s_ev burnsideF48d_L (burnsideF48d_KW[i.val]'(by rw [hlen]; exact i.2)),
       burnsideF48d_KW_mem_T (List.getElem_mem _)⟩
@@ -75,7 +73,7 @@ theorem burnsideF48d_KW_cov : ∀ c ∈ burnsideF48d_T, ∃ w ∈ burnsideF48d_K
       rw [List.getElem_map, List.getElem_map]; exact h1)
     exact Fin.ext this
   have hbij := hinj.bijective_of_nat_card_le (by
-    rw [burnsideF48d_card_T, Nat.card_eq_fintype_card, Fintype.card_fin])
+    rw [CFSG.ASVolI.burnsideF48d_card_lvT, Nat.card_eq_fintype_card, Fintype.card_fin])
   intro c hc
   obtain ⟨i, hi⟩ := hbij.2 ⟨c, hc⟩
   exact ⟨_, List.getElem_mem _, congrArg Subtype.val hi⟩

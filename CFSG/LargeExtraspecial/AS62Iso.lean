@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS62Y2
 public import CFSG.LargeExtraspecial.AS62Pres
 public import CFSG.LargeExtraspecial.AS62Model
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,15 +15,6 @@ namespace CFSG.LargeExtraspecial
 open Subgroup CFSG.CosetTable AS62.Sem
 
 namespace AS62
-
-theorem le_of_relIndex_prime_of_mem {X : Type*} [Group X] {B R P : Subgroup X} (hBR : B ≤ R)
-    (hRP : R ≤ P) (hp : (B.relIndex P).Prime) {g : X} (hg : g ∈ R) (hgB : g ∉ B) : P ≤ R := by
-  have hmul := Subgroup.relIndex_mul_relIndex B R P hBR hRP
-  rcases hp.eq_one_or_self_of_dvd _ ⟨_, hmul.symm⟩ with h | h
-  · exact absurd (Subgroup.relIndex_eq_one.1 h hg) hgB
-  · rw [h] at hmul
-    exact Subgroup.relIndex_eq_one.1
-      (Nat.eq_of_mul_eq_mul_left hp.pos (hmul.trans (mul_one _).symm))
 
 theorem surjective_of_le_map_range {X α : Type*} [Group X] [Group α] {K : Subgroup X}
     (f : α →* ↥K) (h : K ≤ f.range.map K.subtype) : Function.Surjective f := by
@@ -219,7 +211,7 @@ theorem Φ1_surjective (hc : ConfHyp S H) (h18 : Nat.card S.Mbar = 18) {y : G} (
   have hyR : y ∈ (g.Φ1 hc hy).range.map S.M.subtype :=
     Subgroup.mem_map.2 ⟨g.Φ1 hc hy (PresentedGroup.of 4), MonoidHom.mem_range.2 ⟨_, rfl⟩,
       g.Φ1_of hc hy 4⟩
-  refine surjective_of_le_map_range _ (le_of_relIndex_prime_of_mem hBR
+  refine surjective_of_le_map_range _ (CFSG.le_of_relIndex_prime hBR
     (Subgroup.map_subtype_le _) ?_ hyR fun h =>
       YCon.not_mem_H g.isFrameOf g.rep_t g.rep_e hy.conj_b₁ h.2)
   rw [hc.relIndex_inf_M h18]

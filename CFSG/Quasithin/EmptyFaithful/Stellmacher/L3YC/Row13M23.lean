@@ -43,7 +43,7 @@ theorem m23_core
       omega
     rw [h2]
     norm_num
-  obtain ⟨g, hg⟩ := CFSG.QuasithinUnique.L246C127.exists_conj_of_isSylowTwoOf' hS hCS
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS hCS
   set c : MulAut ↥NativeSporadic.M23 := MulAut.conj g with hc
   have hmem : ∀ (A : Subgroup ↥NativeSporadic.M23) (a : ↥NativeSporadic.M23),
       c a ∈ A.map c.toMonoidHom ↔ a ∈ A := fun A a => by

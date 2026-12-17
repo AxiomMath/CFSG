@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.E111RMemA
 public import CFSG.Quasithin.Background.E1Sec6
 public import CFSG.Quasithin.EmptyFaithful.E111RSemi
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,23 +25,6 @@ theorem conjSub_iSup {ι : Sort*} (g : G) (f : ι → Subgroup G) :
 @[expose] noncomputable def diagK (T A S C : Subgroup G) [Fintype ↥C] (hC : DiagComm S C) :
     Subgroup G :=
   diagE T A S C hC ⊔ (T ⊓ Subgroup.centralizer (A : Set G))
-
-theorem isSylowIn_inf_sup [Finite G] {T L₀ τ : Subgroup G} (hT2 : IsPGroup 2 T) (hτT : τ ≤ T)
-    (hτN : τ ≤ Subgroup.normalizer (L₀ : Set G)) (hL : IsSylowIn 2 (T ⊓ L₀) L₀) :
-    IsSylowIn 2 (T ⊓ (L₀ ⊔ τ)) (L₀ ⊔ τ) := by
-  have hS₀T : T ⊓ L₀ ⊔ τ ≤ T := sup_le inf_le_left hτT
-  have hS₀N : T ⊓ L₀ ⊔ τ ≤ Subgroup.normalizer (L₀ : Set G) :=
-    sup_le (inf_le_right.trans Subgroup.le_normalizer) hτN
-  have hS₀2 : IsPGroup 2 ↥(T ⊓ L₀ ⊔ τ) := hT2.to_le hS₀T
-  have h1 : IsSylowIn 2 ((T ⊓ L₀ ⊔ τ) ⊓ L₀) L₀ :=
-    E1.isSylowIn_two_of_le hL (le_inf le_sup_left inf_le_right) inf_le_right
-      (hS₀2.to_le inf_le_left)
-  have h2 := E1.isSylowIn_two_of_sup_inf hS₀N hS₀2 h1
-  have heq : L₀ ⊔ (T ⊓ L₀ ⊔ τ) = L₀ ⊔ τ :=
-    le_antisymm (sup_le le_sup_left (sup_le (inf_le_right.trans le_sup_left) le_sup_right))
-      (sup_le_sup_left le_sup_right _)
-  rw [heq] at h2
-  exact E1.isSylowIn_two_of_le h2 (le_inf hS₀T h2.1) inf_le_right (hT2.to_le inf_le_left)
 
 theorem inf_conjSub_of_eq {g : G} {H L : Subgroup G} (hH : A1b.conjSub g H = H) :
     H ⊓ A1b.conjSub g L = A1b.conjSub g (H ⊓ L) := by
@@ -124,7 +108,7 @@ theorem isSylowIn_conj_diag [Finite G] {g : G} (hg : g ∈ T) :
       A1b.conjSub g (T ⊓ diagSub S C h.diagComm) :=
     inf_conjSub_of_eq (conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hg))
   refine isSylowIn_of_card_eq inf_le_right ?_
-  rw [heq, card_conjSub, card_conjSub, h.isSylowIn_diag.card_eq]
+  rw [heq, CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq, CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq, h.isSylowIn_diag.card_eq]
 
 theorem isSylowIn_diagE [Finite G] :
     IsSylowIn 2 (T ⊓ diagE T A S C h.diagComm) (diagE T A S C h.diagComm) :=
@@ -181,3 +165,28 @@ theorem isPGroup_inf_centralizer [Finite G] :
 end DiagSetting
 
 end CFSG.Quasithin.E2.E22N.E111R
+
+end
+
+namespace CFSG.Quasithin.E2.E22N.E111L.KMI
+open E111R
+open scoped commutatorElement
+variable {G : Type} [Group G] {X : Subgroup G} {T : Subgroup G} {A : Subgroup G} {S : Subgroup G} {C : Subgroup G} (h : DiagSetting X T A S C) [Fintype ↥C]
+
+public theorem inf_diag_eq [Finite G] : T ⊓ diagSub S C h.diagComm =
+    ((T ⊓ S).subgroupOf S).map (diagHom S C h.diagComm) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hinj := diagHom_injective h.diagComm h.center_trivial
+  have hle : ((T ⊓ S).subgroupOf S).map (diagHom S C h.diagComm) ≤
+      T ⊓ diagSub S C h.diagComm := by
+    rintro _ ⟨x, hx, rfl⟩
+    refine ⟨diagHom_mem_of h.diagComm x fun c hc => ?_, ⟨x, rfl⟩⟩
+    have hxT : (x : G) ∈ T := (Subgroup.mem_subgroupOf.mp hx).1
+    exact T.mul_mem (T.mul_mem (h.AT (h.CA hc)) hxT) (T.inv_mem (h.AT (h.CA hc)))
+  refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
+  rw [Subgroup.card_map_of_injective hinj, h.isSylowIn_diag.card_eq,
+    ← Nat.card_congr h.diagEquiv.toEquiv,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : T ⊓ S ≤ S)).toEquiv,
+    (isSylowIn_inf h.red h.comp).card_eq]
+
+end CFSG.Quasithin.E2.E22N.E111L.KMI

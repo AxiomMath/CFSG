@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4NO
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -115,7 +116,7 @@ theorem U_eq_Y {R A : Subgroup G} (hR : IsPGroup 2 R)
     obtain ⟨q, hq, u, hu, hxqu⟩ :=
       (S4B.mem_sup_iff_of_normalizes (H := ctxQ t tau x₁ x₂ rho)
         (K := closure ({t, tau} : Set G)) hnorm).mp hxQ
-    have hu4 := (S4B.mem_closure_pair_of_invol (a := t) (b := tau) (x := u)
+    have hu4 := (mem_closure_pair_of_invol (a := t) (b := tau) (x := u)
       hw.t_mul_self hw.tau_mul_self hw.t_comm_tau).mp hu
     have htM : t ∈ ctxM t tau x₁ x₂ := hw.t_mem_M
     have htauM : tau ∈ ctxM t tau x₁ x₂ := hw.tau_mem_M

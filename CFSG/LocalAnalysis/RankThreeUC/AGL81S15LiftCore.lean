@@ -57,7 +57,7 @@ theorem cover_core_gen {Y Z : Type} [Group Y] [Finite Y] [Group Z] (π : Y →* 
       have hmapK : (Ls.comap π).map π = Ls := Subgroup.map_comap_eq_self_of_surjective hπ Ls
       have hcomm : (⁅Ls.comap π, Ls.comap π⁆).map π = Ls := by
         rw [Subgroup.map_commutator, hmapK]
-        exact commutator_eq_self_of_isQuasisimple hLs.2.2
+        exact QuasithinUnique.L246C127.MAbs.comm_eq_self hLs.2.2
       have h3 : π k ∈ (⁅Ls.comap π, Ls.comap π⁆).map π := by
         rw [hcomm]
         exact hk
@@ -147,7 +147,7 @@ theorem liftsExist_of_ctx2_gen (hKSch : KSch) (hK63 : K63) (hList : KListI1)
   intro Ls hLs
   have hle : CFSG.pCore 2 ↥M ≤ gnC (T.subgroupOf M) := pCore_le_gnC ctx.gn
   obtain ⟨Ebar, hE, hEs⟩ := cover_core_gen (barToStar (T.subgroupOf M) hle)
-    (barToStar_surjective _ hle) (isKGroup_barO2 ctx.gn.kGroup) pCore_two_quotient_eq_bot
+    (barToStar_surjective _ hle) (isKGroup_barO2 ctx.gn.kGroup) false_of_A8_L5_aux.pCore_two_quotient_eq_bot
     (fun r hr hr2 => by rw [ker_barToStar]; exact pRank_cHat_le_three_gen ctx hr hr2)
     hKSch hK63 hList
     (fun r hr hr2 => by rw [ker_barToStar]; exact hloc_of_ctx_gen hcyc ctx hr hr2)

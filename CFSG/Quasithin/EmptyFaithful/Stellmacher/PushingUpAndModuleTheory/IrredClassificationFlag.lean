@@ -121,7 +121,7 @@ theorem Qd_act_mem {d : ℕ} {σ : Perm (Fin 5)}
 
 theorem closure_gens5 : Subgroup.closure gens5 = ⊤ := by
   have h := Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 5) isCycle_finRotate
-    support_finRotate (0 : Fin 5)
+    supportFinset_finRotate (0 : Fin 5)
   have e : finRotate 5 (0 : Fin 5) = 1 := by decide
   rw [e] at h
   exact h

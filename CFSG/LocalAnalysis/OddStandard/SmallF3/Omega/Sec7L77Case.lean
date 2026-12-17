@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79Model
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L77Str
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L77Stab
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,10 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec7l77_orderOf_s {t : G} (ht : orderOf t = 2) (g : G) : orderOf (g⁻¹ * t * g) = 2 := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) t
-  simpa [MulAut.conj_apply, ht] using h
 
 theorem sec7l77_exists_b [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P) {t : G}
     {L S : Subgroup G} {z g : G} {B : Subgroup G} (hc : Sec7Choice G t L S z g B) :

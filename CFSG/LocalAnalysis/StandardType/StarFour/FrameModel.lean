@@ -22,20 +22,6 @@ instance SemiFrame.instModuleFinite [Finite F] (fr : SemiFrame F ρ) (i : Fin fr
 
 variable [Finite F] [Module.Finite F V]
 
-omit [Finite F] [Module.Finite F V] in
-private lemma phi_blockIota (fr : SemiFrame F ρ) (i : Fin fr.r) (a : Fin (fr.m i))
-    (t : fr.E i) : fr.Φ (fr.blockIota i a t) = Pi.single i (Pi.single a t) := by
-  rw [SemiFrame.blockIota, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.single_apply, LinearMap.single_apply]
-  exact fr.Φ.apply_symm_apply _
-
-omit [Finite F] [Module.Finite F V] in
-private lemma blockPi_apply (fr : SemiFrame F ρ) (i : Fin fr.r) (b : Fin (fr.m i)) (v : V) :
-    fr.blockPi i b v = fr.Φ v i b := by
-  rw [SemiFrame.blockPi, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.proj_apply,
-    LinearMap.proj_apply]
-  rfl
-
 private lemma single_eq_smul_single_one {E : Type} [Semiring E] {n : ℕ} (a : Fin n) (t : E) :
     (Pi.single a t : Fin n → E) = t • (Pi.single a 1 : Fin n → E) := by
   funext j

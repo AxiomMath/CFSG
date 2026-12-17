@@ -3,15 +3,13 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocDef
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocFix
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.Quasithin.J4Loc
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT
-
-theorem nodup_of_pairwise_lt {B : List ℕ} (h : B.Pairwise (· < ·)) : B.Nodup :=
-  h.imp fun hab => ne_of_lt hab
 
 theorem subs_complete
     (hF : J4Facts) {A : Subgroup J} (hAE : A ≤ Eg uJ 11)
@@ -20,7 +18,7 @@ theorem subs_complete
   classical
   let 𝒮 : Finset (List ℕ) := subs.toFinset.filter fun B => ∀ c ∈ B, eta uJ 11 c ∈ A
   have h0 : ([0] : List ℕ) ∈ 𝒮 := by
-    refine Finset.mem_filter.2 ⟨List.mem_toFinset.2 subs_zero_mem, ?_⟩
+    refine Finset.mem_filter.2 ⟨List.mem_toFinset.2 CertificateChecks.KernelJ4Loc.k4174_subs_zero_mem, ?_⟩
     intro c hc
     simp only [List.mem_singleton] at hc
     subst hc
@@ -29,7 +27,7 @@ theorem subs_complete
   obtain ⟨B, hB𝒮, hmax⟩ := Finset.exists_max_image 𝒮 List.length ⟨[0], h0⟩
   obtain ⟨hBs', hBA⟩ := Finset.mem_filter.1 hB𝒮
   have hBs : B ∈ subs := List.mem_toFinset.1 hBs'
-  obtain ⟨hlt, hpw, hz, hxor, hinv⟩ := subs_prop hBs
+  obtain ⟨hlt, hpw, hz, hxor, hinv⟩ := CertificateChecks.KernelJ4Loc.k4174_subs_prop hBs
   refine ⟨B, hBs, fun c => ⟨fun hc => ⟨hlt c hc, hBA c hc⟩, fun ⟨hc, hcA⟩ => ?_⟩⟩
   by_contra hcB
   have hK : ∀ x, x ∈ maskSub B ↔ ∃ c ∈ B, x = eta uJ 11 c := fun x => mem_maskSub_iff hM hz hxor
@@ -64,19 +62,19 @@ theorem subs_complete
     intro i hi
     have h1 := hfix (kJ i) (kJ_mem_P0 hi)
     have h2 := (Acts_kJ hM hi).2 v hv
-    rw [h2, eta_inv hM, eta_mul_eta hM] at h1
+    rw [h2, eta_inv hM, J4Seven.eta_mul_eta' hM] at h1
     have hlt1 : actT (kTab i) v ^^^ v < 2048 :=
       Nat.xor_lt_two_pow (actT_lt (Acts_kJ hM hi).1 v) hv
     exact hmemK _ hlt1 h1
-  obtain ⟨B', hB's, hsub, hvB', hB'⟩ := subs_chain hBs hv' hvB hfixv
+  obtain ⟨B', hB's, hsub, hvB', hB'⟩ := CertificateChecks.KernelJ4Loc.k4174_subs_chain hBs hv' hvB hfixv
   have hB'𝒮 : B' ∈ 𝒮 := by
     refine Finset.mem_filter.2 ⟨List.mem_toFinset.2 hB's, fun y hy => ?_⟩
     rcases hB' y hy with hy | ⟨x, hx, rfl⟩
     · exact hBA y hy
-    · rw [← eta_mul_eta hM]
+    · rw [← J4Seven.eta_mul_eta' hM]
       exact A.mul_mem (hBA x hx) hmA
   have hnd : B.Nodup := nodup_of_pairwise_lt hpw
-  have hnd' : B'.Nodup := nodup_of_pairwise_lt (subs_prop hB's).2.1
+  have hnd' : B'.Nodup := nodup_of_pairwise_lt (CertificateChecks.KernelJ4Loc.k4174_subs_prop hB's).2.1
   have hlen : B.length < B'.length := by
     rw [← List.toFinset_card_of_nodup hnd, ← List.toFinset_card_of_nodup hnd']
     refine Finset.card_lt_card ⟨fun x hx => ?_, fun hsup => hvB ?_⟩

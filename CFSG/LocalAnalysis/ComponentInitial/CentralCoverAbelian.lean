@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LiftOddQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,15 +12,6 @@ open Subgroup CFSG.ComponentClassification
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left_of_mem_center {a b c : G} (h : ⁅b, c⁆ ∈ center G) :
-    ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  have hz := mem_center_iff.1 h
-  have h1 : ⁅a * b, c⁆ = a * ⁅b, c⁆ * (c * a⁻¹ * c⁻¹) := by
-    simp only [commutatorElement_def]; group
-  have h2 : ⁅a, c⁆ = a * (c * a⁻¹ * c⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [h1, h2, mul_assoc a, ← hz (c * a⁻¹ * c⁻¹), ← mul_assoc]
 
 theorem commutatorElement_mul_right_of_mem_center' {x y z : G}
     (hz : ⁅x, z⁆ ∈ center G) : ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
@@ -59,21 +51,6 @@ theorem commutatorElement_mem_closure_image2 {X : Set G}
     rw [mul_inv_cancel, commutatorElement_one_left] at hinv
     rw [eq_inv_of_mul_eq_one_right hinv.symm]
     exact D.inv_mem ihy
-
-theorem commutatorElement_pow_left_of_mem_center {x y : G} (h : ⁅x, y⁆ ∈ center G) (n : ℕ) :
-    ⁅x ^ n, y⁆ = ⁅x, y⁆ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', commutatorElement_mul_left_of_mem_center (by rw [ih]; exact pow_mem h n), ih,
-      pow_succ']
-
-theorem commutatorElement_pow_right_of_mem_center {x y : G} (h : ⁅x, y⁆ ∈ center G) (n : ℕ) :
-    ⁅x, y ^ n⁆ = ⁅x, y⁆ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, commutatorElement_mul_right_of_mem_center' h, ih, pow_succ]
 
 @[expose] noncomputable def zmodHom {A : Type*} [Group A] (n : ℕ) (c : A) (hc : c ^ n = 1) :
     Multiplicative (ZMod n) →* A :=
@@ -170,7 +147,7 @@ theorem perfect_central_cover_abelian_sylow_prime_kernel_bound {E Q : Type*} [Gr
     have ht : t = w * (w⁻¹ * t) := by group
     have ht' : t' = w' * (w'⁻¹ * t') := by group
     rw [ht, ht', CentralExtensions.commutator_mul_center_left _ _ _ (hfZ hwt),
-      CentralExtensions.commutator_mul_center_right _ _ _ (hfZ hwt')]
+      commutatorElement_mul_of_mem_center _ _ _ (hfZ hwt')]
     exact commutatorElement_mem_closure_image2 hcen hw hw'
   have hxpow : ∀ i, x i ^ (ℓ ^ a i) ∈ f.ker := fun i => by
     rw [MonoidHom.mem_ker, map_pow, hx]
@@ -184,7 +161,7 @@ theorem perfect_central_cover_abelian_sylow_prime_kernel_bound {E Q : Type*} [Gr
     · rw [min_eq_left h, ← commutatorElement_pow_left_of_mem_center hc,
         commutatorElement_eq_one_iff_mul_comm]
       exact (mem_center_iff.1 (hfZ (hxpow i)) (x j)).symm
-    · rw [min_eq_right h, ← commutatorElement_pow_right_of_mem_center hc,
+    · rw [min_eq_right h, ← RankThree.Classical.commutatorElement_pow_right_of_mem_center hc,
         commutatorElement_eq_one_iff_mul_comm]
       exact mem_center_iff.1 (hfZ (hxpow j)) (x i)
   let c : Fin d → Fin d → (Cℓ : Subgroup η.ker) := fun i j =>

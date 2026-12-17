@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenBlock
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenUnitary
 public import CFSG.RankThree.PartOne.SEITZ11.G2SevenFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -682,7 +683,7 @@ theorem g2_qplus_generation {K : Type} [Field K] [Finite K] (hK : Odd (Nat.card 
   have hodd₂ : Odd (Nat.card K₂) := by
     rw [natCard_eq_sq_of_finrank_eq_two hdeg]
     exact hK.pow
-  have h2 : (2 : K₂) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_natCard hodd₂)
+  have h2 : (2 : K₂) ≠ 0 := Ring.two_ne_zero (char_ne_two_of_odd_card hodd₂)
   have hΓ := conjEntrywiseImage_eq_fixed σ hσ hg hzdef
   have hzz := twistedEntrywise_twistedEntrywise (σ := (σ : K₂ →+* K₂)) hσσ hzdef
   have hΓA : conjEntrywiseImage K g ≤ adjointGroup Tag.G2 K₂ := by

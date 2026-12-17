@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Par32
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,32 +15,6 @@ open scoped IsMulCommutative commutatorElement
 namespace CZCore
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_of_odd {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G))
-    (hT : IsPGroup 2 T) {y : G} (hy : y ∈ L ⊔ T) (ho : Odd (orderOf y)) : y ∈ L := by
-  obtain ⟨ℓ, hℓ, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp hy
-  obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
-  have ha' : t ^ 2 ^ a = 1 := by
-    have := congrArg Subtype.val ha
-    simpa using this
-  have hstep : ∀ n : ℕ, ∃ ℓ' ∈ L, (ℓ * t) ^ n = ℓ' * t ^ n := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, L.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨ℓ', hℓ', e⟩ := ih
-      refine ⟨ℓ' * (t ^ n * ℓ * (t ^ n)⁻¹), L.mul_mem hℓ' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp (hTL (T.pow_mem ht n)) ℓ).mp hℓ
-      · rw [pow_succ, e]
-        group
-  obtain ⟨ℓ', hℓ', e⟩ := hstep (2 ^ a)
-  rw [ha', mul_one] at e
-  have hcop : Nat.Coprime (2 ^ a) (orderOf (ℓ * t)) :=
-    Nat.Coprime.pow_left a ((Nat.coprime_two_left).mpr ho)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hm, e]
-  exact L.pow_mem hℓ' m
 
 theorem cZ_core
     (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat)
@@ -79,7 +54,7 @@ theorem cZ_core
       have h2 := hZV hz
       rw [hV4] at h2
       exact (sup_le_sup_right hVL _) h2
-    obtain ⟨u, hu, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCZU).mp h1
+    obtain ⟨u, hu, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCZU).mp h1
     refine ⟨u, ⟨?_, hu⟩, c, hc, rfl⟩
     have := Z.mul_mem hz (Z.inv_mem hc.1)
     rwa [mul_inv_cancel_right] at this
@@ -123,7 +98,7 @@ theorem cZ_core
     rw [hβk, Subgroup.mem_subgroupOf] at h2
     exact h2
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hfixZ : ∀ (u : ↥(blockU L)), (u : G) ∈ Z → θ u = 0 ∨ θ u = w₀ := by
     intro u huZ
     apply hfixT
@@ -152,7 +127,7 @@ theorem cZ_core
       y ∈ L ⊓ Subgroup.centralizer (Z : Set G) := by
     intro y hy ho
     obtain ⟨hyLT, hyp⟩ := (mem_pre ρ hLTN).mp hy
-    have hyL : y ∈ L := mem_of_odd hTL hT2 hyLT ho
+    have hyL : y ∈ L := Vol2.Ch10.SecD.mem_of_odd_of_mem_sup hTL hT2 hyLT ho
     refine ⟨hyL, hcentZ y hyL fun u hu => ?_⟩
     have hfixw : act (ρ ⟨y, hLTN hyLT⟩) (θ ⟨u, hu.2⟩) = θ ⟨u, hu.2⟩ := by
       rcases hfixZ ⟨u, hu.2⟩ hu.1 with h0 | h0

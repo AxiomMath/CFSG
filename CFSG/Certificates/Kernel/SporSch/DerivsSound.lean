@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.Spor.PrimSound
 import CFSG.Certificates.Kernel.Spor.TextJoin
 import CFSG.Certificates.Kernel.Spor.HexText
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Core
+import CFSG.Init.Prelude
 
 public section
 
@@ -15,10 +17,6 @@ namespace CFSG.KS.SporSch
 
 open CFSG.Sporadic.Schreier.Co3.Native
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Text
-
-private theorem lenW_eq : ∀ D : List (List Int), CFSG.KS.Mathieu.lenW D = D.length
-  | [] => rfl
-  | _ :: D => congrArg Nat.succ (lenW_eq D)
 
 private theorem nthD_eq : ∀ (D : List (List Int)) (i : Nat),
     List.rec (motive := fun _ => Nat → List Int) (fun _ => [])
@@ -34,7 +32,7 @@ theorem derivK_sound {k s : Nat} {D : List (List Int)} (h : derivK k s D = true)
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have hlen : D.length + k = s := by
     have := Nat.eq_of_beq_eq_true h1
-    rwa [Nat.add_eq, lenW_eq] at this
+    rwa [Nat.add_eq, KC.O8.lenW_eq'] at this
   unfold CFSG.Sporadic.Schreier.Co3.Native.wordsOK
   rw [Bool.and_eq_true]
   refine ⟨by simpa using hlen, ?_⟩
@@ -158,7 +156,7 @@ private theorem walk {wd n w lines start cnt : Nat} {F : Nat → Nat} (hwd : 0 <
           simpa using c L' h1 h2
       cases ht : Nat.beq (Nat.succ t) wd
       · rw [stepC_dig hb hh ht] at h
-        have := false_of_beq ht
+        have := nbeq_ne ht
         exact key e (t + 1) _ acc (by omega) (Or.inl ⟨hen.1, by omega⟩) h
       · have ht' : t + 1 = wd := Nat.eq_of_beq_eq_true ht
         cases hv : Nat.blt (Nat.add (Nat.mul v 16) (hexV (Char.toNat ch))) (Nat.shiftLeft 1 w)
@@ -170,7 +168,7 @@ private theorem walk {wd n w lines start cnt : Nat} {F : Nat → Nat} (hwd : 0 <
         · exact Or.inl ⟨h1, hwd⟩
         · exact Or.inr ⟨by omega, rfl⟩
 
-private theorem utf8_size_ascii : ∀ cs : List Char,
+public theorem utf8_size_ascii : ∀ cs : List Char,
     (∀ k < cs.length, (cs[k]!).toNat < 128) → cs.utf8Encode.size = cs.length
   | [], _ => rfl
   | c :: cs, h => by

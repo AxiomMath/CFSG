@@ -5,12 +5,19 @@ public import CFSG.RankThree.ThinCatalog.MathieuThreeRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.LocalAnalysis.SectionRank.SporadicWitnesses
 public import CFSG.Sporadic.Schreier.J1OddCore
 public import CFSG.Sporadic.J1
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+public import Certificates.Certificate8019
+public import Certificates.Data.CFSGNative.SectionRank.HeLocal
+public meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -22,45 +29,13 @@ open scoped commutatorElement
 @[expose] def SporadicBridges : Prop :=
   ∀ s : TauCeti.SporadicName, Nonempty (NativeSporadic.Carrier s ≃* s.Group)
 
-theorem two_le_pRank_of_square_witness' {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
-    {x y : G} (hx : x ^ r = 1) (hy : y ^ r = 1) (hxy : x * y = y * x)
-    (hcard : Nat.card (Subgroup.closure ({x, y} : Set G)) = r ^ 2) :
-    2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G) := by
-  have : Fact r.Prime := ⟨hr⟩
-  have hr2 := hr.two_le
-  have hcyc : ∀ z : G, z ^ r = 1 → Nat.card (Subgroup.zpowers z) ≤ r := fun z hz => by
-    rw [Nat.card_zpowers]
-    exact Nat.le_of_dvd hr.pos (orderOf_dvd_of_pow_eq_one hz)
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx hy hxy ?_
-    fun n hn => ?_
-  · rintro rfl
-    have hle : Subgroup.closure ({1, y} : Set G) ≤ Subgroup.zpowers y := by
-      rw [Subgroup.closure_le]
-      rintro a (rfl | rfl)
-      · exact Subgroup.one_mem _
-      · exact Subgroup.mem_zpowers _
-    have := Nat.card_le_card_of_injective _ (Subgroup.inclusion_injective hle)
-    have h1 := hcyc y hy
-    rw [hcard] at this
-    nlinarith
-  · have hle : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.zpowers x := by
-      rw [Subgroup.closure_le]
-      rintro a (rfl | rfl)
-      · exact Subgroup.mem_zpowers _
-      · rw [← hn]
-        exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
-    have := Nat.card_le_card_of_injective _ (Subgroup.inclusion_injective hle)
-    have h1 := hcyc x hx
-    rw [hcard] at this
-    nlinarith
-
 theorem two_le_pRank_of_cubic_witness' {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
     {x y : G} (hx : x ^ r = 1) (hz1 : ⁅x, y⁆ ≠ 1) (hzx : Commute ⁅x, y⁆ x)
     (hzy : Commute ⁅x, y⁆ y) : 2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G) := by
   have : Fact r.Prime := ⟨hr⟩
   have hzr : ⁅x, y⁆ ^ r = 1 := by
     rw [CFSG.SectionRank.LocalWitness.commutator_pow_eq hzx, hx, commutatorElement_one_left]
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx hzr hzx.symm ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hzr hzx.symm ?_
     fun n hn => ?_
   · rintro rfl
     exact hz1 (commutatorElement_one_left y)
@@ -77,12 +52,6 @@ theorem two_le_pRank_of_cubic_witness' {G : Type*} [Group G] [Finite G] {r : ℕ
       rw [hxz]
       exact hzy.pow_left m
     exact commutatorElement_eq_one_iff_mul_comm.2 hxy.eq
-
-theorem two_le_pRank_three_of_equiv {G C : Type} [Group G] [Finite G] [Group C] [Finite C]
-    (e : G ≃* C) (h : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup C)) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G) := by
-  rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
-  exact h
 
 theorem threeTwoWitness_of_equiv_J1
     {G : Type} [Group G] [Finite G]
@@ -118,7 +87,7 @@ theorem sporadicLocalCensus_of_bridges
   have h14 : s ∉ CFSG.SectionRank.sqtkSporadicNames → s ≠ .M →
       2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup s.Group) := fun h1 h2 => by
     obtain ⟨E, hE, k, hk, hc⟩ := CFSG.SectionRank.sporadicThreeRankWitnesses s h1 h2
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     exact (by omega : 2 ≤ k).trans (CFSG.SectionRank.le_pRank (by norm_num) le_top hE hc)
   have hnames : ∀ t : TauCeti.SporadicName, t ∈ CFSG.SectionRank.sqtkSporadicNames ↔
       (t = .M11 ∨ t = .M12 ∨ t = .M22 ∨ t = .M23 ∨ t = .M24 ∨ t = .J1 ∨ t = .J2 ∨ t = .J4 ∨
@@ -128,60 +97,60 @@ theorem sporadicLocalCensus_of_bridges
   cases s with
   | M11 =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact CFSG.RankThree.ThinCatalog.two_le_pRank_three_M11_sylow (MulEquiv.refl _)
   | M22 =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact CFSG.RankThree.ThinCatalog.two_le_pRank_three_M22_sylow (MulEquiv.refl _)
   | M23 =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact CFSG.RankThree.ThinCatalog.two_le_pRank_three_M23_sylow (MulEquiv.refl _)
   | M12 =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.M12_sylow3_cubic_witness
     exact two_le_pRank_of_cubic_witness' h3 hx hz hzx hzy
   | M24 =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.M24_sylow3_cubic_witness
     exact two_le_pRank_of_cubic_witness' h3 hx hz hzx hzy
   | J2 =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact two_le_pRank_of_cubic_witness' h3 hx hz hzx hzy
   | J4 =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.J4_sylow3_cubic_witness
     exact two_le_pRank_of_cubic_witness' h3 hx hz hzx hzy
   | He =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact two_le_pRank_of_cubic_witness' h3 hx hz hzx hzy
   | Ru =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact two_le_pRank_of_cubic_witness' h3 hx hz hzx hzy
   | HS =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
-    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := CFSG.SectionRank.HS_sylow3_square_witness
-    exact two_le_pRank_of_square_witness' h3 hx hy hxy hQ
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
+    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
+    exact QuasithinUnique.Vol2Native.two_le_pRank_of_square_witness h3 hx hy hxy hQ
   | J1 =>
     exact Or.inr (ThreeTwoWitness.of_mulEquiv e.symm
       (threeTwoWitness_of_equiv_J1 (G := _) (MulEquiv.refl _)))
   | M =>
     left
-    refine two_le_pRank_three_of_equiv e ?_
+    refine AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls.two_le_pRank_of_equiv e ?_
     have hntM : Nontrivial NativeSporadic.M := hntC
     have hfinM : Finite NativeSporadic.M := hfinC
     obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.M_nontrivial_elementary_three_rank_four hntM

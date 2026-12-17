@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -210,13 +212,6 @@ theorem burnsideA315y_scalar_eq_one_of_trace {g h : GL (Fin 3) F} {μ : Fˣ}
     linear_combination this
   exact Units.ext h3
 
-theorem burnsideA315y_scalar_comm (μ : Fˣ) (g : GL (Fin 3) F) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) μ * g = g * Matrix.GeneralLinearGroup.scalar (Fin 3) μ := by
-  have hz : Matrix.GeneralLinearGroup.scalar (Fin 3) μ ∈ Subgroup.center (GL (Fin 3) F) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨μ, rfl⟩
-  exact (Subgroup.mem_center_iff.mp hz g).symm
-
 theorem burnsideA315y_scalar_eq_one_of_pow {g h : GL (Fin 3) F} {μ ν : Fˣ} {m : ℕ}
     (hgh : g * h * g⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin 3) μ * h)
     (hm : h ^ m = Matrix.GeneralLinearGroup.scalar (Fin 3) ν) (hm3 : Nat.Coprime m 3) :
@@ -234,11 +229,11 @@ theorem burnsideA315y_scalar_eq_one_of_pow {g h : GL (Fin 3) F} {μ ν : Fˣ} {m
   have hpow := congrArg (· ^ m) hgh
   simp only [conj_pow, hm] at hpow
   have hcomm : Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) μ) h :=
-    burnsideA315y_scalar_comm μ h
+    km4_scalar_comm μ h
   rw [hcomm.mul_pow, hm] at hpow
   have hsc : g * Matrix.GeneralLinearGroup.scalar (Fin 3) ν * g⁻¹ =
       Matrix.GeneralLinearGroup.scalar (Fin 3) ν := by
-    rw [← burnsideA315y_scalar_comm ν g, mul_inv_cancel_right]
+    rw [← km4_scalar_comm ν g, mul_inv_cancel_right]
   rw [hsc, ← map_pow] at hpow
   have hμm : μ ^ m = 1 := by
     have h1 : Matrix.GeneralLinearGroup.scalar (Fin 3) (μ ^ m) = 1 := by
@@ -401,16 +396,16 @@ theorem burnsideA315y_exists_fix_W [Finite F] (h2 : (2 : F) ≠ 0) {e : GL (Fin 
   set f : Module.End F (Fin 3 → F) := Matrix.toLin' (t : Matrix (Fin 3) (Fin 3) F) with hf
   have hinvol : Function.Involutive f := by
     intro v
-    rw [hf, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Units.val_mul, htt,
+    rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Units.val_mul, htt,
       Units.val_one, Matrix.one_mulVec]
   have hdetf : LinearMap.det f = 1 := by
-    rw [hf, LinearMap.det_toLin', ht, Units.val_mul, Matrix.det_mul, burnsideA315y_det_negDiag3,
+    rw [hf, Matrix.toLin'_apply', Matrix.det_mulVecLin, ht, Units.val_mul, Matrix.det_mul, burnsideA315y_det_negDiag3,
       hdet, mul_one]
   have hfne : f ≠ LinearMap.id := by
     intro h
     apply hne
     have h1 : (t : Matrix (Fin 3) (Fin 3) F) = 1 := by
-      rw [← Matrix.toLin'_one] at h
+      rw [← Matrix.mulVecLin_one, ← Matrix.toLin'_apply'] at h
       exact Matrix.toLin'.injective (by rw [← hf, h])
     have h2 : t = 1 := Units.ext h1
     rw [ht] at h2
@@ -435,7 +430,7 @@ theorem burnsideA315y_exists_fix_W [Finite F] (h2 : (2 : F) ≠ 0) {e : GL (Fin 
   have hfw : f w = -w := by
     have := Module.End.mem_eigenspace_iff.mp hwY
     rw [this, neg_one_smul]
-  rw [hf, Matrix.toLin'_apply, ht, Units.val_mul, ← Matrix.mulVec_mulVec] at hfw
+  rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ht, Units.val_mul, ← Matrix.mulVec_mulVec] at hfw
   refine ⟨w, hw0, hwW, ?_⟩
   have hzw : (negDiag3 F : Matrix (Fin 3) (Fin 3) F) *ᵥ
       ((negDiag3 F : Matrix (Fin 3) (Fin 3) F) *ᵥ ((e : Matrix (Fin 3) (Fin 3) F) *ᵥ w)) =
@@ -624,12 +619,6 @@ theorem burnsideA315y_E1 [Finite F] (h2 : (2 : F) ≠ 0) {x y c : F} (hxy : x ^ 
   apply burnsideA315y_not_commute_Ul_UW h₁l h₂W h₁ h₂
   rw [← Units.val_mul, ← Units.val_mul, hab e₁ he₁ e₂ he₂]
 
-theorem burnsideA315y_negDiag3_sq : negDiag3 F * negDiag3 F = (1 : GL (Fin 3) F) := by
-  apply Units.ext
-  rw [Units.val_mul, coe_negDiag3, Matrix.diagonal_mul_diagonal, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem burnsideA315y_mulVec_e3 (h2 : (2 : F) ≠ 0) {g : GL (Fin 3) F}
     (hg : g * negDiag3 F = negDiag3 F * g) :
     (g : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 0, 1] =
@@ -647,7 +636,7 @@ theorem burnsideA315y_frame (h2 : (2 : F) ≠ 0) {a b t : GL (Fin 3) F}
     (_ht1 : t ≠ negDiag3 F) (hbt : b * t * b⁻¹ = negDiag3 F * t) :
     (a : Matrix (Fin 3) (Fin 3) F) = (a : Matrix (Fin 3) (Fin 3) F) 2 2 • 1 := by
   set w := (a : Matrix (Fin 3) (Fin 3) F) 2 2 with hw
-  have hz2 := burnsideA315y_negDiag3_sq (F := F)
+  have hz2 := Quasithin.H13.negDiag3_mul_self_L3core (F := F)
   have htt : t * t = 1 := by
     rw [ht]
     calc b * negDiag3 F * b⁻¹ * (b * negDiag3 F * b⁻¹) = b * (negDiag3 F * negDiag3 F) * b⁻¹ := by
@@ -1106,10 +1095,6 @@ theorem burnsideA315y_centralizer_UW {e₁ e₂ g : Matrix (Fin 3) (Fin 3) F}
   · linear_combination (mul_eq_zero.mp r0).resolve_right hD
   · linear_combination (mul_eq_zero.mp r3).resolve_right hD
 
-theorem burnsideA315y_vecMul_e3_apply (g : Matrix (Fin 3) (Fin 3) F) (j : Fin 3) :
-    (![0, 0, 1] ᵥ* g) j = g 2 j := by
-  simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-
 theorem burnsideA315y_blkMat_e3_row (A : Matrix (Fin 2) (Fin 2) F) :
     ![0, 0, 1] ᵥ* blkMat A 1 = ![0, 0, 1] := by
   funext i
@@ -1148,23 +1133,23 @@ theorem burnsideA315y_Ul_basis (h2 : (2 : F) ≠ 0) {x y c : F} (hxy : x ^ 2 + y
   obtain ⟨-, -, h02, -, -, h12, h22⟩ := hE e he
   have ha0 : ((Da⁻¹ * e * Da : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 2 0 =
       (e : Matrix (Fin 3) (Fin 3) F) 2 1 := by
-    rw [← burnsideA315y_vecMul_e3_apply ((Da⁻¹ * e * Da : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0,
+    rw [← vecMul_e2 ((Da⁻¹ * e * Da : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0,
       hrow Da hDae3 e, hDa]
     simp [blkMat, burnsideA315y_qa, Matrix.vecMul, dotProduct, Fin.sum_univ_three, h22]
   have ha1 : ((Da⁻¹ * e * Da : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 2 1 =
       -(e : Matrix (Fin 3) (Fin 3) F) 2 0 := by
-    rw [← burnsideA315y_vecMul_e3_apply ((Da⁻¹ * e * Da : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 1,
+    rw [← vecMul_e2 ((Da⁻¹ * e * Da : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 1,
       hrow Da hDae3 e, hDa]
     simp [blkMat, burnsideA315y_qa, Matrix.vecMul, dotProduct, Fin.sum_univ_three, h22]
   have hb0 : ((Db⁻¹ * e * Db : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 2 0 =
       c * (x * (e : Matrix (Fin 3) (Fin 3) F) 2 0 + y * (e : Matrix (Fin 3) (Fin 3) F) 2 1) := by
-    rw [← burnsideA315y_vecMul_e3_apply ((Db⁻¹ * e * Db : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0,
+    rw [← vecMul_e2 ((Db⁻¹ * e * Db : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0,
       hrow Db hDbe3 e, hDb]
     simp [blkMat, burnsideA315y_qb, Matrix.vecMul, dotProduct, Fin.sum_univ_three, h22]
     ring
   have hb1 : ((Db⁻¹ * e * Db : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 2 1 =
       c * (y * (e : Matrix (Fin 3) (Fin 3) F) 2 0 - x * (e : Matrix (Fin 3) (Fin 3) F) 2 1) := by
-    rw [← burnsideA315y_vecMul_e3_apply ((Db⁻¹ * e * Db : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 1,
+    rw [← vecMul_e2 ((Db⁻¹ * e * Db : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 1,
       hrow Db hDbe3 e, hDb]
     simp [blkMat, burnsideA315y_qb, Matrix.vecMul, dotProduct, Fin.sum_univ_three, h22]
     ring

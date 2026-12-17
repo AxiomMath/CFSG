@@ -3,15 +3,19 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONanIdJ
 public import CFSG.LocalAnalysis.OddStandard.ONanIdCert
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldChartStd
-public import Certificates.Certificate6136
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealModelBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsReal
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveSector
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NormalizerGeometry
-public import CFSG.Permutation.AlternatingAutomorphism
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
+import CFSG.Certificates.Kernel.L34Cov.SigmaSound
+import Certificates.Kernel.L34W.ChCoverGlue
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -268,7 +272,7 @@ theorem kernel_eq_zero_of_V
         ((jq 𝐉 (D.phiJ ⟨vE i₁ j₁, hvC i₁ j₁⟩))⁻¹ * l (cv (tw c.1))) := by group
     have e2 : l (cv (tw c.2.1)) = jq 𝐉 (D.phiJ ⟨vE i₂ j₂, hvC i₂ j₂⟩) *
         ((jq 𝐉 (D.phiJ ⟨vE i₂ j₂, hvC i₂ j₂⟩))⁻¹ * l (cv (tw c.2.1))) := by group
-    rw [e1, e2, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ hcA hcB,
+    rw [e1, e2, comm_mul_central _ _ hcA hcB,
       commutatorElement_eq_one_iff_mul_comm, hAB]
   have hspec := IdCert.comm_id_spec hc
   rw [hc0, pow_zero, mul_one] at hspec
@@ -390,7 +394,7 @@ theorem exists_std
   have hcard : Nat.card ↥q₁.ker = 4 := by
     rw [hker₁, hq.ker]
     exact D.card_center_jhat hF hone hbal
-  have hC := chCoverParts Certificates.certificate6136
+  have hC := chCoverParts CertificateChecks.KernelL34W.chCover_true
   obtain ⟨i, hi, l', hl', α, hα, hκ⟩ := std_after_twist hC hE hq₁ hcyc hcard
   set q₂ := (MulAut.conj (repPerm i)⁻¹).toMonoidHom.comp q₁ with hq₂def
   have hq₂ : ∀ e, q₂ e = (repPerm i)⁻¹ * (c * q e * c⁻¹) * repPerm i := fun e => by
@@ -401,7 +405,7 @@ theorem exists_std
   have hRi : repPerm i * r₄ = r₄ * repPerm i := by
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hi
     rcases hi with rfl | rfl | rfl
-    · rw [repPerm_zero, one_mul, mul_one]
+    · rw [KC.L34Cov.repPerm_zero, one_mul, mul_one]
     · rw [← repPerm_three]
       exact repPerm_comm_r4 hC (Or.inl rfl)
     · rw [← repPerm_three]

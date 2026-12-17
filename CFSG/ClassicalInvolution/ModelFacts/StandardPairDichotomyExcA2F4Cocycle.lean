@@ -52,7 +52,7 @@ theorem eq_levi_or_eq_levi_mul_WSL_F4 (hk : ringChar k ≠ 2) {δ : Fin (Tag.ran
     have h4 : ρ (uSL ((s : k) ^ 2 * 1)) = ρ (uSL (((-1 : kˣ) : k) * 1)) := by
       rw [← h3]
       exact h1
-    have h5 := uSL_injective_of_field (hinj h4)
+    have h5 := LeviE6.uSL_injective_E6 (hinj h4)
     simpa using h5
   obtain ⟨B, y, hyJ, hyc, hub⟩ := exists_factor_h1F4 hu
   let Yc : Subgroup (ModGL .F4 k) := Subgroup.centralizer (Set.range ρ)
@@ -92,7 +92,7 @@ theorem eq_levi_or_eq_levi_mul_WSL_F4 (hk : ringChar k ≠ 2) {δ : Fin (Tag.ran
       rw [e, h1, mul_one]
     · right
       rw [e, h1]
-      exact (HSL_neg_one_mul_comm_A2 _).symm
+      exact (E7Model.HSL_neg_one_mul _).symm
   rcases sl2_diag_or_anti h2 hs2 hdiag with ⟨a, rfl⟩ | ⟨b, rfl⟩
   · left
     rw [hub]

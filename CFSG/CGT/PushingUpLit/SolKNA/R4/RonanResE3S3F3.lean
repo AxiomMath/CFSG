@@ -165,7 +165,7 @@ theorem E3FrameR.oddCoreOf_orbGen_J_le_centralizer (hF : E3FrameR r n R S t J u)
       Generic.mem_normalizer_of_conjSub_eq (hF.conjSub_orbGen_J hc)
   have h1 : oddCoreOf (E3.orbGen (CoreAssembly.conjClass (tightCore R)) J (tightCore R)) ≤
       oddCoreOf (Subgroup.centralizer ({u} : Set Y)) :=
-    Balance.oddCoreIn_le_of_isSubnormal (isSubnormal_of_normal_subgroupOf hle hn)
+    Balance.oddCoreIn_le_of_isSubnormal (Quasithin.A3.subnormal_of_normal hle hn)
   have hα := hF.alpha J hF.maxAdj.1.2 u hF.inv
   rw [Set.pair_comm] at hα
   exact h1.trans (E3.oddCore_le_centralizer_of_alpha hα hF.inv.ne_one)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenSix
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenCop
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenP1
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -57,29 +58,16 @@ private theorem conj_mem_cSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) {t y : G}
       _ = t * (y * (t⁻¹ * k * t)) * t⁻¹ := by rw [hcomm]
       _ = (t * y * t⁻¹) * k := by group
 
-omit [Finite G] in
-private theorem b15_le_normalizer_of_conj_mem (S C : Subgroup G)
-    (h : ∀ g ∈ S, ∀ y ∈ C, g * y * g⁻¹ ∈ C) : S ≤ normalizer (C : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h g hg y
-  · intro hy
-    have h2 := h g⁻¹ (S.inv_mem hg) (g * y * g⁻¹) hy
-    have h3 : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-    rwa [h3] at h2
-
 theorem le_normalizer_cSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     kHull15 V₀ H ⊔ tSub15 M V₀ V U P ≤ normalizer (cSub15 M V₀ V U H P : Set G) := by
   refine sup_le ?_ ?_
-  · refine b15_le_normalizer_of_conj_mem _ _ fun k hk y hy => ?_
+  · refine AGLEmbeddingD2.Tits.OrdinaryProofs.InvariantCyclic.le_normalizer_of_conj_mem _ _ fun k hk y hy => ?_
     have hcomm : k * y = y * k :=
       Subgroup.mem_centralizer_iff.1 (mem_cSub15_iff.1 hy).2 k hk
     have hky : k * y * k⁻¹ = y := by rw [hcomm]; group
     rw [hky]
     exact hy
-  · exact b15_le_normalizer_of_conj_mem _ _ fun t ht y hy => conj_mem_cSub15 c ht hy
+  · exact AGLEmbeddingD2.Tits.OrdinaryProofs.InvariantCyclic.le_normalizer_of_conj_mem _ _ fun t ht y hy => conj_mem_cSub15 c ht hy
 
 theorem cSub15_le_qSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p) :
     cSub15 M V₀ V U H P ≤ qSub15 M V₀ V U H P := by
@@ -158,7 +146,7 @@ theorem tSub15_inf_centralizer_le
     have hyCT : y ∈ F11.CTilde M V₀ V := tSub15_le_cTilde M V₀ V U P hyT
     have hvV : v ∈ V := c.cex.hyp.h6.le hX.mem
     have hmemV₀ : y * v * y⁻¹ * v⁻¹ ∈ V₀ :=
-      (FourteenTwo.mem_cTilde_iff_comm.1 hyCT).2.2 v hvV
+      (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hyCT).2.2 v hvV
     have hmem2 : v * y⁻¹ * v⁻¹ ∈ centralizer (X : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
@@ -295,7 +283,7 @@ theorem cSub15_le_centralizer_V (c : Cfg1511 M V₀ V U S H P Q₀ p)
     simpa [mul_assoc] using (cSub15 M V₀ V U H P).mul_mem hy hconj
   have hcommV₀ : ⁅y, w⁆ ∈ V₀ := by
     have hyCT : y ∈ F11.CTilde M V₀ V := tSub15_le_cTilde M V₀ V U P hyT
-    have hm := (FourteenTwo.mem_cTilde_iff_comm.1 hyCT).2.2 w hw
+    have hm := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hyCT).2.2 w hw
     rw [commutatorElement_def]
     exact hm
   have hcommK : ⁅y, w⁆ ∈ centralizer (kHull15 V₀ H : Set G) := (mem_cSub15_iff.1 hcommC).2

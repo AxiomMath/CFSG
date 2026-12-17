@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item82ProofDefs
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.ClassicalInvolution.ModelFacts.OddCover.ThreeQ
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG Matrix
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ}
-
-theorem two_pow_even_mod_three (hf : Even f) : 2 ^ f % 3 = 1 := by
-  obtain ⟨m, rfl⟩ := hf
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
 
 omit [Finite K] in
 theorem det_eq_one_of_mem_sylow_three_gu (hf : Even f) (h : UnitaryFieldData 2 f K)
@@ -35,7 +31,7 @@ theorem det_eq_one_of_mem_sylow_three_gu (hf : Even f) (h : UnitaryFieldData 2 f
     rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, hk, Units.val_one, Matrix.det_one]
   have hcop : Nat.Coprime (3 ^ k) (2 ^ f + 1) := by
     refine Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr ?_)
-    have := two_pow_even_mod_three hf
+    have := two_pow_mod_three_even hf
     omega
   have h1 : (x : Matrix (Fin 3) (Fin 3) K).det ^ Nat.gcd (3 ^ k) (2 ^ f + 1) = 1 :=
     pow_gcd_eq_one.mpr ⟨hd3, hdq⟩
@@ -70,7 +66,7 @@ theorem isCyclic_sylow_three_gu (hf : Even f) (h : UnitaryFieldData 2 f K)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := h.charP
   have hq : ¬ 3 ∣ 2 ^ f + 1 := by
-    have := two_pow_even_mod_three hf
+    have := two_pow_mod_three_even hf
     omega
   have hK : Nat.card K = (2 ^ f) ^ 2 := by
     rw [h.card, ← pow_mul, mul_comm]

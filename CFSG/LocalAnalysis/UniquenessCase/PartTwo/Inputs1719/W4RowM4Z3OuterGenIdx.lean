@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42Disp
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -8,32 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.Quasithin
 open scoped commutatorElement
-
-private lemma m4outgen_commutator_mul_center {X : Type*} [Group X] {k₁ k₂ z₁ z₂ : X}
-    (hz₁ : z₁ ∈ Subgroup.center X) (hz₂ : z₂ ∈ Subgroup.center X) :
-    ⁅k₁ * z₁, k₂ * z₂⁆ = ⁅k₁, k₂⁆ := by
-  have hz₁c : ∀ x, Commute z₁ x := fun x => (Subgroup.mem_center_iff.1 hz₁ x).symm
-  have hz₂c : ∀ x, Commute x z₂ := fun x => Subgroup.mem_center_iff.1 hz₂ x
-  calc ⁅k₁ * z₁, k₂ * z₂⁆
-      = k₁ * ⁅z₁, k₂ * z₂⁆ * k₁⁻¹ * ⁅k₁, k₂ * z₂⁆ :=
-        commutatorElement_mul_left_eq_conj_mul k₁ z₁ (k₂ * z₂)
-    _ = k₁ * 1 * k₁⁻¹ * ⁅k₁, k₂ * z₂⁆ := by
-        rw [(hz₁c (k₂ * z₂)).commutator_eq]
-    _ = k₁ * 1 * k₁⁻¹ * (⁅k₁, k₂⁆ * k₂ * ⁅k₁, z₂⁆ * k₂⁻¹) := by
-        rw [commutatorElement_mul_right_eq_mul_conj]
-    _ = ⁅k₁, k₂⁆ := by
-        rw [(hz₂c k₁).commutator_eq]
-        group
-
-private lemma m4outgen_eq_top_of_mul_center {X : Type*} [Group X] (hperf : Group.IsPerfect X)
-    {K : Subgroup X} (h : ∀ x : X, ∃ k ∈ K, ∃ z ∈ Subgroup.center X, x = k * z) :
-    K = ⊤ := by
-  rw [eq_top_iff, ← hperf.commutator_eq_top, commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := h a
-  obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := h b
-  rw [m4outgen_commutator_mul_center hz₁ hz₂]
-  exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
 
 private lemma m4outgen_exists_lift {Y S : Type*} [Group Y] [Group S] {L : Subgroup Y}
     {F : Y →* S} {P : Subgroup S} (hsurj : ∀ p ∈ P, ∃ l ∈ L, F l = p) :
@@ -103,7 +78,7 @@ theorem outer_index_ge_of_generation {U : Type} [CommGroup U] [Finite U]
   have hPN : P ≤ N.map F := by rw [hNmap]; exact hgen
   have hLleN : L ≤ N := by
     have htop : N.subgroupOf L = ⊤ := by
-      refine m4outgen_eq_top_of_mul_center (X := ↥L) hperf ?_
+      refine eq_top_of_forall_eq_mul_center (X := ↥L) hperf ?_
       intro x
       have hxP : F (x : Y) ∈ P := hFP (x : Y) x.2
       have hxNF : F (x : Y) ∈ N.map F := hPN hxP

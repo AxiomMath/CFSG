@@ -7,7 +7,6 @@ public meta import CFSG.Sporadic.Schreier.TitsBasic
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public section

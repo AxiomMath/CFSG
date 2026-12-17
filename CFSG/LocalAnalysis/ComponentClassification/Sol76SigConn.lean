@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigThird
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -139,7 +141,7 @@ theorem involutionGraph_preconnected_of_mem (hK : K ∈ kStarComponents N) {S : 
   have hrank := two_le_pRank_inf_centralizer hK hS2 hSQ
   obtain ⟨a, haY, ha2⟩ := exists_orderOf_eq_two_of_pRank ((by norm_num : 1 ≤ 2).trans hrank)
   obtain ⟨F, hFY, hF, -⟩ := exists_isKleinFour_mem hrank haY ha2
-  obtain ⟨f₁, hf₁F, hf₁1⟩ := exists_mem_ne_one_of_isKleinFour hF
+  obtain ⟨f₁, hf₁F, hf₁1⟩ := exists_ne_one_of_isKleinFour hF
   obtain ⟨f₂, hf₂F, hf₂z⟩ := exists_not_mem_zpowers_of_isKleinFour hF hf₁F
   have hf₂1 : f₂ ≠ 1 := fun h => hf₂z (by rw [h]; exact one_mem _)
   have hs : ∃ s ∈ K ⊓ centralizer (S : Set G), orderOf s = 2 ∧ s * u ∉ oddCoreIn K := by
@@ -153,9 +155,9 @@ theorem involutionGraph_preconnected_of_mem (hK : K ∈ kStarComponents N) {S : 
           rw [mul_inv_eq_one] at h'
           rw [← h']
           exact mem_zpowers f₁)
-        exact hnot _ (orderOf_eq_two_of_isKleinFour hF (mul_mem hf₁F (inv_mem hf₂F)) h121) h12
-      · exact ⟨f₂, hFY hf₂F, orderOf_eq_two_of_isKleinFour hF hf₂F hf₂1, h₂⟩
-    · exact ⟨f₁, hFY hf₁F, orderOf_eq_two_of_isKleinFour hF hf₁F hf₁1, h₁⟩
+        exact hnot _ (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF (mul_mem hf₁F (inv_mem hf₂F)) h121) h12
+      · exact ⟨f₂, hFY hf₂F, Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hf₂F hf₂1, h₂⟩
+    · exact ⟨f₁, hFY hf₁F, Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hf₁F hf₁1, h₁⟩
   obtain ⟨s, hsY, hs2, hsu⟩ := hs
   obtain ⟨u₀, hu₀⟩ := vert u hu hu2
   obtain ⟨s₀, hs₀⟩ := vert s hsY hs2
@@ -169,14 +171,14 @@ theorem involutionGraph_preconnected_of_mem (hK : K ∈ kStarComponents N) {S : 
     ·
       have hvQ : (v.1 : G) ∈ coreActionKernel K := by
         have hv : (v.1 : G) = ((v.1 : G) * u) * u := by
-          rw [mul_assoc, ← sq, (Sig.sq_eq_one_of_orderOf_eq_two hu2),
+          rw [mul_assoc, ← sq, (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hu2),
             mul_one]
         rw [hv]
         exact mul_mem (hOQ htu) huQ
       have hsv : s * (v.1 : G) ∉ oddCoreIn K := fun h => hsu (by
         have := mul_mem h htu
         rwa [mul_assoc, ← mul_assoc (v.1 : G), ← sq,
-          (Sig.sq_eq_one_of_orderOf_eq_two hv2), one_mul]
+          (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hv2), one_mul]
           at this)
       have hs₀v : (CFSG.Assembly.involutionGraph ↥(K ⊓ centralizer (S : Set G))).Reachable s₀ v :=
         hjoin s₀ v hvQ (by rw [hs₀]; exact hsv)

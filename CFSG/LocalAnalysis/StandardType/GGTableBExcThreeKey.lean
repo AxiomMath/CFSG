@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeModel
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -357,7 +359,7 @@ theorem card_mul_fixAllCard_lt {T B₁ B₂ B₃ B₄ K₁ : ℕ}
             rfl
           rw [hy, e, fixCard_sq ρ F (by rw [← map_pow]; exact
             (by rw [← map_one SemidirectProduct.inl]; congr 1; exact
-              CFSG.RankThree.CentralCover.pow_eq_one_of_zmod _))]
+              pow_eq_one_zmod _))]
           exact h₃ i
       calc Nat.card A * fixAllCard ρ F A ≤ 3 * B₃ := Nat.mul_le_mul hcardA hfix
         _ < T := hT₃
@@ -368,7 +370,7 @@ theorem fixCard_inl_le_of_rot {v : Multiplicative (Fin n → ZMod 3)} {B : ℕ} 
     (h : fixCard ρ F (SemidirectProduct.inl ((shiftAut π ^ k) (v ^ e))) ≤ B) :
     fixCard ρ F (SemidirectProduct.inl v) ≤ B := by
   have h3 : (SemidirectProduct.inl v : Model π hπ) ^ 3 = 1 := by
-    rw [← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   have h1 : fixCard ρ F (SemidirectProduct.inl v) =
       fixCard ρ F ((SemidirectProduct.inl v : Model π hπ) ^ e) := by
     rcases he with rfl | rfl

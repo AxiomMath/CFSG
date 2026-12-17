@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.GH74.GLS.Stage1.Thm6.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -64,31 +67,6 @@ theorem exists_invariant_sylow [Finite G] {H A : Subgroup G} (hA : IsPGroup 2 A)
     rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
     rfl
 
-theorem eq_one_or_eq_of_mem_zpowers {x y : G} (hx : x * x = 1) (hy : y ∈ zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have hsq : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hx]
-    simp
-  · right
-    rw [zpow_add, zpow_mul, zpow_one, zpow_two, hx]
-    simp
-
-theorem isPGroup_zpowers_of_mul_self_eq_one {s : G} (hs : s * s = 1) : IsPGroup 2 ↥(zpowers s) := by
-  intro g
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  rcases eq_one_or_eq_of_mem_zpowers hs g.2 with h | h <;> rw [Subgroup.coe_pow, h] <;>
-    simp [pow_two, hs]
-
-theorem isPGroup_zpowers_of_pow_eq_one [Finite G] {a : G} {n : ℕ} (h : a ^ (2 ^ n) = 1) :
-    IsPGroup 2 ↥(zpowers a) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 theorem exists_mem_of_mem_sup_zpowers {S : Subgroup G} {s : G} (hs : s * s = 1)
     (hSs : ∀ a ∈ S, s * a * s⁻¹ ∈ S) {n : G} (hn : n ∈ zpowers s ⊔ S) :
     ∃ c ∈ S, n = c ∨ n = c * s := by
@@ -122,32 +100,6 @@ theorem exists_mem_of_mem_sup_zpowers {S : Subgroup G} {s : G} (hs : s * s = 1)
       exact ⟨a, ha, Or.inl rfl⟩
   exact hle hn
 
-theorem mem_closure_pair {s x t : G} (hs : s * s = 1) (hx : x * x = 1) (hsx : s * x = x * s)
-    (ht : t ∈ closure ({s, x} : Set G)) : t = 1 ∨ t = s ∨ t = x ∨ t = s * x := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have h_sp : s * (s * x) = x := by rw [← mul_assoc, hs, one_mul]
-  have h_xs : x * s = s * x := hsx.symm
-  have h_xp : x * (s * x) = s := by rw [← mul_assoc, ← hsx, mul_assoc, hx, mul_one]
-  have h_ps : s * x * s = x := by rw [mul_assoc, ← hsx, ← mul_assoc, hs, one_mul]
-  have h_px : s * x * x = s := by rw [mul_assoc, hx, mul_one]
-  have h_pp : s * x * (s * x) = 1 := by rw [← mul_assoc, h_ps, hx]
-  induction ht using Subgroup.closure_induction with
-  | mem z hz =>
-    rcases hz with hz | hz
-    · rw [hz]; exact Or.inr (Or.inl rfl)
-    · rw [hz]; exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul a b _ _ ha hb =>
-    rcases ha with ha | ha | ha | ha <;> rcases hb with hb | hb | hb | hb <;> rw [ha, hb] <;>
-      simp [hs, hx, h_sp, h_xs, h_xp, h_ps, h_px, h_pp]
-  | inv a _ ha =>
-    rcases ha with ha | ha | ha | ha <;> rw [ha]
-    · simp
-    · rw [hsinv]; simp
-    · rw [hxinv]; simp
-    · rw [mul_inv_rev, hsinv, hxinv, h_xs]; simp
-
 theorem fusion_of_centralizer [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) {s x : G}
     (hs : s * s = 1) (hx : x * x = 1) (hsx : s * x = x * s) (hne : s ≠ x) (hs1 : s ≠ 1)
     (hx1 : x ≠ 1) (hxS : x ∈ S) (hSs : ∀ a ∈ S, s * a * s⁻¹ ∈ S)
@@ -162,7 +114,7 @@ theorem fusion_of_centralizer [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) {s
   set V : Subgroup G := closure ({s, x} : Set G) with hVdef
   have hsV : s ∈ V := subset_closure (Or.inl rfl)
   have hxV : x ∈ V := subset_closure (Or.inr rfl)
-  have hV := fun t (ht : t ∈ V) => mem_closure_pair hs hx hsx ht
+  have hV := fun t (ht : t ∈ V) => eq_of_mem_closure_pair hs hx hsx ht
   have hsN : s ∈ normalizer (S : Set G) := by
     rw [mem_normalizer_iff]
     intro h
@@ -194,7 +146,7 @@ theorem fusion_of_centralizer [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) {s
     · exact hc₀ (h ▸ one_mem _)
     · have : s ∈ S := h ▸ hc₀S
       have := hC s this rfl
-      rcases eq_one_or_eq_of_mem_zpowers hx this with h1 | h1
+      rcases mem_zpowers_involution hx this with h1 | h1
       · exact hs1 h1
       · exact hne h1
     · exact hc₀ (h ▸ mem_zpowers x)
@@ -203,7 +155,7 @@ theorem fusion_of_centralizer [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) {s
         have := mul_mem h' (inv_mem hxS)
         rwa [mul_inv_cancel_right] at this
       have := hC s hsS rfl
-      rcases eq_one_or_eq_of_mem_zpowers hx this with h1 | h1
+      rcases mem_zpowers_involution hx this with h1 | h1
       · exact hs1 h1
       · exact hne h1
   have hnil : Group.IsNilpotent T := IsPGroup.isNilpotent hTp
@@ -213,7 +165,7 @@ theorem fusion_of_centralizer [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) {s
     refine lt_top_iff_ne_top.mpr fun h => hc₀V ?_
     have : (⟨c₀, hST hc₀S⟩ : T) ∈ V' := by rw [h]; exact mem_top _
     exact this
-  obtain ⟨n, hn, hnV'⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp (hNC V' hV'top)).2
+  obtain ⟨n, hn, hnV'⟩ := (lt_iff_le_and_exists_mem_notMem.mp (hNC V' hV'top)).2
   have hnV : (n : G) ∉ V := fun h => hnV' h
   have hconj : ∀ t ∈ V, (n : G) * t * (n : G)⁻¹ ∈ V ∧ (n : G)⁻¹ * t * n ∈ V := by
     intro t ht

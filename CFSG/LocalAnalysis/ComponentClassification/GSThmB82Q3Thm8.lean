@@ -136,7 +136,7 @@ theorem exists_conj_b_of_three (hS : SchreierFor Blueprint.Catalog) (hPsi : GS82
     c.s.y
   have hxP : ∀ w ∈ c.s.h.P, c.s.h.x * w * c.s.h.x⁻¹ ∈ c.s.h.P := fun w hw =>
     mem_inf.mpr ⟨mul_mem (mul_mem hxS (mem_inf.mp hw).1) (inv_mem hxS),
-      X81.conj_mem_coreActionKernel (c.s.h.S_le_normalizer hxS) (mem_inf.mp hw).2⟩
+      UnbalancedLayer.conj_mem_coreActionKernel (c.s.h.S_le_normalizer hxS) (mem_inf.mp hw).2⟩
   obtain ⟨j, d, hdP, hd2, hdb, hdx, hu⟩ := exists_central_of_dihedral hx hxP c.hbB c.hbP c.hbb
     c.b_ne_one hBx (c.s.h.orderOf_eq_two_pow_of_mem_S (mul_mem hxS c.hbS))
   have hda : d = c.s.h.a := by

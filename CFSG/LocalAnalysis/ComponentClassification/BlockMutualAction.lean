@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFactorContainment
 public import CFSG.LocalAnalysis.ComponentClassification.BlockProductFusion
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionOddIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem commutator_le_core {G : Type*} [Group G] [Finite G]
     have hne : second ≠ UniversalOrbitBlock.conjugate second preimage := by
       intro hequal
       apply hnotNormalizes
-      apply (CommutingComponentFamily.normalizer_iff_conjugate_eq image member).mpr
+      apply (mem_normalizer_iff_map_eq image member).mpr
       exact hconjugateEq.trans (congrArg (fun candidate : Subgroup G => UniversalOrbitBlock.conjugate candidate actor)
         hequal.symm)
     have hcommutes := UniversalOrbitBlock.block_commutes component heven huniversal second hsecond

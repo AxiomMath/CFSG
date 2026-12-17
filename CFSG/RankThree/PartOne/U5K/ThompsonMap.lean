@@ -85,9 +85,6 @@ section Rm
 variable {G : Type} [Group G] [Finite G] {Â : Type} [Group Â] {N : Subgroup G} {ρ : ↥N →* Â}
 
 omit [Finite G] in
-theorem pushingUpS_le (T : Subgroup G) : pushingUpS T ≤ T := inf_le_left
-
-omit [Finite G] in
 theorem injective_comp_subtype {T : Subgroup G}
     (hinj : ∀ t ∈ T, ∀ ht : t ∈ N, ρ ⟨t, ht⟩ = 1 → t = 1) :
     Function.Injective (ρ.comp (T.subgroupOf N).subtype) := by
@@ -117,11 +114,11 @@ theorem rm_zOf {T : Subgroup G} (hTN : T ≤ N)
     (hinj : ∀ t ∈ T, ∀ ht : t ∈ N, ρ ⟨t, ht⟩ = 1 → t = 1) :
     rm N ρ (zOf (pushingUpS T)) = zOf (pushingUpS (rm N ρ T)) := by
   obtain ⟨hS, h2⟩ := rm_pushingUpS (ρ := ρ) hTN hinj
-  have hSN : pushingUpS T ≤ N := (pushingUpS_le T).trans hTN
+  have hSN : pushingUpS T ≤ N := (CGT.PushingUp.pushingUpS_le T).trans hTN
   set S := pushingUpS T with hSdef
   have hSt : (S.subgroupOf N).map N.subtype = S := Subgroup.map_subgroupOf_eq_of_le hSN
   have hinjS : Function.Injective (ρ.comp (S.subgroupOf N).subtype) :=
-    injective_comp_subtype (ρ := ρ) fun t ht htN => hinj t (pushingUpS_le T ht) htN
+    injective_comp_subtype (ρ := ρ) fun t ht htN => hinj t (CGT.PushingUp.pushingUpS_le T ht) htN
   have hinjN : Function.Injective (N.subtype.comp (S.subgroupOf N).subtype) :=
     N.subtype_injective.comp (S.subgroupOf N).subtype_injective
   have h3 : (zOf S).subgroupOf N = zOf (S.subgroupOf N) := by

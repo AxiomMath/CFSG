@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.O8OuterCheck
 public import Certificates.Kernel.OmegaEight.Bridge3009
 public import Certificates.Kernel.OmegaEight.Outer450003K
-public import Certificates.Certificate3119
+public import Certificates.Data.CFSGNative.J1.Certificate
 
 public section
 
@@ -45,9 +45,5 @@ end CertificateChecks.KernelO8
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.EvenSporadicStandard.Co3Std.CentT in
-theorem certificate450003 : o8OuterCentCheck () = true :=
-  KernelO8.o8OuterCent_k
 
 end Certificates

@@ -155,3 +155,35 @@ noncomputable def lift {G : Type*} [Group G] (l : List (Word k)) (f : Fin k → 
   PresentedGroup.toGroup.of _
 
 end CFSG.Walter.J1Recog
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.CX
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem subgroupOf_map_subtype_self {K : Subgroup G} (H : Subgroup ↥K) :
+    (H.map K.subtype).subgroupOf K = H := by
+  ext x
+  rw [Subgroup.mem_subgroupOf]
+  exact Subgroup.mem_map_iff_mem K.subtype_injective
+
+end CFSG.ClassicalInvolution.Asc77.CX
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section8
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
+
+omit [Finite G] in
+public theorem le_normalizer_of_subgroupOf {N K : Subgroup G} (hNM : N ≤ M) (hKM : K ≤ M)
+    (h : N.subgroupOf M ≤ Subgroup.normalizer (K.subgroupOf M : Set ↥M)) :
+    N ≤ Subgroup.normalizer (K : Set G) := by
+  have h' : N.subgroupOf M ≤ (Subgroup.normalizer (K : Set G)).subgroupOf M := by
+    intro x hx
+    have hx' := h hx
+    rwa [← Subgroup.subgroupOf_normalizer_eq hKM] at hx'
+  intro x hx
+  have hxN : (⟨x, hNM hx⟩ : ↥M) ∈ N.subgroupOf M := hx
+  exact Subgroup.mem_subgroupOf.mp (h' hxN)
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section8

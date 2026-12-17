@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7DRS
 public import CFSG.ClassicalInvolution.Asc77.AscT7BMu23
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenSubStab
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenClique
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_cent_ne {K K' : Subgroup G} {z : G} (hs : Hyp23Setting p f Ω K K
   obtain ⟨x₀, hx₀, o₀⟩ := AscP1Nine3.exists_orderOf_four_of_four_le hs'.hz inf_le_left h2
     (by rw [← hRW]; exact h4)
   have hzdW : g * z * g⁻¹ ∈ W := by
-    rw [← T7A.sq_eq_of_orderOf_four hs'.hz hx₀.1 o₀]
+    rw [← Uniform.U4.mul_self_eq_of_orderOf_four hs'.hz hx₀.1 o₀]
     exact W.mul_mem hx₀.2 hx₀.2
   obtain ⟨S₁, R₁, R₁', hWS₁, hR₁, hR₁', hR₁S, hR₁'S⟩ := exists_sylow_frame hs' hW hzdW
   have hK₁' : conjSub g K' ∈ Ω := hΩ.conjInvariant g K' hs.hK'.1

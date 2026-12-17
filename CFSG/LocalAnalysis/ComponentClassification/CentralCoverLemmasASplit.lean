@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.ComponentClassification.CentralCover
 open Subgroup
 
 variable {E M : Type*} [Group E] [Group M]
-
-private theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {x y : G}
-    (hx : orderOf x = 2) (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  classical
-  have hfin : IsOfFinOrder x := orderOf_pos_iff.mp (by rw [hx]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hx] at hy
-  simp only [Finset.mem_image, Finset.mem_range] at hy
-  obtain ⟨k, hk, rfl⟩ := hy
-  interval_cases k <;> simp
 
 theorem central_double_cover_splits_over_perfect_factor_from_involution_fusion [Finite E]
     [Finite M] (π : E →* M) (hπ : Function.Surjective π) {t : E} (hker : π.ker = zpowers t)
@@ -42,7 +35,7 @@ theorem central_double_cover_splits_over_perfect_factor_from_involution_fusion [
   have hπk : ∀ x, π x = 1 → x ∈ zpowers t := fun x hx => hker ▸ hx
   have hkerc : ∀ c ∈ zpowers t, c ∈ center E ∧ c ^ 2 = 1 := by
     intro c hc
-    rcases eq_one_or_eq_of_mem_zpowers htorder hc with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements htorder hc with h | h
     · subst h
       exact ⟨one_mem _, one_pow 2⟩
     · rw [h]
@@ -174,7 +167,7 @@ theorem central_double_cover_splits_over_perfect_factor_from_involution_fusion [
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxt, hxA⟩ := mem_inf.mp hx
-    rcases eq_one_or_eq_of_mem_zpowers htorder hxt with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements htorder hxt with h | h
     · rw [h]
       exact one_mem _
     · exact absurd (h ▸ hxA) htA

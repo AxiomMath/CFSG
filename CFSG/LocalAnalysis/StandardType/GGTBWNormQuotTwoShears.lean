@@ -200,7 +200,7 @@ theorem false_of_two_shears (hc : IsScalarQuot c S) [Nonempty κ] [Finite K] [Fi
     apply TypeA.mulAut_eq_of_forall ψ hker hperf
     intro l
     rw [← hMa l, e, map_mul, map_mul, hc.map_scalar, one_mul, map_pow, MulAut.mul_apply,
-      TypeA.induced_pow ψ ha₀ k l, hb]
+      induced_pow ψ ha₀ k l, hb]
     rfl
   have hshear : ∀ (E : S) (δ : N) (d : ↥A) (t : MulAut ↥A),
       (∀ l, c δ (ψ l) = ψ ((d : MulAut L') l)) →
@@ -281,7 +281,7 @@ theorem false_of_two_shears (hc : IsScalarQuot c S) [Nonempty κ] [Finite K] [Fi
       simpa [hd₁def, hd₂def] using this
     apply TypeA.induced_unique ψ hψ (a := d₁v ^ i * d₂v ^ k) ?_ ?_
     · intro l
-      rw [MulAut.mul_apply, TypeA.induced_pow ψ hd₂ k l, TypeA.induced_pow ψ hd₁ i, MulAut.mul_apply]
+      rw [MulAut.mul_apply, induced_pow ψ hd₂ k l, induced_pow ψ hd₁ i, MulAut.mul_apply]
     · intro l
       rw [hv]
       rfl
@@ -569,7 +569,7 @@ theorem false_of_shears (hc : IsScalarQuot c S) [Nonempty κ] [Finite K] [Finite
     apply TypeA.mulAut_eq_of_forall ψ hker hperf
     intro l
     rw [← hMa l, e, map_mul, map_mul, hc.map_scalar, one_mul, map_pow, MulAut.mul_apply,
-      TypeA.induced_pow ψ ha₀ k l, hb]
+      induced_pow ψ ha₀ k l, hb]
     rfl
   have hshearT : ∀ b ∈ Dset, ∃ t ∈ ggAutomizer (MulAut.conj : L' →* MulAut L').range A,
       t a₀ = b * a₀ ∧ ∀ b' ∈ Dset, t b' = b' := by

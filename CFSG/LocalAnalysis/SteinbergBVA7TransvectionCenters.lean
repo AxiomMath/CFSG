@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SteinbergBQRankOneChainIrreducible
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,20 +15,9 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 namespace BinaryTransvection
 
-theorem add_self_eq_zero (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem zmodTwo_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a
-  decide
-
-theorem zmodTwo_eq_zero_of_ne_one {a : ZMod 2} (h : a ≠ 1) : a = 0 := by
-  revert a
-  decide
-
 theorem exists_eq_one_of_ne_zero {f : Dual (ZMod 2) V} (hf : f ≠ 0) : ∃ x, f x = 1 := by
   obtain ⟨x, hx⟩ := DFunLike.ne_iff.1 hf
-  exact ⟨x, zmodTwo_eq_one_of_ne_zero hx⟩
+  exact ⟨x, zmod_two_eq_one hx⟩
 
 theorem id_add_smulRight_mul {u : V} {f g : Dual (ZMod 2) V} (hf : f u = 0) :
     (LinearMap.id + f.smulRight u) * (LinearMap.id + g.smulRight u) =
@@ -69,7 +60,7 @@ theorem eq_of_id_add_smulRight_eq {u v : V} {f g : Dual (ZMod 2) V} (hu : u ≠ 
     rwa [LinearMap.smulRight_apply, LinearMap.smulRight_apply, hx, one_smul] at this
   have hgx : g x = 1 := by
     by_contra hg
-    rw [zmodTwo_eq_zero_of_ne_one hg, zero_smul] at hux
+    rw [eq_zero_of_ne_one hg, zero_smul] at hux
     exact hu hux
   rw [hgx, one_smul] at hux
   subst hux
@@ -128,7 +119,7 @@ theorem mul_self_of_val_eq {n : LinearMap.GeneralLinearGroup (ZMod 2) V} {u : V}
     {f : Dual (ZMod 2) V} (hfu : f u = 0)
     (hn : (n : Module.End (ZMod 2) V) = LinearMap.id + f.smulRight u) : n * n = 1 := by
   apply Units.ext
-  rw [Units.val_mul, hn, id_add_smulRight_mul hfu, add_self_eq_zero, LinearMap.zero_smulRight,
+  rw [Units.val_mul, hn, id_add_smulRight_mul hfu, f2_add_self, LinearMap.zero_smulRight,
     add_zero, Units.val_one]
   rfl
 
@@ -191,7 +182,7 @@ theorem exists_mem_apply_eq_of_incidence {x y : V} {f g : Dual (ZMod 2) V}
     rw [LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply, hgx, one_smul]
   have h2 : (LinearMap.id + f.smulRight x : Module.End (ZMod 2) V) (x + y) = y := by
     rw [LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply, map_add, hfx, hfy,
-      zero_add, one_smul, add_comm x y, add_assoc, add_self_eq_zero, add_zero]
+      zero_add, one_smul, add_comm x y, add_assoc, f2_add_self, add_zero]
   rw [Units.val_mul, mul_apply_eq_comp, hnf, hmg, h1, h2]
 
 theorem le_of_one_way {x y : V} {f : Dual (ZMod 2) V} (hf : f ∈ centerFunctionals N x)
@@ -240,7 +231,7 @@ theorem finrank_le_of_incidence [FiniteDimensional (ZMod 2) V] {x y : V} {f : Du
     obtain ⟨a, ha, hax⟩ := exists_mem_apply_eq_of_incidence hf hfy hg hgx
     rw [← hax, finrank_centerFunctionals_eq ha]
   · push Not at h
-    exact (finrank_lt_of_one_way hf hfy fun g hg => zmodTwo_eq_zero_of_ne_one (h g hg)).le
+    exact (finrank_lt_of_one_way hf hfy fun g hg => eq_zero_of_ne_one (h g hg)).le
 
 theorem mem_of_incidence {x y : V} {g h : Dual (ZMod 2) V} (hg : g ∈ centerFunctionals N y)
     (hgx : g x = 1) (hh : h ∈ centerFunctionals N x) (hhy : h y = 0) :
@@ -264,7 +255,7 @@ theorem mem_of_incidence {x y : V} {g h : Dual (ZMod 2) V} (hg : g ∈ centerFun
     rw [hmg]
     simp [hgx]
   rw [Units.val_mul, Units.val_mul, Units.val_mul, hnh, conj_id_add_smulRight, hcomp, hmx, hn',
-    id_add_smulRight_mul_same hhx, add_comm x y, add_assoc, add_self_eq_zero, add_zero]
+    id_add_smulRight_mul_same hhx, add_comm x y, add_assoc, f2_add_self, add_zero]
 
 theorem finrank_inf_ker_eval [FiniteDimensional (ZMod 2) V] {u w : V} {f : Dual (ZMod 2) V}
     (hf : f ∈ centerFunctionals N u) (hfw : f w = 1) :
@@ -412,7 +403,7 @@ theorem binary_transvection_center_reciprocity [FiniteDimensional (ZMod 2) V]
         have hci := hcD i (by omega)
         have hci' := hcD (i + 1) hi
         exact (ih (by omega)).tail ⟨(hcenter _ hci).1, (hcenter _ hci').1, φ (c i),
-          (hcenter _ hci).2, zmodTwo_eq_one_of_ne_zero (hcφ i (by omega))⟩
+          (hcenter _ hci).2, zmod_two_eq_one (hcφ i (by omega))⟩
     have := key k le_rfl
     rwa [hck] at this
   have hpath : ∀ a b, Relation.ReflTransGen E a b →
@@ -428,7 +419,7 @@ theorem binary_transvection_center_reciprocity [FiniteDimensional (ZMod 2) V]
     rintro u hu w hw ⟨f, hf, hfw⟩
     by_contra h
     push Not at h
-    have hlt := finrank_lt_of_one_way hf hfw fun g hg => zmodTwo_eq_zero_of_ne_one (h g hg)
+    have hlt := finrank_lt_of_one_way hf hfw fun g hg => eq_zero_of_ne_one (h g hg)
     have hle := hpath w u (hconn w hw u hu)
     omega
   have htrans : ∀ u ∈ transvectionCenters N, ∀ w ∈ transvectionCenters N,

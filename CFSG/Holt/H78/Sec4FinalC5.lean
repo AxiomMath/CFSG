@@ -74,32 +74,6 @@ section Solvable
 
 variable {Δ : Type} [Finite Δ] {L : Subgroup (Equiv.Perm Δ)}
 
-theorem isSolvable_normalizer_inf_stabilizer (hL : IsNaturalSE L) (b : Δ) :
-    Group.IsSolvable ↥(Subgroup.normalizer (L : Set (Equiv.Perm Δ)) ⊓
-      stabilizer (Equiv.Perm Δ) b) := by
-  obtain ⟨n, i, e, hA⟩ := isNaturalSE_iff.mp hL
-  have : Finite L := inferInstance
-  have hLb : Group.IsSolvable ↥(stabilizer ↥L b) := by
-    obtain ⟨Q, hQ⟩ := hA.exists_sylow_le_stabilizer b
-    obtain ⟨t, hc⟩ := hA.benderType.exists_benderCore Q
-    rw [hA.stabilizer_eq_borel hQ]
-    exact hc.isSolvable_borel
-  have hout : Group.IsSolvable (Outer ↥L) := BenderType.isSolvable_outer hA.benderType
-  set X := Subgroup.normalizer (L : Set (Equiv.Perm Δ)) ⊓ stabilizer (Equiv.Perm Δ) b
-  let φ : (L.subgroupOf X) →* stabilizer (↥L) b :=
-    { toFun := fun x => ⟨⟨((x : X) : Equiv.Perm Δ), x.2⟩,
-        mem_stabilizer_iff.mpr (mem_stabilizer_iff.mp (Subgroup.mem_inf.mp (x : X).2).2)⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have hφ : Function.Injective φ := fun x y hxy => by
-    have := congrArg (fun z : stabilizer (↥L) b => ((z : ↥L) : Equiv.Perm Δ)) hxy
-    exact Subtype.ext (Subtype.ext this)
-  have : Group.IsSolvable (L.subgroupOf X) := Group.isSolvable_of_isSolvable_injective hφ
-  refine Group.isSolvable_of_ker_le_range (L.subgroupOf X).subtype
-    ((normalizerOuterHom L).comp (Subgroup.inclusion inf_le_left)) fun x hx => ?_
-  have h1 := (hL.normalizerOuterHom_eq_one_iff _).mp hx
-  exact ⟨⟨x, h1⟩, rfl⟩
-
 end Solvable
 
 end FinalC
@@ -224,7 +198,7 @@ theorem exists_dIter_le (hS : Sec4Setting G Ω) (D : C.Splitting hS) :
   have hM := C.isNaturalSE_Dv C.i
   obtain ⟨n, i, e, hA⟩ := hM.exists_isBenderAction
   obtain ⟨n₁, hn₁⟩ := (BenderType.isSolvable_outer hA.benderType).solvable
-  obtain ⟨n₂, hn₂⟩ := (FinalC.isSolvable_normalizer_inf_stabilizer C.isNaturalSE_N C.bγ).solvable
+  obtain ⟨n₂, hn₂⟩ := (IsNaturalSE.isSolvable_normalizer_inf_stabilizer C.isNaturalSE_N C.bγ).solvable
   set Cv := Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G)
   let f₁ : Cv →* Outer ↥(C.Dv.M C.i) := (normalizerOuterHom (C.Dv.M C.i)).comp
     ((C.piM hS).codRestrict _ (C.piM_mem_normalizer hS))
@@ -273,7 +247,7 @@ omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 theorem centralizer_le_stabilizer (v : G) :
     Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) ≤
       stabilizer G (fixSet Ω (Subgroup.zpowers v)) := fun _ hc =>
-  mem_stabilizer_iff.mpr (smul_fixSet_zpowers_of_mem_centralizer hc)
+  mem_stabilizer_iff.mpr (smul_fixSet_eq_of_mem_centralizer hc)
 
 theorem piPhi_eq_piM (hS : Sec4Setting G Ω)
     (g : Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G)) :

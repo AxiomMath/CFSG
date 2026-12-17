@@ -5,6 +5,7 @@ public import Mathlib.Tactic.Group
 import CFSG.GroupTheory.CommuteOfSqEqOne
 import TauCeti.Algebra.Group.Subgroup.ZPowers
 import TauCeti.GroupTheory.Index.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem elab_closure_insert {x₁ x₂ x₃ x₄ f : G}
 
 theorem le_centralizer_of_mul_self {E : Subgroup G} (hE : ∀ x ∈ E, x * x = 1) {y : G}
     (hy : y ∈ E) : E ≤ Subgroup.centralizer {y} := fun x hx =>
-  Subgroup.mem_centralizer_singleton_iff.mpr <| commute_of_sq_eq_one ((sq x).trans (hE x hx))
+  Subgroup.mem_centralizer_singleton_iff.mpr <| mul_comm_of_sq ((sq x).trans (hE x hx))
     ((sq y).trans (hE y hy)) ((sq _).trans (hE _ (mul_mem hx hy)))
 
 theorem exists_elab_of_conj {y y' g : G} {n : ℕ} (h : y = g⁻¹ * y' * g)

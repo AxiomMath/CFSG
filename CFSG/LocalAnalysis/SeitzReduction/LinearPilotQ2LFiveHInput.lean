@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCMatch
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveEEnd
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveESwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBFinal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

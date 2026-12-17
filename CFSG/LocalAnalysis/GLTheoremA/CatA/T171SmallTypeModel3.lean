@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XInner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeDefs
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Defs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -23,7 +24,7 @@ theorem commutator_eq_of_isDirectZpowersInf {Ω : Type} [Group Ω] {B L T : Subg
   have hAZ : CFSG.LocalAnalysis.GLTheoremA.I114.ElemCommute (B ⊓ L)
       (Subgroup.zpowers x) := by
     intro a ha z hz
-    exact isElemAbelian_commute hB ha.1 ((Subgroup.zpowers_le.2 hxB) hz)
+    exact RankThreeUC.S15.tiPair_comm hB ha.1 ((Subgroup.zpowers_le.2 hxB) hz)
   refine le_antisymm ?_ (Subgroup.commutator_mono le_rfl inf_le_left)
   refine Subgroup.commutator_le.2 fun t ht b hb => ?_
   have hb' : b ∈ (B ⊓ L) ⊔ Subgroup.zpowers x := by
@@ -108,8 +109,8 @@ theorem twoLocal_range {Ω : Type} [Group Ω] [Finite Ω] {B L T : Subgroup Ω} 
       rw [eq_bot_iff]
       exact (Subgroup.commutator_mono hDAZ le_rfl).trans (le_of_eq hZA)
     have hAp : IsPGroup 3 (B ⊓ L : Subgroup Ω) :=
-      isPGroup_of_isElemAbelian
-        (isElemAbelian_mono hB (inf_le_left : (B ⊓ L : Subgroup Ω) ≤ B))
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian
+        (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB (inf_le_left : (B ⊓ L : Subgroup Ω) ≤ B))
     have hcop : Nat.Coprime (Nat.card ↥(B ⊓ L)) (Nat.card ↥T) :=
       IsPGroup.coprime_card_of_ne 3 2 (by norm_num) (B ⊓ L) T hAp hT2
     have hAT : (B ⊓ L) ≤ Subgroup.normalizer (T : Set Ω) := fun a ha => hBT ha.1

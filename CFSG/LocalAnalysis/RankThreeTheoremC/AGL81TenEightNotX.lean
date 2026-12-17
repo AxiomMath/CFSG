@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.Eleven
 public import CFSG.Quasithin.Background.C41PfE
 import CFSG.LocalAnalysis.GLTheoremA.S8.Close
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem aglCovers_d1KBar_of_pComponent_le {p : ℕ} [Fact p.Prime] {M H N : Subg
   unfold AGLCovers d1KBar
   refine iSup₂_le fun L hL => ?_
   obtain ⟨Y', hY', hYL⟩ := CFSG.LocalAnalysis.ComponentInitial.exists_isPComponent_of_isComponent
-    p (isComponent_of_isComponentOf_top'' hL.1)
+    p (fstar_isComponent_of_open hL.1)
   have hYL' : Y'.map (QuotientGroup.mk' (primeComplementCore (G := H) p)) = L := hYL
   have hYY : (Y'.map H.subtype).subgroupOf H = Y' :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _

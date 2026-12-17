@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.StructureLie.TransvectionIrreduci
 import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -55,7 +58,7 @@ theorem exists_rep_data_of_setting (h : Setting M L V s) (hV2 : ∀ v ∈ V, v *
     rw [mul_inv_cancel, hcls1] at this
     exact eq_neg_of_add_eq_zero_right this.symm
   let cu : ↥M → ↥U → ↥U := fun m u =>
-    ⟨(m : G) * u * (m : G)⁻¹, conj_mem_of_le_normalizer h.normU m.2 u.2⟩
+    ⟨(m : G) * u * (m : G)⁻¹, Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normU m.2 u.2⟩
   have hρcu : ∀ m u, (ρ m : W →ₗ[ZMod 2] W) (cls u) = cls (cu m u) := fun m u =>
     hact m u (cu m u) rfl
   have hC : ∀ c : ↥M, (c : G) ∈ centralizer (V : Set G) → ρ c = 1 := by
@@ -90,7 +93,7 @@ theorem exists_rep_data_of_setting (h : Setting M L V s) (hV2 : ∀ v ∈ V, v *
     intro T _ hCT x hxT hxn
     have hTM : T.map M.subtype ≤ M := Subgroup.map_subtype_le T
     have hMT : M ≤ normalizer ((T.map M.subtype : Subgroup G) : Set G) := by
-      apply le_normalizer_of_conj_mem
+      apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
       rintro g hg _ ⟨k, hk, rfl⟩
       exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem k hk _, rfl⟩
     have hCT' : M ⊓ centralizer (V : Set G) ≤ T.map M.subtype := by
@@ -170,9 +173,9 @@ theorem exists_rep_data_of_setting (h : Setting M L V s) (hV2 : ∀ v ∈ V, v *
       ⟨hc.1, by rw [(hker ⟨c, hc.1⟩).mpr hc]; exact P.zero_mem⟩
     have hWU : Wp ≤ U := fun g hg => hg.1
     have hLW : L ≤ normalizer (Wp : Set G) := by
-      apply le_normalizer_of_conj_mem
+      apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
       rintro l hl g ⟨hg, hpg⟩
-      have hmem : l * g * l⁻¹ ∈ U := conj_mem_of_le_normalizer h.normU (h.le hl) hg
+      have hmem : l * g * l⁻¹ ∈ U := Quasithin.SzR1.MNU.Norm.conj_mem_Q h.normU (h.le hl) hg
       refine ⟨hmem, ?_⟩
       have := hP ⟨l, h.le hl⟩ _ hpg
       rw [hρcu] at this
@@ -202,7 +205,7 @@ theorem exists_rep_data_of_setting (h : Setting M L V s) (hV2 : ∀ v ∈ V, v *
       rw [hv]
       show _ = (u : G) * ((s : G) * u * (s : G)⁻¹)⁻¹
       simp only [commutatorElement_def]; group)
-    rw [e, hadd, hclsinv, ← hρcu, zmod2_neg]
+    rw [e, hadd, hclsinv, ← hρcu, neg_eq_self']
   have hexists : ∃ u1 : ↥U, (ρ s' : W →ₗ[ZMod 2] W) (cls u1) ≠ cls u1 := by
     by_contra hcon
     push Not at hcon
@@ -218,7 +221,7 @@ theorem exists_rep_data_of_setting (h : Setting M L V s) (hV2 : ∀ v ∈ V, v *
     intro h0
     apply hu1
     have := eq_neg_of_add_eq_zero_right h0
-    rw [this, zmod2_neg]
+    rw [this, neg_eq_self']
   have hrange : ∀ w : W, w + (ρ s' : W →ₗ[ZMod 2] W) w = 0 ∨
       w + (ρ s' : W →ₗ[ZMod 2] W) w = w0 := by
     intro w

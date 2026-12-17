@@ -54,13 +54,9 @@ theorem oTwoRes_top_eq_top {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G
     exact hab ((Subgroup.mem_center_iff.mp (by rw [hcenter]; trivial) b).symm)
   · exact hM
 
-theorem exists_noncomm_of_sec3Setting {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
-    (h : Sec3Setting G t L) : ∃ a b : G, a * b ≠ b * a :=
-  sec4_nonabelian h
-
 theorem mem_oTwoRes_top_of_sec3Setting {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
     (h : Sec3Setting G t L) (x : G) : x ∈ oTwoRes (⊤ : Subgroup G) := by
-  rw [oTwoRes_top_eq_top h.simple (exists_noncomm_of_sec3Setting h)]
+  rw [oTwoRes_top_eq_top h.simple (sec4_nonabelian h)]
   exact Subgroup.mem_top x
 
 end CFSG.OddStandard.SmallF3.Omega

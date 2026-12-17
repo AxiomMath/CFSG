@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5C
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -47,7 +49,7 @@ theorem exists_L_of_det_one {m : Subgroup.normalizer (V : Set G)}
   obtain ⟨y, hyL, μ, hμ0, hμ2, hmy⟩ := h.exists_eq_smul_conj_ch625 m hmL hm
   rw [hdet] at hμ2
   have hμ1 : μ = 1 := by
-    have h3 := pow_three_ch625 hK hμ0
+    have h3 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hμ0
     have e : μ ^ 3 = μ ^ 2 * μ := pow_succ μ 2
     rw [e, hμ2, one_mul] at h3
     exact h3
@@ -56,7 +58,7 @@ theorem exists_L_of_det_one {m : Subgroup.normalizer (V : Set G)}
 omit [Finite G] h in
 theorem conjAct_mem_autOn_MV {m : G} (hm : m ∈ ch6MV M V) :
     conjAct V ⟨m, hm.2⟩ ∈ autOn (ch6MV M V) V :=
-  mem_autOn_iff.mpr ⟨⟨m, hm.2⟩, hm, rfl⟩
+  Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨m, hm.2⟩, hm, rfl⟩
 
 theorem isLin625_inv {m : Subgroup.normalizer (V : Set G)} (hm : h.IsLin625 m) :
     h.IsLin625 m⁻¹ := by
@@ -77,7 +79,7 @@ theorem det625_eq_one_of_lin
       ↥(autOn (ch6MV M V) V)) : MulAut ↥V) = conjAct V (mm * mm) := by
     simp [pow_two, map_mul]
   rw [e] at hsq
-  obtain ⟨y, hyL, hy⟩ := mem_autOn_iff.mp hsq
+  obtain ⟨y, hyL, hy⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hsq
   have hyy := h.isLin625_and_det_of_mem_L y hyL
   have hdet : h.det625 (mm * mm) = 1 := by
     have := h.conj_eq_of_conjAct_eq hy
@@ -86,7 +88,7 @@ theorem det625_eq_one_of_lin
     exact hyy.2
   rw [h.det625_mul_of_lin hlin] at hdet
   have hne := h.det625_ne_zero mm (h.normal hm.1)
-  have h3 := pow_three_ch625 hK hne
+  have h3 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hne
   have e3 : h.det625 mm ^ 3 = (h.det625 mm * h.det625 mm) * h.det625 mm := by ring
   rw [e3, hdet, one_mul] at h3
   exact h3
@@ -104,11 +106,11 @@ theorem det625_eq_of_not_lin
   have hfinv : ∀ (c : h.data.K) w, h.data.conj mm⁻¹ (c • w) = c ^ 2 • h.data.conj mm⁻¹ w := by
     intro c w
     apply (h.data.conj mm).injective
-    rw [h.conj_conj_inv_ch625, hf, h.conj_conj_inv_ch625, sq_sq_ch625 hK]
+    rw [h.conj_conj_inv_ch625, hf, h.conj_conj_inv_ch625, sq_sq_eq hK]
   have hnlin : h.IsLin625 ⟨m' * m⁻¹, hninM.2⟩ := by
     intro c w
     have e : (⟨m' * m⁻¹, hninM.2⟩ : Subgroup.normalizer (V : Set G)) = mm' * mm⁻¹ := rfl
-    rw [e, h.data.conj_mul, h.data.conj_mul, hfinv, hf', sq_sq_ch625 hK]
+    rw [e, h.data.conj_mul, h.data.conj_mul, hfinv, hf', sq_sq_eq hK]
   have h1 := h.det625_eq_one_of_lin hidx hninM hnlin
   have e : mm' = (⟨m' * m⁻¹, hninM.2⟩ : Subgroup.normalizer (V : Set G)) * mm := by
     apply Subtype.ext
@@ -133,13 +135,13 @@ theorem relIndex_le_two_of_det_eq_one (h331 : Stmt3_3_1) (h615 : Stmt6_1_5)
   set τ : ↥K' := ⟨conjAct V ⟨t₀, ht₀M.2⟩, conjAct_mem_autOn_MV ht₀M⟩ with hτ
   have hcases : ∀ φ : ↥K', φ ∈ H' ∨ φ⁻¹ * τ ∈ H' := by
     rintro ⟨φ, hφ⟩
-    obtain ⟨m, hmM, rfl⟩ := mem_autOn_iff.mp hφ
+    obtain ⟨m, hmM, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
     have hmM' : (m : G) ∈ ch6MV M V := hmM
     by_cases hlin : h.IsLin625 m
     · left
       obtain ⟨y, hyL, hy⟩ := h.exists_L_of_det_one (h.normal hmM'.1) hlin (hall m hmM' hlin)
       rw [Subgroup.mem_subgroupOf]
-      exact mem_autOn_iff.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
+      exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
     · right
       have hfm := (h.semilinear_cases_ch625 m (h.normal hmM'.1)).resolve_left hlin
       have hft := (h.semilinear_cases_ch625 ⟨t₀, ht₀M.2⟩ (h.normal ht₀M.1)).resolve_left ht₀
@@ -149,16 +151,16 @@ theorem relIndex_le_two_of_det_eq_one (h331 : Stmt3_3_1) (h615 : Stmt6_1_5)
       have hfminv : ∀ (c : h.data.K) w, h.data.conj m⁻¹ (c • w) = c ^ 2 • h.data.conj m⁻¹ w := by
         intro c w
         apply (h.data.conj m).injective
-        rw [h.conj_conj_inv_ch625, hfm, h.conj_conj_inv_ch625, sq_sq_ch625 hK]
+        rw [h.conj_conj_inv_ch625, hfm, h.conj_conj_inv_ch625, sq_sq_eq hK]
       have hnlin : h.IsLin625 n := by
         intro c w
-        rw [hn, h.data.conj_mul, h.data.conj_mul, hft, hfminv, sq_sq_ch625 hK]
+        rw [hn, h.data.conj_mul, h.data.conj_mul, hft, hfminv, sq_sq_eq hK]
       obtain ⟨y, hyL, hy⟩ := h.exists_L_of_det_one (h.normal hnM.1) hnlin (hall n hnM hnlin)
       rw [Subgroup.mem_subgroupOf]
       have e : ((⟨conjAct V m, hφ⟩ : ↥K')⁻¹ * τ : ↥K').1 = conjAct V n := by
         simp [hτ, hn, map_mul, map_inv]
       rw [e]
-      exact mem_autOn_iff.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
+      exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
   have hsurj : Function.Surjective (fun b : Bool =>
       if b then (QuotientGroup.mk τ : ↥K' ⧸ H') else (QuotientGroup.mk 1 : ↥K' ⧸ H')) := by
     intro q
@@ -222,7 +224,7 @@ theorem exists_MV_basis_of_scalar {s : G} (hsM : s ∈ ch6MV M V) {μ : h.data.K
   have hμ2 : μ ^ 2 ≠ 1 := by
     intro h1
     apply hμ1
-    have := sq_sq_ch625 hK μ
+    have := sq_sq_eq hK μ
     rw [h1, one_pow] at this
     exact this.symm
   have hμ2' : μ ^ 2 ≠ μ := by
@@ -236,7 +238,7 @@ theorem exists_MV_basis_of_scalar {s : G} (hsM : s ∈ ch6MV M V) {μ : h.data.K
         (Ne.symm hμ1) hμ2' with h1 | h1 | h1
     · exact ⟨0, by rw [h1]; ring⟩
     · exact ⟨1, by rw [h1, pow_one]⟩
-    · exact ⟨2, by rw [h1, ← pow_mul]; norm_num; exact pow_four_ch625 hK μ⟩
+    · exact ⟨2, by rw [h1, ← pow_mul]; norm_num; exact pow_four_eq_self hK μ⟩
   obtain ⟨k, hk⟩ := key
   set ν := μ ^ k with hν
   have hν0 : ν ≠ 0 := pow_ne_zero k hμ0

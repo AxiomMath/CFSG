@@ -130,10 +130,10 @@ theorem not_alt8_of_outerFusion {X : Type} [Group X] [Finite X] {z : X} (hz2 : z
   rcases hnum with ⟨hk1, -, -⟩ | ⟨-, hS96, -⟩
   · obtain ⟨b, hbmem, hb2, hb1, hconj⟩ := hF
     obtain ⟨c', hc', rfl⟩ := Subgroup.mem_map.1 hbmem
-    have hsupp : (σ z).support.card = 2 := by
+    have hsupp : (σ z).supportFinset.card = 2 := by
       rw [← sum_cycleType, hcyc, hk1]
       simp
-    obtain ⟨a, a', haa, hτ⟩ := card_support_eq_two.1 hsupp
+    obtain ⟨a, a', haa, hτ⟩ := card_supportFinset_eq_two.1 hsupp
     have hne : σ (c' : X) ≠ 1 := by
       intro h1
       have h2 := hKψ c' h1

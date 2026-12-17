@@ -113,9 +113,9 @@ theorem sign_μ_generator [Fact p.Prime] (hp2 : p ≠ 2) (g : (ZMod p)ˣ)
         rw [← map_zpow, μ_apply]
       rw [this, hk]
       simp
-  have hsupp : (μ p g).support = Finset.univ.erase 0 := by
+  have hsupp : (μ p g).supportFinset = Finset.univ.erase 0 := by
     ext y
-    simp [Equiv.Perm.mem_support, hmove]
+    simp [Equiv.Perm.mem_supportFinset_iff, hmove]
   rw [hcyc.sign, hsupp, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
     ZMod.card]
   obtain ⟨k, hk⟩ := hodd

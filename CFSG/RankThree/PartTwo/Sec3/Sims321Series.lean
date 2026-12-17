@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec3.Sims321Module
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -186,12 +187,6 @@ private theorem series_core {V : Type*} [CommGroup V] [Finite V] (hV2 : ∀ v : 
   rw [Subgroup.map_top] at h
   rw [← hker, Subgroup.index_ker]
   exact h
-
-private theorem coe_normalizerMonoidHom_pow {G : Type*} [Group G] (V : Subgroup G)
-    (g : Subgroup.normalizer (V : Set G)) (n : ℕ) (v : V) :
-    (((V.normalizerMonoidHom g ^ n) v : V) : G) = (g : G) ^ n * v * ((g : G) ^ n)⁻¹ := by
-  rw [← map_pow]
-  rfl
 
 theorem two_pow_mul_le_relIndex_of_series {G : Type*} [Group G] [Finite G] {V : Subgroup G}
     (hVc : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v) (hV2 : ∀ v ∈ V, v * v = 1) {y : G}

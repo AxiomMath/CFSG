@@ -31,7 +31,7 @@ theorem uc22s2112e3_inf_eq_bot_of_not_normal {D : Data G} {Ch : Choice2011 G}
     c.B ⊓ L = ⊥ := by
   by_contra hne
   have hodd : Odd (Nat.card ↥(c.B ⊓ L)) :=
-    Odd.of_dvd_nat (uc22s13xe_odd_card_B c) (Subgroup.card_dvd_of_le inf_le_left)
+    Odd.of_dvd_nat (uc22p22f_odd_card_B c) (Subgroup.card_dvd_of_le inf_le_left)
   have h1 : Nat.card ↥(c.B ⊓ L) ≠ 1 := fun h => hne (Subgroup.eq_bot_of_card_eq _ h)
   obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd h1
   have : Fact r.Prime := ⟨hr⟩

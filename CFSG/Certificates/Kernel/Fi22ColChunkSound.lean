@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.Fi22Search2071
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -9,8 +11,6 @@ namespace CFSG.KC.N3153
 open CFSG.KC.Enum
 
 set_option exponentiation.threshold 4096
-
-theorem strictN_ckc (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
 theorem foldN_blkFold (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldN n f s = blkFold n (fun b len s => foldBlk b f len s) s := rfl
@@ -26,7 +26,7 @@ theorem blkRec_congr {g₁ g₂ : Nat → Nat → Nat → Nat} (q : Nat)
   | zero => rfl
   | succ j ih =>
     change strictN _ _ = strictN _ _
-    rw [strictN_ckc, strictN_ckc, h j (by omega) x]
+    rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, h j (by omega) x]
     exact ih (fun j' hj' => h j' (by omega)) _
 
 theorem blkFold_congr {n : Nat} {g₁ g₂ : Nat → Nat → Nat → Nat}
@@ -47,11 +47,6 @@ theorem blkFold_congr {n : Nat} {g₁ g₂ : Nat → Nat → Nat → Nat}
   have e : (2 : Nat) ^ 6 = 64 := rfl
   rw [e] at hj ⊢
   omega
-
-theorem foldBlk_succC (b : Nat) (f : Nat → Nat → Nat) (l s : Nat) :
-    foldBlk b f (l + 1) s = foldBlk b f l (f (b + l) s) := by
-  unfold foldBlk
-  exact strictN_ckc _ _
 
 theorem chunkRd32 {C b Ch M l : Nat} (hM : M = 2 ^ 2048 - 1)
     (hCh : Ch = Nat.land (Nat.shiftRight C (Nat.add (nat_lit 64) (Nat.mul (nat_lit 32) b))) M)
@@ -79,7 +74,7 @@ theorem accBlkC_succ (S : Nat → Nat) (b Ch l s : Nat) :
     accBlkC S b Ch (l + 1) s = accBlkC S b Ch l (Nat.add s (Nat.mul (hcK (Nat.land
       (Nat.shiftRight Ch (Nat.mul (nat_lit 32) l)) (nat_lit 4294967295))) (S (Nat.add b l)))) := by
   unfold accBlkC
-  exact strictN_ckc _ _
+  exact KS.QMdlK.strictN_q _ _
 
 theorem accBlk_eq {S : Nat → Nat} {C b Ch M : Nat} (hM : M = 2 ^ 2048 - 1)
     (hCh : Ch = Nat.land (Nat.shiftRight C (Nat.add (nat_lit 64) (Nat.mul (nat_lit 32) b))) M) :
@@ -90,7 +85,7 @@ theorem accBlk_eq {S : Nat → Nat} {C b Ch M : Nat} (hM : M = 2 ^ 2048 - 1)
   | zero => intro _ s; rfl
   | succ l ih =>
     intro hl s
-    rw [accBlkC_succ, foldBlk_succC, chunkRd32 hM hCh (by omega)]
+    rw [accBlkC_succ, KS.Raw.Orb.foldBlk_succ, chunkRd32 hM hCh (by omega)]
     exact ih (by omega) _
 
 theorem accKc_eq (n : Nat) (S : Nat → Nat) (C : Nat) {M : Nat} (hM : M = 2 ^ 2048 - 1) :
@@ -99,7 +94,7 @@ theorem accKc_eq (n : Nat) (S : Nat → Nat) (C : Nat) {M : Nat} (hM : M = 2 ^ 2
   rw [foldN_blkFold]
   apply blkFold_congr
   intro b len s hl _
-  rw [strictN_ckc]
+  rw [KS.QMdlK.strictN_q]
   exact accBlk_eq hM rfl len hl s
 
 theorem newColC_eq {T C A b Ch Ah M MA l : Nat} (hM : M = 2 ^ 2048 - 1) (hMA : MA = 2 ^ 3072 - 1)
@@ -114,7 +109,7 @@ theorem stepBlkC_succ (T C b Ch Ah l s : Nat) :
     stepBlkC T C b Ch Ah (l + 1) s =
       stepBlkC T C b Ch Ah l (s + (newColC T C Ch Ah b l <<< (64 + 32 * l)) + 1) := by
   unfold stepBlkC
-  exact strictN_ckc _ _
+  exact KS.QMdlK.strictN_q _ _
 
 theorem div_mod_step (u y : Nat) (hu : u % 2 ^ 64 + 1 < 2 ^ 64) :
     (u + y * 2 ^ 64 + 1) / 2 ^ 64 = u / 2 ^ 64 + y ∧ (u + y * 2 ^ 64 + 1) % 2 ^ 64 = u % 2 ^ 64 + 1 := by
@@ -137,7 +132,7 @@ theorem stepBlk_main {T C b Ch Ah : Nat} {f : Nat → Nat → Nat}
   | zero => intro _ v u _; exact ⟨rfl, rfl⟩
   | succ l ih =>
     intro hl v u hu
-    rw [foldBlk_succC, stepBlkC_succ, hf l v (by omega), Nat.shiftLeft_eq]
+    rw [KS.Raw.Orb.foldBlk_succ, stepBlkC_succ, hf l v (by omega), Nat.shiftLeft_eq]
     have hy : newColC T C Ch Ah b l * 2 ^ (64 + 32 * l) =
         newColC T C Ch Ah b l * 2 ^ (32 * l) * 2 ^ 64 := by
       rw [Nat.mul_assoc, ← Nat.pow_add, Nat.add_comm (32 * l) 64]
@@ -180,14 +175,14 @@ theorem stepBlk_eq {T C A b Ch Ah M MA len : Nat} (s : Nat) (f : Nat → Nat →
 theorem stepKc_eq {n : Nat} (S : Nat → Nat) (T C : Nat) (hn : n < 4096) :
     stepKc n S T C = stepK n S T C := by
   unfold stepKc stepK
-  rw [strictN_ckc, strictN_ckc, strictN_ckc, strictN_ckc]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
   have hM : Nat.sub (Nat.shiftLeft (nat_lit 1) (nat_lit 2048)) (nat_lit 1) = 2 ^ 2048 - 1 := by decide
   have hMA : Nat.sub (Nat.shiftLeft (nat_lit 1) (nat_lit 3072)) (nat_lit 1) = 2 ^ 3072 - 1 := by
     decide
   rw [accKc_eq n S C hM, foldN_blkFold]
   apply blkFold_congr
   intro b len s hl hb
-  rw [strictN_ckc, strictN_ckc]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
   exact stepBlk_eq s _ hM hMA rfl rfl (fun _ _ => rfl) (by omega) hl
 
 theorem colourKc_eq {n : Nat} (S : Nat → Nat) (T : Nat) (pre : List Nat) (hn : n < 4096) :
@@ -196,23 +191,11 @@ theorem colourKc_eq {n : Nat} (S : Nat → Nat) (T : Nat) (pre : List Nat) (hn :
   | k + 1 => by
     have e1 : colourKc n S T pre (k + 1) = stepKc n S T (colourKc n S T pre k) := by
       change strictN (colourKc n S T pre k) (fun C => stepKc n S T C) = _
-      exact strictN_ckc _ _
+      exact KS.QMdlK.strictN_q _ _
     have e2 : colourK n S T pre (k + 1) = stepK n S T (colourK n S T pre k) := by
       change strictN (colourK n S T pre k) (fun C => stepK n S T C) = _
-      exact strictN_ckc _ _
+      exact KS.QMdlK.strictN_q _ _
     rw [e1, e2, colourKc_eq S T pre hn k, stepKc_eq S T _ hn]
-
-theorem foldBlk_eqC (b : Nat) (f : Nat → Nat → Nat) (len s : Nat) :
-    foldBlk b f len s = (List.range len).foldr (fun l s => f (b + l) s) s := by
-  induction len generalizing s with
-  | zero => rfl
-  | succ len ih =>
-    rw [foldBlk_succC, ih, List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil]
-
-theorem foldr_range_addC (f : Nat → Nat → Nat) (a b s : Nat) :
-    (List.range (a + b)).foldr f s =
-      (List.range a).foldr f ((List.range b).foldr (fun l s => f (a + l) s) s) := by
-  rw [List.range_add, List.foldr_append, List.foldr_map]
 
 theorem foldN_recC (f : Nat → Nat → Nat) (h : Nat) : ∀ x : Nat,
     Nat.rec (motive := fun _ => Nat → Nat) (fun s => s)
@@ -233,7 +216,7 @@ theorem foldN_recC (f : Nat → Nat → Nat) (h : Nat) : ∀ x : Nat,
     have e6 : Nat.shiftLeft h (nat_lit 6) = h * 64 := by
       change h <<< 6 = h * 64
       rw [Nat.shiftLeft_eq]
-    rw [hs, strictN_ckc, ih, foldBlk_eqC, e6, Nat.add_one_mul h 64, foldr_range_addC f (h * 64) 64 x]
+    rw [hs, KS.QMdlK.strictN_q, ih, KS.SporSch.LyK.foldBlk_eqL, e6, Nat.add_one_mul h 64, KS.PK.foldr_range_add f (h * 64) 64 x]
 
 theorem foldN_eqC (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldN n f s = (List.range n).foldr f s := by
@@ -245,7 +228,7 @@ theorem foldN_eqC (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     rw [Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
   have r6 : Nat.shiftRight n (nat_lit 6) = n / 64 := Nat.shiftRight_eq_div_pow n 6
   have l63 : Nat.land n (nat_lit 63) = n % 64 := Nat.and_two_pow_sub_one_eq_mod n 6
-  rw [foldBlk_eqC, e6, l63, r6, ← foldr_range_addC f (n / 64 * 64) (n % 64) s, Nat.div_add_mod' n 64]
+  rw [KS.SporSch.LyK.foldBlk_eqL, e6, l63, r6, ← KS.PK.foldr_range_add f (n / 64 * 64) (n % 64) s, Nat.div_add_mod' n 64]
 
 end CFSG.KC.N3153
 
@@ -290,26 +273,6 @@ theorem foldr_point (x y : Nat) : ∀ l : List Nat, l.Nodup →
     · have hx : x ≠ z := fun h => hz h.symm
       simp [hz, hx]
 
-theorem nIf_beqC (a b x y : Nat) : nIf(Nat.beq a b, x, y) = if a = b then x else y := by
-  cases h : Nat.beq a b
-  · change y = _
-    simp [Nat.ne_of_beq_eq_false h]
-  · change x = _
-    simp [Nat.eq_of_beq_eq_true h]
-
-theorem memL_iffC (E : List Nat) (a : Nat) : memL E a = true ↔ a ∈ E := by
-  induction E with
-  | nil => exact ⟨fun h => Bool.noConfusion h, fun h => absurd h List.not_mem_nil⟩
-  | cons b E ih =>
-    change bIf(Nat.beq b a, true, memL E a) = true ↔ _
-    rw [List.mem_cons]
-    cases h : Nat.beq b a
-    · change memL E a = true ↔ _
-      have hb : a ≠ b := fun e => Nat.ne_of_beq_eq_false h e.symm
-      rw [ih]
-      exact ⟨Or.inr, fun h' => h'.resolve_left hb⟩
-    · exact ⟨fun _ => Or.inl (Nat.eq_of_beq_eq_true h).symm, fun _ => rfl⟩
-
 def idxFrom : List Nat → Nat → List Nat → Nat → Nat
   | [], _, _, _ => 0
   | a :: r, off, E, v => (if v = a ∧ a ∉ E then off + 1 else 0) + idxFrom r (off + 1) (a :: E) v
@@ -318,7 +281,7 @@ theorem idxK_consC (a : Nat) (r : List Nat) (v : Nat) :
     idxK (a :: r) v = if a = v then 1 else (if idxK r v = 0 then 0 else idxK r v + 1) := by
   change nIf(Nat.beq a v, nat_lit 1, nIf(Nat.beq (idxK r v) (nat_lit 0), nat_lit 0,
     Nat.add (idxK r v) (nat_lit 1))) = _
-  rw [nIf_beqC, nIf_beqC]
+  rw [nIf_beq, nIf_beq]
 
 theorem idxFrom_eq (v : Nat) : ∀ (pre : List Nat) (off : Nat) (E : List Nat),
     idxFrom pre off E v = if v ∈ E then 0 else (if idxK pre v = 0 then 0 else idxK pre v + off)
@@ -404,10 +367,10 @@ theorem colourKr_eq {n : Nat} (S : Nat → Nat) (T F : Nat) (pre : List Nat) (hF
   | k + 1 => by
     have e1 : colourKr n S T F pre (k + 1) = stepKc n S T (colourKr n S T F pre k) := by
       change strictN (colourKr n S T F pre k) (fun C => stepKc n S T C) = _
-      exact strictN_ckc _ _
+      exact KS.QMdlK.strictN_q _ _
     have e2 : colourK n S T pre (k + 1) = stepK n S T (colourK n S T pre k) := by
       change strictN (colourK n S T pre k) (fun C => stepK n S T C) = _
-      exact strictN_ckc _ _
+      exact KS.QMdlK.strictN_q _ _
     rw [e1, e2, colourKr_eq S T F pre hF hn k, stepKc_eq S T _ hn]
 
 theorem nodeKc_eq {n : Nat} (hn : n < 4096) (S : Nat → Nat) (T F : Nat) (hF : initK n T [] = F)

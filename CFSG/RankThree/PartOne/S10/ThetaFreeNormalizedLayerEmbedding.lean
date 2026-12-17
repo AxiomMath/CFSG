@@ -8,6 +8,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
 public import CFSG.RankThree.GroupTheory.ThetaComponents
+import CFSG.Shared.RankThree.LocalRank.SolvablePrimeComplementCore
 
 public section
 
@@ -20,15 +21,6 @@ open scoped commutatorElement
 namespace ThetaFreeEmbedding
 
 variable {H : Type*} [Group H] [Finite H]
-
-theorem fittingSubgroup_le_pCore {p : ℕ} (hp : p.Prime) (hθ : aschbacherSolvableCore p H = ⊥) :
-    fittingSubgroup H ≤ pCore p H := by
-  rw [LocalCores.fittingSubgroup_eq_iSup_pCore]
-  refine iSup_le fun q => ?_
-  by_cases hq : (q : ℕ) = p
-  · rw [hq]
-  · exact ((solvable_prime_complement_core_characterization hp).2.2.2.2.2.2 q
-      (Nat.prime_of_mem_primeFactors q.2) hq).trans (hθ ▸ bot_le)
 
 theorem exists_component_not_commuting {Y : Subgroup H} (hperf : ⁅Y, Y⁆ = Y) (hne : Y ≠ ⊥)
     (hF : ⁅Y, fittingSubgroup H⁆ = ⊥) :
@@ -63,8 +55,8 @@ theorem inner_action_of_perfect {L Y : Subgroup H} (hL : IsQuasisimple L)
   obtain ⟨s, hs⟩ := ComponentClassification.OuterAutomorphisms.perfect_action_inner ρ ⟨y, hy⟩
   obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective s
   have hconj : L.normalizerMonoidHom (Subgroup.inclusion hYL ⟨y, hy⟩) = MulAut.conj l :=
-    ComponentClassification.CentralCover.perfect_central_quotient_automorphism_faithful L
-      (hs.trans (ComponentClassification.OuterAutomorphisms.centerQuotient_conj l).symm)
+    ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective L
+      (hs.trans (ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj l).symm)
   refine ⟨l, l.2, fun z hz => ?_⟩
   have h := congrArg (fun φ : MulAut L => ((φ ⟨z, hz⟩ : L) : H)) hconj
   simpa [Subgroup.normalizerMonoidHom_apply_apply_coe] using h
@@ -103,7 +95,7 @@ theorem theta_free_normalized_layer_local_component_embedding :
     have h := (local_theta_components_centralize_normal_defining_prime_subgroups hp hx hY₀
       pCore_normal pCore_isPGroup).2
     exact eq_bot_iff.mpr (h ▸ Subgroup.commutator_mono le_rfl
-      (ThetaFreeEmbedding.fittingSubgroup_le_pCore hp hθ))
+      (S8.fittingSubgroup_le_pCore_of_theta_eq_bot hp hθ))
   obtain ⟨L, hL, hnt⟩ := ThetaFreeEmbedding.exists_component_not_commuting hperf hne hF
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.1.2.1
   have hout : Group.IsSolvable (ComponentClassification.OuterAutomorphisms.Outer

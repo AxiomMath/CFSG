@@ -57,7 +57,7 @@ theorem false_of_j2_of_types {L : Subgroup G}
   obtain ⟨ψ⟩ := hJ
   obtain ⟨hJL, hJA, hJM⟩ := KFacts.KS14.ks17J2NotList
   rcases htypes with ⟨p, e, hp, -, hL3⟩ | ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
-  · exact hJL p e (isoLThreePi_of_mulEquiv ψ hL3)
+  · exact hJL p e (isoLThreePi_of_mulEquiv' ψ hL3)
   · exact hJA.false (ψ.symm.trans χ)
   · exact hJM.false (ψ.symm.trans χ)
 
@@ -79,7 +79,7 @@ theorem not_j2_of_irreducible (h131 : Item131) (h134 : Item134) (h48 : Sec4.Item
     · exact h9'
     · obtain ⟨hL3, -⟩ := facts_of_isZ3PGLThreePi hDb hPGL
       obtain ⟨p, e, hp, -, hiso⟩ := hL3
-      exact (KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv ψ hiso)).elim
+      exact (KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv' ψ hiso)).elim
     · exact (hbL hbL').elim
   exact false_of_j2_of_types (j2_of_point h134 h48 h415 h hb hLb ⟨ψ⟩ h9b) htypes
 

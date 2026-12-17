@@ -30,7 +30,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -43,10 +42,8 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
@@ -55,7 +52,6 @@ public import CFSG.Quasithin.Background.B3Q
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -81,8 +77,7 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -176,7 +171,7 @@ theorem natural_or_four_on_fixV (hGF : GF2EightFive) (hV : ∀ v : V, v ^ 2 = 1)
     calc x * q = (x * q * x⁻¹ * q⁻¹) * q * x := by group
       _ = q * x := by rw [h3]; group
   have hAn : A ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-    le_normalizer_of_conj fun a ha l hl => hLn a (hAH ha) l hl
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha l hl => hLn a (hAH ha) l hl
   have hsq : ∀ x ∈ H, x ^ 2 ∈ L := by
     intro x hx
     obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup hAn (hHA hx)
@@ -314,7 +309,7 @@ theorem exists_naturalOn_or_four_of_gf2EightFive (hGF : GF2EightFive) (hX : GNSe
     rintro _ ⟨q, hq, rfl⟩ _ ⟨l, hl, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp (hAN hq) l).mp hl
     exact ⟨_, this, by simp⟩
-  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := le_normalizer_of_conj hA1n
+  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hA1n
   have hHN : H ≤ Subgroup.normalizer (L1 : Set _) := sup_le Subgroup.le_normalizer hA1N
   have hLn : ∀ h ∈ H, ∀ l ∈ L1, h * l * h⁻¹ ∈ L1 :=
     fun h hh l hl => (Subgroup.mem_normalizer_iff.mp (hHN hh) l).mp hl

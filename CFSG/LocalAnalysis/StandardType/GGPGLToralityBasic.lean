@@ -271,3 +271,19 @@ theorem card_powQuot_le [Finite K] [NeZero p] : Nat.card (PowQuot K p) ≤ p := 
 end PowQuot
 
 end CFSG.StandardType.TypeA.PGLTor
+
+end
+
+namespace CFSG.StandardType.TypeA
+open CFSG
+open Matrix
+variable {K : Type} [Field K] [Finite K] {d : ℕ}
+
+omit [Finite K] in
+public theorem conj_scalar_mul (D W : GL (Fin d) K) (c : Kˣ) :
+    D * (GeneralLinearGroup.scalar (Fin d) c * W) * D⁻¹ =
+      GeneralLinearGroup.scalar (Fin d) c * (D * W * D⁻¹) := by
+  rw [← mul_assoc D, ← (PGLTor.commute_scalar c D).eq]
+  simp only [mul_assoc]
+
+end CFSG.StandardType.TypeA

@@ -75,8 +75,8 @@ end B48
 open B48 in
 theorem asB4_8Three_holds : AsB4_8Three := by
   intro V _ _ hV G W C _ hCW hW hC hfaith hcard hind hnat a ha ha2 w hw haw
-  have hGW := le_stabSub hW
-  have hGC := le_stabSub hC
+  have hGW := GroupTheory.le_stabSub_of_isInv hW
+  have hGC := GroupTheory.le_stabSub_of_isInv hC
   set ψ := B5.secHom G hGW hGC with hψ
   have hUW : modComm G W ⊔ C ≤ W := sup_le (modComm_le hW) hCW
   have hinj : Function.Injective ψ := by
@@ -97,7 +97,7 @@ theorem asB4_8Three_holds : AsB4_8Three := by
     rw [← map_pow, h1, map_one]
   have hfix : (QuotientGroup.mk (⟨w, hw⟩ : ↥W) : Sec W C) ∈
       fixV (Subgroup.zpowers (ψ ⟨a, ha⟩)) := by
-    rw [mem_fixV_zpowers_iff, secHom_mk']
+    rw [mem_fixV_zpowers_iff_apply, secHom_mk']
     refine QuotientGroup.eq.mpr ?_
     rw [Subgroup.mem_subgroupOf]
     change ((a w)⁻¹ * w : V) ∈ C

@@ -291,7 +291,7 @@ theorem nonempty_mulEquiv_secHom [Finite G] (hXJ : X ≤ J) (φ : ↥J ⧸ V.sub
       rw [hg, mem_ker_secHom] at hk
       have hkX : ((y⁻¹ * x : ↥X) : G) ∈ CFSG.Open.pCoreOf 2 X :=
         hXV (Subgroup.mem_inf.mpr ⟨(y⁻¹ * x).2, hk⟩)
-      rw [CFSG.mem_openPCoreOf_iff] at hkX
+      rw [Sec17.PropU.pu_mem_pCoreOf_iff] at hkX
       have : x = y * (y⁻¹ * x) := by group
       rw [this]
       exact Subgroup.mul_mem _ hy hkX

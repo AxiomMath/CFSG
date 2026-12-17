@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
 public import CFSG.Quasithin.H13.L32NLem1434
 public import CFSG.Quasithin.H13.L32NLem14413b
 public import CFSG.Quasithin.Vol2.Ch11SecSZK
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
 
 public section
 
@@ -64,7 +65,7 @@ theorem Coords.card_Lp_quot (h1434 : Lemma1434One) {Lp : Subgroup G}
       Fintype.card_fin]
     rfl
   · right
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlin
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlin
     rw [Nat.card_congr e.toEquiv, SL3.card_S]
 
 theorem Coords.isPGroup_ker_Lp (h1434 : Lemma1434One) {Lp : Subgroup G}
@@ -102,7 +103,7 @@ theorem Coords.exists_s {Lp : Subgroup G} (hLp : Lp ∈ cComp (lOne L V₂ ⊔ X
   have hsurj := K.res_surjective hLpH hφ
   have hS : IsSylowTwoOf (T ⊓ Lp) Lp :=
     L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLp) C.sylow_H3
-  have hS' := Setup.Wreath.isSylowTwoOf_map_hom hS (K.res hLpH)
+  have hS' := A38c7.isSylowTwoOf_map_hom_range hS (K.res hLpH)
   rw [MonoidHom.range_eq_top.mpr hsurj] at hS'
   set P := ((T ⊓ Lp).subgroupOf Lp).map (K.res hLpH) with hP
   have hPle : P ≤ SL3.P0 := by

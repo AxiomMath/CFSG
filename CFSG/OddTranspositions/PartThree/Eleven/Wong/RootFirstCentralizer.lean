@@ -15,8 +15,9 @@ public import CFSG.GH74.GLS.Bg.TwoGroups.Statements
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import CFSG.Walter.ReeOrder.JT.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -38,10 +39,6 @@ private theorem thetaM_normalizer_iff (x : SL5) :
     (∀ a : ZMod 5, ∃ b : ZMod 5, x⁻¹ * thetaM a * x = thetaM b) ↔
       ∃ u : ZMod 5, ∃ k : Fin 4, x = thetaM u * hM ^ k.val := by
   revert x
-  decide +kernel
-
-private theorem hM_conj_thetaM (a : ZMod 5) : hM * thetaM a * hM⁻¹ = thetaM (-a) := by
-  revert a
   decide +kernel
 
 private theorem conj_q1_by_prod (x y : SL5) (a : ZMod 5) :
@@ -91,18 +88,18 @@ private theorem P1_le_centralizer_P1 : D.P1 ≤ centralizer (D.P1 : Set G) := by
     _ = D.q1 (a * b) := by rw [mul_comm]
     _ = D.q1 a * D.q1 b := map_mul _ _ _
 
-private theorem i2_range_le_centralizer_P1 : D.i2.range ≤ centralizer (D.P1 : Set G) := by
+public theorem i2_range_le_centralizer_P1 : D.i2.range ≤ centralizer (D.P1 : Set G) := by
   rintro _ ⟨y, rfl⟩
   refine mem_centralizer_iff.mpr fun q hq => ?_
   obtain ⟨a, rfl⟩ := hq
   change D.i1 (thetaHom a) * D.i2 y = D.i2 y * D.i1 (thetaHom a)
   exact (D.commute (thetaHom a) y).eq
 
-private theorem P1_le_centralizer_t : D.P1 ≤ centralizer ({D.t} : Set G) := by
+public theorem P1_le_centralizer_t : D.P1 ≤ centralizer ({D.t} : Set G) := by
   rintro _ ⟨a, rfl⟩
   exact mem_centralizer_singleton_iff.mpr (D.t_commute_i1 (thetaHom a)).eq.symm
 
-private theorem i2_range_le_centralizer_t : D.i2.range ≤ centralizer ({D.t} : Set G) := by
+public theorem i2_range_le_centralizer_t : D.i2.range ≤ centralizer ({D.t} : Set G) := by
   rintro _ ⟨y, rfl⟩
   exact mem_centralizer_singleton_iff.mpr (D.t_commute_i2 y).eq.symm
 
@@ -113,7 +110,7 @@ private theorem P1_inf_i2_range : D.P1 ⊓ D.i2.range = ⊥ := by
   have hmem : D.q1 a ∈ zpowers D.t := by
     rw [← D.range_inf]
     exact mem_inf.mpr ⟨⟨thetaHom a, rfl⟩, hx2⟩
-  rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hmem with h | h
+  rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hmem with h | h
   · exact h
   · have hdvd := D.P1.orderOf_dvd_natCard (D.q1.mem_range.mpr ⟨a, rfl⟩)
     rw [D.card_P1] at hdvd
@@ -172,7 +169,7 @@ private theorem centralizer_P1_inf_centralizer_t [Finite G] :
     · exact absurd h1 (by decide)
     · exact absurd h1 (by decide)
 
-private theorem h1_mem_normalizer_P1 [Finite G] : D.h1 ∈ normalizer (D.P1 : Set G) := by
+public theorem h1_mem_normalizer_P1 [Finite G] : D.h1 ∈ normalizer (D.P1 : Set G) := by
   rw [mem_normalizer_iff_map_conj_eq]
   have hle : D.P1.map (MulAut.conj D.h1) ≤ D.P1 := by
     rintro _ ⟨g, hg, rfl⟩
@@ -180,7 +177,7 @@ private theorem h1_mem_normalizer_P1 [Finite G] : D.h1 ∈ normalizer (D.P1 : Se
     change D.h1 * D.q1 a * D.h1⁻¹ ∈ D.P1
     change D.i1 hM * D.q1 a * (D.i1 hM)⁻¹ ∈ D.P1
     rw [show D.q1 a = D.i1 (thetaM a.toAdd) from rfl]
-    rw [← map_inv, ← map_mul, ← map_mul, hM_conj_thetaM]
+    rw [← map_inv, ← map_mul, ← map_mul, hM_mul_thetaM_mul_inv]
     exact D.q1.mem_range.mpr ⟨.ofAdd (-a.toAdd), rfl⟩
   have : Finite ↥D.P1 := Finite.of_injective (fun x : ↥D.P1 => (x : G)) Subtype.val_injective
   exact eq_of_le_of_card_ge hle (by
@@ -217,8 +214,8 @@ private theorem normalizer_P1_inf_centralizer_t [Finite G] :
       have hi : D.i2 y ∈ D.i2.range := D.i2.mem_range.mpr ⟨y, rfl⟩
       have hmem : D.q1 (.ofAdd u) * D.h1 ^ k.val * D.i2 y ∈
           D.P1 ⊔ D.i2.range ⊔ zpowers D.h1 := by
-        refine mul_mem ?_ (mem_sup_left (mem_sup_right hi))
-        exact mul_mem (mem_sup_left (mem_sup_left hq)) (mem_sup_right hpow)
+        refine mul_mem ?_ (Subgroup.mem_sup_left (Subgroup.mem_sup_right hi))
+        exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq)) (Subgroup.mem_sup_right hpow)
       simpa [RootData.q1, SwapData.h1, thetaHom] using hmem
     · have hmem : (D.i1 x * D.i2 y * D.u)⁻¹ * D.q1 (.ofAdd 1) *
           (D.i1 x * D.i2 y * D.u) ∈ D.P1 :=
@@ -243,30 +240,11 @@ private theorem card_SL5 : Nat.card SL5 = 120 := by
   rw [Nat.card_eq_fintype_card]
   decide +kernel
 
-private theorem hM_sq_test : hM ^ 2 = -1 := by decide
-
-private theorem cM_sq_test : cM ^ 2 = -1 := by decide
-
 private theorem hM_pow_four : hM ^ 4 = 1 := by decide
 
 private theorem hM_sq_ne_one : hM ^ 2 ≠ 1 := by decide
 
 private theorem cM_conj_hM : cM * hM * cM⁻¹ = hM⁻¹ := by decide
-
-private theorem t_ne_one : D.t ≠ 1 := by
-  intro h
-  have h1 : orderOf D.t = 1 := by rw [h, orderOf_one]
-  rw [D.orderOf_t] at h1
-  norm_num at h1
-
-private theorem q8_a_one_sq : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 =
-    QuaternionGroup.a 2 := by
-  decide +kernel
-
-private theorem q8_unique_involution (q : QuaternionGroup 2) (hq : q ^ 2 = 1) :
-    q = 1 ∨ q = QuaternionGroup.a 2 := by
-  revert q
-  decide +kernel
 
 private theorem P1_le_centralizer_i2_range : D.P1 ≤ centralizer (D.i2.range : Set G) := by
   rintro _ ⟨a, rfl⟩
@@ -278,7 +256,7 @@ private theorem P1_le_centralizer_i2_range : D.P1 ≤ centralizer (D.i2.range : 
 private theorem P1_le_normalizer_i2_range : D.P1 ≤ normalizer (D.i2.range : Set G) :=
   D.P1_le_centralizer_i2_range.trans (centralizer_le_normalizer _)
 
-private theorem P1_le_V [Finite G] : D.P1 ≤ D.V := by
+public theorem P1_le_V [Finite G] : D.P1 ≤ D.V := by
   let C : Subgroup G := centralizer (D.P1 : Set G)
   have hP1C : D.P1 ≤ C := D.P1_le_centralizer_P1
   have hnormal : (D.P1.subgroupOf C).Normal :=
@@ -289,7 +267,7 @@ private theorem P1_le_V [Finite G] : D.P1 ≤ D.V := by
   have hodd : Odd (Nat.card (D.P1.subgroupOf C)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP1C).toEquiv, D.card_P1]
     norm_num
-  have hle : D.P1.subgroupOf C ≤ CFSG.oddCore C := le_oddCore_of_normal hnormal hodd
+  have hle : D.P1.subgroupOf C ≤ CFSG.oddCore C := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnormal hodd
   intro x hx
   have hx' : (⟨x, hP1C hx⟩ : C) ∈ D.P1.subgroupOf C := hx
   exact Subgroup.mem_map.mpr ⟨⟨x, hP1C hx⟩, hle hx', rfl⟩
@@ -392,7 +370,7 @@ private theorem exists_quaternion_subgroup_image [Finite G] :
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨φ, hinj, hφa1, -⟩ := exists_quaternion_hom hM cM hM_pow_four hM_sq_ne_one
-    (by rw [cM_sq_test, hM_sq_test]) cM_conj_hM
+    (by rw [cM_sq, hM_sq]) cM_conj_hM
   let ψ : QuaternionGroup 2 →* G := D.i2.comp φ
   have hψinj : Function.Injective ψ := D.inj2.comp hinj
   let T : Subgroup G := ψ.range
@@ -400,7 +378,7 @@ private theorem exists_quaternion_subgroup_image [Finite G] :
     rw [← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv,
       Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hφa2 : φ (QuaternionGroup.a 2) = -1 := by
-    rw [← q8_a_one_sq, map_pow, hφa1, hM_sq_test]
+    rw [← q8_a_one_sq, map_pow, hφa1, hM_sq]
   have hψa2 : ψ (QuaternionGroup.a 2) = D.t := by
     rw [show ψ = D.i2.comp φ from rfl, MonoidHom.comp_apply, hφa2, D.t_eq_i2]
   have htT : D.t ∈ T := ⟨QuaternionGroup.a 2, hψa2⟩
@@ -408,7 +386,7 @@ private theorem exists_quaternion_subgroup_image [Finite G] :
     intro x hxT hx2
     obtain ⟨q, rfl⟩ := hxT
     have hq : q ^ 2 = 1 := hψinj (by rw [map_pow, hx2, map_one])
-    rcases q8_unique_involution q hq with hq1 | hqa
+    rcases quaternionGroup_two_sq_eq_one q hq with hq1 | hqa
     · left; rw [hq1, map_one]
     · right; rw [hqa, hψa2]
   have hTleL2 : T ≤ D.i2.range := by
@@ -431,7 +409,7 @@ private theorem isSylowOf_quaternion_P1_sup_i2 [Finite G] {T : Subgroup G}
     rw [← Nat.card_congr (MonoidHom.ofInjective D.inj2).toEquiv, card_SL5]
   have hcardSup : Nat.card (D.P1 ⊔ D.i2.range : Subgroup G) = 600 := by
     rw [show D.P1 ⊔ D.i2.range = D.i2.range ⊔ D.P1 from sup_comm _ _,
-      CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot (K := D.i2.range) (A := D.P1)
+      inv_card_sup (R := D.i2.range) (V := D.P1)
         D.P1_le_normalizer_i2_range (by rw [inf_comm, D.P1_inf_i2_range]),
       hcardL2, D.card_P1]
   refine isSylowOf_of_card (hTleL2.trans le_sup_right) ?_
@@ -598,9 +576,9 @@ private theorem isSylow_zpowers_firstOddCore_sup [Finite G]
       exact le_top
     have hinf : X ⊓ zpowers tC = ⊥ := by
       rw [inf_comm]
-      exact CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hTCp hXodd
+      exact RankThree.OddKernel.inf_eq_bot_of_odd hTCp hXodd
     rw [show N = X ⊔ zpowers tC from rfl,
-      CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot (K := X) (A := zpowers tC) hnorm hinf,
+      inv_card_sup (R := X) (V := zpowers tC) hnorm hinf,
       hcardT]
   have hindex : (zpowers tC).relIndex N = Nat.card X := by
     have hrel := Subgroup.relIndex_mul_card (H := zpowers tC) (K := N)
@@ -711,26 +689,6 @@ private theorem t_central_mod_V [Finite G] {c : G}
     simpa [htCinv, mul_assoc] using hcomm
   exact Subgroup.mem_map.mpr ⟨cC⁻¹ * tC * cC * tC⁻¹, hmem, rfl⟩
 
-private theorem P1_le_Q [Finite G] : D.P1 ≤ D.Q := by
-  have hset := (D.odd_complement_of_diagonal_centralizer (G := G)).2.2.1
-  intro x hx
-  rw [← SetLike.mem_coe, hset]
-  exact Set.mem_mul.mpr ⟨1, one_mem _,
-    x, (le_sup_left : D.P1 ≤ D.R) hx, one_mul x⟩
-
-private theorem P3_le_Q [Finite G] : D.P3 ≤ D.Q := by
-  have hset := (D.odd_complement_of_diagonal_centralizer (G := G)).2.2.1
-  rw [D.P3_eq_map_D2]
-  intro x hx
-  obtain ⟨d, hd, rfl⟩ := hx
-  have hdR : d ∈ D.R := by
-    obtain ⟨a, rfl⟩ := hd
-    exact Subgroup.mul_mem_sup (D.q1.mem_range.mpr ⟨a, rfl⟩)
-      (D.q2.mem_range.mpr ⟨a⁻¹, rfl⟩)
-  rw [← SetLike.mem_coe, hset]
-  exact Set.mem_mul.mpr ⟨(MulAut.conj D.y⁻¹).toMonoidHom d, ⟨d, hdR, rfl⟩,
-    1, one_mem _, mul_one _⟩
-
 private theorem P3_le_centralizer_P1 [Finite G] :
     D.P3 ≤ centralizer (D.P1 : Set G) := by
   intro p hp
@@ -739,7 +697,7 @@ private theorem P3_le_centralizer_P1 [Finite G] :
     (D.elementary_abelian_three_space (G := G)).2.1
   exact (hQab p (D.P3_le_Q hp) x (D.P1_le_Q hx)).eq.symm
 
-private theorem P3_le_V [Finite G] : D.P3 ≤ D.V := by
+public theorem P3_le_V [Finite G] : D.P3 ≤ D.V := by
   intro p hp
   obtain ⟨a, rfl⟩ := hp
   have hpC := D.P3_le_centralizer_P1 (D.q3.mem_range.mpr ⟨a, rfl⟩)
@@ -848,7 +806,7 @@ private theorem exists_mul_of_mem_P1_sup_i2_range [Finite G] {g : G}
       (sup_le D.P1_le_centralizer_t D.i2_range_le_centralizer_t)
   exact D.exists_mul_of_mem_centralizer_P1_t (hle hg).1 (hle hg).2
 
-private theorem V_inf_centralizer_t_eq_P1 [Finite G] :
+public theorem V_inf_centralizer_t_eq_P1 [Finite G] :
     D.V ⊓ centralizer ({D.t} : Set G) = D.P1 := by
   refine le_antisymm ?_ (le_inf D.P1_le_V D.P1_le_centralizer_t)
   intro x hx
@@ -1031,7 +989,7 @@ private theorem isMulCommutative_V_quotient_P1 [Finite G] :
   exact IsMulCommutative.of_comm
     (MonoidHom.FixedPointFree.commute_all_of_involutive hφ hφinv)
 
-private theorem commutator_V_le_P1 [Finite G] : ⁅D.V, D.V⁆ ≤ D.P1 := by
+public theorem commutator_V_le_P1 [Finite G] : ⁅D.V, D.V⁆ ≤ D.P1 := by
   let V := D.V
   let P : Subgroup V := D.P1.subgroupOf D.V
   have : P.Normal := D.P1_subgroupOf_V_normal

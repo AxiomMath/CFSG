@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Background.HLUBase
 public import CFSG.Quasithin.Background.SmithB42Alt6Norm
 public import CFSG.Quasithin.Background.HB82Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,51 +18,6 @@ namespace CFSG.Quasithin.H.LU
 open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H.ZTrans CFSG.Quasithin.S143
   CFSG.Quasithin.B42Alt6
 open scoped commutatorElement
-
-theorem mulAut_comm_of_isCyclic {Z : Type*} [Group Z] [IsCyclic Z] (φ ψ : MulAut Z) :
-    φ * ψ = ψ * φ := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic φ.toMonoidHom
-  obtain ⟨n, hn⟩ := MonoidHom.map_cyclic ψ.toMonoidHom
-  refine MulEquiv.ext fun x => ?_
-  have hm' : ∀ g, φ g = g ^ m := hm
-  have hn' : ∀ g, ψ g = g ^ n := hn
-  rw [MulAut.mul_apply, MulAut.mul_apply, hm', hn', hm', hn', ← zpow_mul, ← zpow_mul, mul_comm]
-
-theorem le_center_of_normal_of_card_three {Q : Type*} [Group Q] (hQ : commutator Q = ⊤)
-    (Z : Subgroup Q) [Z.Normal] (hZ : Nat.card ↥Z = 3) : Z ≤ Subgroup.center Q := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have : IsCyclic ↥Z := isCyclic_of_prime_card hZ
-  have hker : commutator Q ≤ (MulAut.conjNormal (H := Z)).ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mulAut_comm_of_isCyclic _ _
-  rw [hQ] at hker
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro q
-  have h1 : MulAut.conjNormal (H := Z) q = 1 := hker (Subgroup.mem_top q)
-  have h2 := congrArg (fun φ : MulAut ↥Z => ((φ ⟨z, hz⟩ : ↥Z) : Q)) h1
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h2
-  calc q * z = q * z * q⁻¹ * q := by group
-    _ = z * q := by rw [h2]
-
-theorem card_eq_map_mul_inf {G G' : Type*} [Group G] [Group G'] (f : G →* G') (H : Subgroup G) :
-    Nat.card ↥H = Nat.card ↥(H.map f) * Nat.card ↥(H ⊓ f.ker) := by
-  have h := Subgroup.card_mul_index (f.domRestrict H).ker
-  rw [Subgroup.index_ker] at h
-  have h1 : (f.domRestrict H).range = H.map f := by
-    ext b
-    simp [Subgroup.mem_map]
-  have h3 : Nat.card ↥(f.domRestrict H).ker = Nat.card ↥(H ⊓ f.ker) := by
-    rw [MonoidHom.ker_domRestrict, ← Subgroup.card_map_of_injective H.subtype_injective,
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  rw [h1, h3] at h
-  rw [← h, mul_comm]
-
-theorem isQuasisimple_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.IsQuasisimple A) : CFSG.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
 
 theorem isQuasisimple_quot_pCore_of_three {G S : Type*} [Group G] [Group S] [Finite G]
     (hG : commutator G = ⊤) (f : G →* S) (hf : Function.Surjective f) [IsSimpleGroup S]
@@ -105,7 +67,7 @@ theorem isQuasisimple_quot_pCore_of_three {G S : Type*} [Group G] [Group S] [Fin
     exact ⟨QuotientGroup.mk g, rfl⟩
   have hker : f'.ker = f.ker.map (QuotientGroup.mk' K) := QuotientGroup.ker_lift K f hKf
   have hZ3 : Nat.card ↥f'.ker = 3 := by
-    have h1 := card_eq_map_mul_inf (QuotientGroup.mk' K) f.ker
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (QuotientGroup.mk' K) f.ker
     rw [QuotientGroup.ker_mk', inf_eq_right.2 hKf, hcard, ← hker] at h1
     have hK0 : 0 < Nat.card ↥K := Nat.card_pos
     nlinarith
@@ -134,7 +96,7 @@ theorem isQuasisimple_quot_pCore_of_three {G S : Type*} [Group G] [Group S] [Fin
     refine ⟨⟨hQ⟩, e₁.isSimpleGroup, e₁.symm a, e₁.symm b, fun h => hab (e₁.symm.injective ?_)⟩
     rw [map_mul, map_mul, h]
   let e₂ : G ⧸ CFSG.pCore 2 G ≃* Q := QuotientGroup.quotientMulEquivOfEq hpk
-  exact isQuasisimple_of_equiv e₂.symm hQq
+  exact LocalCores.isQuasisimple_of_mulEquiv e₂.symm hQq
 
 theorem isQuasisimple_quot_of_map {V W : Type*} [CommGroup V] [CommGroup W] (e : V ≃* W)
     {P : Subgroup (MulAut V)} {P' : Subgroup (MulAut W)} (hP : P.map (congrHom e) = P')
@@ -143,20 +105,7 @@ theorem isQuasisimple_quot_of_map {V W : Type*} [CommGroup V] [CommGroup W] (e :
   let φ : ↥P ≃* ↥P' :=
     (P.equivMapOfInjective _ (congrHom_injective e)).trans (MulEquiv.subgroupCongr hP)
   have hc := CFSG.pCore_map_iso 2 φ
-  exact isQuasisimple_of_equiv (QuotientGroup.congr _ _ φ hc).symm h
-
-theorem commutator_eq_top_of_perfect {G : Type*} [Group G] {P : Subgroup G} (h : ⁅P, P⁆ = P) :
-    commutator ↥P = ⊤ := by
-  apply Subgroup.map_injective P.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    h]
-
-theorem a6_noncomm : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a := by
-  refine ⟨⟨c[0, 1, 2], by rw [Equiv.Perm.mem_alternatingGroup]; decide +kernel⟩,
-    ⟨c[0, 1, 3], by rw [Equiv.Perm.mem_alternatingGroup]; decide +kernel⟩, fun h => ?_⟩
-  have h1 := congrArg Subtype.val h
-  revert h1
-  decide +kernel
+  exact LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.congr _ _ φ hc).symm h
 
 theorem lu_A6_of_std {V W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finite W] (e : V ≃* W)
     {H X : Subgroup (MulAut V)} {P' : Subgroup (MulAut W)} {U' : Subgroup W}
@@ -170,7 +119,7 @@ theorem lu_A6_of_std {V W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finite
         CFSG.pCore 2 ↥(perfectCore (H ⊓ stabSub (fixV X)))) ∧
       AlternatingNatural (V := ↥(fixV X)) (autSub (perfectCore (H ⊓ stabSub (fixV X))) (fixV X))
         ⊤ ⊥ 6 := by
-  have : Finite (MulAut W) := finite_mulAut_z (V := W)
+  have : Finite (MulAut W) := finite_mulAut_z (W := W)
   set P := perfectCore (H ⊓ stabSub (fixV X))
   have hUe : ∀ v, v ∈ fixV X ↔ e v ∈ U' := fun v => by
     rw [← hU, fixV_map_congrHom]
@@ -187,7 +136,7 @@ theorem lu_A6_of_std {V W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finite
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(autSub P' U') := ι.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(autSub P' U'), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := a6_noncomm
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact ⟨ι a, ι b, fun h => hab (ι.injective (by rw [map_mul, map_mul, h]))⟩
   have hKn' : (K.subgroupOf P').Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKP).2 hKn
   have hK2' : IsPGroup 2 ↥(K.subgroupOf P') :=
@@ -203,7 +152,7 @@ theorem lu_A6_of_std {V W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finite
     · rintro ⟨-, hc⟩
       refine Subtype.ext (MulEquiv.ext fun u => Subtype.ext ?_)
       exact hc u u.2
-  refine isQuasisimple_quot_pCore_of_three (commutator_eq_top_of_perfect hperf) (resP hPU')
+  refine isQuasisimple_quot_pCore_of_three (H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf) (resP hPU')
     (resP_surjective hPU') hnc (K.subgroupOf P') hK2' (fun k hk => ?_) ?_
   · rw [hker, Subgroup.mem_subgroupOf]
     exact ⟨k.2, hKC (Subgroup.mem_subgroupOf.1 hk)⟩
@@ -219,7 +168,7 @@ theorem lu_L32_of_std {V W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finit
     CFSG.IsQuasisimple (↥(perfectCore (H ⊓ stabSub (fixV X))) ⧸
         CFSG.pCore 2 ↥(perfectCore (H ⊓ stabSub (fixV X)))) ∧
       autSub (perfectCore (H ⊓ stabSub (fixV X))) (fixV X) = ⊤ := by
-  have : Finite (MulAut W) := finite_mulAut_z (V := W)
+  have : Finite (MulAut W) := finite_mulAut_z (W := W)
   set P := perfectCore (H ⊓ stabSub (fixV X))
   have hUe : ∀ v, v ∈ fixV X ↔ e v ∈ U' := fun v => by
     rw [← hU, fixV_map_congrHom]

@@ -17,7 +17,7 @@ theorem rgd2_unique_15 (R : RGD2 6 H r₁ r₂ U root) {x y : G} (hx : x ∈ roo
   have hc : x * y ∈ chainProd root (intList 2 4) := by
     have : x * y ∈ ((Vsub root 2 4 : Subgroup G) : Set G) := h
     rwa [Vsub_carrier R (by norm_num) (by norm_num)] at this
-  obtain ⟨f₂, hf₂, he₂⟩ := exists_fun_of_mem_chainProd root _ (nodup_intList _ _) _ hc
+  obtain ⟨f₂, hf₂, he₂⟩ := exists_fun_of_mem_chainProd root _ (BNPair.intList_nodup _ _) _ hc
   have hl : intList 1 ((6 : ℕ) : ℤ) = [1, 2, 3, 4, 5, 6] := by decide
   have key := R.unique (fun k => if k = 1 then x else if k = 5 then y else 1)
     (fun k => if 2 ≤ k ∧ k ≤ 4 then f₂ k else 1)

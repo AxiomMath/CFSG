@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Native.F2Tail
 public import CFSG.RankThree.PartOne.KS.ConjWords
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -109,9 +110,6 @@ theorem wordA_permOfMat {d : ℕ} {V : Array ℕ} (hd : 0 < d) (hV : V.toList.No
     rw [wordM, hmm, wordA, ih2, letterA_permOfMat hS hSI ⟨hl0, hlj⟩, compA_permOfMat ih1]
     exact ⟨maps_mmul ih1 hL, rfl⟩
 
-theorem getD_eq {s : List ℕ} {h : ℕ} (hh : h < s.length) : s.getD h 0 = s[h] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hh, Option.getD_some]
-
 @[expose] noncomputable def conjWordsM (mm : ℕ → ℕ → ℕ) (I ngen N : ℕ) (GM PM PMI : ℕ → ℕ)
     (sel : ℕ → List ℕ) (W : ℕ → List (List ℤ)) : Bool :=
   allN N fun k => Nat.beq (PM k) I ||
@@ -164,21 +162,21 @@ theorem conjWordsOK_of_conjWordsM {d : ℕ} {V : Array ℕ} {VG LK : ℕ → ℕ
   refine ⟨hlet, ?_⟩
   set s := sel k
   have hsj : ∀ h < s.length, s.getD h 0 < N := fun h hh => by
-    rw [getD_eq hh]
+    rw [getD0_of_lt hh]
     exact hsel' _ (List.getElem_mem hh)
   have hS : ∀ h < s.length, (CFSG.RankThree.PartOne.conjSel V.size c k s)[h]! =
       permOfMat d V (mm (mm (PMI (s.getD h 0)) (PM k)) (PM (s.getD h 0))) := by
     intro h hh
     rw [CFSG.RankThree.PartOne.conjSel, getElem!_pos _ h (by simpa using hh)]
     simp only [List.getElem_toArray, List.getElem_map]
-    rw [← getD_eq hh, hP _ (hsj h hh), hP k hk, hmm, hmm,
+    rw [← getD0_of_lt hh, hP _ (hsj h hh), hP k hk, hmm, hmm,
       conjA_permOfMat hd hs.nodup hs.lt (hPI _ (hsj h hh)) (hPI k hk).1]
   have hSI : ∀ h < s.length, (CFSG.RankThree.PartOne.conjSelInv V.size c k s)[h]! =
       permOfMat d V (mm (mm (PMI (s.getD h 0)) (PMI k)) (PM (s.getD h 0))) := by
     intro h hh
     rw [CFSG.RankThree.PartOne.conjSelInv, getElem!_pos _ h (by simpa using hh)]
     simp only [List.getElem_toArray, List.getElem_map]
-    rw [← getD_eq hh, hP _ (hsj h hh), hP k hk, hmm, hmm,
+    rw [← getD0_of_lt hh, hP _ (hsj h hh), hP k hk, hmm, hmm,
       invCand_permOfMat hd hs.nodup hs.lt (hPI k hk),
       conjA_permOfMat hd hs.nodup hs.lt (hPI _ (hsj h hh)) (hPI k hk).2.1]
   have hCS : ∀ h < s.length, ∀ v ∈ V,
@@ -200,3 +198,23 @@ theorem conjWordsOK_of_conjWordsM {d : ℕ} {V : Array ℕ} {VG LK : ℕ → ℕ
 end CFSG.RankThree.Native.F2
 
 end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Monster.B.Co2
+open CFSG.RankThree.Native
+
+public theorem permsA_two {n : ℕ} {gs : Array (Array ℕ)} (h : gs.size = 2) :
+    permsA n gs = {permOfArr n gs[0]!, permOfArr n gs[1]!} := by
+  ext x
+  simp only [permsA, h, Set.mem_image, Set.mem_ofPred_eq, Set.mem_insert_iff,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨k, hk, rfl⟩
+    interval_cases k
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact ⟨0, by norm_num, rfl⟩
+    · exact ⟨1, by norm_num, rfl⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2LinC
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2NatA
 import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136BridgeNat
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -218,35 +220,6 @@ private theorem w1369_natural_scalar_unit {L : Subgroup (MulAut W)} {ι K : Type
     exact hc1 (hφinj h1)
 
 omit [Finite W] in
-private theorem w1369_three_dvd_lend_aux {L : Subgroup (MulAut W)} (hfield : IsField ↥(LEnd L))
-    {φ : ↥(LEnd L)} (hφ3 : φ ^ 3 = 1) (hφ1 : φ ≠ 1) {k : ℕ}
-    (hk : Nat.card ↥(LEnd L) = 2 ^ k) : 3 ∣ 2 ^ k - 1 := by
-  let : Field ↥(LEnd L) := hfield.toField
-  have hφ0 : φ ≠ 0 := by
-    intro h0
-    have h1 : (0 : ↥(LEnd L)) = 1 := by
-      have h2 := hφ3
-      rw [h0] at h2
-      simp at h2
-    exact zero_ne_one h1
-  let u := Units.mk0 φ hφ0
-  have hu3 : u ^ 3 = 1 := by
-    apply Units.ext
-    change ((u : ↥(LEnd L)) ^ 3) = 1
-    rw [show (u : ↥(LEnd L)) = φ from Units.val_mk0 hφ0, hφ3]
-  have hu1 : u ≠ 1 := by
-    intro hh
-    apply hφ1
-    have h' : (u : ↥(LEnd L)) = (1 : ↥(LEnd L)) := by rw [hh]; rfl
-    simpa [u] using h'
-  have huord : orderOf u = 3 := orderOf_eq_prime hu3 hu1
-  have hdiv := orderOf_dvd_natCard u
-  rw [huord] at hdiv
-  have hcardU := Nat.card_units (↥(LEnd L))
-  rw [hcardU, hk] at hdiv
-  exact hdiv
-
-omit [Finite W] in
 private theorem w1369_mQuot_eq_rk_map_mk_aux (C V : Subgroup W) :
     E3.mQuot V C = rk ↥(V.map (QuotientGroup.mk' C)) := by
   have h := Subgroup.relIndex_ker (QuotientGroup.mk' C : W →* W ⧸ C) (K := V)
@@ -335,7 +308,7 @@ theorem row1_exact (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : M
   have hfixL : L.map (MulAut.conj t).toMonoidHom = L := c.hfix L c.comp
   have htU : ∀ u ∈ Wd L, t u ∈ Wd L := by
     intro u hu
-    have hmap := Asc81c.commSub_map_conj L t
+    have hmap := UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj L t
     rw [hfixL] at hmap
     change t u ∈ commSub ⊤ L
     rw [hmap]
@@ -345,7 +318,7 @@ theorem row1_exact (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : M
     obtain ⟨hzU, hzF⟩ := Subgroup.mem_inf.mp hz
     refine Subgroup.mem_inf.mpr ⟨htU z hzU, ?_⟩
     have hfixV : (fixV L).map t.toMonoidHom = fixV L := by
-      have hmap := Asc81c.fixV_map_conj L t
+      have hmap := Quasithin.fixV_map_conj_eq L t
       rw [hfixL] at hmap
       exact hmap.symm
     rw [← hfixV]
@@ -388,7 +361,7 @@ theorem row1_exact (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : M
     intro h1
     have hfix : fixV (Subgroup.zpowers tb) = ⊤ := by
       rw [h1, Subgroup.zpowers_one_eq_bot]
-      exact CFSG.Quasithin.B1.fixV_bot
+      exact S146zU.UF0.fixV_bot
     have h0 : E3.mQuot ⊤ (fixV (Subgroup.zpowers tb)) = 0 := by
       rw [hfix, E3.mQuot_self]
     rw [hm_eq] at h0
@@ -446,7 +419,7 @@ theorem row1_exact (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : M
       exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h
     · refine Nat.pow_right_injective (show 2 ≤ 2 by norm_num) ?_
       change 2 ^ rk (Sect (Wd L) (Cd L)) = 2 ^ (a * Fintype.card ι)
-      rw [← w135_card_eq_two_pow_rk hM2, hcardW, hK, ← pow_mul]
+      rw [← SmithD37.natCard_eq_two_pow_rk hM2, hcardW, hK, ← pow_mul]
     · intro ha2
       have hcardK : Nat.card K = 4 := by rw [hK, ha2]; norm_num
       obtain ⟨c, hc3, hc1⟩ : ∃ c : K, c ^ 3 = 1 ∧ c ≠ 1 := by
@@ -471,7 +444,7 @@ theorem row1_exact (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : M
         · intro hh
           exact hu (Units.ext hh)
       obtain ⟨ψ, hψ3, hψ1⟩ := w1369_natural_scalar_unit hirrM hreal hc3 hc1
-      exact w1369_three_dvd_lend_aux (w135c2_lend_isField hM2 hirrM) hψ3 hψ1 hk
+      exact w1369_three_dvd_lend (w135c2_lend_isField hM2 hirrM) hψ3 hψ1 hk
   have hmain : a = tcost t L (Wd L) := by
     rcases hcase with ⟨hSL, hnat⟩ | hrest
     · obtain ⟨K, hKfield, hKfin, hKa, hreal0⟩ := hnat

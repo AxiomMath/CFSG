@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingProduct
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -78,7 +81,7 @@ theorem comm_of_comm_of_conj_partner {U T₁ Y Y' : Subgroup G} {t : G} (htt : t
       _ = x * (t * x * t⁻¹) * (x' * (t * x' * t⁻¹)) := by group
   have hφinj : ∀ x ∈ Y, ∀ x' ∈ Y, x * (t * x * t⁻¹) = x' * (t * x' * t⁻¹) → x = x' :=
     fun x hx x' hx' h =>
-      (eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hinf hx hx' (ht x hx) (ht x' hx') h).1
+      (eq_of_mul_eq_mul hinf hx hx' (ht x hx) (ht x' hx') h).1
   have hcommφ : ∀ x ∈ Y, ∀ x' ∈ Y, (x * x' = x' * x ↔
       x * (t * x * t⁻¹) * (x' * (t * x' * t⁻¹)) = x' * (t * x' * t⁻¹) * (x * (t * x * t⁻¹))) := by
     intro x hx x' hx'
@@ -98,8 +101,8 @@ theorem comm_of_comm_of_conj_partner {U T₁ Y Y' : Subgroup G} {t : G} (htt : t
 theorem comm_of_mem_sup_of_comm {Y₁ Y₂ : Subgroup G} (hcomm : ∀ a ∈ Y₁, ∀ b ∈ Y₂, a * b = b * a)
     (hab₁ : ∀ a ∈ Y₁, ∀ a' ∈ Y₁, a * a' = a' * a) (hab₂ : ∀ b ∈ Y₂, ∀ b' ∈ Y₂, b * b' = b' * b)
     {x y : G} (hx : x ∈ Y₁ ⊔ Y₂) (hy : y ∈ Y₁ ⊔ Y₂) : x * y = y * x := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm hx
+  obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_comm hcomm hy
   calc a * b * (a' * b') = a * (b * a') * b' := by group
     _ = a * (a' * b) * b' := by rw [hcomm a' ha' b hb]
     _ = (a * a') * (b * b') := by group

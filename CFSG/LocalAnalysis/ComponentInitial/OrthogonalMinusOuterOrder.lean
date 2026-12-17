@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalEightOuter
 import CFSG.ClassicalInvolution.Orders.Orthogonal
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -134,7 +135,7 @@ theorem card_outer_dvd_of_pOmegaMinus (T : Type) [Group T] {n p f : ℕ}
         apply CFSG.ClassicalInvolution.gcd_four_of_mod_two
         omega
       have h2 : (2 : K) ≠ 0 :=
-        CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hK
+        two_ne_zero_of_card_eq hp hp2 hK
       have hneg : (⟨-1, neg_one_mem_matrixIsometries Qc⟩ : matrixIsometries Qc) ∉
           commutator (matrixIsometries Qc) := by
         intro hmem

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6K1.InnerBase
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -9,17 +11,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6K1
 
 open Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem center_SL_two_eq_bot_of_charTwo {K : Type*} [Field K] [CharP K 2] :
-    center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hc1 : c = 1 := CharTwo.sq_injective (by simpa using hc)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcA, hc1]
-  simp [Matrix.one_apply]
 
 theorem lieModel_PSL_two_of_mulEquiv_SL_two {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
     {K : Type} [Field K] [Fintype K] (hK : Fintype.card K = 2 ^ n)
@@ -32,7 +23,7 @@ theorem lieModel_PSL_two_of_mulEquiv_SL_two {X : Type} [Group X] {n : ℕ} (hn :
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   let eP : Matrix.SpecialLinearGroup (Fin 2) K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
     QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq center_SL_two_eq_bot_of_charTwo.symm)
+      (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot.symm)
   refine Or.inl ⟨by decide, ⟨Nat.prime_two, by omega, le_rfl, ?_, ?_⟩, K, inferInstance,
     inferInstance, hK', ⟨(e.trans eP).trans
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K)⟩⟩

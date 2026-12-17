@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Sp62Rec.I1.KappaCount
 public import CFSG.ClassicalInvolution.Sp62Rec.I1.TwinCentralizer
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -21,7 +23,7 @@ theorem pow_four_of_perm_sq {w : Wr 6} (h : w.perm * w.perm = 1) : w ^ 4 = 1 := 
     · rw [mul_vec, one_vec, h2]
       have : ((1 : Equiv.Perm (Fin 6)).symm i) = i := rfl
       rw [this]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     · rw [mul_perm, h2, one_perm, mul_one]
   calc w ^ 4 = (w * w) * (w * w) := by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
     _ = 1 := h4
@@ -104,12 +106,6 @@ theorem eq_zOf_of_mem_memAt {β : Finset (Fin 6)} (hβ : β.card = 4) (b : Bool)
 
 @[expose] def fourL : List (Wr 6) := [1, zA, zB, zC]
 
-private theorem ofVec_mul_ofVec (u v : Fin 6 → ZMod 2) : ofVec u * ofVec v = ofVec (u + v) :=
-  Wr.ext (funext fun _ => rfl) (mul_one 1)
-
-private theorem ofVec_inv_eq (u : Fin 6 → ZMod 2) : (ofVec u)⁻¹ = ofVec u :=
-  Wr.ext (funext fun _ => rfl) inv_one
-
 private def fourV : List (Fin 6 → ZMod 2) :=
   [0, v6 [0, 1, 2, 3], v6 [0, 1, 4, 5], v6 [2, 3, 4, 5]]
 
@@ -132,7 +128,7 @@ theorem fourL_inv : ∀ a ∈ fourL, a⁻¹ ∈ fourL := by
   intro a ha
   rw [fourL_eq_map, List.mem_map] at ha ⊢
   obtain ⟨u, hu, rfl⟩ := ha
-  exact ⟨u, hu, (ofVec_inv_eq u).symm⟩
+  exact ⟨u, hu, (Q3.Sec13.AE8End.Chart.ae8b2_ofVec_inv u).symm⟩
 
 @[expose] def fourSub : Subgroup (Wr 6) where
   carrier := {a | a ∈ fourL}

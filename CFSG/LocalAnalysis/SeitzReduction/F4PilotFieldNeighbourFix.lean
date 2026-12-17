@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -29,8 +32,8 @@ theorem perfectCore_neighbourCore_inf_centralizer_X {t : G} {f : ℕ} (hw : F4Wo
     (hf : 2 ≤ f) (e : L ≃* adjointGroup .F4 K) :
     perfectCore (neighbourCore e .X ⊓ centralizer ({t} : Set G)) =
       modelToG e ((AmalgamNeighbour.X.levi K).map (adjointGroup .F4 K).subtype) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -76,8 +79,8 @@ theorem perfectCore_neighbourCore_inf_centralizer_Y {t : G} {f : ℕ} (hw : F4Wo
     (hf : 2 ≤ f) (e : L ≃* adjointGroup .F4 K) :
     perfectCore (neighbourCore e .Y ⊓ centralizer ({t} : Set G)) =
       modelToG e ((AmalgamNeighbour.Y.levi K).map (adjointGroup .F4 K).subtype) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
   rw [neighbourCore_Y_eq_X, modelToG_levi_Y_eq_X]
   exact perfectCore_neighbourCore_inf_centralizer_X hw hf _
 

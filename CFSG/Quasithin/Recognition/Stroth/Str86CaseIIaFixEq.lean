@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaEquality2
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaEquality
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -84,7 +85,7 @@ theorem str86_caseIIa_two_fixEq
     have h2 : centralizerMod L' N' A ≤ centralizerMod L' N' (Subgroup.zpowers t) :=
       centralizerMod_anti_right (V₁ := L') (X := N')
         (U := Subgroup.zpowers t) (U' := A) (Subgroup.zpowers_le.mpr htA)
-    exact h1.trans (Subgroup.relIndex_le_of_le_left h2 (D15Proof.relIndex_ne_zero _ _))
+    exact h1.trans (Subgroup.relIndex_le_of_le_left h2 (relIndex_ne_zero_of_finite' _ _))
   have hsb := Ch3y.step_bound (H := L2 ⊔ S) (U := str86U L1 L2 S) (A := A)
     hUH hAH (k := 2 ^ m) hk hstep hnc (c := 2) hc
   rw [hCAU] at hsb
@@ -164,7 +165,7 @@ theorem str86_caseIIa_two_equality
     have hmono : centralizerMod Lo Hi A ≤ centralizerMod Lo Hi (Subgroup.zpowers t) :=
       centralizerMod_anti_right (V₁ := Lo) (X := Hi)
         (U := Subgroup.zpowers t) (U' := A) (Subgroup.zpowers_le.mpr htA)
-    exact (Subgroup.relIndex_le_of_le_left hmono (D15Proof.relIndex_ne_zero _ _)).trans
+    exact (Subgroup.relIndex_le_of_le_left hmono (relIndex_ne_zero_of_finite' _ _)).trans
       (le_of_eq hx)
   have hCeq : (centralizerMod Lo Hi (Subgroup.zpowers t)).relIndex Hi = 2 ^ m :=
     le_antisymm hupper hlower
@@ -206,7 +207,7 @@ theorem str86_caseIIa_two_equality
         _ = 2 ^ m * 2 ^ m := pow_two _
     exact Nat.eq_of_mul_eq_mul_right hpos h2
   calc Lo.relIndex X ≤ Lo.relIndex C :=
-        Subgroup.relIndex_le_of_le_right hXC (D15Proof.relIndex_ne_zero _ _)
+        Subgroup.relIndex_le_of_le_right hXC (relIndex_ne_zero_of_finite' _ _)
     _ = 2 ^ m := hLC
 
 end CFSG.Quasithin.Stroth

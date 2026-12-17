@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Closed
 public import CFSG.GH74.Generic.GKFTables
 public import CFSG.GH74.Generic.Certificates
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 

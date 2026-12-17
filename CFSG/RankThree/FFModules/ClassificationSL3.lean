@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.FFModules.ChiefFactors
 public import CFSG.Quasithin.H13.L32AC44c
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.Bridge
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -20,16 +21,6 @@ variable {G : Type*} [Group G] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) W).toMonoidHom.comp ρ.asGroupHom
 
 theorem repGL_apply (ρ : Representation (ZMod 2) G W) (g : G) (w : W) : repGL ρ g w = ρ g w :=
-  rfl
-
-theorem rep_inv_apply (ρ : Representation (ZMod 2) G W) (g : G) (w : W) :
-    ρ g⁻¹ (ρ g w) = w := by
-  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
-  rfl
-
-theorem rep_apply_inv (ρ : Representation (ZMod 2) G W) (g : G) (w : W) :
-    ρ g (ρ g⁻¹ w) = w := by
-  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem isElementaryAbelian_two_of_le {A B : Subgroup G} [hB : CFSG.IsElementaryAbelian 2 ↥B]
@@ -145,7 +136,7 @@ theorem ffClassificationSL3_of_card {F : Type} [Field F] [Fintype F] {n : ℕ} (
       rw [map_mul, mul_apply_eq_comp]
       have := congrArg (fun e : W ≃ₗ[ZMod 2] W => e (ρ (y : SL(3, F))⁻¹ u)) hxy'
       simp only [repGL_apply] at this
-      rw [this, rep_apply_inv]
+      rw [this, rho_apply_inv_apply]
       rfl
     have := eq_one_of_ker hnt hsq hρ1
     exact mul_inv_eq_one.mp this

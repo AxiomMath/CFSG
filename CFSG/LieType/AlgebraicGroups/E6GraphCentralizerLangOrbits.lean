@@ -167,7 +167,7 @@ variable (k) in
       rw [mapWord_signedOrbitWord]
       simp only [AlgHom.coe_toRingHom, Polynomial.aeval_C, Polynomial.aeval_X,
         Algebra.algebraMap_self, RingHom.id_apply]
-      rw [wordUnit_signedOrbitWord, uSL_zero, map_one])
+      rw [wordUnit_signedOrbitWord, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one])
 
 theorem values_signedOrbitCurve
     (w : WeylGroup TwistTag.E6.tag)

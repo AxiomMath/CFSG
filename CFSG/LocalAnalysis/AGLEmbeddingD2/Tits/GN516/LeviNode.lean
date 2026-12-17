@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviBQ
 import CFSG.Quasithin.EmptyFaithful.R3c21A
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -41,12 +42,12 @@ theorem nodeLevi_of_equiv_sl2 {F : Type} [Field F] [Finite F] [CharP F 2]
         simp at h2
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ (m : ℕ) := Nat.pow_le_pow_right (by norm_num) hm1
-    have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := sl2_isSimpleGroup h4
+    have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := Quasithin.H.Om4.sl2_isSimple h4
     have hq : Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) :=
       ⟨(sl2_isPerfect h4).commutator_eq_top,
-        ((QuotientGroup.quotientMulEquivOfEq sl2_center_eq_bot).trans
+        ((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
           QuotientGroup.quotientBot).isSimpleGroup⟩
-    exact isQuasisimple_of_mulEquiv_open e hq
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq
 
 theorem nodeLevi_of_range_sl2 {F : Type} [Field F] [Finite F] [CharP F 2]
     {φ : Matrix.SpecialLinearGroup (Fin 2) F →* K} (hφ : Function.Injective φ)
@@ -64,7 +65,7 @@ theorem leviAlt_of_hasBQLevi {W : Type} [Group W] [Finite W] {L S₀ A : Subgrou
     (hS : IsSylowTwoOf S₀ L) (hA : IsMinOverBorel L S₀ A)
     (h : HasBQLevi (↥L ⧸ Subgroup.center ↥L)) : LeviAlt ↥(pElementSubgroup 2 A) := by
   obtain ⟨K, _, _, D, n, H, π, M, hπ, hnodes⟩ := h
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS hπ
+  obtain ⟨π', hπ', hT⟩ := McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS hπ
   have hmin := isMinOverBorel_map_of_isMinOverBorel hS hA
   rw [hT] at hmin
   obtain ⟨i, hi⟩ := exists_eq_map_parJ hπ' hmin

@@ -95,7 +95,7 @@ public theorem secondCase_linear_p0_ge_three
       have hNUAeq : normalizerIn c.U post.od.A = c.U := by
         apply le_antisymm inf_le_left
         intro u hu
-        exact ⟨hu, le_normalizer_of_isNormalIn hAnormalU hu⟩
+        exact ⟨hu, le_normalizer_of_isNormalIn_local hAnormalU hu⟩
       have hUleNUP : c.U ≤ normalizerIn c.U post.od.P := by
         intro u hu
         have huNA : u ∈ normalizerIn c.U post.od.A := by
@@ -143,7 +143,7 @@ public theorem secondCase_linear_p0_ge_three
     · have hFfull : post.od.F = centralizerIn c.FU (post.od.s : G) := by
         have hfull := full_fixed_subgroups_of_nilpotent_normalizer_eq
           c.U c.FU w.M post.od.F post.od.B (post.od.s : G)
-          (_root_.CFSG.fittingSubgroupOf_isNilpotent c.U)
+          (OddStandard.HigherRank.YamadaG23.litFit_nilpotent c.U)
           (fittingSubgroupOf_isNormalIn c.U)
           post.od.F_fixed post.od.B_fixed post.od.F_normalizer
         exact hfull.1
@@ -162,7 +162,7 @@ public theorem secondCase_linear_p0_ge_three
         exact odd_card_oddCoreOf c.H
       have hsU : ∀ x : G, x ∈ c.U →
           (post.od.s : G) * x * (post.od.s : G)⁻¹ ∈ c.U :=
-        (centralizerSetup_U_isNormalIn_H c).2
+        (U_isNormalIn_H c).2
           (post.od.s : G) post.od.s_mem_H
       have hcopU : Nat.Coprime 2 (Nat.card c.U) :=
         Nat.coprime_two_left.mpr hUodd
@@ -212,7 +212,7 @@ public theorem secondCase_linear_p0_ge_three
       rcases Set.not_subset.mp hFUnotM with ⟨f, hfFU, hfnotM⟩
       have hfNA : f ∈ normalizerIn c.U post.od.A := by
         refine ⟨fittingSubgroupOf_le c.U hfFU, ?_⟩
-        exact le_normalizer_of_isNormalIn hAnormalFU hfFU
+        exact le_normalizer_of_isNormalIn_local hAnormalFU hfFU
       have hfnotNP : f ∉ Subgroup.normalizer (post.od.P : Set G) := by
         intro hfP
         apply hfnotM

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.RankThree.Classical.SteinbergBYSymplecticFieldDescent
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,27 +20,6 @@ section Weir
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-theorem mem_of_pow_eq_one_of_index_dvd_two {G : Type*} [Group G] {H : Subgroup G}
-    (hH : H.index ∣ 2) {m : ℕ} (hm : Odd m) {g : G} (hg : g ^ m = 1) : g ∈ H := by
-  rcases (Nat.dvd_prime Nat.prime_two).1 hH with h1 | h2
-  · rw [Subgroup.index_eq_one.1 h1]
-    exact Subgroup.mem_top g
-  · have : H.Normal := Subgroup.normal_of_index_eq_two h2
-    have hq : (QuotientGroup.mk g : G ⧸ H) ^ m = 1 := by
-      rw [← QuotientGroup.mk_pow, hg, QuotientGroup.mk_one]
-    have h3 : orderOf (QuotientGroup.mk g : G ⧸ H) ∣ m := orderOf_dvd_of_pow_eq_one hq
-    have h4 : orderOf (QuotientGroup.mk g : G ⧸ H) ∣ 2 := by
-      have := orderOf_dvd_natCard (QuotientGroup.mk g : G ⧸ H)
-      rwa [show Nat.card (G ⧸ H) = 2 from h2] at this
-    have h5 : orderOf (QuotientGroup.mk g : G ⧸ H) = 1 := by
-      have hcop : Nat.Coprime m 2 := by
-        have : ¬ 2 ∣ m := by
-          have := Nat.odd_iff.1 hm
-          omega
-        exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 this).symm
-      exact Nat.eq_one_of_dvd_coprimes hcop h3 h4
-    exact (QuotientGroup.eq_one_iff g).1 (orderOf_eq_one_iff.1 h5)
-
 theorem le_of_elemAbelian_sp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpc : ¬ p ∣ Nat.card K)
     {W : Subgroup (StatedSp n K)} (hW : IsElemAbelian p W) (hWc : Nat.card W = p ^ 2) :
     2 * orderOf (Nat.card K : ZMod p) ≤
@@ -47,7 +27,7 @@ theorem le_of_elemAbelian_sp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpc : ¬ 
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : Fintype K := Fintype.ofFinite K
-  have := isElementaryAbelian_of_isElemAbelian hW
+  have := RankThree.PartTwo.Sec13.F135Last.r5b_isElementaryAbelian_of_isElemAbelian hW
   have hcardK : Nat.card K = Fintype.card K := Nat.card_eq_fintype_card
   have hpK : ¬ p ∣ Fintype.card K := by rwa [← hcardK]
   rw [hcardK]

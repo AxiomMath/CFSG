@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
 public import CFSG.Quasithin.EmptyFaithful.S146E3
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem Setting146.not_lI_le_mcOf (S : Setting146 G T M) {I : Subgroup G}
     ¬ lI T M I ≤ mcOf T := by
   intro h
   apply S.not_yOfL22_le_mcOf
-  have hTG : T ≤ mcOf T := le_centralizer_quasithinOmegaOneCenter T
+  have hTG : T ≤ mcOf T := H13.A5.T_le_centralizer_omegaOneCenter T
   have h2 : yOfL22 T M ⊔ T ≤ mcOf T := by
     rw [hLT]
     exact sup_le (sup_le h (inf_le_left.trans hTG)) S.pCoreOf_yOfL22_sup_le_mcOf
@@ -118,7 +119,7 @@ theorem Setting146.pCoreOf_i1_eq (S : Setting146 G T M) {I : Subgroup G}
         le_normalizer_pCoreOf 2 _ (hXLT hg)⟩
   refine ⟨h1, ?_⟩
   have hle : i1Of1469 T M I ⊓ pCoreOf 2 (yOfL22 T M ⊔ T) ≤ T ⊓ I :=
-    h1 ▸ B6.pCoreOf_two_le_of_isSylowTwoOf hsyl1
+    h1 ▸ pCoreOf_le_of_isSylowTwoOf hsyl1
   rw [h1]
   exact le_antisymm (le_inf inf_le_right hle) (le_inf (inf_le_right.trans hTI1) inf_le_left)
 

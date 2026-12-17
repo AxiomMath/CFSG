@@ -25,7 +25,7 @@ private lemma lr2opsp_bound {r f : ℕ} (h7 : ¬ 7 ∣ f)
   let : Algebra (ZMod 2) K := ZMod.algebra K 2
   have hcardAutField : Nat.card (K ≃+* K) = f := by
     let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod 2] K) :=
-      { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) fun x =>
+      { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) fun x =>
           DFunLike.congr_fun (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) K))
             (algebraMap (ZMod 2) K)) x
         invFun := fun σ => σ.toRingEquiv

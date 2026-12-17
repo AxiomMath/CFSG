@@ -99,7 +99,7 @@ private theorem isElemAbelian_altTenV_and_card :
     notMemZpowersOfOrderTwo orderOf_altTenV₁ (by decide) (by decide)
   have h := CFSG.Quasithin.exists_elemAbelian_sup_zpowers
     (p := 2) (E := Subgroup.zpowers altTenV₁) (y := altTenV₂)
-    (CFSG.Open.isElemAbelian_zpowers (by decide : altTenV₁ ^ 2 = 1))
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by decide : altTenV₁ ^ 2 = 1))
     orderOf_altTenV₂ hcomm hnot
   refine ⟨by simpa [altTenV] using h.1, ?_⟩
   rw [altTenV, h.2, Nat.card_zpowers, orderOf_altTenV₁]
@@ -145,13 +145,13 @@ private theorem isElemAbelian_altTenE_and_card :
     exact h12.zpow_left k
   have hA2ea : CFSG.Open.IsElemAbelian 3
       (Subgroup.zpowers altTenE₁ ⊔ Subgroup.zpowers altTenE₂) := by
-    have hA1 := CFSG.Open.isElemAbelian_zpowers (by decide : altTenE₁ ^ 3 = 1)
+    have hA1 := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by decide : altTenE₁ ^ 3 = 1)
     have hA2 := CFSG.Quasithin.exists_elemAbelian_sup_zpowers
       (p := 3) (E := Subgroup.zpowers altTenE₁) (y := altTenE₂)
       hA1 orderOf_altTenE₂ hcomm12 hnot12
     simpa using hA2.1
   have hcard2 : Nat.card ↥(Subgroup.zpowers altTenE₁ ⊔ Subgroup.zpowers altTenE₂) = 9 := by
-    have hA1 := CFSG.Open.isElemAbelian_zpowers (by decide : altTenE₁ ^ 3 = 1)
+    have hA1 := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by decide : altTenE₁ ^ 3 = 1)
     have h := CFSG.Quasithin.exists_elemAbelian_sup_zpowers
       (p := 3) (E := Subgroup.zpowers altTenE₁) (y := altTenE₂)
       hA1 orderOf_altTenE₂ hcomm12 hnot12

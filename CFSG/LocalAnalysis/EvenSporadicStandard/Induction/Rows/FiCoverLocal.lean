@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiLocal39
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -26,14 +30,7 @@ theorem commutator_subgroupOf_eq_self (hKL : K ≤ L) (hq : CFSG.IsQuasisimple �
   have : Group.IsPerfect ↥(K.subgroupOf L) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKL).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hKL).symm.surjective
-  exact Cover.commutator_eq_self_of_isPerfect this
-
-omit [Finite H] in
-theorem map_subtype_map_conj (K' : Subgroup ↥L) (g : ↥L) :
-    (K'.map (MulAut.conj g).toMonoidHom).map L.subtype =
-      (K'.map L.subtype).map (MulAut.conj (g : H)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
+  exact commutator_eq_self_of_perfect this
 
 
 omit [Finite H] in

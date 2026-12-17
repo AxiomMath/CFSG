@@ -133,7 +133,7 @@ theorem a6Lemma43_of_wc (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD
   have hUE : zpowers ℓ ⊔ zpowers x ≤ ((P : Subgroup G) ⊓ J) ⊔ zpowers x :=
     sup_le_sup_right (zpowers_le.mpr hℓ) _
   refine ⟨zpowers ℓ ⊔ zpowers x, ⟨hUle.trans (le_inf le_rfl hPC), ?_, ?_,
-    mem_sup_right (mem_zpowers x), ?_⟩, ?_⟩
+    Subgroup.mem_sup_right (mem_zpowers x), ?_⟩, ?_⟩
   · have := hEel.1
     exact ⟨⟨⟨fun a b => Subtype.ext (setLike_mul_comm (hUE a.2) (hUE b.2))⟩⟩,
       fun a ha => hEel.2 a (hUE ha)⟩
@@ -151,8 +151,8 @@ theorem a6Lemma43_of_wc (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD
       exact hx.2
     exact hxJ hxJ'
   · intro Y hY2 hYM hUY hYO
-    exact hℓY Y hY2 hYM hYO (hUY (mem_sup_right (mem_zpowers x)))
-      (hUY (mem_sup_left (mem_zpowers ℓ)))
+    exact hℓY Y hY2 hYM hYO (hUY (Subgroup.mem_sup_right (mem_zpowers x)))
+      (hUY (Subgroup.mem_sup_left (mem_zpowers ℓ)))
 
 @[expose] def GL83GenericPrimeThreeA6Lemma43VI (G : Type) [Group G] [Finite G] : Prop :=
   GenericA6At G fun p P M x J => A6Prop34S p P J x →

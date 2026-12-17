@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5FusionTwoEmbedded
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OrderTwoEmbedding
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFixedPointModelHull
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,16 +20,6 @@ open SectionSix Involution Fusion
 
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {r : ℕ}
   {Abar : Fin r → Subgroup (D ⧸ aschbacherThm5OddCore D)}
-
-omit [Group G] [Finite G] in
-theorem exists_ne_ne (hr : 3 ≤ r) (i j : Fin r) : ∃ k : Fin r, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  push Not at h
-  have h0 := h ⟨0, by omega⟩
-  have h1 := h ⟨1, by omega⟩
-  have h2 := h ⟨2, by omega⟩
-  simp only [ne_eq, Fin.ext_iff] at h0 h1 h2
-  omega
 
 theorem productUniqueContainment (hin : SectionSevenBase) (hC : Counterexample G D r Abar)
     (hr : r ≠ 2) {i : Fin r} {a : G} (haA : a ∈ aschbacherThm5Preimage D (Abar i))

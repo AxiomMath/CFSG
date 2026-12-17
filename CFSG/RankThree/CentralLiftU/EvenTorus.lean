@@ -25,7 +25,7 @@ variable {R : Type*} [Group R] {π : R →* hypSU h r 1} (hS : LiftHyp h π)
 include hS
 
 theorem commute_hKappa (i j : Fin r) (a b : Kˣ) : Commute (hKappa h π i a) (hKappa h π j b) :=
-  (commute_of_conj_eq (conj_hKappa_of_diag h hS (coe_pi_hKappa h hS j b) i a)).symm
+  (Monster.B.CTIB.commute_of_conj_eq (conj_hKappa_of_diag h hS (coe_pi_hKappa h hS j b) i a)).symm
 
 theorem torusOdd_commute {x y : R} (hx : x ∈ torusOdd h π) (hy : y ∈ torusOdd h π) :
     Commute x y := by
@@ -143,9 +143,6 @@ variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {r ε : ℕ
 include h in
 theorem charP_two : CharP K 2 := h.charP
 
-theorem charP_two_fixedField : CharP h.fixedField 2 :=
-  (RingHom.charP_iff_charP h.fixedField.subtype 2).mpr h.charP
-
 theorem odd_card_ker {R : Type*} [Group R] [Finite R] {G : Type*} [Group G] {π : R →* G}
     {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hpk : IsPGroup p π.ker) : Odd (Nat.card π.ker) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -157,7 +154,7 @@ theorem liftHyp_of_even {R : Type*} [Group R] [Finite R] {π : R →* hypSU h r 
     (hπ : IsLargeCentralExt π) : LiftHyp h π := by
   have := h.finite
   have := h.charP
-  have : CharP h.fixedField 2 := charP_two_fixedField h
+  have : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
   have : Finite (hypSU h r ε) := inferInstance
   obtain ⟨p, hp, hp3, hpk⟩ := hπ.large
   have hodd := odd_card_ker hp hp3 hpk

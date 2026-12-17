@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
 import CFSG.LocalAnalysis.UniquenessCase.UCKU3Key
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3Res
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Standing22
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -39,7 +40,7 @@ theorem s21_22R3NoPair_of_s21_22R3NoPairR {D : Data G} {Ch : Choice2011 G} (st :
     fun L hL p hp => UC6S846.sp_of_mem_sig st.sigmaStd (UC6S846.not_solvable_of_mem_calC hL) hp
   have hsu3 : ∀ L ∈ calC D.M, ∀ n : ℕ, Odd n → ¬ IsSU3 (Bar2 L) n := by
     intro L hL n hn hX
-    have hn2 := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hX.2
+    have hn2 := InS3.two_le_of_lieModel_psu3 hX.2
     by_cases h3n : 3 ∣ n
     · have hnp : ¬ IsPowTwo n := by
         rintro ⟨k, rfl⟩
@@ -69,13 +70,13 @@ theorem s21_22R3NoPair_of_s21_22R3NoPairR {D : Data G} {Ch : Choice2011 G} (st :
   have hB0 : c₀.B ≠ ⊥ := uc22s13xl_B0_ne_bot c (by have := hn3 h1930 c; omega)
   obtain ⟨p, hp⟩ := st.dataExt.sig_nonempty
   obtain ⟨L, hL, m, hm, hpm, hU⟩ := h21U3 h1930 c₀ hB0 hH0 hU3 p hp
-  have hm2 := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hU
+  have hm2 := InS3.two_le_of_lieModel_psu3 hU
   have hp3 : p ≠ 3 := by
     rintro rfl
     obtain ⟨k, rfl⟩ := hm
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · norm_num at hm2
-    · exact UC6S898.not_three_dvd_two_pow_add_one_of_even (Nat.even_pow.2 ⟨even_two, hk.ne'⟩)
+    · exact not_three_dvd_two_pow_add_one_of_even (Nat.even_pow.2 ⟨even_two, hk.ne'⟩)
         hpm
   obtain ⟨Y, hTY, hYM, hsol, hdvd, -⟩ := uc22r3n_exists_solvable D.sylowM hL.1.le (hML L hL)
     (U3Loss.isSU3_of_isU3 hU).1 (D.sig_prime p hp).1 hpm (Or.inl hp3)

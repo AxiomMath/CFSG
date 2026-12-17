@@ -2,31 +2,12 @@ module
 
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Algebra.Group.Commute.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
 
 public section
 
 namespace CFSG.HardMathSupport.RichardWeiss.Proving
-
-theorem commute_of_mem_closure_of_pairwise {G : Type} [Group G] {X : Set G}
-    (hc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) {g k : G} (hg : g ∈ Subgroup.closure X)
-    (hk : k ∈ Subgroup.closure X) : g * k = k * g := by
-  have hX : ∀ x ∈ X, x ∈ Subgroup.centralizer (Subgroup.closure X : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    induction hh using Subgroup.closure_induction with
-    | mem y hy => exact hc y hy x hx
-    | one => simp
-    | mul a b ha hb iha ihb =>
-      calc a * b * x = a * (b * x) := mul_assoc _ _ _
-        _ = a * (x * b) := by rw [ihb]
-        _ = (a * x) * b := (mul_assoc _ _ _).symm
-        _ = (x * a) * b := by rw [iha]
-        _ = x * (a * b) := mul_assoc _ _ _
-    | inv a ha iha => exact Commute.inv_left (show Commute a x from iha)
-  have hcl : Subgroup.closure X ≤ Subgroup.centralizer (Subgroup.closure X : Set G) :=
-    (Subgroup.closure_le _).mpr hX
-  exact ((Subgroup.mem_centralizer_iff.mp (hcl hg)) k hk).symm
 
 theorem sq_eq_one_of_mem_closure_of_pairwise {G : Type} [Group G] {X : Set G}
     (h2 : ∀ x ∈ X, x ^ 2 = 1) (hc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) {g : G}

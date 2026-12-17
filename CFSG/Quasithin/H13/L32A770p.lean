@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14331m
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
 
 public section
 
@@ -46,7 +48,7 @@ theorem simple_quot_of_faithful {T L : Subgroup G} (h1434 : Lemma1434One)
   set q : ↥K₀ ⧸ CFSG.Open.pCore 2 ↥K₀ ≃* ↥K₀G ⧸ CFSG.Open.pCore 2 ↥K₀G :=
     QuotientGroup.congr _ _ ι hιp with hq
   set r : ↥K₀G ⧸ CFSG.pCore 2 ↥K₀G ≃* ↥K₀G ⧸ CFSG.Open.pCore 2 ↥K₀G :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 _)
+    QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 _)
     with hr
   rcases h1434 G T L hyp K₀G hf with h5 | h3
   · obtain ⟨e5⟩ := h5
@@ -55,7 +57,7 @@ theorem simple_quot_of_faithful {T L : Subgroup G} (h1434 : Lemma1434One)
     refine ⟨(MulEquiv.isSimpleGroup_congr e').mpr this, Or.inl ?_⟩
     rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
     norm_num
-  · obtain ⟨eL⟩ := nonempty_equiv_SL32_of_lieModel h3
+  · obtain ⟨eL⟩ := LieModel.nonempty_mulEquiv_SL_three_two h3
     have e' := (q.trans r.symm).trans eL
     refine ⟨(MulEquiv.isSimpleGroup_congr (q.trans r.symm)).mpr
       (L14331.isSimpleGroup_of_lieModel_psl32 h3), Or.inr ?_⟩
@@ -96,7 +98,7 @@ theorem three_mul_card_eq_of_quasisimple {T L : Subgroup G} (h1434 : Lemma1434On
   have hG20 := oTwoUpper_le_of_mem_cComp htriple hG₂I htriple.2.2.1 hK₀ hK₀O
   have hIN : I ≤ Subgroup.normalizer (K₀G : Set G) := by
     intro t htI
-    refine L14328.mem_normalizer_of_maps fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     obtain ⟨w', hw', rfl⟩ := hw
     exact ⟨⟨t, htI⟩ * w' * ⟨t, htI⟩⁻¹, hK₀n.conj_mem w' hw' _, rfl⟩
   have hZK : ⁅quasithinOmegaOneCenter T, K₀G⁆ ≠ ⊥ := by
@@ -110,7 +112,7 @@ theorem three_mul_card_eq_of_quasisimple {T L : Subgroup G} (h1434 : Lemma1434On
       CFSG.LocalCores.isQuasisimple_nontrivial hq
     have : Group.IsPerfect ↥(oTwoUpper (⊤ : Subgroup (↥I ⧸ Y))) := hq.1
     exact Group.IsPerfect.not_isNilpotent _ ‹_›
-  have hsylI : IsSylowTwoOf T I := isSylowTwoOf_of_quasithinIsSylowTwo hT hTI
+  have hsylI : IsSylowTwoOf T I := isSylowTwoOf_of_isSylowTwo hT hTI
   have hL₀c := map_subtype_mem_cComp hK₀
   have hloc := isLocal_of_mem_cComp_of_sylow hsylI hI2 hL₀c
   have hf := Vol2.Ch11.SecS.isFaithfulLocal_of_omegaOneCenter hQ hT hloc hZK
@@ -121,9 +123,9 @@ theorem three_mul_card_eq_of_quasisimple {T L : Subgroup G} (h1434 : Lemma1434On
   have hTN : T ≤ Subgroup.normalizer (K₀G : Set G) := hTI.trans hIN
   have hIle : I ≤ K₀G ⊔ T := by
     have hG1' : G₁ = oTwoUpper G₁ ⊔ T :=
-      eq_oTwoUpper_sup_of_isSylowTwoOf' (isSylowTwoOf_of_quasithinIsSylowTwo hT hTG₁)
+      eq_oTwoUpper_sup_of_isSylowTwoOf' (isSylowTwoOf_of_isSylowTwo hT hTG₁)
     have hG2' : G₂ = oTwoUpper G₂ ⊔ T :=
-      eq_oTwoUpper_sup_of_isSylowTwoOf' (isSylowTwoOf_of_quasithinIsSylowTwo hT hTG₂)
+      eq_oTwoUpper_sup_of_isSylowTwoOf' (isSylowTwoOf_of_isSylowTwo hT hTG₂)
     rw [← htriple.1]
     refine sup_le ?_ ?_
     · rw [hG1']

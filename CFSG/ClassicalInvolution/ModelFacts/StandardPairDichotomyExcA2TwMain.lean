@@ -53,6 +53,8 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3952
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -98,10 +100,10 @@ theorem linearBlockStandardPair_of_split_TwE6 (hp2 : p ≠ 2) (he : 1 ≤ e) (hq
   obtain ⟨W₁, hW₁⟩ := linearBlockStandardPair_theta_deltaTwE6 hadm
   have hxinv : (stdRankOne (twistedE6Datum p e) (proj thetaE6)).map
       (MulAut.conj x⁻¹).toMonoidHom = stdRankOne (twistedE6Datum p e) (proj thetaE6) := by
-    have := a2_map_conj_inv_map_conj x (stdRankOne (twistedE6Datum p e) (proj thetaE6))
+    have := map_conj_inv_map_conj_eq x (stdRankOne (twistedE6Datum p e) (proj thetaE6))
     rwa [hx] at this
-  have hfin := linearBlockStandardPair_map_conj hW₁ x⁻¹
-  rw [hxinv, ← hR₂x, a2_map_conj_inv_map_conj] at hfin
+  have hfin := StandardType.ggLinearBlockPair_map_conj hW₁ x⁻¹
+  rw [hxinv, ← hR₂x, map_conj_inv_map_conj_eq] at hfin
   exact ⟨_, hfin⟩
 
 theorem not_commute_rootSL2_of_not_commute_TwE6 (hp2 : p ≠ 2) (he : 1 ≤ e) (hq : 5 ≤ p ^ e)
@@ -227,9 +229,9 @@ theorem a2BranchLeft_twistedE6_aux (hadm : StatedLieAdmissible .twistedE6 0 p e)
   rcases a2_normalized_TwE6 hadm hU hp2 hq hR₂'l hr₁ hc₂'R hor₁ ho₂' hcomm' hn' with
     ⟨W, hW⟩ | ⟨W, hW⟩
   · left
-    have h := linearBlockStandardPair_map_conj hW g
+    have h := StandardType.ggLinearBlockPair_map_conj hW g
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩
@@ -237,7 +239,7 @@ theorem a2BranchLeft_twistedE6_aux (hadm : StatedLieAdmissible .twistedE6 0 p e)
     have h := CFSG.ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩

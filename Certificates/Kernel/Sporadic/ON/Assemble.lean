@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sporadic.ON.Data
 public import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -93,16 +94,13 @@ theorem qon_eq : CFSG.ONSchreier.qonStrongArrs =
   rw [ha, hb]
   exact strongK_sound (TT := TT) (UU := UU) w1 (by norm_num) (by norm_num) w2 w3 (pt_of trAll fun _ => rfl)
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 include trAll in
 theorem perm_facts : ∀ x < 245520, ∀ j < 7, TT j x < 245520 ∧ UU j x < 245520 ∧ UU j (TT j x) = x := by
   intro x hx j hj
   have h := pt_of trAll (fun _ => rfl) x hx
   have h2 := allBlk_spec ((bAnd_iff _ _).1 h).1 j hj
   rw [Nat.add_eq, Nat.zero_add] at h2
-  rw [strictB_eq'] at h2
+  rw [PackFld.strictB_eqP] at h2
   obtain ⟨a1, h4⟩ := (bAnd_iff _ _).1 h2
   obtain ⟨a2, a3⟩ := (bAnd_iff _ _).1 h4
   exact ⟨Nat.blt_eq ▸ a1, Nat.blt_eq ▸ a2, Nat.eq_of_beq_eq_true a3⟩
@@ -110,3 +108,70 @@ theorem perm_facts : ∀ x < 245520, ∀ j < 7, TT j x < 245520 ∧ UU j x < 245
 end CertificateChecks.KernelSpor.ON
 
 end
+
+namespace CertificateChecks.KernelSpor.ONVec
+open CFSG.KS
+open CFSG.KS.ON
+open CFSG.F3.Native
+open CFSG.Sporadic.Fi23.Native
+open CFSG.Sporadic.ON.Native
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSpor.ONLine.colsA_eq : colsA.size = 154 ∧ ONV.LA.length = 154 ∧
+    ∀ j < 154, colsA[j]! = wOfK (ONV.LA.getD j 0) := by
+  unfold colsA rowsA
+  exact ON.cols_of ONSeedA.eq ON.colsAK (ON.list_eq ONV.LA ONV.CA (allN_spec ON.listA)) rfl
+
+end CertificateChecks.KernelSpor.ONVec
+
+namespace CertificateChecks.KernelSpor.ONVec
+open CFSG.KS
+open CFSG.KS.ON
+open CFSG.F3.Native
+open CFSG.Sporadic.Fi23.Native
+open CFSG.Sporadic.ON.Native
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSpor.ONLine.colsB_eq : colsB.size = 154 ∧ ONV.LB.length = 154 ∧
+    ∀ j < 154, colsB[j]! = wOfK (ONV.LB.getD j 0) := by
+  unfold colsB rowsB
+  exact ON.cols_of ONSeedB.eq ON.colsBK (ON.list_eq ONV.LB ONV.CB (allN_spec ON.listB)) rfl
+
+end CertificateChecks.KernelSpor.ONVec
+
+namespace CertificateChecks.KernelSpor.ONVec
+open CFSG.KS
+open CFSG.KS.ON
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem hCA : ∀ j < 154, canon (ONV.LA.getD j 0) = true :=
+  ON.canon_of ON.colsAK (ON.list_eq ONV.LA ONV.CA (allN_spec ON.listA))
+
+end CertificateChecks.KernelSpor.ONVec
+
+namespace CertificateChecks.KernelSpor.ONVec
+open CFSG.KS
+open CFSG.KS.ON
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem hCB : ∀ j < 154, canon (ONV.LB.getD j 0) = true :=
+  ON.canon_of ON.colsBK (ON.list_eq ONV.LB ONV.CB (allN_spec ON.listB))
+
+end CertificateChecks.KernelSpor.ONVec
+
+namespace CertificateChecks.KernelSpor.ONVec
+open CFSG.KS
+open CFSG.KS.ON
+open CFSG.Sporadic.Fi23.Native
+open CFSG.ONSchreier.Native
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem hroot : digitsW CFSG.ONSchreier.Data.rootDigits = wOfK (key ONV.K 0) := by
+  rw [ONRoot.eq, digitsK_sound ON.rootK]
+
+end CertificateChecks.KernelSpor.ONVec

@@ -33,7 +33,7 @@ theorem polar_eq_zero_of_mem_ker (h2 : (2 : K) ≠ 0) {s : spinGroup Q} {w v : V
 
 theorem sub_mem_ker {s : spinGroup Q} (hs : s * s = 1) (u : V) :
     u - spinAction Q s u ∈ LinearMap.ker ((spinAction Q s : V →ₗ[K] V) + LinearMap.id) := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub,
+  rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub,
     spinAction_spinAction hs]
   abel
 

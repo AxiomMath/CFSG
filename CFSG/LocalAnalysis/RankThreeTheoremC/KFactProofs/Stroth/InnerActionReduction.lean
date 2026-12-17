@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerAction
 open CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {K : Type} [Group K]
-
-theorem mem_center_of_conj_eq_one {x : K} (hx : MulAut.conj x = 1) : x ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h := congrArg (fun α : MulAut K => α y) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc y * x = x * y * x⁻¹ * x := by rw [h]
-    _ = x * y := by group
 
 theorem exists_eq_conj_of_mem_inner [Finite K] {p : ℕ} [Fact p.Prime]
     (hZ : Subgroup.center K = ⊥) (P : Sylow p K) {φ : MulAut K} (hφ : ∃ n : ℕ, φ ^ (p ^ n) = 1)
@@ -30,7 +23,7 @@ theorem exists_eq_conj_of_mem_inner [Finite K] {p : ℕ} [Fact p.Prime]
   refine ⟨h, ?_, rfl⟩
   have hhn : h ^ (p ^ n) = 1 := by
     have h1 : MulAut.conj (h ^ (p ^ n)) = 1 := by rw [map_pow]; exact hn
-    have h2 := mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hZ] at h2
     exact h2
   have hpz : IsPGroup p (Subgroup.zpowers h) := by
@@ -44,7 +37,7 @@ theorem exists_eq_conj_of_mem_inner [Finite K] {p : ℕ} [Fact p.Prime]
     have h1 : MulAut.conj (h * g * (g * h)⁻¹) = 1 := by
       rw [map_mul, map_mul, map_inv, map_mul, hc g hg]
       group
-    have h2 := mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hZ, Subgroup.mem_bot] at h2
     calc h * g = h * g * (g * h)⁻¹ * (g * h) := by group
       _ = g * h := by rw [h2, one_mul]
@@ -71,12 +64,5 @@ theorem exists_eq_conj_of_mem_inner [Finite K] {p : ℕ} [Fact p.Prime]
   have : h ∈ (P : Subgroup K) ⊔ Subgroup.zpowers h :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers h)
   rwa [heq] at this
-
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) :
-    Subgroup.center K = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a) hab
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerAction

@@ -5,23 +5,17 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecA.C10KH
 
-theorem eq_one_of_isPGroup_of_odd {G : Type*} [Group G] {P : Subgroup G} (hP : IsPGroup 2 P)
-    {x : G} (hx : x ∈ P) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have h1 : orderOf x ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
 theorem eq_one_of_mk_eq_one {K₀ : Type*} [Group K₀] {y : K₀}
     (hy : (y : K₀ ⧸ CFSG.pCore 2 K₀) = 1) (hodd : Odd (orderOf y)) : y = 1 :=
-  eq_one_of_isPGroup_of_odd CFSG.pCore_isPGroup ((QuotientGroup.eq_one_iff y).mp hy) hodd
+  eq_one_of_odd_of_mem CFSG.pCore_isPGroup ((QuotientGroup.eq_one_iff y).mp hy) hodd
 
 theorem map_eq_one_of_perfect {G H : Type*} [Group G] [Group H]
     (h : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤) (f : G →* H)
@@ -39,15 +33,6 @@ theorem perfect_quotient {G : Type*} [Group G] (h : ⁅(⊤ : Subgroup G), (⊤ 
     ⁅(⊤ : Subgroup (G ⧸ M)), (⊤ : Subgroup (G ⧸ M))⁆ = ⊤ := by
   have hs := QuotientGroup.mk'_surjective M
   rw [← Subgroup.map_top_of_surjective _ hs, ← Subgroup.map_commutator, h]
-
-theorem mulAut_comm_of_isCyclic {P : Type*} [Group P] [IsCyclic P] (a b : MulAut P) :
-    a * b = b * a := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic a.toMonoidHom
-  obtain ⟨k, hk⟩ := MonoidHom.map_cyclic b.toMonoidHom
-  ext g
-  simp only [MulAut.mul_apply]
-  change a.toMonoidHom (b.toMonoidHom g) = b.toMonoidHom (a.toMonoidHom g)
-  rw [hm, hk, hk, hm, ← zpow_mul, ← zpow_mul, mul_comm]
 
 theorem eq_bot_of_perfect_of_isPGroup {G : Type*} [Group G] [Finite G] {H : Subgroup G}
     {p : ℕ} [Fact p.Prime] (hH : ⁅H, H⁆ = H) (hp : IsPGroup p H) : H = ⊥ := by
@@ -76,7 +61,7 @@ theorem card_mulAut_dvd {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
     have hV : Nat.card (Multiplicative (Fin (m - d) → ZMod 2)) = 2 ^ (m - d) := by
       simp [Nat.card_eq_fintype_card]
     rw [Nat.card_prod, hd, hV, ← pow_add, Nat.add_sub_cancel' hdm]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := W × Multiplicative (Fin (m - d) → ZMod 2)) (fun a b => mul_comm a b)
     (fun a => Prod.ext (hW a.1) (by
       change (a.2 ^ 2 : Multiplicative (Fin (m - d) → ZMod 2)) = 1

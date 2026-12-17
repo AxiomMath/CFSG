@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcT1
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcTrans
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEvenInner
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -15,19 +16,6 @@ open CFSG.ComponentClassification.Burgoyne.C (signGL_empty)
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat)
 
 variable {K : Type} [Field K]
-
-theorem oκ_sgnPair_eq_one {d : ℕ} (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
-    {J : Finset (Fin d)} (hJ : J = ∅ ∨ J = Finset.univ) : oκ _ (sgnPair h2 hw J) = 1 := by
-  rw [← map_one (oκ (oQ (diagGL hw)))]
-  rcases hJ with rfl | rfl
-  · refine oκ_eq_of_left_eq (c := 1) rfl ?_
-    rw [map_one, one_mul]
-    exact signGL_empty
-  · refine oκ_eq_of_left_eq (c := -1) rfl ?_
-    apply Units.ext
-    change signMat K Finset.univ = _
-    ext i j
-    simp [signMat, Matrix.diagonal_apply]
 
 theorem false_of_exc_inner [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin 8) K}
     (hR : (R : Matrix (Fin 8) (Fin 8) K)ᵀ = R) (hker : OKer (oQ R))
@@ -195,8 +183,8 @@ theorem false_of_exc_inner [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin 8) K}
     apply hs1
     exact (MulAut.congr (oTransport Str 1 hStr)).injective (by rw [h1, map_one])
   have hJ : J.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
-  have hJc : Jᶜ.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h =>
+    Finset.ne_empty_iff_nonempty.1 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
+  have hJc : Jᶜ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h =>
     hne (oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
   have hNF : ∀ I : Finset (Fin 8), (I = J ∨ I = Jᶜ) → 3 ≤ I.card → BlockNF w I := by
     rintro I (rfl | rfl) h3
@@ -223,7 +211,7 @@ theorem false_of_exc_inner [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin 8) K}
     refine eq_of_forall_dotProduct_mulVec h2 ?_ hR fun v => ?_
     · rw [transpose_mul, transpose_mul, transpose_transpose, diagonal_transpose,
         Matrix.mul_assoc]
-    · rw [dotProduct_transpose_mul_mul, ← coe_diagGL hw, ← oQ_apply, ← oQ_apply, hStr,
+    · rw [quad_congr, ← coe_diagGL hw, ← oQ_apply, ← oQ_apply, hStr,
         Units.val_one, one_mul]
   have hDS : diagonal w * Sm' = Simᵀ * Rm := by
     rw [← hG, ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, hSS, transpose_one,

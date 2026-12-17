@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.SixA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,16 +47,16 @@ theorem lt_Q (hs : Sec6 G L M T n) (hD : IsD L M D) : D < QOf L M := by
   rw [heq] at hg
   apply hgM
   have : (QOf L M).map (MulAut.conj g).toMonoidHom = QOf L M :=
-    (Subgroup.eq_of_le_of_card_ge hg (by rw [card_map_conj])).symm
+    (Subgroup.eq_of_le_of_card_ge hg (by rw [card_map_mulAutConj])).symm
   rw [← hs.N_Q]
-  exact mem_normalizer_of_map_conj_eq this
+  exact mem_normalizer_of_map_conj_eq_self this
 
 omit [Finite G] in
 theorem ti (hD : IsD L M D) {x : G} (hx : x ∈ Subgroup.centralizer (D : Set G)) (hxM : x ∉ M) :
     QOf L M ⊓ (QOf L M).map (MulAut.conj x).toMonoidHom = D := by
   have hle : D ≤ QOf L M ⊓ (QOf L M).map (MulAut.conj x).toMonoidHom := by
     intro d hd
-    refine ⟨hD.le_Q hd, (mem_map_conj_iff x _ d).2 ?_⟩
+    refine ⟨hD.le_Q hd, (mem_conj_map_iff x _ d).2 ?_⟩
     have : x⁻¹ * d * x = d := by
       have h1 := Subgroup.mem_centralizer_iff.1 hx d hd
       calc x⁻¹ * d * x = x⁻¹ * (d * x) := by group
@@ -77,7 +79,7 @@ theorem two_le_M (hs : Sec6 G L M T n) {S : Subgroup G} (hS : IsPGroup 2 S)
     (Subgroup.map_mono hQS).trans hk
   have hkM : k ∈ M := by
     rw [← hs.N_Q]
-    exact mem_normalizer_of_map_conj_eq (hs.Q_wc k hQk)
+    exact mem_normalizer_of_map_conj_eq_self (hs.Q_wc k hQk)
   intro s hs'
   have h1 : k * s * k⁻¹ ∈ T := hk ⟨s, hs', by simp [MulAut.conj_apply]⟩
   have h2 : k * s * k⁻¹ ∈ M := hs.sec4.sylow.le h1

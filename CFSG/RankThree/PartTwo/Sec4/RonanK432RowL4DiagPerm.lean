@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -15,19 +17,15 @@ section Exponents
 
 variable {K : Type} [Field K]
 
-theorem pow_eq_pow_mod {ω : K} (hω3 : ω ^ 3 = 1) (r : ℕ) : ω ^ r = ω ^ (r % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div r 3]
-  rw [pow_add, pow_mul, hω3, one_pow, mul_one]
-
 theorem pow_eq_of_zmod_eq {ω : K} (hω3 : ω ^ 3 = 1) {m n : ℕ} (h : (m : ZMod 3) = n) :
     ω ^ m = ω ^ n := by
-  rw [pow_eq_pow_mod hω3 m, pow_eq_pow_mod hω3 n, (ZMod.natCast_eq_natCast_iff' m n 3).mp h]
+  rw [pow_cube_root hω3 m, pow_cube_root hω3 n, (ZMod.natCast_eq_natCast_iff' m n 3).mp h]
 
 theorem zmod_eq_of_pow_eq {ω : K} (hprim : IsPrimitiveRoot ω 3) {m n : ℕ}
     (h : ω ^ m = ω ^ n) : (m : ZMod 3) = n := by
   rw [ZMod.natCast_eq_natCast_iff']
   apply hprim.pow_inj (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num))
-  rw [← pow_eq_pow_mod hprim.pow_eq_one m, ← pow_eq_pow_mod hprim.pow_eq_one n]
+  rw [← pow_cube_root hprim.pow_eq_one m, ← pow_cube_root hprim.pow_eq_one n]
   exact h
 
 theorem pow_val_add {ω : K} (hprim : IsPrimitiveRoot ω 3) (x y : ZMod 3) :
@@ -64,19 +62,6 @@ end Exponents
 section Signed
 
 variable {K : Type} [Field K]
-
-theorem permMatrix_apply' (σ : Equiv.Perm (Fin 4)) (r c : Fin 4) :
-    σ.permMatrix K r c = if σ r = c then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-
-theorem permMatrix_mul_diagonal (σ : Equiv.Perm (Fin 4)) (d : Fin 4 → K) :
-    σ.permMatrix K * diagonal d = diagonal (fun r => d (σ r)) * σ.permMatrix K := by
-  ext r c
-  rw [mul_diagonal, diagonal_mul]
-  simp only [permMatrix_apply']
-  split_ifs with h
-  · rw [h, one_mul, mul_one]
-  · rw [zero_mul, mul_zero]
 
 @[expose] noncomputable def signDiag (K : Type) [Field K] (i : Fin 4) : Matrix (Fin 4) (Fin 4) K :=
   diagonal fun k => if k = i then -1 else 1

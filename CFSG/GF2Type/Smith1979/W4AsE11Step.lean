@@ -54,7 +54,7 @@ theorem noCommuting111_w4 :
   obtain ⟨m, hm⟩ := P.exists_conj
   have P' : S11.Pair111 S g A h k ((m : G) * k) :=
     ⟨C, hh, hA, hk, hkz, hm ▸ hj, hm ▸ hjz⟩
-  have hτ' : τ ∈ S.Lbar ((m : G) * k) := by rwa [Lbar_eq_of_conj_eq S hm]
+  have hτ' : τ ∈ S.Lbar ((m : G) * k) := by rwa [Setting.Lbar_eq_of_conj_eq S hm]
   exact false_of_commute_w4 P' hw hσ hσ1 hτ' hτ1 hc
 
 end CFSG.GF2Type.Smith1979.W4As

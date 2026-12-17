@@ -14,8 +14,4 @@ theorem sporKRestCover_Co1_five :
     CFSG.Blueprint.NativeSporadic.Co1 (Subgroup.toGroup CFSG.Sporadic.Co1Schreier.GA) inferInstance
     CFSG.Sporadic.Co1Block.co1MatEquiv.symm 5 CertificateChecks.KernelCo1Five.cover
 
-theorem certificate1023014 : 
-    CFSG.StandardType.SporadicShape.SporKRestCover 5 CFSG.Blueprint.NativeSporadic.Co1 :=
-  sporKRestCover_Co1_five
-
 end Certificates

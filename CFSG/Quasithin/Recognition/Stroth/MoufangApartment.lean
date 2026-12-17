@@ -32,12 +32,6 @@ theorem apt_injective {t : ZMod (2 * n) → V} (ht : IsPolygonApartment Γ n t)
     {a b : ZMod (2 * n)} (h : t a = t b) : a = b :=
   ht.1 h
 
-private theorem two_ne_zero_zmod (hn : 2 ≤ n) : (2 : ZMod (2 * n)) ≠ 0 := by
-  intro h
-  have hd : 2 * n ∣ 2 := (ZMod.natCast_eq_zero_iff 2 (2 * n)).mp h
-  have := Nat.le_of_dvd (by norm_num) hd
-  omega
-
 omit [Fintype V] [DecidableRel Γ.Adj] in
 theorem apt_ne_two {t : ZMod (2 * n) → V} (hn : 2 ≤ n) (ht : IsPolygonApartment Γ n t)
     (k : ℤ) : apt t k ≠ apt t (k + 2) := by

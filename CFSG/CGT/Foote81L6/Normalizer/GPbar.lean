@@ -6,6 +6,9 @@ public import CFSG.CGT.Foote81L6.Normalizer.Lemma8
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -25,10 +28,10 @@ variable {G : Type*} [Group G] [Finite G] {T : Sylow 2 G} {n : ℕ}
 theorem mem_normalizer_Z_of_comm
     (hcomm : ∀ x ∈ D.T₁, p * x * p⁻¹ * x⁻¹ ∈ D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁)) :
     p ∈ normalizer ((D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁) : Subgroup G) : Set G) := by
-  refine TStruct.mem_normalizer_of_forall_conj_mem fun z hz => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun z hz => ?_
   have hzT₁ : z ∈ D.T₁ := sup_le D.A_le_T₁
-    (sup_le (zpowers_le.2 (D.B₀B₁_le_T₁ (mem_sup_left D.b₀_mem)))
-      (zpowers_le.2 (D.B₀B₁_le_T₁ (mem_sup_right D.b₁_mem)))) hz
+    (sup_le (zpowers_le.2 (D.B₀B₁_le_T₁ (Subgroup.mem_sup_left D.b₀_mem)))
+      (zpowers_le.2 (D.B₀B₁_le_T₁ (Subgroup.mem_sup_right D.b₁_mem)))) hz
   rw [show p * z * p⁻¹ = (p * z * p⁻¹ * z⁻¹) * z by group]
   exact mul_mem (hcomm z hzT₁) hz
 
@@ -47,7 +50,7 @@ theorem mem_normalizer_of_comm
     (hcomm : ∀ x ∈ D.T₁, p * x * p⁻¹ * x⁻¹ ∈ D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁)) :
     p ∈ normalizer (F : Set G) := by
   have := hF.finite
-  refine TStruct.mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_
   rw [show p * v * p⁻¹ = (p * v * p⁻¹ * v⁻¹) * v by group]
   exact mul_mem (Z_le_E64 D hF (hcomm v (D.le_T₁_of_isE64 hF hv))) hv
 
@@ -119,7 +122,7 @@ theorem commV_pbar_le_Z (hcube : ∀ x ∈ D.T₁, p ^ 3 * x * (p ^ 3)⁻¹ = x)
   have hle : commV (zpowers x) ≤ (D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁)).comap F.subtype := by
     refine (closure_le _).2 ?_
     rintro _ ⟨y, hy, v, rfl⟩
-    rcases eq_one_or_of_mem_zpowers hx3 hy with rfl | rfl | rfl
+    rcases mem_zpowers_cases hx3 hy with rfl | rfl | rfl
     · rw [MulAut.one_apply, mul_inv_cancel]
       exact one_mem _
     · exact hxv v
@@ -170,11 +173,11 @@ theorem pbar_fix_b (_hcube : ∀ x ∈ D.T₁, p ^ 3 * x * (p ^ 3)⁻¹ = x) :
       NBar.ρ F (NBar.π F ⟨p, mem_normalizer_of_comm D hF hcomm⟩) ⟨D.b₁, D.b₁_mem_E64 hF⟩ =
         ⟨D.b₁, D.b₁_mem_E64 hF⟩ := by
   have hb₀ : p * D.b₀ * p⁻¹ = D.b₀ := by
-    have h := hcomm D.b₀ (D.B₀B₁_le_T₁ (mem_sup_left D.b₀_mem))
+    have h := hcomm D.b₀ (D.B₀B₁_le_T₁ (Subgroup.mem_sup_left D.b₀_mem))
     obtain ⟨d₀, hd₀R, -, hd₀F, -, -⟩ := D.exists_d₀ hF
     obtain ⟨htv, hd₀1⟩ := isTransvectionWith_d₀ D hF hd₀R hd₀F
     have hc := pbar_comm D hF hcomm ⟨d₀, D.mem_normalizer_of_mem_R₀ hF hd₀R⟩
-      (D.B₀B₁_le_T₁ (mem_sup_left (mem_inf.1 hd₀R).1))
+      (D.B₀B₁_le_T₁ (Subgroup.mem_sup_left (mem_inf.1 hd₀R).1))
     have hcρ := congrArg (NBar.ρ F) hc
     rw [map_mul, map_mul] at hcρ
     have := B1.tv_comm_centre htv hd₀1 hcρ
@@ -184,7 +187,7 @@ theorem pbar_fix_b (_hcube : ∀ x ∈ D.T₁, p ^ 3 * x * (p ^ 3)⁻¹ = x) :
     obtain ⟨d₁, hd₁R, -, hd₁F, -, -⟩ := D.exists_d₁ hF
     obtain ⟨htv, hd₁1⟩ := isTransvectionWith_d₁ D hF hd₁R hd₁F
     have hc := pbar_comm D hF hcomm ⟨d₁, D.mem_normalizer_of_mem_R₁ hF hd₁R⟩
-      (D.B₀B₁_le_T₁ (mem_sup_right (mem_inf.1 hd₁R).1))
+      (D.B₀B₁_le_T₁ (Subgroup.mem_sup_right (mem_inf.1 hd₁R).1))
     have hcρ := congrArg (NBar.ρ F) hc
     rw [map_mul, map_mul] at hcρ
     have := B1.tv_comm_centre htv hd₁1 hcρ
@@ -222,8 +225,8 @@ theorem card_commZ (hcube : ∀ x ∈ D.T₁, p ^ 3 * x * (p ^ 3)⁻¹ = x)
   refine card_commV_zpowers_eq_four hV hF.2.2 (ρ_pbar_pow_three D hF hcomm hcube)
     (ρ_pbar_ne_one D hF hcomm hmove) hW16 hUW (b₀ := ⟨D.b₀, D.b₀_mem_E64 hF⟩)
     (b₁ := ⟨D.b₁, D.b₁_mem_E64 hF⟩) ?_ ?_ hb₀ hb₁ ?_ ?_ ?_
-  · rw [hW, mem_subgroupOf]; exact mem_sup_right (mem_sup_left (mem_zpowers _))
-  · rw [hW, mem_subgroupOf]; exact mem_sup_right (mem_sup_right (mem_zpowers _))
+  · rw [hW, mem_subgroupOf]; exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
+  · rw [hW, mem_subgroupOf]; exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))
   · exact fun h => D.b₀_ne_one (congrArg Subtype.val h)
   · exact fun h => D.b₁_ne_one (congrArg Subtype.val h)
   · intro h

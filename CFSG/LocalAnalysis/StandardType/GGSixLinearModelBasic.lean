@@ -140,7 +140,7 @@ theorem eq_one_of_pow_eq_one_of_not_dvd {f p : ℕ} (hf : f ≠ 0) (hp : p.Prime
         (algebraMap (ZMod 2) (GaloisField 2 f)))
   let ι : (GaloisField 2 f ≃+* GaloisField 2 f) →*
       (GaloisField 2 f ≃ₐ[ZMod 2] GaloisField 2 f) :=
-    { toFun := fun τ => AlgEquiv.ofRingEquiv (hcomm τ)
+    { toFun := fun τ => AlgEquiv.ofCommutes _ (hcomm τ)
       map_one' := AlgEquiv.ext fun _ => rfl
       map_mul' := fun _ _ => AlgEquiv.ext fun _ => rfl }
   have hι : Function.Injective ι := fun a b h =>

@@ -33,19 +33,4 @@ theorem sSup_le_centralizer_sSup {X : Type*} [Group X] [Finite X] (A : Subgroup 
   · exact absurd (h.symm ▸ hC.2) hD.2
   · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
 
-private theorem inf_sup_le_of_normal_right {X : Type*} [Group X] {K B D : Subgroup X}
-    (hK : K.Normal) (hDB : D ≤ B) : B ⊓ (K ⊔ D) ≤ (B ⊓ K) ⊔ D := by
-  let := hK
-  intro x hx
-  have hxK : x ∈ K ⊔ D := hx.2
-  change x ∈ (↑(K ⊔ D) : Set X) at hxK
-  rw [Subgroup.normal_mul K D] at hxK
-  obtain ⟨k, hk, d, hd, rfl⟩ := hxK
-  have hdB : d ∈ B := hDB hd
-  have hkB : k ∈ B := by
-    have h1 : (k * d) * d⁻¹ ∈ B := B.mul_mem hx.1 (B.inv_mem hdB)
-    simpa [mul_assoc] using h1
-  exact Subgroup.mul_subset (SetLike.coe_subset_coe.mpr le_sup_left)
-    (SetLike.coe_subset_coe.mpr le_sup_right) ⟨k, ⟨hkB, hk⟩, d, hd, rfl⟩
-
 end CFSG.LocalAnalysis.RankThreeUC.AGL81C

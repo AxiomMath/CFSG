@@ -5,6 +5,7 @@ import CFSG.Quasithin.MS93.S34FCore
 public import CFSG.Quasithin.MS93.S33SL
 public import CFSG.Quasithin.MS93.S4L42B
 public import CFSG.Quasithin.MS93.S4LCoreC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem conjClosure_le {γ : Vtx X} {S K : Subgroup X.Universal}
 
 theorem stab_le_normalizer_conjClosure (γ : Vtx X) (S : Subgroup X.Universal) :
     stab X γ ≤ Subgroup.normalizer (conjClosure X γ S : Set X.Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rw [Subgroup.map_le_iff_le_comap]
   refine conjClosure_le fun g' hg' => ?_
   rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_map]
@@ -136,7 +137,7 @@ theorem le_sup_of_le_centralizer_ne_bot {E₀ : Subgroup G} (hE₀ : E₀ ≤ L 
     · refine ⟨h.L_le hl, ⟨(a ⟨l, hl⟩ : GL (Fin 3) F), Subgroup.mem_top _⟩, ?_⟩
       intro u v huv
       simpa [moduleAct] using hβα ⟨l, hl⟩ u v huv 0
-    · exact ⟨pCoreOf_le' M hx, (S34R.pCoreOf_le_linPart h β hx).2⟩
+    · exact ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx, (S34R.pCoreOf_le_linPart h β hx).2⟩
   set x₀ : Fin 3 → F := Multiplicative.toAdd (β ⟨s₀, hs₀U⟩) 0 with hx₀def
   have hx₀ : x₀ ≠ 0 := by
     intro h0
@@ -164,8 +165,8 @@ theorem le_sup_of_le_centralizer_ne_bot {E₀ : Subgroup G} (hE₀ : E₀ ≤ L 
       have := hγ ⟨s₀, hs₀U⟩ ⟨s₀, hs₀U⟩ hes.symm
       exact this.symm
     set v : ↥(Uq M T L) :=
-      ⟨e * u * e⁻¹, conj_mem_of_mem_normalizer (hMV ((hE₀.trans (sup_le h.L_le
-        (pCoreOf_le' M))) he)) u⟩ with hvdef
+      ⟨e * u * e⁻¹, mem_normalizer_conj (hMV ((hE₀.trans (sup_le h.L_le
+        (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M))) he)) u⟩ with hvdef
     have hv := hγ u v rfl
     rw [hu, Matrix.mulVec_smul, hfix, ← hu] at hv
     have hβv : β v = β u := by
@@ -207,16 +208,16 @@ theorem sl3Full_of_qv_le_centralizer_ne_bot {E : Subgroup (puAmalgam h.le).Unive
   have hflat : S34F.flat h (baseA _) = imM h.le (L ⊔ pCoreOf 2 M) := by
     rw [S34F.flat, puTrans_baseA h.le (S34F.flat_subgroupOf_normal h)]
   have hEM : E ≤ imM h.le M :=
-    hEf.trans (hflat.le.trans (imM_mono h.le (sup_le h.L_le (pCoreOf_le' M))))
+    hEf.trans (hflat.le.trans (imM_mono h.le (sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M))))
   have himE : imM h.le (S33.pre h.le E) = E := S33.imM_pre h.le hEM
   have hE₀ : S33.pre h.le E ≤ L ⊔ pCoreOf 2 M := by
     intro x hx
     obtain ⟨m, hmE, rfl⟩ := (S33.mem_pre_iff' h.le).mp hx
     have hm := hEf hmE
     rw [hflat] at hm
-    exact (S33.ofA_mem_imM_iff h.le m).mp hm
+    exact (S512N.ofA_mem_imM_iff h.le m).mp hm
   have hUα : Uloc h.le L (baseA _) = imM h.le (Uq M T L) := by
-    rw [Uloc, puTrans_baseA h.le (S4A.Uq_normal h)]
+    rw [Uloc, puTrans_baseA h.le (S36.Uq_normal h)]
   obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   have hx1' : x ≠ 1 := fun he => hx1 (Subtype.ext he)
   have hxU : x ∈ imM h.le (Uq M T L) := hUα ▸ hx.1
@@ -277,7 +278,7 @@ theorem map_conj_le_qv_baseB (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.l
     omega
   refine (Subgroup.map_mono hSU).trans ?_
   show (puTrans h.le (Uq M T L) (baseA _)).map (MulAut.conj g).toMonoidHom ≤ _
-  rw [← puTrans_smul h.le (S4A.Uq_normal h)]
+  rw [← puTrans_smul h.le (S36.Uq_normal h)]
   exact (S34F.uloc_le_zm' h hδM).trans (zm_le_qv_of_dist_lt _ hδM hd)
 
 theorem map_conj_le_uloc_sup_dloc (h : PUHyp M T L) (hU : IsSL3U M T L)
@@ -302,12 +303,12 @@ theorem map_conj_le_uloc_sup_dloc (h : PUHyp M T L) (hU : IsSL3U M T L)
   refine le_uloc_sup_dloc_of_nonfull h hU hF hb hα hαβ hβδ ?_ ?_
   · refine (Subgroup.map_mono hSU).trans ?_
     show (puTrans h.le (Uq M T L) (baseA _)).map (MulAut.conj g).toMonoidHom ≤ _
-    rw [← puTrans_smul h.le (S4A.Uq_normal h)]
+    rw [← puTrans_smul h.le (S36.Uq_normal h)]
     exact S34F.uloc_le_zm' h hδM
   · have hL : Ltil h.le L (baseA _) =
         (Ltil h.le L (g⁻¹ • baseA _)).map (MulAut.conj g).toMonoidHom := by
       show puTrans h.le L (baseA _) = (puTrans h.le L (g⁻¹ • baseA _)).map _
-      rw [← puTrans_smul h.le (S4A.L_normal h), smul_inv_smul]
+      rw [← puTrans_smul h.le (S36.L_normal h), smul_inv_smul]
     have hZ : ZM (puAmalgam h.le) (baseA _) =
         (ZM (puAmalgam h.le) (g⁻¹ • baseA _)).map (MulAut.conj g).toMonoidHom := by
       rw [← PU.zm_smul, smul_inv_smul]

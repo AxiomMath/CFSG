@@ -6,6 +6,8 @@ public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,8 +35,8 @@ theorem nonempty_mulEquiv_of_isCyclic_hopfMultiplier {X E₁ E₂ : Type} [Group
   have hle₂ : h₂.ker ≤ hopfMultiplier X := fun u hu => by
     rw [MonoidHom.mem_ker] at hu ⊢
     rw [← comp_hopfLift q₂ hq₂ hk₂, MonoidHom.comp_apply, ← hh₂, hu, map_one]
-  have hc₁ := card_eq_card_mul_card_ker h₁ hs₁
-  have hc₂ := card_eq_card_mul_card_ker h₂ hs₂
+  have hc₁ := card_eq_mul_card_ker h₁ hs₁
+  have hc₂ := card_eq_mul_card_ker h₂ hs₂
   have hpos : 0 < Nat.card E₂ := Nat.card_pos
   have hck : Nat.card h₁.ker = Nat.card h₂.ker := by
     rw [hc] at hc₁
@@ -100,10 +102,10 @@ theorem nonempty_mulEquiv_sl_two {K X k : Type} [Group K] [Group X] [Finite K] [
   have : Group.IsPerfect X := isPerfect_of_quasisimple_quotient hq e
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) k) :=
     LinearGroups.special_linear_dimension_two_perfect
-      (LieType.Steinberg.CentralExt.SL2Closed.exists_four_of_five_le
+      (exists_card_eq_four
         (by rwa [← Fintype.card_eq_nat_card]))
-  have hcK := card_eq_card_mul_card_ker (centralQuotientMap e) (centralQuotientMap_surjective e)
-  have hcS := card_eq_card_mul_card_ker (centralQuotientMap f) (centralQuotientMap_surjective f)
+  have hcK := card_eq_mul_card_ker (centralQuotientMap e) (centralQuotientMap_surjective e)
+  have hcS := card_eq_mul_card_ker (centralQuotientMap f) (centralQuotientMap_surjective f)
   rw [centralQuotientMap_ker, card_center_eq_two_of_multiplier hq hZ hZ2 e hm] at hcK
   rw [centralQuotientMap_ker, card_center_specialLinearGroup_two hkodd] at hcS
   exact nonempty_mulEquiv_of_isCyclic_hopfMultiplier hM (centralQuotientMap_surjective e)

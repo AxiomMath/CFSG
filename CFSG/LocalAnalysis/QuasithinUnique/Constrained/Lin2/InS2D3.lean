@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2D2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem U₁_le_R : blockU L ≤ thompsonJ S := by
   rw [← B.baum_eq]; exact B.su.U₁_le_B
 
 theorem U₂_le_R : blockU (conjR L t) ≤ thompsonJ S := by
-  rw [DoubleA3.blockU_conjR, ← B.baum_eq]; exact B.su.U₂_le_B
+  rw [YG.DoubleA3.blockU_conjR, ← B.baum_eq]; exact B.su.U₂_le_B
 
 theorem conjR_D₁_cases {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thompsonJ S ⊓ L) D₁ n)
     (hT₂ : BlockTorus (conjR L t) (thompsonJ S ⊓ conjR L t) D₂ n) (hD : D = D₁ ⊔ D₂)
@@ -34,7 +35,7 @@ theorem conjR_D₁_cases {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thompso
       thompsonJ S ⊓ Subgroup.centralizer ({g} : Set G) ≠ ⊥ := by
     intro g hg hg1
     obtain ⟨d, hd, rfl⟩ := mem_conjR_iff'.1 hg
-    obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_one_lt_card (X := blockU (conjR L t))
+    obtain ⟨u, hu, hu1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := blockU (conjR L t))
       (one_lt_card_blockU B.hlin₂ B.hn)
     have hz : x₀⁻¹ * u * x₀ ∈ conjR (thompsonJ S) x₀ := mem_conjR_iff'.2 ⟨u, B.U₂_le_R hu, rfl⟩
     rw [B.conjR_R_x₀] at hz
@@ -67,7 +68,7 @@ theorem conjR_D₂_cases {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thompso
       thompsonJ S ⊓ Subgroup.centralizer ({g} : Set G) ≠ ⊥ := by
     intro g hg hg1
     obtain ⟨d, hd, rfl⟩ := mem_conjR_iff'.1 hg
-    obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_one_lt_card (X := blockU L)
+    obtain ⟨u, hu, hu1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := blockU L)
       (one_lt_card_blockU B.hlin B.hn)
     have hz : x₀⁻¹ * u * x₀ ∈ conjR (thompsonJ S) x₀ := mem_conjR_iff'.2 ⟨u, B.U₁_le_R hu, rfl⟩
     rw [B.conjR_R_x₀] at hz
@@ -94,7 +95,7 @@ theorem conjR_D₁_eq_self {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thomp
   have hD₁L : D₁ ≤ L := hT₁.le_borel.trans inf_le_left
   have hD₂L : D₂ ≤ conjR L t := hT₂.le_borel.trans inf_le_left
   have hD₁D : D₁ ≤ D := hD ▸ le_sup_left
-  have h4 := two_pow_ge_four B.hn
+  have h4 := four_le_two_pow B.hn
   rcases B.conjR_D₁_cases hT₁ hT₂ hD hC hDx with h | h
   · exact h
   exfalso
@@ -108,7 +109,7 @@ theorem conjR_D₁_eq_self {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thomp
     have h1 := conjR_mono hU₁ x₀
     rw [conjR_inf, B.conjR_R_x₀, ← conjR_centralizer, h'] at h1
     refine h1.trans ?_
-    obtain ⟨d₁, hd₁, hd₁1⟩ := exists_ne_one_of_one_lt_card (X := D₁) (by rw [hT₁.card]; omega)
+    obtain ⟨d₁, hd₁, hd₁1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₁) (by rw [hT₁.card]; omega)
     have hd₁₂ : d₁ ∉ D₂ := by
       intro hd2
       have : d₁ ∈ L ⊓ conjR L t := ⟨hD₁L hd₁, hD₂L hd2⟩
@@ -122,7 +123,7 @@ theorem conjR_D₁_eq_self {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thomp
     exact B.comm_elem u (blockU_le L hu) r hrL₂
   ·
     have : D₁ = D₂ := conjR_inj_right (h.trans h'.symm)
-    obtain ⟨d₁, hd₁, hd₁1⟩ := exists_ne_one_of_one_lt_card (X := D₁) (by rw [hT₁.card]; omega)
+    obtain ⟨d₁, hd₁, hd₁1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₁) (by rw [hT₁.card]; omega)
     have : d₁ ∈ L ⊓ conjR L t := ⟨hD₁L hd₁, hD₂L (by rwa [← this])⟩
     rw [B.L_inf_L₂, Subgroup.mem_bot] at this
     exact hd₁1 this
@@ -137,8 +138,8 @@ theorem conjR_D₂_eq_self {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thomp
       intro hne
       have hD₁L : D₁ ≤ L := hT₁.le_borel.trans inf_le_left
       have hD₂L : D₂ ≤ conjR L t := hT₂.le_borel.trans inf_le_left
-      have h4 := two_pow_ge_four B.hn
-      obtain ⟨d₁, hd₁, hd₁1⟩ := exists_ne_one_of_one_lt_card (X := D₁) (by rw [hT₁.card]; omega)
+      have h4 := four_le_two_pow B.hn
+      obtain ⟨d₁, hd₁, hd₁1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₁) (by rw [hT₁.card]; omega)
       have : d₁ ∈ L ⊓ conjR L t := ⟨hD₁L hd₁, hD₂L (by rwa [hne])⟩
       rw [B.L_inf_L₂, Subgroup.mem_bot] at this
       exact hd₁1 this)

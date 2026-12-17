@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzHyperGoodIn
 public import CFSG.LieType.SeitzGeneration.HyperOuterFieldAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -58,7 +63,7 @@ theorem card_inf_eq_of_fieldAutData_of_not_le (hC : Subgroup.centralizer (K : Se
       refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hFa.2 x (hF₁F hx)⟩
       have h1 := congrArg Subtype.val (hFa.1.is_comm.comm (⟨a, hF₁F a.2⟩ : F) ⟨b, hF₁F b.2⟩)
       exact h1
-    have hinj := conjNormal_injective (K := K) hC
+    have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
     have hE' : CFSG.IsElementaryAbelian p (F₁.map (MulAut.conjNormal : Y →* MulAut K)) :=
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mpr
         (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hF₁a _)
@@ -83,7 +88,7 @@ theorem hyperGen_of_fieldAutData_of_not_le (hC : Subgroup.centralizer (K : Set Y
     (hF : FieldAutData K p) (hP : FixPlaneGen K p) {E : Subgroup Y} (hE : IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 3) (hEK : ¬ E ≤ K) : HyperGen p K E := by
   have hp : p.Prime := Fact.out
-  have hinj := conjNormal_injective (K := K) hC
+  have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
   have hAc := card_inf_eq_of_fieldAutData_of_not_le hC hF hE hEc hEK
   obtain ⟨x, hxE, hxK⟩ : ∃ x ∈ E, x ∉ K := by
     by_contra hcon
@@ -213,10 +218,10 @@ theorem seitzHyperGamma_eq_top_of_fieldAutData (hZ : Subgroup.center S = ⊥) {p
     (hE : IsElemAbelian p E) (hEc : Nat.card E = p ^ 3)
     (hout : ¬ E ≤ (MulAut.conj : S →* MulAut S).range) : seitzHyperGamma p E = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hinj := SeitzHyperGoodInAux.conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   let ε : S ≃* (MulAut.conj : S →* MulAut S).range := MonoidHom.ofInjective hinj
   refine SeitzHyperGoodInAux.seitzHyperGamma_eq_top_of_hyperGen_inn hZ p ?_
-  exact hyperGen_of_fieldAutData_of_not_le (SeitzHyperGoodInAux.centralizer_conj_range_eq_bot hZ)
+  exact hyperGen_of_fieldAutData_of_not_le (LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ)
     (hF.of_mulEquiv ε.symm hp) (hP.of_mulEquiv ε.symm hp) hE hEc hout
 
 end Simple
@@ -261,7 +266,7 @@ theorem SeitzGoodOuterHighAt.of_pair {P : TauCeti.ValidLieTypeIndex → ℕ → 
   intro p hp hp2 S _ _ hs hnab d hP he hpd hl hx hL hcube E hE hc hout
   obtain ⟨e⟩ := he
   obtain ⟨hF, hFix⟩ := h d p hP hp hp2 hpd hl hx hL (exists_cube_cat_of_equiv e hcube)
-  exact seitzHyperGamma_eq_top_of_fieldAutData (SeitzBridgeAux.center_eq_bot_of_simple hs hnab) hp
+  exact seitzHyperGamma_eq_top_of_fieldAutData (center_eq_bot_of_simple' hs hnab) hp
     (hF.of_mulEquiv e hp) (hFix.of_mulEquiv e hp) hE hc hout
 
 theorem closure_comm_of_planeClosure_conj {K : Type*} [Group K] {B : Subgroup K}
@@ -324,8 +329,8 @@ theorem closure_comm_planes_of_simple_kfact (hS : KFactSeitzRankTwo)
     refine ⟨ε.symm a, ε.symm b, fun h => hab ?_⟩
     have := congrArg ε h
     simpa using this
-  have hinj := SeitzHyperGoodInAux.conj_injective_of_center_bot
-    (SeitzBridgeAux.center_eq_bot_of_simple hs hnab')
+  have hinj := conj_inj_of_center_bot
+    (center_eq_bot_of_simple' hs hnab')
   intro E₁ hE₁ hc₁
   exact closure_centralizers_of_equiv_cat hS ε.symm hp hp2 hpd hex hinj E₁ hE₁ hc₁
 

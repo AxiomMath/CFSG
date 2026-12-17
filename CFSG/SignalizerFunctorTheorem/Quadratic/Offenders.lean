@@ -109,7 +109,7 @@ theorem key_hyperplane (_hH : Hyp H) {A B : Subgroup (LGL p V)} (hA : IsAV H A) 
   have hle : fixSub A ≤ fixSub B := fixSub_anti B A hBA
   have hne : fixSub A ≠ fixSub B := by
     intro heq
-    obtain ⟨q, hqm, hqn⟩ := IsConcreteLE.not_le_iff_exists.mp hQ
+    obtain ⟨q, hqm, hqn⟩ := not_le_iff_exists_mem_notMem.mp hQ
     have hex : ∃ a ∈ A, a * q ≠ q * a := by
       by_contra hcon
       apply hqn

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113FourCZ
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -147,7 +149,7 @@ theorem borelL_le_centralizer_of_s5 {T L V Z : Subgroup G} (hL : ⁅L, L⁆ = L)
   have hVc := hV.2.2.1.1
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hVc.is_comm.comm (⟨a, ha⟩ : ↥V) ⟨b, hb⟩)
-  have hVL : ⁅V, L⁆ ≤ V := A7ZK.commutator_le_left_of_le_normalizer (le_sup_left.trans hV.2.1)
+  have hVL : ⁅V, L⁆ ≤ V := commutator_le_left_of_le_normalizer (le_sup_left.trans hV.2.1)
   have hUN : ⁅V, L⁆ ≤ Subgroup.normalizer
       ((V ⊓ Subgroup.centralizer ((L ⊔ T : Subgroup G) : Set G) : Subgroup G) : Set G) := by
     intro x hx
@@ -218,7 +220,7 @@ theorem mem_of_conj_mem_modO2Image {K Kh : Subgroup G} (hKKh : K ≤ Kh) (hK : �
     obtain ⟨k₁, hk₁, hk₁e⟩ := hdK _ hm
     have h1 := QuotientGroup.eq.mp hk₁e
     have h2 : ((k₁⁻¹ * (⟨d, hd⟩ * ⟨k', hk'Kh⟩ * (⟨d, hd⟩ : ↥Kh)⁻¹) : ↥Kh) : G) ∈ pCoreOf 2 Kh := by
-      rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨_, h1, rfl⟩
     have h3 : (MulAut.conj d).toMonoidHom k' =
         (k₁ : G) * ((k₁⁻¹ * (⟨d, hd⟩ * ⟨k', hk'Kh⟩ * (⟨d, hd⟩ : ↥Kh)⁻¹) : ↥Kh) : G) := by

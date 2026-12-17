@@ -10,7 +10,6 @@ import CFSG.LocalAnalysis.StandardType.GGLangSixRoot
 import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UE6Disc
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
@@ -25,13 +24,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -46,10 +43,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -210,9 +208,9 @@ theorem exists_A3_simpleRoots (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ =
     have hyx' : iform (y : Fin τ.rank → ℤ) x = -1 := by rw [iform_comm]; exact hxy'
     have hzy' : iform (z : Fin τ.rank → ℤ) y = -1 := by rw [iform_comm]; exact hyz'
     have hzx' : iform (z : Fin τ.rank → ℤ) x = -1 := by rw [iform_comm]; exact hxz'
-    have hxx' : iform (x : Fin τ.rank → ℤ) x = 2 := kr_iform_self hτ (simpleRoots_isRoot x.2)
-    have hyy' : iform (y : Fin τ.rank → ℤ) y = 2 := kr_iform_self hτ (simpleRoots_isRoot y.2)
-    have hzz' : iform (z : Fin τ.rank → ℤ) z = 2 := kr_iform_self hτ (simpleRoots_isRoot z.2)
+    have hxx' : iform (x : Fin τ.rank → ℤ) x = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ (simpleRoots_isRoot x.2)
+    have hyy' : iform (y : Fin τ.rank → ℤ) y = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ (simpleRoots_isRoot y.2)
+    have hzz' : iform (z : Fin τ.rank → ℤ) z = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ (simpleRoots_isRoot z.2)
     have hsum :
         (x : Fin τ.rank → ℤ) + (y : Fin τ.rank → ℤ) + (z : Fin τ.rank → ℤ) ≠ 0 := by
       intro h0
@@ -277,9 +275,9 @@ theorem compRank_lt_three_of_orthogonal_E6 (hτ : τ = .E6) {Ψ₁ Ψ₂ : Set (
   obtain ⟨β₂, hβ₂, γ₂, hγ₂, δ₂, hδ₂, hβγ₂, hγδ₂, hβδ₂⟩ :=
     exists_A3_simpleRoots hτE h₂ hcon
   refine CFSG.StandardType.TableCRes.e6_gram_false
-    (kr_iform_self hτE (simpleRoots_isRoot hβ₁)) (kr_iform_self hτE (simpleRoots_isRoot hγ₁))
-    (kr_iform_self hτE (simpleRoots_isRoot hδ₁)) (kr_iform_self hτE (simpleRoots_isRoot hβ₂))
-    (kr_iform_self hτE (simpleRoots_isRoot hγ₂)) (kr_iform_self hτE (simpleRoots_isRoot hδ₂))
+    (HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτE (simpleRoots_isRoot hβ₁)) (HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτE (simpleRoots_isRoot hγ₁))
+    (HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτE (simpleRoots_isRoot hδ₁)) (HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτE (simpleRoots_isRoot hβ₂))
+    (HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτE (simpleRoots_isRoot hγ₂)) (HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτE (simpleRoots_isRoot hδ₂))
     (by rw [hβγ₂, hβγ₁]) (by rw [hβδ₂, hβδ₁]) (by rw [hγδ₂, hγδ₁])
     (horth β₁ (simpleRoots_subset hβ₁) β₂ (simpleRoots_subset hβ₂))
     (horth β₁ (simpleRoots_subset hβ₁) γ₂ (simpleRoots_subset hγ₂))

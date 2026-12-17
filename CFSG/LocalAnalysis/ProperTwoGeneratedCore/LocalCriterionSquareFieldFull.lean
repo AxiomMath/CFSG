@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldElementary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

@@ -138,3 +138,29 @@ theorem psuEquiv_mk (s : SU0) :
     psuEquiv (QuotientGroup.mk s) = QuotientGroup.mk (suEquiv s) := rfl
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.Sporadic.Fi22
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+
+public theorem ψV_add_smul (x w : W) (c : F4) : ψV (x + c • w) = ψV x + ψ c • ψV w := by
+  funext i
+  simp only [ψV, Pi.add_apply, Pi.smul_apply, smul_eq_mul, map_add, map_mul]
+
+end CFSG.Sporadic.Fi22
+
+namespace CFSG.Sporadic.Fi22
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+
+public theorem ψV_ne_zero {w : W} (hw : w ≠ 0) : ψV w ≠ 0 := by
+  intro h
+  apply hw
+  apply ψV_injective
+  rw [h]
+  funext i
+  simp [ψV]
+
+end CFSG.Sporadic.Fi22

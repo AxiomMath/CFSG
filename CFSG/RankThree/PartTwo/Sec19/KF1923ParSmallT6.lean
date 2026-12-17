@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSmallGroups
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LL34A5
 public import CFSG.RankThree.PartTwo.KFacts.KS14SL34
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,33 +14,11 @@ namespace CFSG.RankThree.PartTwo.Late
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec19 (IsTripleA6 IsProperParabolic)
 
-theorem ksm_ker_conj {X : Type} [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    have h1 := DFunLike.congr_fun hx g
-    rw [MulAut.conj_apply, MulAut.one_apply, mul_inv_eq_iff_eq_mul] at h1
-    exact h1.symm
-  · intro hx
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply, mul_inv_eq_iff_eq_mul, hx g]
-
-theorem ksm_tripleA6_card {X : Type} [Group X] (hT : IsTripleA6 X) : Nat.card X = 1080 := by
-  obtain ⟨hZ3, ⟨φ⟩⟩ := hT
-  have h1 := Subgroup.card_mul_index (Subgroup.center X)
-  have h2 : (Subgroup.center X).index = 360 := by
-    rw [Subgroup.index, Nat.card_congr φ.toEquiv, nat_card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [hZ3, h2] at h1
-  omega
-
 theorem ksm_tripleA6_nine {X : Type} [Group X] [Finite X]
     (hT : IsTripleA6 X) (hX : CFSG.IsQuasisimple X) : KSmNoNineMap X := by
   obtain ⟨hZ3, ⟨φ⟩⟩ := hT
   have : Group.IsPerfect X := hX.1
-  have hXc : Nat.card X = 1080 := ksm_tripleA6_card ⟨hZ3, ⟨φ⟩⟩
+  have hXc : Nat.card X = 1080 := Sec19.Item19Res4Proof.card_eq_of_isTripleA6 ⟨hZ3, ⟨φ⟩⟩
   have hA6c : Nat.card (alternatingGroup (Fin 6)) = 360 := by
     rw [nat_card_alternatingGroup]
     simp [Nat.factorial]
@@ -53,11 +34,11 @@ theorem ksm_tripleA6_nine {X : Type} [Group X] [Finite X]
   obtain ⟨hPtop, T, hTN⟩ := hprop
   have hA : Nat.card (P.map (MulAut.conj : X →* MulAut X)) =
       Nat.card (P.map (QuotientGroup.mk' (Subgroup.center X))) := by
-    have h1 := CFSG.RankThree.PartTwo.Sec4.Ronan148L.card_map_mul_card_inf_ker
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker
       (MulAut.conj : X →* MulAut X) P
-    have h2 := CFSG.RankThree.PartTwo.Sec4.Ronan148L.card_map_mul_card_inf_ker
+    have h2 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker
       (QuotientGroup.mk' (Subgroup.center X)) P
-    rw [ksm_ker_conj] at h1
+    rw [conj_ker] at h1
     rw [QuotientGroup.ker_mk'] at h2
     have : Nonempty ↥(P ⊓ Subgroup.center X) := ⟨1⟩
     have hpos : 0 < Nat.card ↥(P ⊓ Subgroup.center X) := Nat.card_pos
@@ -73,7 +54,7 @@ theorem ksm_tripleA6_nine {X : Type} [Group X] [Finite X]
     exact le_trans Subgroup.le_normalizer hTN
   have hT'syl : CFSG.ABGLocalTools.IsSylowOf 2 T' ⊤ := by
     rw [hT']
-    exact ksm_isSylow_top_of_sylow T
+    exact CGT.Higman76.isSylowOf_coe_sylow T
   have hT'pg : IsPGroup 2 T' := by
     rw [hT']
     exact T.isPGroup
@@ -95,9 +76,9 @@ theorem ksm_tripleA6_nine {X : Type} [Group X] [Finite X]
     have hzk : z ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
       simpa using this
-    exact Subgroup.mem_bot.2 (ksm_eq_one hz3 hzk)
+    exact Subgroup.mem_bot.2 (eq_one_of_pow_three_of_pow_two_pow hz3 hzk)
   have hT'Pbar : Nat.card T' = Nat.card (T'.map (QuotientGroup.mk' (Subgroup.center X))) := by
-    have h1 := CFSG.RankThree.PartTwo.Sec4.Ronan148L.card_map_mul_card_inf_ker
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker
       (QuotientGroup.mk' (Subgroup.center X)) T'
     rw [QuotientGroup.ker_mk', hTZ, Subgroup.card_bot] at h1
     omega
@@ -139,7 +120,7 @@ theorem ksm_tripleA6_nine {X : Type} [Group X] [Finite X]
     have := Subgroup.card_dvd_of_le hle
     rwa [hZ3] at this
   have hPcard : Nat.card P = 360 * Nat.card ↥(P ⊓ Subgroup.center X) := by
-    have h2 := CFSG.RankThree.PartTwo.Sec4.Ronan148L.card_map_mul_card_inf_ker
+    have h2 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker
       (QuotientGroup.mk' (Subgroup.center X)) P
     rw [QuotientGroup.ker_mk', hPb360] at h2
     exact h2

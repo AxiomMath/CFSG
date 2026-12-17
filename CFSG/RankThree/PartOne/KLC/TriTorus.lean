@@ -52,14 +52,6 @@ end Abstract
 
 section Phi1
 
-theorem card_rootsOfUnity_finite_field {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hdvd : p ∣ Nat.card Kˣ) : Nat.card (rootsOfUnity p K) = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p hdvd
-  have hprim : IsPrimitiveRoot ζ p := IsPrimitiveRoot.iff_orderOf.2 hζ
-  have h2 : IsPrimitiveRoot (ζ : K) p := IsPrimitiveRoot.coe_units_iff.2 hprim
-  exact h2.card_rootsOfUnity
-
 theorem two_le_pRank_triality_phi1 {p f : ℕ} {K : Type} [Field K] {σ : K →+* K}
     (h : KFU.D4Param p f K σ) :
     2 ≤ CFSG.pRank p (graphFixedRootGroup TwistTag.D4 K σ) := by
@@ -73,7 +65,7 @@ theorem two_le_pRank_triality_phi1 {p f : ℕ} {K : Type} [Field K] {σ : K →+
     have h1 : 2 ^ f - 1 ∣ (2 ^ f) ^ 3 - 1 ^ 3 := Nat.sub_dvd_pow_sub_pow (2 ^ f) 1 3
     rw [one_pow] at h1
     exact h.dvd.trans h1
-  have hcμ := card_rootsOfUnity_finite_field h.prime hdvd
+  have hcμ := PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' h.prime hdvd
   have hA : Nat.card (Fin 2 → rootsOfUnity p K) = p ^ 2 := by
     rw [Nat.card_pi]
     simp only [hcμ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]

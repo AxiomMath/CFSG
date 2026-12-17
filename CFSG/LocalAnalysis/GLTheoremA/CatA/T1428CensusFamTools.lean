@@ -9,16 +9,13 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.T1428
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
-
-theorem card_quot_center_dvd_card {S : Type} [Group S] [Finite S] (J : Subgroup S) :
-    Nat.card (↥J ⧸ Subgroup.center ↥J) ∣ Nat.card S :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_subgroup_dvd_card J)
 
 section Certified
 

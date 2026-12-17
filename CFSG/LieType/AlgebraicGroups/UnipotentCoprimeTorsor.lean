@@ -168,14 +168,16 @@ theorem exists_unipotentPowerCurve_of_matrix_image
       (TauCeti.GeneralLinear.coordinateHopfAlgebra k n →ₐ[k] k) => p.ofConv a) hc
     simpa [c, BialgHom.mapDomain_apply, AlgHom.comp_apply, ha] using heval
   let q : (TauCeti.GeneralLinear.coordinateHopfAlgebra k n ⧸
-      RingHom.ker f.toAlgHom.toRingHom) →ₐ[k] Polynomial k :=
+      RingHom.ker (f.toAlgHom : TauCeti.GeneralLinear.coordinateHopfAlgebra k n →+* H)) →ₐ[k]
+        Polynomial k :=
     Ideal.Quotient.liftₐ _ c (fun a ha => hkill a ha)
   have hfA : Function.Surjective f.toAlgHom := by
     intro x
     obtain ⟨a, ha⟩ := hf x
     exact ⟨a, ha⟩
   let e : (TauCeti.GeneralLinear.coordinateHopfAlgebra k n ⧸
-      RingHom.ker f.toAlgHom.toRingHom) ≃ₐ[k] H :=
+      RingHom.ker (f.toAlgHom : TauCeti.GeneralLinear.coordinateHopfAlgebra k n →+* H)) ≃ₐ[k]
+        H :=
     Ideal.quotientKerAlgEquivOfSurjective hfA
   let b : H →ₐ[k] Polynomial k := q.comp e.symm.toAlgHom
   refine ⟨b, ?_⟩

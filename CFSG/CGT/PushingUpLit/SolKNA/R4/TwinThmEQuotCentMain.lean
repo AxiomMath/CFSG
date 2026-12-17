@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEQuotCentLift
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmECent
+import CFSG.Mathlib.GroupTheory.PresentedGroup
 
 public section
 
@@ -22,11 +23,6 @@ section QuotCentMain
 
 variable {r : ℕ} {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
-
-theorem quotCent_mem_of_map_mem_of_le {T : Subgroup G} (hNT : N ≤ T) {x : G}
-    (hx : QuotientGroup.mk' N x ∈ T.map (QuotientGroup.mk' N)) : x ∈ T := by
-  have h2 := (Subgroup.mem_comap).mpr hx
-  rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hNT] at h2
 
 theorem MinCex.quotCent_exists_W (hr : 3 ≤ r) (c : MinCex r Ω K S R W H)
     (hNc : N ≤ Subgroup.center G) (hN2 : IsPGroup 2 ↥N) (hmeet : ∀ J ∈ Ω, J ⊓ N = ⊥) :
@@ -109,7 +105,7 @@ theorem EStand.three_le {K R W : Subgroup G} {S : Sylow 2 G} (h : EStand r Ω K 
   rw [hexp] at e
   have hq : ∀ a b : QuaternionGroup 1, a * b = b * a := by decide
   obtain ⟨-, P', hP', hnc⟩ := h.hyp.omega1 K h.mem
-  obtain ⟨g, -, hg⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP hP'
+  obtain ⟨g, -, hg⟩ := Thompson.exists_conj_of_isSylow2In hP hP'
   apply hnc
   have hmem : ∀ x : ↥P', g⁻¹ * (x : G) * g ∈ P := by
     intro x

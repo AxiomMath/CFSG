@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalStabilizerRigidityGeometry
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

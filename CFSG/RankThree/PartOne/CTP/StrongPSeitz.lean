@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.StrongPSolvable
 public import CFSG.RankThree.PartOne.CTP.OutEmbed
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 

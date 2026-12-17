@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item15Inputs
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -69,7 +70,7 @@ omit [Finite G] in
 theorem normalizer_inf_le_normalizer_normalClosureSub (X E : Subgroup G) :
     Subgroup.normalizer (X : Set G) ⊓ Subgroup.normalizer (E : Set G) ≤
       Subgroup.normalizer (normalClosureSub X E : Set G) := by
-  refine Sec6.le_normalizer_of_forall_conj_mem fun g hg n hn => ?_
+  refine le_normalizer_of_forall_conj fun g hg n hn => ?_
   obtain ⟨hgX, hgE⟩ := Subgroup.mem_inf.mp hg
   have key : normalClosureSub X E ≤ (normalClosureSub X E).comap (MulAut.conj g).toMonoidHom := by
     rw [normalClosureSub, Subgroup.map_le_iff_le_comap, Subgroup.normalClosure,

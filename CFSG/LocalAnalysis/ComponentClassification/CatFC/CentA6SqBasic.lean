@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FoursInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,28 +16,6 @@ namespace CFSG.ComponentClassification.CatFC
 open Subgroup CFSG
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.EvenSporadicStandard.HSStd (autCentralizer)
-
-theorem a6sq_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem a6sq_nonab : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra hno
-  push Not at hno
-  have hs := a6sq_simple
-  let _ : CommGroup (alternatingGroup (Fin 6)) :=
-    { (inferInstance : Group (alternatingGroup (Fin 6))) with mul_comm := fun a b => hno a b }
-  have hp := hs.prime_card
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup] at hp
-  simp [Nat.factorial] at hp
-  norm_num at hp
-
-theorem a6sq_card : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem a6sq_center : center (alternatingGroup (Fin 6)) = ⊥ := by
-  have := a6sq_simple
-  exact CFSG.ComponentClassification.CatLeaf.center_eq_bot_of_simple a6sq_nonab
 
 section Pair
 
@@ -55,7 +36,7 @@ theorem a6sq_card_A [Finite S] (hA6 : Nonempty (↥A ⧸ center ↥A ≃* altern
     Nat.card A = 360 * Nat.card (center ↥A) := by
   obtain ⟨e⟩ := hA6
   have h1 : Nat.card (↥A ⧸ center ↥A) = 360 := by
-    rw [Nat.card_congr e.toEquiv, a6sq_card]
+    rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥A), h1]
 
 theorem a6sq_card_dvd [Finite S]
@@ -98,9 +79,9 @@ theorem a6sq_commutator_component
       Nonempty (↥D ⧸ center ↥D ≃* alternatingGroup (Fin 6)) := by
   classical
   have hqC : CFSG.IsQuasisimple ↥(commutator ↥(autCentralizer τ)) := by
-    have := a6sq_simple
+    have := isSimpleGroup_alt6
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-      (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup a6sq_nonab).1
+      (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian).1
   let φ : ↥(autCentralizer τ) ≃* ↥(fixedSubgroup τ) :=
     MulEquiv.subgroupCongr (autCentralizer_eq_fixedSubgroup τ)
   let K : Subgroup ↥(autCentralizer τ) := commutator ↥(autCentralizer τ)
@@ -110,13 +91,13 @@ theorem a6sq_commutator_component
   refine ⟨K.map φ.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv φ ⟨hqC, hKsub⟩,
     Subgroup.Normal.map inferInstance φ.toMonoidHom φ.surjective, ⟨eD⟩, ⟨?_⟩⟩
   exact (quotientCenterEquiv eD).trans
-    ((QuotientGroup.quotientMulEquivOfEq a6sq_center).trans QuotientGroup.quotientBot)
+    ((QuotientGroup.quotientMulEquivOfEq center_alternatingGroup_six).trans QuotientGroup.quotientBot)
 
 theorem a6sq_dvd_card_fixed [Finite S]
     (e : ↥(commutator ↥(autCentralizer τ)) ≃* alternatingGroup (Fin 6)) :
     360 ∣ Nat.card (fixedSubgroup τ) := by
   have h1 : Nat.card ↥(commutator ↥(autCentralizer τ)) = 360 := by
-    rw [Nat.card_congr e.toEquiv, a6sq_card]
+    rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have h2 := Subgroup.card_subgroup_dvd_card (commutator ↥(autCentralizer τ))
   rw [h1] at h2
   have h3 : Nat.card ↥(autCentralizer τ) = Nat.card (fixedSubgroup τ) := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.PGroupBlocks
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,21 +11,6 @@ namespace CFSG.GroupTheory.AltCore
 open Equiv Equiv.Perm Subgroup MulAction
 
 variable {α : Type} [Fintype α] [DecidableEq α]
-
-omit [Fintype α] [DecidableEq α] in
-private lemma mem_orbit_iff_exists {P : Subgroup (Perm α)} {x y : α} :
-    y ∈ orbit P x ↔ ∃ g ∈ P, g x = y :=
-  ⟨fun ⟨p, hp⟩ => ⟨p, p.2, hp⟩, fun ⟨g, hg, h⟩ => ⟨⟨g, hg⟩, h⟩⟩
-
-omit [DecidableEq α] in
-private lemma exists_card_orbit_two_pow {P : Subgroup (Perm α)} (hP : IsPGroup 2 P) (x : α) :
-    ∃ j, Nat.card (orbit P x) = 2 ^ j := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := hP.exists_card_eq
-  have h1 : (stabilizer P x).index ∣ Nat.card P := index_dvd_card _
-  rw [index_stabilizer, hm] at h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  exact ⟨j, by rw [Nat.card_coe_set_eq, hj]⟩
 
 omit [DecidableEq α] in
 private lemma exists_orbit_setoid {P : Subgroup (Perm α)} (hP : IsPGroup 2 P) {S : Set α} (i : ℕ)
@@ -34,7 +21,7 @@ private lemma exists_orbit_setoid {P : Subgroup (Perm α)} (hP : IsPGroup 2 P) {
       ((∀ r ∈ S, O ≠ orbit P r) → ∀ y z, T.r y z → z = y) := by
   by_cases h : ∃ r ∈ S, O = orbit P r
   · obtain ⟨r, hr, rfl⟩ := h
-    obtain ⟨j, hj⟩ := exists_card_orbit_two_pow hP r
+    obtain ⟨j, hj⟩ := exists_card_orbit_eq_two_pow' hP r
     have hij : i ≤ j := (Nat.pow_le_pow_iff_right Nat.one_lt_two).1 (hj ▸ hsize r hr)
     obtain ⟨B, hxB, hBO, hBc, hB⟩ := exists_block_of_isPGroup hP r hj hij
     obtain ⟨T, h1, h2, h3, h4, -⟩ := exists_setoid_of_block hxB hBO hB
@@ -70,7 +57,7 @@ theorem exists_setoid_blocks {P : Subgroup (Perm α)} (hP : IsPGroup 2 P) {S : S
   · exact fun x hx => h4 (orbit P x) x hx rfl x (mem_orbit_self x)
   · intro x hx y h
     refine h5 (orbit P x) (fun r hr hr' => hx ?_) x y h
-    obtain ⟨p, hp, hpr⟩ := mem_orbit_iff_exists.1 (hr' ▸ mem_orbit_self x)
+    obtain ⟨p, hp, hpr⟩ := mem_orbit_subgroup_iff.1 (hr' ▸ mem_orbit_self x)
     exact hpr ▸ hS r hr p hp
 
 end CFSG.GroupTheory.AltCore

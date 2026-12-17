@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Th.TableSpec
 public import Certificates.Data.Kernel.SporSch.HNXBind
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -13,11 +14,6 @@ namespace CFSG.KS.SporSch.HNXP
 
 open CFSG.KC.Enum CFSG.KC.LL CFSG.KS.SporSch CFSG.Sporadic.HNSchreier.Native
 open CFSG.Sporadic.F5.Native CFSG.Sporadic.Th.Native
-
-theorem walk_allBlk {g : Nat → Bool} : ∀ {c : Nat}, allBlk 0 g c = true → ∀ j < c, g j = true := by
-  intro c h j hj
-  have := CFSG.KS.allBlk_spec h j hj
-  simpa using this
 
 theorem walkOK_spec {f : Nat → Nat → Bool} :
     ∀ (t : OrbitNats) (o : Nat), t.valid = true → walkOK f t o = true →
@@ -27,7 +23,7 @@ theorem walkOK_spec {f : Nat → Nat → Bool} :
   | leaf w c bits =>
     intro o _ h i hi
     have h' : allBlk (nat_lit 0) (fun j => f (Nat.add o j) (fldW bits (Nat.mul w j) w)) c = true := h
-    have := walk_allBlk h' i hi
+    have := Co1Row26683.allBlk0 h' i hi
     simp only [OrbitNats.size] at hi
     have e : (OrbitNats.leaf w c bits).values[i]! = (bits >>> (w * i)) % 2 ^ w := by
       simp [OrbitNats.values, hi]
@@ -41,7 +37,7 @@ theorem walkOK_spec {f : Nat → Nat → Bool} :
     have h' : Bool.rec (motive := fun _ => Bool) false
         (strictB (Nat.add o ls) (fun o' => walkOK f b o')) (walkOK f a o) = true := h
     obtain ⟨ha, hb⟩ := (CFSG.KS.bAnd_iff _ _).1 h'
-    rw [strictB_eq] at hb
+    rw [KC.C690.gcSB] at hb
     simp only [OrbitNats.size] at hi
     simp only [OrbitNats.values]
     have hla := OrbitNats.values_length a hva
@@ -124,7 +120,7 @@ theorem orbitVector_get (d x : Nat) {j : Nat} (hj : j < d) :
 theorem canonB_orbitVector {d x : Nat} (h : ∀ j < d, x / 2 ^ (3 * j) % 8 < 5) :
     canonB d (orbitVector d x) = true := by
   unfold canonB
-  rw [Bool.and_eq_true, beq_iff_eq, orbitVector_size, CFSG.Sporadic.Th.allIn_eq_true]
+  rw [Bool.and_eq_true, beq_iff_eq, orbitVector_size, PK.mth_allIn_iff]
   refine ⟨rfl, fun j _ hj => ?_⟩
   rw [decide_eq_true_eq, orbitVector_get d x hj]
   exact h j hj

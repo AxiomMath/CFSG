@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.L5U5.ModelsInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -28,14 +29,6 @@ theorem mkP_eq_iff {M : ModelData F} {a b : ↥M.K4} :
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, mem_Zs]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   constructor <;> rintro ⟨c, h⟩ <;> exact ⟨c, h.symm⟩
-
-theorem units_sq_eq_one {c : Fˣ} (h : c * c = 1) : c = 1 ∨ c = -1 := by
-  have h' : (c : F) * c = 1 := by
-    have := congrArg (fun u : Fˣ => (u : F)) h
-    simpa using this
-  rcases mul_self_eq_one_iff.1 h' with h2 | h2
-  · exact Or.inl (Units.ext h2)
-  · exact Or.inr (Units.ext (by simpa using h2))
 
 theorem scalar_injective' {c d : Fˣ}
     (h : (Matrix.GeneralLinearGroup.scalar (Fin 4) c : GL (Fin 4) F) =
@@ -71,7 +64,7 @@ theorem mem_Nsub {M : ModelData F} {g : ↥M.K4} :
 
 theorem xK_mem_Zs (M : ModelData F) : M.xK ∈ Zs M :=
   mem_Zs.2 ⟨-1, by
-    rw [show (M.xK : GL (Fin 4) F) = xGL F from rfl, xGL_eq_neg_one, scalar_neg_one_eq]⟩
+    rw [show (M.xK : GL (Fin 4) F) = xGL F from rfl, xGL_eq_neg_one, L5U5.scalar_neg_one_eq]⟩
 
 theorem Zs_sq_one {M : ModelData F} {s : ↥M.K4} (hs : s ∈ Zs M) (h : s * s = 1) :
     s = 1 ∨ s = M.xK := by
@@ -91,7 +84,7 @@ theorem Zs_sq_one {M : ModelData F} {s : ↥M.K4} (hs : s ∈ Zs M) (h : s * s =
     apply Subtype.ext
     rw [← hc]
     show _ = xGL F
-    rw [xGL_eq_neg_one, scalar_neg_one_eq]
+    rw [xGL_eq_neg_one, L5U5.scalar_neg_one_eq]
 
 theorem mem_Nsub_iff (M : ModelData F) {g : ↥M.K4} :
     g ∈ Nsub M ↔ g * M.yK = M.yK * g ∨ g * M.yK * g⁻¹ = M.xyK := by
@@ -434,19 +427,6 @@ theorem index_C0 (M : ModelData F) (h2 : (2 : F) ≠ 0) :
   rw [Subgroup.index_map_eq (Dsub M) (QuotientGroup.mk'_surjective _) (ker_mkP_le_D M),
     ← Subgroup.relIndex_mul_index (Dsub_le_Nsub M), relIndex_D_N M h2]
 
-theorem sylow_of_odd_index {G : Type*} [Group G] [Finite G] (C : Subgroup G) (hodd : Odd C.index)
-    (P : Sylow 2 ↥C) : ∃ S : Sylow 2 G, (S : Subgroup G) = (P : Subgroup ↥C).map C.subtype := by
-  have h1 : Nat.card ((P : Subgroup ↥C).map C.subtype) = 2 ^ (Nat.card G).factorization 2 := by
-    rw [Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity]
-    congr 1
-    have hG : C.index * Nat.card C = Nat.card G := Subgroup.index_mul_card C
-    rw [← hG, Nat.factorization_mul (Subgroup.index_ne_zero_of_finite) Nat.card_pos.ne']
-    have : C.index.factorization 2 = 0 :=
-      Nat.factorization_eq_zero_of_not_dvd (Nat.not_even_iff_odd.2 hodd |> fun h => by
-        rw [even_iff_two_dvd] at h; exact h)
-    simp [this]
-  exact ⟨Sylow.ofCard _ h1, Sylow.coe_ofCard _ _⟩
-
 theorem sylow_not_le {G : Type*} [Group G] [Finite G] {C₀ C : Subgroup G} (hodd : Odd C.index)
     (hcard : Nat.card C = 2 * Nat.card C₀) (S : Sylow 2 G) : ¬ (S : Subgroup G) ≤ C₀ := by
   intro hle
@@ -485,7 +465,7 @@ theorem sc2_conj_mul (a : GL (Fin 2) F) (c d : Fˣ) :
     _ = (sc2 c)⁻¹ * sc2 d := by group
     _ = sc2 (c⁻¹ * d) := by rw [sc2_inv, sc2_mul]
 
-theorem sc2_neg_one : (sc2 (-1 : Fˣ) : GL (Fin 2) F) = -1 := scalar_neg_one_eq 2
+theorem sc2_neg_one : (sc2 (-1 : Fˣ) : GL (Fin 2) F) = -1 := L5U5.scalar_neg_one_eq 2
 
 theorem center_le (M : ModelData F) (h2 : (2 : F) ≠ 0) {P : Type*} [Group P]
     (ρ : P →* GL (Fin 2) F) (hρ : ∀ c, ρ c ∈ M.H2)
@@ -568,7 +548,7 @@ theorem yP_ne_one (M : ModelData F) (h2 : (2 : F) ≠ 0) : yP M ≠ 1 := by
   rw [scalar4_eq] at hc
   have h1 : (diagGL (sc2 c) (sc2 c) : GL (Fin 4) F) = diagGL (-1 : GL (Fin 2) F) 1 := hc
   obtain ⟨h3, h4⟩ := diagGL_inj h1
-  exact ModelData.neg_one_ne_one_gl2 h2 (h3.symm.trans h4)
+  exact neg_one_ne_one_gl2 h2 (h3.symm.trans h4)
 
 theorem orderOf_yP (M : ModelData F) (h2 : (2 : F) ≠ 0) : orderOf (yP M) = 2 :=
   orderOf_eq_prime (by rw [sq]; exact yP_sq M) (yP_ne_one M h2)

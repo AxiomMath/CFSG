@@ -5,6 +5,8 @@ public import Certificates.Kernel.Om2K.ChecksO
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import Certificates.Kernel.Om2K.OrbInv
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -39,8 +41,8 @@ theorem orb_facts {i : Nat} (hi : i < 6300) :
   have e : Nat.add (Nat.mul 100 (i / 100)) (i % 100) = i := Nat.div_add_mod i 100
   rw [e] at h
   unfold orbOK at h
-  obtain ⟨h1, h2⟩ := band h
-  exact ⟨h1, band h2⟩
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  exact ⟨h1, SporSch.Pf.band_t h2⟩
 
 theorem code_ok {i : Nat} (hi : i < 6300) : codeOK 480 9 48 (Orb.C i) (Orb.M i) = true :=
   (orb_facts hi).1
@@ -49,13 +51,13 @@ theorem inj_of_ok {P : Nat} (h : okK P = true) :
     ∀ a < 480, ∀ b < 480, pg 9 (mask 9) P a = pg 9 (mask 9) P b → a = b := by
   have h2 := (invEqK_sound (okK_iff h).2.1).2
   unfold isInvA at h2
-  rw [allLt_true] at h2
+  rw [CFSG.Monster.B.Co2.allLt_iff] at h2
   intro a ha b hb e
   have ea := h2 a ha
   have eb := h2 b hb
   simp only [Bool.and_eq_true, beq_iff_eq] at ea eb
-  rw [CFSG.KC.SetOrb.unpack_get ha] at ea
-  rw [CFSG.KC.SetOrb.unpack_get hb] at eb
+  rw [SporSch.unpack_getT ha] at ea
+  rw [SporSch.unpack_getT hb] at eb
   rw [← ea.2, ← eb.2, e]
 
 theorem act_eq {P i j : Nat} (hP : okK P = true) (hi : i < 6300) (hj : j < 6300)
@@ -112,8 +114,6 @@ theorem cert_of {gs : Array (Array Nat)} {ng N fuel : Nat} {G X Y E D : Nat → 
   · intro a ha b hb e
     have e2 := key_inj (hX a ha) (hX b hb) (by rw [e])
     rw [← hinv a ha, ← hinv b hb, e2]
-
-theorem genY_size : (genY (reflTab ())).size = 8 := by simp [genY]
 
 theorem genY_L {k : Nat} (hk : k < 8) : (genY (reflTab ()))[k]! = unpack 480 9 (L.G k) := by
   rw [genY_get hk, Nat.eq_of_beq_eq_true (allN_spec kGY k hk)]
@@ -183,7 +183,7 @@ theorem omS_inj : ∀ a < 6300, ∀ b < 6300, omS a = omS b → a = b := by
   apply key_inj ha hb
   have h : V a = V b := by
     apply Array.ext'
-    apply eq_of_pairwise_lt (pairwise_codeArr (code_ok ha)) (pairwise_codeArr (code_ok hb))
+    apply CFSG.eq_of_pairwise_lt (pairwise_codeArr (code_ok ha)) (pairwise_codeArr (code_ok hb))
     intro x
     rw [mem_codeArr, mem_codeArr, ← mem_omS ha, ← mem_omS hb, e]
   rw [h]
@@ -200,11 +200,11 @@ theorem omPg_inv {k y : Nat} (hk : k < 8) (hy : y < 480) :
   have e : L.G (k + 8) = pinv (L.G k) := Nat.eq_of_beq_eq_true (allN_spec kInv k hk)
   rw [e]
   unfold permOK at hp
-  obtain ⟨-, hp⟩ := band hp
-  obtain ⟨-, hp⟩ := band hp
+  obtain ⟨-, hp⟩ := SporSch.Pf.band_t hp
+  obtain ⟨-, hp⟩ := SporSch.Pf.band_t hp
   have h := allN_spec hp y hy
-  rw [CFSG.KC.SetOrb.strictB_eq] at h
-  exact Nat.eq_of_beq_eq_true (band h).2
+  rw [Orb.strictB_eq] at h
+  exact Nat.eq_of_beq_eq_true (SporSch.Pf.band_t h).2
 
 theorem omS_clos16 {l : Nat} (hl : l < 16) :
     ∀ i < 6300, ∃ j < 6300, (pg 9 (mask 9) (L.G l)) '' omS i = omS j := by
@@ -259,13 +259,13 @@ theorem omTr {s N : Nat} {X Y D : Nat → Nat} (hs : s < 12)
     (h : oTransS N X Y D (WS.G s) = true) :
     transOK N X Y (oEP X Y (omG8 s X Y)) D (WS.G s) = true := by
   refine transOK_of_S h fun i hi => ?_
-  obtain ⟨-, h⟩ := band h
-  obtain ⟨h1, h⟩ := band h
-  obtain ⟨-, h⟩ := band h
-  obtain ⟨h3, -⟩ := band h
-  have hx := Nat.blt_eq.mp (band (allN_spec h1 i hi)).2
+  obtain ⟨-, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨-, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, -⟩ := SporSch.Pf.band_t h
+  have hx := Nat.blt_eq.mp (SporSch.Pf.band_t (allN_spec h1 i hi)).2
   obtain ⟨hj, e⟩ := omGIx_spec hs hx
-  obtain ⟨a, b⟩ := band (allN_spec h3 _ hj)
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec h3 _ hj)
   refine ⟨Nat.blt_eq.mp a, ?_⟩
   unfold omG8
   rw [Nat.eq_of_beq_eq_true b]

@@ -351,3 +351,17 @@ theorem verifyO_sound {P : Pt} [Fact P.p.Prime] (hwf : P.WF) {o : OWit} {b : ℕ
       exact lt_of_lt_of_le h this
 
 end CFSG.TwoNodeSmall
+
+end
+
+namespace CFSG.TwoNodeSmall
+
+public lemma pww_vec_of_vecEq (P : Pt) (v w : Vec) (h : P.vecEq v w = true) :
+    P.vec v = P.vec w := by
+  simp only [Pt.vecEq, List.all_eq_true, List.mem_range, beq_iff_eq, Pt.ent] at h
+  funext i
+  show ((v.getD i.val 0 : ℕ) : ZMod P.p) = ((w.getD i.val 0 : ℕ) : ZMod P.p)
+  rw [← ZMod.natCast_mod (v.getD i.val 0) P.p,
+    ← ZMod.natCast_mod (w.getD i.val 0) P.p, h i.val i.isLt]
+
+end CFSG.TwoNodeSmall

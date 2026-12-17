@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveTenFinalReductio
 public import CFSG.GroupTheory.SubgroupCardMul
 public import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveTenAssembly
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -91,7 +92,7 @@ theorem twelveTenFinalStep_of_p_eq_three {M H Q : Subgroup G} {p : ℕ} (hp3 : p
     · exact h3
   have hBrank : 1 ≤ CFSG.Open.pRank 3 B := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup B]
-    exact CFSG.one_le_pRank_of_dvd_card (by norm_num) hBdvd
+    exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd (by norm_num) hBdvd
   have hN : Subgroup.normalizer (B : Set G) ≤ M :=
     (CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 3 E B hBleE hBrank).trans hΓ
   refine ⟨D, hD, hDQ, ?_⟩

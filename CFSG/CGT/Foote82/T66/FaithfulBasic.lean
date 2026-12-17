@@ -4,6 +4,9 @@ public import CFSG.CGT.Foote82.T66.CitedL13
 import CFSG.CGT.Foote82.Lemma61
 import CFSG.Quasithin.Background.G11Basic
 public import CFSG.CGT.Foote82.T66.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 
@@ -13,36 +16,9 @@ open CFSG.Open CFSG.Quasithin.G11 CFSG.RankThree.PartTwo Matrix
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_eq_zero' (x : V) : x + x = 0 := by
-  have h2 : (2 : ZMod 2) • x = 0 := by
-    have : (2 : ZMod 2) = 0 := rfl
-    rw [this, zero_smul]
-  rwa [two_smul] at h2
-
-theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 theorem perfect_of_isQuasisimple {L : Subgroup (GLV V)} (hq : CFSG.Open.IsQuasisimple ↥L) :
     ⁅L, L⁆ = L :=
   Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 hq.1)
-
-theorem invariant_commSpace_top (L : Subgroup (GLV V)) : Invariant L (commSpace L ⊤) :=
-  invariant_commSpace (fun _ hk' _ hk => L.mul_mem (L.mul_mem hk' hk) (L.inv_mem hk'))
-    (invariant_top L)
 
 @[expose] def kT (L : Subgroup (GLV V)) : Subgroup ↥L where
   carrier := {ℓ | ∀ w ∈ commSpace L ⊤, (ℓ : GLV V) w - w ∈ fixedSpace L}
@@ -92,7 +68,7 @@ theorem kT_ne_top {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L) (hirr : HasIrr
 
 theorem kT_le_center {L : Subgroup (GLV V)} (hq : CFSG.Open.IsQuasisimple ↥L)
     (hirr : HasIrrTildeV L) : kT L ≤ Subgroup.center ↥L :=
-  (normal_eq_top_or_le_center hq (kT_normal L)).resolve_left
+  (LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq (kT_normal L)).resolve_left
     (kT_ne_top (perfect_of_isQuasisimple hq) hirr)
 
 section Kernel
@@ -146,7 +122,7 @@ theorem kT_sq {z : ↥L} (hz : z ∈ kT L) : z ^ 2 = 1 := by
     rw [← hc]
     abel
   rw [e]
-  have h2 := add_self_eq_zero' ((z : GLV V) v - v)
+  have h2 := add_self_V ((z : GLV V) v - v)
   calc (z : GLV V) v - v + (z : GLV V) v
       = ((z : GLV V) v - v + ((z : GLV V) v - v)) + v := by abel
     _ = v := by rw [h2, zero_add]

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusBlocks
 import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KAdj.NormalClosure
 import CFSG.RankThree.PartTwo.Sec18.Notation
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.Open CFSG.AGLEmbedding.LeviBlock
 open CFSG.LocalAnalysis.UniquenessCase.UC22.KTabD
 open CFSG.RankThree.PartTwo.Sec18
 open scoped MatrixGroups
-
-private theorem commutator_range_eq_self_E16 {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hG : Group.IsPerfect G) : ⁅f.range, f.range⁆ = f.range := by
-  have hperf : ⁅(⊤ : Subgroup G), ⊤⁆ = ⊤ := hG.commutator_eq_top
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, hperf]
 
 private theorem not_isPGroup_two_range_E16 {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : 4 ≤ Nat.card K) {H : Type} [Group H] (f : SL(2, K) →* H)
@@ -104,7 +100,7 @@ theorem normal_closure_omegaMinusRoot {K : Type} [Field K] [Finite K] [CharP K 2
     (isQuasisimple_bar2_hinf_omegaMinusTailQZero hirr)
     (omegaMinusRoot K b c)
     (omegaMinusRoot_le_hinf hK b c)
-    (commutator_range_eq_self_E16 (omegaMinusRootHom K b c)
+    (commutator_range_eq_self_E07 (omegaMinusRootHom K b c)
       (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK))
     (not_isPGroup_two_range_E16 hK (omegaMinusRootHom K b c)
       (omegaMinusRootHom_injective K b c))

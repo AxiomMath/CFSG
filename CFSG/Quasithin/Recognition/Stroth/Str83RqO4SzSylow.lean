@@ -310,7 +310,7 @@ private theorem sz_conj_mk_injective {L T : Subgroup G}
     (Subgroup.mem_normalizer_iff.mp (hHL k2.2) z).mp (hT.le hzT)⟩
   change (QuotientGroup.mk a : oTwoQuot ↥L) = (QuotientGroup.mk b : oTwoQuot ↥L) at hq
   have hc : ((a / b : ↥L) : G) ∈ pCoreOf 2 L :=
-    (F1.mem_pCore_iff_coe (a / b)).mp (QuotientGroup.eq_iff_div_mem.mp hq)
+    (A38c8.mem_pCore_iff_coe' (a / b)).mp (QuotientGroup.eq_iff_div_mem.mp hq)
   have hkN : (k2 : G)⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     (normalizer_le_normalizer_pCoreOf 2 L)
       ((Subgroup.normalizer (L : Set G)).inv_mem (hHL k2.2))

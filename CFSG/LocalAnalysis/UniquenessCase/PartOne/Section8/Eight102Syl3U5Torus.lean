@@ -89,7 +89,7 @@ private theorem factorization_hypPSU_two_one (h : UnitaryFieldData 2 2 K) :
   have h := congrArg (fun n : ℕ => n.factorization 3) hC5
   rw [Nat.factorization_mul hCne (by norm_num : (5 : ℕ) ≠ 0),
       Nat.factorization_mul (by norm_num : (9 : ℕ) ≠ 0) hMne] at h
-  simp only [Finsupp.add_apply] at h
+  simp only [add_apply] at h
   rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (3 : ℕ) ∣ 5),
       Nat.factorization_eq_zero_of_not_dvd hM, add_zero, add_zero] at h
   have h9 : (9 : ℕ).factorization 3 = 2 := by

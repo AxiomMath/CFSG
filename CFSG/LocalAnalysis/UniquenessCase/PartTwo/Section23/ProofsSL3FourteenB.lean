@@ -93,16 +93,16 @@ private theorem W_eq_sup_conj (h4 : S23_4 D Ch) (h1930 : H1930 D)
   obtain ⟨k, -, hk⟩ := hLine 1 c.N.one_mem x hxN hne
   rw [conjSubgroup_one] at hk
   have hcard : Nat.card c.W = Nat.card ↥(D.Z ⊔ conjSubgroup D.Z x) := by
-    rw [hk, E3.card_conjSubgroup]
+    rw [hk, S153E.card_conjSubgroup153]
   exact (Subgroup.eq_of_le_of_card_ge
-    (sup_le (uc22p22v_le_conjClosure c.X D.Z) hPleW) hcard.le).symm
+    (sup_le (InS3.Campbell340.le_conjClosure_self c.X D.Z) hPleW) hcard.le).symm
 
 private theorem exists_ne_one_mem_conj (x : G) :
     ∃ p ∈ conjSubgroup D.Z x, p ≠ 1 := by
   have hPne : conjSubgroup D.Z x ≠ ⊥ := by
     intro h
     apply uc22main1_Z_ne_bot D
-    have hc := E3.card_conjSubgroup D.Z x
+    have hc := S153E.card_conjSubgroup153 D.Z x
     rw [h] at hc
     simpa using hc.symm
   obtain ⟨p, hp⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hPne
@@ -323,7 +323,7 @@ private theorem card_Z_lt_card_D {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D
   have hV2 : IsPGroup 2 ↥(conjSubgroup c.V g) :=
     ((c.isElemAbelian_V h4 h1930).map (MulAut.conj g⁻¹).toMonoidHom).isPGroup
   have hVcard : Nat.card (conjSubgroup c.V g) = Nat.card D.Z ^ 3 := by
-    rw [E3.card_conjSubgroup, hCard]
+    rw [S153E.card_conjSubgroup153, hCard]
   have hA2 : Nat.card (conjSubgroup c.V g) = 2 * Nat.card A := by
     rw [E3.card_eq_two_pow_mul hV2 hAg, hAm, pow_one]
   have h1 : Nat.card D.Z ^ 3 ≤
@@ -363,7 +363,7 @@ private theorem exists_two_points {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 
   obtain ⟨d₁, hd₁1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hDne
   obtain ⟨k₁, hk₁, hd₁P₁⟩ := Ctx2311.mem_point_of_mem_conj c hPt (hAg d₁.2.1)
   have hP₁card : Nat.card (conjSubgroup D.Z (k₁ * g)) = Nat.card D.Z :=
-    E3.card_conjSubgroup D.Z (k₁ * g)
+    S153E.card_conjSubgroup153 D.Z (k₁ * g)
   have hnotle : ¬ (A ⊓ centralizer (c.W : Set G)) ≤ conjSubgroup D.Z (k₁ * g) := by
     intro hle
     have hcard := Subgroup.card_le_of_le hle
@@ -434,7 +434,7 @@ theorem s23_14E_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch) (h13 : S23
   intro h1930 c hEV
   obtain ⟨A, hAg, hAO⟩ := PartTwo.TwelveEighteen.exists_gammaSet_not_le_pCoreOf
     (V := c.V) (H := c.X ⊔ D.T) (S := D.T) (i := 1)
-    (uc22p22ta_isSylowIn D le_sup_right) (hNW1 h1930 c)
+    (PartTwo.TwelveShort.isSylowIn_of_le D le_sup_right) (hNW1 h1930 c)
   obtain ⟨hAT, g, hAgV, hAm⟩ := hAg
   have hAW : ¬ A ≤ centralizer (c.W : Set G) :=
     fun h => hAO ((le_inf hAT h).trans (hCW h1930 c))
@@ -461,7 +461,7 @@ theorem s23_14_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch) (h12 : S23_
   intro e he
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
-  have hvE : v ∈ c.E := uc22p22v_le_conjClosure D.M c.V hv
+  have hvE : v ∈ c.E := InS3.Campbell340.le_conjClosure_self D.M c.V hv
   exact congrArg Subtype.val (heal.is_comm.comm ⟨v, hvE⟩ ⟨e, he⟩)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

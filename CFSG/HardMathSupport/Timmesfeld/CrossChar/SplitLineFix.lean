@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSL
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterFieldCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -159,13 +160,6 @@ theorem splitLine_exists_orderOf {k : Type} [Field k] [Finite k] [Algebra k L]
   rw [orderOf_injective φ hφinj Y₀, hY₀]
 
 omit [IsAlgClosed L] in
-theorem splitLine_map_transvection {k : Type} [Field k] [Algebra k L] {i j : Fin 3}
-    (hij : i ≠ j) (t : k) :
-    Matrix.SpecialLinearGroup.map (algebraMap k L) (Matrix.SpecialLinearGroup.transvection hij t) =
-      Matrix.SpecialLinearGroup.transvection hij (algebraMap k L t) :=
-  Matrix.SpecialLinearGroup.map_transvection (algebraMap k L) hij t
-
-omit [IsAlgClosed L] in
 theorem splitLine_commute_range (hτ : τ ≠ .G2) {k : Type} [Field k] [Algebra k L]
     {ρ : SL(3, L) →* ModGL τ L} {σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ} (h : IsSLFrame ρ σ)
     {H : SL(3, L)} (hk3 : ∃ t : k, t ≠ 0 ∧ t ≠ 1) {g : ModGL τ L}
@@ -195,7 +189,7 @@ theorem splitLine_commute_range (hτ : τ ≠ .G2) {k : Type} [Field k] [Algebra
           (1 + (algebraMap k L t) • a + (algebraMap k L t) ^ 2 • b) * g := by
       intro t
       have h1 := (hg (Matrix.SpecialLinearGroup.transvection hij t)).eq
-      rw [splitLine_map_transvection] at h1
+      rw [rcl_map_transvection] at h1
       have h2 := congrArg (fun m : ModGL τ L => (m : Module.End L (RootModule τ L))) h1
       simp only [Units.val_mul] at h2
       rwa [hval] at h2

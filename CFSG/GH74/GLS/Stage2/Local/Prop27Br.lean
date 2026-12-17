@@ -44,7 +44,7 @@ theorem Jx_sylow {T : Subgroup G} {x : G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T (centralizer ({x} : Set G))) :
     CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ Jx x) (Jx x) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact hT.inf_of_le_normalizer (Jx_le_centralizer x) (Jx_normalizes x)
+  exact hT.inf_of_le_normalizer (Prop28.Jx_le_cen x) (Jx_normalizes x)
 
 end Perfect
 
@@ -66,7 +66,7 @@ theorem x_mem_commutator_of_mem_Jx {x : G} {T : Subgroup G}
     rw [Subgroup.mem_center_iff]
     intro g
     apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.1 (Jx_le_centralizer x g.2)
+    exact Subgroup.mem_centralizer_singleton_iff.1 (Prop28.Jx_le_cen x g.2)
   have hcomm' := sylow_center_le_commutator (Jx_isPerfect x) P hu hy
   have h := Subgroup.mem_map_of_mem (Jx x).subtype hcomm'
   rw [Subgroup.map_commutator, hP] at h
@@ -94,7 +94,7 @@ theorem inf_Jx_le_of_sep {x : G} {T D₂ M : Subgroup G} (hD₂M : D₂ ≤ M) (
   have hJH : Jx x ≤ ⁅centralizer ({x} : Set G), centralizer ({x} : Set G)⁆ := by
     have h := Subgroup.isPerfect_iff.mp (Jx_isPerfect x)
     have h' : ⁅Jx x, Jx x⁆ ≤ ⁅centralizer ({x} : Set G), centralizer ({x} : Set G)⁆ :=
-      Subgroup.commutator_mono (Jx_le_centralizer x) (Jx_le_centralizer x)
+      Subgroup.commutator_mono (Prop28.Jx_le_cen x) (Prop28.Jx_le_cen x)
     rw [h] at h'
     exact h'
   rintro a ⟨haT, haJ⟩
@@ -184,7 +184,7 @@ theorem fusion_of_dihJ {z x t' : G} (hDih : P34.DihJ (HBar (Jx x))) (ht'J : t' �
     ∀ j ∈ Jx x, orderOf j = 2 → IsConj z (x * j) := by
   intro j hj hj2
   obtain ⟨c, hc, hcj⟩ := P34.exists_conj_of_involutions hDih ht'J hj ht'2 hj2
-  have hcx : x * c = c * x := (Subgroup.mem_centralizer_singleton_iff.1 (Jx_le_centralizer x hc)).symm
+  have hcx : x * c = c * x := (Subgroup.mem_centralizer_singleton_iff.1 (Prop28.Jx_le_cen x hc)).symm
   have h : x * j = c * (x * t') * c⁻¹ := by
     rw [← hcj]
     calc x * (c * t' * c⁻¹) = (x * c) * t' * c⁻¹ := by group

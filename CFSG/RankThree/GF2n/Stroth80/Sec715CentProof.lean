@@ -97,7 +97,7 @@ theorem sec715_comm_Rt_mem_Q [(Q.subgroupOf M).Normal] (h51 : Stroth51Statement)
     have hcR : ⁅w, r⁆ ∈ Rt M (LB M Q B) t := by
       rw [commutatorElement_def]
       exact (Rt M (LB M Q B) t).mul_mem
-        ((Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hwRn) r).mp hr)
+        ((Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hwRn) r).mp hr)
         ((Rt M (LB M Q B) t).inv_mem hr)
     have hcN : ∀ x ∈ hc.CN t, ⁅⁅w, r⁆, x⁆ ∈ Q := by
       intro x hx
@@ -107,11 +107,11 @@ theorem sec715_comm_Rt_mem_Q [(Q.subgroupOf M).Normal] (h51 : Stroth51Statement)
       let rm : ↥M := ⟨r, hrM⟩
       let xm : ↥M := ⟨x, hxM⟩
       have h1 : Commute (QuotientGroup.mk' (Q.subgroupOf M) wm)
-          (QuotientGroup.mk' (Q.subgroupOf M) xm) := (mk_commute_iff wm xm).mpr (hwN x hx)
+          (QuotientGroup.mk' (Q.subgroupOf M) xm) := (caseA2_commute_iff wm xm).mpr (hwN x hx)
       have h2 : Commute (QuotientGroup.mk' (Q.subgroupOf M) wm)
           ((QuotientGroup.mk' (Q.subgroupOf M) rm)⁻¹ * QuotientGroup.mk' (Q.subgroupOf M) xm *
             QuotientGroup.mk' (Q.subgroupOf M) rm) := by
-        have h := (mk_commute_iff wm (rm⁻¹ * xm * rm)).mpr (hwN _ hx')
+        have h := (caseA2_commute_iff wm (rm⁻¹ * xm * rm)).mpr (hwN _ hx')
         rwa [map_mul, map_mul, map_inv] at h
       have h3 : Commute (QuotientGroup.mk' (Q.subgroupOf M) rm *
           (QuotientGroup.mk' (Q.subgroupOf M) wm)⁻¹ * (QuotientGroup.mk' (Q.subgroupOf M) rm)⁻¹)
@@ -129,7 +129,7 @@ theorem sec715_comm_Rt_mem_Q [(Q.subgroupOf M).Normal] (h51 : Stroth51Statement)
         rw [e]
         exact h1.mul_left h3
       rw [← map_commutatorElement] at h4
-      exact (mk_commute_iff ⁅wm, rm⁆ xm).mp h4
+      exact (caseA2_commute_iff ⁅wm, rm⁆ xm).mp h4
     exact hZN.mem_iff.mpr ⟨sec712_DR h51 hA hZcard hc hs hZ0 _ hcR hcN, hcN⟩
   have hR' := commutator_R_comm_of_comm hc hs hZ0 hwM hcZ0
   intro r hr
@@ -156,7 +156,7 @@ theorem sec715_comm_Vt_mem_Z (hirr : Sec7VtIrredStatement) (hc : Ctx M Q Z B) {n
     rw [inv_inv] at h
     rw [← commutatorElement_inv]
     exact Q.inv_mem h
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hSec := sec7ctr_secHyp hc hRM
   have hP := hSec.normP
@@ -384,7 +384,7 @@ theorem sec715_comm_Wt_mem_Z (h34 : Stroth34Statement) (h52a : Stroth52aStatemen
   obtain ⟨r, hr⟩ := hA G M Q Z B hc n t hs
   have hrM : r ∈ M := hRM hr.mem
   have hZQ : Z ≤ Q := hc.Z_le_Q
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   obtain ⟨hWdec, -⟩ := h52a G M Q Z B hc n t h5 hs.omegaNat r hr.mem hr.plane
     (conjSubgroup r B) (hc.CN t) (Vt M (LB M Q B) B Z t)
@@ -432,9 +432,9 @@ theorem sec715_comm_Wt_mem_Z (h34 : Stroth34Statement) (h52a : Stroth52aStatemen
       hεR z b⟩
   have hBcard : Nat.card ↥B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hCcard : Nat.card ↥(conjSubgroup r B) = Nat.card Z := by
-    rw [card_conjSubgroup, hBcard]
+    rw [natCard_conjSubgroup, hBcard]
   have hsB : Nat.card ↥(secSub κ (B ⊔ Z)) ≤ Nat.card Z :=
     sec7ctr_card_secSub_sup_le hc hκ hc.le hBcard
   have hsC : Nat.card ↥(secSub κ (conjSubgroup r B ⊔ Z)) ≤ Nat.card Z :=
@@ -518,7 +518,7 @@ theorem sec715Cent_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiSta
   have hwN : ∀ x ∈ hc.CN t, ⁅(w : G), x⁆ ∈ Q := by
     intro x hx
     have hxM : x ∈ M := hc.Rt_le_M t (Ctx.mem_CN.mp hx).1
-    exact (mk_commute_iff w ⟨x, hxM⟩).mp
+    exact (caseA2_commute_iff w ⟨x, hxM⟩).mp
       (hkN _ (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx)))
   have hwR := sec715_comm_Rt_mem_Q h51 hA hZcard hc hs hZ0 hZN hwM hwN
   have hwR' : ∀ ρ ∈ Rt M (LB M Q B) t, ⁅ρ⁻¹, (w : G)⁆ ∈ Q := fun ρ hρ => by

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.F4Exc.FixDim
 public import CFSG.RankThree.PartOne.S11d.OrthRankBase
 public import CFSG.HardMathSupport.GuralnickMalle.BasicGeneral
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank_3
 
 public section
 
@@ -99,7 +100,7 @@ theorem sub_one_mul_sub_one_eq_zero_of_model (σ : Representation k G V)
     rw [Matrix.mulVecLin_mul, hconj a, hconj b]
     ext v
     simp only [LinearMap.comp_apply, LinearMap.zero_apply,
-      LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     rw [← mul_apply_eq_comp, h, LinearMap.zero_apply, map_zero]
   have hzero : (A a - 1) * (A b - 1) = 0 := by
     apply Matrix.toLin'.injective

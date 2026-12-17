@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Unique4
 public import CFSG.Quasithin.H13.StatementsL1
 public import CFSG.Quasithin.Vol2.Ch10StatementsA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,13 +13,8 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
 
-theorem fsuL0_le_sup (T L : Subgroup G) : fsuL0 T L ≤ L ⊔ T :=
-  conjClosure_le fun _ hh _ hz =>
-    (L ⊔ T).mul_mem ((L ⊔ T).mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left hz))
-      ((L ⊔ T).inv_mem (Subgroup.mem_sup_right hh))
-
 theorem sup_eq_fsuL0_sup (T L : Subgroup G) : L ⊔ T = fsuL0 T L ⊔ T :=
-  le_antisymm (sup_le_sup_right (le_conjClosure L T) T) (sup_le (fsuL0_le_sup T L) le_sup_right)
+  le_antisymm (sup_le_sup_right (le_conjClosure L T) T) (sup_le (SecA.fsuL0_le_sup T L) le_sup_right)
 
 theorem le_fsuM (T L : Subgroup G) : T ≤ fsuM T L :=
   le_normalizer_conjClosure L T
@@ -75,41 +71,24 @@ theorem isUniqueM_L0_sylow (h331 : Stmt3_3_1) (h : Hyp10 G T L I) {Tp : Subgroup
   have hM'' : InM (fsuL0 T L ⊔ T) (M'.map (MulAut.conj m⁻¹).toMonoidHom) := by
     refine ⟨CFSG.Quasithin.quasithinIsMaxTwoLocal_map_conj hM'.1 m⁻¹, sup_le ?_ ?_⟩
     · intro x hx
-      rw [A38.mem_map_conj, inv_inv]
+      rw [burnsideJ27_mem_map_conj, inv_inv]
       apply hM'.2 (Subgroup.mem_sup_left _)
       have hmx := (Subgroup.mem_normalizer_iff.mp hm x).mp hx
       simpa [mul_assoc] using hmx
     · intro x hx
-      rw [A38.mem_map_conj, inv_inv]
+      rw [burnsideJ27_mem_map_conj, inv_inv]
       apply hM'.2 (Subgroup.mem_sup_right _)
       rw [hmT]
       simpa [mul_assoc] using hx
   have heq := hU.2 _ hM''
-  have h2 := CFSG.Quasithin.map_conj_map_conj_inv M' m⁻¹
+  have h2 := StandardType.ggQ2s08t1c_map_conj_map_conj_inv M' m⁻¹
   rw [inv_inv, heq] at h2
   rw [← h2]
-  exact A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hm)
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hm)
 
 theorem exists_isHStar (h331 : Stmt3_3_1) (h : Hyp10 G T L I) :
     ∃ H : Subgroup G, IsHStar T (fsuM T L) H :=
   (stmt331_B h331 h).2.2.1
-
-omit [Finite G] in
-theorem mem_pCoreOf_centralizer {v : G} (hv : IsPGroup 2 (Subgroup.zpowers v)) :
-    v ∈ pCoreOf 2 (Subgroup.centralizer ({v} : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hle : Subgroup.zpowers v ≤ Subgroup.centralizer ({v} : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  have hnorm : Subgroup.centralizer ({v} : Set G) ≤
-      Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
-    have h1 : Subgroup.centralizer ({v} : Set G) =
-        Subgroup.centralizer (Subgroup.zpowers v : Set G) := by
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [h1]
-    exact Subgroup.centralizer_le_normalizer _
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hle hnorm hv
-    (Subgroup.mem_zpowers v)
 
 theorem exists_inM_centralizer {v : G} (hv : IsPGroup 2 (Subgroup.zpowers v)) (hv1 : v ≠ 1) :
     ∃ M' : Subgroup G, InM (Subgroup.centralizer ({v} : Set G)) M' := by
@@ -118,3 +97,39 @@ theorem exists_inM_centralizer {v : G} (hv : IsPGroup 2 (Subgroup.zpowers v)) (h
   rwa [hbot, Subgroup.mem_bot] at this
 
 end CFSG.Quasithin.Vol2.Ch10.SecB
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB
+open CFSG.Open
+open CFSG.Quasithin.H13
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {I : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecB.le_fsuM_of_L0T (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {X : Subgroup G}
+    (hX : fsuL0 T L ⊔ T ≤ X) (hX2 : pCoreOf 2 X ≠ ⊥) : X ≤ fsuM T L := by
+  obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hX2
+  have h := (isUniqueM_L0T h331 hyp).2 M' ⟨hM'.1, hX.trans hM'.2⟩
+  rw [← h]
+  exact hM'.2
+
+end CFSG.Quasithin.Vol2.Ch10.SecB
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {I : Subgroup G}
+
+public theorem normalizer_le_fsuM (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {R : Subgroup G}
+    (hRp : IsPGroup 2 R) (hR1 : R ≠ ⊥) (hRN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (R : Set G)) :
+    Subgroup.normalizer (R : Set G) ≤ fsuM T L := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hO : pCoreOf 2 (Subgroup.normalizer (R : Set G)) ≠ ⊥ := fun h => hR1 (le_bot_iff.mp
+    (h ▸ CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hRp))
+  obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hO
+  have h := (isUniqueM_L0T h331 hyp).2 M' ⟨hM'.1, hRN.trans hM'.2⟩
+  rw [← h]
+  exact hM'.2
+
+end CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS

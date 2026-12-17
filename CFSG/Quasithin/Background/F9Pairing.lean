@@ -4,6 +4,8 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -130,11 +132,6 @@ theorem pairing_dual {A B C : Type*} [Group A] [CommGroup B] [CommGroup C] [Fini
       Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W''.dualCoannihilator)
     rw [c1, c2, c3, p1, p2, p3, ← pow_add, hdim]
 
-private theorem card_range_mul_card_ker {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (F : X →* Y) : Nat.card F.range * Nat.card F.ker = Nat.card X := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup F.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange F).toEquiv]
-
 @[expose] def pairingToHom {A B C : Type*} [Group A] [CommGroup B] [CommGroup C] (β : A → B → C)
     (h1 : ∀ a₁ a₂ b, β (a₁ * a₂) b = β a₁ b * β a₂ b)
     (h2 : ∀ a b₁ b₂, β a (b₁ * b₂) = β a b₁ * β a b₂) : A →* (B →* C) where
@@ -171,7 +168,7 @@ theorem card_mul_card_radical_eq {A B C : Type*} [Group A] [CommGroup B] [CommGr
           simpa [Φ, pairingToHom] using a.2 b)⟩
         left_inv := fun a => rfl
         right_inv := fun a => rfl }
-  have e1 := card_range_mul_card_ker Φ
+  have e1 := StandardType.TableB.card_range_mul_card_ker Φ
   rw [hkerΦ] at e1
   rw [← e1, ← hΦ]
   ring

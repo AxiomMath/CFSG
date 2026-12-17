@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Ext2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -193,13 +196,13 @@ theorem inv_aTwo_sq (hII : II4_4_4_center) : ((aTwo t a) ^ 2)⁻¹ = (aTwo t a) 
 theorem conj_u_of_mem_P (hII : II4_4_4_center) {p : G} (hp : p ∈ Pz S z) :
     p * uElt t a * p⁻¹ = uElt t a ∨ p * uElt t a * p⁻¹ = uElt t a * z := by
   rw [h.Pz_eq_sup hII] at hp
-  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := M.mem_sup_of_commute (h.P_comm hII) hp
+  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (h.P_comm hII) hp
   have hA1 : a ^ 2 ∈ Pof S K₁ := pow_mem hAB.ha 2
   have hA2 : (aTwo t a) ^ 2 ∈ Pof S K₂ := pow_mem (h.a₂_mem hAB) 2
   have hc1 : p₂ * a ^ 2 = a ^ 2 * p₂ := (h.P_comm hII _ hA1 _ hp₂).symm
   have hc2 : p₁ * (aTwo t a) ^ 2 = (aTwo t a) ^ 2 * p₁ := h.P_comm hII _ hp₁ _ hA2
   have hY2 : p₂ * (aTwo t a) ^ 2 * p₂⁻¹ ∈ Pof S K₂ :=
-    ⟨S.mul_mem (S.mul_mem hp₂.1 hA2.1) (S.inv_mem hp₂.1), (h.m4 hII).conj_comp₂ (mem_sup_right hp₂.2) hA2.2⟩
+    ⟨S.mul_mem (S.mul_mem hp₂.1 hA2.1) (S.inv_mem hp₂.1), (h.m4 hII).conj_comp₂ (Subgroup.mem_sup_right hp₂.2) hA2.2⟩
   have hc3 : p₁ * (p₂ * (aTwo t a) ^ 2 * p₂⁻¹) = (p₂ * (aTwo t a) ^ 2 * p₂⁻¹) * p₁ :=
     h.P_comm hII _ hp₁ _ hY2
   have hprod : p₁ * p₂ * uElt t a * (p₁ * p₂)⁻¹ =
@@ -258,7 +261,7 @@ theorem u_extremal (hII : II4_4_4_center) (h4hij : IVK_1_4hij_outer) (hrec : Bg.
       Nat.card ↥S = 2 * Nat.card ↥(S ⊓ centralizer ({uElt t a} : Set G)) := by
   have hM := h.m4 hII
   exact extremal_syl hM.S_top h.z_sq h.z_ne hM.z_mem_S
-    (fun s hs => (M.centralizer_comm (hM.S_syl.1 hs)).symm) h.hd_clause (h.u_mem_S hAB hII)
+    (fun s hs => (commute_t_of_mem_C (hM.S_syl.1 hs)).symm) h.hd_clause (h.u_mem_S hAB hII)
     (h.u_sq hAB hII) (h.u_ne_one hAB hII) (h.u_ne_z hAB hII) (fun s hs => h.conj_u hAB hII h4hij hs)
     (h.u_not_conj hAB hII hrec)
 

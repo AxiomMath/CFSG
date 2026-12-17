@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.KFacts.K71Item119
 public import CFSG.RankThree.PartTwo.Sec4.Item47Inputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -22,25 +23,11 @@ open Subgroup CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.
     (∃ (p f e' : ℕ) (_ : Fact p.Prime), 1 ≤ f ∧ 1 ≤ e' ∧ Sec4.IsoLThreePi X p (f * e') ∧
       IsLThreeEpsAt ↥K' p f)
 
-theorem isoLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y) {p e : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi X p e) : Sec4.IsoLThreePi Y p e := by
-  unfold Sec4.IsoLThreePi at h ⊢
-  rcases h with ⟨hm, ⟨ψ⟩⟩ | ⟨hm, ⟨ψ⟩⟩
-  · exact Or.inl ⟨hm, ⟨φ.symm.trans ψ⟩⟩
-  · exact Or.inr ⟨hm, ⟨φ.symm.trans ψ⟩⟩
-
 theorem isLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y)
     (h : Sec13.IsLThreePi X) : Sec13.IsLThreePi Y := by
   unfold Sec13.IsLThreePi at h ⊢
   obtain ⟨p, e, hp, he, h'⟩ := h
-  exact ⟨p, e, hp, he, isoLThreePi_of_mulEquiv φ h'⟩
-
-theorem isLThreeEpsAt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y) {p f : ℕ}
-    [Fact p.Prime] (h : IsLThreeEpsAt X p f) : IsLThreeEpsAt Y p f := by
-  unfold IsLThreeEpsAt at h ⊢
-  rcases h with ⟨⟨ψ⟩⟩ | ⟨h2, ⟨ψ⟩⟩
-  · exact Or.inl ⟨φ.symm.trans ψ⟩
-  · exact Or.inr ⟨h2, ⟨φ.symm.trans ψ⟩⟩
+  exact ⟨p, e, hp, he, Sec15.isoLThreePi_of_mulEquiv' φ h'⟩
 
 theorem aschbacherSolvableCore_eq_bot_of_simple_not_solvable {S : Type} [Group S] [Finite S]
     [IsSimpleGroup S] (hns : ¬ Group.IsSolvable S) : aschbacherSolvableCore 3 S = ⊥ := by
@@ -103,30 +90,6 @@ theorem not_isSolvable_projSU_three (p f : ℕ) [Fact p.Prime] (hf : 1 ≤ f) (h
     rw [Sec13.projSU_eq]
     exact Sec13.isPerfect_projImage_slPi (Sec13.piField_galoisField_two p f hf) hq2
   exact Group.IsPerfect.not_isSolvable _
-
-theorem isSimpleGroup_alt_seven : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem not_isSolvable_alt_seven : ¬ Group.IsSolvable (alternatingGroup (Fin 7)) := by
-  intro hs
-  have := isSimpleGroup_alt_seven
-  have hcomm : ∀ a b : alternatingGroup (Fin 7), a * b = b * a :=
-    IsSimpleGroup.comm_iff_isSolvable.mpr hs
-  have h01 : (0 : Fin 7) ≠ 1 := by decide
-  have h12 : (1 : Fin 7) ≠ 2 := by decide
-  have h13 : (1 : Fin 7) ≠ 3 := by decide
-  have h1 : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 7) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap h01,
-      Equiv.Perm.sign_swap h12]; decide
-  have h2 : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 3) ∈ alternatingGroup (Fin 7) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap h01,
-      Equiv.Perm.sign_swap h13]; decide
-  have key : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) *
-      (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 3) ≠
-      (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 3) *
-        (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) := by
-    decide
-  exact key (congrArg Subtype.val (hcomm ⟨_, h1⟩ ⟨_, h2⟩))
 
 theorem isSimpleGroup_of_isLThreePi_not_solvable {X : Type} [Group X] [Finite X]
     (hX : Sec13.IsLThreePi X) (hns : ¬ Group.IsSolvable X) : IsSimpleGroup X := by

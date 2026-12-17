@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcLift
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalLevi
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8Swap
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -104,13 +112,13 @@ theorem odd_orderOf_of_psi (hZA : Odd (Nat.card (center A))) {S : Subgroup C}
     (hS : Odd (Nat.card S)) {w : G} (hwA : w ∈ A) {s : C} (hs : s ∈ S)
     (hw : ψ ⟨w, le_normalizer hwA⟩ = MulAut.conj s) : Odd (orderOf w) := by
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
-  have hso : Odd (orderOf s) := RankTwoL3Even.odd_orderOf_of_mem hS hs
+    rwa [card_inf_centralizer_eq_card_center]
+  have hso : Odd (orderOf s) := ABGTheoremB.odd_orderOf_of_mem hS hs
   set n := orderOf s
   have hwn : w ^ n ∈ A ⊓ centralizer (A : Set G) := by
     refine mem_inf.2 ⟨pow_mem hwA n, (hψ.eq_one_iff ⟨w ^ n, le_normalizer (pow_mem hwA n)⟩).1 ?_⟩
     rw [psi_pow (le_normalizer hwA), hw, ← map_pow, pow_orderOf_eq_one, map_one]
-  have hz := RankTwoL3Even.odd_orderOf_of_mem hZA' hwn
+  have hz := ABGTheoremB.odd_orderOf_of_mem hZA' hwn
   have h1 : w ^ (n * orderOf (w ^ n)) = 1 := by rw [pow_mul, pow_orderOf_eq_one]
   exact (hso.mul hz).of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
 
@@ -126,7 +134,7 @@ theorem mem_centralizer_of_mem_qLift (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 :
     (hx : x ∈ A ⊓ centralizer (qLift ψ T Ql : Set G)) {c : C}
     (hxc : ψ ⟨x, le_normalizer (mem_inf.1 hx).1⟩ = MulAut.conj c) :
     c ∈ centralizer (Ql : Set C) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   rw [mem_centralizer_iff]
   intro q hq
   obtain ⟨w, hw, hwψ⟩ := exists_mem_qLift hψ h4 h32 h34 hc hT hDZ hDp hQD hq
@@ -165,18 +173,11 @@ theorem psi_commutatorElement' {x y : G} (hx : x ∈ A) (hy : y ∈ A) :
       ⁅ψ ⟨x, le_normalizer hx⟩, ψ ⟨y, le_normalizer hy⟩⁆ :=
   map_commutatorElement ψ ⟨x, le_normalizer hx⟩ ⟨y, le_normalizer hy⟩
 
-omit [Finite G] hZC hψ in
-theorem commutator_eq_of_isQuasisimple {L : Subgroup C} (h : CFSG.Open.IsQuasisimple ↥L) :
-    ⁅L, L⁆ = L := by
-  have h2 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
-  rw [← h2, h.1, ← MonoidHom.range_eq_map, range_subtype]
-
 theorem layerCentralizer_qLift (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     (hc : Sec3 A R T g) {Zl Dl Ql Hl Ll : Subgroup C} (hT : ActsIn ψ T Zl)
     (hlevi : LeviData Zl Dl Ql Hl Ll) :
     layerCentralizer A (qLift ψ T Ql) = leviLift ψ (inn Ll) := by
-  have hLlp := commutator_eq_of_isQuasisimple hlevi.quasisimple
+  have hLlp := QuasithinUnique.L246C127.MAbs.comm_eq_self hlevi.quasisimple
   have hcent : ∀ {x : G} (hx : x ∈ A ⊓ centralizer (qLift ψ T Ql : Set G)) {c : C},
       ψ ⟨x, le_normalizer (mem_inf.1 hx).1⟩ = MulAut.conj c → c ∈ centralizer (Ql : Set C) :=
     fun hx _ hxc => mem_centralizer_of_mem_qLift hZC hψ h4 h32 h34 hc hT hlevi.D_le
@@ -214,12 +215,12 @@ omit [Finite G] hψ in
 theorem psi_apply_eq_of_commute {s : G} (hsN : s ∈ normalizer (A : Set G)) {w : G}
     (hwN : w ∈ normalizer (A : Set G)) {y : C} (hsw : w * s = s * w)
     (hwψ : ψ ⟨w, hwN⟩ = MulAut.conj y) : ψ ⟨s, hsN⟩ y = y := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have h1 := congrArg ψ (Subtype.ext hsw :
     (⟨w * s, mul_mem hwN hsN⟩ : normalizer (A : Set G)) = ⟨s * w, mul_mem hsN hwN⟩)
   rw [psi_mul hwN hsN, psi_mul hsN hwN, hwψ] at h1
   apply hinj
-  rw [RankTwoHypIIY.conj_apply_eq_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+  rw [conj_apply_eq, ← h1, mul_inv_cancel_right]
 
 theorem isSylowOf_of_autFix (hA : Hyp31 A) (hR : IsSylowOf 2 R (centralizer (A : Set G)))
     {Ql Ll : Subgroup C} (hfix : AutFix Ql Ll) {Q L₀ : Subgroup G} (hQA : Q ≤ A) (hL₀A : L₀ ≤ A)
@@ -232,7 +233,7 @@ theorem isSylowOf_of_autFix (hA : Hyp31 A) (hR : IsSylowOf 2 R (centralizer (A :
   have hRH : R ≤ centralizer (Q : Set G) ⊓ centralizer (L₀ : Set G) ⊓ normalizer (R : Set G) :=
     le_inf (le_inf (le_centralizer_iff.2 (hQA.trans hAR)) (le_centralizer_iff.2 (hL₀A.trans hAR)))
       Subgroup.le_normalizer
-  obtain ⟨S, hS, hRS⟩ := AS76b.exists_isSylowOf_le hRH hR.isPGroup
+  obtain ⟨S, hS, hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hRH hR.isPGroup
   have hNA : normalizer (R : Set G) ≤ normalizer (A : Set G) := by
     have h := Lemma36.normalizer_le hA hR 1
     rwa [rightConjugate_one, rightConjugate_one] at h
@@ -262,7 +263,7 @@ theorem le_sup_leviLift_inn (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lem
     (hT : ActsIn ψ T Zl) (hLp : ⁅Ll, Ll⁆ = Ll) (hZL : Zl ≤ Ll) :
     T ≤ R ⊔ leviLift ψ (inn Ll) := by
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   intro t ht
   have htN := hc.le_normalizer ht
   obtain ⟨p, hpA, hpR⟩ := hc.exists_aPart h32 h4 h34 ht
@@ -284,7 +285,7 @@ theorem le_sup_leviLift_inn (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lem
     exact conj_mem_inn (hZL ((actsIn_iff.1 hT) t ht htN x hx))
   have h1 : t = p * (t⁻¹ * p)⁻¹ := by group
   rw [h1]
-  exact mul_mem (mem_sup_right hpL) (mem_sup_left (inv_mem hpR))
+  exact mul_mem (Subgroup.mem_sup_right hpL) (Subgroup.mem_sup_left (inv_mem hpR))
 
 theorem not_conj_le (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     (hc : Sec3 A R T g) (hOut : Odd (Nat.card (commutator (outerAutomorphismGroup ↥A))))
@@ -293,21 +294,21 @@ theorem not_conj_le (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     ¬ R.map (MulAut.conj c).toMonoidHom ≤ A := by
   intro hle
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hRc : R.map (MulAut.conj c).toMonoidHom = rightConjugate R c⁻¹ := by
     rw [rightConjugate, inv_inv]
   rw [hRc] at hle
   have hsec : Sec3 A R (rightConjugate R c⁻¹) c⁻¹ := by
     refine ⟨hc.hyp, hc.sylowR, fun hcN => ?_,
-      AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR c⁻¹,
+      J2End.isSylowOf_conj hc.sylowR c⁻¹,
       hle.trans (le_centralizer_iff.1 hc.sylowR.le)⟩
     have hKc : rightConjugate (centralizer (A : Set G)) c⁻¹ = centralizer (A : Set G) :=
       (rightConjugate_eq_self_iff _ _).2 (by
         rw [normalizer_centralizer_eq hc.hyp.standard]
         exact hcN)
     obtain ⟨⟨r, hr⟩, hr1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1
-      (isSylowOf_ne_bot_of_even (AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR c⁻¹)
-        (by rw [rightConjugate_card]; exact (tightlyEmbedded_centralizer hc.hyp.standard).1))
+      (isSylowOf_ne_bot_of_even (J2End.isSylowOf_conj hc.sylowR c⁻¹)
+        (by rw [rightConjugate_card]; exact (Open.standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard).1))
     have hrK : r ∈ centralizer (A : Set G) := by
       have := map_mono (f := (MulAut.conj c⁻¹⁻¹).toMonoidHom) hc.sylowR.le hr
       rwa [← rightConjugate, hKc] at this
@@ -317,8 +318,8 @@ theorem not_conj_le (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
       rw [pow_one]
       calc r ^ 2 = c * (c⁻¹ * r * c⁻¹⁻¹) ^ 2 * c⁻¹ := by rw [inv_inv, sq, sq]; group
         _ = 1 := by rw [h2, mul_one, mul_inv_cancel]
-    exact hr1 (Subtype.ext (RankTwoL3Even.eq_one_of_odd_of_pow_two
-      (RankTwoL3Even.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨hle hr, hrK⟩)) hr2))
+    exact hr1 (Subtype.ext (eq_one_of_odd_orderOf
+      (ABGTheoremB.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨hle hr, hrK⟩)) hr2))
   have hbot := inf_eq_bot_of_reps hZC hψ h4 h32 h34 hsec hOut hZA hcover hres
   rw [inf_of_le_left hle] at hbot
   exact hsec.T_ne_bot hbot
@@ -330,14 +331,14 @@ theorem not_le_normalizer_qLift [Finite C] (h4 : Asc75Theorem4) (h32 : Lemma32) 
     (hD0 : ∀ y ∈ reps, D0Data y (zx y)) {Ql : Subgroup C} (hQodd : Odd (Nat.card Ql)) :
     ¬ centralizer (qLift ψ T Ql : Set G) ⊓ centralizer (T : Set G) ≤ normalizer (R : Set G) := by
   intro hle
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hsw := hc.swap
   set R₁ := rightConjugate R g⁻¹ with hR₁
   have hX : CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)) = rightConjugate
       (CFSG.Quasithin.perfectCore (A ⊓ centralizer (R₁ : Set G))) g := by
     rw [hc.perfectCore_eq h32 h4 h34 hOut, RankTwoClassical.rightConjugate_perfectCore,
-      RankTwoClassical.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
-      RankTwoClassical.rightConjugate_inv_rightConjugate]
+      AschbacherTheorem3.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
+      Asc76.L28.rightConjugate_inv_cancel']
   have hM₁ : ∀ w ∈ qLift ψ T Ql, g * w * g⁻¹ ∈ A ⊓ centralizer (R₁ : Set G) := by
     intro w hw
     have h1 : w ∈ CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)) := (mem_inf.1 hw).1
@@ -368,7 +369,7 @@ theorem not_le_normalizer_qLift [Finite C] (h4 : Asc75Theorem4) (h32 : Lemma32) 
     rw [← img_centralizer_eq hZC hψ hZA hr₀N hr₀2 hx']
     exact img_mono hQ₁le
   have hSodd : Odd (Nat.card (img ψ Q₁)) := by
-    refine AS76b.Lemma22.odd_card_of_forall_orderOf_ne_two fun c hc' h2 => ?_
+    refine odd_card_of_no_involution fun c hc' h2 => ?_
     obtain ⟨v, hv, hvN, hvc⟩ := mem_img.1 hc'
     have hvo : Odd (orderOf v) := by
       have h1 := odd_orderOf_of_mem_qLift hψ hZA hQodd ((hQ₁mem v).1 hv)
@@ -453,7 +454,7 @@ theorem exists_diag (h3 : Nat.Coprime 3 (Nat.card (center ↥A))) {Q : Subgroup 
     (hy3 : ∃ k : ℕ, y ^ 3 ^ k = 1) (hyL : ¬ InducesInner y Ll) :
     ∃ y' ∈ A ⊓ centralizer (Q : Set G), (∃ k : ℕ, y' ^ 3 ^ k = 1) ∧
       ¬ InducesInner y' (leviLift ψ (inn Ll)) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   obtain ⟨k, hk⟩ := hy3
   set m := 3 ^ k with hm
   set n := Nat.card (center ↥A) with hn
@@ -477,7 +478,7 @@ theorem exists_diag (h3 : Nat.Coprime 3 (Nat.card (center ↥A))) {Q : Subgroup 
   have hZn : ∀ z ∈ A ⊓ centralizer (A : Set G), z ^ n = 1 := by
     intro z hz
     have h1 := orderOf_dvd_iff_pow_eq_one.1 (Subgroup.orderOf_dvd_natCard _ hz)
-    rwa [RankTwoL3Even.card_inf_centralizer_eq] at h1
+    rwa [card_inf_centralizer_eq_card_center] at h1
   have ham : a ^ m ∈ A ⊓ centralizer (A : Set G) := by
     refine mem_inf.2 ⟨pow_mem ha m, (hψ.eq_one_iff ⟨_, pow_mem haN m⟩).1 ?_⟩
     rw [show (⟨a ^ m, pow_mem haN m⟩ : normalizer (A : Set G)) = ⟨a, haN⟩ ^ m from rfl,
@@ -567,10 +568,10 @@ theorem config814_of_pinned [Finite C] (h4 : Asc75Theorem4) (h32 : Lemma32) (h34
     (hLC : LeviClassData D (zx y₀) Dl Ql Hl Ll)
     (h3 : D.IsTrialityFour → Nat.Coprime 3 (Nat.card (center ↥A))) :
     Config814 D g R T (qLift ψ T Ql) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hTA := inf_eq_bot_of_reps hZC hψ h4 h32 h34 hc hOut hZA hcover hres
   have hlevi' := hLC.levi
-  have hLlp := commutator_eq_of_isQuasisimple hlevi'.quasisimple
+  have hLlp := QuasithinUnique.L246C127.MAbs.comm_eq_self hlevi'.quasisimple
   have hQodd := hlevi'.odd_Q
   have hlay := layerCentralizer_qLift hZC hψ h4 h32 h34 hc hT hlevi'
   refine
@@ -631,7 +632,7 @@ theorem config814_of_pinned [Finite C] (h4 : Asc75Theorem4) (h32 : Lemma32) (h34
   · intro hD hL3
     rw [hlay] at hL3 ⊢
     obtain ⟨y, hy, hy3, hyL⟩ :=
-      hLC.diag hD (statedPSL_of_mulEquiv (quotEquiv_leviLift hZC hψ hLlp).symm hL3)
+      hLC.diag hD (QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv (quotEquiv_leviLift hZC hψ hLlp).symm hL3)
     exact exists_diag hZC hψ (h3 hD) qLift_le (fun w hw => exists_of_mem_qLift hw) hLlp hy hy3
       hyL
 

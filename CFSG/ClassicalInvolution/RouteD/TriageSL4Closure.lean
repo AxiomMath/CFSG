@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainClosure
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -110,7 +111,7 @@ theorem false_of_bipartite [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * 
       intro g
       have hg : g ∈ M₁ := h ▸ Subgroup.mem_top g
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle M hM u hu.mem hg)
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hmem
     have := hu.orderOf_eq_two
     rw [hmem, orderOf_one] at this
     omega

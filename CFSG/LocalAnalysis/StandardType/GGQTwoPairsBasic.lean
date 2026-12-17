@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoPairsDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,21 +64,14 @@ theorem ggF2 {G : Type} [Group G] [Finite G] {p : ℕ} {H X X' : Subgroup G}
     · exact le_antisymm hQle ((Subgroup.subgroupOf_eq_top).mp htop)
   exact hmin' X h hXl.1 hQeq
 
-private theorem ggQ2x_conjAut_conj_apply {G : Type} [Group G] {Bs : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) (t : MulAut ↥Bs) (b : ↥Bs) :
-    (((ggConjAut Bs hg * t * (ggConjAut Bs hg)⁻¹) b : ↥Bs) : G) =
-      g * (t ⟨g⁻¹ * b * g, ((ggConjAut Bs hg)⁻¹ b).2⟩ : G) * g⁻¹ := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, ggConjAut_apply]
-  rfl
-
-private theorem ggQ2x_mem_ggInduced_map_conj {G : Type} [Group G] {Bs X : Subgroup G} {g : G}
+public theorem ggQ2x_mem_ggInduced_map_conj {G : Type} [Group G] {Bs X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (Bs : Set G)) {t : MulAut ↥Bs} (ht : t ∈ ggInduced X Bs) :
     ggConjAut Bs hg * t * (ggConjAut Bs hg)⁻¹ ∈
       ggInduced (X.map (MulAut.conj g).toMonoidHom) Bs := by
   obtain ⟨k, hkX, hkN, hk⟩ := ht
   refine ⟨g * k * g⁻¹, ⟨k, hkX, rfl⟩, ?_, fun b => ?_⟩
   · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hkN) (Subgroup.inv_mem _ hg)
-  · rw [ggQ2x_conjAut_conj_apply hg, hk]
+  · rw [ggConjAut_conj_apply hg, hk]
     simp only
     group
 
@@ -97,13 +91,13 @@ theorem ggStdPair_conj {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subgrou
   · rw [← CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g w]
     exact largeEvenPComponent_map_conj' h.2.2.1 g
   · intro b hb
-    rw [mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     have hbg : g⁻¹ * b * g ∈ Bs := by
       have hm := Subgroup.mem_map_of_mem (MulAut.conj g⁻¹).toMonoidHom hb
       rw [map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ hg)] at hm
       simpa [MulAut.conj_apply] using hm
-    rw [map_conj_map_conj]
-    rw [show b * g = g * (g⁻¹ * b * g) by group, ← map_conj_map_conj,
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
+    rw [show b * g = g * (g⁻¹ * b * g) by group, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
       map_conj_eq_of_mem_normalizer (h.2.2.2.1 hbg)]
   · intro b hb
     have hbg : g⁻¹ * b * g ∈ Bs := by

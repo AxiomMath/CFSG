@@ -162,7 +162,7 @@ theorem stmtOddCoreRankOrbit {Y : Type} [Group Y] [Finite Y] {s p m : ℕ} (hs :
   have hψ : ∃ x : X, ψ x ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨x, hxX, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+    obtain ⟨x, hxX, hx⟩ := not_le_iff_exists_mem_notMem.mp hnc
     apply hx
     let θ : MulAut Sg := Sg.normalizerMonoidHom ⟨x, hXS hxX⟩
     have hθfix : θ ∈ fixingSubgroup (MulAut Sg) (D : Set Sg) := by
@@ -195,7 +195,7 @@ theorem stmtOddCoreRankOrbit {Y : Type} [Group Y] [Finite Y] {s p m : ℕ} (hs :
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hcl hmem).2 (z : Sg) z.2)
   have hαm : ∀ x : X, (α ^ m) x = x ^ lam := fun x =>
     Subtype.ext (by
-      rw [coe_normalizerMonoidHom_pow_apply htX, hscal x x.2]
+      rw [normalizerMonoidHom_pow_apply_coe htX, hscal x x.2]
       rfl)
   obtain ⟨E, hEcomm, hEcard⟩ := exists_isMulCommutative_pow_four_le_card_of_scalar' hsp
     (fun x => Subtype.ext (hX.2 x x.2)) hpm hD hc ψ hψ hατ hαm hord
@@ -232,11 +232,6 @@ theorem eq_of_mk_eq_of_isElemAbelian (h : AGLPair p M H R) {X : Subgroup G}
   have h2 := h.eq_one_of_mem_twoCore hX (X.mul_mem (X.inv_mem hx) hy)
     (coe_mem_pCoreOf_two_of_mk_eq_one _ h1)
   exact inv_mul_eq_one.mp (Subtype.ext h2)
-
-omit [Finite G] in
-theorem isElemAbelian_barM_of_isElemAbelian {X : Subgroup G} (hX : IsElemAbelian p X) :
-    IsElemAbelian p (barM M X) :=
-  CFSG.AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hX
 
 theorem card_barM_of_isElemAbelian (h : AGLPair p M H R) {X : Subgroup G} (hXM : X ≤ M)
     (hX : IsElemAbelian p X) (hcard : Nat.card X = p ^ 2) : Nat.card (barM M X) = p ^ 2 := by
@@ -323,9 +318,9 @@ theorem false_of_oddCore_not_centralized (h : D2AltData p M H R X) (hD1 : D1For 
   have hrank : 4 ≤ Open.pRank s Sg :=
     stmtOddCoreRankOrbit (m := 2) hs hs2 hp (by omega) hsp Sg (barM M X) (mk ⟨t, htM⟩) g
       CFSG.pCore_isPGroup (le_top.trans hSgN)
-      (AGLPair.isElemAbelian_barM_of_isElemAbelian h.elem)
+      (LocalAnalysis.RankThreeTheoremC.isElemAbelian_barM h.elem)
       (h.pair.card_barM_of_isElemAbelian hXM h.elem h.card)
-      (hSgN (Subgroup.mem_top _)) (mem_normalizer_barM htM htX) hord
+      (hSgN (Subgroup.mem_top _)) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) hord
       (barM_conj_pow_eq_pow htM hscal')
       (fun k hk0 hkm _ hY₀ hcard =>
         h.pair.pow_notMem_normalizer_barM_of_isElemAbelian h.elem hXM htM htX horb hk0 hkm hY₀

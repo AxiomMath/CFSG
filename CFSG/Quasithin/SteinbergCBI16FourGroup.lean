@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,11 +55,6 @@ abbrev Mat4 : Type := Matrix (Fin 4) (Fin 4) (ZMod 2)
 theorem vec4_add_self (v : Vec4) : v + v = 0 := by
   funext i
   exact CharTwo.add_self_eq_zero (v i)
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · left; rfl
-  · right; rfl
 
 theorem mat4_add_self (M : Mat4) : M + M = 0 := by
   ext i j
@@ -151,10 +147,10 @@ theorem PU_of_fixed {u : Vec4} (hu : x *ᵥ u = u) : (x * x + x + 1) *ᵥ u = u 
   rw [add_mulVec, add_mulVec, ← mulVec_mulVec, hu, hu, one_mulVec, vec4_add_self, zero_add]
 
 theorem eq_one_of_mulVec {M : Mat4} (h : ∀ z, M *ᵥ z = z) : M = 1 := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro z
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, one_mulVec, h]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, one_mulVec, h]
 
 theorem sq_add_one_eq_zero {y : Mat4} (hy : y * y = 1) : (y + 1) * (y + 1) = 0 := by
   rw [add_mul, mul_add, mul_add, hy, mul_one, one_mul, one_mul]
@@ -334,10 +330,10 @@ theorem fixed_eq_zero_of_fourGroup (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) {y₁ y₂ 
   rw [hc₀, one_smul] at hc
   apply h₁₂
   have hN : N₁ = N₂ := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro z
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hNdet N₁ hN₁W z, hNdet N₂ hN₂W z]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hNdet N₁ hN₁W z, hNdet N₂ hN₂W z]
     obtain ⟨b₀, b₁, hb⟩ := hspan _ (fixed_PU hx3 z)
     rw [hb, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, mulVec_smul, mulVec_smul, hNa,
       ← ha, hN₂a, hc]

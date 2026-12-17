@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCCoordSpecK
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCCoordGen
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -15,12 +16,6 @@ private theorem cpow_length (a : List ℕ) (n : ℕ) : (cpow a n).length = a.len
   induction n with
   | zero => simp [cpow]
   | succ n ih => simp [cpow, cmul]
-
-private theorem cmul_getD {a b : List ℕ} {j : ℕ} (hj : j < b.length) :
-    (cmul a b).getD j 0 = a.getD (b.getD j 0) 0 := by
-  show (b.map (fun x => a.getD x 0)).getD j 0 = _
-  rw [List.getD_eq_getElem (l := b.map (fun x => a.getD x 0)) (d := 0) (n := j)
-      (by simpa using hj), List.getElem_map, List.getD_eq_getElem (l := b) (d := 0) hj]
 
 private theorem cmul_code_eq_of_length {a a' : List ℕ} {κ : P10} (ha : a.length = 10)
     (ha' : a'.length = 10) (h : cmul a (code κ) = cmul a' (code κ)) : a = a' := by
@@ -160,6 +155,6 @@ theorem fix_spec {G T₀ Es₀ : Subgroup P10} {TL : List (List ℕ)} (hT : Desc
       rw [Bool.and_eq_true, decide_eq_true_eq] at hpass
       obtain ⟨hfk, hfix⟩ := hpass
       exact Or.inl
-        (exists_fixModel_of_some hT hT2 hKs hKg (getD_mem_of_lt KData.dflt hfk) hfix hE)
+        (exists_fixModel_of_some hT hT2 hKs hKg (getD_mem' KData.dflt hfk) hfix hE)
 
 end CFSG.LocalAnalysis.WeakClosure81.CoordA6

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PG
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PL
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -22,29 +23,12 @@ theorem odd_orderOf_of_central {J Y : Type*} [Group J] [Finite J] [Group Y] [IsS
     obtain ⟨q, rfl⟩ := e.surjective y
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
     rw [← map_mul, ← map_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc k]
-  rw [LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hY, mem_bot,
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hY, mem_bot,
     MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff] at hcen
   have hdvd : orderOf c ∣ Nat.card (pPrimeCore 2 J) := Subgroup.orderOf_dvd_natCard _ hcen
   have hodd : Odd (Nat.card (pPrimeCore 2 J)) :=
     Nat.coprime_two_left.mp pPrimeCore_coprime_card
   exact hodd.of_dvd_nat hdvd
-
-theorem mem_normalizer_of_map_eq {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    have : y = x := by
-      have := congrArg (fun u => g⁻¹ * u * g) hyx'
-      simpa [mul_assoc] using this
-    rwa [← this]
 
 end L415
 
@@ -71,7 +55,7 @@ theorem nonempty_K₂F_equiv :
 theorem odd_of_central {c : MBar z₁} (hc : c ∈ barOf (centralizer {z₁}) K₂)
     (hcc : ∀ k ∈ barOf (centralizer {z₁}) K₂, c * k = k * c) : Odd (orderOf c) := by
   obtain ⟨e⟩ := hD.nonempty_K₂F_equiv
-  obtain ⟨hs, hnab⟩ := L415.simple_nonabelian_of_lieModel (hD.hs.lieModel_KBar hD.h412)
+  obtain ⟨hs, hnab⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two (hD.hs.lieModel_KBar hD.h412)
   have := hs
   have h := L415.odd_orderOf_of_central hnab e (c := ⟨c, hc⟩) (fun k => Subtype.ext (hcc k k.2))
   rwa [Subgroup.orderOf_mk] at h
@@ -168,7 +152,7 @@ theorem exists_sylow_K₂F : ∃ Q : Subgroup (MBar z₁), Q ≤ barOf (centrali
     IsPGroup 2 Q ∧ 8 ≤ Nat.card Q ∧
     ∀ q ∈ Q, (∀ k ∈ barOf (centralizer {z₁}) K₂, q * k = k * q) → q = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ, -⟩ := exists_isSylowOf_ge (IsPGroup.of_bot (p := 2))
+  obtain ⟨Q, hQ, -⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (IsPGroup.of_bot (p := 2))
     (bot_le : (⊥ : Subgroup (MBar z₁)) ≤ barOf (centralizer {z₁}) K₂)
   refine ⟨Q, hQ.le, hQ.isPGroup, ?_, ?_⟩
   · obtain ⟨m, hm, ⟨eD⟩⟩ := hD.hs.setup.dihedral
@@ -222,7 +206,7 @@ theorem exists_component [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
   have hVN : barOf (centralizer {z₁}) (𝒱 ⊓ centralizer {z₁}) ≤
       normalizer ((M ⊔ conjugate M (QuotientGroup.mk ⟨w ^ (orderOf w / 2) * t ^ i * z ^ j,
         hD.beta_mem_F⟩) : Subgroup (MBar z₁)) : Set (MBar z₁)) := fun v hv =>
-    L415.mem_normalizer_of_map_eq (hinv v (hD.V₀F_comm_z₂F hv))
+    mem_normalizer_of_map_conj_eq' (hinv v (hD.V₀F_comm_z₂F hv))
   have hM'E : conjugate M (QuotientGroup.mk ⟨w ^ (orderOf w / 2) * t ^ i * z ^ j,
       hD.beta_mem_F⟩) ≤ layer (MBar z₁) :=
     LocalCores.component_le_layer (LocalCores.isComponent_map_mulEquiv _ hMc)

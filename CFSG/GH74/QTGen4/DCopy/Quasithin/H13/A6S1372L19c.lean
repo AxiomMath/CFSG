@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.A6S1372L19c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L24c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Set14
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3C137
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -167,7 +170,7 @@ theorem lem13719L1K_of_F4 (h13315 : Stmt13_3_15_F4)
   have h45 : S.frame.ρ dn ^ 45 = 1 := by
     rw [show (45 : ℕ) = 3 * 15 by norm_num, pow_mul, hρ3, one_pow]
   obtain ⟨h4, h5⟩ := fix45_of_odd _ hfix h45
-  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (A6L19.sign_eq_one_of_cube hρ3) h4 h5 hρ3
+  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (sign_of_pow_three hρ3) h4 h5 hρ3
 
   have hy : ((x⁻¹ * dn : ↥(Subgroup.normalizer (V : Set G))) : G) ∈
       Subgroup.centralizer (V : Set G) :=
@@ -185,8 +188,8 @@ theorem lem13719L1K_of_F4 (h13315 : Stmt13_3_15_F4)
   have hNH : N ≤ H := sup_le hKH (pCoreOf_le 2 H)
   have hHN : H ≤ Subgroup.normalizer (N : Set G) := by
     intro h hh
-    refine A6L19.mem_normalizer_of_conj fun y hy => ?_
-    obtain ⟨k, hk, p, hp, rfl⟩ := (A6L19.mem_sup_iff hKP).1 hy
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+    obtain ⟨k, hk, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hKP).1 hy
     have e : h * (k * p) * h⁻¹ = (h * k * h⁻¹) * (h * p * h⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _

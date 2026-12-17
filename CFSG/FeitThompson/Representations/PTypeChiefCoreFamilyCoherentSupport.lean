@@ -2,6 +2,7 @@ module
 
 public import CFSG.FeitThompson.Representations.ScalarCoreDetectingFamilyCoherent
 public import CFSG.FeitThompson.OddOrder.PConfigChiefFactorLinearModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,17 +62,11 @@ section Action
 variable {L : Type*} [Group L] {H H0 U : Subgroup L} [H.Normal] [H0.Normal] {p : ℕ}
   {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
 
-theorem conjQuotientAut_eq_factorConjAut (H H0 : Subgroup L) [H.Normal] [H0.Normal] :
-    conjQuotientAut H H0 = factorConjAut H H0 := by
-  ext g y
-  induction y using QuotientGroup.induction_on with
-  | _ h => rw [conjQuotientAut_apply_mk, factorConjAut_mk]
-
 theorem toAdd_conjQuotientAut (p : ℕ) {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
     (e : (↥H ⧸ H0.subgroupOf H) ≃* Multiplicative V) (g : L) (x : ↥H ⧸ H0.subgroupOf H) :
     Multiplicative.toAdd (e (conjQuotientAut H H0 g x))
       = factorLinearAut p H H0 e g (Multiplicative.toAdd (e x)) := by
-  rw [conjQuotientAut_eq_factorConjAut, factorLinearAut_apply]
+  rw [ChiefLineDictionary.conjQuotientAut_eq_factorConjAut', factorLinearAut_apply]
 
 theorem map_conjQuotientAut_subgroupOfSubmodule
     (e : (↥H ⧸ H0.subgroupOf H) ≃* Multiplicative V) (g : L) (W : Submodule (ZMod p) V) :
@@ -206,7 +201,7 @@ theorem fixedFree_of_isIrreducible {L : Type*} [Group L] {H H0 U : Subgroup L} [
   by_cases ha1 : a = 1
   · exfalso
     refine hnot ((mem_chiefActionKer_iff_mem_ker H H0 U).2 ⟨hu, ?_⟩)
-    rw [MonoidHom.mem_ker, conjQuotientAut_eq_factorConjAut]
+    rw [MonoidHom.mem_ker, ChiefLineDictionary.conjQuotientAut_eq_factorConjAut']
     have h1 : factorConjAut H H0 u⁻¹ = 1 := (factorLinearAut_eq_one_iff p e).1 ha1
     rw [map_inv, inv_eq_one] at h1
     exact h1
@@ -291,7 +286,7 @@ theorem isScalarCoreConfig_of_scalarLineSystem {L : Type*} [Group L] [Finite L]
     have hidx : B.index = Nat.card J := hcfg.isComplement'_J_B.index_eq_card
     rwa [hidx] at hhall
   ·
-    rw [centralizer_coe_eq_centralizer_singleton hbgen]
+    rw [centralizer_coe_eq_of_zpowers_eq hbgen]
     exact hcfg.inf_centralizer_U_eq_bot b hb hb1
   ·
     intro i

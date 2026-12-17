@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRealize
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientKernelCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem not_dvd_card_sup (hq : q.Prime) (hq2 : q ≠ 2) {A R : Subgroup G} [Fini
     (hAR : A ≤ Subgroup.normalizer (R : Set G)) : ¬ q ∣ Nat.card ↥(R ⊔ A) := by
   intro h
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hR2
-  have h1 := h.trans (card_sup_dvd hAR)
+  have h1 := h.trans (uc22p22j_card_sup_dvd hAR)
   rcases (Nat.Prime.dvd_mul hq).mp h1 with h2 | h2
   · rw [ha] at h2
     exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h2))

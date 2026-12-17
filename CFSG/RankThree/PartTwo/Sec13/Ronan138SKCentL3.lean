@@ -15,6 +15,11 @@ import CFSG.RankThree.PartOne.KF.LayerCover
 import CFSG.RankThree.PartTwo.Sec4.Item424Res6ProofSolv
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -33,22 +38,17 @@ section Trace
 
 variable {K : Type} [Field K]
 
-theorem trace_blockMat (a : K) (B : Matrix (Fin 2) (Fin 2) K) :
-    (blockMat a B).trace = a + B.trace := by
-  simp [blockMat, Matrix.trace_fin_three, Matrix.trace_fin_two]
-  ring
-
 theorem trace_conj_diagE_mul_blockHom (g : GL (Fin 3) K) (a : Kˣ) {B : GL (Fin 2) K}
     (hB : GeneralLinearGroup.det B = 1) :
     ((g * (diagE a * blockHom B) * g⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
       (a : K) + (B : Matrix (Fin 2) (Fin 2) K).trace := by
-  have h := Sec4.trace_inv_conj g⁻¹ (diagE a * blockHom B)
+  have h := trace_inv_conj g⁻¹ (diagE a * blockHom B)
   rw [inv_inv] at h
   rw [h, Units.val_mul, Sec4.coe_diagE, Sec11.KS11LieProof.coe_blockHom_of_det hB]
   have : (diagonal ![(a : K), 1, 1] : Matrix (Fin 3) (Fin 3) K) = blockMat (a : K) 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [blockMat, Matrix.diagonal]
-  rw [this, Sec4.blockMat_mul, mul_one, one_mul, trace_blockMat]
+  rw [this, Sec4.blockMat_mul, mul_one, one_mul, Sec11.KS11LieProof.trace_blockMat]
 
 theorem trace_pow_of_cube {D : Matrix (Fin 2) (Fin 2) K} (hdet : D.det = 1) (h3 : D ^ 3 = 1)
     (h1 : D ≠ 1) (j : ℕ) : (D ^ j).trace = if j % 3 = 0 then 2 else -1 := by
@@ -214,7 +214,7 @@ theorem step138CentL3_of (h48 : Sec4.Item4_8) : Step138CentL3 := by
     exact hcE
   rw [hset] at hc'
   obtain ⟨a, ha, b, hbB, hab⟩ := hc'
-  obtain ⟨n, rfl⟩ := exists_pow_eq_of_mem_zpowers ha
+  obtain ⟨n, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers ha
   change e ^ n * b = c at hab
   have hbE : b ∈ E := (Subgroup.mem_inf.mp hbB).1
   have hbK : b ∈ K := (Subgroup.mem_inf.mp hbB).2
@@ -225,7 +225,7 @@ theorem step138CentL3_of (h48 : Sec4.Item4_8) : Step138CentL3 := by
   have hdB : d ∈ B := Subgroup.mem_inf.mpr ⟨hfr.hdE, hdK⟩
   have hbd : b ∉ Subgroup.zpowers d := by
     intro hbd
-    obtain ⟨k, rfl⟩ := exists_pow_eq_of_mem_zpowers hbd
+    obtain ⟨k, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers hbd
     by_cases hn : 3 ∣ n
     · obtain ⟨m, rfl⟩ := hn
       apply hfr.hcL
@@ -250,7 +250,7 @@ theorem step138CentL3_of (h48 : Sec4.Item4_8) : Step138CentL3 := by
     Subgroup.eq_of_le_of_card_ge
       (sup_le (Subgroup.zpowers_le.mpr hbB) (Subgroup.zpowers_le.mpr hdB)) (by rw [hB9, hcard2])
   obtain ⟨p, f₀, _, hf₀, hiso⟩ := hL3K
-  obtain ⟨π, Fld, _, hPi, hq, ⟨ψ⟩⟩ := exists_projImage_model hf₀ hiso
+  obtain ⟨π, Fld, _, hPi, hq, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hf₀ hiso
   have hπ : π = false → UnitaryFieldData p f₀ Fld := fun h => by subst h; exact hPi.unitary
   have hq' : π = false → ModThree false (p ^ f₀) := fun h => by subst h; exact hq
   have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hK.1
@@ -301,7 +301,7 @@ theorem step138CentL3_of (h48 : Sec4.Item4_8) : Step138CentL3 := by
       exact Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mp hfr.hdZ).2
     obtain ⟨hdJ, -⟩ := kf138TypeTwo G A c L E hH hPGL e heE (fun h' => heF (hcLF h'))
     set J := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({e} : Set G)) with hJ
-    have hJL : J ≤ L ⊓ Subgroup.centralizer ({e} : Set G) := Sec6.inSubgroup_perfectResidual_le _
+    have hJL : J ≤ L ⊓ Subgroup.centralizer ({e} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
     have hJb : J ≤ Subgroup.centralizer ({b} : Set G) := by
       intro j hj
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -338,7 +338,7 @@ theorem step138CentL3_of (h48 : Sec4.Item4_8) : Step138CentL3 := by
       have h2 : ψ ((⟨d, hdK⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) = 1 :=
         Subtype.ext hBdψ.symm
       rw [map_eq_one_iff _ ψ.injective, QuotientGroup.eq_one_iff] at h2
-      have := Item134SylowBarProof.eq_one_of_mem_theta_of_pow h2 (k := 1)
+      have := Sec11.eq_one_of_mem_theta_of_pow_eq_one h2 (e := 1)
         (Subtype.ext (by simpa using hfr.hd3))
       exact hfr.hd1 (congrArg Subtype.val this)
     have hdetM : (Bd : Matrix (Fin 2) (Fin 2) Fld).det = 1 := by
@@ -364,8 +364,8 @@ theorem step138CentL3_of (h48 : Sec4.Item4_8) : Step138CentL3 := by
         exact Subgroup.mem_inf.mpr ⟨hwE, hwK⟩
       rw [hset2] at hw'
       obtain ⟨u₁, hu₁, u₂, hu₂, hu⟩ := hw'
-      obtain ⟨i, rfl⟩ := exists_pow_eq_of_mem_zpowers hu₁
-      obtain ⟨j, rfl⟩ := exists_pow_eq_of_mem_zpowers hu₂
+      obtain ⟨i, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers hu₁
+      obtain ⟨j, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers hu₂
       change b ^ i * d ^ j = k * d * k⁻¹ at hu
       obtain ⟨Nk, -, hNke⟩ := Subgroup.mem_map.mp
         (ψ ((⟨k, hkK⟩ : K) : K ⧸ aschbacherSolvableCore 3 K)).2
@@ -399,16 +399,16 @@ theorem step138CentL3_of (h48 : Sec4.Item4_8) : Step138CentL3 := by
       have e3 := e1.symm.trans e2
       obtain ⟨u, hu'⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp e3
       have htrX : (X : Matrix (Fin 3) (Fin 3) Fld).trace = 0 := by
-        have h1 := Sec4.trace_inv_conj g⁻¹ (blockHom Bd)
+        have h1 := trace_inv_conj g⁻¹ (blockHom Bd)
         rw [inv_inv] at h1
-        rw [hX, h1, Sec11.KS11LieProof.coe_blockHom_of_det hdetBd, trace_blockMat]
+        rw [hX, h1, Sec11.KS11LieProof.coe_blockHom_of_det hdetBd, Sec11.KS11LieProof.trace_blockMat]
         have := hBdtr 1
         simp only [pow_one, show (1 : ℕ) % 3 = 1 by rfl, one_ne_zero, ite_false] at this
         rw [this]
         ring
       have htrY : (Y : Matrix (Fin 3) (Fin 3) Fld).trace = 0 := by
         rw [← hu', Sec4.trace_mul_scalar]
-        have h1 := Sec4.trace_inv_conj Nk⁻¹ X
+        have h1 := trace_inv_conj Nk⁻¹ X
         rw [inv_inv] at h1
         rw [h1, htrX, mul_zero]
       have hdetj : GeneralLinearGroup.det (Bd ^ j) = 1 := by rw [map_pow, hdetBd, one_pow]

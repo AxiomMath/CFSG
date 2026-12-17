@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutFpf
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,13 +16,7 @@ variable {S : Type} [Group S] [Finite S]
 
 private theorem center_map_rho (ρ : MulAut S) :
     (center S).map ρ.toMonoidHom = center S :=
-  map_eq_of_forall_mem ρ (center S) fun _n hn => rho_mem_center ρ hn
-
-omit [Finite S] in
-private theorem rho_cube_apply (ρ : MulAut S) (hρ : ρ ^ 3 = 1) (a : S) :
-    ρ (ρ (ρ a)) = a := by
-  have h := congrArg (fun f : MulAut S => f a) hρ
-  simpa [pow_succ, MulAut.mul_apply] using h
+  LocalAnalysis.UniquenessCase.UCK.UC46.K22p.map_eq_of_pointwise_invariant ρ (center S) fun _n hn => CFSG.aut_mem_center ρ hn
 
 omit [Finite S] in
 private theorem commutator_mem_center_of_card_quot_center_four
@@ -98,7 +94,7 @@ private theorem coset_cover (ρ : MulAut S) (hρ : ρ ^ 3 = 1)
   let qa : MulAut (S ⧸ center S) := quotAut ρ (center S) hN
   have hqfpf : ∀ q : S ⧸ center S, qa q = q → q = 1 :=
     quotAut_fpf ρ hρ hfpf (center S) hN
-  have hrho3 : ρ (ρ (ρ a)) = a := rho_cube_apply ρ hρ a
+  have hrho3 : ρ (ρ (ρ a)) = a := fzl_apply_pow_three ρ hρ a
   let f : Fin 4 → (S ⧸ center S) :=
     ![1, QuotientGroup.mk a, QuotientGroup.mk (ρ a), QuotientGroup.mk (ρ (ρ a))]
   have ha1 : (QuotientGroup.mk a : S ⧸ center S) ≠ 1 := by
@@ -107,12 +103,12 @@ private theorem coset_cover (ρ : MulAut S) (hρ : ρ ^ 3 = 1)
   have hra1 : (QuotientGroup.mk (ρ a) : S ⧸ center S) ≠ 1 := by
     intro h
     have h1 : ρ a ∈ center S := (QuotientGroup.eq_one_iff (ρ a)).mp h
-    exact ha (by simpa using rho_mem_center (ρ⁻¹) h1)
+    exact ha (by simpa using CFSG.aut_mem_center (ρ⁻¹) h1)
   have hr2a1 : (QuotientGroup.mk (ρ (ρ a)) : S ⧸ center S) ≠ 1 := by
     intro h
     have h1 : ρ (ρ a) ∈ center S := (QuotientGroup.eq_one_iff (ρ (ρ a))).mp h
-    have h2 : ρ a ∈ center S := by simpa using rho_mem_center (ρ⁻¹) h1
-    exact ha (by simpa using rho_mem_center (ρ⁻¹) h2)
+    have h2 : ρ a ∈ center S := by simpa using CFSG.aut_mem_center (ρ⁻¹) h1
+    exact ha (by simpa using CFSG.aut_mem_center (ρ⁻¹) h2)
   have hara : (QuotientGroup.mk a : S ⧸ center S) ≠ QuotientGroup.mk (ρ a) := by
     intro h
     have h1 : qa (QuotientGroup.mk a) = QuotientGroup.mk a := by
@@ -175,7 +171,7 @@ private theorem commutator_notMem_center_eq_one (ρ : MulAut S) (hρ : ρ ^ 3 = 
   have h2 : ⁅a, ρ (ρ a)⁆ = 1 := by
     have hmap : ρ ⁅a, ρ (ρ a)⁆ = ⁅ρ a, ρ (ρ (ρ a))⁆ :=
       map_commutatorElement ρ a (ρ (ρ a))
-    rw [rho_cube_apply ρ hρ a] at hmap
+    rw [fzl_apply_pow_three ρ hρ a] at hmap
     have hraa : ⁅ρ a, a⁆ = 1 := by
       rw [(commutatorElement_inv a (ρ a)).symm, h1, inv_one]
     rw [hraa] at hmap

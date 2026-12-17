@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S9Cent
 public import CFSG.LargeExtraspecial.S9FourC
 public import CFSG.LargeExtraspecial.S9FusB
 public import CFSG.LargeExtraspecial.S9ModB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,10 +49,10 @@ theorem add_mem_of_not_mem_hyperplane {V : Type*} [AddCommGroup V] [Module (ZMod
   rw [← hsup] at hy
   obtain ⟨h', hh', z, hz, rfl⟩ := Submodule.mem_sup.mp hy
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul, add_zero] at hyH
     exact absurd hh' hyH
-  · rw [one_smul, add_comm h' x, ← add_assoc, vec_add_self, zero_add]
+  · rw [one_smul, add_comm h' x, ← add_assoc, f2_add_self, zero_add]
     exact hh'
 
 section Five
@@ -150,7 +153,7 @@ theorem mem_zpowers_of_mem_Abar_center {α : S.O} (hαA : α ∈ S.Lbar g ⊓ Nb
       by_contra hna
       apply hx1
       refine C.faithful _ hxA.1 fun v hv => ?_
-      rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' haQ hv hxA.1) with h0 | h0
+      rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hv hxA.1) with h0 | h0
       · exact sub_eq_zero.mp h0
       · exact absurd (h0 ▸ sub_mem_commSpace _ v) hna
     obtain ⟨u, hu, huP⟩ : ∃ u ∈ commSpace (x : S.Qt ≃ₗ[ZMod 2] S.Qt),
@@ -220,7 +223,7 @@ theorem mem_zpowers_of_mem_Abar_center {α : S.O} (hαA : α ∈ S.Lbar g ⊓ Nb
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz
       exact add_mem hd.1 (Submodule.smul_mem _ _ hyP)
   have hαtA : α * t ∈ S.Lbar g ⊓ Nbar S g t :=
-    mul_mem hαA ⟨ht, self_mem_Nbar H ht⟩
+    mul_mem hαA ⟨ht, S5.mem_Nbar_self H ht⟩
   have hαtc : ∀ y ∈ Nbar S g t, α * t * y = y * (α * t) := by
     intro y hy
     rw [mul_assoc, ← commute_of_mem_Rbar haQ (Nbar_le_Rbar hy), ← mul_assoc, hαc y hy,
@@ -268,7 +271,7 @@ theorem mem_zpowers_of_mem_Abar_center {α : S.O} (hαA : α ∈ S.Lbar g ⊓ Nb
 
 omit hCE hNo hSp hh hb in
 theorem nqImage_center_invariant (hSp : SpCase H C ht ht1 hVQ) [NQHyp S g t]
-    (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) :
+    (e : LinearMap.isometryGroup (beta H C ht ht1 hVQ)) :
     ∀ u ∈ S8.nqImage S g t (centralizer (Nbar S g t : Set S.O)),
       nqRep S g t hSp.eq_sp e u ∈ S8.nqImage S g t (centralizer (Nbar S g t : Set S.O)) := by
   have haQ := H.conj_mem

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CoreTorus
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 

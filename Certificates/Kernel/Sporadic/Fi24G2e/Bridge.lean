@@ -12,6 +12,7 @@ import Certificates.Kernel.Sporadic.Fi24G2e.B2
 import all CFSG.Sporadic.Bridge.Common
 import Mathlib.Tactic.Group
 public import Certificates.Kernel.Fi23M.Psi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,8 +32,6 @@ theorem vld_all : ∀ k < 19, CFSG.KD.BrFi24.VLD (BX k) = true := CFSG.KD.Fi24G2
 
 theorem cn_BX {k : ℕ} (hk : k < 19) : Cn (BX k) := hs.vld_q _ (vld_all k hk)
 
-theorem eq_of_beq {X Y : ℕ} (h : Nat.beq X Y = true) : X = Y := Nat.eq_of_beq_eq_true h
-
 theorem mt_RB {k : ℕ} (hk : k < 11) : Mt (CFSG.KD.BrFi24.RB (k + 1)) = (xs k).val :=
   ((xs_img k hk).trans (CertificateChecks.KernelSpor.Fi24Img.img_eq k hk)).symm
 
@@ -41,11 +40,11 @@ theorem cn_RB {k : ℕ} (hk : k < 11) : Cn (CFSG.KD.BrFi24.RB (k + 1)) :=
 
 theorem mt_mul_one {X Y : ℕ} (hX : Cn X) (hY : Cn Y)
     (h : Nat.beq (CFSG.KD.BrFi24.MUL X Y) CFSG.KD.BrFi24.ONE = true) : Mt X * Mt Y = 1 := by
-  rw [← (mul_mt hX hY).2, eq_of_beq h, mt_one]
+  rw [← (mul_mt hX hY).2, Nat.eq_of_beq_eq_true h, mt_one]
 
 theorem mt_mul_eq {X Y Z : ℕ} (hX : Cn X) (hY : Cn Y)
     (h : Nat.beq (CFSG.KD.BrFi24.MUL X Y) Z = true) : Mt X * Mt Y = Mt Z := by
-  rw [← (mul_mt hX hY).2, eq_of_beq h]
+  rw [← (mul_mt hX hY).2, Nat.eq_of_beq_eq_true h]
 
 theorem cn_Q : Cn CFSG.KD.Fi24Fix.Q :=
   canon_of_vld (andB_true3 (andB_true3 (andB_true3 CFSG.KD.Fi24Fix.valid).2).2).1
@@ -92,7 +91,7 @@ theorem uT_conj (e : E) : uT * σE e * uT = σE (cE e) := by
       σE.comp (cE.comp fi24PrimeGroupMulEquivCommutator.toMonoidHom) := by
     apply PresentedGroup.ext
     intro i
-    have hi : i.val < 11 := lt_of_lt_of_eq i.isLt gcount
+    have hi : i.val < 11 := lt_of_lt_of_eq i.isLt TauCeti.Sporadic.fi24PrimePresentation_generatorCount
     have hg : (PresentedGroup.of i : fi24PrimePresentation.Group) =
         presGen fi24PrimePresentation i.val := by
       rw [presGen, dite_eq_left i.isLt]
@@ -108,10 +107,6 @@ theorem uT_conj (e : E) : uT * σE e * uT = σE (cE e) := by
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
   rw [σE_iso, ← h, uT_inv]
 
-theorem parity_cases (a b : Multiplicative (ZMod 2)) (ha : a ≠ 1) (hb : b ≠ 1) : a * b = 1 := by
-  revert a b
-  decide
-
 theorem not_mem_mul_mem {q p : Fi24AutomorphismGroup} (hq : q ∉ E) (hp : p ∈ E) : q * p ∉ E := by
   intro h
   exact hq (by simpa using E.mul_mem h (E.inv_mem hp))
@@ -123,7 +118,7 @@ theorem mem_mul_not_mem {q p : Fi24AutomorphismGroup} (hq : q ∈ E) (hp : p ∉
 theorem mul_mem_of_not {q p : Fi24AutomorphismGroup} (hq : q ∉ E) (hp : p ∉ E) : q * p ∈ E := by
   rw [mem_E_iff] at hq hp ⊢
   rw [map_mul]
-  exact parity_cases _ _ hq hp
+  exact CFSG.parity_cases _ _ hq hp
 
 theorem g0_mul_mem {q : Fi24AutomorphismGroup} (hq : q ∉ E) : g0 0 * q ∈ E :=
   (mem_E_or q).resolve_left hq
@@ -282,28 +277,20 @@ theorem pl_lt : ∀ l ∈ pl, l.1 < 11 := by decide +kernel
 
 theorem PL_split : PL = PC0 ++ PC1 ++ PC2 ++ PC3 ++ PC4 ++ PC5 := by decide +kernel
 
-theorem wordMul_RB_append (u v : List ℕ) (Y : ℕ) :
-    CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB (u ++ v) Y =
-      CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB u
-        (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB v Y) := by
-  induction u with
-  | nil => rfl
-  | cons k u ih => exact congrArg (CFSG.KD.BrFi24.MUL (CFSG.KD.BrFi24.RB k)) ih
-
 theorem PM_eq : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB PL
     CFSG.KD.BrFi24.ONE = PM := by
   have e0 : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB PC5 CFSG.KD.BrFi24.ONE =
-      BX 14 := eq_of_beq CFSG.KD.Fi24G2e.B1.p0
+      BX 14 := Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.B1.p0
   have e1 : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB PC4 (BX 14) = BX 15 :=
-    eq_of_beq CFSG.KD.Fi24G2e.B1.p1
+    Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.B1.p1
   have e2 : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB PC3 (BX 15) = BX 16 :=
-    eq_of_beq CFSG.KD.Fi24G2e.B1.p2
+    Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.B1.p2
   have e3 : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB PC2 (BX 16) = BX 17 :=
-    eq_of_beq CFSG.KD.Fi24G2e.B1.p3
+    Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.B1.p3
   have e4 : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB PC1 (BX 17) = BX 18 :=
-    eq_of_beq CFSG.KD.Fi24G2e.B1.p4
+    Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.B1.p4
   have e5 : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB PC0 (BX 18) = BX 12 :=
-    eq_of_beq CFSG.KD.Fi24G2e.B1.p5
+    Nat.eq_of_beq_eq_true CFSG.KD.Fi24G2e.B1.p5
   have hPM : BX 12 = PM := rfl
   rw [PL_split]
   simp only [List.append_assoc, wordMul_RB_append]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.FusionCriterion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5Card
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Wreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -25,7 +27,7 @@ theorem ThCyc.card_centralizer_eq (H : ThCyc G L R t) (hS : IsThSylow L SL) {k :
   have hR2 : Nat.card R = 2 := by
     rw [H.eq_zpowers, Nat.card_zpowers, H.order_two]
   have hK : Nat.card ↥(SL ⊔ R) = 2 ^ (k + 1) := by
-    rw [natCard_sup_of_commute (fun h hh r hr => (mem_centralizer_iff.1 (hRSL hr) h hh)) hinf,
+    rw [card_sup_eq_mul (fun h hh r hr => (mem_centralizer_iff.1 (hRSL hr) h hh)) hinf,
       hk, hR2, pow_succ]
   have hCsup : SL ⊔ R ≤ centralizer ({t} : Set G) := H.sup_le_centralizer hS
   have hrel := Subgroup.relIndex_mul_card (SL ⊔ R) (centralizer ({t} : Set G))

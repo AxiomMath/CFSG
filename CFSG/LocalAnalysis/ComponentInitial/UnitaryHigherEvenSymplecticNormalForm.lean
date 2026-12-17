@@ -13,29 +13,8 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spScalars_eq_bot_of_charTwo [NeZero r] [CharP K 2] : spScalars r K = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hz
-  obtain ⟨c, hc⟩ := hz
-  have h1 : Matrix.scalar (Fin r ⊕ Fin r) (c : K) ∈ symplecticGroup (Fin r) K := by
-    rw [← CFSG.ClassicalGroups.Symplectic.blueprintGram_iff_mem_symplecticGroup,
-      ← GeneralLinearGroup.coe_scalar, hc]
-    exact SymplecticTorusWeyl.mem_statedSp_iff.mp z.2
-  have h2 := (CFSG.ClassicalGroups.Symplectic.scalar_mem_symplecticGroup_iff
-    (Nat.pos_of_neZero r) (c : K)).mp h1
-  have hc1 : c = 1 := by
-    refine Units.ext ?_
-    rcases (mul_self_eq_one_iff (a := (c : K))).mp (by rw [← sq]; exact h2) with h | h
-    · exact h
-    · rw [h, CharTwo.neg_eq, Units.val_one]
-  rw [Subgroup.mem_bot]
-  refine Subtype.ext ?_
-  rw [← hc, hc1, map_one]
-  rfl
-
 theorem proj_bijective_of_charTwo [NeZero r] [CharP K 2] : Function.Bijective (proj r K) :=
-  ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [ker_proj, spScalars_eq_bot_of_charTwo]),
+  ⟨(MonoidHom.ker_eq_bot_iff _).mp (by rw [ker_proj, RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo]),
     proj_surjective⟩
 
 theorem exists_conjAut_eq_statedSp [Finite K] [CharP K 2] (A : gsp r K) :
@@ -136,7 +115,7 @@ theorem spNormalFormHom_injective [NeZero r] [CharP K 2] :
   rw [centralizer_primeFieldSp] at hcent
   have hg1 : g = 1 := by
     have hz : g ∈ spScalars r K := Subgroup.mem_subgroupOf.mpr hcent
-    rwa [spScalars_eq_bot_of_charTwo, Subgroup.mem_bot] at hz
+    rwa [RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo, Subgroup.mem_bot] at hz
   subst hg1
   have hf : fieldAut r K φ = 1 := by
     rw [show (⟨((1 : StatedSp r K) : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp (1 : StatedSp r K).2⟩ :

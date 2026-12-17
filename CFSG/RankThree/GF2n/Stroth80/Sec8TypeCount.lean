@@ -105,7 +105,7 @@ theorem sec8TypeCount_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
   have hLCR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t :=
     hc.LB_conj_le_Rt_of_mem ht hrR
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   obtain ⟨-, a, ha⟩ := sec8_invariant_section (R := Rt M (LB M Q B) t) (N := hc.CN t)
     (P := Sec8W1 M Q Z B t r) (I := Sec8V1 M Q Z B t r) (L₁ := LB M Q B)
     (L₂ := LB M Q (conjSubgroup r B))
@@ -126,7 +126,7 @@ theorem sec8TypeCount_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
   have hVg : conjSubgroup g (Vt M (LB M Q B) B Z t) = Ut Q Z (g * t * g⁻¹) :=
     sec8_conj_V_eq_Ut hc hV hgM
   have hZg : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-    (hc.conj_Z_eq hgM).symm.le.trans (Subgroup.map_mono sec39_Z_le_Vt)
+    (hc.conj_Z_eq hgM).symm.le.trans (Subgroup.map_mono aux_Z_le_Vt)
   have hZT : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) ⊓ Sec8W1 M Q Z B t r :=
     le_inf hZg (sec8_Z_le_W1 hc t r)
   have hUT : ∀ y ∈ U, ∃ w ∈ conjSubgroup g (Vt M (LB M Q B) B Z t) ⊓ Sec8W1 M Q Z B t r,
@@ -144,7 +144,7 @@ theorem sec8TypeCount_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
     calc Nat.card ↥(conjSubgroup g (Vt M (LB M Q B) B Z t) ⊓ Sec8W1 M Q Z B t r)
         ≤ Nat.card ↥(conjSubgroup g (Vt M (LB M Q B) B Z t)) :=
           Subgroup.card_le_of_le inf_le_left
-      _ = Nat.card ↥(Vt M (LB M Q B) B Z t) := card_conjSubgroup g _
+      _ = Nat.card ↥(Vt M (LB M Q B) B Z t) := natCard_conjSubgroup g _
       _ = Nat.card Z ^ (2 * m + 1) := hmSp.card_V
   rw [ha, hpts.card] at hcard
   have hpos : 0 < Nat.card ↥(Sec8V1 M Q Z B t r) := Nat.card_pos

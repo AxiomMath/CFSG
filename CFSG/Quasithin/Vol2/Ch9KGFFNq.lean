@@ -4,6 +4,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.H13.A7Nat1238QTabA314
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,13 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
   (∃ p : ℕ, p.Prime ∧ 3 < p ∧ N = p ^ 3 * (p ^ 2 - 1)) ∨
     ∃ m : ℕ, Odd m ∧ (∀ q : ℕ, q.Prime → q ∣ m → q % 5 = 0 ∨ q % 5 = 1 ∨ q % 5 = 4) ∧
       N = 120 * m
-
-theorem card_eq_of_isElemAbelianOfRank {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin n →
-    ZMod p) ≃ (Fin n → ZMod p)), Nat.card_pi]
-  simp [Nat.card_zmod]
 
 theorem nqOrder_card {G : Type} [Group G] [Finite G] {L : Subgroup G} (h : A36Strong L)
     (hnq : ¬ CFSG.IsQuasisimple ↥L) : NQOrder (Nat.card ↥L) := by
@@ -37,13 +32,13 @@ theorem nqOrder_card {G : Type} [Group G] [Finite G] {L : Subgroup G} (h : A36St
     have h2 : Nat.card (↥L ⧸ ψ.ker) = p * (p ^ 2 - 1) := by
       rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).toEquiv]
       exact A313.card_sl2 hp
-    rw [h1, h2, hψk, card_eq_of_isElemAbelianOfRank hE]
+    rw [h1, h2, hψk, He16.card_isElemAbelianOfRank hE]
     ring
   · right
     obtain ⟨-, -, h5, hpr⟩ := h4
     refine ⟨Nat.card (CFSG.fittingSubgroup ↥L), ?_, fun q hq hqd => ?_, ?_⟩
     · rw [hF]
-      exact A312.odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     · rcases (hpr q hq hqd).1 with h | h | h
       · exact Or.inr (Or.inl h)
       · exact Or.inr (Or.inr h)
@@ -64,13 +59,13 @@ theorem oddCore_facts {G : Type} [Group G] [Finite G] {L : Subgroup G} (h : A36S
   have hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.oddCore ↥L) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hF)
       hcommon.2.1
-  refine ⟨hn, A312.odd_card_oddCore _, ?_, hq⟩
+  refine ⟨hn, ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _, ?_, hq⟩
   rw [← hF]
   rcases hconcl with ⟨hc, -⟩ | ⟨hc, -⟩ | h3 | h4
   · exact absurd hc.1 hnq
   · exact absurd hc.1 hnq
   · obtain ⟨p, hp, hp3, -, hE, -⟩ := h3
-    rw [card_eq_of_isElemAbelianOfRank hE]
+    rw [He16.card_isElemAbelianOfRank hE]
     intro h3
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
       (Nat.prime_three.dvd_of_dvd_pow h3)
@@ -179,7 +174,7 @@ theorem false_of_nq_two (hN : NQOrder (Nat.card ↥L))
   rcases hL with hA | ⟨-, hZ3, ⟨eZ⟩⟩
   · obtain ⟨e⟩ := hA
     have hcL : Nat.card ↥L = 2520 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       decide
     rw [hcL] at hN
     exact false_of_nqOrder hN (a := 4) (b := 5) (by norm_num) (by norm_num)
@@ -187,7 +182,7 @@ theorem false_of_nq_two (hN : NQOrder (Nat.card ↥L))
         by norm_num⟩)
   · have hcL : Nat.card ↥L = 7560 := by
       have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
-      rw [Nat.card_congr eZ.toEquiv, card_alternatingGroup1527d 7 (by norm_num), hZ3] at h
+      rw [Nat.card_congr eZ.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num), hZ3] at h
       rw [h]
       decide
     rw [hcL] at hN

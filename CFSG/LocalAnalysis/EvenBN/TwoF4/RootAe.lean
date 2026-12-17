@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -35,12 +37,12 @@ theorem le_of_le_sup_zpowers_t {Y W' : Subgroup G} (hY2 : IsPGroup 2 Y)
   let : MulDistribMulAction h.H Y := Subgroup.conjMulDistribMulActionOfLeNormalizer h.H Y hHY
   set N : Subgroup Y := (Y ⊓ W').subgroupOf Y with hNdef
   have hYN : Y ≤ normalizer ((Y ⊓ W' : Subgroup G) : Set G) := fun z hz =>
-    mem_normalizer_inf (le_normalizer hz) (hWN (hle hz))
+    mem_normalizer_inf_of_mem (le_normalizer hz) (hWN (hle hz))
   have : N.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hYN
   have hNinv : CFSG.IsInvariant h.H Y N :=
     CFSG.SolvableHall.isInvariant_of_forall_smul_mem fun b z hz => by
       rw [mem_subgroupOf] at hz ⊢
-      exact (mem_normalizer_iff.1 (mem_normalizer_inf (hHY b.2) (hHW b.2)) z).1 hz
+      exact (mem_normalizer_iff.1 (mem_normalizer_inf_of_mem (hHY b.2) (hHW b.2)) z).1 hz
   have hN2 : IsPGroup 2 N :=
     (hY2.to_le (inf_le_left : Y ⊓ W' ≤ Y)).of_equiv (subgroupOfEquivOfLe inf_le_left).symm
   have hNsolv : Group.IsSolvable N := by
@@ -102,16 +104,16 @@ namespace LevelOneData
 variable {h : Setup G} (d : LevelOneData h)
 
 theorem _root_.CFSG.LocalAnalysis.EvenBN.TwoF4.Setup.t_mem_J (h : Setup G) : h.t ∈ h.J :=
-  h.P_sup_Tsyl_le_J_Kp.1 (mem_sup_right h.t_mem_Tsyl)
+  h.P_sup_Tsyl_le_J_Kp.1 (Subgroup.mem_sup_right h.t_mem_Tsyl)
 
 theorem A_inf_CH5_le_W : d.A ⊓ h.CH .i5 ≤ d.W := by
   have hY2 : IsPGroup 2 (d.A ⊓ h.CH .i5 : Subgroup G) := d.isPGroup_A.to_le inf_le_left
   have htY : h.t ∈ normalizer ((d.A ⊓ h.CH .i5 : Subgroup G) : Set G) :=
-    mem_normalizer_inf (d.J_le_normalizer_A h.t_mem_J) (le_normalizer (h.t_mem_CH .i5))
+    mem_normalizer_inf_of_mem (d.J_le_normalizer_A h.t_mem_J) (le_normalizer (h.t_mem_CH .i5))
   have hHCH : h.H ≤ normalizer (h.CH .i5 : Set G) := fun b hb =>
     le_normalizer (mem_centralizer_iff.2 fun c hc => h.H_comm (h.Ht_le_H .i5 hc) hb)
   have hHY : h.H ≤ normalizer ((d.A ⊓ h.CH .i5 : Subgroup G) : Set G) := fun b hb =>
-    mem_normalizer_inf (d.J_le_normalizer_A (h.H_le_J hb)) (hHCH hb)
+    mem_normalizer_inf_of_mem (d.J_le_normalizer_A (h.H_le_J hb)) (hHCH hb)
   have hV5Y : h.V .i5 ≤ d.A ⊓ h.CH .i5 :=
     le_inf ((h.V_le_R (by decide)).trans d.R_le_A) (h.V_le_centralizer_Ht rfl)
   have hYt2 : IsPGroup 2 ((d.A ⊓ h.CH .i5) ⊔ zpowers h.t : Subgroup G) :=
@@ -137,7 +139,7 @@ theorem mem_W12_of_mem_A1_of_mem_V5_sup_W12 {z : G} (hzA : z ∈ d.A1)
 
 theorem comm_t_mem_A1_of_mem_RA1 {q : G} (hq : q ∈ d.RA1) : ⁅q, h.t⁆ ∈ d.A1 := by
   obtain ⟨r, hr, a, ha, rfl⟩ := d.exists_mul_of_mem_RA1 hq
-  rw [commutatorElement_mul_left_eq,
+  rw [commutatorElement_mul_left_eq_conj_mul,
     commutatorElement_eq_one_iff_mul_comm.2 (h.mul_t_comm (h.R_le_L hr)), mul_one]
   exact (mem_normalizer_iff.1 (d.R_le_normalizer_A1 hr) _).1 (d.R₁_le_A1 ha.2.2)
 
@@ -152,7 +154,7 @@ theorem exists_A_CH_comm_t {i : Idx} {u : G} (hu : u ∈ h.R) (huH : u ∈ h.CH 
     Subgroup.conjMulDistribMulActionOfLeNormalizer (h.Ht i) d.A hHA
   set N : Subgroup d.A := d.RA1.subgroupOf d.A with hNdef
   have hAN : d.A ≤ normalizer (d.RA1 : Set G) := fun z hz =>
-    mem_normalizer_of_conj_mem (fun q hq => d.conj_A_mem_RA1 hz hq) fun q hq => by
+    mem_normalizer_of_both (fun q hq => d.conj_A_mem_RA1 hz hq) fun q hq => by
       have := d.conj_A_mem_RA1 (inv_mem hz) hq
       rwa [inv_inv] at this
   have : N.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAN
@@ -229,7 +231,7 @@ theorem exists_A_CH_comm_t {i : Idx} {u : G} (hu : u ∈ h.R) (huH : u ∈ h.CH 
     (mem_normalizer_iff.1 hx.1 _).1 (d.comm_t_mem_A1_of_mem_RA1 (inv_mem hq))
   have e : ⁅(c : G), h.t⁆⁻¹ * u =
       (κ⁻¹ * (x * ⁅q⁻¹, h.t⁆ * x⁻¹)⁻¹ * κ⁻¹⁻¹) * α := by
-    rw [hcx, commutatorElement_mul_left_eq, hαdef, hκ]
+    rw [hcx, commutatorElement_mul_left_eq_conj_mul, hαdef, hκ]
     simp only [commutatorElement_def]
     group
   rw [e]
@@ -243,7 +245,7 @@ theorem W_le_A : d.W ≤ d.A := by
   have hcW : c ∈ d.W := d.A_inf_CH5_le_W (mem_inf.2 ⟨hcA, hcH⟩)
   have hc' : u⁻¹ * ⁅c, h.t⁆ ∈ d.W12 := by
     refine d.mem_W12_of_mem_A1_of_mem_V5_sup_W12 ?_
-      (mul_mem (mem_sup_left (inv_mem hu)) (d.comm_t_mem_V5_sup_W12 hcW))
+      (mul_mem (Subgroup.mem_sup_left (inv_mem hu)) (d.comm_t_mem_V5_sup_W12 hcW))
     have := inv_mem hc
     simpa using this
   set z' := u⁻¹ * ⁅c, h.t⁆ with hz'
@@ -299,7 +301,7 @@ theorem t_mem_normalizer_W6 : h.t ∈ normalizer (d.W6 : Set G) := by
         _ = h.t * (h.s * y * h.s⁻¹) * h.t⁻¹ := by group
     rw [e]
     exact (mem_normalizer_iff.1 d.bender.mem_normalizer _).1 hy
-  refine mem_normalizer_of_conj_mem key fun y hy => ?_
+  refine mem_normalizer_of_both key fun y hy => ?_
   have := key y hy
   rw [h.t_inv] at this ⊢
   exact this
@@ -314,14 +316,14 @@ theorem H_le_normalizer_W6 : h.H ≤ normalizer (d.W6 : Set G) := by
     rw [e]
     exact (mem_normalizer_iff.1 (d.H_le_normalizer_W hbs) _).1 hy
   intro b hb
-  refine mem_normalizer_of_conj_mem (key hb) fun y hy => ?_
+  refine mem_normalizer_of_both (key hb) fun y hy => ?_
   have := key (inv_mem hb) y hy
   rwa [inv_inv] at this
 
 theorem eq_one_of_mem_W6_of_mem_centralizer_H {y : G} (hy : y ∈ d.W6)
     (hyH : y ∈ centralizer (h.H : Set G)) : y = 1 := by
   have hyH' : h.s * y * h.s⁻¹ ∈ centralizer (h.H : Set G) := by
-    have := mem_normalizer_centralizer (A := h.H) (g := h.s) h.s_mem_normalizer_H
+    have := mem_normalizer_centralizer_of_mem (H := h.H) (y := h.s) h.s_mem_normalizer_H
     exact (mem_normalizer_iff.1 this y).1 hyH
   have h1 := d.eq_one_of_mem_W_of_mem_centralizer_H (d.mem_W6_iff.1 hy) hyH'
   have e : y = h.s⁻¹ * (h.s * y * h.s⁻¹) * h.s := by group
@@ -351,8 +353,8 @@ theorem le_W6_sup (S : Subgroup G) (hS : S ≤ h.CH .i6) (hS2 : IsPGroup 2 S)
     exact h.conj_s_mem_CH (i := .i6) (by decide) (hS hz)
   have hS'2 : IsPGroup 2 S' := hS2.map _
   have hVS' : h.V .i5 ⊔ zpowers h.t ≤ S' := by
-    refine sup_le (fun v hv => ?_) (zpowers_le.2 ⟨h.t, hVS (mem_sup_right (mem_zpowers _)), ?_⟩)
-    · refine ⟨h.s * v * h.s⁻¹, hVS (mem_sup_left (h.conj_s_mem_V (i := .i5) (by decide) hv)), ?_⟩
+    refine sup_le (fun v hv => ?_) (zpowers_le.2 ⟨h.t, hVS (Subgroup.mem_sup_right (mem_zpowers _)), ?_⟩)
+    · refine ⟨h.s * v * h.s⁻¹, hVS (Subgroup.mem_sup_left (h.conj_s_mem_V (i := .i5) (by decide) hv)), ?_⟩
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, h.s_inv,
         show h.s * (h.s * v * h.s) * h.s = (h.s * h.s) * v * (h.s * h.s) by group,
         h.r_mul_self_s_mul_self.2, one_mul, mul_one]
@@ -362,7 +364,7 @@ theorem le_W6_sup (S : Subgroup G) (hS : S ≤ h.CH .i6) (hS2 : IsPGroup 2 S)
   have hy' : h.s * y * h.s⁻¹ ∈ d.W ⊔ zpowers h.t := hle ⟨y, hy, rfl⟩
   obtain ⟨w, hw, e | e⟩ := exists_eq_or_eq_mul_of_mem_sup h.t_mul_t d.bender.mem_normalizer hy'
   · have hy6 : y ∈ d.W6 := d.mem_W6_iff.2 (e ▸ hw)
-    exact mem_sup_left hy6
+    exact Subgroup.mem_sup_left hy6
   · have e' : y = h.s⁻¹ * w * h.s * h.t := by
       calc y = h.s⁻¹ * (h.s * y * h.s⁻¹) * h.s := by group
         _ = h.s⁻¹ * (w * h.t) * h.s := by rw [e]
@@ -374,16 +376,16 @@ theorem le_W6_sup (S : Subgroup G) (hS : S ≤ h.CH .i6) (hS2 : IsPGroup 2 S)
       rw [e2]
       exact hw
     rw [e']
-    exact mul_mem (mem_sup_left hw6) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hw6) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem A_inf_CH6_le_W6 : d.A ⊓ h.CH .i6 ≤ d.W6 := by
   have hY2 : IsPGroup 2 (d.A ⊓ h.CH .i6 : Subgroup G) := d.isPGroup_A.to_le inf_le_left
   have htY : h.t ∈ normalizer ((d.A ⊓ h.CH .i6 : Subgroup G) : Set G) :=
-    mem_normalizer_inf (d.J_le_normalizer_A h.t_mem_J) (le_normalizer (h.t_mem_CH .i6))
+    mem_normalizer_inf_of_mem (d.J_le_normalizer_A h.t_mem_J) (le_normalizer (h.t_mem_CH .i6))
   have hHCH : h.H ≤ normalizer (h.CH .i6 : Set G) := fun b hb =>
     le_normalizer (mem_centralizer_iff.2 fun c hc => h.H_comm (h.Ht_le_H .i6 hc) hb)
   have hHY : h.H ≤ normalizer ((d.A ⊓ h.CH .i6 : Subgroup G) : Set G) := fun b hb =>
-    mem_normalizer_inf (d.J_le_normalizer_A (h.H_le_J hb)) (hHCH hb)
+    mem_normalizer_inf_of_mem (d.J_le_normalizer_A (h.H_le_J hb)) (hHCH hb)
   have hV6Y : h.V .i6 ≤ d.A ⊓ h.CH .i6 :=
     le_inf ((h.V_le_R (by decide)).trans d.R_le_A) (h.V_le_centralizer_Ht rfl)
   have hYt2 : IsPGroup 2 ((d.A ⊓ h.CH .i6) ⊔ zpowers h.t : Subgroup G) :=

@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_7_C
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Suzuki.VI.proposition_2_8
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CharacterValues
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Module.Submodule.LinearMap
 
 namespace CFSG
 end CFSG
@@ -30,32 +31,7 @@ open scoped BigOperators
 
 attribute [local instance] Fintype.ofFinite
 
-private lemma sum_eq_sum_subgroup_of_supported_29
-    {G M : Type*} [Group G] [Fintype G] [AddCommMonoid M]
-    (H : Subgroup G) [Fintype H] (f : G → M)
-    (hzero : ∀ g : G, g ∉ H → f g = 0) :
-    (∑ g : G, f g) = ∑ h : H, f h := by
-  classical
-  let s : Finset G := Finset.univ.filter fun g : G => g ∈ H
-  have hs : ∀ g : G, g ∈ s ↔ g ∈ H := by
-    intro g
-    simp [s]
-  have hsub : ∑ g ∈ s, f g = ∑ h : H, f h :=
-    Finset.sum_subtype (s := s) (p := fun g : G => g ∈ H) hs f
-  calc
-    (∑ g : G, f g) = ∑ g : G, if g ∈ H then f g else 0 := by
-      refine Finset.sum_congr rfl ?_
-      intro g _hg
-      by_cases hgH : g ∈ H
-      · simp [hgH]
-      · simp [hgH, hzero g hgH]
-    _ = ∑ g ∈ s, f g := by
-      simpa [s] using
-        (Finset.sum_filter (s := (Finset.univ : Finset G))
-          (p := fun g : G => g ∈ H) f).symm
-    _ = ∑ h : H, f h := hsub
-
-private lemma inducedCF_apply_of_suzuki_ti_ne_one
+public lemma inducedCF_apply_of_suzuki_ti_ne_one
     {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) [Finite H] (K : Set G)
     (hTI : IsTISubsetRelative H K)
@@ -108,7 +84,7 @@ private lemma inducedCF_apply_of_suzuki_ti_ne_one
       simpa [hsub] using hthetaClass y xH
     simp [f, hyconjH, hclass]
   have hsum : (∑ y : G, f y) = ∑ y : H, f y :=
-    sum_eq_sum_subgroup_of_supported_29 H f hzero
+    sum_eq_sum_subgroup_of_supported H f hzero
   have hsumConst : (∑ y : H, f y) = (Nat.card H : ℂ) * theta xH := by
     simp [hconst, Finset.card_univ]
   have hcardH : (Nat.card H : ℂ) ≠ 0 := by

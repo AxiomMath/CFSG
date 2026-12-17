@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeCore
 import CFSG.LocalAnalysis.AGLEmbedding.SymThreeCentralExt
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPLType
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -104,7 +106,7 @@ theorem threeASix_odd {Y P : Subgroup A} (hPY : P ≤ Y)
       have hle : C ⊔ V' ≤ N := sup_le hCN hV'N
       have hdvd1 : (C ⊔ V').relIndex N ∣ V'.relIndex N := relIndex_dvd_of_le_left _ le_sup_right
       have hVi : V'.relIndex N = (V : Subgroup ↥N).index := by
-        rw [relIndex, hV', CZeroLift.subgroupOf_map_subtype']
+        rw [relIndex, hV', map_subtype_subgroupOf_eq]
       have hodd1 : ¬ 2 ∣ V'.relIndex N := by rw [hVi]; exact V.not_dvd_index
       have hdvd2 : (C ⊔ V').relIndex N ∣ C.relIndex N := relIndex_dvd_of_le_left _ le_sup_left
       have hpow : IsPGroup 2 (↥N ⧸ C.subgroupOf N) := by

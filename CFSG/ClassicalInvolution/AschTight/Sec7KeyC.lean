@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec7KeyB
 public import CFSG.ClassicalInvolution.AschTight.E2StarTargets
 public import CFSG.ClassicalInvolution.AschTight.Sec7Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,14 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {n : G} (hA : n ∈ Subgroup.normalizer (A : Set G))
-    (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA y, hB y]
 
 omit [Finite G] in
 theorem oddCoreOf_eq_oddCoreIn (X : Subgroup G) : oddCoreOf X = Balance.oddCoreIn X := rfl
@@ -36,7 +30,7 @@ theorem mem_oddCoreOf_of_odd (hΩ : HypOmegaMod p f Ω) {J W : Subgroup G} (hJ :
   have hDodd : Odd (Nat.card D) :=
     (oddCoreOf_odd_natCard J).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hCND : C ≤ Subgroup.normalizer (D : Set G) := fun c hc =>
-    mem_normalizer_inf (Subgroup.le_normalizer hc)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc)
       (mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (hCJ hc)))
   have hE : Odd (Nat.card ↥(Subgroup.zpowers d ⊔ D)) :=
     odd_card_sup_of_le_normalizer' (Subgroup.zpowers_le.mpr (hCND hdC))

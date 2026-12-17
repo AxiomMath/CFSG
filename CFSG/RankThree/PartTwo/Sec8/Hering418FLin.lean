@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418FLinFix
 public import CFSG.RankThree.PartTwo.Sec8.Item8ModelProofL3
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FSL
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FSU
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -53,7 +55,7 @@ theorem dichotomy_lThreeSixEven {G : Type} [Group G] [Finite G]
   refine ⟨(linearAutGroup 3 F).comap (MulAut.congr e').toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     change MulAut.congr e' (MulAut.conj y) ∈ linearAutGroup 3 F
-    rw [KFacts.congr_mulAutConj]
+    rw [congr_mulAutConj]
     exact KFacts.innAut_le_linearAutGroup 3 F ⟨_, rfl⟩
   · intro F' hF' hFN
     have hle : F'.map (MulAut.congr e').toMonoidHom ≤ linearAutGroup 3 F := by
@@ -123,7 +125,7 @@ theorem kF418OuterOn_lThreeSixEven :
     have h1 : MulAut.congr e'' c.beta =
         MulAut.congr (conjAut 3 F H)⁻¹ (KFacts.inducedAutHom L e' ⟨b, hbN'⟩) :=
       KFacts.congr_trans e' _ _
-    rw [h1, hβH, congr_eq_mul_mul_inv]
+    rw [h1, hβH, mulAut_congr_eq]
     group
   obtain ⟨Q, hQfix, hQcomm, hQs, hQns, ⟨ιQ⟩⟩ := exists_core_of_fieldAut e'' c.beta hβ''
   have hQC : Q ≤ Sec8.barCentralizer (Subgroup.zpowers b) L := fun x hx =>
@@ -191,12 +193,12 @@ theorem kF418OuterOn_lThreeSixEven :
   obtain ⟨i, -, x, hx⟩ := hOTC c.beta c.alpha hcomm c.beta_pow_three c.alpha_pow_three hβ.2
   have hτu : (c.beta ^ i * c.alpha) u = u := by
     rw [MulAut.mul_apply, hαu]
-    exact pow_apply_eq_of_apply_eq hβu i
+    exact Quasithin.F112Crit.autPow_apply_eq hβu i
   have hτ3 : (c.beta ^ i * c.alpha) ^ 3 = 1 := by
     rw [(hcomm.pow_left i).mul_pow, c.alpha_pow_three, mul_one, ← pow_mul, mul_comm, pow_mul,
       c.beta_pow_three, one_pow]
   have hconj : MulAut.congr e'' (c.beta ^ i * c.alpha) = MulAut.conj (e'' x) := by
-    rw [← hx, KFacts.congr_mulAutConj]
+    rw [← hx, congr_mulAutConj]
   have hyy3 : (MulAut.conj (e'' x) : MulAut (projectiveSL 3 F)) ^ 3 = 1 := by
     rw [← hconj, ← map_pow, hτ3, map_one]
   have hyyu : e'' x * e'' u * (e'' x)⁻¹ = e'' u := by

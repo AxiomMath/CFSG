@@ -277,7 +277,7 @@ theorem sixteen_dvd_card_inf_NLbar (hw : S.width = 4) (H : Hyp4 S g) (C : Cons31
     rintro _ ⟨l, hl, rfl⟩
     exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hKY l l.2 (hmemK l hl),
       Case25.Lbar_le_NLbar l.2⟩,
-      mem_centralizer_singleton_iff.mpr (Lbar_comm S H.conj_mem ht l.2).symm⟩
+      mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S H.conj_mem ht l.2).symm⟩
   have h4 : 4 ∣ Nat.card ↥((Y ⊓ NLbar S g) ⊓ centralizer ({t} : Set S.O)) := by
     have h1 := Subgroup.card_dvd_of_le hKmC
     rwa [card_map_of_injective (S.Lbar g).subtype_injective, hK4] at h1
@@ -314,7 +314,7 @@ theorem card_NLbar_dvd_192 (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : H
     · intro hn
       exact mem_Lbar_of_centralizes_w4 hCE hw H hNo C ht ht1 hVQ hΩ h4 hP n.2.1 hn
     · intro hn l hl
-      exact Lbar_comm S H.conj_mem hn hl
+      exact Setting.Lbar_comm S H.conj_mem hn hl
   have h1 := Subgroup.card_ker_mul_card_range (Case25.permDelta S g t)
   rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe Case25.Lbar_le_NLbar).toEquiv,
     hL8] at h1

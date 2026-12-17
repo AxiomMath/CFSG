@@ -11,6 +11,7 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -163,11 +164,6 @@ theorem eq_zero_or_one_of_add_sq {a : F} (h : a + a ^ 2 = 0) : a = 0 ∨ a = 1 :
   · exact Or.inr (sub_eq_zero.1 h1)
 
 omit [Finite F] in
-theorem eq_of_add_eq_zero' {a b : F} (h : a + b = 0) : a = b := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  linear_combination h - b * h2
-
-omit [Finite F] in
 theorem eq_one_of_forms {t₀₀ t₀₁ t₁₀ t₁₁ : F} (hdet : t₀₀ * t₁₁ + t₀₁ * t₁₀ ≠ 0)
     {S : Set (F × F × F)}
     (hS : ∀ s ∈ S, t₁₀ * s.1 + (t₀₀ + t₁₁) * s.2.1 + t₀₁ * s.2.2 = 0 ∧
@@ -195,7 +191,7 @@ theorem eq_one_of_forms {t₀₀ t₀₁ t₁₀ t₁₁ : F} (hdet : t₀₀ * 
           exact ⟨ha1, rfl, rfl, hd1⟩
         · exfalso
           have hne : t₀₀ + t₁₁ ≠ 0 := fun h => hd (by
-            rw [← eq_of_add_eq_zero' h]; exact ha)
+            rw [← eq_of_add_eq_zero_char_two h]; exact ha)
           refine hl (1, 0, 0) fun s hs => ⟨s.1, ext3 (by ring) ?_ ?_⟩
           · obtain ⟨e, -, -⟩ := hS s hs
             have := (mul_eq_zero.1 (by linear_combination e : (t₀₀ + t₁₁) * s.2.1 = 0)).resolve_left
@@ -208,7 +204,7 @@ theorem eq_one_of_forms {t₀₀ t₀₁ t₁₀ t₁₁ : F} (hdet : t₀₀ * 
       · exfalso
         by_cases hd : t₁₁ + t₁₁ ^ 2 = 0
         · have hne : t₀₀ + t₁₁ ≠ 0 := fun h => ha (by
-            rw [eq_of_add_eq_zero' h]; exact hd)
+            rw [eq_of_add_eq_zero_char_two h]; exact hd)
           refine hl (0, 0, 1) fun s hs => ⟨s.2.2, ext3 ?_ ?_ (by ring)⟩
           · obtain ⟨-, e, -⟩ := hS s hs
             have := (mul_eq_zero.1 (by linear_combination e : (t₀₀ + t₀₀ ^ 2) * s.1 = 0))

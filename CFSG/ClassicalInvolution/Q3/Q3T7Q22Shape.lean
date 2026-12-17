@@ -29,7 +29,7 @@ theorem exists_starEdge_of_s3 (hT : Q3T8.Asc77.TransSection Φ) (hne : Φ.Nonemp
     (hk : muKind (piSign 3 1) t k = .s3) : ∃ K ∈ Φ, (omegaStarNbr Φ K).Nonempty := by
   have hΩ : HypOmegaModU (.sl2 3 1) Φ := hT.hyp
   obtain ⟨e, ⟨M⟩⟩ := Ih8Model.exists_datum_of_hasLieType hT.hyp hT.gen hL
-  rcases muKind_cases3 (piSign 3 1) t k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+  rcases MuTab.muKind_cases (piSign 3 1) t k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | hlarge
   · rw [piSign_three_one] at hk; simp [muKind] at hk
@@ -202,7 +202,7 @@ theorem shape_pOmegaPlus4 (hT : Q3T8.Asc77.TransSection Φ) (hne : Φ.Nonempty)
       fin_cases i <;> fin_cases j <;> simp [Rk] at hij ⊢ <;>
         first | assumption | exact Commutes.symm ‹_›
     refine ⟨fun i => (Rk i).map M.ψ, fun i => M.map_mem (hRk i), fun i j h => ?_,
-      fun i j hij => ih8_commutes_map M.ψ (hcom i j hij)⟩
+      fun i j hij => RouteD.commutes_map M.ψ (hcom i j hij)⟩
     by_contra hij
     exact hneq i j hij (map_inj3 M hG2 hD4 (hRk i) (hRk j) h)
   · obtain ⟨R₁, hR₁m, R₂, hR₂m, W, hW⟩ := Q3W.exists_unitaryPair_plus3

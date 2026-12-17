@@ -22,7 +22,7 @@ theorem i91CentPartAt_of_stOrder {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hst : ∀ lab : LargeEvenLabel, LargeEvenInLambda2 lab → ¬ (lab.tag = .triD4 ∧ p = 3) →
       CAll lab (LargeEvenSimpleGuard (StOrderBody p))) : I91CentPartAt G p := by
   intro X L b hL _ _ hF
-  have h := canon_marking_and_labelAll_simple' (P' := fun lab R _ I F =>
+  have h := I2015.largeEvenMarking_and_all (P' := fun lab R _ I F =>
       ¬ (lab.tag = .triD4 ∧ p = 3) → StOrderBody p R I F)
     (fun lab hlab => by
       by_cases h3 : lab.tag = .triD4 ∧ p = 3

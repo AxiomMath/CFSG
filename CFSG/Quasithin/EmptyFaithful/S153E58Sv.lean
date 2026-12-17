@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E58H
 public import CFSG.Quasithin.Background.D2Thirteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem input15358Solv :
   have ha2' : a * a = 1 := by rw [← pow_two, ha2]
   have hgen : ∀ y ∈ P, ∀ b ∈ Subgroup.zpowers a, ⁅y, b⁆ ∈ P ∧ a * ⁅y, b⁆ * a⁻¹ = ⁅y, b⁆⁻¹ := by
     intro y hy b hb
-    rcases zpowers_involution_cases ha2 hb with hb1 | hba
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hb with hb1 | hba
     · rw [hb1]
       simp
     · rw [hba]

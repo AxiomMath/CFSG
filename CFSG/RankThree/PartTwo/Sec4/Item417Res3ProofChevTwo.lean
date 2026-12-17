@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.RankThree.PartTwo.Sec20.KFactL3OddRank
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.RankThree.OddKernel.SimpleQuotient
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,19 +53,12 @@ theorem pRank_three_projSL_two_two {n : ℕ} (hn : 1 ≤ n) :
       CFSG.GorensteinWalter.psl2_sylow_isCyclic_of_coprime_field_card (GaloisField 2 n) hK
         (by rw [hK]; exact (Nat.pow_le_pow_right (by norm_num) hn3).trans' (by norm_num)) 3
         (by norm_num) (by rw [hK]; exact Nat.Coprime.pow_right n (by norm_num)) R
-    exact (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num) e.toMonoidHom
+    exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num) e.toMonoidHom
       e.injective).trans h
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK, Nat.cast_pow] at h
-  exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (eq_zero_of_pow_eq_zero h)
 
 theorem pRank_three_statedSL_two {K : Type} [Field K] [Finite K] {n : ℕ} (hn : Odd n)
     (hK : Nat.card K = 2 ^ n) : CFSG.pRank 3 (StatedSL 3 K) ≤ 1 := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hq : Nat.card K % 3 = 2 := by rw [hK]; exact (two_pow_mod_three n).2 hn
   refine csSup_le' ?_
   rintro r ⟨B, hB, hr⟩

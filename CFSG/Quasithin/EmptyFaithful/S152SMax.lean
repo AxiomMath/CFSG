@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115List
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,16 +17,6 @@ namespace S152S
 section SylowHelpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSylowTwoOf_restrict {A C H : Subgroup G} (hA : IsSylowTwoOf A H) (hAC : A ≤ C)
-    (hCH : C ≤ H) : IsSylowTwoOf A C := by
-  refine ⟨hAC, hA.2.1, ?_⟩
-  have h := Subgroup.relIndex_mul_relIndex A C H hAC hCH
-  intro h2
-  apply hA.2.2
-  have h3 : 2 ∣ A.relIndex H := by rw [← h]; exact Dvd.dvd.mul_right h2 _
-  exact h3
 
 omit [Finite G] in
 theorem cjSub_eq_self_of_mem_normalizer {g : G} {H : Subgroup G}
@@ -66,26 +57,6 @@ omit [Finite G] in
 theorem cjSub_mul_eq (a b : G) (X : Subgroup G) : cjSub (a * b) X = cjSub a (cjSub b X) := by
   ext x
   simp [mem_cjSub, mul_assoc]
-
-omit [Finite G] in
-theorem mem_normalizer_of_cjSub_eq_self {g : G} {K : Subgroup G} (h : cjSub g K = K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : g * x * g⁻¹ ∈ cjSub g K ↔ x ∈ K := by
-    rw [mem_cjSub]
-    simp [mul_assoc]
-  rw [h] at h1
-  exact h1.symm
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem_in {I L : Subgroup G} (hL : ∀ m ∈ I, ∀ x ∈ L, m * x * m⁻¹ ∈ L)
-    {m : G} (hm : m ∈ I) : m ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hL m hm x hx, fun hx => ?_⟩
-  have := hL m⁻¹ (I.inv_mem hm) _ hx
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem mem_normalizer_conj_of_mem_normalizer_cjSub {b h : G} {A : Subgroup G}
@@ -161,7 +132,7 @@ theorem normalizer_le_of_maximal_invariant {I Mi L₀ S₁ Z₀ P : Subgroup G}
   have hcj : ∀ m ∈ Mi, ∀ Q ∈ Fam, cjSub m Q ∈ Fam := by
     intro m hm Q hQ
     have hmI : m ∈ I := hMiI hm
-    have hmN : m ∈ Subgroup.normalizer (L₀ : Set G) := mem_normalizer_of_conj_mem_in hL₀n hmI
+    have hmN : m ∈ Subgroup.normalizer (L₀ : Set G) := GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hL₀n hmI
     have hmN' : m⁻¹ ∈ Subgroup.normalizer (L₀ : Set G) := inv_mem hmN
     have hM₀Q : M₀ ≤ cjSub m Q := by
       intro x hx
@@ -181,8 +152,8 @@ theorem normalizer_le_of_maximal_invariant {I Mi L₀ S₁ Z₀ P : Subgroup G}
       have hS₂M : cjSub m S₁ ≤ M₀ :=
         le_inf hS₂.1 (cjSub_le (Subgroup.le_normalizer hm) hS₁M)
       have hS₁M₀ : IsSylowTwoOf S₁ M₀ :=
-        isSylowTwoOf_restrict hS₁ (le_inf hS₁.1 hS₁M) inf_le_left
-      have hS₂M₀ : IsSylowTwoOf (cjSub m S₁) M₀ := isSylowTwoOf_restrict hS₂ hS₂M inf_le_left
+        ya7_isSylowTwoOf_restrict hS₁ (le_inf hS₁.1 hS₁M) inf_le_left
+      have hS₂M₀ : IsSylowTwoOf (cjSub m S₁) M₀ := ya7_isSylowTwoOf_restrict hS₂ hS₂M inf_le_left
       obtain ⟨c, hcM, hc⟩ := exists_cjSub_eq_of_isSylowTwoOf hS₁M₀ hS₂M₀
       have hcL : c ∈ L₀ := hcM.1
       have hsup : cjSub (c * m) (S₁ ⊔ Z₀) = S₁ ⊔ Z₀ := by
@@ -316,7 +287,7 @@ theorem false_of_inducesInner_borel {I S Mi L₀ : Subgroup G} {z : G}
     calc x * z = z * (z⁻¹ * x * z) := by group
       _ = z * x := by rw [h1]
   have hnorm : I ≤ Subgroup.normalizer (L₀ : Set G) := fun m hm =>
-    mem_normalizer_of_conj_mem_in hL₀conj hm
+    GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hL₀conj hm
   have hS₁ : IsSylowTwoOf (S ⊓ L₀) L₀ := A4.isSylowTwoOf_inf_normal hS hL₀I hnorm
   have hSMi : S ≤ Mi := by
     intro s hs

@@ -13,19 +13,6 @@ namespace CFSG.Quasithin.H13.S126C
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 
-theorem center_eq_bot_of_isQuasisimple {M : Type*} [Group M] [IsSimpleGroup M]
-    (hq : CFSG.IsQuasisimple M) : Subgroup.center M = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center M) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    congr 1
-    exact (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top a) b).symm
-
 theorem nonempty_residual_sl2_five {F : Type} [Field F] (hU : UnitaryFieldData 5 1 F)
     (D : Subgroup (unitarySU 5 1 F 3)) [D.Normal] (hD : D ≤ unitaryScalars hU 3)
     {t : unitarySU 5 1 F 3 ⧸ D} (ht : orderOf t = 2) :
@@ -49,7 +36,7 @@ theorem Conf12626.not_psu3_five (hQ : Vol2Native.SQTKHypCat Q) (h : Conf12626 K 
   have : IsSimpleGroup (StatedProj (StatedSU 3 (5 ^ 1) F)) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F 5 1 hFc 3 le_rfl (by decide)
   have : IsSimpleGroup ↥K := e.isSimpleGroup
-  have hZ := center_eq_bot_of_isQuasisimple h.comp.1
+  have hZ := SmithD37.center_eq_bot_b h.comp.1
   obtain ⟨l, hl⟩ := CFSG.QuasithinUnique.Ch1.oddAutInner_psu3 (by norm_num) (by norm_num) hK h.nu
     (apply_apply_of_sq h.autConf.sq) h.autConf.exists_sylow_fixed
   obtain ⟨hl2, -⟩ := h.autConf.involution_of_inner hZ hl
@@ -94,7 +81,7 @@ theorem Conf12626.not_su3_five (hQ : Vol2Native.SQTKHypCat Q) (h : Conf12626 K L
   have hw3 : ∀ z ∈ Subgroup.center ↥(unitarySU 5 1 F 3), z ^ 3 = 1 := fun z hz => by
     rw [hYZ, Subgroup.mem_subgroupOf] at hz
     obtain ⟨u, hu⟩ := hz
-    have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.2
+    have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.2
     rw [← hu, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
     have hu3 : u ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])

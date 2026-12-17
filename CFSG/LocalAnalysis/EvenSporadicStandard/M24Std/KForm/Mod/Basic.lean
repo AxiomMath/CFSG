@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -43,11 +46,11 @@ theorem even_natCard_inf_centralizer [Finite G] {t : G} (ht : t * t = 1) {L : Su
   have hc2 : c ^ 2 = 1 := by
     rw [pow_two]
     exact Equiv.ext (fun x => hf x)
-  have hmod := Equiv.Perm.card_compl_support_modEq (σ := c) (p := 2) (n := 1)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (σ := c) (p := 2) (n := 1)
     (by simpa using hc2)
-  have hfixcard : Fintype.card (Function.fixedPoints c) = c.supportᶜ.card :=
-    Fintype.card_of_finset' c.supportᶜ (fun x => by
-      simp [Equiv.Perm.mem_support, Function.IsFixedPt])
+  have hfixcard : Fintype.card (Function.fixedPoints c) = c.supportFinsetᶜ.card :=
+    Fintype.card_of_finset' c.supportFinsetᶜ (fun x => by
+      simp [Equiv.Perm.mem_supportFinset_iff, Function.IsFixedPt])
   let e : ↥A ≃ Function.fixedPoints c :=
     { toFun := fun x => ⟨⟨x.1, x.2.1⟩, by
         apply Subtype.ext
@@ -65,27 +68,15 @@ theorem even_natCard_inf_centralizer [Finite G] {t : G} (ht : t * t = 1) {L : Su
           _ = t * x.1.1 := by group⟩⟩
       left_inv := fun x => Subtype.ext rfl
       right_inv := fun x => Subtype.ext rfl }
-  have hcardA : Nat.card ↥A = c.supportᶜ.card := by
+  have hcardA : Nat.card ↥A = c.supportFinsetᶜ.card := by
     rw [Nat.card_congr e, Nat.card_eq_fintype_card, hfixcard]
-  have h2supp : 2 ∣ c.supportᶜ.card := by
+  have h2supp : 2 ∣ c.supportFinsetᶜ.card := by
     have hL2 : 2 ∣ Fintype.card L := by
       rw [← Nat.card_eq_fintype_card]
       exact even_iff_two_dvd.mp hev
     exact Nat.modEq_zero_iff_dvd.mp (hmod.trans (Nat.modEq_zero_iff_dvd.mpr hL2))
   have h2A : 2 ∣ Nat.card ↥A := by rw [hcardA]; exact h2supp
   exact even_iff_two_dvd.mpr h2A
-
-theorem eq_one_of_mem_odd_of_pow_two_pow_eq_one [Finite G] {W : Subgroup G}
-    (hW : Odd (Nat.card W)) {x : G} (hx : x ∈ W) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have hdiv1 : orderOf x ∣ Nat.card W := Subgroup.orderOf_dvd_natCard W hx
-  have hdiv2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hodd : Odd (orderOf x) := hW.of_dvd_nat hdiv1
-  obtain ⟨j, -, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdiv2
-  have hj0 : j = 0 := by
-    by_contra hj
-    exact (Nat.not_even_iff_odd.mpr (hjeq ▸ hodd))
-      (even_iff_two_dvd.mpr (dvd_pow_self 2 hj))
-  exact orderOf_eq_one_iff.mp (hjeq.trans (by rw [hj0, pow_zero]))
 
 private theorem four_dvd_natCard_inf_centralizer_of_isPerfect_aux {K : Type*} [Group K]
     [Finite K] {X : Subgroup K} (hX : Group.IsPerfect X) {z : K} (hzX : z ∈ X)
@@ -165,7 +156,7 @@ private theorem four_dvd_natCard_inf_centralizer_of_isPerfect_aux {K : Type*} [G
       have hcomm := Subgroup.mem_center_iff.1 c.2 ⟨z', hz'S⟩
       exact (congrArg Subtype.val hcomm).symm
     rw [hCTeq] at hccent
-    rcases (mem_zpowers_iff_of_mul_self_eq_one hz'2).1 hccent with h1 | h1
+    rcases (wsup_mem_zpowers_iff hz'2).1 hccent with h1 | h1
     · exfalso
       exact hc1 (Subtype.ext (Subtype.ext h1))
     · exact h1
@@ -211,7 +202,7 @@ theorem normal_two_group_eq_bot_or_center [Finite G] {t : G} (ht : t * t = 1) (h
       have hcomm : t * (c : W).1 = (c : W).1 * t := by
         have := Subgroup.mem_center_iff.1 c.2 ⟨t, htW⟩
         exact congrArg Subtype.val this
-      rcases (mem_zpowers_iff_of_mul_self_eq_one ht).1
+      rcases (wsup_mem_zpowers_iff ht).1
         (hfix (c : W).1 (c : W).2 hcomm) with h1 | h1
       · exfalso
         exact hc1 (Subtype.ext (Subtype.ext h1))
@@ -221,7 +212,7 @@ theorem normal_two_group_eq_bot_or_center [Finite G] {t : G} (ht : t * t = 1) (h
       exact c.2
     have hWt : ∀ w ∈ W, w = 1 ∨ w = t := by
       intro w hw
-      apply (mem_zpowers_iff_of_mul_self_eq_one ht).1
+      apply (wsup_mem_zpowers_iff ht).1
       apply hfix w hw
       have := Subgroup.mem_center_iff.1 htcen ⟨w, hw⟩
       exact (congrArg Subtype.val this).symm
@@ -239,16 +230,16 @@ theorem normal_two_group_eq_bot_or_center [Finite G] {t : G} (ht : t * t = 1) (h
   · exfalso
     have hfp : ∀ w ∈ W, t * w = w * t → w = 1 := by
       intro w hw hwz
-      rcases (mem_zpowers_iff_of_mul_self_eq_one ht).1 (hfix w hw hwz) with h1 | h1
+      rcases (wsup_mem_zpowers_iff ht).1 (hfix w hw hwz) with h1 | h1
       · exact h1
       · exact absurd (h1 ▸ hw) htW
     have hσ : ∀ x, (MulAut.conj t) ((MulAut.conj t) x) = x := by
       intro x
-      simpa [MulAut.conj_apply] using conj_conj_of_mul_self_eq_one ht x
+      simpa [MulAut.conj_apply] using conj_conj_of_sq ht x
     have hWσ : ∀ w ∈ W, (MulAut.conj t) w ∈ W := fun w hw => by
       simpa [MulAut.conj_apply] using (inferInstance : W.Normal).conj_mem w hw t
     have hfpσ : ∀ w ∈ W, (MulAut.conj t) w = w → w = 1 := fun w hw hw' =>
-      hfp w hw (conj_eq_self_iff.1 (by simpa [MulAut.conj_apply] using hw'))
+      hfp w hw (conj_eq_iff_commute.1 (by simpa [MulAut.conj_apply] using hw'))
     have hinv := fixedPointFree_inverts (MulAut.conj t) hσ hWσ hfpσ
     have h2 : 2 ∣ Nat.card W := by
       obtain ⟨n, hn⟩ := hW.exists_card_eq
@@ -273,6 +264,6 @@ theorem normal_two_group_eq_bot_or_center [Finite G] {t : G} (ht : t * t = 1) (h
     have hxi : (MulAut.conj t) (x : G) = (x : G)⁻¹ := hinv x x.2
     have hxinv : (x : G)⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
     rw [hxinv] at hxi
-    exact absurd (hfp x x.2 (conj_eq_self_iff.1 (by simpa [MulAut.conj_apply] using hxi))) hx1
+    exact absurd (hfp x x.2 (conj_eq_iff_commute.1 (by simpa [MulAut.conj_apply] using hxi))) hx1
 
 end CFSG.EvenSporadicStandard.M24Std.KForm.Mod

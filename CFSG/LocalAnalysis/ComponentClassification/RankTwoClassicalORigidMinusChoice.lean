@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidC
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidPlusFacts
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidReindex
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,11 +32,11 @@ theorem rigidLeviChoice_orthMinus_four (hn : 4 ≤ 1 + 3) (hm : 1 ≤ m)
     ∃ W Y : Subgroup G,
       LeviChoice (ClassicalModel.orthMinus (1 + 3) m hn hm K hK b c hbc e) p W Y ∧
         LeviRigid A p Y := by
-  have : CharP K 2 := charP_two_of_card hK
-  have h4 := four_le_card hK hm2
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have h4 := four_le_of_card hK hm2
   have hSL : commutator SL(2, K) = ⊤ :=
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K h4).commutator_eq_top
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+  obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
   obtain ⟨θ, hker, hθ, ⟨hpA, hθp⟩, hchoice⟩ :=
     ORigid.exists_leviChoice_orthMinus_four_spec hn hm hK b c hbc e hA hZ hm2 hSL hp
   obtain ⟨hpo, M, ⟨hpA', hMH, he⟩, hM2, hr, hsing⟩ := hp
@@ -61,11 +64,11 @@ theorem rigidLeviChoice_orthMinus_of_five_le {j : ℕ} (hn : 4 ≤ j + 2 + 3) (h
     ∃ W Y : Subgroup G,
       LeviChoice (ClassicalModel.orthMinus (j + 2 + 3) m hn hm K hK b c hbc e) p W Y ∧
         LeviRigid A p Y := by
-  have : CharP K 2 := charP_two_of_card hK
-  have h4 := four_le_card hK hm2
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have h4 := four_le_of_card hK hm2
   have hSL : commutator SL(2, K) = ⊤ :=
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K h4).commutator_eq_top
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+  obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
   obtain ⟨θ, hker, hθ, ⟨hpA, hθp⟩, hchoice⟩ :=
     ORigid.exists_leviChoice_orthMinus_of_five_le_spec hn hm hK b c hbc e hA hZ hm2 hSL hp
   obtain ⟨hpo, M, ⟨hpA', hMH, he⟩, hM2, hr, hsing⟩ := hp
@@ -92,7 +95,7 @@ theorem rigidLeviChoice_orthMinus_of_five_le {j : ℕ} (hn : 4 ≤ j + 2 + 3) (h
     (nondegenerate_polarBilin_quadMinus_of_finite (j + 3) K hbc)
     (fun w hw => ORigid.eq_zero_of_forall_statedOmega_quadMinus_mulVec_eq (by omega) hbc hw)
     (ORigid.noNormalTwo_statedOmega_quadMinus (by omega) hbc) (ORigid.noNormalTwo_top_sl_two h4)
-    (ORigid.isSimpleGroup_sl_two h4)
+    (isSimpleGroup_SL_two_of_charTwo h4)
     (ORigid.isSimpleGroup_statedOmega_quadMinus_of_two_le (by omega) hbc)
     (ORigid.card_statedOmega_quadMinus_ne_card_sl j hSL) ht0 ht1 hinj hNN hθ hker hZ hpA hp2 hθp
 

@@ -42,7 +42,7 @@ theorem mem_parabolic_of_mul_nrep_mem {X : Subgroup K} (hU : posUnipotent D ≤ 
     rw [one_mul] at hact
     have hneg := rootGroup_neg_single_le_of_actsAs hU hm hact hi
     have hpos : D.rootGroup (Pi.single i 1) ≤ X := fun x hx =>
-      hU (rootGroup_le_posUnipotent (single_mem_roots i) (ht_single_pos i) hx)
+      hU (rootGroup_le_posUnipotent (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) (ht_single_pos i) hx)
     have hrank : rankOne D.rootGroup i ≤ X := sup_le hpos hneg
     have hiJ : i ∈ {i | rankOne D.rootGroup i ≤ X} := hrank
     set w' := cs.simple i * w with hw'

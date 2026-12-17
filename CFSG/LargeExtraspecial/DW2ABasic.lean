@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.DW2ModBasic
 public import CFSG.LargeExtraspecial.S12TriInput
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.DWRed
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,12 +34,12 @@ theorem mem_Ybar_iff {y : S.Qt ≃ₗ[ZMod 2] S.Qt} :
 
 theorem Ybar_le_O : Ybar S ≤ S.O := map_subtype_le _
 
-theorem O_le_isometryGroup : S.O ≤ LinearMap.BilinForm.isometryGroup S.q.polarBilin :=
-  fun _ hg => LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
+theorem O_le_isometryGroup : S.O ≤ LinearMap.isometryGroup S.q.polarBilin :=
+  fun _ hg => LinearMap.mem_isometryGroup_iff.mpr fun x y => by
     rw [polarBilin_apply_apply, polarBilin_apply_apply,
       TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg]
 
-theorem Ybar_le_isometryGroup : Ybar S ≤ LinearMap.BilinForm.isometryGroup S.q.polarBilin :=
+theorem Ybar_le_isometryGroup : Ybar S ≤ LinearMap.isometryGroup S.q.polarBilin :=
   Ybar_le_O.trans O_le_isometryGroup
 
 theorem noNormalTwo_Ybar : S12NoNormalTwo (Ybar S) :=
@@ -57,7 +59,7 @@ theorem eq_bot_of_isUnip_perp {W : Submodule (ZMod 2) S.Qt}
     {K : Subgroup (S.Qt ≃ₗ[ZMod 2] S.Qt)} (hK : K ≤ Ybar S)
     (hN : Ybar S ≤ normalizer (K : Set (S.Qt ≃ₗ[ZMod 2] S.Qt))) (h1 : IsUnip K ⊥ W)
     (h2 : IsUnip K W (perp S W)) : K = ⊥ := by
-  have hiso : K ≤ LinearMap.BilinForm.isometryGroup S.q.polarBilin :=
+  have hiso : K ≤ LinearMap.isometryGroup S.q.polarBilin :=
     hK.trans Ybar_le_isometryGroup
   have h3 : IsUnip K (perp S W) ⊤ :=
     (isUnip_orth_top_iff S.q_nondegenerate S.polarBilin_isRefl hiso).mpr h1
@@ -180,28 +182,6 @@ theorem M_le_normalizer_clPre (hW : IsMbarInvariant S W) :
   have := conj_mem_clPre hW (S.M.inv_mem hm) ha
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer {A : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (A : Set G)) : g ∈ normalizer (centralizer (A : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  have key : ∀ h : G, h ∈ normalizer (A : Set G) → ∀ c ∈ centralizer (A : Set G),
-      h * c * h⁻¹ ∈ centralizer (A : Set G) := by
-    intro h hh c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro a ha
-    have ha' : h⁻¹ * a * h ∈ A := by
-      have := (mem_normalizer_iff.mp ((normalizer (A : Set G)).inv_mem hh) a).mp ha
-      simpa [mul_assoc] using this
-    have e := hc _ ha'
-    calc a * (h * c * h⁻¹) = h * ((h⁻¹ * a * h) * c) * h⁻¹ := by group
-      _ = h * (c * (h⁻¹ * a * h)) * h⁻¹ := by rw [e]
-      _ = h * c * h⁻¹ * a := by group
-  intro c
-  refine ⟨key g hg c, fun h => ?_⟩
-  have := key g⁻¹ ((normalizer (A : Set G)).inv_mem hg) _ h
-  have e : g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c := by group
-  rwa [e] at this
-
 @[expose] noncomputable def core2 (C : Subgroup G) : Subgroup G := (CFSG.pCore 2 C).map C.subtype
 
 omit [Finite G] in
@@ -221,7 +201,7 @@ theorem core2_centralizer_eq (hW : IsMbarInvariant S W) :
   set C := centralizer (S.clPre W : Set G)
   have hCM : C ≤ S.M := centralizer_clPre_le_M W
   have hMN : ∀ m ∈ S.M, m ∈ normalizer (C : Set G) := fun m hm =>
-    mem_normalizer_centralizer (M_le_normalizer_clPre hW hm)
+    mem_normalizer_centralizer_of_mem (M_le_normalizer_clPre hW hm)
   apply le_antisymm
   ·
     have hle : core2 C ≤ C := map_subtype_le _
@@ -251,7 +231,7 @@ theorem core2_centralizer_eq (hW : IsMbarInvariant S W) :
 theorem normalizer_clPre_le_M (hW : IsMbarInvariant S W) (hne : ¬ perp S W ≤ W) :
     normalizer (S.clPre W : Set G) ≤ S.M := by
   intro g hg
-  have hgC := mem_normalizer_centralizer hg
+  have hgC := mem_normalizer_centralizer_of_mem hg
   have hB : ∀ b ∈ S.clPre (perp S W), g * b * g⁻¹ ∈ S.clPre (perp S W) := by
     intro b hb
     rw [← core2_centralizer_eq hW] at hb ⊢

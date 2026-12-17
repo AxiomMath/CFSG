@@ -55,7 +55,7 @@ theorem add_upperElt_mulVec {F : Type} [Field F] [CharP F 2] (c : Fˣ) (v : Fin 
             (((diagElt c : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) *ᵥ v)) := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hcc : (c : F) * (c : F)⁻¹ = 1 := mul_inv_cancel₀ c.ne_zero
-  rw [coe_upperElt, coe_diagElt]
+  rw [CaseH.val_upperElt, coe_diagElt]
   ext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   · linear_combination (v 0 - (c : F) ^ 2 * v 0) * h2 - v 1 * hcc
@@ -155,7 +155,7 @@ theorem not_isComplement' {f : ℕ} (hf : 3 ≤ f)
     have := hNM x⁻¹ m hm
     rwa [Subgroup.coe_inv, inv_inv] at this
   have hhA : ∀ z ∈ A, (h : G) * z * (h : G)⁻¹ ∈ A := by
-    obtain ⟨a₀, ha₀, ha₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+    obtain ⟨a₀, ha₀, ha₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
     set a₀' : ↥(A ⊔ Ab) := ⟨a₀, Subgroup.mem_sup_left ha₀⟩
     obtain ⟨t₀, ht₀⟩ := (mem_upperUnipotent_iff F).mp (hψU a₀' ha₀)
     obtain ⟨a₁, ha₁, ha₁ψ⟩ := hU (ψ (h * a₀' * h⁻¹)) (by
@@ -360,7 +360,7 @@ theorem not_isComplement' {f : ℕ} (hf : 3 ≤ f)
     exact this
   rw [hy] at hψy
   have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) hψy
-  simp [coe_upperElt] at this
+  simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt] at this
 
 end Quot
 

@@ -32,7 +32,7 @@ theorem stmt13_7_8_of_inputs (h1332 : Stmt13_3_2)
     exact hna
   have hab : IsElemAbelian 2 (conjClosure S.V3 S.G1) := by
     refine HypF91.isElemAbelian_conjClosure_of_forall
-      (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) fun k hk v hv => ?_
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) fun k hk v hv => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     exact congrArg Subtype.val (hcomm.is_comm.comm
@@ -42,7 +42,7 @@ theorem stmt13_7_8_of_inputs (h1332 : Stmt13_3_2)
   ·
     have hle : conjClosure V S.G1 ≤ V :=
       conjClosure_le fun _ hg _ hv => S.conj_mem_V_of_le_M hM hg hv
-    exact (F7.isElemAbelian_mono S.elemAbelian_V hle).1
+    exact (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V hle).1
   · have hG1 := S.G1_mem_Hz_of hM
     by_cases hhat : IsHatA6 L
     ·

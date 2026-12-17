@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Diagonal
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCentralizer
+import CFSG.Shared.Open.GLADefs
 
 public section
 

@@ -100,7 +100,7 @@ private theorem end_apply_eq_sum (g : Module.End k (RootModule τ k)) (v : RootM
     simp
   conv_lhs => rw [hv]
   rw [map_sum]
-  simp only [map_smul, _root_.Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [map_smul, sum_apply, smul_apply, smul_eq_mul]
 
 private theorem linearMap_apply_eq_sum (f : RootModule τ k →ₗ[k] k) (v : RootModule τ k) :
     f v = ∑ a : Label τ, f (Finsupp.single a 1) * v a := by
@@ -211,7 +211,7 @@ private theorem continuous_pow (m : ℕ) :
   SeminaireExp3.ZariskiGL.continuous_of_comp_eq
     (((toConv (AlgHom.id k (GLCoord k (Label τ)))) ^ m).ofConv) (pt_pow · m)
 
-private theorem isPointClosed_setOf_linearMap_apply_eq_aux
+public theorem isPointClosed_setOf_linearMap_apply_eq_aux
     (f : RootModule τ k →ₗ[k] k) (v : RootModule τ k) (c : k) :
     IsPointClosed k (transportPoints (modGLPoint τ k)
       {g : ModGL τ k | f ((g : Module.End k (RootModule τ k)) v) = c}) := by
@@ -285,14 +285,9 @@ theorem isPointClosed_setOf_pow_eq_one (m : ℕ) :
 theorem isPointClosed_setOf_apply_apply_eq (v : RootModule τ k) (a : Label τ) (c : k) :
     IsPointClosed k (transportPoints (modGLPoint τ k)
       {g : ModGL τ k | (g : Module.End k (RootModule τ k)) v a = c}) := by
-  simpa only [Finsupp.lapply_apply] using
-    (isPointClosed_setOf_linearMap_apply_eq_aux (f := Finsupp.lapply a) v c)
-
-theorem isPointClosed_setOf_linearMap_apply_eq (f : RootModule τ k →ₗ[k] k) (v : RootModule τ k)
-    (c : k) :
-    IsPointClosed k (transportPoints (modGLPoint τ k)
-      {g : ModGL τ k | f ((g : Module.End k (RootModule τ k)) v) = c}) :=
-  isPointClosed_setOf_linearMap_apply_eq_aux f v c
+  simpa only [FunLike.evalLinearMap_apply] using
+    (isPointClosed_setOf_linearMap_apply_eq_aux
+      (f := FunLike.evalLinearMap k (RootModule τ k) a) v c)
 
 theorem isPointClosed_iInter {ι : Sort*} {S : ι → Set (ModGL τ k)}
     (hS : ∀ i, IsPointClosed k (transportPoints (modGLPoint τ k) (S i))) :

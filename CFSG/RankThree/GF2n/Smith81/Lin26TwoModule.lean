@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Lin26TwoModel
 public import CFSG.RankThree.GF2n.Smith81.Lin26Plane
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Determinant.Basic_2
 
 public section
 
@@ -27,7 +28,7 @@ theorem LinSetup.card_LB_le_two (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 V₁
   have hw : Width Q Z 2 := LinSetup.width hc.hyp hS
   have hmul := hc.card_LB_mul hw
   obtain ⟨K, hK, hKfin, hKcard, φ, hrange, hker, -⟩ := hS
-  have hLL : LB M Q B ≤ Lgen M (LB M Q B) := le_Lgen_self M (LB M Q B)
+  have hLL : LB M Q B ≤ Lgen M (LB M Q B) := le_Lgen_aux M (LB M Q B)
   have hQL : Q ≤ LB M Q B := le_sup_left
   let ψ : ↥(LB M Q B) →* GL (Fin 2) K := φ.comp (Subgroup.inclusion hLL)
   have hψker : ψ.ker = Q.subgroupOf (LB M Q B) := by
@@ -92,7 +93,7 @@ theorem LinSetup.inf_QB_inf_eq_two (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 V
     (hBV : B ≤ V₁) : Q ⊓ QB B ⊓ V₂ = Z := by
   obtain ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hsup, hN₁, hN₂, hc₁, hc₂⟩ := hS.basic
   have hN₂' : LB M Q B ≤ Subgroup.normalizer (V₂ : Set G) :=
-    (le_Lgen_self M (LB M Q B)).trans hN₂
+    (le_Lgen_aux M (LB M Q B)).trans hN₂
   have hYZ : (B ⊔ Z) ⊓ V₂ = Z := by
     refine le_antisymm ?_ (le_inf le_sup_right hZV₂)
     exact (inf_le_inf_right _ (sup_le hBV hZV₁)).trans hint.le
@@ -128,7 +129,7 @@ theorem LinSetup.le_QB_two (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 V₁ V₂
     have hBZ : B ≤ Z := hcon
     apply hc.ne
     refine (Subgroup.eq_of_le_of_card_ge hBZ ?_)
-    rw [hg, card_conjSubgroup]
+    rw [hg, Stroth80.natCard_conjSubgroup]
   have hbQ : b ∈ Q := hc.le hbB
   have hbV : b ∈ V₁ := hBV hbB
   have hπb : TM.M₀.π b ≠ 0 := fun h => hbZ ((TM.M₀.π_ker b hbQ).mp h)
@@ -195,7 +196,7 @@ theorem LinSetup.inf_QB_eq_two_base (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 
 omit [Finite G] in
 theorem inf_QB_conj_of_mem (hH : StrothHyp M Q Z) {r : G} (hr : r ∈ M) (A : Subgroup G) :
     Q ⊓ QB (conjSubgroup r A) = conjSubgroup r (Q ⊓ QB A) := by
-  have hQ : conjSubgroup r Q = Q := conjSubgroup_eq_self_iff.mpr (hH.Q_normal.2 hr)
+  have hQ : conjSubgroup r Q = Q := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hH.Q_normal.2 hr)
   have hxQ : ∀ x, x ∈ Q ↔ r⁻¹ * x * r ∈ Q := fun x => by
     rw [← mem_conjSubgroup, hQ]
   rw [QB_conj]
@@ -254,7 +255,7 @@ theorem LinSetup.exists_conj_of_le_V₁_two (hc : Ctx M Q Z B) (hS : LinSetup M 
     exact (TM.M₀.mem_img_iff le_sup_left hxQ).mp himg
   obtain ⟨p, hpQ, hp⟩ := hY.exists_conj_of_le_ZB (hc.conj_of_mem hsM) hconj
   have hQL : Q ≤ LB M Q B := le_sup_left
-  have hQLg : Q ≤ Lgen M (LB M Q B) := fun x hx => le_Lgen_self M (LB M Q B) (hQL hx)
+  have hQLg : Q ≤ Lgen M (LB M Q B) := fun x hx => le_Lgen_aux M (LB M Q B) (hQL hx)
   refine ⟨p⁻¹ * (s : G), Subgroup.mul_mem _ (Subgroup.inv_mem _ (hQLg hpQ)) s.2, ?_⟩
   rw [conjSubgroup_mul, ← hp, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
 
@@ -268,7 +269,7 @@ theorem LinSetup.inf_QB_eq_two (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 V₁ 
     obtain ⟨r, hrL, hr⟩ := LinSetup.exists_conj_of_le_V₁_two hc hS hBV hA hAV
     have hrM : r ∈ M := hc.Lgen_le_M hrL
     rw [← hr, inf_QB_conj_of_mem hc.hyp hrM, hbase]
-    exact conjSubgroup_eq_self_iff.mpr (hN₁ hrL)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN₁ hrL)
   refine ⟨h1 hY, fun hYV => ?_⟩
   obtain ⟨x, hxM, hx⟩ := hS.exists_swap
   have hY' : Ctx M Q Z (conjSubgroup x⁻¹ Y) := hY.conj_of_mem (M.inv_mem hxM)

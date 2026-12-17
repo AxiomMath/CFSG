@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMStat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -169,7 +172,7 @@ theorem map_conj_props {A : Subgroup ↥(GB i)} (hAT : A ≤ Tb i) (hAe : IsElem
     A.map (MulAut.conj t⁻¹).toMonoidHom ≤ Tb i ∧
       IsElemAbelian 2 (A.map (MulAut.conj t⁻¹).toMonoidHom) ∧
       Nat.card (A.map (MulAut.conj t⁻¹).toMonoidHom) = Nat.card A := by
-  refine ⟨?_, hAe.map _, card_map_equiv _ A⟩
+  refine ⟨?_, hAe.map _, GLTheoremA.H301.card_map_mulEquiv _ A⟩
   rintro _ ⟨x, hx, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
   exact mul_mem (mul_mem (inv_mem ht) (hAT hx)) ht
@@ -178,7 +181,7 @@ theorem tableDisj_of_conj (hTP : TPermChk (([u1, v1, u2, v2] ++ bGens i).map cod
     {t : ↥(GB i)} (ht : t ∈ Tb i) {A : Subgroup ↥(GB i)}
     (h : TableDisj i (A.map (MulAut.conj t⁻¹).toMonoidHom)) : TableDisj i A := by
   have e : (A.map (MulAut.conj t⁻¹).toMonoidHom).map (MulAut.conj t).toMonoidHom = A := by
-    have := map_conj_inv_map_conj A t⁻¹
+    have := CFSG.conj_conj_inv A t⁻¹
     rwa [inv_inv] at this
   rw [← e]
   exact table_conj i hTP ht h
@@ -253,7 +256,7 @@ theorem sevenWit_of_direct_rep (hT : LDesc (TB i) tLit) {D : KData} (hE : KEnum 
   have h3 := hall _ hz
   simp only at h3
   rcases h3 with h | ⟨⟨hh, hv⟩, hnc⟩
-  · exact mem_sup_right ((hE.s.mem _).2 h)
+  · exact Subgroup.mem_sup_right ((hE.s.mem _).2 h)
   · exfalso
     obtain ⟨hX', hhT, hhc⟩ := exists_Tb i hT hh
     obtain ⟨vX, hvA, hvc⟩ := hA _ hv
@@ -375,7 +378,7 @@ theorem table_of_seeds (hT : LDesc (TB i) tLit) (h0 : T0Data tLit t0Gen t0Lit)
             tableDisj_of_cover hT hTp hK (hRall _ (hgetD r' hr')).2.1 hc' hAT'' hAe'' hA''
     · exact tableDisj_of_cover hT hTp hK hst hc hAT' hAe' hA'
   intro A hAT hAe hA4
-  obtain ⟨aX, haA, bX, hbA, ha1, hb1, hab⟩ := NFF7.exists_ne_one_ne_of_four_le hA4
+  obtain ⟨aX, haA, bX, hbA, ha1, hb1, hab⟩ := exists_ne_one_ne_of_four_le hA4
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => by
     have := hAe.1
     exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A) ⟨y, hy⟩)

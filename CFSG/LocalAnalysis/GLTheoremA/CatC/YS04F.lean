@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04Red
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26h.Decode
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAut
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Aux
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.YS04F
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.LocalAnalysis.GLTheoremA
-
-theorem isElemAbelian_of_le' {G : Type*} [Group G] {p : ℕ} {A B : Subgroup G} (h : A ≤ B)
-    (hB : IsElemAbelian p B) : IsElemAbelian p A := by
-  have := hB.1
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hB.2 x (h hx)⟩
-  have := congrArg Subtype.val (mul_comm' (⟨a, h a.2⟩ : ↥B) ⟨b, h b.2⟩)
-  exact this
 
 theorem card_le_of_meets_inner {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (I : Subgroup G)
@@ -38,10 +32,10 @@ theorem card_le_of_meets_inner {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun x hx => ?_)
     exact hcomm x hx.1 c (hCD hc)
   have hcard : Nat.card D = Nat.card ↥(D ⊓ I) * Nat.card C := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hbot, Subgroup.card_bot, mul_one, hsup] at h1
     exact h1
-  have hC : IsElemAbelian p C := isElemAbelian_of_le' hCD hD
+  have hC : IsElemAbelian p C := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hCD hD
   have hCle : Nat.card C ≤ p := by
     by_contra hlt
     push Not at hlt
@@ -64,7 +58,7 @@ theorem card_le_of_meets_inner {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 
     have hD₂le : D₂ ≤ C := by
       rintro _ ⟨x, -, rfl⟩
       exact x.2
-    obtain ⟨x, hx, hx1⟩ := h D₂ (isElemAbelian_of_le' hD₂le hC) hD₂card
+    obtain ⟨x, hx, hx1⟩ := h D₂ (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hD₂le hC) hD₂card
     have hxbot : x ∈ (D ⊓ I) ⊓ C :=
       ⟨⟨hCD (hD₂le hx.1), hx.2⟩, hD₂le hx.1⟩
     rw [hbot, Subgroup.mem_bot] at hxbot

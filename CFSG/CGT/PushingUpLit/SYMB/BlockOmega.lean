@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolK.NoIndexThree
 public import CFSG.CGT.PushingUpLit.SolK.Vec
 public import CFSG.CGT.PushingUpLit.SYMB.IHBlock
 public import CFSG.CGT.PushingUpLit.SYMB.Setting
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,27 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.QuasithinUnique CFSG.RankT
   CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.BHS CFSG.CGT.PushingUpLit.BHS6
   CFSG.CGT.PushingUpLit.BHS7
 open scoped commutatorElement Pointwise
-
-theorem eq_of_normalized_of_simple {M : Type*} [Group M] {A X : Subgroup M}
-    [hA : IsSimpleGroup ↥A] (hXA : X ≤ A) (hXn : ∀ a ∈ A, ∀ x ∈ X, a * x * a⁻¹ ∈ X)
-    (hne : X ≠ ⊥) : X = A := by
-  classical
-  have : (X.subgroupOf A).Normal := ⟨fun x hx a => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hXn a a.2 x hx⟩
-  rcases hA.eq_bot_or_eq_top_of_normal (X.subgroupOf A) with hbot | htop
-  · exfalso
-    apply hne
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hXA hx⟩ : ↥A) ∈ X.subgroupOf A := hx
-    rw [hbot, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  · refine le_antisymm hXA fun a ha => ?_
-    have : (⟨a, ha⟩ : ↥A) ∈ X.subgroupOf A := by
-      rw [htop]
-      trivial
-    exact this
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {G T V : Subgroup Γ}
 

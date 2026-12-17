@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenPSpMain
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineJTwo
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenExc
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenOmega
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -47,7 +51,7 @@ theorem card_dvd_card_fixedSubgroup_of_lieModel {S : Type} [Group S] [Finite S] 
     {D : Subgroup (fixedSubgroup τ)} (hDm : LieModel (D ⧸ center D) .PSL 3 2 1)
     (hZD : center D = ⊥) : 168 ∣ Nat.card (fixedSubgroup τ) := by
   have h1 : Nat.card (D ⧸ center D) = 168 :=
-    SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two hDm
+    LieModel.card_psl_three_two hDm
   have h2 : Nat.card D = Nat.card (D ⧸ center D) * Nat.card (center D) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   rw [h1] at h2
@@ -84,7 +88,7 @@ theorem exists_elemAbelian_eight_of_inner {S : Type} [Group S] [Finite S] (hS : 
     (hDm : LieModel (D ⧸ center D) .PSL 3 2 1) (hZD : center D = ⊥) :
     ∃ E : Subgroup S, (∀ x ∈ E, x * x = 1) ∧ Nat.card E = 8 := by
   obtain ⟨s, rfl⟩ := hi
-  have hinj := ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple (S := S) hna
+  have hinj := conj_injective_of_simple (G := S) hna
   have hs : orderOf s = 2 := by
     rw [← orderOf_injective _ hinj s]
     exact hτ
@@ -92,9 +96,9 @@ theorem exists_elemAbelian_eight_of_inner {S : Type} [Group S] [Finite S] (hS : 
   have hs1 : s ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hs
     exact absurd hs (by norm_num)
-  have hDm' : LieModel D .PSL 3 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hDm' : LieModel D .PSL 3 2 1 := LieModel.of_mulEquiv
     (SeitzReduction.quotientCenterMulEquiv hZD) hDm
-  obtain ⟨e⟩ := SeitzReduction.LinearPilot.nonempty_equiv_GL32_of_lieModel hDm'
+  obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hDm'
   have hfix : ∀ y : fixedSubgroup (MulAut.conj s), (y : S) * s = s * y := by
     intro y
     have h1 : s * (y : S) * s⁻¹ = y := y.2
@@ -166,11 +170,11 @@ theorem twoRank_le_two_of_sevenList {S : Type} [Group S] [Finite S]
   have hp2 : (7 : ℕ) ≠ 2 := by norm_num
   rcases h with h | h | h
   · exact GH74.SmallRanks.twoRank_le_two_of_statedClassicalModel_PSL_two_odd hp hp2
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact GH74.Filter.t_PSL_three_odd S 7 1 hp2
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact GH74.Filter.t_PSU_three_odd S 7 1 hp2
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
 
 theorem d4QTwoSevenFamilyInput_of_list {t : StatedLieTag}
     (hl : SeitzReduction.LinearPilot.LFiveSevenListFamilyInput t)
@@ -239,15 +243,15 @@ theorem d4QTwoSevenFamilyInput_large :
     D4QTwoSevenFamilyInput .F4 ∧ D4QTwoSevenFamilyInput .E6 ∧ D4QTwoSevenFamilyInput .E7 ∧
       D4QTwoSevenFamilyInput .E8 ∧ D4QTwoSevenFamilyInput .twistedE6 :=
   ⟨d4QTwoSevenFamilyInput_of_not_gen4 fun S _ _ _ f hSm => GH74.Filter.t_F4_odd S 7 f
-      (by norm_num) (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hSm),
+      (by norm_num) (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hSm),
     d4QTwoSevenFamilyInput_of_not_gen4 fun S _ _ _ f hSm => GH74.Filter.t_E6_odd S 7 f
-      (by norm_num) (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hSm),
+      (by norm_num) (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hSm),
     d4QTwoSevenFamilyInput_of_not_gen4 fun S _ _ _ f hSm => GH74.Filter.t_E7_odd S 7 f
-      (by norm_num) (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hSm),
+      (by norm_num) (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hSm),
     d4QTwoSevenFamilyInput_of_not_gen4 fun S _ _ _ f hSm => GH74.Filter.t_E8_odd S 7 f
-      (by norm_num) (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hSm),
+      (by norm_num) (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hSm),
     d4QTwoSevenFamilyInput_of_not_gen4 fun S _ _ _ f hSm => GH74.Filter.t_2E6_odd S 7 f
-      (by norm_num) (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hSm)⟩
+      (by norm_num) (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hSm)⟩
 
 theorem d4QTwoSevenFamilyInput_G2 : D4QTwoSevenFamilyInput .G2 := by
   refine d4QTwoSevenFamilyInput_of_two_pow fun S _ _ _ _ m f _ hSm τ hτ _ _ _ => ?_
@@ -268,7 +272,7 @@ theorem d4QTwoSevenFamilyInput_trialityD4
       SeitzReduction.RankOne.FiveEx.exists_lieModel_PSL_of_isComponent_trialityD4_inner
         (by norm_num) (by norm_num) hadm hSm τ hτ hi D hD
     obtain ⟨-, -, h7'⟩ := SeitzReduction.LinearPilot.eq_seven_of_lieModel_PSL_three_two hDm
-      (by norm_num) (SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hDd) hDd
+      (by norm_num) (LieModel.admissible hDd) hDd
     have hf1 : f = 1 := Nat.eq_one_of_mul_eq_one_right
       (SeitzReduction.LinearPilot.SevenList.eq_one_of_seven_pow_eq_seven h7')
     subst hf1
@@ -287,7 +291,7 @@ theorem d4QTwoSevenFamilyInput_all (hcand : D4QTwoCandidateOuterInput) :
   exacts [d4QTwoSevenFamilyInput_PSL hcand, d4QTwoSevenFamilyInput_PSU hcand,
     d4QTwoSevenFamilyInput_PSp hcand, hOO, hOP, hOM, d4QTwoSevenFamilyInput_G2, hF4, hE6, hE7,
     hE8, h2E6, d4QTwoSevenFamilyInput_trialityD4 (trialityInnerTwoPartInput_of_pow (s := 4)
-      (by norm_num) (by norm_num) (by norm_num) (sixteen_dvd_seven_pow_sq_sub_one' 1)
+      (by norm_num) (by norm_num) (by norm_num) (CFSG.SeitzReduction.LinearPilot.SevenList.sixteen_dvd_seven_pow_sq_sub_one 1)
       (by norm_num) (by norm_num)),
     d4QTwoSevenFamilyInput_of_twisted (Or.inl rfl),
     d4QTwoSevenFamilyInput_of_twisted (Or.inr (Or.inr (Or.inl rfl))),
@@ -314,7 +318,7 @@ theorem d4QTwo_oddLie (h7 : ∀ t, D4QTwoSevenFamilyInput t) {S : Type} [Group S
     have h504 : Nat.card D = 504 := by
       rw [SeitzReduction.LinearPilot.card_of_lieModel_PSL_two hK]
       decide
-    have h168 := SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two hDm
+    have h168 := LieModel.card_psl_three_two hDm
     have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (center D)
     rw [h504, h168, hZD, card_bot] at hmul
     norm_num at hmul
@@ -333,11 +337,11 @@ theorem d4QTwo_sporadic {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   by_cases hi : τ ∈ (MulAut.conj : S →* MulAut S).range
   · exfalso
     obtain ⟨s, rfl⟩ := hi
-    have hinj := ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple (S := S) hna
+    have hinj := conj_injective_of_simple (G := S) hna
     have hs : orderOf s = 2 := by
       rw [← orderOf_injective _ hinj s]
       exact hτ
-    rw [SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf s] at h168
+    rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s] at h168
     rcases SeitzReduction.SporadicRefine.j2_card_centralizer e hs with hC | hC <;>
       rw [hC] at h168 <;> norm_num at h168
   · have h336 := SeitzReduction.SporadicRefine.j2_card_fixedSubgroup_outer e hτ hi
@@ -358,7 +362,7 @@ theorem d4QTwoSmallKindInput_of (hcand : D4QTwoCandidateOuterInput) :
   · exact absurd h4.1 (by norm_num)
   · obtain ⟨t, n, p, f, hp, hp2, hadm, hL⟩ := hodd'
     exact d4QTwo_oddLie (d4QTwoSevenFamilyInput_all hcand) hS hna
-      ⟨t, n, p, f, hp, hp2, hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+      ⟨t, n, p, f, hp, hp2, hadm, LieModel.of_mulEquiv
         (SeitzReduction.quotientCenterMulEquiv hZ) hL⟩ hgen hτ hD hDm hZD h2
   · obtain ⟨s, ⟨e⟩⟩ := hsp
     exact d4QTwo_sporadic hS hna ⟨s, ⟨(SeitzReduction.quotientCenterMulEquiv hZ).symm.trans e⟩⟩

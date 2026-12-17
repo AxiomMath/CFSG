@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeS6
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -111,47 +112,6 @@ theorem card_range_permHom (hΦ : CoordHyp E ω Φ)
   omega
 
 end CoordHyp
-
-theorem eq_alternatingGroup_of_card {R : Subgroup (Equiv.Perm (Fin 6))}
-    (hR : Nat.card R = 360) : R = alternatingGroup (Fin 6) := by
-  have hf : (6 : ℕ).factorial = 720 := rfl
-  have hidx : R.index = 2 := by
-    have h := R.card_mul_index
-    have h6 : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-      rw [Nat.card_perm, Nat.card_fin, hf]
-    rw [h6, hR] at h
-    omega
-  have : R.Normal := by
-    rw [Equiv.Perm.eq_alternatingGroup_of_index_eq_two hidx]
-    infer_instance
-  have hsq : ∀ x : Equiv.Perm (Fin 6), x ^ 2 ∈ R := by
-    intro x
-    have h : (x : Equiv.Perm (Fin 6) ⧸ R) ^ Nat.card (Equiv.Perm (Fin 6) ⧸ R) = 1 :=
-      pow_card_eq_one'
-    have hcard2 : Nat.card (Equiv.Perm (Fin 6) ⧸ R) = 2 := hidx
-    rw [hcard2] at h
-    have hx2 : ((x ^ 2 : Equiv.Perm (Fin 6)) : Equiv.Perm (Fin 6) ⧸ R) = 1 := by
-      rw [QuotientGroup.mk_pow]
-      exact h
-    exact (QuotientGroup.eq_one_iff (x ^ 2)).mp hx2
-  have hcyc : ∀ c : Equiv.Perm (Fin 6), c.IsThreeCycle → c ∈ R := by
-    intro c hc
-    have h3 : c ^ 3 = 1 := by
-      have := pow_orderOf_eq_one c
-      rwa [Equiv.Perm.IsThreeCycle.orderOf hc] at this
-    have h4 : (c ^ 2) ^ 2 = c := by
-      calc (c ^ 2) ^ 2 = c ^ 3 * c := by group
-        _ = c := by rw [h3, one_mul]
-    rw [← h4]
-    exact hsq (c ^ 2)
-  have hle : alternatingGroup (Fin 6) ≤ R := by
-    rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
-    intro c hc
-    exact hcyc c hc
-  have hA : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    rfl
-  exact (Subgroup.eq_of_le_of_card_ge hle (hR.trans hA.symm).le).symm
 
 namespace CoordHyp
 

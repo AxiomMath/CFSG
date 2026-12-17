@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291NilpGrp
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -32,7 +33,7 @@ theorem mem_zpowers_of_mem_sup {p : ℕ} [hp : Fact p.Prime] {x v : Y} (hx : ord
     (hwQ : w ∈ zpowers v ⊔ zpowers x) (hwL : w ∈ L) : w ∈ zpowers v := by
   have hle : zpowers v ≤ normalizer ((zpowers x : Subgroup Y) : Set Y) := by
     rw [zpowers_le]
-    refine mem_normalizer_of_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
     rw [(Commute.zpow_right (show Commute v x from hvx) j).eq, mul_inv_cancel_right]
     exact hq

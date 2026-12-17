@@ -78,12 +78,6 @@ theorem goldschmidt_map_mk {G₁ G₂ N : Subgroup D} [N.Normal] (h : IsGoldschm
     refine ⟨S.mapSurjective hπs, ?_⟩
     rw [Sylow.coe_mapSurjective, hS, hcase]
 
-omit [Finite D] in
-theorem twoResidual_le_of_pow_mem {K M : Subgroup D} (hMK : M ≤ K)
-    (hKM : K ≤ Subgroup.normalizer (M : Set D)) (hpow : ∀ x ∈ K, ∃ k : ℕ, x ^ 2 ^ k ∈ M) :
-    twoResidual K ≤ M :=
-  iInf₂_le M ⟨hMK, hKM, hpow⟩
-
 theorem le_centralizer_opResidual {A : Subgroup D} (hO2 : Open.pCore 2 D = ⊥)
     (hA : ∀ p : ℕ, p.Prime → 5 ≤ p → ∀ a ∈ Open.pCore p D, ∀ x ∈ A, x * a = a * x) :
     A ≤ Subgroup.centralizer (opResidual 3 (genFittingFitting D) : Set D) := by

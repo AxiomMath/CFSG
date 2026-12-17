@@ -15,14 +15,6 @@ section Simple
 
 variable {G : Type*} [Group G]
 
-theorem i112f_eq_bot_or_top_aux [IsSimpleGroup G] {H K : Subgroup G}
-    (h : CFSG.Open.IsSubnormal H K) : K = ⊤ → H = ⊥ ∨ H = ⊤ :=
-  fun hK => by subst hK; exact h.eq_bot_or_top
-
-theorem i112f_eq_bot_or_top_of_isSubnormal [IsSimpleGroup G] {H : Subgroup G}
-    (h : CFSG.Open.IsSubnormal H ⊤) : H = ⊥ ∨ H = ⊤ :=
-  i112f_eq_bot_or_top_aux h rfl
-
 end Simple
 
 section Center
@@ -32,7 +24,7 @@ variable {Q : Type*} [Group Q]
 theorem i112f_isElemAbelian_center {p : ℕ} {J : Subgroup Q}
     (h : IsElemAbelian p (J ⊓ Subgroup.centralizer (J : Set Q))) :
     IsElemAbelian p (Subgroup.center ↥J) := by
-  refine isElemAbelian_of_forall (fun a _ b hb => Subgroup.mem_center_iff.1 hb a) fun z hz => ?_
+  refine i227ug_isElemAbelian_of_comm_pow (fun a _ b hb => Subgroup.mem_center_iff.1 hb a) fun z hz => ?_
   apply Subtype.ext
   have hz' : (z : Q) ∈ J ⊓ Subgroup.centralizer (J : Set Q) := by
     have : (z : Q) ∈ centreIn J := by
@@ -40,10 +32,6 @@ theorem i112f_isElemAbelian_center {p : ℕ} {J : Subgroup Q}
       exact ⟨z, hz, rfl⟩
     exact this
   simpa using h.2 _ hz'
-
-theorem i112f_card_center (J : Subgroup Q) :
-    Nat.card ↥(Subgroup.center ↥J) = Nat.card ↥(J ⊓ Subgroup.centralizer (J : Set Q)) :=
-  (card_centreIn J).symm
 
 end Center
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4ConjNormDiag
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4ConjNormTop
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -39,10 +40,10 @@ theorem normalIn_inf_normalizer_of_le_sup {Q : Subgroup G} (hM : MainCounterexam
   have hXY : X ≤ Y := inf_le_inf_right _ (twoPrimeLayerIn_le J)
   have hYN : Y ≤ N := inf_le_right
   have hNJ : N ⊓ normalizer (J : Set G) ≤ normalizer (Y : Set G) := fun m hm =>
-    inf_normalizer_le_normalizer_inf J N (mem_inf.mpr ⟨(mem_inf.mp hm).2,
+    normalizer_inf_le_normalizer_inf J N (mem_inf.mpr ⟨(mem_inf.mp hm).2,
       le_normalizer (mem_inf.mp hm).1⟩)
   have hNX : N ⊓ normalizer (J : Set G) ≤ normalizer (X : Set G) := fun m hm =>
-    inf_normalizer_le_normalizer_inf _ N (mem_inf.mpr
+    normalizer_inf_le_normalizer_inf _ N (mem_inf.mpr
       ⟨normalizer_le_normalizer_twoPrimeLayerIn J (mem_inf.mp hm).2,
         le_normalizer (mem_inf.mp hm).1⟩)
   have hYX : Y ≤ normalizer (X : Set G) := fun y hy =>

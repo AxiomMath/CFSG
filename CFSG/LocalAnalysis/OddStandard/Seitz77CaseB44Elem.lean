@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB43Glue
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,7 +74,7 @@ theorem SwapPair.elem_classify {G : Type} [Group G] {A B : Subgroup G} {t : G}
     intro g hg
     apply hinj
     rw [map_mul, map_one]
-    exact mul_self_of_isElemAbelian_two hW hg
+    exact IsElemAbelian.mul_self_eq_one hW hg
   obtain ⟨E₁, E₂, h1, h2, hprod⟩ := prod_radicals_of_card hk hsq hcard'
   refine ⟨E₁, E₂, h1, h2, ?_⟩
   have hmemW : ∀ p, p ∈ E₁.prod E₂ ↔ P.psi e p ∈ W := fun p => by
@@ -85,12 +86,12 @@ theorem SwapPair.elem_classify {G : Type} [Group G] {A B : Subgroup G} {t : G}
     obtain ⟨p, hp⟩ := P.exists_psi_eq e (hWS hy)
     have hp' : p ∈ E₁.prod E₂ := (hmemW p).mpr (hp ▸ hy)
     rw [← hp, P.psi_apply]
-    refine mul_mem (mem_sup_left ?_) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)
     · exact mem_radIn.mpr ⟨e.symm p.1, by simpa using hp'.1, rfl⟩
     · exact mem_cs_iff.mpr (mem_radIn.mpr ⟨e.symm p.2, by simpa using hp'.2, rfl⟩)
   · intro hy
-    obtain ⟨o, ho, z, hz, rfl⟩ := mem_sup_of_forall_comm (O := radIn A e E₁)
-      (E := cs t (radIn A e E₂))
+    obtain ⟨o, ho, z, hz, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := radIn A e E₁)
+      (C := cs t (radIn A e E₂))
       (fun x hx y hy => P.comm x (radIn_le hx) y (P.cs_le radIn_le hy)) hy
     obtain ⟨a, ha, rfl⟩ := mem_radIn.mp ho
     obtain ⟨b, hb, hbz⟩ := mem_radIn.mp (mem_cs.mp hz)

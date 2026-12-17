@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bNorm2
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -299,13 +300,6 @@ theorem natCard_sylowSub : Nat.card sylowSub = 9 := by
   rw [natCard_of_iff sylowSub sylowList sylowList_mem mem_sylowSub_iff sylowList_nodup]
   rfl
 
-theorem factorization_443520 : (443520 : ℕ).factorization 3 = 2 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  rw [Nat.factorization_def _ Nat.prime_three]
-  have h : (443520 : ℕ) = 3 ^ 2 * 49280 := by norm_num
-  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 end M22Norm2Aux
 
 open M22Norm2Aux in
@@ -314,10 +308,10 @@ theorem norm2_M22 :
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hfac : (Nat.card CFSG.Blueprint.NativeSporadic.M22).factorization 3 = 2 := by
     rw [CFSG.Sporadic.Mathieu.card_M22]
-    exact factorization_443520
+    exact factorization_three_card
   let S : Sylow 3 CFSG.Blueprint.NativeSporadic.M22 :=
     Sylow.ofCard sylowSub (by rw [natCard_sylowSub, hfac]; norm_num)
-  refine Norm2.of_inner CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  refine Norm2.of_inner Quasithin.H13.J4.center_M22
     CFSG.Sporadic.Schreier.m22_mulAut_card S ?_
   intro B hBS _
   exact ⟨kleinSub, kleinSub_ne_bot, kleinSub_isPGroup, le_trans hBS sylowSub_le_normalizer⟩

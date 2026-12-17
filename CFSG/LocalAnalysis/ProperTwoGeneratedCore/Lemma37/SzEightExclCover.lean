@@ -17,7 +17,10 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
-public import CFSG.Walter.J1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -26,19 +29,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37
 open CFSG.ProperTwoGeneratedCore.TheoremC CFSG.ProperTwoGeneratedCore.TheoremC.BenderCover
 
 variable {J : Type} [Group J]
-
-theorem eq_one_or_eq_of_mem_zpowers_two {t g : J} (ht : orderOf t = 2)
-    (hg : g ∈ Subgroup.zpowers t) : g = 1 ∨ g = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem normal_of_le_center {N : Subgroup J} (hN : N ≤ Subgroup.center J) : N.Normal :=
-  ⟨fun n hn g => by rw [(Subgroup.mem_center_iff.mp (hN hn) g), mul_inv_cancel_right]; exact hn⟩
 
 theorem center_quotient_eq_map (hperf : commutator J = ⊤) {N : Subgroup J} [N.Normal]
     (hN : N ≤ Subgroup.center J) :
@@ -65,13 +55,6 @@ theorem center_quotient_eq_map (hperf : commutator J = ⊤) {N : Subgroup J} [N.
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N s
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp ha g]
 
-theorem commutator_quotient_eq_top (hperf : commutator J = ⊤) (N : Subgroup J) [N.Normal] :
-    commutator (J ⧸ N) = ⊤ := by
-  have h := Subgroup.map_commutator (⊤ : Subgroup J) ⊤ (QuotientGroup.mk' N)
-  rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] at h
-  rw [commutator_def, ← h, ← commutator_def, hperf,
-    Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)]
-
 variable [Finite J]
 
 theorem false_of_szModel_of_mem_center (hperf : commutator J = ⊤)
@@ -85,7 +68,7 @@ theorem false_of_szModel_of_mem_center (hperf : commutator J = ⊤)
   have hu2 : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hcccc) hcc
   set N := Subgroup.zpowers u with hNdef
   have hNZ : N ≤ Z := (Subgroup.zpowers_le).mpr huZ
-  have : N.Normal := normal_of_le_center hNZ
+  have : N.Normal := normal_of_le_center' hNZ
   have hNmem : ∀ a ∈ N, a = 1 ∨ a = u := fun a ha => eq_one_or_eq_of_mem_zpowers_two hu2 ha
   have hcenter := center_quotient_eq_map hperf hNZ
   have : (Z.map (QuotientGroup.mk' N)).Normal :=

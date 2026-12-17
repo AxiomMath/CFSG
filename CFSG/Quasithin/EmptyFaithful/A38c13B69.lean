@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E2TwoNoNStmt
 public import CFSG.Quasithin.Background.B69E22Pre
 public import CFSG.Quasithin.Background.B69Final
 public import CFSG.Quasithin.Background.B69Simple
+import CFSG.Shared.Quasithin.Background.B69Num
 
 public section
 
@@ -15,26 +16,6 @@ section Num
 open CFSG.Assembly.LowTwoRank CFSG.Timmesfeld.ClassicalOrders
 
 namespace B69
-
-theorem e22CasesNoN_fam {Γ : Type} [Group Γ] {H T M K : Subgroup Γ} (h : E2.E22CasesNoN H T M K) :
-    E22Fam ↥(E2.star M H K) := by
-  unfold E2.E22CasesNoN at h
-  dsimp only at h
-  rcases h with ⟨-, t, -, -, -, h1⟩ | ⟨-, -, h2⟩
-  · rcases h1 with ⟨n, -, h1 | h1, -⟩ | ⟨p, -, -, h1, -⟩
-    · exact Or.inl ⟨2, n, h1⟩
-    · exact Or.inr (Or.inl ⟨n, h1⟩)
-    · exact Or.inl ⟨p, 1, h1⟩
-  · rcases h2 with ⟨n, ⟨-, h2 | h2 | h2⟩, -⟩ | ⟨n, hn, h2 | h2, -⟩ | ⟨p, e, -, -, -, -, h2, -⟩ |
-        ⟨p, -, hp2, h2 | h2, -⟩
-    · exact Or.inl ⟨2, n, h2⟩
-    · exact Or.inr (Or.inl ⟨n, h2⟩)
-    · exact Or.inr (Or.inr (Or.inl ⟨n, h2⟩))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, h2⟩)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, h2⟩))))
-    · exact Or.inl ⟨p, e, h2⟩
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨p, hp2, h2.2⟩)))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨p, hp2, h2.2.1⟩)))))
 
 end B69
 
@@ -57,7 +38,7 @@ theorem exists_quotient_e22NoN
   classical
   obtain ⟨H, T, M', hmp', hHmap, hTS, hM'M, hkerH⟩ := exists_minParabolic_preimage φ hφ hmp
   have hMH : M' ≤ H := hmp'.maximal.1.le
-  have hsq : SQTKGroup ↥H := ⟨sqt_subgroup hH₀.1 H, kGroup_subgroup hH₀.2 H⟩
+  have hsq : SQTKGroup ↥H := ⟨sqt_subgroup hH₀.1 H, SectionRank.IsKGroupCat.subgroup hH₀.2 H⟩
   have hLq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hLperf : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hLq.1
   have hLnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial hLq
@@ -93,7 +74,7 @@ theorem exists_quotient_e22NoN
   have hfamK : E22Fam ↥Kh := hfam.congr e1
   have hKs : IsSimpleGroup ↥Kh := hfamK.isSimpleGroup
   have hKsn : (K.subgroupOf H).IsSubnormal :=
-    isSubnormal_subgroupOf_of_chain (subnormal_of_mem_cComp hKc)
+    IsSubnormal.subgroupOf (subnormal_of_mem_cComp hKc)
   have hKhsn : Kh.IsSubnormal := hKsn.map hfs
   let Th : Subgroup (Y ⧸ J) := (T.subgroupOf H).map f
   have hTH : T ≤ H := hmp'.isSylow.1
@@ -152,12 +133,12 @@ theorem no_component_slNoN
   rcases hn with rfl | rfl
   · have hcard : Nat.card F = 20160 := by
       rw [Nat.card_congr eFS.toEquiv]
-      exact card_statedSL_two_four hK
+      exact Open.StatedAPI.card_statedSL_four_of_card_eq_two hK
     obtain ⟨F', _, _, hF', ⟨e3⟩⟩ := hfam.exists_psl_three_four hcard
     exact not_equiv_sl_four_psl_three hK hF' (eFS.trans (statedSLEquivStatedProj hK 4)) e3
   · have hcard : Nat.card F = 9999360 := by
       rw [Nat.card_congr eFS.toEquiv]
-      exact card_statedSL_two_five hK
+      exact Open.StatedAPI.card_statedSL_five_of_card_eq_two hK
     exact hfam.card_ne hcard
 
 theorem noStrongLn_of_E22NoN

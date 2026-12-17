@@ -1,9 +1,11 @@
 module
 
-public import CFSG.Sporadic.Co1Block.TwoCCheck
 public import CFSG.Sporadic.Co1Block.CentQ
 public import CFSG.Sporadic.Co1Block.Classes
 public import CFSG.Sporadic.Co1Block.PointStab
+import Certificates.Kernel.Co1B.C2047
+import Certificates.Kernel.SporSch.Co2M.ThirdBound
+public import CFSG.Sporadic.Co1Block.TwoCCheckInputs
 
 public noncomputable section
 
@@ -90,7 +92,7 @@ theorem card_cent_le_of_stab
   rw [MulAction.index_stabilizer] at h1
   have h2 : (MulAction.orbit C (certVec 0)).ncard ≤ 264 :=
     hfix ▸ Set.ncard_le_ncard horb (Set.toFinite _)
-  have h3 := CFSG.Sporadic.Co2Schreier.card_locH3_le
+  have h3 := CertificateChecks.KernelSporSch.Co2M.card_locH3_leK
   rw [← h1]
   calc _ ≤ 1474560 * 264 := Nat.mul_le_mul (hstab.trans h3) h2
     _ = 389283840 := by norm_num
@@ -109,11 +111,11 @@ abbrev twoCE : Subgroup GL24 := brayE cG twoCD1 twoCBray
 
 theorem twoCE_le :
     twoCE ≤ GA ⊓ Subgroup.centralizer {cG} :=
-  brayE_le rep_iotaC iotaC_mem_GA twoC_cent_check
+  brayE_le rep_iotaC iotaC_mem_GA CertificateChecks.KernelCo1B.C2047.twoC_cent_check
 
 theorem card_twoCE_ge :
     389283840 ≤ Nat.card twoCE := by
-  have h := card_brayE_ge rep_iotaC twoC_cent_check
+  have h := card_brayE_ge rep_iotaC CertificateChecks.KernelCo1B.C2047.twoC_cent_check
   have hp : ∏ i ∈ Finset.range twoCVBase.length, twoCVSizes.getD i 0 = 389283840 := by
     simp only [twoCVBase, twoCVSizes, List.length_cons, List.length_nil, Finset.prod_range_succ,
       Finset.prod_range_zero]
@@ -140,8 +142,6 @@ theorem twoCQg_def (l : ℕ) :
 
 abbrev twoCQ : Subgroup GL24 := qSub twoCQg twoCQRows.length
 
-theorem twoCQRows_length : twoCQRows.length = 11 := by simp [twoCQRows, twoCQGens]
-
 theorem qRep_twoC :
     QRep twoCQRows twoCQg := by
   intro l hl
@@ -152,7 +152,7 @@ theorem qRep_twoC :
     simp only [twoCQRows, List.getD_eq_getElem?_getD, List.getElem?_map,
       List.getElem?_eq_getElem hl', Option.map_some, Option.getD_some]
   rw [e, twoCQg_def]
-  exact getD_rep (rep_strongDag rep_iotaC twoC_cent_check) MRep.one _
+  exact getD_rep (rep_strongDag rep_iotaC CertificateChecks.KernelCo1B.C2047.twoC_cent_check) MRep.one _
 
 theorem twoC_misc_parts :
     (gtBFS twoCQRows.toArray 2048).pts.size = 2048 ∧
@@ -162,30 +162,30 @@ theorem twoC_misc_parts :
       CFSG.Sporadic.Co1Schreier.Native.one) ∧
     (∀ q ∈ twoCQRows, ∀ q' ∈ twoCQRows, CFSG.Sporadic.Co1Schreier.Native.mul q q' =
       CFSG.Sporadic.Co1Schreier.Native.mul q' q) := by
-  have h := twoC_misc_check
+  have h := CertificateChecks.KernelCo1B.C2047.twoC_misc_check
   simp only [twoCMiscOf, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, -⟩, -⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
 theorem card_twoCQ :
     Nat.card twoCQ = 2048 := by
-  rw [card_Q qRep_twoC twoC_q_check, twoC_misc_parts.1]
+  rw [card_Q qRep_twoC CertificateChecks.KernelCo1B.C2047.twoC_q_check, twoC_misc_parts.1]
 
 theorem twoCQRows_mem {l : ℕ} (hl : l < 11) :
     twoCQRows.getD l CFSG.Sporadic.Co1Schreier.Native.one ∈ twoCQRows := by
-  rw [List.getD_eq_getElem _ _ (by rw [twoCQRows_length]; exact hl)]
+  rw [List.getD_eq_getElem _ _ (by rw [CertificateChecks.KernelCo1B.C2047.qRows_len]; exact hl)]
   exact List.getElem_mem _
 
 theorem twoCQg_comm_c
     {l : ℕ} (hl : l < 11) : twoCQg l * cG = cG * twoCQg l := by
-  have hr := qRep_twoC l (by rw [twoCQRows_length]; exact hl)
+  have hr := qRep_twoC l (by rw [CertificateChecks.KernelCo1B.C2047.qRows_len]; exact hl)
   exact (hr.mul rep_iotaC).eq (by
     rw [twoC_misc_parts.2.1 _ (twoCQRows_mem hl)]
     exact rep_iotaC.mul hr)
 
 theorem twoCQg_sq
     {l : ℕ} (hl : l < 11) : twoCQg l * twoCQg l = 1 := by
-  have hr := qRep_twoC l (by rw [twoCQRows_length]; exact hl)
+  have hr := qRep_twoC l (by rw [CertificateChecks.KernelCo1B.C2047.qRows_len]; exact hl)
   have h := hr.mul hr
   rw [twoC_misc_parts.2.2.1 _ (twoCQRows_mem hl)] at h
   exact h.eq MRep.one
@@ -193,14 +193,14 @@ theorem twoCQg_sq
 theorem twoCQg_comm
     {l l' : ℕ} (hl : l < 11) (hl' : l' < 11) :
     twoCQg l * twoCQg l' = twoCQg l' * twoCQg l := by
-  have hr := qRep_twoC l (by rw [twoCQRows_length]; exact hl)
-  have hr' := qRep_twoC l' (by rw [twoCQRows_length]; exact hl')
+  have hr := qRep_twoC l (by rw [CertificateChecks.KernelCo1B.C2047.qRows_len]; exact hl)
+  have hr' := qRep_twoC l' (by rw [CertificateChecks.KernelCo1B.C2047.qRows_len]; exact hl')
   exact (hr.mul hr').eq (by
     rw [twoC_misc_parts.2.2.2 _ (twoCQRows_mem hl) _ (twoCQRows_mem hl')]
     exact hr'.mul hr)
 
 theorem twoCQ_eq : twoCQ = Subgroup.closure (twoCQg '' {l | l < 11}) := by
-  simp only [twoCQ, qSub, twoCQRows_length]
+  simp only [twoCQ, qSub, CertificateChecks.KernelCo1B.C2047.qRows_len]
 
 theorem twoCQ_comm
     {q r : GL24} (hq : q ∈ twoCQ) (hr : r ∈ twoCQ) : q * r = r * q := by
@@ -251,20 +251,18 @@ theorem twoCQ_le :
 theorem twoCQ_normal :
     ∀ g ∈ GA ⊓ Subgroup.centralizer {cG}, ∀ q ∈ twoCQ, g * q * g⁻¹ ∈ twoCQ := by
   rw [← twoCE_eq]
-  exact brayE_conj_mem_Q rep_iotaC twoC_cent_check qRep_twoC twoC_q_check
-
-theorem twoCRoots_length : twoCRoots.length = 3 := rfl
+  exact brayE_conj_mem_Q rep_iotaC CertificateChecks.KernelCo1B.C2047.twoC_cent_check qRep_twoC CertificateChecks.KernelCo1B.C2047.twoC_q_check
 
 theorem twoC_tower_prod : ∏ i ∈ Finset.range twoCRoots.length, twoCCSizes.getD i 0 =
     190080 := by
-  simp only [twoCRoots_length, twoCCSizes, Finset.prod_range_succ, Finset.prod_range_zero]
+  simp only [CertificateChecks.KernelCo1B.C2047.roots_len, twoCCSizes, Finset.prod_range_succ, Finset.prod_range_zero]
   rfl
 
 theorem twoC_selfCentralizing :
     ∀ g ∈ GA ⊓ Subgroup.centralizer {cG},
     (∀ q ∈ twoCQ, g * q = q * g) → g ∈ twoCQ := by
-  obtain ⟨b, hb⟩ := exists_roots qRep_twoC twoC_q_check
-  have hT := card_mul_card_towerStab_brayE_le rep_iotaC twoC_cent_check twoC_q_check
+  obtain ⟨b, hb⟩ := exists_roots qRep_twoC CertificateChecks.KernelCo1B.C2047.twoC_q_check
+  have hT := card_mul_card_towerStab_brayE_le rep_iotaC CertificateChecks.KernelCo1B.C2047.twoC_cent_check CertificateChecks.KernelCo1B.C2047.twoC_q_check
     (fun i hi => (hb i hi).2)
   have hE : brayE cG twoCD1 twoCBray = GA ⊓ Subgroup.centralizer {cG} := twoCE_eq
   rw [twoC_tower_prod, hE, card_cent_cG] at hT

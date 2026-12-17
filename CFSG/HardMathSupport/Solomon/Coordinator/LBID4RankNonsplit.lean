@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankLast
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankCW
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -42,7 +45,7 @@ theorem exists_frame_last_nonsplit [Finite K] (hB : (polarBilin Q).Nondegenerate
     have h0 : a0 ^ 2 - a0 * a1 + a1 ^ 2 = 0 := by
       have : F0.c * (a0 ^ 2 - a0 * a1 + a1 ^ 2) = 0 := by linear_combination hN
       exact (mul_eq_zero.mp this).resolve_left F0.c_ne
-    obtain ⟨h0', h1'⟩ := EFrame.eq_zero_of_norm_eq_zero hω h0
+    obtain ⟨h0', h1'⟩ := eq_zero_of_norm_form hω h0
     apply ht0
     funext i
     fin_cases i
@@ -205,7 +208,7 @@ theorem exists_frame_last_nonsplit [Finite K] (hB : (polarBilin Q).Nondegenerate
       exact sub_eq_zero.mp this
     have hQy := hSQ y hyS
     rw [hy, EFrame.proj_apply, EFrame.q_comb] at hQy
-    obtain ⟨hs, ht⟩ := EFrame.eq_zero_of_norm_eq_zero hω
+    obtain ⟨hs, ht⟩ := eq_zero_of_norm_form hω
       ((mul_eq_zero.mp hQy).resolve_left F2.c_ne)
     rw [hy, EFrame.proj_apply, hs, ht, zero_smul, zero_smul, add_zero]
   have hSρdim := finrank_map_add_finrank_inf_ker ρ S
@@ -219,7 +222,7 @@ theorem exists_frame_last_nonsplit [Finite K] (hB : (polarBilin Q).Nondegenerate
   have hSρeq : S.map ρ = lastPlane F0 F1 F2 :=
     Submodule.eq_of_le_of_finrank_eq hSρR (by rw [hSρdim, hSdim, hRdim])
   have hpolS : ∀ y ∈ S, ∀ y' ∈ S, polar Q y y' = 0 := fun y hy y' hy' =>
-    polar_eq_zero_of_singular' hSQ hy hy'
+    polar_eq_zero_of_singular hSQ hy hy'
   have hSR : ∀ y ∈ S, y ∈ lastPlane F0 F1 F2 → y = 0 := by
     intro y hyS hyR
     refine hR y hyR fun r' hr' => ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterTransfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem comm_mem_sup_of_inner (hK₀C : K₀ ≤ centralizer (L : Set H))
     a * b * a⁻¹ * b⁻¹ ∈ L ⊔ K₀ := by
   obtain ⟨ℓ, hℓ, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer le_rfl ha
   have hbc : b * c⁻¹ * b⁻¹ ∈ centralizer (L : Set H) :=
-    conj_mem_centralizer hb ((centralizer (L : Set H)).inv_mem hc)
+    ThStd.normalizer_conj_mem_centralizer hb ((centralizer (L : Set H)).inv_mem hc)
   have hk : c * (b * c⁻¹ * b⁻¹) ∈ K₀ := by
     refine (hmul c hc _ hbc).2 ?_
     constructor

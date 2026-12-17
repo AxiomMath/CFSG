@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Seven
 public import CFSG.GF2Type.Smith1980Orth.OEight
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -17,19 +19,6 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G}
 section Linear
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-private theorem two_le_finrank_of_ne {U : Submodule (ZMod 2) V} {a b : V} (ha : a ∈ U)
-    (hb : b ∈ U) (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hab : a ≠ b) : 2 ≤ finrank (ZMod 2) U := by
-  by_contra h
-  obtain ⟨v, hv⟩ := finrank_le_one_iff.mp (by omega : finrank (ZMod 2) U ≤ 1)
-  obtain ⟨c₁, h₁⟩ := hv ⟨a, ha⟩
-  obtain ⟨c₂, h₂⟩ := hv ⟨b, hb⟩
-  have key : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  rcases key c₁ with rfl | rfl
-  · exact ha0 (by simpa using (congrArg Subtype.val h₁).symm)
-  rcases key c₂ with rfl | rfl
-  · exact hb0 (by simpa using (congrArg Subtype.val h₂).symm)
-  exact hab (by simpa using (congrArg Subtype.val h₁).symm.trans (congrArg Subtype.val h₂))
 
 end Linear
 
@@ -97,7 +86,7 @@ private theorem two_le_finrank_Pfst_inf_Psnd {σ₁ σ₂ : Vt S D.g D.t} (h₁ 
   have hβ' : D.betaV σ₂ σ₁ = 0 := by rw [D.betaV_symm]; exact hβ
   refine two_le_finrank_of_ne (a := D.coord (σ₂, 0)) (b := D.coord (0, σ₁)) ?_ ?_ ?_ ?_ ?_
   · exact ⟨D.mem_Pfst_iff.mpr ⟨σ₂, 0, hβ, by rw [zero_smul]⟩,
-      D.mem_Psnd_iff.mpr ⟨σ₂, 1, D.betaV_isAlt σ₂, by rw [one_smul, OrthoF2.vec_add_self]⟩⟩
+      D.mem_Psnd_iff.mpr ⟨σ₂, 1, D.betaV_isAlt σ₂, by rw [one_smul, f2_add_self]⟩⟩
   · exact ⟨D.mem_Pfst_iff.mpr ⟨0, 1, map_zero _, by rw [one_smul]⟩,
       D.mem_Psnd_iff.mpr ⟨σ₁, 0, hβ', by rw [zero_smul, add_zero]⟩⟩
   · exact fun h => h₂ (congrArg Prod.fst ((D.coord.map_eq_zero_iff).mp h))
@@ -125,7 +114,7 @@ private theorem two_le_finrank_Psnd_inf_Pdiag {σ₁ σ₂ : Vt S D.g D.t} (h₁
   have hβ' : D.betaV σ₂ σ₁ = 0 := by rw [D.betaV_symm]; exact hβ
   refine two_le_finrank_of_ne (a := D.coord (0, σ₂)) (b := D.coord (σ₁, σ₁)) ?_ ?_ ?_ ?_ ?_
   · exact ⟨D.mem_Psnd_iff.mpr ⟨σ₂, 0, hβ, by rw [zero_smul, add_zero]⟩,
-      D.mem_Pdiag_iff.mpr ⟨σ₂, 1, D.betaV_isAlt σ₂, by rw [one_smul, OrthoF2.vec_add_self]⟩⟩
+      D.mem_Pdiag_iff.mpr ⟨σ₂, 1, D.betaV_isAlt σ₂, by rw [one_smul, f2_add_self]⟩⟩
   · exact ⟨D.mem_Psnd_iff.mpr ⟨0, 1, map_zero _, by rw [one_smul, zero_add]⟩,
       D.mem_Pdiag_iff.mpr ⟨σ₁, 0, hβ', by rw [zero_smul, add_zero]⟩⟩
   · exact fun h => h₂ (congrArg Prod.snd ((D.coord.map_eq_zero_iff).mp h))

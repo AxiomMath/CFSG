@@ -20,7 +20,6 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9c
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
@@ -115,7 +114,7 @@ theorem gs81Step10CInput_of_diag (hN : CFTwoNilpSL2) (hD : GS81Step10CDiagInput)
   have hFK : SectionRank.IsKGroupCat ↥F := by
     rcases H₁.kOrSimple with hKG | hs
     · exact hKG.subgroup F
-    · refine isKGroupCat_of_ne_top' h.toHyp52.kProper fun htop => ?_
+    · refine EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.toHyp52.kProper fun htop => ?_
       obtain ⟨u, w, huw⟩ := h.exists_ne_commute_generalizedFitting
       have hZ : (h.a * d.z) ∈ center H := by
         rw [mem_center_iff]

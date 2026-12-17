@@ -43,7 +43,7 @@ theorem gomiChevLeviPackage_of_models (hsplit : CFSG.LieType.ChevTwo.ChevTwoMode
     GomiChevLeviPackage := by
   intro G _ _ L U P hL hZ hU hBP hPL hat
   have hC : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevTwo ↥L :=
-    CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevTwo_of_mulEquiv
+    AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hL.isChevTwo
   rcases hsplit ↥L hC with ⟨t, n, f, ht, hm⟩ | ⟨n, f, hm⟩ | he | hm
   · exact hmodel t n ht G L U P f hm hL hZ hU hBP hPL hat

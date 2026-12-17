@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.TwistedPairs.SpinMinus
 public import CFSG.ClassicalInvolution.WeakCT.TwistedAssembly
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced
 
 public section
 
@@ -24,13 +25,13 @@ omit hirr in
 theorem rLong_tv01 {k : Fin (n - 1)} (hk : k.val + 1 < n - 1) (x : F) :
     rLong n b c hk (tv 0 1 x) =
       (minusFrame n b c).longRoot (succ_ne_of_lt n hk) true false (.ofAdd x) := by
-  rw [rLong, tv01_eq_upperSL2, HypFrame.longSL2_upperSL2]
+  rw [rLong, LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2, HypFrame.longSL2_upperSL2]
 
 omit hirr in
 theorem rLong_tv10 {k : Fin (n - 1)} (hk : k.val + 1 < n - 1) (x : F) :
     rLong n b c hk (tv 1 0 x) =
       (minusFrame n b c).longRoot (succ_ne_of_lt n hk).symm true false (.ofAdd x) := by
-  rw [rLong, tv10_eq_lowerSL2, HypFrame.longSL2_lowerSL2]
+  rw [rLong, LocalAnalysis.WeakClosure81.tv_one_zero_eq_lowerSL2, HypFrame.longSL2_lowerSL2]
   rfl
 
 omit hirr in
@@ -174,7 +175,7 @@ theorem commute_rLong_shortBlock [Finite F] [Fact (∀ r : F, r ^ 2 ≠ -c + b *
 omit hirr in
 theorem wS_one_eq_weylSL2 : (wS (1 : Fˣ) : SL(2, F)) = weylSL2 1 := by
   apply Subtype.ext
-  simp only [wS, Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, weylSL2,
+  simp only [wS, Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, weylSL2,
     Matrix.mul_fin_two]
   refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;> simp

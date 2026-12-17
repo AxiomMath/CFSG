@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormal
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelModel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -113,7 +114,7 @@ theorem exists_field_transport (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0) (hd3 : 3 ≤
     have hdiag : diagonal (wK h wF) = r⁻¹ • (Hᵀ * Rm * H) := by
       rw [hHg, smul_smul, inv_mul_cancel₀ hr0, one_smul]
     rw [oQ_apply, oQ_apply, coe_diagGL, hdiag, smul_mulVec, dotProduct_smul,
-      dotProduct_transpose_mul_mul, mulVec_mulVec, hHHi, one_mulVec, Units.val_mk0, smul_eq_mul]
+      quad_congr, mulVec_mulVec, hHHi, one_mulVec, Units.val_mk0, smul_eq_mul]
   refine ⟨wF, hNF, Hg⁻¹, Units.mk0 r⁻¹ (inv_ne_zero hr0), hS, ?_⟩
   refine oκ_eq_of_left_eq (c := Units.mk0 l hl0) (by rw [transPair_right, hgσ, barPair_right]) ?_
   rw [transPair_left, barPair_left, mul_one, hgσ, map_inv, inv_inv]

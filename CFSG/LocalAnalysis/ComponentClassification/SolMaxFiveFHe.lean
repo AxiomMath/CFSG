@@ -21,7 +21,7 @@ theorem signalizerFivePumpHeldInput_holds :
   rw [hfix, sup_idem] at hJcM hJcMpc
   have hJcY : Jc ≤ M ⊓ centralizer ({t} : Set X) :=
     le_inf hJcM ((hJcJ.trans inf_le_left).trans hpair.1.2.1)
-  set D : Finset (Fin 9) := (coreImage θ he₀).supportᶜ with hDdef
+  set D : Finset (Fin 9) := (coreImage θ he₀).supportFinsetᶜ with hDdef
   have hD5 : Nat.card D = 5 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, hDdef, Finset.card_compl, Fintype.card_fin,
       hs4]

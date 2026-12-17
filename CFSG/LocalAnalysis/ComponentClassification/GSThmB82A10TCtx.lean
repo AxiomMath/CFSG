@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsL2J
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsL2Rank
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Sec8
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SideS6
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +41,7 @@ private theorem conj_mem_altOn_fixTwo {g x : Perm (Fin 10)} (hg : g * sigmaTwo =
   obtain ⟨hxA, hxS⟩ := mem_altOn.mp hx
   refine mem_altOn.mpr
     ⟨(inferInstance : (alternatingGroup (Fin 10)).Normal).conj_mem x hxA g, ?_⟩
-  rw [Perm.support_conj]
+  rw [Perm.supportFinset_conj]
   intro j hj
   obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
   exact (A10Side.mem_fixTwo_iff_of_commute hg i).mpr (hxS hi)
@@ -60,7 +62,7 @@ private theorem exists_normal_emb (s : Setting2 X)
     intro g hg
     have hg' : φ g * sigmaTwo = sigmaTwo * φ g := by
       rw [← hφι, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hg]
-    refine Eight2.mem_normalizer_of_conj_mem_fin fun j hj => ?_
+    refine mem_normalizer_of_forall fun j hj => ?_
     have h1 : φ (g * j * g⁻¹) ∈ s.sec.J.map φ := by
       rw [hJφ, map_mul, map_mul, map_inv]
       exact conj_mem_altOn_fixTwo hg' (hJφ ▸ mem_map_of_mem φ hj)
@@ -195,8 +197,8 @@ theorem φ_z : c.φ ⟨c.Z.z, c.z_mem_secSub⟩ = z0 := by
     rw [hw, ← map_mul, ← map_mul]
     exact congrArg c.φ (Subtype.ext hzv)
   have hE := (mem_centralizer_U0_iff w).mp hcent
-  have hcard : w.support.card = 4 := by
-    rw [hw, c.φ_z_eq, Perm.card_support_conj]
+  have hcard : w.supportFinset.card = 4 := by
+    rw [hw, c.φ_z_eq, Perm.card_supportFinset_conj]
     exact card_support_sigmaTwo
   have hne : w ≠ sigmaTwo := by
     intro h
@@ -362,7 +364,7 @@ theorem map_J0 :
 
 theorem Jstar0_le_Lay : conjugate (c.s.h.secJ0 c.s.y) c.s.t ≤ Seven.Lay c.s.h c.s.y := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h := mul_mem (mul_mem (inv_mem c.htL) (c.secJ0_le_Lay hx)) c.htL
   rwa [show c.s.t⁻¹ * (c.s.t * x * c.s.t⁻¹) * c.s.t = x by group] at h
 
@@ -372,9 +374,9 @@ theorem map_Jstar0 : ((conjugate (c.s.h.secJ0 c.s.y) c.s.t).subgroupOf
   have h1 : (conjugate (c.s.h.secJ0 c.s.y) c.s.t).subgroupOf (c.s.h.secSub c.s.y) =
       conjugate ((c.s.h.secJ0 c.s.y).subgroupOf (c.s.h.secSub c.s.y)) ⟨c.s.t, c.s.t_H⟩ := by
     ext w
-    rw [mem_subgroupOf, mem_conjugate_iff, mem_conjugate_iff, mem_subgroupOf]
+    rw [mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj, mem_subgroupOf]
     rfl
-  rw [h1, map_conjugate', c.map_J0, ← hT]
+  rw [h1, GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', c.map_J0, ← hT]
   have h2 : T * z0 * T⁻¹ = sigmaTwo := c.φ_t_conj.2
   have hz : T⁻¹ * sigmaTwo * T = z0 := by
     rw [← h2]
@@ -389,8 +391,8 @@ theorem map_Jstar0 : ((conjugate (c.s.h.secJ0 c.s.y) c.s.t).subgroupOf
   have hsign : sign (T * x * T⁻¹) = sign x := by
     rw [map_mul, map_mul, map_inv, mul_comm (sign T) (sign x), mul_assoc, mul_inv_cancel,
       mul_one]
-  rw [mem_conjugate_iff, mem_altOn, mem_altOn, mem_alternatingGroup, mem_alternatingGroup, hsign,
-    Perm.support_conj]
+  rw [SolAltLit.mem_conjugate_iff_conj, mem_altOn, mem_altOn, mem_alternatingGroup, mem_alternatingGroup, hsign,
+    Perm.supportFinset_conj]
   refine and_congr Iff.rfl ⟨fun h i hi => (key i).mp (h (Finset.mem_map_of_mem _ hi)),
     fun h j hj => ?_⟩
   obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
@@ -409,7 +411,7 @@ theorem isPComponent_Jstar0 : conjugate (c.s.h.secJ0 c.s.y) c.s.t ≤
       centralizer (c.s.h.secB0 c.s.y : Set X)) c.s.t =
       centralizer ({c.Z.z} : Set X) ⊓ centralizer (c.s.h.secB0 c.s.y : Set X) := by
     ext x
-    rw [mem_conjugate_iff, mem_inf, mem_inf, mem_centralizer_singleton_iff,
+    rw [SolAltLit.mem_conjugate_iff_conj, mem_inf, mem_inf, mem_centralizer_singleton_iff,
       mem_centralizer_singleton_iff]
     have hB : c.s.t * x * c.s.t⁻¹ ∈ centralizer (c.s.h.secB0 c.s.y : Set X) ↔
         x ∈ centralizer (c.s.h.secB0 c.s.y : Set X) := by
@@ -488,13 +490,13 @@ include c in
 theorem kGroup_normalizer {F : Subgroup X} (hF1 : F ≠ ⊥) (hF2 : IsPGroup 2 F) :
     SectionRank.IsKGroupCat ↥(normalizer (F : Set X)) := by
   have := c.s.isSimpleGroup
-  exact isKGroupCat_of_ne_top' c.s.kProper (normalizer_ne_top_of_simple c.s.nonab hF1 hF2)
+  exact EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux c.s.kProper (normalizer_ne_top_of_simple c.s.nonab hF1 hF2)
 
 include c in
 theorem kGroup_centralizer {F : Subgroup X} (hF1 : F ≠ ⊥) (hF2 : IsPGroup 2 F) :
     SectionRank.IsKGroupCat ↥(centralizer (F : Set X)) := by
   have := c.s.isSimpleGroup
-  refine isKGroupCat_of_ne_top' c.s.kProper fun htop =>
+  refine EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux c.s.kProper fun htop =>
     normalizer_ne_top_of_simple c.s.nonab hF1 hF2 (eq_top_iff.mpr ?_)
   rw [← htop]
   exact centralizer_le_normalizer _

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
 public import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,7 +51,7 @@ theorem stdPinnedSz_stable (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
       _ = MulAut.conj g * szFieldAut a K τ * (MulAut.conj g)⁻¹ := by rw [h1]; group
   refine ⟨⟨fun d hd α => ?_⟩, ?_, ?_, ?_⟩
   · obtain ⟨y, rfl⟩ := hd
-    exact ⟨α y, (mul_mulAutConj_mul_inv α y).symm⟩
+    exact ⟨α y, (Fischer.mul_conj_mul_inv α y).symm⟩
   · rintro α _ ⟨τ, rfl⟩ h1
     obtain ⟨g, hg⟩ := hconj α
     exact ⟨szFieldAut a K τ, ⟨τ, rfl⟩, h1, MulAut.conj g, ⟨g, rfl⟩, hg τ⟩

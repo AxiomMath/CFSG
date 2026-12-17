@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32ACSkPfH
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
 public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -55,7 +56,7 @@ theorem two_le_pRank_psl34 [Finite K] (hK : Nat.card K = 2 ^ 2) :
     intro n
     rw [Matrix.SpecialLinearGroup.coe_pow, hD, KG22.coe_diag3, diagonal_pow, diagonal_apply_eq]
     simp
-  refine CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_of_gens (x := proj 3 K D)
+  refine SectionRank.two_le_pRank_top_of_commute (x := proj 3 K D)
     (y := proj 3 K (cyc3 K)) ?_ ?_ ?_ ?_ ?_
   · rw [← map_pow]
     have : D ^ 3 = 1 := by

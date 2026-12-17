@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.CTP.StdDescent
 public import CFSG.RankThree.PartOne.CTP.StdRigid
 public import CFSG.RankThree.PartOne.CTP.IStd
 public import CFSG.RankThree.PartOne.CTP.StdData
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,18 +33,6 @@ theorem isPerfect_unitarySU_three_of_two_le (h : UnitaryFieldData 2 e K) (he : 2
   have h1 := isPerfect_gramSU_one h (le_refl 3) hq
   rw [unitarySU_eq_gramSU h 3]
   exact h1
-
-theorem four_le_two_pow {e : ℕ} (he : 2 ≤ e) : 4 ≤ 2 ^ e :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
-
-theorem glAut_subfieldGL_fix {σ : K ≃+* K} {n : ℕ} (g : GL (Fin n) (fixSubfield σ)) :
-    glAut σ (subfieldGL (fixSubfield σ) n g) = subfieldGL (fixSubfield σ) n g := by
-  apply Units.ext
-  rw [coe_glAut, coe_subfieldGL]
-  ext i j
-  simp only [Matrix.map_apply, Subfield.coe_subtype]
-  exact (g i j).2
 
 end Helpers
 
@@ -89,10 +79,6 @@ theorem tr_eq_map {H₀ H : Type} [Group H₀] [Group H] {Ψ : ↥I →* H} (ι 
     · rw [hψ' x, hx]
 
 end Transport
-
-theorem mem_map_conj_iff {H : Type} [Group H] (S : Subgroup H) (A y : H) :
-    y ∈ S.map (MulAut.conj A).toMonoidHom ↔ A⁻¹ * y * A ∈ S :=
-  Equivariance.mem_conjBy
 
 section Recoord
 
@@ -293,10 +279,10 @@ theorem exists_stdData (hGA : CFSG.Open.GriessAllModelsStatement)
   have hαφ : ∀ x : ↥K, α (φ x) = ψ x := fun x => by simp [α]
   have hiffJ : ∀ (a b : Fin 3) (hab : a ≠ b) (x : ↥K), (x : G) ∈ J a b ↔ ψ' x ∈ blk h₀ hab := by
     intro a b hab x
-    rw [(hJ a b hab).2 x, hAblk a b hab (φ x), hαφ, mem_map_conj_iff]
+    rw [(hJ a b hab).2 x, hAblk a b hab (φ x), hαφ, gamma_le_of_le_lift_aux_mem_map_conj]
   have hiffB : ∀ x : ↥K, (x : G) ∈ BK ↔ ψ' x ∈ torusSU 5 3 K₀ := by
     intro x
-    rw [hBK x, hAtor (φ x), hαφ, mem_map_conj_iff]
+    rw [hBK x, hAtor (φ x), hαφ, gamma_le_of_le_lift_aux_mem_map_conj]
   have trK : tr I Ψ K = (unitarySU 2 f₀ K₀ 3).map (subfieldGL K₀ 3) :=
     tr_eq_map (subfieldGL K₀ 3) cfg.K_le le_rfl ψ' hψ' hsurj le_rfl
       (fun x => ⟨fun _ => hψ'U x, fun _ => x.2⟩)

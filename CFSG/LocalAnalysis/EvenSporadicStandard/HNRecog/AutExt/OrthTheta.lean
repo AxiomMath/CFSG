@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.OrthFin
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,16 +10,12 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 
 open Equiv Equiv.Perm
 
-private lemma zmod2_eq_one_of_ne_zero (a : ZMod 2) (ha : a ≠ 0) : a = 1 := by
-  revert a
-  decide +kernel
-
 private lemma sum_one_fin5 : (∑ _i : Fin 5, (1 : ZMod 2)) = 1 := by
   decide +kernel
 
 private lemma fv5Even_add_one {f : Fv5} (hf : ¬ Fv5Even f) : Fv5Even (f + fv5One) := by
   have hf' : (∑ i, f i) ≠ 0 := hf
-  have h1 : (∑ i, f i) = 1 := zmod2_eq_one_of_ne_zero _ hf'
+  have h1 : (∑ i, f i) = 1 := zmod2_eq_one _ hf'
   have hsum : (∑ i, (f + fv5One) i) = 1 + 1 := by
     simp only [Pi.add_apply, fv5One]
     rw [Finset.sum_add_distrib, sum_one_fin5, h1]

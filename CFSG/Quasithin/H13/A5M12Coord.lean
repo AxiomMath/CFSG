@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HMathieuCode
 public import CFSG.Quasithin.Vol2.Ch10SecQ1M12
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,7 +62,7 @@ theorem projY_eq_zero_iff (u : Fin 11 → ZMod 2) : projY u = 0 ↔ u = 0 ∨ u 
     have hk : ∀ k : Fin 10, u k.succ = u 0 * dY k.succ := fun k => by
       have := congrFun h k
       rw [projY_apply, Pi.zero_apply] at this
-      exact zmod2_eq_of_add this
+      exact zmod2_eq_of_add_eq_zero this
     rcases zmod2_cases (u 0) with h0 | h0
     · left
       funext i
@@ -153,7 +154,7 @@ theorem mem_denomY_iff_toAdd (m : G6.PermMod 24) :
     rfl
   ker_iff m hm := by
     change Multiplicative.ofAdd (κC12 (Multiplicative.toAdd m)) = 1 ↔ _
-    rw [mem_denomY_iff_toAdd, ← κC12_eq_zero_iff ((H.Mathieu.mem_golayC_iff m).1 hm)]
+    rw [mem_denomY_iff_toAdd, ← κC12_eq_zero_iff ((H158N.mem_golay_iff' m).1 hm)]
     exact ⟨fun h => congrArg Multiplicative.toAdd h, fun h => congrArg Multiplicative.ofAdd h⟩
 
 @[expose] def m24Pair : Subgroup (Equiv.Perm (Fin 24)) where

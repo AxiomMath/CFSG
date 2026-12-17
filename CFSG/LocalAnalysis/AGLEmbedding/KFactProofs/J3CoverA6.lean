@@ -8,12 +8,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3CoverOver
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3SylowPrim
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3SylowGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3Sylow
-public import Certificates.Certificate9465
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
@@ -33,6 +31,7 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import Certificates.Kernel.J3Coset.Model
 
 public section
 
@@ -64,13 +63,6 @@ theorem isSolvable_normalizer_of_facts {J : Type} [Group J] [Finite J] {T : Subg
   have : Group.IsSolvable (N ⧸ T.subgroupOf N) := inferInstance
   exact Group.isSolvable_of_subgroup_quotient (T.subgroupOf N)
 
-theorem cover_check : ∀ (J : Type) [Group J] [Finite J],
-    Nonempty (J ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) → IsSimpleGroup J →
-      Nat.card J = 50232960 → (∃ x d₁ d₂ g u : J, CoverData x d₁ d₂ g u) ∧
-        ∀ T : Sylow 3 J, ∀ K : Subgroup J, (T : Subgroup J) ≤ K →
-          K ≤ Subgroup.normalizer ((T : Subgroup J) : Set J) ∨ K = ⊤ :=
-  Certificates.certificate9465
-
 theorem j3CoverFacts
     (J : Type) [Group J] [Finite J]
     (hJ : Nonempty (J ≃* (TauCeti.CFSGIndex.sporadic .J3).Group)) :
@@ -85,7 +77,7 @@ theorem j3CoverFacts
   have hsimple : IsSimpleGroup J := MulEquiv.isSimpleGroup (H := Blueprint.NativeSporadic.J3) f
   have hJcard : Nat.card J = 50232960 := by
     rw [Nat.card_congr f.toEquiv]; exact CFSG.Sporadic.J3.card_J3
-  exact cover_check J ⟨eJ⟩ hsimple hJcard
+  exact CertificateChecks.KernelJ3C.fact9465 J ⟨eJ⟩ hsimple hJcard
 
 theorem kFactJ3CoverA6 :
     KFactJ3CoverA6 := by

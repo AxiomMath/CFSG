@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 

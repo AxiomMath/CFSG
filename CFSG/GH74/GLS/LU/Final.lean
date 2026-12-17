@@ -45,10 +45,6 @@ theorem ordTwistedA_three_le_natCard_of_lieModel_psu {G₀ : Type} [Group G₀] 
   · omega
   · omega
 
-theorem isQuasisimple_of_mulEquiv_aux {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.IsQuasisimple A) : CFSG.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
 theorem eq_top_of_normalizer_ge_centralizer {G : Type} [Group G] [Finite G] (hG : IsSimpleGroup G)
     {z : G} {G0 : Subgroup G} (hq : CFSG.IsQuasisimple ↥G0)
     (hCN : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (G0 : Set G))
@@ -84,7 +80,7 @@ theorem eq_top_of_normalizer_ge_centralizer {G : Type} [Group G] [Finite G] (hG 
     have hnormM : (G0.subgroupOf M).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hG0M).mpr (hM0M' ▸ le_refl _)
     have hcomp : CFSG.IsComponent (G0.subgroupOf M) :=
-      ⟨isQuasisimple_of_mulEquiv_aux (Subgroup.subgroupOfEquivOfLe hG0M).symm hq,
+      ⟨LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hG0M).symm hq,
         hnormM.isSubnormal⟩
     have hle : G0.subgroupOf M ≤ CFSG.generalizedFitting ↥M :=
       le_trans (le_sSup hcomp : G0.subgroupOf M ≤ CFSG.layer ↥M) le_sup_right

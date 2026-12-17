@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -64,36 +65,6 @@ namespace CFSG.Glauberman
 variable {G : Type*} [Group G]
 
 /-! ## Local copies of non-exported infrastructure -/
-
-/-- The normalizer of a subgroup normalizes its centralizer: `N_G(R) ≤ N_G(C_G(R))`.
-(Re-derivation of the non-exported `normalizer_le_normalizer_centralizer` from
-`FeitThompson/PCore/CentralizerControl.lean`.) -/
-private lemma normalizer_le_normalizer_centralizer (R : Subgroup G) :
-    Subgroup.normalizer (R : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (R : Set G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro r hr
-    have hrn : n⁻¹ * r * n ∈ R := by
-      simpa using
-        (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (R : Set G)).inv_mem hn) _).1 hr
-    have hcomm : (n⁻¹ * r * n) * c = c * (n⁻¹ * r * n) := hc _ hrn
-    have hcomm' := congrArg (fun x : G => n * x * n⁻¹) hcomm
-    simpa [mul_assoc] using hcomm'
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro r hr
-    have hrn : n * r * n⁻¹ ∈ R :=
-      (Subgroup.mem_normalizer_iff.mp hn _).1 hr
-    have hcomm :
-        (n * r * n⁻¹) * (n * c * n⁻¹) = (n * c * n⁻¹) * (n * r * n⁻¹) :=
-      hc _ hrn
-    have hcomm' := congrArg (fun x : G => n⁻¹ * x * n) hcomm
-    simpa [mul_assoc] using hcomm'
 
 /-- The image of `O_p(G)` under a surjective homomorphism is contained in `O_p(H)`.
 (Re-derivation of the non-exported `pCore_map_le_pCore_of_surjective` from
@@ -188,7 +159,7 @@ private theorem pStableLocal_congr_forward {G G' : Type*} [Group G] [Group G'] (
   have : (C.subgroupOf N).Normal := by
     have hCN : C ≤ N := by simpa [C, N] using (centralizer_le_normalizer (G := G) P)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (H := C) (K := N) hCN).2
-      (normalizer_le_normalizer_centralizer (G := G) P)
+      (normalizer_le_centralizer_normalizer (G := G) P)
   have hconcl : QuotientGroup.mk' (C.subgroupOf N) ⟨x, hxN⟩ ∈
       pCore p (N ⧸ C.subgroupOf N) :=
     h P hPp hnorm x hxN hcomm
@@ -197,7 +168,7 @@ private theorem pStableLocal_congr_forward {G G' : Type*} [Group G] [Group G'] (
   have : (C'.subgroupOf N').Normal := by
     have hC'N' : C' ≤ N' := by simpa [C', N'] using (centralizer_le_normalizer (G := G') P')
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (H := C') (K := N') hC'N').2
-      (normalizer_le_normalizer_centralizer (G := G') P')
+      (normalizer_le_centralizer_normalizer (G := G') P')
   have hNmap : N.map e.toMonoidHom = N' := by
     rw [Subgroup.map_equiv_normalizer_eq, hPmap]
   have hCmap : C.map e.toMonoidHom = C' := by
@@ -557,7 +528,7 @@ public theorem lemma7_2_local {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p
   have : (C0.subgroupOf N0).Normal := by
     have hC0N0 : C0 ≤ N0 := by simpa [C0, N0] using (centralizer_le_normalizer (G := G) P0G)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (H := C0) (K := N0) hC0N0).2
-      (normalizer_le_normalizer_centralizer (G := G) P0G)
+      (normalizer_le_centralizer_normalizer (G := G) P0G)
   have hconcl0 : QuotientGroup.mk' (C0.subgroupOf N0) ⟨x, hxN⟩ ∈
       pCore p (N0 ⧸ C0.subgroupOf N0) :=
     hstabLocal P0G hP0p hMQ0_normal x hxN hcomm0
@@ -568,7 +539,7 @@ public theorem lemma7_2_local {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p
     have hCbarNbar : Cbar ≤ Nbar := by
       simpa [Cbar, Nbar] using (centralizer_le_normalizer (G := G ⧸ M) Pbar)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (H := Cbar) (K := Nbar) hCbarNbar).2
-      (normalizer_le_normalizer_centralizer (G := G ⧸ M) Pbar)
+      (normalizer_le_centralizer_normalizer (G := G ⧸ M) Pbar)
   have himage :
       ((fun a : G => q a) '' (P0G : Set G)) = ((P0G.map q : Subgroup (G ⧸ M)) : Set (G ⧸ M)) := by
     ext x
@@ -619,7 +590,7 @@ public theorem lemma7_2_local {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p
     QuotientGroup.map (N := C0.subgroupOf N0) (M := Cbar.subgroupOf Nbar) qN0 hC0_le_comap
   have hphi_surj : Function.Surjective phi := by
     intro y
-    refine Quotient.inductionOn' y ?_
+    refine Quotient.inductionOn y ?_
     intro z
     rcases hqN0_surj z with ⟨x, rfl⟩
     refine ⟨QuotientGroup.mk' (C0.subgroupOf N0) x, ?_⟩

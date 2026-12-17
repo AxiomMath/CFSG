@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S510Chain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem zm_le_centralizer_zm_of_dist (hyp : Hyp20 X) (hb : 0 < critDist X) {x y 
 theorem mem_stabCenter_of_reflect {x y z : Vtx X} {c w : X.Universal} (hc : c ∈ stab X x)
     (hcy : c • y = z) (hwx : w ∈ stabCenter X x) (hwy : w ∈ stabCenter X y) :
     w ∈ stabCenter X z := by
-  rw [← hcy, stabCenter_smul, mem_map_conj]
+  rw [← hcy, stabCenter_smul, mem_map_conj_iff']
   have hcw : c * w = w * c := commute_of_mem_stabCenter hwx hc
   have e : c⁻¹ * w * c = w := by
     calc c⁻¹ * w * c = c⁻¹ * (c * w) := by rw [hcw, mul_assoc]

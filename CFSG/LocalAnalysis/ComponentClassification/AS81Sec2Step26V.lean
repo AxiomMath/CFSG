@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step27
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2SCoord
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step25
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -293,27 +299,6 @@ theorem abelConj_congr {a b : G} (ha : a ∈ normalizer (S : Set G))
   subst hab
   rfl
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have h1 := relIndex_mul_card (A.subgroupOf N) (B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := relIndex_mul_card (A.subgroupOf N) (B.subgroupOf N)
-  rw [relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
-
 @[expose] noncomputable def coordProd (q : Fin 5 → Group.Abelianization ↥S) (v : Fin 5 → ZMod 2) :
     Group.Abelianization ↥S :=
   ∏ i, q i ^ (v i).val
@@ -590,7 +575,7 @@ theorem card_coordRange : Nat.card (coordRange hS q) = 16 := by
 include hall in
 theorem card_summand : Nat.card (summand hS q) = 16 * Nat.card Z := by
   rw [summand, Subgroup.card_map_of_injective S.subtype_injective,
-    CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.card_comap_of_surjective
+    FeitThompson.natCard_comap_of_surjective
       (f := Group.Abelianization.of) (fun x => QuotientGroup.mk_surjective x),
     card_coordRange hS hker hall,
     Group.Abelianization.ker_of]
@@ -695,7 +680,7 @@ theorem mem_sec2Z_of_commute_inf {a : G} (ha : a ∈ E ⊓ A)
     have h1 := hc b hb
     calc b * a = (a * b * a⁻¹ * b⁻¹)⁻¹ * a * b := by group
       _ = a * b := by rw [h1, inv_one, one_mul]
-  refine ⟨ha.2, mem_sup_left ha.1, mem_centralizer_iff.mpr fun t ht => ?_⟩
+  refine ⟨ha.2, Subgroup.mem_sup_left ha.1, mem_centralizer_iff.mpr fun t ht => ?_⟩
   exact (mem_centralizer_singleton_iff.mp (hle ht))
 
 theorem inv_mul_conj_mem_of_xi {u ξ : G} (huA : u ∈ A ⊓ normalizer (sec2S A R E F : Set G))
@@ -985,7 +970,7 @@ theorem exists_sec2Xi : ∃ ξ g₀ : G, ξ ∈ normalizer (sec2S A R E F : Set 
 theorem mem_normalizer_inf_of_mem_sec2H {w : G} (hw : w ∈ sec2H E F)
     (hwE : w ∈ normalizer (E : Set G)) : w ∈ normalizer ((E ⊓ A : Subgroup G) : Set G) := by
   have hwPS : w ∈ normalizer ((sec2P E ⊔ sec2S A R E F : Subgroup G) : Set G) :=
-    mem_normalizer_sup (Sec2.normalizer_le_normalizer_sec2P E hwE)
+    mem_normalizer_sup_of_mem (Sec2.normalizer_le_normalizer_sec2P E hwE)
       (sec2H_le_normalizer_sec2S h11 hE16 hF hL hodd hw)
   rw [← centralizerMod_sec2P_sup_eq h11 hE16 hF hL hodd hx hxS hh hhS h4 h4']
   exact Sec2.mem_normalizer_centralizerMod hwPS hwPS
@@ -1190,7 +1175,7 @@ theorem mem_sec2Z_of_forall_mem_sec2H {s : G} (hs : s ∈ sec2S A R E F)
   have hPSH : sec2P E ⊔ sec2S A R E F ≤ sec2H E F := sup_le le_sup_left (sec2S_le_sec2H hF)
   have hEA : s ∈ E ⊓ A := by
     rw [← centralizerMod_sec2P_sup_eq h11 hE16 hF hL hodd hx hxS hh hhS h4 h4']
-    exact ⟨mem_sup_right hs, hSZ hs, fun y hy => hmod y (hPSH hy)⟩
+    exact ⟨Subgroup.mem_sup_right hs, hSZ hs, fun y hy => hmod y (hPSH hy)⟩
   have hhS' : h ∉ sec2S A R F E := by rwa [hSc]
   have hxS' : x ∉ sec2S A R F E := by rwa [hSc]
   have hFA : s ∈ F ⊓ A := by
@@ -1198,7 +1183,7 @@ theorem mem_sec2Z_of_forall_mem_sec2H {s : G} (hs : s ∈ sec2S A R E F)
       hZc]
     have hPSH' : sec2P F ⊔ sec2S A R E F ≤ sec2H E F := sup_le le_sup_right (sec2S_le_sec2H hF)
     have hSZ' : sec2S A R E F ≤ normalizer (sec2Z A E F : Set G) := hSZ
-    exact ⟨mem_sup_right hs, hSZ' hs, fun y hy => hmod y (hPSH' hy)⟩
+    exact ⟨Subgroup.mem_sup_right hs, hSZ' hs, fun y hy => hmod y (hPSH' hy)⟩
   rw [hF.sec2Z_eq]
   exact ⟨⟨hEA.1, hFA.1⟩, hEA.2⟩
 
@@ -1445,11 +1430,11 @@ theorem exists_sec2V : ∃ φ : ↥(sec2H E F) →* alternatingGroup (Fin 5),
   have hS₂card := Sec2.card_summand hS hker hall
   have hS₃card := Sec2.card_summand hS hker' hall'
   have hnorm : S₃ ≤ normalizer (S₂ : Set G) := fun b hb =>
-    Sec2.mem_normalizer_of_forall_conj_mem fun a ha => by
+    mem_normalizer_of_forall_conj_mem fun a ha => by
       have e : b * a * b⁻¹ = (b * a * b⁻¹ * a⁻¹) * a := by group
       rw [e]
       exact mul_mem (hP₂.1 (hS.comm_mem (hP₃.2.1 hb) (hP₂.2.1 ha))) ha
-  have hcard := Sec2.card_sup_mul_card_inf hnorm
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   rw [hinf, hS₂card, hS₃card, hF.card_sec2Z hodd] at hcard
   have hsup : S₂ ⊔ S₃ = sec2S A R E F := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hP₂.2.1 hP₃.2.1) ?_

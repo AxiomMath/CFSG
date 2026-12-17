@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.NormalizerD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SL7V8Facts
 public import CFSG.LargeExtraspecial.S45QLin
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -79,15 +84,6 @@ private theorem psiPre_val (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : T
     thV t (psiPre H W W2 hD h4 a) = (a : G) :=
   (Classical.choose_spec (H.thV_surj W W2 hD (hsqOf H W W2 hD h4) a a.2)).2
 
-private theorem thV_inv (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)
-    (hD : DHyp A Aa t D) {v : G} (hv : v ∈ omega1 D hD.comm) : thV t v⁻¹ = (thV t v)⁻¹ := by
-  have hv' : v⁻¹ ∈ omega1 D hD.comm := (omega1 D hD.comm).inv_mem hv
-  have h := H.thV_mul W W2 hD hv' hv
-  have h1 : thV t (v⁻¹ * v) = 1 := by simp [thV]
-  rw [h1] at h
-  have h2 : thV t v⁻¹ * thV t v * (thV t v)⁻¹ = (thV t v)⁻¹ := by rw [h.symm, one_mul]
-  rwa [mul_assoc, mul_inv_cancel, mul_one] at h2
-
 private theorem phiFun_wd (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)
     (hD : DHyp A Aa t D) (h4 : ∀ d ∈ D, d ^ 4 = 1) {g : G} (hg : g ∈ normalizer (D : Set G))
     {v w : G} (hv : v ∈ omega1 D hD.comm) (hw : w ∈ omega1 D hD.comm) (hvw : thV t v = thV t w) :
@@ -99,7 +95,7 @@ private theorem phiFun_wd (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : Th
     (omega1 D hD.comm).mul_mem ((omega1 D hD.comm).inv_mem hv) hw
   have hψ : thV t (v⁻¹ * w) = 1 := by
     rw [H.thV_mul W W2 hD ((omega1 D hD.comm).inv_mem hv) hw,
-      thV_inv H W W2 hD hv, hvw, inv_mul_cancel]
+      ThCyc.thV_inv H W W2 hD hv, hvw, inv_mul_cancel]
   have hA : v⁻¹ * w ∈ A := (H.thV_eq_one_iff W W2 hD hvwV).1 hψ
   have hgA' : g * (v⁻¹ * w) * g⁻¹ ∈ A := (mem_normalizer_iff.1 hgA (v⁻¹ * w)).1 hA
   have hgA'' : g * (v⁻¹ * w) * g⁻¹ ∈ omega1 D hD.comm :=
@@ -268,7 +264,7 @@ private theorem phiAut_eq_one_iff (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
       exact hφ.symm.trans hthis
     have h1 : thV t (v⁻¹ * (g * v * g⁻¹)) = 1 := by
       rw [H.thV_mul W W2 hD ((omega1 D hD.comm).inv_mem hv) hvV,
-        thV_inv H W W2 hD hv, heq, inv_mul_cancel]
+        ThCyc.thV_inv H W W2 hD hv, heq, inv_mul_cancel]
     exact (H.thV_eq_one_iff W W2 hD ((omega1 D hD.comm).mul_mem
       ((omega1 D hD.comm).inv_mem hv) hvV)).1 h1
   · intro h
@@ -296,7 +292,7 @@ private theorem phiAut_eq_one_iff (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
         (H.thV_eq_one_iff W W2 hD ((omega1 D hD.comm).mul_mem
           ((omega1 D hD.comm).inv_mem hv) hgeV)).2 h2
       rw [H.thV_mul W W2 hD ((omega1 D hD.comm).inv_mem hv) hgeV,
-        thV_inv H W W2 hD hv] at h3
+        ThCyc.thV_inv H W W2 hD hv] at h3
       calc thV t (g * psiPre H W W2 hD h4 a * g⁻¹)
           = thV t (psiPre H W W2 hD h4 a) *
               ((thV t (psiPre H W W2 hD h4 a))⁻¹ *
@@ -346,16 +342,6 @@ private theorem normInL_le_normalizer_centralizer :
     (fun p hp => by
       have h := conj_mem_centralizer ((normInL L A).inv_mem hn) hp
       simpa using h))
-
-private theorem B_le_normInL (W : ThLocalIn L S A B z) : B ≤ normInL L A := by
-  intro x hx
-  refine mem_normInL.2 ⟨W.B_le hx, fun a ha => ?_⟩
-  have hc := (W.mem_B_iff x (W.B_le hx)).1 hx a ha
-  have hxa : x * a * x⁻¹ = a := by
-    calc x * a * x⁻¹ = (a * x) * x⁻¹ := by rw [hc]
-      _ = a := by group
-  rw [hxa]
-  exact ha
 
 private theorem B_le_normalizer_D (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) : B ≤ normalizer (D : Set G) :=
@@ -589,7 +575,7 @@ private theorem card_inf_centralizer_t_eq (H : ThCyc G L R t) (W : ThLocalIn L S
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxN, hxt⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hxt
-    rcases zpow_eq_one_or_self H.sq_t k with h | h
+    rcases rankBound_zpow_cases H.sq_t k with h | h
     · rw [h]
       exact one_mem _
     · exfalso
@@ -600,7 +586,7 @@ private theorem card_inf_centralizer_t_eq (H : ThCyc G L R t) (W : ThLocalIn L S
       have h2 := H.order_two
       rw [ht1, orderOf_one] at h2
       omega
-  rw [natCard_sup_of_commute hcomm hdisj, Nat.card_zpowers, H.order_two,
+  rw [card_sup_eq_mul hcomm hdisj, Nat.card_zpowers, H.order_two,
     card_normInL_eq H W W2 hD h4, W.B_card]
   ring
 
@@ -700,7 +686,7 @@ private noncomputable def mulAutEquivGL4A (W : ThLocalIn L S A B z) :
   classical
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e : ↥A ≃* Multiplicative (Fin 4 → ZMod 2) :=
-    Classical.choice (CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+    Classical.choice (nonempty_mulEquiv_of_elementary
       (p := 2) (W := ↥A) (fun a b => Subtype.ext (W.A_comm a a.2 b b.2))
       (fun a => Subtype.ext (by simpa using W.A_sq a a.2)) (n := 4) (by
         rw [W.A_card]; norm_num))
@@ -817,7 +803,7 @@ theorem ThCyc.conj_mul_inv_mem_A_of_mem_normalizer_D (H : ThCyc G L R t) (W : Th
   let P : Subgroup G := M ⊓ centralizer (A : Set G)
   let Q : Subgroup G := Qsub H W W2 hD h4
   have hA_le_L : A ≤ L := fun a ha => W.S_le ((W.mem_A_iff a).1 ha).1
-  have htM : t ∈ M := le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD)
+  have htM : t ∈ M := le_normalizer_of_conj hD.norm (H.t_mem_normalizer W W2 hD)
   have htP : t ∈ P := ⟨htM, mem_centralizer_iff.2 fun a ha =>
     (H.comm_of_mem_L (hA_le_L ha)).symm⟩
   have htQ : t ∈ Q := by
@@ -879,7 +865,7 @@ theorem ThCyc.conj_mul_inv_mem_A_of_mem_normalizer_D (H : ThCyc G L R t) (W : Th
     have hn : Nat.card (normInL L A) = bcard * x := card_normInL_eq H W W2 hD h4
     have hccard : ccard = 2 ^ 10 * x := card_inf_centralizer_t_eq H W W2 hD h4
     have hcardNP : Nat.card M * bcard = pcard * Nat.card (normInL L A) := by
-      have h := SylowEnd.card_sup_mul_card_inf (H := normInL L A) (K := P)
+      have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := normInL L A) (K := P)
         (normInL_le_normalizer_P H W W2 hD)
       have hsup : normInL L A ⊔ P = M := by
         rw [sup_comm]
@@ -889,7 +875,7 @@ theorem ThCyc.conj_mul_inv_mem_A_of_mem_normalizer_D (H : ThCyc G L R t) (W : Th
       rw [hsup, hinf] at h
       simpa [M, bcard, pcard, mul_comm] using h
     have hcardNQ : Nat.card M * bcard = qcard * Nat.card (normInL L A) := by
-      have h := SylowEnd.card_sup_mul_card_inf (H := normInL L A) (K := Q)
+      have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := normInL L A) (K := Q)
         (normInL_le_normalizer_Q H W W2 hD h4)
       have hsup : normInL L A ⊔ Q = M := by
         rw [sup_comm]
@@ -906,7 +892,7 @@ theorem ThCyc.conj_mul_inv_mem_A_of_mem_normalizer_D (H : ThCyc G L R t) (W : Th
         · have h := Q_normal H W W2 hD h4 (P.inv_mem pp).1 qq
           convert h using 1
           group
-      have h := SylowEnd.card_sup_mul_card_inf (H := P) (K := Q) hPnormQ
+      have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := P) (K := Q) hPnormQ
       rw [hX] at h
       simpa [M, pcard, qcard, rcard] using h
     have hbpos : 0 < bcard := Nat.card_pos

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3Induct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,18 +12,6 @@ open CFSG.ClassicalInvolution.Asc77
 open scoped commutatorElement
 
 variable {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-
-theorem map_centralizer_singleton (t : Y) :
-    (Subgroup.centralizer ({t} : Set Y)).map e.toMonoidHom =
-      Subgroup.centralizer ({e t} : Set Y') := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    simpa using h.map e
-  · intro h
-    simpa using h.map e.symm
 
 theorem conjSub_map_equiv (g : Y) (H : Subgroup Y) :
     conjSub (e g) (H.map e.toMonoidHom) = (conjSub g H).map e.toMonoidHom := by
@@ -58,9 +47,6 @@ theorem oddCoreImg_map_equiv (R : Subgroup Y) :
   rw [← h, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-theorem mem_map_equiv_iff {H : Subgroup Y} {x : Y} : e x ∈ H.map e.toMonoidHom ↔ x ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 variable [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
 theorem exists_sylow_map_equiv (S : Sylow 2 R) :
@@ -85,7 +71,7 @@ theorem TightDatum.map_equiv (hd : TightDatum R S t) {S' : Sylow 2 ↥(R.map e.t
     TightDatum (R.map e.toMonoidHom) S' (e t) := by
   obtain ⟨eS⟩ := hSS
   have hcent : R.map e.toMonoidHom ≤ Subgroup.centralizer ({e t} : Set Y') := by
-    rw [← map_centralizer_singleton e t]
+    rw [← lmap_centralizer e t]
     exact Subgroup.map_mono hd.cent
   refine ⟨?_, ?_, ?_, hcent, ?_, ?_⟩
   · obtain ⟨r, hr, ⟨eQ⟩⟩ := hd.quat
@@ -94,7 +80,7 @@ theorem TightDatum.map_equiv (hd : TightDatum R S t) {S' : Sylow 2 ↥(R.map e.t
     exact Subgroup.mem_map_of_mem _ hd.mem
   · rw [MulEquiv.orderOf_eq]
     exact hd.order
-  · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hcent, ← map_centralizer_singleton e t,
+  · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hcent, ← lmap_centralizer e t,
       ← Subgroup.map_equiv_normalizer_eq R e]
     exact Subgroup.map_mono hd.le_normalizer
   · have hO := CFSG.ComponentClassification.OddCore.equiv_invariant

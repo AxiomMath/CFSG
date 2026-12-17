@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUType
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUCount
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Real
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Inputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.L34FU.Glue
 
 public section
 
@@ -67,7 +69,7 @@ theorem mem_coreActionKernel_of_pow_eight
       calc g⁻¹ * b * g * (g⁻¹ * b * g) = g⁻¹ * (b * b) * g := by group
         _ = 1 := by rw [hb2]; group
     rw [hρ, ← map_pow, e1, map_one]
-  have h8 : ρ ^ 8 = 1 := pow_eight_eq_one (hψR _) h16
+  have h8 : ρ ^ 8 = 1 := CertificateChecks.KernelL34FU.pow8_of_mem_R (hψR _) h16
   have hb0 : ψ ⟨g⁻¹ * b * g, hmem⟩ = 1 := by rw [← he8, map_pow, ← hρ, h8]
   refine GrS4.mem_coreActionKernel_of_realization_eq_one hK (hHN hmem) hqker fun e => ?_
   have := hψ ⟨g⁻¹ * b * g, hmem⟩ e
@@ -85,7 +87,7 @@ theorem card_commZStar_conj (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup X
     Nat.card (commZStar K (g⁻¹ * v * g)) = 168 * Nat.card (zStarIn K) := by
   set c := g⁻¹ * b * g with hcdef
   set w := g⁻¹ * v * g with hwdef
-  have hc2 : orderOf c = 2 := by rw [hcdef, orderOf_conj, hb]
+  have hc2 : orderOf c = 2 := by rw [hcdef, GF2Type.CenterFour.orderOf_conj_eq', hb]
   have hcp : IsPGroup 2 (zpowers c) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc2, pow_one])
   set K₀ := twoLayerIn (K ⊓ centralizer ({c} : Set X)) with hK₀
@@ -95,7 +97,7 @@ theorem card_commZStar_conj (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup X
   have hKg : IsTwoComponentIn (conjugate K g) (centralizer ({c} : Set X)) := by
     have := isTwoComponentIn_map (MulAut.conj g⁻¹) hK
     rwa [show (centralizer ({b} : Set X)).map (MulAut.conj g⁻¹).toMonoidHom =
-      conjugate (centralizer ({b} : Set X)) g from rfl, conjugate_centralizer] at this
+      conjugate (centralizer ({b} : Set X)) g from rfl, ASVolI.burnsideJ410_conj_centralizer] at this
   have hbK₀ : b ∈ K₀ := mem_twoLayerIn_of_pow hK hcp hc hbK hcb.symm (k := 1) (by rw [hb, pow_one])
   obtain ⟨eKg⟩ := nonempty_quotient_fusionZStar_map (MulAut.conj g⁻¹) K
   have hsupKg : K₀ ⊔ oddCoreIn (conjugate K g) = conjugate K g :=

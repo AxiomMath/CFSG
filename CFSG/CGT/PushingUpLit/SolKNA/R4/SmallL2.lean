@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Small
 public import CFSG.ClassicalInvolution.Q3.TA3LeafL2
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Model
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -10,7 +15,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.TA3
 open CFSG.GorensteinWalter
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 variable {K : Type} [Field K] [Finite K]
@@ -18,7 +22,7 @@ variable {K : Type} [Field K] [Finite K]
 theorem right_eq_one_of_datum_R (hd : TightDatum R S t) (ι : Y →* PGammaL2 K) :
     (ι t).right = 1 := by
   have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
-  have : Finite (K ≃+* K) := finite_ringEquiv_self
+  have : Finite (K ≃+* K) := finite_ringAut
   obtain ⟨k, hk, ⟨e⟩⟩ := hd.quat
   have : NeZero (2 ^ (k - 2)) := ⟨pow_ne_zero _ (by norm_num)⟩
   set S₀ : Subgroup Y := (S : Subgroup R).map R.subtype with hS₀
@@ -37,7 +41,7 @@ theorem right_eq_one_of_datum_R (hd : TightDatum R S t) (ι : Y →* PGammaL2 K)
 theorem left_involution_of_datum_R (hd : TightDatum R S t) (ι : Y →* PGammaL2 K)
     (hι : Function.Injective ι) :
     ι t = SemidirectProduct.inl (ι t).left ∧ (ι t).left * (ι t).left = 1 ∧ (ι t).left ≠ 1 := by
-  have hιt := eq_inl_left_of_right_eq_one (right_eq_one_of_datum_R hd ι)
+  have hιt := ComponentClassification.HSDihedral.Model.eq_inl_of_right (right_eq_one_of_datum_R hd ι)
   refine ⟨hιt, inl_injective_pGammaL2 ?_, fun h => ?_⟩
   · have ht2 : t * t = 1 := by rw [← pow_two, ← hd.order, pow_orderOf_eq_one]
     rw [map_mul, ← hιt, ← map_mul, ht2, map_one, map_one]
@@ -49,7 +53,7 @@ theorem left_involution_of_datum_R (hd : TightDatum R S t) (ι : Y →* PGammaL2
 theorem tightEdgeless_of_embedding_R (hK : IsOddPrimePower (Nat.card K)) (hd : TightDatum R S t)
     (ι : Y →* PGammaL2 K) (hι : Function.Injective ι) : TightEdgeless R := by
   have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
-  have : Finite (K ≃+* K) := finite_ringEquiv_self
+  have : Finite (K ≃+* K) := finite_ringAut
   obtain ⟨hιt, ha, ha1⟩ := left_involution_of_datum_R hd ι hι
   refine TightDatum.edgeless_of_forall hd fun P hP hPC => ?_
   obtain ⟨k, hk, ⟨eP⟩⟩ :=
@@ -59,7 +63,7 @@ theorem tightEdgeless_of_embedding_R (hK : IsOddPrimePower (Nat.card K)) (hd : T
     (Nat.even_pow.mpr ⟨even_two, by omega⟩) eP (SemidirectProduct.rightHom.comp ι)
   have hwr : (ι w).right = 1 := by
     rwa [MonoidHom.comp_apply, SemidirectProduct.rightHom_eq_right] at hwρ
-  have hιw := eq_inl_left_of_right_eq_one hwr
+  have hιw := ComponentClassification.HSDihedral.Model.eq_inl_of_right hwr
   have hab : (ι t).left * (ι w).left = (ι w).left * (ι t).left := by
     have htw : w * t = t * w := Subgroup.mem_centralizer_singleton_iff.mp (hPC hwP)
     apply inl_injective_pGammaL2
@@ -84,12 +88,12 @@ theorem smallLeafR_l2 (r : ℕ) : SmallLeafR r SmallL2 := by
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have hpq : p ≤ p ^ f := Nat.le_self_pow (by omega) p
     omega
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   let e : genFittingFStar Y ≃* PSL2 K :=
     e₀.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
   have hsurj := pGammaL2ToMulAutPSL2_surjective K hcard hKodd hK3
   have hι := normalPSL2ToPGammaL2_injective (genFittingFStar Y) K hKodd hK3 e
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hsurj
+    (ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab) hsurj
   exact tightEdgeless_of_embedding_R hKodd hd _ hι
 
 end CFSG.CGT.PushingUpLit.SolKNA.R4

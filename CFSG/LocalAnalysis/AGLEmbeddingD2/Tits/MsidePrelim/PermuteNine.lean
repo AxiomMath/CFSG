@@ -36,7 +36,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.exists_permut
   have hTH : T ≤ H := hTHM.trans inf_le_left
   have hTQ : T ≤ Subgroup.normalizer (Q : Set G) := hTHM.trans hHMQ
   have hTU : T ≤ Subgroup.normalizer (U : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf Subgroup.le_normalizer hTQ
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hTQ
   have hUsyl : IsSylowTwoOf U Q :=
     ⟨inf_le_right, hT.2.1.to_le inf_le_left,
       CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.not_two_dvd_relIndex_inf_of_normalizes
@@ -53,8 +53,8 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.exists_permut
     rintro _ ⟨a, ha, rfl⟩
     apply mem_normalizer_of_map_conj_eq_self
     have e : (MulAut.conj q).toMonoidHom a = q * a * q⁻¹ := rfl
-    rw [hUV, ← map_conj_mul', e, show q * a * q⁻¹ * q = q * a by group, map_conj_mul',
-      map_conj_eq_self_of_mem_normalizer (hAV ha)]
+    rw [hUV, ← swap_map_conj_mul, e, show q * a * q⁻¹ * q = q * a by group, swap_map_conj_mul,
+      map_conj_eq_self (hAV ha)]
   have hA'c : Nat.card A' = 9 := by
     rw [hA'def, Subgroup.card_map_of_injective (MulAut.conj q).injective, hc.esc.card_A]
     norm_num
@@ -132,14 +132,14 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.exists_permut
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hQ3
   have hA'N₁ : A' ≤ Subgroup.normalizer ((Q ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf hA'Q (hA'U.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hA'Q (hA'U.trans Subgroup.le_normalizer)
   have hTN₁ : T ≤ Subgroup.normalizer ((Q ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf hTQ (hTU.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTQ (hTU.trans Subgroup.le_normalizer)
   obtain ⟨m, hm, hTm⟩ := exists_conj_le_normalizer_sup (N₁ := Q ⊓ Subgroup.normalizer (U : Set G))
     (V := U) inf_le_right hodd hN₁3 hA'c hA'N₁ hT.2.1 hTU hTN₁ hTA'
   refine ⟨A'.map (MulAut.conj m).toMonoidHom,
-    ⟨m * q, (H ⊓ M).mul_mem (hQHM hm.1) hqHM, by rw [map_conj_mul']⟩, ?_, ?_, ?_, ?_, hTm⟩
+    ⟨m * q, (H ⊓ M).mul_mem (hQHM hm.1) hqHM, by rw [swap_map_conj_mul]⟩, ?_, ?_, ?_, ?_, hTm⟩
   · rintro _ ⟨x, hx, rfl⟩
     have hmHM : m ∈ H ⊓ M := hQHM hm.1
     exact (H ⊓ M).mul_mem ((H ⊓ M).mul_mem hmHM (hA'HM hx)) ((H ⊓ M).inv_mem hmHM)

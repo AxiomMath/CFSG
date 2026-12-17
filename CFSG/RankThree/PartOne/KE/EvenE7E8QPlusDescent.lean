@@ -50,12 +50,6 @@ theorem qplus_frobenius_zeta {L : Type} [Field L] {f p : ℕ} (Fr : L →+* L)
   change Fr (ζ : L) = ((ζ⁻¹ : Lˣ) : L)
   rw [hFr, ← Units.val_pow_eq_pow_val, eq_inv_of_mul_eq_one_left h1]
 
-theorem qplus_map_rootDiagUnit {τ : Tag} {L : Type} [Field L] (Fr : L →+* L)
-    (a : Fin τ.rank → Lˣ) :
-    Units.map (entrywiseHom Fr) (rootDiagUnit τ a) =
-      rootDiagUnit τ fun i => Units.map Fr.toMonoidHom (a i) :=
-  Units.ext (entrywise_rootDiag Fr a)
-
 theorem qplusZ_conj_map_qplusTheta {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {L : Type} [Field L]
     [CharP L 2] {f p : ℕ} (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ 2 ^ f) {ζ : Lˣ}
     (hζ : orderOf ζ = p) (hpq : p ∣ 2 ^ f + 1) (v : Fin τ.rank → ZMod p) :

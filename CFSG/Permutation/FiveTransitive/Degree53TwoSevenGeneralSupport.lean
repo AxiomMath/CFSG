@@ -31,12 +31,12 @@ theorem not_mem_alternating
       exact mem_fixedPoints_iff_card_orbit_eq_one.mp hy
     rw [he,hO] at h1
     omega
-  have hsub : (↑z.val.val.support : Set X) ⊆ (fixedPoints Q X ∪ orbit Q x)ᶜ := by
+  have hsub : (↑z.val.val.supportFinset : Set X) ⊆ (fixedPoints Q X ∪ orbit Q x)ᶜ := by
     intro y hy
     rintro (hf | ho)
-    · exact Equiv.Perm.mem_support.mp hy (hf z)
-    · exact Equiv.Perm.mem_support.mp hy (hzO y ho)
-  have hupper : z.val.val.support.card ≤ 30 := by
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hy (hf z)
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hy (hzO y ho)
+  have hupper : z.val.val.supportFinset.card ≤ 30 := by
     have hh := Set.ncard_le_ncard hsub
     rw [Set.ncard_coe_finset,Set.ncard_compl,Set.ncard_union_eq hdis,
       ←Nat.card_coe_set_eq,←Nat.card_coe_set_eq,hfixed,hO,Nat.card_eq_fintype_card,hcard] at hh
@@ -46,7 +46,7 @@ theorem not_mem_alternating
   rw [hcard] at hmin
   have hfive := Degree52TwoOddSupport.five_dvd_support z.val.val g.val (congrArg Subtype.val hg5)
     (congrArg Subtype.val hcomm) hfixg
-  have hs : z.val.val.support.card = 30 := by omega
+  have hs : z.val.val.supportFinset.card = 30 := by omega
   intro heven
   have htwo : z.val.val ^ 2 = 1 := congrArg (fun q : Q => q.val.val) hz2
   have hfour := SimpleActionEven.four_dvd_support_of_even_involution z.val.val htwo

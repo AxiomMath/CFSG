@@ -178,7 +178,7 @@ private theorem first_pump_of_l34PartnerConfig
   · exact hcompx
   · exact (false_of_l34ZeroSwappedBar_of_mem_commutator hbar
       (inf_le_left.trans hQP) hYx
-      (mem_commutator_inf_centralizer_of_l34Odd hcfg.isQuasisimple_right
+      (l34Odd_memCommutator hcfg.isQuasisimple_right
         hcfg.odd_card_center_right hcfg.isL34Type_right hx1Q hx1)).elim
 
 private theorem second_pump_of_l34PartnerConfig
@@ -277,7 +277,7 @@ theorem isComponent_of_map_conj_ne_of_l34PartnerConfig
     have hcentmap : (centralizer (P : Set G)).map (MulAut.conj b).toMonoidHom =
         centralizer (P : Set G) := by
       rw [CFSG.StandardSubgroupAPI.map_conj_eq_conjugate_inv,
-        CGT.PushingUpLit.CGT6.Nine7.conjugate_centralizer, hPconj]
+        OddStandard.ChengHeld.conjugate_centralizer, hPconj]
     rw [← hcentmap]
     exact Subgroup.map_mono hQP
   have hb2 : b ^ 2 = 1 := by

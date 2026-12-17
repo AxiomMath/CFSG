@@ -77,12 +77,6 @@ end Orbit
 theorem coe_restrictAut {G : Type*} [Group G] (φ : MulAut G) (K : Subgroup G)
     (h : K.map φ.toMonoidHom = K) (x : K) : ((restrictAut φ K h x : K) : G) = φ x := rfl
 
-theorem isSimpleGroup_of_isQuasisimple_of_center_eq_bot {G : Type*} [Group G]
-    (h : CFSG.Open.IsQuasisimple G) (hc : Subgroup.center G = ⊥) : IsSimpleGroup G := by
-  have hs : IsSimpleGroup (G ⧸ Subgroup.center G) := h.2
-  exact @MulEquiv.isSimpleGroup _ _ _ _ hs
-    ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).symm
-
 theorem nonempty_mulEquiv_pi_of_set {Q : Type*} [Group Q] [Finite Q] (S : Set (Subgroup Q))
     (hS : S.Finite) {K₀ : Type*} [Group K₀] (hiso : ∀ K ∈ S, Nonempty (↥K ≃* K₀))
     (hK : IsSimpleGroup K₀) (hKn : ∃ a b : K₀, a * b ≠ b * a)
@@ -221,7 +215,7 @@ theorem structure_theorem (hΓ : IsPGroup p Γ) (hcomm : ∀ a b : Γ, a * b = b
     have : (z : Qt Y) ∈ (⊥ : Subgroup (Qt Y)) := hbot ▸ Subgroup.mem_inf.2 ⟨hzY, hzC⟩
     exact Subtype.ext (Subgroup.mem_bot.1 this)
   have hsimple : IsSimpleGroup ↥K₀ :=
-    isSimpleGroup_of_isQuasisimple_of_center_eq_bot hK₀.2.2 (hcenter K₀ hK₀mem)
+    SeitzReduction.F4Pilot.isSimpleGroup_of_isQuasisimple hK₀.2.2 (hcenter K₀ hK₀mem)
   have hnonab : ∃ a b : ↥K₀, a * b ≠ b * a := by
     by_contra h
     push Not at h

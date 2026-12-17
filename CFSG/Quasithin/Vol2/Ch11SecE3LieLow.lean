@@ -50,23 +50,6 @@ theorem card_barRad_of_le {L K A : Subgroup G} (h : AlmostSimple L) (hLK : L ≤
   · rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hR]
 
 omit [Finite G] in
-theorem le_normalizer_inf {T L : Subgroup G} [L.Normal] :
-    T ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hxT, hxL⟩
-    exact ⟨T.mul_mem (T.mul_mem ht hxT) (T.inv_mem ht), ‹L.Normal›.conj_mem x hxL t⟩
-  · rintro ⟨hxT, hxL⟩
-    have e : x = t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ := by group
-    refine ⟨?_, ?_⟩
-    · rw [e]
-      exact T.mul_mem (T.mul_mem (T.inv_mem ht) hxT) (T.inv_mem (T.inv_mem ht))
-    · rw [e]
-      exact ‹L.Normal›.conj_mem _ hxL t⁻¹
-
-omit [Finite G] in
 theorem map_conjSub {X : Type*} [Group X] (ψ : X →* G) (M : X) (P : Subgroup X) :
     (A1b.conjSub M P).map ψ = A1b.conjSub (ψ M) (P.map ψ) := by
   unfold A1b.conjSub
@@ -74,18 +57,6 @@ theorem map_conjSub {X : Type*} [Group X] (ψ : X →* G) (M : X) (P : Subgroup 
   congr 1
   ext x
   simp [MulAut.conj_apply]
-
-omit [Finite G] in
-theorem card_conjSub (g : G) (H : Subgroup G) : Nat.card (A1b.conjSub g H) = Nat.card H := by
-  unfold A1b.conjSub
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-omit [Finite G] in
-theorem conjSub_le_of_mem {K U : Subgroup G} {g : G} (hg : g ∈ K) (hU : U ≤ K) :
-    A1b.conjSub g U ≤ K := by
-  rintro _ ⟨u, hu, rfl⟩
-  show g * u * g⁻¹ ∈ K
-  exact K.mul_mem (K.mul_mem hg (hU hu)) (K.inv_mem hg)
 
 theorem le_nParam_of_almostSimple {L T U A : Subgroup G} {f : ℕ} (h : AlmostSimple L)
     (hT : IsSylowIn 2 T ⊤) (hLT : L ⊔ T = ⊤) (hUT : U ≤ T) (hAU : A ≤ U) (hUL : U ≤ L)
@@ -116,7 +87,7 @@ theorem le_nParam_of_almostSimple {L T U A : Subgroup G} {f : ℕ} (h : AlmostSi
       exact hA1 (le_bot_iff.mp fun x hx => (Subgroup.disjoint_def.mp h1) hx (hAL hx))
     · rw [Subgroup.subgroupOf_eq_top] at h1
       obtain ⟨a, b, hab⟩ := h.nonabelian
-      exact hab (Subtype.ext (B2F.isElemAbelian_comm hA (h1 a.2) (h1 b.2)))
+      exact hab (Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA (h1 a.2) (h1 b.2)))
   ·
     intro K _ hUK hAK hKN
     have hKU : ¬ K ≤ Subgroup.normalizer (U : Set G) := fun hle => hKN (hle.trans hNA)
@@ -132,7 +103,7 @@ theorem le_nParam_of_almostSimple {L T U A : Subgroup G} {f : ℕ} (h : AlmostSi
     have hLK : L ≤ K := by
       refine (hgen l hl hk).trans (sup_le hUK ?_)
       rw [← hcl]
-      exact conjSub_le_of_mem hkK hUK
+      exact E2.E22N.plumb_conj_le hkK hUK
     refine ⟨fun hsol => h.not_isSolvable ?_, ?_⟩
     · exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hLK)
     · rw [card_barRad_of_le h hLK hAK, hcard]

@@ -21,7 +21,7 @@ local instance : Fintype (Equiv.Perm a7V) := inferInstance
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
-private theorem a7V_permutation_normalizer_certificate :
+public theorem a7V_permutation_normalizer_certificate :
     ∀ a : Equiv.Perm a7V, a 1 = 1 → ∃ x : ASevenCertificateGroup,
       (x * a7a * x⁻¹ = a7a ∨ x * a7a * x⁻¹ = a7a ^ 2) ∧
       ∀ v : a7V, (a v : ASevenCertificateGroup) = x * (v : ASevenCertificateGroup) * x⁻¹ := by
@@ -34,12 +34,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG CFSG.GorensteinWalter in
-open DihedralBlueprint in
-theorem certificate112 : (∀ a : Equiv.Perm a7V, a 1 = 1 → ∃ x : ASevenCertificateGroup,
-      (x * a7a * x⁻¹ = a7a ∨ x * a7a * x⁻¹ = a7a ^ 2) ∧
-      ∀ v : a7V, (a v : ASevenCertificateGroup) = x * (v : ASevenCertificateGroup) * x⁻¹) := by
-  exact CertificateChecks.Batch112.a7V_permutation_normalizer_certificate
 
 end Certificates

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5G
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ omit [Finite G] in
 theorem hasTwo625_conjSubgroup {U : Subgroup G} {k : ℕ} (hU : HasTwo625 T U k) (g : G) :
     HasTwo625 T (conjSubgroup U g) k := by
   obtain ⟨P, hPN, hP2, hPk⟩ := hU
-  refine ⟨conjSubgroup P g, ?_, hP2.map _, by rw [card_conjSubgroup, hPk]⟩
+  refine ⟨conjSubgroup P g, ?_, hP2.map _, by rw [S153E.card_conjSubgroup153, hPk]⟩
   rw [← conjSubgroup_normalizer]
   exact conjSubgroup_mono_left g hPN
 
@@ -33,7 +34,7 @@ theorem twoBound625_conjSubgroup {U : Subgroup G} {k : ℕ} (hU : TwoBound625 T 
     have := conjSubgroup_mono_left g⁻¹ hPN
     rwa [← conjSubgroup_normalizer, conjSubgroup_conj_inv] at this
   have := hU _ h1 (hP2.map _)
-  rwa [card_conjSubgroup] at this
+  rwa [S153E.card_conjSubgroup153] at this
 
 theorem false_of_hasTwo_twoBound {U : Subgroup G} {k k' : ℕ} (h1 : HasTwo625 T U k)
     (h2 : TwoBound625 T U k') (hk : k < k') : False := by
@@ -67,13 +68,13 @@ include h
 theorem hasTwo625_of_central {F : Subgroup G} (hFV : F ≤ V) (hF4 : Nat.card F = 4)
     (hF : IsCentralType L V F 1) : HasTwo625 T F 1 := by
   obtain ⟨l, -, rfl⟩ := (h.isCentralType_iff_ch625 hFV hF4).mp hF
-  refine ⟨conjSubgroup T l, ?_, h.sylow.1.map _, by rw [card_conjSubgroup, mul_one]⟩
+  refine ⟨conjSubgroup T l, ?_, h.sylow.1.map _, by rw [S153E.card_conjSubgroup153, mul_one]⟩
   rw [← conjSubgroup_normalizer]
   exact conjSubgroup_mono_left l h.toHyp611Nat.T_le_normalizer_ZS
 
 theorem mQuot_eq_two_ch625 {F : Subgroup G} (hFV : F ≤ V) (hF4 : Nat.card F = 4) :
     mQuot V F = 2 := by
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   have h1 := card_eq_two_pow_mul hV2 hFV
   rw [h.natural.card_eq, hF4] at h1
   have : 2 ^ mQuot V F = 2 ^ 2 := by
@@ -90,7 +91,7 @@ theorem hasTwo625_twoBound_of_fieldType (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h
   have hF'f := h.isFieldType_conjSubgroup hm hF
   have hVm : conjSubgroup V m = V := conjSubgroup_eq_iff_mem_normalizer.mpr hm.2
   have hF'V : F' ≤ V := by rw [← hVm]; exact conjSubgroup_mono_left m hFV
-  have hF'4 : Nat.card F' = 4 := by rw [card_conjSubgroup, hF4]
+  have hF'4 : Nat.card F' = 4 := by rw [S153E.card_conjSubgroup153, hF4]
   obtain ⟨-, -, t', ht'M, ht', ht'F⟩ := hF'f
   rw [conjSubgroup_one] at ht'M ht'
   have hcard : 2 ^ 2 ≤ Nat.card ↥(V ⊓ Subgroup.centralizer ({t'} : Set G)) := by
@@ -177,7 +178,7 @@ theorem twoBound625_of_type3 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6
       (M ⊓ Subgroup.centralizer (F' : Set G))) (M ⊓ Subgroup.centralizer (F' : Set G)) :=
     A4.isSylowTwoOf_inf_normal hSyl (inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _))
       (fun x hx => A4.mem_normalizer_inf (Subgroup.le_normalizer hx.1)
-        (mem_normalizer_centralizer_ch62 hx.2))
+        (mem_normalizer_centralizer_of_mem_normalizer hx.2))
   have hTC : (T ⊓ Subgroup.normalizer (F' : Set G)) ⊓ (M ⊓ Subgroup.centralizer (F' : Set G)) =
       T ⊓ Subgroup.centralizer (F' : Set G) := by
     ext x
@@ -227,7 +228,7 @@ theorem fusion_ch625 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
     (h6110 : Stmt6_1_10) (hE612 : Ch6InE612) {F : Subgroup G} (hFV : F ≤ V)
     (hF4 : Nat.card F = 4) {g : G} (hFg : conjSubgroup F g ≤ V) :
     ∃ x ∈ ch6MV M V, conjSubgroup F g = conjSubgroup F x := by
-  have hF'4 : Nat.card (conjSubgroup F g) = 4 := by rw [card_conjSubgroup, hF4]
+  have hF'4 : Nat.card (conjSubgroup F g) = 4 := by rw [S153E.card_conjSubgroup153, hF4]
   have tri : ∀ U : Subgroup G, IsCentralType L V U 1 ∨ IsFieldType M L V U 1 ∨
       (¬ IsCentralType L V U 1 ∧ ¬ IsFieldType M L V U 1) := by
     intro U
@@ -280,13 +281,13 @@ theorem commutator_eq_bot_of_card_four_ch625 (h331 : Stmt3_3_1) (h432 : Stmt4_3_
       autOn (ch6MV M V ⊓ Subgroup.normalizer (F : Set G)) F := by
     rw [h.autOn_eq_top_ch625 h331 h615 hFV hI4]
     exact Subgroup.mem_top _
-  obtain ⟨k, hkM, hk⟩ := mem_autOn_iff.mp hmem
+  obtain ⟨k, hkM, hk⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hmem
   set c := (k : G)⁻¹ * (x * g) with hc
   have hcC : c ∈ Subgroup.centralizer (F : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
     have h1 := congrArg (fun φ : MulAut ↥F => ((φ ⟨f, hf⟩ : ↥F) : G)) hk
-    simp only [conjAct_apply_coe] at h1
+    simp only [Ch4.G2Ru.conjAct_apply_coe] at h1
     have e : x * g * f * (x * g)⁻¹ = k * f * (k : G)⁻¹ := h1.symm
     calc f * c = (k : G)⁻¹ * (k * f * (k : G)⁻¹) * (x * g) := by rw [hc]; group
       _ = (k : G)⁻¹ * (x * g * f * (x * g)⁻¹) * (x * g) := by rw [e]
@@ -347,7 +348,7 @@ theorem lemma_6_2_5_five (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5
     have := h.natural.card_eq
     rw [this]
     norm_num
-  have hW16 : Nat.card (conjSubgroup V g) = 2 ^ 4 := by rw [card_conjSubgroup, hV16]
+  have hW16 : Nat.card (conjSubgroup V g) = 2 ^ 4 := by rw [S153E.card_conjSubgroup153, hV16]
   have hIV : V ⊓ conjSubgroup V g ≤ V := inf_le_left
   have hIW : V ⊓ conjSubgroup V g ≤ conjSubgroup V g := inf_le_right
   have hWV : conjSubgroup V g = V → ⁅V, conjSubgroup V g⁆ = ⊥ := fun e => by rw [e]; exact hVab

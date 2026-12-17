@@ -30,8 +30,8 @@ theorem coe_det_glLinEquiv (k : GL (Fin 4) K) :
   have : ((glLinEquiv K k : (Fin 4 → K) ≃ₗ[K] (Fin 4 → K)) : (Fin 4 → K) →ₗ[K] (Fin 4 → K)) =
       Matrix.toLin' (k : Matrix (Fin 4) (Fin 4) K) := by
     ext v i
-    simp [glLinEquiv_apply, Matrix.toLin'_apply]
-  rw [this, LinearMap.det_toLin']
+    simp [glLinEquiv_apply, Matrix.toLin'_apply']
+  rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 theorem toQuadraticForm'_apply (G : Matrix (Fin 4) (Fin 4) K) (v : Fin 4 → K) :
     Matrix.toQuadraticForm' G v = v ⬝ᵥ (G *ᵥ v) := by

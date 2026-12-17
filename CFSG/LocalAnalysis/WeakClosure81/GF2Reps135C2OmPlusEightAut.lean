@@ -12,13 +12,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.LieType.Universal.Spin
 open CFSG.RankThree.GF2n.Smith81.D6Spin (graphSpin)
 
-private theorem w135c2_omfP8Aut_spinMatrix_injective {F : Type} [Field F] [CharP F 2] :
-    Function.Injective (spinMatrix (quadPlus 4 F)) := by
-  intro a b hab
-  apply CFSG.StandardType.RootCentOmega.spinAction_quadPlus_injective (n := 4) (K := F)
-  refine LinearEquiv.ext fun v => ?_
-  rw [← spinMatrix_mulVec (quadPlus 4 F) a v, ← spinMatrix_mulVec (quadPlus 4 F) b v, hab]
-
 private theorem w135c2_omfP8Aut_inner_case {F : Type} [Field F] [CharP F 2]
     {α θ : MulAut (spinGroup (quadPlus 4 F))}
     {A : GL (Fin 4 ⊕ Fin 4) F} {φ : F ≃+* F} (hφ : φ = RingEquiv.refl F)
@@ -28,13 +21,13 @@ private theorem w135c2_omfP8Aut_inner_case {F : Type} [Field F] [CharP F 2]
         (Fin 4 ⊕ Fin 4) φ (spinMatrix (quadPlus 4 F) x) * A⁻¹) :
     ∀ g, θ (α (θ.symm g)) = h * g * h⁻¹ := by
   intro g
-  apply w135c2_omfP8Aut_spinMatrix_injective
+  apply SeitzReduction.OmegaPilot.spinMatrix_quadPlus_four_injective
   calc spinMatrix (quadPlus 4 F) (θ (α (θ.symm g)))
       = A * CFSG.ComponentClassification.CatalogueBHigherLinearField.glFieldEquiv
             (Fin 4 ⊕ Fin 4) φ (spinMatrix (quadPlus 4 F) g) * A⁻¹ := by
           simpa only [MulAut.mul_apply, MulAut.inv_apply] using hmat g
     _ = A * spinMatrix (quadPlus 4 F) g * A⁻¹ := by
-          rw [hφ, omPlusAut_glFieldEquiv_refl]
+          rw [hφ, ClassicalInvolution.ModelFacts.Orth15.glFieldEquiv_refl]
     _ = spinMatrix (quadPlus 4 F) (h * g * h⁻¹) := by
           rw [← hAeq, ← map_inv, ← map_mul, ← map_mul]
 
@@ -51,13 +44,13 @@ private theorem w135c2_omfP8Aut_graph_case {F : Type} [Field F] [CharP F 2]
         (Fin 4 ⊕ Fin 4) φ (spinMatrix (quadPlus 4 F) x) * A⁻¹) :
     ∀ g, θ (α (θ.symm g)) = h * graphSpin 4 F i₀ g * h⁻¹ := by
   intro g
-  apply w135c2_omfP8Aut_spinMatrix_injective
+  apply SeitzReduction.OmegaPilot.spinMatrix_quadPlus_four_injective
   calc spinMatrix (quadPlus 4 F) (θ (α (θ.symm g)))
       = A * CFSG.ComponentClassification.CatalogueBHigherLinearField.glFieldEquiv
             (Fin 4 ⊕ Fin 4) φ (spinMatrix (quadPlus 4 F) g) * A⁻¹ := by
           simpa only [MulAut.mul_apply, MulAut.inv_apply] using hmat g
     _ = A * spinMatrix (quadPlus 4 F) g * A⁻¹ := by
-          rw [hφ, omPlusAut_glFieldEquiv_refl]
+          rw [hφ, ClassicalInvolution.ModelFacts.Orth15.glFieldEquiv_refl]
     _ = (spinMatrix (quadPlus 4 F) h * R) * spinMatrix (quadPlus 4 F) g *
           (spinMatrix (quadPlus 4 F) h * R)⁻¹ := by rw [hAeq]
     _ = spinMatrix (quadPlus 4 F) h * (R * spinMatrix (quadPlus 4 F) g * R) *

@@ -10,6 +10,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3EXModel
 public import CFSG.ClassicalInvolution.RouteD.TwinTenChain
 public import CFSG.ClassicalInvolution.Q3.Q3TIVFinal
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4FLift
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -25,7 +26,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
   CFSG.ClassicalInvolution.Generic.CoreAssembly CFSG.Timmesfeld
 open CFSG.ClassicalInvolution.RouteD.TwinY (IsTwinAt TwinRow)
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
-open CFSG.ClassicalInvolution.RouteD.NonClassical (le_centralizer_of_commutes)
 open CFSG.ClassicalInvolution.Q3 (CompData IsClassicalMember3)
 
 section Twin
@@ -67,7 +67,7 @@ theorem exists_node_twin3 (h3 : OddThreeFreeInput) {G : Type} [Group G] [Finite 
   have hβx : β ∈ centralizingMembers (conjClass3 K) {x₀} :=
     mem_centralizingMembers_of_commutes hβ hx₀.mem hβM
   have hMx : M ∈ centralizingMembers (conjClass3 K) {x₀} :=
-    ⟨hMΩ, isSubnormal_le hx₀.subnormal⟩
+    ⟨hMΩ, Open.IsSubnormal.le hx₀.subnormal⟩
   have hKQ : ¬ locImg (conjClass3 K) x₀ K ≤ cx.d.Q₁ := by
     intro hKQ
     have hcomm : ∀ N ∈ centralizingMembers (conjClass3 K) {x₀}, N ≠ K → Commutes K N :=
@@ -122,7 +122,7 @@ theorem chainPiece3TwinSL4_of_linking (h3 : OddThreeFreeInput) (hP : CommutingPr
   have hΩβ : InClass3 (conjClass3 β) := hRβ.inClass
   obtain ⟨x₀, hx₀⟩ := hΩ.classical M hMΩ
   have hKx₀ : K ≤ Subgroup.centralizer ({x₀} : Set G) :=
-    le_centralizer_of_commutes hKM hx₀.mem
+    Q3W.le_centralizer_of_commutes3 hKM hx₀.mem
   have hnotK : ¬ K ≤ Subgroup.centralizer ({t} : Set G) := by
     intro hle
     rcases cp_at_member3 h3 hnab hR hβ ht (L := K) ⟨hKΩ, hle⟩ with hc | he
@@ -130,7 +130,7 @@ theorem chainPiece3TwinSL4_of_linking (h3 : OddThreeFreeInput) (hP : CommutingPr
     · exact ne_of_linearBlockStandardPair hW₀ he
   have htx : t ≠ x₀ := fun h => hnotK (h ▸ hKx₀)
   have hMt : M ∈ centralizingMembers (conjClass3 K) {t} :=
-    ⟨hMΩ, le_centralizer_of_commutes (Commutes.symm hβM) ht.mem⟩
+    ⟨hMΩ, Q3W.le_centralizer_of_commutes3 (Commutes.symm hβM) ht.mem⟩
   have hMne : M ≠ β := fun h => not_commutes_of_linearBlockStandardPair hW₀ (h ▸ hKM)
   obtain ⟨cβ⟩ := cK.exists_ctx_member hsingle hβ ht
   obtain ⟨T, hT, hTQ⟩ := cβ.exists_twin
@@ -168,26 +168,26 @@ theorem chainPiece3TwinSL4_of_linking (h3 : OddThreeFreeInput) (hP : CommutingPr
   obtain ⟨T₀, hT₀Ω, hT₀M, hMT₀, hKT₀, hβT₀, hT₀cls⟩ :=
     exists_node_twin3 h3 hnab hR hshape cK hsingle hβ ⟨W₀, hW₀⟩ hMΩ hKM hβM hMnc hx₀
   have hT₀t : T₀ ≤ Subgroup.centralizer ({t} : Set G) :=
-    le_centralizer_of_commutes (Commutes.symm hβT₀) ht.mem
+    Q3W.le_centralizer_of_commutes3 (Commutes.symm hβT₀) ht.mem
   have hT₀x₀ : T₀ ≤ Subgroup.centralizer ({x₀} : Set G) :=
-    le_centralizer_of_commutes (Commutes.symm hMT₀) hx₀.mem
+    Q3W.le_centralizer_of_commutes3 (Commutes.symm hMT₀) hx₀.mem
   have hT₀x : T₀ ∈ centralizingMembers (conjClass3 β) {t * x₀} :=
-    ⟨hcl ▸ hT₀Ω, fun n hn => mem_centralizer_mul (hT₀t hn) (hT₀x₀ hn)⟩
+    ⟨hcl ▸ hT₀Ω, fun n hn => CFSG.ClassicalInvolution.RouteD.mem_centralizer_mul (hT₀t hn) (hT₀x₀ hn)⟩
   obtain ⟨N₀, hN₀x, hN₀β, hN₀nc⟩ := id hlink
   have hN₀c : N₀ ∈ compMembers3 (conjClass3 β) (t * x₀) D c := hallc N₀ hN₀x hN₀β hN₀nc
-  obtain ⟨i₂, hi₂⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨T₀, hT₀x, rfl⟩)
+  obtain ⟨i₂, hi₂⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨T₀, hT₀x, rfl⟩)
   have hi₂c : i₂ = c := by
     by_contra hne
     have hcm := commutes_of_ne_comp3 hΩβ hexβ hP1x hO3x D (Ne.symm hne) hN₀c ⟨hT₀x, hi₂⟩
     have hN₀x₀ : N₀ ≤ Subgroup.centralizer ({x₀} : Set G) :=
-      le_centralizer_of_commutes hcm hT₀cls.mem
+      Q3W.le_centralizer_of_commutes3 hcm hT₀cls.mem
     have hN₀t : N₀ ≤ Subgroup.centralizer ({t} : Set G) := fun n hn =>
       mem_centralizer_left_of_mul (hN₀x.2 hn) (hN₀x₀ hn)
     rcases cp_at_member3 h3 hnab hR hβ ht (L := N₀) ⟨hcl ▸ hN₀x.1, hN₀t⟩ with hc | he
     · exact hN₀nc hc
     · exact hN₀β he
   have hT₀c : T₀ ∈ compMembers3 (conjClass3 β) (t * x₀) D c := ⟨hT₀x, hi₂c ▸ hi₂⟩
-  have hz2 : z * z = 1 := Q3TLK.mul_self_eq_one_of_orderOf_eq_two3 hR.cls.orderOf_eq_two
+  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hR.cls.orderOf_eq_two
   have hzt : z * t = t * z := standardPair_involutions_commute h2 hW₀ hR.cls.mem ht.mem
     hR.cls.orderOf_eq_two ht.orderOf_eq_two
   have hzx₀ : z * x₀ = x₀ * z := hKM z hR.cls.mem x₀ hx₀.mem
@@ -204,9 +204,9 @@ theorem chainPiece3TwinSL4_of_linking (h3 : OddThreeFreeInput) (hP : CommutingPr
   obtain ⟨B, hB⟩ := exists_corr_left3 hΩβ hexβ hP1x hO3x D hT₀c
   obtain ⟨C, hC⟩ := exists_corr_left3 hΩβ hexβ hP1x hO3x D hβc
   have hMz : M ≤ Subgroup.centralizer ({z} : Set G) :=
-    le_centralizer_of_commutes (Commutes.symm hKM) hR.cls.mem
+    Q3W.le_centralizer_of_commutes3 (Commutes.symm hKM) hR.cls.mem
   have hT₀z : T₀ ≤ Subgroup.centralizer ({z} : Set G) :=
-    le_centralizer_of_commutes (Commutes.symm hKT₀) hR.cls.mem
+    Q3W.le_centralizer_of_commutes3 (Commutes.symm hKT₀) hR.cls.mem
   have hfixN : ∀ {N : Subgroup G} {R : Subgroup (D.kind c).G},
       Corr3 (conjClass3 β) (t * x₀) D c N R → N ≤ Subgroup.centralizer ({z} : Set G) →
         ∀ r ∈ R, τ (D.hom c r) = D.hom c r := fun hNR hNz r hr =>
@@ -222,7 +222,7 @@ theorem chainPiece3TwinSL4_of_linking (h3 : OddThreeFreeInput) (hP : CommutingPr
   have hcBC : Commutes B C :=
     (corr_commutes3 hΩβ hexβ hP1x hO3x hpc hB hC).mp (Commutes.symm hβT₀)
   obtain ⟨xβ, hxβ, hxβ1, hxβ3, hxβinv⟩ := RouteD.TWS7.exists_inverted_unipotent (p := 3) h2
-    (linearBlockStandardPair_symm hW₀) hR.cls.mem hR.cls.orderOf_eq_two
+    (Generic.linearBlockStandardPair_symm hW₀) hR.cls.mem hR.cls.orderOf_eq_two
   have hxL : xβ ∈ locLayer (conjClass3 β) (t * x₀) := le_centralizingLayer hβc.1 hxβ
   obtain ⟨r₀, hr₀, hr₀x⟩ : locMk (conjClass3 β) (t * x₀) ⟨xβ, hxL⟩ ∈ C.map (D.hom c) := by
     rw [← hC.2.2]
@@ -292,7 +292,7 @@ theorem chainPiece3TwinSL4_of_linking (h3 : OddThreeFreeInput) (hP : CommutingPr
       exact (Nat.card_congr (Subgroup.equivMapOfInjective _ τ.toMonoidHom τ.injective).toEquiv).le
     rw [hτdef, Gaps.locAut_locImg hΩβ.conjInvariant hzu] at heq
     exact locImg_injOn3 hΩβ hexβ hP1x hO3x
-      (conjSub_mem_centralizingMembers3 hΩβ.conjInvariant hzu (hN a0).1) (hN a0).1 heq
+      (TypeEPattern.conjSub_mem_centralizingMembers hΩβ.conjInvariant hzu (hN a0).1) (hN a0).1 heq
   obtain ⟨y₂, hy₂⟩ := hΩ.classical (N a2) (hNΩ a2)
   obtain ⟨cN₂⟩ := cK.exists_ctx_member hsingle (hNΩ a2) hy₂
   obtain ⟨w₀, hw₀⟩ := hΩ.classical (N a0) (hNΩ a0)
@@ -308,7 +308,7 @@ theorem chainPiece3TwinSL4_of_linking (h3 : OddThreeFreeInput) (hP : CommutingPr
   have hN₀N₂ne : N a0 ≠ N a2 := fun h => not_commutes_self3 hw₀ (h ▸ hN₀N₂)
   have hKN₀ : K ≠ N a0 := fun h => hKnotu (h ▸ (hN a0).1.2)
   have hKN₀nc : ¬ Commutes K (N a0) := fun h =>
-    hN0mov (le_centralizer_of_commutes (Commutes.symm h) hR.cls.mem)
+    hN0mov (Q3W.le_centralizer_of_commutes3 (Commutes.symm h) hR.cls.mem)
   obtain ⟨W₁, hW₁⟩ := stdPair_of_normalizing_involution3 cN₂ hR.cls hw₀ hKy hN₀y hKN₂ne hN₀N₂ne
     hKN₀ hN0norm hKN₀nc
   refine ⟨fun k => if h : k.val = 0 then K else N ⟨k.val - 1, by omega⟩, ?_, ?_, ?_⟩

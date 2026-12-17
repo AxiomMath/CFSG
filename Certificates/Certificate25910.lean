@@ -61,8 +61,5 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.M22Std.S6Check in
-theorem certificate25910 : s6Check = true := CertificateChecks.Batch25910.check_0
-
 end Certificates
 

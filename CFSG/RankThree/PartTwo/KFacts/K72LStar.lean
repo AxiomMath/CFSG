@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.K72Transvection
 public import CFSG.RankThree.PartTwo.KFacts.K72Lift
 public import CFSG.RankThree.PartTwo.KFacts.K73Lines
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem conj_mem_theta {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
-    {y : G} (hy : y ∈ (aschbacherSolvableCore 3 L).map L.subtype) :
-    g * y * g⁻¹ ∈ (aschbacherSolvableCore 3 L).map L.subtype := by
-  obtain ⟨y', hy', rfl⟩ := hy
-  have h1 : L.normalizerMonoidHom ⟨g, hg⟩ y' ∈ aschbacherSolvableCore 3 L := by
-    rw [← map_aschbacherSolvableCore (L.normalizerMonoidHom ⟨g, hg⟩)]
-    exact ⟨y', hy', rfl⟩
-  exact ⟨_, h1, rfl⟩
-
 theorem normalizer_le_normalizer_theta (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer
@@ -31,9 +23,9 @@ theorem normalizer_le_normalizer_theta (L : Subgroup G) :
   rw [Subgroup.mem_normalizer_iff]
   intro y
   constructor
-  · exact conj_mem_theta hg
+  · exact Sec16.Proof1617.conj_mem_thetaG hg
   · intro hy
-    have h1 := conj_mem_theta (Subgroup.inv_mem _ hg) hy
+    have h1 := Sec16.Proof1617.conj_mem_thetaG (Subgroup.inv_mem _ hg) hy
     have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e] at h1
 
@@ -167,7 +159,7 @@ theorem exists_threeElement_moving_of_inducesKindPSL2 {A L : Subgroup G} {c a d 
     exact ⟨_, QuotientGroup.eq.mp h1, rfl⟩
   have hR2 : (x * (a * x * a⁻¹)⁻¹)⁻¹ * d ^ 2 ∈ θ' := by
     set al := compAction L ⟨a, haN⟩ xl with hal
-    have hal' : (al : G) = a * x * a⁻¹ := Sec4.normalizerMonoidHom_apply_coe haN xl
+    have hal' : (al : G) = a * x * a⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom haN xl
     have h1 : ((xl * al⁻¹ : L) : L ⧸ aschbacherSolvableCore 3 L) =
         ((dl ^ 2 : L) : L ⧸ aschbacherSolvableCore 3 L) := by
       have h2 : (al : L ⧸ aschbacherSolvableCore 3 L) = τ₀ xb := by
@@ -210,7 +202,7 @@ theorem exists_threeElement_moving_of_inducesKindPSL2 {A L : Subgroup G} {c a d 
   set l := t * x with hl
   have hlL : l ∈ L := L.mul_mem (hθL ht) hxL
   have hdθ : ∀ w ∈ θ', ∀ n : ℕ, d ^ n * w * (d ^ n)⁻¹ ∈ θ' := fun w hw n =>
-    conj_mem_theta (Subgroup.le_normalizer (L.pow_mem hdL n)) hw
+    Sec16.Proof1617.conj_mem_thetaG (Subgroup.le_normalizer (L.pow_mem hdL n)) hw
   have hld : l * d * l⁻¹ = d := by
     have hz : l * d * l⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hlN d).mp hdA
     have h1 := hact d hdA

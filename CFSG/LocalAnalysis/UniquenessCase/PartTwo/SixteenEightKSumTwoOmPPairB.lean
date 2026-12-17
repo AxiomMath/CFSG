@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKSumTwoOmPPairA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3GoodOrthPair
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaTransport
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem s16k_exists_group_fixing_base {K : Type} [Field K] [Finite K] [CharP K 2
     simp only [add_dotProduct, smul_dotProduct, s16k_single_inl_dot, s16k_single_inr_dot,
       hv1, hv2, smul_eq_mul, mul_zero, zero_add]
   by_cases hw0 : w = 0
-  · obtain ⟨i, j, hij, hi0, _, hj0, _⟩ := s16k_exists_two_ne hm i0 i0
+  · obtain ⟨i, j, hij, hi0, _, hj0, _⟩ := exists_two_ne_ne hm i0 i0
     have ha : StatedQuadPlus m K (plusA i) = 1 := Q_plusA i
     have hb : StatedQuadPlus m K (plusB i j) = 1 := Q_plusB hij
     have hc : StatedQuadPlus m K (plusA j) = 1 := Q_plusA j
@@ -108,7 +109,7 @@ theorem s16k_exists_group_fixing_base {K : Type} [Field K] [Finite K] [CharP K 2
       · have hc : c = i0 := by simpa [plusIdx] using h
         rw [hc] at hr
         exact hr hw_inr
-    obtain ⟨i, j, hij, hi0, hir, hj0, hjr⟩ := s16k_exists_two_ne hm i0 (plusIdx r)
+    obtain ⟨i, j, hij, hi0, hir, hj0, hjr⟩ := exists_two_ne_ne hm i0 (plusIdx r)
     set wc : Fin m ⊕ Fin m → K := Pi.single (Sum.swap r) 1 with hwc
     have hwcQ : StatedQuadPlus m K wc = 0 := by rw [hwc]; exact Q_single _
     have hwcw : w ⬝ᵥ (plusM m K *ᵥ wc) ≠ 0 := by

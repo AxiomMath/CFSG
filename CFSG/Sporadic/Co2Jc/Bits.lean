@@ -31,12 +31,6 @@ private theorem colAct_foldr_zero (c : ℕ → ℕ) (l : List ℕ) (x : ℕ)
     rw [List.foldr_cons, hi, ih hl]
     simp
 
-private theorem xor_common (a b c : ℕ) : (a ^^^ b) ^^^ (a ^^^ c) = b ^^^ c := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> rfl
-
 private theorem xor_assoc_comm (a b c : ℕ) : a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := by
   apply Nat.eq_of_testBit_eq
   intro i

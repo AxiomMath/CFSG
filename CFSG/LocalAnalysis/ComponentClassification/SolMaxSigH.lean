@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigAlt
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -44,7 +47,7 @@ theorem card_sq_of_klein {E : Subgroup X}
 
 theorem klein_of_card_sq {F : Subgroup X} (h4 : Nat.card F = 4) (hsq : ∀ x ∈ F, x * x = 1) :
     Nonempty (F ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) := by
-  have := isKleinFour_of_card h4 fun g => Subtype.ext (hsq g g.2)
+  have := isKleinFour_of_card_four' h4 fun g => Subtype.ext (hsq g g.2)
   have := isKleinFour_prod
   exact IsKleinFour.nonempty_mulEquiv
 
@@ -77,7 +80,7 @@ theorem mem_coreActionKernel_of_isAltTwoComponent {t : X} {J : Subgroup X} {n : 
     (h : SolAltLit.IsAltTwoComponent t J n) : t ∈ UnbalancedLayer.coreActionKernel J := by
   have hc : ∀ j ∈ J, t * j = j * t := fun j hj =>
     (mem_centralizer_singleton_iff.mp (h.2.1 hj)).symm
-  refine ⟨Sol78.mem_normalizer_of_commute fun j hj => hc j hj, fun j hj => ?_⟩
+  refine ⟨normalizer_of_commute fun j hj => hc j hj, fun j hj => ?_⟩
   have h1 : j⁻¹ * t⁻¹ * j * t = 1 := by
     have h2 : t⁻¹ * j = j * t⁻¹ := by
       calc t⁻¹ * j = t⁻¹ * (j * t) * t⁻¹ := by group
@@ -88,18 +91,6 @@ theorem mem_coreActionKernel_of_isAltTwoComponent {t : X} {J : Subgroup X} {n : 
       _ = 1 := by group
   rw [h1]
   exact one_mem _
-
-theorem pPrimeCore_le_of_isPComponent [Finite X] {C J : Subgroup X} (hJC : J ≤ C)
-    (hJ : IsPComponent 2 (J.subgroupOf C)) :
-    (pPrimeCore 2 J).map J.subtype ≤ (pPrimeCore 2 C).map C.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set L := J.subgroupOf C with hL
-  have hsub : L.IsSubnormal := hJ.choose_spec.2.1
-  have h1 := CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hsub
-  let φ : L ≃* J := subgroupOfEquivOfLe hJC
-  rw [← pPrimeCore_map_iso 2 φ, h1]
-  rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-  exact ⟨(x : C), hx, rfl⟩
 
 structure Sig36 (X : Type) [Group X] [Finite X] [IsSimpleGroup X] (t : X) (J : Subgroup X)
     (n : ℕ) (e : J ⧸ pPrimeCore 2 J ≃* alternatingGroup (Fin n)) (E : Subgroup X)
@@ -166,7 +157,7 @@ theorem core_le_normalizer (h33 : Sol78.BalanceLemmaInput) :
       rw [h, orderOf_one] at this
       omega
     exact le_iSup₂_of_le (f := fun (c : X) (_ : c ∈ E ⊔ zpowers t) =>
-      ⨆ (_ : c ≠ 1), SolAltLit.thetaFunctor E c) t (mem_sup_right (mem_zpowers t))
+      ⨆ (_ : c ≠ 1), SolAltLit.thetaFunctor E c) t (Subgroup.mem_sup_right (mem_zpowers t))
       (le_iSup_of_le ht1 le_rfl)
   have hEt : E ≤ centralizer ({t} : Set X) := S.le.trans S.pair.1.2.1
   have hOt := oddCore_le_normalizer_of_theta S.isPGroup hEt hθ

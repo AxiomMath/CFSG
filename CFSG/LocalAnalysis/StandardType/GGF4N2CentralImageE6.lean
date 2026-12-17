@@ -6,15 +6,12 @@ import CFSG.ClassicalInvolution.WeakCT.DLDiagrams
 import CFSG.ClassicalInvolution.WeakCT.Standard
 import CFSG.ClassicalInvolution.Balance.QNineStandard
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.RouteD.LocalTwin
 import CFSG.ClassicalInvolution.LBalance.Main
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.ClassicalInvolution.WeakCT.DoublyLaced
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 

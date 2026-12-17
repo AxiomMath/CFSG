@@ -6,6 +6,11 @@ public import Certificates.Data.CFSGNative.Schreier.SetOrbit
 public import CFSG.Sporadic.Schreier.Co3OrderCheckInputs
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_4
 
 public section
 
@@ -14,25 +19,6 @@ namespace CFSG.KS.Prim
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.Sporadic.Schreier.Co3.Native
 open CFSG.KS.Mathieu (icode)
-
-private theorem shl_eq(a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
-private theorem shr_eq(a b : Nat) : Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow a b
-
-private theorem mask_eq(w : Nat) : mask w = 2 ^ w - 1 := by
-  unfold mask
-  rw [shl_eq, Nat.one_mul]
-  rfl
-
-private theorem testBit_pgM(w p j k : Nat) :
-    (pg w (mask w) p j).testBit k = (decide (k < w) && p.testBit (w * j + k)) := by
-  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← mask_eq]; rfl
-  rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
-
-private theorem pg_lt(w p j : Nat) : pg w (mask w) p j < 2 ^ w := by
-  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← mask_eq]; rfl
-  rw [e]
-  exact Nat.and_lt_two_pow _ (by have := Nat.one_le_two_pow (n := w); omega)
 
 private def Fld(w X : Nat) (g : Nat → Nat) : Prop :=
   ∀ i k, k < w → X.testBit (w * i + k) = (g i).testBit k
@@ -78,7 +64,7 @@ private theorem pg_of_fld{w X i : Nat} {g : Nat → Nat} (hX : Fld w X g) (hg : 
     pg w (mask w) X i = g i := by
   apply Nat.eq_of_testBit_eq
   intro k
-  rw [testBit_pgM]
+  rw [PF.testBit_pgM]
   by_cases hk : k < w
   · simp [hk, hX i k hk]
   · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hg (Nat.pow_le_pow_right (by omega) (by omega)))]
@@ -122,12 +108,12 @@ private theorem fld_pair {w x y : Nat} {F : Nat → Nat} (hF : ∀ z, F z < 2 ^ 
 
 private theorem fld_pmkH (w p q : Nat) : ∀ d lo, Fld w (pmkH w (mask w) p q d lo)
     (fun i => if i < 2 ^ d then pg w (mask w) p (pg w (mask w) q (lo + i)) else 0)
-  | 0, lo => fld_single (F := fun x => pg w (mask w) p (pg w (mask w) q x)) (pg_lt _ _ _)
+  | 0, lo => fld_single (F := fun x => pg w (mask w) p (pg w (mask w) q x)) (KC.L34W.OCS.pg_lt' _ _ _)
   | d + 1, lo => by
     have e : pmkH w (mask w) p q (d + 1) lo = Nat.lor (pmkH w (mask w) p q d lo)
         (Nat.shiftLeft (pmkH w (mask w) p q d (Nat.add lo (Nat.shiftLeft (nat_lit 1) d)))
           (Nat.mul w (Nat.shiftLeft (nat_lit 1) d))) := rfl
-    rw [e, shl_eq 1 d, Nat.one_mul]
+    rw [e, k7_shl 1 d, Nat.one_mul]
     refine fld_congr (fld_double (F := fun x => pg w (mask w) p (pg w (mask w) q x))
       (x := lo) (y := Nat.add lo (2 ^ d)) (c := 2 ^ d)
       (fld_pmkH w p q d lo) (fld_pmkH w p q d _) rfl) ?_
@@ -138,7 +124,7 @@ private theorem fld_pmkH8 (w p q : Nat) : ∀ d lo, Fld w (pmkH8 w (mask w) p q 
     (fun i => if i < 8 * 2 ^ d then pg w (mask w) p (pg w (mask w) q (lo + i)) else 0)
   | 0, lo => by
     have hF : ∀ z, (fun x => pg w (mask w) p (pg w (mask w) q x)) z < 2 ^ w :=
-      fun _ => pg_lt _ _ _
+      fun _ => KC.L34W.OCS.pg_lt' _ _ _
     have h4 : ∀ x, Fld w (Nat.lor (Nat.lor (pg w (mask w) p (pg w (mask w) q x))
         (Nat.shiftLeft (pg w (mask w) p (pg w (mask w) q (x + 1))) w))
         (Nat.shiftLeft (Nat.lor (pg w (mask w) p (pg w (mask w) q (x + 2)))
@@ -163,7 +149,7 @@ private theorem fld_pmkH8 (w p q : Nat) : ∀ d lo, Fld w (pmkH8 w (mask w) p q 
     have e : pmkH8 w (mask w) p q (d + 1) lo = Nat.lor (pmkH8 w (mask w) p q d lo)
         (Nat.shiftLeft (pmkH8 w (mask w) p q d (Nat.add lo (Nat.shiftLeft (nat_lit 8) d)))
           (Nat.mul w (Nat.shiftLeft (nat_lit 8) d))) := rfl
-    rw [e, shl_eq 8 d]
+    rw [e, k7_shl 8 d]
     refine fld_congr (fld_double (F := fun x => pg w (mask w) p (pg w (mask w) q x))
       (x := lo) (y := Nat.add lo (8 * 2 ^ d)) (c := 8 * 2 ^ d)
       (fld_pmkH8 w p q d lo) (fld_pmkH8 w p q d _) rfl) ?_
@@ -172,26 +158,6 @@ private theorem fld_pmkH8 (w p q : Nat) : ∀ d lo, Fld w (pmkH8 w (mask w) p q 
     congr 1
     apply propext
     constructor <;> intro h <;> omega
-
-private theorem strictN_eqP(y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem strictB_eqP(y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem iteT{α : Type} {c : Prop} [Decidable c] {a b : α} (h : c) :
-    (if c then a else b) = a := by
-  simp [h]
-
-private theorem iteF{α : Type} {c : Prop} [Decidable c] {a b : α} (h : ¬ c) :
-    (if c then a else b) = b := by
-  simp [h]
-
-private theorem false_of_beq{a b : Nat} (h : Nat.beq a b = false) : a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact Bool.noConfusion h
 
 private noncomputable def pcR(n w m p q : Nat) : Nat → Nat → Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun _ _ => nat_lit 0)
@@ -248,7 +214,7 @@ private theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
   | k + 1, b, rem, hr => by
     rw [pcR_succ]
     have hs : Nat.shiftRight rem (nat_lit 1) = n / 2 ^ (b + 1) := by
-      rw [shr_eq, hr, Nat.div_div_eq_div_mul, Nat.pow_one, ← Nat.pow_succ]
+      rw [KC.GMS.SC.shr, hr, Nat.div_div_eq_div_mul, Nat.pow_one, ← Nat.pow_succ]
     have ih := fld_pcR n w p q k (b + 1) _ hs
     have ek : b + 1 + k = b + (k + 1) := by omega
     rw [ek] at ih
@@ -257,14 +223,14 @@ private theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
     rw [ek] at hmono
     cases h0 : Nat.beq rem (nat_lit 0)
     · cases h1 : Nat.beq (Nat.land rem (nat_lit 1)) (nat_lit 0)
-      · rw [strictN_eqP]
+      · rw [PF.strictN_eqP]
         have hodd : n / 2 ^ b % 2 = 1 := by
-          have h1' : rem &&& 1 ≠ 0 := false_of_beq h1
+          have h1' : rem &&& 1 ≠ 0 := nbeq_ne h1
           rw [Nat.and_one_is_mod] at h1'
           rw [← hr]
           omega
         have hlo : Nat.sub n (Nat.shiftLeft rem b) = n % 2 ^ b := by
-          rw [shl_eq, hr, Nat.mod_eq_sub_mul_div, Nat.mul_comm]
+          rw [k7_shl, hr, Nat.mod_eq_sub_mul_div, Nat.mul_comm]
           rfl
         rw [hlo]
         have hb := fld_or (fld_shl (n % 2 ^ b) (fld_blk w p q b (n % 2 ^ b))) ih
@@ -278,15 +244,15 @@ private theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
           by_cases c2 : i - n % 2 ^ b < 2 ^ b
           · have c3 : ¬ (n % 2 ^ b + 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
             have c4 : n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1)) := by omega
-            rw [iteT c1, iteT c2, iteF c3, iteT c4, e, Nat.or_zero]
+            rw [PF.iteT c1, PF.iteT c2, PF.iteF c3, PF.iteT c4, e, Nat.or_zero]
           · by_cases c3 : n % 2 ^ b + 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))
             · have c4 : n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1)) := by omega
-              rw [iteT c1, iteF c2, iteT c3, iteT c4, Nat.zero_or]
+              rw [PF.iteT c1, PF.iteF c2, PF.iteT c3, PF.iteT c4, Nat.zero_or]
             · have c4 : ¬ (n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
-              rw [iteT c1, iteF c2, iteF c3, iteF c4, Nat.zero_or]
+              rw [PF.iteT c1, PF.iteF c2, PF.iteF c3, PF.iteF c4, Nat.zero_or]
         · have c3 : ¬ (n % 2 ^ b + 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
           have c4 : ¬ (n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + (k + 1))) := by omega
-          rw [iteF c1, iteF c3, iteF c4, Nat.zero_or]
+          rw [PF.iteF c1, PF.iteF c3, PF.iteF c4, Nat.zero_or]
       · have heven : n / 2 ^ b % 2 = 0 := by
           have h1' : rem &&& 1 = 0 := Nat.eq_of_beq_eq_true h1
           rw [Nat.and_one_is_mod] at h1'
@@ -325,37 +291,8 @@ private theorem pg_pcomp{n w p q i : Nat} (hn : n < 2 ^ 32) (hi : i < n) :
       omega
     simp only [c, and_self, ↓reduceIte]
   · split
-    · exact pg_lt _ _ _
+    · exact KC.L34W.OCS.pg_lt' _ _ _
     · exact Nat.two_pow_pos w
-
-private theorem all_iffP{n : Nat} {f : Nat → Bool} :
-    (Nat.all n fun i _ => f i) = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.all_succ, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
-      · exact h1 i h
-      · subst h
-        exact h2
-    · intro h
-      exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
-
-private theorem unpack_get{n w p i : Nat} (hi : i < n) : (unpack n w p)[i]! = pg w (mask w) p i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-private theorem unpack_size(n w p : Nat) : (unpack n w p).size = n := by
-  simp [unpack]
-
-private theorem unpack_getElem{n w p i : Nat} (h : i < (unpack n w p).size) :
-    (unpack n w p)[i] = pg w (mask w) p i := by
-  simp [unpack]
-
-private theorem compA_getElem{n i : Nat} {t u : Array Nat} (h : i < (compA n t u).size) :
-    (compA n t u)[i] = t[u[i]!]! := by
-  simp [compA]
 
 private theorem idA_getElem{n i : Nat} (h : i < (idA n).size) : (idA n)[i] = i := by
   simp [idA]
@@ -368,53 +305,6 @@ private theorem canon_facts{n w m nw p : Nat} (hp : canonK n w m nw p = true) :
   refine ⟨by simpa [Nat.blt_eq] using h1, ?_, by simpa using h3, fun i hi => ?_⟩
   · simpa [Nat.blt_eq, Nat.shiftLeft_eq] using h2
   · simpa [Nat.blt_eq] using allN_spec h4 i hi
-
-private theorem eq_of_fields{n w p q : Nat} (hw : 0 < w) (hp : p >>> (n * w) = 0)
-    (hq : q >>> (n * w) = 0) (h : ∀ i < n, pg w (mask w) p i = pg w (mask w) q i) : p = q := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  by_cases hj : j < n * w
-  · have hd := Nat.div_add_mod j w
-    have hi : j / w < n := (Nat.div_lt_iff_lt_mul hw).2 hj
-    have hk : j % w < w := Nat.mod_lt j hw
-    have tp := testBit_pgM w p (j / w) (j % w)
-    have tq := testBit_pgM w q (j / w) (j % w)
-    rw [hd] at tp tq
-    rw [h _ hi] at tp
-    simp only [hk, decide_true, Bool.true_and] at tp tq
-    rw [← tp, tq]
-  · have e : j = n * w + (j - n * w) := by omega
-    rw [e, ← Nat.testBit_shiftRight, ← Nat.testBit_shiftRight, hp, hq]
-
-private theorem foldl_scatter{n : Nat} {t : Array Nat} {R : Nat → Nat}
-    (ht : ∀ i < n, t[i]! < n ∧ R t[i]! = i) : ∀ k ≤ n,
-    (List.foldl (fun b a => b.setIfInBounds t[a]! a) (Array.replicate n 0) (List.range' 0 k)).size = n ∧
-    ∀ i < k, (List.foldl (fun b a => b.setIfInBounds t[a]! a) (Array.replicate n 0)
-      (List.range' 0 k))[t[i]!]! = i := by
-  intro k
-  induction k with
-  | zero => intro _; simp
-  | succ k ih =>
-    intro hk
-    obtain ⟨hs, hv⟩ := ih (by omega)
-    rw [List.range'_concat, List.foldl_append, List.foldl_cons, List.foldl_nil, Nat.zero_add,
-      Nat.one_mul]
-    refine ⟨by simp [hs], fun i hi => ?_⟩
-    have htk := ht k (by omega)
-    have hti := ht i (by omega)
-    rw [getElem!_pos _ _ (by simp [hs]; exact hti.1),
-      Array.getElem_setIfInBounds (by rw [hs]; exact hti.1)]
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
-    · have hne : t[k]! ≠ t[i]! := by
-        intro e
-        have := htk.2
-        rw [e, hti.2] at this
-        omega
-      simp only [hne, ↓reduceIte]
-      rw [← getElem!_pos _ _ (by rw [hs]; exact hti.1)]
-      exact hv i h
-    · subst h
-      simp
 
 private theorem szOK_facts {n w : Nat} (h : szOK n w = true) : n < 16777216 ∧ n + 1 < 2 ^ w := by
   unfold szOK at h
@@ -431,27 +321,21 @@ private theorem compA_unpack {n w p q : Nat} (hn : n < 2 ^ 32)
     (hq : ∀ i < n, pg w (mask w) q i < n) :
     compA n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) := by
   apply Array.ext
-  · simp [compA, unpack_size]
+  · simp [compA, SporSch.RuOrbKS.unpack_sizeR]
   · intro i h1 _
     have hi : i < n := by simpa [compA] using h1
-    rw [compA_getElem, unpack_get hi, unpack_get (hq i hi), unpack_getElem, pg_pcomp hn hi]
-
-private theorem eqA_self (n : Nat) (t : Array Nat) : eqA n t t = true := by
-  unfold eqA allLt
-  rw [all_iffP]
-  intro i _
-  simp
+    rw [KC.LQT.Cov.T.compA_getElem, SporSch.unpack_getT hi, SporSch.unpack_getT (hq i hi), CertificateChecks.KernelSpor.Q3AG.unpack_getElem, pg_pcomp hn hi]
 
 private theorem eqA_false {n w p q : Nat} (hw : 0 < w) (hp : p >>> (n * w) = 0)
     (hq : q >>> (n * w) = 0) (hne : p ≠ q) : eqA n (unpack n w p) (unpack n w q) = false := by
   apply Bool.eq_false_iff.2
   intro he
   unfold eqA allLt at he
-  rw [all_iffP] at he
+  rw [all_iffK] at he
   apply hne
-  refine eq_of_fields hw hp hq (fun i hi => ?_)
+  refine PF.eq_of_fields hw hp hq (fun i hi => ?_)
   have := he i hi
-  rw [unpack_get hi, unpack_get hi] at this
+  rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi] at this
   simpa using this
 
 private theorem fld_pmkT (n w : Nat) (f : Nat → Nat) (hf : ∀ x < n, f x < 2 ^ w) : ∀ d lo,
@@ -472,15 +356,15 @@ private theorem fld_pmkT (n w : Nat) (f : Nat → Nat) (hf : ∀ x < n, f x < 2 
           have := Nat.blt_eq.mpr hh
           rw [h] at this
           exact Bool.false_ne_true this
-        exact (iteF hl).symm
-      · exact (iteT (Nat.blt_eq.mp h)).symm
+        exact (PF.iteF hl).symm
+      · exact (PF.iteT (Nat.blt_eq.mp h)).symm
     rw [e]
     exact fld_single (F := fun x => if x < n then f x else 0) (hG lo)
   | d + 1, lo => by
     have e : pmkT n w f (d + 1) lo = Nat.lor (pmkT n w f d lo)
         (Nat.shiftLeft (pmkT n w f d (Nat.add lo (Nat.shiftLeft (nat_lit 1) d)))
           (Nat.mul w (Nat.shiftLeft (nat_lit 1) d))) := rfl
-    rw [e, shl_eq 1 d, Nat.one_mul]
+    rw [e, k7_shl 1 d, Nat.one_mul]
     refine fld_congr (fld_double (F := fun x => if x < n then f x else 0)
       (x := lo) (y := Nat.add lo (2 ^ d)) (c := 2 ^ d)
       (fld_pmkT n w f hf d lo) (fld_pmkT n w f hf d _) rfl) ?_
@@ -506,10 +390,10 @@ private theorem clogR_spec (n : Nat) : ∀ k, clogR n k = k ∨ n ≤ 2 ^ clogR 
         have := Nat.blt_eq.mpr hh
         rw [h] at this
         exact Bool.false_ne_true this
-      rw [shl_eq, Nat.one_mul] at hl
+      rw [k7_shl, Nat.one_mul] at hl
       exact Nat.le_of_not_lt hl
     · have hl := Nat.blt_eq.mp h
-      rw [shl_eq, Nat.one_mul] at hl
+      rw [k7_shl, Nat.one_mul] at hl
       rcases ih with ih | ih
       · left
         exact congrArg Nat.succ ih
@@ -530,7 +414,7 @@ private theorem fld_pidn {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
   have h := fld_pmkT n w (fun i => i) (fun x hx => by omega) (clog n) 0
   have e : pidn n w = pmkT n w (fun i => i) (clog n) 0 := by
     unfold pidn pmk
-    rw [strictN_eqP]
+    rw [PF.strictN_eqP]
   rw [e]
   refine fld_congr h ?_
   intro i
@@ -543,14 +427,6 @@ private theorem pg_pidn {n w i : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (
     pg w (mask w) (pidn n w) i = i := by
   rw [pg_of_fld (fld_pidn hn hw) (by simp only [hi, ↓reduceIte]; omega)]
   simp [hi]
-
-private theorem unpack_pidn {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
-    unpack n w (pidn n w) = idA n := by
-  apply Array.ext
-  · simp [unpack_size, idA]
-  · intro i h1 _
-    have hi : i < n := by simpa [unpack_size] using h1
-    rw [unpack_getElem, idA_getElem, pg_pidn hn hw hi]
 
 private theorem shr_zero_of_fld {n w X : Nat} {g : Nat → Nat} (hw : 0 < w) (hX : Fld w X g)
     (hg : ∀ i, n ≤ i → g i = 0) : X >>> (n * w) = 0 := by
@@ -579,7 +455,7 @@ private theorem perm_facts {n w p r : Nat} (h : permOK n w (mask w) (n * w) p r 
   have hpr : ∀ i < n, pg w (mask w) p i < n ∧ pg w (mask w) r (pg w (mask w) p i) = i := by
     intro i hi
     have := allN_spec ha i hi
-    rw [strictB_eqP] at this
+    rw [Raw.strictB_eq] at this
     simp only [bAnd_iff] at this
     exact ⟨by simpa [Nat.blt_eq] using this.1, Nat.eq_of_beq_eq_true this.2⟩
   refine ⟨hpr, fun j hj => ?_⟩
@@ -607,22 +483,22 @@ private theorem invCand_unpack {n w p r : Nat} (h : permOK n w (mask w) (n * w) 
   obtain ⟨hpr, hsurj⟩ := perm_facts h
   have ht : ∀ i < n, (unpack n w p)[i]! < n ∧ pg w (mask w) r (unpack n w p)[i]! = i := by
     intro i hi
-    rw [unpack_get hi]
+    rw [SporSch.unpack_getT hi]
     exact hpr i hi
-  obtain ⟨hs, hv⟩ := foldl_scatter ht n le_rfl
+  obtain ⟨hs, hv⟩ := KC.LQT.Cov.T.foldl_scatter ht n le_rfl
   have e : invCand n (unpack n w p) = List.foldl (fun b a => b.setIfInBounds (unpack n w p)[a]! a)
       (Array.replicate n 0) (List.range' 0 n) := by
     simp [invCand, Id.run]
     rfl
   rw [e]
   apply Array.ext
-  · rw [hs, unpack_size]
+  · rw [hs, SporSch.RuOrbKS.unpack_sizeR]
   · intro j h1 h2
-    have hj : j < n := by simpa [unpack_size] using h2
+    have hj : j < n := by simpa [SporSch.RuOrbKS.unpack_sizeR] using h2
     obtain ⟨i, hi', e⟩ := hsurj j hj
     have := hv i hi'
-    rw [unpack_get hi', e, getElem!_pos _ _ (by rw [hs]; exact hj)] at this
-    rw [this, unpack_getElem, ← e, (hpr i hi').2]
+    rw [SporSch.unpack_getT hi', e, getElem!_pos _ _ (by rw [hs]; exact hj)] at this
+    rw [this, CertificateChecks.KernelSpor.Q3AG.unpack_getElem, ← e, (hpr i hi').2]
 
 private noncomputable def letK (S SI : Nat → Nat) (c : Nat) : Nat :=
   nIf(Nat.beq (Nat.land c (nat_lit 1)) (nat_lit 0), S (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)),
@@ -632,47 +508,37 @@ private theorem letK_even {S SI : Nat → Nat} {c : Nat} (hc : c % 2 = 0) :
     letK S SI c = S (c / 2 - 1) := by
   have e : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
   unfold letK
-  rw [e, hc, shr_eq, Nat.pow_one]
+  rw [e, hc, KC.GMS.SC.shr, Nat.pow_one]
   rfl
 
 private theorem letK_odd {S SI : Nat → Nat} {c : Nat} (hc : c % 2 = 1) :
     letK S SI c = SI (c / 2 - 1) := by
   have e : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
   unfold letK
-  rw [e, hc, shr_eq, Nat.pow_one]
+  rw [e, hc, KC.GMS.SC.shr, Nat.pow_one]
   rfl
 
 private theorem wordK_cons (n w m idn : Nat) (S SI : Nat → Nat) (z : Int) (wd : List Int) :
     wordK n w m idn S SI (z :: wd) = pcomp n w m (letK S SI (icode z)) (wordK n w m idn S SI wd) := by
   change strictN (wordK n w m idn S SI wd)
     (fun T => strictN (icode z) (fun c => pcomp n w m (letK S SI c) T)) = _
-  simp only [strictN_eqP]
-
-private theorem lettersK_cons (j : Nat) (z : Int) (wd : List Int) :
-    lettersK j (z :: wd) = bAnd(Nat.blt (nat_lit 0) (icode z),
-      bAnd(Nat.ble (Nat.shiftRight (icode z) (nat_lit 1)) j, lettersK j wd)) :=
-  strictB_eqP (icode z) (fun c => bAnd(Nat.blt (nat_lit 0) c,
-    bAnd(Nat.ble (Nat.shiftRight c (nat_lit 1)) j, lettersK j wd)))
-
-private theorem icode_ofNat (k : Nat) : icode (Int.ofNat k) = k + k := rfl
-
-private theorem icode_negSucc (k : Nat) : icode (Int.negSucc k) = k + 1 + (k + 1) + 1 := rfl
+  simp only [PF.strictN_eqP]
 
 private theorem letter_ok {j : Nat} {z : Int} (h1 : Nat.blt (nat_lit 0) (icode z) = true)
     (h2 : Nat.ble (Nat.shiftRight (icode z) (nat_lit 1)) j = true) : z ≠ 0 ∧ z.natAbs ≤ j := by
   have h1' := Nat.blt_eq.mp h1
   have h2' := Nat.ble_eq.mp h2
-  rw [shr_eq, Nat.pow_one] at h2'
+  rw [KC.GMS.SC.shr, Nat.pow_one] at h2'
   cases z with
   | ofNat k =>
-    rw [icode_ofNat] at h1' h2'
+    rw [KC.LQT.Cov.T.icode_ofNat] at h1' h2'
     have hk : k ≠ 0 := by omega
     have ea : (Int.ofNat k).natAbs = k := rfl
     refine ⟨fun e => hk (by simpa using e), ?_⟩
     rw [ea]
     omega
   | negSucc k =>
-    rw [icode_negSucc] at h2'
+    rw [KC.LQT.Cov.T.icode_negSucc] at h2'
     have ea : (Int.negSucc k).natAbs = k + 1 := rfl
     refine ⟨Int.negSucc_ne_zero k, ?_⟩
     rw [ea]
@@ -682,7 +548,7 @@ private theorem lettersOK_of {j : Nat} : ∀ {wd : List Int}, lettersK j wd = tr
     lettersOK j wd = true
   | [], _ => rfl
   | z :: wd, h => by
-    rw [lettersK_cons] at h
+    rw [SporSch.lettersK_cons'] at h
     simp only [bAnd_iff] at h
     obtain ⟨h1, h2, h3⟩ := h
     have hz := letter_ok h1 h2
@@ -690,10 +556,6 @@ private theorem lettersOK_of {j : Nat} : ∀ {wd : List Int}, lettersK j wd = tr
     unfold lettersOK at ih ⊢
     simp only [List.all_cons, Bool.and_eq_true]
     exact ⟨by simpa using hz, ih⟩
-
-private theorem map_get! {S : Array (Array Nat)} {f : Array Nat → Array Nat} {k : Nat}
-    (hk : k < S.size) : (S.map f)[k]! = f S[k]! := by
-  rw [getElem!_pos (S.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos S k hk]
 
 private theorem letter_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
     (hS : S.size = kS ∧ ∀ j < kS, S[j]! = unpack n w (PS j))
@@ -704,10 +566,10 @@ private theorem letter_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (A
       ∀ i < n, pg w (mask w) (letK PS PSI (icode z)) i < n := by
   have h1' := Nat.blt_eq.mp h1
   have h2' := Nat.ble_eq.mp h2
-  rw [shr_eq, Nat.pow_one] at h2'
+  rw [KC.GMS.SC.shr, Nat.pow_one] at h2'
   cases z with
   | ofNat k =>
-    rw [icode_ofNat] at h1' h2'
+    rw [KC.LQT.Cov.T.icode_ofNat] at h1' h2'
     have hk : k + k = icode (Int.ofNat k) := rfl
     have hL : letK PS PSI (icode (Int.ofNat k)) = PS (k - 1) := by
       rw [← hk, letK_even (by omega)]
@@ -720,9 +582,9 @@ private theorem letter_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (A
     rw [hL]
     refine ⟨?_, fun i hi => ((perm_facts (hperm _ hj)).1 i hi).1⟩
     unfold letterA
-    rw [iteT h0, et, hS.2 _ hj]
+    rw [PF.iteT h0, et, hS.2 _ hj]
   | negSucc k =>
-    rw [icode_negSucc] at h2'
+    rw [KC.LQT.Cov.T.icode_negSucc] at h2'
     have hk : k + 1 + (k + 1) + 1 = icode (Int.negSucc k) := rfl
     have hL : letK PS PSI (icode (Int.negSucc k)) = PSI k := by
       rw [← hk, letK_odd (by omega)]
@@ -734,7 +596,7 @@ private theorem letter_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (A
     rw [hL]
     refine ⟨?_, perm_inv_lt (hperm _ hj)⟩
     unfold letterA
-    rw [iteF h0, et, Nat.add_sub_cancel, rawInvs, map_get! (by rw [hS.1]; exact hj), hS.2 _ hj,
+    rw [PF.iteF h0, et, Nat.add_sub_cancel, rawInvs, CertificateChecks.KernelOm2.get_map (by rw [hS.1]; exact hj), hS.2 _ hj,
       invCand_unpack (hperm _ hj)]
 
 private noncomputable def fixR (w m p : Nat) : Nat → List Nat → Nat → Bool :=
@@ -763,7 +625,7 @@ private theorem fixR_spec (w m p : Nat) : ∀ k L i, fixR w m p k L i = true →
             (Nat.beq (pg w m p i) i) := rfl
         rw [e, hb] at h
         exact h
-      have hne : pg w m p i ≠ i := false_of_beq hb
+      have hne : pg w m p i ≠ i := nbeq_ne hb
       have hf : (pg w m p i == i) = false := by simpa using hne
       rw [hf]
       exact fixR_spec w m p k L (i + 1) h'
@@ -796,7 +658,7 @@ theorem commK_sound {n w p q : Nat} (h : commK n w (mask w) (n * w) p q = true) 
   obtain ⟨-, -, -, hq4⟩ := canon_facts hq
   unfold commutesA
   rw [compA_unpack (by omega) hq4, compA_unpack (by omega) hp4, Nat.eq_of_beq_eq_true he]
-  exact eqA_self _ _
+  exact KC.B0SuzK.eqA_self _ _
 
 theorem sqIdK_sound {n w p : Nat} (h : sqIdK n w (mask w) (n * w) (pidn n w) p = true) :
     eqA n (compA n (unpack n w p) (unpack n w p)) (idA n) = true := by
@@ -804,8 +666,8 @@ theorem sqIdK_sound {n w p : Nat} (h : sqIdK n w (mask w) (n * w) (pidn n w) p =
   simp only [bAnd_iff] at h
   obtain ⟨hp, he⟩ := h
   obtain ⟨hn, hw, -, hp4⟩ := canon_facts hp
-  rw [compA_unpack (by omega) hp4, Nat.eq_of_beq_eq_true he, unpack_pidn hn hw]
-  exact eqA_self _ _
+  rw [compA_unpack (by omega) hp4, Nat.eq_of_beq_eq_true he, SporSch.unpack_pidn₀ hn hw]
+  exact KC.B0SuzK.eqA_self _ _
 
 theorem neIdK_sound {n w p : Nat} (h : neIdK n w (mask w) (n * w) (pidn n w) p = true) :
     eqA n (unpack n w p) (idA n) = false := by
@@ -813,7 +675,7 @@ theorem neIdK_sound {n w p : Nat} (h : neIdK n w (mask w) (n * w) (pidn n w) p =
   simp only [bAnd_iff] at h
   obtain ⟨hp, hne⟩ := h
   obtain ⟨hn, hw, hp0, -⟩ := canon_facts hp
-  rw [← unpack_pidn hn hw]
+  rw [← SporSch.unpack_pidn₀ hn hw]
   refine eqA_false (w_pos hw) hp0 (pidn_shr hn hw) ?_
   intro e
   rw [e, Nat.beq_refl] at hne
@@ -829,7 +691,7 @@ private theorem commutes_unpack {n w g s : Nat} (hn : n < 2 ^ 32) (hw : 0 < w)
   · exact eqA_false hw (PackFld.pcomp_shr hn hw) (PackFld.pcomp_shr hn hw)
       (fun he => by rw [he, Nat.beq_refl] at e; exact absurd e (by decide))
   · rw [Nat.eq_of_beq_eq_true e]
-    exact eqA_self _ _
+    exact KC.B0SuzK.eqA_self _ _
 
 private theorem center_step {n w kG z G : Nat} {PS : Nat → Nat} {S : Array (Array Nat)}
     (hn : n < 16777216) (hw' : n + 1 < 2 ^ w) (hGr : ∀ i < n, pg w (mask w) G i < n)
@@ -855,7 +717,7 @@ private theorem center_step {n w kG z G : Nat} {PS : Nat → Nat} {S : Array (Ar
         commutesA n (unpack n w G) (S.extract 0 kG)[k]!) = false := by
       apply Bool.eq_false_iff.2
       intro H
-      rw [all_iffP] at H
+      rw [all_iffK] at H
       have : allN kG (fun k => Nat.beq (pcomp n w (mask w) G (PS k))
           (pcomp n w (mask w) (PS k) G)) = true := PackFld.allN_of_forall fun k hk => by
         rw [← commutes_unpack (by omega) hw hGr (hPSr k hk), ← hget k hk]
@@ -870,9 +732,9 @@ private theorem center_step {n w kG z G : Nat} {PS : Nat → Nat} {S : Array (Ar
     cases e : Nat.beq G (pidn n w)
     · rw [e] at hk2
       have hz : G = z := Nat.eq_of_beq_eq_true hk2
-      rw [hz, eqA_self, Bool.or_true]
+      rw [hz, KC.B0SuzK.eqA_self, Bool.or_true]
     · have hi : G = pidn n w := Nat.eq_of_beq_eq_true e
-      rw [hi, unpack_pidn hn hw', eqA_self, Bool.or_true, Bool.true_or]
+      rw [hi, SporSch.unpack_pidn₀ hn hw', KC.B0SuzK.eqA_self, Bool.or_true, Bool.true_or]
 
 theorem center3K_sound {n w kS kG BP z : Nat} {PS PSI LR TR TRI : Nat → Nat}
     {S : Array (Array Nat)} {base : Array Nat}
@@ -910,15 +772,15 @@ theorem center3K_sound {n w kS kG BP z : Nat} {PS PSI LR TR TRI : Nat → Nat}
   have cget : ∀ {t u : Array Nat} {j : Nat}, j < n → (compA n t u)[j]! = t[u[j]!]! := by
     intro t u j hj
     rw [getElem!_pos _ j (by simp [compA]; exact hj)]
-    exact compA_getElem _
+    exact KC.LQT.Cov.T.compA_getElem _
   unfold center3K at h
-  simp only [strictB_eqP] at h
+  simp only [Raw.strictB_eq] at h
   unfold centerCheck3 allLt
-  rw [all_iffP]
+  rw [all_iffK]
   intro a ha
-  rw [all_iffP]
+  rw [all_iffK]
   intro b hb'
-  rw [all_iffP]
+  rw [all_iffK]
   intro c hc
   rw [c0] at ha
   rw [c1] at hb'
@@ -932,11 +794,11 @@ theorem center3K_sound {n w kS kG BP z : Nat} {PS PSI LR TR TRI : Nat → Nat}
         (pcomp n w (mask w) (TR (roff n (n * w) (LR 0) + a)) (TR (roff n (n * w) (LR 1) + b)))
         (TR (roff n (n * w) (LR 2) + c))) := by
     apply Array.ext
-    · simp [compA, unpack_size]
+    · simp [compA, SporSch.RuOrbKS.unpack_sizeR]
     · intro i h1 _
       have hi : i < n := by simpa [compA] using h1
-      rw [← getElem!_pos _ i h1, ← getElem!_pos _ i (by simpa [unpack_size] using hi), cget hi,
-        ec i hi, cget (rc i hi), eb _ (rc i hi), ea _ (rb _ (rc i hi)), unpack_get hi,
+      rw [← getElem!_pos _ i h1, ← getElem!_pos _ i (by simpa [SporSch.RuOrbKS.unpack_sizeR] using hi), cget hi,
+        ec i hi, cget (rc i hi), eb _ (rc i hi), ea _ (rb _ (rc i hi)), SporSch.unpack_getT hi,
         pg_pcomp hn32 hi, pg_pcomp hn32 (rc i hi)]
   have hGr : ∀ i < n, pg w (mask w) (pcomp n w (mask w)
       (pcomp n w (mask w) (TR (roff n (n * w) (LR 0) + a)) (TR (roff n (n * w) (LR 1) + b)))
@@ -957,10 +819,10 @@ theorem compEqK_sound {n w p q r : Nat} (h : compEqK n w (mask w) (n * w) p q r 
   obtain ⟨hn, -, -, -⟩ := canon_facts hp
   obtain ⟨-, -, -, hq4⟩ := canon_facts hq
   apply Array.ext
-  · simp [compA, unpack_size]
+  · simp [compA, SporSch.RuOrbKS.unpack_sizeR]
   · intro i h1 _
     have hi : i < n := by simpa [compA] using h1
-    rw [compA_getElem, unpack_get hi, unpack_get (hq4 i hi), unpack_getElem, ← hr',
+    rw [KC.LQT.Cov.T.compA_getElem, SporSch.unpack_getT hi, SporSch.unpack_getT (hq4 i hi), CertificateChecks.KernelSpor.Q3AG.unpack_getElem, ← hr',
       pg_pcomp (by omega) hi]
 
 theorem invEqK_sound {n w p r : Nat} (h : invEqK n w (mask w) (n * w) p r = true) :
@@ -968,14 +830,14 @@ theorem invEqK_sound {n w p r : Nat} (h : invEqK n w (mask w) (n * w) p r = true
   have hpr := (perm_facts h).1
   have ht : ∀ i < n, (unpack n w p)[i]! < n ∧ pg w (mask w) r (unpack n w p)[i]! = i := by
     intro i hi
-    rw [unpack_get hi]
+    rw [SporSch.unpack_getT hi]
     exact hpr i hi
   refine ⟨invCand_unpack h, ?_⟩
   · unfold isInvA allLt
-    rw [all_iffP]
+    rw [all_iffK]
     intro i hi
     have h1 := ht i hi
-    rw [unpack_get h1.1]
+    rw [SporSch.unpack_getT h1.1]
     simp [h1.1, h1.2]
 
 theorem powEqK_sound {n w p e r : Nat}
@@ -992,14 +854,14 @@ theorem powEqK_sound {n w p e r : Nat}
     intro k
     induction k with
     | zero =>
-      refine ⟨(unpack_pidn hn hw).symm, fun i hi => ?_⟩
+      refine ⟨(SporSch.unpack_pidn₀ hn hw).symm, fun i hi => ?_⟩
       have e0 : ppow n w (mask w) (pidn n w) p 0 = pidn n w := rfl
       rw [e0, pg_pidn hn hw hi]
       exact hi
     | succ k ih =>
       have e1 : ppow n w (mask w) (pidn n w) p (k + 1) =
           pcomp n w (mask w) p (ppow n w (mask w) (pidn n w) p k) :=
-        strictN_eqP (ppow n w (mask w) (pidn n w) p k) (fun q => pcomp n w (mask w) p q)
+        PF.strictN_eqP (ppow n w (mask w) (pidn n w) p k) (fun q => pcomp n w (mask w) p q)
       have e2 : CFSG.Sporadic.Schreier.Co3.co3PowA n (unpack n w p) (k + 1) =
           compA n (unpack n w p) (CFSG.Sporadic.Schreier.Co3.co3PowA n (unpack n w p) k) := rfl
       refine ⟨?_, fun i hi => ?_⟩
@@ -1013,7 +875,7 @@ theorem eqK_sound {n w p q : Nat} (h : eqK p q = true) :
   have e : p = q := Nat.eq_of_beq_eq_true h
   subst e
   unfold eqA allLt
-  rw [all_iffP]
+  rw [all_iffK]
   intro i _
   simp
 
@@ -1038,11 +900,11 @@ theorem neK_sound {n w p q : Nat} (h : neK n w (mask w) (n * w) p q = true) :
   apply Bool.eq_false_iff.2
   intro he
   unfold eqA allLt at he
-  rw [all_iffP] at he
+  rw [all_iffK] at he
   apply hpq
-  refine eq_of_fields hw0 hp0 hq0 (fun i hi => ?_)
+  refine PF.eq_of_fields hw0 hp0 hq0 (fun i hi => ?_)
   have := he i hi
-  rw [unpack_get hi, unpack_get hi] at this
+  rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi] at this
   simpa using this
 
 theorem wordEqK_sound {n w kS r : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
@@ -1065,13 +927,13 @@ theorem wordEqK_sound {n w kS r : Nat} {PS PSI : Nat → Nat} {S : Array (Array 
     induction wd with
     | nil =>
       intro _
-      refine ⟨(unpack_pidn hn hw).symm, fun i hi => ?_⟩
+      refine ⟨(SporSch.unpack_pidn₀ hn hw).symm, fun i hi => ?_⟩
       have e0 : wordK n w (mask w) (pidn n w) PS PSI [] = pidn n w := rfl
       rw [e0, pg_pidn hn hw hi]
       exact hi
     | cons z wd ih =>
       intro hl
-      rw [lettersK_cons] at hl
+      rw [SporSch.lettersK_cons'] at hl
       simp only [bAnd_iff] at hl
       obtain ⟨h1, h2, h3⟩ := hl
       obtain ⟨ih1, ih2⟩ := ih h3
@@ -1088,10 +950,10 @@ theorem wordEqK_sound {n w kS r : Nat} {PS PSI : Nat → Nat} {S : Array (Array 
 theorem idK_sound {n w : Nat} (h : idK n w (mask w) = true) : unpack n w (pidn n w) = idA n := by
   unfold idK at h
   apply Array.ext
-  · simp [unpack_size, idA]
+  · simp [SporSch.RuOrbKS.unpack_sizeR, idA]
   · intro i h1 _
-    have hi : i < n := by simpa [unpack_size] using h1
-    rw [unpack_getElem, idA_getElem]
+    have hi : i < n := by simpa [SporSch.RuOrbKS.unpack_sizeR] using h1
+    rw [CertificateChecks.KernelSpor.Q3AG.unpack_getElem, idA_getElem]
     exact Nat.eq_of_beq_eq_true (allN_spec h i hi)
 
 theorem lettersK_sound {j : Nat} {wd : List Int} (h : lettersK j wd = true) :
@@ -1106,8 +968,81 @@ theorem fixedK_sound {n w p : Nat} {L : List Nat} (h : fixedK n w (mask w) p L =
   unfold CFSG.Certificates.Native.fixedList
   apply List.filter_congr
   intro x hx
-  rw [unpack_get (List.mem_range.mp hx)]
+  rw [SporSch.unpack_getT (List.mem_range.mp hx)]
 
 end CFSG.KS.Prim
 
 end
+
+namespace CFSG.KC.Item434Gen
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.Monster.B.Co2.Native
+variable {n : Nat} {w : Nat} (hw : szOK n w = true)
+
+omit hw in
+public theorem _root_.CFSG.KC.SuzOut.isInvA_of_perm {p r : Nat} (h : permOK n w (mask w) (n * w) p r = true) :
+    isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
+  have h' := invEqK_sound h
+  rw [h'.1]
+  exact h'.2
+
+end CFSG.KC.Item434Gen
+
+namespace CertificateChecks.KernelSporSch.HeQ17
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KC.ExactGen.eqA_of_beq {n w p q : Nat} (h : Nat.beq p q = true) : eqA n (unpack n w p) (unpack n w q) = true :=
+  eqK_sound h
+
+end CertificateChecks.KernelSporSch.HeQ17
+
+namespace CertificateChecks.KernelSpor.Fi24C
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+set_option maxRecDepth 400000
+
+public theorem rep_of_perm {n w p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
+    Rep n (unpack n w p) (permOfArr n (unpack n w p)) ∧
+      isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
+  have h' := invEqK_sound h
+  rw [h'.1]
+  exact ⟨(rep_permOfArr h'.2).1, h'.2⟩
+
+end CertificateChecks.KernelSpor.Fi24C
+
+namespace CFSG.KC.SolMax
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+
+end CFSG.KC.SolMax
+
+namespace CertificateChecks.KernelSpor.Fi22E2067
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.Monster.B.Co2.Native
+set_option maxRecDepth 400000
+set_option Elab.async false
+
+public theorem isInv_of {n w P Q : Nat} {a : Array Nat} (ha : a = unpack n w P)
+    (h : permOK n w (mask w) (n * w) P Q = true) :
+    isInvA n a (invCand n a) = true := by
+  obtain ⟨h1, h2⟩ := invEqK_sound (r := Q) h
+  rw [ha, h1]
+  exact h2
+
+end CertificateChecks.KernelSpor.Fi22E2067

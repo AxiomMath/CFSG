@@ -49,7 +49,7 @@ theorem exists_twoD_export_fixed
   have := hchar
   have hΨ : IsRootComponent (componentRoots (rootCharHom a) i) := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   obtain ⟨v, hv, hmaps, hpos, hG, m, hm, ε, hε⟩ := exists_graphTwist_labelled S hT i hkind h5
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
@@ -76,7 +76,7 @@ theorem exists_twoD_export_fixed
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots (rootCharHom a) i,
       (rootSubgroup τ L γ).map (frobTwistGL τ L r e (y * Q)) =
@@ -88,7 +88,7 @@ theorem exists_twoD_export_fixed
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots (rootCharHom a) i), ∀ A : SL2 L,
@@ -136,7 +136,7 @@ theorem exists_twoD_export_fixed
         group
   have hspan : (rootSpan τ L (componentRoots (rootCharHom a) i)).map φ =
       rootSpan τ L (componentRoots (rootCharHom a) i) :=
-    CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hzN)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hzN)
   refine ⟨r, e, m, ⟨hr⟩, hchar, hm, z, ε, D, hq, he, hDe, hCperf, hDs, hDtor, hε.1, ?_⟩
   rw [Subgroup.map_inf_eq _ _ _ hφinj, hspan, hMap, hDfix]
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenCentral
 public import CFSG.CGT.PushingUpLit.SolK.FourTheta
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -131,7 +135,7 @@ theorem exists_supp_of_len (v : permBar n) :
     congr 1
     funext i
     simp only [indVec, hI, Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases zmod_two_cases' (x i) with h | h
+    rcases zmod2_cases (x i) with h | h
     · rw [h]; simp
     · rw [h]; simp
   have hwt : vecWt x = I.card := rfl
@@ -177,7 +181,7 @@ theorem image_eq_iff_mem_setStab (σ : Perm (Fin n)) (I : Finset (Fin n)) :
     · intro hy
       refine Finset.mem_image.2 ⟨σ⁻¹ y, ?_, by simp⟩
       have := h (σ⁻¹ y)
-      rw [perm_apply_inv_self] at this
+      rw [evenb_apply_inv_self] at this
       exact this.1 hy
 
 theorem barAct_barInd_eq_self_iff {I : Finset (Fin n)} (hI : 2 * I.card < n) (σ : Perm (Fin n)) :
@@ -235,7 +239,7 @@ theorem Rc_mul_self (hR : Nat.card ↥(Rc X) ≤ 2) {r : G} (hr : r ∈ Rc X) : 
   · have hne : (⟨r, hr⟩ : ↥(Rc X)) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
     have hne' : (⟨r⁻¹, (Rc X).inv_mem hr⟩ : ↥(Rc X)) ≠ 1 := fun h =>
       h1 (inv_eq_one.1 (congrArg Subtype.val h))
-    have := congrArg Subtype.val (eq_of_card_le_two hR hne hne')
+    have := congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR hne hne')
     exact mul_eq_one_iff_eq_inv.2 this
 
 namespace Cfg
@@ -474,9 +478,9 @@ theorem klein4_conj_mem {I : Finset (Fin n)} (hI : I.card = 4) {τ : Perm (Fin n
         intro h
         apply hx
         have := (mem_setStab.1 hτ (τ⁻¹ x)).2 h
-        rwa [perm_apply_inv_self] at this
+        rwa [evenb_apply_inv_self] at this
       simp only [Perm.mul_apply]
-      rw [hA.1 _ h1, perm_apply_inv_self]
+      rw [hA.1 _ h1, evenb_apply_inv_self]
     · simp [hA.2]
   · calc τ * σ * τ⁻¹ * (τ * σ * τ⁻¹) = τ * (σ * σ) * τ⁻¹ := by group
       _ = 1 := by rw [hsq]; group
@@ -701,7 +705,7 @@ theorem Q_le_TOf
     (hQ : ∀ q ∈ CFSG.Open.pCoreOf 2 M, ∀ q' ∈ CFSG.Open.pCoreOf 2 M, q * q' = q' * q) {x : G}
     (hx : x ∈ CFSG.Open.pCoreOf 2 M) : CFSG.Open.pCoreOf 2 M ≤ TOf M x := by
   refine le_pCoreOf_of_normalized (fun q hq => Subgroup.mem_inf.2 ⟨pCoreOf_le_self M hq, ?_⟩)
-    (fun k hk q hq => pCoreOf_normalized M (Subgroup.mem_inf.1 hk).1 hq) (isPGroup_pCoreOf' M)
+    (fun k hk q hq => pCoreOf_normalized M (Subgroup.mem_inf.1 hk).1 hq) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
   exact mem_centralizer_zpowers_iff.2 (mul_inv_eq_iff_eq_mul.2 (hQ q hq x hx))
 
 namespace Cfg
@@ -725,22 +729,6 @@ theorem isPGroup_thetaN (x : G) : IsPGroup 2 (C.thetaN x) := by
 end Cfg
 
 end TOf
-
-theorem isElemAbelian_conjSubgroup {G : Type} [Group G] {H : Subgroup G}
-    (h : CFSG.Open.IsElemAbelian 2 H) (g : G) :
-    CFSG.Open.IsElemAbelian 2 (conjSubgroup g H) := by
-  refine ⟨IsMulCommutative.of_comm fun a b => Subtype.ext ?_, fun y hy => ?_⟩
-  · have h1 := congrArg Subtype.val (h.1.is_comm.comm ⟨g⁻¹ * a * g, mem_conjSubgroup.1 a.2⟩
-      ⟨g⁻¹ * b * g, mem_conjSubgroup.1 b.2⟩)
-    have h1' : (g⁻¹ * (a : G) * g) * (g⁻¹ * (b : G) * g) =
-        (g⁻¹ * (b : G) * g) * (g⁻¹ * (a : G) * g) := h1
-    calc (a : G) * b = g * ((g⁻¹ * a * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * b * g) * (g⁻¹ * a * g)) * g⁻¹ := by rw [h1']
-      _ = b * a := by group
-  · have h1 := h.2 _ (mem_conjSubgroup.1 hy)
-    rw [pow_two] at h1 ⊢
-    calc y * y = g * ((g⁻¹ * y * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
-      _ = 1 := by rw [h1]; group
 
 section Len4
 
@@ -954,7 +942,7 @@ theorem conj_qB_eq_of_le_TOf_len_four (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) {g : G}
     (hg : conjSubgroup g C.qB ≤ TOf M x) : conjSubgroup g C.qB = C.qB := by
   obtain ⟨-, hEq⟩ := D.elem_le_of_len_four hR hx hI hπ hg
-    (isElemAbelian_conjSubgroup (C.isElemAbelian_qB (C.Q_comm hR)) g)
+    (GF2n.Tim78.isElemAbelian_conjSubgroup (C.isElemAbelian_qB (C.Q_comm hR)) g)
   exact hEq (Subgroup.card_map_of_injective (MulAut.conj g).injective)
 
 theorem mem_M_of_conj_qB_le_TOf_len_four (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
@@ -995,3 +983,16 @@ end Cfg.PiData
 end Len4
 
 end CFSG.RankThree.PartTwo.Sec19.SolEven
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.SolEven.Cfg.PiData
+open CFSG
+open CFSG.QuasithinUnique
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {X : Subgroup G} {C : Cfg G M X 6}
+
+public theorem qB_ne_bot_six (hR : Nat.card ↥(Rc X) ≤ 2) : C.qB ≠ ⊥ := fun h =>
+  C.S.blockU_ne_bot (le_bot_iff.1 (h ▸ C.blockU_le_qB (C.Q_comm hR)))
+
+end CFSG.RankThree.PartTwo.Sec19.SolEven.Cfg.PiData

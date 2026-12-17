@@ -37,44 +37,18 @@ public import Certificates.Certificate110
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate2272
-public import Certificates.Certificate2274
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
-public import Certificates.Certificate2288
 public import Certificates.Certificate3120
-public import Certificates.Certificate3170
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate8129
 public import Certificates.Certificate9125
-public import Certificates.Certificate9126
-public import Certificates.Certificate9216
-public import Certificates.Certificate9516
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
 public import Certificates.Certificate19764
-public import Certificates.Certificate19765
-public import Certificates.Certificate19766
-public import Certificates.Certificate41721
 public import Certificates.Certificate41722
 import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedSLAux
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
@@ -91,9 +65,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupTits
 public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.LieType.Chevalley.RootCommutatorData
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Bridge.McLSurj
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -103,7 +75,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallShape
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
 import CFSG.LocalAnalysis.ComponentClassification.BlockFourFactorSupport
@@ -124,11 +95,21 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Abstract
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PlaneStruct
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PointConfig
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.RankThree.PartOne.CTP.StrongPSylow
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+public import Certificates.Data.MaxD2PermTrans
+public import Certificates.Data.McLFiveLocalR
+public import CFSG.Sporadic.Schreier.PairMcLPairs
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+public import CFSG.Sporadic.SmallOddCore.CountSplit
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.McL
+public import CFSG.Sporadic.SmallOddCore.McLWords
+public meta import CFSG.Sporadic.SmallOddCore.McLWords
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 
 public section
 
@@ -431,9 +412,9 @@ theorem kFactStepThreeIrred_holds :
     ·
       have hL : CFSG.AGLEmbedding.IsCaseTwoGroup 3 K :=
         ⟨⟨d1, hv⟩, Or.inl ⟨rfl, q, hq1, hq2, hd⟩, ⟨e⟩⟩
-      have := CFSG.AGLEmbedding.l28_isCyclic_sylow_three hL S
+      have := RankFourTheoremC.isCyclic_sylow_three_of_l28 hL S
       exact Irred.irredAt_of_cyclic (p := 3)
-        (by rw [CFSG.AGLEmbedding.l28_card_sylow_three hL S]; norm_num)
+        (by rw [AGLEmbedding.card_sylow_three_of_isCaseTwoGroup hL S]; norm_num)
     ·
       obtain rfl : d1 = .A 2 q := hd
       have hL : IsRankThreeL34 K := ⟨q, hq1, hq2, hv, ⟨e⟩⟩

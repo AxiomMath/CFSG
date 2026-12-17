@@ -56,9 +56,9 @@ theorem ktCfg16 (e : Exc1616 M V₀ V U S H φ) :
     rw [← hPC]
     exact inf_le_right
   exact
-    { comm_V := fun x hx y hy => B2F.isElemAbelian_comm hV hx hy
+    { comm_V := fun x hx y hy => RankThreeTheoremC.parity_comm hV hx hy
       sq_V := fun x hx => by simpa [pow_two] using hV.2 x hx
-      comm_I := fun x hx y hy => B2F.isElemAbelian_comm hI hx hy
+      comm_I := fun x hx y hy => RankThreeTheoremC.parity_comm hI hx hy
       sq_I := fun x hx => by simpa [pow_two] using hI.2 x hx
       le_V := sup_le c.cex.le c.cex.hyp.h6.le
       le_I := c.le_iSub16
@@ -108,7 +108,7 @@ theorem exists_fam16Q (e : Exc1616 M V₀ V U S H φ) {R : Subgroup G}
   have hRN : R ≤ normalizer ((iSub16 V H ⊔ (tSub16 V₀ S ⊓ centralizer (conjClosure V H : Set G)) :
       Subgroup G) : Set G) := by
     intro τ hτ
-    obtain ⟨hτM, -, hτcomm⟩ := FourteenTwo.mem_cTilde_iff_comm.1 (hR.le hτ)
+    obtain ⟨hτM, -, hτcomm⟩ := UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (hR.le hτ)
     refine kt.mem_normalizer_of_mem_elemFamilyIn ?_ ?_ hτcomm hQ₁mem
     · exact Cex16.le_normalizer_tSub16 c.one c.std c.cex hR.isPGroup hR.le hSR hτ
     · rw [c.cex.hyp.h6.normalizer_eq]
@@ -119,7 +119,7 @@ theorem exists_fam16Q (e : Exc1616 M V₀ V U S H φ) {R : Subgroup G}
       (c.conjClosure_le_H.trans (le_normalizer_conjClosure _ _)) inf_le_right
   refine ⟨_, fam16Q_normalizer ?_ ?_ hRN hKN c.conjClosure_le_centralizer
     c.not_conjClosure_le⟩
-  · exact fun x hx y hy => B2F.isElemAbelian_comm
+  · exact fun x hx y hy => RankThreeTheoremC.parity_comm
       ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 _).1 hel) hx hy
   · exact c.le_iSub16.trans le_sup_left
 

@@ -7,6 +7,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,7 +50,7 @@ theorem e6QTwoN_C0_le_sup_Z (hZcop : Nat.Coprime 3 (Nat.card (Subgroup.center �
   have hcC : c ∈ C := hc.1
   have hcSup : c ∈ L ⊔ Bs := hc.2
   obtain ⟨l, hl, b, hb, hclb⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing L Bs hNL c).mp hcSup
+    (mem_sup_of_normalizing L Bs hNL c).mp hcSup
   have hb3 : b ^ 3 = 1 := hBs.2 b hb
   have hbl : b * l * b⁻¹ ∈ L :=
     (Subgroup.mem_normalizer_iff.mp (hNL hb) l).mp hl
@@ -134,7 +136,7 @@ theorem e6QTwoN_C0_le_sup_Z (hZcop : Nat.Coprime 3 (Nat.card (Subgroup.center �
     refine Subgroup.mem_centralizer_iff.mpr ?_
     intro b hb
     obtain ⟨l', hl', b', hb', hd_eq'⟩ :=
-      (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing L Bs hNL d).mp hdSup
+      (mem_sup_of_normalizing L Bs hNL d).mp hdSup
     have hbb' : b' * b = b * b' :=
       congrArg Subtype.val (hBs.1.is_comm.comm ⟨b', hb'⟩ ⟨b, hb⟩)
     have hb'conj : b' * b * b'⁻¹ = b := by
@@ -151,7 +153,7 @@ theorem e6QTwoN_C0_le_sup_Z (hZcop : Nat.Coprime 3 (Nat.card (Subgroup.center �
       exact L.mul_mem hl'
         ((Subgroup.mem_normalizer_iff.mp (hNL hb) l'⁻¹).mp (L.inv_mem hl'))
     have hCN : Bs ≤ Subgroup.normalizer (C : Set G) :=
-      hNL.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L)
+      hNL.trans (normalizer_le_centralizer_normalizer L)
     have hzC : d * b * d⁻¹ * b⁻¹ ∈ C := by
       have hb_dinv : b * d⁻¹ * b⁻¹ ∈ C :=
         (Subgroup.mem_normalizer_iff.mp (hCN hb) d⁻¹).mp (C.inv_mem hdC)

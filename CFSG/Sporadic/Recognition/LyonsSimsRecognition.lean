@@ -10,15 +10,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.Sporadic.L
   CFSG.Sporadic.Ly
 open Certificates.certificate3085 (lySeed)
 
-theorem alternating_eleven_not_comm : ∃ a b : alternatingGroup (Fin 11), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 1 3, ?_⟩, ?_⟩
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
-  · intro h
-    have h2 := congrArg (fun p : alternatingGroup (Fin 11) => (p : Equiv.Perm (Fin 11)) 2) h
-    revert h2
-    decide
-
 instance normal_zpowers_centralizer_self {G : Type*} [Group G] (t : G) :
     (zpowers (⟨t, mem_centralizer_singleton_self t⟩ : ↥(centralizer ({t} : Set G)))).Normal :=
   normal_of_le_center <| zpowers_le.2 <| Subgroup.mem_center_iff.2 fun y =>
@@ -43,7 +34,7 @@ theorem isDoubleCoverOfAlt_of_blueprint {t : G} (ht : orderOf t = 2)
   have hsimple : IsSimpleGroup (alternatingGroup (Fin 11)) :=
     alternatingGroup.isSimpleGroup (by simp)
   refine ⟨⟨hperf, e.isSimpleGroup, ?_⟩, ?_, ⟨e⟩⟩
-  · obtain ⟨a, b, hab⟩ := alternating_eleven_not_comm
+  · obtain ⟨a, b, hab⟩ := CFSG.ClassicalInvolution.alt11_nonabelian
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h
     simpa only [map_mul, MulEquiv.apply_symm_apply] using this

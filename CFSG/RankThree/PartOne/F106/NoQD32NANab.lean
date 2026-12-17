@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.F106.NoQD32NAOrb
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -88,10 +91,6 @@ section Normalizer
 
 theorem actN_mk (Y : Subgroup X) (n : ↥(normalizer (Y : Set X))) (y : ↥Y) :
     actN Y n (QuotientGroup.mk y) = QuotientGroup.mk (Y.normalizerMonoidHom n y) := rfl
-
-theorem actN_mk_coe (Y : Subgroup X) (n : ↥(normalizer (Y : Set X))) (y : ↥Y) :
-    (((Y.normalizerMonoidHom n y : ↥Y)) : X) = (n : X) * (y : X) * (n : X)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe Y n y
 
 theorem actV_conj {Y R : Subgroup X} (hRN : R ≤ normalizer (Y : Set X))
     (n : ↥(normalizer (Y : Set X))) (hnR : ∀ r ∈ R, (n : X) * r * (n : X)⁻¹ ∈ R) (r : ↥R) :
@@ -181,18 +180,6 @@ end ASet
 
 section Invariance
 
-theorem mulEquiv_mem_center_iff {G H : Type*} [Group G] [Group H] (φ : G ≃* H) {c : G} :
-    φ c ∈ Subgroup.center H ↔ c ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply φ.injective
-    rw [map_mul, map_mul]
-    exact h (φ g)
-  · intro h b
-    obtain ⟨g, rfl⟩ := φ.surjective b
-    rw [← map_mul, ← map_mul, h g]
-
 theorem card_Qset_congr {X' : Type} [Group X'] {Y : Subgroup X} {Y' : Subgroup X'}
     {pr : X → Prop} {pr' : X' → Prop} (φ : ↥Y ≃* ↥Y')
     (hpr : ∀ y : ↥Y, pr (y : X) ↔ pr' ((φ y : ↥Y') : X')) :
@@ -201,19 +188,15 @@ theorem card_Qset_congr {X' : Type} [Group X'] {Y : Subgroup X} {Y' : Subgroup X
   constructor
   · intro hy c' hc'
     obtain ⟨c, rfl⟩ := φ.surjective c'
-    have h := hy c ((mulEquiv_mem_center_iff φ).mp hc')
+    have h := hy c ((GH74.GLS.LU.Local.mem_center_equiv_iff φ).mp hc')
     have e : φ.toEquiv y * φ c = φ (y * c) := by rw [map_mul]; rfl
     rw [e]
     exact fun h' => h ((hpr (y * c)).mpr h')
   · intro hy c hc
-    have h := hy (φ c) ((mulEquiv_mem_center_iff φ).mpr hc)
+    have h := hy (φ c) ((GH74.GLS.LU.Local.mem_center_equiv_iff φ).mpr hc)
     have e : φ.toEquiv y * φ c = φ (y * c) := by rw [map_mul]; rfl
     rw [e] at h
     exact fun h' => h ((hpr (y * c)).mp h')
-
-theorem card_center_congr {G H : Type*} [Group G] [Group H] (φ : G ≃* H) :
-    Nat.card (Subgroup.center G) = Nat.card (Subgroup.center H) :=
-  Nat.card_congr (Equiv.subtypeEquiv φ.toEquiv fun _ => (mulEquiv_mem_center_iff φ).symm)
 
 variable {Y : Subgroup X} {pr : X → Prop}
 
@@ -231,7 +214,7 @@ theorem actN_mem_Aset (a : X) (ha : a ∈ normalizer (Y : Set X))
     Subgroup.normalizerMonoidHom_apply_apply_coe Y ⟨a, ha⟩ w
   refine ⟨σ y, ?_, (actN_mk Y ⟨a, ha⟩ y).symm⟩
   intro c hc hpr
-  have hc' : σ.symm c ∈ Subgroup.center ↥Y := (mulEquiv_mem_center_iff σ.symm).mpr hc
+  have hc' : σ.symm c ∈ Subgroup.center ↥Y := (GH74.GLS.LU.Local.mem_center_equiv_iff σ.symm).mpr hc
   apply hy (σ.symm c) hc'
   have e1 : σ y * c = σ (y * σ.symm c) := by rw [map_mul, MulEquiv.apply_symm_apply]
   rw [e1, hσc] at hpr

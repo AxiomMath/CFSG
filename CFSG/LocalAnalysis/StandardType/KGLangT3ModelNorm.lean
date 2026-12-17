@@ -2,20 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineModel
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
+import CFSG.Mathlib.Algebra.Homology.EulerCharacteristic
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem l02qj1_pow_bijective (k K : Type) [Field k] [Field K] [Algebra k K] [Finite K]
-    (hdeg : Module.finrank k K = 3) (σ : K ≃ₐ[k] K) (hσ : orderOf σ = 3) :
-    Function.Bijective (fun i : Fin 3 => σ ^ (i : ℕ)) := by
-  have : Finite k := Finite.of_injective _ (algebraMap k K).injective
-  have : FiniteDimensional k K := Module.Finite.of_finite
-  rw [Fintype.bijective_iff_injective_and_card]
-  refine ⟨fun i j hij => Fin.ext (pow_injOn_Iio_orderOf (by rw [Set.mem_Iio, hσ]; exact i.isLt)
-    (by rw [Set.mem_Iio, hσ]; exact j.isLt) hij), ?_⟩
-  rw [Fintype.card_fin, ← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank, hdeg]
 
 theorem kgLangT3_hilbert90 (k K : Type) [Field k] [Field K] [Algebra k K] [Finite K]
     (hdeg : Module.finrank k K = 3) (σ : K ≃ₐ[k] K) (hσ : orderOf σ = 3) (ζ : kˣ)
@@ -26,7 +17,7 @@ theorem kgLangT3_hilbert90 (k K : Type) [Field k] [Field K] [Algebra k K] [Finit
   have : FiniteDimensional k K := Module.Finite.of_finite
   have hgen : ∀ τ : K ≃ₐ[k] K, τ ∈ Subgroup.zpowers σ := by
     intro τ
-    obtain ⟨i, rfl⟩ := (l02qj1_pow_bijective k K hdeg σ hσ).2 τ
+    obtain ⟨i, rfl⟩ := (triD4Line_pow_bijective k K hdeg σ hσ).2 τ
     exact Subgroup.pow_mem (Subgroup.zpowers σ) (Subgroup.mem_zpowers σ) i
   have hnorm : Algebra.norm k ((algebraMap k K) (ζ : k)) = 1 := by
     rw [Algebra.norm_algebraMap, hdeg]

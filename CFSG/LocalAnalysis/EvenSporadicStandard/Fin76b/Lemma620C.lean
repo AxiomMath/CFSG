@@ -55,7 +55,7 @@ theorem card_T0_sup_z : Nat.card ↥(T₀ ⊔ zpowers z) = 2 * Nat.card T₀ := 
 theorem T0_le_M : T₀ ≤ normalizer ((S ⊔ E : Subgroup G) : Set G) := by
   intro x hx
   have hmem : x ∈ (L ⊓ centralizer ({t} : Set G)) ⊔ zpowers z :=
-    mem_sup_left ⟨h.conf.cfg.T₀_le hx,
+    Subgroup.mem_sup_left ⟨h.conf.cfg.T₀_le hx,
       mem_centralizer_singleton_iff.2 (h.conf.cfg.t_central x hx)⟩
   rw [← h.CMz_eq] at hmem
   exact hmem.1
@@ -89,7 +89,7 @@ theorem exists_Rs {α : G} (hα : AlphaSpec S z t α) :
   obtain ⟨Rs, ⟨h1, h2, h3⟩, hmax⟩ :=
     (Set.toFinite {P : Subgroup G | IsPGroup 2 P ∧ T₀ ⊔ zpowers z ≤ P ∧ P ≤ N}).exists_maximalFor
       id _ ⟨T₀ ⊔ zpowers z, hDp, le_rfl, hDM.trans hMN⟩
-  refine ⟨Rs, h1, h2 (mem_sup_right (mem_zpowers z)), (le_sup_left.trans h2), h3,
+  refine ⟨Rs, h1, h2 (Subgroup.mem_sup_right (mem_zpowers z)), (le_sup_left.trans h2), h3,
     fun P hP hPN hle => le_antisymm (hmax ⟨hP, h2.trans hle, hPN⟩ hle) hle, ?_⟩
   refine h.relIndex_cent_z_odd h1 ?_
   calc 2 * Nat.card T₀ = Nat.card ↥(T₀ ⊔ zpowers z) := hDcard.symm

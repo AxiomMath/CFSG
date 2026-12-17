@@ -804,7 +804,7 @@ variable {X : Type} [Group X] {n : ℕ}
 
 theorem rankTwoSystem_card_U (R : RankTwoSystem X n) :
     Nat.card R.U = ((intList 1 (n : ℤ)).map fun k => Nat.card (R.root k)).prod := by
-  rw [← cardU_card_chainProd R.root (intList 1 (n : ℤ)) (chain_intList_nodup 1 n) R.roots.unique,
+  rw [← cardU_card_chainProd R.root (intList 1 (n : ℤ)) (GH74.BNPair.intList_nodup 1 n) R.roots.unique,
     ← R.roots.carrier_eq]
   rfl
 

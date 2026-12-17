@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C2Blocks
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -135,21 +137,6 @@ theorem le_of_coe_eq_mul_left {G₀ L R : Subgroup G}
   rw [← hG] at this
   exact this
 
-theorem le_of_coe_eq_mul_right {G₀ L R : Subgroup G}
-    (hG : (G₀ : Set G) = (L : Set G) * (R : Set G)) : R ≤ G₀ := by
-  intro r hr
-  have : r ∈ (L : Set G) * (R : Set G) := ⟨1, L.one_mem, r, hr, one_mul r⟩
-  rw [← hG] at this
-  exact this
-
-theorem eq_sup_of_coe_eq_mul {G₀ L R : Subgroup G}
-    (hG : (G₀ : Set G) = (L : Set G) * (R : Set G)) : G₀ = L ⊔ R := by
-  refine le_antisymm (fun g hg => ?_) (sup_le (le_of_coe_eq_mul_left hG)
-    (le_of_coe_eq_mul_right hG))
-  have hg' : g ∈ (L : Set G) * (R : Set G) := hG ▸ hg
-  obtain ⟨l, hl, r, hr, rfl⟩ := hg'
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hr)
-
 theorem eq_oddGen_of_isSubnormal [Finite G] {L G₀ R : Subgroup G} (hsub : IsSubnormal L G₀)
     (hL : ⁅L, L⁆ = L) (hR : IsPGroup 2 R) (hG : (G₀ : Set G) = (L : Set G) * (R : Set G)) :
     L = oddGen G₀ := by
@@ -178,7 +165,7 @@ variable [Finite G]
 theorem pCoreOf_le_of_odd_relIndex {H G₀ : Subgroup G} (hHG : H ≤ G₀)
     (hodd : ¬ 2 ∣ H.relIndex G₀) : pCoreOf 2 G₀ ≤ H := by
   obtain ⟨S, hS, -⟩ :=
-    EscapingLocal.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup G) ≤ H) IsPGroup.of_bot
+    Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup G) ≤ H) IsPGroup.of_bot
   have hSG : IsSylowTwoOf S G₀ := by
     refine ⟨hS.1.trans hHG, hS.2.1, ?_⟩
     change ¬ 2 ∣ S.relIndex G₀
@@ -196,7 +183,7 @@ theorem isPGroup_cfsgPCore (X : Type) [Group X] [Finite X] : IsPGroup 2 (CFSG.pC
 theorem isMSPair_isPGroup_and_pCoreOf_le {G₀ R : Subgroup G} (h : IsMSPair G₀ R) :
     IsPGroup 2 R ∧ pCoreOf 2 G₀ ≤ R := by
   obtain ⟨⟨-, -, L, -, hG, -⟩, h2, -⟩ := h
-  have hRG := le_of_coe_eq_mul_right hG
+  have hRG := le_of_prod hG
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases h2 with ⟨H', hlt, hodd, rfl⟩ | ⟨-, hO, -, -, -, -, -, hE⟩
   · refine ⟨CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H', ?_⟩
@@ -254,78 +241,6 @@ section Commutators
 
 variable {G : Type} [Group G]
 
-theorem three_subgroups_le {N H₁ H₂ H₃ : Subgroup G}
-    (hn₁ : H₁ ≤ Subgroup.normalizer (N : Set G)) (hn₂ : H₂ ≤ Subgroup.normalizer (N : Set G))
-    (hn₃ : H₃ ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) : ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
-  have hconj : ∀ g ∈ Subgroup.normalizer (N : Set G), ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have key : ∀ w ∈ ⁅H₁, H₂⁆, w ∈ Subgroup.normalizer (N : Set G) ∧ ∀ z ∈ H₃, ⁅w, z⁆ ∈ N := by
-    intro w hw
-    have hw' : w ∈ Subgroup.closure {g : G | ∃ g₁ ∈ H₁, ∃ g₂ ∈ H₂, ⁅g₁, g₂⁆ = g} := hw
-    clear hw
-    induction hw' using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨x, hx, y, hy, rfl⟩ := hw
-      refine ⟨?_, fun z hz => ?_⟩
-      · rw [commutatorElement_def]
-        exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hn₁ hx) (hn₂ hy))
-          (Subgroup.inv_mem _ (hn₁ hx))) (Subgroup.inv_mem _ (hn₂ hy))
-      · have hu : ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ ∈ N := by
-          rw [← commutatorElement_inv]
-          exact N.inv_mem (h2 (Subgroup.commutator_mem_commutator
-            (Subgroup.commutator_mem_commutator (H₃.inv_mem hz) (H₁.inv_mem hx)) hy))
-        have hv : ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ ∈ N := by
-          rw [← commutatorElement_inv]
-          exact N.inv_mem (h1 (Subgroup.commutator_mem_commutator
-            (Subgroup.commutator_mem_commutator (H₂.inv_mem hy) hz) (H₁.inv_mem hx)))
-        have hxz := Subgroup.mul_mem _ (hn₁ hx) (hn₃ hz)
-        have hxy := Subgroup.mul_mem _ (hn₁ hx) (hn₂ hy)
-        have e1 : ⁅⁅x, y⁆, z⁆ = (x * y * ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ * (x * y)⁻¹) *
-            (x * z * ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ * (x * z)⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e1]
-        exact N.mul_mem (hconj _ hxy _ hv) (hconj _ hxz _ hu)
-    | one => exact ⟨Subgroup.one_mem _, fun z _ => by simp⟩
-    | mul a b _ _ iha ihb =>
-      refine ⟨Subgroup.mul_mem _ iha.1 ihb.1, fun z hz => ?_⟩
-      have e1 : ⁅a * b, z⁆ = (a * ⁅b, z⁆ * a⁻¹) * ⁅a, z⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      exact N.mul_mem (hconj _ iha.1 _ (ihb.2 z hz)) (iha.2 z hz)
-    | inv a _ iha =>
-      refine ⟨Subgroup.inv_mem _ iha.1, fun z hz => ?_⟩
-      have e1 : ⁅a⁻¹, z⁆ = a⁻¹ * (⁅a, z⁆)⁻¹ * a := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      have := hconj _ (Subgroup.inv_mem _ iha.1) _ (N.inv_mem (iha.2 z hz))
-      simpa using this
-  exact Subgroup.commutator_le.mpr fun w hw z hz => (key w hw).2 z hz
-
-theorem le_normalizer_commutator_of {M A B : Subgroup G}
-    (hA : M ≤ Subgroup.normalizer (A : Set G)) (hB : M ≤ Subgroup.normalizer (B : Set G)) :
-    M ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ M, ∀ x ∈ ⁅A, B⁆, g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-    intro g hg
-    have hle : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      show (MulAut.conj g) ⁅a, b⁆ ∈ ⁅A, B⁆
-      rw [map_commutatorElement]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.1 (hA hg) a).1 ha)
-        ((Subgroup.mem_normalizer_iff.1 (hB hg) b).1 hb)
-    intro x hx
-    exact hle hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem commutator_eq_commutator_commutator {M X L : Subgroup G} (hXM : X ≤ M) (hLM : L ≤ M)
     (hX : M ≤ Subgroup.normalizer (X : Set G)) (hL : M ≤ Subgroup.normalizer (L : Set G))
     (hperf : ⁅L, L⁆ = L) : ⁅X, L⁆ = ⁅⁅X, L⁆, L⁆ := by
@@ -335,7 +250,7 @@ theorem commutator_eq_commutator_commutator {M X L : Subgroup G} (hXM : X ≤ M)
     le_normalizer_commutator_of hXL hL
   refine le_antisymm ?_ ?_
   · have h3 : ⁅⁅L, L⁆, X⁆ ≤ ⁅⁅X, L⁆, L⁆ := by
-      refine three_subgroups_le (hLM.trans hN) (hLM.trans hN) (hXM.trans hN) ?_ le_rfl
+      refine covtwoc_three_subgroups_le (hLM.trans hN) (hLM.trans hN) (hXM.trans hN) ?_ le_rfl
       rw [Subgroup.commutator_comm L X]
     rw [hperf, Subgroup.commutator_comm] at h3
     exact h3
@@ -351,21 +266,9 @@ theorem pCoreOf_le_pCoreOf_of_le_normalizer {G₀ L : Subgroup G} (hLG : L ≤ G
     (hGL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
 
-theorem inf_le_pCoreOf {G₀ L : Subgroup G} (hLG : L ≤ G₀) :
-    pCoreOf 2 G₀ ⊓ L ≤ pCoreOf 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G₀).to_le inf_le_left)
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf,
-    Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G₀ (hLG hg)) x,
-    Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hg) x]
-
 theorem commutator_le_pCoreOf {G₀ L : Subgroup G} (hLG : L ≤ G₀)
     (hGL : G₀ ≤ Subgroup.normalizer (L : Set G)) : ⁅pCoreOf 2 G₀, L⁆ ≤ pCoreOf 2 L := by
-  refine le_trans (le_inf ?_ ?_) (inf_le_pCoreOf hLG)
+  refine le_trans (le_inf ?_ ?_) (H13.L32A.C.pCoreOf_inf_le_of_le hLG)
   · exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       (hLG.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G₀))
   · rw [Subgroup.commutator_comm]

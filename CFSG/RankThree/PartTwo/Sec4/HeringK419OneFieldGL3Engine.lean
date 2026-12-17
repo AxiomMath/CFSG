@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldSL2
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldBlock
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldDiag
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -86,7 +87,7 @@ theorem not_isType419_of_commute_gl3 {E : Type} [Field E] [Finite E] (h3 : (3 : 
   obtain ⟨hbound, i₀, hi₀⟩ := class_facts_three (by simp) μ hnc'
   have hdet : ∀ p : P, (blk μ M hblock (μ i₀) p).det = 1 := by
     intro p
-    have h0 := eq_one_of_perfect hP
+    have h0 := ae8d_trivial_of_perfect hP
       ((Matrix.detMonoidHom : Matrix {j // μ j = μ i₀} {j // μ j = μ i₀} E' →* E').comp
         (blk μ M hblock (μ i₀))).toHomUnits p
     have h1 := congrArg Units.val h0

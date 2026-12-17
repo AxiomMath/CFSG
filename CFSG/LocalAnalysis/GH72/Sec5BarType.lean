@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GH72.Sec5DBasic
 public import CFSG.LocalAnalysis.GH72.OuterFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,7 +53,7 @@ theorem isL2OrA7_bar_of_covers {H W M₀ OM : Subgroup G} {q : ℕ} (hWH : W ≤
     intro l
     obtain ⟨⟨m, hm⟩, rfl⟩ := hf l
     obtain ⟨w, ⟨hwW, hwM₀⟩, o, ho, hwo⟩ :=
-      mem_sup_of_le_normalizer' (inf_le_right.trans hM₀OM) (hcov hm)
+      exists_mul_mem_sup (inf_le_right.trans hM₀OM) (hcov hm)
     have hoM₀ : o ∈ M₀ := by
       have : o = w⁻¹ * m := by
         rw [← hwo]

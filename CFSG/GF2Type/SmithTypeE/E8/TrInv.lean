@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.E8.TrAct
 public import CFSG.GF2Type.SmithTypeE.E8.TrCheck
 public import CFSG.GF2Type.SmithTypeE.E8.FactsForm
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.Unipotent
+import CFSG.Shared.GF2Type.SmithTypeE.E8.ModFacts
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -89,7 +90,7 @@ theorem socle_rep (k : Fin 5) (hk : k.val ≤ 2) : Socle (e7Rep (ZMod 2) k) := b
       have hδ : IsRoot .E7 (e8mRoot i) := e8mRoot_isRoot i.2
       have hx : pinnedElt .E7 (e8mRoot i) (1 : ZMod 2) ∈ Sk k :=
         Subgroup.subset_closure ⟨e8mRoot i, hδ, hpos, hiform, rfl⟩
-      obtain ⟨c', hc'⟩ := F.exists_shift hδ hci
+      obtain ⟨c', hc'⟩ := exists_wt_eq_of_dotProduct hδ hci
       have h0 := coord_pinned_sub hδ n hci hc'
       rw [hnfix _ hx] at h0
       apply hc

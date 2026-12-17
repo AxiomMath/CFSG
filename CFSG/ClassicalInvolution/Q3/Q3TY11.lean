@@ -119,7 +119,7 @@ theorem exists_twinElt_comm3 {β : Subgroup G} {t : G} (hz : IsClassicalMember3 
   have hzz : z * z = 1 := hz.isCentralInvolution.sq
   have htt : t * t = 1 := ht.isCentralInvolution.sq
   have hzT' : ∀ x ∈ T, z * x = x * z := fun x hx =>
-    Subgroup.mem_centralizer_iff.mp (CFSG.ClassicalInvolution.isSubnormal_le hzT.subnormal hx) z
+    Subgroup.mem_centralizer_iff.mp (Open.IsSubnormal.le hzT.subnormal hx) z
       (Set.mem_singleton z)
   refine ⟨⟨a, a', ha, ha', haa, haa'⟩, ?_⟩
   have hinv : ∀ {b : G}, b * b = z → b⁻¹ = b * z := fun {b} hb =>
@@ -176,7 +176,7 @@ theorem conjSub_twin_eq3 {t : G} (htz : t * z * t⁻¹ = z) (h2t : t * t = 1)
   by_contra hne
   have hΩ := c.hΩ.conjInvariant
   have hN₀z : conjSub t T ∈ centralizingMembers Ω {z} :=
-    conjSub_mem_centralizingMembers3 hΩ htz hT
+    TypeEPattern.conjSub_mem_centralizingMembers hΩ htz hT
   have hTK : T ≠ K := c.twin_ne hT hTQ
   have hN₀K : conjSub t T ≠ K := fun h => hTK (by
     have := congrArg (conjSub t) h
@@ -184,7 +184,7 @@ theorem conjSub_twin_eq3 {t : G} (htz : t * z * t⁻¹ = z) (h2t : t * t = 1)
   have hall : ∀ L ∈ centralizingMembers Ω {z}, L ≠ conjSub t T → Commutes (conjSub t T) L := by
     intro L hL hLN
     have hL' : conjSub t L ∈ centralizingMembers Ω {z} :=
-      conjSub_mem_centralizingMembers3 hΩ htz hL
+      TypeEPattern.conjSub_mem_centralizingMembers hΩ htz hL
     have hne' : conjSub t L ≠ T := fun h => hLN (by
       rw [← Gaps.conjSub_conjSub_self h2t L, h])
     have h1 := (c.commutes_T_of_ne hT hTQ hL' hne').conjSub t
@@ -225,7 +225,7 @@ theorem sign_config3
     ∃ W : Subgroup G, LinearBlockStandardPair (GaloisField 3 1) W b d := by
   obtain ⟨W, hW⟩ := hpair
   have hnab : ¬ Commutes a b := not_commutes_of_linearBlockStandardPair hW
-  have hnbd' : ¬ Commutes d b := fun h => hnbd (commutes_symm h)
+  have hnbd' : ¬ Commutes d b := fun h => hnbd (Commutes.symm h)
   obtain ⟨haK, haQ⟩ := c.ne_and_not_le_Q₁3 ha hb hab hnab
   obtain ⟨hbK, hbQ⟩ := c.ne_and_not_le_Q₁3 hb hd hbd hnbd
   obtain ⟨hdK, hdQ⟩ := c.ne_and_not_le_Q₁3 hd hb hbd.symm hnbd'

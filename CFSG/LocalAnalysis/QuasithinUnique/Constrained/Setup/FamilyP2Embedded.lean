@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2General
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -26,7 +28,7 @@ theorem no_offender_of_inner_rank
   obtain ⟨-, hidx, -, -, hpair⟩ := projective_involution_pairing K hK
   have hBmap : Nat.card B ≤ 4 := by
     have : CFSG.IsElementaryAbelian 2 (B.map j) := by
-      refine isElementaryAbelian_two_of ?_ ?_
+      refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
       · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         rw [← map_mul, ← map_mul, hBc a ha b hb]
       · rintro _ ⟨a, ha, rfl⟩

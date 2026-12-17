@@ -17,14 +17,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] {M Q Z B : Subgroup G}
 
-theorem two_le_exponent_of_lieModel_psl_two {Y : Type} [Group Y] {x : ℕ}
-    (h : CFSG.Blueprint.LieModel Y .PSL 2 2 x) : 2 ≤ x := by
-  obtain ⟨-, h1, -, h2, -⟩ := h.admissible
-  by_contra hx
-  have hx1 : x = 1 := by omega
-  subst hx1
-  exact h2 rfl
-
 theorem nonempty_xbarMod_mulEquiv_psl2GF [(Q.subgroupOf M).Normal] {x : ℕ}
     (hLm2 : CFSG.Blueprint.LieModel (XbarMod M Q Z B) .PSL 2 2 x) :
     Nonempty (XbarMod M Q Z B ≃* CFSG.AGLEmbedding.PSL2GF 2 x) := by
@@ -52,7 +44,7 @@ theorem isPerfect_xbarMod_of_lieModel [(Q.subgroupOf M).Normal] {x : ℕ}
     (hLm2 : CFSG.Blueprint.LieModel (XbarMod M Q Z B) .PSL 2 2 x) :
     Group.IsPerfect (XbarMod M Q Z B) := by
   obtain ⟨e⟩ := nonempty_xbarMod_mulEquiv_psl2GF hLm2
-  have hx := two_le_exponent_of_lieModel_psl_two hLm2
+  have hx := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hLm2
   have hcard : 3 < Nat.card (GaloisField 2 x) := by
     rw [GaloisField.card 2 x (by omega)]
     calc 3 < 2 ^ 2 := by norm_num
@@ -64,7 +56,7 @@ theorem isCyclic_sylow_xbarMod_of_lieModel [Finite G] [(Q.subgroupOf M).Normal] 
     (hLm2 : CFSG.Blueprint.LieModel (XbarMod M Q Z B) .PSL 2 2 x) (p : ℕ) [Fact p.Prime]
     (hp2 : p ≠ 2) (S : Sylow p (XbarMod M Q Z B)) : IsCyclic S := by
   obtain ⟨e⟩ := nonempty_xbarMod_mulEquiv_psl2GF hLm2
-  have hx := two_le_exponent_of_lieModel_psl_two hLm2
+  have hx := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hLm2
   have hcyc := CFSG.Timmesfeld.RankOne.isCyclic_sylow_psl2 hx p hp2
     (S.mapSurjective (f := e.toMonoidHom) e.surjective)
   have : IsCyclic ↥((S : Subgroup (XbarMod M Q Z B)).map e.toMonoidHom) := hcyc

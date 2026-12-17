@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP1
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -75,18 +77,6 @@ theorem CPSetting.K_perfect (hS : CPSetting p T M L) :
     calc L i = ⁅L i, L i⁆ := (Subgroup.isPerfect_iff.1 (hS.qs i).1).symm
       _ ≤ _ := Subgroup.commutator_mono (le_iSup L i) (le_iSup L i)
 
-theorem center_map_eq (K : Subgroup H) :
-    (Subgroup.center ↥K).map K.subtype = K ⊓ Subgroup.centralizer (K : Set H) := by
-  ext z
-  constructor
-  · rintro ⟨z0, hz0, rfl⟩
-    refine ⟨z0.2, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz0 ⟨g, hg⟩)
-  · rintro ⟨hzK, hzc⟩
-    refine ⟨⟨z, hzK⟩, Subgroup.mem_center_iff.2 fun g => ?_, rfl⟩
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.1 hzc) g g.2)
-
 theorem CPSetting.inf_lt (hS : CPSetting p T M L) (i₀ : ι) : M ⊓ L i₀ < L i₀ := by
   refine lt_of_le_of_ne inf_le_right fun h => ?_
   have hLM : L i₀ ≤ M := h ▸ inf_le_left
@@ -107,7 +97,7 @@ theorem CPSetting.normalizer_eq (hS : CPSetting p T M L) (i₀ : ι) :
   apply le_antisymm
   · intro h hh
     have hh' : h ∈ (⨆ i, L i : Subgroup H) ⊔ T := by rw [hS.KT]; trivial
-    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_mem_sup hS.T_le_normalizer_K hh'
+    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup hS.T_le_normalizer_K hh'
     have hkN := hS.K_le_normalizer i₀ hk
     have htN : t ∈ Subgroup.normalizer (L i₀ : Set H) := by
       have := (Subgroup.normalizer (L i₀ : Set H)).mul_mem
@@ -144,7 +134,7 @@ theorem center_le_of_unique_max {K T M : Subgroup H} (hp : p.Prime) (hKn : K.Nor
   have hdecomp : ∀ k ∈ K, ∃ z ∈ Z, ∃ t ∈ T ⊓ K, k = z * t := by
     intro k hk
     have hk' : k ∈ Z ⊔ T := by rw [htop]; trivial
-    obtain ⟨z, hz, t, ht, rfl⟩ := exists_mul_of_mem_sup hTnZ hk'
+    obtain ⟨z, hz, t, ht, rfl⟩ := exists_mul_of_sup hTnZ hk'
     refine ⟨z, hz, t, ⟨ht, ?_⟩, rfl⟩
     have : t = z⁻¹ * (z * t) := by group
     rw [this]

@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoFrameLDefs
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivKind
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMFrameCBase
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMModQm
+import CFSG.LocalAnalysis.StandardType.GGQTwoLMModHmAuxQm
 
 public section
 
@@ -86,7 +87,7 @@ theorem qTwoLMDivF_fullT_suFull {G : Type} [Group G] [Finite G] {B Bs L : Subgro
     obtain ⟨δF, hδF⟩ := qTwoLMDivF_torus hU.card m
     have hsurj : Function.Surjective (qTwoLMDivF_phi (by omega) hU hU.card hδF) :=
       qTwoLMDivF_phi_surjective (by omega) (qTwoLMFrameC_perfect hG) hU hU.card hδF hx3 hker
-        hxBs hcardBs (qTwoLMSkel_isQmModel_card (qTwoLMDivF_isQmModel m))
+        hxBs hcardBs (qTwoLMH_card_of_qmodel (qTwoLMDivF_isQmModel m))
     obtain ⟨n, hn⟩ := hU.c_surj (π (ggPermSU σ⁻¹))
     have hconjG : ∀ f, (n : G) * ((τ f : ↥L) : G) * (n : G)⁻¹ =
         ((τ (permAutV σ f) : ↥L) : G) := by
@@ -186,7 +187,7 @@ theorem qTwoLMDivF_fullT_psuFull {G : Type} [Group G] [Finite G] {B Bs L : Subgr
     obtain ⟨δF, hδF⟩ := qTwoLMDivF_torus hU.card m
     have hsurj : Function.Surjective (qTwoLMDivF_phi (by omega) hU hU.card hδF) :=
       qTwoLMDivF_phi_surjective (by omega) (qTwoLMFrameC_perfect hG) hU hU.card hδF hx3 hker
-        hxBs hcardBs (qTwoLMSkel_isQmModel_card (qTwoLMDivF_isQmModel m))
+        hxBs hcardBs (qTwoLMH_card_of_qmodel (qTwoLMDivF_isQmModel m))
     obtain ⟨n, hn⟩ := hU.c_surj (π (ggPermSU σ⁻¹))
     have hconjG : ∀ f, (n : G) * ((τ f : ↥L) : G) * (n : G)⁻¹ =
         ((τ (permAutV σ f) : ↥L) : G) := by

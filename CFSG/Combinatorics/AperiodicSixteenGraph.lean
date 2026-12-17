@@ -134,3 +134,19 @@ theorem degree_eq (g : K) : T.degree g = 3 := by
   rfl
 
 end CFSG.Combinatorics.AperiodicSixteenGraph
+
+end
+
+namespace CFSG.OddStandard.AltStdSec.SwapPartner
+
+public theorem u_eq_of_card_le_two {H : Type} [Group H] [Finite H] (hcard : Nat.card H ≤ 2)
+    {a b : H} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
+  by_contra hab
+  have hinj : Function.Injective (fun k : Fin 3 => ![1, a, b] k) := by
+    intro p q hpq
+    fin_cases p <;> fin_cases q <;> simp_all
+  have hle := Nat.card_le_card_of_injective (fun k : Fin 3 => ![1, a, b] k) hinj
+  simp only [Nat.card_fin] at hle
+  omega
+
+end CFSG.OddStandard.AltStdSec.SwapPartner

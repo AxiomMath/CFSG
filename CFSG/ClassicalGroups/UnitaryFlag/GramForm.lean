@@ -243,8 +243,8 @@ theorem toLin_mem_sesqSpecialUnitaryGroup_iff (h : UnitaryFieldData p f K) (G : 
     Matrix.GeneralLinearGroup.toLin g ∈ sesqSpecialUnitaryGroup (gramForm h G) ↔
       g ∈ gramSU h G := by
   rw [mem_sesqSpecialUnitaryGroup, mem_sesqUnitaryGroup, mem_gramSU_iff_isometry,
-    Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', LinearMap.det_toLin']
-  simp only [Matrix.toLin'_apply]
+    Matrix.GeneralLinearGroup.coe_toLin, Matrix.det_mulVecLin]
+  simp only [Matrix.mulVecLin_apply]
 
 theorem card_gramSU (h : UnitaryFieldData p f K) (G : Matrix ι ι K) :
     Nat.card (gramSU h G) = Nat.card (sesqSpecialUnitaryGroup (gramForm h G)) := by
@@ -270,3 +270,84 @@ theorem hypForm_separatingLeft (h : UnitaryFieldData p f K) : (hypForm h r ε).S
   gramForm_separatingLeft h det_hypGram_ne_zero
 
 end CFSG.ClassicalGroups.UnitaryFlag
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Matrix
+open CFSG
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
+
+public theorem hypGram_map_bar (h : UnitaryFieldData p f K) :
+    (hypGram 2 0 K).map h.bar = hypGram 2 0 K := by
+  ext a b
+  rw [Matrix.map_apply, hypGram_apply]
+  split_ifs <;> simp
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.GH74.GLS.IVK.Proofs2.Lemma41dU3
+open CFSG
+open CFSG.ClassicalGroups.UnitaryFlag
+open Matrix
+variable {K : Type} [Field K]
+
+omit [Field K] in
+public theorem matrix_ext_hyp {A B : Matrix (HypIndex 1 1) (HypIndex 1 1) K}
+    (h11 : A (.inl 0) (.inl 0) = B (.inl 0) (.inl 0))
+    (h12 : A (.inl 0) (.inr (.inl 0)) = B (.inl 0) (.inr (.inl 0)))
+    (h13 : A (.inl 0) (.inr (.inr 0)) = B (.inl 0) (.inr (.inr 0)))
+    (h21 : A (.inr (.inl 0)) (.inl 0) = B (.inr (.inl 0)) (.inl 0))
+    (h22 : A (.inr (.inl 0)) (.inr (.inl 0)) = B (.inr (.inl 0)) (.inr (.inl 0)))
+    (h23 : A (.inr (.inl 0)) (.inr (.inr 0)) = B (.inr (.inl 0)) (.inr (.inr 0)))
+    (h31 : A (.inr (.inr 0)) (.inl 0) = B (.inr (.inr 0)) (.inl 0))
+    (h32 : A (.inr (.inr 0)) (.inr (.inl 0)) = B (.inr (.inr 0)) (.inr (.inl 0)))
+    (h33 : A (.inr (.inr 0)) (.inr (.inr 0)) = B (.inr (.inr 0)) (.inr (.inr 0))) : A = B := by
+  ext i j
+  rcases i with i | i | i <;> rcases j with j | j | j <;>
+    (obtain rfl := Subsingleton.elim i 0) <;> (obtain rfl := Subsingleton.elim j 0) <;> assumption
+
+end CFSG.GH74.GLS.IVK.Proofs2.Lemma41dU3
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {K : Type} [Field K] {r : ℕ} {ε : ℕ}
+
+public theorem eq_zero_of_forall_mulVec_eq_zero_hyp
+    {N : Matrix (HypIndex r ε) (HypIndex r ε) K} (hN : ∀ v, N *ᵥ v = 0) : N = 0 := by
+  ext i j
+  have h1 := congrFun (hN (Pi.single j 1)) i
+  rwa [mulVec_single_one, col_apply] at h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {K : Type} [Field K] {r : ℕ} {ε : ℕ}
+
+public theorem sub_one_pow_three_eq_zero_hyp {M : Matrix (HypIndex r ε) (HypIndex r ε) K}
+    (hM : ∀ v, M *ᵥ (M *ᵥ (M *ᵥ v - v) - (M *ᵥ v - v)) -
+      (M *ᵥ (M *ᵥ v - v) - (M *ᵥ v - v)) = 0) : (M - 1) ^ 3 = 0 := by
+  refine eq_zero_of_forall_mulVec_eq_zero_hyp fun v => ?_
+  rw [pow_three, ← mulVec_mulVec, ← mulVec_mulVec]
+  simp only [sub_mulVec, one_mulVec]
+  exact hM v
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.RankThree.PartOne.KCUnitaryDefining
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
+
+public theorem gramForm_one_apply (x y : Fin n → K) :
+    gramForm h (1 : Matrix (Fin n) (Fin n) K) x y = ∑ i, h.bar (x i) * y i := by
+  simp [gramForm_apply, dotProduct]
+
+end CFSG.RankThree.PartOne.KCUnitaryDefining

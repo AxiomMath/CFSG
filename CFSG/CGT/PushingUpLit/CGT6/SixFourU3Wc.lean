@@ -31,11 +31,6 @@ theorem coe_tvG (a : Fin 3 → F) (ha : sqNorm3 h a = 0) (c : F) (hc : c + h.bar
       tvM h a c := rfl
 
 include h in
-theorem two_eq_zero_of_h : (2 : F) = 0 := by
-  have := h.charP
-  exact CharP.cast_eq_zero F 2
-
-include h in
 theorem add_self_eq_zero_of_h (c : F) : c + c = 0 := by
   rw [← two_mul, two_eq_zero_of_h h, zero_mul]
 

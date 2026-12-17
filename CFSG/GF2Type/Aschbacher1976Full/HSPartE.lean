@@ -30,6 +30,6 @@ theorem hsPartE_holds : HSPartE := by
   obtain ⟨T, hTH, hE, hW⟩ := hwide
   have hV := hsV_of_wide hset hti T hTH hE hW
   exact ⟨z, ET (T : Subgroup G) z, hset.1.2.2.1, hV.isElem, hV.card_eq,
-    hs1Stmt_holds hset hs5, hsTwo_of_hsV hset hs5 hV⟩
+    hsOne_of_S5 hset hs5, hsTwo_of_hsV hset hs5 hV⟩
 
 end CFSG.GF2Type.Aschbacher1976Full.HS

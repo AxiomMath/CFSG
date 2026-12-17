@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import Certificates.Data.ExceptionalSL3
 import CFSG.Mathlib.Decide.FinFun
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -532,14 +533,6 @@ theorem card_e6Fix_le_nine_of_le (F : Subgroup (WeylGroup Tag.E6)) (hF : IsElemA
         fixMat6 (e6WeylMat (y : WeylGroup Tag.E6))) := Nat.card_mono (Set.toFinite _) hsub
     _ ≤ 9 := card_fixMat6_inter_le_nine (hFP x.2) (hFP hyF) hxne hyne hx3 hy3 hyne' hyne2 hc
 
-private theorem isElemAbelian_map' {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} (f : G →* H) (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨?_, ?_⟩
-  · have := hE.1
-    infer_instance
-  · rintro y ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
-
 theorem card_e6Fix_mul_card_le_of_ne_bot (F : Subgroup (WeylGroup Tag.E6))
     (hF : IsElemAbelian 3 F) (hne : F ≠ ⊥) :
     Nat.card (e6Fix F) * Nat.card F ≤ 3 ^ 5 := by
@@ -548,7 +541,7 @@ theorem card_e6Fix_mul_card_le_of_ne_bot (F : Subgroup (WeylGroup Tag.E6))
   have hp : IsPGroup 3 F := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hF.2 g g.2)⟩
   obtain ⟨Q, hFQ⟩ := hp.exists_le_sylow
   let P : Sylow 3 (WeylGroup Tag.E6) := Sylow.ofCard e6Syl
-    (by rw [card_e6Syl, card_weylGroup_E6', factorization_51840]; norm_num)
+    (by rw [card_e6Syl, card_weylGroup_E6, factorization_51840]; norm_num)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (WeylGroup Tag.E6) Q P
   have hle : F.map (MulAut.conj g).toMonoidHom ≤ e6Syl := by
     rintro _ ⟨x, hx, rfl⟩
@@ -557,7 +550,7 @@ theorem card_e6Fix_mul_card_le_of_ne_bot (F : Subgroup (WeylGroup Tag.E6))
     rw [← Sylow.coe_subgroup_smul, hg, Sylow.coe_ofCard] at h1
     exact h1
   have hF' : IsElemAbelian 3 (F.map (MulAut.conj g).toMonoidHom) :=
-    isElemAbelian_map' (MulAut.conj g).toMonoidHom hF
+    StandardType.ltqSl_isElemAbelian_map (MulAut.conj g).toMonoidHom hF
   have hne' : F.map (MulAut.conj g).toMonoidHom ≠ ⊥ := by
     intro hbot
     apply hne
@@ -671,7 +664,7 @@ theorem e6ScPhi_eq_one_iff (n : e6ScN K) :
 theorem e6ScPhi_surjective : Function.Surjective (e6ScPhi K) := by
   intro w
   have hm : canonicalRep (coxeterSystem Tag.E6) K w ∈ monomialSubgroup Tag.E6 K :=
-    canonicalRep_mem_monomialSubgroup w
+    Lang.E6Descent.TwistedDiag.canonicalRep_mem_monomial w
   obtain ⟨g, hg⟩ := e6Isogeny_surjective K
     (⟨canonicalRep (coxeterSystem Tag.E6) K w, monomialSubgroup_le_adjointGroup' hm⟩ :
       ↥(adjointGroup Tag.E6 K))
@@ -689,10 +682,6 @@ theorem e6ScPhi_surjective : Function.Surjective (e6ScPhi K) := by
     exact congrArg Subtype.val hg
   rw [hval]
   exact mapsRootLines_canonicalRep w
-
-omit [Finite K] in
-private theorem torusGroup_le_adjointGroup : torusGroup Tag.E6 K ≤ adjointGroup Tag.E6 K :=
-  fun _ hx => monomialSubgroup_le_adjointGroup' (CFSG.LieType.Chevalley.torusGroup_le_monomialSubgroup hx)
 
 private theorem card_e6ScH (h3 : 3 ∣ Nat.card K - 1) :
     Nat.card ↥(e6ScH K) = (Nat.card K - 1) ^ 6 := by
@@ -717,7 +706,7 @@ private theorem card_e6ScH (h3 : 3 ∣ Nat.card K - 1) :
     hker3] at h
   have hTC : Nat.card ↥((torusGroup Tag.E6 K).subgroupOf (adjointGroup Tag.E6 K)) =
       Nat.card (torusGroup Tag.E6 K) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe torusGroup_le_adjointGroup).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe RankThree.Classical2.torusGroup_le_adjointGroup_E6).toEquiv
   have h3' : Nat.card (torusGroup Tag.E6 K) * 3 = (Nat.card K - 1) ^ 6 := by
     have := card_torusGroup_E6 (K := K)
     rwa [Nat.gcd_eq_right h3] at this
@@ -958,7 +947,7 @@ theorem pRank_eq_hopfCover_of_ker {p : ℕ} (hp : p.Prime) {R K : Type} [Group R
     exact hh.symm
   have hfact : (Nat.card (hopfMultiplier R)).factorization p =
       (Nat.card h.ker).factorization p + (Nat.card κ.ker).factorization p := by
-    rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply]
+    rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply]
   have hzero : (Nat.card h.ker).factorization p = 0 := by omega
   have hpp : ¬ p ∣ Nat.card h.ker := by
     intro hdvd

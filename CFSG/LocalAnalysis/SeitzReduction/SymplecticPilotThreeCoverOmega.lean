@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogOmega
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -94,7 +96,7 @@ theorem natCard_pieceCore_dvd_of_unitary_twisted {f : ℕ} (hKc : Nat.card K = 2
     (hn : SpThreeUnitaryNormalized e t f k true) :
     Nat.card (pieceCore e J) ∣ Nat.card (SpecialLinearGroup (Fin 2) K) := by
   obtain ⟨K', _, h, _, C₀, -, hC₀, ι, Φ, hrange, hker, hN1, -⟩ := hn
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : Finite K' := h.finite
   have : Finite h.fixedField := fixedField_finite h
   have hK4 : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
@@ -120,7 +122,7 @@ theorem natCard_pieceCore_dvd_of_unitary_twisted {f : ℕ} (hKc : Nat.card K = 2
     (X := modelToG e (rootTorusSp K k)) (Y := Y) (centralizerPerfectCore_le_centralizer _)
     (UnitaryPilot.modelToG_mono e hT₄)
     (by rw [← UnitaryPilot.modelToG_sup]; exact UnitaryPilot.modelToG_mono e hfact),
-    perfectCore_inf_centralizer_eq_map hY,
+    F4Pilot.perfectCore_inf_centralizer_eq_map hY,
     Subgroup.card_map_of_injective (neighbourCore e k).subtype_injective]
   have hTY := map_uModelSU_eq_of_N1 e k h hC₀ ι tauSp Φ hΦE (fun x => hN1 x) (siegelTorus K 2)
   rw [map_tauSp_siegelTorus_eq ι, ← hΦ'] at hTY
@@ -140,7 +142,7 @@ theorem pieceCore_eq_modelToG_of_unitary_twisted {f : ℕ} (hKc : Nat.card K = 2
     (hT₄ : (siegelTorus K 2).map (complSpHom (K := K) k) ≤ leviTorusSp K J)
     (hn : SpThreeUnitaryNormalized e t f k true) :
     pieceCore e J = modelToG e (simpleRootSL2 K j) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have hK4 : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   symm
   apply Subgroup.eq_of_le_of_card_ge (modelToG_simpleRootSL2_le_pieceCore e hK4 hj)

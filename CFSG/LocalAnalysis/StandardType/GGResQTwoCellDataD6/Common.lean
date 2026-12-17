@@ -50,7 +50,8 @@ open GGResQTwoPacked
   (1445, 1445, 1180663682754229738072),
   (1449, 1449, 1180663682709775032321)]
 
-theorem pkTabD6_spec : ∀ a b : Fin 6, ((CartanMatrix.D 6 a b : ℤ) : ZMod 3) =
+theorem pkTabD6_spec : ∀ a b : Fin 6,
+    (((CartanMatrix.D 6).submatrix Fin.rev Fin.rev a b : ℤ) : ZMod 3) =
     ((pkLane pkTabD6 (a.val * 6 + b.val) : ℕ) : ZMod 3) := by
   decide +kernel
 
@@ -60,13 +61,18 @@ theorem pkSharedD6 :
   decide +kernel
 
 theorem pkListD6 (ib ic : Fin 6) (e₁ e₂ : ℤ) (u v : ZMod 3)
-    (h2 : ∀ k, (ggStdTableI (Int.cast) (CartanMatrix.D 6) ib ic e₁ e₂ u v k).get k.castSucc = 2)
+    (h2 : ∀ k, (ggStdTableI (Int.cast) ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ib ic e₁ e₂ u
+        v k).get k.castSucc = 2)
     (hx : ∀ k,
-      (ggStdTableI (Int.cast) (CartanMatrix.D 6) ib ic e₁ e₂ u v k).get (Fin.last 7) = 0) :
-    GGResQTwoListOK (ggStdTableI (Int.cast) (CartanMatrix.D 6) ib ic e₁ e₂ u v)
+      (ggStdTableI (Int.cast) ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ib ic e₁ e₂ u v k).get
+          (Fin.last 7) = 0) :
+    GGResQTwoListOK (ggStdTableI (Int.cast) ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ib
+        ic e₁ e₂ u v)
         [0, 1, 2, 3, 4, 5] Rq2_083533c7c9cbee7d ∧
       ∀ r ∈ Rq2_083533c7c9cbee7d, ∃ d ∈ pkDataD6,
-        pkBlkM 6 (ggFRefMat (ggStdTableI (Int.cast) (CartanMatrix.D 6) ib ic e₁ e₂ u v) r) =
+        pkBlkM 6 (ggFRefMat
+            (ggStdTableI (Int.cast) ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ib ic e₁
+                e₂ u v) r) =
           d.2.2 :=
   pkShared_sound pkSharedD6 (pkTab_std pkTabD6_spec ib ic e₁ e₂ u v) h2 hx
 

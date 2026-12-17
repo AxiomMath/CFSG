@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888End8c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5InputsB4
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,10 +11,6 @@ open Subgroup
 open scoped MatrixGroups
 
 namespace CFSG.OddStandard.SmallF3.Omega
-
-theorem isSubnormal_comap {H X : Type*} [Group H] [Group X] (α : H →* X) {B : Subgroup X}
-    (hB : B.IsSubnormal) : (B.comap α).IsSubnormal := by
-  exact Subgroup.IsSubnormal.comap α hB
 
 theorem caseA_pocket {H X : Type} [Group H] [Finite H] [Group X] {z : H} (hz : z ∈ center H)
     (hz2 : orderOf z = 2) (α : H →* X) (hα : Function.Surjective α) (hker : α.ker = zpowers z)

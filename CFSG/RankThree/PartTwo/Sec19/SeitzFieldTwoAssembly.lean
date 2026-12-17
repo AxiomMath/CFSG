@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeProofOuter
 public import CFSG.RankThree.PartTwo.Sec19.SeitzFieldTwoL7
 public import CFSG.RankThree.PartTwo.Sec19.SeitzFieldTwoL8
 public import CFSG.RankThree.PartTwo.Sec19.SeitzFieldTwoU10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -18,15 +20,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   ∀ (K : Type) [Field K] (h : UnitaryFieldData 2 3 K) (E : Subgroup (MulAut (unitaryPSU h 3))),
     CFSG.Assembly.IsElemAbelian 3 E → Nat.card E = 9 → ¬ NarrowScope 3 E → PlaneGen E
 
-theorem prime_pow_eq_eight_u38 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (h : p ^ f = 8) :
-    p = 2 ∧ f = 3 := by
-  have h2 : p ∣ 2 ^ 3 := by
-    rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← h]
-    exact dvd_pow_self p (by omega)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (show 2 ^ f = 2 ^ 3 by norm_num [h])⟩
-
 theorem planeGen_of_u38_data {p f : ℕ} {K : Type} [Field K] (hU8 : U38FieldPlaneGen)
     (h : UnitaryFieldData p f K) (hp : p = 2) (hf : f = 3)
     {E : Subgroup (MulAut (unitaryPSU h 3))} (hE : CFSG.Assembly.IsElemAbelian 3 E)
@@ -35,21 +28,11 @@ theorem planeGen_of_u38_data {p f : ℕ} {K : Type} [Field K] (hU8 : U38FieldPla
   subst hf
   exact hU8 K h E hE hc hN
 
-theorem map_congr_symm_map_congr_u38 {K L : Type*} [Group K] [Group L] (e : K ≃* L)
-    (E : Subgroup (MulAut K)) :
-    (E.map (MulAut.congr e).toMonoidHom).map (MulAut.congr e.symm).toMonoidHom = E := by
-  have hid : (MulAut.congr e.symm).toMonoidHom.comp (MulAut.congr e).toMonoidHom =
-      MonoidHom.id (MulAut K) := by
-    refine MonoidHom.ext fun α => ?_
-    ext x
-    simp [MulAut.congr_apply]
-  rw [Subgroup.map_map, hid, Subgroup.map_id]
-
 theorem narrowScope_of_map_congr_u38 {K L : Type*} [Group K] [Group L] (e : K ≃* L) {p : ℕ}
     {E : Subgroup (MulAut K)} (h : NarrowScope p (E.map (MulAut.congr e).toMonoidHom)) :
     NarrowScope p E := by
   have h' := NarrowScope.map_congr e.symm h
-  rwa [map_congr_symm_map_congr_u38] at h'
+  rwa [map_congr_symm_map_congr] at h'
 
 theorem planeGen_A2_wide {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A 2 q).Valid) (hpq : 3 ≠ q.p)

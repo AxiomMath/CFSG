@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx25
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx27
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,11 +25,11 @@ theorem xdata (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K
   obtain ⟨x, hxV, hVx, hxo, hxz⟩ := hs.gen_V₁ hII hq hk
   have hxo4 : orderOf x = 4 := by rw [hxo]; norm_num
   have hx'V : h⁻¹ * x * h ∈ conjugate (Vof S K₁ W₂) h := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
     rw [e]; exact hxV
   refine ⟨x, hVx, hxo4, ?_, ?_, ?_⟩
-  · have := orderOf_conj' h⁻¹ x
+  · have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq h⁻¹ x
     rw [inv_inv] at this
     rw [this, hxo4]
   · have h1 : zpowers x ≤ Vof S K₁ W₂ := Subgroup.zpowers_le.2 hxV

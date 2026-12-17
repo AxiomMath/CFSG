@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFactInspExcCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListD4
 public import CFSG.Quasithin.EmptyFaithful.R3c18WD4
 public import CFSG.Quasithin.Background.A318PD4
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 

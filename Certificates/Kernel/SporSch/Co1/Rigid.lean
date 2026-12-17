@@ -4,6 +4,8 @@ module
 public import Certificates.Kernel.SporSch.Co1.RigidK
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -16,15 +18,12 @@ open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Sm
 open CertificateChecks.KernelSporSch.Co1Elem CertificateChecks.KernelSporSch.Co1Split
 open CertificateChecks.KernelSporSch.Co1Gen
 
-theorem mulU (X Y : Nat) : mul (unpack 24 24 X) (unpack 24 24 Y) = unpack 24 24 (mulK X Y) :=
-  mulEqK_sound (Nat.beq_refl _)
-
 theorem qMat_eq : qMat = unpack 24 24 (QP 0) := by
   have h : qMat = qMatP zR Data.f4vecs := by
     unfold qMat qCols qMatP qColsP qNat qNatP f4Hi f4HiP
     rfl
   rw [h, zR_eq]
-  exact transOK_sound kQ
+  exact ElemL.transOK_eq kQ
 
 theorem qInv_eq : qInv = unpack 24 24 (QP 1) := by
   unfold qInv
@@ -56,27 +55,19 @@ theorem loc_eq (W : List (List Nat × List Nat)) {P : Nat → Nat} {i : Nat}
   rw [comp_eq, eRows_eq, ← Nat.eq_of_beq_eq_true h2]
   exact locK_sound h1 _
 
-theorem all_range_congr {n : Nat} {p q : Nat → Bool} (h : ∀ i < n, p i = q i) :
-    (List.range n).all p = (List.range n).all q := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.range_succ, List.all_append, List.all_append, ih (fun i hi => h i (by omega)),
-      List.all_cons, List.all_cons, h n (by omega), List.all_nil, List.all_nil]
-
 theorem h_eq (i : Nat) (hi : i < 3) : hRows i = unpack 24 24 (HP i) := loc_eq _ (allN_spec kH i hi)
 theorem k_eq (i : Nat) (hi : i < 3) : kRows i = unpack 24 24 (KP i) := loc_eq _ (allN_spec kK i hi)
 
 theorem hqT_eq : hqT = Array.ofFn (n := 3) fun i => unpack 24 24 (HQ i.val) := by
   unfold hqT
   refine congrArg (Array.ofFn (n := 3)) (funext fun j => ?_)
-  rw [qInv_eq, h_eq j j.2, qMat_eq, mulU, mulU, Nat.eq_of_beq_eq_true (allN_spec kHQ j j.2)]
+  rw [qInv_eq, h_eq j j.2, qMat_eq, SporSch.M24.mul_unpackK, SporSch.M24.mul_unpackK, Nat.eq_of_beq_eq_true (allN_spec kHQ j j.2)]
 
 theorem dqT_eq : dqT = Array.ofFn (n := 8) fun f => unpack 24 24 (DP f.val) := by
   unfold dqT
   refine congrArg (Array.ofFn (n := 8)) (funext fun f => ?_)
   have h := allN_spec kD f f.2
-  rw [ngetL_eq] at h
+  rw [StabL.ngetL_eq] at h
   exact toArray_eq_of_bindListK h
 
 theorem dsT_eq : dsT = Array.ofFn (n := 8) fun f => unpack 24 24 (DSP f.val) := by
@@ -85,7 +76,7 @@ theorem dsT_eq : dsT = Array.ofFn (n := 8) fun f => unpack 24 24 (DSP f.val) := 
   have hd : (Array.ofFn (n := 8) fun f => unpack 24 24 (DP f.val)).getD f.val one =
       unpack 24 24 (DP f.val) := by
     simp [Array.getD_eq_getD_getElem?, f.2]
-  rw [dqT_eq, hd, qMat_eq, qInv_eq, mulU, mulU, Nat.eq_of_beq_eq_true (allN_spec kDS f f.2)]
+  rw [dqT_eq, hd, qMat_eq, qInv_eq, SporSch.M24.mul_unpackK, SporSch.M24.mul_unpackK, Nat.eq_of_beq_eq_true (allN_spec kDS f f.2)]
 
 theorem rigP_congr {Q QI g2 g2i x y a1 : Rows} {c ci c' ci' h k h' k' : Nat → Rows}
     {free : Array (Nat × Nat)} (hc : ∀ i < 2, c i = c' i ∧ ci i = ci' i)
@@ -93,10 +84,10 @@ theorem rigP_congr {Q QI g2 g2i x y a1 : Rows} {c ci c' ci' h k h' k' : Nat → 
     rigP Q QI c ci g2 g2i x y h k a1 free = rigP Q QI c' ci' g2 g2i x y h' k' a1 free := by
   have e1 : ((List.range 2).all fun i => mul (c i) (ci i) == one) =
       (List.range 2).all fun i => mul (c' i) (ci' i) == one :=
-    all_range_congr fun i hi => by rw [(hc i hi).1, (hc i hi).2]
+    CFSG.all_range_congr fun i hi => by rw [(hc i hi).1, (hc i hi).2]
   have e2 : ((List.range 3).all fun i => mul x (h i) == mul (k i) x) =
       (List.range 3).all fun i => mul x (h' i) == mul (k' i) x :=
-    all_range_congr fun i hi => by rw [(hh i hi).1, (hh i hi).2]
+    CFSG.all_range_congr fun i hi => by rw [(hh i hi).1, (hh i hi).2]
   unfold rigP
   rw [e1, e2]
 
@@ -110,7 +101,7 @@ theorem rig : rigCheck = true := by
     (fun i hi => ⟨c_eq i hi, ci_eq i hi⟩) (fun i hi => ⟨h_eq i hi, k_eq i hi⟩)]
   rw [qMat_eq, qInv_eq, gRows_eq, x_eq, y_eq, aRows_eq]
   beta_reduce
-  rw [(invOKK_sound (gi 2 (by omega))).2]
+  rw [(CFSG.KS.SporSch.M24.MatL.invOK_of (gi 2 (by omega))).2]
   exact rigK_sound kRig
 
 theorem slicesP : ∀ s < 9, propK HQ RT Data.rigEqs (64 * s) 64 = true := by

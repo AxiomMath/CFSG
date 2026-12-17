@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326CompDefs
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326ZWrC
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.I414Comp
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -31,15 +32,15 @@ theorem comp_unique (h : Hyp326 G n P)
     intro x hx y hy
     exact (Subgroup.mem_centralizer_iff.mp (hcent hx) y hy).symm
   have hsub₁ : L₁.IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h₁.2.1
+    Open.IsSubnormal.mathlib h₁.2.1
       Subgroup.IsSubnormal.top
   have hsub₂ : L₂.IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h₂.2.1
+    Open.IsSubnormal.mathlib h₂.2.1
       Subgroup.IsSubnormal.top
   have hT₁ : IsSylowOf 3 (P ⊓ L₁) L₁ :=
-    CFSG.GH74.GLS.Stage2.Final.Thm6.I414.isSylowOf_inf_of_isSubnormal h.sylow hsub₁
+    RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal h.sylow hsub₁
   have hT₂ : IsSylowOf 3 (P ⊓ L₂) L₂ :=
-    CFSG.GH74.GLS.Stage2.Final.Thm6.I414.isSylowOf_inf_of_isSubnormal h.sylow hsub₂
+    RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal h.sylow hsub₂
   have hna₁ : ¬ IsMulCommutative ↥(P ⊓ L₁) :=
     not_isMulCommutative_of_isSylowOf (hS L₁ h₁).isQuasisimple (hS L₁ h₁).card_center hT₁
   have hna₂ : ¬ IsMulCommutative ↥(P ⊓ L₂) :=
@@ -70,7 +71,7 @@ theorem comp_normal
     · have h := CFSG.Open.IsSubnormal.map (MulAut.conj g).toMonoidHom hL.2.1
       rwa [Subgroup.map_top_of_surjective (MulAut.conj g).toMonoidHom
         (MulAut.conj g).surjective] at h
-    · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    · exact Open.IsQuasisimple.of_mulEquiv
         (L.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
         hL.2.2
   exact (hu L (L.map (MulAut.conj g).toMonoidHom) hL hconj).symm

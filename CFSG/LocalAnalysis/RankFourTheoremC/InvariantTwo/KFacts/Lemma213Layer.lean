@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Comp212Layer
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Coord
 public import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.GroupTheory.LocalCores.Components
 
 public section
 
@@ -163,7 +164,7 @@ variable [Fact p.Prime]
 
 theorem layer_normalizes (K : Type) [Group K] [Finite K] (H : Subgroup K) :
     H ≤ normalizer (layer K : Set K) := by
-  have := layer_normal K
+  have := ComponentClassification.Asc75T4.layer_normal K
   exact le_normalizer_of_normal
 
 theorem z_mem_layer_of_conf (hcore : primeComplementCore (G := K) p = ⊥)
@@ -292,3 +293,40 @@ end Red
 end Transitive
 
 end CFSG.LocalAnalysis.RankFourTheoremC.Lemma213
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.Lemma213
+open CFSG
+open CFSG.LocalCores
+open Subgroup
+variable {K : Type} [Group K] [Finite K]
+
+public theorem smul_eq_self_iff (g : K) (C : ComponentIndex K) :
+    g • C = C ↔ g ∈ normalizer (C.1 : Set K) := by
+  rw [mem_normalizer_iff_map_conj_eq]
+  constructor
+  · intro h
+    exact congrArg Subtype.val h
+  · intro h
+    exact Subtype.ext h
+
+end CFSG.LocalAnalysis.RankFourTheoremC.Lemma213
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291
+open CFSG
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+
+public theorem unique_of_uniquePComponent {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
+    (hcore : primeComplementCore (G := Y) p = ⊥)
+    (h : ∃ L : Subgroup Y, IsComponentOf L ⊤ ∧ p ∣ Nat.card L ∧
+      ∀ K : Subgroup Y, IsComponentOf K ⊤ → p ∣ Nat.card K → K = L) :
+    ∃ L : Subgroup Y, IsComponentOf L ⊤ ∧ ∀ K : Subgroup Y, IsComponentOf K ⊤ → K = L := by
+  obtain ⟨L, hL, -, hu⟩ := h
+  exact ⟨L, hL, fun K hK => hu K hK
+    (CFSG.LocalAnalysis.RankFourTheoremC.Lemma213.dvd_card_comp hcore
+      ⟨K, (CFSG.isComponent_iff_open K).2 hK⟩)⟩
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291

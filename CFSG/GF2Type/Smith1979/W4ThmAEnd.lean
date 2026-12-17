@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaEnd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,17 +46,9 @@ omit [Finite G] in
 theorem z_mem_A (h : SigmaEnd4 S A V x u) : S.z ∈ A.E := h.V_le h.z_mem
 
 omit [Finite G] in
-theorem conj_mem_A {g : G} (hg : g ∈ normalizer (A.E : Set G)) {b : G} (hb : b ∈ A.E) :
-    g * b * g⁻¹ ∈ A.E :=
-  (mem_normalizer_iff.mp hg b).mp hb
-
-omit [Finite G] in
 theorem conj_z_mem_A (h : SigmaEnd4 S A V x u) {g : G} (hg : g ∈ normalizer (A.E : Set G)) :
     g * S.z * g⁻¹ ∈ A.E :=
-  conj_mem_A hg h.z_mem_A
-
-omit [Finite G] in
-theorem conj_z_ne_one (g : G) : g * S.z * g⁻¹ ≠ 1 := (S.conjBy g).z_ne_one
+  SigmaEnd.conj_mem_A hg h.z_mem_A
 
 omit [Finite G] in
 theorem index_eq_two (h : SigmaEnd4 S A V x u) : (V.E.subgroupOf A.E).index = 2 := by
@@ -74,7 +69,7 @@ theorem exists_conj_eq (h : SigmaEnd4 S A V x u) {v : G} (hv : v ∈ V.E) (hv1 :
   by_cases hvz : v = S.z
   · exact ⟨1, one_mem _, by rw [hvz]; group⟩
   · obtain ⟨g, hgN, -, hg⟩ :=
-      h.trans _ h.u_conj_mem v hv (conj_z_ne_one u) h.u_conj_ne hv1 hvz
+      h.trans _ h.u_conj_mem v hv (SigmaEnd.conj_z_ne_one u) h.u_conj_ne hv1 hvz
     exact ⟨g * u, mul_mem hgN h.u_mem, by rw [← hg]; group⟩
 
 omit [Finite G] in
@@ -155,7 +150,7 @@ theorem false_of_forall_not_conj (h : SigmaEnd4 S A V x u)
       exact one_mem _
     obtain ⟨k, hk, hkv⟩ := h.exists_conj_eq hv hv1
     by_contra hn
-    exact hC _ (conj_mem_A hg (h.V_le hv)) hn ⟨g * k, mul_mem hg hk, by rw [← hkv]; group⟩
+    exact hC _ (SigmaEnd.conj_mem_A hg (h.V_le hv)) hn ⟨g * k, mul_mem hg hk, by rw [← hkv]; group⟩
   obtain ⟨v, hv, hvn⟩ := h.u_not_norm
   exact hvn (key u h.u_mem v hv)
 
@@ -219,7 +214,7 @@ theorem false_of_exists_conj_of_exists_not_conj (h : SigmaEnd4 S A V x u)
         exact h.conj_z_mem_A hg
       have hb1 : b ≠ 1 := by
         obtain ⟨g, hg, rfl⟩ := hPb
-        exact conj_z_ne_one g
+        exact SigmaEnd.conj_z_ne_one g
       by_cases hbV : b ∈ V.E
       · exact Or.inl ⟨hbV, hb1⟩
       · exact Or.inr ⟨⟨hbA, hbV⟩, hPb⟩
@@ -311,7 +306,7 @@ theorem false_of_forall_conj (h : SigmaEnd4 S A V x u)
       rw [ite_eq_right ha]
       rfl
     have hmem : (gs a)⁻¹ * (c' : G) * gs a ∈ A.E := by
-      have := conj_mem_A (inv_mem (hgsN a)) c'.2
+      have := SigmaEnd.conj_mem_A (inv_mem (hgsN a)) c'.2
       rwa [inv_inv] at this
     rw [e1, hl, ElemAb.coe_conjMulEquiv, mem_Qa_iff']
     show (gs a)⁻¹ * (c' : G) * (gs a)⁻¹⁻¹ ∈ V.E ↔ (gs a)⁻¹ * (c' : G) * gs a ∈ S.QG
@@ -327,7 +322,7 @@ theorem false_of_forall_conj (h : SigmaEnd4 S A V x u)
     · rw [hc, hfz, hfz']
     by_cases hac : a = c
     · rw [hac]
-    refine zmod2_eq_of_iff ((hf0 a c ha).trans (Iff.trans ?_ (hf0 c a hc).symm))
+    refine zmod_two_eq_of_iff ((hf0 a c ha).trans (Iff.trans ?_ (hf0 c a hc).symm))
     have hne : gs c * S.z * (gs c)⁻¹ ≠ gs a * S.z * (gs a)⁻¹ := by
       rw [hgs c hc, hgs a ha]
       exact fun e => hac (hιinj e).symm
@@ -346,7 +341,7 @@ theorem false_of_forall_conj (h : SigmaEnd4 S A V x u)
   have hsep : ∀ a, (∀ c, β a c = 0) → a = 0 := by
     intro a hac
     by_contra ha
-    have hc : gs a * x * (gs a)⁻¹ ∈ A.E := conj_mem_A (hgsN a) h.x_mem
+    have hc : gs a * x * (gs a)⁻¹ ∈ A.E := SigmaEnd.conj_mem_A (hgsN a) h.x_mem
     have h1 := (hβ0 a (ElemAb.vec ⟨_, hc⟩) ha).mp (hac _)
     rw [mem_Qa_iff'] at h1
     have h2 : (gs a)⁻¹ * (gs a * x * (gs a)⁻¹) * gs a = x := by group
@@ -364,13 +359,13 @@ theorem false_of_forall_conj (h : SigmaEnd4 S A V x u)
     rw [hβ0 _ c hz0, hQz]
     exact h.mem_QG_iff _ (hιA c)
   have hx₀ : β (ElemAb.vec zA) (ElemAb.vec xA) = 1 :=
-    zmod_two_eq_one_of_ne_zero fun h0 => h.x_not_mem ((hperp _).mp h0)
+    zmod_two_eq_one fun h0 => h.x_not_mem ((hperp _).mp h0)
   have hinv : ∀ (g : N) (a c : Additive A.E), β (A.conjHom g a) (A.conjHom g c) = β a c := by
     intro g a c
     by_cases ha : a = 0
     · simp only [ha, map_zero, LinearMap.zero_apply]
     have hga : A.conjHom g a ≠ 0 := (LinearEquiv.map_ne_zero_iff _).mpr ha
-    refine zmod2_eq_of_iff ((hβ0 _ _ hga).trans (Iff.trans ?_ (hβ0 a c ha).symm))
+    refine zmod_two_eq_of_iff ((hβ0 _ _ hga).trans (Iff.trans ?_ (hβ0 a c ha).symm))
     have hgs' : S.Qa (gs (A.conjHom g a)) = S.Qa ((g : G) * gs a) := by
       refine Setting.Qa_eq_of_conj_eq S ?_
       rw [hgs _ hga, show ι (A.conjHom g a) = (g : G) * ι a * (g : G)⁻¹ from rfl, ← hgs a ha]
@@ -403,7 +398,7 @@ theorem false_of_forall_conj (h : SigmaEnd4 S A V x u)
     have hq' : (q : G) ∈ S.QG := hq
     obtain ⟨v₁, rfl⟩ := ElemAb.exists_vec v
     have hv₁ : (v₁ : G) ∈ S.QG := (h.mem_QG_iff _ v₁.2).mpr ((hperp _).mp hv)
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rcases S.mul_comm_or hq' hv₁ with he | he
     · left
       have e : A.conjHom q (ElemAb.vec v₁) = ElemAb.vec v₁ := by
@@ -421,7 +416,7 @@ theorem false_of_forall_conj (h : SigmaEnd4 S A V x u)
     obtain ⟨w₁, rfl⟩ := ElemAb.exists_vec w
     obtain ⟨q, hq, hq'⟩ := h.surj _ ((hperp _).mp hw)
     refine ⟨A.conjHom ⟨q, h.QG_le hq⟩, ⟨⟨q, h.QG_le hq⟩, hq, rfl⟩, ?_⟩
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rcases hq' with hq' | hq'
     · left
       have e : A.conjHom ⟨q, h.QG_le hq⟩ (ElemAb.vec xA) = ElemAb.vec (xA * w₁) := by
@@ -449,7 +444,7 @@ theorem false_of_forall_conj (h : SigmaEnd4 S A V x u)
     h.finrank_A hz0 hx₀ Hz hHβ hHzz Qh hQH hQn hQ1 hQsurj hQt
   obtain ⟨v₁, rfl⟩ := ElemAb.exists_vec v
   obtain ⟨w₁, rfl⟩ := ElemAb.exists_vec w
-  rw [mem_span_singleton_iff_two, not_or] at hv hw
+  rw [mem_span_singleton_iff, not_or] at hv hw
   have hv1 : (v₁ : G) ≠ 1 := fun e => hv.1 (ElemAb.vec_eq_zero_iff.mpr e)
   have hw1 : (w₁ : G) ≠ 1 := fun e => hw.1 (ElemAb.vec_eq_zero_iff.mpr e)
   have hvzz : (v₁ : G) ≠ S.z := fun e => hv.2 (ElemAb.vec_eq_vec_iff.mpr e)

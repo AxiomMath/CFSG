@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SteinbergCBHHBExtraspecialModule
 public import CFSG.GroupTheory.SteinbergCBHHBMinimalConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -87,9 +88,9 @@ section Conj
 variable {Γ : Type*} [Group Γ]
 
 @[expose] def conjAut (Q : Subgroup Γ) (y : Γ) (hy : y ∈ normalizer (Q : Set Γ)) : MulAut Q where
-  toFun g := ⟨y * g * y⁻¹, conj_mem_of_mem_normalizer hy g.2⟩
+  toFun g := ⟨y * g * y⁻¹, conj_mem_of_norm hy g.2⟩
   invFun g := ⟨y⁻¹ * g * y, by
-    have := conj_mem_of_mem_normalizer (inv_mem hy) g.2
+    have := conj_mem_of_norm (inv_mem hy) g.2
     rwa [inv_inv] at this⟩
   left_inv g := Subtype.ext (by simp [mul_assoc])
   right_inv g := Subtype.ext (by simp [mul_assoc])
@@ -176,9 +177,9 @@ theorem hhCore_nonabelian (hqp : q ≠ p) {V : Type u} [AddCommGroup V] [Module 
     constructor
     · intro ha
       obtain ⟨haQ, hac⟩ := (hAmem a).1 ha
-      refine (hAmem _).2 ⟨conj_mem_of_mem_normalizer hxQ haQ, fun g hg => ?_⟩
+      refine (hAmem _).2 ⟨conj_mem_of_norm hxQ haQ, fun g hg => ?_⟩
       have hg' : x⁻¹ * g * x ∈ Q := by
-        have := conj_mem_of_mem_normalizer (inv_mem hxQ) hg
+        have := conj_mem_of_norm (inv_mem hxQ) hg
         rwa [inv_inv] at this
       have h1 := hac _ hg'
       calc x * a * x⁻¹ * g = x * (a * (x⁻¹ * g * x)) * x⁻¹ := by group
@@ -187,10 +188,10 @@ theorem hhCore_nonabelian (hqp : q ≠ p) {V : Type u} [AddCommGroup V] [Module 
     · intro ha
       obtain ⟨haQ, hac⟩ := (hAmem _).1 ha
       have haQ' : a ∈ Q := by
-        have := conj_mem_of_mem_normalizer (inv_mem hxQ) haQ
+        have := conj_mem_of_norm (inv_mem hxQ) haQ
         rwa [inv_inv, show x⁻¹ * (x * a * x⁻¹) * x = a by group] at this
       refine (hAmem a).2 ⟨haQ', fun g hg => ?_⟩
-      have h1 := hac _ (conj_mem_of_mem_normalizer hxQ hg)
+      have h1 := hac _ (conj_mem_of_norm hxQ hg)
       calc a * g = x⁻¹ * ((x * a * x⁻¹) * (x * g * x⁻¹)) * x := by group
         _ = x⁻¹ * ((x * g * x⁻¹) * (x * a * x⁻¹)) * x := by rw [h1]
         _ = g * a := by group
@@ -385,7 +386,7 @@ theorem hhCore_nonabelian (hqp : q ≠ p) {V : Type u} [AddCommGroup V] [Module 
               ρ.ker.map Q.subtype := by
             rw [closure_le]
             rintro _ ⟨h, hh, i, rfl⟩
-            have hzi : z ^ i * h * (z ^ i)⁻¹ ∈ Q := conj_mem_of_mem_normalizer
+            have hzi : z ^ i * h * (z ^ i)⁻¹ ∈ Q := conj_mem_of_norm
               (pow_mem (pow_mem hxQ _) _) hh
             refine ⟨⟨h, hh⟩⁻¹ * ⟨_, hzi⟩, ?_, rfl⟩
             rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one]

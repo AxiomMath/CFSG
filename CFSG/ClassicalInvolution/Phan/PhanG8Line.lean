@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanG6Oriented
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 

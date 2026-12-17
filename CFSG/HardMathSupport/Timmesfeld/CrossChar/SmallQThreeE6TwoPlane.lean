@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Faithful
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.RankThree.CentralCover.SteinbergBNLinearTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,20 +25,6 @@ theorem gLAPPrimeCoreOf_inf_centralizer_le [Finite G] (C : Subgroup G) (e : G) :
       (Subgroup.mem_inf.1 hg).2 hx.2) ((Subgroup.centralizer {e}).inv_mem (Subgroup.mem_inf.1 hg).2)
   · exact (coprime_card_gLAPPrimeCoreOf' Nat.prime_three C).coprime_dvd_right
       (Subgroup.card_dvd_of_le inf_le_left)
-
-theorem centralizer_inv_singleton (e : G) :
-    Subgroup.centralizer ({e⁻¹} : Set G) = Subgroup.centralizer {e} := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * e = e * (e⁻¹ * x) * e := by group
-      _ = e * (x * e⁻¹) * e := by rw [h]
-      _ = e * x := by group
-  · intro h
-    calc x * e⁻¹ = e⁻¹ * (e * x) * e⁻¹ := by group
-      _ = e⁻¹ * (x * e) * e⁻¹ := by rw [h]
-      _ = e⁻¹ * x := by group
 
 theorem gLAPPrimeCoreOf_eq_bot_of_four [Finite G] {C : Subgroup G} {α β : G} (hα : α ∈ C)
     (hβ : β ∈ C) (hαβ : α * β = β * α) (hα3 : α ^ 3 = 1) (hβ3 : β ^ 3 = 1)

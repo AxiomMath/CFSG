@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWPlusPosition
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutOutdiagE6Toral
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEMain
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Three
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

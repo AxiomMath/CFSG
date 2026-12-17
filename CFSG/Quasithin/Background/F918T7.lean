@@ -39,19 +39,6 @@ private theorem unitri5Of_mem (f : {p : Fin 5 × Fin 5 // p.1 < p.2} → ZMod 2)
   rw [mat_unitri5Of]
   exact unitri5Mat_upper f hji
 
-private theorem mat_diag_eq_one_of_mem_unitri5 {g : ↥(StatedSL 5 (ZMod 2))} (hg : g ∈ unitri5)
-    (i : Fin 5) : mat g i i = 1 := by
-  have hT : (mat g).IsUpperTriangular := fun i j hji => hg i j hji
-  have hdet : (mat g).det ≠ 0 := by
-    intro h0
-    have := congrArg Matrix.det (B5.Ln.mat_mul_inv g)
-    rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
-    exact zero_ne_one this
-  rw [Matrix.det_of_isUpperTriangular hT] at hdet
-  have hi : mat g i i ≠ 0 := Finset.prod_ne_zero_iff.1 hdet i (Finset.mem_univ i)
-  have h01 : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-  exact h01 _ hi
-
 private noncomputable def unitri5Equiv :
     ↥unitri5 ≃ ({p : Fin 5 × Fin 5 // p.1 < p.2} → ZMod 2) where
   toFun g p := mat (g : ↥(StatedSL 5 (ZMod 2))) p.1.1 p.1.2
@@ -65,7 +52,7 @@ private noncomputable def unitri5Equiv :
     rcases lt_trichotomy i j with h | h | h
     · rw [dite_eq_left h]
     · subst h
-      rw [dite_eq_right (lt_irrefl i), ite_eq_left rfl, mat_diag_eq_one_of_mem_unitri5 g.2 i]
+      rw [dite_eq_right (lt_irrefl i), ite_eq_left rfl, mat_diag_of_mem_unitri5 g.2 i]
     · rw [dite_eq_right (not_lt.2 h.le), ite_eq_right (ne_of_lt h).symm, g.2 i j h]
   right_inv f := by
     funext p
@@ -78,16 +65,13 @@ theorem card_unitri5 : Nat.card ↥unitri5 = 2 ^ 10 := by
   rw [Nat.card_eq_fintype_card]
   decide
 
-private theorem card_statedSL5 : Nat.card ↥(StatedSL 5 (ZMod 2)) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_zmod_two
-
 open scoped Pointwise in
 theorem exists_conj_le_unitri5 {E : Subgroup ↥(StatedSL 5 (ZMod 2))} (hE : IsPGroup 2 ↥E) :
     ∃ g : ↥(StatedSL 5 (ZMod 2)), ∀ x ∈ E, g * x * g⁻¹ ∈ unitri5 := by
   have hU : IsPGroup 2 ↥unitri5 := IsPGroup.of_card card_unitri5
   have hidx : unitri5.index = 9765 := by
     have h := unitri5.card_mul_index
-    rw [card_unitri5, card_statedSL5] at h
+    rw [card_unitri5, StatedAPI.card_statedSL_five_zmod_two] at h
     omega
   have hodd : ¬ 2 ∣ unitri5.index := by rw [hidx]; decide
   obtain ⟨Q, hEQ⟩ := hE.exists_le_sylow

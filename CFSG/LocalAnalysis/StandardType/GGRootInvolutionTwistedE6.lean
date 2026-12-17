@@ -32,7 +32,7 @@ theorem ggRootSylowCentral_twistedE6 {k : Type} [Field k] [Finite k] [CharP k 2]
   exact ggRootSylowCentral_of_longRoot_reduced
     (twistedDatum_isCTGroupDatum θ hθ (iSup_twistedDatum_rootGroup θ hθ))
     (twistedDatum_steinbergExtras θ hθ) (twistedDatum_bruhatExtras θ) rfl
-    (fun β hβ => CFSG.LieType.HighestRoot.isPGroup_twistedE6_rootGroup θ
+    (fun β hβ => ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup_e6 θ
       (isRoot_of_mem_twistedDatum_roots θ hβ))
     (TwistedE6Closed.coprime_card_torus θ hθ)
     (fun β hβ _ => twistedRootGroup_mul_comm θ hθ (isRoot_of_mem_twistedDatum_roots θ hβ))

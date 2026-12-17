@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.Fi22.Transpositions
-public import CFSG.Sporadic.Fi22.ClassesCert
 public import CFSG.Fischer.Pairs
+public import Certificates.Certificate1006
+public meta import Certificates.Data.CFSGNative.Fi22.Classes
 
 public section
 
@@ -26,7 +27,7 @@ theorem classes_parts :
     (∀ W ∈ conjTabs orb, invOK 3510 W.1 W.2 = true) ∧
     ∀ k < (tabS 0).size, ∀ B ∈ tabS 1,
       leafOK orb.alpha (conjTabs orb) (compT 3510 (tabS 0)[k]! B) = true := by
-  have h : sylChecks orb 3 = true := classes_certificate
+  have h : sylChecks orb 3 = true := Certificates.certificate1006
   unfold sylChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Array.all_eq_true',
     List.all_eq_true] at h
@@ -172,7 +173,7 @@ theorem eq_one_of_idOK
     g = 1 := by
   apply eq_one_of_idx
   intro i hi
-  have := allIn_eq_true.1 h i (Nat.zero_le _) hi
+  have := KS.PK.mth_allIn_iff.1 h i (Nat.zero_le _) hi
   rw [beq_iff_eq, hP i hi] at this
   exact this
 
@@ -180,7 +181,7 @@ theorem idOK_of_eq_one
     {P : Table} {g : J} (hP : Rep 3510 P g) (h : g = 1) :
     idOK 3510 P = true := by
   unfold idOK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, h, idx_one]
 
@@ -188,7 +189,7 @@ theorem invoOK_of_sq
     {P : Table} {g : J} (hP : Rep 3510 P g) (h : g ^ 2 = 1) :
     invoOK 3510 P = true := by
   unfold invoOK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hP _ (idx_lt g hi), ← idx_mul, ← pow_two, h, idx_one]
 
@@ -196,7 +197,7 @@ theorem order3OK_of_cube
     {P : Table} {g : J} (hP : Rep 3510 P g) (h : g ^ 3 = 1) :
     order3OK 3510 P = true := by
   unfold order3OK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hP _ (idx_lt g hi), hP _ (idx_lt g (idx_lt g hi)), ← idx_mul,
     ← idx_mul, ← pow_three', h, idx_one]

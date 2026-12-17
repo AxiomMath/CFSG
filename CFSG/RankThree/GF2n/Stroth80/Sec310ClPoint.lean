@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClDefs
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -9,20 +12,6 @@ namespace CFSG.RankThree.GF2n.Stroth80.Classify
 
 variable {K V : Type} [Field K] [CharP K 2] [AddCommGroup V] [Module K V]
   {F : LinearMap.BilinForm K V}
-
-theorem charTwo_add_self (a : K) : a + a = 0 := by
-  rw [← two_mul, CharTwo.two_eq_zero, zero_mul]
-
-theorem charTwo_neg (a : K) : -a = a := CharTwo.neg_eq a
-
-theorem vec_add_self (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
-    (v : V) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
-
-theorem vec_neg_eq (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
-    (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero]
-  exact vec_add_self K v
 
 theorem vec_sub_eq_add (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
     (v w : V) : v - w = v + w := by
@@ -35,8 +24,6 @@ theorem form_comm (halt : F.IsAlt) (x y : V) : F x y = F y x := by
 
 omit [CharP K 2] in
 theorem form_self (halt : F.IsAlt) (x : V) : F x x = 0 := halt.self_eq_zero x
-
-theorem two_eq_zero_K : (2 : K) = 0 := CharTwo.two_eq_zero
 
 omit [CharP K 2] in
 theorem mem_pointRad_iff {e : V} {g : V ≃ₗ[K] V} :
@@ -69,7 +56,7 @@ theorem pointRad_apply_perp (halt : F.IsAlt) {e f : V} (hef : F e f = 1) {g : V 
     exact this
   have e3 : F (g f - f) y = c := by
     simp only [map_sub, LinearMap.sub_apply]
-    linear_combination e2 - c * (two_eq_zero_K (K := K))
+    linear_combination e2 - c * (Smith81.seg_two (K := K))
   rw [hc, e3]
 
 theorem pointRad_ext (halt : F.IsAlt) {e f : V} (hef : F e f = 1) {g g' : V ≃ₗ[K] V}
@@ -139,7 +126,7 @@ theorem elationEquiv_apply (halt : F.IsAlt) (e f ω : V) (hω : F ω e = 0) (v :
 theorem elationEquiv_f (halt : F.IsAlt) {e f ω : V} (hef : F e f = 1) (hω : F ω e = 0) :
     elationEquiv halt e f ω hω f = f + ω := by
   have hfe : F f e = 1 := by rw [form_comm halt]; exact hef
-  rw [elationEquiv_apply, hfe, one_smul, mul_one, charTwo_add_self, zero_smul, add_zero]
+  rw [elationEquiv_apply, hfe, one_smul, mul_one, add_self_K, zero_smul, add_zero]
 
 theorem elationEquiv_mem (halt : F.IsAlt) {e f ω : V} (_hef : F e f = 1) (hω : F ω e = 0) :
     elationEquiv halt e f ω hω ∈ pointRadSubgroup F e := by
@@ -150,7 +137,7 @@ theorem elationEquiv_mem (halt : F.IsAlt) {e f ω : V} (_hef : F e f = 1) (hω :
       form_self halt, hω, hωe']
     rw [form_comm halt ω y, form_comm halt e y]
     linear_combination (F y e * F x ω + F x e * F y ω + F f ω * F x e * F y e) *
-      (two_eq_zero_K (K := K))
+      (Smith81.seg_two (K := K))
   · rw [elationEquiv_apply]
     simp [form_self halt, hωe']
   · rw [elationEquiv_apply, hy]
@@ -273,11 +260,11 @@ theorem exists_partner (hnd : F.Nondegenerate) (halt : F.IsAlt) {e f : V} (hef :
   have hue : F u e = 0 := by
     simp only [hu, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       form_self halt, hfe]
-    linear_combination (F z e) * (two_eq_zero_K (K := K))
+    linear_combination (F z e) * (Smith81.seg_two (K := K))
   have huf : F u f = 0 := by
     simp only [hu, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       form_self halt, hef]
-    linear_combination (F z f) * (two_eq_zero_K (K := K))
+    linear_combination (F z f) * (Smith81.seg_two (K := K))
   have hwu : F w u = F w z := by
     simp only [hu, map_add, map_smul, smul_eq_mul, hwe, hwf]
     ring

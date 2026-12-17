@@ -14,12 +14,9 @@ variable {G : Type*} [Group G] [Finite G]
 @[expose] noncomputable def rank (X : Subgroup G) : ℕ :=
   sSup {n | ∃ p : ℕ, p.Prime ∧ n ≤ pRank p X}
 
-theorem pRank_le_card {p : ℕ} (hp : p.Prime) (X : Subgroup G) : pRank p X ≤ Nat.card G :=
-  CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt X
-
 private theorem rank_set_bddAbove (X : Subgroup G) :
     BddAbove {n | ∃ p : ℕ, p.Prime ∧ n ≤ pRank p X} :=
-  ⟨Nat.card G, fun _ ⟨_, hp, hn⟩ => hn.trans (pRank_le_card hp X)⟩
+  ⟨Nat.card G, fun _ ⟨_, hp, hn⟩ => hn.trans (HardMathSupport.Solomon.Proving.pRank_le_card hp X)⟩
 
 theorem pRank_le_rank {p : ℕ} (hp : p.Prime) (X : Subgroup G) : pRank p X ≤ rank X :=
   le_csSup (rank_set_bddAbove X) ⟨p, hp, le_rfl⟩

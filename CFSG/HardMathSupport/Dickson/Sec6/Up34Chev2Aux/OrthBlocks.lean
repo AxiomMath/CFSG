@@ -11,7 +11,6 @@ public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
@@ -67,6 +66,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalRegularCoverage
 
 public section
 
@@ -131,55 +132,6 @@ section Commuting
 
 variable {G : Type*} [Group G]
 
-theorem isSolvable_pi_of_finite_index {ι : Type*} [Finite ι] {H : ι → Type*}
-    [∀ i, Group (H i)] [∀ i, Group.IsSolvable (H i)] : Group.IsSolvable (∀ i, H i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, H i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, H i) m, Subgroup.derivedSeries (∀ i, H i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) m),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) m)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (H i) m, Subgroup.derivedSeries (H i) m⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) (m + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose d hd using fun i => (inferInstance : Group.IsSolvable (H i)).solvable
-  refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hd i]
-  exact Subgroup.derivedSeries_antitone (H i) (Finset.le_sup (f := d) (Finset.mem_univ i))
-
-theorem isSolvable_iSup_of_commute {ι : Type*} [Finite ι] (H : ι → Subgroup G)
-    (hcomm : Pairwise fun i j : ι => ∀ x y : G, x ∈ H i → y ∈ H j → Commute x y)
-    (hsol : ∀ i, Group.IsSolvable ↥(H i)) : Group.IsSolvable ↥(⨆ i, H i) := by
-  classical
-  cases nonempty_fintype ι
-  have := hsol
-  have : Group.IsSolvable (∀ i, ↥(H i)) := isSolvable_pi_of_finite_index
-  have h1 : Group.IsSolvable ↥(Subgroup.noncommPiCoprod hcomm).range :=
-    Group.isSolvable_of_surjective (Subgroup.noncommPiCoprod hcomm).rangeRestrict_surjective
-  rwa [Subgroup.noncommPiCoprod_range] at h1
-
-theorem commute_of_mem_iSup {ι : Type*} (a b : ι → Subgroup G)
-    (h : ∀ i j, ∀ x ∈ a i, ∀ y ∈ b j, Commute x y) :
-    ∀ x ∈ ⨆ i, a i, ∀ y ∈ ⨆ j, b j, Commute x y := by
-  intro x hx y hy
-  refine Subgroup.iSup_induction a (C := fun x => Commute x y) hx
-    (fun i x hxi => ?_) (Commute.one_left _) fun x₁ x₂ h₁ h₂ => h₁.mul_left h₂
-  exact Subgroup.iSup_induction b (C := fun y => Commute x y) hy
-    (fun j y hyj => h i j x hxi y hyj) (Commute.one_right _) fun y₁ y₂ h₁ h₂ => h₁.mul_right h₂
-
 end Commuting
 
 section Blocks
@@ -189,24 +141,6 @@ open Polynomial Module CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.K
 
 variable {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
-
-theorem isQuasisimple_specialBlock_of_paired (hx : OddOrderIsometry Q p x) (hp : p.Prime)
-    (hp2 : p ≠ 2) {h : K[X]} [Fact (Irreducible h)] (hh : h ∈ primaryFactors x.toLinearMap)
-    (hne1 : h ≠ X - 1) (hne : h ≠ reciprocalPolynomial h)
-    (hm : 2 ≤ primaryMultiplicity x.toLinearMap h) : CFSG.IsQuasisimple ↥(specialBlock Q x h) := by
-  have h4 : 4 ≤ Nat.card (AdjoinRoot h) := by
-    have := hx.p_lt_card_adjoinRoot hp hh hne1
-    have := hp.two_le
-    omega
-  let b : Module.Basis (Fin (primaryMultiplicity x.toLinearMap h)) (AdjoinRoot h)
-      (primaryComponent x.toLinearMap h) := Module.finBasisOfFinrankEq _ _ rfl
-  let e₁ : ↥(specialBlock Q x h) ≃*
-      SpecialLinearGroup (AdjoinRoot h) (primaryComponent x.toLinearMap h) :=
-    MulEquiv.ofBijective (specialToSL Q x h)
-      ⟨hx.specialToSL_injective hh, hx.specialToSL_surjective_paired hh hne⟩
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    ((Matrix.SpecialLinearGroup.toLin_equiv b).trans e₁.symm)
-    (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le hm h4)
 
 theorem quasisimple_or_solvable_specialBlock_selfDual (hx : OddOrderIsometry Q p x)
     (hp : p.Prime) (hp2 : p ≠ 2) {h : K[X]} [Fact (Irreducible h)]
@@ -322,7 +256,7 @@ theorem quasisimple_or_solvable_specialBlock (hx : OddOrderIsometry Q p x)
   by_cases hm : 2 ≤ primaryMultiplicity x.toLinearMap h
   · by_cases hself : h = reciprocalPolynomial h
     · exact quasisimple_or_solvable_specialBlock_selfDual hx hp hp2 hh hne1 hself hm
-    · exact Or.inl (isQuasisimple_specialBlock_of_paired hx hp hp2 hh hne1 hself hm)
+    · exact Or.inl (LieSemisimple.isQuasisimple_specialBlock_of_paired hx hp hp2 hh hne1 hself hm)
   · right
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
@@ -336,31 +270,6 @@ section Fixed
 open Polynomial Module CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCOrthogonal
   CFSG.RankThree.Classical2 CFSG.LocalAnalysis.ComponentInitial
 
-theorem isSolvable_orthogonalGroup_of_smallFixedException {K : Type} [Field K] [Finite K]
-    {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W] (R : QuadraticForm K W)
-    (hR : (QuadraticMap.polarBilin R).Nondegenerate) (h3 : 3 ≤ finrank K W)
-    (hS : SmallFixedException R) : Group.IsSolvable ↥(TauCeti.QuadraticMap.orthogonalGroup R) := by
-  classical
-  have : Finite W := Module.finite_of_finite K
-  have : Finite (W ≃ₗ[K] W) := Finite.of_injective (fun e : W ≃ₗ[K] W => (e : W → W))
-    fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
-  have hno := (orthogonal_regular_space_coverage R hR h3).1 hS
-  refine isSolvable_of_card_primeFactors_le_two ?_
-  have hsub : (Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup R)).primeFactors ⊆ {2, 3} := by
-    intro r hr
-    have hrp : r.Prime := Nat.prime_of_mem_primeFactors hr
-    have hdvd : r ∣ Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup R) :=
-      Nat.dvd_of_mem_primeFactors hr
-    have : Fact r.Prime := ⟨hrp⟩
-    obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' r hdvd
-    by_contra hne
-    have h3r : 3 < r := by
-      have h2 := hrp.two_le
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hne
-      omega
-    exact hno g r hrp h3r hg
-  exact (Finset.card_le_card hsub).trans Finset.card_le_two
-
 variable {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
 
@@ -368,7 +277,7 @@ theorem isSolvable_supportedFixedDerived_of_smallFixedException
     (hx : OddOrderIsometry Q p x) (h3 : 3 ≤ finrank K (fixedSpace x))
     (hS : SmallFixedException (Q.comp (fixedSpace x).subtype)) :
     Group.IsSolvable ↥(supportedFixedDerived Q x) := by
-  have := isSolvable_orthogonalGroup_of_smallFixedException (Q.comp (fixedSpace x).subtype)
+  have := LieSemisimple.isSolvable_orthogonalGroup_of_smallFixedException (Q.comp (fixedSpace x).subtype)
     hx.polarBilin_fixed_nondegenerate h3 hS
   have hle : orthDerived (Q.comp (fixedSpace x).subtype) ≤
       TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace x).subtype) :=
@@ -378,24 +287,6 @@ theorem isSolvable_supportedFixedDerived_of_smallFixedException
       (Subgroup.inclusion_injective hle)
   exact Group.isSolvable_of_isSolvable_injective (f := (supportedFixedDerivedEquiv hx).toMonoidHom)
     (supportedFixedDerivedEquiv hx).injective
-
-omit [Finite K] in
-theorem X_sub_one_mem_rep (hx : OddOrderIsometry Q p x) {Rep : Finset K[X]}
-    (hRep : IsOrbitRepresentatives x Rep) (h1 : 1 ≤ finrank K (fixedSpace x)) :
-    (X - 1 : K[X]) ∈ Rep := by
-  have hmem : (X - 1 : K[X]) ∈ primaryFactors x.toLinearMap := by
-    by_contra hnot
-    have := fixedSpace_eq_bot_of_not_mem hnot
-    rw [this, finrank_bot] at h1
-    omega
-  obtain ⟨r, ⟨hr, hXr⟩, -⟩ := hRep.2 _ hmem
-  rcases hXr with h | h
-  · rw [h]
-    exact hr
-  · have h2 := hx.reciprocal_reciprocal_eq (hRep.1 hr)
-    rw [← h, reciprocalPolynomial_X_sub_one] at h2
-    rw [h2]
-    exact hr
 
 end Fixed
 
@@ -586,7 +477,7 @@ theorem exists_solvable_comm_le
     have hfpart : ρ ⟨f, hfΩ⟩ ∈ EN ⊔ S₀ := by
       by_cases hdim : 3 ≤ finrank K (fixedSpace xe)
       · by_cases hSE : SmallFixedException (Q.comp (fixedSpace xe).subtype)
-        · have hXRep := X_sub_one_mem_rep hx hRep (by omega)
+        · have hXRep := LieSemisimple.X_sub_one_mem_rep hx hRep (by omega)
           have hfJf : f ∈ Jf := by
             have e : Jf = supportedFixedDerived Q xe := by
               simp only [hJf, ite_eq_left (And.intro hdim hSE)]
@@ -666,13 +557,6 @@ attribute [local instance] CFSG.LocalCores.layer_characteristic
 
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-theorem fixSubgroup_conj_eq_centralizer' {X : Type*} [Group X] (x : X) :
-    Coordinator.fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [Coordinator.mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 @[expose] noncomputable def omegaOrthEquiv {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
     [Field K] {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) :

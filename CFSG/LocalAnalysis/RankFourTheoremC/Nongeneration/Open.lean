@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.D1Inputs
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.I2316.Final
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Plus
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Minus
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -17,7 +18,7 @@ theorem gl83I241_of_aniN
     CFSG.HardMathSupport.Malle.SeitzCube.kFactSeitzRankTwoInnerEx_of_anisoN hAniN
   have hB7 := CFSG.AGLEmbedding.sporGammaOneAt_B_seven
   have hβM := CFSG.AGLEmbedding.Norton.OrdinaryProofs.monsterBetaData_of_thirteen_cubic
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hMcard := CFSG.Milestones.fam_m_finiteness
   have h11 := CFSG.AGLEmbedding.Norton.sporGammaOneAt_M_eleven_holds
   have h13 := CFSG.AGLEmbedding.Norton.sporGammaOneAt_M_thirteen_holds

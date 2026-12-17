@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C116Three.L3Pair
 public import CFSG.Quasithin.Background.C116Three.L3CoreOfPiece
 public import CFSG.Quasithin.Background.C116Three.L3Offender
 public import CFSG.Quasithin.Background.C116Three.L3Sylow
+import CFSG.Shared.Quasithin.Background.Module_3
 
 public section
 
@@ -20,7 +21,7 @@ theorem l3Branch (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ Q : Subgroup (MulAut 
     ∃ w : V, w ∉ fixV L₁ ∧ w ∈ fixV L₂ ∧ ∀ A ∈ 𝒜, w ∈ fixV A := by
   obtain ⟨G₁, G₂, W₁, W₂, hJ, hbot, hcomm, hL₁, hL₂, hG₁, hG₂, hf₁, hf₂, hsup, hWinf, hp₁, hp₂,
     hI₁, hI₂⟩ := h
-  have hcard₁ : Nat.card ↥L₁ = 168 := l3_card_eq hL
+  have hcard₁ : Nat.card ↥L₁ = 168 := l3core_card_L32 hL
   have hcard₂ : Nat.card ↥L₂ = 168 := by
     rw [P.conj, Subgroup.card_map_of_injective (MulAut.conj τ).injective]
     exact hcard₁
@@ -73,8 +74,8 @@ theorem l3Branch (_hV : ∀ v : V, v ^ 2 = 1) {X L₁ L₂ Q : Subgroup (MulAut 
             ≤ (commV L₁ ⊔ fixV (L₁ ⊔ L₂)).map τ.toMonoidHom := Subgroup.map_mono hM₁c
           _ = (commV L₁).map τ.toMonoidHom ⊔ (fixV (L₁ ⊔ L₂)).map τ.toMonoidHom :=
               Subgroup.map_sup _ _ _
-          _ = commV L₂ ⊔ fixV (L₁ ⊔ L₂) := by rw [commV_map_conj P.conj, hCτ]
-          _ ≤ W₂ := sup_le (commV_le_of_piece hp₂) hCW₂
+          _ = commV L₂ ⊔ fixV (L₁ ⊔ L₂) := by rw [S146zU.UC1.commV_map P.conj, hCτ]
+          _ ≤ W₂ := sup_le (InternalSec.commV_le_of_b56Piece hp₂) hCW₂
       have hb₂ : Bounds L₂ W₂ (fixV (L₁ ⊔ L₂)) := by
         have h1 := bounds_map τ hb
         rw [← P.conj, hCτ] at h1

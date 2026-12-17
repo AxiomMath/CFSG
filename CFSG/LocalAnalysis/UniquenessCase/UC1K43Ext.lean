@@ -7,6 +7,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.ClassicalInvolution.SubnormalCommutator
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -103,7 +104,7 @@ theorem NoAbelianD.centralizes_abelian {D A : Subgroup G} (hNo : NoAbelianD D)
       exact Subgroup.normalizer_commutator_ge_right A D
     have hle : A0 ≤ ⁅A0, D⁆ := by
       rw [hA0]
-      exact CFSG.ClassicalInvolution.commutator_le_commutator_commutator_of_coprime A D hDA hcop
+      exact RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm A D hDA hcop
     have hself : ⁅D, A0⁆ = A0 := by
       refine le_antisymm ((Subgroup.le_normalizer_iff_commutator_le_right).mp hDA0) ?_
       rw [Subgroup.commutator_comm]
@@ -291,7 +292,7 @@ theorem inf_centralizer_le_center_of_noAbelianD {D T : Subgroup G} (hD : Nat.car
   have : Subgroup.Normalizes D T := ⟨hN⟩
   have : C.Characteristic := hC.1
   have : (centralizer (C : Set ↥T)).Characteristic :=
-    CFSG.SectionRank.Ccomm.characteristic_centralizer (K := C)
+    centralizer_characteristic (subgroup := C)
   set Z : Subgroup ↥T := C ⊓ centralizer (C : Set ↥T) with hZdef
   have hZchar : Z.Characteristic := by
     rw [hZdef]

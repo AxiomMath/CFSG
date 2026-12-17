@@ -14,10 +14,6 @@ variable {τ : Tag} {p : ℕ}
 theorem adAct_eq_dualMatrix (w : WeylGroup τ) (x : Fin τ.rank → ZMod p) :
     adAct τ p w x = (dualMatrix (ZMod p) w⁻¹).mulVec x := rfl
 
-theorem adAct_add (w : WeylGroup τ) (x y : Fin τ.rank → ZMod p) :
-    adAct τ p w (x + y) = adAct τ p w x + adAct τ p w y :=
-  Matrix.mulVec_add (dualMatrix (ZMod p) w⁻¹) x y
-
 theorem adAct_smul (w : WeylGroup τ) (c : ZMod p) (x : Fin τ.rank → ZMod p) :
     adAct τ p w (c • x) = c • adAct τ p w x :=
   Matrix.mulVec_smul (dualMatrix (ZMod p) w⁻¹) c x
@@ -34,7 +30,7 @@ theorem adAct_pairing_smul (w : WeylGroup τ) (x : Fin τ.rank → ZMod p)
   invFun := adAct τ p w⁻¹
   left_inv x := by rw [← adAct_mul, inv_mul_cancel, adAct_one]
   right_inv x := by rw [← adAct_mul, mul_inv_cancel, adAct_one]
-  map_add' := adAct_add w
+  map_add' := NoOffRest.adAct_add w
   map_smul' := adAct_smul w
 
 @[expose] noncomputable def adMultiplicativeHom (τ : Tag) (p : ℕ) :

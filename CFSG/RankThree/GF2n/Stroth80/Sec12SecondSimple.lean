@@ -22,24 +22,13 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsSylow
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailAssembly1015
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailAssembly69
 public import CFSG.RankThree.GF2n.Stroth80.Sec86Assembly
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
-
-private theorem noncomm_of_perfect_nontrivial (G : Type) [Group G] [Nontrivial G]
-    [Group.IsPerfect G] : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative G := ⟨⟨fun a b => hcon a b⟩⟩
-  exact (Group.IsPerfect.not_isMulCommutative G) inferInstance
-
-private theorem noncomm_of_mulEquiv_target {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ a b : Y, a * b ≠ b * a) : ∃ x y : X, x * y ≠ y * x := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e.symm a, e.symm b, fun hc => hab ?_⟩
-  have h2 := congrArg e hc
-  simpa only [map_mul, MulEquiv.apply_symm_apply] using h2
 
 private noncomputable def quotEquivOfEqBot {G : Type} [Group G] {N : Subgroup G} [N.Normal]
     (h : N = ⊥) : G ⧸ N ≃* G :=
@@ -63,7 +52,7 @@ theorem isSpModel_facts {m q : ℕ} {X : Type} [Group X] (hq : ∃ a : ℕ, 2 �
   have hS : IsSimpleGroup ↥(CFSG.Open.StatedSp m K) := (quotEquivOfEqBot hbot).symm.isSimpleGroup
   have hQ := CFSG.RankThree.GF2n.Stroth80.statedSp_quasisimple_of_card m K (by omega) h4
   have : Group.IsPerfect ↥(CFSG.Open.StatedSp m K) := hQ.1
-  exact ⟨e.isSimpleGroup, noncomm_of_mulEquiv_target e
+  exact ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e
     (noncomm_of_perfect_nontrivial ↥(CFSG.Open.StatedSp m K))⟩
 
 theorem isOmegaPlus_facts {m q : ℕ} {X : Type} [Group X] (hq : ∃ a : ℕ, 2 ≤ a ∧ q = 2 ^ a)
@@ -89,7 +78,7 @@ theorem isOmegaPlus_facts {m q : ℕ} {X : Type} [Group X] (hq : ∃ a : ℕ, 2 
     (quotEquivOfEqBot hbot).symm.isSimpleGroup
   have hQ := CFSG.RankThree.GF2n.Stroth80.statedOmega_plus_quasisimple_of_three_le K m (by omega)
   have : Group.IsPerfect ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadPlus m K)) := hQ.1
-  exact ⟨e.isSimpleGroup, noncomm_of_mulEquiv_target e
+  exact ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e
     (noncomm_of_perfect_nontrivial ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadPlus m K)))⟩
 
 open CFSG.ComponentClassification.RankTwoClassical in
@@ -125,7 +114,7 @@ theorem isOmegaMinus_three_facts {q : ℕ} {X : Type} [Group X]
     rw [hSU, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hq2, Nat.cast_sub hq4]
     push_cast
     ring
-  refine ⟨e.isSimpleGroup, noncomm_of_mulEquiv_target e
+  refine ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e
     (noncomm_of_perfect_nontrivial ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 3 K b c))),
     ?_⟩
   rw [hXE]

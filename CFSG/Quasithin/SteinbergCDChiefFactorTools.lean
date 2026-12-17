@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.Actor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
 public import CFSG.Quasithin.SteinbergCDExactPlaneWreathResidual
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -125,8 +129,8 @@ theorem commutator_sup_le_of_abelian [Finite G] {U V Y P : Subgroup G}
   obtain ⟨v, hv, y, hy, rfl⟩ := Set.mem_mul.mp hx'
   have hpU : ∀ u ∈ U, p * u * p⁻¹ ∈ U := fun u hu => (mem_normalizer_iff.mp (hPU hp) u).mp hu
   rw [commutatorElement_mul_of_mem hU hpU (hVU hv) (hYU hy)]
-  exact mul_mem (mem_sup_right (commutator_mem_commutator hy hp))
-    (mem_sup_left (commutator_mem_commutator hv hp))
+  exact mul_mem (Subgroup.mem_sup_right (commutator_mem_commutator hy hp))
+    (Subgroup.mem_sup_left (commutator_mem_commutator hv hp))
 
 theorem le_of_le_sup_commutator [Finite G] {p : ℕ} [Fact p.Prime] {P U V : Subgroup G}
     (hP : IsPGroup p P) (hUP : U ≤ P) (hU : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) (hVU : V ≤ U)
@@ -203,27 +207,6 @@ theorem commutator_mem_of_odd {U B W : Subgroup G} (hUe : CFSG.Open.IsElemAbelia
   have := commutatorElement_pow_mem hk2W hk2 (m + 1)
   rwa [hkpow] at this
 
-theorem le_normalizer_sup_of_le {H A B : Subgroup G} (hA : H ≤ normalizer (A : Set G))
-    (hB : H ≤ normalizer (B : Set G)) : H ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  fun h hh => RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq (by
-    rw [Subgroup.map_sup, RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hA hh),
-      RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hB hh)])
-
-theorem le_normalizer_inf_of_le {H A B : Subgroup G} (hA : H ≤ normalizer (A : Set G))
-    (hB : H ≤ normalizer (B : Set G)) : H ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff]
-  intro x
-  have h1 := mem_normalizer_iff.mp (hA hh) x
-  have h2 := mem_normalizer_iff.mp (hB hh) x
-  exact ⟨fun hx => ⟨h1.mp hx.1, h2.mp hx.2⟩, fun hx => ⟨h1.mpr hx.1, h2.mpr hx.2⟩⟩
-
-theorem le_normalizer_commutator_of_le {H A B : Subgroup G} (hA : H ≤ normalizer (A : Set G))
-    (hB : H ≤ normalizer (B : Set G)) : H ≤ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) :=
-  fun h hh => RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq (by
-    rw [map_commutator, RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hA hh),
-      RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hB hh)])
-
 theorem exists_subgroup_forall_commutator_mem [Finite G] {H A W : Subgroup G}
     (hHA : H ≤ normalizer (A : Set G)) (hHW : H ≤ normalizer (W : Set G)) :
     ∃ X : Subgroup G, H ≤ normalizer (X : Set G) ∧
@@ -245,7 +228,7 @@ theorem exists_subgroup_forall_commutator_mem [Finite G] {H A W : Subgroup G}
           simp only [commutatorElement_def]; group
         rw [e]
         exact hW x⁻¹ (H.inv_mem hx.1) _ (W.inv_mem (hx.2 a ha))⟩ }
-  refine ⟨X, le_normalizer_of_conj_mem_of_finite fun g hg x hx => ⟨?_, fun a ha => ?_⟩,
+  refine ⟨X, J4ZCent.le_normalizer_of_conj_mem fun g hg x hx => ⟨?_, fun a ha => ?_⟩,
     fun x => Iff.rfl⟩
   · exact H.mul_mem (H.mul_mem hg hx.1) (H.inv_mem hg)
   · have hka : g⁻¹ * a * g ∈ A := by simpa using hA g⁻¹ (H.inv_mem hg) a ha
@@ -281,7 +264,7 @@ theorem commutator_oddOrderSubgroup_le_of_compositionSeries [Finite G] {H U W : 
   have hstep : C i₀.succ ≤ C i₀.castSucc ⊔ W := by
     by_contra hne
     have hYH : H ≤ normalizer ((C i₀.succ ⊓ W ⊔ C i₀.castSucc : Subgroup G) : Set G) :=
-      le_normalizer_sup_of_le (le_normalizer_inf_of_le (hCH _) hHW) (hCH _)
+      le_normalizer_sup' (le_normalizer_inf_of_le (hCH _) hHW) (hCH _)
     rcases (hCs i₀).2 _ hYH le_sup_right (sup_le inf_le_left (hCs i₀).1.le) with hY | hY
     · have hle : C i₀.succ ⊓ W ≤ C i₀.castSucc := le_sup_left.trans hY.le
       apply hWK
@@ -405,7 +388,7 @@ theorem exists_le_card_eq_map_eq_of_prime [Finite G] {G' : Type*} [Group G'] (f 
     ∃ P : Subgroup G, P ≤ K ∧ Nat.card ↥P = p ^ n ∧ P.map f = K.map f := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hp⟩
-  have hK := Wreath.card_map_mul_card_inf_ker f K
+  have hK := card_map_mul_card_inf f K
   obtain ⟨P₀, hP₀⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥K) p (n := n)
     (by rw [← hK, hcard]; exact Dvd.intro _ rfl)
   have hPK : P₀.map K.subtype ≤ K := by
@@ -414,7 +397,7 @@ theorem exists_le_card_eq_map_eq_of_prime [Finite G] {G' : Type*} [Group G'] (f 
   have hPc : Nat.card ↥(P₀.map K.subtype) = p ^ n := by
     rw [card_map_of_injective K.subtype_injective, hP₀]
   refine ⟨P₀.map K.subtype, hPK, hPc, ?_⟩
-  have h1 := Wreath.card_map_mul_card_inf_ker f (P₀.map K.subtype)
+  have h1 := card_map_mul_card_inf f (P₀.map K.subtype)
   obtain ⟨m, hm⟩ := hker.exists_card_eq
   have h2 : Nat.card ↥(P₀.map K.subtype ⊓ f.ker) = 1 := by
     refine Nat.eq_one_of_dvd_coprimes (a := p ^ n) (b := 2 ^ m)

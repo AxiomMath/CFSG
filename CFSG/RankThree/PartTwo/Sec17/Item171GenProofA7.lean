@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.KFacts.K412Conjugacy
 import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +20,7 @@ theorem le_normalizer_of_forall_conj_mem {X : Type*} [Group X] [Finite X] {B K :
     (h : ∀ b ∈ B, ∀ y ∈ K, b * y * b⁻¹ ∈ K) : B ≤ Subgroup.normalizer (K : Set X) :=
   fun b hb => Subgroup.mem_normalizer_fintype fun y hy => h b hb y hy
 
-theorem support_card_vOneF_mul_vTwoF : ((vOneF 3 * vTwoF 3) ^ 4).support.card = 3 := by
+theorem support_card_vOneF_mul_vTwoF : ((vOneF 3 * vTwoF 3) ^ 4).supportFinset.card = 3 := by
   decide +kernel
 
 theorem alternatingGroup_le_vOne_sup_vTwo : alternatingGroup (Fin 7) ≤ vOne ⊔ vTwo := by
@@ -44,7 +45,7 @@ theorem alternatingGroup_le_vOne_sup_vTwo : alternatingGroup (Fin 7) ≤ vOne �
     MulAction.IsPreprimitive.of_prime_card
       (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
   exact Equiv.Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem hprim
-    (card_support_eq_three_iff.mp support_card_vOneF_mul_vTwoF)
+    (card_supportFinset_eq_three_iff.mp support_card_vOneF_mul_vTwoF)
     (pow_mem (mul_mem (h1 3) (h2 3)) 4)
 
 theorem eNineF_conj_vF : ∀ (i j : Fin 3) (m : Fin 4),
@@ -56,11 +57,6 @@ theorem eNine_le_normalizer_vOne : eNine ≤ Subgroup.normalizer (vOne : Set (Pe
   le_normalizer_of_forall_conj_mem (by
     rintro _ ⟨i, j, rfl⟩ _ ⟨m, rfl⟩
     exact (eNineF_conj_vF i j m).1)
-
-theorem eNine_le_normalizer_vTwo : eNine ≤ Subgroup.normalizer (vTwo : Set (Perm (Fin 7))) :=
-  le_normalizer_of_forall_conj_mem (by
-    rintro _ ⟨i, j, rfl⟩ _ ⟨m, rfl⟩
-    exact (eNineF_conj_vF i j m).2)
 
 theorem exists_sup_eq_top_of_card_nine {X : Type*} [Group X] [Finite X]
     (φ : X ≃* alternatingGroup (Fin 7)) {E : Subgroup X} (hE : Nat.card E = 9) :
@@ -106,7 +102,7 @@ theorem exists_sup_eq_top_of_card_nine {X : Type*} [Group X] [Finite X]
     group
   refine ⟨(vOne.map (MulAut.conj g⁻¹).toMonoidHom).comap ι,
     (vTwo.map (MulAut.conj g⁻¹).toMonoidHom).comap ι, ?_, ?_, ?_,
-    hnorm vOne eNine_le_normalizer_vOne, hnorm vTwo eNine_le_normalizer_vTwo⟩
+    hnorm vOne eNine_le_normalizer_vOne, hnorm vTwo LocalAnalysis.RankThreeTheoremC.eNine_le_normalizer_vTwo⟩
   ·
     rw [eq_top_iff, ← Subgroup.map_le_map_iff_of_injective hιinj, Subgroup.map_sup,
       Subgroup.map_comap_eq, Subgroup.map_comap_eq, inf_eq_right.mpr (hAconj vOne hV1),
@@ -128,21 +124,6 @@ section Gen
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_injective_of_center_eq_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y hxy
-  have hz : x⁻¹ * y ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h := congrArg (fun σ : MulAut X => σ z) hxy
-    simp only [MulAut.conj_apply] at h
-    calc z * (x⁻¹ * y) = x⁻¹ * (x * z * x⁻¹) * y := by group
-      _ = x⁻¹ * (y * z * y⁻¹) * y := by rw [h]
-      _ = x⁻¹ * y * z := by group
-  rw [hZ, Subgroup.mem_bot] at hz
-  exact (inv_mul_eq_one.mp hz)
-
 theorem le_sSup_invariantPiSubgroups_of_a7 {A L : Subgroup G}
     (hAL : A ≤ Subgroup.normalizer (L : Set G))
     (hA9 : Nat.card (Sec4.autThetaQuot A L) = 9)
@@ -153,7 +134,7 @@ theorem le_sSup_invariantPiSubgroups_of_a7 {A L : Subgroup G}
   set Ebar := Sec4.autThetaQuot A L with hEbar
   obtain ⟨-, hZ, hinner, -, -⟩ :=
     KFacts.KS14.a7_facts (↥L ⧸ aschbacherSolvableCore 3 ↥L) ⟨φ⟩
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hEin : Ebar ≤ (MulAut.conj : (↥L ⧸ aschbacherSolvableCore 3 ↥L) →*
       MulAut (↥L ⧸ aschbacherSolvableCore 3 ↥L)).range := by
     intro τ hτ

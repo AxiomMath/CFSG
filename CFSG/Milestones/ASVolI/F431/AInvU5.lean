@@ -6,6 +6,7 @@ import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieB
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -184,17 +185,17 @@ theorem burnsideF4m_invCent_U5 {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldD
     rw [Subgroup.map_map]
     rfl
   have hU : A.TD.map ε.toMonoidHom = hypProjUnitriangular h 2 1 := by
-    rw [hε, hT, burnsideF4m_map_conj_inv_map]
+    rw [hε, hT, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have S1 := burnsideF4m_stdTwo_Y (h := h)
   rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact burnsideF4m_invCent_of_twoClassD A hgen hcen hodd
       (Lift.twoClassD_of_std A ε S1 (Or.inl ⟨rfl, rfl⟩)
-        (by rw [hε, h1, burnsideF4m_map_conj_inv_map])
-        (by rw [hε, h2, burnsideF4m_map_conj_inv_map]) hU)
+        (by rw [hε, h1, StandardType.ggQ2s08t1c_map_conj_map_conj_inv])
+        (by rw [hε, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]) hU)
   · exact burnsideF4m_invCent_of_twoClassD A hgen hcen hodd
       (Lift.twoClassD_of_std A ε S1 (Or.inr ⟨rfl, rfl⟩)
-        (by rw [hε, h2, burnsideF4m_map_conj_inv_map])
-        (by rw [hε, h1, burnsideF4m_map_conj_inv_map]) hU)
+        (by rw [hε, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv])
+        (by rw [hε, h1, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]) hU)
 
 variable {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
 

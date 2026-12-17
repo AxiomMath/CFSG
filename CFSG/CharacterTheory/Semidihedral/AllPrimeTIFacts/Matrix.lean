@@ -115,18 +115,6 @@ theorem trace_sq_eq_four (a : Fˣ) (Y : SL F) (hY : Y.1 0 1 = (a : F) * Y.1 1 0)
   rw [hY] at hdet
   linear_combination hdisc + 4 * hdet
 
-theorem one_add_nilpotent_pow {N : Matrix (Fin 2) (Fin 2) F} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + (k : F) • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih]
-    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, Matrix.smul_mul,
-      hN, smul_zero, add_zero]
-    push_cast
-    rw [add_smul, one_smul]
-    abel
-
 theorem nilpotent_sub_one_pow {N : Matrix (Fin 2) (Fin 2) F} (hN : N * N = 0) (k : ℕ) :
     (N - 1) ^ k = (-1 : F) ^ k • (1 - (k : F) • N) := by
   induction k with
@@ -775,19 +763,6 @@ theorem ringEquiv_eq_refl_of_fix_torus [Finite F] (a : Fˣ) (h2 : (2 : F) ≠ 0)
     simp only [← map_add, add_sub_cancel] at this
     exact this
   · exact hgood t ht
-
-theorem le_or_le_of_forall_mem_or_mem {G : Type*} [Group G] {K A B : Subgroup G}
-    (h : ∀ k ∈ K, k ∈ A ∨ k ∈ B) : K ≤ A ∨ K ≤ B := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨hKA, hKB⟩ := hcon
-  obtain ⟨x, hxK, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hKA
-  obtain ⟨y, hyK, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hKB
-  have hxB := (h x hxK).resolve_left hxA
-  have hyA := (h y hyK).resolve_right hyB
-  rcases h (x * y) (K.mul_mem hxK hyK) with hxy | hxy
-  · exact hxA (by simpa using A.mul_mem hxy (A.inv_mem hyA))
-  · exact hyB (by simpa using B.mul_mem (B.inv_mem hxB) hxy)
 
 end
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneLieAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneLieSurvivor
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

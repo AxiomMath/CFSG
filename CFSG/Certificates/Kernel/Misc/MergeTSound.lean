@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.CertMergeTargets
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -21,9 +23,6 @@ theorem lget_eq : ∀ (L : List Nat) (i : Nat), lget L i = L.getD i 0
     rw [List.getD_cons_succ, ← lget_eq L i]
     rfl
 
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
 theorem strictL_eq (y : Nat) (k : Nat → List Nat) : strictL y k = k y := by
   cases y <;> rfl
 
@@ -32,13 +31,6 @@ theorem mapE_eq (f : Nat → Nat) : ∀ L : List Nat, mapE f L = L.map f
   | a :: L => by
     change strictL (f a) (fun v => v :: mapE f L) = _
     rw [strictL_eq, mapE_eq f L]
-    rfl
-
-theorem arr_get (a : Array Nat) (k : Nat) : a[k]! = a.toList.getD k 0 := by
-  by_cases hk : k < a.size
-  · rw [getElem!_pos a k hk, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simpa using hk)]
-    simp
-  · rw [getElem!_neg a k hk, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by simpa using hk)]
     rfl
 
 @[expose] def Rel (s : Bool × Array Nat) (s' : Bool × List Nat) : Prop :=
@@ -66,21 +58,21 @@ theorem rel_step {s : Bool × Array Nat} {s' : Bool × List Nat} (hr : Rel s s')
     simp only [CFSG.KS.Raw.Orb.bAnd_eq, Bool.true_and]
     have hflag : (decide (i < G.size) && decide (u < n) && decide (v < n) && s.2[u]! == s.2[v]!) =
         (Nat.blt i kG && (Nat.blt u n && (Nat.blt v n && Nat.beq (lget s'.2 u) (lget s'.2 v)))) := by
-      rw [hG.1, arr_get, arr_get, hl, lget_eq, lget_eq, blt_dec, blt_dec, blt_dec]
+      rw [hG.1, get!_nat, get!_nat, hl, lget_eq, lget_eq, blt_eq_decide, blt_eq_decide, blt_eq_decide]
       simp only [Bool.and_assoc]
       rfl
     refine ⟨hflag, fun hf => ?_⟩
     rw [hflag] at hf
     simp only [Bool.and_eq_true, Nat.blt_eq] at hf
     obtain ⟨hi, hu, hv, -⟩ := hf
-    rw [hG.2 i hi, CFSG.KC.BfsPin.unpack_getElem!, CFSG.KC.BfsPin.unpack_getElem!]
+    rw [hG.2 i hi, KS.WordF.getElem!_unpack, KS.WordF.getElem!_unpack]
     simp only [hu, hv, ↓reduceIte]
     unfold relabel relabelL
-    rw [strictL_eq, strictL_eq, mapE_eq, Array.toList_map, arr_get, arr_get,
+    rw [strictL_eq, strictL_eq, mapE_eq, Array.toList_map, get!_nat, get!_nat,
       hl, ← lget_eq, ← lget_eq]
     congr 1
     funext l
-    rw [CFSG.KS.Raw.Orb.nIf_eq]
+    rw [SlpM.chk_nIf]
     simp
 
 theorem rel_fold : ∀ (L : List (Nat × Nat × Nat)) {s : Bool × Array Nat} {s' : Bool × List Nat},
@@ -96,7 +88,7 @@ theorem rel_init (b x : Nat) : Rel (true, mergeInit n b x) (true, initL n b x) :
   · intro i h1 h2
     simp only [mergeInit, initL, Array.toList_ofFn, List.getElem_ofFn, List.getElem_map,
       List.getElem_range]
-    rw [CFSG.KS.Raw.Orb.nIf_eq]
+    rw [SlpM.chk_nIf]
     simp
 
 theorem mergeTargetsOK_of_mergeTK {b x : Nat} {L : List (Nat × Nat × Nat)} {ts : List Nat}
@@ -117,7 +109,7 @@ theorem mergeTargetsOK_of_mergeTK {b x : Nat} {L : List (Nat × Nat × Nat)} {ts
   refine ⟨this.1, ?_⟩
   have e := this.2
   rw [lget_eq, lget_eq, ← hl] at e
-  rw [arr_get, arr_get]
+  rw [get!_nat, get!_nat]
   simpa using e
 
 end

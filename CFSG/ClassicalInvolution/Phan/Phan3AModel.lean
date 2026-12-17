@@ -139,20 +139,6 @@ theorem embPair_map {F F' : Type*} [Field F] [Field F'] (f : F →+* F') (c : Fi
     (A : Matrix (Fin 2) (Fin 2) F) : embPair c (A.map f) = (embPair c A).map f := by
   fin_cases c <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [embPair]
 
-theorem blockMat_map {F F' : Type*} [Field F] [Field F'] (f : F →+* F') {m k i : Nat}
-    (A : Matrix (Fin k) (Fin k) F) : (blockMat m i A).map f = blockMat m i (A.map f) := by
-  have hL : (blockSel F m k i).map f = blockSel F' m k i := by
-    ext a j
-    simp only [Matrix.map_apply, blockSel_apply]
-    split_ifs <;> simp
-  have hLt : ((blockSel F m k i)ᵀ).map f = (blockSel F' m k i)ᵀ := by
-    rw [Matrix.transpose_map, hL]
-  have hN : (A - 1).map f = A.map f - 1 := by
-    rw [Matrix.map_sub _ (map_sub f), Matrix.map_one _ (map_zero f) (map_one f)]
-  unfold blockMat
-  rw [Matrix.map_add _ (map_add f), Matrix.map_one _ (map_zero f) (map_one f), Matrix.map_mul,
-    Matrix.map_mul, hL, hLt, hN]
-
 @[expose] def i9 : F9 := ⟨0, 1⟩
 
 @[expose] def mA : Matrix (Fin 2) (Fin 2) F9 := !![i9, 0; 0, -i9]
@@ -255,7 +241,7 @@ theorem hg4 (i : Fin 6) : (((x4 i : Su K9 3 1 4) : GL (Fin 4) K9) : Matrix (Fin 
     fin_cases i <;> rfl
   show blockMat 4 (genIdx i).val
     (((genElt i : Su K9 3 1 2) : GL (Fin 2) K9) : Matrix (Fin 2) (Fin 2) K9) = _
-  rw [h2, mat4, blockMat_map]
+  rw [h2, mat4, LocalAnalysis.UniquenessCase.PartOne.Section8.blockMat_map_SU]
 
 theorem hU4 : ∀ i, ct9 (mat4 i) * mat4 i = 1 := by decide +kernel
 
@@ -268,3 +254,15 @@ theorem wordVal_x4_phanA3U2 : wordVal x4 phanA3U2 = 1 := by
   exact wordVal_eq_one x4 mat4 hg4 hU4 h
 
 end CFSG.ClassicalInvolution.Phan.Q3G
+
+end
+
+namespace CFSG.KD.PhanD4Dce
+open CFSG.ClassicalInvolution.Phan.Q3G
+set_option maxRecDepth 100000
+
+public theorem wordVal_cons {n : ℕ} {G : Type*} [Group G] (g : Fin n → G) (l : Fin n × Bool)
+    (L : List (Fin n × Bool)) : wordVal g (l :: L) = letterVal g l * wordVal g L := by
+  simp only [wordVal, List.map_cons, List.prod_cons]
+
+end CFSG.KD.PhanD4Dce

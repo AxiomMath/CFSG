@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporCert
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -51,19 +52,6 @@ theorem map_eq_of_forall_iff {α : MulAut G} {K : Subgroup G} (h : ∀ x, α x �
   · intro hx
     exact ⟨α.symm x, (h _).1 (by simpa using hx), by simp⟩
 
-theorem forall_iff_of_map_eq {α : MulAut G} {K : Subgroup G} (h : K.map α.toMonoidHom = K)
-    (x : G) : α x ∈ K ↔ x ∈ K := by
-  constructor
-  · intro hx
-    have : α x ∈ K.map α.toMonoidHom := by rw [h]; exact hx
-    obtain ⟨y, hy, hyx⟩ := this
-    have : y = x := α.injective hyx
-    rw [← this]
-    exact hy
-  · intro hx
-    have : α x ∈ K.map α.toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at this
-
 end Generic
 
 theorem Hj_forall_iff
@@ -99,14 +87,14 @@ theorem centralizer_ne_top
   have : (Subgroup.zpowers zJ).Normal := Subgroup.normal_of_le_center hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf zJ = 2 := orderOf_eq_prime (by rw [sq]; exact zJ_sq) zJ_ne_one
-  have := isSimpleGroup_J j4Facts
+  have := J4Facts.simple j4Facts
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers zJ) with h1 | h1
   · apply zJ_ne_one
     have : zJ ∈ Subgroup.zpowers zJ := Subgroup.mem_zpowers zJ
     rw [h1, Subgroup.mem_bot] at this
     exact this
   · have hc : Nat.card (Subgroup.zpowers zJ) = Nat.card J := by rw [h1, Subgroup.card_top]
-    rw [Nat.card_zpowers, hord, card_J j4Facts] at hc
+    rw [Nat.card_zpowers, hord, J4Facts.cardJ j4Facts] at hc
     omega
 
 theorem localPair_J4_of
@@ -116,7 +104,7 @@ theorem localPair_J4_of
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let P : Sylow 2 J := Sylow.ofCard P0 (by rw [card_P0 hM j4Facts, card_J_factorization j4Facts])
   have hP : (P : Subgroup J) = P0 := Sylow.coe_ofCard _ _
-  have hcoat := isCoatom_Hj j4Facts
+  have hcoat := J4Facts.coatom j4Facts
   refine ⟨P0, Hj, Subgroup.centralizer {zJ}, ?_, ?_,
     fun α hα => map_eq_of_forall_iff (Hj_forall_iff α (forall_iff_of_map_eq hα)),
     fun α hα => map_eq_of_forall_iff (centralizer_forall_iff α (forall_iff_of_map_eq hα)),

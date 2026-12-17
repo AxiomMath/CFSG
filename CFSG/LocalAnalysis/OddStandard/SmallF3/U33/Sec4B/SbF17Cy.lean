@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF17b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Sq
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQab
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
 
 public section
 
@@ -25,11 +26,6 @@ private lemma fourGrp_le_baseGrp' (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGr
     have h₁₂ : x₁ * x₂ ∈ baseGrp x₁ x₂ := (baseGrp x₁ x₂).mul_mem h₁ h₂
     simpa [pow_two] using (baseGrp x₁ x₂).mul_mem h₁₂ h₁₂
 
-private lemma lam_mul_self (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : lam * lam = 1 := by
-  have h := pow_orderOf_eq_one lam
-  rw [hc.wreath.ord_lam] at h
-  simpa [pow_two] using h
-
 private lemma lam_normalizes_Yq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     ∀ a ∈ ctxYq t tau x₁ x₂ rho, lam * a * lam⁻¹ ∈ ctxYq t tau x₁ x₂ rho := by
   intro a ha
@@ -38,19 +34,11 @@ private lemma lam_normalizes_Yq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     exact Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
   exact hc.normal_Y.2 lam hlamM a ha
 
-private lemma Yq_elemAbelian (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
-    CFSG.Open.IsElemAbelian 2 (ctxYq t tau x₁ x₂ rho) := by
-  have hcomm : ∀ a ∈ ctxYq t tau x₁ x₂ rho, ∀ b ∈ ctxYq t tau x₁ x₂ rho, a * b = b * a :=
-    fun a ha b hb => IsZ4Z4E4.comm hc.q_iso (ctxYq_le_ctxQ ha) (ctxYq_le_ctxQ hb)
-  refine ⟨IsMulCommutative.of_comm (fun a b => Subtype.ext (hcomm a a.2 b b.2)), ?_⟩
-  intro a ha
-  exact ((mem_ctxYq_iff hc.q_iso a).mp ha).2
-
 private lemma four_le_card_CY (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     4 ≤ Nat.card ↥(ctxYq t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G)) := by
   let c : ℕ := Nat.card ↥(ctxYq t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G))
   have hlow : 16 ≤ c ^ 2 := by
-    have h := card_le_sq_card_centralizer (Yq_elemAbelian hc) (lam_mul_self hc)
+    have h := card_le_sq_card_centralizer (Yq_elemAbelian hc) (lam_sq hc)
       (lam_normalizes_Yq hc)
     rw [card_ctxYq hc.q_iso] at h
     exact h

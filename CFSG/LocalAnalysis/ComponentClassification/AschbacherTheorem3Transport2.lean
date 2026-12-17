@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3NineQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

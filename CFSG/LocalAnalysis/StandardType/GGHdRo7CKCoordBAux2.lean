@@ -220,19 +220,6 @@ theorem hdRo7CKCoordAux_frame_of_K {G : Type} [Group G]
   obtain ⟨c, hc⟩ := F.mem_tor t ht
   exact ⟨L, hLf, hAlg, hMF, ζ, hdim, hζ, F, A6InsideSp.s_eq F hdim, c, hc⟩
 
-theorem hdRo7CKCoordAux_supp_frame (hRig : GGLabelRigidInput)
-    {L : Type} [Field L] [Algebra (GaloisField 2 1) L] [Module.Finite (GaloisField 2 1) L]
-    {ζ : L} (hζ : IsPrimitiveRoot ζ 3) (hdim : Module.finrank (GaloisField 2 1) L = 2)
-    {m : ℕ} (hm : 5 ≤ m) {E : Subgroup (StatedSp m (GaloisField 2 1))}
-    (F : ChoiceTwo.SpFrame (GaloisField 2 1) m ζ E) (c : Fin F.s → ZMod 3)
-    (J' : Subgroup (StatedSp m (GaloisField 2 1)))
-    (hJ' : CFSG.Assembly.IsComponentOf J'
-      (Subgroup.centralizer ({F.tor c} : Set (StatedSp m (GaloisField 2 1)))))
-    {tag : LargeEvenLieTag} (htag : tag = .B ∨ tag = .C)
-    (hlabel : GGHasLabel ⟨tag, m - 2, 1⟩ (↥J' ⧸ Subgroup.center ↥J')) :
-    (F.suppSet c).card = 2 :=
-  hdRo7CKCoordAux_supp_frame_core hRig hζ hdim hm F c J' hJ' htag hlabel
-
 theorem hdRo7CKCoordAux_component_comap {G : Type} [Group G] [Finite G]
     {K J : Subgroup G} {m : ℕ} (φ : StatedSp m (GaloisField 2 1) →* G)
     (hinj : Function.Injective φ) (hrange : φ.range = K)
@@ -284,7 +271,7 @@ theorem hdRo7CKCoordAux_label_comap {G : Type} [Group G] [Finite G]
       Subgroup.center ↥J := Subgroup.map_center_eq e
   let e' : (↥(J.comap φ) ⧸ Subgroup.center ↥(J.comap φ)) ≃*
       (↥J ⧸ Subgroup.center ↥J) := QuotientGroup.congr _ _ e hc
-  exact ⟨fun h => ggHasLabel_of_mulEquiv e' h, fun h => ggHasLabel_of_mulEquiv e'.symm h⟩
+  exact ⟨fun h => ggTP_hasLabel_of_mulEquiv e' h, fun h => ggTP_hasLabel_of_mulEquiv e'.symm h⟩
 
 private theorem hdRo7CKCoordAux_card_statedSp_congr {K K' : Type} [Field K] [Finite K]
     [Field K'] [Finite K'] (h : Nat.card K = Nat.card K') (r : ℕ) :

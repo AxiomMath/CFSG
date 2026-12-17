@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualTriality
 public import CFSG.Quasithin.EmptyFaithful.R3c16ReeA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,14 +12,6 @@ namespace CFSG.Quasithin.R3c16
 
 open CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Assembly.LowTwoRank
   CFSG.QuasithinUnique.Setup.X6
-
-theorem isPerfect_SL2_of_four_le {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    Group.IsPerfect (SL2 F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq
-    (show 4 ≤ (Finset.univ : Finset F).card by
-      rwa [Finset.card_univ, ← Nat.card_eq_fintype_card])
-  exact CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨s, hs⟩
 
 section Tri
 
@@ -48,7 +43,7 @@ theorem triality_threeElement_mem_sup_block
     have hyU : y ^ (Nat.card K - 1) ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom :=
       pow_card_sub_one_mem_graphFixedPosUnipotent σ.surjective (hle hy)
     exact hy1 (eq_one_of_isPGroup_two_of_threePow hU2 (mem_of_pow_mem_of_threePow hk h3 hyU) hk)
-  · obtain ⟨a₀, ha₀⟩ := Set.nonempty_iff_ne_empty.2 hJe
+  · obtain ⟨a₀, ha₀⟩ := Set.ne_empty_iff_nonempty.1 hJe
     have hJsub : J ⊆ {a₀} := by
       intro a ha
       by_contra hne
@@ -70,8 +65,8 @@ theorem triality_threeElement_mem_sup_block
       pow_card_sub_one_eq_one_of_mem_diagonalGroup
         (torusGroup_le_diagonalGroup (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hh).1).1)
     have hyN : y ^ (Nat.card K - 1) ∈ fixedPosWeylGroup TwistTag.D4 K σ.toRingHom a₀ :=
-      pow_mem_sup_of_pow_eq_one (W := fixedPosWeylGroup TwistTag.D4 K σ.toRingHom a₀)
-        (H := graphFixedRootTorus TwistTag.D4 K σ.toRingHom)
+      pow_mem_sup_of_pow_eq_one (N := fixedPosWeylGroup TwistTag.D4 K σ.toRingHom a₀)
+        (T' := graphFixedRootTorus TwistTag.D4 K σ.toRingHom)
         (graphFixedRootTorus_le_normalizer_fixedPosWeylGroup a₀) hexp
         (by rw [sup_comm]; exact hyP)
     have hyN' : y ∈ fixedPosWeylGroup TwistTag.D4 K σ.toRingHom a₀ :=
@@ -82,7 +77,7 @@ theorem triality_threeElement_mem_sup_block
         (TwistTag.D4.orbitReflection a₀) ∈ R.range :=
       ⟨WSL, by rw [hRW, hn]⟩
     have hperf : Group.IsPerfect ↥R.range := by
-      have := isPerfect_SL2_of_four_le (h4 a₀)
+      have := ComponentClassification.RankTwoL3Even.isPerfect_SL2 (h4 a₀)
       exact Group.IsPerfect.range R
     have hNle : fixedPosWeylGroup TwistTag.D4 K σ.toRingHom a₀ ≤
         graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom ⊔ R.range :=

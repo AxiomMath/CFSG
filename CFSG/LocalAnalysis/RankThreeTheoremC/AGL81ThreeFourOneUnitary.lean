@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourOneTrivialOn
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneUnitary
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialFamilies
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialSporadicBase
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -20,7 +22,7 @@ private theorem smallRankOneData_of_unitaryIndex {K : Type} [Group K] [Finite K]
   obtain ⟨-, hf, hq, F, _, _, J, hJ, hF, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd ⟨he⟩)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hF hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e T S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T S
   exact SmallRankOneData.of_equiv e' he'
     (UnitaryModel.smallRankOneData_psu J hJ hF hfix hq S hS hd ⟨e'.symm.trans he⟩)
 

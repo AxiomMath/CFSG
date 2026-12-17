@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnStructAb
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -63,7 +65,7 @@ theorem card_le_of_abelian_cube [Finite K] (hK : Nat.card K = 4) [FiniteDimensio
       rintro rfl
       have : (ω : K) = 0 := by rw [hωc]; ring
       exact ω.ne_zero this
-    have hω1 : (ω : K) = 1 := by rw [hωc, pow_three_of_ne_zero hK hc0]
+    have hω1 : (ω : K) = 1 := by rw [hωc, pow_three_of_card hK hc0]
     apply hx3
     refine LinearEquiv.ext fun v => ?_
     rw [hω, hω1, one_smul]

@@ -43,7 +43,7 @@ theorem exists_swap_of_isMaxElemAbelian {A : Subgroup G} (hA : IsMaxElemAbelian 
     · exact absurd h (hne b hb (hAN hb)).1
     · exact absurd h (hne b hb (hAN hb)).2
     · exact Or.inr h
-  obtain ⟨a, haA, ha⟩ := IsConcreteLE.not_le_iff_exists.1 hAV
+  obtain ⟨a, haA, ha⟩ := not_le_iff_exists_mem_notMem.1 hAV
   have hra : S.frame.ρ ⟨a, hAN haA⟩ = pa := by
     rcases hval a haA with h | h
     · exact absurd (S.frame.mem_centralizer_of_rho _ h) ha

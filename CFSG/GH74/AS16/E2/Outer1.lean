@@ -5,6 +5,7 @@ public import CFSG.GH74.AS16.DeltaNonempty
 public import CFSG.GH74.AS16.E2.Std
 public import CFSG.GH74.AS16.Notation1641
 public import CFSG.GH74.Uniqueness.SU.SU1Arith
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,9 +14,8 @@ namespace CFSG.GH74.AS16.E2
 open Subgroup CFSG CFSG.ComponentClassification.AschbacherTightEmbedding
   CFSG.ComponentClassification.LiteratureLocal.TightCommuting CFSG.ABGLocalTools
 open CFSG.GH74.E2 hiding Hyp
-open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four
-  lemma1652_one delta_nonempty inDelta_rightConjugate conjugate_centralizer
-  conjugate_centralizer_singleton isCompIn_conj conjugate_eq_self_iff zpow_eq_one_or_self)
+open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four lemma1652_one
+  delta_nonempty inDelta_rightConjugate conjugate_centralizer_singleton isCompIn_conj)
 open CFSG.GH74.Uniqueness (S_CorZD)
 
 section Act
@@ -31,18 +31,6 @@ theorem act_mul {x y : G} (hx : x ∈ normalizer (L : Set G)) (hy : y ∈ normal
       L.normalizerMonoidHom ⟨x, hx⟩ * L.normalizerMonoidHom ⟨y, hy⟩ := by
   rw [← map_mul]
   rfl
-
-theorem act_eq_one_iff {x : G} (hx : x ∈ normalizer (L : Set G)) :
-    L.normalizerMonoidHom ⟨x, hx⟩ = 1 ↔ x ∈ centralizer (L : Set G) := by
-  constructor
-  · intro h
-    refine mem_centralizer_iff.2 fun y hy => ?_
-    have h2 : x * y * x⁻¹ = y := congrArg (fun φ : MulAut ↥L => ((φ ⟨y, hy⟩ : ↥L) : G)) h
-    have h3 : x * y = y * x := by
-      calc x * y = (x * y * x⁻¹) * x := by group
-        _ = y * x := by rw [h2]
-    exact h3.symm
-  · exact normalizerMonoidHom_eq_one hx
 
 theorem act_isInn_iff {x : G} (hx : x ∈ normalizer (L : Set G)) :
     IsInn (L.normalizerMonoidHom ⟨x, hx⟩) ↔ InnerAt L x := by
@@ -132,7 +120,7 @@ theorem Cfg.isStandard' (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 2 z L)
     (hZ : center ↥L = ⊥) (hR3 : Rank3Sub L) : IsStandardSubgroup L :=
   AS16.isStandardSubgroup_of_terminal h.pair.isQuasisimple h.pair.orderOf_eq
     h.pair.mem_centralizer (fun t htL ht2 => hterm.2.2.2 t ht2 htL)
-    (not_isCompIn_conj_centralizer h.quasithin h.pair.isQuasisimple (center_trivial hZ)
+    (not_isCompIn_conj_centralizer h.quasithin h.pair.isQuasisimple (eq_one_of_mem_centralizer_of_center_eq_bot hZ)
       hR3.elemAb9 hR3.exists3)
 
 theorem Cfg.decomp_inner0 (h : Cfg G T z L) (hZ : center ↥L = ⊥) :
@@ -172,7 +160,7 @@ theorem delta_triple_conj {K K' R : Subgroup G} (hK' : InDelta K K')
   have hN' : rightConjugate (normalizer (K : Set G)) k = normalizer (K : Set G) :=
     (rightConjugate_eq_self_iff _ k).mpr (le_normalizer hk)
   have hinfeq : rightConjugate (K' ⊓ normalizer (K : Set G)) k =
-      rightConjugate K' k ⊓ normalizer (K : Set G) := by rw [rightConjugate_inf, hN']
+      rightConjugate K' k ⊓ normalizer (K : Set G) := by rw [ComponentClassification.GoldschmidtFour.rightConjugate_inf, hN']
   refine ⟨inDelta_rightConjugate hK' hk, ?_⟩
   rw [← hinfeq]
   refine isSylowOf_of_card (rightConjugate_mono k hR.le) ?_
@@ -188,10 +176,10 @@ theorem exists_delta_sylow_le_T' {X K' : Subgroup G} (hp : Pair T z L) (hN : LNo
       IsSylowOf 2 R (rightConjugate K' k ⊓ normalizer (centralizer (L : Set G) : Set G)) ∧
       R ≤ (T : Subgroup G) ∧ rightConjugate X k ≤ R := by
   set C : Subgroup G := centralizer (L : Set G) with hC
-  obtain ⟨R₀, hR₀, hXR₀⟩ := exists_isSylowOf_ge hXK hX
+  obtain ⟨R₀, hR₀, hXR₀⟩ := EvenSporTransfer.exists_isSylowOf_ge hXK hX
   have hH : normalizer (C : Set G) = normalizer (L : Set G) := hS.2.2.2.1
   have hR₀H : R₀ ≤ normalizer (L : Set G) := hH ▸ (hR₀.le.trans inf_le_right)
-  obtain ⟨T', hT', hR₀T'⟩ := exists_isSylowOf_ge hR₀H hR₀.isPGroup
+  obtain ⟨T', hT', hR₀T'⟩ := EvenSporTransfer.exists_isSylowOf_ge hR₀H hR₀.isPGroup
   obtain ⟨k, hk, hkconj⟩ := (hp.isSylowOf_normalizer hN).exists_mem_conj hT'
   have hkC : k ∈ normalizer (C : Set G) := hH ▸ hk
   have hRle : rightConjugate R₀ k ≤ (T : Subgroup G) := by
@@ -220,7 +208,7 @@ theorem Cfg.three_mem_of_centralizes (h : Cfg G T z L) (hterm : GLS.IsTerminalPa
     have hxC : x ∈ Cen i := mem_Cen'.2 hx
     have hc' := conjugate_eq_of_unique hcomp
       (fun K'' hK'' => h.uniq i hi K'' L hK'' hcomp) hxC
-    exact (conjugate_eq_self_iff L x).1 hc'
+    exact (ASVolI.burnsideI8h_conjugate_eq_iff L x).1 hc'
   exact mem_of_order_three h.quasithin hi hiD hZ hR3.elemAb9 hR3.inner3 hcenN hc hci
 
 theorem Cfg.three_mem_conj (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 2 z L)

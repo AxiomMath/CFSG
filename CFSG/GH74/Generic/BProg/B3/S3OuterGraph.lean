@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S3OuterCore
 public import CFSG.GH74.Generic.BProg.B3.S3OuterRank
 public import CFSG.GH74.Generic.BProg.B2.PumpupTableOutL3
 public import CFSG.GH74.Generic.BProg.B3.L2CompL3b
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -151,12 +152,6 @@ theorem exists_sl_twist (B : GL (Fin 3) F) (T : SL(3, F)) (hTT : T * T = 1)
         rw [hBM]; noncomm_ring
     _ = (T : Matrix (Fin 3) (Fin 3) F) * K' := by rw [Units.mul_inv, Matrix.mul_one]
 
-theorem exists_sq_add_sq_neg_one [Finite F] : ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have : NeZero p := ⟨CharP.char_ne_zero_of_finite F p⟩
-  obtain ⟨a, b, hab⟩ := CharP.sq_add_sq F p (-1)
-  exact ⟨a, b, by simpa using hab⟩
-
 theorem outerCore_graph [Finite F] (hF : ringChar F ≠ 2) (h5 : 5 ≤ Nat.card F) (B : GL (Fin 3) F)
     (hB : (B : Matrix (Fin 3) (Fin 3) F)ᵀ = B) : OuterCore (conjAut 3 F B * dualAut 3 F) := by
   classical
@@ -202,7 +197,7 @@ theorem outerCore_graph [Finite F] (hF : ringChar F ≠ 2) (h5 : 5 ≤ Nat.card 
   have hcc : (c * c : SL(3, F)) = (c * c)⁻¹ := (inv_eq_of_mul_eq_one_right hc4').symm
   have hcomm : ⁅LinearFlag.proj 3 F b, LinearFlag.proj 3 F c⁆ = LinearFlag.proj 3 F (c * c) := by
     rw [← map_commutatorElement, commutatorElement_def, hbc', hcc, _root_.mul_inv_rev]
-  obtain ⟨a, b', hab⟩ := exists_sq_add_sq_neg_one (F := F)
+  obtain ⟨a, b', hab⟩ := exists_sq_add_sq_eq_neg_one (F := F)
   obtain ⟨K, hK⟩ := twist_exists h2 (B : Matrix (Fin 3) (Fin 3) F) cm hcB hc4 a b' hab
   have hK' : K * (B : Matrix (Fin 3) (Fin 3) F) * Kᵀ =
       ((c * c : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) * (B : Matrix (Fin 3) (Fin 3) F) := by

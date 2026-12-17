@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FiveMain
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FrameFamily
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8FrameProd
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -51,7 +52,7 @@ theorem e8FiveTwoFrameDatum_holds : E8FiveTwoFrameDatum := by
       exact mul_mem (mul_mem hzS htS) (inv_mem hzS)
     rw [one_mul, inv_one, mul_one]
     refine mem_e8FrameGroup_of_frameSpan Fr (fun c => ?_)
-      (fun c hc => RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
+      (fun c hc => Chevalley.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
       (by rw [pow_succ, hy5, one_mul]) hyS
     rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
 

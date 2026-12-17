@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolutionTop
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddKernelNormalizerTransferLift
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem normalizer_le_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) {p : ℕ} (hp : p.
   obtain ⟨E₀, hE₀, hE₀el, hE₀card⟩ :=
     CFSG.SectionRank.exists_pRank hp.one_lt (normalizer (T : Set G) ⊓ D.M)
   have hE₀nc : ¬ IsCyclic ↥E₀ :=
-    uc22p22n_not_isCyclic_of_card hp hE₀el
+    PartTwo.s16k_not_isCyclic_of_elemAbelian hp hE₀el
       (by rw [hE₀card]; exact Nat.pow_le_pow_right hp.pos hrank)
   obtain ⟨E, hEE₀, hEel, hEcard⟩ := uc22p22u_exists_elemAbelian_sq hp hp2 hE₀el.isPGroup hE₀nc
   have hEM : E ≤ D.M := hEE₀.trans (hE₀.trans inf_le_right)
@@ -70,7 +71,7 @@ theorem exists_involution_of_lieModel_psu_subgroup {X : Type} [Group X] [Finite 
       isCyclic_of_surjective
         (Subgroup.equivMapOfInjective _ Y.subtype Y.subtype_injective).symm.toMonoidHom
         (MulEquiv.surjective _)
-    exact uc22p22n_not_isCyclic_of_card Fact.out hjel
+    exact PartTwo.s16k_not_isCyclic_of_elemAbelian Fact.out hjel
       (by rw [hjcard]; exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos hf) hcyc'
   · have h := congrArg (Subgroup.map Y.subtype) hjtop
     rw [Subgroup.map_sup, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
@@ -149,7 +150,7 @@ theorem eq_one_of_lieModel_psu (D : Data G) (h63 : UC6.R6_3 D) {p : ℕ} {H : Su
     odd_card_pPrimeCore hM hp
       (fun T hT hT2 hTr => normalizer_le_of_r6_3 D h63 hp hp2 hM hT hT2 hTr) hHM hrank
   obtain ⟨E₀, hE₀, hE₀el, hE₀card⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (H ⊓ D.M)
-  obtain ⟨P, hPsyl, hE₀P⟩ := UC6.exists_isSylowOf_ge hE₀ hE₀el.isPGroup
+  obtain ⟨P, hPsyl, hE₀P⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hE₀ hE₀el.isPGroup
   have hP5 : IsPGroup p ↥P := hPsyl.isPGroup
   have hPH : P ≤ H := hPsyl.le.trans inf_le_left
   have hPM : P ≤ D.M := hPsyl.le.trans inf_le_right
@@ -160,7 +161,7 @@ theorem eq_one_of_lieModel_psu (D : Data G) (h63 : UC6.R6_3 D) {p : ℕ} {H : Su
     rw [hE₀card] at h1
     exact h2.ne' h1
   have hPHsyl : CFSG.ABGLocalTools.IsSylowOf p P H := uc22s13xj_isSylowOf_of_inf hM hPsyl hP1
-  have hLH : Opp p H ≤ H := CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le p H
+  have hLH : Opp p H ≤ H := PartTwo.s13_Thirteen2_pElementSubgroup_le p H
   have hHnL : H ≤ normalizer ((Opp p H : Subgroup G) : Set G) :=
     CFSG.LocalAnalysis.RankThreeUC.le_normalizer_pElementSubgroup p H
   have hPL : P ≤ Opp p H := CFSG.le_pElementSubgroup_of_isPGroup hp hP5 hPH
@@ -205,14 +206,14 @@ theorem eq_one_of_lieModel_psu (D : Data G) (h63 : UC6.R6_3 D) {p : ℕ} {H : Su
         simpa using congrArg Subtype.val h
       have hNT : normalizer ((zpowers (t : G) : Subgroup G) : Set G) ≤ D.M :=
         normalizer_le_of_r6_3 D h63 hp hp2 hM (Subgroup.zpowers_ne_bot.2 htG1)
-          (CFSG.RankThree.PartOne.StrongP.isPGroup_zpowers_of_pow_eq_one htG2)
+          (isPGroup_zpowers_four htG2)
           (CFSG.SectionRank.le_pRank hp.one_lt
             (le_inf (hER.trans (hRC.trans
-              (CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers _)))
+              (ggSix_centralizer_le_normalizer_zpowers _)))
               (hER.trans (hRP.trans hPM))) hEel hEcard)
       intro c hc
       refine Subgroup.mem_subgroupOf.mpr ⟨c.2, hNT ?_⟩
-      apply CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers
+      apply ggSix_centralizer_le_normalizer_zpowers
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc))
   have hLM : Opp p H ≤ D.M :=

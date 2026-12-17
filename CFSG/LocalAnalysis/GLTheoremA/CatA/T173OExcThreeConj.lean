@@ -29,7 +29,7 @@ theorem exists_conj_le_of_stdElt_of_levi (τ : Tag) {K : Type} [Field K] [Finite
         (stdLayer (MulAut.conj g d)).map (adjointGroup τ K).subtype ≤ M₀ := by
   have : Finite (ModGL τ K) := finite_modGL
   have hK : stdLayer d ≤ Subgroup.normalizer (T : Set ↥(adjointGroup τ K)) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S9.Cl.le_closureIn_self (stdLayer d)
+    (T173S.le_closureIn_self (stdLayer d)
       (Subgroup.normalizer (A : Set ↥(adjointGroup τ K)))).trans (le_sup_left.trans hTN)
   have hAN : A ≤ Subgroup.normalizer (T : Set ↥(adjointGroup τ K)) := le_sup_right.trans hTN
   obtain ⟨g, J, hJ, hAL, hKP⟩ := exists_conj_le_parabolicLevi_of_le_normalizer τ hT hT2 hAN hK

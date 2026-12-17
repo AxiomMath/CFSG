@@ -44,7 +44,7 @@ theorem fixV_zpowers_bot_of_comm (hirr : IsIrrOn L) {c : MulAut W} (hc1 : c ≠ 
     (hc : ∀ l ∈ L, l * c = c * l) : fixV (Subgroup.zpowers c) = ⊥ := by
   have hinv : ∀ g ∈ L, ∀ u ∈ fixV (Subgroup.zpowers c), g u ∈ fixV (Subgroup.zpowers c) := by
     intro g hg u hu
-    rw [mem_fixV_zpowers] at hu ⊢
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hu ⊢
     have := congrArg (fun z : MulAut W => z u) (hc g hg)
     simp only [MulAut.mul_apply] at this
     rw [← this, hu]
@@ -54,7 +54,7 @@ theorem fixV_zpowers_bot_of_comm (hirr : IsIrrOn L) {c : MulAut W} (hc1 : c ≠ 
     apply hc1
     ext w
     have : w ∈ fixV (Subgroup.zpowers c) := by rw [h]; trivial
-    exact (mem_fixV_zpowers.1 this)
+    exact (Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 this)
 
 theorem no_central_three (hirr : IsIrrOn L) (hE0 : E0 ≤ L) (hU : Nat.card (fixV E0) = 32)
     {ζ : MulAut W} (hcomm : ∀ l ∈ L, l * ζ = ζ * l) (hord : orderOf ζ = 3) : False := by
@@ -93,7 +93,7 @@ theorem no_central_three (hirr : IsIrrOn L) (hE0 : E0 ≤ L) (hU : Nat.card (fix
     have hfix' : ∀ c : {a : fixV E0 | f a = a}, (c.1 : W) = 1 := by
       intro c
       have h1 : ζ (c.1 : W) = c.1 := congrArg Subtype.val c.2
-      have h2 : (c.1 : W) ∈ fixV (Subgroup.zpowers ζ) := mem_fixV_zpowers.2 h1
+      have h2 : (c.1 : W) ∈ fixV (Subgroup.zpowers ζ) := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 h1
       rw [hbot] at h2
       exact h2
     rw [hfix' a, hfix' b]
@@ -118,7 +118,7 @@ theorem tight_numerics
   have hE0el : IsElemAbelian2 (E ⊓ L) :=
     ⟨fun a ha b hb => hEel.1 a ha.1 b hb.1, fun a ha => hEel.2 a ha.1⟩
   have hE0card : Nat.card ↥(E ⊓ L) = 2 ^ 4 := by
-    have h1 := card_le_two_mul_inf hW hperf hirr hEn hEel e m22_center_eq_bot' m22_mulAut_card
+    have h1 := card_le_two_mul_inf hW hperf hirr hEn hEel e H13.J4.center_M22 m22_mulAut_card
     have h2 := card_le_two_pow_of_le hW hirr hE0L hE0el e m22_rank_le
     rw [hEcard] at h1
     norm_num at h1 h2 ⊢
@@ -155,7 +155,7 @@ theorem tight_numerics
     rwa [hcs] at this
   have hidx0 : (fixV (E ⊓ L)).index ≤ 2 ^ 5 := by
     rw [← hidx]
-    exact Subgroup.index_antitone (fixV_anti inf_le_left)
+    exact Subgroup.index_antitone (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti inf_le_left)
   have hWge : 2 ^ orderOf (2 : ZMod 11) ≤ Nat.card W :=
     two_pow_le_card_of_dvd hW e (p := 11) (by norm_num)
       (by rw [m22_card_eq]; exact Dvd.dvd.mul_left (by norm_num) _)

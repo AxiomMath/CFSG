@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.RankTwoPermute
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.LiftPermuting
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem lift_permuting_through {M : Type} [Group M] [Finite M] (D L U : Subgroup
       rw [hPb3, hk]; exact Nat.Coprime.pow_right k (by norm_num))).eq_bot
   have hfac : ∀ x ∈ Pb ⊔ V, ∃ p ∈ Pb, ∃ r ∈ V, x = p * r := by
     intro x hx
-    rw [← SetLike.mem_coe, CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.coe_sup_eq_mul_of_permutable hperm,
+    rw [← SetLike.mem_coe, coe_sup_eq_mul_of_mul_comm hperm,
       Set.mem_mul] at hx
     obtain ⟨p, hp, r, hr, rfl⟩ := hx
     exact ⟨p, hp, r, hr, rfl⟩

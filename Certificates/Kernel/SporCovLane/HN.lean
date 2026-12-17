@@ -58,19 +58,13 @@ namespace Rec
 @[expose] def tOK (one : Nat) (t : List Nat × Nat × List (List Nat × Nat)) : Bool :=
   (t.1 == t.2.2.flatMap Prod.fst) && Nat.beq (lastV one t.2.2) t.2.1
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem forceR_eq (x : Nat) (k : Nat → Bool) : forceR x k = k x := by
-  cases x <;> rfl
-
 theorem mwLn_append (mul : Nat → Nat → Nat) (lt : Nat → Nat) :
     ∀ (u v : List Nat) (x : Nat), mwLn mul lt (u ++ v) x = mwLn mul lt v (mwLn mul lt u x)
   | [], _, _ => rfl
   | c :: u, v, x => by
     change CFSG.KC.Loop.strictN (mul (lt c) x) (mwLn mul lt (u ++ v)) =
       mwLn mul lt v (CFSG.KC.Loop.strictN (mul (lt c) x) (mwLn mul lt u))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact mwLn_append mul lt u v _
 
 theorem chain_sound (mul : Nat → Nat → Nat) (lt : Nat → Nat) :

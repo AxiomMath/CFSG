@@ -17,7 +17,7 @@ theorem i133_twoPart_pos (n : ℕ) : 0 < twoPart n := by
 theorem i133_twoPart_mul_of_ne {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     twoPart (a * b) = twoPart a * twoPart b := by
   unfold twoPart
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply, pow_add]
+  rw [Nat.factorization_mul ha hb, add_apply, pow_add]
 
 theorem i133_twoPart_dvd_twoPart {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) : twoPart a ∣ twoPart b := by
   have ha : a ≠ 0 := fun h0 => hb (zero_dvd_iff.1 (h0 ▸ h))
@@ -67,7 +67,7 @@ theorem i133_card2_le_twoPart_image {G : Type} [Group G] [Finite G] {p : ℕ} (h
       rw [← Subgroup.card_map_of_injective (f := Subgroup.inclusion hIJ) hinj]
       exact Subgroup.card_dvd_of_le hK₀map
     exact Nat.Coprime.coprime_dvd_right hdvd (CFSG.pPrimeCore_coprime_card (p := p) (G := ↥J))
-  have hK₀O : K₀ ≤ O := CFSG.le_pPrimeCore_of_normal_coprime inferInstance hcopK
+  have hK₀O : K₀ ≤ O := ComponentInitial.le_pPrimeCore inferInstance hcopK
   have hk : 0 < Nat.card K₀ := Nat.card_pos
   obtain ⟨t, ht⟩ := Subgroup.card_dvd_of_le hK₀O
   have h1 : K₀.index * Nat.card K₀ = Nat.card ↥I := Subgroup.index_mul_card K₀

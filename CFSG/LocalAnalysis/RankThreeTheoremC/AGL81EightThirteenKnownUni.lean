@@ -5,6 +5,8 @@ import CFSG.ClassicalInvolution.Phan.Standard
 import CFSG.RankThree.PartTwo.KFacts.KS21FusionU58
 import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ON7Extra
 public import CFSG.ClassicalGroups.Unitary.Generation
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -24,27 +26,6 @@ private theorem uni_mem_normalizer_of_commute {g a b : M} (ha : g * a = a * g)
   rintro x (rfl | rfl)
   · exact ha.symm
   · exact hb.symm
-
-private theorem uni_mem_normalizer_of_conj [Finite M] {g a b : M}
-    (ha : g * a * g⁻¹ ∈ Subgroup.closure ({a, b} : Set M))
-    (hb : g * b * g⁻¹ ∈ Subgroup.closure ({a, b} : Set M)) :
-    g ∈ Subgroup.normalizer (Subgroup.closure ({a, b} : Set M) : Set M) := by
-  set X := Subgroup.closure ({a, b} : Set M)
-  have hle : X.map (MulAut.conj g).toMonoidHom ≤ X := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨x, (rfl | rfl), rfl⟩
-    · exact ha
-    · exact hb
-  have heq : X.map (MulAut.conj g).toMonoidHom = X :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨fun hs => hle ⟨s, hs, rfl⟩, fun hs => ?_⟩
-  rw [← heq] at hs
-  obtain ⟨t, ht, hts⟩ := hs
-  have : t = s := by simpa [MulAut.conj_apply] using hts
-  rwa [← this]
 
 private theorem uni_not_mem_zpowers {x y h : M} (hx : h * x = x * h) (hy : h * y ≠ y * h) :
     y ∉ Subgroup.zpowers x := by
@@ -259,11 +240,6 @@ open CFSG.RankThree.PartTwo.KFacts.KS21.DFT (dftMat dftInvMat dftGL coe_dftGL de
 
 variable {n : ℕ}
 
-private theorem uni_cube {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have h := frob_mul_self hc
-  rw [frob_apply] at h
-  linear_combination h
-
 private theorem uni_omega_sq : ω ^ 2 + ω + 1 = 0 := by
   have h := frob_omega
   rw [frob_apply] at h
@@ -354,15 +330,6 @@ private theorem uni_tvU_move {H : Subgroup (SUid frob n)} {g : SUid frob n} (hg 
   have : tvU a = g⁻¹ * tvU (g • a) * g := by rw [← e]; group
   rw [this]
   exact H.mul_mem (H.mul_mem (H.inv_mem hg) h) hg
-
-private theorem uni_inj2 {α : Type*} {i j : α} (hij : i ≠ j) : Function.Injective ![i, j] := by
-  intro x y hxy
-  fin_cases x <;> fin_cases y <;> simp_all [eq_comm]
-
-private theorem uni_inj3 {α : Type*} {i j l : α} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
-    Function.Injective ![i, j, l] := by
-  intro x y hxy
-  fin_cases x <;> fin_cases y <;> simp_all [eq_comm]
 
 section Supp
 
@@ -524,7 +491,7 @@ private theorem uni_eq_top (hn : 4 ≤ n) {H : Subgroup (SUid frob n)}
     · obtain ⟨i, j, hij, hs⟩ := uniSupp_eq_two hm
       obtain ⟨π, hπ⟩ := Equiv.Perm.exists_extending_pair
         (![⟨0, by omega⟩, ⟨1, by omega⟩] : Fin 2 → Fin n) ![i, j]
-        (uni_inj2 (by simp [Fin.ext_iff])) (uni_inj2 hij)
+        (injective_vec_two (by simp [Fin.ext_iff])) (injective_vec_two hij)
       refine uni_tvU_move (hP π) ha (hT _ (by rw [herm_smul_smul]; exact ha) fun k hk => ?_)
       rw [uniPerm_smul, Function.comp_apply]
       by_contra hne
@@ -539,7 +506,7 @@ private theorem uni_eq_top (hn : 4 ≤ n) {H : Subgroup (SUid frob n)}
         simp at hk
     · obtain ⟨i, j, l, hi, hj, hl, hij, hil, hjl⟩ := uniSupp_three (a := a) (by omega)
       obtain ⟨π, hπ⟩ := Equiv.Perm.exists_extending_pair (uniIdx h3) ![i, j, l]
-        (uniIdx_injective h3) (uni_inj3 hij hil hjl)
+        (uniIdx_injective h3) (vec3_injective hij hil hjl)
       have hbx : ∀ x : Fin 3, (uniPerm frob two_eq_zero π • a) (uniIdx h3 x) ≠ 0 := by
         intro x
         rw [uniPerm_smul, Function.comp_apply, hπ x]

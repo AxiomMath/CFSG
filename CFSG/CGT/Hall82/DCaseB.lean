@@ -11,6 +11,7 @@ public import CFSG.Quasithin.Vol2.Asc94.HeOrderHolds
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.Adapters.ClassicalCatalogLinearUnitary
 import CFSG.LargeExtraspecial.DWW4Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,19 +22,6 @@ open CFSG.ComponentClassification.AS81 CFSG.ComponentClassification.AS81.Hexa
 
 variable {G : Type} [Group G] [Finite G] {M L : Subgroup G} {R : Subgroup G}
   {rep : Fin 64 → G}
-
-private theorem exists_mem_ne_ne_of_two_lt {A : Subgroup G} (hA : 2 < Nat.card A) (a b : G) :
-    ∃ x ∈ A, x ≠ a ∧ x ≠ b := by
-  by_contra h
-  push Not at h
-  have hsub : (A : Set G) ⊆ {a, b} := fun x hx => by
-    by_cases hxa : x = a
-    · exact Or.inl hxa
-    · exact Or.inr (h x hx hxa)
-  have h2 : Nat.card (A : Set G) ≤ 2 :=
-    (Nat.card_mono (Set.toFinite _) hsub).trans
-      ((Set.ncard_insert_le a {b}).trans (by rw [Set.ncard_singleton]))
-  exact absurd hA (not_lt.mpr h2)
 
 theorem inCatalog_of_psl52_or_m24_or_he
     {X : Type} [Group X]
@@ -84,7 +72,7 @@ theorem inCatalog_of_not_centralizer_le
     rw [← LargeExtraspecial.Bridge.generalizedFitting_eq_timmesfeldFStar, hFit]
   have hext' : Open.timmesfeldIsExtraspecial (Open.timmesfeldFStar ↥H) := by
     rw [hFS, LargeExtraspecial.Bridge.timmesfeldIsExtraspecial_iff]
-    exact RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.equivMapOfInjective _ _ H.subtype_injective).symm hext
   let T := LargeExtraspecial.Setting.ofFStar (rep 5) hz hext'
   have hTQG : T.QG = Q := by
@@ -110,7 +98,7 @@ theorem inCatalog_of_not_centralizer_le
     (fun g h h' hh hh' hg => S.mem_of_conj_oval hF hD hc hC1 hh hh' hg)
   have hred : T.IsReducible := by
     refine LargeExtraspecial.DW.W4Rank.isReducible_of_lt T (A := A) ?_ ?_ ?_
-    · rw [IsConcreteLE.lt_iff_le_and_exists]
+    · rw [lt_iff_le_and_exists_mem_notMem]
       refine ⟨fun x hx => ?_, ?_⟩
       · rcases (LargeExtraspecial.DW.W4Rank.mem_center_map_QG_iff T).mp hx with h | h
         · rw [h]

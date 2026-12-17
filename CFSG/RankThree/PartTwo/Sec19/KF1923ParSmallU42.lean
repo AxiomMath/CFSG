@@ -6,8 +6,6 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dRed
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Model
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1D4
 public import CFSG.Open.PGLModelStated
-public import Certificates.Certificate2012
-public import Certificates.Certificate409001
 public import CFSG.ClassicalInvolution.Asc77.AscE184Basic
 public import CFSG.ClassicalInvolution.Asc77.AscE184Graph
 public import CFSG.ClassicalInvolution.Asc77.AscSixZW
@@ -23,7 +21,6 @@ public import CFSG.ClassicalInvolution.Balance.QNineFuzzyFree
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceGlue
 public import CFSG.ClassicalInvolution.Balance.Theorem5Models
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Edge
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.RouteD.MultiModelFactsFinal
 public import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusBridge
 public import CFSG.GH74.GLS.C3.Layer1.Back112Iv2
@@ -93,7 +90,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3P34Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435Chev.Exc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossPSU
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.LieCrossPSU
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Recognition.F4Moufang
 public import CFSG.Quasithin.Recognition.F4Thirtyone
 public import CFSG.RankThree.Lattice.SteinbergBIE6EvenBruhat
@@ -132,6 +128,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieSzTits
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowR27
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVRowsS
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourThreeA
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -152,7 +151,7 @@ theorem ksm_noHyp_u42
     ⟨hadm, GaloisField 2 (2 * 1), inferInstance, inferInstance, hK,
       ⟨e.trans (CFSG.PGLModel.projSUEquivStatedProj 4 2 1)⟩⟩
   have hmod : CFSG.Blueprint.LieModel X .PSU 4 2 1 := Or.inl ⟨by decide, hm⟩
-  have : IsSimpleGroup X := CFSG.Quasithin.H13.F431.U42.isSimpleGroup_of_lieModel_PSU_four_two hmod
+  have : IsSimpleGroup X := EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four hmod
   obtain ⟨φ0⟩ := CFSG.Quasithin.H13.F431.U42.nonempty_mulEquiv_Y hmod
   let φ : X ≃* ↥CFSG.LocalAnalysis.RankThreeUC.S15.K21dU42Proof.Mg :=
     φ0.trans (MulEquiv.subgroupCongr CFSG.LocalAnalysis.RankThreeUC.S15.K21dU42Proof.mg_eq_Xs.symm)
@@ -162,7 +161,7 @@ theorem ksm_noHyp_u42
     intro hs
     have hsS : Group.IsSolvable X := Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
     obtain ⟨a, b, hab⟩ :=
-      CFSG.RankThree.PartTwo.Sec4.Ronan148R.exists_ne_comm_of_simple (E := X)
+      exists_ne_comm_of_simple (E := X)
         (by rw [hcardS]; norm_num)
     exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsS a b)
   intro U D E hU hUD hDs hED hE hE9 hex
@@ -185,7 +184,7 @@ theorem ksm_u42_both
         ⟨e.trans (CFSG.PGLModel.projSUEquivStatedProj 4 2 1)⟩⟩
     have hmod : CFSG.Blueprint.LieModel X .PSU 4 2 1 := Or.inl ⟨by decide, hm⟩
     have : IsSimpleGroup X :=
-      CFSG.Quasithin.H13.F431.U42.isSimpleGroup_of_lieModel_PSU_four_two hmod
+      EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four hmod
     obtain ⟨φ0⟩ := CFSG.Quasithin.H13.F431.U42.nonempty_mulEquiv_Y hmod
     let φ : X ≃* ↥CFSG.LocalAnalysis.RankThreeUC.S15.K21dU42Proof.Mg :=
       φ0.trans
@@ -201,10 +200,10 @@ theorem ksm_u42_both
         norm_num
       exact Or.inl ⟨by decide, ⟨hadm, GaloisField 2 (2 * 1), inferInstance, inferInstance, hK,
         ⟨e.trans (CFSG.PGLModel.projSUEquivStatedProj 4 2 1)⟩⟩⟩
-    exact CFSG.Quasithin.H13.F431.U42.isSimpleGroup_of_lieModel_PSU_four_two hmod
+    exact EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four hmod
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.K21dRedProof.center_eq_bot_of_simple
-      (CFSG.RankThree.PartTwo.Sec4.Ronan148R.exists_ne_comm_of_simple (by rw [hcard]; norm_num))
+    center_eq_bot_of_nonabelian
+      (exists_ne_comm_of_simple (by rw [hcard]; norm_num))
   exact ksm_both_of_noHyp hZ hNH
 
 end CFSG.RankThree.PartTwo.Late

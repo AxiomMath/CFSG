@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

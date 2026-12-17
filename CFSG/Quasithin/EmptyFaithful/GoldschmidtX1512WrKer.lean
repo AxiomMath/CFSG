@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Swap
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Ext
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,7 +33,7 @@ theorem kerSub_le {K : Subgroup G} {Y : Type*} [Group Y] (Ψ : ↥K →* Y) : ke
 
 theorem kerSub_normalizer {K : Subgroup G} {Y : Type*} [Group Y] (Ψ : ↥K →* Y) :
     K ≤ Subgroup.normalizer (kerSub Ψ : Set G) := by
-  refine le_normalizer_of_forall fun k hk x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun k hk x hx => ?_
   obtain ⟨hxK, hx1⟩ := mem_kerSub.mp hx
   refine mem_kerSub.mpr ⟨K.mul_mem (K.mul_mem hk hxK) (K.inv_mem hk), ?_⟩
   have : (⟨k * x * k⁻¹, K.mul_mem (K.mul_mem hk hxK) (K.inv_mem hk)⟩ : ↥K) =
@@ -62,7 +64,7 @@ theorem ker_prod (hn : n = 3 ∨ n = 5) [(L.subgroupOf X₁).Normal] [(L.subgrou
     {β₂ : ↥(G6.coreMod n) →* ↥X₂ ⧸ L.subgroupOf X₂} (M₁ : NatMod n K L X₁ Ψ₁ β₁)
     (M₂ : NatMod n K L X₂ Ψ₂ β₂) :
     (Ψ₁.prod Ψ₂).ker = (cSecIn H L N).subgroupOf K := by
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_forall P.H_norm_L
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := CFSG.le_normalizer_of_conj P.H_norm_L
   ext k
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.prod_apply, Prod.mk_eq_one,
     M₁.ψ_eq_one_iff hn P.L_le₁, M₂.ψ_eq_one_iff hn P.L_le₂]

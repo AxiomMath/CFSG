@@ -20,9 +20,6 @@ theorem kron_lower (d : K) :
     kron (!![1, 0; d, 1] : Matrix (Fin 2) (Fin 2) K) 1 = fromBlocks 1 0 (d • 1) 1 := by
   simp [kron]
 
-theorem kron_one_left (h : Matrix (Fin 2) (Fin 2) K) : kron 1 h = fromBlocks h 0 0 h := by
-  simp [kron]
-
 theorem eq_kron_one_of_commute {A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K} {c d : K}
     (hc : c ≠ 0) (hd : d ≠ 0)
     (h1 : A * kron !![1, c; 0, 1] 1 = kron !![1, c; 0, 1] 1 * A)

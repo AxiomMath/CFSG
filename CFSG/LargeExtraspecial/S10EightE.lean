@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightD
 public import CFSG.LargeExtraspecial.S10EightC
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -57,8 +60,8 @@ theorem mem_orbitOf_of_mem_span {τ : S.O} (hτ : τ ∈ S.Lbar g ⊓ Xb) {k : S
   have hkkY : S.ρ (k * k) ∈ Yb := by rw [map_mul]; exact mul_mem hkY hkY
   have hkkR := D.Yb_le_Rbar hτ hkkY
   obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hw
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one c₁ with rfl | rfl <;>
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one c₂ with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c₁ with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one c₂ with rfl | rfl
   · exact absurd (by simp) hw0
   · rw [zero_smul, zero_add, one_smul]
     exact ⟨resV X.haQ τ ⟨S.ρ k, hkR⟩, ⟨S.ρ k, hkR, fun v => rfl⟩, D.resV_aV_eq_bV hτ hkY⟩
@@ -89,7 +92,7 @@ theorem Rbar_eq_or_hyp10 (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {τ : S.
   have hf := beta_isAlt X.H X.C hτ.1 hτ1 hVQ
   have hpu : beta X.H X.C hτ.1 hτ1 hVQ (aV hτ.1) (bV (D.mem_Lbar_mul hτ hkY)) = 0 :=
     (beta_aV_eq_zero_iff X.H X.C hτ.1 hτ1 hVQ _).mpr (by rw [coe_bV]; exact hPa)
-  have hb0 : bV (D.mem_Lbar_mul hτ hkY) ≠ 0 := fun h => cl_conj_z_ne_zero S
+  have hb0 : bV (D.mem_Lbar_mul hτ hkY) ≠ 0 := fun h => Setting.cl_conj_z_ne_zero S
     (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne) (by
       simpa [coe_bV] using congrArg Subtype.val h)
   have hab : aV hτ.1 ≠ bV (D.mem_Lbar_mul hτ hkY) := fun h => hne (by
@@ -117,7 +120,7 @@ theorem Rbar_eq_or_hyp10 (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {τ : S.
         spRho hf hpu 0 :=
       LinearEquiv.ext fun v => by rw [spSiegel_apply hf hpu, spRho_apply]
     refine hA6.no_typeA _ hpu (fun hmem => ?_) ?_
-    · rcases OrthoF2.mem_span_singleton_iff.mp hmem with h | h
+    · rcases mem_span_singleton_iff.mp hmem with h | h
       · exact hb0 h
       · exact hab h.symm
     · rw [← h2, ← h1]

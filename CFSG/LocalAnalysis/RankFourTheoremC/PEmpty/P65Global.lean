@@ -5,6 +5,7 @@ import CFSG.Goldschmidt.Steps.AxB
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.FusionControl
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -83,29 +84,6 @@ theorem p65_f_lt_p (hS : Situation G p P M) {f : ℕ} (hf : f.Prime) (hf2 : f �
     have := CFSG.SectionRank.pRank_mono hf.one_lt hle
     omega
 
-omit [Finite G] in
-private theorem p65g_mem_normalizer_centralizer {F : Subgroup G} {b : G}
-    (hb : b ∈ normalizer (F : Set G)) :
-    b ∈ normalizer ((centralizer (F : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ {w : G}, w ∈ normalizer (F : Set G) → ∀ c ∈ centralizer (F : Set G),
-      w * c * w⁻¹ ∈ centralizer (F : Set G) := by
-    intro w hw c hc
-    rw [mem_centralizer_iff]
-    intro a ha
-    have h1 : w⁻¹ * a * w ∈ F := by
-      simpa using (mem_normalizer_iff.mp (inv_mem hw) a).mp ha
-    have h2 := mem_centralizer_iff.mp hc _ h1
-    calc a * (w * c * w⁻¹) = w * ((w⁻¹ * a * w) * c) * w⁻¹ := by group
-      _ = w * (c * (w⁻¹ * a * w)) * w⁻¹ := by rw [h2]
-      _ = w * c * w⁻¹ * a := by group
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    exact key hb c hc
-  · intro hc
-    simpa [mul_assoc] using key (inv_mem hb) _ hc
-
 set_option linter.unusedVariables false in
 theorem p65_final_contradiction (hKF : P65CoprimeRankTwo) {f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hf : f.Prime) (hf2 : f ≠ 2) (hfp : f < p)
@@ -123,7 +101,7 @@ theorem p65_final_contradiction (hKF : P65CoprimeRankTwo) {f : ℕ} (hp : p.Prim
   have hBF₀ : B ≤ normalizer ((Fs ⊓ centralizer (F : Set G) : Subgroup G) : Set G) := by
     intro b hb
     exact inf_normalizer_le_normalizer_inf
-      ⟨hBFs hb, p65g_mem_normalizer_centralizer (hBF hb)⟩
+      ⟨hBFs hb, mem_normalizer_centralizer_of_mem_normalizer (hBF hb)⟩
   have hF₀y : (Fs ⊓ centralizer (F : Set G) : Subgroup G) ≤ centralizer ({y} : Set G) := by
     intro c hc
     rw [mem_centralizer_singleton_iff]
@@ -148,7 +126,7 @@ theorem p65_final_contradiction (hKF : P65CoprimeRankTwo) {f : ℕ} (hp : p.Prim
   have hBle : B ≤ R ⊓ centralizer (Fs : Set G) :=
     le_inf hBR (Subgroup.le_centralizer_iff.mpr hFsB)
   have h2 : 2 ≤ Open.pRank p (R ⊓ centralizer (Fs : Set G) : Subgroup G) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.le_pRank_of_isElemAbelian hp hBle hB hBc
+    GLTheoremA.S11.y10xE_le_pRank hp hBle hB hBc
   exact CFSG.LocalAnalysis.RankThreeTheoremC.not_isCyclic_of_two_le_pRank hp h2 hcycR
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

@@ -109,7 +109,7 @@ theorem l364Rank3Gen_of_heis (hH : L364Rank3Heis) : L364Rank3Gen := by
   by_cases hL : LiftsCommute (A.map Φ)
   · have h3 : 3 ∣ Nat.card K - 1 := by rw [hK]; norm_num
     have hinjΦ : Function.Injective Φ := phi_injective hY ε
-    have hAel' : IsElemAbelian 3 (A.map Φ) := isElemAbelian_map Φ hA
+    have hAel' : IsElemAbelian 3 (A.map Φ) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map Φ hA
     have hcard' : Nat.card (A.map Φ) = 27 := by
       rw [Subgroup.card_map_of_injective hinjΦ, h27]
     obtain ⟨α, hαA, hα1, hαn⟩ := hα
@@ -122,7 +122,7 @@ theorem l364Rank3Gen_of_heis (hH : L364Rank3Heis) : L364Rank3Gen := by
       rw [Subgroup.map_map]
       exact hGen
     have hcen : IsPGroup 3 (Subgroup.center Y) :=
-      CFSG.LocalAnalysis.GLTheoremB.isPGroup_center Nat.prime_three hcore
+      Lemma55Ns.t4_isPGroup_center Nat.prime_three hcore
     have hinj : Function.Injective (centerDescend Y) := by
       intro a b hab
       apply hinjΦ

@@ -70,7 +70,7 @@ theorem s1347_concl_ii_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F
   have hJ : thompsonJ T ≤ pCoreOf 2 (H₁ ⊔ H₂) := by
     rw [← s1347_T_inf_centralizer S h hH₀]
     exact iSup₂_le fun A hA => le_inf hA.1 (hmod.2 A hA)
-  have hJeq := B6.thompsonJ_eq_of_le hJ (pCoreOf_two_le_of_isSylowTwoOf hsyl₀)
+  have hJeq := GammaExtra.thompsonJ_eq_of_le hJ (F53Push.pCoreOf_le_of_sylow hsyl₀)
   have hJN : H₁ ⊔ H₂ ≤ normalizer (thompsonJ T : Set G) := by
     rw [← hJeq]
     exact (le_normalizer_pCoreOf 2 (H₁ ⊔ H₂)).trans (normalizer_le_normalizer_thompsonJ _)

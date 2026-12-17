@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151WF
 public import CFSG.Quasithin.EmptyFaithful.S151S8B
 public import CFSG.Quasithin.EmptyFaithful.S151S6B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,18 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem card_evenWeight_three : Nat.card (Multiplicative ↥(evenWeight 3)) = 4 := by
-  have h : Nat.card ↥(evenWeight 3) = Nat.card {x : Fin 3 → ZMod 2 // ∑ i, x i = 0} := rfl
-  rw [Nat.card_congr Multiplicative.toAdd, h, Nat.card_eq_fintype_card]
-  decide
-
-theorem inf_pCoreOf_le [Finite G] {M J : Subgroup G} (hJM : J ≤ M) :
-    J ⊓ pCoreOf 2 M ≤ pCoreOf 2 J :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun _j hj => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hj,
-      CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M (hJM hj)⟩)
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right)
-
 omit [Group G] in
 theorem eq_one_of_commutator_cube {G : Type} [Group G] {x q d : G} (hx3 : x ^ 3 = 1)
     (hd2 : d ^ 2 = 1) (hxd : x * d = d * x) (hq : q * x * q⁻¹ * x⁻¹ = d) : d = 1 := by
@@ -34,17 +24,6 @@ theorem eq_one_of_commutator_cube {G : Type} [Group G] {x q d : G} (hx3 : x ^ 3 
   calc d = d ^ 2 * d := by rw [hd2, one_mul]
     _ = d ^ 3 := by group
     _ = 1 := h2
-
-omit [Group G] in
-theorem comm_of_sq_eq_one {G : Type} [Group G] {U : Subgroup G} (hU2 : ∀ u ∈ U, u ^ 2 = 1)
-    {u v : G} (hu : u ∈ U) (hv : v ∈ U) : u * v = v * u := by
-  have hu' : u * u = 1 := by simpa [pow_two] using hU2 u hu
-  have hv' : v * v = 1 := by simpa [pow_two] using hU2 v hv
-  have huv : u * v * (u * v) = 1 := by simpa [pow_two] using hU2 _ (U.mul_mem hu hv)
-  have hu_inv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu'
-  have hv_inv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv'
-  have h : (u * v)⁻¹ = u * v := inv_eq_of_mul_eq_one_right huv
-  rw [← h, mul_inv_rev, hu_inv, hv_inv]
 
 omit [Group G] in
 theorem exists_commutator_of_mem {G : Type} [Group G] {R U : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
@@ -59,7 +38,7 @@ theorem exists_commutator_of_mem {G : Type} [Group G] {R U : Subgroup G} {x : G}
     have h2 : q₁ * ⁅q₂, x⁆ * q₁⁻¹ = ⁅q₂, x⁆ := by
       rw [hcU q₁ hq₁ _ (hRU q₂ hq₂)]; group
     rw [h2]
-    exact comm_of_sq_eq_one hU2 (hRU q₂ hq₂) (hRU q₁ hq₁)
+    exact ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hU2 (hRU q₂ hq₂) (hRU q₁ hq₁)
   have hone : ⁅(1 : G), x⁆ = 1 := by simp [commutatorElement_def]
   have hinv : ∀ q ∈ R, ⁅q⁻¹, x⁆ = ⁅q, x⁆⁻¹ := by
     intro q hq
@@ -98,9 +77,9 @@ theorem false_of_involution_quotient [Finite G] {Q K : Subgroup G} (hKQ : K ≤ 
     (t : X) (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1) : False := by
   obtain ⟨k₀, hk₀⟩ := hα t
   obtain ⟨m, hm⟩ := h3 (k₀ : G) (hKQ k₀.2)
-  have hmemP : (k₀ : G) ^ 3 ^ m ∈ pCoreOf 2 K := inf_pCoreOf_le hKQ ⟨K.pow_mem k₀.2 _, hm⟩
+  have hmemP : (k₀ : G) ^ 3 ^ m ∈ pCoreOf 2 K := C24Pf.inf_pCoreOf_le hKQ ⟨K.pow_mem k₀.2 _, hm⟩
   have hker' : k₀ ^ 3 ^ m ∈ α.ker := by
-    rw [hker, ← pCoreOf_subgroupOf K, Subgroup.mem_subgroupOf]
+    rw [hker, ← subgroupOf_pCoreOf_eq K, Subgroup.mem_subgroupOf]
     exact hmemP
   have h1 : t ^ 3 ^ m = 1 := by
     have := MonoidHom.mem_ker.mp hker'
@@ -217,7 +196,7 @@ theorem not_c126Third_of_num [Finite G] {H T : Subgroup G} (hN : NumC126 H) :
     (Subgroup.mem_normalizer_iff.mp (hnormQ hxQ) r).mp hr
   have hdecomp : ∀ r ∈ pCoreOf 2 Q, ∃ k₀ ∈ pCoreOf 2 K₀, ∃ k' ∈ K', r = k₀ * k' := by
     intro r hr
-    obtain ⟨k₀, hk₀, k', hk', hrk⟩ := S151S8.mem_sup_comm hcomm' (hQsup ▸ hRQ hr)
+    obtain ⟨k₀, hk₀, k', hk', hrk⟩ := exists_mul_of_mem_sup_of_comm hcomm' (hQsup ▸ hRQ hr)
     subst hrk
     refine ⟨k₀, ?_, k', hk', rfl⟩
     obtain ⟨m, hm⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Q) ⟨k₀ * k', hr⟩
@@ -230,7 +209,7 @@ theorem not_c126Third_of_num [Finite G] {H T : Subgroup G} (hN : NumC126 H) :
       exact hcomm' p (CFSG.LieType.BorelTits.pCoreOf_le 2 K₀ hp) _ hcK'
     have h1 : α ⟨k₀, hk₀⟩ ^ 2 ^ m = 1 := by
       have : (⟨k₀, hk₀⟩ : ↥K₀) ^ 2 ^ m ∈ α.ker := by
-        rw [hαker, ← pCoreOf_subgroupOf K₀, Subgroup.mem_subgroupOf]
+        rw [hαker, ← subgroupOf_pCoreOf_eq K₀, Subgroup.mem_subgroupOf]
         exact hcP
       rw [← map_pow]
       exact MonoidHom.mem_ker.mp this
@@ -240,7 +219,7 @@ theorem not_c126Third_of_num [Finite G] {H T : Subgroup G} (hN : NumC126 H) :
     have h3 : α ⟨k₀, hk₀⟩ = 1 :=
       (pow_eq_one_iff_of_coprime (Nat.Coprime.pow_right m (by norm_num))).mp ⟨h2, h1⟩
     have h4 : (⟨k₀, hk₀⟩ : ↥K₀) ∈ α.ker := h3
-    rw [hαker, ← pCoreOf_subgroupOf K₀, Subgroup.mem_subgroupOf] at h4
+    rw [hαker, ← subgroupOf_pCoreOf_eq K₀, Subgroup.mem_subgroupOf] at h4
     exact h4
   have hUK₀ : blockU K₀ ≤ K₀ := by
     refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
@@ -287,7 +266,7 @@ theorem not_c126Third_of_num [Finite G] {H T : Subgroup G} (hN : NumC126 H) :
     exact Subtype.ext (S151S8C.eq_one_of_commutator_cube hx3 hd2 h3 hq)
   have hcard : Nat.card ↥⁅pCoreOf 2 Q, Subgroup.zpowers (x' : G)⁆ ≤ 4 := by
     have := Nat.card_le_card_of_injective βD hinj
-    rwa [S151S8C.card_evenWeight_three] at this
+    rwa [C116Two.alt3_card_mult] at this
   exact absurd (hN.2 _ hxQ hx3ord) (not_lt.mpr hcard)
 
 @[expose] def Input15122ThreeDLocN : Prop :=

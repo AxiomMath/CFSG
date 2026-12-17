@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofU4
 import CFSG.RankThree.PartTwo.Sec13.Item135SimpleReduce
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -40,9 +43,6 @@ theorem lt_ordTrialityD4 {q : ℕ} (hq : 4 ≤ q) : 5616 < CFSG.Open.ordTriality
     _ ≤ q ^ 12 * (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) :=
       Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul h1 h3) h4) h5
 
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn)
-
 theorem lt_card_of_bar211Quot
     {Y : Type} [Group Y] (h : Bar211Quot Y) :
     5616 < Nat.card Y := by
@@ -72,7 +72,7 @@ theorem lt_card_of_bar211Quot
   ·
     obtain ⟨e⟩ := h
     have h20 := Sec13.le_card_of_isoLThreePi (Y := Y) (p := 2) (e := n) (by omega)
-      (Or.inl ⟨two_pow_mod_three_of_even he, ⟨e⟩⟩)
+      (Or.inl ⟨two_pow_mod_three_even he, ⟨e⟩⟩)
       (lt_of_lt_of_le (by norm_num) (four_le_two_pow hn))
     omega
   ·
@@ -111,7 +111,7 @@ theorem lt_card_of_bar211Quot
     norm_num
   ·
     obtain ⟨e⟩ := h
-    rw [Nat.card_congr e.toEquiv, Sec6.BThreeCensus.card_projSp_three_two]; norm_num
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSp_three_two]; norm_num
 
 end Item21Early2Proof
 

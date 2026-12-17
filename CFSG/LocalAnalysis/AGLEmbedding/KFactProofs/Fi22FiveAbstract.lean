@@ -192,7 +192,7 @@ theorem orbits_core {x y : G} (hD : PlaneData x y) (hN : NormData x y) (O : Set 
   · left
     simp [hO0]
   right
-  obtain ⟨t₀, ht₀⟩ := Set.nonempty_iff_ne_empty.2 hO0
+  obtain ⟨t₀, ht₀⟩ := Set.ne_empty_iff_nonempty.1 hO0
   obtain ⟨v₀, hv₀⟩ := hmem t₀ (hO ht₀).1
   have hv₀ne : v₀ ≠ 0 := hne1 v₀ (hv₀ ▸ (hO ht₀).2)
   obtain ⟨n₀, hn₀, hn₀x⟩ := hN v₀ hv₀ne
@@ -316,7 +316,7 @@ theorem PlaneData.exists_conj_closure [Finite G] {x y : G} (hD : PlaneData x y) 
     have := Nat.card_pos (α := G)
     omega
   have hf : (Nat.card G).factorization 5 = 2 := by
-    rw [hm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [hm, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm5, add_zero]
     rw [show (5 : ℕ) ^ 2 = 5 ^ 2 from rfl, Nat.Prime.factorization_pow (by norm_num)]
     simp

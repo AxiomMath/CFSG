@@ -11,6 +11,8 @@ public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Late.Defs
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofFour
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -24,11 +26,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Proof17Res12
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
-
-theorem suzukiModel_of_mulEquiv' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    (hSz : CFSG.Blueprint.SuzukiModel Y p f) : CFSG.Blueprint.SuzukiModel X p f := by
-  obtain ⟨hp, a, ha, F, hF, hfin, hf, hcard, ⟨φ⟩⟩ := hSz
-  exact ⟨hp, a, ha, F, hF, hfin, hf, hcard, ⟨e.trans φ⟩⟩
 
 theorem nonempty_quotTheta_perfectResidual {K : Subgroup G}
     (hcen : (K : Set G) ⊆ sectionCentralizer (Subgroup.normalizer (Y₀ : Set G)) Y₀
@@ -50,7 +47,7 @@ theorem nonempty_quotTheta_perfectResidual {K : Subgroup G}
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y₀ (hcen hk).1
   have hle : Q.subgroupOf K ≤ θK := by
     rw [← hθ]
-    refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup ⟨fun n hn g => ?_⟩
+    refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup ⟨fun n hn g => ?_⟩
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀).comap_subtype (K := K))
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have := (Subgroup.mem_normalizer_iff.mp (hKQ g.2) n).mp hn
@@ -93,7 +90,7 @@ theorem nonempty_quotTheta_perfectResidual {K : Subgroup G}
     (Proof1619.isPerfect_and_two_dvd_of_suzukiModel hSz).1
   obtain ⟨m, hm, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥X')
   have hmap : (perfectResidual ↥X').map g = ⊤ := by
-    rw [hm, Subgroup.map_derivedSeries_eq hgsurj m, Proof1619.derivedSeries_eq_top_of_isPerfect]
+    rw [hm, Subgroup.map_derivedSeries_eq hgsurj m, derivedSeries_eq_top_of_isPerfect]
   have hJK : J ≤ K := (Subgroup.map_subtype_le _).trans inf_le_left
   set f : ↥J →* ↥K ⧸ θK := π.comp (Subgroup.inclusion hJK) with hf
   have hfsurj : Function.Surjective f := by
@@ -102,38 +99,12 @@ theorem nonempty_quotTheta_perfectResidual {K : Subgroup G}
     refine ⟨⟨(x : G), ⟨x, hx, rfl⟩⟩, ?_⟩
     rw [← hxz]
     rfl
-  have hker' := Sec13.ker_facts_of_injective f (Subgroup.inclusion hJK)
+  have hker' := ker_facts_of_injective f (Subgroup.inclusion hJK)
     (Subgroup.inclusion_injective hJK) θK (fun y hy => by
       rw [hf, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy
       exact hy) hθs hθ3
   exact Sec13.nonempty_quotTheta_equiv_of_surjective f hfsurj hker'.1 hker'.2
     (CFSG.RankThree.theta_quotient_core_and_ranks (G := ↥K)).1
-
-theorem le_sup_inf_normalizer {p : ℕ} [Fact p.Prime] {H Y S : Subgroup G} (hYH : Y ≤ H)
-    (hn : H ≤ Subgroup.normalizer (Y : Set G)) (hS : CFSG.ABGLocalTools.IsSylowOf p S Y) :
-    H ≤ Y ⊔ (H ⊓ Subgroup.normalizer (S : Set G)) := by
-  intro x hx
-  have hxY : x ∈ Subgroup.normalizer (Y : Set G) := hn hx
-  have hS' : CFSG.ABGLocalTools.IsSylowOf p (S.map (MulAut.conj x).toMonoidHom) Y := by
-    refine CFSG.ABGLocalTools.isSylowOf_of_card ?_ ?_
-    · rintro _ ⟨s, hs, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 hxY s).1 (hS.le hs)
-    · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective, hS.card_eq]
-  obtain ⟨k, hk, hconj⟩ := hS.exists_mem_conj hS'
-  have hkx : k⁻¹ * x ∈ Subgroup.normalizer (S : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro s
-    have e1 : x * s * x⁻¹ ∈ S.map (MulAut.conj x).toMonoidHom ↔ s ∈ S := by
-      constructor
-      · rintro ⟨t, ht, hts⟩
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hts
-        exact mul_left_cancel (mul_right_cancel hts) ▸ ht
-      · exact fun hs => ⟨s, hs, rfl⟩
-    have e2 := hconj (x * s * x⁻¹)
-    rw [e1, show k⁻¹ * (x * s * x⁻¹) * k = (k⁻¹ * x) * s * (k⁻¹ * x)⁻¹ by group] at e2
-    exact e2
-  rw [show x = k * (k⁻¹ * x) by group]
-  exact Subgroup.mul_mem_sup hk ⟨H.mul_mem (H.inv_mem (hYH hk)) hx, hkx⟩
 
 end Proof17Res12
 

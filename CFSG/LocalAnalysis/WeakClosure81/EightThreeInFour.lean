@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightThreeE
 public import CFSG.LocalAnalysis.WeakClosure81.EightFour
 public import CFSG.LocalAnalysis.WeakClosure81.EightThreeD
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -142,7 +143,7 @@ theorem le_normalizer_of_conj_le_H (hK : Hyp83K V H K) (h : Hyp83 V H T) {U : Su
     U ≤ Subgroup.normalizer (K : Set G) := by
   obtain ⟨g, rfl⟩ := hUV
   have hU2 : IsPGroup 2 ↥(conjSubgroup V g) :=
-    (isElemAbelian_conjSubgroup' h.elemAbelian g).isPGroup
+    (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian g).isPGroup
   obtain ⟨n, hn, hnT⟩ := hK.exists_conjSubgroup_inf_normalizer_le h hUH hU2
   have hNn : conjSubgroup (Subgroup.normalizer (K : Set G)) n =
       Subgroup.normalizer (K : Set G) :=

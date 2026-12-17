@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4PlaneCentralizer
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 

@@ -14,7 +14,7 @@ variable {n : ℕ}
 
 theorem eqTab_iff {S T : Table} : eqTab n S T = true ↔ ∀ i < n, ap S i = ap T i := by
   unfold eqTab
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   constructor
   · intro h i hi
     simpa using h i (Nat.zero_le _) hi
@@ -25,22 +25,13 @@ theorem rep_of_eqTab {G : Type*} [Group G] [MulAction G (Fin n)] {S T : Table} {
     (hS : Rep n S g) (h : eqTab n S T = true) : Rep n T g := fun i hi => by
   rw [← (eqTab_iff.1 h) i hi, hS i hi]
 
-theorem rep_unique {T : Table} {g h : Perm (Fin n)} (hg : Rep n T g) (hh : Rep n T h) : g = h := by
-  apply Equiv.ext
-  intro i
-  apply Fin.ext
-  have h1 := hg i.val i.isLt
-  have h2 := hh i.val i.isLt
-  rw [idx_of_lt _ i.isLt] at h1 h2
-  simpa using h1.symm.trans h2
-
 noncomputable def permOfTab (n : ℕ) (T : Table) : Perm (Fin n) :=
   Classical.epsilon fun g => Rep n T g
 
 theorem permOK_spec {T : Table} (h : permOK n T = true) :
     Rep n T (permOfTab n T) ∧ invOK n T (invT n T) = true := by
   unfold permOK at h
-  have hp := allIn_eq_true.1 h
+  have hp := KS.PK.mth_allIn_iff.1 h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hp
   let g : Perm (Fin n) :=
     { toFun := fun i => ⟨ap T i.1, (hp i.1 (Nat.zero_le _) i.2).1.1.1⟩
@@ -52,7 +43,7 @@ theorem permOK_spec {T : Table} (h : permOK n T = true) :
     rfl
   refine ⟨Classical.epsilon_spec (p := fun g => Rep n T g) ⟨g, hrep⟩, ?_⟩
   unfold invOK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   simpa using (hp i (Nat.zero_le _) hi).1.2
 

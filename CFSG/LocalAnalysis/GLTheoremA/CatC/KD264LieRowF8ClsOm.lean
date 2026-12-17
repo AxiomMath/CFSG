@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs273d2
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -32,7 +33,7 @@ open CFSG.Assembly.LowTwoRank (StatedProj StatedOmega StatedQuadMinus StatedQuad
 
 theorem four_le_pRank_of_card {G : Type} [Group G] [Finite G] {E : Subgroup G}
     (hE : IsElemAbelian 3 E) (hcard : 3 ^ 4 ≤ Nat.card E) : 4 ≤ CFSG.Open.pRank 3 E := by
-  obtain ⟨j, hj⟩ := X1Sp.Gen.card_eq_three_pow' hE
+  obtain ⟨j, hj⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hE
   have hj4 : 4 ≤ j := by
     rw [hj] at hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hcard
@@ -47,7 +48,7 @@ theorem clsMinus_model {S : Type} [Group S] [Finite S] {n : ℕ} (hn5 : 5 ≤ n)
   have hAab : IsElemAbelian 3 A := hA.1
   have h4 : CFSG.Open.pRank 3 A ≤ 4 := hA.2.2.1
   have hnot : ¬ A ≤ innAutDerived S := hA.2.2.2.2.2
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hb3 : b ^ 3 = 1 := hAab.2 b hbA
   have hb1 : b ≠ 1 := fun h => hbout (h ▸ one_mem _)
   have hbo : IsOuterOfOrder 3 b := by
@@ -72,7 +73,7 @@ theorem clsMinus_model {S : Type} [Group S] [Finite S] {n : ℕ} (hn5 : 5 ≤ n)
   have hEfix : E₀.map ι ≤ fixSubgroup (MulAut.congr ψ b) := by
     rintro _ ⟨v, -, rfl⟩
     exact mem_fixSubgroup.2 (hιfix v)
-  have hEab : IsElemAbelian 3 (E₀.map ι) := isElemAbelian_map_gen ι hE₀
+  have hEab : IsElemAbelian 3 (E₀.map ι) := StandardType.ExcFrames.isElemAbelian_map_frame ι hE₀
   have h1 := hout' _ hbA' hbnin _ hEfix hEab
   have h2 : 4 ≤ CFSG.Open.pRank 3 (E₀.map ι) := by
     apply four_le_pRank_of_card hEab
@@ -91,7 +92,7 @@ theorem clsPlus_model {S : Type} [Group S] [Finite S] {n : ℕ} (hn5 : 5 ≤ n)
   have hnot : ¬ A ≤ innAutDerived S := hA.2.2.2.2.2
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hM
   let ψ := coordinatePlusWitnessEquiv K e
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hb3 : b ^ 3 = 1 := hAab.2 b hbA
   have hb1 : b ≠ 1 := fun h => hbout (h ▸ one_mem _)
   have hbo : IsOuterOfOrder 3 b := by
@@ -112,7 +113,7 @@ theorem clsPlus_model {S : Type} [Group S] [Finite S] {n : ℕ} (hn5 : 5 ≤ n)
   have hEfix : E₀.map ι ≤ fixSubgroup (MulAut.congr ψ b) := by
     rintro _ ⟨v, -, rfl⟩
     exact mem_fixSubgroup.2 (hιfix v)
-  have hEab : IsElemAbelian 3 (E₀.map ι) := isElemAbelian_map_gen ι hE₀
+  have hEab : IsElemAbelian 3 (E₀.map ι) := StandardType.ExcFrames.isElemAbelian_map_frame ι hE₀
   have h1 := hout' _ hbA' hbnin _ hEfix hEab
   have h2 : 4 ≤ CFSG.Open.pRank 3 (E₀.map ι) := by
     apply four_le_pRank_of_card hEab
@@ -133,7 +134,7 @@ theorem KD264F8ClsOrthMinus_holds : KD264F8ClsOrthMinus := by
   obtain ⟨d1, hd1⟩ := d
   obtain ⟨n, q, rfl, hn5⟩ := hP
   have hq : q.card = 8 := hov
-  have hp2 := primePower_p_eq_two_of_card_eight q hq
+  have hp2 := caseU_prime_eq_two_of_card_eight q hq
   have hexp : q.exponent = 3 := by
     have h8 : q.card = 2 ^ 3 := by rw [hq]; norm_num
     rw [TauCeti.PrimePower.card_def, hp2] at h8
@@ -159,7 +160,7 @@ theorem KD264F8ClsOrthPlus_of_D4 (hD4 : KD264F8ClsD4) : KD264F8ClsOrthPlus := by
   · have hn5 : 5 ≤ n := by omega
     exfalso
     have hq : q.card = 8 := hov
-    have hp2 := primePower_p_eq_two_of_card_eight q hq
+    have hp2 := caseU_prime_eq_two_of_card_eight q hq
     have hexp : q.exponent = 3 := by
       have h8 : q.card = 2 ^ 3 := by rw [hq]; norm_num
       rw [TauCeti.PrimePower.card_def, hp2] at h8

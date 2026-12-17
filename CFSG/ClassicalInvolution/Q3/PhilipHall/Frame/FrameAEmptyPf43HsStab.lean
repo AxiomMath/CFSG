@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Cfg
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotThm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf17Inst
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,7 +31,7 @@ theorem subgroupOf_pairNormalizers_le {Y K J : Subgroup G} (hKY : K ≤ Y) (hJY 
       pairNormalizers (K.subgroupOf Y) (J.subgroupOf Y) zK zJ := by
   have hZ : (Subgroup.closure ({zK, zJ} : Set Y)).map Y.subtype =
       Subgroup.closure ({(zK : G), (zJ : G)} : Set G) :=
-    map_closure_pair_subtype zK zJ
+    map_closure_pair zK zJ
   have hZY : Subgroup.closure ({(zK : G), (zJ : G)} : Set G) ≤ Y := by
     rw [← hZ]
     exact Subgroup.map_subtype_le _
@@ -43,7 +44,7 @@ theorem subgroupOf_pairNormalizers_le {Y K J : Subgroup G} (hKY : K ≤ Y) (hJY 
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hx
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hx.1, ?_⟩
     have := (mem_normalizer_subgroupOf_iff hZY).mp hx.2
-    rwa [← hZ, subgroupOf_map_subtype'] at this
+    rwa [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
   unfold pairNormalizers
   rw [Subgroup.subgroupOf_sup (inf_le_left.trans hKY) (inf_le_left.trans hJY)]
   exact sup_le_sup (hN hKY) (hN hJY)
@@ -72,8 +73,8 @@ theorem aViol_of_restrict_gen (hΩ : HypOmegaGen Ω) {Y K J : Subgroup G} {zK zJ
 theorem aGraphAdj_map_subtype_of_restrict (hΩ : HypOmegaGen Ω) {Y : Subgroup G}
     {B C : Subgroup Y} (h : aGraphAdj (restrictFamily Ω Y) B C) :
     aGraphAdj Ω (B.map Y.subtype) (C.map Y.subtype) := by
-  have hB : (B.map Y.subtype).subgroupOf Y = B := subgroupOf_map_subtype' B
-  have hC : (C.map Y.subtype).subgroupOf Y = C := subgroupOf_map_subtype' C
+  have hB : (B.map Y.subtype).subgroupOf Y = B := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq B
+  have hC : (C.map Y.subtype).subgroupOf Y = C := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq C
   have hBY : B.map Y.subtype ≤ Y := Subgroup.map_subtype_le B
   have hCY : C.map Y.subtype ≤ Y := Subgroup.map_subtype_le C
   obtain ⟨hCΦ, ⟨zb, zc, hv⟩ | ⟨zc, zb, hv⟩ | ⟨⟨-, w, hwB, hwC⟩, hne⟩⟩ := h

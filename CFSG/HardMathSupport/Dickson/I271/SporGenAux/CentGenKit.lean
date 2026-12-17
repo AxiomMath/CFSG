@@ -47,7 +47,7 @@ theorem factorization_sq_of_eq {n m p : ℕ} (hp : p.Prime) (hn : n = p ^ 2 * m)
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero p)
-  rw [hn, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
+  rw [hn, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, add_apply,
     hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm]
 
 theorem sporCentGen_of_model {name : TauCeti.SporadicName} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -56,7 +56,7 @@ theorem sporCentGen_of_model {name : TauCeti.SporadicName} {p : ℕ} (hp : p.Pri
     (hCG : CentGen p M) : SporCentGen name p := by
   intro S _ _ hsimple hnab ⟨e⟩
   have := hsimple
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hO : Nat.card (Outer S) ≤ 2 := hOut S hsimple hnab name ⟨e⟩
   have eS : S ≃* M := e.trans ((hBr name).some.symm.trans eM)
   have h3 : ¬ p ^ 3 ∣ Nat.card S := by

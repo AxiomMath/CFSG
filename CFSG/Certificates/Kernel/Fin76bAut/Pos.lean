@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Fin76bAut.Cent
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Init.Core
 
 public section
 
@@ -23,7 +24,7 @@ theorem eInnK_spec {ET T INN INE : ℕ → ℕ} {cnt ni : ℕ} (h : eInnK ET cnt
   simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, allN_iff] at h1
   obtain ⟨h1, h2, h3, h4⟩ := h1
   refine ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, fun hu1 => ?_,
-    fun x hx => beq_t.1 (h4 x hx)⟩
+    fun x hx => beq_eq_true.1 (h4 x hx)⟩
   have hu1' : Nat.blt (Nat.succ u) ni = true := Nat.blt_eq.mpr hu1
   rw [bIf_eq, ite_eq_left hu1'] at h3
   exact Nat.blt_eq.mp h3
@@ -37,11 +38,11 @@ theorem eQK_spec {T INN QC : ℕ → ℕ} {cnt ni : ℕ} (h : eQK cnt T ni INN Q
   have h1 := allN_iff.1 (allN_iff.1 h u hu) v hv
   simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, allN_iff] at h1
   obtain ⟨h1, h2, h3, h4, h5⟩ := h1
-  refine ⟨Nat.le_of_ble_eq_true h1, fun w hw e => ?_, h3, beq_t.1 h4, beq_t.1 h5⟩
+  refine ⟨Nat.le_of_ble_eq_true h1, fun w hw e => ?_, h3, beq_eq_true.1 h4, beq_eq_true.1 h5⟩
   have h6 := h2 w hw
   rw [bIf_eq] at h6
   split_ifs at h6 with hc
-  exact hc (beq_t.2 e)
+  exact hc (beq_eq_true.2 e)
 
 theorem tup_gen {ET : ℕ → ℕ} {GN k f c : ℕ} (htup : eTupK ET GN k f c = true) :
     (∀ j < k, eG GN j < 32) ∧ eGenK ET GN k f = true := by
@@ -127,7 +128,7 @@ theorem Acts.comm_iff {GN k f c : ℕ} (htup : eTupK ET GN k f c = true) {φ ψ 
   constructor
   · intro e d hd
     rw [strictB_eq]
-    apply beq_t.2
+    apply beq_eq_true.2
     rw [← eG_eC p q (hS d hd), ← eG_eC q p (hS d hd), ← hφ.mul hψ _ (hS d hd),
       ← hψ.mul hφ _ (hS d hd), e]
   · intro e
@@ -135,7 +136,7 @@ theorem Acts.comm_iff {GN k f c : ℕ} (htup : eTupK ET GN k f c = true) {φ ψ 
     have h1 := e d hd
     rw [strictB_eq] at h1
     rw [hφ.mul hψ _ (hS d hd), hψ.mul hφ _ (hS d hd), eG_eC _ _ (hS d hd), eG_eC _ _ (hS d hd)]
-    exact beq_t.1 h1
+    exact beq_eq_true.1 h1
 
 theorem Acts.eInvG_iff {GN k f c : ℕ} (htup : eTupK ET GN k f c = true) {φ : MulAut H} {p : ℕ}
     (h : Acts R φ p) (hc : canonK 32 6 63 192 p = true) :
@@ -145,16 +146,16 @@ theorem Acts.eInvG_iff {GN k f c : ℕ} (htup : eTupK ET GN k f c = true) {φ : 
   rw [bAnd_eq, Bool.and_eq_true, allN_iff, bIf_eq, ne_eq, h.eq_one_iff hc]
   have hne : (if Nat.beq p eId = true then false else true) = true ↔ ¬ p = eId := by
     split_ifs with he
-    · simpa using beq_t.1 he
-    · simpa [beq_t] using he
+    · simpa using beq_eq_true.1 he
+    · simpa [beq_eq_true] using he
   rw [hne]
   refine and_congr_left fun _ => ⟨fun e => ?_, fun e d hd => ?_⟩
   · refine mulAut_ext_sg R (sg_eq_of_gen R hM hS hgen _ _ fun d hd => ?_)
     have h1 := e d hd
     rw [strictB_eq] at h1
-    rw [(h.mul h) _ (hS d hd), eG_eC _ _ (hS d hd), beq_t.1 h1, sg_one R (hS d hd)]
+    rw [(h.mul h) _ (hS d hd), eG_eC _ _ (hS d hd), beq_eq_true.1 h1, sg_one R (hS d hd)]
   · rw [strictB_eq]
-    exact beq_t.2 ((h.sq_iff.1 e) _ (hS d hd))
+    exact beq_eq_true.2 ((h.sq_iff.1 e) _ (hS d hd))
 
 end Acts
 

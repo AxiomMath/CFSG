@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.SporSch.PairBT.McLSylData
 public import CFSG.Certificates.Kernel.SporSch.McLSylowSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.SporSch.Pair.McLCheck
 
 public section
 
@@ -62,8 +63,6 @@ theorem bZZi0 : Nat.beq (btK 275 9 (mask 9) (275 * 9) PMcL.BP 5 PMcL.LR PMcL.TR 
 
 theorem bZZi : btK 275 9 (mask 9) (275 * 9) PMcL.BP 5 PMcL.LR PMcL.TR PMcL.TRI Z Zi = 0 :=
   Nat.eq_of_beq_eq_true bZZi0
-
-theorem ord0 : Nat.beq (ordK PMcL.LR 5) 898128000 = true := by quickRfl
 
 theorem ord : ordK PMcL.LR 5 = 898128000 := Nat.eq_of_beq_eq_true ord0
 

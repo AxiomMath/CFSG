@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A3Model
 import CFSG.Quasithin.Background.G64RealizeSec
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourFixedAutomorphism
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -16,11 +18,6 @@ open CFSG.Open
 open scoped Matrix
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-private theorem card_statedSL_two_eq_six_ba3s {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : Nat.card ↥(StatedSL 2 K) = 6 := by
-  rw [CFSG.Open.StatedAPI.card_statedSL_two, hK]
-  norm_num
 
 omit [Finite V] in
 private theorem card_N_of_isSLn_ba3s {N : Subgroup (MulAut V)} (hN : IsSLn ↥N 2 1) :
@@ -143,13 +140,6 @@ private noncomputable def rhoT_ba3s (N : Subgroup (MulAut V)) :
     (fun _ hy => commV_invariant_iff_ba3s N
       (Subgroup.le_normalizer (CFSG.Quasithin.twoResidual_le N hy)))
 
-private theorem charP_two_of_card_two_ba3s {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let : Fintype K := Fintype.ofFinite K
-  refine charP_of_card_eq_prime_pow (p := 2) (f := 1) ?_
-  rw [pow_one, ← Nat.card_eq_fintype_card, hK]
-
 omit [Finite V] in
 private theorem commV_model_data_ba3s {N : Subgroup (MulAut V)} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) {π₀ : ↥(StatedSL 2 K) →* ↥N}
@@ -178,7 +168,7 @@ private theorem commV_model_data_ba3s {N : Subgroup (MulAut V)} {K : Type} [Fiel
       _ = Nat.card (Fin 2 → K) := (Nat.card_congr (Multiplicative.ofAdd (α := Fin 2 → K))).symm
       _ = 4 := by rw [Nat.card_fun, hK]; norm_num
   · intro u
-    have : CharP K 2 := charP_two_of_card_two_ba3s hK
+    have : CharP K 2 := charP_two_of_card_two hK
     have hx2 : ∀ x : K, x + x = 0 := by
       intro x
       have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
@@ -261,7 +251,7 @@ private theorem eq_one_of_fixed_of_pow_three_ba3s {V : Type*} [CommGroup V]
   by_contra hu1
   have : IsKleinFour V := isKleinFour_of_card_four_ba3s h4 h2
   have h2' : φ ^ 2 = 1 :=
-    CFSG.GorensteinWalter.mulAut_sq_eq_one_of_fixed_ne_one φ hu1 hu
+    mulAut_sq_eq_one_of_kleinFour φ hu1 hu
   apply hφne
   have hdvd : orderOf φ ∣ Nat.gcd 2 3 :=
     Nat.dvd_gcd (orderOf_dvd_iff_pow_eq_one.mpr h2') (orderOf_dvd_iff_pow_eq_one.mpr hφ3)

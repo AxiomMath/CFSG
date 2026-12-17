@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightSix
 public import CFSG.LocalAnalysis.WeakClosure81.W15Seven
 public import CFSG.LocalAnalysis.WeakClosure81.EightFour
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,30 +15,6 @@ variable {G : Type*} [Group G] [Finite G]
 
 private abbrev conjGens (V T : Subgroup G) : Subgroup G :=
   ⨆ (g : G) (_ : conjSubgroup V g ≤ T ∧ conjSubgroup V g ≠ V), conjSubgroup V g
-
-private theorem inf_centralizer_ne_bot_of_le_normalizer {X T : Subgroup G}
-    (hXT : X ≤ T) (hTX : T ≤ Subgroup.normalizer (X : Set G))
-    (hT2 : IsPGroup 2 T) (hXne : X ≠ ⊥) :
-    X ⊓ Subgroup.centralizer (T : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent ↥T := hT2.isNilpotent
-  have : (X.subgroupOf T).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hXT).mpr hTX
-  have hXsubne : X.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hXne
-    rw [← Subgroup.map_subgroupOf_eq_of_le hXT, h, Subgroup.map_bot]
-  have hZ : X.subgroupOf T ⊓ Subgroup.center ↥T ≠ ⊥ :=
-    Group.IsNilpotent.inf_center_ne_bot_of_normal hXsubne
-  have hZmap : ((X.subgroupOf T) ⊓ Subgroup.center ↥T).map T.subtype ≠ ⊥ :=
-    fun h => hZ ((Subgroup.map_eq_bot_iff_of_injective
-      ((X.subgroupOf T) ⊓ Subgroup.center ↥T) T.subtype_injective).1 h)
-  refine ne_bot_of_le_ne_bot hZmap ?_
-  refine (Subgroup.map_inf_le (X.subgroupOf T) (Subgroup.center ↥T) T.subtype).trans
-    (inf_le_inf ?_ ?_)
-  · exact (Subgroup.map_subgroupOf_eq_of_le hXT).le
-  · rintro y ⟨x, hx, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mpr fun q hq =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨q, hq⟩)
 
 private theorem mem_normalizer_conjGens_of_le {V T : Subgroup G} {n : G}
     (hnV : n ∈ Subgroup.normalizer (V : Set G))
@@ -69,7 +46,7 @@ private theorem mem_normalizer_conjGens_of_le {V T : Subgroup G} {n : G}
         _ = V := conjSubgroup_eq_iff_mem_normalizer.mpr
             ((Subgroup.normalizer (V : Set G)).inv_mem hnV))
   have heq : conjSubgroup (conjGens V T) n = conjGens V T :=
-    Subgroup.eq_of_le_of_card_ge h1 (E3.card_conjSubgroup (conjGens V T) n).ge
+    Subgroup.eq_of_le_of_card_ge h1 (S153E.card_conjSubgroup153 (conjGens V T) n).ge
   exact conjSubgroup_eq_iff_mem_normalizer.mp heq
 
 theorem not_centralizersInM_and_not_normalizersInMTwo {V H T K : Subgroup G}

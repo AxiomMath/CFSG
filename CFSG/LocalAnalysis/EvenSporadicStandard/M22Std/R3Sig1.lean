@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Fusion1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3SigFacts
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 
@@ -65,14 +66,6 @@ theorem OuterSituation.T_le_normalizer (hS : OuterSituation G L z t T₁ F tb Q 
   exact (Subgroup.mem_inf.1 this).1
 
 
-theorem factorization_two_192 : (Nat.factorization 192) 2 = 6 := by
-  have h1 : 6 ≤ (192 : ℕ).factorization 2 :=
-    (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by norm_num)).1 (by norm_num)
-  have h2 : ¬ 7 ≤ (192 : ℕ).factorization 2 := fun h =>
-    absurd ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by norm_num)).2 h)
-      (by norm_num)
-  omega
-
 theorem OuterSituation.exists_sigma_data
     (hEng : AutSylowEngine6 (Carrier .M22))
     (hCens : AutSylowWith (fun Y _ F => AutCensus Y F) (Carrier .M22))
@@ -91,7 +84,7 @@ theorem OuterSituation.exists_sigma_data
   have D := hS.data
   obtain ⟨A, hLA, hAH, hzA, hAz, hidx⟩ := hS.complement
   have hq : IsSporadic (L ⧸ center L) .M22 :=
-    isSporadic_quotient_of_center_eq_bot D.Zbot hS.sporadic
+    Co2Std.isSporadic_quotient_of_center_eq_bot D.Zbot hS.sporadic
   have hcZ : center (L ⧸ center L) = ⊥ := center_eq_bot_of_isSporadic hq
   have hout := innAut_index_dvd_two hq
   obtain ⟨e⟩ := hq
@@ -189,7 +182,7 @@ theorem OuterSituation.exists_sigma_data
   set Cb : Subgroup G := (Sy : Subgroup ↥CD).map CD.subtype with hCbdef
   have hCbsyl : IsSylowOf 2 Cb CD := ⟨Sy, rfl⟩
   have hCb64 : Nat.card Cb = 64 := by
-    rw [hCbsyl.card_eq, hCDcard, factorization_two_192]
+    rw [hCbsyl.card_eq, hCDcard, GH74.M12.factorization_192_two]
     norm_num
   have hCbCD : Cb ≤ CD := hCbsyl.le
   have hCbA : ∀ g ∈ Cb, g ∈ A := fun g hg =>

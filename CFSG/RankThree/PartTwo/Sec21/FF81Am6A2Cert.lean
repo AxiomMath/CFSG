@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate799751
 public import CFSG.RankThree.PartTwo.Sec21.FF81Am6LSideCert
 public import CFSG.Quasithin.H13.GoldschmidtSp62Base
 public import CFSG.RankThree.PartTwo.Sec21.FF81Am6Grp
+import Certificates.Kernel.Sp6A2.Final
+public import Certificates.Data.FF81Am6A2
 
 @[expose] public section
 
@@ -19,7 +20,7 @@ section Parts
 
 theorem a2_parts : xCheck = true ∧ scanCheck = true ∧ badCheck = true ∧ goodCheck = true ∧
     dCheck = true ∧ chainCheck = true := by
-  have h : a2Check = true := Certificates.certificate799751
+  have h : a2Check = true := KD.Sp6A2.a2_ok
   simp only [a2Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -83,7 +84,7 @@ theorem zS_mem_Xs (i : Fin 3) : zS ∈ Xs i := Subgroup.subset_closure (by simp)
 
 theorem mem_Xs_of_found (i : Fin 3) {c : List ℕ} {u : H6} (hu : mat6 u = dec6 c)
     (hf : found (a2XTab i) (indexMap (a2XTab i)) c = true) : u ∈ Xs i := by
-  obtain ⟨k, hk, hck⟩ := found_spec hf
+  obtain ⟨k, hk, hck⟩ := CFSG.RankThree.PartTwo.Census.Carrier.G2Three.found_spec hf
   have hmem : c ∈ closureT ((xPairs i).map Prod.fst) := by
     rw [xPairs_map]
     rw [← hck]

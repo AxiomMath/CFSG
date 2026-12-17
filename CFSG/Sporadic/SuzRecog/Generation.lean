@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartOne.KS.PKit
 public import CFSG.RankThree.PartOne.KS.PKitLines
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,14 +38,9 @@ theorem card_centralizer_suzInv {i : ℕ} (hi : i < 2) :
     Nat.card (centralizer ({(⟨suzInv i, suzInv_mem_suzM hi⟩ : suzM)} : Set suzM)) =
       invInnerOrders.getD i 0 := by
   rw [← card_suzM_inf_centralizer (i := i) (by omega)]
-  have h := map_centralizer_subtype suzM (⟨suzInv i, suzInv_mem_suzM hi⟩ : suzM)
+  have h := map_subtype_centralizer suzM (⟨suzInv i, suzInv_mem_suzM hi⟩ : suzM)
   rw [← h]
   exact (card_map_of_injective suzM.subtype_injective).symm
-
-theorem card_centralizer_eq_of_isConj {Y : Type*} [Group Y] {a b : Y} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set Y)) = Nat.card (centralizer ({b} : Set Y)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact CFSG.Sporadic.Co1Block.card_centralizer_equiv (MulAut.conj c) a
 
 theorem exists_involution_classes_suz {Y : Type*} [Group Y] (e : Y ≃* suzM) :
     ∃ a b : Y, (∀ y : Y, orderOf y = 2 → IsConj a y ∨ IsConj b y) ∧ ¬ IsConj a b ∧
@@ -74,7 +70,7 @@ theorem exists_involution_classes_suz {Y : Type*} [Group Y] (e : Y ≃* suzM) :
     rcases suzM_conj_cases (e y).2 h2 with ⟨m, hm, he⟩ | ⟨m, hm, he⟩
     · exact Or.inr (hconj hm he)
     · exact Or.inl (hconj hm he)
-  · have := card_centralizer_eq_of_isConj h
+  · have := Subgroup.card_centralizer_of_isConj h
     rw [hCa, hCb] at this
     norm_num at this
 

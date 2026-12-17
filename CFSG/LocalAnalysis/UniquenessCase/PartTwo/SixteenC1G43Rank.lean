@@ -50,7 +50,7 @@ theorem s16c1G43_rank {D : Data G} (h42 : R16_42 D) {V L : Subgroup G} {hV : IsE
     rw [E3.mQuot_add hX₀A hAg, hmQA]
     exact Nat.add_comm _ _
   have hrel : X₀.relIndex A = Nat.card (barSub ⊥ V hV A) :=
-    s16c1G44_relIndex_inf_preBarSub_eq_card_barSub (V₀ := ⊥) (V := V) (hV := hV) hAM hA_stab
+    s16c1_relIndex_inf_preBarSub_eq_card_barSub (V₀ := ⊥) (V := V) (hV := hV) hAM hA_stab
   have hcard : Nat.card (barSub ⊥ V hV A) = 2 ^ E3.mQuot A X₀ := by
     rw [← hrel, E3.relIndex_eq_two_pow hA2 X₀]
   have hik : i + E3.mQuot A X₀ ≤ 4 := by

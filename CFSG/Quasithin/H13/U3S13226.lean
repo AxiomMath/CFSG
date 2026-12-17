@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1344A
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -41,15 +42,6 @@ theorem k4_card_mul_lt : ∀ f : Fin 8 → Bool, (∀ i : Fin 8, 4 ≤ (i : ℕ)
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-theorem s134_elemAbelian_V (S : A6.Setting134 G T L V) : IsElemAbelian 2 V := by
-  refine ⟨⟨⟨fun a b => S.frame.ψ.injective (by rw [map_mul, map_mul, mul_comm])⟩⟩,
-    fun x hx => ?_⟩
-  have h : (⟨x, hx⟩ : ↥V) ^ 2 = 1 := by
-    apply S.frame.ψ.injective
-    rw [map_pow, map_one]
-    exact Subtype.ext (sq_P6 _)
-  simpa using congrArg Subtype.val h
-
 theorem s134_V_le_r1Of (S : A6.Setting134 G T L V) : V ≤ r1Of T L V := by
   intro v hv
   refine (s134_mem_r1Of_iff S).2 ⟨S.V_le_T hv, fun hx => ?_⟩
@@ -85,7 +77,7 @@ theorem s134_card_coords (S : A6.Setting134 G T L V) {A : Subgroup G}
     decide_eq_true_iff
   refine ⟨f, hf, ?_, ?_⟩
   ·
-    rw [← card_autOn_eq_relIndex hAN]
+    rw [← AutOn.card_autOn_eq_relIndex hAN]
     set X := (A.subgroupOf (normalizer (V : Set G))).map S.frame.ρ with hX
     have h1 : Nat.card ↥(autOn A V) = Nat.card ↥X :=
       Nat.card_congr (mapMulEquivOfKer (conjAct V) S.frame.ρ (s134_conjAct_eq_one_iff_rho S)
@@ -169,7 +161,7 @@ theorem s134_relIndex_mul_card_lt (S : A6.Setting134 G T L V) {A : Subgroup G}
   · by_contra hfi
     obtain ⟨a, ha, hρ⟩ := (hf i).1 (Bool.not_eq_false _ ▸ hfi)
     exact h4 i hi (hρ ▸ hAK a ha)
-  · obtain ⟨x, hxA, hxC⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+  · obtain ⟨x, hxA, hxC⟩ := not_le_iff_exists_mem_notMem.1 hA
     obtain ⟨i, hi⟩ := hsurj _ (hK4x _ (hAK ⟨x, hAN hxA⟩ hxA))
     refine ⟨i, fun h0i => hxC ?_, (hf i).2 ⟨⟨x, hAN hxA⟩, hxA, hi.symm⟩⟩
     rw [h0i, h0] at hi
@@ -191,7 +183,7 @@ theorem s134_lemma13_2_2_six (S : A6.Setting134 G T L V) :
   have hge := s134_relIndex_mul_card_le S hAN hAK
   rw [S.card_V] at hle
   obtain ⟨-, hpr, hsub, hVJ, -⟩ := B24_three hV hVR hA (by rw [S.card_V]; omega)
-  refine ⟨hpr, hsub, hVJ.trans (((B2F.omegaOneCenterOf_le_centerOf _).trans inf_le_left).trans
+  refine ⟨hpr, hsub, hVJ.trans (((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_left).trans
     (iSup₂_le fun A' hA' => le_iSup₂_of_le A' (hsub A' hA') le_rfl))⟩
 
 theorem s134_pCoreOf_LT_le (S : A6.Setting134 G T L V) :
@@ -211,13 +203,13 @@ theorem s134_pCoreOf_LT_le (S : A6.Setting134 G T L V) :
 theorem s134_cT (S : A6.Setting134 G T L V) :
     T ⊓ centralizer (V : Set G) = pCoreOf 2 (L ⊔ T) := by
   have hOV : pCoreOf 2 L ≤ centralizer (V : Set G) :=
-    (A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (s134_pCoreOf_LT_le S)
+    (pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (s134_pCoreOf_LT_le S)
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp S.h13.faithful.1.2.1
   have hCo := centralizer_le_o2Z_of_isA6On S.frame.L_le hOV S.fsu.quasisimple (s134_isA6On S)
   have hZ : ∀ c ∈ L ⊓ centralizer (V : Set G), ∀ l ∈ L, c * l * c⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
     fun c hc l hl => (A6.mem_o2Z_iff.1 (hCo hc)).2 l hl
   have hOT : pCoreOf 2 L ≤ T :=
-    (A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+    (pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
   refine A6.inf_centralizer_eq_pCoreOf S.h13.sylow.1
     (pCoreOf_le_of_sylow S.h13.sylow le_sup_right) S.frame.L_le S.frame.T_le
     (s134_pCoreOf_LT_le S) fun l hl t ht => hOT ?_
@@ -248,5 +240,21 @@ theorem s134_thompsonJ_r1Of_eq (S : A6.Setting134 G T L V)
   rw [← s134_cT S]
   exact thompsonJ_eq_of_le (le_inf ((iSup₂_le fun _ hA => hA.1).trans (r1Of_le_T T L V))
     (s134_thompsonJ_r1Of_le S hT6)) (s134_cT_le_r1Of S)
+
+end CFSG.Quasithin.H13.U3
+
+end
+
+namespace CFSG.Quasithin.H13.U3
+open Subgroup
+open CFSG.Quasithin
+open CFSG.Quasithin.H13.A6
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G}
+
+public theorem s134_comm_V (S : A6.Setting134 G T L V) {a b : G} (ha : a ∈ V) (hb : b ∈ V) :
+    a * b = b * a := by
+  have h := congrArg Subtype.val ((s134_elemAbelian_V S).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
+  simpa using h
 
 end CFSG.Quasithin.H13.U3

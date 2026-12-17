@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43Y
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43B
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43Case1
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GDescent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding CFSG.ABGLo
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T u3ZT u3U0 U3LineWC)
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M : Subgroup G} {x : G} {J : Subgroup G}
-
-theorem a10_mem_normalizer_of_conj {Z : Type} [Group Z] {H : Subgroup Z} {a : Z}
-    (h1 : ∀ h ∈ H, a * h * a⁻¹ ∈ H) (h2 : ∀ h ∈ H, a⁻¹ * h * a ∈ H) :
-    a ∈ Subgroup.normalizer (H : Set Z) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨h1 h, fun hh => ?_⟩
-  have := h2 _ hh
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem a10_pi_mem_normalizer {Y : Subgroup G} {g : G} (hgM : g ∈ M)
@@ -40,7 +32,7 @@ theorem a10_pi_mem_normalizer {Y : Subgroup G} {g : G} (hgM : g ∈ M)
     obtain ⟨z, hz, rfl⟩ := hw
     refine ⟨⟨c, hcM⟩ * z * ⟨c, hcM⟩⁻¹, ?_, by simp⟩
     exact (Subgroup.mem_normalizer_iff.1 hc (z : G)).1 hz
-  refine a10_mem_normalizer_of_conj (key g hgM hg) (fun w hw => ?_)
+  refine mem_normalizer_of_conj' (key g hgM hg) (fun w hw => ?_)
   have h2 := key g⁻¹ (inv_mem hgM) hginv w hw
   have e : (⟨g⁻¹, inv_mem hgM⟩ : ↥M) = (⟨g, hgM⟩ : ↥M)⁻¹ := rfl
   rw [e, map_inv, inv_inv] at h2

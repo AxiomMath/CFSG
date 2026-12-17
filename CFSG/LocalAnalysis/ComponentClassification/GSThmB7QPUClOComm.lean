@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOCommA
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOInnerNF
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOMinA
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -65,7 +66,7 @@ theorem kappa_scalar_on_block {K : Type} [Field K] [Finite K] (hK : ringChar K �
   have hτ : g.val.right = 1 := by
     have hfa : ∀ x : K, x ≠ 1 → g.val.right (2 * x ^ 2 - 1) = 2 * x ^ 2 - 1 := by
       intro x hx1
-      obtain ⟨y, z, hyz⟩ := exists_sq_add_sq_eq hK (1 - x ^ 2)
+      obtain ⟨y, z, hyz⟩ := exists_sq_add_sq hK (1 - x ^ 2)
       set v : Fin d → K := x • Pi.single a 1 + y • Pi.single b 1 + z • Pi.single c 1 with hv
       have hva : v a = x := by
         simp [hv, Ne.symm hba, Ne.symm hca]
@@ -253,7 +254,7 @@ theorem kappa_scalar_on_block {K : Type} [Field K] [Finite K] (hK : ringChar K �
         (by rw [← hwab, hwi])
     have hm : (w a - w i) * (w a)⁻¹ ≠ 0 :=
       mul_ne_zero (sub_ne_zero.2 (Ne.symm hwi)) (inv_ne_zero (hw a))
-    obtain ⟨β, γ, hβγ⟩ := exists_sq_add_sq_eq hK ((w a - w i) * (w a)⁻¹)
+    obtain ⟨β, γ, hβγ⟩ := exists_sq_add_sq hK ((w a - w i) * (w a)⁻¹)
     have hβγ' : w a * (β ^ 2 + γ ^ 2) = w a - w i := by
       have hinv : w a * (w a)⁻¹ = 1 := mul_inv_cancel₀ (hw a)
       linear_combination (w a) * hβγ + (w a - w i) * hinv

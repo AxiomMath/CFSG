@@ -125,14 +125,14 @@ theorem e7_twisted_derived (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) (h3 : 3 < p 
     refine mem_fixedPointsIn.2 ⟨by rw [hMeq]; exact hnorm, ?_⟩
     rw [hφapp, map_mul, map_mul, map_inv, hFy, hvF]
   have hMG : M ≤ adjointGroup .E7 k :=
-    sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
   have hCY : ∀ J' : Set.range D.classOrbit,
       ((D.withOrbit J').orbitGroup).map (MulAut.conj u).toMonoidHom ≤ G.map φ := by
     intro J'
     set C := (D.withOrbit J').orbitGroup with hC
     have hCXh : C ≤ Xh := by
       rw [← hX]
-      exact CFSG.ClassicalInvolution.isSubnormal_le (orbitGroup_isSubnormal D J')
+      exact IsSubnormal.le (orbitGroup_isSubnormal D J')
     have hperf : ⁅C, C⁆ = C := by
       rcases orbitGroup_eq_bot_or_isQuasisimple D h3D J' with hbot | hqs
       · have hbot' : C = ⊥ := hbot

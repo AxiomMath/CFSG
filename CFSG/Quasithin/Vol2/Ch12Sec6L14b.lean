@@ -20,20 +20,6 @@ section Images
 
 variable {G : Type} [Group G] {U : Subgroup G}
 
-theorem autOn_sup_eq {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (U : Set G))
-    (hB : B ≤ Subgroup.normalizer (U : Set G)) : autOn (A ⊔ B) U = autOn A U ⊔ autOn B U := by
-  unfold autOn
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-
-theorem autOn_le_normalizer {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    autOn A U ≤ Subgroup.normalizer (autOn B U : Set (MulAut ↥U)) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨fun hb => InternalSec.autOn_normal_of hAB a ha b hb, fun hb => ?_⟩
-  have := InternalSec.autOn_normal_of hAB a⁻¹ ((autOn A U).inv_mem ha) _ hb
-  rwa [show a⁻¹ * (a * b * a⁻¹) * a⁻¹⁻¹ = b by group] at this
-
 theorem autOn_perfect {H : Subgroup G} (hHU : H ≤ Subgroup.normalizer (U : Set G))
     (hH : ⁅H, H⁆ = H) : ⁅autOn H U, autOn H U⁆ = autOn H U := by
   have : Group.IsPerfect ↥H := Subgroup.isPerfect_iff.mpr hH
@@ -90,9 +76,9 @@ theorem mem_centralizer_Usec_iff (hD7 : Lemma12_6_13) {F : Frame126 T L V} {v : 
   obtain ⟨⟨-, hO⟩, -, -⟩ := hD7 G T L V F v Kv S hC
   have hSK : S ≤ Subgroup.normalizer (Kv : Set G) := hC.sylow.1.trans hC.normal
   have hsub : IsSubnormal Kv (Kv ⊔ S) :=
-    A4.subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       (Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hSK))
-  rw [← mem_pCoreOf_iff]
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   constructor
   · intro hk
     have hkO : (k : G) ∈ pCoreOf 2 (Kv ⊔ S) := by

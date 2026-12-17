@@ -11,18 +11,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho q : G}
 
-omit [Finite G] in
-private lemma fzc_sy3_z_mem_fourGrp : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma fzc_sy3_x₁_mem_base : x₁ ∈ baseGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma fzc_sy3_x₂_mem_base : x₂ ∈ baseGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
 theorem fzc_sy3_a_x (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ x₂ lam rho)
     (hK : twoCore t = zpowers q) (hq4 : orderOf q = 4) (hqt : q ^ 2 = t)
     (ht : t ∈ fzP t x₁ x₂ rho) {a : G} (ha : a ∈ fzP t x₁ x₂ rho)
@@ -60,7 +48,7 @@ theorem fzc_sy3_a_x (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ 
     have h1 : q⁻¹ * (q⁻¹ * a * q) * q = e ^ 2 * a := by
       rw [hqe]
       have hqec : q⁻¹ * e * q = e := by
-        have hcomm : q * e = e * q := fzc_sy3_q_comm_W h hK e (mem_sup_right heE)
+        have hcomm : q * e = e * q := fzc_sy3_q_comm_W h hK e (Subgroup.mem_sup_right heE)
         calc q⁻¹ * e * q = q⁻¹ * (q * e) := by rw [hcomm]; group
           _ = e := by group
       calc q⁻¹ * (e * a) * q = (q⁻¹ * e * q) * (q⁻¹ * a * q) := by group
@@ -81,19 +69,19 @@ theorem fzc_sy3_a_x (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ 
       rw [h']; group
     rw [h3, h2]
   have hg1 : a * x₁ * a⁻¹ * x₁⁻¹ ∈ fourGrp x₁ x₂ :=
-    fzc_sy3_R_E h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) x₁ fzc_sy3_x₁_mem_base
+    fzc_sy3_R_E h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) x₁ FzCSy3bStr.fzc_sy3_h_x1_mem
   have hg2 : a * x₂ * a⁻¹ * x₂⁻¹ ∈ fourGrp x₁ x₂ :=
-    fzc_sy3_R_E h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) x₂ fzc_sy3_x₂_mem_base
+    fzc_sy3_R_E h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) x₂ FzCSy3bStr.fzc_sy3_h_x2_mem
   have hgs : a * x₂ * a⁻¹ * x₂⁻¹ = lam * (a * x₁ * a⁻¹ * x₁⁻¹) * lam⁻¹ := by
     have hdW' : lam * a * lam⁻¹ * a⁻¹ ∈ baseGrp x₁ x₂ ⊔ zpowers t :=
       fzc_sy3_lam_a_Wp h hq hK hq4 hqt ht ha hat
     have hdW : lam * a * lam⁻¹ * a⁻¹ ∈ ctxW t x₁ x₂ := fzc_sy3_Wp_le_W h hdW'
     have hax2W : a * x₂ * a⁻¹ ∈ ctxW t x₁ x₂ :=
       Subgroup.mem_sup_right (fzc_sy3_R_nrm_E h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) x₂
-        fzc_sy3_x₂_mem_base)
+        FzCSy3bStr.fzc_sy3_h_x2_mem)
     have hcomm : (lam * a * lam⁻¹ * a⁻¹) * (a * x₂ * a⁻¹) =
         (a * x₂ * a⁻¹) * (lam * a * lam⁻¹ * a⁻¹) :=
-      fzc_sy2_W_comm h _ hdW _ hax2W
+      S4A.p2_commW h _ hdW _ hax2W
     have h1 : lam * (a * x₁ * a⁻¹ * x₁⁻¹) * lam⁻¹ =
         (lam * a * lam⁻¹) * x₂ * (lam * a * lam⁻¹)⁻¹ * x₂⁻¹ := by
       rw [show lam * (a * x₁ * a⁻¹ * x₁⁻¹) * lam⁻¹ =
@@ -119,7 +107,7 @@ theorem fzc_sy3_a_e0 (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁
   have he0E : a ^ 2 * t ∈ baseGrp x₁ x₂ :=
     fzc_sy3_P_sq h hq hK hq4 hqt ht a ha (fzc_sy3_a_notin h hat)
   have hEab : ∀ u ∈ baseGrp x₁ x₂, ∀ v ∈ baseGrp x₁ x₂, u * v = v * u :=
-    fun u hu v hv => fzc_sy2_W_comm h u (mem_sup_right hu) v (mem_sup_right hv)
+    fun u hu v hv => S4A.p2_commW h u (Subgroup.mem_sup_right hu) v (Subgroup.mem_sup_right hv)
   have htE : ∀ u ∈ baseGrp x₁ x₂, t * u = u * t :=
     fun u hu => S4A.pt_comm_base h t h.hyp.mem_twoCore u hu
   have hz : a * (a ^ 2 * t) * a⁻¹ * (a ^ 2 * t)⁻¹ = (x₁ * x₂) ^ 2 := by
@@ -129,9 +117,9 @@ theorem fzc_sy3_a_e0 (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁
         _ = (a ^ 2 * t) * (x₁ * x₂) ^ 2 := by group
     rw [h1]
     have hzE : (x₁ * x₂) ^ 2 ∈ ctxW t x₁ x₂ :=
-      mem_sup_right (S4A.pt_four_le_base x₁ x₂ fzc_sy3_z_mem_fourGrp)
-    have he0W : a ^ 2 * t ∈ ctxW t x₁ x₂ := mem_sup_right he0E
-    rw [fzc_sy2_W_comm h _ he0W _ hzE]
+      Subgroup.mem_sup_right (S4A.pt_four_le_base x₁ x₂ z3_mem)
+    have he0W : a ^ 2 * t ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right he0E
+    rw [S4A.p2_commW h _ he0W _ hzE]
     group
   set e'' : G := a * (lam * a * lam⁻¹) with he''_def
   have he''E : e'' ∈ baseGrp x₁ x₂ := by
@@ -141,7 +129,7 @@ theorem fzc_sy3_a_e0 (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁
     exact fzc_sy3_R_nrm_E h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) _
       (fzc_sy3_lam_a_E h hq hK hq4 hqt ht ha hat)
   have hfix : a * (lam * e'' * lam⁻¹) * a⁻¹ = e'' := by
-    have hl2 : lam * lam = 1 := fzc_sy3_lam_sq h
+    have hl2 : lam * lam = 1 := S4A.n4_lam_sq h
     have hl2i : lam⁻¹ * lam⁻¹ = 1 := by rw [← mul_inv_rev, hl2, inv_one]
     have h1 : lam * e'' * lam⁻¹ = (lam * a * lam⁻¹) * a := by
       rw [he''_def]

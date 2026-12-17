@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldHost
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +52,7 @@ theorem exists_field_host_component (hcat : L3TwoPowProperFixedCatalog)
       exact (Nat.not_even_iff_odd.mpr hWodd) (even_iff_two_dvd.mpr h2)
   have hKM : SectionRank.IsKGroupCat ↥M :=
     UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hbase.2.2.1 M hMtop
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hbase.2.2.1 M hMtop
   have hs : orderOf (⟨t, htM⟩ : ↥M) = 2 := by
     rw [Subgroup.orderOf_mk]; exact ht2
   set Λ : Subgroup ↥M := P.subgroupOf M with hΛdef
@@ -100,7 +103,7 @@ theorem exists_field_host_component (hcat : L3TwoPowProperFixedCatalog)
       have hΛbEq : Λb = L := by
         have hne : Λb.subgroupOf L ≠ ⊥ := CatalogueBPrimeJoin.pComponent_ne_bot hΛbL'
         obtain ⟨-, -, hsub, -, -⟩ := hΛbL'
-        rcases CFSG.Quasithin.A3.eq_top_or_le_center_of_subnormal hL.1 hsub with htop | hcen
+        rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hL.1 hsub with htop | hcen
         · exact le_antisymm hΛbL (Subgroup.subgroupOf_eq_top.mp htop)
         · exact absurd (le_bot_iff.mp (hcen.trans (le_of_eq hZ))) hne
       exact ⟨htM, L, n, hL, hZ, Or.inl hnm, hLn, Or.inl ⟨hLfix, hΛbEq, hnm⟩⟩
@@ -232,7 +235,7 @@ theorem hom_eq_one_of_field_signalizer (hcat : L3TwoPowProperFixedCatalog)
       rw [← pow_two, ← hxord, pow_orderOf_eq_one]
     have hyord : orderOf (g⁻¹ * x * g) = 2 := by
       rw [show g⁻¹ * x * g = g⁻¹ * x * (g⁻¹)⁻¹ by group,
-        CFSG.BenderGlauberman.orderOf_conj_eq, hxord]
+        Monster.GMS.orderOf_conj_aux, hxord]
     have hy2 : (g⁻¹ * x * g) * (g⁻¹ * x * g) = 1 := by
       rw [← pow_two, ← hyord, pow_orderOf_eq_one]
     obtain ⟨h1, h1M, h1c⟩ :=

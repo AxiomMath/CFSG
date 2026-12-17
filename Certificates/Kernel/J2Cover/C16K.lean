@@ -4,6 +4,7 @@ public import Certificates.Data.J2KJCoverC16
 public import Certificates.Kernel.J2Cover.M22Fold
 public import Certificates.Kernel.Misc.Perm.J2C3A
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Misc.Perm.J2C3A
 
 public section
 
@@ -18,8 +19,6 @@ open CFSG.RankThree.PartTwo.J2Residue.C16
 open CertificateChecks.KernelJ2Cover
 
 open CertificateChecks.KernelMisc.J2C3 (Z hz)
-
-theorem cZ : CnN 315 9 Z := by quickRfl
 
 theorem kConj : Nat.beq (pcomp 315 9 (mask 9) (wordP cWord) Z)
     (pcomp 315 9 (mask 9) (wordP x0Word) (wordP cWord)) = true := by quickRfl

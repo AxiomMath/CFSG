@@ -4,6 +4,9 @@ public import CFSG.Foundations.Basic
 public import CFSG.RankThree.PartOne.KP.CentralCoverThree
 public import Mathlib.Order.CompletePartialOrder
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -212,9 +215,9 @@ theorem E8Datum.commutator_eq_one (h : E8Datum a₁ a₂ a₃ n) (hφ : Function
     exact commutator_eq_of_map_eq hker (by rw [hm₂, hb₃]) hm₃.symm
   have Z22 : ⁅b₂, b₂⁆ ∈ Subgroup.center J := by
     rw [commutatorElement_self]; exact Subgroup.one_mem _
-  rw [commutator_mul_right_of_central Z22, commutatorElement_self, mul_one,
+  rw [commutatorElement_mul_right_of_mem_center Z22, commutatorElement_self, mul_one,
     ← commutatorElement_inv] at E2
-  rw [commutator_mul_right_of_central Z32, ← commutatorElement_inv,
+  rw [commutatorElement_mul_right_of_mem_center Z32, ← commutatorElement_inv,
     ← commutatorElement_inv b₂ b₃] at E3
   rw [← E2, E1, inv_inv] at E3
   have h12 : ⁅b₁, b₂⁆ = 1 := by
@@ -362,12 +365,6 @@ section Subgroup
 
 variable {X : Type*} [Group X]
 
-theorem mul_comm_of_sq_eq_one {E : Subgroup X} (hE2 : ∀ x ∈ E, x ^ 2 = 1) {x y : X} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := by
-  have hinv : ∀ w ∈ E, w⁻¹ = w := fun w hw =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hE2 w hw)
-  rw [← hinv _ (E.mul_mem hx hy), mul_inv_rev, hinv x hx, hinv y hy]
-
 theorem eq_one_of_pow_conj {E : Subgroup X} {n : X} (hn7 : n ^ 7 = 1)
     (hfix : ∀ x ∈ E, n * x * n⁻¹ = x → x = 1) {x : X} (hx : x ∈ E) {k : ℕ} (l : ℕ)
     (hkl : k * l % 7 = 1) (hk : n ^ k * x * (n ^ k)⁻¹ = x) : x = 1 := by
@@ -416,7 +413,7 @@ theorem prod_ne_one_of_normalizer {E : Subgroup X} (hE2 : ∀ x ∈ E, x ^ 2 = 1
         _ = (n * a₁ * n⁻¹) * (n * a₂ * n⁻¹) := by group
         _ = a₂ * (a₁ * a₂) := by rw [← e₃]
         _ = a₁ * (a₂ * a₂) := by
-          rw [← mul_assoc, mul_comm_of_sq_eq_one hE2 ha₂ ha₁, mul_assoc]
+          rw [← mul_assoc, ComponentClassification.FooteLit.commute_of_sq_eq_one hE2 ha₂ ha₁, mul_assoc]
         _ = a₁ := by rw [← pow_two, hE2 a₂ ha₂, mul_one]
     exact h₁ (eq_one_of_pow_conj hn7 hfix ha₁ 5 (by norm_num) e₄)
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
@@ -432,7 +429,7 @@ theorem exists_e8Datum_of_normalizer {E : Subgroup X} (hE2 : ∀ x ∈ E, x ^ 2 
     ∃ a₁ a₂ a₃ m : X, E8Datum a₁ a₂ a₃ m ∧
       ∀ x ∈ E, ∃ i j k : Fin 2, x = a₁ ^ (i : ℕ) * a₂ ^ (j : ℕ) * a₃ ^ (k : ℕ) := by
   have hc : ∀ {x y : X}, x ∈ E → y ∈ E → x * y = y * x := fun hx hy =>
-    mul_comm_of_sq_eq_one hE2 hx hy
+    ComponentClassification.FooteLit.commute_of_sq_eq_one hE2 hx hy
   have : Finite E := Nat.finite_of_card_ne_zero (by omega)
   have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨⟨a₁, ha₁⟩, h₁⟩ := exists_ne (1 : E)
@@ -611,3 +608,38 @@ end Subgroup
 end DoubleCoverLift
 
 end CFSG.RankThree.PartTwo.Sec4.Census
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.PumpT
+open Subgroup
+open CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverLift
+
+public theorem three_le_pRank_of_e8Datum {J X : Type*} [Group J] [Finite J] [Group X] {φ : J →* X}
+    (hφ : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center J) {a₁ a₂ a₃ n : X}
+    (h : E8Datum a₁ a₂ a₃ n) : 3 ≤ CFSG.pRank 2 J := by
+  obtain ⟨b₁, b₂, b₃, hb₁, hb₂, hb₃, s₁, s₂, s₃, c₁₂, c₁₃, c₂₃⟩ := h.exists_lift hφ hker
+  set u : Fin 3 → J := ![b₁, b₂, b₃] with hu
+  have hprod : ∀ v : Fin 3 → Fin 2, (List.ofFn fun i => u i ^ (v i : ℕ)).prod =
+      b₁ ^ (v 0 : ℕ) * b₂ ^ (v 1 : ℕ) * b₃ ^ (v 2 : ℕ) := fun v => by
+    simp [u, List.ofFn_succ, mul_assoc]
+  have hsq : ∀ i, u i ^ 2 = 1 := fun i => by fin_cases i <;> simpa [u]
+  have hcomm : ∀ i j, Commute (u i) (u j) := by
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [u, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val_two] <;>
+      first
+        | exact Commute.refl _ | exact c₁₂ | exact c₁₂.symm | exact c₁₃ | exact c₁₃.symm
+        | exact c₂₃ | exact c₂₃.symm
+  refine le_pRank_two_of_independent u hsq hcomm fun v hv hv1 => ?_
+  rw [hprod] at hv1
+  have himg := congrArg φ hv1
+  simp only [map_mul, map_pow, map_one, hb₁, hb₂, hb₃] at himg
+  refine h.prod_ne_one (v 0) (v 1) (v 2) (fun h0 => hv ?_) himg
+  simp only [Prod.mk.injEq] at h0
+  funext i
+  fin_cases i
+  exacts [h0.1, h0.2.1, h0.2.2]
+
+end CFSG.EvenSporadicStandard.HSStd.PumpT

@@ -22,7 +22,7 @@ theorem s16c15t_rk_le_rkIdx_of_swap {φ : MulAut W} {A B : Subgroup W} (hAB : A 
     rw [ker_commHom, eq_bot_iff, ← hAB]
     intro a ha
     refine ⟨ha.1, ?_⟩
-    have hfix : φ a = a := mem_fixV_zpowers_iff.1 ha.2
+    have hfix : φ a = a := Quasithin.mem_fixV_zpowers_iff_apply.1 ha.2
     rw [← hφ]
     exact ⟨a, ha.1, hfix⟩
   have h1 := rk_map_add_rk_inf_ker (commHom φ) A
@@ -229,7 +229,7 @@ theorem s16c15t_rk_commSub_le_one {A : Subgroup W} {E : Subgroup (MulAut W)}
   have h2 : A ⊓ fixV E ≤ A ⊓ fixV (Subgroup.zpowers e) := by
     refine inf_le_inf_left _ ?_
     intro v hv
-    exact mem_fixV_zpowers_iff.2 (hv e he)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.2 (hv e he)
   have h3 := rk_mono h2
   omega
 
@@ -264,7 +264,7 @@ theorem s16c15t_core (hW : ∀ w : W, w ^ 2 = 1) {F : Fin 3 → Subgroup W}
       have h1 := s16c15t_rk_le_rkIdx_of_swap (hmeet i j hij) hj
       have h2 : fixV E ≤ fixV (Subgroup.zpowers e) := by
         intro v hv
-        exact mem_fixV_zpowers_iff.2 (hv e he)
+        exact Quasithin.mem_fixV_zpowers_iff_apply.2 (hv e he)
       have h3 := rkIdx_anti h2
       have h4 := hrall i
       omega

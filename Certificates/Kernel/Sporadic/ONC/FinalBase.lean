@@ -3,6 +3,9 @@ module
 
 public import CFSG.Certificates.Kernel.ONOut.InvVSound
 public import Certificates.Kernel.Sporadic.ONC.ChainBase
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 @[expose] public section
 
@@ -95,7 +98,7 @@ theorem iterK_eq (f : ℕ → ℕ) : ∀ e x, iterK f e x = f^[e] x
   | 0, _ => rfl
   | e + 1, x => by
     change strictN (iterK f e x) f = _
-    rw [strictN_eq', iterK_eq f e x, Function.iterate_succ_apply']
+    rw [QMdlK.strictN_q, iterK_eq f e x, Function.iterate_succ_apply']
 
 theorem idx_pow {g : J0} {f : ℕ → ℕ} (hf : ∀ x < 245520, idx nPts g x = f x) :
     ∀ e, ∀ x < 245520, idx nPts (g ^ e) x = f^[e] x
@@ -121,14 +124,14 @@ theorem ordOK_of {T : Table} {g : J0} {f : ℕ → ℕ} (hT : Rep nPts T g)
     (hf : ∀ x < 245520, idx nPts g x = f x) {p e : ℕ} (he : 0 < e) (h : ordQ f p e = true) :
     ordOK nPts chainQ T (p, e) = true := by
   unfold ordQ at h
-  rw [bAnd_iff'] at h
+  rw [CFSG.KS.bAnd_iff] at h
   unfold ordOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true']
   refine ⟨⟨he, ?_⟩, ?_⟩
   · rw [fixK_eq hT hf]
     exact h.1
   · rw [fixK_eq hT hf]
-    exact notB_true h.2
+    exact MaxD2.bnot_e h.2
 
 theorem idx_a {x : ℕ} (hx : x < 245520) : idx nPts ga0 x = aQ x := by
   rw [← rep_ga0 x hx, alpha_ap hx]

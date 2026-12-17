@@ -34,14 +34,14 @@ theorem sup_eq_sup_Rv (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_4
   have hXV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hRvY := Rv_le_centralizerSection hD2 hC
   have hRT : Rv T L v ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_Tv h1222 F hH hv hβ)).trans inf_le_left
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_Tv h1222 F hH hv hβ)).trans inf_le_left
   have hRX : Rv T L v ≤ L ⊔ T := (pCoreOf_le 2 _).trans inf_le_left
   have hQR : ¬ Rv T L v ≤ Qv T V := by
     intro h
     apply hN
     rw [le_antisymm h (Qv_le_Rv h1222 hH hv)]
     exact normalizer_Qv_le_M h331 h1222 hH
-  obtain ⟨r, hr, hrQ⟩ := IsConcreteLE.not_le_iff_exists.1 hQR
+  obtain ⟨r, hr, hrQ⟩ := not_le_iff_exists_mem_notMem.1 hQR
   obtain ⟨σ, hσ, hσ1⟩ := actsAs_of_mem_centralizerSection h1222 F hH hv hβ (hRvY hr)
   have hrσ : ActsAs F r (Equiv.swap 0 1) := by
     rcases hσ1 with rfl | rfl

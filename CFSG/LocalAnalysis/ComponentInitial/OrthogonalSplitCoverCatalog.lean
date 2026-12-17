@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverTorus
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverLift
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigherField
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeFixedCommutator
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -173,7 +174,7 @@ theorem ker_eq_bot_of_catalog (hr : 4 ≤ r) (hK : 3 ≤ Nat.card K) (hθ : Func
   have : Finite (orthElementaryGroup (quadPlus r K)) := finite_orthElementaryGroup
   obtain ⟨c, hc0, hc1⟩ := LinearCover.exists_ne_zero_ne_one_of_three_le hK
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hr3
+    ClassicalModels.specialLinear_isPerfect_of_three_le hr3
   set R := (leviSL r K hr3).range with hR
   have : Group.IsPerfect R := Group.IsPerfect.range _
   set F := leviLift θ R with hF
@@ -246,7 +247,7 @@ theorem ker_eq_bot_of_catalog (hr : 4 ≤ r) (hK : 3 ≤ Nat.card K) (hθ : Func
   set D := coprimeCommutator (⊤ : Subgroup Kˣ) (Additive M) with hD
   set Cf := coprimeFixed (⊤ : Subgroup Kˣ) (Additive M) with hCf
   obtain ⟨s₀, hs₀⟩ : ∃ s : Kˣ, (s : K) * s ≠ 1 :=
-    ⟨Units.mk0 c hc0, LinearCover.mul_self_ne_one hc1⟩
+    ⟨Units.mk0 c hc0, mul_self_ne_one_of_ne_one hc1⟩
   have hfix_ker : ∀ x : Additive M, x ∈ Cf → θ (x.toMul : E) = 1 := by
     intro x hx
     have h : act s₀ x.toMul = x.toMul := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Harada80.Singular
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ private theorem pointStabilizer_fix {a : V} (ha0 : a ≠ 0) {s : Gom Q}
   obtain ⟨c, hc⟩ := mem_pointStabilizer.mp hs
   have hcne : c ≠ 0 := Gom.ne_zero_of_app_eq_smul ha0 hc
   have hc1 : c = 1 := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one c with h0 | h1
+    rcases zmod2_cases c with h0 | h1
     · exact absurd h0 hcne
     · exact h1
   have hsa : s.app a = a := by rw [hc, hc1, one_smul]
@@ -447,7 +448,7 @@ private theorem mem_center_exists_mul (hE : EvenCase J m) {u : ↥(blockU J)} (h
       rcases S.m_eq with h | h <;> omega) hu
       (imgCore_isRootElt (S := S) hE.toBlockCase hu1 hu hw hZ) hEne hNE).mp hfixa
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hspan_a
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one c with hc0 | hc1
+  rcases zmod2_cases c with hc0 | hc1
   · left
     rw [hc0, zero_smul] at hc
     exact (S.vec_eq_zero_iff hZ).mp hc.symm

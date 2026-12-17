@@ -76,6 +76,8 @@ public import TauCeti.GroupTheory.DerivedCentralQuotient
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Levi
 public import TauCeti.LinearAlgebra.SymplecticGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 
 public section
 
@@ -118,28 +120,6 @@ theorem pRank_le_pRank_top {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Pr
     (H : Subgroup X) : CFSG.pRank p H ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
   exact CFSG.RankThreeEvenClassification.Helpers.pRank_mono p hp le_top
-
-theorem pRank_quotient_pCore_two {G : Type*} [Group G] [Finite G] (hO2 : pCore 2 G ≠ ⊥)
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.Open.pRank p (⊤ : Subgroup (G ⧸ pCore 2 G)) = localRank p G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 (pCore 2 G) := pCore_isPGroup
-  obtain ⟨k, hk⟩ := h2.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hk
-    exact hO2 (Subgroup.eq_bot_of_card_eq _ hk)
-  have hpN : ¬ p ∣ Nat.card (pCore 2 G) := by
-    rw [hk]
-    intro h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-  have heven : Even (Nat.card (pCore 2 G)) := by
-    rw [hk]
-    exact (Nat.even_pow' hk0).mpr even_two
-  have : (pCore 2 G).Normal := pCore_normal
-  obtain ⟨h1, h2⟩ := CFSG.RankThree.Classical2.localRank_eq_pRank_of_even hp hp2 (pCore 2 G) hpN
-    heven
-  exact (h1.trans h2).symm
 
 section Three
 

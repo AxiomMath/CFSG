@@ -18,7 +18,6 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface
 public import CFSG.LargeExtraspecial.OfFStar
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
@@ -35,10 +34,11 @@ public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.Models.Transport
 public import CFSG.Sporadic.ThSchreier.Perfect
 public import CFSG.Sporadic.ThSchreier.Rigidity
-public import Certificates.Certificate10091Base
 import CFSG.CGT.Timmesfeld75.Statements
 import CFSG.LocalAnalysis.RankThreeUC.CatalogClosureOddBasic
 import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -113,9 +113,9 @@ private theorem twistedGroup_witness
   let φ : Multiplicative (K × ZMod 3) →* twistedGroup σ :=
     MonoidHom.mk' (fun p => slShort σ hσ (sl2Upper p.toAdd.1) * xT p.toAdd.2) fun p q => by
       show slShort σ hσ (sl2Upper (p.toAdd.1 + q.toAdd.1)) * xT (p.toAdd.2 + q.toAdd.2) = _
-      rw [CFSG.GH74.GLS.Stage2.Bender.Thm1.un_sl2Upper_add, map_mul, hxT]
-      exact WitG2.mul_mul_aux _ _ _ _ (hcT _ _).eq.symm
-  have hneg : (-1 : SL(2, K)) ≠ 1 := fun h => WitD4.two_ne_zero_of_charThree (K := K) (by
+      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.sl2Upper_add', map_mul, hxT]
+      exact comm_helper _ _ _ _ (hcT _ _).eq.symm
+  have hneg : (-1 : SL(2, K)) ≠ 1 := fun h => two_ne_zero_of_charThree (F := K) (by
     have h00 := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
     simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
       Matrix.neg_apply, Matrix.one_apply_eq] at h00
@@ -136,10 +136,10 @@ private theorem twistedGroup_witness
     have hc : p.toAdd.1 = 0 := by
       have h := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0)
         (slShort_injective hσ ((map_mul _ _ _).trans (hu.eq.trans (map_mul _ _ _).symm)))
-      simpa [coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply, Fin.sum_univ_two] using h
+      simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply, Fin.sum_univ_two] using h
     have hu0 : sl2Upper (0 : K) = 1 := by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [coe_sl2Upper]
+      fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     rw [hc, hu0, map_one, one_mul] at hp'
     have h3 : xPar (rootOperatorFamily d4) θ₄ (ι p.toAdd.2) =
         xPar (rootOperatorFamily d4) θ₄ 0 :=

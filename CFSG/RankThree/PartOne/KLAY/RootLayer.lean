@@ -19,7 +19,7 @@ theorem RootLayer.of_layerD {Γ : Type} [Group Γ] [Finite Γ] {p n : ℕ} (hp :
     (hpn : p ∣ n) : RootLayer Γ p u n := by
   classical
   set C : Subgroup Γ := Subgroup.centralizer ({u} : Set Γ) with hC
-  have hperf : Group.IsPerfect ↥R := hD ▸ isPerfect_inSubgroup_perfectResidual _
+  have hperf : Group.IsPerfect ↥R := hD ▸ PartTwo.Sec8.Item87Proof.isPerfect_residual _
   have hRC : R ≤ C := by
     rw [← hD]
     exact Subgroup.map_subtype_le _

@@ -155,7 +155,7 @@ theorem g_commutes_te6Inv3 (c : UCtx3 5 (conjClass3 K) K z) (nd : UNodes3 c)
       suMat (te6Inv 3 1) * (g : Matrix (Fin 6) (Fin 6) (GaloisField 3 2)) := by
   classical
   have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 := card_gf9
-  have hvz : v * z * v⁻¹ = z := partner_involution_commutes3 c.hz hv hNK
+  have hvz : v * z * v⁻¹ = z := Q3W.fix_of_stdpair3 c.hz hv hNK
   have hw0 : Θ (te6Inv 3 1) = nd.w 0 := map_te6Inv_eq3 hΘ
   have hvw : v * nd.w 0 * v⁻¹ = nd.w 0 := by
     have h1 : v * (z * nd.w 0) = (z * nd.w 0) * v :=
@@ -298,7 +298,7 @@ theorem te6NotGraphField3_of_productP1 (hP : Q3TC.ProductP1Input3) [IsSimpleGrou
     have hlin := X.stdPair_model hKx hN hR_K hR_N hKimg hNimg pKN
     have hcKL : Commutes R_K R_L := (X.commutes_iff_fund hKx hLx hR_K hKimg hLimg).mp hKL
     have hcLN : ¬ Commutes R_L R_N := fun h =>
-      hnc ((X.commutes_iff_fund hN hLx hR_N hNimg hLimg).mpr (Gaps.commutes_symm h))
+      hnc ((X.commutes_iff_fund hN hLx hR_N hNimg hLimg).mpr (Commutes.symm h))
     have hneLN : R_L ≠ R_N := by
       intro h
       obtain ⟨W, hW⟩ := hlin

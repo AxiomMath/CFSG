@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryNorm
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinSp4
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisAutClass
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,21 +20,11 @@ section Aut
 
 variable {X : Type*} [Group X]
 
-theorem aut_mul_conj (σ : MulAut X) (x : X) :
-    σ * MulAut.conj x = MulAut.conj (σ x) * σ := by
-  ext y
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
 theorem conj_inv_mul_conj_mul_conj (σ : MulAut X) (e j : X) (hj : j = e * (σ e)⁻¹) :
     (MulAut.conj e)⁻¹ * (MulAut.conj j * σ) * MulAut.conj e = σ := by
   rw [mul_assoc, mul_assoc, aut_mul_conj, ← mul_assoc (MulAut.conj j), ← map_mul, ← map_inv,
     ← mul_assoc, ← map_mul, hj]
   simp
-
-theorem conj_mul_sq (σ : MulAut X) (j : X) :
-    (MulAut.conj j * σ) ^ 2 = MulAut.conj (j * σ j) * σ ^ 2 := by
-  rw [pow_two, pow_two, mul_assoc, ← mul_assoc σ, aut_mul_conj, map_mul]
-  simp only [mul_assoc]
 
 end Aut
 
@@ -622,3 +614,19 @@ theorem symplectic_normalizer_quotient_field_involution_representative {G : Type
 
 end CFSG.LocalAnalysis.SymplecticFourStandard
 
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Sp4
+open Subgroup
+open CFSG.LocalAnalysis.SymplecticFourStandard
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {K : Type} [Field K] [CharP K 2] [Finite K] {m : ℕ}
+
+public theorem frob_mem_unipotent (m : ℕ) :
+    ∀ s ∈ antiUnipotent K, (frobAut K ^ m) s ∈ antiUnipotent K := by
+  rintro _ ⟨a, b, c, d, rfl⟩
+  rw [FieldInvolution.frobAut_pow_uElt]
+  exact uElt_mem_antiUnipotent _ _ _ _
+
+end CFSG.LocalAnalysis.EvenBN.Sp4

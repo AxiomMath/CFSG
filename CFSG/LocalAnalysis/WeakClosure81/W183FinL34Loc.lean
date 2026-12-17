@@ -52,15 +52,6 @@ private theorem w183finL34_repN_r1 : RepN r1N r₁ := by
   rw [r1_eq]
   exact repN_wN r1W
 
-theorem r1_sq : r₁ * r₁ = 1 :=
-  (RepN.eq_iff (w183finL34_repN_r1.comp w183finL34_repN_r1) RepN.one).1 r1_sq_N
-
-theorem r1_ne_one : r₁ ≠ 1 := by
-  intro h
-  have h' : eqN r1N idN = true := (RepN.eq_iff w183finL34_repN_r1 RepN.one).2 h
-  rw [r1_ne_N] at h'
-  exact Bool.false_ne_true h'
-
 theorem wordPerm_mem_c1 {w : List ℕ} (hw : w ∈ c1W) : wordPerm w ∈ C₁ := by
   refine Subgroup.mem_inf.2 ⟨?_, wordPerm_mem w⟩
   rw [Subgroup.mem_centralizer_singleton_iff]

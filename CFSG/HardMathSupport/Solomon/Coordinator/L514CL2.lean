@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L514CRank
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514CSize
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514CL2Arith
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514CL2U32
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,19 +19,6 @@ theorem l514c_isL3Raw {r : ℕ} {Y : Type} [Group Y] (h : IsL3Eps r Y) : IsL3Raw
   rcases h with ⟨-, h⟩ | ⟨-, h⟩
   · exact Or.inl h
   · exact Or.inr h
-
-theorem l514c_center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have : e z ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    apply e.symm.injective
-    simp [hz (e.symm g)]
-  rw [h, Subgroup.mem_bot] at this
-  simpa using this
 
 theorem l514c_center_eq_bot {r : ℕ} {Y : Type} [Group Y] (h : IsL3Eps r Y) :
     Subgroup.center Y = ⊥ := by
@@ -55,7 +44,7 @@ theorem l514c_center_eq_bot {r : ℕ} {Y : Type} [Group Y] (h : IsL3Eps r Y) :
     subst hr2
     rcases h with ⟨hmod, -⟩ | ⟨-, F, hF, hFin, hcard, ⟨e⟩⟩
     · omega
-    · exact l514c_center_eq_bot_of_mulEquiv e
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv e
         (l514c_center_statedProj_su_two (by rw [hcard]; norm_num))
 
 theorem l514c_card_psl2 {F : Type} [Field F] [Finite F] :

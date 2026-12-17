@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenComponentKernelFi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSimpleComponentRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKQuotFix
 public import CFSG.Quasithin.EmptyFaithful.S153G93DCovG2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,7 +28,7 @@ theorem s168e3_false_of_g2_component_of_s1
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
   have hPSU : IsPSU 3 3 1 ↥H := s168e3_g2_isPSU hN
   have hsimple : IsSimpleGroup ↥H :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hPSU
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hPSU
   obtain ⟨Q, hQc, hQf, q, ρ, hqsurj, hqker, hρinj, heq, hNq, hcentH, hRanks, hsig, hM3,
     hbar3⟩ := s168e3_g2_quotient_data c hcomp hN hs
   obtain ⟨ψ, hψ⟩ := exists_barLift_of_hyp125 c.setting.hyp16.hyp125
@@ -59,7 +60,7 @@ theorem s168e3_false_of_g2_component_of_s1
     CFSG.Quasithin.A3.isQuasisimple_iff_open.mp hCcomp.1
   obtain ⟨eBar, -⟩ := uc22p22l_barImage_equiv hKcal
   have hcenterImage : (Subgroup.center (Bar2 K)).map eBar.toMonoidHom =
-      Subgroup.center C := CFSG.ASVolI.ChA.map_center_equiv eBar
+      Subgroup.center C := center_map_mulEquiv eBar
   have eCquot : (C ⧸ Subgroup.center C) ≃* ↥H :=
     ((QuotientGroup.congr (Subgroup.center (Bar2 K)) (Subgroup.center C) eBar
       hcenterImage).symm).trans eK
@@ -106,7 +107,7 @@ theorem s168e3_false_of_g2_component
   let H : Subgroup (MulAut (Vtil V₀ V hV)) := lBar V₀ V hV L
   have hPSU : IsPSU 3 3 1 ↥H := s168e3_g2_isPSU hN
   have hsimple : IsSimpleGroup ↥H :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hPSU
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hPSU
   have hs : s15 D.M V₀ V hV L = 1 :=
     s15_eq_one_of_simple_component_of_two_rank_centerbot c hcomp hsimple
       (by rw [CFSG.Quasithin.pRank_three_psu33 hPSU])

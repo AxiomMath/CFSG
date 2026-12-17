@@ -14,6 +14,7 @@ public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaFou
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.CountingFpf
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.Fi22Five
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -42,7 +43,7 @@ theorem center_eq_bot_of_not_sq_dvd {p : ℕ} (hp : p.Prime) {Y : Type*} [Group 
     (hsq : ¬ p ^ 2 ∣ Nat.card (Y ⧸ Subgroup.center Y)) : Subgroup.center Y = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   by_contra hne
-  have hpg := isPGroup_center_of_glaPPrimeCore_eq_bot hp hO
+  have hpg := HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p (prime_dvd_card_of_isPGroup hp hpg hne)
   have hz1 : (z : Y) ≠ 1 := by
     intro h
@@ -166,7 +167,7 @@ theorem inputSchurFiveSeven_holds : Prop1116Design.InputSchurFiveSeven := by
   apply not_sq_dvd_sixty_or_168 hp hp2
   rcases hcases with hA5 | h7
   · obtain ⟨f⟩ := hA5
-    exact Or.inl ((Nat.card_congr f.toEquiv).trans Prop1116Design.card_alt_five)
+    exact Or.inl ((Nat.card_congr f.toEquiv).trans card_alternatingGroup_fin_five)
   · exact Or.inr (Prop1116Design.card_statedProj_two_seven h7)
 
 theorem nonempty_statedProj_zmod_two {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -217,7 +218,7 @@ theorem center_eq_bot_of_lieModel_omega (hGA : GriessAllModelsStatement) {p : �
   rw [torsBound_omega_two hp hp2 ht m] at hle
   by_contra hne
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p
-    (prime_dvd_card_of_isPGroup hp (isPGroup_center_of_glaPPrimeCore_eq_bot hp hO) hne)
+    (prime_dvd_card_of_isPGroup hp (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO) hne)
   have hz1 : z ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hz
@@ -287,7 +288,7 @@ theorem inputPiCenter_of_griess (hGA : GriessAllModelsStatement) :
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hdvd := card_center_dvd_of_isAltType hq ⟨e⟩
     rw [ite_eq_left (Or.inr rfl)] at hdvd
-    obtain ⟨k, hk⟩ := (isPGroup_center_of_glaPPrimeCore_eq_bot hp hO).exists_card_eq
+    obtain ⟨k, hk⟩ := (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO).exists_card_eq
     have hk1 : k ≤ 1 := by
       by_contra h
       have h9 : 3 ^ 2 ∣ 6 := (pow_dvd_pow 3 (by omega)).trans (hk ▸ hdvd)
@@ -309,20 +310,6 @@ theorem input7_L34_holds : Input7_L34 := by
           (quotientCenterAut'_injective hq.1)
     _ ≤ 2 := pRank_mulAut_le_two_of_isLThreeFour hL
 
-theorem inputAutL34Order9_holds : Lemma1112b.InputAutL34Order9 := by
-  intro X _ hL E hE
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite X := by
-    obtain ⟨K, _, _, -, ⟨f⟩⟩ := hL
-    exact Finite.of_equiv _ f.symm.toEquiv
-  obtain ⟨k, hk⟩ := (Lemma1112b.isPGroup_of_isElemAbelian hE).exists_card_eq
-  have hk2 : k ≤ 2 :=
-    (CFSG.SectionRank.le_pRank (by norm_num) le_top hE hk).trans
-      (pRank_mulAut_le_two_of_isLThreeFour hL)
-  rw [hk]
-  calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2
-    _ = 9 := by norm_num
-
 theorem inputSchurFi22_holds :
     Lemma123.InputSchurFi22 := by
   intro Y _ _ hq hO hs
@@ -333,7 +320,7 @@ theorem inputSchurFi22_holds :
   have h := CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.sporadicKernelTrivial_fi22_five
     Y (Y ⧸ Subgroup.center Y) (QuotientGroup.mk' (Subgroup.center Y)) ⟨e⟩
     (QuotientGroup.mk'_surjective _) hker.le
-    (by rw [hker]; exact isPGroup_center_of_glaPPrimeCore_eq_bot Nat.prime_five hO)
+    (by rw [hker]; exact HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_five hO)
   rwa [hker] at h
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts

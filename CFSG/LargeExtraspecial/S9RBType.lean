@@ -22,17 +22,6 @@ structure IsConjCent (S : Setting G) (t σ : S.O) : Prop where
   comm : σ * t = t * σ
   ne : σ ≠ t
 
-theorem commSpace_le_Wt_of_fix {t x : S.O}
-    (hfix : ∀ v ∈ Vt S g t, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v) :
-    commSpace (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ≤ Wt S g t := by
-  intro v hv
-  obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
-  rw [mem_Wt]
-  intro u hu
-  have h := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup x.2 u w
-  rw [hfix u hu] at h
-  rw [polar_sub_right, h, sub_self]
-
 namespace IsConjCent
 
 variable {t σ : S.O} (hσ : IsConjCent S t σ)
@@ -71,7 +60,7 @@ theorem inf_eq_bot (H : Hyp4 S g) (C : Cons311 S g) (ht : t ∈ S.Lbar g) (ht1 :
     (hR : ∀ x ∈ S.Mbar, x * t * x⁻¹ ∈ S.Lbar g → x * t * x⁻¹ = t) :
     Vt S g t ⊓ commSpace (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) = ⊥ := by
   have hL : ∀ x ∈ S.Mbar, x * t * x⁻¹ ∈ S.Lbar g → x * t * x⁻¹ ∈ Nbar S g t :=
-    fun x hx hxL => by rw [hR x hx hxL]; exact self_mem_Nbar H ht
+    fun x hx hxL => by rw [hR x hx hxL]; exact S5.mem_Nbar_self H ht
   have hne := fun (k : S.M) (hk : S.ρ k ∈ Rbar S g t) => hσ.not_mem_Lbar H hR hk
   obtain ⟨y, hy, rfl⟩ := hσ.conj
   exact inf_commSpace_eq_bot H C ht ht1 hVQ htr hL hy fun k hk hmem => hne k hk hmem.1

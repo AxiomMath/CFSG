@@ -17,7 +17,7 @@ open scoped MatrixGroups
 theorem burnsideI16h_h1Dim_eq {G V : Type} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
     [Finite G] [Finite V] (ρ : Representation (ZMod 2) G V) :
     h1Dim ρ = Module.finrank (ZMod 2) (CFSG.Quasithin.JonesParshall.H1 ρ) := by
-  have h := CFSG.Open.ASVolIRegistered.card_groupCohomology_one ρ
+  have h := burnsideB4b_card_groupCohomology_one ρ
   have hpos : Nat.card (groupCohomology (Rep.of ρ) 1) ≠ 0 := by
     rw [h]
     positivity
@@ -259,7 +259,7 @@ theorem burnsideI16h_sp4_isModel (F : Type) [Field F] [CharP F 2] [Algebra (ZMod
       rw [sp4Derived, commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ ψ.surjective]
       rfl
     rw [h1, ← Subgroup.map_map, h2, Subgroup.map_subtype_commutator,
-      CFSG.Open.ASVolIRegistered.sp4_eq_statedSp,
+      Quasithin.Explicit.sp4_eq_statedSp,
       CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic]
   let θ : sp4Derived F ≃* ↥⁅CFSG.Quasithin.Explicit.sp4 F, CFSG.Quasithin.Explicit.sp4 F⁆ :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
@@ -503,13 +503,6 @@ theorem burnsideI16h_cayley_fix_line {g : quasithinZorn K ≃ₗ[K] quasithinZor
   have h : ((c, 0, 0, c) : quasithinZorn K) = c • CFSG.Quasithin.Explicit.cayleyOne K := by
     simp [CFSG.Quasithin.Explicit.cayleyOne]
   rw [h, map_smul, hg.1]
-
-omit [Algebra (ZMod 2) K] in
-theorem burnsideI16h_zornR_le : CFSG.Quasithin.zornR K ≤ CFSG.Quasithin.zornO0 K := by
-  rintro x ⟨c, hc⟩
-  show (Multiplicative.toAdd x).1 + (Multiplicative.toAdd x).2.2.2 = 0
-  rw [hc]
-  exact CharTwo.add_self_eq_zero c
 
 omit [CharP K 2] [Algebra (ZMod 2) K] in
 theorem burnsideI16h_act_sec {Γ : Subgroup (quasithinZorn K ≃ₗ[K] quasithinZorn K)}

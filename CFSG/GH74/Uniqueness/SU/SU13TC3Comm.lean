@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TC3Abel
 public import CFSG.GH74.Uniqueness.SU.SU13TC3Sylow
 public import CFSG.GH74.Uniqueness.SU.SU13TC3Ord
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -187,7 +188,7 @@ theorem W_comm (hz : orderOf z = 2) (e : Elts G z) (f : FPart9 z e) (l : Lem232 
     have hcH : c ∈ centralizer ({e.s₁} : Set G) ⊓ centralizer ({z} : Set G) :=
       mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hc, mem_centralizer_singleton_iff.mpr hcz⟩
     rw [f.cent] at hcH
-    obtain ⟨p, hp, f', hf', hpf⟩ := SU1.mem_sup_of_commute (A := zpowers e.s₁) (B := f.F)
+    obtain ⟨p, hp, f', hf', hpf⟩ := mem_sup_of_comm (H := zpowers e.s₁) (K := f.F)
       (fun p hp a ha => zpowers_comm_of_mem_centralizer
         (mem_centralizer_singleton_iff.mpr (f.F_s₁ a ha)) hp) hcH
     have hpW : p ∈ W := hPW hp

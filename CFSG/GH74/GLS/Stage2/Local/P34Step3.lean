@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Lift
 public import CFSG.GH74.GLS.Stage2.Local.P34Perf
 public import CFSG.GH74.GLS.Stage2.Local.P34Qarg
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Shared.Foundations.Basic
 
 public section
 

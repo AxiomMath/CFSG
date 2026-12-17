@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bAction
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,7 +15,7 @@ theorem mem_coreActionKernel_of_perfect_of_solvable {A : Type*} [Group A] [Group
     {J : Subgroup H} (f : A →* ↥(normalizer (J : Set H)))
     (hsol : Group.IsSolvable ((oddBarConj J).comp f).range) (x : A) :
     (f x : H) ∈ coreActionKernel J := by
-  have h1 := SolvableKernelContainment.hom_eq_one ((oddBarConj J).comp f).rangeRestrict
+  have h1 := hom_eq_one ((oddBarConj J).comp f).rangeRestrict
   have h2 : ((oddBarConj J).comp f).rangeRestrict x = 1 := by rw [h1]; rfl
   have h3 : oddBarConj J (f x) = 1 := by
     have := congrArg Subtype.val h2

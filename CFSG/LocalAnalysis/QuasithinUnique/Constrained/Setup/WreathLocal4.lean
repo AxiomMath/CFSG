@@ -73,7 +73,7 @@ theorem isKleinFour_I (j : Fin r) : IsKleinFour ↥(I j) := by
 
 omit [Finite H] in
 theorem isElemAbelian_I (j : Fin r) : CFSG.Open.IsElemAbelian 2 (I j) :=
-  isElemAbelian_mono h.W_elem (h.I_le j)
+  RankThree.S4Free.isElemAbelian_of_le h.W_elem (h.I_le j)
 
 theorem W_le_S : W ≤ elemBaumannIn 2 R := by
   obtain ⟨t, hTC⟩ := internal_S3_wreath_transfer h

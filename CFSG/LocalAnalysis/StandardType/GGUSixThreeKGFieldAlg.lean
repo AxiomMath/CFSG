@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5LayerMain
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -14,14 +15,9 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {K : Type} [Field K]
 
-private lemma mod_three_eq_one_or_two {j : ℕ} (hj : ¬ 3 ∣ j) : j % 3 = 1 ∨ j % 3 = 2 := by
-  have hlt : j % 3 < 3 := Nat.mod_lt j (by norm_num)
-  have hne : j % 3 ≠ 0 := fun h => hj (Nat.dvd_of_mod_eq_zero h)
-  omega
-
 private lemma pow_three_ne_of_ne_cube {l : Kˣ} (hl : ∀ c : Kˣ, c ^ 3 ≠ l) {j : ℕ}
     (hj : ¬ 3 ∣ j) : ∀ d : Kˣ, d ^ 3 ≠ l ^ j := by
-  rcases mod_three_eq_one_or_two hj with h1 | h2
+  rcases mod_three_cases hj with h1 | h2
   · intro d hd
     have hdj : j = 3 * (j / 3) + 1 := by
       rw [← h1]; exact (Nat.div_add_mod j 3).symm
@@ -58,7 +54,7 @@ private lemma mem_largeEvenScalars_of_pow_eq_scalar {Z : GL (Fin 6) K} (hZ3 : Z 
     Z ∈ LargeEvenScalars (Fin 6) K := by
   have hmem : Z ^ j ∈ LargeEvenScalars (Fin 6) K := by
     rw [h]; exact scalar_mem_largeEvenScalars s
-  rcases mod_three_eq_one_or_two hj with h1 | h2
+  rcases mod_three_cases hj with h1 | h2
   · have hdj : j = 3 * (j / 3) + 1 := by
       rw [← h1]; exact (Nat.div_add_mod j 3).symm
     have hZj : Z ^ j = Z := by

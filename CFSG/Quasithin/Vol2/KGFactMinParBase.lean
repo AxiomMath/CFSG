@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.Quasithin.Background.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -110,13 +111,6 @@ theorem mem_normalizer_canon {T L : Subgroup X} {o : ℕ} {s : X}
   have := conj_mem_canon (Subgroup.inv_mem _ hsT) (Subgroup.inv_mem _ hsL) h
   simpa [mul_assoc] using this
 
-theorem mem_normalizer_inf {A B : Subgroup X} {s : X}
-    (hA : s ∈ Subgroup.normalizer (A : Set X)) (hB : s ∈ Subgroup.normalizer (B : Set X)) :
-    s ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ?_
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp hA x,
-    Subgroup.mem_normalizer_iff.mp hB x]
-
 @[expose] def Key (T L : Subgroup X) : Prop :=
   ∀ W : Subgroup X, T ≤ W → W ≤ L → 5 ∣ Nat.card W → ∃ o₁ o₂ : ℕ,
     W ⊓ canon T L o₁ ≠ W ∧ W ⊓ canon T L o₂ ≠ W ∧
@@ -148,8 +142,8 @@ theorem not_five_dvd [Finite X] {L S P : Subgroup X} [L.Normal] (hL2 : L.index �
       rw [Subgroup.normalizer_eq_top]; trivial
     have hsS : s ∈ Subgroup.normalizer (S : Set X) := Subgroup.le_normalizer hs
     have hsP : s ∈ Subgroup.normalizer (P : Set X) := Subgroup.le_normalizer (hSP hs)
-    exact mem_normalizer_inf (mem_normalizer_inf hsP hsL)
-      (mem_normalizer_canon (mem_normalizer_inf hsS hsL) hsL)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsP hsL)
+      (mem_normalizer_canon (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsS hsL) hsL)
   exact false_of_pair hP hLS inf_le_left inf_le_left (le_inf hTQ le_canon) (le_inf hTQ le_canon)
     (hN o₁) (hN o₂) hne₁ hne₂ hsup
 
@@ -196,11 +190,6 @@ theorem case (h : Lat T L J Z) {W : Subgroup X} (hWL : W ≤ L) {o₁ o₂ a b m
 
 end Lat
 
-theorem isSylowTwoOf_subgroupOf {L T : Subgroup X} (hT : IsSylowTwoOf T L) :
-    IsSylowTwoOf (T.subgroupOf L) ⊤ := by
-  refine K1.isSylowTwoOf_top_iff.mpr ⟨?_, hT.2.2⟩
-  exact hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm
-
 theorem exists_lat {Γ : Type} [Group Γ] [Finite Γ] {S₀ : Subgroup Γ} (hS₀ : IsSylowTwoOf S₀ ⊤)
     {J : ℕ} {Y : ℕ → Subgroup Γ} (hSY : ∀ j < J, S₀ ≤ Y j)
     (hall : ∀ Z : Subgroup Γ, S₀ ≤ Z → ∃ j ≤ J, Z = memberOrTop J Y j)
@@ -208,7 +197,7 @@ theorem exists_lat {Γ : Type} [Group Γ] [Finite Γ] {S₀ : Subgroup Γ} (hS�
     ∃ φ : Γ →* X, Function.Injective φ ∧ Lat T L J (fun j => (Y j).map φ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite ↥L := Finite.of_equiv Γ e.symm.toEquiv
-  have hT' := isSylowTwoOf_map e (isSylowTwoOf_subgroupOf hT)
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e (isSylowTwoOf_top_subgroupOf' hT)
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS₀
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)

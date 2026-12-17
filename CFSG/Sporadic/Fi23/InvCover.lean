@@ -3,7 +3,8 @@ module
 
 public import CFSG.Sporadic.Fi23.InvCoverBase
 
-public import CFSG.Sporadic.Fi23.InvCert
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.Fi23S.Fact1014
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.F3.Native Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Perm CF
 open CFSG.Blueprint.Fischer
 
 theorem invParts : InvParts := by
-  have h : invChecks orb 3 = true := inv_certificate
+  have h : invChecks orb 3 = true := CertificateChecks.KernelFi23S.cover_ok
   unfold invChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', Array.all_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
@@ -77,15 +78,15 @@ theorem cover_of_pair
 theorem cover_of_mem
     {g : J} (hg : g ∈ slvl 0) (hg2 : g ^ 2 = 1) (hg1 : g ≠ 1) :
     IsConj d g ∨ IsConj (d * d1) g ∨ IsConj t2 g := by
-  obtain ⟨k0, hk0, h, hh, rfl⟩ := exists_tree_mul (i := 0) (by rw [sylBase_size]; norm_num) hg
-  obtain ⟨k1, hk1, h', hh', rfl⟩ := exists_tree_mul (i := 1) (by rw [sylBase_size]; norm_num) hh
+  obtain ⟨k0, hk0, h, hh, rfl⟩ := exists_tree_mul (i := 0) (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hg
+  obtain ⟨k1, hk1, h', hh', rfl⟩ := exists_tree_mul (i := 1) (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hh
   have hh'' : h' ∈ slvl 2 := hh'
   rw [slvl_two, Subgroup.mem_bot] at hh''
   rw [hh'', mul_one] at hg2 hg1 ⊢
   have hmem : (tabS 1)[k1]! ∈ tabS 1 := by
     rw [getElem!_pos _ k1 (by rw [tabS_size]; exact hk1)]; exact Array.getElem_mem _
-  exact cover_of_pair (rep_tabS (by rw [sylBase_size]; norm_num) hk0)
-    (rep_tabS (by rw [sylBase_size]; norm_num) hk1)
+  exact cover_of_pair (rep_tabS (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hk0)
+    (rep_tabS (by rw [CertificateChecks.KernelFi23Y.KSY.sylBase_size]; norm_num) hk1)
     (invParts.pairs k0 (by rw [tabS_size]; exact hk0) _ hmem) hg2 hg1
 
 theorem involution_cover :
@@ -135,7 +136,7 @@ theorem fixCount_common
     {k : ℕ} (hk : k < 31671) (h0 : k ≠ 0) (h1 : k ≠ 1)
     (hd : ap (dTab orb) k = k) (hd1 : ap (ptT 1) k = k) :
     fixCount (compT 31671 XBT (ptT k)) = 183 := by
-  have h := allIn_eq_true.1 invParts.common k (Nat.zero_le _) hk
+  have h := KS.PK.mth_allIn_iff.1 invParts.common k (Nat.zero_le _) hk
   simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   rcases h with (((h | h) | h) | h) | h
   · exact absurd h h0
@@ -206,3 +207,29 @@ theorem isConj_t2_of_mem
   · exact h2.trans hconj
 
 end CFSG.Sporadic.Fi23
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoFi22
+open CFSG.Sporadic.Fi23
+open CFSG.Blueprint.Fischer
+
+public theorem c39_mem_star : c39 ∈ LocalClass D23 d := by
+  refine ⟨(isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩, fun h => ?_, c39_commute_d⟩
+  have h' : conjPt 39 = conjPt 0 := by rw [conjPt_zero]; exact h
+  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
+    (by norm_num)
+
+end CFSG.EvenSporadicStandard.TwoFi22
+
+namespace CFSG.EvenSporadicStandard.TwoFi22
+open CFSG.Sporadic.Fi23
+open CFSG.Blueprint.Fischer
+
+public theorem c39_mem_star_d1 : c39 ∈ LocalClass D23 d1 := by
+  refine ⟨(isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩, fun h => ?_, c39_commute_d1⟩
+  have h' : conjPt 39 = conjPt 1 := h
+  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
+    (by norm_num)
+
+end CFSG.EvenSporadicStandard.TwoFi22

@@ -58,17 +58,10 @@ theorem exists_mulVec_eq_of_coord_one {u₀ u : Fin 3 → F} (hu₀1 : u₀ 1 = 
   have hinv : ∀ v : Fin 3 → F, (((m₀⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) 1 = v 1 := by
     intro v
     have := hm₀1 (((m₀⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)
-    rwa [mulVec_inv_mulVec_SL3, eq_comm] at this
+    rwa [mulVec_mulVec_inv, eq_comm] at this
   refine ⟨m * m₀⁻¹, ?_, fun v => ?_⟩
-  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, ← hm₀, inv_mulVec_mulVec_SL3, hm]
+  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, ← hm₀, mulVec_inv_mulVec, hm]
   · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hm1, hinv]
-
-omit [Field F] in
-theorem mulVec_conj_SL3 [Field F] (y C : SL3 F) (v : Fin 3 → F) :
-    ((y * C * y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      (y : Matrix (Fin 3) (Fin 3) F) *ᵥ ((C : Matrix (Fin 3) (Fin 3) F) *ᵥ
-        (((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)) := by
-  rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
 
 theorem mulVec_conj_axisGroup {P : Submodule F (Fin 3 → F)} {y : SL3 F}
     (hyP : ∀ p ∈ P, ((y : Matrix (Fin 3) (Fin 3) F) *ᵥ p) 1 = 0)
@@ -83,7 +76,7 @@ theorem mulVec_conj_axisGroup {P : Submodule F (Fin 3 → F)} {y : SL3 F}
   have hfix : ∀ w : Fin 3 → F, w 1 = 0 →
       ((y * C * y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w = w := by
     intro w hw
-    rw [mulVec_conj_SL3, hC1 _ (hyP' w hw), mulVec_inv_mulVec_SL3]
+    rw [mulVec_conj_SL3, hC1 _ (hyP' w hw), mulVec_mulVec_inv]
   refine ⟨fun v => ?_, ?_⟩
   · have hdec : v = (v - v 1 • ![0, 1, 0]) + v 1 • ![0, 1, 0] := by abel
     have hw : ((v - v 1 • ![0, 1, 0] : Fin 3 → F) 1 = 0) := by simp
@@ -94,7 +87,7 @@ theorem mulVec_conj_axisGroup {P : Submodule F (Fin 3 → F)} {y : SL3 F}
         (y : Matrix (Fin 3) (Fin 3) F) *ᵥ ((C : Matrix (Fin 3) (Fin 3) F) *ᵥ
           (((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0]) -
           ((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0]) := by
-      rw [Matrix.mulVec_sub, mulVec_inv_mulVec_SL3, mulVec_conj_SL3]
+      rw [Matrix.mulVec_sub, mulVec_mulVec_inv, mulVec_conj_SL3]
     rw [e]
     exact hyP _ (hC2 _)
 
@@ -138,7 +131,7 @@ theorem eq_axisGroup_of_invariant {P : Submodule F (Fin 3 → F)} (hP : Module.f
   have hginv : ∀ v : Fin 3 → F, (((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) 1 = v 1 := by
     intro v
     have := hg1 (((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)
-    rwa [mulVec_inv_mulVec_SL3, eq_comm] at this
+    rwa [mulVec_mulVec_inv, eq_comm] at this
   have hh : ∀ p ∈ P, ((y⁻¹ * g * y : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ p ∈ P := by
     intro p hp
     rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
@@ -151,7 +144,7 @@ theorem eq_axisGroup_of_invariant {P : Submodule F (Fin 3 → F)} (hP : Module.f
     refine Subtype.ext (Matrix.ext_of_mulVec_single fun i => ?_)
     change ((g * (y * s₀ * y⁻¹) * g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single i 1 =
       ((y * B * y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single i 1
-    rw [hD, mulVec_conj_SL3, hD₀, Matrix.mulVec_add, Matrix.mulVec_smul, mulVec_inv_mulVec_SL3, hg,
+    rw [hD, mulVec_conj_SL3, hD₀, Matrix.mulVec_add, Matrix.mulVec_smul, mulVec_mulVec_inv, hg,
       hginv]
   have hBeq : (y⁻¹ * g * y) * s₀ * (y⁻¹ * g * y)⁻¹ = B := by
     have := congrArg (fun z => y⁻¹ * z * y) hyy

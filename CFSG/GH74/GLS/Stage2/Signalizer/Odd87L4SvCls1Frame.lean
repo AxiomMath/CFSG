@@ -16,10 +16,6 @@ section Frame
 
 variable {F : Type} [Field F]
 
-theorem X1_one_mul_self : (X1 (1 : F)) * X1 1 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [X1, Matrix.mul_apply, Fin.sum_univ_four]
-
 @[expose] def B0 (F : Type) [Field F] : GL (Fin 4) F := ⟨X1 1, X1 1, X1_one_mul_self, X1_one_mul_self⟩
 
 theorem coe_B0 : ((B0 F : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = X1 1 := rfl
@@ -47,7 +43,7 @@ theorem exists_frame_cls1 (h2 : (2 : F) ≠ 0) {B : GL (Fin 4) F} (hB : B * B = 
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := det_eq_of_isCompl_smul hc hTp hTm
-  rw [LinearMap.det_toLin', hr, hr'] at hdetT
+  rw [hr, hr', Matrix.toLin'_apply', Matrix.det_mulVecLin] at hdetT
   have hdet : (B : Matrix (Fin 4) (Fin 4) F).det = 1 := by
     rw [hdetT]
     norm_num
@@ -150,3 +146,22 @@ theorem proj_swapSL_mem : proj 4 F (swapSL : SL(4, F)) ∈ fixSub (conjAut 4 F (
 end Frame
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Matrix
+open CFSG
+open CFSG.ComponentClassification.CatFactsL4U4
+open CFSG.ComponentClassification.CatFactsL4U4.HBlocks
+open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem kaL4B2_B0_sq : B0 F * B0 F = GeneralLinearGroup.scalar (Fin 4) (1 : Fˣ) := by
+  rw [map_one]
+  apply Units.ext
+  rw [Units.val_mul, coe_B0, Units.val_one]
+  exact X1_one_mul_self
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

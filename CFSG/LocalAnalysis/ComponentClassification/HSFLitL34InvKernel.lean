@@ -72,10 +72,10 @@ theorem mem_coreActionKernel_of_conj
   obtain ⟨-, hTO, hMn, -, -⟩ := isPComponent_eq_of_setting hS hU hheld hSol hGW hMax hL34 hset
     hz₀Q hz₀ hMz hMp (Or.inr htypeM)
   have htM : t ∈ coreActionKernel M :=
-    mem_coreActionKernel_of_centralizes hTM hTO (mem_normalizer_of_conjugate_eq hMt)
+    mem_coreActionKernel_of_centralizes hTM hTO (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hMt)
       fun y hy => (mem_centralizer_singleton_iff.mp (mem_inf.mp (hTtz hy)).1).symm
   have hvN : v⁻¹ ∈ normalizer (M : Set G) :=
-    inv_mem (mem_normalizer_of_conjugate_eq (hMn v (mem_centralizer_singleton_iff.mpr hvz)))
+    inv_mem (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (hMn v (mem_centralizer_singleton_iff.mpr hvz)))
   have htcM : t * c ∈ coreActionKernel M := by
     have h1 := conj_mem_coreActionKernel hvN htM
     rwa [inv_inv, hv] at h1

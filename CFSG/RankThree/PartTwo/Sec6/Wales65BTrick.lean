@@ -13,12 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isSolvable_subgroup_of_le {M N : Subgroup G} (hMN : M ≤ N) (hN : Group.IsSolvable N) :
-    Group.IsSolvable M :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hMN)
-    (Subgroup.inclusion_injective _)
-
 theorem mem_thetaQuotCentralizer_of_isSolvable {X Z : Subgroup G} {b : G}
     (_hXp : Group.IsPerfect X) (hXq : IsQuasisimple (X ⧸ aschbacherSolvableCore 3 X))
     (hbX : b ∈ Subgroup.normalizer (X : Set G)) (hZp : Group.IsPerfect Z) (hZX : Z ≤ X)
@@ -34,15 +28,15 @@ theorem mem_thetaQuotCentralizer_of_isSolvable {X Z : Subgroup G} {b : G}
   have hZθ : Z ≤ Subgroup.normalizer (θX : Set G) := hZX.trans (le_normalizer_theta X)
   have hMX : M ≤ X := (Subgroup.commutator_mono hZX le_rfl).trans
     (Subgroup.le_normalizer_iff_commutator_le_left.mp hZbX)
-  have hZM : Z ≤ Subgroup.normalizer (M : Set G) := le_normalizer_commutator_left Z Zb
+  have hZM : Z ≤ Subgroup.normalizer (M : Set G) := Subgroup.normalizer_commutator_ge_left Z Zb
   have hXN : X ≤ Subgroup.normalizer ((M ⊔ θX : Subgroup G) : Set G) := by
     refine hXZ.trans (sup_le ?_ ?_)
-    · apply le_normalizer_sup_of_conj
+    · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro z hz x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hZM hz) x).mp hx)
       · intro z hz x hx
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hZθ hz) x).mp hx)
-    · apply le_normalizer_sup_of_conj
+    · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro t ht m hm
         have h1 : m⁻¹ * t * m⁻¹⁻¹ ∈ θX := (Subgroup.mem_normalizer_iff.mp
           (le_normalizer_theta X (X.inv_mem (hMX hm))) t).mp ht
@@ -56,7 +50,7 @@ theorem mem_thetaQuotCentralizer_of_isSolvable {X Z : Subgroup G} {b : G}
   ·
     exfalso
     have hMθ : M ≤ Subgroup.normalizer (θX : Set G) := hMX.trans (le_normalizer_theta X)
-    have hXsol := isSolvable_sup_of_le_normalizer hMθ (theta_solvable_and_not_dvd X).1 hsol
+    have hXsol := isSolvable_sup_of_le_normalizer hMθ (Item422Proof.inSubgroup_theta_solvable_coprime X).1 hsol
     rw [sup_assoc, sup_idem] at hcov
     rw [sup_comm] at hXsol
     have hsolX : Group.IsSolvable X := hcov ▸ hXsol
@@ -92,7 +86,7 @@ theorem not_mem_thetaQuotCentralizer_of_cover {X₁ X₂ Z : Subgroup G} {b : G}
   have h2 : ⁅Z, Subgroup.zpowers b⁆ ≤ inSubgroup (aschbacherSolvableCore 3) X₂ :=
     (Subgroup.commutator_mono hZX₂ le_rfl).trans h1
   exact hbC (mem_thetaQuotCentralizer_of_isSolvable hX₁p hX₁q hbX₁ hZp hZX₁ hX₁Z
-    (isSolvable_subgroup_of_le h2 (theta_solvable_and_not_dvd X₂).1))
+    (isSolvable_subgroup_of_le h2 (Item422Proof.inSubgroup_theta_solvable_coprime X₂).1))
 
 theorem commutator_zpowers_eq_of_not_mem_thetaQuotCentralizer {X Y : Subgroup G} {b : G}
     (hXp : Group.IsPerfect X) (hXq : IsQuasisimple (X ⧸ aschbacherSolvableCore 3 X))
@@ -113,7 +107,7 @@ theorem commutator_zpowers_eq_of_not_mem_thetaQuotCentralizer {X Y : Subgroup G}
   have hXb : ⁅X, Zb⁆ = X := commutator_eq_of_not_le_theta hXp hXq hZbX hnot
   set Q := ⁅Y, Zb⁆ with hQ
   have hQY : Q ≤ Y := Subgroup.le_normalizer_iff_commutator_le_left.mp hZbY
-  have hYQ : Y ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_commutator_left Y Zb
+  have hYQ : Y ≤ Subgroup.normalizer (Q : Set G) := Subgroup.normalizer_commutator_ge_left Y Zb
   have hXQ : X ≤ Q ⊔ θX := by
     calc X = ⁅X, Zb⁆ := hXb.symm
       _ ≤ ⁅Y ⊔ θX, Zb⁆ := Subgroup.commutator_mono hXY le_rfl
@@ -121,8 +115,8 @@ theorem commutator_zpowers_eq_of_not_mem_thetaQuotCentralizer {X Y : Subgroup G}
   have hYθY : Y ⊓ θX ≤ inSubgroup (aschbacherSolvableCore 3) Y := by
     refine le_theta_of_normal inf_le_left
       ((le_inf Subgroup.le_normalizer hYθ).trans Subgroup.inf_normalizer_le_normalizer_inf)
-      (isSolvable_subgroup_of_le inf_le_right (theta_solvable_and_not_dvd X).1) fun h3 => ?_
-    exact (theta_solvable_and_not_dvd X).2 (h3.trans (Subgroup.card_dvd_of_le inf_le_right))
+      (isSolvable_subgroup_of_le inf_le_right (Item422Proof.inSubgroup_theta_solvable_coprime X).1) fun h3 => ?_
+    exact (Item422Proof.inSubgroup_theta_solvable_coprime X).2 (h3.trans (Subgroup.card_dvd_of_le inf_le_right))
   have hsup : Q ⊔ inSubgroup (aschbacherSolvableCore 3) Y = Y := by
     refine le_antisymm (sup_le hQY (theta_le Y)) fun y hy => ?_
     have hy' : y ∈ (Q : Set G) * (θX : Set G) := by
@@ -164,7 +158,7 @@ theorem commutator_eq_bot_of_commutator_zpowers_eq {Y N : Subgroup G} {b : G}
     (hYp : Group.IsPerfect Y) (hYb : ⁅Y, Subgroup.zpowers b⁆ = Y)
     (_hYN : Y ≤ Subgroup.normalizer (N : Set G)) (hNYb : ⁅N, Y⁆ ≤ Subgroup.centralizer {b}) :
     ⁅N, Y⁆ = ⊥ := by
-  have hYC := le_centralizer_of_commutator_zpowers_eq hYb hNYb (le_normalizer_commutator_right N Y)
+  have hYC := le_centralizer_of_commutator_zpowers_eq hYb hNYb (Subgroup.normalizer_commutator_ge_right N Y)
   have h1 : ⁅⁅N, Y⁆, Y⁆ = ⊥ := by
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hYC

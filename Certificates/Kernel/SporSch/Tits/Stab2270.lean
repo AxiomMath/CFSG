@@ -3,6 +3,11 @@ module
 public import Certificates.Kernel.SporSch.Tits.Stab2270K
 public import Certificates.Kernel.SporSch.Tits.Help
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -33,20 +38,11 @@ theorem inv_unpack {n w P R : Nat} (h : permW n w P R = true) :
   rw [permW_eq] at h
   exact (invEqK_sound h).1
 
-theorem eqA_self (n : Nat) (a : Array Nat) : eqA n a a = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  simp
-
-theorem nat_beq (a b : Nat) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
 theorem memN_contains (p : Nat) : ∀ L : List Nat, memN p L = L.contains p
   | [] => rfl
   | y :: L => by
     change Bool.rec (motive := fun _ => Bool) (memN p L) true (Nat.beq p y) = _
-    rw [List.contains_cons, memN_contains p L, nat_beq]
+    rw [List.contains_cons, memN_contains p L, CFSG.KC.NatBuckets.beqN]
     cases Nat.beq p y <;> rfl
 
 theorem allN_two {f : Nat → Bool} (h : allN 13 f = true) : allN 2 f = true :=
@@ -241,13 +237,6 @@ theorem three_lt {f : Nat} (hf : f ∈ titsThreeFlags) : f < 8775 := by
   simp only [e, List.mem_cons, List.not_mem_nil, or_false] at hf
   omega
 
-theorem all_congr' {α : Type} {f g : α → Bool} : ∀ {L : List α}, (∀ x ∈ L, f x = g x) →
-    L.all f = L.all g
-  | [], _ => rfl
-  | x :: L, h => by
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self,
-      all_congr' fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
 theorem allL_all {f : Nat → Bool} : ∀ (L : List Nat), allL f L = L.all f
   | [] => rfl
   | x :: L => by
@@ -260,14 +249,9 @@ theorem pow_eq {wd : List Int} {k k' : Nat} {L : List Nat} (hr : rngW wd k' L = 
   obtain ⟨hl, hR⟩ := (bAnd_iff _ _).1 hr
   unfold powFixes powW
   rw [allL_all]
-  refine all_congr' fun p hp => ?_
-  rw [iterA_eq (fun x hx => ptF hl hx) (itRng_le (allL_spec hR p hp) hk), nat_beq]
+  refine CFSG.mkAll_congr fun p hp => ?_
+  rw [iterA_eq (fun x hx => ptF hl hx) (itRng_le (allL_spec hR p hp) hk), CFSG.KC.NatBuckets.beqN]
   rfl
-
-theorem false_of {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
 
 theorem facts : (∀ j < 2, isInvA 8775 (wordArr 8775 titsFlagArrs (titsU j))
         (invCand 8775 (wordArr 8775 titsFlagArrs (titsU j))) = true ∧
@@ -319,7 +303,7 @@ theorem facts : (∀ j < 2, isInvA 8775 (wordArr 8775 titsFlagArrs (titsU j))
       rw [getElem!_ofFn_of_lt _ hj]
       exact arr2925_eq (by omega)
     rw [dF_get hj, dS_get hj, e1, e2, tF_stored hj, tS_stored hj]
-    exact ⟨eqA_self _ _, eqA_self _ _⟩
+    exact ⟨CFSG.KC.B0SuzK.eqA_self _ _, CFSG.KC.B0SuzK.eqA_self _ _⟩
   · exact forest1K_sound (GSI := TitsSF.TI) hw14 ⟨dF_size, fun _ hi => dF_get hi⟩ (allN_two fTp')
       fF
   · exact forest1K_sound (GSI := TitsSS.TI) hw12 ⟨dS_size, fun _ hi => dS_get hi⟩ (allN_two aTp')
@@ -361,31 +345,31 @@ theorem facts : (∀ j < 2, isInvA 8775 (wordArr 8775 titsFlagArrs (titsU j))
   · rw [allLt_iff]
     intro j hj
     have h := allN_spec kB j hj
-    rw [beqB_eq, pgW_eq, ← nat_beq, memN_contains] at h
-    rw [beta_eq, unpackW_get hj]
+    rw [beqB_eq, pgW_eq, ← CFSG.KC.NatBuckets.beqN, memN_contains] at h
+    rw [beta_eq, CFSG.KS.SporSch.unpack_getT hj]
     exact h
   · rw [allLt_iff]
     intro j hj
     have h := allN_spec kK3 j hj
-    rw [beqB_eq, pgW_eq, ← nat_beq, memN_contains] at h
-    rw [kappa_eq, unpackW_get hj]
+    rw [beqB_eq, pgW_eq, ← CFSG.KC.NatBuckets.beqN, memN_contains] at h
+    rw [kappa_eq, CFSG.KS.SporSch.unpack_getT hj]
     exact h
   · rw [pow_eq r1 le_rfl]
     exact p1
   · rw [pow_eq r1 (by norm_num)]
-    exact false_of p2
+    exact MaxD2.bnot_e p2
   · rw [pow_eq r2 le_rfl]
     exact p3
   · rw [pow_eq r2 (by norm_num)]
-    exact false_of p4
+    exact MaxD2.bnot_e p4
   · rw [pow_eq r3 le_rfl]
     exact p5
   · rw [pow_eq r3 (by norm_num)]
-    exact false_of p6
+    exact MaxD2.bnot_e p6
   · rw [pow_eq r4 le_rfl]
     exact p7
   · rw [pow_eq r4 (by norm_num)]
-    exact false_of p8
+    exact MaxD2.bnot_e p8
 
 end CertificateChecks.KernelSporSch.TitsStab
 

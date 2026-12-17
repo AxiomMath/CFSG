@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeAffineOrbitAction
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,9 +18,6 @@ section Layers
 
 variable {G : Type*} [Group G] {R : Subgroup G}
   (θ : R ≃* Multiplicative (binarySymMatrices 3 × ZMod 2))
-
-theorem prod_add_self (x : binarySymMatrices 3 × ZMod 2) : x + x = 0 :=
-  Prod.ext (symThree_add_self x.1) (symThree_zmod_add_self x.2)
 
 theorem symm_mul_symm (x y : binarySymMatrices 3 × ZMod 2) :
     (θ.symm (.ofAdd x) : G) * θ.symm (.ofAdd y) = θ.symm (.ofAdd (x + y)) := by
@@ -124,9 +124,6 @@ theorem card_layerSub_top : Nat.card (layerSub θ ⊤ : Subgroup G) = 64 := by
 
 end Layers
 
-theorem vec_add_self (a : Fin 3 → ZMod 2) : a + a = 0 :=
-  funext fun i => symThree_zmod_add_self (a i)
-
 theorem affine_unique {a a' : Fin 3 → ZMod 2} {L L' : Matrix (Fin 3) (Fin 3) (ZMod 2)}
     (h : ∀ v, a + L *ᵥ v = a' + L' *ᵥ v) : a = a' ∧ L = L' := by
   have ha : a = a' := by simpa only [mulVec_zero, add_zero] using h 0
@@ -154,9 +151,6 @@ theorem affineSym_zero_coe (L : Matrix (Fin 3) (Fin 3) (ZMod 2)) (B : binarySymM
     (affineSym 0 L B ε : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
       L * (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) * Lᵀ := by
   rw [coe_affineSym, symThreePolar_zero_left, zero_vecMulVec, smul_zero, add_zero, add_zero]
-
-theorem finrank_vec : finrank (ZMod 2) (Fin 3 → ZMod 2) = 3 :=
-  Module.finrank_fin_fun (ZMod 2)
 
 section Group
 
@@ -222,7 +216,7 @@ theorem permHom_eq_add_transVec (d : H.transSub) (v : Fin 3 → ZMod 2) :
 theorem conj_ell_transSub (d : H.transSub) (v : Fin 3 → ZMod 2) :
     (d : G)⁻¹ * ell θ v * d = ell θ (v + Multiplicative.toAdd (H.transVec d)) := by
   refine H.permHom_inv_eq_iff.mp ?_
-  rw [map_inv, Equiv.Perm.inv_eq_iff_eq, H.permHom_eq_add_transVec, add_assoc, vec_add_self,
+  rw [map_inv, Equiv.Perm.inv_eq_iff_eq, H.permHom_eq_add_transVec, add_assoc, add_self_v,
     add_zero]
 
 theorem transVec_surjective : Function.Surjective H.transVec := by
@@ -266,7 +260,7 @@ theorem card_transSub [Finite G] : Nat.card H.transSub = 1024 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup H.transVec.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ H.transVec_surjective).toEquiv,
     H.ker_transVec, Nat.card_congr (Subgroup.subgroupOfEquivOfLe H.le_transSub).toEquiv,
-    card_R θ] at h1
+    SymThreeFullCoset.card_R_of_equiv θ] at h1
   rw [h1]
   have h8 : Nat.card (Multiplicative (Fin 3 → ZMod 2)) = 8 := by
     rw [Nat.card_eq_fintype_card]

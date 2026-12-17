@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OffenderUnits
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Normalizer
 public import CFSG.Quasithin.Background.SmithB42SL3Base
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 
@@ -12,18 +15,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
 
 open CFSG.Quasithin CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.SL2Modules
   CFSG.QuasithinUnique.Setup.Layer CFSG.QuasithinUnique.Setup.Layer.Actor
-
-theorem isPerfect_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Group.IsPerfect A) : Group.IsPerfect B := by
-  rw [Group.isPerfect_def, _root_.commutator_def]
-  have h1 : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤ := by
-    rw [← _root_.commutator_def]; exact Group.isPerfect_def.1 h
-  calc ⁅(⊤ : Subgroup B), (⊤ : Subgroup B)⁆
-      = ⁅(⊤ : Subgroup A).map e.toMonoidHom, (⊤ : Subgroup A).map e.toMonoidHom⁆ := by
-        rw [Subgroup.map_top_of_surjective _ e.surjective]
-    _ = ((⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ : Subgroup A)).map e.toMonoidHom :=
-        (Subgroup.map_commutator _ _ _).symm
-    _ = ⊤ := by rw [h1, Subgroup.map_top_of_surjective _ e.surjective]
 
 set_option synthInstance.maxHeartbeats 400000 in
 set_option maxHeartbeats 1600000 in
@@ -56,7 +47,7 @@ theorem offender_periodic_data
   let eL : ↥L ≃* ↥L' := Subgroup.equivMapOfInjective L Ψ.toMonoidHom Ψ.injective
   let φS : S ≃* ↥L' := ι.trans eL
   have hφS : ∀ s, ((φS s : ↥L') : (Module.End (ZMod 2) V)ˣ) = Ψ ((ι s : ↥L) : MulAut W) := fun s => rfl
-  have hLperf : Group.IsPerfect ↥L' := isPerfect_of_mulEquiv eL hperf
+  have hLperf : Group.IsPerfect ↥L' := isPerfect_of_equiv eL hperf
   have hLnt : L' ≠ ⊥ := by
     intro h
     obtain ⟨s, hs⟩ := exists_ne (1 : S)
@@ -216,11 +207,13 @@ theorem offender_periodic_data
       rw [hMf, hMf', ← LinearMap.toMatrix_mul, hf'f, LinearMap.toMatrix_one]
     refine ⟨Matrix.toLin' (Mf.map ιD), ?_, fun s => ?_⟩
     · refine ⟨⟨Matrix.toLin' (Mf.map ιD), Matrix.toLin' (Mf'.map ιD), ?_, ?_⟩, rfl⟩
-      · rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, hMM',
-          Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_one]
+      · rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← Matrix.map_mul, hMM',
+          Matrix.map_one _ (map_zero _) (map_one _), Matrix.mulVecLin_one]
         rfl
-      · rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, hM'M,
-          Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_one]
+      · rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← Matrix.map_mul, hM'M,
+          Matrix.map_one _ (map_zero _) (map_one _), Matrix.mulVecLin_one]
         rfl
     · set s' : S := ι.symm (X1.conjAut L (hEN ha) (ι s)) with hs'
       have hΨ' : Ψ ((ι s' : ↥L) : MulAut W) = Ψ a * Ψ ((ι s : ↥L) : MulAut W) * (Ψ a)⁻¹ := by
@@ -242,7 +235,8 @@ theorem offender_periodic_data
         exact h1
       show Matrix.toLin' (Mf.map ιD) * Matrix.toLin' ((matRep b (φS s)).map ιD) =
         Matrix.toLin' ((matRep b (φS s')).map ιD) * Matrix.toLin' (Mf.map ιD)
-      rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
+      simp only [Module.End.mul_eq_comp, Matrix.toLin'_apply']
+      rw [← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
         ← Matrix.map_mul, ← Matrix.map_mul, hMrel]
 
 

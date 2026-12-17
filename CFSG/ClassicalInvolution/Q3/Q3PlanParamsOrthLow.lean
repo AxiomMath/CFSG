@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsLift
 public import TauCeti.LinearAlgebra.QuadraticForm.CartanDieudonne.Basic
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -13,13 +14,6 @@ section Plane
 
 variable {F W : Type*} [Field F] [AddCommGroup W] [Module F W] [FiniteDimensional F W]
   {Q : QuadraticForm F W}
-
-theorem neg_one_ne_one_units_of_two_ne_zero (h2 : (2 : F) ≠ 0) : (-1 : Fˣ) ≠ 1 := by
-  intro h
-  apply h2
-  have := congrArg Units.val h
-  simp only [Units.val_neg, Units.val_one] at this
-  linear_combination -this
 
 theorem exists_det_eq_neg_one_pow (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q).Nondegenerate)
     {g : W ≃ₗ[F] W} (hg : g ∈ orthogonalGroup Q) :

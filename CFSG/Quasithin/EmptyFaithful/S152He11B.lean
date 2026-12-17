@@ -5,6 +5,7 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -89,11 +90,6 @@ theorem card_uSub : Nat.card (uSub F) = Nat.card F := by
 section Finite
 
 variable [Finite F] [CharP F 2]
-
-theorem exists_card_eq_two_pow : ∃ n : ℕ, 0 < n ∧ Nat.card F = 2 ^ n := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card]; exact hn⟩
 
 omit [CharP F 2] in
 theorem card_SL2 : Nat.card (SL2 F) = Nat.card F * (Nat.card F ^ 2 - 1) := by

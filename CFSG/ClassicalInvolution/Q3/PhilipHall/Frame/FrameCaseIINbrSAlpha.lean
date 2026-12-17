@@ -96,9 +96,9 @@ theorem tightInO2_of_twinSet_pair (hΩ : HypOmegaGen Ω) (hcls : Q3CL.ClassicalC
   have hM' : M' ∈ Ω := hM'T.1
   have hc' : IsUniqueInvolution M' c := isUniqueInvolution_of_mem_twinSet hc hM'T
   have hMC : M ≤ Subgroup.centralizer ({c} : Set G) :=
-    Sec6Gen.le_centralizer_of_isUniqueInvolution hc
+    le_centralizer_of_unique hc
   have hM'C : M' ≤ Subgroup.centralizer ({c} : Set G) :=
-    Sec6Gen.le_centralizer_of_isUniqueInvolution hc'
+    le_centralizer_of_unique hc'
   have hOM : Balance.oddCoreIn M ≤ Balance.oddCoreIn (Subgroup.centralizer ({c} : Set G)) :=
     Balance.oddCoreIn_le_of_isSubnormal (hcls.isSubnormal_of_uniqueInvolution hM hc)
   have hOM' : Balance.oddCoreIn M' ≤ Balance.oddCoreIn (Subgroup.centralizer ({c} : Set G)) :=
@@ -174,16 +174,11 @@ section Pairs
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian2_closure_pair_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy : x ≠ y) (hcomm : x * y = y * x) :
-    IsElemAbelian2 (Subgroup.closure ({x, y} : Set G)) 2 :=
-  T7A.isElemAbelian2_closure_pair hx hy hx1 hy1 hxy hcomm
-
 theorem isElemAbelian2_closure_pair_of_mem {B : Subgroup G} (hB : IsElemAbelian 2 B) {x y : G}
     (hx : x ∈ B) (hy : y ∈ B) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy : x ≠ y) :
     IsElemAbelian2 (Subgroup.closure ({x, y} : Set G)) 2 :=
-  isElemAbelian2_closure_pair_of_commute (Lemma52Proof.mul_self_eq_one_of_mem hB hx)
-    (Lemma52Proof.mul_self_eq_one_of_mem hB hy) hx1 hy1 hxy
+  T7A.isElemAbelian2_closure_pair (elem_sq hB hx)
+    (elem_sq hB hy) hx1 hy1 hxy
     (Subgroup.mem_centralizer_singleton_iff.mp (Lemma52Proof.le_centralizer_of_mem hB hy hx))
 
 theorem closure_pair_le_of_mem {B : Subgroup G} {x y : G} (hx : x ∈ B) (hy : y ∈ B) :

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.F6CatRecogSetting
 public import CFSG.Milestones.LR_dihedral_simple_recognition
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -52,7 +55,7 @@ theorem psl_two_of_card_inf_eq_four
       have hf : 1 ≤ f := hadm.2.1
       interval_cases f
       · rfl
-      · have := odd_sq_mod_eight (hp.odd_of_ne_two hp2)
+      · have := sq_mod_eight_of_odd (hp.odd_of_ne_two hp2)
         omega
     subst hf1
     rw [pow_one] at hK h8
@@ -70,7 +73,7 @@ theorem psl_two_of_card_inf_eq_four
   · exfalso
     obtain ⟨e7⟩ := he7
     have h := Sylow.pow_dvd_card_of_pow_dvd_card (P := Q) (n := 3)
-      (by rw [Nat.card_congr e7.toEquiv, card_alternating_seven]; norm_num)
+      (by rw [Nat.card_congr e7.toEquiv, card_alt7]; norm_num)
     rw [hQ4] at h
     norm_num at h
 

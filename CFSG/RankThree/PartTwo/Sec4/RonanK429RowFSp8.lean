@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFBlock
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowESp6
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSp82
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -326,7 +328,7 @@ theorem good429_e : Good429 (Subgroup.centralizer ({sp8E} : Set H8)) := by
     rw [map_mul, map_mul, bl_mul, bl_mul, matH8_iota6, bl_emb6, bl_sp8E, fromBlocks_diag_mul,
       fromBlocks_diag_mul, Matrix.mul_one, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one]
   have : IsSimpleGroup H6 := isSimpleGroup_H6
-  have : Group.IsPerfect H6 := isPerfect_of_simple exists_not_comm_H6
+  have : Group.IsPerfect H6 := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup exists_not_comm_H6
   have : Group.IsPerfect D :=
     Group.IsPerfect.ofSurjective (f := iota6.rangeRestrict) iota6.rangeRestrict_surjective
   have hcard : Nat.card D = 1451520 := by
@@ -352,7 +354,7 @@ end Sp8
 
 theorem noCfgS429_sp82 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* projSp 4 (GaloisField 2 1)) : NoCfgS429 S :=
-  noCfgS429_of_model (e.trans sp82Equiv) (center_eq_bot_of_simple_nonab hna)
+  noCfgS429_of_model (e.trans sp82Equiv) (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e Item434SmallTwoIV.not_three_dvd_card_outer_projSp_four_two)
     Sp8.good429_H8
 

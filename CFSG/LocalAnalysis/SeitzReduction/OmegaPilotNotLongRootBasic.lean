@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Perfect
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -22,13 +24,6 @@ theorem rootGroup_le_rootPairSub_left (u u' : V) : rootGroup Q u ≤ rootPairSub
 
 theorem rootGroup_le_rootPairSub_right (u u' : V) : rootGroup Q u' ≤ rootPairSub Q u u' :=
   le_sup_right
-
-theorem eichler_eq_eichler_neg {u w : V} (hu : Q u = 0) (hw : Q w = 0)
-    (huw : polar Q u w = 0) : eichler Q u w = eichler Q w (-u) := by
-  have hwu : polar Q w (-u) = 0 := by rw [polar_neg_right, polar_comm, huw, neg_zero]
-  refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply hu huw, eichler_apply hw hwu, hw, QuadraticMap.map_neg, hu, polar_neg_right]
-  module
 
 theorem rootPairSub_le_centralizer {u u' : V} (hu : Q u = 0) (hu' : Q u' = 0)
     (huu' : polar Q u u' = 0) : rootPairSub Q u u' ≤ centralizer {eichler Q u u'} := by

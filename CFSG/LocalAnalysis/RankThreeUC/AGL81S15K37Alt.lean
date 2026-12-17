@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K36AltSix
 import CFSG.RankThree.PartTwo.Sec14.Ronan1422SKFA6
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K37Rest
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15K37Split
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -64,7 +67,7 @@ theorem goal_of_alt (h : K37Setting X K E S) {n : ℕ} (hn : 5 ≤ n) (hn6 : n �
     rw [h.inf_centralizer_eq_bot, Subgroup.mem_bot] at hmem
     exact hmem
   have hEθ : Nat.card (E.map θ) = 3 ^ 2 :=
-    (UCK.Alt36.card_map_of_faithful θ hfaith).trans (h.card.trans (by norm_num))
+    (card_map_of_ker θ hfaith).trans (h.card.trans (by norm_num))
   have hn5 : n ≠ 5 := by
     rintro rfl
     have hdvd := Subgroup.card_subgroup_dvd_card (E.map θ)
@@ -186,7 +189,7 @@ theorem le_centralizer_of_alt_six (h : K37Setting X K E S)
   obtain ⟨B, hB⟩ : ∃ B : Subgroup (alternatingGroup (Fin 6)),
       B = ((autIm E K).map Θ).comap MulAut.conj := ⟨_, rfl⟩
   have hB9 : Nat.card B = 3 ^ 2 := by
-    rw [hB, ← Subgroup.card_map_of_injective (UCK.Alt36.conj_injective (n := 6) (by norm_num)),
+    rw [hB, ← Subgroup.card_map_of_injective (WeakClosure81.mulAut_conj_injective_alternatingGroup (n := 6) (by norm_num)),
       Subgroup.map_comap_eq_self hinner, Subgroup.card_map_of_injective hΘinj, h.card_autIm]
   have hN : ∀ b ∈ B, ∀ q ∈ (autIm S K).map Θ,
       MulAut.conj b * q * (MulAut.conj b)⁻¹ ∈ (autIm S K).map Θ := by

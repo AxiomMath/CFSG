@@ -32,7 +32,7 @@ theorem not_autIn_perm_three {G : Type} [Group G] [Finite G] {B : Subgroup G}
     simpa using congrArg Subtype.val h6
   have h := congrArg (fun φ : MulAut B => ((φ ⟨s, hs⟩ : B) : G)) h6'
   rw [← map_pow] at h
-  exact hne (by simpa [normalizerMonoidHom_apply_coe] using h)
+  exact hne (by simpa [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom] using h)
 
 theorem isSolvable_of_not_dvd (Y : Subgroup M12Grp)
     (h5 : ¬ 5 ∣ Nat.card Y) (h11 : ¬ 11 ∣ Nat.card Y) : Group.IsSolvable Y := by
@@ -262,7 +262,7 @@ theorem main_in_K
     (hK : B ≤ m12HeisKG) (h : KHyp B X) : X = ⊤ := by
   have hall := h
   obtain ⟨⟨hcomm, hexp⟩, hcard, ⟨e⟩, hperf, hX, hN⟩ := h
-  have hf := Certificates.certificate9682
+  have hf := CertificateChecks.Batch9682.e9_check
   simp only [m12E9Facts, Bool.and_eq_true, decide_eq_true_eq] at hf
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hcl, hII⟩, hI⟩, hN0u⟩, hN0v⟩, hUIII⟩, hVIII⟩, hw2⟩, hw1⟩, hw0⟩ := hf
   have : IsMulCommutative B := hcomm

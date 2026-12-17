@@ -115,3 +115,27 @@ theorem exists_langSetup_of_toral_datum_of_prime {τ : Tag} {L : Type} [Field L]
     group
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+end
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint.Chevalley (Tag TwistTag ModGL adjointGroup IsRoot permLattice twistHom entrywiseHom diagramMap rootSubgroup)
+
+public theorem w5F_exists_langDatum_of_toral_twisted_subgroup
+    (t : TwistTag) {L : Type} [Field L] [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime]
+    [CharP L ℓ] (f : ℕ) (hf : 1 ≤ f) {A : Subgroup (ModGL t.tag L)}
+    (hfix : ∀ x ∈ A, twistHom t L (iterateFrobenius L ℓ f) x = x)
+    (hconj : ∃ g ∈ adjointGroup t.tag L, ∀ x ∈ A, g⁻¹ * x * g ∈ torusGroup t.tag L) :
+    ∃ D : LangDatum t.tag L, D.Φ = twistHom t L (iterateFrobenius L ℓ f) ∧
+      D.q = ℓ ^ f ∧ ∀ x ∈ A, x ∈ D.torus.map (MulAut.conj D.g0).toMonoidHom := by
+  obtain ⟨g, hg, hgu⟩ := hconj
+  obtain ⟨w, g0, hg0, hF, hmem⟩ :=
+    exists_lang_torus_of_conj_torus_twisted ℓ t f hf hfix hg hgu
+  exact ⟨LangDatum.ofTwist t (iterateFrobenius L ℓ f) (ℓ ^ f)
+    (iterateFrobenius_def ℓ f) w hg0 hF, rfl, rfl, hmem⟩
+
+end CFSG.StandardType.TableCRes

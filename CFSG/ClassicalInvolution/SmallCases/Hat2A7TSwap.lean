@@ -195,7 +195,7 @@ theorem mem_normalizer_of_swap {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤
           _ = b * (g' * m * g'⁻¹) := by group
   have hsubn : IsSubnormal Δ (Subgroup.centralizer ({b} : Set F) ⊓
       Subgroup.centralizer ({e} : Set F)) :=
-    IsSubnormal.step hΔM₁ hΔnormal (isSubnormal_of_normal_subgroupOf hM₁le hM₁normal)
+    IsSubnormal.step hΔM₁ hΔnormal (Quasithin.A3.subnormal_of_normal hM₁le hM₁normal)
   have hΔcl : IsClassical2A7 (Subgroup.centralizer ({b} : Set F)) Δ e := by
     have := hNz.perfect
     refine ⟨heo, heΔ, Group.IsPerfect.range φ, hsubn, ?_⟩

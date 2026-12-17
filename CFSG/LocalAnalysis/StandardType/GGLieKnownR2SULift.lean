@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2PSLInner
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignAut
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryMain
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
@@ -11,7 +10,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -91,14 +89,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -112,14 +106,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -128,6 +119,11 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -142,61 +138,15 @@ open CFSG.SeitzReduction
 open CFSG.SeitzReduction.SymplecticPilot
 open scoped commutatorElement
 
-private theorem l10sU3_pow_two_eq_two {f : ℕ} (h : 2 ^ f = 2) : f = 1 :=
-  Nat.pow_right_injective (le_refl 2) (h.trans (pow_one 2).symm)
-
 private theorem l10sU3_not_and_of_not {f n : ℕ} (hnf : ¬ (n = 3 ∧ f = 1)) :
     ¬ (n = 3 ∧ 2 ^ f = 2) := by
   rintro ⟨hn3, hf2⟩
-  exact hnf ⟨hn3, l10sU3_pow_two_eq_two hf2⟩
+  exact hnf ⟨hn3, pow_two_eq_two hf2⟩
 
-private theorem l10sU3_pair_ne_of_not {f n : ℕ} (hnf : ¬ (n = 3 ∧ f = 1)) :
+public theorem l10sU3_pair_ne_of_not {f n : ℕ} (hnf : ¬ (n = 3 ∧ f = 1)) :
     (n, 2 ^ f) ≠ (3, 2) := by
   rintro h
-  exact hnf ⟨congrArg Prod.fst h, l10sU3_pow_two_eq_two (congrArg Prod.snd h)⟩
-
-private theorem l10sU3_one_le_of_card_eq_sq {F : Type} [Field F] [Finite F] {f : ℕ}
-    (hF : Nat.card F = (2 ^ f) ^ 2) : 1 ≤ f := by
-  by_contra h
-  have hf0 : f = 0 := by omega
-  rw [hf0] at hF
-  have h1 : Nat.card F = 1 := by simpa using hF
-  have h2 : 2 ≤ Nat.card F := by
-    have : Fintype F := Fintype.ofFinite F
-    have hc : 1 < Fintype.card F := Fintype.one_lt_card
-    rw [Nat.card_eq_fintype_card]
-    omega
-  omega
-
-private theorem l10sU3_eq_one_of_forall_mul_inv_mem_center {S : Type*} [Group S]
-    [Group.IsPerfect S] {τ : MulAut S} (h : ∀ s : S, τ s * s⁻¹ ∈ Subgroup.center S) :
-    τ = 1 := by
-  let z : S →* S :=
-    { toFun := fun s => τ s * s⁻¹
-      map_one' := by simp
-      map_mul' := fun s t => by
-        have ht : (τ t * t⁻¹) * s⁻¹ = s⁻¹ * (τ t * t⁻¹) :=
-          ((Subgroup.mem_center_iff.mp (h t)) s⁻¹).symm
-        calc τ (s * t) * (s * t)⁻¹
-            = τ s * (τ t * t⁻¹) * s⁻¹ := by rw [map_mul]; group
-          _ = τ s * ((τ t * t⁻¹) * s⁻¹) := by group
-          _ = τ s * (s⁻¹ * (τ t * t⁻¹)) := by rw [ht]
-          _ = (τ s * s⁻¹) * (τ t * t⁻¹) := by group }
-  have hzc : ∀ s, z s ∈ Subgroup.center S := h
-  have hcomm : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ ≤ z.ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    have hab := (Subgroup.mem_center_iff.mp (hzc a)) (z b)
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact hab.symm
-  have htop : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ = ⊤ := Group.IsPerfect.commutator_eq_top
-  rw [htop] at hcomm
-  refine MulEquiv.ext fun s => ?_
-  have hs : z s = 1 := hcomm (Subgroup.mem_top s)
-  change τ s * s⁻¹ = 1 at hs
-  rw [MulAut.one_apply]
-  exact eq_of_mul_inv_eq_one hs
+  exact hnf ⟨congrArg Prod.fst h, pow_two_eq_two (congrArg Prod.snd h)⟩
 
 private theorem l10sU3_hom_eq_of_inv_mul_mem_center {K Q : Type*} [Group K] [Group Q]
     [Group.IsPerfect K] (f g : K →* Q)
@@ -223,40 +173,6 @@ private theorem l10sU3_hom_eq_of_inv_mul_mem_center {K Q : Type*} [Group K] [Gro
   simp only [z, MonoidHom.coe_mk, OneHom.coe_mk, MonoidHom.one_apply, Subgroup.coe_one] at h2
   exact inv_mul_eq_one.mp h2
 
-private theorem l10sU3_eq_one_of_mem_inf_of_isPGroup_two_of_odd_card {G : Type*} [Group G]
-    {K R : Subgroup G} (hKodd : Odd (Nat.card K)) (hR : IsPGroup 2 R)
-    {x : G} (hxR : x ∈ R) (hxK : x ∈ K) : x = 1 := by
-  obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp hR) ⟨x, hxR⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf x ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hxK
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (hKodd.coprime_two_left.pow_left k) hk hdvd)
-
-private theorem l10sU3_le_of_isPGroup_le_sup_of_odd_central {G : Type*} [Group G]
-    {K R S : Subgroup G} [K.Normal] (hKc : K ≤ Subgroup.center G) (hKodd : Odd (Nat.card K))
-    (hR : IsPGroup 2 R) (hS : IsPGroup 2 S) (hSR : S ≤ R ⊔ K) : S ≤ R := by
-  intro g hgS
-  obtain ⟨j, hj⟩ := hS ⟨g, hgS⟩
-  have hgj : g ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  obtain ⟨r, hrR, z, hzK, hrz⟩ := (Subgroup.mem_sup_of_normal_right (s := R) (t := K)).mp (hSR hgS)
-  have hcomm : Commute r z := Subgroup.mem_center_iff.mp (hKc hzK) r
-  have hpow : (r * z) ^ 2 ^ j = r ^ 2 ^ j * z ^ 2 ^ j := hcomm.mul_pow _
-  have hrp : r ^ 2 ^ j * z ^ 2 ^ j = 1 := by rw [← hpow, hrz, hgj]
-  have hzpowR : z ^ 2 ^ j ∈ R := by
-    have hz : z ^ 2 ^ j = (r ^ 2 ^ j)⁻¹ := eq_inv_of_mul_eq_one_right hrp
-    rw [hz]
-    exact R.inv_mem (R.pow_mem hrR _)
-  have hzpowK : z ^ 2 ^ j ∈ K := K.pow_mem hzK _
-  have hzpow1 : z ^ 2 ^ j = 1 :=
-    l10sU3_eq_one_of_mem_inf_of_isPGroup_two_of_odd_card hKodd hR hzpowR hzpowK
-  have hz1 : z = 1 := by
-    have hdvd1 : orderOf z ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hzpow1
-    have hdvd2 : orderOf z ∣ Nat.card K := Subgroup.orderOf_dvd_natCard K hzK
-    exact orderOf_eq_one_iff.mp
-      (Nat.eq_one_of_dvd_coprimes (hKodd.coprime_two_left.pow_left j) hdvd1 hdvd2)
-  rw [← hrz, hz1, mul_one]
-  exact hrR
-
 private noncomputable def l10sU3_centralQuotEquiv {H H' : Type*} [Group H] [Group H']
     (hH : commutator H = ⊤) (ψ : H →* H') (hψ : Function.Surjective ψ)
     (hk : ψ.ker ≤ Subgroup.center H) :
@@ -268,7 +184,7 @@ private noncomputable def l10sU3_centralQuotEquiv {H H' : Type*} [Group H] [Grou
       QuotientGroup.ker_mk']
   have hker : χ.ker = Subgroup.center H := by
     rw [hkerχ]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.comap_center_of_surjective
+    exact u3main_comap_center_of_surjective
       hH ψ hψ hk
   (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective χ hχ)
@@ -309,7 +225,7 @@ private theorem l10sU3_exists_lift {F : Type} [Field F] [Finite F] [CharP F 2] {
   have he0 : ∀ x : K, e0 (QuotientGroup.mk' (Subgroup.center K) x) =
       QuotientGroup.mk' (Subgroup.center Q) (q x) := fun x =>
     l10sU3_centralQuotEquiv_mk hcomm q hq hkerq x
-  have hf : 1 ≤ f := l10sU3_one_le_of_card_eq_sq hF
+  have hf : 1 ≤ f := ClassicalPosition.fePSU_f_pos hF
   have h : UnitaryFieldData 2 f F :=
     { prime := Nat.prime_two, one_le := hf, card := by rw [hF, ← pow_mul, mul_comm] }
   have hC : IsPrimeFormGram (ctuaAntidiagGL n F) := isPrimeFormGram_ctuaAntidiagGL
@@ -431,7 +347,7 @@ private theorem l10sU3_lift_unique {F : Type} [Field F] [Finite F] [CharP F 2] {
     isPerfect_SU_ctua hF hn (l10sU3_not_and_of_not hnf)
   let δ : MulAut ↥(Unitary.SU (unitaryInvolution F 2 f) n) := y₁ * y₂⁻¹
   have hδ : δ = 1 := by
-    refine l10sU3_eq_one_of_forall_mul_inv_mem_center fun s => ?_
+    refine lr2h2_eq_one_of_forall_mul_inv_mem_center fun s => ?_
     refine hker ?_
     rw [MonoidHom.mem_ker]
     have h1 : φ.rangeRestrict (δ s) = φ.rangeRestrict s := by
@@ -506,7 +422,7 @@ private theorem l10sU3_lift_map_eq {F : Type} [Field F] [Finite F] [CharP F 2] {
   have hS : IsPGroup 2 (R.map ŷ.toMonoidHom) := hR.map ŷ.toMonoidHom
   have : (φ.ker).Normal := φ.normal_ker
   have hle' : R.map ŷ.toMonoidHom ≤ R :=
-    l10sU3_le_of_isPGroup_le_sup_of_odd_central hker hodd hR hS hle
+    PSL.lr2h2_le_of_isPGroup_le_sup_of_odd_central hker hodd hR hS hle
   have hcard : Nat.card (R.map ŷ.toMonoidHom) = Nat.card R :=
     Subgroup.card_map_of_injective ŷ.injective
   exact Subgroup.eq_of_le_of_card_ge hle' (le_of_eq hcard.symm)
@@ -519,7 +435,7 @@ theorem ggRootNormInner_map_SU {F : Type} [Field F] [Finite F] [CharP F 2] {f : 
     {R : Subgroup ↥(Unitary.SU (unitaryInvolution F 2 f) n)} (hR : IsPGroup 2 R)
     (hI : PSL.GGRootNormInnerZ R) :
     GGRootNormInner ((R.map φ).subgroupOf φ.range) := by
-  have hf : 1 ≤ f := l10sU3_one_le_of_card_eq_sq hF
+  have hf : 1 ≤ f := ClassicalPosition.fePSU_f_pos hF
   have hodd : Odd (Nat.card φ.ker) := by
     have h1 : Nat.card φ.ker ∣ Nat.card (Subgroup.center
         ↥(Unitary.SU (unitaryInvolution F 2 f) n)) := Subgroup.card_dvd_of_le hker

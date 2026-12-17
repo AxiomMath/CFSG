@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmCompBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUCompAlign
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUCompRoots
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmFrame
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -19,27 +24,6 @@ section Pieces
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
-
-theorem isCompl_polarOrth [FiniteDimensional K V] {W : Submodule K V}
-    (hW : ∀ w ∈ W, (∀ v ∈ W, QuadraticMap.polar Q v w = 0) → w = 0) :
-    IsCompl W (LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q) W) := by
-  refine (LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint fun x y hxy => ?_).mpr ?_
-  · rw [QuadraticMap.polarBilin_apply_apply] at hxy ⊢
-    rw [QuadraticMap.polar_comm]
-    exact hxy
-  · rw [Submodule.disjoint_def]
-    intro w hw hw'
-    exact hW w hw fun v hv => LinearMap.BilinForm.mem_orthogonal_iff.mp hw' v hv
-
-theorem aeval_apply_mem {T : Module.End K V} {U : Submodule K V} (hU : ∀ u ∈ U, T u ∈ U)
-    (f : K[X]) {u : V} (hu : u ∈ U) : aeval T f u ∈ U := by
-  induction f using Polynomial.induction_on' with
-  | add f g hf hg =>
-    rw [map_add, LinearMap.add_apply]
-    exact U.add_mem hf hg
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    exact U.smul_mem c (CoordSU.pow_apply_mem hU n hu)
 
 theorem frame_single_sub_mem [FiniteDimensional K V] (F : SevOm.Frame Q p A r) (j : Fin r)
     (v : V) : F.ι (ofAdd (Pi.single j 1)) v - v ∈ F.U j := by
@@ -87,11 +71,6 @@ section Align
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
-
-omit [Finite K] in
-theorem natCast_ne_zero_of_odd (hp : p.Prime) (hp2 : p ≠ 2) : (p : K) ≠ 0 := by
-  rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
-  exact one_ne_zero
 
 omit [CharP K 2] in
 theorem coprime_card [CharP K 2] (hp : p.Prime) (hp2 : p ≠ 2) : Nat.Coprime (Nat.card K) p := by
@@ -181,7 +160,7 @@ theorem frame_align (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Pri
     exact (LinearEquiv.map_eq_zero_iff w).mp h1.symm
   have hR₃ : ∀ u ∈ F.U i, aeval y.toLinearMap (cyclotomic p K) u = 0 := by
     intro u hu
-    have hzU : aeval y.toLinearMap (cyclotomic p K) u ∈ F.U i := aeval_apply_mem hyU _ hu
+    have hzU : aeval y.toLinearMap (cyclotomic p K) u ∈ F.U i := aeval_mem_of_mapsTo hyU _ hu
     have hyp : y.toLinearMap ^ p = 1 := by
       rw [← toLinearMap_pow, F.pow_p]
       rfl

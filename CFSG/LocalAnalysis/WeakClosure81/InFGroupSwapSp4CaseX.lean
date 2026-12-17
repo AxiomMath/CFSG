@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4L5Aux
 public import CFSG.Quasithin.H13.NQRigidWMRestrict
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.WeakClosure81.InFGroupSwapSp4G0
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -217,7 +218,7 @@ private theorem exists_conj_sylow_data (h : Setting L T P₀ P₁ n w) {Ω : Set
   have hAC : A ≤ Subgroup.centralizer ({a} : Set Q) := by
     intro x hx
     exact Subgroup.mem_centralizer_singleton_iff.mpr (hAel.comm hx haA)
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   obtain ⟨S, hAS, hS⟩ := CFSG.QuasithinUnique.exists_isSylowTwoOf_of_le hAC hA2
   obtain ⟨T', hST', hT'⟩ :=
     CFSG.QuasithinUnique.exists_isSylowTwoOf_of_le (le_top : S ≤ ⊤) hS.isPGroup
@@ -267,7 +268,7 @@ private theorem B_facts (h : Setting L T P₀ P₁ n w) {A' K B : Subgroup Q} {a
     exact le_inf (inf_le_left.trans hA'T) inf_le_right
   have hBelem : IsElemAbelian 2 B := by
     rw [hB]
-    exact CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left hA'el
+    exact Fan86.Sigma3.elem_mono inf_le_left hA'el
   have hBJ : B ≤ L ⊓ K := by
     rw [hB]
     exact le_inf inf_le_right (inf_le_left.trans hAK)
@@ -345,7 +346,7 @@ private theorem mem_pCoreOf_centralizer_of_involution {a' : Q} (ha'2 : a' * a' =
     change MulAut.conj x a' = a'
     rw [MulAut.conj_apply, hx']
     group
-  exact CFSG.QuasithinUnique.le_pCoreOf_of_normalizes hleK hKnorm hzp
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' hleK hKnorm hzp
     (Subgroup.mem_zpowers_iff.mpr ⟨1, zpow_one a'⟩)
 
 private theorem card_pCoreOf_le_two (h : Setting L T P₀ P₁ n w) (hodd : Odd n) {K : Subgroup Q}
@@ -369,7 +370,7 @@ private theorem isSimpleGroup_modO2_of_simple {J : Subgroup Q} (hsJ : IsSimpleGr
     (hnabJ : ∃ x y : ↥J, x * y ≠ y * x) :
     IsSimpleGroup (CFSG.Quasithin.ModO2 J) := by
   have hnp : ¬ IsPGroup 2 ↥J := CFSG.Quasithin.H13.NQRigid.not_isPGroup_two_of_simple hnabJ
-  have hpJ : pCoreOf 2 J = ⊥ := CFSG.Quasithin.H13.pCoreOf_eq_bot_of_simple hsJ hnp
+  have hpJ : pCoreOf 2 J = ⊥ := He7.pCoreOf_two_eq_bot_of_simple hsJ hnp
   have hpJ' : CFSG.pCore 2 ↥J = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective (CFSG.pCore 2 ↥J) J.subtype_injective).mp hpJ
   have : IsSimpleGroup ↥J := hsJ
@@ -531,7 +532,7 @@ private theorem centralizer_k_data (h : Setting L T P₀ P₁ n w) (hodd : Odd n
       lt_of_le_of_lt hcardN (lt_of_lt_of_le (by norm_num) hn2)
     exact absurd hcard (not_lt.mpr hlt.le)
   have hquot : CFSG.Quasithin.E3.mQuot A' (pCoreOf 2 K) ≤ n := by
-    have hA2 : IsPGroup 2 ↥A' := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hA'el
+    have hA2 : IsPGroup 2 ↥A' := G92.isPGroup_two_of_elem hA'el
     have hinfa' : a' ∈ (pCoreOf 2 K) ⊓ A' := ⟨hNmem, ha'A'⟩
     have hinf2 : 2 ≤ Nat.card ↥((pCoreOf 2 K) ⊓ A') := by
       have hle : Subgroup.zpowers a' ≤ (pCoreOf 2 K) ⊓ A' := Subgroup.zpowers_le.mpr hinfa'
@@ -572,7 +573,7 @@ theorem exists_inCalEi_of_not_stab (h : Setting L T P₀ P₁ n w) {Ω : Set (Su
   have hJeq : L ⊓ K = L ⊓ Subgroup.centralizer ({a'} : Set Q) := by rw [hK]
   have hsJ : IsSimpleGroup ↥(L ⊓ K) := hJeq.symm ▸ hsu.1
   have hnabJ : ∃ x y : ↥(L ⊓ K), x * y ≠ y * x := hJeq.symm ▸ hsu.2
-  have hpJ : pCoreOf 2 (L ⊓ K) = ⊥ := CFSG.Quasithin.H13.pCoreOf_eq_bot_of_simple hsJ
+  have hpJ : pCoreOf 2 (L ⊓ K) = ⊥ := He7.pCoreOf_two_eq_bot_of_simple hsJ
     (CFSG.Quasithin.H13.NQRigid.not_isPGroup_two_of_simple hnabJ)
   obtain ⟨b, hbB, x, hxJ, hbx⟩ :=
     exists_commutator_not_mem_pCore hBJ hsJ hnabJ hBne hpJ

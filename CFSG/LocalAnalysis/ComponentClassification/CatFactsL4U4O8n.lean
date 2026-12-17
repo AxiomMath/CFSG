@@ -24,10 +24,10 @@ omit [Finite K] in
 theorem eq_scalar_of_mulVec {X : GL (Fin (2 * 4)) K} (u : Kˣ)
     (h : ∀ v, X.val *ᵥ v = (u : K) • v) : X = GeneralLinearGroup.scalar (Fin (2 * 4)) u := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, GeneralLinearGroup.coe_scalar,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply]
   funext i
   rw [Matrix.mulVec_diagonal]
@@ -38,10 +38,10 @@ theorem eq_scalar_mul_of_mulVec {X Y : GL (Fin (2 * 4)) K} (u : Kˣ)
     (h : ∀ v, X.val *ᵥ v = (u : K) • (Y.val *ᵥ v)) :
     X = GeneralLinearGroup.scalar (Fin (2 * 4)) u * Y := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, Units.val_mul, ← Matrix.mulVec_mulVec,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, Units.val_mul, ← Matrix.mulVec_mulVec,
     GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
   funext i
   rw [Matrix.mulVec_diagonal]
@@ -132,7 +132,7 @@ theorem outer_cent_O8 {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e)
       rw [matrixDerivedConjugation_val, hg1, map_one, MulAut.one_apply] at hW
       set W := ((derivedEquiv (Q8 K b c)).symm (y u)).val with hWdef
       have hWv : ∀ v, W.val *ᵥ v = (y u).val.val v := fun v => by
-        rw [hWdef, ← Matrix.toLin'_apply, toLin'_derived]
+        rw [hWdef, ← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', toLin'_derived]
         rfl
       have hXW : g.val.left * W = W * g.val.left := by
         calc g.val.left * W = g.val.left * W * g.val.left⁻¹ * g.val.left := by group

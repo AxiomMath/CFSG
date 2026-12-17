@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bAction
 public import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutB
 public import CFSG.Quasithin.Recognition.St84.WeissB
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.GroupTheory.PCore.Transport
@@ -19,7 +18,17 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public noncomputable section
 
@@ -56,22 +65,6 @@ theorem act_psi (x : ↥(normalizer (A : Set G))) (a : ↥A) :
   rw [QuotientGroup.mk'_apply, GSThmB.oddBarConj_apply_mk]
   rfl
 
-omit [Group 𝕊] in
-theorem oddBarConj_eq_one {x : ↥(normalizer (A : Set G))} (hx : (x : G) ∈ coreActionKernel A) :
-    GSThmB.oddBarConj A x = 1 := by
-  ext y
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [GSThmB.oddBarConj_apply_mk, MulAut.one_apply, QuotientGroup.eq]
-  have h1 := (inv_mem hx : (x : G)⁻¹ ∈ coreActionKernel A).2 _ y.2
-  rw [inv_inv] at h1
-  obtain ⟨w, hw, hwe⟩ := mem_map.mp (inv_mem h1)
-  convert hw using 1
-  apply Subtype.ext
-  rw [subtype_apply] at hwe
-  rw [hwe]
-  simp only [coe_mul, coe_inv]
-  group
-
 theorem act_eq_one_iff (x : ↥(normalizer (A : Set G))) :
     act A ε x = 1 ↔ (x : G) ∈ coreActionKernel A := by
   constructor
@@ -80,7 +73,7 @@ theorem act_eq_one_iff (x : ↥(normalizer (A : Set G))) :
     have h1 : (MulAut.congr ε) (GSThmB.oddBarConj A x) = 1 := hx
     rwa [map_eq_one_iff _ (MulAut.congr ε).injective] at h1
   · intro hx
-    rw [act, MonoidHom.comp_apply, oddBarConj_eq_one hx, map_one]
+    rw [act, MonoidHom.comp_apply, FooteLit.oddBarConj_eq_one_of_mem_coreActionKernel' hx, map_one]
 
 theorem act_of_mem (a : ↥A) (ha : (a : G) ∈ normalizer (A : Set G)) :
     act A ε ⟨a, ha⟩ = MulAut.conj (psi A ε a) := by

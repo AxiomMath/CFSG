@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableB
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

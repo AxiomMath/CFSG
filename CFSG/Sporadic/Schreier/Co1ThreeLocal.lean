@@ -5,8 +5,7 @@ public import CFSG.Sporadic.Co1
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
 public import CFSG.Sporadic.Schreier.Co1ThreeLocalInputs
-public import Certificates.Certificate2150
-public import Certificates.Certificate3024
+import Certificates.Kernel.SporSch.Co1.ThreeLocal
 
 public section
 
@@ -80,13 +79,10 @@ namespace ThreeLocal
 
 end ThreeLocal
 
-theorem threeLocal_check : Native.threeLocalCheck = true :=
-  Certificates.certificate2150
-
 open ThreeLocal in
 theorem rep_threeLocal : MRep Native.cR c ∧ MRep Native.dR d ∧ MRep Native.xR x ∧
     MRep Native.yR y ∧ MRep Native.tR t ∧ MRep Native.zR z := by
-  have h := threeLocal_check
+  have h := CertificateChecks.KernelSporSch.Co1ThreeLocal.check
   simp only [Native.threeLocalCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨hc, hd⟩, ht⟩, hy⟩ := h
   have rc : MRep Native.cR c := rep_A₁.mul rep_A₂
@@ -121,3 +117,23 @@ theorem threeLocal_mem : ThreeLocal.x ∈ GA ∧ ThreeLocal.y ∈ GA ∧ ThreeLo
   exact ⟨hx, hy, ht, pow_mem (mul_mem (mul_mem (mul_mem ht hy) (inv_mem ht)) (inv_mem hy)) 7⟩
 
 end CFSG.Sporadic.Co1Schreier
+
+end
+
+namespace CFSG.Sporadic.Co1Schreier
+
+public theorem card_GA : Nat.card GA = 4157776806543360000 := by
+  have h := CFSG.Sporadic.SmallF2.card_lvl CFSG.Sporadic.Co1.co1Facts (i := 0) (Nat.zero_le _)
+  rw [CFSG.Sporadic.SmallF2.lvl_zero CFSG.Sporadic.Co1.co1Facts, Subgroup.card_top] at h
+  exact h.trans (by decide)
+
+end CFSG.Sporadic.Co1Schreier
+
+namespace CFSG.HardMathSupport.Foote.E27.Co1S0
+open CFSG.Sporadic.Co1Schreier
+open Subgroup
+
+public theorem finite_GA : Finite GA :=
+  Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
+
+end CFSG.HardMathSupport.Foote.E27.Co1S0

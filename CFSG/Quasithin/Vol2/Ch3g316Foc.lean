@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,12 +13,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem conj_mem_of_le_normalizer {K Q : Subgroup G}
-    (hQn : K ≤ Subgroup.normalizer (Q : Set G)) {k q : G} (hk : k ∈ K) (hq : q ∈ Q) :
-    k * q * k⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp (hQn hk) q).mp hq
-
-omit [Finite G] in
 private theorem exists_subgroup_commutator_mem {K Q : Subgroup G}
     (hQn : K ≤ Subgroup.normalizer (Q : Set G)) (x : G) :
     ∃ X : Subgroup G, ∀ c : G, c ∈ X ↔ c ∈ K ∧ c * x * c⁻¹ * x⁻¹ ∈ Q := by
@@ -27,12 +22,12 @@ private theorem exists_subgroup_commutator_mem {K Q : Subgroup G}
             inv_mem' := ?_ }, fun c => Iff.rfl⟩
   · rintro a b ⟨haK, ha⟩ ⟨hbK, hb⟩
     refine ⟨K.mul_mem haK hbK, ?_⟩
-    have h := Q.mul_mem (conj_mem_of_le_normalizer hQn haK hb) ha
+    have h := Q.mul_mem (conj_mem_of_normalizes hQn haK hb) ha
     convert h using 1
     group
   · rintro a ⟨haK, ha⟩
     refine ⟨K.inv_mem haK, ?_⟩
-    have h := conj_mem_of_le_normalizer hQn (K.inv_mem haK) (Q.inv_mem ha)
+    have h := conj_mem_of_normalizes hQn (K.inv_mem haK) (Q.inv_mem ha)
     convert h using 1
     group
 
@@ -54,7 +49,7 @@ theorem exists_mem_normalizer_conj_mod {K P Q : Subgroup G} (hP : IsSylowTwoOf P
     refine (hX _).2 ⟨K.mul_mem (K.mul_mem (K.inv_mem hu) (hP.1 hp)) hu, ?_⟩
     have hq : p * (u * x * u⁻¹) * p⁻¹ * (u * x * u⁻¹)⁻¹ ∈ Q :=
       hPQ (Subgroup.commutator_mem_commutator hp hux)
-    have h := conj_mem_of_le_normalizer hQn (K.inv_mem hu) hq
+    have h := conj_mem_of_normalizes hQn (K.inv_mem hu) hq
     convert h using 1
     group
   obtain ⟨c, hcX, hc⟩ := B6.isSylowTwoOf_exists_conj (B6.isSylowTwoOf_mono hP' hP'X hXK)
@@ -65,8 +60,8 @@ theorem exists_mem_normalizer_conj_mod {K P Q : Subgroup G} (hP : IsSylowTwoOf P
     rw [B6.conjSub_mul, ← hc]
   refine ⟨c * u⁻¹, ⟨K.mul_mem (hXK hcX) (K.inv_mem hu), hnN⟩, ?_⟩
   · have h1 := ((hX c⁻¹).1 (X.inv_mem hcX)).2
-    have h2 := conj_mem_of_le_normalizer hQn (K.inv_mem (hP.1 hx)) (Q.inv_mem h1)
-    have h3 := conj_mem_of_le_normalizer hQn hu h2
+    have h2 := conj_mem_of_normalizes hQn (K.inv_mem (hP.1 hx)) (Q.inv_mem h1)
+    have h3 := conj_mem_of_normalizes hQn hu h2
     convert h3 using 1
     group
 
@@ -124,7 +119,7 @@ theorem sylow_le_sup_of_fusion {K P Q D : Subgroup G} (hP : IsSylowTwoOf P K)
       simpa [mul_assoc] using h
     obtain ⟨n, ⟨hnK, hnN⟩, hr⟩ := exists_mem_normalizer_conj_mod hP hQn hPQ hxP u.2 hux
     have hd := hD x.1⁻¹ (P.inv_mem hxP) n⁻¹ ⟨K.inv_mem hnK, (Subgroup.normalizer _).inv_mem hnN⟩
-    have hq := conj_mem_of_le_normalizer hQn (hP.1 hxP) (Q.inv_mem hr)
+    have hq := conj_mem_of_normalizes hQn (hP.1 hxP) (Q.inv_mem hr)
     have key : x.1 * u.1 * x.1⁻¹ * u.1⁻¹ = (x.1 * ((n⁻¹ * x.1 * n)⁻¹ * (u.1 * x.1 * u.1⁻¹))⁻¹ *
         x.1⁻¹) * (x.1⁻¹⁻¹ * (n⁻¹ * x.1⁻¹ * n⁻¹⁻¹)) := by
       group

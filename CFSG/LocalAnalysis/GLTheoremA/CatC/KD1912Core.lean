@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ def gLAPPrimeCoreOf_inf_centralizer_mulAutCongr {S S' : Type} [Group S] [Group S
   have hcen : (Subgroup.centralizer ({x} : Set (MulAut S))).map
         (MulAut.congr e : MulAut S →* MulAut S') =
       Subgroup.centralizer ({MulAut.congr e x} : Set (MulAut S')) :=
-    CFSG.centralizer_singleton_map (MulAut.congr e) x
+    map_centralizer_singleton_eq (MulAut.congr e) x
   have hK : (innerAut S ⊓ Subgroup.centralizer ({x} : Set (MulAut S))).map
         (MulAut.congr e : MulAut S →* MulAut S') =
       innerAut S' ⊓ Subgroup.centralizer ({MulAut.congr e x} : Set (MulAut S')) := by

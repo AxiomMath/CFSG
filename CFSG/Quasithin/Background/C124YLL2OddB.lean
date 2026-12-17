@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C124YLL2Act
 public import CFSG.Quasithin.Background.C124YLS2Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 set_option linter.unusedSectionVars false
 
@@ -11,10 +12,6 @@ namespace CFSG.Quasithin.C124.YL
 
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Matrix
 open scoped MatrixGroups
-
-theorem card_toAdd {A : Type*} [AddCommGroup A] (S : Subgroup (Multiplicative A)) :
-    Nat.card S.toAddSubgroup' = Nat.card S :=
-  Nat.card_congr (Equiv.subtypeEquiv Multiplicative.ofAdd (fun _ => Iff.rfl))
 
 namespace S2
 

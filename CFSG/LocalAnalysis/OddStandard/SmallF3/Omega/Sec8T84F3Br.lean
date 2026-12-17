@@ -13,13 +13,9 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private lemma sec8t84_card_subgroupOf {G : Type} [Group G] {Y O : Subgroup G} (h : O ≤ Y) :
-    Nat.card (O.subgroupOf Y) = Nat.card O :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 private lemma sec8t84_isElemAb2_subgroupOf {G : Type} [Group G] {Y V : Subgroup G}
     (h : IsElemAb2 V 4) (hV : V ≤ Y) : IsElemAb2 (V.subgroupOf Y) 4 :=
-  ⟨h.1.subgroupOf Y, by rw [sec8t84_card_subgroupOf hV, h.2]⟩
+  ⟨h.1.subgroupOf Y, by rw [toAConfig_aux_card hV, h.2]⟩
 
 private lemma sec8t84_comm_subgroupOf {G : Type} [Group G] {Y O V : Subgroup G}
     (h : ∀ v ∈ V, ∀ o ∈ O, v * o = o * v) :
@@ -32,11 +28,6 @@ private lemma sec8t84_isSylow2Of_subgroupOf {G : Type} [Group G] {Y P : Subgroup
   rw [Subgroup.relIndex_top_right]
   exact hPY.2.2
 
-private lemma sec8t84_subgroupOf_sup {G : Type} [Group G] {Y V O : Subgroup G}
-    (hV : V ≤ Y) (hO : O ≤ Y) :
-    (V ⊔ O).subgroupOf Y = V.subgroupOf Y ⊔ O.subgroupOf Y :=
-  Subgroup.subgroupOf_sup hV hO
-
 private theorem sec8t84_factP_quot_subgroupOf (hP : Sec8T84FactP) {G : Type} [Group G]
     [Finite G] {Y O V H : Subgroup G} (hY : Sec8T84YData G Y O V H)
     [hN : (O.subgroupOf Y).Normal] {P' : Subgroup ↥Y} (hP' : IsSylow2Of P' ⊤) :
@@ -46,7 +37,7 @@ private theorem sec8t84_factP_quot_subgroupOf (hP : Sec8T84FactP) {G : Type} [Gr
         (P'.map (QuotientGroup.mk' (O.subgroupOf Y))) Fb := by
   have : (V.subgroupOf Y).Normal := hY.V_norm
   have hNodd : Odd (Nat.card (O.subgroupOf Y)) := by
-    rw [sec8t84_card_subgroupOf hY.O_le]; exact hY.O_odd
+    rw [toAConfig_aux_card hY.O_le]; exact hY.O_odd
   have hV : IsElemAb2 (V.subgroupOf Y) 4 :=
     sec8t84_isElemAb2_subgroupOf hY.V_e16 hY.V_le
   have hA6 : ∃ φ : ↥Y →* alternatingGroup (Fin 6), Function.Surjective φ ∧
@@ -85,7 +76,7 @@ theorem sec8t84_pmod_of (hP : Sec8T84FactP) {G : Type} [Group G] [Finite G]
   have hP' : IsSylow2Of (P.subgroupOf Y) ⊤ := sec8t84_isSylow2Of_subgroupOf hPY
   obtain ⟨Fb, hFb⟩ := sec8t84_factP_quot_subgroupOf hP hY hP'
   obtain ⟨hdisj, -⟩ := sec8t84_sylow_map_quot (O.subgroupOf Y) (P.subgroupOf Y)
-    (by rw [sec8t84_card_subgroupOf hY.O_le]; exact hY.O_odd) hP'
+    (by rw [toAConfig_aux_card hY.O_le]; exact hY.O_odd) hP'
   have hinj : P.subgroupOf Y ⊓ (QuotientGroup.mk' (O.subgroupOf Y)).ker = ⊥ := by
     rw [QuotientGroup.ker_mk']; exact hdisj
   have hV'P' : V.subgroupOf Y ≤ P.subgroupOf Y := fun _ hv => hVP hv
@@ -123,7 +114,7 @@ theorem sec8t84_rank_piece (hP : Sec8T84FactP) {G : Type} [Group G] [Finite G]
   have hs' : (⟨s, hsY⟩ : ↥Y) * ⟨s, hsY⟩ = 1 := Subtype.ext (by simpa using hs)
   obtain ⟨D', hND', hsD', hsq, hcomm, hcard⟩ :=
     sec8t84_rank_lift (O.subgroupOf Y) (V.subgroupOf Y)
-      (by rw [sec8t84_card_subgroupOf hY.O_le]; exact hY.O_odd)
+      (by rw [toAConfig_aux_card hY.O_le]; exact hY.O_odd)
       (sec8t84_isElemAb2_subgroupOf hY.V_e16 hY.V_le) (sec8t84_comm_subgroupOf hY.V_O)
       hrk ⟨s, hsY⟩ hs'
   refine ⟨D'.map Y.subtype, ?_, Subgroup.map_subtype_le D', ?_, ?_, ?_, ?_⟩
@@ -138,6 +129,6 @@ theorem sec8t84_rank_piece (hP : Sec8T84FactP) {G : Type} [Group G] [Finite G]
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hy
     exact hcomm a ha b hb
   · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective Y), hcard,
-      sec8t84_card_subgroupOf hY.O_le]
+      toAConfig_aux_card hY.O_le]
 
 end CFSG.OddStandard.SmallF3.Omega

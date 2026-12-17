@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitLayer
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2RowKinds
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2BLift
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,8 +34,8 @@ theorem exists_surjective_centralizerPerfectCore_nonsplit_F4_two_graph {t : G}
       ∃ ρ : centralizerPerfectCore (subgroupToG e X₀) →* S, Function.Surjective ρ ∧
         ρ.ker ≤ center (centralizerPerfectCore (subgroupToG e X₀)) ∧ Odd (Nat.card ρ.ker) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq
@@ -123,7 +126,7 @@ theorem exists_surjective_centralizerPerfectCore_nonsplit_F4_two_graph {t : G}
     rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy2
   refine ⟨Kb ⧸ center Kb, inferInstance, hty, (QuotientGroup.mk' (center Kb)).comp qh,
     (QuotientGroup.mk'_surjective _).comp hqs, fun y hy => ?_, ?_⟩
-  · exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center qh hqker
+  · exact mem_center_of_map_mem_center qh hqker
       (hmemZ y hy)
   ·
     rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]

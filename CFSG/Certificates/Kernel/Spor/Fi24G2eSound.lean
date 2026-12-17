@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.Fi24G2e
 public import CFSG.Certificates.Kernel.Spor.Fi24FixSound
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -9,20 +10,12 @@ namespace CFSG.KC.Fi24G2eS
 
 open CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.Fi24FixK CFSG.KC.Fi24Orb CFSG.KC.Fi24G2e CFSG.KC.Fi24FixS
 
-theorem strictN_eqE (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem letB_eqE (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
-
-theorem andB_eqE (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eqE (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem iterWalk_eq (TG : ℕ → ℕ → ℕ) (z : List ℕ) : ∀ (e r : ℕ),
     iterWalk TG z e r = walk TG (List.replicate e z).flatten r
   | 0, r => rfl
   | e + 1, r => by
     change strictN (iterWalk TG z e r) (fun s => walk TG z s) = _
-    rw [strictN_eqE, iterWalk_eq TG z e r, List.replicate_succ', List.flatten_append,
+    rw [KS.Ord.strictN_eqO, iterWalk_eq TG z e r, List.replicate_succ', List.flatten_append,
       List.flatten_singleton, walk_append]
 
 theorem brayWalk_eq (TG : ℕ → ℕ → ℕ) (w g : List ℕ) (e : ℕ) (odd : Bool) (r : ℕ) :
@@ -52,7 +45,7 @@ theorem cmLOK_spec {A Ai B Bi C : ℕ → ℕ} {m : ℕ} (h : cmLOK A Ai B Bi C 
 theorem cntId_eq (P : ℕ → ℕ) {m : ℕ} (hm : m ≤ 1024) :
     cntId P m = ((Finset.range m).filter fun i => P i = i).card := by
   unfold cntId
-  rw [sumBelow_eq _ _ _ (by omega), Finset.card_filter]
+  rw [Co2HeavyK.sumBelow_eq_sum _ _ _ (by omega), Finset.card_filter]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : P i = i
   · rw [ite_eq_left h, show Nat.beq (P i) i = true from Nat.beq_eq_true_eq _ _ ▸ h]
@@ -69,8 +62,8 @@ theorem clauseOK_spec {FL YL : ℕ → ℕ} {TG : ℕ → ℕ → ℕ} {QL : ℕ
   intro j hj
   have h1 := allBelow_spec h (by omega) j hj
   unfold clStep at h1
-  rw [letB_eqE] at h1
-  simp only [orB_eqE, andB_eqE, letB_eqE, Bool.or_eq_true, Bool.and_eq_true] at h1
+  rw [KS.Fi24Net.letB_eq'] at h1
+  simp only [orB_eqE, andB_eqE, KS.Fi24Net.letB_eq', Bool.or_eq_true, Bool.and_eq_true] at h1
   rcases h1 with h1 | h1 | h1 | ⟨h2, h3, h4⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true h1)
   · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true h1))

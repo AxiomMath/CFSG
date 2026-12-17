@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAG
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8ACase
-public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abT2e
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -71,7 +72,7 @@ theorem mem_Tp_of_comm [Finite X] {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hPQ : P.
     hQ.to_le (sup_le (P.Tp_le.trans hPQ) (zpowers_le.mpr hg))
   have heq : P.Tp = P.Tp ⊔ zpowers g := Subgroup.eq_of_le_of_card_ge le_sup_left
     ((card_le_T A hQ' hle).trans P.card_T_le)
-  exact heq ▸ mem_sup_right (mem_zpowers g)
+  exact heq ▸ Subgroup.mem_sup_right (mem_zpowers g)
 
 theorem sq_of_conjTo {x : X} (hx : ConjTo t x) (ht2 : t * t = 1) : x * x = 1 := by
   obtain ⟨g, rfl⟩ := hx
@@ -83,10 +84,6 @@ theorem sq_of_conjTo {x : X} (hx : ConjTo t x) (ht2 : t * t = 1) : x * x = 1 := 
 theorem mem_U₁ {g : X} : g ∈ P.U₁ ↔ g ∈ P.T₂ ∧ g * P.w = P.w * g := by
   rw [U₁, Subgroup.mem_inf, mem_centralizer_singleton_iff]
   exact Iff.rfl
-
-theorem comm_of_conj {g a : X} (h : g * a * g⁻¹ = a) : g * a = a * g := by
-  calc g * a = g * a * g⁻¹ * g := by group
-    _ = a * g := by rw [h]
 
 theorem t_not_mem_U₁ : t ∉ P.U₁ := by
   intro h
@@ -107,7 +104,7 @@ theorem t_inv_w : t⁻¹ * P.w * t = P.z * P.w := by
     _ = P.z * P.w := by rw [h1]
 
 theorem t_mem_normalizer_U₁ [Finite X] : t ∈ normalizer (P.U₁ : Set X) := by
-  refine mem_normalizer_of_conj_le fun g hg => P.mem_U₁.mpr ⟨?_, ?_⟩
+  refine od_mem_normalizer_of_conj_subset fun g hg => P.mem_U₁.mpr ⟨?_, ?_⟩
   · exact mul_mem (mul_mem P.t_mem (P.mem_U₁.mp hg).1) (inv_mem P.t_mem)
   · have hgw := (P.mem_U₁.mp hg).2
     have hzg : g * P.z = P.z * g := P.z_central g (P.mem_U₁.mp hg).1
@@ -124,14 +121,14 @@ theorem t_mem_normalizer_U₁ [Finite X] : t ∈ normalizer (P.U₁ : Set X) := 
 theorem T₂_eq [Finite X] : P.T₂ = P.U₁ ⊔ zpowers t := by
   refine le_antisymm (fun g hg => ?_) (sup_le inf_le_left (zpowers_le.mpr P.t_mem))
   rcases P.conj_w g hg with h | h
-  · exact mem_sup_left (P.mem_U₁.mpr ⟨hg, comm_of_conj h⟩)
+  · exact Subgroup.mem_sup_left (P.mem_U₁.mpr ⟨hg, comm_of_conj' h⟩)
   · have htg : t * g ∈ P.U₁ := by
-      refine P.mem_U₁.mpr ⟨mul_mem P.t_mem hg, comm_of_conj ?_⟩
+      refine P.mem_U₁.mpr ⟨mul_mem P.t_mem hg, comm_of_conj' ?_⟩
       rw [show t * g * P.w * (t * g)⁻¹ = t * (g * P.w * g⁻¹) * t⁻¹ by group, h,
         show t * (P.z * P.w) * t⁻¹ = (t * P.z * t⁻¹) * (t * P.w * t⁻¹) by group, P.t_w,
         P.conj_z P.t_mem, ← mul_assoc, P.zz, one_mul]
     rw [show g = t⁻¹ * (t * g) by group]
-    exact mul_mem (mem_sup_right (inv_mem (mem_zpowers t))) (mem_sup_left htg)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers t))) (Subgroup.mem_sup_left htg)
 
 theorem relIndex_U₁ [Finite X] (ht2 : t * t = 1) : P.U₁.relIndex P.T₂ = 2 := by
   rw [P.T₂_eq]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A7NatFusion
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,18 +106,12 @@ theorem natLam_map_inf_centralizer
 
 end Lam
 
-theorem zmod_two_eq_one_of_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by
-  decide
-
-theorem zmod_two_eq_zero_of_ne_one : ∀ x : ZMod 2, x ≠ 1 → x = 0 := by
-  decide
-
 theorem eq_one_of_weight_six {w : Fin 7 → ZMod 2} {j : Fin 7} (hw : hammingNorm w = 6)
     (hj : w j = 0) : ∀ i, i ≠ j → w i = 1 := by
   classical
   intro i hij
   by_contra hne
-  have hi0 : w i = 0 := zmod_two_eq_zero_of_ne_one _ hne
+  have hi0 : w i = 0 := ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ hne
   have hsub : (Finset.univ.filter fun k => w k ≠ 0) ⊆ (Finset.univ.erase i).erase j := by
     intro k hk
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk
@@ -195,11 +191,11 @@ theorem permAct7_fix_iff_of_weight_two {w : Fin 7 → ZMod 2} {i j : Fin 7} (hij
       rw [← hone, ← hone] at hk
       constructor
       · intro h1
-        have h2 : w (σ⁻¹ k) = 1 := zmod_two_eq_one_of_ne_zero _ h1
+        have h2 : w (σ⁻¹ k) = 1 := zmod2_eq_one _ h1
         rw [hk.1 h2]
         exact one_ne_zero
       · intro h1
-        have h2 : w k = 1 := zmod_two_eq_one_of_ne_zero _ h1
+        have h2 : w k = 1 := zmod2_eq_one _ h1
         rw [hk.2 h2]
         exact one_ne_zero
   rw [key]

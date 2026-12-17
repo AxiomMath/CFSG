@@ -7,6 +7,8 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.BarMNormalizer
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.PairBlocks
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -47,8 +49,8 @@ theorem commutator_facts {L V : Subgroup G} (hperf : ⁅L, L⁆ = L)
     have h1 : l * v⁻¹ * l⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hLV hl) v⁻¹).mp (V.inv_mem hv)
     have : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by rw [commutatorElement_def]; group
     rw [this]; exact V.mul_mem hv h1
-  exact ⟨hWV, le_normalizer_commutator' hLV Subgroup.le_normalizer,
-    fun a ha b hb => elemAbelian_comm' hV a (hWV ha) b (hWV hb),
+  exact ⟨hWV, le_normalizer_commutator_of hLV Subgroup.le_normalizer,
+    fun a ha b hb => Quasithin.SimsF5.atElem_comm hV a (hWV ha) b (hWV hb),
     fun a ha => hV.2 a (hWV ha), commutator_commutator_eq_of_perfect' hperf hLV hVL⟩
 
 theorem center_barM_eq_bot {M L V : Subgroup G} (hLs : IsTwoPrimeComponent M L)

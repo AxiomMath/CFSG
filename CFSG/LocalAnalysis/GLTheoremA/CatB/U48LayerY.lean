@@ -106,7 +106,7 @@ theorem catalogIs_psimple_of_pquot {J : Subgroup G}
     catalogIs (PSimple 3 J) S9.isU3eight := by
   have hK : Nat.card K = 64 := by rw [card_K]; norm_num
   refine catalogIs_u3eight_of_statedProj hK ?_
-  exact (QuotientGroup.congr _ _ ε (CFSG.LieType.Universal.Unitary.map_center_mulEquiv ε)).trans
+  exact (QuotientGroup.congr _ _ ε (ComponentClassification.OuterAutomorphisms.center_map_equiv ε)).trans
     (CFSG.GH74.L5U5.centerQuotientEquivStatedProjSu (K := K) (p := 2) (f := 3) card_K (d := 3)
       le_rfl (by decide))
 

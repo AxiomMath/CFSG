@@ -14,6 +14,8 @@ public import CFSG.Sporadic.Co1Block.TwoBComp
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Enum.ZCSound
 public import CFSG.Sporadic.Co1.Module.InvAssemble
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Core
 
 public noncomputable section
 
@@ -72,12 +74,12 @@ theorem prodIdx_rep {M : Nat → Nat} {gs : List GL24} {H : Subgroup GL24}
         (fun i _ ih acc => CFSG.KC.Enum.strictN (mW acc (M i)) ih) w acc)) (g * h)
   | [], _, _, _, hacc => ⟨1, H.one_mem, by rw [mul_one]; exact hacc⟩
   | i :: w, acc, g, hw, hacc => by
-    obtain ⟨hi, hw⟩ := CFSG.KC.Pack.band_iff.1 hw
+    obtain ⟨hi, hw⟩ := CFSG.band_true.1 hw
     have hi' : i < 12 := by simpa using hi
     obtain ⟨h, hh, hr⟩ := prodIdx_rep hM hH w _ _ hw (rep_mW hacc (hM i hi'))
     refine ⟨gs.getD i 1 * h, H.mul_mem (hH i hi') hh, ?_⟩
     change MRep (unpack 24 24 (CFSG.KC.Enum.strictN (mW acc (M i)) _)) _
-    rw [CFSG.KC.Pack.strictN_eq, ← mul_assoc]
+    rw [CFSG.KS.QMdlK.strictN_q, ← mul_assoc]
     exact hr
 
 theorem matK_sound {X Y P₁ P₂ : Nat} {ZM ZMI LM LMI HM HMI : Nat → Nat} {wZ wL : List Int}
@@ -94,26 +96,26 @@ theorem matK_sound {X Y P₁ P₂ : Nat} {ZM ZMI LM LMI HM HMI : Nat → Nat} {w
   unfold matK at h
   rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq,
     CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h3, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h4, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h5, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h6, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h7, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h8, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h9, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h10, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h11, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h12, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h13, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h14, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h15, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h16, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h17, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h18, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h19, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h20, h21⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h2, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h3, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h4, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h5, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h6, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h7, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h8, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h9, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h10, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h11, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h12, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h13, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h14, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h15, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h16, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h17, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h18, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h19, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h20, h21⟩ := CFSG.band_true.1 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, h5, Nat.eq_of_beq_eq_true h6, h7, Nat.eq_of_beq_eq_true h8,
     Nat.eq_of_beq_eq_true h9, h10, Nat.eq_of_beq_eq_true h11, Nat.eq_of_beq_eq_true h12,
@@ -123,8 +125,8 @@ theorem matK_sound {X Y P₁ P₂ : Nat} {ZM ZMI LM LMI HM HMI : Nat → Nat} {w
 theorem vec_parts {k v : Nat}
     (h : Bool.rec (motive := fun _ => Bool) false (Nat.beq (CFSG.KC.Co1B.vAt CV.F k) v)
       (Nat.blt k (nat_lit 98280)) = true) : k < 98280 ∧ CFSG.KC.Co1B.vAt CV.F k = v := by
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
-  exact ⟨CFSG.KC.Co1T.lt_of_blt h1, Nat.eq_of_beq_eq_true h2⟩
+  obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
+  exact ⟨CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem kZs : Nat.beq (Nat.shiftRight (C26683M.Z.M (nat_lit 2)) (nat_lit 576)) (nat_lit 0) = true := by
   quickRfl

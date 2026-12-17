@@ -18,7 +18,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
 public import CFSG.ClassicalInvolution.Q3.Q3TIMain
 public import CFSG.ClassicalInvolution.Q3.Q3TKMem
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TA3SmallBase
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinReduce
@@ -27,7 +26,6 @@ public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinSp4
 public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
 public import CFSG.ClassicalInvolution.Q3.TL3S8Sd
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
@@ -41,8 +39,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -97,7 +95,7 @@ theorem twin2Sz8Leaf_holds : Twin2Sz8Leaf := by
   exfalso
   have hH := TwinFr.twinHyp_fstar hd hc hE2 hsmall
   set L := genFittingFStar Y
-  have : L.Normal := genFittingFStar_normal Y
+  have : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hperf : Group.IsPerfect L := hS.1.1
   obtain ⟨ι, -, -, ht⟩ := exists_q8_hom hd hc
   have hq8 : ∀ q : QuaternionGroup 2, q ^ 2 ^ 3 = 1 := by decide

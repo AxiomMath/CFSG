@@ -79,56 +79,6 @@ data on `S₁`, `X₁`, and `X`.
                                   T
 
 
-private theorem integerSpan_of_mem_pf56
-    {H : Type*} [Group H] [Finite H]
-    (S : Finset (Section1.ClassFunction H))
-    {χ : Section1.ClassFunction H}
-    (hχ : χ ∈ S) :
-    integerSpan S χ := by
-  classical
-  refine ⟨Section1.basisVector ⟨χ, hχ⟩, ?_⟩
-  ext g
-  rw [Section1.evalCoeff, Finset.sum_eq_single ⟨χ, hχ⟩]
-  · simp [Section1.basisVector]
-  · intro x _hx hxne
-    simp [Section1.basisVector, hxne]
-  · intro hmem
-    exact (hmem (Finset.mem_univ _)).elim
-
-private theorem integerSpan_mono_pf56
-    {H : Type*} [Group H]
-    {S1 S2 : Finset (Section1.ClassFunction H)}
-    (hsub : S1 ⊆ S2)
-    {χ : Section1.ClassFunction H} :
-    integerSpan S1 χ → integerSpan S2 χ := by
-  classical
-  rintro ⟨v, rfl⟩
-  let w : Section1.CoeffVector S2 := fun y =>
-    if hy : (y : Section1.ClassFunction H) ∈ S1 then v ⟨y, hy⟩ else 0
-  refine ⟨w, ?_⟩
-  ext g
-  have hsum := Finset.sum_subset
-      (s₁ := S1) (s₂ := S2)
-      (f := fun y : Section1.ClassFunction H =>
-        (((if hy : y ∈ S1 then v ⟨y, hy⟩ else 0 : Int) : ℂ) * y g))
-      hsub
-      (by
-        intro y hyS2 hyS1
-        simp [hyS1])
-  simpa +contextual [Section1.evalCoeff, w, smul_eq_mul, ← S1.sum_attach, ← S2.sum_attach] using
-    hsum
-
-private theorem integerSpan_add_pf56
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ ψ : Section1.ClassFunction H} :
-    integerSpan S φ → integerSpan S ψ → integerSpan S (φ + ψ) := by
-  classical
-  rintro ⟨v, rfl⟩ ⟨w, rfl⟩
-  refine ⟨v + w, ?_⟩
-  ext g
-  simp [Section1.evalCoeff, Finset.sum_add_distrib, add_mul]
-
 private theorem integerSpan_nsmul_pf56
     {H : Type*} [Group H]
     {S : Finset (Section1.ClassFunction H)}
@@ -140,37 +90,7 @@ private theorem integerSpan_nsmul_pf56
   ext g
   simp [Section1.evalCoeff, Finset.mul_sum, mul_assoc]
 
-private theorem integerSpan_neg_pf56
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ : Section1.ClassFunction H} :
-    integerSpan S φ → integerSpan S (-φ) := by
-  classical
-  rintro ⟨v, rfl⟩
-  refine ⟨-v, ?_⟩
-  ext g
-  simp [Section1.evalCoeff]
-
-private theorem integerSpan_sub_pf56
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ ψ : Section1.ClassFunction H} :
-    integerSpan S φ → integerSpan S ψ → integerSpan S (φ - ψ) := by
-  intro hφ hψ
-  simpa [sub_eq_add_neg] using integerSpan_add_pf56 hφ (integerSpan_neg_pf56 hψ)
-
-private theorem integerSpan_zsmul_pf56
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ : Section1.ClassFunction H} (z : Int) :
-    integerSpan S φ → integerSpan S ((z : ℂ) • φ) := by
-  classical
-  rintro ⟨v, rfl⟩
-  refine ⟨z • v, ?_⟩
-  ext g
-  simp [Section1.evalCoeff, Finset.mul_sum, mul_assoc]
-
-private theorem supportedOn_zero_pf56
+public theorem supportedOn_zero_pf56
     {H : Type*} [Group H]
     {A : Set H} :
     Section1.supportedOn (0 : Section1.ClassFunction H) A := by
@@ -178,48 +98,26 @@ private theorem supportedOn_zero_pf56
   intro g hg
   simp
 
-private theorem supportedOn_add_pf56
-    {H : Type*} [Group H]
-    {A : Set H}
-    {φ ψ : Section1.ClassFunction H}
-    (hφ : Section1.supportedOn φ A)
-    (hψ : Section1.supportedOn ψ A) :
-    Section1.supportedOn (φ + ψ) A := by
-  rw [Section1.supportedOn_iff] at hφ hψ ⊢
-  intro g hg
-  simp [hφ g hg, hψ g hg]
-
-private theorem supportedOn_smul_pf56
-    {H : Type*} [Group H]
-    {A : Set H}
-    {φ : Section1.ClassFunction H}
-    (z : ℂ)
-    (hφ : Section1.supportedOn φ A) :
-    Section1.supportedOn (z • φ) A := by
-  rw [Section1.supportedOn_iff] at hφ ⊢
-  intro g hg
-  simp [hφ g hg]
-
-private theorem integerSpanOn_add_pf56
+public theorem integerSpanOn_add_pf56
     {H : Type*} [Group H]
     {S : Finset (Section1.ClassFunction H)}
     {A : Set H}
     {φ ψ : Section1.ClassFunction H} :
     integerSpanOn S A φ → integerSpanOn S A ψ → integerSpanOn S A (φ + ψ) := by
   rintro ⟨hφ_span, hφ_on⟩ ⟨hψ_span, hψ_on⟩
-  exact ⟨integerSpan_add_pf56 hφ_span hψ_span, supportedOn_add_pf56 hφ_on hψ_on⟩
+  exact ⟨integerSpan_add hφ_span hψ_span, supportedOn_add hφ_on hψ_on⟩
 
 
-private theorem integerSpanOn_zsmul_pf56
+public theorem integerSpanOn_zsmul_pf56
     {H : Type*} [Group H]
     {S : Finset (Section1.ClassFunction H)}
     {A : Set H}
     {φ : Section1.ClassFunction H} (z : Int) :
     integerSpanOn S A φ → integerSpanOn S A ((z : ℂ) • φ) := by
   rintro ⟨hφ_span, hφ_on⟩
-  exact ⟨integerSpan_zsmul_pf56 z hφ_span, supportedOn_smul_pf56 (z : ℂ) hφ_on⟩
+  exact ⟨integerSpan_zsmul z hφ_span, supportedOn_smul (z : ℂ) hφ_on⟩
 
-private theorem integerSpanOn_sum_pf56
+public theorem integerSpanOn_sum_pf56
     {H : Type*} [Group H]
     {S : Finset (Section1.ClassFunction H)}
     {A : Set H}
@@ -246,7 +144,7 @@ private theorem integerSpanOn_sum_pf56
       have hi : integerSpanOn S A (f i) := hf i
       simpa [f, Finset.sum_insert hit] using integerSpanOn_add_pf56 hi ht
 
-private theorem integerSpanOn_of_generators_pf56
+public theorem integerSpanOn_of_generators_pf56
     {H : Type*} [Group H]
     {S U : Finset (Section1.ClassFunction H)}
     {A : Set H}
@@ -260,43 +158,7 @@ private theorem integerSpanOn_of_generators_pf56
     (hμ := fun ψ => hU ψ ψ.2)
     v
 
-private theorem isCFLinearIsometryOnSpan_mono_pf56
-    {L G : Type u} [Group L] [Finite L] [Group G] [Finite G]
-    {S1 S2 : Finset (Section1.ClassFunction L)}
-    (hsub : S1 ⊆ S2)
-    {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G} :
-    isCFLinearIsometryOnSpan S2 T → isCFLinearIsometryOnSpan S1 T := by
-  intro hIso φ ψ hφ hψ
-  exact hIso φ ψ (integerSpan_mono_pf56 hsub hφ) (integerSpan_mono_pf56 hsub hψ)
-
-private theorem mapsIntegerSpanToVirtualCharacters_mono_pf56
-    {L G : Type u} [Group L] [Group G]
-    {S1 S2 : Finset (Section1.ClassFunction L)}
-    (hsub : S1 ⊆ S2)
-    {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G} :
-    mapsIntegerSpanToVirtualCharacters S2 T →
-      mapsIntegerSpanToVirtualCharacters S1 T := by
-  intro hvirt χ hχ
-  exact hvirt χ (integerSpan_mono_pf56 hsub hχ)
-
-private theorem supportedOn_puncturedSet_iff_degree_eq_zero_pf56
-    {H : Type*} [Group H]
-    (φ : Section1.ClassFunction H) :
-    Section1.supportedOn φ puncturedSet ↔ Section1.degree φ = 0 := by
-  constructor
-  · intro hSupp
-    rw [Section1.degree_apply]
-    exact (Section1.supportedOn_iff.mp hSupp) 1 (by simp [puncturedSet])
-  · intro hdeg
-    rw [Section1.supportedOn_iff]
-    intro g hg
-    have hg1 : g = 1 := by
-      by_contra hne
-      exact hg (by simp [puncturedSet, hne])
-    subst hg1
-    simpa [Section1.degree_apply] using hdeg
-
-private theorem orthogonalToFinset_of_subsetSum_of_orthogonalFinsets_pf56
+public theorem orthogonalToFinset_of_subsetSum_of_orthogonalFinsets_pf56
     {H : Type*} [Group H] [Finite H]
     {R1 R2 : Finset (Section1.ClassFunction H)}
     {φ : Section1.ClassFunction H}
@@ -315,220 +177,7 @@ private theorem orthogonalToFinset_of_subsetSum_of_orthogonalFinsets_pf56
       rw [Finset.sum_insert hχE, Section1.scalarProduct_add_left, ih hE']
       simpa using horth (hE (Finset.mem_insert_self χ E)) hψ
 
-private theorem scalarProduct_zero_swap_pf56
-    {H : Type*} [Finite H]
-    {φ ψ : Section1.ClassFunction H}
-    (h : Section1.scalarProduct H φ ψ = 0) :
-    Section1.scalarProduct H ψ φ = 0 := by
-  simpa [Section1.scalarProduct_star_swap] using congrArg star h
-
-private theorem scalarProduct_add_right_pf56
-    {H : Type*} [Finite H]
-    (φ ψ1 ψ2 : Section1.ClassFunction H) :
-    Section1.scalarProduct H φ (ψ1 + ψ2) =
-      Section1.scalarProduct H φ ψ1 + Section1.scalarProduct H φ ψ2 := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_sub_right_pf56
-    {H : Type*} [Finite H]
-    (φ ψ1 ψ2 : Section1.ClassFunction H) :
-    Section1.scalarProduct H φ (ψ1 - ψ2) =
-      Section1.scalarProduct H φ ψ1 - Section1.scalarProduct H φ ψ2 := by
-  calc
-    Section1.scalarProduct H φ (ψ1 - ψ2)
-        = Section1.scalarProduct H φ (ψ1 + (-1 : ℂ) • ψ2) := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct H φ ψ1 +
-          Section1.scalarProduct H φ ((-1 : ℂ) • ψ2) := by
-            rw [scalarProduct_add_right_pf56]
-    _ = Section1.scalarProduct H φ ψ1 - Section1.scalarProduct H φ ψ2 := by
-          rw [Section1.scalarProduct_smul_right]
-          simp [sub_eq_add_neg]
-
-private theorem scalarProduct_sub_left_pf56
-    {H : Type*} [Finite H]
-    (φ1 φ2 ψ : Section1.ClassFunction H) :
-    Section1.scalarProduct H (φ1 - φ2) ψ =
-      Section1.scalarProduct H φ1 ψ - Section1.scalarProduct H φ2 ψ := by
-  calc
-    Section1.scalarProduct H (φ1 - φ2) ψ
-        = Section1.scalarProduct H (φ1 + (-1 : ℂ) • φ2) ψ := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct H φ1 ψ +
-          Section1.scalarProduct H ((-1 : ℂ) • φ2) ψ := by
-            rw [Section1.scalarProduct_add_left]
-    _ = Section1.scalarProduct H φ1 ψ - Section1.scalarProduct H φ2 ψ := by
-          rw [Section1.scalarProduct_smul_left]
-          simp [sub_eq_add_neg]
-
-private theorem scalarProduct_self_of_irreducibleCharacterOnGroup_pf56
-    {G : Type*} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨n, ρ, hρ, rfl⟩
-  simpa using Section1.scalarProduct_representation_char_self ρ hρ
-
-private theorem scalarProduct_self_of_signedIrreducible_pf56
-    {G : Type*} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  have hμself : Section1.scalarProduct G μ μ = 1 :=
-    scalarProduct_self_of_irreducibleCharacterOnGroup_pf56 hμ
-  rcases hε with rfl | rfl
-  · simp [hμself]
-  · calc
-      Section1.scalarProduct G ((-1 : ℂ) • μ) ((-1 : ℂ) • μ)
-          = (-1 : ℂ) * (star (-1 : ℂ)) * Section1.scalarProduct G μ μ := by
-              rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
-              ring
-      _ = 1 := by simp [hμself]
-
-private theorem scalarProduct_eq_ite_of_signedOrthonormalFinset_pf56
-    {G : Type*} [Group G] [Finite G]
-    {R : Finset (Section1.ClassFunction G)}
-    (hR : signedOrthonormalFinset R) :
-    ∀ a b : R, Section1.scalarProduct G (a : Section1.ClassFunction G) b =
-      if a = b then 1 else 0 := by
-  intro a b
-  by_cases hab : a = b
-  · subst hab
-    simpa using scalarProduct_self_of_signedIrreducible_pf56 (hR.1 _ a.2)
-  · simpa [hab] using hR.2 a.2 b.2 (fun hEq => hab (Subtype.ext hEq))
-
-private theorem scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf56
-    {G : Type*} [Group G] [Finite G]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (μ : ι → Section1.ClassFunction G)
-    (horth : ∀ i j, Section1.scalarProduct G (μ i) (μ j) = if i = j then 1 else 0)
-    (v w : Section1.CoeffVector ι) :
-    Section1.scalarProduct G (Section1.evalCoeff μ v) (Section1.evalCoeff μ w) =
-      (Section1.coeffDot v w : ℂ) := by
-  classical
-  have hleft :
-      (∑ j : ι, (v j : ℂ) • μ j) =
-        (fun g : G => ∑ j : ι, ((v j : ℂ) • μ j) g) := by
-    ext g
-    simp
-  have hright :
-      (∑ j : ι, (w j : ℂ) • μ j) =
-        (fun g : G => ∑ j : ι, ((w j : ℂ) • μ j) g) := by
-    ext g
-    simp
-  simp only [Section1.evalCoeff]
-  rw [hleft, hright]
-  rw [Section1.scalarProduct_fintype_sum_left]
-  simp_rw [Section1.scalarProduct_smul_left]
-  change ∑ i : ι, (v i : ℂ) *
-      Section1.scalarProduct G (μ i) (fun g : G => ∑ j : ι, ((w j : ℂ) • μ j) g) =
-    ((∑ i : ι, v i * w i : ℤ) : ℂ)
-  rw [show ((∑ i : ι, v i * w i : ℤ) : ℂ) =
-      ∑ i : ι, ((v i * w i : ℤ) : ℂ) by simp]
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  rw [Section1.scalarProduct_fintype_sum_right]
-  simp_rw [Section1.scalarProduct_smul_right]
-  calc
-    (v i : ℂ) * (∑ x : ι, star (w x : ℂ) * Section1.scalarProduct G (μ i) (μ x)) =
-        (v i : ℂ) * (w i : ℂ) := by
-          simp [horth]
-    _ = (v i * w i : ℤ) := by
-          simp [Int.cast_mul]
-
-private theorem orthogonalToFinset_scalarProduct_evalCoeff_zero_pf56
-    {G : Type*} [Group G] [Finite G]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (μ : ι → Section1.ClassFunction G)
-    {Y : Section1.ClassFunction G}
-    (hY : ∀ i, Section1.scalarProduct G Y (μ i) = 0)
-    (v : Section1.CoeffVector ι) :
-    Section1.scalarProduct G Y (Section1.evalCoeff μ v) = 0 := by
-  have hright :
-      (∑ j : ι, (v j : ℂ) • μ j) =
-        (fun g : G => ∑ j : ι, ((v j : ℂ) • μ j) g) := by
-    ext g
-    simp
-  rw [Section1.evalCoeff, hright, Section1.scalarProduct_fintype_sum_right]
-  simp_rw [Section1.scalarProduct_smul_right, hY]
-  simp
-
-private theorem cfNormSq_sub_eq_add_of_orthogonal_pf56
-    {H : Type*} [Group H] [Finite H]
-    {φ ψ : Section1.ClassFunction H}
-    (hφψ : Section1.scalarProduct H φ ψ = 0)
-    (hψφ : Section1.scalarProduct H ψ φ = 0) :
-    cfNormSq (φ - ψ) = cfNormSq φ + cfNormSq ψ := by
-  unfold cfNormSq
-  rw [scalarProduct_sub_left_pf56, scalarProduct_sub_right_pf56, scalarProduct_sub_right_pf56]
-  simp [hφψ, hψφ]
-
-private theorem cfNormSq_add_eq_add_of_orthogonal_pf56
-    {H : Type*} [Group H] [Finite H]
-    {φ ψ : Section1.ClassFunction H}
-    (hφψ : Section1.scalarProduct H φ ψ = 0)
-    (hψφ : Section1.scalarProduct H ψ φ = 0) :
-    cfNormSq (φ + ψ) = cfNormSq φ + cfNormSq ψ := by
-  unfold cfNormSq
-  rw [Section1.scalarProduct_add_left, scalarProduct_add_right_pf56,
-    scalarProduct_add_right_pf56]
-  simp [hφψ, hψφ]
-
-private theorem cfNormSq_eq_inv_card_mul_sum_normSq_pf56
-    {H : Type*} [Group H] [Finite H]
-    (φ : Section1.ClassFunction H) :
-    cfNormSq φ = (Nat.card H : ℝ)⁻¹ * ∑ g : H, Complex.normSq (φ g) := by
-  unfold cfNormSq Section1.scalarProduct
-  have hcast :
-      ((Nat.card H : ℂ)⁻¹) = (((Nat.card H : ℝ)⁻¹ : ℝ) : ℂ) := by
-    simp
-  rw [hcast, Complex.re_ofReal_mul, Complex.re_sum]
-  congr 1
-  refine Finset.sum_congr rfl ?_
-  intro g _hg
-  calc
-    Complex.re (φ g * star (φ g))
-      = Complex.re (star (φ g) * φ g) := by rw [mul_comm]
-    _ = Complex.re ((Complex.normSq (φ g) : ℝ) : ℂ) := by
-          congr 1
-          simpa using (Complex.normSq_eq_conj_mul_self (z := φ g)).symm
-    _ = Complex.normSq (φ g) := by simp
-
-private theorem cfNormSq_nonneg_pf56
-    {H : Type*} [Group H] [Finite H]
-    (φ : Section1.ClassFunction H) :
-    0 ≤ cfNormSq φ := by
-  rw [cfNormSq_eq_inv_card_mul_sum_normSq_pf56]
-  have hcard : 0 ≤ (Nat.card H : ℝ)⁻¹ := by positivity
-  have hsum : 0 ≤ ∑ g : H, Complex.normSq (φ g) := by
-    refine Finset.sum_nonneg ?_
-    intro g _hg
-    exact Complex.normSq_nonneg (φ g)
-  exact mul_nonneg hcard hsum
-
-private theorem cfNormSq_eq_zero_pf56
-    {H : Type*} [Group H] [Finite H]
-    {φ : Section1.ClassFunction H}
-    (hφ : cfNormSq φ = 0) :
-    φ = 0 := by
-  rw [cfNormSq_eq_inv_card_mul_sum_normSq_pf56] at hφ
-  have hcardNat : 0 < Nat.card H := Nat.card_pos
-  have hcardReal : 0 < (Nat.card H : ℝ) := by exact_mod_cast hcardNat
-  have hcard : 0 < (Nat.card H : ℝ)⁻¹ := inv_pos.mpr hcardReal
-  have hsumZero : (∑ g : H, Complex.normSq (φ g)) = 0 := by
-    nlinarith
-  have hzeroAll :
-      ∀ g ∈ (Finset.univ : Finset H), Complex.normSq (φ g) = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg (fun g _hg => Complex.normSq_nonneg (φ g))).1 hsumZero
-  ext g
-  exact Complex.normSq_eq_zero.mp (hzeroAll g (by simp))
-
-private theorem character_eq_zero_of_degree_zero_pf56
+public theorem character_eq_zero_of_degree_zero_pf56
     {G : Type u} [Group G] [Finite G]
     {χ : Section1.ClassFunction G}
     (hχ : Section1.IsCharacter χ)
@@ -546,39 +195,6 @@ private theorem character_eq_zero_of_degree_zero_pf56
     exact hsub.elim _ _
   simp [Representation.character, hzero]
 
-private theorem degree_eq_nat_of_isCharacter_pf56
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsCharacter χ) :
-    ∃ d : ℕ, Section1.degree χ = (d : ℂ) := by
-  rcases hχ with ⟨V, _hadd, _hmod, _hfd, ρ, rfl⟩
-  exact ⟨Module.finrank ℂ V, Section1.degree_representation_character ρ⟩
-
-private theorem isVirtualCharacter_of_signedIrreducible_pf56
-    {G : Type*} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Theory.Character.IsVirtualCharacter χ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hε with rfl | rfl
-  · simpa using Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hμ
-  · simpa using Section3.isVirtualCharacter_neg
-      (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hμ)
-
-
-private theorem scalarProduct_weightedFamilySum_left_pf56
-    {G ι : Type*} [Finite G] [Finite ι]
-    (w : ι → ℂ) (μ : ι → Section1.ClassFunction G)
-    (φ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (Section1.weightedFamilySum w μ) φ =
-      ∑ i : ι, w i * Section1.scalarProduct G (μ i) φ := by
-  classical
-  change Section1.scalarProduct G (fun g : G => ∑ i : ι, w i * μ i g) φ = _
-  rw [Section1.scalarProduct_fintype_sum_left]
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  change Section1.scalarProduct G (w i • μ i) φ = _
-  rw [Section1.scalarProduct_smul_left]
 
 private theorem scalarProduct_weightedFamilySum_left_orthogonal_real_pf56
     {G ι : Type*} [Group G] [Finite G] [Finite ι] [DecidableEq ι]
@@ -591,7 +207,7 @@ private theorem scalarProduct_weightedFamilySum_left_orthogonal_real_pf56
         (Section1.weightedFamilySum (fun i => (w i : ℂ)) μ) (μ j) =
       ((w j * r j : ℝ) : ℂ) := by
   classical
-  rw [scalarProduct_weightedFamilySum_left_pf56]
+  rw [Section1.scalarProduct_weightedFamilySum_left]
   calc
     (∑ i : ι, ((w i : ℂ) * Section1.scalarProduct G (μ i) (μ j))) =
         ∑ i : ι, if i = j then (((w i * r i : ℝ) : ℂ)) else 0 := by
@@ -614,7 +230,7 @@ private theorem cfNormSq_weightedFamilySum_orthogonal_real_pf56
       ∑ i : ι, (w i) ^ (2 : ℕ) * r i := by
   classical
   unfold cfNormSq
-  rw [scalarProduct_weightedFamilySum_left_pf56]
+  rw [Section1.scalarProduct_weightedFamilySum_left]
   have hright :
       ∀ i : ι,
         Section1.scalarProduct G (μ i)
@@ -655,81 +271,6 @@ private theorem cfNormSq_weightedFamilySum_orthogonal_real_pf56
     _ = ∑ i : ι, (w i) ^ (2 : ℕ) * r i := by
           simp [pow_two]
 
-private theorem isVirtualCharacter_zsmul_pf56
-    {G : Type u} [Group G] [Finite G]
-    (n : ℤ) {χ : Section1.ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter (n • χ) := by
-  classical
-  rcases hχ with ⟨r, m, k, ρ, rfl⟩
-  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-private theorem isVirtualCharacter_finset_sum_pf56
-    {G : Type u} [Group G] [Finite G]
-    {ι : Type*} (s : Finset ι) (Φ : ι → Section1.ClassFunction G)
-    (hΦ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Φ i)) :
-    Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      refine ⟨0, (fun i => nomatch i), (fun i => nomatch i), (fun i => nomatch i), ?_⟩
-      ext g
-      simp [Theory.Character.virtualCharacterOfRepresentations]
-  | @insert a s ha ih =>
-      have ha' : Theory.Character.IsVirtualCharacter (Φ a) := hΦ a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-        refine ih ?_
-        intro i hi
-        exact hΦ i (Finset.mem_insert_of_mem hi)
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
-
-private theorem isVirtualCharacter_evalCoeff_pf56
-    {G : Type u} [Group G] [Finite G]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (μ : ι → Section1.ClassFunction G)
-    (hμ : ∀ i, Theory.Character.IsVirtualCharacter (μ i))
-    (v : Section1.CoeffVector ι) :
-    Theory.Character.IsVirtualCharacter (Section1.evalCoeff μ v) := by
-  classical
-  rw [Section1.evalCoeff]
-  refine isVirtualCharacter_finset_sum_pf56 (Finset.univ : Finset ι)
-    (fun i => ((v i : ℂ) • μ i)) ?_
-  intro i _hi
-  have hsmul :
-      (v i : ℂ) • μ i = (v i • μ i : Section1.ClassFunction G) := by
-    ext g
-    simp [zsmul_eq_mul]
-  rw [hsmul]
-  exact isVirtualCharacter_zsmul_pf56 (v i) (hμ i)
-
-private theorem scalarProduct_self_eq_cfNormSq_of_character_pf56
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsCharacter χ) :
-    Section1.scalarProduct G χ χ = (cfNormSq χ : ℂ) := by
-  rcases Section1.scalarProduct_character_character_eq_nat χ χ hχ hχ with ⟨n, hn⟩
-  have hnorm : cfNormSq χ = (n : ℝ) := by
-    unfold cfNormSq
-    rw [hn]
-    simp
-  calc
-    Section1.scalarProduct G χ χ = (n : ℂ) := hn
-    _ = (cfNormSq χ : ℂ) := by simp [hnorm]
-
-private theorem map_evalCoeff_pf56
-    {L : Type u} [Group L]
-    {G : Type u} [Group G]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G)
-    (μ : ι → Section1.ClassFunction L)
-    (v : Section1.CoeffVector ι) :
-    T (Section1.evalCoeff μ v) = Section1.evalCoeff (fun i => T (μ i)) v := by
-  classical
-  ext g
-  simp [Section1.evalCoeff, Finset.sum_apply]
-
 private theorem scalarProduct_evalCoeff_left_zero_pf56
     {G ι : Type*} [Finite G] [Fintype ι]
     (μ : ι → Section1.ClassFunction G)
@@ -748,67 +289,6 @@ private theorem scalarProduct_evalCoeff_left_zero_pf56
   refine Finset.sum_eq_zero ?_
   intro i _hi
   rw [Section1.scalarProduct_smul_left, hzero i, mul_zero]
-
-private theorem scalarProduct_evalCoeff_eq_of_gram_eq_pf56
-    {L : Type u} [Group L] [Finite L]
-    {G : Type*} [Group G] [Finite G]
-    {ι : Type*} [Fintype ι]
-    (μ : ι → Section1.ClassFunction L)
-    (ν : ι → Section1.ClassFunction G)
-    (hgram : ∀ i j, Section1.scalarProduct G (ν i) (ν j) =
-      Section1.scalarProduct L (μ i) (μ j))
-    (v w : Section1.CoeffVector ι) :
-    Section1.scalarProduct G (Section1.evalCoeff ν v) (Section1.evalCoeff ν w) =
-      Section1.scalarProduct L (Section1.evalCoeff μ v) (Section1.evalCoeff μ w) := by
-  have hleftG :
-      (∑ i : ι, (v i : ℂ) • ν i) =
-        (fun g : G => ∑ i : ι, ((v i : ℂ) • ν i) g) := by
-    ext g
-    simp
-  have hrightG :
-      (∑ i : ι, (w i : ℂ) • ν i) =
-        (fun g : G => ∑ i : ι, ((w i : ℂ) • ν i) g) := by
-    ext g
-    simp
-  have hleftL :
-      (∑ i : ι, (v i : ℂ) • μ i) =
-        (fun g : L => ∑ i : ι, ((v i : ℂ) • μ i) g) := by
-    ext g
-    simp
-  have hrightL :
-      (∑ i : ι, (w i : ℂ) • μ i) =
-        (fun g : L => ∑ i : ι, ((w i : ℂ) • μ i) g) := by
-    ext g
-    simp
-  calc
-    Section1.scalarProduct G (Section1.evalCoeff ν v) (Section1.evalCoeff ν w) =
-        ∑ i : ι, ∑ j : ι,
-          (v i : ℂ) * (star (w j : ℂ) * Section1.scalarProduct G (ν i) (ν j)) := by
-            simp only [Section1.evalCoeff]
-            rw [hleftG, hrightG, Section1.scalarProduct_fintype_sum_left]
-            simp_rw [Section1.scalarProduct_smul_left]
-            refine Finset.sum_congr rfl ?_
-            intro i _hi
-            rw [Section1.scalarProduct_fintype_sum_right]
-            simp_rw [Section1.scalarProduct_smul_right]
-            rw [Finset.mul_sum]
-    _ = ∑ i : ι, ∑ j : ι,
-          (v i : ℂ) * (star (w j : ℂ) * Section1.scalarProduct L (μ i) (μ j)) := by
-            refine Finset.sum_congr rfl ?_
-            intro i _hi
-            refine Finset.sum_congr rfl ?_
-            intro j _hj
-            rw [hgram i j]
-    _ = Section1.scalarProduct L (Section1.evalCoeff μ v) (Section1.evalCoeff μ w) := by
-          symm
-          simp only [Section1.evalCoeff]
-          rw [hleftL, hrightL, Section1.scalarProduct_fintype_sum_left]
-          simp_rw [Section1.scalarProduct_smul_left]
-          refine Finset.sum_congr rfl ?_
-          intro i _hi
-          rw [Section1.scalarProduct_fintype_sum_right]
-          simp_rw [Section1.scalarProduct_smul_right]
-          rw [Finset.mul_sum]
 
 private theorem scalarProduct_old_transform_eq_source_of_degree_ne_zero_pf56
     {L : Type u} [Group L] [Finite L]
@@ -841,11 +321,11 @@ private theorem scalarProduct_old_transform_eq_source_of_degree_ne_zero_pf56
     (dψ : ℂ) • (Y0 : Section1.ClassFunction L) - (dS1 Y0 : ℂ) • ψ
   have hη_span_S1 : integerSpan S1 η := by
     dsimp [η]
-    exact integerSpan_sub_pf56
-      (integerSpan_zsmul_pf56 dψ (integerSpan_of_mem_pf56 S1 Y0.2))
-      (integerSpan_zsmul_pf56 (dS1 Y0) hψ_span)
+    exact integerSpan_sub
+      (integerSpan_zsmul dψ (integerSpan_of_mem_pf54 S1 Y0.2))
+      (integerSpan_zsmul (dS1 Y0) hψ_span)
   have hη_on : Section1.supportedOn η puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 η).2
+    apply (supportedOn_puncturedSet_iff_degree_eq_zero η).2
     rw [Section1.degree_apply]
     have hY0eval : (Y0 : Section1.ClassFunction L) 1 = (dS1 Y0 : ℂ) := by
       simpa [Section1.degree_apply] using hS1_degree Y0
@@ -853,7 +333,7 @@ private theorem scalarProduct_old_transform_eq_source_of_degree_ne_zero_pf56
       simpa [Section1.degree_apply] using hψ_degree
     simp [η, hY0eval, hψeval, mul_comm]
   have hη_memOn_S : integerSpanOn S puncturedSet η :=
-    ⟨integerSpan_mono_pf56 hS1S hη_span_S1, hη_on⟩
+    ⟨integerSpan_mono hS1S hη_span_S1, hη_on⟩
   have hη_agree : τ1 η = T η :=
     hτ1_agree η ⟨hη_span_S1, hη_on⟩
   have htransfer :
@@ -867,14 +347,14 @@ private theorem scalarProduct_old_transform_eq_source_of_degree_ne_zero_pf56
             Section1.scalarProduct G (τ1 (Y0 : Section1.ClassFunction L)) (T θ) -
           (dS1 Y0 : ℂ) * Section1.scalarProduct G (τ1 ψ) (T θ) := by
     dsimp [η]
-    rw [map_sub, map_smul, map_smul, scalarProduct_sub_left_pf56,
+    rw [map_sub, map_smul, map_smul, scalarProduct_sub_left_pf53,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
   have hsource_expand :
       Section1.scalarProduct L η θ =
         (dψ : ℂ) * Section1.scalarProduct L (Y0 : Section1.ClassFunction L) θ -
           (dS1 Y0 : ℂ) * Section1.scalarProduct L ψ θ := by
     dsimp [η]
-    rw [scalarProduct_sub_left_pf56, Section1.scalarProduct_smul_left,
+    rw [scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left,
       Section1.scalarProduct_smul_left]
   have hmain :
       (dψ : ℂ) *
@@ -962,7 +442,7 @@ private theorem int_eq_zero_of_quadratic_bound_pf56
       exact mul_pos hfac1_pos hfac2_pos
     exact (not_lt_of_ge hfactor) hpos
 
-private theorem orthogonal_projection_decomposition_pf56
+public theorem orthogonal_projection_decomposition_pf56
     {G : Type*} [Group G] [Finite G]
     {R : Finset (Section1.ClassFunction G)}
     (hR : signedOrthonormalFinset R)
@@ -976,20 +456,20 @@ private theorem orthogonal_projection_decomposition_pf56
   have hμorth :
       ∀ a b : R,
         Section1.scalarProduct G (μ a) (μ b) = if a = b then 1 else 0 :=
-    scalarProduct_eq_ite_of_signedOrthonormalFinset_pf56 hR
+    scalarProduct_eq_ite_of_signedOrthonormalFinset_pf54 hR
   let coeffs : Section1.CoeffVector R := fun r =>
     Classical.choose <|
-      Section3.scalarProduct_isVirtualCharacter_eq_int
+      Section2.scalarProduct_isVirtualCharacter_eq_int
         hηvirt
-        (isVirtualCharacter_of_signedIrreducible_pf56 (hR.1 _ r.2))
+        (Section3.isVirtualCharacter_of_signedIrreducible_pf35 (hR.1 _ r.2))
   have hcoeffs :
       ∀ r : R,
         Section1.scalarProduct G η (μ r) = (coeffs r : ℂ) := by
     intro r
     exact Classical.choose_spec <|
-      Section3.scalarProduct_isVirtualCharacter_eq_int
+      Section2.scalarProduct_isVirtualCharacter_eq_int
         hηvirt
-        (isVirtualCharacter_of_signedIrreducible_pf56 (hR.1 _ r.2))
+        (Section3.isVirtualCharacter_of_signedIrreducible_pf35 (hR.1 _ r.2))
   let Xbig : Section1.ClassFunction G := Section1.evalCoeff μ coeffs
   let Y : Section1.ClassFunction G := Xbig - η
   refine ⟨Xbig, Y, ?_, ?_, ?_⟩
@@ -1013,12 +493,12 @@ private theorem orthogonal_projection_decomposition_pf56
             (Section1.coeffDot coeffs (Section1.basisVector r) : ℂ) := by
               dsimp [Xbig]
               simpa using
-                scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf56
+                scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54
                   μ hμorth coeffs (Section1.basisVector r)
         _ = (coeffs r : ℂ) := by
               simp [Section1.coeffDot, Section1.basisVector]
     dsimp [Y]
-    rw [scalarProduct_sub_left_pf56]
+    rw [scalarProduct_sub_left_pf53]
     simpa [μ] using sub_eq_zero.mpr (hXbigCoeff.trans (hcoeffs r).symm)
   · dsimp [Y]
     ext g
@@ -1046,7 +526,7 @@ private theorem scalarProduct_sum_right_zero_of_orthogonalToFinset_pf56
       have horth_tail : orthogonalToFinset R φ := by
         intro η hη
         exact horth (Finset.mem_insert_of_mem hη)
-      rw [Finset.sum_insert hψR, scalarProduct_add_right_pf56, ih horth_tail]
+      rw [Finset.sum_insert hψR, Section3.sp_add_right, ih horth_tail]
       simp [horth (Finset.mem_insert_self ψ R)]
 
 
@@ -1172,7 +652,7 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
     simp [hcoeffχ_χbar, hcoeffχbar_self]
   have hTnew_ψ : Tnew ψ = τ1 ψ := by
     rcases hψ_span with ⟨vψ, hvψ⟩
-    rw [hvψ, map_evalCoeff_pf56, map_evalCoeff_pf56]
+    rw [hvψ, map_evalCoeff, map_evalCoeff]
     refine congrArg (fun μ => Section1.evalCoeff μ vψ) ?_
     funext Y0
     exact hTnew_old Y0
@@ -1214,8 +694,8 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
                 (iOld : Section1.ClassFunction L)
                 (jOld : Section1.ClassFunction L) := by
                   exact hτ1_iso _ _
-                    (integerSpan_of_mem_pf56 S1 iOld.2)
-                    (integerSpan_of_mem_pf56 S1 jOld.2)
+                    (integerSpan_of_mem_pf54 S1 iOld.2)
+                    (integerSpan_of_mem_pf54 S1 jOld.2)
           _ = Section1.scalarProduct L (μSnew i) (μSnew j) := by
                 simp [μSnew, iOld, jOld]
       · have hjpair : (j : Section1.ClassFunction L) ∈ pair := by
@@ -1251,14 +731,14 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
         rcases hipair_eq with hiχ | hiχbar
         · have hsrc :
               Section1.scalarProduct L χ (j : Section1.ClassFunction L) = 0 :=
-            scalarProduct_zero_swap_pf56
+            scalarProduct_zero_swap_pf54
               (hχ_old_zero ⟨(j : Section1.ClassFunction L), hjOld⟩)
           have hzero := hX_old_zero ⟨(j : Section1.ClassFunction L), hjOld⟩
           rw [← hTnew_old ⟨(j : Section1.ClassFunction L), hjOld⟩] at hzero
           simpa [νSnew, μSnew, hTnew_χ, hsrc, hiχ] using hzero
         · have hsrc :
               Section1.scalarProduct L χbar (j : Section1.ClassFunction L) = 0 :=
-            scalarProduct_zero_swap_pf56
+            scalarProduct_zero_swap_pf54
               (hχbar_old_zero ⟨(j : Section1.ClassFunction L), hjOld⟩)
           have hzero := hXbar_old_zero ⟨(j : Section1.ClassFunction L), hjOld⟩
           rw [← hTnew_old ⟨(j : Section1.ClassFunction L), hjOld⟩] at hzero
@@ -1289,9 +769,9 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
     intro η ξ hη hξ
     rcases hη with ⟨v, hv⟩
     rcases hξ with ⟨w, hw⟩
-    rw [hv, hw, map_evalCoeff_pf56, map_evalCoeff_pf56]
+    rw [hv, hw, map_evalCoeff, map_evalCoeff]
     simpa [μSnew, νSnew] using
-      scalarProduct_evalCoeff_eq_of_gram_eq_pf56 μSnew νSnew hgramSnew v w
+      scalarProduct_evalCoeff_eq_of_gram_eq μSnew νSnew hgramSnew v w
   have hVirtNew :
       mapsIntegerSpanToVirtualCharacters Snew Tnew := by
     intro η hη
@@ -1303,7 +783,7 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
       by_cases hYold : (Y : Section1.ClassFunction L) ∈ S1
       · let Y0 : S1 := ⟨(Y : Section1.ClassFunction L), hYold⟩
         have hYspan : integerSpan S1 (Y0 : Section1.ClassFunction L) :=
-          integerSpan_of_mem_pf56 S1 Y0.2
+          integerSpan_of_mem_pf54 S1 Y0.2
         have hvirt := hτ1_virt (Y0 : Section1.ClassFunction L) hYspan
         rw [← hTnew_old Y0] at hvirt
         simpa [μT, Y0] using hvirt
@@ -1317,7 +797,7 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
         rcases hYpair with hYχ | hYχbar
         · simpa [μT, hTnew_χ, hYχ] using hX_virt
         · simpa [μT, hTnew_χbar, hYχbar] using hXbar_virt
-    rw [hv, map_evalCoeff_pf56]
+    rw [hv, map_evalCoeff]
     exact isVirtualCharacter_evalCoeff_pf56 μT hμTvirt v
   have hAgreeNew :
       agreesOnIntegerSpanOn Snew puncturedSet T Tnew := by
@@ -1414,7 +894,7 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
     have hOldSum_span : integerSpan S1 oldSum := by
       refine ⟨vOld, rfl⟩
     have hOldPart_span : integerSpan S1 oldPart := by
-      exact integerSpan_add_pf56 hOldSum_span (integerSpan_zsmul_pf56 s hψ_span)
+      exact integerSpan_add hOldSum_span (integerSpan_zsmul s hψ_span)
     have hOldPart_eq :
         oldPart = η + (-(s : ℂ)) • (χ - ψ) + (n : ℂ) • (χ - χbar) := by
       calc
@@ -1428,14 +908,14 @@ private theorem theorem_5_6_3_extend_from_candidate_pf56
               rw [hη_decomp]
     have hOldPart_on : Section1.supportedOn oldPart puncturedSet := by
       rw [hOldPart_eq]
-      exact supportedOn_add_pf56
-        (supportedOn_add_pf56 hηon (supportedOn_smul_pf56 (-(s : ℂ)) hdiffψ_on))
-        (supportedOn_smul_pf56 (n : ℂ) hdiffχ_on)
+      exact supportedOn_add
+        (supportedOn_add hηon (supportedOn_smul (-(s : ℂ)) hdiffψ_on))
+        (supportedOn_smul (n : ℂ) hdiffχ_on)
     have hOldPart_memOn : integerSpanOn S1 puncturedSet oldPart :=
       ⟨hOldPart_span, hOldPart_on⟩
     have hTnew_oldSum : Tnew oldSum = τ1 oldSum := by
       dsimp [oldSum, vOld]
-      rw [map_evalCoeff_pf56, map_evalCoeff_pf56]
+      rw [map_evalCoeff, map_evalCoeff]
       simp [Section1.evalCoeff, hTnew_old]
     have hTnew_oldPart : Tnew oldPart = τ1 oldPart := by
       dsimp [oldPart]
@@ -1520,15 +1000,15 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_orthogonal_gram_sou
       (Classical.choose_spec
         (degree_eq_nat_of_isCharacter_pf56
           (hsetup.2 ⟨(Y0 : Section1.ClassFunction L), hS1S Y0.2⟩)))
-  have hχ_span_S : integerSpan S χ := integerSpan_of_mem_pf56 S hχS
-  have hψ_span_S : integerSpan S ψ := integerSpan_mono_pf56 hS1S hψ_span
+  have hχ_span_S : integerSpan S χ := integerSpan_of_mem_pf54 S hχS
+  have hψ_span_S : integerSpan S ψ := integerSpan_mono hS1S hψ_span
   have hdiffψ_memOn : integerSpanOn S puncturedSet (χ - ψ) :=
-    ⟨integerSpan_sub_pf56 hχ_span_S hψ_span_S, hdiffψ_on⟩
-  have hχbar_span_S : integerSpan S χbar := integerSpan_of_mem_pf56 S hχbarS
+    ⟨integerSpan_sub hχ_span_S hψ_span_S, hdiffψ_on⟩
+  have hχbar_span_S : integerSpan S χbar := integerSpan_of_mem_pf54 S hχbarS
   have hdiffχ_memOn : integerSpanOn S puncturedSet (χ - χbar) :=
-    ⟨integerSpan_sub_pf56 hχ_span_S hχbar_span_S, hdiffχ_on⟩
+    ⟨integerSpan_sub hχ_span_S hχbar_span_S, hdiffχ_on⟩
   have hτ1ψ_X : Section1.scalarProduct G (τ1 ψ) X = 0 :=
-    scalarProduct_zero_swap_pf56 hX_orth_τ1ψ
+    scalarProduct_zero_swap_pf54 hX_orth_τ1ψ
   have hψχ_zero : Section1.scalarProduct L ψ χ = 0 := by
     rcases hψ_span with ⟨vψ, hvψ⟩
     rw [hvψ]
@@ -1550,11 +1030,11 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_orthogonal_gram_sou
       Section1.scalarProduct G (τ1 ψ) (T (χ - ψ)) =
           Section1.scalarProduct G (τ1 ψ) (X - τ1 ψ) := by rw [htransform]
       _ = -Section1.scalarProduct G (τ1 ψ) (τ1 ψ) := by
-            rw [scalarProduct_sub_right_pf56, hτ1ψ_X]
+            rw [scalarProduct_sub_right_pf53, hτ1ψ_X]
             simp
       _ = -Section1.scalarProduct L ψ ψ := by rw [hτ1ψ_self]
       _ = Section1.scalarProduct L ψ (χ - ψ) := by
-            rw [scalarProduct_sub_right_pf56, hψχ_zero]
+            rw [scalarProduct_sub_right_pf53, hψχ_zero]
             simp
   have hOldTdiffψ :=
     scalarProduct_old_transform_eq_source_of_degree_ne_zero_pf56
@@ -1565,7 +1045,7 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_orthogonal_gram_sou
       Section1.scalarProduct G (τ1 ψ) (T (χ - χbar)) =
         Section1.scalarProduct L ψ (χ - χbar) := by
     rw [hτ1ψ_Tdiffχ]
-    rw [scalarProduct_sub_right_pf56, hψχ_zero, hψχbar_zero]
+    rw [scalarProduct_sub_right_pf53, hψχ_zero, hψχbar_zero]
     simp
   have hOldTdiffχ :=
     scalarProduct_old_transform_eq_source_of_degree_ne_zero_pf56
@@ -1586,9 +1066,9 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_orthogonal_gram_sou
         Section1.scalarProduct G (τ1 (Y0 : Section1.ClassFunction L)) (τ1 ψ) =
           Section1.scalarProduct L (Y0 : Section1.ClassFunction L) ψ :=
       hτ1_iso (Y0 : Section1.ClassFunction L) ψ
-        (integerSpan_of_mem_pf56 S1 Y0.2) hψ_span
-    rw [hX_eq, scalarProduct_add_right_pf56, hOldTdiffψ Y0, hτ1Yψ,
-      scalarProduct_sub_right_pf56, hχ_old_zero Y0]
+        (integerSpan_of_mem_pf54 S1 Y0.2) hψ_span
+    rw [hX_eq, Section3.sp_add_right, hOldTdiffψ Y0, hτ1Yψ,
+      scalarProduct_sub_right_pf53, hχ_old_zero Y0]
     simp
   have hXbar_eq' : Xbar = X - T (χ - χbar) := by
     ext g
@@ -1603,8 +1083,8 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_orthogonal_gram_sou
       ∀ Y0 : S1,
         Section1.scalarProduct G (τ1 (Y0 : Section1.ClassFunction L)) Xbar = 0 := by
     intro Y0
-    rw [hXbar_eq', scalarProduct_sub_right_pf56, hOldX Y0, hOldTdiffχ Y0,
-      scalarProduct_sub_right_pf56, hχ_old_zero Y0, hχbar_old_zero Y0]
+    rw [hXbar_eq', scalarProduct_sub_right_pf53, hOldX Y0, hOldTdiffχ Y0,
+      scalarProduct_sub_right_pf53, hχ_old_zero Y0, hχbar_old_zero Y0]
     simp
   exact ⟨hOldX, hOldXbar⟩
 
@@ -1671,13 +1151,13 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_source
   have hXbar_eq : X - Xbar = T (χ - χbar) := by
     ext g
     simp [Xbar, sub_eq_add_neg]
-  have hχ_span_S : integerSpan S χ := integerSpan_of_mem_pf56 S hχS
-  have hψ_span_S : integerSpan S ψ := integerSpan_mono_pf56 hS1S hψ_span
+  have hχ_span_S : integerSpan S χ := integerSpan_of_mem_pf54 S hχS
+  have hψ_span_S : integerSpan S ψ := integerSpan_mono hS1S hψ_span
   have hdiffψ_memOn : integerSpanOn S puncturedSet (χ - ψ) :=
-    ⟨integerSpan_sub_pf56 hχ_span_S hψ_span_S, hdiffψ_on⟩
-  have hχbar_span_S : integerSpan S χbar := integerSpan_of_mem_pf56 S hχbarS
+    ⟨integerSpan_sub hχ_span_S hψ_span_S, hdiffψ_on⟩
+  have hχbar_span_S : integerSpan S χbar := integerSpan_of_mem_pf54 S hχbarS
   have hdiffχ_memOn : integerSpanOn S puncturedSet (χ - χbar) :=
-    ⟨integerSpan_sub_pf56 hχ_span_S hχbar_span_S, hdiffχ_on⟩
+    ⟨integerSpan_sub hχ_span_S hχbar_span_S, hdiffχ_on⟩
   have hTdiffψ_virt : Theory.Character.IsVirtualCharacter (T (χ - ψ)) :=
     (h52b.2 (χ - ψ) hdiffψ_memOn).1
   have hTdiffχ_virt : Theory.Character.IsVirtualCharacter (T (χ - χbar)) :=
@@ -1685,14 +1165,14 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_source
   have hτ1ψ_virt : Theory.Character.IsVirtualCharacter (τ1 ψ) :=
     hτ1_virt ψ hψ_span
   have hτ1ψ_X : Section1.scalarProduct G (τ1 ψ) X = 0 :=
-    scalarProduct_zero_swap_pf56 hX_orth_τ1ψ
+    scalarProduct_zero_swap_pf54 hX_orth_τ1ψ
   have hψχ_zero : Section1.scalarProduct L ψ χ = 0 := by
     rcases hψ_span with ⟨vψ, hvψ⟩
     rw [hvψ]
     exact scalarProduct_evalCoeff_left_zero_pf56
       (fun Y0 : S1 => (Y0 : Section1.ClassFunction L)) vψ hχ_old_zero
   have hχψ_zero : Section1.scalarProduct L χ ψ = 0 :=
-    scalarProduct_zero_swap_pf56 hψχ_zero
+    scalarProduct_zero_swap_pf54 hψχ_zero
   have hψχbar_zero : Section1.scalarProduct L ψ χbar = 0 := by
     rcases hψ_span with ⟨vψ, hvψ⟩
     rw [hvψ]
@@ -1701,14 +1181,14 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_source
   have hsource_diffψ_self :
       Section1.scalarProduct L (χ - ψ) (χ - ψ) =
         Section1.scalarProduct L χ χ + Section1.scalarProduct L ψ ψ := by
-    rw [scalarProduct_sub_left_pf56, scalarProduct_sub_right_pf56,
-      scalarProduct_sub_right_pf56]
+    rw [scalarProduct_sub_left_pf53, scalarProduct_sub_right_pf53,
+      scalarProduct_sub_right_pf53]
     simp [hχψ_zero, hψχ_zero]
   have htarget_diffψ_self :
       Section1.scalarProduct G (T (χ - ψ)) (T (χ - ψ)) =
         Section1.scalarProduct G X X + Section1.scalarProduct G (τ1 ψ) (τ1 ψ) := by
-    rw [htransform, scalarProduct_sub_left_pf56, scalarProduct_sub_right_pf56,
-      scalarProduct_sub_right_pf56]
+    rw [htransform, scalarProduct_sub_left_pf53, scalarProduct_sub_right_pf53,
+      scalarProduct_sub_right_pf53]
     simp [hX_orth_τ1ψ, hτ1ψ_X]
   have hτ1ψ_self :
       Section1.scalarProduct G (τ1 ψ) (τ1 ψ) =
@@ -1730,7 +1210,7 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_source
         rw [← htransform]
   have hXvirt : Theory.Character.IsVirtualCharacter X := by
     rw [hX_eq]
-    exact Section3.isVirtualCharacter_add hTdiffψ_virt hτ1ψ_virt
+    exact Section2.isVirtualCharacter_add hTdiffψ_virt hτ1ψ_virt
   have hXbarvirt : Theory.Character.IsVirtualCharacter Xbar := by
     dsimp [Xbar]
     exact Section3.isVirtualCharacter_sub hXvirt hTdiffχ_virt
@@ -1745,32 +1225,32 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_source
       ∀ Y0 : S1,
         Section1.scalarProduct G X (τ1 (Y0 : Section1.ClassFunction L)) = 0 := by
     intro Y0
-    exact scalarProduct_zero_swap_pf56 (hOldX Y0)
+    exact scalarProduct_zero_swap_pf54 (hOldX Y0)
   have hXbarOld :
       ∀ Y0 : S1,
         Section1.scalarProduct G Xbar (τ1 (Y0 : Section1.ClassFunction L)) = 0 := by
     intro Y0
-    exact scalarProduct_zero_swap_pf56 (hOldXbar Y0)
+    exact scalarProduct_zero_swap_pf54 (hOldXbar Y0)
   have hτ1ψ_Xbar : Section1.scalarProduct G (τ1 ψ) Xbar = 0 := by
     rcases hψ_span with ⟨vψ, hvψ⟩
-    rw [hvψ, map_evalCoeff_pf56]
+    rw [hvψ, map_evalCoeff]
     exact scalarProduct_evalCoeff_left_zero_pf56
       (fun Y0 : S1 => τ1 (Y0 : Section1.ClassFunction L)) vψ hOldXbar
   have hτ1ψ_X_sub_Xbar :
       Section1.scalarProduct G (τ1 ψ) (X - Xbar) = 0 := by
-    rw [scalarProduct_sub_right_pf56, hτ1ψ_X, hτ1ψ_Xbar]
+    rw [scalarProduct_sub_right_pf53, hτ1ψ_X, hτ1ψ_Xbar]
     simp
   have hsource_diffψ_diffχ :
       Section1.scalarProduct L (χ - ψ) (χ - χbar) =
         Section1.scalarProduct L χ χ := by
-    rw [scalarProduct_sub_left_pf56, scalarProduct_sub_right_pf56,
-      scalarProduct_sub_right_pf56]
+    rw [scalarProduct_sub_left_pf53, scalarProduct_sub_right_pf53,
+      scalarProduct_sub_right_pf53]
     simp [hχχbar_zero, hψχ_zero, hψχbar_zero]
   have htarget_diffψ_diffχ :
       Section1.scalarProduct G (T (χ - ψ)) (T (χ - χbar)) =
         Section1.scalarProduct G X X - Section1.scalarProduct G X Xbar := by
-    rw [htransform, ← hXbar_eq, scalarProduct_sub_left_pf56,
-      scalarProduct_sub_right_pf56, hτ1ψ_X_sub_Xbar]
+    rw [htransform, ← hXbar_eq, scalarProduct_sub_left_pf53,
+      scalarProduct_sub_right_pf53, hτ1ψ_X_sub_Xbar]
     simp
   have hTdiffψ_diffχ_iso :=
     h52b.1 (χ - ψ) (χ - χbar) hdiffψ_memOn hdiffχ_memOn
@@ -1779,21 +1259,21 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_source
     rw [htarget_diffψ_diffχ, hsource_diffψ_diffχ, hXself] at h
     exact sub_eq_self.mp h
   have hXbarX : Section1.scalarProduct G Xbar X = 0 :=
-    scalarProduct_zero_swap_pf56 hXXbar
+    scalarProduct_zero_swap_pf54 hXXbar
   have hsource_diffχ_self :
       Section1.scalarProduct L (χ - χbar) (χ - χbar) =
         Section1.scalarProduct L χ χ + Section1.scalarProduct L χbar χbar := by
-    rw [scalarProduct_sub_left_pf56, scalarProduct_sub_right_pf56,
-      scalarProduct_sub_right_pf56]
+    rw [scalarProduct_sub_left_pf53, scalarProduct_sub_right_pf53,
+      scalarProduct_sub_right_pf53]
     simp [hχχbar_zero, hχbarχ_zero]
   have hX_X_sub_Xbar :
       Section1.scalarProduct G X (X - Xbar) = Section1.scalarProduct G X X := by
-    rw [scalarProduct_sub_right_pf56, hXXbar]
+    rw [scalarProduct_sub_right_pf53, hXXbar]
     simp
   have hXbar_X_sub_Xbar :
       Section1.scalarProduct G Xbar (X - Xbar) =
         -Section1.scalarProduct G Xbar Xbar := by
-    rw [scalarProduct_sub_right_pf56, hXbarX]
+    rw [scalarProduct_sub_right_pf53, hXbarX]
     simp
   have htarget_diffχ_self :
       Section1.scalarProduct G (T (χ - χbar)) (T (χ - χbar)) =
@@ -1804,7 +1284,7 @@ private theorem theorem_5_6_3_extend_coherent_with_candidate_source
           Section1.scalarProduct G (X - Xbar) (X - Xbar) := by
             rw [hTdiffχ_eq]
       _ = Section1.scalarProduct G X X + Section1.scalarProduct G Xbar Xbar := by
-            rw [scalarProduct_sub_left_pf56, hX_X_sub_Xbar, hXbar_X_sub_Xbar]
+            rw [scalarProduct_sub_left_pf53, hX_X_sub_Xbar, hXbar_X_sub_Xbar]
             simp
   have hTdiffχ_self_iso :=
     h52b.1 (χ - χbar) (χ - χbar) hdiffχ_memOn hdiffχ_memOn
@@ -1865,10 +1345,10 @@ private theorem theorem_5_6_3_extend_coherent_with_extension_source
       ext g
       simp [χbar, Section1.conjugateCharacter]
     exact _hχnotS1 (by simpa [hcc] using hback)
-  have hφ_span_S1 : integerSpan S1 φ := integerSpan_of_mem_pf56 S1 _hφS1
+  have hφ_span_S1 : integerSpan S1 φ := integerSpan_of_mem_pf54 S1 _hφS1
   have hψ_span : integerSpan S1 ψ := by
     dsimp [ψ]
-    exact integerSpan_zsmul_pf56 z hφ_span_S1
+    exact integerSpan_zsmul z hφ_span_S1
   have hφchar : Section1.IsCharacter φ :=
     hsetup.2 ⟨φ, _hS1S _hφS1⟩
   obtain ⟨dφ, hdφ⟩ := degree_eq_nat_of_isCharacter_pf56 hφchar
@@ -1883,13 +1363,13 @@ private theorem theorem_5_6_3_extend_coherent_with_extension_source
   have hχbar_char : Section1.IsCharacter χbar :=
     hsetup.2 ⟨χbar, hχbarS⟩
   have hχ_self_ne : Section1.scalarProduct L χ χ ≠ 0 := by
-    have hχ_self := scalarProduct_self_eq_cfNormSq_of_character_pf56 hχchar
+    have hχ_self := scalarProduct_self_eq_cfNormSq_of_character hχchar
     intro hzero
     have hnormC : (cfNormSq χ : ℂ) = 0 := by
       simpa [hχ_self] using hzero
     have hnorm : cfNormSq χ = 0 := by
       exact_mod_cast hnormC
-    have hχzero : χ = 0 := cfNormSq_eq_zero_pf56 hnorm
+    have hχzero : χ = 0 := cfNormSq_eq_zero hnorm
     apply hχne
     calc
       χ = 0 := hχzero
@@ -1917,13 +1397,13 @@ private theorem theorem_5_6_3_extend_coherent_with_extension_source
       simp [Section1.scalarProduct]
     exact hχ_self_ne hself0
   have hχbar_self_ne : Section1.scalarProduct L χbar χbar ≠ 0 := by
-    have hχbar_self := scalarProduct_self_eq_cfNormSq_of_character_pf56 hχbar_char
+    have hχbar_self := scalarProduct_self_eq_cfNormSq_of_character hχbar_char
     intro hzero
     have hnormC : (cfNormSq χbar : ℂ) = 0 := by
       simpa [hχbar_self] using hzero
     have hnorm : cfNormSq χbar = 0 := by
       exact_mod_cast hnormC
-    have hχbarzero : χbar = 0 := cfNormSq_eq_zero_pf56 hnorm
+    have hχbarzero : χbar = 0 := cfNormSq_eq_zero hnorm
     have hχ_eq_conj_chibar : χ = Section1.conjugateCharacter χbar := by
       ext g
       simp [χbar, Section1.conjugateCharacter]
@@ -1980,11 +1460,11 @@ private theorem theorem_5_6_3_extend_coherent_with_extension_source
     · exact _hτ1_virt
   have hφdiff_span_S1 :
       integerSpan S1 (φ - Section1.conjugateCharacter φ) := by
-    exact integerSpan_sub_pf56 hφ_span_S1
-      (integerSpan_of_mem_pf56 S1 (_hS1closed φ _hφS1))
+    exact integerSpan_sub hφ_span_S1
+      (integerSpan_of_mem_pf54 S1 (_hS1closed φ _hφS1))
   have hφdiff_on :
       Section1.supportedOn (φ - Section1.conjugateCharacter φ) puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 _).2
+    apply (supportedOn_puncturedSet_iff_degree_eq_zero _).2
     rw [Section1.degree_apply]
     change φ 1 - Section1.conjugateCharacter φ 1 = 0
     have hφbar_eval : Section1.conjugateCharacter φ 1 = φ 1 := by
@@ -2022,7 +1502,7 @@ private theorem theorem_5_6_3_extend_coherent_with_extension_source
     rw [hTdiffχ]
     exact scalarProduct_sum_right_zero_of_orthogonalToFinset_pf56 hτ1ψ_orth_Rχ
   have hdiffψ_on : Section1.supportedOn (χ - ψ) puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 _).2
+    apply (supportedOn_puncturedSet_iff_degree_eq_zero _).2
     dsimp [ψ]
     rw [Section1.degree_apply]
     change χ 1 - (z : ℂ) * φ 1 = 0
@@ -2030,7 +1510,7 @@ private theorem theorem_5_6_3_extend_coherent_with_extension_source
       simpa [Section1.degree_apply] using _hdegree
     simp [hχeval]
   have hdiffχ_on : Section1.supportedOn (χ - χbar) puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 _).2
+    apply (supportedOn_puncturedSet_iff_degree_eq_zero _).2
     rw [Section1.degree_apply]
     change χ 1 - χbar 1 = 0
     have hχbar_eval : χbar 1 = χ 1 := by
@@ -2158,25 +1638,25 @@ public theorem theorem_5_6
   let ψ : Section1.ClassFunction L := (a : ℂ) • χ1
   let diffψ : Section1.ClassFunction L := χX - ψ
   let diffX : Section1.ClassFunction L := χX - Section1.conjugateCharacter χX
-  have hχX_span_S : integerSpan S χX := integerSpan_of_mem_pf56 S X.2
-  have hχ1_span_S1 : integerSpan S1 χ1 := integerSpan_of_mem_pf56 S1 X1.2
+  have hχX_span_S : integerSpan S χX := integerSpan_of_mem_pf54 S X.2
+  have hχ1_span_S1 : integerSpan S1 χ1 := integerSpan_of_mem_pf54 S1 X1.2
   have hψ_span_S1 : integerSpan S1 ψ := by
     exact integerSpan_nsmul_pf56 a hχ1_span_S1
-  have hψ_span_S : integerSpan S ψ := integerSpan_mono_pf56 hS1subset hψ_span_S1
+  have hψ_span_S : integerSpan S ψ := integerSpan_mono hS1subset hψ_span_S1
   have hdiffψ_span_S : integerSpan S diffψ := by
-    exact integerSpan_sub_pf56 hχX_span_S hψ_span_S
+    exact integerSpan_sub hχX_span_S hψ_span_S
   have hχXbar_mem_S : Section1.conjugateCharacter χX ∈ S := (h52a X).1
   have hχXbar_span_S :
-      integerSpan S (Section1.conjugateCharacter χX) := integerSpan_of_mem_pf56 S hχXbar_mem_S
+      integerSpan S (Section1.conjugateCharacter χX) := integerSpan_of_mem_pf54 S hχXbar_mem_S
   have hdiffX_span_S : integerSpan S diffX := by
-    exact integerSpan_sub_pf56 hχX_span_S hχXbar_span_S
+    exact integerSpan_sub hχX_span_S hχXbar_span_S
   have hψdeg : Section1.degree ψ = (d1 * a : ℂ) := by
     dsimp [ψ]
     have hχ1eval : χ1 1 = (d1 : ℂ) := by
       simpa [Section1.degree_apply] using hd1
     simp [Section1.degree_apply, hχ1eval, mul_comm]
   have hdiffψ_on : Section1.supportedOn diffψ puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 diffψ).2
+    apply (supportedOn_puncturedSet_iff_degree_eq_zero diffψ).2
     have hχXdeg : Section1.degree χX = (d1 * a : ℂ) := by
       simpa [χX] using hdX
     dsimp [diffψ]
@@ -2187,7 +1667,7 @@ public theorem theorem_5_6
       simpa [Section1.degree_apply] using hψdeg
     simp [hχX1eval, hψeval]
   have hdiffX_on : Section1.supportedOn diffX puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 diffX).2
+    apply (supportedOn_puncturedSet_iff_degree_eq_zero diffX).2
     dsimp [diffX]
     have hχXeval : χX 1 = (d1 * a : ℂ) := by
       simpa [Section1.degree_apply] using hdX
@@ -2252,14 +1732,14 @@ public theorem theorem_5_6
                 (G := L) (J := pairY)
                 (mu := fun y : pairY => (y : Section1.ClassFunction L))
                 1 ybarPair yPair)).symm
-        exact integerSpan_mono_pf56 (by
+        exact integerSpan_mono (by
           intro ψ hψ
           simp [pairY] at hψ
           rcases hψ with rfl | rfl
           · exact Y.2
           · exact hS1closed (Y : Section1.ClassFunction L) Y.2) hdiff_pairY
       ·
-        apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 _).2
+        apply (supportedOn_puncturedSet_iff_degree_eq_zero _).2
         have hYdeg : (Y : Section1.ClassFunction L) 1 = (dS1 Y : ℂ) := by
           simpa [Section1.degree_apply] using hdS1 Y
         change
@@ -2311,7 +1791,7 @@ public theorem theorem_5_6
         exact hXbarNotin (hEq.symm ▸ X1.2))
   have hXbarχ1_zero :
       Section1.scalarProduct L (Section1.conjugateCharacter χX) χ1 = 0 :=
-    scalarProduct_zero_swap_pf56 hχ1Xbar_zero
+    scalarProduct_zero_swap_pf54 hχ1Xbar_zero
   have hXψ_zero :
       Section1.scalarProduct L χX ψ = 0 := by
     dsimp [ψ]
@@ -2363,19 +1843,19 @@ public theorem theorem_5_6
   have hYXbig_zero :
       Section1.scalarProduct G Y Xbig = 0 := by
     rcases hXbig_span with ⟨v, rfl⟩
-    exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf56 μX
+    exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54 μX
       (fun r => hY_orth r.2) v
   have hXbigY_zero :
       Section1.scalarProduct G Xbig Y = 0 :=
-    scalarProduct_zero_swap_pf56 hYXbig_zero
+    scalarProduct_zero_swap_pf54 hYXbig_zero
   have hsourceNorm :
       cfNormSq diffψ = cfNormSq χX + cfNormSq ψ := by
     dsimp [diffψ]
-    exact cfNormSq_sub_eq_add_of_orthogonal_pf56 hXψ_zero
-      (scalarProduct_zero_swap_pf56 hXψ_zero)
+    exact cfNormSq_sub_eq_add_of_orthogonal hXψ_zero
+      (scalarProduct_zero_swap_pf54 hXψ_zero)
   have htargetNorm :
       cfNormSq (Xbig - Y) = cfNormSq Xbig + cfNormSq Y := by
-    exact cfNormSq_sub_eq_add_of_orthogonal_pf56 hXbigY_zero hYXbig_zero
+    exact cfNormSq_sub_eq_add_of_orthogonal hXbigY_zero hYXbig_zero
   have hdiffψ_norm :
       cfNormSq (T diffψ) = cfNormSq diffψ := by
     have hIsoNorm := h52b.1 diffψ diffψ hdiffψ_memOn hdiffψ_memOn
@@ -2395,7 +1875,7 @@ public theorem theorem_5_6
     simpa [cfNormSq] using congrArg Complex.re hIsoNorm
   have hχ1_self_int :
       ∃ n1 : ℤ, Section1.scalarProduct L χ1 χ1 = (n1 : ℂ) := by
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int hToldX1_virt hToldX1_virt with
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int hToldX1_virt hToldX1_virt with
       ⟨n1, hn1⟩
     refine ⟨n1, ?_⟩
     calc
@@ -2426,7 +1906,7 @@ public theorem theorem_5_6
     exact hX1_ne_bar hχ1_bar
   have hTdiffψ_toldX1_int :
       ∃ m : ℤ, Section1.scalarProduct G (T diffψ) (Told χ1) = (m : ℂ) := by
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int hTdiffψ_virt hToldX1_virt
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hTdiffψ_virt hToldX1_virt
   let n1 : ℤ := Classical.choose hχ1_cfNorm_int
   have hn1 : cfNormSq χ1 = (n1 : ℝ) := Classical.choose_spec hχ1_cfNorm_int
   have hψ_norm :
@@ -2442,11 +1922,11 @@ public theorem theorem_5_6
   have hToldX1_Xbig_zero :
       Section1.scalarProduct G (Told χ1) Xbig = 0 := by
     rcases hXbig_span with ⟨v, rfl⟩
-    exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf56 μX
+    exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54 μX
       (fun r => hToldX1_orth r.2) v
   have hXbig_toldX1_zero :
       Section1.scalarProduct G Xbig (Told χ1) = 0 :=
-    scalarProduct_zero_swap_pf56 hToldX1_Xbig_zero
+    scalarProduct_zero_swap_pf54 hToldX1_Xbig_zero
   have hY_eq :
       Xbig - T diffψ = Y := by
     ext g
@@ -2457,7 +1937,7 @@ public theorem theorem_5_6
       _ = Y g := by ring
   have hY_toldX1 :
       Section1.scalarProduct G Y (Told χ1) = (-m : ℂ) := by
-    rw [← hY_eq, scalarProduct_sub_left_pf56]
+    rw [← hY_eq, scalarProduct_sub_left_pf53]
     simp [hXbig_toldX1_zero, hm]
   let A : ℤ := (a : ℤ) * n1 + m
   have hconj_zero_L :
@@ -2478,7 +1958,7 @@ public theorem theorem_5_6
     simpa [hn1'eq] using hn1'
   have hχ1_cfNorm_ne_zero : cfNormSq χ1 ≠ 0 := by
     intro h0
-    have hχ1_zero : χ1 = 0 := cfNormSq_eq_zero_pf56 h0
+    have hχ1_zero : χ1 = 0 := cfNormSq_eq_zero h0
     have hχ1_bar : χ1 = Section1.conjugateCharacter χ1 := by
       calc
         χ1 = 0 := hχ1_zero
@@ -2518,8 +1998,8 @@ public theorem theorem_5_6
             (Y1 : Section1.ClassFunction L)
             (Y2 : Section1.ClassFunction L) := by
               exact hIsoOld _ _
-                (integerSpan_of_mem_pf56 S1 Y1.2)
-                (integerSpan_of_mem_pf56 S1 Y2.2)
+                (integerSpan_of_mem_pf54 S1 Y1.2)
+                (integerSpan_of_mem_pf54 S1 Y2.2)
       _ = 0 := hsrc
   have hμOld_self :
       ∀ Y0 : S1,
@@ -2541,15 +2021,15 @@ public theorem theorem_5_6
             (Y0 : Section1.ClassFunction L)
             (Y0 : Section1.ClassFunction L) := by
               exact hIsoOld _ _
-                (integerSpan_of_mem_pf56 S1 Y0.2)
-                (integerSpan_of_mem_pf56 S1 Y0.2)
+                (integerSpan_of_mem_pf54 S1 Y0.2)
+                (integerSpan_of_mem_pf54 S1 Y0.2)
       _ = (nY0 : ℂ) := hnY0
       _ = (cfNormSq (Y0 : Section1.ClassFunction L) : ℂ) := by
             simp [hnY0real]
   have hμOld_norm_ne_zero :
       ∀ Y0 : S1, cfNormSq (Y0 : Section1.ClassFunction L) ≠ 0 := by
     intro Y0 h0
-    have hY0_zero : (Y0 : Section1.ClassFunction L) = 0 := cfNormSq_eq_zero_pf56 h0
+    have hY0_zero : (Y0 : Section1.ClassFunction L) = 0 := cfNormSq_eq_zero h0
     have hY0_bar :
         (Y0 : Section1.ClassFunction L) =
           Section1.conjugateCharacter (Y0 : Section1.ClassFunction L) := by
@@ -2568,11 +2048,11 @@ public theorem theorem_5_6
       (d1 : ℂ) • (Y0 : Section1.ClassFunction L) - (dS1 Y0 : ℂ) • χ1
     have hη_span_S1 : integerSpan S1 η := by
       dsimp [η]
-      exact integerSpan_sub_pf56
-        (integerSpan_nsmul_pf56 d1 (integerSpan_of_mem_pf56 S1 Y0.2))
+      exact integerSpan_sub
+        (integerSpan_nsmul_pf56 d1 (integerSpan_of_mem_pf54 S1 Y0.2))
         (integerSpan_nsmul_pf56 (dS1 Y0) hχ1_span_S1)
     have hη_on : Section1.supportedOn η puncturedSet := by
-      apply (supportedOn_puncturedSet_iff_degree_eq_zero_pf56 η).2
+      apply (supportedOn_puncturedSet_iff_degree_eq_zero η).2
       change η 1 = 0
       have hY0eval : (Y0 : Section1.ClassFunction L) 1 = (dS1 Y0 : ℂ) := by
         simpa [Section1.degree_apply] using hdS1 Y0
@@ -2580,7 +2060,7 @@ public theorem theorem_5_6
         simpa [Section1.degree_apply] using hd1
       simp [η, hY0eval, hχ1eval, mul_comm]
     have hη_memOn_S : integerSpanOn S puncturedSet η := by
-      exact ⟨integerSpan_mono_pf56 hS1subset hη_span_S1, hη_on⟩
+      exact ⟨integerSpan_mono hS1subset hη_span_S1, hη_on⟩
     have hη_agree : Told η = T η := hAgreeOld η ⟨hη_span_S1, hη_on⟩
     have hχXY0_zero :
         Section1.scalarProduct L χX (Y0 : Section1.ClassFunction L) = 0 := by
@@ -2597,21 +2077,21 @@ public theorem theorem_5_6
     have hχX_eta_zero :
         Section1.scalarProduct L χX η = 0 := by
       dsimp [η]
-      rw [scalarProduct_sub_right_pf56, Section1.scalarProduct_smul_right,
+      rw [scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
         Section1.scalarProduct_smul_right]
       simp [hχXY0_zero, hχXχ1_zero]
     have hχ1_eta :
         Section1.scalarProduct L χ1 η =
           (-(((dS1 Y0 : ℤ) * n1 : ℤ) : ℂ)) := by
       dsimp [η]
-      rw [scalarProduct_sub_right_pf56, Section1.scalarProduct_smul_right,
+      rw [scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
         Section1.scalarProduct_smul_right]
       simp [hχ1Y0_zero, hχ1_self, Int.cast_mul]
     have hsource :
         Section1.scalarProduct L diffψ η =
           ((((a : ℤ) * n1 * (dS1 Y0 : ℤ)) : ℤ) : ℂ) := by
       dsimp [diffψ]
-      rw [scalarProduct_sub_left_pf56]
+      rw [scalarProduct_sub_left_pf53]
       have hpsi_eta :
           Section1.scalarProduct L ψ η =
             (-((((a : ℤ) * n1 * (dS1 Y0 : ℤ)) : ℤ) : ℂ)) := by
@@ -2622,11 +2102,11 @@ public theorem theorem_5_6
     have hμOld_Xbig_zero :
         Section1.scalarProduct G (μOld Y0) Xbig = 0 := by
       rcases hXbig_span with ⟨v, rfl⟩
-      exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf56 μX
+      exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54 μX
         (fun r => hTold_orth_RX Y0 r.2) v
     have hXbig_μOld_zero :
         Section1.scalarProduct G Xbig (μOld Y0) = 0 :=
-      scalarProduct_zero_swap_pf56 hμOld_Xbig_zero
+      scalarProduct_zero_swap_pf54 hμOld_Xbig_zero
     have htarget :
         Section1.scalarProduct G (T diffψ) (Told η) =
           ((((a : ℤ) * n1 * (dS1 Y0 : ℤ)) : ℤ) : ℂ) := by
@@ -2648,9 +2128,9 @@ public theorem theorem_5_6
             -(d1 : ℂ) * Section1.scalarProduct G Y (μOld Y0) +
               (dS1 Y0 : ℂ) * Section1.scalarProduct G Y (Told χ1) := by
         rw [hTdiffψ_eq]
-        rw [hTold_eta, scalarProduct_sub_right_pf56, Section1.scalarProduct_smul_right,
-          Section1.scalarProduct_smul_right, scalarProduct_sub_left_pf56,
-          scalarProduct_sub_left_pf56]
+        rw [hTold_eta, scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
+          Section1.scalarProduct_smul_right, scalarProduct_sub_left_pf53,
+          scalarProduct_sub_left_pf53]
         simp [sub_eq_add_neg, hXbig_μOld_zero, hXbig_toldX1_zero, hY_toldX1,
           mul_comm]
       rw [hY_toldX1] at htmp
@@ -2760,7 +2240,7 @@ public theorem theorem_5_6
         Section1.scalarProduct G Zold (μOld Y0) = 0 := by
     intro Y0
     dsimp [Zold]
-    rw [scalarProduct_sub_left_pf56, hW_told Y0]
+    rw [scalarProduct_sub_left_pf53, hW_told Y0]
     simp
   have hZold_P_zero :
       Section1.scalarProduct G Zold P = 0 := by
@@ -2771,11 +2251,11 @@ public theorem theorem_5_6
   have hZold_W_zero :
       Section1.scalarProduct G Zold W = 0 := by
     dsimp [W]
-    rw [scalarProduct_add_right_pf56, Section1.scalarProduct_smul_right]
+    rw [Section3.sp_add_right, Section1.scalarProduct_smul_right]
     simp [hZold_orth X1, hZold_P_zero]
   have hW_Zold_zero :
       Section1.scalarProduct G W Zold = 0 :=
-    scalarProduct_zero_swap_pf56 hZold_W_zero
+    scalarProduct_zero_swap_pf54 hZold_W_zero
   have hY_decomp :
       Y = W + Zold := by
     simp [Zold, sub_eq_add_neg, add_left_comm]
@@ -2784,8 +2264,8 @@ public theorem theorem_5_6
     have hYnorm :
         cfNormSq Y = cfNormSq W + cfNormSq Zold := by
       rw [hY_decomp]
-      exact cfNormSq_add_eq_add_of_orthogonal_pf56 hW_Zold_zero hZold_W_zero
-    have hZnonneg : 0 ≤ cfNormSq Zold := cfNormSq_nonneg_pf56 Zold
+      exact cfNormSq_add_eq_add_of_orthogonal hW_Zold_zero hZold_W_zero
+    have hZnonneg : 0 ≤ cfNormSq Zold := cfNormSq_nonneg Zold
     linarith
   let u : Finset S1 := @Finset.univ S1 (Finset.Subtype.fintype S1)
   let sumDegNorm : ℝ :=
@@ -2834,8 +2314,8 @@ public theorem theorem_5_6
       simpa [χ1, hn1] using hμOld_self X1
     unfold cfNormSq
     dsimp [W]
-    rw [Section1.scalarProduct_add_left, scalarProduct_add_right_pf56,
-      scalarProduct_add_right_pf56]
+    rw [Section1.scalarProduct_add_left, Section3.sp_add_right,
+      Section3.sp_add_right]
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right, hselfX1,
       hP_toldX1, hμOldX1_P]
@@ -2888,12 +2368,12 @@ public theorem theorem_5_6
   have hP_zeroNorm : cfNormSq P = 0 := by
     rw [hP_norm, hA_zero]
     simp
-  have hP_zero : P = 0 := cfNormSq_eq_zero_pf56 hP_zeroNorm
+  have hP_zero : P = 0 := cfNormSq_eq_zero hP_zeroNorm
   have hZold_zeroNorm : cfNormSq Zold = 0 := by
     have hYnorm :
         cfNormSq Y = cfNormSq W + cfNormSq Zold := by
       rw [hY_decomp]
-      exact cfNormSq_add_eq_add_of_orthogonal_pf56 hW_Zold_zero hZold_W_zero
+      exact cfNormSq_add_eq_add_of_orthogonal hW_Zold_zero hZold_W_zero
     have hW_eq :
         cfNormSq W = (a : ℝ) ^ (2 : ℕ) * (n1 : ℝ) := by
       rw [hW_norm, hP_zeroNorm, hA_zero]
@@ -2907,9 +2387,9 @@ public theorem theorem_5_6
         _ ≤ (a : ℝ) ^ (2 : ℕ) * (n1 : ℝ) := hY_upper
     have hZold_nonpos : cfNormSq Zold ≤ 0 := by
       linarith
-    have hZold_nonneg : 0 ≤ cfNormSq Zold := cfNormSq_nonneg_pf56 Zold
+    have hZold_nonneg : 0 ≤ cfNormSq Zold := cfNormSq_nonneg Zold
     linarith
-  have hZold_zero : Zold = 0 := cfNormSq_eq_zero_pf56 hZold_zeroNorm
+  have hZold_zero : Zold = 0 := cfNormSq_eq_zero hZold_zeroNorm
   have hY_eq_W : Y = W := by
     dsimp [Zold] at hZold_zero
     exact sub_eq_zero.mp hZold_zero
@@ -2964,11 +2444,11 @@ public theorem theorem_5_6
     exact hsetup.2 ⟨χXbar, (h52a X).1⟩
   have hχX_self :
       Section1.scalarProduct L χX χX = (cfNormSq χX : ℂ) :=
-    scalarProduct_self_eq_cfNormSq_of_character_pf56 hχXchar
+    scalarProduct_self_eq_cfNormSq_of_character hχXchar
   have hχXbar_self :
       Section1.scalarProduct L χXbar χXbar = (cfNormSq χXbar : ℂ) := by
     dsimp [χXbar]
-    exact scalarProduct_self_eq_cfNormSq_of_character_pf56 hχXbar_char
+    exact scalarProduct_self_eq_cfNormSq_of_character hχXbar_char
   have hχXbar_zero_L :
       Section1.scalarProduct L χXbar χX = 0 := by
     exact h52c (χ := χXbar) (ψ := χX) ((h52a X).1) X.2 (by
@@ -2981,7 +2461,7 @@ public theorem theorem_5_6
       exact (h52a X).2 (by simpa [χXbar] using hEq))
   have hχX_cfNorm_ne_zero : cfNormSq χX ≠ 0 := by
     intro h0
-    have hχX_zero : χX = 0 := cfNormSq_eq_zero_pf56 h0
+    have hχX_zero : χX = 0 := cfNormSq_eq_zero h0
     have hχX_bar : χX = Section1.conjugateCharacter χX := by
       calc
         χX = 0 := hχX_zero
@@ -2992,7 +2472,7 @@ public theorem theorem_5_6
     exact (h52a X).2 hχX_bar
   have hχXbar_cfNorm_ne_zero : cfNormSq χXbar ≠ 0 := by
     intro h0
-    have hχXbar_zero : χXbar = 0 := cfNormSq_eq_zero_pf56 h0
+    have hχXbar_zero : χXbar = 0 := cfNormSq_eq_zero h0
     have hχXbar_bar : χXbar = Section1.conjugateCharacter χXbar := by
       calc
         χXbar = 0 := hχXbar_zero
@@ -3079,7 +2559,7 @@ public theorem theorem_5_6
   have hTnew_ψ : Tnew ψ = Told ψ := by
     have hψ_span : integerSpan S1 ψ := hψ_span_S1
     rcases hψ_span with ⟨vψ, hvψ⟩
-    rw [hvψ, map_evalCoeff_pf56, map_evalCoeff_pf56]
+    rw [hvψ, map_evalCoeff, map_evalCoeff]
     refine congrArg (fun μ => Section1.evalCoeff μ vψ) ?_
     funext Y0
     exact hTnew_old Y0
@@ -3117,7 +2597,7 @@ public theorem theorem_5_6
     by_cases hrs : r = s
     · subst hrs
       dsimp [μE]
-      simpa using scalarProduct_self_of_signedIrreducible_pf56 (hRX.1 _ (hEsub r.2))
+      simpa using scalarProduct_self_of_signedIrreducible_pf54 (hRX.1 _ (hEsub r.2))
     · dsimp [μE]
       have hrs' : (r : Section1.ClassFunction G) ≠ (s : Section1.ClassFunction G) := by
         intro hEq
@@ -3139,7 +2619,7 @@ public theorem theorem_5_6
       Section1.scalarProduct G Xbig Xbig = (Section1.coeffDot oneE oneE : ℂ) := by
     rw [hXbig_subset, ← hXbig_eval]
     simpa using
-      scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf56 μE hμEorth oneE oneE
+      scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54 μE hμEorth oneE oneE
   have hXbig_self_cf :
       Section1.scalarProduct G Xbig Xbig = (cfNormSq Xbig : ℂ) := by
     unfold cfNormSq
@@ -3167,35 +2647,35 @@ public theorem theorem_5_6
   have hXbig_Xbar_zero :
       Section1.scalarProduct G Xbig Xbarimg = 0 := by
     rw [hXbarimg_eq_negEval, Section1.scalarProduct_smul_right]
-    simp [orthogonalToFinset_scalarProduct_evalCoeff_zero_pf56
+    simp [orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54
       μEcomp (fun r => hXbig_orth_Ecomp r.2) oneEcomp]
   have hXbar_Xbig_zero :
       Section1.scalarProduct G Xbarimg Xbig = 0 := by
-    exact scalarProduct_zero_swap_pf56 hXbig_Xbar_zero
+    exact scalarProduct_zero_swap_pf54 hXbig_Xbar_zero
   have hTold_old_Xbig_zero :
       ∀ Y0 : S1,
         Section1.scalarProduct G (Told (Y0 : Section1.ClassFunction L)) Xbig = 0 := by
     intro Y0
     rw [hXbig_subset, ← hXbig_eval]
-    exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf56 μE
+    exact orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54 μE
       (fun r => hTold_orth_RX Y0 (hEsub r.2)) oneE
   have hTold_old_Xbar_zero :
       ∀ Y0 : S1,
         Section1.scalarProduct G (Told (Y0 : Section1.ClassFunction L)) Xbarimg = 0 := by
     intro Y0
     rw [hXbarimg_eq_negEval, Section1.scalarProduct_smul_right]
-    simp [orthogonalToFinset_scalarProduct_evalCoeff_zero_pf56
+    simp [orthogonalToFinset_scalarProduct_evalCoeff_zero_pf54
       μEcomp (fun r => hTold_orth_RX Y0 (hEcomp_subset r.2)) oneEcomp]
   have hXbig_old_zero :
       ∀ Y0 : S1,
         Section1.scalarProduct G Xbig (Told (Y0 : Section1.ClassFunction L)) = 0 := by
     intro Y0
-    exact scalarProduct_zero_swap_pf56 (hTold_old_Xbig_zero Y0)
+    exact scalarProduct_zero_swap_pf54 (hTold_old_Xbig_zero Y0)
   have hXbar_old_zero :
       ∀ Y0 : S1,
         Section1.scalarProduct G Xbarimg (Told (Y0 : Section1.ClassFunction L)) = 0 := by
     intro Y0
-    exact scalarProduct_zero_swap_pf56 (hTold_old_Xbar_zero Y0)
+    exact scalarProduct_zero_swap_pf54 (hTold_old_Xbar_zero Y0)
   have hTdiffX_self :
       Section1.scalarProduct G (T diffX) (T diffX) =
         Section1.scalarProduct L diffX diffX := by
@@ -3204,8 +2684,8 @@ public theorem theorem_5_6
       Section1.scalarProduct L diffX diffX =
         Section1.scalarProduct L χX χX + Section1.scalarProduct L χXbar χXbar := by
     dsimp [diffX]
-    rw [scalarProduct_sub_left_pf56, scalarProduct_sub_right_pf56,
-      scalarProduct_sub_right_pf56]
+    rw [scalarProduct_sub_left_pf53, scalarProduct_sub_right_pf53,
+      scalarProduct_sub_right_pf53]
     rw [hχX_zero_Xbar, hχXbar_zero_L]
     ring
   have htarget_diffX_self :
@@ -3221,11 +2701,11 @@ public theorem theorem_5_6
     have hXbig_sub :
         Section1.scalarProduct G Xbig (Xbig - Xbarimg) =
           Section1.scalarProduct G Xbig Xbig := by
-      rw [scalarProduct_sub_right_pf56, hXbig_Xbar_zero, sub_zero]
+      rw [scalarProduct_sub_right_pf53, hXbig_Xbar_zero, sub_zero]
     have hXbar_sub :
         Section1.scalarProduct G Xbarimg (Xbig - Xbarimg) =
           -Section1.scalarProduct G Xbarimg Xbarimg := by
-      rw [scalarProduct_sub_right_pf56, hXbar_Xbig_zero]
+      rw [scalarProduct_sub_right_pf53, hXbar_Xbig_zero]
       ring
     calc
       Section1.scalarProduct G (T diffX) (T diffX) =
@@ -3233,7 +2713,7 @@ public theorem theorem_5_6
             rw [hTdiffX_eq]
       _ = Section1.scalarProduct G Xbig (Xbig - Xbarimg) -
             Section1.scalarProduct G Xbarimg (Xbig - Xbarimg) := by
-            rw [scalarProduct_sub_left_pf56]
+            rw [scalarProduct_sub_left_pf53]
       _ = Section1.scalarProduct G Xbig Xbig + Section1.scalarProduct G Xbarimg Xbarimg := by
             rw [hXbig_sub, hXbar_sub]
             ring
@@ -3255,14 +2735,14 @@ public theorem theorem_5_6
     rw [hXbig_subset]
     refine isVirtualCharacter_finset_sum_pf56 E (fun φ => φ) ?_
     intro φ hφ
-    exact isVirtualCharacter_of_signedIrreducible_pf56 (hRX.1 _ (hEsub hφ))
+    exact Section3.isVirtualCharacter_of_signedIrreducible_pf35 (hRX.1 _ (hEsub hφ))
   have hXbarimg_virt : Theory.Character.IsVirtualCharacter Xbarimg := by
     have hsum_virt :
         Theory.Character.IsVirtualCharacter (Finset.sum Ecomp (fun φ => φ)) := by
       refine isVirtualCharacter_finset_sum_pf56 Ecomp (fun φ => φ) ?_
       intro φ hφ
-      exact isVirtualCharacter_of_signedIrreducible_pf56 (hRX.1 _ (hEcomp_subset hφ))
-    simpa [hXbarimg_eq_neg_sum] using Section3.isVirtualCharacter_neg hsum_virt
+      exact Section3.isVirtualCharacter_of_signedIrreducible_pf35 (hRX.1 _ (hEcomp_subset hφ))
+    simpa [hXbarimg_eq_neg_sum] using Section2.isVirtualCharacter_neg hsum_virt
   let μSnew : Snew → Section1.ClassFunction L := fun Y => (Y : Section1.ClassFunction L)
   let νSnew : Snew → Section1.ClassFunction G := fun Y => Tnew (Y : Section1.ClassFunction L)
   have hgramSnew :
@@ -3289,8 +2769,8 @@ public theorem theorem_5_6
                 (iOld : Section1.ClassFunction L)
                 (jOld : Section1.ClassFunction L) := by
                   exact hIsoOld _ _
-                    (integerSpan_of_mem_pf56 S1 iOld.2)
-                    (integerSpan_of_mem_pf56 S1 jOld.2)
+                    (integerSpan_of_mem_pf54 S1 iOld.2)
+                    (integerSpan_of_mem_pf54 S1 jOld.2)
           _ = Section1.scalarProduct L (μSnew i) (μSnew j) := by
                 simp [μSnew, iOld, jOld]
       · have hjpair : (j : Section1.ClassFunction L) ∈ pair := by
@@ -3332,7 +2812,7 @@ public theorem theorem_5_6
         rcases hipair_eq with hiX | hiXbar
         · have hsrc :
               Section1.scalarProduct L χX (j : Section1.ClassFunction L) = 0 := by
-            exact scalarProduct_zero_swap_pf56 <|
+            exact scalarProduct_zero_swap_pf54 <|
               h52c (χ := (j : Section1.ClassFunction L)) (ψ := χX)
                 (hS1subset hjOld) X.2 (by
                   intro hEq
@@ -3342,7 +2822,7 @@ public theorem theorem_5_6
           simpa [νSnew, μSnew, hTnew_X, hsrc, hiX] using hzero
         · have hsrc :
               Section1.scalarProduct L χXbar (j : Section1.ClassFunction L) = 0 := by
-            exact scalarProduct_zero_swap_pf56 <|
+            exact scalarProduct_zero_swap_pf54 <|
               h52c (χ := (j : Section1.ClassFunction L)) (ψ := χXbar)
                 (hS1subset hjOld) ((h52a X).1) (by
                   intro hEq
@@ -3377,9 +2857,9 @@ public theorem theorem_5_6
     intro φ ψ' hφ hψ'
     rcases hφ with ⟨v, hv⟩
     rcases hψ' with ⟨w, hw⟩
-    rw [hv, hw, map_evalCoeff_pf56, map_evalCoeff_pf56]
+    rw [hv, hw, map_evalCoeff, map_evalCoeff]
     simpa [μSnew, νSnew] using
-      scalarProduct_evalCoeff_eq_of_gram_eq_pf56 μSnew νSnew hgramSnew v w
+      scalarProduct_evalCoeff_eq_of_gram_eq μSnew νSnew hgramSnew v w
   have hVirtNew :
       mapsIntegerSpanToVirtualCharacters Snew Tnew := by
     intro χ hχ
@@ -3390,7 +2870,7 @@ public theorem theorem_5_6
       by_cases hYold : (Y : Section1.ClassFunction L) ∈ S1
       · let Y0 : S1 := ⟨(Y : Section1.ClassFunction L), hYold⟩
         have hYspan : integerSpan S1 (Y0 : Section1.ClassFunction L) :=
-          integerSpan_of_mem_pf56 S1 Y0.2
+          integerSpan_of_mem_pf54 S1 Y0.2
         have hvirt := hVirtOld (Y0 : Section1.ClassFunction L) hYspan
         rw [← hTnew_old Y0] at hvirt
         simpa [μT, Y0] using hvirt
@@ -3404,7 +2884,7 @@ public theorem theorem_5_6
         rcases hYpair with hYX | hYXbar
         · simpa [μT, hTnew_X, hYX] using hXbig_virt
         · simpa [μT, hTnew_Xbar, hYXbar] using hXbarimg_virt
-    rw [hv, map_evalCoeff_pf56]
+    rw [hv, map_evalCoeff]
     exact isVirtualCharacter_evalCoeff_pf56 μT hμTvirt v
   have hAgreeNew :
       agreesOnIntegerSpanOn Snew puncturedSet T Tnew := by
@@ -3500,7 +2980,7 @@ public theorem theorem_5_6
     have hOldSum_span : integerSpan S1 oldSum := by
       refine ⟨vOld, rfl⟩
     have hOldPart_span : integerSpan S1 oldPart := by
-      exact integerSpan_add_pf56 hOldSum_span (integerSpan_zsmul_pf56 s hψ_span_S1)
+      exact integerSpan_add hOldSum_span (integerSpan_zsmul s hψ_span_S1)
     have hOldPart_eq :
         oldPart = χ + (-(s : ℂ)) • diffψ + (n : ℂ) • diffX := by
       calc
@@ -3513,14 +2993,14 @@ public theorem theorem_5_6
               rw [hχ_decomp]
     have hOldPart_on : Section1.supportedOn oldPart puncturedSet := by
       rw [hOldPart_eq]
-      exact supportedOn_add_pf56
-        (supportedOn_add_pf56 hχon (supportedOn_smul_pf56 (-(s : ℂ)) hdiffψ_on))
-        (supportedOn_smul_pf56 (n : ℂ) hdiffX_on)
+      exact supportedOn_add
+        (supportedOn_add hχon (supportedOn_smul (-(s : ℂ)) hdiffψ_on))
+        (supportedOn_smul (n : ℂ) hdiffX_on)
     have hOldPart_memOn : integerSpanOn S1 puncturedSet oldPart :=
       ⟨hOldPart_span, hOldPart_on⟩
     have hTnew_oldSum : Tnew oldSum = Told oldSum := by
       dsimp [oldSum, vOld]
-      rw [map_evalCoeff_pf56, map_evalCoeff_pf56]
+      rw [map_evalCoeff, map_evalCoeff]
       simp [Section1.evalCoeff, hTnew_old]
     have hTnew_oldPart : Tnew oldPart = Told oldPart := by
       dsimp [oldPart]
@@ -3539,9 +3019,9 @@ public theorem theorem_5_6
             simp [map_add, map_sub, map_smul]
       _ = T χ := by rw [hχ_decomp]
   have hdiffX_span_Snew : integerSpan Snew diffX := by
-    exact integerSpan_sub_pf56
-      (integerSpan_of_mem_pf56 Snew hX_mem_Snew)
-      (integerSpan_of_mem_pf56 Snew hXbar_mem_Snew)
+    exact integerSpan_sub
+      (integerSpan_of_mem_pf54 Snew hX_mem_Snew)
+      (integerSpan_of_mem_pf54 Snew hXbar_mem_Snew)
   have hdiffX_ne_zero : diffX ≠ 0 := by
     intro hzero
     exact (h52a X).2 (by

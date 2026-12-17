@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7TFAut
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,26 +15,10 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_centralizes {K : Subgroup G} {r : G} (hr : ∀ x ∈ K, r * x = x * r) :
-    r ∈ Subgroup.normalizer (K : Set G) :=
-  mem_normalizer_iff_conjSub_eq.mpr (T7F2.conjSub_eq_of_centralizes fun x hx => (hr x hx).symm)
-
-theorem conj_mem_of_mem_normalizer {K : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) : a * k * a⁻¹ ∈ K := by
-  have h := conj_mem_conjSub (n := a) hk
-  rwa [mem_normalizer_iff_conjSub_eq.mp ha] at h
-
-theorem inv_conj_mem_of_mem_normalizer {K : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) : a⁻¹ * k * a ∈ K := by
-  have h := conj_mem_conjSub (n := a⁻¹) hk
-  have ha' : a⁻¹ ∈ Subgroup.normalizer (K : Set G) := Subgroup.inv_mem _ ha
-  rw [mem_normalizer_iff_conjSub_eq.mp ha'] at h
-  simpa using h
-
 theorem isFAut_mul_of_centralizes {K : Subgroup G} {a r : G} (hr : ∀ x ∈ K, r * x = x * r)
     (h : IsFAut K a) : IsFAut K (a * r) := by
   obtain ⟨haN, ha2, Q, R₀, hQ, hQq, hR₀, hcard⟩ := h
-  have hrN : r ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_centralizes hr
+  have hrN : r ∈ Subgroup.normalizer (K : Set G) := normalizer_of_commute hr
   have hcen : K ⊓ Subgroup.centralizer ({a * r} : Set G) =
       K ⊓ Subgroup.centralizer ({a} : Set G) := by
     ext x
@@ -59,7 +45,7 @@ theorem isFAut_mul_of_centralizes {K : Subgroup G} {a r : G} (hr : ∀ x ∈ K, 
   refine ⟨Subgroup.mul_mem _ haN hrN, ?_, Q, R₀, hcen ▸ hQ, hQq, hR₀, hcard⟩
   have hr' : ∀ x ∈ K, (a⁻¹ * r * a) * x = x * (a⁻¹ * r * a) := by
     intro x hx
-    have hx1 : a * x * a⁻¹ ∈ K := conj_mem_of_mem_normalizer haN hx
+    have hx1 : a * x * a⁻¹ ∈ K := conj_mem_of_normalizer haN hx
     have h1 := hr _ hx1
     calc (a⁻¹ * r * a) * x = a⁻¹ * (r * (a * x * a⁻¹)) * a := by group
       _ = a⁻¹ * ((a * x * a⁻¹) * r) * a := by rw [h1]
@@ -83,25 +69,6 @@ theorem isQuatSub_conjSub {Q : Subgroup G} (h : IsQuatSub Q) (g : G) :
   exact (Subgroup.equivMapOfInjective Q (MulAut.conj g).toMonoidHom
     (MulAut.conj g).injective).symm.trans e
 
-theorem conjSub_inf_centralizer_singleton (g a : G) (K : Subgroup G) :
-    conjSub g (K ⊓ Subgroup.centralizer ({a} : Set G)) =
-      conjSub g K ⊓ Subgroup.centralizer ({g * a * g⁻¹} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_inf, mem_conjSub_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨hK, hc⟩
-    refine ⟨hK, ?_⟩
-    calc x * (g * a * g⁻¹) = g * ((g⁻¹ * x * g) * a) * g⁻¹ := by group
-      _ = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by rw [hc]
-      _ = (g * a * g⁻¹) * x := by group
-  · rintro ⟨hK, hc⟩
-    refine ⟨hK, ?_⟩
-    have h1 : g * ((g⁻¹ * x * g) * a) * g⁻¹ = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by
-      calc g * ((g⁻¹ * x * g) * a) * g⁻¹ = x * (g * a * g⁻¹) := by group
-        _ = (g * a * g⁻¹) * x := hc
-        _ = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h1)
-
 variable [Finite G]
 
 theorem isFAut_conjSub {K : Subgroup G} {a : G} (h : IsFAut K a) (g : G) :
@@ -121,7 +88,7 @@ theorem isFAut_conjSub {K : Subgroup G} {a : G} (h : IsFAut K a) (g : G) :
       _ = g * ((g⁻¹ * k' * g) * (a * a)) * g⁻¹ := by rw [h1]
       _ = k' * ((g * a * g⁻¹) * (g * a * g⁻¹)) := by group
   · have := hQ.conj g
-    rwa [conjSub_inf_centralizer_singleton] at this
+    rwa [Q3.TL4.LinkDisc.B2b.conjSub_inf_centralizer_singleton] at this
   · rw [natCard_conjSub, natCard_conjSub]
     exact hcard
 

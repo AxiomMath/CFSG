@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3B513NTc
 public import CFSG.Quasithin.Background.G64Case1Pre
 public import CFSG.Quasithin.Vol2.Ch3B513NC1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -110,7 +112,7 @@ theorem c1iv_holds : C1iv := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hJ : G = ffJ G := hB53.2.1
   have hπ : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal ⟨0, by omega⟩)
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal ⟨0, by omega⟩)
   have hsupU : (⨆ i, I i) = commV G := by rw [← hsup, bot_sup_eq]
   have hinvI : ∀ i, ∀ l ∈ G, ∀ x ∈ I i, l x ∈ I i := fun i l hl x hx =>
     (hreal i).2.2.2.1 ⟨l, hl⟩ x hx
@@ -257,7 +259,7 @@ theorem c1iii_holds : C1iii := by
   obtain ⟨hGL, hk, π, U₁, U₂, ⟨hsup12, hinf12⟩, hr1, hr2⟩ := hiii
   subst hGL
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-  have hπ : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hr1
+  have hπ : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hr1
   have hinv1 : ∀ l ∈ G, ∀ x ∈ U₁, l x ∈ U₁ := fun l hl x hx => hr1.2.2.2.1 ⟨l, hl⟩ x hx
   have hinv2 : ∀ l ∈ G, ∀ x ∈ U₂, l x ∈ U₂ := fun l hl x hx => hr2.2.2.2.1 ⟨l, hl⟩ x hx
   obtain ⟨l₀, hl₀, hl₀1⟩ : ∃ l ∈ G, l ≠ 1 := by

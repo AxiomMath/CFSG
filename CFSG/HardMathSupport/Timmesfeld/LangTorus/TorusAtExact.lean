@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.G2F4FiniteFieldFixedMatrices
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtUntw
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -43,7 +44,7 @@ theorem langDescent_exact (hτ : τ = .G2 ∨ τ = .F4) {Fr : L →+* L}
   refine ⟨?_, hfixr.ge, fun P hP _ => hfixr ▸ hP, ?_⟩
   · rw [hfixr]
     exact Finite.of_surjective ι.rangeRestrict ι.rangeRestrict_surjective
-  · rw [hfixr, hrange, ← Subgroup.map_commutator, commutator_self_eq_of_commutator_top hperf]
+  · rw [hfixr, hrange, ← Subgroup.map_commutator, commutator_self_eq_of_commutator_eq_top hperf]
 
 theorem exists_exact_frame (hτ : τ = .G2 ∨ τ = .F4) {p : ℕ} (w : WeylGroup τ)
     (hperf : commutator ↥(adjointGroup τ K) = ⊤) :
@@ -68,7 +69,7 @@ theorem exists_exact_frame (hτ : τ = .G2 ∨ τ = .F4) {p : ℕ} (w : WeylGrou
   let D : LangDatum τ L := LangDatum.ofFrobenius Fr (Nat.card K) hFr w hg0C hg0
   have hD : D.Φ = Units.map (entrywiseHom Fr) := rfl
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   exact ⟨L, inferInstance, inferInstance, inferInstance, D, Fr, hFr, hD, rfl, rfl, hK0,
     langDescent_exact hτ hFr D hD hperf⟩

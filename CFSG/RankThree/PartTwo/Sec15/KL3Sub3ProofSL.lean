@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.LinearThreeFamily
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -102,11 +103,11 @@ theorem forall_mem_iff_det_of_card {H : Subgroup (GL (Fin 3) K)}
       have hb' : b = h₂ * w₂ := (congrArg Subtype.val hμ2).symm
       have hcomm : ⁅a, b⁆ = ⁅(h₁ : GL (Fin 3) K), (h₂ : GL (Fin 3) K)⁆ := by
         rw [ha', hb']
-        exact commutatorElement_mul_mul_of_central (hWc w₁ w₁.2) (hWc w₂ w₂.2)
+        exact commutator_mul_central (hWc w₁ w₁.2) (hWc w₂ w₂.2)
       rw [hcomm, commutatorElement_def]
       exact H.mul_mem (H.mul_mem (H.mul_mem h₁.2 h₂.2) (H.inv_mem h₁.2)) (H.inv_mem h₂.2)
     have hperf : Group.IsPerfect SL(3, K) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have hSLperf : ⁅SLp, SLp⁆ = SLp := by
       rw [hSLp, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
         hperf.commutator_eq_top]

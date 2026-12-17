@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Parrott.SpinFixedSConj
 public import CFSG.RankThree.GF2n.Parrott.SpinStabW0
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import CFSG.Shared.Certificates.Data.ParrottSpin
 
 public section
 
@@ -27,11 +28,6 @@ variable {κ : G → V}
 section Generation
 
 variable (D : QuotientData (z := z) (J_subgroupOf_normal z))
-
-private theorem eq_of_add_eq_zero_V {v w : V} (h : v + w = 0) : v = w := by
-  have h1 : -v = w := neg_eq_of_add_eq_zero_right h
-  rw [← h1]
-  exact (neg_eq_of_add_eq_zero_right (spinV_add_self v)).symm
 
 theorem exists_j_conj_ne (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoord (qH D) κ) {e : G}
     (he : e ∈ spinFixE hκ) (heJ : e ∉ J z) :
@@ -66,7 +62,7 @@ theorem exists_j_conj_ne (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoord (qH D) κ
     exact hv (eq_of_add_eq_zero_V h0).symm
   refine ⟨j, hj, fun h1 => hκd ?_, fun h1 => hκd ?_⟩
   · rw [h1, mul_inv_cancel, hκ.kappa_one]
-  · rw [h1, show e * z * e⁻¹ = z by rw [H_mul_z_comm heH]; group]
+  · rw [h1, show e * z * e⁻¹ = z by rw [H_commute_w heH]; group]
     exact (hκ.eq_zero_iff z (z_mem_J_A h)).mpr (Or.inr rfl)
 
 theorem spinFixE_generated (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoord (qH D) κ) {e : G}
@@ -93,7 +89,7 @@ theorem spinFixE_generated (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoord (qH D) 
     induction hc using Subgroup.closure_induction with
     | mem y hy =>
       rcases hy with hy | ⟨n', hn', rfl⟩
-      · rw [Set.mem_singleton_iff.mp hy, H_mul_z_comm (Subgroup.mem_inf.mp hn).2]
+      · rw [Set.mem_singleton_iff.mp hy, H_commute_w (Subgroup.mem_inf.mp hn).2]
         simpa using hzC
       · exact Subgroup.subset_closure (Or.inr ⟨n * n', mul_mem hn hn', by group⟩)
     | one => simp
@@ -136,7 +132,7 @@ theorem spinFixE_generated (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoord (qH D) 
         obtain ⟨d, hd, rfl⟩ := ha
         refine ⟨d⁻¹, inv_mem hd, ?_⟩
         rw [hκ.kappa_inv (Subgroup.mem_inf.mp hd).2]
-        exact (neg_eq_of_add_eq_zero_right (spinV_add_self (κ d))).symm }
+        exact (neg_eq_of_add_eq_zero_right (v_add_self (κ d))).symm }
   have hKc : spinFixS ≤ Kc := by
     refine spinFixS_le_closure_commutators.trans ((AddSubgroup.closure_le _).mpr ?_)
     rintro _ ⟨s', hs', v, rfl⟩

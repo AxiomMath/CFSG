@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ParabolicEngine
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -52,8 +53,8 @@ theorem rank_ge_two_of_partner {N A D : Subgroup Q} (hAN : A ≤ N) (hDN : D ≤
   have h1 := pRank_add_le_pRank_sup_of_coprime h3 hc hi
   have h2 : Open.pRank 3 (A ⊔ D) ≤ Open.pRank 3 N :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_mono 3 h3 (sup_le hAN hDN)
-  have h4 := CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd h3 hA
-  have h5 := CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd h3 hD
+  have h4 := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3 hA
+  have h5 := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3 hD
   omega
 
 @[expose] def NBound (N : Subgroup Q) : Prop :=
@@ -80,9 +81,9 @@ theorem coverHyp_of_partner {N A D : Subgroup Q} (hN : NBound N) (hAN : A ≤ N)
   have h1 := pRank_add_le_pRank_sup_of_coprime h3 hc hi
   have h2 : Open.pRank 3 (A ⊔ D) ≤ Open.pRank 3 N :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_mono 3 h3 (sup_le hAN hDN)
-  have h4 := CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd h3 hD
+  have h4 := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3 hD
   have h5 := hN.1
-  have h6 := CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd h3 hA
+  have h6 := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3 hA
   refine ⟨hA, by omega, isPSolvable_three_of_no_perfect A fun J hJ hJp => ?_⟩
   exact hN.2 (rank_ge_two_of_partner hAN hDN hA hD hc hi) J (hJ.trans hAN) hJp
 

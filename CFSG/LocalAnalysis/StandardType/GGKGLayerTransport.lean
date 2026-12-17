@@ -12,20 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 attribute [local instance 100] commutatorElement
 
-private lemma isQuasisimple_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.IsQuasisimple G) : CFSG.IsQuasisimple H := by
-  have he : Subgroup.map (e.toMonoidHom : G →* H) (Subgroup.center G) = Subgroup.center H :=
-    Subgroup.map_center_eq e
-  have hq : G ⧸ Subgroup.center G ≃* H ⧸ Subgroup.center H :=
-    QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e he
-  refine ⟨?_, ?_, ?_⟩
-  · have : Group.IsPerfect G := hG.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  · exact (MulEquiv.isSimpleGroup_congr hq).mp hG.2.1
-  · obtain ⟨a, b, hab⟩ := hG.2.2
-    refine ⟨hq a, hq b, fun hcon => hab ?_⟩
-    exact hq.injective (by rw [map_mul hq a b, map_mul hq b a, hcon])
-
 theorem ggLayerOf_comap {R S : Type} [Group R] [Group S] (Θ : R →* S)
     (hΘ : Function.Injective Θ) {X : Subgroup R} {F : Subgroup S}
     (h : GGLayerOf (X.map Θ) F) : GGLayerOf X (F.comap Θ) := by
@@ -53,7 +39,7 @@ theorem ggLayerOf_comap {R S : Type} [Group R] [Group S] (Θ : R →* S)
   have e' : ↥(F.comap Θ) ≃* ↥F :=
     (Subgroup.equivMapOfInjective (F.comap Θ) Θ hΘ).trans (MulEquiv.subgroupCongr hmap)
   have hq : CFSG.IsQuasisimple ↥(F.comap Θ) :=
-    isQuasisimple_of_mulEquiv e'.symm hFq
+    Quasithin.H13.isQuasisimple_of_mulEquiv_kz3 e'.symm hFq
   have hmax : ∀ P : Subgroup R, P ≤ X → ⁅P, P⁆ = P → P ≤ F.comap Θ := by
     intro P hP hPperf
     rw [← Subgroup.map_le_iff_le_comap]

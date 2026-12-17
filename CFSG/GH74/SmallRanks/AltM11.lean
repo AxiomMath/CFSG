@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.SmallRanks.Basic
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.M11Order
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -79,3 +80,17 @@ theorem twoRank_M11_le_two :
   exact orderOf_m11Elt
 
 end CFSG.GH74.SmallRanks
+
+end
+
+namespace CFSG.SectionRank.QTK.Insp443
+
+public theorem factorization_two_card_alt6 :
+    (Nat.card (alternatingGroup (Fin 6))).factorization 2 = 3 := by
+  have h : Nat.card (alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by
+    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
+    simp [Nat.factorial]
+  rw [h]
+  exact factorization_two_pow_mul_odd (by decide)
+
+end CFSG.SectionRank.QTK.Insp443

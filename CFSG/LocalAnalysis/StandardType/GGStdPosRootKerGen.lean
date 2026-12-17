@@ -31,7 +31,7 @@ theorem ggRootKer_of_chevalleyExtras {K : Type*} [Group K] {D : UniversalRootDat
   set γ := weylAction D.isFiniteType u (Pi.single i 1)
   have hsymm := cartan_symm_of_posDef hpd
   have hroots : ∀ {β}, β ∈ D.roots → β ∈ roots D.isFiniteType ∅ := fun hβ => hdiv ▸ hβ
-  have hγ : γ ∈ D.roots := weylAction_mem_roots D.isFiniteType u (single_mem_roots i)
+  have hγ : γ ∈ D.roots := weylAction_mem_roots D.isFiniteType u (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
   have hcard : 3 ≤ Fintype.card (Fin D.rank) := by rwa [Fintype.card_fin]
   have hord : ∀ m : ℤ, ζ ^ m = 1 ↔ (p : ℤ) ∣ m := fun m => by
     rw [← hζ, orderOf_dvd_iff_zpow_eq_one]

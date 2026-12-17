@@ -7,6 +7,10 @@ public import CFSG.CGT.PushingUpLit.T2KSW.StrongEmb
 public import CFSG.Holt.H78.Prelim
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
 public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -36,11 +40,6 @@ theorem not_fusionStronglyEmbedded_of_comm (hc : ∀ x y : Γ, x * y = y * x) (H
   rw [e, map_id, inf_idem] at h
   exact (Nat.not_even_iff_odd.mpr h) hev
 
-theorem isKleinFour_of_mulEquiv {V W : Type*} [Group V] [Group W] (e : V ≃* W) [IsKleinFour W] :
-    IsKleinFour V :=
-  ⟨by rw [Nat.card_congr e.toEquiv]; exact IsKleinFour.card_four,
-    by rw [Monoid.exponent_eq_of_mulEquiv e]; exact IsKleinFour.exponent_two⟩
-
 theorem nonempty_map_mk'_mulEquiv {K P : Subgroup Γ} [K.Normal] (h : P ⊓ K = ⊥) :
     Nonempty (P.map (QuotientGroup.mk' K) ≃* P) := by
   set φ : P →* Γ ⧸ K := (QuotientGroup.mk' K).comp P.subtype with hφ
@@ -66,7 +65,7 @@ theorem sup_eq_top_of_normalizer_le {K H : Subgroup Γ} [K.Normal] (hK : Odd (Na
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPK : (P : Subgroup Γ) ⊓ K = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_odd_of_isPGroup hK P.isPGroup
+    exact LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup hK P.isPGroup
   by_cases hHt : H.map (QuotientGroup.mk' K) = ⊤
   · rw [eq_top_iff]
     intro g _
@@ -125,7 +124,7 @@ theorem not_fusionStronglyEmbedded_of_isKleinFour {Q : Type}
     intro W _ e
     rw [Sylow.coe_mapSurjective,
       card_map_of_injective (show Function.Injective e.toMonoidHom from e.injective), hB4]
-  rcases CFSG.Open.Thm.bender_strongly_embedded Q H hH with
+  rcases Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_3 Q H hH with
     h | ⟨M', N', hM'n, hN'n, hMN, -, hM'odd, hN'odd, hBG⟩
   · rcases h B with hc | ⟨r, hr, ⟨e⟩⟩
     · exact @IsKleinFour.not_isCyclic _ _ hB hc
@@ -151,7 +150,7 @@ theorem not_fusionStronglyEmbedded_of_isKleinFour {Q : Type}
         (QuotientGroup.quotientMulEquivOfEq (bot_subgroupOf ⊤).symm))
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     rcases hBG with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-    · obtain ⟨-, -, -, -, hc⟩ := CFSG.Open.Thm.bender_psl2_borel f hf
+    · obtain ⟨-, -, -, -, hc⟩ := Open.bender_psl2_borel_full f hf
         (Sylow.mapSurjective (hsurj (eW.trans e)) B)
       rw [hcard (eW.trans e), pow_one] at hc
       have hf2 : f = 2 := Nat.pow_right_injective le_rfl (show 2 ^ f = 2 ^ 2 by rw [← hc])
@@ -159,12 +158,12 @@ theorem not_fusionStronglyEmbedded_of_isKleinFour {Q : Type}
       obtain ⟨e₅⟩ := CFSG.Walter.nonempty_psl2_five_mulEquiv_psl2_four
       exact hnot ⟨((eW.trans e).trans e₅.symm).trans
         (CFSG.GorensteinWalter.FieldTransport.pslZModEquivGaloisFieldOne 5).symm⟩
-    · obtain ⟨-, -, -, -, hc⟩ := CFSG.Open.Thm.bender_psu3_borel f hf
+    · obtain ⟨-, -, -, -, hc⟩ := CFSG.Open.bender_psu3_borel_full f hf
         (Sylow.mapSurjective (hsurj (eW.trans e)) B)
       rw [hcard (eW.trans e), ← pow_mul] at hc
       have h2 := Nat.pow_right_injective le_rfl (show 2 ^ 2 = 2 ^ (f * 3) by rw [← hc])
       omega
-    · obtain ⟨-, -, -, -, hc⟩ := CFSG.Open.Thm.bender_suzuki_borel a ha
+    · obtain ⟨-, -, -, -, hc⟩ := CFSG.Open.bender_suzuki_borel_full a ha
         (Sylow.mapSurjective (hsurj (eW.trans e)) B)
       rw [hcard (eW.trans e), ← pow_mul] at hc
       have h2 := Nat.pow_right_injective le_rfl (show 2 ^ 2 = 2 ^ ((2 * a + 1) * 2) by rw [← hc])
@@ -175,25 +174,6 @@ end Basic
 section Setting
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype {K : Subgroup G} {R : Subgroup K} {n : K}
-    (hn : n ∈ normalizer (R : Set K)) :
-    (n : G) ∈ normalizer ((R.map K.subtype : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨n * r * n⁻¹, (mem_normalizer_iff.mp hn r).mp hr, rfl⟩
-  · rintro ⟨r, hr, hrx⟩
-    have hx : x = ((n⁻¹ * r * n : K) : G) := by
-      have hrx' : (r : G) = n * x * (n : G)⁻¹ := hrx
-      simp only [coe_mul, coe_inv, hrx']
-      group
-    rw [hx]
-    have h := (mem_normalizer_iff.mp (inv_mem hn) r).mp hr
-    rw [inv_inv] at h
-    exact ⟨_, h, rfl⟩
 
 omit [Finite G] in
 theorem C_le_normalizer_zpowers (y : G) : C y ≤ normalizer ((zpowers y : Subgroup G) : Set G) :=
@@ -211,7 +191,7 @@ theorem exists_sylow_quotient_mulEquiv {K K₀ T : Subgroup G} [((O K).subgroupO
   refine ⟨Sylow.mapSurjective (QuotientGroup.mk'_surjective _) P, ?_⟩
   have hPK : (P : Subgroup K₀) ⊓ (O K).subgroupOf K₀ = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_odd_of_isPGroup (Odd.of_dvd_nat (odd_card_O K) (card_subgroupOf_dvd _ _))
+    exact LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup (Odd.of_dvd_nat (card_O_odd K) (card_subgroupOf_dvd _ _))
       P.isPGroup
   obtain ⟨e₁⟩ := nonempty_map_mk'_mulEquiv hPK
   rw [Sylow.coe_mapSurjective]
@@ -226,7 +206,7 @@ theorem le_sup_O_of_forall {K K₀ Ks T : Subgroup G} (hK₀K : K₀ ≤ K) [((O
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hPT⟩ := hT
   have hKodd : Odd (Nat.card ((O K).subgroupOf K₀)) :=
-    Odd.of_dvd_nat (odd_card_O K) (card_subgroupOf_dvd _ _)
+    Odd.of_dvd_nat (card_O_odd K) (card_subgroupOf_dvd _ _)
   have hP1 : (P : Subgroup K₀) ≠ ⊥ := fun h => hT1 (by rw [← hPT, h, Subgroup.map_bot])
   have htop := sup_eq_top_of_normalizer_le (H := Ks.subgroupOf K₀) hKodd P hP1
     (fun R hRP hR1 n hn => by
@@ -234,7 +214,7 @@ theorem le_sup_O_of_forall {K K₀ Ks T : Subgroup G} (hK₀K : K₀ ≤ K) [((O
       have hRT : R.map K₀.subtype ≤ T := (map_mono hRP).trans hPT.le
       have hR1' : R.map K₀.subtype ≠ ⊥ := fun h =>
         hR1 ((map_eq_bot_iff_of_injective _ K₀.subtype_injective).mp h)
-      exact hKs _ hRT hR1' ⟨hK₀K n.2, mem_normalizer_map_subtype hn⟩) hSE
+      exact hKs _ hRT hR1' ⟨hK₀K n.2, Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn⟩) hSE
   intro m hm
   have h1 : (⟨m, hm⟩ : K₀) ∈ Ks.subgroupOf K₀ ⊔ (O K).subgroupOf K₀ := htop ▸ mem_top _
   have h2 := mem_map_of_mem K₀.subtype h1
@@ -248,7 +228,6 @@ end G4c
 namespace Sec4Setting
 
 open G4c
-open CFSG.CGT.Foote81L6.TStruct (isElemAbelian_two_iff comm_of_mul_self)
 
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G) {A : Subgroup G}
   (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
@@ -276,9 +255,9 @@ theorem lemma_4_16_of
         𝔖.N A ⊓ normalizer (T₁ : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hYM : 𝔖.Y A ≤ 𝔖.M A := fun y hy => mem_centralizer_iff.mpr
-    fun x hx => comm_of_mul_self (isElemAbelian_two_iff.1 hA.1) (X_le_A hx) (Y_le_A hy)
+    fun x hx => comm_of_sq (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1) (X_le_A hx) (Y_le_A hy)
   have hXN : 𝔖.X A ≤ 𝔖.N A := fun x hx => mem_centralizer_iff.mpr
-    fun y hy => comm_of_mul_self (isElemAbelian_two_iff.1 hA.1) (Y_le_A hy) (X_le_A hx)
+    fun y hy => comm_of_sq (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1) (Y_le_A hy) (X_le_A hx)
   have hne : ∀ {T : Subgroup G} {z : G}, z ∈ T → orderOf z = 2 → T ≠ ⊥ := by
     intro T z hz hz2 h
     rw [h, mem_bot] at hz
@@ -293,10 +272,10 @@ theorem lemma_4_16_of
     have hle : ∀ T₂ : Subgroup G, T₂ ≤ 𝔖.S₂ → T₂ ≠ ⊥ → 𝔖.M A ⊓ normalizer (T₂ : Set G) ≤ Ms :=
       fun T₂ h₁ h₂ => le_iSup_of_le T₂ (le_iSup_of_le h₁ (le_iSup_of_le h₂ le_rfl))
     have hOM : O (𝔖.M A) ≤ Ms := by
-      refine (le_iSup_inf_C (odd_card_O _) (isKleinFour_Y hAS hA)
+      refine (le_iSup_inf_C (card_O_odd _) (isKleinFour_Y hAS hA)
         (hYM.trans (le_normalizer_O _))).trans
         (iSup_le fun y => iSup_le fun hy => iSup_le fun hy1 => ?_)
-      exact (le_inf (inf_le_left.trans (O_le _))
+      exact (le_inf (inf_le_left.trans (G4b.O_le_self _))
         (inf_le_right.trans (C_le_normalizer_zpowers y))).trans
         (hle _ (zpowers_le.mpr (Y_le_S₂ hy)) (zpowers_eq_bot.not.mpr hy1))
     have : ((O (𝔖.M A)).subgroupOf (𝔖.M₀ A)).Normal :=
@@ -320,10 +299,10 @@ theorem lemma_4_16_of
     have hle : ∀ T₁ : Subgroup G, T₁ ≤ 𝔖.S₁ → T₁ ≠ ⊥ → 𝔖.N A ⊓ normalizer (T₁ : Set G) ≤ Ns :=
       fun T₁ h₁ h₂ => le_iSup_of_le T₁ (le_iSup_of_le h₁ (le_iSup_of_le h₂ le_rfl))
     have hON : O (𝔖.N A) ≤ Ns := by
-      refine (le_iSup_inf_C (odd_card_O _) (isKleinFour_X hAS hA)
+      refine (le_iSup_inf_C (card_O_odd _) (isKleinFour_X hAS hA)
         (hXN.trans (le_normalizer_O _))).trans
         (iSup_le fun x => iSup_le fun hx => iSup_le fun hx1 => ?_)
-      exact (le_inf (inf_le_left.trans (O_le _))
+      exact (le_inf (inf_le_left.trans (G4b.O_le_self _))
         (inf_le_right.trans (C_le_normalizer_zpowers x))).trans
         (hle _ (zpowers_le.mpr (X_le_S₁ hx)) (zpowers_eq_bot.not.mpr hx1))
     have : ((O (𝔖.N A)).subgroupOf (𝔖.N₀ A)).Normal :=
@@ -348,7 +327,7 @@ theorem lemma_4_16_of
             rw [pow_one]
             infer_instance
           exact not_fusionStronglyEmbedded_of_isKleinFour hQs B
-            (isKleinFour_of_mulEquiv (eB.trans eS)) hnot
+            (ComponentClassification.CatFactsL4U4.L2Unb.isKleinFour_of_equiv (eB.trans eS)) hnot
         · have hcL : ∀ x y : L, x * y = y * x := mul_comm_of_exponent_two hL.exponent_two
           exact not_fusionStronglyEmbedded_of_comm fun x y =>
             eQL.injective (by rw [map_mul, map_mul, hcL])

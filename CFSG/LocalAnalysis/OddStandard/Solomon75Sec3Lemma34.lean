@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma34LPlus
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,18 +17,6 @@ section Lemma34
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem aux_eq_one_or_eq_of_mem_zpowers {s t : X} (hs2 : s ^ 2 = 1)
-    (ht : t ∈ Subgroup.zpowers s) : t = 1 ∨ t = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
-  have h2 : s ^ (2 : ℤ) = 1 := by simpa using hs2
-  have hk : s ^ k = s ^ (k % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 2, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rw [hk]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
-
 theorem exists_mem_inf_of_twoElt_mem_inf {D B Y : Subgroup X} {s y : X} {j : ℕ}
     (hBD : B ≤ D) (hDB : D ≤ pPrimeCoreOf 2 D ⊔ B) (hs : s ∈ B) (hs2 : s ^ 2 = 1)
     (hYs : Y ≤ centralizer ({s} : Set X)) (hYn : centralizer ({s} : Set X) ≤ normalizer (Y : Set X))
@@ -37,7 +27,7 @@ theorem exists_mem_inf_of_twoElt_mem_inf {D B Y : Subgroup X} {s y : X} {j : ℕ
     le_antisymm (sup_le hBD (oddCoreOf_le D)) (by rw [sup_comm]; exact hDB)
   have hOB : pPrimeCoreOf 2 B = B ⊓ pPrimeCoreOf 2 D := pPrimeCoreOf_eq_inf_of_covers hBD hcov
   have hODn : ∀ d ∈ D, d ∈ normalizer (pPrimeCoreOf 2 D : Set X) := fun d hd =>
-    mem_normalizer_pPrimeCoreOf_of_mem hd
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hd
   have hyBO : y ∈ B ⊔ pPrimeCoreOf 2 D := by rw [hcov]; exact hyD
   obtain ⟨o₁, ho₁, a, haB, ha2, hya⟩ := exists_conj_twoElt_of_mem_sup_odd_X (A := B)
     (N := pPrimeCoreOf 2 D) (fun b hb => hODn b (hBD hb)) (odd_card_oddCoreOf D) hyBO hyj
@@ -76,10 +66,10 @@ theorem exists_mem_inf_of_twoElt_mem_inf {D B Y : Subgroup X} {s y : X} {j : ℕ
   have has' : ⁅a, s⁆ ∈ pPrimeCoreOf 2 B := inf_pPrimeCoreOf_le_pPrimeCoreOf hBD hasB
   have hT : IsPGroup 2 ↥(Subgroup.zpowers s) := aux_isPGroup_zpowers_of_sq hs2
   have hTO : Subgroup.zpowers s ≤ normalizer (pPrimeCoreOf 2 B : Set X) :=
-    (Subgroup.zpowers_le).2 (mem_normalizer_pPrimeCoreOf_of_mem hs)
+    (Subgroup.zpowers_le).2 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hs)
   have hyt : ∀ t ∈ Subgroup.zpowers s, ⁅a, t⁆ ∈ pPrimeCoreOf 2 B := by
     intro t ht
-    rcases aux_eq_one_or_eq_of_mem_zpowers hs2 ht with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hs2 ht with rfl | rfl
     · simp
     · exact has'
   obtain ⟨c, hc, hc2, hca⟩ :=
@@ -102,7 +92,7 @@ theorem exists_mem_inf_of_twoElt_mem_inf {D B Y : Subgroup X} {s y : X} {j : ℕ
     Odd.of_dvd_nat (odd_card_oddCoreOf D) (Subgroup.card_dvd_of_le inf_le_left)
   have hcQ : Subgroup.zpowers c ≤ normalizer (Q : Set X) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_inf (hODn c hcD) (aux_mem_normalizer_centralizer_singleton
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hODn c hcD) (mem_normalizer_centralizer_singleton
       (Subgroup.mem_centralizer_singleton_iff.1 hcs))
   have hyQ : y ∈ Subgroup.zpowers c ⊔ Q := by
     have h1 : c⁻¹ * y ∈ Q := by
@@ -168,7 +158,7 @@ theorem IsSec5Pair.exists_witness_mem_of_K0_ne_bot (hA : HypA X) (hn : IsMaxAhat
   have hZF : Z ≤ F := hp.le_K0_normalizer
   have hZK : Z ≤ Kz := hZF.trans hFK
   have hZN : Z ≤ normalizer (pPrimeCoreOf 2 Kz : Set X) := fun x hx =>
-    mem_normalizer_pPrimeCoreOf_of_mem (hZK hx)
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hZK hx)
   have hu_zs : u ∈ zStar Kz := hM₂.mem_zStar_K0 hM₂n
   have hu_sup : u ∈ Z ⊔ pPrimeCoreOf 2 Kz := by
     rw [sup_comm]; exact zStar_le_pPrimeCoreOf_sup hp.sylow hu_zs
@@ -183,7 +173,7 @@ theorem IsSec5Pair.exists_witness_mem_of_K0_ne_bot (hA : HypA X) (hn : IsMaxAhat
     rw [pPrimeCoreOf_eq_inf_of_covers hFK hcov]
     exact ⟨F.mul_mem huM.1 (F.inv_mem (hZF hζ)), h1⟩
   have hZNF : Z ≤ normalizer (pPrimeCoreOf 2 F : Set X) := fun x hx =>
-    mem_normalizer_pPrimeCoreOf_of_mem (hZF hx)
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hZF hx)
   have hu_sup' : u ∈ Z ⊔ pPrimeCoreOf 2 F := by
     have e : u = (u * ζ⁻¹) * ζ := by group
     rw [e, sup_comm]
@@ -250,14 +240,14 @@ theorem lemma34_oTwoPrimeOf (hA : HypA X) (hn : IsMaxAhatDeg X n) (hp : IsSec5Pa
   rintro y hyY ⟨j, hyj⟩
   have hyRO : y ∈ R ⊔ pPrimeCoreOf 2 Y := by rw [hRY]; exact hyY
   obtain ⟨o', ho', a, haR, ha2, hya⟩ := exists_conj_twoElt_of_mem_sup_odd_X (A := R)
-    (N := pPrimeCoreOf 2 Y) (fun r hr => mem_normalizer_pPrimeCoreOf_of_mem hr.1)
+    (N := pPrimeCoreOf 2 Y) (fun r hr => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hr.1)
     (odd_card_oddCoreOf Y) hyRO hyj
   obtain ⟨m, hmBY, ham⟩ := exists_mem_inf_of_twoElt_mem_inf hBD hDB' hsB hs_sq hYs hYn
     haR.1 haR.2 ha2
   have hmR : m ∈ R := ⟨hmBY.2, hBD hmBY.1⟩
   have hw : a * m⁻¹ ∈ pPrimeCoreOf 2 Y :=
     hRO ⟨R.mul_mem haR (R.inv_mem hmR), ham⟩
-  have hmn : m ∈ normalizer (pPrimeCoreOf 2 Y : Set X) := mem_normalizer_pPrimeCoreOf_of_mem hmBY.2
+  have hmn : m ∈ normalizer (pPrimeCoreOf 2 Y : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hmBY.2
   have hy : y = (o' * (a * m⁻¹) * o'⁻¹) * (o' * (m * o'⁻¹ * m⁻¹)) * m := by rw [hya]; group
   rw [hy]
   refine Subgroup.mul_mem_sup ?_ (show m ∈ normalizer (Z : Set X) ⊓ Y from ⟨hmBY.1.1, hmBY.2⟩)

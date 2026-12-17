@@ -318,7 +318,7 @@ theorem swapHyp_of_L2 {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
       timmesfeld_conjSubgroup_eq A 1, inv_one, conjSubgroup_one]
   obtain ⟨w, hwπ⟩ := QuotientGroup.mk'_surjective (K.subgroupOf L) z
   have hVwL : conjSubgroup V (w : G) ≤ LOf V g :=
-    (conjSubgroup_mono (le_sup_left : V ≤ LOf V g) (w : G)).trans
+    (nineThree_conj_mono (le_sup_left : V ≤ LOf V g) (w : G)).trans
       (le_of_eq (conjSubgroup_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer w.2)))
   have hVw_eq : (((conjSubgroup V (w : G)).subgroupOf L).map L.subtype) = conjSubgroup V (w : G) :=
     Subgroup.map_subgroupOf_eq_of_le hVwL
@@ -349,7 +349,7 @@ theorem swapHyp_of_L2 {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
       rw [← map_conjSubgroup_of_hom, hwπ, hzconj2]
     have hsup := sup_subgroupOf_eq_of_map_eq (K := K) hAB
     have hVgwL : conjSubgroup (conjSubgroup V g) (w : G) ≤ LOf V g :=
-      (conjSubgroup_mono (le_sup_right : conjSubgroup V g ≤ LOf V g) (w : G)).trans
+      (nineThree_conj_mono (le_sup_right : conjSubgroup V g ≤ LOf V g) (w : G)).trans
         (le_of_eq (conjSubgroup_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer w.2)))
     have hVgw_eq : (((conjSubgroup (conjSubgroup V g) (w : G)).subgroupOf L).map L.subtype)
         = conjSubgroup (conjSubgroup V g) (w : G) :=
@@ -380,11 +380,6 @@ theorem swapHyp_of_L2 {n : ℕ} {M V₀ V : Subgroup G} {g : G} {K : Subgroup G}
     rw [h1]
     exact hVw2
   exact ⟨(w : G), w.2, hVw, hVg_w⟩
-
-theorem one_le_of_isL2 {Q : Type} [Group Q] {r : ℕ} (h : IsL2 Q r) : 1 ≤ r := by
-  have hc : StatedClassicalModel Q .PSL 2 2 r :=
-    CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
-  exact hc.1.2.1
 
 @[expose] def L2Shape (M _V₀ V : Subgroup G) (g : G) : Prop :=
   ∃ K : Subgroup G, ∃ _ : (K.subgroupOf (LOf V g)).Normal,

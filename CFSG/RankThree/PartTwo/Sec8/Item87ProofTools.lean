@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,14 +26,6 @@ theorem normal_subgroupOf_residual (M : Subgroup G) :
   have := (perfect_residual_characterization (G := M)).2.1
   infer_instance
 
-omit [Finite G] in
-theorem residual_le (M : Subgroup G) : inSubgroup perfectResidual M ≤ M :=
-  Subgroup.map_subtype_le _
-
-theorem isPerfect_residual (M : Subgroup G) : Group.IsPerfect (inSubgroup perfectResidual M) := by
-  have := (perfect_residual_characterization (G := M)).2.2.1
-  exact Group.IsPerfect.map M.subtype
-
 theorem isSubnormal_residual {x y : G} {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 x) :
     ((inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {y})).subgroupOf
       (Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y})).IsSubnormal := by
@@ -41,7 +34,7 @@ theorem isSubnormal_residual {x y : G} {L : Subgroup G} (hL : L ∈ thetaCompone
   set K := inSubgroup perfectResidual M with hK
   obtain ⟨hLx, hL'⟩ := PartOne.mem_thetaComponentsAt_iff.mp hL
   have hMN : M ≤ N := inf_le_inf_right _ hLx
-  have hKM : K ≤ M := residual_le M
+  have hKM : K ≤ M := PartOne.FieldFix.inSubgroup_perfectResidual_le_self M
   have hMsn : (M.subgroupOf N).IsSubnormal := by
     have h := hL'.2.1.comap (Subgroup.inclusion (inf_le_left : N ≤ Subgroup.centralizer {x}))
     have heq : (L.subgroupOf (Subgroup.centralizer {x})).comap
@@ -71,25 +64,8 @@ theorem mem_thetaComponentsIn_residual {x y : G} {L : Subgroup G}
       thetaComponentsIn (Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y}) := by
   obtain ⟨hLx, -⟩ := PartOne.mem_thetaComponentsAt_iff.mp hL
   exact Sec6.mem_thetaComponentsIn_of
-    ((residual_le _).trans (inf_le_inf_right _ hLx))
+    ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_inf_right _ hLx))
     (isPerfect_residual _) (isSubnormal_residual hL) hq
-
-omit [Finite G] in
-theorem ne_bot_of_mem_thetaComponentsIn {M K : Subgroup G} (hK : K ∈ thetaComponentsIn M) :
-    K ≠ ⊥ := by
-  obtain ⟨-, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
-  have : Nontrivial (K.subgroupOf M ⧸ aschbacherSolvableCore 3 (K.subgroupOf M)) :=
-    CFSG.LocalCores.isQuasisimple_nontrivial hK'.2.2
-  rintro rfl
-  have hs : Subsingleton ((⊥ : Subgroup G).subgroupOf M) := by
-    rw [Subgroup.bot_subgroupOf]
-    infer_instance
-  obtain ⟨u, v, huv⟩ := exists_pair_ne
-    ((⊥ : Subgroup G).subgroupOf M ⧸ aschbacherSolvableCore 3 ((⊥ : Subgroup G).subgroupOf M))
-  apply huv
-  obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
-  rw [Subsingleton.elim u' v']
 
 section ModTheta
 
@@ -208,12 +184,6 @@ theorem isElemAbelian_subgroupOf {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbel
     (D : Subgroup G) : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf D) :=
   CFSG.Open.IsElemAbelian.subgroupOf hA D
 
-omit [Finite G] in
-theorem le_centralizer_of_isElemAbelian {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    {x : G} (hxA : x ∈ A) : A ≤ Subgroup.centralizer ({x} : Set G) := fun u hu =>
-  Subgroup.mem_centralizer_singleton_iff.mpr
-    (congrArg Subtype.val (hA.1.is_comm.comm ⟨u, hu⟩ ⟨x, hxA⟩))
-
 theorem exists_mem_thetaComponentsAt_of_mem_inf (h48 : Sec4.Item4_8) (hG : TheoremFourHyp G)
     {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hAn : ∃ n : ℕ, 3 ≤ n ∧ Nat.card A = 3 ^ n) {x y : G} (hxA : x ∈ A) (hyA : y ∈ A)
@@ -221,13 +191,13 @@ theorem exists_mem_thetaComponentsAt_of_mem_inf (h48 : Sec4.Item4_8) (hG : Theor
     (hZ : Z ∈ thetaComponentsIn (Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y})) :
     ∃ Y ∈ thetaComponentsAt 3 x, Z ≤ Y := by
   set D := Subgroup.centralizer ({x} : Set G) with hD
-  have hS4 : SectionFourHyp D := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hx1)
-  have hAD : A ≤ D := le_centralizer_of_isElemAbelian hA hxA
+  have hS4 : SectionFourHyp D := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hx1)
+  have hAD : A ≤ D := LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hA hxA
   set y' : D := ⟨y, hAD hyA⟩ with hy'
   set Z₂ := Subgroup.centralizer ({y'} : Set D) with hZ₂
   set CB := Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer {y} with hCB
   have hZ₂map : Z₂.map D.subtype = CB :=
-    GroupTheory.SteinbergBY.map_subtype_centralizer_singleton D y'
+    map_subtype_centralizer D y'
   obtain ⟨hZCB, hZ'⟩ := mem_thetaComponentsIn_iff.mp hZ
   let ψ : CB ≃* Z₂ := (MulEquiv.subgroupCongr hZ₂map.symm).trans
     (Z₂.equivMapOfInjective D.subtype D.subtype_injective).symm
@@ -283,3 +253,36 @@ theorem eq_of_not_commutator_le {x : G} {Y₁ Y₂ I J : Subgroup G}
 end Item87Proof
 
 end CFSG.RankThree.PartTwo.Sec8
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item84Pair
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_quot_dvd_card_imageModTheta {X K : Subgroup G} (hKX : K ≤ X) :
+    Nat.card (K ⧸ aschbacherSolvableCore 3 K) ∣ Nat.card (imageModTheta X K) := by
+  obtain ⟨-, -, -, hθmax, -⟩ :=
+    solvable_prime_complement_core_characterization (H := K) Nat.prime_three
+  set ρ := Item87Proof.modThetaOnto hKX with hρ
+  have hρs : Function.Surjective ρ := Item87Proof.modThetaOnto_surjective hKX
+  have hkθ : ρ.ker ≤ aschbacherSolvableCore 3 K :=
+    hθmax _ (MonoidHom.normal_ker ρ) (Item87Proof.isSolvable_ker_modThetaOnto hKX)
+      (Item87Proof.not_three_dvd_card_ker_modThetaOnto hKX)
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker
+  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 K)
+  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hρs).toEquiv] at h1
+  obtain ⟨t, ht⟩ := (Subgroup.card_dvd_of_le hkθ)
+  have hpos : 0 < Nat.card ρ.ker := Nat.card_pos
+  refine ⟨t, ?_⟩
+  have h3 : Nat.card (imageModTheta X K) * Nat.card ρ.ker =
+      Nat.card (K ⧸ aschbacherSolvableCore 3 K) * t * Nat.card ρ.ker := by
+    rw [← h1, h2, ht]
+    ring
+  exact Nat.eq_of_mul_eq_mul_right hpos h3
+
+end CFSG.RankThree.PartTwo.Sec8.Item84Pair

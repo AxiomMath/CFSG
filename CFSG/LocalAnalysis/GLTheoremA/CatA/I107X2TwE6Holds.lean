@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107X2TwE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107X2F4
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,11 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I107X2
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CFSG.SectionRank
   CFSG.Assembly CFSG.LieType.BorelTits
 
-
-theorem pow_natCard_eq' {K : Type} [Field K] [Finite K] (c : K) : c ^ Nat.card K = c := by
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card c
 
 theorem twoRankLow_twE6_holds (S : Type) [Group S] [Finite S] (lab : GLALabel) (hS : IsSimpleGroup S)
     (hrk : Rk2IsLabel S lab) (ht : lab.tag = .twE6) :
@@ -36,14 +33,14 @@ theorem twoRankLow_twE6_holds (S : Type) [Group S] [Finite S] (lab : GLALabel) (
       rw [hK', h] at h1
       simp at h1
     · exact h
-  have : CharP K 2 := charP_two_of_card' hK'
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   let σ : K →+* K := iterateFrobenius K 2 n
   have hσ : ∀ c, σ c = c ^ 2 ^ n := fun c => rfl
   have hσsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hσ2 : ∀ c, σ (σ c) = c := by
     intro c
     rw [hσ, hσ, ← pow_mul, ← pow_add, show n + n = 2 * n by ring, ← hK']
-    exact pow_natCard_eq' c
+    exact pow_natCard c
   have hbig : 2 < Nat.card K := by
     rw [hK']
     calc 2 < 2 ^ 2 := by norm_num

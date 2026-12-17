@@ -2,6 +2,10 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourCentralizer
 public import CFSG.Quasithin.SteinbergCBAlternatingFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -61,7 +65,7 @@ theorem isKleinFour_sylow_two_alt5 (P : Sylow 2 (alternatingGroup (Fin 5))) :
     rw [hcard] at h
     simpa using congrArg Subtype.val h
   have h2 : g ^ 2 = 1 :=
-    Subtype.ext (by simpa using SteinbergCB.sq_eq_one_of_pow_four_alternating_five _ h4)
+    Subtype.ext (by simpa using sq_eq_one_of_pow_four_alternating_five _ h4)
   have hg1 : orderOf g ≠ 1 := fun h => hg (orderOf_eq_one_iff.mp h)
   rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h | h
   · exact absurd h hg1
@@ -133,7 +137,7 @@ theorem exists_conj_reflected_centralizer (hK : IsOddPrimePower (Nat.card K))
           exact ⟨a, by omega⟩
     have hs0J : s0 ∈ J :=
       pgl2_torus_involution_mem_commutator hJindex U0 hU0cyc hs0U hs0sq hs0ne hU0two hmeven hU0J
-    obtain ⟨h, -, hh⟩ := pgl2_inner_involutions_conjugate hK hcard htJ htI hs0J
+    obtain ⟨h, -, hh⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard htJ htI hs0J
       ⟨hs0ne, by rw [pow_two]; exact hs0sq⟩
     exact ⟨U0, w0, h, hU0cyc, hw0U, hw0sq, hw0inv, by rw [hh, hcent0]⟩
   · obtain ⟨h, hh⟩ := isConj_iff.mp (pgl2_outer_involutions_conjugate K hK hcard htI

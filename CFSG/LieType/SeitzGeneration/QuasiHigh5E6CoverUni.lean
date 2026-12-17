@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311f2
 import CFSG.LieType.SeitzGeneration.ExcWideThree.Stroth.HeisD4.Main
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,7 +34,7 @@ theorem e6ThreeUniNative_one (K : Type) [Field K] [Finite K] (hK : Nat.card K % 
   have hE₁le : E₁ ≤ (embE6F4 K).range := by
     rintro _ ⟨x, hx, rfl⟩
     exact hg x hx
-  have hι := embE6F4_injective K
+  have hι := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K
   set E₃ : Subgroup (adjointGroup .F4 K) := E₁.comap (embE6F4 K) with hE₃def
   have hE₃map : E₃.map (embE6F4 K) = E₁ := Subgroup.map_comap_eq_self hE₁le
   have hcardE₁ : Nat.card E₁ = 3 ^ 2 := by
@@ -69,7 +70,7 @@ theorem uniSeitzPlanes_E6_inner_three_one :
       (Nat.prime_three.dvd_of_dvd_pow hd))
   have hK : Nat.card K % 3 = 1 := by rw [hKq]; exact hq1
   have h := uniPlaneGen_of_native_uniClosure (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => e6ThreeUniNative_one K hK E₀ h1 h2
       (fun ⟨R, hR1, hRp, hRn⟩ => h3 ⟨R, hR1, hRp, fun g hg =>
         (map_conj_eq_iff_mem_normalizer R g).2 (hRn hg)⟩))

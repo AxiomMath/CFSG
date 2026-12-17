@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.SocleConfig
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
 namespace CFSG.AGLEmbedding.KFactProofs.TargetTwo
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem finite_mulAut {L : Type} [Group L] [Finite L] : Finite (MulAut L) :=
-  Finite.of_injective (fun f : MulAut L => (f : L → L)) (fun _ _ h => MulEquiv.ext (congrFun h))
-
-theorem card_mulAut_dvd {L : Type} [Group L] [Finite L] :
-    Nat.card (MulAut L) ∣ Nat.card (Outer L) * Nat.card L := by
-  have := finite_mulAut (L := L)
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (inner L)]
-  exact Nat.mul_dvd_mul_left _ (Subgroup.card_range_dvd _)
 
 theorem target_of_data {p a n m ℓ : ℕ} (hp : p.Prime) {L : Type} [Group L] [Finite L]
     (hsimple : IsSimpleGroup L) (hcard : Nat.card L = p ^ a * n) (hn : ¬ p ∣ n) (ha : 2 ≤ a)
@@ -38,15 +30,15 @@ theorem target_of_data {p a n m ℓ : ℕ} (hp : p.Prime) {L : Type} [Group L] [
   · intro S
     have hf : (Nat.card L).factorization p = a := by
       rw [hcard, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero)
-        (by rintro rfl; exact hn (dvd_zero p)), Finsupp.add_apply,
+        (by rintro rfl; exact hn (dvd_zero p)), add_apply,
         Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd hn, add_zero]
     rw [Sylow.card_eq_multiplicity, hf]
   · intro S hS
-    have := finite_mulAut (L := L)
+    have := ggIE_finite_mulAut (L := L)
     obtain ⟨k, hk⟩ := hS.exists_card_eq
     have h1 : Nat.card S ∣ Nat.card (MulAut L) := Subgroup.card_subgroup_dvd_card S
-    have h2 := h1.trans (card_mulAut_dvd (L := L))
+    have h2 := h1.trans (EvenSmallLie.UnitarySix.YamadaEnd.card_mulAut_dvd (X := L))
     have h3 : Nat.card (Outer L) * Nat.card L ∣ p ^ (a + 1) * (m * n) := by
       have := Nat.mul_dvd_mul hOutn (dvd_of_eq hcard)
       calc Nat.card (Outer L) * Nat.card L ∣ p * m * (p ^ a * n) := this

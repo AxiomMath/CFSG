@@ -41,7 +41,7 @@ theorem genData_M_seven {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
 theorem rankData_M_thirteen {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (e : T ≃* NativeSporadic.Carrier .M) : RankData T 13 := by
   have hcard : Nat.card T = monsterOrder :=
-    CFSG.AGLEmbedding.MonsterRows.card_eq_monsterOrder CFSG.Open.Thm.monster_y443_derived_card e
+    CFSG.AGLEmbedding.MonsterRows.card_eq_monsterOrder CFSG.Milestones.fam_m_finiteness e
   have hS : ¬ 13 ^ 4 ∣ Nat.card T := by
     rw [hcard]
     norm_num [monsterOrder]

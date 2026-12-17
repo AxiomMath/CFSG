@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GFree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2K0
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PlaneStruct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -94,25 +95,6 @@ theorem a10t1_sup_eq {G : Type} [Group G] [Finite G] {T A B : Subgroup G} (hAT :
     omega
   · exact Subgroup.eq_of_le_of_card_ge hsupT (by omega)
 
-theorem a10t1_mem_sup_of_comm {G : Type} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {d : G} (hd : d ∈ A ⊔ B) :
-    ∃ u ∈ A, ∃ v ∈ B, u * v = d := by
-  rw [Subgroup.sup_eq_closure] at hd
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hd
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, A.mul_mem hy₁ hy₂, z₁ * z₂, B.mul_mem hz₁ hz₂, ?_⟩
-    calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by simp only [mul_assoc]
-      _ = y₁ * (z₁ * y₂) * z₂ := by rw [h y₂ hy₂ z₁ hz₁]
-      _ = y₁ * z₁ * (y₂ * z₂) := by simp only [mul_assoc]
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, A.inv_mem hy, z⁻¹, B.inv_mem hz, ?_⟩
-    calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := (mul_inv_rev z y).symm
-      _ = (y * z)⁻¹ := by rw [h y hy z hz]
-
 theorem a10t1_core {G Q : Type} [Group G] [Group Q] [Finite G] [Finite Q] {J T U : Subgroup G}
     (ψ : ↥J →* Q) (hTJ : T ≤ J) (hTcard : Nat.card T = 25)
     (hTcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
@@ -148,8 +130,8 @@ theorem a10t1_core {G Q : Type} [Group G] [Group Q] [Finite G] [Finite Q] {J T U
     exact Subgroup.mem_bot.mpr (hinj t htJ htT h12)
   have hsup : (T ⊓ a10Pre J ψ Λ₁) ⊔ (T ⊓ a10Pre J ψ Λ₂) = T :=
     a10t1_sup_eq inf_le_left inf_le_left hTcard hA₁card hA₂card hA₁₂
-  obtain ⟨u, hu, v, hv, huv⟩ := a10t1_mem_sup_of_comm (A := T ⊓ a10Pre J ψ Λ₁)
-    (B := T ⊓ a10Pre J ψ Λ₂) (fun a ha b hb => hTcomm a ha.1 b hb.1)
+  obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_mem_sup' (H := T ⊓ a10Pre J ψ Λ₁)
+    (K := T ⊓ a10Pre J ψ Λ₂) (fun a ha b hb => hTcomm a ha.1 b hb.1)
     (by rw [hsup]; exact hdUT.2)
   have hu1 : u ≠ 1 := by
     intro hu1

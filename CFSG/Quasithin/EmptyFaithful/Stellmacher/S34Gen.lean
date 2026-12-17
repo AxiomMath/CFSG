@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepF2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Irr
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S41Module
+import CFSG.Shared.Quasithin.Background.A4Four
 
 public section
 
@@ -59,18 +60,13 @@ theorem mem_sup_iff_alt {X : Subgroup G} {ψ : ↥X →* Perm (Fin 5)} (hs : Fun
   rw [← this]
   exact hy
 
-omit [Finite G] in
-theorem klein_le_four {X K : Subgroup G} (hX : Nonempty (OTwoQuot X ≃* Perm (Fin 5)))
-    (hKX : K ≤ X) (hK : IsElemAbelian 2 K) : (K ⊓ pCoreOf 2 X).relIndex K ≤ 4 :=
-  relIndex_le_four_of_elemAbelian hX hKX hK
-
 theorem klein_le_two {X K : Subgroup G} (hX : Nonempty (OTwoQuot X ≃* Perm (Fin 5)))
     (hKX : K ≤ X) (hK : IsElemAbelian 2 K)
     (hno : ∀ g ∈ K, g ∈ oTwoRes X ⊔ pCoreOf 2 X → g ∈ pCoreOf 2 X) :
     (K ⊓ pCoreOf 2 X).relIndex K ≤ 2 := by
-  obtain ⟨ψ, hs, hψ⟩ := exists_quotHom_five hX
+  obtain ⟨ψ, hs, hψ⟩ := EmptyFaithful.Stellmacher.OrdinaryProofs.epi_of_otwo hX
   rw [relIndex_inf_eq_card_map hψ hKX]
-  have h4 := klein_le_four hX hKX hK
+  have h4 := relIndex_le_four_of_elemAbelian hX hKX hK
   rw [relIndex_inf_eq_card_map hψ hKX] at h4
   obtain ⟨n, hn⟩ := card_map_eq_two_pow hK ψ
   have hne : Nat.card ((K.subgroupOf X).map ψ) ≠ 4 := by
@@ -92,7 +88,7 @@ theorem klein_le_two {X K : Subgroup G} (hX : Nonempty (OTwoQuot X ≃* Perm (Fi
 theorem klein_exists_over {X K : Subgroup G} (hX : Nonempty (OTwoQuot X ≃* Perm (Fin 5)))
     (hKX : K ≤ X) (hK : IsElemAbelian 2 K) (h4 : (K ⊓ pCoreOf 2 X).relIndex K = 4) :
     ∃ g ∈ K, OverIn X g := by
-  obtain ⟨ψ, hs, hψ⟩ := exists_quotHom_five hX
+  obtain ⟨ψ, hs, hψ⟩ := EmptyFaithful.Stellmacher.OrdinaryProofs.epi_of_otwo hX
   rw [relIndex_inf_eq_card_map hψ hKX] at h4
   obtain ⟨a, ha, ha1, hsg⟩ := exists_even_of_klein h4 (fun x hx => by
     rw [← pow_two]; exact map_sq_eq_one hK ψ x hx)

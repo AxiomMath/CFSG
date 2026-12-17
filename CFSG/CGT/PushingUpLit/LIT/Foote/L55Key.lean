@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53C
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Statements
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L55Group
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +62,7 @@ theorem fourGroupMeet_of_conj {M J : Subgroup G} {m : G} (hm : m ∈ M) {h : G} 
           m * (h * (m⁻¹ * x * m⁻¹⁻¹) * h⁻¹) * m⁻¹ := by group
       rw [e]
       exact hw1'
-    · have hw2 := mem_normalizer_rightConjugate.1 hw.2
+    · have hw2 := ComponentClassification.Asc76.Sec5.mem_normalizer_rightConjugate.1 hw.2
       have e : m * (m⁻¹ * x * m⁻¹⁻¹) * m⁻¹ = x := by group
       rwa [e] at hw2
   · have : rightConjugate W m⁻¹ = W.map (MulAut.conj m).toMonoidHom := by
@@ -132,7 +133,7 @@ theorem mem_of_normalizes_inf {X : Subgroup G} (hX : ConjIn M J X) {S : Subgroup
     sup_le inf_le_right (Subgroup.zpowers_le.2 hbS)
   have hTN : X ⊓ S ⊔ Subgroup.zpowers b ≤ Subgroup.normalizer ((X ⊓ S : Subgroup G) : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.2 hb)
-  obtain ⟨x, hxA, hx1, hxc⟩ := exists_ne_one_commute_of_normal (hS.to_le hTS) le_sup_left
+  obtain ⟨x, hxA, hx1, hxc⟩ := exists_mem_center_of_normal (hS.to_le hTS) le_sup_left
     (fun t ht x hx => (Subgroup.mem_normalizer_iff.1 (hTN ht) x).1 hx) hA
   have hxX : x ∈ X := (Subgroup.mem_inf.1 hxA).1
   have hxS : x ∈ S := (Subgroup.mem_inf.1 hxA).2

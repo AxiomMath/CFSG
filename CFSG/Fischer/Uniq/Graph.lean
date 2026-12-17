@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Uniq.TauIso
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,9 +19,6 @@ theorem conj_mul_conj (g a b : X) : g * a * g⁻¹ * (g * b * g⁻¹) = g * (a *
 theorem conj_commute_iff (g a b : X) :
     g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹) ↔ a * b = b * a := by
   rw [conj_mul_conj, conj_mul_conj, mul_left_inj, mul_right_inj]
-
-theorem conj_injective (g : X) : Function.Injective fun a : X => g * a * g⁻¹ := fun a b h => by
-  simpa using h
 
 theorem Pair.conj_mem_iff (hP : Pair X E) (g : X) {a : X} : g * a * g⁻¹ ∈ E ↔ a ∈ E := by
   refine ⟨fun h => ?_, fun h => Pair.conj_mem hP h g⟩
@@ -242,3 +240,17 @@ theorem Pair.tau_adj_tau (hP : Pair X E) {f f' y : E} (hff' : (commGraph E).Adj 
 end Triality
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.Fischer.Classification
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+variable {X : Type} [Group X] {E : Set X}
+
+public theorem Pair.conj_mem_localClass_of_mem (hP : Pair X E) {d h f : X} (hh : h ∈ LocalGroup E d)
+    (hf : f ∈ LocalClass E d) : h * f * h⁻¹ ∈ LocalClass E d := by
+  have := (Pair.conj_mem_localClass_iff hP h).2 hf
+  rwa [mul_eq_of_mem_localGroup hh, mul_inv_cancel_right] at this
+
+end CFSG.Fischer.Classification

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3GlueC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHProd
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -108,7 +109,7 @@ theorem card_map_two {F : Subgroup K} (_hFD : F ≤ D) (hF2 : IsPGroup 2 F) :
       have := congrArg Subtype.val hk
       simpa using this
     have hodd : Odd (orderOf (a : K)) :=
-      Odd.of_dvd_nat (odd_natCard_fusionOddCore K) (Subgroup.orderOf_dvd_natCard _ ha')
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore K) (Subgroup.orderOf_dvd_natCard _ ha')
     exact Subtype.ext (eq_one_of_odd_of_pow_two hodd k hk')
   have hrange : ((QuotientGroup.mk' (fusionOddCore K)).comp F.subtype).range =
       F.map (QuotientGroup.mk' (fusionOddCore K)) := by

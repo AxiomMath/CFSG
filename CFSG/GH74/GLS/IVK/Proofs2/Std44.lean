@@ -94,7 +94,7 @@ theorem comp_centralizerEquiv (φ : K ≃* X) (u : K) :
 theorem Ez_map (φ : K ≃* X) (u : K) : (Ez u).map φ.toMonoidHom = Ez (φ u) := by
   unfold Ez
   rw [Subgroup.map_map, comp_centralizerEquiv, ← Subgroup.map_map,
-    CFSG.RankThree.PartOne.KCOrthogonalModel.layer_map_mulEquiv (centralizerEquiv φ u)]
+    Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (centralizerEquiv φ u)]
 
 theorem O2z_map [Finite K] (φ : K ≃* X) (u : K) : (O2z u).map φ.toMonoidHom = O2z (φ u) := by
   unfold O2z

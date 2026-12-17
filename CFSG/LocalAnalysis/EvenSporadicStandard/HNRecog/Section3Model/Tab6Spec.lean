@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClass
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeIITrue
 public import Certificates.Certificate441694
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableIP
+import Certificates.Kernel.HN1408.InvClassK
 
 public section
 
@@ -20,22 +21,9 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNReco
 
 @[expose] noncomputable def tab6C (i : Fin 8) : ↥P1408 := (tab6Row i).rowP wordAZ
 
-theorem natCard_elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-theorem natCard_d8_sym3 : Nat.card (DihedralGroup 4 × Sym 3) = 48 := by
-  rw [Nat.card_prod, DihedralGroup.nat_card, Nat.card_perm, Nat.card_fin]
-  norm_num [Nat.factorial]
-
 theorem natCard_elem2_d8 : Nat.card (Elem2 2 × DihedralGroup 4) = 32 := by
-  rw [Nat.card_prod, natCard_elem2, DihedralGroup.nat_card]
+  rw [Nat.card_prod, Section3.card_Elem2_eq, DihedralGroup.nat_card]
   norm_num
-
-theorem natCard_z2_d10 : Nat.card (Z 2 × DihedralGroup 5) = 20 := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, DihedralGroup.nat_card]
-
-theorem natCard_z2_d8 : Nat.card (Z 2 × DihedralGroup 4) = 16 := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, DihedralGroup.nat_card]
 
 theorem nonempty_mulEquiv_of_sub {ws : List (List ℕ)} {r : OrbRow} {T : Type} [Group T]
     (hsub : closure (elemW '' {w | w ∈ ws}) ≤
@@ -56,32 +44,27 @@ theorem nonempty_mulEquiv_of_sub {ws : List (List ℕ)} {r : OrbRow} {T : Type} 
 
 section Cert
 
-theorem wordP_wordAZ : wordP wordAZ = pA * pZ := Subtype.ext elemW_wordAZ
-
-private theorem tab6_facts (hP : Nat.card ↥P1408 = 177408000) : Tab6Facts :=
-  Certificates.certificate441694 hP
-
 private theorem tab6C_mem_base (hP : Nat.card ↥P1408 = 177408000) (i : Fin 8) :
     tab6C i ∈ tab6Base pA pZ (pA * pZ) := by
   refine ⟨?_, ?_⟩
   · have h := isConj_wordP_rowP wordAZ (tab6Row i)
     rwa [wordP_wordAZ] at h
-  · have h := (tab6_facts hP).ne i
+  · have h := (Certificates.certificate441694 hP).ne i
     rwa [wordP_wordAZ] at h
 
 private theorem isShapeFiveC_of_conj (hP : Nat.card ↥P1408 = 177408000) {x : ↥P1408}
     (h : IsConj (repP fix5C) x) : IsShapeCentralizerFiveC ↥(Gx x) := by
-  obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_of_isConj h
+  obtain ⟨e⟩ := HardMathSupport.Dickson.I271.exists_centralizerEquiv h
   exact IsShapeCentralizerFiveC.of_mulEquiv e (isShape_repP_five_C hP)
 
 private theorem isShapeFiveB_of_conj (hP : Nat.card ↥P1408 = 177408000) {x : ↥P1408}
     (h : IsConj (repP fix5B) x) : IsShapeCentralizerFiveB ↥(Gx x) := by
-  obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_of_isConj h
+  obtain ⟨e⟩ := HardMathSupport.Dickson.I271.exists_centralizerEquiv h
   exact IsShapeCentralizerFiveB.of_mulEquiv e (isShape_repP_five_B hP)
 
 theorem tab6C_mem_set (hP : Nat.card ↥P1408 = 177408000) (i : Fin 8) :
     tab6C i ∈ tab6Set pA pZ pB pZ₁ (pA * pZ) i := by
-  have F := tab6_facts hP
+  have F := Certificates.certificate441694 hP
   have h0 := F.row0
   have h1 := F.row1
   have h2 := F.row2
@@ -112,26 +95,21 @@ theorem tab6_base_ncard (hP : Nat.card ↥P1408 = 177408000) :
   have hmem : pA * pZ ∈ {c : ↥P1408 | IsConj (pA * pZ) c} := IsConj.refl _
   rw [hset, Set.ncard_sdiff_singleton_of_mem hmem, hcl]
 
-private theorem tab6_ord : orderOf pA = 2 ∧ orderOf pZ = 2 ∧ orderOf pB = 2 ∧ orderOf pZ₁ = 2 := by
-  obtain ⟨hA, hZ, hB, hZ₁, -⟩ := twoHSBasic_spec
-  exact ⟨(Subgroup.orderOf_coe pA).symm.trans hA, (Subgroup.orderOf_coe pZ).symm.trans hZ,
-    (Subgroup.orderOf_coe pB).symm.trans hB, (Subgroup.orderOf_coe pZ₁).symm.trans hZ₁⟩
-
 theorem tab6_card_stab (hP : Nat.card ↥P1408 = 177408000) (i : Fin 8) :
     Nat.card ↥(Gx (pA * pZ) ⊓ Gx (tab6C i)) = ![384, 1024, 48, 64, 32, 240, 20, 16] i := by
   have hK : Nat.card ↥(Gx (pA * pZ)) = 30720 := natCard_centralizer_pAZ hP
   refine stab_eq_of_le (Gx (pA * pZ)) (tab6Base pA pZ (pA * pZ)) (tab6Set pA pZ pB pZ₁ (pA * pZ))
     tab6C ![384, 1024, 48, 64, 32, 240, 20, 16]
     (by intro i x hx; fin_cases i <;> exact hx.1)
-    (fun i j hij => tab6Set_disjoint pA_mem_center' tab6_ord (not_isConj_inv hP) i j hij)
+    (fun i j hij => tab6Set_disjoint pA_mem_center tab4_ord (KD.HN1408.CzInv.not_isConj_K hP) i j hij)
     (by
       intro i k hk x hx
       have hky : k * (pA * pZ) * k⁻¹ = pA * pZ := by rw [← mem_Gx.mp hk]; group
-      have := (mem_tab6Set_conj pA_mem_center' pZ pB pZ₁ (pA * pZ) x k i).mpr hx
+      have := (mem_tab6Set_conj pA_mem_center pZ pB pZ₁ (pA * pZ) x k i).mpr hx
       rwa [hky] at this)
     (tab6C_mem_set hP)
     (fun i => by
-      have h := (tab6_facts hP).stab_le i
+      have h := (Certificates.certificate441694 hP).stab_le i
       rwa [wordP_wordAZ] at h)
     (by rw [hK]; intro i; fin_cases i <;> decide)
     (by rw [hK, tab6_base_ncard hP]; decide) i
@@ -144,34 +122,34 @@ private theorem tab6_card_stab' (hP : Nat.card ↥P1408 = 177408000) (i : Fin 8)
 
 theorem tab6_shape_3A (hP : Nat.card ↥P1408 = 177408000) :
     IsShapeD8TimesS3 ↥(Gx (pA * pZ) ⊓ Gx (tab6C 2)) := by
-  have h := nonempty_mulEquiv_of_sub (tab6_facts hP).sub2 (tab6_facts hP).shape2
-    (natCard_d8_sym3.trans (tab6_card_stab' hP 2).symm)
+  have h := nonempty_mulEquiv_of_sub (Certificates.certificate441694 hP).sub2 (Certificates.certificate441694 hP).shape2
+    (KD.HN1408.Tab6.card_d8_s3.trans (tab6_card_stab' hP 2).symm)
   rw [wordP_wordAZ] at h
   exact h
 
 theorem tab6_shape_4B (hP : Nat.card ↥P1408 = 177408000) :
     IsShapeTwoTwoTimesD8 ↥(Gx (pA * pZ) ⊓ Gx (tab6C 4)) := by
-  have h := nonempty_mulEquiv_of_sub (tab6_facts hP).sub4 (tab6_facts hP).shape4
+  have h := nonempty_mulEquiv_of_sub (Certificates.certificate441694 hP).sub4 (Certificates.certificate441694 hP).shape4
     (natCard_elem2_d8.trans (tab6_card_stab' hP 4).symm)
   rw [wordP_wordAZ] at h
   exact h
 
 theorem tab6_shape_5E (hP : Nat.card ↥P1408 = 177408000) :
     IsShapeZ2TimesD10 ↥(Gx (pA * pZ) ⊓ Gx (tab6C 6)) := by
-  have h := nonempty_mulEquiv_of_sub (tab6_facts hP).sub6 (tab6_facts hP).shape6
-    (natCard_z2_d10.trans (tab6_card_stab' hP 6).symm)
+  have h := nonempty_mulEquiv_of_sub (Certificates.certificate441694 hP).sub6 (Certificates.certificate441694 hP).shape6
+    (KD.HN1408.Tab6.card_z2_d10.trans (tab6_card_stab' hP 6).symm)
   rw [wordP_wordAZ] at h
   exact h
 
 theorem tab6_shape_6A (hP : Nat.card ↥P1408 = 177408000) :
     IsShapeZ2TimesD8 ↥(Gx (pA * pZ) ⊓ Gx (tab6C 7)) := by
-  have h := nonempty_mulEquiv_of_sub (tab6_facts hP).sub7 (tab6_facts hP).shape7
-    (natCard_z2_d8.trans (tab6_card_stab' hP 7).symm)
+  have h := nonempty_mulEquiv_of_sub (Certificates.certificate441694 hP).sub7 (Certificates.certificate441694 hP).shape7
+    (KD.HN1408.Tab6.card_z2_d8.trans (tab6_card_stab' hP 7).symm)
   rw [wordP_wordAZ] at h
   exact h
 
 theorem tableVI_P (hP : Nat.card ↥P1408 = 177408000) : TableVIData pA pZ pB pZ₁ (pA * pZ) :=
-  tableVI_of_reps pA_mem_center' tab6_ord (IsConj.refl (pA * pZ)) (not_isConj_inv hP)
+  tableVI_of_reps pA_mem_center tab4_ord (IsConj.refl (pA * pZ)) (KD.HN1408.CzInv.not_isConj_K hP)
     (natCard_centralizer_pAZ hP) (tab6_base_ncard hP) tab6C (tab6C_mem_set hP) (tab6_card_stab hP)
     (tab6_shape_3A hP) (tab6_shape_4B hP) (tab6_shape_5E hP) (tab6_shape_6A hP)
 

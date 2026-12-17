@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RankOne
 public import CFSG.ClassicalInvolution.WeakCT.TwistedE6Model
 public import CFSG.ClassicalInvolution.WeakCT.TwistedSpinModel
 public import CFSG.ClassicalInvolution.WeakCT.TwistedTransport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,7 +29,7 @@ theorem fundPerfect_of_longest_root (t : StatedLieTag) (n p e : ℕ) [hp : Fact 
   have hmem : ((modelUniv t n p e hp.out).D.rootGroup γ₀ ⊔
       (modelUniv t n p e hp.out).D.rootGroup (-γ₀)) ∈
       fundamentalSubgroups t (modelUniv t n p e hp.out).D :=
-    ⟨1, γ₀, Or.inl h₀, (map_conj_one _).symm⟩
+    ⟨1, γ₀, Or.inl h₀, (LieType.Steinberg.map_conj_one _).symm⟩
   intro R hR
   obtain ⟨g, rfl⟩ := hsc _ hmem R hR
   exact fundPerfect_map_conj_le_commutator hperf g
@@ -62,7 +64,7 @@ theorem fundPerfect_PSp (hadm : StatedLieAdmissible .PSp n p e) (h4 : 4 ≤ p ^ 
   have h' : (modelUniv .PSp n p e hp.out).D.rootGroup (Pi.single k 1) ⊔
       (modelUniv .PSp n p e hp.out).D.rootGroup (-Pi.single k 1) =
         (Models.SymplecticPairs.longBlock (GaloisField p e) n k).range := h.symm
-  have hr := fundPerfect_range_le_commutator
+  have hr := range_le_commutator
     (CFSG.ClassicalInvolution.sl2_isPerfect (F := GaloisField p e) h4')
     (Models.SymplecticPairs.longBlock (GaloisField p e) n k)
   rw [← h'] at hr
@@ -84,7 +86,7 @@ theorem fundPerfect_twistedE6 (hadm : StatedLieAdmissible .twistedE6 0 p e) (h4 
   have h' : (modelUniv .twistedE6 0 p e hp.out).D.rootGroup (Pi.single k 1) ⊔
       (modelUniv .twistedE6 0 p e hp.out).D.rootGroup (-Pi.single k 1) =
         (nodeHom0 (CFSG.LieType.Steinberg.Exceptional.frobQ p e)).range := h
-  have hr := fundPerfect_range_le_commutator
+  have hr := range_le_commutator
     (CFSG.ClassicalInvolution.sl2_isPerfect h4F)
     (nodeHom0 (CFSG.LieType.Steinberg.Exceptional.frobQ p e))
   rw [← h'] at hr
@@ -108,7 +110,7 @@ theorem fundPerfect_POmegaMinus_any (hadm : StatedLieAdmissible .POmegaMinus n p
       (modelUniv .POmegaMinus n p e hp.out).D.rootGroup (-Pi.single k 1) =
         (rLong n (minusCoeffs p e).1 (minusCoeffs p e).2
           (show (k : Fin (n - 1)).val + 1 < n - 1 by show 0 + 1 < n - 1; omega)).range := h
-  have hr := fundPerfect_range_le_commutator
+  have hr := range_le_commutator
     (CFSG.ClassicalInvolution.sl2_isPerfect h4')
     (rLong n (minusCoeffs p e).1 (minusCoeffs p e).2
       (show (k : Fin (n - 1)).val + 1 < n - 1 by show 0 + 1 < n - 1; omega))

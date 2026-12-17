@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusFlag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -442,22 +443,11 @@ theorem swapGL_mem_orthGroup {m : Fin n} (hm : m.val + 1 = n) :
     rw [swapMat_mulVec]
     exact Q_swap m hm w
 
-theorem map_conj_eq_of_mem {M : Type*} [Group M] {G : Subgroup M} {τ : M} (hτ : τ ∈ G) :
-    G.map (MulAut.conj τ).toMonoidHom = G := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    have := mul_mem (mul_mem hτ h) (inv_mem hτ)
-    simpa [mul_assoc] using this
-  · intro h
-    exact mul_mem (mul_mem (inv_mem hτ) h) hτ
-
 theorem om_map_conj {m : Fin n} (hm : m.val + 1 = n) :
     (Om n F).map (MulAut.conj (swapGL F m)).toMonoidHom = Om n F := by
   change ⁅orthGroup (StatedQuadPlus n F), orthGroup (StatedQuadPlus n F)⁆.map _ =
     ⁅orthGroup (StatedQuadPlus n F), orthGroup (StatedQuadPlus n F)⁆
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem (swapGL_mem_orthGroup hm)]
+  rw [Subgroup.map_commutator, map_conj_self_of_mem (swapGL_mem_orthGroup hm)]
 
 @[expose] noncomputable def swapAut {m : Fin n} (hm : m.val + 1 = n) :
     ↥(Om n F) ≃* ↥(Om n F) :=

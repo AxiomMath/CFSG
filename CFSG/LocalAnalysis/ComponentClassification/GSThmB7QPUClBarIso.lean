@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClBar
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,25 +43,10 @@ theorem fixedBy_map_congr (φ : P ≃* P') (E : Subgroup (MulAut P)) :
     change φ (ε (φ.symm (φ x))) = φ x
     rw [φ.symm_apply_apply, hx ε hε]
 
-theorem centralizer_map_equiv (φ : P ≃* P') (t : P) :
-    centralizer {φ t} = (centralizer {t}).map φ.toMonoidHom := by
-  ext y
-  rw [mem_centralizer_singleton_iff, mem_map]
-  constructor
-  · intro h
-    refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
-    rw [mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply, h]
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hx
-    change φ x * φ t = φ t * φ x
-    rw [← map_mul, ← map_mul, hx]
-
 theorem lieModel_map_equiv (φ : P ≃* P') {L : Subgroup P} {τ : Assembly.LowTwoRank.StatedLieTag}
     {n p f : ℕ} (h : Blueprint.LieModel (↥L ⧸ pPrimeCore 2 ↥L) τ n p f) :
     Blueprint.LieModel (↥(L.map φ.toMonoidHom) ⧸ pPrimeCore 2 ↥(L.map φ.toMonoidHom)) τ n p f :=
-  LieType.CurtisTits.lieModel_of_mulEquiv
+  Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ (L.equivMapOfInjective φ.toMonoidHom φ.injective)
       (pPrimeCore_map_iso 2 _)) h
 
@@ -69,7 +55,7 @@ theorem BarConfig.of_mulEquiv (φ : P ≃* P') {p' f' p f : ℕ} (h : BarConfig 
   obtain ⟨E, L, t, J, J₀, hE, hLE, hLc, hLtop, hLm, htL, ht2, ht1, hJt, hJc, hJm, hJ₀L, hJ₀J,
     hJ₀⟩ := h
   have hfix := fixedBy_map_congr φ E
-  have hcent := centralizer_map_equiv φ t
+  have hcent := centralizer_map φ t
   refine ⟨E.map (MulAut.congr φ).toMonoidHom, L.map φ.toMonoidHom, φ t, J.map φ.toMonoidHom,
     J₀.map φ.toMonoidHom, hE.map _, ?_, ?_, ?_, lieModel_map_equiv φ hLm, ⟨t, htL, rfl⟩,
     by rw [← map_mul, ht2, map_one], fun h1 => ht1 (φ.injective (by rw [h1, map_one])), ?_, ?_,

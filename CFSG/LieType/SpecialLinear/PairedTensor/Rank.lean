@@ -17,7 +17,7 @@ section MatrixRank
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
-omit [CharP F 2] in
+omit [CharP F 2] [Fintype n] in
 theorem matrix_rank_map_ringEquiv (σ : F ≃+* F) (M : Matrix m n F) :
     (M.map σ).rank = M.rank := by
   classical
@@ -96,13 +96,13 @@ theorem matrix_rank_map_ringEquiv (σ : F ≃+* F) (M : Matrix m n F) :
   have hspan : L = R := le_antisymm hLHS hRHS
   calc (M.map σ).rank
       = Module.finrank F R := by
-        rw [Matrix.rank_eq_finrank_span_cols]
+        rw [Matrix.finrank_span_range_col]
     _ = Module.finrank F L := by rw [hspan]
     _ = Fintype.card (Fin (Module.finrank F S)) := by
         simpa [L] using finrank_span_eq_card hb'
     _ = Module.finrank F S := by simp
     _ = M.rank := by
-        rw [Matrix.rank_eq_finrank_span_cols M]
+        rw [Matrix.finrank_span_range_col M]
 
 end MatrixRank
 
@@ -130,21 +130,21 @@ theorem two_mul_rank_mul_sub_rank_le_rank_kronecker_map_sub_one {n : ℕ}
     rw [← Matrix.map_mul, hA, Matrix.map_one σ (map_zero σ) (map_one σ)]
   have hT : (Matrix.toLin' A).comp (Matrix.toLin' A) = 1 := by
     change Matrix.toLin' A * Matrix.toLin' A = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hA, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hA, Matrix.mulVecLin_one]
     rfl
   have hU : (Matrix.toLin' S).comp (Matrix.toLin' S) = 1 := by
     change Matrix.toLin' S * Matrix.toLin' S = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hS, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hS, Matrix.mulVecLin_one]
     rfl
   have hTsub : Matrix.toLin' (A - 1) = Matrix.toLin' A - 1 := by
     ext v
-    simp [Matrix.toLin'_apply]
+    simp [Matrix.toLin'_apply']
   have hSsub : S - 1 = (A - 1).map σ := by
     change A.map σ - 1 = (A - 1).map σ
     rw [Matrix.map_sub σ (map_sub σ), Matrix.map_one σ (map_zero σ) (map_one σ)]
   have hUSsub : Matrix.toLin' (S - 1) = Matrix.toLin' S - 1 := by
     ext v
-    simp [Matrix.toLin'_apply]
+    simp [Matrix.toLin'_apply']
   have hrankT : Module.finrank F (LinearMap.range (Matrix.toLin' A - 1)) = j := by
     have h := Matrix.rank_eq_finrank_range_toLin (A - 1)
       (Pi.basisFun F (Fin n)) (Pi.basisFun F (Fin n))
@@ -203,7 +203,7 @@ theorem two_mul_sub_two_le_rank_kronecker_map_sub_one {n : ℕ}
       two_mul_rank_mul_sub_rank_le_rank_kronecker_map_sub_one σ a ha
   have hTsub : Matrix.toLin' (A - 1) = Matrix.toLin' A - 1 := by
     ext v
-    simp [Matrix.toLin'_apply]
+    simp [Matrix.toLin'_apply']
   have hrankT : Module.finrank F (LinearMap.range (Matrix.toLin' A - 1)) = j := by
     have h := Matrix.rank_eq_finrank_range_toLin (A - 1)
       (Pi.basisFun F (Fin n)) (Pi.basisFun F (Fin n))
@@ -218,8 +218,8 @@ theorem two_mul_sub_two_le_rank_kronecker_map_sub_one {n : ℕ}
         rw [hrankT, hj0]
       exact sub_eq_zero.mp (LinearMap.range_eq_bot.mp hrange0)
     have hA1 : A = 1 := by
-      apply Matrix.toLin'.injective
-      rw [Matrix.toLin'_one]
+      apply Matrix.mulVecLin_injective
+      rw [Matrix.mulVecLin_one]
       simpa [Module.End.one_eq_id] using hT1
     exact ha1 (by
       apply Units.ext
@@ -227,7 +227,7 @@ theorem two_mul_sub_two_le_rank_kronecker_map_sub_one {n : ℕ}
   have h2j : 2 * j ≤ n := by
     have hsq : (A - 1) * (A - 1) = 0 := sub_one_mul_sub_one_eq_zero_of_mul_self A hA
     have hsqT : (Matrix.toLin' A - 1).comp (Matrix.toLin' A - 1) = 0 := by
-      rw [← hTsub, ← Matrix.toLin'_mul, hsq]
+      rw [← hTsub, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hsq]
       simp
     have hle : LinearMap.range (Matrix.toLin' A - 1) ≤
         LinearMap.ker (Matrix.toLin' A - 1) := by
@@ -239,8 +239,8 @@ theorem two_mul_sub_two_le_rank_kronecker_map_sub_one {n : ℕ}
       exact Submodule.finrank_mono hle
     have hnull : j + Module.finrank F (LinearMap.ker (Matrix.toLin' A - 1)) = n := by
       have h := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' A - 1)
-      rw [Module.finrank_fin_fun F] at h
-      simpa [j, hrankT] using h
+      rw [Module.finrank_fin_fun F, hrankT] at h
+      exact h
     calc 2 * j = j + j := by ring
       _ ≤ j + Module.finrank F (LinearMap.ker (Matrix.toLin' A - 1)) :=
           Nat.add_le_add_left hjk j

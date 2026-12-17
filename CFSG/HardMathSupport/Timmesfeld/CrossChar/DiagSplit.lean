@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.DiagPlane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearThreeTwoDiag
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -43,34 +46,6 @@ theorem glConj_eq_diagonal {P x : GL (Fin n) F}
   · subst h; simp
   · simp [hx r s h, Matrix.diagonal_apply_ne _ h]
 
-theorem closure_pair_comm_and_pow_eq_one {G : Type*} [Group G] {A B : G} (hAB : A * B = B * A)
-    {p : ℕ} (hA : A ^ p = 1) (hB : B ^ p = 1) :
-    (∀ x ∈ Subgroup.closure ({A, B} : Set G), ∀ y ∈ Subgroup.closure ({A, B} : Set G),
-      x * y = y * x) ∧ ∀ x ∈ Subgroup.closure ({A, B} : Set G), x ^ p = 1 := by
-  have hpair : ({A, B} : Set G).Pairwise Commute := by
-    intro x hx y hy _
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Commute.refl _
-    · exact hAB
-    · exact hAB.symm
-    · exact Commute.refl _
-  have hc := Subgroup.isMulCommutative_closure hpair
-  have hcomm : ∀ x ∈ Subgroup.closure ({A, B} : Set G), ∀ y ∈ Subgroup.closure ({A, B} : Set G),
-      x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl
-    · exact hA
-    · exact hB
-  | one => exact one_pow p
-  | mul y z hy hz ihy ihz =>
-    rw [(show Commute y z from hcomm y hy z hz).mul_pow, ihy, ihz, one_mul]
-  | inv y hy ihy => rw [inv_pow, ihy, inv_one]
-
 end Diag
 
 section Plane
@@ -97,7 +72,7 @@ theorem localDeltaIn_eq_bot_of_split (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp
     have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpq
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := natCast_ne_zero_of_not_dvd_card hp hpF
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF
   obtain ⟨hcomm, hexp⟩ := closure_pair_comm_and_pow_eq_one hAB hA hB
   obtain ⟨P, hP⟩ := exists_conj_diagonal_of_exponent_prime (exists_primitiveRoot_of_dvd hp hpq)
     (Subgroup.closure ({A, B} : Set (GL (Fin n) F))) hcomm hexp
@@ -179,7 +154,7 @@ theorem localDeltaIn_eq_bot_of_split (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp
         ((P * M * P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) t.j t.j := by
       rw [hentry, hentry, hdij]
     have hMx : (Matrix.toLin' (M : Matrix (Fin n) (Fin n) F)) ^ p = 1 := by
-      rw [← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hMp, Units.val_one, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hMp, Units.val_one, Matrix.mulVecLin_one]
       rfl
     have hsq := squarefree_minpoly_of_pow_eq_one hpK hMx
     obtain ⟨hX, hmult, hmem⟩ := transvection_mem_blockImage_gl M P hdiagM t.hij hij t.c hsq
@@ -225,13 +200,6 @@ theorem glRescale_lift {p : ℕ} {A : GL (Fin n) F} {a : Fˣ}
   rw [(show Commute (GeneralLinearGroup.scalar (Fin n) a⁻¹) A from
     GeneralLinearGroup.scalar_commute _ A).mul_pow, hA, ← map_pow, ← map_mul, inv_pow,
     inv_mul_cancel, map_one]
-
-theorem glScalar_mul_commute {A B : GL (Fin n) F} (hAB : A * B = B * A) (a b : Fˣ) :
-    (GeneralLinearGroup.scalar (Fin n) a * A) * (GeneralLinearGroup.scalar (Fin n) b * B) =
-      (GeneralLinearGroup.scalar (Fin n) b * B) * (GeneralLinearGroup.scalar (Fin n) a * A) := by
-  have hc : ∀ (u : Fˣ) (X : GL (Fin n) F), Commute (GeneralLinearGroup.scalar (Fin n) u) X :=
-    fun u X => GeneralLinearGroup.scalar_commute u X
-  exact ((hc a _).mul_left ((hc b A).symm.mul_right (show Commute A B from hAB))).eq
 
 variable [Finite F]
 

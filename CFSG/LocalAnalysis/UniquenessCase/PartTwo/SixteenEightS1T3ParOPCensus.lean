@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParOPCensusA
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusFamData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

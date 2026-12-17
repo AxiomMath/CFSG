@@ -2,6 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.TcRes.MovedSound
 public import Certificates.Data.Kernel.TcRes.C3
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -46,11 +53,6 @@ theorem sv_smul {x y : ℕ} (h : -4294967296 ≤ sv x * sv y) : sv (smul x y) = 
   rw [Nat.cast_sub hle']
   linarith
 
-theorem ssum_succ (c : ℕ) (f : ℕ → ℕ) : ssum (c + 1) f = sadd (f c) (ssum c f) := by
-  have e : ssum (c + 1) f = strictN (ssum c f) (fun a => sadd (f c) a) := rfl
-  rw [strictN_eq] at e
-  exact e
-
 theorem sv_ssum (f : ℕ → ℕ) (B : ℤ) : ∀ c, (∀ j < c, |sv (f j)| ≤ B) → c * B < 4294967296 →
     sv (ssum c f) = ∑ j ∈ Finset.range c, sv (f j) ∧ |∑ j ∈ Finset.range c, sv (f j)| ≤ c * B := by
   intro c
@@ -65,7 +67,7 @@ theorem sv_ssum (f : ℕ → ℕ) (B : ℤ) : ∀ c, (∀ j < c, |sv (f j)| ≤ 
     obtain ⟨i1, i2⟩ := ih (fun j hj => hf j (by omega)) (by push_cast at hB ⊢; linarith)
     have hc := abs_le.1 (hf c (by omega))
     have hs := abs_le.1 i2
-    rw [ssum_succ, Finset.sum_range_succ, sv_sadd (by rw [i1]; push_cast at hB; linarith), i1]
+    rw [CFSG.KC.TcRes.cbK_ssum_succ, Finset.sum_range_succ, sv_sadd (by rw [i1]; push_cast at hB; linarith), i1]
     refine ⟨by ring, abs_le.2 ⟨?_, ?_⟩⟩ <;> push_cast <;> linarith
 
 theorem smoothN_iff (n : ℕ) : smoothN n = true ↔ n ≠ 0 ∧ n ∣ 30 ^ 64 := by
@@ -84,13 +86,13 @@ theorem cols_spec {PW COLS : ℕ} (h : colsOK PW COLS = true) :
 theorem sabs_eq (x : ℕ) : (sabs x : ℤ) = |sv x| := by
   have e : sabs x = Bool.rec (motive := fun _ => ℕ) (4294967296 - x) (x - 4294967296)
       (Nat.ble 4294967296 x) := rfl
-  rw [e, boolRec_nat]
+  rw [e, nrec_eq]
   unfold sv
   split_ifs with h
-  · have := ble_eq_true.1 h
+  · have := ble_gl.1 h
     rw [abs_of_nonneg (by omega)]
     omega
-  · have : ¬ 4294967296 ≤ x := fun h' => h (ble_eq_true.2 h')
+  · have : ¬ 4294967296 ≤ x := fun h' => h (ble_gl.2 h')
     rw [abs_of_neg (by omega)]
     omega
 
@@ -115,7 +117,7 @@ theorem bx_spec {V COLS XM DD : ℕ} (hVl : ∀ k < 8, ∀ m < 8, fld (fld V 128
           (Bool.rec (motive := fun _ => ℕ) OFS (spk DD 128) (Nat.beq i j)))) := by
     unfold bxOK
     rw [strictB_eq]
-  rw [e, andB_eq_true, andB_eq_true, notB_eq_true, beq_eq_false, smoothN_iff] at h
+  rw [e, andB_eq_true, andB_eq_true, notB_eq_true, beqF_iff, smoothN_iff] at h
   obtain ⟨h0, ⟨hs0, hsd⟩, hm⟩ := h
   have hd : sv (spk DD 128) = (DD : ℤ) - 128 := sv_spk DD 128 (by norm_num)
   have habs : sabs (spk DD 128) = ((DD : ℤ) - 128).natAbs := by
@@ -145,7 +147,7 @@ theorem bx_spec {V COLS XM DD : ℕ} (hVl : ∀ k < 8, ∀ m < 8, fld (fld V 128
     have hk' := Finset.mem_range.1 hk
     rw [sv_smul (hp k hk'), hr k hk', hx k]
   rw [Finset.sum_congr rfl hterm] at hsv
-  rw [hsv, boolRec_nat]
+  rw [hsv, nrec_eq]
   by_cases hq : i = j
   · rw [ite_eq_left (beq_eq_true.2 hq), ite_eq_left hq, hd]
   · rw [ite_eq_right (fun h' => hq (beq_eq_true.1 h')), ite_eq_right hq, sv_ofs]
@@ -302,12 +304,6 @@ theorem wK_eq (V XM e : ℕ) (k : ℕ → ℕ → ℕ → ℕ → Bool) :
   unfold wK
   rw [strictB_eq, strictB_eq, strictB_eq, strictB_eq]
 
-theorem boolRec_true {F T c : Bool} (h : Bool.rec (motive := fun _ => Bool) F T c = true) :
-    (c = true → T = true) ∧ (c = false → F = true) := by
-  cases c
-  · exact ⟨fun h' => absurd h' Bool.false_ne_true, fun _ => h⟩
-  · exact ⟨fun _ => h, fun h' => absurd h' (by decide)⟩
-
 @[expose] noncomputable def pbK (CMs : ℕ → ℕ) (V XM SG KE REPS e : ℕ) : ℕ → ℕ → ℕ → ℕ → Bool :=
   fun y4 y5 y6 y7 =>
     Bool.rec (motive := fun _ => Bool)
@@ -353,7 +349,7 @@ theorem pbK_spec {CMs : ℕ → ℕ} {V XM SG KE REPS e y4 y5 y6 y7 : ℕ} {Y4 Y
   have hb6 : |sv y6| ≤ 16384 := by rw [h6]; exact b6
   have hb7 : |sv y7| ≤ 16384 := by rw [h7]; exact b7
   unfold pbK at h
-  obtain ⟨hT, hF⟩ := boolRec_true h
+  obtain ⟨hT, hF⟩ := B433Alt.covS_brec h
   have hF' : CFSG.TcRes.TK.andB (gz y4 y5) (gz y6 y7) = false →
       bit SG e = false ∧ (gsm y4 y5 = true ∨ gsm y6 y7 = true) ∧
       fld KE 4 e < 12 ∧ bit (CMs (fld KE 4 e)) e = true ∧ fld REPS 8 (fld KE 4 e) ≤ e ∧
@@ -369,7 +365,7 @@ theorem pbK_spec {CMs : ℕ → ℕ} {V XM SG KE REPS e y4 y5 y6 y7 : ℕ} {Y4 Y
     rw [strictB_eq] at h8
     obtain ⟨h9, h10⟩ := andB_eq_true.1 h8
     rw [wK_eq] at h10
-    exact ⟨notB_eq_true.1 h1, orB_eq_true.1 h3, blt_eq_true.1 h5, h7, ble_eq_true.1 h9, h10⟩
+    exact ⟨notB_eq_true.1 h1, orB_eq_true.1 h3, blt_eq_true.1 h5, h7, ble_gl.1 h9, h10⟩
   have hc : (Y4 = 0 ∧ Y5 = 0 ∧ Y6 = 0 ∧ Y7 = 0) ↔ CFSG.TcRes.TK.andB (gz y4 y5) (gz y6 y7) = true := by
     rw [andB_eq_true, gz_iff, gz_iff, h4, h5, h6, h7, and_assoc]
   refine ⟨?_, fun hs => ?_⟩
@@ -418,43 +414,11 @@ theorem pbW_spec {CMs : ℕ → ℕ} {V XM SG KE REPS : ℕ}
     pbE CMs V XM SG KE REPS e = true := by
   have h1 := (allLt_iff _ _).1 (h (e / 60) (by omega)) (e % 60) (Nat.mod_lt _ (by norm_num))
   have e1 : Nat.add (Nat.mul 60 (e / 60)) (e % 60) = e := by
-    rw [nadd, nmul]
+    rw [r_add, r_mul]
     exact Nat.div_add_mod e 60
   beta_reduce at h1
   rw [e1] at h1
   exact h1
-
-theorem add_eq_lor_add_land (a b : ℕ) : a + b = (a ||| b) + (a &&& b) := by
-  induction a using Nat.strong_induction_on generalizing b with
-  | _ a ih =>
-    rcases Nat.eq_zero_or_pos a with rfl | ha
-    · simp
-    · have ih' := ih (a / 2) (by omega) (b / 2)
-      have h1 : (a ||| b) / 2 = a / 2 ||| b / 2 := Nat.or_div_two
-      have h2 : (a &&& b) / 2 = a / 2 &&& b / 2 := Nat.and_div_two
-      have h3 : (a ||| b) % 2 = 1 ↔ a % 2 = 1 ∨ b % 2 = 1 := Nat.or_mod_two_eq_one
-      have h4 : (a &&& b) % 2 = 1 ↔ a % 2 = 1 ∧ b % 2 = 1 := Nat.and_mod_two_eq_one
-      have e1 := Nat.div_add_mod (a ||| b) 2
-      have e2 := Nat.div_add_mod (a &&& b) 2
-      have e3 := Nat.div_add_mod a 2
-      have e4 := Nat.div_add_mod b 2
-      have p1 := Nat.mod_lt (a ||| b) (by decide : 2 > 0)
-      have p2 := Nat.mod_lt (a &&& b) (by decide : 2 > 0)
-      have p3 := Nat.mod_lt a (by decide : 2 > 0)
-      have p4 := Nat.mod_lt b (by decide : 2 > 0)
-      by_cases ha2 : a % 2 = 1 <;> by_cases hb2 : b % 2 = 1
-      · have x1 := h3.2 (Or.inl ha2)
-        have x2 := h4.2 ⟨ha2, hb2⟩
-        omega
-      · have x1 := h3.2 (Or.inl ha2)
-        have x2 : (a &&& b) % 2 ≠ 1 := fun h => hb2 (h4.1 h).2
-        omega
-      · have x1 := h3.2 (Or.inr hb2)
-        have x2 : (a &&& b) % 2 ≠ 1 := fun h => ha2 (h4.1 h).1
-        omega
-      · have x1 : (a ||| b) % 2 ≠ 1 := fun h => by rcases h3.1 h with h | h <;> contradiction
-        have x2 : (a &&& b) % 2 ≠ 1 := fun h => ha2 (h4.1 h).1
-        omega
 
 theorem sumLt_succ' (c : ℕ) (f : ℕ → ℕ) : sumLt (c + 1) f = sumLt c f + f c := by
   change strictN (sumLt c f) (fun a => Nat.add a (f c)) = _
@@ -537,7 +501,7 @@ theorem cls_spec {CMs : ℕ → ℕ} {V XM SG REPS : ℕ}
   obtain ⟨hl, h⟩ := andB_eq_true.1 h
   obtain ⟨hm, h⟩ := andB_eq_true.1 h
   obtain ⟨hi, hx⟩ := andB_eq_true.1 h
-  rw [beq_eq_true, nxor] at hs hl
+  rw [beq_eq_true, raw_xor] at hs hl
   have hm' := (allLt_iff _ _).1 hm
   have hi' := (allLt_iff _ _).1 hi
   have hx' := (allLt_iff _ _).1 hx
@@ -563,7 +527,7 @@ theorem cls_spec {CMs : ℕ → ℕ} {V XM SG REPS : ℕ}
     rw [(hy g hg i).1]
     exact (hy g hg i).2
   have h1 := (allLt_iff _ _).1 (hx' i hi) j hj
-  rw [orB_eq_true, ble_eq_true] at h1
+  rw [orB_eq_true, ble_gl] at h1
   rcases h1 with h1 | h1
   · exact absurd h1 (by omega)
   rw [wK_eq, wK_eq] at h1
@@ -621,15 +585,15 @@ theorem splitF_eq {l : TcrLab} (hl : l.r < 16) : splitF (tkLab l) = tcrSplitFree
   rw [splitF, strictB_eq, strictB_eq, a1, a3]
   obtain ⟨t, r, n⟩ := l
   rw [Bool.eq_iff_iff]
-  cases t <;> simp [tcrSplitFree, tcrUntw, untw, tkTg, orB_eq, andB_eq, notB_eq, nbeq_eq,
-    nble_eq, nmod_eq]
+  cases t <;> simp [tcrSplitFree, tcrUntw, untw, tkTg, orB_eq, andB_eq, notB_eq, cen_beq,
+    ble_dec, nmod_eq]
 
 theorem halfF_eq {l : TcrLab} (hl : l.r < 16) : halfF (tkLab l) = tcrHalfFree l := by
   obtain ⟨a1, a2, a3⟩ := tkLab_dec hl
   rw [halfF, strictB_eq, strictB_eq, strictB_eq, a1, a2, a3, tcrHalfFree, ← splitF_eq hl]
   obtain ⟨t, r, n⟩ := l
   rw [Bool.eq_iff_iff]
-  cases t <;> simp [tkTg, orB_eq, andB_eq, nbeq_eq, nmod_eq]
+  cases t <;> simp [tkTg, orB_eq, andB_eq, cen_beq, nmod_eq]
 
 theorem jok3_spec {LPs : ℕ → ℕ} (h : jok3 LPs = true) :
     ∀ x < 13, Nat.land (LPs x) M240 ≠ Nat.land (LPs 12) M240 →
@@ -642,7 +606,7 @@ theorem jok3_spec {LPs : ℕ → ℕ} (h : jok3 LPs = true) :
   unfold jok3 at h
   rw [strictB_eq, strictB_eq] at h
   have hX := (allLt_iff _ _).1 h x hx
-  simp only [jok3X, notB_eq, andB_eq, orB_eq, nbeq_eq, Bool.not_eq_true',
+  simp only [jok3X, notB_eq, andB_eq, orB_eq, cen_beq, Bool.not_eq_true',
     Bool.and_eq_false_iff] at hX
   rcases hX with hX | hX | hX
   · simp only [Bool.not_eq_false', decide_eq_true_eq] at hX

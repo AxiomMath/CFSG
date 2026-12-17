@@ -242,7 +242,7 @@ theorem exists_orthonormal_eigenbasis_of_dvd (S : PlaneSetup h n p Ahat)
     ∃ b : Module.Basis (Fin n) K (Fin n → K), IsOrthonormalFamily h b ∧
       ∀ x ∈ Ahat, ∀ i, ∃ c : K, xlin h n x (b i) = c • b i := by
   have hp := S.prime
-  obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp hpq
+  obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h hp hpq
   have : NeZero p := ⟨hp.ne_zero⟩
   have := h.finite
   have : Finite ↥Ahat := inferInstance
@@ -310,7 +310,7 @@ theorem localDeltaIn_eq_bot_primeFormP (h : UnitaryFieldData ℓ f K) (hn : 3 �
   ·
     have hq3 : 3 < ℓ ^ f := by
       by_contra hle
-      have hq2 : 2 ≤ ℓ ^ f := two_le_pow_of h
+      have hq2 : 2 ≤ ℓ ^ f := UnitaryHigher.two_le_q h
       rcases (by omega : ℓ ^ f = 2 ∨ ℓ ^ f = 3) with hq | hq
       · rw [hq] at hpq
         exact h32 ⟨(Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hpq, hq⟩

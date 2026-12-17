@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CentDPull
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OStep1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 
 public section
 
@@ -101,10 +102,6 @@ theorem sec5c_cover_iso [Finite G] (hS : Asc82SchurU43) (hL : IsOm6Z2 L) (hodd :
     rw [← MonoidHom.ker_eq_bot_iff, hφ.ker_eq, hker]
   exact ⟨V, _, _, _, Q, hQ, φ, hφ, hinj, hφ.surjective⟩
 
-theorem sec5c_mem_of_isI4PlusIn {z : G} (hz : IsI4PlusIn L z) : z ∈ L := by
-  obtain ⟨-, K, hzK, hKle, -, -⟩ := id hz
-  exact (Subgroup.mem_inf.mp (hKle hzK)).1
-
 theorem sec5c_z_model [Finite G] {φ : ↥L →* omegaGroup hQ} (hL : IsOm6Z2 L) (hφ : IsCoverMap L φ)
     {z : G} (hz : IsI4PlusIn L z) (hzL : z ∈ L) :
     sec5cdPhi φ ⟨z, hzL⟩ * sec5cdPhi φ ⟨z, hzL⟩ = 1 ∧
@@ -119,7 +116,7 @@ theorem sec5c_exists_pair [Finite G] (hS : Asc82SchurU43) (hL : IsOm6Z2 L)
       K₁ ⊔ K₂ = twoRes (L ⊓ centralizer ({z} : Set G)) := by
   obtain ⟨V, _, _, _, Q, hQ, φ, hφ, hinj, hsurj⟩ := sec5c_cover_iso hS hL hodd
   have : Finite (OGroup Q) := sec5c_finite_ogroup
-  have hzL : z ∈ L := sec5c_mem_of_isI4PlusIn hz
+  have hzL : z ∈ L := IsI4PlusIn.mem hz
   obtain ⟨hztt, hzt4⟩ := sec5c_z_model hL hφ hz hzL
   let D : Om6Par Q (sec5cdPhi φ ⟨z, hzL⟩) :=
     Om6Par.mk' hQ hφ.finrank_eq hφ.quadSign_eq hztt hzt4

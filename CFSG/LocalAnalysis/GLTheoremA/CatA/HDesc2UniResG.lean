@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResF
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutModel
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerAbs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -41,29 +43,6 @@ theorem le_primeFormD_six (h : UnitaryFieldData 2 1 K)
     calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
       _ = 1 := by rw [hx3, e, inv_one, mul_one]
   exact key _ (by rw [← map_pow, hA a ha, map_one])
-
-omit [CharP K 2] [Finite K] in
-private theorem card_units_four (h : UnitaryFieldData 2 1 K) : Nat.card Kˣ = 3 := by
-  have := Nat.card_units K
-  rw [h.card] at this
-  simpa using this
-
-omit [CharP K 2] [Finite K] in
-private theorem units_pow_three_four (h : UnitaryFieldData 2 1 K) (u : Kˣ) : u ^ 3 = 1 := by
-  rw [← card_units_four h]
-  exact pow_card_eq_one'
-
-omit [CharP K 2] [Finite K] in
-private theorem norm_eq_one_four (h : UnitaryFieldData 2 1 K) (u : Kˣ) : h.norm (u : K) = 1 :=
-  (pow_succ_eq_one_iff_norm h u).mp (units_pow_three_four h u)
-
-omit [CharP K 2] [Finite K] in
-private theorem scalar_mulVec_six (z : Kˣ) (v : Fin 6 → K) :
-    ((GeneralLinearGroup.scalar (Fin 6) z : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *ᵥ v =
-      (z : K) • v := by
-  ext i
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply,
-    smul_eq_mul]
 
 omit [CharP K 2] [Finite K] in
 private theorem eq_zero_of_mulVec_eq_zero_six (g : GL (Fin 6) K) {v : Fin 6 → K}
@@ -120,7 +99,7 @@ private theorem exists_lift_group_six (h : UnitaryFieldData 2 1 K)
       rintro rfl
       rw [zero_smul] at hμ
       exact hw0 (eq_zero_of_mulVec_eq_zero_six _ hμ)
-    refine ⟨scalarU h 6 (Units.mk0 μ hμ0)⁻¹ (norm_eq_one_four h _) * X₀, (hmemE _).2 ⟨?_, ?_⟩, ?_⟩
+    refine ⟨scalarU h 6 (Units.mk0 μ hμ0)⁻¹ (StandardType.FrameRoute.frameRoutePortSU_norm_unit h _) * X₀, (hmemE _).2 ⟨?_, ?_⟩, ?_⟩
     · rw [map_mul, conjHom_scalarU (by norm_num) hne, one_mul]
       exact ha
     · rw [Subgroup.coe_mul, coe_scalarU, Units.val_mul, ← Matrix.mulVec_mulVec, hμ,
@@ -155,7 +134,7 @@ private theorem exists_orthonormal_eigenbasis_subgroup {ℓ f : ℕ} (h : Unitar
   classical
   have : NeZero 3 := ⟨by norm_num⟩
   obtain ⟨ζ, hζ⟩ :=
-    CFSG.RankThree.PartOne.KCUnitaryPlane.exists_primitiveRoot_of_dvd h Nat.prime_three h3q
+    RankThree.PartOne.KFU.exists_isPrimitiveRoot h Nat.prime_three h3q
   let g : E → Module.End K (Fin n → K) := fun X =>
     ((toLinU h n (X : primeFormUnitary h (idGram K n)) :
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K))
@@ -230,20 +209,6 @@ private theorem weight_eq_one_of_coord_ne_zero {ℓ f : ℕ} (h : UnitaryFieldDa
     exact sub_eq_zero.1 ((mul_eq_zero.1 e').resolve_right ht)
   exact h.bar.injective (by rw [hbar, map_one])
 
-private theorem exists_perm_zero_one {t₀ t₁ : Fin 6} (ht : t₀ ≠ t₁) :
-    ∃ π : Equiv.Perm (Fin 6), π 0 = t₀ ∧ π 1 = t₁ := by
-  obtain ⟨u, hu⟩ : ∃ u, u = Equiv.swap 0 t₀ t₁ := ⟨_, rfl⟩
-  have hu0 : u ≠ 0 := by
-    intro h0
-    apply ht
-    have e := congrArg (Equiv.swap 0 t₀) h0
-    rw [hu, Equiv.swap_apply_self, Equiv.swap_apply_left] at e
-    exact e.symm
-  refine ⟨Equiv.swap 0 t₀ * Equiv.swap 1 u, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (by decide) hu0.symm,
-      Equiv.swap_apply_left]
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left, hu, Equiv.swap_apply_self]
-
 omit [CharP K 2] in
 theorem exists_frame_six (h : UnitaryFieldData 2 1 K) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     {A : Subgroup (MulAut (primeFormP h (idGram K 6)))} (hA : IsElemAbelian 3 A)
@@ -261,7 +226,7 @@ theorem exists_frame_six (h : UnitaryFieldData 2 1 K) {ω : K} (hω : ω ^ 2 + �
   obtain ⟨E, hEA, hEw, hEcard, hEcomm, hE3⟩ := exists_lift_group_six h hA hAD hw0 hwA
   obtain ⟨b, μ, hb, hbμ⟩ := exists_orthonormal_eigenbasis_subgroup h (by norm_num) E hEcomm hE3
   obtain ⟨t₀, t₁, ht, ht₀, ht₁⟩ := exists_two_coord_ne_zero h hb hw0 hwiso
-  obtain ⟨π, hπ0, hπ1⟩ := exists_perm_zero_one ht
+  obtain ⟨π, hπ0, hπ1⟩ := Quasithin.B42Alt6.exists_perm_pair ht
   obtain ⟨b', hb'⟩ : ∃ b' : Module.Basis (Fin 6) K (Fin 6 → K), b' = b.reindex π.symm :=
     ⟨_, rfl⟩
   have hb'a : ∀ i, b' i = b (π i) := fun i => by
@@ -305,12 +270,12 @@ theorem exists_frame_six (h : UnitaryFieldData 2 1 K) {ω : K} (hω : ω ^ 2 + �
     apply Subtype.ext
     apply Subtype.ext
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine b'.ext fun i => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hμ'e X i, hμ'e Y i, hw i]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hμ'e X i, hμ'e Y i, hw i]
   have hΦbij : Function.Bijective Φ := by
     refine hΦinj.bijective_of_nat_card_le ?_
-    rw [Nat.card_fun, card_units_four h, Nat.card_fin, hEcard]
+    rw [Nat.card_fun, HardMathSupport.Dickson.Bal207.u62lb_card_units h, Nat.card_fin, hEcard]
     exact h81
   have hω0 : ω ≠ 0 := by
     rintro rfl
@@ -422,7 +387,7 @@ theorem goodSub_primeFormP_six (h : UnitaryFieldData 2 1 K)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hne : ¬ (6 = 3 ∧ 2 ^ 1 = 2) := by norm_num
   have hAD := le_primeFormD_six h (A := A) (fun a ha => hA.2 a ha)
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KCUnitaryPlane.exists_primitiveRoot_of_dvd h
+  obtain ⟨ζ, hζ⟩ := RankThree.PartOne.KFU.exists_isPrimitiveRoot h
     Nat.prime_three (by norm_num)
   have hζ3 : ζ ^ 3 = 1 := hζ.pow_eq_one
   have hζ1 : ζ ≠ 1 := hζ.ne_one (by norm_num)
@@ -440,7 +405,7 @@ theorem goodSub_primeFormP_six (h : UnitaryFieldData 2 1 K)
   obtain ⟨W, hW, hWiso, hWÂ⟩ := exists_isotropic_stable h hT₂2 hT₂ hT₂U hÂGU (by
     rintro _ ⟨X, hX, rfl⟩ t ht
     exact hT₂N X hX t ht)
-  have hscÂ : ∀ μ : Kˣ, scalarU h 6 μ (norm_eq_one_four h μ) ∈ Â := fun μ => by
+  have hscÂ : ∀ μ : Kˣ, scalarU h 6 μ (StandardType.FrameRoute.frameRoutePortSU_norm_unit h μ) ∈ Â := fun μ => by
     rw [hmemÂ, conjHom_scalarU (by norm_num) hne]
     exact one_mem A
   have hÂ3 : IsPGroup 3 ÂG := by
@@ -454,7 +419,7 @@ theorem goodSub_primeFormP_six (h : UnitaryFieldData 2 1 K)
       rw [← Subgroup.coe_pow, hz]
     apply Subtype.ext
     show (X : GL (Fin 6) K) ^ (3 ^ 2) = 1
-    rw [show (3 : ℕ) ^ 2 = 3 * 3 by norm_num, pow_mul, e, ← map_pow, units_pow_three_four h z,
+    rw [show (3 : ℕ) ^ 2 = 3 * 3 by norm_num, pow_mul, e, ← map_pow, HardMathSupport.Foote.E27.Uni.unit_cube h z,
       map_one]
   have hcard : 81 < Nat.card ÂG := by
     rw [Subgroup.card_map_of_injective (primeFormUnitary h (idGram K 6)).subtype_injective]
@@ -469,7 +434,7 @@ theorem goodSub_primeFormP_six (h : UnitaryFieldData 2 1 K)
       have hmem : (⟨_, hscÂ (Units.mk0 ζ hζ0)⟩ : Â) ∈ ψ.ker := by
         rw [MonoidHom.mem_ker]
         exact Subtype.ext (conjHom_scalarU (by norm_num) hne (Units.mk0 ζ hζ0)
-          (norm_eq_one_four h _))
+          (StandardType.FrameRoute.frameRoutePortSU_norm_unit h _))
       rw [hbot, Subgroup.mem_bot] at hmem
       have e := congrArg (fun X : Â => (((X : primeFormUnitary h (idGram K 6)) : GL (Fin 6) K) :
         Matrix (Fin 6) (Fin 6) K) 0 0) hmem

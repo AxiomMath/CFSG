@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGWeylCartan
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrCoxOrder
 import CFSG.LocalAnalysis.StandardType.GGSecFiveCoxTriplePair
 import CFSG.LocalAnalysis.StandardType.GGKGPosRootPairs
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG.LieType.RootSystem
 open CFSG.LieType.Steinberg.OfCartan
-
-private theorem ggWeylTriAux_conj_simple_sq {ι : Type} (M : CoxeterMatrix ι) (w : M.Group) (i : ι) :
-    (w * M.simple i * w⁻¹) ^ 2 = 1 := by
-  rw [conj_pow, show M.simple i ^ 2 = 1 from M.toCoxeterSystem.simple_sq i, mul_one,
-    mul_inv_cancel]
 
 private theorem ggWeylTriAux_symmetrizer_eq {ι : Type} [Fintype ι] [DecidableEq ι]
     {C : Matrix ι ι ℤ} (hC : TauCeti.IsFiniteType C)
@@ -298,7 +294,7 @@ theorem ggWeyl_triple_of_pairwise_noncomm {ι : Type} {M : CoxeterMatrix ι}
       have hT₁ : CoxTriple.coxRefl hC g₁ i₁ = t₁ := by rw [ht₁eq]; rfl
       have hT₂ : CoxTriple.coxRefl hC g₂ i₂ = t₂ := by rw [ht₂eq]; rfl
       have ht₁sq : t₁ * t₁ = 1 := by
-        have h := ggWeylTriAux_conj_simple_sq (coxeterMatrix hC) g₁ i₁
+        have h := conj_simple_sq (coxeterMatrix hC) g₁ i₁
         rw [ht₁eq]
         simpa [pow_two] using h
       have hinv₁ : t₁⁻¹ = t₁ := inv_eq_of_mul_eq_one_right ht₁sq

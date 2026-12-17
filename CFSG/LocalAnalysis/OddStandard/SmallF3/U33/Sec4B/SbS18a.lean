@@ -27,7 +27,7 @@ theorem l18_OK_normal :
 omit [Finite G] in
 theorem l18_OK_pgroup : IsPGroup 2 (ctxOK t tau x₁ x₂ rho) := by
   unfold ctxOK
-  exact isPGroup_pCoreOf (ctxK t tau x₁ x₂ rho)
+  exact LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf (ctxK t tau x₁ x₂ rho)
 
 omit [Finite G] in
 theorem l18_le_OK {N : Subgroup G} (hN : NormalIn N (ctxK t tau x₁ x₂ rho))

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFLWTree
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l6w3_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
-    ((ZMod.natCast_eq_zero_iff 2 p).mp h))
 
 private theorem l6w3_comm_iff_sq {G : Type*} [Group G] {s t : G} (hss : s * s = 1)
     (htt : t * t = 1) : s * t = t * s ↔ (s * t) ^ 2 = 1 := by
@@ -63,7 +59,7 @@ private theorem l6w3_eq_of_pairing_ne {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {
     (φ ψ : Module.Dual (ZMod p) T) (hs : ∀ v, s v = v - φ v • x)
     (ht : ∀ v, t v = v - ψ v • y) (hφx : φ x = 2) (hψy : ψ y = 2)
     (hE : ∀ v, (ψ v * φ y) • x = (φ v * ψ x) • y) (hφy : φ y ≠ 0) : s = t := by
-  have h2ne : (2 : ZMod p) ≠ 0 := l6w3_two_ne_zero hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hx : x ≠ 0 := fun h0 => by rw [h0, map_zero] at hφx; exact h2ne hφx.symm
   have hy : y ≠ 0 := fun h0 => by rw [h0, map_zero] at hψy; exact h2ne hψy.symm
   have hψv0 : ψ ((2⁻¹ : ZMod p) • y) = 1 := by
@@ -129,7 +125,7 @@ private theorem l6w3_one_sided_pow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {T :
     (hr : ∀ v, r v = v - φ v • x) (hs : ∀ v, s v = v - ψ v • y)
     (hφx : φ x = 2) (hψy : ψ y = 2) (hφy : φ y = 0) (hψx : ψ x ≠ 0) :
     (s * r) ^ 3 ≠ 1 ∧ (s * r) ^ 4 ≠ 1 := by
-  have h2ne : (2 : ZMod p) ≠ 0 := l6w3_two_ne_zero hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hy : y ≠ 0 := fun h0 => by rw [h0, map_zero] at hψy; exact h2ne hψy.symm
   have hkey : ∀ v, ((s * r) ^ 2) v = v - (ψ x * φ v) • y :=
     l6w3_prod_sq_apply r s x y φ ψ hr hs hφx hψy hφy

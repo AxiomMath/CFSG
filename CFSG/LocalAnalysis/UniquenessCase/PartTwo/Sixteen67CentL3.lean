@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67CentTransport
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3L
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReducePSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -88,7 +90,7 @@ theorem isCyclic_and_card_centralizer_of_lieModel_psl {J : Type} [Group J] [Fini
       have hsub : centralizer ({e'.symm (e' x)} : Set J) = centralizer ({x} : Set J) := by
         rw [MulEquiv.symm_apply_apply e' x]
       exact hsub ▸ h
-    · have h := card_centralizer_singleton_mulEquiv e'.symm (e' x)
+    · have h := card_centralizer_equiv e'.symm (e' x)
       simp only [MulEquiv.symm_apply_apply] at h
       rw [h, hcardSL, hK]
   · exact absurd h (by decide)

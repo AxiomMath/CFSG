@@ -50,20 +50,6 @@ private theorem exists_perm_of_memberPerm_of_conj (hn : 5 ≤ n)
   subst hα'
   exact TL4.Mdl117.beta_zBar_of_map_eq hn he
 
-private theorem exists_vec_of_permQ_eq {β₁ : MulAut ↥(TL4.Mdl117.GBar n)}
-    (hβ₁ : ∀ g : ↥(TL4.Mdl117.GBar n),
-      permQ n ((β₁ g : ↥(TL4.Mdl117.GBar n)) : AEQ n) = permQ n (g : AEQ n))
-    (g : ↥(TL4.Mdl117.GBar n)) :
-    ∃ v : Fin n → ZMod 2, ∑ i, v i = 0 ∧
-      ((β₁ g : ↥(TL4.Mdl117.GBar n)) : AEQ n) = (g : AEQ n) * mkQ n (ofVec v) := by
-  have hyG : (g : AEQ n)⁻¹ * ((β₁ g : ↥(TL4.Mdl117.GBar n)) : AEQ n) ∈ TL4.Mdl117.GBar n :=
-    Subgroup.mul_mem _ (Subgroup.inv_mem _ g.2) (β₁ g).2
-  have hp : permQ n ((g : AEQ n)⁻¹ * ((β₁ g : ↥(TL4.Mdl117.GBar n)) : AEQ n)) = 1 := by
-    rw [map_mul, map_inv, hβ₁, inv_mul_cancel]
-  obtain ⟨v, hv, hyv⟩ := TL4.Mdl117.exists_vec_of_permQ_eq_one hyG hp
-  refine ⟨v, hv, ?_⟩
-  rw [← hyv, mul_inv_cancel_left]
-
 private theorem model117At_of_conj (hn5 : 5 ≤ n)
     (hAut : ∀ β : MulAut ↥(TL4.aeModel n), TL4.Mdl117.MemberPerm β →
       ∃ σ : Equiv.Perm (Fin n), MulAut.conjNormal σ = autAlt hn5 β) : Model117At n := by
@@ -200,40 +186,40 @@ open CFSG.ClassicalInvolution.Q3.AE
 open CFSG.ComponentClassification.CatalogueSchreierAlternating
 open CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix
 
-private theorem exists_stable_of_support_card_three : ∀ g : Perm (Fin 6), g.support.card = 3 →
+private theorem exists_stable_of_support_card_three : ∀ g : Perm (Fin 6), g.supportFinset.card = 3 →
     ∃ α : Finset (Fin 6), α.card = 4 ∧ ∀ x, x ∈ α ↔ g x ∈ α := by
   decide +kernel
 
 private theorem support_card_three_of_stable : ∀ g : Perm (Fin 6), g ^ 3 = 1 → g ≠ 1 →
-    ∀ α : Finset (Fin 6), α.card = 4 → (∀ x, x ∈ α ↔ g x ∈ α) → g.support.card = 3 := by
+    ∀ α : Finset (Fin 6), α.card = 4 → (∀ x, x ∈ α ↔ g x ∈ α) → g.supportFinset.card = 3 := by
   decide +kernel
 
 private theorem card_threeCycles_six :
-    Nat.card {a : alternatingGroup (Fin 6) // (a : Perm (Fin 6)).support.card = 3} = 40 := by
+    Nat.card {a : alternatingGroup (Fin 6) // (a : Perm (Fin 6)).supportFinset.card = 3} = 40 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
-private theorem x_support : ((x : alternatingGroup (Fin 6)) : Perm (Fin 6)).support.card = 3 := by
+private theorem x_support : ((x : alternatingGroup (Fin 6)) : Perm (Fin 6)).supportFinset.card = 3 := by
   decide +kernel
 
 private abbrev TPairs : Type :=
   {p : alternatingGroup (Fin 6) × alternatingGroup (Fin 6) //
-    (p.1 : Perm (Fin 6)).support.card = 3 ∧ SecondImage p.1 p.2}
+    (p.1 : Perm (Fin 6)).supportFinset.card = 3 ∧ SecondImage p.1 p.2}
 
 private theorem firstImage_of_support_card_three {a : alternatingGroup (Fin 6)}
-    (ha : (a : Perm (Fin 6)).support.card = 3) : FirstImage a := by
+    (ha : (a : Perm (Fin 6)).supportFinset.card = 3) : FirstImage a := by
   rw [firstImage_iff_order, ← Subgroup.orderOf_coe]
-  exact (card_support_eq_three_iff.mp ha).orderOf
+  exact (card_supportFinset_eq_three_iff.mp ha).orderOf
 
 private theorem card_tPairs : Nat.card TPairs = 720 := by
-  let e : TPairs ≃ (a : {a : alternatingGroup (Fin 6) // (a : Perm (Fin 6)).support.card = 3}) ×
+  let e : TPairs ≃ (a : {a : alternatingGroup (Fin 6) // (a : Perm (Fin 6)).supportFinset.card = 3}) ×
       {b : alternatingGroup (Fin 6) // SecondImage a.1 b} :=
     { toFun := fun p => ⟨⟨p.1.1, p.2.1⟩, ⟨p.1.2, p.2.2⟩⟩
       invFun := fun q => ⟨(q.1.1, q.2.1), q.1.2, q.2.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_sigma]
-  have h18 : ∀ a : {a : alternatingGroup (Fin 6) // (a : Perm (Fin 6)).support.card = 3},
+  have h18 : ∀ a : {a : alternatingGroup (Fin 6) // (a : Perm (Fin 6)).supportFinset.card = 3},
       Nat.card {b : alternatingGroup (Fin 6) // SecondImage a.1 b} = 18 :=
     fun a => secondImage_card a.1 (firstImage_of_support_card_three a.2)
   simp only [h18, Finset.sum_const, Finset.card_univ, smul_eq_mul]
@@ -248,13 +234,13 @@ private theorem secondImage_xy : SecondImage x y :=
   (secondImage_iff_orders x y).mpr ⟨y_order, xy_order, commutator_order⟩
 
 private theorem support_card_conjNormal (σ : Perm (Fin 6)) {a : alternatingGroup (Fin 6)}
-    (h : (a : Perm (Fin 6)).support.card = 3) :
-    ((MulAut.conjNormal σ a : alternatingGroup (Fin 6)) : Perm (Fin 6)).support.card = 3 := by
-  rw [MulAut.conjNormal_apply, support_conj, Finset.card_map]
+    (h : (a : Perm (Fin 6)).supportFinset.card = 3) :
+    ((MulAut.conjNormal σ a : alternatingGroup (Fin 6)) : Perm (Fin 6)).supportFinset.card = 3 := by
+  rw [MulAut.conjNormal_apply, supportFinset_conj, Finset.card_map]
   exact h
 
 private theorem exists_conjNormal_of_support_card_three (φ : MulAut (alternatingGroup (Fin 6)))
-    (h3 : ((φ x : alternatingGroup (Fin 6)) : Perm (Fin 6)).support.card = 3) :
+    (h3 : ((φ x : alternatingGroup (Fin 6)) : Perm (Fin 6)).supportFinset.card = 3) :
     ∃ σ : Perm (Fin 6), MulAut.conjNormal σ = φ := by
   let f : Perm (Fin 6) → TPairs := fun σ =>
     ⟨(MulAut.conjNormal σ x, MulAut.conjNormal σ y),
@@ -283,7 +269,7 @@ private theorem exists_conjNormal_of_support_card_three (φ : MulAut (alternatin
 
 private theorem support_card_autAlt_x {β : MulAut ↥(TL4.aeModel 6)}
     (hβ : TL4.Mdl117.MemberPerm β) :
-    ((autAlt (by norm_num : 5 ≤ 6) β x : alternatingGroup (Fin 6)) : Perm (Fin 6)).support.card =
+    ((autAlt (by norm_num : 5 ≤ 6) β x : alternatingGroup (Fin 6)) : Perm (Fin 6)).supportFinset.card =
       3 := by
   set φ := autAlt (by norm_num : 5 ≤ 6) β
   obtain ⟨α, hα, hxα⟩ := exists_stable_of_support_card_three _ x_support

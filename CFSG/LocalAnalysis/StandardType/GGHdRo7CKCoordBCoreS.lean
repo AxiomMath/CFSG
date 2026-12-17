@@ -93,7 +93,7 @@ private theorem hdRo7CKCoordAux_spPull_commutator_eq
       CFSG.RankThree.PartOne.spPull (F.tor c)
         (ChoiceTwo.phi3 (GaloisField 2 1))⁆ =
       CFSG.RankThree.PartOne.spPull (F.tor c) (ChoiceTwo.phi3 (GaloisField 2 1)) :=
-    LayerFacts.ggCommutator_eq_of_isQuasisimple hq
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   refine le_antisymm ?_ ?_
   · have h := SevSpNs.commutator_le_spPull (x := F.tor c)
       (h := ChoiceTwo.phi3 (GaloisField 2 1))
@@ -206,11 +206,7 @@ private theorem hdRo7CKCoordAux_spPull_label_transport
         ⧸ Subgroup.center
           ↥(H.map (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj m K))) :=
     QuotientGroup.congr _ _ e hc
-  exact ggHasLabel_of_mulEquiv e'.symm h
-
-private theorem hdRo7CKCoordAux_ggMultBlockA_lab {r nf : ℕ} (h : 2 ≤ r) :
-    (ggMultBlockA r nf 2).lab = ⟨.twA, r, nf⟩ := by
-  simp [ggMultBlockA, h]
+  exact ggTP_hasLabel_of_mulEquiv e'.symm h
 
 private theorem hdRo7CKCoordAux_spPull_hasLabel
     {L : Type} [Field L] [Algebra (GaloisField 2 1) L] [Module.Finite (GaloisField 2 1) L]
@@ -238,7 +234,7 @@ private theorem hdRo7CKCoordAux_spPull_hasLabel
     have hs : 2 ≤ (F.suppSet c).card - 1 := by omega
     rw [ggK1CCo_kindOrbit]
     all_goals first
-      | exact hdRo7CKCoordAux_ggMultBlockA_lab (r := (F.suppSet c).card - 1) (nf := 1) hs
+      | exact ggTUClA_blockA_lab_two (k := (F.suppSet c).card - 1) (n := 1) hs
       | omega
   rw [horbit] at hlab
   exact hdRo7CKCoordAux_spPull_label_transport (m := m) (H :=
@@ -264,7 +260,7 @@ theorem hdRo7CKCoordAux_supported_false_core
   ·
     have hq : CFSG.IsQuasisimple ↥J' :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J').1 hJ'.2.2
-    have hperf : ⁅J', J'⁆ = J' := LayerFacts.ggCommutator_eq_of_isQuasisimple hq
+    have hperf : ⁅J', J'⁆ = J' := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
     have hK : Nat.card (GaloisField 2 1) = 2 := by
       simpa using CFSG.LieType.Catalog.card_galoisField 2 1 (by norm_num)
     have hJfixed : J' ≤ CFSG.RankThree.PartOne.spFixedFactor (F.tor c) :=

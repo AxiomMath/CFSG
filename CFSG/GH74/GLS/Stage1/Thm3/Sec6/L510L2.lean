@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.OuterStruct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,10 +14,6 @@ open scoped commutatorElement
 section L2Level
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
-
-theorem l510_mul_self_of_orderOf_two {X : Type} [Group X] {a : X} (h : orderOf a = 2) : a * a = 1 := by
-  have := pow_orderOf_eq_one a
-  rwa [h, sq] at this
 
 theorem l2_exists_Rm
     (h : L2Field F) (e : K ≃* L2 F) (M : Subgroup (MulAut K)) (hM : IsPGroup 2 ↥M) (P₀ : Sylow 2 K)
@@ -132,7 +130,7 @@ theorem l2_exists_Rm
         have hle : N.P ⊔ Rm ≤ (N.P ⊔ Rm).comap (MulAut.conj a⁻¹).toMonoidHom := by
           refine sup_le (fun p hp => ?_) (fun r hr => ?_)
           · have h1 : a⁻¹ * p * a⁻¹⁻¹ ∈ N.P := conj_mem_P N ((N.T : Subgroup (MulAut K)).inv_mem haT) hp
-            exact mem_sup_left (by simpa [MulAut.conj_apply] using h1)
+            exact Subgroup.mem_sup_left (by simpa [MulAut.conj_apply] using h1)
           · have hr' : r ∈ N.R := hRmR hr
             have hc : ⁅da⁻¹, r⁆ ∈ N.P := by
               have := N.P.inv_mem (hcommP r hr' da⁻¹ (N.Pt.inv_mem hda))
@@ -159,7 +157,7 @@ theorem l2_exists_Rm
       ∃ p ∈ N.P, ∃ r ∈ Rm, orderOf r = 2 ∧ x = p * r := by
     intro x hxM hx2 hxf
     obtain ⟨d, hd, r, hr, hxeq⟩ := hdec x hxM
-    have hxx : x * x = 1 := l510_mul_self_of_orderOf_two hx2
+    have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2
     have hfp : fieldProj e' x = fieldProj e' r := by
       rw [hxeq, map_mul, (mem_innDiagSub_iff e' d).1 (hPtd hd), one_mul]
     have hr1 : r ≠ 1 := by
@@ -209,8 +207,8 @@ theorem l2_exists_Rm
     have hr1 : r ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hr2; omega
     have hr₁1 : r₁ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hr₁2; omega
     have hrr : r = r₁ :=
-      R_unique_involution N (hRmR hr) (hRmR hr₁) hr1 hr₁1 (l510_mul_self_of_orderOf_two hr2)
-        (l510_mul_self_of_orderOf_two hr₁2)
+      R_unique_involution N (hRmR hr) (hRmR hr₁) hr1 hr₁1 (mul_self_eq_one_of_orderOf_eq_two hr2)
+        (mul_self_eq_one_of_orderOf_eq_two hr₁2)
     exact ⟨p, by rw [hDP]; exact hp, by rw [hxeq, hrr]⟩
 
 end L2Level

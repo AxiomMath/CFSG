@@ -412,12 +412,6 @@ theorem restrictParam_zero_mulSingle_succ (k : Fin r) (x : Fˣ) :
   rw [restrictParam_apply, Fin.succAbove_zero, Pi.mulSingle_apply, Pi.mulSingle_apply]
   simp only [Fin.succ_inj]
 
-theorem liftParam_id (u : Fin r → Fˣ) :
-    SymplecticPilot.liftParam (RingHom.id F) u = u := by
-  funext i
-  ext
-  simp [SymplecticPilot.liftParam]
-
 theorem snocOneParam_mulSingle (k : Fin r) (x : Fˣ) :
     snocOneParam F r (Pi.mulSingle k x) = Pi.mulSingle k.castSucc x := by
   funext i

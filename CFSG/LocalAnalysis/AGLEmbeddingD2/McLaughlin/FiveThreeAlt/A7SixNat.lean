@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.AltSevenA1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_move_fixV_pCoreOf (hV : ∀ v : V, v ^ 2 = 1)
     calc x * q = (x * q * x⁻¹ * q⁻¹) * q * x := by group
       _ = q * x := by rw [h3]; group
   have hAn : A ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-    le_normalizer_of_conj fun a ha l hl => hLn a (hAH ha) l hl
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha l hl => hLn a (hAH ha) l hl
   have hsq : ∀ x ∈ H, x ^ 2 ∈ L := by
     intro x hx
     obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup hAn (hHA hx)
@@ -133,7 +134,7 @@ theorem exists_naturalOn_or_four_ne (hGF : GF2EightFive) (hX : GNSetting X T)
     rintro _ ⟨q, hq, rfl⟩ _ ⟨l, hl, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp (hAN hq) l).mp hl
     exact ⟨_, this, by simp⟩
-  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := le_normalizer_of_conj hA1n
+  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hA1n
   have hHN : H ≤ Subgroup.normalizer (L1 : Set _) := sup_le Subgroup.le_normalizer hA1N
   have hLn : ∀ h ∈ H, ∀ l ∈ L1, h * l * h⁻¹ ∈ L1 :=
     fun h hh l hl => (Subgroup.mem_normalizer_iff.mp (hHN hh) l).mp hl

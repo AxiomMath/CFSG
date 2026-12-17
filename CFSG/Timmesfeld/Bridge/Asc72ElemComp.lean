@@ -11,10 +11,6 @@ open CFSG.Open (IsElemAbelian)
 
 variable {G : Type} [Group G] {D : Set G}
 
-theorem commute_of_mem_isElemAbelian {E : Subgroup G} (h : IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : Commute a b :=
-  congrArg Subtype.val (h.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem commute_of_reach_of_elemAbelian
     (hE : ∀ d ∈ D, IsElemAbelian 2 (Subgroup.closure {e | e ∈ D ∧ Commute e d}))
     {x y : G} (hx : x ∈ D) (h : Reach D x y) : Commute x y := by
@@ -83,7 +79,7 @@ theorem false_of_nonSimple_minimalNormal (hS : Setup G D)
       rw [hdinv]
       group
     refine ⟨hmem, ?_, heq⟩
-    rw [commute_iff_mul_sq_eq_one (hS.oddT.mul_self_eq_one hmem) hdd, heq,
+    rw [commute_iff_sq_eq_one (hS.oddT.mul_self_eq_one hmem) hdd, heq,
       (hcomm_ij hx hy).mul_pow, pow_two x, pow_two (d * x * d⁻¹), hxx, hyy, one_mul]
   have key : ∀ x ∈ W.S i, x * x = 1 → ∀ x' ∈ W.S i, x' * x' = 1 → Commute x x' := by
     intro x hx hxx x' hx' hx'x'

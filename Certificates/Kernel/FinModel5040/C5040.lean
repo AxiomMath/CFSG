@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.FinModel5040.Chk5040
 public import CFSG.GH74.GLS.C3.Layer2.FinModelFactsDataBase
 public import CFSG.Certificates.Kernel.Misc.A7NatSound
+import CFSG.Init.Core
 
 public section
 
@@ -39,7 +40,7 @@ theorem exK_code (hm : m ≤ 32) (L : List (Equiv.Perm (Fin m))) (σ : Equiv.Per
 
 theorem invoK_code (hm : m ≤ 32) (σ : Equiv.Perm (Fin m)) :
     invoK m (code σ) = true ↔ σ * σ = 1 ∧ σ ≠ 1 := by
-  rw [invoK, andB_iff, notB_iff, code_mul hm, code_one, beq_iff, beq_iff, code_eq_iff hm,
+  rw [invoK, andB_iff, notB_iff, code_mul hm, code_one, CFSG.beq_eq_true, CFSG.beq_eq_true, code_eq_iff hm,
     code_eq_iff hm]
 
 theorem cnt_code (hm : m ≤ 32) (L : List (Equiv.Perm (Fin m))) (y : Equiv.Perm (Fin m)) :
@@ -67,12 +68,12 @@ theorem facts_of (n : ℕ) [NeZero n] (hm : n + 4 ≤ 32) (a x g1 g2 : ℕ) (t :
   subst ha hx
   rw [andB_iff, andB_iff, andB_iff, andB_iff] at h
   obtain ⟨hb, ho, hn, hc, he⟩ := h
-  simp only [baseK, oddK, centK, andB_iff, notB_iff, impB_iff, orB_iff, letB_eq, memL_iff,
-    mem_map_code hm, code_mul hm, code_inv hm, code_one, conj_code hm, beq_iff, code_eq_iff hm,
+  simp only [baseK, oddK, centK, andB_iff, notB_iff, impB_iff, orB_iff, CFSG.KC.Misc.E6Std.letB_eq', memL_iff,
+    mem_map_code hm, code_mul hm, code_inv hm, code_one, conj_code hm, CFSG.beq_eq_true, code_eq_iff hm,
     allL_map, anyL_map, movK_code hm, invoK_code hm, cnt_code hm] at hb ho hc
   simp only [etaK, andB_iff, memL_iff, mem_map_code hm, List.mem_map] at he
   obtain ⟨⟨ha0, ⟨p1, hp1, rfl⟩, ⟨p2, hp2, rfl⟩⟩, hu1, hu2, hu3, hpr⟩ := he
-  simp only [letB_eq, andB_iff, code_mul hm, invoK_code hm, exK_code hm, beq_iff, allL_map, pairK,
+  simp only [CFSG.KC.Misc.E6Std.letB_eq', andB_iff, code_mul hm, invoK_code hm, exK_code hm, CFSG.beq_eq_true, allL_map, pairK,
     orB_iff, notB_iff, movK_code hm] at hu1 hu2 hu3 hpr
   obtain ⟨hsq, hnot, hnorm⟩ := hb
   refine ⟨hsq, hnot, hnorm, fun p hp h1 h2 => (ho p hp h1).1 h2, fun p hp h1 => (ho p hp h1).2,

@@ -11,9 +11,6 @@ open Subgroup CFSG.EvenSporadicStandard.TwoHS CFSG.EvenSporadicStandard.HNRecog.
 
 variable {G : Type} [Group G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6} {R0 F : Subgroup G}
 
-private theorem qm_tv : qm tv = 1 := by
-  decide +kernel
-
 theorem Setting25.not_isConj_t_z [Finite G] (h : Setting25 G t z z₁ ι zv R0 F)
     (hX : ∀ v, IsConj t (coordElt ι v) ↔ qm v = 1) : ¬ IsConj t z := by
   rw [← h.coord_z, hX zv, h.hD2.qm_zv]

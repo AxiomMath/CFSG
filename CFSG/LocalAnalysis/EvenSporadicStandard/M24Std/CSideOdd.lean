@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CSideBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -95,11 +96,6 @@ theorem fusionOddCore_eq_ker {P Q : Type*} [Group P] [Group Q] (φ : P →* Q)
     exact this
   · exact le_sSup ⟨inferInstance, hodd⟩
 
-theorem natCard_eq_of_surjective {M N : Type*} [Group M] [Group N] (f : M →* N)
-    (hf : Function.Surjective f) : Nat.card M = Nat.card N * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-
 namespace CSide
 
 variable {G : Type} [Group G] [Finite G] {L A C : Subgroup G} {z : G}
@@ -140,7 +136,7 @@ theorem exists_hom_centralizer (h : Setup L A C z) (σ : egNL L A →* Equiv.Per
   have hΨ'mem : ∀ x, Ψ' x ∈ centralizer ({zt h} : Set (egQD C)) := by
     intro x
     rw [centralizer_quot_eq h]
-    exact mul_mem (mem_sup_left ⟨x.1, rfl⟩) (mem_sup_right x.2.2)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x.1, rfl⟩) (Subgroup.mem_sup_right x.2.2)
   let Ψ : egNL L A × T →* ↥(centralizer ({zt h} : Set (egQD C))) :=
     Ψ'.codRestrict _ hΨ'mem
   have hΨ_apply : ∀ n t, (Ψ (n, t) : egQD C) = psi h n * (t : egQD C) := fun n t => rfl
@@ -218,9 +214,9 @@ theorem exists_hom_centralizer (h : Setup L A C z) (σ : egNL L A →* Equiv.Per
     rw [hφΨ]
     exact Prod.ext (by simpa [φ0] using ht) (by simpa [φ0] using hn)
   refine ⟨φ, hφsurj, ?_⟩
-  have c1 := natCard_eq_of_surjective σ hσ
-  have c2 := natCard_eq_of_surjective Ψ hΨsurj
-  have c3 := natCard_eq_of_surjective φ hφsurj
+  have c1 := card_eq_mul_card_ker σ hσ
+  have c2 := card_eq_mul_card_ker Ψ hΨsurj
+  have c3 := card_eq_mul_card_ker φ hφsurj
   rw [Nat.card_prod, hTcard, c1, hk, hkerΨcard] at c2
   rw [Nat.card_prod, hZ2card] at c3
   have h6 : Nat.card (Equiv.Perm (Fin 6)) = 720 := by

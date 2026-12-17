@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Malle.Coordinator.CaseTwoSieve
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4SocleFacts
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 import CFSG.LieType.Ree.LargeReeInvolutionFusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,37 +12,6 @@ namespace CFSG.HardMathSupport.Malle.LocalAction
 
 open CFSG.AGLEmbedding CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Ree CFSG.LieType.Ree.LargeReeInvolution CFSG.LieType.Ree.ReeTag
-
-theorem card_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun g => ⟨e.symm g.1, ?_⟩
-      invFun := fun g => ⟨e g.1, ?_⟩
-      left_inv := fun g => Subtype.ext (by simp)
-      right_inv := fun g => Subtype.ext (by simp) }
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    simpa using h.eq
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (commute_iff_eq _ _).mpr (by simpa using congrArg e h.eq)
-
-theorem card_centralizer_subtype_eq_card_inf {G : Type*} [Group G] (Γ : Subgroup G) (s : Γ) :
-    Nat.card (Subgroup.centralizer ({s} : Set Γ)) =
-      Nat.card (Γ ⊓ Subgroup.centralizer ({(s : G)} : Set G) : Subgroup G) := by
-  refine Nat.card_congr
-    { toFun := fun g => ⟨(g.1 : G), g.1.2, ?_⟩
-      invFun := fun g => ⟨⟨g.1, (Subgroup.mem_inf.1 g.2).1⟩, ?_⟩
-      left_inv := fun g => Subtype.ext (Subtype.ext rfl)
-      right_inv := fun g => Subtype.ext rfl }
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    exact Subgroup.mem_centralizer_singleton_iff.2
-      ((commute_iff_eq _ _).mpr (by simpa using congrArg Subtype.val h.eq))
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 g.2).2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext h
 
 theorem not_fifteen_dvd_centralizer_orders :
     ¬ 15 ∣ (2 ^ (2 * 2 + 1)) ^ 12 * (2 ^ (2 * 2 + 1) - 1) * ((2 ^ (2 * 2 + 1)) ^ 2 + 1) ∧
@@ -61,7 +31,7 @@ theorem not_fifteen_dvd_card_centralizer_reeGamma
       Nat.card (F4.reeGamma F 2 ⊓ Subgroup.centralizer {s₀} : Subgroup (ModGL F4.tag F)) =
         Nat.card (Subgroup.centralizer ({s} : Set (F4.reeGamma F 2))) := by
     intro s₀ x hx hxs
-    rw [card_centralizer_subtype_eq_card_inf, ← hxs]
+    rw [card_centralizer_subgroup, ← hxs]
     exact card_inf_centralizer_conj hx
   rcases (large_Ree_every_involution_fuses 2 (by norm_num) F hF).1 s s.2 hs2 hs1' with
     ⟨x, hx, hxs⟩ | ⟨x, hx, hxs⟩

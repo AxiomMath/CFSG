@@ -26,21 +26,12 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P720Top2
 public import CFSG.GH74.GLS.C3.Layer1.St1RigTop
 public import CFSG.GH74.GLS.C3.Layer1.Th2L625c2
 public import CFSG.GH74.GLS.IVK.KI2
-public import CFSG.GH74.GLS.IVK.LiftedProofs
-public import CFSG.GH74.GLS.IVK.LiftedProofs3
-public import CFSG.GH74.GLS.IVK.LiftedProofs4
-public import CFSG.GH74.GLS.IVK.LiftedProofs5
-public import CFSG.GH74.GLS.IVK.LiftedProofs6
-public import CFSG.GH74.GLS.IVK.LiftedProofs7
-public import CFSG.GH74.GLS.IVK.LiftedProofsSec7
 public import CFSG.GH74.GLS.IVK.Proofs2.LocalUnbalancing
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Lem55Even
-public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Ext
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812LyStarThm
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L121Coprime
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L126Cov1
-public import CFSG.GH74.GLS.Stage2.Final.Thm4.Statements
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Final
 public import CFSG.GH74.GLS.Stage4.T2LeafC
 public import CFSG.GH74.GLS.Stage4.T2OddAut
@@ -51,7 +42,6 @@ public import CFSG.GroupTheory.ThompsonIsomorphism
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.Steinberg.CentralExt.GriessTriality
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
@@ -125,7 +115,7 @@ theorem stage2Four_of
     (hEC : Stage2.Final.ECInter)
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     : S_stage2Four_Std :=
-  Stage2.Final.s_stage2Four_Std_of_stage12 (Uniqueness.SU.SU13.s_noTwoAnNineTen_of_ki8bc Uniqueness.SU.K.ki8b Uniqueness.SU.K.ki8c)
+  CFSG.GH74.GLS.Stage2.Final.s_stage2Four_Std_of_stage1 (Uniqueness.SU.SU13.s_noTwoAnNineTen_of_ki8bc Uniqueness.SU.K.ki8b Uniqueness.SU.K.ki8c)
     (ClassicalLeaves.toFacts ⟨hEC⟩)
     (L.stage1.stage1_out_four_of hRG) (L.stage2.main hcov hGA)
 

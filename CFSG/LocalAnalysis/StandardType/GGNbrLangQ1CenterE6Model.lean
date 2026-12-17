@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.StandardType.E6GraphNoneStepTwo
 public import CFSG.GroupTheory.ConjKerCenter
 public import CFSG.LieType.Chevalley.SingleEdgePerfect
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -52,7 +53,7 @@ theorem centerPrime_actor_supplier
       LargeEvenMarking J (fun _ _ _ I _ θJ => GGAutsInduceOn A J θJ I) := by
   classical
   have hconjinj : Function.Injective (MulAut.conj : C →* MulAut C) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   obtain ⟨ρ, hρinj, hρran, hρint, hρconj⟩ := exists_inner_model_action hZ ψ hψinj hInn
   have hρmodel : ρ.range ≤ S.D.model := by
     rintro _ ⟨a, rfl⟩
@@ -118,7 +119,7 @@ theorem q1CenterE6Model_split_holds
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   have hconjinj : Function.Injective
       (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   have hD : ∀ c : Fin Tag.E6.rank → Kˣ,
       AutSt.e6DiagHom K c = rootDiagAutHom .E6 K c := fun c =>
     (KGE6.rootDiagAutHom_eq_exactNormalAut c).symm
@@ -192,7 +193,7 @@ theorem q1CenterE6Model_twist_holds
     exact center_graphFixedRootGroup_eq_bot σ.surjective
   have hconjinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   have hInn : A ≤ twistedE6Inn K σ := by
     intro a ha
     exact ggE0_twE6_mem_inn_of_pow hn hK hσ hp hsh (hAI ha) (hA.2 a ha)

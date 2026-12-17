@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1BorelTorus
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem323
 public import CFSG.Quasithin.H13.VolIA36
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open scoped Pointwise
-
-private theorem mem_fixV_zpowers_of_apply_eq {M : Type*} [CommGroup M] {f : MulAut M} {w : M}
-    (h : f w = w) : w ∈ fixV (Subgroup.zpowers f) :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply.2 h
 
 section TildeAction
 
@@ -198,7 +195,7 @@ theorem fixed_tilde_eq (hUab : IsElemAbelian 2 U) (hUZ : U ≤ Subgroup.normaliz
     apply Subtype.ext
     rw [tildeRes_apply, tildeRes_apply]
     exact secMk_eq_secMk_iff.mpr hfix
-  have h1 := B1.traceY_of_mem_fixV hW2 hY (mem_fixV_zpowers_of_apply_eq hdu)
+  have h1 := B1.traceY_of_mem_fixV hW2 hY (E6.mem_fixV_zpowers_of_apply_eq hdu)
   rw [htr] at h1
   have h2 := congrArg Subtype.val h1.symm
   rw [tildeRes_apply] at h2
@@ -259,7 +256,7 @@ theorem two_pow_nine_le_of_tilde (hTC : L34TorusCommFact) (hUab : IsElemAbelian 
     let e : O2Q K ≃* ↥(autOn (tildeOf Z₁ K) (tildeOf Z₁ U)) :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective _ (tildeAct_surjective _ _))
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hK
+    exact LieModel.of_mulEquiv e hK
   have hdn' : φ ⟨d, hdX⟩ ^ (2 ^ n - 1) = 1 := by
     rw [← map_pow]
     have : (⟨d, hdX⟩ : ↥X) ^ (2 ^ n - 1) = 1 := Subtype.ext (by simpa using hdn)
@@ -349,7 +346,7 @@ theorem two_pow_nine_le_of_tilde (hTC : L34TorusCommFact) (hUab : IsElemAbelian 
         exact h2
     constructor
     · rintro ⟨-, -, h⟩
-      refine mem_fixV_zpowers_of_apply_eq (key.mpr ?_)
+      refine E6.mem_fixV_zpowers_of_apply_eq (key.mpr ?_)
       exact secMk_comm_of_commutator_mem (x := ⟨(u : G), hUZ u.2⟩) (y := ⟨y, hXZ hyX⟩)
         (h y (Subgroup.mem_zpowers y))
     · intro h
@@ -448,7 +445,7 @@ theorem exists_D_fixedPointFree (hI : L2OddInnerFact) (hF : L2TorusFact) :
     mul_inv_cancel_left _ _
   have hb : (((conjAct V d ⟨v, hv⟩)⁻¹ * ⟨v, hv⟩ : ↥V) : G) ∈ quasithinOmegaOneCenter T := by
     have e : (((conjAct V d ⟨v, hv⟩)⁻¹ * ⟨v, hv⟩ : ↥V) : G) = ((d : G) * v * (d : G)⁻¹)⁻¹ * v := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, Setup.coe_conjAct_apply]
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, F95gens_conjAct_apply]
     rw [e]
     exact hvZ.1
   have hb1 := (s.mem_Z_iff hI c _).mp hb
@@ -506,7 +503,7 @@ theorem two_pow_nine_le
   have hUZ : conjClosure V (H ⊔ D) ≤ Subgroup.normalizer
       ((quasithinOmegaOneCenter T ⊓ V : Subgroup G) : Set G) := fun u hu =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz =>
-      F7.isElemAbelian_comm hUab (hZU hz) hu)
+      StandardType.a8nr_comm_of_mem hUab (hZU hz) hu)
   have hXZ : H ⊔ D ≤ Subgroup.normalizer
       ((quasithinOmegaOneCenter T ⊓ V : Subgroup G) : Set G) := hF81.H_normalizes_V₁
   have hXU : H ⊔ D ≤ Subgroup.normalizer (conjClosure V (H ⊔ D) : Set G) :=

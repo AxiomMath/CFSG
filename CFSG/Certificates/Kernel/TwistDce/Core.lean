@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -47,18 +48,6 @@ structure GW (B w : ℕ) : Prop where
 
 theorem GW.mono {B B' w : ℕ} (h : GW B w) (hB : B ≤ B') : GW B' w :=
   ⟨h.ok, h.lt, lt_of_lt_of_le h.len hB⟩
-
-theorem evalWord_append (x : ℕ → G) (l l' : List ℕ) :
-    evalWord x (l ++ l') = evalWord x l * evalWord x l' := by
-  simp [evalWord]
-
-theorem evalWord_reverse {x : ℕ → G} (hx : ∀ c, x c * x c = 1) (l : List ℕ) :
-    evalWord x l.reverse = (evalWord x l)⁻¹ := by
-  induction l with
-  | nil => simp
-  | cons c l ih =>
-    rw [List.reverse_cons, evalWord_append, ih, evalWord_cons, evalWord_cons, evalWord_nil, mul_one,
-      mul_inv_rev, inv_eq_of_mul_eq_one_left (hx c)]
 
 theorem evalWord_mem {H : Subgroup G} {x : ℕ → G} (hxH : ∀ c < 10, x c ∈ H) {l : List ℕ}
     (hl : ∀ c ∈ l, c < 10) : evalWord x l ∈ H := by
@@ -106,13 +95,10 @@ theorem GW.rev {B w : ℕ} (h : GW B w) : GW B (wRev w) ∧ lst (wRev w) = (lst 
 
 theorem val_cat {x : ℕ → G} {a b : ℕ} (h : lst (wCat a b) = lst a ++ lst b) :
     val x (wCat a b) = val x a * val x b := by
-  rw [val, h, evalWord_append]; rfl
+  rw [val, h, CosetEnumeration.evalWord_append]; rfl
 
 theorem val_rev {x : ℕ → G} (hx : ∀ c, x c * x c = 1) (w : ℕ) : val x (wRev w) = (val x w)⁻¹ := by
-  rw [val, (wRev_spec w).2.2, evalWord_reverse hx]; rfl
-
-theorem brec_eq {α : Sort*} (a b : α) (c : Bool) :
-    Bool.rec (motive := fun _ => α) a b c = if c = true then b else a := by cases c <;> rfl
+  rw [val, (wRev_spec w).2.2, Monster.GMS.R433Cover.evalWord_reverse_inv hx]; rfl
 
 section Rec
 
@@ -177,7 +163,7 @@ theorem path_spec (hx : ∀ c, x c * x c = 1) {X : ℕ → G} {k r : ℕ} (hH : 
     exact ⟨hg.mono (by simp), hc⟩
   | succ m ih =>
     intro L acc B hacc hg hB hc hS
-    rw [pR_succ, sN_eq, sN_eq, brec_eq, sN_eq, brec_eq] at hS ⊢
+    rw [pR_succ, sN_eq, sN_eq, bool_rec_eq, sN_eq, bool_rec_eq] at hS ⊢
     have hB' : B + 2 ^ 20 + m * 2 ^ 20 ≤ 2 ^ 32 := by rw [Nat.add_one_mul] at hB; omega
     have key : ∀ v, GW (2 ^ 20) v → X k * val x v * (X k)⁻¹ ∈ H →
         0 < pR RD RW k r m (Nat.shiftRight L 21) (Nat.succ (wCat (acc - 1) v)) →
@@ -302,7 +288,7 @@ theorem step_spec (hx : ∀ c, x c * x c = 1) (hu : u * u = 1)
     cases Nat.beq (fld J 20 1) 0 <;> simp
   all_goals
     unfold stepCore at hf ⊢
-    simp only [sW_eq, brec_eq, hd, ↓reduceIte, Bool.false_eq_true] at hf ⊢
+    simp only [sW_eq, bool_rec_eq, hd, ↓reduceIte, Bool.false_eq_true] at hf ⊢
     split_ifs at hf ⊢ with hc
     swap
     · exact absurd hf (by rw [wsBad_fail]; norm_num)

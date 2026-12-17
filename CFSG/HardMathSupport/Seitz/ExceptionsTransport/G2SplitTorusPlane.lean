@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.G2Rows
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -147,7 +148,7 @@ theorem g2_innerPlane_normalizesR_of_dvd_sub_one (q : PrimePower)
   obtain ⟨K, _, _, hK, hKchar, ⟨e⟩⟩ :=
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.g2 q hv
   have hinj : Function.Injective (MulAut.conj : Cat ⟨.G2 q, hv⟩ →* MulAut (Cat ⟨.G2 q, hv⟩)) :=
-    conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
+    conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
   let ι : Cat ⟨.G2 q, hv⟩ →* ModGL .G2 K := (adjointGroup .G2 K).subtype.comp e.toMonoidHom
   have hι : Function.Injective ι := Subtype.val_injective.comp e.injective
   let FC : Subgroup (Cat ⟨.G2 q, hv⟩) := E.comap (MulAut.conj : Cat ⟨.G2 q, hv⟩ →* _)

@@ -19,7 +19,7 @@ theorem isLin2Type_of_natural {G : Type} [Group G] [Finite G]
     (he : IsElemAbelian 2 (pCoreOf 2 L)) (hn : Nat.card (pCoreOf 2 L) = 16)
     (hnat : NatSec L ⊥ (pCoreOf 2 L)) : IsLin2Type L 2 := by
   classical
-  have hF : Facts := a5Facts
+  have hF : Facts := Certificates.certificate320030
   have hA5 : A5Pre L L (pCoreOf 2 L) ⊥ := a5Pre_self hq hc he hn
   obtain ⟨Mdl⟩ : Nonempty (A5Model L L (pCoreOf 2 L) ⊥ HN) := by
     rcases hA5.exists_model' with ⟨-, hm⟩ | ⟨hno, -⟩
@@ -27,7 +27,7 @@ theorem isLin2Type_of_natural {G : Type} [Group G] [Finite G]
     · exact absurd hnat hno
   have hker : ∀ y : ↥L, y ∈ CFSG.pCore 2 ↥L → Mdl.F.M (Subgroup.inclusion hA5.le y) = 1 := by
     intro y hy
-    exact Mdl.core (Subgroup.inclusion hA5.le y) ((mem_pCore_iff_pCoreOf y).mp hy)
+    exact Mdl.core (Subgroup.inclusion hA5.le y) ((Quasithin.szN4_mem_pCore_iff y).mp hy)
   obtain ⟨e⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two hq
   have hιinj : Function.Injective (iotaOf Mdl.F hA5 hker e) := iotaOf_injective Mdl.F hA5 hker e
   set ι : Alt5 →* GL (Fin 4) (ZMod 2) := iotaOf Mdl.F hA5 hker e with hιdef

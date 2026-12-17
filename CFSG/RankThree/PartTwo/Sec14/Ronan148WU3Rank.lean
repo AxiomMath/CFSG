@@ -11,6 +11,12 @@ import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -29,91 +35,6 @@ section Elem
 
 variable {X : Type*} [Group X]
 
-theorem exists_mul_of_mem_sup_of_commute {S T : Subgroup X}
-    (hcomm : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : X} (hx : x ∈ S ⊔ T) :
-    ∃ y ∈ S, ∃ z ∈ T, y * z = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, T.one_mem, mul_one x⟩
-    · exact ⟨1, S.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, S.one_mem, 1, T.one_mem, mul_one 1⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨y1, hy1, z1, hz1, rfl⟩ := ihx
-    obtain ⟨y2, hy2, z2, hz2, rfl⟩ := ihy
-    have h := hcomm y2 hy2 z1 hz1
-    refine ⟨y1 * y2, S.mul_mem hy1 hy2, z1 * z2, T.mul_mem hz1 hz2, ?_⟩
-    calc y1 * y2 * (z1 * z2) = y1 * (y2 * z1) * z2 := by simp only [mul_assoc]
-      _ = y1 * (z1 * y2) * z2 := by rw [h]
-      _ = y1 * z1 * (y2 * z2) := by simp only [mul_assoc]
-  | inv x _ ih =>
-    obtain ⟨y, hy, z, hz, rfl⟩ := ih
-    refine ⟨y⁻¹, S.inv_mem hy, z⁻¹, T.inv_mem hz, ?_⟩
-    rw [hcomm y hy z hz, mul_inv_rev]
-
-theorem le_normalizer_of_commute {S T : Subgroup X}
-    (hcomm : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) : S ≤ Subgroup.normalizer (T : Set X) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  constructor
-  · intro ht
-    rw [hcomm s hs t ht, mul_inv_cancel_right]
-    exact ht
-  · intro ht
-    have h1 := hcomm s⁻¹ (S.inv_mem hs) _ ht
-    rw [show s⁻¹ * (s * t * s⁻¹) = t * s⁻¹ by group] at h1
-    have h2 : t = s * t * s⁻¹ := mul_right_cancel h1
-    rw [h2]
-    exact ht
-
-theorem isElemAbelian_sup_of_commute {S T : Subgroup X} (hS : CFSG.Open.IsElemAbelian 3 S)
-    (hT : CFSG.Open.IsElemAbelian 3 T) (hcomm : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    CFSG.Open.IsElemAbelian 3 (S ⊔ T) := by
-  have hcS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hS.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hcT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hT.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hc : ∀ x ∈ S ⊔ T, ∀ y ∈ S ⊔ T, x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
-    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hy
-    have h1 : x₂ * y₁ = y₁ * x₂ := (hcomm y₁ hy₁ x₂ hx₂).symm
-    have h2 : y₂ * x₁ = x₁ * y₂ := (hcomm x₁ hx₁ y₂ hy₂).symm
-    calc x₁ * x₂ * (y₁ * y₂) = x₁ * (x₂ * y₁) * y₂ := by simp only [mul_assoc]
-      _ = x₁ * (y₁ * x₂) * y₂ := by rw [h1]
-      _ = (x₁ * y₁) * (x₂ * y₂) := by simp only [mul_assoc]
-      _ = (y₁ * x₁) * (y₂ * x₂) := by rw [hcS x₁ hx₁ y₁ hy₁, hcT x₂ hx₂ y₂ hy₂]
-      _ = y₁ * (x₁ * y₂) * x₂ := by simp only [mul_assoc]
-      _ = y₁ * (y₂ * x₁) * x₂ := by rw [h2]
-      _ = y₁ * y₂ * (x₁ * x₂) := by simp only [mul_assoc]
-  refine ⟨⟨⟨fun x y => Subtype.ext (hc x.1 x.2 y.1 y.2)⟩⟩, fun x hx => ?_⟩
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
-  rw [Commute.mul_pow (hcomm x₁ hx₁ x₂ hx₂) 3, hS.2 x₁ hx₁, hT.2 x₂ hx₂, one_mul]
-
-theorem isElemAbelian_zpowers {x : X} (hx : x ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul, ← hi, ← hj, ← zpow_add, add_comm]
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem isElemAbelian_map {Y : Type*} [Group Y] (f : X →* Y) {E : Subgroup X}
-    (hE : CFSG.Open.IsElemAbelian 3 E) : CFSG.Open.IsElemAbelian 3 (E.map f) := by
-  have hcE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨z, hz, hzb⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul, ← hxa, ← hzb, ← map_mul, hcE x hx z hz]
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-    rw [← map_pow, hE.2 x hx, map_one]
-
 end Elem
 
 theorem exists_e9_mem_of_isoLThreePi {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prime]
@@ -125,7 +46,7 @@ theorem exists_e9_mem_of_isoLThreePi {X : Type} [Group X] [Finite X] {p e : ℕ}
     Sec13.L3Proof.exists_heis_data_of_isoLThreePi he hiso
   have hfac := Sec13.Item138Proof.factorization_card_three_eq_two he hiso h9
   have hHab : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) := by
-    refine isElemAbelian_sup_of_commute (isElemAbelian_zpowers hx1) (isElemAbelian_zpowers hx2) ?_
+    refine HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx1) (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx2) ?_
     intro s hs t ht
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
@@ -133,16 +54,16 @@ theorem exists_e9_mem_of_isoLThreePi {X : Type} [Group X] [Finite X] {p e : ℕ}
   have hSylH : CFSG.ABGLocalTools.IsSylowOf 3 (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) ⊤ :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top (by rw [hP9, Subgroup.card_top, hfac]; norm_num)
   have hxp : IsPGroup 3 (Subgroup.zpowers x) := fun g =>
-    ⟨1, Subtype.ext (by rw [pow_one]; exact (isElemAbelian_zpowers hx).2 g g.2)⟩
+    ⟨1, Subtype.ext (by rw [pow_one]; exact (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx).2 g g.2)⟩
   obtain ⟨P, hxP⟩ := hxp.exists_le_sylow
   have hSylP : CFSG.ABGLocalTools.IsSylowOf 3 (P : Subgroup X) ⊤ :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top (by
       rw [Subgroup.card_top]
       exact Sylow.card_eq_multiplicity P)
-  obtain ⟨n, -, hn⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hSylH hSylP
+  obtain ⟨n, -, hn⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hSylH hSylP
   refine ⟨P, hxP (Subgroup.mem_zpowers x), ?_, ?_⟩
   · rw [hn]
-    exact isElemAbelian_map _ hHab
+    exact HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hHab
   · rw [Sylow.card_eq_multiplicity P, hfac]
     norm_num
 
@@ -174,8 +95,8 @@ theorem exists_e81_of_conj148 {J : Subgroup G} {p f : ℕ} [Fact p.Prime] (hf : 
   set E₂ := E₂'.map D.subtype with hE₂def
   have hE₁J : E₁ ≤ Jb := Subgroup.map_subtype_le _
   have hE₂D : E₂ ≤ D := Subgroup.map_subtype_le _
-  have hE₁ : CFSG.Open.IsElemAbelian 3 E₁ := isElemAbelian_map _ hE₁'
-  have hE₂ : CFSG.Open.IsElemAbelian 3 E₂ := isElemAbelian_map _ hE₂'
+  have hE₁ : CFSG.Open.IsElemAbelian 3 E₁ := HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hE₁'
+  have hE₂ : CFSG.Open.IsElemAbelian 3 E₂ := HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hE₂'
   have hE₁9 : Nat.card E₁ = 9 := by
     rw [hE₁def, Subgroup.card_map_of_injective Jb.subtype_injective, hE₁9']
   have hE₂9 : Nat.card E₂ = 9 := by
@@ -184,7 +105,7 @@ theorem exists_e81_of_conj148 {J : Subgroup G} {p f : ℕ} [Fact p.Prime] (hf : 
   have hcomm : ∀ s ∈ E₁, ∀ t ∈ E₂, s * t = t * s := fun s hs t ht =>
     Subgroup.mem_centralizer_iff.mp (hDC (hE₂D ht)) s (hE₁J hs)
   set E := E₁ ⊔ E₂ with hE
-  have hEab : CFSG.Open.IsElemAbelian 3 E := isElemAbelian_sup_of_commute hE₁ hE₂ hcomm
+  have hEab : CFSG.Open.IsElemAbelian 3 E := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hE₁ hE₂ hcomm
   have hinf : E₁ ⊓ E₂ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -196,7 +117,7 @@ theorem exists_e81_of_conj148 {J : Subgroup G} {p f : ℕ} [Fact p.Prime] (hf : 
     rw [hJZ, Subgroup.mem_bot] at hzZ
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hzZ
-  have hcard := Sec6.card_sup_mul_card_inf (le_normalizer_of_commute hcomm)
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (shift_le_normalizer_of_comm hcomm)
   rw [hinf, Subgroup.card_bot, mul_one, hE₁9, hE₂9] at hcard
   set φ : ↥(Y ⊔ A) →* ↥(Y ⊔ A) ⧸ ker148 A Y := QuotientGroup.mk' (ker148 A Y) with hφ
   have hker : ¬ 3 ∣ Nat.card φ.ker := by
@@ -212,11 +133,11 @@ theorem exists_e81_of_conj148 {J : Subgroup G} {p f : ℕ} [Fact p.Prime] (hf : 
     rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
     exact Subgroup.mem_sup_right heE₂
   have hDp : IsPGroup 3 (Subgroup.zpowers e') := fun g =>
-    ⟨1, Subtype.ext (by rw [pow_one]; exact (isElemAbelian_zpowers he'3).2 g g.2)⟩
+    ⟨1, Subtype.ext (by rw [pow_one]; exact (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube he'3).2 g g.2)⟩
   obtain ⟨T, -, hDT, -, hT81, hT⟩ :=
     Ronan148D.exists_lift_elemAbelian Nat.prime_three φ hker hEU hEab le_top hDE hDp
   refine ⟨T.map (Y ⊔ A).subtype, ⟨e', hDT (Subgroup.mem_zpowers e'), rfl⟩,
-    isElemAbelian_map _ hT, ?_⟩
+    HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hT, ?_⟩
   rw [Subgroup.card_map_of_injective (Y ⊔ A).subtype_injective, hT81, hcard]
 
 end Quot
@@ -225,7 +146,7 @@ theorem card_mul_three_of_isoLThreePi {X : Type} [Group X] {p e : ℕ} [Fact p.P
     (he : 1 ≤ e) (h : Sec4.IsoLThreePi X p e) :
     ∃ π : Bool, Sec4.ModThree π (p ^ e) ∧ Nat.card X * 3 =
       (p ^ e) ^ 3 * ((p ^ e) ^ 2 - 1) * cond π ((p ^ e) ^ 3 - 1) ((p ^ e) ^ 3 + 1) := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he h
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he h
   exact ⟨π, hq, by rw [Nat.card_congr φ.toEquiv]; exact Sec13.card_projImage_slPi_mul_three hK hq⟩
 
 theorem two_pow_card_ne {f : ℕ} (hf : 1 ≤ f) (π : Bool) :

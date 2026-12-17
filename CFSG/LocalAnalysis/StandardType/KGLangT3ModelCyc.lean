@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.KGLangT3ModelNorm
 public import CFSG.LocalAnalysis.StandardType.KGLangT3ModelDet
+import CFSG.Mathlib.RingTheory.Norm.Defs
 
 public section
 
@@ -12,27 +13,6 @@ private lemma l02qj3a_norm_map_algEquiv (k K : Type) [Field k] [Field K] [Algebr
     Units.map (Algebra.norm k (S := K)) (Units.mapEquiv τ.toRingEquiv.toMulEquiv c) =
       Units.map (Algebra.norm k (S := K)) c :=
   Units.ext (Algebra.norm_eq_of_algEquiv τ (c : K))
-
-private lemma l02qj3a_det_mul (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g g' : GL (Fin 3) k) (c c' : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    Matrix.GeneralLinearGroup.det (g * g') =
-      Units.map (Algebra.norm k (S := K)) (c * c') := by
-  rw [map_mul, map_mul, h, h']
-
-private lemma l02qj3a_det_inv (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g : GL (Fin 3) k) (c : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c) :
-    Matrix.GeneralLinearGroup.det g⁻¹ = Units.map (Algebra.norm k (S := K)) c⁻¹ := by
-  rw [map_inv, map_inv, h]
-
-private lemma l02qj3a_mk_congr (k K : Type) [Field k] [Field K] [Algebra k K]
-    {g g' : GL (Fin 3) k} {c c' : Kˣ} (hg : g = g') (hc : c = c')
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    triD4LineMk k K g c h = triD4LineMk k K g' c' h' := by
-  subst hg; subst hc; rfl
 
 private lemma l02qj3a_conj (k K : Type) [Field k] [Field K] [Algebra k K]
     (σ : K ≃ₐ[k] K) (gx g : GL (Fin 3) k) (cx c : Kˣ)
@@ -47,14 +27,14 @@ private lemma l02qj3a_conj (k K : Type) [Field k] [Field K] [Algebra k K]
   have h1 : Matrix.GeneralLinearGroup.det (gx * g) =
       Units.map (Algebra.norm k (S := K))
         (cx * Units.mapEquiv σ.toRingEquiv.toMulEquiv c) :=
-    l02qj3a_det_mul k K gx g cx (Units.mapEquiv σ.toRingEquiv.toMulEquiv c) hx hy'
+    triD4Line_det_mul k K gx g cx (Units.mapEquiv σ.toRingEquiv.toMulEquiv c) hx hy'
   have h2 : Matrix.GeneralLinearGroup.det gx⁻¹ =
       Units.map (Algebra.norm k (S := K)) cx⁻¹ :=
-    l02qj3a_det_inv k K gx cx hx
+    triD4Line_det_inv_norm k K gx cx hx
   have h3 : Matrix.GeneralLinearGroup.det (gx * g * gx⁻¹) =
       Units.map (Algebra.norm k (S := K))
         (cx * Units.mapEquiv σ.toRingEquiv.toMulEquiv c * cx⁻¹) :=
-    l02qj3a_det_mul k K (gx * g) gx⁻¹
+    triD4Line_det_mul k K (gx * g) gx⁻¹
       (cx * Units.mapEquiv σ.toRingEquiv.toMulEquiv c) cx⁻¹ h1 h2
   rw [triD4LineSigma_mk k K σ g c hy hy']
   rw [triD4LineMk_inv k K gx cx hx h2]
@@ -91,13 +71,13 @@ private lemma l02qj3a_lang_eq (k K : Type) [Field k] [Field K] [Algebra k K]
   have h2 : Matrix.GeneralLinearGroup.det g⁻¹ =
       Units.map (Algebra.norm k (S := K))
         (Units.map (algebraMap k K).toMonoidHom lam * c)⁻¹ :=
-    l02qj3a_det_inv k K g (Units.map (algebraMap k K).toMonoidHom lam * c) hyl
+    triD4Line_det_inv_norm k K g (Units.map (algebraMap k K).toMonoidHom lam * c) hyl
   have h3 : Matrix.GeneralLinearGroup.det (g * g⁻¹) =
       Units.map (Algebra.norm k (S := K))
         (c * (Units.map (algebraMap k K).toMonoidHom lam * c)⁻¹) :=
-    l02qj3a_det_mul k K g g⁻¹ c (Units.map (algebraMap k K).toMonoidHom lam * c)⁻¹ hy h2
+    triD4Line_det_mul k K g g⁻¹ c (Units.map (algebraMap k K).toMonoidHom lam * c)⁻¹ hy h2
   rw [l02qj3a_conj k K σ gx g cx c hx hy hy' hcomm]
-  rw [l02qj3a_mk_congr k K rfl hcσ hy' hyl]
+  rw [triD4LineMk_eq_of_eq k K rfl hcσ hy' hyl]
   rw [triD4LineMk_inv k K g (Units.map (algebraMap k K).toMonoidHom lam * c) hyl h2]
   rw [triD4LineMk_mul k K g g⁻¹ c (Units.map (algebraMap k K).toMonoidHom lam * c)⁻¹ hy h2 h3]
   refine (triD4LineMk_eq_mk_iff k K (g * g⁻¹) 1
@@ -132,12 +112,12 @@ theorem kgLangT3_model_lang_cyclic (k K : Type) [Field k] [Field K] [Algebra k K
     have h12 : Matrix.GeneralLinearGroup.det (gx * gx) =
         Units.map (Algebra.norm k (S := K))
           (cx * Units.mapEquiv σ.toRingEquiv.toMulEquiv cx) :=
-      l02qj3a_det_mul k K gx gx cx (Units.mapEquiv σ.toRingEquiv.toMulEquiv cx) hx hσc
+      triD4Line_det_mul k K gx gx cx (Units.mapEquiv σ.toRingEquiv.toMulEquiv cx) hx hσc
     have h123 : Matrix.GeneralLinearGroup.det (gx * gx * gx) =
         Units.map (Algebra.norm k (S := K))
           (cx * Units.mapEquiv σ.toRingEquiv.toMulEquiv cx *
             Units.mapEquiv (σ ^ 2).toRingEquiv.toMulEquiv cx) :=
-      l02qj3a_det_mul k K (gx * gx) gx
+      triD4Line_det_mul k K (gx * gx) gx
         (cx * Units.mapEquiv σ.toRingEquiv.toMulEquiv cx)
         (Units.mapEquiv (σ ^ 2).toRingEquiv.toMulEquiv cx) h12 hσ2c
     rw [triD4LineMk_mul k K gx gx cx (Units.mapEquiv σ.toRingEquiv.toMulEquiv cx) hx hσc h12,

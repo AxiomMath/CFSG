@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.LinearHyper
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,15 +27,10 @@ theorem le_stabSet_iff_of_mem_dualPoint {Δ : Set (Subgroup G)} {X Y : Subgroup 
     rw [← hX.2] at this
     exact this.2
 
-theorem card_gen_conjSet (S : Set (Subgroup G)) (g : G) :
-    Nat.card ↥(gen (conjSet S g)) = Nat.card ↥(gen S) := by
-  rw [← conjSub_gen, conjSub]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem IsPoint.card_gen {Δ P : Set (Subgroup G)} (hP : IsPoint Δ P) :
     Nat.card ↥(gen P) = Nat.card ↥(gen Δ) := by
   obtain ⟨g, rfl⟩ := hP
-  exact card_gen_conjSet Δ g
+  exact Sec5.card_gen_conjSet Δ g
 
 theorem one_lt_card_of_mem [Finite G] (hR : IsRootClass R) {E : Subgroup G} (hE : E ∈ R) :
     1 < Nat.card E :=
@@ -334,7 +330,7 @@ theorem exists_isFrame {E : Subgroup G} (hE : E ∈ R) {C : Subgroup G} (hC : C 
       (one_lt_card_of_mem hR hE).le (by omega)) hcard)
     refine hfr.exists_succ hR hiso hnd hΩ hΔ hn hE ?_
     obtain ⟨g, hg⟩ := hR.exists_conjSub_eq hC (hfr.mem ⟨0, hn⟩)
-    rw [← hg, dualPoint_conjSub hR, card_gen_conjSet]
+    rw [← hg, dualPoint_conjSub hR, Sec5.card_gen_conjSet]
     simpa using hcard
 
 end Frames

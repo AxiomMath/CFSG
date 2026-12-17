@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Hyp
 import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -83,10 +84,6 @@ theorem map_mem_thetaComponentsAt {G' : Type} [Group G'] {p : ℕ} (hp : p.Prime
   beta_reduce
   rw [Subgroup.map_map, Subgroup.map_map]
   rfl
-
-theorem isElementaryAbelian_map {p : ℕ} {R S : Type*} [Group R] [Group S] {A : Subgroup R}
-    (hA : IsElementaryAbelian p A) (f : R →* S) : IsElementaryAbelian p (A.map f) :=
-  CFSG.IsElementaryAbelian.subgroup_map hA _
 
 omit [Finite G] in
 theorem conjBy_ne_bot {w : G} {S : Subgroup G} (hS : S ≠ ⊥) : conjBy w S ≠ ⊥ := fun h =>
@@ -200,28 +197,19 @@ theorem pElementSubgroup_conjBy (p : ℕ) (w : G) (X : Subgroup G) :
     rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq]
     exact hk
 
-theorem layer_map_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    (layer A).map e.toMonoidHom = layer B :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 omit [Finite G] in
 theorem inSubgroup_layer_conjBy (w : G) (H : Subgroup G) :
     inSubgroup (fun K _ => layer K) (conjBy w H) =
       conjBy w (inSubgroup (fun K _ => layer K) H) :=
   (map_inSubgroup_of_equivariant (fun K _ => layer K) (MulAut.conj w) H
-    (layer_map_mulEquiv _)).symm
-
-theorem statedClassicalModel_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {t : StatedLieTag} {n q f : ℕ} (h : StatedClassicalModel A t n q f) :
-    StatedClassicalModel B t n q f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
+    (OddStandard.SmallF3.Omega.ff_layer_map _)).symm
 
 omit [Finite G] in
 theorem statedClassicalModel_conjBy_iff (w : G) (K : Subgroup G) {t : StatedLieTag}
     {n q f : ℕ} : StatedClassicalModel (conjBy w K) t n q f ↔ StatedClassicalModel K t n q f := by
   let e : K ≃* conjBy w K :=
     K.equivMapOfInjective (MulAut.conj w).toMonoidHom (MulAut.conj w).injective
-  exact ⟨statedClassicalModel_of_mulEquiv e.symm, statedClassicalModel_of_mulEquiv e⟩
+  exact ⟨Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm, Open.StatedAPI.statedClassicalModel_of_mulEquiv e⟩
 
 omit [Finite G] in
 theorem kExceptional_conjBy_iff (p f : ℕ) (w : G) (K0 : Subgroup G) :
@@ -234,7 +222,7 @@ theorem kExceptional_conjBy_iff (p f : ℕ) (w : G) (K0 : Subgroup G) :
     QuotientGroup.congr _ _ e hc
   unfold kExceptional
   exact and_congr_right fun _ => and_congr_right fun _ =>
-    ⟨statedClassicalModel_of_mulEquiv e'.symm, statedClassicalModel_of_mulEquiv e'⟩
+    ⟨Open.StatedAPI.statedClassicalModel_of_mulEquiv e'.symm, Open.StatedAPI.statedClassicalModel_of_mulEquiv e'⟩
 
 end Equivariance
 
@@ -436,3 +424,116 @@ theorem torusNormalizer_le_lieNormalizer {p : ℕ} (hp : p.Prime) (E : Subgroup 
     simpa [mul_assoc] using h1
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.K1320
+
+public theorem conjBy_eq_self_of_mem {G : Type} [Group G] {x : G} {L : Subgroup G} (hx : x ∈ L) :
+    conjBy x L = L := by
+  apply le_antisymm
+  · rintro _ ⟨y, hy, rfl⟩
+    simpa [MulAut.conj_apply] using L.mul_mem (L.mul_mem hx hy) (L.inv_mem hx)
+  · intro y hy
+    refine ⟨x⁻¹ * y * x, L.mul_mem (L.mul_mem (L.inv_mem hx) hy) hx, ?_⟩
+    simp [MulAut.conj_apply, mul_assoc]
+
+end CFSG.RankThree.PartOne.K1320
+
+namespace CFSG.RankThree.PartOne.HESS
+open CFSG
+open CFSG.RankThree
+variable {G : Type} [Group G]
+
+public theorem conjBy_mul' (g h : G) (S : Subgroup G) : conjBy (g * h) S = conjBy g (conjBy h S) := by
+  ext x
+  rw [Equivariance.mem_conjBy, Equivariance.mem_conjBy, Equivariance.mem_conjBy]
+  simp [mul_assoc]
+
+end CFSG.RankThree.PartOne.HESS
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.RankThree
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.RankThree.PartOne.HESS.inf_conjBy (w : G) (X Y : Subgroup G) :
+    conjBy w (X ⊓ Y) = conjBy w X ⊓ conjBy w Y := by
+  unfold conjBy
+  exact Subgroup.map_inf _ _ _ (MulAut.conj w).injective
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.RankThree
+variable {G : Type} [Group G]
+
+public theorem conjBy_sup (w : G) (X Y : Subgroup G) :
+    conjBy w (X ⊔ Y) = conjBy w X ⊔ conjBy w Y := by
+  unfold conjBy
+  exact Subgroup.map_sup _ _ _
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.RankThree.PartOne.MB3
+open Subgroup
+open CFSG
+open CFSG.RankThree
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isQuasisimple_conjBy {K : Subgroup G} (hq : CFSG.IsQuasisimple K) (w : G) :
+    CFSG.IsQuasisimple (conjBy w K) :=
+  CFSG.LocalCores.isQuasisimple_of_mulEquiv
+    (K.equivMapOfInjective (MulAut.conj w).toMonoidHom (MulAut.conj w).injective) hq
+
+end CFSG.RankThree.PartOne.MB3
+
+namespace CFSG.RankThree.PartOne.Sec138Trans
+open CFSG.RankThree
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjAut_mem_torusImage {E Y : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (E : Set G))
+    (hwY : w ∈ Y) : conjAut E w hw ∈ torusImage E Y :=
+  ⟨⟨w, hw⟩, Subgroup.mem_subgroupOf.2 hwY, rfl⟩
+
+end CFSG.RankThree.PartOne.Sec138Trans
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.RankThree.PartOne (pElementSubgroup)
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s13_Thirteen2_pElementSubgroup_le (p : ℕ) (X : Subgroup G) :
+    pElementSubgroup p X ≤ X :=
+  (Subgroup.closure_le X).2 fun _ hx => hx.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.RankThree
+variable {G : Type} [Group G]
+
+public theorem card_conjBy (w : G) (X : Subgroup G) : Nat.card ↥(conjBy w X) = Nat.card ↥X :=
+  (Nat.card_congr (X.equivMapOfInjective (MulAut.conj w).toMonoidHom
+    (MulAut.conj w).injective).toEquiv).symm
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.RankThree.PartOne.Sec1322
+open CFSG.RankThree
+variable {G : Type} [Group G]
+
+public theorem exists_lift {E : Subgroup G} {g : MulAut E} (hg : g ∈ torusWeyl E) :
+    ∃ (w : G) (hw : w ∈ Subgroup.normalizer (E : Set G)), conjAut E w hw = g := by
+  obtain ⟨⟨w, hw⟩, h⟩ := MonoidHom.mem_range.mp hg
+  exact ⟨w, hw, h⟩
+
+end CFSG.RankThree.PartOne.Sec1322

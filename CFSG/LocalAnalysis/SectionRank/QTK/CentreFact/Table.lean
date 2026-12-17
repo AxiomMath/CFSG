@@ -15,7 +15,7 @@ open CFSG.Open CFSG.Blueprint CFSG.SectionRank.QTK.CoverB
 theorem TableRestricted.classical {S : Type} [Group S] {r : ℕ} (hT : TableRestricted S r)
     {t : StatedLieTag} {n p f : ℕ} (hm : StatedClassicalModel S t n p f) :
     TablePrime t n p f r :=
-  hT t n p f (lieModel_of_statedClassicalModel hm)
+  hT t n p f (HardMathSupport.Foote.FamilyReduction.lieModel_of_classical hm)
 
 theorem TableRestricted.chevalley {S : Type} [Group S] {r : ℕ} (hT : TableRestricted S r)
     {t : StatedLieTag} {p f : ℕ} (ht : t ∈ chevalleyExceptionalTags)

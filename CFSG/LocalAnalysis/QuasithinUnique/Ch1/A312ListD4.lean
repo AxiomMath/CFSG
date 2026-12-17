@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2b
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualTriality
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -14,17 +16,6 @@ open CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.QuasithinUnique.Setup.X6
 open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
-
-theorem perfectCore_le_commutator' {G : Type*} [Group G] [Finite G] (M : Subgroup G) :
-    perfectCore M ≤ ⁅M, M⁆ :=
-  calc perfectCore M = ⁅perfectCore M, perfectCore M⁆ := (perfectCore_perfect M).symm
-    _ ≤ ⁅M, M⁆ := Subgroup.commutator_mono (perfectCore_le M) (perfectCore_le M)
-
-theorem eq_one_of_sq_eq_one_charTwo {F : Type*} [Field F] [CharP F 2] {l : F} (hl : l ^ 2 = 1) :
-    l = 1 := by
-  have h2 : (l - 1) ^ 2 = 0 := by
-    linear_combination hl + (1 - l) * (CharTwo.two_eq_zero : (2 : F) = 0)
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)
 
 section Fixed
 
@@ -100,7 +91,7 @@ theorem fixed_rankOne_injective [CharP K 2] {R : SL2 (orbitField t K σ.toRingHo
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro g hg
   obtain ⟨l, hl, hgl⟩ := hker g hg
-  have hl1 : (l : orbitField t K σ.toRingHom a) = 1 := eq_one_of_sq_eq_one_charTwo hl
+  have hl1 : (l : orbitField t K σ.toRingHom a) = 1 := gmb_eq_one_of_sq_eq_one hl
   rw [Subgroup.mem_bot]
   refine Subtype.ext ?_
   rw [hgl, hl1, one_smul]

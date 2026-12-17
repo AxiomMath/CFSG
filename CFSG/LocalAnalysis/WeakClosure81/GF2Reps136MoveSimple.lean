@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.F918V2F
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsXMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -22,7 +23,7 @@ variable {W : Type} [CommGroup W] [Finite W]
 theorem w1369_center_mulAut_of_sq_eq_one {Q : Type} [CommGroup Q] [Finite Q]
     (hQ : ∀ x : Q, x ^ 2 = 1) (hcard : Nat.card Q = 8) :
     Subgroup.center (MulAut Q) = ⊥ := by
-  obtain ⟨e⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one hQ (d := 3) (by rw [hcard]; norm_num)
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec hQ (n := 3) (by rw [hcard]; norm_num)
   let F : MulAut Q ≃* GL (Fin 3) (ZMod 2) :=
     (MulAut.congr e).trans (S153E58.mulAutPiEquivGL 3)
   rw [Subgroup.eq_bot_iff_forall]
@@ -32,7 +33,7 @@ theorem w1369_center_mulAut_of_sq_eq_one {Q : Type} [CommGroup Q] [Finite Q]
     intro g
     obtain ⟨ψ, rfl⟩ := F.surjective g
     rw [← map_mul, ← map_mul, hφ ψ]
-  rw [w1369_center_GL32, Subgroup.mem_bot] at hFφ
+  rw [center_GL_three_zmod_two_eq_bot, Subgroup.mem_bot] at hFφ
   exact F.injective (by rw [hFφ, map_one])
 
 theorem w1369_move_endUnitsTrivial (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
@@ -45,8 +46,8 @@ theorem w1369_move_endUnitsTrivial (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (M
     rwa [sup_eq_left.mpr hCI] at this
   have htop : secSub I (Cd L) L = ⊤ := (move_gl3 hw2 S).1
   have hcard : Nat.card (Sect I (Cd L)) = 2 ^ 3 := (move_gl3 hw2 S).2
-  have hstI : L ≤ stabSub I := s16h_le_stabSub_of_stable hIirr.2.1
-  have hstC : L ≤ stabSub (Cd L) := s16h_le_stabSub_of_stable hIirr.2.2.1
+  have hstI : L ≤ stabSub I := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hIirr.2.1
+  have hstC : L ≤ stabSub (Cd L) := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hIirr.2.2.1
   have hWdstab : StableUnder L (Wd L) := by
     intro l hl w hw
     have hgen : l w * w⁻¹ ∈ Wd L :=
@@ -64,7 +65,7 @@ theorem w1369_move_endUnitsTrivial (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (M
     intro x hx u hu
     obtain ⟨hu1, hu2⟩ := Subgroup.mem_inf.mp hu
     exact Subgroup.mem_inf.mpr ⟨hWdstab x hx u hu1, hfixstab x hx u hu2⟩
-  have hstU : L ≤ stabSub (Wd L) := s16h_le_stabSub_of_stable hWdstab
+  have hstU : L ≤ stabSub (Wd L) := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hWdstab
   have hstabI : StabPair L I (Cd L) := fun a ha => ⟨hIirr.2.1 a ha, hIirr.2.2.1 a ha⟩
   have hstabU : StabPair L (Wd L) (Cd L) := fun a ha => ⟨hWdstab a ha, hCdstab a ha⟩
   have hrange : (s16h_secIncl (Cd L) I (Wd L) hIle).range =
@@ -143,17 +144,6 @@ theorem w1369_sum_two_irr_unique {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut
     (hRP : R ≠ P) (hRP' : R ≠ P') (hR'P : R' ≠ P) (hR'P' : R' ≠ P') : R = R' :=
   Z391.v2f_eq_of_le_sup hP hP' (fun φ hφ => hE φ hφ) hR hR'
     (hspan ▸ le_top) (hspan ▸ le_top) hRP hRP' hR'P hR'P'
-
-omit [Finite W] in
-theorem w1369_map_conj_self_of_sq_one {U : Subgroup W} {t : MulAut W} (ht : t * t = 1) :
-    (U.map t.toMonoidHom).map t.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have hcomp : t.toMonoidHom.comp t.toMonoidHom = MonoidHom.id W := by
-    ext x
-    show t (t x) = x
-    rw [← MulAut.mul_apply, ht]
-    rfl
-  rw [hcomp, Subgroup.map_id]
 
 omit [Finite W] in
 theorem w1369_move_stabPair {Y : Subgroup (MulAut W)} {t : MulAut W}
@@ -333,7 +323,7 @@ theorem w1369_move_trans_aux (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut 
     · refine ⟨t, htmem, ?_⟩
       rw [hI2, hI1]
     · refine ⟨t, htmem, ?_⟩
-      rw [hI2, hI1, w1369_map_conj_self_of_sq_one (U := I) ht2]
+      rw [hI2, hI1, w1369_map_conj_self_of_sq_one (S := I) ht2]
     · refine ⟨1, Subgroup.mem_inf.mpr ⟨Y.one_mem, Subgroup.one_mem _⟩, ?_⟩
       rw [hI2, hI1, show (1 : MulAut W).toMonoidHom = MonoidHom.id W from rfl,
         Subgroup.map_id]

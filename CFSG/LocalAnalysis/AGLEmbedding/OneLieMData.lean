@@ -34,7 +34,7 @@ theorem D1OneLieData.exists_oneLieTorusFacts (hK : KFactOneLie) (hT : KFactOneLi
   have hcat : IsCatalogGroup K :=
     IsCatalogGroup.of_mulEquiv e (hd.cfg.catalog.isCatalogGroup_center_quotient hd.comp)
   obtain ⟨T, hT₁⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hd.comp.2.1
+    (IsSubnormal.mathlib hd.comp.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨z, hzR, hzK, hzp, hzc⟩ := hd.z
   obtain ⟨hN, hKX₀⟩ := hd.cfg.red.rankOne_principle hd.comp hd.noncyclic hzR hzK hzp hzc
@@ -136,7 +136,7 @@ theorem D1OneLieData.pair_of_torusFacts (hd : D1OneLieData p P M H R Rbar K) {T�
   have hUN : U ⊓ GLBPrimeCore p H = ⊥ := inf_eq_bot_of_isPGroup hp hUp (glbPrimeCore_coprime p H)
   have hinj : ∀ {A B : Subgroup G}, A ≤ U → B ≤ U →
       (A.subgroupOf H).map π ≤ (B.subgroupOf H).map π → A ≤ B :=
-    fun hAU hBU hAB => le_of_map_mk_le_of_isPGroup hUH hUp hAU hBU hAB
+    fun hAU hBU hAB => le_of_map_le_of_isPGroup hUH hUp hAU hBU hAB
   have hZT : centerOf T =
       ((T₁ : Subgroup K) ⊓ Subgroup.centralizer ((T₁ : Subgroup K) : Set K)).map K.subtype := by
     rw [← hT₁]

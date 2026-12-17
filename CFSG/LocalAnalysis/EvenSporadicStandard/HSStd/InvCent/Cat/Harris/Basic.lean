@@ -55,19 +55,6 @@ section Sigma
 
 variable {G : Type} [Group G] {S : Subgroup G} [S.Normal]
 
-theorem conjNormal_injective (hc : centralizer (S : Set G) = ⊥) :
-    Function.Injective (MulAut.conjNormal : G →* MulAut ↥S) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ centralizer (S : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    have h := congrArg (fun φ : MulAut ↥S => ((φ ⟨s, hs⟩ : ↥S) : G)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply, Subgroup.coe_mk] at h
-    exact (mul_inv_eq_iff_eq_mul.mp h).symm
-  rw [hc, Subgroup.mem_bot] at hmem
-  exact hmem
-
 theorem conjNormal_mem_range_iff (hc : centralizer (S : Set G) = ⊥) (g : G) :
     (MulAut.conjNormal g : MulAut ↥S) ∈ (MulAut.conj : ↥S →* MulAut ↥S).range ↔ g ∈ S := by
   constructor

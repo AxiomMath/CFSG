@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -86,38 +89,6 @@ open scoped commutatorElement
 section Criterion
 
 variable {G W : Type*} [Group G] [Group W]
-
-theorem nE_map_le {A Q T : Subgroup G} {X : Subgroup W} {ψ : normalizer (A : Set G) →* W}
-    (hψ : IsActionHom A X ψ) (hTQ : T ≤ Q) (hTN : T ≤ normalizer (A : Set G))
-    (hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c → c ∈ normalizer (Q : Set G)) :
-    nE X ((T.subgroupOf (normalizer (A : Set G))).map ψ) ≤
-      ((A ⊓ Q).subgroupOf (normalizer (A : Set G))).map ψ := by
-  have hΓ : gammaE X ((T.subgroupOf (normalizer (A : Set G))).map ψ) ≤
-      ((A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))).map ψ := by
-    refine iSup₂_le fun e he => iSup_le fun he1 => ?_
-    obtain ⟨t, ht, rfl⟩ := he
-    have ht1 : (t : G) ≠ 1 := fun h => he1 (by rw [show t = 1 from Subtype.ext h, map_one])
-    refine (centDer_le_map hψ t).trans (Subgroup.map_mono fun c hc => ?_)
-    refine ⟨hc.1, hQ (t : G) ht ht1 (c : G) hc.1 ?_⟩
-    exact (mem_centralizer_iff.mp hc.2 (t : G) rfl).symm
-  have hcomm : ⁅T.subgroupOf (normalizer (A : Set G)),
-      (A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))⁆ ≤
-      (A ⊓ Q).subgroupOf (normalizer (A : Set G)) := by
-    rw [commutator_le]
-    intro v hv c hc
-    have h := commutator_le_inf hTQ hTN
-    rw [commutator_le] at h
-    have hvc := h (v : G) hv (c : G) hc
-    change ((⁅v, c⁆ : normalizer (A : Set G)) : G) ∈ A ⊓ Q
-    simpa [commutatorElement_def] using hvc
-  calc nE X ((T.subgroupOf (normalizer (A : Set G))).map ψ)
-      ≤ ⁅(T.subgroupOf (normalizer (A : Set G))).map ψ,
-          ((A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))).map ψ⁆ :=
-        commutator_mono le_rfl hΓ
-    _ = (⁅T.subgroupOf (normalizer (A : Set G)),
-          (A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))⁆).map ψ :=
-        (Subgroup.map_commutator _ _ ψ).symm
-    _ ≤ _ := Subgroup.map_mono hcomm
 
 theorem isTwoNilpotent_nE_map [Finite G] [Finite W] {A Q T : Subgroup G} {X : Subgroup W}
     {ψ : normalizer (A : Set G) →* W} (hψ : IsActionHom A X ψ) (hTQ : T ≤ Q)
@@ -240,32 +211,13 @@ section MulAut
 
 variable {X₀ : Type*} [Group X₀]
 
-theorem conj_apply_eq_mul_conj_mul_inv (φ : MulAut X₀) (x : X₀) :
-    MulAut.conj (φ x) = φ * MulAut.conj x * φ⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
-theorem conj_injective_of_center_eq_bot (hZ : center X₀ = ⊥) :
-    Function.Injective (MulAut.conj : X₀ →* MulAut X₀) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxZ : x ∈ center X₀ := by
-    rw [mem_center_iff]
-    intro y
-    have h := congrArg (fun φ : MulAut X₀ => φ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rw [hZ] at hxZ
-  exact mem_bot.mp hxZ
-
 theorem autModel_mulAut (hZ : center X₀ = ⊥) :
     AutModel X₀ (MulAut X₀) (MulAut.conj : X₀ →* MulAut X₀).range := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   let ι : X₀ ≃* (MulAut.conj : X₀ →* MulAut X₀).range := MonoidHom.ofInjective hinj
   have hι : ∀ z, ((ι z : (MulAut.conj : X₀ →* MulAut X₀).range) : MulAut X₀) =
       MulAut.conj z := fun z => rfl
-  refine ⟨⟨fun _ ⟨x, hx⟩ φ => ⟨φ x, by rw [← hx, conj_apply_eq_mul_conj_mul_inv]⟩⟩, ?_,
+  refine ⟨⟨fun _ ⟨x, hx⟩ φ => ⟨φ x, by rw [← hx, conj_apply_eq]⟩⟩, ?_,
     ⟨ι.symm⟩, ?_⟩
   ·
     rw [eq_bot_iff]
@@ -274,13 +226,13 @@ theorem autModel_mulAut (hZ : center X₀ = ⊥) :
     ext x
     have h1 := mem_centralizer_iff.mp hφ (MulAut.conj x) ⟨x, rfl⟩
     have h2 : MulAut.conj (φ x) = MulAut.conj x := by
-      rw [conj_apply_eq_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← h1, mul_inv_cancel_right]
     exact hinj h2
   ·
     intro α
     refine ⟨(ι.trans α).trans ι.symm, fun x => ?_⟩
     obtain ⟨y, rfl⟩ := ι.surjective x
-    rw [hι y, ← conj_apply_eq_mul_conj_mul_inv, ← hι]
+    rw [hι y, ← conj_apply_eq, ← hι]
     simp
 
 end MulAut

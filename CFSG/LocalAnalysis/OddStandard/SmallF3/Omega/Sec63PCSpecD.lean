@@ -81,7 +81,7 @@ theorem outerOK_fact (hD : GroupData n A₀ pg gg sift) {NP : ℕ} {extra : List
     have hcA : tp n d.c ∈ A₀ := (hD.sift _ _ hc).1 hsc
     have hct : tp n d.c * tp n t₂ * (tp n d.c)⁻¹ = tp n d.b := by
       rw [mul_inv_eq_iff_eq_mul]
-      exact (tblEq_iff_eq (Rep.compT hc hRF₂.rep) (Rep.compT hb hc)).1 htb
+      exact (KS.Tbl.tblEq_iff_eq (Rep.compT hc hRF₂.rep) (Rep.compT hb hc)).1 htb
     have hpocketb : IsI4PlusIn A₀ (tp n d.b) := by
       have h1 := sec63PC_isI4PlusIn_conj hcA hpocket
       rwa [hct] at h1

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75E.Iso
 public import CFSG.CGT.T75E.WcLocal
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelCentralizers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -139,7 +140,7 @@ theorem lemma26Hyp_false_P {T : Subgroup ↥P} (hyp : Lemma26Hyp ↥P T) (hnd : 
       rw [← hw, hcP, hu]
       group
     set y : ↥P := u⁻¹ * (d * e) * u with hy
-    have hy4 : orderOf y = 4 := by rw [hy, orderOf_inv_mul_mul_eq]; exact h4
+    have hy4 : orderOf y = 4 := by rw [hy, orderOf_conj_inv]; exact h4
     have hy2 : y ^ 2 = ⟨permA, permA_mem⟩ := by
       have h1 : y ^ 2 = u⁻¹ * (d * e) ^ 2 * u := by
         rw [hy, pow_two, pow_two]

@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeTheta
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.Sporadic.ON
 public import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofMem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -56,7 +57,7 @@ private theorem exists_component_map_eq {X : Subgroup G} (hXM : X ≤ M)
     exact hιi hxq ▸ hx
   have hXJ : Xs ≤ Subgroup.normalizer (J : Set (↥M ⧸ CFSG.pPrimeCore 3 ↥M)) := by
     intro d hd
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro q hq
     show ι (d * q * d⁻¹) ∈ W
     rw [map_mul, map_mul, map_inv]
@@ -138,9 +139,9 @@ private theorem exists_shape_of_types {J : Subgroup G} (hJM : J ∈ thetaCompone
     have h3' : Nat.card (U₀.map D.subtype ⊓ V₀.map D.subtype :
         Subgroup (↥(M ⊔ A) ⧸ ker148 A M)) = 3 := by
       rw [map_inf_subtype, Subgroup.card_map_of_injective (Subgroup.subtype_injective _), h3]
-    have hTU' := isTripleCover_congr
+    have hTU' := KFacts.KS14.isTripleCover_congr
       (U₀.equivMapOfInjective _ (Subgroup.subtype_injective _)) hTU
-    have hTV' := isTripleCover_congr
+    have hTV' := KFacts.KS14.isTripleCover_congr
       (V₀.equivMapOfInjective _ (Subgroup.subtype_injective _)) hTV
     have hcV : ∀ v ∈ V₀.map D.subtype, ∀ u ∈ U₀.map D.subtype, v * u = u * v :=
       fun v hv u hu => (hc u hu v hv).symm
@@ -155,7 +156,7 @@ private theorem exists_shape_of_types {J : Subgroup G} (hJM : J ∈ thetaCompone
     obtain ⟨hc, hUV, hDU, hDV⟩ := factors_of_normal hU₀ hV₀ hsup hc₀
     have hinf' : U₀.map D.subtype ⊓ V₀.map D.subtype = ⊥ := by
       rw [map_inf_subtype, hinf, Subgroup.map_bot]
-    have hTU' := isTripleCover_congr
+    have hTU' := KFacts.KS14.isTripleCover_congr
       (U₀.equivMapOfInjective _ (Subgroup.subtype_injective _)) hTU
     have eV' := (V₀.equivMapOfInjective _ (Subgroup.subtype_injective _)).symm.trans eV
     have hDp' : Group.IsPerfect ↥(U₀.map D.subtype ⊔ V₀.map D.subtype) := by
@@ -175,7 +176,7 @@ private theorem exists_shape_of_types {J : Subgroup G} (hJM : J ∈ thetaCompone
         (by rwa [inf_comm]) (by rw [sup_comm V U, hUV]; exact hDp)
     have : IsSimpleGroup ↥V := haveI := hJ2; eV.isSimpleGroup
     exact exists_shape hJM hJD hJR hN hDp hUV hc hDU hDV (hq5 eU)
-      (Proof15Res6.isQuasisimple_of_isSimpleGroup_of_isPerfect this hVp)
+      (Ronan148A.isQuasisimple_of_simple_perfect this hVp)
       (Or.inl (Or.inr ⟨hinf, Or.inr (Or.inr (Or.inr ⟨⟨eU⟩, ⟨eV⟩⟩))⟩))
 
 end Factors
@@ -204,7 +205,7 @@ private theorem prodCases_of_item148 {A L : Subgroup G} {c : G} (h : Sec14Std G 
   have hnq : ¬ IsQuasisimple ↥(img148 A M (deltaZero A (lB A) M)) := fun hq' =>
     hq (CFSG.LocalCores.isQuasisimple_of_mulEquiv e₀ hq')
   have hsimp : ¬ IsSimpleGroup ↥(img148 A M (deltaZero A (lB A) M)) := fun hs =>
-    hnq (Proof15Res6.isQuasisimple_of_isSimpleGroup_of_isPerfect hs hperf)
+    hnq (Ronan148A.isQuasisimple_of_simple_perfect hs hperf)
   obtain ⟨-, hcases⟩ := (item148_iff A (lB A)).mp h148 M hM.1
   rcases hcases with h1 | h2 | h3 | h4 | h5 | h6 | h7
   · exact absurd h1 hne

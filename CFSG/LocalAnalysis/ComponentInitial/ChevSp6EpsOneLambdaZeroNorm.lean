@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextKernel
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneLambdaZeroUnique
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -34,11 +36,6 @@ theorem map_conj_eq_of_unique_sq [Finite X] {B P I : Subgroup X} (hPB : P ≤ B)
       rfl
     rw [h]
     exact hmI _ (hPsq q hq)
-
-theorem conj_mem_of_map_conj_eq {P : Subgroup X} {m : X}
-    (h : P.map (MulAut.conj m).toMonoidHom = P) {p : X} (hp : p ∈ P) : m * p * m⁻¹ ∈ P := by
-  rw [← h]
-  exact ⟨p, hp, rfl⟩
 
 end Generic
 
@@ -90,7 +87,7 @@ theorem epsOne_D₂_conj_mem [Finite G] {D₂ C₂ K₀ P B : Subgroup G}
   classical
   have hzB : z ∈ B := by
     rw [hB]
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_zpowers z)))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers z)))
   have hA₁B : 𝒜₁ ≤ B := by
     rw [hB]
     exact le_sup_right.trans (le_sup_left.trans le_sup_left)
@@ -108,7 +105,7 @@ theorem epsOne_D₂_conj_mem [Finite G] {D₂ C₂ K₀ P B : Subgroup G}
     exact le_sup_right
   have hA₂L : 𝒜₂ ≤ L := pullSub_le φ _
   have hzL : ∀ x ∈ L, x * z = z * x := fun x hx => mul_comm_z hzC hx
-  have hz1 : z * z = 1 := z_mul_self hz
+  have hz1 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz1
   have hν1 : ν₂ 1 = 0 := by
     have h := hνmul 1 (one_mem _) 1 (one_mem _)
@@ -220,7 +217,7 @@ theorem epsOne_D₂_conj_mem [Finite G] {D₂ C₂ K₀ P B : Subgroup G}
   obtain ⟨t, ht, c, hc, rfl⟩ := hd'
   have htB : t ∈ B := (zpowers_le.2 hzB) ht
   have htT : t * x * t⁻¹ * x⁻¹ ∈ P := by
-    rcases eq_one_or_eq_of_mem_zpowers hz ht with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with h | h
     · rw [h, show (1 : G) * x * 1⁻¹ * x⁻¹ = 1 by group]
       exact one_mem _
     · rw [h]

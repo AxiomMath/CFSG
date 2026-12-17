@@ -44,7 +44,7 @@ theorem ggSpRow_labelAllGuard_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) (h : GGReflSpLabel p lab) :
     LargeEvenLabelAll lab (LargeEvenSimpleGuard fun R _ I _ =>
       ∃ r, GGTorusLift p r R ∧ GGTorusSignedFrameW p r R I) :=
-  nbrC_labelAll_guard (ggSpRow_labelAll_frame hp hp2 hlab h)
+  tm_labelAll_guard (ggSpRow_labelAll_frame hp hp2 hlab h)
 
 end CFSG.StandardType
 

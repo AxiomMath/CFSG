@@ -3,6 +3,9 @@ module
 public import CFSG.Open.OrderForm
 import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 import CFSG.LocalAnalysis.EvenSporadicStandard.Wong77.FinalStepArith
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -23,12 +26,12 @@ private theorem orderTwistedE6_eq (q : ℕ) :
 
 private theorem te6P_odd {n : ℕ} (hn : 1 ≤ n) : Odd (te6P (2 ^ n)) := by
   unfold te6P
-  exact (((((odd_pow_two_pow_sub_one hn (by norm_num)).mul
+  exact (((((odd_pow_sub_one_two_pow hn (by norm_num)).mul
     (odd_pow_two_pow_add_one hn (by norm_num))).mul
-    (odd_pow_two_pow_sub_one hn (by norm_num))).mul
-    (odd_pow_two_pow_sub_one hn (by norm_num))).mul
+    (odd_pow_sub_one_two_pow hn (by norm_num))).mul
+    (odd_pow_sub_one_two_pow hn (by norm_num))).mul
     (odd_pow_two_pow_add_one hn (by norm_num))).mul
-    (odd_pow_two_pow_sub_one hn (by norm_num))
+    (odd_pow_sub_one_two_pow hn (by norm_num))
 
 private theorem gcd_dvd_te6P {n : ℕ} (_hn : 1 ≤ n) : Nat.gcd 3 (2 ^ n + 1) ∣ te6P (2 ^ n) := by
   have h9 : Nat.gcd 3 (2 ^ n + 1) ∣ (2 ^ n) ^ 9 + 1 := by
@@ -141,7 +144,7 @@ theorem orderTwistedE6_two_pow_injective {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ 
   obtain ⟨A, hAodd, hAn⟩ := two_part_orderTwistedE6 hn
   obtain ⟨B, hBodd, hBm⟩ := two_part_orderTwistedE6 hm
   rw [hAn, hBm] at h
-  have he := (two_pow_mul_odd_inj hAodd hBodd h).1
+  have he := (two_pow_mul_odd_eq hAodd hBodd h).1
   omega
 
 theorem orderTwistedA_five_ne_orderTwistedE6 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
@@ -152,7 +155,7 @@ theorem orderTwistedA_five_ne_orderTwistedE6 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 
   rw [show n * (5 * (5 + 1) / 2) = 15 * n by omega] at hAn
   obtain ⟨B, hBodd, hBm⟩ := two_part_orderTwistedE6 hm
   rw [hAn, hBm] at h
-  have he := (two_pow_mul_odd_inj hAodd hBodd h).1
+  have he := (two_pow_mul_odd_eq hAodd hBodd h).1
   have h5n : 5 * n = 12 * m := by omega
   have h5m : 5 ∣ m := Nat.Coprime.dvd_of_dvd_mul_left (k := 5) (m := 12) (n := m)
     (by decide) (by rw [← h5n]; exact dvd_mul_right 5 n)

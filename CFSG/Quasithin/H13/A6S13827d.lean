@@ -30,6 +30,7 @@ public import CFSG.Quasithin.Background.F918K8
 public import CFSG.Quasithin.Background.F918V3Main
 public import CFSG.Quasithin.Background.F918V3SZMain
 public import CFSG.Quasithin.Background.F918Z8Fin
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

@@ -74,7 +74,7 @@ theorem item424M_at
   have hθ : ∀ w : C, w ∈ (aschbacherSolvableCore 3 L').map L'.subtype ↔
       (w : G) ∈ inSubgroup (aschbacherSolvableCore 3) Y := by
     intro w
-    have e1 := Sec11.inSubgroup_theta_map_subtype_sub L'
+    have e1 := inSubgroup_theta_map_subtype L'
     rw [hLmap] at e1
     rw [e1]
     constructor
@@ -141,7 +141,7 @@ theorem item424M_at
     refine (Sec13.coe_mem_normalizer_map_iff C).mp ?_
     rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hAKC]
     exact hNK hw'
-  have h4 := h424 C hC4 A' (Sec11.maximal_subgroupOf_of_le hAmax hAe hAC) h27' hEF' L' hY' e'
+  have h4 := h424 C hC4 A' (Sec13.RonanStep131b.maximal_subgroupOf_of_le hAmax hAe hAC) h27' hEF' L' hY' e'
     he'3 (Sec11.mk_mem_center_centralizer e) hsec c' hc'A hc'e (K.subgroupOf C) hK' hKT' hNK'
   have himg : Sec4.thetaImage (L' ⊔ A') = Sec11.sec11YA e Y A := by
     rw [hL'def, hA'def, ← Subgroup.subgroupOf_sup hYC hAC]

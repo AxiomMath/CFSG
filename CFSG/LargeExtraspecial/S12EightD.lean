@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S12EightC
 public import CFSG.LargeExtraspecial.S12Eight
 public import CFSG.LargeExtraspecial.S12EightB
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -122,7 +123,7 @@ theorem s12_eight_caseA {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z
     have hinf : Mx ⊓ (ZMod 2) ∙ tb = ⊥ := by
       rw [eq_bot_iff]
       rintro v ⟨hv1, hv2⟩
-      rcases OrthoF2.mem_span_singleton_iff.mp hv2 with h | h
+      rcases mem_span_singleton_iff.mp hv2 with h | h
       · rw [h]; exact Submodule.zero_mem _
       · exact absurd (h ▸ hv1) hbMx
     have h1 := Submodule.finrank_sup_add_finrank_inf_eq Mx ((ZMod 2) ∙ tb)

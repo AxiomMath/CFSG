@@ -127,7 +127,6 @@ theorem w1_dotProduct_v0 : w1 ⬝ᵥ v0 = 1 := by decide +kernel
 
 theorem decEps_le_one : ∀ (s : Fin 2) (k : Fin 12) (j : Fin 2), decEps s k j ≤ 1 := by decide +kernel
 
-open Certificates in
 open CFSG.Monster.GMS.Griess13.Co1Data in
 open scoped Matrix in
 theorem facts10032 :

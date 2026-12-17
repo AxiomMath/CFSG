@@ -2,7 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModFrBKlein
 public import CFSG.LargeExtraspecial.A2ModFrBGen
-public import CFSG.LieType.Universal.SpinOmega
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -99,7 +101,7 @@ theorem extra_mul_lrAC (h2 : (2 : K) = 0) (p : Fin 2 → K) :
   rw [Bool.not_true, lr_swap h2 (iC_ne_iB hn) false true,
     lr_swap h2 (iA_ne_iB hn).symm false true, lr_swap h2 (iC_ne_iA hn) false true] at hcomm
   have e : g * ℓ * g⁻¹ = μ * ℓ := by
-    rw [mul_mul_inv_eq_commutatorElement_mul, hcomm]
+    rw [conj_eq_commutator_mul, hcomm]
   calc tw * ℓ * tw⁻¹ * μ = tw * ℓ * (tw⁻¹ * μ) := by group
     _ = tw * ℓ * (μ * tw⁻¹) := by rw [hμtw.inv_right.eq]
     _ = tw * (ℓ * μ) * tw⁻¹ := by group
@@ -191,7 +193,7 @@ theorem finrank_commSpaceOf_top_le_nine (hirr : ∀ s : K, s ^ 2 + b * s + c ≠
     obtain ⟨v, φ, hv, hφ, h, rfl⟩ := mem_transvectionSet.mp hg
     have hc : IsConj (elemTv (2 : Fin 4) 1) (tv v φ) :=
       isConj_tv (Pi.single_ne_zero_iff.mpr one_ne_zero) (Pi.single_ne_zero_iff.mpr one_ne_zero)
-        (single_dotProduct_single_of_ne (by decide)) hv hφ h
+        (single_dot_single_ne (by decide)) hv hφ h
     have hc' := MonoidHom.map_isConj Ψ₄ hc
     rw [hΨ₄_def, MonoidHom.comp_apply, kleinZ_E21 hirr hK] at hc'
     exact mem_of_isConj_of_conj_mem hDc (hall _ _ _) hc'
@@ -232,12 +234,12 @@ theorem finrank_commSpaceOf_top_le_nine (hirr : ∀ s : K, s ^ 2 + b * s + c ≠
         Submodule.span (ZMod 2) {P (Pi.single 0 1), Pd (Pi.single 3 1)} := by
       rw [hδ, ← MonoidHom.comp_apply ρ Ψ₄]
       exact hP.commSpace_tv _ _ (Pi.single_ne_zero_iff.mpr one_ne_zero)
-        (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dotProduct_single_of_ne (by decide))
+        (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dot_single_ne (by decide))
     have L₂ : commSpace (ρ (Ψ (lr 4 b c (iC_ne_iA le_rfl).symm true false))) =
         Submodule.span (ZMod 2) {P (Pi.single 2 1), Pd (Pi.single 1 1)} := by
       rw [hμ, ← MonoidHom.comp_apply ρ Ψ₄]
       exact hP.commSpace_tv _ _ (Pi.single_ne_zero_iff.mpr one_ne_zero)
-        (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dotProduct_single_of_ne (by decide))
+        (Pi.single_ne_zero_iff.mpr one_ne_zero) (single_dot_single_ne (by decide))
     have hdisj := span_inf_span_eq_bot hP.injective hP.injective_dual hP.range_inf_range
       (single_ne_single (by decide : (0 : Fin 4) ≠ 2))
       (single_ne_single (by decide : (3 : Fin 4) ≠ 1))

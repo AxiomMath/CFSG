@@ -10,19 +10,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,17 +32,10 @@ open CFSG.Quasithin CFSG.Open CFSG.LieType.Universal.Spin
 
 local notation "ι₆" => Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2
 
-private theorem s1614_ao_charP (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  exact CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (by exact_mod_cast h)
-
 theorem s1614_hyp2iii_omega (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) (b c : K)
     (hbc : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     S1614Hyp2iii (FFModel.nat (StatedOmega (StatedQuadMinus 3 K b c))) := by
-  have : CharP K 2 := s1614_ao_charP K hK
+  have : CharP K 2 := om_charP_two_of_card_two K hK
   rw [← coe_quadMinus 3 K b c]
   intro H hkH hHs h2
   obtain ⟨s, hs, hH⟩ := s1614_hyperplane _ K hK h2

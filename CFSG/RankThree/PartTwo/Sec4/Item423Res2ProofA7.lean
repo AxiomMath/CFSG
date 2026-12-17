@@ -13,9 +13,6 @@ namespace Res423Two
 
 open Equiv KFacts.KP2
 
-theorem factorization_card_alt7 : (Nat.card (alternatingGroup (Fin 7))).factorization 3 = 2 :=
-  factorization_card_alternatingGroup (m := 280) (by norm_num) (by decide) (by norm_num)
-
 @[expose] def eNine7 : Subgroup (alternatingGroup (Fin 7)) :=
   eNine.subgroupOf (alternatingGroup (Fin 7))
 
@@ -48,7 +45,7 @@ theorem rho7_mem : rho7 ∈ autIn ⊤ eNine7 :=
 theorem rho7_pow_apply (k : ℕ) (x : eNine7) :
     (((rho7 ^ k) x : eNine7) : Perm (Fin 7)) = rFour ^ k * x * (rFour ^ k)⁻¹ := by
   rw [rho7, ← map_pow]
-  rw [Sec4.normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
   simp [r7]
 
 theorem mem_zpowers_rho7 {σ : MulAut eNine7} (hσ : σ ∈ autIn ⊤ eNine7) :
@@ -105,7 +102,7 @@ theorem nonempty_autIn_alt7 {X : Type} [Group X] [Finite X] (e : X ≃* alternat
     Nonempty (autIn (⊤ : Subgroup X) D ≃* Multiplicative (ZMod 4)) := by
   have hD9' : Nat.card (D.map e.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective e.injective, hD9]
-  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine factorization_card_alt7 hD9' card_eNine7
+  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine KFacts.factorization_alternating_seven hD9' card_eNine7
   have f2 := Sporadic.autInTopCongr (MulAut.conj g) (D.map e.toMonoidHom)
   rw [show (D.map e.toMonoidHom).map (MulAut.conj g : alternatingGroup (Fin 7) ≃*
     alternatingGroup (Fin 7)).toMonoidHom = eNine7 from hg] at f2

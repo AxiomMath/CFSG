@@ -170,13 +170,13 @@ theorem mem_lambdaSet_of_commuting_of_not {B C E F D : Subgroup G}
   have hminv : m⁻¹ ∈ M R B := (M R B).inv_mem hm
   have hLC : conjSub P' m⁻¹ ∈ lambdaSet R C := by
     have := conjSub_mem_lambdaSet hR hP'Cm m⁻¹
-    rwa [Plane.conjSub_conjSub_inv] at this
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   have hLle : conjSub P' m⁻¹ ≤ B ⊔ ⁅B, D⁆ := by
     rw [← hnorm hminv]
     exact Subgroup.map_mono hP'le
   have hmB : conjSub B m⁻¹ = B := conjSub_eq_self_iff.2 ((isPGroup_M hR hBR).2.1 hminv)
   have hLB : conjSub P' m⁻¹ ≠ B := fun e => hP'B (by
-    calc P' = conjSub (conjSub P' m⁻¹) m⁻¹⁻¹ := (Plane.conjSub_conjSub_inv P' m⁻¹).symm
+    calc P' = conjSub (conjSub P' m⁻¹) m⁻¹⁻¹ := (RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' P' m⁻¹).symm
       _ = conjSub B m⁻¹⁻¹ := by rw [e]
       _ = B := by rw [inv_inv]; exact conjSub_eq_self_iff.2 ((isPGroup_M hR hBR).2.1 hm))
   have hLR : conjSub P' m⁻¹ ∈ R := hR.conjSub_mem hP'R m⁻¹

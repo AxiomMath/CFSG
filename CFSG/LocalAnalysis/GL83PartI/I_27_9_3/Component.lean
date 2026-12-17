@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.Open
 section Subnormal
 
 variable {G : Type*} [Group G]
-
-theorem isSubnormal_inf_right {A B : Subgroup G} (h : IsSubnormal A B) (L : Subgroup G) :
-    IsSubnormal (A ⊓ L) (B ⊓ L) :=
-  h.inf L
 
 theorem eq_bot_or_eq_of_isSubnormal {L : Subgroup G} [IsSimpleGroup L] :
     ∀ {A K : Subgroup G}, IsSubnormal A K → K = L → A = ⊥ ∨ A = L := by
@@ -43,16 +40,6 @@ section Component
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem isQuasisimple_of_simple_nonabelian {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : IsQuasisimple Q := by
-  have hP : Group.IsPerfect Q := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1.1
-  exact CFSG.ComponentClassification.Quasisimple.simple_of_perfect Q
-
-theorem coprime_card_glaPPrimeCore {p : ℕ} (hp : p.Prime) (Y : Type*) [Group Y] [Finite Y] :
-    Nat.Coprime p (Nat.card (GLAPPrimeCore p Y)) := by
-  rw [GL83.CompFam.coprime_iff_isPiSubgroup hp, GL83.CompFam.glaPPrimeCore_eq_piCore hp]
-  exact CFSG.LocalCores.piCore_isPiSubgroup _
-
 theorem glaPComponent_of_normal_simple {p : ℕ} (hp : p.Prime) {Y L : Subgroup G} (hLY : L ≤ Y)
     (hn : (L.subgroupOf Y).Normal) [IsSimpleGroup L] (hnc : ∃ a b : L, a * b ≠ b * a)
     (hpL : p ∣ Nat.card L) : GLAPComponent p Y L := by
@@ -62,7 +49,7 @@ theorem glaPComponent_of_normal_simple {p : ℕ} (hp : p.Prime) {Y L : Subgroup 
   let π : ↥Y →* ↥Y ⧸ O := QuotientGroup.mk' O
   let e0 : ↥Lb ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLY
   have : IsSimpleGroup ↥Lb := e0.isSimpleGroup
-  have hcop : Nat.Coprime p (Nat.card O) := coprime_card_glaPPrimeCore hp ↥Y
+  have hcop : Nat.Coprime p (Nat.card O) := CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp ↥Y
   have hOb : O.subgroupOf Lb = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (O.subgroupOf Lb) with h0 | h1
     · exact h0
@@ -93,10 +80,10 @@ theorem glaPComponent_of_normal_simple {p : ℕ} (hp : p.Prime) {Y L : Subgroup 
   · refine IsSubnormal.step le_top ?_ (IsSubnormal.refl _)
     have : (Lb.map π).Normal := Subgroup.Normal.map hn π (QuotientGroup.mk'_surjective O)
     infer_instance
-  · exact isQuasisimple_of_simple_nonabelian hnc1
+  · exact CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc1
   · intro J hJL hJsn heq
     have hJsn' : IsSubnormal J L := by
-      have := isSubnormal_inf_right hJsn L
+      have := IsSubnormal.inf hJsn L
       rwa [inf_eq_left.2 hJL.le, inf_eq_right.2 hLY] at this
     rcases eq_bot_or_eq_of_isSubnormal hJsn' rfl with hJ | hJ
     · have hne : Lb.map π ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot _).1

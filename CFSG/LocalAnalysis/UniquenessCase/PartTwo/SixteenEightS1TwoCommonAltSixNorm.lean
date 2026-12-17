@@ -13,7 +13,7 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.RankThree.PartTwo (altHeart)
 open CFSG.HardMathSupport.Cooperstein.Coordinator
   (altAct altAct_mul altAct_one altAct_inv_apply altAct_apply_inv)
-open CFSG.RankThree.PartTwo.Sec19.SolEven (normalizerIsSym_six altAct_eq_iff)
+open CFSG.RankThree.PartTwo.Sec19.SolEven (altAct_eq_iff)
 open Equiv Equiv.Perm
 
 private noncomputable def s16e_twoAN_altActEquiv {n : ℕ} (σ : Perm (Fin n)) :
@@ -169,7 +169,7 @@ theorem s16e_two_alt6_normalizer_isSym {W : Type} [CommGroup W] [Finite W]
               congr 1
               rw [s16e_twoAN_gW_apply]
               simp
-    obtain ⟨π', hπ'⟩ := normalizerIsSym_six γφ hγ
+    obtain ⟨π', hπ'⟩ := CFSG.RankThree.PartTwo.Sec19.SolEven.Six.normalizerIsSym γφ hγ
     refine ⟨π', ?_⟩
     refine MulEquiv.ext fun u => ?_
     apply ψ.injective

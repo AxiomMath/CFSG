@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K159.RowFourType
 public import CFSG.RankThree.PartOne.K159.FamilyModel
 public import CFSG.RankThree.PartOne.S15K.OrthFixedModel
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -156,7 +157,7 @@ theorem blockModelFour_fixedLayer_component (hQ : (polarBilin Q).Nondegenerate)
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have hpq' : p ∣ Nat.card K + 1 := by rw [hK]; exact hpq
   have hCi := hC i
-  have hnb : C i ≠ ⊥ := ne_bot_of_isQuasisimple hCi.1
+  have hnb : C i ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hCi.1
   have hlist : FixedLayerListed Q x := by
     by_contra hnl
     apply hnb

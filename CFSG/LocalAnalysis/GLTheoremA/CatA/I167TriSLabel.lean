@@ -3,8 +3,6 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167TriJ
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144Comp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144InnOne
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -67,21 +65,12 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate18000
@@ -246,6 +235,7 @@ import CFSG.RankThree.S4Free.SuzukiEight
 import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 import Certificates.Certificate14953
 import Certificates.Certificate8166
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -353,7 +343,7 @@ theorem exists_label_component_167 (hLSC : LieSemisimpleCent) {S : Type} [Group 
     CanonSubcomp.markedModel_of_hasLabel hlab
   unfold CFSG.StandardType.MarkedModel at hLM
   rw [hc] at hLM
-  have hLM' := CFSG.StandardType.lieModel_of_mulEquiv'
+  have hLM' := Blueprint.LieModel.of_mulEquiv
     (CanonInn.quotCenterEquivOfBot hcen) hLM
   rcases CanonSubcomp.exists_index_or_small_of_lieModel_two hLM' with
     ⟨d, hd2, ⟨e⟩⟩ | h60 | h1

@@ -153,7 +153,7 @@ theorem ggCover_component {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
     have hquotq : CFSG.Open.IsQuasisimple (↥(J.subgroupOf X) ⧸ φJ.ker) :=
       CFSG.ComponentClassification.Quasisimple.central_quotient hKq φJ.ker hφJker
     have hrangeq : CFSG.Open.IsQuasisimple ↥φJ.range :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (QuotientGroup.quotientKerEquivRange φJ).symm hquotq
     have hrange : φJ.range = (J.subgroupOf X).map ψ := by
       change (ψ.comp (J.subgroupOf X).subtype).range = (J.subgroupOf X).map ψ

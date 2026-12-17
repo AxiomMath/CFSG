@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec153
 public import CFSG.RankThree.PartOne.S12.Sec154
 public import CFSG.RankThree.PartOne.S12.Sec155
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

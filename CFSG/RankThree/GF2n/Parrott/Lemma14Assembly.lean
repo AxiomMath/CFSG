@@ -6,6 +6,8 @@ public import CFSG.RankThree.GF2n.Parrott.A1Section2Lemma14Pauli
 import all CFSG.RankThree.GF2n.Parrott.Lemma14
 import all CFSG.Quasithin.Recognition.U33Defs
 public import CFSG.RankThree.GF2n.Parrott.Section2Cases
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_index_two_of_isConj (h : Tim79a.ParrottHyp z) {x : G} (hxH : x �
     rw [inf_eq_left.mpr hX.le, hk] at h2
     rw [← h1, ← h2]
   have hpow : 2 ^ (k + 1) ∣ Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-    rw [← CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj hzx]
+    rw [← natCard_centralizer_eq_of_isConj hzx]
     change 2 ^ (k + 1) ∣ Nat.card (H z)
     rw [hHcard, pow_succ]
     obtain ⟨d, hd⟩ := hdvd
@@ -176,8 +178,8 @@ theorem no_conj_z_eq_of_mem_tuJ_of_inputs (h : Tim79a.ParrottHyp z)
       exact (J z).mul_mem hxJ ((J z).inv_mem hxw)
     have hq := (J_mem_iff D (tH D * uH D)).mp (Subgroup.mem_subgroupOf.mpr hw)
     rw [map_mul, qH_tH, qH_uH] at hq
-    apply beta_sq_ne_one
-    rw [beta_sq, ← t_commute_u]
+    apply CertificateChecks.Parrott946.Alg.beta_sq_ne_one
+    rw [CertificateChecks.Parrott946.Alg.beta_sq, ← CertificateChecks.Parrott946.Alg.t_commute_u]
     have h' := congrArg Subtype.val hq
     rw [Subgroup.coe_mul, Subgroup.coe_one] at h'
     exact h'

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Alternating.Transvections
 public import Mathlib.LinearAlgebra.Center
 public import Mathlib.GroupTheory.IsPerfect
+public import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -27,24 +28,12 @@ theorem summand_gl_ext {V : Type*} [AddCommGroup V] [Module k V]
     g = h :=
   Units.ext (LinearMap.ext H)
 
-theorem summand_gl_inv_apply {V : Type*} [AddCommGroup V] [Module k V]
-    (g : LinearMap.GeneralLinearGroup k V) (x : V) :
-    (g : V →ₗ[k] V) (((g⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    one_apply_eq_self]
-
-theorem summand_gl_apply_inv {V : Type*} [AddCommGroup V] [Module k V]
-    (g : LinearMap.GeneralLinearGroup k V) (x : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) ((g : V →ₗ[k] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
-
 variable (W) in
 @[expose] noncomputable def oddSummandGL : LinearMap.GeneralLinearGroup k A →*
     LinearMap.GeneralLinearGroup k (A × W) where
   toFun g := ⟨(g : A →ₗ[k] A).prodMap LinearMap.id, (g⁻¹ : LinearMap.GeneralLinearGroup k A).val
-      |>.prodMap LinearMap.id, LinearMap.ext fun x => Prod.ext (summand_gl_inv_apply g x.1) rfl,
-    LinearMap.ext fun x => Prod.ext (summand_gl_apply_inv g x.1) rfl⟩
+      |>.prodMap LinearMap.id, LinearMap.ext fun x => Prod.ext (coe_apply_inv_apply g x.1) rfl,
+    LinearMap.ext fun x => Prod.ext (coe_inv_apply_apply g x.1) rfl⟩
   map_one' := Units.ext (LinearMap.ext fun x => by simp)
   map_mul' g h := Units.ext (LinearMap.ext fun x => by simp)
 
@@ -224,11 +213,11 @@ theorem natural_odd_symplectic_summand_centralizer [Finite k] (hk : ringChar k �
         · exact (apply_prod_of_comm_neg hk hgi 0 w).2
         · rfl
       have h1 : ∀ w, gW (gW' w) = w := fun w => by
-        have := summand_gl_inv_apply g (0, w)
+        have := coe_apply_inv_apply g (0, w)
         rw [hgW', hgW] at this
         exact congrArg Prod.snd this
       have h1' : ∀ w, gW' (gW w) = w := fun w => by
-        have := summand_gl_apply_inv g (0, w)
+        have := coe_inv_apply_apply g (0, w)
         rw [hgW, hgW'] at this
         exact congrArg Prod.snd this
       let gWu : LinearMap.GeneralLinearGroup k W :=
@@ -265,7 +254,7 @@ theorem natural_odd_symplectic_summand_centralizer [Finite k] (hk : ringChar k �
           change (g : A × W →ₗ[k] A × W) ((h : A × W →ₗ[k] A × W) (a, 0)) = (a, 0)
           rw [hh, hg]
         inv_mem' := fun {g} hg a => by
-          have := summand_gl_apply_inv g (a, 0)
+          have := coe_inv_apply_apply g (a, 0)
           rw [hg] at this
           exact this }
     have hRF : ⁅R, R⁆ ≤ F := by
@@ -276,11 +265,11 @@ theorem natural_odd_symplectic_summand_centralizer [Finite k] (hk : ringChar k �
       obtain ⟨cx', hcx'⟩ := hsign _ (inv_mem hx)
       obtain ⟨cy', hcy'⟩ := hsign _ (inv_mem hy)
       have hxx : ∀ a : A, (cx * cx') • a = a := fun a => by
-        have := summand_gl_inv_apply x (a, 0)
+        have := coe_apply_inv_apply x (a, 0)
         rw [hcx', hcx, smul_smul] at this
         exact congrArg Prod.fst this
       have hyy : ∀ a : A, (cy * cy') • a = a := fun a => by
-        have := summand_gl_inv_apply y (a, 0)
+        have := coe_apply_inv_apply y (a, 0)
         rw [hcy', hcy, smul_smul] at this
         exact congrArg Prod.fst this
       change ((x * y * x⁻¹ * y⁻¹ : LinearMap.GeneralLinearGroup k (A × W)) :

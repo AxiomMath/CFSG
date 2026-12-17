@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A770b
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,7 +21,7 @@ theorem perm5_comm_two_elt : ∀ c σ : Equiv.Perm (Fin 5), c ^ 3 = 1 → c ≠ 
 theorem exists_x3_l1 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 : Stmt12_2_2)
     (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     ∃ x ∈ L₁Of L (fsuV1 T V), x ^ 3 = 1 ∧ x ≠ 1 := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -37,17 +39,6 @@ theorem exists_x3_l1 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 : Stmt1
   exact ⟨x, Subgroup.subset_closure ⟨⟨hxL0, S14.mem_g1 hz0 hz1 hxz⟩, 3, by decide, hx3⟩, hx3,
     fun h => hxa' (by rw [h]; group)⟩
 
-omit [Finite G] in
-theorem eq_one_of_pow_three_of_isPGroup {X : Subgroup G} (hX : IsPGroup 2 ↥X) {x : G}
-    (hxX : x ∈ X) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨n, hn⟩ := hX ⟨x, hxX⟩
-  have h2 : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have hd1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have hd2 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h2
-  have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right n (by norm_num)
-  have h1 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop hd1 hd2
-  exact orderOf_eq_one_iff.mp h1
-
 theorem exists_pow_conj_mem (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) {x : G} (hxL1 : x ∈ L₁Of L (fsuV1 T V)) (hx3 : x ^ 3 = 1)
@@ -63,12 +54,12 @@ theorem exists_pow_conj_mem (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
   set Q := pCoreOf 2 (hz T V) with hQdef
   have hRH : R ≤ hz T V := (pCoreOf_le_of_le h le_sup_right).trans hF.T_le_H
   have hxH : x ∈ hz T V := oTwoUpper_le _ (l1_le_kz h hMod hxL1)
-  have hxQ : x ∉ Q := fun hxQ => hx1 (eq_one_of_pow_three_of_isPGroup
+  have hxQ : x ∉ Q := fun hxQ => hx1 (eq_one_of_pow_three
     (pCoreOf_isPGroup 2 _) hxQ hx3)
   have hxR : x ∈ Subgroup.normalizer (R : Set G) :=
     le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hxL1)
   have hφ1 : ∀ (a : G) (ha : a ∈ hz T V), φ ⟨a, ha⟩ = 1 ↔ a ∈ Q := fun a ha => by
-    rw [← MonoidHom.mem_ker, hφk, ← mem_pCoreOf_iff']
+    rw [← MonoidHom.mem_ker, hφk, ← Stroth.mem_pCoreOf_iff_mem_pCore]
   set N := (R.subgroupOf (hz T V)).map φ with hN
   have hN4 : Nat.card ↥N = 4 := by rw [card_map_phi hφk hRH, hR4]
   have hmemN : ∀ (a : G) (ha : a ∈ R), φ ⟨a, hRH ha⟩ ∈ N := fun a ha =>
@@ -183,7 +174,7 @@ theorem mem_or_mul_mem (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     ∀ w ∈ conjSub ((k : G) * g) (fsuU T V),
       w ∈ pCoreOf 2 (hz T V) ∨ s⁻¹ * w ∈ pCoreOf 2 (hz T V) := by
   have hWN := N.uα_le_normalizer h hF
-  rw [A4.relIndex_sup_eq_of_le_normalizer' hWN] at h2
+  rw [relIndex_sup_of_le_normalizer_ctl hWN] at h2
   rw [uα_eq (g := g) (k := k) h hMod] at h2
   intro w hw
   by_cases hwQ : w ∈ pCoreOf 2 (hz T V)

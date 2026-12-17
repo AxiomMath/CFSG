@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Pair
 public import Mathlib.FieldTheory.Separable
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -148,13 +149,13 @@ theorem siegel_pair_relation {a₁ a₂ a₁' a₂' : V} {c c' : K} {s s' : V �
   have e2K : ∀ t : K, t + t = 0 := fun t => by
     rw [← two_mul, CharTwo.two_eq_zero, zero_mul]
   have v11 : polar Qf a₁ a₁ = 0 :=
-    polar_self_eq_zero a₁
+    copl_polar_self a₁
   have v22 : polar Qf a₂ a₂ = 0 :=
-    polar_self_eq_zero a₂
+    copl_polar_self a₂
   have v33 : polar Qf a₁' a₁' = 0 :=
-    polar_self_eq_zero a₁'
+    copl_polar_self a₁'
   have v44 : polar Qf a₂' a₂' = 0 :=
-    polar_self_eq_zero a₂'
+    copl_polar_self a₂'
   have v12 : polar Qf a₁ a₂ = 0 := h12
   have v21 : polar Qf a₂ a₁ = 0 := by rw [polar_comm]; exact h12
   have v34 : polar Qf a₁' a₂' = 0 := h12'
@@ -272,8 +273,8 @@ theorem pow_four_eq_one_or_odd_orderOf_mul
     span_pair_eq_of_finrank_eq_two (hs'.finrank_movedSpace hnd) ha₁' ha₂' hli'
   obtain ⟨c, hc0, hc⟩ := exists_siegel_scalar hnd hs.isometry hli hspan hAs
   obtain ⟨c', hc'0, hc'⟩ := exists_siegel_scalar hnd hs'.isometry hli' hspan' hA's
-  have hrel := siegel_pair_relation hc hc' (polar_eq_zero_of_totallySingular hAs ha₁ ha₂)
-    (polar_eq_zero_of_totallySingular hA's ha₁' ha₂') d11 d12 d21 d22
+  have hrel := siegel_pair_relation hc hc' (polar_eq_zero_of_totally_singular hAs ha₁ ha₂)
+    (polar_eq_zero_of_totally_singular hA's ha₁' ha₂') d11 d12 d21 d22
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) :=
     Finite.of_injective (fun f : V ≃ₗ[K] V => (f : V → V)) fun f g h => LinearEquiv.ext (congrFun h)

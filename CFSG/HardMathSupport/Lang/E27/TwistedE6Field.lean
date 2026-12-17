@@ -104,7 +104,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_fieldActor {ℓ d p : ℕ} (hℓ : �
     obtain ⟨y, -, hyx⟩ := Subgroup.mem_subgroupOf.1 hx
     refine Subtype.ext ?_
     change Units.map (entrywiseHom ε.toRingHom) (x : ModGL TwistTag.E6.tag K) = x
-    rw [units_map_entrywiseHom_eq_baseChangeGL, ← hyx, baseChangeGL_baseChangeGL, hει]
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, ← hyx, baseChangeGL_baseChangeGL, hει]
   have hcardH : Nat.card H = CFSG.Open.ordTwistedE6 (ℓ ^ d) := by
     rw [hHdef, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
       Subgroup.card_map_of_injective (baseChangeGL_injective _),
@@ -153,7 +153,7 @@ theorem twentySeven_dvd_fixedSubgroup_twistedE6_of_field {ℓ f : ℕ} (hℓ : �
   rw [CFSG.HardMathSupport.Lang.E6Descent.fixedSubgroup_pow_eq hpow]
   have hconj : Nat.card (fixedSubgroup (β ^ r)) =
       Nat.card (fixedSubgroup (fieldActor (t := TwistTag.E6) σ ε)) :=
-    card_fixedSubgroup_eq_of_intertwine (ψ : twistedE6RootGroup K σ ≃* twistedE6RootGroup K σ)
+    LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (ψ : twistedE6RootGroup K σ ≃* twistedE6RootGroup K σ)
       (β ^ r) _ fun x => by
         have h := congrArg (fun g : MulAut (twistedE6RootGroup K σ) => g (ψ x)) hψ
         simpa [MulAut.mul_apply] using h.symm

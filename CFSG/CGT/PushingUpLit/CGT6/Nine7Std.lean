@@ -3,6 +3,8 @@ module
 public import CFSG.Open.StandardDefs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Five
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,11 +25,11 @@ theorem conjugate_eq_of_common_involution {A : Subgroup G} (hA : QS A) (hs : Sta
     (haB : a ∈ Subgroup.centralizer (conjugate A h : Set G)) : conjugate A h = A := by
   have hAa : A ≤ Subgroup.centralizer ({a} : Set G) := by
     intro x hx
-    rw [mem_centralizer_single]
+    rw [sixK_mem_cent_iff]
     exact (Subgroup.mem_centralizer_iff.1 haA x hx).symm
   have hBa : conjugate A h ≤ Subgroup.centralizer ({a} : Set G) := by
     intro x hx
-    rw [mem_centralizer_single]
+    rw [sixK_mem_cent_iff]
     exact (Subgroup.mem_centralizer_iff.1 haB x hx).symm
   have hBm : conjugate A h ∈ ConjCl A := ⟨h, rfl⟩
   have hBc : IsCompIn (conjugate A h) (Subgroup.centralizer ({a} : Set G)) :=
@@ -35,13 +37,7 @@ theorem conjugate_eq_of_common_involution {A : Subgroup G} (hA : QS A) (hs : Sta
   have hle : conjugate A h ≤ Delta A (Subgroup.centralizer ({a} : Set G)) :=
     le_iSup₂_of_le (conjugate A h) ⟨hBm, hBc.1, hBc.2.1⟩ le_rfl
   rw [hD a ha hAa] at hle
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjugate])
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_mem_normalizer {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) :=
-  GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup A hg
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
 
 theorem isStandard_of_outcome_one {A : Subgroup G} (hA : QS A) (hs : Star A)
     (heven : Even (Nat.card (Subgroup.centralizer (A : Set G))))
@@ -54,7 +50,7 @@ theorem isStandard_of_outcome_one {A : Subgroup G} (hA : QS A) (hs : Star A)
         g ∈ Subgroup.normalizer (A : Set G) := by
     rintro g ⟨a, ha, haA, haB⟩
     have := conjugate_eq_of_common_involution hA hs hD ha haA haB
-    exact ((Subgroup.normalizer (A : Set G)).inv_mem_iff).1 (mem_normalizer_of_conjugate_eq this)
+    exact ((Subgroup.normalizer (A : Set G)).inv_mem_iff).1 (Glue.mem_normalizer_of_conjugate_eq' this)
   refine ⟨hA, heven, ?_, ?_, ?_⟩
   · intro g hg
     by_contra hodd
@@ -67,7 +63,7 @@ theorem isStandard_of_outcome_one {A : Subgroup G} (hA : QS A) (hs : Star A)
         a ∈ (Subgroup.centralizer (A : Set G)).map (MulAut.conj g).toMonoidHom :=
       ⟨(x : G), hx2, x.2.1, x.2.2⟩
     apply hg
-    rw [map_conj_eq_conjugate, conjugate_centralizer] at haS
+    rw [map_conj_eq_conjugate, OddStandard.ChengHeld.conjugate_centralizer] at haS
     exact mem_normalizer_centralizer_of_mem_normalizer (key g ⟨a, ha2, haC, haS⟩)
   · refine Subgroup.ext fun g => ⟨fun hg => ?_, mem_normalizer_centralizer_of_mem_normalizer⟩
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.1 heven)
@@ -76,7 +72,7 @@ theorem isStandard_of_outcome_one {A : Subgroup G} (hA : QS A) (hs : Star A)
     have h2 : conjugate (Subgroup.centralizer (A : Set G)) g⁻¹ =
         Subgroup.centralizer (A : Set G) :=
       conjugate_eq_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hg)
-    rw [conjugate_centralizer] at h2
+    rw [OddStandard.ChengHeld.conjugate_centralizer] at h2
     rw [h2]
     exact x.2
   · intro g

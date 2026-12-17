@@ -31,13 +31,7 @@ omit [Finite G] in
 theorem range_diagonalHom_le_sup {A : Subgroup G} {t : G} (hA : ⁅A, Aᵍ[t]⁆ = ⊥) :
     (diagonalHom A t hA).range ≤ A ⊔ Aᵍ[t] := by
   rintro _ ⟨a, rfl⟩
-  exact mul_mem (mem_sup_left a.2) (mem_sup_right (conj_mem_map_conj_inv t a.2))
-
-theorem isPerfect_of_injective {H K : Type*} [Group H] [Group K] (f : H →* K)
-    (hf : Function.Injective f) [Group.IsPerfect f.range] : Group.IsPerfect H := by
-  let e : H ≃* f.range := MulEquiv.ofBijective f.rangeRestrict
-    ⟨MonoidHom.rangeRestrict_injective_iff.2 hf, f.rangeRestrict_surjective⟩
-  exact Group.IsPerfect.ofSurjective (f := (e.symm : f.range →* H)) e.symm.surjective
+  exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right (conj_mem_map_conj_inv t a.2))
 
 omit [Finite G] in
 theorem eq_sup_of_range_eq {A T₁ T₂ : Subgroup G} {t : G} (hA : ⁅A, Aᵍ[t]⁆ = ⊥)
@@ -117,12 +111,12 @@ theorem range_and_isPerfect (h : Setup G L f t) {d : TrialityD4Data L (2 ^ f)} (
       have : Group.IsPerfect (diagonalHom X.A₁ t X.comm₁).range := by
         rw [Subgroup.isPerfect_iff, X.range₁]
         exact h6₁
-      exact ProductG0Aux.isPerfect_of_injective _ X.injective₁
+      exact G2.ProductG0Aux.isPerfect_of_injective _ X.injective₁
     have : Group.IsPerfect ↥X.A₂ := by
       have : Group.IsPerfect (diagonalHom X.A₂ t X.comm₂).range := by
         rw [Subgroup.isPerfect_iff, X.range₂]
         exact h6₂
-      exact ProductG0Aux.isPerfect_of_injective _ X.injective₂
+      exact G2.ProductG0Aux.isPerfect_of_injective _ X.injective₂
     exact isPerfect_sup_of_isPerfect
 
 end DiagonalPair
@@ -214,7 +208,7 @@ theorem J6_normalizer (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : P
   have htP : t ∈ normalizer (yamadaP d t : Set G) := h.t_mem_normalizer_yamadaP d hp.layer
   have htL : t ∈ normalizer (L : Set G) := h.centralizer_le_normalizer h.t_mem_centralizer
   have htPL : t ∈ normalizer ((yamadaP d t ⊔ L : Subgroup G) : Set G) :=
-    Common.mem_normalizer_sup htP htL
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes htP htL
   have hD₁ : yamadaD₁ d t ≤ yamadaP d t :=
     (le_inf ((h.yamadaD₁_le_yamadaC₁ d).trans (yamadaC₁_le_yamadaC₅ d t))
       (Setup.yamadaD₁_le_centralizer_yamadaV₁ d) : yamadaD₁ d t ≤ yamadaD₅ d t).trans
@@ -223,7 +217,7 @@ theorem J6_normalizer (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : P
   · rw [(h.yamada_5_6_1 d hp.layer).1]
     exact sup_le (hD₁.trans (le_sup_left.trans le_normalizer)) ((zpowers_le).2 htPL)
   · intro c hc
-    exact Common.mem_normalizer_sup (ncs_le_normalizer_yamadaP h d hp.layer hc)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (ncs_le_normalizer_yamadaP h d hp.layer hc)
       (h.centralizer_le_normalizer hc.1)
 
 end Statements

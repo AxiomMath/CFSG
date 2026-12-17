@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowMinusOut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,7 +60,7 @@ theorem exists_isometry_eq_of_cyclic_complement {d : ℕ} {Q : QuadraticForm K (
     calc MulAut.conj y * β * (MulAut.conj y * β) =
         MulAut.conj y * (β * MulAut.conj y) * β := by group
       _ = MulAut.conj y * (MulAut.conj (β y) * β) * β := by
-        rw [RankThree.CASymplecticSubfield.mul_conj_eq β y]
+        rw [aut_mul_conj β y]
       _ = MulAut.conj (y * β y) * (β * β) := by rw [map_mul]; group
   have hβ2 : β * β = 1 := by
     have h2 : MulAut.conj (y * β y) * (β * β) = 1 := h1 ▸ hαα
@@ -121,7 +123,7 @@ theorem exists_isometry_eq_of_lieModel_minus {G₀ : Type} [Group G₀] {n f : �
       Nat.card K' = 2 ^ f ∧ ∀ α : MulAut G₀, α * α = 1 →
         ∃ s : matrixIsometries (coordinateQuadMinus (n + 1) K' (by omega) b c), s * s = 1 ∧
           MulAut.congr ε α = matrixProjectiveConjugationHom _ (matrixIsometryInclusion _ s) := by
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty
   obtain ⟨⟨-, hf1, hn4'⟩, K', _, _, hK', b, c, hirr, ⟨eE⟩⟩ := hC
   have hn4 : 4 ≤ n + 1 := hn4'

@@ -13,7 +13,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.O
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd diagGL coe_diagGL signMat signMat_eq
-  signMat_mul_self commute_signMat_iff commute_compInd_compl compInd_compl mul_conj_mul_inv)
+  signMat_mul_self commute_signMat_iff commute_compInd_compl compInd_compl)
 
 variable {K : Type} [Field K] {d : ℕ} [Finite K]
 
@@ -149,8 +149,8 @@ theorem ClO.block_fix_gen (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i,
     have hLF : Lh ≤ F := fun Z hZ => mem_subgroupOf.2 (by
       have := hLI (mem_subgroupOf.1 hZ)
       rcases hI with rfl | rfl
-      · exact mem_sup_left this
-      · exact mem_sup_right this)
+      · exact Subgroup.mem_sup_left this
+      · exact Subgroup.mem_sup_right this)
     have hLn' : ∀ x ∈ F, ∀ l ∈ Lh, x * l * x⁻¹ ∈ Lh := by
       intro x hx l hl
       have hx' : (x : GL (Fin d) K) ∈ oBlock K hw J ⊔ oBlock K hw Jᶜ := mem_subgroupOf.1 hx

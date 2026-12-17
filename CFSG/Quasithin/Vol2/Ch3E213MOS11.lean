@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOS10
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -27,7 +28,7 @@ theorem false_of_asHyp (h12 : IVK_1_2_general) (h13a : IVK_1_3a) (h13b : IVK_1_3
     refine ⟨by rw [hcard]; exact (hp.odd_of_ne_two (by omega)).pow, ?_⟩
     rw [hcard]
     exact lt_of_lt_of_le hp3 (Nat.le_self_pow hf0 p)
-  have hιinj := conjNormal_injective hX.cent
+  have hιinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hX.cent
   have hKinn : K.map (MulAut.conjNormal : X →* MulAut ↥K) = innAut ↥K := map_conjNormal_eq
   have hidx : ¬ 2 ∣ T.index := by
     rw [← Subgroup.relIndex_top_right]

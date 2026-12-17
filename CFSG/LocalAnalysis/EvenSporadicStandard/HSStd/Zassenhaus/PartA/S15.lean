@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,53 +55,13 @@ theorem exists_conj_lift (hinj : Function.Injective (MulAut.conj : S →* MulAut
   · obtain ⟨s, rfl⟩ := F.surjective q
     have h1 : π (F s) = MulAut.conj s := hf s
     have h2 : F (ψ s) = b (F s) := by rw [hψ, MulEquiv.apply_symm_apply]
-    rw [h1, mul_conj_mul_inv, ← hf, ← hF, h2]
+    rw [h1, Fischer.mul_conj_mul_inv, ← hf, ← hF, h2]
 
 end Abstract
 
 section Diag
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup_of_commute {H K : Subgroup G}
-    (h : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, g = a * b := by
-  let T : Subgroup G :=
-    { carrier := {g | ∃ a ∈ H, ∃ b ∈ K, g = a * b}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', H.mul_mem ha ha', b * b', K.mul_mem hb hb', ?_⟩
-        have := h a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← this]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, H.inv_mem ha, b⁻¹, K.inv_mem hb, ?_⟩
-        have hc : Commute a b := h a ha b hb
-        rw [mul_inv_rev]
-        exact hc.inv_inv.eq.symm }
-  have hle : H ⊔ K ≤ T := sup_le (fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩)
-    (fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩)
-  exact hle hg
-
-theorem mem_normalizer_of_map_eq {K : Subgroup G} {x : G}
-    (h : K.map (MulAut.conj x).toMonoidHom = K) : x ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : x * y * x⁻¹ ∈ K.map (MulAut.conj x).toMonoidHom :=
-      ⟨y, hy, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨w, hw, hwy⟩ := hy
-    have : w = y := by
-      have h2 : MulAut.conj x w = MulAut.conj x y := by simpa [MulAut.conj_apply] using hwy
-      exact (MulAut.conj x).injective h2
-    rwa [← this]
 
 end Diag
 
@@ -163,8 +127,8 @@ theorem exists_diag_conj [Finite G] (hb : PAB G L t E W z) (a : PA14 L t E z) (b
     intro g hg
     have hgL : g ∈ L := (a.Abar_le (derivedIn_le a.Abar hg)).1
     have hgt : g * t = t * g := mem_centralizer_iff.1 hb.t_cent g hgL
-    obtain ⟨l, hl, k, hk, hgk⟩ := exists_mul_of_mem_sup_of_commute (H := a.L₁)
-      (K := conjSub t a.L₁) (fun x hx y hy => by
+    obtain ⟨l, hl, k, hk, hgk⟩ := exists_mul_of_mem_sup_of_comm (A := a.L₁)
+      (B := conjSub t a.L₁) (fun x hx y hy => by
         obtain ⟨m, hm, rfl⟩ := hy
         exact (a.L₁_comm x hx m hm).eq) (a.J_le hg)
     obtain ⟨k₀, hk₀, hkk⟩ := hk
@@ -301,7 +265,7 @@ theorem s15 : StepS15 := by
   refine ⟨x, hxL, hxu, hx2, ?_⟩
   rcases a.perm x (by rw [a.ub_eq]; exact hxu) with h | h
   · left
-    have hx : x ∈ normalizer (a.L₁ : Set G) := mem_normalizer_of_map_eq h
+    have hx : x ∈ normalizer (a.L₁ : Set G) := mem_normalizer_of_map_conj_eq_self h
     refine ⟨hx, ?_⟩
     ext l
     have h1 := congrArg Subtype.val (hπinj (a₁ := conjAutOf a.L₁ hx l) (a₂ := b l) (by
@@ -315,7 +279,7 @@ theorem s15 : StepS15 := by
     have hxt2 : (a.L₁.map (MulAut.conj (x * t)).toMonoidHom) = a.L₁ := by
       have e1 : a.L₁.map (MulAut.conj (x * t)).toMonoidHom =
           (a.L₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-        exact (map_conj_map_conj a.L₁ x t).symm
+        exact (szz_map_conj_mul a.L₁ x t).symm
       have e2 : (a.L₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj x).toMonoidHom =
           (a.L₁.map (MulAut.conj x).toMonoidHom).map (MulAut.conj t).toMonoidHom := by
         rw [Subgroup.map_map, Subgroup.map_map]
@@ -343,7 +307,7 @@ theorem s15 : StepS15 := by
           calc t * (t * y * t⁻¹) * t⁻¹ = (t * t) * y * (t * t)⁻¹ := by group
             _ = y := by rw [ht2]; group
       exact this
-    have hx' : x * t ∈ normalizer (a.L₁ : Set G) := mem_normalizer_of_map_eq hxt2
+    have hx' : x * t ∈ normalizer (a.L₁ : Set G) := mem_normalizer_of_map_conj_eq_self hxt2
     refine ⟨hx', ?_⟩
     ext l
     have h1 := congrArg Subtype.val (hπinj (a₁ := conjAutOf a.L₁ hx' l) (a₂ := b l) (by

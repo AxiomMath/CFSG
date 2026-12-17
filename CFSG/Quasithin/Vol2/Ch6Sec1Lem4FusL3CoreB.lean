@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3CoreA
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,30 +16,6 @@ section CoreB
 
 variable {F : Type} [Field F] [Finite F] {S : Subgroup (GL (Fin 3) F)}
   {Bl : Subgroup (GL (Fin 2) F)} {p : ℕ} {G : Type*} [Group G] {ψ : ↥S →* G}
-
-omit [Finite F] in
-private theorem blk_entry22_L3coreB (X : GL (Fin 2) F) :
-    ((blk X : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 2 2 =
-      ((X : Matrix (Fin 2) (Fin 2) F).det)⁻¹ := by
-  rw [coe_blk]
-  simp [blkMat]
-
-omit [Finite F] in
-private theorem eq_one_of_conj_scalar_L3coreB {X : GL (Fin 2) F}
-    (hX : Matrix.GeneralLinearGroup.det X = 1) (q : GL (Fin 3) F) {c : Fˣ}
-    (h : q * blk X * q⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin 3) c) : X = 1 := by
-  have hbX : blk X = Matrix.GeneralLinearGroup.scalar (Fin 3) c := by
-    have e : blk X = q⁻¹ * (q * blk X * q⁻¹) * q := by group
-    rw [e, h, mul_assoc, Matrix.GeneralLinearGroup.scalar_commute, ← mul_assoc,
-      inv_mul_cancel, one_mul]
-  have hXm : (X : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply, hX, Units.val_one]
-  have h22 := congrArg (fun M : GL (Fin 3) F => (M : Matrix (Fin 3) (Fin 3) F) 2 2) hbX
-  simp only [blk_entry22_L3coreB, hXm, inv_one, Matrix.GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h22
-  have hc : c = 1 := Units.ext (by simpa using h22.symm)
-  apply blk_injective
-  rw [hbX, hc, map_one, map_one]
 
 private theorem five_ne_zero_L3coreB (hS : L3Shape F S Bl p) (hp : 5 < p) : (5 : F) ≠ 0 := by
   have : CharP F p := hS.charP
@@ -54,47 +32,6 @@ private theorem two_ne_zero_L3coreB (hS : L3Shape F S Bl p) (hp : 5 < p) : (2 : 
   have hd : p ∣ 2 := (CharP.cast_eq_zero_iff F p 2).mp h'
   have hle := Nat.le_of_dvd (by norm_num) hd
   omega
-
-omit [Finite F] in
-private theorem ker_central_L3coreB (hker : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S) :
-    ψ.ker ≤ Subgroup.center S :=
-  fun _z hz => CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center S (hker hz)
-
-private theorem ker_cube_L3coreB (hS : L3Shape F S Bl p)
-    (hker : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S) : ∀ z ∈ ψ.ker, z ^ 3 = 1 := by
-  intro z hz
-  obtain ⟨c, hc⟩ := MonoidHom.mem_range.mp (Subgroup.mem_subgroupOf.mp (hker hz))
-  have hdet : Matrix.GeneralLinearGroup.det (z : GL (Fin 3) F) = 1 := by
-    apply Units.ext
-    rw [Units.val_one, Matrix.GeneralLinearGroup.val_det_apply]
-    exact hS.det_one _ z.2
-  rw [← hc, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  apply Subtype.ext
-  show (z : GL (Fin 3) F) ^ 3 = 1
-  rw [← hc, ← map_pow, hdet, map_one]
-
-omit [Finite F] in
-private theorem det_sl2_L3coreB {b : GL (Fin 2) F} (hb : b ∈ sl2Of Bl) :
-    Matrix.GeneralLinearGroup.det b = 1 :=
-  MonoidHom.mem_ker.mp (Subgroup.mem_inf.mp hb).2
-
-private theorem sq_one_of_orderOf_two_L3coreB {H : Type*} [Group H] {x : H}
-    (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← hx, pow_orderOf_eq_one]
-
-omit [Finite F] in
-private theorem coe_ne_one_of_orderOf_L3coreB {x : ↥S} (hx : orderOf (ψ x) = 2) :
-    (x : GL (Fin 3) F) ≠ 1 := by
-  intro h
-  have h1 : x = 1 := Subtype.ext h
-  rw [h1, map_one, orderOf_one] at hx
-  norm_num at hx
-
-omit [Finite F] in
-private theorem coe_sq_one_L3coreB {x : ↥S} (hx : x * x = 1) :
-    (x : GL (Fin 3) F) * x = 1 := by
-  have := congrArg Subtype.val hx
-  simpa using this
 
 omit [Finite F] in
 private theorem poly5_L3coreB {M : Matrix (Fin 2) (Fin 2) F} (h5 : (5 : F) ≠ 0)
@@ -177,7 +114,7 @@ private theorem key_L3coreB {g yl wt : ↥S} {X : GL (Fin 2) F} (h5 : (5 : F) �
       (2 : F) • (∑ k ∈ Finset.range 5, ((yl : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) ^ k) -
         (5 : F) • (1 : Matrix (Fin 3) (Fin 3) F) := by
   have hdet : (X : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply, det_sl2_L3coreB hX, Units.val_one]
+    rw [← Matrix.GeneralLinearGroup.val_det_apply, det_sl2_L3core hX, Units.val_one]
   have hM5 : (X : Matrix (Fin 2) (Fin 2) F) ^ 5 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hX5, Units.val_one]
   have hM1 : (X : Matrix (Fin 2) (Fin 2) F) ≠ 1 := fun h => hX1 (Units.ext h)
@@ -243,8 +180,8 @@ private theorem levi_data_L3coreB (_hS : L3Shape F S Bl p)
   have hG : (g : GL (Fin 3) F) * blk (X ^ 5) * (g : GL (Fin 3) F)⁻¹ =
       Matrix.GeneralLinearGroup.scalar (Fin 3) c := e5.symm.trans hc.symm
   have hdet5 : Matrix.GeneralLinearGroup.det (X ^ 5) = 1 := by
-    rw [map_pow, det_sl2_L3coreB hX, one_pow]
-  have hX5 : X ^ 5 = 1 := eq_one_of_conj_scalar_L3coreB hdet5 _ hG
+    rw [map_pow, det_sl2_L3core hX, one_pow]
+  have hX5 : X ^ 5 = 1 := eq_one_of_conj_scalar_L3core hdet5 _ hG
   refine ⟨hX5, ?_, ?_⟩
   · intro h1
     apply ha1
@@ -257,10 +194,10 @@ private theorem levi_data_L3coreB (_hS : L3Shape F S Bl p)
 private theorem involution_form_L3coreB (hS : L3Shape F S Bl p)
     (hker : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S) {u : G} (hu : u ∈ ψ.range)
     (hu2 : orderOf u = 2) : ∃ g : ↥S, ψ (g * ⟨negDiag3 F, hS.neg_mem⟩ * g⁻¹) = u := by
-  obtain ⟨a, ha, rfl⟩ := lift_involution_L3 (ker_cube_L3coreB hS hker) hu
-    (sq_one_of_orderOf_two_L3coreB hu2)
-  obtain ⟨q, hq, hqa⟩ := hS.conj (a : GL (Fin 3) F) a.2 (coe_sq_one_L3coreB ha)
-    (coe_ne_one_of_orderOf_L3coreB hu2)
+  obtain ⟨a, ha, rfl⟩ := lift_involution_L3 (ker_cube_L3core hS hker) hu
+    (mul_self_of_orderOf_eq_two hu2)
+  obtain ⟨q, hq, hqa⟩ := hS.conj (a : GL (Fin 3) F) a.2 (coe_sq_one_L3core ha)
+    (coe_ne_one_of_orderOf_L3core hu2)
   refine ⟨⟨q, hq⟩, congrArg ψ (Subtype.ext ?_)⟩
   show q * negDiag3 F * q⁻¹ = (a : GL (Fin 3) F)
   rw [← hqa]
@@ -284,7 +221,7 @@ private theorem lift_formula_L3coreB (hS : L3Shape F S Bl p)
   have ha5 : ψ (a ^ 5) = 1 := by rw [map_pow, hay, hy5']
   have ha1 : ψ a ≠ 1 := by rw [hay]; exact hy1
   obtain ⟨hX5, hX1, ha5'⟩ := levi_data_L3coreB hS hker hX ha ha5 ha1
-  have hayl : a = yl := lift_five_unique_L3 (ker_central_L3coreB hker) (ker_cube_L3coreB hS hker)
+  have hayl : a = yl := lift_five_unique_L3 (ker_central_L3core hker) (ker_cube_L3core hS hker)
     (hay.trans hyly.symm) ha5' hyl5
   rw [hayl] at ha
   have hw : ((g * ⟨negDiag3 F, hS.neg_mem⟩ * g⁻¹ : ↥S) : GL (Fin 3) F) =
@@ -301,7 +238,7 @@ theorem L3Shape.uniq (hS : L3Shape F S Bl p)
   intro y hy hy5 u hu v hv hu2 hv2 _ _ hyu hyv
   have h5 : (5 : F) ≠ 0 := five_ne_zero_L3coreB hS hp
   have hy5' : y ^ 5 = 1 := by rw [← hy5]; exact pow_orderOf_eq_one y
-  obtain ⟨yl, hyl5, hyly⟩ := lift_five_L3 (ker_cube_L3coreB hS hker) hy hy5'
+  obtain ⟨yl, hyl5, hyly⟩ := lift_five_L3 (ker_cube_L3core hS hker) hy hy5'
   obtain ⟨wu, hwu, hwuM⟩ := lift_formula_L3coreB hS hker h5 hy5 hyl5 hyly hu hu2 hyu
   obtain ⟨wv, hwv, hwvM⟩ := lift_formula_L3coreB hS hker h5 hy5 hyl5 hyly hv hv2 hyv
   have hM : ((wu : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
@@ -356,7 +293,7 @@ theorem L3Shape.invert (hS : L3Shape F S Bl p)
       rw [e, ← hcr, mul_assoc, Matrix.GeneralLinearGroup.scalar_commute, ← mul_assoc,
         inv_mul_cancel, one_mul]
     have h22 := congrArg (fun M : GL (Fin 3) F => (M : Matrix (Fin 3) (Fin 3) F) 2 2) hblk
-    simp only [blk_entry22_L3coreB, hRdet, inv_neg, inv_one, Matrix.GeneralLinearGroup.coe_scalar,
+    simp only [blk_entry22_L3core, hRdet, inv_neg, inv_one, Matrix.GeneralLinearGroup.coe_scalar,
       Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h22
     have hdetb : Matrix.GeneralLinearGroup.det (blk R) = 1 :=
       Units.ext (by rw [Units.val_one, Matrix.GeneralLinearGroup.val_det_apply]; exact det_blk R)

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM2B
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4Sp6
 public import Certificates.Certificate416001
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM2A
+import CFSG.Certificates.Kernel.PermCent.Sp6BSound
+import Certificates.Kernel.LocalComp.Sp6J.Facts
 
 public section
 
@@ -16,13 +18,9 @@ open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Co3 CFSG.Ev
 
 namespace Sp62S
 
-theorem map_tab (l : List (Equiv.Perm (Fin 36))) : l.map tab = l := by
-  conv_rhs => rw [← List.map_id l]
-  exact List.map_congr_left fun x _ => tab_eq x
-
 theorem mem_sqRoots {r x : Equiv.Perm (Fin 36)} {E : List (Equiv.Perm (Fin 36))} :
     x ∈ sqRoots r E ↔ x ∈ E ∧ x * x = r := by
-  rw [sqRoots, map_tab, List.mem_filter, decide_eq_true_iff]
+  rw [sqRoots, Kernel.PkCV.Sp6B.map_tab, List.mem_filter, decide_eq_true_iff]
 
 theorem sqCheck_spec {r : Equiv.Perm (Fin 36)} {E : List (Equiv.Perm (Fin 36))}
     (h : sqCheck r E = true) {s : Equiv.Perm (Fin 36)} (hs : s ∈ E) (hs2 : s * s = 1) :
@@ -53,12 +51,6 @@ theorem sq_parts :
   have h := Certificates.certificate416001
   simp only [sPropCheck, Bool.and_eq_true, tab_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
-
-theorem valid_of_centCheck {Q : RawSchreierDatum 36} {c : ℕ}
-    {gs reps : List (Equiv.Perm (Fin 36))} {r : Equiv.Perm (Fin 36)}
-    (h : centCheck Q c gs reps r = true) : ValidSchreier Q := by
-  simp only [centCheck, Bool.and_eq_true] at h
-  exact h.1.1.1.1.1
 
 theorem commute_of_sqCheck {r : Equiv.Perm (Fin 36)} {Q : RawSchreierDatum 36}
     (hQv : ValidSchreier Q) (hCQ : centralizerIn co3X36 r = Q.originalSubgroup)
@@ -120,10 +112,10 @@ theorem commute_model
   obtain ⟨h1, h2, h3, h4⟩ := sq_parts
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl
-  · exact key _ (valid_of_centCheck sp6_cent_check₁) (hCQ _ _ sp6_cent_spec₁.1) h1
-  · exact key _ (valid_of_centCheck sp6_cent_check₂) (hCQ _ _ sp6_cent_spec₂.1) h2
-  · exact key _ (valid_of_centCheck sp6_cent_check₃) (hCQ _ _ sp6_cent_spec₃.1) h3
-  · exact key _ (valid_of_centCheck sp6_cent_check₄) (hCQ _ _ sp6_cent_spec₄.1) h4
+  · exact key _ (valid_of_centCheck CertificateChecks.KernelLC.Sp6J.cent1) (hCQ _ _ sp6_cent_spec₁.1) h1
+  · exact key _ (valid_of_centCheck CertificateChecks.KernelLC.Sp6J.cent2) (hCQ _ _ sp6_cent_spec₂.1) h2
+  · exact key _ (valid_of_centCheck CertificateChecks.KernelLC.Sp6J.cent3) (hCQ _ _ sp6_cent_spec₃.1) h3
+  · exact key _ (valid_of_centCheck CertificateChecks.KernelLC.Sp6J.cent4) (hCQ _ _ sp6_cent_spec₄.1) h4
 
 theorem commute_sp62
     {Q : Type} [Group Q]

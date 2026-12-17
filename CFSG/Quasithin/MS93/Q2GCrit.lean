@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S38EInst
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -209,7 +211,7 @@ theorem endSetup_of_critUniq (h : Hyp20 X) (hb : critDist X = 4) (hC : CentHyp X
     rw [inf_comm, Subgroup.inf_relIndex_right]
     have h1 : (Qv X μ).relIndex ((XM X α').map (MulAut.conj g).toMonoidHom ⊔ Qv X μ) =
         (Qv X α).relIndex (XM X α') := by
-      rw [relIndex_sup_of_le_normalizer hFn, ← hgα, qv_smul,
+      rw [QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hFn, ← hgα, qv_smul,
         Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
     rw [← h1]
     refine Subgroup.relIndex_le_of_le_right hVF ?_

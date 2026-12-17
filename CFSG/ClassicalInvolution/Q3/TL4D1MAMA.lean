@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MBaseB
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,13 +65,6 @@ theorem actV_pairVec (σ : Equiv.Perm (Fin n)) (a c : Fin n) :
 theorem actV_add (σ : Equiv.Perm (Fin n)) (x y : Fin n → ZMod 2) :
     actV σ (x + y) = actV σ x + actV σ y := rfl
 
-theorem add_self_vec (x : Fin n → ZMod 2) : x + x = 0 :=
-  funext fun i => Wr.zmod_two_add_self (x i)
-
-theorem apply_apply_of_mul_self {s : Equiv.Perm (Fin n)} (h : s * s = 1) (i : Fin n) :
-    s (s i) = i := by
-  rw [← Equiv.Perm.mul_apply, h, Equiv.Perm.one_apply]
-
 variable {s t : Equiv.Perm (Fin n)}
 
 theorem orbVec_eq_zero (hs2 : s * s = 1) (hst : s * t = t * s) {a : Fin n}
@@ -77,16 +74,16 @@ theorem orbVec_eq_zero (hs2 : s * s = 1) (hst : s * t = t * s) {a : Fin n}
   unfold orbVec
   by_cases h1 : s a = a
   · rw [h1, ← hts, h1]
-    simp only [pairVec, add_self_vec, add_zero]
+    simp only [pairVec, inv_add_self_fin, add_zero]
   by_cases h2 : t a = a
-  · rw [h2, add_self_vec]
+  · rw [h2, inv_add_self_fin]
   have h3 : s (t a) = a := by
     by_contra h3
     exact h ⟨h1, h2, h3⟩
   have h4 : t a = s a := by
-    calc t a = s (s (t a)) := (apply_apply_of_mul_self hs2 _).symm
+    calc t a = s (s (t a)) := (sigma_sq_apply hs2 _).symm
       _ = s a := by rw [h3]
-  rw [h3, h4, pairVec, pairVec, add_comm (Pi.single (s a) 1 : Fin n → ZMod 2), add_self_vec]
+  rw [h3, h4, pairVec, pairVec, add_comm (Pi.single (s a) 1 : Fin n → ZMod 2), inv_add_self_fin]
 
 theorem pairCond_sum (a c : Fin n) :
     pairVec a c + actV t (pairVec a c) + actV s (pairVec a c + actV t (pairVec a c)) =
@@ -100,8 +97,8 @@ theorem modPi_of_pairCond (hs2 : s * s = 1) (ht2 : t * t = 1) (hst : s * t = t *
     (hca : c ≠ a) (hcsa : c ≠ s a) (hcta : c ≠ t a) (hcsta : c ≠ s (t a))
     {u : Fin n → ZMod 2} (hP : PairCond s t u (pairVec a c)) :
     ModPi u (orbVec s t a + orbVec s t c) := by
-  have hss := apply_apply_of_mul_self hs2
-  have htt := apply_apply_of_mul_self ht2
+  have hss := sigma_sq_apply hs2
+  have htt := sigma_sq_apply ht2
   have hts : ∀ i, t (s i) = s (t i) := fun i => by
     rw [← Equiv.Perm.mul_apply, ← hst, Equiv.Perm.mul_apply]
   have e1 : s c ≠ a := fun h => hcsa (by rw [← h, hss])
@@ -125,16 +122,6 @@ theorem modPi_of_pairCond (hs2 : s * s = 1) (ht2 : t * t = 1) (hst : s * t = t *
   · rw [pairCond_sum] at h
     exact modPi_symm h
 
-theorem exists_ne_four (hn : 5 ≤ n) (p q r w : Fin n) :
-    ∃ d, d ≠ p ∧ d ≠ q ∧ d ≠ r ∧ d ≠ w := by
-  classical
-  have hlt : ({p, q, r, w} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_four (by omega)
-  obtain ⟨d, -, hd⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hd
-  exact ⟨d, hd.1, hd.2.1, hd.2.2.1, hd.2.2.2⟩
-
 theorem exists_moved_of_sign (hs2 : s * s = 1) (hsign : Equiv.Perm.sign s = 1) {a : Fin n}
     (ha : s a ≠ a) : ∃ c, c ≠ a ∧ c ≠ s a ∧ s c ≠ c := by
   by_contra h
@@ -144,7 +131,7 @@ theorem exists_moved_of_sign (hs2 : s * s = 1) (hsign : Equiv.Perm.sign s = 1) {
     by_cases hx : x = a
     · rw [hx, Equiv.swap_apply_left]
     · by_cases hx' : x = s a
-      · rw [hx', Equiv.swap_apply_right, apply_apply_of_mul_self hs2]
+      · rw [hx', Equiv.swap_apply_right, sigma_sq_apply hs2]
       · rw [Equiv.swap_apply_of_ne_of_ne hx hx', h x hx hx']
   rw [hsw, Equiv.Perm.sign_swap (Ne.symm ha)] at hsign
   exact absurd hsign (by decide)
@@ -155,7 +142,7 @@ theorem exists_regular (hn : 5 ≤ n) (hs2 : s * s = 1) (hst : s * t = t * s) (h
     ∃ a, s a ≠ a ∧ t a ≠ a ∧ s (t a) ≠ a := by
   by_contra hreg
   have hz : ∀ a, orbVec s t a = 0 := fun a => orbVec_eq_zero hs2 hst fun h => hreg ⟨a, h⟩
-  have hss := apply_apply_of_mul_self hs2
+  have hss := sigma_sq_apply hs2
   have hsP : ∀ a c, a ≠ c → ModPi (pairVec a c + pairVec (s a) (s c)) 0 ∨
       ModPi (pairVec a c + pairVec (s a) (s c)) u := fun a c hac => by
     rcases hP a c hac with ⟨h, -⟩ | h

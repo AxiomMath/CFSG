@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOmega
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -108,7 +110,7 @@ theorem rstruct_of_cyclic [Finite X] {P A D : Subgroup X}
   have hDC : D ≤ Subgroup.centralizer (A : Set X) := fun d hd =>
     Subgroup.mem_centralizer_iff.mpr fun a ha => (hcomm a ha d hd).eq
   have hADcard : Nat.card (A ⊔ D : Subgroup X) = Nat.card A * 3 := by
-    rw [card_sup_of_le_centralizer hDC hAD, hDcard]
+    rw [card_sup_of_commute hDC hAD, hDcard]
   have hΩAD := fun {x : X} (hx : x ∈ A ⊔ D) (hx3 : x ^ 3 = 1) =>
     mem_sup_of_cube_eq_one hAc hcomm hDz hz3 hwA hwo hx hx3
   have hwz9 : Nat.card (Subgroup.zpowers w ⊔ Subgroup.zpowers z : Subgroup X) = 9 := by
@@ -119,7 +121,7 @@ theorem rstruct_of_cyclic [Finite X] {P A D : Subgroup X}
       exact (Commute.zpow_left (hcomm w hwA z hzD) n).eq
     have hb : Subgroup.zpowers w ⊓ Subgroup.zpowers z = ⊥ :=
       eq_bot_iff.mpr (hAD ▸ inf_le_inf (Subgroup.zpowers_le.mpr hwA) hzle)
-    rw [card_sup_of_le_centralizer hc hb, Nat.card_zpowers, Nat.card_zpowers, hwo, hzo]
+    rw [card_sup_of_commute hc hb, Nat.card_zpowers, Nat.card_zpowers, hwo, hzo]
   have hADP : A ⊔ D ≤ P := sup_le hAP hDP
   have hne : A ⊔ D ≠ P := by
     intro heq

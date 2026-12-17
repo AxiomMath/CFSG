@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofTau
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -72,24 +73,6 @@ theorem commute_of_normalizes_small {G : Type*} [Group G] {E : Subgroup G} [Fini
       _ = u ^ (d * m) := by rw [← pow_mul, ← pow_add, Nat.mod_add_div]
   rw [hum]
   exact ((Commute.pow_left hde m) : Commute _ e).eq
-
-theorem eq_one_or_eq_of_card_two {G : Type*} [Group G] {E : Subgroup G} (hE : Nat.card E = 2)
-    {t : G} (htE : t ∈ E) (ht1 : t ≠ 1) {z : G} (hz : z ∈ E) : z = 1 ∨ z = t := by
-  classical
-  by_contra h
-  push Not at h
-  have : Finite E := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype E := Fintype.ofFinite E
-  have hsub : ({⟨1, E.one_mem⟩, ⟨t, htE⟩, ⟨z, hz⟩} : Finset E) ⊆ Finset.univ :=
-    Finset.subset_univ _
-  have hc := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hE] at hc
-  rw [Finset.card_insert_of_notMem, Finset.card_pair] at hc
-  · omega
-  · intro h'; exact h.2 (congrArg Subtype.val h').symm
-  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h' => ht1 (congrArg Subtype.val h').symm,
-      fun h' => h.1 (congrArg Subtype.val h').symm⟩
 
 theorem outerCentConcl_of_tau [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp3 : 3 < p)
     {T : Subgroup (MulAut (projectiveSL 3 K))}

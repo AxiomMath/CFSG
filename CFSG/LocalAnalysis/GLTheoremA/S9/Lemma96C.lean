@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma96B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_fixed_by_four_group {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {A�
       exact orderOf_eq_prime (by simpa using hU.2 t₁ ht₁U) ht₁
     rw [h, hUc] at this; omega
   have hle : Subgroup.zpowers t₁ ≤ U := Subgroup.zpowers_le.2 ht₁U
-  obtain ⟨t₂, ht₂U, ht₂Z⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hle hZ1)
+  obtain ⟨t₂, ht₂U, ht₂Z⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hle hZ1)
   have ht₂1 : t₂ ≠ 1 := fun h => ht₂Z (h ▸ (Subgroup.zpowers t₁).one_mem)
   have ht₁₂ : t₁ * t₂ ≠ 1 := by
     intro h
@@ -156,7 +158,7 @@ theorem five_le_pRank_of_disjoint {q : ℕ} (hq : q.Prime) {D W R : Subgroup G}
   have hprod := card_sup_mul_card_inf_of_le_elemAbelian hD hWD hRD
   rw [hWR, Subgroup.card_bot, mul_one] at hprod
   have hWcard : q ≤ Nat.card W := by
-    obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian hq (isElemAbelian_mono hD hWD)
+    obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hq (MovingAround.l1110_isElemAbelian_of_le hD hWD)
     have hj0 : j ≠ 0 := by
       intro h0
       rw [h0, pow_zero] at hj
@@ -167,35 +169,13 @@ theorem five_le_pRank_of_disjoint {q : ℕ} (hq : q.Prime) {D W R : Subgroup G}
     rw [hprod]
     calc q ^ 5 = q * q ^ 4 := by ring
       _ ≤ Nat.card W * Nat.card R := Nat.mul_le_mul hWcard hR
-  obtain ⟨i, hi⟩ := exists_card_eq_pow_of_isElemAbelian hq
-    (isElemAbelian_mono hD (sup_le hWD hRD))
+  obtain ⟨i, hi⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hq
+    (MovingAround.l1110_isElemAbelian_of_le hD (sup_le hWD hRD))
   have hi5 : 5 ≤ i := by
     rw [hi] at hE
     exact (Nat.pow_le_pow_iff_right hq.one_lt).1 hE
   exact hi5.trans (CFSG.SectionRank.le_pRank hq.one_lt (sup_le hWD hRD)
-    (isElemAbelian_mono hD (sup_le hWD hRD)) hi)
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_center (Q : Subgroup G) :
-    Subgroup.normalizer (Q : Set G) ≤
-      Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (Q : Set G), ∀ a ∈ Q ⊓ Subgroup.centralizer (Q : Set G),
-      g * a * g⁻¹ ∈ Q ⊓ Subgroup.centralizer (Q : Set G) := by
-    intro g hg a ha
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hg a).1 ha.1, Subgroup.mem_centralizer_iff.2 (fun h hh => ?_)⟩
-    have hh' : g⁻¹ * h * g ∈ Q := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) h).1 hh
-      simpa using this
-    have := Subgroup.mem_centralizer_iff.1 ha.2 _ hh'
-    calc h * (g * a * g⁻¹) = g * ((g⁻¹ * h * g) * a) * g⁻¹ := by group
-      _ = g * (a * (g⁻¹ * h * g)) * g⁻¹ := by rw [this]
-      _ = g * a * g⁻¹ * h := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  exact ⟨fun ha => key g hg a ha, fun ha => by
-    have := key g⁻¹ (Subgroup.inv_mem _ hg) _ ha
-    simpa [mul_assoc] using this⟩
+    (MovingAround.l1110_isElemAbelian_of_le hD (sup_le hWD hRD)) hi)
 
 theorem inf_centralizer_le_core {p : ℕ} (hp : p.Prime) {X L A : Subgroup G}
     (hL : GLAPComponent p X L) (hodd : Odd (Nat.card (GLAPPrimeCoreOf p L)))
@@ -204,7 +184,7 @@ theorem inf_centralizer_le_core {p : ℕ} (hp : p.Prime) {X L A : Subgroup G}
     L ⊓ Subgroup.centralizer (A : Set G) ≤ GLAPPrimeCoreOf p L := by
   classical
   have hKnormal : ((L ⊓ Subgroup.centralizer (A : Set G)).subgroupOf L).Normal :=
-    normal_inf_centralizer hLA
+    centralizer_inf_normal hLA
   set Og : Subgroup ↥L := GLAPPrimeCore p ↥L with hOg
   set Kg : Subgroup ↥L := (L ⊓ Subgroup.centralizer (A : Set G)).subgroupOf L with hKg
   have hKO : Kg ≤ Og := by
@@ -359,7 +339,7 @@ theorem center_le_of_U5 {q : ℕ} {B : Subgroup G} {x : G} {L Q₁ : Subgroup G}
   have hX : CFSG.Open.IsKGroup ↥(S9.cx x) := isKGroup_cx hc hC.h.ne_one
   have hm : GLATwoLocalRank 3 G = 4 := twoLocalRank_eq_four hC.h.bmax hB
   have hLN : L ≤ Subgroup.normalizer (Q₁ : Set G) := Subgroup.le_normalizer.trans hC.setup.char
-  have hLA : L ≤ Subgroup.normalizer (A : Set G) := hLN.trans (normalizer_le_normalizer_center Q₁)
+  have hLA : L ≤ Subgroup.normalizer (A : Set G) := hLN.trans (normalizer_le_normalizer_inf_centralizer Q₁)
   have hnc : ¬ L ≤ Subgroup.centralizer (A : Set G) := by
     intro h
     apply hnot
@@ -398,7 +378,7 @@ theorem center_le_of_U5 {q : ℕ} {B : Subgroup G} {x : G} {L Q₁ : Subgroup G}
       rw [hh]
       exact (Subgroup.mem_centralizer_iff.1 hzZ.2 t ht).symm)
   have hUN₀ : U ≤ Subgroup.normalizer (A₀ : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.le_normalizer_inf (fun g hg => hTNA (hUT hg))
+    le_normalizer_inf' (fun g hg => hTNA (hUT hg))
       (fun g hg => Subgroup.le_normalizer (hTz (hUT hg)))
   obtain ⟨t, htU, ht1, hW⟩ := exists_fixed_by_four_group hq hq2 (A₀ := A₀)
     (fun a ha b hb => hAab a ha.1 b hb.1) (fun a ha => hAexp a ha.1) hA₀ne hU hUcard hUN₀

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5N18Sub
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Alt2D
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Five
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56N2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,11 +19,6 @@ open CFSG.LocalAnalysis.EvenBN.Tits.N.P4 CFSG.Goldschmidt
 
 variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
-
-theorem card_zpowers_le_two_of_mul_self {X : Type*} [Group X] {a : X} (h : a * a = 1) :
-    Nat.card (zpowers a) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h))
 
 theorem card_commImg_pv7_le (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     (hκ : d.S56Kappa) (h10 : Node10 d z₀) : Nat.card (commImg (star d (d.pv 7))) ≤ 8 := by
@@ -44,15 +40,15 @@ theorem card_fixSub_x5_le_four (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56
     rw [mem_centralizer_iff]
     rintro g ⟨n, rfl⟩
     exact (Commute.zpow_left (show Commute z₀ d.z from hzz0.symm) n).eq
-  have hprod := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hnorm
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hnorm
   have hpos : 0 < Nat.card ↥(zpowers d.z ⊓ zpowers z₀) := Nat.card_pos
   have hZ : Nat.card ↥(zpowers d.z ⊔ zpowers z₀) ≤ 4 := by
     calc Nat.card ↥(zpowers d.z ⊔ zpowers z₀)
         ≤ Nat.card ↥(zpowers d.z ⊔ zpowers z₀) * Nat.card ↥(zpowers d.z ⊓ zpowers z₀) :=
           Nat.le_mul_of_pos_right _ hpos
       _ = Nat.card (zpowers d.z) * Nat.card (zpowers z₀) := hprod
-      _ ≤ 2 * 2 := Nat.mul_le_mul (card_zpowers_le_two_of_mul_self hzz)
-          (card_zpowers_le_two_of_mul_self hz0z0)
+      _ ≤ 2 * 2 := Nat.mul_le_mul (card_zpowers_le_two hzz)
+          (card_zpowers_le_two hz0z0)
   refine card_fixSub_le_four (V := d.s56V) (Z := zpowers d.z ⊔ zpowers z₀) (x := d.x₅)
     (x5_mem_Hg h49 hd) hZ ?_
   intro w hw hxw
@@ -137,7 +133,7 @@ theorem step18_of_top (hTop : TopStatement) : Step18 := by
   intro u hu
   obtain ⟨g, hg, hgt⟩ := hfin u hu
   obtain ⟨h, hh, rfl⟩ := hH_of g hg
-  refine ⟨mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hu), h, hh, ?_⟩
+  refine ⟨mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hu), h, hh, ?_⟩
   rw [star_conj_of_mem hh htH]
   exact hgt
 

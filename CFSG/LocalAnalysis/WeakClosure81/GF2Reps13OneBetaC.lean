@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.BinaryFixedFreeRank
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
 public import CFSG.Quasithin.Background.Asc81cTenFourA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -61,10 +62,10 @@ theorem false_of_heisenberg_seven (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht
     CFSG.Quasithin.Asc81c.commSub_stable' he hu
   have hME : commSub M E = M := by
     rw [hM]
-    exact CFSG.Quasithin.Asc81c.commSub_commSub_eq' hW hEodd
+    exact EmptyFaithfulMultiple.L15412.commSub_commSub_eq hW hEodd
   have hMfix : M ⊓ fixV E = ⊥ := by
     rw [hM, inf_comm]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW hEodd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hEodd
   have hdecomp :=
     inf_fixV_hyperplane_decomposition (W := W) hW Nat.prime_seven (by norm_num) E hEelem hMstab hME
   have hhyper : CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes 7 E
@@ -154,7 +155,7 @@ theorem false_of_heisenberg_seven (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht
       rwa [← hxeq] at hmem
   have hMnorm : ∀ n : ℕ, M.map (y ^ n).toMonoidHom = M := by
     intro n
-    have h := CFSG.Quasithin.Asc81c.commSub_map_conj E (y ^ n)
+    have h := UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj E (y ^ n)
     rw [hEnorm n] at h
     rw [hM]
     exact h.symm
@@ -165,7 +166,7 @@ theorem false_of_heisenberg_seven (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht
   have hfixmap : ∀ j : Fin 7,
       (fixV (Dj 0 : Subgroup (MulAut W))).map (y ^ (j : ℕ)).toMonoidHom = fixV (Dj j) := by
     intro j
-    rw [← CFSG.Quasithin.Asc81c.fixV_map_conj (Dj 0) (y ^ (j : ℕ)), hDjmap j]
+    rw [← Quasithin.fixV_map_conj_eq (Dj 0) (y ^ (j : ℕ)), hDjmap j]
   have hGrank : ∀ j : Fin 7, rk (G j) = rk (G 0) := by
     intro j
     have hmap : (G 0).map (y ^ (j : ℕ)).toMonoidHom = G j := by
@@ -194,7 +195,7 @@ theorem false_of_heisenberg_seven (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht
     exact stableUnder_inf hMZs hfixZs
   have hG0fix : G 0 ⊓ fixV Zs = ⊥ := by
     change (M ⊓ fixV (Dj 0 : Subgroup (MulAut W))) ⊓ fixV Zs = ⊥
-    rw [hDj0, inf_assoc, ← w16g_fixV_sup X Zs]
+    rw [hDj0, inf_assoc, ← RankThree.S4Free.Stell.fixV_sup_eq_inf X Zs]
     rw [show X ⊔ Zs = E by rw [hE]; exact sup_comm X Zs, hMfix]
   have hZsP : IsPGroup 7 ↥Zs := by
     apply IsPGroup.of_card (n := 1)
@@ -224,7 +225,7 @@ theorem false_of_heisenberg_seven (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht
         CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.sup_eq_of_hyperplanes
           (Dj j).2 (Dj 0).2 (fun h => hj (hDj_inj (Subtype.ext h)))
       have hsup' : (Dj j : Subgroup (MulAut W)) ⊔ X = E := by rw [← hDj0]; exact hsup
-      rw [inf_assoc, ← w16g_fixV_sup (Dj j) X, hsup', hMfix]
+      rw [inf_assoc, ← RankThree.S4Free.Stell.fixV_sup_eq_inf (Dj j) X, hsup', hMfix]
     have hdec := CFSG.Quasithin.B1.coprime_decomp hW hXodd hXstab
     have hcomm_eq : commSub (G j) X = G j := by
       have h := hdec.1
@@ -282,7 +283,7 @@ theorem false_of_heisenberg_seven (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht
     have hodd : Odd (Nat.card Zs) := by rw [hZs, Nat.card_zpowers, hz]; norm_num
     have hbot : commSub ⊤ Zs ⊓ fixV Zs = ⊥ := by
       rw [inf_comm]
-      exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW hodd
+      exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd
     exact le_antisymm (by rw [← hbot]; exact le_inf le_rfl hle) bot_le
   have hz1 : z = 1 := by
     have hle : (⊤ : Subgroup W) ≤ fixV Zs := commSub_eq_bot_iff.mp hcomm_bot

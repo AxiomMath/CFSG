@@ -63,10 +63,6 @@ theorem map_natImage_stdMapEquiv {K L : Type} [Field K] [Field L] (φ : K ≃+* 
     CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ
       (fun v => CFSG.ClassicalInvolution.Upgrade.statedQuadPlus_comp φ v)]
 
-theorem e_congrHom_apply {V U : Type} [CommGroup V] [CommGroup U] (e : V ≃* U)
-    (g : MulAut V) (v : V) : H.congrHom e g (e v) = e (g v) := by
-  rw [H.congrHom_apply, MulEquiv.symm_apply_apply]
-
 noncomputable def mulEquivOfRangeEqNatImage {M : Type} [Group M] {ι K : Type} [Fintype ι]
     [DecidableEq ι] [Field K] (Γ : Subgroup (GL ι K)) (g : M →* MulAut (StdMod ι K))
     (hinj : Function.Injective g) (hrange : g.range = H.natImage Γ) : M ≃* ↥Γ :=

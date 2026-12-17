@@ -22,9 +22,9 @@ private theorem index_subgroupOf_eq_of_forall {X L H : Subgroup G} (hLX : L ≤ 
       simpa using hab)
   refine Nat.card_congr (Equiv.ofBijective f ⟨?_, ?_⟩)
   · intro q₁ q₂ h
-    induction q₁ using Quotient.inductionOn' with
+    induction q₁ using Quotient.inductionOn with
     | h a =>
-      induction q₂ using Quotient.inductionOn' with
+      induction q₂ using Quotient.inductionOn with
       | h b =>
         have h' : ((Subgroup.inclusion hLX a : ↥X) : ↥X ⧸ H.subgroupOf X) =
             (Subgroup.inclusion hLX b : ↥X) := h
@@ -33,7 +33,7 @@ private theorem index_subgroupOf_eq_of_forall {X L H : Subgroup G} (hLX : L ≤ 
         rw [Subgroup.mem_subgroupOf]
         simpa using h'
   · intro q
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h x =>
       obtain ⟨l, hlL, hl⟩ := hX (x : G) x.2
       refine ⟨((⟨l, hlL⟩ : ↥L) : ↥L ⧸ H.subgroupOf L), ?_⟩

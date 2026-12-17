@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5YDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Step2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Step4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,20 +18,6 @@ private abbrev centY (S : Subgroup (Equiv.Perm (Fin 1408))) (t : Equiv.Perm (Fin
 private noncomputable abbrev centC (t : Equiv.Perm (Fin 1408)) :
     Subgroup (Equiv.Perm (Fin 1408)) :=
   pPrime ⊓ Subgroup.centralizer ({t} : Set (Equiv.Perm (Fin 1408)))
-
-private lemma zpowers_eq_one_or_self {G : Type*} [Group G] {t x : G} (ht : t * t = 1)
-    (ht1 : t ≠ 1) (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  have : Fact (Nat.Prime 2) := Fact.mk Nat.prime_two
-  have ho2 : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht) ht1
-  have hmod : (orderOf t : ℤ) = 2 := by rw [ho2]; norm_num
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← hk, ← zpow_mod_orderOf t k, hmod, h]
-    simp
-  · right
-    rw [← hk, ← zpow_mod_orderOf t k, hmod, h]
-    simp
 
 private theorem exists_filtered_pair {t : Equiv.Perm (Fin 1408)}
     {O : Subgroup (Equiv.Perm (Fin 1408))} {s₁ s₂ : Equiv.Perm (Fin 1408)}

@@ -4,6 +4,8 @@ public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.ClassicalGroups.SpecialLinear.DiagonalTorusRank
 import CFSG.ClassicalGroups.Unitary.SUThreeTwoDiagHom
 import all CFSG.GH74.QTGen4.Leaves.F112.PSU32Model
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

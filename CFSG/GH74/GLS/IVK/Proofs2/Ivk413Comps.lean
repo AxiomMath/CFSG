@@ -151,10 +151,6 @@ theorem odd_normal_K1 [Finite F] {M : ModelData F} (hG : GoodModel M) (N : Subgr
   rw [this, map_one]
   exact Subgroup.one_mem _
 
-theorem det_sc2 (l : Fˣ) :
-    ((sc2 l : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = (l : F) ^ 2 := by
-  simp [sc2, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal, sq]
-
 theorem bs_sq_sp {c : PG (ModelData.sp F)} (hc : c ∈ BSsub (ModelData.sp F)) : c * c = 1 := by
   obtain ⟨⟨⟨l, m⟩, hp⟩, rfl⟩ := hc
   have hK : diagGL (sc2 l) (sc2 m) ∈ (ModelData.sp F).K4 := hp
@@ -165,7 +161,7 @@ theorem bs_sq_sp {c : PG (ModelData.sp F)} (hc : c ∈ BSsub (ModelData.sp F)) :
     rw [ModelSp.H2_sp_eq_U2]; exact hm
   have hdl := ((ModelData.sp F).mem_H2 _).1 hl'
   have hdm := ((ModelData.sp F).mem_H2 _).1 hm'
-  rw [det_sc2] at hdl hdm
+  rw [ModelBlock.det_sc2] at hdl hdm
   show mkP _ (bscK _ ⟨(l, m), hp⟩) * mkP _ (bscK _ ⟨(l, m), hp⟩) = 1
   rw [← map_mul]
   have : bscK (ModelData.sp F) ⟨(l, m), hp⟩ * bscK (ModelData.sp F) ⟨(l, m), hp⟩ = 1 := by

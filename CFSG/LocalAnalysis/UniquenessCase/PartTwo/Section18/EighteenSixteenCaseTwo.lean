@@ -154,7 +154,7 @@ theorem rk_imgTil_le_case2_s1 (D : Data G) (h61 : UC6.R6_1 D)
     · exact hSing x hxU hx0
   have hrk : rk ↥(imgTil V₀ V hV U) ≤ 2 * f := by
     have hWt2 : ∀ y ∈ imgTil V₀ V hV U, y * y = 1 :=
-      fun y _ => by simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV y
+      fun y _ => by simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV y
     have hWtSing' : ∀ y ∈ imgTil V₀ V hV U, LieType.Universal.Spin.quadMinus 3 F b c
         (Multiplicative.toAdd (ψ ⟨y, Subgroup.mem_top _⟩)) = 0 := by
       intro y hy
@@ -297,7 +297,7 @@ theorem rk_imgTil_le_case2_s2 (D : Data G) (h61 : UC6.R6_1 D)
     intro y hy
     simpa only [CFSG.LieType.Universal.Spin.coe_quadMinus] using hSing y hy
   have hE2 : ∀ y ∈ W ⊓ J0, y * y = 1 :=
-    fun y _ => by simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV y
+    fun y _ => by simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV y
   have hE : rk ↥(W ⊓ J0) ≤ 2 * f :=
     rk_le_two_mul_of_singularOn hFcard hbc ψ (W ⊓ J0) (fun _ hy => hy.2) hE2 hSing'
   rw [hnof]

@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Stroth80.GriessSL34
 public import CFSG.RankThree.GF2n.Stroth80.Sec311Griess
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatReindex
 public import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,16 +18,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank
 section Clauses
 
 variable {K : Type} [Field K] [Finite K] {E : Type} [Group E] [Finite E]
-
-theorem exists_card_eq_two_pow_of_four_le [CharP K 2] (h4 : 4 ≤ Nat.card K) :
-    ∃ f : ℕ, 2 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  refine ⟨n, ?_, by rw [Nat.card_eq_fintype_card, hn]⟩
-  by_contra hlt
-  have : (n : ℕ) = 1 := by have := n.pos; omega
-  rw [Nat.card_eq_fintype_card, hn, this] at h4
-  omega
 
 theorem statedSL_ker_eq_bot (hGA : GriessAllModelsStatement) {m f : ℕ} (hm : 2 ≤ m)
     (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f) (h2 : ¬ (m = 2 ∧ f = 2)) (h3 : ¬ (m = 3 ∧ f = 2))

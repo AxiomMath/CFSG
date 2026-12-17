@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusOrder
 public import CFSG.Assembly.OrderReductions.LinearOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -64,19 +66,19 @@ private theorem exists_odd_card_centerQuot_SL (hm : 2 ≤ m) (he : 1 ≤ e) (hE 
   have hform := card_centerQuot_mul_gcd_SL hm hperf g hg hker
   have hodd1 : Odd (Nat.card E - 1) := by
     rw [hE]
-    exact CatDistinct.odd_two_pow_sub_one he
+    exact Quasithin.A318Excl.odd_two_pow_sub_one' he
   have hgodd : Odd (m.gcd (Nat.card E - 1)) := Odd.of_dvd_nat hodd1 (Nat.gcd_dvd_right _ _)
   have hPodd : Odd (∏ i ∈ Finset.Icc 2 m, (Nat.card E ^ i - 1)) := by
     refine Finset.prod_induction _ Odd (fun a b ha hb => ha.mul hb) odd_one (fun i hi => ?_)
     have hi2 : 2 ≤ i := (Finset.mem_Icc.1 hi).1
     rw [hE, ← pow_mul]
-    exact CatDistinct.odd_two_pow_sub_one (by nlinarith)
+    exact Quasithin.A318Excl.odd_two_pow_sub_one' (by nlinarith)
   have : Finite (T ⧸ Subgroup.center T) := inferInstance
   obtain ⟨u, O, hO, hcard⟩ := Nat.exists_eq_two_pow_mul_odd
     (Nat.card_pos (α := T ⧸ Subgroup.center T)).ne'
   rw [hcard, show Nat.card E ^ (m * (m - 1) / 2) = 2 ^ (e * (m * (m - 1) / 2)) by
     rw [hE, ← pow_mul], mul_assoc] at hform
-  obtain ⟨hu, -⟩ := CatDistinct.two_pow_mul_odd_inj (hO.mul hgodd)
+  obtain ⟨hu, -⟩ := two_pow_mul_odd_eq (hO.mul hgodd)
     hPodd hform
   exact ⟨O, hO, by rw [hcard, hu]⟩
 
@@ -88,7 +90,7 @@ private theorem card_centerQuot_SL_two (he : 1 ≤ e) (hE : Nat.card E = 2 ^ e)
   have hform := card_centerQuot_mul_gcd_SL (by norm_num : 2 ≤ 2) hperf g hg hker
   have hg1 : (2 : ℕ).gcd (Nat.card E - 1) = 1 := by
     rw [hE]
-    exact Nat.coprime_two_left.2 (CatDistinct.odd_two_pow_sub_one he)
+    exact Nat.coprime_two_left.2 (Quasithin.A318Excl.odd_two_pow_sub_one' he)
   rw [hg1, mul_one, hE] at hform
   simpa using hform
 
@@ -100,9 +102,9 @@ theorem false_of_SL_centerQuot_isL2n_even (hm : 2 ≤ m) (he : 1 ≤ e) (hev : E
     (hL : catalogIs (T ⧸ Subgroup.center T) (S10.isL2n r)) : False := by
   obtain ⟨O, hO, hcard⟩ := exists_odd_card_centerQuot_SL hm he hE hperf g hg hker
   have h2 := catalogIs_isL2n_card_of_odd hr hL
-  have hodd2 : Odd ((2 ^ r) ^ 2 - 1) := CatDistinct.odd_pow_two_pow_sub_one hr.pos (by norm_num)
+  have hodd2 : Odd ((2 ^ r) ^ 2 - 1) := odd_pow_sub_one_two_pow hr.pos (by norm_num)
   rw [hcard] at h2
-  obtain ⟨hexp, -⟩ := CatDistinct.two_pow_mul_odd_inj hO hodd2 h2
+  obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq hO hodd2 h2
   have hev' : Even (e * (m * (m - 1) / 2)) := hev.mul_right _
   rw [hexp] at hev'
   exact (Nat.not_even_iff_odd.2 hr) hev'
@@ -147,7 +149,7 @@ private theorem card_centerQuot_mul_gcd_SU {r t : ℕ} (hr : 2 ≤ r) (ht : 1 �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP E 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := t) hE
   have hUF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 t E :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hE ht
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hE ht
   have hQ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := E) (p := 2)
     (f := t) hE (by omega : 3 ≤ r + 1) hne
   have hZ : Nat.card (Subgroup.center ↥(StatedSU (r + 1) (2 ^ t) E)) =
@@ -196,9 +198,9 @@ theorem false_of_SU_centerQuot_isL2n {r t : ℕ} (hr : 2 ≤ r) (ht : 1 ≤ t)
   have h2 := catalogIs_isL2n_card_of_odd hk hL
   have hgcd : 1 ≤ Nat.gcd (r + 1) (2 ^ t + 1) := CatDistinct.one_le_gcd_twisted
   have hgodd : Odd (Nat.gcd (r + 1) (2 ^ t + 1)) := CatDistinct.odd_gcd_twisted ht
-  have hodd2 : Odd ((2 ^ k) ^ 2 - 1) := CatDistinct.odd_pow_two_pow_sub_one hk.pos (by norm_num)
-  obtain ⟨hkt, hAB⟩ := CatDistinct.two_pow_mul_odd_inj (u := k)
-    (v := t * (r * (r + 1) / 2)) (hodd2.mul hgodd) (CatDistinct.odd_twP ht)
+  have hodd2 : Odd ((2 ^ k) ^ 2 - 1) := odd_pow_sub_one_two_pow hk.pos (by norm_num)
+  obtain ⟨hkt, hAB⟩ := two_pow_mul_odd_eq (a := k)
+    (b := t * (r * (r + 1) / 2)) (hodd2.mul hgodd) (CatDistinct.odd_twP ht)
     (by
       rw [pow_mul] at *
       rw [h2, mul_assoc] at hform

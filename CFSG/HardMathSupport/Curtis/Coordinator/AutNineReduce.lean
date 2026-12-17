@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIIASix
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIVOut
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatchGlue
 import CFSG.HardMathSupport.Curtis.Proving.NineDvdCentralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -46,22 +49,13 @@ theorem not_dvd_card_alternatingGroup {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7 
     ¬ 3 ^ 3 ∣ Nat.card (alternatingGroup (Fin n)) := by
   rcases hn with rfl | rfl | rfl | rfl <;> rw [nat_card_alternatingGroup, Nat.card_fin] <;> decide
 
-theorem exists_mul_of_mem_sup_centralizer {Y : Type} [Group Y] {L : Subgroup Y} {u : Y}
-    (hu : u ∈ L ⊔ Subgroup.centralizer (L : Set Y)) :
-    ∃ l ∈ L, ∃ c ∈ Subgroup.centralizer (L : Set Y), u = l * c := by
-  have hCN : L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) :=
-    CFSG.AGLEmbedding.ToralCensus.le_normalizer_centralizer L
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hCN] at hu
-  obtain ⟨l, hl, c, hc, rfl⟩ := hu
-  exact ⟨l, hl, c, hc, rfl⟩
-
 theorem false_of_alt_of_not_nine_dvd {u : ↥M ⧸ CFSG.pCore 2 ↥M} {m : ℕ} (hm : 6 ≤ m)
     (e : ↥(barM M L) ≃* alternatingGroup (Fin m))
     (hu : u ∈ barM M L ⊔ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)))
     (hu3 : u ^ 3 = 1) (huC : u ∉ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)))
     (hfix : ∀ l ∈ barM M L, u * l * u⁻¹ = l → l ∈ blockPL M S L)
     (h9 : ¬ 9 ∣ Nat.card (blockPL M S L)) : False := by
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_centralizer hu
+  obtain ⟨l, hl, c, hc, rfl⟩ := CFSG.exists_mul_of_mem_sup_centralizer' hu
   have hlc : Commute l c := (Subgroup.mem_centralizer_iff.mp hc) l hl
   have hZ : Subgroup.center ↥(barM M L) = ⊥ := by
     have h4 : 4 ≤ Nat.card (Fin m) := by rw [Nat.card_fin]; omega
@@ -157,7 +151,7 @@ theorem citedBlockThreeAutNine_of_census (hC : KFactFixCensusPerfThree)
     rintro hZ3 ⟨e⟩
     refine relIndex_le_nine_of_inner hU hU3 (fun y hy => ?_) ?_
     · obtain ⟨k, hk⟩ := hU3 ⟨y, hy⟩
-      exact (kFactBlockThreeASix_holds G M L hL.toIsTwoPrimeComponent hZ3 ⟨e⟩).1 y (hU hy)
+      exact (CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp G M L hL.toIsTwoPrimeComponent hZ3 ⟨e⟩).1 y (hU hy)
         ⟨k, by simpa using congrArg Subtype.val hk⟩
     · rw [Nat.card_congr e.toEquiv]
       exact not_dvd_card_alternatingGroup (by norm_num)
@@ -171,7 +165,7 @@ theorem citedBlockThreeAutNine_of_census (hC : KFactFixCensusPerfThree)
     · have hc := statedClassicalModel_psl_two_seven hd e
       refine hinner (fun h3 => not_three_dvd_card_outer_of_psl_seven hc
         (h3.trans (card_outer_dvd_card_outer_centerQuotient _))) ?_
-      rw [card_eq_of_psl_two_seven hc]
+      rw [StatedAPI.card_of_statedClassicalModel_psl_two_seven hc]
       norm_num
     · exact hasix hZ3 he
     · obtain ⟨e⟩ := he
@@ -219,14 +213,14 @@ theorem citedBlockThreeAutNine_of_census (hC : KFactFixCensusPerfThree)
         (not_dvd_card_alternatingGroup (by norm_num)))
   ·
     have hn4 := le_four_of_quotient_perm hperfPL eP
-    have hn5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+    have hn5 := five_le_of_perfect_mulEquiv_alternatingGroup e
     refine hinner (not_three_dvd_card_outer_of_center_alt e) ?_
     rw [Nat.card_congr e.toEquiv]
     exact not_dvd_card_alternatingGroup (by omega)
   ·
     exfalso
     have hn4 := le_four_of_quotient_perm hperfPL eP
-    have hn5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+    have hn5 := five_le_of_perfect_mulEquiv_alternatingGroup e
     exact false_of_alt_of_not_nine_dvd (m := 4 * n) (by omega) e
       (mem_sup_centralizer_of_not_dvd_card_outer Nat.prime_three
         (not_three_dvd_card_outer_of_alt e) hu (by rw [pow_one]; exact hu3)) hu3 huC hfix

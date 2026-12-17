@@ -11,6 +11,8 @@ import CFSG.Quasithin.Vol2.Ch10SecCGroup
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Native
 import CFSG.ClassicalInvolution.Uniform.UTwinSolv
 import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC12Core
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -98,7 +100,7 @@ private theorem rank_bound_of_commuting_components
       exact htc i (x i) (x i).2)
   have hclos : Subgroup.closure (Set.range xG) ≤ centralizer ({t} : Set G) :=
     (Subgroup.closure_le _).2 hgen
-  exact CFSG.HardMathSupport.Solomon.Coordinator.le_pRank_of_elemAbelian
+  exact SectionRank.le_pRank
     hr.one_lt (hEsub.trans hclos) hEea hEcard
 
 omit [Finite G] in
@@ -173,8 +175,8 @@ private theorem orbit_rank_bound
   obtain ⟨r, hr, hr2, hrdvdY⟩ :=
     CFSG.QuasithinUnique.Vol2Native.exists_odd_prime_dvd_card_of_quasisimple
       (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hY.2.2)
-  obtain ⟨t, ht⟩ := CFSG.HardMathSupport.Solomon.Proving.tables112_T0_holds ↥Y hY.2.2
-    (CFSG.HardMathSupport.Solomon.Coordinator.Generation228.isKGroup_of_le hXk hY.1)
+  obtain ⟨t, ht⟩ := HardMathSupport.Timmesfeld.ComponentBalance.table112_T0 ↥Y hY.2.2
+    (IsKGroup.of_le hXk hY.1)
   let tG : G := t
   have htG : orderOf tG = 2 := by
     change orderOf (t : G) = 2
@@ -220,11 +222,11 @@ theorem le_normalizer_of_isComponentOf
   let O : Set (Subgroup G) := MulAction.orbit K Y
   have hYinO : Y ∈ O := MulAction.mem_orbit_self Y
   have hperf : Group.IsPerfect K :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.isPerfect_of_commutator_eq hK
+    isPerfect_of_comm_eq hK
   have hOcard : Nat.card O ≤ 4 := orbit_card_le_four hrank hXk hKX hY
   have hact : ∀ k : K, ∀ A ∈ O, k • A = A := by
     intro k A hA
-    have h := CFSG.ClassicalInvolution.RouteD.Gaps.perfect_smul_eq_of_card_le_four
+    have h := perfect_smul_eq_of_card_le_four
       hOcard k ⟨A, hA⟩
     exact congrArg Subtype.val h
   intro k hk

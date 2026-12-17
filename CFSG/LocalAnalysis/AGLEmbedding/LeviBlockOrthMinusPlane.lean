@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelCoordinates
 public import CFSG.Timmesfeld.Orders.ClassicalAnisotropic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -155,13 +156,13 @@ theorem isOmegaTwisted_of_mem_orthogonalGroup [CharP K 2] (hb : b ≠ 0)
     funext j
     fin_cases j
     · simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-        one_apply_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe,
+        one_apply_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_toLinearMap,
         Fin.zero_eta, Fin.isValue, minusOmegaMul_apply_zero]
       rw [hl0, hl1]
       linear_combination (-(g (Pi.single 0 1) 0)) * hlb +
         (g (Pi.single 0 1) 0 * b * l - l * c * g (Pi.single 0 1) 1) * h2'
     · simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-        one_apply_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe,
+        one_apply_eq_self, Pi.add_apply, Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_toLinearMap,
         Fin.mk_one, Fin.isValue, minusOmegaMul_apply_one]
       rw [hl0, hl1]
       linear_combination (-(g (Pi.single 0 1) 1)) * hlb - (g (Pi.single 0 1) 0 * l) * h2'
@@ -209,7 +210,7 @@ variable (b c) in
 theorem minusPlane_b_ne_zero [Finite K] [CharP K 2] (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     b ≠ 0 := by
   rintro rfl
-  obtain ⟨s, hs⟩ := CFSG.Timmesfeld.ClassicalOrders.exists_sq_eq_of_charTwo c
+  obtain ⟨s, hs⟩ := exists_sq_eq_charTwo c
   apply hirr s
   rw [zero_mul, add_zero, ← hs, ← two_mul, CharTwo.two_eq_zero, zero_mul]
 

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GTGen
 import CFSG.GH74.Uniqueness.Bender.Frame311
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -112,7 +114,7 @@ theorem fj_odd_block_comm (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1)
     rw [hk0, pow_zero] at hk
     exact orderOf_eq_one_iff.mp hk
   subst hp1
-  exact ⟨c, CFSG.GH74.Uniqueness.Bender.mem_of_mul_self_mem_of_odd hcodd
+  exact ⟨c, mem_of_mul_self_mem hcodd
     (mul_self_mem_omegaGroup (nondegenerate_restrict_commSp hQ hs) c), rfl⟩
 
 theorem fj_le_fixBlock_of_finrank_le_two (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1)

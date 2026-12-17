@@ -13,7 +13,7 @@ variable {G : Type} [Group G]
 theorem mem_hexaR0_iff (hF : HexaFacts) {X R L : Subgroup G} (ι : ↥X ≃* ↥hexaT)
     (f : ↥heN0 ≃* ↥L) (hfX : ∀ n : ↥heN0, (n : Equiv.Perm (Fin 64)) ∈ hexaT ↔ (f n : G) ∈ X)
     {d : ↥heN0} (hd : ∀ (t : Equiv.Perm (Fin 64)) (ht : t ∈ hexaT),
-      ((f (d * ⟨t, mem_sup_left ht⟩ * d⁻¹) : ↥L) : G) = ι.symm ⟨t, ht⟩)
+      ((f (d * ⟨t, Subgroup.mem_sup_left ht⟩ * d⁻¹) : ↥L) : G) = ι.symm ⟨t, ht⟩)
     (hRX : R ≤ X) (hR : ∀ x : ↥X, (x : G) ∈ R ↔ (ι x : Equiv.Perm (Fin 64)) ∈ hexaR0)
     (n : ↥heN0) : (n : Equiv.Perm (Fin 64)) ∈ hexaR0 ↔ (f (d * n * d⁻¹) : G) ∈ R := by
   have hT : ∀ ht : (n : Equiv.Perm (Fin 64)) ∈ hexaT,

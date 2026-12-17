@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.InductionSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,34 +11,7 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine
 
 open Subgroup
 
-theorem isCyclic_of_odd_card_subgroup_dihedralGroup {n : ℕ} (R : Subgroup (DihedralGroup n))
-    (hR : Odd (Nat.card R)) : IsCyclic R := by
-  have hle : R ≤ zpowers (DihedralGroup.r 1) := by
-    intro x hx
-    rcases x with i | i
-    · obtain ⟨k, rfl⟩ := ZMod.intCast_surjective i
-      exact ⟨k, DihedralGroup.r_one_zpow k⟩
-    · exfalso
-      have h1 : orderOf (⟨DihedralGroup.sr i, hx⟩ : R) ∣ Nat.card R := orderOf_dvd_natCard _
-      rw [Subgroup.orderOf_mk, DihedralGroup.orderOf_sr] at h1
-      exact (Nat.not_even_iff_odd.mpr hR) (even_iff_two_dvd.mpr h1)
-  have : IsCyclic (R.subgroupOf (zpowers (DihedralGroup.r 1))) := Subgroup.isCyclic _
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hle).toMonoidHom
-    (MulEquiv.surjective _)
-
 variable {Q : Type} [Group Q]
-
-theorem eq_one_of_pow_three_of_sq {y : Q} (h3 : y ^ 3 = 1) (h2 : y ^ 2 = 1) : y = 1 := by
-  rw [show y = y ^ 3 * (y ^ 2)⁻¹ by group, h3, h2, inv_one, mul_one]
-
-theorem mem_of_sq_eq_one_of_odd_index {L : Subgroup Q} [L.Normal] (hL : Odd L.index) {x : Q}
-    (hx : x ^ 2 = 1) : x ∈ L := by
-  have h1 : orderOf (x : Q ⧸ L) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hx, QuotientGroup.mk_one])
-  have h2 : orderOf (x : Q ⧸ L) ∣ L.index := L.index_eq_card ▸ orderOf_dvd_natCard _
-  have h3 : orderOf (x : Q ⧸ L) = 1 :=
-    (Nat.Coprime.coprime_dvd_left h1 (Nat.coprime_two_left.mpr hL)).eq_one_of_dvd h2
-  rwa [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
 
 theorem mem_of_conj_eq_inv {L : Subgroup Q} (hL : L.Normal) {t x : Q} (ht : t ∈ L)
     (htx : t * x * t⁻¹ = x⁻¹) (hx : x ^ 3 = 1) : x ∈ L := by
@@ -53,25 +28,6 @@ theorem mem_of_conj_eq_inv {L : Subgroup Q} (hL : L.Normal) {t x : Q} (ht : t �
   rw [h4]
   exact L.pow_mem h2 2
 
-theorem card_inf_centralizer_conj {W : Subgroup Q} {c : Q} (hc : c ∈ normalizer (W : Set Q))
-    (u : Q) : Nat.card (W ⊓ centralizer ({c * u * c⁻¹} : Set Q) : Subgroup Q) =
-      Nat.card (W ⊓ centralizer ({u} : Set Q) : Subgroup Q) := by
-  have hW : W.map (MulAut.conj c).toMonoidHom = W := by
-    ext x
-    rw [mem_map_conj_iff]
-    have h := mem_normalizer_iff.mp (inv_mem hc) x
-    rw [inv_inv] at h
-    exact h.symm
-  have hmap : (W ⊓ centralizer ({u} : Set Q)).map (MulAut.conj c).toMonoidHom =
-      W ⊓ centralizer ({c * u * c⁻¹} : Set Q) := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective, hW, centralizer_conj]
-  rw [← hmap, Subgroup.card_map_of_injective (f := (MulAut.conj c).toMonoidHom)
-    (MulAut.conj c).injective]
-
-theorem odd_of_isOddPrimePower {q : ℕ} (hq : GorensteinWalter.IsOddPrimePower q) : Odd q := by
-  obtain ⟨p, n, -, hp, -, rfl⟩ := hq
-  exact hp.pow
-
 theorem eight_dvd_card_pgl2 {K : Type*} [Field K] [Finite K] (hq : Odd (Nat.card K)) :
     8 ∣ Nat.card (GorensteinWalter.PGL2 K) := by
   rw [GorensteinWalter.pgl2_card_formula]
@@ -86,7 +42,7 @@ theorem card_le_three_mul_card_ker {Q A K : Type} [Group Q] [Group A] [Finite A]
   have hord : orderOf (ψ ⟨ζ, hζL⟩) = 2 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
     exact orderOf_eq_prime hζ2 hζ1
-  have hq := odd_of_isOddPrimePower hK
+  have hq := GH74.GLS.IVK.odd_of_isOddPrimePower hK
   obtain ⟨ε, hε, hε1⟩ : ∃ ε : ℤ, (Nat.card K : ℤ) ≡ ε [ZMOD 4] ∧ (ε = 1 ∨ ε = -1) := by
     have h4 : Nat.card K % 4 = 1 ∨ Nat.card K % 4 = 3 := by
       obtain ⟨k, hk⟩ := hq
@@ -121,7 +77,7 @@ theorem card_le_three_mul_card_ker {Q A K : Type} [Group Q] [Group A] [Finite A]
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
     rw [hk]
     exact Odd.pow (by decide)
-  have := isCyclic_of_odd_card_subgroup_dihedralGroup φ.range hodd
+  have := isCyclic_of_odd_card_dihedralGroup φ.range hodd
   have hle : Nat.card φ.range ≤ 3 := by
     rw [← IsCyclic.exponent_eq_card]
     exact Nat.le_of_dvd (by norm_num) (Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>

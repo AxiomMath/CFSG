@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,7 +28,7 @@ theorem inf_theta_eq_bot {X : Subgroup G} (hX : IsPGroup 3 X) (L : Subgroup G) :
   refine (Subgroup.disjoint_of_coprime_natCard ?_).eq_bot
   rw [hk]
   exact Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-    (Sec6.theta_solvable_and_not_dvd L).2)
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2)
 
 omit [Finite G] in
 theorem mem_theta_iff {L : Subgroup G} (y : L) :
@@ -72,12 +74,6 @@ section Frattini
 
 variable {L E : Subgroup G}
 
-theorem mem_normalizer_of_map_le {H : Subgroup G} {w : G}
-    (h : H.map (MulAut.conj w).toMonoidHom ≤ H) : w ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj w).injective])
-
 theorem isSylowOf_sup_theta (hEN : E ≤ Subgroup.normalizer (L : Set G)) (hE3 : IsPGroup 3 E) :
     CFSG.ABGLocalTools.IsSylowOf 3 E (E ⊔ inSubgroup (aschbacherSolvableCore 3) L) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -85,7 +81,7 @@ theorem isSylowOf_sup_theta (hEN : E ≤ Subgroup.normalizer (L : Set G)) (hE3 :
   have hEθ : E ≤ Subgroup.normalizer (θG : Set G) :=
     hEN.trans (Sec6.normalizer_le_normalizer_theta L)
   have hcard : Nat.card (E ⊔ θG : Subgroup G) = Nat.card E * Nat.card θG := by
-    have := Sec6.card_sup_mul_card_inf hEθ
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hEθ
     rwa [inf_theta_eq_bot hE3 L, Subgroup.card_bot, mul_one] at this
   rw [CFSG.ABGLocalTools.isSylowOf_iff]
   refine ⟨le_sup_left, hE3, ?_⟩
@@ -96,7 +92,7 @@ theorem isSylowOf_sup_theta (hEN : E ≤ Subgroup.normalizer (L : Set G)) (hE3 :
     rw [mul_comm (Nat.card E)] at h1
     exact Nat.eq_of_mul_eq_mul_right hpos h1
   rw [h2]
-  exact (Sec6.theta_solvable_and_not_dvd L).2
+  exact (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
 
 theorem exists_mem_normalizer_of_conj_mem (hEN : E ≤ Subgroup.normalizer (L : Set G))
     (hE3 : IsPGroup 3 E) {w : G} (hwL : w ∈ L)
@@ -140,7 +136,7 @@ theorem conj_mem_sup_of_fixed (hEN : E ≤ Subgroup.normalizer (L : Set G)) (w :
   intro x hx
   have hx' : x⁻¹ ∈ E := inv_mem hx
   have h := hfix x⁻¹ hx'
-  rw [Sec4.thetaQuotMulAut_mk, mk_eq_mk_iff, Sec4.normalizerMonoidHom_apply_coe] at h
+  rw [Sec4.thetaQuotMulAut_mk, mk_eq_mk_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
   have hu := mul_inv_mem_theta_of_inv_mul_mem
     ((Subgroup.mem_normalizer_iff.mp (hEN hx') (w : G)).mp w.2) h
   have heq : (w : G) * x * (w : G)⁻¹ = x * ((x⁻¹ * (w : G) * x⁻¹⁻¹) * (w : G)⁻¹) := by group
@@ -201,7 +197,7 @@ theorem exists_mem_of_fixed (hEN : E ≤ Subgroup.normalizer (L : Set G))
       exact mul_mem hx this
     have h2 : x * (n : G) * x⁻¹ * (n : G)⁻¹ ∈ θG := by
       have h := hfix x hx
-      rw [← hnw', Sec4.thetaQuotMulAut_mk, mk_eq_mk_iff, Sec4.normalizerMonoidHom_apply_coe] at h
+      rw [← hnw', Sec4.thetaQuotMulAut_mk, mk_eq_mk_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
       refine mul_inv_mem_theta_of_inv_mul_mem n.2 ?_
       have := inv_mem h
       rwa [mul_inv_rev, inv_inv] at this

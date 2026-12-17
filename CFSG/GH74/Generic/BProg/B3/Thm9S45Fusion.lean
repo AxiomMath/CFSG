@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S45.LTransfer
 public import CFSG.GH74.Generic.S1.RNormalizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,17 +16,6 @@ open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.GH74.Generic.S45 CFSG.GH74.L5U5 CFSG.
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {x : G}
-
-theorem eq_one_of_proj_one_sq {g : G} (hg : g ∈ centralizer ({x} : Set G))
-    (h1 : proj x ⟨g, hg⟩ = 1) (hsq : g * g = 1) : g = 1 := by
-  have hodd := proj_odd x ⟨g, hg⟩ h1
-  have h2 : orderOf (⟨g, hg⟩ : ↥(centralizer ({x} : Set G))) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact Subtype.ext hsq)
-  have h3 : orderOf (⟨g, hg⟩ : ↥(centralizer ({x} : Set G))) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-    · exact h
-    · exact absurd (h ▸ hodd) (by decide)
-  exact congrArg Subtype.val (orderOf_eq_one_iff.1 h3)
 
 theorem piC_ne_one {g : G} (hg : g ∈ centralizer ({x} : Set G)) (hg2 : g * g = 1) (hg1 : g ≠ 1) :
     piC x g ≠ 1 := by
@@ -58,7 +49,7 @@ theorem exists_conj_mem_of_card {Z : Type} [Group Z] [Finite Z] {R : Subgroup Z}
     (hz : z * z = 1) : ∃ g : Z, g * z * g⁻¹ ∈ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZ : IsPGroup 2 ↥(zpowers z) :=
-    isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hz)
+    Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hz)
   obtain ⟨Q, hQ⟩ := hZ.exists_le_sylow
   obtain ⟨Q', hQ'⟩ := hR.exists_le_sylow
   have hQ'R : (Q' : Subgroup Z) = R :=
@@ -145,30 +136,6 @@ section Fusion
 
 variable {Kb : Subgroup (CentralizerBar x)} {T : Subgroup G}
 
-omit [Finite G] in
-theorem card_centralizer_conj (x g : G) :
-    Nat.card ↥(centralizer ({g * x * g⁻¹} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-  apply Nat.card_congr
-  refine ⟨fun a => ⟨g⁻¹ * (a : G) * g, ?_⟩, fun b => ⟨g * (b : G) * g⁻¹, ?_⟩, ?_, ?_⟩
-  · have ha := Subgroup.mem_centralizer_singleton_iff.1 a.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g⁻¹ * (a : G) * g * x = g⁻¹ * ((a : G) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (a : G)) * g := by rw [ha]
-      _ = x * (g⁻¹ * (a : G) * g) := by group
-  · have hb := Subgroup.mem_centralizer_singleton_iff.1 b.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g * (b : G) * g⁻¹ * (g * x * g⁻¹) = g * ((b : G) * x) * g⁻¹ := by group
-      _ = g * (x * (b : G)) * g⁻¹ := by rw [hb]
-      _ = (g * x * g⁻¹) * (g * (b : G) * g⁻¹) := by group
-  · intro a
-    apply Subtype.ext
-    show g * (g⁻¹ * (a : G) * g) * g⁻¹ = a
-    group
-  · intro b
-    apply Subtype.ext
-    show g⁻¹ * (g * (b : G) * g⁻¹) * g = b
-    group
-
 theorem Conf9.exists_two_central_T (h : Conf9 x Kb T) {v : G} (hv : v ∈ T ⊓ Pre x Kb)
     (hv1 : v ≠ 1) :
     ∃ Q : Sylow 2 G, v ∈ (Q : Subgroup G) ∧ ∀ s ∈ (Q : Subgroup G), s * v = v * s := by
@@ -238,7 +205,7 @@ theorem Conf9.exists_two_central_T (h : Conf9 x Kb T) {v : G} (hv : v ∈ T ⊓ 
     have hcard1 :
         Nat.card ↥(centralizer ({z} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
       rw [← hg]
-      exact card_centralizer_conj x g
+      exact card_centralizer_conj' x g
     have hQC : (Q : Subgroup G) ≤ centralizer ({z} : Set G) := by
       intro s hs
       rw [Subgroup.mem_centralizer_singleton_iff]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Eleven
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem equiv_centerQuotient_range {L M : Type*} [Group L] [Group M]
   have hker' : φ'.ker ≤ Subgroup.center L := by
     have : φ'.ker = φ.ker := φ.ker_rangeRestrict
     rwa [this]
-  have hcomap := CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+  have hcomap := comap_center_eq_center
     φ' hsurj hker'
   let f : (L ⧸ Subgroup.center L) →* (φ.range ⧸ Subgroup.center φ.range) :=
     QuotientGroup.map (Subgroup.center L) (Subgroup.center φ.range) φ' hcomap.ge
@@ -118,11 +119,11 @@ theorem exists_section_module [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G A L : Su
         ∀ x : ↥L, ι x = 1 → ∀ w ∈ I, (x : MulAut V) w * w⁻¹ ∈ fixV L := by
   obtain ⟨H, I, hLH, hHG, hHn, hIrr, hHstab, hFF, hcent, hirr⟩ := B1_11_normal hV hA hLG hL hLA
   obtain ⟨hLinv, hcomm, hlt, -⟩ := (mem_irrPlus_top_iff).1 hIrr
-  have hLo : CFSG.Open.IsQuasisimple ↥L := B1Red.isQuasisimple_to_open hL
+  have hLo : CFSG.Open.IsQuasisimple ↥L := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL
   set C : Subgroup V := I ⊓ fixV L with hCdef
   have hCI : C ≤ I := inf_le_left
   have hLI : L ≤ stabSub I := hLH.trans hHstab
-  have hLC : L ≤ stabSub C := B1.le_stabSub_of_invariant (isInv_inf hLinv (isInv_fixV L))
+  have hLC : L ≤ stabSub C := Quasithin.le_stabSub_of_forall (isInv_inf hLinv (isInv_fixV L))
   have hLS : L ≤ secStab I C := le_inf hLI hLC
   let ψ : ↥L →* MulAut (↥I ⧸ C.subgroupOf I) := (secHom I C).comp (Subgroup.inclusion hLS)
   set Lb : Subgroup (MulAut (↥I ⧸ C.subgroupOf I)) := ψ.range with hLb
@@ -150,7 +151,7 @@ theorem exists_section_module [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G A L : Su
       exact QuotientGroup.mk_one _
   have hIrrSec : XMod.IsIrrSec ↥Lb (⊥ : Subgroup (↥I ⧸ C.subgroupOf I)) ⊤ := by
     refine ⟨lt_of_le_of_ne bot_le fun h => ?_, fun J hJ _ _ => ?_⟩
-    · obtain ⟨x, hxI, hxC⟩ := IsConcreteLE.exists_of_lt hlt
+    · obtain ⟨x, hxI, hxC⟩ := exists_mem_notMem_of_lt hlt
       have h1 : (QuotientGroup.mk ⟨x, hxI⟩ : ↥I ⧸ C.subgroupOf I) ∈ (⊥ : Subgroup _) := by
         rw [h]
         trivial
@@ -191,7 +192,7 @@ theorem exists_section_module [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G A L : Su
         exact hz'J
   obtain ⟨E, hEH, hE0, hEel, hEcard⟩ := hFF
   have hEN : E ≤ Subgroup.normalizer (Lb : Set (MulAut (↥I ⧸ C.subgroupOf I))) := by
-    refine le_normalizer_of_conj fun f hf y hy => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun f hf y hy => ?_
     obtain ⟨g, hgH, rfl⟩ := (mem_autSec_iff hCI).1 (hEH hf)
     obtain ⟨l, rfl⟩ := hy
     refine ⟨⟨(g : MulAut V) * (l : MulAut V) * (g : MulAut V)⁻¹, hHn _ hgH _ l.2⟩, ?_⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,17 +14,6 @@ open scoped commutatorElement
 section Map
 
 variable {C C' : Type} [Group C] [Group C'] (ε : C ≃* C')
-
-theorem lmap_mem_iff {H : Subgroup C} {x : C} : ε x ∈ H.map ε.toMonoidHom ↔ x ∈ H :=
-  ⟨fun ⟨_, hy, e⟩ => ε.injective e ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
-
-theorem lmap_centralizer (t : C) :
-    (Subgroup.centralizer ({t} : Set C)).map ε.toMonoidHom =
-      Subgroup.centralizer ({ε t} : Set C') := by
-  ext y
-  obtain ⟨x, rfl⟩ := ε.surjective y
-  rw [lmap_mem_iff, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    commute_map_iff ε.injective]
 
 theorem lmap_isSylowTwoOf {X Y : Subgroup C} (h : IsSylowTwoOf X Y) :
     IsSylowTwoOf (X.map ε.toMonoidHom) (Y.map ε.toMonoidHom) := by

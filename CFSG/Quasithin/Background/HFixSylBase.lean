@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HTransport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,30 +60,6 @@ theorem card_le_two_of_forall {K : Subgroup W} (w₀ : W) (h : ∀ w ∈ K, w = 
     · simp [ha, hb] at hab
     · rw [(h a a.2).resolve_left ha, (h b b.2).resolve_left hb]
   simpa using Nat.card_le_card_of_injective _ hf
-
-theorem isPGroup_closure_of_commute {G : Type*} [Group G] {s : Set G}
-    (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) (hs : ∀ a ∈ s, a * a = 1) :
-    IsPGroup 2 ↥(Subgroup.closure s) := by
-  have h1 : Subgroup.closure s ≤ Subgroup.centralizer s :=
-    (Subgroup.closure_le _).2 fun a ha =>
-      Subgroup.mem_centralizer_iff.2 fun b hb => hc b hb a ha
-  have h2 : Subgroup.closure s ≤ Subgroup.centralizer (Subgroup.closure s : Set G) :=
-    (Subgroup.closure_le _).2 fun a ha =>
-      Subgroup.mem_centralizer_iff.2 fun b hb =>
-        (Subgroup.mem_centralizer_iff.1 (h1 hb) a ha).symm
-  have hsq : ∀ a ∈ Subgroup.closure s, a * a = 1 := by
-    intro a ha
-    induction ha using Subgroup.closure_induction with
-    | mem x hx => exact hs x hx
-    | one => exact mul_one 1
-    | mul x y hx hy ihx ihy =>
-      have hxy : x * y = y * x := Subgroup.mem_centralizer_iff.1 (h2 hy) x hx
-      calc x * y * (x * y) = x * (y * x) * y := by simp only [mul_assoc]
-        _ = x * x * (y * y) := by rw [← hxy]; simp only [mul_assoc]
-        _ = 1 := by rw [ihx, ihy, one_mul]
-    | inv x hx ih => rw [← mul_inv_rev, ih, inv_one]
-  intro g
-  exact ⟨1, Subtype.ext (by simpa [pow_two] using hsq g g.2)⟩
 
 theorem card_fixV_le_two_of_gens [Finite V] (e : V ≃* W) {H S : Subgroup (MulAut V)}
     (hSH : S ≤ H) (hS : Nat.card ↥S = 2 ^ (Nat.card ↥H).factorization 2)

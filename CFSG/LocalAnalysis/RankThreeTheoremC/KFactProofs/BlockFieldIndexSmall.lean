@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Aux
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -48,10 +53,10 @@ theorem SolvOver.of_sylow {S : Type} [Group S] [Finite S] (T₀ : Subgroup S)
     (hT₀ : IsSylowTwoOf T₀ ⊤) (h : ∀ J : Subgroup S, T₀ ≤ J → J ≠ ⊤ → Group.IsSolvable J) :
     SolvOver S := by
   intro T J hT hTJ hne
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf' hT₀ hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   set e : S ≃* S := MulAut.conj g with he
   have hTe : T.map e.symm.toMonoidHom = T₀ := by
-    rw [← hg, map_map_symm']
+    rw [← hg, map_symm_map_equiv]
   have hT₀J : T₀ ≤ J.map e.symm.toMonoidHom := by
     rw [← hTe]
     exact Subgroup.map_mono hTJ
@@ -102,10 +107,10 @@ theorem solvOver_catalog_seven
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hp, hf] at h
-  obtain ⟨e'⟩ := nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e'⟩ := StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   exact SolvOver.of_mulEquiv (e'.trans Vol2Native.A312L.Seven.z8Equiv).symm solvOver_z8
 
 theorem solvOver_catalog_psu_three_three
@@ -115,7 +120,7 @@ theorem solvOver_catalog_psu_three_three
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hf] at h
   obtain ⟨e'⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)
@@ -138,7 +143,7 @@ theorem isSolvable_of_solvOver {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y
   obtain ⟨hPL, T, hT, hTP⟩ := hCP.parab
   have hπ : Function.Surjective (QuotientGroup.mk' (Subgroup.center ↥L)) :=
     QuotientGroup.mk'_surjective _
-  obtain ⟨S, hS'⟩ := Unc25K1.exists_sylow_of_isSylowTwoOf_top (isSylowTwoOf_subgroupOf_top hT)
+  obtain ⟨S, hS'⟩ := Unc25K1.exists_sylow_of_isSylowTwoOf_top (Quasithin.isSylowTwoOf_top_subgroupOf hT)
   have hTb := isSylowTwoOf_map_top hπ S
   have hTP' : (S : Subgroup ↥L) ≤ P.subgroupOf L := by
     rw [hS']
@@ -267,7 +272,7 @@ theorem leviInnAt_alt_eight
     (isQuasisimple_or_isSolvable_linBlockSL I) (fun _ _ => Subgroup.mem_top _)
     (fun a hq => ?_) (fun j E _ _ _ x hρx hβx => ?_) hrk
   · have hm := two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) (linBlockLen 4 I a)).symm hq)
+      (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) (linBlockLen 4 I a)).symm hq)
     exact blockOK_gl_sl (linBlockLen 4 I a) hm
   · refine eq_one_of_scalar_of_single_block (j := j) hI hIne' x (hker hρx) fun a haj => ?_
     obtain ⟨y, hy, hyx⟩ := hβx

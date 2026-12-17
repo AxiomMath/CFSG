@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidAut5
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidCore4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -209,7 +211,7 @@ theorem rigidCore_orth_five (hperf₂ : commutator (StatedOmega ⇑Q₂) = ⊤)
       rw [coe_isoConj]
       exact hwk
   refine noNormalTwo_inf_centralizer_of_quot hθ hker hodd hYxA hYxperf ?_
-  rw [hθYx, ← centralizer_map_mulAut]
+  rw [hθYx, ← map_centralizer_aut]
   exact noNormalTwo_map_mulAut hNN _
 
 end Core

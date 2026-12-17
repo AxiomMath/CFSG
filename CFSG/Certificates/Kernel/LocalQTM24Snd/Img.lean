@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.LocalQTM24Snd.Ind
 public import CFSG.Certificates.Kernel.LocalQTM24Snd.Tr
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.EK
+import CFSG.Init.Core
 
 public section
 
@@ -11,9 +12,6 @@ namespace CFSG.KC.LQT.M24Snd
 open Equiv CFSG.KC.LQT CFSG.KC.LQT.Syl.CoreSnd CFSG.KC.LQT.W
 
 variable {n : ℕ}
-
-private theorem aux_img_nilK_iff (l : List ℕ) : CFSG.KC.LQT.M24.nilK l = true ↔ l = [] := by
-  cases l <;> simp [CFSG.KC.LQT.M24.nilK]
 
 theorem act_data (hn : n ≤ 32) (eG nG : List (Perm (Fin n)))
     (hle : Subgroup.closure {g | g ∈ nG} ≤
@@ -92,7 +90,7 @@ theorem imgD_snd (hn : n ≤ 32) (eG nG : List (Perm (Fin n)))
   unfold CFSG.KC.LQT.M24.imgCK at h
   simp only [forceN_eq] at h
   rw [CFSG.KC.LQT.Syl.CoreSnd.lstK_code hn eG] at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
   obtain ⟨-, hC, hI, hS, hm⟩ := h
   have hT' : List.map (CFSG.KC.LQT.M24.indK n ((lst eG).map P.code)) (nG.map P.code) =
       Tl.map P.code := by
@@ -104,7 +102,7 @@ theorem imgD_snd (hn : n ≤ 32) (eG nG : List (Perm (Fin n)))
     rw [MonoidHom.range_comp]
     exact (Subgroup.card_map_of_injective e.injective).symm
   rw [hcardψ, hrange, hcard]
-  exact P.beq_iff.1 hm
+  exact beq_eq_true.1 hm
 
 theorem imgV_snd (hn : n ≤ 32) (eG nG : List (Perm (Fin n)))
     (hle : Subgroup.closure {g | g ∈ nG} ≤
@@ -126,14 +124,14 @@ theorem imgV_snd (hn : n ≤ 32) (eG nG : List (Perm (Fin n)))
     rw [List.map_map, Function.comp_def]
     exact hT
   unfold CFSG.KC.LQT.M24.imgVK at h
-  simp only [forceN_eq, P.letB_eq] at h
+  simp only [forceN_eq, Misc.E6Std.letB_eq'] at h
   rw [CFSG.KC.LQT.Syl.CoreSnd.lstK_code hn eG, hT', hidx ω hω] at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
   obtain ⟨-, hne, hcube, -, hbfs⟩ := h
   rw [bfsC_eq] at hbfs
   obtain ⟨hnil, hallS⟩ := P.andB_iff.1 hbfs
   have hF : (rounds (fun x => (Tl.map P.code).map (CFSG.KC.LQT.P.mul 16 x)) r
-      [CFSG.KC.LQT.P.one 16] [CFSG.KC.LQT.P.one 16]).2 = [] := (aux_img_nilK_iff _).1 hnil
+      [CFSG.KC.LQT.P.one 16] [CFSG.KC.LQT.P.one 16]).2 = [] := (aux_sort_nilK_iff _).1 hnil
   have h16 : (16 : ℕ) ≤ 32 := by norm_num
   have hcl := rounds_closed h16 Tl r _ hF ((P.allL_iff _ _).1 hallS)
   have hne' : e (ψ ⟨ω, hω⟩) ≠ 1 := by
@@ -142,7 +140,7 @@ theorem imgV_snd (hn : n ≤ 32) (eG nG : List (Perm (Fin n)))
     rw [e1, ← P.code_one]
     exact Nat.beq_refl _
   have hcube' : e (ψ ⟨ω, hω⟩) ^ 3 = 1 := by
-    have h1 := P.beq_iff.1 hcube
+    have h1 := beq_eq_true.1 hcube
     simp only [P.code_mul h16, P.code_one] at h1
     have h2 := P.code_inj h16 h1
     rw [pow_succ, pow_two]
@@ -156,13 +154,13 @@ theorem imgV_snd (hn : n ≤ 32) (eG nG : List (Perm (Fin n)))
       exact ⟨x, rfl⟩
     rcases P.orB_iff.1 (hcl (e (ψ x)) hmem) with h2 | h2
     · left
-      have h3 := P.beq_iff.1 h2
+      have h3 := beq_eq_true.1 h2
       simp only [P.code_mul h16] at h3
       apply e.injective
       rw [map_mul, map_mul]
       exact P.code_inj h16 h3
     · right
-      have h3 := P.beq_iff.1 h2
+      have h3 := beq_eq_true.1 h2
       simp only [P.code_mul h16] at h3
       apply e.injective
       rw [map_mul, map_mul, map_pow, pow_two]

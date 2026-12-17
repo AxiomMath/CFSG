@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2SpFamily
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3ResidualQ
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -25,13 +26,13 @@ theorem crossCharFamAt_B_threeTwo : CrossCharFamAt .B regimeBThreeTwo := by
   subst hd
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = 2 := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField]
     simpa [TauCeti.ValidLieTypeIndex.fieldOrder] using hq2
-  have hqp : q.p = 2 := primePower_p_eq_two_of_card_eq_two hq2
+  have hqp : q.p = 2 := p_eq_two_of_card_eq_two hq2
   have hr3 : 3 ≤ r := by
     have h1 := hrange.1
     have h2 := hrange.2

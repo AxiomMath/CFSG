@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParO
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.OrthogonalSplitRootData
 
 public section
 
@@ -11,28 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open CFSG.LieType.Universal.Spin CFSG.LocalAnalysis.ComponentInitial
 open scoped Pointwise
-
-private theorem s16t3_flag_iff_mem_flag {m : ℕ} {K : Type} [Field K] {i : ℕ}
-    {v : Fin m ⊕ Fin m → K} :
-    v ∈ s16t3Flag (k := m) (R := Fin m) (K := K) i ↔
-      v ∈ CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.flag m K i := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.mem_flag_iff_coord]
-  constructor
-  · intro hv
-    refine ⟨fun j => ?_, fun j hj => ?_⟩
-    · by_contra h
-      obtain ⟨l, hl, -⟩ := hv (Sum.inr j) h
-      exact absurd hl (by simp)
-    · by_contra h
-      obtain ⟨l, hl, hlt⟩ := hv (Sum.inl j) h
-      simp only [Sum.inl.injEq] at hl
-      omega
-  · rintro ⟨h1, h2⟩ c hc
-    rcases c with j | j
-    · refine ⟨j, rfl, ?_⟩
-      by_contra hlt
-      exact hc (h2 j (not_lt.1 hlt))
-    · exact absurd (h1 j) hc
 
 theorem s16t3_omplus_fix {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {m : ℕ}
     (hm : 3 ≤ m) {X : Subgroup (Matrix.GeneralLinearGroup (Fin m ⊕ Fin m) K)}

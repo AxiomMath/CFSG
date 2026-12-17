@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotKleinThreeBridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputsCover
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -78,7 +81,7 @@ theorem exists_roots_of_minus {F : Type} [Field F] [Finite F] [CharP F 2] {σ : 
     ∃ α : F, α + σ α = (b : F) ∧ α * σ α = (c : F) ∧ σ (σ α) = α := by
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have : CharP k 2 := RingHom.charP k.subtype Subtype.val_injective 2
-  obtain ⟨f, -, hkf⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨f, -, hkf⟩ := spFlag_card_eq_two_pow (K := k)
   have hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range k.subtype := fun x => by
     rw [← hσk]
     exact ⟨fun h => ⟨⟨x, h⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
@@ -160,7 +163,7 @@ theorem minusNormalizationThreeInput_holds : MinusNormalizationThreeInput := by
     rw [h1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have : CharP k 2 := RingHom.charP k.subtype Subtype.val_injective 2
-  obtain ⟨f, hf1, hkf⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨f, hf1, hkf⟩ := spFlag_card_eq_two_pow (K := k)
   have hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range k.subtype := fun x => by
     rw [← hσk]
     exact ⟨fun h => ⟨⟨x, h⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
@@ -197,7 +200,7 @@ theorem minusNormalizationThreeInput_holds : MinusNormalizationThreeInput := by
       hρφ]
   obtain ⟨α, hs, hp, hσσα⟩ := exists_roots_of_minus hσ hσk hirr
   have hb0 : (b : F) ≠ 0 := by
-    have : b ≠ 0 := coeff_ne_zero_of_irreducible hirr
+    have : b ≠ 0 := ne_zero_of_irr hirr
     exact fun h => this (Subtype.ext h)
   have hbβ : (b : F) * (b : F)⁻¹ = 1 := mul_inv_cancel₀ hb0
   have hσb : σ (b : F) = b := (hσk b).1 b.2

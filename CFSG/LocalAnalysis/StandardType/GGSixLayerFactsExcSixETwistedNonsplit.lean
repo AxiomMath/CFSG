@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixETwisted
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixENonsplit
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotNeighbourStandard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,13 +61,13 @@ theorem LayerSixE.exists_subCoreFamily_autFix_highNonsplit_twistedE6 {f : ℕ} (
       push Not at hc
       have := TwistedE6Pilot.isPerfect_su6Levi (k := k) hf hk hK hσ
       exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun a b => hc a b⟩⟩
-    exact F4Pilot.center_eq_bot_congr
+    exact center_eq_bot_congr
       (Subgroup.subgroupOfEquivOfLe (TwistedE6Pilot.su6Levi_le_graphFixedRootGroup _)).symm
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
   refine ⟨Unit, fun _ => (TwistedE6Pilot.su6Levi (frobQ 2 f)).subgroupOf
       (graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f)),
     LayerExc.isSubCoreFamily_sup_of_centralizer (fun a ha b hb => Subtype.ext ?_) ?_ hq hZ⟩
-  · exact LayerExc.commute_of_isCyclic hcyc _ ha _ hb
+  · exact commute_of_isCyclic hcyc _ ha _ hb
   · intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro d hd

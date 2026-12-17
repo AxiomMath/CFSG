@@ -6,6 +6,10 @@ public import CFSG.Certificates.Kernel.TWDKSound
 public import CFSG.Certificates.Kernel.TWLK6Sound
 public import CFSG.Certificates.Kernel.TWLKHKSound
 public import Certificates.Data.Kernel.TWLKPZ
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -52,11 +56,6 @@ theorem twlk_list_eq {n : ℕ} {l1 l2 : List ℕ} (h1 : l1.length = n) (h2 : l2.
   have hj := h j (by omega)
   rw [List.getD_eq_getElem _ _ hj1, List.getD_eq_getElem _ _ hj2] at hj
   exact twNat_eq (hb1 _ (List.getElem_mem hj1)) (hb2 _ (List.getElem_mem hj2)) hj
-
-theorem twlk_getD_lt {l : List ℕ} (hb : ∀ x ∈ l, x < p) (hp : 0 < p) (j : ℕ) : l.getD j 0 < p := by
-  by_cases hj : j < l.length
-  · rw [List.getD_eq_getElem _ _ hj]; exact hb _ (List.getElem_mem hj)
-  · rw [List.getD_eq_default _ _ (by omega)]; exact hp
 
 theorem solH_props [Fact p.Prime] {pos : ℕ} {tgt : ℕ → ℕ} {l : List ℕ}
     (hl : l ∈ ggTWNSolH p N pos tgt) :
@@ -469,21 +468,6 @@ theorem twlk_closure_inv_sub {M : Type*} [Monoid M] [Finite M] {S S' : Set M}
   · rw [← pow_succ', Nat.sub_add_cancel hn, hgn]
   · rw [← pow_succ, Nat.sub_add_cancel hn, hgn]
 
-theorem twlk_card_subgroup {M : Type*} [Monoid M] {S : Set M}
-    (hinv : ∀ g ∈ Submonoid.closure S, ∃ g' ∈ Submonoid.closure S, g * g' = 1 ∧ g' * g = 1)
-    (H : Subgroup Mˣ) (hH : ∀ u : Mˣ, u ∈ H ↔ (u : M) ∈ Submonoid.closure S) :
-    Nat.card ↥H = Nat.card ↥(Submonoid.closure S) := by
-  apply Nat.card_eq_of_bijective
-    (fun u : ↥H => (⟨(u.1 : M), (hH u.1).mp u.2⟩ : ↥(Submonoid.closure S)))
-  constructor
-  · intro a b hab
-    apply Subtype.ext
-    apply Units.ext
-    simpa using congrArg Subtype.val hab
-  · intro g
-    obtain ⟨g', -, hg'1, hg'2⟩ := hinv (g : M) g.2
-    refine ⟨⟨⟨g, g', hg'1, hg'2⟩, (hH _).mpr g.2⟩, rfl⟩
-
 @[expose] def twlkUnits {M : Type*} [Monoid M] (S : Set M)
     (hinv : ∀ g ∈ Submonoid.closure S, ∃ g' ∈ Submonoid.closure S, g * g' = 1 ∧ g' * g = 1) :
     Subgroup Mˣ where
@@ -519,28 +503,15 @@ theorem twlk_card_dvd [Fact p.Prime] {S S' : Set (Module.End (ZMod p) (GGTWE p N
   rwa [twlk_card_subgroup hinv' _ (fun u => Iff.rfl),
     twlk_card_subgroup hinv _ (fun u => Iff.rfl)] at hdv
 
-theorem twlk_refl_mul_self (c f : GGTWE p N) (h : ggTWdot f c = 2) :
-    ggTWRefl c f * ggTWRefl c f = 1 := by
-  apply LinearMap.ext
-  intro v
-  have hd : ggDepAdot (N := N - 1) f (v - ggDepAdot (N := N - 1) f v • c) =
-      ggDepAdot (N := N - 1) f v - ggDepAdot (N := N - 1) f v * ggDepAdot (N := N - 1) f c := by
-    rw [twDot_sub_right, twDot_smul_right]
-  have happ : ∀ w, ggTWRefl c f w = w - ggDepAdot (N := N - 1) f w • c := fun w => by
-    simp [ggDepARefl, ggDepAform, ggDepAdot]
-  have h' : ggDepAdot (N := N - 1) f c = 2 := h
-  rw [mul_apply_eq_comp, happ, happ, hd, h', one_apply_eq_self]
-  module
-
 theorem twlk_orbit_inv (pos : GGTWPos) (gens : Set (Module.End (ZMod p) (GGTWE p N)))
     (z : GGTWE p N) : ∀ t ∈ ggTWPZOrbit p N pos gens z, t * t = 1 := by
   have hfix : ∀ s ∈ ggTWPZFixRefl p N gens z, s * s = 1 := by
     rintro s ⟨-, ⟨c, f, hcf, rfl⟩, -⟩
-    exact twlk_refl_mul_self c f hcf
+    exact l05nLB_refl_mul_self c f hcf
   rintro t ⟨r, hrJ, g, hg, g', -, hgg', rfl⟩
   have hrr : r * r = 1 := by
     obtain ⟨c, f, hcf, rfl⟩ := hrJ.2
-    exact twlk_refl_mul_self c f hcf
+    exact l05nLB_refl_mul_self c f hcf
   obtain ⟨g'', -, h1, h2⟩ := twlk_closure_inv hfix g hg
   have hg'g : g' * g = 1 := by
     have : g' = g'' := by
@@ -608,139 +579,9 @@ theorem kPZ_bad [Fact p.Prime] (pos : GGTWPos) (gens : Set (Module.End (ZMod p) 
     ⟨1, fun h => by rw [one_mul, mul_one]⟩
   exact hne (congrArg (fun u => (u.1 : Module.End (ZMod p) (GGTWE p N))) (hsub.elim x y))
 
-theorem twlkPZ_toZ_add [Fact p.Prime] {a b : List ℕ} (ha : a.length = N - 1)
-    (hb : b.length = N - 1) :
-    ggTWNToZ p N (ggTWNAdd p a b) = ggTWNToZ p N a + ggTWNToZ p N b := by
-  funext j
-  have hj : j.val < N - 1 := j.isLt
-  have hja : j.val < a.length := by rw [ha]; exact hj
-  have hjb : j.val < b.length := by rw [hb]; exact hj
-  have hjl : j.val < (a.zipWith (fun x y => (x + y) % p) b).length := by
-    rw [List.length_zipWith, ha, hb, min_self]; exact hj
-  simp only [ggTWNToZ, ggDepANToZ, ggTWNAdd, Pi.add_apply]
-  rw [List.getD_eq_getElem (l := a.zipWith (fun x y => (x + y) % p) b) (d := 0) (n := j.val) hjl,
-    List.getD_eq_getElem (l := a) (d := 0) (n := j.val) hja,
-    List.getD_eq_getElem (l := b) (d := 0) (n := j.val) hjb,
-    List.getElem_zipWith, ZMod.natCast_mod, Nat.cast_add]
-
-theorem twlkPZ_add_length {M : ℕ} {a b : List ℕ} (ha : a.length = M) (hb : b.length = M) :
-    (ggTWNAdd p a b).length = M := by
-  simp only [ggTWNAdd, List.length_zipWith, ha, hb, min_self]
-
-theorem twlkPZ_dot_of_valid [Fact p.Prime] {q : GGDepANPair} (h : GGTWNValid p N q) :
-    ggTWdot (ggTWNToZ p N q.2) (ggTWNToZ p N q.1) = 2 := by
-  have hcast := ggDepANDot_cast (p := p) (N := N - 1) q.2 q.1 h.2.1 h.1
-  rw [h.2.2, ZMod.natCast_mod] at hcast
-  exact hcast.symm
-
-theorem twlkPZ_valid_of_dot [Fact p.Prime] {q : GGDepANPair}
-    (hq1 : q.1.length = N - 1) (hq2 : q.2.length = N - 1)
-    (h : ggTWdot (ggTWNToZ p N q.2) (ggTWNToZ p N q.1) = 2) : GGTWNValid p N q := by
-  refine ⟨hq1, hq2, ?_⟩
-  have hcast := ggDepANDot_cast (p := p) (N := N - 1) q.2 q.1 hq2 hq1
-  have hdot : ggDepAdot (ggDepANToZ p (N - 1) q.2) (ggDepANToZ p (N - 1) q.1) = 2 := h
-  rw [hdot] at hcast
-  have h2 : ((ggDepANDot p q.2 q.1 : ℕ) : ZMod p) = ((2 % p : ℕ) : ZMod p) := by
-    rw [ZMod.natCast_mod]; exact hcast
-  rw [ZMod.natCast_eq_natCast_iff'] at h2
-  simpa [ggDepANDot, Nat.mod_mod] using h2
-
-theorem twlkPZ_isRefl_of_valid [Fact p.Prime] {q : GGDepANPair} (hq : GGTWNValid p N q) :
-    GGTWIsRefl (ggTWNRflOf p N q) :=
-  ⟨ggTWNToZ p N q.1, ggTWNToZ p N q.2, twlkPZ_dot_of_valid hq, rfl⟩
-
 theorem twlkPZ_rmul {r : Module.End (ZMod p) (GGTWE p N)} (hr : GGTWIsRefl r) : r * r = 1 := by
   rcases hr with ⟨c, f, h, rfl⟩
-  exact twlk_refl_mul_self c f h
-
-theorem twlkPZ_rfl_conj [Fact p.Prime] {q g : GGDepANPair} (hq : GGTWNValid p N q)
-    (hg : GGTWNValid p N g) :
-    ggTWNRflOf p N (ggDepANConj p q g) =
-      ggTWNRflOf p N g * ggTWNRflOf p N q * ggTWNRflOf p N g := by
-  have hc := l05nNC_toZ_conj (p := p) (N := N - 1) (q := q) (g := g) hq.1 hq.2.1 hg.1 hg.2.1
-  change ggDepARefl (ggDepANToZ p (N - 1) (ggDepANConj p q g).1)
-      (ggDepANToZ p (N - 1) (ggDepANConj p q g).2) = _
-  rw [hc.1, hc.2]
-  exact (l05nNC_refl_conj (ggDepANToZ p (N - 1) q.1) (ggDepANToZ p (N - 1) q.2)
-    (ggDepANToZ p (N - 1) g.1) (ggDepANToZ p (N - 1) g.2) (twlkPZ_dot_of_valid hg)).symm
-
-theorem twlkPZ_conj_valid [Fact p.Prime] {q g : GGDepANPair} (hq : GGTWNValid p N q)
-    (hg : GGTWNValid p N g) : GGTWNValid p N (ggDepANConj p q g) := by
-  have hlen := l05nNC_conj_length (p := p) (N := N - 1) hq.1 hq.2.1 hg.1 hg.2.1
-  have hc := l05nNC_toZ_conj (p := p) (N := N - 1) (q := q) (g := g) hq.1 hq.2.1 hg.1 hg.2.1
-  apply twlkPZ_valid_of_dot hlen.1 hlen.2
-  change ggDepAdot (ggDepANToZ p (N - 1) (ggDepANConj p q g).2)
-    (ggDepANToZ p (N - 1) (ggDepANConj p q g).1) = 2
-  rw [hc.1, hc.2]
-  exact l05nNC_conj_dot (ggDepANToZ p (N - 1) q.1) (ggDepANToZ p (N - 1) q.2)
-    (ggDepANToZ p (N - 1) g.1) (ggDepANToZ p (N - 1) g.2) (twlkPZ_dot_of_valid hq)
-    (twlkPZ_dot_of_valid hg)
-
-theorem twlkPZ_fix_refl [Fact p.Prime] {q : GGDepANPair} {z : List ℕ} (hq : GGTWNValid p N q)
-    (hz : z.length = N - 1) (h : ggDepANDot p q.2 z % p = 0) :
-    ggTWNRflOf p N q (ggTWNToZ p N z) = ggTWNToZ p N z := by
-  have hdot : ggDepAdot (ggDepANToZ p (N - 1) q.2) (ggDepANToZ p (N - 1) z) = 0 := by
-    have hcast := ggDepANDot_cast (p := p) (N := N - 1) q.2 z hq.2.1 hz
-    rw [← hcast]
-    exact (ZMod.natCast_eq_zero_iff (ggDepANDot p q.2 z) p).mpr (Nat.dvd_of_mod_eq_zero h)
-  change ggDepARefl (ggDepANToZ p (N - 1) q.1) (ggDepANToZ p (N - 1) q.2)
-      (ggDepANToZ p (N - 1) z) = ggDepANToZ p (N - 1) z
-  rw [l05nNC_refl_apply, hdot, zero_smul, sub_zero]
-
-theorem twlkPZ_conj_fold [Fact p.Prime] (C : Submonoid (Module.End (ZMod p) (GGTWE p N)))
-    (q : GGDepANPair) (hq : GGTWNValid p N q) :
-    ∀ fixes : List GGDepANPair, (∀ g ∈ fixes, GGTWNValid p N g) →
-      (∀ g ∈ fixes, ggTWNRflOf p N g ∈ C) →
-      ∃ G ∈ C, ∃ G' ∈ C, G * G' = 1 ∧
-        GGTWNValid p N (fixes.foldr (fun g acc => ggDepANConj p acc g) q) ∧
-        ggTWNRflOf p N (fixes.foldr (fun g acc => ggDepANConj p acc g) q) =
-          G * ggTWNRflOf p N q * G' := by
-  intro fixes
-  induction fixes with
-  | nil =>
-    intro _ _
-    exact ⟨1, C.one_mem, 1, C.one_mem, by simp, by simpa [ggTWNRflOf] using hq, by simp⟩
-  | cons g gs ih =>
-    intro hfixv hfixmem
-    have hgv : GGTWNValid p N g := hfixv g (by simp)
-    have hgmem : ggTWNRflOf p N g ∈ C := hfixmem g (by simp)
-    obtain ⟨G, hG, G', hG', hGG', hvrest, hEq⟩ :=
-      ih (fun g' hg' => hfixv g' (by simp [hg'])) (fun g' hg' => hfixmem g' (by simp [hg']))
-    refine ⟨ggTWNRflOf p N g * G, Submonoid.mul_mem _ hgmem hG,
-      G' * ggTWNRflOf p N g, Submonoid.mul_mem _ hG' hgmem, ?_, ?_, ?_⟩
-    · calc (ggTWNRflOf p N g * G) * (G' * ggTWNRflOf p N g)
-          = ggTWNRflOf p N g * (G * G') * ggTWNRflOf p N g := by simp only [mul_assoc]
-        _ = 1 := by rw [hGG', mul_one, twlkPZ_rmul (twlkPZ_isRefl_of_valid hgv)]
-    · rw [List.foldr_cons]
-      exact twlkPZ_conj_valid hvrest hgv
-    · rw [List.foldr_cons, twlkPZ_rfl_conj hvrest hgv, hEq]
-      simp only [mul_assoc]
-
-theorem twlkPZ_word_J [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N)
-    {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGTWNValid p N q)
-    (S : Submonoid (Module.End (ZMod p) (GGTWE p N)))
-    (w : List ℕ) (hw : ∀ g ∈ w, g < N - 1 + news.length)
-    (hmem : ∀ g ∈ w, ggTWNRflOf p N (ggTWNGen p N news g) ∈ S)
-    (q : GGDepANPair) (hq : GGTWNValid p N q) (hqm : ggTWNRflOf p N q ∈ S) :
-    GGTWNValid p N (ggTWNWord p N news q w) ∧ ggTWNRflOf p N (ggTWNWord p N news q w) ∈ S := by
-  induction w generalizing q with
-  | nil => simpa [ggTWNWord] using ⟨hq, hqm⟩
-  | cons g w ih =>
-    have hwc : ggTWNWord p N news q (g :: w) =
-        ggDepANConj p (ggTWNWord p N news q w) (ggTWNGen p N news g) := by
-      simp [ggTWNWord]
-    rw [hwc]
-    obtain ⟨ihV, ihM⟩ := ih (fun g' hg' => hw g' (by simp [hg']))
-      (fun g' hg' => hmem g' (by simp [hg'])) q hq hqm
-    have hG : GGTWNValid p N (ggTWNGen p N news g) := ggTWNGen_valid hp hN hnews (hw g (by simp))
-    refine ⟨twlkPZ_conj_valid ihV hG, ?_⟩
-    rw [twlkPZ_rfl_conj ihV hG]
-    exact Submonoid.mul_mem _ (Submonoid.mul_mem _ (hmem g (by simp)) ihM) (hmem g (by simp))
-
-theorem twlkPZ_gen_lt_of_inJ {pos : GGTWPos} {g : ℕ} (h : ggTWInJ N pos g) : g + 1 < N := by
-  cases pos with
-  | ends => simp only [ggTWInJ] at h; omega
-  | adj => simp only [ggTWInJ] at h; omega
+  exact l05nLB_refl_mul_self c f h
 
 theorem twlkPZ_replay_length (d : ℕ) (T : List (List (List ℕ))) (par : List (Nat × Nat)) :
     (ggTWLReplay p d T par).length = par.length + 1 := by
@@ -779,7 +620,7 @@ theorem kPZTest_facts [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N) (pos : GGTWPo
   have hsm : ggTWNToZ p N (ggDepANSmul p e.1.1 y) = (e.1.1 : ZMod p) • ggTWNToZ p N y :=
     l05nNC_toZ_smul (N := N - 1) (k := e.1.1) hy
   have hztest : ggTWNToZ p N (ggTWNAdd p (ggTWNX N) (ggDepANSmul p e.1.1 y)) = zvec := by
-    rw [hzvec, twlkPZ_toZ_add (ggTWNX_length N) (l05nNC_smul_length (N := N - 1) hy), ggTWNX_toZ,
+    rw [hzvec, l05nLB_toZ_add (ggTWNX_length N) (l05nNC_smul_length (N := N - 1) hy), ggTWNX_toZ,
       hsm]
   refine ⟨?_, ?_⟩
   · intro hz
@@ -798,18 +639,18 @@ theorem kPZTest_facts [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N) (pos : GGTWPo
       ggTWNGen_mem hp hN hf1
     obtain ⟨hv, hm⟩ := ggTWNWord_valid_mem hp hN hnews hvg hmg hf2
     have hzl : (ggTWNAdd p (ggTWNX N) (ggDepANSmul p e.1.1 y)).length = N - 1 :=
-      twlkPZ_add_length (ggTWNX_length N) (l05nNC_smul_length (N := N - 1) hy)
+      kHK_add_length (ggTWNX_length N) (l05nNC_smul_length (N := N - 1) hy)
     have hfixz : ggTWNRflOf p N (ggTWNWord p N news (ggTWNGen p N news f.1) f.2) zvec = zvec := by
       rw [← hztest]
-      exact twlkPZ_fix_refl hv hzl hdotmod
-    exact ⟨hv, hm, twlkPZ_isRefl_of_valid hv, hfixz⟩
+      exact l05nLB_fix_refl hv hzl hdotmod
+    exact ⟨hv, hm, kHK_isRefl hv, hfixz⟩
   have hJgen : ∀ g, ggTWNInJ N (ggTWPosNat pos) g = true →
       g < N - 1 + news.length ∧ ggTWNRflOf p N (ggTWNGen p N news g) ∈
         Submonoid.closure ((fun i : {i : Fin (N - 1) // ggTWInJ N pos i.val} =>
           ggTWRefl (ggTWh p N i.1) (ggTWα p N i.1)) '' Set.univ) := by
     intro g hg
     have hgJ : ggTWInJ N pos g := (ggTWNInJ_iff pos g).mp hg
-    have hglt : g + 1 < N := twlkPZ_gen_lt_of_inJ hgJ
+    have hglt : g + 1 < N := l05nLB_gen_lt_of_inJ hgJ
     have hglt' : g < N - 1 := by omega
     refine ⟨by omega, ?_⟩
     have hgen : ggTWNGen p N news g = (ggTWNH p N g, ggTWNA p N g) := by
@@ -825,7 +666,7 @@ theorem kPZTest_facts [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N) (pos : GGTWPo
     rcases List.mem_map.mp hq with ⟨f, hf, rfl⟩
     obtain ⟨⟨hfJ, hfJw⟩, hffix⟩ := horbs f hf
     obtain ⟨hf1lt, hJmem⟩ := hJgen f.1 hfJ
-    obtain ⟨hqinV, hqinM⟩ := twlkPZ_word_J hp hN hnews
+    obtain ⟨hqinV, hqinM⟩ := l05nLB_word_J hp hN hnews
       (Submonoid.closure ((fun i : {i : Fin (N - 1) // ggTWInJ N pos i.val} =>
         ggTWRefl (ggTWh p N i.1) (ggTWα p N i.1)) '' Set.univ))
       f.2.1 (fun g hg => (hJgen g (hfJw g hg)).1) (fun g hg => (hJgen g (hfJw g hg)).2)
@@ -833,7 +674,7 @@ theorem kPZTest_facts [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N) (pos : GGTWPo
     have hqinJ : ggTWNRflOf p N (ggTWNWord p N news (ggTWNGen p N news f.1) f.2.1) ∈
         ggTWPZJRefl p N pos := by
       rw [ggTWPZJRefl]
-      exact ⟨hqinM, twlkPZ_isRefl_of_valid hqinV⟩
+      exact ⟨hqinM, kHK_isRefl hqinV⟩
     set fixes : List GGDepANPair := f.2.2.map (fun k => fixP.getD k ([], [])) with hfixes
     have hgetmem : ∀ k ∈ f.2.2, fixP.getD k ([], []) ∈ fixP := by
       intro k hk
@@ -852,7 +693,7 @@ theorem kPZTest_facts [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N) (pos : GGTWPo
       rcases List.mem_map.mp hg with ⟨k, hk, rfl⟩
       exact Submonoid.subset_closure (hfix_all _ (hgetmem k hk)).2
     obtain ⟨G, hG, G', hG', hGG', hvfold, hfold⟩ :=
-      twlkPZ_conj_fold (Submonoid.closure (ggTWPZFixRefl p N A zvec)) _ hqinV
+      l05nLB_conj_fold (Submonoid.closure (ggTWPZFixRefl p N A zvec)) _ hqinV
         fixes hfixe_v hfixe_m
     have hfoldmap : fixes.foldr (fun g acc => ggDepANConj p acc g)
         (ggTWNWord p N news (ggTWNGen p N news f.1) f.2.1) =
@@ -949,13 +790,6 @@ theorem twlk_pz [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N) (pos : GGTWPos)
   rw [htoz, smul_smul] at hT
   exact kPZ_bad pos _ _ T ms hasCen hT hms harith hcen
 
-theorem kE8_cartan_diag (i : ℕ) : ggTWLCartanE 3 i i = 2 % 3 := by
-  simp [ggTWLCartanE]
-
-theorem kE8_cartan_cast (i j : Fin 8) :
-    ((ggTWLCartanE 3 i.val j.val : ℕ) : ZMod 3) = ((CartanMatrix.E 8 i j : ℤ) : ZMod 3) := by
-  fin_cases i <;> fin_cases j <;> decide
-
 theorem kE8Test_facts {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGTWNValid 3 9 q) (w : KE8)
     (h : kE8Test 3 9 news w = true) :
     ∃ hh αα : Fin 8 → GGTWE 3 9, (∀ i, ggTWdot (αα i) (hh i) = 2) ∧
@@ -978,7 +812,7 @@ theorem kE8Test_facts {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGTWNVa
     have hc := hcar k (by omega) k (by omega)
     rw [List.getD_eq_getElem _ _ hk] at hc
     refine ⟨h1, h2, ?_⟩
-    rw [kE8_cartan_diag] at hc
+    rw [l05nL8_cartan_diag] at hc
     simpa [ggDepANDot, Nat.mod_mod] using hc
   have hs_val (i : Fin 8) : GGTWNValid 3 9 (e.getD i.val ([], [])) :=
     hs_valq _ (he_getD i.val (by rw [hel]; exact i.isLt))
@@ -1022,7 +856,7 @@ theorem kE8Test_facts {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGTWNVa
     have hcast := ggDepANDot_cast (p := 3) (N := 8) (e.getD i.val ([], [])).2
       (e.getD j.val ([], [])).1 (hs_val i).2.1 (hs_val j).1
     change ggDepAdot (ggDepANToZ 3 8 _) (ggDepANToZ 3 8 _) = _
-    rw [← hcast, ← ZMod.natCast_mod, hc, kE8_cartan_cast]
+    rw [← hcast, ← ZMod.natCast_mod, hc, l05nL8_cartan_cast]
   · intro x hx
     rw [hSg, ggTWGens] at hx
     rcases hx with hx | hx
@@ -1114,7 +948,7 @@ theorem twlk_surv1 [Fact p.Prime] (hp : 3 ≤ p) (hN : 5 ≤ N)
     (hC : kCover N S T = true) (hS : ∀ i < S.length, kPat1At p N RF rt S i = true) :
     ¬ GGTWLowSurv1 p N Out := by
   rintro ⟨pos, c0, m, n, ha, αa, lam, mu, hpat, hpair, hdot, hx, hlm, hfix, hkf, hko, hpz, hOut⟩
-  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := twPat1_wit hpat
+  obtain ⟨mi, ni, hmi, hni, rfl, rfl⟩ := l05nLC_pat1_wit hpat
   have hpatB := (ggTWNPat1B_iff pos c0.val mi ni hmi hni).mpr hpat
   obtain ⟨wits, ents, hchk⟩ := pat1_of_cover hC hS (ggTWPosNat pos) c0.val mi ni
     (twPosNat_mem pos) c0.isLt hmi hni hpatB

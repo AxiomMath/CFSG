@@ -13,10 +13,6 @@ namespace Ch3z
 
 variable {V : Type} [CommGroup V]
 
-theorem apply_mem_commV_of_mem {H : Subgroup (MulAut V)} {h : MulAut V} (hh : h ∈ H) {u : V}
-    (hu : u ∈ commV H) : h u ∈ commV H :=
-  G6.apply_mem_commV (fun _ hx => H.mul_mem (H.mul_mem hh hx) (H.inv_mem hh)) hu
-
 @[expose] def SymBlk (M H : Subgroup (MulAut V)) (m : ℕ) : Prop :=
   3 ≤ m ∧ Odd m ∧ ∃ (θ : ↥H ≃* Equiv.Perm (Fin m)) (β : ↥(coreMod m) →* V),
     (∀ (x : ↥H) (u : ↥(coreMod m)), β (coreAct m (θ x) u) = (x : MulAut V) (β u)) ∧
@@ -38,7 +34,7 @@ theorem BlkCtx.symBlk_or_bad (h : BlkCtx X T M 𝓗) {H : Subgroup (MulAut V)} (
     · subst he
       left
       have hsym : IsSymCore H (commV H) 3 :=
-        isSymCore_three_of_natBlock h.hV (fun _ hx _ hu => apply_mem_commV_of_mem hx hu) hnat
+        isSymCore_three_of_natBlock h.hV (fun _ hx _ hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hx hu) hnat
       obtain ⟨θ, β, hβeq, hβr, hβk⟩ := hsym
       refine ⟨3, by norm_num, by decide, θ, β, hβeq, hβr, hβk, fun h3 => absurd h3 (by norm_num)⟩
     · right

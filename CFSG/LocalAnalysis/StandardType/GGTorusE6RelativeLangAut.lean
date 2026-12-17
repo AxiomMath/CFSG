@@ -92,8 +92,8 @@ theorem automorphism_frame_action {K : Type} [Field K] [Finite K] [CharP K 2]
       baseChangeGL ι (Units.map (entrywiseHom σ.toRingHom) y) =
         Units.map (entrywiseHom Frs) (baseChangeGL ι y) := by
     intro y
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, ← hcomp,
-      ← baseChangeGL_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, ← hcomp,
+      ← baseChangeGL_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   have hframeV : ∀ u : Fin Tag.F4.rank → ZMod p,
       ExcFrames.frameDiag (τ := Tag.E6) ζ hζ (ExcFrames.twE6SplitTheta p u) ∈
         ExcFrames.e6SplitTorsion L p := by
@@ -114,7 +114,7 @@ theorem automorphism_frame_action {K : Type} [Field K] [Finite K] [CharP K 2]
         (ExcFrames.frameCoord Tag.E6 p (ExcFrames.twE6SplitTheta p u))
       change Units.map (entrywiseHom Frs) (rootDiagUnit Tag.E6 b) =
         rootDiagUnit Tag.E6 b ^ (2 ^ s)
-      rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_rootDiagUnit, rootDiagUnit_pow]
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, rootDiagUnit_pow]
       congr 1
     have hθ : ExcFrames.twE6SplitTheta p ((c : ZMod p) • u) =
         (2 ^ s : ℕ) • ExcFrames.twE6SplitTheta p u := by
@@ -154,7 +154,7 @@ theorem automorphism_frame_action {K : Type} [Field K] [Finite K] [CharP K 2]
     have h1 := congrArg (baseChangeGL ι) (hαnf (pFrame F hp ζ hζo hζ hpq hlong
       (Multiplicative.ofAdd u)))
     simp only [map_mul, map_inv] at h1
-    rw [baseChangeGL_rootDiagUnit, hQbase, hσbase] at h1
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hQbase, hσbase] at h1
     rw [pFrame_baseChange F hp ζ hζo hζ hpq hlong (Multiplicative.ofAdd u)] at h1
     simp only [map_mul, map_inv] at h1
     rw [hFrS_d] at h1
@@ -234,7 +234,7 @@ theorem automorphism_frame_action {K : Type} [Field K] [Finite K] [CharP K 2]
     have h1 : F.D.g0⁻¹ * (baseG * dL) ∈ adjointGroup .E6 L :=
       mul_mem (inv_mem F.D.g0_mem)
         (mul_mem (CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup ι g.2)
-          (CFSG.RankThree.Chevalley.torusGroup_le_adjointGroup_of_any
+          (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
             (rootDiagUnit_mem_torusGroup aL)))
     have hxsplit : x = (F.D.g0⁻¹ * (baseG * dL)) * (QL * FrG * QL⁻¹) := by
       dsimp only [x]

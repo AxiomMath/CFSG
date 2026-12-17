@@ -219,3 +219,14 @@ theorem sub_mem_tailFlag_of_orthBlockHom_eq_one (l : Fin s) {x : ↥(orthParab r
     (mapsTo_of_mem_orthParab x.2 l.succ) (by rw [← coe_orthBlockHom, h1, Units.val_one]) hv
 
 end CFSG.AGLEmbedding.LeviBlock
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.NatBorelIrr
+open CFSG.AGLEmbedding.LeviBlock
+open scoped MatrixGroups
+
+public theorem orthCuts_zero_two_three : OrthCuts 3 (![0, 2, 3] : Fin 3 → ℕ) :=
+  ⟨Fin.strictMono_iff_lt_succ.2 (by decide), rfl, by decide⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.NatBorelIrr

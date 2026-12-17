@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC52c
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFBBar
 public import CFSG.Quasithin.H13.A7Nat1238QTabA314
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -142,35 +144,6 @@ theorem mem_of_stabilizesFive {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q}
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_of_odd_of_sup_pGroup {K P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ K ⊔ P)
-    (hodd : Odd (orderOf x)) : x ∈ K := by
-  obtain ⟨k, hk, p, hp, rfl⟩ := CFSG.QuasithinUnique.Setup.Family.mem_sup_of_le_normalizer hPK hx
-  have hpow : ∀ j : ℕ, (k * p) ^ j * (p ^ j)⁻¹ ∈ K := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have hc : p ^ j * k * (p ^ j)⁻¹ ∈ K :=
-        (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ (hPK hp) j) k).mp hk
-      have e : (k * p) ^ (j + 1) * (p ^ (j + 1))⁻¹ =
-          ((k * p) ^ j * (p ^ j)⁻¹) * (p ^ j * k * (p ^ j)⁻¹) := by
-        rw [pow_succ, pow_succ]
-        group
-      rw [e]
-      exact K.mul_mem ih hc
-  obtain ⟨m, hm⟩ := hP ⟨p, hp⟩
-  have hpm : p ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  have hxK : (k * p) ^ 2 ^ m ∈ K := by
-    have := hpow (2 ^ m)
-    rwa [hpm, inv_one, mul_one] at this
-  have hcop : Nat.Coprime (2 ^ m) (orderOf (k * p)) :=
-    Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨u, hu⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hu]
-  exact K.pow_mem hxK u
-
 variable {T L V : Subgroup G}
 
 theorem eq_of_card_cStar_eq (h : Hyp147 G T L V) {Y K K₁ : Subgroup G} (hTY : T ≤ Y)
@@ -181,7 +154,7 @@ theorem eq_of_card_cStar_eq (h : Hyp147 G T L V) {Y K K₁ : Subgroup G} (hTY : 
   have hNT : pCoreOf 2 K₁ ≤ T :=
     (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK₁)).trans
       (L32A.pCoreOf_le_of_le h hTY)
-  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTY).2.1
+  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo h.fsu.sylow hTY).2.1
   exact Vol2.Ch11.SecA.eq_of_le_sup_of_perfect hKK₁ (perfect_of_mem_cComp hK₁) hT2 hTK
     (hle.trans (sup_le_sup_left hNT K))
 
@@ -193,19 +166,6 @@ theorem list1222_of_quot {X : Type} [Group X] {n : ℕ} (h5 : 5 ≤ n) (h8 : n �
   have h1 : QuotientGroup.mk' (Subgroup.center X) x = 1 :=
     e.injective (by rw [map_one]; exact hx)
   exact (QuotientGroup.eq_one_iff x).1 h1
-
-omit [Finite G] in
-theorem list1222_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : A7.List1222 X) :
-    A7.List1222 Y := by
-  rcases h with h | ⟨n, h5, h8, φ, hφ, hk⟩
-  · left
-    rwa [← Nat.card_congr e.toEquiv]
-  · refine Or.inr ⟨n, h5, h8, φ.comp e.symm.toMonoidHom, hφ.comp e.symm.surjective,
-      fun y hy => ?_⟩
-    have hz : e.symm y ∈ Subgroup.center X := hk hy
-    refine Subgroup.mem_center_iff.mpr fun z => e.symm.injective ?_
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_center_iff.mp hz (e.symm z)
 
 theorem a314_two_of_list
     (h36 : A36ForSQTK) (h312 : A312ForSQTK) (h314 : A314Facts) {Y K K₁ : Subgroup G}
@@ -224,9 +184,9 @@ theorem a314_two_of_list
   have hqL : CFSG.IsQuasisimple ↥(modO2Image Y K₁) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq₁
   have hZL : Odd (Nat.card (Subgroup.center ↥(modO2Image Y K₁))) := by
-    rw [← card_center_eq_of_mulEquiv e]
+    rw [← card_center_congr e]
     exact odd_card_center_cStar K₁
-  obtain ⟨h5, h7, hst5⟩ := A7.a314_case_two_of_list hst hltb hqL hZL (list1222_congr e hlist)
+  obtain ⟨h5, h7, hst5⟩ := A7.a314_case_two_of_list hst hltb hqL hZL (A7.List1222.of_mulEquiv e hlist)
   exact ⟨⟨e⟩, h5, h7, hst5⟩
 
 end CFSG.Quasithin.H13.L32A.C

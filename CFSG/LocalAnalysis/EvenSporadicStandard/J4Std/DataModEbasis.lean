@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Interface
 public import CFSG.Sporadic.J4.QTElem
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.EvenSporadicStandard.J4Std.DataMod
 open CFSG.Sporadic.J4.QT
 
 variable {G : Type} [Group G]
-
-theorem zmod_two_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
 
 theorem ofFn_prod_eq_eta (u : ℕ → G) : ∀ (n m : ℕ) (c : Fin n → ZMod 2),
     (∀ j : Fin n, m.testBit j = decide (c j = 1)) →
@@ -27,7 +24,7 @@ theorem ofFn_prod_eq_eta (u : ℕ → G) : ∀ (n m : ℕ) (c : Fin n → ZMod 2
     congr 1
     have hl := h (Fin.last n)
     rw [Fin.val_last] at hl
-    rcases zmod_two_cases (c (Fin.last n)) with h0 | h1
+    rcases zmod2_cases (c (Fin.last n)) with h0 | h1
     · rw [h0] at hl ⊢
       have : m.testBit n = false := by simpa using hl
       simp [this]
@@ -41,7 +38,7 @@ theorem exists_mask : ∀ (n : ℕ) (c : Fin n → ZMod 2),
   | 0, c => ⟨0, by norm_num, fun j => j.elim0⟩
   | n + 1, c => by
     obtain ⟨m', hm', h'⟩ := exists_mask n (fun j => c j.castSucc)
-    rcases zmod_two_cases (c (Fin.last n)) with h0 | h1
+    rcases zmod2_cases (c (Fin.last n)) with h0 | h1
     · refine ⟨m', by rw [pow_succ]; omega, fun j => ?_⟩
       refine Fin.lastCases ?_ (fun j => ?_) j
       · rw [Fin.val_last, Nat.testBit_lt_two_pow hm', h0]

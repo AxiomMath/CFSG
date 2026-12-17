@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityModel
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.Assembly.LowTwoRank CFSG.Open
 theorem statedModel_of_d4two {K : Type} [Group K] (h : catalogIs K S9.isD4two) :
     StatedClassicalModel K .POmegaPlus 4 2 1 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isD4two h
-  obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two (s := 1)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1)
     (by norm_num) (hq.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [h1, h2] at hm

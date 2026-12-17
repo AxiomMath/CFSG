@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.LinearEdge
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,7 +19,7 @@ theorem mem_center_range_iff_gen [Group.IsPerfect S] (hker : θ.ker ≤ Subgroup
     θ.rangeRestrict g ∈ Subgroup.center θ.range ↔ g ∈ Subgroup.center S := by
   constructor
   · intro hg
-    refine mem_center_of_commutator_mem_center fun x => hker ?_
+    refine mem_center_of_forall_commutator_mem_center fun x => hker ?_
     rw [MonoidHom.mem_ker]
     have h1 := Subgroup.mem_center_iff.mp hg (θ.rangeRestrict x)
     have h2 : θ g * θ x = θ x * θ g := by
@@ -162,7 +165,7 @@ theorem edge_aut_data_gen {C D : Subgroup G} {KC KD : Type} [Field KC] [Field KD
       apply ρD.injective
       apply Subtype.ext
       simpa [map_mul, map_inv] using h2.symm
-    rw [center_sl2_eq_bot (K := KD), Subgroup.mem_bot, inv_mul_eq_one] at hzD
+    rw [center_SL2_eq_bot' (F := KD), Subgroup.mem_bot, inv_mul_eq_one] at hzD
     subst hzD
     apply hyne
     have := hb'
@@ -184,7 +187,7 @@ theorem edge_half_gen [Group.IsPerfect S] (hπk : π.ker = Subgroup.center S)
   have heA : e ∈ Subgroup.normalizer (A : Set G) := le_normalizer_of_dec hE.decA heE
   have heB : e ∈ Subgroup.normalizer (B : Set G) := le_normalizer_of_dec hE.decB heE
   have hX : e ∈ Subgroup.normalizer (θ.range : Set G) := by
-    rw [← hAB]; exact mem_normalizer_sup heA heB
+    rw [← hAB]; exact mem_normalizer_sup' heA heB
   obtain ⟨α, hα⟩ := exists_aut_of_conj_gen θ hker hπ hπk hX
   have hep : e ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one e
   obtain ⟨h1, h2, h3⟩ := edge_aut_data_gen θ hπk ρA ρB φA φB hφA hφB hα hcen hnorm hmov

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarCentralizer
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt75.Descent
 public import CFSG.Goldschmidt75.WeakClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,10 +37,6 @@ theorem rcSet_le_centralizer (S P : Subgroup G) :
   inf_le_left.trans (Subgroup.commutator_le_self _)
 
 theorem rcSet_le (S P : Subgroup G) : rcSet S P ≤ P := inf_le_right
-
-theorem centralizer_le_normalizer_of_le {S S₀ : Subgroup G} (h : S₀ ≤ S) :
-    centralizer (S : Set G) ≤ normalizer (S₀ : Set G) :=
-  (Subgroup.centralizer_le h).trans (Subgroup.centralizer_le_normalizer (S₀ : Set G))
 
 theorem respects_of_localRc {S P S₀ : Subgroup G} (h : LocalRc S P S₀) :
     Respects (rcRel S P) P S₀ := by
@@ -92,42 +90,18 @@ theorem map_commutator_centralizer_le {H S : Subgroup G} (hSH : S ≤ H) :
   have h : (centralizer ((S.subgroupOf H : Subgroup H) : Set H)).map H.subtype ≤
       centralizer (S : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
-    exact (mem_centralizer_subgroupOf_iff hSH).1 hy
+    exact (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff hSH).1 hy
   exact Subgroup.commutator_mono h h
 
 theorem subgroupOf_centralizer_le {H S : Subgroup G} (hSH : S ≤ H) :
     (centralizer (S : Set G)).subgroupOf H ≤ centralizer ((S.subgroupOf H : Subgroup H) : Set H) :=
-  fun _ hx => (mem_centralizer_subgroupOf_iff hSH).2 hx
-
-theorem mem_normalizer_centralizer {S : Subgroup G} {m : G} (hm : m ∈ normalizer (S : Set G)) :
-    m ∈ normalizer (centralizer (S : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hy s hs
-    have hs' : m⁻¹ * s * m ∈ S := by
-      have := (mem_normalizer_iff.mp ((normalizer _).inv_mem hm) s).mp hs
-      simpa using this
-    have h1 := hy _ hs'
-    calc s * (m * y * m⁻¹) = m * ((m⁻¹ * s * m) * y) * m⁻¹ := by group
-      _ = m * (y * (m⁻¹ * s * m)) * m⁻¹ := by rw [h1]
-      _ = m * y * m⁻¹ * s := by group
-  · intro hy s hs
-    have hs' : m * s * m⁻¹ ∈ S := (mem_normalizer_iff.mp hm s).mp hs
-    have h1 := hy _ hs'
-    have h2 : m * (s * y) * m⁻¹ = m * (y * s) * m⁻¹ := by
-      calc m * (s * y) * m⁻¹ = m * s * m⁻¹ * (m * y * m⁻¹) := by group
-        _ = m * y * m⁻¹ * (m * s * m⁻¹) := h1
-        _ = m * (y * s) * m⁻¹ := by group
-    have h3 := congrArg (fun z => m⁻¹ * z * m) h2
-    simpa [mul_assoc] using h3
+  fun _ hx => (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff hSH).2 hx
 
 theorem conj_mem_rcSet {S P : Subgroup G} {m x : G} (hm : m ∈ normalizer (S : Set G))
     (hx : x ∈ rcSet S P) (hxm : m⁻¹ * x * m ∈ P) : m⁻¹ * x * m ∈ rcSet S P := by
   refine ⟨?_, hxm⟩
   have hC : conjSub m (centralizer (S : Set G)) = centralizer (S : Set G) :=
-    conjSub_eq_of_mem_normalizer (mem_normalizer_centralizer hm)
+    G2.conjSub_eq_of_mem_normalizer (mem_normalizer_centralizer_of_mem hm)
   have h1 : m⁻¹ * x * m ∈ conjSub m ⁅centralizer (S : Set G), centralizer (S : Set G)⁆ :=
     conj_mem_conjSub hx.1
   unfold conjSub at h1 hC

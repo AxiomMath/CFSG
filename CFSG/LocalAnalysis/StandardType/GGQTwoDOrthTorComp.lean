@@ -2,50 +2,13 @@ module
 
 public import CFSG.Assembly.Defs
 import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.StandardType.QTwo
 
 open CFSG.Assembly
-
-private theorem plh_mem_sup_iff_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      rcases hy with hy | hy
-      · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-      · exact ⟨1, A.one_mem, y, hy, by simp⟩
-    | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-    | mul y z hy hz ihy ihz =>
-      obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := ihy
-      obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := ihz
-      refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-      rw [mul_assoc a₁ a₂ (b₁ * b₂), ← mul_assoc a₂ b₁ b₂, hc a₂ ha₂ b₁ hb₁]
-      group
-    | inv y hy ihy =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := ihy
-      exact ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb,
-        by rw [mul_inv_rev, hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)]⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-private theorem plh_conj_mem_of_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) {n : G} (hn : n ∈ A) :
-    g * n * g⁻¹ ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (plh_mem_sup_iff_of_commute hc).1 hg
-  have hbn : b * n = n * b := (hc n hn b hb).symm
-  have heq : a * b * n * (a * b)⁻¹ = a * n * a⁻¹ := by
-    rw [mul_inv_rev]
-    calc a * b * n * (b⁻¹ * a⁻¹) = a * (b * n) * b⁻¹ * a⁻¹ := by group
-      _ = a * (n * b) * b⁻¹ * a⁻¹ := by rw [hbn]
-      _ = a * n * a⁻¹ := by group
-  rw [heq]
-  exact A.mul_mem (A.mul_mem ha hn) (A.inv_mem ha)
 
 private theorem plh_twoG_le_of_perfect_of_isSolvable {G : Type*} [Group G] {A B P : Subgroup G}
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hPAB : P ≤ A ⊔ B)
@@ -60,7 +23,7 @@ private theorem plh_twoG_le_of_perfect_of_isSolvable {G : Type*} [Group G] {A B 
       ((QuotientGroup.mk' (A.subgroupOf H)).comp (Subgroup.inclusion hBH)) := by
     intro q
     obtain ⟨⟨h, hh⟩, rfl⟩ := QuotientGroup.mk'_surjective (A.subgroupOf H) q
-    obtain ⟨a, ha, b, hb, rfl⟩ := (plh_mem_sup_iff_of_commute hc).1 hh
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).1 hh
     refine ⟨⟨b, hb⟩, ?_⟩
     show QuotientGroup.mk' (A.subgroupOf H) ⟨b, hBH hb⟩ =
       QuotientGroup.mk' (A.subgroupOf H) ⟨a * b, hh⟩
@@ -86,15 +49,6 @@ private theorem plh_twoG_le_of_perfect_of_isSolvable {G : Type*} [Group G] {A B 
   have h2 : (⟨p, hPH hp⟩ : ↥H) ∈ A.subgroupOf H := (QuotientGroup.eq_one_iff _).1 h1
   exact h2
 
-private theorem plh_isComponentOf_subgroupOf_top {G : Type*} [Group G] {A K : Subgroup G}
-    (hA : IsComponentOf A K) : CFSG.Open.IsComponentOf (A.subgroupOf K) ⊤ := by
-  have hA' : CFSG.Open.IsComponentOf A K := isComponentOf_iff_open.mp hA
-  refine ⟨le_top, ?_, ?_⟩
-  · exact CFSG.Open.IsSubnormal.top_iff.mpr
-      ((CFSG.Open.IsSubnormal.iff_subgroupOf hA'.1).mp hA'.2.1)
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (Subgroup.subgroupOfEquivOfLe hA'.1) hA'.2.2
-
 private theorem plh_commute_of_isComponentOf_ne {G : Type*} [Group G] [Finite G]
     {A B K : Subgroup G} (hA : IsComponentOf A K) (hB : IsComponentOf B K) (hne : A ≠ B) :
     ⁅A, B⁆ = ⊥ := by
@@ -110,20 +64,6 @@ private theorem plh_commute_of_isComponentOf_ne {G : Type*} [Group G] [Finite G]
   have hmap := congrArg (Subgroup.map K.subtype) h
   rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA.1,
     Subgroup.map_subgroupOf_eq_of_le hB.1, Subgroup.map_bot] at hmap
-
-private theorem plh_eq_of_isComponentOf_of_le {G : Type*} [Group G] [Finite G]
-    {A B K : Subgroup G} (hA : IsComponentOf A K) (hB : IsComponentOf B K) (hAB : A ≤ B) :
-    A = B := by
-  have hA' := plh_isComponentOf_subgroupOf_top hA
-  have hB' := plh_isComponentOf_subgroupOf_top hB
-  have hle : A.subgroupOf K ≤ B.subgroupOf K := by
-    intro x hx
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hAB hx
-  have h := CFSG.ComponentClassification.LocalComponents.eq_of_le
-    (A.subgroupOf K) (B.subgroupOf K) hA' hB' hle
-  have h' := Subgroup.subgroupOf_inj.mp h
-  rwa [inf_eq_left.mpr hA.1, inf_eq_left.mpr hB.1] at h'
 
 theorem torComp_eq_of_isComponentOf {G : Type} [Group G] [Finite G] {H P₀ P₁ J : Subgroup G}
     (hP₀ : P₀ ≤ H) (hP₁ : P₁ ≤ H) (hn₀ : (P₀.subgroupOf H).Normal)
@@ -172,7 +112,7 @@ theorem torComp_eq_of_isComponentOf {G : Type} [Group G] [Finite G] {H P₀ P₁
           (plh_commute_of_isComponentOf_ne hJ hcomp1 hJ1)
       have hab : ∀ j ∈ J, ∀ k ∈ J, j * k = k * j := by
         intro j hj k hk
-        obtain ⟨a, ha, b, hb, rfl⟩ := (plh_mem_sup_iff_of_commute hcomm).1 (hJle hk)
+        obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 (hJle hk)
         have hja : j * a = a * j :=
           (Subgroup.mem_centralizer_iff.mp (hcen0 hj) a ha).symm
         have hjb : j * b = b * j :=

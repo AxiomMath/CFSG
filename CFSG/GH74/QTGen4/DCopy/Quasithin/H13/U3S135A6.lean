@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3S135A6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S135Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,11 +42,11 @@ theorem setting134_exists_v1_F4 (h12213 : Stmt12_2_13_F4) {T L V : Subgroup G}
     have hX2 : IsPGroup 2 ↥(V ⊓ centralizer (L : Set G)) :=
       IsPGroup.of_card (n := 1) (by rw [hc2, pow_one])
     have hLT : L ⊔ T ≤ normalizer ((V ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
-      sup_le (fun l hl => mem_normalizer_inf (S.frame.L_le hl)
-          (mem_normalizer_centralizer (le_normalizer hl)))
-        (fun t ht => mem_normalizer_inf (S.frame.T_le ht)
-          (mem_normalizer_centralizer (S.T_le_NL ht)))
-    refine (centralizer_le_normalizer_zpowers v).trans ?_
+      sup_le (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.frame.L_le hl)
+          (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer hl)))
+        (fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S.frame.T_le ht)
+          (mem_normalizer_centralizer_of_mem_normalizer (S.T_le_NL ht)))
+    refine (ggCentralizer_le_normalizer_zpowers v).trans ?_
     rw [hXv]
     exact normalizer_le_of_uniq S.zv hX2 hLT huniq
 
@@ -61,7 +64,7 @@ theorem setting134_exists_v1_F4 (h12213 : Stmt12_2_13_F4) {T L V : Subgroup G}
     rw [mem_centralizer_iff]
     intro l hl
     have hc : l * v * l⁻¹ = v := (S.conj_eq_iff ⟨l, S.frame.L_le hl⟩ ⟨v, hv⟩).2
-      (Subtype.ext (by rw [G6.coreAct_coe, h, A6.permAct_allOnes]))
+      (Subtype.ext (by rw [G6.coreAct_coe, h, GC137.permAct_allOnes_eq]))
     calc l * v = l * v * l⁻¹ * l := by group
       _ = v * l := by rw [hc]
 
@@ -78,7 +81,7 @@ theorem setting134_exists_v1_F4 (h12213 : Stmt12_2_13_F4) {T L V : Subgroup G}
     · exact inW1_e0123
     · exact inW1_e45
   · have h1 := (mem_normalizer_iff.mp
-      (mem_normalizer_centralizer (le_normalizer (inv_mem hgL))) _).1 hw
+      (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer (inv_mem hgL))) _).1 hw
     rwa [show (g : G)⁻¹ * ((g : G) * v * (g : G)⁻¹) * (g : G)⁻¹⁻¹ = v by group] at h1
 
 end CFSG.Quasithin.H13.U3

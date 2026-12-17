@@ -55,7 +55,7 @@ theorem exists_conj_eq_thetaSL2_pow_of_coroot_conj {K : Type} [Field K] [Finite 
       rw [MulAut.conj_apply, inv_inv]
     rw [← F4Pilot.orderOf_HSL, ← hP, e, ← MulEquiv.coe_toMonoidHom,
       orderOf_injective _ (MulAut.conj P⁻¹).injective,
-      orderOf_injective _ (F4Pilot.SL2_map_injective (algebraMap k K)), hA]
+      orderOf_injective _ (SL2_map_injective (algebraMap k K)), hA]
   obtain ⟨lL, hlL⟩ : ∃ x : (AlgebraicClosure K)ˣ,
       x = Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom l := ⟨_, rfl⟩
   have hlLo : orderOf lL = Nat.card k + 1 := by
@@ -91,7 +91,7 @@ theorem exists_conj_eq_thetaSL2_pow_of_coroot_conj {K : Type} [Field K] [Finite 
       (Matrix.SpecialLinearGroup.map (algebraMap k K) (A ^ m)) * PL = HSL ζ := by
     have e : (PL⁻¹ * BL * PL⁻¹⁻¹) ^ m = PL⁻¹ * BL ^ m * PL⁻¹⁻¹ := conj_pow
     rw [inv_inv] at e
-    rw [← hm, ← F4Pilot.HSL_pow, ← hPBL, e, hBL, map_pow, map_pow]
+    rw [← hm, ← RankThree.PartOne.KEXC.HSL_pow_eq, ← hPBL, e, hBL, map_pow, map_pow]
   let T : ModGL TwistTag.E6.tag (AlgebraicClosure K) :=
     thetaSL2 (AlgebraicClosure K)
       (Matrix.SpecialLinearGroup.map (algebraMap K (AlgebraicClosure K))

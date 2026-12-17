@@ -25,6 +25,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 
 public section
 
@@ -101,11 +103,6 @@ theorem exists_inner_plane_projectiveSL {K : Type} [Field K] [Finite K] {n : ℕ
 theorem sq_mem_range_toPGL' {K : Type*} [Field K] (g : PGL2 K) :
     g ^ 2 ∈ (ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range :=
   CFSG.GorensteinWalter.pgl2_sq_mem_psl2Range g
-
-theorem mem_range_toPGL_of_pow_eq_one' {K : Type*} [Field K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (g : PGL2 K) (hg : g ^ p = 1) :
-    g ∈ (ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range :=
-  CFSG.GorensteinWalter.pgl2_mem_psl2Range_of_pow_odd (hp.odd_of_ne_two hp2) hg
 
 
 theorem exists_inner_plane_psl2 {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepFam
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -109,7 +110,7 @@ theorem not_card_6048 {F : Type} [Group F] (hF : E22FamC F)
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hn2
     have := big_three_6048 hq hg (Or.inl h1)
     omega
-  · have h1 := card_psl_three_mul hm
+  · have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' hm
     have hg : Nat.gcd 3 (2 ^ m - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
     rcases Nat.lt_or_ge m 2 with hm2 | hm2
     · obtain rfl : m = 1 := by omega
@@ -145,7 +146,7 @@ theorem not_card_6048 {F : Type} [Group F] (hF : E22FamC F)
     have := big_three_6048 hq hg (Or.inl h1)
     omega
   · have hpp : p.Prime := hp.1.1
-    have h1 := card_psl_three_mul hp
+    have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' hp
     rw [pow_one] at h1
     have hg : Nat.gcd 3 (p - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
     rcases Nat.lt_or_ge p 4 with hp3 | hp3

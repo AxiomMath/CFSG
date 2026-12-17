@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632Step0
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -185,14 +186,6 @@ theorem false_of_central_order_nine {z q : G} {S : Subgroup G} (_hS2 : IsPGroup 
   omega
 
 
-private theorem r10h10_decomp {G : Type} [Group G] {N D : Subgroup G}
-    (hND : N ≤ normalizer (D : Set G)) {x : G} (hx : x ∈ N ⊔ D) :
-    ∃ n ∈ N, ∃ d ∈ D, n * d = x := by
-  have h : x ∈ ((N ⊔ D : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right N D hND] at h
-  obtain ⟨n, hn, d, hd, hnd⟩ := Set.mem_mul.1 h
-  exact ⟨n, hn, d, hd, hnd⟩
-
 private theorem r10h10_alg {X : Type} [Group X] (k₀ t w : X) (e : ℤ) (hw : w * k₀ = k₀ * w)
     (ht : t⁻¹ * k₀ * t = k₀ ^ e) : (t * w * t⁻¹) * k₀ = k₀ * (t * w * t⁻¹) := by
   have hA : t⁻¹ * k₀ = k₀ ^ e * t⁻¹ := by
@@ -264,7 +257,7 @@ private theorem r10h10_exists_K {G X : Type} [Group G] [Group X] {M D N : Subgro
     fun n => MonoidHom.mem_range.2 ⟨n, rfl⟩⟩
   · obtain ⟨n, rfl⟩ := MonoidHom.mem_range.1 hk
     obtain ⟨a, rfl⟩ := hπs g
-    obtain ⟨m, hm, d, hd, hmd⟩ := r10h10_decomp hND (hNn a n)
+    obtain ⟨m, hm, d, hd, hmd⟩ := mem_sup_prod hND (hNn a n)
     have hcoe : (((Subgroup.inclusion hNM ⟨m, hm⟩)⁻¹ *
         (a * Subgroup.inclusion hNM n * a⁻¹) : M) : G) = d := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]

@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Transvection.ModelSUAut
 
 import CFSG.GH74.GLS.Stage2.OddAut.CoprimeCrit
 public import CFSG.Timmesfeld.Transvection.ModelRankSU
+import CFSG.Shared.LieType.Steinberg.CentralExt.SUOddFieldThreeRadical
 
 public section
 

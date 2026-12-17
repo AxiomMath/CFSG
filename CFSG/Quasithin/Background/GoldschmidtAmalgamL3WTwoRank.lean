@@ -86,11 +86,6 @@ theorem Vv_B_le_Vn_two {u β : CosetGeom (A ⊔ B) A B} (hu : vtype u = false)
   omega
 
 omit [Finite D] in
-theorem inv_mul_mul_of_mul_mul_inv {g c : D} (hgc : g * c * g⁻¹ = c) : g⁻¹ * c * g = c := by
-  calc g⁻¹ * c * g = g⁻¹ * (g * c * g⁻¹) * g := by rw [hgc]
-    _ = c := by group
-
-omit [Finite D] in
 @[expose] def I2aProp (A B V : Subgroup D) : Prop :=
   ∀ β a a' t t' : CosetGeom (A ⊔ B) A B, vtype β = true → (graph (A ⊔ B) A B).Adj β a →
     (graph (A ⊔ B) A B).Adj β a' → a ≠ a' → (graph (A ⊔ B) A B).Adj a t →

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymDefs
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymA
 import CFSG.Timmesfeld.Bridge.Asc72Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -34,7 +35,7 @@ theorem symT_matching {Y : Type} [Group Y] [Finite Y] {m : ℕ}
     have hdvd : orderOf x ∣ Nat.card (fusionOddCore Y) :=
       Subgroup.orderOf_dvd_natCard (fusionOddCore Y) hxO
     have hodd : Odd (orderOf x) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y) hdvd
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y) hdvd
     have hk1 : orderOf x = 1 := by
       rcases k with _ | k
       · simpa using hk

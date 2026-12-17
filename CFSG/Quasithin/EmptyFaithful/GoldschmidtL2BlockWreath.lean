@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockCarrier
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLAMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.Quasithin.GoldMLA
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-theorem conjByElt_injective (g : G) {K₁ K₂ : Subgroup G} (h : conjByElt g K₁ = conjByElt g K₂) :
-    K₁ = K₂ := by
-  have h1 := congrArg (conjByElt g⁻¹) h
-  rwa [← conjByElt_mul', ← conjByElt_mul', inv_mul_cancel, conjByElt_one', conjByElt_one'] at h1
 
 theorem conj_le_normalizer_of_orbits {X S L : Subgroup G} {t : G} (hLX : L ≤ X) (htX : t ∈ X)
     (horb : conjSubgroupsBy X L = conjSubgroupsBy S L)
@@ -29,12 +25,12 @@ theorem conj_le_normalizer_of_orbits {X S L : Subgroup G} {t : G} (hLX : L ≤ X
   have hm : conjByElt x L ∈ conjSubgroupsBy X L := ⟨x, hxX, rfl⟩
   rw [horb, hconj] at hm
   rcases hm with h | h
-  · exact mem_normalizer_of_conjByElt_eq h
+  · exact mem_normalizer_of_conjByElt_eq_aux h
   · exfalso
     have h2 : conjByElt x (conjByElt t L) = conjByElt t L :=
       conjByElt_eq_of_mem_normalizer (Subgroup.le_normalizer hx)
     have h3 : conjByElt x L = conjByElt x (conjByElt t L) := h.trans h2.symm
-    exact htN (mem_normalizer_of_conjByElt_eq (conjByElt_injective x h3).symm)
+    exact htN (mem_normalizer_of_conjByElt_eq_aux (conjByElt_injective1516 x h3).symm)
 
 theorem le_normalizer_conj_of_orbits {X S L : Subgroup G} {t : G} (hLX : L ≤ X) (htX : t ∈ X)
     (horb : conjSubgroupsBy X L = conjSubgroupsBy S L)
@@ -48,20 +44,12 @@ theorem le_normalizer_conj_of_orbits {X S L : Subgroup G} {t : G} (hLX : L ≤ X
   · exfalso
     have h2 : conjByElt y L = L := conjByElt_eq_of_mem_normalizer (Subgroup.le_normalizer hy)
     have h3 : conjByElt y (conjByElt t L) = conjByElt y L := h.trans h2.symm
-    exact htN (mem_normalizer_of_conjByElt_eq (conjByElt_injective y h3))
-  · exact mem_normalizer_of_conjByElt_eq h
+    exact htN (mem_normalizer_of_conjByElt_eq_aux (conjByElt_injective1516 y h3))
+  · exact mem_normalizer_of_conjByElt_eq_aux h
 
 section Finite
 
 variable [Finite G]
-
-theorem inf_pCoreOf_le_pCoreOf {X L : Subgroup G} (hLX : L ≤ X) :
-    pCoreOf 2 X ⊓ L ≤ pCoreOf 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : L ≤ Subgroup.normalizer ((pCoreOf 2 X ⊓ L : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (le_normalizer_pCoreOf 2 X (hLX hx)) (Subgroup.le_normalizer hx)
-  have hp : IsPGroup 2 ↥(pCoreOf 2 X ⊓ L) := (pCoreOf_isPGroup 2 X).to_le inf_le_left
-  exact le_pCoreOf_of_le_normalizer 2 inf_le_right hn hp
 
 theorem exists_carrier_conjClosure_mod {X S L P : Subgroup G} (hLX : L ≤ X) (hSX : S ≤ X)
     (hP : IsSylowTwoOf P L) (hPe : P = S ⊓ L) (hB : fusionIsBenderGroup (↥L ⧸ CFSG.pCore 2 ↥L))
@@ -81,8 +69,8 @@ theorem exists_carrier_conjClosure_mod {X S L P : Subgroup G} (hLX : L ≤ X) (h
     intro s hs hsL
     have hsP : s ∈ Subgroup.normalizer (P : Set G) := by
       rw [hPe]
-      exact mem_normalizer_inf (Subgroup.le_normalizer hs) hsL
-    exact mem_normalizer_inf hsL (Subgroup.le_normalizer hsP)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) hsL
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsL (Subgroup.le_normalizer hsP)
   have htX : t ∈ X := hSX htS
   have hL'N := conj_le_normalizer_of_orbits hLX htX horb hconj htN
   have hLN := le_normalizer_conj_of_orbits hLX htX horb hconj htN
@@ -98,7 +86,7 @@ theorem exists_carrier_conjClosure_mod {X S L P : Subgroup G} (hLX : L ≤ X) (h
   have hc : ∀ x ∈ B, (∀ p ∈ P, x * p * x⁻¹ * p⁻¹ ∈ pCoreOf 2 X) → x ∈ P := by
     intro x hx hxc
     refine mem_of_centralizes_mod hP hB hx.1 fun p hp => ?_
-    refine inf_pCoreOf_le_pCoreOf hLX ⟨hxc p hp, ?_⟩
+    refine H13.L32A.C.pCoreOf_inf_le_of_le hLX ⟨hxc p hp, ?_⟩
     exact L.mul_mem (L.mul_mem (L.mul_mem hx.1 (hP.1 hp)) (L.inv_mem hx.1)) (L.inv_mem (hP.1 hp))
   have hc' : ∀ x ∈ conjByElt t B, (∀ p ∈ conjByElt t P, x * p * x⁻¹ * p⁻¹ ∈ pCoreOf 2 X) →
       x ∈ conjByElt t P := by
@@ -125,12 +113,12 @@ theorem exists_carrier_conjClosure_mod {X S L P : Subgroup G} (hLX : L ≤ X) (h
     have hmem : conjByElt s L ∈ conjSubgroupsBy S L := ⟨s, hs, rfl⟩
     rw [hconj] at hmem
     rcases hmem with h1 | h1
-    · have hsL := mem_normalizer_of_conjByElt_eq h1
+    · have hsL := mem_normalizer_of_conjByElt_eq_aux h1
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hsB s hs hsL) b).mp hb)
     · have h1 : conjByElt s L = conjByElt t L := h1
       have hnL : t⁻¹ * s ∈ Subgroup.normalizer (L : Set G) := by
-        refine mem_normalizer_of_conjByElt_eq ?_
-        rw [conjByElt_mul', h1, ← conjByElt_mul', inv_mul_cancel, conjByElt_one']
+        refine mem_normalizer_of_conjByElt_eq_aux ?_
+        rw [conjByElt_mul', h1, ← conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
       have hnS : t⁻¹ * s ∈ S := S.mul_mem (S.inv_mem htS) hs
       have hb' := (Subgroup.mem_normalizer_iff.mp (hsB _ hnS hnL) b).mp hb
       refine Subgroup.mem_sup_right ?_

@@ -44,13 +44,8 @@ public import Certificates.Certificate120
 public import Certificates.Certificate123
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
@@ -79,6 +74,11 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Shared.ClassicalInvolution.RouteD.GapsEnd4Aux
 
 public section
 
@@ -245,8 +245,8 @@ theorem scenario_A
   have hppne : ∀ a, DNodes.Adj pp a → a ≠ pp := fun a h => (DNodes.Adj.ne h).symm
   have hfix0 : Commutes β (nd.J a₀) := hfix a₀ (hppne a₀ h0)
   have hfix1 : Commutes β (nd.J a₁) := hfix a₁ (hppne a₁ h1)
-  have hcomm0β : Commutes (nd.J a₀) β := commutes_symm hfix0
-  have hcomm1β : Commutes (nd.J a₁) β := commutes_symm hfix1
+  have hcomm0β : Commutes (nd.J a₀) β := Commutes.symm hfix0
+  have hcomm1β : Commutes (nd.J a₁) β := Commutes.symm hfix1
   refine star_config cx hF (c := nd.J pp) (wc := nd.w pp)
     (l := ![nd.J a₀, nd.J a₁, β]) (w := ![nd.w a₀, nd.w a₁, t]) ?_ (nd.cl pp) ?_ ?_ ?_ ?_ ?_
   · exact mxJ pp hbpp.symm (fun h => hbpp' h.symm)
@@ -266,8 +266,8 @@ theorem scenario_A
         nd.conjSub_w h2 h0⟩
     · exact ⟨nd.ne_J hΩ (DNodes.Adj.ne h1), nd.not_commutes_of_adj h1, nd.commute_w h2 _ _,
         nd.conjSub_w h2 h1⟩
-    · exact ⟨(hβJ pp).symm, fun h => hmov (commutes_symm h),
-        (commute_of_conjSub_eq' h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm, hnorm⟩
+    · exact ⟨(hβJ pp).symm, fun h => hmov (Commutes.symm h),
+        (commute_of_conjSub_eq h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm, hnorm⟩
   · intro i j hij
     fin_cases i <;> fin_cases j
     · exact absurd rfl hij
@@ -337,7 +337,7 @@ theorem scenario_B
   have hTw : ∀ a, Commute t (nd.w a) := fun a => by
     by_cases hap : a = pp
     · subst hap
-      exact commute_of_conjSub_eq' h2 (c.hex _ (nd.mem a)) (nd.cl a) hnorm
+      exact commute_of_conjSub_eq h2 (c.hex _ (nd.mem a)) (nd.cl a) hnorm
     · exact (hfix a hap) t ht.mem (nd.w a) (nd.cl a).mem
   have mxJ : ∀ a, a ≠ b → ¬ DNodes.Adj a b → nd.J a ∈ centralizingMembers Ω {nd.w b} :=
     fun a hab hadj => nd.mem_loc b (nd.mem a) (nd.commutes_of_not_adj hab hadj)
@@ -423,7 +423,7 @@ theorem scenario_C
     (nd.mem_loc b c.hK (nd.commK b)) (nd.mem_loc b hβ (hfix b hbpp))
     (nd.mem_loc b (nd.mem pp) (nd.commutes_of_not_adj hbpp.symm (fun h => hbpp' h.symm)))
     c.hz ht (nd.cl pp) hKne hβJ ⟨W, hW⟩ hmov (nd.commK pp) hzt
-    (commute_of_conjSub_eq' h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm hnormK hnorm
+    (commute_of_conjSub_eq h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm hnormK hnorm
 
 theorem fin_ne_of_val_ne {a b : Fin m} (h : a.val ≠ b.val) : a ≠ b := fun e => h (congrArg Fin.val e)
 

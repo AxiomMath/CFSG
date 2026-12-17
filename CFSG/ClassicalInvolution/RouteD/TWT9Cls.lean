@@ -9,7 +9,6 @@ namespace CFSG.ClassicalInvolution.RouteD.TWT9
 
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthogonal QuadraticMap
   CFSG.ClassicalInvolution.RouteD.Gaps
-open CFSG.ClassicalInvolution.RouteD.TWT8 (isCompl_pos_neg)
 open CFSG.ClassicalInvolution.RouteD.TWE.B4 (mem_negSpace_iff' mem_posSpace_iff'
   eq_self_of_perp_plane)
 
@@ -47,8 +46,8 @@ theorem negSpace_eq_plane_td4a (h2 : (2 : K) ≠ 0) (hd : Module.finrank K V = 8
     (hFh : ∀ x ∈ F, h x = x) (haniso : ∀ y ∈ W, h y = y → y ≠ 0 → Q y ≠ 0) :
     negSpace g = hypPlane π := by
   classical
-  have hcg := isCompl_pos_neg h2 hg2
-  have hch := isCompl_pos_neg h2 hh2
+  have hcg := TWE.B4.isCompl_pos_neg h2 hg2
+  have hch := TWE.B4.isCompl_pos_neg h2 hh2
   have hab := Submodule.finrank_add_eq_of_isCompl hcg
   rw [hd] at hab
   have hπle : hypPlane π ≤ negSpace g := fun x hx => mem_negSpace_iff'.mpr (hgπ x hx)

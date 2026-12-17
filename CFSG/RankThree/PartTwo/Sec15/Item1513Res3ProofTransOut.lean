@@ -33,7 +33,7 @@ theorem le_normalizer_inSubgroup_theta {Y : Subgroup Γ} {g : Γ}
     g ∈ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3) Y : Subgroup Γ) : Set Γ) := by
   have : (aschbacherSolvableCore 3 ↥Y).Characteristic :=
     (solvable_prime_complement_core_characterization (H := ↥Y) Nat.prime_three).2.1
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _ hg
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _ hg
 
 theorem odd_card_theta (hKf : KS1513CentOdd) {K L X : Subgroup Γ} (hLK : L ≤ K)
     (hKL : K ≤ Subgroup.normalizer (L : Set Γ)) (hXL : X ≤ Subgroup.normalizer (L : Set Γ))
@@ -247,7 +247,7 @@ theorem le_pPrimeCore_of_mem_star (h142 : Item142R) (hbot : Item145BotS14)
     hAK.trans (normalizer_le_normalizer_pPrimeCoreOf 3 K)
   have hKM : K ≤ Subgroup.normalizer (M : Set G) := le_normalizer_pPrimeCoreOf 3 K
   have hCbH : Subgroup.centralizer ({b} : Set G) ≤ H :=
-    centralizer_singleton_le_normalizer_zpowers b
+    ggCentralizer_le_normalizer_zpowers b
   have h142b := h142 G A b Lb hb'
   have hS2 : IsPGroup 2 S := isPGroup_of_mem_scriptQPi Nat.prime_two hS.prop
   have hSQ : S ∈ scriptQ A (lB A) := hS.prop.1.1
@@ -476,7 +476,7 @@ theorem transOn_of_forall_le (h142 : Item142R) {A L : Subgroup G} {c : G}
   have hAM : A ≤ Subgroup.normalizer (M : Set G) :=
     hAK.trans (normalizer_le_normalizer_pPrimeCoreOf 3 K)
   have hCbH : Subgroup.centralizer ({b} : Set G) ≤ H :=
-    centralizer_singleton_le_normalizer_zpowers b
+    ggCentralizer_le_normalizer_zpowers b
   have hMinv : M ∈ invariantPiSubgroups H A (piCompl 3) :=
     ⟨(pPrimeCoreOf_le 3 K).trans hKH, (isPiSubgroup_piCompl_iff Nat.prime_three M).mpr hM3, hAM⟩
   obtain ⟨Q₀, hMQ₀, hQ₀⟩ :=

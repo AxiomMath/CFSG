@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.HypSoundLine
 public import Certificates.Data.Kernel.Misc.Hyp
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -322,8 +323,8 @@ private lemma startK_fl {UL selL : List Nat} {UP PP : Nat} (H : Pts UL UP PP)
     have h1 : (selL.toArray.map (lineCG UL.toArray 0))[i]! =
         lineCG UL.toArray 0 (selL.getD i 0) := by
       rw [getElem!_map (lineCG UL.toArray 0) selL.toArray i
-        (by rw [List.size_toArray]; omega), list_toArray_getElem!]
-    rw [h1, lineCG_eq H (by norm_num) hy, list_toArray_getElem!]
+        (by rw [List.size_toArray]; omega), arr_get]
+    rw [h1, lineCG_eq H (by norm_num) hy, arr_get]
   have h0 : (p == 0) = decide (p = 0) := by
     by_cases h : p = 0 <;> simp [h]
   rw [h0]

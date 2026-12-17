@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518DLO
 public import CFSG.Quasithin.Background.F918H3
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs518D5
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -87,7 +89,7 @@ theorem le_of_imgO2_eq_top {X K J : Subgroup G} (hK : K = oTwoUpper X)
     have hkjq : k = (j : G) * q := by simp [hqdef]
     obtain ⟨a, ha⟩ := (pCoreOf_isPGroup 2 K) ⟨q, hq⟩
     have hqa : q ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨j', hj', hjq⟩ := A4.exists_pow_mul_eq hj (hOJ hq) (2 ^ a)
+    obtain ⟨j', hj', hjq⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hj (hOJ hq) (2 ^ a)
     have hk2 : k ^ 2 ^ a ∈ J := by
       rw [hkjq, hjq, hqa, mul_one]
       exact hj'
@@ -326,7 +328,7 @@ theorem normalizer_le_Mp (h311 : Theorem311Stmt) (h5114 : Stmt5_1_14_first) {R :
   obtain ⟨R₀, hR₀1, hR₀R, hR₀N⟩ := h311 G T hh.simple hh.nonabelian hh.qtke hh.sylow _ H R
     hM₀ h.hyp.hStar.1 hu hR1 hRT hRS le_rfl
   have hloc : IsTwoLocal (Subgroup.normalizer (R₀ : Set G)) := ⟨R₀, hR₀1, hR2.to_le hR₀R, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hHM' : H ≤ M' := le_sup_right.trans (hR₀N.trans hle)
   have hM'eq := (h.isUniqueM h5114).2 M' ⟨hM', hHM'⟩
   rw [← hM'eq]

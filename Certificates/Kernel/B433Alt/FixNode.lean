@@ -6,6 +6,7 @@ public import Certificates.Kernel.B433Alt.FixI
 public import Certificates.Kernel.B433Alt.FixG
 public import Certificates.Kernel.B433Alt.Exact
 public import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.Data.Bool.Basic
 
 set_option maxRecDepth 100000
 
@@ -133,41 +134,19 @@ theorem sum_data : 31671 + ∑ k ∈ Finset.range 22,
     CFSG.KD.B4AX.NX.getD k 0 * vN (idxOf (CFSG.KD.B4AX.NJ.getD k 0)) ≤ 75086567571456 := by
   decide +kernel
 
-theorem rec_andB_iff (f : ℕ → Bool) : ∀ n, Nat.rec (motive := fun _ => Bool) true
-    (fun i acc => CFSG.KC.B4A.andB acc (f i)) n = true ↔ ∀ i < n, f i = true
-  | 0 => by simp
-  | n + 1 => by
-    change CFSG.KC.B4A.andB (Nat.rec (motive := fun _ => Bool) true
-      (fun i acc => CFSG.KC.B4A.andB acc (f i)) n) (f n) = true ↔ _
-    rw [andB_iff, rec_andB_iff f n]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact h1 i hi
-      · exact h2
-    · intro h
-      exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
-
 theorem wList_lt {w : ℕ} (hw : wInH w = true) : ∀ c ∈ wList w, c < 10 := by
   unfold wInH at hw
-  rw [andB_iff] at hw
-  have h := (rec_andB_iff (fun i => Nat.blt (wAt w i) 10) (wLen w)).1 hw.2
+  rw [B433Alt.stL_andB_eq_true] at hw
+  have h := (B433Alt.stL_rec_andB (fun i => Nat.blt (wAt w i) 10) (wLen w)).1 hw.2
   intro c hc
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hc
   exact Nat.blt_eq.mp (h i (List.mem_range.1 hi))
 
 theorem evalWord_rev (w : List ℕ) :
     evalWord (yGen 4 3 2) w.reverse = (evalWord (yGen 4 3 2) w)⁻¹ :=
-  evalWord_reverse (yGen_mul_self 4 3 2) w
+  CFSG.Monster.GMS.R433Cover.evalWord_reverse_inv (yGen_mul_self 4 3 2) w
 
-theorem testBit_ones_sub {n q : ℕ} (hq : q < n) :
-    (Nat.sub (Nat.shiftLeft 1 n) 1).testBit q = true := by
-  rw [shl1]
-  change (2 ^ n - 1).testBit q = true
-  rw [Nat.testBit_two_pow_sub_one]
-  exact decide_eq_true hq
-
-theorem testBit_allP {q : ℕ} (hq : q < 31671) : allP.testBit q = true := testBit_ones_sub hq
+theorem testBit_allP {q : ℕ} (hq : q < 31671) : allP.testBit q = true := CFSG.allOnes_bit hq
 
 theorem testBit_sideOf (Y p : ℕ) {q : ℕ} (hq : q < 31671) :
     (sideOf Y p).testBit q = (Y.testBit q != Y.testBit p) := by

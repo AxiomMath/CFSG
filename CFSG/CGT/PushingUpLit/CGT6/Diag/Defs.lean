@@ -140,3 +140,16 @@ end Defs
         DiagCoreOut K K' n → Nat.card ↥(commV Y) = 2 ^ (3 * n)
 
 end CFSG.CGT.PushingUpLit.CGT6
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6.Diag.S2
+open CFSG.CGT.PushingUpLit.CGT6
+open Subgroup
+variable {V : Type} [CommGroup V] {K : Subgroup (MulAut V)} {K' : Subgroup (MulAut V)} {Y : Subgroup (MulAut V)} {t : MulAut V}
+
+public theorem conj_mem (h : DiagPre K K' Y t) {k : MulAut V} (hk : k ∈ K) : t * k * t⁻¹ ∈ K' := by
+  rw [h.Kconj]
+  exact ⟨k, hk, by simp [MulAut.conj_apply]⟩
+
+end CFSG.CGT.PushingUpLit.CGT6.Diag.S2

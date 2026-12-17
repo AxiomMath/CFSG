@@ -571,7 +571,7 @@ theorem componentsStepTwoConfig_holds'
         ↥(Subgroup.centralizer ({e} : Set G)))
     simpa [componentsImage, W, π] using IsPGroup.map hW2H π
   have hcomm : ⁅J, componentsImage (D := D) e⁆ = ⊥ :=
-    components_step2_of_le_normalizer hJ hW2 hJN
+    CGT.PushingUpLit.ThmOne.commutator_eq_bot_of_isComponent_of_le_normalizer hJ hW2 hJN
   have hcomm' : ⁅componentsImage (D := D) e, J⁆ = ⊥ := by
     rw [Subgroup.commutator_comm]
     exact hcomm

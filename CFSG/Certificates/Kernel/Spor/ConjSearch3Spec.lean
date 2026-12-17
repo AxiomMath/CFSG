@@ -2,13 +2,18 @@ module
 
 public import Certificates.Data.CFSGNative.Schreier.Enum3
 public import CFSG.Certificates.Kernel.SporSch.KeySearch
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Array.Set
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
 namespace CFSG.KS.Raw.CS3
 
 open CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
-open CFSG.KS.SporSch.KeySearch (forIn_range'_ind push_lt push_eq)
 
 abbrev Tri := Nat × Nat × Nat
 
@@ -107,13 +112,6 @@ theorem set_ne {α : Type} [Inhabited α] {a : Array α} {i j : Nat} {v : α} (h
     all_goals simp [h, hj]
   · rw [getElem!_neg _ j (by simpa using hj), getElem!_neg a j hj]
 
-theorem size_set {α : Type} {a : Array α} {i : Nat} {v : α} : (a.set! i v).size = a.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
-theorem rep_get {α : Type} [Inhabited α] {S i : Nat} {v : α} (h : i < S) :
-    (Array.replicate S v)[i]! = v := by
-  rw [getElem!_pos _ i (by simpa using h), Array.getElem_replicate]
-
 theorem prod3_get {n : Nat} {L : Array Level} {a b c p : Nat} (hp : p < n) :
     (prod3 n L a b c)[p]! = tr3 L a b c p := by
   rw [prod3, getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
@@ -144,15 +142,15 @@ theorem valid_child (H : Hyp n L base gens us) {x y t t' : Tri} {j k : Nat}
   have hu := us_lt H hj hp
   have htp := H.trlt t ht p hp
   have e1 : tr3 L t'.1 t'.2.1 t'.2.2 (us[j]!)[p]! = (gens[k]!)[tr3 L t.1 t.2.1 t.2.2 (us[j]!)[p]!]! := by
-    rw [← ht' _ hu, compA_get hu, prod3_get hu]
+    rw [← ht' _ hu, CertificateChecks.KernelSpor.OddCore.compA_get hu, prod3_get hu]
   have e2 : tr3 L t'.1 t'.2.1 t'.2.2 p = (gens[k]!)[tr3 L t.1 t.2.1 t.2.2 p]! := by
-    rw [← ht' _ hp, compA_get hp, prod3_get hp]
+    rw [← ht' _ hp, CertificateChecks.KernelSpor.OddCore.compA_get hp, prod3_get hp]
   have hgl : (gens[k]!)[tr3 L t.1 t.2.1 t.2.2 p]! < n := by
     rw [← e2]
     exact H.trlt t' hti p hp
   have e3 : tr3 L y.1 y.2.1 y.2.2 ((gens[k]!)[tr3 L t.1 t.2.1 t.2.2 p]!) =
       (gens[k]!)[tr3 L x.1 x.2.1 x.2.2 (tr3 L t.1 t.2.1 t.2.2 p)]! := by
-    rw [← hy _ hgl, conjA, compA_get hgl, compA_get hgl, prod3_get (H.invlt k hk _ hgl),
+    rw [← hy _ hgl, conjA, CertificateChecks.KernelSpor.OddCore.compA_get hgl, CertificateChecks.KernelSpor.OddCore.compA_get hgl, prod3_get (H.invlt k hk _ hgl),
       H.inv k hk _ htp]
   rw [e1, e2, e3, beq_iff_eq.1 (allLt_iff.1 hok p hp)]
 
@@ -228,9 +226,9 @@ variable {n : Nat} {L : Array Level} {us : Array (Array Nat)}
 theorem qi_init : QI n L us (init L).1 (init L).2.1 (init L).2.2 := by
   refine ⟨by simp [init], by simp [init], fun q hq => by simp [init] at hq, fun i hi h => ?_,
     fun i hi h => ?_, fun q hq => by simp [init] at hq⟩
-  · rw [init, rep_get hi] at h
+  · rw [init, replicate_getG hi] at h
     exact absurd h (by decide)
-  · rw [init, rep_get hi] at h
+  · rw [init, replicate_getG hi] at h
     exact absurd h (by decide)
 
 theorem qi_push {W : Array (Nat × Nat × Nat × Nat)} {Sn : Array Bool} {Q : Array (Tri × Nat × Tri)}
@@ -252,21 +250,21 @@ theorem qi_push {W : Array (Nat × Nat × Nat × Nat)} {Sn : Array Bool} {Q : Ar
     have := (hQ q hq).2.1
     rw [e, hn] at this
     exact absurd this (by decide)
-  refine ⟨⟨by rw [size_set, hW], by rw [size_set, hS], fun q hq => ?_, fun i hi h => ?_,
+  refine ⟨⟨by rw [size_setG, hW], by rw [size_setG, hS], fun q hq => ?_, fun i hi h => ?_,
     fun i hi h => ?_, fun q hq q' hq' e => ?_⟩, fun i h => (hsn i).2 (Or.inr h)⟩
   · simp only [Array.size_push] at hq
     rcases Nat.lt_or_ge q Q.size with a | a
-    · rw [push_lt a]
+    · rw [k43_push_lt a]
       obtain ⟨b1, b2, b3⟩ := hQ q a
       exact ⟨b1, (hsn _).2 (Or.inr b2), b3⟩
     · have : q = Q.size := by omega
       subst this
-      rw [push_eq]
+      rw [BfsReplay.push_eq]
       exact ⟨hy, (hsn _).2 (Or.inl rfl), hv⟩
   · rcases (hsn i).1 h with e | e
-    · exact ⟨Q.size, by simp, by rw [push_eq, e]⟩
+    · exact ⟨Q.size, by simp, by rw [BfsReplay.push_eq, e]⟩
     · obtain ⟨q, hq, e'⟩ := hcov i hi e
-      exact ⟨q, by simp; omega, by rw [push_lt hq, e']⟩
+      exact ⟨q, by simp; omega, by rw [k43_push_lt hq, e']⟩
   · by_cases e : i = idx3 L y
     · subst e
       rw [set_eq (by omega), dec_idx hy]
@@ -275,15 +273,15 @@ theorem qi_push {W : Array (Nat × Nat × Nat × Nat)} {Sn : Array Bool} {Q : Ar
       exact hval i hi (by rwa [hsn, or_iff_right e] at h)
   · simp only [Array.size_push] at hq hq'
     rcases Nat.lt_or_ge q Q.size with a | a <;> rcases Nat.lt_or_ge q' Q.size with b | b
-    · rw [push_lt a, push_lt b] at e
+    · rw [k43_push_lt a, k43_push_lt b] at e
       exact hinj q a q' b e
     · have : q' = Q.size := by omega
       subst this
-      rw [push_lt a, push_eq] at e
+      rw [k43_push_lt a, BfsReplay.push_eq] at e
       exact absurd e (hold q a)
     · have : q = Q.size := by omega
       subst this
-      rw [push_lt b, push_eq] at e
+      rw [k43_push_lt b, BfsReplay.push_eq] at e
       exact absurd e.symm (hold q' b)
     · omega
 
@@ -306,7 +304,7 @@ theorem loop1_spec (H : Hyp n L base gens us) :
     let s := Id.run (forIn (List.range' 0 us.size) (init L) (body1 n L base us))
     QI n L us s.1 s.2.1 s.2.2 ∧
       ∀ j < us.size, s.2.1[idx3 L (coords3 n L base us[j]!)]! = true := by
-  refine forIn_range'_ind us.size 0 (init L) (body1 n L base us)
+  refine forIn_range'_yield us.size 0 (init L) (body1 n L base us)
     (fun m s => QI n L us s.1 s.2.1 s.2.2 ∧
       ∀ j < m, s.2.1[idx3 L (coords3 n L base us[j]!)]! = true)
     (fun j hj s hP => ?_) ⟨qi_init, fun j hj => absurd hj (by omega)⟩
@@ -339,7 +337,7 @@ theorem inner_spec (H : Hyp n L base gens us) {W : Array (Nat × Nat × Nat × N
       (∀ i : Nat, Sn[i]! = true → t.2.1[i]! = true) ∧
       ∀ k < gens.size, t.2.1[idx3 L (coords3 n L base (conjA n L gens k Q[h]!.1))]! = true := by
   obtain ⟨hx, -, hv⟩ := hI.2.2.1 h hh
-  refine forIn_range'_ind gens.size 0 (W, Sn, Q) (innerBody n L base gens Q h)
+  refine forIn_range'_yield gens.size 0 (W, Sn, Q) (innerBody n L base gens Q h)
     (fun m s => QI n L us s.1 s.2.1 s.2.2 ∧ Q.size ≤ s.2.2.size ∧ (∀ q < Q.size, s.2.2[q]! = Q[q]!) ∧
       (∀ i : Nat, Sn[i]! = true → s.2.1[i]! = true) ∧
       ∀ k < m, s.2.1[idx3 L (coords3 n L base (conjA n L gens k Q[h]!.1))]! = true)
@@ -367,7 +365,7 @@ theorem inner_spec (H : Hyp n L base gens us) {W : Array (Nat × Nat × Nat × N
     refine ⟨(s.1.set! (idx3 L y) (Q[h]!.2.1, t'.1, t'.2.1, t'.2.2), s.2.1.set! (idx3 L y) true,
         s.2.2.push (y, Q[h]!.2.1, t')),
       by rw [innerBody, ite_eq_left (by rw [hcy', hs']; rfl), hcy', hct], hI'',
-      by simp only [Array.size_push]; omega, fun q hq => by rw [push_lt (by omega), hpre q hq],
+      by simp only [Array.size_push]; omega, fun q hq => by rw [k43_push_lt (by omega), hpre q hq],
       fun i hi => hmono' i (hmono i hi), fun k' hk' => ?_⟩
     rcases Nat.lt_or_ge k' k with a | a
     · exact hmono' _ (hcl k' a)
@@ -386,7 +384,7 @@ theorem outer_spec (H : Hyp n L base gens us) {s0 : St} (h0 : QI n L us s0.1 s0.
     (hr : ∀ j < us.size, s0.2.1[idx3 L (coords3 n L base us[j]!)]! = true) :
     OI n L base gens us (sz L)
       (Id.run (forIn (List.range' 0 (sz L)) (s0.1, s0.2.1, s0.2.2, 0) (outerBody n L base gens))) := by
-  refine forIn_range'_ind (sz L) 0 _ (outerBody n L base gens) (OI n L base gens us)
+  refine forIn_range'_yield (sz L) 0 _ (outerBody n L base gens) (OI n L base gens us)
     (fun r hr' s hQ => ?_) ⟨h0, hr, Nat.zero_le _, Or.inr (le_refl _),
       fun q hq => absurd hq (Nat.not_lt_zero q)⟩
   obtain ⟨hI, hroot, hle, hor, hcl⟩ := hQ

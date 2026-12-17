@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.ThCensus.WordSound
 public import Mathlib.GroupTheory.OrderOfElement
 import CFSG.Certificates.Kernel.Th.Spec.DceMat
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -15,10 +16,6 @@ theorem exists_getD_of_mem {α : Type*} {l : List α} {a d : α} (h : a ∈ l) :
     ∃ k < l.length, l.getD k d = a := by
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 h
   exact ⟨k, hk, by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]⟩
-
-theorem getD_mem {α : Type*} {l : List α} {k : ℕ} (d : α) (hk : k < l.length) : l.getD k d ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
-  exact List.getElem_mem hk
 
 theorem anyL_spec {α : Type} (p : α → Bool) : ∀ l : List α, anyL p l = true → ∃ a ∈ l, p a = true
   | [], h => absurd h Bool.false_ne_true
@@ -32,10 +29,10 @@ theorem fusIdxOK_spec {nr nt : ℕ} : ∀ F : List (List ℕ), fusIdxOK nr nt F 
     ∀ e ∈ F, e.getD 0 0 < nr ∧ e.getD 1 0 < nt
   | [], _, e, he => absurd he List.not_mem_nil
   | x :: F, h, e, he => by
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 h
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 h
     rcases List.mem_cons.1 he with rfl | he
-    · obtain ⟨-, h3⟩ := Dce.andB_iff.1 h1
-      obtain ⟨h4, h5⟩ := Dce.andB_iff.1 h3
+    · obtain ⟨-, h3⟩ := Spec.stAndB.1 h1
+      obtain ⟨h4, h5⟩ := Spec.stAndB.1 h3
       exact ⟨Nat.blt_eq.mp h4, Nat.blt_eq.mp h5⟩
     · exact fusIdxOK_spec F h2 e he
 
@@ -47,7 +44,7 @@ variable {c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE : ℕ}
 theorem ord3_spec (hk : constsOK c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE = true)
     (hφ : Function.Injective φ) {RB : ℕ → ℕ} {r : ℕ} {X : G} (hX : φ X = pkMat (RB r))
     (h : ord3OK RB c rm ONE r = true) : orderOf X = 3 := by
-  obtain ⟨h1, h2⟩ := Dce.andB_iff.1 h
+  obtain ⟨h1, h2⟩ := Spec.stAndB.1 h
   have hne : Nat.beq (mulB c rm (RB r) ONE) ONE = false := by
     cases hb : Nat.beq (mulB c rm (RB r) ONE) ONE
     · rfl
@@ -83,7 +80,7 @@ theorem tgt_conj {rb nt : ℕ} {tgts cen : List (List ℕ)} {WC : ℕ → ℕ}
     ∀ j < nt, ∃ k C : G, (C = Z ∨ C = Z ^ 2 ∨ C = S ∨ C = S ^ 2 ∨ C = U ∨ C = U ^ 2) ∧
       k * C * k⁻¹ = nfFrom g 10 0 (permNfNum (tgts.getD j [])) := by
   intro j hj
-  obtain ⟨h1, h2⟩ := Dce.andB_iff.1 (hcen j hj)
+  obtain ⟨h1, h2⟩ := Spec.stAndB.1 (hcen j hj)
   obtain ⟨C, hC, hCm⟩ := clsM_spec hk hZ hS hU (k := (cen.getD j []).getD 0 0) (Nat.blt_eq.mp h1)
   have hl : ∀ x < 3, x < 4 → ∃ u : G, φ u = pkMat (RB (letR 1 2 rb 0 x)) := by
     intro x hx _
@@ -92,7 +89,7 @@ theorem tgt_conj {rb nt : ℕ} {tgts cen : List (List ℕ)} {WC : ℕ → ℕ}
     · exact hB
     · exact hb2
   obtain ⟨W, hW⟩ := wordR_spec hk hl _ _ ONE (hlet j hj) 1 (by rw [pkMat_one hk, map_one])
-  have hT := nfM_spec hk hpw (nfsOK_spec tgts htgts _ (getD_mem [] (by omega : j < tgts.length)))
+  have hT := nfM_spec hk hpw (nfsOK_spec tgts htgts _ (getD_mem' [] (by omega : j < tgts.length)))
   have e := conj_of_conjEq hk hφ hT hCm hW h2
   refine ⟨W⁻¹, C, hC, ?_⟩
   rw [inv_inv, mul_assoc, ← e]
@@ -112,7 +109,7 @@ theorem rep_conj {rb r2 r3 nr nt : ℕ} {reps tgts cen fus : List (List ℕ)} {W
       k * C * k⁻¹ = nfFrom g 10 0 (permNfNum (reps.getD m [])) := by
   have htc := tgt_conj hk hφ hpw hZ hS hU hA hB hb2 hnt.ge htgts hcen hlet
   intro m hm
-  have hR := nfM_spec hk hpw (g := g) (nfsOK_spec reps hreps _ (getD_mem [] (by omega : m < reps.length)))
+  have hR := nfM_spec hk hpw (g := g) (nfsOK_spec reps hreps _ (getD_mem' [] (by omega : m < reps.length)))
   have hc := (Dce.allB_iff _ nr).1 hcov m hm
   rcases Dce.orB_iff.1 hc with hc | hc
   · obtain ⟨e, he, hem⟩ := anyL_spec _ fus hc
@@ -130,9 +127,9 @@ theorem rep_conj {rb r2 r3 nr nt : ℕ} {reps tgts cen fus : List (List ℕ)} {W
     obtain ⟨W, hW⟩ := wordR_spec hk hl _ _ ONE (wordLetOK_four _ _) 1
       (by rw [pkMat_one hk, map_one])
     have hT := nfM_spec hk hpw (g := g)
-      (nfsOK_spec tgts htgts _ (getD_mem [] (by omega : (fus.getD kf []).getD 1 0 < tgts.length)))
+      (nfsOK_spec tgts htgts _ (getD_mem' [] (by omega : (fus.getD kf []).getD 1 0 < tgts.length)))
     have hR' := nfM_spec hk hpw (g := g) (nfsOK_spec reps hreps _
-      (getD_mem [] (by omega : (fus.getD kf []).getD 0 0 < reps.length)))
+      (getD_mem' [] (by omega : (fus.getD kf []).getD 0 0 < reps.length)))
     have e := conj_of_conjEq hk hφ hR' hT hW hf
     obtain ⟨k, C, hC, hkC⟩ := htc _ hj
     refine ⟨W⁻¹ * k, C, hC, ?_⟩

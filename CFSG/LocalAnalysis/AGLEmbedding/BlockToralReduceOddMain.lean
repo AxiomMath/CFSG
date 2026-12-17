@@ -41,7 +41,7 @@ theorem pCoreOf_map_twoCenterHom {J : Subgroup Y} (hP : IsParabolicTwo L J) :
       ((pCoreOf 2 J).subgroupOf L).map (twoCenterHom L) := by
   have hJL := hP.1
   have hZJ := twoCenter_le_of_isParabolicTwo hP
-  have hOJ : pCoreOf 2 J ≤ J := pCoreOf_le 2 J
+  have hOJ : pCoreOf 2 J ≤ J := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 J
   have hZO : twoCenter L ≤ pCoreOf 2 J :=
     normal_pSubgroup_le_pCoreOf 2 hZJ (twoCenter_subgroupOf_normal hJL) isPGroup_twoCenter
   have hOJ' : ((pCoreOf 2 J).subgroupOf L).map (twoCenterHom L) ≤
@@ -51,7 +51,7 @@ theorem pCoreOf_map_twoCenterHom {J : Subgroup Y} (hP : IsParabolicTwo L J) :
   · obtain ⟨O, hOdef⟩ : ∃ O, O = pCoreOf 2 ((J.subgroupOf L).map (twoCenterHom L)) := ⟨_, rfl⟩
     rw [← hOdef]
     have hOr : O ≤ (twoCenterHom L).range :=
-      hOdef ▸ (pCoreOf_le 2 _).trans (Subgroup.map_le_range _ _)
+      hOdef ▸ (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans (Subgroup.map_le_range _ _)
     have hPmap := map_comap_twoCenterHom hOr
     obtain ⟨P, hPdef⟩ : ∃ P, P = (O.comap (twoCenterHom L)).map L.subtype := ⟨_, rfl⟩
     rw [← hPdef] at hPmap
@@ -67,7 +67,7 @@ theorem pCoreOf_map_twoCenterHom {J : Subgroup Y} (hP : IsParabolicTwo L J) :
       obtain ⟨b, hb, rfl⟩ := hy
       have hb' : twoCenterHom L b ∈ pCoreOf 2 ((J.subgroupOf L).map (twoCenterHom L)) :=
         hOdef ▸ hb
-      exact (mem_map_twoCenterHom_iff hZJ).mp (pCoreOf_le 2 _ hb')
+      exact (mem_map_twoCenterHom_iff hZJ).mp (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hb')
     have hP2 : IsPGroup 2 P := isPGroup_of_map_mem hPL
       (hOdef ▸ pCoreOf_isPGroup 2 _) fun a ha => by
         rw [hPdef] at ha
@@ -88,11 +88,6 @@ theorem pCoreOf_map_twoCenterHom {J : Subgroup Y} (hP : IsParabolicTwo L J) :
     rintro _ ⟨j, hj, rfl⟩
     exact (twoCenterHom_mem_normalizer_iff (hOJ.trans hJL) hZO j).mpr
       (subgroup_normalizes_pCoreOf 2 J hj)
-
-theorem commutator_subgroupOf_eq {N V : Subgroup Y} (hVN : V ≤ N) (hV : ⁅V, V⁆ = V) :
-    ⁅V.subgroupOf N, V.subgroupOf N⁆ = V.subgroupOf N := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hVN, hV]
 
 end ToralReduce
 
@@ -127,7 +122,7 @@ theorem kFactBlockToralIb_of_odd (h : KFactBlockToralIbOdd) : KFactBlockToralIb 
   ·
     refine ⟨(V.subgroupOf (Subgroup.normalizer (L : Set Y))).map (twoCenterMk L), ?_, ?_, ?_,
       ⟨⟨x, Subgroup.le_normalizer hxL⟩, hxV, rfl⟩⟩
-    · rw [← Subgroup.map_commutator, commutator_subgroupOf_eq hVL hVp]
+    · rw [← Subgroup.map_commutator, commutator_subgroupOf_eq_of_commutator_eq hVL hVp]
     · intro y _
       rw [Subgroup.normalizer_eq_top (twoCenterHom L).range]
       exact Subgroup.mem_top y

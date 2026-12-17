@@ -70,10 +70,6 @@ theorem twCompTor_rootChar_pow_eq_one {n : ℕ} {b : Fin Tag.E6.rank → Ωˣ}
   refine Finset.prod_eq_one fun i _ => ?_
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb i, one_zpow]
 
-theorem twCompTor_rootChar_single (b : Fin Tag.E6.rank → Ωˣ) (j : Fin Tag.E6.rank) :
-    rootChar b (Pi.single j 1) = b j := by
-  simpa using rootChar_nsmul_single b j 1
-
 theorem twCompTor_rootChar_neg_mul (b : Fin Tag.E6.rank → Ωˣ) (v : Fin Tag.E6.rank → ℤ) :
     rootChar b (-v) * rootChar b v = 1 := by
   rw [← rootChar_add, neg_add_cancel, rootChar_zero]
@@ -84,10 +80,6 @@ theorem twCompTor_rootChar_vec (b : Fin Tag.E6.rank → Ωˣ) (a₀ a₁ a₂ a�
   change ∏ i : Fin 6, b i ^ (![a₀, a₁, a₂, a₃, a₄, a₅] : Fin 6 → ℤ) i = _
   rw [Fin.prod_univ_six]
   rfl
-
-theorem twCompTor_rootDiagUnit_pow (b : Fin Tag.E6.rank → Ωˣ) (n : ℕ) :
-    rootDiagUnit Tag.E6 b ^ n = rootDiagUnit Tag.E6 (b ^ n) :=
-  (map_pow (rootDiagUnitHom Tag.E6 Ω) b n).symm
 
 end RootChar
 
@@ -144,7 +136,7 @@ theorem twTheta_torus_pow_three_of_pow_nine (hFr : ∀ c, Fr c = c ^ q) (h3 : 3 
     exact ⟨t - 1, by omega⟩
   have hb9 := twCompTor_pow_eq_one_of h9
   have hb3 : ∀ i, b i ^ 3 = 1 := fun i => by
-    rw [← twCompTor_rootChar_single b i]
+    rw [← StandardType.E6ThreeModel.rootChar_single_E6 b i]
     refine twCompTor_pow_three_of_sq (s := s) (twCompTor_rootChar_pow_eq_one hb9 _) ?_
     have := twCompTor_rootChar_pow_sq hFr hθ (Pi.single i 1)
     rwa [hs] at this
@@ -193,15 +185,15 @@ theorem twTheta_torus_card_three_le (hFr : ∀ c, Fr c = c ^ q) (h3 : 3 ∣ q + 
     have hφ := twCompTor_rootChar_eq_of_pow_three hFr h3 hb3 hθ
     have e2 : b 3 = b 2 := by
       have := hφ (Pi.single 2 1)
-      rwa [twCompTor_smul_single_two, twCompTor_rootChar_single, twCompTor_rootChar_single] at this
+      rwa [twCompTor_smul_single_two, StandardType.E6ThreeModel.rootChar_single_E6, StandardType.E6ThreeModel.rootChar_single_E6] at this
     have e4 : b 4 = b 1 * b 3 := by
       have := hφ (Pi.single 4 1)
-      rw [twCompTor_smul_single_four, twCompTor_rootChar_vec, twCompTor_rootChar_single] at this
+      rw [twCompTor_smul_single_four, twCompTor_rootChar_vec, StandardType.E6ThreeModel.rootChar_single_E6] at this
       simp only [zpow_zero, zpow_neg, zpow_one, one_mul, mul_one] at this
       exact twCompTor_eq_of_inv_mul_inv (hb3 4) (by rwa [mul_inv])
     have e5 : b 5 = b 0 * b 2 * b 3 * b 4 := by
       have := hφ (Pi.single 5 1)
-      rw [twCompTor_smul_single_five, twCompTor_rootChar_vec, twCompTor_rootChar_single] at this
+      rw [twCompTor_smul_single_five, twCompTor_rootChar_vec, StandardType.E6ThreeModel.rootChar_single_E6] at this
       simp only [zpow_zero, zpow_neg, zpow_one, mul_one] at this
       exact twCompTor_eq_of_inv_mul_inv (hb3 5) (by rwa [mul_inv, mul_inv, mul_inv])
     have e4' : b 4 = b 1 * b 2 := by rw [e4, e2]

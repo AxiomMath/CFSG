@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -81,11 +82,6 @@ theorem two_pow_finrank_modEq [Finite K] (hK : Nat.card K = 2) [FiniteDimensiona
   have h := natCard_modEq_natCard_inf hφ hW
   rwa [Module.natCard_eq_pow_finrank (K := K) (V := W),
     Module.natCard_eq_pow_finrank (K := K) (V := ↥(W ⊓ fixedSpace φ)), hK] at h
-
-theorem two_pow_mod_five (a : ℕ) : 2 ^ a % 5 = 2 ^ (a % 4) % 5 := by
-  conv_lhs => rw [← Nat.div_add_mod a 4, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem four_dvd_of_two_pow_modEq {a b : ℕ} (h : 2 ^ a ≡ 2 ^ b [MOD 5]) (ha : 4 ∣ a) :
     4 ∣ b := by

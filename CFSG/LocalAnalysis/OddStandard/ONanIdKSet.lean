@@ -135,10 +135,10 @@ theorem mem_Vj_iff {g : G} : g ∈ alpV v1 v2 v3 ⊔ zpowers (invRep v1 v2 v3 s 
       rw [h, ← mul_assoc, hj2, one_mul]
       exact hv
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have e : g = j * (j * g) := by rw [← mul_assoc, hj2, one_mul]
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers j)) (mem_sup_left h)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers j)) (Subgroup.mem_sup_left h)
 
 theorem j_notMem_V : invRep v1 v2 v3 s t 3 ∉ alpV v1 v2 v3 := by
   rw [D.j_eq, D.mem_V_phi]
@@ -179,7 +179,7 @@ theorem isSylowOf_Sb : IsSylowOf 2 (liftQ (v1 * v3)
     (alpP v1 v2 v3 s t ⊓ centralizer ({v1 * v3} : Set G))) (⊤ : Subgroup (KQ (v1 * v3))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := D.isSylowOf_Q.exists_sylow_eq_subgroupOf
-  have h := isSylowOf_top (S.mapSurjective (πQ_surjective (v1 * v3)))
+  have h := CGT.Higman76.isSylowOf_coe_sylow (S.mapSurjective (πQ_surjective (v1 * v3)))
   rw [Sylow.coe_mapSurjective, hS] at h
   exact h
 
@@ -243,14 +243,14 @@ theorem invSettingK :
     refine πQ_mem_liftQ ?_
     show (k : G) * k ∈ alpW0 v1 v2 v3
     rcases (D.mem_Vj_iff).1 hk with h | h
-    · exact mem_sup_left (D.sq_mem_W h)
+    · exact Subgroup.mem_sup_left (D.sq_mem_W h)
     · obtain ⟨e, he, he'⟩ := D.exists_phi_V h
       have hk' : (k : G) = D.E.φ (jE * e) := by
         rw [map_mul, he', ← D.j_eq, ← hj, ← mul_assoc, hj2, one_mul]
       rw [hk', ← map_mul, D.mem_W0_phi]
       exact mSsq e he
   ·
-    exact πQ_mem_liftQ (mem_sup_right (mem_zpowers _))
+    exact πQ_mem_liftQ (Subgroup.mem_sup_right (mem_zpowers _))
   ·
     intro h
     exact D.j_notMem_V (D.mem_of_liftV h)

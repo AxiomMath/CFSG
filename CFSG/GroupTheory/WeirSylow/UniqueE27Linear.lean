@@ -7,6 +7,7 @@ import CFSG.GroupTheory.WeirSylow.GL
 import CFSG.GroupTheory.WeirSylow.SigmaThree
 import CFSG.GroupTheory.WeirSylow.UniqueE27Symplectic
 import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,12 +29,7 @@ theorem uniqueElemSylow_gl_of_mod_three_eq_two (K : Type) [Field K] [Finite K]
     (hK : Nat.card K % 3 = 2) {n : ℕ} (hn : n = 6 ∨ n = 7) :
     UniqueElemSylow 3 3 (GL (Fin n) K) :=
   uniqueElemSylow_gl_of_div_eq_three K (by omega)
-    (by rw [orderOf_natCast_zmod_three_of_mod_eq_two hK]; omega)
-
-private theorem units_pow_card_sub_one {K : Type} [Field K] [Finite K] (c : Kˣ) :
-    c ^ (Nat.card K - 1) = 1 := by
-  rw [← Nat.card_units K]
-  exact pow_card_eq_one'
+    (by rw [orderOf_natCast_mod_three_of_two hK]; omega)
 
 theorem uniqueElemSylow_statedSL_of_mod_three_eq_two (K : Type) [Field K] [Finite K]
     (hK : Nat.card K % 3 = 2) {n : ℕ} (hn : n = 6 ∨ n = 7) :

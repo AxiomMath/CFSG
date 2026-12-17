@@ -110,7 +110,7 @@ private theorem exists_component_alternating {M H E Q : Subgroup G}
   classical
   have : IsSimpleGroup G := h.cstar.simple
   have hMtop : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
   let O : Subgroup ↥M := CFSG.pPrimeCore 3 ↥M
   let X := ↥M ⧸ O
   have : O.Normal := CFSG.pPrimeCore_normal

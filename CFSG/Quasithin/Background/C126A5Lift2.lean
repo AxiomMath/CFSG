@@ -14,11 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.B6 Equiv
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_O2_of_odd {H : Subgroup G} {x : G} (hx : x ∈ H) (ho : Odd (orderOf x)) :
-    x ∈ twoResidual H := by
-  obtain ⟨b, hb⟩ := twoResidual_isTwoQuotient H x hx
-  exact B6.mem_of_pow_mem_of_coprime hb (Nat.Coprime.pow_right b (Odd.coprime_two_right ho))
-
 namespace Lift
 
 variable {H T M V Y : Subgroup G} {hV : IsElemAbelian 2 V} {s : Setting H T M V Y hV}
@@ -72,7 +67,7 @@ theorem Y_le_Khat : Y ≤ Khat s d x := by
 
 theorem Khat_le_twoResidual : Khat s d x ≤ twoResidual H := by
   have hxK : x ∈ twoResidual H :=
-    mem_O2_of_odd (s.Y_le hx.mem) (by rw [hx.ord]; decide)
+    AGLEmbeddingD2.GN.mem_O2_of_odd (s.Y_le hx.mem) (by rw [hx.ord]; decide)
   refine conjClosure_le fun a ha z hz => ?_
   have hzK : z ∈ twoResidual H := by
     have : Subgroup.zpowers x ≤ twoResidual H := by rw [Subgroup.zpowers_le]; exact hxK

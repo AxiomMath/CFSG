@@ -31,12 +31,6 @@ theorem fstU_mul (hK : Nat.card K = 2 ^ (2 * a + 1))
   obtain ⟨c, d, rfl⟩ := (mem_suzukiU_iff hK).1 hy
   rw [suzukiSElt_mul hK, fstU_suzukiSElt, fstU_suzukiSElt, fstU_suzukiSElt]
 
-theorem suzukiSElt_sq (hK : Nat.card K = 2 ^ (2 * a + 1))
-    (u v : K) : suzukiSElt a K u v * suzukiSElt a K u v =
-      suzukiSElt a K 0 (u ^ (2 ^ (a + 1) + 1)) := by
-  have : CharP K 2 := (suzuki_frobenius_exponents a K hK).1
-  rw [suzukiSElt_mul hK, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, zero_add, ← pow_succ]
-
 omit [Finite K] in
 theorem eq_one_of_pow_three_pow (hK : Nat.card K = 2 ^ (2 * a + 1)) {μ : K} {e : ℕ}
     (h : μ ^ 3 ^ e = 1) : μ = 1 := by
@@ -70,9 +64,9 @@ theorem eq_one_of_fix_torus (ha : 1 ≤ a)
     have hz : fstU (β (suzukiSElt a K 0 v)) = 0 := by
       obtain ⟨w, hw⟩ := exists_eq_suzukiSElt hK (hβU _ (hS 0 v))
       have h2 : β (suzukiSElt a K 0 v) * β (suzukiSElt a K 0 v) = 1 := by
-        rw [← map_mul, suzukiSElt_sq hK, zero_pow (Nat.succ_ne_zero _), suzukiSElt_zero_zero hK,
+        rw [← map_mul, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_sq hK, zero_pow (Nat.succ_ne_zero _), suzukiSElt_zero_zero hK,
           map_one]
-      rw [hw, suzukiSElt_sq hK, ← suzukiSElt_zero_zero hK (a := a), suzukiSElt_inj] at h2
+      rw [hw, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_sq hK, ← suzukiSElt_zero_zero hK (a := a), suzukiSElt_inj] at h2
       exact pow_eq_zero_iff (Nat.succ_ne_zero _) |>.mp h2.2
     rw [h1, map_mul, fstU_mul hK (hβU _ (hS _ _)) (hβU _ (hS _ _)), hz, add_zero]
   have hφadd : ∀ u c, φ (u + c) = φ u + φ c := by
@@ -148,7 +142,7 @@ theorem eq_one_of_fix_torus (ha : 1 ≤ a)
         rw [Units.val_pow_eq_pow_val, Units.val_mk0] at h2
         exact h2.symm
       obtain ⟨w, hw⟩ := hfix1 s 0
-      rw [hv', ← suzukiSElt_sq hK (s : K) 0, map_mul, hw, suzukiSElt_sq hK, suzukiSElt_sq hK]
+      rw [hv', ← LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_sq hK (s : K) 0, map_mul, hw, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_sq hK, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_sq hK]
   have hmap : (suzukiU a K).map β.toMonoidHom = suzukiU a K := by
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨x, hx, rfl⟩

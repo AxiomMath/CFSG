@@ -5,6 +5,7 @@ public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -18,14 +19,6 @@ open CFSG.TwoNodeSmall CFSG.TwoNodeSmall.WitK CFSG.TwoNodeSmall.ExclK
   w.foldr (fun i acc => match P.gens[i]? with
     | some r => P.applyRefl ⟨r.h, r.f⟩ acc
     | none => acc) f
-
-theorem nthK_eq {α : Type} (d : α) (l : List α) (k : Nat) : nthK d l k = l.getD k d := by
-  induction l generalizing k with
-  | nil => rfl
-  | cons x l ih =>
-    cases k with
-    | zero => rfl
-    | succ k => exact ih k
 
 theorem pkP_nil (p D : Nat) : pkP p D [] = 0 := by
   rw [pkP_fw]
@@ -50,11 +43,6 @@ theorem getD_map_packR (p D : Nat) (l : List Refl) (k : Nat) :
   cases l[k]? with
   | none => exact (packR_nil p D).symm
   | some r => rfl
-
-theorem getD_of_lt {α : Type} (l : List α) (d : α) {n : Nat} (hn : n < l.length) :
-    l.getD n d = l[n] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn]
-  rfl
 
 theorem applyWord_nil (P : Pt) (v : Vec) : P.applyWord [] v = v := rfl
 
@@ -89,7 +77,7 @@ theorem chainK_pk {P : Pt} {p : Nat} (hp : P.p = p) (hp57 : p = 5 ∨ p = 7) (hD
     have hj : j < P.gens.length := hw j (List.mem_cons_self ..)
     have hj' : P.gens[j]? = some P.gens[j] := List.getElem?_eq_getElem hj
     rw [ih (fun i hi => hw i (List.mem_cons_of_mem _ hi)), nthK_eq, getD_map_packR,
-      getD_of_lt _ _ hj]
+      getD_lt _ _ hj]
     unfold packR
     rw [conjKP_pk hp hp57 hD, dualWord_cons_some hj', applyWord_cons_some hj']
 
@@ -165,10 +153,6 @@ theorem zdot_applyRefl {P : Pt} (hp0 : 0 < P.p) (f a b v : Vec) :
 theorem zdot_applyRefl_left {P : Pt} (hp0 : 0 < P.p) (f a b v : Vec) :
     zdot P (P.applyRefl ⟨b, a⟩ f) v = zdot P f v - zdot P b f * zdot P a v := by
   rw [zdot_comm, zdot_applyRefl hp0, zdot_comm P v f, zdot_comm P v a]
-
-theorem applyWord_append (P : Pt) (u w : Word) (v : Vec) :
-    P.applyWord (u ++ w) v = P.applyWord u (P.applyWord w v) := by
-  simp only [Pt.applyWord, List.foldr_append]
 
 theorem applyWord_congr {P : Pt} (hp0 : 0 < P.p) (u : Word) {v w : Vec} (h : veq P v w) :
     veq P (P.applyWord u v) (P.applyWord u w) := by
@@ -256,7 +240,7 @@ theorem applyRefl_chain {P : Pt} (hp0 : 0 < P.p) (hwf : ∀ r ∈ P.gens, P.dotv
   induction w generalizing v with
   | nil =>
     have hk' : P.gens[k]? = some P.gens[k] := List.getElem?_eq_getElem hk
-    have hg : P.gens.getD k ⟨[], []⟩ = P.gens[k] := getD_of_lt _ _ hk
+    have hg : P.gens.getD k ⟨[], []⟩ = P.gens[k] := getD_lt _ _ hk
     have e : ([] : Word) ++ [k] ++ ([] : Word).reverse = [k] := rfl
     rw [e, applyWord_cons_some hk', applyWord_nil]
     simp only [Pt.hK, hg]

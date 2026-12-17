@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Grp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,13 +32,10 @@ theorem conj_rr (h : Data S P₁ P₂ z t a) {p q c d : G} (hp : p ∈ P₁) (hq
 
 theorem rr_p_one (t p : G) : rr t p 1 = p := by simp [rr]
 
-theorem z_mul_rr_left (z t p q : G) : z * rr t p q = rr t (z * p) q := by
-  simp only [rr, mul_assoc]
-
 theorem z_mul_rr_right (h : Data S P₁ P₂ z t a) {p q : G} (hp : p ∈ P₁) :
     z * rr t p q = rr t p (z * q) := by
   unfold rr
-  rw [Data.σ_mul, h.σ_z, ← mul_assoc, h.z_cent' (h.P₁_le hp), mul_assoc]
+  rw [swap_conj_mul, h.σ_z, ← mul_assoc, h.z_cent' (h.P₁_le hp), mul_assoc]
 
 end Data
 
@@ -124,7 +122,7 @@ theorem rr_conj_xx (h : Canon S P₁ P₂ z t a a₀ b₀ M) {p q : G} (hp : p �
   · right
     rw [e1, (hf q hq).2 f1, ← hd.z_mul_rr_right hc, hzr]
   · right
-    rw [e1, (hf q hq).1 f1, ← Data.z_mul_rr_left, hzr]
+    rw [e1, (hf q hq).1 f1, ← L4.z_mul_rr_left, hzr]
   · left
     rw [e1, (hf q hq).2 f1]
     exact ((hd.rr_eq_iff hc hci (mul_mem hd.z_mem₁ hc) (mul_mem hd.z_mem₁ hci)).2
@@ -167,7 +165,7 @@ theorem b₀_xx (h : Canon S P₁ P₂ z t a a₀ b₀ M) : b₀ * xx t a₀ M *
   have e1 : b₀ * a₀ ^ M * b₀⁻¹ = z * a₀ ^ M := by rw [h.qg.b_conj M, h.c_inv]
   have e := hd.conj_rr h.hb (one_mem P₁) hc hci
   rw [Data.rr_p_one, inv_one, mul_one, one_mul, e1] at e
-  rw [h.xx_eq_rr, e, ← Data.z_mul_rr_left, hzr]
+  rw [h.xx_eq_rr, e, ← L4.z_mul_rr_left, hzr]
 
 end Canon
 

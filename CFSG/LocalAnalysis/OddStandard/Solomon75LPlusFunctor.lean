@@ -221,3 +221,165 @@ theorem lPlus_le_of_normal [Finite X] (Y : Subgroup X) [Y.Normal] :
 end Lemma25
 
 end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+
+public theorem l1_decomp {G : Type} [Group G] (W : Subgroup G) (s : Set (Subgroup G))
+    (hs : s.Finite) :
+    (∀ M ∈ s, ∀ z ∈ M, (∀ y ∈ M, z * y = y * z) → z = 1) →
+    (∀ M ∈ s, ∀ M' ∈ s, M ≠ M' → M' ≤ centralizer (M : Set G)) →
+    ∀ β ∈ sSup s, (∀ M ∈ s, ∀ z ∈ M, z * β = β * z → (∃ k : ℕ, z ^ (2 ^ k) = 1) → z ∈ W) →
+    ∀ x ∈ sSup s, x * β = β * x → ∀ j : ℕ, x ^ (2 ^ j) = 1 → x ∈ W := by
+  induction s, hs using Set.Finite.induction_on with
+  | empty =>
+    intro _ _ β _ _ x hx _ _ _
+    rw [sSup_empty, mem_bot] at hx
+    rw [hx]
+    exact W.one_mem
+  | @insert M s hMs hs ih =>
+    intro hZ hc β hβ hW x hx hxβ j hxj
+    have hMmem : M ∈ insert M s := Set.mem_insert M s
+    have hEC : sSup s ≤ centralizer (M : Set G) := sSup_le fun M' hM' =>
+      hc M hMmem M' (Set.mem_insert_of_mem M hM') (fun h => hMs (h ▸ hM'))
+    have hME : M ≤ normalizer ((sSup s : Subgroup G) : Set G) :=
+      (le_centralizer_iff.mp hEC).trans (centralizer_le_normalizer _)
+    have hdec : ∀ y ∈ sSup (insert M s), ∃ m ∈ M, ∃ e ∈ sSup s, m * e = y := by
+      intro y hy
+      rw [sSup_insert] at hy
+      have hy' : y ∈ ((M ⊔ sSup s : Subgroup G) : Set G) := hy
+      rw [coe_mul_of_left_le_normalizer_right _ _ hME] at hy'
+      exact hy'
+    have hme : ∀ m ∈ M, ∀ e ∈ sSup s, m * e = e * m := fun m hm e he =>
+      mem_centralizer_iff.mp (hEC he) m hm
+    have hME1 : ∀ z ∈ M, z ∈ sSup s → z = 1 := fun z hzM hzE =>
+      hZ M hMmem z hzM fun y hy => (mem_centralizer_iff.mp (hEC hzE) y hy).symm
+    obtain ⟨m', hm', e', he', rfl⟩ := hdec β hβ
+    obtain ⟨m, hm, e, he, rfl⟩ := hdec x hx
+    have h1 : m * m' * (e * e') = m' * m * (e' * e) := by
+      have e1 : m * e * (m' * e') = m * m' * (e * e') := by
+        calc m * e * (m' * e') = m * (e * m') * e' := by group
+          _ = m * (m' * e) * e' := by rw [← hme m' hm' e he]
+          _ = m * m' * (e * e') := by group
+      have e2 : m' * e' * (m * e) = m' * m * (e' * e) := by
+        calc m' * e' * (m * e) = m' * (e' * m) * e := by group
+          _ = m' * (m * e') * e := by rw [← hme m hm e' he']
+          _ = m' * m * (e' * e) := by group
+      rw [← e1, ← e2]
+      exact hxβ
+    have hw : (m' * m)⁻¹ * (m * m') = 1 := by
+      apply hME1
+      · exact mul_mem (inv_mem (mul_mem hm' hm)) (mul_mem hm hm')
+      · have h2 : (m' * m)⁻¹ * (m * m') = (e' * e) * (e * e')⁻¹ := by
+          calc (m' * m)⁻¹ * (m * m') = (m' * m)⁻¹ * (m * m' * (e * e')) * (e * e')⁻¹ := by
+                group
+            _ = (m' * m)⁻¹ * (m' * m * (e' * e)) * (e * e')⁻¹ := by rw [h1]
+            _ = (e' * e) * (e * e')⁻¹ := by group
+        rw [h2]
+        exact mul_mem (mul_mem he' he) (inv_mem (mul_mem he he'))
+    have hmm' : m * m' = m' * m := (inv_mul_eq_one.mp hw).symm
+    have hee' : e * e' = e' * e := by
+      have h2 : m * m' * (e * e') = m * m' * (e' * e) := by rw [h1, hmm']
+      exact mul_left_cancel h2
+    have h3 : m ^ (2 ^ j) * e ^ (2 ^ j) = 1 := by
+      rw [← (show Commute m e from hme m hm e he).mul_pow]
+      exact hxj
+    have hmj : m ^ (2 ^ j) = 1 := by
+      apply hME1 _ (pow_mem hm _)
+      rw [eq_inv_of_mul_eq_one_left h3]
+      exact inv_mem (pow_mem he _)
+    have hej : e ^ (2 ^ j) = 1 := by
+      rw [hmj, one_mul] at h3
+      exact h3
+    have hmW : m ∈ W := by
+      refine hW M hMmem m hm ?_ ⟨j, hmj⟩
+      calc m * (m' * e') = m * m' * e' := by group
+        _ = m' * m * e' := by rw [hmm']
+        _ = m' * (m * e') := by group
+        _ = m' * (e' * m) := by rw [hme m hm e' he']
+        _ = m' * e' * m := by group
+    have heW : e ∈ W := by
+      refine ih (fun M'' hM'' => hZ M'' (Set.mem_insert_of_mem M hM''))
+        (fun M₁ h₁ M₂ h₂ hne =>
+          hc M₁ (Set.mem_insert_of_mem M h₁) M₂ (Set.mem_insert_of_mem M h₂) hne)
+        e' he' ?_ e he hee' j hej
+      intro M'' hM'' z hz hze' hz2
+      refine hW M'' (Set.mem_insert_of_mem M hM'') z hz ?_ hz2
+      have hzm' : z * m' = m' * z :=
+        (mem_centralizer_iff.mp (hEC (le_sSup hM'' hz)) m' hm').symm
+      calc z * (m' * e') = z * m' * e' := by group
+        _ = m' * z * e' := by rw [hzm']
+        _ = m' * (z * e') := by group
+        _ = m' * (e' * z) := by rw [hze']
+        _ = m' * e' * z := by group
+    exact mul_mem hmW heW
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+
+public theorem ec_dec {G : Type} [Group G] [Finite G] {𝓕 : Set (Subgroup G)}
+    (h𝓕 : ∀ F ∈ 𝓕, IsComponent F) {β : G} (hβ : β ∈ sSup 𝓕) {F : Subgroup G}
+    (hF : IsComponent F) :
+    β ∈ centralizer (F : Set G) ∨ (F ∈ 𝓕 ∧ ∃ c ∈ F, ∃ w ∈ centralizer (F : Set G), β = c * w) := by
+  have hother : ∀ K ∈ 𝓕, K ≠ F → K ≤ centralizer (F : Set G) := fun K hK hKF =>
+    commutator_eq_bot_iff_le_centralizer.mp
+      ((LocalCores.distinct_components_commute (h𝓕 K hK) hF).resolve_left hKF)
+  by_cases hF𝓕 : F ∈ 𝓕
+  · right
+    have hEF : sSup {K | K ∈ 𝓕 ∧ K ≠ F} ≤ centralizer (F : Set G) :=
+      sSup_le fun K hK => hother K hK.1 hK.2
+    have hle : sSup 𝓕 ≤ F ⊔ sSup {K | K ∈ 𝓕 ∧ K ≠ F} := sSup_le fun K hK => by
+      by_cases h : K = F
+      · exact h ▸ le_sup_left
+      · exact le_sup_of_le_right (le_sSup ⟨hK, h⟩)
+    have hβFE : β ∈ ((F ⊔ sSup {K | K ∈ 𝓕 ∧ K ≠ F} : Subgroup G) : Set G) := hle hβ
+    rw [coe_mul_of_left_le_normalizer_right _ _
+      ((le_centralizer_iff.mp hEF).trans (centralizer_le_normalizer _))] at hβFE
+    obtain ⟨c, hc, w, hw, rfl⟩ := hβFE
+    exact ⟨hF𝓕, c, hc, w, hEF hw, rfl⟩
+  · left
+    exact (sSup_le fun K hK => hother K hK fun h => hF𝓕 (h ▸ hK)) hβ
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem bc_oddCoreOf_le_of_cov {F K : Subgroup X} (hFK : F ≤ K)
+    (hcov : F.subgroupOf K ⊔ pPrimeCore 2 ↥K = ⊤) : oddCoreOf F ≤ oddCoreOf K := by
+  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let φ : ↥F →* ↥K ⧸ pPrimeCore 2 ↥K :=
+    (QuotientGroup.mk' (pPrimeCore 2 ↥K)).comp (Subgroup.inclusion hFK)
+  have hφ : Function.Surjective φ := by
+    intro x
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
+    have hx : x ∈ F.subgroupOf K ⊔ pPrimeCore 2 ↥K := hcov ▸ Subgroup.mem_top x
+    obtain ⟨f, hf, o, ho, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
+    refine ⟨⟨(f : X), hf⟩, ?_⟩
+    have h1 : (QuotientGroup.mk (f * o) : ↥K ⧸ pPrimeCore 2 ↥K) = QuotientGroup.mk f := by
+      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff o).2 ho, mul_one]
+    rw [h1]
+    rfl
+  have hN : ((pPrimeCore 2 ↥F).map φ).Normal := Subgroup.Normal.map inferInstance φ hφ
+  have hcard : Nat.card ((pPrimeCore 2 ↥F).map φ) ∣ Nat.card (pPrimeCore 2 ↥F) :=
+    Subgroup.card_map_dvd _ _
+  have hle : (pPrimeCore 2 ↥F).map φ ≤ pPrimeCore 2 (↥K ⧸ pPrimeCore 2 ↥K) :=
+    le_sSup ⟨hN, Nat.Coprime.coprime_dvd_right hcard pPrimeCore_coprime_card⟩
+  rw [pPrimeCore_quotient_pPrimeCore_eq_bot] at hle
+  rintro _ ⟨a, ha, rfl⟩
+  have h2 : φ a = 1 := Subgroup.mem_bot.1 (hle ⟨a, ha, rfl⟩)
+  exact ⟨Subgroup.inclusion hFK a, (QuotientGroup.eq_one_iff (Subgroup.inclusion hFK a)).1 h2,
+    rfl⟩
+
+end CFSG.OddStandard.Solomon75

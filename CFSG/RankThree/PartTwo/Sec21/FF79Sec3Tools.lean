@@ -43,22 +43,13 @@ theorem isSylowOf_mono {P H K : Subgroup G} (h : IsSylowOf p P H) (hPK : P ≤ K
   exact Nat.Coprime.coprime_dvd_right (Dvd.intro _ this) h.2.2
 
 theorem mem_nor_of_conjBy {g : G} {P : Subgroup G} (h : conjBy g P = P) : g ∈ Nor P :=
-  L41.mem_nor_of_forall fun y hy => by
+  StandardType.GGFF.mem_nor_of_conj_mem fun y hy => by
     rw [← h]; exact ⟨y, hy, rfl⟩
 
 theorem conjBy_eq_of_mem_nor {g : G} {H : Subgroup G} (hg : g ∈ Nor H) : conjBy g H = H := by
   refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [L41.card_conjBy])
   rintro _ ⟨y, hy, rfl⟩
   exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-
-theorem exists_sylowOf_le {H Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsPGroup p Q) :
-    ∃ P : Subgroup G, IsSylowOf p P H ∧ Q ≤ P := by
-  obtain ⟨P₀, hP₀⟩ := L41.exists_sylowOf_p (p := p) H
-  obtain ⟨k, hk, hkQ⟩ := L41.exists_conj_le_sylowOf_p hP₀ hQH hQ
-  refine ⟨conjBy k⁻¹ P₀, ?_, fun x hx => ⟨k * x * k⁻¹, hkQ x hx, by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩⟩
-  have := L41.isSylowOf_conjBy hP₀ k⁻¹
-  rwa [conjBy_eq_of_mem_nor (Subgroup.le_normalizer (H.inv_mem hk))] at this
 
 theorem exists_frattini {T P : Subgroup G} (hP : IsSylowOf p P T) {j : G} (hj : j ∈ Nor T) :
     ∃ k ∈ T, k * j ∈ Nor P := by

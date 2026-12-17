@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermu
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
@@ -37,7 +36,6 @@ public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutBase
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
 public import CFSG.Quasithin.EmptyFaithful.S153Baum
 public import CFSG.Quasithin.EmptyFaithful.S153Nine

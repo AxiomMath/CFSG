@@ -6,6 +6,12 @@ public import CFSG.RankThree.GF2n.Tim77.Sec44
 public import CFSG.RankThree.GF2n.Tim77.Sec46U3
 public import CFSG.RankThree.GF2n.Tim77.Assembly
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Goldschmidt.Steps.G55
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -28,13 +34,6 @@ theorem sec46_conj_fix (h : Sec3Ctx A Abar S₀ B) {b a : G} (hb : b ∈ B) (ha 
     b * a * b⁻¹ = a := by
   rw [sec46_comm_A h hb ha]
   group
-
-omit [Finite G] in
-theorem sec46_conj_swap {g b y : G} (hgb : g * b = b * g) :
-    g * (b * y * b⁻¹) * g⁻¹ = b * (g * y * g⁻¹) * b⁻¹ := by
-  have h1 : g * b * g⁻¹ = b := by rw [hgb]; group
-  calc g * (b * y * b⁻¹) * g⁻¹ = (g * b * g⁻¹) * (g * y * g⁻¹) * (g * b * g⁻¹)⁻¹ := by group
-    _ = b * (g * y * g⁻¹) * b⁻¹ := by rw [h1]
 
 omit [Finite G] in
 theorem sec46_conj_kak (h : Sec3Ctx A Abar S₀ B) {b k a : G} (hb : b ∈ B) (ha : a ∈ A) :
@@ -103,7 +102,7 @@ theorem sec46_comm_conj (h : Sec3Ctx A Abar S₀ B)
     · rw [hc1]
       simp only [one_mul, inv_one, mul_one]
       exact IsElemAbelian.comm h.setup.elem_Ab (h.setup.Lb_le hy) (h.setup.Lb_le hz)
-    · exact sec32a_K2 h (hS _ hc hc1) y hy _ (sec41g_mem_conj hz)
+    · exact sec32a_K2 h (hS _ hc hc1) y hy _ (Stroth80.endgE_conj_mem hz)
   calc (b₁ * y * b₁⁻¹) * (b₂ * z * b₂⁻¹)
       = b₁ * (y * ((b₁⁻¹ * b₂) * z * (b₁⁻¹ * b₂)⁻¹)) * b₁⁻¹ := by group
     _ = b₁ * (((b₁⁻¹ * b₂) * z * (b₁⁻¹ * b₂)⁻¹) * y) * b₁⁻¹ := by rw [key]
@@ -113,7 +112,7 @@ theorem sec46_Q_elemAbelian (h : Sec3Ctx A Abar S₀ B)
     (hS : ∀ b ∈ B, b ≠ 1 → Section3.IsSChoice A Abar S₀ B b) :
     IsElemAbelian 2 (Sec45Q A Abar B) := by
   rw [sec46_Q_eq_closure]
-  refine sec41_isElemAbelian_closure ?_ ?_
+  refine PartTwo.Sec21.Hering214.isElemAbelian_closure_of_comm_sq ?_ ?_
   · rintro x (hx | ⟨b₁, hb₁, y, hy, rfl⟩) x' (hx' | ⟨b₂, hb₂, z, hz, rfl⟩)
     · exact IsElemAbelian.comm h.hyp.elemAbelian (h.setup.L_le hx) (h.setup.L_le hx')
     · exact sec46_A0_comm h hb₂ hx hz
@@ -169,7 +168,7 @@ theorem sec46_mem_normalizer_Q {g : G}
     (h₁ : ∀ a ∈ Section3.A0 A Abar, g * a * g⁻¹ ∈ Sec45Q A Abar B)
     (h₂ : ∀ b ∈ B, ∀ y ∈ Section3.Abar0 A Abar, g * (b * y * b⁻¹) * g⁻¹ ∈ Sec45Q A Abar B) :
     g ∈ normalizer (Sec45Q A Abar B : Set G) := by
-  refine sa_mem_normalizer_of_forall fun n hn => ?_
+  refine mem_normalizer_of_forall_conj_mem fun n hn => ?_
   have hcl : Subgroup.closure {x | x ∈ Section3.A0 A Abar ∨
       ∃ b ∈ B, ∃ y ∈ Section3.Abar0 A Abar, x = b * y * b⁻¹} ≤
       (Sec45Q A Abar B).comap (MulAut.conj g).toMonoidHom := by
@@ -193,7 +192,7 @@ theorem sec46_A_le_normalizer_Q (h : Sec3Ctx A Abar S₀ B) :
     exact sec46_A0_le_Q A Abar B ha
   · intro b hb y hy
     have hgb : g * b = b * g := (sec46_comm_A h hb hg).symm
-    rw [sec46_conj_swap hgb]
+    rw [fiveCyc_comm_conj hgb]
     have hc := h.setup.commutator_mem_L hg hy
     have hcA : g * y * g⁻¹ * y⁻¹ ∈ A := h.setup.L_le hc
     have e : b * (g * y * g⁻¹) * b⁻¹ =
@@ -257,7 +256,7 @@ theorem sec46_conj_Abar_le_normalizer_Q (h : Sec3Ctx A Abar S₀ B)
     · obtain ⟨-, hYN, -⟩ := tim77Sec32a_holds G A Abar S₀ B (b'⁻¹ * b) h (hS _ hcB hc1)
       have hvY : v ∈ Section3.Y A Abar (b'⁻¹ * b) := sa_Abar_le_Y hv
       have hw : (b'⁻¹ * b) * y * (b'⁻¹ * b)⁻¹ ∈ Section3.N A Abar (b'⁻¹ * b) :=
-        sa_conj_Abar0_le_N (sec41g_mem_conj hy)
+        sa_conj_Abar0_le_N (Stroth80.endgE_conj_mem hy)
       have hn : v * ((b'⁻¹ * b) * y * (b'⁻¹ * b)⁻¹) * v⁻¹ ∈ Section3.N A Abar (b'⁻¹ * b) :=
         (Subgroup.mem_normalizer_iff.mp (hYN v hvY) _).mp hw
       exact sec46_conj_N_le_Q h hb' hcB _ hn
@@ -296,7 +295,7 @@ omit [Finite G] in
 theorem sec46_D_sq (h : Sec3Ctx A Abar S₀ B) {t : G}
     (ht : t ∈ sec41g_D (Sec45Z A Abar B) A (Section3.A0 A Abar)) : t * t = 1 := by
   obtain ⟨y, -, a, ha, -, rfl⟩ := sec41g_mem_D.mp ht
-  exact sec41g_conj_sq (sec41g_invol h.hyp.elemAbelian ha)
+  exact sec41_conj_sq (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq h.hyp.elemAbelian ha)
 
 theorem sec46_D_not_mem_Q (h : Sec3Ctx A Abar S₀ B)
     (hS : ∀ b ∈ B, b ≠ 1 → Section3.IsSChoice A Abar S₀ B b) {t : G}
@@ -308,7 +307,7 @@ theorem sec46_D_not_mem_Q (h : Sec3Ctx A Abar S₀ B)
   have haQ : a ∈ Sec45Q A Abar B := by
     have := (Subgroup.mem_normalizer_iff.mp hy' (y * a * y⁻¹)).mp hQ
     rwa [show y⁻¹ * (y * a * y⁻¹) * y⁻¹⁻¹ = a by group] at this
-  obtain ⟨x₀, hx₀, hx₀1⟩ := sec32a_exists_mem_ne_one h.setup.Lb_ne_bot
+  obtain ⟨x₀, hx₀, hx₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot h.setup.Lb_ne_bot
   have hcomm : a * x₀ = x₀ * a :=
     sec46_hNc h hS a haQ x₀ (sec46_Abar0_le_Q A Abar B B.one_mem hx₀)
   have hN : a ∈ normalizer (Abar : Set G) :=
@@ -321,7 +320,7 @@ theorem sec46_conj_A_mem (h : Sec3Ctx A Abar S₀ B)
     x' * a * x'⁻¹ ∈ sec41g_D (Sec45Z A Abar B) A (Section3.A0 A Abar) ∨
       x' * a * x'⁻¹ ∈ Sec45Q A Abar B := by
   by_cases haA₀ : a ∈ Section3.A0 A Abar
-  · exact Or.inr (sec46_hAN h hS x' hx' (sec41g_mem_conj haA₀))
+  · exact Or.inr (sec46_hAN h hS x' hx' (Stroth80.endgE_conj_mem haA₀))
   · exact Or.inl (sec41g_mem_D.mpr ⟨x', hx', a, ha, haA₀, rfl⟩)
 
 omit [Finite G] in
@@ -457,7 +456,7 @@ theorem sec46_O2 (h : Sec3Ctx A Abar S₀ B)
       (Sec45Z A Abar B).subtype, y * n * y⁻¹ ∈ (pCore 2 ↥(Sec45Z A Abar B)).map
       (Sec45Z A Abar B).subtype := fun y hy n hn =>
     (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_map_subtype _ (pCore 2 ↥(Sec45Z A Abar B)) hy) n).mp hn
+      (le_normalizer_map_subtype' _ (pCore 2 ↥(Sec45Z A Abar B)) hy) n).mp hn
   have hconjN : ∀ y ∈ Sec45Z A Abar B, (pCore 2 ↥(Sec45Z A Abar B)).map
       (Sec45Z A Abar B).subtype ≤ normalizer (conjSubgroup y A : Set G) := by
     intro y hy n hn
@@ -530,7 +529,7 @@ theorem sec46_single
     ∃ d₀ ∈ sec41g_D (Sec45Z A Abar B) A (Section3.A0 A Abar),
       ∀ d ∈ sec41g_D (Sec45Z A Abar B) A (Section3.A0 A Abar),
         ∃ g ∈ Sec45Z A Abar B, d = g * d₀ * g⁻¹ := by
-  obtain ⟨a₀, ha₀A, ha₀N⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
+  obtain ⟨a₀, ha₀A, ha₀N⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
   refine ⟨a₀, sec41g_mem_D.mpr ⟨1, Subgroup.one_mem _, a₀, ha₀A, ha₀N, by simp⟩,
     fun d hd => ?_⟩
   obtain ⟨y, hy, a, ha, haA₀, rfl⟩ := sec41g_mem_D.mp hd
@@ -571,14 +570,14 @@ theorem sec46_rootType_B (h : Sec3Ctx A Abar S₀ B) :
   obtain ⟨c, hc⟩ := h.nota.conj
   have hA_le : conjSubgroup c⁻¹ (conjSubgroup c A) ≤
       centralizer (conjSubgroup c A : Set G) := by
-    rw [conjSubgroup_inv_conj_cancel]
+    rw [Tim78.EndHelp.conj_inv_conj]
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     exact sec46_comm_A h (by rw [hc]; exact hb) ha
   have := (elementaryAbelianTIRootCentralizerHypothesis_conj_t77 h.hyp c).rootTypeInCentralizer
     c⁻¹ hA_le
-  rw [conjSubgroup_inv_conj_cancel, ← hc] at this
+  rw [Tim78.EndHelp.conj_inv_conj, ← hc] at this
   exact this
 
 omit [Finite G] in
@@ -606,13 +605,13 @@ theorem sec46_dich (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar = 2)
   have hbb : b * b = 1 := sa_sq_of_mem_B h hb
   have haZ : a ∈ Sec45Z A Abar B := sec46_A_le_Z A Abar B ha
   have hx'Z : b * k * b⁻¹ ∈ Sec45Z A Abar B := sec46_conj_mem_Z h hb hkZ
-  have hβ_mem : β ∈ conjSubgroup k A := by rw [hβ]; exact sec41g_mem_conj ha
+  have hβ_mem : β ∈ conjSubgroup k A := by rw [hβ]; exact Stroth80.endgE_conj_mem ha
   have hβ_not : β ∉ conjSubgroup k (Section3.A0 A Abar) := by
     rw [hβ]; exact sec41g_not_mem_conj haA₀
   have hβb : b * β * b⁻¹ = (b * k * b⁻¹) * a * (b * k * b⁻¹)⁻¹ := by
     rw [hβ]; exact sec46_conj_kak h hb ha
   have hβb_mem : b * β * b⁻¹ ∈ conjSubgroup (b * k * b⁻¹) A := by
-    rw [hβb]; exact sec41g_mem_conj ha
+    rw [hβb]; exact Stroth80.endgE_conj_mem ha
   have hβb_not : b * β * b⁻¹ ∉ conjSubgroup (b * k * b⁻¹) (Section3.A0 A Abar) := by
     rw [hβb]; exact sec41g_not_mem_conj haA₀
   have hnc' : ¬ ∀ x ∈ conjSubgroup k A, ∀ w ∈ conjSubgroup (b * k * b⁻¹) A, x * w = w * x :=
@@ -621,8 +620,8 @@ theorem sec46_dich (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar = 2)
   have hodd : Odd (orderOf (β * (b * β * b⁻¹))) :=
     S1.odd_orderOf_mul hβ_mem hβ_not hβb_mem hβb_not
   have hββ : β * β = 1 := by
-    rw [hβ]; exact sec41g_conj_sq (sec41g_invol h.hyp.elemAbelian ha)
-  have hγγ : (b * β * b⁻¹) * (b * β * b⁻¹) = 1 := sec41g_conj_sq hββ
+    rw [hβ]; exact sec41_conj_sq (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq h.hyp.elemAbelian ha)
+  have hγγ : (b * β * b⁻¹) * (b * β * b⁻¹) = 1 := sec41_conj_sq hββ
   have hφφ : MulAut.conj b * MulAut.conj b = 1 := by rw [← map_mul, hbb, map_one]
   obtain ⟨ρ, hρcl, hρρ, hρβρ, hρb, g, hgcl, hρg⟩ :=
     dih_fixed_reflection (R := G) hββ hγγ hodd (MulAut.conj b) hφφ (MulAut.conj_apply b β)
@@ -636,7 +635,7 @@ theorem sec46_dich (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar = 2)
     exact ⟨hβZ, hβbZ⟩
   have hgkZ : g * k ∈ Sec45Z A Abar B := Subgroup.mul_mem _ (hclZ hgcl) hkZ
   have hρeq : ρ = (g * k) * a * (g * k)⁻¹ := by rw [hρg, hβ]; group
-  have hρT : ρ ∈ conjSubgroup (g * k) A := by rw [hρeq]; exact sec41g_mem_conj ha
+  have hρT : ρ ∈ conjSubgroup (g * k) A := by rw [hρeq]; exact Stroth80.endgE_conj_mem ha
   have hρT₀ : ρ ∉ conjSubgroup (g * k) (Section3.A0 A Abar) := by
     rw [hρeq]; exact sec41g_not_mem_conj haA₀
   have hρD : ρ ∈ sec41g_D (Sec45Z A Abar B) A (Section3.A0 A Abar) :=
@@ -747,7 +746,7 @@ theorem sec46_closure_top (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar = 
       · rw [hφQ _ (by
           show x ∈ Sec45Q A Abar B
           rw [hxa]
-          exact hAN _ hx'Z (sec41g_mem_conj ha₂N))]
+          exact hAN _ hx'Z (Stroth80.endgE_conj_mem ha₂N))]
         exact Cl.one_mem
       · have hmul : a₂ * a ∈ Section3.A0 A Abar :=
           sa_mul_mem_of_index_two hqA ha₂ haA ha₂N haN
@@ -759,7 +758,7 @@ theorem sec46_closure_top (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar = 
             rw [hxa, hβ, sec46_conj_kak h hb haA]
             group
           rw [e]
-          exact hAN _ hx'Z (sec41g_mem_conj hmul)
+          exact hAN _ hx'Z (Stroth80.endgE_conj_mem hmul)
         rw [eq_inv_of_mul_eq_one_left h1]
         exact Cl.inv_mem (hβb b hb)
   rw [eq_top_iff]
@@ -793,7 +792,7 @@ theorem sec46_u3_aux (h : Sec3Ctx A Abar S₀ B) (hq : Section3.q A Abar = 2)
     {m : ℕ} (hm : 2 ≤ m) (e : L ≃* CFSG.Theory.Comparator.PSU3Model m) : False := by
   obtain ⟨k, hk, hAk, -⟩ := sa_exists_k h
   have hkZ := sec46_k_mem_Z hk (B.one_mem : (1 : G) ∈ B)
-  obtain ⟨a, haA, haN⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
+  obtain ⟨a, haA, haN⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h.setup.L_le h.setup.ne)
   have haZ : a ∈ Sec45Z A Abar B := sec46_A_le_Z A Abar B haA
   obtain ⟨β, hβ⟩ : ∃ β : G, β = k * a * k⁻¹ := ⟨_, rfl⟩
   have hβZ : β ∈ Sec45Z A Abar B := by

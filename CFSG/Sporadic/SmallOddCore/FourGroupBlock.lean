@@ -1,18 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingBlockQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.Sporadic.SmallOddCore
 
 open Subgroup CFSG.LocalAnalysis.ComponentInitial
-
-theorem comm_of_sq_eq_one {G : Type*} [Group G] {A : Subgroup G} (hA : ∀ a ∈ A, a ^ 2 = 1)
-    {a b : G} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have e : ∀ x ∈ A, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hA x hx)
-  rw [← e (a * b) (A.mul_mem ha hb), mul_inv_rev, e a ha, e b hb]
 
 theorem not_escaping_of_local_centralizer_two {G : Type*} [Group G] [Finite G]
     {J : Subgroup G} (hq : CFSG.Assembly.IsQuasisimple J) (heven : Even (Nat.card J))
@@ -63,7 +59,7 @@ theorem not_escaping_of_local_centralizer_two {G : Type*} [Group G] [Finite G]
     refine mem_inf.mpr ⟨?_, ?_⟩
     · rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (comm_of_sq_eq_one hA2 haA htA)
+      exact Subtype.ext (ComponentClassification.FooteLit.commute_of_sq_eq_one hA2 haA htA)
     · rw [mem_centralizer_iff]
       intro y hy
       have hpa : QuotientGroup.mk' (center L) a ∈ centerQuotientImage L K₂ :=

@@ -18,31 +18,6 @@ open CFSG CFSG.Assembly
 
 section TorsionExcF4Low
 
-private theorem txg_pow_sub_one_pos {Q k : ℕ} (hQ : 2 ≤ Q) (hk : k ≠ 0) : 0 < Q ^ k - 1 :=
-  Nat.sub_pos_of_lt (Nat.one_lt_pow hk (by omega))
-
-private theorem txg_pow28_le_ordF4 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Open.ordF4 Q := by
-  rw [CFSG.Open.ordF4]
-  have h12 : Q ^ 4 ≤ Q ^ 12 - 1 := by
-    have h2 : Q ^ 12 = Q ^ 4 * Q ^ 8 := by rw [show 12 = 4 + 8 by norm_num, pow_add]
-    have hlt8 : 1 < Q ^ 8 := Nat.one_lt_pow (by norm_num) (by omega)
-    have hpos : 0 < Q ^ 4 := Nat.pow_pos (by omega)
-    have hlt : Q ^ 4 < Q ^ 12 := by
-      calc Q ^ 4 = Q ^ 4 * 1 := by ring
-        _ < Q ^ 4 * Q ^ 8 := Nat.mul_lt_mul_of_pos_left hlt8 hpos
-        _ = Q ^ 12 := h2.symm
-    omega
-  have h8 : 0 < Q ^ 8 - 1 := txg_pow_sub_one_pos hQ (by norm_num)
-  have h6 : 0 < Q ^ 6 - 1 := txg_pow_sub_one_pos hQ (by norm_num)
-  have h2 : 0 < Q ^ 2 - 1 := txg_pow_sub_one_pos hQ (by norm_num)
-  calc Q ^ 28
-      ≤ Q ^ 24 * Q ^ 4 := by rw [show 28 = 24 + 4 by norm_num, pow_add]
-    _ ≤ Q ^ 24 * (Q ^ 12 - 1) := Nat.mul_le_mul_left _ h12
-    _ ≤ Q ^ 24 * (Q ^ 12 - 1) * (Q ^ 8 - 1) := Nat.le_mul_of_pos_right _ h8
-    _ ≤ Q ^ 24 * (Q ^ 12 - 1) * (Q ^ 8 - 1) * (Q ^ 6 - 1) := Nat.le_mul_of_pos_right _ h6
-    _ ≤ Q ^ 24 * (Q ^ 12 - 1) * (Q ^ 8 - 1) * (Q ^ 6 - 1) * (Q ^ 2 - 1) :=
-          Nat.le_mul_of_pos_right _ h2
-
 private theorem txg_ordF4_mono {q Q : ℕ} (h : q ≤ Q) :
     CFSG.Open.ordF4 q ≤ CFSG.Open.ordF4 Q := by
   rw [CFSG.Open.ordF4, CFSG.Open.ordF4]
@@ -65,7 +40,7 @@ private theorem txg_ordG2_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
             (Nat.sub_le (q ^ 2) 1)
       _ = q ^ 14 := by ring
   have h1428 : q ^ 14 ≤ q ^ 28 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  exact le_trans h14 (le_trans h1428 (txg_pow28_le_ordF4 hq))
+  exact le_trans h14 (le_trans h1428 (tc_pow28_le_ordF4 hq))
 
 private theorem txg_ordTrialityD4_le_ordF4 {q : ℕ} (hq : 2 ≤ q) :
     CFSG.Open.ordTrialityD4 q ≤ CFSG.Open.ordF4 q := by

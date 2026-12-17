@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Lang.AnisoE6.TwPlane4
 public import CFSG.HardMathSupport.Lang.AnisoE6.CatBridge
 public import CFSG.HardMathSupport.Lang.AnisoE6.FieldEmbed
 public import CFSG.LieType.SeitzGeneration.ExcTwistedClasses
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -14,9 +16,6 @@ open CFSG.Open CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley CFSG.Blueprin
 
 set_option linter.unusedSectionVars false
 
-
-theorem F4_valid4 (q : PrimePower) : (TauCeti.LieTypeIndex.F4 q).Valid := by
-  simp
 
 theorem seitzExcAnisotropicTwistedE6Class_four_of_f4
     (hf4 : SeitzExcAnisotropicF4Class 4) : SeitzExcAnisotropicTwistedE6Class 4 := by
@@ -41,20 +40,20 @@ theorem seitzExcAnisotropicTwistedE6Class_four_of_f4
   have : CharP K q.p := charP_of_card_eq_prime_pow (f := q.exponent * 2)
     (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   obtain ⟨k, _, _, hk, hkchar, ⟨eF⟩⟩ :=
-    exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q (F4_valid4 q)
+    exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q (F4_valid q)
   have hk' : Nat.card k = q.p ^ q.exponent := by rw [hk, hc0]
   obtain ⟨ι⟩ := nonempty_ringHom_of_card_sq (ℓ := q.p) (f := q.exponent) hk' hK
   let : Algebra k K := ι.toAlgebra
   have hp4dvd : p ∣ Nat.card k ^ 2 + 1 := by
     rw [hk']
-    exact dvd_sq_add_one_of_orderOf_eq_four hp he
+    exact dvd_sq_add_one_of_orderOf hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=
     (sylowTorus_F4_four k hp (by omega) hp4dvd).of_mulEquiv (e6FixedF4EquivAll k).symm
   have hcl : F4Closing k p q.p := by
     by_cases h2 : q.p = 2 ∧ q.exponent = 1
-    · exact f4Closing_of_regime' seitzExcAnisotropicForAt_F4_two q (F4_valid4 q) ⟨q, rfl⟩ hp hp5 (not_isD2SeitzException_F4 hp5 q)
+    · exact f4Closing_of_regime' seitzExcAnisotropicForAt_F4_two q (F4_valid q) ⟨q, rfl⟩ hp hp5 (not_isD2SeitzException_F4 hp5 q)
         ⟨hp5, q, rfl, h2.1, h2.2⟩ hpq eF hTΓ
-    · exact f4Closing_of_regime' hf4 q (F4_valid4 q) ⟨q, rfl⟩ hp hp5 (not_isD2SeitzException_F4 hp5 q)
+    · exact f4Closing_of_regime' hf4 q (F4_valid q) ⟨q, rfl⟩ hp hp5 (not_isD2SeitzException_F4 hp5 q)
         ⟨hp5, q, rfl, h2, hord⟩ hpq eF hTΓ
   have hconj := conj_injective_cat_twistedE6 q hv
   obtain ⟨E₀, hE₀, hE₀c, hE₀m⟩ := exists_map_conj_eq hconj hinner hE hEc

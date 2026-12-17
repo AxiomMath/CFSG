@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Group
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Universal.Symplectic
 
 public section
 
@@ -55,17 +57,6 @@ end Small
 section Statement
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem charP_two_of_card_two (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK]; simp)
-
-theorem center_statedSp_eq_bot (hK : Nat.card K = 2) (n : ℕ) :
-    Subgroup.center (StatedSp n K) = ⊥ := by
-  have : CharP K 2 := charP_two_of_card_two hK
-  rw [CFSG.LieType.Universal.Symplectic.center_eq,
-    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
 
 theorem three_dvd_card_statedSp (hK : Nat.card K = 2) {s : ℕ} (hs : 1 ≤ s) :
     3 ∣ Nat.card (StatedSp s K) := by

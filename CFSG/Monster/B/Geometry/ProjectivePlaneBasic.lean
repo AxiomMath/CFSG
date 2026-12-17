@@ -178,10 +178,6 @@ theorem vec_ne_zero_of_zero {x y z : k} (h : x ≠ 0) : (![x, y, z] : Fin 3 → 
   intro h'
   exact h (by simpa using congrFun h' 0)
 
-theorem eta_vec {R : Type*} (v : Fin 3 → R) : v = ![v 0, v 1, v 2] := by
-  ext i
-  fin_cases i <;> rfl
-
 theorem span_eq_span_of_eq_smul {v w : Fin 3 → k} {c : k} (hc : c ≠ 0) (h : w = c • v) :
     k ∙ w = k ∙ v := by
   rw [h, span_singleton_smul_eq (IsUnit.mk0 c hc)]
@@ -274,7 +270,7 @@ theorem exists_two_pts (hL : finrank k L = 2) :
     have := finrank_span_singleton (K := k) hu0
     rw [h, hL] at this
     exact absurd this (by norm_num)
-  obtain ⟨w, hw, hwu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hw, hwu⟩ := exists_mem_notMem_of_lt hlt
   have hw0 : w ≠ 0 := fun h => hwu (h ▸ zero_mem _)
   refine ⟨k ∙ u, k ∙ w, finrank_span_singleton hu0, finrank_span_singleton hw0, fun h => ?_,
     (span_singleton_le_iff_mem u L).mpr hu, (span_singleton_le_iff_mem w L).mpr hw⟩

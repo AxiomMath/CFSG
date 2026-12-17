@@ -40,9 +40,8 @@ theorem fixedSubfield_finrank (K : Type u) [Field K] [Finite K]
     _ = 2 := orderOf_eq_prime hsigma hne
 
 @[expose] def fixedSubfieldAut (K : Type u) [Field K] (sigma : K ≃+* K) :
-    K ≃ₐ[fixedSubfield K sigma] K where
-  toRingEquiv := sigma
-  commutes' x := (mem_fixedSubfield K sigma x).mp x.property
+    K ≃ₐ[fixedSubfield K sigma] K :=
+  AlgEquiv.ofCommutes sigma fun x => (mem_fixedSubfield K sigma x).mp x.property
 
 theorem fixedSubfieldAut_apply (K : Type u) [Field K] (sigma : K ≃+* K) (x : K) :
     fixedSubfieldAut K sigma x = sigma x := rfl

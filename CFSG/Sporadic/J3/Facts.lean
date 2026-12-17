@@ -65,14 +65,14 @@ theorem facts_of_check {D : Data} {c : ℕ} (h : check D c = true) : Facts D c :
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨hs1, hs2⟩, hs3⟩, hs4⟩, hs5⟩, hs6⟩, hs7⟩, hs8⟩, hs9⟩ := hs
   refine ⟨hA, hB, hAB, ho1, ho2, ho3, ho4, ho5, ho6, ho7, ho8, ho9, fun t ht => ?_, ho11, hc1,
     hc2, hc3, hc4, hc5, hc6, hs1, hs2, hs3, hs4, hs5, hs6,
-    fun j hj => (allIn_eq_true.1 hs7) j (Nat.zero_le _) hj,
-    fun p hp => ?_, fun j hj t ht => ?_, fun c' h1 h2 => (allIn_eq_true.1 hd) c' h1 h2⟩
+    fun j hj => (KS.PK.mth_allIn_iff.1 hs7) j (Nat.zero_le _) hj,
+    fun p hp => ?_, fun j hj t ht => ?_, fun c' h1 h2 => (KS.PK.mth_allIn_iff.1 hd) c' h1 h2⟩
   · rw [getElem!_pos D.basis t ht]
     simpa using ho10 t ht
-  · have := (allIn_eq_true.1 hs8) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 hs8) p (Nat.zero_le _) hp
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 hs9) j (Nat.zero_le _) hj)) t (Nat.zero_le _) ht
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hs9) j (Nat.zero_le _) hj)) t (Nat.zero_le _) ht
     simpa using this
 
 end CFSG.Sporadic.J3

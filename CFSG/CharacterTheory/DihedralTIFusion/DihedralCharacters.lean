@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.DihedralTIFusion.InducedCharacters
 public import CFSG.CharacterTheory.DihedralTIFusion.DihedralNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,7 +65,7 @@ theorem subgroupOf_normalizer_free (hWcyclic : IsCyclic W) (hWodd : Odd (Nat.car
   have hkk : (k : G) * k = 1 := by
     calc (k : G) * k = (k : G)⁻¹ * k := by rw [hfix]
       _ = 1 := inv_mul_cancel _
-  exact Subtype.ext (eq_one_of_mul_self_eq_one_of_odd hWodd hk.1 hkk)
+  exact Subtype.ext (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hWodd hk.1 hkk)
 
 theorem subgroupOf_isMulCommutative (hWcyclic : IsCyclic W) (H : Subgroup G) :
     IsMulCommutative (W.subgroupOf H) := by

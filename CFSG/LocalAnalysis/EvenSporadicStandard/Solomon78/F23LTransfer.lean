@@ -1,15 +1,16 @@
 module
 
 public import CFSG.RankThree.Transfer.FixedPoints
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup MulAction CFSG.RankThree.Transfer
-
-theorem multiplicative_zmod_two_cases :
-    ∀ y : Multiplicative (ZMod 2), y = 1 ∨ y = Multiplicative.ofAdd 1 := by decide
 
 section Transfer
 
@@ -62,7 +63,7 @@ theorem transfer_apply_of_weaklyClosed (W N : Subgroup G) (hWN : W ≤ N) (hW : 
         rw [Subgroup.smul_def, MulAction.Quotient.smul_mk, smul_eq_mul]
       rw [e, hfg, hfg, hgw]
   set s : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1 with hs
-  have hval : ∀ y : Multiplicative (ZMod 2), y = 1 ∨ y = s := multiplicative_zmod_two_cases
+  have hval : ∀ y : Multiplicative (ZMod 2), y = 1 ∨ y = s := zmodTwo_cases
   have hss : s * s = 1 := by decide
   have hspow : ∀ n : ℕ, s ^ n = if Even n then 1 else s := by
     intro n
@@ -197,9 +198,9 @@ theorem exists_normal_index_two_of_weaklyClosed (W : Subgroup G) (hW : IsPGroup 
   have hrange : V.range = ⊤ := by
     rw [eq_top_iff]
     intro y _
-    rcases multiplicative_zmod_two_cases y with rfl | rfl
+    rcases zmodTwo_cases y with rfl | rfl
     · exact V.range.one_mem
-    · have := (multiplicative_zmod_two_cases (V x)).resolve_left hVx
+    · have := (zmodTwo_cases (V x)).resolve_left hVx
       rw [← this]
       exact ⟨x, rfl⟩
   refine ⟨V.ker, inferInstance, ?_, fun hxk => hVx (MonoidHom.mem_ker.1 hxk)⟩

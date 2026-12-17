@@ -1,17 +1,14 @@
 module
 
 public import CFSG.GroupTheory.PCore.CharacteristicPPrimeCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup CFSG
-
-theorem mulAut_mul_conj_mul_inv {C : Type*} [Group C] (α : MulAut C) (u : C) :
-    α * MulAut.conj u * α⁻¹ = MulAut.conj (α u) := by
-  ext c
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem automorphism_normalizer_from_pointwise_radical_rigidity {C : Type*} [Group C] [Finite C]
     (hZ : center C = ⊥) {p : ℕ} [Fact p.Prime] {U : Subgroup C} (hU : IsPGroup p U)
@@ -37,7 +34,7 @@ theorem automorphism_normalizer_from_pointwise_radical_rigidity {C : Type*} [Gro
     constructor
     rintro ⟨_, hx⟩ ⟨u, hu, rfl⟩ ⟨k, hk⟩
     change k * MulAut.conj u * k⁻¹ ∈ U.map MulAut.conj
-    rw [mulAut_mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
     have hku : k u ∈ U := by
       rw [← (hKN k hk).2]
       exact ⟨u, hu, rfl⟩
@@ -58,7 +55,7 @@ theorem automorphism_normalizer_from_pointwise_radical_rigidity {C : Type*} [Gro
       change MulAut.conj u * (β : MulAut C) = (β : MulAut C) * MulAut.conj u at h1
       have h2 : (β : MulAut C) * MulAut.conj u * (β : MulAut C)⁻¹ = MulAut.conj u := by
         rw [← h1, mul_inv_cancel_right]
-      rw [mulAut_mul_conj_mul_inv] at h2
+      rw [Fischer.mul_conj_mul_inv] at h2
       exact hι h2
     exact hCA β (hKN β β.2).1 hfix
   obtain ⟨hR, hcore⟩ := characteristic_p_normal_prime_complement_trivial hchar

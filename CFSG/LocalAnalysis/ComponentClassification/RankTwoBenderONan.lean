@@ -42,7 +42,7 @@ theorem centralizer_le_normalizer_of_mem (hX : fusionIsBenderGroup X) (U : Sylow
     centralizer ({x} : Set X) ≤ normalizer ((U : Subgroup X) : Set X) := by
   intro c hc
   refine Sylow.smul_eq_iff_mem_normalizer.mp (eq_of_mem_of_mem hX hx ?_ hxU)
-  rw [Omega.mem_conj_smul_iff]
+  rw [CGT.T75B.mem_smul_sylow]
   have hcx : c * x = x * c := mem_centralizer_singleton_iff.mp hc
   rw [show c⁻¹ * x * c = x by rw [mul_assoc, ← hcx, inv_mul_cancel_left]]
   exact hxU
@@ -54,7 +54,7 @@ theorem le_normalizer_or_eq_top (hX : fusionIsBenderGroup X) (U : Sylow 2 X) {H 
   · exact Or.inl hle
   right
   obtain ⟨hSE, hcard, hU4⟩ := bender_sylow_facts hX U
-  obtain ⟨h, hhH, hhN⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨h, hhH, hhN⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hne : h • U ≠ U := fun e => hhN (Sylow.smul_eq_iff_mem_normalizer.mp e)
   have hall : ∀ S : Sylow 2 X, (S : Subgroup X) ≤ H := by
     intro S
@@ -63,7 +63,7 @@ theorem le_normalizer_or_eq_top (hX : fusionIsBenderGroup X) (U : Sylow 2 X) {H 
       exact hUH
     obtain ⟨r, hr, hrS⟩ := Omega.exists_smul_eq hSE hcard hne hSU
     intro x hx
-    rw [← hrS, ← mul_smul, Omega.mem_conj_smul_iff] at hx
+    rw [← hrS, ← mul_smul, CGT.T75B.mem_smul_sylow] at hx
     have hrh : r * h ∈ H := H.mul_mem (hUH hr) hhH
     have := H.mul_mem (H.mul_mem hrh (hUH hx)) (H.inv_mem hrh)
     rwa [show r * h * ((r * h)⁻¹ * x * (r * h)) * (r * h)⁻¹ = x by group] at this
@@ -73,7 +73,7 @@ theorem le_normalizer_or_eq_top (hX : fusionIsBenderGroup X) (U : Sylow 2 X) {H 
     obtain ⟨a, ha, hax⟩ := Group.mem_conjugatesOfSet_iff.mp hx
     obtain ⟨c, rfl⟩ := isConj_iff.mp hax
     refine hall (c • U) ?_
-    rw [Omega.mem_conj_smul_iff, show c⁻¹ * (c * a * c⁻¹) * c = a by group]
+    rw [CGT.T75B.mem_smul_sylow, show c⁻¹ * (c * a * c⁻¹) * c = a by group]
     exact ha
   have : IsSimpleGroup X := isSimpleGroup_of_bender hX
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (normalClosure ((U : Subgroup X) : Set X)) with

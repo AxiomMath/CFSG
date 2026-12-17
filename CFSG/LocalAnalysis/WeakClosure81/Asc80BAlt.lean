@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.Asc80BFrame
 import CFSG.LocalAnalysis.WeakClosure81.FiveSeven
 import CFSG.LocalAnalysis.WeakClosure81.ThreeOne
 import CFSG.Quasithin.Vol2.Ch12Sec6P31b
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -34,7 +35,7 @@ theorem asc80ThmBCase_alt :
     have hSylTwo : CFSG.QuasithinUnique.IsSylowTwoOf A H := hSyl
     have hBcard : Nat.card ↥B = 12 :=
       CFSG.Quasithin.H13.S126P31.card_inf_normalizer e5 hSylTwo
-    have hHcard : Nat.card ↥H = 60 := CFSG.Quasithin.H13.S126P31.card_of_alt5 e5
+    have hHcard : Nat.card ↥H = 60 := card_of_alt5 e5
     have hAB : A ≤ B := le_inf hAH Subgroup.le_normalizer
     have hBH : B ≤ H := inf_le_left
     have hBlt : B < H := by

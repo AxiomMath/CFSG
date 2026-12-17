@@ -45,6 +45,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,16 +66,6 @@ instance zpowers_subgroupOf_inf_centralizer_normal (Q : Subgroup G) (a : G) :
     have hgx : (g : G) * x * (g : G)⁻¹ = x := by
       rw [← hm, (hga.zpow_right m).eq, mul_inv_cancel_right]
     simpa only [coe_mul, coe_inv, hgx] using hx
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two {a x : G} (ha : orderOf a = 2)
-    (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
 
 theorem center_four_missing_core_inclusion_quotient_obstruction [Finite G] {Q : Subgroup G}
     (_hQ : IsPGroup 2 Q) {c : G} (hcQ : c ∈ Q) (hZ : (center Q).map Q.subtype = zpowers c)
@@ -127,7 +119,7 @@ theorem center_four_missing_core_inclusion_quotient_obstruction [Finite G] {Q : 
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_left hzz
   have hoz : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two, hzz]) hz1
   have hval : ∀ x ∈ Q, ∀ y ∈ Q, ⁅x, y⁆ = 1 ∨ ⁅x, y⁆ = z := fun x hx y hy =>
-    eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hoz (hQ' ▸ commutator_mem_commutator hx hy)
+    ProperTwoGeneratedCore.involution_zpowers_elements hoz (hQ' ▸ commutator_mem_commutator hx hy)
   have hwc : ∀ w : G, (w = 1 ∨ w = z) → ∀ y ∈ Q, y * w = w * y := by
     rintro w (rfl | rfl) y hy
     · rw [mul_one, one_mul]
@@ -244,8 +236,8 @@ theorem center_four_missing_core_inclusion_quotient_obstruction [Finite G] {Q : 
     · rintro _ ⟨⟨x, hxP⟩, hxc, rfl⟩
       obtain ⟨i, h | h⟩ := hcenP x hxP fun y hy =>
         congrArg Subtype.val (mem_center_iff.mp hxc ⟨y, hy⟩)
-      · exact mem_sup_left (h ▸ zpow_mem (mem_zpowers c) i)
-      · exact h ▸ mul_mem (mem_sup_left (zpow_mem (mem_zpowers c) i)) (mem_sup_right
+      · exact Subgroup.mem_sup_left (h ▸ zpow_mem (mem_zpowers c) i)
+      · exact h ▸ mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers c) i)) (Subgroup.mem_sup_right
           (mem_zpowers a))
     · rw [sup_le_iff, zpowers_le, zpowers_le]
       exact ⟨⟨⟨c, hcP⟩, hcenc, rfl⟩, ⟨⟨a, haP⟩, hcena, rfl⟩⟩
@@ -259,7 +251,7 @@ theorem center_four_missing_core_inclusion_quotient_obstruction [Finite G] {Q : 
   have hdisj : _root_.Disjoint (zpowers c) (zpowers a) := by
     rw [disjoint_def]
     intro x hxc hxa
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha2 hxa with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 hxa with h | h
     · exact h
     · exact absurd (h ▸ hxc) haZ
   have hfinj : Function.Injective f := by
@@ -357,7 +349,7 @@ theorem center_four_missing_core_inclusion_quotient_obstruction [Finite G] {Q : 
   have hzA : ∀ w : G, (w = 1 ∨ w = z) → w ∈ zpowers a → w = 1 := by
     rintro w (rfl | rfl) hw
     · rfl
-    · rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha2 hw with h | h
+    · rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 hw with h | h
       · exact h
       · exact absurd (h ▸ pow_mem (mem_zpowers c) 2) haZ
   have hcenquot : center (P ⧸ (zpowers a).subgroupOf P) =

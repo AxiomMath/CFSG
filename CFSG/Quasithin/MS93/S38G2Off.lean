@@ -17,14 +17,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B1More13
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -47,8 +44,6 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PureSemilinear
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -350,8 +345,8 @@ theorem exists_comm_D (hR : G2Rep h f φ) :
     rintro a ⟨⟨m, hm, rfl⟩, hmT⟩
     exact ⟨m, rfl, hmT, hm⟩
   have hQK : pCoreOf 2 M ≤ K := fun q hq =>
-    hmemK ⟨q, pCoreOf_le' M hq⟩ (h.pCore_le hq)
-      (by rw [hR.map_pCoreOf (m := ⟨q, pCoreOf_le' M hq⟩) hq]; exact X.one_mem)
+    hmemK ⟨q, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq⟩ (h.pCore_le hq)
+      (by rw [hR.map_pCoreOf (m := ⟨q, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq⟩) hq]; exact X.one_mem)
   have hEK : ∀ E : Subgroup G, E ≤ T → IsOffG2 (imB φ E) → E ≤ K := by
     intro E hET hoff e he
     exact hmemK ⟨e, h.le (hET he)⟩ (hET he) (hXoff _ hoff (imB_le hET)
@@ -373,8 +368,8 @@ theorem exists_comm_D (hR : G2Rep h f φ) :
           _ = z * z⁻¹ := by rw [h1]
           _ = 1 := mul_inv_cancel z
     set D : Subgroup G := ((Subgroup.zpowers z).comap φ).map M.subtype ⊓ T with hD
-    have hQD : pCoreOf 2 M ≤ D := fun q hq => ⟨⟨⟨q, pCoreOf_le' M hq⟩, by
-      rw [SetLike.mem_coe, Subgroup.mem_comap, hR.map_pCoreOf (m := ⟨q, pCoreOf_le' M hq⟩) hq]
+    have hQD : pCoreOf 2 M ≤ D := fun q hq => ⟨⟨⟨q, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq⟩, by
+      rw [SetLike.mem_coe, Subgroup.mem_comap, hR.map_pCoreOf (m := ⟨q, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq⟩) hq]
       exact Subgroup.one_mem _, rfl⟩, h.pCore_le hq⟩
     have hDT : D ≤ T := inf_le_right
     refine ⟨K, D, inf_le_right, hQK, hQD, hDT, ?_, hEK, ?_⟩

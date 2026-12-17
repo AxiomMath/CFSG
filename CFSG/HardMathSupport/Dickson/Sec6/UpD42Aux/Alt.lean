@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.Descent
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDown
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +52,7 @@ theorem upD42AltLeaf_holds : UpD42AltLeaf := by
     e.surjective hker α ψ (fun y => by simp [ψ, MulAut.congr_apply]) hI hI42
   obtain ⟨m, hm5, -, ⟨f⟩⟩ := kdAltDown_holds n 3 hn Nat.prime_three (by decide) ψ hψ3 hψ1 A hA
   obtain ⟨hsimp, hnab⟩ := isSimpleGroup_of_isD42Type hAT
-  have hcen : Subgroup.center (barOf 3 A) = ⊥ := up34_center_eq_bot_of_simple hnab
+  have hcen : Subgroup.center (barOf 3 A) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   let e2 : PSimple 3 A ≃* barOf 3 A :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
   have hAlt' : CFSG.ComponentClassification.CatLeaf.IsAltType (barOf 3 A) :=

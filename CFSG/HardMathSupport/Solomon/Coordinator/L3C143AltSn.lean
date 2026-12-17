@@ -12,20 +12,9 @@ section Open
 
 variable {G G' : Type*} [Group G] [Group G'] {H K M : Subgroup G}
 
-theorem isSubnormal_trans_open (h : CFSG.Open.IsSubnormal H K) (h' : CFSG.Open.IsSubnormal K M) :
-    CFSG.Open.IsSubnormal H M :=
-  h.trans h'
-
-theorem le_of_isSubnormal_open (h : CFSG.Open.IsSubnormal H K) : H ≤ K :=
-  h.le
-
 theorem isSubnormal_map_open (f : G →* G') (h : CFSG.Open.IsSubnormal H K) :
     CFSG.Open.IsSubnormal (H.map f) (K.map f) :=
   h.map f
-
-theorem isSubnormal_subgroupOf_open (h : CFSG.Open.IsSubnormal H K) :
-    (H.subgroupOf K).IsSubnormal :=
-  h.subgroupOf
 
 end Open
 
@@ -71,7 +60,7 @@ theorem isSubnormal_map_centralizer {Y : Type*} [Group Y] {n : ℕ}
       _ = (t : Y) * (x * z) * z⁻¹ * (t : Y)⁻¹ := by rw [hx']
       _ = (t : Y) * x * (t : Y)⁻¹ := by group
   have h1 : CFSG.Open.IsSubnormal X T := .step hXT hN (.refl T)
-  have h3 := isSubnormal_map_open φ (isSubnormal_trans_open hJ h1)
+  have h3 := isSubnormal_map_open φ (Open.IsSubnormal.trans hJ h1)
   have hTm : T.map φ = Cs ⊓ alternatingGroup (Fin n) := by
     ext x
     constructor
@@ -90,7 +79,7 @@ theorem isSubnormal_map_centralizer {Y : Type*} [Group Y] {n : ℕ}
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact ⟨(g * x * g⁻¹).2, (inferInstance : (alternatingGroup (Fin n)).Normal).conj_mem _ hx.2 _⟩
   rw [hTm] at h3
-  have h4 := isSubnormal_trans_open h3 hCn
-  exact ⟨le_of_isSubnormal_open h4, isSubnormal_subgroupOf_open h4⟩
+  have h4 := Open.IsSubnormal.trans h3 hCn
+  exact ⟨Open.IsSubnormal.le h4, Open.IsSubnormal.subgroupOf h4⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator

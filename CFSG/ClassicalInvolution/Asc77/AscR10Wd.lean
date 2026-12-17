@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3VConj
 public import CFSG.ClassicalInvolution.AschTight.S1911F0a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -23,13 +27,6 @@ variable {G : Type} [Group G]
 theorem r_zpow_pow_comm (g : G) (i : ℤ) (N : ℕ) : (g ^ i) ^ N = (g ^ N) ^ i := by
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
 
-theorem r_zpow_invol {g : G} (hg : g * g = 1) (i : ℤ) : g ^ i = 1 ∨ g ^ i = g := by
-  obtain ⟨a, rfl | rfl⟩ := Int.even_or_odd' i
-  · left
-    rw [zpow_mul, zpow_two, hg, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hg, one_zpow, one_mul]
-
 end Pure
 
 section Std
@@ -46,7 +43,7 @@ theorem Std20.r_W_exp (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
   obtain ⟨v₀, -, hv₀o, -, -, hWgen, huv, -⟩ := d.v_W_gen hu huo
   intro w hw
   rw [hWgen] at hw
-  obtain ⟨i, j, rfl⟩ := T3V.mem_sup_zpowers_of_commute huv hw
+  obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_of_commute huv hw
   have hc : Commute (u ^ i) (v₀ ^ j) := (show Commute u v₀ from huv).zpow_zpow i j
   have hu1 : u ^ (2 ^ (k + 1)) = 1 := by rw [← huo]; exact pow_orderOf_eq_one u
   have hv1 : v₀ ^ (2 ^ (k + 1)) = 1 := by rw [← hv₀o]; exact pow_orderOf_eq_one v₀
@@ -60,10 +57,10 @@ theorem Std20.r_W_pow_cases (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : �
   have ht2 : t * t = 1 := d.viol.hzJ.sq
   intro w hw
   rw [hWgen] at hw
-  obtain ⟨i, j, rfl⟩ := T3V.mem_sup_zpowers_of_commute huv hw
+  obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_of_commute huv hw
   have hc : Commute (u ^ i) (v₀ ^ j) := (show Commute u v₀ from huv).zpow_zpow i j
   rw [hc.mul_pow, r_zpow_pow_comm, r_zpow_pow_comm, huz, hv₀t]
-  rcases r_zpow_invol hz2 i with h1 | h1 <;> rcases r_zpow_invol ht2 j with h2 | h2 <;>
+  rcases zpow_eq_one_or_eq hz2 i with h1 | h1 <;> rcases zpow_eq_one_or_eq ht2 j with h2 | h2 <;>
     simp [h1, h2]
 
 theorem Std20.r_W_invol (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
@@ -72,7 +69,7 @@ theorem Std20.r_W_invol (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
   obtain ⟨v₀, hv₀, -, -, -, hWgen, huv, hdis⟩ := d.v_W_gen hu huo
   intro w hw hw2
   rw [hWgen] at hw
-  obtain ⟨i, j, rfl⟩ := T3V.mem_sup_zpowers_of_commute huv hw
+  obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_of_commute huv hw
   have hc : Commute (u ^ i) (v₀ ^ j) := (show Commute u v₀ from huv).zpow_zpow i j
   have huK : u ∈ K := (hu ▸ Subgroup.mem_zpowers u : u ∈ K ⊓ W).1
   have hvJ : v₀ ∈ J := (hv₀ ▸ Subgroup.mem_zpowers v₀ : v₀ ∈ J ⊓ W).1

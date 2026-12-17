@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveData
 public import CFSG.Sporadic.FischerOddCore.ClosureSpec
 public import CFSG.Monster.B.Fischer.Fi22CentralizerBase
+import Certificates.Kernel.Sporadic.Fi22.C3039
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_rep_evalW {w : List Int}
     rep_fi22OrigArrs_nat h (by rw [fi22OrigArrs_size]; exact hh)
   have hSinv : ∀ h < 2, Rep 3510 gensInv[h]! (fi22GenPerm h)⁻¹ := fun h hh => by
     rw [gensInv_get hh]
-    exact rep_inv_of_isInvA (rep_fi22Gen hh) (fi22Chain_check.2.1 h hh)
+    exact rep_inv_of_isInvA (rep_fi22Gen hh) (CertificateChecks.KernelSpor.Fi22C3039.facts3039.2.1 h hh)
   induction w with
   | nil => exact ⟨1, one_mem _, by rw [evalW_nil]; exact rep_idA⟩
   | cons l w ih =>

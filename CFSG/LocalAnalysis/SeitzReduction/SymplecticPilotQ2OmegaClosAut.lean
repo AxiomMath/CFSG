@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14SpALevi
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2PositionBHigh
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -185,7 +186,7 @@ theorem exists_spLagProj_map_eq_conj (hK : Nat.card K = 2) (hj3 : 3 ≤ j)
   obtain ⟨s, σ, hs⟩ := exists_eq_conj_mul_fieldSp hj3 αE
   have hσ : σ = 1 := by
     ext c
-    rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl <;> simp
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl <;> simp
   rw [hσ, map_one, mul_one] at hs
   have hαs : ∀ x, α x = s * x * s⁻¹ := by
     intro x

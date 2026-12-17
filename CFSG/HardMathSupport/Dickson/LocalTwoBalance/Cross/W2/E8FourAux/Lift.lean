@@ -11,27 +11,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
 
 namespace E8Lift
 
-theorem units_map_entrywiseHom_weylElt_one {τ : Tag} {L : Type} [Field L] (σ : L →+* L)
-    (i : Fin τ.rank) :
-    Units.map (entrywiseHom σ) (weylElt τ L i 1) = weylElt τ L i 1 := by
-  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul, map_mul, map_mul,
-    units_map_entrywiseHom_xUnit, units_map_entrywiseHom_yUnit, inv_one, Units.val_one]
-  simp only [map_one, map_neg]
-
-theorem units_map_entrywiseHom_canonicalRep {τ : Tag} {L : Type} [Field L] (σ : L →+* L)
-    (w : WeylGroup τ) :
-    Units.map (entrywiseHom σ) (canonicalRep (coxeterSystem τ) L w) =
-      canonicalRep (coxeterSystem τ) L w := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd hω, map_list_prod, List.map_map]
-  exact congrArg List.prod
-    (List.map_congr_left fun i _ => units_map_entrywiseHom_weylElt_one σ i)
-
-theorem torusGroup_mul_comm {τ : Tag} {L : Type} [Field L] {x y : ModGL τ L}
-    (hx : x ∈ torusGroup τ L) (hy : y ∈ torusGroup τ L) : x * y = y * x := by
-  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup a hy
-
 theorem mapsRootLines_pow {τ : Tag} {L : Type} [Field L] {g : ModGL τ L} {w : WeylGroup τ}
     (h : MapsRootLines g w) (n : ℕ) : MapsRootLines (g ^ n) (w ^ n) := by
   induction n with
@@ -39,23 +18,6 @@ theorem mapsRootLines_pow {τ : Tag} {L : Type} [Field L] {g : ModGL τ L} {w : 
   | succ n ih =>
     rw [pow_succ, pow_succ]
     exact ih.mul h
-
-theorem mem_torusGroup_of_mapsRootLines_one {τ : Tag} {L : Type} [Field L] {g : ModGL τ L}
-    (hg : g ∈ monomialSubgroup τ L) (h1 : MapsRootLines g 1) : g ∈ torusGroup τ L := by
-  obtain ⟨w, k, hk, hgk⟩ := monomialSubgroup_le_torusWeylCosets hg
-  have hmaps : MapsRootLines g w := by
-    rw [hgk]
-    simpa using (mapsRootLines_of_mem_torusGroup hk).mul (mapsRootLines_canonicalRep w)
-  have hw : w = 1 := hmaps.unique h1
-  rw [hgk, hw, canonicalRep_one, mul_one]
-  exact hk
-
-theorem torusGroup_le_supportedTorus_univ {τ : Tag} {L : Type} [Field L] :
-    torusGroup τ L ≤ supportedTorus τ L Set.univ := by
-  rw [supportedTorus_eq_subsystemTorus]
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact Subgroup.subset_closure ⟨i, Set.mem_univ _, t, rfl⟩
 
 end E8Lift
 
@@ -73,7 +35,7 @@ theorem exists_fixed_lift {L : Type} [Field L] [IsAlgClosed L] {Fr : L →+* L} 
   set nw := canonicalRep (coxeterSystem Tag.E8) L w with hnw
   set nz := canonicalRep (coxeterSystem Tag.E8) L z with hnz
   set H := torusGroup Tag.E8 L with hH
-  have hΦz : Units.map (entrywiseHom Fr) nz = nz := E8Lift.units_map_entrywiseHom_canonicalRep Fr z
+  have hΦz : Units.map (entrywiseHom Fr) nz = nz := RankThree.PartOne.KE.frobenius_canonicalRep Fr z
   obtain ⟨κ, hκH, hκ⟩ : ∃ κ ∈ H, nw * nz * nw⁻¹ = κ * nz := by
     obtain ⟨κ₁, hκ₁, h₁⟩ := canonicalRep_mul_mem (R := L) (τ := Tag.E8) w z
     obtain ⟨κ₂, hκ₂, h₂⟩ := canonicalRep_mul_mem (R := L) (τ := Tag.E8) z w
@@ -99,7 +61,7 @@ theorem exists_fixed_lift {L : Type} [Field L] [IsAlgClosed L] {Fr : L →+* L} 
       rw [← htL]
       group
     have hu : nz * t * nz⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.1 hnzN t).1 htH
-    have hcomm : κ * (nz * t * nz⁻¹) = (nz * t * nz⁻¹) * κ := E8Lift.torusGroup_mul_comm hκH hu
+    have hcomm : κ * (nz * t * nz⁻¹) = (nz * t * nz⁻¹) * κ := RankThree.Chevalley.commute_of_mem_torusGroup hκH hu
     calc nw * Units.map (entrywiseHom Fr) (nz * t) * nw⁻¹
         = (nw * nz * nw⁻¹) * (nw * Units.map (entrywiseHom Fr) t * nw⁻¹) := by
           rw [map_mul, hΦz]
@@ -123,7 +85,7 @@ theorem exists_fixed_lift {L : Type} [Field L] [IsAlgClosed L] {Fr : L →+* L} 
     have h5 : MapsRootLines ((nz * t) ^ 5) 1 := by
       have := E8Lift.mapsRootLines_pow hmaps 5
       rwa [hz5] at this
-    exact E8Lift.mem_torusGroup_of_mapsRootLines_one (pow_mem hmon 5) h5
+    exact LieType.Chevalley.mem_torusGroup_of_mapsRootLines_one (pow_mem hmon 5) h5
   · intro hz1 hvH
     have hnzH : nz ∈ H := by
       simpa using mul_mem hvH (inv_mem htH)

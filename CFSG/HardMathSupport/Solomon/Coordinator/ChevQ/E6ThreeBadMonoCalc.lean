@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadCubeGen
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.FrameCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeAd
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -339,13 +340,6 @@ theorem bm_d0_mem_innerAut (ω : Kˣ) :
     rootDiagAutHom Tag.E6 K (e6D0Char ω) ∈ CFSG.Fischer.innerAut (adjointGroup Tag.E6 K) :=
   ⟨⟨_, bm_rootDiagUnit_e6D0Char_mem ω⟩, bm_conj_eq_rootDiagAutHom rfl⟩
 
-theorem bm_ch_ne_one {ω : Kˣ} (h1 : ω ≠ 1) : MulAut.conj (e6LineElt ω) ≠ 1 := by
-  rw [bm_conj_e6LineElt]
-  intro h
-  exact h1 (by
-    simpa [e6LineChar] using
-      congrFun (rootDiagAutHom_injective (h.trans (map_one (rootDiagAutHom Tag.E6 K)).symm)) 3)
-
 theorem bm_d0_notMem_zpowers {ω : Kˣ} (h1 : ω ≠ 1) :
     rootDiagAutHom Tag.E6 K (e6D0Char ω) ∉ Subgroup.zpowers (MulAut.conj (e6LineElt ω)) := by
   intro h
@@ -395,7 +389,7 @@ theorem BmGood.closure_eq {ω : Kˣ} (h1 : ω ≠ 1) {E : Subgroup (MulAut (adjo
     {X : MulAut (adjointGroup Tag.E6 K)} (h : BmGood ω E X) :
     Subgroup.closure {MulAut.conj (e6LineElt ω), rootDiagAutHom Tag.E6 K (e6D0Char ω), X} = E := by
   obtain ⟨-, hEc, -, hh, hd, hX, hXi⟩ := h
-  refine bm_closure_three_eq hEc hh hd hX (bm_ch_ne_one h1) (bm_d0_notMem_zpowers h1)
+  refine bm_closure_three_eq hEc hh hd hX (conj_e6LineElt_ne_one h1) (bm_d0_notMem_zpowers h1)
     fun hc => hXi ((Subgroup.closure_le _).2 ?_ hc)
   rintro x (rfl | rfl)
   · exact ⟨e6LineElt ω, rfl⟩

@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointAbelian
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -172,7 +175,7 @@ theorem IsPPoint.conj_mem_sup_three {P : Sylow 3 G} {M : Subgroup G} {x : G}
       s * ρ t * s⁻¹ = ρ ((a : GaloisField 3 n) ^ 2 * t) := by
     intro a
     obtain ⟨g, hgx, hg⟩ := hB.torus a
-    have hgN : g ∈ normalizer (hB.QK : Set G) := mem_normalizer_of_map_conj_le (by
+    have hgN : g ∈ normalizer (hB.QK : Set G) := mem_normalizer_of_map_le (by
       rintro _ ⟨q, hq, rfl⟩
       obtain ⟨t, rfl⟩ := hB.mem_QK.mp hq
       show g * f t * g⁻¹ ∈ hB.QK
@@ -304,7 +307,7 @@ theorem IsPPoint.conj_mem_sup_three {P : Sylow 3 G} {M : Subgroup G} {x : G}
   have hrO := mem_glbPrimeCore_of_mk_eq_one hr hker
   have : m * f t * m⁻¹ = (p' : G) * ((p' : G)⁻¹ * (m * f t * m⁻¹)) := by group
   rw [this]
-  exact Subgroup.mul_mem _ (mem_sup_left hp'P) (mem_sup_right hrO)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hp'P) (Subgroup.mem_sup_right hrO)
 
 end Main
 

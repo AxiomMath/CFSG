@@ -39,7 +39,7 @@ theorem mem_uniqueSet_of_card_three (S : SliceCore D L D₃ Y H) {A : Subgroup G
       rw [← hj] at this
       simpa [MulAut.conj_apply] using Subgroup.mem_subgroupOf.1 this
   rw [heq]
-  exact PartTwo.conj_mem_uniqueSet S.D₃_mem (S.L_le_M j.2)
+  exact UC22.uc22s13a_conj_mem_uniqueSet S.D₃_mem (S.L_le_M j.2)
 
 theorem mem_calY9 (S : SliceCore D L D₃ Y H) : Y ∈ F09.calY9 D := by
   refine ⟨S.Y_le_M, fun h => ?_, fun A hAY hAcard =>

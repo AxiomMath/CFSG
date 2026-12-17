@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93CovSurj
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvEngLift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,11 +28,6 @@ theorem ivk93cov_center_card_le {F : Type} [Field F] {a : ℕ} [NeZero a] :
     ⟨0, Nat.pos_of_ne_zero (NeZero.ne a)⟩
   rw [Nat.card_congr e.toEquiv]
   simpa using card_rootsOfUnity F (Fintype.card (Fin a))
-
-theorem ivk93cov_card_sl4 {F : Type} [Field F] [Finite F] :
-    Nat.card SL(4, F) =
-      Nat.card F ^ 6 * (Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1) * (Nat.card F ^ 4 - 1) :=
-  CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_specialLinear_four
 
 theorem ivk93cov_sl4_ne {f n k : ℕ} (hf : 3 ≤ f) (hk : k = 1 ∨ k = 2) (hn8 : 8 ≤ n)
     (hn11 : n ≤ 11) :
@@ -91,7 +87,7 @@ theorem false_of_surj_sl (h : Ivk93Cov x n B) {F : Type} [Field F] [Finite F]
     have hN : Nat.card ↥N = 1 ∨ Nat.card ↥N = 2 := by
       have : 0 < Nat.card ↥N := Nat.card_pos
       omega
-    rw [ivk93cov_card_sl4] at h1
+    rw [card_specialLinear_four] at h1
     exact ivk93cov_sl4_ne hF3 hN h.eight h.le_eleven h1
 
 end Ivk93Cov

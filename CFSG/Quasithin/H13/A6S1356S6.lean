@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A6S1356Two
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -158,7 +162,7 @@ theorem conjSub_pre_eq {Y : Subgroup ↥W4} (hY : Nat.card ↥(S.pre Y) = 4) {W 
         hinj ⟨x, hxV⟩ (⟨a, hW ha⟩ * ⟨b, hW hb⟩) (by rw [map_mul]; exact h)
       rw [hxab]
       exact W.mul_mem ha hb
-  · rw [hWcard, A5.card_conjSub', hY]
+  · rw [hWcard, GH74.QTGen4.DSGen4.dsa6_card_conjSub, hY]
 
 theorem exists_pairHyp {W : Subgroup G} (hW : W ≤ V) (hcardW : Nat.card W = 4) :
     ∃ a, ∃ ha : a ∈ W, ∃ b, ∃ hb : b ∈ W,
@@ -211,16 +215,6 @@ theorem conjAct_eq_of_rho_eq' {x y : ↥(Subgroup.normalizer (V : Set G))}
   refine MulEquiv.ext fun v => ?_
   apply S.frame.ψ.injective
   rw [S.frame.equiv, S.frame.equiv, h]
-
-theorem conjAct_eq_one_iff' (x : ↥(Subgroup.normalizer (V : Set G))) :
-    conjAct V x = 1 ↔ S.frame.ρ x = 1 := by
-  constructor
-  · intro h
-    have := S.rho_eq_of_conjAct_eq (x := x) (y := 1) (by rw [h, map_one])
-    rwa [map_one] at this
-  · intro h
-    rw [← map_one (conjAct V)]
-    exact S.conjAct_eq_of_rho_eq' (by rw [h, map_one])
 
 theorem exists_T_odd (hS6 : ¬ autOn T V ≤ autOn L V) :
     ∃ t : ↥(Subgroup.normalizer (V : Set G)), (t : G) ∈ T ∧ Perm.sign (S.frame.ρ t) ≠ 1 := by
@@ -344,15 +338,15 @@ theorem normalizer_R45_not_le (h1222 : Stmt12_2_2)
     F7.isPGroup_conjSub (S.h13.sylow.1.to_le inf_le_left)
   have hRP : Nat.card S.R45 <
       Nat.card (conjSub g (T ⊓ Subgroup.centralizer (S.V2 : Set G))) := by
-    rw [A5.card_conjSub']
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
     exact S.card_R45_lt
-  obtain ⟨S', hS', hRS'⟩ := A4.exists_isSylowTwoOf_ge S.R45_le_centralizer_W0 hR2
+  obtain ⟨S', hS', hRS'⟩ := Loc442Q.exists_sylowTwo_ge S.R45_le_centralizer_W0 hR2
   obtain ⟨x, -, hx⟩ := F7.isSylowTwoOf_exists_conj_le hS' hPC hP2
-  have hPS' := (Subgroup.card_le_of_le hx).trans (A5.card_conjSub' x S').le
+  have hPS' := (Subgroup.card_le_of_le hx).trans (GH74.QTGen4.DSGen4.dsa6_card_conjSub x S').le
   have hlt : S.R45 < S' := lt_of_le_of_ne hRS' fun h => by
     rw [h] at hRP
     omega
-  obtain ⟨s, hsS', hsR, hsN⟩ := A5.exists_mem_normalizer_not_mem hS'.2.1 hlt
+  obtain ⟨s, hsS', hsR, hsN⟩ := exists_mem_normalizer_of_lt hS'.2.1 hlt
   have hsC : s ∈ Subgroup.centralizer (S.W0 : Set G) := hS'.1 hsS'
   have hsV : s ∈ Subgroup.normalizer (V : Set G) :=
     S.mem_normalizer_V_of_TI h1222 (hN hsN) S.W0_le_V S.W0_ne_bot fun w hw => by
@@ -371,7 +365,7 @@ theorem normalizer_R45_not_le (h1222 : Stmt12_2_2)
     exact congrArg Subtype.val h
   have h4 : (S.frame.ρ ⟨s, hsV⟩) ^ 4 = 1 := by
     obtain ⟨k, hk⟩ := hS'.2.1 ⟨s, hsS'⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨s, hsV⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -414,11 +408,11 @@ theorem normalizer_le_M_of_char {R C : Subgroup G} (hRT : R ≤ T) (hC1 : C ≠ 
   have hBR : baum R ≤ R := inf_le_left
   have hC2 : IsPGroup 2 C := S.h13.sylow.1.to_le (hCB.trans (hBR.trans hRT))
   have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) := ⟨C, hC1, hC2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM := S.uniqueM.2 M' ⟨hM', hCN.trans hle⟩
   have h2 : Subgroup.normalizer (baum R : Set G) ≤ Subgroup.normalizer (C : Set G) := by
     have := hCchar
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf (baum R))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCB] at this
   rw [← hM]
@@ -482,7 +476,7 @@ theorem rhoOnL_range : S.rhoOnL.range = alternatingGroup (Fin 6) := by
     exact ⟨⟨g, hgL⟩, hg⟩
 
 theorem card_L_eq : Nat.card ↥L = Nat.card S.rhoOnL.ker * 360 := by
-  rw [← nat_card_alt_six, ← S.rhoOnL_range,
+  rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, ← S.rhoOnL_range,
     ← Nat.card_congr (QuotientGroup.quotientKerEquivRange S.rhoOnL).toEquiv, mul_comm]
   exact Subgroup.card_eq_card_quotient_mul_card_subgroup S.rhoOnL.ker
 
@@ -490,7 +484,7 @@ theorem pCore_le_ker_rhoOnL :
     CFSG.pCore 2 ↥L ≤ S.rhoOnL.ker := by
   intro x hx
   rw [MonoidHom.mem_ker]
-  exact (S.rho_eq_one_iff _).2 (S.pCoreOf_L_le_centralizer ((mem_pCore_iff _).1 hx))
+  exact (S.rho_eq_one_iff _).2 (S.pCoreOf_L_le_centralizer ((szN4_mem_pCore_iff _).1 hx))
 
 theorem card_le_of_surj {H : Type*} [Group H] (α : ↥L →* H)
     (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 ↥L) : 360 ≤ Nat.card H := by

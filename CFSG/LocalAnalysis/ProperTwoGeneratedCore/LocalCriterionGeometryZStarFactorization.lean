@@ -446,3 +446,26 @@ theorem involution_point_pair_flip_zStar_factorization [Finite G]
     point_subgroup_eq_centralizer_mul_inverted_set h S hzS hzcenter hbeta ht⟩
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
+variable {G : Type*} [Group G]
+
+public theorem normalizer_normalizes_oddCore_image (D : Subgroup G) :
+    Subgroup.normalizer (D : Set G) ≤
+      Subgroup.normalizer (((oddCore D).map D.subtype : Subgroup G) : Set G) := by
+  intro s hs
+  let phi : MulAut D := D.normalizerMonoidHom ⟨s, hs⟩
+  have hhom : (MulAut.conj s).toMonoidHom.comp D.subtype =
+      D.subtype.comp phi.toMonoidHom := by
+    ext d
+    rfl
+  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
+  change ((oddCore D).map D.subtype).map (MulAut.conj s).toMonoidHom = _
+  rw [Subgroup.map_map, hhom, ← Subgroup.map_map]
+  have hphi : (oddCore D).map phi.toMonoidHom = oddCore D :=
+    CFSG.ComponentClassification.OddCore.char_invariant phi
+  rw [hphi]
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator

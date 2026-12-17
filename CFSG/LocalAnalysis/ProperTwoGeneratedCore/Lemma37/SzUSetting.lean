@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SzUDecomp
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBenderFusion
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOne
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseTwoQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,11 +51,6 @@ theorem nonempty_mulEquiv_of_range_eq_map_subtype {A B : Type*} [Group A] [Group
     (h : ψ.range = Q.map J.subtype) : Nonempty (A ≃* Q) :=
   ⟨(MonoidHom.ofInjective hψ).trans ((MulEquiv.subgroupCongr h).trans
     (Q.equivMapOfInjective J.subtype J.subtype_injective).symm)⟩
-
-theorem inv_mul_mul_mem_of_mem_normalizer {S : Subgroup G} {n z : G}
-    (hn : n ∈ Subgroup.normalizer (S : Set G)) (hz : z ∈ S) : n⁻¹ * z * n ∈ S := by
-  have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) z).mp hz
-  rwa [inv_inv] at h
 
 end Generic
 
@@ -168,16 +166,16 @@ theorem false_of_sylow_le_component_sup_centralizer
         invFun := fun w => ⟨⟨w.1, hSM (by
           obtain ⟨g, hg, hgw⟩ := w.2
           rw [← hgw]
-          exact inv_mul_mul_mem_of_mem_normalizer hg hz.1)⟩, w.2⟩
+          exact conj_inv_mem_of_mem_normalizer hg hz.1)⟩, w.2⟩
         left_inv := fun m => rfl
         right_inv := fun w => rfl }
     rw [Nat.card_congr e]
     exact sylow_normalizer_class_card_odd S hz.1 hz.2.2
   have hzA : zM ∈ A := ⟨1, Subgroup.one_mem _, by rw [inv_one, one_mul, mul_one]⟩
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz.2.1
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz.2.1
   have hAinv : ∀ w ∈ A, w ∈ P ∧ w ^ 2 = 1 ∧ w ≠ 1 := by
     rintro w ⟨g, hg, hgw⟩
-    refine ⟨Subgroup.mem_subgroupOf.mpr (hgw ▸ inv_mul_mul_mem_of_mem_normalizer hg hz.1),
+    refine ⟨Subgroup.mem_subgroupOf.mpr (hgw ▸ conj_inv_mem_of_mem_normalizer hg hz.1),
       Subtype.ext ?_, fun h => ?_⟩
     · rw [Subgroup.coe_pow, ← hgw, Subgroup.coe_one]
       calc (g⁻¹ * z * g) ^ 2 = g⁻¹ * (z * z) * g := by rw [pow_two]; group

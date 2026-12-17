@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer5
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -24,8 +27,8 @@ variable {t : ∀ i, MulAut ↥(planesIn W I i)}
 include h
 
 theorem card_map_rhoV_eq (X : Subgroup H) : Nat.card (X.map h.rhoV) = Nat.card (X.map h.rho) := by
-  have h1 := card_map_mul_card_inf_ker h.rhoV X
-  have h2 := card_map_mul_card_inf_ker h.rho X
+  have h1 := card_map_mul_card_inf h.rhoV X
+  have h2 := card_map_mul_card_inf h.rho X
   rw [h.ker_rhoV, ← h.ker_rho_eq_centralizer_V] at h1
   have hpos : 0 < Nat.card ↥(X ⊓ h.rho.ker) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)
@@ -80,7 +83,7 @@ theorem NS_normal : (oddOrderSubgroup (⊤ : Subgroup H) ⊔ elemBaumannIn 2 R).
   refine Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp fun x _ => ?_)
   obtain ⟨n, hn, r, hr, rfl⟩ := h.exists_mul_odd_R x
   refine Subgroup.mul_mem _ (Subgroup.le_normalizer (Subgroup.mem_sup_left hn)) ?_
-  exact mem_normalizer_sup' (normal_le_normalizer' hNn R hr) (hSn hr)
+  exact conj_sup_mem (normal_le_normalizer' hNn R hr) (hSn hr)
 
 end WreathHyp
 
@@ -125,7 +128,7 @@ theorem internal_S3_wreath_transfer (h : WreathHyp R M V W F I Pm) :
   obtain ⟨hPS, hE, hsyl⟩ := h.baumann_apply ht
   obtain ⟨hsylC, hsylS⟩ := hsyl h.sylow_centralizer_V
   have hO2 : blockQ (oddOrderSubgroup (⊤ : Subgroup H)) ≤ elemBaumannIn 2 R := by
-    rw [blockQ_eq_map]
+    rw [HardMathSupport.Curtis.Proving.blockQ_eq_map]
     exact hPS
   refine ⟨t, ?_⟩
   exact

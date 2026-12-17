@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PrimeComplementCore
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -71,7 +72,7 @@ theorem le_normalizer_component_of_isPerfect {p : ℕ} [Fact p.Prime] (hp2 : p �
   swap
   ·
     push Not at h
-    exact fun z _ => mem_normalizer_of_conj_map_le (h _ (hconj z hL)).le
+    exact fun z _ => mem_normalizer_of_map_conj_le (h _ (hconj z hL)).le
   obtain ⟨L', hL', hne'⟩ := h
   have hperm : ∀ (g : X) (K : Subgroup X), (K = L ∨ K = L') →
       K.map (MulAut.conj g).toMonoidHom = L ∨ K.map (MulAut.conj g).toMonoidHom = L' := by
@@ -215,16 +216,11 @@ theorem le_layer_sup_centralizer_of_isPerfect {p : ℕ} [Fact p.Prime] (hp2 : p 
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mul_mem _
     (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb))) (Subgroup.mem_sup_right heC)
 
-private theorem normal_centralizer_layer (X : Type*) [Group X] :
-    (Subgroup.centralizer (CFSG.layer X : Set X)).Normal :=
-  have : (CFSG.layer X).Characteristic := CFSG.LocalCores.layer_characteristic
-  Subgroup.normal_centralizer
-
 theorem primeComplementCore_centralizer_layer_eq_bot {p : ℕ} [Fact p.Prime] {X : Type*}
     [Group X] [Finite X] (hcore : primeComplementCore (G := X) p = ⊥) :
     primeComplementCore (G := Subgroup.centralizer (CFSG.layer X : Set X)) p = ⊥ :=
   cfsg_subnormal_primeComplementCore_eq_bot p _
-    (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    (IsSubnormal.of_mathlib
       (normal_centralizer_layer X).isSubnormal) hcore
 
 theorem layer_centralizer_layer_eq_bot {X : Type*} [Group X] [Finite X] :

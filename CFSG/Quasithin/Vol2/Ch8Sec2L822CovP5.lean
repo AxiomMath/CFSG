@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovP1
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -176,20 +177,6 @@ theorem kerIn_subgroupOf_le_ker_cv {G : Type} [Group G] [Finite G] {H T M : Subg
     rw [e1, e2, ← e3]
     exact e4.symm
   exact le_ker_of_odd_index_cv θ hθ hSJ hSk hm hmp.isSylowTwoOf_pCoreOf_kerIn.2.2
-
-theorem conj_mem_commutator_cv {G : Type} [Group G] {K : Subgroup G} {h : G}
-    (hK : ∀ a ∈ K, h * a * h⁻¹ ∈ K) (x : G) (hx : x ∈ ⁅K, K⁆) : h * x * h⁻¹ ∈ ⁅K, K⁆ := by
-  have hle : ⁅K, K⁆ ≤ (⁅K, K⁆).comap (MulAut.conj h).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    change h * ⁅a, b⁆ * h⁻¹ ∈ ⁅K, K⁆
-    have e : h * ⁅a, b⁆ * h⁻¹ = ⁅h * a * h⁻¹, h * b * h⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (hK a ha) (hK b hb)
-  exact hle hx
 
 theorem isPerfect_twoResidual_of_perm5_cv {G : Type} [Group G] [Finite G] {H T M : Subgroup G}
     (hmp : CFSG.Quasithin.MinParabolic H T M) (θ : ↥H →* Equiv.Perm (Fin 5))

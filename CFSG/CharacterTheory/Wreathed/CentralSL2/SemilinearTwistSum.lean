@@ -41,7 +41,7 @@ theorem liesAbove_fieldTwist {ξ : SemilinearExtension F b m hm heven Sigma hSig
     (hξ : ξ ∈ BlocksIrr (SemilinearExtension F b m hm heven Sigma hSigma))
     (θ : CentralExtension F b m hm heven → ℂ) (σ : Sigma) :
     liesAbove hSigma ξ (fieldTwist hSigma σ θ) ↔ liesAbove hSigma ξ θ := by
-  have hclass := classFunction_of_blocksIrr hξ
+  have hclass := blocksIrr_classFunction hξ
   have hinv : (fun g => ξ (SemidirectProduct.inl g)) ∘
       (fieldAction F b m hm heven Sigma hSigma σ⁻¹) = fun g => ξ (SemidirectProduct.inl g) := by
     funext g

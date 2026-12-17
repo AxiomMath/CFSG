@@ -31,13 +31,8 @@ private theorem e6exit_entrywiseFrobGL_baseChange
     congr 1
     rw [← hK]
     simp [Nat.card_eq_fintype_card]
-  rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+  rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
-
-private theorem e6exit_congr_symm_congr {R C : Type*} [Group R] [Group C]
-    (e : R ≃* C) (f : MulAut R) : MulAut.congr e.symm (MulAut.congr e f) = f := by
-  ext x
-  simp [MulAut.congr, MulEquiv.trans_apply]
 
 
 theorem e6BigToralExit_of (h : E6LangTorusExit) : E6BigToralExit := by
@@ -84,7 +79,7 @@ theorem e6BigToralExit_of (h : E6LangTorusExit) : E6BigToralExit := by
     obtain ⟨g, hg, a, hga⟩ := xK.2
     have hsub : ((TableBExc.E6Three.hatGroup Tag.E6 K).subtype xK : ModGL Tag.E6 K) =
         g * rootDiagUnit Tag.E6 a := hga
-    rw [hsub, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hsub, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (CFSG.LieType.Chevalley.baseChangeGL_mem_adjointGroup (algebraMap K Ω) hg)
       (CFSG.RankThree.Classical2.torusGroup_le_adjointGroup_E6 (rootDiagUnit_mem_torusGroup _))
   have hAfixed : ∀ x ∈ AΩ, entrywiseFrobGL Tag.E6 Ω 2 n x = x := by
@@ -126,10 +121,10 @@ theorem e6BigToralExit_of (h : E6LangTorusExit) : E6BigToralExit := by
     exact Subgroup.mem_comap.2 (Subgroup.mem_map.2 ⟨φb, hφbE, hwb.symm⟩)
   have hwdeq : MulAut.congr ρ.symm (TableBExc.E6Three.hatAut Tag.E6 K wd) = φd := by
     rw [hwd]
-    exact e6exit_congr_symm_congr ρ φd
+    exact congr_symm_congr ρ φd
   have hwbeq : MulAut.congr ρ.symm (TableBExc.E6Three.hatAut Tag.E6 K wb) = φb := by
     rw [hwb]
-    exact e6exit_congr_symm_congr ρ φb
+    exact congr_symm_congr ρ φb
   refine h G L J A d b n K hn hK h3 hS θ' wd wb ?_ ?_ w g0 hg0 hg0F ?_
   · rw [hwdeq]
     exact hφdInd

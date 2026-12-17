@@ -10,6 +10,12 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Lift
 import CFSG.RankThree.PartTwo.Sec13.Item136E
 import CFSG.RankThree.PartTwo.Sec13.Item137Delta
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -20,7 +26,7 @@ open CFSG.RankThree.PartTwo.Sec13 (omegaA lBarA)
 open CFSG.RankThree.PartTwo.Sec4
 open CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank
 open CFSG.Assembly.RankThreeEven (projImage)
-open KS128NotHJTC (false_of_commute_irreducible isPGroup_zpowers_of_pow_three)
+open KS128NotHJTC (false_of_commute_irreducible)
 open Matrix
 
 variable {G : Type} [Group G] [Finite G]
@@ -53,7 +59,7 @@ theorem exists_heis_trans {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt
   have : Group.IsPerfect (projImage (slPi π 3 (p ^ f) 𝕂)) :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
   have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv e (center_projImage_eq_bot hF hq)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (center_projImage_eq_bot hF hq)
   set cb : K ⧸ aschbacherSolvableCore 3 K :=
     QuotientGroup.mk' (aschbacherSolvableCore 3 K) ⟨c, hcK⟩ with hcbdef
   obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.mp (e cb).2
@@ -62,7 +68,7 @@ theorem exists_heis_trans {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt
   have hcb1 : cb ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (isPGroup_zpowers_of_pow_three hc'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
       (by rw [map_one]; exact h1)
     exact hc1 (congrArg Subtype.val h2)
   have hsH : s ∈ glPi π 3 (p ^ f) 𝕂 := slPi_le_glPi hπ hs
@@ -81,7 +87,7 @@ theorem exists_heis_trans {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt
     rw [hσdef, hcbdef, QuotientGroup.mk'_apply, Sec4.thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, hxc, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hxc, mul_inv_cancel_right]
   have h1 := hact' cb
   rw [hfix, ← hse] at h1
   have hysZ : y * s * y⁻¹ * s⁻¹ ∈ StatedScalars (Fin 3) 𝕂 := by
@@ -201,10 +207,10 @@ theorem exists_heis_trans {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt
   have hx₂3 : x₂ ^ 3 = 1 := by
     apply e.injective
     apply Subtype.ext
-    rw [map_pow, Subgroup.coe_pow, he₂, ← map_pow, conj_pow, cycThree_pow_three, mul_one,
+    rw [map_pow, Subgroup.coe_pow, he₂, ← map_pow, conj_pow, Sec13.RonanItem137PGL.cycThree_cube, mul_one,
       mul_inv_cancel, map_one, map_one, Subgroup.coe_one]
   have hFab : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers cb ⊔ Subgroup.zpowers x₂) :=
-    Sec13.isElemAbelian_zpowers_sup hcb3 hx₂3 hcomm12
+    Hering129C.isElemAbelian_zpowers_sup_three hcb3 hx₂3 hcomm12
   have hF9 : Nat.card (Subgroup.zpowers cb ⊔ Subgroup.zpowers x₂ : Subgroup _) = 9 :=
     card_zpowers_sup_zpowers hx₂3 (orderOf_eq_prime hcb3 hcb1) hx₂n hcomm12.symm
   have key := transitive_of_normal_form hF hq
@@ -231,7 +237,7 @@ theorem exists_lift_trans {K : Subgroup G} {c : G} (hcK : c ∈ K) (hc3 : c ^ 3 
   have hFbp : IsPGroup 3 Fb := fun x => ⟨1, Subtype.ext (by simpa using hFb.2 x x.2)⟩
   obtain ⟨S, hcS, -, hS3, hSF⟩ := Sec13.exists_isPGroup_le_map_eq (M := ⊤) hFbp
     (by rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; exact le_top)
-    (isPGroup_zpowers_of_pow_three hc'3) le_top
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc'3) le_top
     (by rw [MonoidHom.map_zpowers]; exact Subgroup.zpowers_le.mpr hcFb)
   have hinj := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hS3
   have hSab : CFSG.Assembly.IsElemAbelian 3 S :=
@@ -239,7 +245,7 @@ theorem exists_lift_trans {K : Subgroup G} {c : G} (hcK : c ∈ K) (hc3 : c ^ 3 
   have hS9 : Nat.card S = 9 := by rw [← Sec13.card_map_eq_of_injOn π hinj, hSF, hFb9]
   have hN := Sec13.normalizer_map_mk_eq hS3
   rw [hSF] at hN
-  refine ⟨S.map K.subtype, Subgroup.map_subtype_le S, Sec13.isElemAbelian_map hSab K.subtype,
+  refine ⟨S.map K.subtype, Subgroup.map_subtype_le S, Quasithin.H.ZTrans.isElemAbelian_map_hom hSab K.subtype,
     by rw [Subgroup.card_map_of_injective K.subtype_injective, hS9],
     ⟨c', hcS (Subgroup.mem_zpowers c'), rfl⟩, ?_⟩
   rintro _ ⟨s₁, hs₁, rfl⟩ hs₁1 _ ⟨s₂, hs₂, rfl⟩ hs₂1
@@ -251,7 +257,7 @@ theorem exists_lift_trans {K : Subgroup G} {c : G} (hcK : c ∈ K) (hc3 : c ^ 3 
     (π s₂) (hSF ▸ Subgroup.mem_map_of_mem π hs₂) (hne s₂ hs₂ hs₂1)
   rw [hN] at hnb
   obtain ⟨n, hn, rfl⟩ := hnb
-  refine ⟨n, n.2, Sec13.mem_normalizer_map_subtype hn, ?_⟩
+  refine ⟨n, n.2, Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn, ?_⟩
   have hns : n * s₁ * n⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hn s₁).mp hs₁
   have := hinj hns hs₂ (by rw [map_mul, map_mul, map_inv]; exact hnbe)
   simpa using congrArg Subtype.val this

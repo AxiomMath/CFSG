@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec5One
 public import CFSG.CGT.Timmesfeld75.BenderWC
 public import CFSG.Timmesfeld.Bridge.Asc72Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -104,7 +105,7 @@ theorem dihedral_even_central_mem {S : Set G} {x y : G} (hx : x ∈ S) (hy : y �
   have hzinv : ((x * y) ^ m)⁻¹ = (x * y) ^ m := inv_eq_of_mul_eq_one_right hzz
   have hxz : x * (x * y) ^ m = (x * y) ^ m * x := by
     have h1 : x * (x * y) ^ m * x⁻¹ = (x * y) ^ m := by
-      rw [← conj_pow, left_invol_inverts hxx hyy, inv_pow, hzinv]
+      rw [← conj_pow, dihedral_conj hxx hyy, inv_pow, hzinv]
     exact mul_inv_eq_iff_eq_mul.1 h1
   have hxw : x * (x * y) = y := by rw [← mul_assoc, hxx, one_mul]
   have hyz : y * (x * y) ^ m = (x * y) ^ m * y := by
@@ -120,7 +121,7 @@ theorem dihedral_even_central_mem {S : Set G} {x y : G} (hx : x ∈ S) (hy : y �
   refine ⟨(x * y) ^ m, hzz, pow_ne_one_of_lt_orderOf hm0.ne' (by omega), hxz, hyz, ?_⟩
   rcases Nat.even_or_odd m with ⟨k, hk⟩ | ⟨k, hk⟩
   · have hx' : x * (x * y) ^ m = ((x * y) ^ k)⁻¹ * x * (x * y) ^ k := by
-      rw [inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hxx hyy) k,
+      rw [inv_pow_mul_mul_pow_of_inverts (dihedral_conj hxx hyy) k,
         show 2 * k = m by omega, hzinv, hxz]
     have hy' : y * (x * y) ^ m = ((x * y) ^ k)⁻¹ * y * (x * y) ^ k := by
       rw [inv_pow_mul_mul_pow_of_inverts (right_invol_inverts hxx hyy) k,
@@ -138,7 +139,7 @@ theorem dihedral_even_central_mem {S : Set G} {x y : G} (hx : x ∈ S) (hy : y �
         _ = (x * y) * ((x * y) ^ m * y) := by rw [hyz]
         _ = (x * y) * (x * y) ^ m * y := (mul_assoc _ _ _).symm
     have hy' : y * (x * y) ^ m = ((x * y) ^ (k + 1))⁻¹ * x * (x * y) ^ (k + 1) := by
-      have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hxx hyy) (k + 1)
+      have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hxx hyy) (k + 1)
       calc y * (x * y) ^ m = (x * y)⁻¹ * x * (x * y) ^ m := by rw [← invol_eq_inv_mul_mul hyy]
         _ = (x * y)⁻¹ * ((x * y) ^ m * x) := by rw [mul_assoc, hxz]
         _ = (x * y)⁻¹ * (x * y) ^ m * x := (mul_assoc _ _ _).symm
@@ -152,7 +153,7 @@ omit [Finite G] in
 theorem mul_self_eq_one_of_mem_eqE (hT : IsWC T) {e : G} (he : e ∈ eqE T (normIn T T₁)) :
     e * e = 1 := by
   obtain ⟨g, t, htT, -, rfl⟩ := he
-  have htt : t * t = 1 := elemAbelian_mul_self hT.1 htT
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 htT
   calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
     _ = 1 := by rw [htt]; group
 
@@ -278,7 +279,7 @@ theorem secA_ne_normIn (hTO : CFSG.Timmesfeld.Bridge.Asc72.TheoremOne) (hBW : Be
   intro hA
   have hs₁ := hP.sec3_conj hS (Subgroup.one_mem (Subgroup.normalizer (T : Set G)))
   rw [conjSubgroup_one] at hs₁
-  obtain ⟨t₀, ht₀T, ht₀M⟩ := IsConcreteLE.not_le_iff_exists.1 hs₁.not_le_cfgM
+  obtain ⟨t₀, ht₀T, ht₀M⟩ := not_le_iff_exists_mem_notMem.1 hs₁.not_le_cfgM
   have ht₀L : t₀ ∉ normIn T T₁ := fun h => ht₀M (Cfg.normIn_le_cfgM_left T T₁ h)
   have ht₀1 : t₀ ≠ 1 := fun h => ht₀L (h ▸ (normIn T T₁).one_mem)
   have hE := eqE_eq_isConj hA hP hS ht₀T ht₀L

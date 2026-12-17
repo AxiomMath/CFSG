@@ -13,9 +13,6 @@ open scoped MatrixGroups
 
 variable {p f : ℕ} {F : Type} [Field F]
 
-theorem glAut_refl_apply (k : GL (Fin 4) F) : glAut (RingEquiv.refl F) k = k :=
-  Units.ext rfl
-
 theorem norm_eq_one_of_sq (h : UnitaryFieldData p f F) {A : Matrix (Fin 4) (Fin 4) F}
     (hAu : cT h A * A = 1) {c : F} (hAA : A * A = c • 1) : h.norm c = 1 := by
   have h1 : cT h (A * A) * (A * A) = 1 := by
@@ -52,7 +49,7 @@ theorem classify_diag (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (hq4 : p ^ f 
   obtain ⟨l, hl0, hlc⟩ := exists_sq_eq_of_norm_eq_one h hp2 hcN
   have hlN : h.norm l = 1 ∨ h.norm l = -1 := by
     have h1 : h.norm l * h.norm l = 1 := by
-      rw [← norm_mul_eq', ← pow_two, hlc, hcN]
+      rw [← ClassicalGroups.UnitaryFlag.norm_mul_eq, ← pow_two, hlc, hcN]
     exact mul_self_eq_one_iff.mp h1
   set Bm : Matrix (Fin 4) (Fin 4) F := l⁻¹ • Ar with hBm
   have hBB : Bm * Bm = 1 := by

@@ -109,7 +109,7 @@ theorem Env31.exists_conj_z (hG : C3Hyp G) (E : Env31 x y K T f z) {p : G} (hpP 
         = kb⁻¹ * (kb * QuotientGroup.mk (⟨p, hpP.2⟩ : ↥K) * kb⁻¹) * kb := by rw [hcase']
       _ = QuotientGroup.mk (⟨p, hpP.2⟩ : ↥K) := by group
   have hmod : (k₀ * z * k₀⁻¹)⁻¹ * p ∈ pPrimeCoreOf 2 K := by
-    refine Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem (K.mul_mem (K.mul_mem hk₀
+    refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem (K.mul_mem (K.mul_mem hk₀
       E.hzP.2) (K.inv_mem hk₀))) hpP.2, ?_⟩
     exact QuotientGroup.eq.1 himg
   have hkz2 : orderOf (k₀ * z * k₀⁻¹) = 2 := by
@@ -118,7 +118,7 @@ theorem Env31.exists_conj_z (hG : C3Hyp G) (E : Env31 x y K T f z) {p : G} (hpP 
     simpa [MulAut.conj_apply] using this
   obtain ⟨o, ho, hoz⟩ := PumpLift.exists_conj_of_involutions_mod_odd (M := K)
     (K.mul_mem (K.mul_mem hk₀ E.hzP.2) (K.inv_mem hk₀)) hpP.2 hkz2 hp2 hmod
-  have hoK : o ∈ K := TwoThin.pPrimeCoreOf_le K ho
+  have hoK : o ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho
   refine ⟨o * k₀, K.mul_mem hoK hk₀, ?_⟩
   calc o * k₀ * z * (o * k₀)⁻¹ = o * (k₀ * z * k₀⁻¹) * o⁻¹ := by group
     _ = p := hoz

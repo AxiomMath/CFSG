@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtA128LinMain
 public import CFSG.RankThree.PartTwo.Sec13.K135GL12Core
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,7 +105,7 @@ private theorem gl12k_count {d : ℕ} (l : Fin d → ZMod 2) :
         by_contra hcon
         push Not at hcon
         exact hl (funext hcon)
-      have hli : l i = 1 := (zmod_two_cases _).resolve_left hi
+      have hli : l i = 1 := (zmod2_cases _).resolve_left hi
       have hd : 0 < d := lt_of_le_of_lt (Nat.zero_le _) i.isLt
       have he : l ⬝ᵥ (Pi.single i 1 : Fin d → ZMod 2) = 1 := by
         rw [dotProduct_single, hli, mul_one]
@@ -114,7 +115,7 @@ private theorem gl12k_count {d : ℕ} (l : Fin d → ZMod 2) :
         · intro x hx
           simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
           rw [dotProduct_add, he]
-          rcases zmod_two_cases (l ⬝ᵥ x) with h | h
+          rcases zmod2_cases (l ⬝ᵥ x) with h | h
           · exact absurd h hx
           · rw [h]
             decide
@@ -288,7 +289,7 @@ theorem gl12_n_le_eight_of_elemAbelian_two_aux {S X : Type} [Group S] [Group X] 
     refine ⟨?_, ?_⟩
     · simp [R, g, ofAdd_zero, Module.End.one_eq_id]
     · intro x y
-      simp [R, g, ofAdd_add, Matrix.toLin'_mul, Module.End.mul_eq_comp]
+      simp [R, g, ofAdd_add, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
   have hfix : ∀ x : Fin 5 → ZMod 2, x ≠ 0 →
       Module.finrank (ZMod 3) (LinearMap.ker (R x - 1)) ≤ 4 := by
     intro x hx

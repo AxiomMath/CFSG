@@ -33,7 +33,7 @@ theorem gl83GenericU3Plane_of_class {G : Type} [Group G] [Finite G] (hS : Settin
   have hL42 := u3_lemma42 hS hclass hSpor hc hfus
   have h47 := u3_cor47 hS hD1 hU0 hc
   have h46 := u3_cor46 hS hD1 hU0 hc hL42
-  have hnorm := u3_normal_core hS hD1 hU0 hInn hWC h123 hc hfus
+  have hnorm := u3_normal_core_proof hS hD1 hU0 hInn hWC h123 hc hfus
   have h43 := u3_lemma43 hS hD1 hU0 hc hnorm
   have hcov := u3_cover hS hD1 hU0 hInn hWC hc hfus hL42
   have hrk3 := u3_rank3_absorb hS hD1 hU0 hc

@@ -26,7 +26,7 @@ theorem card_barOf_V_eq_two_or_four_le :
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hne : Nat.card (barOf V H V) ≠ 1 := by
     intro h1
-    obtain ⟨d, hdV, hdW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+    obtain ⟨d, hdV, hdW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
     have hdH : d ∈ H := hc.V_le_H hdV
     have hd1 : piBar V H ⟨d, hdH⟩ ≠ 1 := fun h => hdW ((piBar_eq_one_iff _).1 h)
     have hdm : piBar V H ⟨d, hdH⟩ ∈ barOf V H V := mem_barOf_iff.mpr ⟨_, hdV, rfl⟩
@@ -64,7 +64,7 @@ theorem sup_eq_H_of_noncommute
     set S : Subgroup G := inSubgroup (pCore 2) H ⊓ K with hS
     have hSK : S ≤ K := inf_le_right
     have hSn : K ≤ Subgroup.normalizer (S : Set G) := fun k hk =>
-      mem_normalizer_inf ((inSubgroup_pCore_two H).2.2 (hKH hk)) (Subgroup.le_normalizer hk)
+      ABGLocalTools.mem_normalizer_inf ((inSubgroup_pCore_two H).2.2 (hKH hk)) (Subgroup.le_normalizer hk)
     have hS2 : IsPGroup 2 S := (inSubgroup_pCore_two H).1.to_le inf_le_left
     have hSO : S ≤ inSubgroup (pCore 2) K := le_inSubgroup_pCore hSK hSn hS2
     intro hbot
@@ -86,7 +86,7 @@ theorem sup_eq_H_of_noncommute
   have hVH := hc.V_le_H
   have hUH : conjSubgroup (e' : G) V ≤ H := conjSubgroup_le_of_le_of_mem hVH e'.2
   have hW2 : IsPGroup 2 (wOf V H) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian
+    Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian
   have h2g : IsPGroup 2 ↥(V ⊔ conjSubgroup (e' : G) V ⊔ wOf V H) :=
     hVVe.to_sup_of_normal_right' hW2 (fun k hk => H_le_normalizer_wOf V H (sup_le hVH hUH hk))
   have hcomm := hc.commute_of_isPGroup_sup_wOf e'.2 h2g

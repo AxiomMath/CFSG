@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
 public import CFSG.Quasithin.EmptyFaithful.S151cTwoBl
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -32,7 +34,7 @@ private theorem blocks_eq_pair_OrbI151c {I : Finset (Subgroup (MulAut V))}
   exact hI.ne_bot L' hL' h3.symm
 
 open Classical in
-private theorem commV_pair_OrbI151c (h : Setting151c X Tb Xc) {I : Finset (Subgroup (MulAut V))}
+public theorem commV_pair_OrbI151c (h : Setting151c X Tb Xc) {I : Finset (Subgroup (MulAut V))}
     (hI : IsBlocks216 (Jhat X) I) {L₁ L₂ : Subgroup (MulAut V)} (h1 : L₁ ∈ I) (h2 : L₂ ∈ I)
     (hne : L₂ ≠ L₁) (hJ : Jhat X = L₁ ⊔ L₂) (hfix : fixV (Jhat X) = ⊥) :
     commV L₁ ⊓ commV L₂ = ⊥ ∧ commV L₁ ⊔ commV L₂ = ⊤ := by
@@ -53,59 +55,14 @@ private theorem commV_pair_OrbI151c (h : Setting151c X Tb Xc) {I : Finset (Subgr
       rw [hJ]
       exact commV_sup_le151c L₁ L₂
     rw [eq_top_iff, ← hcomm]
-    exact (commV_mono216 hFJ).trans hle
+    exact (H13.Mat.commV_mono_mat hFJ).trans hle
 
 omit [Finite V] in
-private theorem nonempty_equiv_conjBy_OrbI151c {L L' : Subgroup (MulAut V)} {x : MulAut V}
+public theorem nonempty_equiv_conjBy_OrbI151c {L L' : Subgroup (MulAut V)} {x : MulAut V}
     (e : conjBy x L = L') : Nonempty (↥L ≃* ↥L') := by
   subst e
   exact ⟨Subgroup.equivMapOfInjective L (MulAut.conj x).toMonoidHom (MulAut.conj x).injective⟩
 
-
-private theorem card_le_three_OrbI151c {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    (hexp : ∀ g : G, g ^ 3 = 1) : Nat.card G ≤ 3 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := G)
-  have h3 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one (hexp g)
-  rw [hg] at h3
-  exact Nat.le_of_dvd (by norm_num) h3
-
-omit [CommGroup V] [Finite V] in
-private theorem not_isCyclic_of_four_cubes_OrbI151c {C : Type*} [Group C] [Finite C] {α β : C}
-    (hα : α ^ 3 = 1) (hβ : β ^ 3 = 1) (h1 : α ≠ 1) (h2 : β ≠ 1) (h3 : β ≠ α) (h4 : β ≠ α⁻¹) :
-    ¬ IsCyclic C := by
-  classical
-  intro hcyc
-  have : Fintype C := Fintype.ofFinite C
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 3) (by norm_num)
-  have hα3 : α⁻¹ ^ 3 = 1 := by rw [inv_pow, hα, inv_one]
-  have hαinv : α⁻¹ ≠ α := by
-    intro h
-    apply h1
-    have h5 : α * α = 1 := by
-      nth_rewrite 1 [← h]
-      exact inv_mul_cancel α
-    have h6 : α ^ 3 = α := by rw [pow_succ, pow_two, h5, one_mul]
-    rw [← h6]
-    exact hα
-  have e1 : (1 : C) ≠ α := h1.symm
-  have e2 : (1 : C) ≠ α⁻¹ := fun h => h1 (inv_eq_one.mp h.symm)
-  have e3 : (1 : C) ≠ β := h2.symm
-  have e4 : α ≠ α⁻¹ := hαinv.symm
-  have e5 : α ≠ β := h3.symm
-  have e6 : α⁻¹ ≠ β := h4.symm
-  have hsub : ({1, α, α⁻¹, β} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 3 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with h | h | h | h <;> rw [h]
-    · exact one_pow 3
-    · exact hα
-    · exact hα3
-    · exact hβ
-  have hcard : ({1, α, α⁻¹, β} : Finset C).card = 4 := by
-    simp [Finset.card_insert_of_notMem, e1, e2, e3, e4, e5, e6]
-  have := Finset.card_le_card hsub
-  omega
 
 private theorem d3_cube_mul_OrbI151c : ∀ a b : DihedralGroup 3, a * a * a = 1 → b * b * b = 1 →
     (a * b) * (a * b) * (a * b) = 1 := by
@@ -163,7 +120,7 @@ private theorem not_isCyclic_fittingOf_D33_OrbI151c {W : Type*} [CommGroup W] [F
     decide
   have hαF : (α₀ : MulAut W) ∈ fittingOf Y := hNF (hmemN α₀ hα3)
   have hβF : (β₀ : MulAut W) ∈ fittingOf Y := hNF (hmemN β₀ hβ3)
-  refine not_isCyclic_of_four_cubes_OrbI151c (C := ↥(fittingOf Y))
+  refine not_isCyclic_of_four_cubes (C := ↥(fittingOf Y))
     (α := ⟨(α₀ : MulAut W), hαF⟩) (β := ⟨(β₀ : MulAut W), hβF⟩) ?_ ?_ ?_ ?_ ?_ ?_ hcyc
   · exact Subtype.ext (by simpa using congrArg Subtype.val hα3)
   · exact Subtype.ext (by simpa using congrArg Subtype.val hβ3)
@@ -197,16 +154,16 @@ private theorem dihedral_shapes_OrbI151c {W : Type*} [CommGroup W] [Finite W]
   · exact Or.inl h1
   · exact Or.inr h2
   · exfalso
-    have := card_le_three_OrbI151c (G := ↥(fittingOf Y))
+    have := card_le_three_OrbI151c (C := ↥(fittingOf Y))
       (fun g => Subtype.ext (hE.2 (g : MulAut W) g.2))
     omega
   · exfalso
-    have := card_le_three_OrbI151c (G := ↥(fittingOf Y))
+    have := card_le_three_OrbI151c (C := ↥(fittingOf Y))
       (fun g => Subtype.ext (hexp (g : MulAut W) g.2))
     omega
   · exact absurd hcyc (not_isCyclic_fittingOf_D33_OrbI151c e)
   · exfalso
-    have := card_le_three_OrbI151c (G := ↥(fittingOf Y))
+    have := card_le_three_OrbI151c (C := ↥(fittingOf Y))
       (fun g => Subtype.ext (hE.2 (g : MulAut W) g.2))
     omega
 
@@ -297,7 +254,7 @@ private theorem pow_four_comm_of_normalizes_OrbI151c {G : Type*} [Group G] {p : 
   exact (Commute.pow_right (show Commute (x ^ 4) _ from hcomm) k).eq
 
 omit [Finite V] in
-private theorem conjAut_eq_conjBy_OrbI151c (g : MulAut V) (A : Subgroup (MulAut V)) :
+public theorem conjAut_eq_conjBy_OrbI151c (g : MulAut V) (A : Subgroup (MulAut V)) :
     B1.conjAut g A = conjBy g A := by
   ext x
   rw [B1.mem_conjAut, mem_conjBy_iff]
@@ -443,7 +400,7 @@ private theorem false_of_rk_two_OrbI151c (h : Setting151c X Tb Xc)
       (hcv L₂) with hXeq | ⟨t', -, -, -, hc1, hc2, hXeq⟩
   · obtain ⟨τ, hτ, hτe⟩ := exists_swap_of_orbit_two h hne hx₂ e₂ horb
     have hτX : τ ∈ L₁ ⊔ L₂ := hXeq ▸ h.syl.1 hτ
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute216 hcomm hτX
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hτX
     have hb1 : conjBy b L₁ = L₁ := conjBy_eq_self_of_commute fun l hl => (hcomm l hl b hb).symm
     have hab : conjBy (a * b) L₁ = L₁ := by
       rw [← conjBy_conjBy, hb1]
@@ -666,7 +623,7 @@ private theorem noInvol_p3_OrbI151c {L₁ L₂ : Subgroup (MulAut V)} (hLinf : L
   have hza₁ : z * a₁ = a₁ * z := (hz1 _ ha₁L ha₁p).symm
   have hza₂ : z * a₂ = a₂ * z := (hz2 _ ha₂L ha₂p).symm
   obtain ⟨hn1, -⟩ := normalizes_of_commute_OrbI151c hLinf hne hx₂ e₂ horb hz ha₁L ha₁1 hza₁
-  obtain ⟨l₁, hl₁, l₂, hl₂, hzl⟩ := mem_sup_of_commute216 hcomm (hstab z hz hn1)
+  obtain ⟨l₁, hl₁, l₂, hl₂, hzl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hstab z hz hn1)
   have hl₁a : l₁ * a₁ = a₁ * l₁ := by
     have h1 : l₁ * l₂ * a₁ = a₁ * (l₁ * l₂) := by rw [← hzl]; exact hza₁
     have h2 : a₁ * l₂ = l₂ * a₁ := hcomm _ ha₁L l₂ hl₂
@@ -755,10 +712,10 @@ private theorem fix_of_commute_D5_OrbI151c (h : Setting151c X Tb Xc) {r : ℚ}
   set K : Subgroup ↥(commV L) := fixV (Subgroup.zpowers ρ) with hK
   have hKinv : ∀ g ∈ Subgroup.zpowers a', ∀ b ∈ K, g b ∈ K := by
     intro g hg b hb
-    have hρb : ρ b = b := mem_fixV_zpowers_iff.mp hb
+    have hρb : ρ b = b := mem_fixV_zpowers_iff_apply.mp hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     have hcg : ρ * a' ^ n = a' ^ n * ρ := (Commute.zpow_right (show Commute ρ a' from hρa) n).eq
-    refine mem_fixV_zpowers_iff.mpr ?_
+    refine mem_fixV_zpowers_iff_apply.mpr ?_
     calc ρ ((a' ^ n) b) = (ρ * a' ^ n) b := rfl
       _ = (a' ^ n * ρ) b := by rw [hcg]
       _ = (a' ^ n) (ρ b) := rfl
@@ -766,9 +723,9 @@ private theorem fix_of_commute_D5_OrbI151c (h : Setting151c X Tb Xc) {r : ℚ}
   have hmod := card_invariant_modEq hP5 hfixP hKinv
   have hKne : K ≠ ⊥ := by
     have hρ2 : IsPGroup 2 (Subgroup.zpowers ρ) :=
-      (isElemAbelian2_zpowers151c (s := ρ) (by rw [pow_two]; exact hρρ)).isPGroup
+      (StabLat.isElemAbelian2_zpowers (a := ρ) (by rw [pow_two]; exact hρρ)).isPGroup
     have hrkpos : 0 < rk ↥(commV L) := by rw [hrk]; norm_num
-    have h0 : 0 < rk K := rk_fixV_pos_of_isPGroup_two hUsq hρ2 hrkpos
+    have h0 : 0 < rk K := SmithD321.rk_fixV_pos hUsq hρ2 hrkpos
     intro hbot
     rw [hbot, rk_bot] at h0
     exact lt_irrefl _ h0
@@ -788,7 +745,7 @@ private theorem fix_of_commute_D5_OrbI151c (h : Setting151c X Tb Xc) {r : ℚ}
     norm_num
   intro u hu
   have hmem : (⟨u, hu⟩ : ↥(commV L)) ∈ K := by rw [hKtop]; exact Subgroup.mem_top _
-  have h3 : ρ ⟨u, hu⟩ = ⟨u, hu⟩ := mem_fixV_zpowers_iff.mp hmem
+  have h3 : ρ ⟨u, hu⟩ = ⟨u, hu⟩ := mem_fixV_zpowers_iff_apply.mp hmem
   exact congrArg Subtype.val h3
 
 open Classical in

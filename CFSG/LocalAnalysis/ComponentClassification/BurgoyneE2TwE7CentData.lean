@@ -120,7 +120,7 @@ theorem sq_eq_one_of_commute_orbitGroup_two (hq : 3 ≤ D.q) (hχ : D.χ = signM
       · exact ⟨1, by funext i; fin_cases i <;> rfl⟩
     obtain ⟨i, hi⟩ := hj'
     have h := hχb _ ⟨i, hi⟩
-    rwa [rootChar_single'] at h
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
   have hb1 : b (e7Node 1) ^ 2 = 1 := by
     have h := hχb ![1, 2, 2, 3, 2, 1, 0] ⟨0, by funext i; fin_cases i <;> rfl⟩
     have h' := (rootChar_E7 b ![1, 2, 2, 3, 2, 1, 0]).symm.trans h
@@ -176,7 +176,7 @@ theorem eq_of_commute_orbitGroup_three (hq : 3 ≤ D.q) (hχ : D.χ = signMaskCh
       · exact ⟨5, by funext i; fin_cases i <;> rfl⟩
     obtain ⟨i, hi⟩ := hj'
     have h := hχb _ ⟨i, hi⟩
-    rwa [rootChar_single'] at h
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
   refine ⟨b, rfl, hb, ?_⟩
   have h := hχb ![1, 1, 1, 1, 0, 0, 0] ⟨1, by funext i; fin_cases i <;> rfl⟩
   have h' := (rootChar_E7 b ![1, 1, 1, 1, 0, 0, 0]).symm.trans h

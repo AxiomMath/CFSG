@@ -53,16 +53,16 @@ private theorem z4o_step [Finite G] {t : G} {L S V : Subgroup G} (F : Sec12Frame
       _ = q * v * q⁻¹ * (q * φ x * q⁻¹) := by group
   rw [hqq, hqx, hq x hx, mul_assoc] at h1
   have h2 : φ (x + permVec σ x) = φ 0 := by
-    rw [hφ.mul _ _ hx (isEvenVec_permVec σ hx), left_eq_mul.mp h1, hφ.map_zero]
-  exact (sec123_eq_of_add_eq_zero (hφ.inj _ _ (sec123_isEvenVec_add hx
-    (isEvenVec_permVec σ hx)) sec123_isEvenVec_zero h2)).symm
+    rw [hφ.mul _ _ hx (permVec_even σ hx), left_eq_mul.mp h1, hφ.map_zero]
+  exact (sec123_eq_of_add_eq_zero (hφ.inj _ _ (kl_even_add hx
+    (permVec_even σ hx)) kl_even_zero h2)).symm
 
 private theorem z4o_step_fix {φ : (Fin 5 → ZMod 2) → G} {B : Subgroup G}
     (hφ : SecNatCoord φ B) {q v : G} {σ : Equiv.Perm (Fin 5)} (hq : SecActs φ q σ)
     {x y : Fin 5 → ZMod 2} (hy : IsEvenVec y) (hqv : q * v * q⁻¹ = v * φ x)
     (hxy : x = y + permVec σ y) : q * (v * φ y) * q⁻¹ = v * φ y := by
   subst hxy
-  have hσy := isEvenVec_permVec σ hy
+  have hσy := permVec_even σ hy
   calc q * (v * φ y) * q⁻¹ = q * v * q⁻¹ * (q * φ y * q⁻¹) := by group
     _ = v * (φ y * (φ (permVec σ y) * φ (permVec σ y))) := by
         rw [hqv, hq y hy, hφ.mul _ _ hy hσy]; group
@@ -113,7 +113,7 @@ theorem z4o_exists_fix [Finite G] {t : G} {L S E : Subgroup G} (F : Sec12Frame t
           = q2 * (q1 * (v0 * φ y1) * q1⁻¹) * q2⁻¹ := by group
         _ = v0 * φ y1 * φ x2 := by rw [hq1v1, hq2v1]
     rw [hL, hR] at he
-    exact hφ.inj _ _ (isEvenVec_permVec _ hx2) hx2 (mul_left_cancel he)
+    exact hφ.inj _ _ (permVec_even _ hx2) hx2 (mul_left_cancel he)
   obtain ⟨y2, hy2, hy2f, hxy2⟩ := z4o_h1_two c hx2 hx2f1 hx2f
   have hv2 : v0 * φ y1 * φ y2 ∈ secV t S L E := mul_mem hv1 (hBV (hφ.mem _ hy2))
   refine ⟨v0 * φ y1 * φ y2, hv2,
@@ -156,7 +156,7 @@ theorem z4o_fix_unique [Finite G] {t : G} {L S E : Subgroup G} (F : Sec12Frame t
       rw [hxu]
       calc q * (v⁻¹ * w) * q⁻¹ = (q * v * q⁻¹)⁻¹ * (q * w * q⁻¹) := by group
         _ = v⁻¹ * w := by rw [h1, h2]
-    exact hφ.inj _ _ (isEvenVec_permVec σ hx) hx ((hq x hx).symm.trans h3)
+    exact hφ.inj _ _ (permVec_even σ hx) hx ((hq x hx).symm.trans h3)
   rcases z4o_fix_klein c hx (hfix _ (z4oS1_mem c) (z4oS1_apply c) (z4oS1_mul_self c))
       (hfix _ (z4oS2_mem c) (z4oS2_apply c) (z4oS2_mul_self c)) with rfl | rfl
   · left

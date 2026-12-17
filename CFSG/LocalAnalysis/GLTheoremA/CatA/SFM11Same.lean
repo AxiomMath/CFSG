@@ -1,19 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM11Arith
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.SFM11
-
-theorem cancel_same {M g d K X Y : ℕ} (hK : 0 < K) (E1 : M * g = K * X) (E2 : M * d = K * Y) :
-    X * d = Y * g := by
-  apply Nat.eq_of_mul_eq_mul_left hK
-  calc K * (X * d) = (K * X) * d := by ring
-    _ = (M * g) * d := by rw [E1]
-    _ = (M * d) * g := by ring
-    _ = (K * Y) * g := by rw [E2]
-    _ = K * (Y * g) := by ring
 
 theorem key_contra {A B d g : ℕ} (hd : 1 ≤ d) (hg : g ≤ 4) (hAB : 4 * B < A)
     (h : A * d = B * g) : False := by
@@ -44,7 +36,7 @@ theorem same_B_A3_t {M t g d : ℕ} (ht : 2 ≤ t) (hd1 : 1 ≤ d) (hg : g ≤ 4
     (E2 : M * d = t ^ 18 * ((t ^ 4 - 1) * ((t ^ 8 - 1) * (t ^ 12 - 1)))) : False := by
   have hK : 0 < t ^ 18 := pow_pos (by omega) 18
   have hW : 0 < t ^ 12 - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow (by norm_num) (by omega))
-  have h1 := cancel_same hK E1 E2
+  have h1 := core_key hK E1 E2
   have h2 : ((t ^ 6 - 1) * (t ^ 9 - 1)) * d * (t ^ 12 - 1) =
       ((t ^ 4 - 1) * (t ^ 8 - 1)) * g * (t ^ 12 - 1) := by
     calc ((t ^ 6 - 1) * (t ^ 9 - 1)) * d * (t ^ 12 - 1)
@@ -62,7 +54,7 @@ theorem same_B_U4_t {M t g d : ℕ} (ht : 2 ≤ t) (hd1 : 1 ≤ d) (hg : g ≤ 4
     (E2 : M * d = t ^ 18 * ((t ^ 4 - 1) * ((t ^ 8 - 1) * (t ^ 12 - 1)))) : False := by
   have hK : 0 < t ^ 18 := pow_pos (by omega) 18
   have hW : 0 < t ^ 12 - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow (by norm_num) (by omega))
-  have h1 := cancel_same hK E1 E2
+  have h1 := core_key hK E1 E2
   have h2 : ((t ^ 6 - 1) * (t ^ 9 + 1)) * d * (t ^ 12 - 1) =
       ((t ^ 4 - 1) * (t ^ 8 - 1)) * g * (t ^ 12 - 1) := by
     calc ((t ^ 6 - 1) * (t ^ 9 + 1)) * d * (t ^ 12 - 1)
@@ -97,7 +89,7 @@ theorem same_D_A3 {M s g d : ℕ} (hs : 2 ≤ s) (hd1 : 1 ≤ d) (hg : g ≤ 4)
   have E2' : M * d = s ^ 12 * ((x * (x + 2)) * (x * ((x * (x + 2)) * (x * (x ^ 2 + 3 * x + 3))))) := by
     rw [E2, hx2, hx4, hx6]
   have hK : 0 < s ^ 12 := pow_pos (by omega) 12
-  have h1 := cancel_same hK E1' E2'
+  have h1 := core_key hK E1' E2'
   have hK2 : 0 < x ^ 3 * ((x + 2) ^ 2 * (x ^ 2 + 3 * x + 3)) := by positivity
   have h2 : (x ^ 2 + 2 * x + 2) * d * (x ^ 3 * ((x + 2) ^ 2 * (x ^ 2 + 3 * x + 3))) =
       x * g * (x ^ 3 * ((x + 2) ^ 2 * (x ^ 2 + 3 * x + 3))) := by
@@ -128,7 +120,7 @@ theorem same_D_U4 {M s g d : ℕ} (hs : 2 ≤ s) (hd1 : 1 ≤ d) (hg : g ≤ 4)
   have E2' : M * d = s ^ 12 * ((x * (x + 2)) * (x * ((x * (x + 2)) * (x * (x ^ 2 + 3 * x + 3))))) := by
     rw [E2, hx2, hx4, hx6]
   have hK : 0 < s ^ 12 := pow_pos (by omega) 12
-  have h1 := cancel_same hK E1' E2'
+  have h1 := core_key hK E1' E2'
   have hK2 : 0 < x ^ 2 * (x + 2) ^ 2 := by positivity
   have h2 : (x * (x ^ 2 + 3 * x + 3) + 2) * (x ^ 2 + 2 * x + 2) * d * (x ^ 2 * (x + 2) ^ 2) =
       x ^ 2 * (x ^ 2 + 3 * x + 3) * g * (x ^ 2 * (x + 2) ^ 2) := by
@@ -165,7 +157,7 @@ theorem same_D2_A3 {M s g d : ℕ} (hs : 2 ≤ s) (hd1 : 1 ≤ d) (hg : g ≤ 4)
   have E2' : M * d = s ^ 12 * ((x * (x + 2) + 2) * (x * ((x * (x + 2)) * (x * (x ^ 2 + 3 * x + 3))))) := by
     rw [E2, hx41, hx2, hx4, hx6]
   have hK : 0 < s ^ 12 := pow_pos (by omega) 12
-  have h1 := cancel_same hK E1' E2'
+  have h1 := core_key hK E1' E2'
   have hK2 : 0 < x ^ 3 * (x + 2) * (x ^ 2 + 2 * x + 2) * (x ^ 2 + 3 * x + 3) := by positivity
   have h2 : (x + 2) * d * (x ^ 3 * (x + 2) * (x ^ 2 + 2 * x + 2) * (x ^ 2 + 3 * x + 3)) =
       g * (x ^ 3 * (x + 2) * (x ^ 2 + 2 * x + 2) * (x ^ 2 + 3 * x + 3)) := by
@@ -196,7 +188,7 @@ theorem same_D2_U4 {M s g d : ℕ} (hs : 2 ≤ s) (hd1 : 1 ≤ d) (hg : g ≤ 4)
   have E2' : M * d = s ^ 12 * ((x * (x + 2) + 2) * (x * ((x * (x + 2)) * (x * (x ^ 2 + 3 * x + 3))))) := by
     rw [E2, hx41, hx2, hx4, hx6]
   have hK : 0 < s ^ 12 := pow_pos (by omega) 12
-  have h1 := cancel_same hK E1' E2'
+  have h1 := core_key hK E1' E2'
   have hK2 : 0 < x ^ 2 * (x + 2) * (x ^ 2 + 2 * x + 2) := by positivity
   have h2 : (x + 2) * (x * (x ^ 2 + 3 * x + 3) + 2) * d * (x ^ 2 * (x + 2) * (x ^ 2 + 2 * x + 2)) =
       x * (x ^ 2 + 3 * x + 3) * g * (x ^ 2 * (x + 2) * (x ^ 2 + 2 * x + 2)) := by

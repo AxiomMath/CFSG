@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmbOdd
 public import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 public import CFSG.Foundations.Basic
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -127,7 +128,7 @@ theorem gmq_eq_one_of_comm [Group.IsPerfect G] (S : Sylow 2 G)
     (hz2 : ∃ n : ℕ, z ^ 2 ^ n = 1) : z = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := hz2
-  have hpow := CFSG.RankThree.PartTwo.KFacts.KS14.pow_index_eq_one_of_isPerfect
+  have hpow := pow_index_eq_one_of_central_of_perfect
     (S : Subgroup G) hS hz
   have hcop : Nat.Coprime (2 ^ n) (S : Subgroup G).index :=
     Nat.Coprime.pow_left n ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr S.not_dvd_index)

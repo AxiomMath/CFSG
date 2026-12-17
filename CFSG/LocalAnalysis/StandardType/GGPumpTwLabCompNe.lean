@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGPumpTwLabDefs
 import CFSG.LocalAnalysis.StandardType.GGTPNThmULabel
 public import CFSG.LocalAnalysis.StandardType.GGTCJDatum
 import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVQuot
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -118,7 +120,7 @@ theorem ggPumpTwLabAt_of_component_exclusion
         (Subtype.ext h))⟩
   have : Finite R := hP.1
   have : IsSimpleGroup R := (hP.2 hna).1
-  have hcen : Subgroup.center R = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hcen : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hφ3 : φ ^ 3 = 1 := by
     ext r
     obtain ⟨l, rfl⟩ := hψ r
@@ -128,9 +130,9 @@ theorem ggPumpTwLabAt_of_component_exclusion
     rw [hφind l, hφind (e l), hφind (e (e l)), he]
   have hJlab' : GGPumpTwJLab f (↥(J.map ψ) ⧸ Subgroup.center ↥(J.map ψ)) := by
     rcases hJlab with ⟨h3, hU⟩ | ⟨h3, hA⟩ | hD
-    · exact Or.inl ⟨h3, ggHasLabel_of_mulEquiv eJ hU⟩
-    · exact Or.inr (Or.inl ⟨h3, ggHasLabel_of_mulEquiv eJ hA⟩)
-    · exact Or.inr (Or.inr (ggHasLabel_of_mulEquiv eJ hD))
+    · exact Or.inl ⟨h3, ggTP_hasLabel_of_mulEquiv eJ hU⟩
+    · exact Or.inr (Or.inl ⟨h3, ggTP_hasLabel_of_mulEquiv eJ hA⟩)
+    · exact Or.inr (Or.inr (ggTP_hasLabel_of_mulEquiv eJ hD))
   exact False.elim (h R hcen φ ((hP.2 hna).2 φ hφI) hφ3 (J.map ψ) hJb f hJlab')
 
 end CFSG.StandardType

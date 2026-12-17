@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S8Final
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9HConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9HSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9HUniq
+import Certificates.Kernel.TwoHSLe4.S9Glue
 
 public section
 
@@ -216,7 +217,7 @@ theorem sect8InputA_of_hHN (hHN : HNCentralizerFacts) : Sect8InputA := by
   obtain ⟨hΛ, ι, y₁, hy₁mem, hy₁L, hy₁sq, hy₁conj⟩ :=
     exists_model hHN hF h.yy h.y_not h.cent_eq h.quot
   let M : ModelData G L y := ⟨hΛ, ι, y₁, hy₁mem, hy₁L, hy₁sq, hy₁conj⟩
-  have hLF : ListFacts := Certificates.certificate26753
+  have hLF : ListFacts := CertificateChecks.KernelTwoHSLe4.S9.listFacts
   have hshat : ∀ A ∈ shatList, A ∈ q0List :=
     (Certificates.certificate26420 : Q0Facts).shat_sub
   obtain ⟨hactN, hcent⟩ := ModelData.count_core hF h.yy h.yf h.cent_eq M

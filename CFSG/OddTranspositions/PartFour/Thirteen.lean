@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.Asc72WIso
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Timmesfeld.Bridge.Asc72WreathConn
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,13 +30,6 @@ theorem commutator_self_eq_of_isSimpleGroup {X : Type*} [Group X] {M : Subgroup 
   have := hMs
   have := TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hMna
   exact Subgroup.isPerfect_iff.mp inferInstance
-
-theorem sup_subgroupOf_sup_eq_top {X : Type*} [Group X] (A B : Subgroup X) :
-    A.subgroupOf (A ⊔ B) ⊔ B.subgroupOf (A ⊔ B) = ⊤ := by
-  apply Subgroup.map_injective (A ⊔ B).subtype_injective
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le le_sup_left,
-    Subgroup.map_subgroupOf_eq_of_le le_sup_right, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 

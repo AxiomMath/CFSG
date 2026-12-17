@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.S153E55A
 public import CFSG.Quasithin.EmptyFaithful.S153E55B
 public import CFSG.Quasithin.EmptyFaithful.S153E53C
 public import CFSG.Quasithin.EmptyFaithful.S153EInputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,22 +23,6 @@ open CFSG.Quasithin.S153E
 section Basic
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
-
-theorem U_le_normalizer_Y (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    UH153 T M V₁ Mc ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
-  ((U_le_T cx).trans (T_le_M cx)).trans (le_normalizer_Y153 Mc M)
-
-theorem T_le_normalizer_Y (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    T ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
-  (T_le_M cx).trans (le_normalizer_Y153 Mc M)
-
-theorem T_le_normalizer_U (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    T ≤ Subgroup.normalizer (UH153 T M V₁ Mc : Set G) :=
-  (T_le_Mc cx).trans (le_normalizer_conjClosure _ _)
-
-theorem T_le_normalizer_YU (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    T ≤ Subgroup.normalizer ((Y153 Mc M ⊔ UH153 T M V₁ Mc : Subgroup G) : Set G) :=
-  fun _ hx => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨T_le_normalizer_Y cx hx, T_le_normalizer_U cx hx⟩
 
 theorem YU_le_normalizer_V (cx : Ctx15350 T Mc M V₁ V₂ t) :
     Y153 Mc M ⊔ UH153 T M V₁ Mc ≤ Subgroup.normalizer (VZ T M : Set G) :=
@@ -77,7 +65,7 @@ theorem YU_le_normalizer_P :
 theorem T_le_normalizer_P (cx : Ctx15350 T Mc M V₁ V₂ t) :
     T ≤ Subgroup.normalizer (Pgp153 T M V₁ Mc g : Set G) := by
   rw [P_eq hI]
-  exact (T_le_normalizer_YU cx).trans (normalizer_le_normalizer_pCoreOf 2 _)
+  exact (S153E54.T_le_normalizer_YU cx).trans (normalizer_le_normalizer_pCoreOf 2 _)
 
 theorem P_le_T (cx : Ctx15350 T Mc M V₁ V₂ t) : Pgp153 T M V₁ Mc g ≤ T := by
   have hK : (Y153 Mc M ⊔ UH153 T M V₁ Mc) ⊔ T ≤ M := sup_le (YU_le_M cx) (T_le_M cx)
@@ -88,7 +76,7 @@ theorem P_le_T (cx : Ctx15350 T Mc M V₁ V₂ t) : Pgp153 T M V₁ Mc g ≤ T :
     sup_le (YU_le_normalizer_P hI) (T_le_normalizer_P hI cx)
   have h1 : Pgp153 T M V₁ Mc g ≤ pCoreOf 2 ((Y153 Mc M ⊔ UH153 T M V₁ Mc) ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 ((P_le_YU hI).trans le_sup_left) hnorm (P_isPGroup hI)
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl)
+  exact h1.trans (F53Push.pCoreOf_le_of_sylow hsyl)
 
 theorem centralizer_le_P (cx : Ctx15350 T Mc M V₁ V₂ t) :
     (Y153 Mc M ⊔ UH153 T M V₁ Mc) ⊓ Subgroup.centralizer (VZ T M : Set G) ≤
@@ -109,23 +97,6 @@ end Basic
 section NData
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
-
-theorem sup_le_normalizer_left {X : Type*} [Group X] {A B : Subgroup X}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ⊔ B ≤ Subgroup.normalizer (A : Set X) := by
-  refine sup_le Subgroup.le_normalizer fun b hb => ?_
-  have key : ∀ b ∈ B, ∀ x ∈ A, b * x * b⁻¹ ∈ A := by
-    intro b hb x hx
-    have : b * x * b⁻¹ = x := by
-      rw [← h x hx b hb]
-      group
-    rw [this]
-    exact hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key b hb x, fun hx => ?_⟩
-  have := key b⁻¹ (B.inv_mem hb) _ hx
-  simpa [mul_assoc] using this
 
 theorem autI_YU_eq (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (MulAut ↥(VZ T M))}
     (h53 : Concl15353One cx N₁ N₂) :
@@ -165,11 +136,11 @@ theorem pdecomp (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (MulAut
   have hN₁ : autI cx.c.hyp.elemAbelian (Y153 Mc M ⊔ UH153 T M V₁ Mc) ≤
       Subgroup.normalizer (N₁ : Set (MulAut ↥(VZ T M))) := by
     rw [hΩ]
-    exact sup_le_normalizer_left hcomm
+    exact sup_le_normalizer_of_commute hcomm
   have hN₂ : autI cx.c.hyp.elemAbelian (Y153 Mc M ⊔ UH153 T M V₁ Mc) ≤
       Subgroup.normalizer (N₂ : Set (MulAut ↥(VZ T M))) := by
     rw [hΩ, sup_comm]
-    exact sup_le_normalizer_left hcomm'
+    exact sup_le_normalizer_of_commute hcomm'
   exact
     { PI := YU_le_normalizer_P hI
       P_le_I := P_le_YU hI
@@ -185,15 +156,6 @@ theorem pdecomp (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (MulAut
       inf := c.h54.four_inf
       cent₁ := c.h54.four_cent₁
       cent₂ := c.h54.four_cent₂ }
-
-theorem exists_pow_two_pow_odd {X : Type*} [Group X] [Finite X] (y : X) :
-    ∃ k : ℕ, Odd (orderOf (y ^ 2 ^ k)) := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨k, ?_⟩
-  rw [orderOf_pow' y (pow_ne_zero k two_ne_zero), hn]
-  have h1 : (2 ^ k * m).gcd (2 ^ k) = 2 ^ k := Nat.gcd_eq_right (dvd_mul_right _ _)
-  rw [h1, Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
 
 theorem commV_eq_top (cx : Ctx15350 T Mc M V₁ V₂ t)
     {N : Subgroup (MulAut (IntMod (VZ T M) cx.c.hyp.elemAbelian))}
@@ -238,7 +200,7 @@ theorem exists_lift (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
     rw [hYbar]
     exact Subgroup.subset_closure ⟨hNM a₀.2, hodd₀⟩
   obtain ⟨y', hy'Y, hy'⟩ := (mem_autI hV).1 ha₀Y
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_odd (y' : G)
+  obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd (y' : G)
   have hyN : (y' : G) ^ 2 ^ k ∈ Subgroup.normalizer (VZ T M : Set G) := Subgroup.pow_mem _ y'.2 _
   have hyY : (y' : G) ^ 2 ^ k ∈ Y153 Mc M := Subgroup.pow_mem _ hy'Y _
   have hconv : convI hV ⟨(y' : G) ^ 2 ^ k, hyN⟩ = (a₀ : MulAut (IntMod (VZ T M) hV)) ^ 2 ^ k := by
@@ -267,7 +229,7 @@ theorem exists_lift (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
   · intro v hv hvy
     have hfix := fixV_eq_bot_of_perm (W := IntMod (VZ T M) hV) IntMod.sq_eq_one e hcomm ha_N ha3 ha1
     have hw : IntMod.mk hV ⟨v, hv⟩ ∈ fixV (Subgroup.zpowers ((a₀ : MulAut (IntMod (VZ T M) hV)) ^ 2 ^ k)) := by
-      rw [mem_fixV_zpowers_iff, ← hconv]
+      rw [mem_fixV_zpowers_iff_apply, ← hconv]
       refine IntMod.val_injective ?_
       rw [convI_apply_val]
       exact hvy

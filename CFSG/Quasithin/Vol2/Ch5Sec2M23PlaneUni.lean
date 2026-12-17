@@ -47,12 +47,8 @@ theorem uniPerm_zero : uniPerm 0 0 0 = 1 := by
   rw [uniPerm, show uniSL 0 0 0 = 1 from Subtype.ext uniMat_zero]
   exact map_one pslPerm
 
-theorem f4_add_self : ∀ x : F4, x + x = 0 := by decide
-
-theorem f4_add_add_self : ∀ x y : F4, x + y + (y + x) = 0 := by decide
-
 theorem uniPerm_inv (a b c : F4) : (uniPerm a b c)⁻¹ = uniPerm a (a * c + b) c := by
-  rw [inv_eq_iff_mul_eq_one, uniPerm_mul, f4_add_self a, f4_add_add_self b (a * c), f4_add_self c,
+  rw [inv_eq_iff_mul_eq_one, uniPerm_mul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4 a, f4_add_add_self b (a * c), EvenSmallLie.UnitarySix.YamadaN2.add_self_F4 c,
     uniPerm_zero]
 
 theorem uniPerm_mem_P0 (a b c : F4) : uniPerm a b c ∈ P0 := ⟨_, rfl⟩
@@ -183,12 +179,12 @@ theorem Ea_ne_Ec : Ea ≠ Ec := by
 theorem Ea_sq (p : Equiv.Perm (Fin 21)) (hp : p ∈ Ea) : p * p = 1 := by
   obtain ⟨b, c, rfl⟩ := hp
   rw [uniPerm_mul]
-  simp only [zero_mul, add_zero, f4_add_self, uniPerm_zero]
+  simp only [zero_mul, add_zero, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, uniPerm_zero]
 
 theorem Ec_sq (p : Equiv.Perm (Fin 21)) (hp : p ∈ Ec) : p * p = 1 := by
   obtain ⟨a, b, rfl⟩ := hp
   rw [uniPerm_mul]
-  simp only [mul_zero, add_zero, f4_add_self, uniPerm_zero]
+  simp only [mul_zero, add_zero, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, uniPerm_zero]
 
 theorem Ea_comm (p q : Equiv.Perm (Fin 21)) (hp : p ∈ Ea) (hq : q ∈ Ea) : p * q = q * p := by
   obtain ⟨b, c, rfl⟩ := hp

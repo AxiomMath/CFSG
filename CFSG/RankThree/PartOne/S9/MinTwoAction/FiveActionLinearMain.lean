@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FiveActionLinearField
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -10,7 +11,7 @@ open SemidirectProduct
 
 theorem fixedVector : FixedVector := by
   intro q _ hq2 S A _ _ _ _ φ hφ hsh W _ _ _ ρ hρ hinj
-  obtain ⟨s, hs, h2⟩ := Lin.exists_fixed_two hφ hsh (Lin.two_ne_zero_zmod Fact.out hq2) ρ hρ hinj
+  obtain ⟨s, hs, h2⟩ := Lin.exists_fixed_two hφ hsh (two_ne_zero_zmod Fact.out hq2) ρ hρ hinj
   exact ⟨s, hs, by omega⟩
 
 theorem scalarBound : ScalarBound := by

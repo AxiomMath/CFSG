@@ -168,7 +168,7 @@ theorem gomi_moduleSetting {Ω : Type} [Group Ω] {H U : Subgroup Ω}
 
 theorem gomiV_moduleSetting {Ω : Type} [Group Ω] (M : Subgroup Ω) :
     CFSG.Open.IsElemAbelian 2 (gomiV M) ∧ M ≤ Subgroup.normalizer (gomiV M : Set Ω) :=
-  ⟨CFSG.Quasithin.B2F.isElemAbelian_omegaOneCenterOf _,
+  ⟨RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _,
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M).trans
       (CFSG.Quasithin.normalizer_le_normalizer_of_map_mulEquiv
         CFSG.Quasithin.omegaOneCenterOf_map_mulEquiv _)⟩
@@ -180,3 +180,23 @@ instance isMulCommutative_gomiV {Ω : Type} [Group Ω] (G : Subgroup Ω) :
 end CFSG.GroupTheory
 
 end
+
+namespace CFSG.GroupTheory
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719 (Pset PstarSet O2Trivial)
+variable {W : Type} [CommGroup W]
+
+public theorem gomiGstar0_le_pPrimePCore (Y : Subgroup (MulAut W)) :
+    gomiGstar0 Y ≤ CFSG.inSubgroup (CFSG.GH74.GLS.pPrimePCore 2) Y :=
+  sSup_le fun _ hA => hA.2
+
+end CFSG.GroupTheory
+
+namespace CFSG.GroupTheory
+open CFSG.Quasithin (IsFFStarOffender fixV)
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719 (Pset IsPStar PstarSet O2Trivial)
+variable {W : Type} [CommGroup W]
+
+public theorem gomiGstar0_le (Y : Subgroup (MulAut W)) : gomiGstar0 Y ≤ Y :=
+  sSup_le fun _ hA => hA.1.1.1
+
+end CFSG.GroupTheory

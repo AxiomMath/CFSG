@@ -23,17 +23,6 @@ section Centralizer
 
 variable {G : Type*} [Group G]
 
-theorem mem_centralizer_closure_pair {a b g : G} :
-    g ∈ Subgroup.centralizer (Subgroup.closure {a, b} : Set G) ↔
-      g * a = a * g ∧ g * b = b * g := by
-  rw [Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨(h a (by simp)).symm, (h b (by simp)).symm⟩
-  · rintro ⟨ha, hb⟩ x (rfl | rfl)
-    · exact ha.symm
-    · exact hb.symm
-
 end Centralizer
 
 section Frame
@@ -59,7 +48,7 @@ theorem le_spFixedFactor_of_isComponentOf (hK : Nat.card K = 2) (hζo : IsPrimit
   · exfalso
     have hQ' : IsComponentOf Q (Subgroup.centralizer {F.tor f}) :=
       isComponentOf_of_le_normalized hQ h hSD
-        (SevSpNs.spSupported_le_centralizer (F.tor f) {phi3 K})
+        (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.spSupported_le_centralizer (F.tor f) {phi3 K})
         (SevSpNs.spSupported_normalized (F.tor f) {phi3 K})
     exact false_of_le_spSupported_phi3 F hK hζo hL hQ' h h27
 

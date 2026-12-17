@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.RouteCSound
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -22,38 +27,13 @@ theorem f3_apply {f : Module.End (ZMod 2) V} (h3 : f * f * f = 1) (v : V) : f (f
   have := LinearMap.congr_fun h3 v
   simpa using this
 
-theorem pair_independent {u v : V} (hu : u ≠ 0) (hv : v ≠ 0) (huv : u ≠ v) :
-    LinearIndependent (ZMod 2) ![u, v] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t h
-  have hs : s = 0 ∨ s = 1 := (by decide : ∀ s : ZMod 2, s = 0 ∨ s = 1) s
-  have ht : t = 0 ∨ t = 1 := (by decide : ∀ s : ZMod 2, s = 0 ∨ s = 1) t
-  rcases hs with rfl | rfl <;> rcases ht with rfl | rfl
-  · exact ⟨rfl, rfl⟩
-  · simp only [zero_smul, one_smul, zero_add] at h
-    exact absurd h hv
-  · simp only [zero_smul, one_smul, add_zero] at h
-    exact absurd h hu
-  · simp only [one_smul] at h
-    exact absurd ((eq_neg_of_add_eq_zero_left h).trans (ZModModule.neg_eq_self v)) huv
-
-theorem finrank_span_pair' {u v : V} (hu0 : u ≠ 0) (hv0 : v ≠ 0) (huv : u ≠ v) :
-    Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {u, v}) = 2 := by
-  have hind := pair_independent hu0 hv0 huv
-  have := finrank_span_eq_card hind
-  have hr : Set.range ![u, v] = {u, v} := by
-    ext x
-    simp [or_comm]
-  rw [hr, Fintype.card_fin] at this
-  exact this
-
 theorem span_pair_eq_of_finrank [Module.Finite (ZMod 2) V] {S : Submodule (ZMod 2) V}
     (hrk : Module.finrank (ZMod 2) S = 2) {u v : V} (hu : u ∈ S) (hv : v ∈ S) (hu0 : u ≠ 0)
     (hv0 : v ≠ 0) (huv : u ≠ v) : S = Submodule.span (ZMod 2) {u, v} := by
   symm
   apply Submodule.eq_of_le_of_finrank_eq
   · exact Submodule.span_le.mpr (Set.insert_subset hu (Set.singleton_subset_iff.mpr hv))
-  · rw [finrank_span_pair' hu0 hv0 huv, hrk]
+  · rw [Sporadic.ThSchreier.finrank_span_pair_of_ne hu0 hv0 huv, hrk]
 
 theorem f_f_of_mem {f : Module.End (ZMod 2) V} (h3 : f * f * f = 1) {w : V} (hw : w ∈ comm2 f) :
     f (f w) = w + f w := by
@@ -273,9 +253,6 @@ theorem chart_vec [Module.Finite (ZMod 2) V] (y d t : Module.End (ZMod 2) V)
     · simpa using hdp0
     · simpa using Ne.symm hdp
 
-theorem eq_of_add_eq_zero_V {a b : V} (h : a + b = 0) : a = b :=
-  (eq_neg_of_add_eq_zero_left h).trans (ZModModule.neg_eq_self b)
-
 theorem four_le_finrank [Module.Finite (ZMod 2) V] (f t : Module.End (ZMod 2) V)
     (h3 : f * f * f = 1) (hrk : Module.finrank (ZMod 2) (comm2 f) = 2) (ht2 : t * t = 1)
     (hty : t * f = f * t) (ht1 : t ≠ 1) : 4 ≤ Module.finrank (ZMod 2) V := by
@@ -362,7 +339,7 @@ theorem toMat_chartD (c11 c12 c21 c22 c31 c32 c41 c42 : ZMod 2) :
     toMat 6 6 (chartD (psiCode c11 c12 c21 c22 c31 c32 c41 c42)) =
       chartDSem c11 c12 c21 c22 c31 c32 c41 c42 := by
   revert c11 c12 c21 c22 c31 c32 c41 c42
-  decide
+  decide +kernel
 
 variable {n : ℕ}
 
@@ -447,16 +424,6 @@ theorem E_mulVec_eq (e : Fin 6 → Fin n → ZMod 2) (v : Fin 6 → ZMod 2) :
   funext i
   simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
 
-theorem vec_eq_of_add_eq_zero' {u v : Fin n → ZMod 2} (h : u + v = 0) : u = v := by
-  funext i
-  have := congrFun h i
-  simp only [Pi.add_apply, Pi.zero_apply] at this
-  revert this
-  generalize u i = a
-  generalize v i = b
-  revert a b
-  decide
-
 theorem chart_exists (y d t : Matrix (Fin n) (Fin n) (ZMod 2)) (hy3 : y * y * y = 1)
     (hd3 : d * d * d = 1) (ht2 : t * t = 1) (hty : t * y = y * t)
     (hry : Module.finrank (ZMod 2) (imSub y) = 2) (hrd : Module.finrank (ZMod 2) (imSub d) = 2)
@@ -486,7 +453,7 @@ theorem chart_exists (y d t : Matrix (Fin n) (Fin n) (ZMod 2)) (hy3 : y * y * y 
     rw [E_mulVec_eq]
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     have hadd : ∀ {a b : Fin n → ZMod 2}, a ≠ b → a + b ≠ 0 := fun hab h0 =>
-      hab (vec_eq_of_add_eq_zero' h0)
+      hab (vec_eq_of_add_eq_zero h0)
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
     · have : bitVec 6 1 = ![1, 0, 0, 0, 0, 0] := by decide
       simpa [this, Fin.sum_univ_succ] using n0

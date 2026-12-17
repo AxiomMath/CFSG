@@ -14,6 +14,9 @@ public import CFSG.LieType.Chevalley.ParabolicSylowSubsystem
 public import CFSG.Quasithin.EmptyFaithful.S146zMListCl
 import CFSG.GroupTheory.ConjClassGeneration
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.CompSLOB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -173,11 +176,11 @@ theorem mem_normalizer_component_F4Two {K : Type} [Field K] [Finite K] (hK : Nat
   have hcomp := CFSG.HardMathSupport.Dickson.Bal207.FamF42.compShape_conj_F4_two hK x hx
   have hJopen : CFSG.Open.IsComponentOf J
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) := by
-    rw [CFSG.LocalAnalysis.GLTheoremA.fixSubgroup_conj_eq_centralizer']
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact (CFSG.Assembly.isComponentOf_iff_open).mp hJ
   have hcomm : MulAut.conj g * MulAut.conj x = MulAut.conj x * MulAut.conj g := by
     rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
-  exact CFSG.HardMathSupport.Dickson.Bal207.mem_normalizer_of_map_conj_eq
+  exact mem_normalizer_of_map_conj_eq'
     (hcomp.norm (MulAut.conj g) hcomm J hJopen)
 
 theorem three_dvd_card_component_F4Two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
@@ -185,7 +188,7 @@ theorem three_dvd_card_component_F4Two {K : Type} [Field K] [Finite K] (hK : Nat
     (hJ : IsComponentOf J (Subgroup.centralizer {x})) : 3 ∣ Nat.card J := by
   have hJopen : CFSG.Open.IsComponentOf J
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) := by
-    rw [CFSG.LocalAnalysis.GLTheoremA.fixSubgroup_conj_eq_centralizer']
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact (CFSG.Assembly.isComponentOf_iff_open).mp hJ
   have hle : ∀ J' : Subgroup (adjointGroup .F4 K),
       CFSG.Open.IsComponentOf J'
@@ -238,7 +241,7 @@ private theorem exists_gen_of_conj_frame_tE {K : Type} [Field K] [Finite K] [Cha
     rw [hbot, Subgroup.mem_bot] at hb'
     exact hb1 hb'
   have hCE : Subgroup.centralizer (E : Set (adjointGroup .F4 K)) = E := by
-    rw [hEeq, centralizer_map_conj, centralizer_tE_F4 hK]
+    rw [hEeq, centralizer_map_conj_eq, centralizer_tE_F4 hK]
   have hcE : c ∈ E := by
     rw [hCE] at hc
     exact hc

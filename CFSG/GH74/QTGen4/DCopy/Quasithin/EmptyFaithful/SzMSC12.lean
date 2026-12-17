@@ -21,7 +21,7 @@ theorem exists_c134Case_of_c27_corr_F4 (hMS : MS93.AS_C_1_34_corr_F4) {H R M K V
     (hRN : R ≤ Subgroup.normalizer (K : Set G)) :
     ∃ i : ℕ, MS93.IsC134CaseCorr i (K ⊔ R) R K := by
   have hMSp : IsMSPair (K ⊔ R) R := SBd5.c27_caseG hq hC
-  have hcomp : K ∈ cComp (K ⊔ R) := SBd5.mem_cComp_sup' hK hRN
+  have hcomp : K ∈ cComp (K ⊔ R) := S151TC.mem_cComp_sup_of_normalizer hK hRN
   have hset : ((K ⊔ R : Subgroup G) : Set G) = (K : Set G) * (R : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K R hRN
   obtain ⟨e⟩ := hq
@@ -86,7 +86,7 @@ theorem card_conjClosure_K_le_corr_F4 (hC27 : ASC27Statement_F4 G) (hMS : MS93.A
       y_norm := hyN
       y_fpf := hyfpf }
   have hAP : omegaOneCenterOf (pCoreOf 2 K) ≤ pCoreOf 2 (K ⊔ R₁) :=
-    (A4.omegaOneCenterOf_le _).trans (pCoreOf_le_pCoreOf_sup hRN)
+    (A4.omegaOneCenterOf_le _).trans (pCoreOf_le_pCoreOf_sup_of_normalizer hRN)
   have d : L32Data K R₁ (VZ T M) (wOf1469 K) ((T ⊓ I) ⊓ K) y :=
     { hq := hq
       vd := hvd

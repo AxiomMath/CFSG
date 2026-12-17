@@ -150,3 +150,37 @@ abbrev MonsterU62 : Type := monsterSU62 ⧸ Subgroup.center monsterSU62
           Matrix.symplecticGroup (Fin 4) (ZMod 2)))
 
 end CFSG.Open
+
+end
+
+namespace CFSG.AGLEmbeddingD2
+
+public theorem _root_.CFSG.AGLEmbedding.MonsterRows.prime_eq_of_sq_dvd_monsterOrder {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (h : p ^ 2 ∣ CFSG.Open.monsterOrder) : p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 13 := by
+  have hN : CFSG.Open.monsterOrder ≠ 0 := by norm_num [CFSG.Open.monsterOrder]
+  have hmem : p ∈ CFSG.Open.monsterOrder.primeFactors :=
+    Nat.mem_primeFactors.2 ⟨hp, (dvd_pow_self p two_ne_zero).trans h, hN⟩
+  clear hN
+  norm_num [CFSG.Open.monsterOrder, Nat.primeFactors, Nat.primeFactorsList] at hmem
+  rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl
+  all_goals first
+    | exact absurd rfl hp2
+    | (exfalso; norm_num [CFSG.Open.monsterOrder] at h; done)
+    | simp
+
+end CFSG.AGLEmbeddingD2
+
+namespace CFSG.EvenSporadicStandard.Solomon78
+open CFSG.Open
+set_option linter.unusedSectionVars false
+
+public theorem factorization_two_monsterBabyOrder : monsterBabyOrder.factorization 2 = 41 := by
+  have h : monsterBabyOrder = 2 ^ 41 * 1889375872099856765625 := by
+    unfold monsterBabyOrder
+    norm_num
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+
+end CFSG.EvenSporadicStandard.Solomon78

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InLayer
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofTwE6Descent
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InCent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -16,19 +17,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg
 open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
 
 variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p] [IsAlgClosed k]
-
-omit [Fact p.Prime] [CharP k p] [IsAlgClosed k] in
-theorem thetaMap_e6_alpha4 :
-    thetaMap (ToralSign.wordElt .E6 []) TwistTag.E6.perm (Pi.single (e6Node 3) 1) =
-      Pi.single (e6Node 3) 1 := by
-  rw [thetaMap_e6_nil_apply]
-  funext j
-  change (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) (TwistTag.E6.perm.symm j) =
-    (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) j
-  have h : ∀ i : Fin 6, (Pi.single 3 1 : Fin 6 → ℤ)
-      ((Equiv.swap (0 : Fin 6) 5 * Equiv.swap 2 4).symm i) = (Pi.single 3 1 : Fin 6 → ℤ) i := by
-    decide
-  exact h j
 
 theorem orbitGroup_two_cases
     (D : OrthogonalSemilinearFixedRootDatum .E6 p k) (h5 : 5 ≤ D.q)

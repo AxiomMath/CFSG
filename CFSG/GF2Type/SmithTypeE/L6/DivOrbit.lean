@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMELocal
-public import Certificates.Certificate38682
 public import CFSG.GF2Type.SmithTypeE.L6.IdGramPhi
 
 public section
@@ -18,12 +17,9 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
-theorem trDist2Check_holds : trChkDist2 = true :=
-  Certificates.certificate38682
-
 theorem ncard_meetCard_one {i : ℕ} (hi : i < 1395) :
     {j : Fin 1395 | meetCard i j.val = 1}.ncard = 784 := by
-  have h := trDist2Check_holds
+  have h := CertificateChecks.KernelSmithL6K.trChkDist2_holds
   simp only [trChkDist2, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have hi' := h i hi
   have e : (Finset.univ.filter fun j : Fin 1395 => meetCard i j.val = 1).map Fin.valEmbedding =

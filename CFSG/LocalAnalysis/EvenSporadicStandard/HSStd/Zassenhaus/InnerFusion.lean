@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Setting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,13 +14,6 @@ open Subgroup CFSG.Open
 section Words
 
 variable {G : Type*} [Group G]
-
-theorem wordEval_nil (g y : G) : wordEval g y [] = 1 := by
-  simp [wordEval]
-
-theorem wordEval_cons (g y : G) (ℓ : Letter) (w : List Letter) :
-    wordEval g y (ℓ :: w) = ℓ.eval g y * wordEval g y w := by
-  simp [wordEval]
 
 theorem conj_wordEval (n g y : G) (w : List Letter) :
     n * wordEval g y w * n⁻¹ = wordEval (n * g * n⁻¹) (n * y * n⁻¹) w := by
@@ -263,18 +258,6 @@ theorem conj_comm (H : InnerSetting L t z) (hn : Fusing z t n) {x : G}
 
 end Fusing
 
-theorem conj_eq_one_iff (n A : G) : n * A * n⁻¹ = 1 ↔ A = 1 := by
-  constructor
-  · intro h
-    have := congrArg (fun x => n⁻¹ * x * n) h
-    simpa [mul_assoc] using this
-  · rintro rfl
-    simp
-
-theorem orderOf_conj_eq (n g : G) : orderOf (n * g * n⁻¹) = orderOf g := by
-  have := orderOf_injective (MulAut.conj n : G →* G) (MulAut.conj n).injective g
-  simpa [MulAut.conj_apply] using this
-
 end Setting
 
 section Normalize
@@ -284,7 +267,7 @@ variable {G : Type*} [Group G] {L : Subgroup G} {t z : G}
 theorem exists_fix_g₁ (H : InnerSetting L t z) (D : InnerData L z) {n : G} (hn : Fusing z t n) :
     ∃ n₁ : G, Fusing z t n₁ ∧ n₁ * D.g₁ * n₁⁻¹ = D.g₁ := by
   obtain ⟨hct, hcz⟩ := hn.conj_comm H D.g₁_mem
-  have ho : orderOf (n * D.g₁ * n⁻¹) = 5 := by rw [orderOf_conj_eq, D.orderOf_g₁]
+  have ho : orderOf (n * D.g₁ * n⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux, D.orderOf_g₁]
   obtain ⟨c', hc', h | h⟩ := H.split hct hcz
   · rw [h] at ho
     obtain ⟨c, hc, hcc⟩ := D.order_five c' hc' ho
@@ -515,12 +498,12 @@ theorem exists_normalizer_of_pres_zero (H : InnerSetting L t z) (D : InnerData L
   rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, MonoidHom.map_zpowers, hEeq]
   have h1 : (MulAut.conj (c * n) : G →* G) t = z * t := hm.2
   rw [h1]
-  have hztE : z * t ∈ zpowers t ⊔ E := mul_mem (mem_sup_right D.z_mem_E) (mem_sup_left (mem_zpowers t))
+  have hztE : z * t ∈ zpowers t ⊔ E := mul_mem (Subgroup.mem_sup_right D.z_mem_E) (Subgroup.mem_sup_left (mem_zpowers t))
   apply le_antisymm
   · exact sup_le (zpowers_le.2 hztE) le_sup_right
   · refine sup_le (zpowers_le.2 ?_) le_sup_right
-    have h := mul_mem (mem_sup_right (inv_mem D.z_mem_E) : z⁻¹ ∈ zpowers (z * t) ⊔ E)
-      (mem_sup_left (mem_zpowers (z * t)) : z * t ∈ zpowers (z * t) ⊔ E)
+    have h := mul_mem (Subgroup.mem_sup_right (inv_mem D.z_mem_E) : z⁻¹ ∈ zpowers (z * t) ⊔ E)
+      (Subgroup.mem_sup_left (mem_zpowers (z * t)) : z * t ∈ zpowers (z * t) ⊔ E)
     rwa [inv_mul_cancel_left] at h
 
 theorem false_of_stab_zero (H : InnerSetting L t z) (D : InnerData L z) {n : G} {i : Fin 4}

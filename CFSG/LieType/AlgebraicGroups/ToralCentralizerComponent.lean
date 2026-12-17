@@ -41,10 +41,11 @@ theorem isPointClosed_setOf_comp_eq (σ : A →ₐ[k] A) : IsPointClosed k {y | 
     rw [Set.mem_ofPred_eq, mem_pointsZero]
     constructor
     · intro hy b hb
-      have hle : Ideal.span (Set.range fun a => σ a - a) ≤ RingHom.ker y := by
+      have hle : Ideal.span (Set.range fun a => σ a - a) ≤ RingHom.ker y.toRingHom := by
         rw [Ideal.span_le]
         rintro _ ⟨a, rfl⟩
-        rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, ← AlgHom.comp_apply, hy, sub_self]
+        rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+          ← AlgHom.comp_apply, hy, sub_self]
       exact hle hb
     · intro hy
       ext a
@@ -144,7 +145,7 @@ theorem connectedComponentIn_zeroLocus_eq {Z M : Subgroup (WithConv (A →ₐ[k]
     by_contra hne
     obtain ⟨y, hy⟩ := exists_algHom_mem_of_isLocallyClosed k A
       ((PrimeSpectrum.isClosed_zeroLocus _).inter isClosed_closure).isLocallyClosed
-      (Set.nonempty_iff_ne_empty.2 hne)
+      (Set.ne_empty_iff_nonempty.1 hne)
     have hyM : y ∈ subgroupPoints M := by
       rw [← hM.pointsZero_eq]
       exact pointSpec_mem_zeroLocus.1 hy.1

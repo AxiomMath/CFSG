@@ -75,7 +75,7 @@ theorem t_mem_of_maximal (hconf : Rest6Config L z t T₀ E Q x β B) {S : Subgro
   have hR2 : IsPGroup 2 (S ⊔ zpowers t : Subgroup G) := hS2.to_sup_of_normal_right' hZ2 hSn
   have := hSmax _ hR2 (sup_le hSC hzpC) le_sup_left
   rw [← this]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem ucent_of_label (hconf : Rest6Config L z t T₀ E Q x β B) {S : Subgroup G}
     (hS2 : IsPGroup 2 S) (hSC : S ≤ centralizer (E : Set G))

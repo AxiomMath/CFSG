@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PPEdgeTwo
 public import CFSG.ClassicalInvolution.Q3.Q3PPKlein
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,10 +63,10 @@ theorem layer_z₁_two_components_of_third (hR : RouteD3Setup K z) (h : EdgeData
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
-  obtain ⟨i₁, hi₁⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
-  obtain ⟨i₂, hi₂⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₂, hK₂, rfl⟩)
+  obtain ⟨i₁, hi₁⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
+  obtain ⟨i₂, hi₂⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₂, hK₂, rfl⟩)
   have hu₁' : z₁ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₁ h.cls₁.mem
   have hA1 : D.kind i₁ = CompData.sl23 :=
     kind_eq_sl23_of_ubar_central D hK₁ h.cls₁ hu₁' (ubar_mem_center_at_self hu₁') i₁ hi₁

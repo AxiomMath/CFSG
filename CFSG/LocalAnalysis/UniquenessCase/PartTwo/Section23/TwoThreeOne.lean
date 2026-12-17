@@ -32,7 +32,7 @@ theorem eq_mul_normalizers {V S X : Subgroup G} (hV : IsElemAbelian 2 V) (hS : I
   have hZW : E3.wClos V 1 S ⊓ centralizer (E3.wClos V 1 S : Set G) ≤
       E3.cClos V (0 + 1) S := by
     rw [E3.cClos]
-    exact le_inf (inf_le_left.trans (uc22p22ta_wClos_le V 1 S)) inf_le_right
+    exact le_inf (inf_le_left.trans (PartTwo.s15_Eleven_wClos_le V 1 S)) inf_le_right
   apply Set.Subset.antisymm
   · intro x hx
     rw [h] at hx

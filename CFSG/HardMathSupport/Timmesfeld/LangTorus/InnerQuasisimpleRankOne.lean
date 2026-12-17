@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleSplit
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinning
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Geck
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public section
 
@@ -18,11 +19,6 @@ set_option linter.unusedSectionVars false
 section RankOne
 
 variable {τ : Tag} {L : Type} [Field L]
-
-theorem WSL_mul_uSL (c : L) : (WSL : SL2 L) * uSL c = vSL (-c) * WSL := by
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_WSL, coe_uSL, coe_vSL]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem rank_one_scalar_compat_root {β β' : Fin τ.rank → ℤ} (hβ' : IsRoot τ β')
     (ψ : ModGL τ L →* ModGL τ L) (σ : L →+* L) {a b : L} (ha : a ≠ 0)
@@ -55,101 +51,12 @@ theorem rank_one_scalar_compat {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
   rank_one_scalar_compat_root hβ ψ σ ha hu hv
 
 
-theorem frobGL_rootSL2 (σ : L ≃+* L) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (A : SL2 L) :
-    frobGL σ (rootSL2 τ L β A) =
-      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom A) := by
-  obtain ⟨η, hη, hv⟩ := exists_rootSL2_vSL_eq (K := L) hβ
-  have hση : σ η = η := sq_eq_one_fixed σ hη
-  have h := MonoidHom.eq_of_eqOn_dense (sl2_closure_upper_lower (K := L))
-    (f := (frobGL σ).comp (rootSL2 τ L β))
-    (g := (rootSL2 τ L β).comp (Matrix.SpecialLinearGroup.map σ.toRingHom)) ?_
-  · exact DFunLike.congr_fun h A
-  rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-  · change frobGL σ (rootSL2 τ L β (uSL c)) =
-      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom (uSL c))
-    rw [map_uSL, rootSL2_uSL_eq, rootSL2_uSL_eq, frobGL_pinnedX, map_zsmul]
-    rfl
-  · change frobGL σ (rootSL2 τ L β (vSL c)) =
-      rootSL2 τ L β (Matrix.SpecialLinearGroup.map σ.toRingHom (vSL c))
-    rw [map_vSL, hv, hv, frobGL_pinnedX, map_mul, hση]
-    rfl
-
 end RankOne
 
 section Generation
 
 variable {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M]
   {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-
-theorem exists_mem_iSup_rootRankOne_mapsRootLines (i : KernelComponent χ) {w : WeylGroup τ}
-    (hw : w ∈ componentWeylGroup (componentRoots χ i)) :
-    ∃ n ∈ ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)),
-        rootRankOneGroup τ L β, n ∈ monomialSubgroup τ L ∧ MapsRootLines n w := by
-  induction hw using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨β, hβ, rfl⟩ := hw
-    have hβi : β ∈ simpleRoots (componentRoots χ i) := hβ
-    obtain ⟨-, -, hn, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L
-      (simpleRoots_isRoot hβi)
-    obtain ⟨hnN, hπ⟩ := hn 1
-    refine ⟨rootWeylSL2 τ L β 1, ?_, hnN, ?_⟩
-    · exact le_iSup₂_of_le (f := fun β (_ : β ∈ (simpleRoots (componentRoots χ i) :
-        Set (Fin τ.rank → ℤ))) => rootRankOneGroup τ L β) β hβi le_rfl ⟨nSL 1, rfl⟩
-    · have h := mapsRootLines_weylQuotientHom (R := L) ⟨_, hnN⟩
-      rwa [hπ] at h
-  | one => exact ⟨1, one_mem _, one_mem _, mapsRootLines_one⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    obtain ⟨n', hn', hn'N, hn'y⟩ := hy
-    exact ⟨n * n', mul_mem hn hn', mul_mem hnN hn'N, hnx.mul hn'y⟩
-  | inv x _ hx =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    exact ⟨n⁻¹, inv_mem hn, inv_mem hnN, hnx.inv⟩
-
-theorem rootSubgroup_le_iSup_rootRankOne (i : KernelComponent χ) {α : Fin τ.rank → ℤ}
-    (hα : α ∈ componentRoots χ i) :
-    rootSubgroup τ L α ≤ ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)),
-      rootRankOneGroup τ L β := by
-  obtain ⟨w, hw, β₀, hβ₀, rfl⟩ := exists_smul_simpleRoot (isRootComponent_componentRoots i) hα
-  obtain ⟨n, hn, hnN, hnw⟩ := exists_mem_iSup_rootRankOne_mapsRootLines (L := L) i hw
-  have hβ₀r : IsRoot τ β₀ := simpleRoots_isRoot hβ₀
-  have hL : rootSubgroup τ L β₀ ≤
-      ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)), rootRankOneGroup τ L β := by
-    refine le_trans ?_ (le_iSup₂_of_le (f := fun β (_ : β ∈ (simpleRoots (componentRoots χ i) :
-      Set (Fin τ.rank → ℤ))) => rootRankOneGroup τ L β) β₀ hβ₀ le_rfl)
-    rw [(exceptional_Lang_root_rank_one_torus_transport τ L hβ₀r).1]
-    exact le_sup_left
-  intro y hy
-  have h1 := conj_mem_rootSpan_of_mapsRootLines (inv_mem hnN) hnw.inv (S := {w • β₀})
-    (by rintro _ rfl; exact IsRoot.smul hβ₀r w) (by rwa [rootSpan_singleton])
-  rw [Set.image_singleton, inv_smul_smul, inv_inv, rootSpan_singleton] at h1
-  have h2 := mul_mem (mul_mem hn (hL h1)) (inv_mem hn)
-  simpa [mul_assoc] using h2
-
-theorem rootSpan_le_iSup_rootRankOne (i : KernelComponent χ) :
-    rootSpan τ L (componentRoots χ i) ≤
-      ⨆ β ∈ (simpleRoots (componentRoots χ i) : Set (Fin τ.rank → ℤ)), rootRankOneGroup τ L β :=
-  iSup₂_le fun _ hα => rootSubgroup_le_iSup_rootRankOne i hα
-
-theorem exists_lift_mem_closure_reflections (i : KernelComponent χ) {w : WeylGroup τ}
-    (hw : w ∈ Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ componentRoots χ i, s = rootReflection γ}) :
-    ∃ g ∈ rootSpan τ L (componentRoots χ i), g ∈ monomialSubgroup τ L ∧ MapsRootLines g w := by
-  induction hw using Subgroup.closure_induction with
-  | mem s hs =>
-    obtain ⟨γ, hγ, rfl⟩ := hs
-    have hγr : IsRoot τ γ := isRoot_of_mem_componentRoots hγ
-    have hneg : -γ ∈ componentRoots χ i := (isRootComponent_componentRoots i).neg_mem γ hγ
-    obtain ⟨hsup, hmon, hmaps⟩ := rootWeylOne_spec (K := L) hγr
-    refine ⟨rootWeylOne τ L γ, ?_, hmon, hmaps⟩
-    exact sup_le (rootSubgroup_le_rootSpan hγ) (rootSubgroup_le_rootSpan hneg) hsup
-  | one => exact ⟨1, one_mem _, one_mem _, mapsRootLines_one⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    obtain ⟨n', hn', hn'N, hn'y⟩ := hy
-    exact ⟨n * n', mul_mem hn hn', mul_mem hnN hn'N, hnx.mul hn'y⟩
-  | inv x _ hx =>
-    obtain ⟨n, hn, hnN, hnx⟩ := hx
-    exact ⟨n⁻¹, inv_mem hn, inv_mem hnN, hnx.inv⟩
 
 end Generation
 

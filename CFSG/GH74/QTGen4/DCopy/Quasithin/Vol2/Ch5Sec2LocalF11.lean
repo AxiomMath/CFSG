@@ -76,7 +76,7 @@ theorem stmtF11_5_2_of_F4 (h331 : Stmt3_3_1_F4) (hR : L2RankOneSylowFact) (h432 
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ L₂ ⊔ S) : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hG0 : L ⊔ L₂ ⊔ S ≤ M' := (le_normalizer_pCoreOf 2 _).trans hle
     have hM'eq : M' = M := huniq M' hM' (le_sup_left.trans (le_sup_left.trans hG0))
     have hL2M : L₂ ≤ M := hM'eq ▸ (le_sup_right.trans le_sup_left).trans hG0

@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Local.AveragingProjectionFixedVectors
 import CFSG.FeitThompson.OddOrder.CliffordConjugateDirectSumBasis
 import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
 public import CFSG.FeitThompson.Representations.HomogeneousCyclicQuotientIrreducible
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -27,7 +28,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 theorem mulVecLin_toMatrix' (f : (n → ℂ) →ₗ[ℂ] (n → ℂ)) :
     (LinearMap.toMatrix' f).mulVecLin = f := by
-  rw [← Matrix.toLin'_apply', Matrix.toLin'_toMatrix']
+  rw [LinearMap.mulVecLin_toMatrix']
 
 theorem toMatrix'_mulVec (f : (n → ℂ) →ₗ[ℂ] (n → ℂ)) (x : n → ℂ) :
     LinearMap.toMatrix' f *ᵥ x = f x := by
@@ -39,8 +40,7 @@ theorem matrix_eq_of_mulVec_eq {A B : Matrix n n ℂ} (h : ∀ x, A *ᵥ x = B *
   classical
   have h2 : A.mulVecLin = B.mulVecLin := by ext x i; exact congrFun (h _) i
   have h3 := congrArg LinearMap.toMatrix' h2
-  rwa [← Matrix.toLin'_apply', ← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin',
-    LinearMap.toMatrix'_toLin'] at h3
+  rwa [Matrix.toMatrix'_mulVecLin, Matrix.toMatrix'_mulVecLin] at h3
 
 noncomputable def glOfMul {U : Type*} [Group U] (T : U → Matrix n n ℂ)
     (hu : ∀ u, IsUnit (T u).det) (h1 : T 1 = 1) (hmul : ∀ u v, T u * T v = T (u * v)) :
@@ -100,14 +100,14 @@ theorem exists_representation_fin_of_mem_Irr {lam : H → ℂ} (hlam : lam ∈ I
     exact_mod_cast h.symm
   let b : Module.Basis (Fin d) ℂ V.V := (Module.finBasis ℂ V.V).reindex (finCongr hfr)
   refine ⟨conjRepresentation V.ρ b.equivFun,
-    Representation.isIrreducible_of_equiv (conjRepresentationEquiv V.ρ b.equivFun) hVirr, ?_⟩
+    isIrreducible_of_equiv (conjRepresentationEquiv V.ρ b.equivFun) hVirr, ?_⟩
   rw [character_conjRepresentation]
   exact hVchar
 
 theorem neZero_of_isIrreducible_fin {d : ℕ} {σ : Representation ℂ H (Fin d → ℂ)}
     (hσ : σ.IsIrreducible) : NeZero d := by
   have := hσ
-  have h : Nontrivial (Fin d → ℂ) := nontrivial_of_isIrreducible σ
+  have h : Nontrivial (Fin d → ℂ) := irreducible_module_nontrivial σ
   refine ⟨fun hd => ?_⟩
   subst hd
   have : Subsingleton (Fin 0 → ℂ) := inferInstance

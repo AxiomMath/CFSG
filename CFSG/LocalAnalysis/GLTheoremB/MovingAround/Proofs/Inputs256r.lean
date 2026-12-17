@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -46,7 +49,7 @@ theorem compCharElem_of_unitary_frame_of_four_le (hK : ringChar K = ℓ) (hℓp 
   have : CharP L r := hchar
   have hrℓ : r = ℓ := by
     have hLℓ : ringChar L = ℓ := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, hK]
+      rw [ringChar_algebraicClosure, hK]
     rw [← hLℓ]
     exact (ringChar.eq L r).symm
   obtain ⟨σQ, hσQ⟩ := exists_ringEquiv_frob (L := L) r (e * s)
@@ -126,7 +129,7 @@ theorem compCharElem_of_unitary_frame_of_four_le (hK : ringChar K = ℓ) (hℓp 
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       have e1 : (d b : L) * (-((d a : L) * (d b : L)⁻¹) * σQ t) * (d a : L)⁻¹ =
@@ -238,8 +241,8 @@ theorem compCharElem_suN_of_four_le (hK : ringChar K = ℓ) (hℓp : ℓ.Prime) 
   have hℓL : ringChar (AlgebraicClosure K) ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓL
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓL
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨h2, hn⟩ := suN_rank_ncard hkind
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp hpL hTp i h2 hn
@@ -295,12 +298,12 @@ theorem orbitCharElemPerfect_twoD_exc_any {p : ℕ} (hp : p.Prime) {a : Fin τ.r
     have : Fintype K := Fintype.ofFinite K
     exact (FiniteField.card K (ringChar K)).choose_spec.1
   have hLℓ : ringChar (AlgebraicClosure K) = ringChar K :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure K
+    ringChar_algebraicClosure K
   have hℓL : ringChar (AlgebraicClosure K) ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓL
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓL
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hkind with hk | hk
   · obtain ⟨hnin, h4, hcard⟩ := twoD_kind_unpack hk
     by_cases h5' : 5 ≤ compRank (componentRoots (rootCharHom a) i)
@@ -310,7 +313,7 @@ theorem orbitCharElemPerfect_twoD_exc_any {p : ℕ} (hp : p.Prime) {a : Fin τ.r
       refine exists_perfect_orbit_twoD_high S hLℓ (fun t ht => ?_) hτ hT i hk h5'
       obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
       obtain ⟨N, hN, hlN⟩ := exists_coprime_pow_eq_one_algClosure hℓ rfl l
-      exact ⟨N, hN, rootDiagUnit_pow_eq_one_of_forall hlN⟩
+      exact ⟨N, hN, HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN⟩
     · have hr : compRank (componentRoots (rootCharHom a) i) = 4 := by omega
       have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
         rw [hcard, hr]
@@ -350,7 +353,7 @@ theorem exists_perfect_of_charElem_of_four_le (hK : ringChar K = ℓ) (hℓp : �
     obtain ⟨P', hP'perf, hP'R, hP'⟩ := horb
     exact ⟨P', hP'perf, hP'R.trans (langSubnormal_of_mem_torus S hT i).1, hP'⟩
   choose Pf hPfperf hPfle hPfmem using hgood
-  exact ⟨⨆ O, Pf O, iSup_le hPfle, commutator_iSup_eq_charQ Pf hPfperf,
+  exact ⟨⨆ O, Pf O, iSup_le hPfle, Quasithin.A3.commutator_iSup_eq_of_perfect Pf hPfperf,
     mem_iSup_of_charElem_family S hK hℓp hp hpℓ hT hap Pf hPfmem hk hkm⟩
 
 theorem charElem_mem_glaLayer_of_langSetup (hK : ringChar K = ℓ) (hℓp : ℓ.Prime) (hq4 : 4 ≤ S.D.q)
@@ -368,7 +371,7 @@ theorem charElem_mem_glaLayer_of_langSetup (hK : ringChar K = ℓ) (hℓp : ℓ.
   have hL : PerfectInLayer β :=
     perfectInLayer_of_langSetup_of_prime S hp ι hι hrange β hβ hT hap h1 hTame
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β _ hβ, hrange]
+    rw [GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hιs : ι s ∈ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
     rw [← hfix]
     exact ⟨s, mem_fixSubgroup.2 hs, rfl⟩

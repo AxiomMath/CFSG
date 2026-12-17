@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionDatum
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2MathieuBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -131,24 +134,6 @@ private theorem commute_of_central {G : Type*} [Group G] [Finite G] {T F : Subgr
   rw [← hBT'] at hx hy
   exact congrArg Subtype.val (hBcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
-private theorem map_conj_eq_of_mem_normalizer {Y : Type*} [Group Y] {J : Subgroup Y} {n : Y}
-    (hn : n ∈ normalizer (J : Set Y)) : J.map (MulAut.conj n).toMonoidHom = J := by
-  ext x
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact (mem_normalizer_iff.mp hn j).mp hj
-  · intro hx
-    refine ⟨n⁻¹ * x * n, (mem_normalizer_iff.mp hn _).mpr (by simpa [mul_assoc] using hx), ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_conj_mul {Y : Type*} [Group Y] (J : Subgroup Y) (a b : Y) :
-    J.map (MulAut.conj (a * b)).toMonoidHom =
-      (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 private theorem exists_conj_eq_or_eq {Y : Type*} [Group Y] [Finite Y] {Y₀ J : Subgroup Y}
     (hh : ((normalizer (J : Set Y) ⊓ Y₀).subgroupOf Y₀).index ≤ 2) :
     ∃ g : Y, ∀ y ∈ Y₀, J.map (MulAut.conj y).toMonoidHom = J ∨
@@ -158,7 +143,7 @@ private theorem exists_conj_eq_or_eq {Y : Type*} [Group Y] [Finite Y] {Y₀ J : 
   rcases (show M.index = 1 ∨ M.index = 2 by omega) with h1 | h2
   · refine ⟨1, fun y hy => Or.inl ?_⟩
     have hyM : (⟨y, hy⟩ : ↥Y₀) ∈ M := (Subgroup.index_eq_one.mp h1) ▸ Subgroup.mem_top _
-    exact map_conj_eq_of_mem_normalizer (Subgroup.mem_subgroupOf.mp hyM).1
+    exact map_conj_eq_of_mem_normalizer' (Subgroup.mem_subgroupOf.mp hyM).1
   · obtain ⟨g, hgM⟩ : ∃ g : ↥Y₀, g ∉ M := by
       by_contra h
       push Not at h
@@ -167,7 +152,7 @@ private theorem exists_conj_eq_or_eq {Y : Type*} [Group Y] [Finite Y] {Y₀ J : 
       omega
     refine ⟨g, fun y hy => ?_⟩
     by_cases hyM : (⟨y, hy⟩ : ↥Y₀) ∈ M
-    · exact Or.inl (map_conj_eq_of_mem_normalizer (Subgroup.mem_subgroupOf.mp hyM).1)
+    · exact Or.inl (map_conj_eq_of_mem_normalizer' (Subgroup.mem_subgroupOf.mp hyM).1)
     · right
       have hgyM : g⁻¹ * ⟨y, hy⟩ ∈ M := by
         rw [Subgroup.mul_mem_iff_of_index_two h2, Subgroup.inv_mem_iff]
@@ -178,9 +163,9 @@ private theorem exists_conj_eq_or_eq {Y : Type*} [Group Y] [Finite Y] {Y₀ J : 
           = J.map (MulAut.conj ((g : Y) * ((g : Y)⁻¹ * y))).toMonoidHom := by
             rw [mul_inv_cancel_left]
         _ = (J.map (MulAut.conj ((g : Y)⁻¹ * y)).toMonoidHom).map
-              (MulAut.conj (g : Y)).toMonoidHom := map_conj_mul J _ _
+              (MulAut.conj (g : Y)).toMonoidHom := map_conj_mul_eq J _ _
         _ = J.map (MulAut.conj (g : Y)).toMonoidHom := by
-            rw [map_conj_eq_of_mem_normalizer hN']
+            rw [map_conj_eq_of_mem_normalizer' hN']
 
 theorem ThreeFourSolvThreeNoneAt.of_coreE1 {X : Type*} [Group X]
     (hX : ∀ (L : Type) [Group L] [Finite L], Nonempty (L ≃* X) →
@@ -199,8 +184,8 @@ theorem ThreeFourSolvThreeNoneAt.of_coreE1 {X : Type*} [Group X]
   have : C.Normal := by rw [hCdef]; infer_instance
   set J := (CFSG.ComponentClassification.AS76b.oUpperTwo (⊤ : Subgroup I₀)).map σ
   have hKC : K ⊓ C = ⊥ :=
-    CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+    inf_centralizer_eq_bot_of_center_eq_bot hZ
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨hTcard, hTnc, hTE⟩ := hdatum T
   have hT27 : Nat.card (T : Subgroup K) = 3 ^ 3 := hTcard.trans (by norm_num)
   have hKcomp : IsComponentOf K ⊤ := by
@@ -308,7 +293,7 @@ theorem ThreeFourSolvThreeNoneAt.of_coreE1 {X : Type*} [Group X]
     by_contra hW
     obtain ⟨w, hwW, hw1, hwc⟩ := hcen hW
     have hzE : z ∈ E' :=
-      CFSG.AGLEmbedding.CoreD2.mem_of_central Nat.prime_three hT27 hTnc hE'T hE'el hE'c hzT hzc
+      CoreE1.mem_of_central Nat.prime_three hT27 hTnc hE'T hE'el hE'c hzT hzc
     have hzo : orderOf z = 3 := orderOf_eq_prime (hE'el.2 z hzE) hz1
     have hzW : z ∈ W₀ := by
       have hle : zpowers w ≤ zpowers z := zpowers_le.mpr (hzgen w (hW₀T hwW) hwc)
@@ -333,7 +318,7 @@ theorem ThreeFourSolvThreeNoneAt.of_coreE1 {X : Type*} [Group X]
     · exact Or.inl hW
     right
     obtain ⟨w, hwW, hw1, hwc⟩ := hcen hW
-    have hwE : w ∈ E' := CFSG.AGLEmbedding.CoreD2.mem_of_central Nat.prime_three hT27 hTnc hE'T
+    have hwE : w ∈ E' := CoreE1.mem_of_central Nat.prime_three hT27 hTnc hE'T
       hE'el hE'c (hW₀T hwW) hwc
     have hE'W : E' ≤ W₀ := by
       intro v hv
@@ -390,7 +375,7 @@ theorem ThreeFourSolvThreeNoneAt.of_coreE1 {X : Type*} [Group X]
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp (hJy₀ hx)
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy₀3, one_zpow]
   have hJp : IsPGroup 3 J := fun x => ⟨1, Subtype.ext (by simpa using hJ3' x x.2)⟩
-  have hJE : J ≤ E := fun x hx => hAE x (mem_sup_left hx) (hJK hx)
+  have hJE : J ≤ E := fun x hx => hAE x (Subgroup.mem_sup_left hx) (hJK hx)
   have hJne : J ≠ ⊥ := fun h => hJC (by rw [h]; exact bot_le)
   have hJcard : Nat.card J = 3 := by
     have h1 : Nat.card J ∣ orderOf y₀ := by

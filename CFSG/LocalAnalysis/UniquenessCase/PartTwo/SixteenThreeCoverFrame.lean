@@ -68,7 +68,7 @@ theorem one_le_pRank_inf_centralizer_of_le_axis_pair (d : SylowThreeData G)
   have hRcard : Nat.card R = p ^ 1 := by
     rw [Nat.card_zpowers, hxordG, pow_one]
   have hRea : CFSG.Open.IsElemAbelian p R :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hxordG]; exact pow_orderOf_eq_one _)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hxordG]; exact pow_orderOf_eq_one _)
   have hR : IsPGroup p ↥R := IsPGroup.of_card (n := 1) hRcard
   have hA_AA : ∀ l : Fin 3, d.A l ≤ d.AA := fun l => by
     rw [d.A_eq_AA_inf_Lf l]
@@ -138,7 +138,7 @@ theorem map_conj_mem_three_calC_of_pRank_le_three {M : Subgroup G}
   let f : MulAut G := MulAut.conj m
   let L : Subgroup G := (K i).map f.toMonoidHom
   have hMmap : M.map f.toMonoidHom = M :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.mp
+    sz32b_mem_normalizer_iff_map.mp
       (Subgroup.le_normalizer hm)
   have hL : L ∈ calC M :=
     CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map M f hMmap (hK i)

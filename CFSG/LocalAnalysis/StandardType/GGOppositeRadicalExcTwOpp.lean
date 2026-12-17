@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalExcTwCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,7 +92,7 @@ theorem eq_empty_of_rootSpan_le_of_stable (t : TwistTag) {K : Type} [Field K] (�
     T = ∅ := by
   by_contra hne
   obtain ⟨w, hwX, hw1, hwF⟩ := exists_ne_one_twistHom_fixed_of_stable_rootSet t σ.toRingHom
-    (Set.nonempty_iff_ne_empty.mpr hne) hTr hTρ
+    (Set.ne_empty_iff_nonempty.mp hne) hTr hTρ
   have hwC : w ∈ adjointGroup t.tag K := rootSpan_le_adjointGroup K _ hwX
   have hwΓ : w ∈ twistedFixedGroup t K σ.toRingHom :=
     (mem_twistedFixedGroup_iff_twistHom (t := t) (K := K) (σ := σ.toRingHom)).2 ⟨hwC, hwF⟩
@@ -143,7 +146,7 @@ theorem graphFixedOppRadicalFor_eq_map_conj_inv (σ : K ≃+* K)
       oppRadical t.tag K (t.orbitUnion J) := by
     rw [oppRadical_eq_map_conj hinj hδ hsq h₀, hδJ]
   rw [graphFixedParabolicRadical, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective, h1,
-    GGTwoSig.map_conj_eq (Subgroup.le_normalizer (inv_mem hnΓ))]
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (inv_mem hnΓ))]
   rfl
 
 theorem graphFixedOppRadicalFor_eq_map_conj (σ : K ≃+* K)
@@ -162,7 +165,7 @@ theorem graphFixedOppRadicalFor_eq_map_conj (σ : K ≃+* K)
       oppRadical t.tag K (t.orbitUnion J) := by
     rw [oppRadical_eq_map_conj' hinj hδ hsq h₀, hδJ]
   rw [graphFixedParabolicRadical, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective, h1,
-    GGTwoSig.map_conj_eq (Subgroup.le_normalizer hnΓ)]
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hnΓ)]
   rfl
 
 theorem isRadicalPGroup_graphFixedOppRadicalFor [Finite K] (r : ℕ) [Fact r.Prime] [CharP K r]
@@ -194,7 +197,7 @@ theorem graphFixedParabolicLevi_le_normalizer_graphFixedOppRadicalFor (σ : K �
   have hinj : Function.Injective δ := Function.Involutive.injective hδδ
   intro m hm
   obtain ⟨hmM, hmC⟩ := Subgroup.mem_inf.mp hm
-  exact mem_normalizer_inf
+  exact mem_normalizer_inf_of_mem
     (parabolicLevi_le_normalizer_oppRadical hinj hδ hsq h₀ _ hmM)
     (Subgroup.le_normalizer (graphFixedRootGroup_le _ _ _ hmC))
 
@@ -268,7 +271,7 @@ theorem graphFixedParabolicRadical_sup_graphFixedOppRadicalFor (σ : K ≃+* K)
   have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL t.tag K)) :
       Set (ModGL t.tag K)) :=
     hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-      mem_normalizer_sup_of_mem (hLQ hm) (hLQ' hm))
+      mem_normalizer_sup' (hLQ hm) (hLQ' hm))
   have : ((Q ⊔ Q').subgroupOf C).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -328,9 +331,9 @@ theorem exists_eq_map_conj_graphFixedOppRadicalFor [Finite K] (r : ℕ) [Fact r.
       (MulAut.conj (b * n * b')).toMonoidHom =
       (rootSpan t.tag K S ⊓ twistedFixedGroup t K σ.toRingHom).map
         (MulAut.conj b).toMonoidHom := by
-    rw [GGTwoSig.map_conj_mul, GGTwoSig.map_conj_mul, GGTwoSig.map_conj_eq hb'N,
+    rw [map_conj_mul_eq, map_conj_mul_eq, map_conj_eq_of_mem_normalizer' hb'N,
       graphFixedParabolicRadical, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-      GGTwoSig.map_conj_eq (Subgroup.le_normalizer hnΓ), parabolicRadical,
+      map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hnΓ), parabolicRadical,
       (canonical_weyl_root_transport t.tag K).1 _
         (parabolicRadicalRoots t.tag (t.orbitUnion K')) (fun α hα => hα.1.1)]
   rw [hVeq] at hVinf hVcard ⊢
@@ -348,13 +351,13 @@ theorem exists_eq_map_conj_graphFixedOppRadicalFor [Finite K] (r : ℕ) [Fact r.
   set Tp := {α | α ∈ S ∧ 0 < height α} with hTp
   set Tn := {α | α ∈ S ∧ height α < 0 ∧ -α ∈ parabolicPosRoots t.tag A} with hTn
   have hTp0 : Tp = ∅ := eq_empty_of_rootSpan_le_of_stable t σ hbP hVinf (fun _ h => h.1)
-    (fun _ h => hSr _ h.1) (fun α h => ⟨hSρ α h.1, by rw [height_permLattice]; exact h.2⟩)
+    (fun _ h => hSr _ h.1) (fun α h => ⟨hSρ α h.1, by rw [ToralSign.height_permLattice]; exact h.2⟩)
     ((rootSpan_le_posUnipotent (S := Tp) fun α h => ⟨hSr α h.1, h.2⟩).trans
       (posUnipotent_le_parabolicSubgroup A))
     (Or.inl (rootSpan_le_posUnipotent (S := Tp) fun α h => ⟨hSr α h.1, h.2⟩))
   have hTn0 : Tn = ∅ := eq_empty_of_rootSpan_le_of_stable t σ hbP hVinf (fun _ h => h.1)
     (fun _ h => hSr _ h.1)
-    (fun α h => ⟨hSρ α h.1, by rw [height_permLattice]; exact h.2.1, by
+    (fun α h => ⟨hSρ α h.1, by rw [ToralSign.height_permLattice]; exact h.2.1, by
       have := permLattice_mem_parabolicPosRoots h.2.2
       exact this⟩)
     (iSup₂_le fun α h => rootSubgroup_le_parabolicSubgroup_of_neg h.2.2)
@@ -386,7 +389,7 @@ theorem exists_eq_map_conj_graphFixedOppRadicalFor [Finite K] (r : ℕ) [Fact r.
   rw [hB] at hbB
   obtain ⟨u, hu, m, hm, rfl⟩ := Set.mem_mul.mp hbB
   refine ⟨u, hu, ?_⟩
-  rw [GGTwoSig.map_conj_mul, GGTwoSig.map_conj_eq
+  rw [map_conj_mul_eq, map_conj_eq_of_mem_normalizer'
     (graphFixedParabolicLevi_le_normalizer_graphFixedOppRadicalFor σ hmax hδδ hδ J (hHV hm))]
 
 theorem hasGoodOppositePRadicals_graphFixedParabolicRadical [Finite K] (r : ℕ) [Fact r.Prime]

@@ -53,7 +53,7 @@ theorem p23E4WImg_proved (n : ℕ) : W.P23E4WImg n := by
       rw [← hc.data.he]; exact Subgroup.subset_closure rfl
     exact (Subgroup.mem_inf.mp he).1
   have hS₀e : (S₀ : Subgroup Y) ≤ Subgroup.centralizer ({e} : Set Y) := fun s hs =>
-    hNe (mem_normalizer_of_conjSub_eq (hWn s hs))
+    hNe (Sec13.e4_mem_normalizer_of_conjSub_eq (hWn s hs))
   obtain ⟨S₁, hS₁⟩ := E4I.exists_sylow_hull hΩ hc2 hS₀e
   have hWH := E4I.wHull_mem hΩ h2 hc2 hW hWS hWn heW hNe hS₁
   have hΛ : HypOmegaGen (TwinDisc.hullFam (Om R) e) :=

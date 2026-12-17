@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83KernelParts
 public import CFSG.Quasithin.Background.OddCentralKerSylowTI
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Q
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5L2T
+import CFSG.Shared.GH74.Uniqueness.Bender.Models
 
 public section
 
@@ -44,13 +45,6 @@ theorem psl2_normalizer_transitive {n : ℕ} (hn : 1 ≤ n) {X : Type} [Group X]
   calc φ (d * x * d⁻¹) = φ d * φ x * (φ d)⁻¹ := by simp
     _ = b * φ x * b⁻¹ := by rw [hφd]
     _ = φ y := hbxy
-
-theorem BenderType.sylowTwoTI {K : Type} [Group K] [Finite K]
-    {n i e : ℕ} (h : BenderType K n i e) : SylowTwoTI K := by
-  intro P Q hPQ
-  obtain ⟨t, hc⟩ := h.exists_benderCore P
-  by_contra hne
-  exact hPQ (hc.sylow_eq_of_ne_bot hne inf_le_left inf_le_right).symm
 
 theorem statedSU_sylow_inf_eq_bot {n : ℕ} (hn : 2 ≤ n)
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = (2 ^ n) ^ 2)
@@ -356,7 +350,7 @@ theorem str86_pCoreOf_sup_pCoreOf
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr h1
       have h3 : ((((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2)) : G) ∈ pCoreOf 2 L2 :=
-        (F1.mem_pCore_iff_coe _).mp h2
+        (A38c8.mem_pCore_iff_coe' _).mp h2
       have h4 : (((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2) : G) ∈ D2 :=
         Subgroup.mem_subgroupOf.mp (a⁻¹ * b).2
       have h5 : (((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2) : G) = 1 := by
@@ -401,7 +395,7 @@ theorem str86_pCoreOf_sup_pCoreOf
   have hBleP1 : bigB L1 L2 S ≤ P1 := le_sup_right
   have hBleP2 : bigB L1 L2 S ≤ P2 := le_sup_right
   have hBR : bigB L1 L2 S ≤ Subgroup.normalizer (R : Set G) :=
-    F1.le_normalizer_sup
+    A1a.le_normalizer_sup
       (hBleP1.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P1))
       (hBleP2.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P2))
   have hSleP2 : S ≤ P2 := (le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right
@@ -446,7 +440,7 @@ theorem str86_pCoreOf_sup_pCoreOf
       have hmem : (⟨r2, hr2L⟩ : ↥L2) ∈ pCore 2 ↥L2 := by
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr h
-      have hr2O : r2 ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp hmem
+      have hr2O : r2 ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp hmem
       have hr2Q2 : r2 ∈ Q2 := by
         simpa [Q2, P2, bigB_comm] using
           (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hr2O
@@ -458,7 +452,7 @@ theorem str86_pCoreOf_sup_pCoreOf
       have hmem : (⟨s2, hs2L⟩ : ↥L2) ∈ pCore 2 ↥L2 := by
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr h
-      have hs2O : s2 ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp hmem
+      have hs2O : s2 ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp hmem
       have hs2Q2 : s2 ∈ Q2 := by
         simpa [Q2, P2, bigB_comm] using
           (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hs2O
@@ -503,7 +497,7 @@ theorem str86_pCoreOf_sup_pCoreOf
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr himg
       have hO : d⁻¹ * r2 * d * s2⁻¹ ∈ pCoreOf 2 L2 :=
-        (F1.mem_pCore_iff_coe _).mp hmem
+        (A38c8.mem_pCore_iff_coe' _).mp hmem
       simpa [Q2, P2, bigB_comm] using
         (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hO
     have hq' : s2 * ((d⁻¹ * qr * d) * qs⁻¹) * s2⁻¹ ∈ Q2 := by

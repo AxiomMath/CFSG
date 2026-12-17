@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,10 +29,10 @@ theorem a7s_map_ofSubtype :
   rw [Subgroup.mem_inf, Perm.mem_range_ofSubtype_iff, mem_a7Five_iff, and_comm]
   refine and_congr_right fun _ => ⟨fun h => ⟨?_, ?_⟩, fun ⟨h1, h2⟩ x hx => ?_⟩
   · by_contra h1
-    exact absurd (h (Perm.mem_support.mpr h1)) (by decide)
+    exact absurd (h (Perm.mem_supportFinset_iff.mpr h1)) (by decide)
   · by_contra h1
-    exact absurd (h (Perm.mem_support.mpr h1)) (by decide)
-  · have hx' : σ x ≠ x := Perm.mem_support.mp hx
+    exact absurd (h (Perm.mem_supportFinset_iff.mpr h1)) (by decide)
+  · have hx' : σ x ≠ x := Perm.mem_supportFinset_iff.mp hx
     change x ∈ a7s_five
     fin_cases x <;> simp_all [a7s_five]
 
@@ -61,38 +65,12 @@ theorem a7s_vOne_le_a7Five : vOne ≤ a7Five := by
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem a7s_isSubnormal_of_open {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B)
-    (hB : B.IsSubnormal) : A.IsSubnormal :=
-  h.mathlib hB
-
-omit [Finite G] in
-theorem a7s_isSubnormal_subgroupOf {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal := by
-  have h1 : CFSG.Open.IsSubnormal (A.subgroupOf B) (B.subgroupOf B) :=
-    CFSG.Quasithin.A3.subnormal_comap B.subtype h
-  rw [Subgroup.subgroupOf_self] at h1
-  exact a7s_isSubnormal_of_open h1 Subgroup.IsSubnormal.top
-
-omit [Finite G] in
 theorem a7s_eq_bot_or_eq_of_isSubnormal {A B : Subgroup G} [hB : IsSimpleGroup B]
     (h : CFSG.Open.IsSubnormal A B) : A = ⊥ ∨ A = B := by
   have hAB := CFSG.Quasithin.A3.subnormal_le h
-  rcases (a7s_isSubnormal_subgroupOf h).eq_bot_or_top_of_isSimpleGroup hB with h1 | h1
+  rcases (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf h).eq_bot_or_top_of_isSimpleGroup hB with h1 | h1
   · exact Or.inl ((Subgroup.subgroupOf_eq_bot.mp h1).eq_bot_of_le hAB)
   · exact Or.inr (le_antisymm hAB (Subgroup.subgroupOf_eq_top.mp h1))
-
-theorem a7s_mem_normalizer_of_map_le {N : Subgroup G} {g : G}
-    (h : N.map (MulAut.conj g).toMonoidHom ≤ N) : g ∈ normalizer (N : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]))
-
-omit [Finite G] in
-theorem a7s_le_normalizer_sup {A B L : Subgroup G} (hA : L ≤ normalizer (A : Set G))
-    (hB : L ≤ normalizer (B : Set G)) : L ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hg)]
 
 theorem a7s_le_of_isPGroup {p : ℕ} [hp : Fact p.Prime] {N L P : Subgroup G} (hNL : N ≤ L)
     (hLN : L ≤ normalizer (N : Set G)) (hidx : ¬ p ∣ N.relIndex L) (hPL : P ≤ L)
@@ -184,24 +162,6 @@ theorem a7s_commutator_mem {I Y S K : Subgroup G} (hYI : Y ≤ I) (hKI : K ≤ I
   simpa [commutatorElement_def] using h2
 
 omit [Finite G] in
-theorem a7s_le_normalizer_K (H : Subgroup G) : H ≤ normalizer (a7K H : Set G) := by
-  have : ((a7K H).subgroupOf H).Normal := by
-    rw [a7K, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (a7K_le H)).mp this
-
-omit [Finite G] in
-theorem a7s_K_le_I {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hF : A7Frame D H V ι) :
-    a7K H ≤ a7I H ι := by
-  rintro _ ⟨k, hk, rfl⟩
-  refine mem_a7I_iff.mpr ⟨k, ?_, rfl⟩
-  have hk' : ι k = 1 := by
-    rw [← MonoidHom.mem_ker, hF.ker_eq]
-    exact hk
-  rw [hk']
-  exact one_mem _
-
-omit [Finite G] in
 theorem a7s_map_I {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hF : A7Frame D H V ι) :
     ((a7I H ι).subgroupOf H).map ι = a7Five := by
   rw [a7I, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective,
@@ -232,24 +192,6 @@ theorem a7s_le_sup_K {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hF : A7
   rw [hxy]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hy))
     (Subgroup.mem_sup_right ⟨_, hk, rfl⟩)
-
-theorem a7s_isSolvable_K {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
-    (hF : A7Frame D H V ι) : Group.IsSolvable (a7K H) := by
-  have hSK := hF.sylow.le
-  have hKS : a7K H ≤ normalizer (pCoreOf 2 H : Set G) := (a7K_le H).trans hF.H_norm.ge
-  have hidx : ¬ 2 ∣ (pCoreOf 2 H).relIndex (a7K H) :=
-    (CFSG.ABGLocalTools.isSylowOf_iff.mp hF.sylow).2.2
-  set N : Subgroup (a7K H) := (pCoreOf 2 H).subgroupOf (a7K H)
-  have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hSK).mpr hKS
-  have h1 : Group.IsSolvable N := by
-    have : IsPGroup 2 N := hF.sylow.isPGroup.comap_subtype
-    have := this.isNilpotent
-    infer_instance
-  have h2 : Group.IsSolvable (↥(a7K H) ⧸ N) := by
-    apply CFSG.FeitThompson.isSolvable_of_odd_natCard _
-    rw [← Subgroup.index_eq_card]
-    exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hidx)
-  exact Group.isSolvable_of_subgroup_quotient N
 
 omit [Finite G] in
 theorem a7s_map_eq_bot_or_eq {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
@@ -306,7 +248,7 @@ theorem A7Frame.exists_perfect_normal {D H V : Subgroup G} {ι : ↥H →* Perm 
       (Y₁.subgroupOf H).map ι = a7Five ∧
       (∀ y ∈ Y₁, ∀ k ∈ a7K H, y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H) ∧ V ≤ Y₁ ⊔ pCoreOf 2 H := by
   have hIH : a7I H ι ≤ H := a7I_le H ι
-  have hKI : a7K H ≤ a7I H ι := a7s_K_le_I hF
+  have hKI : a7K H ≤ a7I H ι := a7b_K_le hF
   have hSI : pCoreOf 2 H ≤ a7I H ι := hF.sylow.le.trans hKI
   have hHS : H ≤ normalizer (pCoreOf 2 H : Set G) := hF.H_norm.ge
   have hYH : Y ≤ H := hYI.trans hIH
@@ -351,12 +293,12 @@ theorem A7Frame.exists_perfect_normal {D H V : Subgroup G} {ι : ↥H →* Perm 
       exact Group.IsPerfect.not_isSolvable (↥Y ⧸ CFSG.pCore 2 Y) inferInstance
     · exact h1
   have hcomm : ∀ y ∈ Y, ∀ k ∈ a7K H, y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H :=
-    a7s_commutator_mem hYI hKI (hIH.trans hHS) (hIH.trans (a7s_le_normalizer_K H))
-      (a7s_isSubnormal_subgroupOf hYs) (a7s_isSolvable_K hF) (a7s_pCore_eq hF hYI hYs) hqs
+    a7s_commutator_mem hYI hKI (hIH.trans hHS) (hIH.trans (a7n_le_normalizer_a7K H))
+      (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hYs) (a7s_isSolvable_K hF) (a7s_pCore_eq hF hYI hYs) hqs
   have hIN : a7I H ι ≤ normalizer ((Y ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
     refine (a7s_le_sup_K hF hιY).trans (sup_le (le_sup_left.trans Subgroup.le_normalizer) ?_)
     intro k hk
-    apply a7s_mem_normalizer_of_map_le
+    apply mem_normalizer_of_map_le
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
@@ -392,7 +334,7 @@ theorem A7Frame.exists_perfect_normal {D H V : Subgroup G} {ι : ↥H →* Perm 
     hιY₁, fun y hy k hk => hcomm y (hY₁Y hy) k hk, ?_⟩
   have hMI : Y₁ ⊔ pCoreOf 2 H ≤ a7I H ι := sup_le hY₁I hSI
   have hIM : a7I H ι ≤ normalizer ((Y₁ ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-    a7s_le_normalizer_sup hIY₁ (hIH.trans hHS)
+    le_normalizer_sup_of hIY₁ (hIH.trans hHS)
   have hIMK : a7I H ι ≤ (Y₁ ⊔ pCoreOf 2 H) ⊔ a7K H :=
     (a7s_le_sup_K hF hιY₁).trans (sup_le_sup_right le_sup_left _)
   have hdvd := a7s_relIndex_dvd hMI hIM hIMK hKI le_sup_right

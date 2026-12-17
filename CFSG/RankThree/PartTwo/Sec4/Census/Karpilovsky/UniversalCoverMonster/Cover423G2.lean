@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeProof
 public import CFSG.CGT.PushingUpLit.CGT6.EmbG23.Outer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.McL
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.G2Three.SylFinal
 
 public section
 
@@ -106,7 +109,7 @@ theorem eighty_one_dvd_card_centralizer_R3 (b : R3) (hb : orderOf b = 3) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hSR := sylow_le_R3 sylWord_lt
   have hcardS : Nat.card (sylow.subgroupOf R3) = 3 ^ (Nat.card R3).factorization 3 := by
-    rw [Item434SporE81.card_subgroupOf_of_le hSR]
+    rw [natCard_subgroupOf hSR]
     exact card_sylow_eq
   have hp : IsPGroup 3 (Subgroup.zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb, pow_one])
@@ -133,7 +136,7 @@ theorem eighty_one_dvd_card_centralizer_R3 (b : R3) (hb : orderOf b = 3) :
       Nat.card ↥(Subgroup.centralizer ({b₀} : Set R3)) :=
     Nat.card_congr (centralizerSingletonEquivOfConj g (by simp only [hb₀]; group)).toEquiv
   rw [hcard]
-  obtain ⟨z, hzS, hz3, hz1, hzc, hgood⟩ := exists_hgood sylCheck_true k2Check_true sylWord_lt
+  obtain ⟨z, hzS, hz3, hz1, hzc, hgood⟩ := exists_hgood KD.G2Three.okSyl KD.G2Three.okK2 sylWord_lt
   obtain ⟨z', hz'⟩ : ∃ z' : R3, (z' : GL (Fin 14) (ZMod 3)) = z := ⟨⟨z, hSR hzS⟩, rfl⟩
   subst hz'
   have hz'3 : z' ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hz3)
@@ -161,7 +164,7 @@ theorem eighty_one_dvd_card_centralizer_R3 (b : R3) (hb : orderOf b = 3) :
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hc'
     have hdvd := Subgroup.card_dvd_of_le hle
-    rw [hcardS, card_R3, factorization_three_card] at hdvd
+    rw [hcardS, card_R3, factorization_card_three] at hdvd
     exact (show 81 ∣ 3 ^ 6 by norm_num).trans hdvd
   · have hb₀S' : (b₀ : GL (Fin 14) (ZMod 3)) ∈ sylow := Subgroup.mem_subgroupOf.mp hb₀S
     have hb₀3' : (b₀ : GL (Fin 14) (ZMod 3)) ^ 3 = 1 := by
@@ -175,13 +178,13 @@ theorem eighty_one_dvd_card_centralizer_R3 (b : R3) (hb : orderOf b = 3) :
     have hE' : CFSG.Assembly.IsElemAbelian 3 (E.subgroupOf R3) :=
       Res423Three.isElemAbelian_subgroupOf hE
     have hcE : Nat.card (E.subgroupOf R3) = Nat.card E :=
-      Item434SporE81.card_subgroupOf_of_le hER
+      natCard_subgroupOf hER
     have hle : E.subgroupOf R3 ≤ Subgroup.centralizer ({b₀} : Set R3) := by
       intro e he
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (Res423Two.comm_of_isElemAbelian hE' b₀ (Subgroup.mem_subgroupOf.mpr hbE) e he).symm
+      exact (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hE' b₀ (Subgroup.mem_subgroupOf.mpr hbE) e he).symm
     have hdvd := Subgroup.card_dvd_of_le hle
-    obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hE').exists_card_eq
+    obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE').exists_card_eq
     have hk4 : 4 ≤ k := by
       by_contra hlt
       have : 3 ^ k ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)

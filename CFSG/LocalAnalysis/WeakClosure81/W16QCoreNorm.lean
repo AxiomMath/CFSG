@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16QCoreD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,32 +22,15 @@ namespace KTCfg16
 variable {U V₀ V I K T Q : Subgroup G}
 
 omit [Finite G] in
-private lemma w16q_mem_sup_of_commute {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hAC : A ≤ centralizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact (hc a ha b hb).symm
-  have hle : A ≤ normalizer (B : Set G) :=
-    hAC.trans (Subgroup.centralizer_le_normalizer (B : Set G))
-  have hcoe : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  change x ∈ ((A ⊔ B : Subgroup G) : Set G) ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x
-  rw [hcoe]
-  exact Set.mem_mul
-
-omit [Finite G] in
 private lemma w16q_isElementaryAbelian_sup_of_commute {p : ℕ} {A B : Subgroup G}
     (hA : IsElementaryAbelian p A) (hB : IsElementaryAbelian p B)
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     IsElementaryAbelian p ↥(A ⊔ B) := by
-  rw [CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff] at hA hB ⊢
+  rw [RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall] at hA hB ⊢
   refine ⟨?_, ?_⟩
   · intro x hx y hy
-    obtain ⟨a1, ha1, b1, hb1, rfl⟩ := (w16q_mem_sup_of_commute hc).1 hx
-    obtain ⟨a2, ha2, b2, hb2, rfl⟩ := (w16q_mem_sup_of_commute hc).1 hy
+    obtain ⟨a1, ha1, b1, hb1, rfl⟩ := (mem_sup_of_forall_commute hc).1 hx
+    obtain ⟨a2, ha2, b2, hb2, rfl⟩ := (mem_sup_of_forall_commute hc).1 hy
     calc (a1 * b1) * (a2 * b2)
         = a1 * (b1 * (a2 * b2)) := by group
       _ = a1 * ((b1 * a2) * b2) := by group
@@ -55,7 +43,7 @@ private lemma w16q_isElementaryAbelian_sup_of_commute {p : ℕ} {A B : Subgroup 
       _ = (a2 * (b2 * a1)) * b1 := by rw [hc a1 ha1 b2 hb2]
       _ = (a2 * b2) * (a1 * b1) := by group
   · intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (w16q_mem_sup_of_commute hc).1 hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).1 hx
     rw [(show Commute a b from hc a ha b hb).mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
 
 omit [Finite G] in
@@ -77,42 +65,9 @@ private lemma w16q_commute_conj {c x b v : G} (hxb : c * x * c⁻¹ = b)
   exact h
 
 omit [Finite G] in
-private lemma w16q_mem_centralizer_conj {B : Subgroup G} {c x : G}
-    (hc : c ∈ normalizer (B : Set G)) (hx : x ∈ centralizer (B : Set G)) :
-    c * x * c⁻¹ ∈ centralizer (B : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro w hw
-  have hw' : c⁻¹ * w * c ∈ B := by
-    simpa using (Subgroup.mem_normalizer_iff.1 (inv_mem hc) w).1 hw
-  have h := hx (c⁻¹ * w * c) hw'
-  have h2 := congrArg (fun z => c * z * c⁻¹) h
-  rw [show c * ((c⁻¹ * w * c) * x) * c⁻¹ = w * (c * x * c⁻¹) by group] at h2
-  rw [show c * (x * (c⁻¹ * w * c)) * c⁻¹ = (c * x * c⁻¹) * w by group] at h2
-  exact h2
-
-omit [Finite G] in
 private lemma w16q_mem_of_conj_mem {A : Subgroup G} {c x : G}
     (hc : c ∈ normalizer (A : Set G)) (hx : c * x * c⁻¹ ∈ A) : x ∈ A :=
   (Subgroup.mem_normalizer_iff.1 hc x).2 hx
-
-omit [Finite G] in
-private lemma w16q_mem_normalizer_centralizer {B : Subgroup G} {g : G}
-    (h : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer (centralizer (B : Set G) : Set G) := by
-  have hz : Subgroup.zpowers g ≤ normalizer (centralizer (B : Set G) : Set G) :=
-    le_normalizer_centralizer_of_le_normalizer (A := Subgroup.zpowers g) (B := B) (by
-      rw [Subgroup.zpowers_le]
-      exact h)
-  exact hz (Subgroup.mem_zpowers g)
-
-omit [Finite G] in
-private lemma w16q_mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hA x).1 hx.1, (hB x).1 hx.2⟩,
-         fun hx => ⟨(hA x).2 hx.1, (hB x).2 hx.2⟩⟩
 
 theorem mem_inf_centralizer_of_map_conj (h : KTCfg16 U V₀ V I K T Q) {τ : G}
     (hτT : τ ∈ normalizer (T : Set G)) (hτV : τ ∈ normalizer (V : Set G))
@@ -133,7 +88,7 @@ theorem mem_inf_centralizer_of_map_conj (h : KTCfg16 U V₀ V I K T Q) {τ : G}
   have hyQ' : y ∈ Q := by rw [hy]; exact hyQ
   have hb_eq : v * y = b := by rw [hy]; group
   have hb2 : b * b = 1 := by
-    have h2 := (CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff.mp hBe).2 b hb
+    have h2 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hBe).2 b hb
     simpa [pow_two] using h2
   have hv2 : v * v = 1 := h.sq_V v hvV
   have hvZ : v ∉ U ⊔ V₀ := by
@@ -194,7 +149,7 @@ theorem mem_inf_centralizer_of_map_conj (h : KTCfg16 U V₀ V I K T Q) {τ : G}
   have hIC : ∀ a ∈ I, ∀ c ∈ T ⊓ centralizer (K : Set G), a * c = c * a := by
     intro a ha c hc
     exact Subgroup.mem_centralizer_iff.1 hc.2 a (h.I_le_K ha)
-  obtain ⟨i, hiI, c, hcC, hic⟩ := (w16q_mem_sup_of_commute hIC).1 hxQ₁
+  obtain ⟨i, hiI, c, hcC, hic⟩ := (mem_sup_of_forall_commute hIC).1 hxQ₁
   have hc_v : c * (τ⁻¹ * v * τ) = (τ⁻¹ * v * τ) * c :=
     (Subgroup.mem_centralizer_iff.1 hcC.2 (τ⁻¹ * v * τ) (h.V_le_K hv₁V)).symm
   have hi_comm : i * (τ⁻¹ * v * τ) = (τ⁻¹ * v * τ) * i := by
@@ -223,7 +178,7 @@ theorem mem_inf_centralizer_of_map_conj (h : KTCfg16 U V₀ V I K T Q) {τ : G}
       _ = i * (c * w) := by rw [← hcw]
       _ = (i * c) * w := by group
   have hbcent : b ∈ centralizer (V : Set G) := by
-    have hbcent' := w16q_mem_centralizer_conj hτV hxcent
+    have hbcent' := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hτV hxcent
     rwa [hxb'] at hbcent'
   exact ⟨hbT, hbcent⟩
 
@@ -236,9 +191,9 @@ theorem map_conj_le_of_mem_elemFamilyIn (h : KTCfg16 U V₀ V I K T Q) {τ : G}
   let B : Subgroup G := Q₁.map (MulAut.conj τ).toMonoidHom
   let D : Subgroup G := T ⊓ centralizer (V : Set G)
   have hτC : τ ∈ normalizer (centralizer (V : Set G) : Set G) :=
-    w16q_mem_normalizer_centralizer hτV
+    CFSG.mem_normalizer_centralizer_of_mem_normalizer hτV
   have hτD : τ ∈ normalizer (D : Set G) := by
-    have := w16q_mem_normalizer_inf hτT hτC
+    have := seven_twelve_root_mem_normalizer_inf hτT hτC
     simpa [D] using this
   by_contra hBQ
   obtain ⟨b₀, hb₀B, hb₀Q⟩ :=
@@ -319,9 +274,9 @@ theorem mem_normalizer_of_mem_elemFamilyIn (h : KTCfg16 U V₀ V I K T Q) {τ : 
     rw [heq]
     exact le_sup_right
   have hτC : τ ∈ normalizer (centralizer (V : Set G) : Set G) :=
-    w16q_mem_normalizer_centralizer hτV
+    CFSG.mem_normalizer_centralizer_of_mem_normalizer hτV
   have hτD : τ ∈ normalizer (D : Set G) := by
-    have := w16q_mem_normalizer_inf hτT hτC
+    have := seven_twelve_root_mem_normalizer_inf hτT hτC
     simpa [D] using this
   have hle1 : B ⊓ D ≤ Q₁ ⊓ D := by
     refine le_inf ?_ inf_le_right

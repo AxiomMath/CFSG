@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -10,42 +12,6 @@ namespace CFSG.Quasithin.H13.VolI
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf [Finite G] {H K : Subgroup G}
-    (hHK : H ≤ normalizer (K : Set G)) :
-    Nat.card (H ⊔ K : Subgroup G) * Nat.card (H ⊓ K : Subgroup G) = Nat.card H * Nat.card K := by
-  set J : Subgroup G := H ⊔ K with hJ
-  have hJN : J ≤ normalizer (K : Set G) := sup_le hHK le_normalizer
-  have hKn : (K.subgroupOf J).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr hJN
-  have htop : H.subgroupOf J ⊔ K.subgroupOf J = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right]
-    exact Subgroup.subgroupOf_self J
-  have e := Subgroup.relIndex_sup_right (H.subgroupOf J) (K.subgroupOf J)
-  rw [htop, Subgroup.relIndex_top_right] at e
-  have hcK : Nat.card (K.subgroupOf J) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have hcH : Nat.card (H.subgroupOf J) = Nat.card H :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv
-  have h1 := (K.subgroupOf J).card_mul_index
-  have h2 := ((K.subgroupOf J).subgroupOf (H.subgroupOf J)).card_mul_index
-  have h3 : Nat.card ((K.subgroupOf J).subgroupOf (H.subgroupOf J)) =
-      Nat.card (H ⊓ K : Subgroup G) := by
-    let f : ((K.subgroupOf J).subgroupOf (H.subgroupOf J)) ≃ (H ⊓ K : Subgroup G) :=
-      { toFun := fun x => ⟨x.1.1.1, x.1.2, x.2⟩
-        invFun := fun x => ⟨⟨⟨x.1, Subgroup.mem_sup_left x.2.1⟩, x.2.1⟩, x.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    exact Nat.card_congr f
-  rw [hcK] at h1
-  rw [h3, hcH] at h2
-  change Nat.card (H ⊓ K : Subgroup G) * (K.subgroupOf J).relIndex (H.subgroupOf J) =
-    Nat.card H at h2
-  rw [← e] at h2
-  calc Nat.card J * Nat.card (H ⊓ K : Subgroup G)
-      = (Nat.card K * (K.subgroupOf J).index) * Nat.card (H ⊓ K : Subgroup G) := by rw [h1]
-    _ = Nat.card K * (Nat.card (H ⊓ K : Subgroup G) * (K.subgroupOf J).index) := by ring
-    _ = Nat.card H * Nat.card K := by rw [h2, mul_comm]
 
 theorem mem_four_cosets [Finite G] {X V₁ : Subgroup G} (hV₁X : V₁ ≤ X)
     (hcard : Nat.card X = 4 * Nat.card V₁) {e₁ e₂ : G} (he₁ : e₁ ∈ X) (he₂ : e₂ ∈ X)
@@ -103,13 +69,6 @@ theorem mem_four_cosets [Finite G] {X V₁ : Subgroup G} (hV₁X : V₁ ≤ X)
     exact (hq E₂ ⟨x, hx⟩).1 h.symm
   · right; right; right
     exact (hq (E₁ * E₂) ⟨x, hx⟩).1 h.symm
-
-theorem comm_of_sq {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b * (a * b) = 1) :
-    a * b = b * a := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b * a := by rw [mul_inv_rev, hai, hbi]
 
 theorem sq_mul_of_inv {e f : G} (he : e * e = 1) (hf : f * f = 1) :
     (e * f) ^ 2 = e * f * e⁻¹ * f⁻¹ := by
@@ -343,7 +302,7 @@ theorem isQ8Sq_of_basis [Finite G] {P : Subgroup G} (hP : Nat.card P = 32) {e₁
       have h := hcomm a ha _ hb
       have e : a * b * a⁻¹ = b := mul_left_cancel (h.trans (by group))
       exact e ▸ hb
-  have h64 := card_sup_mul_card_inf hAN
+  have h64 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hAN
   rw [hA8, hB8] at h64
   have hle2 : Nat.card ↥(φ.range ⊓ ψ.range) ≤ 2 := (card_le_of_le hinf).trans hz.le
   have hle32 : Nat.card ↥(φ.range ⊔ ψ.range) ≤ 32 :=
@@ -420,7 +379,7 @@ theorem inv_of_mem_Y {b : G} (hb : b ∈ Y) : b⁻¹ = b := inv_eq_of_mul_eq_one
 theorem a_comm {b : G} (hb : b ∈ Y) :
     (v * b * v⁻¹ * b⁻¹) * b = b * (v * b * v⁻¹ * b⁻¹) := by
   have hX := D.v_Y b hb
-  refine comm_of_sq (D.sq_X _ hX) (D.sq_Y b hb) ?_
+  refine comm_of_sq_eq_one (D.sq_X _ hX) (D.sq_Y b hb) ?_
   have e : v * b * v⁻¹ * b⁻¹ * b * (v * b * v⁻¹ * b⁻¹ * b) = v * (b * b) * v⁻¹ := by group
   rw [e, D.sq_Y b hb]
   group
@@ -428,7 +387,7 @@ theorem a_comm {b : G} (hb : b ∈ Y) :
 theorem b_comm {a : G} (ha : a ∈ X) :
     (i * a * i⁻¹ * a⁻¹) * a = a * (i * a * i⁻¹ * a⁻¹) := by
   have hY := D.i_X a ha
-  refine comm_of_sq (D.sq_Y _ hY) (D.sq_X a ha) ?_
+  refine comm_of_sq_eq_one (D.sq_Y _ hY) (D.sq_X a ha) ?_
   have e : i * a * i⁻¹ * a⁻¹ * a * (i * a * i⁻¹ * a⁻¹ * a) = i * (a * a) * i⁻¹ := by group
   rw [e, D.sq_X a ha]
   group
@@ -514,7 +473,7 @@ theorem exists_basis [Finite G] : ∃ e₁ e₂ f₁ f₂ : G, e₁ ∈ X ∧ e�
     have := Subgroup.card_le_of_le hle
     rw [D.card_Y, D.card_V₁] at this
     omega
-  obtain ⟨f₁, hf₁Y, hf₁V⟩ := IsConcreteLE.not_le_iff_exists.mp hYV
+  obtain ⟨f₁, hf₁Y, hf₁V⟩ := not_le_iff_exists_mem_notMem.mp hYV
   have hf₁1 : f₁ ≠ 1 := fun h => hf₁V (h ▸ V₁.one_mem)
   have hord : orderOf f₁ = 2 := orderOf_eq_prime (by rw [sq]; exact D.sq_Y f₁ hf₁Y) hf₁1
   have hW : Nat.card (zpowers f₁ ⊔ V₁ : Subgroup G) ≤ 4 := by
@@ -524,7 +483,7 @@ theorem exists_basis [Finite G] : ∃ e₁ e₂ f₁ f₂ : G, e₁ ∈ X ∧ e�
       rw [mem_centralizer_iff]
       intro t ht
       exact D.comm_of_mem ht (D.Y_le hf₁Y)
-    have h := card_sup_mul_card_inf hN
+    have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
     rw [Nat.card_zpowers, hord, D.card_V₁] at h
     have hpos : 0 < Nat.card (zpowers f₁ ⊓ V₁ : Subgroup G) := Nat.card_pos
     nlinarith
@@ -532,12 +491,12 @@ theorem exists_basis [Finite G] : ∃ e₁ e₂ f₁ f₂ : G, e₁ ∈ X ∧ e�
     have := Subgroup.card_le_of_le hle
     rw [D.card_Y] at this
     omega
-  obtain ⟨f₂, hf₂Y, hf₂W⟩ := IsConcreteLE.not_le_iff_exists.mp hYW
-  have hf₂V : f₂ ∉ V₁ := fun h => hf₂W (mem_sup_right h)
+  obtain ⟨f₂, hf₂Y, hf₂W⟩ := not_le_iff_exists_mem_notMem.mp hYW
+  have hf₂V : f₂ ∉ V₁ := fun h => hf₂W (Subgroup.mem_sup_right h)
   have hf₁₂ : f₁⁻¹ * f₂ ∉ V₁ := fun h => hf₂W (by
     have e : f₂ = f₁ * (f₁⁻¹ * f₂) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mem_zpowers f₁)) (mem_sup_right h))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers f₁)) (Subgroup.mem_sup_right h))
   have hf₁i : f₁⁻¹ = f₁ := D.inv_of_mem_Y hf₁Y
   have hf₂i : f₂⁻¹ = f₂ := D.inv_of_mem_Y hf₂Y
   have hf₁f₂ : f₁ * f₂ ∉ V₁ := by rwa [← hf₁i]
@@ -777,14 +736,14 @@ theorem card_sup [Finite G] : Nat.card (X ⊔ Y : Subgroup G) = 32 := by
     have := hfw x⁻¹ (inv_mem hx) _ hy
     simpa [mul_assoc] using this
   have hinf : X ⊓ Y = V₁ := le_antisymm D.inf_le (le_inf D.V₁_le_X D.V₁_le_Y)
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   rw [hinf, D.card_X, D.card_Y, D.card_V₁] at h
   omega
 
 theorem isQ8Sq [Finite G] : IsQ8Sq ↥(X ⊔ Y) := by
   obtain ⟨e₁, e₂, f₁, f₂, he₁, he₂, hf₁, hf₂, h11, h22, h12, h21, -, -, -, -⟩ := D.exists_basis
-  exact isQ8Sq_of_basis D.card_sup (mem_sup_left he₁) (mem_sup_left he₂) (mem_sup_right hf₁)
-    (mem_sup_right hf₂) D.z_ne D.z_sq (D.z_comm e₁ (D.X_le he₁)) (D.z_comm e₂ (D.X_le he₂))
+  exact isQ8Sq_of_basis D.card_sup (Subgroup.mem_sup_left he₁) (Subgroup.mem_sup_left he₂) (Subgroup.mem_sup_right hf₁)
+    (Subgroup.mem_sup_right hf₂) D.z_ne D.z_sq (D.z_comm e₁ (D.X_le he₁)) (D.z_comm e₂ (D.X_le he₂))
     (D.sq_X e₁ he₁) (D.sq_X e₂ he₂) (D.sq_Y f₁ hf₁) (D.sq_Y f₂ hf₂) (D.comm_X e₁ he₁ e₂ he₂)
     (D.comm_Y f₁ hf₁ f₂ hf₂) h11 h22 h12 h21
 

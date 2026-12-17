@@ -382,7 +382,7 @@ private theorem bsc_p_ne_zero {K : Type*} [Field K] {N p : ℕ} (hp : p.Prime)
       Module.End K (Fin N → K))) ^ p = 1
     rw [← Units.val_pow_eq_pow_val, ← map_pow, hg, map_one, Units.val_one]
   have hchar : (X - C 1 : K[X]) ^ p = X ^ p - 1 := by
-    have : CharP (K[X]) p := Polynomial.charP
+    have : CharP (K[X]) p := inferInstance
     rw [sub_pow_char]
     simp
   have hmin : minpoly K x ∣ (X - 1) ^ p := by

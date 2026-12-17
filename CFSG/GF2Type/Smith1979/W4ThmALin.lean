@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S4FiveW
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -190,7 +192,7 @@ theorem axis {s : S.O} (hs : s ∈ S.Lbar g)
   have h4 : ∀ s' ∈ S.Lbar g, ∀ e ∈ E,
       (s' : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl e) - S.cl e = 0 ∨
         (s' : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl e) - S.cl e = S.cl (g * S.z * g⁻¹) :=
-    fun s' hs' e he => OrthoF2.mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span haQ he hs')
+    fun s' hs' e he => mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span haQ he hs')
   have hA5 : ∀ e ∈ E, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl e) = S.cl e →
       e ∈ V S g t ⊓ S.Qa g := by
     intro e he hte
@@ -221,7 +223,7 @@ theorem axis {s : S.O} (hs : s ∈ S.Lbar g)
         rw [h2, h3]
         calc S.cl e + S.cl (g * S.z * g⁻¹) + (S.cl e₁ + S.cl (g * S.z * g⁻¹)) =
             S.cl e + S.cl e₁ + (S.cl (g * S.z * g⁻¹) + S.cl (g * S.z * g⁻¹)) := by abel
-          _ = S.cl e + S.cl e₁ := by rw [OrthoF2.vec_add_self, add_zero]
+          _ = S.cl e + S.cl e₁ := by rw [f2_add_self, add_zero]
       have h5 := hf (e * e₁) (hA5 _ heE hfixe)
       rw [hcl] at h5
       rw [map_add, h1] at h5

@@ -49,7 +49,7 @@ theorem mem_qPt_of_swap12 [CharP F 2] {g : SL3 F} (hg : g ∈ (sStar : Subgroup 
         ((swap12 : SL3 F) : Matrix (Fin 3) (Fin 3) F)) 2 1 at this
     rw [coe_uniTri, coe_uniTri, coe_swap12] at this
     simpa [Matrix.mul_apply, Fin.sum_univ_three] using this.symm
-  exact mem_qPt_iff.mpr ⟨a, b, by rw [hc]⟩
+  exact ML3.mem_qPt_iff_uniTri.mpr ⟨a, b, by rw [hc]⟩
 
 theorem le_sStar_of_isPGroup [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     {P : Subgroup (SL3 F)} (hP : IsPGroup 2 P) (hSP : (sStar : Subgroup (SL3 F)) ≤ P) :
@@ -90,7 +90,7 @@ theorem mulVec_eq_of_mem_pt0 {g : SL3 F}
 theorem dg_dg (g h : SL3 F) (n : Fin 2 → Fin 3 → F) : dg g (dg h n) = dg (g * h) n := by
   funext i
   simp only [dg_apply]
-  rw [sl3_mulVec_mul]
+  rw [M16.coe_mul_mulVec]
 
 theorem dg_one (n : Fin 2 → Fin 3 → F) : dg (1 : SL3 F) n = n := by
   funext i
@@ -217,6 +217,6 @@ theorem exists_standard_natural2 {L W T : Subgroup G} [Fintype F] {n : ℕ}
       simp only [hα₁, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     simp only [hb, dg_apply, this, hcoe]
-    rw [← sl3_mulVec_mul, hcomm, sl3_mulVec_mul]
+    rw [← M16.coe_mul_mulVec, hcomm, M16.coe_mul_mulVec]
 
 end CFSG.Quasithin.MS93.AS

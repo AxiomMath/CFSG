@@ -2,17 +2,11 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.HardMathSupport.Curtis.Proving
-
-lemma eq_bot_of_perfect_solvable {K : Type*} [Group K] [Group.IsSolvable K] (H : Subgroup K)
-    (h : ⁅H, H⁆ = H) : H = ⊥ := by
-  by_contra hne
-  have hlt := Group.IsSolvable.commutator_lt_of_ne_bot hne
-  rw [h] at hlt
-  exact lt_irrefl _ hlt
 
 lemma top_eq_bot_of_perfect {W : Type*} [Group W] [Finite W] {a : ℕ}
     (hperf : ⁅(⊤ : Subgroup W), (⊤ : Subgroup W)⁆ = ⊤) (hcard : Nat.card W ∣ 2 ^ a * 3) :
@@ -28,7 +22,7 @@ lemma top_eq_bot_of_perfect {W : Type*} [Group W] [Finite W] {a : ℕ}
     have : Group.IsSolvable W := by
       have := IsPGroup.isNilpotent hp
       infer_instance
-    exact eq_bot_of_perfect_solvable ⊤ hperf
+    exact eq_bot_of_perfect ⊤ hperf
   · obtain ⟨P, hP⟩ := Sylow.exists_subgroup_card_pow_prime (G := W) 2 (n := k) ⟨3, hn⟩
     have hidx : P.index = 3 := by
       have := P.card_mul_index
@@ -42,7 +36,7 @@ lemma top_eq_bot_of_perfect {W : Type*} [Group W] [Finite W] {a : ℕ}
     have hH : ⁅(MulAction.toPermHom W (W ⧸ P)).range, (MulAction.toPermHom W (W ⧸ P)).range⁆
         = (MulAction.toPermHom W (W ⧸ P)).range := by
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, hperf]
-    have hbot := eq_bot_of_perfect_solvable _ hH
+    have hbot := eq_bot_of_perfect _ hH
     have hPtop : P = ⊤ := by
       rw [eq_top_iff]
       intro g _

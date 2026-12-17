@@ -10,6 +10,8 @@ public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -33,24 +35,6 @@ theorem TwoPartBound.mono {x L L' B B' : ℕ} (h : TwoPartBound x L B) (hL : L' 
   ⟨h.ne_zero, hL.trans h.le, h.ordProj_le.trans hB⟩
 
 theorem twoPartBound_one : TwoPartBound 1 1 1 := ⟨one_ne_zero, le_rfl, by simp⟩
-
-theorem ordProj_two_of_odd {u : ℕ} (hu : Odd u) : ordProj[2] u = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd
-    (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)), pow_zero]
-
-theorem ordProj_two_mul_odd {x u : ℕ} (hx : x ≠ 0) (hu : Odd u) :
-    ordProj[2] (x * u) = ordProj[2] x := by
-  rw [Nat.ordProj_mul 2 hx (by rintro rfl; exact (by decide : ¬ Odd 0) hu),
-    ordProj_two_of_odd hu, mul_one]
-
-theorem ordProj_two_pow_mul_odd {s u : ℕ} (hu : Odd u) : ordProj[2] (2 ^ s * u) = 2 ^ s := by
-  rw [ordProj_two_mul_odd (pow_ne_zero _ two_ne_zero) hu,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
-
-theorem ordProj_two_eq_two {x : ℕ} (hx : x % 4 = 2) : ordProj[2] x = 2 := by
-  obtain ⟨u, hu, rfl⟩ : ∃ u, Odd u ∧ x = 2 ^ 1 * u :=
-    ⟨x / 2, Nat.odd_iff.mpr (by omega), by omega⟩
-  rw [ordProj_two_pow_mul_odd hu, pow_one]
 
 theorem exists_odd_pow_eq_mul_add_one (c b : ℕ) :
     ∃ S, Odd S ∧ (2 * c + 1) ^ (2 * b + 1) = 2 * c * S + 1 := by
@@ -127,11 +111,6 @@ theorem ordProj_sub_one_mul_ordProj_add_one_le {q : ℕ} (hq : 3 ≤ q) (hqodd :
     have := Nat.ordProj_le 2 (show 2 * c + 2 ≠ 0 by omega)
     omega
 
-theorem pow_two_mul_sub_one_eq (q x : ℕ) : q ^ (2 * x) - 1 = (q ^ x - 1) * (q ^ x + 1) := by
-  have h := Nat.sq_sub_sq (q ^ x) 1
-  rw [one_pow] at h
-  rw [show q ^ (2 * x) = (q ^ x) ^ 2 by ring, h, mul_comm]
-
 theorem ordProj_pow_two_pow_mul_sub_one_le {q u : ℕ} (hq : 3 ≤ q) (hqodd : Odd q) (hu : Odd u)
     (s : ℕ) : ordProj[2] (q ^ (2 ^ s * u) - 1) ≤ (q + 1) * 2 ^ s := by
   have hu1 : 1 ≤ u := hu.pos
@@ -144,7 +123,7 @@ theorem ordProj_pow_two_pow_mul_sub_one_le {q u : ℕ} (hq : 3 ≤ q) (hqodd : O
     exact (Nat.ordProj_le 2 (by omega)).trans (by omega)
   | succ s ih =>
     rcases Nat.eq_zero_or_pos s with rfl | hs
-    · rw [show 2 ^ (0 + 1) * u = 2 * u by ring, pow_two_mul_sub_one_eq,
+    · rw [show 2 ^ (0 + 1) * u = 2 * u by ring, pow_two_mul_sub_one,
         Nat.ordProj_mul 2 (hne u hu1) (by omega), ordProj_pow_odd_sub_one hq hqodd hu,
         ordProj_pow_odd_add_one hqodd hu]
       have := ordProj_sub_one_mul_ordProj_add_one_le hq hqodd
@@ -153,7 +132,7 @@ theorem ordProj_pow_two_pow_mul_sub_one_le {q u : ℕ} (hq : 3 ≤ q) (hqodd : O
     · have hpos : 1 ≤ 2 ^ s * u := Nat.mul_pos (by positivity) hu1
       have heven : Even (2 ^ s * u) :=
         (Nat.even_pow.mpr ⟨even_two, hs.ne'⟩).mul_right u
-      rw [show 2 ^ (s + 1) * u = 2 * (2 ^ s * u) by ring, pow_two_mul_sub_one_eq,
+      rw [show 2 ^ (s + 1) * u = 2 * (2 ^ s * u) by ring, pow_two_mul_sub_one,
         Nat.ordProj_mul 2 (hne _ hpos) (by omega), ordProj_pow_even_add_one hqodd heven]
       calc _ ≤ (q + 1) * 2 ^ s * 2 := Nat.mul_le_mul_right 2 ih
         _ = (q + 1) * 2 ^ (s + 1) := by ring

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Sign
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Escape
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34L44c
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -73,14 +75,14 @@ theorem l34_config_exists (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theore
   have hL45 := l34_exists_maximal_not_le hS hU0 hK1 hp hM hgen hJ hU hUc hUP hxU hUJ
   obtain ⟨S₁, hS₁, hS₁M, hS₁J, hmax⟩ := l34_exists_choice (N := GLBPrimeCore 3 M) hL45
   have hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hU.1 ha hb
+    szb_comm_of_isMulComm hU.1 ha hb
   have hF := l34_stepF hS₁.1 hU.2 hUab hUc hxU hS₁.2.1 hC
   have hG := l34_stepG hS hU0 hD1 hK1 hK2 hK4 hK5 hp hM hgen hJ
     (l34_Kimg_inf_M hS hU0 hK1 hK2 hp hM hgen hJ) hU hUc hUP hxU hUJ hS₁ hS₁J hC
   have hH := l34_stepH hS hU0 hK1 hK2 hK8 hp hM hgen hJ hR3 hU hUc hUP hxU hUJ hS₁.1 hS₁.2.1
     hG.2.2.1 hG.2.2.2.1 hG.2.2.2.2
   have hinv : U ≤ normalizer ((S₁ ⊓ M : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ M hS₁.2.1 (hUM.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ M hS₁.2.1 (hUM.trans Subgroup.le_normalizer)
   obtain ⟨T, hST, hT⟩ := exists_invariantTwoMaximalWithin_containing U M (S₁ ⊓ M) inf_le_right
     hS₁.1.to_inf_left hinv
   have hI := l34_stepI hU hUc hUM hxU hJ.le_centralizer hJ.centralizer_le hC hL43 hS₁ hS₁M hS₁J

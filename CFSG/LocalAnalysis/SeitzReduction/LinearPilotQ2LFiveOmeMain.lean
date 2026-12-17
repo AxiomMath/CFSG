@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeLeviData
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylLang
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -263,7 +265,7 @@ theorem lFiveGraphLeviInput_of_fieldModule
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact (mem_normalizer_iff.1 hdS₀ w).1 (hW₁S₀ hw)
   have hS₀W₂ : S₀ ≤ normalizer (W₂ : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun s hs x hx => ?_
+    refine W_le_normalizer_of fun s hs x hx => ?_
     obtain ⟨w, hw, rfl⟩ := hx
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have hs' : d⁻¹ * s * d ∈ S₀ := by

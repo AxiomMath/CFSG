@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec8Orbit
 public import CFSG.Timmesfeld.ARS.Singular
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -308,7 +311,7 @@ theorem exists_not_commuting_of_isSigmaMaximal (h : Hyp G R) {A B : Subgroup G} 
       have := hX.2.conjSub g
       rwa [hgA] at this)
     (fun X hX Z hZ hs => ⟨hs.1, (Commuting.sup_right hX.2 hZ.2).mono le_rfl
-      (QD.commutator_le_of_le le_sup_left le_sup_right)⟩)
+      (commutator_le_of_le1424 le_sup_left le_sup_right)⟩)
   have hNN : (⨆ X ∈ normSet R (gen S), X) ≤ Subgroup.normalizer ((gen S : Subgroup G) : Set G) :=
     iSup₂_le fun X hX x hx => conjSub_eq_self_iff.1 (hX.2 x hx)
   have hd1 := component_decomposition hR hiso (normSet R (gen S)) (fun _ hX => hX.1)
@@ -321,7 +324,7 @@ theorem exists_not_commuting_of_isSigmaMaximal (h : Hyp G R) {A B : Subgroup G} 
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hgN hy') (Subgroup.inv_mem _ hgN))
     (fun X hX Z hZ hs => ⟨hs.1, fun z hz => conjSub_eq_self_iff.2
-      (QD.commutator_le_of_le (fun x hx => conjSub_eq_self_iff.1 (hX.2 x hx))
+      (commutator_le_of_le1424 (fun x hx => conjSub_eq_self_iff.1 (hX.2 x hx))
         (fun x hx => conjSub_eq_self_iff.1 (hZ.2 x hx)) hz)⟩)
   have hclosed : ∀ W ∈ normSet R (gen S), Commuting W (gen S) → ∀ W' ∈ normSet R (gen S),
       Opposite W W' → Commuting W' (gen S) := by

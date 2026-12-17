@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 public import CFSG.RankThree.PartTwo.Sec8.Item812ProofFinal
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -55,7 +56,7 @@ theorem residual_centralizer_cases (hC : KF87Cent) {L : Subgroup G} {e x : G}
     · exact h.mem_normalizer
   have himg := KFacts.imageModTheta_perfectResidual_centralizer_eq hxN ⟨1, by simpa using hx3⟩
   have hKL : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({x} : Set G)) ≤ L :=
-    (residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   rcases hC G L x m hm htype hx3 hk with h0 | hq
   · left
     rw [← himg] at h0
@@ -110,8 +111,8 @@ theorem item87_of (h48 : Sec4.Item4_8) (h84 : Pair84A) (hC : KF87Cent) (hLk : KF
       exact ⟨Y, hY, by rw [hJ0, sup_bot_eq]; exact hIY'⟩
     · obtain ⟨Y₁, hY₁, hIY₁⟩ := hIY hIm
       obtain ⟨Y₂, hY₂, hJY₂⟩ := hJY hJm
-      have hne := hLk G A c L a b X n h hUn (Item87Proof.ne_bot_of_mem_thetaComponentsIn hIm)
-        (Item87Proof.ne_bot_of_mem_thetaComponentsIn hJm)
+      have hne := hLk G A c L a b X n h hUn (Sec21.Item2119End3Proof.ne_bot_of_mem_thetaComponentsIn' hIm)
+        (Sec21.Item2119End3Proof.ne_bot_of_mem_thetaComponentsIn' hJm)
       have heq := Item87Proof.eq_of_not_commutator_le hY₁ hY₂ hIY₁ hJY₂ hne
       exact ⟨Y₁, hY₁, sup_le hIY₁ (heq ▸ hJY₂)⟩
 

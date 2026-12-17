@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpCount
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpVal
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421MonoGood
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421R
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

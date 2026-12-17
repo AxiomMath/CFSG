@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.Root
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TriD4
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 
 public section
 
@@ -158,7 +161,7 @@ theorem exists_langSetup_frobRoot_twist {t : TwistTag} {K : Type} [Field K] [Fin
     rw [map_mul, map_mul, map_inv, hQK, ← hcomm h] at h1
     exact h1
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon (Ne.symm hp2)
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hhL hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hhL hup
   obtain ⟨D, R, hΦ, hq, hRq0, hmem, hfixd, hconjstep⟩ :=
     exists_langDatum_frobRoot_twist hp.pos he hjp hfixL hconj
   obtain ⟨hfin, hΓ⟩ := hdesc D hΦ
@@ -282,7 +285,7 @@ theorem exists_langSetup_frobRoot_triD4 {p e j : ℕ} (hp : p.Prime) (hp2 : p �
     (graphFixedRootGroup TwistTag.D4 K σ.toRingHom).subtype (Subgroup.subtype_injective _) T hT
     β φ h hhL hβ hφ hp1 hh1 hfix ?_
   intro D hΦ
-  have hd := langDescent_triD4_inner (K := K) (L := L) Nat.prime_two hf hK σ hσ hFr D hΦ (p := p)
+  have hd := Timmesfeld.LangTorus.langDescent_triD4 (K := K) (L := L) Nat.prime_two hf hK σ hσ hFr D hΦ (p := p)
   exact ⟨hd.finite_model, hd.Γ_eq⟩
 
 end Twisted

@@ -17,14 +17,10 @@ section Transfer
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem isQuasisimple_of_mulEquiv (e : A ≃* B) (hA : CFSG.Open.IsQuasisimple A) :
-    CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
 theorem isHatAlt_of_mulEquiv {n : ℕ} (e : A ≃* B) (h : F6.IsHatAlt n A) : F6.IsHatAlt n B := by
   obtain ⟨hq, hc, ⟨f⟩⟩ := h
   have hmap : (Subgroup.center A).map (e : A →* B) = Subgroup.center B := Subgroup.map_center_eq e
-  refine ⟨isQuasisimple_of_mulEquiv e hq, ?_, ⟨(QuotientGroup.congr _ _ e hmap).symm.trans f⟩⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq, ?_, ⟨(QuotientGroup.congr _ _ e hmap).symm.trans f⟩⟩
   rw [← hmap, Subgroup.card_map_of_injective e.injective, hc]
 
 theorem isHatSym_of_mulEquiv {n : ℕ} (e : A ≃* B) (h : F6.IsHatSym n A) : F6.IsHatSym n B := by

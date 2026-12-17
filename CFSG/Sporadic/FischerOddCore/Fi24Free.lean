@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Fi24.OctadAction
 public import CFSG.Sporadic.FischerOddCore.Fi24Stab
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -23,11 +24,6 @@ section Generic
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem commute_of_conj_fix {r x : G} (h : r * x * r⁻¹ = x) : x * r = r * x := by
-  calc x * r = r * x * r⁻¹ * r := by rw [h]
-    _ = r * x := by group
-
-omit [Finite G] in
 theorem oddCore_inf_comm {A B : Subgroup G} (h : CFSG.oddCore ↥(A ⊓ B) = ⊥) :
     CFSG.oddCore ↥(B ⊓ A) = ⊥ := by
   rw [inf_comm]
@@ -39,7 +35,7 @@ theorem card_oddCore_dvd_gcd {E : Set G} (hE : ∀ g x : G, x ∈ E → g * x * 
     Nat.card (CFSG.oddCore ↥(Subgroup.centralizer ({r} : Set G))) ∣
       Nat.gcd (Nat.card {x : E // r * x * r⁻¹ = x}) (Nat.card G) := by
   refine Nat.dvd_gcd (card_oddCore_dvd hE (fun x => r * x * r⁻¹ = x)
-    (fun x h => commute_of_conj_fix h) hstab
+    (fun x h => eq_of_conj_eq h) hstab
     fun v _ x h => conj_fix_of_commute (Subgroup.mem_centralizer_singleton_iff.1 v.2) h) ?_
   exact (Subgroup.card_subgroup_dvd_card _).trans (Subgroup.card_subgroup_dvd_card _)
 
@@ -87,7 +83,7 @@ theorem oddCore_centralizer_of_fourth_derived_fixed {E : Set G}
     intro v hv ω hvω
     have h : (v : G) * ω * (v : G)⁻¹ = ω :=
       congrArg (fun y : {x : E // r * x * r⁻¹ = x} => ((y : E) : G)) hvω
-    exact eq_one_of_mem_oddCore_of_fix (hstab ω ω.1.2 (commute_of_conj_fix ω.2)) hv h
+    exact eq_one_of_mem_oddCore_of_fix (hstab ω ω.1.2 (eq_of_conj_eq ω.2)) hv h
   have hodd := odd_card_oddCore (G := Subgroup.centralizer ({r} : Set G))
   have hcard : Nat.card (CFSG.oddCore (Subgroup.centralizer ({r} : Set G))) ∣ 63 ∨
       Nat.card (CFSG.oddCore (Subgroup.centralizer ({r} : Set G))) ∣ 87 := by
@@ -109,9 +105,6 @@ theorem oddCore_centralizer_of_fourth_derived_fixed {E : Set G}
 
 end Generic
 
-theorem card_R_eq :
-    Nat.card R = 2510411418381323442585600 := Fi24.card_R
-
 theorem fi24_hstab
     {r : R} (hr : orderOf r = 2) : ∀ x ∈ D24, x * r = r * x →
     CFSG.oddCore ↥(Subgroup.centralizer {x} ⊓ Subgroup.centralizer {r}) = ⊥ := by
@@ -125,7 +118,7 @@ theorem fi24_oddCore_of_count
     (hq : Nat.gcd (Nat.card {x : D24 // r * x * r⁻¹ = x}) 2510411418381323442585600 ∣ 8) :
     CFSG.oddCore ↥(Subgroup.centralizer ({r} : Set R)) = ⊥ :=
   @oddCore_centralizer_of_gcd_dvd_eight R inferInstance inferInstance D24
-    (fun g _ hx => Fi24.conj_mem_D24 g hx) r (fi24_hstab hr) (by rw [card_R_eq]; exact hq)
+    (fun g _ hx => Fi24.conj_mem_D24 g hx) r (fi24_hstab hr) (by rw [CFSG.Sporadic.Fi24.card_R]; exact hq)
 
 theorem fi24_oddCore_of_wit
     {r : R} (hr : orderOf r = 2)
@@ -137,7 +130,7 @@ theorem fi24_oddCore_of_wit
       ∀ i, (w i : R) * x * (w i : R)⁻¹ = x} = 2 ^ m) :
     CFSG.oddCore ↥(Subgroup.centralizer ({r} : Set R)) = ⊥ :=
   @oddCore_centralizer_of_fourth_derived_fixed R inferInstance inferInstance D24
-    (fun g _ hx => Fi24.conj_mem_D24 g hx) r (fi24_hstab hr) (by rw [card_R_eq]; exact hq) k w
+    (fun g _ hx => Fi24.conj_mem_D24 g hx) r (fi24_hstab hr) (by rw [CFSG.Sporadic.Fi24.card_R]; exact hq) k w
     hw m hfix
 
 end CFSG.Sporadic.FischerOddCore

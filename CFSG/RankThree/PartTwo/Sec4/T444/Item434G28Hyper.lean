@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 public import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,17 +28,6 @@ theorem le_inner_of_card_outer_three {X : Type*} [Group X] [Finite X]
 
 variable {X : Type*} [Group X]
 
-theorem conj_aut_apply (φ : MulAut X) (x : X) :
-    MulAut.conj (φ x) = φ * MulAut.conj x * φ⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply]
-
-theorem apply_eq_of_commute (hinj : Function.Injective (MulAut.conj : X →* MulAut X))
-    {φ : MulAut X} {x : X} (h : φ * MulAut.conj x = MulAut.conj x * φ) : φ x = x := by
-  apply hinj
-  rw [conj_aut_apply, h]
-  group
-
 theorem eq_bot_of_hyperplanes [Finite X] (hZ : Subgroup.center X = ⊥)
     (hO : Nat.card (Outer X) = 3)
     {N : Subgroup (MulAut X)} (hN : CFSG.Assembly.IsElemAbelian 3 N) (hN27 : Nat.card N = 27)
@@ -49,7 +40,7 @@ theorem eq_bot_of_hyperplanes [Finite X] (hZ : Subgroup.center X = ⊥)
     {Y : Subgroup (MulAut X)} (hY3 : ¬ 3 ∣ Nat.card Y)
     (hYN : N ≤ Subgroup.normalizer (Y : Set (MulAut X))) : Y = ⊥ := by
   have : Finite (MulAut X) := MulEquiv.finite_left
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hYin := le_inner_of_card_outer_three hO hY3
   set W := Y.comap (MulAut.conj : X →* MulAut X) with hW
   have hWY : W.map (MulAut.conj : X →* MulAut X) = Y := Subgroup.map_comap_eq_self hYin
@@ -78,7 +69,7 @@ theorem eq_bot_of_hyperplanes [Finite X] (hZ : Subgroup.center X = ⊥)
       rw [← Subgroup.card_map_of_injective hinj, hEHmap, hH9]
       norm_num
     have hEHe : CFSG.Assembly.IsElemAbelian 3 EH :=
-      Item434Kit.isElemAbelian_of_map_injective hinj
+      HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
         (by rw [hEHmap]; exact CFSG.RankThree.PartTwo.Sec5.isElemAbelian_of_le hN hHN)
     have hwc : ∀ e ∈ EH, w * e = e * w := by
       intro e he

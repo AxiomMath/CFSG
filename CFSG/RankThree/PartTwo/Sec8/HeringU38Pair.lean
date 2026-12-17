@@ -7,6 +7,7 @@ import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38Four
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38Lift
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -42,10 +43,10 @@ theorem pair87UnitarySyl_of
   obtain ⟨haN, hbN, ha3, hb3, hab, haL, hCa, hu4, hβ1, h7, hθodd⟩ := u38_pair_data h45 h hU
   have hac : a * c = c * a := hAc a haA c hcA
   have hAH : A ≤ Subgroup.centralizer ({a} : Set G) :=
-    Item87Proof.le_centralizer_of_isElemAbelian hAel haA
+    LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hAel haA
   have hAfix : ∀ Z ∈ thetaComponentsAt 3 a, A ≤ Subgroup.normalizer (Z : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45
-      (hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG h.a_ne_one)) hAH hAel
+      (hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG h.a_ne_one)) hAH hAel
       ⟨4, by norm_num, by rw [h.card_eq]; norm_num⟩
   set I : Subgroup G := sec8I L a with hI
   have hIdef : I = Subgroup.closure
@@ -65,7 +66,7 @@ theorem pair87UnitarySyl_of
     exact hcomm (kF87UBComm_of h45 hM G A c L a b X n h hU t htL ht2)
   have hAI : A ≤ Subgroup.normalizer (I : Set G) := fun d hd =>
     Item812Res7.mem_normalizer_sec8I
-      (CFSG.Goldschmidt.G310.le_normalizer_inf hAL (hAH.trans Subgroup.le_normalizer) hd)
+      (le_normalizer_inf_of_le hAL (hAH.trans Subgroup.le_normalizer) hd)
   obtain ⟨T, hTα, hT8, hTβ, hTc⟩ := hM (L ⧸ aschbacherSolvableCore 3 L) hU
     (thetaQuotMulAut L (compAction L ⟨a, haN⟩)) (thetaQuotMulAut L (compAction L ⟨b, hbN⟩))
     (u38_pow_eq_one haN ha3) (u38_pow_eq_one hbN hb3) (u38_mul_comm haN hbN hab)
@@ -136,7 +137,7 @@ theorem pair87UnitarySyl_of
   let T₂ : Sylow 2 I := Sylow.ofCard (Q.subgroupOf I) hS8
   have hIN' : I ≤ Subgroup.normalizer
       ((Y ⊔ Sec4.thetaQuotCentralizer Y : Subgroup G) : Set G) :=
-    Sec6.le_normalizer_sup_of_conj
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       (fun g hg z hz => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hIN hg) z).mp hz))
       (fun g hg z hz => Subgroup.mem_sup_right (Sec6.conj_mem_thetaQuotCentralizer hz (hIN hg)))
   have hT₂ : (T₂ : Subgroup I).map I.subtype ≤ Y ⊔ Sec4.thetaQuotCentralizer Y := by

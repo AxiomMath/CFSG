@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S9UDef
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M23E2
-public import Certificates.Certificate4170
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
@@ -11,11 +10,9 @@ public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.FLcAutMat
 public import CFSG.Quasithin.EmptyFaithful.FLcMLEGrp
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue

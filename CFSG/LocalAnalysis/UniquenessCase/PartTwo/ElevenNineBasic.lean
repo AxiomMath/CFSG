@@ -69,11 +69,11 @@ theorem permutes_of_le_sup_pCore {M T Y P : Subgroup G} (hT : CFSG.ABGLocalTools
     intro k hk
     rw [mem_normalizer_iff]
     intro n
-    refine ⟨fun hn => uc22p21c_conj_mem_pCoreOf_self hk hn, fun hn => ?_⟩
-    have := uc22p21c_conj_mem_pCoreOf_self (M.inv_mem hk) hn
+    refine ⟨fun hn => H13.kzPCoreOfConj_kz3 hk hn, fun hn => ?_⟩
+    have := H13.kzPCoreOfConj_kz3 (M.inv_mem hk) hn
     simpa [mul_assoc] using this
   have hOT : pCoreOf 2 M ≤ T :=
-    uc22p22na_le_sylow_of_normal hT (uc22p21c_pCoreOf_le M) hOn (uc22p21c_isPGroup_pCoreOf M)
+    uc22p22na_le_sylow_of_normal hT (UC22.uc22p20b_pCoreOf_le M) hOn (H13.I1277.pcore_isPGroup M)
   have hmul : ((P ⊔ pCoreOf 2 M : Subgroup G) : Set G) = (P : Set G) * (pCoreOf 2 M : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right _ _ (hPM.trans hOn)
   have hdec : ∀ y ∈ Y, ∃ p' ∈ P, ∃ o ∈ pCoreOf 2 M, y = p' * o := by
@@ -89,7 +89,7 @@ theorem permutes_of_le_sup_pCore {M T Y P : Subgroup G} (hT : CFSG.ABGLocalTools
       simpa using this
     obtain ⟨p', hp', o, ho, hyo⟩ := hdec _ hy
     have ho' : p' * o * p'⁻¹ ∈ pCoreOf 2 M :=
-      uc22p21c_conj_mem_pCoreOf_self (hPM hp') ho
+      H13.kzPCoreOfConj_kz3 (hPM hp') ho
     refine ⟨t * (p' * o * p'⁻¹), T.mul_mem ht (hOT ho'), p', hp', ?_⟩
     calc t * (p' * o * p'⁻¹) * p' = t * (p' * o) := by group
       _ = t * (t⁻¹ * p * t) := by rw [hyo]
@@ -187,7 +187,7 @@ theorem card_le_four_or_eight_le (D : Data G) {V₀ V : Subgroup G} (hH : F11.Hy
   have hp : IsPGroup 2 ↥V₀ := by
     rcases hV₀ with rfl | ⟨hV₀, -, -⟩
     · exact IsPGroup.of_card (n := 0) (by simp)
-    · exact uc22p22e_isPGroup_of_elem hV₀.2.2.2
+    · exact RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV₀.2.2.2
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hp
   rw [hk]
   rcases Nat.lt_or_ge k 3 with h | h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2Util
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +51,7 @@ theorem eq_one_of_toBar_eq_one (z : G) {x : ↥(Cen z)} (hx : x * x = 1) (h : to
     x = 1 := by
   have hmem : x ∈ (toBar z).ker := h
   have h1 : orderOf x ∣ Nat.card (toBar z).ker := Subgroup.orderOf_dvd_natCard _ hmem
-  exact eq_one_of_mul_self_of_odd hx ((odd_card_ker_toBar z).of_dvd_nat h1)
+  exact eq_one_of_mul_self_of_odd_orderOf hx ((odd_card_ker_toBar z).of_dvd_nat h1)
 
 theorem eq_one_or_eq_z_of_toBar (z : G) (hz : z * z = 1) {x : ↥(Cen z)} (hx : x * x = 1)
     (h : toBar z x = 1 ∨ toBar z x = toBar z ⟨z, mem_Cen_self z⟩) :
@@ -75,7 +76,7 @@ theorem eq_one_or_eq_z_of_toBar (z : G) (hz : z * z = 1) {x : ↥(Cen z)} (hx : 
 
 theorem exists_lift_centralizer (z : G) {t : ↥(Cen z)} (ht : t * t = 1) {m : CentralizerBar z}
     (hm : m * toBar z t = toBar z t * m) : ∃ x : ↥(Cen z), toBar z x = m ∧ x * t = t * x := by
-  obtain ⟨x₀, rfl⟩ := toBar_surjective z m
+  obtain ⟨x₀, rfl⟩ := Stage1.Thm6.Prod.toBar_surj z m
   have hx : x₀⁻¹ * (t * x₀ * t⁻¹) ∈ (toBar z).ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, map_inv]
     calc (toBar z x₀)⁻¹ * (toBar z t * toBar z x₀ * (toBar z t)⁻¹)

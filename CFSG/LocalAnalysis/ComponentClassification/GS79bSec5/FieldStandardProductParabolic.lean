@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBPerfect
 import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,8 +56,8 @@ theorem perfectResidualOf_N_eq (N : CaseBNotation w D) (hB : w.CaseB D.lev.range
   refine le_antisymm ?_ ?_
   · exact N.perfect_le_M_sup hB hf hKc
       (CFSG.OddStandard.Seitz77.CaseB45.perfectResidualOf_le' w.N)
-      (CFSG.OddStandard.Seitz77.CaseB45.perfectResidualOf_perfect w.N)
-  · exact CFSG.OddStandard.Seitz77.CaseB45.le_perfectResidualOf_of_perfect
+      (QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf w.N)
+  · exact AGLEmbedding.le_perfectResidualOf_of_perfect'
       (sup_map_conj_le N) (commutator_sup_map_conj N hK3)
 
 theorem card_perfectResidualOf_N (N : CaseBNotation w D) (hB : w.CaseB D.lev.range) {f : ℕ}
@@ -64,7 +65,7 @@ theorem card_perfectResidualOf_N (N : CaseBNotation w D) (hB : w.CaseB D.lev.ran
     Nat.card (CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf w.N) =
       (q ^ 3 * (q ^ 2 - 1)) ^ 2 := by
   rw [N.perfectResidualOf_N_eq hB hf hKc,
-    card_sup_of_commute N.M₁_comm N.M₁_inf,
+    card_sup_of_comm N.M₁_comm N.M₁_inf,
     Subgroup.card_map_of_injective (MulAut.conj d.t).injective, N.card_M₁ hKq]
   ring
 

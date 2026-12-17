@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Statements
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 public import CFSG.RankThree.PartTwo.Sec19.Step1911EndKFact
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -14,18 +16,8 @@ section Matrices
 
 variable {F : Type} [Field F]
 
-theorem eq_zero_of_mul_eq_mul {x a b : F} (h : x * a = b * x) (hab : a ≠ b) : x = 0 := by
-  by_contra hx
-  exact hab (mul_left_cancel₀ hx (by rw [h, mul_comm]))
-
 theorem eq_of_mul_eq_mul {x a b : F} (h : x * a = b * x) (hx : x ≠ 0) : b = a :=
   (mul_left_cancel₀ hx (by rw [h, mul_comm])).symm
-
-theorem sq_add_add_one_eq_zero {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1) : ω ^ 2 + ω + 1 = 0 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω3
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) hω1
-  · exact h
 
 theorem cube_root_facts {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1) :
     ω ≠ 0 ∧ ω ^ 2 ≠ 1 ∧ ω ≠ ω ^ 2 := by
@@ -78,8 +70,8 @@ theorem diagonal_of_conj_diagonal {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
       simp at hdet
     have hδ0 : δ 0 = ω := eq_of_mul_eq_mul k00 hY00
     rw [hδ0] at k01 k02
-    have h01 : Y 0 1 = 0 := eq_zero_of_mul_eq_mul k01 (Ne.symm hωω2)
-    have h02 : Y 0 2 = 0 := eq_zero_of_mul_eq_mul k02 hw1
+    have h01 : Y 0 1 = 0 := k328r3p_zero_of k01 (Ne.symm hωω2)
+    have h02 : Y 0 2 = 0 := k328r3p_zero_of k02 hw1
     by_cases h12 : Y 1 2 = 0
     · rw [h12] at hdet
       have hY11 : Y 1 1 ≠ 0 := by
@@ -92,13 +84,13 @@ theorem diagonal_of_conj_diagonal {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
         simp at hdet
       have hδ2 : δ 2 = 1 := eq_of_mul_eq_mul k22 hY22
       rw [hδ2] at k21
-      have h21 : Y 2 1 = 0 := eq_zero_of_mul_eq_mul k21 (Ne.symm hw21)
+      have h21 : Y 2 1 = 0 := k328r3p_zero_of k21 (Ne.symm hw21)
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all
     · exfalso
       have hδ1 : δ 1 = 1 := eq_of_mul_eq_mul k12 h12
       rw [hδ1] at k11
-      have h11 : Y 1 1 = 0 := eq_zero_of_mul_eq_mul k11 (Ne.symm hw21)
+      have h11 : Y 1 1 = 0 := k328r3p_zero_of k11 (Ne.symm hw21)
       rw [h11] at hdet
       have hY21 : Y 2 1 ≠ 0 := by
         rintro h
@@ -106,7 +98,7 @@ theorem diagonal_of_conj_diagonal {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
         simp at hdet
       have hδ2 : δ 2 = ω ^ 2 := eq_of_mul_eq_mul k21 hY21
       rw [hδ2] at k22
-      have h22 : Y 2 2 = 0 := eq_zero_of_mul_eq_mul k22 hw21
+      have h22 : Y 2 2 = 0 := k328r3p_zero_of k22 hw21
       refine false_of_mul_self_eq_diagonal (e := ![Y 0 0 * Y 0 0, Y 1 2 * Y 2 1,
         Y 2 1 * Y 1 2]) ?_ h11 hm
       ext i j
@@ -133,15 +125,15 @@ theorem diagonal_of_conj_diagonal {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
       have hδ1 : δ 1 = ω ^ 2 := eq_of_mul_eq_mul k11 hY11
       rw [hδ0] at k02
       rw [hδ1] at k10 k12
-      have h10 : Y 1 0 = 0 := eq_zero_of_mul_eq_mul k10 hωω2
-      have h02 : Y 0 2 = 0 := eq_zero_of_mul_eq_mul k02 hw1
-      have h12 : Y 1 2 = 0 := eq_zero_of_mul_eq_mul k12 hw21
+      have h10 : Y 1 0 = 0 := k328r3p_zero_of k10 hωω2
+      have h02 : Y 0 2 = 0 := k328r3p_zero_of k02 hw1
+      have h12 : Y 1 2 = 0 := k328r3p_zero_of k12 hw21
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all
     · exfalso
       have hδ0 : δ 0 = ω ^ 2 := eq_of_mul_eq_mul k01 h01
       rw [hδ0] at k00 k02
-      have h00 : Y 0 0 = 0 := eq_zero_of_mul_eq_mul k00 hωω2
+      have h00 : Y 0 0 = 0 := k328r3p_zero_of k00 hωω2
       rw [h00] at hdet
       have hY10 : Y 1 0 ≠ 0 := by
         rintro h
@@ -149,9 +141,9 @@ theorem diagonal_of_conj_diagonal {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
         simp at hdet
       have hδ1 : δ 1 = ω := eq_of_mul_eq_mul k10 hY10
       rw [hδ1] at k11 k12
-      have h11 : Y 1 1 = 0 := eq_zero_of_mul_eq_mul k11 (Ne.symm hωω2)
-      have h02 : Y 0 2 = 0 := eq_zero_of_mul_eq_mul k02 hw21
-      have h12 : Y 1 2 = 0 := eq_zero_of_mul_eq_mul k12 hw1
+      have h11 : Y 1 1 = 0 := k328r3p_zero_of k11 (Ne.symm hωω2)
+      have h02 : Y 0 2 = 0 := k328r3p_zero_of k02 hw21
+      have h12 : Y 1 2 = 0 := k328r3p_zero_of k12 hw1
       refine false_of_mul_self_eq_diagonal (e := ![Y 0 1 * Y 1 0, Y 1 0 * Y 0 1,
         Y 2 2 * Y 2 2]) ?_ h00 hm
       ext i j
@@ -161,7 +153,7 @@ theorem diagonal_of_conj_diagonal {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
 theorem pow_three_eq_one_of_diag {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
     {s : Matrix (Fin 3) (Fin 3) F} (hs : ∀ i j, j < i → s i j = 0) (h0 : s 0 0 = ω)
     (h1 : s 1 1 = ω ^ 2) (h2 : s 2 2 = 1) : s ^ 3 = 1 := by
-  have hω := sq_add_add_one_eq_zero hω1 hω3
+  have hω := cube_root_relation hω1 hω3
   have h10 : s 1 0 = 0 := hs 1 0 (by decide)
   have h20 : s 2 0 = 0 := hs 2 0 (by decide)
   have h21 : s 2 1 = 0 := hs 2 1 (by decide)
@@ -209,12 +201,6 @@ theorem lower_eq_zero_of_mulVec {g : Matrix (Fin 3) (Fin 3) F}
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all
 
-theorem single_zero_mem_flagSpace_one : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 1 :=
-  mem_flagSpace.mpr fun j hj => Pi.single_eq_of_ne (by rintro rfl; simp at hj) _
-
-theorem single_one_mem_flagSpace_two : (Pi.single 1 1 : Fin 3 → F) ∈ flagSpace 3 F 2 :=
-  mem_flagSpace.mpr fun j hj => Pi.single_eq_of_ne (by rintro rfl; simp at hj) _
-
 theorem upperTriangular_eq_flagStabilizer :
     upperTriangular 3 F = flagStabilizer 3 F {1, 2} := by
   refine le_antisymm (upperTriangular_le_flagStabilizer _) fun g hg => ?_
@@ -223,7 +209,7 @@ theorem upperTriangular_eq_flagStabilizer :
       (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ flagSpace 3 F i := fun i hi v hv => by
     rw [← mem_stabilizer.mp (hst i hi)]
     exact ⟨v, hv, rfl⟩
-  exact lower_eq_zero_of_mulVec (hmv 1 (by simp) _ single_zero_mem_flagSpace_one)
+  exact lower_eq_zero_of_mulVec (hmv 1 (by simp) _ ASVolI.burnsideF45_single_mem_flag_one)
     (hmv 2 (by simp) _ single_one_mem_flagSpace_two)
 
 theorem lower_eq_zero_of_glConj [Finite F] {g : GL (Fin 3) F}
@@ -235,7 +221,7 @@ theorem lower_eq_zero_of_glConj [Finite F] {g : GL (Fin 3) F}
     intro j hj
     rcases hj with rfl | rfl <;> norm_num
   exact lower_eq_zero_of_mulVec
-    (mulVec_mem_flagSpace hI (by simp) le_rfl hg' _ single_zero_mem_flagSpace_one)
+    (mulVec_mem_flagSpace hI (by simp) le_rfl hg' _ ASVolI.burnsideF45_single_mem_flag_one)
     (mulVec_mem_flagSpace hI (by simp) (by norm_num) hg' _ single_one_mem_flagSpace_two)
 
 end Flag
@@ -276,9 +262,9 @@ theorem exists_glConj_fieldAut [Finite F] [CharP F 2] {ω : F} (hω1 : ω ≠ 1)
   · rcases hτ with rfl | hτ3
     · rfl
     · obtain ⟨hω0, hω21, -⟩ := cube_root_facts hω1 hω3
-      refine KFacts.ringAut_fixed_of_add_inv (Sec4.ringAut_apply_three hτ3) hω0 hω21 ?_
+      refine KFacts.ringAut_fixed_of_add_inv (ringAut_apply_three hτ3) hω0 hω21 ?_
       have hinv : ω⁻¹ = ω ^ 2 := inv_eq_of_mul_eq_one_right (by linear_combination hω3)
-      rw [hinv, show ω + ω ^ 2 = -1 by linear_combination sq_add_add_one_eq_zero hω1 hω3,
+      rw [hinv, show ω + ω ^ 2 = -1 by linear_combination cube_root_relation hω1 hω3,
         map_neg, map_one]
   · apply Matrix.SpecialLinearGroup.toGL_injective
     rw [toGL_glConj, Sec4.toGL_slFieldAut]
@@ -301,11 +287,6 @@ variable {F : Type} [Field F]
 
 open CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (slFieldAut)
-
-theorem coe_slFieldAut_apply (τ : F ≃+* F) (s : SpecialLinearGroup (Fin 3) F) (i j : Fin 3) :
-    (slFieldAut (Fin 3) F τ s : Matrix (Fin 3) (Fin 3) F) i j =
-      τ ((s : Matrix (Fin 3) (Fin 3) F) i j) :=
-  rfl
 
 theorem slFieldAut_mem_upperTriangular (τ : F ≃+* F) {s : SpecialLinearGroup (Fin 3) F}
     (hs : s ∈ upperTriangular 3 F) : slFieldAut (Fin 3) F τ s ∈ upperTriangular 3 F :=
@@ -440,33 +421,6 @@ section Index
 
 variable {F : Type} [Field F]
 
-theorem commutator_mem_unitriangular {r t : SpecialLinearGroup (Fin 3) F}
-    (hr : r ∈ upperTriangular 3 F) (ht : t ∈ upperTriangular 3 F) :
-    r * t * r⁻¹ * t⁻¹ ∈ unitriangular 3 F := by
-  have hrT := mem_upperTriangular_iff_isUpperTriangular.mp hr
-  have htT := mem_upperTriangular_iff_isUpperTriangular.mp ht
-  have hriT := coe_inv_isUpperTriangular hrT
-  have htiT := coe_inv_isUpperTriangular htT
-  refine ⟨(upperTriangular 3 F).mul_mem ((upperTriangular 3 F).mul_mem
-    ((upperTriangular 3 F).mul_mem hr ht) ((upperTriangular 3 F).inv_mem hr))
-    ((upperTriangular 3 F).inv_mem ht), fun i => ?_⟩
-  change ((r : Matrix (Fin 3) (Fin 3) F) * (t : Matrix (Fin 3) (Fin 3) F) *
-    ((r⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-    ((t⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) i i = 1
-  rw [mul_apply_self_of_isUpperTriangular ((hrT.mul htT).mul hriT) htiT,
-    mul_apply_self_of_isUpperTriangular (hrT.mul htT) hriT,
-    mul_apply_self_of_isUpperTriangular hrT htT]
-  have h1 := coe_inv_apply_self_of_isUpperTriangular hrT i
-  have h2 := coe_inv_apply_self_of_isUpperTriangular htT i
-  calc (r : Matrix (Fin 3) (Fin 3) F) i i * (t : Matrix (Fin 3) (Fin 3) F) i i *
-        ((r⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i *
-        ((t⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i =
-      ((r : Matrix (Fin 3) (Fin 3) F) i i *
-        ((r⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i) *
-      ((t : Matrix (Fin 3) (Fin 3) F) i i *
-        ((t⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i) := by ring
-    _ = 1 := by rw [h1, h2, one_mul]
-
 theorem not_three_dvd_relIndex [Finite F] [CharP F 2] {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
     {P : Subgroup (SpecialLinearGroup (Fin 3) F)} (hBP : upperTriangular 3 F ≤ P) (hP : P ≠ ⊤) :
     ¬ 3 ∣ (upperTriangular 3 F).relIndex P := by
@@ -478,7 +432,7 @@ theorem not_three_dvd_relIndex [Finite F] [CharP F 2] {ω : F} (hω1 : ω ≠ 1)
   set B := upperTriangular 3 F with hB
   have hQ : P = flagStabilizer 3 F (borelOvergroupCuts P) := (borel_overgroups P hBP).1
   obtain ⟨i, hi⟩ : (borelOvergroupCuts P).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hI
     apply hP
     rw [hQ, hI, flagStabilizer_empty]
@@ -514,7 +468,7 @@ theorem not_three_dvd_relIndex [Finite F] [CharP F 2] {ω : F} (hω1 : ω ≠ 1)
     intro r hr t ht
     have h1 : r * t * r⁻¹ * t⁻¹ ∈ R := R.mul_mem (R.mul_mem (R.mul_mem hr ht) (R.inv_mem hr))
       (R.inv_mem ht)
-    have h2 := commutator_mem_unitriangular (hRle hr) (hRle ht)
+    have h2 := Quasithin.H13.A6.Aut20.comm_mem_unitriangular20 (hRle hr) (hRle ht)
     have h3' := Subgroup.disjoint_def.mp hdisj h1 h2
     calc r * t = r * t * r⁻¹ * t⁻¹ * (t * r) := by group
       _ = t * r := by rw [h3', one_mul]
@@ -549,7 +503,7 @@ theorem not_three_dvd_relIndex [Finite F] [CharP F 2] {ω : F} (hω1 : ω ≠ 1)
     rw [hP_card, h0, zero_mul] at this
     exact lt_irrefl _ this
   have hlt : Nat.card R < Nat.card R' := by
-    rw [hcardR, hcardR', hP_card, Nat.factorization_mul hrel0 Nat.card_pos.ne', Finsupp.add_apply]
+    rw [hcardR, hcardR', hP_card, Nat.factorization_mul hrel0 Nat.card_pos.ne', add_apply]
     have h1 := Nat.prime_three.factorization_pos_of_dvd hrel0 h3
     exact Nat.pow_lt_pow_right (by norm_num) (by omega)
   set H := R.subgroupOf R' with hH
@@ -560,7 +514,7 @@ theorem not_three_dvd_relIndex [Finite F] [CharP F 2] {ω : F} (hω1 : ω ≠ 1)
       exact Subgroup.mem_subgroupOf.mp this
     exact absurd (Subgroup.card_le_of_le hle) (not_le.mpr hlt)
   have : Group.IsNilpotent R' := hR'3.isNilpotent
-  obtain ⟨y, hyN, hyH⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyH⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent H (lt_top_iff_ne_top.mpr hHtop))
   have hyR : (y : SpecialLinearGroup (Fin 3) F) ∉ R := fun h => hyH (Subgroup.mem_subgroupOf.mpr h)
   have hyP : (y : SpecialLinearGroup (Fin 3) F) ∈ P := hR'P y.2
@@ -601,7 +555,7 @@ theorem not_three_dvd_relIndex [Finite F] [CharP F 2] {ω : F} (hω1 : ω ≠ 1)
   have hflag : (Y 1 0 = 0 ∧ Y 2 0 = 0) ∨ (Y 2 0 = 0 ∧ Y 2 1 = 0) := by
     have hi12 : i = 1 ∨ i = 2 := by omega
     rcases hi12 with rfl | rfl
-    · have e1 := mem_flagSpace.mp (hmv _ single_zero_mem_flagSpace_one)
+    · have e1 := mem_flagSpace.mp (hmv _ ASVolI.burnsideF45_single_mem_flag_one)
       left
       exact ⟨by simpa [mulVec, dotProduct, Fin.sum_univ_three] using e1 1 (by decide),
         by simpa [mulVec, dotProduct, Fin.sum_univ_three] using e1 2 (by decide)⟩

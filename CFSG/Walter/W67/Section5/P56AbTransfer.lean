@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Walter.W67.Section5.P56AbHall
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,7 +91,7 @@ theorem comm_of_mem_normalizer {g : MulAut d.V} (hgK : g ∈ d.Kbar)
           exact ⟨Q.inv_mem ha, by rw [inv_pow, ha', inv_one]⟩ }
     have hWQ : W ≤ Q := fun _ hw => hw.1
     have hg'W : g' ∈ Subgroup.normalizer (W : Set (MulAut d.V)) := by
-      apply Sec53.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       rintro w ⟨hw, hw'⟩
       exact ⟨(Subgroup.mem_normalizer_iff.mp hg'Q w).mp hw, by
         rw [conj_pow, hw', mul_one, mul_inv_cancel]⟩
@@ -146,7 +151,7 @@ theorem exists_complement :
       Subgroup.centralizer ((S : Subgroup d.Kbar) : Set d.Kbar) := by
     intro g hg
     have hgQ : (g : MulAut d.V) ∈ Subgroup.normalizer (Q : Set (MulAut d.V)) := by
-      apply Sec53.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       have hxS : (⟨x, hQK hx⟩ : d.Kbar) ∈ (S : Subgroup d.Kbar) := hx
       have := (Subgroup.mem_normalizer_iff.mp hg _).mp hxS
@@ -191,18 +196,6 @@ theorem exists_complement :
   · exact le_normalizer_map_of_normal hK₀n
 
 end complement
-
-theorem eq_of_ne_one_of_card_le_two {A : Type*} [Group A] [Finite A] (hA : Nat.card A ≤ 2)
-    {a b : A} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  classical
-  have : Fintype A := Fintype.ofFinite A
-  have h3 : ({1, a, b} : Finset A).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm ha, Ne.symm hb]),
-      Finset.card_pair hab]
-  have := Finset.card_le_univ ({1, a, b} : Finset A)
-  rw [h3, ← Nat.card_eq_fintype_card] at this
-  omega
 
 theorem mem_Kbar_or_mul_Jbar_mem {h : MulAut d.V} (hh : h ∈ d.Nbar) :
     h ∈ d.Kbar ∨ h * d.Jbar ∈ d.Kbar := by
@@ -256,7 +249,7 @@ theorem exists_conj_Jbar {g : MulAut d.V} (hg : g ∈ d.Nbar) (hog : orderOf g =
   have hmem : x * J₁ * x⁻¹ ∈ Subgroup.zpowers J₂ := by
     rw [← hS₂, ← hx, Sylow.coe_subgroup_smul, hS₁]
     exact ⟨J₁, Subgroup.mem_zpowers J₁, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers hoJ₂ hmem with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hoJ₂ hmem with h1 | h1
   · exfalso
     have : J₁ = 1 := by
       have := congrArg (fun z => x⁻¹ * z * x) h1
@@ -378,16 +371,16 @@ theorem eq_one_of_mem_X {y : MulAut d.V} (hyX : y ∈ d.Xbar Q R hQcomm) (hyQ : 
   have hDR : d.Dbar Q hQcomm ≤ Subgroup.normalizer (R : Set (MulAut d.V)) :=
     fun x hx => hKR (hQK hx.1)
   have hJD : d.Jbar ∈ Subgroup.normalizer (d.Dbar Q hQcomm : Set (MulAut d.V)) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro x ⟨hx, hx'⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp hJQ' x).mp hx, ?_⟩
     rw [hx', show d.Jbar * x⁻¹ * d.Jbar⁻¹ = (d.Jbar * x * d.Jbar⁻¹)⁻¹ by group, hx']
   have hJRD : Subgroup.zpowers d.Jbar ≤
       Subgroup.normalizer ((R ⊔ d.Dbar Q hQcomm : Subgroup _) : Set (MulAut d.V)) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_sup' hJR hJD)
+    Subgroup.zpowers_le.mpr (mem_normalizer_sup_of hJR hJD)
   obtain ⟨rd, hrd, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hJRD).mp hyX
   obtain ⟨r, hr, δ, hδ, rfl⟩ := (mem_sup_iff_of_le_normalizer hDR).mp hrd
-  rcases eq_one_or_eq_of_mem_zpowers d.orderOf_Jbar he with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements d.orderOf_Jbar he with rfl | rfl
   · rw [mul_one] at hyQ hyJ ⊢
     have hrQ : r ∈ Q := by
       have := Q.mul_mem hyQ (Q.inv_mem hδ.1)

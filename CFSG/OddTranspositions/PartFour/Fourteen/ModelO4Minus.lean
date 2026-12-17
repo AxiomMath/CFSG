@@ -7,6 +7,8 @@ import CFSG.ClassicalInvolution.Sp62Rec.I1.IndexTwo
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -355,7 +357,7 @@ private theorem slGL_coe (A : Matrix.SpecialLinearGroup (Fin 2) K) :
 
 theorem slGL_center (A : Matrix.SpecialLinearGroup (Fin 2) K)
     (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) : D.slGL A = 1 := by
-  rw [CFSG.Quasithin.Vol2.Ch11.SecD.BK10.L2.center_sl_eq_bot, Subgroup.mem_bot] at hA
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at hA
   rw [hA, map_one]
 
 noncomputable def psiN : CFSG.GorensteinWalter.PSL2 K →* GL Ix D.F :=
@@ -384,15 +386,6 @@ theorem Rg_inv : D.Rg⁻¹ = D.Rg := inv_eq_of_mul_eq_one_right D.Rg_mul_self
 theorem matOf_map_σ (A : Matrix (Fin 2) (Fin 2) K) :
     D.matOf (A.map D.σ) = D.matR * D.matOf A * D.matR := by
   rw [matOf, matOf, matR, D.actL_map_σ, LinearMap.toMatrix'_mul, LinearMap.toMatrix'_mul]
-
-omit [CharP K 2] in
-private theorem psl2FieldAut_mk' (e : K ≃+* K) (A : Matrix.SpecialLinearGroup (Fin 2) K) :
-    CFSG.GorensteinWalter.psl2FieldAut K e (QuotientGroup.mk A) =
-      QuotientGroup.mk (Matrix.SpecialLinearGroup.map e.toRingHom A) := by
-  show CFSG.GorensteinWalter.psl2RingEquiv e
-      (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) A) = _
-  rw [CFSG.GorensteinWalter.psl2RingEquiv_mk]
-  rfl
 
 theorem psiN_compat (y : CFSG.GorensteinWalter.PSL2 K) :
     D.psiN (CFSG.GorensteinWalter.psl2FieldAut K D.σ y) = D.Rg * D.psiN y * D.Rg⁻¹ := by
@@ -493,7 +486,7 @@ theorem rank_matR_sub_one : Matrix.rank (D.matR - 1) = 1 := by
       refine ⟨D.b⁻¹ • Pi.single (Sum.inr (Sum.inr 1)) 1, ?_⟩
       rw [Matrix.mulVecLin_apply, D.matR_sub_one_mulVec]
       simp [hb, he]
-  rw [Matrix.rank, hrange]
+  rw [← Matrix.finrank_range_mulVecLin, hrange]
   exact finrank_span_singleton (by simp [he])
 
 theorem natCard_K [Finite K] : Nat.card K = Nat.card D.F ^ 2 := by
@@ -746,7 +739,7 @@ theorem exists_isOrthReflection_of_commutator_psl2Model [Finite X] {E : Set X} (
   have hPSL : Nat.card (CFSG.GorensteinWalter.PSL2 (GaloisField 2 (2 * f))) =
       Nat.card (GaloisField 2 (2 * f)) * (Nat.card (GaloisField 2 (2 * f)) ^ 2 - 1) := by
     rw [hKcard]
-    exact CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even hf0
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf0
   obtain ⟨s, hs, F, hF, hFin, hq, b, c, hirr, e', hrank⟩ :=
     exists_orthMinus_model_of_commutator_psl2 hS hcen e hidx h4 hPSL
   refine ⟨s, hs, Or.inr ⟨1, le_rfl, rfl, F, hF, hFin, ?_, b, c, hirr, e', hrank⟩⟩

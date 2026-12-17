@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6DConj
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AEM
 public import CFSG.ClassicalInvolution.Q3.TL3T26
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -24,31 +26,6 @@ namespace TwinThin
 section Four
 
 variable {G : Type} [Group G]
-
-theorem mem_closure_pair_of_comm {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have h1 : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have h3 : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp only [mul_assoc, h1, h3, ← hab, ha, hb, mul_one, one_mul, true_or, or_true]
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl hainv)
-    · exact Or.inr (Or.inr (Or.inl hbinv))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, hainv, hbinv]
-      exact hab.symm
 
 theorem isElemAbelian_closure_pair [Finite G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) :
@@ -113,19 +90,6 @@ theorem isElemAbelian_closure_pair [Finite G] {a b : G} (ha : a * a = 1) (hb : b
       _ = (({1, a, b, a * b} : Finset G) : Set G).ncard := (Set.ncard_coe_finset _).symm
       _ ≤ (A : Set G).ncard := Set.ncard_le_ncard hsub
       _ = Nat.card ↥A := by rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe]
-
-theorem exists_finset_pair_inter_two {m : ℕ} (hm : 6 ≤ m) :
-    ∃ α β : Finset (Fin m), α.card = 4 ∧ β.card = 4 ∧ (α ∩ β).card = 2 := by
-  let f : Fin 6 ↪ Fin m := ⟨fun i => ⟨i.val, by omega⟩, fun i j hij => Fin.ext (by
-    have := congrArg Fin.val hij
-    simpa using this)⟩
-  refine ⟨({0, 1, 2, 3} : Finset (Fin 6)).map f, ({0, 1, 4, 5} : Finset (Fin 6)).map f, ?_, ?_, ?_⟩
-  · rw [Finset.card_map]
-    decide
-  · rw [Finset.card_map]
-    decide
-  · rw [← Finset.map_inter, Finset.card_map]
-    decide
 
 end Four
 

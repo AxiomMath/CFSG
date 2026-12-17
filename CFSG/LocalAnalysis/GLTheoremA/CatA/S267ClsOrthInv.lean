@@ -75,15 +75,15 @@ theorem invol_mem_matrixDerived_of_three [Finite K] (h2 : (2 : K) ≠ 0) (hp : p
           fun w hw => hu ⟨w, hw⟩)
       refine ⟨fun u hu => key u fun w => ?_, fun u hu => key u fun w => ?_⟩
       · have := hu w
-        rwa [polarBilin_apply_apply, CFSG.LocalAnalysis.GLTheoremA.H81Orth.polar_comp_subtype' Q]
+        rwa [polarBilin_apply_apply, S172C.Cent.polar_comp_subtype_cent Q]
           at this
       · have := hu w
-        rwa [polarBilin_apply_apply, CFSG.LocalAnalysis.GLTheoremA.H81Orth.polar_comp_subtype' Q,
+        rwa [polarBilin_apply_apply, S172C.Cent.polar_comp_subtype_cent Q,
           polar_comm] at this
     obtain ⟨b, hbo, hbQ⟩ := (QuadraticMap.nondegenerate_polar_iff.1 hQU).exists_orthogonal_basis
     refine ⟨b, fun i j hij => ?_, fun i => hbQ i⟩
     have := (hbo i j hij).polar_eq_zero
-    rwa [CFSG.LocalAnalysis.GLTheoremA.H81Orth.polar_comp_subtype' Q] at this
+    rwa [S172C.Cent.polar_comp_subtype_cent Q] at this
   choose bas hbo hbQ using hbasis
   set D : Hyperplane ↥Aε p → K := fun H => ∏ k, Q (bas H k : Fin d → K) with hDdef
   have hD0 : ∀ H, D H ≠ 0 := fun H => Finset.prod_ne_zero_iff.2 fun k _ => hbQ H k

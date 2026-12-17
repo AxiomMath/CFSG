@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Faithful
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Case3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -77,7 +82,7 @@ theorem inf_eq_bot_of_faithful : X ⊓ Q = ⊥ := by
   by_contra hne
   have hHn : ((X ⊓ Q).subgroupOf X).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      ((le_inf le_normalizer hXN).trans (inf_normalizer_le_normalizer_inf X Q))
+      ((le_inf le_normalizer hXN).trans (normalizer_inf_le_normalizer_inf X Q))
   have hHne : (X ⊓ Q).subgroupOf X ≠ ⊥ := by
     intro h
     apply hne
@@ -101,11 +106,11 @@ theorem inf_eq_bot_of_faithful : X ⊓ Q = ⊥ := by
     centralizer_le_normalizer _ (Subgroup.centralizer_le (fun y hy => (zpowers_le.mpr w.2) hy)
       (mem_inf.mp (hU.le hu)).2)
   have hp : IsPGroup 2 (U ⊔ zpowers (w : G) : Subgroup G) :=
-    hU.isPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_eq_one hk') hUw
+    hU.isPGroup.to_sup_of_normal_right' (HSFLit.Sec8.isPGroup_zpowers_of_pow hk') hUw
   have heq := hU.eq_of_le le_sup_left (sup_le hU.le ((zpowers_le).mpr hwY)) hp
-  have hwU : (w : G) ∈ U := heq ▸ mem_sup_right (mem_zpowers _)
+  have hwU : (w : G) ∈ U := heq ▸ Subgroup.mem_sup_right (mem_zpowers _)
   have hwO := hF _ (hUL hwU) ((hXc w w.2).mono ((oUpperTwoPrime_le C).trans hCK))
-  exact hw1 (Subtype.ext (Subtype.ext (eq_one_of_mem_of_odd (odd_card_oddCoreIn C) hwO hk')))
+  exact hw1 (Subtype.ext (Subtype.ext (eq_one_of_mem_odd_of_pow (odd_card_oddCoreIn C) hwO hk')))
 
 theorem isSylowOf_of_faithful : IsSylowOf 2 U Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -147,7 +152,7 @@ theorem isSylowOf_of_faithful : IsSylowOf 2 U Q := by
       rwa [inv_mul_cancel_left] at this
     have huO := hF u (hUL hu) (hcu.mono ((oUpperTwoPrime_le C).trans hCK))
     obtain ⟨k, hk⟩ := hU2 ⟨u, hu⟩
-    have hu1 := eq_one_of_mem_of_odd (odd_card_oddCoreIn C) huO
+    have hu1 := eq_one_of_mem_odd_of_pow (odd_card_oddCoreIn C) huO
       (by simpa using congrArg Subtype.val hk)
     rw [hu1, mul_one]
     exact hx
@@ -168,7 +173,7 @@ theorem isSylowOf_of_faithful : IsSylowOf 2 U Q := by
     rw [← le_antisymm hXUP hPXU, hXUQ]
   have : Group.IsNilpotent P := hP.isPGroup.isNilpotent
   obtain ⟨w, hwN, hwXU⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt)
   have hwN' : (w : G) ∈ normalizer ((X ⊔ U : Subgroup G) : Set G) := by
     rw [← subgroupOf_normalizer_eq hXUP] at hwN
     exact hwN
@@ -179,16 +184,16 @@ theorem isSylowOf_of_faithful : IsSylowOf 2 U Q := by
   rw [coe_mul_of_left_le_normalizer_right X Q hXN] at hwQX
   obtain ⟨x, hx, q, hq, hxq⟩ := Set.mem_mul.mp hwQX
   have hqw : q = x⁻¹ * w := by rw [← hxq]; group
-  have hqP : q ∈ P := hqw ▸ mul_mem (inv_mem (hXUP (mem_sup_left hx))) w.2
+  have hqP : q ∈ P := hqw ▸ mul_mem (inv_mem (hXUP (Subgroup.mem_sup_left hx))) w.2
   have hqN : q ∈ normalizer ((X ⊔ U : Subgroup G) : Set G) :=
-    hqw ▸ mul_mem (inv_mem (le_normalizer (mem_sup_left hx))) hwN'
-  have hqXU : q ∉ X ⊔ U := fun h => hwXU' (by rw [← hxq]; exact mul_mem (mem_sup_left hx) h)
+    hqw ▸ mul_mem (inv_mem (le_normalizer (Subgroup.mem_sup_left hx))) hwN'
+  have hqXU : q ∉ X ⊔ U := fun h => hwXU' (by rw [← hxq]; exact mul_mem (Subgroup.mem_sup_left hx) h)
   have hqX : q ∈ normalizer (X : Set G) := by
     rw [mem_normalizer_iff_map_conj_eq]
     refine eq_of_le_of_card_ge ?_ (card_map_of_injective (MulAut.conj q).injective).ge
     rintro _ ⟨y, hy, rfl⟩
     show q * y * q⁻¹ ∈ X
-    exact hcent _ ((mem_normalizer_iff.mp hqN y).mp (mem_sup_left hy))
+    exact hcent _ ((mem_normalizer_iff.mp hqN y).mp (Subgroup.mem_sup_left hy))
       ((hXc y hy).conj (hKn hq) (hOn hq))
   have hqC : q ∈ centralizer (X : Set G) := mem_centralizer_iff.mpr fun y hy => by
     have h1 : q * y * q⁻¹ * y⁻¹ ∈ X ⊓ Q := by
@@ -202,14 +207,14 @@ theorem isSylowOf_of_faithful : IsSylowOf 2 U Q := by
     exact h2.symm
   have hqU : q ∈ normalizer (U : Set G) := by
     rw [← hXUQ]
-    exact inf_normalizer_le_normalizer_inf (X ⊔ U) Q (mem_inf.mpr ⟨hqN, le_normalizer hq⟩)
+    exact normalizer_inf_le_normalizer_inf (X ⊔ U) Q (mem_inf.mpr ⟨hqN, le_normalizer hq⟩)
   obtain ⟨k, hk⟩ := hP.isPGroup ⟨q, hqP⟩
   have hk' : q ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
   have hp : IsPGroup 2 (U ⊔ zpowers q : Subgroup G) :=
-    hU2.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_eq_one hk') ((zpowers_le).mpr hqU)
+    hU2.to_sup_of_normal_left' (HSFLit.Sec8.isPGroup_zpowers_of_pow hk') ((zpowers_le).mpr hqU)
   have heq := hU.eq_of_le le_sup_left
     (sup_le hU.le ((zpowers_le).mpr (mem_inf.mpr ⟨hq, hqC⟩))) hp
-  exact hqXU (mem_sup_right (heq ▸ mem_sup_right (mem_zpowers q)))
+  exact hqXU (Subgroup.mem_sup_right (heq ▸ Subgroup.mem_sup_right (mem_zpowers q)))
 
 end Faithful
 
@@ -246,7 +251,7 @@ theorem false_of_thm4Case3_centralizer (h3 : AschbacherTheorem3.Theorem3Statemen
     (le_inf inf_le_right (inf_le_left.trans le_normalizer)).trans
       (inf_normalizer_le_normalizer_inf_centralizer X Q)
   have hCn := normalIn_of_le_normalizer hCY hYN
-  have hgQ : g ∉ normalizer (Q : Set G) := fun h => hgY (inf_normalizer_le_normalizer_inf Q _
+  have hgQ : g ∉ normalizer (Q : Set G) := fun h => hgY (normalizer_inf_le_normalizer_inf Q _
     (mem_inf.mpr ⟨h, le_normalizer hgM⟩))
   have hTQg : T ≤ rightConjugate Q g :=
     hT.le.trans (AschbacherTheorem3.rightConjugate_le_rightConjugate inf_le_left g)
@@ -273,7 +278,7 @@ theorem false_of_thm4Case3_centralizer (h3 : AschbacherTheorem3.Theorem3Statemen
     fun l hl hc => mem_oddCoreIn_of_centMod_self hCQ hψ hψker' hl hc
   have hvC := factorization_card_eq (by omega) hψ hψker'
   obtain ⟨E, hEC, hE, hE4⟩ := hC4
-  obtain ⟨U, hUC, -⟩ := AschbacherTheorem3.exists_isSylowOf_le (isPGroup_of_sq_eq_one hE) hEC
+  obtain ⟨U, hUC, -⟩ := AschbacherTheorem3.exists_isSylowOf_le (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE) hEC
   have hUY : IsSylowOf 2 U (Q ⊓ centralizer (X : Set G)) :=
     isSylowOf_of_card (hUC.le.trans hCY) (by rw [hUC.card_eq, hvC, hfac])
   have hUL : U ≤ oUpperTwoPrime (twoPrimeLayerIn Q ⊓ centralizer (X : Set G)) := fun u hu => by
@@ -289,7 +294,7 @@ theorem false_of_thm4Case3_centralizer (h3 : AschbacherTheorem3.Theorem3Statemen
   have hTsyl' : IsSylowOf 2 T (rightConjugate Q g ⊓ normalizer (Q : Set G)) :=
     hTsyl.of_le (le_inf hTQg hTNQ) inf_le_left
   obtain ⟨c, -, hcT⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hT
-    ((isPGroup_of_sq_eq_one hE).map (MulAut.conj g⁻¹).toMonoidHom)
+    ((AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE).map (MulAut.conj g⁻¹).toMonoidHom)
     (AschbacherTheorem3.rightConjugate_le_rightConjugate (hEC.trans hCY) g)
   have hT4 : HasFourGroup T := (hasFourGroup_rightConjugate_iff.mpr
     (hasFourGroup_rightConjugate_iff.mpr ⟨E, le_rfl, hE, hE4⟩)).mono hcT
@@ -299,15 +304,15 @@ theorem false_of_thm4Case3_centralizer (h3 : AschbacherTheorem3.Theorem3Statemen
   · exact hno (thm4Case3_of_thm3Alt3 htight hgQ hTsyl' halt)
   have hTV : T ≤ oUpperTwoPrime ((Q ⊓ centralizer (X : Set G)) ⊔ T) := fun t ht => by
     obtain ⟨k, hk⟩ := hT.isPGroup ⟨t, ht⟩
-    exact subset_closure ⟨mem_sup_right ht, k, by simpa using congrArg Subtype.val hk⟩
+    exact subset_closure ⟨Subgroup.mem_sup_right ht, k, by simpa using congrArg Subtype.val hk⟩
   have hOY : oddCoreIn Q ⊓ centralizer (X : Set G) ≤ oddCoreIn (Q ⊓ centralizer (X : Set G)) :=
     le_oddCoreIn (normalIn_of_le_normalizer (inf_le_inf_right _ (oddCoreIn_le Q))
       ((le_inf (inf_le_left.trans (normalIn_le_normalizer (oddCoreIn_normalIn Q)))
-        (inf_le_right.trans le_normalizer)).trans (inf_normalizer_le_normalizer_inf _ _)))
+        (inf_le_right.trans le_normalizer)).trans (normalizer_inf_le_normalizer_inf _ _)))
       ((odd_card_oddCoreIn Q).of_dvd_nat (card_dvd_of_le inf_le_left))
   have hsnd : ∀ t : T, (φ (inclusion hTV t)).2 = 1 := by
     intro t
-    refine snd_eq_one_of_commute CFSG.Walter.sl2_center_eq_bot_of_charTwo fun s => ?_
+    refine snd_eq_one_of_commute ShultStronglyClosedTI.linearCover_sl_center_eq_bot fun s => ?_
     obtain ⟨l, rfl⟩ := hψ s
     have hl : (1, (MonoidHom.snd _ _).comp (φ.comp (inclusion hLV)) l) =
         φ (inclusion hLV l) := by
@@ -340,7 +345,7 @@ theorem false_of_thm4Case3_centralizer (h3 : AschbacherTheorem3.Theorem3Statemen
     have h1 : φ (inclusion hTV t) = 1 := Prod.ext ht (hsnd t)
     rw [← MonoidHom.mem_ker, hker, mem_subgroupOf] at h1
     obtain ⟨k, hk⟩ := hT.isPGroup t
-    have h2 := eq_one_of_mem_of_odd (odd_card_oddCoreIn _) h1
+    have h2 := eq_one_of_mem_odd_of_pow (odd_card_oddCoreIn _) h1
       (by simpa using congrArg Subtype.val hk)
     exact Subtype.ext h2
   have hEsq : ∀ x : Multiplicative (Fin n → ZMod 2), x ^ 2 = 1 := fun x => by
@@ -382,7 +387,7 @@ theorem normalIn_of_coversLayer (h3 : AschbacherTheorem3.Theorem3Statement)
     even_iff_two_dvd.mpr ((even_iff_two_dvd.mp hC4.even_card).trans (card_dvd_of_le hCY))
   have hYMN : centralizer (X : Set G) ⊓ normalizer (Q : Set G) ≤
       normalizer ((Q ⊓ centralizer (X : Set G) : Subgroup G) : Set G) := fun m hm =>
-    inf_normalizer_le_normalizer_inf Q _
+    normalizer_inf_le_normalizer_inf Q _
       (mem_inf.mpr ⟨(mem_inf.mp hm).2, le_normalizer (mem_inf.mp hm).1⟩)
   have htY := tightlyEmbedded_subgroupOf htight inf_le_left hYM hYe hYMN
   have hne : twoPrimeLayerIn ((Q ⊓ centralizer (X : Set G)).subgroupOf (centralizer (X : Set G)))

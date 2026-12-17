@@ -5,6 +5,8 @@ public import CFSG.LieType.SteinbergBRBinaryLinearSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.Quasithin.Background.GoldschmidtS146PWreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.LocalCores.Layer.CentralExtension
 
 public section
 
@@ -12,9 +14,6 @@ namespace CFSG.Quasithin.GoldS146P
 
 open Subgroup CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag Matrix
-
-theorem finite_mulAut_of_finite (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun f : MulAut G => (f : G → G)) DFunLike.coe_injective
 
 theorem sl_simple (n : ℕ) (hn : 3 ≤ n) : IsSimpleGroup (SpecialLinearGroup (Fin n) (ZMod 2)) :=
   CFSG.QuasithinUnique.Vol2Native.A312L.sl_isSimple_of_card_two (Nat.card_zmod 2) hn
@@ -70,21 +69,6 @@ theorem perfInLayer_wreath_sl3 {Q : Type*} [Group Q] (hQ : Nat.card Q = 2) :
   have : Group.IsSolvable (SpecialLinearGroup (Fin 3) (ZMod 2) ⧸
       (⊤ : Subgroup (SpecialLinearGroup (Fin 3) (ZMod 2)))) := inferInstance
   exact perfInLayer_wreath ⊤ hQ hq'
-
-theorem alt5_quasisimple : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hnc : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-    by_contra h
-    push Not at h
-    let _ : CommGroup (alternatingGroup (Fin 5)) :=
-      { (inferInstance : Group ↥(alternatingGroup (Fin 5))) with mul_comm := fun a b => h a b }
-    have hp := IsSimpleGroup.prime_card (α := alternatingGroup (Fin 5))
-    have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-      rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-      decide
-    rw [h60] at hp
-    exact absurd hp (by norm_num)
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
 
 theorem perm5_quot_solvable :
     Group.IsSolvable (Equiv.Perm (Fin 5) ⧸ alternatingGroup (Fin 5)) := by

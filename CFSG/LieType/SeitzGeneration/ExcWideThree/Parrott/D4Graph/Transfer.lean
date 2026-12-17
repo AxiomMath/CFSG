@@ -22,17 +22,10 @@ theorem sl2At_uSL (i : Fin Tag.D4.rank) (c : K) : sl2At K i (uSL c) = adjX Tag.D
 theorem sl2At_vSL (i : Fin Tag.D4.rank) (c : K) : sl2At K i (vSL c) = adjY Tag.D4 K i c :=
   Subtype.ext (simpleRootSL2_vSL i c)
 
-theorem sl2_hom_ext {H : Type*} [Group H] {f g : SL2 K →* H} (hu : ∀ c, f (uSL c) = g (uSL c))
-    (hv : ∀ c, f (vSL c) = g (vSL c)) : f = g :=
-  MonoidHom.eq_of_eqOn_dense sl2_closure_upper_lower fun A hA => by
-    rcases hA with ⟨c, rfl⟩ | ⟨c, rfl⟩
-    · exact hu c
-    · exact hv c
-
 theorem d4Graph_sl2At (ε : ℕ) (i : Fin Tag.D4.rank) (A : SL2 K) :
     d4Graph K ε (sl2At K i A) = sl2At K ((d4Rho ^ ε) i) A := by
   have h : (d4Graph K ε).toMonoidHom.comp (sl2At K i) = sl2At K ((d4Rho ^ ε) i) := by
-    refine sl2_hom_ext (fun c => ?_) fun c => ?_
+    refine RankThree.Chevalley.sixTorus_hom_ext (fun c => ?_) fun c => ?_
     · simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, sl2At_uSL,
         d4Graph_adjX]
     · simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, sl2At_vSL,
@@ -199,3 +192,22 @@ theorem fixSubgroupEquivG2_sl2Short (hK3 : 3 ≤ Nat.card K) (A : SL2 K) :
   exact DFunLike.congr_fun hρ A
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs295e
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem sl2At_injective (i : Fin Tag.D4.rank) : Function.Injective (sl2At K i) := by
+  intro A B h
+  apply CFSG.RankThree.Chevalley.rootSL2_injective_of_field (τ := Tag.D4) (K := K)
+    (Pi.single i 1)
+  rw [CFSG.RankThree.Chevalley.rootSL2_single_apply, CFSG.RankThree.Chevalley.rootSL2_single_apply]
+  exact congrArg Subtype.val h
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs295e

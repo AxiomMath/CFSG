@@ -30,7 +30,7 @@ theorem excluded433_M22 : Excluded433 (.sporadic .M22) :=
 theorem excluded433_M23 : Excluded433 (.sporadic .M23) :=
   excluded433_sporadic_of_card (T := NativeSporadic.Carrier .M23)
     (fun _ => CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_M23)
-    CFSG.RankThree.Asc83Table.M23.card_M23 (by norm_num)
+    Sporadic.Schreier.m23_card (by norm_num)
 
 theorem excluded433_J1 : Excluded433 (.sporadic .J1) :=
   excluded433_sporadic_of_card (T := NativeSporadic.J1)

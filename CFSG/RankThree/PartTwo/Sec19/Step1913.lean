@@ -49,7 +49,7 @@ theorem theta_eq_pCore_two_of_mult (hmult : KFacts.KS18Mult) {I : Type} [Group I
   have hZn : Z.Normal := Subgroup.Normal.map hθn f (QuotientGroup.mk'_surjective _)
   have hZs : Group.IsSolvable Z := Group.isSolvable_of_surjective (f.subgroupMap_surjective θI)
   have hZc : Z ≤ Subgroup.center (I ⧸ Q) := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hZn with ht | hc
+    rcases LocalCores.quasisimple_normal_subgroups hq hZn with ht | hc
     · exfalso
       have hsolv : Group.IsSolvable (I ⧸ Q) := by
         rw [ht] at hZs
@@ -84,7 +84,7 @@ theorem theta_eq_pCore_two_of_mult (hmult : KFacts.KS18Mult) {I : Type} [Group I
       Nonempty ((I ⧸ Q) ⧸ Z ≃* alternatingGroup (Fin 7)) ∨
       Nonempty ((I ⧸ Q) ⧸ Z ≃* CFSG.Blueprint.NativeSporadic.M22) := by
     rcases hS with h | h | h | h | h
-    · exact Or.inl (isLThreePi_of_mulEquiv e h)
+    · exact Or.inl (Sec14.isLThreePi_of_mulEquiv148 e h)
     · exact Or.inr (Or.inl (h.map fun φ => e.trans φ))
     · exact Or.inr (Or.inr (Or.inl (h.map fun φ => e.trans φ)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl (h.map fun φ => e.trans φ))))

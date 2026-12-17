@@ -42,16 +42,6 @@ section Q
 
 variable {E : Type} [Group E] {M₁ M₂ : Subgroup E}
 
-theorem burnsideF46_Qx_le_stv {Y : Type} [Group Y] (c : Cpl M₁ M₂ Y) (p : ℕ) (Gp : Subgroup E) :
-    Qx p Gp c ≤ stv c c.xv := by
-  rw [stv_xv_eq_range]
-  exact Subgroup.map_le_range _ _
-
-theorem burnsideF46_Ql_le_stv {Y : Type} [Group Y] (c : Cpl M₁ M₂ Y) (p : ℕ) (Gp : Subgroup E) :
-    Ql p Gp c ≤ stv c c.lv := by
-  rw [burnsideF46_stv_lv_eq_map]
-  exact Subgroup.map_mono le_top
-
 end Q
 
 section Data
@@ -182,29 +172,18 @@ section IotaQ
 
 variable {E : Type} [Group E] {M₁ M₂ : Subgroup E}
 
-theorem burnsideF46_iota_Qu (hyp : HypF_4_4 .Tits 2 1 ⊤ M₁ M₂) (u : (incl M₁ M₂).Γ) :
-    Qu 2 ⊤ (incl M₁ M₂) u = pCoreOf 2 (stv (incl M₁ M₂) u) := by
-  have hp : Nat.Prime 2 := Nat.prime_two
-  have hm : 3 ≤ GLKind.Tits.m := burnsideF45_three_le_m _
-  have hN : (burnsideF45_setting hyp hp hm).N = ⊤ := by
-    show (⊤ : Subgroup E).comap (toE (incl M₁ M₂)) = ⊤
-    rw [Subgroup.comap_top]
-  refine (burnsideF45_Qu_eq_Qbar hyp hp hm u).trans ?_
-  show pCoreOf 2 ((burnsideF45_setting hyp hp hm).N ⊓ stv (incl M₁ M₂) u) = _
-  rw [hN, top_inf_eq]
-
 theorem burnsideF46_iota_Qx (hyp : HypF_4_4 .Tits 2 1 ⊤ M₁ M₂) :
     Qx 2 ⊤ (incl M₁ M₂) = pCoreOf 2 (stv (incl M₁ M₂) (incl M₁ M₂).xv) := by
-  have h := Qvert_baseVert (burnsideF4b_QNormalized 2
+  have h := Qvert_baseVert (burnsideF4k_QNormalized 2
     (inferInstance : (⊤ : Subgroup E).Normal) (incl M₁ M₂)) false
-  rw [← burnsideF46_iota_Qu hyp]
+  rw [← burnsideF4nC_iota_Qu hyp]
   exact h.symm
 
 theorem burnsideF46_iota_Ql (hyp : HypF_4_4 .Tits 2 1 ⊤ M₁ M₂) :
     Ql 2 ⊤ (incl M₁ M₂) = pCoreOf 2 (stv (incl M₁ M₂) (incl M₁ M₂).lv) := by
-  have h := Qvert_baseVert (burnsideF4b_QNormalized 2
+  have h := Qvert_baseVert (burnsideF4k_QNormalized 2
     (inferInstance : (⊤ : Subgroup E).Normal) (incl M₁ M₂)) true
-  rw [← burnsideF46_iota_Qu hyp]
+  rw [← burnsideF4nC_iota_Qu hyp]
   exact h.symm
 
 end IotaQ

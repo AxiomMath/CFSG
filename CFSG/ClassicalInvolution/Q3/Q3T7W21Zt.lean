@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21B03
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,15 +18,6 @@ open scoped Pointwise
 section Coprime
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_or_eq_of_mem_zpowers_of_sq {c : G} (hc2 : c * c = 1) {a : G}
-    (ha : a ∈ Subgroup.zpowers c) : a = 1 ∨ a = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, zpow_two, hc2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, zpow_two, hc2, one_zpow, one_mul, zpow_one]
 
 theorem exists_mem_oddCoreOf_centralizer_of_comm {Y : Subgroup G} {c : G} (hc2 : c * c = 1)
     (hcY : conjSub c Y = Y) (h : ∀ y ∈ Y, c * y * c⁻¹ * y⁻¹ ∈ oddCoreOf Y) {y : G} (hy : y ∈ Y) :
@@ -63,7 +56,7 @@ theorem exists_mem_oddCoreOf_centralizer_of_comm {Y : Subgroup G} {c : G} (hc2 :
     rw [hPset] at hx'
     obtain ⟨o, ho, a, ha, hoa⟩ := hx'
     have hoa' : o * a = x := hoa
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hc2 ha with h1 | h1
+    rcases mem_zpowers_of_mul_self hc2 ha with h1 | h1
     · exact ⟨o, ho, Or.inl (by rw [← hoa', h1, mul_one])⟩
     · exact ⟨o, ho, Or.inr (by rw [← hoa', h1])⟩
   have hodd : ∀ x ∈ O, IsPGroup 2 (Subgroup.zpowers x) → x = 1 := fun x hx hx2 =>
@@ -72,7 +65,7 @@ theorem exists_mem_oddCoreOf_centralizer_of_comm {Y : Subgroup G} {c : G} (hc2 :
       IsSylow2In (Subgroup.zpowers t₀) P := by
     intro t₀ ht₀P ht₀2 ⟨o₁, ho₁, ht₀⟩
     refine ⟨Subgroup.zpowers_le.mpr ht₀P,
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one ht₀2, ?_⟩
+      isPGroup_two_zpowers_of_sq ht₀2, ?_⟩
     intro V' hV'P hV'2 hV'
     apply le_antisymm ?_ hV'
     intro v hv
@@ -114,7 +107,7 @@ theorem exists_mem_oddCoreOf_centralizer_of_comm {Y : Subgroup G} {c : G} (hc2 :
     rw [← hx]
     exact conj_mem_conjSub (Subgroup.mem_zpowers c)
   have hxc' : x * c * x⁻¹ = d := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hd2 hxc with h1 | h1
+    rcases mem_zpowers_of_mul_self hd2 hxc with h1 | h1
     · exfalso
       apply hc1
       have h2 : c = x⁻¹ * (x * c * x⁻¹) * x := by group
@@ -231,7 +224,7 @@ theorem Hyp21.exactLayer_u_le_sigmaGen_of_le_centralizer_z (h : Hyp21 Ω K K' z 
     ExactLayer.exactLayer Ω u ≤ sigmaGen Ω K := by
   have hΩ : Q3T7M.HM Ω := h.std.stand.modU
   have hK : K ∈ Ω := h.std.stand.mem
-  have hcA : IsPGroup 2 (Subgroup.zpowers u) := ExactLayer.isPGroup_zpowers_of_sq_eq_one h.hu2
+  have hcA : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_two_zpowers_of_sq h.hu2
   rw [ExactLayer.exactLayer_eq_iSup]
   refine iSup₂_le fun L hL => ?_
   obtain ⟨M, hMt, rfl⟩ := hL
@@ -262,9 +255,9 @@ theorem Hyp21.exactLayer_u_le_sigmaGen_of_le_centralizer_tz (h : Hyp21 Ω K K' z
   have hMF : DStarConnectedTwinGen := dstarConnectedTwinGen_of
   have h3s : ∀ n, Q3T8.Generic.CITBelowU n → T3.Thm3SectBelow n :=
     fun _ hh => Q3T7E.thm3SectBelow3_of_ih hh
-  have hcA : IsPGroup 2 (Subgroup.zpowers u) := ExactLayer.isPGroup_zpowers_of_sq_eq_one h.hu2
+  have hcA : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_two_zpowers_of_sq h.hu2
   have hcA' : IsPGroup 2 (Subgroup.zpowers (t * z)) :=
-    ExactLayer.isPGroup_zpowers_of_sq_eq_one h.tz_sq
+    isPGroup_two_zpowers_of_sq h.tz_sq
   rw [ExactLayer.exactLayer_eq_iSup]
   refine iSup₂_le fun L hL => ?_
   obtain ⟨M, hMt, rfl⟩ := hL

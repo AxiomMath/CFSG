@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4m
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,10 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem card_perm_seven : Nat.card (Equiv.Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem comap_eq_alternatingGroup {F : Type*} [Group F] {π : Equiv.Perm (Fin 7) →* F}
     (hπ : Function.Bijective π) {S : Subgroup F} (hS : Nat.card ↥S = 2520) :
@@ -30,9 +27,9 @@ theorem map_autOnHom_eq {J X W : Subgroup G} (hJN : J ≤ Subgroup.normalizer (W
   rw [Subgroup.mem_map, Subgroup.mem_subgroupOf]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact Setup.mem_autOn_iff.2 ⟨⟨x, hJN x.2⟩, Subgroup.mem_subgroupOf.1 hx, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨x, hJN x.2⟩, Subgroup.mem_subgroupOf.1 hx, rfl⟩
   · intro hy
-    obtain ⟨g, hgX, hg⟩ := Setup.mem_autOn_iff.1 hy
+    obtain ⟨g, hgX, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hy
     refine ⟨⟨g, hXJ hgX⟩, Subgroup.mem_subgroupOf.2 hgX, Subtype.ext ?_⟩
     rw [← hg]
     rfl
@@ -54,7 +51,7 @@ theorem card_autOn_sylow {J S W : Subgroup G} [IsMulCommutative ↥W]
     exact h.trans (Subgroup.index_map_dvd _ (InternalSec.autOnHom_surjective hJN))
   have hp : IsPGroup 2 ↥(autOn S W) := by
     rintro ⟨x, hx⟩
-    obtain ⟨g, hgS, rfl⟩ := Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgS, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     obtain ⟨k, hk⟩ := hS.2.1 ⟨g, hgS⟩
     refine ⟨k, Subtype.ext ?_⟩
     have hg1 : (g : Subgroup.normalizer (W : Set G)) ^ 2 ^ k = 1 :=

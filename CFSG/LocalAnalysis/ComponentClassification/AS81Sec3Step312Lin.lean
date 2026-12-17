@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -50,18 +52,9 @@ open QuadraticMap
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-theorem zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-theorem map_add' (a b : V) : Q (a + b) = Q a + Q b + polar Q a b := by
-  simp only [polar]
-  abel
-
 theorem eq_one_of_aniso {W : Submodule (ZMod 2) V} (hW : ∀ w ∈ W, Q w = 0 → w = 0) {w : V}
     (hw : w ∈ W) (hw0 : w ≠ 0) : Q w = 1 :=
-  (zmod2_eq_zero_or_one _).resolve_left fun h => hw0 (hW w hw h)
+  (zmod2_cases _).resolve_left fun h => hw0 (hW w hw h)
 
 theorem polar_eq_one_of_aniso {W : Submodule (ZMod 2) V} (hW : ∀ w ∈ W, Q w = 0 → w = 0)
     {a b : V} (ha : a ∈ W) (hb : b ∈ W) (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hab : a ≠ b) :
@@ -70,10 +63,10 @@ theorem polar_eq_one_of_aniso {W : Submodule (ZMod 2) V} (hW : ∀ w ∈ W, Q w 
     intro h
     apply hab
     rw [eq_neg_of_add_eq_zero_left h, ZModModule.neg_eq_self]
-  have h := map_add' (Q := Q) a b
+  have h := HardMathSupport.Timmesfeld.OrthogonalGeneration.map_add_eq (Q := Q) a b
   rw [eq_one_of_aniso hW (W.add_mem ha hb) hab0, eq_one_of_aniso hW ha ha0,
     eq_one_of_aniso hW hb hb0] at h
-  rcases zmod2_eq_zero_or_one (polar Q a b) with h0 | h1
+  rcases zmod2_cases (polar Q a b) with h0 | h1
   · rw [h0] at h
     exact absurd h (by decide)
   · exact h1
@@ -106,14 +99,14 @@ theorem card_le_four_of_aniso [Finite V] {W : Submodule (ZMod 2) V}
   have hac := polar_eq_one_of_aniso hW ha hc ha0 hc0 (Ne.symm hca)
   have hbc := polar_eq_one_of_aniso hW hb hc hb0 hc0 (Ne.symm hcb)
   have h0 : Q (a + b + c) = 0 := by
-    rw [map_add' (a + b) c, map_add' a b, polar_add_left, eq_one_of_aniso hW ha ha0,
+    rw [HardMathSupport.Timmesfeld.OrthogonalGeneration.map_add_eq (a + b) c, HardMathSupport.Timmesfeld.OrthogonalGeneration.map_add_eq a b, polar_add_left, eq_one_of_aniso hW ha ha0,
       eq_one_of_aniso hW hb hb0, eq_one_of_aniso hW hc hc0, hab, hac, hbc]
     decide
   exact habc (hW _ (W.add_mem (W.add_mem ha hb) hc) h0)
 
 theorem map_sub_add_polar_eq_zero {t : V ≃ₗ[ZMod 2] V} (ht : ∀ v, Q (t v) = Q v) (v : V) :
     Q (t v - v) + polar Q v (t v - v) = 0 := by
-  have h := map_add' (Q := Q) v (t v - v)
+  have h := HardMathSupport.Timmesfeld.OrthogonalGeneration.map_add_eq (Q := Q) v (t v - v)
   rw [add_sub_cancel, ht] at h
   have h2 : Q v + (Q (t v - v) + polar Q v (t v - v)) = Q v + 0 := by
     rw [add_zero, ← add_assoc]
@@ -147,7 +140,7 @@ theorem card_le_two_of_aniso [Finite V] {W : Submodule (ZMod 2) V}
     · intro hv
       have h := map_sub_add_polar_eq_zero (hiso t ht) v
       rw [hval t ht v u hv hu, eq_one_of_aniso hW (hrange t ht u) hu] at h
-      rcases zmod2_eq_zero_or_one (polar Q v (t u - u)) with h0 | h1
+      rcases zmod2_cases (polar Q v (t u - u)) with h0 | h1
       · rw [h0] at h
         exact absurd h (by decide)
       · exact h1

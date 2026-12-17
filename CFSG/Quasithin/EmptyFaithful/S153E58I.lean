@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E58Sv
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,7 +46,7 @@ theorem abelian_minNormal_false (hW : ∀ w : W, w ^ 2 = 1)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨hKH, hKn, hK1, -⟩ := hKmin
   have hKnorm : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := fun h hh =>
-    mem_normalizer_of_forall' (hKn h hh)
+    mem_normalizer_of_forall (hKn h hh)
   by_cases hp2 : p = 2
   ·
     subst hp2
@@ -95,7 +96,7 @@ theorem abelian_minNormal_false (hW : ∀ w : W, w ^ 2 = 1)
         hfix h
     have hpodd : Odd p := hp.eq_two_or_odd'.resolve_left hp2
     have hoT : oTwoUpper K = K := by
-      refine oTwoUpper_eq_of_odd fun x hx => ?_
+      refine EmptyFaithfulMultiple.L15412.oTwoUpper_eq_self fun x hx => ?_
       obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.1 hpK) ⟨x, hx⟩
       rw [Subgroup.orderOf_mk] at hj
       rw [hj]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldGL3Engine
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldGL3Char3
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,33 +18,6 @@ theorem commute_scalar_gl {ι : Type} [Fintype ι] [DecidableEq ι] {E : Type} [
   refine Units.ext ?_
   rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
   exact ((Matrix.scalar_commute (z : E) (fun r => Commute.all (z : E) r) _)).eq.symm
-
-theorem scalar_gl_injective {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {E : Type}
-    [Field E] : Function.Injective (Matrix.GeneralLinearGroup.scalar ι (R := E)) := by
-  intro a b h
-  obtain ⟨i⟩ := ‹Nonempty ι›
-  have h1 : ((Matrix.GeneralLinearGroup.scalar ι a : GL ι E) : Matrix ι ι E) =
-      ((Matrix.GeneralLinearGroup.scalar ι b : GL ι E) : Matrix ι ι E) := by rw [h]
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.GeneralLinearGroup.coe_scalar] at h1
-  have h2 := congrFun (congrFun h1 i) i
-  simp only [Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h2
-  exact Units.ext h2
-
-theorem commutatorElement_mul_central_left {T : Type*} [Group T] {w : T}
-    (hw : w ∈ Subgroup.center T) (p q : T) : ⁅p * w, q⁆ = ⁅p, q⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : w * q = q * w := (Subgroup.mem_center_iff.mp hw q).symm
-  calc p * w * q * (p * w)⁻¹ * q⁻¹ = p * (w * q) * w⁻¹ * p⁻¹ * q⁻¹ := by group
-    _ = p * (q * w) * w⁻¹ * p⁻¹ * q⁻¹ := by rw [h1]
-    _ = p * q * p⁻¹ * q⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {T : Type*} [Group T] {w : T}
-    (hw : w ∈ Subgroup.center T) (p q : T) : ⁅p, q * w⁆ = ⁅p, q⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : w * p⁻¹ = p⁻¹ * w := (Subgroup.mem_center_iff.mp hw p⁻¹).symm
-  calc p * (q * w) * p⁻¹ * (q * w)⁻¹ = p * q * (w * p⁻¹) * w⁻¹ * q⁻¹ := by group
-    _ = p * q * (p⁻¹ * w) * w⁻¹ * q⁻¹ := by rw [h1]
-    _ = p * q * p⁻¹ * q⁻¹ := by group
 
 section Twisted
 
@@ -60,7 +36,7 @@ theorem not_isType419_of_twisted_gl3 {E : Type} [Field E] [Finite E]
     (htw : ∀ t : T, ∃ z : Eˣ,
       A * ρ t * A⁻¹ = ρ t * Matrix.GeneralLinearGroup.scalar (Fin 3) z) : False := by
   have hnc := Item419Res3.exists_noncommuting_isType419 hK hZ
-  have hperfK : commutator K = ⊤ := commutator_eq_top_of_simple_nonabelian hs hnc
+  have hperfK : commutator K = ⊤ := ssexc_commutator_eq_top_of_simple hs hnc
   choose z hz using htw
   have hzmul : ∀ s t : T, z (s * t) = z s * z t := by
     intro s t
@@ -124,8 +100,8 @@ theorem not_isType419_of_twisted_gl3 {E : Type} [Field E] [Finite E]
     refine Subgroup.commutator_le.mpr fun s _ t _ => ?_
     obtain ⟨p₁, hp₁, w₁, hw₁, rfl⟩ := hsplit s
     obtain ⟨p₂, hp₂, w₂, hw₂, rfl⟩ := hsplit t
-    rw [commutatorElement_mul_central_left (hcentral w₁ hw₁),
-      commutatorElement_mul_central_right (hcentral w₂ hw₂)]
+    rw [commutatorElement_mul_center_left (hcentral w₁ hw₁),
+      commutator_mul_central_right (hcentral w₂ hw₂)]
     exact Subgroup.commutator_mem_commutator hp₁ hp₂
   have hP' : commutator (commutator T) = ⊤ :=
     Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hPP)

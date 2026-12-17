@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOS4
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -27,9 +29,9 @@ theorem fix_of_odd (hinj : Function.Injective (MulAut.conj : K →* MulAut K))
     rw [MulEquiv.orderOf_eq]
     exact hodd
   have hcomm : c * u c = u c * c := by
-    obtain ⟨i, hi⟩ := Dih.exists_eq_r_of_odd (g := ψ ⟨c, hc⟩) (by
+    obtain ⟨i, hi⟩ := exists_r_of_odd (g := ψ ⟨c, hc⟩) (by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact hodd)
-    obtain ⟨j, hj⟩ := Dih.exists_eq_r_of_odd (g := ψ ⟨u c, hucC⟩) (by
+    obtain ⟨j, hj⟩ := exists_r_of_odd (g := ψ ⟨u c, hucC⟩) (by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact hoddu)
     have h1 : (⟨c, hc⟩ : ↥C) * ⟨u c, hucC⟩ = ⟨u c, hucC⟩ * ⟨c, hc⟩ := by
       apply ψ.injective
@@ -116,11 +118,6 @@ theorem exists_orderOf_eq {C : Subgroup K} {k a m : ℕ} (ψ : ↥C ≃* Dihedra
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem card_of_isDihedralOrder {Y : Type} [Group Y] {d : ℕ} (h : IsDihedralOrder Y d) :
-    Nat.card Y = d := by
-  obtain ⟨k, rfl, -, ⟨φ⟩⟩ := h
-  rw [Nat.card_congr φ.toEquiv, DihedralGroup.nat_card]
-
 theorem mem_innAut_of_mem (h13b : IVK_1_3b) (hF : L2Field F) (e : K ≃* L2 F)
     (hq : (Nat.card F : ℤ) ≡ 1 [ZMOD 4])
     {M₀ : Subgroup (MulAut K)} {C : Subgroup K} {k a m : ℕ} (ψ : ↥C ≃* DihedralGroup k)
@@ -132,7 +129,7 @@ theorem mem_innAut_of_mem (h13b : IVK_1_3b) (hF : L2Field F) (e : K ≃* L2 F)
   have hinj := conj_injective_of_L2 e
   obtain ⟨c, hcC, hcm⟩ := exists_orderOf_eq ψ hk (by omega)
   have hfix : v c = c := fix_of_odd hinj ψ hD hv hcC (hcm ▸ hmodd)
-  have hcard := card_of_isDihedralOrder
+  have hcard := SP.Local.CtW.card_of_isDihedralOrder
     ((h13b F hF K e 1 (Or.inl rfl) hq (Nat.card F + 1) (by push_cast; ring) v hvD hvI hv2).2.1)
   have h1 : m ∣ Nat.card F + 1 := by
     rw [← hcm, ← hcard]

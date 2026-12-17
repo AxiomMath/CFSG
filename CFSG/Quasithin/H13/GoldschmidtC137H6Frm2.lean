@@ -45,7 +45,7 @@ theorem nonempty_frame : Nonempty (H6Frame h) := by
     show ¬ 2 ∣ K.relIndex ⊤
     rw [← h1]
     exact h2
-  obtain ⟨c, hc⟩ := exists_conj_of_sylow_top_gc isSylowTwoOf_T6 hKsyl
+  obtain ⟨c, hc⟩ := L32A.C.SkPf.exists_map_conj_eq isSylowTwoOf_T6 hKsyl
   let ρ' : Gp 6 →* MulAut (IntMod V h.hVe) := N.ρ.comp (MulAut.conj c).toMonoidHom
   refine ⟨⟨k, hk, N.Θ.trans (Mod.act 6 k c⁻¹ : MulAut (Mod.V 6 k)), ρ', ?_, ?_, ?_, ?_, ?_⟩⟩
   · exact N.ρ_inj.comp (MulAut.conj c).injective

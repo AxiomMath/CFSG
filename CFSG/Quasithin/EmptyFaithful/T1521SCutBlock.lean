@@ -3,21 +3,14 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SCutDefs
 public import CFSG.Quasithin.EmptyFaithful.T1521SCutOrd
 import CFSG.Assembly.OrderReductions.LinearOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
 namespace CFSG.Quasithin.T1521SCut
 
 open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem card_quotient_isAltType {G : Type} [Group G] {L : Subgroup G} (h : IsAltType L 5) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
-  obtain ⟨α, hα, hker, -⟩ := h
-  have e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* alternatingGroup (Fin 5) :=
-    (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-      (QuotientGroup.quotientKerEquivOfSurjective α hα)
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem card_quotient_isLin2Type {G : Type} [Group G] {L : Subgroup G} {n : ℕ} (hn : 1 ≤ n)
     (h : IsLin2Type L n) :
@@ -34,7 +27,7 @@ theorem card_quotient_isLin2Type {G : Type} [Group G] {L : Subgroup G} {n : ℕ}
     simp
   · have hc : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = 1 := by
       rw [CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 2 (by norm_num), hFc]
-      exact Nat.coprime_two_left.mpr (odd_two_pow_sub_one hn)
+      exact Nat.coprime_two_left.mpr (odd_two_pow_sub_one' hn)
     have hc' : Nat.card (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 1 := by
       rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc]
     exact Subgroup.card_eq_one.mp hc'
@@ -51,7 +44,7 @@ theorem block_ne {Q : Type} [Group Q]
   · rw [h60] at hdvd
     refine ⟨?_, ?_⟩
     · rintro (h | h | h | h)
-      · have := card_isAlt_seven h
+      · have := S146zX.card_isAlt_seven h
         rw [this] at hdvd
         revert hdvd
         decide
@@ -59,11 +52,11 @@ theorem block_ne {Q : Type} [Group Q]
         rw [this] at hdvd
         revert hdvd
         decide
-      · have := card_isAlt_six h
+      · have := SBc11.card_of_isAlt_six h
         rw [this] at hdvd
         revert hdvd
         decide
-      · have := card_isPSU_three_three_one h
+      · have := Vol2.Ch11.SecA.card_of_isPSU_three h
         rw [this] at hdvd
         revert hdvd
         decide
@@ -79,13 +72,13 @@ theorem block_ne {Q : Type} [Group Q]
     rw [show (2 ^ n) ^ 2 = 4 ^ n by rw [← pow_mul, mul_comm, pow_mul]; norm_num] at hcard
     refine ⟨?_, ?_⟩
     · rintro (h | h | h | h)
-      · exact lin2_order_ne hn (Or.inl rfl) (by rw [← hcard, hmul, card_isAlt_seven h])
+      · exact lin2_order_ne hn (Or.inl rfl) (by rw [← hcard, hmul, S146zX.card_isAlt_seven h])
       · exact lin2_order_ne hn (Or.inr (Or.inl rfl))
           (by rw [← hcard, hmul, card_isPSL_three_two_one h])
       · exact lin2_order_ne hn (Or.inr (Or.inr (Or.inl rfl)))
-          (by rw [← hcard, hmul, card_isAlt_six h])
+          (by rw [← hcard, hmul, SBc11.card_of_isAlt_six h])
       · exact lin2_order_ne hn (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
-          (by rw [← hcard, hmul, card_isPSU_three_three_one h])
+          (by rw [← hcard, hmul, Vol2.Ch11.SecA.card_of_isPSU_three h])
     · rintro (h | h)
       · exact lin2_order_ne hn (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
           (by rw [← hcard, card_isPSL_four_two_one h])
@@ -102,7 +95,7 @@ theorem typeCutBlock1521 : TypeCutBlock1521 := by
   intro G _ _ L _ hL
   refine block_ne ?_
   rcases hL with h5 | ⟨n, hn, hlin⟩
-  · exact Or.inl (card_quotient_isAltType h5)
+  · exact Or.inl (E6.card_quot_eq_sixty_of_altType h5)
   · obtain ⟨hc, hZ⟩ := card_quotient_isLin2Type (by omega) hlin
     exact Or.inr ⟨n, hn, hc, hZ⟩
 

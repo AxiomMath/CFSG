@@ -19,7 +19,7 @@ theorem isSolvable_star (S : Setting147 G T L V H) (h1332 : Stmt13_3_2) (h1334 :
   have hl1H : l1 T L V ≤ H := le_sup_left.trans S.hz.1.1
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hMod := stmtL32NModule_of_inputs h1332 h1334 G T L V S.hyp.hyp S.hyp.fsu
-  have h34 := h1334 G T L V S.hyp.hyp.h13 (S.hyp.hyp1223 (stmt13_3_2_two_of h1332)).irrPlus
+  have h34 := h1334 G T L V S.hyp.hyp.h13 (S.hyp.hyp1223 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332)).irrPlus
   have hl1L : l1 T L V ≤ L := (oTwoUpper_le _).trans inf_le_left
   have hlt : l1 T L V ⊔ T < L ⊔ T := by
     refine lt_of_le_of_ne (sup_le_sup_right hl1L T) fun h => ?_

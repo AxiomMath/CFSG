@@ -91,7 +91,7 @@ theorem w172_finrank_commSub_conj_le (h162 : W3Thm162Gt2 G) (c : MinCex172 D V�
       ≤ Module.finrank (ZMod 2) ↥(M.sp (conjSubgroup V₀ (j : G))) :=
         Submodule.finrank_mono (c.w172_commSub_conj_le_sp h162 M hge he j)
     _ ≤ rk ↥(conjSubgroup V₀ (j : G)) := M.w172_finrank_sp_le _
-    _ = rk ↥V₀ := by unfold rk; rw [E3.card_conjSubgroup]
+    _ = rk ↥V₀ := by unfold rk; rw [S153E.card_conjSubgroup153]
 
 end MinCex172
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75H.Klein
 public import CFSG.CGT.T75H.NormD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +45,7 @@ theorem mem_of_invol_cent {N : Subgroup G} (hN : OddCore T T₁ N)
         _ = (t * t) * (n * n) := by group
     rw [← hcn, hc2, htt t ht, one_mul] at h1
     exact h1.symm
-  have hn1 : n = 1 := eq_one_of_mul_self_eq_one_of_odd hN.odd hn hnn
+  have hn1 : n = 1 := eq_one_of_mul_self_of_odd hN.odd hn hnn
   rw [hcn, hn1, mul_one]
   exact ht
 
@@ -61,7 +63,7 @@ theorem exists_cent_involution [Finite G] (hc : Sec6Ctx T T₁ 2 1)
   have hHN : H ≤ Subgroup.normalizer (T : Set G) :=
     hSub_le_normalizer (fun w hw => (mem_normIn.1 hw).2)
   have hTab := hc.hy.pair.wc.1
-  have htt : ∀ t ∈ T, t * t = 1 := fun t ht => elemAbelian_mul_self hTab ht
+  have htt : ∀ t ∈ T, t * t = 1 := fun t ht => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ht
   have hℓH : ℓ ∈ H := le_hSub D.hℓ
   have hb1 : b ≠ 1 := fun h => D.hbL (h ▸ (normIn T T₁).one_mem)
   have hab : a ≠ b := fun h => D.hbL (h ▸ D.ha)

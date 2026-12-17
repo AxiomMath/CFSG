@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.FFNorm
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,23 +14,6 @@ open Matrix CFSG.ABGLocalTools CFSG.GorensteinWalter
 section SignMatrix
 
 variable {F : Type} [Field F]
-
-theorem exists_smul_one_of_commute_sl (M : Matrix (Fin 2) (Fin 2) F)
-    (hM : ∀ b : SpecialLinearGroup (Fin 2) F,
-      M * (b : Matrix (Fin 2) (Fin 2) F) = (b : Matrix (Fin 2) (Fin 2) F) * M) :
-    ∃ μ : F, M = μ • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  have h1 := hM ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
-  have h2 := hM ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  rw [Matrix.eta_fin_two M] at h1 h2
-  simp only [Matrix.mul_fin_two] at h1 h2
-  have a1 := congrFun (congrFun h1 0) 0
-  have a2 := congrFun (congrFun h1 0) 1
-  have a3 := congrFun (congrFun h2 0) 0
-  simp at a1 a2 a3
-  have c11 : M 1 1 = M 0 0 := by linear_combination -a2
-  refine ⟨M 0 0, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [a1, a3, c11]
 
 
 section GLNorm
@@ -102,7 +87,7 @@ theorem sign_lemma_matrix (h2 : (2 : F) ≠ 0) (α : MulAut (SpecialLinearGroup 
       G * GeneralLinearGroup.map (σ : F →+* F) (SpecialLinearGroup.toGL b) * G⁻¹)
     (k : SpecialLinearGroup (Fin 2) F) (hk : α ^ orderOf σ = MulAut.conj k) (hαk : α k = k) :
     IsSquare ((G : Matrix (Fin 2) (Fin 2) F).det) := by
-  have := finite_ringEquiv F
+  have := CFSG.instFiniteRingEquiv F
   set n := orderOf σ with hn
   set N := glNorm σ G n with hN
   have hσn : σ ^ n = 1 := pow_orderOf_eq_one σ
@@ -269,7 +254,7 @@ theorem semilinear_of_pGammaL2 (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
     (G : GL (Fin 2) F) (hG : ProjGenLinGroup.mk G = γ.left) (b : SpecialLinearGroup (Fin 2) F) :
     SpecialLinearGroup.toGL (α b) =
       G * GeneralLinearGroup.map (γ.right : F →+* F) (SpecialLinearGroup.toGL b) * G⁻¹ := by
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have hK := isOddPrimePower_card_of_odd hodd
   have hαβ : α.toMonoidHom = slSemilinear G γ.right := by
     apply eq_of_smul_eq hF2

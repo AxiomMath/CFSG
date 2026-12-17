@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofStatements
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,24 +65,5 @@ noncomputable def centralizerConjEquiv (g y : G) :
       centralizer ({g * y * g⁻¹} : Set G) =
         (centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom)).trans
     ((centralizer ({y} : Set G)).equivMapOfInjective _ (MulAut.conj g).injective).symm
-
-theorem map_center_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (center X).map e.toMonoidHom = center Y := by
-  ext y
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, mem_center_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩ w
-    obtain ⟨v, rfl⟩ := e.surjective w
-    rw [← map_mul, ← map_mul, hx v]
-  · intro hy
-    refine ⟨e.symm y, fun v => e.injective ?_, e.apply_symm_apply y⟩
-    rw [map_mul, map_mul, e.apply_symm_apply, hy (e v)]
-
-theorem isTripleCover_of_mulEquiv {X X' Y : Type*} [Group X] [Group X'] [Group Y] (e : X ≃* X')
-    (h : CFSG.RankThree.PartTwo.Sec4.IsTripleCover X' Y) :
-    CFSG.RankThree.PartTwo.Sec4.IsTripleCover X Y := by
-  obtain ⟨hc, ⟨q⟩⟩ := h
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e (map_center_mulEquiv e)).trans q⟩⟩
-  rw [← hc, ← map_center_mulEquiv e, card_map_of_injective e.injective]
 
 end CFSG.AGLEmbeddingD2.Wilson.Coordinator.KS219

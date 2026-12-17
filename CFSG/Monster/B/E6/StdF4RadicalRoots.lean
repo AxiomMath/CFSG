@@ -40,8 +40,6 @@ theorem rr_twenty : rr 20 = theta := by
   funext i
   fin_cases i <;> rfl
 
-theorem e6Certificate_roots_length : e6Certificate.roots.length = 72 := rfl
-
 theorem rr_injOn {i j : ℕ} (hi : i < 21) (hj : j < 21) (h : rr i = rr j) : i = j := by
   have hnd : ((List.range 21).map rr).Nodup := radRootList_eq ▸ radRootList_nodup
   exact (List.nodup_map_iff_inj_on List.nodup_range).1 hnd i (List.mem_range.2 hi) j
@@ -53,8 +51,8 @@ theorem isRoot_rr {k : ℕ} (hk : k < 21) : IsRoot Tag.E6 (rr k) := by
   simp only [List.all_eq_true, List.mem_range, List.any_eq_true] at h
   obtain ⟨l, hl, he⟩ := h k hk
   rw [← RootCertificate.eq_of_ofFn_beq he]
-  exact RootCertificate.isRoot_root e6Certificate_check l
-    (by rw [e6Certificate_roots_length]; exact hl)
+  exact RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check l
+    (by rw [CFSG.LieType.Chevalley.C2E6Std.length_e6Certificate]; exact hl)
 
 theorem rr_one_pos {k : ℕ} (hk : k < 21) : 0 < rr k 1 := by
   have h : (List.range 21).all (fun k => decide (0 < rr k 1)) = true := by decide +kernel
@@ -70,13 +68,13 @@ theorem height_rr_pos {k : ℕ} (hk : k < 21) : 0 < height (rr k) := by
 theorem exists_rr_eq
     {a : Fin Tag.E6.rank → ℤ} (ha : IsRoot Tag.E6 a) (h1 : 0 < a 1) :
     ∃ k < 21, rr k = a := by
-  obtain ⟨l, hl, rfl⟩ := (RootCertificate.isRoot_iff e6Certificate_check).1 ha
+  obtain ⟨l, hl, rfl⟩ := (RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).1 ha
   have h : (List.range 72).all (fun l => !decide (0 < e6Certificate.root l 1) ||
       (List.range 21).any fun k => List.ofFn (rr k) == List.ofFn (e6Certificate.root l)) =
       true := by decide +kernel
   simp only [List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, not_lt, List.any_eq_true] at h
-  rcases h l (by rw [← e6Certificate_roots_length]; exact hl) with h' | ⟨k, hk, he⟩
+  rcases h l (by rw [← CFSG.LieType.Chevalley.C2E6Std.length_e6Certificate]; exact hl) with h' | ⟨k, hk, he⟩
   · exact absurd h1 (not_lt.2 h')
   · exact ⟨k, hk, RootCertificate.eq_of_ofFn_beq he⟩
 
@@ -109,12 +107,12 @@ theorem eq_theta_of_isRoot_of_two_le
     {a : Fin Tag.E6.rank → ℤ} (ha : IsRoot Tag.E6 a)
     (h : 2 ≤ a 1) :
     a = theta := by
-  obtain ⟨l, hl, rfl⟩ := (RootCertificate.isRoot_iff e6Certificate_check).1 ha
+  obtain ⟨l, hl, rfl⟩ := (RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).1 ha
   have h' : (List.range 72).all (fun l => !decide (2 ≤ e6Certificate.root l 1) ||
       List.ofFn (e6Certificate.root l) == List.ofFn theta) = true := by decide +kernel
   simp only [List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, not_le] at h'
-  rcases h' l (by rw [← e6Certificate_roots_length]; exact hl) with h'' | h''
+  rcases h' l (by rw [← CFSG.LieType.Chevalley.C2E6Std.length_e6Certificate]; exact hl) with h'' | h''
   · exact absurd h (not_le.2 h'')
   · exact RootCertificate.eq_of_ofFn_beq h''
 
@@ -171,10 +169,6 @@ theorem X1_commute
     X1 a * X1 b = X1 b * X1 a :=
   ((simply_laced_root_commutator_unit Tag.E6 (by decide) ha hb hne hne').2 hab K _
     (Subgroup.subset_closure ⟨1, rfl⟩) _ (Subgroup.subset_closure ⟨1, rfl⟩)).eq
-
-theorem conj_eq_commutator_mul {M : Type*} [Group M] (u v : M) : u * v * u⁻¹ = ⁅u, v⁆ * v := by
-  rw [commutatorElement_def]
-  group
 
 theorem theta_add_not_isRoot
     {k : ℕ} (hk : k < 21) : ¬IsRoot Tag.E6 (theta + rr k) := by
@@ -235,3 +229,14 @@ theorem rels_xr :
       exact X1_commute (isRoot_rr hi) (isRoot_rr hj) hne hne' hr
 
 end CFSG.Monster.B.E6.StdF4Radical
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint.Chevalley
+
+public theorem bm_sum_six {M : Type*} [AddCommMonoid M] (f : Fin Tag.E6.rank → M) :
+    ∑ i, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 :=
+  Fin.sum_univ_six f
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three

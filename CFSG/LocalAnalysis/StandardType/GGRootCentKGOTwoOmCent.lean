@@ -6,6 +6,9 @@ import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructPSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -99,7 +102,7 @@ theorem centralizer_decomp_frame {K V : Type} [Field K] [Finite K] [CharP K 2]
     have hS₁ : GGRCSOmSummand ((leviFix (elementaryGroup Q) P₁ P₂).comap σ) := by
       rcases card_eq_two_or_four_le K with hK | hK
       ·
-        obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+        obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
         exact ggRCSOmSummand_of_perm (eA.trans e3)
       ·
         have hAq : CFSG.IsQuasisimple ↥((leviFix (elementaryGroup Q) P₁ P₂).comap σ) :=
@@ -108,7 +111,7 @@ theorem centralizer_decomp_frame {K V : Type} [Field K] [Finite K] [CharP K 2]
               (Or.inr hK))
         have hAZ : Subgroup.center ↥((leviFix (elementaryGroup Q) P₁ P₂).comap σ) = ⊥ := by
           rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv eA.symm,
-            center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]
+            ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]
         exact ggRCSOmSummand_of_isQuasisimple hAq hAZ
     have eB : ↥((omFix Q P₁ P₂).comap σ) ≃*
         ↥(orthDerived (Q.restrict (wSub P₁ P₂))) :=

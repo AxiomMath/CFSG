@@ -9,17 +9,6 @@ namespace CFSG.Quasithin.H13.U43
 
 open CFSG.Quasithin CFSG.Open CFSG.Quasithin.H13.A5.Orth CFSG.Quasithin.H13.A6
 
-theorem card_map_of_trivial_ker {A B : Type} [Group A] [Group B] (φ : A →* B) (P : Subgroup A)
-    (h : ∀ p ∈ P, φ p = 1 → p = 1) : Nat.card (P.map φ) = Nat.card P := by
-  have hinj : Function.Injective (φ.domRestrict P) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro p hp
-    have hp1 : φ (p : A) = 1 := hp
-    have := h _ p.2 hp1
-    exact (Subgroup.mem_bot).mpr (Subtype.ext this)
-  rw [← MonoidHom.domRestrict_range]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 variable {G : Type} [Group G]
 
 namespace JWSetup

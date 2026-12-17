@@ -12,9 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.C14Torus
   CFSG.HardMathSupport.Timmesfeld.Torality
 
-theorem cartan_self' (τ : Tag) (i : Fin τ.rank) : τ.cartan i i = 2 := by
-  cases τ <;> revert i <;> decide
-
 theorem dvd_of_dvd_reflect {τ : Tag} (i : Fin τ.rank) {v : Fin τ.rank → ℤ} {n : ℤ}
     (h : ∀ j, n ∣ reflect τ i v j) (j : Fin τ.rank) : n ∣ v j := by
   classical
@@ -26,7 +23,7 @@ theorem dvd_of_dvd_reflect {τ : Tag} (i : Fin τ.rank) {v : Fin τ.rank → ℤ
     have hi := h j
     simp only [reflect, Pi.sub_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul,
       mul_one] at hi
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j), cartan_self'] at hi
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j), CFSG.Blueprint.Chevalley.Tag.cartan_self] at hi
     have hs : n ∣ ∑ k ∈ Finset.univ.erase j, τ.cartan j k * v k :=
       Finset.dvd_sum fun k hk => dvd_mul_of_dvd_right (hne k (Finset.ne_of_mem_erase hk)) _
     have : v j = -(v j - (2 * v j + ∑ k ∈ Finset.univ.erase j, τ.cartan j k * v k)) -
@@ -46,14 +43,14 @@ theorem not_forall_dvd_of_isRoot {τ : Tag} {v : Fin τ.rank → ℤ} (hv : IsRo
 @[expose] noncomputable def rootDiagHom (τ : Tag) (K : Type) [Field K] :
     (Fin τ.rank → Kˣ) →* ModGL τ K where
   toFun := rootDiagUnit τ
-  map_one' := C14W1.rootDiagUnit_one'
-  map_mul' := C14W1.rootDiagUnit_mul'
+  map_one' := LieType.Chevalley.rootDiagUnit_one
+  map_mul' := LieType.Chevalley.rootDiagUnit_mul
 
 @[expose] def rootCharHom (τ : Tag) (K : Type) [Field K] (α : Fin τ.rank → ℤ) :
     (Fin τ.rank → Kˣ) →* Kˣ where
   toFun t := rootChar t α
-  map_one' := rootChar_one_left α
-  map_mul' s t := rootChar_mul_left s t α
+  map_one' := RankThree.PartOne.KE.CTTorus.rootChar_one α
+  map_mul' s t := ClassicalInvolution.ModelFacts.Levi.rootChar_mul s t α
 
 @[expose] def mu3sq (τ : Tag) (K : Type) [Field K] : Subgroup (Fin τ.rank → Kˣ) where
   carrier := {b | ∀ j, b j ^ 3 = 1}

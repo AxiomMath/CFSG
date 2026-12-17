@@ -74,7 +74,7 @@ theorem exists_prime_pow_mem_of_mem_kerIn {H T M : Subgroup G} (h : MinParabolic
   have h1 : QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H) ((⟨k, hkH⟩ : ↥H) ^ p ^ n) = 1 := by
     rw [map_pow]
     exact congrArg Subtype.val hn
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff] at h1
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
   simpa using h1
 
 end Parts

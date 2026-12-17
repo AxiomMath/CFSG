@@ -51,7 +51,7 @@ theorem componentNormalizerAction_eq_conj {X : Type*} [Group X] (J : Subgroup X)
     rw [Subgroup.normalizerMonoidHom_apply_apply_coe, hnj, MulAut.conj_apply]
     rfl
   change PerfectAutomorphisms.centerQuotientHom J (J.normalizerMonoidHom n) = _
-  rw [hconj, centerQuotient_conj]
+  rw [hconj, PerfectAutomorphisms.centerQuotientHom_conj]
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G} {z : G}
   {J : Subgroup (EscapingQuotient z)}

@@ -37,14 +37,14 @@ theorem inSubgroup_generalizedFitting_eq_self {X : Subgroup Γ} (hs : IsSimpleGr
 
 theorem le_inSubgroup_generalizedFitting_of_mem_lcal {Y J : Subgroup Γ} (hJ : J ∈ lcal Y) :
     J ≤ CFSG.inSubgroup CFSG.generalizedFitting Y := by
-  have h1 := CFSG.LocalCores.component_le_layer (T515f.isComponent_of_mem_lcal hJ)
+  have h1 := CFSG.LocalCores.component_le_layer (isComponent_subgroupOf_of_mem_lcal hJ)
   have h2 : CFSG.layer ↥Y ≤ CFSG.generalizedFitting ↥Y := le_sup_right
   calc J = (J.subgroupOf Y).map Y.subtype := (Subgroup.map_subgroupOf_eq_of_le (lcal_le hJ)).symm
     _ ≤ (CFSG.generalizedFitting ↥Y).map Y.subtype := Subgroup.map_mono (h1.trans h2)
 
 theorem inSubgroup_generalizedFitting_eq_kOf [Finite Γ] {X : Subgroup Γ} (h : sol X = ⊥) :
     CFSG.inSubgroup CFSG.generalizedFitting X = kOf X := by
-  rw [kOf_eq_map_layer h, ← generalizedFitting_eq_layer_of_solvableRadical_eq_bot
+  rw [kOf_eq_map_layer h, ← LocalAnalysis.WeakClosure81.MinCex183.w183_generalizedFitting_eq_layer
     ((sol_eq_bot_iff X).mp h)]
   rfl
 

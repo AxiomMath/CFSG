@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,8 +11,6 @@ namespace CFSG.SeitzReduction.TwistedE6Pilot
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.E6GraphLevi CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Chevalley.E6GraphHighestRoot
-open CFSG.ComponentClassification.M12Cover.CyclicKernel
-  (eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 
 section Automizer
 
@@ -58,7 +58,7 @@ theorem mem_of_forall_fix_fix_eq_conj {L : Subgroup G} {t : G}
         _ = (t * (y : G)⁻¹) * c := by rw [hyt']
         _ = t * ((y : G)⁻¹ * c) := by group
   rw [hK] at hcen
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hcen with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hcen with h1 | h1
   · have hcy : c = y := by
       calc c = (y : G) * ((y : G)⁻¹ * c) := by group
         _ = y := by rw [h1, mul_one]
@@ -181,7 +181,7 @@ theorem exists_eq_conj_of_fix_su6Levi (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
   obtain ⟨ν, hν⟩ := EPilot.mem_highTorusLine.1 (mem_highTorusLine_of_mem_highRootSL2 hm hc' hmc)
   have hX1 : pinnedX TwistTag.E6.tag K e6HighestRoot (algebraMap k K 1) ∈
       thetaRankOneGroup (algebraMap k K) :=
-    mem_sup_left ((mem_thetaRootGroup _).2 ⟨1, rfl⟩)
+    Subgroup.mem_sup_left ((mem_thetaRootGroup _).2 ⟨1, rfl⟩)
   have hXC := thetaRankOneGroup_le_C0 hf hk hK hσ hX1
   set y := β ⟨_, hXC⟩ with hydef
   have hconj : rootDiagUnit .E6 (EPilot.highDiag .E6 ν) * pinnedX .E6 K (highRoot .E6) 1 *

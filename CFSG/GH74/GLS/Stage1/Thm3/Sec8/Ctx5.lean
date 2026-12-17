@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem quatP (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {K
     (hstd.comp_pRank hK)
 
 theorem V₁_cyclic (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : IsCyclic ↥(Vof S K₁ W₂) :=
-  Basic.isCyclic_of_le inf_le_left hs.W₂_max.2.1
+  isCyclic_of_le_of_isCyclic inf_le_left hs.W₂_max.2.1
 
 theorem V₁h_cyclic (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     IsCyclic ↥(conjugate (Vof S K₁ W₂) h) := by
@@ -55,7 +56,7 @@ theorem V₁h_inf_Q (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S 
     · exact hs.gq_Q₁ hII
     · exact hs.gq_Q₂ hII
   refine Basic.conj_inf_bot (P := Pof S K₁) (Q := Qof S K) (V₁ := Vof S K₁ W₂) ?_ hQ.uniq
-    inf_le_right hs.h_move (fun x => mem_conjugate_iff) ?_
+    inf_le_right hs.h_move (fun x => ASVolI.ChIJK.burnsideI2BN_mem_conjugate) ?_
   · exact (hs.gq_P hII hq (Or.inl rfl)).uniq
   · exact (hs.S_pgroup hII).to_le ((inf_le_right : conjugate (Vof S K₁ W₂) h ⊓ Qof S K ≤ Qof S K).trans
       inf_le_left)

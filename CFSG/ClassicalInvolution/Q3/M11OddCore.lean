@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.M11Exact
 public import CFSG.ClassicalInvolution.Q3.OddCentralizerModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -81,8 +83,6 @@ private theorem m11SdX_comm : m11SdX * m11SdX ^ 4 = m11SdX ^ 4 * m11SdX := by
 
 private theorem m11SdY_comm : m11SdY * m11SdX ^ 4 = m11SdX ^ 4 * m11SdY := by decide +kernel
 
-private theorem m11SdZ_ne_one : m11SdX ^ 4 ≠ 1 := by decide +kernel
-
 private theorem m11SdZ_sq : (m11SdX ^ 4) ^ 2 = 1 := by decide +kernel
 
 private theorem m11N1_comm :
@@ -101,10 +101,6 @@ private theorem m11N2_ne_one : m11Eval m11N2Word ≠ 1 := by decide +kernel
 
 private theorem m11N2_ne_pow : ∀ k : Fin 3, m11Eval m11N2Word ≠ m11Eval m11N1Word ^ k.val := by
   decide +kernel
-
-private theorem orderOf_m11SdZ : orderOf m11SdZ = 2 := by
-  rw [m11SdZ, Subgroup.orderOf_mk]
-  exact orderOf_eq_prime m11SdZ_sq m11SdZ_ne_one
 
 private theorem orderOf_m11N1 : orderOf (m11Conj m11N1Word) = 3 := by
   rw [m11Conj, Subgroup.orderOf_mk]
@@ -149,7 +145,7 @@ private theorem card_centralizer_m11SdZ :
   rw [card_m11SdS] at h16
   have h3 := Subgroup.orderOf_dvd_natCard _ m11N1_mem
   rw [orderOf_m11N1] at h3
-  have hle := card_centralizer_le_of_orderOf_eq_two orderOf_m11SdZ
+  have hle := card_centralizer_le_of_orderOf_eq_two Q3W.m11SdZ_orderOf
   have hpos := Nat.card_pos (α := Subgroup.centralizer ({m11SdZ} : Set ↥NativeSporadic.M11))
   omega
 
@@ -163,7 +159,7 @@ theorem m11OddCentralizerFree : M11OddCentralizerFree := by
   intro t ht
   obtain ⟨g, hg⟩ := isConj_iff.mp (isConj_m11SdZ_of_orderOf_eq_two ht)
   have hz : g⁻¹ * t * g⁻¹⁻¹ = m11SdZ := by rw [← hg]; group
-  have hmap := CFSG.ClassicalInvolution.map_conj_centralizer_singleton g⁻¹ t
+  have hmap := map_conj_cen g⁻¹ t
   rw [hz] at hmap
   have hle := map_oddCoreIn_le (MulAut.conj g⁻¹).toMonoidHom hmap
   rw [oddCoreIn_centralizer_m11SdZ, le_bot_iff] at hle
@@ -171,7 +167,7 @@ theorem m11OddCentralizerFree : M11OddCentralizerFree := by
 
 theorem lieSystemOddCentralizer3_of_modelFacts (h0 : ModelClauseZero)
     (h1 : ModelOddCentralizerFree3) : LieSystemOddCentralizer3 :=
-  lieSystemOddCentralizer3_of_models h0 h1 m11Facts m11OddCentralizerFree
+  lieSystemOddCentralizer3_of_models h0 h1 MilestoneAssembly.m11Facts m11OddCentralizerFree
 
 end M11
 

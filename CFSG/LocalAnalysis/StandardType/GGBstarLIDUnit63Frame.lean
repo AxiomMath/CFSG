@@ -46,7 +46,7 @@ theorem exists_unitary_frame63 [Finite K] {h : UnitaryFieldData 2 n K}
     omega
   have hq : ¬((6 : ℕ) = 3 ∧ 2 ^ n = 2) := fun ⟨h1, _⟩ => by omega
   have hp : Nat.Prime 3 := Nat.prime_three
-  have hcinj := mulAut_conj_injective (TableBUE.center_proj_eq_bot hK hd hdq)
+  have hcinj := conj_injective_of_center_bot (TableBUE.center_proj_eq_bot hK hd hdq)
   have hkerψ := ker_innU_le_center hK hd hdq
   have hlin : ∀ e ∈ Ab, ∃ B ∈ primeFormUnitary h (idGram K 6),
       IsSemilin (projU n 6 K) e B 1 := by
@@ -156,7 +156,7 @@ theorem exists_unitary_frame63 [Finite K] {h : UnitaryFieldData 2 n K}
       SUTorus.mem_inducedMatrices.mpr ⟨_, hMA, mem_suPairs_innU hMu (isSemilin_projConj ⟨M, hMN⟩)⟩
     have hRM := hRG M hMG
     set f : Module.End K R := LinearMap.restrict (Matrix.toLin' (M : Matrix (Fin 6) (Fin 6) K))
-      (fun v hv => by rw [Matrix.toLin'_apply]; exact hRM v hv) with hf
+      (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hRM v hv) with hf
     have hfpow : ∀ (k : ℕ) (v : R), (((f ^ k) v : R) : Fin 6 → K) =
         ((M : Matrix (Fin 6) (Fin 6) K) ^ k) *ᵥ (v : Fin 6 → K) := by
       intro k

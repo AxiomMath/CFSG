@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.E22PL2PglC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddPrimeInvertersBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.E22PL2Psl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,20 +35,6 @@ theorem kleinFour_mem_cases {V : Subgroup G} (hV : IsKleinFour ↥V) {v x : G} (
     (fun h => hxv (congrArg Subtype.val h)) (fun h => h1 (congrArg Subtype.val h))
     (fun h => h3 (congrArg Subtype.val h)) (fun h => h2 (congrArg Subtype.val h))
   exact congrArg Subtype.val this
-
-theorem kleinFour_mul_self {V : Subgroup G} (hV : IsKleinFour ↥V) {y : G} (hy : y ∈ V) :
-    y * y = 1 := by
-  have h := Monoid.pow_exponent_eq_one (⟨y, hy⟩ : ↥V)
-  rw [hV.exponent_two, pow_two] at h
-  exact congrArg Subtype.val h
-
-theorem kleinFour_orderOf {V : Subgroup G} (hV : IsKleinFour ↥V) {y : G} (hy : y ∈ V)
-    (hy1 : y ≠ 1) : orderOf y = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact kleinFour_mul_self hV hy) hy1
-
-theorem kleinFour_comm {V : Subgroup G} (hV : IsKleinFour ↥V) {x y : G} (hx : x ∈ V)
-    (hy : y ∈ V) : x * y = y * x := by
-  exact congrArg Subtype.val (hV.isMulCommutative.is_comm.comm (⟨x, hx⟩ : ↥V) ⟨y, hy⟩)
 
 theorem kleinFour_exists_pair {V : Subgroup G} (hV : IsKleinFour ↥V) :
     ∃ v ∈ V, ∃ x ∈ V, v ≠ 1 ∧ x ≠ 1 ∧ x ≠ v := by
@@ -78,7 +66,7 @@ theorem sq_mem_centralizer_of_kleinFour {V : Subgroup G} (hV : IsKleinFour ↥V)
     · rw [hsplit, h, h]
     · rw [hsplit, h]
       have : g * (x * v) * g⁻¹ = (g * x * g⁻¹) * (g * v * g⁻¹) := by group
-      rw [this, h, hgv, mul_assoc, kleinFour_mul_self hV hv, mul_one]
+      rw [this, h, hgv, mul_assoc, klein_sq hV hv, mul_one]
   have hg2v : g ^ 2 * v * (g ^ 2)⁻¹ = v := by
     have hsplit : g ^ 2 * v * (g ^ 2)⁻¹ = g * (g * v * g⁻¹) * g⁻¹ := by rw [pow_two]; group
     rw [hsplit, hgv, hgv]
@@ -113,7 +101,7 @@ theorem exists_conj_ne_of_kleinFour_sylow {X : Type} [Group X] [Finite X]
   set N := Subgroup.normalizer ((V : Subgroup X) : Set X) with hN
   have hsq := sq_mem_centralizer_of_kleinFour hV hv hv1 hgN (hcon g hgN)
   have hVC : (V : Subgroup X) ≤ Subgroup.centralizer ((V : Subgroup X) : Set X) := fun x hx =>
-    Subgroup.mem_centralizer_iff.mpr fun y hy => kleinFour_comm hV hy hx
+    Subgroup.mem_centralizer_iff.mpr fun y hy => klein_comm hV hy hx
   set W := (V : Subgroup X).subgroupOf N with hW
   have : W.Normal := Subgroup.normal_in_normalizer
   have hm : (⟨g, hgN⟩ : ↥N) ^ W.index ∈ W := Subgroup.pow_index_mem W _
@@ -150,10 +138,10 @@ theorem inEFor_psl2_pm_three (hK : Nat.card K = p)
   have hV : IsKleinFour ↥T := CFSG.Walter.psl2_sylow_two_isKleinFour K hK1 hpodd one_pos
     (by rw [pow_one]; exact hp8) (hT.isPGroup.toSylow hindex)
   obtain ⟨z, hz, z', hz', hz1, hz'1, hzz⟩ := kleinFour_exists_pair hV
-  have hz2 := kleinFour_orderOf hV hz hz1
-  have hz'2 := kleinFour_orderOf hV hz' hz'1
+  have hz2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hz hz1
+  have hz'2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hz' hz'1
   have hTC : ∀ {w : PSL2 K}, w ∈ T → T ≤ Subgroup.centralizer ({w} : Set (PSL2 K)) :=
-    fun hw t ht => Subgroup.mem_centralizer_singleton_iff.mpr (kleinFour_comm hV ht hw)
+    fun hw t ht => Subgroup.mem_centralizer_singleton_iff.mpr (klein_comm hV ht hw)
   have hnle : ¬ Subgroup.centralizer ({z'} : Set (PSL2 K)) ≤
       Subgroup.centralizer ({z} : Set (PSL2 K)) := by
     intro hle
@@ -168,7 +156,7 @@ theorem inEFor_psl2_pm_three (hK : Nat.card K = p)
     have hzp : z ∈ Subgroup.zpowers z' := by
       rw [← hcen]
       exact Subgroup.mem_map_of_mem _ hzZ
-    rcases CFSG.Quasithin.E22L2.e22pl2pgl_mem_zpowers_involution (kleinFour_mul_self hV hz')
+    rcases mem_zpowers_involution (klein_sq hV hz')
       hzp with h | h
     · exact hz1 h
     · exact hzz h.symm

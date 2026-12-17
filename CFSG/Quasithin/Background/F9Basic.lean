@@ -78,13 +78,13 @@ theorem V₁_ne_bot (h : HypF91 T V L V₁ Vp H) : V₁ ≠ ⊥ := by
   simp at this
 
 theorem elemAbelian_Vp (h : HypF91 T V L V₁ Vp H) : IsElemAbelian 2 Vp :=
-  isElemAbelian_mono h.elemAbelian h.Vp_le_V
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.Vp_le_V
 
 theorem isPGroup_V (h : HypF91 T V L V₁ Vp H) : IsPGroup 2 V :=
-  isPGroup_of_isElemAbelian h.elemAbelian
+  G92.isPGroup_two_of_elem h.elemAbelian
 
 theorem isPGroup_Vp (h : HypF91 T V L V₁ Vp H) : IsPGroup 2 Vp :=
-  isPGroup_of_isElemAbelian h.elemAbelian_Vp
+  G92.isPGroup_two_of_elem h.elemAbelian_Vp
 
 theorem V_le_pCoreOf_LT (h : HypF91 T V L V₁ Vp H) : V ≤ pCoreOf 2 (L ⊔ T) :=
   le_pCoreOf_of_le_normalizer 2 h.reduced.1 h.reduced.2.1 h.isPGroup_V
@@ -337,7 +337,7 @@ theorem pCoreOf_LT_eq (h : HypF91 T V L V₁ Vp H) :
   · exact le_pCoreOf_of_le_normalizer 2 (le_inf (pCoreOf_le 2 _) h1)
       (inf_le_left.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
   · exact pCoreOf_mono_of_le_normalizer inf_le_left
-      (le_normalizer_inf Subgroup.le_normalizer
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (h.reduced.2.1.trans (normalizer_le_normalizer_centralizer V)))
 
 theorem amalgamHypV (h : HypF91 T V L V₁ Vp H) : AmalgamHypV ((L ⊔ T) ⊔ H) (L ⊔ T) H T V :=
@@ -383,12 +383,12 @@ theorem le_normalizer_of_isElemAbelian_le {V V₁ : Subgroup G} (hV : IsElemAbel
   rw [Subgroup.mem_normalizer_iff]
   intro y
   have key : ∀ y ∈ V₁, v * y * v⁻¹ = y := fun y hy => by
-    have := isElemAbelian_comm hV hv (h hy)
+    have := StandardType.a8nr_comm_of_mem hV hv (h hy)
     rw [this]; group
   constructor
   · intro hy; rw [key y hy]; exact hy
   · intro hy
-    have hm := isElemAbelian_comm hV hv (h hy)
+    have hm := StandardType.a8nr_comm_of_mem hV hv (h hy)
     have e : v * y * v⁻¹ = y := by
       calc v * y * v⁻¹ = v⁻¹ * (v * (v * y * v⁻¹)) := by group
         _ = v⁻¹ * ((v * y * v⁻¹) * v) := by rw [hm]
@@ -400,7 +400,7 @@ omit [Finite G] in
 theorem conjSub_le_pCoreOf (_h : HypF91 T V L V₁ Vp H) (hVQ : V ≤ pCoreOf 2 H) {k : G}
     (hk : k ∈ H) : conjSub k V ≤ pCoreOf 2 H := by
   have hkQ : conjSub k (pCoreOf 2 H) = pCoreOf 2 H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hk)
   have := conjSub_mono k hVQ
   rwa [hkQ] at this
 
@@ -467,7 +467,7 @@ theorem isElemAbelian_conjClosure_of_forall {Z H : Subgroup G} (hZ : IsElemAbeli
     (hH : ∀ k ∈ H, Z ≤ Subgroup.centralizer (conjSub k Z : Set G)) :
     IsElemAbelian 2 (conjClosure Z H) := by
   rw [conjClosure]
-  refine F7.isElemAbelian_closure _ ?_ ?_
+  refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ ?_ ?_
   · rintro _ ⟨k, hk, z, hz, rfl⟩ _ ⟨k', hk', z', hz', rfl⟩
     obtain ⟨m, hmH, rfl⟩ : ∃ m ∈ H, k = k' * m :=
       ⟨k'⁻¹ * k, H.mul_mem (H.inv_mem hk') hk, by group⟩
@@ -532,7 +532,7 @@ theorem F94_3 (h : HypF91 T V L V₁ Vp H)
     intro hVH
     refine h.le_pCoreOf_iff_le_centralizer.mpr fun v hv => ⟨h.V_le_H hv, ?_⟩
     refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
-    exact (isElemAbelian_comm hVH (hUV hu) (le_conjClosure V H hv))
+    exact (StandardType.a8nr_comm_of_mem hVH (hUV hu) (le_conjClosure V H hv))
   tfae_have 2 → 3 := by
     intro hUel
     refine isElemAbelian_conjClosure_of_forall h.elemAbelian fun k hk v hv => ?_
@@ -541,7 +541,7 @@ theorem F94_3 (h : HypF91 T V L V₁ Vp H)
       · have := conjSub_le_conjClosure (Z := Vp) hk hy
         exact pCoreOf_le 2 H (h.conjClosure_Vp_le_pCoreOf this)
       · refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-        exact isElemAbelian_comm hUel (le_conjClosure Vp H hz) (conjSub_le_conjClosure hk hy)
+        exact StandardType.a8nr_comm_of_mem hUel (le_conjClosure Vp H hz) (conjSub_le_conjClosure hk hy)
     have hV1 : conjSub k Vp ≤ Subgroup.centralizer (V : Set G) := fun y hy => (hC' ▸ hVp hy).2
     have hVk : V ≤ H ⊓ Subgroup.centralizer (conjSub k Vp : Set G) := by
       refine fun x hx => ⟨h.V_le_H hx, ?_⟩
@@ -643,14 +643,14 @@ theorem eq_bot_or_eq_of_card_eq_two {A X : Subgroup G} (h : Nat.card A = 2) (hX 
 theorem F911_2 (h : HypF98 T V L V₁ Vp H) : IsElemAbelian 2 (conjClosure V H) := by
   refine HypF91.isElemAbelian_conjClosure_of_forall h.elemAbelian fun k hk => ?_
   have h1 : V₁ ≤ conjSub k V := by
-    rw [le_conjSub_iff, F7.conjSub_eq_of_mem_normalizer (inv_mem (h.H_normalizes_V₁ hk))]
+    rw [le_conjSub_iff, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem (h.H_normalizes_V₁ hk))]
     exact h.V₁_le_V
   have := h.weak_f k⁻¹ (by rwa [inv_inv])
   rw [inv_inv] at this
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp this
 
 theorem F911_3 (h : HypF98 T V L V₁ Vp H) : IsElemAbelian 2 (conjClosure Vp H) :=
-  isElemAbelian_mono h.F911_2 (conjClosure_le fun _ hk _ hz => mem_conjClosure hk (h.Vp_le_V hz))
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.F911_2 (conjClosure_le fun _ hk _ hz => mem_conjClosure hk (h.Vp_le_V hz))
 
 end HypF98
 

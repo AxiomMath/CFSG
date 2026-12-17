@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -421,7 +422,7 @@ theorem d4_weyl_cases {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) 
       rw [← hen]
       have h := hVcomm e heV ι hιV
       rw [← hv] at h
-      have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := mulAut_mul_conj e v
+      have h1 : e * MulAut.conj v = MulAut.conj (e v) * e := aut_mul_conj e v
       rw [h] at h1
       exact (hinj (mul_right_cancel h1)).symm
     · exfalso

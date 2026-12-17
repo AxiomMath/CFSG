@@ -15,19 +15,6 @@ namespace Counterexample
 
 variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
 
-omit [Finite G] in
-private theorem mem_zOf_iff {X : Subgroup G} {z : G} :
-    z ∈ zOf X ↔ z ∈ X ∧ ∀ x ∈ X, x * z = z * x := by
-  constructor
-  · rintro ⟨⟨y, hy⟩, hyc, rfl⟩
-    exact ⟨hy, fun x hx => congrArg Subtype.val (Subgroup.mem_center_iff.mp hyc ⟨x, hx⟩)⟩
-  · rintro ⟨hz, hc⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hc g g.2), rfl⟩
-
-private theorem isElemAbelian_map_aux {H K : Type*} [Group H] [Group K] {E : Subgroup H}
-    (f : H →* K) (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 theorem normal_of_le_zOf (h : Counterexample p A θ) {Z : Subgroup G}
     (hZ : Z ≤ zOf (sSup (Msig p A θ))) (hZA : A ≤ Subgroup.normalizer (Z : Set G)) :
     Z.Normal := by
@@ -54,7 +41,7 @@ theorem exists_quotient_member (h : Counterexample p A θ) {Z : Subgroup G} [Z.N
   have hne1 : ∀ a ∈ A, a ≠ 1 → QuotientGroup.mk' Z a ≠ 1 := fun a ha ha1 hπ =>
     ha1 (hinj ha A.one_mem (hπ.trans (map_one _).symm))
   have hAq : IsElemAbelian p (A.map (QuotientGroup.mk' Z)) :=
-    isElemAbelian_map_aux _ h.elemAbelian
+    HardMathSupport.Solomon.Proving.isElemAbelian_map_hom _ h.elemAbelian
   have hcardAq : Nat.card (A.map (QuotientGroup.mk' Z)) = p ^ 3 := by
     rw [← SetLike.coe_sort_coe, Subgroup.coe_map, Nat.card_image_of_injOn hinj,
       SetLike.coe_sort_coe, h.card]

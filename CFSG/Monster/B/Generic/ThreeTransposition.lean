@@ -37,25 +37,14 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Monster.B.Generic
 
 variable {L : Type*} [Group L]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {x : L} (h : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
-theorem braid_of_pow_three_eq_one {t a : L} (ht : t * t = 1) (ha : a * a = 1)
-    (h3 : (t * a) ^ 3 = 1) : a * t * a = t * a * t := by
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have h3' : t * a * t * a * t * a = 1 := by
-    rw [← h3]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  calc a * t * a = t⁻¹ * (t * a * t * a * t * a) * a⁻¹ * t⁻¹ := by group
-    _ = t * a * t := by rw [h3', ht', ha']; group
 
 theorem pow_four_eq_one_of_braid {a b t : L} (ha : a * a = 1) (hb : b * b = 1)
     (ht : t * t = 1) (hab : a * b = b * a) (hata : a * t * a = t * a * t)
@@ -131,7 +120,7 @@ theorem not_commute_mul_mul_of_pow_three {t a b c : L} (ht : t * t = 1) (ha : a 
   have h4 : (t * a * b) ^ 4 = 1 := by
     have hconj : t * a * b = t * (a * b * t) * t⁻¹ := by group
     rw [hconj, conj_pow, pow_four_eq_one_of_braid ha hb ht hab.eq
-      (braid_of_pow_three_eq_one ht ha h3a) (braid_of_pow_three_eq_one ht hb h3b)]
+      (braid_of_order_three ht ha h3a) (braid_of_order_three ht hb h3b)]
     group
   have hy : t * a * b = r := by
     have hr' : r = ((t * a * b) ^ 3)⁻¹ := (mul_eq_one_iff_inv_eq.mp h3').symm
@@ -152,8 +141,8 @@ theorem three_transpositions_short_commuting_products {L : Type*} [Group L] {t :
     (hinj : Function.Injective a) (hcomm : ∀ i j, Commute (a i) (a j))
     (hinv : ∀ i, orderOf (a i) = 2) (h3 : ∀ i, orderOf (t * a i) = 3) :
     ¬ Commute t (List.ofFn a).prod := by
-  have ht' := mul_self_eq_one_of_orderOf_eq_two ht
-  have ha i := mul_self_eq_one_of_orderOf_eq_two (hinv i)
+  have ht' := mul_self_of_orderOf_eq_two ht
+  have ha i := mul_self_of_orderOf_eq_two (hinv i)
   have h3' i : (t * a i) ^ 3 = 1 := by rw [← h3 i, pow_orderOf_eq_one]
   interval_cases k
   · simpa using not_commute_of_orderOf_mul_eq_three ht' (ha 0) (h3 0)

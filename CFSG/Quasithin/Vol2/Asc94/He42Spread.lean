@@ -317,11 +317,6 @@ private theorem he42sp_side {L K A A' J B Z R : Subgroup G} {y y₀ : G}
   rw [hc0]
   group
 
-private theorem he42sp_m_conj (S : HeSetup G) {y : G} (hy : y ∈ S.N) {z : G} (hz : z ∈ S.Z) :
-    S.m (y * z * y⁻¹) = ((S.rhoG y).1 : M2) * S.m z * ((S.rhoG y).2 : M2)ᵀ := by
-  rw [S.rhoG_of_mem hy]
-  exact S.hD.hT.m_conj S.N S.hD.hK.norm ⟨y, hy⟩ hz
-
 private theorem he42sp_yB (S : HeSetup G) {y : G} (hyN : y ∈ S.N) (hρ : S.rhoG y = (S.g, 1))
     (hyZ : ∀ z ∈ S.Z, y * z * y⁻¹ ∈ S.Z) :
     ∀ b ∈ S.B, y * b * y⁻¹ ∈ S.B := by
@@ -330,7 +325,7 @@ private theorem he42sp_yB (S : HeSetup G) {y : G} (hyN : y ∈ S.N) (hρ : S.rho
   have hcb : (S.g : M2) * S.m b = S.m b * (S.g : M2) :=
     ((S.hD.mem_B_iff S.hxN S.hxa).1 hb).2
   have hm : S.m (y * b * y⁻¹) = (S.g : M2) * S.m b := by
-    rw [he42sp_m_conj S hyN hbZ, hρ]
+    rw [HeSetup.m_conj_422 S hyN hbZ, hρ]
     simp
   have hc : (S.g : M2) * S.m (y * b * y⁻¹) = S.m (y * b * y⁻¹) * (S.g : M2) := by
     rw [hm]

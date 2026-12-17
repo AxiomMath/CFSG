@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesAlt5
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,11 +11,6 @@ section Averaging
 
 variable {G : Type*} [Group G] [Finite G] {M E : Type*} [AddCommMonoid M] [Module (ZMod 2) M]
   [AddCommMonoid E] [Module (ZMod 2) E]
-
-theorem odd_nsmul_eq {n : ℕ} (hn : Odd n) (m : M) : n • m = m := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2) n m]
-  have : (n : ZMod 2) = 1 := (ZMod.natCast_eq_one_iff_odd).mpr hn
-  rw [this, one_smul]
 
 theorem equivariant_section_of_odd_index (ρM : Representation (ZMod 2) G M)
     (ρE : Representation (ZMod 2) G E) (π : E →ₗ[ZMod 2] M)
@@ -62,7 +58,7 @@ theorem equivariant_section_of_odd_index (ρM : Representation (ZMod 2) G M)
       ← Nat.card_eq_fintype_card]
     have hc : Nat.card (G ⧸ T) = T.index := rfl
     rw [hc]
-    exact odd_nsmul_eq hodd m
+    exact card_nsmul_eq_self hodd m
   · intro g m
     rw [hj_apply, hj_apply, map_sum]
     have h1 : ∀ q : G ⧸ T, term (g • q).out (ρM g m) = ρE g (term q.out m) := by
@@ -208,7 +204,7 @@ theorem deleted_five_quotient_equivariant_section (h5 : Fintype.card Ω = 5)
       rw [h0, h1]
     rw [Finset.sum_congr rfl (fun c _ => h1 c), Finset.sum_const, Finset.card_univ,
       ← Nat.card_eq_fintype_card]
-    exact odd_nsmul_eq hCodd _
+    exact card_nsmul_eq_self hCodd _
   have hg : ∀ x : {x : Ω // x ≠ ω₀}, ∃ g : ↥(alternatingGroup Ω), g • ω₀ = ω₀ ∧ g • ω₁ = x.1 := by
     intro x
     obtain ⟨σ, hσ, h1, h2⟩ := alt_two_transitive h5 (a := ω₀) (b := ω₁) (c := ω₀) (d := x.1)
@@ -275,9 +271,9 @@ theorem deleted_five_quotient_kernel_trivial (h5 : Fintype.card Ω = 5)
     LinearMap.ker π = ⊥ ∧ Function.Bijective π := by
   obtain ⟨j, hj1, hj2⟩ := deleted_five_quotient_equivariant_section h5 ρ π hπs hπ
   have hne2 : ∀ z : E, z + z = 0 := fun z => by
-    rw [← two_smul (ZMod 2) z, zmod2_two, zero_smul]
+    rw [← two_smul (ZMod 2) z, zmod_two_two, zero_smul]
   have hDD : ∀ x : ↥(evenWeight Ω), x + x = 0 := fun x => by
-    rw [← two_smul (ZMod 2) x, zmod2_two, zero_smul]
+    rw [← two_smul (ZMod 2) x, zmod_two_two, zero_smul]
   have hgenj : ∀ p : ↥(alternatingGroup Ω) × E, ρ p.1 p.2 - p.2 ∈ LinearMap.range j := by
     rintro ⟨s, e⟩
     refine ⟨deletedRep (alternatingGroup Ω) Ω s (π e) + π e, ?_⟩

@@ -1,8 +1,13 @@
 module
 
-public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35B5D4
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChSyl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LieType.BorelTits.Kempf
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderNilpotent
+public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtGrp
 
 public section
 
@@ -31,7 +36,7 @@ theorem cent_Vn_le_Zv (hC : Ch.Ctx H M S) {γ : Geo H M} (hγ : vtype γ = false
     refine ⟨Zv_le_Vn_S5 hS hγ hx, Subgroup.mem_centralizer_iff.mpr ?_⟩
     intro h hh
     have hc := Subgroup.mem_centralizer_iff.mp (Zv_central hS hγ hx).2
-    exact hc h (Ch.Qv_le_stab' γ hh)
+    exact hc h (S29.S29Step5.Qv_le_stab_self γ hh)
   have key : ∀ g ∈ stab γ, ∀ x ∈ U, g * x * g⁻¹ ∈ U := by
     intro g hg x hx
     have hgV := Subgroup.mem_normalizer_iff.mp (Vn_normal γ hg)
@@ -77,7 +82,7 @@ theorem comm_le_centralizer {β α' γ : Geo H M} (hS : Sit H M S)
         _ = w * c := by rw [h1]; simp)
   have hVc : ∀ c ∈ Vn γ, ∀ d ∈ Vn γ, Commute c d := fun c hc d hd =>
     (commute_iff_eq _ _).mpr
-      (EmptyFaithful.Stellmacher.OrdinaryProofs.comm_of_mem_isMulCommutative
+      (v_comm
         (Vn_isElemAbelian hS γ).1 hc hd)
   rw [Subgroup.commutator_le]
   intro v hv u hu
@@ -90,8 +95,8 @@ theorem comm_le_centralizer {β α' γ : Geo H M} (hS : Sit H M S)
   have hv' := hβW hv
   have hu' := hαW hu
   have key : q * ⁅v, u⁆ * q⁻¹ = ⁅v, u⁆ := by
-    rw [conj_comm, e1, e2]
-    exact comm_mul_mul (hcomm _ c1 v hv') (hcomm _ c1 u hu')
+    rw [conj_comm_eq, e1, e2]
+    exact pt_commutator_mul (hcomm _ c1 v hv') (hcomm _ c1 u hu')
       (hcomm _ c2 v hv') (hcomm _ c2 u hu') (hVc _ c1 _ c2)
   calc q * ⁅v, u⁆ = (q * ⁅v, u⁆ * q⁻¹) * q := by group
     _ = ⁅v, u⁆ * q := by rw [key]

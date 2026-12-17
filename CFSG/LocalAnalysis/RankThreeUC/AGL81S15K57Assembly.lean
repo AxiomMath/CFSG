@@ -93,7 +93,7 @@ theorem K57_of_count (hcount : K541CountEven) : K57 := by
       rwa [← h2]
     · intro hy
       exact ⟨y, hy, rfl⟩
-  have hLne : Ls ≠ ⊥ := ne_bot_of_isComponentOf hL
+  have hLne : Ls ≠ ⊥ := AGLEmbedding.ne_bot_of_component hL
   have hM : CFSG.Open.IsComponentOf (KFactsPair.conjSub g Ls) ⊤ := by
     refine CFSG.ComponentClassification.LocalComponents.image hL (MulAut.conj g).toMonoidHom
       (MulAut.conj g).surjective fun hle => hLne ?_
@@ -155,7 +155,7 @@ theorem K57_of_count (hcount : K541CountEven) : K57 := by
     hlen hUL hUM
   have hker : c ∈ (invAct (gnRep hV) M _ hUM).ker := (mem_ker_invAct hUM).mpr hcU
   have hKtop : (invAct (gnRep hV) M _ hUM).ker = ⊤ := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hM.2.2
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hM.2.2
         (invAct (gnRep hV) M _ hUM).ker with h | h
     · exact (hcn (h hker)).elim
     · exact h

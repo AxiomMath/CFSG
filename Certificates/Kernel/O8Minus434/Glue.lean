@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.O8Minus434.Checks
 public import Certificates.Kernel.OmegaEight.Bridge3002
 public import CFSG.Certificates.Kernel.U62PairMat
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Open.LocalVocabulary_8
 
 public section
 
@@ -15,44 +17,20 @@ open CFSG.RankThree.PartTwo.Sec4.Item434OmegaMinus CFSG.EvenSmallLie.OmegaEightM
   CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf)
 
-theorem allLt_true {n : Nat} {p : Nat → Bool} :
-    CFSG.Monster.B.Co2.Native.allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold CFSG.Monster.B.Co2.Native.allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  exact ⟨fun h i hi => h ⟨i, hi⟩ (List.mem_finRange _), fun h i _ => h i i.2⟩
-
-theorem fget_lt8 (X i : Nat) : CFSG.KLie.CT.fget X i 8 < 2 ^ 8 := by
-  rw [CFSG.KC.U62P.Snd.fget_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos 8)
-
-theorem fget_pg8 (X i : Nat) : CFSG.KLie.CT.fget X i 8 = pg 8 255 X i :=
-  CFSG.KC.O8.PA.fget_eq_pg X i 8
-
-theorem eqA_refl136 (t : Array Nat) : eqA 136 t t = true := by
-  unfold eqA
-  rw [allLt_true]
-  intro i _
-  simp
-
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem linArr_eq {cols : List Nat} (h : linLtK NSM cols = true) :
     linArr cols = unpack 136 8 (linK NSM NIM cols) := by
-  have hb := (CFSG.KC.O8.PA.ctAllN_iff).1 h
+  have hb := (CFSG.KC.FixBoundK.Pair.fbkP_allN).1 h
   unfold linArr unpack
   congr 1
   funext i
   have hi := i.2
   have hl : linApply cols (pg 8 255 NSM i.val) < 256 := by
     have := hb i.val hi
-    rwa [Nat.blt_eq, fget_pg8] at this
-  have hc : ∀ k, nsMap NSM NIM (linApply cols) k < 2 ^ 8 := fun k => fget_lt8 _ _
-  rw [← CFSG.KC.O8.PA.fget_eq_pg, linK, CFSG.KC.U62P.Snd.fget_orN hc, ite_eq_left hi]
+    rwa [Nat.blt_eq, KernelO8F.fget_pg8] at this
+  have hc : ∀ k, nsMap NSM NIM (linApply cols) k < 2 ^ 8 := fun k => KernelO8F.fget_lt8 _ _
+  rw [← LeviPf.fget_pg, linK, CFSG.KC.U62P.Snd.fget_orN hc, ite_eq_left hi]
   unfold nsMap
-  rw [fget_pg8, fget_pg8, ns_bindM i.val hi, ni_bindM _ hl]
+  rw [KernelO8F.fget_pg8, KernelO8F.fget_pg8, ns_bindM i.val hi, ni_bindM _ hl]
 
 theorem mem_z {i : Nat} (hi : i < 3) : zCols.getD i [] ∈ allCols := by
   interval_cases i <;> decide
@@ -83,7 +61,7 @@ theorem elt_ok {c : List Nat} (hc : c ∈ allCols) :
     exact Nat.eq_of_beq_eq_true h'.2.1
   unfold memOK omegaLevels
   rw [e, isInvA_ofM hpm,
-    siftK_eq bindsOmM (perm_of_head OmM.head) OmM.hl rfl hG (range_of_permOK hpm)]
+    siftK_eq bindsOmM (CFSG.KC.O8.perm_head OmM.head) OmM.hl rfl hG (range_of_permOK hpm)]
   simpa using hs
 
 theorem z_ok {i : Nat} (hi : i < 3) : zArr i = unpack 136 8 (ZK i) ∧ cnM (ZK i) = true :=
@@ -98,7 +76,7 @@ theorem s_ok {k : Nat} (hk : k < 3) : sArrs[k]! = unpack 136 8 (SK k) ∧ cnM (S
 
 theorem elts_k : eltsCheck = true := by
   unfold eltsCheck
-  simp only [Bool.and_eq_true, allLt_true]
+  simp only [Bool.and_eq_true, CFSG.Monster.B.Co2.allLt_iff]
   refine ⟨⟨fun i hi => (elt_ok (mem_z hi)).2.2.2.2, (elt_ok mem_t).2.2.2.2⟩, fun k hk => ?_⟩
   rw [sArrs_get hk]
   exact (elt_ok (mem_s hk)).2.2.2.2
@@ -119,17 +97,13 @@ theorem vec_eq {a b c : Nat} (ha : a < 3) (hb : b < 3) (hc : c < 3) :
     compA_pcM (cn_pcM c0 c1) c2]
   exact ⟨rfl, cn_pcM (cn_pcM c0 c1) c2⟩
 
-theorem not_beq_iff {a b : Nat} (h : bIf(Nat.beq a b, false, true) = true) : Nat.beq a b = false := by
-  revert h
-  cases Nat.beq a b <;> simp
-
 theorem wreath_k : wreathCheck = true := by
   have h := kWreath
   simp only [bAnd_iff] at h
   obtain ⟨w1, w2, w3, w4, w5⟩ := h
   obtain ⟨et, ct, pt, cti⟩ := t_ok
   unfold wreathCheck
-  simp only [Bool.and_eq_true, allLt_true]
+  simp only [Bool.and_eq_true, CFSG.Monster.B.Co2.allLt_iff]
   refine ⟨⟨⟨⟨⟨fun i hi => ?_, fun i hi j hj => ?_⟩, ?_⟩, fun i hi => ?_⟩, fun a ha b hb c hc => ?_⟩,
     fun a ha b hb c hc => ?_⟩
   · rw [(z_ok hi).1, powArr_pcM (z_ok hi).2, Nat.eq_of_beq_eq_true (allN_spec w1 i hi), idA_eqM]
@@ -151,16 +125,16 @@ theorem wreath_k : wreathCheck = true := by
       have hc0 : c = 0 := by omega
       subst ha0 hb0 hc0
       rfl
-    · have hz : Nat.beq (Nat.add a (Nat.add b c)) 0 = false := beq_false_of_ne (by
+    · have hz : Nat.beq (Nat.add a (Nat.add b c)) 0 = false := CFSG.nbeqF (by
         change a + (b + c) ≠ 0
         omega)
       rw [hz] at hv
-      have := not_beq_iff hv.1
+      have := KernelCo3K.beqF hv.1
       simp [this]
   · have hv := allN_spec (allN_spec (allN_spec w5 a ha) b hb) c hc
     simp only [bAnd_iff] at hv
     obtain ⟨ev, cv⟩ := vec_eq ha hb hc
-    rw [ev, et, eqA_pcM cv ct, not_beq_iff hv.2]
+    rw [ev, et, eqA_pcM cv ct, KernelCo3K.beqF hv.2]
     rfl
 
 theorem cent_k : centCheck = true := by
@@ -168,7 +142,7 @@ theorem cent_k : centCheck = true := by
   simp only [bAnd_iff] at h
   obtain ⟨c1, c2⟩ := h
   unfold centCheck
-  simp only [Bool.and_eq_true, allLt_true, Bool.or_eq_true]
+  simp only [Bool.and_eq_true, CFSG.Monster.B.Co2.allLt_iff, Bool.or_eq_true]
   refine ⟨fun k hk => ?_, fun k hk i hi => ?_⟩
   · rw [(s_ok hk).1, powArr_pcM (s_ok hk).2, Nat.eq_of_beq_eq_true (allN_spec c1 k hk), idA_eqM]
     exact eqA_refl136 _
@@ -177,7 +151,7 @@ theorem cent_k : centCheck = true := by
     · left
       simp [e]
     · right
-      have hne : Nat.beq i k = false := beq_false_of_ne e
+      have hne : Nat.beq i k = false := CFSG.nbeqF e
       rw [hne] at hv
       rw [(s_ok hk).1, (z_ok hi).1, commArr_pcM (s_ok hk).2 (z_ok hi).2]
       exact hv
@@ -195,10 +169,9 @@ theorem chain_k : genChainCheck = true := by
   unfold genChainCheck
   rw [Bool.and_eq_true, wordsOf_eq]
   refine ⟨rawChainK_sound (chunks := 4) bindsG G.head G.hl (by decide) G.hs, ?_⟩
-  rw [rawOrbitSizesK_sound bindsG (perm_of_head G.head) G.hl]
+  rw [rawOrbitSizesK_sound bindsG (CFSG.KC.O8.perm_head G.head) G.hl]
   decide +kernel
 
-open Certificates in
 open CFSG.RankThree.PartTwo.Sec4.Item434OmegaMinus in
 theorem cert8096 : eltsCheck = true ∧ wreathCheck = true ∧ centCheck = true ∧ genChainCheck = true := ⟨elts_k, wreath_k, cent_k, chain_k⟩
 

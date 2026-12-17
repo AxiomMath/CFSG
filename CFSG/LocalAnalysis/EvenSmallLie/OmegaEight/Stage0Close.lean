@@ -20,7 +20,7 @@ theorem card_U_plus [Finite G] {L U : Subgroup G} (hZ : center L = ⊥)
     (hUmax : ∀ V : Subgroup G, V ≤ L → IsPGroup 2 V → U ≤ V → V = U) (hU2 : IsPGroup 2 U) :
     Nat.card U = 4096 := by
   have hcard : Nat.card L = 2 ^ 12 * 42525 := by
-    rw [← Nat.card_congr (mulEquivQuotientCenter hZ).toEquiv, card_of_lieModel hL]
+    rw [← Nat.card_congr (mulEquivQuotientCenter hZ).toEquiv, EvenSporadicStandard.Co3Std.CentT.o8_card hL]
     norm_num
   exact card_eq_of_max hUL hUmax hU2 hcard (by decide)
 

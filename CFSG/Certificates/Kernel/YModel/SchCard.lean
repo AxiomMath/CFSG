@@ -7,6 +7,7 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -101,7 +102,7 @@ theorem step_eq {k X b a : Nat} (hb : b < k)
       (Nat.land (Nat.shiftRight a (Nat.shiftLeft 1 b)) (Nat.xor (ones (wid k)) (idPlane (wid k) b))) =
       Sb k X (b + 1) := by
   rw [wid_eq, shl1, nadd]
-  simp only [nland, nxor, nshr]
+  simp only [nland, CFSG.raw_xor, nshr]
   set s := 2 ^ b with hs
   have hs0 : 0 < s := Nat.two_pow_pos b
   have hQ : 2 ^ (k - b) = 2 * 2 ^ (k - (b + 1)) := by
@@ -119,7 +120,7 @@ theorem step_eq {k X b a : Nat} (hb : b < k)
   have hmsk : ∀ p, (ones (2 ^ k) ^^^ idPlane (2 ^ k) b).testBit p =
       (decide (p < 2 ^ k) && !p.testBit b) := by
     intro p
-    rw [Nat.testBit_xor, testBit_ones', idPlane_testBit hb]
+    rw [Nat.testBit_xor, E8TenTwoBits.ones_testBit, idPlane_testBit hb]
     cases decide (p < 2 ^ k) <;> cases p.testBit b <;> rfl
   have hc2 : ∀ q, cnt X b (2 * q) < 2 ^ (2 * s) := fun q =>
     lt_two_pow_mono (cnt_lt X b _) (by omega)
@@ -221,7 +222,7 @@ theorem pIter_succ (k X b : Nat) : pIter k X (b + 1) =
   show strictN (pIter k X b) (fun a =>
       (fun s msk => Nat.add (Nat.land a msk) (Nat.land (Nat.shiftRight a s) msk))
         (Nat.shiftLeft (nat_lit 1) b) (Nat.xor (ones (wid k)) (idPlane (wid k) b))) = _
-  rw [Benes.strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 theorem Sb_zero_bits (k X p : Nat) (hp : p < 2 ^ k) : X.testBit p = (Sb k X 0).testBit p := by
   rw [testBit_Sb, Nat.pow_zero, Nat.mul_one, Nat.sub_zero, decide_eq_true hp, Bool.true_and,
@@ -265,7 +266,7 @@ theorem ptsRec_testBit (TT : Nat → Nat) (r : Nat) : ∀ Z,
     change (strictN (Nat.rec (motive := fun _ => Nat) 0 (fun a acc => strictN acc
       (fun s => Nat.lor s (Nat.shiftLeft (nat_lit 1) (ptX (TT a))))) Z)
         (fun s => Nat.lor s (Nat.shiftLeft (nat_lit 1) (ptX (TT Z))))).testBit r = true ↔ _
-    rw [Benes.strictN_eq, nlor, nshl, Nat.testBit_or, Bool.or_eq_true, ptsRec_testBit TT r Z, Nat.one_shiftLeft,
+    rw [KS.Ord.strictN_eqO, nlor, nshl, Nat.testBit_or, Bool.or_eq_true, ptsRec_testBit TT r Z, Nat.one_shiftLeft,
       Nat.testBit_two_pow, decide_eq_true_eq]
     constructor
     · rintro (⟨a, ha, h⟩ | h)
@@ -318,9 +319,9 @@ theorem genOK_spec {k w lo hi j b : Nat} {fix : Bool} {U WP WL : Nat → Nat}
       wordNet k (wordNets k w U (WP j) (WL j)) (U j) = true ∧
       (fix = true → netApply k (wid k) 1 (U j) (Nat.shiftLeft 1 b) = Nat.shiftLeft 1 b) := by
   unfold genOK at h
-  obtain ⟨h1, h⟩ := andB_eq h
-  obtain ⟨h2, h⟩ := andB_eq h
-  obtain ⟨h3, h4⟩ := andB_eq h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h
   refine ⟨stagesValid_of_ymodel h1, h2, h3, fun hf => ?_⟩
   subst hf
   exact Nat.eq_of_beq_eq_true h4
@@ -356,7 +357,7 @@ theorem transOK_spec {k w b lo hi a : Nat} {U TT : Nat → Nat}
       mapsTo k w U (ptP (TT a)) (ptL (TT a)) b (ptX (TT a)) = true := by
   change andB (andB (codesIn w lo hi (ptP (TT a)) (ptL (TT a)))
     (mapsTo k w U (ptP (TT a)) (ptL (TT a)) b (ptX (TT a)))) true = true at h
-  exact andB_eq (andB_eq h).1
+  exact KS.Fi24FreeK.and_t (KS.Fi24FreeK.and_t h).1
 
 theorem recOK_spec {k w Z hi top a j rec : Nat} {U TT : Nat → Nat}
     (h : recOK k w U TT Z hi top a j rec = true) :
@@ -368,19 +369,17 @@ theorem recOK_spec {k w Z hi top a j rec : Nat} {U TT : Nat → Nat}
               (ptL (TT (ptX rec))) (2 * (j + 1))) (ptL (TT (ptX rec)) + 1) (ptP (TT a)))
             (ptL (TT (ptX rec)) + 1 + ptL (TT a)) (ptP rec) (ptL rec) = true)) := by
   unfold recOK at h
-  obtain ⟨h1, h⟩ := andB_eq h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
   refine ⟨Nat.blt_eq.mp h1, ?_⟩
   cases hl : Nat.beq (ptL rec) 65535
   · rw [hl] at h
     dsimp only at h
-    obtain ⟨h2, h3⟩ := andB_eq h
+    obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
     exact Or.inr ⟨h2, h3⟩
   · rw [hl] at h
     dsimp only at h
-    obtain ⟨h2, h3⟩ := andB_eq h
+    obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
     exact Or.inl ⟨Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
-
-theorem shr1_eq (x : Nat) : x >>> 1 = x / 2 := by rw [Nat.shiftRight_eq_div_pow, Nat.pow_one]
 
 theorem codes_idx {w lo hi P len : Nat} (h : codesIn w lo hi P len = true) :
     ∀ x ∈ codesL w P len, lo ≤ (x >>> 1) - 1 ∧ (x >>> 1) - 1 < hi ∧
@@ -388,7 +387,7 @@ theorem codes_idx {w lo hi P len : Nat} (h : codesIn w lo hi P len = true) :
   intro x hx
   obtain ⟨h1, h2⟩ := codesIn_spec len P h x hx
   have h3 := mem_codesL_lt hx
-  rw [shr1_eq] at h1 h2 ⊢
+  rw [Nat.shiftRight_one] at h1 h2 ⊢
   refine ⟨by omega, by omega, ?_⟩
   have : 2 * (x / 2) ≤ x := Nat.mul_div_le x 2
   omega
@@ -403,7 +402,7 @@ theorem cperm_gen {k n j : Nat} {U : Nat → Nat} : cperm k n U (2 * (j + 1)) = 
   have h1 : (2 * (j + 1)).testBit 0 = false := by
     rw [Nat.testBit_zero]
     simp
-  have h2 : (2 * (j + 1)) >>> 1 - 1 = j := by rw [shr1_eq]; omega
+  have h2 : (2 * (j + 1)) >>> 1 - 1 = j := by rw [Nat.shiftRight_one]; omega
   rw [h1, h2]
   rfl
 
@@ -564,7 +563,7 @@ theorem recOK_sem {k n w Z hi top a j rec : Nat} {U TT : Nat → Nat} (hn : n �
         · obtain ⟨x', hx', rfl⟩ := List.mem_map.mp hx
           rw [xor1_shr]
           exact hgy x' (List.mem_reverse.mp hx')
-        · rw [List.mem_singleton.mp hx, shr1_eq,
+        · rw [List.mem_singleton.mp hx, Nat.shiftRight_one,
             show 2 * (j + 1) / 2 - 1 = j by omega]
           exact hjg
       · exact hga x hx
@@ -764,7 +763,7 @@ theorem card_schR {k n m w t : Nat} {F Nf U WP WL : Nat → Nat}
       have hcg1 : CodesGood k n U (codesL w (2 * (c + 1)) 1) := by
         rw [codesL_one (by omega)]
         intro x hx
-        rw [List.mem_singleton.mp hx, shr1_eq, show 2 * (c + 1) / 2 - 1 = c by omega]
+        rw [List.mem_singleton.mp hx, Nat.shiftRight_one, show 2 * (c + 1) / 2 - 1 = c by omega]
         exact (hL c hc).1
       have hcg2 : CodesGood k n U (codesL w (LP c) (LL c)) := fun x hx => hgt _ (by
         have := codes_idx hcl x hx

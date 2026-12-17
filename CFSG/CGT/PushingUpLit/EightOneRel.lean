@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.NineChoiceJ
 public import CFSG.CGT.PushingUpLit.ThreeFromEightOneCore
 public import CFSG.GroupTheory.ConjugatePairSubnormality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -78,11 +79,6 @@ section Ambient
 
 variable {G : Type} [Group G]
 
-theorem normalizer_subgroupOf_eq {N R : Subgroup G} (hRN : R ≤ N) :
-    Subgroup.normalizer ((R.subgroupOf N : Subgroup ↥N) : Set ↥N) =
-      (Subgroup.normalizer (R : Set G) ⊓ N).subgroupOf N := by
-  rw [Subgroup.inf_subgroupOf_right, Subgroup.subgroupOf_normalizer_eq hRN]
-
 theorem jIn_subgroupOf [Finite G] {A K : Subgroup G} (hAK : A ≤ K) :
     jIn (A.subgroupOf K) = (jIn A).subgroupOf K := by
   have h := map_jIn_subgroupOf hAK
@@ -101,7 +97,7 @@ theorem sylowClause_subgroupOf_iff {N X R : Subgroup G} (hXN : X ≤ N) (hRN : R
         (Subgroup.normalizer ((R.subgroupOf N : Subgroup ↥N) : Set ↥N))).IsSubnormal) ↔
     (X ≤ Subgroup.normalizer (R : Set G) ∧
       (X.subgroupOf (Subgroup.normalizer (R : Set G) ⊓ N)).IsSubnormal) := by
-  rw [normalizer_subgroupOf_eq hRN]
+  rw [sub_normalizer_eq hRN]
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨fun x hx => ?_, (isSubnormal_subgroupOf_subgroupOf_iff inf_le_right).mp h2⟩
@@ -124,7 +120,7 @@ theorem sylowClauseJ_subgroupOf_iff [Finite G] {N X R : Subgroup G} (hXN : X ≤
 theorem commutatorClause_subgroupOf_iff [Finite G] {N X : Subgroup G} (hXN : X ≤ N) :
     (X.subgroupOf N = ⁅jIn (Subgroup.normalizer ((X.subgroupOf N : Subgroup ↥N) : Set ↥N)),
       X.subgroupOf N⁆) ↔ (X = ⁅jIn (Subgroup.normalizer (X : Set G) ⊓ N), X⁆) := by
-  rw [normalizer_subgroupOf_eq hXN, jIn_subgroupOf inf_le_right]
+  rw [sub_normalizer_eq hXN, jIn_subgroupOf inf_le_right]
   have hJ : jIn (Subgroup.normalizer (X : Set G) ⊓ N) ≤ N := (jIn_le _).trans inf_le_right
   constructor
   · intro h
@@ -137,21 +133,9 @@ theorem commutatorClause_subgroupOf_iff [Finite G] {N X : Subgroup G} (hXN : X �
       Subgroup.map_subgroupOf_eq_of_le hJ]
     exact h
 
-theorem conjugate_normalizer_eq (D : Subgroup G) (a : G) :
-    conjugate (Subgroup.normalizer (D : Set G)) a =
-      Subgroup.normalizer ((conjugate D a : Subgroup G) : Set G) :=
-  Subgroup.map_equiv_normalizer_eq D (MulAut.conj a⁻¹)
-
-theorem conjugate_inf_eq (A B : Subgroup G) (a : G) :
-    conjugate (A ⊓ B) a = conjugate A a ⊓ conjugate B a :=
-  Subgroup.map_inf_eq A B _ (MulAut.conj a⁻¹).injective
-
 theorem conjugate_jIn [Finite G] (D : Subgroup G) (a : G) :
     conjugate (jIn D) a = jIn (conjugate D a) :=
   (jIn_map_equiv (MulAut.conj a⁻¹) D).symm
-
-theorem conjugate_eq_of_mem {N : Subgroup G} {a : G} (ha : a ∈ N) : conjugate N a = N :=
-  ThreeFromEight.conjugate_eq_self_of_mem_normalizer (Subgroup.le_normalizer ha)
 
 theorem exists_conjugate_eq_of_isSylowOf [Finite G] {K R D : Subgroup G}
     (hR : IsSylowOf 2 R K) (hD : IsSylowOf 2 D K) : ∃ a ∈ K, R = conjugate D a := by
@@ -165,7 +149,7 @@ theorem exists_conjugate_eq_of_isSylowOf [Finite G] {K R D : Subgroup G}
     simp [MulAut.inv_def, MulAut.conj_symm_apply]
   refine ⟨(g : G)⁻¹, K.inv_mem g.2, ?_⟩
   ext x
-  rw [ThreeFromEight.mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   simp only [inv_inv]
   constructor
   · intro hx
@@ -195,14 +179,14 @@ theorem sylowClause_conjugate {N X D : Subgroup G} {a : G}
     X ≤ Subgroup.normalizer ((conjugate D a : Subgroup G) : Set G) ∧
       (X.subgroupOf
         (Subgroup.normalizer ((conjugate D a : Subgroup G) : Set G) ⊓ N)).IsSubnormal := by
-  have hX : conjugate X a = X := ThreeFromEight.conjugate_eq_self_of_mem_normalizer haX
-  have hN : conjugate N a = N := conjugate_eq_of_mem haN
+  have hX : conjugate X a = X := CGT6.Nine7.conjugate_eq_of_mem_normalizer haX
+  have hN : conjugate N a = N := Quasithin.H13.conjugate_eq_self_of_mem haN
   refine ⟨?_, ?_⟩
   · have h1 : conjugate X a ≤ conjugate (Subgroup.normalizer (D : Set G)) a :=
       Subgroup.map_mono h.1
-    rwa [hX, conjugate_normalizer_eq] at h1
+    rwa [hX, ComponentClassification.UnbalancedCorr.conjugate_normalizer] at h1
   · have h2 := isSubnormal_subgroupOf_conjugate a h.2
-    rwa [hX, conjugate_inf_eq, conjugate_normalizer_eq, hN] at h2
+    rwa [hX, OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, ComponentClassification.UnbalancedCorr.conjugate_normalizer, hN] at h2
 
 theorem isSubnormal_subgroupOf_inf_top_iff (X K : Subgroup G) :
     (X.subgroupOf (K ⊓ ⊤)).IsSubnormal ↔ (X.subgroupOf K).IsSubnormal := by
@@ -297,7 +281,7 @@ theorem inClassX_conjugate [Finite G] {X : Subgroup G} (h : InClassX ↥X) (g : 
 theorem isSubnormal_conjugate {X N : Subgroup G} {g : G} (h : (X.subgroupOf N).IsSubnormal)
     (hN : g ∈ N) : ((conjugate X g).subgroupOf N).IsSubnormal := by
   have h1 := isSubnormal_subgroupOf_conjugate g h
-  rwa [EightOneRel.conjugate_eq_of_mem hN] at h1
+  rwa [Quasithin.H13.conjugate_eq_self_of_mem hN] at h1
 
 theorem isSubnormal_subgroupOf_mono {X K N : Subgroup G} (_hXK : X ≤ K) (hKN : K ≤ N)
     (h : (X.subgroupOf N).IsSubnormal) : (X.subgroupOf K).IsSubnormal :=

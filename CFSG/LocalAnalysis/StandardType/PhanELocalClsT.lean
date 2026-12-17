@@ -215,3 +215,55 @@ theorem exists_plane_avoiding {L : Submodule K (Fin 4 → K)} (hL : finrank K L 
 end CFSG.ClassicalInvolution.Phan.PhanE
 
 end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem plh_comap_eq_Vsub_iff {Z : Submodule K (Fin 4 → K)} (hZ : Z ≤ Vtail) :
+    Z.comap tailProj = Vsub 4 1 ↔ Z = ⊥ := by
+  constructor
+  · intro h
+    rw [eq_bot_iff]
+    intro z hz
+    have hz1 : z ∈ Vsub 4 1 := by
+      have hzmem : z ∈ Z.comap tailProj := by
+        rw [Submodule.mem_comap, tailProj_of_mem (hZ hz)]
+        exact hz
+      rwa [h] at hzmem
+    have hmem : z ∈ (Vtail : Submodule K (Fin 4 → K)) ⊓ Vsub 4 1 := ⟨hZ hz, hz1⟩
+    rw [Vtail_inf_Vsub] at hmem
+    simpa using hmem
+  · intro h
+    rw [h, Submodule.comap_bot, ker_tailProj]
+
+end CFSG.ClassicalInvolution.Phan.PhanE
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+open Module
+variable {K : Type} [Field K]
+
+public theorem plh_inf_Vsub_eq_bot_of_finrank_map_eq {S : Submodule K (Fin 4 → K)}
+    (h : finrank K (S.map tailProj) = finrank K S) : S ⊓ Vsub 4 1 = ⊥ := by
+  have hrk := LinearMap.finrank_range_add_finrank_ker (tailProj.domRestrict S)
+  rw [LinearMap.range_domRestrict] at hrk
+  have hker : finrank K (LinearMap.ker (tailProj.domRestrict S)) = 0 := by
+    rw [h] at hrk
+    omega
+  have hmapker : (LinearMap.ker (tailProj.domRestrict S)).map S.subtype = S ⊓ Vsub 4 1 := by
+    rw [LinearMap.ker_domRestrict, ker_tailProj, Submodule.map_comap_subtype]
+  apply Submodule.finrank_eq_zero.mp
+  rw [← hmapker, Submodule.finrank_map_subtype_eq]
+  exact hker
+
+end CFSG.ClassicalInvolution.Phan.PhanE
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+variable {K : Type} [Field K]
+
+public theorem plh_map_le_Vtail (S : Submodule K (Fin 4 → K)) :
+    S.map tailProj ≤ (Vtail : Submodule K (Fin 4 → K)) := by
+  rintro _ ⟨v, -, rfl⟩
+  exact tailProj_mem v
+
+end CFSG.ClassicalInvolution.Phan.PhanE

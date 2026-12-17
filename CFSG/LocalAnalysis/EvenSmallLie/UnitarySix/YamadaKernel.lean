@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaWeak
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -10,7 +13,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Quasithin
-open SolomonWong (mul_comm_of_sq_eq_one card_conjSubgroup conjSubgroup_sq)
 
 namespace Setting
 
@@ -35,13 +37,13 @@ theorem centralizer_toddE_le (h : Setting G L D t) :
   have hT := h.inv_mul_mem_T xH a hα
   have e : x = a * ((a : G)⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_left ⟨a, ha, rfl⟩) (mem_sup_right hT)
+  exact mul_mem (Subgroup.mem_sup_left ⟨a, ha, rfl⟩) (Subgroup.mem_sup_right hT)
 
 theorem le_centralizer_toddE (h : Setting G L D t) :
     toddA D ⊔ (centralizer (L : Set G) ⊓ centralizer ({t} : Set G)) ≤
       centralizer (toddE D t : Set G) := by
   have hEc : ∀ b ∈ toddE D t, ∀ c ∈ toddE D t, b * c = c * b :=
-    fun _ hb _ hc => mul_comm_of_sq_eq_one h.toddE_sq hb hc
+    fun _ hb _ hc => ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq hb hc
   refine sup_le (fun a ha => mem_centralizer_iff.2 fun e he =>
     hEc e he a (toddA_le_toddE D t ha)) (fun c hc => ?_)
   rw [mem_centralizer_iff]
@@ -66,7 +68,7 @@ theorem normalizer_toddE_le (h : Setting G L D t) {u : G}
       have := (mem_normalizer_iff.1 (inv_mem hn) e).1 he
       rwa [inv_inv] at this
     have hue : (n⁻¹ * e * n) * u = u * (n⁻¹ * e * n) :=
-      mem_centralizer_iff.1 (h.le_centralizer_toddE (mem_sup_right hu)) _ he'
+      mem_centralizer_iff.1 (h.le_centralizer_toddE (Subgroup.mem_sup_right hu)) _ he'
     calc e * (n * u * n⁻¹) = n * ((n⁻¹ * e * n) * u) * n⁻¹ := by group
       _ = n * (u * (n⁻¹ * e * n)) * n⁻¹ := by rw [hue]
       _ = n * u * n⁻¹ * e := by group
@@ -193,7 +195,7 @@ theorem exists_conj_mem_LT_of_outer (h : Setting G L D t) {s c : G}
     group
   refine ⟨c * (l : G)⁻¹ * c⁻¹, ?_, ?_⟩
   · rw [e]
-    exact mul_mem hxLT (mem_sup_right h.t_mem_T)
+    exact mul_mem hxLT (Subgroup.mem_sup_right h.t_mem_T)
   · rw [e]
     intro h1
     apply hv1

@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.H13.A6S13710c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S13710b
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -291,7 +297,7 @@ theorem exists_card_N_F4 : ∃ e : ℕ, Nat.card C.N = 2 ^ e := by
 theorem rho_c3_F4 : S.frame.ρ C.c3 = swap 4 5 * swap 3 4 := by
   obtain ⟨e, he⟩ := C.exists_card_N_F4 hNS h13315 h1356two hH hab hhat
   have h3 : (swap (4 : Fin 6) 5 * swap 3 4) ^ 3 = 1 := by decide
-  rw [c3, map_pow, C.rho_r, pow_eq_pow_mod _ h3, he, two_pow_sq_mod_three, pow_one]
+  rw [c3, map_pow, C.rho_r, pow_eq_pow_mod _ h3, he, sq_two_pow_mod_three, pow_one]
 
 theorem c3_fix_F4 {x : G} (hx : x ∈ C.N)
     (hc : (C.c3 : G) * x * (C.c3 : G)⁻¹ * x⁻¹ ∈ C.ZI) : x ∈ C.ZI := by
@@ -301,7 +307,7 @@ theorem c3_fix_F4 {x : G} (hx : x ∈ C.N)
   obtain ⟨m, hm⟩ : ∃ m, Nat.card C.N ^ 2 = 3 * m + 1 := by
     refine ⟨Nat.card C.N ^ 2 / 3, ?_⟩
     have := Nat.div_add_mod (Nat.card C.N ^ 2) 3
-    rw [he, two_pow_sq_mod_three] at this
+    rw [he, sq_two_pow_mod_three] at this
     rw [he]
     omega
   have hr3 : (C.r : G) ^ 3 ∈ C.N := C.r_cube_mem_N
@@ -344,10 +350,10 @@ omit hab in
 
 theorem cLT_le_normalizer_N_F4 :
     (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (C.N : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun q hq x hx => ⟨?_, ?_⟩
+  refine CFSG.le_normalizer_of_conj fun q hq x hx => ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp
       (C.cLT_le_normalizer_I_F4 hNS h13315 h1356two hH hhat hq) x).mp hx.1
-  · exact A5.conj_mem_centralizer_of_mem_normalizer (S.frame.T_le (S.cLT_le_T hhat hq)) hx.2
+  · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (S.frame.T_le (S.cLT_le_T hhat hq)) hx.2
 
 theorem nu_c3_Q_N_F4 :
     nu (C.c3 : G) ((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) = nu (C.c3 : G) C.N := by
@@ -356,7 +362,7 @@ theorem nu_c3_Q_N_F4 :
   have hcN : ∀ n ∈ C.N, (C.c3 : G) * n * (C.c3 : G)⁻¹ ∈ C.N := by
     intro n hn
     refine ⟨C.I.mul_mem (C.I.mul_mem hc3I hn.1) (C.I.inv_mem hc3I), ?_⟩
-    exact A5.conj_mem_centralizer_of_mem_normalizer C.c3.2 hn.2
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer C.c3.2 hn.2
   have h3 : ¬ 3 ∣ Nat.card C.N := by
     obtain ⟨e, he⟩ := C.exists_card_N_F4 hNS h13315 h1356two hH hab hhat
     rw [he]
@@ -376,7 +382,7 @@ theorem nu_c3_Q_N_F4 :
       exact C.I.mul_mem h1 (C.I.inv_mem hc3I)
     · exact (Subgroup.centralizer (V : Set G)).mul_mem
         ((Subgroup.centralizer (V : Set G)).inv_mem hq.2)
-        (A5.conj_mem_centralizer_of_mem_normalizer C.c3.2 hq.2)
+        (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer C.c3.2 hq.2)
   rw [nu_mul (C.c3 : G) hNQ (inf_le_left.trans (C.cLT_le_normalizer_N_F4 hNS h13315 h1356two hH
     hhat)), relIndex_cfix_sup_eq_one (C.c3_cube) hNQ h3 hcN hcX,
     one_mul]
@@ -400,8 +406,8 @@ theorem relIndex_ZI_N_F4 :
   have hWA : C.W ⊓ C.A = C.ZI :=
     le_antisymm (fun x hx => hD.WA x hx.1 hx.2) (le_inf hD.ZW hD.ZA)
   have hcardWA : Nat.card C.W = Nat.card C.A := by
-    rw [C.A_eq_conj_F4 hNS h13315 h1356two hH hab hhat, A5.card_conjSub']
-  have hprod := card_sup_mul_card_inf' (C.W_le_normalizer_A_F4 hNS h13315 h1356two hH hab hhat)
+    rw [C.A_eq_conj_F4 hNS h13315 h1356two hH hab hhat, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
+  have hprod := card_sup_mul_card_inf_of_normalizes (C.W_le_normalizer_A_F4 hNS h13315 h1356two hH hab hhat)
   rw [← C.N_eq_F4 hNS h13315 h1356two hH hab hhat, hWA, hcardWA] at hprod
   have r1 := Subgroup.relIndex_mul_card C.ZI C.N
   have r2 := Subgroup.relIndex_mul_card C.ZI C.A
@@ -434,7 +440,7 @@ theorem c3_mem_L_F4 : (C.c3 : G) ∈ L := by
   obtain ⟨l, hl, t, ht, hlt⟩ := Set.mem_mul.mp hx
   obtain ⟨a, ha⟩ := S.h13.sylow.1 ⟨t, ht⟩
   have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨l', hl', he⟩ := A5.pow_mem_mul_of_normalizes hl (S.T_le_NL ht) (2 ^ a)
+  obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (S.T_le_NL ht) (2 ^ a)
   rw [hta, mul_one, hlt] at he
   have h3 := C.c3_cube
   have h4 : (C.c3 : G) = ((C.c3 : G) ^ 2 ^ a) ^ 2 ^ a := by

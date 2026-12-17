@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Griess.TrialityMatrix
 public import CFSG.Monster.Griess.TrilinearData
 public import CFSG.Monster.Octad.ThreeOctad
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +13,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.Griess.OctadInv
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix Module
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem zmod2_aux_add : ∀ a b : ZMod 2, b = a + (a + b) := by decide
 
 noncomputable abbrev octVec (o : OctIdx) : SpaceB := tbasis (.inr (.inr (.inr o)))
 
@@ -131,19 +128,6 @@ theorem tauB_tauB (x : SpaceB) : tauB (tauB x) = tauB.symm x := by
 theorem tauB_symm_tbasis (x : TIdx) : tauB.symm (tbasis x) = ∑ y, tauMat y x • tbasis y := by
   rw [tauB_symm_apply, Matrix.toLin_self]
 
-theorem tauMat_apply_oct_of_notMem (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) (y : TIdx)
-    (hy : y ∉ Set.range fun w : Octad.EvenQuot (octSupp d) => (.inr (.inr (.inr ⟨d, w⟩)) : TIdx)) :
-    tauMat y (.inr (.inr (.inr ⟨d, v⟩))) = 0 := by
-  rcases y with j | q | q | ⟨d', w⟩
-  · rfl
-  · rfl
-  · rfl
-  · have hd : d' ≠ d := by
-      rintro rfl
-      exact hy ⟨w, rfl⟩
-    simp only [tauMat, diag2_apply_inr_inr, octBlock]
-    exact blockDiagonal'_apply_ne _ _ _ hd
-
 theorem tauB_octVec (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :
     tauB (octVec ⟨d, v⟩) = ∑ w, octHD d v w • octVec ⟨d, w⟩ := tauB_oct d v
 
@@ -155,7 +139,7 @@ theorem tauB_symm_octVec (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :
   · intro w w' h
     simpa using h
   · intro y hy
-    rw [tauMat_apply_oct_of_notMem d v y hy, zero_smul]
+    rw [Generated.OddCocode.tauMat_apply_oct_of_notMem d v y hy, zero_smul]
   · intro w
     rw [tauMat_oct_apply_oct]
 
@@ -246,17 +230,6 @@ theorem pairVec_two (p : LtPair) :
 theorem sectVec_zero (a : C₀) (i : Fin 24) : sectVec a i 0 = inX (Pi.single (oddLab a i) 1) :=
   (tbasis_odd_zero a i).trans (congrArg inX (Xlift_labelElt (.inr (.inr (.inl (a, i))))))
 
-theorem thetaD_add_smul_ΩC (a : C) (n : ZMod 2) : thetaD (a + n • ΩC) = thetaD a := by
-  rcases zmod2_cases n with rfl | rfl
-  · rw [zero_smul, add_zero]
-  · rw [one_smul, thetaD_add, thetaD_ΩC, add_zero, Acocode,
-      (Submodule.Quotient.mk_eq_zero C).2 (by
-        have h : (a : Fin 24 → ZMod 2) * (ΩC : Fin 24 → ZMod 2) = a := by
-          funext i
-          simp [Ω]
-        rw [h]
-        exact a.2), add_zero]
-
 theorem octLab_fst (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :
     (octLab ⟨d, v⟩).1 = ((d : C) + nOct (octRep d v) • ΩC,
       thetaD d + Submodule.Quotient.mk (Octad.ind (octRep d v))) := by
@@ -288,18 +261,6 @@ theorem sum_sgl_sgl_mul (x y : ShortIdx) (f : ShortIdx → ℚ) :
     simp [hc]
   · simp
 
-theorem T_sgl_sgl_A (x y : ShortIdx) (A : symMat) :
-    T (inX (Pi.single x 1)) (inX (Pi.single y 1)) (inA A) =
-      if y = x then qf x A / 8 else 0 := by
-  rw [T_XXA, sum_sgl_sgl_mul]
-  split_ifs <;> ring
-
-theorem T_sgl3 (x y z : ShortIdx) :
-    T (inX (Pi.single x 1)) (inX (Pi.single y 1)) (inX (Pi.single z 1)) = tau x y z := by
-  have h3 := sum3_single x y z 1 1 1
-  simp only [one_smul, one_mul] at h3
-  rw [T_XXX, h3]
-
 theorem tau_eq (x y z : ShortIdx) :
     tau x y z = if z.1 = x.1 + y.1 then sgn (pair y.1.1 x.1.2) else 0 := by
   unfold tau
@@ -311,10 +272,6 @@ noncomputable abbrev qd (d : OctadWord) : QuadraticForm (ZMod 2) (Octad.EvenQuot
 noncomputable abbrev bd (d : OctadWord) :
     LinearMap.BilinForm (ZMod 2) (Octad.EvenQuot (octSupp d)) :=
   QuadraticMap.polarBilin (qd d)
-
-theorem four_dvd_card_octSupp (d : OctadWord) : 4 ∣ (octSupp d).card := by
-  rw [card_octSupp]
-  norm_num
 
 theorem octRep_subset (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) : octRep d v ⊆ octSupp d :=
   (octRep_spec d v).1
@@ -436,9 +393,6 @@ theorem octMk_octRep (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :
     Octad.mk (octSupp d) ⟨Octad.ind (octRep d v), ind_mem_octRep d v⟩ = v :=
   (octMk_eq_cls (octRep_subset d v) (octRep_even d v)).trans (cls_octRep d v)
 
-theorem pair_mk_eq (a : C) (x : Fin 24 → ZMod 2) :
-    pair a (Submodule.Quotient.mk x) = (a : Fin 24 → ZMod 2) ⬝ᵥ x := pair_mk a x
-
 theorem pair_ΩC_ind {δ : Finset (Fin 24)} (he : Even δ.card) :
     pair ΩC (Submodule.Quotient.mk (Octad.ind δ)) = 0 := by
   rw [pair_mk, coe_ΩC, dotProduct]
@@ -460,12 +414,9 @@ theorem pair_oct_ind {d : OctadWord} {δ : Finset (Fin 24)} (hδ : δ ⊆ octSup
 
 theorem P_oct (d : OctadWord) : P ((d : C) : Fin 24 → ZMod 2) = 0 := P_octad d.2
 
-theorem add_self_F2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem eq_iff_add_eq_zero_F2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x y : M) :
     x = y ↔ x + y = 0 :=
-  ⟨fun h => by rw [h, add_self_F2], fun h => (add_eq_zero_iff'.1 h).symm⟩
+  ⟨fun h => by rw [h, f2_add_self], fun h => (chv_add_eq_zero_iff_eq.1 h).symm⟩
 
 theorem add_add_eq_zero_iff_F2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {v w h : M} :
     v + w + h = 0 ↔ w = v + h := by
@@ -492,7 +443,7 @@ theorem octad_eq_of_add_eq_smul {d d' : OctadWord} {t : ZMod 2}
     (h : (d : C) + (d' : C) = t • ΩC) : d = d' ∧ t = 0 := by
   rcases zmod2_cases t with rfl | rfl
   · rw [zero_smul] at h
-    exact ⟨Subtype.ext (add_eq_zero_iff'.1 h).symm, rfl⟩
+    exact ⟨Subtype.ext (chv_add_eq_zero_iff_eq.1 h).symm, rfl⟩
   · exfalso
     rw [one_smul] at h
     have h' : ((d' : C) : Fin 24 → ZMod 2) = (d : Fin 24 → ZMod 2) + Ω := by
@@ -501,7 +452,7 @@ theorem octad_eq_of_add_eq_smul {d d' : OctadWord} {t : ZMod 2}
       rw [← this]
       funext i
       simp only [Pi.add_apply]
-      exact zmod2_aux_add _ _
+      exact ae8e_zmod2_alg0 _ _
     have h1 := hammingNorm_add_Ω ((d : C) : Fin 24 → ZMod 2)
     rw [← h', d.2, d'.2] at h1
     omega

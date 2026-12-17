@@ -46,7 +46,7 @@ theorem exists_inn_rankFive_fieldFixed
     rw [one_pow] at h
     rw [Nat.card_units, hK, h]
     exact Dvd.dvd.mul_right h9 _
-  obtain ⟨η, hη⟩ := CFSG.RankThree.PartTwo.Sec12.Hering129G.exists_unit_orderOf_nine h9K
+  obtain ⟨η, hη⟩ := RankThree.PartTwo.Sec15.Liebeck159.exists_orderOf_nine h9K
   have hη9 : η ^ 9 = 1 := by rw [← hη]; exact pow_orderOf_eq_one η
   obtain ⟨i, hi3, hδη⟩ := exists_units_map_eq_pow hδpow hη
   obtain ⟨t, rfl⟩ : ∃ t, i = 3 * t + 1 := ⟨i / 3, by omega⟩

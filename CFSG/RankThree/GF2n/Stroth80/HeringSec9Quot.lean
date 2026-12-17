@@ -12,29 +12,9 @@ namespace HS9
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem relIndex_sup_right_of_le_normalizer {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (L := B) (E := A) hA
-  have hB : B ≤ A ⊔ B := le_sup_right
-  have e1 : B.relIndex (A ⊔ B) * Nat.card ↥B = Nat.card ↥(A ⊔ B) := by
-    have := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
-    rwa [inf_eq_left.mpr hB] at this
-  have e2 : B.relIndex A * Nat.card ↥(B ⊓ A) = Nat.card ↥A :=
-    Subgroup.relIndex_mul_card B A
-  rw [sup_comm] at h1
-  have hpos : 0 < Nat.card ↥(B ⊓ A) := Nat.card_pos
-  have hBpos : 0 < Nat.card ↥B := Nat.card_pos
-  refine Nat.eq_of_mul_eq_mul_right hBpos ?_
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  calc B.relIndex (A ⊔ B) * Nat.card ↥B * Nat.card ↥(B ⊓ A)
-      = Nat.card ↥(A ⊔ B) * Nat.card ↥(B ⊓ A) := by rw [e1]
-    _ = Nat.card ↥B * Nat.card ↥A := h1
-    _ = B.relIndex A * Nat.card ↥(B ⊓ A) * Nat.card ↥B := by rw [e2, mul_comm]
-    _ = B.relIndex A * Nat.card ↥B * Nat.card ↥(B ⊓ A) := by ring
-
 theorem relIndex_dvd_of_normalizes {A B C : Subgroup G} (hAC : A ≤ C) (hBC : B ≤ C)
     (hA : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex A ∣ B.relIndex C := by
-  rw [← relIndex_sup_right_of_le_normalizer hA]
+  rw [← Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hA]
   exact Dvd.intro _ (Subgroup.relIndex_mul_relIndex B (A ⊔ B) C le_sup_right (sup_le hAC hBC))
 
 theorem relIndex_two_pow_of_isPGroup {A : Subgroup G} (B : Subgroup G) (hA : IsPGroup 2 ↥A) :

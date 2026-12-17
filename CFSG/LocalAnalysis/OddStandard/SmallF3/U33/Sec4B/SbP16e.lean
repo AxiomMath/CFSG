@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP16a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {Q Y 𝒬 : Subgroup G} {τ ω : G}
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le (hQ : Q ≤ 𝒬) : Nat.card ↥(Q.subgroupOf 𝒬) = Nat.card Q := by
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ).toEquiv
 
 omit [Finite G] in
 theorem map_subtype_closure_pair (hτ : τ ∈ 𝒬) (hω : ω ∈ 𝒬) :
@@ -65,8 +62,8 @@ theorem Setting16.of_subgroupOf (h𝒬 : 𝒬 = Q ⊔ closure ({τ, ω} : Set G)
       refine ⟨h, ?_⟩
       have h2' := congrArg Subtype.val h2
       simpa [Subgroup.coe_pow] using h2'
-  · rw [card_subgroupOf_of_le hQ, hQ64]
-  · rw [card_subgroupOf_of_le hY𝒬, hY16]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hQ, hQ64]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hY𝒬, hY16]
   · obtain ⟨a, ha, h2⟩ := hsq
     refine ⟨⟨a, hQ ha⟩, ha, ?_⟩
     intro h

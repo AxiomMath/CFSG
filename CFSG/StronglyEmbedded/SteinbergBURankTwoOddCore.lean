@@ -15,10 +15,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem isElementaryAbelian_of_forall {p : ℕ} {A : Subgroup G}
-    (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hexp : ∀ x ∈ A, x ^ p = 1) :
-    IsElementaryAbelian p A := CFSG.IsElementaryAbelian.of_forall hcomm hexp
-
 variable [Finite G]
 
 theorem exists_four_group_of_two_le_pRank (h : 2 ≤ CFSG.pRank 2 G) :
@@ -44,7 +40,7 @@ theorem exists_conj_four_group_le {H : Subgroup G} (hH : IsStronglyEmbedded H)
       Subgroup.smul_mem_pointwise_smul a (MulAut.conj g) (P : Subgroup G) (hEP ha)
     rw [hg, hQ] at hxQ
     exact Subgroup.map_subtype_le _ hxQ
-  · refine isElementaryAbelian_of_forall ?_ ?_
+  · refine IsElementaryAbelian.of_forall ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       rw [← map_mul, ← map_mul]
       exact congrArg f (congrArg Subtype.val (hE.toIsMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))

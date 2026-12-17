@@ -12,6 +12,11 @@ public import CFSG.LieType.Chevalley.C2E6NativeF4Building
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.Monster.GMS.BabyReduce
 public import CFSG.Monster.GMS.Facts.Section4
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,20 +31,6 @@ open CFSG.Blueprint CFSG.Monster.GMS Subgroup CFSG.Monster.Existence.StdOdd
   CFSG.Monster.Existence.StdOdd.Cert CFSG.LieType.Chevalley.C2E6Std
 
 section Abstract
-
-theorem mem_of_index_two_of_odd {G : Type*} [Group G] {H : Subgroup G} (hH : H.index = 2)
-    {g : G} (hg : Odd (orderOf g)) : g ∈ H := by
-  obtain ⟨m, hm⟩ := hg
-  have h : (g ^ (m + 1)) ^ 2 = g := by
-    rw [← pow_mul, show (m + 1) * 2 = orderOf g + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  exact h ▸ Subgroup.sq_mem_of_index_two hH _
-
-theorem centralizer_eq_of_zpowers_eq {G : Type*} [Group G] {a b : G}
-    (h : zpowers a = zpowers b) :
-    centralizer ({a} : Set G) = centralizer ({b} : Set G) := by
-  rw [← centralizer_closure ({a} : Set G), ← centralizer_closure ({b} : Set G),
-    ← zpowers_eq_closure, ← zpowers_eq_closure, h]
 
 theorem not_dvd_27_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' : Subgroup Y}
     [(Z.subgroupOf Y').Normal] (hY' : Y'.index = 2) (_hZY' : Z ≤ Y') (hZ2 : Nat.card Z = 2)
@@ -57,7 +48,7 @@ theorem not_dvd_27_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' :
   have hTC : T ≤ centralizer ({y} : Set Y) := Subgroup.map_subtype_le K
   have hodd : ∀ t ∈ T, Odd (orderOf t) := fun t ht =>
     Odd.of_dvd_nat (by decide) (hT ▸ Subgroup.orderOf_dvd_natCard T ht)
-  have hyY' : y ∈ Y' := mem_of_index_two_of_odd hY' (by rw [hy]; decide)
+  have hyY' : y ∈ Y' := mem_of_odd_of_index_two hY' (by rw [hy]; decide)
   let q : Y' →* R := φ.toMonoidHom.comp (QuotientGroup.mk' (Z.subgroupOf Y'))
   have hker : ∀ g : Y', q g = 1 ↔ (g : Y) ∈ Z := by
     intro g
@@ -106,7 +97,7 @@ theorem not_dvd_27_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' :
       rfl
     rw [e1, Nat.card_image_of_injOn hinj, ← hT]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      (fun t ht => mem_of_index_two_of_odd hY' (hodd t ht))).toEquiv
+      (fun t ht => mem_of_odd_of_index_two hY' (hodd t ht))).toEquiv
   apply hR s hs7
   rw [← hT'card]
   exact Subgroup.card_dvd_of_le hT'C
@@ -135,7 +126,7 @@ theorem not_dvd_27_stdGroup :
     · exact ⟨rep7A, by simp, h⟩
     · exact ⟨rep7B, by simp, h⟩
   · intro a b hab ha
-    rwa [← CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj hab]
+    rwa [← natCard_centralizer_eq_of_isConj hab]
   · intro a b hab ha
     rwa [← centralizer_eq_of_zpowers_eq hab]
   · rintro r (rfl | rfl)

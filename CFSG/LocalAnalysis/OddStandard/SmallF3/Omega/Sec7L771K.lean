@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec7l771_inv_mul_comm {x y : G} (h : x * y = y * x) : x⁻¹ * y = y * x⁻¹ := by
-  calc x⁻¹ * y = x⁻¹ * (y * x) * x⁻¹ := by group
-    _ = x⁻¹ * (x * y) * x⁻¹ := by rw [← h]
-    _ = y * x⁻¹ := by group
 
 private def sec7l771_infSubgroupOfEquiv (A C : Subgroup G) :
     C.subgroupOf A ≃ (A ⊓ C : Subgroup G) where
@@ -107,10 +103,10 @@ theorem sec7l771_comm_mem [Finite G] {K : Subgroup G}
     calc (l⁻¹ * ν) * s = l⁻¹ * (ν * s) := by group
       _ = l⁻¹ * (s * ν) := by rw [hνs]
       _ = (l⁻¹ * s) * ν := by group
-      _ = (s * l⁻¹) * ν := by rw [sec7l771_inv_mul_comm hsl]
+      _ = (s * l⁻¹) * ν := by rw [inv_comm_of_comm hsl]
       _ = s * (l⁻¹ * ν) := by group
-  have hbs_inv : b⁻¹ * s = s * b⁻¹ := sec7l771_inv_mul_comm hbs
-  have hcs_inv : c⁻¹ * s = s * c⁻¹ := sec7l771_inv_mul_comm hcsl
+  have hbs_inv : b⁻¹ * s = s * b⁻¹ := inv_comm_of_comm hbs
+  have hcs_inv : c⁻¹ * s = s * c⁻¹ := inv_comm_of_comm hcsl
   have hc1s : c₁ * s = s * c₁ := by
     rw [hc₁def]
     calc (b * c * b⁻¹) * s = b * c * (b⁻¹ * s) := by group
@@ -261,7 +257,7 @@ theorem sec7l771_mem_A [Finite G] {K A : Subgroup G}
     calc (b⁻¹ * a) * s = b⁻¹ * (a * s) := by group
       _ = b⁻¹ * (s * a) := by rw [has]
       _ = (b⁻¹ * s) * a := by group
-      _ = (s * b⁻¹) * a := by rw [sec7l771_inv_mul_comm hbs']
+      _ = (s * b⁻¹) * a := by rw [inv_comm_of_comm hbs']
       _ = s * (b⁻¹ * a) := by group
   rcases eq_one_or_eq_of_commute hcyc hc hs hcc1 hs2 hcs with hc1 | hcseq
   · have hb_eq : b = a := by rw [habc, hc1, mul_one]

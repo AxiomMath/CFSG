@@ -2,25 +2,13 @@ module
 
 public import CFSG.GroupTheory.CentralExtensionPGroup
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
 namespace CFSG.GroupTheory
 
 open CFSG.CGT.Timmesfeld75
-
-theorem map_conjSubgroup {G K : Type*} [Group G] [Group K] (f : G →* K) (A : Subgroup G) (x : G) :
-    conjSubgroup (f x) (A.map f) = (conjSubgroup x A).map f := by
-  ext y
-  rw [mem_conjSubgroup, Subgroup.mem_map, Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, hay⟩
-    refine ⟨x * a * x⁻¹, ?_, ?_⟩
-    · rw [mem_conjSubgroup, show x⁻¹ * (x * a * x⁻¹) * x = a by group]; exact ha
-    · rw [map_mul, map_mul, map_inv, hay]; group
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨x⁻¹ * a * x, mem_conjSubgroup.mp ha, ?_⟩
-    rw [map_mul, map_mul, map_inv]
 
 theorem isPGroup_closure_of_le_nilpotent {Y : Type} [Group Y] [Finite Y] {A : Subgroup Y}
     [Group.IsNilpotent A] {S : Set Y} (hSA : S ⊆ A) (hS : ∀ s ∈ S, s * s = 1) :
@@ -54,7 +42,7 @@ theorem isPGroup_sup_iff_map_center {Y : Type} [Group Y] [Finite Y] {A : Subgrou
   set π := QuotientGroup.mk' (Subgroup.center Y) with hπ
   have hmap : (A ⊔ conjSubgroup y A).map π =
       A.map π ⊔ conjSubgroup (π y) (A.map π) := by
-    rw [Subgroup.map_sup, ← map_conjSubgroup]
+    rw [Subgroup.map_sup, ← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75]
   rw [← hmap]
   constructor
   · intro h
@@ -102,7 +90,7 @@ theorem invGroup_map_le (V E : Subgroup N) (hEV : E ≤ V) (α : N ≃* N)
   apply le_invGroup
   · obtain ⟨g, rfl⟩ := hW.1
     refine ⟨α g, ?_⟩
-    rw [← map_conjSubgroup α.toMonoidHom V g, hmapV]
+    rw [← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 α.toMonoidHom V g, hmapV]
     rfl
   · intro e he
     have heV : α e = e := hα e (hEV he)
@@ -128,7 +116,7 @@ theorem transfer_inv_data {A B : Type} [Group A] [Group B] (e : A ≃* B) (Va : 
       ∀ α : MulAut A, (∀ v ∈ Va, α v = v) → ΛA.map α.toMonoidHom ≤ ΛA := by
   have hmapconj : (conjSubgroup (e.symm xB) Va).map e.toMonoidHom =
       conjSubgroup xB (Va.map e.toMonoidHom) := by
-    rw [← map_conjSubgroup e.toMonoidHom Va (e.symm xB)]
+    rw [← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 e.toMonoidHom Va (e.symm xB)]
     simp
   refine ⟨e.symm xB, ΛB.map e.symm.toMonoidHom, ?_, ?_, ?_, ?_⟩
   · intro h2

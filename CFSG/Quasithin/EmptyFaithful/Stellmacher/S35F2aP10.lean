@@ -68,13 +68,13 @@ theorem overgroup_sylow {D P : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) (h
   obtain ⟨g, rfl⟩ := exists_cj hD
   have hfix : fixPt (cj g S5Syl) = g 4 := by rw [fixPt_cj card_S5Syl, fixPt_std]
   have h : S5Syl ≤ cj g⁻¹ P := by
-    have := (cj_le_cj_iff g⁻¹).mpr hDP
+    have := (At.cj_le_cj_iff g⁻¹).mpr hDP
     rwa [cj_inv_cj] at this
-  have hP : P = cj g (cj g⁻¹ P) := by rw [← cj_mul]; simp [cj_one]
+  have hP : P = cj g (cj g⁻¹ P) := by rw [← B5.cj_mul]; simp [cj_one]
   rcases overgroup_std h with h1 | h1 | h1
   · left; rw [hP, h1]
-  · right; left; rw [hP, h1, cj_ptStab, hfix]
-  · right; right; rw [hP, h1, cj_top]
+  · right; left; rw [hP, h1, Ch.cj_ptStab, hfix]
+  · right; right; rw [hP, h1, B5.cj_top]
 
 theorem isFixPt_of_le_ptStab {E : Subgroup (Perm (Fin 5))} {p : Fin 5} (h : E ≤ ptStab p) :
     IsFixPt E p := fun _ he => mem_ptStab.mp (h he)

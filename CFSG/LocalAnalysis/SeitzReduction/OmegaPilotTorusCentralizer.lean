@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotTori
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -22,9 +23,6 @@ theorem units_inv_ne_self [CharP K 2] {c₀ : Kˣ} (hc₀ : c₀ ≠ 1) : ((c₀
   apply eq_one_of_mul_self_eq_one
   calc (c₀ : K) * c₀ = ((c₀⁻¹ : Kˣ) : K) * c₀ := by rw [h]
     _ = 1 := by simp
-
-theorem units_val_ne_one {c₀ : Kˣ} (hc₀ : c₀ ≠ 1) : (c₀ : K) ≠ 1 := fun h =>
-  hc₀ (Units.ext h)
 
 theorem units_inv_val_ne_one {c₀ : Kˣ} (hc₀ : c₀ ≠ 1) : ((c₀⁻¹ : Kˣ) : K) ≠ 1 := fun h =>
   hc₀ (inv_eq_one.mp (Units.ext h))
@@ -69,7 +67,7 @@ theorem apply_of_commute_torusLin [CharP K 2] (hab : a ≠ b) {c₀ : Kˣ} (hc�
           simp only [torusEntry, hia, ite_false, ite_true]
           exact units_inv_ne_self hc₀
         · simp only [torusEntry, hia, hib, ite_false, Units.val_one]
-          exact (units_val_ne_one hc₀).symm
+          exact (val_ne_one hc₀).symm
       rw [eq_zero_of_torusLin_eq_smul hw hne]
       simp [hia]
   · have hw : torusLin a b c₀ (g (Pi.single b 1)) = ((c₀⁻¹ : Kˣ) : K) • g (Pi.single b 1) := by
@@ -91,7 +89,7 @@ theorem apply_of_commute_torusLin [CharP K 2] (hab : a ≠ b) {c₀ : Kˣ} (hc�
       rw [hcomm, torusLin_eq_self_of hpa hpb, one_smul]
     refine ⟨eq_zero_of_torusLin_eq_smul hw ?_, eq_zero_of_torusLin_eq_smul hw ?_⟩
     · simp only [torusEntry, ite_true]
-      exact units_val_ne_one hc₀
+      exact val_ne_one hc₀
     · simp only [torusEntry, hab.symm, ite_false, ite_true]
       exact units_inv_val_ne_one hc₀
 

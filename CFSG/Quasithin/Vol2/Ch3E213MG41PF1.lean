@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PD9
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -77,7 +79,7 @@ theorem exists_linear_sq [Finite k] (Q : QuadraticForm k (Fin 4 → k))
     (hQ : ∀ x y, QuadraticMap.polar Q x y = 0) :
     ∃ ℓ : (Fin 4 → k) →ₗ[k] k, ∀ x, Q x = ℓ x ^ 2 := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  choose μ hμ using fun i : Fin 4 => Refl.exists_sq_eq (Q (Pi.single i 1))
+  choose μ hμ using fun i : Fin 4 => exists_sq_K (Q (Pi.single i 1))
   refine ⟨∑ i, μ i • LinearMap.proj i, fun x => ?_⟩
   have hadd : ∀ a b, Q (a + b) = Q a + Q b := fun a b => by
     have h := hQ a b
@@ -99,8 +101,8 @@ theorem exists_form_one [Finite k] {r s : Fin 4 → k} (hc : spBil r s ≠ 0) :
     ∃ Q : QuadraticForm k (Fin 4 → k), (∀ x y, QuadraticMap.polar Q x y = spBil x y) ∧
       Q r = 1 ∧ Q s = 1 := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  obtain ⟨μr, hμr⟩ := Refl.exists_sq_eq (1 + formSt k r)
-  obtain ⟨μs, hμs⟩ := Refl.exists_sq_eq (1 + formSt k s)
+  obtain ⟨μr, hμr⟩ := exists_sq_K (1 + formSt k r)
+  obtain ⟨μs, hμs⟩ := exists_sq_K (1 + formSt k s)
   set ℓ : (Fin 4 → k) →ₗ[k] k :=
     (μr / spBil r s) • spBil.flip s + (μs / spBil r s) • spBil.flip r with hℓ
   have hℓr : ℓ r = μr := by
@@ -149,7 +151,7 @@ theorem exists_perp_ne_zero {r s : Fin 4 → k} (hc : spBil r s ≠ 0) :
         Finset.card_le_two
     rw [h, finrank_top, Module.finrank_fin_fun] at h1
     omega
-  obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+  obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
   refine ⟨prYL r s v, fun h0 => hv ?_, bil_prYL_left hc v, bil_prYL_right hc v⟩
   have hv' : v = prPL r s v := by
     rw [prYL_apply, sub_eq_zero] at h0

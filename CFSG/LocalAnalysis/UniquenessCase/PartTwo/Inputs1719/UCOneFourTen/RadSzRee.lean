@@ -9,6 +9,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerSubgroupCyclic
 public import CFSG.LieType.Ree.Duality
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTwoMap
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,21 +20,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LieType.Ree.ReeTag
 open CFSG.LocalAnalysis.EvenBN.TwoF4
 open CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
-
-private lemma four_pow_mod_five (k : ℕ) : 4 ^ k % 5 = 1 ∨ 4 ^ k % 5 = 4 := by
-  induction k with
-  | zero => left; norm_num
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
-private lemma odd_pow_mod_five (f : ℕ) (hf : Odd f) : 2 ^ f % 5 = 2 ∨ 2 ^ f % 5 = 3 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]; norm_num; ring
-  rw [h, Nat.mul_mod]
-  rw [show (2 : ℕ) % 5 = 2 by norm_num]
-  rcases four_pow_mod_five k with hm | hm <;> rw [hm] <;> norm_num
 
 private lemma not_five_dvd_two_pow_mul_sq_sub_one (f : ℕ) (hf : Odd f) :
     ¬ 5 ∣ 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
@@ -196,7 +182,7 @@ theorem eq_of_lieModel_twistedF4_of_isComponentOf
       ((P₀.subgroupOf Γ).map e.symm.toMonoidHom)
       ((P₁.subgroupOf Γ).map e.symm.toMonoidHom) := hTP.map e.symm
   obtain ⟨g, hg⟩ :=
-    CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.exists_conj_of_sylowTwo h1.sylow hT
+    Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq h1.sylow hT
   let Φ : ↥Γ ≃* S := e.symm.trans (MulAut.conj g)
   have hΦX : ∀ X : Subgroup (ModGL F4.tag K),
       ((X.subgroupOf Γ).map e.symm.toMonoidHom).map (MulAut.conj g).toMonoidHom =
@@ -325,7 +311,7 @@ theorem eq_of_lieModel_twistedF4_of_isComponentOf
         intro x hx y hy
         have hx' : x ∈ Q₀ := by rw [← hQ₀]; exact hx
         exact (Subgroup.mem_normalizer_iff.1 (hnorm₀ hx') y).1 hy
-      have h := CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hle hnorm hRS2
+      have h := ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hle hnorm hRS2
       rwa [hrad] at h
     have hcardB := card_eq_of_isComponentOf_sup hrad hP hRU hfacts₃.1 hfacts₃.2.1
       hfacts₃.2.2.1 hfacts₃.2.2.2 hB
@@ -343,7 +329,7 @@ theorem eq_of_lieModel_twistedF4_of_isComponentOf
         intro x hx y hy
         have hx' : x ∈ Q₁ := by rw [← hQ₁]; exact hx
         exact (Subgroup.mem_normalizer_iff.1 (hnorm₁ hx') y).1 hy
-      have h := CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hle hnorm hRR2
+      have h := ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hle hnorm hRR2
       rwa [hrad] at h
     have hcardB := card_eq_of_isComponentOf_sup hrad hP hRU hfacts₁.1 hfacts₁.2.1
       hfacts₁.2.2.1 hfacts₁.2.2.2 hB

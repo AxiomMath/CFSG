@@ -1,28 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec3.TwoOfThreeNormal
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec20.Res4
 
 open Subgroup CFSG.RankThree.PartTwo.Sec3
-
-theorem pRank_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ) [Fact p.Prime] :
-    CFSG.pRank p X = CFSG.pRank p Y := by
-  unfold CFSG.pRank
-  congr 1
-  ext r
-  constructor
-  · rintro ⟨B, hB, hcard⟩
-    have := hB
-    exact ⟨B.map e.toMonoidHom, CFSG.IsElementaryAbelian.map (p := p) (A := B) e.toMonoidHom,
-      by rw [Subgroup.card_map_of_injective e.injective, hcard]⟩
-  · rintro ⟨B, hB, hcard⟩
-    have := hB
-    exact ⟨B.map e.symm.toMonoidHom,
-      CFSG.IsElementaryAbelian.map (p := p) (A := B) e.symm.toMonoidHom,
-      by rw [Subgroup.card_map_of_injective e.symm.injective, hcard]⟩
 
 variable {G : Type*} [Group G]
 
@@ -70,26 +55,6 @@ theorem jG_zero_eq_of_le [Finite G] {S T : Subgroup G} (hST : S ≤ T) (hJ : jG 
       exact ⟨(le_jG hA).trans hJ, hA.2.1, by rw [hA.2.2, hr]⟩
   rw [jG, jG, hfam]
 
-theorem inf_centralizer_ne_bot [Finite G] {S W : Subgroup G} (hS : IsPGroup 2 S) (hWS : W ≤ S)
-    (hn : S ≤ normalizer (W : Set G)) (hW : W ≠ ⊥) : W ⊓ centralizer (S : Set G) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hN : (W.subgroupOf S).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hn
-  have hne : W.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWS, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ centralizer (S : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ W ⊓ centralizer (S : Set G) := ⟨hy.1, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 section Abstract
 
 variable [Finite G]
@@ -120,16 +85,16 @@ theorem le_pCore_of_mem_famG_of_htr (T : Sylow 2 G) (B : Sylow 3 G)
   have hkdvd : Q.relIndex A ∣ 2 ^ (CFSG.pRank 2 (T : Subgroup G) - 0) :=
     hA.2.2 ▸ Subgroup.relIndex_dvd_card Q A
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hkdvd
-  have hstd := relIndex_centralizer_le_of_famG (hVQ.trans (pCore_two_le_sylow T)) hVel hA
+  have hstd := relIndex_centralizer_le_of_famG (hVQ.trans (QuasithinUnique.Setup.Campbell.core_le_sylow T)) hVel hA
   have hcv : (centralizer (V : Set G)).relIndex A ≤ Q.relIndex A :=
-    Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite' _ _)
   have hjle : j ≤ 2 := by
     rw [hj] at hk4
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp (hk4.trans (by norm_num))
   have hcentA : ∀ t ∈ A, (centralizer ({t} : Set G)).relIndex V ≤
       (centralizer (A : Set G)).relIndex V := fun t ht =>
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le (by simpa using ht))
-      (relIndex_ne_zero_of_finite _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   interval_cases j
   · rw [pow_zero] at hj
     exact Subgroup.relIndex_eq_one.mp hj
@@ -214,12 +179,12 @@ theorem le_pCoreOf_of_mem_famG {T B : Subgroup G} (hT2 : IsPGroup 2 T)
     rw [card_sup_eq_mul hTB hbot, hk, hB9]
     norm_num
   have hf2 : (Nat.card H).factorization 2 = k := by
-    rw [hcard, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd fun h =>
         absurd (Nat.prime_two.dvd_of_dvd_pow h) (by norm_num), add_zero]
   have hf3 : (Nat.card H).factorization 3 = 2 := by
-    rw [hcard, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd fun h =>
         absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num), zero_add]
@@ -274,7 +239,7 @@ theorem le_pCoreOf_of_mem_famG {T B : Subgroup G} (hT2 : IsPGroup 2 T)
     · have hAH : A ≤ H := hAT.trans hTH
       have hr : CFSG.pRank 2 ↥(TS : Subgroup H) = CFSG.pRank 2 ↥T := by
         rw [hTS]
-        exact pRank_congr (Subgroup.subgroupOfEquivOfLe hTH) 2
+        exact AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport (Subgroup.subgroupOfEquivOfLe hTH) 2
       rw [hr, ← hAc]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv
   have hle := le_pCore_of_mem_famG_of_htr TS BS hB9' hTB' hBc' hB3' htr' hV' hA'

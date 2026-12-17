@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationSimpleParam
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
 import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.Transfer.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,52 +79,6 @@ end Statement
 
 section Assembly
 
-theorem eq_one_or_eq_or_eq_mul_of_card_four {G : Type*} [Group G] {F : Subgroup G}
-    (hF4 : Nat.card F = 4) (hF2 : ∀ f ∈ F, f * f = 1) {f₁ f₂ : G} (hf₁ : f₁ ∈ F) (hf₂ : f₂ ∈ F)
-    (h1 : f₁ ≠ 1) (h2 : f₂ ≠ 1) (h12 : f₁ ≠ f₂) :
-    ∀ f ∈ F, f = 1 ∨ f = f₁ ∨ f = f₂ ∨ f = f₁ * f₂ := by
-  classical
-  intro f hf
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hc1, hc2, hc3, hc4⟩ := hcon
-  have hfin : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F
-  have hinv2 : f₂⁻¹ = f₂ := inv_eq_of_mul_eq_one_right (hF2 f₂ hf₂)
-  have e1 : f₁ * f₂ ≠ 1 := fun h => h12 (by
-    have := mul_eq_one_iff_eq_inv.mp h
-    rw [hinv2] at this
-    exact this)
-  have e2 : f₁ * f₂ ≠ f₁ := fun h => h2 (by simpa using h)
-  have e3 : f₁ * f₂ ≠ f₂ := fun h => h1 (by simpa using h)
-  let a : F := ⟨f₁, hf₁⟩
-  let b : F := ⟨f₂, hf₂⟩
-  let c : F := ⟨f₁ * f₂, F.mul_mem hf₁ hf₂⟩
-  let d : F := ⟨f, hf⟩
-  have hS : ({1, a, b, c, d} : Finset F).card = 5 := by
-    have n1 : (1 : F) ∉ ({a, b, c, d} : Finset F) := by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> intro h <;> [exact h1 (congrArg Subtype.val h).symm;
-        exact h2 (congrArg Subtype.val h).symm; exact e1 (congrArg Subtype.val h).symm;
-        exact hc1 (congrArg Subtype.val h).symm]
-    have n2 : a ∉ ({b, c, d} : Finset F) := by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨?_, ?_, ?_⟩ <;> intro h <;> [exact h12 (congrArg Subtype.val h);
-        exact e2 (congrArg Subtype.val h).symm; exact hc2 (congrArg Subtype.val h).symm]
-    have n3 : b ∉ ({c, d} : Finset F) := by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨?_, ?_⟩ <;> intro h <;> [exact e3 (congrArg Subtype.val h).symm;
-        exact hc3 (congrArg Subtype.val h).symm]
-    have n4 : c ∉ ({d} : Finset F) := by
-      simp only [Finset.mem_singleton]
-      intro h
-      exact hc4 (congrArg Subtype.val h).symm
-    rw [Finset.card_insert_of_notMem n1, Finset.card_insert_of_notMem n2,
-      Finset.card_insert_of_notMem n3, Finset.card_insert_of_notMem n4, Finset.card_singleton]
-  have := Finset.card_le_univ ({1, a, b, c, d} : Finset F)
-  rw [hS, ← Nat.card_eq_fintype_card, hF4] at this
-  omega
-
 theorem layerGenerationPairAt_of_toral {t : StatedLieTag} {n p e : ℕ} [Fact p.Prime]
     (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n p e) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ e)
     {x : (Fin (modelUniv t n p e Fact.out).D.rank → ℤ) → GaloisField p e →
@@ -161,7 +116,7 @@ theorem layerGenerationPairAt_of_toral {t : StatedLieTag} {n p e : ℕ} [Fact p.
   have hconj : ∀ f ∈ F, ∃ s ∈ 𝒯, ∀ y : (modelUniv t n p e Fact.out).K,
       f * ψ y * f⁻¹ = ψ (g * s * g⁻¹ * y * (g * s * g⁻¹)⁻¹) := by
     intro f hf
-    rcases eq_one_or_eq_or_eq_mul_of_card_four hF4 hF2 hf₁ hf₂ hf₁1 hf₂1 hf₁₂ f hf with
+    rcases mem_klein_four hF4 hF2 hf₁ hf₂ hf₁1 hf₂1 hf₁₂ f hf with
       rfl | rfl | rfl | rfl
     · exact ⟨1, 𝒯.one_mem, fun y => by simp⟩
     · refine ⟨g⁻¹ * c₁ * g, hg₁, fun y => ?_⟩

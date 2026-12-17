@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GUNormal
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
 public import CFSG.LieType.SeitzGeneration.UnitaryNonsplit
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 

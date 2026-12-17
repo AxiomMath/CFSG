@@ -34,7 +34,7 @@ private theorem not_le_xSub_of_centralizer_le_of_pLayerIn_le
     exact (Nat.coprime_primes hc.ctx.p_prime Nat.prime_three).mpr hp3
   have hWO : W ≤ relPPrimeCore p H := hc.ctx.le_relPPrimeCore_of_le_xSub hL hcop hWX
   obtain ⟨R, hR, hWR⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.exists_isSylowOf_ge_of_isPGroup
+    UniquenessCase.PartTwo.sylowOf_ge
       (p := 3) hWO hWp3
   have hRM : R ≤ M := hR.le.trans (relPPrimeCore_le_M_of_twelveCtx hc.ctx)
   have hR3 : IsPGroup 3 R := hR.isPGroup

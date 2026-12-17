@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.Interfaces
 public import CFSG.Adapters.RankTwoModelTransports
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -25,7 +26,7 @@ theorem repOfHom_isIrreducible {G : Type*} [Monoid G] {L : Subgroup (GLV V)} (π
   rw [CFSG.QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   obtain ⟨-, hlt, hirr⟩ := hL
   refine ⟨?_, fun U hU => ?_⟩
-  · obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hlt
+  · obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 0, fun h => hv (h ▸ Submodule.zero_mem _)⟩⟩
   · have hinv : Invariant L U := fun l hl u hu => by
       obtain ⟨g, hg⟩ := hπ ⟨l, hl⟩

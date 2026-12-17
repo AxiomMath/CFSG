@@ -9,6 +9,10 @@ import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CubicCyclic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,7 +49,7 @@ theorem exists_card_le_pow_mul_card_inf_centralizer {p r : ℕ} [hr : Fact r.Pri
     exact hpr ((Nat.prime_dvd_prime_iff_eq hr.out hp).mp ((ZMod.natCast_eq_zero_iff p r).mp h)).symm
   have hfr : (⁅X, X⁆).subgroupOf X ≤ frattini ↥X := by
     have := ZA628.commutator_pow_le_frattini (f := r) (C := X) hX
-    exact fun x hx => this (mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx)))
+    exact fun x hx => this (mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx)))
   have hker : ∀ a : ↥P, P65N2.actEquiv ρ (inclusion le_rfl a) = 1 →
       (a : G) ∈ centralizer (X : Set G) := by
     intro a h1
@@ -112,25 +116,11 @@ end Bounds
 
 section Normalizers
 
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (w : G) :
-    centralizer ({w} : Set G) ≤ normalizer (zpowers w : Set G) := by
-  have h : centralizer ({w} : Set G) = centralizer (zpowers w : Set G) := by
-    rw [zpowers_eq_closure, centralizer_closure]
-  rw [h]
-  exact centralizer_le_normalizer _
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem normalizer_le_normalizer_inf_centralizer (X : Subgroup G) :
     normalizer (X : Set G) ≤
       normalizer ((X ⊓ centralizer (X : Set G) : Subgroup G) : Set G) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem fun z hz => mem_inf.2 ⟨(mem_normalizer_iff.mp hg z).mp
+  refine mem_normalizer_of_forall_conj_mem fun z hz => mem_inf.2 ⟨(mem_normalizer_iff.mp hg z).mp
     (mem_inf.1 hz).1, mem_centralizer_iff.2 fun h hh => ?_⟩
   have hh' : g⁻¹ * h * g ∈ X := by
     have := (mem_normalizer_iff.mp (inv_mem hg) h).mp hh
@@ -143,8 +133,8 @@ theorem normalizer_le_normalizer_inf_centralizer (X : Subgroup G) :
 theorem normalizer_zpowers_le_rankThreeGamma {r : ℕ} [hr : Fact r.Prime] {A : Subgroup G}
     {y : G} (hyA : y ∈ A) (hyr : y ^ r = 1) (hy1 : y ≠ 1) :
     normalizer (zpowers y : Set G) ≤ rankThreeGamma 1 r A :=
-  CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (zpowers_le.mpr hyA)
-    (CFSG.SectionRank.le_pRank hr.out.one_lt le_rfl (isElemAbelian_zpowers hyr)
+  GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (zpowers_le.mpr hyA)
+    (CFSG.SectionRank.le_pRank hr.out.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyr)
       (by rw [Nat.card_zpowers, orderOf_eq_prime hyr hy1, pow_one]))
 
 theorem rankThreeGamma_le_of_forall_normalizer_zpowers_le {p r : ℕ} [Fact p.Prime]
@@ -213,7 +203,7 @@ variable {r : ℕ} [hr : Fact r.Prime] {E : Subgroup G}
 theorem nonempty_mulAut_mulEquiv_GL_pow (hE : IsElemAbelian r E) {n : ℕ}
     (hEcard : Nat.card E = r ^ n) : Nonempty (MulAut E ≃* GL (Fin n) (ZMod r)) := by
   have : IsMulCommutative E := hE.1
-  obtain ⟨φ⟩ := CFSG.Sporadic.RuSchreier.ru_nonempty_mulEquiv_of_elementary (p := r)
+  obtain ⟨φ⟩ := nonempty_mulEquiv_of_elementary (p := r)
     (fun a b : E => mul_comm' a b) (fun a => Subtype.ext (by simpa using hE.2 a a.2)) hEcard
   exact ⟨(MulAut.congr φ).trans (CFSG.Sporadic.RuSchreier.ruMulAutEquivGL n)⟩
 

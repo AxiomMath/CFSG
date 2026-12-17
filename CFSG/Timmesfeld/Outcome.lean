@@ -19,3 +19,30 @@ open CFSG.Blueprint CFSG.Assembly.LowTwoRank
     NativeSporadic.IsSporadic G .J2
 
 end CFSG.Timmesfeld
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+
+public theorem timmesfeldOutcome_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    (h : Timmesfeld.Outcome X) : Timmesfeld.Outcome Y := by
+  unfold Timmesfeld.Outcome at h ⊢
+  rcases h with ⟨n, f, h1, h2, hL⟩ | ⟨n, f, h1, h2, hL⟩ | ⟨n, f, h1, h2, hL | hL⟩ |
+      ⟨f, h1, hL⟩ | ⟨f, h1, t, ht, hL⟩ | hL | hL | hL
+  · exact Or.inl ⟨n, f, h1, h2, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩
+  · exact Or.inr (Or.inl ⟨n, f, h1, h2, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨n, f, h1, h2,
+      Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e hL)⟩))
+  · exact Or.inr (Or.inr (Or.inl ⟨n, f, h1, h2,
+      Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv e hL)⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨f, h1, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨f, h1, t, ht, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      (CFSG.Blueprint.LieModel.of_mulEquiv e hL))))))
+  · obtain ⟨hL'⟩ := hL
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.symm.trans hL'⟩))))))
+  · obtain ⟨hL'⟩ := hL
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans hL'⟩))))))
+
+end CFSG.RankThree.GF2n.Smith81

@@ -2,14 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.J4NPVerdict.Rep
 public import CFSG.Sporadic.J4.QT2AData
+import CFSG.Init.Data.Char.Basic
 
 public section
 
 namespace CFSG.KC.J4NPV
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.Native CFSG.KC.J4Q CFSG.KC.Loop
-
-theorem vj_char_le (a b : Char) : a ≤ b ↔ a.toNat ≤ b.toNat := Iff.rfl
 
 theorem w5K_eq : ∀ cs : List Char, w5K cs = cs.filterMap fun ch =>
     if 'a' ≤ ch ∧ ch ≤ 'e' then some ((ch.toNat - 'a'.toNat + 1 : Nat) : Int)
@@ -29,7 +28,7 @@ theorem w5K_eq : ∀ cs : List Char, w5K cs = cs.filterMap fun ch =>
     have e101 : ('e' : Char).toNat = 101 := rfl
     have e65 : ('A' : Char).toNat = 65 := rfl
     have e69 : ('E' : Char).toNat = 69 := rfl
-    simp only [vj_char_le, e97, e101, e65, e69]
+    simp only [char_le_iff, e97, e101, e65, e69]
     cases hA : andB (Nat.ble 97 ch.toNat) (Nat.ble ch.toNat 101) with
     | true =>
       obtain ⟨a1, a2⟩ := vj_andB_iff.1 hA

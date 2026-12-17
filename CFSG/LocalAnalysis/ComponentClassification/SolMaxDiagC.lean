@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9E
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36J
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -126,8 +127,8 @@ theorem le_of_conj_mem [Finite X] {N H : Subgroup X} (hN : ⁅N, N⁆ = N) {k : 
     have h1 : q n = q y * q (y⁻¹ * n) := by
       rw [← map_mul, mul_inv_cancel_left]
     rw [h1]
-    exact mul_mem (mem_sup_left ⟨y, hyK, rfl⟩) (mem_sup_right hzc)
-  have hKq : K.map q = ⊤ := eq_top_of_sup_center_of_perfect hNb hsup
+    exact mul_mem (Subgroup.mem_sup_left ⟨y, hyK, rfl⟩) (Subgroup.mem_sup_right hzc)
+  have hKq : K.map q = ⊤ := eq_top_of_sup_center hNb hsup
   intro n hn
   obtain ⟨y, hyK, hyn⟩ : q ⟨n, hn⟩ ∈ K.map q := hKq ▸ mem_top _
   rw [hqdef, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hyn

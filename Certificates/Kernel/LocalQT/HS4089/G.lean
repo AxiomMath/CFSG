@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHSLit
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHSCheckInputs
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import Certificates.Kernel.LocalQT.Base.C4140
 
 set_option maxRecDepth 100000
 
@@ -60,7 +61,7 @@ theorem rep_nodes (j : Nat) (hj : j < 219) : Rep 1100 11 (CFSG.KD.LQT.H4089S.TF 
     exact mulW_eq_pcomp _ _ (by norm_num) (by norm_num)
   have e : hsSLP = slpTabsA hsTa hsTb hsProg := rfl
   rw [e]
-  exact slp_rep (by norm_num) (by norm_num) rep_ta rep_tb CFSG.KD.LQT.H4089S.valid hnd j (by omega)
+  exact slp_rep (by norm_num) (by norm_num) rep_ta rep_tb C4140.valid hnd j (by omega)
 
 theorem rep_ab (l : Nat) (hl : l < 2) :
     Rep 1100 11 (Lab l) ((#[hsTa, hsTb] : Array (Array Nat)).getD l #[]) := by
@@ -123,8 +124,6 @@ theorem hL1 : ∀ l < 4, Rep 1100 11 (L1c l) hsL1[l]! :=
 theorem hL2 : ∀ l < 4, Rep 1100 11 (L2c l) hsL2[l]! :=
   hS L2c hsL2 _ hsL2_eq rfl rfl rfl rfl rep_m2
 
-theorem n_eq' : hsData.n = 1100 := rfl
-
 theorem omega1 : OmegaSpec ptAct hsL1.toArray hsDelta hsOm1 := by
   refine omegaSpec_of_cp (n := 1100) (w := 11) (Lc := L1c) (fun l hl => hL1 l (hlen1 ▸ hl))
     rfl (by decide) ?_ ?_ nodup1
@@ -141,7 +140,7 @@ theorem wit3_1 : Wit3Ok hsData.n ptAct hsL1 hsOm1.lbl.toList b31 q31a q31b := by
   have ia : powS 1100 11 2047 (TF 0) (TF 5) (q31a.m - 1) = TF 6 := Nat.eq_of_beq_eq_true x1i
   have ib : powS 1100 11 2047 (TF 0) (TF 7) (q31b.m - 1) = TF 8 := Nat.eq_of_beq_eq_true y1i
   have iB : powS 1100 11 2047 (TF 0) (TF 3) (b31.m - 1) = TF 4 := Nat.eq_of_beq_eq_true b1i
-  rw [n_eq']
+  rw [C4140.n_eq]
   refine wit3Ok_of_cp (n := 1100) (w := 11) (m := 2047) (idn := TF 0) (len := 4) (Lc := L1c)
     (tb := TF 3) (c₁ := TF 9) (c₂ := TF 10) (by norm_num) (by norm_num) (by rfl) rep_id0 hlen1
     hL1 (by decide) rfl (Nat.eq_of_beq_eq_true b1t) (ne_of_neB b1n) (Nat.eq_of_beq_eq_true b1o)
@@ -159,7 +158,7 @@ theorem wit3_1 : Wit3Ok hsData.n ptAct hsL1 hsOm1.lbl.toList b31 q31a q31b := by
     exact Nat.eq_of_beq_eq_true c1b
 
 theorem witP_1 : WitPOk hsData.n ptAct hsL1 hsOm1.lbl.toList 5 b51 q51 := by
-  rw [n_eq']
+  rw [C4140.n_eq]
   exact witPOk_of_cp (n := 1100) (w := 11) (m := 2047) (idn := TF 0) (len := 4) (Lc := L1c)
     (by norm_num) (by norm_num) (by rfl) rep_id0 hlen1 hL1 (by decide) (Nat.eq_of_beq_eq_true p1t)
     (Nat.eq_of_beq_eq_true x1t) (ne_of_neB p1n) (Nat.eq_of_beq_eq_true p1o) x1l (ne_of_neB p1c)
@@ -180,7 +179,7 @@ theorem wit3_2 : Wit3Ok hsData.n ptAct hsL2 hsOm2.lbl.toList b32 q32a q32b := by
   have ia : powS 1100 11 2047 (TF 0) (TF 14) (q32a.m - 1) = TF 15 := Nat.eq_of_beq_eq_true x2i
   have ib : powS 1100 11 2047 (TF 0) (TF 16) (q32b.m - 1) = TF 17 := Nat.eq_of_beq_eq_true y2i
   have iB : powS 1100 11 2047 (TF 0) (TF 12) (b32.m - 1) = TF 13 := Nat.eq_of_beq_eq_true b2i
-  rw [n_eq']
+  rw [C4140.n_eq]
   refine wit3Ok_of_cp (n := 1100) (w := 11) (m := 2047) (idn := TF 0) (len := 4) (Lc := L2c)
     (tb := TF 12) (c₁ := TF 18) (c₂ := TF 19) (by norm_num) (by norm_num) (by rfl) rep_id0 hlen2
     hL2 (by decide) rfl (Nat.eq_of_beq_eq_true b2t) (ne_of_neB b2n) (Nat.eq_of_beq_eq_true b2o)
@@ -198,7 +197,7 @@ theorem wit3_2 : Wit3Ok hsData.n ptAct hsL2 hsOm2.lbl.toList b32 q32a q32b := by
     exact Nat.eq_of_beq_eq_true c2b
 
 theorem witP_2 : WitPOk hsData.n ptAct hsL2 hsOm2.lbl.toList 7 b72 q72 := by
-  rw [n_eq']
+  rw [C4140.n_eq]
   exact witPOk_of_cp (n := 1100) (w := 11) (m := 2047) (idn := TF 0) (len := 4) (Lc := L2c)
     (by norm_num) (by norm_num) (by rfl) rep_id0 hlen2 hL2 (by decide) (Nat.eq_of_beq_eq_true p2t)
     (Nat.eq_of_beq_eq_true y2t) (ne_of_neB p2n) (Nat.eq_of_beq_eq_true p2o) y2l (ne_of_neB p2c)

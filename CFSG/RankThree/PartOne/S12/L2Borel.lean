@@ -164,7 +164,7 @@ theorem exists_two_subgroup_normalized_by_odd_prime {K : Type} [Group K] {f : �
   obtain ⟨⟨-, hf, -⟩, F, _, _, hcard, ⟨e⟩⟩ := hK
   have h2 : (2 : F) = 0 := by
     have := Fintype.ofFinite F
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, hcard, Nat.cast_pow, Nat.cast_ofNat] at h
     exact (pow_eq_zero_iff (by omega)).mp h
   let ε : PSL(2, F) ≃* K :=

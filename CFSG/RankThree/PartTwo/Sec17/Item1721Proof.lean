@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1724Two
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaS
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem Sec17Y1.exists_normalizer_P (h : Sec17Y1 G A c L Y₀ Y₁ S p P) (h166 
   have hnY : n ∈ Subgroup.normalizer (Y₁ : Set G) := hWS (Subgroup.mem_inf.mpr ⟨hnA, hnS⟩)
   have hPn : P.map (MulAut.conj n).toMonoidHom ∈ scriptQPiStar A (lB A) Y₁ (piOf p) := by
     have := HeadProof.map_conj_mem_scriptQPiStar hnA h.mem_qStar_p
-    rwa [Late.map_conj_eq_of_mem_normalizer hnY] at this
+    rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hnY] at this
   have hY₁3 : ¬ 3 ∣ Nat.card Y₁ := not_three_dvd_of_oPrimeResidualOf_eq_bot' h.mem_y1Star.prop.2
   have h3 : ¬ 3 ∣ Nat.card (oPrimeResidualOf p (delta A (lB A) Y₁)) := fun h3 =>
     hY₁3 (h3.trans (Subgroup.card_dvd_of_le
@@ -60,11 +61,11 @@ theorem Sec17Y1.exists_normalizer_P (h : Sec17Y1 G A c L Y₀ Y₁ S p P) (h166 
     isConjIn_of_not_three_dvd hs.isE27 h146 hbot h.p_prime h3 h.mem_qStar_p hPn
   have hxC : x ∈ Subgroup.centralizer (A : Set G) := pPrimeCoreOf_le 3 _ (Subgroup.mem_inf.mp hx).1
   have hxA : x ∈ Subgroup.normalizer (A : Set G) := Subgroup.centralizer_le_normalizer _ hxC
-  refine ⟨x⁻¹ * n, mul_mem (inv_mem hxA) hnA, inv_mul_mem_normalizer_of_map_conj_eq hxP.symm,
+  refine ⟨x⁻¹ * n, mul_mem (inv_mem hxA) hnA, inv_mul_mem_normalizer_of_map_conjHom_eq hxP.symm,
     fun a ha => ?_⟩
   have hna : n * a * n⁻¹ = g * a * g⁻¹ := by
     have h1 := congrArg (fun σ : MulAut A => ((σ ⟨a, ha⟩ : A) : G)) hn
-    simp only [Sec4.normalizerMonoidHom_apply_coe] at h1
+    simp only [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     exact h1
   have hnaA : n * a * n⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hnA a).mp ha
   have hxna : x⁻¹ * (n * a * n⁻¹) = (n * a * n⁻¹) * x⁻¹ :=

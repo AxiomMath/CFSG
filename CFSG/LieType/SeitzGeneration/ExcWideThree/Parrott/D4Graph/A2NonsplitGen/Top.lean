@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2NonsplitGen.Defs
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2NonsplitGen.Lift
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2NonsplitGen.Roots
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -75,7 +77,7 @@ variable {K : Type} [Field K]
 theorem pow_ringChar_eq_one_of_mem_U2 {g : ↥(adjointGroup Tag.D4 K)}
     (hg : g ∈ spanRoots K rootsU2) : g ^ ringChar K = 1 := by
   obtain ⟨-, -, hab⟩ := rootLists_comm
-  refine pow_eq_one_of_mem_closure ?_ ?_ hg
+  refine pow_eq_one_of_mem_closure_of_pairwise_commute ?_ ?_ hg
   · rintro _ ⟨s, hs, c, rfl⟩ _ ⟨s', hs', c', rfl⟩ -
     obtain ⟨hsr, hsr', hne, hsum⟩ := hab s hs s' hs'
     exact commute_xPar_of_not_isRoot hsr hsr' hne hsum c c'

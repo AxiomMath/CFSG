@@ -138,7 +138,7 @@ private theorem rckJB8910_cent_D4_rootGroup
 theorem charP_two_of_triField {F : Type} [Field F] [Finite F] {σ : F →+* F} {g : ℕ}
     (hF : TriField F σ g) : CharP F 2 := by
   have : Fintype F := Fintype.ofFinite F
-  have h0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+  have h0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   rw [← Nat.card_eq_fintype_card, hF.2.1, ← pow_mul] at h0
   rw [Nat.cast_pow, Nat.cast_ofNat] at h0
   have hg : g * 3 ≠ 0 := by have := hF.1; omega

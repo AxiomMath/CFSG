@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.N143.JTorus
 public import CFSG.RankThree.PartOne.N143.JBlock
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,10 +18,6 @@ open scoped commutatorElement
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem conj_eq_self_of_mem_center {z : X} (hz : z ∈ Subgroup.center X) (g : X) :
-    g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
 
 end Generic
 
@@ -88,14 +86,14 @@ theorem IsPSL3Cover.conjPerm [CharP K 2] [Finite K] (hρ : IsPSL3Cover p A J ρ)
     · intro hs
       have hz : permSL τ * s * (permSL τ)⁻¹ ∈ Subgroup.center (SL3 K) :=
         hρ.ker_central (MonoidHom.mem_ker.2 hs)
-      have h1 := conj_eq_self_of_mem_center hz (permSL τ)⁻¹
+      have h1 := conj_central hz (permSL τ)⁻¹
       have h2 : (permSL τ)⁻¹ * (permSL τ * s * (permSL τ)⁻¹) * ((permSL τ)⁻¹)⁻¹ = s := by group
       rw [h2] at h1
       rw [← h1] at hs
       exact hs
     · intro hs
       have hz : s ∈ Subgroup.center (SL3 K) := hρ.ker_central (MonoidHom.mem_ker.2 hs)
-      rw [conj_eq_self_of_mem_center hz]
+      rw [conj_central hz]
       exact hs
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← hρ.range_eq]
@@ -124,7 +122,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {A J : Subgroup G} {c : G} {K
 theorem IsPSL3Cover.exists_decomp (h : JGood p A c J) (hρ : IsPSL3Cover p A J ρ) {a : G}
     (ha : a ∈ A) : ∃ (i : ℤ) (d : SL3 K), d ∈ Tor p K ∧ a = c ^ i * ρ d := by
   rw [h.A_eq.1] at ha
-  obtain ⟨k, hk, t', ht', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+  obtain ⟨k, hk, t', ht', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun k hk l hl => Sec12Three.mul_comm_of_mem_A h.hyp
       ((Subgroup.zpowers_le).2 h.hyp.c_mem hk) (Tof_le A J hl)) ha
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
@@ -178,7 +176,7 @@ theorem IsPSL3Cover.mem_inf_centralizer_single (hp : p.Prime) (hρ : IsPSL3Cover
 theorem IsPSL3Cover.inf_centralizer_tNon (hp : p.Prime) (hρ : IsPSL3Cover p A J ρ) {ζ : Kˣ}
     (hζ : IsZeta p ζ) :
     J ⊓ Subgroup.centralizer ({ρ (tNon ζ 2)} : Set G) = (Zc (K := K) ζ).map ρ := by
-  have hpow : (tNon ζ 2 : SL3 K) ^ p = 1 := Tor_pow_eq_one (KFOUT3.tNon_mem hζ 2)
+  have hpow : (tNon ζ 2 : SL3 K) ^ p = 1 := KFOUT3.Tor_pow_eq_one (KFOUT3.tNon_mem hζ 2)
   ext x
   exact (hρ.mem_inf_centralizer_single hp hpow).trans Subgroup.mem_map.symm
 
@@ -233,19 +231,5 @@ theorem normalizerMonoidHom_pow_eq_one {A : Subgroup G} {x : G}
   exact h a a.2
 
 end Weyl
-
-theorem swap01_two : (Equiv.swap (0 : Fin 3) 1) 2 = 2 := by decide
-
-theorem three_le_of_dvd_pred {p f : ℕ} (h5 : 5 ≤ p) (hf1 : 1 ≤ f) (hf : p ∣ 2 ^ f - 1) :
-    3 ≤ f := by
-  by_contra hlt
-  have hf12 : f = 1 ∨ f = 2 := by omega
-  rcases hf12 with rfl | rfl
-  · have := Nat.le_of_dvd (by norm_num) hf
-    norm_num at this
-    omega
-  · have := Nat.le_of_dvd (by norm_num) hf
-    norm_num at this
-    omega
 
 end CFSG.RankThree.PartOne.N143

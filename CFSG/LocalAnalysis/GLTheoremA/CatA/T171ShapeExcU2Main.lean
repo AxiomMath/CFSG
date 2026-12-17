@@ -24,7 +24,7 @@ theorem exit_of_indAut {G : Type} [Group G] [Finite G] {p : ℕ} {L J A : Subgro
       Nat.card (PSimple p J) = 360) :
     InnDiagOn p (Subgroup.zpowers b) J := by
   have hqJ : CFSG.IsQuasisimple (PQuot p J) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open
+    Quasithin.B1Red.isQuasisimple_of_open
       (isQuasisimple_pQuot_of_glaPComponent hS.prime hS.pcomp)
   rcases hMI with hMI | h360
   · rcases hS.chevJ with hon | hamb

@@ -43,14 +43,14 @@ theorem Setting146.u1_case2 (S : Setting146 G T M) (c23 : Conc14623 T M) {K : Su
   have huG : u ∈ mcOf T := S.mem_mcOf_of_mem_conjClosure hG huU
   set Kt := conjSub t K with hKt_def
   have hKt : Kt ∈ cComp (mcOf T) := map_conj_mem_cComp hK (hTH htT)
-  have hKtK : Kt ≠ K := fun h => htn (A38.map_conj_eq_iff.mp h)
+  have hKtK : Kt ≠ K := fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   have hcomps : ∀ L ∈ cComp (mcOf T), L = K ∨ L = Kt := fun L hL =>
     cComp_eq_of_le_sup hL hK hKt
       (hper ▸ le_perfectCore_of_perfect (le_of_mem_cComp hL) (perfect_of_mem_cComp hL))
   have hswap : ∀ b ∈ mcOf T, b ∉ Subgroup.normalizer (K : Set G) → conjSub b K = Kt := by
     intro b hb hbn
     rcases hcomps _ (map_conj_mem_cComp hK hb) with h | h
-    · exact absurd (mem_normalizer_of_conjSub_eq h) hbn
+    · exact absurd (SBc13.mem_normalizer_of_conjSub_eq_self h) hbn
     · exact h
   have hswap2 : ∀ b ∈ mcOf T, b ∉ Subgroup.normalizer (K : Set G) → conjSub b Kt = K := by
     intro b hb hbn
@@ -74,7 +74,7 @@ theorem Setting146.u1_case2 (S : Setting146 G T M) (c23 : Conc14623 T M) {K : Su
         tildeOf Zz ⁅uOfL22 T M, K⁆ := secMk_mem_secImg huK
     have hbu : b * u * b⁻¹ ∈ ⁅uOfL22 T M, Kt⁆ := by
       have h2 : b * u * b⁻¹ ∈ conjSub b ⁅uOfL22 T M, K⁆ := mul_mem_conjSub huK
-      rwa [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer hbU, hswap b hb hbn] at h2
+      rwa [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbU, hswap b hb hbn] at h2
     have h3 : secMk (Subgroup.normalizer (Zz : Set G)) Zz ⟨u, huN⟩ =
         secMk (Subgroup.normalizer (Zz : Set G)) Zz ⟨b * u * b⁻¹, hbuN⟩ := by
       refine secMk_eq_secMk_iff.mpr ?_
@@ -112,7 +112,7 @@ theorem Setting146.u1_case2 (S : Setting146 G T M) (c23 : Conc14623 T M) {K : Su
       simpa using this
     · left
       refine ⟨⟨T.mul_mem hb htT, ?_⟩, fun h => hbn h.2⟩
-      exact mem_normalizer_of_conjSub_eq (by rw [conjSub_mul]; exact hswap2 b (hTH hb) hbn)
+      exact SBc13.mem_normalizer_of_conjSub_eq_self (by rw [conjSub_mul]; exact hswap2 b (hTH hb) hbn)
   refine ⟨?_, h2⟩
   set H₂ := centralizerMod Zz (mcOf T) (Subgroup.zpowers u) with hH₂
   set H₁ : Subgroup G := mcOf T ⊓ Subgroup.normalizer (K : Set G) with hH₁
@@ -138,7 +138,7 @@ theorem Setting146.u1_case2 (S : Setting146 G T M) (c23 : Conc14623 T M) {K : Su
     by_cases hhn : h ∈ Subgroup.normalizer (K : Set G)
     · exact ⟨h, ⟨hh, hhn⟩, 1, T.one_mem, by simp⟩
     · refine ⟨h * t, ⟨(mcOf T).mul_mem hh (hTH htT), ?_⟩, t⁻¹, T.inv_mem htT, by group⟩
-      exact mem_normalizer_of_conjSub_eq (by rw [conjSub_mul]; exact hswap2 h hh hhn)
+      exact SBc13.mem_normalizer_of_conjSub_eq_self (by rw [conjSub_mul]; exact hswap2 h hh hhn)
   have hodd₂ : ¬ 2 ∣ (tZero T u).relIndex H₂ := by
     rw [hT₀H₂eq]
     exact not_two_dvd_relIndex_inf_of_forall_mul hH₁H hH₂H₁ hTH₂ hmul hTsyl.2.2

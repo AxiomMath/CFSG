@@ -1,8 +1,14 @@
 module
 
-public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Prod
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Sym.Sym2.Init
+public import Mathlib.Data.ZMod.QuotientGroup
+public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -57,7 +63,7 @@ theorem conj_component {K₁ K₂ : Subgroup Γ} (hKn : (K₁ ⊔ K₂).Normal)
   have hn₁ := hnormal K₁ hNK₁
   have hn₂ := hnormal K₂ hNK₂
   have hdec : ∀ c ∈ K₁ ⊔ K₂, ∃ x ∈ K₁, ∃ y ∈ K₂, x * y = c := fun c hc' =>
-    exists_mul_of_mem_sup hc hc'
+    mem_sup_of_comm hc hc'
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((L ⊓ K₁).subgroupOf L) with h₁' | h₁'
   swap
   ·

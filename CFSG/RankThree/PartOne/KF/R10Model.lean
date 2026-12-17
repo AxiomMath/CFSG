@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartOne.KF.SpQuad
 public import CFSG.RankThree.PartOne.KF.Z2S4Mod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -187,7 +191,7 @@ theorem exists_realizer10 (hpq : p ∣ Nat.card K + 1) (γ : W10) :
     | mul x y _ _ hx hy =>
       have := R.mul_mem hx hy
       simpa using this
-  rcases cases_zmod_two e with rfl | rfl
+  rcases zmodTwo_cases e with rfl | rfl
   · exact h1
   · have h2 : (Multiplicative.ofAdd (1 : ZMod 2), σ) ∈ R := by
       have := R.mul_mem hinv h1
@@ -289,35 +293,6 @@ end Counting
 
 section Normalizer
 
-theorem mem_normalizer_subgroupOf_iff10 {Γ : Type*} [Group Γ] {M T : Subgroup Γ} (hTM : T ≤ M)
-    (m : ↥M) : m ∈ Subgroup.normalizer ((T.subgroupOf M : Subgroup ↥M) : Set ↥M) ↔
-      (∀ x ∈ T, (m : Γ) * x * (m : Γ)⁻¹ ∈ T) ∧ (∀ x ∈ T, (m : Γ)⁻¹ * x * (m : Γ) ∈ T) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h
-    refine ⟨fun x hx => ?_, fun x hx => ?_⟩
-    · exact (h ⟨x, hTM hx⟩).mp hx
-    · have h1 : (⟨(m : Γ)⁻¹ * x * (m : Γ), M.mul_mem (M.mul_mem
-          (M.inv_mem m.2) (hTM hx)) m.2⟩ : ↥M) ∈ T.subgroupOf M ↔ _ := h _
-      have h2 : m * ⟨(m : Γ)⁻¹ * x * (m : Γ), M.mul_mem (M.mul_mem
-          (M.inv_mem m.2) (hTM hx)) m.2⟩ * m⁻¹ = ⟨x, hTM hx⟩ := by
-        apply Subtype.ext
-        show (m : Γ) * ((m : Γ)⁻¹ * x * (m : Γ)) * (m : Γ)⁻¹ = x
-        group
-      rw [h2] at h1
-      exact h1.mpr hx
-  · rintro ⟨h1, h2⟩ y
-    constructor
-    · intro hy
-      exact h1 _ hy
-    · intro hy
-      have h4 := h2 ((m * y * m⁻¹ : ↥M) : Γ) hy
-      have h3 : (m : Γ)⁻¹ * ((m * y * m⁻¹ : ↥M) : Γ) * (m : Γ) = (y : Γ) := by
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-        group
-      rw [h3] at h4
-      exact h4
-
 theorem realizes10_inv {γ : W10} {g : QV K (Fin 3) ≃ₗ[K] QV K (Fin 3)}
     (h : Realizes10 p γ g) (v : torusVec p 4 (Qext K)) :
     g⁻¹ * emb10 v * g = emb10 (act10 γ⁻¹ v) := by
@@ -386,7 +361,7 @@ theorem exists_w10ctx (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card K + 1
     refine ⟨gM, hg, Subgroup.mem_top _, ?_⟩
     refine MulEquiv.ext fun t => ?_
     obtain ⟨v, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     apply Subtype.ext
     exact hr v
@@ -399,7 +374,7 @@ theorem exists_w10ctx (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card K + 1
     have hψ : ∀ d, (m : QV K (Fin 3) ≃ₗ[K] QV K (Fin 3)) * emb10 d *
         (m : QV K (Fin 3) ≃ₗ[K] QV K (Fin 3))⁻¹ = emb10 (ψ d) := by
       intro d
-      have h1 := SymCtx.congr_apply_tor tor ψ d
+      have h1 := congr_apply_mk tor ψ d
       rw [hcongr] at h1
       exact congrArg (fun x : ↥(T.subgroupOf (M10 K)) =>
         ((x : ↥(M10 K)) : QV K (Fin 3) ≃ₗ[K] QV K (Fin 3))) h1

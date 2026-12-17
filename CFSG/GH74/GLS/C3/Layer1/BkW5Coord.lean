@@ -46,20 +46,14 @@ abbrev Wc (x : G) : Subgroup ↥(centralizer ({x} : Set G)) := pPrimeCore 2 ↥(
 omit [Finite G] in
 theorem mem_Wc {c : ↥(centralizer ({x} : Set G))} :
     c ∈ Wc x ↔ (c : G) ∈ pPrimeCoreOf 2 (centralizer ({x} : Set G)) := by
-  rw [Setup91.mem_pPrimeCoreOf_iff]
+  rw [Bg.Iii2.mem_pPrimeCoreOf_iff]
   exact ⟨fun hc => ⟨c.2, hc⟩, fun ⟨_, hc⟩ => hc⟩
 
 theorem W_odd (x : G) : Odd (Nat.card ↥(pPrimeCoreOf 2 (centralizer ({x} : Set G)))) :=
-  TwoThin.card_pPrimeCoreOf_odd _
-
-omit [Finite G] in
-theorem W_norm {c w : G} (hc : c ∈ centralizer ({x} : Set G))
-    (hw : w ∈ pPrimeCoreOf 2 (centralizer ({x} : Set G))) :
-    c * w * c⁻¹ ∈ pPrimeCoreOf 2 (centralizer ({x} : Set G)) :=
-  TwoThin.pPrimeCoreOf_normalized _ hc hw
+  Stage2.Signalizer.L52Two.odd_card_O _
 
 theorem W_orderOf_odd {w : G} (hw : w ∈ pPrimeCoreOf 2 (centralizer ({x} : Set G))) :
-    Odd (orderOf w) := odd_orderOf_of_mem_pPrimeCoreOf hw
+    Odd (orderOf w) := LU.Local.odd_orderOf_pPrimeCoreOf hw
 
 section Odd
 
@@ -249,7 +243,7 @@ theorem CxK_le_Q_W {c : G} (hc : c ∈ CxK x K) :
   have hb2 : b = 2 := by
     rw [hb, hX₀card] at hcard
     have h1 := congrArg (fun n => n.factorization 2) hcard
-    rw [Nat.factorization_mul (Nat.card_pos).ne' (by positivity), Finsupp.add_apply,
+    rw [Nat.factorization_mul (Nat.card_pos).ne' (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by
         rintro ⟨c', hc'⟩
@@ -272,8 +266,8 @@ theorem CxK_le_Q_W {c : G} (hc : c ∈ CxK x K) :
   exact mem_Wc.1 h1
 
 theorem WK_le_W : pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 (centralizer ({x} : Set G)) := by
-  refine Setup91.le_pPrimeCoreOf_of_normalized ((TwoThin.pPrimeCoreOf_le K).trans h.K_le_C) ?_
-    (TwoThin.card_pPrimeCoreOf_odd K)
+  refine Setup91.le_pPrimeCoreOf_of_normalized ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K).trans h.K_le_C) ?_
+    (Stage2.Signalizer.L52Two.odd_card_O K)
   intro c hc w hw
   exact U1a.mem_normalizer_pPrimeCoreOf h.normalInC hc |> fun hn =>
     (Subgroup.mem_normalizer_iff.1 hn w).1 hw
@@ -329,7 +323,7 @@ theorem exists_coord0 :
   have hQ'n : Q'.Normal := hQ'ker ▸ MonoidHom.normal_ker ψt
   let Φ : kBar K →* Ct x := QuotientGroup.lift (pPrimeCore 2 ↥K)
     ((piC x).comp (Subgroup.inclusion h.K_le_C)) (fun k hk => by
-      have hk' : (k : G) ∈ pPrimeCoreOf 2 K := Setup91.mem_pPrimeCoreOf_iff.2 ⟨k.2, hk⟩
+      have hk' : (k : G) ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨k.2, hk⟩
       exact piC_eq_one_iff.2 (mem_Wc.2 (WK_le_W h hk')))
   have hΦ : ∀ k : ↥K, Φ (QuotientGroup.mk k) = piC x ⟨k, h.K_le_C k.2⟩ := fun k => rfl
   have hΦinj : Function.Injective Φ := by
@@ -555,7 +549,7 @@ theorem co_K_snd
     ((Fgrp 5).subtype.comp (co.comp (Subgroup.inclusion h.K_le_C)))
   have hφ₀ : ∀ k : ↥K, φ₀ k = ((co ⟨k, h.K_le_C k.2⟩ : Fgrp 5) : Amb 5).2 := fun k => rfl
   let φ : kBar K →* Perm (Fin 4) := QuotientGroup.lift (pPrimeCore 2 ↥K) φ₀ (fun k hk => by
-    have hk' : (k : G) ∈ pPrimeCoreOf 2 K := Setup91.mem_pPrimeCoreOf_iff.2 ⟨k.2, hk⟩
+    have hk' : (k : G) ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨k.2, hk⟩
     have h1 : co ⟨k, h.K_le_C k.2⟩ = 1 := (hker _).2 (mem_Wc.2 (WK_le_W h hk'))
     exact (MonoidHom.mem_ker).2 (by rw [hφ₀, h1]; rfl))
   have hV : ∀ z : kBar K, φ z ∈ V4l := by
@@ -616,7 +610,7 @@ theorem co_K_onto
   obtain ⟨e5⟩ := h.kbar
   let Φ : kBar K →* ↥(Fgrp 5) := QuotientGroup.lift (pPrimeCore 2 ↥K)
     (co.comp (Subgroup.inclusion h.K_le_C)) (fun k hk => by
-      have hk' : (k : G) ∈ pPrimeCoreOf 2 K := Setup91.mem_pPrimeCoreOf_iff.2 ⟨k.2, hk⟩
+      have hk' : (k : G) ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨k.2, hk⟩
       exact (MonoidHom.mem_ker).2 ((hker _).2 (mem_Wc.2 (WK_le_W h hk'))))
   have hΦ : ∀ k : ↥K, Φ (QuotientGroup.mk k) = co ⟨k, h.K_le_C k.2⟩ := fun k => rfl
   have hΦinj : Function.Injective Φ := by

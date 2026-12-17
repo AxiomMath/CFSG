@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,16 +46,6 @@ theorem closure_le_normalizer [Finite G] {S T : Set G}
       exact mul_left_cancel (mul_right_cancel e)
     rwa [← this]
 
-theorem closure_comm {S : Set G} (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ x ∈ closure S, ∀ y ∈ closure S, x * y = y * x := by
-  have h1 : closure S ≤ centralizer S :=
-    (closure_le _).2 fun a ha => mem_centralizer_iff.2 fun b hb => hc b hb a ha
-  have h2 : closure S ≤ centralizer (closure S : Set G) :=
-    (closure_le _).2 fun a ha => mem_centralizer_iff.2 fun b hb =>
-      (mem_centralizer_iff.1 (h1 hb) a ha).symm
-  intro x hx y hy
-  exact mem_centralizer_iff.1 (h2 hy) x hx
-
 theorem closure_sq {S : Set G} (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
     (hs : ∀ a ∈ S, a * a = 1) : ∀ x ∈ closure S, x ^ 2 = 1 := by
   intro x hx
@@ -58,16 +53,12 @@ theorem closure_sq {S : Set G} (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
   | mem x hx => rw [sq]; exact hs x hx
   | one => simp
   | mul x y hx hy ihx ihy =>
-    rw [(Commute.mul_pow (closure_comm hc x hx y hy) 2), ihx, ihy, one_mul]
+    rw [(Commute.mul_pow (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hc x hx y hy) 2), ihx, ihy, one_mul]
   | inv x _ ih => rw [inv_pow, ih, inv_one]
-
-theorem isElemAbelian_closure {S : Set G} (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
-    (hs : ∀ a ∈ S, a * a = 1) : IsElemAbelian 2 (closure S) :=
-  ⟨⟨⟨fun u v => Subtype.ext (closure_comm hc _ u.2 _ v.2)⟩⟩, closure_sq hc hs⟩
 
 theorem isE_closure {S : Set G} {n : ℕ} (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
     (hs : ∀ a ∈ S, a * a = 1) (hn : Nat.card (closure S) = 2 ^ n) : IsE n ↥(closure S) := by
-  refine ⟨⟨⟨⟨fun u v => Subtype.ext (Subtype.ext (closure_comm hc _ u.1.2 _ v.1.2))⟩⟩,
+  refine ⟨⟨⟨⟨fun u v => Subtype.ext (Subtype.ext (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hc _ u.1.2 _ v.1.2))⟩⟩,
     fun x _ => ?_⟩, hn⟩
   apply Subtype.ext
   simpa using closure_sq hc hs _ x.2
@@ -85,16 +76,6 @@ theorem conjSub_eq_self {H : Subgroup G} {x : G} (hx : x ∈ normalizer (H : Set
     have e : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
     rwa [e]
 
-theorem conjSub_mul' (a b : G) (H : Subgroup G) :
-    conjSub (a * b) H = conjSub a (conjSub b H) := by
-  ext y
-  simp only [conjSub, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨b * h * b⁻¹, ⟨h, hh, rfl⟩, by group⟩
-  · rintro ⟨_, ⟨h, hh, rfl⟩, rfl⟩
-    exact ⟨h, hh, by group⟩
-
 theorem card_mul_card_normIn_le [Finite G] {T H : Subgroup G} {k : ℕ} (c : Fin k → G)
     (hc : ∀ i, c i ∈ T) (hd : ∀ i j, conjSub (c i) H = conjSub (c j) H → i = j) :
     k * Nat.card (normIn T H) ≤ Nat.card T := by
@@ -109,7 +90,7 @@ theorem card_mul_card_normIn_le [Finite G] {T H : Subgroup G} {k : ℕ} (c : Fin
     apply hd
     calc conjSub (c i) H = conjSub (c i) (conjSub ((c i)⁻¹ * c j) H) := by
           rw [conjSub_eq_self hn]
-      _ = conjSub (c j) H := by rw [← conjSub_mul', mul_inv_cancel_left]
+      _ = conjSub (c j) H := by rw [← OddStandard.HigherRank.YamadaG23.y7c_conjSub_mul, mul_inv_cancel_left]
   have hk : k ≤ N.index := by
     have := Nat.card_le_card_of_injective _ hinj
     rwa [Nat.card_eq_fintype_card, Fintype.card_fin, ← Subgroup.index_eq_card] at this
@@ -485,11 +466,6 @@ theorem no_complement [Finite G] {S F : Subgroup G} (hFS : F ≤ S)
 
 @[expose] def evec {n : ℕ} (j : Fin n) : Fin n → ZMod 2 := fun i => if j = i then 1 else 0
 
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · left; rfl
-  · right; rfl
-
 theorem mulVec_evec {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 2)) (j : Fin n) :
     M *ᵥ evec j = fun i => M i j := by
   funext i
@@ -598,15 +574,6 @@ theorem exists_glHom [Finite G] {n : ℕ} {N F : Subgroup G} (E : (Fin n → ZMo
     · simp [h']
     · simp [h', Ne.symm h']
 
-theorem pow_val_add {x : G} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
-    simp [show ZMod.val (1 : ZMod 2) = 1 from rfl, show (1 : ZMod 2) + 1 = 0 from rfl, hx]
-
-theorem zmod2_add_self {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 := by
-  funext i
-  rcases zmod2_cases (v i) with h | h <;> simp [h]; rfl
-
 theorem basis_of_E [Finite G] {n : ℕ} (f : Fin n → G) (E : (Fin n → ZMod 2) → G)
     (hadd : ∀ v w, E (v + w) = E v * E w) (hmem : ∀ v, E v ∈ closure (Set.range f))
     (he : ∀ j, E (evec j) = f j) (hcard : Nat.card (closure (Set.range f)) = 2 ^ n) :
@@ -625,7 +592,7 @@ theorem basis_of_E [Finite G] {n : ℕ} (f : Fin n → G) (E : (Fin n → ZMod 2
     | inv x _ hx =>
       obtain ⟨v, rfl⟩ := hx
       refine ⟨v, (inv_eq_of_mul_eq_one_right ?_).symm⟩
-      rw [← hadd, zmod2_add_self, hom_zero hadd]
+      rw [← hadd, inv_add_self_fin, hom_zero hadd]
   refine ⟨?_, hsurj⟩
   let E' : (Fin n → ZMod 2) → ↥(closure (Set.range f)) := fun v => ⟨E v, hmem v⟩
   have hE' : Function.Surjective E' := fun y => by
@@ -641,7 +608,7 @@ theorem basis_of_E [Finite G] {n : ℕ} (f : Fin n → G) (E : (Fin n → ZMod 2
 
 theorem vecE_add {f : Fin 3 → G} (hcomm : ∀ i j, f i * f j = f j * f i)
     (hsq : ∀ i, f i * f i = 1) (v w : Fin 3 → ZMod 2) : vecE f (v + w) = vecE f v * vecE f w := by
-  simp only [vecE, Pi.add_apply, pow_val_add (hsq _)]
+  simp only [vecE, Pi.add_apply, Quasithin.A312S.pow_val_add_of_mul_self (hsq _)]
   have c : ∀ i j (a b : ℕ), Commute (f i ^ a) (f j ^ b) := fun i j a b =>
     (show Commute (f i) (f j) from hcomm i j).pow_pow a b
   rw [(c 0 1 _ _).mul_mul_mul_comm, ((c 0 2 _ _).mul_left (c 1 2 _ _)).mul_mul_mul_comm]
@@ -653,10 +620,6 @@ theorem vecE_mem (f : Fin 3 → G) (v : Fin 3 → ZMod 2) : vecE f v ∈ closure
 
 theorem vecE_evec (f : Fin 3 → G) (j : Fin 3) : vecE f (evec j) = f j := by
   fin_cases j <;> simp [vecE, evec, show ZMod.val (1 : ZMod 2) = 1 from rfl]
-
-theorem card_GL3 : Nat.card (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_three]
-  rfl
 
 theorem secProp_gl3 [Finite G] {T F : Subgroup G} (f : Fin 3 → G)
     (hcomm : ∀ i j, f i * f j = f j * f i) (hsq : ∀ i, f i * f i = 1)
@@ -693,11 +656,11 @@ theorem secProp_gl3 [Finite G] {T F : Subgroup G} (f : Fin 3 → G)
     rintro ⟨M, t, rfl⟩
     exact ⟨⟨φ t, t, rfl⟩, rfl⟩
   have h2 := Nat.card_le_card_of_surjective r hr
-  have h3 : Nat.card φ.range ≤ 168 := card_GL3 ▸ Subgroup.card_le_card_group _
-  have hrange : φ.range = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [card_GL3]; omega)
+  have h3 : Nat.card φ.range ≤ 168 := card_GL_three_two ▸ Subgroup.card_le_card_group _
+  have hrange : φ.range = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [card_GL_three_two]; omega)
   have hφs : Function.Surjective φ := MonoidHom.range_eq_top.1 hrange
   have hidx : φ.ker.index = 168 := by
-    rw [Subgroup.index_eq_card, ← card_GL3]
+    rw [Subgroup.index_eq_card, ← card_GL_three_two]
     exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv
   have hck : Nat.card φ.ker = 8 := by
     have h := Subgroup.card_mul_index φ.ker
@@ -707,7 +670,7 @@ theorem secProp_gl3 [Finite G] {T F : Subgroup G} (f : Fin 3 → G)
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact hcomm i j
   have hle : (closure (Set.range f)).subgroupOf T ≤ φ.ker := fun x hx =>
-    (hker x).2 fun y hy => closure_comm hc' _ (mem_subgroupOf.1 hx) _ hy
+    (hker x).2 fun y hy => GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hc' _ (mem_subgroupOf.1 hx) _ hy
   have hcF : Nat.card ((closure (Set.range f)).subgroupOf T) = 8 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFT).toEquiv).trans hF8
   have heq : (closure (Set.range f)).subgroupOf T = φ.ker :=

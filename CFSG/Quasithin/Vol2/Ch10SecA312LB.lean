@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312LA
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.Quasithin.Vol2.Ch10.A312LF
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6
 open CFSG.QuasithinUnique.Vol2Native.A312L (exists_finset_card_four isParabolic2_top_map_equiv
-  map_map_symm perfectCoreMapEquiv)
+  perfectCoreMapEquiv)
 
 noncomputable def modO2MapEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
     (f : X →* Y) (hf : Function.Injective f) (Q : Subgroup X) :
@@ -28,7 +30,7 @@ theorem transport {G : Type} [Group G] [Finite G] {L P : Subgroup G} {X : Type} 
     (A312.isParabolic2_top_iff L _).2 (by rw [hmap]; exact hP)
   refine ⟨isParabolic2_top_map_equiv e hpar, fun htop => hPL ?_, ?_⟩
   · have h1 := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at h1
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at h1
     rw [← hmap, h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   · rw [← hmap] at hn
     exact IsPSL.of_mulEquiv ((modO2MapEquiv _ L.subtype_injective _).symm.trans
@@ -102,7 +104,7 @@ theorem dvd_of_isPSL3 {G : Type} [Group G] [Finite G] {L P : Subgroup G} {f : �
   obtain ⟨hQ, hQtop, hn'⟩ := transport (e.trans (statedSLEquivProjectiveSL 3 K)) hP hPL hn
   obtain ⟨Py, hPy⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
   have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-    hPy ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Py
+    hPy ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Py
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact dvd_of_leviField hT₀ (linear_three_residual_of_cover ⟨f, hcard⟩ (proj 3 K)
     (proj_surjective 3 K) (ker_proj 3 K).le) (leviField_linear3 hcard (proj 3 K)
@@ -117,7 +119,7 @@ theorem dvd_of_isSL3 {G : Type} [Group G] [Finite G] {L P : Subgroup G} {f : ℕ
     hP hPL hn
   obtain ⟨Py, hPy⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
   have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-    hPy ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Py
+    hPy ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Py
   have hres := linear_three_residual_of_cover ⟨f, hcard⟩ (MonoidHom.id _)
     Function.surjective_id (by rw [MonoidHom.ker_id]; exact bot_le)
   rw [Subgroup.map_id] at hres
@@ -165,7 +167,7 @@ theorem dvd_of_isPSp4 {G : Type} [Group G] [Finite G] {L P : Subgroup G} {f : �
   obtain ⟨hQ, hQtop, hn'⟩ := transport e hP hPL hn
   obtain ⟨Py, hPy⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hPy ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Py
+    hPy ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Py
   exact dvd_of_leviField hU (symplectic_two_residualOvergroupsAt ⟨f, hcard⟩)
     (leviField_sp4 hcard hf2) hQ hQtop hn'
 

@@ -20,6 +20,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -64,16 +65,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-/-- An involution does not lie in an odd-order subgroup. -/
-private theorem involution_not_mem_of_odd_card
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (hHodd : Odd (Nat.card H)) {t : G}
-    (ht : IsInvolution t) : t ∉ H := by
-  intro htH
-  have hdvd : orderOf t ∣ Nat.card H := Subgroup.orderOf_dvd_natCard H htH
-  have hord2 : orderOf t = 2 := orderOf_eq_prime ht.2 ht.1
-  exact hHodd.not_two_dvd_nat (by simpa [hord2] using hdvd)
 
 /-- An element of a group with centerless central quotient is central as
 soon as all its commutators with the group are central. -/

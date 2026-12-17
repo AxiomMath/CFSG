@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Alternating.Multipliers.Small
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,25 +14,6 @@ open scoped commutatorElement
 section Comm
 
 variable {P : Type*} [Group P]
-
-theorem commutatorElement_mul_mul_central {a b z w : P} (hz : z ∈ center P)
-    (hw : w ∈ center P) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ x : P, z * x * z⁻¹ = x := fun x => by
-    rw [← mem_center_iff.1 hz x, mul_inv_cancel_right]
-  have hw' : ∀ x : P, w * x * w⁻¹ = x := fun x => by
-    rw [← mem_center_iff.1 hw x, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [hz']; group
-    _ = ⁅a, b⁆ := by rw [hw', commutatorElement_def]
-
-theorem commutatorElement_inv_right_of_mem_center {w c : P} (h : ⁅w, c⁆ ∈ center P) :
-    ⁅w, c⁻¹⁆ = ⁅w, c⁆⁻¹ := by
-  have h' : ⁅c, w⁆ ∈ center P := by
-    rw [← commutatorElement_inv]
-    exact inv_mem h
-  rw [commutatorElement_inv_right, mem_center_iff.1 h' c⁻¹, inv_mul_cancel_right,
-    commutatorElement_inv]
 
 end Comm
 
@@ -53,7 +36,7 @@ theorem commute_of_inverts {π : P →* Q} (hK : π.ker ≤ center P) (hodd : Od
   have hαk : α k = k⁻¹ := by
     have e₁ : α w = w * (w⁻¹ * α w) := by group
     have e₂ : α c = c⁻¹ * (c * α c) := by group
-    rw [hk, map_commutatorElement, e₁, e₂, commutatorElement_mul_mul_central (hK hz₁) (hK hz₂),
+    rw [hk, map_commutatorElement, e₁, e₂, commutatorElement_mul_center (hK hz₁) (hK hz₂),
       commutatorElement_inv_right_of_mem_center (hK hkK)]
   have hkk : k * k = 1 := by
     have h := hαK k hkK
@@ -70,20 +53,6 @@ theorem commute_of_inverts {π : P →* Q} (hK : π.ker ≤ center P) (hodd : Od
   rw [orderOf_eq_one_iff] at h1
   rw [← commutatorElement_eq_one_iff_commute]
   exact h1
-
-open scoped IsMulCommutative in
-theorem pow_index_eq_one_of_isPerfect (hP : commutator P = ⊤) (H : Subgroup P)
-    [IsMulCommutative H] {z : P} (hz : z ∈ center P) : z ^ H.index = 1 := by
-  have key : ∀ (k : ℕ) (g₀ : P), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ _
-    rw [mul_assoc, ← mem_center_iff.1 (pow_mem hz k) g₀, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h := MonoidHom.transfer_eq_pow (MonoidHom.id H) z key
-  have h1 : MonoidHom.transfer (MonoidHom.id H) z = 1 := by
-    have hle := Group.Abelianization.commutator_le_ker (MonoidHom.transfer (MonoidHom.id H))
-    rw [hP] at hle
-    exact hle (mem_top z)
-  rw [h1, MonoidHom.id_apply] at h
-  exact (congrArg Subtype.val h).symm
 
 end Core
 

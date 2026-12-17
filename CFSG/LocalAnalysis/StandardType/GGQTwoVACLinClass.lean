@@ -11,6 +11,12 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfBlockPerm
 public import CFSG.Mathlib.GroupTheory.ConjCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGE0ShapeConjAux
 public import CFSG.GroupTheory.InvolutionPair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.RingTheory.ZMod.Torsion
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -194,7 +200,7 @@ theorem root_mul_basis_one :
     rw [← Algebra.leftMulMatrix_eq_repr_mul (rootPB phi3).basis (AdjoinRoot.root phi3) b (aDim 1)]
     rfl
   rw [hroot, rootMat_apply]
-  simp only [map_add, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.single_apply]
+  simp only [map_add, Module.Basis.repr_self, add_apply, Finsupp.single_apply]
   rcases fin_two_cases b with rfl | rfl <;> simp [aDim]
 
 theorem frameCoords_pair_zero (n : ℕ) (i : Fin (R n)) :
@@ -225,46 +231,13 @@ theorem frameCoords_rest (n : ℕ) (j : Fin (Q n)) :
     · have hjj : j' ≠ j := fun hh => hε (by rw [h, hh])
       simp [frameCoords_apply, h, Pi.single_apply, hjj, hy]
 
-theorem transvection_self_mul {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) *
-      SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, show (1 : F2) + 1 = 0 from by
-    rw [one_add_one_eq_two, gf2_two]]
-  exact SpecialLinearGroup.transvection_coeff_zero hij
-
-theorem omegaBlock_eq_mul (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
-        SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne.symm 1 := by
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  rw [omegaBlock, CFSG.LieType.Universal.SpecialLinear.weylRep, hneg]
-  rw [mul_assoc (SpecialLinearGroup.transvection _ (1 : F2) *
-      SpecialLinearGroup.transvection _ 1) _ _,
-    transvection_self_mul (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne, mul_one]
-
-theorem omegaBlock_coe_sum (n : ℕ) (k : Fin n) :
-    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
-      1 + Matrix.single k.castSucc k.succ (1 : F2) +
-        Matrix.single k.succ k.castSucc 1 + Matrix.single k.castSucc k.castSucc 1 := by
-  have hne : k.castSucc ≠ k.succ := (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
-  rw [omegaBlock_eq_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe]
-  rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
-  rw [Matrix.single_mul_single_same]
-  simp only [one_mul]
-  abel
-
 theorem omegaBlock_mulVec (n : ℕ) (k : Fin n) (v : Fin (n + 1) → F2) (i : Fin (n + 1)) :
     (((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) F2) *ᵥ v) i =
       if i = k.castSucc then v k.succ
       else if i = k.succ then v k.castSucc + v k.succ
       else v i := by
-  rw [omegaBlock_coe_sum]
+  rw [GGHalf.coe_omegaBlock_sum]
   simp only [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec, Pi.add_apply,
     Function.update_apply]
   simp
@@ -564,16 +537,6 @@ theorem torusCoord_gen (n : ℕ) (j : Fin (R n)) :
       SpecialLinearGroup (Fin (n + 1)) F2) = blockGen n j :=
   (exists_torusCoord n).choose_spec j
 
-theorem ofAdd_one_pow_mul (x : Multiplicative (ZMod 3)) :
-    (Multiplicative.ofAdd (1 : ZMod 3)) ^ (Multiplicative.toAdd x).val = x := by
-  rw [show (Multiplicative.ofAdd (1 : ZMod 3)) ^ (Multiplicative.toAdd x).val =
-      Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ZMod 3)) from by
-    induction (Multiplicative.toAdd x).val with
-    | zero => simp
-    | succ n ih => rw [pow_succ, ih]; simp]
-  rw [ZMod.natCast_zmod_val]
-  rfl
-
 theorem prod_gen_eq (n : ℕ) (v : Fin (R n) → Multiplicative (ZMod 3)) :
     v = ∏ j : Fin (R n),
       (Pi.mulSingle j (Multiplicative.ofAdd (1 : ZMod 3))) ^
@@ -582,7 +545,7 @@ theorem prod_gen_eq (n : ℕ) (v : Fin (R n) → Multiplicative (ZMod 3)) :
   rw [Finset.prod_apply]
   rw [Finset.prod_eq_single k]
   · simp only [Pi.pow_apply, Pi.mulSingle_apply]
-    exact (ofAdd_one_pow_mul (v k)).symm
+    exact (ofAdd_one_pow (v k)).symm
   · intro b _ hb
     rw [Pi.pow_apply, Pi.mulSingle_apply, ite_eq_right (fun h => hb h.symm)]
     simp
@@ -855,7 +818,7 @@ theorem layer_classBlk_conj (n : ℕ) (hn : 5 ≤ n)
       (Subgroup.centralizer ({SLNS.nsSL (eps n) det_rootMat_phi3 (fun _ => 1)} :
         Set (SpecialLinearGroup (Fin (n + 1)) F2))).map (MulAut.conj D).toMonoidHom := by
     rw [htv]
-    exact (Subgroup.map_conj_centralizer_singleton D _).symm
+    exact (LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton D _).symm
   rw [hcent, ← shapeConj_largeEvenLayer_map_conj, layer_tZero_eq_classBlk n hn]
 
 
@@ -1115,15 +1078,6 @@ theorem theta_perm_sq (n : ℕ) (σ : Equiv.Perm (Fin (R n))) (hσ : σ * σ = 1
   rw [← map_mul, permMatSL_mul_self, hσ, h1, map_one]
 
 
-theorem conj_pow_eq_nat {G : Type} [Group G] (D B : G) (s : ℕ) :
-    D * B ^ s * D⁻¹ = (D * B * D⁻¹) ^ s := by
-  induction s with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, pow_succ]
-      calc D * (B ^ n * B) * D⁻¹ = (D * B ^ n * D⁻¹) * (D * B * D⁻¹) := by group
-        _ = (D * B * D⁻¹) ^ n * (D * B * D⁻¹) := by rw [ih]
-
 theorem delta_theta_blockGen_pow (n : ℕ) (S : Finset (Fin (R n)))
     (σ : Equiv.Perm (Fin (R n))) (i : Fin (R n)) :
     (delta n S * (CoordSL.theta phi3 (eps n) (permMatSL n σ) :
@@ -1200,21 +1154,6 @@ theorem exists_pairIdx_of_even {n : ℕ} {k : Fin n} (hk : k.val % 2 = 0) :
     rw [Nat.mul_comm]
     exact Nat.div_mul_cancel hdvd
 
-theorem conj_mem_closure_of_gens {G : Type*} [Group G] (s : Set G)
-    (H : Subgroup G) (c : G) (hH : H = Subgroup.closure s)
-    (hgen : ∀ x ∈ s, c * x * c⁻¹ ∈ H) : ∀ t ∈ H, c * t * c⁻¹ ∈ H := by
-  intro t ht
-  rw [hH] at ht
-  induction ht using Subgroup.closure_induction with
-  | mem y hy => exact hgen y hy
-  | one => simp
-  | mul y z _ _ ihy ihz =>
-      rw [show c * (y * z) * c⁻¹ = (c * y * c⁻¹) * (c * z * c⁻¹) by group]
-      exact mul_mem ihy ihz
-  | inv y _ ihy =>
-      rw [show c * y⁻¹ * c⁻¹ = (c * y * c⁻¹)⁻¹ by group]
-      exact inv_mem ihy
-
 theorem u_blockGen (n : ℕ) (S : Finset (Fin (R n)))
     (σ : Equiv.Perm (Fin (R n))) (i : Fin (R n)) :
     u n S σ * blockGen n i * (u n S σ)⁻¹ =
@@ -1233,7 +1172,7 @@ theorem u_conj_mem_halfTorus (n : ℕ) (S : Finset (Fin (R n)))
     (σ : Equiv.Perm (Fin (R n))) {t : SpecialLinearGroup (Fin (n + 1)) F2}
     (ht : t ∈ halfTorus n) :
     u n S σ * t * (u n S σ)⁻¹ ∈ halfTorus n := by
-  refine conj_mem_closure_of_gens {x | ∃ k : Fin n, k.val % 2 = 0 ∧ x = omegaBlock n k}
+  refine mem_conj_closure_of_mem_conj_gens {x | ∃ k : Fin n, k.val % 2 = 0 ∧ x = omegaBlock n k}
     (halfTorus n) (u n S σ) rfl ?_ t ht
   rintro x ⟨k, hk, rfl⟩
   exact u_conj_omegaBlock n S σ hk
@@ -1427,12 +1366,6 @@ theorem psi_u_blockGen {n : ℕ} {ψ : Matrix.SpecialLinearGroup (Fin (n + 1)) G
         ((if i ∈ S then 2 else 1) * (if σ.symm i ∈ S then 2 else 1))) := by
   rw [← map_mul, ← map_inv, ← map_mul, u_blockGen]
 
-theorem ofAdd_one_pow_nat (e : ℕ) :
-    (Multiplicative.ofAdd (1 : ZMod 3)) ^ e = Multiplicative.ofAdd ((e : ZMod 3)) := by
-  induction e with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ih, ← ofAdd_add, Nat.cast_succ]
-
 theorem blockGen_pow_ne_pow_of_ne_of_not_dvd {n : ℕ} {i j : Fin (R n)} (hij : i ≠ j)
     {e f : ℕ} (he : ¬ 3 ∣ e) :
     (blockGen n j) ^ e ≠ (blockGen n i) ^ f := by
@@ -1522,32 +1455,6 @@ theorem fourEmb_one_ne_two (n : ℕ) (hR : 4 ≤ R n) :
   intro h
   exact (by decide : (1 : Fin 4) ≠ 2) ((fourEmb n hR).injective h)
 
-theorem mem_normalizer_of_conj_mem {G : Type} [Group G] {H : Subgroup G} {g : G}
-    (hg2 : g * g = 1) (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h y
-  · intro hy
-    have hg : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg2
-    have hz : g * y * g ∈ H := by rwa [hg] at hy
-    have hh := h (g * y * g) hz
-    have hyy : g * (g * y * g) * g⁻¹ = y := by
-      rw [hg]
-      calc g * (g * y * g) * g = (g * g) * y * (g * g) := by group
-        _ = y := by simp [hg2]
-    rwa [hyy] at hh
-
-theorem mem_normalizer_zpowers_of_commute {G : Type} [Group G] {g x : G}
-    (h : Commute g x) : g ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  have hx : (MulAut.conj g) x = x := by
-    change g * x * g⁻¹ = x
-    rw [h.eq, mul_assoc, mul_inv_cancel, mul_one]
-  change Subgroup.zpowers ((MulAut.conj g) x) = Subgroup.zpowers x
-  rw [hx]
-
 omit [Finite G] in
 theorem psi_u_mem_normalizer_halfTorus {n : ℕ}
     {ψ : Matrix.SpecialLinearGroup (Fin (n + 1)) GGHalf.F2 →* G}
@@ -1556,7 +1463,7 @@ theorem psi_u_mem_normalizer_halfTorus {n : ℕ}
       Subgroup.normalizer (((GGHalf.halfTorus n).map ψ : Subgroup G) : Set G) := by
   have hg2 : ψ (u n S σ) * ψ (u n S σ) = 1 := by
     rw [← map_mul, u_mul_self n S σ hσ, map_one]
-  refine mem_normalizer_of_conj_mem hg2 ?_
+  refine normalizer_of_stable hg2 ?_
   intro y hy
   obtain ⟨s, hsT, rfl⟩ := Subgroup.mem_map.mp hy
   have huc := u_conj_mem_halfTorus n S σ hsT
@@ -1571,7 +1478,7 @@ theorem psi_u_mem_normalizer_zpowers {n : ℕ} {G : Type} [Group G] [Finite G]
     {L : Subgroup G} {x : G} {S : Finset (Fin (R n))} {σ : Equiv.Perm (Fin (R n))}
     (hL : ψ (u n S σ) ∈ L) (hLx : L ≤ Subgroup.centralizer ({x} : Set G)) :
     ψ (u n S σ) ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) :=
-  mem_normalizer_zpowers_of_commute
+  keyRR_mem_normalizer_zpowers
     (Subgroup.mem_centralizer_singleton_iff.mp (hLx hL))
 
 theorem psi_u_mem_normalizer_sup {n : ℕ} {G : Type} [Group G] [Finite G]
@@ -1729,7 +1636,7 @@ theorem ggQ2Lin_four_dvd_aut {G : Type} [Group G] [Finite G] {A J : Subgroup G} 
       · exact hmemh)
   have hcard : Nat.card (Subgroup.closure
       ({ggConjAut A hgN, ggConjAut A hhN} : Set (MulAut ↥A))) = 4 :=
-    CFSG.GroupTheory.card_closure_pair_eq_four hφg2 hφh2 hφcomm hφg1 hφh1 hφne
+    w183k3_card_closure_pair hφg2 hφh2 hφcomm hφg1 hφh1 hφne
   have hdvd := Subgroup.card_dvd_of_le hle
   rwa [hcard] at hdvd
 
@@ -2182,7 +2089,7 @@ theorem ggQ2Lin_classBlk_torus_coord_one {n : ℕ}
     have h1 : v j = Multiplicative.ofAdd (Multiplicative.toAdd (v j)) := rfl
     rw [h1, h0]
     rfl
-  exact (CoordSL.root_pow_val_ne_one
+  exact (root_pow_val_ne_one
     (CoordSL.root_isPrimitiveRoot Nat.prime_three natCast_three_ne_zero
       phi3_dvd_cyclotomic) hbne) hroot
 
@@ -2211,7 +2118,7 @@ theorem ggQ2Lin_delta_conj_mem_halfTorus (n : ℕ) (S : Finset (Fin (R n)))
     {t : Matrix.SpecialLinearGroup (Fin (n + 1)) GGHalf.F2}
     (ht : t ∈ GGHalf.halfTorus n) :
     delta n S * t * (delta n S)⁻¹ ∈ GGHalf.halfTorus n := by
-  refine conj_mem_closure_of_gens {x | ∃ k : Fin n, k.val % 2 = 0 ∧ x = omegaBlock n k}
+  refine mem_conj_closure_of_mem_conj_gens {x | ∃ k : Fin n, k.val % 2 = 0 ∧ x = omegaBlock n k}
     (GGHalf.halfTorus n) (delta n S) rfl ?_ t ht
   rintro x ⟨k, hk, rfl⟩
   obtain ⟨i, rfl⟩ := exists_pairIdx_of_even hk
@@ -2288,7 +2195,7 @@ theorem ggQ2Lin_inf_le_map_halfTorus_inf {n : ℕ}
     ggAutDispl Bs (ggAutomizer J Bs) ≤
       Subgroup.map ψ (GGHalf.halfTorus n ⊓ K') := by
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hS.1.2.2.1.1
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     QTwoCav.bstar_le_normalizer_j hS hN
   intro d hd
@@ -2446,7 +2353,7 @@ theorem ggQ2LinIota_W6T_zero :
   fin_cases i <;> fin_cases j <;>
     simp [CFSG.RankThree.PartTwo.Sec4.RonanK429F.W6.coe_T,
       CFSG.RankThree.PartTwo.Sec4.RonanK429F.W6.t1M,
-      omegaBlock_coe_sum, Matrix.single, one_add_one_eq_two, gf2_two]
+      GGHalf.coe_omegaBlock_sum, Matrix.single, one_add_one_eq_two, gf2_two]
 
 theorem ggQ2LinIota_W7T_zero :
     ggQ2LinIota 7 (CFSG.RankThree.PartTwo.Sec4.RonanK429F.W7.T 0) = omegaBlock 6 0 := by
@@ -2456,7 +2363,7 @@ theorem ggQ2LinIota_W7T_zero :
   fin_cases i <;> fin_cases j <;>
     simp [CFSG.RankThree.PartTwo.Sec4.RonanK429F.W7.coe_T,
       CFSG.RankThree.PartTwo.Sec4.RonanK429F.W7.t1M,
-      omegaBlock_coe_sum, Matrix.single, one_add_one_eq_two, gf2_two]
+      GGHalf.coe_omegaBlock_sum, Matrix.single, one_add_one_eq_two, gf2_two]
 
 theorem ggQ2LinIota_W6T_supp :
     GGHalf.supp (ggQ2LinIota 6 (CFSG.RankThree.PartTwo.Sec4.RonanK429F.W6.T 0)) = 2 := by

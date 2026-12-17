@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma313
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -68,8 +72,8 @@ theorem not_deltaPair_of_psl2
   rw [hAT₁] at hA₁c
   have hVcard : Nat.card V = Nat.card T₁ * Nat.card T₀ := by rw [hVc, hA₁c]
   have h8 : 8 ≤ Nat.card T₁ := h.eight_le_card_T₁
-  have hTV : T ≤ normalizer (V : Set G) := fun t ht => mem_normalizer_sup (h.mem_normalizer_T₁ ht)
-    (le_normalizer_of_conj_mem (fun t ht p hp => h.conj_mem_T₀ ht hp) ht)
+  have hTV : T ≤ normalizer (V : Set G) := fun t ht => mem_normalizer_sup_of_mem (h.mem_normalizer_T₁ ht)
+    (le_normalizer_of_conj (fun t ht p hp => h.conj_mem_T₀ ht hp) ht)
   obtain ⟨S₂, hTS₂, y, hyS₂, hyN, hyM, hy2⟩ :=
     h.exists_mem_normalizer_sq_mem (hX.not_isSylowOf_top h hF)
   have hyV : y ∈ normalizer (V : Set G) := h.normalizer_le hF hyN
@@ -112,7 +116,7 @@ theorem not_deltaPair_of_psl2
     intro b hb
     rw [hS₁def, sup_comm] at hb
     obtain ⟨u, hu, t, ht, rfl⟩ :=
-      CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (zpowers_le.mpr hyN) hb
+      gmh_exists_mul_of_mem_sup (zpowers_le.mpr hyN) hb
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hu
     rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
     · left
@@ -122,7 +126,7 @@ theorem not_deltaPair_of_psl2
       rw [add_comm, zpow_one_add, mul_assoc, inv_mul_cancel_left, zpow_mul]
       exact mul_mem (zpow_mem hy2' m) ht
   have hS₁T : T ≤ S₁ := le_sup_left
-  have hyS₁ : y ∈ S₁ := mem_sup_right (mem_zpowers y)
+  have hyS₁ : y ∈ S₁ := Subgroup.mem_sup_right (mem_zpowers y)
   have hS₁S₂ : S₁ ≤ S₂ := sup_le hTS₂ (zpowers_le.mpr hyS₂)
   have hS₁2 : IsPGroup 2 S₁ := S₂.isPGroup.to_le hS₁S₂
   have hS₁V : S₁ ≤ normalizer (V : Set G) := sup_le hTV (zpowers_le.mpr hyV)
@@ -145,7 +149,7 @@ theorem not_deltaPair_of_psl2
     intro E hE hEel
     have h1 := hpair2 E hE
     have h2 := card_le_two_mul_inf h.hyp.standard.1.1 hB (inf_le_right.trans h.sylow.le)
-      (isElemAbelian_of_le hEel (inf_le_left : E ⊓ T ≤ E))
+      (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hEel (inf_le_left : E ⊓ T ≤ E))
     rw [h.inf_sup_eq_of_le inf_le_right] at h2
     have h3 : Nat.card ((E ⊓ T) ⊓ ((T ⊓ L) ⊔ (T ⊓ centralizer (L : Set G))) : Subgroup G) ≤
         Nat.card (E ⊓ V : Subgroup G) :=
@@ -156,7 +160,7 @@ theorem not_deltaPair_of_psl2
     by_cases hgT : rightConjugate V g ≤ T
     · exact h.eq_of_psl2 hF hf e hgT (isElemAbelian_map _ hVel) (rightConjugate_card V g).ge
     · exfalso
-      obtain ⟨b, hbV, hbT⟩ := IsConcreteLE.not_le_iff_exists.mp hgT
+      obtain ⟨b, hbV, hbT⟩ := not_le_iff_exists_mem_notMem.mp hgT
       have hVgel : IsElemAbelian 2 (rightConjugate V g) := isElemAbelian_map _ hVel
       have h1 := hquad _ hg hVgel
       have hEV : rightConjugate V g ⊓ V ≤ V ⊓ centralizer ({b} : Set G) := fun x hx =>
@@ -202,7 +206,7 @@ theorem not_deltaPair_of_psl2
   · obtain ⟨U, hUV, g, hUg, hUgV, hbound⟩ := GoldschmidtFour.goldschmidt_theorem_four_holds G S V
       hVS hVel (fun g hg => hwc g (hSc ▸ hg)) hsc
     set U' := rightConjugate U g with hU'def
-    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (isElemAbelian_of_le hVel hUV)
+    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel hUV)
     have hU'S₁ : U' ≤ S₁ := hSc ▸ hUg
     have hidx := relIndex_mul_card V U'
     rw [inf_comm] at hidx
@@ -211,7 +215,7 @@ theorem not_deltaPair_of_psl2
     ·
       have h2 := card_le_two_mul_inf h.hyp.standard.1.1 hB (hU'T.trans h.sylow.le) hU'el
       rw [h.inf_sup_eq_of_le hU'T] at h2
-      obtain ⟨w, hwU, hwV⟩ := IsConcreteLE.not_le_iff_exists.mp hUgV
+      obtain ⟨w, hwU, hwV⟩ := not_le_iff_exists_mem_notMem.mp hUgV
       have hww : w * w = 1 := by rw [← sq]; exact hU'el.2 w hwU
       have hb := hbound w hwU
       have hidx2 : V.relIndex U' ≤ 2 := by nlinarith
@@ -226,7 +230,7 @@ theorem not_deltaPair_of_psl2
         hc.trans (Nat.mul_le_mul_left _ (hcm.trans (hb.trans hidx2)))
       omega
     ·
-      obtain ⟨w, hwU, hwT⟩ := IsConcreteLE.not_le_iff_exists.mp hU'T
+      obtain ⟨w, hwU, hwT⟩ := not_le_iff_exists_mem_notMem.mp hU'T
       have hb := hbound w hwU
       have h4 := hquad U' hU'S₁ hU'el
       have hidx4 : V.relIndex U' ≤ 4 := by nlinarith

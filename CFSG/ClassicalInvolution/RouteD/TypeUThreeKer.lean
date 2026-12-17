@@ -21,8 +21,8 @@ theorem ShapeUDict.kerInvolutionFree_three (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {�
     (hP1 : LocalOddCentral Ω {z}) (d : ShapeUDict p f 3 Ω z) :
     Transfer.KerInvolutionFree d.ψ := by
   have hK2 : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := typeU_card_field hq
-  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
-  have h2' : (2 : GaloisField p f) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
+  have h2' : (2 : GaloisField p f) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hn : 2 ≤ 3 + 1 := by omega
   intro u hu hu2
   rcases Transfer.eq_one_or_suMat_eq_neg_one hK2 hq (by omega : 3 ≤ 3 + 1) (d.ker_le hu) hu2
@@ -74,7 +74,7 @@ theorem ShapeUDict.kerInvolutionFree_three (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {�
   have hc : Commutes L L' := by
     refine (commutes_iff_locImg hΩ hP1 hL hL').mpr ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes d.ψ
+    exact commutes_map_hom d.ψ
       (commutes_LcU_of_disjoint h2 (nodePair_disjoint (by omega) (by omega) (by omega)))
   rw [hL'L] at hc
   exact not_commutes_self_of_isClassicalMember hw hc

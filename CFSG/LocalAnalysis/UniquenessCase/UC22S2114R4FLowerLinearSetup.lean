@@ -14,6 +14,8 @@ import CFSG.LieType.SpecialLinear.BorelTwist.Upper
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229NSE
 public import CFSG.LieType.SpecialLinear.CurtisDatum
 import CFSG.LieType.SpecialLinear.Block222.Borel.Aut
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -149,7 +151,7 @@ theorem uc22s2114r4f_two_le_pRank_three_psl_five {G : Type} [Group G] [Finite G]
   obtain ⟨X, hXp, hXc, -⟩ := uc22s2114r4f_exists_fixed_three_linear (m := 5) (by norm_num)
     (RingEquiv.refl K)
   have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (projectiveSL 5 K)) :=
-    (UC6.two_le_pRank_of_not_isCyclic Nat.prime_three (by norm_num) hXp hXc).trans
+    (RankThreeTheoremC.two_le_pRank_of_not_isCyclic Nat.prime_three (by norm_num) hXp hXc).trans
       (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt le_top)
   rw [← pRank_bar2_eq_of_odd Nat.prime_three (by norm_num),
     ← CFSG.HardMathSupport.Timmesfeld.ComponentBalance.pRank_quotient_center_eq_of_not_dvd
@@ -231,7 +233,7 @@ private theorem exists_graph_fixed_torus_five {F : Type} [Field F] [Finite F] [C
       (hdiag 4 F z a : Matrix (Fin 5) (Fin 5) F)) i j =
       ((hdiag 4 F z a : Matrix (Fin 5) (Fin 5) F) *
         (hdiag 4 F s a : Matrix (Fin 5) (Fin 5) F)) i j
-    rw [hdiag_matrix, hdiag_matrix, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
+    rw [LieType.SpecialLinear.hdiag_coe', LieType.SpecialLinear.hdiag_coe', Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
     by_cases hij : i = j
     · subst j
       simp only [Matrix.diagonal_apply_eq]
@@ -246,7 +248,7 @@ private theorem exists_graph_fixed_torus_five {F : Type} [Field F] [Finite F] [C
       (fun i : Fin 5 => if i = 0 then (a : F) else if i = 1 then (a⁻¹ : Fˣ)
         else if i = 3 then (a : F) else if i = 4 then (a⁻¹ : Fˣ) else 1) := by
     change (hdiag 4 F s a * hdiag 4 F z a : Matrix (Fin 5) (Fin 5) F) = _
-    rw [hdiag_matrix, hdiag_matrix, Matrix.diagonal_mul_diagonal]
+    rw [LieType.SpecialLinear.hdiag_coe', LieType.SpecialLinear.hdiag_coe', Matrix.diagonal_mul_diagonal]
     congr 1
     funext i
     fin_cases i <;> simp [s, z]
@@ -510,7 +512,7 @@ theorem uc22s2114r4f_false_of_normal_psl_five_odd_of_s21_1 {G : Type} [Group G] 
     have hpow : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
     have hp := Nat.one_le_two_pow (n := f)
     omega
-  have hq5 : q ≠ 5 := fun h => uc22p20v_not_five_dvd_sub_one hfo (h ▸ hqd)
+  have hq5 : q ≠ 5 := fun h => five_not_dvd_two_pow_sub_one hfo (h ▸ hqd)
   have hrank := (uc22s2114r4f_le_pRank_of_dvd_sub_one_psl_with_scalar hL (by norm_num) hX hq hq2 hqd).2
     (fun hd => hq5 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_five).1 hd))
   have h4M : 4 ≤ CFSG.Open.pRank q (UC6.dataOfSetup4 hS hU S).M := by

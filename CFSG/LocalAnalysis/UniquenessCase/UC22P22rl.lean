@@ -272,13 +272,6 @@ theorem uc22p22r_mem_img {A : Subgroup G} {g : uc22p22rGh K X hXK} :
   unfold uc22p22rImg
   simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
 
-omit [Finite G] in
-theorem uc22p22r_zpowers_comm {x : G} : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  exact (Commute.zpow_zpow_self x i j).eq
-
 theorem uc22p22r_ker_le {M : Subgroup G} (hXc : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a)
     (hKq : CFSG.Open.IsQuasisimple (Bar2 K)) (hXM : X ≤ M)
     (hZ : ∀ k : ↥K, uc22p22rPsi K k = 1 → (k : G) ∈ M)
@@ -404,7 +397,7 @@ theorem uc22p22r_rho_ne_one {M : Subgroup G} {x : G} {q : ℕ} (hq : q.Prime) (h
         simp [uc22p22rRho0_apply, hnx]
       rw [e] at h6
       exact h6
-    have h7 := uc22p22f_conj_mem_pCoreOf_self hk ((pCoreOf 2 K).inv_mem h4)
+    have h7 := Quasithin.H13.kzPCoreOfConj_kz3 hk ((pCoreOf 2 K).inv_mem h4)
     have e : k * ((x * k * x⁻¹)⁻¹ * k)⁻¹ * k⁻¹ = x * k * x⁻¹ * k⁻¹ := by group
     rwa [e] at h7
   have hC : ∀ k ∈ K, x * k * x⁻¹ = k → k ∈ M := by

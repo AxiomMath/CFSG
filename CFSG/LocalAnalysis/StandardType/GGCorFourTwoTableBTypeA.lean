@@ -364,7 +364,7 @@ theorem ggNoInvariantLineTorus_psl (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (
   have hnorm : ∀ τ : Equiv.Perm (Fin d), MulAut.conj (proj d K (permConj A₀ τ)) ∈
       Subgroup.normalizer (Eh : Set (MulAut (projectiveSL d K))) := by
     intro τ
-    rw [mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨e, he, rfl⟩
       obtain ⟨g, hg, rfl⟩ := exists_mem_slLift_of_mem hd hpd hXc hXp hXI he
@@ -564,7 +564,7 @@ theorem unitriangular_conj_two {K : Type} [Field K] [Finite K] [CharP K 2] (hd :
       (conjAut d K A₀⁻¹).injective (hmem.trans (map_one _).symm)
     obtain ⟨c, -, hc⟩ := mem_scalars.mp (proj_eq_one_iff.mp h1)
     have h2 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M ⟨0, by omega⟩ ⟨1, by omega⟩) hc
-    simp [CFSG.LinearGroups.coe_transvection] at h2
+    simp at h2
   · obtain ⟨P2, hP2⟩ := exists_sylow_unitriangular (K := K) 2 (n := d) (by omega)
     have h2 : IsPGroup 2 (unitriangular d K) := hP2 ▸ P2.isPGroup
     exact (h2.map (proj d K)).map _

@@ -85,7 +85,7 @@ theorem commutator_le_oddCore_of_alternating_seven (hCorC : GSThmB.CorollaryCSta
       rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h1
       rw [h1]
     have hodd : Odd (Nat.card (pPrimeCore 2 J)) := by
-      rw [← GSLit.oddCore_eq_pPrimeCore_two]
+      rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact UnbalancedCatalog.EvenCatalog.odd_card_oddCore
     have hRN : pPrimeCore 2 J ≤ normalizer ((N.subgroupOf J : Subgroup J) : Set J) := by
       rw [normalizer_eq_top_iff.mpr hNn]

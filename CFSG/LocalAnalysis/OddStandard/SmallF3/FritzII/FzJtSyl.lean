@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzJtDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL36Zc
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisTools
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -173,7 +174,7 @@ theorem fzl_extremal_R3 (hsh : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂₂ a�
   have hw2 : w ^ 2 ≠ 1 := by
     intro h
     apply ha2
-    have h1 : g⁻¹ * a ^ 2 * g = 1 := by rw [← fzJt_conj_sq]; exact h
+    have h1 : g⁻¹ * a ^ 2 * g = 1 := by rw [← conj_sq]; exact h
     calc a ^ 2 = g * (g⁻¹ * a ^ 2 * g) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group
   have hncw : ¬ T₂ ≤ Cw := by

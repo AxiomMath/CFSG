@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.U5K.Assembly
 public import CFSG.RankThree.PartOne.S12.Sec12FusChoice
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -143,7 +144,7 @@ theorem ker_not_dvd_p_of_max {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.P
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl
     exact ((show Commute k y from hyE k hk).zpow_right m).eq
   have hZel : IsElementaryAbelian p ↥(Subgroup.zpowers y) :=
-    Torsion37.isElementaryAbelian_of_forall
+    IsElementaryAbelian.of_forall
       (fun a ha b hb => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb

@@ -6,6 +6,7 @@ import CFSG.ClassicalInvolution.Asc77.AscS22B
 import CFSG.ClassicalInvolution.Asc77.AscT7ASectB
 public import CFSG.ClassicalInvolution.Asc77.AscS22G
 public import CFSG.ClassicalInvolution.Asc77.AscT7BThmE
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,7 +70,7 @@ theorem layer_zStar (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) {K₄ :
     obtain ⟨x, -, y, -, hxy⟩ :=
       (hΩ.isQuatSub_of_mem_RSet hp (mem_RSet_of_isSylow2In hK hV)).exists_not_commute
     have hucen : u ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    exact hu1 (T7B.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
+    exact hu1 (T7A.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
   obtain ⟨hS, hlt⟩ := layer_section hp hq hΩ h.stand.aEmpty hu2 hnc
   have hK₃Ω : K₃ ∈ tqMembers Ω u := mem_tqMembers_of_twin h h.hK₃ h.hK₃K h.hK₃K'
   have hK₄Ω : K₄ ∈ tqMembers Ω u := mem_tqMembers_of_twin h hK₄ h1 h2
@@ -105,7 +106,7 @@ theorem layer_zStar (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) {K₄ :
     have := conj_mem_conjSub (n := g) hy
     rwa [conjSub_exactLayer hΩ.conjInvariant hg] at this
   have hOnorm : ∀ g ∈ C, g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun g hg =>
-    T7L.mem_normalizer_oddCoreOf
+    mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (conjSub_exactLayer hΩ.conjInvariant hg))
   have hu₂C : u₂ ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr hu₂C'.symm
   let N₁ : Subgroup ↥C := (oddCoreOf Y).subgroupOf C

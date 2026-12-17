@@ -14,7 +14,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem apply_eq_self_of_commute_isCycle {p : ℕ} (hp : p.Prime) {c s : Perm α}
     (hc : c.IsCycle) (hcp : orderOf c = p) (hcomm : Commute s c) (hs : ¬ p ∣ orderOf s) {x : α}
-    (hx : x ∈ c.support) : s x = x := by
+    (hx : x ∈ c.supportFinset) : s x = x := by
   obtain ⟨hc', hmem⟩ := hc.commute_iff.mp hcomm
   set r := ofSubtype (s.subtypePerm hc')
   have hrx : r x = s x := ofSubtype_subtypePerm_of_mem hc' hx
@@ -26,7 +26,7 @@ theorem apply_eq_self_of_commute_isCycle {p : ℕ} (hp : p.Prime) {c s : Perm α
     ext y
     rw [show r ^ orderOf s = ofSubtype ((s.subtypePerm hc') ^ orderOf s) from
       (map_pow _ _ _).symm, subtypePerm_pow]
-    by_cases hy : y ∈ c.support
+    by_cases hy : y ∈ c.supportFinset
     · rw [ofSubtype_subtypePerm_of_mem _ hy, pow_orderOf_eq_one]
     · rw [ofSubtype_apply_of_not_mem _ hy, Perm.one_apply]
   have hcop : Nat.Coprime p (orderOf s) := (Nat.Prime.coprime_iff_not_dvd hp).mpr hs
@@ -37,7 +37,7 @@ theorem apply_eq_self_of_commute_isCycle {p : ℕ} (hp : p.Prime) {c s : Perm α
 theorem orderOf_eq_of_mem_cycleFactorsFinset {p : ℕ} (hp : p.Prime) {t c : Perm α}
     (ht : orderOf t = p) (hc : c ∈ t.cycleFactorsFinset) : orderOf c = p := by
   have hcyc := (mem_cycleFactorsFinset_iff.mp hc).1
-  obtain ⟨a, ha⟩ := hcyc.nonempty_support
+  obtain ⟨a, ha⟩ := hcyc.nonempty_supportFinset
   have hdvd : orderOf c ∣ p := by
     rw [cycle_is_cycleOf ha hc, ← ht]
     exact orderOf_cycleOf_dvd_orderOf t a
@@ -154,15 +154,15 @@ theorem apply_eq_self_of_commute_alternatingOn {F : Finset α} (hF : 5 ≤ F.car
       have huv : u ≠ v := by simp at hnd; tauto
       rw [mem_alternatingOn_iff]
       refine ⟨by rw [map_mul, sign_swap hyu, sign_swap huv]; decide, fun x hx => ?_⟩
-      have hxs : x ∉ (swap y u * swap u v).support := by
-        rw [support_swap_mul_swap hnd]
+      have hxs : x ∉ (swap y u * swap u v).supportFinset := by
+        rw [supportFinset_swap_mul_swap hnd]
         simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
         exact ⟨fun h => hx (h ▸ hy), fun h => hx (h ▸ hu), fun h => hx (h ▸ hv)⟩
-      exact notMem_support.mp hxs
+      exact notMem_supportFinset_iff.mp hxs
     have hconj : s * (swap y u * swap u v) * s⁻¹ = swap y u * swap u v := by
       rw [(hs _ hγ).eq, mul_inv_cancel_right]
-    have hsupp := support_conj (σ := s) (τ := swap y u * swap u v)
-    rw [hconj, support_swap_mul_swap hnd] at hsupp
+    have hsupp := supportFinset_conj (σ := s) (τ := swap y u * swap u v)
+    rw [hconj, supportFinset_swap_mul_swap hnd] at hsupp
     have hmem : s y ∈ ({y, u, v} : Finset α) := by
       rw [hsupp]
       exact Finset.mem_map_of_mem _ (by simp)
@@ -224,7 +224,7 @@ theorem permLocalCore_apply_eq_self (hA : alternatingGroup α ≤ H) (hp : p.Pri
     (htp : orderOf t = p) {s : Perm α} (hs : s ∈ permLocalCore p H t) {x : α} (hx : t x ≠ x) :
     s x = x := by
   obtain ⟨hSC, hSn, hSp, -⟩ := permLocalCore_props (H := H) (t := t) hp
-  have hxs : x ∈ t.support := mem_support.mpr hx
+  have hxs : x ∈ t.supportFinset := mem_supportFinset_iff.mpr hx
   set c := t.cycleOf x
   have hc : c ∈ t.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.mpr hxs
   have hcp : orderOf c = p := orderOf_eq_of_mem_cycleFactorsFinset hp htp hc
@@ -238,7 +238,7 @@ theorem permLocalCore_apply_eq_self (hA : alternatingGroup α ≤ H) (hp : p.Pri
   have hsc := commute_of_mem_cycleFactorsFinset_of_normal hp hSC hSn hSp hc hcp hcC hs hst
   have hsord : ¬ p ∣ orderOf s := fun h => hSp (h.trans (Subgroup.orderOf_dvd_natCard _ hs))
   exact apply_eq_self_of_commute_isCycle hp hcyc hcp hsc hsord
-    (mem_support_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hxs⟩)
+    (mem_supportFinset_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hxs⟩)
 
 theorem permLocalCore_eq_bot (hA : alternatingGroup α ≤ H) (hp : p.Prime) (hp2 : p ≠ 2)
     (htp : orderOf t = p) (hF : 5 ≤ (Finset.univ.filter fun x => t x = x).card) :

@@ -2,38 +2,16 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.QuasithinUnique.Setup.Offender
 
 universe u
-
-theorem isSubnormal_of_isNilpotent {G : Type*} [Group G] [Finite G] [Group.IsNilpotent G]
-    (H : Subgroup G) : H.IsSubnormal := by
-  suffices h : ∀ n : ℕ, ∀ K : Subgroup G, K.index = n → K.IsSubnormal from h _ H rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro K hn
-    by_cases hK : K = ⊤
-    · rw [hK]; exact Subgroup.IsSubnormal.top
-    · have hlt : K < ⊤ := lt_top_iff_ne_top.2 hK
-      have hN : K < Subgroup.normalizer (K : Set G) :=
-        Group.normalizerCondition_of_isNilpotent K hlt
-      have hidx : (Subgroup.normalizer (K : Set G)).index < K.index :=
-        Subgroup.index_strictAnti hN
-      exact Subgroup.IsSubnormal.step K _ hN.le (ih _ (hn ▸ hidx) _ rfl) inferInstance
-
-theorem eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G] (hodd : Odd (Nat.card G)) {x : G}
-    (hx : x ^ 2 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have h2 : orderOf x ∣ Nat.card G := orderOf_dvd_natCard x
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at h2
-    obtain ⟨m, hm⟩ := hodd
-    omega
 
 section Eigen
 
@@ -147,13 +125,6 @@ variable {F : Type*} [Group F]
 theorem centerQuotAut_mk (b : MulAut F) (x : F) :
     centerQuotAut b (x : F ⧸ Subgroup.center F) = ((b x : F) : F ⧸ Subgroup.center F) := rfl
 
-theorem mem_center_of_aut (b : MulAut F) {z : F} (hz : z ∈ Subgroup.center F) :
-    b z ∈ Subgroup.center F := by
-  have h : b.toMonoidHom z ∈ (Subgroup.center F).map b.toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hz
-  rw [Subgroup.characteristic_iff_map_eq.1 inferInstance b] at h
-  exact h
-
 end Centre
 
 theorem exists_eigenelement_nilpotent :
@@ -166,7 +137,7 @@ theorem exists_eigenelement_nilpotent :
   | _ n ih =>
   intro F _ _ _ hn hodd 𝒯 h2 hc hnt
   have hodd' : Odd (Nat.card F) := hn ▸ hodd
-  have hno : ∀ x : F, x ^ 2 = 1 → x = 1 := fun x hx => eq_one_of_sq_eq_one_of_odd hodd' hx
+  have hno : ∀ x : F, x ^ 2 = 1 → x = 1 := fun x hx => eq_one_of_sq_eq_one_of_odd_card hodd' hx
   obtain ⟨a, ha, ha1⟩ := hnt
   have hmove : ∃ y : F, a y ≠ y := by
     by_contra h
@@ -179,7 +150,7 @@ theorem exists_eigenelement_nilpotent :
     obtain ⟨b, hb, z, hz, hbz⟩ := hact
     obtain ⟨x, -, hx1, hbx, hx⟩ := exists_eigenelement_of_commutative 𝒯 h2 hc (Subgroup.center F)
       (fun u hu v _ => (Subgroup.mem_center_iff.1 hu v).symm) (fun x _ hx => hno x hx)
-      (fun b _ x hx => mem_center_of_aut b hx) hb hz hbz
+      (fun b _ x hx => mulAut_mem_center b hx) hb hz hbz
     exact ⟨x, hx1, hx, b, hb, hbx⟩
   · have hfix : ∀ b ∈ 𝒯, ∀ z ∈ Subgroup.center F, b z = z := by
       intro b hb z hz
@@ -222,7 +193,7 @@ theorem exists_eigenelement_nilpotent :
       have hbar1 : centerQuotAut a = 1 := by
         by_contra hne
         exact hcon ⟨_, (hmem _).2 ⟨a, ha, rfl⟩, hne⟩
-      refine ha1 (CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement
+      refine ha1 (eq_one_of_fixed_displacement
         (Subgroup.center F) a 2 (by rw [pow_two]; exact h2 a ha) hZodd (hfix a ha) ?_)
       intro x
       have h1 : centerQuotAut a (x : F ⧸ Subgroup.center F) = (x : F ⧸ Subgroup.center F) := by
@@ -239,7 +210,7 @@ theorem exists_eigenelement_nilpotent :
     have hQodd : Odd (Nat.card (F ⧸ Subgroup.center F)) :=
       Odd.of_dvd_nat hodd' (Dvd.intro _ hcardQ)
     have hnoQ : ∀ q : F ⧸ Subgroup.center F, q ^ 2 = 1 → q = 1 := fun q hq =>
-      eq_one_of_sq_eq_one_of_odd hQodd hq
+      eq_one_of_sq_eq_one_of_odd_card hQodd hq
     obtain ⟨xq, hxq1, hxq, c0, hc0, hc0x⟩ :=
       ih _ hQlt (F ⧸ Subgroup.center F) rfl hQodd 𝒯' h2q hcq hntq
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective xq
@@ -322,7 +293,7 @@ theorem elementary_two_action_on_odd_nilpotent_detects_invariant_cyclic_subgroup
   have hxx : x ≠ x⁻¹ := by
     intro h
     apply hx1
-    apply eq_one_of_sq_eq_one_of_odd hodd
+    apply eq_one_of_sq_eq_one_of_odd_card hodd
     calc x ^ 2 = x * x := pow_two x
       _ = x * x⁻¹ := congrArg (fun t => x * t) h
       _ = 1 := mul_inv_cancel x
@@ -368,7 +339,7 @@ theorem elementary_two_action_on_odd_nilpotent_detects_invariant_cyclic_subgroup
         {y : F | ∃ a : A, ∃ c ∈ Subgroup.zpowers x, y = φ a c * c⁻¹} :=
       Subgroup.subset_closure ⟨a0, x, Subgroup.mem_zpowers x, rfl⟩
     rw [h, Subgroup.mem_bot, ha0x] at hmem
-    have h1 := eq_one_of_sq_eq_one_of_odd hodd (x := x⁻¹) (by rw [pow_two]; exact hmem)
+    have h1 := eq_one_of_sq_eq_one_of_odd_card hodd (x := x⁻¹) (by rw [pow_two]; exact hmem)
     exact hx1 (inv_eq_one.1 h1)
 
 end CFSG.QuasithinUnique.Setup.Offender

@@ -110,6 +110,9 @@ public import CFSG.Quasithin.Vol2.F134J2
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRem
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemHc
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -124,79 +127,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise IsMulCommutative
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G}
-
-theorem normalizer_thetaComp_of_three_element_c
-    (c : Ctx82E3 D) {P : Subgroup G} {a : G}
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) (_h7 : D.sig = {7})
-    (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M)
-    (hNZ : Subgroup.normalizer ((zSub P c.L : Subgroup G) : Set G) ≤ D.M)
-    (_haL : a ∈ P ⊓ c.L) (ha3 : orderOf a = 3)
-    (_haZ : a ∉ zSub P c.L)
-    {J : Subgroup G} (hJ : J ∈ thetaComponentsAt 3 a) (h3 : 3 ∣ Nat.card J)
-    {u : G} (hu : u ∈ Subgroup.centralizer ({a} : Set G)) (hu3 : IsPGroup 3 (Subgroup.zpowers u)) :
-    u ∈ Subgroup.normalizer (J : Set G) := by
-  classical
-  have hrankG : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3 :=
-    pRank_three_le_of_onan' c hON hP hNZ
-  set C : Subgroup G := Subgroup.centralizer ({a} : Set G) with hC
-  obtain ⟨L, hL, hLJ⟩ := hJ
-  have hLJ' : L.map C.subtype = J := hLJ
-  have haC : a ∈ C := by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
-  have hz_center : (⟨a, haC⟩ : C) ∈ Subgroup.center C := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.mp g.2
-  have hzo : orderOf (⟨a, haC⟩ : C) = 3 := by
-    rw [Subgroup.orderOf_mk]
-    exact ha3
-  have hcardL : Nat.card L = Nat.card J := by
-    rw [← hLJ']
-    exact (Subgroup.card_map_of_injective C.subtype_injective).symm
-  have h3L : 3 ∣ Nat.card L := by
-    rw [hcardL]
-    exact h3
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hu3
-  have huord : orderOf u = 3 ^ k := by rwa [Nat.card_zpowers] at hk
-  have huC_ord : ∃ k : ℕ, orderOf (⟨u, hu⟩ : C) = 3 ^ k := by
-    refine ⟨k, ?_⟩
-    rw [Subgroup.orderOf_mk]
-    exact huord
-  have hrankC : CFSG.Open.pRank 3 (⊤ : Subgroup C) ≤ 3 :=
-    (CFSG.SectionRank.pRank_top_le_of_injective (p := 3) Nat.prime_three.one_lt C.subtype
-      C.subtype_injective).trans hrankG
-  have huN := pElement_normalizes_thetaComponent_of_pRank_three Nat.prime_three (by norm_num)
-    hz_center hzo hL h3L huC_ord hrankC
-  have huNm : L.map (MulAut.conj (⟨u, hu⟩ : C)).toMonoidHom = L := by
-    have h := huN
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h
-    exact h
-  have hcomp : ((MulAut.conj u).toMonoidHom).comp C.subtype =
-      C.subtype.comp ((MulAut.conj (⟨u, hu⟩ : C)).toMonoidHom) := by
-    ext c
-    rfl
-  have h1 : J.map (MulAut.conj u).toMonoidHom =
-      (L.map (MulAut.conj (⟨u, hu⟩ : C)).toMonoidHom).map C.subtype := by
-    rw [← hLJ', Subgroup.map_map, Subgroup.map_map, hcomp]
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj u)) J = J
-  rw [h1, huNm, hLJ']
-
-theorem Ia_le_normalizer_of_f9_c
-    (c : Ctx82E3 D) {P : Subgroup G} {a : G} (hF9 : F9Input c P a)
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) (h7 : D.sig = {7})
-    (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M)
-    (hNZ : Subgroup.normalizer ((zSub P c.L : Subgroup G) : Set G) ≤ D.M)
-    (haL : a ∈ P ⊓ c.L) (ha3 : orderOf a = 3) (haZ : a ∉ zSub P c.L)
-    {J : Subgroup G} (hJ : J ∈ thetaComponentsAt 3 a) (h3 : 3 ∣ Nat.card J) :
-    Ia c a ≤ Subgroup.normalizer (J : Set G) := by
-  rw [hF9.2.2.2]
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨hxI, hx3⟩
-  have hxC : x ∈ Subgroup.centralizer ({a} : Set G) := (Ia_le c a hxI).2
-  exact normalizer_thetaComp_of_three_element_c c hON h7 hP hNZ haL ha3 haZ hJ h3 hxC
-    (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx3]; norm_num))
 
 end
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
@@ -213,35 +143,6 @@ open scoped commutatorElement Pointwise IsMulCommutative
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G}
 variable (c : Ctx82E3 D) {P A : Subgroup G} {a : G}
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {J Z : Subgroup G}
-    (hZJ : Z ≤ Subgroup.normalizer (J : Set G)) : ⁅J, Z⁆ ≤ J := by
-  refine Subgroup.commutator_le.mpr ?_
-  intro x hx z hz
-  have hzx : z * x⁻¹ * z⁻¹ ∈ J :=
-    (Subgroup.mem_normalizer_iff.mp (hZJ hz) x⁻¹).mp (J.inv_mem hx)
-  have h : x * (z * x⁻¹ * z⁻¹) ∈ J := J.mul_mem hx hzx
-  simpa [commutatorElement_def, mul_assoc] using h
-
-omit [Finite G] in
-theorem commutator_le_normalizer_commutator {J Z : Subgroup G} :
-    J ≤ Subgroup.normalizer ((⁅J, Z⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro h hh k hk
-  have hmap : Subgroup.map (MulAut.conj h).toMonoidHom (⁅J, Z⁆ : Subgroup G) ≤ ⁅J, Z⁆ := by
-    rw [Subgroup.commutator_def, MonoidHom.map_closure]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro y ⟨x, ⟨j, hj, z, hz, rfl⟩, rfl⟩
-    have h1 : (MulAut.conj h) ⁅j, z⁆ = ⁅h * j, z⁆ * ⁅h, z⁆⁻¹ := by
-      rw [MulAut.conj_apply, commutatorElement_mul_left_eq_conj_mul]
-      group
-    rw [show (MulAut.conj h).toMonoidHom ⁅j, z⁆ = ⁅h * j, z⁆ * ⁅h, z⁆⁻¹ from h1]
-    exact (⁅J, Z⁆).mul_mem
-      (Subgroup.commutator_mem_commutator (J.mul_mem hh hj) hz)
-      ((⁅J, Z⁆).inv_mem (Subgroup.commutator_mem_commutator hh hz))
-  have hmem := hmap (Subgroup.mem_map_of_mem (MulAut.conj h).toMonoidHom hk)
-  simpa [MulAut.conj_apply] using hmem
 
 theorem exists_commutator_not_mem_theta_wPZ3c {J : Subgroup G} {z : G}
     (hzN : z ∈ Subgroup.normalizer (J : Set G))
@@ -274,7 +175,7 @@ theorem exists_commutator_not_mem_theta_wPZ3c {J : Subgroup G} {z : G}
   rw [thetaQuotMulAut_mk]
   have hzx : (J.normalizerMonoidHom ⟨z, hzN⟩ x : ↥J) =
       ⟨z * (x : G) * z⁻¹, hzxmem⟩ :=
-    Subtype.ext (normalizerMonoidHom_apply_coe hzN x)
+    Subtype.ext (StandardType.GGRootNorm.coe_normalizerMonoidHom hzN x)
   rw [hzx]
   have hsub : (⟨z * (x : G) * z⁻¹, hzxmem⟩ : ↥J) =
       (⟨⁅z, (x : G)⁆, hcommJ⟩ : ↥J) * x := by
@@ -300,7 +201,7 @@ theorem commutator_map_theta_eq_top {J : Subgroup G}
   let K : Subgroup G := ⁅J, zSub P c.L⁆
   let KJ : Subgroup ↥J := K.subgroupOf J
   let π : ↥J →* Jtilde J := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥J)
-  have hKle : K ≤ J := commutator_le_of_le_normalizer hZJ
+  have hKle : K ≤ J := commutator_le_left_of_le_normalizer hZJ
   have hKJnormal : KJ.Normal := by
     simpa only [KJ, K] using Subgroup.normal_subgroupOf_of_le_normalizer
       (commutator_le_normalizer_commutator (J := J) (Z := zSub P c.L))
@@ -353,7 +254,7 @@ theorem commutator_map_theta_eq_top {J : Subgroup G}
           change thetaQuotMulAut J (J.normalizerMonoidHom ⟨z, hzN⟩) (x : Jtilde J) = _
           rw [thetaQuotMulAut_mk]
           rw [show (J.normalizerMonoidHom ⟨z, hzN⟩) x = ⟨z * (x : G) * z⁻¹, hzxmem⟩ from
-            Subtype.ext (normalizerMonoidHom_apply_coe hzN x)]
+            Subtype.ext (StandardType.GGRootNorm.coe_normalizerMonoidHom hzN x)]
           rfl
         have hu : (⟨z * (x : G) * z⁻¹, hzxmem⟩ : ↥J) * x⁻¹ =
             (⟨⁅(x : G), z⁆, hcommJ x⟩ : ↥J)⁻¹ := by
@@ -390,7 +291,7 @@ theorem two_le_pRank_three_jtilde_of_f9 (hF9 : F9Input c P a)
   classical
   have hIperf : Group.IsPerfect ↥(Ia c a) := Ia_perfect c a
   have hIJ : Ia c a ≤ Subgroup.normalizer (J : Set G) :=
-    Ia_le_normalizer_of_f9_c c hF9 hON h7 hP hNZ haL ha3 haZ hJ h3
+    Ia_le_normalizer_of_f9 c hF9 hON h7 hP hNZ haL ha3 haZ hJ h3
   have hzI : z ∈ Ia c a := hF9.2.1 hzZ
   have hinner : (piJ c hIJ).range ≤
       (MulAut.conj : Jtilde J →* MulAut (Jtilde J)).range :=
@@ -501,7 +402,7 @@ theorem two_le_pRank_three_jtilde_of_f9 (hF9 : F9Input c P a)
     rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e]
     exact hTrank
   have hArank : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup A) := by
-    rw [← CFSG.SectionRank.pRank_quotient_two_group Q hQ2 (r := 3) Nat.prime_three
+    rw [← Quasithin.H13.Ch4.CentK.pRank_quotient_two_top Q hQ2 (p := 3) Nat.prime_three
       (by norm_num)]
     exact hQArank
   have hArank' : 2 ≤ CFSG.Open.pRank 3 (A : Subgroup (MulAut (Jtilde J))) := by
@@ -518,7 +419,7 @@ theorem two_le_pRank_three_jtilde_of_f9 (hF9 : F9Input c P a)
       rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
       exact hInnrank
     let eInn : J0 J ≃* ↥((MulAut.conj : Jtilde J →* MulAut (Jtilde J)).range) :=
-      (QuotientGroup.quotientMulEquivOfEq (conj_ker (H := Jtilde J)).symm).trans
+      (QuotientGroup.quotientMulEquivOfEq (conj_ker (X := Jtilde J)).symm).trans
         (QuotientGroup.quotientKerEquivRange (MulAut.conj : Jtilde J →* MulAut (Jtilde J)))
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) eInn]
     exact hInnrank'
@@ -564,11 +465,11 @@ theorem rank_two_of_f9' (hF9 : F9Input c P a)
   let Z : Subgroup G := zSub P c.L
   let K : Subgroup G := ⁅J, Z⁆
   have hIJ : Ia c a ≤ Subgroup.normalizer (J : Set G) :=
-    Ia_le_normalizer_of_f9_c c hF9 hON h7 hP hNZ haL ha3 haZ hJ h3
+    Ia_le_normalizer_of_f9 c hF9 hON h7 hP hNZ haL ha3 haZ hJ h3
   have hZJ : Z ≤ Subgroup.normalizer (J : Set G) := by
     simpa only [Z] using hF9.2.1.trans hIJ
   have hKle : K ≤ J := by
-    simpa only [K, Z] using commutator_le_of_le_normalizer hZJ
+    simpa only [K, Z] using commutator_le_left_of_le_normalizer hZJ
   have hKG0 : K ≤ G0 c P J := hKle.trans le_sup_left
   have hπtop : Subgroup.map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥J))
       (K.subgroupOf J) = ⊤ := by
@@ -1125,7 +1026,7 @@ theorem thetaJ_ne_bot'
     {e : G} (he : e ∈ P ⊓ c.L) (he3 : orderOf e = 3) (heZ : e ∉ zSub P c.L) :
     thetaJ 3 (zSub P c.L ⊔ Subgroup.zpowers e) ≠ ⊥ :=
   thetaJ_ne_bot'_of_card hK hK12 hK9o hK9out hK9f hK9r hK2 hK9b hK4 hSch hPSz
-    hSzB hSzO hSzF c hON h7 hP hNZ (card_zSub_of_onan' c hON hP) he he3 heZ
+    hSzB hSzO hSzF c hON h7 hP hNZ (frame_card_zSub c hON hP) he he3 heZ
 
 end
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
@@ -1249,7 +1150,7 @@ theorem onanCentralizerSetup_of_finiteFacts :
   have hK35w : CFSG.LocalAnalysis.UniquenessCase.UCK.K35w :=
     CFSG.LocalAnalysis.UniquenessCase.UCK.k35w_holds
   have hSch : CFSG.AGLEmbedding.KFactCatalogSchreier :=
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
   have hPSz : CFSG.RankThree.PartTwo.KFacts.KPSz :=
     CFSG.RankThree.PartTwo.KFacts.kpSz
   have hSE5 : CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.StronglyEmbeddedFive :=
@@ -1260,13 +1161,13 @@ theorem onanCentralizerSetup_of_finiteFacts :
       hG3 CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KIB3Small_holds
   have hSE3 : CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.StronglyEmbeddedThree :=
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds hKIB
+      AGLEmbedding.kFactCatalogSchreier hKIB
   have hSQ : CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.StronglyEmbeddedSolvableQ :=
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts
       CFSG.LocalAnalysis.UniquenessCase.UCK.kFactSmallIdent_holds
       CFSG.LocalAnalysis.UniquenessCase.UCK.kFactOneLieTorus_holds
       CFSG.LocalAnalysis.UniquenessCase.UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   exact onanCentralizerSetup_of_inputs hSQ hSE5 hSE3
     hK341 hK hK35w (k4_of_theta hK4θ) hK5 hK8

@@ -82,7 +82,7 @@ theorem BenderFacts.exists_conj_of_isSylowOf (hB : BenderFacts) {M P₁ P₂ : S
   · have hr' : (r : Q) ∈ (S₁ : Subgroup M).map M.subtype := ⟨r, hr, rfl⟩
     have hq' : (q : Q) ∈ (S₂ : Subgroup M).map M.subtype := ⟨q, hq, rfl⟩
     simp only [coe_mul, mul_inv_rev]
-    exact mul_mem (inv_mem (mem_sup_right hq')) (inv_mem (mem_sup_left hr'))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_right hq')) (inv_mem (Subgroup.mem_sup_left hr'))
   · rw [← hrS, map_subtype_smul_sylow]
 
 end CFSG.ComponentClassification.Asc76X

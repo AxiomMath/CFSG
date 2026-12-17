@@ -4,7 +4,9 @@ public import Certificates.Kernel.Misc.Perm.HexCmd
 public meta import Certificates.Kernel.Sporadic.RawGen
 public meta import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAutHInputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike
 

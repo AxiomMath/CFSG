@@ -20,11 +20,6 @@ private def hpE : F × F := (1, 0)
 
 private def hpF : F × F := (0, 1)
 
-private theorem polar_hypPlane (p q : F × F) :
-    polar (hypPlane F) p q = p.1 * q.2 + q.1 * p.2 := by
-  simp only [polar, hypPlane_apply, Prod.fst_add, Prod.snd_add]
-  ring
-
 private theorem linearEquiv_ext_hypPlane {S T : (F × F) ≃ₗ[F] (F × F)}
     (he : S hpE = T hpE) (hf : S hpF = T hpF) : S = T := by
   refine LinearEquiv.ext fun x => ?_

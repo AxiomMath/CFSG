@@ -60,3 +60,16 @@ theorem isSylowTwoOf_autOn [Finite G] {V P S : Subgroup G} (hSP : IsSylowTwoOf S
 end AutOn
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15420
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSylowTwoOf_autOn {V P S : Subgroup G} (hSP : IsSylowTwoOf S P)
+    (hP : P ≤ Subgroup.normalizer (V : Set G)) : IsSylowTwoOf (autOn S V) (autOn P V) :=
+  CFSG.Quasithin.AutOn.isSylowTwoOf_autOn hSP hP
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15420

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153YCases
 public import CFSG.Quasithin.EmptyFaithful.S153D15
 public import CFSG.Quasithin.EmptyFaithful.S153DInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,19 +47,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_centralizer_of_mem_normalizer {L : Subgroup G} {g z : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hz : z ∈ Subgroup.centralizer (L : Set G)) :
-    g * z * g⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have h1 : g⁻¹ * l * g ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) l).mp hl
-    simpa using this
-  have h2 := Subgroup.mem_centralizer_iff.mp hz _ h1
-  calc l * (g * z * g⁻¹) = g * ((g⁻¹ * l * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * l * g)) * g⁻¹ := by rw [h2]
-    _ = g * z * g⁻¹ * l := by group
-
 theorem commutator_sup_le {K X A B : Subgroup G} (hAN : A ≤ Subgroup.normalizer (K : Set G))
     (hBN : B ≤ Subgroup.normalizer (K : Set G)) (hA : ∀ x ∈ X, ∀ y ∈ A, ⁅x, y⁆ ∈ K)
     (hB : ∀ x ∈ X, ∀ y ∈ B, ⁅x, y⁆ ∈ K) : ⁅X, A ⊔ B⁆ ≤ K := by
@@ -87,32 +75,6 @@ theorem commutator_sup_le {K X A B : Subgroup G} (hAN : A ≤ Subgroup.normalize
   rw [Subgroup.commutator_le]
   intro x hx y hy
   exact (hsup hy).2 x hx
-
-omit [Group G] in
-theorem card_eq_nine_of_isElemAbelianOfRank {X : Type} [Group X] (h : IsElemAbelianOfRank 3 2 X) :
-    Nat.card X = 9 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
-
-theorem eq_one_of_mem_pCoreOf_of_odd [Finite G] {X : Subgroup G} {x : G} (hx : x ∈ pCoreOf 2 X)
-    (ho : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 X) ⟨x, hx⟩
-  have hx2 : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hx2
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr ho)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hd)
-
-theorem mem_normalizer_centralizer_of_mem_normalizer {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨fun hz => conj_mem_centralizer_of_mem_normalizer hg hz, fun hz => ?_⟩
-  have h1 := conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hz
-  have e : g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z := by group
-  rwa [e] at h1
 
 end Helpers
 
@@ -143,7 +105,7 @@ theorem input15319_of_named_inputs (h113 : StageLemma14113) (h37 : A37ForSQTK)
     refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨hx, hxo⟩
     have hxP : x ∈ Subgroup.normalizer ((R153 T V₁ Yp ⊓ L : Subgroup G) : Set G) :=
-      F7.le_normalizer_inf (X := Yp ⊓ L) (inf_le_left.trans hYpN)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := Yp ⊓ L) (inf_le_left.trans hYpN)
         (inf_le_right.trans Subgroup.le_normalizer) hx
     have hxA := kF G L (R153 T V₁ Yp ⊓ L) hA5 hRL x hx.2 hxP hxo
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
@@ -168,9 +130,9 @@ theorem input15319_of_named_inputs (h113 : StageLemma14113) (h37 : A37ForSQTK)
         rintro x ⟨hx, hxo⟩
         have hxY : x ∈ Y153 Mc M ⊓ Subgroup.centralizer (VZ T M : Set G) :=
           ⟨hY ▸ hx.1, hYLV (Subgroup.subset_closure ⟨hx, hxo⟩)⟩
-        exact Subgroup.mem_bot.mpr (eq_one_of_mem_pCoreOf_of_odd (hcore ▸ hxY) hxo)
+        exact Subgroup.mem_bot.mpr (Setting1422.eq_one_of_odd_of_mem_pCoreOf (hcore ▸ hxY) hxo)
       ·
-        have h9 := card_eq_nine_of_isElemAbelianOfRank hE9
+        have h9 := SBc.card_nine_of_isElemAbelianOfRank hE9
         rw [hY] at h9
         have h27 := hP.2.1
         rw [h9] at h27
@@ -210,7 +172,7 @@ theorem input15319_of_named_inputs (h113 : StageLemma14113) (h37 : A37ForSQTK)
         have hyN : y ∈ Subgroup.normalizer (L : Set G) := hYpL (hYCle hy)
         have hbyc : ⁅b, y⁆ ∈ Subgroup.centralizer (L : Set G) := by
           have h1 : y * b⁻¹ * y⁻¹ ∈ Subgroup.centralizer (L : Set G) :=
-            conj_mem_centralizer_of_mem_normalizer hyN (inv_mem hb)
+            EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hyN (inv_mem hb)
           have e1 : ⁅b, y⁆ = b * (y * b⁻¹ * y⁻¹) := by
             simp only [commutatorElement_def]; group
           rw [e1]
@@ -226,7 +188,7 @@ theorem input15319_of_named_inputs (h113 : StageLemma14113) (h37 : A37ForSQTK)
             _ = a * b * y * b⁻¹ * (y⁻¹ * a⁻¹) := by rw [hay]
             _ = a * (b * y * b⁻¹ * y⁻¹) * a⁻¹ := by group
         rw [e2]
-        exact conj_mem_centralizer_of_mem_normalizer
+        exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer
           (Subgroup.le_normalizer (hUL ha.1)) hbyc |> fun h => by simpa using h
     have := kV G T Mc M V₁ V₂ Yp t hh
     rw [e] at this

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9b
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81S9
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr Seven
-
-theorem Nine81.le_of_isPerfect_of_isSolvable_quotient {G : Type*} [Group G] {N L : Subgroup G}
-    [N.Normal] (hsol : Group.IsSolvable (G ⧸ N)) (hL : Group.IsPerfect L) : L ≤ N := by
-  set π := QuotientGroup.mk' N
-  have hperf : Group.IsPerfect (L.map π) := by
-    have := hL
-    exact Group.IsPerfect.ofSurjective (π.subgroupMap_surjective L)
-  have hbot : L.map π = ⊥ := by
-    by_contra hne
-    have : Nontrivial (L.map π) := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-    have hsol' : Group.IsSolvable (L.map π) :=
-      Group.isSolvable_of_isSolvable_injective (L.map π).subtype_injective
-    exact Group.IsPerfect.not_isSolvable (L.map π) hsol'
-  rw [← QuotientGroup.ker_mk' N]
-  exact (Subgroup.map_eq_bot_iff L).mp hbot
 
 namespace Hyp59
 
@@ -110,7 +96,7 @@ theorem layerIn_eq_bot (hCP : CF81L2CentPerfect) {v : H} (hst : d.Stage7 v) :
     have hsol : Group.IsSolvable (↥(Y9 h) ⧸ N) := by
       have := hNq.isNilpotent
       infer_instance
-    have hLN := Nine81.le_of_isPerfect_of_isSolvable_quotient hsol hperf''
+    have hLN := le_of_isPerfect_of_isSolvable_quotient hsol hperf''
     have hcardL : Nat.card L = Nat.card (L'.subgroupOf (Y9 h)) := by
       rw [Nat.card_congr (subgroupOfEquivOfLe hL'Y).toEquiv, hL',
         card_map_of_injective W.subtype_injective]

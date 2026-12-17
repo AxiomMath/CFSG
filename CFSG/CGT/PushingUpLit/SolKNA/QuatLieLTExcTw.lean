@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieLTExc
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InOrb
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Interface
 public import CFSG.ClassicalInvolution.Q3.Q3ExcCenterE6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -31,8 +33,8 @@ theorem component_of_iso_centralizer {K X : Type} [Group K] [Group X] [Finite X]
   have hsub : CFSG.Open.IsSubnormal E (Subgroup.centralizer ({z} : Set K)) :=
     CFSG.Open.IsSubnormal.step hEC hEn (CFSG.Open.IsSubnormal.refl _)
   refine ⟨E.map e.toMonoidHom, ?_, ?_⟩
-  · have := CFSG.ComponentClassification.Components.chain_map e.toMonoidHom hsub
-    rwa [map_centralizer_singleton_mulEquiv e z] at this
+  · have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map e.toMonoidHom hsub
+    rwa [map_centralizer_singleton_eq e z] at this
   · exact isQuasisimple_open_quotient_oddCore
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv (E.equivMapOfInjective e.toMonoidHom e.injective)
         hq)
@@ -248,7 +250,7 @@ theorem tw6_component (hZ : Subgroup.center (twistedE6Group 3 1) = ⊥) {z : twi
   have hrange : Φ.range = ⁅R, R⁆ := range_twistedE6Phi 3 1 hp2 hf
   have hΦR : ∀ g, Φ g ∈ R := twistedE6Phi_mem_fixedPointsIn 3 1 hp2 hf
   have hk' : letI := ZMod.algebra k 3; Algebra.IsAlgebraic (ZMod 3) k :=
-    isAlgebraic_zmod_of_isAlgClosure 3 K0 k
+    RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' 3 K0 k
   have hdec : ∀ g ∈ R, ∃ u ∈ torusGroup TwistTag.E6.tag k, F u = u ∧ ∃ a ∈ ⁅R, R⁆, g = u * a := by
     intro g hg
     obtain ⟨u, huT, huF, x', hx'⟩ := exists_torus_mul_of_mem_fixedPointsIn 3 1 hp2 hf hg

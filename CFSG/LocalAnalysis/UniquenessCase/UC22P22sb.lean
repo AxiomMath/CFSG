@@ -36,13 +36,14 @@ theorem sl2_sub_mem_span {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) (g :
   set K : Submodule F (Fin 2 → F) := LinearMap.ker (Matrix.toLin' A - LinearMap.id) with hK
   have hmemK : ∀ x : Fin 2 → F, x ∈ K ↔ A *ᵥ x = x := by
     intro x
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, sub_eq_zero]
   have hKtop : K ≠ ⊤ := by
     intro hK1
     apply hA1
     have hlin : Matrix.toLin' A = Matrix.toLin' (1 : Matrix (Fin 2) (Fin 2) F) := by
       refine LinearMap.ext fun x => ?_
-      rw [Matrix.toLin'_one, LinearMap.id_apply, Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply' (1 : Matrix (Fin 2) (Fin 2) F), Matrix.mulVecLin_one, LinearMap.id_apply,
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact (hmemK x).1 (hK1 ▸ Submodule.mem_top)
     exact Matrix.toLin'.injective hlin
   have hspan : Submodule.span F {w₀} ≤ K := by
@@ -174,7 +175,7 @@ theorem uc22p22sb_proofEiHat_le_proofE (D : Data G) (Ch : Choice2011 G) (h2 : S2
   intro z hz
   have hzU : z ∈ D.U := proofEiHat_le D (preN_le_M D (Nb i)) hz
   have hJ := uc22p22sb_jOf_le_centralizer D Ch h2 h3 h51 hH c m Nb hNb i
-  refine uc22p22e_mem_omegaZJ'.2 ⟨uc22p22xf_UleT D hzU, fun j hj => ?_, (uc22p22xf_hel D).2 z hzU⟩
+  refine uc22p22e_mem_omegaZJ'.2 ⟨Data.u_le_T D hzU, fun j hj => ?_, (uc22p22xf_hel D).2 z hzU⟩
   exact ((Subgroup.mem_centralizer_iff.1 (hJ hj)) z hz).symm
 
 theorem uc22p22sb_proofS_le_centralizer (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch)
@@ -186,7 +187,7 @@ theorem uc22p22sb_proofS_le_centralizer (D : Data G) (Ch : Choice2011 G) (h2 : S
 theorem uc22p22sb_U_le_proofS (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch)
     (h3 : S22_3_3 D Ch) (h51 : S22_5_1 D Ch) (hH : H1930 D) (c : Ctx22c D Ch) : D.U ≤ proofS D := by
   have hE := uc22p22xf_eleCU_of D Ch h2 h3 h51 hH c
-  refine le_inf (uc22p22xf_UleT D) (fun u hu => ?_)
+  refine le_inf (Data.u_le_T D) (fun u hu => ?_)
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
   exact ((Subgroup.mem_centralizer_iff.1 (hE hz)) u hu).symm

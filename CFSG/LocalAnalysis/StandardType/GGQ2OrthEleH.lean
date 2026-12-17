@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2OrthStatements
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksGroup
 import CFSG.CGT.PushingUpLit.CGT6X.End4Cover
 import CFSG.LocalAnalysis.StandardType.GGQ2OrthTauMemOmega
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,26 +15,6 @@ open CFSG.Open (IsElemAbelian)
 open CFSG.StandardType.GGQ2Frame.OrthBlocks
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem oeh_centralizer_three_eq_one {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    (hC3 : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G))) {g : G}
-    (hg : g ∈ Subgroup.centralizer (H : Set G)) (hg3 : g ^ 3 = 1) : g = 1 := by
-  by_contra hg1
-  have hord : orderOf g = 3 := orderOf_eq_prime hg3 hg1
-  exact hC3 (hord ▸ Subgroup.orderOf_dvd_natCard (Subgroup.centralizer (H : Set G)) hg)
-
-private theorem oeh_ker_three_eq_one {G R : Type} [Group G] [Finite G] {H : Subgroup G}
-    [Group R] {π : ↥H →* R}
-    (hC3 : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G)))
-    (hker : π.ker ≤ Subgroup.center ↥H) {z : ↥H} (hz : z ∈ π.ker) (hz3 : z ^ 3 = 1) :
-    z = 1 := by
-  apply Subtype.ext
-  refine oeh_centralizer_three_eq_one hC3 ?_ ?_
-  · rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val
-      (Subgroup.mem_center_iff.mp (hker hz) ⟨g, hg⟩)
-  · simpa using congrArg Subtype.val hz3
 
 theorem orthEleH_of_tauMemOmega (hτ : OrthTauMemOmega) : OrthEleH := by
   intro G _ _ H E t δ K _ _ _ hEN ζ fr hK hHp hEab hC3 b hb

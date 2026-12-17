@@ -126,7 +126,7 @@ theorem card_le_of_search {S : Subgroup G} {N : ℕ} {φ : ℕ → G} {mulT : �
         rintro rfl
         have : 2 ^ j ≤ 2 ^ 5 := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega
-      obtain ⟨x, hxE, hxA⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hAE hne)
+      obtain ⟨x, hxE, hxA⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hAE hne)
       have hx1 : x ≠ 1 := fun h => hxA (h ▸ A.one_mem)
       obtain ⟨i0, hi0N, hi0⟩ := hI.complete x (hES hxE) (hsq x hxE) hx1
       have hex : ∃ i, i < N ∧ φ i ∈ E ∧ φ i ∉ A := ⟨i0, hi0N, hi0 ▸ hxE, hi0 ▸ hxA⟩

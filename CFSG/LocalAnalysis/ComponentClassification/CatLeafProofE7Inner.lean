@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE7Split
 public import CFSG.LocalAnalysis.SteinbergCAOddResidualInner
 public import CFSG.LocalAnalysis.SteinbergBMOddResidualE7Lift
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddDatum
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem oddExcInnerDiagInput_E7_of_twisted
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   have hα2 : α ^ 2 = 1 := by
     rw [← hα]
     exact pow_orderOf_eq_one α

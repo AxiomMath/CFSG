@@ -229,9 +229,9 @@ theorem cor2Beta_innerOnComponent_of (hB4 : Cor2BetaComponentDataStatement)
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (hKN g.1 g.2 x.1 hx)
-  obtain ⟨e⟩ := cor2Beta_quotient_center_equiv (π.subgroupMap K) (π.subgroupMap_surjective K) hker
+  obtain ⟨e⟩ := LieType.ChevTwo.nonempty_quotCenter_equiv_of_surjective (π.subgroupMap K) (π.subgroupMap_surjective K) hker
   have hB : CFSG.BenderSuzuki.IsBenderGroup (↥K ⧸ Subgroup.center ↥K) :=
-    CFSG.Timmesfeld.Bridge.Asc72.isBenderGroup_of_mulEquiv e hBen
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hBen
   have := hV4
   obtain ⟨v, -, hv1, -, -⟩ := cor2Beta_kleinFour_two (X := ↥V)
   have hv1' : (v : G ⧸ N) ≠ 1 := fun h => hv1 (Subtype.ext h)

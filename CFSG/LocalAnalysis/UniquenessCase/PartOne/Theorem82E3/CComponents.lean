@@ -53,7 +53,7 @@ theorem commutator_le_pCoreOf_of_asc83CComponent {M L X : Subgroup G}
     have hsub : CFSG.Open.IsSubnormal l (⊤ : Subgroup ↥M) :=
       CFSG.Quasithin.subnormal_of_mem_cComp hlc
     have hle := CFSG.Quasithin.A4.pCoreOf_le_of_subnormal (p := 2) hsub
-    rw [CFSG.Quasithin.pCoreOf_top 2] at hle
+    rw [Quasithin.F6.GoldAmL.pCoreOf_top_eq 2] at hle
     rwa [QuotientGroup.ker_mk' K]
   have hnt : ¬ l ≤ π.ker := by
     intro hle
@@ -72,7 +72,7 @@ theorem commutator_le_pCoreOf_of_asc83CComponent {M L X : Subgroup G}
     have hsub : CFSG.Open.IsSubnormal x (⊤ : Subgroup ↥M) :=
       CFSG.Quasithin.subnormal_of_mem_cComp hxc
     have hle := CFSG.Quasithin.A4.pCoreOf_le_of_subnormal (p := 2) hsub
-    rw [CFSG.Quasithin.pCoreOf_top 2] at hle
+    rw [Quasithin.F6.GoldAmL.pCoreOf_top_eq 2] at hle
     rwa [QuotientGroup.ker_mk' K]
   have hnt' : ¬ x ≤ π.ker := by
     intro hle
@@ -102,29 +102,6 @@ theorem commutator_le_pCoreOf_of_asc83CComponent {M L X : Subgroup G}
     _ ≤ K.map M.subtype := Subgroup.map_mono hcommH
     _ = CFSG.Open.pCoreOf 2 M := rfl
 
-omit [Finite G] in
-theorem asc83CComponent_map_conj {M L : Subgroup G} (hL : Asc83CComponent M L) {m : G}
-    (hm : m ∈ M) :
-    Asc83CComponent M (L.map (MulAut.conj m).toMonoidHom) := by
-  obtain ⟨hLM, hsub, hperf, hq⟩ := hL
-  let f : G →* G := (MulAut.conj m).toMonoidHom
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rintro y ⟨x, hx, rfl⟩
-    exact M.mul_mem (M.mul_mem hm (hLM hx)) (M.inv_mem hm)
-  · have h := CFSG.Quasithin.A3.subnormal_map f hsub
-    rw [show Subgroup.map f M = M from
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hm)] at h
-    exact h
-  · rw [← Subgroup.map_commutator, hperf]
-  · obtain ⟨hcore, hq'⟩ := hq
-    let := hcore
-    let equivalence := Subgroup.equivMapOfInjective L f (MulAut.conj m).injective
-    have coreMap : (CFSG.Open.pCore 2 ↥L).map equivalence.toMonoidHom =
-        CFSG.Open.pCore 2 ↥(L.map f) := CFSG.pCore_map_iso 2 equivalence
-    let quotientEquivalence := QuotientGroup.congr (CFSG.Open.pCore 2 ↥L)
-      (CFSG.Open.pCore 2 ↥(L.map f)) equivalence coreMap
-    exact ⟨inferInstance, (CFSG.Open.IsQuasisimple.congr quotientEquivalence).mp hq'⟩
-
 theorem le_normalizer_of_asc83CComponent {q : ℕ} [Fact q.Prime] (hq : q ≠ 2) {M L : Subgroup G}
     (hL : Asc83CComponent M L) (hqL : q ∣ Nat.card L)
     (hrank : CFSG.Open.pRank q M ≤ CFSG.Open.pRank q L) :
@@ -133,7 +110,7 @@ theorem le_normalizer_of_asc83CComponent {q : ℕ} [Fact q.Prime] (hq : q ≠ 2)
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   by_contra hne
   have hL' : Asc83CComponent M (L.map (MulAut.conj m).toMonoidHom) :=
-    asc83CComponent_map_conj hL hm
+    Theorem82.asc83CComponent_map_conj hL hm
   have hqL' : q ∣ Nat.card (L.map (MulAut.conj m).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj m).injective]
     exact hqL
@@ -157,7 +134,7 @@ theorem map_conj_mem_of_asc83CComponent (c : Ctx82E3 D) {m : G} (hm : m ∈ D.M)
         Y.map (MulAut.conj m).toMonoidHom = L₃ := by
   let f : G →* G := (MulAut.conj m).toMonoidHom
   set Y' : Subgroup G := Y.map f with hY'
-  have hY'comp : Asc83CComponent D.M Y' := asc83CComponent_map_conj hY hm
+  have hY'comp : Asc83CComponent D.M Y' := Theorem82.asc83CComponent_map_conj hY hm
   have hY'rank : CFSG.Open.pRank 3 Y' = 1 := by
     rw [hY', CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) (Y.map f),
       ← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num : (1 : ℕ) < 3)

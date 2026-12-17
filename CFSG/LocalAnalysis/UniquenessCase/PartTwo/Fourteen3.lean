@@ -26,7 +26,7 @@ theorem exists_elemAbelian_central (h : Hyp141 D L₁ L₂ X) {P : Subgroup G} (
   let Y : Subgroup G := F08.CentOverO2 P (L₁ ⊔ L₂)
   let X₁ : Subgroup G := X ⊓ L₁
   have : IsMulCommutative X := (isElemAbelian_X h).1
-  have hYP : Y ≤ P := fun y hy => (mem_centOverO2_iff.mp hy).1
+  have hYP : Y ≤ P := fun y hy => (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hy).1
   have hY3 : IsPGroup 3 Y := hP.to_le hYP
   have hYX : Y ≤ centralizer (X : Set G) := centOverO2_le_centralizer h hP hXP
   have hXY : Disjoint X Y := disjoint_centOverO2 h hP hXP
@@ -96,7 +96,7 @@ theorem exists_elemAbelian_central (h : Hyp141 D L₁ L₂ X) {P : Subgroup G} (
   have hdisj : X₁ ⊓ Subgroup.zpowers z = ⊥ :=
     le_bot_iff.mp ((inf_le_inf inf_le_left hzpY).trans (le_of_eq (disjoint_iff.mp hXY)))
   have hcard :=
-    CFSG.GH74.Uniqueness.card_sup_mul_card_inf' (A := X₁) (C := Subgroup.zpowers z) hzpN
+    Walter.W67.Sec52.card_sup_mul_card_inf (A := X₁) (C := Subgroup.zpowers z) hzpN
   rw [hdisj, Subgroup.card_bot, mul_one, hX₁card, Nat.card_zpowers z, hz_order] at hcard
   have hE_comm : IsMulCommutative E :=
     Subgroup.le_centralizer_iff_isMulCommutative.mp
@@ -124,17 +124,17 @@ theorem exists_elemAbelian_central (h : Hyp141 D L₁ L₂ X) {P : Subgroup G} (
     rw [show X₁ ⊔ Subgroup.zpowers z = Subgroup.zpowers z ⊔ X₁ from sup_comm X₁ _]
     exact hcard.trans (by norm_num)
   · have hzT : z ∈ F08.CentOverO2 ⊤ L₂ := by
-      rw [mem_centOverO2_iff]
+      rw [Inputs1719.UC410.mem_centOverO2_iff_uc410]
       refine ⟨trivial, ?_⟩
       have hzL : ∀ l ∈ L₁ ⊔ L₂, z * l * z⁻¹ * l⁻¹ ∈ pCoreOf 2 (L₁ ⊔ L₂) :=
-        (mem_centOverO2_iff.mp hzY).2
+        (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzY).2
       have hz₁ : z ∈ normalizer (L₁ : Set G) := hP₁ (hYP hzY)
       have hz₂ : z ∈ normalizer (L₂ : Set G) := hP₂ (hYP hzY)
       exact ((acts_trivially_sup_iff h hz₁ hz₂).mp hzL).2
     have hE_T : E ≤ F08.CentOverO2 ⊤ L₂ := by
       refine sup_le ?_ ?_
       · intro x hx
-        rw [mem_centOverO2_iff]
+        rw [Inputs1719.UC410.mem_centOverO2_iff_uc410]
         refine ⟨trivial, ?_⟩
         intro l hl
         rw [← commutatorElement_def]
@@ -142,7 +142,7 @@ theorem exists_elemAbelian_central (h : Hyp141 D L₁ L₂ X) {P : Subgroup G} (
           (Subgroup.commutator_mem_commutator (Subgroup.mem_inf.mp hx).2 hl)).2
       · exact Subgroup.zpowers_le.mpr hzT
     intro e he l hl
-    exact (mem_centOverO2_iff.mp (hE_T he)).2 l hl
+    exact (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hE_T he)).2 l hl
 
 theorem normalizer_le_of_acts_trivially (h : Hyp141 D L₁ L₂ X) (h1422 : Thm1422 D)
     {L : Subgroup G} (hL : L ∈ ({L₁, L₂} : Set (Subgroup G))) {p : ℕ} (hp : p.Prime)
@@ -182,7 +182,7 @@ theorem gamma_le (h : Hyp141 D L₁ L₂ X) (h1422 : Thm1422 D) {P E : Subgroup 
     (hEc : ∀ e ∈ E, ∀ l ∈ L₂, e * l * e⁻¹ * l⁻¹ ∈ pCoreOf 2 L₂) :
     rankThreeGamma 1 3 E ≤ D.M := by
   show GLBCore 3 1 E ≤ D.M
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall fun Q hQE hQ => ?_
+  refine UniqueFourCatalog.glbCore_le_of fun Q hQE hQ => ?_
   have hQ1 : Q ≠ ⊥ := by
     intro hbot
     obtain ⟨E', hE'Q, -, hE'card⟩ :=

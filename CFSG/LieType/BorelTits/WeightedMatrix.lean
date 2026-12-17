@@ -23,16 +23,6 @@ theorem glRep_injective {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (H : Subgroup (LinearMap.GeneralLinearGroup K V)) : Function.Injective (glRep H) :=
   fun _ _ h => Subtype.ext (Units.ext h)
 
-theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (S : Sylow p G) {Q : Subgroup G} (hQ : IsPGroup p Q) :
-    ∃ g : G, ∀ q ∈ Q, g⁻¹ * q * g ∈ (S : Subgroup G) := by
-  obtain ⟨T, hQT⟩ := hQ.exists_le_sylow
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G S T
-  refine ⟨g, fun q hq => ?_⟩
-  have h := hQT hq
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h
-  simpa [MulAut.smul_def, mul_assoc] using h
-
 namespace Weighted
 
 variable {ι K V E : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -51,7 +41,7 @@ theorem exists_of_repr_mul_ne_zero {f g : Module.End K V} {i j : ι}
     Finsupp.linearCombination_apply, map_finsuppSum, map_finsuppSum, Finsupp.sum_apply] at h
   obtain ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   beta_reduce at hk
-  rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul] at hk
+  rw [map_smul, map_smul, smul_apply, smul_eq_mul] at hk
   exact ⟨k, right_ne_zero_of_mul hk, left_ne_zero_of_mul hk⟩
 
 theorem Raises.mul {v : E} {r s : ℝ} {f g : Module.End K V} (hf : Raises b wt v r f)
@@ -65,7 +55,7 @@ theorem Raises.mul {v : E} {r s : ℝ} {f g : Module.End K V} (hf : Raises b wt 
 theorem Raises.add {v : E} {r : ℝ} {f g : Module.End K V} (hf : Raises b wt v r f)
     (hg : Raises b wt v r g) : Raises b wt v r (f + g) := by
   intro i j hij
-  rw [LinearMap.add_apply, map_add, Finsupp.add_apply] at hij
+  rw [LinearMap.add_apply, map_add, add_apply] at hij
   by_cases h : b.repr (f (b j)) i = 0
   · rw [h, zero_add] at hij
     exact hg i j hij
@@ -104,7 +94,7 @@ theorem Raises.eq_zero {v : E} {r : ℝ} {f : Module.End K V} (hf : Raises b wt 
     (hr : ∀ i j, ⟪wt i, v⟫ - ⟪wt j, v⟫ < r) : f = 0 := by
   refine b.ext fun j => (b.ext_elem_iff).mpr fun i => ?_
   by_contra hne
-  rw [LinearMap.zero_apply, map_zero, Finsupp.coe_zero, Pi.zero_apply] at hne
+  rw [LinearMap.zero_apply, map_zero, FunLike.coe_zero, Pi.zero_apply] at hne
   have := hf i j hne
   have := hr i j
   linarith

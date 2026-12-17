@@ -47,7 +47,7 @@ private theorem hmbSP_blockSL_top {m : ℕ} {d : List ℕ} (huniv : cutTypes m d
     · rintro ⟨k, _, c, h⟩; exact ⟨k, c, h⟩
     · rintro ⟨k, c, h⟩; exact ⟨k, huniv ▸ Set.mem_univ k, c, h⟩
   rw [hset]
-  exact hmbSP_closure_simple_eq_top
+  exact hmbSM_closure_simple_eq_top
 
 theorem hmbSP_range_eps_le_leviM (L : SLPath M m) :
     Set.range L.ε ⊆ (leviM D (Set.range L.e) : Set K) := by
@@ -68,14 +68,14 @@ theorem hmbSP_commutes_rankOne (hext : SteinbergExtras D n H) {i j : Fin D.rank}
     rintro rfl
     have h1 : coxeterMatrix D.isFiniteType i i = 1 := by
       unfold CFSG.LieType.RootSystem.coxeterMatrix
-      rw [CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, D.isFiniteType.apply_self]
+      rw [CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, D.isFiniteType.isGeneralizedCartan.diag]
       norm_num [TauCeti.coxeterOrder_four]
     rw [h1] at h2
     omega
   have hA : D.cartan i j = 0 :=
-    (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff D.cartan D.isFiniteType.apply_self
+    (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff D.cartan D.isFiniteType.isGeneralizedCartan.diag
       (fun _ _ h => D.isFiniteType.apply_mul_apply_mem_of_ne h)
-      (fun _ _ h => (D.isFiniteType.apply_eq_zero_iff).1 h)).1 h2
+      (fun _ _ h => (D.isFiniteType.isGeneralizedCartan.zero_comm _ _).1 h)).1 h2
   exact hmbSP_commutes_rankOne_of_cartan hext hij hA
 
 theorem hmbSP_commute (hext : SteinbergExtras D n H) {M : ChevModel2 D n H Fld} {m₁ : ℕ}
@@ -221,7 +221,7 @@ theorem hmbSP_chart_symm_apply [CharP Fld 2] {m₁ : ℕ}
     have hyp : ((g * L₁.ε A₁ * L₂.ε A₂ : K) : K ⧸ borel D H) ∈
         residue (cs) (stdδ hct) ({z} : Set (Fin D.rank)) p₁ := by
       rw [hp₁]
-      exact mk_mul_mem_residue_of_mem_leviM hct hext (g * L₁.ε A₁) hmem₂
+      exact hmbRP_mem_residue_of_mem_leviM hct hext (g * L₁.ε A₁) hmem₂
     have hyq : ((g * L₁.ε A₁ * L₂.ε A₂ : K) : K ⧸ borel D H) ∈
         residue (cs) (stdδ hct) J₁ p₂ := by
       rw [hp₂]
@@ -231,7 +231,7 @@ theorem hmbSP_chart_symm_apply [CharP Fld 2] {m₁ : ℕ}
         rw [show (g * L₁.ε A₁ * L₂.ε A₂ : K) = g * (L₁.ε A₁ * L₂.ε A₂) by group,
           show (g * L₂.ε A₂ * L₁.ε A₁ : K) = g * (L₂.ε A₂ * L₁.ε A₁) by group, hc]
       rw [heq]
-      exact mk_mul_mem_residue_of_mem_leviM hct hext (g * L₂.ε A₂) hmem₁
+      exact hmbRP_mem_residue_of_mem_leviM hct hext (g * L₂.ε A₂) hmem₁
     have h := prodChart_symm_apply_of_mem (stdBuilding hct hext) hz hcomm
       ((g : K) : K ⧸ borel D H) p₁.2 p₂.2 hyp hyq
     rwa [Subtype.eta p₁, Subtype.eta p₂] at h

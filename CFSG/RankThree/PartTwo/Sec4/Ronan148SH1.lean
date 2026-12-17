@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRows
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -140,7 +141,7 @@ theorem item4_27_of_rows (R : K427Rows) : Item4_27 := by
   · exact eq_of_le_centralizer hL hLd hK rfl
   · exfalso
     have hq : IsQuasisimple L := hL.1
-    have hlist := RonanK432.list42_quotient_center hq (sectionFourHyp_subgroup hG L)
+    have hlist := RonanK432.list42_quotient_center hq (Census.sectionFourHyp_subgroup hG L)
     exact R.row_of_list42 hq.2.1 hq.2.2 hlist G hG A hA hEF hθ L hL ⟨MulEquiv.refl _⟩ d hdA hd1
       hN hLd K hK htype
 

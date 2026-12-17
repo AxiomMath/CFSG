@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75W2c
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75W2b
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75W2a
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75W2e
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem Ctx75.case_one {B N K : Subgroup G} {x : G} (c : Ctx75 B N K x) (i145 : 
     IsComponentOf (barX 3 N (GLAPLayer 3 (K ⊓ N))) ⊤ := by
   have hNK : CFSG.Open.IsKGroup ↥N := isKGroup_of_isKProper c.stand.kProper c.hN
   have hQK : CFSG.Open.IsKGroup (↥N ⧸ GLAPPrimeCore 3 ↥N) :=
-    isKGroup_quotient hNK (GLAPPrimeCore 3 ↥N)
+    Open.IsKGroup.quotient hNK (GLAPPrimeCore 3 ↥N)
   have hxN : x ∈ N := c.hxN
   have hx3 : x ^ 3 = 1 := c.bone.1.1.2 x c.hxB
   set K0 := GLAPLayer 3 (K ⊓ N) with hK0def
@@ -89,7 +90,7 @@ theorem Ctx75.case_one {B N K : Subgroup G} {x : G} (c : Ctx75 B N K x) (i145 : 
           obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
           exact zpow_mem ((mem_normalizer_iff_gLBConj_eq.2 hxL)) n)
       exact h1 (mkN_mem_barX hxN (Subgroup.mem_zpowers x))
-    have hKIb : CFSG.Open.IsKGroup ↥Ib := isKGroup_of_subgroup hQK Ib
+    have hKIb : CFSG.Open.IsKGroup ↥Ib := Open.IsKGroup.subgroup hQK Ib
     have hxb3 : xb ^ 3 = 1 := by
       have h1 : (⟨x, hxN⟩ : ↥N) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
       rw [hxbdef, mkN, ← map_pow, h1, map_one]
@@ -108,10 +109,10 @@ theorem Ctx75.case_one {B N K : Subgroup G} {x : G} (c : Ctx75 B N K x) (i145 : 
       have hAB : centralizerQuot B K ≤ B := (Subgroup.closure_le B).2 fun b hb => hb.1
       have hAN : centralizerQuot B K ≤ N := hAB.trans c.hBN
       have hEel : IsElemAbelian 3 E :=
-        elemAbelian_barX Nat.prime_three hAN (isElemAbelian_mono c.bone.1.1 hAB)
+        elemAbelian_barX Nat.prime_three hAN (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le c.bone.1.1 hAB)
       have hEcard : Nat.card E = 9 := by
         rw [hEdef, card_barX_of_isPGroup Nat.prime_three hAN
-          (isPGroup_of_isElemAbelian' (isElemAbelian_mono c.bone.1.1 hAB))]
+          (isPGroup_of_isElemAbelian' (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le c.bone.1.1 hAB))]
         have := c.hf.aK.2.2
         norm_num at this
         exact this
@@ -181,7 +182,7 @@ theorem Ctx75.case_three {B N K : Subgroup G} {x : G} (c : Ctx75 B N K x) (i25 :
   have hsup : barX 3 N (L₁ ⊔ L₂ ⊔ L₃) = X₁ ⊔ X₂ ⊔ X₃ := by
     rw [barX_sup (sup_le hL₁N hL₂N) hL₃N, barX_sup hL₁N hL₂N]
   set Ib := X₁ ⊔ X₂ ⊔ X₃ with hIbdef
-  have hK0N : K0 ≤ N := (glaPLayer_le 3 _).trans inf_le_right
+  have hK0N : K0 ≤ N := (Proving.lbUp_layer_le_self 3 _).trans inf_le_right
   have hK0Ib : barX 3 N K0 ≤ Ib := hsup ▸ barX_mono 3 hK0
   obtain ⟨hlay, hcomps⟩ := components_of_product hX₁ hX₂ hX₃ hX12 hX23 hX31
   obtain ⟨hreg1, hreg2, hnormE, hel⟩ :=
@@ -191,7 +192,7 @@ theorem Ctx75.case_three {B N K : Subgroup G} {x : G} (c : Ctx75 B N K x) (i25 :
   set E0 := Subgroup.zpowers xb with hE0def
   have hcentE0 : Subgroup.centralizer (E0 : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) =
       Subgroup.centralizer ({xb} : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) :=
-    centralizer_zpowers_eq_singleton xb
+    centralizer_zpowers_om xb
   set C := Ib ⊓ Subgroup.centralizer (E0 : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) with hCdef
   set D := GLALayer C with hDdef
   have hne := c.K0b_ne_bot
@@ -201,12 +202,12 @@ theorem Ctx75.case_three {B N K : Subgroup G} {x : G} (c : Ctx75 B N K x) (i25 :
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMC).2 fun y hy =>
       c.K0b_norm (hcentE0 ▸ hy.2)
   have hX₁Ib : IsComponentOf X₁ Ib :=
-    ⟨le_sup_left.trans le_sup_left, isSubnormal_of_le_of_le hX₁.2.1
+    ⟨le_sup_left.trans le_sup_left, Quasithin.A3.subnormal_of_le_of_le hX₁.2.1
       (le_sup_left.trans le_sup_left) le_top, hX₁.2.2⟩
   obtain ⟨Z, hZn, hZc, ⟨φ⟩⟩ := h25a X₁ hX₁Ib
   have hqX₁ : CFSG.Open.IsQuasisimple ↥X₁ := hX₁.2.2
   have hDq : CFSG.Open.IsQuasisimple ↥D :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv φ
+    Open.IsQuasisimple.of_mulEquiv φ
       (CFSG.ComponentClassification.Quasisimple.central_quotient hqX₁ Z hZc)
   have hZ₀ : ∀ z ∈ (Subgroup.center ↥Ib).map Ib.subtype ⊓
       Subgroup.centralizer (E0 : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)), ∀ c' ∈ C, z * c' = c' * z := by
@@ -242,7 +243,7 @@ theorem Ctx75.case_three {B N K : Subgroup G} {x : G} (c : Ctx75 B N K x) (i25 :
   have hyK : y ∈ centralizerQuot B K := by
     refine c.mem_centralizerQuot_of_centralizes hyB ?_
     exact Subgroup.centralizer_le hK0Ib hbc
-  have hIbsn : IsSubnormal Ib ⊤ := isSubnormal_sup_three_components hX₁ hX₂ hX₃
+  have hIbsn : IsSubnormal Ib ⊤ := isSubnormal_sup₃ hX₁ hX₂ hX₃
   have hOIb : GLAPPrimeCoreOf 3 Ib = ⊥ := glaPPrimeCoreOf_eq_bot_of_isSubnormal hIbsn
   have hIN : (L₁ ⊔ L₂ ⊔ L₃ : Subgroup G) ≤ N := sup_le (sup_le hL₁N hL₂N) hL₃N
   have hnormal : ((barX 3 N K0).subgroupOf Ib).Normal := by

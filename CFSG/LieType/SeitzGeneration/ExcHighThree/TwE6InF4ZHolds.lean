@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Two
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZLang
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZComm
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -13,33 +14,6 @@ open CFSG.HardMathSupport.Lang.AnisoE6 CFSG.Blueprint CFSG.Blueprint.Chevalley C
 
 set_option linter.unusedSectionVars false
 
-
-theorem exists_unit_pow_succ_eq_one (K : Type) [Field K] [Finite K] (q : ℕ)
-    (hK : Nat.card K = q ^ 2) (hq : 5 ≤ q) :
-    ∃ t : Kˣ, (t : K) ^ (q + 1) = 1 ∧ (t : K) ^ 4 ≠ 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hord : orderOf g = q ^ 2 - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hK]
-  have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    zify [Nat.one_le_pow 2 q (by omega), (by omega : 1 ≤ q)]
-    ring
-  have hdvd : (q - 1) ∣ orderOf g := by
-    rw [hord, hfac]
-    exact dvd_mul_right _ _
-  have hto : orderOf (g ^ (q - 1)) = q + 1 := by
-    rw [orderOf_pow_of_dvd (by omega) hdvd, hord, hfac]
-    exact Nat.mul_div_cancel_left _ (by omega)
-  refine ⟨g ^ (q - 1), ?_, ?_⟩
-  · have h1 := pow_orderOf_eq_one (g ^ (q - 1))
-    rw [hto] at h1
-    have h2 := congrArg Units.val h1
-    simpa using h2
-  · intro h4
-    have h5 : (g ^ (q - 1)) ^ 4 = 1 := Units.ext (by simpa using h4)
-    have h6 := orderOf_dvd_of_pow_eq_one h5
-    rw [hto] at h6
-    have h7 := Nat.le_of_dvd (by norm_num) h6
-    omega
 
 theorem twistedZClosing_two_holds : TwistedZClosing_two := by
   intro k K _ _ _ _ _ σ hσ hfix hK hq h3 D₁ ω hω z hz hz1

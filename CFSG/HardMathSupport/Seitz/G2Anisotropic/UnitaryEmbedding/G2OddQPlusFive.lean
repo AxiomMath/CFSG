@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.RankThree.PartOne.K1214.SylowShape
 public import CFSG.RankThree.PartOne.SEITZ7.D4MaxArith
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -29,7 +30,7 @@ theorem closure_cenGen_adjointG2_odd_qplus_eq_top_of_five
     Subgroup.closure (cenGen E₁) = ⊤ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := exists_quadratic_ext (K := X)
+  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := qext_data (K := X)
   obtain ⟨g, z, hg, -, hzdef, ⟨hz, hw⟩, hΓ, -, -, ⟨S₀, hS₀⟩, ⟨E, hEmem, hEle, hEcard, -, -⟩,
       -, -, hcent⟩ :=
     odd_G2_qplus_toral_Sylow_and_fixed_root_centralizers X hX hp (by omega) hpq K₂ hdeg σ hσ
@@ -68,7 +69,7 @@ theorem closure_cenGen_adjointG2_odd_qplus_eq_top_of_five
       ha1 (rootDiagUnit_injective (h.trans rootDiagUnit_one.symm))
     have hord : orderOf (rootDiagUnit Tag.G2 a) = p := orderOf_eq_prime hxp hx1
     obtain ⟨-, hne⟩ := hcent a hxTΓ hord
-    have hker : rootCharKernel a ≠ ∅ := Set.nonempty_iff_ne_empty.1 ⟨β, hβ, hachar⟩
+    have hker : rootCharKernel a ≠ ∅ := Set.ne_empty_iff_nonempty.2 ⟨β, hβ, hachar⟩
     obtain ⟨α, hα, hkerα, hcomm, -⟩ := hne hker
     have hβα : β = α ∨ β = -α := by
       have : β ∈ rootCharKernel a := ⟨hβ, hachar⟩
@@ -82,7 +83,7 @@ theorem closure_cenGen_adjointG2_odd_qplus_eq_top_of_five
         Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.G2 a}⁆ := by
       rw [hcomm, ← hRβ]
       exact hr
-    obtain ⟨hrΓ, hrc⟩ := commutator_self_le _ hrD
+    obtain ⟨hrΓ, hrc⟩ := Subgroup.commutator_le_self _ hrD
     refine ⟨hrΓ, ⟨_, hxTΓ.2⟩, hxE, ?_, ?_⟩
     · intro h
       exact hx1 (congrArg Subtype.val h)

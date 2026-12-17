@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.CTGMS_Bender_1971_even_rank_one_model_and_strong_embedding_input
 public import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.CGT.PushingUpLit.A78.BenderTIBasic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,13 +32,13 @@ theorem exists_psl2_of_abelian_sylow {Y : Type} [Group Y] [Finite Y]
     exact ⟨hQ, hcard⟩
   rcases hY with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   · have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv Y e.toEquiv
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+    have hB := (Open.bender_psl2_borel_full
       f hf).map_mulEquiv e.symm
     obtain ⟨hQ, -⟩ := key _ _ hB
     exact ⟨f, hf, by simpa using hQ, ⟨e⟩⟩
   · exfalso
     have : Finite (PSU3 2 f) := Finite.of_equiv Y e.toEquiv
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2
+    have hB := (CFSG.Open.bender_psu3_borel_full
       f hf).map_mulEquiv e.symm
     obtain ⟨-, h⟩ := key _ _ hB
     rw [← pow_mul] at h
@@ -45,7 +46,7 @@ theorem exists_psl2_of_abelian_sylow {Y : Type} [Group Y] [Finite Y]
     omega
   · exfalso
     have : Finite (Sz a) := Finite.of_equiv Y e.toEquiv
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4
+    have hB := (CFSG.Open.bender_suzuki_borel_full
       a ha).map_mulEquiv e.symm
     obtain ⟨-, h⟩ := key _ _ hB
     rw [← pow_mul] at h

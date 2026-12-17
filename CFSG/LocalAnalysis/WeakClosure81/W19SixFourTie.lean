@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19ModE
 public import CFSG.LocalAnalysis.WeakClosure81.W19SixFourCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,31 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Quasithin CFSG.Open Subgroup
 open scoped Pointwise commutatorElement
-
-theorem isElemAbelian_of_card_two {H : Type*} [Group H] {B : Subgroup H}
-    (hB : Nat.card B = 2) : IsElemAbelian 2 B := by
-  have hsq : ∀ x ∈ B, x ^ 2 = 1 := by
-    intro x hx
-    have hd : orderOf (⟨x, hx⟩ : ↥B) ∣ 2 := by
-      have h0 := orderOf_dvd_natCard (⟨x, hx⟩ : ↥B)
-      rwa [hB] at h0
-    simpa using congrArg Subtype.val (orderOf_dvd_iff_pow_eq_one.1 hd)
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, hsq⟩
-  apply Subtype.ext
-  have ha := hsq a a.2
-  have hb := hsq b b.2
-  have hab := hsq (a * b) (B.mul_mem a.2 b.2)
-  rw [pow_two] at ha hb hab
-  have h1 : ((a : H) * b)⁻¹ = (a : H) * b := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb] at h1
-  exact h1.symm
-
-theorem eq_bot_or_eq_of_card_two {H : Type*} [Group H] [Finite H] {B B' : Subgroup H}
-    (hB : Nat.card B = 2) (hle : B' ≤ B) : B' = ⊥ ∨ B' = B := by
-  have hd : Nat.card B' ∣ 2 := hB ▸ Subgroup.card_dvd_of_le hle
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
-  · exact Or.inl (Subgroup.eq_bot_of_card_eq B' h1)
-  · exact Or.inr (Subgroup.eq_of_le_of_card_ge hle (by rw [h2, hB]))
 
 theorem mem_normalizer_of_cj_eq {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
     {B : Subgroup (LGL 2 W)} {x : LGL 2 W} (h : cj x B = B) :
@@ -111,30 +87,6 @@ theorem commutator_conjSubgroup {E : Subgroup G} {j : G} (hj : j ∈ normalizer 
   have hE : E.map (MulAut.conj j⁻¹).toMonoidHom = E :=
     Subgroup.mem_normalizer_iff_map_conj_eq.1 hj'
   rw [Subgroup.map_commutator, hE]
-
-omit [Finite G] in
-theorem inf_centralizer_le_pCoreOf {J E : Subgroup G} (hJ : J ≤ normalizer (E : Set G))
-    (hC : IsPGroup 2 ↥(J ⊓ centralizer (E : Set G))) :
-    J ⊓ centralizer (E : Set G) ≤ pCoreOf 2 J := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have key : ∀ j ∈ J, ∀ h ∈ J ⊓ centralizer (E : Set G),
-      j * h * j⁻¹ ∈ J ⊓ centralizer (E : Set G) := by
-    intro j hj h hh
-    refine Subgroup.mem_inf.2 ⟨J.mul_mem (J.mul_mem hj hh.1) (J.inv_mem hj), ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro e he
-    have he' : j⁻¹ * e * j⁻¹⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.1 (hJ (J.inv_mem hj)) e).1 he
-    have h1 := Subgroup.mem_centralizer_iff.1 hh.2 _ he'
-    have h2 : e * (j * h * j⁻¹) = j * (j⁻¹ * e * j⁻¹⁻¹ * h) * j⁻¹ := by group
-    have h3 : (j * h * j⁻¹) * e = j * (h * (j⁻¹ * e * j⁻¹⁻¹)) * j⁻¹ := by group
-    rw [h2, h3, h1]
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ hC
-  intro j hj
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key j hj h hh, fun hh => ?_⟩
-  have := key j⁻¹ (J.inv_mem hj) _ hh
-  simpa [mul_assoc] using this
 
 end Group
 
@@ -258,7 +210,7 @@ theorem assumption131 :
     have hc : M.ρ (a⁻¹ * r) = 1 := by rw [map_mul, map_inv, hra, inv_mul_cancel]
     have hcC : ((a⁻¹ * r : ↥J) : G) ∈ centralizer (E : Set G) := (M.ρ_eq_one_iff _).1 hc
     have hcO : ((a⁻¹ * r : ↥J) : G) ∈ pCoreOf 2 J :=
-      inf_centralizer_le_pCoreOf T.le_normalizer T.isPGroup_cent ⟨(a⁻¹ * r).2, hcC⟩
+      Vol2.Ch11.SecS.le_pCoreOf_of_centralizer T.le_normalizer T.isPGroup_cent ⟨(a⁻¹ * r).2, hcC⟩
     have haO : (a : G) ∈ pCoreOf 2 J := by
       have e : (a : G) = (r : G) * ((a⁻¹ * r : ↥J) : G)⁻¹ := by simp
       rw [e]

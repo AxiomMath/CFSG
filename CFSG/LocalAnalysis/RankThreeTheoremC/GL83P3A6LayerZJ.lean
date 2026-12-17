@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43E9Core
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_PComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_ApplyAux1
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Plumb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -169,7 +172,7 @@ theorem chev_or_alt (hZJ : KFactZJFactorizationAny) (hS : Setting G) {M : Subgro
   have hLHcomp : CFSG.IsComponent LH :=
     ⟨zja_isQuasisimple_of_simple hLHnab, Subgroup.Normal.isSubnormal hLHn⟩
   have hELc : 27 ∣ Nat.card ↥L := by
-    rw [← hE27, ← card_img_of_inf hEM (GL83P3A6Syl.inf_eq_bot_of_pGroup
+    rw [← hE27, ← card_img_of_inf hEM (inf_eq_bot_of_pGroup_of_coprime
       (elementary_isPGroup 3 E hEel) hO3)]
     exact Subgroup.card_dvd_of_le hEL
   have hpL : 3 ∣ Nat.card ↥LH := by
@@ -203,7 +206,7 @@ theorem chev_or_alt (hZJ : KFactZJFactorizationAny) (hS : Setting G) {M : Subgro
       hZ1 ((Subgroup.map_eq_bot_iff_of_injective Z H.subtype_injective).mp h)
     have hZGc : (ZG.subgroupOf Y).Characteristic := by
       let e : ↥V ≃* ↥Y := Subgroup.subgroupOfEquivOfLe hYH
-      have hchar := zja_characteristic_map e hZc
+      have hchar := characteristic_map_equiv e hZc
       have heq : (Z.subgroupOf V).map e.toMonoidHom = ZG.subgroupOf Y := by
         ext y
         constructor
@@ -232,12 +235,12 @@ theorem chev_or_alt (hZJ : KFactZJFactorizationAny) (hS : Setting G) {M : Subgro
         have h1 := congrArg e₀ hj
         rw [he₀mk, MulEquiv.apply_symm_apply, map_mul, hθo, mul_one] at h1
         exact h1
-      have hnN : (n : G) ∈ normalizer (ZG : Set G) := thg_mem_normalizer_map hn
+      have hnN : (n : G) ∈ normalizer (ZG : Set G) := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
       have hnM : (n : G) ∈ M := hHM n.2
       have hqO : (n : G)⁻¹ * q ∈ O := by
         have h2 : (QuotientGroup.mk ⟨(n : G), hnM⟩ : M ⧸ O.subgroupOf M) =
             QuotientGroup.mk ⟨q, hqM⟩ := hθq
-        exact (mk_eq_iff hnM hqM).mp h2
+        exact (RankThree.PartTwo.Sec15.Sylow155B3.mk_eq_mk_iff hnM hqM).mp h2
       have e : q = (n : G) * ((n : G)⁻¹ * q) := by group
       rw [e]
       exact mul_mem_sup (mem_inf.mpr ⟨hnN, hnM⟩) hqO
@@ -246,7 +249,7 @@ theorem chev_or_alt (hZJ : KFactZJFactorizationAny) (hS : Setting G) {M : Subgro
     exact absurd h3 (not_le.mpr hsmall)
   rcases zj_apply_any Nat.prime_three (by norm_num) hZJ hsec hcharTwo hsylow hJn hJc hLHs
       hLHnab hLHn hLHc hJL hJp hV2 hcoreV hJ0 hnc with hc | ⟨n, ⟨f⟩⟩
-  · exact Or.inl (CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevTwo_of_mulEquiv
+  · exact Or.inl (AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr
       eL.symm hc)
   · exact Or.inr ⟨n, ⟨eL.trans f⟩⟩
 

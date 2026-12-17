@@ -15,7 +15,7 @@ theorem wv_nil (T : Nat → Nat → Nat) (y : Nat) : wv T [] y = y := rfl
 
 theorem wv_cons (T : Nat → Nat → Nat) (c : Nat) (w : List Nat) (y : Nat) :
     wv T (c :: w) y = T c (wv T w y) :=
-  strictN_eq _ _
+  QMdlK.strictN_q _ _
 
 theorem wv_append (T : Nat → Nat → Nat) (u v : List Nat) (y : Nat) :
     wv T (u ++ v) y = wv T u (wv T v y) := by
@@ -192,19 +192,6 @@ theorem testBit_maskOf {α : Type} (l : List (Nat × α)) (x : Nat) :
 theorem memB_maskOf {α : Type} (l : List (Nat × α)) (x : Nat) :
     memB (maskOf l) x = true ↔ ∃ r ∈ l, r.1 = x := by
   rw [memB_iff, testBit_maskOf]
-
-theorem ncard_val_mem {n : ℕ} {L : List ℕ} (hL : L.Nodup) (hlt : ∀ x ∈ L, x < n) :
-    {q : Fin n | q.val ∈ L}.ncard = L.length := by
-  have himg : Fin.val '' {q : Fin n | q.val ∈ L} = (L.toFinset : Set ℕ) := by
-    ext x
-    simp only [Set.mem_image, Set.mem_ofPred_eq, Finset.mem_coe, List.mem_toFinset]
-    constructor
-    · rintro ⟨q, hq, rfl⟩
-      exact hq
-    · intro hx
-      exact ⟨⟨x, hlt x hx⟩, hx, rfl⟩
-  rw [← Set.ncard_image_of_injective _ Fin.val_injective, himg, Set.ncard_coe_finset,
-    List.toFinset_card_of_nodup hL]
 
 theorem eq_one_of_orbit {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω] {K : Subgroup G}
     [Finite K] {b : Ω} {S : Set Ω} (hS : S ⊆ MulAction.orbit K b) (hcard : Nat.card K ≤ S.ncard)

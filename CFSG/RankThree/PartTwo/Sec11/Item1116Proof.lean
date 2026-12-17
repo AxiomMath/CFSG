@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1113
 public import CFSG.RankThree.PartTwo.Sec11.LaterSteps
 public import CFSG.RankThree.PartTwo.Sec11.RFacts
 public import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -96,33 +98,6 @@ theorem mem_zpowers_zpow_of_not_dvd {r : G} (hr : ∃ k : ℕ, r ^ 3 ^ k = 1) {i
         rw [← zpow_mul, ← zpow_mul, ← zpow_add, mul_comm i u, mul_comm ((3 : ℤ) ^ k) v]
     _ = r := by rw [huv, zpow_one]
 
-theorem commutator_sup_le_of_comm {Y A : Subgroup G}
-    (hAY : A ≤ Subgroup.normalizer (Y : Set G)) (hA : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u) :
-    ⁅Y ⊔ A, Y ⊔ A⁆ ≤ Y := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left Y A hAY
-  rw [Subgroup.commutator_le]
-  intro u hu v hv
-  have hu' : u ∈ ((Y ⊔ A : Subgroup G) : Set G) := hu
-  have hv' : v ∈ ((Y ⊔ A : Subgroup G) : Set G) := hv
-  rw [hset] at hu' hv'
-  obtain ⟨y₁, hy₁, a₁, ha₁, rfl⟩ := Set.mem_mul.mp hu'
-  obtain ⟨y₂, hy₂, a₂, ha₂, rfl⟩ := Set.mem_mul.mp hv'
-  have hc : a₂ * a₁⁻¹ = a₁⁻¹ * a₂ := by
-    have h12 := hA a₁ ha₁ a₂ ha₂
-    calc a₂ * a₁⁻¹ = a₁⁻¹ * (a₁ * a₂) * a₁⁻¹ := by group
-      _ = a₁⁻¹ * (a₂ * a₁) * a₁⁻¹ := by rw [h12]
-      _ = a₁⁻¹ * a₂ := by group
-  have e : ⁅y₁ * a₁, y₂ * a₂⁆ = y₁ * (a₁ * y₂ * a₁⁻¹) * (a₂ * y₁⁻¹ * a₂⁻¹) * y₂⁻¹ := by
-    calc ⁅y₁ * a₁, y₂ * a₂⁆ = y₁ * a₁ * y₂ * (a₂ * a₁⁻¹) * y₁⁻¹ * a₂⁻¹ * y₂⁻¹ := by
-          rw [commutatorElement_def]
-          group
-      _ = y₁ * a₁ * y₂ * (a₁⁻¹ * a₂) * y₁⁻¹ * a₂⁻¹ * y₂⁻¹ := by rw [hc]
-      _ = y₁ * (a₁ * y₂ * a₁⁻¹) * (a₂ * y₁⁻¹ * a₂⁻¹) * y₂⁻¹ := by group
-  rw [e]
-  refine Y.mul_mem (Y.mul_mem (Y.mul_mem hy₁ ?_) ?_) (Y.inv_mem hy₂)
-  · exact (Subgroup.mem_normalizer_iff.mp (hAY ha₁) y₂).mp hy₂
-  · exact (Subgroup.mem_normalizer_iff.mp (hAY ha₂) y₁⁻¹).mp (Y.inv_mem hy₁)
-
 theorem nonempty_commutator_prod_equiv (X : Type*) [Group X] :
     Nonempty (_root_.commutator (Multiplicative (ZMod 3) × X) ≃* _root_.commutator X) := by
   set P := Multiplicative (ZMod 3) × X with hP
@@ -140,19 +115,6 @@ theorem nonempty_commutator_prod_equiv (X : Type*) [Group X] :
            left_inv := fun w => Subtype.ext (Prod.ext ((hmem w).mp w.2).1.symm rfl)
            right_inv := fun z => rfl
            map_mul' := fun w w' => rfl }⟩
-
-theorem mem_normalizer_inf {R S : Subgroup G} {y : G}
-    (hyR : y ∈ Subgroup.normalizer (R : Set G)) (hyS : y ∈ Subgroup.normalizer (S : Set G)) :
-    y ∈ Subgroup.normalizer ((R ⊓ S : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨hz1, hz2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hyR z).mp hz1,
-      (Subgroup.mem_normalizer_iff.mp hyS z).mp hz2⟩
-  · rintro ⟨hz1, hz2⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hyR z).mpr hz1,
-      (Subgroup.mem_normalizer_iff.mp hyS z).mpr hz2⟩
 
 end Elementary
 
@@ -238,7 +200,7 @@ theorem commutator_mem_theta_sec11K {L : Subgroup G} {a t : G}
   have hkL := sec11K_le L a hk
   have htKN : t ∈ Subgroup.normalizer (sec11K L a : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (mem_normalizer_inf htN
+      (mem_normalizer_inf_of_mem htN
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hta)))
   have h1 : t * k * t⁻¹ * k⁻¹ ∈ sec11K L a :=
     (sec11K L a).mul_mem ((Subgroup.mem_normalizer_iff.mp htKN k).mp hk)
@@ -292,7 +254,7 @@ theorem le_centralizer_and_normalizer (h45 : Sec4.Item4_5) {A : Subgroup G} {c :
     (h : Sec11Data G A c L a R Y d x s r g) :
     R ≤ Subgroup.centralizer ({c} : Set G) ∧ R ≤ Subgroup.normalizer (L : Set G) := by
   have hc3 : c ^ 3 = 1 := h.mem_partTwoF.1.2 c h.mem_A
-  have hRc := le_centralizer_of_le_normalizer_zpowers (orderOf_eq_prime hc3 h.ne_one)
+  have hRc := Sec12.le_centralizer_of_isPGroup (orderOf_eq_prime hc3 h.ne_one)
     h.isSylowOf.isPGroup h.isSylowOf.le
   exact ⟨hRc, le_normalizer_of_isPGroup_of_le_centralizer h45 h.toTheoremFourHyp hc3 h.ne_one
     h.isSylowOf.isPGroup hRc L h.mem_thetaComponentsAt⟩
@@ -446,12 +408,12 @@ theorem item1116_of_ne_closure (h45 : Sec4.Item4_5) :
   have hRs : ∀ y ∈ R, y ∈ Subgroup.normalizer (Subgroup.zpowers s : Set G) := by
     intro y hy
     rw [← h.inf_centralizer_eq]
-    exact Item1116Proof.mem_normalizer_inf (Subgroup.le_normalizer hy)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       (Sec6.normalizer_le_normalizer_thetaQuotCentralizer L (hRL hy))
   have hRx : ∀ y ∈ R, y ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
     intro y hy
     rw [← h.inf_L_eq]
-    exact Item1116Proof.mem_normalizer_inf (Subgroup.le_normalizer hy) (hRL hy)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy) (hRL hy)
   obtain ⟨i, j, hij⟩ := Item1116Proof.exists_zpow_mul_zpow_of_mem_closure (hRs r hrR)
     h.a_mem_closure
   have h3i : (3 : ℤ) ∣ i := by

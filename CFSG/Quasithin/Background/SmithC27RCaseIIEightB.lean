@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithC27RCaseIIEightBRho
 public import CFSG.Quasithin.Background.C124BlockA
 public import CFSG.Quasithin.Background.C124BlkTransfer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -50,7 +53,7 @@ theorem blockU_eq_commutator_B8 (hC129 : ASC129Statement G) (h : Hyp27 H R M K)
       exact c3B8_ne_one h1
     · exact hN
   have hW : K ≤ Subgroup.normalizer ((⁅V, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' hs.K_le_normalizer_V fun x hx => Subgroup.le_normalizer hx
+    le_normalizer_commutator_of hs.K_le_normalizer_V fun x hx => Subgroup.le_normalizer hx
   have hconj : ∀ g ∈ K, ∀ w ∈ (⁅V, K⁆ : Subgroup G), g * w * g⁻¹ ∈ (⁅V, K⁆ : Subgroup G) :=
     fun g hg w hw => (Subgroup.mem_normalizer_iff.1 (hW hg) w).1 hw
   have hOK : K ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
@@ -111,7 +114,7 @@ theorem isShort2_B8 (hC129 : ASC129Statement G) (h : Hyp27 H R M K)
       exact val_mem_commutator_of_mem_commV C.hV u.2
     rw [← hZU] at huU
     exact hu1 ((C.β_ker u).2 ((mem_fixV_autI_iff C.hV hKV).2 huU.2))
-  refine ⟨C124.noTwoQuot_of_perfect h.perfect, h.charTwo, ⟨?_, ?_⟩, Or.inl hs.quasi, hlt, ?_⟩
+  refine ⟨noTwoQuotient_of_perfect h.perfect, h.charTwo, ⟨?_, ?_⟩, Or.inl hs.quasi, hlt, ?_⟩
   · rw [hU]
     refine le_inf (commutator_V_K_le_pCore hs) fun x hx => ?_
     rw [Subgroup.mem_centralizer_iff]
@@ -133,7 +136,7 @@ theorem isShort2_B8 (hC129 : ASC129Statement G) (h : Hyp27 H R M K)
       obtain ⟨k, hkK, hkg⟩ := mem_autOn_iff'.1 hgK
       have hmem : (((C.ι.symm σ : ↥(autOn (K ⊔ R) V)) : MulAut ↥V) : MulAut (IntMod V C.hV))
           (u : IntMod V C.hV) ∈ commV (autI C.hV K) :=
-        C124.YZ.apply_mem_commV (C124.YZ.autI_normalizes C.hV hs.le_normalizer
+        commV_apply_mem_of_mem_normalizer (C124.YZ.autI_normalizes C.hV hs.le_normalizer
           (C.ι.symm σ).2) u.2
       refine ⟨⟨_, hmem⟩, ?_, ?_⟩
       · have hval : ((((C.ι.symm σ : ↥(autOn (K ⊔ R) V)) : MulAut ↥V) : MulAut (IntMod V C.hV))
@@ -205,7 +208,7 @@ theorem isAltBlockTypeWith_B8 (hC129 : ASC129Statement G) (h : Hyp27 H R M K)
     have hιg : C.ι g = (C.alphaB8 hs ℓ : Perm (Fin 8)) := rfl
     have hmem : ((g : MulAut ↥V) : MulAut (IntMod V C.hV)) (e u : IntMod V C.hV) ∈
         commV (autI C.hV K) :=
-      C124.YZ.apply_mem_commV (C124.YZ.autI_normalizes C.hV hs.le_normalizer g.2) (e u).2
+      commV_apply_mem_of_mem_normalizer (C124.YZ.autI_normalizes C.hV hs.le_normalizer g.2) (e u).2
     have hev : e v = ⟨_, hmem⟩ := by
       apply Subtype.ext
       apply IntMod.val_injective
@@ -247,7 +250,7 @@ theorem three_of_caseII_eight_swap (hC129 : ASC129Statement G) (h : Hyp27 H R M 
     (C : CaseIICtx R K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) 8) {a b : Fin 8} (hab : a ≠ b)
     (hR : C.bar R = Subgroup.zpowers (Equiv.swap a b)) :
     C27Three H R M K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) := by
-  obtain ⟨π, hπa, hπb⟩ := exists_perm_eq_zero_one_B8 hab
+  obtain ⟨π, hπa, hπb⟩ := exists_perm_eq_zero_one hab
   refine three_of_caseII_eight_swap01 hC129 h (C.conjB8 π) ?_
   rw [CaseIICtx.bar_conjB8, hR, MonoidHom.map_zpowers]
   congr 1

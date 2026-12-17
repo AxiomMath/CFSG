@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rf
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rh
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -47,17 +50,9 @@ theorem uc22p22r_normalizes_calC (D : Data G) (h201 : S20_1_124 D) (h1930 : H193
     exact h (show (⟨k, hKH hk⟩ : ↥H) ∈ K'.subgroupOf H from hk)
   have hxN' := uc22p22r_normalizes hq (x := (⟨x, hxH⟩ : ↥H)) (by rw [Subgroup.orderOf_mk]; exact hxo)
     hT' (fun t ht => D.sylowM.le ht) (show x ∈ D.M from hxM) hR hU'
-    (uc22p22r_isPerfect_subgroupOf hKH hKperf) hKsub.subgroupOf (N := (uc22p22rPhi hKH).ker) hNR
+    (isPerfect_subgroupOf hKH hKperf) hKsub.subgroupOf (N := (uc22p22rPhi hKH).ker) hNR
     (uc22p22r_quasisimple_quot hKH hK.2.2) hKM'
   exact uc22p22r_mem_normalizer_of_subgroupOf hKH hxH hxN'
-
-omit [Finite G] in
-theorem uc22p22r_mem_normalizer_iSup {ι : Type*} {F : ι → Subgroup G} {x : G}
-    (h : ∀ i, x ∈ normalizer ((F i : Subgroup G) : Set G)) : x ∈ normalizer (((⨆ i, F i) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
-  congr 1
-  funext i
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.1 (h i)
 
 theorem uc22p22r_exists_calC_not_le (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) (hLM : ¬ L ≤ D.M) :
     ∃ K ∈ calC L, L = ⨆ t : D.T, K.map (MulAut.conj (t : G)).toMonoidHom ∧ ¬ K ≤ D.M := by

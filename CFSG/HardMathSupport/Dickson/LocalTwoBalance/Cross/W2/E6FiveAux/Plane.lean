@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTorality
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyTwE6
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterFieldAny
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterT
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.BadThreeLang
 
 public section
 
@@ -26,7 +27,7 @@ section Toral
 
 theorem planesToralBar_E6_five : PlanesToralBar Tag.E6 5 :=
   planesToralBar_five_of_chainBlock
-    (fun _ hγ => EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hγ)
+    (fun _ hγ => Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hγ)
     chainBlockToral_E6_four fun _ _ a ha =>
       (rootCharStabilizerSubgroup_eq_kernelReflectionGroup_E6_five a ha).le
 
@@ -69,7 +70,7 @@ theorem e6Five_setupRigid (hAK : AnyKindCommute) (hAF : AnyKindNoFrobenius) (K :
         (adjointGroup Tag.E6 K).subtype) := by
       rw [hSD]
       exact langDescent_untw 3 (Or.inl ⟨rfl, rfl⟩) hFr _ rfl Nat.prime_seven (by norm_num)
-        (commutator_adjointGroup_E6_eq_top K)
+        (Sec6.I923.commutator_adjointGroup_e6 K)
     have hι : Function.Injective ((baseChangeGL (algebraMap K (AlgebraicClosure K))).comp
         (adjointGroup Tag.E6 K).subtype) :=
       (baseChangeGL_injective _).comp (Subgroup.subtype_injective _)
@@ -90,7 +91,7 @@ theorem e6Five_langTorusPlaneBalance (hsub : LangSubnormal)
     (hAK : AnyKindCommute) (hAF : AnyKindNoFrobenius) (w : WeylGroup Tag.E6) :
     LangTorusPlaneBalance Tag.E6 w 5 fun q => 5 ∣ q - 1 :=
   langTorusPlaneBalance_of_setupRigidAt (Or.inr (Or.inl rfl))
-    (fun K _ _ => commutator_adjointGroup_E6_eq_top K) w Nat.prime_five
+    (fun K _ _ => Sec6.I923.commutator_adjointGroup_e6 K) w Nat.prime_five
     (fun q hq2 hQ => ⟨by omega, Or.inl le_rfl⟩)
     (fun K _ _ Fr hFr g0 hg0C hg0 S hSD hQK => by
       have : IsAlgClosed (AlgebraicClosure K) := IsAlgClosure.isAlgClosed K
@@ -103,37 +104,12 @@ end Rigid
 section Inner
 
 
-theorem e6Five_innerPlaneBalance_of_toralPlane {τ : Tag} {p : ℕ} (hp : p.Prime)
-    (htor : LangToralPlane τ p) {Q : ℕ → Prop}
-    (hT1 : ∀ w : WeylGroup τ, LangTorusPlaneBalance τ w p Q) (K : Type) [Field K] [Finite K]
-    (hpK : ¬ p ∣ Nat.card K) (hQ : Q (Nat.card K)) : InnerPlaneBalance p (adjointGroup τ K) := by
-  intro D hDin hD hcard H hH
-  have hinj := mulAut_conj_injective_adjointGroup (τ := τ) (K := K)
-  set D₀ := D.comap (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)) with hD₀
-  have hDD : D₀.map MulAut.conj = D := Subgroup.map_comap_eq_self hDin
-  have hD₀card : Nat.card D₀ = p ^ 2 := by
-    rw [← hcard, ← hDD, Subgroup.card_map_of_injective hinj]
-  have hpow₀ : ∀ x ∈ D₀, x ^ p = 1 := fun x hx => by
-    have hx' : (MulAut.conj x) ^ p = 1 := hD.2 _ hx
-    exact hinj (by rw [map_pow, hx', map_one])
-  obtain ⟨w, Fr, hFr, g0, hg0C, hg0, c, hc⟩ := htor K hpK D₀ hpow₀ hD₀card
-  refine localDeltaIn_eq_bot_of_conj_sub hH (E := D₀) hDD.le c ?_
-  refine hT1 w K hQ Fr hFr g0 hg0C hg0 _ ?_ ?_ ?_ H hH
-  · rintro _ ⟨x, hx, rfl⟩
-    change (c * x * c⁻¹) ^ p = 1
-    rw [conj_pow, hpow₀ x hx, mul_one, mul_inv_cancel]
-  · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective, hD₀card]
-    have := hp.two_le
-    nlinarith
-  · rintro _ ⟨x, hx, rfl⟩
-    exact hc x hx
-
 
 theorem innerPlaneBalance_adjointE6_five_split (K : Type) [Field K] [Finite K]
     (h5 : ¬ 5 ∣ Nat.card K) (hq : 5 ∣ Nat.card K - 1) :
     InnerPlaneBalance 5 (adjointGroup Tag.E6 K) := by
   obtain ⟨hsub, hin, hsu, htw, hex⟩ := t1_pieces
-  exact e6Five_innerPlaneBalance_of_toralPlane Nat.prime_five langToralPlane_E6_five
+  exact Timmesfeld.CrossChar.steinbergLang_innerPlaneBalance_of_toralPlane Nat.prime_five langToralPlane_E6_five
     (e6Five_langTorusPlaneBalance hsub hin hsu htw hex (anyKindCommute_of_T anyKindCommuteT_holds)
       anyKindNoFrobenius_of_outer) K h5 hq
 

@@ -10,6 +10,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1D4
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1RowEight
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cL34
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -47,7 +52,7 @@ theorem ksm_f_arith (k : ℕ) (hk : 1 ≤ k) :
 theorem ksm_card_sl3_gf (k : ℕ) (hk : 1 ≤ k) {X : Type} [Group X]
     (e : X ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 (2 * k))) :
     Nat.card X = (2 ^ (2 * k)) ^ 3 * (((2 ^ (2 * k)) ^ 2 - 1) * ((2 ^ (2 * k)) ^ 3 - 1)) := by
-  rw [Nat.card_congr e.toEquiv, CFSG.GH74.KGroups.L3Eps.card_specialLinear_three,
+  rw [Nat.card_congr e.toEquiv, card_specialLinear_three,
     ksm_card_gf2_even k hk]
   ring
 
@@ -91,30 +96,12 @@ theorem ksm_card_psl4_four {X : Type} [Group X] [Finite X]
   norm_num at h
   linarith
 
-theorem ksm_card_tripleA6 {X : Type} [Group X] (hT : IsTripleA6 X) :
-    Nat.card X = 1080 := by
-  obtain ⟨hZ3, ⟨φ⟩⟩ := hT
-  have h1 := Subgroup.card_mul_index (Subgroup.center X)
-  have h2 : (Subgroup.center X).index = 360 := by
-    rw [Subgroup.index, Nat.card_congr φ.toEquiv, nat_card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [hZ3, h2] at h1
-  omega
-
-theorem ksm_card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem ksm_card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem ksm_not_noncyclic_l4 {X : Type} [Group X] [Finite X]
     (e4 : X ≃* projSL 4 (GaloisField 2 1)) : ¬ IsNoncyclicOutType X := by
   have hN : Nat.card X = 20160 :=
     (Nat.card_congr
       (e4.trans CFSG.RankThree.PartTwo.Sec4.Res417Four.a8EquivProjSL.symm).toEquiv).trans
-      ksm_card_alt_eight
+      card_alt8
   intro h
   rcases h with ⟨k, hk, hSL | hPSL⟩ | hL4 | hA6 | hT6
   · obtain ⟨eSL⟩ := hSL
@@ -138,9 +125,9 @@ theorem ksm_not_noncyclic_l4 {X : Type} [Group X] [Finite X]
     linarith
   · obtain ⟨eA6⟩ := hA6
     have := Nat.card_congr eA6.toEquiv
-    rw [ksm_card_alt_six] at this
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     linarith
-  · have := ksm_card_tripleA6 hT6
+  · have := Sec19.Item19Res4Proof.card_eq_of_isTripleA6 hT6
     linarith
 
 theorem ksm_not_noncyclic_l5 {X : Type} [Group X] [Finite X]
@@ -160,9 +147,9 @@ theorem ksm_not_noncyclic_l5 {X : Type} [Group X] [Finite X]
     linarith
   · obtain ⟨eA6⟩ := hA6
     have := Nat.card_congr eA6.toEquiv
-    rw [ksm_card_alt_six] at this
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     linarith
-  · have := ksm_card_tripleA6 hT6
+  · have := Sec19.Item19Res4Proof.card_eq_of_isTripleA6 hT6
     linarith
 
 theorem ksm_nsq_l4 {X : Type} [Group X] [Finite X] (e4 : X ≃* projSL 4 (GaloisField 2 1)) :
@@ -173,10 +160,10 @@ theorem ksm_nsq_l4 {X : Type} [Group X] [Finite X] (e4 : X ≃* projSL 4 (Galois
     CFSG.LocalAnalysis.RankThreeUC.S15.k21dGeomA8_holds X ⟨eA8⟩
   have : IsSimpleGroup (alternatingGroup (Fin 8)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup X := eA8.isSimpleGroup
-  have hN : Nat.card X = 20160 := (Nat.card_congr eA8.toEquiv).trans ksm_card_alt_eight
+  have hN : Nat.card X = 20160 := (Nat.card_congr eA8.toEquiv).trans card_alt8
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.K21dRedProof.center_eq_bot_of_simple
-      (CFSG.RankThree.PartTwo.Sec4.Ronan148R.exists_ne_comm_of_simple (by rw [hN]; norm_num))
+    center_eq_bot_of_nonabelian
+      (exists_ne_comm_of_simple (by rw [hN]; norm_num))
   exact ksm_noSq_of_K21 hK hZ
 
 theorem ksm_nsq_l5 {X : Type} [Group X] [Finite X] (e5 : X ≃* projSL 5 (GaloisField 2 1)) :
@@ -192,8 +179,8 @@ theorem ksm_nsq_l5 {X : Type} [Group X] [Finite X] (e5 : X ≃* projSL 5 (Galois
   have hN : Nat.card X = 9999360 := by
     rw [Nat.card_congr e5.toEquiv, CFSG.RankThree.PartTwo.Sec14.Ronan148K.card_projSL_five_two_gf2]
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.K21dRedProof.center_eq_bot_of_simple
-      (CFSG.RankThree.PartTwo.Sec4.Ronan148R.exists_ne_comm_of_simple (by rw [hN]; norm_num))
+    center_eq_bot_of_nonabelian
+      (exists_ne_comm_of_simple (by rw [hN]; norm_num))
   exact ksm_noSq_of_K21 hK hZ
 
 end CFSG.RankThree.PartTwo.Late

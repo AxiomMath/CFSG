@@ -38,9 +38,6 @@ theorem transp_le (E : Subgroup (GL (Fin 3) K)) : transp ν E ≤ L := by
   rintro _ ⟨s, -, rfl⟩
   exact (ν s).2
 
-theorem comp_injective (hν : Function.Injective ν) : Function.Injective (L.subtype.comp ν) :=
-  L.subtype_injective.comp hν
-
 theorem card_transp (hν : Function.Injective ν) {E : Subgroup (GL (Fin 3) K)}
     (hE : E ≤ slPi π 3 (p ^ f) K) : Nat.card (transp ν E) = Nat.card E := by
   rw [transp, Subgroup.card_map_of_injective (comp_injective hν)]

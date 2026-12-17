@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Symplectic46
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,7 +21,7 @@ variable {K : Type} [Field K]
 theorem le_localRank_statedSp_three [Finite K] [CharP K 2] {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hK : r ∣ Nat.card Kˣ) :
     3 ≤ localRank r (StatedProj (StatedSp 3 K)) := by
-  have hμ := CFSG.RankThree.PartTwo.Census.card_rootsOfUnity_of_dvd hr hK
+  have hμ := Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hK
   set μ := rootsOfUnity r K
   set incl := μ.subtype
   set τ : (Fin 3 → μ) →* StatedSp 3 K := torusHom.comp (incl.compLeft (Fin 3))
@@ -28,14 +31,14 @@ theorem le_localRank_statedSp_three [Finite K] [CharP K 2] {r : ℕ} (hr : r.Pri
       torusGL (incl.compLeft (Fin 3) s) := fun s =>
     CFSG.RankThree.PartTwo.Sec4.Census.coe_torusHom_eq_torusGL _
   have hroot : ∀ x : μ, (x : Kˣ) ^ r = 1 := fun x => by
-    rw [← Subgroup.coe_pow, CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one,
+    rw [← Subgroup.coe_pow, rootsOfUnity_pow_eq_one,
       OneMemClass.coe_one]
   have hcop : Nat.gcd r 2 = 1 :=
     (Nat.coprime_primes hr Nat.prime_two).mpr hr2
   refine CFSG.RankThree.PartTwo.Census.le_localRank_quotient_of_le_normalizer _ hr
     (E := τ.range) (P := (siegelSpHom 3 K).range)
-    (CFSG.RankThree.PartTwo.Census.isElemAbelian_range
-      (fun s => funext fun j => CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one (s j)) τ)
+    (AGLEmbedding.P1Lie.isElemAbelian_range
+      (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) τ)
     ?_ ?_ ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hτ).toEquiv]
     exact CFSG.RankThree.PartTwo.Census.card_fun_rootsOfUnity hμ
@@ -88,7 +91,7 @@ theorem le_localRank_statedSp_three [Finite K] [CharP K 2] {r : ℕ} (hr : r.Pri
     rw [scalar_apply, diagonal_apply_ne _ Sum.inl_ne_inr, siegelMat, fromBlocks_apply₁₂,
       Matrix.single_apply_same] at this
     exact zero_ne_one this
-  · refine CFSG.RankThree.PartTwo.Census.le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨s, rfl⟩ _ ⟨B, rfl⟩
     set D : Matrix (Fin 3) (Fin 3) K := diagonal fun i => ((incl.compLeft (Fin 3) s i : Kˣ) : K)
     have hsym : (D * (B.toAdd : Matrix (Fin 3) (Fin 3) K) * D)ᵀ =

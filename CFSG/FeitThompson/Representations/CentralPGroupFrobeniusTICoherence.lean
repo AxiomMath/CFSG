@@ -8,6 +8,7 @@ public import CFSG.FeitThompson.Representations.CentralFrobeniusFamilyDescriptio
 public import CFSG.FeitThompson.Representations.AbelianFrobeniusKernelTICoherence
 public import CFSG.FeitThompson.Representations.InductionIntegerIsometryTISupport
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -297,11 +298,6 @@ theorem apply_one_eq_natDeg {χ : L → ℂ} (h : ∃ n : ℕ, χ 1 = (n : ℂ))
 
 end NatDeg
 
-theorem three_le_of_prime_odd {p : ℕ} (hp : p.Prime) (hpodd : Odd p) : 3 ≤ p := by
-  obtain ⟨k, hk⟩ := hpodd
-  have h2 := hp.two_le
-  omega
-
 section Node
 
 variable {G : Type*} [Group G] [Fintype G] {L : Subgroup G} [Fintype ↥L] {p a : ℕ}
@@ -321,7 +317,7 @@ theorem isCoherent_of_coe_eq_indClassFun_centralLayer
     (hτ : ∀ f, (τ f : G → ℂ) = indClassFun L (f : ↥L → ℂ)) :
     IsCoherent (indFamDetect P (Z.subgroupOf P)) τ := by
   classical
-  have hp3 : 3 ≤ p := three_le_of_prime_odd hp hpodd
+  have hp3 : 3 ≤ p := three_le_of_odd hp hpodd
   have hfreeZ : ∀ u ∈ E, u ≠ 1 → ∀ z ∈ Z, u * z = z * u → z = 1 := by
     intro u hu hu1 z hz hcomm
     have hmem : z ∈ P ⊓ Subgroup.centralizer ({u} : Set ↥L) :=

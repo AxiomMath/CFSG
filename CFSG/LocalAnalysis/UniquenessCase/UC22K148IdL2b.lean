@@ -4,6 +4,7 @@ import CFSG.Quasithin.Background.G119Group2
 import CFSG.Quasithin.Background.FFC10A
 import CFSG.Quasithin.Background.G116IIIA5
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdL2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -236,7 +237,7 @@ theorem map_subgroupOf_eq_alternatingGroup {L : Subgroup G} {a : G} (ha2 : a * a
   rw [Subgroup.index_map_of_bijective (f := φ.toMonoidHom) φ.bijective,
     Subgroup.index_eq_two_iff_exists_notMem_and]
   refine ⟨⟨a, Subgroup.mem_sup_right (Subgroup.mem_zpowers a)⟩, fun h => haL h, fun b => ?_⟩
-  rcases CFSG.Quasithin.G11.g119_mem_or_mul_mem_of_sup_zpowers ha2 hnorm b.2 with h | h
+  rcases g119_mem_or_mul_mem_of_sup_zpowers ha2 hnorm b.2 with h | h
   · exact Or.inr h
   · exact Or.inl h
 
@@ -287,7 +288,7 @@ theorem apply_eq_self_of_commute_of_perm {L : Subgroup G} {U : Submodule (ZMod 2
   let T : ↥(CFSG.Quasithin.permCore 5) →ₗ[ZMod 2] ↥(CFSG.Quasithin.permCore 5) :=
     e.toLinearMap ∘ₗ cU ∘ₗ e.symm.toLinearMap
   have hT : ∀ u : ↥U, T (e u) = e ⟨ρ c u, hcU u u.2⟩ := fun u => by
-    simp only [T, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [T, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     rfl
   obtain ⟨b, hb⟩ := CFSG.Quasithin.G11.permCore_five_endo_scalar T (by
     intro τ y y' hyy'

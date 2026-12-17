@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcToralRigid
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcE6
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -50,7 +51,7 @@ theorem outerCoreAt_innerDiag_of_toral
   have hgG : baseChangeGL ι (g : ModGL τ K) ∈ adjointGroup τ L := hHG ⟨g, g.2, rfl⟩
   have hxG : x ∈ adjointGroup τ L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift τ L b).1
-  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := baseChangeGL_rootDiagUnit ι a
+  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ K,
       x * baseChangeGL ι (h : ModGL τ K) * x⁻¹ = baseChangeGL ι (α h : ModGL τ K) := by
     intro h
@@ -133,7 +134,7 @@ theorem outerCoreAt_innerDiag_of_toral
       ext
       simp
   have hdc : rootDiagUnit τ b' = baseChangeGL ι (rootDiagUnit τ c) := by
-    rw [baseChangeGL_rootDiagUnit, hcb]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hcb]
   let e : adjointGroup τ K ≃* (adjointGroup τ K).map (baseChangeGL ι) :=
     (adjointGroup τ K).equivMapOfInjective (baseChangeGL ι) hinj
   let ψH : MulAut ((adjointGroup τ K).map (baseChangeGL ι)) :=
@@ -257,10 +258,6 @@ theorem outerCoreAt_innerDiag_of_five_le
         (α h : ModGL Tag.G2 K) = (g : ModGL Tag.G2 K) * rootDiagUnit Tag.G2 a * h *
           (rootDiagUnit Tag.G2 a)⁻¹ * (g : ModGL Tag.G2 K)⁻¹) →
       OuterCoreAt α
-
-theorem five_le_of_odd {m : ℕ} (hm : Odd m) (h3 : 3 ≤ m) (hne : m ≠ 3) : 5 ≤ m := by
-  obtain ⟨k, rfl⟩ := hm
-  omega
 
 theorem innerDiagCoreInput_of_three
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E8) (h3 : InnerDiagThreeCoreInput τ) :

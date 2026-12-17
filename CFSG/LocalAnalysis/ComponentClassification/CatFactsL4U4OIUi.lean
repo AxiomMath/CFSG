@@ -55,7 +55,7 @@ theorem selectorRowOU_of_component (hp2 : p ≠ 2)
     J'.equivMapOfInjective _ (GSThmB.Catalog7L4EU.ιU_injective h)
   have hXm : Blueprint.LieModel (↥(J'.map (GSThmB.Catalog7L4EU.ιU h)) ⧸
       Subgroup.center ↥(J'.map (GSThmB.Catalog7L4EU.ιU h))) .PSL 2 p (2 * f) :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr (Subgroup.center ↥J') _ eJX (Subgroup.map_center_eq eJX)) hJm
   obtain ⟨hc1, -, B', hB'v, hsym, δ, hδ, d, ψW, hψW, hYmem⟩ :=
     descent_model h hp2 hAu hAA hY σY hσs hσk hXm
@@ -64,7 +64,7 @@ theorem selectorRowOU_of_component (hp2 : p ≠ 2)
   have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
     have h1 := congrArg h.fixedField.subtype h0
     rw [map_ofNat, map_zero] at h1
-    exact two_ne_zero_of_odd h hp2 h1
+    exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
   have h3 : 2 < Nat.card h.fixedField := by
     rw [h.card_fixedField]
     have : 3 ≤ p := by have := h.prime.two_le; omega
@@ -99,7 +99,7 @@ theorem selectorRowOU_of_component (hp2 : p ≠ 2)
       have hu := toSesq_yHom_mem h h2 hAu P hmem hAP g
       have huY : EscapingNotOddUnitary.toSesqUnitary h 4 (yHom h h2 P hmem g) ∈ Y := by
         refine (hYmem _ hu).mpr ⟨g, fun w => ?_⟩
-        rw [GSThmB.Catalog7U4.unitaryOp_toSesqUnitary h, Matrix.toLin'_apply]
+        rw [GSThmB.Catalog7U4.unitaryOp_toSesqUnitary h, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact yHom_apply_fixW h h2 P hmem ψW hPx g w
       have h1 := hσv ⟨_, huY⟩
       obtain ⟨x', hx', hx'e⟩ := (σY ⟨_, huY⟩).2

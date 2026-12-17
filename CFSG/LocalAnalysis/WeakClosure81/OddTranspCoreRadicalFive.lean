@@ -11,6 +11,8 @@ import CFSG.Quasithin.Vol2.Ch6Sec1Lem25OddB
 import CFSG.GroupTheory.QuotientCoreFacts
 import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoA5Inputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -222,7 +224,7 @@ private theorem fiveZ_center : fiveZG ∈ Subgroup.center fiveG4 := by
 
 private theorem fiveT1_conj_fiveT2 : (fiveT1G * fiveT2G) * fiveT1G * (fiveT1G * fiveT2G)⁻¹ =
     fiveT2G := by
-  exact CFSG.RankThree.PartTwo.Sec7.conj_eq_of_orderOf_mul_eq_three
+  exact conj_eq_of_cube
     (Subtype.ext (by simpa [fiveT1G] using fiveT1_sq))
     (Subtype.ext (by simpa [fiveT2G] using fiveT2_sq))
     (Subtype.ext (by simpa [fiveT1G, fiveT2G] using fiveT12))
@@ -538,7 +540,7 @@ private lemma fiveW_gram (F : OrthFrameFive f) (i j : Fin 4) :
 
 private lemma fiveW_linearIndependent (F : OrthFrameFive f) :
     LinearIndependent (ZMod 5) (fiveW F) := by
-  refine CFSG.StandardType.linearIndependent_of_det_ne_zero (fiveW F)
+  refine alg_linearIndependent_of_det_ne_zero (fiveW F)
     (fun i => f.flip (fiveW F i)) ?_
   rw [show (Matrix.of fun i j => (f.flip (fiveW F i)) (fiveW F j)) = fiveGram4.transpose by
     ext i j

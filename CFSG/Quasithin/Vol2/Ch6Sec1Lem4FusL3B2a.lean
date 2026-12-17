@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.QuotientGroup
 
 public section
 
@@ -65,18 +67,6 @@ private theorem card_of_isL3Levi_L3B2a {G : Type*} [Group G] {K : Subgroup G} {u
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥K), hQ, hZ,
     Nat.div_mul_cancel hdiv]
 
-private theorem zpowers_eq_of_mem_L3B2a {G : Type*} [Group G] [Finite G] {y c : G}
-    (hy5 : orderOf y = 5) (hcY : c ∈ Subgroup.zpowers y) (hc1 : c ≠ 1) :
-    Subgroup.zpowers c = Subgroup.zpowers y := by
-  have hd := orderOf_dvd_of_mem_zpowers hcY
-  rw [hy5] at hd
-  have hc5 : orderOf c = 5 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 5)).mp hd with h1 | h1
-    · exact absurd (orderOf_eq_one_iff.mp h1) hc1
-    · exact h1
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hcY) ?_
-  simp [Nat.card_zpowers, hc5, hy5]
-
 private theorem mem_leviOfL3_of_commutator_L3B2a {G : Type*} [Group G] [Finite G]
     {N : Subgroup G} {y z s : G} (hy5 : orderOf y = 5) (hyN : y ∈ N) (hsN : s ∈ N)
     (hyz : Commute y z) (hsz : Commute s z) (hcY : s * y * s⁻¹ * y⁻¹ ∈ Subgroup.zpowers y)
@@ -90,7 +80,7 @@ private theorem mem_leviOfL3_of_commutator_L3B2a {G : Type*} [Group G] [Finite G
     have h := Subgroup.commutator_mem_commutator hsC hyC
     rwa [commutatorElement_def] at h
   have hyc : y ∈ Subgroup.zpowers (s * y * s⁻¹ * y⁻¹) := by
-    rw [zpowers_eq_of_mem_L3B2a hy5 hcY hc1]
+    rw [S126Y.zpowers_eq_of_mem hy5 hcY hc1]
     exact Subgroup.mem_zpowers y
   unfold leviOfL3
   exact Subgroup.zpowers_le.mpr hcC hyc
@@ -167,7 +157,7 @@ theorem exists_involution_of_sylow_normalizes {G : Type} [Group G] [Finite G] {N
   have hzc : ∀ s ∈ S, Commute s ((w : ↥S) : G) := by
     intro s hs
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hwc ⟨s, hs⟩)
-  obtain ⟨s, hsS, hsnc⟩ := IsConcreteLE.not_le_iff_exists.mp hSc
+  obtain ⟨s, hsS, hsnc⟩ := not_le_iff_exists_mem_notMem.mp hSc
   have hsY : s * y * s⁻¹ ∈ Subgroup.zpowers y :=
     (Subgroup.mem_normalizer_iff.mp (hSy hsS) y).mp (Subgroup.mem_zpowers y)
   have hcY : s * y * s⁻¹ * y⁻¹ ∈ Subgroup.zpowers y :=

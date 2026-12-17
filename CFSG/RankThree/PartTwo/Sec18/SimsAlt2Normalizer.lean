@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.SimsItem186HStatement
 import CFSG.RankThree.PartTwo.Sec18.Item18ResProofAlt1C
+import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -38,7 +41,7 @@ theorem false_of_alt2_of_centralizer_le_normalizer {A M : Subgroup G} (h : Sec18
   have hLH : L ≤ H := Subgroup.map_subtype_le _
   have hLX : L ≤ X := hLH.trans hHX
   have hLp : ⁅L, L⁆ = L := commutator_inSubgroup_perfectResidual H
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H
   have hKX : K ≤ X := le_of_mem_oTwoComponentsIn hK
   have hJX : J ≤ X := le_of_mem_oTwoComponentsIn hJ
   set QX := CFSG.Open.pCoreOf 2 X with hQX
@@ -72,8 +75,8 @@ theorem false_of_alt2_of_centralizer_le_normalizer {A M : Subgroup G} (h : Sec18
       K.mul_mem ((Subgroup.mem_normalizer_iff.mp (hJK hj) k).mp hk) (K.inv_mem hk)⟩
   have hAKJ : ∀ a ∈ A, (K ⊔ J).map (MulAut.conj a).toMonoidHom = K ⊔ J := by
     intro a ha
-    rw [← hLXeq, Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hHL (hAH ha)),
-      Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hAX ha))]
+    rw [← hLXeq, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHL (hAH ha)),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (hAX ha))]
   have hcomp : ∀ S ∈ oTwoComponentsIn X, S ≤ K ⊔ J → S = K ∨ S = J := by
     intro S hS hSKJ
     by_contra hne
@@ -111,7 +114,7 @@ theorem false_of_alt2_of_centralizer_le_normalizer {A M : Subgroup G} (h : Sec18
       le_iSup₂_of_le (J.map (MulAut.conj x).toMonoidHom) ⟨x, hx, rfl⟩ le_rfl
     have hJ1 : J ≤ ⨆ S ∈ 𝓢, S :=
       le_iSup₂_of_le J
-        ⟨1, X.one_mem, (Late.map_conj_eq_of_mem_normalizer (Subgroup.one_mem _)).symm⟩ le_rfl
+        ⟨1, X.one_mem, (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.one_mem _)).symm⟩ le_rfl
     have hKle : K ≤ (⨆ S ∈ 𝓢, S) ⊔ QX := by
       have h1 : ⁅L, X⁆ ≤ (⨆ S ∈ 𝓢, S) ⊔ QX := by
         rw [Subgroup.commutator_le]
@@ -141,7 +144,7 @@ theorem false_of_alt2_of_centralizer_le_normalizer {A M : Subgroup G} (h : Sec18
     · obtain ⟨x, hx, hKx⟩ := hK𝓢
       have hLx : L.map (MulAut.conj x).toMonoidHom ≤ K ⊔ QX := by
         have h1 := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) hLJX
-        rwa [Subgroup.map_sup, ← hKx, Late.map_conj_eq_of_mem_normalizer (hXQX hx)] at h1
+        rwa [Subgroup.map_sup, ← hKx, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXQX hx)] at h1
       obtain ⟨eLx⟩ := nonempty_quotient_map_conj x eL
       exact false_of_le_sup_pCoreOf hK eK eLx hLx
     · exact false_of_le_iSup_sup_pCoreOf hK 𝓢 h𝓢mem hK𝓢 hKle
@@ -167,11 +170,11 @@ theorem false_of_alt2_of_centralizer_le_normalizer {A M : Subgroup G} (h : Sec18
     rw [e]
     exact K.mul_mem hk ((Subgroup.mem_normalizer_iff.mp (hLNK hl) _).mp (K.inv_mem hk))
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) :=
-    haveI := isSimpleGroup_projSL_three_four
+    haveI := Sec20.isSimpleGroup_projSL_three_galois_four
     eL.isSimpleGroup
   set πL : L →* L ⧸ CFSG.pCore 2 L := QuotientGroup.mk' (CFSG.pCore 2 L) with hπL
   have hπL1 : ∀ x : L, πL x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 L := fun x => by
-    rw [hπL, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπL, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   set M' : Subgroup L := (K ⊓ L).subgroupOf L with hM'
   have hLKL : L ≤ Subgroup.normalizer ((K ⊓ L : Subgroup G) : Set G) := fun l hl =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hLNK hl, Subgroup.le_normalizer hl⟩
@@ -194,7 +197,7 @@ theorem false_of_alt2_of_centralizer_le_normalizer {A M : Subgroup G} (h : Sec18
       exact hab k hk k' hk'
     have hKcard : Nat.card K = 60480 * Nat.card QK := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 K),
-        Nat.card_congr eK.toEquiv, KFacts.KS14.card_SL_three_four, card_pCoreOf_eq]
+        Nat.card_congr eK.toEquiv, Sec4.RonanK429F.card_SL3_gf4, card_pCoreOf_eq]
     have hQKeq : QK = K := le_antisymm (CFSG.LieType.BorelTits.pCoreOf_le 2 K) hKQ
     have hpos : 0 < Nat.card K := Nat.card_pos
     rw [hQKeq] at hKcard

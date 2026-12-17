@@ -14,9 +14,6 @@ open CFSG.ClassicalInvolution.Balance (oddCoreIn odd_card_oddCoreIn)
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {A : Subgroup G}
 
-theorem comm_of_mem_elemAbelian (hA : IsElemAbelian 2 A) {x y : G} (hx : x ∈ A) (hy : y ∈ A) :
-    x * y = y * x := CFSG.Open.IsElemAbelian.comm hA hx hy
-
 theorem le_rankThreeSpan_of_le_centralizer {K E₀ : Subgroup G}
     (hE₀ : E₀ ∈ signalizerFunctorEk 2 3 A) (hK : K ≤ Subgroup.centralizer (E₀ : Set G)) :
     K ≤ rankThreeSpan A :=

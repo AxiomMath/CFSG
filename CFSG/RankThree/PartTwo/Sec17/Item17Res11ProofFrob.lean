@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,35 +15,10 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem {H : Subgroup G} {g x : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
-    (hx : x ∈ H) : g * x * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
-theorem isPGroup_zpowers_of_pow_three {c : G} (hc3 : c ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers c) := fun g => ⟨1, Subtype.ext (by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hc3, one_zpow, Subgroup.coe_one])⟩
-
-theorem conj_mem_commutator {H K : Subgroup G} {g : G} (hgH : g ∈ Subgroup.normalizer (H : Set G))
-    (hgK : g ∈ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ ⁅H, K⁆) :
-    g * x * g⁻¹ ∈ ⁅H, K⁆ := by
-  have hle : ⁅H, K⁆ ≤ ⁅H, K⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro h hh k hk
-    rw [Subgroup.mem_comap]
-    change g * ⁅h, k⁆ * g⁻¹ ∈ ⁅H, K⁆
-    have e : g * ⁅h, k⁆ * g⁻¹ = ⁅g * h * g⁻¹, g * k * g⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (conj_mem hgH hh) (conj_mem hgK hk)
-  exact hle hx
-
 theorem le_normalizer_commutator_of [Finite G] {Γ H K : Subgroup G}
     (hH : Γ ≤ Subgroup.normalizer (H : Set G)) (hK : Γ ≤ Subgroup.normalizer (K : Set G)) :
     Γ ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := fun _ hg =>
-  Subgroup.mem_normalizer_fintype fun _ hx => conj_mem_commutator (hH hg) (hK hg) hx
+  Subgroup.mem_normalizer_fintype fun _ hx => conj_mem_commutator_of_mem_normalizer_D4 (hH hg) (hK hg) hx
 
 theorem exists_commute_of_coset [Finite G] {H : Subgroup G} {c y : G} (hc3 : c ^ 3 = 1)
     (hcH : c ∈ Subgroup.normalizer (H : Set G)) (hH3 : ¬ 3 ∣ Nat.card H)
@@ -53,36 +33,24 @@ theorem exists_commute_of_coset [Finite G] {H : Subgroup G} {c y : G} (hc3 : c ^
         have e : y⁻¹ * (a * b * y * (a * b)⁻¹) =
             (y⁻¹ * (a * y * a⁻¹)) * (a * (y⁻¹ * (b * y * b⁻¹)) * a⁻¹) := by group
         rw [e]
-        exact mul_mem ha (conj_mem haN hb)
+        exact mul_mem ha (uq_conj_mem haN hb)
       inv_mem' := by
         rintro a ⟨haN, ha⟩
         refine ⟨inv_mem haN, ?_⟩
         have e : y⁻¹ * (a⁻¹ * y * a⁻¹⁻¹) = a⁻¹ * (y⁻¹ * (a * y * a⁻¹))⁻¹ * a⁻¹⁻¹ := by group
         rw [e]
-        exact conj_mem (inv_mem haN) (inv_mem ha) }
+        exact uq_conj_mem (inv_mem haN) (inv_mem ha) }
   have hZS : Subgroup.zpowers c ≤ S := Subgroup.zpowers_le.mpr ⟨hcH, hy⟩
   let α : ↥(Subgroup.zpowers c) →* MulAut G := MulAut.conj.comp (Subgroup.zpowers c).subtype
   obtain ⟨y', hy', hfix⟩ := (CFSG.Semidihedral.Principal.coprime_invariant_coset_fixed 3
-    (isPGroup_zpowers_of_pow_three hc3) α H hH3 y).2 (fun a x hx => by
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3) α H hH3 y).2 (fun a x hx => by
       obtain ⟨haN, ha⟩ := hZS a.2
       change y⁻¹ * ((a : G) * x * (a : G)⁻¹) ∈ H
       have e : y⁻¹ * ((a : G) * x * (a : G)⁻¹) =
           (y⁻¹ * ((a : G) * y * (a : G)⁻¹)) * ((a : G) * (y⁻¹ * x) * (a : G)⁻¹) := by group
       rw [e]
-      exact mul_mem ha (conj_mem haN hx))
+      exact mul_mem ha (uq_conj_mem haN hx))
   exact ⟨y', hy', hfix ⟨c, Subgroup.mem_zpowers c⟩⟩
-
-theorem normal_subgroupOf_of_commutator_le {P D : Subgroup G} (hPP : ⁅P, P⁆ ≤ D) :
-    (D.subgroupOf P).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have h1 := hPP (Subgroup.commutator_mem_commutator g.2 n.2)
-  rw [commutatorElement_def] at h1
-  have e : ((g * n * g⁻¹ : ↥P) : G) = ((g : G) * n * (g : G)⁻¹ * (n : G)⁻¹) * n := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    group
-  rw [e]
-  exact D.mul_mem h1 hn
 
 theorem quot_mul_comm {P D : Subgroup G} (hPP : ⁅P, P⁆ ≤ D) [(D.subgroupOf P).Normal]
     (a b : ↥P ⧸ D.subgroupOf P) : a * b = b * a := by
@@ -99,7 +67,7 @@ theorem quot_mul_comm {P D : Subgroup G} (hPP : ⁅P, P⁆ ≤ D) [(D.subgroupOf
 
 theorem mul_pow_mem_of_commutator_le {P R : Subgroup G} (hPP : ⁅P, P⁆ ≤ R) {x y : G}
     (hx : x ∈ P) (hy : y ∈ P) (n : ℕ) (hxn : x ^ n ∈ R) (hyn : y ^ n ∈ R) : (x * y) ^ n ∈ R := by
-  have := normal_subgroupOf_of_commutator_le hPP
+  have := LocalAnalysis.GLTheoremA.S172B.Cent.normal_subgroupOf_of_commutator_le hPP
   have key : ∀ z : ↥P, (QuotientGroup.mk (z ^ n) : ↥P ⧸ R.subgroupOf P) = 1 ↔ (z : G) ^ n ∈ R :=
     fun z => by rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, Subgroup.coe_pow]
   have h := (key ⟨x * y, mul_mem hx hy⟩).mp
@@ -131,7 +99,7 @@ theorem conj_mul_inv_mem_of_fpf {P D : Subgroup G} (hPP : ⁅P, P⁆ ≤ D) {m :
     (hfpf : ∀ x ∈ P, x * (c * x * c⁻¹) * (c * (c * x * c⁻¹) * c⁻¹) ∈ D) {x : G} (hx : x ∈ P) :
     u * x * u⁻¹ * x⁻¹ ∈ D := by
   classical
-  have := normal_subgroupOf_of_commutator_le hPP
+  have := LocalAnalysis.GLTheoremA.S172B.Cent.normal_subgroupOf_of_commutator_le hPP
   let _ : CommGroup (↥P ⧸ D.subgroupOf P) :=
     { (inferInstance : Group (↥P ⧸ D.subgroupOf P)) with mul_comm := quot_mul_comm hPP }
   let ψ : G → Additive (↥P ⧸ D.subgroupOf P) := fun z =>
@@ -208,21 +176,21 @@ theorem conj_mul_inv_mem_of_fpf {P D : Subgroup G} (hPP : ⁅P, P⁆ ≤ D) {m :
     intro e heP heD y hy
     have hecP : e * c ∈ Subgroup.normalizer (P : Set G) := mul_mem heP hcP
     have heccP : e * (c * c) ∈ Subgroup.normalizer (P : Set G) := mul_mem heP (mul_mem hcP hcP)
-    have h := conj_mem heD (hfpf y hy)
+    have h := uq_conj_mem heD (hfpf y hy)
     have e1 : e * (y * (c * y * c⁻¹) * (c * (c * y * c⁻¹) * c⁻¹)) * e⁻¹ =
         (e * y * e⁻¹) * ((e * c) * y * (e * c)⁻¹) * ((e * (c * c)) * y * (e * (c * c))⁻¹) := by
       group
     rw [e1] at h
-    have h1 := conj_mem heP hy
-    have h2 := conj_mem hecP hy
-    have h3 := conj_mem heccP hy
+    have h1 := uq_conj_mem heP hy
+    have h2 := uq_conj_mem hecP hy
+    have h3 := uq_conj_mem heccP hy
     rw [← hψmul h1 h2, ← hψmul (mul_mem h1 h2) h3]
     exact (hψD (mul_mem (mul_mem h1 h2) h3)).mpr h
   have hF : ∀ e : G, e ∈ Subgroup.normalizer (P : Set G) → e ∈ Subgroup.normalizer (D : Set G) →
       e * e = 1 → ∀ y ∈ P, ψ y + ψ ((e * c * e) * y * (e * c * e)⁻¹) +
         ψ ((e * (c * c) * e) * y * (e * (c * c) * e)⁻¹) = 0 := by
     intro e heP heD he2 y hy
-    have h := hE e heP heD (e * y * e⁻¹) (conj_mem heP hy)
+    have h := hE e heP heD (e * y * e⁻¹) (uq_conj_mem heP hy)
     have e1 : e * (e * y * e⁻¹) * e⁻¹ = y := by
       rw [show e * (e * y * e⁻¹) * e⁻¹ = (e * e) * y * (e * e)⁻¹ by group, he2]
       group
@@ -258,7 +226,7 @@ theorem conj_mul_inv_mem_of_fpf {P D : Subgroup G} (hPP : ⁅P, P⁆ ≤ D) {m :
       abel
     rw [e, Eu, Eu₁, Eu₂, Fu, Fu₁, Fu₂]
     abel
-  have hxu : u * x * u⁻¹ ∈ P := conj_mem huP hx
+  have hxu : u * x * u⁻¹ ∈ P := uq_conj_mem huP hx
   have h1 := hN x hx
   have h2 := hN (u * x * u⁻¹) hxu
   have e1 : u * (u * x * u⁻¹) * u⁻¹ = x := by

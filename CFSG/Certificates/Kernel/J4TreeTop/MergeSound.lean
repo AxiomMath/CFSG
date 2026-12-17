@@ -18,7 +18,7 @@ theorem mask_conj {xs TJ : List J} {Xs TB msk : List ℕ} (h2 : List.Forall₂ P
     ∀ x ∈ xs, w⁻¹ * x * w ∈ Subgroup.closure {t | t ∈ TJ} := by
   intro x hx
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
-  have hjl : j < Xs.length := by rw [← forall₂_length h2]; exact hj
+  have hjl : j < Xs.length := by rw [← List.Forall₂.length_eq h2]; exact hj
   have hmj := zip_all_getD (a := 0) (b := 0) hm hlen j hjl
   have hxX := forall₂_getD (a := 1) (b := 0) h2 j hj
   rw [← List.getD_eq_getElem _ 1 hj,

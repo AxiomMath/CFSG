@@ -15,10 +15,6 @@ variable {G : Type*} [Group G] [Finite G] {M E W₁ W₂ : Subgroup G}
 
 namespace IsWitnessedPConfiguration
 
-theorem le_centralizer_W₁ (hc : IsWitnessedPConfiguration M E W₁ W₂) :
-    W₂ ≤ centralizer (W₁ : Set G) := fun _x hx =>
-  mem_centralizer_iff.2 fun _y hy => (hc.commute_W₁_W₂ hy hx).eq
-
 theorem inf_centralizer_W₁_eq_W₂ (hc : IsWitnessedPConfiguration M E W₁ W₂) :
     (⁅M, M⁆ : Subgroup G) ⊓ centralizer (W₁ : Set G) = W₂ := by
   obtain ⟨w, hw, _, hcw⟩ := hc.exists_inf_centralizer_eq_W₂

@@ -53,12 +53,12 @@ end Lattice
 theorem step1514Gen_of_residual (hRes : Step1514GenResidual) : Step1514Gen := by
   intro G _ _ T Mc M h hMf hCE hyp1 hyp2 hnb
   have hTC : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := fun x hx =>
-    le_centralizer_quasithinOmegaOneCenter T hx
+    H13.A5.T_le_centralizer_omegaOneCenter T hx
   obtain ⟨K, hTK, hKC, hK, hmin⟩ := exists_minimal_oTwoUpper_not_le T _ _ hTC hyp2
   by_cases hA : ∀ L : Subgroup G, T ≤ L → L < K → L ≤ M
   · have hKM : ¬ K ≤ M := fun hKM => hK ((oTwoUpper_mono (le_inf hKM hKC)).trans hyp1)
     have hZT : quasithinOmegaOneCenter T ≤ T :=
-      (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+      (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
     have hZK : quasithinOmegaOneCenter T ≤ pCoreOf 2 K :=
       le_pCoreOf_of_le_normalizer 2 (hZT.trans hTK)
         (fun x hx => Subgroup.centralizer_le_normalizer _ (hKC hx))

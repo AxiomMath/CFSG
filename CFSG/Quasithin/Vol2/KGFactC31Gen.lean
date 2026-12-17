@@ -18,17 +18,6 @@ theorem EBasis.of_map {Γ B : Type*} [Group Γ] [Group B] {n : ℕ} {v : Fin n �
   comm i j := hf (by rw [map_mul, map_mul]; exact (h.comm i j).eq)
   ne_one c hc := h.ne_one c (by rw [← map_eElt, hc, map_one])
 
-theorem mem_eNorm_iff {Γ : Type*} [Group Γ] [Finite Γ] {n : ℕ} {v : Fin n → Γ} (hv : EBasis v)
-    (x : Γ) : x ∈ eNorm hv ↔ ∀ i, ∃ c, x * v i * x⁻¹ = eElt v c := by
-  constructor
-  · intro hx i
-    obtain ⟨c, hc⟩ := (mem_eSub_iff hv _).mp
-      ((Subgroup.mem_normalizer_iff.mp hx _).mp (mem_eSub hv i))
-    exact ⟨c, hc.symm⟩
-  · intro h
-    choose cs hcs using h
-    exact mem_eNorm hv (Matrix.of fun r i => cs i r) fun i => by rw [hcs i]; rfl
-
 theorem centralizer_le_of_card {Γ : Type*} [Group Γ] [Finite Γ] {n : ℕ} {v : Fin n → Γ}
     (hv : EBasis v) (h : Nat.card (Subgroup.centralizer (eSub hv : Set Γ)) = 2 ^ n) :
     Subgroup.centralizer (eSub hv : Set Γ) ≤ eSub hv := by
@@ -44,14 +33,6 @@ theorem simple_of_surj {Γ : Type} [Group Γ] {U L : Subgroup Γ} {H : Type*} [G
     ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)).isSimpleGroup
   exact forall_eq_of_simple hs
-
-theorem card_range_eq {Γ : Type*} [Group Γ] {U L : Subgroup Γ} (hUL : U ≤ L) {H : Type*} [Group H]
-    (φ : ↥L →* H) (hker : φ.ker = U.subgroupOf L) :
-    Nat.card φ.range * Nat.card U = Nat.card L := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, hker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUL).toEquiv] at h1
-  exact h1.symm
 
 theorem simple_map {G₀ Γ : Type*} [Group G₀] [Group Γ] (ι : G₀ →* Γ) (hι : Function.Injective ι)
     {U M' : Subgroup G₀}
@@ -78,18 +59,7 @@ theorem simple_map {G₀ Γ : Type*} [Group G₀] [Group Γ] (ι : G₀ →* Γ)
   · left; rw [← hK, h]
   · right; rw [← hK, h]
 
-theorem mem_normalizer_sup {G : Type*} [Group G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
 variable {n : ℕ}
-
-theorem rep_apply {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g) (i : Fin n) :
-    ap T i.val = (g i).val := by
-  rw [hT i.val i.isLt, idx_of_lt g i.isLt]
-  rfl
 
 theorem all_iff_of_forall₂ {k : ℕ} {v : Fin k → Equiv.Perm (Fin n)} {bs : List Table}
     (h : List.Forall₂ (Rep n) bs (List.ofFn v)) {f : Table → Bool}
@@ -146,7 +116,7 @@ theorem exists_conj_of_cosetOK (hn : n < 2 ^ 32) {k : ℕ} {v : Fin k → Equiv.
     have := (List.forall₂_iff_get.mp hrs).2 (mask - 1) hm (by omega)
     simpa using this
   have hri := Rep.inv_of_invOK hr hinv
-  have h2 := (tblEq_iff_eq (rep_conjTab hr hri hb)
+  have h2 := (KS.Tbl.tblEq_iff_eq (rep_conjTab hr hri hb)
     (rep_maskProd hn v bs hbs (mask - 1 + 1))).mp heq
   rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hm0)] at h2
   exact ⟨_, List.getElem_mem _, h2.symm⟩
@@ -169,7 +139,7 @@ theorem eq_eElt_of_coords (hn : n < 2 ^ 32) {k m : ℕ} {v : Fin k → Equiv.Per
   have hsi : Rep n cs[i.val] (u i) := by
     have := (List.forall₂_iff_get.mp hcs).2 i.val hi (by rw [List.length_ofFn]; exact i.2)
     simpa using this
-  exact ⟨_, (tblEq_iff_eq hsi (rep_maskProd hn v bs hbs coords[i.val])).mp (hall _ hmem)⟩
+  exact ⟨_, (KS.Tbl.tblEq_iff_eq hsi (rep_maskProd hn v bs hbs coords[i.val])).mp (hall _ hmem)⟩
 
 theorem fixesAll_iff {pts : List ℕ} (hpts : ∀ i ∈ pts, i < n) {T : Table}
     {g : Equiv.Perm (Fin n)} (hT : Rep n T g) :
@@ -179,10 +149,10 @@ theorem fixesAll_iff {pts : List ℕ} (hpts : ∀ i ∈ pts, i < n) {T : Table}
   constructor
   · intro h i hi
     have h1 := h i.val hi
-    rw [beq_iff_eq, rep_apply hT i] at h1
+    rw [beq_iff_eq, GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hT i] at h1
     exact Fin.ext h1
   · intro h i hi
-    have h1 := rep_apply hT ⟨i, hpts i hi⟩
+    have h1 := GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hT ⟨i, hpts i hi⟩
     rw [beq_iff_eq]
     rw [h ⟨i, hpts i hi⟩ hi] at h1
     exact h1
@@ -197,7 +167,7 @@ theorem fixSetIs_iff {k : ℕ} {bs : List Table} {v : Fin k → Equiv.Perm (Fin 
   have h2 : (bs.all fun b => ap b i.val == i.val) = true ↔ ∀ j, v j i = i :=
     all_iff_of_forall₂ hbs (f := fun b => ap b i.val == i.val) (Q := fun g => g i = i)
       fun b g hb => by
-        rw [beq_iff_eq, rep_apply hb i]
+        rw [beq_iff_eq, GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hb i]
         exact ⟨fun h => Fin.ext h, fun h => by rw [h]⟩
   rw [← h2, h1, List.contains_iff_mem]
 

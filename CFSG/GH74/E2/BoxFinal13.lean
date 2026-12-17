@@ -20,7 +20,6 @@ public import CFSG.GH74.E2.KTables
 public import CFSG.GH74.E2.NoM12
 public import CFSG.GH74.E2.Ext2
 public import CFSG.GH74.E2.Tools
-public import CFSG.GH74.E2.SDExtCert
 public import CFSG.GH74.E2.SD16Cert
 public meta import Mathlib
 public meta import CFSG.CharacterTheory.Semidihedral.Model
@@ -44,13 +43,16 @@ public import CFSG.GH74.E2.U5Component
 public import CFSG.GH74.E2.BoxT5
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.TwoThin.G.Section
 public import CFSG.GH74.GLS.TwoThin.KGroupCore
 public import CFSG.GH74.KGroups.L28Tables
 public import CFSG.GH74.KGroups.L34Aut
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModels
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.GH74.E2.SDExtCertDataInputs
+public meta import CFSG.GH74.E2.SDExtCertDataInputs
 
 public section
 

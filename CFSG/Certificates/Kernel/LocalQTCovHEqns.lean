@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTCovHBase
 import CFSG.Certificates.Kernel.LocalQTCovTTri
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -10,27 +13,26 @@ namespace CFSG.KC.LQT.Cov.H
 open CFSG.KC.LQT.Cov CFSG.QuasithinUnique.Ch1.HSCover
 open CFSG.QuasithinUnique.Ch1.M22Cover (CayTab Letter fo posW invW)
 open CFSG.QuasithinUnique.Ch1.TitsCover (formOf)
-open CFSG.KC.LQT.Cov.Eqns (andB_eq notB_eq letNN_eq eqL_iff allBs_cons allBs_nil
-  forall₂_map_map toArray_getElem! map_val_map_fo)
+open CFSG.KC.LQT.Cov.Eqns (letNN_eq eqL_iff allBs_nil forall₂_map_map map_val_map_fo)
 
 variable {d : CH}
 
 private theorem eqnsH_tab_word (v : Nat) :
     (ofCH d).tab.word v = (d.words.getD v []).map fo := by
   show (d.words.toArray[v]!).map fo = _
-  rw [toArray_getElem!]
+  rw [toArray_get!]
   rfl
 
 private theorem eqnsH_tab_tgt (v : Nat) (i : Fin 3) :
     (ofCH d).tab.tgt v i = d.tgt.getD (3 * v + i) 0 := by
   show d.tgt.toArray[3 * v + (i : Nat)]! = _
-  rw [toArray_getElem!]
+  rw [toArray_get!]
   rfl
 
 private theorem eqnsH_tab_back (v : Nat) (i : Fin 3) :
     (ofCH d).tab.back v i = d.back.getD (3 * v + i) 0 := by
   show d.back.toArray[3 * v + (i : Nat)]! = _
-  rw [toArray_getElem!]
+  rw [toArray_get!]
   rfl
 
 private theorem eqnsH_words_lt (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) (k : Nat) :
@@ -44,9 +46,6 @@ private theorem eqnsH_words_lt (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) (k :
     exact hw w (List.mem_of_getElem? h) l hl
 
 private def eqnsH_cvL (l : Nat × Bool) : Letter := (fo l.1, l.2)
-
-private theorem eqnsH_fo_val_of_lt {i : Nat} (hi : i < 3) : ((fo i : Fin 3) : Nat) = i :=
-  Nat.mod_eq_of_lt hi
 
 private theorem eqnsH_step_eq (v : Nat) (l : Nat × Bool) (hl : l.1 < 3) :
     (ofCH d).tab.step v (eqnsH_cvL l) = stepH (rowsG d.tgt) (rowsG d.back) v l := by
@@ -105,20 +104,6 @@ private theorem eqnsH_map_invWK (W : List Nat) :
     (invWK W).map eqnsH_cvL = invW (W.map fo) := by
   simp only [invWK, invW, eqnsH_cvL, List.map_map, Function.comp_def, List.map_reverse]
 
-private theorem eqnsH_posK_lt {W : List Nat} (hW : ∀ x ∈ W, x < 3) :
-    ∀ l ∈ posK W, l.1 < 3 := by
-  intro l hl
-  unfold posK at hl
-  obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hl
-  exact hW x hx
-
-private theorem eqnsH_invWK_lt {W : List Nat} (hW : ∀ x ∈ W, x < 3) :
-    ∀ l ∈ invWK W, l.1 < 3 := by
-  intro l hl
-  unfold invWK at hl
-  obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hl
-  exact hW x (List.mem_reverse.1 hx)
-
 private theorem eqnsH_wordsK_lt (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) (k : Nat) :
     ∀ l ∈ getRG (rowsG d.words) k [], l < 3 := by
   rw [T.getRG_rowsG]
@@ -159,7 +144,7 @@ private theorem eqnsH_isTK_eq (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) (p : 
   rw [Bool.eq_iff_iff]
   unfold eqnsH_isTK eqnsH_isTN eqnsH_cvE
   simp only [eqL_iff, beq_iff_eq, eqnsH_tab_word, eqnsH_tab_tgt, T.getRG_rowsG]
-  have h3 : ([p.2] : List (Fin 3)) = [(p.2 : Nat)].map fo := by simp [fo_val]
+  have h3 : ([p.2] : List (Fin 3)) = [(p.2 : Nat)].map fo := by simp [QuasithinUnique.Ch1.M22Cover.fo_val]
   have hlt : ∀ x ∈ d.words.getD p.1 [] ++ [(p.2 : Nat)], x < 3 := by
     intro x hx
     rcases List.mem_append.1 hx with hx | hx
@@ -206,7 +191,7 @@ private theorem eqnsH_map_wTK (p : Nat × Fin 3) :
     (eqnsH_wTK (d := d) (eqnsH_cvE p)).map eqnsH_cvL = eqnsH_wTN (d := d) p := by
   unfold eqnsH_wTK eqnsH_wTN eqnsH_cvE
   simp only [List.map_append, eqnsH_map_posK, eqnsH_map_invWK, eqnsH_tab_word, eqnsH_tab_tgt,
-    T.getRG_rowsG, List.map_cons, List.map_nil, eqnsH_cvL, fo_val]
+    T.getRG_rowsG, List.map_cons, List.map_nil, eqnsH_cvL, QuasithinUnique.Ch1.M22Cover.fo_val]
 
 private theorem eqnsH_wTK_lt (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) (p : Nat × Fin 3) :
     ∀ l ∈ eqnsH_wTK (d := d) (eqnsH_cvE p), l.1 < 3 := by
@@ -236,7 +221,7 @@ private theorem eqnsH_rel_trans (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) :
           Eqn.trans (eqnsH_wTN (d := d) p) 0 ((ofCH d).tab.tgt 0 j)) := by
   have hf : List.filter ((fun p => CFSG.KC.Ord.notB (eqnsH_isTK (d := d) p)) ∘ eqnsH_cvE)
       (eqnsH_edgesN d.nV) = List.filter (fun p => !eqnsH_isTN (d := d) p) (eqnsH_edgesN d.nV) :=
-    List.filter_congr fun p _ => by rw [Function.comp_apply, notB_eq, eqnsH_isTK_eq hw p]
+    List.filter_congr fun p _ => by rw [Function.comp_apply, Parse.notB_eq', eqnsH_isTK_eq hw p]
   rw [eqnsH_edgesK_eq, List.filter_map, hf, List.map_map, List.flatMap_def]
   refine List.rel_flatten (forall₂_map_map fun p _ => ?_)
   have h012 : ([0, 1, 2] : List Nat) = (List.finRange 3).map Fin.val := rfl
@@ -258,7 +243,7 @@ private theorem eqnsH_rel_trans (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) :
       Nat.beq (walkH (rowsG d.tgt) (rowsG d.back) (getRG (rowsG d.tgt) j 0)
         (eqnsH_wTK (d := d) (eqnsH_cvE p))).2 (getRG (rowsG d.tgt) j 0)] = true at hb
     rw [eqnsH_walkH_eq _ _ hwl, eqnsH_walkH_eq _ _ hwl, eqnsH_map_wTK, ← h0] at hb
-    simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true, Nat.blt_eq,
+    simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true, Nat.blt_eq,
       Nat.beq_eq] at hb
     change (decide (0 < d.nV) && decide ((ofCH d).tab.tgt 0 j < d.nV) &&
       ((ofCH d).tab.walkEnd 0 (eqnsH_wTN (d := d) p) == 0) &&
@@ -290,7 +275,7 @@ private theorem eqnsH_rel_pairs (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) :
       Nat.beq (sqH (rowsG d.words) (rowsG d.tgt) (rowsG d.back) r.2.1).2 0,
       Nat.beq (sqH (rowsG d.words) (rowsG d.tgt) (rowsG d.back) r.2.2).2 0] = true at hb
     rw [eqnsH_sqH_eq hw r.2.1, eqnsH_sqH_eq hw r.2.2] at hb
-    simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true, Nat.blt_eq,
+    simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true, Nat.blt_eq,
       Nat.beq_eq] at hb
     have hany : (ofCH d).pairs.any (fun r' => r'.a == r.2.1 && r'.b == r.2.2) = true :=
       List.any_eq_true.2 ⟨_, List.mem_map_of_mem hr, by simp⟩
@@ -319,7 +304,7 @@ private theorem eqnsH_rel_anchors (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) :
     rw [eqnsH_sqH_eq hw r.2]
   · change CFSG.KC.Ord.andB (Nat.blt r.2 d.nV)
       (Nat.beq (sqH (rowsG d.words) (rowsG d.tgt) (rowsG d.back) r.2).2 0) = true at hb
-    rw [eqnsH_sqH_eq hw r.2, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hb
+    rw [eqnsH_sqH_eq hw r.2, Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hb
     have hany : (ofCH d).anchors.any (fun r' => r'.b == r.2) = true :=
       List.any_eq_true.2 ⟨_, List.mem_map_of_mem hr, by simp⟩
     change (decide (r.2 < d.nV) &&
@@ -335,32 +320,14 @@ private theorem eqnsH_rel (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) :
   List.rel_append (List.rel_append (List.rel_append (eqnsH_rel_tree hw) (eqnsH_rel_trans hw))
     (eqnsH_rel_pairs hw)) (eqnsH_rel_anchors hw)
 
-private theorem eqnsH_map_eq_of_forall₂ {α β γ : Type} {f : α → γ} {g : β → γ}
-    {R : α → β → Prop} (hR : ∀ a b, R a b → f a = g b) {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) : l₁.map f = l₂.map g := by
-  induction h with
-  | nil => rfl
-  | cons h _ ih => rw [List.map_cons, List.map_cons, hR _ _ h, ih]
-
-private theorem eqnsH_forall_of_forall₂ {α β : Type} {P : α → Prop} {Q : β → Prop}
-    {R : α → β → Prop} (hR : ∀ a b, R a b → P a → Q b) {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) (hP : ∀ a ∈ l₁, P a) : ∀ b ∈ l₂, Q b := by
-  induction h with
-  | nil => exact fun _ hb => absurd hb List.not_mem_nil
-  | cons h _ ih =>
-    intro b hb
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact hR _ _ h (hP _ List.mem_cons_self)
-    · exact ih (fun a ha => hP a (List.mem_cons_of_mem _ ha)) b hb
-
 theorem eqnsH_forms {d : CH} (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) :
     (eqnsH d (rowsG d.words) (rowsG d.tgt) (rowsG d.back)).map Prod.snd = (ofCH d).forms :=
-  eqnsH_map_eq_of_forall₂ (fun _ _ h => h.1) (eqnsH_rel hw)
+  map_eq_of_forall₂ (fun _ _ h => h.1) (eqnsH_rel hw)
 
 theorem eqnsH_valid {d : CH} (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3) (hn : 0 < d.nV)
     (hv : ∀ q ∈ eqnsH d (rowsG d.words) (rowsG d.tgt) (rowsG d.back), q.1 = true) :
     (ofCH d).eqns.all (Eqn.valid (ofCH d)) = true :=
-  List.all_eq_true.2 (eqnsH_forall_of_forall₂ (fun _ _ h hq => h.2 hn hq) (eqnsH_rel hw) hv)
+  List.all_eq_true.2 (forall_of_forall₂ (fun _ _ h hq => h.2 hn hq) (eqnsH_rel hw) hv)
 
 theorem triH_geFinal {d : CH} (H : List (List Nat))
     (hw : ∀ w ∈ d.words, ∀ l ∈ w, l < 3)
@@ -386,7 +353,7 @@ private theorem eqnsH_flags_spec : ∀ Q : List (Bool × Nat),
   | q :: Q, h, q', hq' => by
     change CFSG.KC.Ord.andB q.1 (List.rec (motive := fun _ => Bool) true
       (fun q _ ih => CFSG.KC.Ord.andB q.1 ih) Q) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at h
     rcases List.mem_cons.1 hq' with rfl | hq'
     · exact h.1
     · exact eqnsH_flags_spec Q h.2 q' hq'
@@ -396,7 +363,7 @@ theorem covHB_sound {cs : List Char} {D : CH} (hp : parseH cs = some D)
     (h : covHB cs H = true) :
     (ofCH D).eqns.all (Eqn.valid (ofCH D)) = true ∧ geFinal (ofCH D) = true := by
   rw [covHB, hp] at h
-  simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
+  simp only [BW.Pf.allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨hlenH, htri, hflagsH, hformsBound⟩ := h
   refine ⟨eqnsH_valid hw hn (eqnsH_flags_spec _ hflagsH),
     triH_geFinal H hw (Nat.beq_eq.mp hlenH) htri fun f hf => ?_⟩

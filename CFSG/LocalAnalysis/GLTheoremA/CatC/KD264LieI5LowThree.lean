@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieI5LowCover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -12,19 +14,12 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (factorization_card_table)
 open CFSG.RankThree.PerfectCover (hopfMultiplier)
 open CFSG.HardMathSupport.Timmesfeld.LinearRank
 
-theorem isPerfect_statedSL_three (F : Type) [Field F] : Group.IsPerfect (StatedSL 3 F) := by
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3)
-    (by norm_num)
-  exact Group.IsPerfect.ofSurjective
-    (f := (specialLinearGroupEquivStatedSL 3 F).toMonoidHom)
-    (specialLinearGroupEquivStatedSL 3 F).surjective
-
 theorem isPerfect_statedSU_three {p f : ℕ} [hp : Fact p.Prime] {F : Type} [Field F] [Finite F]
     [CharP F p] (hF : Nat.card F = (p ^ f) ^ 2) (hq : 3 ≤ p ^ f) :
     Group.IsPerfect (StatedSU 3 (p ^ f) F) := by
   have hcard : Nat.card Fˣ = (p ^ f) ^ 2 - 1 := by
     rw [CFSG.SectionRank.OddCover.card_units_eq, hF]
-  obtain ⟨ζ, hζ⟩ := exists_unit_orderOf (K := F) (d := Nat.card Fˣ) dvd_rfl
+  obtain ⟨ζ, hζ⟩ := u5t_exists_orderOf (K := F) (d := Nat.card Fˣ) dvd_rfl
   have h3 : 3 = 3 → ∃ s : F, s ≠ 0 ∧
       CFSG.LieType.BorelTits.unitaryInvolution F p f s * s ≠ 1 := by
     intro _
@@ -62,7 +57,7 @@ theorem rank_of_cover_succ_perfect [Finite K] {L : Type} [Group L] [Finite L]
   have : Fact r.Prime := ⟨hr⟩
   have hHperf := hHP
   set D := (StatedScalars (Fin n) K).subgroupOf H with hD
-  have hDc : D ≤ Subgroup.center H := scalars_le_center H
+  have hDc : D ≤ Subgroup.center H := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H
   let α : H →* StatedProj H := QuotientGroup.mk' D
   have hα : Function.Surjective α := QuotientGroup.mk'_surjective D
   have hαk : α.ker = D := QuotientGroup.ker_mk' D
@@ -178,7 +173,7 @@ theorem pRank_ge_two_PSL (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [
   have hr : r.Prime := hadm.1
   have hq0 : 1 ≤ r ^ f := hF ▸ Nat.card_pos
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSL 3 F)) .PSL 3 r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   have ha : p ∣ (genericOrders .PSL 3 r f).1 :=
     dvd_generic_of_dvd_center hGA hK e hmm (Or.inl rfl) hp hp2 hne hpZ
@@ -198,7 +193,7 @@ theorem pRank_ge_two_PSL (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [
       hdv p
   have : Fact p.Prime := ⟨hp⟩
   have := rank_ge_cover_perfect (K := F) ⟨hK.1⟩ hr hp hp2 (by norm_num)
-    (isPerfect_statedSL_three F) (Or.inl ⟨hF, rfl, hpq⟩) e hpZ hM
+    (Quasithin.B513N.perfect_statedSL3 F) (Or.inl ⟨hF, rfl, hpq⟩) e hpZ hM
   simpa using this
 
 theorem pRank_ge_two_PSU (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group K]
@@ -216,7 +211,7 @@ theorem pRank_ge_two_PSU (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [
   have : CharP F r := charP_of_card_eq_prime_pow (f := 2 * f)
     (by rw [← Nat.card_eq_fintype_card, hF, ← pow_mul, mul_comm])
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSU 3 (r ^ f) F)) .PSU 3 r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
   have ha : p ∣ (genericOrders .PSU 3 r f).1 :=
     dvd_generic_of_dvd_center hGA hK e hmm (Or.inr (Or.inl rfl)) hp hp2 hne hpZ

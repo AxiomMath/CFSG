@@ -35,12 +35,12 @@ theorem maximum_order_abelian_family_nonempty : (maximumOrderAbelianFamily Group
   CFSG.maxCardZJ GroupType
 
 omit [Finite GroupType] in
-private theorem orderThompsonSubgroup_eq_canonical (GroupType : Type groupUniverse) [Group GroupType] :
+public theorem orderThompsonSubgroup_eq_canonical (GroupType : Type groupUniverse) [Group GroupType] :
     orderThompsonSubgroup GroupType = CFSG.maxCardThompson GroupType :=
   rfl
 
 omit [Finite GroupType] in
-private theorem orderThompsonCenter_eq_canonical (GroupType : Type groupUniverse) [Group GroupType] :
+public theorem orderThompsonCenter_eq_canonical (GroupType : Type groupUniverse) [Group GroupType] :
     orderThompsonCenter GroupType = CFSG.maxCardZJ GroupType :=
   rfl
 
@@ -75,11 +75,6 @@ omit [Finite GroupType] in
 theorem order_thompson_subgroup_characteristic : (orderThompsonSubgroup GroupType).Characteristic := by
   apply Subgroup.characteristic_iff_map_eq.mpr
   exact order_thompson_subgroup_map
-
-omit [Finite GroupType] in
-theorem embedded_center_eq_inf_centralizer (target : Subgroup GroupType) :
-    (Subgroup.center target).map target.subtype = target ⊓ Subgroup.centralizer (target : Set GroupType) :=
-  CFSG.center_map_subtype_eq_inf_centralizer target
 
 omit [Finite GroupType] [Finite ImageType] in
 theorem order_thompson_center_map (equivalence : GroupType ≃* ImageType) :

@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF81P51
 import CFSG.RankThree.PartTwo.Sec21.FF81Prop33
 import CFSG.RankThree.PartTwo.Sec21.FF81Prop51
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec32
+import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 
 public section
 
@@ -19,43 +20,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ t₀ s₀ : G}
   {M : Subgroup G}
-
-theorem mono_of_stab (hB : FF81Basis b L B b₁ b₂ b₃) :
-    ∀ n ∈ L, n ∈ Nor (Subgroup.closure ({b₁, b₂, b₃} : Set G)) →
-      ∀ x ∈ ({b₁, b₂, b₃} : Set G),
-        n * x * n⁻¹ ∈ ({b₁, b₁⁻¹, b₂, b₂⁻¹, b₃, b₃⁻¹} : Set G) := by
-  intro n hnL hnN x hx
-  have hnb : n * b * n⁻¹ = b := by
-    rw [Subgroup.mem_centralizer_singleton_iff.mp (hB.hyp.hLC hnL), mul_inv_cancel_right]
-  have hB1 : Subgroup.closure ({b₁, b₂, b₃} : Set G) ≤ B := by
-    rw [Subgroup.closure_le]
-    rintro y (rfl | rfl | rfl) <;> rw [SetLike.mem_coe, hB.mono.2.1] <;>
-      exact Subgroup.subset_closure (by simp)
-  have hBeq := hB.mono.2.1
-  have key : ∀ y ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G), n * y * n⁻¹ ∈ B := fun y hy =>
-    hB1 ((Subgroup.mem_normalizer_iff.mp hnN y).mp hy)
-  have hnB : n ∈ Nor B := by
-    rw [hBeq]
-    refine mem_nor_of_gen fun y hy => ?_
-    rcases hy with hy | hy | hy | hy <;> rw [hy]
-    · rw [hnb]; exact Subgroup.subset_closure (by simp)
-    · have := key b₁ (Subgroup.subset_closure (by simp))
-      rwa [hBeq] at this
-    · have := key b₂ (Subgroup.subset_closure (by simp))
-      rwa [hBeq] at this
-    · have := key b₃ (Subgroup.subset_closure (by simp))
-      rwa [hBeq] at this
-  have hz : conjBy n (Subgroup.zpowers b) = Subgroup.zpowers b := by
-    rw [conjBy_zpowers, hnb]
-  exact (hB.stab n hnB hz).2 x hx
-
-omit [Finite G] in
-theorem conjBy_closure_four (g a c d e : G) :
-    conjBy g (Subgroup.closure ({a, c, d, e} : Set G)) =
-      Subgroup.closure ({g * a * g⁻¹, g * c * g⁻¹, g * d * g⁻¹, g * e * g⁻¹} : Set G) := by
-  rw [conjBy, MonoidHom.map_closure, Set.image_insert_eq, Set.image_insert_eq,
-    Set.image_insert_eq, Set.image_singleton]
-  rfl
 
 theorem caseII_new {b' : G} {L' B' : Subgroup G} {c₁ c₂ c₃ : G}
     (hB : FF81Basis b' L' B' c₁ c₂ c₃)
@@ -92,13 +56,13 @@ theorem rerun
   have hcEl : IsElemAb 3 3 (Subgroup.closure ({b₂ * b₃, b * b₁, b⁻¹ * b₁} : Set G)) := by
     rw [closure_c_eq h5]; exact isElemAb_A₁ h5
   obtain ⟨x, hxM, hx1, hx2, hx3⟩ := exists_conj_of_monomial_bases hMmodel hB''.hb₁ hB''.hb₂
-    hB''.hb₃ hc₁M hc₂M hc₃M hB''.elem hcEl (mono_of_stab hB'') (M_mono h5 h526 hM7)
+    hB''.hb₃ hc₁M hc₂M hc₃M hB''.elem hcEl (FF81Basis.monoL_stab hB'') (M_mono h5 h526 hM7)
   have hconj := FF81Basis.conj hB'' hxM
   rw [hx1, hx2, hx3] at hconj
   have hxβ : x * β' b₂ b₃ * x⁻¹ = β' b₂ b₃ := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp (M_le_cen_β hM7 hxM), mul_inv_cancel_right]
   have hBx : conjBy x B'' = B := by
-    rw [hB''.mono.2.1, conjBy_closure_four, hxβ, hx1, hx2, hx3, closure_β_c_eq h5,
+    rw [hB''.mono.2.1, s58_conjBy_closure4, hxβ, hx1, hx2, hx3, closure_β_c_eq h5,
       ← h5.basis.mono.2.1]
   rw [hBx] at hconj
   have haut : autOrder B = 2 ^ 7 * 3 ^ 2 ∨ autOrder B = 2 ^ 8 * 3 ^ 2 := by

@@ -13,27 +13,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
 
-private lemma ggWAutN_det_omega (Q : QuadraticForm (ZMod 3) V) :
-    ∀ ω ∈ ggOmega Q, LinearEquiv.det ω = 1 := by
-  intro ω hω
-  have hker : ggOmega Q ≤ (LinearEquiv.det : (V ≃ₗ[ZMod 3] V) →* (ZMod 3)ˣ).ker := by
-    rw [ggOmega]
-    refine (Subgroup.closure_le _).mpr ?_
-    intro x hx
-    obtain ⟨g, h, hg, hh, rfl⟩ := hx
-    exact MonoidHom.mem_ker.mpr (by
-      apply Units.ext
-      simp only [Units.val_mul, Units.val_one, map_mul, map_inv, Units.val_inv_eq_inv_val]
-      have hg : ((LinearEquiv.det g : (ZMod 3)ˣ) : ZMod 3) ≠ 0 := (LinearEquiv.det g).ne_zero
-      have hh : ((LinearEquiv.det h : (ZMod 3)ˣ) : ZMod 3) ≠ 0 := (LinearEquiv.det h).ne_zero
-      field_simp)
-  exact MonoidHom.mem_ker.mp (hker hω)
-
-private lemma ggWAutN_det_refl [Module.Finite (ZMod 3) V] {t : V ≃ₗ[ZMod 3] V} (h : IsReflLin t) :
-    LinearEquiv.det t = -1 := by
-  obtain ⟨c, φ, hc, rfl⟩ := h
-  exact Module.det_reflection hc
-
 theorem ggWAut_orth_norm [Module.Finite (ZMod 3) V] (hn : 2 ≤ Module.finrank (ZMod 3) V)
     (R : Subgroup (V ≃ₗ[ZMod 3] V)) (habs : ZS.AbsIrred 3 R)
     (hgen : R = Subgroup.closure {r | r ∈ R ∧ GGLinRefl r}) (hO : GGOrthType R)
@@ -122,10 +101,10 @@ theorem ggWAut_orth_norm [Module.Finite (ZMod 3) V] (hn : 2 ≤ Module.finrank (
   rcases hc with hc1 | hcneg
   ·
     have haIsom : ZS.IsIsom 3 Q a := fun v => by rw [hQa v, hc1, one_mul]
-    have hdetOm : ∀ ω ∈ ggOmega Q, LinearEquiv.det ω = 1 := ggWAutN_det_omega Q
-    have hdet₁ : LinearEquiv.det t₁ = -1 := ggWAutN_det_refl hrefl₁
-    have hdet₂ : LinearEquiv.det t₂ = -1 := ggWAutN_det_refl hrefl₂
-    have hdet_s : LinearEquiv.det s = -1 := ggWAutN_det_refl hsRefl
+    have hdetOm : ∀ ω ∈ ggOmega Q, LinearEquiv.det ω = 1 := ggWAutO_det_omega Q
+    have hdet₁ : LinearEquiv.det t₁ = -1 := ggWAutO_det_refl hrefl₁
+    have hdet₂ : LinearEquiv.det t₂ = -1 := ggWAutO_det_refl hrefl₂
+    have hdet_s : LinearEquiv.det s = -1 := ggWAutO_det_refl hsRefl
     have hone : (1 : (ZMod 3)ˣ) ≠ -1 := by decide
     have hnegmul : (-1 : (ZMod 3)ˣ) * (-1) = 1 := by
       apply Units.ext

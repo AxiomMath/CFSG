@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshUEModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,19 +11,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open CFSG.EvenSporadicStandard.Fin76b
 open scoped commutatorElement
-
-theorem conj_inv_mem {Γ : Type*} [Group Γ] [Finite Γ] (E : Subgroup Γ) (n : Γ)
-    (hn : ∀ x ∈ E, n * x * n⁻¹ ∈ E) : ∀ x ∈ E, n⁻¹ * x * n ∈ E := by
-  let f : E → E := fun x => ⟨n * x * n⁻¹, hn x x.2⟩
-  have hf : Function.Injective f := by
-    intro x y hxy
-    have h' : n * (x : Γ) * n⁻¹ = n * (y : Γ) * n⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h')
-  intro x hx
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.1 hf ⟨x, hx⟩
-  have hy' : n * (y : Γ) * n⁻¹ = x := congrArg Subtype.val hy
-  rw [← hy']
-  simp [mul_assoc]
 
 theorem normalizes_of_gens {Γ : Type*} [Group Γ] [Finite Γ] (E : Subgroup Γ) (gens : Set Γ)
     (h : ∀ g ∈ gens, ∀ x ∈ E, g * x * g⁻¹ ∈ E) :
@@ -35,7 +23,7 @@ theorem normalizes_of_gens {Γ : Type*} [Group Γ] [Finite Γ] (E : Subgroup Γ)
     intro x hx
     have := ha _ (hb x hx)
     simpa [mul_assoc] using this
-  | inv a _ ha => intro x hx; simpa using conj_inv_mem E a ha x hx
+  | inv a _ ha => intro x hx; simpa using conj_mem_inv_of_finite E a ha x hx
 
 theorem ueCheck_enum {α k : ℕ} (h : ueCheck α k = true) :
     EnumSpec 16 (wgens α k eWords) (tenum (wgens α k eWords)) ∧
@@ -75,9 +63,9 @@ theorem esEnumCheck_spec (hEs : EnumSpec 16 gE LE) (hSs : EnumSpec 16 gS LS) (hc
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true] at hy
     rcases hy with hy | hy
     · left
-      exact (tblEq_iff_eq hrep (Rep.idT (by norm_num))).1 hy
+      exact (KS.Tbl.tblEq_iff_eq hrep (Rep.idT (by norm_num))).1 hy
     · right
-      exact (tblEq_iff_eq hrep hc).1 hy
+      exact (KS.Tbl.tblEq_iff_eq hrep hc).1 hy
   refine ⟨?_, hcen hSs hgS h2, hcen hEs hgE h3, ?_⟩
   · have hle : tsub gS ≤ centralizer ({c} : Set (Equiv.Perm (Fin 16))) := by
       rw [Subgroup.closure_le]

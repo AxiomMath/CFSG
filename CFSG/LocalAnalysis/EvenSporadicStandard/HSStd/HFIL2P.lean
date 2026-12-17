@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -193,13 +194,6 @@ theorem scalar_eq_of_entries (a : F) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
 
-omit [CharP F 5] in
-theorem scalar_eq_smul_one (c : F) : Matrix.scalar (Fin 2) c = c • (1 : Matrix (Fin 2) (Fin 2) F) :=
-  by
-  ext i j
-  simp [Matrix.scalar_apply, Matrix.one_apply]
-  split_ifs <;> simp_all
-
 theorem false_of_commute_five_two {y z : Matrix.ProjGenLinGroup (Fin 2) F}
     (hy5 : y ^ 5 = 1) (hy1 : y ≠ 1) (hz2 : z * z = 1) (hz1 : z ≠ 1) (hc : y * z = z * y) :
     False := by
@@ -236,7 +230,7 @@ theorem false_of_commute_five_two {y z : Matrix.ProjGenLinGroup (Fin 2) F}
       κ • ((Y : Matrix (Fin 2) (Fin 2) F) * (Z : Matrix (Fin 2) (Fin 2) F)) := by
     have := congrArg Units.val hκ
     simp only [Units.val_mul] at this
-    rw [← this, ← hκ', scalar_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
+    rw [← this, ← hκ', scalar_fin_two_eq_smul_one, Matrix.mul_smul, Matrix.mul_one]
   have hYdet : (Y : Matrix (Fin 2) (Fin 2) F).det ≠ 0 := by
     rw [← Matrix.GeneralLinearGroup.val_det_apply]
     exact (Matrix.GeneralLinearGroup.det Y).ne_zero
@@ -246,12 +240,12 @@ theorem false_of_commute_five_two {y z : Matrix.ProjGenLinGroup (Fin 2) F}
   have hY5m : (Y : Matrix (Fin 2) (Fin 2) F) ^ 5 = u • (1 : Matrix (Fin 2) (Fin 2) F) := by
     have : ((Y ^ 5 : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
         (Y : Matrix (Fin 2) (Fin 2) F) ^ 5 := Units.val_pow_eq_pow_val _ _
-    rw [← this, ← hu, scalar_eq_smul_one]
+    rw [← this, ← hu, scalar_fin_two_eq_smul_one]
   have hZ2m : (Z : Matrix (Fin 2) (Fin 2) F) * (Z : Matrix (Fin 2) (Fin 2) F) =
       w • (1 : Matrix (Fin 2) (Fin 2) F) := by
     have : ((Z * Z : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
         (Z : Matrix (Fin 2) (Fin 2) F) * (Z : Matrix (Fin 2) (Fin 2) F) := Units.val_mul _ _
-    rw [← this, ← hw, scalar_eq_smul_one]
+    rw [← this, ← hw, scalar_fin_two_eq_smul_one]
   obtain ⟨a, b, c, e, hYe⟩ : ∃ a b c e : F,
       (Y : Matrix (Fin 2) (Fin 2) F) = !![a, b; c, e] :=
     ⟨_, _, _, _, Matrix.eta_fin_two _⟩

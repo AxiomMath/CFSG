@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdUnitaryDiag
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpRestAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -103,7 +106,7 @@ theorem ker_stdProj (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 2)) :
   show (QuotientGroup.mk (s := (LargeEvenScalars (Fin n) K).subgroupOf _) (suEquiv hK τ P hP u) :
     LargeEvenProj (LargeEvenSUGroup (Fin n) K (2 ^ f))) = 1 ↔ _
   rw [QuotientGroup.eq_one_iff, ← hZ]
-  exact MpLinear.apply_mem_center_iff (suEquiv hK τ P hP)
+  exact GH74.GLS.LU.Local.mem_center_equiv_iff (suEquiv hK τ P hP)
 
 variable {G : Type*} [Group G] (ψ : SU (unitaryInvolution F 2 f) n →* G)
 
@@ -150,11 +153,6 @@ end Std
 
 section UnitaryConj
 
-theorem conjTr_smul {K : Type*} [Field K] (σ : K ≃+* K) {n : ℕ} (c : K)
-    (M : Matrix (Fin n) (Fin n) K) : conjTr σ (c • M) = σ c • conjTr σ M := by
-  ext a b
-  simp [conjTr]
-
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2)
   {n : ℕ}
 
@@ -186,7 +184,7 @@ theorem exists_isIdUnitary_of_mem_GUSet {A : GL (Fin n) K}
     ext a b
     simp only [Matrix.map_apply, unitaryInvolution_apply]
   unfold IsIdUnitary
-  rw [TableB.coe_scalar_mul, conjTr_smul, Matrix.smul_mul, Matrix.mul_smul, conjTr, hmap, hAμ,
+  rw [TableB.coe_scalar_mul, QTwo.qTwoFrontQ_invol_conjTr_smul, Matrix.smul_mul, Matrix.mul_smul, conjTr, hmap, hAμ,
     smul_smul, smul_smul, unitaryInvolution_apply, ← hl]
   have hinv : ((l⁻¹ : Kˣ) : K) * (l : K) = 1 := Units.inv_mul l
   have h0 : ((l⁻¹ : Kˣ) : K) ^ 2 ^ f * ((l⁻¹ : Kˣ) : K) * (l : K) ^ (2 ^ f + 1) = 1 := by
@@ -284,7 +282,7 @@ theorem isJUnitary_conj_inv {F : Type*} [Field F] {σ : F ≃+* F} {n : ℕ} {P 
         rw [← hP]
         simp only [conjTr_mul, Matrix.mul_assoc]
     _ = antidiag n := by
-        rw [val_mul_val_inv, conjTr_one, Matrix.one_mul, Matrix.mul_one, hC, Matrix.mul_one, hP]
+        rw [unit_mul_inv, conjTr_one, Matrix.one_mul, Matrix.mul_one, hC, Matrix.mul_one, hP]
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
   {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = (2 ^ f) ^ 2) (τ : F ≃+* K)

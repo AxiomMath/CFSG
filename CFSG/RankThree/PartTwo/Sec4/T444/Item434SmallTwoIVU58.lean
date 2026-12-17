@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVNine
 import CFSG.RankThree.PartTwo.KFacts.KS21AutThreeU58
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -21,23 +22,6 @@ theorem factorization_card_projSU_five_eight :
   rw [Sec21.card_projSU (m := 5) (by norm_num) (by norm_num),
     show CFSG.Open.ordTwistedA (5 - 1) (2 ^ 3) = 3 ^ 9 * 236583028271349760 by decide]
   exact Item434AltPerm.factorization_three_pow_mul 9 (by norm_num)
-
-theorem exists_sylow_fixed {X : Type*} [Group X] [Finite X] {S : Subgroup (MulAut X)}
-    (hS : IsPGroup 3 S) :
-    ∃ P : Sylow 3 X, ∀ α ∈ S, (P : Subgroup X).map α.toMonoidHom = P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hnd : ¬ 3 ∣ Nat.card (Sylow 3 X) := by
-    have h := card_sylow_modEq_one 3 X
-    rintro ⟨k, hk⟩
-    unfold Nat.ModEq at h
-    rw [hk] at h
-    omega
-  obtain ⟨P, hP⟩ := hS.nonempty_fixed_point_of_prime_not_dvd_card (Sylow 3 X) hnd
-  refine ⟨P, fun α hα => ?_⟩
-  have h2 : α • P = P := hP ⟨α, hα⟩
-  have h3 := congrArg (fun Q : Sylow 3 X => (Q : Subgroup X)) h2
-  simp only [Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def] at h3
-  exact h3
 
 theorem relIndex_fixingSubgroup_le {X : Type*} [Group X] [Finite X] {S : Subgroup (MulAut X)}
     {P N T : Subgroup X} (hTN : T ≤ N) (hNc : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x)
@@ -87,8 +71,8 @@ theorem false_of_u58_27 (h : Ctx434Core G A M Q)
     · exact hZ
   set Astar := A.map (quotConj e₀) with hAstar
   have hAe : CFSG.Assembly.IsElemAbelian 3 Astar := isElemAbelian_map_quotConj h e₀
-  have hA27 : Nat.card Astar = 27 := by rw [Item434Spor.card_map_quotConj h e₀, h27']
-  obtain ⟨P, hP⟩ := exists_sylow_fixed (Sec5.isPGroup_of_isElemAbelian hAe)
+  have hA27 : Nat.card Astar = 27 := by rw [Item434Cover.card_map_quotConj_eq h e₀, h27']
+  obtain ⟨P, hP⟩ := exists_sylow_three_fixed (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe)
   have hPcard : Nat.card (P : Subgroup (projSU 5 2 3)) = 3 ^ 9 := by
     rw [Sylow.card_eq_multiplicity, factorization_card_projSU_five_eight]
   obtain ⟨N, E, hN, hNcard, hEN, hE, hE81⟩ := exists_torus_projSU_five_eight

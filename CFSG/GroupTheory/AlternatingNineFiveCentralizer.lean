@@ -6,6 +6,7 @@ import CFSG.GroupTheory.CyclicSubgroup.NormalizerCommutator
 import CFSG.GroupTheory.TwoReflections
 import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Basic
 import CFSG.Quasithin.H13.GoldschmidtC137SQFrat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -189,7 +190,7 @@ private lemma image_not_two_involutions {X : Type} [Group X] [Finite X]
     intro h
     exact u_ne_v (congrArg (fun y : D => (y : A9)) h)
   have : Fact (Nat.Prime 2) := ⟨by decide⟩
-  exact huvD (CFSG.EvenSporadicStandard.ThStd.eq_of_orderOf_eq_two_of_isCyclic
+  exact huvD (eq_of_orderOf_two_of_isCyclic
     (orderOf_eq_prime huD_sq huD_ne) (orderOf_eq_prime hvD_sq hvD_ne))
 
 theorem not_surjective_of_isCyclic_centralizer {X : Type} [Group X] [Finite X]

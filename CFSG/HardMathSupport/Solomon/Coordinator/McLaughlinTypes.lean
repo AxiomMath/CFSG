@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesDef
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesForms
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesSym
 import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLaughlin
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -26,21 +28,15 @@ theorem mclt_two_le_finrank {t : LinearMap.GeneralLinearGroup (ZMod 2) V}
   apply ht.1
   rcases Nat.lt_or_ge (finrank (ZMod 2) V) 1 with h0 | h1
   · have : Subsingleton V := (Module.finrank_zero_iff (R := ZMod 2)).mp (by omega)
-    exact tv_ext fun v => Subsingleton.elim _ _
+    exact i285_ext fun v => Subsingleton.elim _ _
   · exact eq_one_of_finrank_eq_one (by omega) t
-
-theorem mclt_card_gl_of_finrank_two (h2 : finrank (ZMod 2) V = 2) :
-    Nat.card (LinearMap.GeneralLinearGroup (ZMod 2) V) = 6 := by
-  rw [Nat.card_congr (mclt_glMatrixEquiv (Module.finBasisOfFinrankEq (ZMod 2) V h2)).toEquiv,
-    Matrix.card_GL_field, ZMod.card]
-  decide
 
 theorem mclt_eq_top_of_finrank_two (h2 : finrank (ZMod 2) V = 2)
     {G : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V)}
     {t : LinearMap.GeneralLinearGroup (ZMod 2) V} (htG : t ∈ G) (ht : IsF2Transvection t)
     (hirr : ∀ W : Submodule (ZMod 2) V,
       (∀ g ∈ G, ∀ w ∈ W, (g : V →ₗ[ZMod 2] V) w ∈ W) → W = ⊥ ∨ W = ⊤) : G = ⊤ := by
-  have hcard := mclt_card_gl_of_finrank_two h2
+  have hcard := card_gl_of_finrank_two h2
   have : Finite (LinearMap.GeneralLinearGroup (ZMod 2) V) :=
     Nat.finite_of_card_ne_zero (by omega)
   obtain ⟨φ, a, hφa, hφ, ha, rfl⟩ := (isF2Transvection_iff t).mp ht

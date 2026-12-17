@@ -14,10 +14,6 @@ theorem validA_unpackP_proved {n w P : Nat} (_hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w
   rw [SP.validA_unpack hw hc]
   exact hv
 
-theorem unpackP_pid_proved {n w : Nat} (hn24 : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ w) :
-    unpackP n w (pid n w) = idA n ∧ canon1 n w (pid n w) = true :=
-  SP.pid_good_of_le hn24 hw
-
 theorem clog_big : clog (2 ^ 24 + 2) = 24 := by decide +kernel
 
 theorem pid_field_big : at' 25 (pid (2 ^ 24 + 2) 25) (2 ^ 24) = 0 := by

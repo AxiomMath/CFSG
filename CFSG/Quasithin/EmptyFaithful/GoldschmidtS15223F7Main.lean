@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223F7Fin
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,9 +26,9 @@ theorem false_of_swap_normalized_by_nine {Y J : Subgroup (Equiv.Perm (Fin 7))}
     (hswap : ∃ a b : Fin 7, a ≠ b ∧ Equiv.swap a b ∈ J) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, b, hab, hmem⟩ := hswap
-  let PY : Sylow 3 (Perm (Fin 7)) := hY3.toSylow (F7.not_dvd_index hY)
+  let PY : Sylow 3 (Perm (Fin 7)) := hY3.toSylow (not_three_dvd_index_of_card_nine hY)
   let P0 : Sylow 3 (Perm (Fin 7)) :=
-    F7.isPGroup_y0.toSylow (F7.not_dvd_index F7.card_y0)
+    F7.isPGroup_y0.toSylow (not_three_dvd_index_of_card_nine F7.card_y0)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (Perm (Fin 7)) P0 PY
   have hconj : ∀ x ∈ F7.y0, g * x * g⁻¹ ∈ Y := by
     intro x hx

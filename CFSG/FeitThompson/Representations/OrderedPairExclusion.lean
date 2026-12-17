@@ -17,6 +17,7 @@ import CFSG.FeitThompson.Representations.ActualTypeICrossedControl
 import CFSG.FeitThompson.Local.FieldPConfigurationPrimeSupport
 import CFSG.FeitThompson.Local.TypePMaximalPrimeFactors
 import CFSG.FeitThompson.Local.AllTypeIKernelPartition
+import CFSG.Shared.FeitThompson.Statements.FittingOverlapKappaStatements
 
 namespace CFSG.FeitThompson
 
@@ -32,9 +33,6 @@ open Subgroup
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem prep03_hallCoreIn_eq (X : Subgroup G) :
-    CFSG.FeitThompson.Prep03.hallCoreIn X = _root_.CFSG.FeitThompson.hallCoreIn X := (rfl)
 
 theorem indFamNonprincipal_eq_hallIndFamily [Fintype G] (X : Subgroup G) :
     _root_.CFSG.FeitThompson.indFamNonprincipal X = CFSG.FeitThompson.Prep03.hallIndFamily X := by
@@ -64,7 +62,7 @@ theorem exists_isCoreCharData
     rw [hset] at hf
     rw [hν.2 f hf hf1, coreTau_eq_tauDade X f, _root_.CFSG.FeitThompson.Proofs.tauDade_eq_tauHall X f]
   · rw [hset]; exact hφmem
-  · rw [hφ1, prep03_hallCoreIn_eq X,
+  · rw [hφ1, Proofs.prep03_hallCoreIn_eq X,
       _root_.CFSG.FeitThompson.Proofs.CrossedTypeI.index_hallCore_eq_relIndex]
 
 theorem isIrreducibleConjAction_of_isPairedSupportingSetup
@@ -83,7 +81,7 @@ theorem isIrreducibleConjAction_of_isPairedSupportingSetup
     G hG4 S T L U V W₁ W₂ y hsetup
   rw [CFSG.FeitThompson.isIrreducibleConjAction_iff]
   refine ⟨⟨Nat.card ↥W₁, Nat.one_le_iff_ne_zero.2 Nat.card_pos.ne', ?_⟩, ?_⟩
-  · rw [hallCoreIn_eq_hallCoreOf S]
+  · rw [PairedFullSupportFieldAction.hallCoreIn_eq_hallCoreOf S]
     exact hmodel
   · intro K hK hnorm
     have hK' : K ≤ _root_.CFSG.FeitThompson.hallCoreIn S := by
@@ -213,7 +211,7 @@ theorem main
       inf_eq := hinf
       conj_of_not_isTypeI := hcov1 }
   obtain ⟨hIM, hHMV, hidxM, -⟩ :=
-    _root_.CFSG.FeitThompson.Proofs.FBG_opposite_supporting_kernel_equality h₁ h₂ h₃ h₄ h₅ h₈
+    CFSG.FeitThompson.OppositeSupportingKernelEquality.main h₁ h₂ h₃ h₄ h₅ h₈
       G hG1 S T U V W₁ W₂ (Nat.card ↥W₂) (Nat.card ↥W₁) hOSP M hM hNVM
   have hHMV' : _root_.CFSG.FeitThompson.hallCoreIn M = V := by
     exact hHMV
@@ -240,20 +238,6 @@ namespace CFSG.FeitThompson.Proofs
 public section
 
 universe u
-
-theorem FPF_ordered_pair_exclusion
-    (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_five_type_local_classification.{u})
-    (h₂ : _root_.CFSG.FeitThompson.Statements.FBG_type_II_supporting_maximal_configuration.{u})
-    (h₃ : _root_.CFSG.FeitThompson.Statements.FCH_actual_paired_support_saturation.{u})
-    (h₄ : _root_.CFSG.FeitThompson.Statements.FCH_type_I_frobenius_coherent_family.{u})
-    (h₅ : _root_.CFSG.FeitThompson.Statements.FCH_type_p_action_kernel_ratio.{u})
-    (h₆ : _root_.CFSG.FeitThompson.Statements.FNI_ordered_pair_full_supporting_complement.{u})
-    (h₇ : _root_.CFSG.FeitThompson.Statements.FNI_paired_supporting_kernel_collapse.{u})
-    (h₈ : _root_.CFSG.FeitThompson.Statements.FNI_type_p_elementary_core_structure.{u})
-    (h₉ : _root_.CFSG.FeitThompson.Statements.FPF_ordered_reciprocal_maxima_type_two.{u})
-    (h₁₀ : _root_.CFSG.FeitThompson.Statements.FTS_type_II_extended_support_ti.{u}) :
-    _root_.CFSG.FeitThompson.Statements.FPF_ordered_pair_exclusion.{u} :=
-  CFSG.FeitThompson.OrderedPairExclusion.main h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀
 
 end
 

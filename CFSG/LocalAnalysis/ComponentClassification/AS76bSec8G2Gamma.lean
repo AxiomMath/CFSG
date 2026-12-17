@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Rad
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 
 public noncomputable section
 
@@ -152,7 +156,7 @@ theorem exists_lift_r_mem
       ∀ α γ : K, (twoLift ψ (g2YGroup K α γ)).map (MulAut.conj a).toMonoidHom =
         twoLift ψ (g2YGroup K (α + s) γ) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   obtain ⟨a, ha, -, hac⟩ := exists_sq_eq_one_of_sq hψ hZ (g2Xc g2r s) (sq_g2Xc g2r s)
   exact ⟨a, ha, hac, lift_mem_unipStab hZA hψ ha hac (conj_r_radical_iff s) (conj_r_bc s)
     (conj_r_comm_bc s), fun α γ => map_conj_twoLift hψ hZ (g2YGroup_comm α γ)
@@ -169,20 +173,11 @@ theorem exists_lift_u_mem
       ∀ α γ : K, (twoLift ψ (g2YGroup K α γ)).map (MulAut.conj a).toMonoidHom =
         twoLift ψ (g2YGroup K α (γ + s)) := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   obtain ⟨a, ha, -, hac⟩ := exists_sq_eq_one_of_sq hψ hZ (g2Xc g2u s) (sq_g2Xc g2u s)
   exact ⟨a, ha, hac, lift_mem_unipStab hZA hψ ha hac (conj_u_radical_iff s) (conj_u_bc s)
     (conj_u_comm_bc s), fun α γ => map_conj_twoLift hψ hZ (g2YGroup_comm α γ)
       (g2YGroup_comm α (γ + s)) ha hac (conj_u_g2YGroup_iff s α γ)⟩
-
-omit [Finite G] in
-theorem map_conj_mul (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] [Finite K] in
 theorem exists_lift_ru
@@ -196,7 +191,7 @@ theorem exists_lift_ru
   obtain ⟨a, -, -, haD, ha⟩ := exists_lift_r_mem hZA hψ α
   obtain ⟨b, -, -, hbD, hb⟩ := exists_lift_u_mem hZA hψ γ
   refine ⟨b * a, mul_mem hbD haD, ?_⟩
-  rw [← map_conj_mul, ha, hb, zero_add, zero_add]
+  rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, ha, hb, zero_add, zero_add]
 
 end Gamma
 
@@ -227,9 +222,9 @@ theorem sup_lift_inf_le
     {α γ α' γ' : K} (h : α ≠ α' ∨ γ ≠ γ') :
     (R ⊔ twoLift ψ (g2YGroup K α γ)) ⊓ (R ⊔ twoLift ψ (g2YGroup K α' γ')) ≤ R := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   intro x hx
   obtain ⟨hx₁, hx₂⟩ := mem_inf.1 hx
   obtain ⟨r₁, hr₁, z₁, hz₁, rfl⟩ := exists_mul_of_mem_sup_twoLift hc _ hx₁
@@ -241,7 +236,7 @@ theorem sup_lift_inf_le
   have hrA : r₂⁻¹ * r₁ ∈ R ⊓ A :=
     mem_inf.2 ⟨mul_mem (inv_mem hr₂) hr₁, by
       rw [hrr]; exact mul_mem (twoLift_le hz₂) (inv_mem (twoLift_le hz₁))⟩
-  rw [inf_eq_bot_sec3 hc hZA, mem_bot, hrr, mul_inv_eq_one] at hrA
+  rw [RankTwoClassical.Sec3.R_inf_A hc hZA, mem_bot, hrr, mul_inv_eq_one] at hrA
   subst hrA
   obtain ⟨hzA, hz2, y, hy, hyU⟩ := (mem_twoLift hψ hZ (g2YGroup_comm α γ)).1 hz₁
   obtain ⟨_, -, y', hy', hyU'⟩ := (mem_twoLift hψ hZ (g2YGroup_comm α' γ')).1 hz₂
@@ -263,7 +258,7 @@ theorem card_twoLift_g2YGroup
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range ψ)
     (α γ : K) : Nat.card (twoLift ψ (g2YGroup K α γ)) = Nat.card K := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   have hAvC : g2YGroup K α γ ≤ adjointGroup .G2 K := fun q hq =>
     g2LongRadical_le_adjointGroup (g2ShortRadical_le_g2LongRadical (g2YGroup_le α γ hq))

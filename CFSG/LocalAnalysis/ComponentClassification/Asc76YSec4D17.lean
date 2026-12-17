@@ -72,9 +72,9 @@ theorem DAdj.rightConjugate (hΩ : Assumption41 Ω) {K J : Subgroup G} (h : DAdj
   obtain ⟨hK, hJ, hJK, hKJ⟩ := h
   refine ⟨hΩ.conj_mem K hK g, hΩ.conj_mem J hJ g, ?_, ?_⟩
   · rw [normalizer_rightConjugate]
-    exact rightConjugate_le_rightConjugate hJK g
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hJK g
   · rw [normalizer_rightConjugate]
-    exact rightConjugate_le_rightConjugate hKJ g
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hKJ g
 
 omit [Finite G] in
 theorem reflTransGen_dAdj_rightConjugate (hΩ : Assumption41 Ω) {K J : Subgroup G}
@@ -91,15 +91,15 @@ theorem rightConjugate_mem_omegaD (hΩ : Assumption41 Ω) {S L : Subgroup G}
       omegaD Ω (sec4W Ω (AschbacherTightEmbedding.rightConjugate S g)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hLΩ, T, hT, hTW⟩ := hL
-  refine ⟨hΩ.conj_mem L hLΩ g, _, isSylowOf_rightConjugate hT g, ?_⟩
+  refine ⟨hΩ.conj_mem L hLΩ g, _, FourEight.isSylowOf_rightConjugate' hT g, ?_⟩
   rw [← rightConjugate_sec4W hΩ.conj_mem S g, normalizer_rightConjugate]
-  exact rightConjugate_le_rightConjugate hTW g
+  exact AschbacherTheorem3.rightConjugate_le_rightConjugate hTW g
 
 theorem dConnOn_omegaD_of_sylow (hΩ : Assumption41 Ω) {S S' : Subgroup G}
     (hS : IsSylowOf 2 S ⊤) (hS' : IsSylowOf 2 S' ⊤) (h : DConnOn Ω (omegaD Ω (sec4W Ω S))) :
     DConnOn Ω (omegaD Ω (sec4W Ω S')) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, -, hk⟩ := L26.IsSylowOf.exists_conj_mem hS' hS
+  obtain ⟨k, -, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hS' hS
   have hSeq : S = AschbacherTightEmbedding.rightConjugate S' k⁻¹ := by
     ext x
     rw [hk x, mem_rightConjugate_iff, inv_inv]
@@ -121,7 +121,7 @@ theorem dAdj_or_exists_omegaD_of_dStarAdj (h22 : Asc76Lemma22) (hΩ : Assumption
   · exact Or.inl hadj
   right
   have hV₀2 : IsPGroup 2 V₀ := hV₀.isPGroup.to_le hV₀.le
-  obtain ⟨V, hV, hV₀V⟩ := exists_isSylowOf_le hV₀2 (le_inf (hV₀.le.trans hT.le) hV₀K)
+  obtain ⟨V, hV, hV₀V⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV₀2 (le_inf (hV₀.le.trans hT.le) hV₀K)
   have hV1 : V ≠ ⊥ := by
     intro hb
     have := card_le_of_le hV₀V
@@ -141,7 +141,7 @@ theorem dAdj_or_exists_omegaD_of_dStarAdj (h22 : Asc76Lemma22) (hΩ : Assumption
       (hV.le.trans inf_le_left) hV.isPGroup hVc hcardV
     have hP : IsPGroup 2 (V ⊔ R : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' hV.isPGroup hR.isPGroup hVR
-    obtain ⟨S', hS', hPS'⟩ := exists_isSylowOf_le hP (le_top : V ⊔ R ≤ ⊤)
+    obtain ⟨S', hS', hPS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP (le_top : V ⊔ R ≤ ⊤)
     have hRW : R ≤ normalizer (sec4W Ω S' : Set G) :=
       (le_sup_right.trans hPS').trans (le_normalizer_sec4W hΩ.conj_mem S')
     have hVW : V ≤ sec4W Ω S' := le_sec4W (le_sup_left.trans hPS') (isRot_of hJ hT' hVT')

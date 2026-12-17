@@ -66,7 +66,7 @@ theorem markedLayer_conjugate_general {S : Set (Subgroup G)} {T : Type*} [Group 
     have h := Marked.conjugate hFam hK.2 g⁻¹
     simpa [CFSG.conjugate, φ'] using h
   have hcompφ : (M.map φ.toMonoidHom).map φ'.toMonoidHom = M := by
-    have h := UnbalancedLayer.conjugate_conjugate M g g⁻¹
+    have h := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M g g⁻¹
     rw [mul_inv_cancel, conjugate_one_eq] at h
     simpa [CFSG.conjugate, φ, φ'] using h
   change (sSup (markedComponents S T M)).map φ.toMonoidHom =
@@ -81,7 +81,7 @@ theorem markedLayer_conjugate_general {S : Set (Subgroup G)} {T : Type*} [Group 
       rw [hcompφ] at h
       exact h
     have hJeq : (J.map φ'.toMonoidHom).map φ.toMonoidHom = J := by
-      have h := UnbalancedLayer.conjugate_conjugate J g⁻¹ g
+      have h := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul J g⁻¹ g
       rw [inv_mul_cancel, conjugate_one_eq] at h
       simpa [CFSG.conjugate, φ, φ'] using h
     calc J = (J.map φ'.toMonoidHom).map φ.toMonoidHom := hJeq.symm
@@ -163,7 +163,7 @@ theorem mem_of_covers_of_marked_beta
       rw [← Subgroup.map_center_eq (f := eK)]
       exact Subgroup.mem_map.mpr ⟨eK.symm q, hq, eK.apply_symm_apply q⟩
     have hcenterT : Subgroup.center T = ⊥ :=
-      CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hTnonab
+      HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hTnonab
     rw [hcenterT, Subgroup.mem_bot] at hqT
     have : orderOf q = 1 := by rw [hqT, orderOf_one]
     omega
@@ -189,7 +189,7 @@ theorem mem_of_covers_of_marked_beta
   have hX₀res : oddResidualIn X₀ = X₀ :=
     oddResidualIn_eq_self_of_isPComponent hX₀C.1 hX₀C.2
   have hX₀perf : ⁅X₀, X₀⁆ = X₀ :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hX₀C.1 hX₀C.2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hX₀C.1 hX₀C.2
   have hnc : ∃ q : ↥X₀ ⧸ pPrimeCore 2 ↥X₀, orderOf q = 2 ∧
       q ∉ Subgroup.center (↥X₀ ⧸ pPrimeCore 2 ↥X₀) :=
     exists_noncentral_involution_of_mulEquiv eX₀ hncK
@@ -209,7 +209,7 @@ theorem mem_of_covers_of_marked_beta
   have hmove : ¬ X₀ ≤ coreActionKernel (CFSG.conjugate K g) := fun h =>
     hβ1 K hK s (hX₀K hsX₀) hs2 (CFSG.conjugate K g) hKgc (h hsX₀)
   have hKgperf : ⁅CFSG.conjugate K g, CFSG.conjugate K g⁆ = CFSG.conjugate K g :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hKgc.1.1 hKgc.1.2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKgc.1.1 hKgc.1.2
   have hX₀N : X₀ ≤ normalizer (CFSG.conjugate K g : Set G) := hnorm _ hKgc
   have hOutKg : Group.IsSolvable (OuterAutomorphisms.Outer
       (↥(CFSG.conjugate K g) ⧸ pPrimeCore 2 ↥(CFSG.conjugate K g))) := by
@@ -257,7 +257,7 @@ theorem conjugate_ne_top {M : Subgroup G} (hM : M ≠ ⊤) (g : G) :
   intro h
   apply hM
   have h2 : CFSG.conjugate (CFSG.conjugate M g) g⁻¹ = M := by
-    rw [UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, conjugate_one_eq]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one_eq]
   rw [h, conjugate_top] at h2
   exact h2.symm
 
@@ -269,8 +269,8 @@ theorem exists_mem_markedComponents_conjugate {S : Set (Subgroup G)} {T : Type*}
   refine ⟨CFSG.conjugate J g⁻¹, ?_, ?_⟩
   · have h := mem_markedComponents_conjugate (hFam := hFam)
       (M := CFSG.conjugate M g) hJ g⁻¹
-    rwa [UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, conjugate_one_eq] at h
-  · rw [UnbalancedLayer.conjugate_conjugate, inv_mul_cancel, conjugate_one_eq]
+    rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one_eq] at h
+  · rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, conjugate_one_eq]
 
 omit [Finite G] in
 theorem pureCentralizers_conjugate {S : Set (Subgroup G)} {T : Type*} [Group T]
@@ -292,7 +292,7 @@ theorem pureCentralizers_conjugate {S : Set (Subgroup G)} {T : Type*} [Group T]
     have h2 : orderOf (MulAut.conj g⁻¹ y) = orderOf y := MulEquiv.orderOf_eq _ y
     omega
   have hcent : centralizer ({y} : Set G) ≤ M := hC K hK y hyK hy2
-  rw [← hxeq, ← centralizer_singleton_conjugate y g]
+  rw [← hxeq, ← QuasithinUnique.BenderBranch.conjugate_centralizer_singleton y g]
   exact Subgroup.map_mono hcent
 
 omit [Finite G] in
@@ -310,7 +310,7 @@ theorem mem_of_markedComponents_eq {S : Set (Subgroup G)} {T : Type*} [Group T]
       _ = markedLayer S T M := by
           rw [markedLayer_conjugate_general hFam (CFSG.conjugate M g) g⁻¹]
           have hMg : CFSG.conjugate (CFSG.conjugate M g) g⁻¹ = M := by
-            rw [UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, conjugate_one_eq]
+            rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one_eq]
           rw [hMg]
   rw [← hDnorm]
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (by

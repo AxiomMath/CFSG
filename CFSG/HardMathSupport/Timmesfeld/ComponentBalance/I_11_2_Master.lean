@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_StructZ
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FamilyRank
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_StructAct
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -166,8 +167,8 @@ theorem i112_master (hp : p.Prime) (hO : GLAPPrimeCore p X = ⊥) (hB : IsElemAb
           hcomm.le_centralizer (i := k₀) hk
         exact hkk.trans ((Subgroup.centralizer_le hTL).trans
           (Subgroup.centralizer_le_normalizer _))
-  have hBc : IsElemAbelian p (i112Bc B L) := isElemAbelian_of_le hB i112Bc_le_B
-  obtain ⟨b, hb⟩ := exists_card_eq_of_isElemAbelian hp hBc
+  have hBc : IsElemAbelian p (i112Bc B L) := IsElemAbelian.mono hB i112Bc_le_B
+  obtain ⟨b, hb⟩ := isElemAbelian_exists_card_eq_pow hp hBc
   have hBcJ : i112Bc B L ≤ Subgroup.centralizer (i112J B L : Set X) := inf_le_right
   have hcomm' : ∀ x ∈ F, ∀ y ∈ i112Bc B L, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.1 (hBcJ hy) x (hFJ hx)

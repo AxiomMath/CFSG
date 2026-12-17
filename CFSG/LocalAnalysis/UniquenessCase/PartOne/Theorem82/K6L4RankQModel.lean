@@ -7,6 +7,7 @@ import CFSG.GroupTheory.WeirSylow.UniqueE27GLFour
 import CFSG.GroupTheory.WeirSylow.UniqueE27LinearFour
 import CFSG.GroupTheory.WeirSylow.UniqueE27UnitaryFour
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Realize
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -136,7 +137,7 @@ theorem forall_le_pRank_centralizer_of_equiv_statedSU {Y : Type} [Group Y] [Fini
   exact forall_le_pRank_centralizer_of_stdDiag_model
     (fun c hc => scalar_pow_four_eq_one_of_mem_statedSL
       (CFSG.Open.StatedAPI.statedSU_le_statedSL 4 (r ^ f) K hc)) hD
-    (isSumZeroCoords_statedSU (neg_one_pow_eq_neg_one_of_card_eq_sq hK) h3 ζ)
+    (isSumZeroCoords_statedSU (neg_one_pow_eq hK) h3 ζ)
     (uniqueElemSylow_statedProj_statedSU_four hK h3) Z hZ e hr hr2
     (fun S hS => hS.elim
       (fun h => le_pRank_centralizer_stdDiagHomH_su hU' hr2 ζ hD S (i := 2) (j := 3)
@@ -171,7 +172,7 @@ theorem two_le_pRank_centralizer_of_equiv_statedSU {Y : Type} [Group Y] [Finite 
   exact two_le_pRank_centralizer_of_stdDiag_model
     (fun c hc => scalar_pow_four_eq_one_of_mem_statedSL
       (CFSG.Open.StatedAPI.statedSU_le_statedSL 4 q K hc)) hD
-    (isSumZeroCoords_statedSU (neg_one_pow_eq_neg_one_of_card_eq_sq hK) h3 ζ)
+    (isSumZeroCoords_statedSU (neg_one_pow_eq hK) h3 ζ)
     (uniqueElemSylow_statedProj_statedSU_four hK h3) Z hZ e hp hp2
     (two_le_pRank_centralizer_stdDiagHomH_univ_su (by omega) hK hp hpq ζ hD) hA h27
 

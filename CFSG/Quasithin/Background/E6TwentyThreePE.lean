@@ -1,6 +1,15 @@
 module
 
-public import Certificates.Certificate7208
+import Certificates.Kernel.SporSch.PairHS.HS7208Facts
+public import CFSG.GroupTheory.LocalCores.Fitting
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.Sporadic.SmallOddCore.HSLocal
 
 public section
 
@@ -16,7 +25,7 @@ theorem card_C2 :
 theorem cent_le_four {S : Subgroup (Equiv.Perm (Fin 3850))}
     (hS : S ≤ hsC2) (hc : Nat.card S = 64) :
     Nat.card ↥(hsR ⊓ centralizer (S : Set (Equiv.Perm (Fin 3850)))) ≤ 4 :=
-  Certificates.certificate7208.1 S hS hc
+  CertificateChecks.KernelSporSch.HS78.facts7208.1 S hS hc
 
 theorem not_pure {b c : Equiv.Perm (Fin 3850)} (hb : b ∈ hsC2)
     (hc : c ∈ hsC2) (hb1 : b ≠ 1) (hc1 : c ≠ 1) (hb2 : b * b = 1) (hc2 : c * c = 1)
@@ -25,7 +34,7 @@ theorem not_pure {b c : Equiv.Perm (Fin 3850)} (hb : b ∈ hsC2)
     (hfbc : ∃ g ∈ hsP, b * c = g * hsT2 * g⁻¹) (hftb : ∃ g ∈ hsP, hsT2 * b = g * hsT2 * g⁻¹)
     (hftc : ∃ g ∈ hsP, hsT2 * c = g * hsT2 * g⁻¹)
     (hftbc : ∃ g ∈ hsP, hsT2 * (b * c) = g * hsT2 * g⁻¹) : False := by
-  refine Certificates.certificate7208.2 b c hb hc hbc hb1 hc1 hb2 hc2 hbt hct hcb hctb ?_
+  refine CertificateChecks.KernelSporSch.HS78.facts7208.2 b c hb hc hbc hb1 hc1 hb2 hc2 hbt hct hcb hctb ?_
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl

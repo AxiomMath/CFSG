@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.FFTypes
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.MS93.S32Dict
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -83,7 +84,7 @@ theorem card_lstar_of_sp4 {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.ca
     (hπ : (FFModel.nat (StatedSp 2 F)).RealizesVia (autI (hs.isElemAbelian h) L) U Z π) :
     2 ≤ n ∧ Nat.card (Lstar L) = ordBC 2 (2 ^ n) := by
   let e := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
-  have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+  have hn1 := one_le_of_card_field hF
   have hn2 : 2 ≤ n := by
     by_contra hlt
     rw [show n = 1 by omega] at hF
@@ -95,9 +96,9 @@ theorem card_lstar_of_g2 (hT : TypeFacts) {F : Type} [Field F] [Finite F] {n : �
     {π : ↥(quasithinG2 F) →* ↥(autI (hs.isElemAbelian h) L)}
     (hπ : (FFModel.zornQ (quasithinG2 F)).RealizesVia (autI (hs.isElemAbelian h) L) U Z π) :
     2 ≤ n ∧ Nat.card (Lstar L) = ordG2 (2 ^ n) := by
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   let e := FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ
-  have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+  have hn1 := one_le_of_card_field hF
   have hn2 : 2 ≤ n := by
     by_contra hlt
     rw [show n = 1 by omega] at hF
@@ -110,7 +111,7 @@ theorem card_lstar_of_g2d (hT : TypeFacts) {F : Type} [Field F] [Finite F]
     (hπ : (FFModel.zornQ ⁅quasithinG2 F, quasithinG2 F⁆).RealizesVia
       (autI (hs.isElemAbelian h) L) U Z π) :
     Nat.card (Lstar L) = 6048 := by
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   let e := FFC.equivOfRealizes (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
   exact (card_quot_center_autI hs h).symm.trans (hT.g2d _ F (hF.trans (pow_one 2)) e)
 
@@ -144,34 +145,25 @@ end Lstar
 
 section Orders
 
-theorem ordA_two_ne_360 {n : ℕ} (hn : 1 ≤ n) : ordA 2 (2 ^ n) ≠ 360 := by
-  intro he
-  by_cases h1 : n = 1
-  · subst h1
-    revert he
-    decide
-  · exact ne_of_two_part (two_part_ordA_two hn) ⟨45, by decide, by norm_num⟩
-      (N' := 3) (by omega) he
-
 theorem ordA_two_ne_6048 {n : ℕ} (hn : 1 ≤ n) : ordA 2 (2 ^ n) ≠ 6048 :=
-  ne_of_two_part (two_part_ordA_two hn) ⟨189, by decide, by norm_num⟩ (N' := 5) (by omega)
+  ne_of_two_part (H13.L1295B.two_part_ordA_two hn) ⟨189, by decide, by norm_num⟩ (N' := 5) (by omega)
 
 theorem eq_one_of_ordA_two {n : ℕ} (hn : 1 ≤ n) (he : ordA 2 (2 ^ n) = ordA 2 (2 ^ 1)) :
     n = 1 := by
   by_contra hne
-  exact ne_of_two_part (two_part_ordA_two hn) (two_part_ordA_two le_rfl) (by omega) he
+  exact ne_of_two_part (H13.L1295B.two_part_ordA_two hn) (H13.L1295B.two_part_ordA_two le_rfl) (by omega) he
 
 theorem ordBC_two_ne {n : ℕ} (hn : 1 ≤ n) :
     ordBC 2 (2 ^ n) ≠ ordA 2 (2 ^ 1) ∧ ordBC 2 (2 ^ n) ≠ 360 ∧ ordBC 2 (2 ^ n) ≠ 6048 :=
-  ⟨ne_of_two_part (two_part_ordBC_two hn) (two_part_ordA_two le_rfl) (by omega),
-    ne_of_two_part (two_part_ordBC_two hn) ⟨45, by decide, by norm_num⟩ (N' := 3) (by omega),
-    ne_of_two_part (two_part_ordBC_two hn) ⟨189, by decide, by norm_num⟩ (N' := 5) (by omega)⟩
+  ⟨ne_of_two_part (GroupTheory.two_part_ordBC_two hn) (H13.L1295B.two_part_ordA_two le_rfl) (by omega),
+    ne_of_two_part (GroupTheory.two_part_ordBC_two hn) ⟨45, by decide, by norm_num⟩ (N' := 3) (by omega),
+    ne_of_two_part (GroupTheory.two_part_ordBC_two hn) ⟨189, by decide, by norm_num⟩ (N' := 5) (by omega)⟩
 
 theorem ordG2_ne {n : ℕ} (hn : 1 ≤ n) :
     ordG2 (2 ^ n) ≠ ordA 2 (2 ^ 1) ∧ ordG2 (2 ^ n) ≠ 360 ∧ ordG2 (2 ^ n) ≠ 6048 :=
-  ⟨ne_of_two_part (two_part_ordG2 hn) (two_part_ordA_two le_rfl) (by omega),
-    ne_of_two_part (two_part_ordG2 hn) ⟨45, by decide, by norm_num⟩ (N' := 3) (by omega),
-    ne_of_two_part (two_part_ordG2 hn) ⟨189, by decide, by norm_num⟩ (N' := 5) (by omega)⟩
+  ⟨ne_of_two_part (H13.L1295B.two_part_ordG2 hn) (H13.L1295B.two_part_ordA_two le_rfl) (by omega),
+    ne_of_two_part (H13.L1295B.two_part_ordG2 hn) ⟨45, by decide, by norm_num⟩ (N' := 3) (by omega),
+    ne_of_two_part (H13.L1295B.two_part_ordG2 hn) ⟨189, by decide, by norm_num⟩ (N' := 5) (by omega)⟩
 
 end Orders
 

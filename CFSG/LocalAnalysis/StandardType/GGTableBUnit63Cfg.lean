@@ -5,19 +5,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLMod
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinIrredDef
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnit63Nbr
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.StandardType.U63TB
 
 open CFSG CFSG.Assembly CFSG.StandardType TableB NbrInnerRest
-
-theorem mulAut_mem_center {L : Type*} [Group L] (f : MulAut L) {z : L}
-    (hz : z ∈ Subgroup.center L) : f z ∈ Subgroup.center L := by
-  rw [Subgroup.mem_center_iff]
-  intro l
-  have h := congrArg f (Subgroup.mem_center_iff.mp hz (f.symm l))
-  simpa [map_mul] using h
 
 section Config
 
@@ -406,7 +400,7 @@ theorem ggTableBAction_of_card {p r : ℕ} {B Bs : Subgroup G} {x : G} {L D J : 
   ·
     have hHcBs : Hc ≤ Bs := hHcB₂.trans hB₂Bs
     have hxHc : ∀ h ∈ Hc, x * h = h * x := fun h hh =>
-      mul_comm_of_isElemAbelian hBs hxBs (hHcBs hh)
+      Open.IsElemAbelian.comm hBs hxBs (hHcBs hh)
     have hnx : ∀ n ∈ L ⊓ Subgroup.normalizer (Bs : Set G), n * x = x * n := fun n hn =>
       (Subgroup.mem_centralizer_iff.mp (hLx (Subgroup.mem_inf.mp hn).1) x rfl).symm
     let Z : Subgroup G :=
@@ -490,7 +484,7 @@ theorem ggTableBAction_of_card {p r : ℕ} {B Bs : Subgroup G} {x : G} {L D J : 
     intro φ hφH hφmul hφN
     have hHcBs : Hc ≤ Bs := hHcB₂.trans hB₂Bs
     have hxHc : ∀ h ∈ Hc, x * h = h * x := fun h hh =>
-      mul_comm_of_isElemAbelian hBs hxBs (hHcBs hh)
+      Open.IsElemAbelian.comm hBs hxBs (hHcBs hh)
     have hH1 : ∀ h (hh : h ∈ Hc), γ ⟨h, hHcBs hh⟩ = 1 → h = 1 := by
       intro h hh h1
       have h2 : h ∈ Hc ⊓ Subgroup.zpowers x := ⟨hh, (hker _).mp h1⟩

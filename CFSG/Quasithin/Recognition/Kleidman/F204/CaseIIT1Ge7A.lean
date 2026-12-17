@@ -74,7 +74,7 @@ theorem stab_le_normalizer_Vball (n : ℕ) (δ : Geo H M) :
   obtain ⟨hG0, hfix⟩ := mem_stab.mp hg
   have e := Vball_smul (⟨g, hG0⟩ : ↥(H ⊔ M)) n δ
   rw [hfix] at e
-  exact mem_normalizer_of_conjSub_eq e.symm
+  exact mem_normalizer_of_conjSub_eq152 e.symm
 
 namespace Amal
 

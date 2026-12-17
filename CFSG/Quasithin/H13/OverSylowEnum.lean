@@ -34,7 +34,7 @@ theorem enum_spec [Finite Γ] {n : ℕ} [MulAction Γ (Fin n)] {B : List ℕ} (h
   · have h := rows_spec hB G L par lab N hG hok hk
     have hmap : B.map (act n (enumElt L par lab k)) = B.map (act n g) := h.symm.trans hrow
     have heq : enumElt L par lab k = g :=
-      eq_of_base hB hbase fun p hp => (List.map_inj_left.mp hmap) p hp
+      Ch1.SporLat.eq_of_act_eq_base hB hbase fun p hp => (List.map_inj_left.mp hmap) p hp
     exact heq ▸ enumElt_mem L par lab k
 
 end CFSG.Quasithin.H13.LocDbl

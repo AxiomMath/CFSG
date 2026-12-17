@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL1Data
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusLayerAux
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL1Conj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -27,14 +29,14 @@ theorem layer_linear_model (P : D4Par n X σ) (hn : 2 ≤ n) (hev : Even n) {x :
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g₀, hg₀⟩ := hx
   have hv3 : (g₀ * x * g₀⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hf : 1 ≤ n := by omega
   have hK : Nat.card X = (2 ^ n) ^ 3 := P.card
   have hσ : ∀ c : X, σ c = c ^ (2 ^ n) := P.frob
   have hq1 : 2 ^ n % 3 = 1 := by
     obtain ⟨m, hm⟩ := hev
     rw [hm, ← two_mul]
-    exact TorusLayerAux.two_pow_mod_three_even m
+    exact two_pow_two_mul_mod_three m
   have hq4 : 4 ≤ 2 ^ n := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hn
     simpa using this
@@ -70,14 +72,14 @@ theorem layer_unitary_model (P : D4Par n X σ) (hn : 2 ≤ n) (hodd : Odd n) {x 
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g₀, hg₀⟩ := hx
   have hv3 : (g₀ * x * g₀⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hf : 1 ≤ n := by omega
   have hK : Nat.card X = (2 ^ n) ^ 3 := P.card
   have hσ : ∀ c : X, σ c = c ^ (2 ^ n) := P.frob
   have hq1 : 2 ^ n % 3 = 2 := by
     obtain ⟨m, hm⟩ := hodd
     rw [hm]
-    exact TorusLayerAux.two_pow_mod_three_odd m
+    exact two_pow_odd_mod_three m
   have hq2 : 2 < 2 ^ n := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hn
     omega

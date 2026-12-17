@@ -63,7 +63,7 @@ theorem exists_C₂ (h11 : StageLemma14111) (h : Hyp153 G T Mc M) :
   obtain ⟨C₂, hC⟩ := h11 G T Mc h.qtfe
   have hC₂p : IsPGroup 2 C₂ := h.qtfe.sylow.1.to_le (hC.2.1.trans inf_le_left)
   obtain ⟨Mf, hMf, hNMf⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC.1, hC₂p, rfl⟩
+    H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC.1, hC₂p, rfl⟩
   have hMfIs : IsMf T Mc Mf := isMf_of_lemma14111Concl h.qtfe hC hMf hNMf
   have hMfeq : Mf = M := h.mf.1.2 Mf hMfIs.1.1 (hMfIs.2.2 M h.inM h.ne_mc)
   exact ⟨C₂, hC, hMfeq ▸ hNMf⟩

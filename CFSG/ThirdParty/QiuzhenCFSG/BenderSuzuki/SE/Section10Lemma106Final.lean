@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Lemma106Hall
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 namespace CFSG
 end CFSG
@@ -40,7 +41,7 @@ public theorem lemma106_commutator_le_of_mul_right_commutative
         (mul_comm (⟨q, hq⟩ : P) (⟨p, hp⟩ : P))
     rw [commutatorElement_def, hcomm]
     simp
-  rw [← hxa, commutator_mul_left, hqp]
+  rw [← hxa, commutatorElement_mul_left_eq_conj_mul, hqp]
   simpa using Subgroup.commutator_mem_commutator ha hp
 
 /-- Once the Hall conclusion for `C_A(P)` is known, the remaining assertions
@@ -161,7 +162,7 @@ public theorem lemma106_assembly_of_hall
     let q' : Nat.Primes := ⟨q, hq⟩
     have hqPi : q' ∈ lemma106Pi d := by
       apply hC_hall_N.p_in_pi_of_p_dvd_card q'
-      simpa [natCard_subgroupOf_eq C N hC_le_N] using hqC
+      simpa [rankThree_card_subgroupOf_eq C N hC_le_N] using hqC
     exact hqPi.2.2 hqK
   have hKcopP : Nat.Coprime (Nat.card K) (Nat.card P) := by
     have hKcop : Nat.Coprime p (Nat.card K) := by

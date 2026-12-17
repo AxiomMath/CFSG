@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import Certificates.Data.Co1Gen
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -172,12 +176,6 @@ variable [Inhabited M] (S : Submonoid (Matrix (Fin d) (Fin d) (ZMod p)))
 
 @[expose] def co1GenRegsOK (R : Array M) : Prop := ∀ r < R.size, Sp.WF R[r]! ∧ Sp.toMat R[r]! ∈ S
 
-omit Sp in
-theorem co1Gen_getElem!_setIfInBounds {R : Array M} {k r : ℕ} (hr : r < R.size) (x : M) :
-    (R.setIfInBounds k x)[r]! = if k = r then x else R[r]! := by
-  rw [getElem!_pos _ r (by simpa using hr), Array.getElem_setIfInBounds,
-    getElem!_pos R r hr]
-
 theorem co1Gen_step_ok {R : Array M} (hR : Sp.co1GenRegsOK S R) {op : Op}
     (hop : op.lt R.size = true) :
     (O.step R op).size = R.size ∧ Sp.co1GenRegsOK S (O.step R op) := by
@@ -190,7 +188,7 @@ theorem co1Gen_step_ok {R : Array M} (hR : Sp.co1GenRegsOK S R) {op : Op}
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [co1Gen_getElem!_setIfInBounds hr]
+    rw [CFSG.getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨wi, mi⟩ := hR i hi
       obtain ⟨wj, mj⟩ := hR j hj
@@ -204,7 +202,7 @@ theorem co1Gen_step_ok {R : Array M} (hR : Sp.co1GenRegsOK S R) {op : Op}
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [co1Gen_getElem!_setIfInBounds hr]
+    rw [CFSG.getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨wi, mi⟩ := hR i hi
       obtain ⟨w, m⟩ := Sp.pow_spec wi e
@@ -225,25 +223,6 @@ theorem co1Gen_run_ok (prog : List Op) {R : Array M} (hR : Sp.co1GenRegsOK S R)
     exact ⟨rfl, this.2⟩
 
 end Regs
-
-omit Sp in
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] (H : Subgroup G) [Finite H] {g : G}
-    (h : ∀ s ∈ H, g * s * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨s, hs, rfl⟩
-    exact h s hs
-  have hcard : Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  have hx' : g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx'
-  have : y = x := (MulAut.conj g).injective (by simpa using hyx)
-  rw [← this]
-  exact hy
 
 theorem plane_sound [Inhabited M] [Inhabited V] {nregs : ℕ} {seedA seedB : String}
     {prog : List Op} (hprog : prog.all (Op.lt nregs) = true) (Pl : Co1Gen.Plane)
@@ -348,7 +327,7 @@ theorem plane_sound [Inhabited M] [Inhabited V] {nregs : ℕ} {seedA seedB : Str
       exact H.mul_mem (H.pow_mem huH a) (H.pow_mem hvH b)
     have hgu := key uu R[Pl.u]! wU fu (List.all_eq_true.1 hconj _ (by simp))
     have hgv := key vv R[Pl.v]! wV fv (List.all_eq_true.1 hconj _ (by simp))
-    refine ⟨g, fg, mem_normalizer_of_conj_mem H (fun x hx => ?_)⟩
+    refine ⟨g, fg, mem_normalizer_of_forall_mem H (fun x hx => ?_)⟩
     induction hx using Subgroup.closure_induction with
     | mem x hx =>
       rcases hx with rfl | rfl
@@ -399,29 +378,6 @@ def IsCo1PC {G : Type*} [Group G] : List G → Prop
   | g :: gs => g ^ 5 = 1 ∧ (∀ h ∈ gs, g * h * g⁻¹ ∈ Subgroup.closure {x | x ∈ gs}) ∧ IsCo1PC gs
 
 omit Sp in
-theorem co1PC_conj_pow_mem {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (h : ∀ s ∈ K, g * s * g⁻¹ ∈ K) : ∀ (k : ℕ), ∀ s ∈ K, g ^ k * s * (g ^ k)⁻¹ ∈ K
-  | 0, s, hs => by simpa using hs
-  | k + 1, s, hs => by
-    have e : g ^ (k + 1) * s * (g ^ (k + 1))⁻¹ = g * (g ^ k * s * (g ^ k)⁻¹) * g⁻¹ := by group
-    rw [e]
-    exact h _ (co1PC_conj_pow_mem h k s hs)
-
-omit Sp in
-theorem co1PC_mem_normalizer {G : Type*} [Group G] {K : Subgroup G} {g : G} (h5 : g ^ 5 = 1)
-    (h : ∀ s ∈ K, g * s * g⁻¹ ∈ K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨fun hs => h s hs, fun hs => ?_⟩
-  have e : s = g ^ 4 * (g * s * g⁻¹) * (g ^ 4)⁻¹ := by
-    have : g ^ 4 = g⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← pow_succ, h5]
-    rw [this]
-    group
-  rw [e]
-  exact co1PC_conj_pow_mem h 4 _ hs
-
-omit Sp in
 theorem isPGroup_of_co1PC {G : Type*} [Group G] :
     ∀ gs : List G, IsCo1PC gs → IsPGroup 5 (Subgroup.closure {x | x ∈ gs})
   | [], _ => by
@@ -456,16 +412,6 @@ theorem isPGroup_of_co1PC {G : Type*} [Group G] :
     rw [Subgroup.closure_le, Set.singleton_subset_iff]
     exact co1PC_mem_normalizer h5 hK
 
-omit Sp in
-theorem co1PC_forall₂_mem {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ b ∈ l₂, ∃ a ∈ l₁, R a b
-  | _, _, .nil, _, hb => absurd hb List.not_mem_nil
-  | a :: _, _, .cons hab hr, b, hb => by
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨a, List.mem_cons_self, hab⟩
-    · obtain ⟨a', ha', h'⟩ := co1PC_forall₂_mem hr b hb
-      exact ⟨a', List.mem_cons_of_mem _ ha', h'⟩
-
 theorem co1Span_sound (S : Submonoid (Matrix (Fin d) (Fin d) (ZMod p))) {gs : List M} {us : List Sˣ}
     (hgu : List.Forall₂ (fun g u => Sp.WF g ∧ valHom S u = Sp.toMat g) gs us) :
     ∀ x ∈ O.co1Span gs, Sp.WF x ∧ ∃ w ∈ Subgroup.closure {u | u ∈ us}, valHom S w = Sp.toMat x := by
@@ -499,7 +445,7 @@ theorem co1PC_sound (S : Submonoid (Matrix (Fin d) (Fin d) (ZMod p))) {gs : List
     refine ⟨valHom_injective S ?_, fun v hv => ?_, ih hpc⟩
     · rw [map_pow, map_one, hu.2]
       exact Sp.pow_eq_one_of_check hu.1 h5
-    · obtain ⟨k, hk, wk, hkv⟩ := co1PC_forall₂_mem hr v hv
+    · obtain ⟨k, hk, wk, hkv⟩ := forall₂_mem_right hr v hv
       obtain ⟨w, hw, hcw⟩ := List.any_eq_true.1 (List.all_eq_true.1 hc k hk)
       obtain ⟨ww, w', hw', hw'v⟩ := co1Span_sound Sp S hr w hw
       have hmat := Sp.toMat_of_conjOK hu.1 wk ww hcw

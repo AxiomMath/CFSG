@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35NaturalMinNormal
 import CFSG.CGT.PushingUpLit.SYMB.ProdCard
 import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.CentreCubeOne
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -168,7 +169,7 @@ theorem isQuatType_of_elementary [Finite Γ] (hK : ringChar K ≠ 2) (ρ : Γ �
   have hr_two : r = 2 := by
     by_contra hr2
     have hNab : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x := hNab_of_ne_two hr2
-    obtain ⟨x, hxN, hxZ⟩ := _root_.IsConcreteLE.exists_of_lt hZN
+    obtain ⟨x, hxN, hxZ⟩ := _root_.exists_mem_notMem_of_lt hZN
     have hxrZ : x ^ r ∈ Z := hpow x hxN
     obtain ⟨k, hk⟩ := IsPGroup.exists_pow_pow_eq_one hZ2 ⟨x ^ r, hxrZ⟩
     have hxpow : x ^ (r * 2 ^ k) = 1 := by
@@ -415,24 +416,6 @@ theorem isQuatType_sup [Finite Γ] (ρ : Γ →* GL ι K) (hρ : Function.Inject
   rw [hinf] at hcard
   exact hcard
 
-private theorem isSolvable_of_two_five [Finite Γ]
-    (hΓ : ∀ r : ℕ, r.Prime → r ∣ Nat.card Γ → r = 2 ∨ r = 5) :
-    Group.IsSolvable Γ := by
-  have hne : Nat.card Γ ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1⟩, inferInstance⟩
-  have hdvd : Nat.card Γ ∣ 10 ^ Nat.card Γ := by
-    rw [Nat.dvd_pow_self_iff hne (by norm_num : (10 : ℕ) ≠ 0)]
-    intro p hp
-    have hp' : p.Prime := Nat.prime_of_mem_primeFactors hp
-    have hpdvd : p ∣ Nat.card Γ := Nat.dvd_of_mem_primeFactors hp
-    have hp10 : (10 : ℕ) ≠ 0 := by norm_num
-    rcases hΓ p hp' hpdvd with rfl | rfl
-    · exact Nat.Prime.mem_primeFactors Nat.prime_two (by norm_num) hp10
-    · exact Nat.Prime.mem_primeFactors Nat.prime_five (by norm_num) hp10
-  have hdvd' : Nat.card Γ ∣ 2 ^ Nat.card Γ * 5 ^ Nat.card Γ := by
-    refine hdvd.trans ?_
-    rw [show (10 : ℕ) = 2 * 5 by norm_num, mul_pow]
-  exact TauCeti.isSolvable_of_card_dvd_prime_pow_mul_prime_pow Nat.prime_two Nat.prime_five hdvd'
-
 omit [DecidableEq ι] in
 private theorem card_cast_ne_zero (hK : ringChar K ≠ 2) (hι : Fintype.card ι = 4) :
     (Fintype.card ι : K) ≠ 0 := by
@@ -459,7 +442,7 @@ private theorem card_lower_of_isQuatType [Finite Γ] (ρ : Γ →* GL ι K)
   have hQ2 : IsPGroup 2 Q := hN2.to_quotient (Z.subgroupOf N)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ2
-  obtain ⟨x, hxN, hxZ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxZ⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hxcomm : ¬ ∀ y ∈ N, x * y = y * x := by
     intro h
     exact hxZ (hN.mem_of_comm x hxN h)

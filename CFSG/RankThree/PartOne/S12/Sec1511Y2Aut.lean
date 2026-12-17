@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec1511Y2Quot
 public import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -112,22 +113,6 @@ theorem not_hasNonabSimpleSection {X Q : Type} [Group X] [Finite X] [Group Q] {q
 theorem isKGroup_subgroup_quotient {A : Type} [Group A] (hA : CFSG.IsKGroup A) (O : Subgroup A)
     [O.Normal] (S : Subgroup (A ⧸ O)) : CFSG.IsKGroup ↥S :=
   (hA.quotient O).subgroup S
-
-theorem map_mem_normalizer {G H : Type*} [Group G] [Group H] (f : G →* H) {A : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (A : Set G)) :
-    f n ∈ Subgroup.normalizer ((A.map f : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨n * a * n⁻¹, (Subgroup.mem_normalizer_iff.1 hn a).1 ha, by simp⟩
-  · rintro ⟨a, ha, hay⟩
-    refine ⟨n⁻¹ * a * n, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (A : Set G)).inv_mem hn) a).1 ha
-      simpa using this
-    · have h1 : f a = f n * y * (f n)⁻¹ := hay
-      rw [map_mul, map_mul, map_inv, h1]
-      group
 
 end Tools
 

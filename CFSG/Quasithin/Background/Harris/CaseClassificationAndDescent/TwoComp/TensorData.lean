@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.Struct
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Bridge
 public import CFSG.Quasithin.Background.SmithD37Lin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,16 +125,6 @@ theorem end_comm_of_finrank_one {F X : Type} [Field F] [AddCommGroup X] [Module 
     rw [map_smul, ← hb, smul_smul]
   simp only [mul_apply_eq_comp, hf, hg, mul_assoc, mul_comm a b]
 
-theorem not_isQuasisimple_of_comm {G : Type*} [Group G] (hc : ∀ x y : G, x * y = y * x) :
-    ¬ CFSG.Open.IsQuasisimple G := by
-  rintro ⟨-, hs⟩
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (G ⧸ Subgroup.center G)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  apply hxy
-  rw [QuotientGroup.eq]
-  exact Subgroup.mem_center_iff.2 fun g => hc _ _
-
 end TensorAux
 
 open TensorAux
@@ -154,7 +145,7 @@ theorem exists_tensorData [Nontrivial V] {L L₂ : Subgroup (GLV V)}
       Submodule.span F (Set.range fun g => ((ρ₀ g : V₀ ≃ₗ[F] V₀) : Module.End F V₀)) = ⊤ ∧
       Submodule.span F (Set.range fun g => ((ρ₁ g : V₁ ≃ₗ[F] V₁) : Module.End F V₁)) = ⊤ := by
   classical
-  have hU : ∀ u : Multiplicative V, u ^ 2 = 1 := multiplicative_sq_eq_one
+  have hU : ∀ u : Multiplicative V, u ^ 2 = 1 := LocalAnalysis.WeakClosure81.multiplicative_sq_eq_one
   have hcomm' : ∀ x ∈ toMulSub L, ∀ y ∈ toMulSub L₂, x * y = y * x := by
     rintro _ ⟨g, hg, rfl⟩ _ ⟨h, hh, rfl⟩
     show linEquivMulAut g * linEquivMulAut h = linEquivMulAut h * linEquivMulAut g

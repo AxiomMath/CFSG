@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.Basic
 public import CFSG.Blueprint.ChevalleyRootsInputs
+import CFSG.Shared.LieType.Steinberg.Basic
 
 public section
 
@@ -18,10 +19,6 @@ section Check
 instance {r : ℕ} (R : Finset (Fin r → ℤ)) (x y : Fin r → ℤ) : Decidable (NoCone R x y) := by
   unfold NoCone
   infer_instance
-
-theorem ht_add_smul {r : ℕ} (a c : ℕ) (x y : Fin r → ℤ) :
-    ht (a • x + c • y) = a * ht x + c * ht y := by
-  simp [ht, Finset.sum_add_distrib, Finset.mul_sum]
 
 theorem openCone_eq_empty_of_noCone {r : ℕ} (Φ : Set (Fin r → ℤ)) (R : Finset (Fin r → ℤ))
     (hΦ : ∀ ε, ε ∈ Φ ↔ ε ∈ R) {x y : Fin r → ℤ} (hx : 0 < ht x) (hy : 0 < ht y)

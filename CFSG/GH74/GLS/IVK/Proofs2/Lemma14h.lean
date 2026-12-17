@@ -8,6 +8,8 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.Dihedral.Glauberman.DicksonMaxCases
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,22 +49,6 @@ theorem exists_four_le_of_isL2 (I : Subgroup K) (hI : IsL2 ↥I (fun q₀ => Odd
   intro v hv
   obtain ⟨m, -, rfl⟩ := ((hV v).mp hv).1
   exact m.2
-
-theorem isFourSubgroup_of_card_sq {G : Type} [Group G] (V : Subgroup G) (h4 : Nat.card V = 4)
-    (hsq : ∀ v ∈ V, v * v = 1) : IsFourSubgroup V := by
-  have hVcomm : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := by
-    intro v hv w hw
-    have h1 : v * w * (v * w) = 1 := hsq _ (V.mul_mem hv hw)
-    have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hsq v hv)
-    have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right (hsq w hw)
-    have h2 : v * w = (v * w)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    rw [h2, mul_inv_rev, hv', hw']
-  refine ⟨?_, h4⟩
-  exact
-    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hVcomm a a.2 b b.2)⟩⟩
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one (fun a => by
-        apply Subtype.ext
-        simpa [sq] using hsq a a.2) }
 
 omit [Finite K] in
 theorem centralizer_inf_innDiagSub_eq_bot
@@ -328,7 +314,7 @@ theorem centralizer_eq_zpowers
   have hσC : σ ∈ C := by
     rw [hC, Subgroup.mem_centralizer_iff]
     rintro h ⟨i, hi, rfl⟩
-    have h1 := mul_conj_mul_inv_eq_conj_apply σ i
+    have h1 := mul_conj_mul_inv σ i
     rw [hIfix i hi] at h1
     calc MulAut.conj i * σ = (σ * MulAut.conj i * σ⁻¹) * σ := by rw [h1]
       _ = σ * MulAut.conj i := by group
@@ -360,7 +346,7 @@ theorem centralizer_eq_zpowers
       intro i hi
       have h1 : MulAut.conj i * fieldAutHom e'' τ = fieldAutHom e'' τ * MulAut.conj i :=
         (Subgroup.mem_centralizer_iff.mp hc) (MulAut.conj i) ⟨i, hi, rfl⟩
-      have h2 := mul_conj_mul_inv_eq_conj_apply (fieldAutHom e'' τ) i
+      have h2 := mul_conj_mul_inv (fieldAutHom e'' τ) i
       have h3 : fieldAutHom e'' τ * MulAut.conj i * (fieldAutHom e'' τ)⁻¹ = MulAut.conj i := by
         rw [← h1]; group
       rw [h3] at h2

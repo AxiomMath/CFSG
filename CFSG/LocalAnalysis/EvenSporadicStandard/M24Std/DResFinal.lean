@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResHFixed
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResHInvariant
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResLayerD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Alt8Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 

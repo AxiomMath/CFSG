@@ -69,34 +69,11 @@ private theorem tbjO_gen_apply_of_mem_orthogonal [Fact p.Prime] (Δ : TBJOmData 
     simpa [polarBilin_apply_apply] using h
 
 omit [Finite K] in
-private theorem tbjO_isCompl_orthogonal (Δ : TBJOmData Q p A r) (j : Fin r) :
-    IsCompl (Δ.F.U j) (LinearMap.BilinForm.orthogonal (polarBilin Q) (Δ.F.U j)) := by
-  have hrefl : (polarBilin Q).IsRefl := fun x y h => by
-    rw [polarBilin_apply_apply] at h ⊢
-    rw [polar_comm]
-    exact h
-  have hnd : (LinearMap.BilinForm.restrict (polarBilin Q) (Δ.F.U j)).Nondegenerate := by
-    constructor
-    · intro x hx
-      refine Subtype.ext ?_
-      refine Δ.F.nondeg j ↑x x.2 ?_
-      intro v hv
-      have h := hx ⟨v, hv⟩
-      simpa [polarBilin_apply_apply, polar_comm] using h
-    · intro y hy
-      refine Subtype.ext ?_
-      refine Δ.F.nondeg j ↑y y.2 ?_
-      intro v hv
-      have h := hy ⟨v, hv⟩
-      simpa [polarBilin_apply_apply, polar_comm] using h
-  exact LinearMap.BilinForm.isCompl_orthogonal_of_restrict_nondegenerate hrefl hnd
-
-omit [Finite K] in
 private theorem tbjO_gen_apply_sub_mem [Fact p.Prime] (Δ : TBJOmData Q p A r) (j : Fin r) (x : V) :
     tbjO_gen Δ j x - x ∈ Δ.F.U j := by
   have hx : x ∈ Δ.F.U j ⊔
       LinearMap.BilinForm.orthogonal (polarBilin Q) (Δ.F.U j) := by
-    rw [(tbjO_isCompl_orthogonal Δ j).sup_eq_top]
+    rw [(omorb_isCompl_orthogonal Δ j).sup_eq_top]
     exact Submodule.mem_top
   obtain ⟨u, hu, w, hw, huv⟩ := Submodule.mem_sup.mp hx
   have hwfix : tbjO_gen Δ j w = w := tbjO_gen_apply_of_mem_orthogonal Δ j hw
@@ -249,12 +226,6 @@ private theorem tbjO_reflection_conj_tau [Fact p.Prime]
       TauCeti.QuadraticMap.reflection Q v = tbjO_gen Δ d
     rw [tbjO_reflection_mul_gen_of_ne hQ Δ hA hda hv, mul_assoc, hρρ, mul_one]
 
-private theorem tbjO_sgnAut_apply_self (a : Fin r)
-    (f : Fin r → Multiplicative (ZMod p)) : sgnAut a (sgnAut a f) = f := by
-  have h := congrArg (fun u : MulAut (Fin r → Multiplicative (ZMod p)) => u f)
-    (sgnAut_sq a)
-  simpa [pow_two] using h
-
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 private theorem tbjO_pow_conj_eq (u x : V ≃ₗ[K] V) (h : u * x * u⁻¹ = x) (n : ℕ) :
     u ^ n * x * (u ^ n)⁻¹ = x := by
@@ -289,7 +260,7 @@ private theorem tbjO_centralizer_reflection [Fact p.Prime]
     _ = (g : V ≃ₗ[K] V) * Δ.τ (sgnAut a f) * (g : V ≃ₗ[K] V)⁻¹ := by
           rw [tbjO_reflection_conj_tau hQ Δ hA hv f]
     _ = Δ.τ f := by
-          rw [hge (sgnAut a f), tbjO_sgnAut_apply_self a f]
+          rw [hge (sgnAut a f), OrthNs.sgnAut_sgnAut a f]
 
 omit [CharP K 2] in
 private theorem tbjO_exists_involution_power [Fact p.Prime]

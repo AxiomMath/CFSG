@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestPairing
 public import CFSG.Certificates.CosetTablePresented
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -171,8 +173,8 @@ theorem lifts_rels (rels : List (List (Fin m × Bool))) (hrels : ∀ w ∈ rels,
       rw [h1]
       obtain ⟨z₁, hz₁, e₁⟩ := evalW_mul_center h' c hcz (cw i).1
       obtain ⟨z₂, hz₂, e₂⟩ := evalW_mul_center h' c hcz (cw i).2
-      rw [hĥ, e₁, e₂, commutatorElement_mul_center_left hz₁,
-        commutatorElement_mul_center_right hz₂]
+      rw [hĥ, e₁, e₂, StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁,
+        StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂]
       have : ĥ i = ⁅evalW h' (cw i).1, evalW h' (cw i).2⁆ := by
         simp only [ĥ, lifts, dite_eq_left hi, h']
       rw [← hĥ, ← this, mul_inv_cancel]
@@ -274,7 +276,7 @@ theorem card_closure_mul_card_ker_le {X S : Type*} [Group X] [Group S] [Finite X
       rw [MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
     obtain ⟨ya, hya, za, hza, ha⟩ := hdecomp a (hPH' a.2)
     obtain ⟨yb, hyb, zb, hzb, hb⟩ := hdecomp b (hPH' b.2)
-    rw [ha, hb, commutatorElement_mul_center_left hza, commutatorElement_mul_center_right hzb,
+    rw [ha, hb, StandardType.TwoLocalAt.commutatorElement_mul_center_left hza, StandardType.TwoLocalAt.commutatorElement_mul_center_right hzb,
       commutatorElement_def]
     exact Ĥ.mul_mem (Ĥ.mul_mem (Ĥ.mul_mem hya hyb) (Ĥ.inv_mem hya)) (Ĥ.inv_mem hyb)
   have hsurj : Function.Surjective (π.subgroupMap Ĥ) := π.subgroupMap_surjective Ĥ
@@ -294,3 +296,26 @@ theorem card_closure_mul_card_ker_le {X S : Type*} [Group X] [Group S] [Finite X
   exact hcardĤ
 
 end CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec8.Hering611.J3T
+open Subgroup
+open CFSG
+open CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest (evalW)
+open scoped commutatorElement
+
+public theorem evalW_mem_range_closure {m : ℕ} {G : Type*} [Group G] (g : Fin m → G)
+    (w : List (Fin m × Bool)) : evalW g w ∈ closure (Set.range g) := by
+  induction w with
+  | nil => exact Subgroup.one_mem _
+  | cons x w ih =>
+    have : evalW g (x :: w) = (cond x.2 (g x.1) (g x.1)⁻¹) * evalW g w := by
+      simp [CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.evalW]
+    rw [this]
+    refine Subgroup.mul_mem _ ?_ ih
+    cases x.2
+    · exact Subgroup.inv_mem _ (Subgroup.subset_closure ⟨x.1, rfl⟩)
+    · exact Subgroup.subset_closure ⟨x.1, rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec8.Hering611.J3T

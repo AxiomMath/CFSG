@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6M.FiveInspD4
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Reduce
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -287,7 +288,7 @@ theorem coverInv_twistedE6_charFive (hECS : ExceptionalCenterSmallPrimes) {f : �
     exact invData_of_equiv e (twistedE6_five_invData hf K' hK'c σ' hσ' (e w) hew1 hew2)
   · have hmod : ChevalleyExceptionalModel (L ⧸ Subgroup.center L) .twistedE6 5 f :=
       ⟨hadm, K, hKf, hKfin, hKc, σ, hσ, ⟨e'.trans e0⟩⟩
-    exact hECS L (isQuasisimple_of_open hq)
+    exact hECS L (Quasithin.E2.isQuasisimple_of_open hq)
       (Or.inl ⟨.twistedE6, 5, f, by simp [chevalleyExceptionalTags], hmod⟩) 5 Nat.prime_five
       (by norm_num)
 

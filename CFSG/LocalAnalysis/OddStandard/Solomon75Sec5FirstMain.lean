@@ -22,44 +22,6 @@ private theorem oddCoreOf_cen_le_W1 {A : Subgroup X} {b : X} (hb : b ∈ A) (hb2
     oddCoreOf (centralizer ({b} : Set X)) ≤ W1 A :=
   le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb2 le_rfl))
 
-omit [Finite X] in
-private theorem map_conj_oddCoreOf_cen (g b : X) :
-    (oddCoreOf (cen b)).map (MulAut.conj g).toMonoidHom = oddCoreOf (cen (g * b * g⁻¹)) := by
-  rw [CoreAux.cen_conj, CoreAux.oddCoreOf_map_equiv (MulAut.conj g) (cen b)]
-
-omit [Finite X] in
-private theorem map_conj_W1_le {A : Subgroup X} {y : X} (hy : y ∈ normalizer (A : Set X)) :
-    (W1 A).map (MulAut.conj y).toMonoidHom ≤ W1 A := by
-  unfold W1
-  rw [Subgroup.map_iSup]
-  refine iSup_le fun b => ?_
-  rw [Subgroup.map_iSup]
-  refine iSup_le fun hb => ?_
-  rw [Subgroup.map_iSup]
-  refine iSup_le fun hb2 => ?_
-  rw [map_conj_oddCoreOf_cen y b]
-  have hyb : y * b * y⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 hy b).1 hb
-  have hyb2 : orderOf (y * b * y⁻¹) = 2 := by
-    have := MulEquiv.orderOf_eq (MulAut.conj y) b
-    rw [hb2] at this
-    exact this
-  exact le_iSup_of_le (y * b * y⁻¹) (le_iSup_of_le hyb (le_iSup_of_le hyb2 le_rfl))
-
-omit [Finite X] in
-private theorem normalizer_le_normalizer_W1 (A : Subgroup X) :
-    normalizer (A : Set X) ≤ normalizer ((W1 A : Subgroup X) : Set X) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    exact map_conj_W1_le hy ⟨w, hw, rfl⟩
-  · intro hw
-    have := map_conj_W1_le (Subgroup.inv_mem _ hy) ⟨y * w * y⁻¹, hw, rfl⟩
-    have e : (MulAut.conj y⁻¹).toMonoidHom (y * w * y⁻¹) = w := by
-      simp [mul_assoc]
-    rwa [e] at this
-
 open CFSG.ComponentClassification.HarrisLit.T1.S74.L38 in
 private theorem exists_fourSub_not_mem {E : Subgroup X} (hE : Open.IsElemAbelian 2 E)
     (h8 : 8 ≤ Nat.card E) {w : X} (hw2 : orderOf w = 2) :
@@ -76,9 +38,9 @@ private theorem exists_fourSub_not_mem {E : Subgroup X} (hE : Open.IsElemAbelian
       have h2 := Subgroup.card_le_of_le hle
       rw [Nat.card_zpowers, hw2] at h2
       omega
-    obtain ⟨x, hxE, hxw⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨x, hxE, hxw⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have hx1 : x ≠ 1 := fun e => hxw (by rw [e]; exact Subgroup.one_mem _)
-    have hxx : x * x = 1 := mul_self_eq_one_of_isElemAbelian hE hxE
+    have hxx : x * x = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hE hxE
     have hwx : w ≠ x := fun e => hxw (by rw [← e]; exact Subgroup.mem_zpowers w)
     have hcwx : Commute w x := commute_of_isElemAbelian hE hwE hxE
     have hF4 : Nat.card (four w x hww hxx hcwx) = 4 := card_four hww hxx hcwx hw1 hx1 hwx
@@ -86,11 +48,11 @@ private theorem exists_fourSub_not_mem {E : Subgroup X} (hE : Open.IsElemAbelian
       intro hle
       have h2 := Subgroup.card_le_of_le hle
       omega
-    obtain ⟨y, hyE, hyF⟩ := IsConcreteLE.not_le_iff_exists.1 hnleF
+    obtain ⟨y, hyE, hyF⟩ := not_le_iff_exists_mem_notMem.1 hnleF
     have hxF : x ∈ four w x hww hxx hcwx := right_mem_four
     have hwF : w ∈ four w x hww hxx hcwx := left_mem_four
     have hy1 : y ≠ 1 := fun e => hyF (by rw [e]; exact Subgroup.one_mem _)
-    have hyy : y * y = 1 := mul_self_eq_one_of_isElemAbelian hE hyE
+    have hyy : y * y = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hE hyE
     have hxy : x ≠ y := fun e => hyF (by rw [← e]; exact hxF)
     have hcxy : Commute x y := commute_of_isElemAbelian hE hxE hyE
     refine ⟨four x y hxx hyy hcxy, four_le hxE hyE, isElemAbelian_four x y hxx hyy hcxy,
@@ -134,7 +96,7 @@ theorem oddCore_le_normalizer_W1 (h : Sec5Data X n z (zpowers z) S) (hR : AhatFo
   have hgen := CoreAux.le_iSup_inf_cen_of_four hU hU4.ge hUN (odd_card_oddCoreOf _)
   refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => inf_le_right.trans ?_)
   have haA₁ : a ∈ A₁ := hQ.le (hUQ ha)
-  have ha2 : a * a = 1 := AhatData.sq_of_isElemAbelian hU a ha
+  have ha2 : a * a = 1 := Quasithin.elemAbelian_sq hU a ha
   have hao : orderOf a = 2 := orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
   have haz : a ≠ z := fun e => hzU (e ▸ ha)
   have haC : a ∈ centralizer ({z} : Set X) := comp_le hA₁ haA₁
@@ -144,7 +106,7 @@ theorem oddCore_le_normalizer_W1 (h : Sec5Data X n z (zpowers z) S) (hR : AhatFo
   refine (cen_eq_oddCoreOf_sup_of_comm h hA hao haC hcomm_a).le.trans
     (sup_le ((oddCoreOf_cen_le_W1 haA₁ hao).trans Subgroup.le_normalizer) ?_)
   intro y hy
-  exact normalizer_le_normalizer_W1 A₁
+  exact fg_normalizer_le_W1 A₁
     (mem_normalizer_comp_of_mem_cen h hA₁ haA₁ hao haz hy.1 hy.2)
 
 theorem zHull_le_oddCore (h : Sec5Data X n z (zpowers z) S) {M : Subgroup X}
@@ -192,7 +154,7 @@ private theorem map_conj_zHull_le {c : X} (hc : c ∈ centralizer ({z} : Set X))
   refine iSup_le fun b => ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun hb => ?_
-  rw [Subgroup.map_commutator, map_conj_oddCoreOf_cen c b, map_conj_zpowers hc]
+  rw [Subgroup.map_commutator, fg_map_conj_oddCore_cen c b, map_conj_zpowers hc]
   exact le_iSup₂_of_le (c * b * c⁻¹) (compInv_conj hc hb) le_rfl
 
 omit [Finite X] in

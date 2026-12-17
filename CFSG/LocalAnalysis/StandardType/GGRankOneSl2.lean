@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveRankOneCard
 public import Mathlib.GroupTheory.Sylow
 import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,9 +18,9 @@ section Basic
 
 variable {k : Type*} [Field k]
 
-private lemma sl2Upper_mul_aux (a b : k) : sl2Upper a * sl2Upper b = sl2Upper (a + b) := by
+public lemma sl2Upper_mul_aux (a b : k) : sl2Upper a * sl2Upper b = sl2Upper (a + b) := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
   fin_cases i <;> fin_cases j <;> simp
   ring
 
@@ -30,7 +31,7 @@ private lemma sl2Upper_mul_aux (a b : k) : sl2Upper a * sl2Upper b = sl2Upper (a
     rw [Set.mem_range]
     exact ⟨0, by
       ext i j
-      simp only [coe_sl2Upper, Matrix.SpecialLinearGroup.coe_one]
+      simp only [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.SpecialLinearGroup.coe_one]
       fin_cases i <;> fin_cases j <;> simp⟩
   mul_mem' := by
     intro a b ha hb
@@ -39,7 +40,7 @@ private lemma sl2Upper_mul_aux (a b : k) : sl2Upper a * sl2Upper b = sl2Upper (a
     obtain ⟨v, rfl⟩ := hb
     exact ⟨u + v, by
       ext i j
-      simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, Matrix.mul_fin_two]
+      simp only [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_fin_two]
       fin_cases i <;> fin_cases j <;> simp
       ring⟩
   inv_mem' := by
@@ -48,15 +49,12 @@ private lemma sl2Upper_mul_aux (a b : k) : sl2Upper a * sl2Upper b = sl2Upper (a
     obtain ⟨a, rfl⟩ := hx
     exact ⟨-a, by
       ext i j
-      rw [Matrix.SpecialLinearGroup.coe_inv, coe_sl2Upper, Matrix.adjugate_fin_two, coe_sl2Upper]
+      rw [Matrix.SpecialLinearGroup.coe_inv, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.adjugate_fin_two, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
       fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem mem_sl2UpperUniSub_iff {M : Matrix.SpecialLinearGroup (Fin 2) k} :
     M ∈ sl2UpperUniSub k ↔ ∃ c : k, sl2Upper c = M :=
   Iff.rfl
-
-theorem sl2Upper_mul_sl2Upper (a b : k) : sl2Upper a * sl2Upper b = sl2Upper (a + b) :=
-  sl2Upper_mul_aux a b
 
 theorem sl2Diag_conj_sl2Upper (a : kˣ) (c : k) :
     sl2Diag a * sl2Upper c * (sl2Diag a)⁻¹ = sl2Upper ((a : k) ^ 2 * c) := by
@@ -70,13 +68,13 @@ theorem exists_sq_conj_of_conj_upper {τ : Matrix.SpecialLinearGroup (Fin 2) k}
     rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
   have hentry : (τ * sl2Upper (1 : k) * τ⁻¹).val 1 0 = -(τ 1 0) ^ 2 := by
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hinv,
-      coe_sl2Upper]
+      HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     simp [Matrix.mul_apply, Fin.sum_univ_two]
     ring
   obtain ⟨c', hc'⟩ := h 1
   have hzero : (τ * sl2Upper (1 : k) * τ⁻¹).val 1 0 = 0 := by
     rw [hc']
-    simp [coe_sl2Upper]
+    simp [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   rw [hentry] at hzero
   have h10 : τ 1 0 = 0 := sq_eq_zero_iff.mp (neg_eq_zero.mp hzero)
   obtain ⟨a, b, ha, hτ⟩ :=
@@ -87,11 +85,11 @@ theorem exists_sq_conj_of_conj_upper {τ : Matrix.SpecialLinearGroup (Fin 2) k}
     rw [hτ]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [coe_sl2Diag, coe_sl2Upper, Units.val_mk0]
+      simp [coe_sl2Diag, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Units.val_mk0]
     field_simp
   rw [hA, Units.val_mk0 ha]
   have hcomm : sl2Upper (a⁻¹ * b) * sl2Upper c = sl2Upper c * sl2Upper (a⁻¹ * b) := by
-    rw [sl2Upper_mul_sl2Upper, sl2Upper_mul_sl2Upper, add_comm]
+    rw [sl2Upper_mul_aux, sl2Upper_mul_aux, add_comm]
   have hfix : sl2Upper (a⁻¹ * b) * sl2Upper c * (sl2Upper (a⁻¹ * b))⁻¹ = sl2Upper c := by
     rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
   have hconj : sl2Diag (Units.mk0 a ha) * sl2Upper c * (sl2Diag (Units.mk0 a ha))⁻¹ =
@@ -111,44 +109,16 @@ theorem sl2_weyl_mul_inv (t : kˣ) :
   have hW : sl2Upper (t : k) * sl2Lower (-((t⁻¹ : kˣ) : k)) * sl2Upper (t : k) =
       sl2Diag t * (sl2Upper (1 : k) * sl2Lower (-(1 : k)) * sl2Upper (1 : k)) := by
     ext i j
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, coe_sl2Diag,
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, coe_sl2Diag,
       Matrix.mul_fin_two]
     fin_cases i <;> fin_cases j <;> simp
   rw [hW, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem closure_sl2Upper_sl2Lower_eq_top :
-    Subgroup.closure (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
-      Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) = ⊤ := by
-  rw [eq_top_iff]
-  rw [← Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field
-    (ι := Fin 2) (K := k)]
-  apply Subgroup.closure_mono
-  rintro _ ⟨t, rfl⟩
-  obtain ⟨i, j, hij, c⟩ := t
-  rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk]
-  fin_cases i <;> fin_cases j
-  · exact absurd rfl hij
-  · exact Or.inl ⟨c, by
-      ext p q
-      fin_cases p <;> fin_cases q <;>
-        simp [Matrix.SpecialLinearGroup.transvection_coe, coe_sl2Upper]⟩
-  · exact Or.inr ⟨c, by
-      ext p q
-      fin_cases p <;> fin_cases q <;>
-        simp [Matrix.SpecialLinearGroup.transvection_coe, coe_sl2Lower]⟩
-  · exact absurd rfl hij
 
 end Basic
 
 section Sylow
 
 variable {k k' : Type*} [Field k] [Finite k] [CharP k 2] [Field k'] [Finite k'] [CharP k' 2]
-
-private lemma ggCard_eq_two_pow (F : Type*) [Field F] [Finite F] [CharP F 2] :
-    ∃ n : ℕ, 1 ≤ n ∧ Nat.card F = 2 ^ n := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hq⟩ := FiniteField.card F 2
-  exact ⟨(n : ℕ), n.2, by rw [Nat.card_eq_fintype_card, hq]⟩
 
 private lemma ggCard_two_pow_factorization (F : Type*) [Field F] [Finite F] [CharP F 2] :
     Nat.card F = 2 ^ (Nat.card F).factorization 2 := by
@@ -171,24 +141,12 @@ private lemma ggNotTwoDvd_card_sq_sub_one (F : Type*) [Field F] [Finite F] [Char
   rw [hcard]
   exact ggNotTwoDvd_pow_two_sq_sub_one n hn
 
-private lemma ggSL2_card_univ (F : Type*) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  have := Fintype.ofFinite F
-  have hq : 2 ≤ Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field (n := 2) (𝔽 := F), Fin.prod_univ_two, Nat.card_eq_fintype_card]
-  norm_num
-  have hqpos : 0 < Fintype.card F - 1 := by omega
-  have hsub : Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) := by
-    rw [pow_two, Nat.mul_sub_left_distrib, Nat.mul_one]
-  rw [hsub, ← mul_assoc, Nat.mul_div_cancel _ hqpos, mul_comm]
-
 theorem card_sl2UpperUniSub (F : Type*) [Field F] :
     Nat.card (sl2UpperUniSub F) = Nat.card F := by
   have hinj : Function.Injective (sl2Upper : F → Matrix.SpecialLinearGroup (Fin 2) F) := by
     intro a b h
     have h' := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F => A.val 0 1) h
-    simpa [CFSG.LieType.Steinberg.coe_sl2Upper] using h'
+    simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] using h'
   have e : F ≃ sl2UpperUniSub F :=
     Equiv.ofInjective (sl2Upper : F → Matrix.SpecialLinearGroup (Fin 2) F) hinj
   exact (Nat.card_congr e).symm
@@ -224,23 +182,23 @@ theorem exists_conj_sl2UpperUniSub_map_eq {S : Type*} [Group S]
   have hRcard : Nat.card R = Nat.card k * (Nat.card k ^ 2 - 1) := by
     have h1 : Nat.card R = Nat.card (Matrix.SpecialLinearGroup (Fin 2) k) :=
       (Nat.card_congr (MonoidHom.ofInjective hΦ).toEquiv).symm
-    rw [h1, ggSL2_card_univ k]
+    rw [h1, card_SL_two_D4 k]
   have hRfac : (Nat.card R).factorization 2 = (Nat.card k).factorization 2 := by
     rw [hRcard]
     have hodd : ¬2 ∣ Nat.card k ^ 2 - 1 := ggNotTwoDvd_card_sq_sub_one k
     rw [Nat.factorization_mul (Nat.card_pos.ne') (by intro h0; rw [h0] at hodd; exact hodd (dvd_zero 2)),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   have hRcard' : Nat.card R = Nat.card k' * (Nat.card k' ^ 2 - 1) := by
     have h1 : Nat.card R = Nat.card (Matrix.SpecialLinearGroup (Fin 2) k') := by
       have h2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) k') = Nat.card Φ'.range :=
         Nat.card_congr (MonoidHom.ofInjective hΦ').toEquiv
       rw [h2, ← hr]
-    rw [h1, ggSL2_card_univ k']
+    rw [h1, card_SL_two_D4 k']
   have hRfac' : (Nat.card R).factorization 2 = (Nat.card k').factorization 2 := by
     rw [hRcard']
     have hodd : ¬2 ∣ Nat.card k' ^ 2 - 1 := ggNotTwoDvd_card_sq_sub_one k'
     rw [Nat.factorization_mul (Nat.card_pos.ne') (by intro h0; rw [h0] at hodd; exact hodd (dvd_zero 2)),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   have hYcard : Nat.card Y = 2 ^ (Nat.card R).factorization 2 := by
     rw [hYcard_k, hRfac]
     exact ggCard_two_pow_factorization k

@@ -248,7 +248,7 @@ theorem le_of_normal_pSubgroup (hp5 : 5 ≤ p) (S : Sylow p G) (P : Subgroup G) 
     have hS' : (S' : Subgroup (G ⧸ X)) = (S : Subgroup G).map π := rfl
     have hY'n : (Y.map π).Normal := hYn.map π hπ
     have hY'S : Y.map π ≤ S' := by rw [hS']; exact map_mono (hYP.trans hPS)
-    have hYY : ⁅Y, Y⁆ ≤ X := comm_self_le_of_chief hPp.isNilpotent hPn hYP hcY
+    have hYY : ⁅Y, Y⁆ ≤ X := GH74.GLS.Stage2.Signalizer.L53.comm_self_le hPp.isNilpotent hPn hYP hcY
     have hY'c : ∀ a ∈ Y.map π, ∀ b ∈ Y.map π, a * b = b * a := by
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       have h : π ⁅a, b⁆ = 1 :=

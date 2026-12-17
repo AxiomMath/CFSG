@@ -97,17 +97,10 @@ theorem polar_minusTail (v w : Fin 2 → K) :
   simp only [QuadraticMap.polar, minusTailForm_apply, det2, Pi.add_apply]
   linear_combination (v 0 * w 0 + b * v 1 * w 0 + c * v 1 * w 1) * (two_eq_zero_K (K := K))
 
-theorem b_ne_zero {b c : K} [AnisoPair b c] : b ≠ 0 := by
-  intro hb
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) c
-  refine AnisoPair.hirr (b := b) (c := c) s ?_
-  rw [hb, hs]
-  linear_combination (s * s) * (two_eq_zero_K (K := K))
-
 theorem polar_eq_zero_iff (v w : Fin 2 → K) :
     QuadraticMap.polar (minusTailForm K b c) v w = 0 ↔ det2 v w = 0 := by
   rw [polar_minusTail]
-  exact ⟨fun h => (mul_eq_zero.1 h).resolve_left (b_ne_zero (b := b) (c := c)), fun h => by rw [h, mul_zero]⟩
+  exact ⟨fun h => (mul_eq_zero.1 h).resolve_left (AUTSL.Four.b_ne_zero (b := b) (c := c)), fun h => by rw [h, mul_zero]⟩
 
 theorem Lp_mul_of_Dm_one {n n' : ↥(U0 b c)} (hn' : Dm n' = 1) : Lp (n * n') = Lp n + Lp n' := by
   have h := (par_eq (g := n * n') (IsPar.mul (par_spec n) (par_spec n'))).2.1

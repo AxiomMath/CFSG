@@ -117,7 +117,7 @@ theorem exists_levi_split [Finite K] [Finite E] (hK : 4 ≤ Nat.card K) (hr : 4 
     Group.IsPerfect (leviHom h r).range ∧
       ∀ y ∈ ⁅(leviHom h r).range.comap θ, (leviHom h r).range.comap θ⁆, θ y = 1 → y = 1 := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   have : Group.IsPerfect (leviHom h r).range := Group.IsPerfect.range _
   refine ⟨this, ?_⟩
   set R := (leviHom h r).range with hR

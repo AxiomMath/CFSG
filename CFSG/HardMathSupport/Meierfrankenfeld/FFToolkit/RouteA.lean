@@ -62,7 +62,7 @@ theorem four_le_index_of_outer_inverts (hW : ∀ w : W, w * w = 1) {L : Subgroup
       rw [hu, Subgroup.coe_mul, hby, Subgroup.coe_inv]
       group
     have := index_fixV_mul_le b ((y : MulAut W) * b⁻¹ * (y : MulAut W)⁻¹)
-    rw [index_fixV_conj, hbinv] at this
+    rw [HatM22.index_fixV_conj, hbinv] at this
     rw [hu', hbinv]
     exact this
   have h4 : 2 ^ orderOf (2 : ZMod p) ≤ (fixV (Subgroup.zpowers b)).index ^ 2 := by
@@ -87,7 +87,7 @@ theorem weight_lt_of_route_A (hW : ∀ w : W, w * w = 1) {L E : Subgroup (MulAut
     Nat.card E * Nat.card (fixV E) < Nat.card W := by
   apply weight_lt_of_lt_index
   have hmono : ∀ b ∈ E, (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index := fun b hb =>
-    Subgroup.index_antitone (QuasithinUnique.Setup.X1.fixV_anti ((Subgroup.zpowers_le).2 hb))
+    Subgroup.index_antitone (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti ((Subgroup.zpowers_le).2 hb))
   have hEcard := card_le_two_mul_inf hW hq.1 hirr hE hEel e hcent hcard2
   by_cases hEL : E ⊓ L = ⊥
   ·

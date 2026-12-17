@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TCDict
 public import CFSG.ClassicalInvolution.Q3.Q3WARow
 public import CFSG.ClassicalInvolution.Q3.Q3WANoA1
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -31,7 +32,7 @@ theorem not_locImg_eq_map_fund3 {G : Type} [Group G] [Finite G] {Ω : Set (Subgr
   obtain ⟨r, hrR, hr⟩ := hzK
   have hrc : r ∈ Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K := by
     have := hY.perfK
-    refine mem_center_of_comm_mem_center fun s => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, hr]
     rw [commutatorElement_def, ← mk_involution_central3 Ω z hzY (ψ s), mul_inv_cancel_right,
       mul_inv_cancel]
@@ -43,7 +44,7 @@ theorem exists_dictT2_of_member3 {G : Type} [Group G] [Finite G] {Ω : Set (Subg
     {tY : StatedLieTag} {nY : ℕ} (hY : YData3 tY nY) {K : Subgroup G} (hK : K ∈ Ω)
     (hz : IsClassicalMember3 K z) (d : ShapeDictT2 3 1 tY nY Ω z) :
     ∃ d' : ShapeDictT2 3 1 tY nY Ω z, locImg Ω z K ≤ d'.Q₀ := by
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hmem : locImg Ω z K ∈ locFamily Ω z := mem_locFamily_iff.mpr ⟨K, hKz, rfl⟩
   rcases d.fam_cases _ hmem with h | h | ⟨R, hR, hRK⟩
   · exact ⟨d, h⟩
@@ -69,7 +70,7 @@ variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {z : G} {tY : StatedLieTag
 
 include c
 
-theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, isSubnormal_le c.hz.subnormal⟩
+theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, Open.IsSubnormal.le c.hz.subnormal⟩
 
 theorem ker_cop : ∀ n ∈ c.d.ψ.ker, ¬ 3 ∣ orderOf n := fun n hn => c.hY.cop n (c.d.ker_le hn)
 
@@ -80,7 +81,7 @@ theorem eq_of_locImg_le_Q₀ {L : Subgroup G} (hL : L ∈ centralizingMembers Ω
   have hcL := card_locImg3 c.hΩ c.hex hL
   have hcK := card_locImg3 c.hΩ c.hex c.hKz
   have hcard := c.d.card_le₀
-  rw [card_sl2_gf3] at hcard
+  rw [Q3Z.card_sl2_three] at hcard
   have e1 : locImg Ω z L = c.d.Q₀ := Subgroup.eq_of_le_of_card_ge hLQ (by rw [hcL]; exact hcard)
   have e2 : locImg Ω z K = c.d.Q₀ :=
     Subgroup.eq_of_le_of_card_ge c.hQ₀ (by rw [hcK]; exact hcard)
@@ -92,7 +93,7 @@ theorem eq_of_locImg_le_Q₁ {L L' : Subgroup G} (hL : L ∈ centralizingMembers
   have hcL := card_locImg3 c.hΩ c.hex hL
   have hcL' := card_locImg3 c.hΩ c.hex hL'
   have hcard := c.d.card_le₁
-  rw [card_sl2_gf3] at hcard
+  rw [Q3Z.card_sl2_three] at hcard
   have e1 : locImg Ω z L = c.d.Q₁ := Subgroup.eq_of_le_of_card_ge h (by rw [hcL]; exact hcard)
   have e2 : locImg Ω z L' = c.d.Q₁ := Subgroup.eq_of_le_of_card_ge h' (by rw [hcL']; exact hcard)
   exact locImg_injOn3 c.hΩ c.hex c.hP1 c.hO3 hL hL' (e1.trans e2.symm)
@@ -197,7 +198,7 @@ theorem commutes_iff_fund {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω
   · intro h
     refine commutes_of_commutes_locImg3 c.hΩ c.hex c.hP1 c.hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact RouteD.commutes_map_hom _ h
 
 theorem stdPair_of_fund {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     (hL' : L' ∈ centralizingMembers Ω {z})
@@ -287,3 +288,41 @@ noncomputable def ShapeDictT2.conj3 {Ω : Set (Subgroup G)} {z : G} (hΩ : ConjI
 end DictConj
 
 end CFSG.ClassicalInvolution.Q3.Q3TC
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3TC.TCtx3
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.RouteD.Gaps
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.Q3.Q3W
+open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {z : G} {tY : StatedLieTag} {nY : ℕ} {K : Subgroup G}
+
+public theorem conjSub_eq3 (cx : TCtx3 tY nY Ω K z) {L : Subgroup G}
+    {R : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K}
+    (hR : R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
+    (hLR : locImg Ω z L = R.map cx.d.ψ) {w : G} (hwx : w ∈ locLayer Ω z)
+    {r : (modelUniv tY nY 3 1 Nat.prime_three).K} (hr : cx.d.ψ r = locElt Ω z w hwx)
+    (hN : conjSub w L = L) : conjSub r R = R := by
+  refine eq_of_map_eq_of_pow3 cx.d.ψ cx.d.ker_le cx.ker_cop ((cx.hY.pow3 R hR).conjSub r)
+    (cx.hY.pow3 R hR) ?_
+  have h1 := locImg_conjSub_layer (Ω := Ω) (x := z) L ⟨w, hwx⟩
+  rw [hN, hLR] at h1
+  have h2 : (conjSub r R).map cx.d.ψ =
+      (R.map cx.d.ψ).map (MulAut.conj (locMk Ω z ⟨w, hwx⟩)).toMonoidHom := by
+    show (R.map (MulAut.conj r).toMonoidHom).map cx.d.ψ = _
+    rw [Subgroup.map_map, Subgroup.map_map]
+    congr 1
+    ext y
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
+      map_inv]
+    rw [show locMk Ω z ⟨w, hwx⟩ = locElt Ω z w hwx from rfl, ← hr]
+  rw [h2, ← h1]
+
+end CFSG.ClassicalInvolution.Q3.Q3TC.TCtx3

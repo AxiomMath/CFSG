@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.C35InspLeviAll
 public import CFSG.GH74.GLS.Stage4.LocalSE
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL613Sec
 public import CFSG.GroupTheory.SurjectiveRangeFactor
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -138,7 +142,7 @@ theorem sq_eq_one_of_isPSL_two_two {X : Type} [Group X] [Finite X] {m : ℕ} (hm
       S.mapSurjective (f := e.toMonoidHom) e.surjective
     obtain ⟨f⟩ := CFSG.BenderSuzuki.External.huppert_II_8_2_a_sylow_equiv_additive hF S'
     have hchar : CharP (GaloisField 2 m) 2 :=
-      CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+      HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have : CharP (GaloisField 2 m) 2 := hchar
     have hexp' : ∀ z : Multiplicative (GaloisField 2 m), z ^ 2 = 1 := by
       intro z
@@ -193,7 +197,7 @@ theorem false_of_sz_of_surjective {X : Type} {H : Type*} [Group X] [Finite X] [G
   have h3X : 3 ∣ Nat.card X :=
     hH3.trans ((Subgroup.card_dvd_of_surjective hψ).trans (Subgroup.card_subgroup_dvd_card Q))
   rw [hcard] at h3X
-  exact CFSG.GH74.GLS.Stage4.not_three_dvd_suzuki_order a h3X
+  exact not_three_dvd_suzuki_order a h3X
 
 theorem false_of_L3_of_surjective {X : Type} {H : Type*} [Group X] [Finite X] [Group H]
     (hH168 : ¬ Nat.card H ∣ 168) (hL : IsPSL 3 2 1 X) {Q : Subgroup X}
@@ -224,12 +228,12 @@ theorem false_of_char2LeviFamily_of_surjective
       rw [IsTits, ← hf1]
       exact hTitsModel
     have hS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup X) ⊤ :=
-      CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+      L32A.C.SkPf.isSylowTwoOf_sylow S
     have hsolvP : Group.IsSolvable ↥P :=
       CFSG.Quasithin.C35Pf.solvOver_of_isTits hTitsX (S : Subgroup X) P hS (hTits ht) hP
     exact false_of_le_solvable_of_surjective hHc hYP hsolvP φ hφ
   ·
-    have hsimple : IsSimpleGroup X := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hmodel
+    have hsimple : IsSimpleGroup X := Evidence.isSimpleGroup_of_lieModel hmodel
     have : IsSimpleGroup X := hsimple
     have hnoncomm : ∃ a b : X, a * b ≠ b * a := by
       by_contra h
@@ -307,7 +311,7 @@ theorem false_of_char2LeviFamily_of_surjective
         Subgroup.center ↥(⊤ : Subgroup X)) := eK.isSimpleGroup
     have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup X) := ⟨hcommTop, inferInstance⟩
     have hpar : IsParabolic2 (⊤ : Subgroup X) P := by
-      refine ⟨le_top, (S : Subgroup X), CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S, ?_⟩
+      refine ⟨le_top, (S : Subgroup X), L32A.C.SkPf.isSylowTwoOf_sylow S, ?_⟩
       simpa using hNS ht
     have hne : P ≠ (⊤ : Subgroup X) := hP
     have hfamLevi :

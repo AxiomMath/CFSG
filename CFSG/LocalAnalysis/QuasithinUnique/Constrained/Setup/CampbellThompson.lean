@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.BlueprintB2Thompson
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Background.BlueprintB2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,20 +28,16 @@ variable {S : Type*} [Group S]
 
 variable {p : ℕ} {Q A : Subgroup S}
 
-theorem map_subtype_le (B : Subgroup Q) : B.map Q.subtype ≤ Q := by
-  rintro _ ⟨a, -, rfl⟩
-  exact a.2
-
 theorem mem_elemFamilyIn [Finite S] [Fact p.Prime] :
     A ∈ elemFamilyIn p Q ↔ A ≤ Q ∧ IsElementaryAbelian p A ∧ Nat.card A = p ^ pRank p Q := by
   constructor
   · rintro ⟨A', ⟨hA', hc⟩, rfl⟩
-    refine ⟨map_subtype_le A', isElementaryAbelian_map hA' _, ?_⟩
+    refine ⟨Subgroup.map_subtype_le A', isElementaryAbelian_map hA' _, ?_⟩
     rw [Subgroup.card_map_of_injective Q.subtype_injective, hc]
   · rintro ⟨hAQ, hA, hc⟩
     refine ⟨A.subgroupOf Q, ⟨isElementaryAbelian_subgroupOf hA, ?_⟩,
       Subgroup.map_subgroupOf_eq_of_le hAQ⟩
-    rw [card_subgroupOf_eq hAQ, hc]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAQ, hc]
 
 theorem le_of_mem_elemFamilyIn [Finite S] [Fact p.Prime] (hA : A ∈ elemFamilyIn p Q) : A ≤ Q :=
   (mem_elemFamilyIn.mp hA).1
@@ -84,11 +83,11 @@ theorem elemCenterIn_le_self [Finite S] [Fact p.Prime] : elemCenterIn p Q ≤ Q 
 theorem card_le_pow_pRank_of_le [Finite S] [Fact p.Prime] (hAQ : A ≤ Q) (hA : IsElementaryAbelian p A) :
     Nat.card A ≤ p ^ pRank p Q := by
   have h := card_le_pow_pRank (R := Q) (isElementaryAbelian_subgroupOf (Y := Q) hA)
-  rwa [card_subgroupOf_eq hAQ] at h
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAQ] at h
 
 theorem pRank_mono [Finite S] [Fact p.Prime] {D : Subgroup S} (hDQ : D ≤ Q) : pRank p D ≤ pRank p Q := by
   obtain ⟨A, hA, hc⟩ := exists_card_eq_pow_pRank D p
-  have h := card_le_pow_pRank_of_le (p := p) ((map_subtype_le A).trans hDQ)
+  have h := card_le_pow_pRank_of_le (p := p) ((Subgroup.map_subtype_le A).trans hDQ)
     (isElementaryAbelian_map hA _)
   rw [Subgroup.card_map_of_injective D.subtype_injective, hc] at h
   exact (Nat.pow_le_pow_iff_right (Fact.out : p.Prime).one_lt).mp h
@@ -143,13 +142,6 @@ section EqualRank
 
 variable {R : Type*} [Group R] {p : ℕ}
 
-theorem isElementaryAbelian_sup_of_le_centralizer {E C : Subgroup R} (hE : IsElementaryAbelian p E)
-    (hC : IsElementaryAbelian p C) (h : C ≤ Subgroup.centralizer (E : Set R)) :
-    IsElementaryAbelian p (E ⊔ C : Subgroup R) := by
-  have := hE
-  have := hC
-  exact IsElementaryAbelian.sup_of_le_centralizer h
-
 theorem equal_rank_elementary_centralizer_replacement [Finite R] [Fact p.Prime]
     (_hR : IsPGroup p R) (V : Subgroup R) [V.Normal] (hV : IsElementaryAbelian p V)
     (Q : Subgroup R) (hQ : Q = Subgroup.centralizer (V : Set R))
@@ -171,7 +163,7 @@ theorem equal_rank_elementary_centralizer_replacement [Finite R] [Fact p.Prime]
   open scoped commutatorElement Pointwise in
   classical
   have hVQ : V ≤ Subgroup.centralizer (V : Set R) := fun v hv =>
-    Subgroup.mem_centralizer_iff.mpr fun w hw => (isElementaryAbelian_iff.mp hV).1 w hw v hv
+    Subgroup.mem_centralizer_iff.mpr fun w hw => (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV).1 w hw v hv
   have key : ∀ A ∈ elemThompsonFamily R p,
       (V ⊓ Subgroup.centralizer (A : Set R)).relIndex V =
           (A ⊓ Subgroup.centralizer (V : Set R)).relIndex A ∧
@@ -188,7 +180,7 @@ theorem equal_rank_elementary_centralizer_replacement [Finite R] [Fact p.Prime]
     have heq : (V ⊓ Subgroup.centralizer (A : Set R)).relIndex V =
         (A ⊓ Subgroup.centralizer (V : Set R)).relIndex A := le_antisymm hle (hineq A hA)
     refine ⟨heq, ?_, ?_⟩
-    · have := isElementaryAbelian_sup_of_le_centralizer hV hCel hCV
+    · have := LocalAnalysis.SteinbergBT.isElementaryAbelian_sup_of_centralizes hV hCel hCV
       rwa [sup_comm] at this
     · have hVA : V ⊓ Subgroup.centralizer (A : Set R) = A ⊓ V :=
         inf_centralizer_eq_inf_of_max hV hAel hmax
@@ -250,7 +242,7 @@ theorem equal_rank_elementary_centralizer_replacement [Finite R] [Fact p.Prime]
     have : e ∈ ((A ⊓ Subgroup.centralizer (V : Set R) : Subgroup R) : Set R) * (V : Set R) := by
       rw [← hset]; exact he'
     obtain ⟨c, hc, v, hv, rfl⟩ := this
-    have hca : c * a = a * c := ((isElementaryAbelian_iff.mp hAel).1 a ha c hc.1).symm
+    have hca : c * a = a * c := ((RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hAel).1 a ha c hc.1).symm
     have hw : ⁅v, a⁆ ∈ V := by
       have := (inferInstance : V.Normal).conj_mem v⁻¹ (inv_mem hv) a
       have h2 := mul_mem hv this
@@ -280,7 +272,7 @@ theorem equal_rank_elementary_centralizer_replacement [Finite R] [Fact p.Prime]
     have hA'R := hfam A' hA'
     obtain ⟨hA'Q, hA'e, -⟩ := mem_elemFamilyIn.mp hA'
     refine mem_of_mem_centralizer_of_pow_eq_one hA'e (mem_elemThompsonFamily_iff.mp hA'R).2
-      ?_ ((isElementaryAbelian_iff.mp hV).2 v hv)
+      ?_ ((RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV).2 v hv)
     exact Subgroup.mem_centralizer_iff.mpr fun a ha =>
       (Subgroup.mem_centralizer_iff.mp (hA'Q ha) v hv).symm
   · exact ⟨elemCenterIn_le (hperA A hA), hcommA A hA⟩
@@ -308,7 +300,7 @@ theorem common_Thompson_family_centralizer_identification (_hS : IsPGroup p S)
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     have hxA : x ∈ A := (sup_le (elemCenterIn_le hA1) (elemCenterIn_le hA2)) hx
-    exact ((isElementaryAbelian_iff.mp (isElementaryAbelian_of_mem_elemFamilyIn hA1)).1 x hxA a ha)
+    exact ((RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp (isElementaryAbelian_of_mem_elemFamilyIn hA1)).1 x hxA a ha)
   obtain ⟨A₀, hA₀⟩ := hne
   have hDQ₁ : D ≤ Q₁ := by rw [hD]; exact inf_le_left
   have hDF₂ : D ≤ Subgroup.centralizer (elemCenterIn p Q₂ : Set S) := by

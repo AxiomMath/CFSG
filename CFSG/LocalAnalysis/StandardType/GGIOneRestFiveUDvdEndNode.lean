@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.StandardType.IOneUDvd
 section Field
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h')
 
 theorem exists_pair_add_ne_zero {ι : Type} [Fintype ι] (h2 : (2 : ZMod p) ≠ 0)
     (h3 : 2 < Fintype.card ι) (g : ι → ZMod p) (hg : ∀ c, g c ≠ 0) :
@@ -45,7 +40,7 @@ theorem exists_endNode_of_finrank {ι : Type} [Fintype ι] [DecidableEq ι] (hp2
       ∃ c c' : ι, c ≠ c' ∧ ∃ x ∈ A, (∀ k, k ≠ c → k ≠ c' → x k = 0) ∧
         x c ≠ 0 ∧ x c' ≠ 0 ∧ x c ≠ x c' ∧
         ∀ y ∈ A, (∀ k, k ≠ c → k ≠ c' → y k = 0) → ∃ a : ZMod p, y = a • x := by
-  have h2 := two_ne_zero_zmod (p := p) hp2
+  have h2 := two_ne_zero_of_ne_two (p := p) hp2
   by_cases htop : A = ⊤
   · obtain ⟨c₀⟩ : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
     exact Or.inl ⟨c₀, by rw [htop]; exact Submodule.mem_top⟩

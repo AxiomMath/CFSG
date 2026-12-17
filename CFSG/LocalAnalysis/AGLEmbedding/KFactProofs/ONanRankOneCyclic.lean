@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreLin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreUnitary
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreRee
 public import CFSG.CharacterTheory.PSL2Table.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -151,12 +153,6 @@ theorem CommBorel.of_equiv_sylow {L L' : Type*} [Group L] [Finite L] [Group L'] 
   obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   exact CommBorel.of_equiv_map e' he' hS
 
-theorem mul_comm_of_isCyclic {K : Type*} [Group K] {C : Subgroup K} (h : IsCyclic C) :
-    ∀ x ∈ C, ∀ y ∈ C, x * y = y * x := by
-  intro x hx y hy
-  let _ : CommGroup C := IsCyclic.commGroup
-  exact congrArg Subtype.val (mul_comm (⟨x, hx⟩ : C) ⟨y, hy⟩)
-
 section LinTwo
 
 open CFSG.PSL2Table CFSG.GH74.GLS.IVK
@@ -164,7 +160,7 @@ open scoped MatrixGroups
 
 theorem commBorel_unipotent {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) :
     CommBorel PSL(2, F) (unipotent F) :=
-  ⟨splitTorus F, mul_comm_of_isCyclic splitTorus_isCyclic, by
+  ⟨splitTorus F, commute_of_isCyclic splitTorus_isCyclic, by
     rw [L2Borel.normalizer_unipotent_eq h2, L2Borel.unipotent_sup_splitTorus]⟩
 
 theorem commBorel_linTwo {L : Type} [Group L] [Finite L] {p n : ℕ} [Fact p.Prime]
@@ -199,7 +195,7 @@ include hK hfix
 
 theorem commBorel_rootGroup [Fact p.Prime] (hq : 2 < p ^ f) :
     CommBorel (ProjectiveSpecialUnitaryMatrixGroup J) (rootGroup J hJ) :=
-  ⟨torusGroup J hJ, mul_comm_of_isCyclic (isCyclic_torusGroup J hJ (p ^ f) hK hfix), by
+  ⟨torusGroup J hJ, commute_of_isCyclic (isCyclic_torusGroup J hJ (p ^ f) hK hfix), by
     rw [UnitaryModel.normalizer_rootGroup_eq_stabilizer J hJ hK hfix hq,
       rootGroup_sup_torusGroup J hJ (p ^ f) hK hfix]⟩
 

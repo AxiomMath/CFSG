@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnPermDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,19 +20,12 @@ private theorem eq_pt (m : ℕ) (i : Fin (m + 1)) : i = pt m i.val := by
   ext
   simp [pt]
 
-private theorem apply_comm {α : Type*} {σ g : Perm α} (h : σ * g = g * σ) (a : α) :
-    σ (g a) = g (σ a) := by
-  have := congrArg (fun f : Perm α => f a) h
-  simpa using this
-
 private theorem exists_resHom {α : Type*} (P : Subgroup (Perm α)) (p : α → Prop)
     (hp : ∀ g ∈ P, ∀ a, p (g a) ↔ p a) :
     ∃ ψ : P →* Perm (Subtype p),
       ∀ (g : P) (a : Subtype p), ((ψ g a : Subtype p) : α) = (g : Perm α) a :=
   ⟨⟨⟨fun g => (g : Perm α).subtypePerm (hp g g.2), by ext; rfl⟩, by intro g h; ext; rfl⟩,
     fun _ _ => rfl⟩
-
-private theorem hk2 : ∀ k : ZMod 2, k = 0 ∨ k = 1 := by decide
 
 private theorem pt_val_zero (m : ℕ) : (pt m 0).val = 0 := by
   simp [pt]
@@ -140,7 +135,7 @@ private theorem zpow2_tb_facts (k : ZMod 2) :
     (∀ a : Fin (m + 1), a.val < 8 → ((zpow2 (tb m) k a).val < 2 ↔ a.val < 2)) ∧
     (zpow2 (tb m) k (pt m 0) = pt m 0 → zpow2 (tb m) k = 1) := by
   obtain ⟨t1, t2, t3, t4⟩ := tb_facts m h7 h10
-  rcases hk2 k with rfl | rfl
+  rcases zmod2_cases k with rfl | rfl
   · simp [zpow2]
   · have h1 : zpow2 (tb m) (1 : ZMod 2) = tb m := by simp [zpow2]
     rw [h1]

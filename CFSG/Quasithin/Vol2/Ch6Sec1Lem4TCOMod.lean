@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6OrthX
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFin
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCOSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Quasithin.H13 CFSG.Quasithin.H13.L216 CFSG.Quasithin CFSG.Open CFSG.Qu
 open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL unipSL_mul_self exists_add_frobPow_ne_zero
   fixed_of_unip)
 open scoped MatrixGroups Matrix
-
-theorem inv_lower_zero_of_upper {F : Type} [Field F] {g : SL(2, F)}
-    (hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
-    ((g⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
-  rw [L216.coe_inv_sl]
-  simp [hg]
 
 section Normalizer
 
@@ -32,7 +27,7 @@ theorem conj_mem_autOn_TL_of_upper {ψ : ↥(autOn L V) ≃* SL(2, F)}
   obtain ⟨b, hb⟩ := (hψ ⟨p, hpA⟩).mp hp
   have key : ψ (x * ⟨p, hpA⟩ * x⁻¹) = unipSL ((ψ x : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * b) := by
     rw [map_mul, map_mul, map_inv, hb]
-    exact conj_unipSL_of_upper (g := (ψ x : SL(2, F))) hx b
+    exact upper_conj_unipSL_ch615 (A := (ψ x : SL(2, F))) hx b
   have hmem := (hψ (x * ⟨p, hpA⟩ * x⁻¹)).mpr ⟨_, key⟩
   exact hmem
 

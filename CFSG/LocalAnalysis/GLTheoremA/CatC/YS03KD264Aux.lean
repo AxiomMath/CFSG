@@ -19,11 +19,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coor
 open scoped commutatorElement
 open scoped Pointwise
 
-theorem ys03_catalogIs_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    {P : TauCeti.CFSGIndex → Prop} (h : catalogIs S P) : catalogIs S' P := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 theorem ys03_glaPPrimeCore_quot_eq_bot {p : ℕ} (hp : p.Prime) (X : Type) [Group X] [Finite X] :
     GLAPPrimeCore p (X ⧸ GLAPPrimeCore p X) = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
@@ -37,16 +32,6 @@ theorem ys03_glaPPrimeCore_quot_eq_bot {p : ℕ} (hp : p.Prime) (X : Type) [Grou
 section PGroupFacts
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem ys03_card_barX_of_isPGroup {p : ℕ} (hp : p.Prime) {C E : Subgroup G}
-    (hE : IsPGroup p E) (hEC : E ≤ C) : Nat.card (barX p C E) = Nat.card E := by
-  have hi := injective_barX_comp hp hE hEC
-  have hrange : barX p C E = (⊤ : Subgroup ↥(E.subgroupOf C)).map
-      ((QuotientGroup.mk' (GLAPPrimeCore p ↥C)).comp (E.subgroupOf C).subtype) := by
-    rw [← Subgroup.map_map, Subgroup.map_top, Subgroup.range_subtype]
-    rfl
-  rw [hrange, Subgroup.card_map_of_injective hi, Subgroup.card_top]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv
 
 theorem ys03_glaPPrimeCoreOf_sup_le {p : ℕ} (hp : p.Prime) {L B : Subgroup G}
     (hB : IsPGroup p B) (hBN : B ≤ Subgroup.normalizer (L : Set G)) :

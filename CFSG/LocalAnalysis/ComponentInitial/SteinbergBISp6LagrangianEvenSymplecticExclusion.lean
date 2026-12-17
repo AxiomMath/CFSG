@@ -7,6 +7,7 @@ public import CFSG.Blueprint.EvenStandardExact
 public import Certificates.Certificate113
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public noncomputable section
 
@@ -35,15 +36,10 @@ theorem oddCore_eq_bot_of_isStandardSubgroup {G : Type} [Group G] [Finite G]
     have heven : Even (Nat.card (centralizer (L : Set G))) := hL.2.1
     exact Nat.not_even_iff_odd.2 (Odd.of_dvd_nat hodd (card_subgroup_dvd_card _)) heven
 
-theorem not_normal_of_isStandardSubgroup {G : Type} [Group G] [Finite G]
-    (hGs : IsSimpleGroup G) (hnab : ∃ x y : G, x * y ≠ y * x) {L : Subgroup G}
-    (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L) : ¬ L.Normal :=
-  CFSG.Open.standardComponentIsStandard.not_normal hL hGs hnab
-
 theorem lieModel_PSp_of_center_eq_bot {X : Type} [Group X] (hZ : center X = ⊥) {n p f : ℕ}
     (h : CFSG.Blueprint.LieModel (X ⧸ center X) .PSp n p f) :
     CFSG.Blueprint.LieModel X .PSp n p f :=
-  CFSG.Blueprint.LieModel.of_quotient_center hZ h
+  GH74.E2.lieModel_of_center_bot hZ h
 
 theorem eps_eq_zero_of_sq_eq_one {G : Type} [Group G] {L : Subgroup G} {V : Type}
     [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V} (φ : L ≃* bilinIsometryGroup b)
@@ -92,7 +88,7 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_even_symplectic_amb
       ∀ r e' : ℕ, 2 ≤ r → 1 ≤ e' → ¬ CFSG.Blueprint.LieModel (sp6Dstar φ he z) .PSp r 2 e') := by
   classical
   have hG : CFSG.oddCore G = ⊥ := oddCore_eq_bot_of_isStandardSubgroup hGs hL
-  have hLn : ¬ L.Normal := not_normal_of_isStandardSubgroup hGs hnab hL
+  have hLn : ¬ L.Normal := SteinbergCF.not_normal_of_isStandardSubgroup hGs hnab hL
   have hmodel : CFSG.Blueprint.LieModel L .PSp 3 2 1 := lieModel_PSp_of_center_eq_bot hZ hQ
   have hH := hinv z hz
   obtain ⟨hTz, hzC, hsup, hinf, -⟩ :=

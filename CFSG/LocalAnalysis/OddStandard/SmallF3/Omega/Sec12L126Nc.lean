@@ -55,8 +55,4 @@ theorem sec126_mem_centralizer_conjugate_iff {H : Subgroup G} {g x : G} :
         _ = g * (x * y) * g⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel h2)
 
-theorem sec126_isElemAbelian_of_le {V D : Subgroup G} (hV : CFSG.Open.IsElemAbelian 2 V)
-    (hD : D ≤ V) : CFSG.Open.IsElemAbelian 2 D :=
-  ⟨⟨⟨fun a b => Subtype.ext (hV.comm (hD a.2) (hD b.2))⟩⟩, fun x hx => hV.2 x (hD hx)⟩
-
 end CFSG.OddStandard.SmallF3.Omega

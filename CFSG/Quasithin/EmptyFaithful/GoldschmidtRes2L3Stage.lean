@@ -29,10 +29,10 @@ theorem NonBorelK.setup_l3 (h : quasithinQTFE14Cat G T Mc) (hMf : IsMf T Mc M)
   have hTM : T ≤ M := hMf.1.1.2
   have hTN : T ≤ N := hK.T_le_N
   have hNK : N ≤ K := hK.N_lt_K.le
-  have hsylN : IsSylowTwoOf T N := Gap6.isSylowTwoOf_of_le_gap6 h.sylow hTN
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMf.1.1).2
+  have hsylN : IsSylowTwoOf T N := isSylowTwoOf_of_isSylowTwo h.sylow hTN
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMf.1.1).2
   have hZT : quasithinOmegaOneCenter T ≤ T :=
-    (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   refine
     { PN := pCoreOf_le 2 N
       Pnorm := le_normalizer_pCoreOf 2 N

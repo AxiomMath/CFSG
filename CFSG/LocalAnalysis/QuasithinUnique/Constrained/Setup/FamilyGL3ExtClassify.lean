@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Ext
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Classify
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Sub
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,7 +61,7 @@ theorem fixed_traceZero_eq (X : traceZero) (hX : ∀ t ∈ sylowT, repA t X = X)
     exact hXe.trans h
 
 theorem E13_mem : E13 ∈ traceZero := by
-  rw [mem_traceZero_iff_trace]
+  rw [mem_traceZero_iff]
   decide
 
 theorem E13_fixed : ∀ a b c : ZMod 2, unitri a b c * E13 * unitri a (a * c + b) c = E13 := by

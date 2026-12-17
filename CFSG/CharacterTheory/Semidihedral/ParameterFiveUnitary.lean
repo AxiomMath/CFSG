@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchCore
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchCharacter
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchLocalData
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveCentralSplitting
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -37,12 +40,6 @@ theorem factorization_five_126000 : (126000 : ℕ).factorization 5 = 3 := by
     show (126000 : ℕ) = 5 ^ 3 * 1008 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
     Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
-theorem basis_character_mem_blocksIrr {X : Type} [Group X] [Fintype X]
-    (basis : FiniteIrreducibleCharacterBasis X) (l : basis.index) :
-    (basis.representation l).character ∈ CFSG.BlocksIrr X :=
-  ⟨(basis.representation l).vector, inferInstance, inferInstance, inferInstance,
-    (basis.representation l).representation, basis.irreducible l, rfl⟩
-
 theorem character_data_at_five
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hGnonab : ∃ a b : G, a * b ≠ b * a)
@@ -59,7 +56,7 @@ theorem character_data_at_five
       ∀ u : G, u ≠ 1 → (∃ k : ℕ, orderOf u = 5 ^ k) →
         Nat.card (Subgroup.centralizer {u}) * 126 ∣ Nat.card G := by
   have : Fintype G := Fintype.ofFinite G
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := Principal.RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, hcent, -, -, -⟩ := Principal.supplied_t_s_facts hn fS ht
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
@@ -135,7 +132,7 @@ theorem character_data_at_five
     rw [hν 1 (by rw [orderOf_one]; exact odd_one), hχ1]
     push_cast
     ring
-  refine ⟨_, basis_character_mem_blocksIrr basis χ₁, hχ1, fun u hu1 hup => ?_⟩
+  refine ⟨_, Principal.GL2Columns.label_mem_blocksIrr basis χ₁, hχ1, fun u hu1 hup => ?_⟩
   obtain ⟨k, hk⟩ := hup
   have hk0 : k ≠ 0 := by
     rintro rfl
@@ -150,7 +147,7 @@ theorem character_data_at_five
   have hνu : (basis.representation (ν 0)).character u = 1 := by
     rw [hν u huodd, hvanish u h5u, zero_add]
   exact UnitaryBranch.card_centralizer_mul_dvd_of_character_eq_one
-    (basis_character_mem_blocksIrr basis (ν 0)) hν1 hνu
+    (Principal.GL2Columns.label_mem_blocksIrr basis (ν 0)) hν1 hνu
 
 theorem layer_preimage_index_eq_two_at_five {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hGnonab : ∃ a b : G, a * b ≠ b * a)
@@ -163,7 +160,7 @@ theorem layer_preimage_index_eq_two_at_five {G : Type} [Group G] [Finite G] [IsS
     (hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel
       (CFSG.generalizedFitting (Gamma t)) .PSL 2 5 1) :
     (((CFSG.generalizedFitting (Gamma t)).comap (barKappa t)).comap (nu t)).index = 2 := by
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := Principal.RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, -⟩ := Principal.supplied_t_s_facts hn fS ht
   have hLJ := Principal.generalizedFitting_eq_J_of_field_group_trivial n hn S fS hG t ht2 hnonab
@@ -185,7 +182,7 @@ theorem statedClassicalModel_psu_of_card_oddCore_eq_one
     (hN : Nat.card (N t) = 1) :
     CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSU 3 5 1 := by
   have : Fintype G := Fintype.ofFinite G
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := Principal.RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨hzt, ht2, -⟩ := Principal.supplied_t_s_facts hn fS ht
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hG126, -⟩ :=

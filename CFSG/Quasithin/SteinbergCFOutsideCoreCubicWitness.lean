@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A7SharedSolvableOvergroup
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -103,18 +104,6 @@ theorem exists_index_two_centralizes_inverts {G : Type*} [Group G] {P E : Subgro
     rw [hsmul] at h
     exact h
 
-theorem mem_conjugate_iff {G : Type*} [Group G] {H : Subgroup G} {g z : G} :
-    z ∈ conjugate H g ↔ g * z * g⁻¹ ∈ H := by
-  rw [conjugate, mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-theorem map_conjugate {G G' : Type*} [Group G] [Group G'] (f : G →* G') (H : Subgroup G)
-    (g : G) : (conjugate H g).map f = conjugate (H.map f) (f g) := by
-  unfold conjugate
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem index_two_inverting_join {G : Type*} [Group G] [Finite G] {x : G} (hx1 : x ≠ 1)
     (hxodd : Odd (orderOf x)) {E B : Subgroup G} (hBE : B ≤ E) (hB2 : B.relIndex E = 2)
     (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hE2 : ∀ a ∈ E, a ^ 2 = 1)
@@ -158,11 +147,11 @@ theorem index_two_inverting_join {G : Type*} [Group G] [Finite G] {x : G} (hx1 :
   have hIK : I ≤ zpowers x ⊔ E := by
     refine sup_le le_sup_right ?_
     intro z hz
-    rw [mem_conjugate_iff] at hz
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
     have : z = x⁻¹ * (x * z * x⁻¹) * x := by group
     rw [this]
-    exact mul_mem (mul_mem (inv_mem (mem_sup_left (mem_zpowers x))) (mem_sup_right hz))
-      (mem_sup_left (mem_zpowers x))
+    exact mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left (mem_zpowers x))) (Subgroup.mem_sup_right hz))
+      (Subgroup.mem_sup_left (mem_zpowers x))
   obtain ⟨u, huE, huB⟩ : ∃ u ∈ E, u ∉ B := by
     by_contra h
     have hle : E ≤ B := fun u hu => by_contra fun hu' => h ⟨u, hu, hu'⟩
@@ -170,9 +159,9 @@ theorem index_two_inverting_join {G : Type*} [Group G] [Finite G] {x : G} (hx1 :
     exact absurd hB2 (by norm_num)
   have hxI : x ∈ I := by
     have h1 : x⁻¹ * u * x ∈ conjugate E x := by
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using huE
-    have h2 : x⁻¹ * u * x * u⁻¹ ∈ I := mul_mem (mem_sup_right h1) (inv_mem (mem_sup_left huE))
+    have h2 : x⁻¹ * u * x * u⁻¹ ∈ I := mul_mem (Subgroup.mem_sup_right h1) (inv_mem (Subgroup.mem_sup_left huE))
     have h3 : x⁻¹ * u * x * u⁻¹ = x⁻¹ * x⁻¹ := by
       calc x⁻¹ * u * x * u⁻¹ = x⁻¹ * (u * x * u⁻¹) := by group
         _ = x⁻¹ * x⁻¹ := by rw [hEx u huE huB]
@@ -299,28 +288,6 @@ theorem index_two_inverting_join {G : Type*} [Group G] [Finite G] {x : G} (hx1 :
   rw [hy1, one_mul]
   exact heB
 
-theorem map_conj_eq_of_mem_normalizer' {G : Type*} [Group G] {B : Subgroup G} {a : G}
-    (ha : a ∈ normalizer (B : Set G)) : B.map (MulAut.conj a).toMonoidHom = B := by
-  ext h
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-  have := (mem_normalizer_iff.mp (inv_mem ha) h).symm
-  rwa [inv_inv] at this
-
-theorem le_normalizer_sup_of_le {G : Type*} [Group G] {A B C : Subgroup G}
-    (hB : A ≤ normalizer (B : Set G)) (hC : A ≤ normalizer (C : Set G)) :
-    A ≤ normalizer ((B ⊔ C : Subgroup G) : Set G) := by
-  intro a ha
-  have hX : (B ⊔ C).map (MulAut.conj a).toMonoidHom = B ⊔ C := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (hB ha),
-      map_conj_eq_of_mem_normalizer' (hC ha)]
-  rw [mem_normalizer_iff]
-  intro h
-  have h1 : a * h * a⁻¹ ∈ B ⊔ C ↔ h ∈ B ⊔ C := by
-    conv_lhs => rw [← hX]
-    rw [mem_map_equiv, MulAut.conj_symm_apply]
-    simp [mul_assoc]
-  exact h1.symm
-
 theorem centralizer_eq_comap_subtype {G : Type*} [Group G] {I : Subgroup G} (K : Subgroup ↥I) :
     centralizer (K : Set ↥I) =
       (centralizer ((K.map I.subtype : Subgroup G) : Set G)).comap I.subtype := by
@@ -419,7 +386,7 @@ theorem isCharacteristicP_of_pCore_le_normalizer {G : Type*} [Group G] [Finite G
   have hn : (I.subgroupOf (CFSG.pCore 2 G ⊔ I)).Normal :=
     (normal_subgroupOf_iff_le_normalizer hIK).mpr (sup_le hI le_normalizer)
   have hI2 := CharTwo.of_normal hK hIK hn
-  rw [charTwo_iff_internal] at hI2
+  rw [F6.charTwo_iff_centralizer_le] at hI2
   unfold IsCharacteristicP
   exact hI2
 
@@ -440,7 +407,7 @@ theorem cubic_witness_of_conjugate_pair {G : Type*} [Group G] [Finite G] {T V : 
   have hV'map : (V.subgroupOf I).map I.subtype = V := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hVI]
   have hconj' : (conjugate (V.subgroupOf I) ⟨g, hgI⟩).map I.subtype = conjugate V g := by
-    rw [map_conjugate, hV'map]
+    rw [GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', hV'map]
     rfl
   have hQ'map : (CFSG.pCore 2 ↥I).map I.subtype = CFSG.Open.pCoreOf 2 I := by
     rw [CFSG.Open.pCoreOf]
@@ -497,13 +464,13 @@ theorem cubic_witness_of_conjugate_pair {G : Type*} [Group G] [Finite G] {T V : 
     exact Setup.Layer.isElementaryAbelian_map (p := 2) (conjAct V)
       (A.subgroupOf (normalizer (V : Set G)))
   refine ⟨hAT, hAN, Subgroup.map_mono (Subgroup.comap_mono hAT),
-    autOn_ne_bot_of_not_le_centralizer hAN hAnc, hautE, ?_, d, r, ?_, ?_, hdr⟩
+    AutOn.autOn_ne_bot_of_not_le_centralizer hAN hAnc, hautE, ?_, d, r, ?_, ?_, hdr⟩
   · have h := congrArg (Subgroup.map I.subtype) hVAAA
     rwa [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_commutator, hV'map,
       hAmap, Subgroup.map_bot] at h
   · rw [centralizer_eq_comap_subtype, hAmap, Subgroup.relIndex_comap, hV'map] at hd
     exact hd
-  · rw [card_autOn_eq_relIndex hAN, Subgroup.inf_relIndex_left]
+  · rw [AutOn.card_autOn_eq_relIndex hAN, Subgroup.inf_relIndex_left]
     rw [centralizer_eq_comap_subtype, hV'map, Subgroup.relIndex_comap, hAmap] at hr
     exact hr
 
@@ -568,7 +535,7 @@ theorem solvable_minimal_parabolic_outside_core_seed_cubic_witness {H : Type*} [
   have himage : ∀ g : H, π g = x →
       (V ⊔ conjugate V g).map π = V.map π ⊔ conjugate (V.map π) x := by
     intro g hg
-    rw [Subgroup.map_sup, map_conjugate, hg]
+    rw [Subgroup.map_sup, GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', hg]
   obtain ⟨g₀, hg₀⟩ := QuotientGroup.mk'_surjective Q x
   have hex : ∃ n, ∃ g : H, π g = x ∧ Nat.card ↥(V ⊔ conjugate V g) = n := ⟨_, g₀, hg₀, rfl⟩
   obtain ⟨g₁, hg₁π, hg₁card⟩ := Nat.find_spec hex
@@ -601,14 +568,14 @@ theorem solvable_minimal_parabolic_outside_core_seed_cubic_witness {H : Type*} [
     intro q hq
     rw [mem_normalizer_iff]
     intro h
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have hq' : g * q * g⁻¹ ∈ Q := (CFSG.pCore_normal (p := 2) (G := H)).conj_mem q hq g
     have h1 := mem_normalizer_iff.mp (hQV hq') (g * h * g⁻¹)
     rw [show g * q * g⁻¹ * (g * h * g⁻¹) * (g * q * g⁻¹)⁻¹ = g * (q * h * q⁻¹) * g⁻¹ by
       group] at h1
     exact h1
   have hchI : IsCharacteristicP 2 ↥I :=
-    isCharacteristicP_of_pCore_le_normalizer hchar (le_normalizer_sup_of_le hQV hQc)
+    isCharacteristicP_of_pCore_le_normalizer hchar (le_normalizer_sup' hQV hQc)
   exact ⟨hgI, hsyl, hchI, hidx, cubic_witness_of_conjugate_pair hVT hTV hgI hchI hsyl hidx⟩
 
 end CFSG.Quasithin.SteinbergCF

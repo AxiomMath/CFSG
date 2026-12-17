@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSWeylA
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -16,7 +17,7 @@ theorem normalizer_dInf_eq {S : Subgroup Q} {P : Fin 2 → Subgroup Q}
     Subgroup.normalizer (dInf (P j) : Set Q) = P j := by
   have hcov : P j ⋖ ⊤ := (hres.2.2.1 (P j) (hres.2.1 j)).mpr ⟨j, rfl⟩
   have hle : P j ≤ Subgroup.normalizer (dInf (P j) : Set Q) := by
-    rw [CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore]
+    rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore']
     exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore _)
   rcases hcov.eq_or_eq hle le_top with e | e
   · exact e

@@ -16,10 +16,6 @@ namespace L436NA
 
 variable {F : Type} [Field F]
 
-theorem det_eq_one {g : GL (Fin 2) F} (hg : g ∈ StatedSL 2 F) :
-    (g : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
 abbrev mat (g : StatedSL 2 F) : Matrix (Fin 2) (Fin 2) F := ((g : GL (Fin 2) F) : Matrix _ _ F)
 
 @[expose] noncomputable def w0 (F : Type) [Field F] : StatedSL 2 F :=
@@ -71,7 +67,7 @@ theorem mat_eq_of_mulVec_e₁ {g : StatedSL 2 F} {μ : Fˣ}
     have := congrFun h1 1
     simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this
   have hdet : mat g 0 0 * mat g 1 1 - mat g 0 1 * mat g 1 0 = 1 := by
-    have := det_eq_one g.2
+    have := HardMathSupport.Solomon.LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem g.2
     rwa [Matrix.det_fin_two] at this
   have h11 : mat g 1 1 = ((μ⁻¹ : Fˣ) : F) := by
     rw [h00, h10, mul_zero, sub_zero] at hdet

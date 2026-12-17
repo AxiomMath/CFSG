@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Generic.InductionSL2
 public import CFSG.ClassicalInvolution.Generic.StepOdd
 public import CFSG.ClassicalInvolution.Generic.StepSplit
 public import CFSG.ClassicalInvolution.Generic.StepDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -46,14 +48,6 @@ section Member
 
 variable {p f : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Finite Y]
 
-theorem odd_natCard_galoisField (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
-    Odd (Nat.card (GaloisField p f)) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
-
 theorem eq_one_of_mem_odd_of_orderOf_eq_two_pow {G : Type*} [Group G] [Finite G] {N : Subgroup G}
     (hN : Odd (Nat.card N)) {x : G} (hx : x ∈ N) {k : ℕ} (hk : orderOf x = 2 ^ k) : x = 1 := by
   have hdvd : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard _ hx
@@ -69,7 +63,7 @@ theorem IsClassicalMember.inf_center_eq_bot (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hO : classicalInvolutionOddCore Y = ⊥) {L : Subgroup Y} {z : Y}
     (h : IsClassicalMember p f L z) (hz : z ∉ Subgroup.center Y) :
     L ⊓ Subgroup.center Y = ⊥ := by
-  have hodd := odd_natCard_galoisField hp2 hq
+  have hodd := odd_card_galoisField hp2 hq
   obtain ⟨e⟩ := h.nonempty_equiv
   refine eq_bot_iff.mpr fun a ⟨haL, haZ⟩ => ?_
   rw [Subgroup.mem_bot]
@@ -193,10 +187,10 @@ theorem IsClassicalMember.map_centerQuotient (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map π
     have hsub : IsSubnormal L Ct :=
-      isSubnormal_trans h.subnormal
+      IsSubnormal.trans h.subnormal
         (IsSubnormal.step hCC (centralizer_subgroupOf_normal_comap_center z)
           (IsSubnormal.refl Ct))
-    have := CFSG.ComponentClassification.Components.chain_map π hsub
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map π hsub
     rwa [hCt, Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)]
       at this
   nonempty_equiv := by
@@ -322,30 +316,6 @@ section NonCentral
 
 variable {p f : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Finite Y]
 
-theorem eq_top_of_perfect_of_sup_center {G : Type*} [Group G] (hG : commutator G = ⊤)
-    {M : Subgroup G} (h : M ⊔ Subgroup.center G = ⊤) : M = ⊤ := by
-  rw [eq_top_iff, ← hG, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  have hx : x ∈ M ⊔ Subgroup.center G := h ▸ Subgroup.mem_top x
-  have hy : y ∈ M ⊔ Subgroup.center G := h ▸ Subgroup.mem_top y
-  obtain ⟨c₁, hc₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨c₂, hc₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  have h1 : ∀ g : G, z₁ * g = g * z₁ := fun g => (Subgroup.mem_center_iff.mp hz₁ g).symm
-  have h2 : ∀ g : G, z₂ * g = g * z₂ := fun g => (Subgroup.mem_center_iff.mp hz₂ g).symm
-  rw [commutatorElement_def]
-  have hA : c₁ * z₁ * (c₂ * z₂) = c₁ * c₂ * (z₁ * z₂) :=
-    Commute.mul_mul_mul_comm (h1 c₂) c₁ z₂
-  have hB : c₂ * z₂ * (c₁ * z₁) = c₂ * c₁ * (z₂ * z₁) :=
-    Commute.mul_mul_mul_comm (h2 c₁) c₂ z₁
-  have hz : z₁ * z₂ = z₂ * z₁ := h1 z₂
-  have : c₁ * z₁ * (c₂ * z₂) * (c₁ * z₁)⁻¹ * (c₂ * z₂)⁻¹ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by
-    calc c₁ * z₁ * (c₂ * z₂) * (c₁ * z₁)⁻¹ * (c₂ * z₂)⁻¹ =
-        (c₁ * z₁ * (c₂ * z₂)) * (c₂ * z₂ * (c₁ * z₁))⁻¹ := by group
-      _ = (c₁ * c₂ * (z₁ * z₂)) * (c₂ * c₁ * (z₂ * z₁))⁻¹ := by rw [hA, hB]
-      _ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by rw [hz]; group
-  rw [this]
-  exact M.mul_mem (M.mul_mem (M.mul_mem hc₁ hc₂) (M.inv_mem hc₁)) (M.inv_mem hc₂)
-
 theorem lieSystem_of_quasisimple_noncentral (hcore : CoreStep p f)
     (hfund : ClassicalIsFundamental p f) (hlift : CentralLift p) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hBelow : CITBelowU p f (Nat.card Y)) (hO : classicalInvolutionOddCore Y = ⊥)
@@ -383,7 +353,7 @@ theorem lieSystem_of_quasisimple_noncentral (hcore : CoreStep p f)
     rw [hy]
     exact Subgroup.mul_mem_sup ⟨k, rfl⟩ hmem
   have hψ'surj : Function.Surjective ψ' :=
-    MonoidHom.range_eq_top.mp (eq_top_of_perfect_of_sup_center hqs.1 hsup)
+    MonoidHom.range_eq_top.mp (eq_top_of_sup_center hqs.1 hsup)
   have hψ'ker : ψ'.ker ≤ Subgroup.center _ := by
     intro x hx
     have h1 : ψ x = 1 := by
@@ -423,3 +393,13 @@ theorem lieSystemMod_of_quasisimple (hcore : CoreStep p f) (hfund : ClassicalIsF
 end NonCentral
 
 end CFSG.ClassicalInvolution.Generic
+
+end
+
+namespace CFSG.Quasithin.Ch3E213M.OLB
+
+public theorem odd_card_gf3 : Odd (Nat.card (GaloisField 3 1)) := by
+  rw [ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three]
+  decide
+
+end CFSG.Quasithin.Ch3E213M.OLB

@@ -18,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {x y : G} {K T : Subgroup G}
 theorem x_mem_CxK (hc : Cfg x y K T) : x ∈ CxK x K := by
   have hxC : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hxK : x ∈ normalizer (K : Set G) := S3Rk3Glue.mem_normalizer_K hc hxC
-  refine Subgroup.mem_inf.2 ⟨hxC, hxK, S3Rk3Glue.mem_normalizer_pPrimeCoreOf hxK, fun k hk => ?_⟩
+  refine Subgroup.mem_inf.2 ⟨hxC, hxK, TwoThin.mem_normalizer_pPrimeCoreOf hxK, fun k hk => ?_⟩
   have hkx : k * x = x * k := Subgroup.mem_centralizer_singleton_iff.1 (hc.hK.1 hk)
   rw [commutatorElement_eq_one_iff_mul_comm.2 hkx]
   exact Subgroup.one_mem _

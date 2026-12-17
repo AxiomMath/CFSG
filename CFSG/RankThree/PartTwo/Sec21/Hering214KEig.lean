@@ -113,7 +113,7 @@ theorem exists_joint_eigenvector {ω : k} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω
     push Not at hcon
     apply hM1
     have : M - 1 = 0 := Matrix.toLin'.injective (LinearMap.ext fun x => by
-      rw [Matrix.toLin'_apply, hcon x]; simp)
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hcon x]; simp)
     exact sub_eq_zero.mp this
   obtain ⟨y, hy⟩ : ∃ y, y = M *ᵥ x - x := ⟨_, rfl⟩
   have hy0 : y ≠ 0 := by
@@ -300,16 +300,5 @@ theorem ringEquiv_fixes_cube_root {σ : K ≃+* K} (hσ : σ ^ 3 = 1) {ω : K}
       · exact sub_eq_zero.mp h)
 
 end FieldFacts
-
-theorem three_dvd_two_pow_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h4 : 2 ^ (m + m) = 4 ^ m := by
-    rw [← two_mul, pow_mul]
-    norm_num
-  have h : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [h4]
-  omega
 
 end CFSG.RankThree.PartTwo.Sec21.Hering214

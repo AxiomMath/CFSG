@@ -3,20 +3,8 @@ module
 public import CFSG.Sporadic.HNOddCore.AllExt
 public import CFSG.Sporadic.HNOddCore.SixPair
 public import CFSG.Sporadic.HNOddCore.FourPairComp
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2086
-public import Certificates.Certificate2087
-public import Certificates.Certificate2088
-public import Certificates.Certificate2089
-public import Certificates.Certificate2091
-public import Certificates.Certificate2092
-public import Certificates.Certificate2093
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 

@@ -7,9 +7,9 @@ public import Certificates.Kernel.Sporadic.RawGen
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
-public import CFSG.Sporadic.M23.M23Group
 public import Certificates.Certificate113
 public import Certificates.Kernel.LocalQT.Tab2.RecK
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0

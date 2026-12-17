@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoStdForm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoFrameSupp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoDichFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoDichComp
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -46,7 +47,7 @@ theorem lin_two_std_dichotomy (hV : 6 ≤ Module.finrank (ZMod 2) V)
       have hlg : l * g = g * l := Subgroup.mem_centralizer_singleton_iff.1 (hcomp.1 hl)
       apply LinearEquiv.ext
       intro v
-      obtain ⟨a, f, rfl⟩ := S172A.GL.exists_decomp (S172A.GL.isCompl_fixSp_comSp hg3).symm v
+      obtain ⟨a, f, rfl⟩ := exists_decomp_glue (S172A.GL.isCompl_fixSp_comSp hg3).symm v
       simp only [mul_apply_eq_comp, map_add]
       have e1 : y (a : V) = a := hy1 a a.2
       have e2 : y (l (a : V)) = l a := hy1 _ (S172A.GL.cent_com hlg a.2)

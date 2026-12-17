@@ -52,10 +52,6 @@ theorem mem_idSpecialBlock_iff {x : gramSU h (idGram K n)} {a : K[X]}
         blockDetHom (toLinU h n (liftUnitary x)) a ⟨toLinU h n Y, hg⟩ = 1 :=
   mem_specialBlock
 
-theorem two_le_pow_of (h : UnitaryFieldData ℓ f K) : 2 ≤ ℓ ^ f := by
-  have h1 : 1 < ℓ ^ f := Nat.one_lt_pow (by have := h.one_le; omega) h.prime.one_lt
-  omega
-
 namespace PlaneData
 
 variable {x : gramSU h (idGram K n)} (L : PlaneData h n p x)
@@ -69,7 +65,7 @@ theorem goodSetting (B : Subgroup (MulAut (primeFormP h (idGram K n))))
       ((gramSU h (idGram K n)).subgroupOf (primeFormUnitary h (idGram K n)))
       (Subgroup.centralizer ({liftUnitary x} : Set (primeFormUnitary h (idGram K n))))
       (fun a : GoodBlockIdx h x => idSpecialBlock h x (a.1 : K[X])) := by
-  have hq2 := two_le_pow_of h
+  have hq2 := UnitaryHigher.two_le_q h
   have H := L.primaryData
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro u hu g

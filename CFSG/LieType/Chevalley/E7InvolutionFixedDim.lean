@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E7EvenRootCount
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
 public import CFSG.RankThree.OddKernel.InvolutionDims
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.OddKernel (fixSpace)
-
-private theorem neg_one_units_ne_one {L : Type} [Field L] (h2 : (2 : L) ≠ 0) :
-    (-1 : Lˣ) ≠ 1 := by
-  intro h
-  have h1 : (-1 : L) = 1 := congrArg Units.val h
-  exact h2 (by
-    rw [← one_add_one_eq_two]
-    exact neg_eq_iff_add_eq_zero.mp h1)
 
 private theorem prod_zpow_neg_one {L : Type} [Field L]
     (S : Finset (Fin Tag.E7.rank)) (v : Fin Tag.E7.rank → ℤ) :
@@ -60,7 +53,7 @@ private theorem rootChar_eq_one_iff_even {L : Type} [Field L] (h2 : (2 : L) ≠ 
   rw [rootChar_sign_eq ha v, neg_one_zpow_eq_ite]
   by_cases h : Even (∑ i ∈ Finset.univ.filter (fun i => a i = -1), v i)
   · simp [h]
-  · simp [h, neg_one_units_ne_one h2]
+  · simp [h, neg_one_ne_one_units h2]
 
 section Sign
 

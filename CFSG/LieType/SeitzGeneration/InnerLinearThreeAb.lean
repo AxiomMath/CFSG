@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.LinearPlaneFixed
 public import CFSG.LieType.SeitzGeneration.SpFourScope
 public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

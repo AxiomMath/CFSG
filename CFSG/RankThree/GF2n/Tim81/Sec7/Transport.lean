@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {M V : Subgroup G} {n f : ℕ}
 theorem Hyp.sigmaAt_conj (h : Hyp M V) (a : G) :
     sigmaAt (conjSubgroup a V) = sigmaSet (conjSubgroup a M) (conjSubgroup a V) := by
   unfold sigmaAt
-  rw [normalizer_conjSubgroup a V, h.normalizer_eq]
+  rw [Stroth80.normalizer_conj_aux a V, h.normalizer_eq]
 
 omit [Finite G] in
 theorem sigmaSet_subset_omegaSet (M V : Subgroup G) : sigmaSet M V ⊆ omegaSet V := by
@@ -71,7 +71,7 @@ theorem Sec5Hyp.conj_mem_sigmaAt (hS : Sec5Hyp M V) {X U : Subgroup G} (hX : X �
     (Hyp.sigmaAt_conj hS.toRootHyp.toHyp b) ▸ hU
   have hxM : x ∈ conjSubgroup b M := by
     have hN : Subgroup.normalizer (conjSubgroup b V : Set G) = conjSubgroup b M := by
-      rw [normalizer_conjSubgroup b V, hS.toRootHyp.toHyp.normalizer_eq]
+      rw [Stroth80.normalizer_conj_aux b V, hS.toRootHyp.toHyp.normalizer_eq]
     rwa [hN] at hx
   have h := (hS.conj b).conj_mem_sigmaSet hxM hU'
   rwa [← Hyp.sigmaAt_conj hS.toRootHyp.toHyp b] at h
@@ -84,7 +84,7 @@ theorem Sec5Hyp.le_of_mem_sigmaAt (hS : Sec5Hyp M V) {X U : Subgroup G}
     (Hyp.sigmaAt_conj hS.toRootHyp.toHyp b) ▸ hU
   have h := (hS.conj b).le_M_of_mem_sigmaSet hU'
   refine ⟨?_, h.2⟩
-  rw [normalizer_conjSubgroup b V, hS.toRootHyp.toHyp.normalizer_eq]
+  rw [Stroth80.normalizer_conj_aux b V, hS.toRootHyp.toHyp.normalizer_eq]
   exact h.1
 
 theorem Sec6Hyp.mem_sigmaAt_of_commute (hS : Sec6Hyp M V) {A C : Subgroup G}
@@ -93,7 +93,7 @@ theorem Sec6Hyp.mem_sigmaAt_of_commute (hS : Sec6Hyp M V) {A C : Subgroup G}
   obtain ⟨h, hAeq, hHh⟩ := hA
   obtain ⟨g, hCeq, hHg⟩ := hC
   rw [hAeq, hCeq] at hAC hne
-  rw [hAeq, hCeq, sigmaAt, normalizer_conjSubgroup h V,
+  rw [hAeq, hCeq, sigmaAt, Stroth80.normalizer_conj_aux h V,
     hS.sec5.toRootHyp.toHyp.normalizer_eq]
   refine ⟨g * h⁻¹, ?_, ?_⟩
   · rw [conjSubgroup_conjSubgroup]
@@ -353,7 +353,7 @@ theorem Sec7.Stmt71.conj (h71 : Sec7.Stmt71 M V) (a : G) :
         conjSubgroup a⁻¹ (Subgroup.normalizer (N : Set G)) :=
       Subgroup.map_mono (f := (MulAut.conj a⁻¹).toMonoidHom) hm0a
     rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one,
-      ← normalizer_conjSubgroup a⁻¹ N] at h'
+      ← Stroth80.normalizer_conj_aux a⁻¹ N] at h'
     exact h'
   rcases h71 (conjSubgroup a⁻¹ N) hV' hNP' hm0 with hN | hN
   · left
@@ -386,7 +386,7 @@ theorem Sec7.Stmt74.conj (hS : Sec5Hyp M V) (h74 : Sec7.Stmt74 M V) (a : G) :
   have hBeq : B = conjSubgroup a (conjSubgroup a⁻¹ B) := by
     rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
   have hsup : conjSubgroup a (conjSubgroup a⁻¹ A ⊔ conjSubgroup a⁻¹ B) = A ⊔ B := by
-    rw [conjSubgroup_sup, ← hAeq, ← hBeq]
+    rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, ← hAeq, ← hBeq]
   have h1' : y0Of (conjSubgroup a V) (A ⊔ B) =
       conjSubgroup a (y0Of V (conjSubgroup a⁻¹ A ⊔ conjSubgroup a⁻¹ B)) := by
     rw [← hsup, y0Of_conjSubgroup]
@@ -418,7 +418,7 @@ theorem Sec7.Stmt74.conj (hS : Sec5Hyp M V) (h74 : Sec7.Stmt74 M V) (a : G) :
             rw [h1', conj_conj_Pc_eq a (a⁻¹ * g * a) g hpg]
       _ = conjSubgroup a (y0Of V (conjSubgroup a⁻¹ A ⊔ conjSubgroup a⁻¹ B) ⊔
               conjSubgroup (a⁻¹ * g * a) (Pc M V)) :=
-            (conjSubgroup_sup a (y0Of V (conjSubgroup a⁻¹ A ⊔ conjSubgroup a⁻¹ B))
+            (CGT.Timmesfeld75.conjSubgroup_sup_eq_sup a (y0Of V (conjSubgroup a⁻¹ A ⊔ conjSubgroup a⁻¹ B))
               (conjSubgroup (a⁻¹ * g * a) (Pc M V))).symm
       _ = conjSubgroup a (conjSubgroup (a⁻¹ * g * a) (m0Of M V)) := by rw [h3]
       _ = conjSubgroup g (m0Of (conjSubgroup a M) (conjSubgroup a V)) :=

@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.CurtisTits.ExceptionalQuasisimple
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 public import CFSG.LieType.Steinberg.Isogeny.E7
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem three_le_pRank_of_E7
   set πQ := e.toMonoidHom.comp (QuotientGroup.mk' (center Q)) with hπQ
   have hπQs : Function.Surjective πQ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hkerQ := ker_quotientMap e
-  have h2Q : IsPGroup 2 πQ.ker := hkerQ ▸ isPGroup_center_of_pPrimeCore_eq_bot hO
+  have h2Q : IsPGroup 2 πQ.ker := hkerQ ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   set πG : ↥(e7Data_valid.minGroup K) →* AdjointQuotient .E7 K :=
     (QuotientGroup.mk' _).comp (e7Isogeny K) with hπG
   have hπG1 : ∀ x, πG x = 1 → x ∈ center ↥(e7Data_valid.minGroup K) := by

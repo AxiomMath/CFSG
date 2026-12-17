@@ -14,7 +14,7 @@ theorem three_le_pRank_of_not_le {p : ℕ} [Fact p.Prime] {S A U : Subgroup G}
     (hexp : ∀ s ∈ S, s ^ p = 1) (hUS : U ≤ S) (hUc : ∀ u ∈ U, ∀ s ∈ S, u * s = s * u)
     (hUcard : Nat.card U = p ^ 2) (hUA : U ≤ A) (hAS : A ≤ S) (hAU : ¬ A ≤ U) :
     3 ≤ CFSG.Open.pRank p A := by
-  obtain ⟨a, haA, haU⟩ := IsConcreteLE.not_le_iff_exists.mp hAU
+  obtain ⟨a, haA, haU⟩ := not_le_iff_exists_mem_notMem.mp hAU
   have haS : a ∈ S := hAS haA
   have ha_p : a ^ p = 1 := hexp a haS
   have ha_ne : a ≠ 1 := fun h => haU (by rw [h]; exact U.one_mem)

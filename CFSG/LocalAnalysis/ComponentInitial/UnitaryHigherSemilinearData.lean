@@ -88,7 +88,7 @@ theorem coordImage_smul (σ : K ≃+* K) (B : GL ι K) (W : Submodule K (ι → 
     have := RingHom.map_mulVec (σ : K →+* K) (B : Matrix ι ι K) w a
     change ((B : Matrix ι ι K) *ᵥ w) = fun a => σ.symm (v a) at hBw
     rw [hBw] at this
-    simp only [RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply] at this
+    simp only [RingHom.coe_coe, RingEquiv.apply_symm_apply] at this
     exact this.symm
   · rintro ⟨u, hu, hBu⟩
     refine ⟨fun a => σ.symm (u a), hu, ?_⟩
@@ -367,3 +367,94 @@ theorem unitary_semilinear_point_data :
   ⟨semilinearPointAction_apply, hypProjLineAction_range_le, semilinearPointGroup_le_normalizer⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
+open Matrix
+variable {K : Type} [Field K] {σ : K ≃+* K}
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Item148Rank.glAut_scalar148 (σ : K ≃+* K) (c : Kˣ) :
+    glAut σ (GeneralLinearGroup.scalar (Fin 3) c) =
+      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
+  apply Units.ext
+  rw [coe_glAut, GeneralLinearGroup.coe_scalar, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
+    Matrix.scalar_apply, Matrix.diagonal_map (map_zero σ)]
+  rfl
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.LocalAnalysis.ComponentInitial
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem norm_map_sigma (σ : K ≃+* K) (x : K) : h.norm (σ x) = σ (h.norm x) := by
+  rw [UnitaryFieldData.norm, UnitaryFieldData.norm, map_mul, map_bar_comm h σ]
+
+end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+namespace CFSG.StandardType.SUModel
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem glAut_glAut_inv (σ : K ≃+* K) (X : GL (Fin n) K) : glAut σ (glAut σ⁻¹ X) = X := by
+  rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
+
+end CFSG.StandardType.SUModel
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Item148Rank.det_glAut148 (σ : K ≃+* K) (g : GL (Fin 3) K) :
+    Matrix.GeneralLinearGroup.det (glAut σ g) = Units.map (σ : K →* K) (Matrix.GeneralLinearGroup.det g) := by
+  apply Units.ext
+  simp only [Matrix.GeneralLinearGroup.val_det_apply, coe_glAut, Units.coe_map]
+  exact (RingEquiv.map_det σ _).symm
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item211Res6Proof
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem glAut_eq_map (σ : K ≃+* K) (X : GL (Fin 3) K) :
+    UnitaryHigher.glAut σ X = GeneralLinearGroup.map (σ : K →+* K) X :=
+  Units.ext rfl
+
+end CFSG.RankThree.PartTwo.Sec21.Item211Res6Proof
+
+namespace CFSG.RankThree.PartTwo.Sec4.WitnessU4
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem glAut_eq_map {n : ℕ} (σ : K ≃+* K) (A : GL (Fin n) K) :
+    glAut σ A = GeneralLinearGroup.map (σ : K →+* K) A :=
+  Units.ext rfl
+
+end CFSG.RankThree.PartTwo.Sec4.WitnessU4
+
+namespace CFSG.ComponentClassification.CatFactsL4U4.DiagU
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem glAut_refl (X : GL (Fin 4) K) : glAut (RingEquiv.refl K) X = X := by
+  change glAut 1 X = X
+  rw [map_one]
+  rfl
+
+end CFSG.ComponentClassification.CatFactsL4U4.DiagU

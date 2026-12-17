@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverCore
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -92,7 +93,7 @@ theorem isPerfect_leviLift (hθ : Function.Surjective θ) (hC : θ.ker ≤ Subgr
     [Group.IsPerfect R] : Group.IsPerfect (leviLift θ R) := by
   have h := comap_le_leviLift_sup_ker θ R hθ
   exact Subgroup.isPerfect_iff.mpr (le_antisymm (Subgroup.commutator_le_self _)
-    ((Subgroup.commutator_mono h h).trans (commutator_sup_le hC)))
+    ((Subgroup.commutator_mono h h).trans (commutator_sup_le_of_le_center hC)))
 
 @[expose] def leviLiftHom : leviLift θ R →* R :=
   (θ.comp (leviLift θ R).subtype).codRestrict R fun f => leviLift_le_comap θ R f.2

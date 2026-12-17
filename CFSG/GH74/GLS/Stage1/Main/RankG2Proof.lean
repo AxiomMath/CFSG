@@ -11,10 +11,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 namespace CFSG.GH74.GLS.Stage1.Main
 
-theorem isElementaryAbelian_of_mulEquiv_rankG2 {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsElementaryAbelian p A) : IsElementaryAbelian p B :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e h
-
 theorem rankG2_of_elemTwo
     (h : ∀ (K : Type) [Field K] [Finite K], Odd (Nat.card K) → ∀ (R : Subgroup (ModGL .G2 K)), R ≤
         adjointGroup .G2 K → ∀ [Finite R] [IsElementaryAbelian 2 R], Nat.card R ≤ 8) : RankG2 := by
@@ -46,7 +42,7 @@ theorem rankG2_of_elemTwo
     exact (e ((eS a : ↥(S' : Subgroup Gs)) : Gs)).2
   have eA : ↥A ≃* ↥(A.map φ) := A.equivMapOfInjective φ hφ
   have : Finite ↥(A.map φ) := Finite.of_equiv A eA.toEquiv
-  have : IsElementaryAbelian 2 ↥(A.map φ) := isElementaryAbelian_of_mulEquiv_rankG2 eA hA
+  have : IsElementaryAbelian 2 ↥(A.map φ) := IsElementaryAbelian.of_mulEquiv eA hA
   have h8 := h K hodd (A.map φ) hR
   have hc : Nat.card ↥(A.map φ) = 2 ^ r := by
     rw [← Nat.card_congr eA.toEquiv, hcardA]

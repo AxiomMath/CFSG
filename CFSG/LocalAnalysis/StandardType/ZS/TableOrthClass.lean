@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 import CFSG.Sporadic.Ly.KeySpec
 import CFSG.Sporadic.Schreier.J4SSylowBase
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

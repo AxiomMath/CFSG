@@ -1,8 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.RegMem
-public import CFSG.Certificates.Kernel.BabyMonster.B11.All
-public import CFSG.Certificates.Kernel.BabyMonster.Max15.All
 public import CFSG.Certificates.Kernel.BabyMonster.Max15.CheckSq
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
@@ -12,6 +10,31 @@ public import CFSG.Certificates.Kernel.BabyMonster.Max15.Check2
 public import CFSG.Certificates.Kernel.BabyMonster.Max15.Check3
 public import CFSG.Certificates.Kernel.BabyMonster.Max15.Check4
 public import CFSG.Certificates.Kernel.BabyMonster.Max15.Check5
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Braid
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check0
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check1
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check10
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check11
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check12
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check13
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check14
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check15
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check16
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check2
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check3
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check4
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check5
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check6
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check7
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check8
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Check9
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Comm
+public import CFSG.Certificates.Kernel.BabyMonster.B11.CommY0
+public import CFSG.Certificates.Kernel.BabyMonster.B11.CommY1
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Inv
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Order
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Rank0
+public import CFSG.Certificates.Kernel.BabyMonster.B11.Rank2
 
 public section
 

@@ -51,8 +51,8 @@ private theorem card_fixV_inf_le_autSec_subgroupOf [Finite W] {A : Subgroup (Mul
       simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
       exact ⟨fun hx => hx.1, fun hx => ⟨hx, x.2⟩⟩
     rw [← hK']
-    exact CFSG.natCard_subgroupOf_eq (fixV A ⊓ I) I inf_le_right
-  have hmap := B1More.card_map_mul_card_inf_ker K (QuotientGroup.mk' U)
+    exact rankThree_card_subgroupOf_eq (fixV A ⊓ I) I inf_le_right
+  have hmap := S143.card_map_mul_card_inf_ker_of_hom K (QuotientGroup.mk' U)
   calc
     Nat.card ↥(fixV A ⊓ I) = Nat.card ↥K := hcardK.symm
     _ = Nat.card ↥(K.map (QuotientGroup.mk' U)) *
@@ -258,7 +258,7 @@ theorem card_sec_mul_card_sec_le [Finite W] {A : Subgroup (MulAut W)} {I Z I' Z'
       Nat.card ↥(autSec A I' Z') * Nat.card ↥(fixV A ⊓ I') := by
     have hsec : Nat.card (Sec I' Z') * Nat.card Z' = Nat.card I' := by
       have hZ : Nat.card ↥(Z'.subgroupOf I') = Nat.card Z' :=
-        CFSG.natCard_subgroupOf_eq Z' I' hZ'I'
+        rankThree_card_subgroupOf_eq Z' I' hZ'I'
       have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Z'.subgroupOf I')
       rw [hZ] at h
       exact h.symm
@@ -277,7 +277,7 @@ theorem le_centSec_bot_of_le_fixV {K : Subgroup (MulAut W)} {U : Subgroup W}
     (h : U ≤ fixV K) : K ≤ centSec U ⊥ := by
   have hfix : ∀ k ∈ K, ∀ u ∈ U, k u = u := fun k hk u hu => mem_fixV.1 (h hu) k hk
   have hstab : K ≤ stabSub U :=
-    B1.le_stabSub_of_invariant fun k hk u hu => by rw [hfix k hk u hu]; exact hu
+    Quasithin.le_stabSub_of_forall fun k hk u hu => by rw [hfix k hk u hu]; exact hu
   intro k hk
   exact mem_centSec.2 ⟨hstab hk, fun u hu => by
     rw [hfix k hk u hu, mul_inv_cancel]

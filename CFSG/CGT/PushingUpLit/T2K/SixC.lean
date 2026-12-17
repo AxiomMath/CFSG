@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2K.SixB
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIGDich
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,36 +10,6 @@ namespace CFSG.CGT.PushingUpLit.T2K
 
 open CFSG CFSG.RankThree.PartOne CFSG.Open CFSG.Quasithin CFSG.CGT.PushingUpLit.BHS
 open CFSG.CGT.Timmesfeld75 (Goldschmidt1974 normal_of_goldschmidt_of_no_layer)
-
-theorem isCharacteristicP_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) {p : ℕ}
-    (h : IsCharacteristicP p A) : IsCharacteristicP p B := by
-  unfold IsCharacteristicP at h ⊢
-  intro b hb
-  rw [← pCore_map_iso p e] at hb ⊢
-  refine ⟨e.symm b, h ?_, by simp⟩
-  rw [Subgroup.mem_centralizer_iff] at hb ⊢
-  intro a ha
-  have h1 := hb (e a) ⟨a, ha, rfl⟩
-  apply e.injective
-  simpa using h1
-
-theorem isCharacteristicP_of_normal' {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
-    (N : Subgroup K) [N.Normal] (hK : IsCharacteristicP p K) : IsCharacteristicP p ↥N := by
-  have hKF := (isCharacteristicP_iff_generalizedFitting_eq_pCore K p).mp hK
-  have hmono := CFSG.ComponentClassification.GeneralizedFitting.normal_monotone N
-  rw [← generalizedFitting_eq_componentClassification,
-    ← generalizedFitting_eq_componentClassification, hKF] at hmono
-  have hFp : IsPGroup p ↥(generalizedFitting ↥N) := by
-    have h := (CFSG.pCore_isPGroup (p := p) (G := K)).to_le hmono
-    exact h.of_injective ((generalizedFitting ↥N).equivMapOfInjective N.subtype
-      N.subtype_injective).toMonoidHom (MulEquiv.injective _)
-  have hFn : (generalizedFitting ↥N).Normal := by
-    rw [generalizedFitting_eq_componentClassification]
-    exact CFSG.ComponentClassification.GeneralizedFitting.normal _
-  have hFO : generalizedFitting ↥N ≤ CFSG.pCore p ↥N := le_sSup ⟨hFn, hFp⟩
-  change Subgroup.centralizer (CFSG.pCore p ↥N : Set ↥N) ≤ CFSG.pCore p ↥N
-  exact (Subgroup.centralizer_le hFO).trans
-    ((centralizer_generalizedFitting_le ↥N).trans hFO)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -53,11 +24,11 @@ theorem isCharacteristicP_centralizer (hchar : CFSG.Assembly.IsCharTwoType G) {D
     Subgroup.centralizer_le_normalizer (D : Set G)
   have hnorm : ((Subgroup.centralizer (D : Set G)).subgroupOf
       (Subgroup.normalizer (D : Set G))).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 fun n hn => mem_normalizer_centralizer hn
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 fun n hn => LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set hn
   have := hnorm
   have h1 := isCharacteristicP_of_normal'
     ((Subgroup.centralizer (D : Set G)).subgroupOf (Subgroup.normalizer (D : Set G))) hNc
-  exact isCharacteristicP_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hle) h1
+  exact RankThree.PartTwo.Sec16.Proof1619K.isCharacteristicP_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) h1
 
 namespace T2Hyp
 
@@ -81,7 +52,7 @@ theorem mem_of_map_conj_le_M (hs : Sec6 G L M T n) {g : G}
     exact hkT
   have hkg : k * g ∈ M := by
     rw [← hs.N_Q]
-    exact mem_normalizer_of_map_conj_eq (hs.Q_wc (k * g) hmap)
+    exact mem_normalizer_of_map_conj_eq_self (hs.Q_wc (k * g) hmap)
   have := M.mul_mem (M.inv_mem hk) hkg
   simpa using this
 
@@ -100,14 +71,14 @@ theorem exists_g_of_ne_bot (hGold : Goldschmidt1974) (hs : Sec6 G L M T n) (hD :
   have hQM : QOf L M ≤ M := inf_le_left
   have hDp : IsPGroup 2 ↥D := hQp.to_le hDQ
   have hQH : QOf L M ≤ Subgroup.centralizer (D : Set G) := fun q hq =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_comm' hQ (hDQ hd) hq
+    Subgroup.mem_centralizer_iff.2 fun d hd => LocalAnalysis.RankThreeTheoremC.parity_comm hQ (hDQ hd) hq
   have hchK := isCharacteristicP_centralizer hs.sec4.hyp.charTwo hDp hD1
   set H : Subgroup G := Subgroup.centralizer (D : Set G) with hH
   set A : Subgroup ↥H := (QOf L M).subgroupOf H with hAdef
   have hAp : IsPGroup 2 ↥A := hQp.comap_subtype
   obtain ⟨S, hAS⟩ := hAp.exists_le_sylow
   have hAab : IsMulCommutative ↥A :=
-    ⟨⟨fun a b => Subtype.ext (Subtype.ext (isElemAbelian_comm' hQ
+    ⟨⟨fun a b => Subtype.ext (Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hQ
       (show ((a : ↥H) : G) ∈ QOf L M from a.2) (show ((b : ↥H) : G) ∈ QOf L M from b.2)))⟩⟩
   have hS' : IsPGroup 2 ↥((S : Subgroup ↥H).map H.subtype) := S.isPGroup.map H.subtype
   have hQS' : QOf L M ≤ (S : Subgroup ↥H).map H.subtype := fun q hq =>
@@ -130,7 +101,7 @@ theorem exists_g_of_ne_bot (hGold : Goldschmidt1974) (hs : Sec6 G L M T n) (hD :
       have hnlt := hcon' _ hg'H hg'M
       have hDle : D ≤ (QOf L M).map (MulAut.conj ((k : G)⁻¹)).toMonoidHom ⊓ M := by
         intro d hd
-        refine ⟨(mem_map_conj_iff _ _ _).2 ?_, hQM (hDQ hd)⟩
+        refine ⟨(mem_conj_map_iff _ _ _).2 ?_, hQM (hDQ hd)⟩
         have hc : d * (k : G) = (k : G) * d := Subgroup.mem_centralizer_iff.1 k.2 d hd
         have e : ((k : G)⁻¹)⁻¹ * d * (k : G)⁻¹ = d := by
           calc ((k : G)⁻¹)⁻¹ * d * (k : G)⁻¹ = (k : G) * d * (k : G)⁻¹ := by rw [inv_inv]
@@ -140,7 +111,7 @@ theorem exists_g_of_ne_bot (hGold : Goldschmidt1974) (hs : Sec6 G L M T n) (hD :
       have heq := (eq_of_le_of_not_lt hDle hnlt).symm
       have hyD : (k : G)⁻¹ * ((a : ↥H) : G) * (k : G) ∈ D := by
         rw [← heq]
-        refine ⟨(mem_map_conj_iff _ _ _).2 ?_, hyM⟩
+        refine ⟨(mem_conj_map_iff _ _ _).2 ?_, hyM⟩
         have e : ((k : G)⁻¹)⁻¹ * ((k : G)⁻¹ * ((a : ↥H) : G) * (k : G)) * (k : G)⁻¹ =
             ((a : ↥H) : G) := by group
         rw [e]
@@ -150,13 +121,13 @@ theorem exists_g_of_ne_bot (hGold : Goldschmidt1974) (hs : Sec6 G L M T n) (hD :
   have hM₀n : M₀.Normal := Subgroup.normalClosure_normal
   have hchM₀ : IsCharacteristicP 2 ↥M₀ := isCharacteristicP_of_normal' M₀ hchK
   have hodd : CFSG.Open.goldschmidtOddCore ↥M₀ = ⊥ := by
-    rw [CFSG.Goldschmidt.goldschmidtOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact pPrimeCore_eq_bot_of_isCharacteristicP ↥M₀ 2 hchM₀
   have hlayer : goldschmidtLayer (↥M₀ ⧸ goldschmidtOddCore ↥M₀) = ⊥ := by
     have e : (↥M₀ ⧸ goldschmidtOddCore ↥M₀) ≃* ↥M₀ :=
       (QuotientGroup.quotientMulEquivOfEq hodd).trans QuotientGroup.quotientBot
     have hX : IsCharacteristicP 2 (↥M₀ ⧸ goldschmidtOddCore ↥M₀) :=
-      isCharacteristicP_of_mulEquiv' e.symm hchM₀
+      RankThree.PartTwo.Sec16.Proof1619K.isCharacteristicP_of_mulEquiv e.symm hchM₀
     have h1 := layer_eq_bot_of_isCharacteristicP (↥M₀ ⧸ goldschmidtOddCore ↥M₀) 2 hX
     exact (layer_eq_componentClassification _).symm.trans h1
   have hcent : ∀ x ∈ CFSG.Goldschmidt.oddCoreOf M₀, ∀ m ∈ M₀, m * x = x * m := by
@@ -182,9 +153,9 @@ theorem exists_g_of_ne_bot (hGold : Goldschmidt1974) (hs : Sec6 G L M T n) (hD :
     exact hHn
   obtain ⟨g₀, hg₀M, hDg₀⟩ := hD.exists_g
   have hQg₀ : IsElemAbelian 2 ((QOf L M).map (MulAut.conj g₀).toMonoidHom) :=
-    isElemAbelian_map_conj hQ g₀
+    ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hQ g₀
   have hQg₀H : (QOf L M).map (MulAut.conj g₀).toMonoidHom ≤ H := fun y hy =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_comm' hQg₀ (hDg₀ hd) hy
+    Subgroup.mem_centralizer_iff.2 fun d hd => LocalAnalysis.RankThreeTheoremC.parity_comm hQg₀ (hDg₀ hd) hy
   exact hg₀M (mem_of_map_conj_le_M hs (hQg₀H.trans hHM))
 
 end T2Hyp

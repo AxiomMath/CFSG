@@ -21,7 +21,7 @@ theorem mem_conj_of_conjA {V E : Subgroup G} {t h s : G} (ht2 : t * t = 1)
     rw [← hEc p hp]
     simpa [mul_assoc] using hp
   have hs : s ∈ (E ⊔ zpowers t).map (MulAut.conj h).toMonoidHom :=
-    hD ▸ mem_sup_left (mem_zpowers s)
+    hD ▸ Subgroup.mem_sup_left (mem_zpowers s)
   obtain ⟨a, ha, hasr⟩ := Subgroup.mem_map.1 hs
   have hasr' : h * a * h⁻¹ = s := by simpa [MulAut.conj_apply] using hasr
   rcases (mem_sup_zpowers_iff ht2 hn).1 ha with haE | haE
@@ -33,7 +33,7 @@ theorem mem_conj_of_conjA {V E : Subgroup G} {t h s : G} (ht2 : t * t = 1)
       rw [← hD]
       exact sup_le (zpowers_le.2 hsV) inf_le_left
     have htA : h * t * h⁻¹ ∈ (E ⊔ zpowers t).map (MulAut.conj h).toMonoidHom :=
-      Subgroup.mem_map.2 ⟨t, mem_sup_right (mem_zpowers t), by simp [MulAut.conj_apply]⟩
+      Subgroup.mem_map.2 ⟨t, Subgroup.mem_sup_right (mem_zpowers t), by simp [MulAut.conj_apply]⟩
     exact htV ((mem_normalizer_iff.1 hh t).2 (hAV htA))
   · obtain ⟨v, hv, hvt⟩ := heps (a * t) haE
     refine ⟨h * v, mul_mem hh (le_normalizer hv), ?_⟩

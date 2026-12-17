@@ -43,7 +43,7 @@ theorem exists_inner_of_normalizes {S : Subgroup G} (hS : IsShapeSym 7 ↥S) {g 
   let f' : MulAut (alternatingGroup (Fin 7)) :=
     MulAut.characteristic (alternatingGroup (Fin 7)) F
   obtain ⟨σ, hσ⟩ :=
-    CFSG.Milestones.alternating_automorphism_permutation (n := 7) (Or.inr (by norm_num)) f'
+    AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 7) (Or.inr (by norm_num)) f'
   let f₂ : MulAut (Perm (Fin 7)) := (MulAut.conj σ)⁻¹ * F
   have hf2_apply : ∀ τ : Perm (Fin 7), f₂ τ = σ⁻¹ * F τ * σ := by
     intro τ

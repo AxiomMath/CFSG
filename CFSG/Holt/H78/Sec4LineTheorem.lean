@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.H78.Sec4LineCoord
 import CFSG.Holt.H78.Sec4Toolkit
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -297,7 +299,7 @@ theorem Sec4Setting.smul_eq_of_mem_normalizer (hS : Sec4Setting G Ω) (hΛ : IsL
       refine iSup_le fun hL => ?_
       rw [map_conj_lineKer, hv]
       exact le_iSup₂_of_le (v • L) (by simpa [hv] using smul_mem_linesThrough hL v) le_rfl
-    exact mem_normalizer_of_conj (fun z hz => hmap u hux ⟨z, hz, rfl⟩)
+    exact keyRR_mem_normalizer_of (fun z hz => hmap u hux ⟨z, hz, rfl⟩)
       (fun z hz => hmap u⁻¹ (by rw [inv_smul_eq_iff, hux]) ⟨z, hz, rfl⟩)
   by_contra hgx
   have hlt : stabilizer G x < Subgroup.normalizer (H : Set G) :=
@@ -473,7 +475,7 @@ theorem Sec4Setting.map_conj_lineKer_of_swap (hS : Sec4Setting G Ω) (hΛ : IsLi
     have hle := map_conj_iSup_lineKer_le hmap
     have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
     have hdx : d • x = x := hS.smul_eq_of_mem_normalizer hΛ hND hL₁
-      (mem_normalizer_of_conj (fun z hz => hle ⟨z, hz, rfl⟩)
+      (keyRR_mem_normalizer_of (fun z hz => hle ⟨z, hz, rfl⟩)
         (fun z hz => by rw [hdinv]; exact hle ⟨z, hz, rfl⟩))
     have hdL₂ : d • L₂ = L₂ := hL₂l.jClosed x hL₂.2 d ⟨hd, hdx⟩
     have hδL₂ : δ ∈ L₂ := by
@@ -632,7 +634,7 @@ theorem Sec4Setting.eq_univ_of_lineNonDiagonal (hS : Sec4Setting G Ω) (hΛ : Is
     have htL : t • L = L := (hΛ.of_mem_linesThrough hL).jClosed y hL.2 t hy
     have ht'L : t⁻¹ • L = L := by rw [inv_smul_eq_iff, htL]
     rw [← hLΛ]
-    exact mem_normalizer_of_conj (fun z hz => by
+    exact keyRR_mem_normalizer_of (fun z hz => by
         have h := conj_mem_lineGroup hz t
         rwa [htL] at h)
       (fun z hz => by
@@ -712,7 +714,7 @@ theorem isPreprimitive_of_forall_exists_smul_eq {X Δ : Type*} [Group X] [MulAct
     obtain ⟨g, hg⟩ := htr y
     have hg' : g ∈ stabilizer X a := htop ▸ Subgroup.mem_top g
     exact hy (hg.symm.trans (mem_stabilizer_iff.mp hg'))
-  obtain ⟨h, hhH, hh⟩ := IsConcreteLE.exists_of_lt hH
+  obtain ⟨h, hhH, hh⟩ := exists_mem_notMem_of_lt hH
   rw [eq_top_iff]
   intro g _
   by_cases hga : g • a = a
@@ -1030,22 +1032,6 @@ section StepCW
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω]
   [MulAction G Ω] [FaithfulSMul G Ω]
 
-omit [Finite G] [Fintype Ω] [MulAction G Ω] [FaithfulSMul G Ω] in
-theorem swap_mul_swap_mul_self {X : Type*} [DecidableEq X] {a b c d : X} (hab : a ≠ b)
-    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    swap a b * swap c d * (swap a b * swap c d) = 1 := by
-  ext y
-  simp only [Perm.mul_apply, Perm.one_apply]
-  by_cases h1 : y = a
-  · subst h1; simp [swap_apply_of_ne_of_ne, *]
-  by_cases h2 : y = b
-  · subst h2; simp [swap_apply_of_ne_of_ne, *]
-  by_cases h3 : y = c
-  · subst h3; simp [swap_apply_of_ne_of_ne, *, Ne.symm]
-  by_cases h4 : y = d
-  · subst h4; simp [swap_apply_of_ne_of_ne, *, Ne.symm]
-  simp [swap_apply_of_ne_of_ne, *]
-
 theorem Sec4Setting.exists_smul_mem_holtDelta_of_fixSet (hS : Sec4Setting G Ω) {α β : Ω}
     (hαβ : α ≠ β) {W : Subgroup G} (hW : IsPGroup 2 W) {δ₁ δ₂ δ₃ : Ω}
     (h₁ : δ₁ ∈ holtDelta G Ω α β) (h₂ : δ₂ ∈ holtDelta G Ω α β) (h₃ : δ₃ ∈ holtDelta G Ω α β)
@@ -1073,7 +1059,7 @@ theorem Sec4Setting.exists_smul_mem_holtDelta_of_fixSet (hS : Sec4Setting G Ω) 
     rw [Perm.mem_alternatingGroup, hπ, Perm.sign_mul, Perm.sign_swap (hne _ _ (hβΔ h₁)),
       Perm.sign_swap (hne _ _ h23)]
     rfl
-  have hππ : π * π = 1 := swap_mul_swap_mul_self (hne _ _ (hβΔ h₁)) (hne _ _ (hβΔ h₂))
+  have hππ : π * π = 1 := sec9ci_dbl_sq (hne _ _ (hβΔ h₁)) (hne _ _ (hβΔ h₂))
     (hne _ _ (hβΔ h₃)) (hne _ _ h12) (hne _ _ h13) (hne _ _ h23)
   have hπfix : ∀ ε : fixSet Ω W, π ε = ε ↔ ε = ⟨α, hα⟩ := by
     rintro ⟨y, hy⟩

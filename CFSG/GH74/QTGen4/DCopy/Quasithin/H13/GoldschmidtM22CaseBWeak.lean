@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22CaseBTriv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -91,7 +92,7 @@ theorem not_conj_V (h2 : V.relIndex (Subgroup.centralizer (V : Set G)) = 2) {r :
   apply hrV
   have : r = n * v * n⁻¹ := by rw [← hn]; group
   rw [this]
-  exact conj_mem hnV hv
+  exact conj_mem_of_mem_normalizer' hnV hv
 
 end BCtx_F4
 

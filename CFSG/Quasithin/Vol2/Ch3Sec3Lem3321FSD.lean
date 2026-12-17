@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.OperatorJordanHolderJH1
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FS
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -28,7 +30,7 @@ theorem fix_unitri_dual : ∀ x : FLc.Vt 4,
 
 theorem transvection_mem_unitri {i j : Fin 4} (hij : i < j) (h : i ≠ j) :
     SpecialLinearGroup.transvection h (1 : ZMod 2) ∈ FLc.Ut 4 :=
-  transvection_mem_unitriangular hij 1
+  K1.transvection_mem_unitriangular hij 1
 
 omit [Finite G] in
 theorem eq_one_or_eq_of_card_le_two {S : Subgroup G} [Finite S] (hS : Nat.card S ≤ 2) {a x : G}
@@ -42,20 +44,6 @@ theorem eq_one_or_eq_of_card_le_two {S : Subgroup G} [Finite S] (hS : Nat.card S
   have := Nat.card_le_card_of_injective _ hinj
   simp at this
   omega
-
-omit [Finite G] in
-theorem conj_mem_centralizer {Y : Subgroup G} {d x : G}
-    (hd : d ∈ Subgroup.normalizer (Y : Set G)) (hx : x ∈ Subgroup.centralizer (Y : Set G)) :
-    d * x * d⁻¹ ∈ Subgroup.centralizer (Y : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hy' : d⁻¹ * y * d ∈ Y := by
-    have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hd) y).mp hy
-    simpa using this
-  have hc := Subgroup.mem_centralizer_iff.mp hx _ hy'
-  calc y * (d * x * d⁻¹) = d * ((d⁻¹ * y * d) * x) * d⁻¹ := by group
-    _ = d * (x * (d⁻¹ * y * d)) * d⁻¹ := by rw [hc]
-    _ = d * x * d⁻¹ * y := by group
 
 variable {ρ : FLc.SLt 4 →* MulAut ↥(vPlus L T)} [IsMulCommutative ↥(vPlus L T)]
 
@@ -114,7 +102,7 @@ theorem exists_Z_coords (h : Hyp331 G T M L D) (hD : FData G T M L D α)
       exact actM_e0 (perfectCore_le _ hg')
     have h1 := congrArg (fun x : ↥U₁ => ((x : ↥(vPlus L T)) : G)) hfix
     simp only at h1
-    rw [hαv, FLc.conjAct_coe] at h1
+    rw [hαv, SimsF5.tr_conjAct_apply] at h1
     calc y' * ((u₀ : ↥(vPlus L T)) : G) = (y' * u₀ * y'⁻¹) * y' := by group
       _ = u₀ * y' := by rw [h1]
   have hbY : ((u₃ : ↥(vPlus L T)) : G) ∈
@@ -129,7 +117,7 @@ theorem exists_Z_coords (h : Hyp331 G T M L D) (hD : FData G T M L D α)
       exact actDl_e3 hg'
     have h1 := congrArg (fun x : ↥U₂ => ((x : ↥(vPlus L T)) : G)) hfix
     simp only at h1
-    rw [hαv, FLc.conjAct_coe] at h1
+    rw [hαv, SimsF5.tr_conjAct_apply] at h1
     calc y' * ((u₃ : ↥(vPlus L T)) : G) = (y' * u₃ * y'⁻¹) * y' := by group
       _ = u₃ * y' := by rw [h1]
   have hc1 := card_centralizer_le_one h hD.surj hαv hsup hdisj D₁ D₂
@@ -148,7 +136,7 @@ theorem exists_Z_coords (h : Hyp331 G T M L D) (hD : FData G T M L D α)
     have hTv : ∀ t ∈ T, t * v * t⁻¹ = v := by
       intro t ht
       have hmemV : t * v * t⁻¹ ∈ vPlus L T := (Subgroup.mem_normalizer_iff.mp (hTV ht) v).mp hv
-      rcases hVY _ hmemV (conj_mem_centralizer (hD.le_normalizer_Y I ht) hvY) with h1 | h1
+      rcases hVY _ hmemV (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hD.le_normalizer_Y I ht) hvY) with h1 | h1
       · exact absurd ((conj_eq_one_iff).mp h1) hv1
       · exact h1
     refine Subgroup.subset_closure ⟨⟨hVT hv, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩,
@@ -176,7 +164,7 @@ theorem exists_Z_coords (h : Hyp331 G T M L D) (hD : FData G T M L D α)
       have hl' := Subgroup.mem_subgroupOf.1 hl
       rw [hαv]
       apply Subtype.ext
-      rw [FLc.conjAct_coe]
+      rw [SimsF5.tr_conjAct_apply]
       show (l : G) * z * (l : G)⁻¹ = z
       rw [Subgroup.mem_centralizer_iff.1 hzT l hl'.1, mul_inv_cancel_right]
     have hfix12 : ∀ g ∈ (FLc.Ut 4 : Set SL4), ρ g v₁ = v₁ ∧ ρ g v₂ = v₂ :=
@@ -247,7 +235,7 @@ theorem pCoreOf_ne_bot_of_le_normalizer (h : Hyp331 G T M L D) {Y Y' : Subgroup 
       (CFSG.Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T (h.DN hd)) z).mp hz
   have hDb : ∀ d ∈ D, d * b * d⁻¹ = b := by
     intro d hd
-    rcases hZY _ (hDZ d hd b hbZ) (conj_mem_centralizer (hDY hd) hbY) with h1 | h1
+    rcases hZY _ (hDZ d hd b hbZ) (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hDY hd) hbY) with h1 | h1
     · exact absurd ((conj_eq_one_iff).mp h1) hb1
     · exact h1
   have hconj : ∀ (x : G) (n : ℕ), x * a * x⁻¹ = a → x ^ n * a * (x ^ n)⁻¹ = a := by
@@ -307,7 +295,7 @@ theorem pCoreOf_ne_bot_of_le_normalizer (h : Hyp331 G T M L D) {Y Y' : Subgroup 
     · have hxa : x * a * x⁻¹ = a := by
         have := Subgroup.mem_centralizer_singleton_iff.mp (hX hx)
         rw [this, mul_inv_cancel_right]
-      refine OperatorJH.mem_normalizer_of_conj_mem_of fun y hy => ?_
+      refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [← conj_zpow, hxa]
       exact Subgroup.zpow_mem_zpowers a n

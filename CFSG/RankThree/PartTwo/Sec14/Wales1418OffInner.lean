@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.RankThree.PartTwo.Sec14.Ronan1422IQBUnique
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,13 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem relIndex_sup_eq {H N : Subgroup G} (h : H ≤ Subgroup.normalizer (N : Set G)) :
-    N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
 
 private theorem eq_one_of_dvd_odd_of_dvd_two_pow {d m n : ℕ} (hm : d ∣ m) (hm2 : ¬ 2 ∣ m)
     (hn : d ∣ 2 ^ n) : d = 1 := by
@@ -44,7 +39,7 @@ private theorem le_of_isPGroup_two_of_relIndex {M Q P : Subgroup G} (hQM : Q ≤
   have h1 : Q.relIndex (P ⊔ Q) ∣ Q.relIndex M :=
     ⟨_, (Subgroup.relIndex_mul_relIndex Q (P ⊔ Q) M le_sup_right (sup_le hPM hQM)).symm⟩
   have h2 : Q.relIndex (P ⊔ Q) ∣ 2 ^ k := by
-    rw [relIndex_sup_eq (hPM.trans hMQ), ← hk]
+    rw [relIndex_sup_right_of_le_normalizer (hPM.trans hMQ), ← hk]
     exact Subgroup.relIndex_dvd_card Q P
   exact le_sup_left.trans (Subgroup.relIndex_eq_one.mp (eq_one_of_dvd_odd_of_dvd_two_pow h1 hQ h2))
 
@@ -75,8 +70,8 @@ omit [Finite G] in
 private theorem relIndex_dvd_card_of_le_sup {K R C : Subgroup G}
     (hKC : K ≤ Subgroup.normalizer (C : Set G)) (hRC : R ≤ Subgroup.normalizer (C : Set G))
     (hRKC : R ≤ K ⊔ C) : C.relIndex ((R ⊔ C) ⊓ K) ∣ Nat.card R := by
-  rw [← relIndex_sup_eq (inf_le_right.trans hKC), inf_sup_eq_of_le_sup hKC hRKC,
-    relIndex_sup_eq hRC]
+  rw [← relIndex_sup_right_of_le_normalizer (inf_le_right.trans hKC), inf_sup_eq_of_le_sup hKC hRKC,
+    relIndex_sup_right_of_le_normalizer hRC]
   exact Subgroup.relIndex_dvd_card C R
 
 theorem thetaQuotCentralizer_le_normalizer_of_theta_le {K Q : Subgroup G}
@@ -90,10 +85,10 @@ theorem not_three_dvd_card_sup_theta {K S : Subgroup G} (hS : IsPGroup 2 S) (hSK
     ¬ 3 ∣ Nat.card (S ⊔ inSubgroup (aschbacherSolvableCore 3) K : Subgroup G) := by
   have hc := Subgroup.relIndex_mul_card (inSubgroup (aschbacherSolvableCore 3) K)
     (S ⊔ inSubgroup (aschbacherSolvableCore 3) K)
-  rw [inf_of_le_left le_sup_right, relIndex_sup_eq (hSK.trans (le_normalizer_theta K))] at hc
+  rw [inf_of_le_left le_sup_right, relIndex_sup_right_of_le_normalizer (hSK.trans (le_normalizer_theta K))] at hc
   rw [← hc]
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS
-  refine Nat.prime_three.not_dvd_mul (fun h => ?_) (theta_solvable_and_not_dvd K).2
+  refine Nat.prime_three.not_dvd_mul (fun h => ?_) (Item422Proof.inSubgroup_theta_solvable_coprime K).2
   have h2 : 3 ∣ 2 ^ k := hk ▸ h.trans (Subgroup.relIndex_dvd_card _ S)
   exact absurd (Nat.prime_three.dvd_of_dvd_pow h2) (by norm_num)
 

@@ -230,3 +230,12 @@ set_option compiler.extract_closed false
 @[expose] def chkCand (j : Nat) : Bool := chkCandOK tvTabs uaPts wtArr j
 
 end CFSG.SmithE
+
+end
+
+namespace CFSG.SmithE.K
+
+public theorem cd_xorSel_cons (b : Nat) (bs : List Nat) (m : Nat) :
+    xorSel (b :: bs) m = (if m % 2 = 1 then b else 0) ^^^ xorSel bs (m / 2) := rfl
+
+end CFSG.SmithE.K

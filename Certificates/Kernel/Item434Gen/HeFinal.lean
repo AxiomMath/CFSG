@@ -21,8 +21,6 @@ open CFSG.KC.Item434Gen CFSG.Sporadic.HeldB CFSG.RankThree.PartTwo.Sec4.Item434S
 theorem kBind : (Nat.beq (CertificateChecks.KernelLC.HeFix.HG.F 0) (HV 0) &&
     Nat.beq (CertificateChecks.KernelLC.HeFix.HG.F 1) (HV 2)) = true := by quickRfl
 
-theorem kSz : szOK 8330 14 = true := by quickRfl
-
 theorem gen_eq : heGen 0 = unpack 8330 14 (HV 0) ∧ heGen 1 = unpack 8330 14 (HV 2) := by
   have h := kBind
   rw [Bool.and_eq_true] at h
@@ -31,7 +29,7 @@ theorem gen_eq : heGen 0 = unpack 8330 14 (HV 0) ∧ heGen 1 = unpack 8330 14 (H
   · rw [CertificateChecks.KernelLC.HeFix.heGen_eq (k := 1) (by decide), Nat.eq_of_beq_eq_true h.2]
 
 theorem heCheck_true : heCheck = true := by
-  have hw := kSz
+  have hw := KernelHeLoc.Seven.dihSz
   obtain ⟨xp, xi⟩ := (by simpa only [Bool.and_eq_true] using kXI :
     permOK 8330 14 (mask 14) (8330 * 14) (HV 4) (HV 5) = true ∧
       permOK 8330 14 (mask 14) (8330 * 14) (HV 5) (HV 4) = true)

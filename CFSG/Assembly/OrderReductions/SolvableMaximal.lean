@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.OrderReductions.StrongEmbeddingInheritance
 public import CFSG.Assembly.OrderReductions.OddKernelInvolutions
 public import CFSG.Assembly.OrderReductions.PrimeRegular
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -332,7 +334,7 @@ theorem maximal_pair_intersection {group : Type*} [Group group] [Finite group]
     exact outside_mem mem_preimage
   have image_mem : outside_image.val ∈ image.map (MulAut.conj (projection conjugator)).toMonoidHom := by
     have contains := Subgroup.mem_map_of_mem projection mem_conjugate
-    rwa [CFSG.OrderReductions.StrongEmbeddingInheritance.map_conjugate] at contains
+    rwa [Timmesfeld.RankOne.map_map_conj] at contains
   have identity := core_free_pair_intersection image
     (CFSG.OrderReductions.StrongEmbeddingInheritance.surjective_odd_kernel_stronglyEmbedded projection
       (QuotientGroup.mk'_surjective _) subgroup strong kernel_le odd_kernel)
@@ -347,8 +349,8 @@ theorem maximal_pair_intersection {group : Type*} [Group group] [Finite group]
     exact iInf_le _ conjugator
   · rw [CFSG.OrderReductions.StrongEmbeddingInheritance.map_inf_of_ker_le projection _ _ kernel_le,
       CFSG.OrderReductions.StrongEmbeddingInheritance.map_inf_of_ker_le projection _ _ kernel_le,
-      CFSG.OrderReductions.StrongEmbeddingInheritance.map_conjugate,
-      CFSG.OrderReductions.StrongEmbeddingInheritance.map_conjugate]
+      Timmesfeld.RankOne.map_map_conj,
+      Timmesfeld.RankOne.map_map_conj]
     exact identity
 
 end CFSG.OrderReductions.SolvableMaximal

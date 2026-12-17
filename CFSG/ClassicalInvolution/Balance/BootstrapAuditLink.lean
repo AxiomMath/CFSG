@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationField
 public import CFSG.ClassicalInvolution.Generic.Generation.DeltaClosureLink
 import CFSG.ClassicalInvolution.Balance.PassTwoModelFacts
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,28 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {A : Subgroup G} {S : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem range_inf_range_le_center {X : Type} [Group X] {Φ : Set (Subgroup X)}
-    (D : LieSystemData p f X Φ) {i j : Fin D.card} (h : i ≠ j) :
-    (D.hom i).range ⊓ (D.hom j).range ≤ Subgroup.center X := by
-  rintro x ⟨hxi, hxj⟩
-  have key : ∀ k, (D.hom k).range ≤ Subgroup.centralizer ({x} : Set X) := by
-    intro k y hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    obtain ⟨u, rfl⟩ := hy
-    by_cases hki : k = i
-    · subst hki
-      obtain ⟨v, hv⟩ := hxj
-      rw [← hv]
-      exact D.commute k j h u v
-    · obtain ⟨v, hv⟩ := hxi
-      rw [← hv]
-      exact D.commute k i hki u v
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : g ∈ (⨆ k, (D.hom k).range : Subgroup X) := by rw [D.generate]; trivial
-  exact Subgroup.mem_centralizer_singleton_iff.mp ((iSup_le key) hg)
 
 omit [Finite G] in
 theorem singleClassComponents_of_tags {X : Type} [Group X] {Φ : Set (Subgroup X)}
@@ -140,7 +120,7 @@ theorem involutionLink_of_inCommonComponent (hL : LocalHypotheses p f Ω A) {a :
     le_centralizingLayer (conjSub_mem_centralizingMembers hΩ hwC hMmem)
   have hU := mul_mem_oddCoreIn_of_modOddIn_eq hodd hK'z' hK'' (le_centralizingLayer hK'mem)
     hK''Y hmod
-  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (sq_eq_one hK'') (sq_eq_one hK'z')
+  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (RouteD.mul_self_of_isClassicalMember hK'') (RouteD.mul_self_of_isClassicalMember hK'z')
     (odd_card_oddCoreIn _) hU
   have hoY : o ∈ centralizingLayer Ω {a} := oddCoreIn_le _ ho
   refine ⟨K', hK'S, z', hz'A, hK'z', w⁻¹ * o⁻¹, mul_mem (inv_mem hwY) (inv_mem hoY), ?_⟩

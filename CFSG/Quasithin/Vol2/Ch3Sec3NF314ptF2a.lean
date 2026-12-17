@@ -3,6 +3,10 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.Quasithin.H13.NF314pt
 
 open CFSG.Open
 open scoped commutatorElement
-
-theorem f2_normal_subgroupOf {G : Type} [Group G] {H N : Subgroup G}
-    (hN : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) : (N.subgroupOf H).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have := hN (g : G) g.2 (n : G) hn
-  simpa using this
 
 theorem f2_comm_iff {G : Type} [Group G] {H N : Subgroup G} [(N.subgroupOf H).Normal]
     (hN : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) (u v : ↥H) :
@@ -38,10 +35,6 @@ theorem f2_comm_iff {G : Type} [Group G] {H N : Subgroup G} [(N.subgroupOf H).No
       convert h1 using 1
       group
     simpa using N.inv_mem h2
-
-theorem f2_mk_eq_one {G : Type} [Group G] {H N : Subgroup G} [(N.subgroupOf H).Normal]
-    (u : ↥H) : QuotientGroup.mk' (N.subgroupOf H) u = (1 : ↥H ⧸ N.subgroupOf H) ↔ (u : G) ∈ N := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 theorem f2_zpow_dvd {G : Type} [Group G] {N : Subgroup G} {x : G} {q : ℕ} (hq : q.Prime)
     (hq2 : q ≠ 2) (hox : orderOf x = q) (hN2 : IsPGroup 2 N) {i : ℤ} (hi : x ^ i ∈ N) :
@@ -71,12 +64,6 @@ theorem f2_not_dvd_card {G : Type} [Group G] [Finite G] {H N : Subgroup G} (hNH 
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv, hn]
   intro h
   exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow h))
-
-theorem f2_card_mult_zmod (q : ℕ) [NeZero q] : Nat.card (Multiplicative (ZMod q)) = q := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-
-theorem f2_mult_zmod_pow (q : ℕ) [NeZero q] (m : Multiplicative (ZMod q)) : m ^ q = 1 := by
-  rw [← toAdd_eq_zero, toAdd_pow, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 theorem f2_exists_zmod_hom {Q : Type} [Group Q] (q : ℕ) [NeZero q] (X : Q) (hX : X ^ q = 1) :
     ∃ f : Multiplicative (ZMod q) →* Q,
@@ -159,7 +146,7 @@ theorem f2_indep {G : Type} [Group G] {H N A B C : Subgroup G} (_hNH : N ≤ H)
     ∀ a b c : ℕ, x ^ a * y ^ b * w ^ c ∈ N → q ∣ a ∧ q ∣ b ∧ q ∣ c := by
   have hfact : Fact q.Prime := ⟨hq⟩
   have : NeZero q := ⟨hq.ne_zero⟩
-  have hNn : (N.subgroupOf H).Normal := f2_normal_subgroupOf hN
+  have hNn : (N.subgroupOf H).Normal := normal_subgroupOf_of_conj hN
   intro a b c habc
   obtain ⟨x₁, hx₁⟩ : ∃ x₁ : ↥H, (x₁ : G) = x := ⟨⟨x, hAH hx⟩, rfl⟩
   obtain ⟨y₁, hy₁⟩ : ∃ y₁ : ↥H, (y₁ : G) = y := ⟨⟨y, hBH hy⟩, rfl⟩
@@ -250,7 +237,7 @@ theorem f2_pRank_ge_three {G : Type} [Group G] [Finite G] {H N : Subgroup G} (hN
     3 ≤ CFSG.Open.pRank q H := by
   have hfact : Fact q.Prime := ⟨hq⟩
   have : NeZero q := ⟨hq.ne_zero⟩
-  have hNn : (N.subgroupOf H).Normal := f2_normal_subgroupOf hN
+  have hNn : (N.subgroupOf H).Normal := normal_subgroupOf_of_conj hN
   obtain ⟨x₁, hx₁⟩ : ∃ x₁ : ↥H, (x₁ : G) = x := ⟨⟨x, hx⟩, rfl⟩
   obtain ⟨y₁, hy₁⟩ : ∃ y₁ : ↥H, (y₁ : G) = y := ⟨⟨y, hy⟩, rfl⟩
   obtain ⟨w₁, hw₁⟩ : ∃ w₁ : ↥H, (w₁ : G) = w := ⟨⟨w, hw⟩, rfl⟩
@@ -304,7 +291,7 @@ theorem f2_pRank_ge_three {G : Type} [Group G] [Finite G] {H N : Subgroup G} (hN
   have hpowA : ∀ a : (Multiplicative (ZMod q) × Multiplicative (ZMod q)) ×
       Multiplicative (ZMod q), a ^ q = 1 := by
     rintro ⟨⟨a1, a2⟩, a3⟩
-    simp [Prod.ext_iff, f2_mult_zmod_pow q]
+    simp [Prod.ext_iff, pow_prime_eq_one_multiplicative q]
   have hinj : Function.Injective ((f1.noncommCoprod f2 h12).noncommCoprod f3 h123) := by
     rw [injective_iff_map_eq_one]
     intro a h

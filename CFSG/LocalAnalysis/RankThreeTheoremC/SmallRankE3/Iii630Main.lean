@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Delta
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Iii630Facts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Iii630Group
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,20 +60,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem r10a31_norm_C {F : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (F : Set G)) (hc : c ∈ centralizer (F : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (F : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro h hh
-  have hk : n⁻¹ * h * n ∈ F := by
-    have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) h).mp hh
-    rwa [inv_inv] at h1
-  have hck := hc _ hk
-  calc h * (n * c * n⁻¹) = n * ((n⁻¹ * h * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * h * n)) * n⁻¹ := by rw [hck]
-    _ = n * c * n⁻¹ * h := by group
-
-omit [Finite G] in
 private theorem r10a31_pow_eq_one {r : ℕ} {g : G} (hP : IsPGroup r (zpowers g)) :
     ∃ e : ℕ, g ^ (r ^ e) = 1 := by
   obtain ⟨e, he⟩ := hP ⟨g, Subgroup.mem_zpowers g⟩
@@ -79,49 +71,11 @@ private theorem r10a31_pow_eq_one_of_mem {V : Subgroup G} {r : ℕ} (hV : IsPGro
   obtain ⟨e, he⟩ := hV ⟨u, hu⟩
   exact ⟨e, by simpa using congrArg Subtype.val he⟩
 
-private theorem r10a31_coprime_six {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) :
-    Nat.Coprime r 6 := by
-  have h2 : Nat.Coprime r 2 := (Nat.coprime_primes hr Nat.prime_two).mpr hr2
-  have h3 : Nat.Coprime r 3 := (Nat.coprime_primes hr Nat.prime_three).mpr hr3
-  exact Nat.Coprime.mul_right h2 h3
-
 omit [Finite G] in
 private theorem r10a31_orderOf_coprime {g : G} {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hr3 : r ≠ 3) (hg : g ^ (r ^ e) = 1) : Nat.Coprime (orderOf g) 6 :=
   Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hg)
-    (Nat.Coprime.pow_left e (r10a31_coprime_six hr hr2 hr3))
-
-private theorem r10a31_not_three_dvd {n : ℕ} (h : Nat.Coprime n 6) : ¬ 3 ∣ n := by
-  have h3 : Nat.Coprime n 3 := Nat.Coprime.coprime_dvd_right (by norm_num) h
-  exact (Nat.prime_three.coprime_iff_not_dvd).mp h3.symm
-
-omit [Finite G] in
-private theorem r10a31_orderOf_conj (b h : G) : orderOf (b * h * b⁻¹) = orderOf h := by
-  have := MulEquiv.orderOf_eq (MulAut.conj b) h
-  simpa only [MulAut.conj_apply] using this
-
-omit [Finite G] in
-private theorem r10a31_normalizer_zpowers {u b : G} (hb : Commute b u) :
-    b ∈ normalizer (zpowers u : Set G) := by
-  have key : ∀ c : G, Commute c u → ∀ k : ℤ, c * u ^ k * c⁻¹ = u ^ k := by
-    intro c hc k
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (hc.zpow_right k).eq
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [← hk, key b hb k]
-    exact Subgroup.zpow_mem_zpowers u k
-  · intro hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have h2 : b⁻¹ * (b * h * b⁻¹) * b⁻¹⁻¹ = u ^ k := by
-      rw [← hk]
-      exact key b⁻¹ hb.inv_left k
-    have h3 : h = b⁻¹ * (b * h * b⁻¹) * b⁻¹⁻¹ := by group
-    rw [h3, h2]
-    exact Subgroup.zpow_mem_zpowers u k
+    (Nat.Coprime.pow_left e (s16e_sig_coprime_six hr hr2 hr3))
 
 private theorem r10a31_threeComplement {M S₀ : Subgroup G} {x z : G}
     (hx1 : x ≠ 1) (hx3 : x ^ 3 = 1) (hz3 : z ^ 3 = 1) (hxz : x * z = z * x)
@@ -186,7 +140,7 @@ private theorem r10a31_threeComplement {M S₀ : Subgroup G} {x z : G}
         ¬ 3 ∣ orderOf (b * h * b⁻¹)) := by
     intro b hb h hh
     refine ⟨hnorm b hb h hh.1, ?_⟩
-    rw [r10a31_orderOf_conj]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hh.2
   have hnW : ∀ b ∈ M ⊓ centralizer ({x} : Set G), b ∈ normalizer (W : Set G) := by
     intro b hb
@@ -253,7 +207,7 @@ private theorem r10a31_reduce {M F S₀ : Subgroup G} {x z y : G} {r : ℕ}
   obtain ⟨e, he⟩ := r10a31_pow_eq_one hg₂P
   have hmod : m ^ (r ^ e) ∈ centralizer (F : Set G) := by
     obtain ⟨c', hc', hpow⟩ := exists_pow_inv_mul_eq (Subgroup.centralizer_le_normalizer
-      (F : Set G)) (fun n hn c₁ hc₁ => r10a31_norm_C hn hc₁) hc hg₂N (r ^ e)
+      (F : Set G)) (fun n hn c₁ hc₁ => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc₁) hc hg₂N (r ^ e)
     rw [← hm, he, mul_one] at hpow
     rw [hpow]
     exact hc'
@@ -272,7 +226,7 @@ private theorem r10a31_reduce {M F S₀ : Subgroup G} {x z y : G} {r : ℕ}
     Subgroup.mem_inf.mpr ⟨hm'Y, hS0 m' hm'Y hcop⟩
   obtain ⟨W, hWmem, hW3, hBW⟩ :=
     r10a31_threeComplement hx1 hx3 hz3 hxz hxM hBM hCxB hS0N hxS0 hzS0
-  have hm'W : m' ∈ W := (hWmem m').mpr ⟨hm'W0, r10a31_not_three_dvd hcop⟩
+  have hm'W : m' ∈ W := (hWmem m').mpr ⟨hm'W0, k1Core_not_three_dvd hcop⟩
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨V, hVW, hVr, hBV, w, hwW, hwV⟩ :=
     exists_invariant_sylow_conj hNB.isPGroup hBW hW3 hm'W hiP
@@ -284,7 +238,7 @@ private theorem r10a31_reduce {M F S₀ : Subgroup G} {x z y : G} {r : ℕ}
   have hm''C : m'' ∉ centralizer (F : Set G) := by
     intro h
     apply hiC
-    have h1 := r10a31_norm_C hwN h
+    have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hwN h
     have h2 : w * m'' * w⁻¹ = m' := by
       rw [hm'']
       group
@@ -323,7 +277,7 @@ private theorem r10a31_case_f {M F V : Subgroup G} {x z m : G} {f : ℕ}
     have : Fact f.Prime := ⟨hfp⟩
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hVf
     rw [hn]
-    exact Nat.Coprime.pow_left n (r10a31_coprime_six hfp (by omega) (by omega))
+    exact Nat.Coprime.pow_left n (s16e_sig_coprime_six hfp (by omega) (by omega))
   exact false_of_fixed_vector hP65 hFM (le_trans hVY inf_le_left) hV1 hcop hBV haF ha1 hfix
 
 private theorem r10a31_case_ne {M F V : Subgroup G} {x z m a : G} {f r : ℕ}
@@ -368,8 +322,8 @@ private theorem r10a31_case_ne {M F V : Subgroup G} {x z m a : G} {f r : ℕ}
   have hcx : Commute x u := hxu
   have hcz : Commute z u := hzu
   have hBu : zpowers x ⊔ zpowers z ≤ normalizer ((zpowers u : Subgroup G) : Set G) :=
-    sup_le (Subgroup.zpowers_le.mpr (r10a31_normalizer_zpowers hcx))
-      (Subgroup.zpowers_le.mpr (r10a31_normalizer_zpowers hcz))
+    sup_le (Subgroup.zpowers_le.mpr (f13_mem_normalizer_zpowers hcx))
+      (Subgroup.zpowers_le.mpr (f13_mem_normalizer_zpowers hcz))
   have hV₀M : zpowers u ≤ M := Subgroup.zpowers_le.mpr huY.1
   have hV₀1 : zpowers u ≠ ⊥ := fun h => hu1 (Subgroup.zpowers_eq_bot.mp h)
   have hcop₀ : Nat.Coprime (Nat.card (zpowers u)) 6 := by

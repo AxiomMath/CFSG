@@ -13,23 +13,20 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.Root
 
 variable {A : Type*} [CommRing A]
 
-theorem dim_F4 : dim .F4 = 52 :=
-  rfl
-
 @[expose] def lab (p : Fin 52) : Label .F4 :=
-  posLabel p (by rw [dim_F4]; exact p.2)
+  posLabel p (by rw [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4]; exact p.2)
 
 theorem lab_bijective : Function.Bijective lab :=
   ⟨fun p q h => Fin.ext (posLabel_injective _ _ h), fun b => by
     obtain ⟨p, hp, rfl⟩ := posLabel_surjective b
-    exact ⟨⟨p, by rwa [dim_F4] at hp⟩, rfl⟩⟩
+    exact ⟨⟨p, by rwa [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4] at hp⟩, rfl⟩⟩
 
 @[expose] def labEquiv : Fin 52 ≃ Label .F4 :=
   Equiv.ofBijective lab lab_bijective
 
 theorem posVec_eq_single_lab (p : Fin 52) :
     posVec .F4 A p = Finsupp.single (labEquiv p) 1 :=
-  posVec_eq_single (by rw [dim_F4]; exact p.2)
+  posVec_eq_single (by rw [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4]; exact p.2)
 
 @[expose] def nodeF (i : Fin 4) : Fin Tag.F4.rank :=
   ⟨i, i.2⟩
@@ -46,7 +43,7 @@ theorem adOp_posVec (g h : Matrix (Fin 26) (Fin 26) A) (s : Fin 52) :
 
 theorem rootModule_ext {f f' : Module.End A (RootModule .F4 A)}
     (h : ∀ s : Fin 52, f (posVec .F4 A s) = f' (posVec .F4 A s)) : f = f' :=
-  ext_posVec fun p hp => h ⟨p, by rwa [dim_F4] at hp⟩
+  ext_posVec fun p hp => h ⟨p, by rwa [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4] at hp⟩
 
 theorem sum_coord_bMatR_smul (s : Fin 52) :
     ∑ u : Fin 52, coord u (bMatR A s) • posVec .F4 A u = posVec .F4 A s := by
@@ -71,7 +68,7 @@ theorem sum_coord_combR_smul {v : List (ℕ × ℤ)} (hv : ValidVec .F4 v) :
   | cons x v ih =>
     have hx : x.1 < 52 := by
       have := hv x (List.mem_cons_self ..)
-      rwa [dim_F4] at this
+      rwa [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4] at this
     rw [vecOf_cons, ← ih fun y hy => hv y (List.mem_cons_of_mem _ hy)]
     simp only [combR, List.map_cons, List.sum_cons, coord_add, coord_smul, add_smul,
       Finset.sum_add_distrib, ← smul_smul, ← Finset.smul_sum]
@@ -95,7 +92,7 @@ theorem combR_mem_spanW {v : List (ℕ × ℤ)} (hv : ValidVec .F4 v) : combR A 
   | cons x v ih =>
     have hx : x.1 < 52 := by
       have := hv x (List.mem_cons_self ..)
-      rwa [dim_F4] at this
+      rwa [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4] at this
     rw [combR, List.map_cons, List.sum_cons]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (bMatR_mem_spanW hx))
       (ih fun y hy => hv y (List.mem_cons_of_mem _ hy))
@@ -225,7 +222,7 @@ theorem validVec_colOf (k : Fin 4 ⊕ Fin 4) (j : ℕ) (hj : j ∈ [1, 2, 3]) (s
     ValidVec .F4 (colOf (entries .F4 (genRoot k) j) s) := by
   have hlt : genRoot k < Tag.F4.rootCertificate.roots.length := by
     rcases k with i | i <;> fin_cases i <;> decide
-  exact (validEntries_of_validB (validB_of_allValid f4_allValid hlt hj)).colOf s
+  exact (validEntries_of_validB (validB_of_allValid CertificateChecks.Batch71.f4_allValid hlt hj)).colOf s
 
 theorem conj_rootPoint_inSpan (k : Fin 4 ⊕ Fin 4) (t : A) (s : Fin 52) :
     InSpan (rootPointMat k t * bMatR A s * rootPointMat k (-t)) := by
@@ -262,7 +259,7 @@ theorem adConj_rootPoint_inl (i : Fin 4) (t : A) :
     adConj (rootPoint (.inl i) t) = xOp .F4 A (nodeF i) t := by
   refine rootModule_ext fun s => ?_
   rw [adConj_rootPoint_posVec, xOp_eq_sum_xCoeff]
-  have hs : (s : ℕ) < dim .F4 := by rw [dim_F4]; exact s.2
+  have hs : (s : ℕ) < dim .F4 := by rw [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4]; exact s.2
   have hx : ∀ j, 1 ≤ j → j ≤ 3 → xCoeff .F4 A (nodeF i) j (posVec .F4 A s) =
       vecOf .F4 A (colOf (entries .F4 (genRoot (.inl i)) j) s) := fun j h1 h3 => by
     rw [← entriesOp_eq_xCoeff (simpleRow_spec (simpleRow_F4 i) h1 h3).1, entriesOp_posVec _ hs]
@@ -276,7 +273,7 @@ theorem adConj_rootPoint_inr (i : Fin 4) (t : A) :
     adConj (rootPoint (.inr i) t) = yOp .F4 A (nodeF i) t := by
   refine rootModule_ext fun s => ?_
   rw [adConj_rootPoint_posVec, yOp_eq_sum_yCoeff]
-  have hs : (s : ℕ) < dim .F4 := by rw [dim_F4]; exact s.2
+  have hs : (s : ℕ) < dim .F4 := by rw [StandardType.F4ExplicitPos.CenterCheckFast.dim_F4]; exact s.2
   have hy : ∀ j, 1 ≤ j → j ≤ 3 → yCoeff .F4 A (nodeF i) j (posVec .F4 A s) =
       vecOf .F4 A (colOf (entries .F4 (genRoot (.inr i)) j) s) := fun j h1 h3 => by
     rw [← entriesOp_eq_yCoeff (simpleRow_spec (simpleRow_F4 i) h1 h3).2, entriesOp_posVec _ hs]

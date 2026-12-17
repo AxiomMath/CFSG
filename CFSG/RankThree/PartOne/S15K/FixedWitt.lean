@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 

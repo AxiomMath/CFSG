@@ -66,14 +66,6 @@ section Comm
 
 variable {W : Type*} [CommGroup W]
 
-theorem comm_mem_commV {X : Subgroup (MulAut W)} {g : MulAut W} (hg : g ∈ X) (w : W) :
-    g w * w⁻¹ ∈ commV X :=
-  Subgroup.subset_closure ⟨g, hg, w, rfl⟩
-
-theorem map_mem_commV {X : Subgroup (MulAut W)} {g : MulAut W} (hg : g ∈ X) {v : W}
-    (hv : v ∈ commV X) : g v ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hg hv
-
 theorem cocycle_id (a b w : W) : b * w⁻¹ = (a * w⁻¹) * (b * a⁻¹) := by
   apply Additive.ofMul.injective
   simp only [ofMul_mul, ofMul_inv]
@@ -120,7 +112,7 @@ theorem index_le_of_realizes (hW2 : ∀ w : W, w ^ 2 = 1) {Gm : Subgroup (MulAut
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
     exact Nat.pow_le_pow_right (by norm_num) (hH1 ρ hModel)
   let c : W → (D.Gam → Additive ↥V) := fun w γ =>
-    Additive.ofMul ⟨r γ w * w⁻¹, hcV (comm_mem_commV (π γ).2 w)⟩
+    Additive.ofMul ⟨r γ w * w⁻¹, hcV (AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 w)⟩
   have hcw : ∀ w γ, ((Additive.toMul (c w γ) : ↥V) : W) = r γ w * w⁻¹ := fun _ _ => rfl
   have hc : ∀ w, c w ∈ Z1 ρ := by
     intro w γ δ

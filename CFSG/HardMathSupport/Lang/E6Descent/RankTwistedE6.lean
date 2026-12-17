@@ -4,6 +4,7 @@ public import CFSG.RankThree.Classical2.TwistedE6Phi3Torus
 public import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 public import CFSG.RankThree.PartOne.SLB4A.ClassTwistedE6
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 set_option linter.unusedSectionVars false
 
@@ -49,7 +50,7 @@ theorem conj_twistE6_rootDiagUnit_of_cube {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) 
       rootChar b (permLattice e6Rho v) ^ q := by
     rw [CFSG.RankThree.Chevalley.rootChar_pow_tuple, ← rootChar_permLattice,
       CFSG.RankThree.Classical2.e6Rho_symm]
-  rw [twE6W0_smul, rootChar_neg', hchar]
+  rw [twE6W0_smul, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hchar]
   have hz3 : rootChar b (permLattice e6Rho v) ^ 3 = 1 := by
     have h1 : b ^ 3 = 1 := funext fun i => hb i
     rw [← CFSG.RankThree.Chevalley.rootChar_pow_tuple, h1]
@@ -140,9 +141,6 @@ theorem exists_elemAbelian_three_pow_six_twistedFixed [IsAlgClosed Ω] {ℓ f : 
 
 end Lang
 
-
-theorem isElemAbelian_mono {M : Type*} [Group M] {X E : Subgroup M} (hXE : X ≤ E)
-    (hE : IsElemAbelian 3 E) : IsElemAbelian 3 X := CFSG.Open.IsElemAbelian.mono hE hXE
 
 theorem exists_elemAbelian_of_injective_hom {A M : Type*} [Group A] [Group M] (f : A →* M)
     (hf : Function.Injective f) {X : Subgroup M} (hXf : X ≤ f.range) (hX : IsElemAbelian 3 X) :

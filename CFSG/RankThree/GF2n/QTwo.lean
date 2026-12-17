@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.NormalizedElementarySubgroup
 import CFSG.Permutation.FiveTransitive.AbelianTwoCyclic
 public import CFSG.Open.GLADefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,13 +17,6 @@ namespace CFSG.RankThree.GF2n
 open CFSG
 
 variable {G : Type} [Group G]
-
-theorem eq_of_mem_of_card_eq_two {B : Subgroup G} (hB : Nat.card B = 2) {a b : G}
-    (ha : a ∈ B) (hb : b ∈ B) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : B)).mp hB
-  have h1 : (⟨a, ha⟩ : B) = y := huniq _ fun h => ha1 (congrArg Subtype.val h)
-  have h2 : (⟨b, hb⟩ : B) = y := huniq _ fun h => hb1 (congrArg Subtype.val h)
-  exact congrArg Subtype.val (h1.trans h2.symm)
 
 variable [Finite G]
 
@@ -49,7 +45,7 @@ theorem exists_eq_centralizer_of_card_eq_two {M B : Subgroup G} (hM : IsMaximalT
       apply hz1
       calc z = c⁻¹ * (c * z * c⁻¹) * c := by group
         _ = 1 := by rw [h]; group
-    have := eq_of_mem_of_card_eq_two hB2 hcz hzB hcz1 hz1
+    have := eq_of_card_two hB2 hcz hzB hcz1 hz1
     calc c * z = c * z * c⁻¹ * c := by group
       _ = z * c := by rw [this]
   have hCN : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (B : Set G) := by
@@ -76,7 +72,7 @@ theorem exists_eq_centralizer_of_card_eq_two {M B : Subgroup G} (hM : IsMaximalT
       rw [← hyx]
       exact hx
   have hloc : IsPLocal 2 (Subgroup.centralizer ({z} : Set G)) :=
-    ⟨B, hBne, PartTwo.Sec5.isPGroup_of_isElemAbelian hBab, le_antisymm hCN hNC⟩
+    ⟨B, hBne, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBab, le_antisymm hCN hNC⟩
   have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := fun m hm => hNC m (hMB hm)
   by_contra hne
   exact hM.2 _ (lt_of_le_of_ne hMC hne) hloc
@@ -90,7 +86,7 @@ theorem glaSymplecticType_of_card_eq_two {M B : Subgroup G} {z : G}
   set Q := inSubgroup (pCore 2) M with hQdef
   have hQ2 : IsPGroup 2 Q := IsPGroup.map (pCore_isPGroup (p := 2) (G := M)) M.subtype
   have hQM : Q ≤ M := Subgroup.map_subtype_le _
-  have hMQ : M ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_map_subtype M (pCore 2 M)
+  have hMQ : M ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_map_subtype' M (pCore 2 M)
   have hz2 : z ^ 2 = 1 := hB.prop.2.2.2 z (hBz ▸ Subgroup.mem_zpowers z)
   refine ⟨hQ2, fun A hAchar hAc => ?_⟩
   set AG : Subgroup G := A.map Q.subtype with hAGdef
@@ -104,7 +100,7 @@ theorem glaSymplecticType_of_card_eq_two {M B : Subgroup G} {z : G}
     have := congrArg (fun t : A => ((t : Q) : G)) (hAc.is_comm.comm ⟨x', hx'⟩ ⟨y', hy'⟩)
     simpa using this
   have hMA : M ≤ Subgroup.normalizer (AG : Set G) := fun m hm =>
-    mem_normalizer_map_subtype_of_characteristic (hMQ hm) A
+    Monster.Existence.StdOdd.mem_normalizer_map_characteristic (hMQ hm) A
   set E := RankThree.PartTwo.Source.omegaSubgroup AG hAGc 2 with hEdef
   have hEab : Assembly.IsElemAbelian 2 E := by
     refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => hx.2⟩
@@ -122,7 +118,7 @@ theorem glaSymplecticType_of_card_eq_two {M B : Subgroup G} {z : G}
       obtain ⟨hW, -⟩ := PartTwo.Sec5.isElemAbelian_sup_zpowers hEab hzE hz2 hcomm
       have hWM : E ⊔ Subgroup.zpowers z ≤ M := sup_le hEM (hBz ▸ hB.prop.1)
       have hMW : M ≤ Subgroup.normalizer ((E ⊔ Subgroup.zpowers z : Subgroup G) : Set G) :=
-        fun m hm => mem_normalizer_sup (hME hm) (hBz ▸ hB.prop.2.1 hm)
+        fun m hm => mem_normalizer_sup' (hME hm) (hBz ▸ hB.prop.2.1 hm)
       exact le_sup_left.trans (hB.le_of_ge ⟨hWM, hMW, hW⟩ (hBz ▸ le_sup_right))
   let _ : CommGroup A := IsMulCommutative.instCommGroup
   refine FiveTransitive.AbelianTwoCyclic.isCyclic_of_square_kernel_card_le_two

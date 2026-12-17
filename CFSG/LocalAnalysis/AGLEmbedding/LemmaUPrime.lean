@@ -10,6 +10,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 public import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPShape
 public import CFSG.LocalAnalysis.WeakClosure81.EightEighteen
 public import CFSG.LocalAnalysis.WeakClosure81.EightNineteenAux
 public import CFSG.LocalAnalysis.WeakClosure81.EightSeventeen
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem wc819p_exists_involution_of_isPGroup_ne_bot {P : Subgroup G} (hP : IsPGroup 2 P)
-    (hne : P ≠ ⊥) : ∃ r ∈ P, r ≠ 1 ∧ r ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.mp (by simpa using hk))
-  have hdvd : 2 ∣ Nat.card P := by
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  have hy' : orderOf (y : G) = 2 := by rw [Subgroup.orderOf_coe, hy]
-  refine ⟨y, y.2, ?_, orderOf_dvd_iff_pow_eq_one.mp (by rw [hy'])⟩
-  intro h1
-  rw [h1, orderOf_one] at hy'
-  omega
 
 @[expose] def W3Claim819' (G : Type) [Group G] [Finite G] : Prop :=
   ∀ {V H T A L K : Subgroup G} {i : ℕ}, Sit813 V H T i A L K →
@@ -55,7 +39,7 @@ theorem Sit813.conjClosure_uGrp_inf_le_centralizer (hin : W3In814 G) {V H T A L 
     intro k hk
     obtain ⟨hkT, hkK⟩ := Subgroup.mem_inf.mp hk
     have h1 : k ∈ normalizer (uGrp V K : Set G) :=
-      mem_normalizer_conjClosure_of_mem_normalizers (V := V) (K := K)
+      mem_normalizer_conjClosure_of_mem_normalizer_A (V := V) (K := K)
         (h.le_normalizer_T hkT) hkK
     have h2 : k ∈ normalizer (centralizer (K : Set G) : Set G) :=
       mem_normalizer_centralizer_of_mem_normalizer_set (K := K) hkK
@@ -104,12 +88,12 @@ theorem Sit813.exists_central_of_claim819' (hin : W3In814 G) {V H T A L K : Subg
     intro hbot
     exact h.eight_eighteen hin (le_bot_iff.mp (hDW.trans (le_of_eq hbot)))
   have hfix : W ⊓ centralizer (T : Set G) ≠ ⊥ :=
-    inf_centralizer_ne_bot_of_two_groups hT2 hW2 (by rw [hW]; exact le_normalizer_conjClosure D T)
+    inf_centralizer_ne_bot_of_two hT2 hW2 (by rw [hW]; exact le_normalizer_conjClosure D T)
       hWne
   have hP2 : IsPGroup 2 ↥(W ⊓ centralizer (T : Set G)) :=
     hW2.to_le (inf_le_left : W ⊓ centralizer (T : Set G) ≤ W)
   obtain ⟨w, hwP, hw1, hw2'⟩ :=
-    wc819p_exists_involution_of_isPGroup_ne_bot hP2 hfix
+    exists_involution_of_ne_bot hP2 hfix
   obtain ⟨hwW, hwT⟩ := Subgroup.mem_inf.mp hwP
   exact ⟨w, hWT hwW, hw1, by rwa [pow_two] at hw2',
     fun t ht => Subgroup.mem_centralizer_iff.mp hwT t ht,

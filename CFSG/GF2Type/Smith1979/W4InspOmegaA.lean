@@ -2,6 +2,12 @@ module
 
 public import CFSG.LargeExtraspecial.S2OrthB1
 public import CFSG.LargeExtraspecial.S2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -15,17 +21,13 @@ open Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S2
 open CFSG.ClassicalGroups.Orthogonal (eichler eichler_mul eichler_conj eichler_add_smul_self
   eichler_apply_self eichler_apply_of_polar_eq_zero eichler_zero_right reflect reflect_conj
   reflect_inv reflect_mul_self reflect_mem_orthogonalGroup reflect_eq_reflection
-  reflect_apply_of_map_eq_one reflect_apply_of_polar_eq_zero)
+  reflect_apply_of_polar_eq_zero)
 
 namespace OmegaA
 
 section Basic
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
-
-theorem mem_perp_bot (v : V) : v ∈ perp q (⊥ : Submodule (ZMod 2) V) := by
-  rw [perp_bot]
-  exact Submodule.mem_top
 
 theorem mem_sup_span_pair_left (F : Submodule (ZMod 2) V) (p p₁ : V) :
     p ∈ F ⊔ Submodule.span (ZMod 2) {p, p₁} :=
@@ -42,27 +44,14 @@ theorem exists_eichler_eq_of_mem_perp {F : Submodule (ZMod 2) V} {p p₁ : V} (h
   conv_lhs => rw [← sub_add_cancel u (polar q u p₁ • p)]
   exact eichler_add_smul_self hp _ _
 
-theorem odd_orderOf_of_pow_three {G : Type*} [Group G] {y : G} (h : y ^ 3 = 1) :
-    Odd (orderOf y) := by
-  have h1 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h <;> rw [h] <;> decide
-
-theorem pow_three_eq_one_of_braid {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b * a = b * a * b) : (a * b) ^ 3 = 1 := by
-  calc (a * b) ^ 3 = (a * b * a) * (b * a * b) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (b * a * b) * (b * a * b) := by rw [hab]
-    _ = b * a * (b * b) * a * b := by simp only [mul_assoc]
-    _ = 1 := by rw [hb, mul_one, mul_assoc b a a, ha, mul_one, hb]
-
 theorem reflect_mul_reflect_pow_three {c c' : V} (hc : q c = 1) (hc' : q c' = 1)
     (hcc' : polar q c c' = 1) : (reflect q c * reflect q c') ^ 3 = 1 := by
   have hc'c : polar q c' c = 1 := by rw [polar_comm]; exact hcc'
-  refine pow_three_eq_one_of_braid (reflect_mul_self q c) (reflect_mul_self q c') ?_
+  refine pow_three_of_braid (reflect_mul_self q c) (reflect_mul_self q c') ?_
   have h1 := reflect_conj (reflect_mem_orthogonalGroup q c) c'
   have h2 := reflect_conj (reflect_mem_orthogonalGroup q c') c
-  rw [reflect_inv, reflect_apply_of_map_eq_one hc, hc'c, one_smul] at h1
-  rw [reflect_inv, reflect_apply_of_map_eq_one hc', hcc', one_smul, add_comm] at h2
+  rw [reflect_inv, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hc, hc'c, one_smul] at h1
+  rw [reflect_inv, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hc', hcc', one_smul, add_comm] at h2
   rw [h1, h2]
 
 end Basic
@@ -115,7 +104,7 @@ theorem eichler_mem_of_singular (hq : q.polarBilin.Nondegenerate) {F : Submodule
   have hK : (F ⊔ Submodule.span (ZMod 2) {p, p₁}) ⊓
       perp q (F ⊔ Submodule.span (ZMod 2) {p, p₁}) = ⊥ :=
     sup_span_pair_inf_perp_eq_bot hF hpF hp₁F hpp₁
-  rcases zmod2_eq_zero_or_eq_one (q u') with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (q u') with h0 | h1
   · exact hH u' hu'K h0
   · have hu'0 : u' ≠ 0 := by
       rintro rfl
@@ -129,7 +118,7 @@ theorem eichler_mem_of_singular (hq : q.polarBilin.Nondegenerate) {F : Submodule
       rw [map_add_eq, h1, hs, hu's]
       decide
     have e : eichler q p u' = eichler q p s * eichler q p (u' + s) := by
-      rw [eichler_mul hps hpus, ← add_assoc, add_comm s u', add_assoc, vec_add_self, add_zero]
+      rw [eichler_mul hps hpus, ← add_assoc, add_comm s u', add_assoc, f2_add_self, add_zero]
     rw [e]
     exact mul_mem (hH s hsK hs) (hH _ (Submodule.add_mem _ hu'K hsK) hq')
 
@@ -196,17 +185,17 @@ theorem eichler_mem_closure_odd_of_map_eq_one (hq : q.polarBilin.Nondegenerate)
   have hρ3 : ρ ^ 3 = 1 := reflect_mul_reflect_pow_three hw hz hwz
   have hρz : ρ z = z + w := by
     rw [hρ, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero (polar_self_eq_zero q z),
-      reflect_apply_of_map_eq_one hw, hzw, one_smul]
+      LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hw, hzw, one_smul]
   set E := eichler q x z with hE
   have hEΩ : E ∈ omegaGroup q hq := eichler_mem_omegaGroup hq x z
   have hEx : E x = x := eichler_apply_self x z
-  have hEinv : E⁻¹ = E := inv_eq_of_mul_eq_one_right (eichler_mul_self hxz)
+  have hEinv : E⁻¹ = E := inv_eq_of_mul_eq_one_right (AS35YR.siegel_mul_self hxz)
   have hEinvx : E⁻¹ x = x := by rw [hEinv]; exact hEx
   have hconj : ρ * E * ρ⁻¹ = eichler q x (z + w) := by rw [hE, eichler_conj hρO, hρx, hρz]
   have hxzw : polar q x (z + w) = 0 := by rw [polar_add_right, hxz, hxw, add_zero]
   have hdecomp : eichler q x w = (E * ρ * E⁻¹) * ρ⁻¹ := by
     calc eichler q x w = E * eichler q x (z + w) := by
-          rw [hE, eichler_mul hxz hxzw, ← add_assoc, vec_add_self, zero_add]
+          rw [hE, eichler_mul hxz hxzw, ← add_assoc, f2_add_self, zero_add]
       _ = E * (ρ * E * ρ⁻¹) := by rw [hconj]
       _ = (E * ρ * E⁻¹) * ρ⁻¹ := by rw [hEinv]; group
   have hmem : ∀ g : V ≃ₗ[ZMod 2] V, g ∈ omegaGroup q hq → g x = x → g ^ 3 = 1 →
@@ -239,7 +228,7 @@ theorem eichler_mem_closure_odd_of_map_eq_zero (hq : q.polarBilin.Nondegenerate)
   have hxw : polar q x w = 0 := mem_perp.mp hwF x hxF
   have hxww₁ : polar q x (w + w₁) = 0 := by rw [polar_add_right, hxw, hxw₁, add_zero]
   have e : eichler q x w = eichler q x w₁ * eichler q x (w + w₁) := by
-    rw [eichler_mul hxw₁ hxww₁, add_comm w w₁, ← add_assoc, vec_add_self, zero_add]
+    rw [eichler_mul hxw₁ hxww₁, add_comm w w₁, ← add_assoc, f2_add_self, zero_add]
   rw [e]
   exact mul_mem (eichler_mem_closure_odd_of_map_eq_one hq hF h3 hxF hw₁F hw₁)
     (eichler_mem_closure_odd_of_map_eq_one hq hF h3 hxF (Submodule.add_mem _ hwF hw₁F) hq₂)
@@ -249,7 +238,7 @@ theorem eichler_mem_closure_odd (hq : q.polarBilin.Nondegenerate) {F : Submodule
     {u : V} (huF : u ∈ perp q F) :
     eichler q x u ∈ Subgroup.closure
       {y : V ≃ₗ[ZMod 2] V | y ∈ omegaGroup q hq ∧ y x = x ∧ Odd (orderOf y)} := by
-  rcases zmod2_eq_zero_or_eq_one (q u) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (q u) with h | h
   · exact eichler_mem_closure_odd_of_map_eq_zero hq hF h3 hxF huF h
   · exact eichler_mem_closure_odd_of_map_eq_one hq hF h3 hxF huF h
 

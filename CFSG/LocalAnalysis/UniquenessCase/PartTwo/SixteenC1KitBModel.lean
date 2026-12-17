@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitBClass
 public import CFSG.Sporadic.Co2Smith.OrbitIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -176,45 +178,6 @@ theorem s16c1b_relIndex_ptCent_conj {W : Type} [CommGroup W] (S : Subgroup (MulA
   rw [hpt]
   exact Subgroup.relIndex_map_map_of_injective (f := c) (ptCent S (h⁻¹ w)) S hc_inj
 
-private theorem s16c1b_map_conj_inv_map_conj {W : Type} [CommGroup W]
-    (H : Subgroup (MulAut W)) (h : MulAut W) :
-    (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj h⁻¹).toMonoidHom = H := by
-  let c : MulAut W →* MulAut W := (MulAut.conj h).toMonoidHom
-  let c' : MulAut W →* MulAut W := (MulAut.conj h⁻¹).toMonoidHom
-  have hc'c : c'.comp c = MonoidHom.id (MulAut W) := by
-    ext x; simp [c, c', MulAut.conj_apply, mul_assoc]
-  rw [Subgroup.map_map H c' c, hc'c, Subgroup.map_id]
-
-private theorem s16c1b_map_conj_map_conj_inv {W : Type} [CommGroup W]
-    (H : Subgroup (MulAut W)) (h : MulAut W) :
-    (H.map (MulAut.conj h⁻¹).toMonoidHom).map (MulAut.conj h).toMonoidHom = H := by
-  let c : MulAut W →* MulAut W := (MulAut.conj h).toMonoidHom
-  let c' : MulAut W →* MulAut W := (MulAut.conj h⁻¹).toMonoidHom
-  have hcc' : c.comp c' = MonoidHom.id (MulAut W) := by
-    ext x; simp [c, c', MulAut.conj_apply, mul_assoc]
-  rw [Subgroup.map_map H c c', hcc', Subgroup.map_id]
-
-private theorem s16c1b_exists_vec (u : V₀) : ∃ n : ℕ, n < 64 ∧ vec n = u := by
-  have h : ∀ u : V₀, ∃ n : Fin 64, vec (n : ℕ) = u := by decide +kernel
-  obtain ⟨n, hn⟩ := h u
-  exact ⟨n, n.isLt, hn⟩
-
-private theorem s16c1b_act_vec {g : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ}
-    (hg : HasCode (g : V₀ →ₗ[ZMod 2] V₀) m) (n : ℕ) :
-    g (vec n) = vec (act m n) := by
-  calc g (vec n) = (LinearMap.toMatrix' (g : V₀ →ₗ[ZMod 2] V₀)).mulVec (vec n) :=
-        (LinearMap.toMatrix'_mulVec _ _).symm
-    _ = (mat m).mulVec (vec n) := by rw [hg]
-    _ = vec (act m n) := (vec_act m n).symm
-
-private theorem s16c1b_vec_inj {a b : ℕ} (ha : a < 64) (hb : b < 64) (h : vec a = vec b) :
-    a = b := by
-  have hall : ∀ a b : Fin 64, vec (a : ℕ) = vec (b : ℕ) → a = b := by decide +kernel
-  have := hall ⟨a, ha⟩ ⟨b, hb⟩ h
-  simpa using congrArg Fin.val this
-
-private theorem s16c1b_vec_zero : vec 0 = (0 : V₀) := by decide +kernel
-
 private theorem s16c1b_nodup_eraseDups {α : Type*} [BEq α] [LawfulBEq α] :
     ∀ l : List α, l.eraseDups.Nodup
   | [] => by simp
@@ -237,7 +200,7 @@ theorem s16c1b_fix_SM {A : Subgroup (MulAut (Multiplicative V₀))}
   intro a ha
   obtain ⟨g, hgA, rfl⟩ := Subgroup.mem_map.mp ha
   obtain ⟨c, hc, hgc⟩ := hgA
-  obtain ⟨n, hn64, hn⟩ := s16c1b_exists_vec (Multiplicative.toAdd w)
+  obtain ⟨n, hn64, hn⟩ := s16c1_exists_vec (Multiplicative.toAdd w)
   have hwn : w = Multiplicative.ofAdd (vec n) := by
     rw [hn]
     simp
@@ -262,7 +225,7 @@ theorem s16c1b_fix_SM {A : Subgroup (MulAut (Multiplicative V₀))}
     have hpts_inj : Function.Injective pts := by
       intro j k hjk
       have h1 : l.get j = l.get k :=
-        s16c1b_vec_inj (hl_lt _ (l.get_mem j)) (hl_lt _ (l.get_mem k))
+        s16c1cE_vec_inj (hl_lt _ (l.get_mem j)) (hl_lt _ (l.get_mem k))
           (Multiplicative.ofAdd.injective hjk)
       exact List.Nodup.get_inj_iff hln |>.mp h1
     have hpts_mem : ∀ j, pts j ∈ MulAction.orbit s16c1b_SM w := by
@@ -275,7 +238,7 @@ theorem s16c1b_fix_SM {A : Subgroup (MulAut (Multiplicative V₀))}
       refine MulAction.mem_orbit_iff.mpr ⟨⟨s16c1b_κ g, ?_⟩, ?_⟩
       · exact Subgroup.mem_map_of_mem s16c1b_κ hgS
       · show s16c1b_κ g w = pts j
-        rw [hwn, s16c1b_κ_apply, s16c1b_act_vec hgcode.1 n, hcn]
+        rw [hwn, s16c1b_κ_apply, GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode hgcode.1 n, hcn]
     have hbound : l.length ≤ 4 := by
       have h1 := CFSG.Sporadic.Co2Smith.le_relIndex_of_orbit (T := s16c1b_SM)
         (F := s16c1b_SM) le_rfl w pts hpts_inj hpts_mem
@@ -288,7 +251,7 @@ theorem s16c1b_fix_SM {A : Subgroup (MulAut (Multiplicative V₀))}
     intro h0
     apply hw
     rw [hwn, h0]
-    simp [s16c1b_vec_zero]
+    simp [s16c1_vec_zero]
   have hcheck : s16c1b_A.all (fun a => a.all fun c => act c n == n) = true := by
     have h := s16c1b_checkOrb_ok
     simp only [s16c1b_checkOrb, List.all_eq_true] at h
@@ -310,7 +273,7 @@ theorem s16c1b_fix_SM {A : Subgroup (MulAut (Multiplicative V₀))}
     exact beq_iff_eq.mp (List.all_eq_true.mp h1 c hc)
   rw [hwn]
   show s16c1b_κ g (Multiplicative.ofAdd (vec n)) = Multiplicative.ofAdd (vec n)
-  rw [s16c1b_κ_apply, s16c1b_act_vec hgc.1 n, hc_fix]
+  rw [s16c1b_κ_apply, GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode hgc.1 n, hc_fix]
 
 theorem s16c1b_a2Fix_model : OmegaA2Fix s16c1b_ΩM := by
   intro S hS A hA hAS w hw h960 hrel
@@ -335,7 +298,7 @@ theorem s16c1b_a2Fix_model : OmegaA2Fix s16c1b_ΩM := by
     (s16c1b_relIndex_ptCent_conj s16c1b_SM h w).symm.trans_le hrel
   have hfix := s16c1b_fix_SM hA' hA'S hw' h960' hrel'
   intro a ha
-  have hAeq : A'.map (MulAut.conj h).toMonoidHom = A := s16c1b_map_conj_map_conj_inv A h
+  have hAeq : A'.map (MulAut.conj h).toMonoidHom = A := w16n_map_conj_inv A h
   have haA' : a ∈ A'.map (MulAut.conj h).toMonoidHom := by rwa [hAeq]
   obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp haA'
   show h (a' (h⁻¹ w)) = w
@@ -436,88 +399,6 @@ private theorem s16c1b_kappa_g2_ne_g1sq :
     simpa [pow_two] using (coded_wordProd [49,3]).mul (coded_wordProd [49,3])
   exact s16c1b_g2_ne_g1sq_code ((h1.eq_iff h2).mp hg)
 
-private theorem s16c1b_closure_pair {G : Type*} [Group G] [Finite G] [DecidableEq G] {a b : G}
-    (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hab : a * b = b * a)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hba : b ≠ a) (hba2 : b ≠ a ^ 2) :
-    IsPGroup 3 (Subgroup.closure ({a, b} : Set G)) ∧
-      ¬ IsCyclic (Subgroup.closure ({a, b} : Set G)) := by
-  let E := Subgroup.closure ({a, b} : Set G)
-  have haE : a ∈ E := Subgroup.subset_closure (by simp)
-  have hbE : b ∈ E := Subgroup.subset_closure (by simp)
-  have hpair : ({a, b} : Set G).Pairwise Commute := by
-    intro x hx y hy hxy
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact absurd rfl hxy
-    · exact hab
-    · exact hab.symm
-    · exact absurd rfl hxy
-  have : IsMulCommutative E := isMulCommutative_closure hpair
-  have hcommE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x :=
-    fun x hx y hy => setLike_mul_comm hx hy
-  have h3 : ∀ x ∈ E, x ^ 3 = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl
-      · exact ha3
-      · exact hb3
-    | one => simp
-    | mul x y hxE hyE ihx ihy =>
-      have hc : Commute x y := hcommE x hxE y hyE
-      rw [Commute.mul_pow hc 3, ihx, ihy, one_mul]
-    | inv x hxE ihx => rw [inv_pow, ihx, inv_one]
-  refine ⟨?_, ?_⟩
-  · intro g
-    refine ⟨1, ?_⟩
-    apply Subtype.ext
-    exact h3 g.1 g.2
-  · intro hcyc
-    obtain ⟨g, hg⟩ := isCyclic_iff_exists_zpowers_eq_top.mp hcyc
-    have hg3 : g ^ 3 = 1 := by
-      apply Subtype.ext
-      exact h3 g.1 g.2
-    have hdvd : orderOf g ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hg3
-    have hle : orderOf g ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
-    have hmem : ∀ x ∈ E, x = 1 ∨ x = g.1 ∨ x = g.1 ^ 2 := by
-      intro x hx
-      have hxzp : (⟨x, hx⟩ : E) ∈ Subgroup.zpowers g := by rw [hg]; exact Subgroup.mem_top _
-      rw [mem_zpowers_iff_mem_range_orderOf] at hxzp
-      obtain ⟨n, hnmem, hneq⟩ := Finset.mem_image.mp hxzp
-      have hn3 : n < 3 := lt_of_lt_of_le (Finset.mem_range.mp hnmem) hle
-      interval_cases n
-      · left
-        have h' : (⟨x, hx⟩ : E) = 1 := by rw [← hneq, pow_zero]
-        exact congrArg Subtype.val h'
-      · right; left
-        have h' : (⟨x, hx⟩ : E) = g := by rw [← hneq, pow_one]
-        exact congrArg Subtype.val h'
-      · right; right
-        have h' : (⟨x, hx⟩ : E) = g ^ 2 := by rw [← hneq]
-        simpa using congrArg Subtype.val h'
-    rcases hmem a haE with ha1' | ha_g | ha_g2
-    · exact ha1 ha1'
-    · rcases hmem b hbE with hb1' | hb_g | hb_g2
-      · exact hb1 hb1'
-      · exact hba (by rw [hb_g, ← ha_g])
-      · exact hba2 (by rw [hb_g2, ← ha_g])
-    · have hgeq : g.1 = a ^ 2 := by
-        have hg3G : g.1 ^ 3 = 1 := by
-          have := h3 g.1 g.2
-          simpa using this
-        have h1 : (g.1 ^ 2) ^ 2 = g.1 := by
-          rw [← pow_mul, show (2 * 2 : ℕ) = 3 + 1 from rfl, pow_add, hg3G, one_mul, pow_one]
-        exact ((congrArg (fun t => t ^ 2) ha_g2).trans h1).symm
-      rcases hmem b hbE with hb1' | hb_g | hb_g2
-      · exact hb1 hb1'
-      · exact hba2 (by rw [hb_g, hgeq])
-      · have h' : g.1 ^ 2 = a := by
-          have h1 : (a ^ 2) ^ 2 = a := by
-            rw [← pow_mul, show (2 * 2 : ℕ) = 3 + 1 from rfl, pow_add, ha3, one_mul, pow_one]
-          exact (congrArg (fun t => t ^ 2) hgeq).trans h1
-        exact hba (by rw [hb_g2, h'])
-
 private theorem s16c1b_coded_conj {e : List ℕ} {x : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ}
     (hx : Coded x c) :
     Coded (MulAut.conj (wordProd e) x) (s16c1b_conjC e c) := by
@@ -527,8 +408,6 @@ private theorem s16c1b_coded_conj {e : List ℕ} {x : V₀ ≃ₗ[ZMod 2] V₀} 
     rw [wordProd_inv]; exact coded_wordProd e.reverse
   have h := h1.mul (hx.mul h2)
   simpa [s16c1b_conjC, mul_assoc] using h
-
-private theorem s16c1b_A_length' : s16c1b_A.length = 3 := by decide +kernel
 
 private theorem s16c1b_A_entries_S0 :
     s16c1b_A.flatten.all (fun c => s16c1b_S0.contains c) = true := by
@@ -592,7 +471,7 @@ private theorem s16c1b_Qgen_codes (g : ℕ) (hg : g ∈ s16c1b_A.flatten) :
     ∃ G ∈ s16c1b_Qsub, Coded G g := by
   obtain ⟨L, hL, hgL⟩ := List.mem_flatten.mp hg
   obtain ⟨i, hi, hLi⟩ := List.mem_iff_getElem.mp hL
-  have hi3 : i < 3 := by have h := s16c1b_A_length'; omega
+  have hi3 : i < 3 := by have h := s16c1b_A_length; omega
   let ii : Fin 3 := ⟨i, hi3⟩
   have hgetD : s16c1b_A.getD ii.val [] = L := by
     rw [List.getD_eq_getElem s16c1b_A [] hi]; exact hLi
@@ -884,7 +763,7 @@ theorem s16c1b_join_SM (𝒮 : Set (Subgroup (MulAut (Multiplicative V₀))))
     Finite.of_injective
       (fun f : MulAut (Multiplicative V₀) => (f : Multiplicative V₀ → Multiplicative V₀))
       (fun f g h => MulEquiv.ext (congrFun h))
-  have hp := s16c1b_closure_pair s16c1b_kappa_g1_cube s16c1b_kappa_g2_cube
+  have hp := s16c1g_closure_pair s16c1b_kappa_g1_cube s16c1b_kappa_g2_cube
     s16c1b_kappa_comm s16c1b_kappa_g1_ne_one s16c1b_kappa_g2_ne_one
     s16c1b_kappa_g2_ne_g1 s16c1b_kappa_g2_ne_g1sq
   by_cases hne : 𝒮 = ∅
@@ -896,7 +775,7 @@ theorem s16c1b_join_SM (𝒮 : Set (Subgroup (MulAut (Multiplicative V₀))))
     intro g _
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     simp
-  · obtain ⟨A₀, hA₀⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  · obtain ⟨A₀, hA₀⟩ := Set.ne_empty_iff_nonempty.mp hne
     obtain ⟨j, hj⟩ := s16c1b_classify (h𝒮 A₀ hA₀).1 (h𝒮 A₀ hA₀).2
     have hj' : s16c1b_Ai j ∈ 𝒮 := by
       change (s16c1b_Asub j).map s16c1b_κ ∈ 𝒮

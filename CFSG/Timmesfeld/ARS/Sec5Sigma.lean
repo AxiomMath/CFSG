@@ -46,7 +46,7 @@ theorem conjSub_centralGroup (hR : IsRootClass R) (A : Subgroup G) (g : G) :
   have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (key (conjSub A g) g⁻¹)
   change conjSub (conjSub (centralGroup R (conjSub A g)) g⁻¹) g ≤
     conjSub (centralGroup R (conjSub (conjSub A g) g⁻¹)) g at h1
-  rwa [Plane.conjSub_inv_conjSub, Plane.conjSub_conjSub_inv] at h1
+  rwa [Plane.conjSub_inv_conjSub, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
 
 theorem centralGroup_ne_top {A B : Subgroup G} (hA : A ≠ ⊥) (hAB : Opposite A B) :
     centralGroup R A ≠ ⊤ := fun h =>

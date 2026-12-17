@@ -28,7 +28,7 @@ theorem quasithinGenFitting_eq_of_b56Cases_of_commV {J K : Subgroup (MulAut V)} 
     (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case3 J ∨ B56Case4 J ∨ B56Case5 J) :
     quasithinGenFitting J = K := by
   have htop : ∀ {X : Subgroup (MulAut V)}, K ≤ X → commV X = ⊤ := fun h =>
-    top_le_iff.1 (by rw [← hcomm]; exact commV_le_commV h)
+    top_le_iff.1 (by rw [← hcomm]; exact GroupTheory.commV_mono_g7m h)
   rcases hcases with h1 | ⟨⟨e⟩, -⟩ |
       ⟨G₁, G₂, hsup, -, hc, -, -, W₁, W₂, -, -, -, -, -, hWinf, hp₁, hp₂⟩ |
       ⟨G₁, G₂, t, hJt, -, hc, -, hc₂, -, -, ⟨-, hV12⟩, -, hcV₂, ht₁, ht₂, -⟩ |
@@ -122,7 +122,7 @@ theorem b56Cases_ffJ_autOn (h56 : AsB56) (hW2 : ∀ w ∈ W, w ^ 2 = 1)
     rw [hO2] at this
     exact le_bot_iff.1 this
   have hV : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hW2 v v.2)
-  have hAJ : A ≤ ffJ (autOn Y W) := B6.le_ffJ hA
+  have hAJ : A ≤ ffJ (autOn Y W) := B19.le_ffJ hA
   have hJne : ffJ (autOn Y W) ≠ ⊥ := fun h => hA.2.1 (le_bot_iff.1 (h ▸ hAJ))
   exact ⟨B1Red.K_le_ffJ hKX hA hLA, fun x hx k hk => hKn x (hJX hx) k hk, hQ, hAJ,
     h56 ↥W hV _ hJne (b53Hyp_ffJ_autOn hYW hSY hO2)⟩
@@ -138,7 +138,7 @@ theorem b51Hyp_ffJ_autOn_of_b56 (h56 : AsB56) (hW2 : ∀ w ∈ W, w ^ 2 = 1)
   obtain ⟨hKJ, hn, hQ, hAJ, hcases⟩ := b56Cases_ffJ_autOn h56 hW2 hYW hLY hYL hSY hO2 hA hLA
   have hF := quasithinGenFitting_eq_of_b56Cases_of_commV hKJ hn hq hcomm hcases
   have hZ : centerOf (ffJ (autOn Y W)) ≤ autOn L W := hF ▸ centerOf_le_quasithinGenFitting _
-  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (ffJ_ffJ _).symm⟩, hAJ⟩
+  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩, hAJ⟩
 
 theorem b51Hyp_ffJ_autOn_of_b56_of_commutator (h56 : AsB56) (hW2 : ∀ w ∈ W, w ^ 2 = 1)
     (hYW : Y ≤ Subgroup.normalizer (W : Set G)) (hLY : L ≤ Y)
@@ -162,8 +162,54 @@ theorem b51Hyp_ffJ_autOn_of_b56_of_notFactor (h56 : AsB56) (hW2 : ∀ w ∈ W, w
   obtain ⟨hKJ, hn, hQ, hAJ, hcases⟩ := b56Cases_ffJ_autOn h56 hW2 hYW hLY hYL hSY hO2 hA hLA
   have hF := quasithinGenFitting_eq_of_b56Cases hKJ hn hq hfac hcases
   have hZ : centerOf (ffJ (autOn Y W)) ≤ autOn L W := hF ▸ centerOf_le_quasithinGenFitting _
-  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (ffJ_ffJ _).symm⟩, hAJ⟩
+  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩, hAJ⟩
 
 end Internal
 
 end CFSG.Quasithin.InternalSec
+
+end
+
+namespace CFSG.Quasithin.H13.NQS134
+open Subgroup
+open Equiv
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.InternalSec
+open scoped IsMulCommutative commutatorElement
+
+public theorem b56Case1_of_commV {V : Type} [CommGroup V] [Finite V] {J K : Subgroup (MulAut V)}
+    (hKJ : K ≤ J) (hn : ∀ x ∈ J, ∀ k ∈ K, x * k * x⁻¹ ∈ K) (hK : CFSG.IsQuasisimple ↥K)
+    (hcomm : commV K = ⊤)
+    (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case3 J ∨ B56Case4 J ∨ B56Case5 J) :
+    B56Case1 J := by
+  have htop : ∀ {X : Subgroup (MulAut V)}, K ≤ X → commV X = ⊤ := fun h =>
+    top_le_iff.1 (by rw [← hcomm]; exact GroupTheory.commV_mono_g7m h)
+  rcases hcases with h1 | ⟨⟨e⟩, -⟩ |
+      ⟨G₁, G₂, hsup, -, hc, -, -, W₁, W₂, -, -, -, -, -, hWinf, hp₁, hp₂⟩ |
+      ⟨G₁, G₂, t, hJt, -, hc, -, hc₂, -, -, ⟨-, hV12⟩, -, hcV₂, ht₁, ht₂, -⟩ |
+      ⟨_, _, -, -, -, -, -, -, hidx, -⟩
+  · exact h1
+  · exact (not_le_perm_three hK hKJ e).elim
+  · exfalso
+    rcases le_or_le_of_sup_eq hsup hc hKJ hn hK with h | h
+    · have hW₁ : W₁ = ⊤ := top_le_iff.1 ((htop h).symm.le.trans (commV_le_of_b56Piece hp₁))
+      rw [hW₁, top_inf_eq] at hWinf
+      rw [hWinf] at hp₂
+      exact not_b56Piece_self hp₂
+    · have hW₂ : W₂ = ⊤ := top_le_iff.1 ((htop h).symm.le.trans (commV_le_of_b56Piece hp₂))
+      rw [hW₂, inf_top_eq] at hWinf
+      rw [hWinf] at hp₁
+      exact not_b56Piece_self hp₁
+  · exfalso
+    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    rcases le_or_le_of_sup_zpowers hJt hc ht₁ ht₂ hKJ hn hK with h | h
+    · rw [htop h, top_inf_eq] at hV12
+      rw [hV12, Subgroup.card_bot] at hcV₂
+      norm_num at hcV₂
+    · exact not_le_of_card_prime hK h hc₂
+  · exfalso
+    rw [htop hKJ, top_sup_eq, Subgroup.index_top] at hidx
+    exact absurd hidx (by norm_num)
+
+end CFSG.Quasithin.H13.NQS134

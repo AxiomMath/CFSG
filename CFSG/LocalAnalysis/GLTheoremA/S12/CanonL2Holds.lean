@@ -24,8 +24,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Inputs
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -152,7 +154,7 @@ theorem l2Rank3_holds : L2Rank3 := by
     rw [Nat.card_congr (θ0.trans (projEquiv F0)).toEquiv]
     exact three_dvd_card_sl2 F0 hF0
   have hL : GLAPComponent 3 K K :=
-    S12.glaPComponent_of_quasisimple' Nat.prime_three (CFSG.Open.IsSubnormal.refl K) hq hdvd
+    S10.glaPComponent_of_quasisimple Nat.prime_three (CFSG.Open.IsSubnormal.refl K) hq hdvd
   have hIM : CFSG.Yardstones.Md0ec50421ce4.InnerDiagMarking A K := S10.inner_of_innDiagOn hL hq hInn
   have hpin := innDiagIndepAt_holds Γ A K (fun lab _ _ _ _ _ => lab = ⟨.A, 1, m⟩) hIM hK
   obtain ⟨-, lab', hΛ, hraw⟩ := hpin
@@ -162,9 +164,9 @@ theorem l2Rank3_holds : L2Rank3 := by
   obtain ⟨F, i1, i2, hF, hs, hna, θ, hlabeq, hBN, hind⟩ := hraw
   have : CharP F 2 := charP_two_of_card hF
   have hcentR : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 2) F)) = ⊥ :=
-    center_eq_bot_of_mulEquiv (projEquiv F)
-      (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.SL2Char2.center_eq_bot F)
-  have hinj := conj_injective_of_center_eq_bot hcentR
+    GorensteinWalter.center_eq_bot_of_mulEquiv (projEquiv F)
+      (center_sl_eq_bot F)
+  have hinj := conj_inj_of_center_bot hcentR
   have hβI := ggBeta_mem K θ hBN hind
   have hker : (ggBeta K θ hBN).ker = (A ⊓ Subgroup.centralizer (K : Set Γ)).subgroupOf A := by
     ext b

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.E27Orth.GlueThree
 public import Certificates.Kernel.E27Orth.O73Base
 public import Certificates.Kernel.E27Orth.O73Conj
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_5
 
 public section
 

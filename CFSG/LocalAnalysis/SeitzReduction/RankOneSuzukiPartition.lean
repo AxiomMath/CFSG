@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiPartitionBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStart
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,7 +78,7 @@ theorem not_sylow
   not_exists_sylow_eq_suzuki_of_le_normalizer_zpowers h.setting h.model h.inv
     (CFSG.LocalAnalysis.ComponentInitial.standard_involution_centralizer_normality
       h.setting.standardSetting.standard h.mem h.inv).1
-    (h.le.trans (normalizer_zpowers_eq_centralizer_of_involution h.inv).ge)
+    (h.le.trans (normalizer_zpowers_eq_centralizer h.inv).ge)
 
 end SzStart
 

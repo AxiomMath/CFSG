@@ -33,7 +33,7 @@ theorem fg_quadSign_of_orthBasis {ι : Type} [Fintype ι] [DecidableEq ι] (hQ :
     exact quadSign_congr hQ ⟨QuadraticMap.isometryEquivBasisRepr Q b⟩
   have hndw : (QuadraticMap.weightedSumSquares (ZMod 3)
       (fun i : ι => (c i : ZMod 3))).Nondegenerate :=
-    QuadraticMap.nondegenerate_weightedSumSquares (fun i => by
+    QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr (fun i => by
       rw [isRegular_iff_ne_zero]
       exact (c i).ne_zero)
   have heq : QuadraticMap.weightedSumSquares (ZMod 3)

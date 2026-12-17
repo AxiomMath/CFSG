@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierD
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessOdd
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeD.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -23,17 +24,17 @@ theorem isFrobenius :
       d.steinberg where
   map_x i u := by
     rw [TypeDLieIndex.steinberg_def, TypeDDiagramLieIndex.frobenius_def]
-    change TypeDSpinCarrier.frobenius _ _ _ _ _ (rootSubgroupPoints _ _ (.inl i) _ _) =
-      rootSubgroupPoints _ _ (.inl i) _ _
+    change TypeDSpinCarrier.frobenius _ _ _ _ _ (rootSubgroupPoints _ _ (.inl i.rev) _ _) =
+      rootSubgroupPoints _ _ (.inl i.rev) _ _
     rw [frobenius_rootSubgroupPoints, toAdd_ofAdd, iterateFrobenius_def]
   map_y i u := by
     rw [TypeDLieIndex.steinberg_def, TypeDDiagramLieIndex.frobenius_def]
-    change TypeDSpinCarrier.frobenius _ _ _ _ _ (rootSubgroupPoints _ _ (.inr i) _ _) =
-      rootSubgroupPoints _ _ (.inr i) _ _
+    change TypeDSpinCarrier.frobenius _ _ _ _ _ (rootSubgroupPoints _ _ (.inr i.rev) _ _) =
+      rootSubgroupPoints _ _ (.inr i.rev) _ _
     rw [frobenius_rootSubgroupPoints, toAdd_ofAdd, iterateFrobenius_def]
   map_torus s := by
     rw [TypeDLieIndex.steinberg_def, TypeDDiagramLieIndex.frobenius_def]
-    change TypeDSpinCarrier.frobenius _ _ _ _ _ (weightTorusPoints _ _ _ s) =
+    change TypeDSpinCarrier.frobenius _ _ _ _ _ (weightTorusPoints _ _ _ fun j => s j.rev) =
       weightTorusPoints _ _ _ _
     rw [frobenius_weightTorusPoints]
     congr 1
@@ -46,7 +47,7 @@ theorem hasWitness_torus (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.fieldOrde
     (hs : s.Prime) (hsq : s ∣ d.1.fieldOrder - 1) {κ : Type} [Fintype κ] [DecidableEq κ]
     (J rw : κ → Fin d.1.rank)
     (hdet : (Matrix.of fun a c =>
-      ((CartanMatrix.D d.1.rank (J c) (rw a) : ℤ) : ZMod s)).det ≠ 0) :
+      (((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev (J c) (rw a) : ℤ) : ZMod s)).det ≠ 0) :
     HasWitness d.Group s (Fintype.card κ) := by
   have : NeZero s := ⟨hs.ne_zero⟩
   have hcard : Nat.card d.1.fixedField = d.1.fieldOrder := d.1.card_fixedField
@@ -59,33 +60,40 @@ theorem hasWitness_torus (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.fieldOrde
   have h4 := d.toTypeDDiagramLieIndex.four_le_rank
   obtain ⟨E, P, hW⟩ := torus_witness
     (R := rootData d.1.rank d.toTypeDDiagramLieIndex.four_le_rank d.1.Closure) (isFrobenius d)
-    (fun j => CartanMatrix.D_diag _ j) ((mem_fixedField_iff d _).mpr hμL) hμ2 hchar hs
+    (fun j => CartanMatrix.D_diag _ j.rev) ((mem_fixedField_iff d _).mpr hμL) hμ2 hchar hs
     ((mem_fixedField_iff d _).mpr hζL) hζ J rw hdet ⟨0, lt_of_lt_of_le (by norm_num) h4⟩
   exact hW.hasWitness
 
 theorem det_full_ne_zero (m : ℕ) (hm : m = 4) {s : ℕ} (hs : s.Prime) (hs2 : s ≠ 2) :
-    (Matrix.of fun a c : Fin m => ((CartanMatrix.D m c a : ℤ) : ZMod s)).det ≠ 0 := by
+    (Matrix.of fun a c : Fin m =>
+      (((CartanMatrix.D m).submatrix Fin.rev Fin.rev c a : ℤ) : ZMod s)).det ≠ 0 := by
   subst hm
-  have hmap : (Matrix.of fun a c : Fin 4 => ((CartanMatrix.D 4 c a : ℤ) : ZMod s)) =
-      (Int.castRingHom (ZMod s)).mapMatrix (CartanMatrix.D 4) := by
+  have hmap : (Matrix.of fun a c : Fin 4 =>
+      (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev c a : ℤ) : ZMod s)) =
+      (Int.castRingHom (ZMod s)).mapMatrix ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) := by
     ext a c
-    simp [D_symm 4 c a]
-  rw [hmap, ← RingHom.map_det, show (CartanMatrix.D 4).det = 4 by decide]
+    simp [D_symm 4 c.rev a.rev]
+  rw [hmap, ← RingHom.map_det,
+    show ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).det = 4 by decide]
   exact four_ne_zero_zmod hs hs2
 
 theorem minor_five_eq :
-    (Matrix.of fun a c : Fin 4 => (CartanMatrix.D 5 ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) =
+    (Matrix.of fun a c : Fin 4 =>
+      ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) =
       !![-1, 2, -1, 0; 0, -1, 2, -1; 0, 0, -1, 2; 0, 0, -1, 0] := by
   decide
 
 theorem det_five_ne_zero (m : ℕ) (hm : m = 5) {s : ℕ} (hs : s.Prime) (hs2 : s ≠ 2) :
     (Matrix.of fun a c : Fin 4 =>
-      ((CartanMatrix.D m ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) : ZMod s)).det ≠ 0 := by
+      (((CartanMatrix.D m).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) :
+        ZMod s)).det ≠ 0 := by
   subst hm
   have hmap : (Matrix.of fun a c : Fin 4 =>
-      ((CartanMatrix.D 5 ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) : ZMod s)) =
+      (((CartanMatrix.D 5).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) :
+        ZMod s)) =
       (Int.castRingHom (ZMod s)).mapMatrix
-        (Matrix.of fun a c : Fin 4 => (CartanMatrix.D 5 ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) := by
+        (Matrix.of fun a c : Fin 4 =>
+          ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) := by
     ext a c
     simp
   rw [hmap, ← RingHom.map_det, minor_five_eq,
@@ -94,20 +102,24 @@ theorem det_five_ne_zero (m : ℕ) (hm : m = 5) {s : ℕ} (hs : s.Prime) (hs2 : 
   exact two_ne_zero_zmod hs hs2
 
 theorem minor_tri_eq (m : ℕ) (hm : 6 ≤ m) :
-    (Matrix.of fun a c : Fin 4 => (CartanMatrix.D m ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) =
+    (Matrix.of fun a c : Fin 4 =>
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) =
       !![-1, 2, -1, 0; 0, -1, 2, -1; 0, 0, -1, 2; 0, 0, 0, -1] := by
   ext a c
   fin_cases a <;> fin_cases c <;>
-    simp [CartanMatrix.D, Matrix.of_apply] <;> omega
+    simp [D_rev_rev_apply] <;> omega
 
 theorem det_tri_ne_zero (m : ℕ) (hm : 6 ≤ m) {s : ℕ} (hs : s.Prime) :
     (Matrix.of fun a c : Fin 4 =>
-      ((CartanMatrix.D m ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) : ZMod s)).det ≠ 0 := by
+      (((CartanMatrix.D m).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) :
+        ZMod s)).det ≠ 0 := by
   have : Fact s.Prime := ⟨hs⟩
   have hmap : (Matrix.of fun a c : Fin 4 =>
-      ((CartanMatrix.D m ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) : ZMod s)) =
+      (((CartanMatrix.D m).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ) :
+        ZMod s)) =
       (Int.castRingHom (ZMod s)).mapMatrix
-        (Matrix.of fun a c : Fin 4 => (CartanMatrix.D m ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) := by
+        (Matrix.of fun a c : Fin 4 =>
+          ((CartanMatrix.D m).submatrix Fin.rev Fin.rev ⟨c, by omega⟩ ⟨a + 1, by omega⟩ : ℤ)) := by
     ext a c
     simp
   rw [hmap, ← RingHom.map_det, minor_tri_eq m hm,
@@ -115,21 +127,23 @@ theorem det_tri_ne_zero (m : ℕ) (hm : 6 ≤ m) {s : ℕ} (hs : s.Prime) :
       Matrix (Fin 4) (Fin 4) ℤ).det = 1 by decide, map_one]
   exact one_ne_zero
 
-theorem odd_D (m : ℕ) (hm : 4 ≤ m) (i : Fin m) : ∃ j : Fin m, Odd (CartanMatrix.D m j i) := by
+theorem odd_D (m : ℕ) (hm : 4 ≤ m) (i : Fin m) :
+    ∃ j : Fin m, Odd ((CartanMatrix.D m).submatrix Fin.rev Fin.rev j i) := by
   have hi := i.isLt
-  have key : ∀ j : Fin m, CartanMatrix.D m j i = -1 → Odd (CartanMatrix.D m j i) := fun j h => by
+  have key : ∀ j : Fin m, (CartanMatrix.D m).submatrix Fin.rev Fin.rev j i = -1 →
+      Odd ((CartanMatrix.D m).submatrix Fin.rev Fin.rev j i) := fun j h => by
     rw [h]
     exact odd_neg_one_int
   by_cases h0 : i.val = 0
   · refine ⟨⟨1, by omega⟩, key _ ?_⟩
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    rw [D_apply']; simp only
     split_ifs <;> omega
   · by_cases h1 : i.val + 2 < m
     · refine ⟨⟨i.val - 1, by omega⟩, key _ ?_⟩
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+      rw [D_apply']; simp only
       split_ifs <;> omega
     · refine ⟨⟨m - 3, by omega⟩, key _ ?_⟩
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+      rw [D_apply']; simp only
       split_ifs <;> omega
 
 theorem two_ne_zero_closure (hodd : d.1.characteristic ≠ 2) : (2 : d.1.Closure) ≠ 0 := by
@@ -151,14 +165,16 @@ theorem card_fixedField_frob :
 
 theorem hasWitness_unipotent (hodd : d.1.characteristic ≠ 2) {κ : Type} [Fintype κ]
     [DecidableEq κ] (J : κ → Fin d.1.rank)
-    (horth : ∀ a a', a ≠ a' → CartanMatrix.D d.1.rank (J a) (J a') = 0)
-    (k : Fin d.1.rank) (hk : ∀ a, Even (CartanMatrix.D d.1.rank k (J a)))
-    (j₀ : Fin d.1.rank) (hj₀ : Odd (CartanMatrix.D d.1.rank k j₀)) :
+    (horth : ∀ a a', a ≠ a' →
+      (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev (J a) (J a') = 0)
+    (k : Fin d.1.rank)
+    (hk : ∀ a, Even ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev k (J a)))
+    (j₀ : Fin d.1.rank) (hj₀ : Odd ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev k j₀)) :
     HasWitness d.Group d.1.characteristic (d.1.fieldExponent * Fintype.card κ) := by
   have hJ : Function.Injective J := fun a a' h => by
     by_contra hne
     have h1 := horth a a' hne
-    rw [h, CartanMatrix.D_diag] at h1
+    rw [h, Matrix.submatrix_apply, CartanMatrix.D_diag] at h1
     exact absurd h1 (by norm_num)
   exact (rootData d.1.rank d.toTypeDDiagramLieIndex.four_le_rank d.1.Closure).unipotent_witness_h
     (rootsInCommutator_odd d hodd) (two_ne_zero_closure d hodd) (card_fixedField_frob d) J hJ
@@ -174,13 +190,13 @@ theorem hasWitness_unipotent_three (hodd : d.1.characteristic ≠ 2) :
   · rwa [Fintype.card_fin] at h
   · intro a a' h
     fin_cases a <;> fin_cases a' <;>
-      simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at h ⊢ <;> omega
+      simp [D_rev_rev_apply, Fin.ext_iff] at h ⊢ <;> omega
   · intro a
     rw [Int.even_iff]
-    fin_cases a <;> simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] <;> split_ifs <;>
+    fin_cases a <;> simp [D_rev_rev_apply] <;> split_ifs <;>
       omega
   · rw [Int.odd_iff]
-    simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp [D_rev_rev_apply]
     split_ifs <;> omega
 
 theorem hasWitness_unipotent_four (hodd : d.1.characteristic ≠ 2) (h6 : 6 ≤ d.1.rank) :
@@ -192,13 +208,13 @@ theorem hasWitness_unipotent_four (hodd : d.1.characteristic ≠ 2) (h6 : 6 ≤ 
   · rwa [Fintype.card_fin] at h
   · intro a a' h
     fin_cases a <;> fin_cases a' <;>
-      simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at h ⊢ <;> omega
+      simp [D_rev_rev_apply, Fin.ext_iff] at h ⊢ <;> omega
   · intro a
     rw [Int.even_iff]
-    fin_cases a <;> simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] <;> split_ifs <;>
+    fin_cases a <;> simp [D_rev_rev_apply] <;> split_ifs <;>
       omega
   · rw [Int.odd_iff]
-    simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp [D_rev_rev_apply]
     split_ifs <;> omega
 
 end CFSG.RankThree.PartTwo.Census.Spin.CarrierD

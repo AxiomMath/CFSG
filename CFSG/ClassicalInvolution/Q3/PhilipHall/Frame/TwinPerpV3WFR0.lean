@@ -94,10 +94,10 @@ theorem WFIn.exists_fuse_pair (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
       (fun e => hli (hMinj (by rw [e, hi])))
       (fun e => hlj (hMinj (by rw [e, hj])))
       (fun e => hlk (hMinj (by rw [e, hk]))) hStd.wyl hW' htW'
-  have hsqL := T7A.sq_eq_of_orderOf_four hLz ha.1 oa
-  have hsqL' := T7A.sq_eq_of_orderOf_four hL'z ha'.1 oa'
-  have hsq₁ := T7A.sq_eq_of_orderOf_four hLz ha₁ ho₁
-  have hsq₂ := T7A.sq_eq_of_orderOf_four hL'z ha₂ ho₂
+  have hsqL := U4.mul_self_eq_of_orderOf_four hLz ha.1 oa
+  have hsqL' := U4.mul_self_eq_of_orderOf_four hL'z ha'.1 oa'
+  have hsq₁ := U4.mul_self_eq_of_orderOf_four hLz ha₁ ho₁
+  have hsq₂ := U4.mul_self_eq_of_orderOf_four hL'z ha₂ ho₂
   have habW := Q3.Q3T6.abelian_of_mem_WSet3 h.hyp hW'
   have hc₁ := eq_or_mul_t_of_comm (h.q8 hL) ha.1 ha₁ hsqL hsq₁ (habW _ ha.2 _ hW₁)
   have hc₂ := eq_or_mul_t_of_comm (h.q8 hL') ha'.1 ha₂ hsqL' hsq₂ (habW _ ha'.2 _ hW₂)

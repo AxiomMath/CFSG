@@ -179,7 +179,7 @@ theorem pinnedA_comm_single {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (
 theorem ne_neg_of_pos {α β : Fin τ.rank → ℤ} (ha : 0 < height α) (hb : 0 < height β) :
     α ≠ -β := fun h => by
   have := congrArg height h
-  rw [height_neg'] at this
+  rw [LieType.Chevalley.height_neg] at this
   omega
 
 end Pinned
@@ -192,7 +192,7 @@ theorem HeisGenFacts.height_sub_pos (hF : HeisGenFacts τ α0 S) {β : Fin τ.ra
     0 < height (α0 - β) := by
   have h1 := hF.pos β hβ
   have h2 := hF.two_height_lt β hβ
-  rw [height_sub']
+  rw [LieType.Chevalley.height_sub]
   omega
 
 theorem HeisGenFacts.pos_α0 (hF : HeisGenFacts τ α0 S) {β : Fin τ.rank → ℤ} (hβ : β ∈ S) :
@@ -212,7 +212,7 @@ theorem HeisGenFacts.ne_sub (hF : HeisGenFacts τ α0 S) {β : Fin τ.rank → �
     α0 ≠ α0 - β := fun h => by
   have h1 := hF.pos β hβ
   have h2 := congrArg height h
-  rw [height_sub'] at h2
+  rw [LieType.Chevalley.height_sub] at h2
   omega
 
 theorem HeisGenFacts.sub_ne (hF : HeisGenFacts τ α0 S) {β β' : Fin τ.rank → ℤ} (hβ : β ∈ S)
@@ -221,7 +221,7 @@ theorem HeisGenFacts.sub_ne (hF : HeisGenFacts τ α0 S) {β β' : Fin τ.rank �
   have h2 := hF.two_height_lt β hβ
   have h3 := hF.two_height_lt β' hβ'
   have h4 := congrArg height h
-  rw [height_sub'] at h4
+  rw [LieType.Chevalley.height_sub] at h4
   omega
 
 theorem exists_comm_ss_gen (hF : HeisGenFacts τ α0 S) {β : Fin τ.rank → ℤ} (hβ : β ∈ S) :
@@ -292,7 +292,7 @@ theorem torusA_conj_z_gen (c : Kˣ) (e : K) :
     torusA τ K α0 c * pinnedA τ K α0 e * (torusA τ K α0 c)⁻¹ =
       pinnedA τ K α0 (((c ^ 2 : Kˣ) : K) * e) := by
   refine pinnedA_ext ?_
-  have h := rootTorusSL2_conj_pinnedX_of_isRoot (K := K) hF.isRoot_α0 hF.isRoot_α0 c e
+  have h := Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (K := K) hF.isRoot_α0 hF.isRoot_α0 c e
   have hexp : c ^ (2 * iform α0 α0 / iform α0 α0) = c ^ 2 := by
     rw [Int.mul_ediv_cancel _ hF.iform_ne]; norm_num
   rw [hexp] at h
@@ -301,7 +301,7 @@ theorem torusA_conj_z_gen (c : Kˣ) (e : K) :
 theorem torusA_conj_xa_gen (c : Kˣ) {β : Fin τ.rank → ℤ} (hβ : β ∈ S) (d : K) :
     torusA τ K α0 c * pinnedA τ K β d * (torusA τ K α0 c)⁻¹ = pinnedA τ K β ((c : K) * d) := by
   refine pinnedA_ext ?_
-  have h := rootTorusSL2_conj_pinnedX_of_isRoot (K := K) hF.isRoot_α0 (hF.isRoot_of_mem β hβ) c d
+  have h := Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX (K := K) hF.isRoot_α0 (hF.isRoot_of_mem β hβ) c d
   rw [hF.iform_pair β hβ, zpow_one] at h
   exact h
 

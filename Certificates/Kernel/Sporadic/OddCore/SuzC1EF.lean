@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue3
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Prelude
 
 public section
 
@@ -75,11 +76,11 @@ theorem ptT : ∀ i < SuzC1ET.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) false 
 
 theorem t0E : t0Enum = penumRec 1782 11 SuzC1ET.cnt SuzC1ET.T SuzC1ET.PL ∧
     enumOK 1782 t0Tabs (penumRec 1782 11 SuzC1ET.cnt SuzC1ET.T SuzC1ET.PL) = true :=
-  penumK_left_sound kSz gT0 kHdT ptT
+  penumK_left_sound KernelLC.CF23Suz.szOK1782 gT0 kHdT ptT
 
 theorem t0_tabs_get {i : Nat} (hi : i < 64) : t0Enum.tabs[i]! = unpack 1782 11 (SuzC1ET.T i) := by
   rw [t0E.1]
-  exact ofFn_get (fun i => unpack 1782 11 (SuzC1ET.T i)) (by rw [kCnt.1]; exact hi)
+  exact CFSG.KC.Co3Bfs.ofFn_get (fun i => unpack 1782 11 (SuzC1ET.T i)) (by rw [kCnt.1]; exact hi)
 
 theorem t0_size : t0Enum.tabs.size = 64 := by
   rw [t0E.1]
@@ -91,7 +92,7 @@ theorem memT_spec {X : Nat} (h : memT X = true) : ∃ q < 64, SuzC1ET.T q = X :=
   have : allN 64 (fun q => !Nat.beq (SuzC1ET.T q) X) = true := by
     refine CFSG.KS.PEnum.allN_of fun q hq => ?_
     have hne : SuzC1ET.T q ≠ X := fun e => hn ⟨q, hq, e⟩
-    simp [beq_false hne]
+    simp [CFSG.KC.SlpM.chk_beq_false hne]
   rw [this] at h
   exact absurd h (by decide)
 
@@ -101,39 +102,35 @@ theorem found_t0 {X : Nat} (h : memT X = true) :
   rw [t0E.1]
   exact penum_found_sound ptT (by rw [kCnt.1]; exact hq) e
 
-theorem andT {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
 theorem t0Check_true : t0Check = true := by
   unfold t0Check
-  refine andT (andT (andT (andT (andT (andT ?_ ?_) ?_) ?_) ?_) ?_) ?_
+  refine Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro ?_ ?_) ?_) ?_) ?_) ?_) ?_
   · rw [t0E.1]
     exact t0E.2
   · rw [t0_size]
     rfl
-  · refine allBelow_of fun i hi => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
     rw [beqP (pc' (pT0 hi) pw0) (pc' pw0 (pT0 hi)), beqP (pc' (pT0 hi) pr1) (pc' pr1 (pT0 hi)),
       beqP (pc' (pT0 hi) prho) (pc' prho (pT0 hi))]
     exact allN_spec kComT i hi
-  · refine allBelow_of fun i hi => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
     rw [beqP (pc' (pConj i) pt1) (pc' (pT0 hi) (pConj i))]
     exact allN_spec kConjT i hi
   · rw [sizeP pe3xI]
     rfl
   · rw [beqP (pc' pe3xI pe3x) pId']
-    exact (and2 kE3).1
+    exact (CFSG.and_of kE3).1
   · rw [pe3.1]
-    exact found_t0 (and2 kE3).2
+    exact found_t0 (CFSG.and_of kE3).2
 
 theorem invsOK_of {gens ginv : Array Tab} {G GI : Nat → Nat} {k : Nat}
     (hs : gens.size = k) (hsi : ginv.size = k) (hg : ∀ j < k, P gens[j]! (G j))
     (hgi : ∀ j < k, P ginv[j]! (GI j)) (h : allN k (fun j => Nat.beq (pc (GI j) (G j)) Id) = true) :
     invsOK 1782 gens ginv = true := by
   unfold invsOK
-  refine andT (by rw [hs, hsi]; exact beq_self_eq_true k) (allBelow_of fun j hj => ?_)
+  refine Bool.and_intro (by rw [hs, hsi]; exact beq_self_eq_true k) (CFSG.KD.LQT.TA.allBelow_of fun j hj => ?_)
   rw [hs] at hj
-  refine andT ?_ ?_
+  refine Bool.and_intro ?_ ?_
   · rw [sizeP (hgi j hj)]
     rfl
   · rw [beqP (pc' (hgi j hj) (hg j hj)) pId']
@@ -152,9 +149,9 @@ theorem ptN : ∀ i < SuzC1EN.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) true S
   fun i hi => penumSl_spec kSlN i (Nat.zero_le _) (by rw [kCnt.2.2] at hi; omega) hi
 
 theorem normCheck_true : normCheck = true := by
-  have hR := and2 kBR
-  have hB := penumK_conj_sound kSz gB0 gB0I (pR (Nat.eq_of_beq_eq_true hR.1)) kHdB ptB
-  have hN := penumK_conj_sound kSz gNT0 gNT0I (pR (Nat.eq_of_beq_eq_true hR.2)) kHdN ptN
+  have hR := CFSG.and_of kBR
+  have hB := penumK_conj_sound KernelLC.CF23Suz.szOK1782 gB0 gB0I (pR (Nat.eq_of_beq_eq_true hR.1)) kHdB ptB
+  have hN := penumK_conj_sound KernelLC.CF23Suz.szOK1782 gNT0 gNT0I (pR (Nat.eq_of_beq_eq_true hR.2)) kHdN ptN
   have iB : invsOK 1782 b0Tabs b0Invs = true :=
     invsOK_of (by simp [b0Tabs]) (by simp [b0Invs, b0Tabs]) (fun _ hj => pB0 hj)
       (fun _ hj => pB0I hj) kInvB
@@ -166,15 +163,15 @@ theorem normCheck_true : normCheck = true := by
   have hsT : t0Tabs.size = 4 := by simp [t0Tabs]
   unfold normCheck orbitOK b0Orbit nt0Orbit
   rw [hB.1, hN.1, iB, iN, hB.2, hN.2]
-  refine andT (andT (andT (andT rfl ?_) ?_) rfl) ?_
+  refine Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro rfl ?_) ?_) rfl) ?_
   · simp [penumRec, kCnt.2.1]
   · unfold normalOK
-    refine andT iN (allBelow_of fun j hj => allBelow_of fun i hi => ?_)
+    refine Bool.and_intro iN (CFSG.KD.LQT.TA.allBelow_of fun j hj => CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_)
     rw [hsN] at hj
     rw [hsT] at hi
-    have h := and2 (allN_spec (allN_spec kNorm j hj) i hi)
+    have h := CFSG.and_of (allN_spec (allN_spec kNorm j hj) i hi)
     unfold conjTab
-    refine andT ?_ ?_
+    refine Bool.and_intro ?_ ?_
     · rw [(pc' (pc' (pNT0 hj) (pT0 hi)) (pNT0I hj)).1]
       exact found_t0 h.1
     · rw [(pc' (pc' (pNT0I hj) (pT0 hi)) (pNT0 hj)).1]

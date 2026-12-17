@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModC2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseA
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -48,7 +50,7 @@ theorem sup_Qv_eq_stab (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
     (h : Qv δ ⊔ X ⊔ Qv α = stab α) : Qv δ ⊔ X = stab α := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set U : Subgroup G := Qv δ ⊔ X with hU
-  have hQδα : Qv δ ≤ stab α := Qv_le_stab_of_mem_nbrs hA (nbrs_symm hδ)
+  have hQδα : Qv δ ≤ stab α := Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hδ)
   have hUα : U ≤ stab α := sup_le hQδα hX
   have hQαn : stab α ≤ Subgroup.normalizer (Qv α : Set G) := le_normalizer_pCoreOf 2 (stab α)
   have h2 : (Qv δ).relIndex (Qv α) = 2 := hs.relIndex_Qv_Qv hA h26 hs.vα hδ
@@ -69,10 +71,10 @@ theorem sup_Qv_eq_stab (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
       have e1 : (Qv δ ⊓ Qv α).relIndex (U ⊓ Qv α) = 1 := by omega
       exact (Subgroup.relIndex_eq_one.mp e1).trans inf_le_left
     have hUQ : (Qv α).relIndex U = 120 := by
-      rw [← relIndex_sup_of_le_normalizer (hUα.trans hQαn), h]
+      rw [← relIndex_sup_right_of_le_normalizer (hUα.trans hQαn), h]
       exact hs.relIndex_Qv_stab_five hA hδ
     have hQδ : (Qv α).relIndex (Qv δ) = 8 := by
-      rw [← relIndex_sup_of_le_normalizer (hQδα.trans hQαn), sup_comm,
+      rw [← relIndex_sup_right_of_le_normalizer (hQδα.trans hQαn), sup_comm,
         hs.sup_Qv_edge hA h26 hs.vα hδ]
       exact hs.relIndex_Qv_edge_stab hA hδ
     have hAQδ : (U ⊓ Qv α).relIndex (Qv δ) = 8 := by
@@ -90,7 +92,7 @@ theorem sup_Qv_eq_stab (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
       rw [inf_of_le_left (le_sup_left : Qv δ ≤ U)]
       exact ⟨le_sup_left, pCoreOf_isPGroup 2 (stab δ), hodd⟩
     have hZδ : Zv δ ≤ Qv α := (hs.Zv_le_Zv_nbr hA h26 (vtype_true_of_adj hs.vα hδ)
-      (nbrs_symm hδ)).trans (Zv_le_Qv hA α)
+      (S42B1.nbrs_symm hδ)).trans (Zv_le_Qv hA α)
     have hzle : Zv δ ≤ pCoreOf 2 U :=
       (le_inf hZδ (Zv_le_Qv hA δ |>.trans le_sup_left) : Zv δ ≤ Qv α ⊓ U).trans
         (pCoreOf_inf_le hUα)
@@ -203,7 +205,7 @@ theorem Mab_eq_or_eq_stab (hA : F53Amalgam H M S) (hs : Sit43 α) {δ : Geo H M}
 theorem sup_Qv_eq_stab_of_not_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     {δ : Geo H M} (hδ : δ ∈ nbrs α) {X : Subgroup G} (hX : X ≤ stab α) (hXM : ¬ X ≤ Mab α δ) :
     Qv δ ⊔ X = stab α := by
-  have hQδα : Qv δ ≤ stab α := Qv_le_stab_of_mem_nbrs hA (nbrs_symm hδ)
+  have hQδα : Qv δ ≤ stab α := Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hδ)
   refine hs.sup_Qv_eq_stab hA h26 hδ hX ?_
   by_contra hne
   have hedge : stab α ⊓ stab δ ≤ Qv δ ⊔ X ⊔ Qv α := by

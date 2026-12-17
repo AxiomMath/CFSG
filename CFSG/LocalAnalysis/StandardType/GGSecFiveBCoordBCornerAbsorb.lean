@@ -38,16 +38,6 @@ namespace CFSG.StandardType
 
 open CFSG.Open
 
-private theorem sgnAut_eq_self_of_coord_eq_one {n p : ℕ} {i : Fin n}
-    {f : Fin n → Multiplicative (ZMod p)} (h : f i = 1) :
-    SpCoord.sgnAut i f = f := by
-  funext j
-  rw [SpCoord.sgnAut_apply]
-  by_cases hj : j = i
-  · subst hj
-    simp [h]
-  · rw [Function.update_of_ne hj]
-
 private theorem closure_fix_of_fix {n p : ℕ}
     {Gens : Set (MulAut (Fin n → Multiplicative (ZMod p)))}
     {f : Fin n → Multiplicative (ZMod p)} (hGens : ∀ u ∈ Gens, u f = f) :
@@ -65,19 +55,19 @@ theorem IsSignedBlockOn.apply_eq_of_forall_eq_one {n p : ℕ} {I : Finset (Fin n
     {Γ : Subgroup (MulAut (Fin n → Multiplicative (ZMod p)))} (hΓ : IsSignedBlockOn n p I Γ)
     {f : Fin n → Multiplicative (ZMod p)} (hf : ∀ i ∈ I, f i = 1) : ∀ u ∈ Γ, u f = f := by
   have hperm : ∀ a ∈ I, ∀ b ∈ I, SpCoord.permAut (Equiv.swap a b) f = f :=
-    fun a ha b hb => OrthTorus.ggOFM_permAut_swap_eq_self_of_eq (by rw [hf a ha, hf b hb])
+    fun a ha b hb => OrthTorus.permAut_swap_eq_self (by rw [hf a ha, hf b hb])
   intro u hu
   rcases hΓ with hB | ⟨hcard, hD⟩ | ⟨d, hd, hS⟩
   · rw [hB, bBlockOn] at hu
     exact closure_fix_of_fix (by
       rintro u (⟨i, hi, rfl⟩ | ⟨a, ha, b, hb, _hab, rfl⟩)
-      · exact sgnAut_eq_self_of_coord_eq_one (hf i hi)
+      · exact sgnAut_apply_of_coord_eq_one (hf i hi)
       · exact hperm a ha b hb) u hu
   · rw [hD, dBlockOn] at hu
     exact closure_fix_of_fix (by
       rintro u (⟨a, ha, b, hb, _hab, rfl⟩ | ⟨a, ha, b, hb, _hab, rfl⟩)
       · exact hperm a ha b hb
-      · have hs : SpCoord.sgnAut a f = f := sgnAut_eq_self_of_coord_eq_one (hf a ha)
+      · have hs : SpCoord.sgnAut a f = f := sgnAut_apply_of_coord_eq_one (hf a ha)
         have hsi : (SpCoord.sgnAut a)⁻¹ f = f := by
           calc (SpCoord.sgnAut a)⁻¹ f = (SpCoord.sgnAut a)⁻¹ (SpCoord.sgnAut a f) := by
                 rw [hs]
@@ -276,7 +266,7 @@ private theorem le_centralizer_of_missing_coord (hFC : GGResNbrFixCentralizesInp
   intro h hh
   obtain ⟨hhBs, hhoff⟩ := mem_ggBsCoordZeroOn.mp hh
   have hfixh : ∀ φ ∈ ggAutomizer K Bs, φ ⟨h, hhBs⟩ = ⟨h, hhBs⟩ := by
-    refine (forall_map_congr_fix_iff eta (ggAutomizer K Bs) ⟨h, hhBs⟩).mp ?_
+    refine (fixed_map_congr_iff eta (ggAutomizer K Bs) ⟨h, hhBs⟩).mp ?_
     refine IsSignedBlockOn.apply_eq_of_forall_eq_one hIsb ?_
     intro i hi
     exact hhoff i (by

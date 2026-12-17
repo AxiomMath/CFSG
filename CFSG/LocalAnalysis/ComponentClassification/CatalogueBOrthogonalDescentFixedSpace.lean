@@ -128,7 +128,7 @@ theorem exists_scalarExtensionEquiv [Module.Finite K V] (sigma : K ≃+* K)
   have hj : e.repr (j (a ⊗ₜ x)) = (d.baseChange K).repr (a ⊗ₜ x) := by
     simp only [j, Module.Basis.equiv, Equiv.refl_symm, Module.Basis.reindex_refl,
       LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
-  rw [hj, Module.Basis.baseChange_repr_tmul, map_smul, Finsupp.smul_apply]
+  rw [hj, Module.Basis.baseChange_repr_tmul, map_smul, smul_apply]
   change algebraMap (fixedSubfield K sigma) K (d.repr x i) * a = a * e.repr (x : V) i
   rw [hcoeff, mul_comm]
 

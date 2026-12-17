@@ -157,7 +157,7 @@ theorem TightStd8R.top_not_mem_xFam (hs : TightStd8R r n Rd Sd z J S R T W t) :
   apply hs.omegaNbrGen_ne_sup
   calc X = conjSub x X := (conjSub_eq_self_of_mem hxX).symm
     _ = conjSub x (L ⊔ oddCoreOf X) := by rw [← hXL]
-    _ = J ⊔ oddCoreOf X := by rw [Thompson.conjSub_sup, hxL, hxO]
+    _ = J ⊔ oddCoreOf X := by rw [Sec7.conjSub_sup_eq, hxL, hxO]
 
 end Cit3
 

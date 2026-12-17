@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152O4Mod
 public import CFSG.Quasithin.EmptyFaithful.S1417Quad
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -45,7 +47,7 @@ open scoped Classical in
 theorem quadOf_eq_qFloc {W : Type*} [CommGroup W] {U₁ U₂ : Subgroup W} (hinf : U₁ ⊓ U₂ = ⊥)
     (hsup : U₁ ⊔ U₂ = ⊤) (φ₁ : ↥U₁ ≃* F2sq) (φ₂ : ↥U₂ ≃* F2sq) (w : W) :
     quadOf hinf hsup φ₁ φ₂ w = qFloc (coordEquiv hinf hsup φ₁ φ₂ w) := by
-  obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq hsup w
+  obtain ⟨y, hy, z, hz, rfl⟩ := H.Pair.exists_decomp hsup w
   rw [quadOf_mul hinf hsup φ₁ φ₂ hy hz, coordEquiv_mul hinf hsup φ₁ φ₂ hy hz]
   have h1 : φ₁ ⟨y, hy⟩ = 1 ↔ y = 1 := by
     rw [← map_one φ₁, φ₁.injective.eq_iff]

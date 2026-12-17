@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBFibre
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBCoset
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBFibre
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -54,9 +57,9 @@ theorem kleinData_conj {x : G} (h : KleinData x) (c : G) : KleinData (c * x * c�
     apply hne
     have := congrArg (fun y => c⁻¹ * y * c) h
     simpa [mul_assoc] using this
-  · rw [natCard_centralizer_conj']; exact hca
-  · rw [natCard_centralizer_conj']; exact hcb
-  · rw [hmul, natCard_centralizer_conj']; exact hcab
+  · rw [nat_card_centralizer_conj]; exact hca
+  · rw [nat_card_centralizer_conj]; exact hcb
+  · rw [hmul, nat_card_centralizer_conj]; exact hcab
 
 theorem goodK_conj {x : G} (h : GoodK x) (c : G) : GoodK (c * x * c⁻¹) :=
   h.imp (fun h => invertedByTwoA_conj h c) (fun h => kleinData_conj h c)
@@ -179,7 +182,7 @@ theorem false_of_adPow {y : Gmat} {D : AD} (hyD : IsAct tbSys y (toD D)) (hy3 : 
     False := by
   have h1 := isAct_adPow hyD 3
   rw [hy3] at h1
-  rw [adEq_complete (isAct_unique h1 isAct_adOne)] at h
+  rw [CertificateChecks.Batch136200.adEq_of_toD (isAct_unique h1 isAct_adOne)] at h
   exact Bool.false_ne_true h.symm
 
 theorem goodK_of_idData
@@ -281,7 +284,7 @@ theorem goodK_of_claim (hinv : letterInvCheck () = true)
   have hD : toD (repD k v) ≠ idD 12 := by
     intro h
     rw [← toD_adOne] at h
-    rw [adEq_complete h] at hnid
+    rw [CertificateChecks.Batch136200.adEq_of_toD h] at hnid
     simp at hnid
   have hcu := cube_eq (isAct_tG hinv k) ht3 (eOf v 0)
   by_cases hs1 : s = 1
@@ -331,7 +334,7 @@ theorem goodK_of_fibre (hinv : letterInvCheck () = true)
   obtain ⟨c, hc, hck, hcv⟩ := rootClaims_cover k hk4 v hv
   have hok : rootOK c = true := List.all_eq_true.1 hroots c hc
   have hyL : g⁻¹ * x * g ∈ tbL := tbL.mul_mem (tbL.mul_mem (tbL.inv_mem hg) hx) hg
-  have hy3 : (g⁻¹ * x * g) ^ 3 = 1 := by rw [conj_pow_inv, hx3]; group
+  have hy3 : (g⁻¹ * x * g) ^ 3 = 1 := by rw [Wreathed.BrauerWong.inv_conj_pow, hx3]; group
   have hy1 : g⁻¹ * x * g ≠ 1 := by
     intro h
     apply hx1

@@ -35,19 +35,6 @@ theorem card_fixedSubgroup_of_conj_eq_mul {ψ β γ : MulAut G} (h : ψ * β * �
   subst h
   exact (Nat.card_congr (fixedSubgroupConjEquiv ψ β).toEquiv).symm
 
-theorem fixedSubgroup_inv_eq (β : MulAut G) : fixedSubgroup β⁻¹ = fixedSubgroup β := by
-  ext x
-  change β⁻¹ x = x ↔ β x = x
-  constructor
-  · intro h
-    have h1 : β (β⁻¹ x) = β x := congrArg (fun y => β y) h
-    rw [MulAut.apply_inv_self] at h1
-    exact h1.symm
-  · intro h
-    have h1 : β⁻¹ (β x) = β⁻¹ x := congrArg (fun y => β⁻¹ y) h
-    rw [MulAut.inv_apply_self] at h1
-    exact h1.symm
-
 end Generic
 
 

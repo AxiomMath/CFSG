@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -74,17 +75,6 @@ theorem le_centralizer_of_isPerfect_of_card_four {K E : Subgroup Γ} (hK : Group
   calc e * k = k * e * k⁻¹ * k := by rw [h2']
     _ = k * e := by group
 
-theorem isKleinFour_zmod_two_prod :
-    IsKleinFour (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) := by
-  refine ⟨?_, ?_⟩
-  · rw [Nat.card_prod]
-    simp
-  · refine (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg => ?_
-    refine orderOf_eq_prime ?_ hg
-    rcases g with ⟨a, b⟩
-    revert a b
-    decide
-
 theorem nonempty_mulEquiv_klein {E : Type*} [Group E] (h4 : Nat.card E = 4)
     (h2 : ∀ e : E, e ^ 2 = 1) :
     Nonempty (E ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) := by
@@ -94,7 +84,7 @@ theorem nonempty_mulEquiv_klein {E : Type*} [Group E] (h4 : Nat.card E = 4)
     omega
   have hK : IsKleinFour E := ⟨h4, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg =>
     orderOf_eq_prime (h2 g) hg⟩
-  have := isKleinFour_zmod_two_prod
+  have := isKleinFour_prod
   exact IsKleinFour.nonempty_mulEquiv
 
 end General
@@ -162,16 +152,16 @@ theorem isCharacteristicP_sup {P J : Subgroup G} (hP2 : IsPGroup 2 P)
         rw [Subgroup.mem_centralizer_iff]
         intro y hy
         apply Subtype.ext
-        have hyO : (y : G) ∈ OJ := (Sec18.mem_pCore_iff_mem_pCoreOf y).mp hy
+        have hyO : (y : G) ∈ OJ := (Push153.mem_pCore_iff_mem_pCoreOf y).mp hy
         exact Subgroup.mem_centralizer_iff.mp hdkC _ hyO
-      exact (Sec18.mem_pCore_iff_mem_pCoreOf _).mp (hJ hmem)
+      exact (Push153.mem_pCore_iff_mem_pCoreOf _).mp (hJ hmem)
     obtain ⟨m, hm⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) J) ⟨_, hdkO⟩
     refine ⟨k + m, Subtype.ext ?_⟩
     have hm' : (d ^ 2 ^ k) ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [pow_add, pow_mul, hm']
   have hHD : H ≤ Subgroup.normalizer (D : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hHOH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer
         (Subgroup.centralizer_le_normalizer _)).mp inferInstance))
   have hDO : D ≤ OH :=
@@ -184,7 +174,7 @@ theorem isCharacteristicP_sup {P J : Subgroup G} (hP2 : IsPGroup 2 P)
       (show o ∈ (CFSG.Open.pCore 2 ↥H).map H.subtype from ho)
     have ho'P : o' ∈ CFSG.pCore 2 ↥H := by assumption
     exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx o' ho'P)
-  exact (Sec18.mem_pCore_iff_mem_pCoreOf x).mpr (hDO ⟨x.2, hxC⟩)
+  exact (Push153.mem_pCore_iff_mem_pCoreOf x).mpr (hDO ⟨x.2, hxC⟩)
 
 section Certs
 
@@ -372,7 +362,7 @@ theorem hyp322_of_case154Three (hKf : KS155J2CentE4) {A : Subgroup G} {c : G} {L
   have hOH : CFSG.Open.pCoreOf 2 H = H ⊓ C := by
     refine le_antisymm (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) fun x hx => ?_)
       (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (Late.le_normalizer_inf Subgroup.le_normalizer hHC) hD2)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hHC) hD2)
     have hxH : x ∈ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H hx
     refine ⟨hHN hxH, hNO (hHN hxH), fun k hk => ?_⟩
     have hHO : H ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 H : Set G) :=
@@ -388,7 +378,7 @@ theorem hyp322_of_case154Three (hKf : KS155J2CentE4) {A : Subgroup G} {c : G} {L
       simpa [mul_assoc] using this
     have hle : J ⊓ CFSG.Open.pCoreOf 2 H ≤ O :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (Late.le_normalizer_inf Subgroup.le_normalizer (le_sup_right.trans hHO))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (le_sup_right.trans hHO))
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) H).to_le inf_le_right)
     exact hle ⟨hkxJ, hkxO⟩
   have hHeq : H = J ⊔ CFSG.Open.pCoreOf 2 H := by
@@ -415,7 +405,7 @@ theorem hyp322_of_case154Three (hKf : KS155J2CentE4) {A : Subgroup G} {c : G} {L
   set Rs := (R.subgroupOf H).map ρ with hRs
   have hcore : CFSG.pCore 2 ↥H = (CFSG.Open.pCoreOf 2 H).subgroupOf H := by
     ext x
-    rw [Sec18.mem_pCore_iff_mem_pCoreOf, Subgroup.mem_subgroupOf]
+    rw [Push153.mem_pCore_iff_mem_pCoreOf, Subgroup.mem_subgroupOf]
   have hRs4 : Nat.card Rs = 4 := by
     rw [hRs, ← Subgroup.relIndex_ker, hρ, QuotientGroup.ker_mk', hcore,
       Subgroup.relIndex_subgroupOf hRH, hOH, ← Subgroup.inf_relIndex_right, ← hrel,

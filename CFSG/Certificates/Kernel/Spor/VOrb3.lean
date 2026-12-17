@@ -136,9 +136,6 @@ theorem vbeq_eq {a b : V} (h : a.beq b = true) : a = b := by
   simp only [V.beq, Bool.and_eq_true, beq_iff_eq] at h
   rw [h.1, h.2]
 
-theorem vbeq_self (a : V) : a.beq a = true := by
-  simp [V.beq]
-
 theorem decV3_inj {c c' : Nat} (h : vkey (decV3 c) = vkey (decV3 c')) : c = c' := by
   simp only [vkey, decV3, Prod.mk.injEq] at h
   obtain ⟨h1, h2⟩ := h
@@ -232,7 +229,7 @@ theorem v3_sound {d N cap : Nat} {AT BT : Array V} {v0 : V} {PT AL BE PA LA SO :
   have htree := VOR.tree_facts hN hcnt
   unfold vecOrbitOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, hsz]
-  refine ⟨⟨hN, by omega⟩, PC.parAll_of fun i hi => ?_⟩
+  refine ⟨⟨hN, by omega⟩, KC.VecK.parAll_of fun i hi => ?_⟩
   obtain ⟨hcan, haN, hbN, ha, hb⟩ := hP i hi
   have hix := hidx i hi
   rw [hsz] at hix
@@ -240,7 +237,7 @@ theorem v3_sound {d N cap : Nat} {AT BT : Array V} {v0 : V} {PT AL BE PA LA SO :
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, hsz]
   rw [hpt i hi] at hix ⊢
   rw [hap i hi, hbp i hi, hpt _ haN, hpt _ hbN, ha, hb, hix]
-  refine ⟨⟨⟨⟨⟨⟨hcan, rfl⟩, haN⟩, vbeq_self _⟩, hbN⟩, vbeq_self _⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨hcan, rfl⟩, haN⟩, CertificateChecks.KernelONOut.beq_self _⟩, hbN⟩, CertificateChecks.KernelONOut.beq_self _⟩, ?_⟩
   by_cases h0 : i = 0
   · exact Or.inl h0
   · right

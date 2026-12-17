@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem lemma_15_1_1_one {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (
   obtain ⟨⟨hpc, -⟩, hred, -, -⟩ := A57.main h.qtke.2.1 S hmax (Or.inl rfl)
   have hSM : (S : Subgroup G) ≤ M := hM.1.1.2
   have hVn := le_normalizer_VZ (S : Subgroup G) M
-  exact ⟨⟨le_inf hSM (le_normalizer_inf_centralizer' Subgroup.le_normalizer (hSM.trans hVn)),
+  exact ⟨⟨le_inf hSM (le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer (hSM.trans hVn)),
     inf_le_left, hH, hred, hpc⟩, inf_le_right.trans hVn⟩
 
 theorem lemma_15_1_1_two (h316 : Theorem316Statement) {T Mc M : Subgroup G}
@@ -51,7 +52,7 @@ theorem lemma_15_1_1_two (h316 : Theorem316Statement) {T Mc M : Subgroup G}
   · exfalso
     have hR₀p : IsPGroup 2 R₀ := (pCoreOf_isPGroup 2 M₀).to_le hR₀le
     obtain ⟨K, hK, hNK⟩ :=
-      exists_maxTwoLocal_ge (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
+      H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
     have hKM : K = M := huniq.2 K ⟨hK, (le_sup_left.trans hR₀N).trans hNK⟩
     exact hH.2.1 ((le_sup_right.trans hR₀N).trans (hNK.trans hKM.le))
   · have hTI' : IsTISetIn (VZ (S : Subgroup G) M) M :=

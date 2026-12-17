@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.M24G.Replay
 import CFSG.Certificates.Kernel.M24G.BfsReplaySound
 import CFSG.Certificates.Kernel.M24G.ReplayFacts
 import CFSG.Certificates.Kernel.M24G.IdxSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -23,11 +24,6 @@ theorem range24_map {β : Type} (f : Nat → β) :
     (Array.range 24).map f = ((List.range 24).map f).toArray := by
   apply Array.toList_inj.1
   simp [Array.toList_range]
-
-theorem get!_nat (x : Array Nat) (i : Nat) : x[i]! = x.toList.getD i 0 := by
-  rcases x with ⟨l⟩
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
 
 theorem mulTab_eq (a b : Array Nat) : Native.mulTab a b = mulTabF a b := by
   unfold Native.mulTab mulTabF
@@ -58,10 +54,6 @@ theorem allLt_iff' {n : Nat} {p : Nat → Bool} : Native.allLt n p = true ↔ �
   unfold Native.allLt
   rw [List.all_eq_true]
   simp only [List.mem_range]
-
-theorem get!_toArray_nat (l : List Nat) (i : Nat) : l.toArray[i]! = l.getD i 0 := by
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
 
 theorem get!_toArray_arr (l : List (Array Nat)) (i : Nat) :
     l.toArray[i]! = l.getD i default := by
@@ -120,8 +112,8 @@ theorem fixOctPerfectCheck_of
       have hlen2 : fixOctStepsF.length = 2 := rfl
       rw [hlen2] at q2
       simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-      refine Or.inr ⟨by rw [get!_toArray_nat]; exact q1, by rw [get!_toArray_nat]; exact q2, ?_⟩
-      rw [get!_toArray_nat, get!_toArray_nat, get!_toArray_arr, get!_toArray_arr,
+      refine Or.inr ⟨by rw [arr_get]; exact q1, by rw [arr_get]; exact q2, ?_⟩
+      rw [arr_get, arr_get, get!_toArray_arr, get!_toArray_arr,
         List.getD_eq_getElem?_getD (l := L) (i := p), List.getElem?_eq_getElem hp, Option.getD_some, ← q3,
         mulTab_eq]
       rcases (by omega : gen.getD p 0 = 0 ∨ gen.getD p 0 = 1) with e | e <;> rw [e] <;> rfl

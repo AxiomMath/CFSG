@@ -27,7 +27,7 @@ theorem closing_of_decomp {G : Type} [Group G] [Finite G] {T M H PQ H₀ H₁ H�
   set K₂ : Subgroup G := conjSub s K₁ with hK₂def
   have hHG : H ≤ mcOf T := S.le_mcOf hred.isHTM
   have hsG : s ∈ mcOf T := S.isHTM_mcOf.1.1 hsT
-  have hne : K₁ ≠ K₂ := fun h => hsN (CosetGeom.mem_normalizer_of_conjSub_eq h.symm)
+  have hne : K₁ ≠ K₂ := fun h => hsN (SBc13.mem_normalizer_of_conjSub_eq_self h.symm)
   have hK₁G : K₁ ≤ mcOf T := le_of_mem_cComp hK₁
   have hK₂G : K₂ ≤ mcOf T := le_of_mem_cComp hK₂
   obtain ⟨hcard₁, hsimple₁⟩ := card_image_eq hK₁ e

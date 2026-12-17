@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32NLem14331g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14331f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneAbsInst
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -21,7 +23,7 @@ theorem exists_ctx_of_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h12
     (hlt : fsuV1 T V < centerOf (fsuU T V)) {V₂ : Subgroup G} {g : G}
     (hV₂ : IsL32NPlane T V V₂) (hgP : g ∈ p128 T L V) (hgN : g ∉ l32nH T V) :
     ∃ _ : IsMulCommutative ↥V, ∃ (z b l : G), Ctx_F4 G T L V V₂ g z b l := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hs := h.setting1282One_F4 h13322 hV hV₂
   obtain ⟨hc, S⟩ := L14332.exists_setting_F4 h1332 h1334 h1222 h hV₂
@@ -164,7 +166,7 @@ theorem caseI_le_centralizer_F4 (X : CaseI_F4 T L V g D e) :
   have hP : p128 T L V ≤ Subgroup.centralizer ({e} : Set G) := by
     intro p hp
     have hpN : p ∈ Subgroup.normalizer (centerOf (i128 T L V (fsuV1 T V)) : Set G) :=
-      L14332.normalizer_le_normalizer_centerOf _ (le_normalizer_conjClosure _ _ hp)
+      normalizer_le_normalizer_centerOf_self _ (le_normalizer_conjClosure _ _ hp)
     have hpe : p * e * p⁻¹ ∈ centerOf (i128 T L V (fsuV1 T V)) :=
       (Subgroup.mem_normalizer_iff.mp hpN e).mp X.he
     have hne : p * e * p⁻¹ ≠ 1 := by
@@ -172,7 +174,7 @@ theorem caseI_le_centralizer_F4 (X : CaseI_F4 T L V g D e) :
       apply X.he1
       calc e = p⁻¹ * (p * e * p⁻¹) * p := by group
         _ = 1 := by rw [h1]; group
-    rcases eq_one_or_eq_of_card_two h2 X.he X.he1 hpe with h | h
+    rcases eq_one_or_eq_of_mem_of_card_eq_two h2 X.he X.he1 hpe with h | h
     · exact absurd h hne
     · rw [Subgroup.mem_centralizer_singleton_iff]
       calc p * e = p * e * p⁻¹ * p := by group
@@ -255,7 +257,7 @@ theorem caseI_f618_F4 (hF618 : F6.TheoremF618Cat) (X : CaseI_F4 T L V g D e) :
     have hcomm : u * (g⁻¹ * z * g) * u⁻¹ * (g⁻¹ * z * g)⁻¹ = 1 := by
       rw [← Subgroup.mem_centralizer_iff.mp (hUC hu) _ C.a_mem_F4]
       group
-    have h0 := (D.B_spec u hu _ (V_le_U C.a_V_F4)).mpr hcomm
+    have h0 := (D.B_spec u hu _ (L1447.V_le_U C.a_V_F4)).mpr hcomm
     rw [h0] at hua
     exact zero_ne_one hua
 

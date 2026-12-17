@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Griess.Trilinear
 public import CFSG.Monster.Griess.DyadicCoords
 public import CFSG.Monster.Spin.DyadicNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,11 +48,6 @@ theorem eq_of_add_eq_zero' {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {x y
   calc y = (x + x) + y := by rw [hx, zero_add]
     _ = x + (x + y) := add_assoc _ _ _
     _ = x := by rw [h, add_zero]
-
-theorem add_eq_zero_iff' {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {x y : M} :
-    x + y = 0 ↔ y = x := by
-  refine ⟨eq_of_add_eq_zero', fun h => ?_⟩
-  rw [h, ← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem coe_Q_eq (r : Q) :
     ((r : GL SpinIdx ℚ) : Matrix SpinIdx SpinIdx ℚ) =
@@ -128,7 +124,7 @@ theorem T_Xlift_Xlift_A {r s : Q} (hr : IsShortCoord (coordOf r)) (hs : IsShortC
   · intro hn
     have hne : (⟨coordOf s, hs⟩ : ShortIdx) ≠ ⟨coordOf r, hr⟩ := fun h => hn
       ((mem_zpowers_zQ_iff _).2 ((coordOf_mul r s).trans
-        (add_eq_zero_iff'.2 (congrArg Subtype.val h))))
+        (chv_add_eq_zero_iff_eq.2 (congrArg Subtype.val h))))
     simp only [ite_eq_right hne, mul_zero]
 
 theorem T_Xlift3 {r s t : Q} (hr : IsShortCoord (coordOf r)) (hs : IsShortCoord (coordOf s))
@@ -160,7 +156,7 @@ theorem T_Xlift3 {r s t : Q} (hr : IsShortCoord (coordOf r)) (hs : IsShortCoord 
   · intro hn
     have hne : ¬ coordOf t = coordOf r + coordOf s := fun h => hn
       ((mem_zpowers_zQ_iff _).2 (((coordOf_mul _ _).trans
-        (congrArg (· + coordOf t) (coordOf_mul r s))).trans (add_eq_zero_iff'.2 h)))
+        (congrArg (· + coordOf t) (coordOf_mul r s))).trans (chv_add_eq_zero_iff_eq.2 h)))
     have htau : tau ⟨coordOf r, hr⟩ ⟨coordOf s, hs⟩ ⟨coordOf t, ht⟩ = 0 := by
       unfold tau
       exact ite_eq_right hne
@@ -315,11 +311,6 @@ theorem T_mem_dyadic {u v w : SpaceB} (hu : u ∈ BR) (hv : v ∈ BR) (hw : w �
 theorem isShortCoord_rep (c : ShortIdx) : IsShortCoord (coordOf (rep c.1)) :=
   (coordOf_rep c.1).symm ▸ c.2
 
-theorem Xlift_rep_eq (c : ShortIdx) : Xlift (rep c.1) = Pi.single c 1 := by
-  rw [Xlift_eq (isShortCoord_rep c), centralCoord_rep, sgn_zero, one_smul]
-  congr 1
-  exact Subtype.ext (coordOf_rep c.1)
-
 @[expose] def IsGriessForm (T' : SpaceB →ₗ[ℚ] SpaceB →ₗ[ℚ] SpaceB →ₗ[ℚ] ℚ) : Prop :=
   (∀ A A' A'' : symMat, T' (inA A) (inA A') (inA A'') =
     4 * trace ((A : Matrix (Fin 24) (Fin 24) ℚ) * (A' : Matrix (Fin 24) (Fin 24) ℚ) *
@@ -405,7 +396,7 @@ theorem kind_basisB (k : BIdx) : IsKA (basisB k) ∨ IsKX (basisB k) ∨ IsKW (b
   rcases k with z | c | k
   · exact Or.inl ⟨basisA z, basisB_inl z⟩
   · refine Or.inr (Or.inl ⟨rep c.1, isShortCoord_rep c, ?_⟩)
-    rw [basisB_inr_inl, Xlift_rep_eq]
+    rw [basisB_inr_inl, Visible.Xlift_rep]
   · exact Or.inr (Or.inr ⟨Pi.single k.1 1, Pi.single k.2 1, basisB_inr_inr k⟩)
 
 theorem T_unique (T' : SpaceB →ₗ[ℚ] SpaceB →ₗ[ℚ] SpaceB →ₗ[ℚ] ℚ)
@@ -468,3 +459,28 @@ theorem rational_Griess_trilinear_data :
   ⟨isGriessForm_T, T_swap12, T_swap23, T_unique, fun _ _ _ hu hv hw => T_mem_dyadic hu hv hw⟩
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.Griess.OddTwoInv
+
+public theorem T_single_single_inA (d d' : ShortIdx) (A : symMat) :
+    T (inX (Pi.single d 1)) (inX (Pi.single d' 1)) (inA A) =
+      if d' = d then qf d A / 8 else 0 := by
+  rw [T_XXA]
+  have h := sum_single_mul_single d d' 1 1 (fun e => qf e A)
+  simp only [one_smul, one_mul] at h
+  rw [h]
+  split_ifs <;> ring
+
+end CFSG.Monster.Griess.OddTwoInv
+
+namespace CFSG.Monster.Griess.OddTwoInv
+
+public theorem T_single_single_single (d₁ d₂ d₃ : ShortIdx) :
+    T (inX (Pi.single d₁ 1)) (inX (Pi.single d₂ 1)) (inX (Pi.single d₃ 1)) = tau d₁ d₂ d₃ := by
+  have h := sum3_single d₁ d₂ d₃ 1 1 1
+  simp only [one_smul, one_mul] at h
+  rw [T_XXX, h]
+
+end CFSG.Monster.Griess.OddTwoInv

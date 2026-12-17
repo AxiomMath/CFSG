@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918C2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -93,11 +95,6 @@ theorem fixesNonzero_conj {V Z : Subgroup W} {x τ : MulAut W} (hV : V.map τ.to
     rw [hZ] at this
     simpa [MulAut.mul_apply] using this
 
-private theorem neg_eq_self_fun (f : Fin 6 → ZMod 2) : -f = f := by
-  funext i
-  have : ∀ x : ZMod 2, -x = x := by decide
-  exact this _
-
 theorem mk_eq_iff (m m' : ↥(coreMod 6)) :
     (QuotientGroup.mk m : ↥(coreMod 6) ⧸
         ((Subgroup.zpowers (allOnes 6) ⊓ coreMod 6).subgroupOf (coreMod 6))) = QuotientGroup.mk m' ↔
@@ -114,20 +111,20 @@ theorem mk_eq_iff (m m' : ↥(coreMod 6)) :
   · rintro (h | h)
     · left
       have := congrArg Multiplicative.toAdd h
-      rw [toAdd_mul, toAdd_inv, toAdd_one, neg_eq_self_fun] at this
+      rw [toAdd_mul, toAdd_inv, toAdd_one, neg_vec6] at this
       exact this
     · right
       have := congrArg Multiplicative.toAdd h
-      rw [toAdd_mul, toAdd_inv, neg_eq_self_fun] at this
+      rw [toAdd_mul, toAdd_inv, neg_vec6] at this
       exact this
   · rintro (h | h)
     · left
       apply Multiplicative.toAdd.injective
-      rw [toAdd_mul, toAdd_inv, toAdd_one, neg_eq_self_fun]
+      rw [toAdd_mul, toAdd_inv, toAdd_one, neg_vec6]
       exact h
     · right
       apply Multiplicative.toAdd.injective
-      rw [toAdd_mul, toAdd_inv, neg_eq_self_fun]
+      rw [toAdd_mul, toAdd_inv, neg_vec6]
       exact h
 
 def pairVec (a b : Fin 6) : PermMod 6 := Multiplicative.ofAdd (Pi.single a 1 + Pi.single b 1)
@@ -160,19 +157,6 @@ theorem pairVec_ne_allOnes (a b : Fin 6) : pairVec a b ≠ allOnes 6 := by
   intro h1
   have := congrFun (congrArg Multiplicative.toAdd h1) c
   simp [pairVec, allOnes, hca, hcb] at this
-
-theorem map_symm_eq {V : Subgroup W} {τ : MulAut W} (h : V.map τ.toMonoidHom = V) :
-    V.map (τ⁻¹).toMonoidHom = V := by
-  ext w
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    have h1 : v ∈ V.map τ.toMonoidHom := by rwa [h]
-    obtain ⟨u, hu, rfl⟩ := h1
-    simpa using hu
-  · intro hw
-    have h1 : τ w ∈ V.map τ.toMonoidHom := ⟨w, hw, rfl⟩
-    rw [h] at h1
-    exact ⟨τ w, h1, by simp⟩
 
 variable {L : Subgroup (MulAut W)} {V Z : Subgroup W} {π : ↥(alternatingGroup (Fin 6)) →* ↥L}
 
@@ -357,25 +341,9 @@ theorem alt6_class_stable (hnat : AlternatingNatural L V Z 6) {σ : MulAut W}
   rw [hxe, hxe'] at this
   exact this
 
-theorem map_fixV_eq {σ : MulAut W} (hσ : σ ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    (fixV L).map σ.toMonoidHom = fixV L := by
-  have hσ' : ∀ x ∈ L, σ⁻¹ * x * σ ∈ L := fun x hx =>
-    (Subgroup.mem_normalizer_iff.1 hσ (σ⁻¹ * x * σ)).2 (by simpa [mul_assoc] using hx)
-  ext w
-  constructor
-  · rintro ⟨v, hv, rfl⟩ x hx
-    have := hv (σ⁻¹ * x * σ) (hσ' x hx)
-    calc x (σ v) = σ ((σ⁻¹ * x * σ) v) := by simp [MulAut.mul_apply]
-      _ = σ v := by rw [this]
-  · intro hw
-    refine ⟨σ⁻¹ w, fun x hx => ?_, by simp⟩
-    have h1 := hw (σ * x * σ⁻¹) ((Subgroup.mem_normalizer_iff.1 hσ x).1 hx)
-    calc x (σ⁻¹ w) = σ⁻¹ ((σ * x * σ⁻¹) w) := by simp [MulAut.mul_apply]
-      _ = σ⁻¹ w := by rw [h1]
-
 theorem map_inf_fixV_eq {σ : MulAut W} (hσ : σ ∈ Subgroup.normalizer (L : Set (MulAut W)))
     (hσV : V.map σ.toMonoidHom = V) : (V ⊓ fixV L).map σ.toMonoidHom = V ⊓ fixV L := by
-  rw [Subgroup.map_inf V (fixV L) σ.toMonoidHom σ.injective, hσV, map_fixV_eq hσ]
+  rw [Subgroup.map_inf V (fixV L) σ.toMonoidHom σ.injective, hσV, d321d_map_fixV hσ]
 
 theorem inner_of_stable_nat3 (hnat : BinaryNaturalSL L V Z 3 1) {σ : MulAut W}
     (hσ : σ ∈ Subgroup.normalizer (L : Set (MulAut W))) (hσV : V.map σ.toMonoidHom = V)

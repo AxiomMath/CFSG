@@ -19,19 +19,10 @@ theorem rho_cE
     (e n : ℕ) : cfgCz.rho (cE e n) = ⟨sElt n, sElt_mem_S0 n⟩ := by
   rw [cE_eq_mul, map_mul, rho_S0, cfgCz.rho_E (qE e), mul_one]
 
-theorem zCz_comm (g : Cz) : g * zCz = zCz * g :=
-  Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2)
-
 theorem cz_classes
     (hc : CCFacts) :
     (∀ y : Cz, y * y = 1 → y = 1 ∨ y = zCz ∨ ∃ i : Fin 9, ∃ h : Cz, h * y * h⁻¹ = cR i) ∧
       ∀ i : Fin 9, (conjSet (cR i)).ncard = Native.ccCls[(i : ℕ)]! :=
   ⟨hc.classes, hc.cls⟩
-
-theorem cz_sqrt
-    (hc : CCFacts) (i : Fin 9) :
-    sqrtCnt zCz (cR i) = Native.ccSqZ[(i : ℕ)]! ∧
-      sqrtCnt (cR i) (cR i) = Native.ccSqR[(i : ℕ)]! :=
-  hc.sqrt i
 
 end CFSG.Sporadic.Co2Smith

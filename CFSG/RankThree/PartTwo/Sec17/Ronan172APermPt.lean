@@ -17,6 +17,7 @@ import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -74,7 +75,7 @@ theorem lB_le_residual_of_omega_eq {A L : Subgroup G} {c : G}
     rw [hΩ] at hbΩ
     exact hbΩ
   have hLLb : L = Lb := by
-    have hL' : L ∈ lA A b' := (Proof1424Steps.lA_eq_of_zpowers_eq hbc) ▸ hLc
+    have hL' : L ∈ lA A b' := (Sec13.lA_congr hbc) ▸ hLc
     rw [hLb] at hL'
     exact hL'
   subst hLLb
@@ -86,7 +87,7 @@ theorem lB_le_residual_of_omega_eq {A L : Subgroup G} {c : G}
     rw [hD, Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
       ← Subgroup.zpowers_eq_closure, hbc]
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers d' : Set G) :=
-    Subgroup.zpowers_le.mpr (centralizer_singleton_le_normalizer_zpowers d'
+    Subgroup.zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers d'
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm c hcA d' hd'A)))
   have hbD' : b ∈ ((Subgroup.zpowers c ⊔ Subgroup.zpowers d' : Subgroup G) : Set G) := by
     rw [← hDeq]
@@ -135,13 +136,13 @@ theorem xb172_le_of_omega_eq (hbal : Step143Balance) {A L Y₀ : Subgroup G} {c 
       ((pPrimeCoreOf_le 3 _).trans hCAc).trans (centralizer_le_normalizer_of_three_dvd h14 h3L)
     have hOACb : OA ≤ Subgroup.normalizer (Cb : Set G) :=
       ((pPrimeCoreOf_le 3 _).trans hCAb).trans Subgroup.le_normalizer
-    exact (Late.le_normalizer_inf hOAL hOACb).trans
+    exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hOAL hOACb).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
         _)
   have hOAOb : OA ≤ Subgroup.normalizer (Ob : Set G) :=
     ((pPrimeCoreOf_le 3 _).trans hCAb).trans (le_normalizer_pPrimeCoreOf 3 Cb)
   have hOAJ : OA ≤ Subgroup.normalizer ((Ob ⊔ X : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hOAOb hOAX
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hOAOb hOAX
   have hOA3 : ¬ 3 ∣ Nat.card OA :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
   have hO3 : oPrimeResidualOf 3 (delta A (lB A) Cb) ≤ Ob ⊔ X := by
@@ -187,7 +188,7 @@ theorem lB_eq_bot_of_a7 {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L)
   have hzw : Subgroup.zpowers (w * c * w⁻¹) = Subgroup.zpowers b := by
     rw [hbw, MonoidHom.map_zpowers]
     rfl
-  rw [Proof1424Steps.lA_eq_of_zpowers_eq hzw, hLb, Set.mem_singleton_iff] at hLw
+  rw [Sec13.lA_congr hzw, hLb, Set.mem_singleton_iff] at hLw
   have hcardL : Nat.card Lb = Nat.card L := by
     rw [← hLw, Subgroup.card_map_of_injective (MulAut.conj w).injective]
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥L)
@@ -305,7 +306,7 @@ theorem mem_centralizer_of_a7 (h131 : Item131) {A L : Subgroup G} {c : G}
       have e2 : F ⊓ F' = F' := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h3, hF'3])
       exact e1.symm.trans e2
   have hsup9 : Nat.card ↥(F ⊔ F') = 9 := by
-    have h := Sec6.card_sup_mul_card_inf hFN
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFN
     rw [hinf, Subgroup.card_bot, mul_one, hF3, hF'3] at h
     exact h
   have hAL : F ⊔ F' = A ⊓ L :=
@@ -355,7 +356,7 @@ theorem step172PermPt_of_items (h149 : Sec16.Item149S14) (h142 : Item142R) (h175
     have huN : u ∈ Subgroup.normalizer (xb172 A (w * b * w⁻¹) : Set G) :=
       le_normalizer_xb172 h149 hS14 (hB.1 hwb) hwb1
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hwb) huC)
-    rw [← Late.map_conj_map_conj, map_conj_xb172 hwN b, Late.map_conj_eq_of_mem_normalizer huN]
+    rw [← Late.map_conj_map_conj, map_conj_xb172 hwN b, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 huN]
     exact hle _ hwb hwb1
   have h15 := h1514 Y₀ h.mem_y0Star (hMeets G A c L Y₀ h)
   by_cases hΩ : omegaA A = {Subgroup.zpowers c}
@@ -376,18 +377,18 @@ theorem step172PermPt_of_items (h149 : Sec16.Item149S14) (h142 : Item142R) (h175
         have hle' : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom ≤
             Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
           rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
-          exact Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+          exact mem_normalizer_zpowers_uc6b
             (hD.A_le_centralizer (hB.1 hgcB))
         exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (h175 G A c L h.toSec15R hΩ g hle')
       have h3L : 3 ∣ Nat.card L := Sec14.three_dvd_card_of_types148
         (h.chosen136.2 c h.zpowers_mem_omegaA L h.mem_lA).1
-      have hLg : L.map (MulAut.conj g).toMonoidHom = L := Late.map_conj_eq_of_mem_normalizer
+      have hLg : L.map (MulAut.conj g).toMonoidHom = L := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (Sec17.Sec15R.normalizer_zpowers_le_normalizer_L h.toSec15R h3L hgH)
       have hgb : g * b * g⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hg b).mp hbB
       have hgb1 : g * b * g⁻¹ ≠ 1 := fun h1 => hb1 (hconj1 h1)
       refine (Subgroup.map_mono (xb172_le_of_omega_eq hbal h hΩ hbA hb1 (hcb hΩ))).trans ?_
       rw [Subgroup.map_sup, map_pPrimeCoreOf 3 (MulAut.conj g),
-        map_centralizer_singleton (MulAut.conj g) b]
+        Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj g) b]
       refine sup_le (le_sup_left.trans (hle _ hgb hgb1)) ?_
       calc (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G))).map
             (MulAut.conj g).toMonoidHom ≤ L.map (MulAut.conj g).toMonoidHom :=

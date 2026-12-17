@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeX
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67InnerTools
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +31,7 @@ theorem d4_false_of_phi36 {p f r : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Type)
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj : Function.Injective (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   obtain ⟨-, -, hVe, hVc, hZab, -, -, hZbot, hcomm⟩ := id h2
   have := hVe
   obtain ⟨E, hEe, hEc, hEV⟩ := exists_plane_of_inner hcen hVe hVc hinn
@@ -100,7 +102,7 @@ theorem d4_false_of_phi36 {p f r : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Type)
   have hzE : ∀ e ∈ E, z e = e := by
     intro e he
     apply hinj
-    rw [← mul_mulAutConj_mul_inv z e]
+    rw [← Fischer.mul_conj_mul_inv z e]
     have := hcomm _ (hEv e he) z hzZ
     rw [← this]
     group
@@ -113,7 +115,7 @@ theorem d4_false_of_phi36 {p f r : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Type)
       (Subgroup.mem_normalizer_iff.1 (hnorm x hxE hx1 s hs) z).1 hzZ
     have hmem2 : MulAut.conj s * z * (MulAut.conj s)⁻¹ * z⁻¹ ∈ Z := Z.mul_mem hmem (Z.inv_mem hzZ)
     have e1 : MulAut.conj s * z * (MulAut.conj s)⁻¹ * z⁻¹ = MulAut.conj (s * (z s)⁻¹) := by
-      have h := mul_mulAutConj_mul_inv z s
+      have h := Fischer.mul_conj_mul_inv z s
       calc MulAut.conj s * z * (MulAut.conj s)⁻¹ * z⁻¹ =
           MulAut.conj s * (z * (MulAut.conj s)⁻¹ * z⁻¹) := by group
         _ = MulAut.conj s * (z * MulAut.conj s * z⁻¹)⁻¹ := by group

@@ -2,6 +2,11 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,30 +19,6 @@ open Subgroup CFSG.ABGLocalTools
 section GmhGeneral
 
 variable {G : Type*} [Group G]
-
-theorem gmh_exists_mul_of_mem_sup {H K : Subgroup G} (hH : H ≤ normalizer (K : Set G)) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hx' : x ∈ ((H ⊔ K : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_left_le_normalizer_right H K hH] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem gmh_mem_normalizer_of_conj_mem [Finite G] {K : Subgroup G} {g : G}
-    (h : ∀ x ∈ K, g * x * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : K.map (MulAut.conj g).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  refine mem_normalizer_iff.mpr fun x => ⟨fun hx => h x hx, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have e : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-  have : y = x := by
-    have := congrArg (fun z => g⁻¹ * z * g) e
-    simpa [mul_assoc] using this
-  exact this ▸ hy
 
 theorem gmh_conj_mem_iff {K : Subgroup G} {g : G} (hg : g ∈ normalizer (K : Set G)) (x : G) :
     g * x * g⁻¹ ∈ K ↔ x ∈ K :=
@@ -65,13 +46,6 @@ theorem gmh_inv_mul_mem_of_relIndex_le_two [Finite G] {K X : Subgroup G}
     (b := ⟨y, hy⟩)).mpr (iff_of_false hx' hy')
   exact hmem
 
-theorem gmh_eq_one_of_sq_of_odd {y : G} (hy2 : y ^ 2 = 1) (hodd : Odd (orderOf y)) : y = 1 := by
-  have hd : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one hy2
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
 theorem gmh_mem_of_pow_odd_mem {B : Subgroup G} {d : G} {m : ℕ} (hsq : d ^ 2 ∈ B) (hm : Odd m)
     (hdm : d ^ m ∈ B) : d ∈ B := by
   obtain ⟨j, rfl⟩ := hm
@@ -79,18 +53,6 @@ theorem gmh_mem_of_pow_odd_mem {B : Subgroup G} {d : G} {m : ℕ} (hsq : d ^ 2 �
     rw [← pow_mul, pow_succ, ← mul_assoc, inv_mul_cancel, one_mul]
   rw [e]
   exact mul_mem (inv_mem (pow_mem hsq j)) hdm
-
-theorem gmh_pow_conj_eq {g x a : G} (h : g * x * g⁻¹ = x * a) (hga : g * a = a * g) (k : ℕ) :
-    g ^ k * x * (g ^ k)⁻¹ = x * a ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hga' : g * a ^ k * g⁻¹ = a ^ k := by
-      rw [(Commute.pow_right hga k).eq, mul_inv_cancel_right]
-    calc g ^ (k + 1) * x * (g ^ (k + 1))⁻¹ = g * (g ^ k * x * (g ^ k)⁻¹) * g⁻¹ := by
-          rw [pow_succ']; group
-      _ = (g * x * g⁻¹) * (g * a ^ k * g⁻¹) := by rw [ih]; group
-      _ = x * a ^ (k + 1) := by rw [h, hga', pow_succ', mul_assoc]
 
 theorem gmh_exists_pow_mul {B : Subgroup G} {d b : G} (hd : ∀ x ∈ B, d⁻¹ * x * d ∈ B)
     (hb : b ∈ B) (k : ℕ) : ∃ c ∈ B, (d * b) ^ k = d ^ k * c := by
@@ -190,14 +152,14 @@ theorem gmh_exists_two_complement [Finite G] {N A R : Subgroup G} (hAN : A ≤ N
     have hcA : c ∈ A := gmh_inv_mul_mem_of_relIndex_le_two hidx hxR hconjR hxA hconjA
     have hγc : γ * c = c * γ := (hcomm γ hgN c hcA).symm
     have hconj : γ * x * γ⁻¹ = x * c := by rw [hc]; group
-    have hpow := gmh_pow_conj_eq hconj hγc k
+    have hpow := iter_conj hconj hγc k
     have hγk : γ ^ k * x * (γ ^ k)⁻¹ = x := by
       rw [hRab _ hgk _ hxR, mul_inv_cancel_right]
     have hck : c ^ k = 1 := by
       rw [hγk] at hpow
       exact (mul_eq_left.mp hpow.symm)
     have hc1 : c = 1 :=
-      gmh_eq_one_of_sq_of_odd (hA2 c hcA) (hkodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hck))
+      eq_one_of_sq_eq_one_of_odd (hA2 c hcA) (hkodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hck))
     calc x * γ = γ * (γ⁻¹ * x * γ) := by group
       _ = γ * x := by
         congr 1
@@ -292,16 +254,6 @@ theorem gmh_comm_mem_of_two_cosets {N C B : Subgroup G} {e : G}
   rw [e1]
   exact hBn n hn _ (inv_mem hdB)
 
-theorem gmh_eq_one_or_eq_of_mem_zpowers {v z : G} (hv : v ^ 2 = 1) (hz : z ∈ zpowers v) :
-    z = 1 ∨ z = v := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-  have hvv : v ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, hv]
-  rcases Int.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, hvv, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hvv, one_zpow, one_mul, zpow_one]
-
 theorem gmh_sup_zpowers_facts {F : Subgroup G} {v : G} (hFab : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a)
     (hFsq : ∀ a ∈ F, a ^ 2 = 1) (hvF : ∀ a ∈ F, v * a = a * v) (hv2 : v ^ 2 = 1) :
     (∀ x ∈ F ⊔ zpowers v, ∃ a ∈ F, x = a ∨ x = a * v) ∧
@@ -315,7 +267,7 @@ theorem gmh_sup_zpowers_facts {F : Subgroup G} {v : G} (hFab : ∀ a ∈ F, ∀ 
     have hx' : x ∈ ((F ⊔ zpowers v : Subgroup G) : Set G) := hx
     rw [coe_mul_of_right_le_normalizer_left F (zpowers v) hzN] at hx'
     obtain ⟨a, ha, z, hz, rfl⟩ := hx'
-    rcases gmh_eq_one_or_eq_of_mem_zpowers hv2 hz with rfl | rfl
+    rcases mem_zpowers_of_sq hv2 hz with rfl | rfl
     · exact ⟨a, ha, Or.inl (mul_one a)⟩
     · exact ⟨a, ha, Or.inr rfl⟩
   refine ⟨hmem, ?_, ?_⟩
@@ -353,7 +305,7 @@ theorem gmh_conj_mem_centralizer {F : Subgroup G} {g x : G} (hg : g ∈ normaliz
 theorem gmh_mem_normalizer_centralizer [Finite G] {A : Subgroup G} {g : G}
     (hg : g ∈ normalizer (A : Set G)) :
     g ∈ normalizer (centralizer (A : Set G) : Set G) :=
-  gmh_mem_normalizer_of_conj_mem fun _ hc =>
+  mem_normalizer_of_forall fun _ hc =>
     gmh_conj_mem_centralizer (F := A) hg hc
 
 theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
@@ -377,7 +329,7 @@ theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
   set A : Subgroup G := F ⊔ zpowers v with hA
   obtain ⟨hAmem, hAab, hAsq⟩ := gmh_sup_zpowers_facts hFab hFsq hvF hv2
   have hFA : F ≤ A := le_sup_left
-  have hvA : v ∈ A := mem_sup_right (mem_zpowers v)
+  have hvA : v ∈ A := Subgroup.mem_sup_right (mem_zpowers v)
   set N₁ : Subgroup G := centralizer (A : Set G) with hN₁
   have hmemN₁ : ∀ c, (∀ a ∈ F, a * c = c * a) → v * c = c * v → c ∈ N₁ := by
     intro c hcF hcv
@@ -402,10 +354,10 @@ theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
     exact hYodd y hy
   have hN₁A : N₁ ≤ normalizer (A : Set G) := centralizer_le_normalizer _
   have hYnorm : ∀ g ∈ normalizer (A : Set G), g ∈ normalizer (Y : Set G) := fun g hg =>
-    gmh_mem_normalizer_of_conj_mem (hnormY g hg)
+    mem_normalizer_of_forall (hnormY g hg)
   have hHA : ∀ h ∈ H, h ∈ normalizer (A : Set G) := by
     intro h hh
-    apply gmh_mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     have hhv : h * v * h⁻¹ = v := by
       rw [mem_centralizer_singleton_iff.mp (hHv hh), mul_inv_cancel_right]
@@ -446,10 +398,10 @@ theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
     obtain ⟨a, ha, hxa⟩ := hphi x hx
     have hxa' : x * v * x⁻¹ = v * a := by rw [hxa, hvF a ha]
     have hax : x * a = a * x := (mem_centralizer_iff.mp (mem_inf.mp hx).2 a ha).symm
-    have hpow := gmh_pow_conj_eq hxa' hax (orderOf x)
+    have hpow := iter_conj hxa' hax (orderOf x)
     rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one] at hpow
     have ha1 : a ^ orderOf x = 1 := mul_eq_left.mp hpow.symm
-    have ha' : a = 1 := gmh_eq_one_of_sq_of_odd (hFsq a ha)
+    have ha' : a = 1 := eq_one_of_sq_eq_one_of_odd (hFsq a ha)
       (hxodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one ha1))
     rw [ha', mul_one] at hxa'
     have hxv : v * x = x * v := by
@@ -479,45 +431,45 @@ theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
     · intro x hx y hy hxC hyC
       obtain ⟨y₁, hy₁, r₁, hr₁, rfl⟩ := hYR x hx
       obtain ⟨y₂, hy₂, r₂, hr₂, rfl⟩ := hYR y hy
-      have hr₁A : r₁ ∉ A := fun h => hxC (mul_mem (mem_sup_right hy₁) (mem_sup_left h))
-      have hr₂A : r₂ ∉ A := fun h => hyC (mul_mem (mem_sup_right hy₂) (mem_sup_left h))
+      have hr₁A : r₁ ∉ A := fun h => hxC (mul_mem (Subgroup.mem_sup_right hy₁) (Subgroup.mem_sup_left h))
+      have hr₂A : r₂ ∉ A := fun h => hyC (mul_mem (Subgroup.mem_sup_right hy₂) (Subgroup.mem_sup_left h))
       have hr : r₁⁻¹ * r₂ ∈ A := gmh_inv_mul_mem_of_relIndex_le_two hidx hr₁ hr₂ hr₁A hr₂A
       have hyy : r₁⁻¹ * (y₁⁻¹ * y₂) * r₁⁻¹⁻¹ ∈ Y :=
         hYN _ (inv_mem (hRN₁ hr₁)) _ (mul_mem (inv_mem hy₁) hy₂)
       rw [show (y₁ * r₁)⁻¹ * (y₂ * r₂) = (r₁⁻¹ * (y₁⁻¹ * y₂) * r₁⁻¹⁻¹) * (r₁⁻¹ * r₂) by group]
-      exact mul_mem (mem_sup_right hyy) (mem_sup_left hr)
+      exact mul_mem (Subgroup.mem_sup_right hyy) (Subgroup.mem_sup_left hr)
     · intro x hx y hy hxB hyB
       obtain ⟨a₁, ha₁, y₁, hy₁, rfl⟩ := gmh_exists_mul_of_mem_sup hAY hx
       obtain ⟨a₂, ha₂, y₂, hy₂, rfl⟩ := gmh_exists_mul_of_mem_sup hAY hy
       obtain ⟨f₁, hf₁, h1 | h1⟩ := hAmem a₁ ha₁
-      · exact absurd (mul_mem (mem_sup_left (h1 ▸ hf₁)) (mem_sup_right hy₁)) hxB
+      · exact absurd (mul_mem (Subgroup.mem_sup_left (h1 ▸ hf₁)) (Subgroup.mem_sup_right hy₁)) hxB
       obtain ⟨f₂, hf₂, h2 | h2⟩ := hAmem a₂ ha₂
-      · exact absurd (mul_mem (mem_sup_left (h2 ▸ hf₂)) (mem_sup_right hy₂)) hyB
+      · exact absurd (mul_mem (Subgroup.mem_sup_left (h2 ▸ hf₂)) (Subgroup.mem_sup_right hy₂)) hyB
       rw [h1, h2]
       have hv' : v⁻¹ * (f₁⁻¹ * f₂) * v = f₁⁻¹ * f₂ := by
         rw [mul_assoc, ← hvF _ (mul_mem (inv_mem hf₁) hf₂), inv_mul_cancel_left]
       rw [show (f₁ * v * y₁)⁻¹ * (f₂ * v * y₂) = y₁⁻¹ * (v⁻¹ * (f₁⁻¹ * f₂) * v) * y₂ by group,
         hv']
-      exact mul_mem (mul_mem (mem_sup_right (inv_mem hy₁))
-        (mem_sup_left (mul_mem (inv_mem hf₁) hf₂))) (mem_sup_right hy₂)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (inv_mem hy₁))
+        (Subgroup.mem_sup_left (mul_mem (inv_mem hf₁) hf₂))) (Subgroup.mem_sup_right hy₂)
     · intro n' hn' b hb
       obtain ⟨f, hf, y, hy, rfl⟩ := gmh_exists_mul_of_mem_sup hFY hb
       have hfn : n' * f * n'⁻¹ = f := by
         rw [← hN₁F n' hn' f hf, mul_inv_cancel_right]
       rw [show n' * (f * y) * n'⁻¹ = (n' * f * n'⁻¹) * (n' * y * n'⁻¹) by group, hfn]
-      exact mul_mem (mem_sup_left hf) (mem_sup_right (hYN n' hn' y hy))
-    · apply gmh_mem_normalizer_of_conj_mem
+      exact mul_mem (Subgroup.mem_sup_left hf) (Subgroup.mem_sup_right (hYN n' hn' y hy))
+    · apply mem_normalizer_of_forall
       intro x hx
       obtain ⟨a, ha, y, hy, rfl⟩ := gmh_exists_mul_of_mem_sup hAY hx
       rw [show e * (a * y) * e⁻¹ = (e * a * e⁻¹) * (e * y * e⁻¹) by group]
-      exact mul_mem (mem_sup_left ((gmh_conj_mem_iff heA a).mpr ha))
-        (mem_sup_right (hnormY e heA y hy))
-    · apply gmh_mem_normalizer_of_conj_mem
+      exact mul_mem (Subgroup.mem_sup_left ((gmh_conj_mem_iff heA a).mpr ha))
+        (Subgroup.mem_sup_right (hnormY e heA y hy))
+    · apply mem_normalizer_of_forall
       intro x hx
       obtain ⟨a, ha, y, hy, rfl⟩ := gmh_exists_mul_of_mem_sup hFY hx
       rw [show e * (a * y) * e⁻¹ = (e * a * e⁻¹) * (e * y * e⁻¹) by group]
-      exact mul_mem (mem_sup_left ((gmh_conj_mem_iff (hHF he) a).mpr ha))
-        (mem_sup_right (hnormY e heA y hy))
+      exact mul_mem (Subgroup.mem_sup_left ((gmh_conj_mem_iff (hHF he) a).mpr ha))
+        (Subgroup.mem_sup_right (hnormY e heA y hy))
   have hPY : P ≤ normalizer (Y : Set G) := fun p hp => hYnorm p (hPN hp)
   set K : Subgroup G := closure ({z | ∃ x ∈ N₀, z = x * e * x⁻¹ * e⁻¹} ∪ (Y : Set G)) with hK
   have hKle : K ≤ P ⊔ Y := by
@@ -533,10 +485,10 @@ theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
         rw [show u * f * u⁻¹ * (u * y * u⁻¹) = u * (f * y) * u⁻¹ by group, hfy]
         group
       rw [e1]
-      refine mul_mem (mul_mem (mem_sup_left ?_) (mem_sup_right ?_)) (mem_sup_left hue)
+      refine mul_mem (mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)) (Subgroup.mem_sup_left hue)
       · exact mul_mem (mul_mem hu (hFP hf)) (inv_mem hu)
       · exact (gmh_conj_mem_iff (hPY hu) y).mpr hy
-    · exact mem_sup_right hz
+    · exact Subgroup.mem_sup_right hz
   have hN₀H : ∀ h ∈ H, ∀ x ∈ N₀, h * x * h⁻¹ ∈ N₀ := by
     intro h hh x hx
     refine mem_inf.mpr ⟨mul_mem (mul_mem (hHA h hh) (mem_inf.mp hx).1) (inv_mem (hHA h hh)), ?_⟩
@@ -586,8 +538,8 @@ theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
     · obtain ⟨p, hp, y, hy, rfl⟩ := gmh_exists_mul_of_mem_sup hPY (hKle hk)
       have hpy : p⁻¹ * y * p⁻¹⁻¹ ∈ Y := (gmh_conj_mem_iff (hPY (inv_mem hp)) y).mpr hy
       rw [show (p * y) ^ 2 = p ^ 2 * ((p⁻¹ * y * p⁻¹⁻¹) * y) by rw [sq, sq]; group]
-      exact mul_mem (mem_sup_left (hPsq p hp)) (mem_sup_right (mul_mem hpy hy))
-    · exact mem_sup_right hz
+      exact mul_mem (Subgroup.mem_sup_left (hPsq p hp)) (Subgroup.mem_sup_right (mul_mem hpy hy))
+    · exact Subgroup.mem_sup_right hz
   have hA₁M : A₁ ≤ M := by
     obtain ⟨y₀, hy₀, hy₀'⟩ := hy
     set z₀ := y₀ * e * y₀⁻¹ * e⁻¹ with hz₀
@@ -611,7 +563,7 @@ theorem gmh_conj_mem_of_nArg [Finite G] {F A₁ P R H : Subgroup G} {v e : G}
   have hsq : (h * a * h⁻¹) ^ 2 = 1 := by
     rw [conj_pow, hFsq a (hA₁F ha), mul_one, mul_inv_cancel]
   rw [← hay, hcomm.mul_pow, hFsq a' (hA₁F ha'), one_mul] at hsq
-  have hy1 : y = 1 := gmh_eq_one_of_sq_of_odd hsq (hYodd y hy)
+  have hy1 : y = 1 := eq_one_of_sq_eq_one_of_odd hsq (hYodd y hy)
   rw [← hay, hy1, mul_one]
   exact ha'
 

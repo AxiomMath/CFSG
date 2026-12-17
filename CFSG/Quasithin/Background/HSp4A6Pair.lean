@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.HSp4A6
 public import Certificates.Certificate7067
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.Direct.C7067
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +36,7 @@ theorem eq_matAut_of_conj
     (h : ∀ γ : ↥Γ₆, x * natAut Γ₆ γ * x⁻¹ = matAut M * natAut Γ₆ γ * (matAut M)⁻¹) :
     x = matAut M := by
   obtain ⟨D, hD⟩ := Sp4.exists_smul_of_conj_eq hasScalarCommutant h
-  rcases zmod_two_cases D with h0 | h1
+  rcases zmod2_cases D with h0 | h1
   · exfalso
     have h2 := hD (Pi.single (Sum.inl 0) 1)
     rw [h0, zero_smul, toAddMap_zero, toAddMap_eq_zero_iff] at h2
@@ -54,7 +57,7 @@ theorem mem_pairSp_of_map
     have hε1 : ε = true := by simpa using hne
     subst hε1
     have h2 := natAut_conjHom Γ₆ ⟨a, ha⟩ g₃
-    have h3 := Sp4.card_fix_conj a (natAut Γ₆ g₃)
+    have h3 := card_fixed_conj a (natAut Γ₆ g₃)
     rw [← h2, ← hBε] at h3
     have h4 : (autΦ (B, true)) g₃ = conjB B (tau₆ g₃) := rfl
     rw [h4, card_fix_conjB, card_fix_tau_g₃, card_fix_g₃] at h3
@@ -163,7 +166,7 @@ theorem coordQ_bijective : Function.Bijective coordQ := by
     induction q using QuotientGroup.induction_on with
     | H m =>
       have h0 : coord (vec6 m) = 0 := congrArg Multiplicative.toAdd hq
-      obtain ⟨t, ht⟩ := decomp (vec6 m) (sum_vec6 m)
+      obtain ⟨t, ht⟩ := CertificateChecks.KernelDirect.C7067.decomp_0 (vec6 m) (sum_vec6 m)
       rw [h0] at ht
       simp only [Pi.zero_apply, zero_smul, Finset.sum_const_zero, zero_add] at ht
       rw [QuotientGroup.eq_one_iff]
@@ -172,7 +175,7 @@ theorem coordQ_bijective : Function.Bijective coordQ := by
       apply Multiplicative.toAdd.injective
       change Multiplicative.toAdd (G6.allOnes 6 ^ (t.val : ℤ)) = vec6 m
       rw [toAdd_zpow, ht]
-      rcases zmod_two_cases t with rfl | rfl
+      rcases zmod2_cases t with rfl | rfl
       · simp
       · change (1 : ℤ) • Multiplicative.toAdd (G6.allOnes 6) = (1 : ZMod 2) • ones
         simp only [one_smul]

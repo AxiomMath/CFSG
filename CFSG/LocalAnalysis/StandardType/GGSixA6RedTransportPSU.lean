@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeSUDiag
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepACore
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.IDPSU
 public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.StandardType.ClassicalPosition.IDPSU
 
 public section
 
@@ -15,73 +17,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.LieType.BorelTit
   CFSG.LieType.Universal CFSG.LieType.Universal.Unitary
 
 section Genuine
-
-private theorem psut_odd_card_sub_one
-    {E : Type} {f : ℕ}
-    (hc : Nat.card E = (2 ^ f) ^ 2) (hf : 1 ≤ f) : Odd (Nat.card E - 1) := by
-  have hpowF : Nat.card E = 2 * 2 ^ (2 * f - 1) := by
-    calc Nat.card E = (2 ^ f) ^ 2 := hc
-      _ = 2 ^ (f * 2) := by rw [pow_mul]
-      _ = 2 ^ (2 * f) := by rw [mul_comm f 2]
-      _ = 2 * 2 ^ (2 * f - 1) := by
-            conv_lhs => rw [show 2 * f = (2 * f - 1) + 1 by omega]
-            rw [pow_add, pow_one]
-            ring
-  rw [hpowF]
-  refine ⟨2 ^ (2 * f - 1) - 1, ?_⟩
-  have hX : 1 ≤ 2 ^ (2 * f - 1) := Nat.one_le_two_pow
-  omega
-
-private theorem psut_pow_scalar_odd
-    {E : Type} [Field E] [Finite E] [CharP E 2] {f n : ℕ}
-    (hc : Nat.card E = (2 ^ f) ^ 2) (hn : 3 ≤ n) (hf : 1 ≤ f)
-    {X : Type} [Group X]
-    (ψ : ↥(Unitary.SU (unitaryInvolution E 2 f) n) →* X)
-    (hψ : ψ.ker ≤ Subgroup.center _) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {d : X}
-    (hdp : d ^ p = 1) {s : GL (Fin n) E}
-    (hs : CFSG.StandardType.ClassicalPosition.IsGLLift
-      (Unitary.SU (unitaryInvolution E 2 f) n).subtype ψ s d) :
-    Odd (orderOf s) := by
-  have : Fintype E := Fintype.ofFinite E
-  have hsp : CFSG.StandardType.ClassicalPosition.IsGLLift
-      (Unitary.SU (unitaryInvolution E 2 f) n).subtype ψ (s ^ p) 1 := by
-    have h := hs.pow p
-    rwa [hdp] at h
-  obtain ⟨c, hc_eq⟩ := CFSG.StandardType.ClassicalPosition.isGLLift_unique_PSU hc n ψ hψ
-    hsp CFSG.StandardType.ClassicalPosition.isGLLift_one
-  have hsmat : (s : Matrix (Fin n) (Fin n) E) ^ p = Matrix.scalar (Fin n) c := by
-    have h := hc_eq
-    rw [inv_one, one_mul] at h
-    simpa only [Units.val_pow_eq_pow_val] using h
-  have hcne : c ≠ 0 := by
-    have hunit : IsUnit ((s : Matrix (Fin n) (Fin n) E) ^ p) := IsUnit.pow p ⟨s, rfl⟩
-    have hm : IsUnit ((Matrix.scalar (Fin n) c : Matrix (Fin n) (Fin n) E).det) := by
-      rw [← hsmat]
-      exact (Matrix.isUnit_iff_isUnit_det
-        (A := (s : Matrix (Fin n) (Fin n) E) ^ p)).mp hunit
-    have hdet : (Matrix.scalar (Fin n) c : Matrix (Fin n) (Fin n) E).det = c ^ n := by
-      rw [Matrix.scalar_apply, Matrix.det_diagonal]
-      simp [Finset.prod_const, Fintype.card_fin]
-    rw [hdet] at hm
-    have hn0 : n ≠ 0 := by omega
-    exact ((isUnit_pow_iff (a := c) (n := n) hn0).mp hm).ne_zero
-  let u : Eˣ := Units.mk0 c hcne
-  have hspu : s ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) u := by
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, hsmat, Matrix.GeneralLinearGroup.coe_scalar]
-    rfl
-  have hpow1 : s ^ (p * orderOf u) = 1 := by
-    rw [pow_mul, hspu, ← map_pow, pow_orderOf_eq_one, map_one]
-  have hdvd : orderOf s ∣ p * orderOf u := orderOf_dvd_iff_pow_eq_one.mpr hpow1
-  have hoddF : Odd (Nat.card E - 1) := psut_odd_card_sub_one hc hf
-  have hu_pow : u ^ (Nat.card E - 1) = 1 := by
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, Units.val_one, Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card_sub_one_eq_one (u : E) (Units.ne_zero u)
-  have hodd_u : Odd (orderOf u) :=
-    Odd.of_dvd_nat hoddF (orderOf_dvd_iff_pow_eq_one.mpr hu_pow)
-  have hodd_p : Odd p := hp.odd_of_ne_two hp2
-  exact Odd.of_dvd_nat (Nat.odd_mul.mpr ⟨hodd_p, hodd_u⟩) hdvd
 
 private theorem psut_lifts_odd
     {E : Type} [Field E] [Finite E] [CharP E 2] {f : ℕ}
@@ -127,7 +62,7 @@ private theorem psut_lifts_odd
   have hoddS₀ : ∀ s ∈ S₀, Odd (orderOf s) := by
     intro s hs
     obtain ⟨-, d, hd, hsL⟩ := hs
-    exact psut_pow_scalar_odd hc hn hf ψ hψ hp hp2 (hab.2 d hd) hsL
+    exact FieldTwoPSU.odd_orderOf_lift hc hn hf ψ hψ hp hp2 (hab.2 d hd) hsL
   have hcl : ∀ g ∈ Subgroup.closure S₀, g ∈ S₀ := by
     intro g hg
     induction hg using Subgroup.closure_induction with

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Spin.OperatorBasis
 public import CFSG.Monster.Dyadic
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
@@ -43,21 +44,19 @@ theorem Qmats_mem_dyadic {g : Matrix SpinIdx SpinIdx ℚ} (hg : g ∈ Qmats) (i 
 theorem TDR_mem_Qmats (p : C × Cocode) : TDR ℚ p ∈ Qmats :=
   ⟨TU p.1 * DU p.2, Q.mul_mem (TU_mem_Q _) (DU_mem_Q _), rfl⟩
 
-private theorem two_ne_zero_rat' : (2 : ℚ) ≠ 0 := two_ne_zero
-
 theorem eq_sum_trace_smul_TDR (M : Matrix SpinIdx SpinIdx ℚ) :
     M = ∑ p : C × Cocode, (trace ((TDR ℚ p)ᵀ * M) / 4096) • TDR ℚ p := by
-  have hb := (TDbasis two_ne_zero_rat').sum_repr M
+  have hb := (TDbasis two_ne_zero_rat).sum_repr M
   rw [coe_TDbasis] at hb
-  have hc : ∀ q, trace ((TDR ℚ q)ᵀ * M) = (TDbasis two_ne_zero_rat').repr M q * 4096 := by
+  have hc : ∀ q, trace ((TDR ℚ q)ᵀ * M) = (TDbasis two_ne_zero_rat).repr M q * 4096 := by
     intro q
     conv_lhs => rw [← hb]
     simp only [Matrix.mul_sum, Matrix.mul_smul, trace_sum, trace_smul,
-      trace_transpose_TDR_mul two_ne_zero_rat', smul_eq_mul, mul_ite, mul_zero,
+      trace_transpose_TDR_mul two_ne_zero_rat, smul_eq_mul, mul_ite, mul_zero,
       Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   conv_lhs => rw [← hb]
   refine Finset.sum_congr rfl fun q _ => ?_
-  rw [hc q, mul_div_assoc, div_self (four_thousand_ninety_six_ne_zero two_ne_zero_rat'), mul_one]
+  rw [hc q, mul_div_assoc, div_self (four_thousand_ninety_six_ne_zero two_ne_zero_rat), mul_one]
 
 theorem trace_transpose_mul_mem_dyadic {M N : Matrix SpinIdx SpinIdx ℚ}
     (hM : ∀ i j, M i j ∈ dyadic) (hN : ∀ i j, N i j ∈ dyadic) : trace (Mᵀ * N) ∈ dyadic := by

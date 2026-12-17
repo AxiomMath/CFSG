@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,11 +18,7 @@ section ClassTwo
 
 variable {A : Type} [Group A] {W : Subgroup A}
 
-private lemma comm_mem_W {a b : A} (ha : a ∈ W) (hb : b ∈ W) : ⁅a, b⁆ ∈ W := by
-  rw [commutatorElement_def]
-  exact W.mul_mem (W.mul_mem (W.mul_mem ha hb) (W.inv_mem ha)) (W.inv_mem hb)
-
-private lemma mem_Z_iff {u : A} :
+public lemma mem_Z_iff {u : A} :
     u ∈ W ⊓ centralizer (W : Set A) ↔ u ∈ W ∧ ∀ w ∈ W, w * u = u * w := by
   simp [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
 
@@ -29,7 +30,7 @@ private lemma comm_central
 private lemma comm_mem_Z
     (hW2 : ∀ a ∈ W, ∀ b ∈ W, ∀ c ∈ W, ⁅⁅a, b⁆, c⁆ = 1)
     {a b : A} (ha : a ∈ W) (hb : b ∈ W) : ⁅a, b⁆ ∈ W ⊓ centralizer (W : Set A) :=
-  mem_Z_iff.mpr ⟨comm_mem_W ha hb, fun _ hc => comm_central hW2 ha hb hc⟩
+  mem_Z_iff.mpr ⟨comm_mem_T ha hb, fun _ hc => comm_central hW2 ha hb hc⟩
 
 private lemma derived_le_Z
     (hW2 : ∀ a ∈ W, ∀ b ∈ W, ∀ c ∈ W, ⁅⁅a, b⁆, c⁆ = 1) :
@@ -37,10 +38,6 @@ private lemma derived_le_Z
   rw [Subgroup.commutator_def, Subgroup.closure_le]
   rintro _ ⟨a, ha, b, hb, rfl⟩
   exact comm_mem_Z hW2 ha hb
-
-private lemma Z_comm {u w : A} (hu : u ∈ W ⊓ centralizer (W : Set A)) (hw : w ∈ W) :
-    w * u = u * w :=
-  (mem_Z_iff.mp hu).2 w hw
 
 private lemma comm_mul_left
     (hW2 : ∀ a ∈ W, ∀ b ∈ W, ∀ c ∈ W, ⁅⁅a, b⁆, c⁆ = 1)
@@ -106,7 +103,7 @@ private lemma sq_comm_of_sq_central
     (hW2 : ∀ a ∈ W, ∀ b ∈ W, ∀ c ∈ W, ⁅⁅a, b⁆, c⁆ = 1)
     {w b : A} (hw : w ∈ W) (hb : b ∈ W) (hb2 : b * b ∈ W ⊓ centralizer (W : Set A)) :
     (w * w) * b = b * (w * w) := by
-  have h1 : ⁅w, b * b⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (Z_comm hb2 hw)
+  have h1 : ⁅w, b * b⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (commute_of_mem_inf_centralizer hb2 hw)
   rw [comm_mul_right hW2 hw hb hb] at h1
   have h2 : ⁅w * w, b⁆ = 1 := by rw [comm_mul_left hW2 hw hw hb]; exact h1
   exact commutatorElement_eq_one_iff_mul_comm.mp h2
@@ -143,33 +140,6 @@ private lemma sq_closure_comm
   | inv x hx ih =>
     have : Commute x b := ih
     exact this.inv_left
-
-private lemma sq_closure_conj {g : A} (hg : g ∈ normalizer (W : Set A))
-    {u : A} (hu : u ∈ closure {u : A | ∃ w ∈ W, u = w * w}) :
-    g * u * g⁻¹ ∈ closure {u : A | ∃ w ∈ W, u = w * w} := by
-  induction hu using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨w, hw, rfl⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨g * w * g⁻¹, (mem_set_normalizer_iff.mp hg w).mp hw, ?_⟩
-    group
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]; exact mul_mem ihx ihy
-  | inv x hx ih =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem ih
-
-private lemma le_normalizer_of_conj {N U : Subgroup A}
-    (hN : ∀ g ∈ N, ∀ u ∈ U, g * u * g⁻¹ ∈ U) : N ≤ normalizer (U : Set A) := by
-  intro g hg
-  rw [mem_set_normalizer_iff]
-  intro u
-  refine ⟨hN g hg u, fun hu => ?_⟩
-  have h1 := hN g⁻¹ (N.inv_mem hg) _ hu
-  have e : g⁻¹ * (g * u * g⁻¹) * g⁻¹⁻¹ = u := by group
-  rwa [e] at h1
 
 end Squares
 
@@ -237,7 +207,7 @@ private lemma comm_mul_self_eq_one
     (hsq : ∀ w ∈ W, w * w ∈ W ⊓ centralizer (W : Set A))
     {a b : A} (ha : a ∈ W) (hb : b ∈ W) : ⁅a, b⁆ * ⁅a, b⁆ = 1 := by
   rw [← comm_mul_left hW2 ha ha hb]
-  exact commutatorElement_eq_one_iff_mul_comm.mpr (Z_comm (hsq a ha) hb).symm
+  exact commutatorElement_eq_one_iff_mul_comm.mpr (commute_of_mem_inf_centralizer (hsq a ha) hb).symm
 
 private lemma derived_sq_eq_one
     (hW2 : ∀ a ∈ W, ∀ b ∈ W, ∀ c ∈ W, ⁅⁅a, b⁆, c⁆ = 1)
@@ -255,7 +225,7 @@ private lemma derived_sq_eq_one
       derived_le_Z hW2 (by rw [Subgroup.commutator_def]; exact hx)
     have hyW : y ∈ W := (mem_Z_iff.mp (derived_le_Z hW2
       (by rw [Subgroup.commutator_def]; exact hy))).1
-    have hxy : y * x = x * y := Z_comm hxZ hyW
+    have hxy : y * x = x * y := commute_of_mem_inf_centralizer hxZ hyW
     calc x * y * (x * y) = x * (y * x) * y := by group
       _ = x * (x * y) * y := by rw [hxy]
       _ = (x * x) * (y * y) := by group
@@ -450,25 +420,6 @@ section Eight
 
 variable {A : Type} [Group A]
 
-private lemma closure_comm {S : Set A} (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    ∀ x ∈ closure S, ∀ y ∈ closure S, x * y = y * x := by
-  have h1 : closure S ≤ centralizer S := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact hS y hy x hx
-  intro x hx y hy
-  have h2 : closure S ≤ centralizer ({x} : Set A) := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    subst ht
-    exact (Subgroup.mem_centralizer_iff.mp (h1 hx) s hs).symm
-  exact Subgroup.mem_centralizer_iff.mp (h2 hy) x (Set.mem_singleton x)
-
 private lemma derived_le_of_gen {W : Subgroup A}
     (hW2 : ∀ a ∈ W, ∀ b ∈ W, ∀ c ∈ W, ⁅⁅a, b⁆, c⁆ = 1)
     {S : Set A} (hS : closure S = W) (E : Subgroup A)
@@ -619,7 +570,7 @@ private theorem card8_of_part1 (h : Part1 p W X z)
   rw [h2] at hle
   have hder := Z_eq_derived_of_part1 h
   refine card_eq_eight (Z := W ⊓ centralizer (W : Set A)) h.class_two inf_le_left
-    (fun u hu w hw => Z_comm hu hw) hder.symm
+    (fun u hu w hw => commute_of_mem_inf_centralizer hu hw) hder.symm
     (fun g hg => derived_sq_eq_one h.class_two (sq_central_of_part1 h) g (by rw [← hder]; exact hg))
     h.nonab ?_
   omega

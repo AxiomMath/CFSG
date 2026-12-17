@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.L34AmalgamHom
-public import Certificates.Certificate7078
+import Certificates.Kernel.CosetW.Assembly
+public import CFSG.Quasithin.Recognition.L34AmalgamIsoCertInputs
 
 public section
 
@@ -10,13 +11,13 @@ namespace CFSG.Quasithin.L34Amalgam
 open MulAction CFSG.ComponentClassification.WittDesign CFSG.Quasithin.Asc94 CFSG.CosetTable
 
 theorem cert_relsP1 : Finite (PG 5 relsP1) ∧ Nat.card (PG 5 relsP1) ≤ 960 := by
-  obtain ⟨hi, hs⟩ := Certificates.certificate7078.1
+  obtain ⟨hi, hs⟩ := CertificateChecks.CosetW.proof7078.1
   obtain ⟨hsf, hsc⟩ := card_le_of_subsetCheck_nil _ hs
   obtain ⟨hf, hc⟩ := card_le_of_subsetCheck _ _ hi
   exact ⟨hf, hc.trans (Nat.mul_le_mul_left 80 hsc)⟩
 
 theorem cert_relsP2 : Finite (PG 5 relsP2) ∧ Nat.card (PG 5 relsP2) ≤ 960 := by
-  obtain ⟨hi, hs⟩ := Certificates.certificate7078.2
+  obtain ⟨hi, hs⟩ := CertificateChecks.CosetW.proof7078.2
   obtain ⟨hsf, hsc⟩ := card_le_of_subsetCheck_nil _ hs
   obtain ⟨hf, hc⟩ := card_le_of_subsetCheck _ _ hi
   exact ⟨hf, hc.trans (Nat.mul_le_mul_left 80 hsc)⟩

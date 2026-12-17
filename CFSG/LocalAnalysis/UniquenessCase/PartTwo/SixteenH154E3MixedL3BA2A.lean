@@ -43,7 +43,7 @@ theorem s16h_e3_l3_three_involution_rank
     4 ≤ rk ↥(commSub (⊤ : Subgroup (Vtil ⊥ V h.hyp151.isElemAbelian))
       (Subgroup.zpowers τ)) := by
   have hpow : ∀ w : Vtil ⊥ V h.hyp151.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
+    s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
   by_cases hτN : τ ∈ normalizer (lBar ⊥ V h.hyp151.isElemAbelian L :
       Set (MulAut (Vtil ⊥ V h.hyp151.isElemAbelian)))
   · exact s16h_e3_l3_three_involution_rank_normalizer hpow ht ht2 ht1 htr hW hcomp hthin hZ

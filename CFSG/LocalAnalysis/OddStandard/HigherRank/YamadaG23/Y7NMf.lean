@@ -12,24 +12,12 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {t g : G} {P U S F M : Subgroup G}
 
 omit [Finite G] in
-private lemma inv_mul_inv_comm {a b : G} (h : a * b = b * a) : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-  rw [← mul_inv_rev, ← mul_inv_rev, h]
-
-omit [Finite G] in
-private lemma conj_conjSub_eq {t g v : G} (htg : t * g = g * t) :
+public lemma conj_conjSub_eq {t g v : G} (htg : t * g = g * t) :
     g * (t * v * t⁻¹) * g⁻¹ = t * (g * v * g⁻¹) * t⁻¹ := by
   calc g * (t * v * t⁻¹) * g⁻¹ = (g * t) * v * (t⁻¹ * g⁻¹) := by group
     _ = (t * g) * v * (t⁻¹ * g⁻¹) := by rw [← htg]
     _ = (t * g) * v * (g⁻¹ * t⁻¹) := by rw [inv_mul_inv_comm htg]
     _ = t * (g * v * g⁻¹) * t⁻¹ := by group
-
-omit [Finite G] in
-private lemma conj_conj_of_sq {t : G} (ht2 : t * t = 1) (x : G) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left ht2
-  rw [htinv]
-  calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-    _ = x := by rw [ht2]; group
 
 omit [Finite G] in
 private lemma conj_conjSub_inv {t g b : G} (htg : t * g = g * t) (ht2 : t * t = 1) :
@@ -239,11 +227,11 @@ theorem y7n_cent_le_M (h : NtTwo t g P U S F M) {p y : G} (hp : p ∈ P)
           = (t * (t * b * t⁻¹) * t⁻¹) * (t * (t * v * t⁻¹) * t⁻¹) *
               (t * (g * (t * b * t⁻¹)⁻¹ * g⁻¹) * t⁻¹) := by group
         _ = b * v * (g * b⁻¹ * g⁻¹) := by
-              rw [conj_conj_of_sq ht2 b, conj_conj_of_sq ht2 v, conj_conjSub_inv h.tg ht2]
+              rw [conj_conj_eq_of_mul_self ht2 b, conj_conj_eq_of_mul_self ht2 v, conj_conjSub_inv h.tg ht2]
     calc b * v * (g * b⁻¹ * g⁻¹)
         = t * (b' * (t * v * t⁻¹) * (g * b'⁻¹ * g⁻¹)) * t⁻¹ := h1.symm
       _ = t * (t * v * t⁻¹) * t⁻¹ := by rw [hbv']
-      _ = v := conj_conj_of_sq ht2 v
+      _ = v := conj_conj_eq_of_mul_self ht2 v
   have hbfu : b ∈ centEl U g := fu_comp h hv hb hbv
   rw [y7n_M_eq h, hyab]
   exact (centEl U g ⊔ conjSub t (centEl U g)).mul_mem (Subgroup.mem_sup_left hafu)

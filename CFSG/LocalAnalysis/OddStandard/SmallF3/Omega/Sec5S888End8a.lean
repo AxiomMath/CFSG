@@ -10,15 +10,15 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 theorem oddCore_eq_of_quotient {P : Type} [Group P] [Finite P] (O : Subgroup P) [O.Normal]
     (hO : Odd (Nat.card O)) (h : CFSG.oddCore (P ⧸ O) = ⊥) : CFSG.oddCore P = O := by
-  refine le_antisymm ?_ (CFSG.ABGLocalTools.le_oddCore_of_normal (inferInstance : O.Normal) hO)
+  refine le_antisymm ?_ (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (inferInstance : O.Normal) hO)
   have hN : (CFSG.oddCore P).Normal := CFSG.oddCore_normal P
   have hmap_normal : ((CFSG.oddCore P).map (QuotientGroup.mk' O)).Normal :=
     hN.map (QuotientGroup.mk' O) (QuotientGroup.mk'_surjective (N := O))
   have hmap_odd : Odd (Nat.card ((CFSG.oddCore P).map (QuotientGroup.mk' O))) :=
-    (CFSG.ABGLocalTools.odd_card_oddCore (H := P)).of_dvd_nat
+    (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := P)).of_dvd_nat
       (Subgroup.card_map_dvd (H := CFSG.oddCore P) (QuotientGroup.mk' O))
   have hle : (CFSG.oddCore P).map (QuotientGroup.mk' O) ≤ CFSG.oddCore (P ⧸ O) :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal hmap_normal hmap_odd
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hmap_normal hmap_odd
   have hbot : (CFSG.oddCore P).map (QuotientGroup.mk' O) = ⊥ := by
     rw [h] at hle
     exact le_bot_iff.mp hle
@@ -36,7 +36,7 @@ private theorem sl23_oddCore_cube (x : SL23) (hx : x ∈ CFSG.oddCore SL23) : x 
   have hdiv : orderOf x ∣ Nat.card (CFSG.oddCore SL23) :=
     Subgroup.orderOf_dvd_natCard (CFSG.oddCore SL23) hx
   have hoddN : Odd (Nat.card (CFSG.oddCore SL23)) :=
-    CFSG.ABGLocalTools.odd_card_oddCore
+    GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hdvd24 : Nat.card (CFSG.oddCore SL23) ∣ 24 := by
     rw [← sl23_card]
     exact Subgroup.card_subgroup_dvd_card _

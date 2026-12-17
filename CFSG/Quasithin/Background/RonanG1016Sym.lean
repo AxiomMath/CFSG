@@ -190,7 +190,7 @@ theorem exists_permEquiv {M : Type} [AddCommGroup M] [Module (ZMod 2) M] {n : �
     rw [injective_iff_map_eq_one]
     intro γ hγ
     have h1 := (permHom_eq_one_iff R hR hJ β θ hθ γ).1 hγ
-    exact restrictHom_injective_of_faithfulOn hJ hf (by rw [h1, map_one])
+    exact SzG11S.Tensor.restrictHom_injective hJ hf (by rw [h1, map_one])
   exact ⟨MulEquiv.ofBijective θ ⟨hinj, hθs⟩, hθ⟩
 
 end PermHom
@@ -215,7 +215,7 @@ theorem isSymNatural_of_sumZero {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n) (hJ : In
   · exact ((permCoreEquiv n).trans β.symm).surjective
   · intro u
     have hev : ¬ Even n := Nat.not_even_iff_odd.2 hodd
-    simp only [LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff, hev, false_and, or_false]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff, hev, false_and, or_false]
   · intro γ u u' hu
     set x : ↥J := ((permCoreEquiv n).trans β.symm) u with hx
     have h1 := hφ γ x

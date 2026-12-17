@@ -6,7 +6,7 @@ public import CFSG.Quasithin.Background.SmithB45Families
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -194,8 +194,8 @@ theorem type_cases {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
     funext s
     fin_cases s <;> rfl
   rw [hμ] at ht
-  rcases zmod2_eq (μ 0) with h0 | h0 <;> rcases zmod2_eq (μ 1) with h1 | h1 <;>
-    rcases zmod2_eq (μ 2) with h2 | h2 <;> rw [h0, h1, h2] at ht
+  rcases zmod2_cases (μ 0) with h0 | h0 <;> rcases zmod2_cases (μ 1) with h1 | h1 <;>
+    rcases zmod2_cases (μ 2) with h2 | h2 <;> rw [h0, h1, h2] at ht
   · exact Or.inl (l4Model_of_type hρ ht (by decide))
   · exact Or.inl (l4Model_of_type hρ ht (by decide))
   · exact Or.inl (l4Model_of_type hρ ht (by decide))

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29Tail
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -31,7 +33,7 @@ theorem H29.exists_E {x y : G} {K A B Q : Subgroup G} (h : H29 G x K A B Q y) :
     exact (Commute.zpow_right (show Commute e x from
       Subgroup.mem_centralizer_singleton_iff.1 (hK.1 (hEK he))) n).eq
   rw [hAE] at hyA
-  obtain ⟨e, he, k, hk, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hc hyA
+  obtain ⟨e, he, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hyA
   have hkK : k ∈ K := by
     have := K.mul_mem (K.inv_mem (hEK he)) hyK
     simpa using this
@@ -57,7 +59,7 @@ theorem inf_eq_of_exists_E {x : G} {K A E : Subgroup G} (hKx : K ≤ centralizer
       exact (Commute.zpow_right (show Commute e x from
         Subgroup.mem_centralizer_singleton_iff.1 (hKx (hEK he))) n).eq
     rw [hAE] at haA
-    obtain ⟨e, he, k, hk, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hc haA
+    obtain ⟨e, he, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hc haA
     have hkK : k ∈ K := by
       have := K.mul_mem (K.inv_mem (hEK he)) haK
       simpa using this
@@ -92,28 +94,6 @@ theorem mem_pPrimeCoreOf_of_mem_cSec {K : Subgroup G}
   have hz := hZ _ hcomm
   exact ⟨c', (QuotientGroup.eq_one_iff _).1 hz, rfl⟩
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_normalizer {N H : Subgroup G} (hH : H ≤ normalizer (N : Set G))
-    {g : G} (hg : g ∈ N ⊔ H) : ∃ n ∈ N, ∃ h ∈ H, g = n * h := by
-  have hconj : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N := fun h hh n hn =>
-    (Subgroup.mem_normalizer_iff.1 (hH hh) n).1 hn
-  let S : Subgroup G :=
-    { carrier := {g | ∃ n ∈ N, ∃ h ∈ H, g = n * h}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨n₁, hn₁, h₁, hh₁, rfl⟩ ⟨n₂, hn₂, h₂, hh₂, rfl⟩
-        refine ⟨n₁ * (h₁ * n₂ * h₁⁻¹), mul_mem hn₁ (hconj h₁ hh₁ n₂ hn₂), h₁ * h₂,
-          mul_mem hh₁ hh₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨n, hn, h, hh, rfl⟩
-        refine ⟨h⁻¹ * n⁻¹ * h⁻¹⁻¹, ?_, h⁻¹, inv_mem hh, ?_⟩
-        · exact hconj h⁻¹ (inv_mem hh) n⁻¹ (inv_mem hn)
-        · group }
-  have hle : N ⊔ H ≤ S := sup_le (fun n hn => ⟨n, hn, 1, one_mem _, by simp⟩)
-    (fun h hh => ⟨1, one_mem _, h, hh, by simp⟩)
-  exact hle hg
-
 theorem card_le_four_mul_inf {x : G} {K X : Subgroup G}
     (hZ : ∀ z : ↥K ⧸ pPrimeCore 2 ↥K, (∀ g, g * z = z * g) → z = 1)
     (hC : pRank 2 ↥(CxK x K) ≤ 2) (hXel : CFSG.IsElementaryAbelian 2 ↥X)
@@ -136,7 +116,7 @@ theorem card_le_four_mul_inf {x : G} {K X : Subgroup G}
   have hψs : Function.Surjective ψ := by
     intro w
     obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective K' w
-    obtain ⟨k, hk, c, hc, hm⟩ := exists_mul_of_mem_sup_normalizer hCN m.2
+    obtain ⟨k, hk, c, hc, hm⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hCN m.2
     refine ⟨⟨c, hc⟩, ?_⟩
     show q ⟨c, hCM hc⟩ = q m
     have e1 : q m = q ⟨k, hKM hk⟩ * q ⟨c, hCM hc⟩ := by
@@ -155,7 +135,7 @@ theorem card_le_four_mul_inf {x : G} {K X : Subgroup G}
       exact Subtype.ext (Subtype.ext h)
     have hdvd := Subgroup.card_dvd_of_injective ι hι
     intro h2
-    have := Nat.odd_iff.1 (TwoThin.card_pPrimeCoreOf_odd K)
+    have := Nat.odd_iff.1 (Stage2.Signalizer.L52Two.odd_card_O K)
     have h3 := dvd_trans h2 hdvd
     omega
   have hrank : pRank 2 (↥M ⧸ K') ≤ 2 := by
@@ -209,7 +189,7 @@ theorem isRootFour_map_conj {F : Subgroup (Equiv.Perm (Fin 7))} (hF : GLS.Th2.Ob
   · rintro _ ⟨f, hf, rfl⟩ hne
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hne ⊢
     have hf1 : f ≠ 1 := fun h => hne (by rw [h]; group)
-    rw [Equiv.Perm.support_conj, hSupp f hf hf1]
+    rw [Equiv.Perm.supportFinset_conj, hSupp f hf hf1]
 
 end S3T3
 

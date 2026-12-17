@@ -5,6 +5,7 @@ public import Certificates.Certificate16009Base
 import all Certificates.Certificate16009Base
 
 public import Certificates.Certificate8955
+import CFSG.Shared.Certificates.Data.CFSGNative.Bridge.Fi23GPL
 
 public section
 
@@ -35,6 +36,6 @@ theorem certificate16009 : (
   ) ∧ (
     ∀ v ∈ rels, ∀ l ∈ v, l.2 = true
   ) := by
-  exact ⟨CertificateChecks.Batch16009.fiRels_lt_0, CertificateChecks.Batch16009.fiRels_pos_1⟩
+  exact ⟨Batch16009.fiRels_lt_0, CertificateChecks.Batch16009.fiRels_pos_1⟩
 
 end Certificates

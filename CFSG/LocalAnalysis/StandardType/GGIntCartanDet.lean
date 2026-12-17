@@ -79,7 +79,11 @@ theorem GGIntCartan.det_map_ne_zero_of_not_A {Λ : Type} [Fintype Λ] [Decidable
       exact det_map_ne_zero_of_reindex e
         (hC'.eq_or_eq_transpose ((ggIntCartan_D n).reindex e)
           ((ggAtMostOneMultipleEdge_D n).reindex e))
-        (by rw [CartanMatrix.D_det (by omega)]; exact intCast_four_ne_zero hp2)
+        (by
+          rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+              (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+            Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
+          exact intCast_four_ne_zero hp2)
   · rcases hE6' with ⟨e, hMe⟩
     have hp3 : p ≠ 3 := fun hp => hE6 hp ⟨e, hMe⟩
     have hC' : GGIntCartan (CoxeterMatrix.E₆.reindex e) C := hMe ▸ hC

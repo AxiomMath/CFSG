@@ -21,12 +21,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 
 section Invariance
 
-theorem isChevSimple_of_mulEquiv {p : ℕ} {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : IsChevSimple p S) : IsChevSimple p T := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 theorem isLTwoTwentySeven_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
     (h : IsLTwoTwentySeven S) : IsLTwoTwentySeven T := by
   obtain ⟨F, hF, hfin, hcard, ⟨f⟩⟩ := h
@@ -77,24 +71,6 @@ variable {X : Type} [Group X] [Finite X]
 end Bar
 
 section Fix
-
-theorem fixSubgroup_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (α : MulAut S) :
-    fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hy
-    rw [mem_fixSubgroup] at hy
-    have h2 : e (α (e.symm y)) = y := hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixSubgroup]
-    have h3 := congrArg e.symm h2
-    simpa using h3
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixSubgroup] at hx
-    rw [mem_fixSubgroup]
-    show e (α (e.symm (e x))) = e x
-    rw [MulEquiv.symm_apply_apply, hx]
 
 variable {X : Type} [Group X]
 

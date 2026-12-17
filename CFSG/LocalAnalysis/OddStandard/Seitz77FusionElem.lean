@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionDefs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Sylow
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,36 +16,6 @@ open scoped commutatorElement
 section Commutator
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf b = orderOf a := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective a
-
-theorem commutator_mul_right_of_commute {g₁ g₂ c : G} (h₁ : c * g₁ = g₁ * c) :
-    ⁅g₁, g₂ * c⁆ = ⁅g₁, g₂⁆ := by
-  have h : c * g₁⁻¹ = g₁⁻¹ * c := ((Commute.inv_right (a := c) (b := g₁) h₁)).eq
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc g₁ * (g₂ * c) * g₁⁻¹ * (c⁻¹ * g₂⁻¹) = g₁ * g₂ * (c * g₁⁻¹) * c⁻¹ * g₂⁻¹ := by group
-    _ = g₁ * g₂ * (g₁⁻¹ * c) * c⁻¹ * g₂⁻¹ := by rw [h]
-    _ = g₁ * g₂ * g₁⁻¹ * g₂⁻¹ := by group
-
-theorem commutator_mul_left_of_commute {g₁ g₂ c : G} (h₂ : c * g₂ = g₂ * c) :
-    ⁅g₁ * c, g₂⁆ = ⁅g₁, g₂⁆ := by
-  have h : c * g₂ * c⁻¹ = g₂ := by rw [h₂, mul_inv_cancel_right]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc g₁ * c * g₂ * (c⁻¹ * g₁⁻¹) * g₂⁻¹ = g₁ * (c * g₂ * c⁻¹) * g₁⁻¹ * g₂⁻¹ := by group
-    _ = g₁ * g₂ * g₁⁻¹ * g₂⁻¹ := by rw [h]
-
-theorem conj_mem_commutator {W : Subgroup G} {n : G} (hn : ∀ y ∈ W, n * y * n⁻¹ ∈ W) {x : G}
-    (hx : x ∈ ⁅W, W⁆) : n * x * n⁻¹ ∈ ⁅W, W⁆ := by
-  have hle : W.map (MulAut.conj n).toMonoidHom ≤ W := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact hn y hy
-  have h1 : (⁅W, W⁆).map (MulAut.conj n).toMonoidHom ≤ ⁅W, W⁆ := by
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono hle hle
-  exact h1 (Subgroup.mem_map_of_mem _ hx)
 
 end Commutator
 
@@ -132,7 +105,7 @@ variable {G : Type*} [Group G] [Finite G] {A : Subgroup G} {V₁ V₂ : Subgroup
 theorem card_adj (F : Facts A) (d : Datum A) {W : Subgroup G} (hW : W ≤ d.V) :
     Nat.card ↥(W ⊔ zpowers d.t) = 2 * Nat.card W := by
   have h := card_eq_two_mul_card_inf (F := W ⊔ zpowers d.t) (V := W) (t := d.t)
-    (mem_sup_right (mem_zpowers _)) (fun h => F.t_not_mem_V d (hW h))
+    (Subgroup.mem_sup_right (mem_zpowers _)) (fun h => F.t_not_mem_V d (hW h))
     fun x hx => (d.mem_adj_iff hW).mp hx
   rwa [inf_eq_right.mpr le_sup_left] at h
 
@@ -147,8 +120,8 @@ theorem elem_eq_adj (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) {E
   have hFV : ∀ y ∈ E ⊔ zpowers d.t, y ∈ d.V ∨ y * d.t ∈ d.V := fun y hy =>
     F.elem_mem_V_or d hFP hF hFcard hy
   have h2 := card_eq_two_mul_card_inf (F := E ⊔ zpowers d.t) (V := d.V) (t := d.t)
-    (mem_sup_right (mem_zpowers _)) (F.t_not_mem_V d) hFV
-  have hel : IsElemAbelian 2 ((E ⊔ zpowers d.t) ⊓ d.V) := isElemAbelian_of_le hF inf_le_left
+    (Subgroup.mem_sup_right (mem_zpowers _)) (F.t_not_mem_V d) hFV
+  have hel : IsElemAbelian 2 ((E ⊔ zpowers d.t) ⊓ d.V) := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hF inf_le_left
   have key : ∀ W : Subgroup G, W ≤ d.V → Nat.card W = 16 → (E ⊔ zpowers d.t) ⊓ d.V ≤ W →
       E = W ⊔ zpowers d.t := by
     intro W hWV hWc hle
@@ -159,7 +132,7 @@ theorem elem_eq_adj (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) {E
       rw [d.mem_adj_iff hWV]
       rcases hFV y hy with h | h
       · exact Or.inl (by rw [← hEq]; exact ⟨hy, h⟩)
-      · exact Or.inr (by rw [← hEq]; exact ⟨mul_mem hy (mem_sup_right (mem_zpowers _)), h⟩)
+      · exact Or.inr (by rw [← hEq]; exact ⟨mul_mem hy (Subgroup.mem_sup_right (mem_zpowers _)), h⟩)
     have hWc2 : Nat.card ↥(W ⊔ zpowers d.t) = 32 := by rw [F.card_adj d hWV, hWc]
     exact Subgroup.eq_of_le_of_card_ge (le_sup_left.trans hFW) (by rw [hWc2]; exact hcard)
   rcases hR.le_of_elem _ inf_le_right hel with h | h
@@ -211,7 +184,7 @@ theorem map_conj_adj (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) {
   have hEP : W ⊔ zpowers d.t ≤ d.P := d.adj_le_P hWV
   have hE : IsElemAbelian 2 (W ⊔ zpowers d.t) := d.isElemAbelian_adj hWV hWe
   have hcard : Nat.card ↥(W ⊔ zpowers d.t) = 32 := by rw [F.card_adj d hWV, hWc]
-  refine F.elem_eq_adj d hR ?_ (L34.isElemAbelian_map _ hE) ?_
+  refine F.elem_eq_adj d hR ?_ (KC.FixBoundK.isElemAbelian_map _ hE) ?_
   · rintro _ ⟨x, hx, rfl⟩
     exact (mem_normalizer_iff.mp hn x).mp (hEP hx)
   · rw [Subgroup.card_map_of_injective (MulAut.conj n).injective, hcard]
@@ -237,7 +210,7 @@ theorem central_mem_adj (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂
     symm
     exact Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hcard]; exact hFcard')
   rw [← hFeq]
-  exact mem_sup_right (mem_zpowers z)
+  exact Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem central_mem_U_or (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) {z : G}
     (hz : z ∈ d.P ⊓ centralizer (d.P : Set G)) (hz2 : z * z = 1) :
@@ -285,12 +258,12 @@ theorem not_isConj_of_mem (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V�
       ⁅(V₁ ⊔ zpowers d.t) ⊔ (V₂ ⊔ zpowers d.t), (V₁ ⊔ zpowers d.t) ⊔ (V₂ ⊔ zpowers d.t)⁆,
       n * y * n⁻¹ ∈
         ⁅(V₁ ⊔ zpowers d.t) ⊔ (V₂ ⊔ zpowers d.t), (V₁ ⊔ zpowers d.t) ⊔ (V₂ ⊔ zpowers d.t)⁆ :=
-    fun n hn y hy => conj_mem_commutator (fun z hz => F.conj_mem_W d hR hn hz) hy
+    fun n hn y hy => commutator_conj_mem (fun z hz => F.conj_mem_W d hR hn hz) hy
   obtain ⟨w, hwD, hw2, hwc⟩ := exists_involution_normal_center d.hP.isPGroup
     ((d.commutator_W_le_V hR).trans inf_le_left)
     (fun p hp y hy => hnorm p (le_normalizer hp) y hy) (d.commutator_W_ne_bot hR)
   have hwV : w ∈ d.V := d.commutator_W_le_V hR hwD
-  have hxo : orderOf x = 2 := by rw [orderOf_eq_of_isConj hconj]; exact d.sector.t_order
+  have hxo : orderOf x = 2 := by rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj hconj]; exact d.sector.t_order
   obtain ⟨a, haA, hax⟩ := F.invol_conj x hxA w hwV.2 hxo hw2
   have hwconj : IsConj d.t w := hconj.trans (isConj_iff.mpr ⟨a, hax⟩)
   have hwz : w ∈ d.P ⊓ centralizer (d.P : Set G) :=

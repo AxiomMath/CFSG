@@ -174,13 +174,13 @@ theorem isElemAbelian_symplecticE3Torus {i j k : Fin (m + 1)} (_hq : q.Prime)
     rw [rootTorusHom_orderOf, hζ]
   have hXi : IsElemAbelian q
       (Subgroup.zpowers (rootTorusHom F (m + 1) i ζ)) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hord_i]; exact pow_orderOf_eq_one _)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hord_i]; exact pow_orderOf_eq_one _)
   have hXj : IsElemAbelian q
       (Subgroup.zpowers (rootTorusHom F (m + 1) j ζ)) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hord_j]; exact pow_orderOf_eq_one _)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hord_j]; exact pow_orderOf_eq_one _)
   have hXk : IsElemAbelian q
       (Subgroup.zpowers (rootTorusHom F (m + 1) k ζ)) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hord_k]; exact pow_orderOf_eq_one _)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hord_k]; exact pow_orderOf_eq_one _)
   have hcomm_ij : ∀ a ∈ Subgroup.zpowers (rootTorusHom F (m + 1) i ζ),
       ∀ b ∈ Subgroup.zpowers (rootTorusHom F (m + 1) j ζ), a * b = b * a := by
     intro a ha b hb
@@ -459,7 +459,7 @@ private theorem center_blockSp (_hm : 3 ≤ m) :
   have : NeZero (m - 2) := ⟨by omega⟩
   exact (center_eq_bot_congr
     (MonoidHom.ofInjective (spEmbed_injective (blockEmbed_injective m)))).2
-    (center_statedSp_eq_bot (m - 2))
+    (RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (m - 2))
 
 omit [Finite F] [CharP F 2] in
 private theorem blockSp_normal_inf_centralizer (hm : 3 ≤ m) (hq : q.Prime) (hq2 : q ≠ 2)

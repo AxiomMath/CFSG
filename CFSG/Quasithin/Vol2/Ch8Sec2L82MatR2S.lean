@@ -90,34 +90,29 @@ private theorem mem_combos_sub_r2s {L L' : List ℕ} (h : ∀ _a ∈ L, _a ∈ c
   fun m hm => mem_of_combos (fun m => m ∈ combos L') (zero_mem_combos L')
     (fun _a _b ha hb => xor_mem_combos L' ha hb) L h m hm
 
-private theorem maskSub_mono_r2s {n : ℕ} {L L' : List ℕ} (h : ∀ a ∈ L, a ∈ combos L') :
-    maskSub n L ≤ maskSub n L' := by
-  rintro _ ⟨m, hm, rfl⟩
-  exact toW_mem_maskSub (mem_combos_sub_r2s h m hm)
-
-private theorem rhoA_act_r2s :
+public theorem rhoA_act_r2s :
     ActsBy (n := 10) (rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩) hbACols := by
   have h := CFSG.Quasithin.H.Coc.actsBy_of_xorLin (n := 10) (xorLin_actC10 hbAArr)
     (fun m => rhoC10_toW mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩ hasArr_hbA m)
   rw [hbCols_eq.1] at h
   exact h
 
-private theorem rhoB_act_r2s :
+public theorem rhoB_act_r2s :
     ActsBy (n := 10) (rhoC10 mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩) hbBCols := by
   have h := CFSG.Quasithin.H.Coc.actsBy_of_xorLin (n := 10) (xorLin_actC10 hbBArr)
     (fun m => rhoC10_toW mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩ hasArr_hbB m)
   rw [hbCols_eq.2.1] at h
   exact h
 
-private theorem rhoA_mem_r2s :
+public theorem rhoA_mem_r2s :
     rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩ ∈ imgC hbQ :=
   Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hbA_mem_Q)
 
-private theorem rhoB_mem_r2s :
+public theorem rhoB_mem_r2s :
     rhoC10 mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩ ∈ imgC hbQ :=
   Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hbB_mem_Q)
 
-private theorem hbQ_rho_mem_r2s : ∀ τ ∈ hbQ, ∀ h : τ ∈ mog22,
+public theorem hbQ_rho_mem_r2s : ∀ τ ∈ hbQ, ∀ h : τ ∈ mog22,
     rhoC10 mog22 mog22_le_mog22plus ⟨τ, h⟩ ∈ Subgroup.closure
       ({rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩,
         rhoC10 mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩} : Set (MulAut W10)) := by
@@ -148,7 +143,7 @@ private theorem hbQ_rho_mem_r2s : ∀ τ ∈ hbQ, ∀ h : τ ∈ mog22,
     rw [e, map_inv]
     exact Subgroup.inv_mem _ (ihx hx')
 
-private theorem imgC_hbQ_eq_r2s : imgC hbQ = Subgroup.closure
+public theorem imgC_hbQ_eq_r2s : imgC hbQ = Subgroup.closure
     ({rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩,
       rhoC10 mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩} : Set (MulAut W10)) := by
   apply le_antisymm
@@ -186,26 +181,26 @@ private theorem hcovL2_r2s : ∀ l ∈ mb2L2, (∃ g ∈ ({rhoC10 mog22 mog22_le
 
 theorem std2_commP_sup : commV (imgC hbQ) ⊔ UC = maskSub 10 mb2W8 := by
   apply le_antisymm
-  · refine sup_le ?_ (maskSub_mono_r2s (n := 10) kU0W8_r2s)
+  · refine sup_le ?_ (maskSub_le_of_combos_r4s (n := 10) kU0W8_r2s)
     rw [imgC_hbQ_eq_r2s]
     refine commV_closure_le_maskSub (n := 10) (L := mb2W8) ?_
     rintro _ (rfl | rfl)
     · exact ⟨hbACols, rhoA_act_r2s, kW8a_r2s⟩
     · exact ⟨hbBCols, rhoB_act_r2s, kW8b_r2s⟩
   · rw [imgC_hbQ_eq_r2s]
-    exact le_trans (maskSub_mono_r2s (n := 10) kW8B_r2s)
+    exact le_trans (maskSub_le_of_combos_r4s (n := 10) kW8B_r2s)
       (maskSub_le_commV_sup (n := 10)
         (S := ({rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩,
           rhoC10 mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩} : Set (MulAut W10)))
         (L := [149, 13, 282, 665, 227, 453, 945, 370]) (Ub := hbU0Basis) hcovB_r2s)
 
 theorem std2_W8_le_B9 : maskSub 10 mb2W8 ≤ maskSub 10 mb2B9 :=
-  maskSub_mono_r2s kW8B9_r2s
+  maskSub_le_of_combos_r4s kW8B9_r2s
 
 theorem std2_commP_le_B9 : commV (imgC hbQ) ≤ maskSub 10 mb2B9 :=
   le_trans le_sup_left (le_trans (le_of_eq std2_commP_sup) std2_W8_le_B9)
 
-private theorem UC_le_B9_r2s : UC ≤ maskSub 10 mb2B9 := maskSub_mono_r2s kU0B9_r2s
+private theorem UC_le_B9_r2s : UC ≤ maskSub 10 mb2B9 := maskSub_le_of_combos_r4s kU0B9_r2s
 
 private theorem hB_clos_r2s : ∀ s ∈ Subgroup.closure
       ({rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩,
@@ -283,7 +278,7 @@ theorem std2_MB1 : (s828CommSub (imgC hbQ) (maskSub 10 mb2B9) ⊔ UC).relIndex
     (maskSub 10 mb2B9) = 2 := by
   have hD : s828CommSub (imgC hbQ) (maskSub 10 mb2B9) ⊔ UC = maskSub 10 mb2L2 := by
     apply le_antisymm
-    · refine sup_le ?_ (maskSub_mono_r2s (n := 10) kU0L2_r2s)
+    · refine sup_le ?_ (maskSub_le_of_combos_r4s (n := 10) kU0L2_r2s)
       rw [imgC_hbQ_eq_r2s]
       exact s828CommSub_closure_le _ _ _ hB_clos_r2s hS_r2s
     · rw [imgC_hbQ_eq_r2s]
@@ -293,7 +288,7 @@ theorem std2_MB1 : (s828CommSub (imgC hbQ) (maskSub 10 mb2B9) ⊔ UC).relIndex
         (L := mb2B9) (L2 := mb2L2) (Ub := hbU0Basis) hcovL2_r2s
   rw [hD]
   exact (relIndex_maskSub mb2L2_lt mb2L2_nodup mb2B9_lt mb2B9_nodup
-    (maskSub_mono_r2s kL2B9_r2s)).trans (by decide)
+    (maskSub_le_of_combos_r4s kL2B9_r2s)).trans (by decide)
 
 theorem std2_trivK : ∀ x ∈ imgC Q16P, ∀ b ∈ maskSub 10 mb2B9, x b * b⁻¹ ∈ UC := by
   rintro _ ⟨σ, hσ, rfl⟩ _ ⟨m, hm, rfl⟩

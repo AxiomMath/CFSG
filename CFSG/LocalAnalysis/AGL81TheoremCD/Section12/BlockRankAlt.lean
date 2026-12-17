@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankAlt
 import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Center
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycMain
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -38,7 +39,7 @@ theorem quot_center_alternating_of_mulEquiv {Y : Type} [Group Y] [Finite Y]
   have : Nontrivial (Y ⧸ Subgroup.center Y) := hq.2.toNontrivial
   have : Nontrivial Y := (QuotientGroup.mk'_surjective (Subgroup.center Y)).nontrivial
   have h5 : 5 ≤ n :=
-    CFSG.AGLEmbedding.BlockCyc.five_le_of_perfect_mulEquiv_alternatingGroup e
+    five_le_of_perfect_mulEquiv_alternatingGroup e
   have : IsSimpleGroup (alternatingGroup (Fin n)) :=
     alternatingGroup.isSimpleGroup (by simpa using h5)
   have : IsSimpleGroup Y := MulEquiv.isSimpleGroup e

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.GroupAction.Blocks
 public import Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
 
 public section
 
@@ -27,12 +28,6 @@ theorem smul_mem_orbit_subgroup {K : Subgroup G} {x y : X} {k : G} (hk : k ∈ K
     (hy : y ∈ orbit K x) : k • y ∈ orbit K x := by
   obtain ⟨k', hk', rfl⟩ := mem_orbit_subgroup_iff.1 hy
   exact mem_orbit_subgroup_iff.2 ⟨k * k', K.mul_mem hk hk', mul_smul _ _ _⟩
-
-theorem orbit_subgroup_mono {K K' : Subgroup G} (h : K ≤ K') (x : X) :
-    orbit K x ⊆ orbit K' x := by
-  intro y hy
-  obtain ⟨k, hk, rfl⟩ := mem_orbit_subgroup_iff.1 hy
-  exact mem_orbit_subgroup_iff.2 ⟨k, h hk, rfl⟩
 
 theorem orbit_subgroup_eq_singleton {K : Subgroup G} {x : X} (h : ∀ k ∈ K, k • x = x) :
     orbit K x = {x} := by
@@ -152,11 +147,6 @@ theorem orbitalRel_symm (hswap : orbitalRel H a b b a) {x y : X} (h : orbitalRel
   obtain ⟨k, hk, hka, hkb⟩ := hswap
   exact ⟨g * k, H.mul_mem hg hk, by rw [mul_smul, hka], by rw [mul_smul, hkb]⟩
 
-theorem card_inf_stabilizer_eq (K : Subgroup G) (x : X) :
-    Nat.card (stabilizer K x) = Nat.card (K ⊓ stabilizer G x : Subgroup G) := by
-  rw [← stabilizer_subgroupOf, ← Subgroup.inf_subgroupOf_left]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-
 theorem ncard_orbit_swap [Finite G] {s : G} (hs : s ∈ H) (hsb : s • b = a) :
     (orbit (H ⊓ stabilizer G a : Subgroup G) (s • a)).ncard =
       (orbit (H ⊓ stabilizer G a : Subgroup G) b).ncard := by
@@ -182,7 +172,7 @@ theorem ncard_orbit_swap [Finite G] {s : G} (hs : s ∈ H) (hsb : s • b = a) :
     exact inf_right_comm _ _ _
   have hcard : Nat.card (stabilizer (H ⊓ stabilizer G a : Subgroup G) (s • a)) =
       Nat.card (stabilizer (H ⊓ stabilizer G a : Subgroup G) b) := by
-    rw [card_inf_stabilizer_eq, card_inf_stabilizer_eq, hconj,
+    rw [card_stab, card_stab, hconj,
       Subgroup.card_map_of_injective (MulAut.conj s).injective]
   have hpos : 0 < Nat.card (stabilizer (H ⊓ stabilizer G a : Subgroup G) b) := Nat.card_pos
   have h1 := key (s • a)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PMono
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Sim
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,7 +52,7 @@ theorem ff6p_eigen_frame (fr : PFrame Q (Option (Fin 5)) ffC) {v : V} (hv : v �
           exact eq_neg_iff_add_eq_zero.mp hc.symm
         exact hj ((mul_eq_zero.mp h2).resolve_left (by decide))
       · have hc := congrArg (fun w : V => fr.b.repr w m) hvv
-        rw [fr.repr_signChange K v m, ite_eq_right hmK, map_neg, Finsupp.neg_apply] at hc
+        rw [fr.repr_signChange K v m, ite_eq_right hmK, map_neg, neg_apply] at hc
         have h2 : (2 : ZMod 3) * fr.b.repr v m = 0 := by
           rw [two_mul]
           exact eq_neg_iff_add_eq_zero.mp hc
@@ -64,7 +65,7 @@ theorem ff6p_eigen_frame (fr : PFrame Q (Option (Fin 5)) ffC) {v : V} (hv : v �
           exact eq_neg_iff_add_eq_zero.mp hc.symm
         exact hm0 ((mul_eq_zero.mp h2).resolve_left (by decide))
       · have hc := congrArg (fun w : V => fr.b.repr w j) hvv
-        rw [fr.repr_signChange K v j, ite_eq_right hjK, map_neg, Finsupp.neg_apply] at hc
+        rw [fr.repr_signChange K v j, ite_eq_right hjK, map_neg, neg_apply] at hc
         have h2 : (2 : ZMod 3) * fr.b.repr v j = 0 := by
           rw [two_mul]
           exact eq_neg_iff_add_eq_zero.mp hc
@@ -72,7 +73,7 @@ theorem ff6p_eigen_frame (fr : PFrame Q (Option (Fin 5)) ffC) {v : V} (hv : v �
   refine ⟨j, fr.b.repr v j, hj, ?_⟩
   apply fr.b.ext_elem
   intro i
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, Module.Basis.repr_self]
+  rw [map_smul, smul_apply, smul_eq_mul, Module.Basis.repr_self]
   by_cases hij : i = j
   · subst hij; simp
   · rw [Finsupp.single_eq_of_ne hij, mul_zero]
@@ -160,7 +161,7 @@ theorem ff6p_mono_of_normalizes (fr : PFrame Q (Option (Fin 5)) ffC) (γ : simGr
     rw [hXb i, QuadraticMap.map_smul] at h1
     rw [fr.norm (π i), fr.norm i, smul_eq_mul] at h1
     have ha2 : a i * a i = 1 := by
-      rcases aux_units_zmod3 (Units.mk0 (a i) (ha i)) with h | h
+      rcases units_three (Units.mk0 (a i) (ha i)) with h | h
       · have h1 : a i = 1 := by simpa using congrArg Units.val h
         rw [h1]; decide
       · have h1 : a i = -1 := by simpa using congrArg Units.val h
@@ -168,7 +169,7 @@ theorem ff6p_mono_of_normalizes (fr : PFrame Q (Option (Fin 5)) ffC) (γ : simGr
     rw [ha2, one_mul] at h1
     exact h1.symm
   have hc_one : c = 1 := by
-    rcases aux_unit_eq_one_or_neg_one c with hc1 | hc1
+    rcases units_three c with hc1 | hc1
     · exact hc1
     · exfalso
       have hk : ∀ k : Fin 5, π (some k) = none := by

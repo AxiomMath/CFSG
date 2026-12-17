@@ -59,7 +59,7 @@ theorem ggTBJTorusNoncomm_rowR1E6Three (hRig : GGLabelRigidInput) :
       (largeEvenMarking_mono (fun _ _ _ _ _ _ hP => ⟨⟨hP.1.1, hP.1.2.1⟩, hP.2⟩) hL)
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGLabQFour 3 lab ∧ GGTBRowR1E6 3 lab ∧ 3 ∣ 2 ^ lab.n - 1)
-    (fun lab _ hs => nbrC_labelAll_guard (ggR1E6ThreeRow_labelAll_adjoint hs.2.1 hs.2.2))
+    (fun lab _ hs => tm_labelAll_guard (ggR1E6ThreeRow_labelAll_adjoint hs.2.1 hs.2.2))
     (fun _ _ _ _ _ _ hP => hP.1) hLE
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, K, _, _, _, e, hlift, h3, hIe⟩ :=
     largeEvenRawDatum_exists hraw

@@ -19,6 +19,9 @@ public import CFSG.HardMathSupport.Dickson.Bal207.OrthD4Loc
 public import CFSG.HardMathSupport.Dickson.Bal207.Restate
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -227,11 +230,11 @@ private lemma ggJSo2r_range_avg {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
     rw [LinearMap.mem_range] at hw
     obtain ⟨v, rfl⟩ := hw
     rw [CFSG.RankThree.PartOne.KCOrthogonal.mem_fixedSpace, ggJSo2_ML_apply,
-      Matrix.toLin'_apply, Matrix.mulVec_mulVec, hBg]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hBg]
   · intro w hw
     rw [LinearMap.mem_range]
     refine ⟨w, ?_⟩
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [CFSG.RankThree.PartOne.KCOrthogonal.mem_fixedSpace, ggJSo2_ML_apply] at hw
     exact ggJSo2r_avg_mulVec_eq_of_fixed hm hw
 
@@ -297,13 +300,7 @@ private lemma ggJSo2_range_eq_fixedSpace {ι K : Type} [Fintype ι] [DecidableEq
 private lemma ggJSo2g_ML_apply' {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (A : GL ι K) (v : ι → K) :
     ggJSo2_ML A v = Matrix.toLin' (A : Matrix ι ι K) v := by
-  rw [ggJSo2_ML_apply, Matrix.toLin'_apply]
-
-private lemma ggJSo2g_apply_eq_self_of_mem_range {ι K : Type} [Fintype ι] [DecidableEq ι]
-    [Field K] {ε : Matrix ι ι K} (hidem : IsIdempotentElem ε) {w : ι → K}
-    (hw : w ∈ LinearMap.range (Matrix.toLin' ε)) : (Matrix.toLin' ε) w = w := by
-  obtain ⟨w', hw'⟩ := hw
-  rw [← hw', ← Matrix.toLin'_mul_apply, hidem.eq]
+  rw [ggJSo2_ML_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 private lemma ggJSo2g_ker_eq_othersSpace {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [CharP K 2] (Φ : QuadraticForm K (ι → K))
@@ -318,7 +315,7 @@ private lemma ggJSo2g_ker_eq_othersSpace {ι K : Type} [Fintype ι] [DecidableEq
   classical
   have hx := ggJSo2_oddOrderIsometry Φ hΦ b hb hodd
   have hrange := ggJSo2_range_eq_fixedSpace Φ b hodd hε h1
-  have hG := ggOmegaBlk_G_isUnit_det Φ hΦ
+  have hG := polarGram_isUnit_det Φ hΦ
   have hadj := hε.2.2.2.1
   have hidem : IsIdempotentElem ε := hε.2.1
   have hQW := hx.polarBilin_fixed_nondegenerate
@@ -337,8 +334,8 @@ private lemma ggJSo2g_ker_eq_othersSpace {ι K : Type} [Fintype ι] [DecidableEq
           rw [hrange]; exact w'.2
         obtain ⟨u, hu⟩ := hw'range
         have hz0 : (Matrix.toLin' ε) z = 0 := LinearMap.mem_ker.mp hz
-        rw [← hu, Matrix.toLin'_apply, QuadraticMap.polar_comm,
-          ggOmegaBlk_polar_selfAdjoint Φ hG hadj u z, ← Matrix.toLin'_apply, hz0,
+        rw [← hu, Matrix.toLin'_apply', Matrix.mulVecLin_apply, QuadraticMap.polar_comm,
+          ggOmegaBlk_polar_selfAdjoint Φ hG hadj u z, ← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply' ε, hz0,
           QuadraticMap.polar_zero_right]
       have hrperp : QuadraticMap.polar Φ r (w' : ι → K) = 0 := by
         rw [QuadraticMap.polar_comm]
@@ -359,10 +356,10 @@ private lemma ggJSo2g_ker_eq_othersSpace {ι K : Type} [Fintype ι] [DecidableEq
       intro w
       rw [QuadraticMap.polarBilin_apply_apply, polar_comp_subtype]
       change QuadraticMap.polar Φ (Matrix.toLin' ε z) (w : ι → K) = 0
-      rw [Matrix.toLin'_apply, ggOmegaBlk_polar_selfAdjoint Φ hG hadj z (w : ι → K)]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ggOmegaBlk_polar_selfAdjoint Φ hG hadj z (w : ι → K)]
       have hwrange : (w : ι → K) ∈ LinearMap.range (Matrix.toLin' ε) := by
         rw [hrange]; exact w.2
-      rw [← Matrix.toLin'_apply, ggJSo2g_apply_eq_self_of_mem_range hidem hwrange,
+      rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply' ε, rckRPgs_toLin'_apply_of_mem_range hidem hwrange,
         QuadraticMap.polar_comm]
       exact horth w w.2 z hz
     have hz0 : (⟨Matrix.toLin' ε z, hfixed⟩ : fixedSpace (ggJSo2_ML b)) = 0 :=
@@ -384,7 +381,9 @@ private lemma ggJSo2g_range_one_sub {ι K : Type} [Fintype ι] [DecidableEq ι] 
     rw [isIdempotentElem_iff]
     apply LinearMap.ext
     intro v
-    rw [mul_apply_eq_comp, ← Matrix.toLin'_mul_apply, hidem.eq]
+    rw [mul_apply_eq_comp]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_mulVec, hidem.eq]
   rw [ggOmegaBlk_toLin_one_sub, ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub hp,
     ggJSo2g_ker_eq_othersSpace Φ hΦ b hb hodd hε h1]
 
@@ -443,7 +442,7 @@ private lemma ggJSo2_map_G_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Field
       · intro v hv
         have hfix' : ∀ w, Matrix.toLin' (((u : ↥(StatedOmega ⇑Φ)) : GL ι K) : Matrix ι ι K)
             (Matrix.toLin' (1 - ε) w) = Matrix.toLin' (1 - ε) w :=
-          (ggOmegaBlk_mem_glFixing_iff (((u : ↥(StatedOmega ⇑Φ)) : GL ι K)) (1 - ε)).mp hfix
+          (ggJS2_mem_glFixing_iff (((u : ↥(StatedOmega ⇑Φ)) : GL ι K)) (1 - ε)).mp hfix
         rw [← hrange] at hv
         obtain ⟨w, rfl⟩ := hv
         rw [← hgu]
@@ -484,7 +483,7 @@ private lemma ggJSo2_map_G_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Field
         intro v
         rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact hcommv v
-      · rw [ggOmegaBlk_mem_glFixing_iff]
+      · rw [ggJS2_mem_glFixing_iff]
         intro z
         have hzmem : Matrix.toLin' (1 - ε) z ∈ LinearMap.range (Matrix.toLin' (1 - ε)) :=
           ⟨z, rfl⟩
@@ -892,13 +891,7 @@ private lemma ggJSo2_dim_two_conj {K W : Type} [Field K]
   calc u * (s * u * s) = u * s * (u * s) := by simp only [mul_assoc]
     _ = 1 := hsq
 
-private lemma ggJSo2_finite_linearEquiv {K W : Type} [Field K] [Finite K] [AddCommGroup W]
-    [Module K W] [FiniteDimensional K W] : Finite (W ≃ₗ[K] W) := by
-  have : Finite W := Module.finite_of_finite K
-  exact Finite.of_injective (fun e : W ≃ₗ[K] W => (e : W → W))
-    fun _ _ h => LinearEquiv.ext (congrFun h)
-
-private lemma ggJSo2_odd_orderOf_of_dicksonHom_eq_one {K W : Type} [Field K] [Finite K]
+public lemma ggJSo2_odd_orderOf_of_dicksonHom_eq_one {K W : Type} [Field K] [Finite K]
     [CharP K 2] [AddCommGroup W] [Module K W] [FiniteDimensional K W] (R : QuadraticForm K W)
     (hR : (QuadraticMap.polarBilin R).Nondegenerate) (hle : Module.finrank K W ≤ 2)
     {g : ↥(TauCeti.QuadraticMap.orthogonalGroup R)}
@@ -907,7 +900,7 @@ private lemma ggJSo2_odd_orderOf_of_dicksonHom_eq_one {K W : Type} [Field K] [Fi
   have heven : Even (orderOf g) := Nat.not_odd_iff_even.mp h
   obtain ⟨k, hk⟩ := heven
   have hk2 : orderOf g = 2 * k := by omega
-  have : Finite (W ≃ₗ[K] W) := ggJSo2_finite_linearEquiv
+  have : Finite (W ≃ₗ[K] W) := ClassicalInvolution.ModelFacts.finite_linearEquiv
   have : Finite ↥(TauCeti.QuadraticMap.orthogonalGroup R) :=
     Finite.of_injective (fun x => (x : W ≃ₗ[K] W)) fun _ _ h => Subtype.ext h
   have hpos : 0 < orderOf g := orderOf_pos_iff.mpr (isOfFinOrder_of_finite g)
@@ -979,7 +972,7 @@ private lemma ggJSo2_dicksonDerived_of_finrank_le_two {K W : Type} [Field K] [Fi
     have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
     refine LinearMap.BilinForm.IsAlt.even_finrank
       (B := QuadraticMap.polarBilin R) (fun a => ?_) hR
-    rw [QuadraticMap.polarBilin_apply_apply, polar_self_eq_two_mul, h2, zero_mul]
+    rw [QuadraticMap.polarBilin_apply_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   obtain ⟨n, hn⟩ := heven
   rcases (show Module.finrank K W = 0 ∨ Module.finrank K W = 2 by omega) with h0 | h2
   · intro g _
@@ -1311,7 +1304,7 @@ theorem paired_prim_idem_primary_reciprocal
     (he' : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) e') :
     a' = reciprocalPolynomial a ∧ a ≠ reciprocalPolynomial a := by
   have hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det :=
-    ggOmegaBlk_G_isUnit_det Φ hΦ
+    polarGram_isUnit_det Φ hΦ
   have ha_ne : a ≠ a' := by
     intro h
     exact hne (Matrix.toLinAlgEquiv'.injective (by rw [hae, ha'e, h]))
@@ -1347,7 +1340,7 @@ theorem paired_prim_idem_primary_reciprocal
         (primaryProjection x.toLinearMap a + primaryProjection x.toLinearMap a') =
         primaryProjection x.toLinearMap a := by
       rw [mul_add, primaryProjection_mul_self hx.squarefree_minpoly ha,
-        ggOmegaBlk_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha ha' ha_ne, add_zero]
+        ggJS2_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha ha' ha_ne, add_zero]
     rw [hL] at h
     by_contra hcon
     push Not at hcon
@@ -1357,9 +1350,9 @@ theorem paired_prim_idem_primary_reciprocal
         rw [h, hx.reciprocal_reciprocal_eq ha']
       exact hcon.2 h'.symm
     rw [mul_add,
-      ggOmegaBlk_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha
+      ggJS2_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha
         (hx.reciprocalPolynomial_mem ha) hcon.1,
-      ggOmegaBlk_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha
+      ggJS2_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha
         (hx.reciprocalPolynomial_mem ha') hcon2, add_zero] at h
     exact (fun h0 => primaryProjectionR_ne_zero hx.squarefree_minpoly ha
       (Subtype.ext h0)) h
@@ -1372,7 +1365,7 @@ theorem paired_prim_idem_primary_reciprocal
     have h_ee' : e * e' = 0 := by
       apply Matrix.toLinAlgEquiv'.injective
       rw [map_mul, hae, ha'e, map_zero]
-      exact ggOmegaBlk_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha ha' ha_ne
+      exact ggJS2_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha ha' ha_ne
     have hee : e * ε = e := by
       rw [hεe, mul_add, he.2.1.eq, h_ee', add_zero]
     rcases hε.2.2.2.2 e he.1 he.2.1 hadj hee with h0 | hεeq
@@ -1475,9 +1468,9 @@ private lemma ggJSo2b_range_one_sub
         primaryProjection x.toLinearMap (reciprocalPolynomial a)
     rw [add_mul, mul_add, mul_add,
       primaryProjection_mul_self hx.squarefree_minpoly ha,
-      ggOmegaBlk_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha
+      ggJS2_primaryProjection_mul_eq_zero hx.squarefree_minpoly ha
         (hx.reciprocalPolynomial_mem ha) hne,
-      ggOmegaBlk_primaryProjection_mul_eq_zero hx.squarefree_minpoly
+      ggJS2_primaryProjection_mul_eq_zero hx.squarefree_minpoly
         (hx.reciprocalPolynomial_mem ha) ha (Ne.symm hne),
       primaryProjection_mul_self hx.squarefree_minpoly (hx.reciprocalPolynomial_mem ha)]
     abel
@@ -1588,7 +1581,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_linear
     · intro v hv
       have hfix' : ∀ w, Matrix.toLin' (((u : ↥(StatedOmega ⇑Φ)) : GL ι K) : Matrix ι ι K)
           (Matrix.toLin' (1 - ε) w) = Matrix.toLin' (1 - ε) w :=
-        (ggOmegaBlk_mem_glFixing_iff (((u : ↥(StatedOmega ⇑Φ)) : GL ι K)) (1 - ε)).mp hfix
+        (ggJS2_mem_glFixing_iff (((u : ↥(StatedOmega ⇑Φ)) : GL ι K)) (1 - ε)).mp hfix
       rw [← ggJSo2b_range_one_sub Φ hx ha hne htoLinε] at hv
       obtain ⟨w, rfl⟩ := hv
       rw [← hgu]
@@ -1622,7 +1615,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_linear
         intro v
         rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact hcommv v
-      · rw [ggOmegaBlk_mem_glFixing_iff]
+      · rw [ggJS2_mem_glFixing_iff]
         intro z
         have hzmem : Matrix.toLin' (1 - ε) z ∈ LinearMap.range (Matrix.toLin' (1 - ε)) :=
           ⟨z, rfl⟩

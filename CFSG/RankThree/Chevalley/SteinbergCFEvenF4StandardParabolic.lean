@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
 public import CFSG.LieType.Chevalley.E6GraphInvolutionFiniteReduction
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public noncomputable section
 
@@ -298,21 +300,6 @@ theorem subsystemCell_simple_mul_of_length_add_one_eq {i : Fin τ.rank} (hi : i 
           rw [h2]
           group
 
-theorem list_prod_ofFn_eq_of_forall_ne {G : Type*} [Monoid G] :
-    ∀ {n : ℕ} (f : Fin n → G) (j : Fin n), (∀ i, i ≠ j → f i = 1) → (List.ofFn f).prod = f j
-  | 0, _, j, _ => j.elim0
-  | n + 1, f, j, h => by
-    rw [List.ofFn_succ, List.prod_cons]
-    refine Fin.cases ?_ (fun k hk => ?_) j h
-    · intro h0
-      rw [List.prod_eq_one, mul_one]
-      intro x hx
-      obtain ⟨i, rfl⟩ := (List.mem_ofFn' _ _).1 hx
-      exact h0 _ (Fin.succ_ne_zero i)
-    · rw [hk 0 (Fin.succ_ne_zero k).symm, one_mul,
-        list_prod_ofFn_eq_of_forall_ne (fun i => f i.succ) k fun i hi =>
-          hk _ fun h' => hi (Fin.succ_injective _ h')]
-
 theorem existsUnique_subsystemTorus_coords_F4 {M : Type} [Field M] {J : Set (Fin Tag.F4.rank)}
     {t : ModGL .F4 M} (ht : t ∈ subsystemTorus .F4 M J) :
     ∃! s : Fin Tag.F4.rank → Mˣ, (∀ j ∉ J, s j = 1) ∧
@@ -322,7 +309,7 @@ theorem existsUnique_subsystemTorus_coords_F4 {M : Type} [Field M] {J : Set (Fin
       (List.ofFn fun i => torusElt .F4 M i ((Pi.mulSingle j c : Fin Tag.F4.rank → Mˣ) i)).prod =
         torusElt .F4 M j c := by
     intro j c
-    rw [list_prod_ofFn_eq_of_forall_ne _ j fun i hi => by
+    rw [list_prod_ofFn_eq_of_ne_one _ j fun i hi => by
       rw [Pi.mulSingle_eq_of_ne hi, torusElt_one], Pi.mulSingle_eq_same]
   let S : Subgroup (Fin Tag.F4.rank → Mˣ) :=
     { carrier := {s | ∀ j ∉ J, s j = 1}
@@ -381,13 +368,6 @@ theorem mem_map_rootSpan_of_entrywise_fixed {M : Type} [Field M] (σ : M ≃+* M
   refine congrArg List.prod (congrArg List.ofFn (funext fun k => ?_))
   rw [Function.comp_apply, baseChangeGL_pinnedX]
   rfl
-
-theorem baseChangeGL_canonicalRep {R S : Type} [Field R] [Field S] (f : R →+* S)
-    (w : WeylGroup τ) :
-    baseChangeGL f (canonicalRep (coxeterSystem τ) R w) = canonicalRep (coxeterSystem τ) S w := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd hω, canonicalRep_wordProd hω, map_list_prod, List.map_map]
-  exact congrArg List.prod (List.map_congr_left fun i _ => baseChangeGL_weylElt_one f i)
 
 theorem entrywise_mem_subsystemTorus {M : Type} [Field M] (σ : M ≃+* M) {t : ModGL τ M}
     (ht : t ∈ subsystemTorus τ M J) :
@@ -461,7 +441,7 @@ theorem subsystemGroup_inf_entrywiseFixed_F4 {M : Type} [Field M] (σ : M ≃+* 
         (parabolicLeviUnipotent_le_subsystemGroup hu')) (canonicalRep_mem_subsystemGroup hw))
         (parabolicLeviUnipotent_le_subsystemGroup
           (rootSpan_mono (inversionSet_subset_parabolicPosRoots hw) hv')), ?_⟩
-    rw [map_mul, map_mul, map_mul, ← ht', baseChangeGL_canonicalRep]
+    rw [map_mul, map_mul, map_mul, ← ht', HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq]
   · rw [subsystemGroup, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨i, hi, c, rfl | rfl⟩, rfl⟩
     · rw [baseChangeGL_xUnit]

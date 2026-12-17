@@ -1,7 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHat
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatTypeCert
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.LocalComp.B0SuzProof
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatTypeInputs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,17 +20,6 @@ open CFSG.LargeExtraspecial.S2 (perp mem_perp)
 open scoped commutatorElement Pointwise
 
 namespace Sec3SHat
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {e c : G} (he : e * e = 1)
-    (hc : c ∈ zpowers e) : c = 1 ∨ c = e := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  have h2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two, he]
-  have hk' : k = k % 2 + 2 * (k / 2) := by omega
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [hk', hk, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk', hk, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 end Sec3SHat
 
@@ -65,8 +58,8 @@ theorem type_facts :
       (∀ u < 64, polarBit u 1 = 0 →
         y' * qVec u = qVec u * y' ∨ y' * qVec u = qVec 1 * (qVec u * y')) ∧
       y * y' = qVec 1 * suzInv 1 * (y' * y) := by
-  have h := shatType_check
-  simp only [shatTypeCheck, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  have h := CertificateChecks.KernelLC.B0Suz.shatTypeCheck_true
+  simp only [shatTypeCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   obtain ⟨h, -⟩ := h
   obtain ⟨h, hyy'⟩ := h
   obtain ⟨h, hy'Q⟩ := h
@@ -84,7 +77,7 @@ theorem type_facts :
       ∀ u < 64, polarBit u 1 = 0 →
         g * qVec u = qVec u * g ∨ g * qVec u = qVec 1 * (qVec u * g) := by
     intro g t ht hQ u hu hpu
-    simp only [commQOK, allBelow_eq_true, Bool.or_eq_true, beq_iff_eq] at hQ
+    simp only [commQOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, beq_iff_eq] at hQ
     have hqu : Rep 1782 qProds[u]! (qVec u) := rep_qProds hu
     rcases hQ u hu with (h1 | h1) | h1
     · exact absurd h1 (by rw [show typeA0 = 1 from rfl, hpu]; decide)
@@ -102,8 +95,8 @@ theorem type_facts :
 theorem trans_facts
     {v : ℕ} (hv : v < 64) (hv0 : v ≠ 0) (hvs : qMinusBit v = 0) :
     ∃ c ∈ invE 1, c * qVec 1 = qVec v * c ∨ c * qVec 1 = qVec v * suzInv 1 * c := by
-  have h := shatType_check
-  simp only [shatTypeCheck, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq] at h
+  have h := CertificateChecks.KernelLC.B0Suz.shatTypeCheck_true
+  simp only [shatTypeCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq] at h
   have h1 := h.2 v hv
   simp only [Bool.or_eq_true, beq_iff_eq] at h1
   have hqa : Rep 1782 qProds[typeA0]! (qVec 1) := rep_qProds (by decide)
@@ -144,7 +137,7 @@ theorem mem_Zs_cases (hZQ : Zs ≤ Q) {z₂ : G} (hz₂ : z₂ ∈ Zs) (hz₂z :
   rw [H.Zs_eq_clPre hZQ hz₂ hz₂z] at hs'
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hs'.2
   have hz₂Q : z₂ ∈ H.xsub.Q₁ := H.Q_le (hZQ hz₂)
-  rcases CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul, eq_comm, H.xsub.cl_eq_zero_iff hs'.1] at hc
     rcases H.xsub.mem_zpowers_z_iff.mp hc with h | h
     · exact Or.inl h
@@ -219,7 +212,7 @@ theorem mem_SHat_of_mem_pointRadical (hΩ : omegaGroup H.xsub.q H.xsub.q_nondege
           show H.ρF ⟨s, hsF⟩ (H.xsub.cl u) = H.xsub.cl (s * u * s⁻¹) from H.ρG_cl _ huQ,
           sub_eq_add_neg, ZModModule.neg_eq_self]
       rw [e1]
-      rcases Sec3SHat.eq_one_or_eq_of_mem_zpowers hee (hsU u huU) with h | h
+      rcases mem_zpowers_involution hee (hsU u huU) with h | h
       · rw [h, XSub.cl_one]
         exact Submodule.zero_mem _
       · rw [h, hcle]
@@ -357,7 +350,7 @@ theorem exists_SHat_comm
       simp only [map_mul, Subgroup.coe_mul, hk] at h3
       exact h3.symm
     have h3 := (SuzB0.coord_qVec.forall_comm_iff h1).mp h2
-    rcases Sec3SHat.eq_one_or_eq_of_mem_zpowers SuzB0.coord_qVec.t_sq h3 with h4 | h4
+    rcases mem_zpowers_involution SuzB0.coord_qVec.t_sq h3 with h4 | h4
     · exfalso
       have h5 : π ⟨z, hQK hzQ⟩ = 1 := Subtype.ext h4
       exact H.z_ne_one (hker _ hzQ h5)

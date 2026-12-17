@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8T7
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHFinal3
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -42,9 +44,9 @@ theorem hyp51At_of_nonTwin_pair {K₀ : Subgroup G} (hst : AscStand p f Ω K₀)
   have hcB : c ∈ B := hBgen ▸ Subgroup.subset_closure (by simp)
   have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     DeltaClosure.comm_of_mem_elemAbelian hB hx hy
-  have hb2 : b * b = 1 := Lemma52Proof.mul_self_eq_one_of_mem hB hbB
-  have hb'2 : b' * b' = 1 := Lemma52Proof.mul_self_eq_one_of_mem hB hb'B
-  have hc2' : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem hB hcB
+  have hb2 : b * b = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hbB
+  have hb'2 : b' * b' = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hb'B
+  have hc2' : c * c = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hcB
   have hbb'c : b * b' = b' * b := hcomm b hbB b' hb'B
   have hD : IsElemAbelian2 (Subgroup.closure ({b, b'} : Set G)) 2 :=
     T7A.isElemAbelian2_closure_pair hb2 hb'2 hb1 hb'1 hbb' hbb'c
@@ -67,7 +69,7 @@ theorem hyp51At_of_nonTwin_pair {K₀ : Subgroup G} (hst : AscStand p f Ω K₀)
   have hb'c : b' ≠ c := fun h => hcn (h ▸ Subgroup.subset_closure (by simp))
   have hc2 : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hc2'
   have hnonab : ∃ x y : G, x * y ≠ y * x := exists_noncomm_of_isClassicalMember hMb
-  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := Balance.not_subset_center_of_ne_one hnonab hc1
+  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := not_subset_center_of_ne_one hnonab hc1
   have hbC : b ∈ Subgroup.centralizer ({c} : Set G) := Lemma52Proof.le_centralizer_of_mem hB hcB hbB
   have hb'C : b' ∈ Subgroup.centralizer ({c} : Set G) :=
     Lemma52Proof.le_centralizer_of_mem hB hcB hb'B
@@ -178,7 +180,7 @@ theorem hyp51At_of_nonTwin_pair {K₀ : Subgroup G} (hst : AscStand p f Ω K₀)
     intro a ha ha1 hall
     have haB : a ∈ modOdd c B := hAB ha
     have hnotzp : a ∉ modOdd c (Subgroup.zpowers c) := by
-      rcases T8.mem_closure_pair_involutions hz2 hz'2 hzz'comm ha with h | h | h | h
+      rcases mem_closure_pair_of_comm hz2 hz'2 hzz'comm ha with h | h | h | h
       · exact absurd h ha1
       · rw [h]
         exact Lemma52Proof.oddQuotMk_not_mem_zpowers hB hcB hc1 hbB hb1 hbc hbC

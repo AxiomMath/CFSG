@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.WP3L52Comp
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalancePow
 public import CFSG.ClassicalInvolution.Q3.Q3NMAut
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -62,7 +64,7 @@ theorem alphaOf_eq_bot_of_strongConclusion {L K : Type} [Group L] [Group K]
       (∀ f ∈ A, f ≠ 1 → ¬ ∀ x ∈ ψ.range, f * x = x * f) → ToralActionPow 2 ψ A →
         StrongConclusion ψ.range A) :
     alphaOf A = ⊥ := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   let ψ : K →* ↥𝒳 := (MulAut.conj.comp ψ₀).codRestrict 𝒳 fun y => hinn ⟨ψ₀ y, rfl⟩
   have hψ : ∀ y, ((ψ y : ↥𝒳) : MulAut L) = MulAut.conj (ψ₀ y) := fun y => rfl
   have hcent : ∀ φ : ↥𝒳, (∀ x ∈ ψ.range, φ * x = x * φ) → φ = 1 := by

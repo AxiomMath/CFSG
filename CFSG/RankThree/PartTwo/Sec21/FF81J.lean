@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.PartTwo.Sec21.FF81S0
 public import CFSG.RankThree.PartTwo.Sec21.FF81Prop33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
@@ -11,44 +12,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem card_closure_pair_le [Finite G] {c₁ c₂ : G} (h1 : c₁ ^ 3 = 1) (h2 : c₂ ^ 3 = 1)
-    (hc : c₁ * c₂ = c₂ * c₁) : Nat.card (Subgroup.closure ({c₁, c₂} : Set G)) ≤ 9 := by
-  have hcl : Subgroup.closure ({c₁, c₂} : Set G) = Subgroup.zpowers c₁ ⊔ Subgroup.zpowers c₂ := by
-    rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-      ← Subgroup.zpowers_eq_closure]
-  have hN : Subgroup.zpowers c₁ ≤ Subgroup.normalizer (Subgroup.zpowers c₂ : Set G) := by
-    rw [Subgroup.zpowers_le]
-    have hcomm : Commute c₁ c₂ := hc
-    refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
-    constructor
-    · rintro ⟨k, rfl⟩
-      refine ⟨k, ?_⟩
-      simp only
-      rw [(hcomm.zpow_right k).eq, mul_inv_cancel_right]
-    · rintro ⟨k, hk⟩
-      refine ⟨k, ?_⟩
-      simp only at hk ⊢
-      have e : c₁ * c₂ ^ k * c₁⁻¹ = c₂ ^ k := by
-        rw [(hcomm.zpow_right k).eq, mul_inv_cancel_right]
-      have h' : c₁ * y * c₁⁻¹ = c₁ * c₂ ^ k * c₁⁻¹ := by rw [e, hk]
-      exact (mul_left_cancel (mul_right_cancel h')).symm
-  have hset : ((Subgroup.zpowers c₁ ⊔ Subgroup.zpowers c₂ : Subgroup G) : Set G) =
-      (Subgroup.zpowers c₁ : Set G) * Subgroup.zpowers c₂ :=
-    Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN
-  rw [hcl]
-  calc Nat.card ↥(Subgroup.zpowers c₁ ⊔ Subgroup.zpowers c₂)
-      = Nat.card ↥((Subgroup.zpowers c₁ : Set G) * Subgroup.zpowers c₂) := by
-        rw [← hset]; rfl
-    _ ≤ Nat.card ↥(Subgroup.zpowers c₁ : Set G) * Nat.card ↥(Subgroup.zpowers c₂ : Set G) :=
-        Set.natCard_mul_le
-    _ ≤ 3 * 3 := by
-        have e1 : Nat.card ↥(Subgroup.zpowers c₁ : Set G) = orderOf c₁ := Nat.card_zpowers c₁
-        have e2 : Nat.card ↥(Subgroup.zpowers c₂ : Set G) = orderOf c₂ := Nat.card_zpowers c₂
-        rw [e1, e2]
-        exact Nat.mul_le_mul (orderOf_le_of_pow_eq_one (by norm_num) h1)
-          (orderOf_le_of_pow_eq_one (by norm_num) h2)
-    _ = 9 := by norm_num
 
 theorem triple_facts {c₁ c₂ c₃ : G} (hE : IsElemAb 3 3 (Subgroup.closure ({c₁, c₂, c₃} : Set G))) :
     (c₁ ^ 3 = 1 ∧ c₂ ^ 3 = 1 ∧ c₃ ^ 3 = 1) ∧
@@ -166,7 +129,7 @@ theorem line_cases {x y c c' : G} (hx : x ^ 3 = 1) (hy1 : y ≠ 1) (hy3 : y ^ 3 
     (x * y * x⁻¹ = y ∧ conjBy x (Subgroup.zpowers y) = Subgroup.zpowers y) ∨
       conjBy x (Subgroup.zpowers y) = Subgroup.zpowers c ∨
       conjBy x (Subgroup.zpowers y) = Subgroup.zpowers c' := by
-  rw [conjBy_zpowers]
+  rw [S36.conjBy_zp]
   rcases h with h | h | h | h | h | h <;> rw [h]
   · exact Or.inl ⟨rfl, rfl⟩
   · exact (not_inv_of_cube hx hy3 hy1 h).elim
@@ -309,9 +272,9 @@ theorem card_inf_cen_le_nine [Finite G] {B : Subgroup G} {c₁ c₂ c₃ x : G}
     (Subgroup.card_le_of_le hker).trans
       (Subgroup.card_map_of_injective B.subtype_injective).le
   have k1' : Subgroup.zpowers (x * c₁ * x⁻¹) = Subgroup.zpowers c₂ := by
-    rw [← conjBy_zpowers]; exact k1
+    rw [← S36.conjBy_zp]; exact k1
   have k2' : Subgroup.zpowers (x * c₂ * x⁻¹) = Subgroup.zpowers c₃ := by
-    rw [← conjBy_zpowers]; exact k2
+    rw [← S36.conjBy_zp]; exact k2
   have hc12 : ∀ y ∈ ({c₁, c₂} : Set G), y ∈ Subgroup.closure ({c₁, c₂} : Set G) :=
     fun y hy => Subgroup.subset_closure hy
   set u := x * c₁ * x⁻¹ * c₁⁻¹ with hu

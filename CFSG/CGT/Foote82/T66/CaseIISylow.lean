@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Foote82.T66.CaseIINorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,40 +30,6 @@ theorem eq_one_of_isPGroup_of_odd {Γ : Type*} [Group Γ] {Y C : Subgroup Γ} [F
     have h2 : 2 ∣ Nat.card C := (dvd_pow_self 2 (Nat.succ_ne_zero k)).trans h1
     exact (Nat.not_even_iff_odd.2 hC) (even_iff_two_dvd.2 h2)
 
-theorem le_normalizer_of_commute {Γ : Type*} [Group Γ] {A B : Subgroup Γ}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ Subgroup.normalizer (A : Set Γ) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h x hx b hb, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have e : x = b * x * b⁻¹ := by
-      have := h _ hx b hb
-      calc x = b⁻¹ * (b * x * b⁻¹) * b := by group
-        _ = b⁻¹ * (b * (b * x * b⁻¹)) := by rw [mul_assoc, ← this, ← mul_assoc]
-        _ = b * x * b⁻¹ := by group
-    rw [e]
-    exact hx
-
-theorem mem_normalizer_of_mem_centralizer {Γ : Type*} [Group Γ] {A : Subgroup Γ} {k : Γ}
-    (hk : k ∈ Subgroup.centralizer (A : Set Γ)) : k ∈ Subgroup.normalizer (A : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← Subgroup.mem_centralizer_iff.1 hk x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := Subgroup.mem_centralizer_iff.1 hk _ hx
-    have h2 : k * x = k * (k * x * k⁻¹) := by
-      calc k * x = (k * x * k⁻¹) * k := by group
-        _ = k * (k * x * k⁻¹) := h1
-    rw [mul_left_cancel h2]
-    exact hx
-
 theorem le_two_pow_factorization {n m : ℕ} (hm : m ≠ 0) (h : 2 ^ n ∣ m) :
     2 ^ n ≤ 2 ^ m.factorization 2 :=
   Nat.pow_le_pow_right (by norm_num) ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hm).1 h)
@@ -85,7 +54,7 @@ theorem card_dvd_of_le_normalizer (haut : CaseIIAut) (hG1 : CaseIIG1) {Y : Subgr
     Nat.card ↥Y ∣ Nat.card ↥H₁ := by
   set M := G ⊓ Subgroup.normalizer (HH G L v : Set (GLV V)) with hM
   set CH := G ⊓ Subgroup.centralizer (HH G L v : Set (GLV V)) with hCH
-  have hCHM : CH ≤ M := fun k hk => ⟨hk.1, mem_normalizer_of_mem_centralizer hk.2⟩
+  have hCHM : CH ≤ M := fun k hk => ⟨hk.1, mem_normalizer_of_mem_centralizer' hk.2⟩
   have hH₁M : H₁ ≤ M := (CFSG.CGT.Foote82.CaseII.GD.H₁_le_normalizer c)
   have hodd : Odd (Nat.card ↥CH) := d.odd_card_CH hG1
   have hN : (CH.subgroupOf M).Normal := by
@@ -160,7 +129,7 @@ theorem exists_T : ∃ T : Subgroup (GLV V), T ≤ H₁ ∧ IsPGroup 2 T ∧
   have hzz2 : zz * zz = 1 := Subtype.ext c.z_mul_z
   have hcomm : uu * zz = zz * uu := Subtype.ext d.comm
   have hnorm : Subgroup.zpowers uu ≤ Subgroup.normalizer (Subgroup.zpowers zz : Set ↥H₁) := by
-    refine le_normalizer_of_commute fun a ha b hb => ?_
+    refine le_normalizer_of_elementwise_commute fun a ha b hb => ?_
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((Commute.zpow_zpow (hcomm.symm : Commute zz uu) m n)).eq
@@ -209,7 +178,7 @@ theorem lemma57 (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) {T : Subg
     intro x hx
     have : (⟨x, hx⟩ : ↥P) ∈ T.subgroupOf P := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨y', hy'N, hy'T⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hT')
+  obtain ⟨y', hy'N, hy'T⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hT')
   have hyP : (y' : GLV V) ∈ P := y'.2
   have hyG : (y' : GLV V) ∈ G := hPG hyP
   have hyT : (y' : GLV V) ∉ T := fun h => hy'T (Subgroup.mem_subgroupOf.2 h)

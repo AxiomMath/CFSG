@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.Bar2Transfer
 import CFSG.GroupTheory.CoprimeActionSupport.TwoModuloExtension
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -63,23 +64,6 @@ theorem not_le_stabSub_of_commSub_ne_bot [Finite W] {H S P : Subgroup (MulAut W)
   refine hcomm (commSub_fixV_Hinf_eq_bot (fun h2 => hS.not_dvd_relIndex ?_) hP)
   rw [← Subgroup.relIndex_mul_relIndex S P H hSP hPH]
   exact h2.mul_right _
-
-theorem mem_stabSub_fixV_of_mem_normalizer {S : Subgroup (MulAut W)} {r : MulAut W}
-    (hr : r ∈ normalizer (S : Set (MulAut W))) : r ∈ stabSub (fixV S) := by
-  have key : ∀ g ∈ normalizer (S : Set (MulAut W)), ∀ v ∈ fixV S, g v ∈ fixV S := by
-    intro g hg v hv
-    refine mem_fixV.2 fun s hs => ?_
-    have hs' : g⁻¹ * s * g⁻¹⁻¹ ∈ S :=
-      (Subgroup.mem_normalizer_iff.mp ((normalizer _).inv_mem hg) s).mp hs
-    rw [inv_inv] at hs'
-    have h1 := mem_fixV.1 hv _ hs'
-    calc s (g v) = g ((g⁻¹ * s * g) v) := by
-          rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.apply_inv_self]
-      _ = g v := by rw [h1]
-  intro v
-  refine ⟨fun h => ?_, key r hr v⟩
-  have := key r⁻¹ ((normalizer _).inv_mem hr) _ h
-  rwa [MulAut.inv_apply_self] at this
 
 theorem mem_normalizer_of_map_conj_le [Finite W] {X : Subgroup (MulAut W)} {r : MulAut W}
     (h : X ≤ X.map (MulAut.conj r).toMonoidHom) : r ∈ normalizer (X : Set (MulAut W)) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalDefs
 
 import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -40,12 +42,6 @@ private lemma upper_mulVec (t : F) (u : Fin 2 → F) :
   ext i
   fin_cases i <;> simp [sl2Upper, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-private lemma diag_mulVec (l : Fˣ) (u : Fin 2 → F) :
-    ((sl2Diag F l : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec u =
-      ![(l : F) * u 0, ((l⁻¹ : Fˣ) : F) * u 1] := by
-  ext i
-  fin_cases i <;> simp [sl2Diag, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 private lemma diag_mul (l m : Fˣ) : sl2Diag F l * sl2Diag F m = sl2Diag F (l * m) := by
   ext i j
   change (!![(l : F), 0; 0, ((l⁻¹ : Fˣ) : F)] *
@@ -55,17 +51,10 @@ private lemma diag_mul (l m : Fˣ) : sl2Diag F l * sl2Diag F m = sl2Diag F (l * 
     simp [Matrix.mul_apply, Fin.sum_univ_two, Units.val_mul, _root_.mul_inv_rev]
   ring
 
-private lemma diag_one : sl2Diag F (1 : Fˣ) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2Diag]
-
 private def diagHom (F : Type*) [Field F] : Fˣ →* SL(2, F) where
   toFun := sl2Diag F
-  map_one' := diag_one
+  map_one' := RepresentationTheory.SL2SplitTorus.sl2Diag_one_aux
   map_mul' := fun x y => (diag_mul x y).symm
-
-private lemma diag_inv (l : Fˣ) : (sl2Diag F l)⁻¹ = sl2Diag F l⁻¹ :=
-  (map_inv (diagHom F) l).symm
 
 private lemma diag_conj_upper (l : Fˣ) (t : F) :
     sl2Diag F l * sl2Upper F t * (sl2Diag F l)⁻¹ = sl2Upper F ((l : F) ^ 2 * t) := by
@@ -78,7 +67,7 @@ private lemma weyl_mulVec [CharP F 2] (u : Fin 2 → F) :
 
 private lemma diag_mul_weyl [CharP F 2] (l : Fˣ) :
     sl2Diag F l * sl2Weyl F 1 = sl2Weyl F 1 * (sl2Diag F l)⁻¹ := by
-  rw [diag_inv]
+  rw [ComponentClassification.AS81.sl2Diag_inv]
   ext i j
   change (!![(l : F), 0; 0, ((l⁻¹ : Fˣ) : F)] * !![0, 1; -1, 0] :
       Matrix (Fin 2) (Fin 2) F) i j =
@@ -165,10 +154,6 @@ private def coordZero : AddSubgroup (Fin 2 → F) where
     change -x 1 = 0
     rw [hx, neg_zero]
 
-omit [Field F] [Finite F] [CharP F 2] in
-private lemma card_pi_two : Nat.card (Fin 2 → F) = Nat.card F ^ 2 := by
-  rw [Nat.card_fun, Nat.card_fin]
-
 omit [Finite F] [CharP F 2] in
 private lemma card_coordZero : Nat.card ↥(coordZero (F := F)) = Nat.card F := by
   refine Nat.card_congr ?_
@@ -218,7 +203,7 @@ omit [Finite V] [CharP F 2] in
 private lemma card_ker (hcard : Nat.card V = Nat.card F ^ 3)
     (β : V →+ (Fin 2 → F)) (hβ : Function.Surjective β) : Nat.card ↥β.ker = Nat.card F := by
   have h := AddSubgroup.card_ker_mul_card_of_surjective hβ
-  rw [card_pi_two, hcard] at h
+  rw [card_fin_two_pi, hcard] at h
   have hq : 0 < Nat.card F ^ 2 := pow_pos Nat.card_pos 2
   have h' : Nat.card ↥β.ker * Nat.card F ^ 2 = Nat.card F * Nat.card F ^ 2 := by
     calc Nat.card ↥β.ker * Nat.card F ^ 2 = Nat.card F ^ 3 := h
@@ -307,12 +292,6 @@ private lemma even_card_of_char_two [Finite F] [CharP F 2] : Even (Nat.card F) :
   rw [Nat.card_eq_fintype_card, Nat.even_iff]
   exact h
 
-private lemma odd_card_units [Finite F] [CharP F 2] : Odd (Nat.card Fˣ) := by
-  have hEven : Even (Nat.card F) := even_card_of_char_two
-  have hpos : 0 < Nat.card F := Nat.card_pos
-  have hodd : Odd (Nat.card F - 1) := Nat.Even.sub_odd (by omega) hEven (by decide)
-  simpa only [Nat.card_units F] using hodd
-
 private def l2Act (F : Type*) [Field F] (k : SL(2, F)) (u : Fin 2 → F) : Fin 2 → F :=
   ((k : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec u
 
@@ -376,7 +355,7 @@ private lemma sectionAve_beta (β : V →+ (Fin 2 → F)) (hβs : ∀ u, β (s�
       β (ρ k v) = ((k : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec (β v))
     (u : Fin 2 → F) : β (sectionAve ρ s₀ u) = u := by
   classical
-  have hodd : Odd (Nat.card Fˣ) := odd_card_units
+  have hodd : Odd (Nat.card Fˣ) := CGT.PushingUpLit.A78Sp4.odd_card_units
   have hterm : ∀ l : Fˣ,
       β (ρ (sl2Diag F l) (s₀ (l2Act F (sl2Diag F l)⁻¹ u))) = u := by
     intro l
@@ -692,7 +671,7 @@ private lemma deltaV_scale (ρ : SL(2, F) →* AddMonoid.End V) (β : V →+ (Fi
           ρ (sl2Diag F l) (s ![b,a]) := by rw [hfirst]
     _ = ρ (sl2Weyl F 1) (s ![((l⁻¹ : Fˣ) : F) * a, (l : F) * b]) -
           s ![(l : F) * b, ((l⁻¹ : Fˣ) : F) * a] := by
-        rw [show ρ ((sl2Diag F l)⁻¹) = ρ (sl2Diag F l⁻¹) by rw [diag_inv],
+        rw [show ρ ((sl2Diag F l)⁻¹) = ρ (sl2Diag F l⁻¹) by rw [ComponentClassification.AS81.sl2Diag_inv],
           ← hsec.diag (l⁻¹) ![a,b], hdiag0', ← hsec.diag l ![b,a], hdiag1]
     _ = deltaV ρ s (((l⁻¹ : Fˣ) : F) * a) ((l : F) * b) := by
         rw [deltaV]
@@ -1015,7 +994,7 @@ private lemma diag_mem_stableSub (ρ : SL(2, F) →* AddMonoid.End V) (β : V �
     sl2Diag F l ∈ stableSub ρ β s hsec hβρ hker := by
   constructor
   · exact AddSubgroup.map_le_iff_le_comap.mpr (Wsub_diag ρ β s hsec hβρ hker l)
-  · rw [diag_inv]
+  · rw [ComponentClassification.AS81.sl2Diag_inv]
     exact AddSubgroup.map_le_iff_le_comap.mpr (Wsub_diag ρ β s hsec hβρ hker l⁻¹)
 
 omit [Finite F] [Finite V] in

@@ -11,8 +11,8 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Bg CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm6 CFSG.GH74.GLS.Stage2.Final.Thm6.L2012
   CFSG.GH74.GLS.Stage2.Final.Thm4.L193
-open CFSG.GH74.GLS.Stage2.Bender.Thm1 (Op_le Op_Fm_eq Fm_le_of_forall)
-open CFSG.GH74.GLS.Stage2.Final.Thm6.L20 (Fm_isNilpotent odd_orderOf_of_mem_pPrimeCoreOf Op_conj_mem)
+open CFSG.GH74.GLS.Stage2.Bender.Thm1 (Op_Fm_eq Fm_le_of_forall)
+open CFSG.GH74.GLS.Stage2.Final.Thm6.L20 (Op_conj_mem)
 
 section PartA
 
@@ -40,7 +40,7 @@ theorem commute_of_part {F F₀ : Subgroup G} (hF : Group.IsNilpotent ↥F) (hF�
     {d : G} (hd : d ∈ Op q F) (hdB : ∀ x ∈ F₀ ⊓ Op q F, d * x = x * d) : ∀ f ∈ F₀, d * f = f * d := by
   intro f hf
   have hfF : f ∈ F := hF₀ hf
-  have hdF : d ∈ F := Op_le q F hd
+  have hdF : d ∈ F := Bender.Thm2.Op_le' q F hd
   obtain ⟨j, hj⟩ := orderOf_eq_pow_of_mem_Op q hd
   have hn : orderOf f ≠ 0 := (orderOf_pos f).ne'
   obtain ⟨a, m, hm, hnm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn q (Fact.out : q.Prime).ne_one
@@ -94,7 +94,7 @@ theorem l2011_centralizes_A (z : G) {F₀ : Subgroup G} (hF₀ : F₀ ≤ F20 z)
   by_cases hy1 : y = 1
   · intro a _
     rw [hy1]; simp
-  have hFnil : Group.IsNilpotent ↥(F20 z) := Fm_isNilpotent (OddCore z)
+  have hFnil : Group.IsNilpotent ↥(F20 z) := Bender.Thm1.Fm_nilpotent (OddCore z)
   have hOq : ∀ q : ℕ, q.Prime → Op q (OddCore z) ≤ centralizer ({y} : Set G) := by
     intro q hq
     have hfact : Fact q.Prime := ⟨hq⟩
@@ -102,7 +102,7 @@ theorem l2011_centralizes_A (z : G) {F₀ : Subgroup G} (hF₀ : F₀ ≤ F20 z)
     · subst hq2
       intro x hx
       obtain ⟨j, hj⟩ := orderOf_eq_pow_of_mem_Op 2 hx
-      have hodd : Odd (orderOf x) := odd_orderOf_of_mem_pPrimeCoreOf (Op_le 2 _ hx)
+      have hodd : Odd (orderOf x) := LU.Local.odd_orderOf_pPrimeCoreOf (Bender.Thm2.Op_le' 2 _ hx)
       have hj0 : j = 0 := by
         by_contra hne
         rw [hj] at hodd
@@ -122,7 +122,7 @@ theorem l2011_centralizes_A (z : G) {F₀ : Subgroup G} (hF₀ : F₀ ≤ F20 z)
         (fun x hx d hd => Op_conj_mem q hFnorm (hF₀ hx.1) hd)
         (fun x hx => hy0 x hx.1)
         (fun d hd hdB => by
-          have hdF : d ∈ F20 z := Op_le q _ hd
+          have hdF : d ∈ F20 z := Bender.Thm2.Op_le' q _ hd
           have hcomm := commute_of_part hFnil hF₀ hd (fun x hx => hdB x hx)
           have hc : ∀ g ∈ F₀, d * g * d⁻¹ = g := fun g hg => by
             rw [hcomm g hg]; group

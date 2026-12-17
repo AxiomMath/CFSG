@@ -19,22 +19,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10GField
 open CFSG.Assembly CFSG.StandardType CFSG.Open CFSG.LocalAnalysis.GLTheoremA.Y10F
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
-theorem pComp_eq_commutator {X : Type} [Group X] [Finite X] {p : ℕ} {C I : Subgroup X}
-    (hI : GLAPComponent p C I) (hs : IsSimpleGroup ↥(⁅C, C⁆ : Subgroup X)) : I = ⁅C, C⁆ := by
-  have hJC : (⁅C, C⁆ : Subgroup X) ≤ C := Subgroup.commutator_le_self C
-  have : (⁅C, C⁆.subgroupOf C).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (Subgroup.normalizer_commutator_ge_left C C)
-  have hsolv : Group.IsSolvable (↥C ⧸ (⁅C, C⁆ : Subgroup X).subgroupOf C) := by
-    have : Group.IsSolvable (↥C ⧸ commutator ↥C) := inferInstance
-    let e := QuotientGroup.quotientMulEquivOfEq (CFSG.StandardType.ggCommutator_subgroupOf C)
-    exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact CFSG.LocalAnalysis.GLTheoremA.Y10GFldOrth.FOB.eq_of_component hJC hsolv hs hI
-
-theorem ggHasLabel_congr {lab : LargeEvenLabel} {R R' : Type} [Group R] [Group R']
-    (h : GGHasLabel lab R) (e : R ≃* R') : GGHasLabel lab R' :=
-  CFSG.StandardType.largeEvenRawDatum_mono
-    (fun _ _ _ _ hQ => ⟨e.symm.trans hQ.some⟩) h
-
 theorem fldExc_core {S : Type} [Group S] [Finite S] (hRig : GGLabelRigidInput) {p : ℕ} (hp : p.Prime)
     (hcen : Subgroup.center S = ⊥) {α : MulAut S} (hα : α ^ p = 1) {J : Subgroup S}
     {labK labJ : GLALabel} (hlabJ : HasLabel ↥J (fun l : GLALabel => l = labJ))

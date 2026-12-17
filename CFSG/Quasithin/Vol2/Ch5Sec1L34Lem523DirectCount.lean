@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectSemi
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -56,7 +57,7 @@ theorem count_le_four [Finite K] (hK : Nat.card K = 4) [CharP K 2] {a₀ : K} (h
     ∃ c : K, c ≠ 0 ∧ (∀ β : K, (uB β).trans A = A.trans (uB β) → β = 0 ∨ β = c) ∧
       ∀ B ∈ 𝓢, B = uB 0 ∨ B = uB c ∨ B = A.trans (uB 0) ∨ B = A.trans (uB c) := by
   have h4 : ∀ x : K, x ^ 4 = x := fun x => by
-    have := Direct523Gal.pow_natCard x
+    have := pow_natCard x
     rwa [hK] at this
   have hAe1 : A e₁ = (a₀ * (σA a₀)⁻¹) • e₁ := semi_e₁ hσA ha₀ (hfix A hA)
   have hσa0 : σA a₀ ≠ 0 := by

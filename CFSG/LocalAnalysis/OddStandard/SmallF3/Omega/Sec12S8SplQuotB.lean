@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8SplQuotA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8SplFin
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem oddCoreIn_le_X (X : Subgroup G) : oddCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.oddCore X)
 
 private lemma s8q_mem_centralizer {V : Subgroup G} (hV : IsElemAb2 V 8) (a : ↥V) :
     (a : G) ∈ centralizer (V : Set G) := by
@@ -67,7 +65,7 @@ theorem s8q_hker [Finite G] {V : Subgroup G} (hV : IsElemAb2 V 8)
     have hn_sup : (n : G) ∈ V ⊔ oddCoreIn (normalizer (V : Set G)) := by
       rw [← hC]
       exact hmemker
-    obtain ⟨v, hv, o, ho, hno⟩ := s8_mem_sup_of_commute
+    obtain ⟨v, hv, o, ho, hno⟩ := exists_mul_of_mem_sup_of_comm
       (A := V) (B := oddCoreIn (normalizer (V : Set G)))
       (fun a ha b hb => (s8q_comm hV hb ha).symm) hn_sup
     have hn_eq : n = Subgroup.inclusion Subgroup.le_normalizer ⟨v, hv⟩ *

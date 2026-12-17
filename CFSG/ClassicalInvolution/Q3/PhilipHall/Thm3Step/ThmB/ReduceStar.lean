@@ -23,7 +23,7 @@ variable {Y : Type} [Group Y] {Φ : Set (Subgroup Y)}
   ∀ L' ∈ aStar Φ L, ∀ M' ∈ aStar Φ M, Commutes L' M'
 
 theorem ClassComm.symm {L M : Subgroup Y} (h : ClassComm Φ L M) : ClassComm Φ M L :=
-  fun M' hM' L' hL' => commutes_symm (h L' hL' M' hM')
+  fun M' hM' L' hL' => Sec13.pc_comm_symm (h L' hL' M' hM')
 
 theorem ClassComm.of_aStar_eq_left {L L₀ M : Subgroup Y} (h : ClassComm Φ L₀ M)
     (e : aStar Φ L = aStar Φ L₀) : ClassComm Φ L M := by
@@ -81,7 +81,7 @@ theorem classComm_of_dstarAdj {L M : Subgroup Y} (hL : L ∈ Φ) (hM : M ∈ Φ)
   obtain ⟨-, eM⟩ := h.aStar_subset_vStar hM hM'
   obtain ⟨w'', hw''⟩ := Sec6Gen.exists_uniqueInvolution hΦ hM'Φ
   rw [eM] at hL'O
-  exact commutes_symm (h.commutes_of_mem_omegaNbr hM'Φ (hL'O.2 M' ⟨hM'Φ, w'', hw'', hw''⟩))
+  exact Sec13.pc_comm_symm (h.commutes_of_mem_omegaNbr hM'Φ (hL'O.2 M' ⟨hM'Φ, w'', hw'', hw''⟩))
 
 theorem centralizer_ne_top {L : Subgroup Y} (hL : L ∈ Φ) {w : Y}
     (hw : IsUniqueInvolution L w) : Subgroup.centralizer ({w} : Set Y) ≠ ⊤ := by
@@ -156,7 +156,7 @@ theorem aStar_eq_of_dstarComp_eq (hb : Thm3A.Thm3RBelowG (Nat.card Y)) {K : Subg
     · rcases key M (by rw [hD]; exact hM) with e | hcm
       · exact absurd (by rw [← e]; exact Relation.ReflTransGen.refl) hMA
       · intro x hx
-        have hcx : Commutes M K := commutes_symm
+        have hcx : Commutes M K := Sec13.pc_comm_symm
           (hcm K Relation.ReflTransGen.refl M Relation.ReflTransGen.refl)
         exact mem_conjStab_aStar hc hK Relation.ReflTransGen.refl
           (conjSub_eq_of_mem_normalizer (AscL62.le_normalizer_of_commutes hcx hx))

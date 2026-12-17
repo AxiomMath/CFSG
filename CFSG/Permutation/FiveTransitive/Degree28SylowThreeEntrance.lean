@@ -90,9 +90,9 @@ theorem card_eq_three
     obtain ⟨m,hm⟩ := Equiv.Perm.cycleType_prime_order hp
     have hsum := (rho z).sum_cycleType
     rw [hm,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hrho7] at hsum
-    have hle := Finset.card_le_univ (rho z).support
+    have hle := Finset.card_le_univ (rho z).supportFinset
     rw [hFfin] at hle
-    have hsupp : (rho z).support.card = 7 := by omega
+    have hsupp : (rho z).supportFinset.card = 7 := by omega
     have hzfixed : Fintype.card (Function.fixedPoints (rho z)) = 0 := by
       rw [Equiv.Perm.card_fixedPoints,(rho z).sum_cycleType,hFfin,hsupp]
     let _ : IsEmpty (Function.fixedPoints (rho z)) := Fintype.card_eq_zero_iff.mp hzfixed

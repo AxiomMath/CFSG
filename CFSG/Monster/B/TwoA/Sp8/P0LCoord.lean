@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Sp8.P0Words
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 
@@ -60,10 +61,10 @@ theorem eq_of_tVec_eq {t t' : Dfull} (ht : t ∈ T9) (ht' : t' ∈ T9) (h : tVec
     _ = (tEquiv (Multiplicative.ofAdd (tVec t')) : Dfull) := by rw [h]
     _ = t' := key ht'
 
-private theorem T9_mul_comm {a b : Dfull} (ha : a ∈ T9) (hb : b ∈ T9) : a * b = b * a :=
+public theorem T9_mul_comm {a b : Dfull} (ha : a ∈ T9) (hb : b ∈ T9) : a * b = b * a :=
   congrArg Subtype.val (T9_comm ⟨a, ha⟩ ⟨b, hb⟩)
 
-private theorem tVec_one : tVec (1 : Dfull) = 0 := by
+public theorem tVec_one : tVec (1 : Dfull) = 0 := by
   unfold tVec
   rw [dite_eq_left T9.one_mem]
   have h : (⟨(1 : Dfull), T9.one_mem⟩ : T9) = 1 := rfl
@@ -137,20 +138,13 @@ private theorem lD_eq_prod_range (n : ℕ) (hn : n ≤ 16) {σ : ℕ} (hσ : σ 
     exact Bool.false_ne_true hbit
   rw [htail, mul_one]
 
-private theorem exists_bvec (n : ℕ) (v : Fin n → ZMod 2) :
-    ∃ a < 2 ^ n, bvec n a = v := by
-  refine ⟨Nat.ofBits fun i => decide (v i = 1), Nat.ofBits_lt_two_pow _, ?_⟩
-  funext i
-  rw [bvec_apply, Nat.testBit_ofBits_lt _ _ i.2]
-  rcases zmod2_cases (v i) with h | h <;> simp [h]
-
-private theorem lD_zero : lD 0 = (1 : Dfull) := by
+public theorem lD_zero : lD 0 = (1 : Dfull) := by
   rw [lD_eq_prod]
   refine List.prod_eq_one fun x hx => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
   simp
 
-private theorem tD_zero : tD 0 = (1 : Dfull) := by
+public theorem tD_zero : tD 0 = (1 : Dfull) := by
   rw [tD_eq, bvec_zero, Psi9]
   rw [show initV (0 : Fin 9 → ZMod 2) = 0 from rfl, Pi.zero_apply, ZMod.val_zero, pow_zero,
     Psi_zero', mul_one]
@@ -161,7 +155,7 @@ private theorem exists_tD_of_mem_T9 {t : Dfull} (ht : t ∈ T9) :
   have hv : tEquiv (Multiplicative.ofAdd v) = (⟨t, ht⟩ : T9) := by
     dsimp [v]
     rw [MulEquiv.apply_symm_apply]
-  obtain ⟨τ, hτ, hb⟩ := exists_bvec 9 v
+  obtain ⟨τ, hτ, hb⟩ := KC.BvecLoop.exists_bvec 9 v
   refine ⟨τ, hτ, ?_⟩
   rw [← tOf_eq_tD τ, hb]
   exact congrArg Subtype.val hv
@@ -681,7 +675,7 @@ theorem sCoord_eq_one_iff (g : Lgrp) : sCoord g = 1 ↔ (g : Dfull) ∈ T9 := by
 
 theorem sCoord_surjective : Function.Surjective sCoord := by
   intro v
-  obtain ⟨σ, hσ, hb⟩ := exists_bvec 16 (Multiplicative.toAdd v)
+  obtain ⟨σ, hσ, hb⟩ := KC.BvecLoop.exists_bvec 16 (Multiplicative.toAdd v)
   refine ⟨⟨lD σ, lD_mem_Lgrp σ⟩, ?_⟩
   have heq : (⟨lD σ * 1, Lgrp.mul_mem (lD_mem_Lgrp σ) Lgrp.one_mem⟩ : Lgrp) =
       ⟨lD σ, lD_mem_Lgrp σ⟩ := Subtype.ext (mul_one _)

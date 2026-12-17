@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.E111RFam
 public import CFSG.Quasithin.EmptyFaithful.E111RComp
 public import CFSG.Quasithin.Vol2.Ch11SecE3L0
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,17 +28,6 @@ theorem commutator_self (h : SemiFam 𝒟) (hD : D ∈ 𝒟) : ⁅D, D⁆ = D :=
 end SemiFam
 
 variable {Q : Type} [Group Q] [Finite Q] {𝒟 : Set (Subgroup Q)}
-
-omit [Finite Q] in
-theorem centralizer_normal {E : Subgroup Q} (hEn : E.Normal) :
-    (Subgroup.centralizer (E : Set Q)).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro e he
-  have h1 := hx (g⁻¹ * e * g) (by simpa using hEn.conj_mem e he g⁻¹)
-  calc e * (g * x * g⁻¹) = g * ((g⁻¹ * e * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * e * g)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * e := by group
 
 theorem inf_centralizer_eq_bot (h𝒟 : SemiFam 𝒟) :
     sSup 𝒟 ⊓ Subgroup.centralizer ((sSup 𝒟 : Subgroup Q) : Set Q) = ⊥ := by
@@ -62,18 +53,6 @@ theorem inf_centralizer_eq_bot (h𝒟 : SemiFam 𝒟) :
   · refine Group.isSolvable_of_comm fun a b => Subtype.ext ?_
     exact (Subgroup.mem_centralizer_iff.mp a.2.2 b b.2.1).symm
 
-theorem ne_bot_of_isComponent' {X : Type*} [Group X] {L : Subgroup X} (hL : CFSG.IsComponent L) :
-    L ≠ ⊥ := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hL.1.2.2
-  apply hab
-  have : Subsingleton (L ⧸ Subgroup.center L) := by
-    have : Subsingleton L := by
-      rw [h]
-      infer_instance
-    exact Quotient.instSubsingletonQuotient _
-  exact Subsingleton.elim _ _
-
 omit [Finite Q] in
 theorem conjSub_map {Q' : Type*} [Group Q'] (f : Q →* Q') (q : Q) (H : Subgroup Q) :
     A1b.conjSub (f q) (H.map f) = (A1b.conjSub q H).map f := by
@@ -82,17 +61,6 @@ theorem conjSub_map {Q' : Type*} [Group Q'] (f : Q →* Q') (q : Q) (H : Subgrou
   congr 1
   ext h
   simp [MulAut.conj_apply]
-
-omit [Finite Q] in
-theorem pow_mem_of_sup {E B₀ : Subgroup Q} (hEn : E.Normal) (hEB : E ⊔ B₀ = ⊤)
-    (hB₀ : IsPGroup 2 B₀) (x : Q) : ∃ k : ℕ, x ^ 2 ^ k ∈ E := by
-  have hx : x ∈ E ⊔ B₀ := hEB ▸ Subgroup.mem_top x
-  obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
-  obtain ⟨k, hk⟩ := hB₀ ⟨z, hz⟩
-  refine ⟨k, ?_⟩
-  rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_mul,
-    (QuotientGroup.eq_one_iff y).mpr hy, one_mul, ← QuotientGroup.mk_pow,
-    show z ^ 2 ^ k = 1 by simpa using congrArg Subtype.val hk, QuotientGroup.mk_one]
 
 section Residuals
 
@@ -211,7 +179,7 @@ theorem solvableRadical_eq :
     · exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective inf_le_right)
   have hc : ⁅R, E⁆ = ⊥ := le_bot_iff.mp (hRE ▸ Subgroup.commutator_le_inf R E)
   refine le_antisymm (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc) ?_
-  have hCn := centralizer_normal hEn
+  have hCn := centralizer_normal_of_normal hEn
   have := hC.isNilpotent
   exact le_sSup ⟨hCn, inferInstance⟩
 
@@ -265,7 +233,7 @@ theorem isComponent_map {D : Subgroup Q} (hD : D ∈ 𝒟) :
   obtain ⟨a, b, hab⟩ := h𝒟.nonabelian D hD
   have hnab : ∃ a b : ↥(D.map π), a * b ≠ b * a :=
     ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul]; exact h))⟩
-  refine ⟨Vol2.Ch11.SecE3.isQuasisimple_of_simple hnab, ?_⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab, ?_⟩
   have hEn' : ((sSup 𝒟).map π).Normal := hEn.map π (QuotientGroup.mk'_surjective _)
   have hDE' : D.map π ≤ (sSup 𝒟).map π := Subgroup.map_mono hDE
   have hDn : ((D.map π).subgroupOf ((sSup 𝒟).map π)).Normal := by

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFBothTrivialWeylProducts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -131,7 +136,7 @@ theorem X_inf_centralizer (h : FCHyp L K n φ t)
   obtain ⟨hvX, hvC⟩ := mem_inf.mp hv
   have hvc : ∀ b ∈ 𝐀[i.swap], v * b = b * v := fun b hb =>
     (mem_centralizer_iff.mp hvC b hb).symm
-  have hvN : v ∈ normalizer (𝐀[i.swap] : Set G) := mem_normalizer_of_conj_le fun b hb => by
+  have hvN : v ∈ normalizer (𝐀[i.swap] : Set G) := mem_normalizer_of_forall fun b hb => by
     rw [hvc b hb, mul_inv_cancel_right]
     exact hb
   have hvH : v ∈ 𝐇 := (R_inf_normalizer_A h i).le ⟨(X_normal_R h i).1 hvX, hvN⟩
@@ -156,7 +161,7 @@ theorem X_le_T (h : FCHyp L K n φ t) (i : Axis) : 𝐗[i] ≤ 𝐓₀ := by
 theorem T_le_normalizer_X (h : FCHyp L K n φ t)
     (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) (i : Axis) :
     𝐓₀ ≤ normalizer (𝐗[i] : Set G) := fun _ hg =>
-  mem_normalizer_of_conj_le fun _ hx => conj_T_mem_X h hbt i hg hx
+  mem_normalizer_of_forall fun _ hx => conj_T_mem_X h hbt i hg hx
 
 theorem X_mul_X (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     (𝐗[Axis.one] : Set G) * (𝐗[Axis.two] : Set G) = 𝐒 :=
@@ -165,7 +170,7 @@ theorem X_mul_X (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓
 
 theorem card_S (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     Nat.card 𝐒 = Nat.card K ^ 8 := by
-  have h1 := card_sup_mul_card_inf 𝐗[Axis.one] 𝐗[Axis.two]
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer 𝐗[Axis.one] 𝐗[Axis.two]
     ((X_le_T h Axis.two).trans (T_le_normalizer_X h hbt Axis.one))
   rw [X_inf_X h, card_F h, card_X h Axis.one, card_X h Axis.two] at h1
   have hq : 0 < Nat.card K ^ 4 := by have : 0 < Nat.card K := Nat.card_pos; positivity
@@ -173,7 +178,7 @@ theorem card_S (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 
 
 theorem card_T (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     Nat.card 𝐓₀ = 2 * Nat.card K ^ 8 := by
-  have h1 := card_sup_mul_card_inf 𝐑[Axis.one] 𝐑[Axis.two] (R_le_normalizer_R h hbt Axis.one)
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer 𝐑[Axis.one] 𝐑[Axis.two] (R_le_normalizer_R h hbt Axis.one)
   rw [R_inf_R h, h.H_facts.2.2, card_R h Axis.one, card_R h Axis.two] at h1
   have hq : 0 < 2 * Nat.card K ^ 6 := by have : 0 < Nat.card K := Nat.card_pos; positivity
   exact Nat.eq_of_mul_eq_mul_right hq (by rw [h1]; ring)
@@ -209,10 +214,10 @@ theorem S_le_T (h : FCHyp L K n φ t) : 𝐒 ≤ 𝐓₀ := sup_le (X_le_T h _) 
 
 theorem T_le_normalizer_S (h : FCHyp L K n φ t)
     (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) : 𝐓₀ ≤ normalizer (𝐒 : Set G) := fun _ hg =>
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_sup (fun _ hy => conj_T_mem_X h hbt _ hg hy)
+  mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall (fun _ hy => conj_T_mem_X h hbt _ hg hy)
     (fun _ hy => conj_T_mem_X h hbt _ hg hy) hx
 
-theorem t_mem_T (h : FCHyp L K n φ t) : t ∈ 𝐓₀ := mem_sup_left (H_le_R h Axis.one t_mem_H)
+theorem t_mem_T (h : FCHyp L K n φ t) : t ∈ 𝐓₀ := Subgroup.mem_sup_left (H_le_R h Axis.one t_mem_H)
 
 theorem S_sup_t (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     𝐒 ⊓ zpowers t = ⊥ ∧ 𝐒 ⊔ zpowers t = 𝐓₀ := by
@@ -222,14 +227,14 @@ theorem S_sup_t (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓
     obtain ⟨hxS, hxt⟩ := mem_inf.mp hx
     have hx' : x = 1 ∨ x = t := by
       obtain ⟨j, rfl⟩ := hxt
-      exact zpow_eq_one_or_eq h.setup.t_mul_t j
+      exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq h.setup.t_mul_t j
     rcases hx' with rfl | rfl
     · exact one_mem _
     · exact absurd hxS (t_not_mem_S h hbt)
   refine ⟨hinf, ?_⟩
   have hnorm : zpowers t ≤ normalizer (𝐒 : Set G) :=
     zpowers_le.mpr (T_le_normalizer_S h hbt (t_mem_T h))
-  have h1 := card_sup_mul_card_inf 𝐒 (zpowers t) hnorm
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer 𝐒 (zpowers t) hnorm
   rw [hinf, card_bot, mul_one, card_S h hbt, Nat.card_zpowers, h.setup.order_t] at h1
   refine eq_of_le_of_card_ge (sup_le (S_le_T h) (zpowers_le.mpr (t_mem_T h))) ?_
   rw [card_T h hbt, h1, mul_comm]
@@ -243,31 +248,31 @@ theorem F_comm_S (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 �
     {f : G} (hf : f ∈ 𝐅) {s : G} (hs : s ∈ 𝐒) : s * f = f * s := by
   have hle : 𝐒 ≤ centralizer ({f} : Set G) := sup_le
     (fun x hx => mem_centralizer_singleton_iff.mpr
-      (comm_of_mul_self (fun _ hy => X_mul_self h hbt _ hy) hx (mem_sup_left hf)))
+      (comm_of_mul_self (fun _ hy => X_mul_self h hbt _ hy) hx (Subgroup.mem_sup_left hf)))
     (fun x hx => mem_centralizer_singleton_iff.mpr
-      (comm_of_mul_self (fun _ hy => X_mul_self h hbt _ hy) hx (mem_sup_left hf)))
+      (comm_of_mul_self (fun _ hy => X_mul_self h hbt _ hy) hx (Subgroup.mem_sup_left hf)))
   exact mem_centralizer_singleton_iff.mp (hle hs)
 
 theorem center_S (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) :
     (center 𝐒).map 𝐒.subtype = 𝐅 := by
-  refine le_antisymm (fun z hz => ?_) fun f hf => mem_center_map_iff.mpr
+  refine le_antisymm (fun z hz => ?_) fun f hf => Quasithin.SteinbergBQ.mem_map_center_subtype.mpr
     ⟨(le_sup_left.trans le_sup_left : 𝐅 ≤ 𝐒) hf, fun s hs => F_comm_S h hbt hf hs⟩
-  obtain ⟨hzS, hzc⟩ := mem_center_map_iff.mp hz
+  obtain ⟨hzS, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
   rw [← SetLike.mem_coe, ← X_mul_X h hbt] at hzS
   obtain ⟨x, hx, y, hy, rfl⟩ := hzS
   have hxF : x ∈ 𝐅 := by
     refine (X_inf_centralizer h hbt Axis.one).le ⟨hx, mem_centralizer_iff.mpr fun b hb => ?_⟩
     have hbX : b ∈ 𝐗[Axis.two] := L_le_X h Axis.two (A_le_L Axis.two hb)
-    have h1 : b * (x * y) = x * y * b := hzc b (mem_sup_right hbX)
+    have h1 : b * (x * y) = x * y * b := hzc b (Subgroup.mem_sup_right hbX)
     have h2 : y * b = b * y := comm_of_mul_self (fun _ hw => X_mul_self h hbt _ hw) hy hbX
     calc b * x = b * (x * y) * y⁻¹ := by group
       _ = x * y * b * y⁻¹ := by rw [h1]
       _ = x * (y * b) * y⁻¹ := by group
       _ = x * (b * y) * y⁻¹ := by rw [h2]
       _ = x * b := by group
-  exact (X_inf_centralizer h hbt Axis.two).le ⟨mul_mem (mem_sup_left hxF) hy,
+  exact (X_inf_centralizer h hbt Axis.two).le ⟨mul_mem (Subgroup.mem_sup_left hxF) hy,
     mem_centralizer_iff.mpr fun b hb =>
-      hzc b (mem_sup_left (L_le_X h Axis.one (A_le_L Axis.one hb)))⟩
+      hzc b (Subgroup.mem_sup_left (L_le_X h Axis.one (A_le_L Axis.one hb)))⟩
 
 theorem comm_mem_F (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥)
     {x : G} (hx : x ∈ 𝐗[Axis.one]) {y : G} (hy : y ∈ 𝐗[Axis.two]) :
@@ -296,13 +301,13 @@ theorem commutator_mem (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], �
     calc x₁ * x₂ * (y₁ * y₂) = x₁ * (x₂ * y₁) * y₂ := by group
       _ = x₁ * (a * y₁ * x₂) * y₂ := by rw [ha]
       _ = x₁ * a * y₁ * x₂ * y₂ := by group
-      _ = a * x₁ * y₁ * x₂ * y₂ := by rw [hc _ hx₁ (mem_sup_left haF)]
+      _ = a * x₁ * y₁ * x₂ * y₂ := by rw [hc _ hx₁ (Subgroup.mem_sup_left haF)]
       _ = a * (x₁ * y₁) * (x₂ * y₂) := by group
       _ = a * (y₁ * x₁) * (y₂ * x₂) := by rw [hc _ hx₁ hy₁, hc _ hx₂ hy₂]
       _ = a * y₁ * (x₁ * y₂) * x₂ := by group
       _ = a * y₁ * (b * y₂ * x₁) * x₂ := by rw [hb]
       _ = a * (y₁ * b) * y₂ * x₁ * x₂ := by group
-      _ = a * (b * y₁) * y₂ * x₁ * x₂ := by rw [hc _ hy₁ (mem_sup_left hbF)]
+      _ = a * (b * y₁) * y₂ * x₁ * x₂ := by rw [hc _ hy₁ (Subgroup.mem_sup_left hbF)]
       _ = a * b * (y₁ * y₂ * (x₁ * x₂)) := by group
   rw [e, show a * b * (y₁ * y₂ * (x₁ * x₂)) * (x₁ * x₂)⁻¹ * (y₁ * y₂)⁻¹ = a * b by group]
   exact mul_mem haF hbF

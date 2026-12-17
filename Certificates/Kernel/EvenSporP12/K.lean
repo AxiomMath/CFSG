@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.EvenSporP12.Defs
 public import CFSG.Certificates.Kernel.Common.NatBuckets
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -17,12 +20,6 @@ theorem dig_eq : dig = digK := by
   rw [show (16 : Nat) ^ i = 2 ^ (4 * i) by rw [Nat.pow_mul], ← Nat.shiftRight_eq_div_pow,
     show (16 : Nat) = 2 ^ 4 from rfl, ← Nat.and_two_pow_sub_one_eq_mod]
   rfl
-
-theorem decLtN (a b : Nat) : decide (a < b) = Nat.blt a b := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.blt_eq]
-
-theorem decLeN (a b : Nat) : decide (a ≤ b) = Nat.ble a b := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.ble_eq]
 
 theorem containsN_eq (l : List Nat) (x : Nat) : l.contains x = memN l x := by
   induction l with

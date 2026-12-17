@@ -50,7 +50,7 @@ theorem exists_fixed_elemAbelian_of_ggHasLabel_A5 {X : Type} [Group X]
     intro h
     have h2 : 3 ∣ 2 ^ f - 1 := h.trans (Nat.gcd_dvd_right 6 (2 ^ f - 1))
     have h2le : 2 ≤ 2 ^ f := by
-      simpa using pow_le_pow_right' (show (1 : ℕ) ≤ 2 by norm_num) hf
+      simpa using pow_le_pow_right (show (1 : ℕ) ≤ 2 by norm_num) hf
     have hsub : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by omega
     have h3dvd2 : 3 ∣ 2 := by
       rw [← hsub]
@@ -79,7 +79,7 @@ theorem exists_fixed_elemAbelian_of_ggHasLabel_twA5 {X : Type} [Group X]
     intro h
     have h2 : 3 ∣ 2 ^ f + 1 := h.trans (Nat.gcd_dvd_right 6 (2 ^ f + 1))
     have h2le : 2 ≤ 2 ^ f := by
-      simpa using pow_le_pow_right' (show (1 : ℕ) ≤ 2 by norm_num) hf
+      simpa using pow_le_pow_right (show (1 : ℕ) ≤ 2 by norm_num) hf
     have hsub : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by omega
     have h3dvd2 : 3 ∣ 2 := by
       rw [← hsub]

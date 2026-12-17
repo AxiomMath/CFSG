@@ -5,6 +5,9 @@ public import Certificates.Kernel.SmithL6K.GlueO
 public import Certificates.Kernel.SmithL6K.ChecksA
 public import CFSG.Certificates.Kernel.SmithL6KASound
 public import Certificates.Data.SmithL6Facts
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Data.Bool.Basic_3
 
 public section
 
@@ -35,10 +38,6 @@ theorem adjM_iff {i j : Nat} (hi : i < 1395) (hj : j < 1395) :
     adjM i j = true ↔ 4 ≤ (setM (wMask i) ∩ setM (wMask j)).card := by
   unfold adjM
   rw [maskArr_get hi, maskArr_get hj, atLeast4_iff (inter_facts hi hj).1, setM_and]
-
-theorem wtd_get {i : Nat} (hi : i < 1395) : wtd.getD i 0 = wt i := (wt_eq hi).symm
-
-theorem wmk_get {i : Nat} (hi : i < 1395) : wmk.getD i 0 = wMask i := (wMask_eq hi).symm
 
 theorem adj_all : ∀ i < 1395, ∃ j < 1395, j ≠ i ∧ 4 ≤ (setM (wMask i) ∩ setM (wMask j)).card := by
   refine reach_planes (fun i => ∃ j < 1395, j ≠ i ∧ 4 ≤ (setM (wMask i) ∩ setM (wMask j)).card)
@@ -71,7 +70,7 @@ theorem sum_all : ∀ i < 1395, ∀ j < 1395, 4 ≤ (setM (wMask i) ∩ setM (wM
       exact Or.inl ((atLeast4_iff (inter_facts (by decide) hj).1).mp h)
     · refine Or.inr fun l hl e => ?_
       have hmem : wt l ∈ wtd := by
-        rw [← wtd_get hl, getD_of_lt (by rw [wtd_length]; exact hl)]
+        rw [← wtd_get hl, CFSG.KC.U6Three.getD_lt (by rw [wtd_length]; exact hl)]
         exact List.getElem_mem _
       have hb : (maskOf wtd).testBit (wt l) = true := by
         unfold maskOf
@@ -108,7 +107,7 @@ theorem mfChkWt_holds : mfChkWt = true := by
   rw [wtArr_get hi]
   refine ⟨⟨⟨wt_lt20K i, ?_⟩, ?_⟩, fun j hj => ?_⟩
   · have e := h0 (wt i) (by
-      rw [← wtd_get hi, getD_of_lt (by rw [wtd_length]; exact hi)]
+      rw [← wtd_get hi, CFSG.KC.U6Three.getD_lt (by rw [wtd_length]; exact hi)]
       exact List.getElem_mem _)
     simpa using e
   · obtain ⟨j, hj, hne, h4⟩ := adj_all i hi
@@ -142,7 +141,7 @@ theorem mfChkTvAdj_holds : mfChkTvAdj = true := by
   refine Finset.mem_inter.mpr ⟨hx.1, ?_⟩
   rw [hm]
   refine Finset.mem_image.mpr ⟨x, hx.1, ?_⟩
-  rw [tvApply_eq_tvA]
+  rw [tvApply_eq]
   unfold tvA
   rw [ite_eq_right (by rw [hx.2]; decide)]
 

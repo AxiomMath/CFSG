@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFCount
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -27,7 +28,7 @@ theorem alt5_inverter_not_mem_normalizer {T : Subgroup (alternatingGroup (Fin 5)
   have hidx : ¬ 2 ∣ T.index := by
     intro h2
     have h := Subgroup.card_mul_index (H := T)
-    rw [hT, natCard_alt5] at h
+    rw [hT, card_alternatingGroup_fin_five] at h
     omega
   let Q : Sylow 2 (alternatingGroup (Fin 5)) := hT2.toSylow hidx
   have hw2' : w ^ 2 = 1 := by rw [pow_two]; exact hw2

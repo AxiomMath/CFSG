@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AL2e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC35a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2c
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -25,7 +26,7 @@ theorem eq_one_of_centralizes_F4 (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : 
   have S := R.S
   have hKH := le_of_mem_cComp R.hK
   have hTH := Setting147.TH' S
-  have hSH := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hSH := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hmono : ∀ {A B : Subgroup G}, A ≤ B → modO2Image (A6.g1 T V) A ≤ modO2Image (A6.g1 T V) B :=
     fun h => Subgroup.map_mono fun _ hz => h hz
 

@@ -30,7 +30,7 @@ theorem eq_bot_or_eq_of_conj_twF4Three {G : Type*} [Group G] {D : Subgroup G}
   obtain ⟨hbot, htop⟩ := hne
   obtain ⟨⟨x, hxE'⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hbot
   have hx1' : x ≠ 1 := fun h => hx1 (Subtype.ext h)
-  obtain ⟨x', hx'E, hx'E'⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hE'E htop)
+  obtain ⟨x', hx'E, hx'E'⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hE'E htop)
   have hx'1 : x' ≠ 1 := fun h => hx'E' (h ▸ E'.one_mem)
   obtain ⟨h, hhN, hhx⟩ := htrans x (hE'E hxE') x' hx'E hx1' hx'1
   have hhD : h ∉ D := fun hD' => hx'E' (hhx ▸ hinv h hD' hhN x hxE')
@@ -155,8 +155,8 @@ theorem exists_cj_eq_conj_twF4Three
     Subgroup.mem_centralizer_singleton_iff.1 t.2
   set τ : ReeTag.F4.reeGamma K a := (t : ReeTag.F4.reeGamma K a) with hτ
   refine ⟨g'⁻¹ * τ * g, ?_, ?_⟩
-  · calc cj E (g'⁻¹ * τ * g) = cj (cj E (τ * g)) g'⁻¹ := by rw [su3_cj_mul_cj, mul_assoc]
-      _ = cj (cj (cj E g) τ) g'⁻¹ := by rw [su3_cj_mul_cj E g τ]
+  · calc cj E (g'⁻¹ * τ * g) = cj (cj E (τ * g)) g'⁻¹ := by rw [RankThree.PartOne.SEITZQ3.cj_cj_mul, mul_assoc]
+      _ = cj (cj (cj E g) τ) g'⁻¹ := by rw [RankThree.PartOne.SEITZQ3.cj_cj_mul E g τ]
       _ = cj (cj E g') g'⁻¹ := by rw [hFF]
       _ = E := cj_cj
   · have e1 : g'⁻¹ * τ * g * x * (g'⁻¹ * τ * g)⁻¹ =

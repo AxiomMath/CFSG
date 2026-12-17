@@ -165,7 +165,7 @@ theorem isQuasisimple_normSub {K : Subgroup G} {b : G} (hc : NormComm p K b)
     (hK : IsQuasisimple K) : IsQuasisimple (normSub hc) := by
   refine CFSG.ComponentClassification.Quasisimple.range_quasisimple_of_ker_ne_top hK (normHom hc) ?_
   intro htop
-  obtain ⟨x, y, hxy⟩ := quasisimple_nonabelian hK
+  obtain ⟨x, y, hxy⟩ := CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hK
   have hx : x ∈ Subgroup.center K := normHom_ker_le_center hc (htop ▸ Subgroup.mem_top x)
   exact hxy (Subgroup.mem_center_iff.1 hx y).symm
 

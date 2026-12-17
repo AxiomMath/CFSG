@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C41PfN
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,9 +41,9 @@ theorem isParabolic2_autOn {K Q W : Subgroup G} (hKN : K ≤ Subgroup.normalizer
       exact ⟨Subgroup.inclusion hKN k, hk, rfl⟩
     · rintro ⟨x, hx, rfl⟩
       exact ⟨⟨x, hSK hx⟩, hx, rfl⟩
-  have hSyl := Setup.Wreath.isSylowTwoOf_map_hom hS ρ
+  have hSyl := A38c7.isSylowTwoOf_map_hom_range hS ρ
   rw [hrange, himage] at hSyl
-  refine ⟨autOn_le_autOn hQK, autOn S W, hSyl, ?_⟩
+  refine ⟨SBc17.autOn_mono_left hQK, autOn S W, hSyl, ?_⟩
   rintro _ ⟨⟨x, hx, rfl⟩, hxN⟩
   have hxK : (x : G) ∈ K := hx
   refine ⟨x, hSQ ⟨hxK, mem_normalizer_of_map_le ?_⟩, rfl⟩
@@ -73,7 +75,7 @@ theorem isMaxParabolic2_of_autOn {K P W : Subgroup G} (hKN : K ≤ Subgroup.norm
     refine le_antisymm hQK' fun k hk => mem_of_conjAct_mem_autOn hKN hQK' hCQ hk ?_
     rw [he]
     exact ⟨⟨k, hKN hk⟩, hk, rfl⟩
-  have heq := hmax.2.2 (autOn Q W) (isParabolic2_autOn hKN hCO hQ) hne (autOn_le_autOn hPQ)
+  have heq := hmax.2.2 (autOn Q W) (isParabolic2_autOn hKN hCO hQ) hne (SBc17.autOn_mono_left hPQ)
   refine le_antisymm (fun q hq => mem_of_conjAct_mem_autOn hKN hPK hCP (hQK' hq) ?_) hPQ
   rw [← heq]
   exact ⟨⟨q, hKN (hQK' hq)⟩, hq, rfl⟩

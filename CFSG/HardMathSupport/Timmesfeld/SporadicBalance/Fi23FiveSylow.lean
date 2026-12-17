@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Five
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair
 public import CFSG.Sporadic.Fi23.Tr.Points
 public import Certificates.Certificate16946
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.Fi23C.Final
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -69,20 +72,10 @@ theorem eq_of_eqTab {A B : Table} {g h : CFSG.Sporadic.Fi23.J} (hA : Rep 31671 A
     (hAB : eqTab A B = true) : g = h :=
   rep_unique hA fun i hi => by rw [eqTab_spec hAB i hi, hB i hi]
 
-theorem rep_dTable : Rep 31671 (dTable orb) d := Rep.powT (by norm_num) (rep_dWordTab dWord) 7
-
-theorem rep_genTables_neg_two : Rep 31671 (genTables orb (-2)) b⁻¹ := by
-  have h := rep_gen (-2)
-  have e : genG (-2) = b⁻¹ := by
-    unfold genG
-    simp only [show (-2 : ℤ) ≠ 1 by decide, show (-2 : ℤ) ≠ -1 by decide,
-      show (-2 : ℤ) ≠ 2 by decide, ite_false]
-  rwa [e] at h
-
 theorem treeAct_dTable_spec : ∀ k, ∀ m < 31671,
     treeAct orb.par orb.lab orb.alpha orb.beta (dTable orb) (genTables orb (-2)) k m =
       idx 31671 (conjPt k) m :=
-  treeAct_spec rep_alpha rep_beta rep_genTables_neg_two rep_dTable a_inv conjPt conjPt_eq
+  CertificateChecks.KernelFi23C.treeAct_rep rep_alpha rep_beta CFSG.Sporadic.Fi23.rep_genTables_neg_two Monster.Existence.Fi23Sp8.rep_dTable a_inv conjPt conjPt_eq
 
 theorem commB_iff {i j : ℕ} (hi : i < 31671) (hj : j < 31671) :
     commB orb (dTable orb) (genTables orb (-2)) i j = true ↔
@@ -209,11 +202,11 @@ theorem oPrimeCoreTrivialAt_Fi23J_five : OPrimeCoreTrivialAt 5 CFSG.Sporadic.Fi2
       5 ^ (Nat.card (⊤ : Subgroup J)).factorization 5 := by
     rw [hQ, Subgroup.card_top, card_J,
       show (4089470473293004800 : ℕ) = 5 ^ 2 * 163578818931720192 by norm_num,
-      factorization_pow_mul Nat.prime_five 2 _ (by norm_num)]
+      factorization_pow_mul' Nat.prime_five 2 _ (by norm_num)]
   intro s hs
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨a, ha, b, hb, hw⟩ := exists_pow_mul_pow_of_mem (by norm_num) hcomm h5e h5f hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hab : a + b ≠ 0 := by
     intro h0
     have ha0 : a = 0 := by omega
@@ -230,7 +223,7 @@ theorem oPrimeCoreTrivialAt_Fi23J_five : OPrimeCoreTrivialAt 5 CFSG.Sporadic.Fi2
   rw [Subgroup.mem_bot]
   have hx' := @conj_mem_gLAPPrimeCoreOf_centralizer J (inferInstance : Group J) 5 g⁻¹ s x hx
   rw [inv_inv, hbot, Subgroup.mem_bot] at hx'
-  exact eq_one_of_inv_mul_mul_eq_one hx'
+  exact conj_eq_one hx'
 
 end Main
 

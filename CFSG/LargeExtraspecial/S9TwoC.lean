@@ -57,13 +57,13 @@ theorem N0bar_le_zpowers_of_isolated (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons31
   obtain ⟨K, hKN, hKodd, hK⟩ := exists_normal_odd_of_isolated htX1 htXX hisoX
   have hKO : K ≤ timmesfeldOddCore S.Mbar := le_sSup ⟨hKN, hKodd⟩
   have hO3 := S5.card_oddCore_dvd_three H hNo C hn
-  have hOn' := S5.timmesfeldOddCore_normal S.Mbar
+  have hOn' := GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar
   refine S8.le_zpowers_of_conj_mem (X := S.Mbar) (O := (timmesfeldOddCore S.Mbar).map
     S.Mbar.subtype) (L := S.Lbar g) (R := Rbar S g t) (N := N0bar S g t) htM htt ht1
     (fun P hP h2 => S5.eq_bot_of_isSubnormal_Mbar S hP h2) (map_subtype_le _) ?_ ?_ ?_
-    (S.Lbar_le_Mbar g) (fun a ha b hb => Lbar_comm S haQ ha hb)
+    (S.Lbar_le_Mbar g) (fun a ha b hb => Setting.Lbar_comm S haQ ha hb)
     (fun l hl => mul_self_of_mem_Lbar S haQ hl) ht ?_ ?_ (N0bar_le_Nbar.trans Nbar_le_Rbar) ?_
-    (isPGroup_N0bar H ht) (Lbar_inf_Nbar_le_N0bar (mem_inf.mpr ⟨ht, self_mem_Nbar H ht⟩))
+    (isPGroup_N0bar H ht) (Lbar_inf_Nbar_le_N0bar (mem_inf.mpr ⟨ht, S5.mem_Nbar_self H ht⟩))
   · intro x hx o' ho'
     obtain ⟨o, ho, ho'o⟩ := Subgroup.mem_map.mp ho'
     have h1 : (⟨x, hx⟩ : S.Mbar) * o * (⟨x, hx⟩ : S.Mbar)⁻¹ ∈ timmesfeldOddCore S.Mbar :=
@@ -80,7 +80,7 @@ theorem N0bar_le_zpowers_of_isolated (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons31
       have e : (⟨x, hx⟩ : S.Mbar) * tX * (⟨x, hx⟩ : S.Mbar)⁻¹ =
           ((⟨x, hx⟩ : S.Mbar) * tX * (⟨x, hx⟩ : S.Mbar)⁻¹ * tX⁻¹) * tX := by group
       rw [e]
-      exact mul_mem (mem_sup_left hc) (mem_sup_right (mem_zpowers tX))
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (mem_zpowers tX))
     have h2 := Subgroup.mem_map_of_mem S.Mbar.subtype h1
     rw [Subgroup.map_sup, MonoidHom.map_zpowers] at h2
     simpa only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_mk,
@@ -99,6 +99,6 @@ theorem Lbar_inf_Nbar_eq_zpowers_of_isolated (H : Hyp4 S g) (hNo : NoA2 S g) (C 
     (hiso : ∀ x ∈ S.Mbar, x * t * x⁻¹ * t = t * (x * t * x⁻¹) → x * t * x⁻¹ = t) :
     S.Lbar g ⊓ Nbar S g t = zpowers t :=
   le_antisymm (Lbar_inf_Nbar_le_N0bar.trans (N0bar_le_zpowers_of_isolated H hNo C hn ht ht1 hiso))
-    ((zpowers_le).mpr (mem_inf.mpr ⟨ht, self_mem_Nbar H ht⟩))
+    ((zpowers_le).mpr (mem_inf.mpr ⟨ht, S5.mem_Nbar_self H ht⟩))
 
 end CFSG.LargeExtraspecial.S9

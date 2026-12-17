@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeSing
 public import CFSG.RankThree.PartOne.KGD.D4QPlaneGen
 public import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_singularData_of_threeSix_plane {ℓ f : ℕ} (hℓ : ℓ.Prime) (
       { toFun := fun q => β q ⟨0, by decide⟩
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    exact d4Q_exists_ne_one_ker_of_card_sq Nat.prime_three hEcard χ fun q => by
+    exact exists_ne_one_ker Nat.prime_three hEcard χ fun q => by
       exact congrFun (hβ3 q) ⟨0, by decide⟩
   have hne1 : rootDiagUnit TwistTag.D4.tag (β q) ≠ 1 := by
     intro h1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42D4Inv
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -117,7 +118,7 @@ theorem line_eq (s β f : K) :
     ox₁ σ s * (Xr d4C β * Xr d4H f) * (ox₁ σ s)⁻¹ =
       (ox₁ σ s * nA K) * (Xr d4P β * Xr d4H f) * (ox₁ σ s * nA K)⁻¹ := by
   have : nA K * (Xr d4P β * Xr d4H f) * (nA K)⁻¹ = Xr d4C β * Xr d4H f := by
-    rw [conj_mul2, nA_P, nA_H]
+    rw [aux_conj_mul, nA_P, nA_H]
   rw [← this]; group
 
 include hσ3 in

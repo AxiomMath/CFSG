@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSixSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -53,7 +54,7 @@ theorem zStar_conj (g : G) :
 theorem normalizer_le_normalizer_zStar (hyp : Hyp61 G D r Abar) :
     Subgroup.normalizer (D : Set G) ≤ Subgroup.normalizer (zStar D Abar : Set G) := by
   intro h hh
-  apply AschbacherToolkit.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro y hy
   obtain ⟨hyD, hyc⟩ := mem_zStar_iff.mp hy
   refine mem_zStar_iff.mpr ⟨(Subgroup.mem_normalizer_iff.mp hh y).mp hyD, fun k => ?_⟩
@@ -189,7 +190,7 @@ theorem pRank_overlap_le (hC : Counterexample G D r Abar)
     (rightConjugate (zStar D Abar) x ⊓ Subgroup.normalizer (zStar D Abar : Set G))
   have hT' := hT
   rw [hN] at hT'
-  refine (Strong.pRank_le_of_isSylowOf hT').trans ?_
+  refine (AschbacherTheorem3.pRank_le_of_isSylowOf hT').trans ?_
   by_cases hT1 : T = ⊥
   · rw [hT1]
     exact CFSG.SectionRank.pRank_mono (by norm_num) bot_le

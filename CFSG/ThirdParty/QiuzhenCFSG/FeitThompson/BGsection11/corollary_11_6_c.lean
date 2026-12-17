@@ -16,35 +16,12 @@ section Section11
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_mem_normalizer_of_conjBy_eq
-    {H : Subgroup G} {g : G} (hg : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by
-      exact Subgroup.mem_map.mpr ⟨x, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-    simpa [hg] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by simpa [hg] using hx
-    rcases Subgroup.mem_map.mp hx' with ⟨y, hy, hyx⟩
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by simp [mul_assoc]
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by
-          rw [show g * x * g⁻¹ = g * y * g⁻¹ by
-            simpa [MulAut.conj_apply] using hyx.symm]
-        _ = y := by simp [mul_assoc]
-    simpa [hxy] using hy
-
 private theorem CFSG.section11_sq_not_mem_of_not_mem_subgroup
     {H : Subgroup G} {g : G} (hg : g ∉ H) :
     g ^ 2 ∉ H := by
   intro hg2
   have horder_odd : Odd (orderOf g) :=
-    odd_of_card_dvd IsMinCE.odd_order (orderOf_dvd_natCard g)
+    Odd.of_dvd_nat IsMinCE.odd_order (orderOf_dvd_natCard g)
   rcases horder_odd with ⟨k, hk⟩
   have hpow_mem : (g ^ 2) ^ (k + 1) ∈ H := H.pow_mem hg2 (k + 1)
   have hpow_eq : (g ^ 2) ^ (k + 1) = g := by
@@ -95,18 +72,18 @@ public theorem CFSG.corollary_11_6_c
     have hxinvA : x⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
       Subgroup.inv_mem (Subgroup.normalizer (A : Set G)) hxA
     have hA_conj_inv : A.conjBy x⁻¹ = A :=
-      section11_conjBy_eq_of_mem_normalizer hxinvA
+      CFSG.conjBy_eq_of_mem_normalizer_local hxinvA
     have hA_conj_inv_le_M : A.conjBy x⁻¹ ≤ M := by
       simpa [hA_conj_inv] using h11.A_le_M
     simpa using
-      (section11_le_conjBy_inv_of_conjBy_le
+      (CFSG.section9_c93_le_conjBy_inv_of_conjBy_le
         (G := G) (H := A) (K := M) (g := x⁻¹) hA_conj_inv_le_M)
   have hprime_conj :
       ∀ {x : G}, x ∈ Subgroup.normalizer (A : Set G) →
         A0.conjBy x ∈ section10PrimeOrderSubgroupsIn p A := by
     intro x hxA
     have hA_conj : A.conjBy x = A :=
-      section11_conjBy_eq_of_mem_normalizer hxA
+      CFSG.conjBy_eq_of_mem_normalizer_local hxA
     refine ⟨?_, ?_⟩
     · calc
         A0.conjBy x ≤ A.conjBy x := Subgroup.map_mono h11.A0_le_A
@@ -124,11 +101,11 @@ public theorem CFSG.corollary_11_6_c
       calc
         A0.conjBy (g ^ 2) = A0.conjBy (g * g) := by rw [pow_two]
         _ = (A0.conjBy g).conjBy g :=
-            (section11_conjBy_conjBy (G := G) A0 g g).symm
+            (Subgroup.conjBy_conjBy (G := G) A0 g g).symm
         _ = (A0.conjBy g⁻¹).conjBy g := by rw [hEq]
-        _ = A0 := section11_conjBy_inv' (G := G) A0 g
+        _ = A0 := Subgroup.conjBy_inv' (G := G) A0 g
     have hg2_norm_A0 : g ^ 2 ∈ Subgroup.normalizer (A0 : Set G) :=
-      section11_mem_normalizer_of_conjBy_eq hconj_sq
+      CFSG.mem_normalizer_of_conjBy_eq_local hconj_sq
     exact hg2M (h11.normalizer_A0_le hg2_norm_A0)
   refine ⟨A0.conjBy g, A0.conjBy g⁻¹, ?_, ?_, hdistinct, ?_, ?_⟩
   · exact hprime_conj hgA

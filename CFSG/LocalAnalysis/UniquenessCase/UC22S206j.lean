@@ -42,9 +42,9 @@ theorem uc22s206j_commutator_ne_bot {Q : Subgroup H} {R : Subgroup ↥Q} {p d : 
   have hφh : φ h = 1 := by
     apply Units.ext
     rw [Units.val_one]
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_one, LinearMap.id_apply]
     exact hfix v
   have hφg : φ g = 1 := by
     have h1 := congrArg φ hhg
@@ -75,7 +75,7 @@ theorem uc22s206j_inf_centralizer_ne_bot {Mg : Type} [Group Mg] [Finite Mg]
   have hker : CFSG.pCore 2 Mg ≤ (UC6.frattiniRep (CFSG.pCore 2 Mg)).ker := fun q hq =>
     MonoidHom.mem_ker.mpr (UC6.frattiniRep_eq_one_of_mem_uc6 (CFSG.pCore 2 Mg) hq)
   have hkerle : (UC6.frattiniRep (CFSG.pCore 2 Mg)).ker ≤ CFSG.pCore 2 Mg := by
-    refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker _) ?_
+    refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker _) ?_
     refine IsPGroup.iff_orderOf.2 fun g => ?_
     obtain ⟨c, hc⟩ := UC6.exists_two_pow_orderOf_of_rep_eq_one_uc6 (CFSG.pCore 2 Mg) hQ2 hchar
       (x := (g : Mg)) (MonoidHom.mem_ker.mp g.2)

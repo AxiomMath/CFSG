@@ -4,6 +4,8 @@ public import CFSG.CGT.T75E.LinTwoTrans
 public import CFSG.Open.StatedZModTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8TwoCoord
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8TwoPair
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -14,20 +16,6 @@ open scoped Matrix
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 
 variable {K : Type} [Field K]
-
-private theorem s16k_charP_two (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨m, hp', hm⟩ := FiniteField.card K (ringChar K)
-  have hm2 : (2 : ℕ) = ringChar K ^ (m : ℕ) := by
-    rw [← Nat.card_eq_fintype_card, hK] at hm
-    exact hm
-  have hdvd : 2 ∣ ringChar K ^ (m : ℕ) := by rw [← hm2]
-  have h2 : 2 = ringChar K :=
-    (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp').mp (Nat.prime_two.dvd_of_dvd_pow hdvd)
-  rw [h2]
-  infer_instance
 
 private def s16k_e {n : ℕ} (i : Fin n) : Fin n → K := Pi.single i 1
 
@@ -86,9 +74,6 @@ private noncomputable def s16k_toΓ {n : ℕ} (g : Matrix.SpecialLinearGroup (Fi
   ⟨Matrix.SpecialLinearGroup.toGL g,
     CFSG.Open.StatedAPI.mem_statedSL_of_det (A := (g : GL (Fin n) K)) (by simp)⟩
 
-private theorem s16k_fin_ne {n i j : ℕ} (hi : i < n) (hj : j < n) (h : i ≠ j) :
-    (⟨i, hi⟩ : Fin n) ≠ ⟨j, hj⟩ := fun hh => h (Fin.ext_iff.mp hh)
-
 private theorem s16k_exists_E (hK : Nat.card K = 2) {n : ℕ} (hn : 6 ≤ n) :
     ∃ E : Subgroup (GL (Fin n) K),
       E ≤ StatedSL n K ∧ Nat.card E = 3 ^ 2 ∧ (∀ x : GL (Fin n) K, x ∈ E → x ^ 3 = 1) ∧
@@ -98,19 +83,19 @@ private theorem s16k_exists_E (hK : Nat.card K = 2) {n : ℕ} (hn : 6 ≤ n) :
         s16k_e (⟨5, by omega⟩ : Fin n) = s16k_e (⟨5, by omega⟩ : Fin n)) ∧
       (∀ e : GL (Fin n) K, e ∈ E →
         Matrix.GeneralLinearGroup.inverseTranspose e ∈ E) := by
-  have : CharP K 2 := s16k_charP_two hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have h12 : (⟨1, by omega⟩ : Fin n) ≠ ⟨2, by omega⟩ :=
-    s16k_fin_ne (by omega) (by omega) (by decide)
+    s16g_fin_ne (by omega) (by omega) (by decide)
   have h34 : (⟨3, by omega⟩ : Fin n) ≠ ⟨4, by omega⟩ :=
-    s16k_fin_ne (by omega) (by omega) (by decide)
+    s16g_fin_ne (by omega) (by omega) (by decide)
   have h13 : (⟨1, by omega⟩ : Fin n) ≠ ⟨3, by omega⟩ :=
-    s16k_fin_ne (by omega) (by omega) (by decide)
+    s16g_fin_ne (by omega) (by omega) (by decide)
   have h14 : (⟨1, by omega⟩ : Fin n) ≠ ⟨4, by omega⟩ :=
-    s16k_fin_ne (by omega) (by omega) (by decide)
+    s16g_fin_ne (by omega) (by omega) (by decide)
   have h23 : (⟨2, by omega⟩ : Fin n) ≠ ⟨3, by omega⟩ :=
-    s16k_fin_ne (by omega) (by omega) (by decide)
+    s16g_fin_ne (by omega) (by omega) (by decide)
   have h24 : (⟨2, by omega⟩ : Fin n) ≠ ⟨4, by omega⟩ :=
-    s16k_fin_ne (by omega) (by omega) (by decide)
+    s16g_fin_ne (by omega) (by omega) (by decide)
   let x : GL (Fin n) K := pairGL h12 (s16k_R (K := K))
   let y : GL (Fin n) K := pairGL h34 (s16k_R (K := K))
   let E : Subgroup (GL (Fin n) K) := Subgroup.zpowers x ⊔ Subgroup.zpowers y
@@ -303,17 +288,6 @@ private theorem s16k_conj_fix_dual [Finite K] {n : ℕ} (E : Subgroup (GL (Fin n
       congr 1]
     exact hdual
 
-private theorem s16k_eq_zero_or_one (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  classical
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : Fintype.card K = 2 := by rwa [← Nat.card_eq_fintype_card]
-  have : ({0, 1} : Finset K) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [Finset.card_pair (zero_ne_one), h2]
-  have hmem : x ∈ ({0, 1} : Finset K) := by rw [this]; exact Finset.mem_univ x
-  simpa using hmem
-
 private theorem s16k_tvSL_row {n : ℕ} (v φ : Fin n → K) (h : dotProduct φ v = 0)
     (i : Fin n) (h0 : v i = 0) :
     (((CFSG.CGT.Timmesfeld75.tvSL v φ h : Matrix (Fin n) (Fin n) K))ᵀ) *ᵥ
@@ -356,7 +330,7 @@ private theorem s16k_move_to_pair (hK : Nat.card K = 2) {n : ℕ} (hn : 6 ≤ n)
         s16k_e (K := K) (⟨0, by omega⟩ : Fin n)) ∧
       ((M : Matrix (Fin n) (Fin n) K) *ᵥ s16k_e (K := K) (⟨0, by omega⟩ : Fin n) =
         s16k_e (K := K) (⟨0, by omega⟩ : Fin n)) := by
-  have : CharP K 2 := s16k_charP_two hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   classical
   by_cases hβspan : ∀ j : Fin n, j ≠ (⟨0, by omega⟩ : Fin n) →
       j ≠ (⟨5, by omega⟩ : Fin n) → β j = 0
@@ -376,7 +350,7 @@ private theorem s16k_move_to_pair (hK : Nat.card K = 2) {n : ℕ} (hn : 6 ≤ n)
     rw [not_imp] at hjspan
     obtain ⟨hj5, hj⟩ := hjspan
     have hjval : β j = 1 := by
-      rcases s16k_eq_zero_or_one hK (β j) with h | h
+      rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK (β j) with h | h
       · exact absurd h hj
       · exact h
     set η : Fin n → K := β - β (⟨0, by omega⟩ : Fin n) • s16k_e (K := K) (⟨0, by omega⟩ : Fin n)
@@ -417,7 +391,7 @@ private theorem s16k_move_to_pair (hK : Nat.card K = 2) {n : ℕ} (hn : 6 ≤ n)
       · exact s16k_tvSL_row _ _ hdot (⟨0, by omega⟩) (by simp [Pi.sub_apply, hη0, s16k_e])
       · exact s16k_tvSL_col _ _ hdot (⟨0, by omega⟩) (by simp [s16k_e])
     · have hβ50 : β (⟨5, by omega⟩ : Fin n) = 0 := by
-        rcases s16k_eq_zero_or_one hK (β (⟨5, by omega⟩ : Fin n)) with h | h
+        rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK (β (⟨5, by omega⟩ : Fin n)) with h | h
         · exact h
         · exact absurd h hβ5
       have hη5 : η (⟨5, by omega⟩ : Fin n) = 0 := by

@@ -76,8 +76,8 @@ theorem isOmegaPlus_sup_of_isAlt_five {G : Type} [Group G] {L₁ L₂ : Subgroup
   obtain ⟨e₂⟩ := h₂
   refine isOmegaPlus_of_isL2Square le_rfl ⟨↥L₁, ↥L₂, inferInstance, inferInstance,
     ⟨(CFSG.GH74.E2.prodSupEquiv L₁ L₂ hcomm hdisj).symm⟩, ?_, ?_⟩
-  · exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e₁
-  · exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e₂
+  · exact OddStandard.Seitz77.lieModel_of_alt e₁
+  · exact OddStandard.Seitz77.lieModel_of_alt e₂
 
 theorem two_mul_rk_commV_of_inv_fpf {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {z t : MulAut W} (hz : z ^ 3 = 1)
@@ -164,9 +164,9 @@ theorem w4Thm14_4_dichotomy {W : Type} [CommGroup W] [Finite W]
   · exact Or.inl hsw
   · right
     have hconj : ∀ g ∈ Y, IsComponentOf (L₁.map (MulAut.conj g).toMonoidHom) Y :=
-      fun g hg => isComponentOf_map_conj_of_mem hc₁ hg
+      fun g hg => HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hc₁ hg
     have hconj₂ : ∀ g ∈ Y, IsComponentOf (L₂.map (MulAut.conj g).toMonoidHom) Y :=
-      fun g hg => isComponentOf_map_conj_of_mem hc₂ hg
+      fun g hg => HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hc₂ hg
     have hKX' : ∀ g ∈ Y, L₁.map (MulAut.conj g).toMonoidHom ≤ X := by
       intro g hg
       have hle : L₁.map (MulAut.conj g).toMonoidHom ≤ X.map (MulAut.conj g).toMonoidHom :=

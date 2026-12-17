@@ -30,7 +30,7 @@ theorem linearIndependent_bcVec {ι : Type*} {w : ι → V} (hw : LinearIndepend
     (LinearMap.ker_eq_bot.2 B.equivFun.symm.injective)
   convert h3 using 2 with i
   symm
-  rw [Function.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_eq]
+  rw [Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq]
   funext j
   simp only [Module.Basis.equivFun_apply, bcVec, B, Algebra.TensorProduct.basis_repr_tmul, one_smul,
     Finsupp.mapRange_apply, Function.comp_apply]

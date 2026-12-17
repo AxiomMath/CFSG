@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.HNFOrbK
 public import CFSG.Certificates.Kernel.HNFFibSound
+import CFSG.Certificates.Kernel.HNLocal.Gat
 
 public section
 
@@ -144,7 +145,7 @@ theorem getT_ofT (d : Nat) : ∀ (n : Nat) (L : List Nat), L.length ≤ n →
 theorem lenF_eq : ∀ (l : List Nat) (a : Nat), lenF l a = a + l.length
   | [], a => rfl
   | x :: l, a => by
-    have e : lenF (x :: l) a = lenF l (a + 1) := CFSG.KS.HNF26720.strictN_eq (a + 1) (lenF l)
+    have e : lenF (x :: l) a = lenF l (a + 1) := Ord.strictN_eqO (a + 1) (lenF l)
     rw [e, lenF_eq l, List.length_cons]
     omega
 

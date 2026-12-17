@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Pair
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundBar
 public import CFSG.GH74.GLS.Stage2.Local.P34Bar
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,19 +40,6 @@ theorem quotAct_mk {Actor Value : Type*} [Monoid Actor] [Group Value] (action : 
 
 variable {G : Type} [Group G]
 
-theorem normal_subgroupOf_of_conj {H J : Subgroup G} (hJH : J ≤ H)
-    (hJn : ∀ h ∈ H, ∀ j ∈ J, h * j * h⁻¹ ∈ J) : (J.subgroupOf H).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hJH]
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  constructor
-  · exact fun hm => hJn h hh m hm
-  · intro hm
-    have := hJn h⁻¹ (H.inv_mem hh) _ hm
-    have e : h⁻¹ * (h * m * h⁻¹) * h⁻¹⁻¹ = m := by group
-    rwa [e] at this
-
 end Act
 
 section Act2
@@ -59,7 +47,7 @@ section Act2
 variable {G : Type} [Group G] {H J : Subgroup G}
 
 @[expose] def cjHom (hJH : J ≤ H) (hJn : ∀ h ∈ H, ∀ j ∈ J, h * j * h⁻¹ ∈ J) : ↥H →* MulAut ↥J :=
-  haveI := normal_subgroupOf_of_conj hJH hJn
+  haveI := res822_subgroupOf_normal hJH hJn
   (MulAut.congr (Subgroup.subgroupOfEquivOfLe hJH)).toMonoidHom.comp
     (MulAut.conjNormal (H := J.subgroupOf H))
 

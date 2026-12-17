@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.SameParameterRegularity
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeQOddRestriction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -142,18 +143,6 @@ theorem simple_normal_subgroups_equal {X : Type*} [Group X]
     · exact False.elim (hnontrivial h)
     · exact h
   exact hM.symm.trans hL
-
-theorem normal_image_in_range {X Y : Type*} [Group X] [Group Y]
-    (j : X →* Y) (M : Subgroup X) [M.Normal] : (M.map j).subgroupOf j.range |>.Normal := by
-  let M' := M.map j.rangeRestrict
-  have hM' : M'.Normal := Subgroup.Normal.map inferInstance _ j.rangeRestrict_surjective
-  have hmap : M'.map j.range.subtype = M.map j := by
-    rw [Subgroup.map_map]
-    rfl
-  have heq : (M.map j).subgroupOf j.range = M' := by
-    rw [← hmap]
-    exact Subgroup.comap_map_eq_self_of_injective j.range.subtype_injective M'
-  exact heq.symm ▸ hM'
 
 theorem actual_layer_image {X Y : Type*} [Group X] [Group Y]
     (j : X →* Y) (hinj : Function.Injective j)
@@ -647,10 +636,10 @@ theorem same_parameter_local_principal_character_restriction {G : Type}
       subgroup_realizations := ?_
       every_realization_restriction := ?_ }
   · obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := C (t : G))
-    obtain ⟨principal, hprincipal⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basis
+    obtain ⟨principal, hprincipal⟩ := FiveKernel.exists_principal_label basis
     exact ⟨basis, principal, hprincipal, hCG basis principal hprincipal⟩
   · obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := C t)
-    obtain ⟨principal, hprincipal⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basis
+    obtain ⟨principal, hprincipal⟩ := FiveKernel.exists_principal_label basis
     exact ⟨basis, principal, hprincipal, hCU basis principal hprincipal⟩
   · intro F' _ _ A' rho' data' c
     have hd := localDelta_eq_residualSign F' A' rho' data' hNZKG hp hpodd hf c

@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.Spor.PK.O73Tab
 public import CFSG.Certificates.Kernel.Misc.O73Defs
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -30,7 +35,7 @@ private theorem o73_matK {VL : List (List ℕ)} {Ts Rs : List ℕ} (hm : matK VL
 private theorem o73_relMK {Ts Rs : List ℕ} {R1 E : List (List ℕ)} (hr : relMK Ts Rs R1 E = true) :
     (∀ w ∈ R1, wordM7 Ts w = oneM7 ∧ wordM7 Rs w = oneM7) ∧ ∀ w ∈ E, wordM7 Ts w = oneM7 := by
   unfold relMK at hr
-  simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq, allLL_iff] at hr
+  simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq, Sp6.Snd.allLL_eq_true] at hr
   exact hr
 
 private theorem o73_list_eq {Ts : List ℕ} (F : Fin 8 → Matrix Idx Idx (ZMod 3))
@@ -142,25 +147,11 @@ private theorem o73_lines {cs : List ℕ} {w n m : ℕ} {Ps : List ℕ}
     rw [e, k2]
     exact enc_lt (o73_getD_lt k1 (hent _ (List.getElem_mem hi'')))
 
-private theorem o73_wordPF_lt {n w : ℕ} (Ps : List ℕ)
-    (hPs : ∀ c < Ps.length, ∀ x < n, fd w (Ps.getD c 0) x < n) (wd : List ℕ) :
-    ∀ x < n, wordPF w Ps wd x < n := by
-  induction wd with
-  | nil => intro x hx; exact hx
-  | cons c wd ih =>
-    intro x hx
-    show (if c < Ps.length then fd w (Ps.getD c 0) (wordPF w Ps wd x) else wordPF w Ps wd x) < n
-    by_cases hc : c < Ps.length
-    · rw [ite_eq_left hc]
-      exact hPs c hc _ (ih x hx)
-    · rw [ite_eq_right hc]
-      exact ih x hx
-
 private theorem o73_wordP_lt {n w : ℕ} (hw : n ≤ 2 ^ w) (Ps : List ℕ)
     (hPs : ∀ c < Ps.length, ∀ x < n, fd w (Ps.getD c 0) x < n) (wd : List ℕ) :
     CFSG.KC.Misc.O73.wordP n w Ps wd < 2 ^ (w * n) := by
   rw [wordP_eq_of_maps hw Ps hPs wd]
-  exact enc_lt fun i hi => Nat.lt_of_lt_of_le (o73_wordPF_lt Ps hPs wd i hi) hw
+  exact enc_lt fun i hi => Nat.lt_of_lt_of_le (wordPF_lt Ps hPs wd i hi) hw
 
 private theorem o73_idP_lt {n w : ℕ} (hw : n ≤ 2 ^ w) : idP n w < 2 ^ (w * n) := by
   rw [idP_eq hw]
@@ -279,29 +270,6 @@ private theorem o73_or_pow (D k : ℕ) :
           (Nat.two_pow_add_eq_or_of_lt h2 _).symm
       _ = D + 2 ^ k := by rw [← Nat.add_assoc, hD]
 
-private theorem o73_sl1 (k : ℕ) : Nat.shiftLeft 1 k = 2 ^ k := Nat.one_shiftLeft k
-
-private theorem o73_testBit_orPow (f : ℕ → ℕ) (n j : ℕ) :
-    (Nat.rec (motive := fun _ => Nat) 0
-      (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (f i))) n).testBit j = true ↔
-      ∃ i < n, f i = j := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    show (Nat.lor (Nat.rec (motive := fun _ => Nat) 0
-      (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (f i))) n) (Nat.shiftLeft 1 (f n))).testBit j
-        = true ↔ _
-    rw [Nat.lor_eq, Nat.testBit_or, Bool.or_eq_true, ih, o73_sl1, Nat.testBit_two_pow,
-      decide_eq_true_iff]
-    constructor
-    · rintro (⟨i, hi, h⟩ | h)
-      · exact ⟨i, Nat.lt_succ_of_lt hi, h⟩
-      · exact ⟨n, Nat.lt_succ_self n, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · exact Or.inl ⟨i, hi, h⟩
-      · exact Or.inr h
-
 private def o73_S (b : ℕ → ℕ) (n : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => Nat) 0 (fun x acc => Nat.add acc (Nat.shiftLeft 1 (b x))) n
 
@@ -310,12 +278,12 @@ private def o73_O (b : ℕ → ℕ) (n : ℕ) : ℕ :=
 
 private theorem o73_S_succ (b : ℕ → ℕ) (n : ℕ) : o73_S b (n + 1) = o73_S b n + 2 ^ b n := by
   show Nat.add (o73_S b n) (Nat.shiftLeft 1 (b n)) = _
-  rw [o73_sl1]
+  rw [shl_one]
   rfl
 
 private theorem o73_O_succ (b : ℕ → ℕ) (n : ℕ) : o73_O b (n + 1) = o73_O b n ||| 2 ^ b n := by
   show Nat.lor (o73_O b n) (Nat.shiftLeft 1 (b n)) = _
-  rw [o73_sl1]
+  rw [shl_one]
   rfl
 
 private theorem o73_sum_or (b : ℕ → ℕ) : ∀ n : ℕ, o73_O b n ≤ o73_S b n ∧
@@ -337,7 +305,7 @@ private theorem o73_sum_or (b : ℕ → ℕ) : ∀ n : ℕ, o73_O b n ≤ o73_S 
         have hSO : o73_S b n = o73_O b n := by omega
         have hfree : ∀ y < n, b y ≠ b n := by
           intro y hy hyn
-          exact hbit ((o73_testBit_orPow b n _).2 ⟨y, hy, hyn⟩)
+          exact hbit ((testBit_orPow b n _).2 ⟨y, hy, hyn⟩)
         intro x hx y hy hxy
         rcases Nat.lt_succ_iff_lt_or_eq.1 hx with hx | rfl <;>
           rcases Nat.lt_succ_iff_lt_or_eq.1 hy with hy | rfl
@@ -346,19 +314,10 @@ private theorem o73_sum_or (b : ℕ → ℕ) : ∀ n : ℕ, o73_O b n ≤ o73_S 
         · exact absurd hxy.symm (hfree y hy)
         · rfl
 
-private theorem o73_getElem!_ofFn {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
-private theorem o73_map_toArray_get {α β : Type} [Inhabited β] (f : α → β) (L : List α) {c : ℕ}
-    (hc : c < L.length) : (L.map f).toArray[c]! = f L[c] := by
-  rw [getElem!_pos _ _ (by simpa using hc)]
-  simp
-
 private theorem o73_unpack_get {n w P : ℕ} (hP : P < 2 ^ (w * n)) (i : ℕ) :
     (unpackA n w P)[i]! = fd w P i := by
   by_cases hi : i < n
-  · rw [unpackA, o73_getElem!_ofFn _ hi]
+  · rw [unpackA, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   · rw [getElem!_neg _ _ (by simpa [unpackA] using hi)]
     have h1 : 2 ^ (w * n) ≤ 2 ^ (w * i) :=
       Nat.pow_le_pow_right Nat.zero_lt_two (Nat.mul_le_mul_left w (Nat.le_of_not_lt hi))
@@ -427,7 +386,7 @@ private theorem o73_beta {VL : List (List ℕ)} {Rs cB cY YP : List ℕ} {BP : �
       exact List.getElem_mem hiY
     have hrT : (rTabsG VL)[i.val]! = tabOf (rMat (vecsG VL i)) := by
       unfold rTabsG
-      exact o73_getElem!_ofFn (fun i : Fin 8 => tabOf (rMat (vecsG VL i))) i.2
+      exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun i : Fin 8 => tabOf (rMat (vecsG VL i))) i.2
     have hYi : (parsePerms (strOf cY))[i.val]! = unpackA 728 10 (YP.getD i.val 0) := by
       rw [hPY, o73_map_toArray_get _ _ hiY, List.getD_eq_getElem?_getD,
         List.getElem?_eq_getElem hiY, Option.getD_some]

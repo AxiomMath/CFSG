@@ -25,7 +25,7 @@ theorem exists_conj_le_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : �
     exact hGpos.ne' h1.symm
   have hHne : Nat.card H ≠ 0 := (Nat.card_pos).ne'
   have hfac : (Nat.card G).factorization p = (Nat.card H).factorization p := by
-    rw [← Subgroup.card_mul_index H, Nat.factorization_mul hHne hIne, Finsupp.add_apply,
+    rw [← Subgroup.card_mul_index H, Nat.factorization_mul hHne hIne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hH, add_zero]
   obtain ⟨Q₀, hTQ₀⟩ := hTp.exists_le_sylow
   have hQ₀c : Nat.card Q₀ = Nat.card T := by

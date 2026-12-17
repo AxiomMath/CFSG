@@ -33,7 +33,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
@@ -41,7 +40,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12d
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
@@ -49,7 +47,6 @@ public import CFSG.Quasithin.Background.F6GoldschmidtList
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -65,8 +62,6 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
-import CFSG.LocalAnalysis.SignalizerFunctor
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.B6Offenders
 import CFSG.Quasithin.Background.C126A5Perm
@@ -74,6 +69,26 @@ import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E2Three
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.Walter.Defs
+import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -126,8 +141,8 @@ private theorem autOn_thompsonJ_le_ffJ_g45ja (h : GomiThm45Counterexample c G S)
   have hVea : IsElemAbelian 2 (gomiV G) := (gomiV_moduleSetting G).1
   have hGN : G ≤ Subgroup.normalizer (gomiV G : Set Ω) := (gomiV_moduleSetting G).2
   have hVS : gomiV G ≤ S :=
-    (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self (pCoreOf 2 G)).trans
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (pCoreOf 2 G)).trans
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf)
   have hSN : S ≤ Subgroup.normalizer (gomiV G : Set Ω) := h.isSylowTwoOf.1.trans hGN
   have hdist : autOn (thompsonJ S) (gomiV G) =
       ⨆ (A : Subgroup Ω) (_ : IsMaxElemAbelian S A), autOn A (gomiV G) :=
@@ -149,12 +164,12 @@ private theorem mem_omegaOneCenterOf_thompsonJ_g45ja (h : GomiThm45Counterexampl
   have hVea : IsElemAbelian 2 (gomiV G) := (gomiV_moduleSetting G).1
   have hGN : G ≤ Subgroup.normalizer (gomiV G : Set Ω) := (gomiV_moduleSetting G).2
   have hVS : gomiV G ≤ S :=
-    (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self (pCoreOf 2 G)).trans
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (pCoreOf 2 G)).trans
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf)
   have hcommJ : ∀ j ∈ thompsonJ S, (j : Ω) * (w : Ω) = (w : Ω) * (j : Ω) := by
     intro j hj
     have hjN : j ∈ Subgroup.normalizer (gomiV G : Set Ω) :=
-      hGN (h.isSylowTwoOf.1 ((CFSG.Quasithin.C1GN.thompsonJ_le S) hj))
+      hGN (h.isSylowTwoOf.1 ((Setup.Campbell.thompsonJ_le_self' S) hj))
     have hmem : CFSG.Quasithin.conjAct (gomiV G) ⟨j, hjN⟩ ∈
         autOn (thompsonJ S) (gomiV G) :=
       CFSG.Quasithin.AutOn.conjAct_mem_autOn ⟨j, hjN⟩ hj
@@ -229,29 +244,22 @@ private theorem le_normalizer_of_autOn_baum_le_g45j (h : GomiThm45Counterexample
   have hksmap : Lb.map (MulAut.conj (k * s)).toMonoidHom =
       Lb.map (MulAut.conj s).toMonoidHom := by
     conv_lhs => rw [show k * s = s * (s⁻¹ * k * s) by group]
-    rw [← map_conj_map_conj s (s⁻¹ * k * s) Lb, hknmap]
+    rw [← ct2_map_map s (s⁻¹ * k * s) Lb, hknmap]
   refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
   calc Lb.map (MulAut.conj (y * k * y⁻¹)).toMonoidHom
       = ((Lb.map (MulAut.conj y⁻¹).toMonoidHom).map
           (MulAut.conj k).toMonoidHom).map (MulAut.conj y).toMonoidHom := by
-        rw [map_conj_map_conj k y⁻¹ Lb, map_conj_map_conj y (k * y⁻¹) Lb,
+        rw [ct2_map_map k y⁻¹ Lb, ct2_map_map y (k * y⁻¹) Lb,
           show y * (k * y⁻¹) = y * k * y⁻¹ by group]
     _ = ((Lb.map (MulAut.conj s).toMonoidHom).map
           (MulAut.conj k).toMonoidHom).map (MulAut.conj y).toMonoidHom := by rw [hEq]
     _ = (Lb.map (MulAut.conj (k * s)).toMonoidHom).map
-          (MulAut.conj y).toMonoidHom := by rw [map_conj_map_conj k s Lb]
+          (MulAut.conj y).toMonoidHom := by rw [ct2_map_map k s Lb]
     _ = (Lb.map (MulAut.conj s).toMonoidHom).map (MulAut.conj y).toMonoidHom := by
         rw [hksmap]
     _ = Lb := by
         rw [← hEq]
-        simpa using map_conj_map_conj_inv y⁻¹ Lb
-
-private theorem center_statedSL_two_eq_bot_g45ja {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center ↥(StatedSL 2 K) = ⊥ := by
-  have hmap := Subgroup.map_center_eq
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.map_bot] at hmap
-  exact hmap.symm
+        simpa using map_conj_inv_map_conj_eq y⁻¹ Lb
 
 private theorem center_eq_bot_of_isSLn_two_g45ja {X : Type} [Group X] {m : ℕ}
     (h : IsSLn X 2 m) : Subgroup.center X = ⊥ := by
@@ -263,16 +271,6 @@ private theorem center_eq_bot_of_isSLn_two_g45ja {X : Type} [Group X] {m : ℕ}
     exact hKcard)
   have hmap := Subgroup.map_center_eq e
   rw [@center_statedSL_two_eq_bot_g45ja K _ hK2] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hmap
-
-private theorem center_eq_bot_of_isAlt_g45ja {X : Type} [Group X] {n : ℕ}
-    (h : IsAlt X n) (hn : 4 ≤ n) : Subgroup.center X = ⊥ := by
-  obtain ⟨e⟩ := h
-  have hZ : Subgroup.center (alternatingGroup (Fin n)) = ⊥ := by
-    apply alternatingGroup.center_eq_bot
-    simpa using hn
-  have hmap := Subgroup.map_center_eq e
-  rw [hZ] at hmap
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hmap
 
 omit [Finite Ω] in
@@ -297,28 +295,6 @@ private theorem inf_inf_centralizer_eq_bot_g45ja {Γ : Type*} [Group Γ] {Y L : 
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC (y : Γ) y.2)
   rw [hZ, Subgroup.mem_bot] at hxcenter
   exact congrArg Subtype.val hxcenter
-
-private theorem centralizer_subgroupOf_eq_inf_g45ja {Γ : Type*} [Group Γ] {Y L : Subgroup Γ}
-    (hLY : L ≤ Y) :
-    (Y ⊓ Subgroup.centralizer (L : Set Γ)).subgroupOf Y =
-      Subgroup.centralizer (L.subgroupOf Y : Set ↥Y) := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_subgroupOf] at hx
-    obtain ⟨-, hxcent⟩ := Subgroup.mem_inf.mp hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : (y : Γ) ∈ L := hy
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxcent (y : Γ) hy')
-  · intro hx
-    rw [Subgroup.mem_subgroupOf]
-    refine Subgroup.mem_inf.mpr ⟨x.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have hy : (⟨l, hLY hl⟩ : ↥Y) ∈ L.subgroupOf Y := hl
-    have hc := (Subgroup.mem_centralizer_iff.mp hx) ⟨l, hLY hl⟩ hy
-    exact congrArg Subtype.val hc
 
 private theorem sup_eq_of_iSup_map_conj_eq_g45ja {Γ : Type*} [Group Γ] {Y S L : Subgroup Γ}
     (hN : Y ≤ Subgroup.normalizer (L : Set Γ))
@@ -413,7 +389,7 @@ private theorem inf_centralizer_eq_bot_g45j (h : GomiThm45Counterexample c G S)
   have hCnorm : (C.subgroupOf (autOn G (gomiV G))).Normal := by
     change ((autOn G (gomiV G) ⊓ Subgroup.centralizer
       (Lb : Set (MulAut ↥(gomiV G)))).subgroupOf (autOn G (gomiV G))).Normal
-    rw [centralizer_subgroupOf_eq_inf_g45ja hLbY]
+    rw [subgroupOf_centralizer hLbY]
     exact @Subgroup.normal_centralizer ↥(autOn G (gomiV G)) _
       (Lb.subgroupOf (autOn G (gomiV G))) hLbNormal
   exact (o2Trivial_autOn h) C inf_le_left hCnorm hC2
@@ -479,7 +455,7 @@ private theorem isPGroup_quotient_pPrimeCore_of_le_g45jb {E : Type*} [Group E] [
     have hP2 : IsPGroup 2 (E ⧸ P) := isPGroup_quotient_of_le_g45jb hN h
     have e := QuotientGroup.quotientQuotientEquivQuotient O P hOP
     exact IsPGroup.of_injective hP2 e.toMonoidHom e.injective
-  exact CFSG.BenderSuzuki.External.hkt_isPGroup_of_normal_quotient (p := 2)
+  exact hkt_isPGroup_of_normal_quotient (p := 2)
     (N := Q) hQ2 hq3
 
 private theorem pPrimePCore_eq_top_of_isPGroup_quotient_g45jb {E : Type*} [Group E] [Finite E]
@@ -522,17 +498,12 @@ private theorem sup_gstar_eq_of_iSup_map_conj_g45jb {W : Type} [CommGroup W]
         map_conj_mem_gomiNSet hN hy
       exact (le_sSup hmem).trans (le_of_eq hSSup)
 
-private theorem gstar_le_inSubgroup_pPrimePCore_g45jb {W : Type} [CommGroup W]
-    (Y : Subgroup (MulAut W)) :
-    gomiGstar0 Y ≤ CFSG.inSubgroup (CFSG.GH74.GLS.pPrimePCore 2) Y := by
-  refine sSup_le fun A hA => hA.2
-
 private theorem subgroupOf_gstar_le_pPrimePCore_g45jb {W : Type} [CommGroup W]
     (Y : Subgroup (MulAut W)) :
     (gomiGstar0 Y).subgroupOf Y ≤ CFSG.GH74.GLS.pPrimePCore 2 ↥Y := by
   intro x hx
   have hmem : (x : MulAut W) ∈ CFSG.inSubgroup (CFSG.GH74.GLS.pPrimePCore 2) Y := by
-    apply gstar_le_inSubgroup_pPrimePCore_g45jb Y
+    apply gomiGstar0_le_pPrimePCore Y
     rwa [Subgroup.mem_subgroupOf] at hx
   obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hmem
   have hyx' : y = x := Subtype.ext hyx
@@ -741,26 +712,6 @@ private theorem map_codRestrict_eq_g45jd1 {A B : Type*} [Group A] [Group B]
   rw [Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hX]
   exact hSX
 
-omit [Finite Ω] in
-private theorem actionOn_map_subgroupOf_g45jd1 {G S : Subgroup Ω} (hSG : S ≤ G) :
-    (S.subgroupOf G).map (A4.actionOn (gomiV G) G (gomiV_moduleSetting G).2) =
-      autOn S (gomiV G) := by
-  have key : ∀ {H : Subgroup Ω} (hH : H ≤ Subgroup.normalizer (gomiV G : Set Ω)) (x : ↥H),
-      A4.actionOn (gomiV G) H hH x =
-        conjAct (gomiV G) ⟨x.1, hH x.2⟩ := by
-    intro H hH x
-    ext v
-    rw [A4.actionOn_apply_coe, AutOn.coe_conjAct_apply]
-  ext a
-  rw [AutOn.mem_autOn_iff_exists]
-  constructor
-  · rintro ⟨s, hs, hsa⟩
-    refine ⟨s.1, (gomiV_moduleSetting G).2 s.2, Subgroup.mem_subgroupOf.mp hs, ?_⟩
-    rw [← hsa, key]
-  · rintro ⟨x, hx, hxS, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨⟨x, hSG hxS⟩, Subgroup.mem_subgroupOf.mpr hxS, ?_⟩
-    rw [key]
-
 private theorem preimage_ne_top_and_le_g45jd1 {A B : Type*} [Group A] [Group B]
     {H : Subgroup A} (φ : H →* B) (hφ : Function.Surjective φ)
     {X : Subgroup B} (hX : X ≠ ⊤) {C : Subgroup A}
@@ -888,7 +839,7 @@ private theorem preimage_le_iSup_sylowMembers_g45jd1
   have hQ_le : pCoreOf 2 G ≤ Y := by
     refine (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 G) ?_).trans hC_le
     exact Subgroup.le_centralizer_iff.mpr
-      ((C1GN.omegaOneCenterOf_le_centerOf (pCoreOf 2 G)).trans inf_le_right)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 G)).trans inf_le_right)
   have hbaum_le : baum S ≤ Y := baum_le_map_comap_g45jd1 h hbaum hKX
   have hpCore_ne : pCoreOf 2 Y ≠ ⊥ := by
     have hQY : pCoreOf 2 G ≤ pCoreOf 2 Y :=
@@ -909,7 +860,7 @@ private theorem preimage_le_iSup_sylowMembers_g45jd1
     exact hpCore_ne (le_bot_iff.mp hle)
   exact le_iSup_sylowMembers_of_isRegular h hYG
     (h.isRegular_of_lt (lt_of_le_of_ne hYG hYne)
-      (sup_le (B6.thompsonJ_le_baum S |>.trans hbaum_le) hQ_le))
+      (sup_le (C5.thompsonJ_le_baum' S |>.trans hbaum_le) hQ_le))
     hbaum_le hIso (isSylowOf_inf_map_comap_g45jd1 h hψ hSmap hSX)
 
 private theorem exists_actionOn_setup_g45jd1 (h : GomiThm45Counterexample c G S) :
@@ -932,7 +883,7 @@ private theorem exists_actionOn_setup_g45jd1 (h : GomiThm45Counterexample c G S)
   · exact map_codRestrict_eq_g45jd1 (L := Gbar) (A4.actionOn V G hG)
       (fun g => (A4.mem_autOn_iff hG).2 ⟨g, rfl⟩)
       (A4.autOn_mono h.isSylowTwoOf.1)
-      (actionOn_map_subgroupOf_g45jd1 h.isSylowTwoOf.1)
+      (actionOn_map_subgroupOf_g45h h.isSylowTwoOf.1)
   · rintro ⟨c, hcG⟩ ⟨-, hcC⟩
     apply Subtype.ext
     change A4.actionOn V G hG ⟨c, hcG⟩ = 1
@@ -1552,7 +1503,7 @@ private theorem map_commutator_invariant_g45k {F : Type} [Field F] {D : Type} [G
     have h1 := hβe (Subgroup.inclusion hXG k) u ⟨_, hW hconj⟩
       (by simp only [Subgroup.coe_inclusion, Subgroup.coe_inv])
     rw [hk'] at h1
-    rw [SL2Model.natAct_apply, SL2Model.smul_eq_mulVec', ← h1, ofAdd_toAdd]
+    rw [SL2Model.natAct_apply, slTwoAct_def, ← h1, ofAdd_toAdd]
   rw [hnat]
   exact Subgroup.mem_map.mpr ⟨⟨_, hW hconj⟩, Subgroup.mem_subgroupOf.mpr hconj, rfl⟩
 
@@ -1726,7 +1677,7 @@ theorem not_commutator_le_gomiV (h : GomiThm45Counterexample c G S)
   have hβΩe := restrict_intertwines_g45k hβe hXΩG hWle
   refine h.not_isGomiSingularSubgroup XΩ ⟨hXΩG, hXΩcomm, hXΩtwo, ?_, ?_⟩
   · calc ⁅pCoreOf 2 G, XΩ⁆ ≤ ⁅pCoreOf 2 G, twoResidual G⁆ :=
-        Subgroup.commutator_mono le_rfl (hXΩtwo ▸ F6.twoResidual_mono hXΩG)
+        Subgroup.commutator_mono le_rfl (hXΩtwo ▸ E1.twoResidual_mono hXΩG)
     _ ≤ gomiV G := hQV
   · exact ⟨Subgroup.centralizer (gomiV G : Set Ω), m, hm, F, hFld, hFint, hcard,
       α.comp (Subgroup.inclusion hXΩG), hker, hrange,

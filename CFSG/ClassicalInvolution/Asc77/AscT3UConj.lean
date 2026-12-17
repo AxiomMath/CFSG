@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3SInv
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreInvol
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_conj_mem_exactCore_sup {K K' : Subgroup G} {z c t : G}
     exact N₀.mul_mem hqs (hNnorm t htM _ (N₀.inv_mem hmN))
   have hutodd : Odd (orderOf (u * t)) :=
     hNodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard N₀ hut)
-  obtain ⟨j, hj⟩ := T3Core.exists_conj_of_mul_mem_odd huu ht2 hutodd
+  obtain ⟨j, hj⟩ := exists_conj_eq_of_odd huu ht2 hutodd
   have hcu : c * u = u * c := hcpow _
   have hcut : c * (u * t) = (u * t) * c := by
     rw [← mul_assoc, hcu, mul_assoc, htc, mul_assoc]

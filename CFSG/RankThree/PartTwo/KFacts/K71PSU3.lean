@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.KFacts.K71SU3
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.Adapters.RankTwoModelTransports
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,33 +19,6 @@ open CFSG.GH74.GLS.IVK (fixedField mem_fixedField_iff fixedField_apply fixedFiel
 open CFSG.Assembly.LowTwoRank
 open CFSG.Assembly.RankThreeEven (projImage)
 open Matrix
-
-theorem mem_of_pow_card_eq_one_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    (H : Subgroup C) {x : C} (hx : x ^ Nat.card H = 1) : x ∈ H := by
-  classical
-  have := Fintype.ofFinite C
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) hpos
-  have hsub : (H : Set C).toFinset ⊆ Finset.univ.filter (fun a : C => a ^ Nat.card H = 1) := by
-    intro y hy
-    rw [Set.mem_toFinset] at hy
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    have h1 : (⟨y, hy⟩ : H) ^ Nat.card H = 1 := pow_card_eq_one'
-    exact congrArg Subtype.val h1
-  have hcard : (H : Set C).toFinset.card = Nat.card H := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card]
-    rfl
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard]; exact hle)
-  have hxS : x ∈ Finset.univ.filter (fun a : C => a ^ Nat.card H = 1) :=
-    Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  rw [← heq, Set.mem_toFinset] at hxS
-  exact hxS
-
-theorem add_one_dvd_pow_three_add_one (q₀ : ℕ) : q₀ + 1 ∣ q₀ ^ 3 + 1 :=
-  ⟨q₀ ^ 2 + 1 - q₀, by
-    zify [show q₀ ≤ q₀ ^ 2 + 1 by nlinarith]
-    ring⟩
 
 theorem three_mul_dvd_pow_three_add_one {q₀ : ℕ} (h : 3 ∣ q₀ ^ 3 + 1) :
     3 * (q₀ + 1) ∣ q₀ ^ 3 + 1 := by
@@ -67,7 +43,7 @@ theorem gcd_mul_dvd_pow_three_add_one (q₀ : ℕ) :
       have := Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)
       exact this
     rw [h1, one_mul]
-    exact add_one_dvd_pow_three_add_one q₀
+    exact add_dvd_cube_add q₀
 
 section NormOne
 
@@ -83,7 +59,7 @@ theorem mem_normOneUnits {q : ℕ} {c : Kˣ} : c ∈ normOneUnits K q ↔ c ^ (q
 omit [Finite K] in
 theorem pow_three_add_one_eq_one {q₀ : ℕ} {δ : Kˣ} (hδ : δ ^ (q₀ + 1) = 1) :
     δ ^ (q₀ ^ 3 + 1) = 1 := by
-  obtain ⟨m, hm⟩ := add_one_dvd_pow_three_add_one q₀
+  obtain ⟨m, hm⟩ := add_dvd_cube_add q₀
   rw [hm, pow_mul, hδ, one_pow]
 
 theorem card_normOneUnits {q : ℕ} (hK : Nat.card K = q ^ 2) :
@@ -107,7 +83,7 @@ theorem exists_cube_root_normOne {q₀ : ℕ} (hK : Nat.card K = (q₀ ^ 3) ^ 2)
     apply Subtype.ext
     rw [hm, SubmonoidClass.coe_pow, pow_mul, hδ, one_pow]
     rfl
-  obtain ⟨⟨c, hc⟩, hcd⟩ := mem_of_pow_card_eq_one_of_isCyclic R hpow
+  obtain ⟨⟨c, hc⟩, hcd⟩ := mem_of_pow_card_eq_one R hpow
   exact ⟨c, hc, congrArg Subtype.val hcd⟩
 
 theorem exists_normOne_field_mul_eq {q₀ : ℕ} (hK : Nat.card K = (q₀ ^ 3) ^ 2) (σ : K ≃+* K)
@@ -140,7 +116,7 @@ theorem exists_normOne_field_mul_eq {q₀ : ℕ} (hK : Nat.card K = (q₀ ^ 3) ^
   have hkerdvd : Nat.card θ.ker ∣ q₀ + 1 := by
     have h1 := Subgroup.card_dvd_of_le hker
     rwa [IsCyclic.card_powMonoidHom_ker, hU,
-      Nat.gcd_eq_right (add_one_dvd_pow_three_add_one q₀)] at h1
+      Nat.gcd_eq_right (add_dvd_cube_add q₀)] at h1
   have hcard : Nat.card θ.ker * Nat.card θ.range = q₀ ^ 3 + 1 := by
     rw [← hU, ← Subgroup.index_ker, Subgroup.card_mul_index]
   have hωg : ω ^ (q₀ ^ 3 + 1).gcd 3 = 1 := by
@@ -162,7 +138,7 @@ theorem exists_normOne_field_mul_eq {q₀ : ℕ} (hK : Nat.card K = (q₀ ^ 3) ^
     apply Subtype.ext
     rw [hm, SubmonoidClass.coe_pow, pow_mul, hωg, one_pow]
     rfl
-  obtain ⟨μ, hμ⟩ := mem_of_pow_card_eq_one_of_isCyclic θ.range hpow
+  obtain ⟨μ, hμ⟩ := mem_of_pow_card_eq_one θ.range hpow
   refine ⟨μ, μ.2, ?_⟩
   have h1 : Units.map (σ : K →* K) μ * (μ : Kˣ)⁻¹ = ω := by
     rw [← hθ]
@@ -175,12 +151,6 @@ section Scalar
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem coe_scalar_mul (c : Kˣ) (M : GL (Fin 3) K) :
-    ((GeneralLinearGroup.scalar (Fin 3) c * M : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (c : K) • (M : Matrix (Fin 3) (Fin 3) K) := by
-  rw [Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    ← Matrix.smul_eq_diagonal_mul]
-
 theorem scalar_mul_mem_unitarySU {c : Kˣ} (hc : c ^ (p ^ f + 1) = 1) {M : GL (Fin 3) K}
     (hM : M ∈ unitaryIsom3 h) (hdet : (c : K) ^ 3 * (M : Matrix (Fin 3) (Fin 3) K).det = 1) :
     GeneralLinearGroup.scalar (Fin 3) c * M ∈ unitarySU p f K 3 := by
@@ -188,8 +158,8 @@ theorem scalar_mul_mem_unitarySU {c : Kˣ} (hc : c ^ (p ^ f + 1) = 1) {M : GL (F
     rw [mul_comm, ← UnitaryFieldData.norm, UnitaryFieldData.norm_eq_pow, ← Units.val_pow_eq_pow_val,
       hc, Units.val_one]
   refine (mem_unitarySU_iff h).mpr ⟨?_, ?_⟩
-  · rw [coe_scalar_mul, Matrix.det_smul, Fintype.card_fin, hdet]
-  · rw [coe_scalar_mul, map_bar_smul3, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
+  · rw [coe_scalar_mul_U3Three, Matrix.det_smul, Fintype.card_fin, hdet]
+  · rw [coe_scalar_mul_U3Three, map_bar_smul3, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, hN, one_smul]
     exact hM
 
@@ -435,14 +405,6 @@ theorem puHom_apply (h : UnitaryFieldData p f K) (hf : f = 3 * f₀)
     puHom h hf h₀ hbar A = unitaryProj h 3 (puElt h hf h₀ hbar A) :=
   rfl
 
-theorem glAut_scalar (σ : K ≃+* K) (c : Kˣ) :
-    glAut σ (GeneralLinearGroup.scalar (Fin 3) c) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_glAut, GeneralLinearGroup.coe_scalar, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.scalar_apply, Matrix.diagonal_map (map_zero σ)]
-  rfl
-
 theorem pow_add_one_eq_of_mem_fixedField (h : UnitaryFieldData p f K)
     (h₀ : UnitaryFieldData p f₀ (fixedField σ))
     (hbar : ∀ x : fixedField σ, h.bar (x : K) = ((h₀.bar x : fixedField σ) : K))
@@ -459,11 +421,6 @@ theorem pow_eq_one_of_fixed (h : UnitaryFieldData p f K)
   rw [Units.val_pow_eq_pow_val, Units.val_one,
     ← pow_add_one_eq_of_mem_fixedField h h₀ hbar ((mem_fixedField_iff σ _).mpr hσc),
     ← Units.val_pow_eq_pow_val, hc, Units.val_one]
-
-theorem scalar_mem_unitaryIsom3 (h : UnitaryFieldData p f K) {c : Kˣ}
-    (hc : c ^ (p ^ f + 1) = 1) : GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h :=
-  CFSG.RankThree.PartTwo.KFacts.scalar_mem_unitaryIsom3_of_norm (by
-    rw [UnitaryFieldData.norm_eq_pow, ← Units.val_pow_eq_pow_val, hc, Units.val_one])
 
 theorem mem_range_puHom_iff (h : UnitaryFieldData p f K) (hf : f = 3 * f₀)
     (h₀ : UnitaryFieldData p f₀ (fixedField σ))
@@ -483,7 +440,7 @@ theorem mem_range_puHom_iff (h : UnitaryFieldData p f K) (hf : f = 3 * f₀)
     have heq : suField h σ (puElt h hf h₀ hbar A) = ⟨_, hmem⟩ := by
       apply Subtype.ext
       change glAut σ (GeneralLinearGroup.scalar (Fin 3) c * glIncl σ (A : GL _ _)) = _
-      rw [map_mul, glAut_scalar, glAut_glIncl]
+      rw [map_mul, Sec14.Item148Rank.glAut_scalar148, glAut_glIncl]
     rw [heq, unitaryProj_puElt_eq h hf h₀ hbar A hσc hσc3]
     rfl
   · intro hy
@@ -512,7 +469,7 @@ theorem mem_range_puHom_iff (h : UnitaryFieldData p f K) (hf : f = 3 * f₀)
     rw [← pow_eq_pow_three hf] at hμ
     set X : GL (Fin 3) K := GeneralLinearGroup.scalar (Fin 3) μ⁻¹ * (g : GL (Fin 3) K) with hX
     have hXfix : glAut σ X = X := by
-      rw [hX, map_mul, glAut_scalar, hσg, map_inv, hσμ, _root_.mul_inv_rev, inv_inv, map_mul]
+      rw [hX, map_mul, Sec14.Item148Rank.glAut_scalar148, hσg, map_inv, hσμ, _root_.mul_inv_rev, inv_inv, map_mul]
       have hc := (commute_scalar ω⁻¹ (g : GL (Fin 3) K)).eq
       calc GeneralLinearGroup.scalar (Fin 3) μ⁻¹ * GeneralLinearGroup.scalar (Fin 3) ω *
             ((g : GL (Fin 3) K) * GeneralLinearGroup.scalar (Fin 3) ω⁻¹)
@@ -523,7 +480,7 @@ theorem mem_range_puHom_iff (h : UnitaryFieldData p f K) (hf : f = 3 * f₀)
           group
     obtain ⟨A₀, hA₀⟩ := exists_glIncl_eq hXfix
     have hXu : X ∈ unitaryIsom3 h :=
-      mul_mem (scalar_mem_unitaryIsom3 h (by rw [inv_pow, hμ, inv_one]))
+      mul_mem (scalar_mem_unitaryIsom3_of_pow h (by rw [inv_pow, hμ, inv_one]))
         (unitarySU_le_unitaryIsom3 g.2)
     have hA₀u : A₀ ∈ glPi false 3 (p ^ f₀) (fixedField σ) := by
       rw [mem_glPi_false h₀]
@@ -536,7 +493,7 @@ theorem mem_range_puHom_iff (h : UnitaryFieldData p f K) (hf : f = 3 * f₀)
       exact Matrix.map_injective (fixedField σ).subtype_injective key
     have hdet : μ ^ 3 * glInclDet A₀ = 1 := by
       apply Units.ext
-      rw [Units.val_mul, Units.val_pow_eq_pow_val, coe_glInclDet, hA₀, hX, coe_scalar_mul,
+      rw [Units.val_mul, Units.val_pow_eq_pow_val, coe_glInclDet, hA₀, hX, coe_scalar_mul_U3Three,
         Matrix.det_smul, Fintype.card_fin, ((mem_unitarySU_iff h).mp g.2).1, mul_one,
         ← mul_pow, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_pow]
     refine ⟨⟨A₀, hA₀u⟩, ?_⟩

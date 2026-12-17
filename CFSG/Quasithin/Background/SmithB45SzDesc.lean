@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45SzSplit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDensity
 
 public section
 
@@ -17,60 +18,6 @@ section Generic
 
 variable {G : Type} [Group G] {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
   {ρ : Representation (ZMod 2) G W} [Fact ρ.IsIrreducible]
-
-theorem natCard_fix_pow_gen {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) W) {E : Type}
-    [Field E] [Finite E] (ιD : EndRing ρ →+* E) {κ : Type} [Fintype κ] [DecidableEq κ]
-    (R : G →* Matrix κ κ E)
-    (Φ : (CFSG.QuasithinUnique.Setup.X7.matRep R).Equiv (matRepE b ιD)) (z : G) :
-    Nat.card {w : W // ρ z w = w} ^ (letI := ιD.toAlgebra; Module.finrank (EndRing ρ) E) =
-      Nat.card {y : κ → E // (R z).mulVec y = y} := by
-  have hcoord : ∀ (g : G) (w : W),
-      (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g).mulVec (b.equivFun w) =
-        b.equivFun (ρ g w) := fun g w =>
-    LinearMap.toMatrix_mulVec_repr b b (repD ρ g) w
-  have h1 : {w : W // ρ z w = w} ≃
-      {x : Fin m → EndRing ρ //
-        ∀ _ : Unit, (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).mulVec x = 0} :=
-    Equiv.subtypeEquiv b.equivFun.toEquiv (fun w => by
-      change ρ z w = w ↔
-        ∀ _ : Unit, (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).mulVec
-          (b.equivFun w) = 0
-      constructor
-      · intro h _
-        rw [Matrix.sub_mulVec, Matrix.one_mulVec, hcoord, h, sub_self]
-      · intro h
-        have := h ()
-        rw [Matrix.sub_mulVec, Matrix.one_mulVec, hcoord, sub_eq_zero] at this
-        exact b.equivFun.injective this)
-  have h2 := natCard_common_ker_map ιD
-    (fun _ : Unit => CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1)
-  have h3 : {x : Fin m → E // ∀ _ : Unit,
-      ((CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).map ιD).mulVec x = 0} ≃
-      {y : κ → E // (R z).mulVec y = y} :=
-    Equiv.subtypeEquiv Φ.symm.toLinearEquiv.toEquiv (fun x => by
-      have hsub : ((CFSG.QuasithinUnique.Setup.SL2Modules.matRep b z - 1).map ιD).mulVec x =
-          matRepE b ιD z x - x := by
-        rw [matRepE_apply, Matrix.map_sub _ (fun a b => ιD.map_sub a b),
-          Matrix.map_one ιD (map_zero ιD) (map_one ιD), Matrix.sub_mulVec, Matrix.one_mulVec]
-      have hint : Φ.symm (matRepE b ιD z x) = (R z).mulVec (Φ.symm x) :=
-        equiv_apply Φ.symm z x
-      change (∀ _ : Unit, _ = 0) ↔ (R z).mulVec (Φ.symm x) = Φ.symm x
-      rw [← hint, hsub]
-      constructor
-      · intro h
-        rw [sub_eq_zero.mp (h ())]
-      · intro h _
-        rw [sub_eq_zero]
-        exact Φ.symm.toLinearEquiv.injective h)
-  rw [Nat.card_congr h1]
-  rw [Nat.card_congr h3] at h2
-  exact h2.symm
-
-omit [Fact ρ.IsIrreducible] in
-theorem natCard_eq_two_pow_finrank' (U : Type) [AddCommGroup U] [Module (ZMod 2) U] [Finite U] :
-    Nat.card U = 2 ^ Module.finrank (ZMod 2) U := by
-  have : Module.Finite (ZMod 2) U := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 theorem finrank_range_eq_gen {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) {m : ℕ}
     (b : Module.Basis (Fin m) (EndRing ρ) W) {E : Type} [Field E] [Finite E]
@@ -117,11 +64,11 @@ theorem finrank_range_eq_gen {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) 
       rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero])
   have hkerF : Module.finrank (ZMod 2) (LinearMap.ker (ρ z - 1)) =
       d * (Fintype.card κ - r) := by
-    have h1 := natCard_eq_two_pow_finrank' (LinearMap.ker (ρ z - 1))
+    have h1 := HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base (LinearMap.ker (ρ z - 1))
     rw [← hker, hfixW] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hWF : Module.finrank (ZMod 2) W = d * Fintype.card κ := by
-    have h1 := natCard_eq_two_pow_finrank' W
+    have h1 := HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base W
     rw [natCard_eq_pow_finrank (ρ := ρ), hDcard, hdim, ← pow_mul] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hrn := LinearMap.finrank_range_add_finrank_ker (ρ z - 1)
@@ -192,7 +139,7 @@ theorem sz_exists_label (hK : Nat.card K = 2 ^ (2 * a + 1))
       intro x
       have := hid x
       rw [matRepE_apply] at this
-      simpa [Matrix.toLin'_apply] using this
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hmat' : CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g = 1 := by
       have : (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g).map ιD =
           (1 : Matrix (Fin _) (Fin _) (EndRing ρ)).map ιD := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem16B
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem16C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,7 +64,7 @@ theorem exists_mul_of_mem_sup_ch616_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F
     ∃ a ∈ V ⊓ uCh611 T L V, ∃ n ∈ centerOf (uCh611 T L V), a * n = e := by
   obtain ⟨-, -, -, hZUc, -, -, -⟩ := h.ustruct_ch616_F4 h331 h432 h512 h614 h615
   have hle : V ⊓ uCh611 T L V ≤ Subgroup.normalizer (centerOf (uCh611 T L V) : Set G) :=
-    fun x hx => mem_normalizer_of_forall_conj_mem_of_le fun z hz => by
+    fun x hx => od_mem_normalizer_of_conj_subset fun z hz => by
       rw [hZUc z hz x hx.2, mul_inv_cancel_right]
       exact hz
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at he
@@ -204,14 +206,14 @@ theorem basis_ch616_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt5
     ⟨((h.omega_le_ZS_F4 h331 h432 h512 h614 h615).trans inf_le_left) hz,
       (le_conjClosure (ch6ZS T L V) (hCh611 T)) (h.omega_le_ZS_F4 h331 h432 h512 h614 h615 hz)⟩
   have hVUab : ∀ a ∈ V ⊓ U, ∀ b ∈ V ⊓ U, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV ha.1 hb.1
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV ha.1 hb.1
   obtain ⟨-, -, -, -, hVUc⟩ := h6210 G T M L V h
   have hmem : ∀ u ∈ U, ⁅v, u⁆ ∈ V ⊓ U := fun u hu =>
     hVUc (Subgroup.commutator_mem_commutator hv hu)
   have hmul : ∀ a ∈ U, ∀ b ∈ U, ⁅a, ⁅v, b⁆⁆ ∈ Z := fun a ha b hb => hcomm a ha _ (hmem b hb).2
   have hVZU : V ⊓ ZU = Z :=
     h.inf_centerOf_eq_ch616_F4 h331 h432 h512 h614 h615 h626 h6210 h6211 h6212 hlt
-  have := normal_subgroupOf_ch616 (Z := Z) hVUab
+  have := subgroupOf_normal_of_comm (Z := Z) hVUab
   set ψ := commQuotHom_ch616 (A := U) v hZVU hVUab hmem hmul with hψdef
   have hψ := commQuotHom_apply_ch616 (A := U) v hZVU hVUab hmem hmul
   have hQ := card_quot_ch616 hZVU hZ2 hVU8

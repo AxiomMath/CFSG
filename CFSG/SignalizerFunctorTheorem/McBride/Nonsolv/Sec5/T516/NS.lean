@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.ClassHypB
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.KGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Open
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T516
 
 variable {Γ : Type*} [Group Γ]
-
-theorem isSolvable_of_le {K H : Subgroup Γ} (hKH : K ≤ H) (hH : Group.IsSolvable H) :
-    Group.IsSolvable K :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKH)
-    (Subgroup.inclusion_injective hKH)
 
 variable [Finite Γ]
 
@@ -59,24 +55,6 @@ theorem mem_nsSet_of_le {p : ℕ} {A G G' Y : Subgroup Γ} (hG' : G' ≤ G) (hY 
     (hYG' : Y ≤ G') : Y ∈ nsSet p A G' :=
   ⟨hYG', (inf_le_inf_right _ hG').trans hY.2.1, hY.2.2.1, hY.2.2.2⟩
 
-omit [Finite Γ] in
-theorem mem_normalizer_map_conj_iff {Y : Subgroup Γ} {g t : Γ} :
-    t ∈ Subgroup.normalizer ((Y.map (MulAut.conj g).toMonoidHom : Subgroup Γ) : Set Γ) ↔
-      g⁻¹ * t * g ∈ Subgroup.normalizer (Y : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have h1 := h (g * y * g⁻¹)
-    rw [L514.mem_map_conj_iff, L514.mem_map_conj_iff] at h1
-    have e : g⁻¹ * (t * (g * y * g⁻¹) * t⁻¹) * g = g⁻¹ * t * g * y * (g⁻¹ * t * g)⁻¹ := by group
-    rw [e, show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h1
-    exact h1
-  · intro h x
-    rw [L514.mem_map_conj_iff, L514.mem_map_conj_iff]
-    have e : g⁻¹ * (t * x * t⁻¹) * g = g⁻¹ * t * g * (g⁻¹ * x * g) * (g⁻¹ * t * g)⁻¹ := by group
-    rw [e]
-    exact h (g⁻¹ * x * g)
-
 theorem map_conj_mem_nsSet {p : ℕ} {A G T Y : Subgroup Γ} (hT : IsDAInvariant A G T)
     {g : Γ} (hg : g ∈ G ⊓ Subgroup.centralizer (A : Set Γ)) (hY : Y ∈ nsSet p A T) :
     Y.map (MulAut.conj g).toMonoidHom ∈ nsSet p A T := by
@@ -86,16 +64,16 @@ theorem map_conj_mem_nsSet {p : ℕ} {A G T Y : Subgroup Γ} (hT : IsDAInvariant
   refine ⟨?_, fun t ht => ?_, fun a ha => ?_, hY.2.2.2.1, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hgT y).mp (hY.1 hy)
-  · rw [mem_normalizer_map_conj_iff]
+  · rw [mem_normalizer_map_conj_iff'']
     refine hY.2.1 (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
     · have := (Subgroup.mem_normalizer_iff.mp (inv_mem hgT) t).mp ht.1
       simpa [mul_assoc] using this
     · exact mul_mem (mul_mem (inv_mem hg.2) ht.2) hg.2
-  · rw [mem_normalizer_map_conj_iff, hcomm a ha]
+  · rw [mem_normalizer_map_conj_iff'', hcomm a ha]
     exact hY.2.2.1 ha
   · exact signalizerMcBrideHypothesisB_map_conj g hY.2.2.2.2.1
-  · refine isSolvable_of_le (K := (Y.map (MulAut.conj g).toMonoidHom) ⊓
-      Subgroup.centralizer (A : Set Γ)) (H := (Y ⊓ Subgroup.centralizer (A : Set Γ)).map
+  · refine Near.Thm211.isSolvable_of_le (P := (Y.map (MulAut.conj g).toMonoidHom) ⊓
+      Subgroup.centralizer (A : Set Γ)) (Q := (Y ⊓ Subgroup.centralizer (A : Set Γ)).map
         (MulAut.conj g).toMonoidHom) ?_ (isSolvable_map_mulEquiv _ hY.2.2.2.2.2)
     rintro _ ⟨hx, hxC⟩
     obtain ⟨y, hy, rfl⟩ := hx

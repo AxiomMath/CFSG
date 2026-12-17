@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLoc442J
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QFix
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLocDatum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -80,12 +81,12 @@ theorem loc442U (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
         exact congrArg b2 (Subtype.ext (Lie.P_U y₀ hy₀P u₀ hu₀U))
       V_X := subImg_mono b2 Lie.V_le
       V_norm := fun x hx v hv => (Subgroup.mem_normalizer_iff.mp (subImg_le_normalizer b2
-        (le_normalizer_of_conj Lie.V_norm) hx) v).mp hv
+        (le_normalizer_of_forall_conj Lie.V_norm) hx) v).mp hv
       V_ab := subImg_comm Lie.V_ab
       V_sq := subImg_sq Lie.V_sq
       U_V := subImg_mono b2 Lie.U_le
       U_norm := fun x hx u hu => (Subgroup.mem_normalizer_iff.mp (subImg_le_normalizer b2
-        (le_normalizer_of_conj Lie.U_norm) hx) u).mp hu
+        (le_normalizer_of_forall_conj Lie.U_norm) hx) u).mp hu
       K_X := subImg_mono b2 Lie.K_le
       K_perf := by rw [subImg_commutator hKM, Lie.K_perf]
       V_K := subImg_mono b2 Lie.V_K

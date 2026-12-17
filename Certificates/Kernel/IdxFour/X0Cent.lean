@@ -33,13 +33,10 @@ theorem s12_basis : ∀ i : Fin 12, appN s12Rows (2 ^ i.val) =
       (bif f0b (2 ^ i.val) 3 then 192 else 0) := by
   decide +kernel
 
-theorem vecOf_two_pow : ∀ i : Fin 12, vecOf (2 ^ i.val) = Pi.single i 1 := by
-  decide +kernel
-
 theorem x0_formula (v : V12) : x0 v = v + f0 v (theta0 w0) • w0 + f0 v w0 • theta0 w0 := by
   have h : x0.toLinearMap = trvL := by
     refine (Pi.basisFun (ZMod 2) (Fin 12)).ext fun i => ?_
-    rw [Pi.basisFun_apply, ← vecOf_two_pow i]
+    rw [Pi.basisFun_apply, ← StepA.vecOf_two_pow i]
     change x0 (vecOf (2 ^ i.val)) = vecOf (2 ^ i.val) + f0 (vecOf (2 ^ i.val)) (theta0 w0) • w0 +
       f0 (vecOf (2 ^ i.val)) w0 • theta0 w0
     have hlt : 2 ^ i.val < 4096 := lt_of_lt_of_le (Nat.pow_lt_pow_right (by norm_num) i.2)
@@ -67,11 +64,11 @@ theorem stabIn_M0_w0_le {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ stabIn M0 w0) :
       exact hiso _ _
     rw [h1, h]
   · have e : theta0 w0 = U (theta0 w0 + w0) := by
-      rw [map_add, h, hw, theta0_theta0_add, add_comm w0, add_assoc, add_self_V12, add_zero]
+      rw [map_add, h, hw, StepA.theta0_theta0_eq, add_comm w0, add_assoc, KC.GUA.vec_add_self, add_zero]
     have h1 : f0 (U v) (theta0 w0) = f0 v (theta0 w0) + f0 v w0 := by
       conv_lhs => rw [e]
       rw [hiso, f0_add_right']
-    rw [h1, h, theta0_theta0_add]
+    rw [h1, h, StepA.theta0_theta0_eq]
     simp only [add_smul, smul_add]
     abel
 

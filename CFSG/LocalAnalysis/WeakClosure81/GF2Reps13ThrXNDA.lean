@@ -17,7 +17,7 @@ variable {A Q O : Subgroup (MulAut W)} {t : MulAut W}
 
 theorem w16n_Q_rank (h : HNon A Q O t) : IsElemAbelianOfRank 3 2 ↥Q := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine w16g_isElemAbelianOfRank_of_card (p := 3) (n := 2) ?_ ?_ ?_
+  refine UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card (p := 3) (n := 2) ?_ ?_ ?_
   · intro a b
     exact h.hQe.1.is_comm.comm a b
   · intro a
@@ -77,8 +77,8 @@ theorem w16n_K_map_conj (h : HNon A Q O t) {g n : MulAut W} (hg : g ∈ A) (hn :
     exact ((Subgroup.le_normalizer_iff.mp (w16n_O_le_normalizer_Qg h hg)) y hy) x hx
   have hQg : (Q.map (MulAut.conj g).toMonoidHom).map (MulAut.conj n).toMonoidHom =
       Q.map (MulAut.conj g).toMonoidHom :=
-    s13_map_conj_eq_of_normalizes hnorm hn
-  rw [Subgroup.map_sup, s13_map_conj_eq_of_normalizes (fun y hy x hx => h.hQN y hy x hx) hn, hQg]
+    s16t_ten_map_conj_eq hnorm hn
+  rw [Subgroup.map_sup, s16t_ten_map_conj_eq (fun y hy x hx => h.hQN y hy x hx) hn, hQg]
 
 omit [Finite W] in
 theorem w16n_commutator_K_t (h : HNon A Q O t) {g : MulAut W} :

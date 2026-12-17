@@ -10,15 +10,14 @@ public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod_2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_5
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10Reselect
-
-private theorem perm_apply_inv_self {α : Type*} (a : Equiv.Perm α) (u : α) :
-    a (a⁻¹ u) = u := by
-  rw [Equiv.Perm.inv_def]
-  exact a.apply_symm_apply u
 
 private theorem zero_of_isSemilinear {K : Type*} [Field K] {σ : RingAut K}
     {a : Equiv.Perm (Fin 2 → K)} (ha : IsSemilinear σ a) : a 0 = 0 := by
@@ -106,32 +105,6 @@ private theorem exists_comb_of_det_ne_zero {K : Type*} [Field K] {v₁ v₂ : Fi
     linear_combination (-(w 0)) * hD
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Fin.mk_one]
     linear_combination (-(w 1)) * hD
-
-private theorem exists_smul_of_det_eq_zero {K : Type*} [Field K] {v₁ v₂ : Fin 2 → K}
-    (hv₁ : v₁ ≠ 0) (hd : v₁ 0 * v₂ 1 - v₁ 1 * v₂ 0 = 0) : ∃ c : K, v₂ = c • v₁ := by
-  by_cases h0 : v₁ 0 = 0
-  · have h1 : v₁ 1 ≠ 0 := by
-      intro h1
-      apply hv₁
-      funext i
-      fin_cases i <;> simp [h0, h1]
-    have hv20 : v₂ 0 = 0 := by
-      rw [h0, zero_mul, zero_sub, neg_eq_zero] at hd
-      exact (mul_eq_zero.mp hd).resolve_left h1
-    refine ⟨v₂ 1 / v₁ 1, ?_⟩
-    funext i
-    fin_cases i
-    · simp [h0, hv20]
-    · simp only [Pi.smul_apply, smul_eq_mul, Fin.mk_one]
-      rw [div_mul_cancel₀ (v₂ 1) h1]
-  · refine ⟨v₂ 0 / v₁ 0, ?_⟩
-    funext i
-    fin_cases i
-    · simp only [Pi.smul_apply, smul_eq_mul, Fin.zero_eta]
-      rw [div_mul_cancel₀ (v₂ 0) h0]
-    · simp only [Pi.smul_apply, smul_eq_mul, Fin.mk_one]
-      rw [div_mul_eq_mul_div, eq_div_iff h0]
-      linear_combination hd
 
 private theorem scalar_of_two_eigenvectors {K : Type*} [Field K] [CharP K 2]
     {g : Equiv.Perm (Fin 2 → K)} (hg : IsSemilinear (1 : RingAut K) g) {k : ℕ} {c : K}
@@ -281,30 +254,6 @@ private def linPerms (K : Type*) [Field K] : Subgroup (Equiv.Perm (Fin 2 → K))
     rwa [mul_one] at h
   inv_mem' := fun {a} ha => isSemilinear_inv ha
 
-private theorem isCyclic_ringAut (K : Type*) [Field K] [Finite K] : IsCyclic (RingAut K) := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hpchar, n, hp, _hcard⟩ := FiniteField.card' K
-  let : Fact p.Prime := ⟨hp⟩
-  let : CharP K p := hpchar
-  let : Algebra (ZMod p) K := ZMod.algebra K p
-  let e : RingAut K ≃* (K ≃ₐ[ZMod p] K) := {
-    toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
-        intro x
-        have h :
-            (sigma.toRingHom.comp (algebraMap (ZMod p) K) : ZMod p →+* K) =
-              algebraMap (ZMod p) K := RingHom.ext_zmod _ _
-        exact DFunLike.congr_fun h x)
-    invFun := fun sigma => sigma.toRingEquiv
-    left_inv := by intro sigma; ext x; rfl
-    right_inv := by intro sigma; ext x; rfl
-    map_mul' := by intro sigma tau; ext x; rfl }
-  exact e.isCyclic.mpr inferInstance
-
-private theorem finite_ringAut (K : Type*) [Field K] [Finite K] : Finite (RingAut K) :=
-  Finite.of_injective (fun _σ : RingAut K => (_σ : K → K))
-    (fun _σ _τ h => RingEquiv.ext (fun x => congrFun h x))
-
 theorem exists_invariant_line {K : Type*} [Field K] [Finite K] [CharP K 2]
     (hdesc : ∀ (σ : RingAut K) (Φ : Equiv.Perm (Fin 2 → K)), IsSemilinear σ Φ →
       (∃ c : K, ∀ v, (Φ ^ orderOf σ) v = c • v) → ∃ v : Fin 2 → K, v ≠ 0 ∧ ∃ μ : K, Φ v = μ • v)
@@ -340,7 +289,7 @@ theorem exists_invariant_line {K : Type*} [Field K] [Finite K] [CharP K 2]
         _ = h (μ₁ • v₀) := by rw [h1]
         _ = σ μ₁ • h v₀ := hσ.2 μ₁ v₀
     by_cases hdet : v₀ 0 * (h v₀) 1 - v₀ 1 * (h v₀) 0 = 0
-    · exact exists_smul_of_det_eq_zero hv₀ hdet
+    · exact RankThree.GF2n.Smith81.D2.exists_smul_of_det_zero hv₀ hdet
     · exfalso
       obtain ⟨d, hd⟩ := scalar_of_two_eigenvectors (hGlin g₀ hg₀G) hk₀ hv₀ hhv hμ₀ hgh hdet
       exact hg₀ ⟨d, hd⟩

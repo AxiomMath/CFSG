@@ -99,7 +99,7 @@ theorem Balanced.card_diff (h : Balanced X R A C) :
     rw [hT]
     exact Set.ncard_empty _
   · right
-    obtain ⟨D₀, hD₀⟩ := Set.nonempty_iff_ne_empty.mpr hT
+    obtain ⟨D₀, hD₀⟩ := Set.ne_empty_iff_nonempty.mp hT
     have hsub : orbR R D₀ ⊆ MulAction.orbit X C \ {C, A} := h.orbR_subset hD₀
     have hr4 : 4 ≤ 2 ^ finrank (ZMod 2) C := by
       calc 4 = 2 ^ 2 := by norm_num

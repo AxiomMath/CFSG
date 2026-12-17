@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Seitz77CaseB45Data
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Wr
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -633,15 +634,11 @@ theorem mem_iff_mask (L : Labels I U lab ladd) {R : Subgroup (Wr Q)} (hSS : Wr.s
     have := R.mul_mem hR hmem
     simpa using this
 
-theorem allBelow_iff {n : ℕ} {f : ℕ → Bool} :
-    CFSG.PSL3Four.Native.allBelow n f = true ↔ ∀ k < n, f k = true := by
-  simp [CFSG.PSL3Four.Native.allBelow]
-
 theorem admM_true (L : Labels I U lab ladd) {R : Subgroup (Wr Q)} (hsw : (Wr.swap : Wr Q) ∈ R)
     {m : ℕ} (hm : ∀ p q, p < 4 → q < 4 → (inM m p q = true ↔ LabelSet I lab R p q)) :
     admM ladd m = true := by
   unfold admM
-  simp only [Bool.and_eq_true, allBelow_iff, Bool.or_eq_true, Bool.not_eq_true']
+  simp only [Bool.and_eq_true, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true']
   refine ⟨?_, fun p hp q hq => ?_⟩
   · refine (hm 0 0 (by norm_num) (by norm_num)).2
       ⟨0, 0, by norm_num, by norm_num, L.zero, L.zero, ?_⟩
@@ -987,18 +984,6 @@ theorem ordStats_eq (L : List WEl) :
   simp only [List.filter_map, List.length_map]
   rfl
 
-theorem mem_center_equiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) (g : A) :
-    g ∈ center A ↔ f g ∈ center B := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h b
-    obtain ⟨a, rfl⟩ := f.surjective b
-    rw [← map_mul, ← map_mul, h a]
-  · intro h a
-    apply f.injective
-    rw [map_mul, map_mul]
-    exact h (f a)
-
 theorem fb6_sound (L : Labels I U lab ladd) (h : fb6Check mt lab ladd = true)
     {R : Subgroup (Wr Q)} (hRT : R ≤ Wr.sub T) (hSS : Wr.ss U ≤ R) (hsw : (Wr.swap : Wr Q) ∈ R)
     {x : Wr Q} (hxR : x ∈ R) (hxe : x.e = false) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
@@ -1059,7 +1044,7 @@ theorem fb6_sound (L : Labels I U lab ladd) (h : fb6Check mt lab ladd = true)
     exact Nat.card_congr f.toEquiv
   have e3 : zOf mt (cenList mt lab m a b) = zOf mt (tauList lab m) := by
     rw [← hC.natCard_center, ← hT.natCard_center]
-    exact Nat.card_congr (Equiv.subtypeEquiv f.toEquiv fun g => mem_center_equiv f g)
+    exact Nat.card_congr (Equiv.subtypeEquiv f.toEquiv fun g => mem_center_equiv_iff f g)
   have e2 : ordStats mt (cenList mt lab m a b) = ordStats mt (tauList lab m) := by
     rw [ordStats_eq, ordStats_eq]
     apply List.map_congr_left

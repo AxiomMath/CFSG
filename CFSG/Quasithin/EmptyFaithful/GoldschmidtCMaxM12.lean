@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxMBound
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxM12Lat
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporM12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,17 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
   CFSG.QuasithinUnique.Vol2Native.L239 CFSG.QuasithinUnique.Vol2Native.L239.M12Pairs
 
 namespace GoldCMax
-
-theorem eq_of_mem_zpowers_orderOf_two {G : Type*} [Group G] {z x : G} (hz : orderOf z = 2)
-    (hx : x ∈ Subgroup.zpowers z) (hx1 : x ≠ 1) : x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h := zpow_mod_orderOf z k
-  rw [hz, Nat.cast_ofNat] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · rw [h0, zpow_zero] at h
-    exact absurd h.symm hx1
-  · rw [h1, zpow_one] at h
-    exact h.symm
 
 theorem normalizer_zpowers_le_centralizer {G : Type*} [Group G] {z : G} (hz : orderOf z = 2) :
     Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) ≤
@@ -35,7 +28,7 @@ theorem normalizer_zpowers_le_centralizer {G : Type*} [Group G] {z : G} (hz : or
     have : z = 1 := by simpa using h
     rw [this, orderOf_one] at hz
     omega
-  have h := eq_of_mem_zpowers_orderOf_two hz hzA hne
+  have h := eq_of_mem_zpowers_of_ne_one hz hzA hne
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc g * z = g * z * g⁻¹ * g := by group
     _ = z * g := by rw [h]
@@ -51,7 +44,7 @@ theorem m12_sylow_data :
   obtain ⟨S₀, hS₀⟩ := subgroupOfList_exists S0X h1 hmul
   have hS₀card : Nat.card ↥S₀ = 64 := by rw [card_of_list hnd hS₀, hlen]
   have hS₀2 : IsPGroup 2 S₀ := fun g => ⟨6, Subtype.ext (hpow _ ((hS₀ _).1 g.2))⟩
-  have hXcard : Nat.card X12 = 95040 := CFSG.Sporadic.Schreier.m12_card
+  have hXcard : Nat.card X12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
   have hS₀i : ¬ 2 ∣ S₀.index := by
     have h := Subgroup.card_mul_index S₀
     rw [hS₀card, hXcard] at h
@@ -83,7 +76,7 @@ theorem m12_sylow_data :
   refine ⟨S₀, z, hS₀2, hS₀i, hz2, hcen, ?_⟩
   have hle : Subgroup.centralizer ({z} : Set X12) ≤
       Subgroup.normalizer ((canonZ S₀ : Subgroup X12) : Set X12) := by
-    rw [hcen, ← centralizer_zpowers_eq]
+    rw [hcen, ← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hge : Subgroup.normalizer ((canonZ S₀ : Subgroup X12) : Set X12) ≤
       Subgroup.centralizer ({z} : Set X12) := by
@@ -104,7 +97,7 @@ theorem centMaxProp_m12 :
     exact Subgroup.mem_centralizer_iff.mp hz.2 s hs
   have hne : Subgroup.centralizer ({z} : Set X12) ≠ ⊤ := by
     intro h
-    rw [h, Subgroup.card_top, CFSG.Sporadic.Schreier.m12_card] at hcard
+    rw [h, Subgroup.card_top, CFSG.Sporadic.Mathieu.card_M12] at hcard
     omega
   refine centMaxProp_of_data hS₀2 hS₀i hz2 hcen ?_
   exact isMaxSubgroupIn_of_overgroup_bound (B := 192) hne hcard.ge fun Y hY =>

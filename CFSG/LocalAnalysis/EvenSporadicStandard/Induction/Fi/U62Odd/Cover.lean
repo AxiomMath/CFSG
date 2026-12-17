@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.CentralExt.GriessClassical
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.MultSporadicFi
 public import CFSG.Sporadic.Catalog.Finiteness
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableComplete
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 

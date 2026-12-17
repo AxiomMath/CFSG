@@ -13,8 +13,6 @@ open CFSG.SmithD6 CFSG.KC.KeyTree CFSG.KD.SmithD6 CFSG.KD.SmithD6Stab CFSG.KD.Sm
   CFSG.KD.SmithD6ST CFSG.KD.SmithD6Ea CFSG.KD.SmithD6Reps CertificateChecks.SmithD6Stab
   CertificateChecks.SmithD6Nc CertificateChecks.SmithD6Trees
 
-theorem tvCols_eqP (k : Nat) : tvCols k = tvColsP (linePair k) := rfl
-
 theorem eaF4_facts : JEA.eaQ.length = 1578 ∧
     (∀ k ∈ JEA.eaQ, lineTree.memB k = true ∧ eaInK k = true) ∧ (JEA.eaQ.map eaF).Nodup := by
   have h := f4_ok
@@ -68,7 +66,7 @@ theorem eaQ_cover : ∀ p ∈ ea7I, ∃ k ∈ JEA.eaQ, lineTree.memB k = true �
 omit hL hI in
 theorem ea7Restr_eq (p : Nat) : ea7Restr p = eaRestr (pairK J.lineKeysC.flatten[p]!) := by
   unfold ea7Restr eaRestr
-  rw [tvCols_eqP, linePair_eq hK]
+  rw [SmithD6Reps.tvCols_eq, linePair_eq hK]
 
 theorem ea7ChkF4_of_pinned : ea7ChkF4 = true := by
   obtain ⟨-, hall, hnd⟩ := eaF4_facts
@@ -119,11 +117,11 @@ theorem ea7F3_of_pinned (hwt : ∀ j (hj : j < J.wtC.flatten.length), wt j = J.w
     have := wt_facts.2.1
     omega
   refine ⟨v, hvlt, ?_, ?_, JEA.eaF3[j].getD 1 0, by simpa using hc, ?_⟩
-  · rw [hw, tvCols_eqP, linePair_zero hK]
+  · rw [hw, SmithD6Reps.tvCols_eq, linePair_zero hK]
     exact h0
-  · rw [hw, tvCols_eqP, linePair_31899 hK]
+  · rw [hw, SmithD6Reps.tvCols_eq, linePair_31899 hK]
     exact h31
-  · rw [hw, tvCols_eqP, linePair_posK hK hm]
+  · rw [hw, SmithD6Reps.tvCols_eq, linePair_posK hK hm]
     exact hT
 
 theorem ea7OddA_of_pinned : ea7I.length = 1578 ∧

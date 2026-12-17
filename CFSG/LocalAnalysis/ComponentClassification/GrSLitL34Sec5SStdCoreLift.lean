@@ -16,30 +16,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem map_centralizer_subtype {J : Subgroup G} {a : G} (haJ : a ∈ J) :
-    (centralizer ({⟨a, haJ⟩} : Set ↥J)).map J.subtype =
-      J ⊓ centralizer ({a} : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨j, hj, rfl⟩ := Subgroup.mem_map.mp hx
-    refine Subgroup.mem_inf.mpr ⟨j.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    rw [Set.mem_singleton_iff] at hb
-    rw [hb]
-    exact congrArg Subtype.val
-      (Subgroup.mem_centralizer_iff.mp hj (⟨a, haJ⟩ : ↥J) rfl)
-  · intro hx
-    obtain ⟨hxJ, hxC⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxJ⟩, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    rw [Set.mem_singleton_iff] at hb
-    rw [hb]
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC a rfl)
-
 private theorem lift_setup {J : Subgroup G} (hZ : Odd (Nat.card (center ↥J)))
     {a : G} (haJ : a ∈ J) (ha : orderOf a = 2)
     {L : Subgroup (↥J ⧸ center ↥J)}
@@ -75,7 +51,7 @@ private theorem lift_setup {J : Subgroup G} (hZ : Odd (Nat.card (center ↥J)))
     simpa [π, ā] using h
   have hCj : Cj.map J.subtype = J ⊓ centralizer ({a} : Set G) := by
     rw [hCj_def]
-    exact map_centralizer_subtype haJ
+    exact RankThree.PartOne.KFU.map_centralizer_subtype haJ
   let C1 : Subgroup ↥J := ⁅Cj, Cj⁆
   have hC1map : C1.map π = L := by
     change ⁅Cj, Cj⁆.map π = L

@@ -9,6 +9,8 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -19,28 +21,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Step1919NarrowRank
 
 variable {X : Type} [Group X]
-
-theorem card_sup_zpowers_of_orderOf [Finite X] (Y : Subgroup X) {y : X} (hy : orderOf y = 3)
-    (hyY : y ∉ Y) (hcomm : ∀ z ∈ Y, z * y = y * z) :
-    Nat.card (Y ⊔ Subgroup.zpowers y : Subgroup X) = Nat.card Y * 3 := by
-  have hYN : Y ≤ Subgroup.normalizer (Subgroup.zpowers y : Set X) := fun z hz =>
-    Sec12.mem_normalizer_zpowers_of_commute (hcomm z hz)
-  have h1 := Sec6.card_sup_mul_card_inf hYN
-  have hinf : Y ⊓ Subgroup.zpowers y = ⊥ := by
-    have hdvd : Nat.card (Y ⊓ Subgroup.zpowers y : Subgroup X) ∣ 3 := by
-      rw [← hy, ← Nat.card_zpowers]
-      exact Subgroup.card_dvd_of_le inf_le_right
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact Subgroup.card_eq_one.mp h
-    · exfalso
-      have heq : Y ⊓ Subgroup.zpowers y = Subgroup.zpowers y :=
-        Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, Nat.card_zpowers, hy])
-      have hy' : y ∈ Y ⊓ Subgroup.zpowers y := by
-        rw [heq]
-        exact Subgroup.mem_zpowers y
-      exact hyY hy'.1
-  rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hy] at h1
-  exact h1
 
 theorem orderOf_eq_three {y : X} {Y : Subgroup X} (hy3 : y ^ 3 = 1) (hyY : y ∉ Y) :
     orderOf y = 3 :=
@@ -91,11 +71,11 @@ theorem four_le_localRank_of_chain {M : Subgroup G} (hQ : CFSG.Open.pCoreOf 2 M 
         hc24))) (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
           hc34))
   have hV₂c : Nat.card V₂ = 9 := by
-    rw [hV₂, card_sup_zpowers_of_orderOf V₁ (orderOf_eq_three h₂ hn₂) hn₂ (hcen hV₁v₂), hV₁c]
+    rw [hV₂, Sec20.Res7.card_sup_zpowers V₁ (orderOf_eq_three h₂ hn₂) hn₂ (hcen hV₁v₂), hV₁c]
   have hV₃c : Nat.card V₃ = 27 := by
-    rw [hV₃, card_sup_zpowers_of_orderOf V₂ (orderOf_eq_three h₃ hn₃) hn₃ (hcen hV₂v₃), hV₂c]
+    rw [hV₃, Sec20.Res7.card_sup_zpowers V₂ (orderOf_eq_three h₃ hn₃) hn₃ (hcen hV₂v₃), hV₂c]
   have hVc : Nat.card V = 81 := by
-    rw [hV, card_sup_zpowers_of_orderOf V₃ (orderOf_eq_three h₄ hn₄) hn₄ (hcen hV₃v₄), hV₃c]
+    rw [hV, Sec20.Res7.card_sup_zpowers V₃ (orderOf_eq_three h₄ hn₄) hn₄ (hcen hV₃v₄), hV₃c]
   set S : Set (M ⧸ CFSG.pCore 2 M) := {v₁, v₂, v₃, v₄} with hS
   have hSc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a := by
     intro a ha b hb

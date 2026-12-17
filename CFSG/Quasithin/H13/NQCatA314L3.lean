@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatA314L35Sub
 public import CFSG.Quasithin.H13.NQCatA314SL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem nonempty_equiv_sl35 {X : Type} [Group X] (hX : IsPSL 3 5 1 X ∨ IsSL3 5
     obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_five K (by rw [hK, pow_one])
     let e₂ : ProjectiveSpecialLinearGroup (Fin 3) (ZMod 5) ≃*
         SpecialLinearGroup (Fin 3) (ZMod 5) :=
-      (QuotientGroup.quotientMulEquivOfEq center_sl35).trans QuotientGroup.quotientBot
+      (QuotientGroup.quotientMulEquivOfEq center_specialLinear_three_zmod_five_eq_bot).trans QuotientGroup.quotientBot
     exact ⟨e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
       ((projectiveSpecialLinearGroupCongr (Fin 3) σ).trans e₂))⟩
   · obtain ⟨K, _, _, hK, ⟨e₀⟩⟩ := hQ
@@ -39,7 +40,7 @@ theorem desc_l3five (G : Type) [Group G] [Finite G] (L T B : Subgroup G)
     norm_num
   have hBc : Nat.card B = 3000 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-    rw [Nat.card_congr eQ.toEquiv, card_sl25, hVc] at h1
+    rw [Nat.card_congr eQ.toEquiv, card_sl2_five, hVc] at h1
     exact h1
   let g : ↥B →* SpecialLinearGroup (Fin 3) (ZMod 5) := φ.toMonoidHom.comp (Subgroup.inclusion hBL)
   have hg : Function.Injective g := φ.injective.comp (Subgroup.inclusion_injective hBL)

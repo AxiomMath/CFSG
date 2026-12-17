@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec53Hyp
 public import CFSG.RankThree.GF2n.Tim77.Sec51Basic
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,13 +30,13 @@ theorem sec53n_pair [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar 
   have hTI : IsTI (conjSubgroup a Abar) := isTI_conjSubgroup hS.ti_Ab a
   have hle : Section3.Abar0 A Abar ≤ normalizer (conjSubgroup a Abar : Set G) := by
     intro e he
-    obtain ⟨u, hu, hu1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hS.Lb_ne_bot
+    obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_ne_bot hS.Lb_ne_bot
     have hmemC : a * u * a⁻¹ ∈ conjSubgroup a Abar :=
       (mem_conjSubgroup_conj_t77 a u Abar).2 (hS.Lb_le hu)
     have hmem0 : a * u * a⁻¹ ∈ conjSubgroup a (Section3.Abar0 A Abar) :=
       (mem_conjSubgroup_conj_t77 a u _).2 hu
     exact mem_normalizer_of_commute_of_isTI hTI hmemC
-      (fun e1 => hu1 ((conj_eq_one_iff_t77 a u).1 e1)) (hcomm0 e he _ hmem0)
+      (fun e1 => hu1 ((conj_eq_one_iff' a u).1 e1)) (hcomm0 e he _ hmem0)
   have hne : Abar ⊓ normalizer (conjSubgroup a Abar : Set G) ≠ Abar := by
     intro heq
     apply hnc
@@ -96,20 +101,6 @@ theorem sec53n_dih [Finite G] {Abar L L' M' : Subgroup G} {a : G} (ha2 : a * a =
     Subgroup.mul_mem _ (P.A_le_normalizer_M hx) (sec51_swap_M ha2 P)
   exact ⟨(x * a) ^ ((orderOf (x * (a * x * a)) + 1) / 2), (x * a) ^ orderOf (x * (a * x * a)),
     Subgroup.pow_mem _ hrM _, hz2, hza, hzx, hg⟩
-
-theorem sec53n_two_ne_one [Finite G] {D : Subgroup G} (h : 2 < Nat.card D) :
-    ∃ d₁ ∈ D, ∃ d₂ ∈ D, d₁ ≠ 1 ∧ d₂ ≠ 1 ∧ d₁ ≠ d₂ := by
-  have : Fintype D := Fintype.ofFinite D
-  rw [Nat.card_eq_fintype_card] at h
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp h
-  by_cases ha : (a : G) = 1
-  · have hb : (b : G) ≠ 1 := fun hb => hab (Subtype.ext (ha.trans hb.symm))
-    have hc : (c : G) ≠ 1 := fun hc => hac (Subtype.ext (ha.trans hc.symm))
-    exact ⟨(b : G), b.2, (c : G), c.2, hb, hc, fun e => hbc (Subtype.ext e)⟩
-  · by_cases hb : (b : G) = 1
-    · have hc : (c : G) ≠ 1 := fun hc => hbc (Subtype.ext (hb.trans hc.symm))
-      exact ⟨(a : G), a.2, (c : G), c.2, ha, hc, fun e => hac (Subtype.ext e)⟩
-    · exact ⟨(a : G), a.2, (b : G), b.2, ha, hb, fun e => hab (Subtype.ext e)⟩
 
 theorem sec53n_card_le_sq_fixed [Finite G] {V : Subgroup G} {a : G}
     (ha2 : a * a = 1) (hc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hsq : ∀ x ∈ V, x * x = 1)
@@ -208,7 +199,7 @@ theorem sec53n_F1 [Finite G] {A Ab L Lb M Z : Subgroup G} (S : Prop24Setup A Ab 
   let χ : ↥Lb →* ↥L := MonoidHom.mk'
     (fun n : ↥Lb => (⟨t * (n : G) * t⁻¹ * (n : G)⁻¹, S.commutator_mem_L ht n.2⟩ : ↥L))
     (fun n m => Subtype.ext
-      (sec53_commutator_mul_right (S.comm_L_Lb (S.commutator_mem_L ht m.2) n.2).symm))
+      (comm_mul_of_comm (S.comm_L_Lb (S.commutator_mem_L ht m.2) n.2).symm))
   have hinj : Function.Injective χ := S.commutator_injective ht htL
   have hχsurj : Function.Surjective χ :=
     (Function.Injective.bijective_of_nat_card_le hinj S.card_Lb_eq.ge).2
@@ -361,16 +352,16 @@ theorem sec53n_heart [Finite G] {A Abar S₀ B Z F₁ L' M₁ : Subgroup G}
     rw [← hg]
     intro e
     apply hx1
-    exact (conj_eq_one_iff_t77 g⁻¹ x).1 (by rwa [inv_inv])
+    exact (conj_eq_one_iff' g⁻¹ x).1 (by rwa [inv_inv])
   have haV : a ∈ normalizer (conjSubgroup g⁻¹ Abar : Set G) := by
     refine mem_normalizer_of_commute_of_isTI hVTI hcV hc1 ?_
     calc a * (z * a) = (a * z) * a := by group
       _ = (z * a) * a := by rw [hza]
   have haM : a ∈ normalizer (M₁ : Set G) := sec51_swap_M ha2 P
   have haVM : a ∈ normalizer ((conjSubgroup g⁻¹ Abar ⊓ M₁ : Subgroup G) : Set G) :=
-    mem_normalizer_inf haV haM
+    ABGLocalTools.mem_normalizer_inf haV haM
   have hV0 : conjSubgroup g⁻¹ Abar ⊓ M₁ = conjSubgroup g⁻¹ (Section3.Abar0 A Abar) := by
-    have h1 : conjSubgroup g⁻¹ M₁ = M₁ := conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hgM)
+    have h1 : conjSubgroup g⁻¹ M₁ = M₁ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hgM)
     calc conjSubgroup g⁻¹ Abar ⊓ M₁ = conjSubgroup g⁻¹ Abar ⊓ conjSubgroup g⁻¹ M₁ := by
           rw [h1]
       _ = conjSubgroup g⁻¹ (Abar ⊓ M₁) := (conjSubgroup_inf _ _ _).symm
@@ -391,7 +382,7 @@ theorem sec53n_heart [Finite G] {A Abar S₀ B Z F₁ L' M₁ : Subgroup G}
     (fun x hx => by
       have := (Subgroup.mem_normalizer_iff.mp haVM x).mp hx
       rwa [hai] at this)
-    (by rw [hV0, card_conjSubgroup, hS.card_Lb_eq]; exact h8)
+    (by rw [hV0, Stroth80.natCard_conjSubgroup, hS.card_Lb_eq]; exact h8)
   have hu0 : u ∈ Section3.Abar0 A Abar := hFle huF
   have hu2 : u * u = 1 := P.sq_A (hS.Lb_le hu0)
   have hTru : Sec51Tr A Z u :=
@@ -410,19 +401,6 @@ theorem sec53n_heart [Finite G] {A Abar S₀ B Z F₁ L' M₁ : Subgroup G}
   have hVA := sec51_comm_of_le_normalizer hVel hVTI (sec51_conj_of_conj hVconj) hAN
   intro w hw
   exact hVA _ hcV w hw
-
-theorem sec53n_mem_normalizer_of_comm {A : Subgroup G} {c : G}
-    (hc : ∀ w ∈ A, c * w = w * c) : c ∈ normalizer (A : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨fun hw => ?_, fun hw => ?_⟩
-  · have e : c * w * c⁻¹ = w := by rw [hc w hw]; group
-    rw [e]
-    exact hw
-  · have e : w = c * w * c⁻¹ := by
-      calc w = c⁻¹ * ((c * w * c⁻¹) * c) := by group
-        _ = c⁻¹ * (c * (c * w * c⁻¹)) := by rw [← hc _ hw]
-        _ = c * w * c⁻¹ := by group
-    rw [e]
-    exact hw
 
 theorem sec53_nonelem [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B)
     (hq : Section3.q A Abar = 2) {a : G}
@@ -454,12 +432,12 @@ theorem sec53_nonelem [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Aba
         rw [hai]
         exact haZ x hx }
   obtain ⟨x, hxA, hxL⟩ : ∃ x ∈ Abar, x ∉ Section3.Abar0 A Abar :=
-    _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hS.Lb_le hS.Lb_ne)
+    _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hS.Lb_le hS.Lb_ne)
   have hx1 : x ≠ 1 := fun e => hxL (e ▸ Subgroup.one_mem _)
   obtain ⟨g, z, hgM, -, hza, hzx, hg⟩ := sec53n_dih ha2 P hxA hxL
   have hcen := sec53n_heart h ha2 P hZ hTra hFle hFi hFc h8 hxA hxL hgM hza hg
   have hzc : z = (z * a) * a := by rw [mul_assoc, ha2, mul_one]
-  have hcN : z * a ∈ normalizer (A : Set G) := sec53n_mem_normalizer_of_comm hcen
+  have hcN : z * a ∈ normalizer (A : Set G) := normalizer_of_commute hcen
   refine ⟨z, ?_, ?_, ?_⟩
   · rw [hzc]
     exact Subgroup.mul_mem _ hcN haN

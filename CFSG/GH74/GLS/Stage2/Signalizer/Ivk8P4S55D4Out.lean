@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55G2TM
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55G2NT
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -232,7 +233,7 @@ theorem outerFalse_d4_large {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : 3 
     have h : η ∈ Subgroup.zpowers φ := hφtop ▸ Subgroup.mem_top η
     rwa [← mem_powers_iff_mem_zpowers] at h
   have hφpow : ∀ (n : ℕ) (x : K), (φ ^ n) x = x ^ (p ^ n) :=
-    fun n x => ringAut_pow_apply_of_frobenius hφ n x
+    fun n x => pow_apply_eq_pow_of_frobenius hφ n x
   set τ₀ := φ ^ (3 * e) with hτ₀def
   have hτ₀ord : orderOf τ₀ = p := by
     rw [hτ₀def, orderOf_pow' _ (by omega), hφord, he]

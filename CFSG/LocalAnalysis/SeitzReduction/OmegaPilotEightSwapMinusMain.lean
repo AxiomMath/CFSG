@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFourMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBounds
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -31,7 +32,7 @@ theorem false_of_swapRow_omega_minus_four (hset : SeitzSetting G L) {f : ℕ}
         (modelToG e (minusPairPerp (K := K) (by norm_num) b c k)) .swap)
     (hP : SwapPairExclusion
       (matrixProjectiveDerived (coordinateQuadMinus 4 K (by norm_num) b c))) : False := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact false_of_swapRow_omega_minus_four_of_gen hset hKc hq hirr e ht hKt hrow
     (minusFourSwapGenInput_holds hq hirr) hP

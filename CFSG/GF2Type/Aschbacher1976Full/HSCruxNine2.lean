@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxNine
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxInterfaces
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -53,16 +54,6 @@ theorem mem_nineSet_of_mem_nineL {s : Perm (Fin 6)} (hs : s ∈ nineL) : s ∈ n
   · exact mem_nineSet_of 1 2 4 5 (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide)
 
-theorem eq_one_of_pow_three {Q : Type} [Group Q] {w : Q} (h3 : w ^ 3 = 1) {k : ℕ}
-    (hk : w ^ 2 ^ k = 1) : w = 1 := by
-  have h1 : orderOf w ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2 : orderOf w ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hg : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right k (by norm_num)
-  have h4 : orderOf w ∣ 1 := by
-    have := Nat.dvd_gcd h1 h2
-    rwa [hg] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)
-
 @[expose] def E9sub : Subgroup (Perm (Fin 6)) where
   carrier := {e | e ∈ E9l}
   mul_mem' := fun {a b} ha hb => E9_mul a ha b hb
@@ -108,7 +99,7 @@ theorem main_of_nine {Q : Type} [Group Q] (ι : Q →* Perm (Fin 6)) (hι : Func
       have hk' : (u * v⁻¹) ^ 2 ^ k = 1 := by
         have := congrArg Subtype.val hk
         simpa using this
-      exact mul_inv_eq_one.1 (eq_one_of_pow_three h3 hk')
+      exact mul_inv_eq_one.1 (eq_one_of_pow_three_of_pow_two_pow h3 hk')
     refine ⟨?_, ?_, ?_⟩
     ·
       intro x hx

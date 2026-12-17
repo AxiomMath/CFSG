@@ -3,28 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.HeringKS12LiftN
 public import CFSG.RankThree.PartTwo.KFacts.HeringKS12Cases
 public import CFSG.RankThree.Asc83Table.E9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.RankThree.PartTwo.KFacts
-
-theorem mulEquiv_mem_normalizer_map_iff {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (H : Subgroup G) (g : G) :
-    e g ∈ Subgroup.normalizer ((H.map e.toMonoidHom : Subgroup G') : Set G') ↔
-      g ∈ Subgroup.normalizer (H : Set G) := by
-  have key : ∀ k : G, e k ∈ H.map e.toMonoidHom ↔ k ∈ H := fun k => by
-    rw [Subgroup.mem_map_equiv]
-    simp
-  have conj : ∀ n : G, e g * e n * (e g)⁻¹ = e (g * n * g⁻¹) := fun n => by simp
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h n
-    have := h (e n)
-    rwa [conj, key, key] at this
-  · intro h n'
-    obtain ⟨n, rfl⟩ := e.surjective n'
-    rw [conj, key, key]
-    exact h n
 
 @[expose] def KS12Config (Q : Type*) [Group Q] : Prop :=
   ∃ (x y g h : Q) (T : Subgroup Q), x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ x * y = y * x ∧
@@ -66,7 +49,7 @@ theorem KS12Config.of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ :=
     ks12_transport e hx3 hy3 hxy h9 hgx hgy hhy hT2 hT1
   exact ⟨e x, e y, e g, e h, T.map e.toMonoidHom, a1, a2, a3, a4, a5, a6, a7, a8, a9,
-    (mulEquiv_mem_normalizer_map_iff e T x).mpr hxT⟩
+    (mem_normalizer_map_iff e T x).mpr hxT⟩
 
 theorem KS12ConfigN.of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q')
     (hQ : KS12ConfigN Q) : KS12ConfigN Q' := by
@@ -74,8 +57,8 @@ theorem KS12ConfigN.of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* 
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ :=
     ks12_transport e hx3 hy3 hxy h9 hgx hgy hhy hT2 hT1
   exact ⟨e x, e y, e g, e h, T.map e.toMonoidHom, a1, a2, a3, a4, a5, a6, a7, a8, a9,
-    (mulEquiv_mem_normalizer_map_iff e T x).mpr hxT,
-    (mulEquiv_mem_normalizer_map_iff e T y).mpr hyT⟩
+    (mem_normalizer_map_iff e T x).mpr hxT,
+    (mem_normalizer_map_iff e T y).mpr hyT⟩
 
 theorem ks12_card_closure_pair {Q : Type*} [Group Q] {x y : Q} (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) (hxy : x * y = y * x) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hyx : y ≠ x)

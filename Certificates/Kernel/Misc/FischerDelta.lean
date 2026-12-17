@@ -17,8 +17,6 @@ open CFSG.Fischer CFSG.Fischer.Native CFSG.F4.Native CFSG.Sporadic.Th CFSG.Spora
 attribute [local irreducible] CFSG.F4.Native.uPts CFSG.F4.Native.uPos ptIdx uVec tvTabs perpTab
   deltaTab
 
-private theorem cube_one'' : ∀ c : F4, c ≠ 0 → c * c ^ 2 = 1 := by decide
-
 local notation "M" g => (((g : GU0) : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4)
 
 theorem uVec_smul_eq (g : GU0) (a : Fin 693) :
@@ -56,9 +54,7 @@ theorem isPolarAut_piGU (g : GU0) : IsPolarAut (piGU g) := by
       hermStd_smul_left, hermStd_smul_right, hermStd_mulVec, smul_smul]
     have : d * (c ^ 2 * hermStd (uVec b) (uVec a)) * c =
         d * (hermStd (uVec b) (uVec a) * (c * c ^ 2)) := by ring
-    rw [this, cube_one'' c hc, mul_one, ← smul_smul, ← smul_add, ptIdx_smul hd]
-
-private theorem pow6 : ∀ c : F4, c ≠ 0 → c ^ 6 = 1 := by decide
+    rw [this, Monster.B.Classical.Plane.cube_eq_one_of_ne_zero c hc, mul_one, ← smul_smul, ← smul_add, ptIdx_smul hd]
 
 private theorem omega_step (i : Fin 3) : ∀ x : F4, F4.ω * x = F4.ω ^ ((i + 1 : Fin 3) : ℕ) ↔
     x = F4.ω ^ (i : ℕ) := by
@@ -86,7 +82,7 @@ theorem delta_mem_hypRoot (i : Fin 3) (p : Fin 693) :
       show (3 : Fin 6) ≠ 0 by decide, show (4 : Fin 6) ≠ 0 by decide,
       show (5 : Fin 6) ≠ 0 by decide, ite_false, one_mul]
     linear_combination (F4.ω * uVec p 0 * uVec p 1 * uVec p 2 * uVec p 3 * uVec p 4 * uVec p 5) *
-      pow6 c hc
+      Fischer.unit_pow_six c hc
   change (weight _ = 2 ∨ (weight _ = 6 ∧ _ = _)) ↔ (weight _ = 2 ∨ (weight _ = 6 ∧ _ = _))
   rw [hw, hprod, omega_step]
 
@@ -121,18 +117,18 @@ theorem delta_true : deltaCertificate () = true := by
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨invOK_invT_of_rep (by norm_num) rD, ?_⟩, ?_⟩, root_step 0⟩, root_step 1⟩,
     root_step 2⟩
-  · rw [allIn_eq_true]
+  · rw [KS.PK.mth_allIn_iff]
     intro a _ ha
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     refine ⟨by rw [rD a ha]; exact idx_lt _ ha, ?_⟩
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro b _ hb
     rw [beq_iff_eq, ← delta_val ⟨a, ha⟩, ← delta_val ⟨b, hb⟩]
     apply Bool.eq_iff_iff.2
     rw [perpTab_spec, perpTab_spec (⟨a, ha⟩ : Fin 693) ⟨b, hb⟩, hA.map_perp]
-  · rw [allIn_eq_true]
+  · rw [KS.PK.mth_allIn_iff]
     intro p _ hp
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro q _ hq
     rw [beq_iff_eq]
     have h1 : ap tvTabs[p]! q = (tvP ⟨p, hp⟩ ⟨q, hq⟩).val := by

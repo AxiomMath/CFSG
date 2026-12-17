@@ -3,9 +3,7 @@ module
 
 public import CFSG.Monster.Existence.TwoPoint.Fi23S4Base
 
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4Comm
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4Cube
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4Conj
+import Certificates.Kernel.KDenseP.TwoPoint.Fi
 
 public section
 
@@ -21,7 +19,7 @@ theorem s4PowCheck_parts :
       wordLin fiWBeta * wordLin s4WGamma = wordLin s4WGamma * wordLin fiWBeta ∧
       wordLin s4WE8Gamma ^ 3 = 1 ∧ wordLin s4WAlphaGamma ^ 3 = 1 ∧
       wordLin s4WE8Gamma ≠ 1 ∧ wordLin s4WAlphaGamma ≠ 1 := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := s4PowCheck_ok
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := CertificateChecks.KernelKDenseP.TwoPoint.c6061
   rw [wordLin_append] at h1 h2
   rw [wordLin_append, wordLin_append] at h3 h4 h5
   refine ⟨h1, h2, h3, ?_, ?_, h6, h7⟩
@@ -40,7 +38,7 @@ theorem fiE_eight_mul_self :
 
 theorem s4_conj_gammaZero :
     fiMkW s4CGamma * tGriess * (fiMkW s4CGamma)⁻¹ = gammaZero := by
-  have h := (s4ConjCheck_parts s4ConjCheck_ok).1
+  have h := (s4ConjCheck_parts CertificateChecks.KernelKDenseP.TwoPoint.c6060).1
   have h' : fiMkW s4CGamma * tGriess = gammaZero * fiMkW s4CGamma := by
     rw [← fiMkW_fiRhoT]
     exact Subtype.ext h
@@ -55,7 +53,7 @@ theorem fiE_commute_gammaZero
   have hmem : i ∈ [0, 1, 2, 3, 4, 5, 6, 7, 9] := by
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     omega
-  have h := s4CommGenCheck_ok i hmem
+  have h := CertificateChecks.KernelKDenseP.TwoPoint.c6059 i hmem
   rw [wordLin_append, wordLin_append] at h
   exact Subtype.ext h
 
@@ -65,7 +63,7 @@ theorem fiBeta_commute_gammaZero :
 
 theorem isConj_fiBeta_mul_gammaZero :
     IsConj tGriess (fiBeta * gammaZero) := by
-  have h := (s4ConjCheck_parts s4ConjCheck_ok).2
+  have h := (s4ConjCheck_parts CertificateChecks.KernelKDenseP.TwoPoint.c6060).2
   have e : fiBeta * gammaZero = fiMkW s4WBetaGamma := (fiMkW_append s4WGamma fiWBeta).symm
   have h' : fiMkW s4CBetaGamma * tGriess = fiBeta * gammaZero * fiMkW s4CBetaGamma := by
     rw [e, ← fiMkW_fiRhoT]

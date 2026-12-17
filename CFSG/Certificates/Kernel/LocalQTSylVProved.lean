@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
 
 import CFSG.Certificates.Kernel.LocalQTTcKSound
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -13,35 +16,6 @@ namespace CFSG.KC.LQT.SV.Pf
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.LQT.TC CFSG.QuasithinUnique.Setup.X1
   CFSG.Monster.B.Co2.Native
-
-private theorem bIf_tt {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = true) : t = true := by
-  subst hc; exact h
-
-private theorem bIf_ff {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = false) : e = true := by
-  subst hc; exact h
-
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-private theorem lenTc_eq : ∀ L : List ℕ, lenTc L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenTc_eq L)
-
-private theorem arr_ext {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (hu : u.size = n) (hgt : CFSG.Monster.B.Co2.Rep n t g) (hgu : CFSG.Monster.B.Co2.Rep n u g) :
-    t = u := by
-  refine Array.ext (ht.trans hu.symm) fun i h1 h2 => ?_
-  have e := (hgt ⟨i, ht ▸ h1⟩).trans (hgu ⟨i, ht ▸ h1⟩).symm
-  rwa [getElem!_pos t i h1, getElem!_pos u i h2] at e
-
-private theorem size_unpack (n w P : ℕ) : (unpack n w P).size = n := by simp [unpack]
-
-private theorem size_compA (n : ℕ) (t u : Array ℕ) : (compA n t u).size = n := by simp [compA]
-
-private theorem size_idA (n : ℕ) : (idA n).size = n := by simp [idA]
 
 section Gens
 
@@ -144,7 +118,7 @@ private theorem cntWith_eq (w : ℕ) (E : ℕ → ℕ) (P : List ℕ) (a : ℕ) 
   | b :: L, c => by
     change strictN (Bool.rec (motive := fun _ => ℕ) c (Nat.succ c) (commP w (E a) (E b) P))
       (fun c => cntWithSV w E P a L c) = _
-    rw [strictN_eq', cntWith_eq w E P a L, List.countP_cons]
+    rw [PF.strictN_eqP, cntWith_eq w E P a L, List.countP_cons]
     cases commP w (E a) (E b) P <;> simp; omega
 
 private theorem cnt_eq (w : ℕ) (E : ℕ → ℕ) (P : List ℕ) : ∀ (L : List ℕ) (c : ℕ),
@@ -152,7 +126,7 @@ private theorem cnt_eq (w : ℕ) (E : ℕ → ℕ) (P : List ℕ) : ∀ (L : Lis
   | [], c => by simp [cntSV, cntP]
   | a :: L, c => by
     change strictN (cntWithSV w E P a L c) (fun c => cntSV w E P L c) = _
-    rw [strictN_eq', cnt_eq w E P L, cntWith_eq, cntP]
+    rw [PF.strictN_eqP, cnt_eq w E P L, cntWith_eq, cntP]
     omega
 
 private def OP (L : List ℕ) (R : ℕ → ℕ → Bool) : List (ℕ × ℕ) :=
@@ -212,12 +186,6 @@ private theorem length_OP {R : ℕ → ℕ → Bool} (hR : ∀ a b, R a b = R b 
 
 end Count
 
-private theorem blt_lt {a b : ℕ} (h : Nat.blt a b = true) : a < b := by rwa [Nat.blt_eq] at h
-
-private theorem bIf_cases {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp_all
-
 private theorem sort_inj {N : ℕ} {E IS SR : ℕ → ℕ} (hs : sortAllSV N E IS SR = true) :
     ∀ i < N, ∀ j < N, E i = E j → i = j := by
   unfold sortAllSV at hs
@@ -227,11 +195,11 @@ private theorem sort_inj {N : ℕ} {E IS SR : ℕ → ℕ} (hs : sortAllSV N E I
     have := h i hi
     rw [show Nat.add 0 i = i from Nat.zero_add i] at this
     unfold sortSV at this
-    rw [strictB_eq'] at this
+    rw [Raw.strictB_eq] at this
     obtain ⟨h1, h23⟩ := (bAnd_iff _ _).1 this
     obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h23
-    exact ⟨blt_lt h1, Nat.eq_of_beq_eq_true h2,
-      fun hi1 => blt_lt (bIf_tt h3 (by rw [Nat.blt_eq]; exact hi1))⟩
+    exact ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2,
+      fun hi1 => lt_of_blt (bIf_of h3 (by rw [Nat.blt_eq]; exact hi1))⟩
   have mono : ∀ a b, a < b → b < N → E (IS a) < E (IS b) := by
     intro a b hab hb
     induction b with
@@ -267,13 +235,9 @@ private theorem build_spec (F : Array (Array ℕ) → ℕ → Array (Array ℕ))
       hF m (by omega) _ hsz hval]
     refine ⟨by rw [Array.size_push, hsz], fun k hk => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-    · rw [push_get_lt (by rw [hsz]; exact hk)]
+    · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hsz]; exact hk)]
       exact hval k hk
-    · rw [push_get_eq hsz.symm]
-
-private theorem rp_unique {n w P : ℕ} {σ τ : Equiv.Perm (Fin n)}
-    (h1 : CFSG.KC.LQT.TCK.RP n w P σ) (h2 : CFSG.KC.LQT.TCK.RP n w P τ) : σ = τ :=
-  Equiv.ext fun x => Fin.ext ((h1 x).symm.trans (h2 x))
+    · rw [SporSch.RuOrbKS.push_atR hsz.symm]
 
 section Main
 
@@ -295,8 +259,8 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
   obtain ⟨hid, hh⟩ := (bAnd_iff _ _).1 hh
   obtain ⟨hgt, hh⟩ := (bAnd_iff _ _).1 hh
   obtain ⟨hng, hN⟩ := (bAnd_iff _ _).1 hh
-  rw [lenTc_eq, Nat.beq_eq] at hng
-  have hN0 : 0 < N := blt_lt hN
+  rw [SP.lenTc_eq, Nat.beq_eq] at hng
+  have hN0 : 0 < N := lt_of_blt hN
   have hlen : gens.length = G.length := by simpa using congrArg List.length hg
   have hgf := gens_facts G GI hgt
   have helt : ∀ k < N, eltSV n w N ng G E PT LT TB k = true := by
@@ -316,7 +280,7 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
     beta_reduce at this
     have e : Nat.add (Nat.mul (k / L) L) (k % L) = k := Nat.div_add_mod' k L
     rw [e] at this
-    exact bIf_tt this (by rw [Nat.blt_eq]; exact hk)
+    exact bIf_of this (by rw [Nat.blt_eq]; exact hk)
   have he0 : E 0 = pidn n w := by
     have h := helt 0 hN0
     unfold eltSV at h
@@ -328,14 +292,14 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
     have h := helt k hk
     unfold eltSV at h
     obtain ⟨h1, -⟩ := (bAnd_iff _ _).1 h
-    have h2 := bIf_ff h1 (by
+    have h2 := bIf_f h1 (by
       rw [Bool.eq_false_iff]
       exact fun h' => hk0 (Nat.eq_of_beq_eq_true h'))
-    rw [strictB_eq', strictB_eq'] at h2
+    rw [Raw.strictB_eq, Raw.strictB_eq] at h2
     obtain ⟨h3, h2⟩ := (bAnd_iff _ _).1 h2
     obtain ⟨h4, h5⟩ := (bAnd_iff _ _).1 h2
     rw [getTc_eq] at h5
-    exact ⟨blt_lt h3, blt_lt h4, Nat.eq_of_beq_eq_true h5⟩
+    exact ⟨lt_of_blt h3, lt_of_blt h4, Nat.eq_of_beq_eq_true h5⟩
   have het : ∀ k < N, ∀ j < ng, TB (k * ng + j) < N ∧
       pcomp n w (mask w) (E k) (G.getD j 0) = E (TB (k * ng + j)) := by
     intro k hk j hj
@@ -344,11 +308,11 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
     obtain ⟨-, h1⟩ := (bAnd_iff _ _).1 h
     have h2 := allBlk_spec h1 j hj
     beta_reduce at h2
-    rw [show Nat.add 0 j = j from Nat.zero_add j, strictB_eq'] at h2
+    rw [show Nat.add 0 j = j from Nat.zero_add j, Raw.strictB_eq] at h2
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
     have e : Nat.add (Nat.mul k ng) j = k * ng + j := rfl
     rw [e] at h3 h4
-    refine ⟨blt_lt h3, ?_⟩
+    refine ⟨lt_of_blt h3, ?_⟩
     rw [getTc_eq] at h4
     rcases bIf_cases h4 with ⟨hc1, -⟩ | ⟨-, hc2⟩
     · obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 hc1
@@ -357,7 +321,7 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
         rcases bIf_cases h5 with ⟨-, h9⟩ | ⟨h9, -⟩
         · exact absurd h9 (by simp)
         · exact fun e0 => by rw [e0] at h9; exact absurd h9 (by simp)
-      obtain ⟨-, -, hE⟩ := hek _ (blt_lt h3) ht0
+      obtain ⟨-, -, hE⟩ := hek _ (lt_of_blt h3) ht0
       rw [hE, Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8]
     · exact Nat.eq_of_beq_eq_true hc2
   have hgen : ∀ l < ng, n < 16777216 ∧ n + 1 < 2 ^ w ∧ ∃ σ, RP n w (G.getD l 0) σ := by
@@ -386,7 +350,7 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
         obtain ⟨hn1, -, τ, hτ⟩ := hgen _ hlk
         rw [hek']
         exact ⟨σ * τ, rp_pcomp (by omega) hσ hτ⟩
-  have hσ0 : ∀ σ, RP n w (E 0) σ → σ = 1 := fun σ hσ => rp_unique hσ (he0 ▸ rp_idn hid)
+  have hσ0 : ∀ σ, RP n w (E 0) σ → σ = 1 := fun σ hσ => TCP.rp_unique hσ (he0 ▸ rp_idn hid)
   have hB := build_spec (fun acc k => acc.push (if k = 0 then idA n else
       compA n acc[par.getD k 0]! (gens.getD (lab.getD k 0) (pId n)).1))
     (fun k => unpack n w (E k)) N (by
@@ -395,14 +359,14 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
       by_cases hm0 : m = 0
       · subst hm0
         rw [ite_eq_left rfl, he0]
-        exact arr_ext (size_idA n) (size_unpack n w _) rep_idA
+        exact Monster.B.Mathieu.eq_of_rep_of_size (Sporadic.FischerOddCore.SearchSpec.idA_size n) (SporSch.RuOrbKS.unpack_sizeR n w _) rep_idA
           (CFSG.KS.Raw.Orb.rep_unpack (rp_idn hid))
       · rw [ite_eq_right hm0]
         obtain ⟨hpk, hlk, hek'⟩ := hek m hm hm0
         rw [hp m hm, hl m hm, hval _ (by rw [hsz] at *; exact hpk), hgA _ hlk, hek']
         obtain ⟨σ, hσ⟩ := hperm _ (by omega : PT m < N)
         obtain ⟨hn1, -, τ, hτ⟩ := hgen _ hlk
-        exact arr_ext (size_compA n _ _) (size_unpack n w _)
+        exact Monster.B.Mathieu.eq_of_rep_of_size (Sporadic.FischerOddCore.SearchSpec.compA_size n _ _) (SporSch.RuOrbKS.unpack_sizeR n w _)
           (rep_compA (CFSG.KS.Raw.Orb.rep_unpack hσ) (CFSG.KS.Raw.Orb.rep_unpack hτ))
           (CFSG.KS.Raw.Orb.rep_unpack (rp_pcomp (by omega) hσ hτ))) N le_rfl
   have hAl : sylBuild n N gens par lab = (List.range N).foldl (fun acc k => acc.push
@@ -419,8 +383,8 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
       (2 ^ (r + 1) - 1) * (2 ^ (r + 1) - 2) := by
     have hq' : 2 * cntSV w E P (candSV w N E P) 0 < (2 ^ (r + 1) - 1) * (2 ^ (r + 1) - 2) := by
       unfold pairsSV at hq
-      rw [strictB_eq'] at hq
-      exact blt_lt hq
+      rw [Raw.strictB_eq] at hq
+      exact lt_of_blt hq
     rw [cnt_eq, Nat.zero_add, ← length_OP (fun a b => commP_symm w (E a) (E b) P)
       (nodup_candSV w E P N)] at hq'
     refine lt_of_le_of_lt ?_ hq'
@@ -476,7 +440,7 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
       obtain ⟨σ, hσA, hσ⟩ := hrep k hk
       obtain ⟨ρ, hρA, hρ⟩ := hrep _ (by omega : PT k < N)
       obtain ⟨hn1, -, τ, hτ⟩ := hgen _ hlk
-      have e : σ = ρ * τ := rp_unique hσ (hek' ▸ rp_pcomp (by omega) hρ hτ)
+      have e : σ = ρ * τ := TCP.rp_unique hσ (hek' ▸ rp_pcomp (by omega) hρ hτ)
       exact (eqA_iff hσA (rep_compA hρA (CFSG.KS.Raw.Orb.rep_unpack hτ))).2 e
   · rw [hlen, hng]
     intro i hi j hj
@@ -489,7 +453,7 @@ theorem sylSV_sound' (hg : gens.map Prod.fst = G.map (unpack n w))
     obtain ⟨σ, hσA, hσ⟩ := hrep i hi
     obtain ⟨ρ, hρA, hρ⟩ := hrep _ htl
     obtain ⟨hn1, -, τ, hτ⟩ := hgen _ hj
-    have e : σ * τ = ρ := rp_unique (hte ▸ rp_pcomp (by omega) hσ hτ) hρ
+    have e : σ * τ = ρ := TCP.rp_unique (hte ▸ rp_pcomp (by omega) hσ hτ) hρ
     exact (eqA_iff (rep_compA hσA (CFSG.KS.Raw.Orb.rep_unpack hτ)) hρA).2 e
   · intro i hi
     obtain ⟨σ, hσA, -⟩ := hrep i hi

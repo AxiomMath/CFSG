@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B1NaturalL2
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -21,24 +23,7 @@ theorem sl2_involution_fix : ∀ m : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2),
     FixOne m := by
   decide +kernel
 
-theorem card_sl2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  have h2 : (∏ i : Fin 2, (Fintype.card (ZMod 2) ^ 2 - Fintype.card (ZMod 2) ^ (i : ℕ))) /
-      (Fintype.card (ZMod 2) - 1) = 6 := by
-    rw [Fin.prod_univ_two, ZMod.card]
-    norm_num
-  exact (Matrix.card_SL_field (𝔽 := ZMod 2) 2).trans h2
-
-theorem card_vec2 : Nat.card (Multiplicative (Fin 2 → ZMod 2)) = 4 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin 2 → ZMod 2) ≃ _),
-    Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card, Fintype.card_fin]
-  norm_num
-
 variable {V : Type*} [CommGroup V]
-
-theorem card_of_actsAsNaturalL2 {H : Subgroup (MulAut V)} {U : Subgroup V}
-    (h : ActsAsNaturalL2 H U) : Nat.card H = 6 ∧ Nat.card U = 4 := by
-  obtain ⟨e, φ, -⟩ := h
-  exact ⟨(Nat.card_congr e.toEquiv).trans card_sl2, (Nat.card_congr φ.toEquiv).trans card_vec2⟩
 
 theorem exists_fix_of_actsAsNaturalL2 {H : Subgroup (MulAut V)} {U : Subgroup V}
     (h : ActsAsNaturalL2 H U) (hU : ∀ x ∈ H, ∀ u ∈ U, x u ∈ U) {s : MulAut V} (hs : s ∈ H)

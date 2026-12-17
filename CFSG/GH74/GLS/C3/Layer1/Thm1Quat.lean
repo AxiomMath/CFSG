@@ -41,6 +41,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -53,47 +56,29 @@ section Comm
 
 variable {n : ℕ}
 
-theorem q_inv_a (s : ZMod (2 * n)) : (a s : QuaternionGroup n)⁻¹ = a (-s) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [a_mul_a, add_neg_cancel, one_def]
-
-theorem q_nn : ((n : ZMod (2 * n)) + n) = 0 := by
-  have : ((2 * n : ℕ) : ZMod (2 * n)) = 0 := ZMod.natCast_self _
-  push_cast at this
-  rw [← this]
-  ring
-
-theorem q_inv_xa (s : ZMod (2 * n)) :
-    (xa s : QuaternionGroup n)⁻¹ = xa ((n : ZMod (2 * n)) + s) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [xa_mul_xa, one_def]
-  congr 1
-  rw [← add_assoc, q_nn]
-  ring
-
 theorem q_comm_a_xa (s j : ZMod (2 * n)) : ⁅(a s : QuaternionGroup n), xa j⁆ = a (2 * s) := by
-  rw [commutatorElement_def, q_inv_a, q_inv_xa, a_mul_xa, xa_mul_a, xa_mul_xa]
+  rw [commutatorElement_def, inv_a, inv_xa, a_mul_xa, xa_mul_a, xa_mul_xa]
   congr 1
-  have := q_nn (n := n)
+  have := n_add_n (n := n)
   linear_combination this
 
 theorem q_comm_a_a (s t : ZMod (2 * n)) : ⁅(a s : QuaternionGroup n), a t⁆ = 1 := by
-  rw [commutatorElement_def, q_inv_a, q_inv_a, a_mul_a, a_mul_a, a_mul_a, one_def]
+  rw [commutatorElement_def, inv_a, inv_a, a_mul_a, a_mul_a, a_mul_a, one_def]
   congr 1
   ring
 
 theorem q_comm_xa_a (i s : ZMod (2 * n)) :
     ⁅(xa i : QuaternionGroup n), a s⁆ = a (-(2 * s)) := by
-  rw [commutatorElement_def, q_inv_a, q_inv_xa, xa_mul_a, xa_mul_xa, a_mul_a]
+  rw [commutatorElement_def, inv_a, inv_xa, xa_mul_a, xa_mul_xa, a_mul_a]
   congr 1
-  have := q_nn (n := n)
+  have := n_add_n (n := n)
   linear_combination this
 
 theorem q_comm_xa_xa (i j : ZMod (2 * n)) :
     ⁅(xa i : QuaternionGroup n), xa j⁆ = a (2 * j - 2 * i) := by
-  rw [commutatorElement_def, q_inv_xa, q_inv_xa, xa_mul_xa, a_mul_xa, xa_mul_xa]
+  rw [commutatorElement_def, inv_xa, inv_xa, xa_mul_xa, a_mul_xa, xa_mul_xa]
   congr 1
-  have := q_nn (n := n)
+  have := n_add_n (n := n)
   linear_combination this
 
 end Comm
@@ -106,7 +91,7 @@ def rotSub (n k : ℕ) : Subgroup (QuaternionGroup n) where
     exact ⟨s + t, m + m', a_mul_a s t, by rw [hs, ht]; ring⟩
   inv_mem' := by
     rintro _ ⟨s, m, rfl, hs⟩
-    exact ⟨-s, -m, q_inv_a s, by rw [hs]; ring⟩
+    exact ⟨-s, -m, inv_a s, by rw [hs]; ring⟩
 
 theorem lcs_le (n : ℕ) (k : ℕ) :
     (⊤ : Subgroup (QuaternionGroup n)).lowerCentralSeries (k + 1) ≤ rotSub n (k + 1) := by

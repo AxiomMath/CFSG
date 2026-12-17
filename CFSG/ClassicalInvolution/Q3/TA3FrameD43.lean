@@ -45,8 +45,8 @@ theorem isComponentOf_of_oddFixed {S : Type} [Group S] {x : S} {X : Subgroup S}
   refine ⟨hXo.trans hoC, ?_, hq.2⟩
   have h1 : IsSubnormal X (oddFixed (MulAut.conj x)) :=
     (ComponentClassification.LBalance.subnormal_subgroupOf_iff hXo).mp
-      (ComponentClassification.Components.chain_of_mathlib_subnormal hsub)
-  exact isSubnormal_trans h1 (IsSubnormal.step hoC hon (IsSubnormal.refl _))
+      (IsSubnormal.of_mathlib hsub)
+  exact LocalAnalysis.RankThreeUC.S15.perfect_le_layer_sup_centralizer_aux1 h1 (IsSubnormal.step hoC hon (IsSubnormal.refl _))
 
 variable {Y : Type} [Group Y] [Finite Y] {z : Y} {L T : Subgroup Y}
 
@@ -55,9 +55,9 @@ theorem false_of_d43 [T.Normal] (hL : IsClassicalMember3 L z) (hTL : T ⊔ L = �
     (hT : Blueprint.LieModel ↥T .trialityD4 0 3 1) : False := by
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ :=
     CFSG.RankThree.PartTwo.Sec4.exists_mulEquiv_graphFixedRootGroup_D4
-      (CFSG.GH74.GLS.IVK.chevalleyExceptionalModel_of_lieModel_D4 hT)
+      (GH74.Uniqueness.SU.K.R3.FamLieAux.chevalley_of_lieModel_trialityD4 hT)
   have hσ3 : ∀ c, σ.toRingHom (σ.toRingHom (σ.toRingHom c)) = c :=
-    CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.sigma_cube hK hσ
+    LieType.Steinberg.TwistedD4.sigma_three_of_card hK hσ
   set zT : T := ⟨z, mem_of_member hL hTL h3⟩ with hzT
   have hx : orderOf (e zT) = 2 := by
     rw [MulEquiv.orderOf_eq, hzT, Subgroup.orderOf_mk]
@@ -68,12 +68,12 @@ theorem false_of_d43 [T.Normal] (hL : IsClassicalMember3 L z) (hTL : T ⊔ L = �
   have hK1 := isComponentOf_map e (t := zT) (isComponentOf_of_oddFixed hcomp)
   set K' := ψ.range.map e.symm.toMonoidHom with hK'
   have hK2 : IsComponentOf (K'.map T.subtype) (T ⊓ Subgroup.centralizer ({z} : Set Y)) := by
-    refine ⟨?_, ?_, ComponentClassification.Components.quasisimple_of_equiv
+    refine ⟨?_, ?_, Open.IsQuasisimple.of_mulEquiv
       (K'.equivMapOfInjective _ T.subtype_injective).symm hK1.2.2⟩
     · rw [← map_centralizer_subtype (z' := zT)]
       exact Subgroup.map_mono hK1.1
     · rw [← map_centralizer_subtype (z' := zT)]
-      exact ComponentClassification.Components.chain_map _ hK1.2.1
+      exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ hK1.2.1
   obtain ⟨y, hyL, hyT, -⟩ := exists_three_element hL h3
   have hyc := commute_of_isComponentOf hL hK2 y hyL
   set α : MulAut T := MulAut.conjNormal y with hα

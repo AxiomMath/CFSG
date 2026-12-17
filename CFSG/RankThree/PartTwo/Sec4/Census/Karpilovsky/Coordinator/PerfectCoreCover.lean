@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -390,37 +392,6 @@ theorem eq_of_involution_lift {E X : Type*} [Group E] [Group X] (π : E →* X)
   rw [Nat.coprime_two_left.2 hodd] at h4
   exact inv_mul_eq_one.1 (congrArg Subtype.val (orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)))
 
-theorem commutatorElement_mul_mul_of_mem_center {Y : Type*} [Group Y] {a b z w : Y}
-    (hz : z ∈ center Y) (hw : w ∈ center Y) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-      a * (z * (b * w) * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-  have h2 : z * (b * w) * z⁻¹ = b * w := by rw [← hz' (b * w)]; group
-  rw [h1, h2]
-  have h3 : a * (b * w) * a⁻¹ * w⁻¹ * b⁻¹ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-  have h4 : w * a⁻¹ * w⁻¹ = a⁻¹ := by rw [← hw' a⁻¹]; group
-  rw [h3, h4]
-
-theorem surjective_of_perfect_of_central_ker {F E X : Type*} [Group F] [Group E] [Group X]
-    [Group.IsPerfect E] (π : E →* X) (hc : π.ker ≤ center E) (ψ : F →* E)
-    (h : Function.Surjective (π.comp ψ)) : Function.Surjective ψ := by
-  have hsplit : ∀ e : E, ∃ f : F, ∃ a ∈ center E, e = ψ f * a := by
-    intro e
-    obtain ⟨f, hf⟩ := h (π e)
-    refine ⟨f, (ψ f)⁻¹ * e, hc ?_, by group⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv]
-    simp only [MonoidHom.comp_apply] at hf
-    rw [hf, inv_mul_cancel]
-  rw [← MonoidHom.range_eq_top, eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := E),
-    _root_.commutator_def]
-  refine Subgroup.commutator_le.2 fun e _ e' _ => ?_
-  obtain ⟨f, a, ha, rfl⟩ := hsplit e
-  obtain ⟨f', a', ha', rfl⟩ := hsplit e'
-  rw [commutatorElement_mul_mul_of_mem_center ha ha', ← map_commutatorElement]
-  exact ⟨_, rfl⟩
-
 theorem card_ker_dvd_card_ker_comp {F E X : Type*} [Group F] [Finite F] [Group E] [Group X]
     (ψ : F →* E) (π : E →* X) (hψ : Function.Surjective ψ) (hπ : Function.Surjective π) :
     Nat.card π.ker ∣ Nat.card (π.comp ψ).ker := by
@@ -450,17 +421,5 @@ theorem card_dvd_three_of_isPGroup_of_card_dvd_twelve {A : Type*} [Group A] [Fin
       rw [pow_add]; exact Dvd.intro_left _ rfl
     have := this.trans h12
     omega
-
-theorem isPerfect_of_isSimpleGroup_of_not_prime {G : Type*} [Group G] [IsSimpleGroup G]
-    (hp : ¬ (Nat.card G).Prime) : Group.IsPerfect G := by
-  refine Group.isPerfect_def.2 ?_
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h1 | h1
-  · exfalso
-    have : IsMulCommutative G := ⟨⟨fun a b => by
-      have hmem : ⁅a, b⁆ ∈ commutator G :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rwa [h1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem⟩⟩
-    exact hp ((Group.is_simple_iff_prime_card (α := G)).1 inferInstance)
-  · exact h1
 
 end CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PerfectCoreCover

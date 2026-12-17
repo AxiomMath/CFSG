@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Levi
 public import Mathlib.Algebra.CharP.Algebra
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -54,16 +56,6 @@ theorem exists_smul_projVec {w : Fin 2 → K} (hw : w ≠ 0) :
 
 @[expose] def mob (A : Matrix (Fin 2) (Fin 2) K) (z : Option K) : Option K :=
   projPt (A *ᵥ projVec z)
-
-theorem SL_mulVec_ne_zero (A : Matrix.SpecialLinearGroup (Fin 2) K) {w : Fin 2 → K}
-    (hw : w ≠ 0) : (A : Matrix (Fin 2) (Fin 2) K) *ᵥ w ≠ 0 := by
-  intro h
-  apply hw
-  have := congrArg (fun v =>
-    ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ v) h
-  simp only [Matrix.mulVec_mulVec, Matrix.mulVec_zero] at this
-  rwa [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.one_mulVec] at this
 
 theorem mob_mul (A B : Matrix.SpecialLinearGroup (Fin 2) K) (z : Option K) :
     mob ((A * B : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) z =
@@ -230,11 +222,6 @@ theorem exists_J₆_conj_x₄ {c c' : d.Γ} (hc : c ≠ 0) (hc' : c' ≠ 0) :
   rw [coe_coe_nmUnits, ← h1]
   field_simp
 
-theorem commutatorElement_mul_right_eq_D4 {G : Type*} [Group G] (a b c : G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem leviShort_irreducible_D_mod_V {T : Subgroup X} (hVT : d.V ≤ T) (hTD : T ≤ d.D)
     (hT : d.leviShort ≤ normalizer (T : Set X)) : T = d.V ∨ T = d.D := by
   by_cases hTV : T ≤ d.V
@@ -285,7 +272,7 @@ theorem leviShort_irreducible_D_mod_V {T : Subgroup X} (hVT : d.V ≤ T) (hTD : 
       exact mul_mem (hconj _ (d.x₁_mem_leviShort γ) _ h34) (inv_mem h34)
     have e3 : ∀ e, d.x₃ 1 * d.x₅ e * (d.x₃ 1)⁻¹ = d.x₅ e := fun e => by
       rw [(d.commute₃₅ 1 e).eq, mul_inv_cancel_right]
-    rw [commutatorElement_mul_right_eq_D4, d.comm₁₃, d.comm₁₄, e3] at hz
+    rw [commutatorElement_mul_right', d.comm₁₃, d.comm₁₄, e3] at hz
     simp only [map_one, mul_one] at hz
     obtain ⟨a5, a6, a5', hz'⟩ : ∃ a5 a6 a5', d.x₄ (d.σ γ + d.σ (d.σ γ)) * d.x₅ a5 * d.x₆ a6 *
         d.x₅ a5' ∈ T := ⟨_, _, _, hz⟩
@@ -340,7 +327,7 @@ theorem range_yv : Set.range d.yv = d.Y := by
     exact ⟨![a, b], rfl⟩
 
 theorem x₂_conj_x₅ (a c : d.Γ₀) : d.x₂ a * d.x₅ c * (d.x₂ a)⁻¹ = d.x₅ c * d.x₆ (a * c) := by
-  rw [conj_eq_commutatorElement_mul, d.comm₂₅, (d.commute₅₆ c (a * c)).eq]
+  rw [conj_eq_commutator_mul, d.comm₂₅, (d.commute₅₆ c (a * c)).eq]
 
 theorem neg_one_Γ₀ : (-1 : d.Γ₀) = 1 :=
   Subtype.ext (by simp [CharTwo.neg_eq])
@@ -485,18 +472,6 @@ theorem eq_one_of_mem_leviLong_of_conj_yv {g : X} (hg : g ∈ d.leviLong)
     have := congrArg (fun p => p.2.2.2.2.1) (d.nf_injective e')
     simp only [mul_one] at this
     exact (β⁻¹).ne_zero this
-
-theorem card_SL_two_D4 (K : Type*) [Field K] [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have := Fintype.ofFinite K
-  have hK : 2 ≤ Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card]
-  have h1 : Fintype.card K ^ 2 - Fintype.card K = Fintype.card K * (Fintype.card K - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [h1, show (Fintype.card K ^ 2 - 1) * (Fintype.card K * (Fintype.card K - 1)) =
-    (Fintype.card K * (Fintype.card K ^ 2 - 1)) * (Fintype.card K - 1) by ring,
-    Nat.mul_div_cancel _ (by omega)]
 
 theorem card_SL_Γ₀ : Nat.card (Matrix.SpecialLinearGroup (Fin 2) d.Γ₀) = q * (q ^ 2 - 1) := by
   rw [card_SL_two_D4, d.card_Γ₀]

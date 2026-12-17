@@ -3,6 +3,8 @@ module
 public import Certificates.Certificate393002
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf61AE7Cent
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Coc
+import CFSG.Certificates.Kernel.AE7OddGenSym
+import Certificates.Kernel.AE7OddGen.Glue
 
 public section
 
@@ -15,31 +17,7 @@ namespace TwinDisc
 
 namespace AE5
 
-theorem aeModel7_oddGen_check : oddGenProp :=
-  of_decide_eq_true Certificates.certificate393002
-
 section Spec
-
-theorem eqWr_iff {x y : Wr 7} : eqWr x y = true ↔ x = y := by
-  unfold eqWr
-  rw [List.all_eq_true]
-  constructor
-  · intro h
-    refine Wr.ext (funext fun i => ?_) (Equiv.ext fun i => ?_)
-    · have := h i (List.mem_finRange i)
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at this
-      exact this.1
-    · have := h i (List.mem_finRange i)
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at this
-      exact this.2
-  · rintro rfl i _
-    simp
-
-theorem keyV_inj {x y : Wr 7} (h : keyV x = keyV y) : x.vec = y.vec :=
-  funext fun i => List.map_inj_left.mp h i (List.mem_finRange i)
-
-theorem keyP_inj {σ τ : Equiv.Perm (Fin 7)} (h : keyP σ = keyP τ) : σ = τ :=
-  Equiv.ext fun i => List.map_inj_left.mp h i (List.mem_finRange i)
 
 theorem flagOK_spec {α : Finset (Fin 7)} {p q : Fin 7} (h : flagOK α p q = true) :
     ∃ L : List (Wr 7),
@@ -56,12 +34,12 @@ theorem flagOK_spec {α : Finset (Fin 7)} {p q : Fin 7} (h : flagOK α p q = tru
     unfold commOK at h1
     rw [List.all_eq_true] at h1
     have := h1 b hb
-    simpa only [Bool.or_eq_true, eqWr_iff] using this
+    simpa only [Bool.or_eq_true, KC.AE7OddGenK.eqWr_iff] using this
   · intro b hb
     unfold aeOK at h2
     rw [List.all_eq_true] at h2
     have := h2 b hb
-    simpa only [Bool.and_eq_true, decide_eq_true_eq, eqWr_iff, and_assoc] using this
+    simpa only [Bool.and_eq_true, decide_eq_true_eq, KC.AE7OddGenK.eqWr_iff, and_assoc] using this
   · intro j k hjk
     unfold pairsOK at h3
     simp only [List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h3
@@ -70,7 +48,7 @@ theorem flagOK_spec {α : Finset (Fin 7)} {p q : Fin 7} (h : flagOK α p q = tru
     · rw [List.contains_iff_mem, List.mem_map] at h
       obtain ⟨w, hw, hwe⟩ := h
       simp only [Prod.mk.injEq] at hwe
-      exact ⟨w, hw, Wr.ext (keyV_inj hwe.2) (keyP_inj hwe.1)⟩
+      exact ⟨w, hw, Wr.ext (KC.AE7OddGenK.keyV_inj hwe.2) (KC.AE7OddGenK.keyP_inj hwe.1)⟩
   · intro a b c hab hbc hac
     unfold cyclesOK at h4
     simp only [List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h4
@@ -81,7 +59,7 @@ theorem flagOK_spec {α : Finset (Fin 7)} {p q : Fin 7} (h : flagOK α p q = tru
     · exact absurd h hac
     · rw [List.contains_iff_mem, List.mem_map] at h
       obtain ⟨w, hw, hwe⟩ := h
-      exact ⟨w, hw, keyP_inj hwe⟩
+      exact ⟨w, hw, KC.AE7OddGenK.keyP_inj hwe⟩
 
 end Spec
 
@@ -149,7 +127,7 @@ theorem closure_oddCent7 {α : Finset (Fin 7)} (hα : α.card = 4)
     {p q : Fin 7} (hpq : p ≠ q) (hpα : p ∉ α) (hqα : q ∉ α) :
     Subgroup.closure (oddCent7 α hα p q) = TL4.aeModel 7 := by
   refine le_antisymm ((Subgroup.closure_le _).mpr fun b hb => hb.1) ?_
-  have hflag := aeModel7_oddGen_check α (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hα⟩)
+  have hflag := KD.AE7OddGen.oddGenProp_k α (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hα⟩)
     p q hpα hqα hpq
   obtain ⟨L, hcomm, hae, hpairs, hcycles⟩ := flagOK_spec hflag
   have hzvec : mkQ 7 (ofVec (indF α)) = zBar α hα := by

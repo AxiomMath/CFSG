@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallOutChar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,22 +21,6 @@ open scoped commutatorElement
     (∀ t ∈ (T : Subgroup Y), MulAut.conj t ∈ X) →
     ∃ t ∈ (T : Subgroup Y), (∀ σ ∈ X, σ t ∈ zpowers t) ∧
       ∀ σ₁ ∈ X, ∀ σ₂ ∈ X, ⁅σ₁, σ₂⁆ ∈ zpowers (MulAut.conj t)
-
-theorem zpow_one_or_self_of_sq {G : Type*} [Group G] {s : G} (hs : s * s = 1) (k : ℤ) :
-    s ^ k = 1 ∨ s ^ k = s := by
-  have hinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  induction k using Int.induction_on with
-  | zero => exact Or.inl (zpow_zero s)
-  | succ i ih =>
-    rw [zpow_add_one]
-    rcases ih with h | h <;> rw [h]
-    · exact Or.inr (one_mul s)
-    · exact Or.inl hs
-  | pred i ih =>
-    rw [zpow_sub_one, hinv]
-    rcases ih with h | h <;> rw [h]
-    · exact Or.inr (one_mul s)
-    · exact Or.inl hs
 
 theorem exists_central_of_card_le_eight {G : Type*} [Group G] [Finite G] (h2 : IsPGroup 2 G)
     (h8 : Nat.card G ≤ 8) :
@@ -105,30 +94,12 @@ theorem exists_central_of_card_le_eight {G : Type*} [Group G] [Finite G] (h2 : I
   rw [← hZeq] at hab
   obtain ⟨j, hj⟩ := mem_zpowers_iff.1 hab
   rw [← hj]
-  exact zpow_one_or_self_of_sq hzz j
+  exact HarrisLit.Hin.zpow_eq_one_or_eq hzz j
 
 
 section Inner
 
 variable {Y : Type*} [Group Y]
-
-theorem eq_of_conj_eq (hZ : center Y = ⊥) {a b : Y} (h : MulAut.conj a = MulAut.conj b) :
-    a = b := by
-  have hc : b⁻¹ * a ∈ center Y := by
-    rw [mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut Y => φ g) h
-    simp only [MulAut.conj_apply] at h1
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h1]
-      _ = b⁻¹ * a * g := by group
-  rw [hZ, mem_bot] at hc
-  calc a = b * (b⁻¹ * a) := by group
-    _ = b := by rw [hc, mul_one]
-
-theorem conj_map (σ : MulAut Y) (t : Y) : MulAut.conj (σ t) = σ * MulAut.conj t * σ⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem commProp_dihedral (hZ : center Y = ⊥) {T : Subgroup Y} {n : ℕ} (hn : 2 ≤ n)
     (φ : T ≃* DihedralGroup (2 ^ n)) (X : Subgroup (MulAut Y))
@@ -147,9 +118,9 @@ theorem commProp_dihedral (hZ : center Y = ⊥) {T : Subgroup Y} {n : ℕ} (hn :
   have hσT : ∀ σ ∈ X, ∀ t ∈ T, σ t ∈ T := by
     intro σ hσ t ht
     have hmem : σ * MulAut.conj t * σ⁻¹ ∈ X := mul_mem (mul_mem hσ (hTX t ht)) (inv_mem hσ)
-    obtain ⟨t', ht', heq⟩ := hinn _ hmem ⟨σ t, conj_map σ t⟩
-    rw [← conj_map] at heq
-    rw [eq_of_conj_eq hZ heq]
+    obtain ⟨t', ht', heq⟩ := hinn _ hmem ⟨σ t, conj_apply_eq σ t⟩
+    rw [← conj_apply_eq] at heq
+    rw [conj_eq_conj_of_center_eq_bot hZ heq]
     exact ht'
   have hrot1 : ∀ u : DihedralGroup (2 ^ n), orderOf u = 2 ^ n →
       ∃ i : ℕ, u = DihedralGroup.r 1 ^ i := by
@@ -282,7 +253,7 @@ theorem hasCommProp_of {Y : Type*} [Group Y] [Finite Y] (hZ : center Y = ⊥)
   rcases hT T with ⟨n, hn, ⟨φ⟩⟩ | ⟨h4, ψ₀, -, hψ₀ker⟩
   · exact commProp_dihedral hZ hn φ X hinnX hTX hcomm
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) := fun a b hab =>
-    eq_of_conj_eq hZ hab
+    conj_eq_conj_of_center_eq_bot hZ hab
   set f₀ : X →* Multiplicative (ZMod 2) := ψ₀.comp X.subtype
   have hker : f₀.ker.map X.subtype ≤ (T : Subgroup Y).map (MulAut.conj : Y →* MulAut Y) := by
     rintro _ ⟨σ, hσ, rfl⟩
@@ -320,8 +291,8 @@ theorem hasCommProp_of {Y : Type*} [Group Y] [Finite Y] (hZ : center Y = ⊥)
   refine ⟨t, ht, fun σ hσ => ?_, fun σ₁ h₁ σ₂ h₂ => ?_⟩
   · have h1 : MulAut.conj (σ t) = MulAut.conj t := by
       have h2 : σ * (z : MulAut Y) = z * σ := congrArg Subtype.val (hzc ⟨σ, hσ⟩)
-      rw [conj_map, ← hzt, h2, mul_inv_cancel_right]
-    rw [eq_of_conj_eq hZ h1]
+      rw [conj_apply_eq, ← hzt, h2, mul_inv_cancel_right]
+    rw [conj_eq_conj_of_center_eq_bot hZ h1]
     exact mem_zpowers t
   · rw [hcoe σ₁ h₁ σ₂ h₂]
     rcases hzcomm ⟨σ₁, h₁⟩ ⟨σ₂, h₂⟩ with h | h

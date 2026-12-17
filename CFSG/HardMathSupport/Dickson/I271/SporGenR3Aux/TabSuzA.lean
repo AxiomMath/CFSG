@@ -1,9 +1,11 @@
 module
 
-public import Certificates.Certificate17321
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzBound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzFuse
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzU43
+import Certificates.Kernel.Sporadic.Suz.Order2306
+import Certificates.Kernel.SuzA17321.Facts
+public meta import Certificates.Data.TabSuzA
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.Open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
   CFSG.HardMathSupport.Dickson.I271.TabSuzFuse CFSG.HardMathSupport.Dickson.I271.TabSuzA
   CFSG.LieType.Multipliers.U43 CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest
-open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_check smallChain_valid
+open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_valid
   smallChain_baseCount smallChain_originalSubgroup smallStrongArrs smallBaseNat)
 open scoped commutatorElement
 
@@ -96,7 +98,7 @@ structure CaseAFacts : Prop where
   d5 : levCount 1782 (levels ()) 5 = 3
 
 theorem caseA_facts : CaseAFacts := by
-  have h : caseACheck () = true := Certificates.certificate17321
+  have h : caseACheck () = true := CertificateChecks.KernelSuzA17321.caseA_ok
   simp only [caseACheck, Bool.and_assoc, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19,
     c20, c21, c22, c23, c24, c25, c26⟩ := h
@@ -222,7 +224,7 @@ theorem aPermT_conj : aPermT * fuseXA * aPermT⁻¹ = fuseXA ^ 2 := by
 theorem card_fixStab_le : Nat.card (fixStab fuseXA ⊓ suzM : Subgroup (Equiv.Perm (Fin 1782))) ≤
     19595520 := by
   have hA := smallChain_arrays
-  have hF := chainCheckFacts smallChain_check.1
+  have hF := chainCheckFacts CertificateChecks.KernelSpor.Suz2306.facts.1
   have hQ := smallChain_valid
   have hbc : smallChain.baseCount = 6 := smallChain_baseCount
   set N := fixStab fuseXA with hNdef

@@ -13,17 +13,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {n : ℕ}
 
 omit [Finite G] in
-private theorem mul_self_eq_one_of_config (hC : Config z n) : z * z = 1 := by
-  have h := pow_orderOf_eq_one z
-  rwa [hC.orderOf_eq, sq] at h
-
-omit [Finite G] in
-private theorem conj_mul_self_eq_one {z : G} (hz : z * z = 1) (g : G) :
-    (g⁻¹ * z * g) * (g⁻¹ * z * g) = 1 := by
-  rw [show g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g by group, hz]
-  group
-
-omit [Finite G] in
 private theorem psi_one' {z₁ : G} (hz₁ : z₁ * z₁ = 1) : psi z₁ 1 = 1 := by
   simp [psi, hz₁]
 
@@ -45,7 +34,7 @@ private theorem mul_mem_image (hC : Config z n) {g : G}
     psi (g⁻¹ * z * g) q * psi (g⁻¹ * z * g) q' ∈
       (fun x => psi (g⁻¹ * z * g) x) '' (coreAt z : Set G) := by
   have hz2 := mul_self_eq_one_of_config hC
-  have hz₁ := conj_mul_self_eq_one hz2 g
+  have hz₁ := SeitzReduction.SymplecticPilot.mul_self_inv_conj_eq_one hz2 g
   rcases CaseB.conj_psi hC hH hq hq' with h | h
   · have e : psi (g⁻¹ * z * g) (q * q') = psi (g⁻¹ * z * g) q * psi (g⁻¹ * z * g) q' := by
       rw [CaseB.psi_mul hz₁, h]
@@ -68,7 +57,7 @@ private theorem exists_eq_mul_of_sq_eq_z (hC : Config z n) {g : G}
         j ∈ (fun x => psi (g⁻¹ * z * g) x) '' (coreAt z : Set G)) ∧
       psi (g⁻¹ * z * g) q = psi (g⁻¹ * z * g) q₀ * j := by
   have hz2 := mul_self_eq_one_of_config hC
-  have hz₁ := conj_mul_self_eq_one hz2 g
+  have hz₁ := SeitzReduction.SymplecticPilot.mul_self_inv_conj_eq_one hz2 g
   have hsqinv : psi (g⁻¹ * z * g) q₀⁻¹ ^ 2 = z := by
     have h := CaseB.psi_sq_mul hC hH hK (inv_mem hq₀) hq₀
     rw [inv_mul_cancel q₀, psi_one' hz₁, one_pow, hsq₀] at h
@@ -97,7 +86,7 @@ private theorem exists_subgroup_psi (hC : Config z n) {g : G}
     ∃ J : Subgroup G, (J : Set G) = {x | x ∈ coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G) ∧
         x ∈ (fun x => psi (g⁻¹ * z * g) x) '' (coreAt z : Set G)} := by
   have hz2 := mul_self_eq_one_of_config hC
-  have hz₁ := conj_mul_self_eq_one hz2 g
+  have hz₁ := SeitzReduction.SymplecticPilot.mul_self_inv_conj_eq_one hz2 g
   let S : Set G := {x | x ∈ coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G) ∧
     x ∈ (fun x => psi (g⁻¹ * z * g) x) '' (coreAt z : Set G)}
   refine ⟨{ carrier := S, mul_mem' := ?_, one_mem' := ?_, inv_mem' := ?_ }, rfl⟩
@@ -120,7 +109,7 @@ theorem CaseB.dichotomy (hC : Config z n) {g : G}
         ∃ J : Subgroup G, J ≤ coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G) ∧
           Nat.card J = 2 ^ n ∧ ∀ j ∈ J, ∃ q ∈ coreAt z, psi (g⁻¹ * z * g) q = j) := by
   have hz2 := mul_self_eq_one_of_config hC
-  have hz₁ := conj_mul_self_eq_one hz2 g
+  have hz₁ := SeitzReduction.SymplecticPilot.mul_self_inv_conj_eq_one hz2 g
   by_cases hall : ∀ q ∈ coreAt z,
       psi (g⁻¹ * z * g) q ∈ coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G)
   · exact Or.inl hall

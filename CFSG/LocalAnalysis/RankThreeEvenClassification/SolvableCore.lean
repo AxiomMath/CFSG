@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoreTransport
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -119,7 +121,7 @@ theorem solvablePrimeComplementCore_map_equiv {G : Type u} {otherGroup : Type v}
   apply le_antisymm (solvablePrimeComplementCore_map_le prime hprime equivalence)
   apply (Subgroup.map_le_map_iff_of_injective
     (f := equivalence.symm.toMonoidHom) equivalence.symm.injective).mp
-  rw [subgroup_map_equiv_symm]
+  rw [map_symm_map_mulEquiv]
   exact solvablePrimeComplementCore_map_le prime hprime equivalence.symm
 
 theorem solvablePrimeComplementCore_characteristic (G : Type u) [Group G] [Finite G]
@@ -143,3 +145,51 @@ theorem solvablePrimeComplementCore_eq_bot_of_simple (G : Type u) [Group G] [Fin
     exact False.elim (hne (IsSimpleGroup.comm_iff_isSolvable.mpr hgroupSolvable first second))
 
 end CFSG.RankThreeEvenClassification.Helpers
+
+end
+
+namespace CFSG.RankThree.PartOne.Sec9A
+open CFSG
+open CFSG.Assembly
+
+public theorem evenRank_subgroup_le {G : Type*} [Group G] [Finite G] (K : Subgroup G) :
+    evenRank K ≤ evenRank G := by
+  apply csSup_le'
+  rintro _ ⟨p, X, hp, hp2, ⟨P, hP, hP2, rfl⟩, rfl⟩
+  refine ((CFSG.RankThreeEvenClassification.Helpers.pRank_le_map_of_injective p hp K.subtype
+    K.subtype_injective (Subgroup.normalizer (P : Set K))).trans
+      (CFSG.RankThreeEvenClassification.Helpers.pRank_mono p hp
+        (Subgroup.le_normalizer_map K.subtype))).trans
+    (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hp hp2 _
+      ⟨P.map K.subtype, fun h => hP ((Subgroup.map_eq_bot_iff_of_injective P
+        K.subtype_injective).mp h), hP2.map _, rfl⟩)
+
+end CFSG.RankThree.PartOne.Sec9A
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res11
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_zpowers_of_commute_of_pRank {K : Subgroup G} (hK : CFSG.Open.pRank 3 K ≤ 1)
+    {x z : G} (hxK : x ∈ K) (hzK : z ∈ K) (hx3 : x ^ 3 = 1) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
+    (hxz : x * z = z * x) : x ∈ Subgroup.zpowers z := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hZ : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers z) := by
+    refine ⟨inferInstance, fun y hy => ?_⟩
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
+    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3, one_zpow]
+  have hE := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hZ hx3 fun e he => by
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
+    exact ((Commute.zpow_left hxz.symm k).eq)
+  have hcard := Sec18.card_le_three_of_pRank_le_one189 hK
+    (sup_le (Subgroup.zpowers_le.mpr hzK) (Subgroup.zpowers_le.mpr hxK)) hE
+  have hord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
+  have heq : Subgroup.zpowers z = Subgroup.zpowers z ⊔ Subgroup.zpowers x :=
+    Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [Nat.card_zpowers, hord]; exact hcard)
+  rw [heq]
+  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
+
+end CFSG.RankThree.PartTwo.Sec17.Proof17Res11

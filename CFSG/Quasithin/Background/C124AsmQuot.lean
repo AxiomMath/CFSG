@@ -27,16 +27,8 @@ theorem commutator_mem_pCoreOf_of_mem_oTwoZIn {L : Subgroup G} {n : ↥L} (hn : 
     simp only [map_mul, map_inv]
     rw [← hc]
     group
-  rw [pCoreOf_eq_map_pCore]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   exact ⟨_, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
-
-theorem not_commute_of_isQuasisimple {H : Type*} [Group H] (hq : CFSG.IsQuasisimple H) :
-    ¬ ∀ a b : H, a * b = b * a := by
-  intro hab
-  obtain ⟨a, b, hne⟩ := hq.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hab])
 
 namespace Entry
 
@@ -52,7 +44,7 @@ theorem hLN : L ≤ Subgroup.normalizer (V : Set G) := E.hLX.trans E.red.2.1
 theorem pCoreOf_L_le_C : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
   (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans E.hLX)
     (E.normal.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)).trans
-    (pCoreOf_le_centralizer E.red)
+    (H13.U3.pCoreOf_le_centralizer_of_reduced E.red)
 
 theorem exists_surj_alt (hm : 5 ≤ m) :
     ∃ ψ : ↥(autI hV L) →* ↥(alternatingGroup (Fin m)), Function.Surjective ψ := by
@@ -72,7 +64,7 @@ theorem exists_surj_alt (hm : 5 ≤ m) :
       rw [h] at this
       exact this
     · exfalso
-      refine not_commute_of_isQuasisimple E.quasi ?_
+      refine Insp9.qs_not_commutative E.quasi ?_
       have hrep : ∀ a : ↥(autI hV L), ∃ n : ↥L, (n : G) ∈ oTwoZIn L ∧ σ n = a := by
         intro a
         obtain ⟨l, rfl⟩ := hσs a

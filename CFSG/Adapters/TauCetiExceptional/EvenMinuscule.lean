@@ -26,13 +26,13 @@ variable {τ : Tag} {D : MinData τ} {n : ℕ}
     rw [labMat_apply, hV.rootOp_single_apply]
     by_cases h : D.wt (lab b) i = -1
     · rw [ite_eq_left h, Finsupp.single_apply]
-      simp only [h, true_and, Equiv.eq_symm_apply, eq_comm]
+      simp only [h, true_and, Equiv.eq_symm_apply]
     · simp [h]
   F_apply i a b := by
     rw [labMat_apply, hV.rootOp_neg_single_apply]
     by_cases h : D.wt (lab b) i = 1
     · rw [ite_eq_left h, Finsupp.single_apply]
-      simp only [h, true_and, Equiv.eq_symm_apply, eq_comm]
+      simp only [h, true_and, Equiv.eq_symm_apply]
     · simp [h]
   refl_refl i b := by simp [hV.sRefl_sRefl]
   wt_refl i b := by simp [hV.wt_sRefl_self]

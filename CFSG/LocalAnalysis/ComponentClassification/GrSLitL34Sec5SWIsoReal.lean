@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4RealStd
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylowPosition
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBFix
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIsoModelBBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -66,7 +67,7 @@ omit [Finite G]
   in
 theorem mem_normalizer_P (hN : S ≤ normalizer (J : Set G)) {s : G} (hs : s ∈ S) :
     s ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-  GrS4.inf_mem_normalizer (le_normalizer hs) (hN hs)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hs) (hN hs)
 
 omit [Finite G] in
 theorem ψ_eq_q (D : WStd J S hSN) {p : G} (hpS : p ∈ S) (hpJ : p ∈ J) :
@@ -118,7 +119,7 @@ theorem ψ_mem_T0 (D : WStd J S hSN) (hS2 : IsPGroup 2 S) {w : G} (hw : w ∈ S)
       _ = 64 := by norm_num
   have heq := Subgroup.eq_of_le_of_card_ge (le_sup_left : T0 ≤ T0 ⊔ zpowers g) hle
   rw [heq]
-  exact mem_sup_right (mem_zpowers g)
+  exact Subgroup.mem_sup_right (mem_zpowers g)
 
 omit [Finite G] in
 theorem ψ_eq_one_iff (D : WStd J S hSN) (hJ : ⁅J, J⁆ = J) {w : G} (hw : w ∈ S) :

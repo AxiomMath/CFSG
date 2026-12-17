@@ -1,7 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSSwap
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,13 +18,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_inf_of_mem {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hH hK ⊢
-  intro z
-  simp only [Subgroup.mem_inf] at hH hK ⊢
-  rw [hH z, hK z]
 
 variable [Finite G]
 
@@ -55,15 +56,15 @@ theorem false_of_swap_gen {W V S S₀ F W₀ A X : Subgroup G} {t : G} {k : ℕ}
     Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hgW, mem_normalizer_inf_of_mem hgW (hANA hgA)⟩,
       mem_normalizer_inf_of_mem hgW (hANA' hgA)⟩
   have hCR₀ : centralizer (W₀ : Set G) ≤ R₀ :=
-    le_inf (le_inf (centralizer_le_normalizer_of_le le_rfl)
-      (centralizer_le_normalizer_of_le inf_le_left))
-      (centralizer_le_normalizer_of_le inf_le_left)
+    le_inf (le_inf (Goldschmidt75.centralizer_le_normalizer_of_le le_rfl)
+      (Goldschmidt75.centralizer_le_normalizer_of_le inf_le_left))
+      (Goldschmidt75.centralizer_le_normalizer_of_le inf_le_left)
   have hFR₀ : F ≤ R₀ := fun f hf => hmemR₀ f (hFW₀ hf) (hFA hf)
   have htNR₀ : t ∈ normalizer (R₀ : Set G) :=
-    mem_normalizer_inf_of_swap (map_conj_eq_of_mem_normalizer htW₀) hEE' hE'E
+    mem_normalizer_inf_of_swap (map_conj_eq_of_mem_normalizer' htW₀) hEE' hE'E
   have htNE : t ∉ normalizer (E : Set G) := by
     intro htN
-    have h1 : E.map (MulAut.conj t).toMonoidHom = E := map_conj_eq_of_mem_normalizer htN
+    have h1 : E.map (MulAut.conj t).toMonoidHom = E := map_conj_eq_of_mem_normalizer' htN
     rw [hEE'] at h1
     apply hE1
     rw [eq_bot_iff]
@@ -80,7 +81,7 @@ theorem false_of_swap_gen {W V S S₀ F W₀ A X : Subgroup G} {t : G} {k : ℕ}
   have hX'A' : X' ≤ A' := map_mono hXA
   have hX'c : Nat.card X' = Nat.card X :=
     Subgroup.card_map_of_injective (MulAut.conj t).injective
-  have hXR₀ : X ≤ R₀ := fun x hx => hmemR₀ x (hXW₀ hx) (mem_sup_left (hXA hx))
+  have hXR₀ : X ≤ R₀ := fun x hx => hmemR₀ x (hXW₀ hx) (Subgroup.mem_sup_left (hXA hx))
   have hX'R₀ : X' ≤ R₀ := by
     rintro _ ⟨x, hx, rfl⟩
     exact (mem_normalizer_iff.1 htNR₀ x).1 (hXR₀ hx)
@@ -94,22 +95,22 @@ theorem false_of_swap_gen {W V S S₀ F W₀ A X : Subgroup G} {t : G} {k : ℕ}
   set B₀ : Subgroup G := X ⊔ X' with hB₀
   have hB₀2 : IsPGroup 2 B₀ := IsPGroup.to_sup_of_normal_left' hX2 (hX2.map _) hX'N
   have htB₀ : t ∈ normalizer (B₀ : Set G) := by
-    refine mem_normalizer_of_mul_self_of_conj_mem ht fun z hz => ?_
+    refine mem_normalizer_of_involution ht fun z hz => ?_
     have h1 : B₀.map (MulAut.conj t).toMonoidHom ≤ B₀ := by
       rw [hB₀, Subgroup.map_sup, ← hX', map_conj_map_conj_of_mul_self ht, sup_comm]
     exact h1 ⟨z, hz, rfl⟩
   set T : Subgroup G := B₀ ⊔ zpowers t with hT
   have hT2 : IsPGroup 2 T := IsPGroup.to_sup_of_normal_left' hB₀2
-    (isPGroup_zpowers_of_mul_self_eq_one ht) ((zpowers_le).2 htB₀)
+    (isPGroup_two_zpowers_of_mul_self ht) ((zpowers_le).2 htB₀)
   have hXT : X ≤ T := le_sup_left.trans le_sup_left
   have hX'T : X' ≤ T := le_sup_right.trans le_sup_left
-  have htT : t ∈ T := mem_sup_right (mem_zpowers t)
+  have htT : t ∈ T := Subgroup.mem_sup_right (mem_zpowers t)
   have hTR : T ≤ R := sup_le (sup_le (hXR₀.trans le_sup_left) (hX'R₀.trans le_sup_left))
     le_sup_right
   have hTW₀ : T ≤ normalizer (W₀ : Set G) :=
     sup_le (sup_le hXW₀ hX'W₀) ((zpowers_le).2 htW₀)
   have hTC : T ≤ normalizer (centralizer (W₀ : Set G) : Set G) := fun z hz =>
-    mem_normalizer_centralizer_sOne (hTW₀ hz)
+    mem_normalizer_centralizer_of_mem (hTW₀ hz)
   have hX'E' : X' ⊓ centralizer (E' : Set G) = ⊥ := by
     rw [eq_bot_iff]
     rintro _ ⟨⟨x, hx, rfl⟩, hxC⟩
@@ -134,8 +135,8 @@ theorem false_of_swap_gen {W V S S₀ F W₀ A X : Subgroup G} {t : G} {k : ℕ}
       intro g hgT hgE hgE'
       have hgT' : g ∈ normalizer (T : Set G) := le_normalizer hgT
       exact ⟨mem_normalizer_inf_of_mem (mem_normalizer_inf_of_mem hgT'
-        (mem_normalizer_centralizer_sOne hgE)) (mem_normalizer_centralizer_sOne hgE'),
-        mem_normalizer_inf_of_mem hgT' (mem_normalizer_centralizer_sOne hgE)⟩
+        (mem_normalizer_centralizer_of_mem hgE)) (mem_normalizer_centralizer_of_mem hgE'),
+        mem_normalizer_inf_of_mem hgT' (mem_normalizer_centralizer_of_mem hgE)⟩
     have h0 : centralizer (W₀ : Set G) ⊓ T ≤ H₁ := by
       intro z hz
       obtain ⟨hzC, hzT⟩ := Subgroup.mem_inf.1 hz
@@ -145,7 +146,7 @@ theorem false_of_swap_gen {W V S S₀ F W₀ A X : Subgroup G} {t : G} {k : ℕ}
       have hN : X' ≤ normalizer (H₁ : Set G) := fun x hx =>
         (hTNE x (hX'T hx) (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 (hX'R₀ hx)).1).2
           (Subgroup.mem_inf.1 (hX'R₀ hx)).2).1
-      have h2 := card_sup_mul_card_inf_of_le_normalizer_sOne hN
+      have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
       have hinf1 : H₁ ⊓ X' = ⊥ := by
         rw [eq_bot_iff]
         intro z hz
@@ -160,14 +161,14 @@ theorem false_of_swap_gen {W V S S₀ F W₀ A X : Subgroup G} {t : G} {k : ℕ}
       have hN : X ≤ normalizer (H₂ : Set G) := fun x hx =>
         (hTNE x (hXT hx) (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 (hXR₀ hx)).1).2
           (Subgroup.mem_inf.1 (hXR₀ hx)).2).2
-      have h3 := card_sup_mul_card_inf_of_le_normalizer_sOne hN
+      have h3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
       have hinf2 : H₂ ⊓ X = ⊥ := by
         rw [eq_bot_iff]
         intro z hz
         have h4 : z ∈ X ⊓ centralizer (E : Set G) := Subgroup.mem_inf.2 ⟨hz.2, hz.1.2⟩
         rwa [hXE] at h4
       rw [hinf2, Subgroup.card_bot, mul_one] at h3
-      have hle : H₂ ⊔ X ≤ H₃ := sup_le (inf_le_inf_left T (centralizer_le_normalizer_of_le le_rfl))
+      have hle : H₂ ⊔ X ≤ H₃ := sup_le (inf_le_inf_left T (Goldschmidt75.centralizer_le_normalizer_of_le le_rfl))
         (le_inf hXT fun x hx => (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 (hXR₀ hx)).1).2)
       rw [mul_comm]
       exact h3 ▸ Subgroup.card_le_of_le hle

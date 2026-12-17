@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinMat
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinPieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinHeld
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -75,11 +76,6 @@ end Projection
 section Scalars
 
 variable {K : Type} [Field K] {d : ℕ}
-
-theorem val_scalar_gl (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) c : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
-      (c : K) • (1 : Matrix (Fin d) (Fin d) K) := by
-  simp [Matrix.GeneralLinearGroup.scalar, Matrix.smul_one_eq_diagonal]
 
 theorem isScalar_of_pow_trivial (h2 : (2 : K) = 0) (A : GL (Fin d) K) (p : ℕ)
     (u : MulAut (LargeEvenProj (StatedSL d K)))
@@ -164,83 +160,6 @@ end Orders
 section Centre
 
 variable {G H : Type*} [Group G] [Group H]
-
-open scoped commutatorElement in
-theorem mem_center_of_commutator_mem_center (hG : commutator G = ⊤) {g : G}
-    (hc : ∀ x : G, ⁅g, x⁆ ∈ Subgroup.center G) : g ∈ Subgroup.center G := by
-  have hmul : ∀ x y : G, ⁅g, x * y⁆ = ⁅g, x⁆ * ⁅g, y⁆ := by
-    intro x y
-    have hxc : x * ⁅g, y⁆ = ⁅g, y⁆ * x := Subgroup.mem_center_iff.mp (hc y) x
-    have hcx : ⁅g, y⁆ * x⁻¹ = x⁻¹ * ⁅g, y⁆ := by
-      calc ⁅g, y⁆ * x⁻¹ = x⁻¹ * (x * ⁅g, y⁆) * x⁻¹ := by group
-        _ = x⁻¹ * (⁅g, y⁆ * x) * x⁻¹ := by rw [hxc]
-        _ = x⁻¹ * ⁅g, y⁆ := by group
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-    calc g * (x * y) * g⁻¹ * (x * y)⁻¹
-        = g * x * (g⁻¹ * (g * y * g⁻¹ * y⁻¹)) * x⁻¹ := by group
-      _ = g * x * g⁻¹ * (⁅g, y⁆ * x⁻¹) := by rw [commutatorElement_def]; group
-      _ = g * x * g⁻¹ * (x⁻¹ * ⁅g, y⁆) := by rw [hcx]
-      _ = g * x * g⁻¹ * x⁻¹ * (g * y * g⁻¹ * y⁻¹) := by rw [commutatorElement_def]; group
-  have hinv : ∀ u : G, ⁅g, u⁻¹⁆ * ⁅g, u⁆ = 1 := by
-    intro u
-    have h := hmul u⁻¹ u
-    rw [inv_mul_cancel, commutatorElement_one_right] at h
-    exact h.symm
-  have hpow : ∀ x : G, ⁅g, x⁆ = 1 := by
-    intro x
-    have hx : x ∈ commutator G := by rw [hG]; exact Subgroup.mem_top x
-    change x ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ at hx
-    rw [Subgroup.commutator_def] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨a, -, b, -, rfl⟩ := hw
-      have hp : ⁅g, a⁆ * ⁅g, b⁆ = ⁅g, b⁆ * ⁅g, a⁆ :=
-        Subgroup.mem_center_iff.mp (hc b) _
-      have hpi : ⁅g, a⁻¹⁆ = ⁅g, a⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv a)
-      have hqi : ⁅g, b⁻¹⁆ = ⁅g, b⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv b)
-      rw [commutatorElement_def a b, hmul, hmul, hmul, hpi, hqi]
-      calc ⁅g, a⁆ * ⁅g, b⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹ = ⁅g, b⁆ * ⁅g, a⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹ := by
-            rw [hp]
-        _ = 1 := by group
-    | one => simp
-    | mul x y _ _ hx hy => rw [hmul, hx, hy, one_mul]
-    | inv x _ hx =>
-      have := hinv x
-      rw [hx, mul_one] at this
-      exact this
-  refine Subgroup.mem_center_iff.mpr fun x => ?_
-  exact (commutatorElement_eq_one_iff_mul_comm.mp (hpow x)).symm
-
-theorem center_quot_equiv_of_surjective (hG : commutator G = ⊤) (f : G →* H)
-    (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center G) :
-    Nonempty (H ⧸ Subgroup.center H ≃* G ⧸ Subgroup.center G) := by
-  let φ : G →* H ⧸ Subgroup.center H := (QuotientGroup.mk' (Subgroup.center H)).comp f
-  have hφ : Function.Surjective φ := fun y => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨g, rfl⟩ := hf x
-    exact ⟨g, rfl⟩
-  have hker' : φ.ker = Subgroup.center G := by
-    ext x
-    constructor
-    · intro hx
-      rw [MonoidHom.mem_ker] at hx
-      have hfx : f x ∈ Subgroup.center H := by
-        have hx' : ((f x : H) : H ⧸ Subgroup.center H) = 1 := hx
-        exact (QuotientGroup.eq_one_iff (f x)).mp hx'
-      apply mem_center_of_commutator_mem_center hG
-      intro y
-      apply hker
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact (Subgroup.mem_center_iff.mp hfx (f y)).symm
-    · intro hx
-      rw [MonoidHom.mem_ker]
-      have hfx : f x ∈ Subgroup.center H := by
-        refine Subgroup.mem_center_iff.mpr fun h => ?_
-        obtain ⟨y, rfl⟩ := hf h
-        rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-      exact (QuotientGroup.eq_one_iff (f x)).mpr hfx
-  exact ⟨(QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hker')⟩
 
 end Centre
 

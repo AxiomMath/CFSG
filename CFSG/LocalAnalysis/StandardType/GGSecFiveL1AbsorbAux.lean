@@ -14,7 +14,7 @@ open scoped commutatorElement
 
 theorem ggL1Ab_inf_isSubnormal {G : Type} [Group G] {X Z M : Subgroup G}
     (hXS : IsSubnormal X Z) (hMZ : M ≤ Z) : IsSubnormal (X ⊓ M) M := by
-  have h := ggIsSubnormal_inf hXS M
+  have h := IsSubnormal.inf hXS M
   rwa [inf_eq_right.mpr hMZ] at h
 
 theorem ggL1Ab_perfect_le_ggOTwoPrime_of_le {G : Type} [Group G] [Finite G]

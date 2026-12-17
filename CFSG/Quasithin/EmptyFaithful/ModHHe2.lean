@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.ModHHe1
 public import CFSG.Quasithin.EmptyFaithful.ModHCfg2
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.EmptyFaithful.ModHSolv
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -104,7 +105,7 @@ theorem not_normal {Yb : Subgroup J} {a a' w : ℕ} (ha : a < 11) (ha' : a' < 11
     (hnorm : hl.Y w ≤ Subgroup.normalizer (Yb : Set J)) : False := by
   have hYbZ : Yb ≤ hl.Y a := hZ ▸ le_sup_left
   have hB : hl.Y a' ≤ Subgroup.normalizer (Yb : Set J) := ha'w.trans hnorm
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hB
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   have hSW' : hl.S ≤ Yb ⊔ hl.Y a' := (hl.S_le_Y a').trans le_sup_right
   have hle1 : Yb ⊔ hl.Y a' ≤ hl.Y w := sup_le (hYbZ.trans haw) ha'w
   have hYa : hl.Y a ≤ Yb ⊔ hl.Y a' := by

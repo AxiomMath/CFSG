@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.J1.HStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,28 +60,7 @@ theorem ncard_orderOf_eq_prime {p : ℕ} [Fact p.Prime] (hP : ∀ P : Sylow p K,
   rw [Finset.sum_congr rfl (fun P _ => hcard P), Finset.sum_const, Finset.card_univ,
     smul_eq_mul, Nat.card_eq_fintype_card]
 
-theorem mem_normalizer_zpowers_iff {x y : K} :
-    x ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup K) : Set K) ↔
-      x * y * x⁻¹ ∈ Subgroup.zpowers y := by
-  constructor
-  · intro hx
-    exact (Subgroup.mem_normalizer_iff.mp hx y).mp (Subgroup.mem_zpowers y)
-  · intro hx
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
-    obtain ⟨k, rfl⟩ := hz
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ hx k
-
 end General
-
-theorem coe_mem_zpowers_iff {G : Type*} [Group G] {L : Subgroup G} {y z : L} :
-    (z : G) ∈ Subgroup.zpowers (y : G) ↔ z ∈ Subgroup.zpowers y := by
-  simp only [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
 
 namespace JankoHyp
 
@@ -109,7 +91,7 @@ theorem eq_one_of_mem_sylow_of_normalizes (Q : Sylow 2 G) {y s : G}
     calc y * s = s * y * s⁻¹ * s := by rw [this]
       _ = s * y := by group
   by_contra hs1
-  have hs2 : orderOf s = 2 := orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hsQ, hs1⟩
+  have hs2 : orderOf s = 2 := orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hsQ, hs1⟩
   have := h.eq_one_of_coprime_of_commute (x := s) (y := y) (by rw [hy]; norm_num)
     (Or.inl hs2) hcomm
   rw [this, orderOf_one] at hy
@@ -175,7 +157,7 @@ theorem card_sylow_seven (Q : Sylow 2 G) :
       rw [eq_zpowers_of_card_prime (by norm_num) (h.card_sylow_seven_H Q P) hyP hy1] at h3
       exact coe_mem_zpowers_iff.mpr h3
     have := h.eq_one_of_mem_sylow_of_normalizes Q y.2 hy7 haQ hay
-    exact (orderOf_eq_two_iff.mp ha).2 this
+    exact (orderOf_two_iff.mp ha).2 this
   rcases hmem with h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 <;> rw [h0] at hmod hne1 ⊢ <;> omega
 
 include h in
@@ -240,8 +222,8 @@ theorem ncard_normalizer_three (Q : Sylow 2 G) {y : G}
   have hmemN : ∀ x : H, x ∈ N ↔ (x : G) * y * (x : G)⁻¹ ∈ Subgroup.zpowers y := by
     intro x
     change x ∈ Subgroup.normalizer ((P : Subgroup H) : Set H) ↔ _
-    rw [hP, mem_normalizer_zpowers_iff]
-    exact (coe_mem_zpowers_iff (y := (⟨y, hyH⟩ : H)) (z := x * ⟨y, hyH⟩ * x⁻¹)).symm
+    rw [hP, Quasithin.G64.mem_normalizer_zpowers_iff]
+    exact (coe_mem_zpowers_iff (a := (⟨y, hyH⟩ : H)) (b := x * ⟨y, hyH⟩ * x⁻¹)).symm
   have hord : ∀ x : H, x ∈ N → (x ∉ (P : Subgroup H) ↔ orderOf x = 3) := by
     intro x hxN
     constructor

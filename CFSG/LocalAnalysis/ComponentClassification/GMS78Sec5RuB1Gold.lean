@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.ComponentClassification.AS81QbarComp
 import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
 import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.LocalAnalysis.ComponentClassification.AS81QbarType
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -75,32 +80,6 @@ theorem eq_one_of_odd_of_fix_sylow {L : Type} [Group L] [Finite L]
     (Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hodd)).eq_one_of_dvd hdvd
   exact orderOf_eq_one_iff.mp hord
 
-theorem eq_one_of_perfect {K : Type*} [Group K] (hK : commutator K = ⊤) (α : MulAut K)
-    (h : ∀ x : K, x⁻¹ * α x ∈ center K) : α = 1 := by
-  have hfix : commutator K ≤ MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id K) := by
-    rw [commutator_def, commutator_le]
-    intro a _ b _
-    have ha := mem_center_iff.mp (h a)
-    have hb := mem_center_iff.mp (h b)
-    set za := a⁻¹ * α a with hza
-    set zb := b⁻¹ * α b with hzb
-    have hαa : α a = a * za := by rw [hza, mul_inv_cancel_left]
-    have hαb : α b = b * zb := by rw [hzb, mul_inv_cancel_left]
-    change α ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, hαa, hαb, commutatorElement_def, commutatorElement_def]
-    have hzz : za * zb * za⁻¹ = zb := by rw [← ha zb, mul_inv_cancel_right]
-    calc a * za * (b * zb) * (a * za)⁻¹ * (b * zb)⁻¹
-        = a * (za * b) * zb * za⁻¹ * a⁻¹ * zb⁻¹ * b⁻¹ := by group
-      _ = a * (b * za) * zb * za⁻¹ * a⁻¹ * zb⁻¹ * b⁻¹ := by rw [← ha b]
-      _ = a * b * (za * zb * za⁻¹) * a⁻¹ * zb⁻¹ * b⁻¹ := by group
-      _ = a * b * zb * a⁻¹ * zb⁻¹ * b⁻¹ := by rw [hzz]
-      _ = a * b * (zb * a⁻¹) * zb⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * zb) * zb⁻¹ * b⁻¹ := by rw [← hb a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  ext x
-  have hx : x ∈ commutator K := by rw [hK]; exact mem_top x
-  exact hfix hx
-
 theorem mem_centralizer_of_bender {H : Type} [Group H] [Finite H]
     {K : Subgroup H} (hK : IsComponent K) (hB : fusionIsBenderGroup (K ⧸ center K))
     (P : Sylow 2 K) {w : H} (hwK : w ∈ normalizer (K : Set H))
@@ -133,7 +112,7 @@ theorem mem_centralizer_of_bender {H : Type} [Group H] [Finite H]
     have h := congrArg (fun φ : MulAut (K ⧸ center K) => φ (QuotientGroup.mk x)) h1
     simp only [quotCenterAutHom_mk, MulAut.one_apply] at h
     exact QuotientGroup.eq.mp h.symm
-  have hα1 := eq_one_of_perfect hK.1.1.commutator_eq_top α hcen
+  have hα1 := AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hK.1.1.commutator_eq_top α hcen
   rw [mem_centralizer_iff]
   intro x hx
   have h2 := congrArg (fun φ : MulAut K => (φ ⟨x, hx⟩ : H)) hα1
@@ -151,7 +130,7 @@ omit [Finite H] in
 theorem exists_pow_mem_of_mem_sup {P W : Subgroup H} (hP : IsPGroup 2 P)
     (hPW : P ≤ normalizer (W : Set H)) {c : H} (hc : c ∈ P ⊔ W) :
     ∃ m : ℕ, c ^ (2 ^ m) ∈ W := by
-  obtain ⟨p, hp, w, hw, rfl⟩ := G37.mem_sup_of_le_normalizer hPW hc
+  obtain ⟨p, hp, w, hw, rfl⟩ := gmh_exists_mul_of_mem_sup hPW hc
   have key : ∀ n : ℕ, ∃ w' ∈ W, (p * w) ^ n = p ^ n * w' := by
     intro n
     induction n with
@@ -287,7 +266,7 @@ theorem normal_or_eq_bot_of_stronglyClosed
     rfl
   have hgN : ∀ K : ComponentIndex H, g ∈ normalizer (K.1 : Set H) := by
     intro K
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨k, hk, rfl⟩
     exact apply_mem_of_compPerm (hgfix K) hk
   have hc1 : 1 ≤ Nat.card (ComponentIndex H) := by
@@ -301,7 +280,7 @@ theorem normal_or_eq_bot_of_stronglyClosed
     set U : Subgroup H := (X ⊓ K₁.1) ⊔ zpowers f with hU
     have hUX : U ≤ X := sup_le inf_le_left (zpowers_le.mpr hfX)
     have hgU : g ∈ normalizer (U : Set H) := by
-      refine AS76b.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rw [hU, Subgroup.map_sup]
       refine sup_le_sup ?_ ?_
       · rintro _ ⟨x, ⟨hxX, hxK⟩, rfl⟩
@@ -312,7 +291,7 @@ theorem normal_or_eq_bot_of_stronglyClosed
         exact hz
     rcases hirr U le_sup_right hUX hgU with h | h
     · obtain ⟨x, hx, y, hy, hxy⟩ := hne K₁
-      have hxU : x ∈ U := mem_sup_left hx
+      have hxU : x ∈ U := Subgroup.mem_sup_left hx
       rw [h] at hxU
       exact hxy (by rw [mul_assoc, ← hfc y x hxU, inv_mul_cancel_left])
     · obtain ⟨a, ha, y, hy, hay⟩ := hne K₂
@@ -337,7 +316,7 @@ theorem normal_or_eq_bot_of_stronglyClosed
   have hfD : zpowers f ≤ D := le_inf (zpowers_le.mpr hfX) fun z hz =>
     mem_centralizer_iff.mpr fun k _ => (hfc k z hz).symm
   have hgD : g ∈ normalizer (D : Set H) := by
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, ⟨hxX, hxC⟩, rfl⟩
     change g * x * g⁻¹ ∈ D
     refine ⟨(mem_normalizer_iff.mp hgX x).mp hxX, mem_centralizer_iff.mpr fun k hk => ?_⟩
@@ -429,7 +408,7 @@ theorem normal_or_eq_bot_of_stronglyClosed
   have hWK : W ≤ centralizer (K₀ : Set H) := by
     intro w hw
     have hwN : w ∈ normalizer (K₀ : Set H) := by
-      refine AS76b.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       exact (huniq _ (isComponent_map_mulEquiv (MulAut.conj w) hK₀)).le
     have hwP : ∀ p ∈ (P : Subgroup K₀), w * p = p * w := by
       intro p hp
@@ -518,14 +497,14 @@ theorem centralizer_le_normalizer_of_irreducible
   have hfZ' : f' ∈ center C := mem_center_iff.mpr fun c =>
     Subtype.ext (mem_centralizer_singleton_iff.mp c.2)
   have hgX' : g' ∈ normalizer (X' : Set C) := by
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     exact mem_subgroupOf.mpr ((mem_normalizer_iff.mp hgX x).mp (mem_subgroupOf.mp hx))
   have hirr' : ∀ U : Subgroup C, zpowers f' ≤ U → U ≤ X' → g' ∈ normalizer (U : Set C) →
       U = zpowers f' ∨ U = X' := by
     intro U hfU hUX hgU
     have hgU' : g ∈ normalizer ((U.map C.subtype : Subgroup G) : Set G) := by
-      refine AS76b.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
       exact ⟨_, (mem_normalizer_iff.mp hgU u).mp hu, rfl⟩
     have hUX' : U.map C.subtype ≤ X := by
@@ -575,7 +554,7 @@ theorem centralizer_le_normalizer_of_irreducible
       (mem_subgroupOf.mpr hfX) hf'2 hfZ' hgX' hg'o hirr' hD2' hW'odd hWS' with hN | hWbot
   · intro c hc
     apply hNX
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     exact mem_subgroupOf.mp (hN.conj_mem ⟨x, hXC hx⟩ (mem_subgroupOf.mpr hx) ⟨c, hc⟩)
   · have hWb : W = ⊥ := by

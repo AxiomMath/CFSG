@@ -71,7 +71,7 @@ theorem s16c11_fr_nat_ofNat {m : ℕ} (hm : m = 3 ∨ m = 4) :
     ∀ n < 2 ^ (2 * m), s16c11_fr_nat m (s16c11_fr_ofNat m n) = n := by
   rcases hm with rfl | rfl <;> decide +kernel
 
-private theorem s16c11_fr_ofNat_xor (m a b : ℕ) :
+public theorem s16c11_fr_ofNat_xor (m a b : ℕ) :
     s16c11_fr_ofNat m (a ^^^ b) = s16c11_fr_ofNat m a + s16c11_fr_ofNat m b := by
   funext c
   simp only [s16c11_fr_ofNat, Pi.add_apply]

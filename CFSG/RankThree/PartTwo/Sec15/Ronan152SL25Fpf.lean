@@ -40,9 +40,9 @@ theorem mem_sectionCentralizer_of_le_centralizer {A : Subgroup G}
     (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.1
   have hXθ : X ≤ Subgroup.normalizer (θ : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hyθ : y ∈ Subgroup.normalizer (θ : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _ (hctx.norm_x hyA)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _ (hctx.norm_x hyA)
   obtain ⟨hs, h60⟩ := isSimpleGroup_theta_quotJ hctx
   have hOθ : oTwoOddIn X ≤ θ := Proof152F.oTwoOddIn_le_theta hs (by rw [h60]; norm_num)
   have hRθ : (Sec4.oTwoP p ↥X).map X.subtype ≤ θ :=
@@ -55,7 +55,7 @@ theorem mem_sectionCentralizer_of_le_centralizer {A : Subgroup G}
   have hOn : (Sec4.oTwoP p ↥X).Normal := Subgroup.Normal.comap (CFSG.pCore_normal (p := p)) _
   have hF := Sylow.normalizer_sup_eq_top Q
   have hNRP : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (P : Set G) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := R)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := R)
       (P.subgroupOf R)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPR] at h
   refine ⟨hyA, fun x hx => ?_⟩

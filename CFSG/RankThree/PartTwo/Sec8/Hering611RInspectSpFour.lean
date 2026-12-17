@@ -25,7 +25,7 @@ theorem false_of_inner_sp4 {X : Type} [Group X] [Finite X] {F : Type} [Field F] 
   obtain ⟨hF, hFcard⟩ := Sec6.isElemAbelian_sup_zpowers_three hR hgR hg3
     (fun k hk => hgP k (hRP hk))
   have hle := Sec19.Item19Res2Proof.card_le_nine_of_elemAbelian_sp4
-    (Sec4.isElemAbelian_map ψ.toMonoidHom hF)
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom hF)
   rw [Subgroup.card_map_of_injective ψ.injective, hFcard, hR9] at hle
   omega
 
@@ -112,7 +112,7 @@ theorem spFour611 {G : Type} [Group G] [Finite G] {K : Subgroup G} {c : G} (hc3 
       exact ⟨⟨φ⟩, hfield⟩
     · exfalso
       have hk2 : 2 ≤ k := by omega
-      have hsimp := Sec8.Hering418.isSimpleGroup_projSp_two hk2
+      have hsimp := Sec21.isSimpleGroup_projSp_two hk2
       have hbar : Sec8.barCentralizer (Subgroup.zpowers c) K = Item426.fixSub α := by
         ext y
         rw [KFacts.mem_barCentralizer_zpowers_iff hcN y]

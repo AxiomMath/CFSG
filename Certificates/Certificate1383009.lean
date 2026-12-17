@@ -9,8 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.OddTranspositions.PartThree in
-theorem certificate1383009 : minusLocalCheck () = true :=
-  KernelMinusA5.localCheck
-
 end Certificates

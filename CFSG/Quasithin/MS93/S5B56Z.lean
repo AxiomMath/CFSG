@@ -77,7 +77,7 @@ theorem relIndex_centralizer_le_of_not_le (h : PUHyp M T L) (hd : S5.IsSp4Data M
   have hJ₀M : J₀ ≤ M := Subgroup.map_subtype_le _
   have hQ₁ : S5.vPre h.le a (MSP.qLine l) = imM h.le J₀ := S5B.vPre_eq_imM h.le _
   have hEst : E ≤ imM h.le M := hE.trans (hQ₁.le.trans (imM_mono h.le hJ₀M))
-  obtain ⟨E₁, -, hE₁M, rfl⟩ := S5B.exists_eq_imM h.le hEst
+  obtain ⟨E₁, -, hE₁M, rfl⟩ := S5.exists_eq_imM h.le hEst
   have hEl : (E₁.subgroupOf M).map a ≤ MSP.qLine l := by
     have := S5B.vIm_le_of_le_vPre h.le hE
     rwa [S5B.vIm_imM] at this
@@ -97,13 +97,13 @@ theorem relIndex_centralizer_le_of_not_le (h : PUHyp M T L) (hd : S5.IsSp4Data M
     refine (imM_mono h.le hsub).trans ?_
     rw [imM_inf_centralizer h.le _ hJ₀M]
     exact inf_le_right
-  rw [S5B.uSub_baseA h, S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₁M]
+  rw [S5B.uSub_baseA h, relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₁M]
   exact relIndex_centralizer_le_of_lt_fixSp h hd hE₁M hl (lt_of_le_of_ne hlE hne)
 
 theorem commutator_xm_puTrans_le_uSub (h32 : S32) (h : PUHyp M T L) :
     ⁅XM _ (baseA (puAmalgam h.le)), puTrans h.le L (baseA (puAmalgam h.le))⁆ ≤
       S5.uSub h.le L (baseA (puAmalgam h.le)) := by
-  rw [S5B.xm_baseA_eq h, S5B.puTrans_L_baseA h, S5B.uSub_baseA h,
+  rw [S5.xm_baseA_eq h, S5.puTrans_L_baseA h, S5B.uSub_baseA h,
     ← imM_commutator h.le (Xq_le M) h.L_le]
   exact imM_mono h.le (h32 G M T L h).2.1
 

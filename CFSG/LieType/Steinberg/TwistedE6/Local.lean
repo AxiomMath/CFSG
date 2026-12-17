@@ -511,3 +511,37 @@ theorem hHat_le_rankOne (hθ : ∀ c, θ (θ c) = c) (i : Fin (Tag.rank .F4)) :
     rwa [show g' = g from Subtype.ext (e.trans ht)] at hg'
 
 end CFSG.LieType.Steinberg.TwistedE6
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedE6
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.Minuscule.MinData.Valid
+open CFSG.Blueprint.Chevalley
+variable {k : Type} [Field k] (θ : k →+* k) {p : ℕ} [Fact p.Prime] [CharP k p]
+
+public theorem isPGroup_twistedRootGroup_e6 {β : Fin (Tag.rank .F4) → ℤ} (hβ : IsRoot .F4 β) :
+    IsPGroup p (twistedRootGroup k θ β) := by
+  rw [IsPGroup.iff_orderOf]
+  rintro ⟨x, hx⟩
+  have hpc : ∀ c : k, p • c = 0 := fun c => by
+    rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
+  have hxp : (⟨x, hx⟩ : twistedRootGroup k θ β) ^ p = 1 := by
+    apply Subtype.ext
+    apply Subtype.ext
+    obtain ⟨α₀, hα₀, hproj⟩ := exists_proj_eq hβ
+    show ((x : fixedGroup k θ) : e6Data_valid.minGroup k) ^ p = 1
+    by_cases hfix : rho α₀ = α₀
+    · obtain ⟨c, -, hc⟩ := (mem_twistedRootGroup_iff_of_fixed θ hα₀ hproj hfix _).1 hx
+      rw [hc, xm_pow_e6, hpc, e6Data_valid.xm_zero]
+    · obtain ⟨c, hc⟩ := (mem_twistedRootGroup_iff_of_pair θ hα₀ hproj hfix _).1 hx
+      rw [hc, ((commute_xm_rho hα₀ hfix) _ _).mul_pow, xm_pow_e6, xm_pow_e6, hpc, hpc,
+        e6Data_valid.xm_zero, e6Data_valid.xm_zero, mul_one]
+  have hdvd : orderOf (⟨x, hx⟩ : twistedRootGroup k θ β) ∣ p := orderOf_dvd_of_pow_eq_one hxp
+  rcases (Nat.dvd_prime Fact.out).1 hdvd with h | h
+  · exact ⟨0, by rw [h, pow_zero]⟩
+  · exact ⟨1, by rw [h, pow_one]⟩
+
+end CFSG.ClassicalInvolution.ModelFacts

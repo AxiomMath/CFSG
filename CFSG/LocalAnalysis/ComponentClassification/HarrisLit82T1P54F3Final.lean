@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54F3E7Mai
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54DB3Main
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
@@ -26,6 +25,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentCore
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

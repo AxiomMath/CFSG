@@ -25,7 +25,7 @@ theorem ggWPlusTableBRk_twE6_three
   have hsc : GGTorusSelfCent 3 (ggLAutImage L' θ E) :=
     ggTorusSelfCent_ggLAutImage hP Nat.prime_three hZ
   have hA : IsElemAbelian 3 (ggLAutImage L' θ E) :=
-    ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hP.2.1 _) (ggLAut L' θ)
+    ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hP.2.1 _) (ggLAut L' θ)
   have hI : (ggLAutImage L' θ E : Set (MulAut (TwE6Delta.RecipeR K n))) ⊆
       TwE6Delta.RecipeI K n := by
     intro a ha

@@ -17,11 +17,6 @@ universe u
 variable {G : Type u} [Group G] [Finite G] [IsSimpleGroup G]
   (hnonab : ∃ x y : G, x * y ≠ y * x) {n : ℕ} (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
 
-omit [Finite G] [IsSimpleGroup G] in
-theorem centralizer_zpowers_eq (g : G) :
-    Subgroup.centralizer {g} = Subgroup.centralizer (Subgroup.zpowers g : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 include hnonab in
 theorem apply_x2_swap (hn : 2 ≤ n)
     (lam : Subgroup.centralizer {wreathModelHom S e (Original.x (2 ^ n))} →* ℂˣ)
@@ -91,7 +86,7 @@ theorem exists_extension_of_family (hn : 2 ≤ n) {η : G}
   have hJB : J ∈ modelBase S e := modelHom_x_mem_modelBase S e
   have hJ₁B : J₁ ∈ modelBase S e := modelHom_x2_mem_modelBase S e
   have hBS : modelBase S e ≤ (S : Subgroup G) := modelBase_le_sylow S e
-  have hJ1 : J ≠ 1 := ne_one_of_orderOf (orderOf_x S e hn)
+  have hJ1 : J ≠ 1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two (orderOf_x S e hn)
   have hZp : IsPGroup 2 (Subgroup.zpowers J) :=
     S.isPGroup.to_le (Subgroup.zpowers_le.mpr (hBS hJB))
   have hZ1 : Subgroup.zpowers J ≠ ⊥ := by
@@ -105,7 +100,7 @@ theorem exists_extension_of_family (hn : 2 ≤ n) {η : G}
     · exact hJB
     · exact hJ₁B
   have hJT : J ∈ Subgroup.closure {J, J₁} := Subgroup.subset_closure (Set.mem_insert _ _)
-  have hcz := centralizer_zpowers_eq J
+  have hcz := centralizer_singleton_eq_centralizer_zpowers J
   let lam : Subgroup.centralizer {J} →* ℂˣ :=
     (ψ (Subgroup.zpowers J)).comp (MulEquiv.subgroupCongr hcz).toMonoidHom
   have hlam : ∀ (v : Subgroup.centralizer {J}) (g' : Subgroup.centralizer

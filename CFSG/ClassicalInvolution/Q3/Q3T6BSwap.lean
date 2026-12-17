@@ -42,7 +42,7 @@ theorem twin (h : Swap X x y) : Mem3 (conjSub y X) x := h.member.conj_of_commute
 
 theorem exists_swapSylow (h : Swap X x y) : ∃ R : Subgroup F, SwapSylow X y R := by
   have hy2 : IsPGroup 2 (Subgroup.zpowers y) :=
-    Balance.isPGroup_zpowers_of_mul_self_eq_one h.sq
+    RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq h.sq
   have hne : conjSub y⁻¹ X ≠ X := by
     rw [h.inv_eq]
     exact h.moves
@@ -122,21 +122,6 @@ theorem diag_mul (hR : SwapSylow X y R) {e f : F} (he : e ∈ R ⊓ X) (hf : f �
     _ = e * (f * (y * e * y⁻¹)) * (y * f * y⁻¹) := by rw [hcf]
     _ = (e * f) * (y * (e * f) * y⁻¹) := by group
 
-theorem four_le_orderOf {g : F} (hg2 : IsPGroup 2 (Subgroup.zpowers g)) (hg : g * g ≠ 1) :
-    4 ≤ orderOf g := by
-  obtain ⟨n, hn⟩ := hg2.exists_card_eq
-  rw [Nat.card_zpowers] at hn
-  have hn2 : 2 ≤ n := by
-    by_contra hlt
-    have h1 : orderOf g ∣ 2 := by
-      rw [hn]
-      calc 2 ^ n ∣ 2 ^ 1 := pow_dvd_pow 2 (by omega)
-        _ = 2 := by norm_num
-    exact hg (by rw [← pow_two]; exact orderOf_dvd_iff_pow_eq_one.mp h1)
-  rw [hn]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-
 namespace SwapSylow
 
 variable {X : Subgroup F} {x y : F} {R : Subgroup F}
@@ -146,7 +131,7 @@ theorem not_mem_conj (h : Swap X x y) (hR : SwapSylow X y R) {e : F} (he : e ∈
   intro heY
   have hep : IsPGroup 2 (Subgroup.zpowers e) :=
     hR.twoGroup.to_le (Subgroup.zpowers_le.mpr he.1)
-  have h4 : 4 ≤ orderOf e := four_le_orderOf hep (by rw [he2]; exact h.member.ne_one)
+  have h4 : 4 ≤ orderOf e := AscFusion.four_le_orderOf_of_sq_ne_one hep (by rw [he2]; exact h.member.ne_one)
   exact h.moves (Mem3.eq_of_mem_of_mem_same h.twin h.member heY he.2 hep h4)
 
 theorem diag_mem_normalizer (h : Swap X x y) {e : F} (he : e ∈ X) :

@@ -1,32 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentDS81LieAPI
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.CatFC.DS81
 
 open Subgroup CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem isSolvable_pi_of_finite {ι : Type*} [Finite ι] {H : ι → Type*} [∀ i, Group (H i)]
-    [∀ i, Group.IsSolvable (H i)] : Group.IsSolvable (∀ i, H i) := by
-  classical
-  have := Fintype.ofFinite ι
-  choose n hn using fun i => (inferInstance : Group.IsSolvable (H i)).solvable
-  refine ⟨⟨Finset.univ.sup n, ?_⟩⟩
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  funext i
-  have h1 : (Pi.evalMonoidHom H i) g ∈ Subgroup.derivedSeries (H i) (Finset.univ.sup n) := by
-    have := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H i) (Finset.univ.sup n)
-    exact this ⟨g, hg, rfl⟩
-  have h2 : Subgroup.derivedSeries (H i) (Finset.univ.sup n) ≤
-      Subgroup.derivedSeries (H i) (n i) :=
-    Subgroup.derivedSeries_antitone (H i) (Finset.le_sup (Finset.mem_univ i))
-  have h3 := h2 h1
-  rw [hn i, Subgroup.mem_bot] at h3
-  exact h3
 
 theorem hasCompOrSolv_toralCentralizer (τ : Tag) {K : Type} [Field K] [Finite K]
     (hK : ringChar K ≠ 2) (b : Fin τ.rank → Kˣ) (hb : ∀ i, b i = 1 ∨ b i = -1) :

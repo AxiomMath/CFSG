@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47Act
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,32 +17,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G} {A B : Subgroup G}
   {φ : (Fin 7 → ZMod 2) → G}
-
-omit [Finite G] in
-private theorem sec4F_normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    normalizer (X : Set G) ≤ normalizer (centralizer (X : Set G) : Set G) := by
-  intro x hx
-  have hx' : ∀ y, y ∈ X ↔ x * y * x⁻¹ ∈ X := Subgroup.mem_normalizer_iff.mp hx
-  have hx'' : ∀ y, y ∈ X → x⁻¹ * y * x ∈ X := by
-    intro y hy
-    rw [hx']
-    simpa [mul_assoc] using hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc y hy
-    have h1 := hc (x⁻¹ * y * x) (hx'' y hy)
-    calc y * (x * c * x⁻¹) = x * ((x⁻¹ * y * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * y * x)) * x⁻¹ := by rw [h1]
-      _ = x * c * x⁻¹ * y := by group
-  · intro hc y hy
-    have h1 := hc (x * y * x⁻¹) ((hx' y).mp hy)
-    have h2 : (x * y * x⁻¹) * (x * c * x⁻¹) = x * (y * c) * x⁻¹ := by group
-    have h3 : (x * c * x⁻¹) * (x * y * x⁻¹) = x * (c * y) * x⁻¹ := by group
-    rw [h2, h3] at h1
-    have h4 := congrArg (fun z => x⁻¹ * z * x) h1
-    simpa [mul_assoc] using h4
 
 private theorem Sec4FSetup.A_le_centralizer (h : Sec4FSetup t L S z A B φ) :
     A ≤ centralizer (A : Set G) := by
@@ -96,7 +72,7 @@ theorem Sec4FSetup.sup_oddCore (h : Sec4FSetup t L S z A B φ) :
 theorem Sec4FSetup.conj_mem_oddCore (_h : Sec4FSetup t L S z A B φ) {m o : G}
     (hm : m ∈ normalizer (A : Set G)) (ho : o ∈ oddCoreIn (centralizer (A : Set G))) :
     m * o * m⁻¹ ∈ oddCoreIn (centralizer (A : Set G)) :=
-  conj_mem_oddCoreIn (sec4F_normalizer_le_normalizer_centralizer A hm) ho
+  conj_mem_oddCoreIn (normalizer_le_normalizer_CE A hm) ho
 
 theorem Sec4FSetup.BO_le_cent (h : Sec4FSetup t L S z A B φ) :
     B ⊔ oddCoreIn (centralizer (A : Set G)) ≤ centralizer (A : Set G) :=
@@ -112,7 +88,7 @@ theorem Sec4FSetup.cent_cases (h : Sec4FSetup t L S z A B φ) {c : G}
   have hcomm : ∀ a ∈ A, ∀ o ∈ oddCoreIn (centralizer (A : Set G)), a * o = o * a :=
     fun a ha o ho =>
       Subgroup.mem_centralizer_iff.mp ((oddCoreIn_normal (centralizer (A : Set G))).1 ho) a ha
-  obtain ⟨a, ha, o, ho, hco⟩ := sec4F_mem_sup_comm hcomm hcO
+  obtain ⟨a, ha, o, ho, hco⟩ := exists_mul_of_mem_sup_of_comm hcomm hcO
   have hot : t * o = o * t :=
     Subgroup.mem_centralizer_iff.mp ((oddCoreIn_normal (centralizer (A : Set G))).1 ho)
       t h.t_mem_A
@@ -138,7 +114,7 @@ theorem Sec4FSetup.t_not_mem_BO (h : Sec4FSetup t L S z A B φ) :
     fun a ha o ho =>
       Subgroup.mem_centralizer_iff.mp ((oddCoreIn_normal (centralizer (A : Set G))).1 ho) a
         (h.B_le_A ha)
-  obtain ⟨b, hb, o, ho, hbo⟩ := sec4F_mem_sup_comm hcomm ht
+  obtain ⟨b, hb, o, ho, hbo⟩ := exists_mul_of_mem_sup_of_comm hcomm ht
   have hoA : o ∈ A := by
     have h1 : o = b⁻¹ * t := by rw [hbo]; group
     rw [h1]
@@ -164,7 +140,7 @@ theorem Sec4FSetup.conj_mem_BO (h : Sec4FSetup t L S z A B φ) {m x : G}
     fun a ha o ho =>
       Subgroup.mem_centralizer_iff.mp ((oddCoreIn_normal (centralizer (A : Set G))).1 ho) a
         (h.B_le_A ha)
-  obtain ⟨b, hb, o, ho, hbo⟩ := sec4F_mem_sup_comm hcomm hx
+  obtain ⟨b, hb, o, ho, hbo⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
   have hmb : m * b * m⁻¹ ∈ B := h.conj_mem_B hm hb
   have hmo : m * o * m⁻¹ ∈ oddCoreIn (centralizer (A : Set G)) :=
     h.conj_mem_oddCore hm ho

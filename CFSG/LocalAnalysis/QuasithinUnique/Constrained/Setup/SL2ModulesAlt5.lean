@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -462,7 +463,7 @@ theorem span_vvec (h5 : Fintype.card Ω = 5) :
     funext ω
     simp only [vvec, Pi.add_apply, delta]
     symm
-    linear_combination zmod2_two
+    linear_combination zmod_two_two
   rw [hx]
   exact Submodule.sum_mem _ fun L _ => Submodule.smul_mem _ _
     (Submodule.add_mem _ (Submodule.subset_span ⟨L, rfl⟩) (Submodule.subset_span ⟨o, rfl⟩))

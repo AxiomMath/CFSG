@@ -31,10 +31,10 @@ theorem inf_M_le_normalizer_L (S : Slice D L D₃ Y H q) {E : Subgroup G}
   obtain ⟨hgH, hgM⟩ := Subgroup.mem_inf.1 hg
   by_contra hgL
   have hne : L.map (MulAut.conj g).toMonoidHom ≠ L := fun h =>
-    hgL (UC6S846.mem_normalizer_iff_map_conj.2 h)
+    hgL (sz32b_mem_normalizer_iff_map.2 h)
   have hL'C : L.map (MulAut.conj g).toMonoidHom ∈ calC D.M :=
     UC6S846.calC_map D.M (MulAut.conj g)
-      (UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hgM)) S.L_mem
+      (sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hgM)) S.L_mem
   obtain ⟨-, -, hrk⟩ := hyp.2.1
   obtain ⟨x, hxX, hx⟩ :=
     exists_orderOf_eq_of_dvd_card_bar2 Nat.prime_three S.three_dvd_card_bar2_opp
@@ -102,7 +102,7 @@ theorem inf_L9_inf_I9_le_pCoreOf (S : Slice D L D₃ Y H q) :
     (CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide)
       (CFSG.Blueprint.LieModel.of_mulEquiv e S.shape_L)) h3 hN3
   intro x hx
-  exact (CFSG.mem_openPCoreOf_iff (⟨x, hx.1⟩ : ↥T)).2 (hle (Subgroup.mem_subgroupOf.2 hx.2))
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨x, hx.1⟩ : ↥T)).2 (hle (Subgroup.mem_subgroupOf.2 hx.2))
 
 theorem isL2Odd_bar2_tbar9 (S : Slice D L D₃ Y H q) : IsL2Odd (Bar2 (tbar9 L Y H)) q := by
   have hTH : L ⊓ F09.L9 Y H ≤ H := inf_le_right.trans (L9_le_of_le S.Y_le_H)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowUniqueReduce
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotUniqueBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem le_spGlobal_of_injective_commute (hset : SeitzSetting G L) {n f : ℕ} (
     (hφt : ∀ x : spGlobal e, (x : G) * t = t * x → φ x * t = t * φ x) :
     φ.range ≤ spGlobal e := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hLS : L ≤ spGlobal e := le_spGlobal hK4 (by omega) e
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp hn e)
@@ -222,7 +223,7 @@ end Transfer
 theorem spOmegaRowUniqueInput_of_standardClass {κ : Sp2mKind}
     (h : SpGraphStandardClassInput κ) : SpOmegaRowUniqueInput κ := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot hglob g hg
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   obtain ⟨β, hβ⟩ := h G L hset n f K hn hKc hf e t ht hKt hroot hglob htN g hg
   exact mem_normalizer_of_conj_mulAut hset (by omega) hKc hf e ht hKt htN hg β hβ

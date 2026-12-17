@@ -370,7 +370,7 @@ theorem unitary_rank_two_maximal_restriction (h : UnitaryFieldData p f K) (hε :
   have hsymmW : ∀ v ∈ W, g.symm v ∈ hypX K 2 ε := fun v hv => by
     rw [← hgX] at hv
     obtain ⟨u, hu, rfl⟩ := hv
-    rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hu
   have hx₁X : ∀ u : Fin 2 → K, semiLin x₁ (hypXEmb 2 ε u) =
       hypXEmb 2 ε ((A₀ : Matrix (Fin 2) (Fin 2) K) *ᵥ fun i => σ (u i)) :=

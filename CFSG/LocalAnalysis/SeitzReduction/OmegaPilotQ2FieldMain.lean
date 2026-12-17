@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldEnd
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2PlusNbrMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2Minus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -157,7 +158,7 @@ theorem omegaPlusTwoRowInput_field_of_inputs (hgen : OmegaPlusTwoFieldGenInput)
     norm_num
   obtain ⟨χ⟩ := nonempty_plusModel_mulEquiv_of_card_eq (F := F) (F' := F')
     (by rw [hF'4, hF4]) (n := m + 2) (by omega)
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hXL := UnitaryPilot.modelToG_le (e.trans (plusAnisoProjEquiv m hirr).symm)
     (plusAnisoTorus m hirr)
   refine false_of_plusFieldGlobal hset (by omega) e ht hKt ι hσ hfix
@@ -228,7 +229,7 @@ theorem omegaMinusTwoRowInput_field_of_inputs
   obtain ⟨α, hα, -, hβ0⟩ := exists_root_frob_of_irreducible hσ hβ hγ hirrF
   have hαα : α ≠ -ι b - α := root_ne_other_of_ne_zero hβ0
   obtain ⟨r, rfl⟩ : ∃ r, n = r + 1 := ⟨n - 1, by omega⟩
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hXL := UnitaryPilot.modelToG_le e (anisoTorus (K := K) (by omega) b c)
   refine false_of_minusFieldGlobal hset hn hirr e ht hKt ι hσ hfix
     (mem_normalizer_anisoNeighbourJoin hXL htC)

@@ -18,36 +18,9 @@ section Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_zStarOf_iff (H : Subgroup G) {x : G} :
-    x ∈ zStarOf H ↔ x ∈ H ∧ ∀ y ∈ H, x⁻¹ * y⁻¹ * x * y ∈ oddCoreOf H := by
-  unfold zStarOf
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    refine ⟨h.2, fun y hy => ?_⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff] at hh
-    have h1 := hh (QuotientGroup.mk (⟨y, hy⟩ : ↥H))
-    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) (⟨y, hy⟩ : ↥H), ← map_mul,
-      ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h1
-    exact Subgroup.mem_map.mpr ⟨_, h1, by simp [mul_assoc]⟩
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) y, ← map_mul, ← map_mul,
-      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    obtain ⟨w, hw, hwv⟩ := Subgroup.mem_map.mp (hc (y : G) y.2)
-    have hwv' : (w : G) = x⁻¹ * (y : G)⁻¹ * x * y := hwv
-    have : (y * (⟨x, hx⟩ : ↥H))⁻¹ * ((⟨x, hx⟩ : ↥H) * y) = w := by
-      apply Subtype.ext
-      rw [hwv']
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, mul_assoc]
-    rw [this]
-    exact hw
-
 theorem conj_mem_zStarOf {H : Subgroup G} {c : G} (hc : conjSub c H = H) {x : G}
     (hx : x ∈ zStarOf H) : c * x * c⁻¹ ∈ zStarOf H := by
-  rw [mem_zStarOf_iff] at hx ⊢
+  rw [C25W.mem_zStarOf_iff] at hx ⊢
   obtain ⟨hxH, hxc⟩ := hx
   have hcH : ∀ y ∈ H, c * y * c⁻¹ ∈ H := fun y hy => by
     have : c * y * c⁻¹ ∈ conjSub c H := mem_conjSub_iff.mpr (by simpa [mul_assoc] using hy)

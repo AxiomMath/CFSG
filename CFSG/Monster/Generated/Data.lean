@@ -67,3 +67,19 @@ theorem generated_rational_group_data :
     Qmat_le_Hmat, xmat_mem_Qmat, Vmat_le_Gmat⟩
 
 end CFSG.Monster.Generated
+
+end
+
+namespace CFSG.Monster.B.Short
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.ScalarKernel
+open CFSG.Monster.Visible
+open Subgroup
+
+public theorem rhoEquiv_one : rhoEquiv 1 = 1 :=
+  (congrArg thetaEquiv (map_one rhoPair)).trans thetaEquiv_one
+
+end CFSG.Monster.B.Short

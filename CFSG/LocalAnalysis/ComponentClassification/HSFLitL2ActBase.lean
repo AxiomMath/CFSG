@@ -8,6 +8,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -56,10 +58,6 @@ section CharTwo
 
 variable {F : Type*} [Field F] [CharP F 2]
 
-theorem sl2_sq_eq_one_of_pow_four (g : Matrix.SpecialLinearGroup (Fin 2) F) (hg : g ^ 4 = 1) :
-    g ^ 2 = 1 :=
-  CFSG.ComponentClassification.Asc76.Sec4.sl2_sq_eq_one_of_pow_four g hg
-
 theorem psl2_sq_eq_one_of_pow_four (x : PSL2 F) (hx : x ^ 4 = 1) : x ^ 2 = 1 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
@@ -81,8 +79,6 @@ end CharTwo
 section Config
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X}
-
-theorem dihedral_four_pow_four : ∀ d : DihedralGroup 4, d ^ 4 = 1 := by decide
 
 theorem Config.pow_four_eq_one (h : Config t L) {y : L ⧸ pPrimeCore 2 L} {k : ℕ}
     (hy : y ^ 2 ^ k = 1) : y ^ 4 = 1 := by

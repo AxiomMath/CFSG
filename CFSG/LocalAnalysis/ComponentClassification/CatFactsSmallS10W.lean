@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallS10V
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -8,38 +10,21 @@ namespace CFSG.ComponentClassification.CatFactsSmall
 
 open Equiv Subgroup
 
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] {E : Subgroup G} [Finite E]
-    {x : G} (h : ∀ g ∈ E, x * g * x⁻¹ ∈ E) : x ∈ normalizer (E : Set G) := by
-  have hle : E.map (MulAut.conj x).toMonoidHom ≤ E := by
-    rintro _ ⟨g, hg, rfl⟩
-    exact h g hg
-  have heq : E.map (MulAut.conj x).toMonoidHom = E :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj x).injective])
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => hle ⟨y, hy, rfl⟩, fun hy => ?_⟩
-  rw [← heq] at hy
-  obtain ⟨w, hw, hwy⟩ := hy
-  have : w = y := by
-    have h2 : x * w * x⁻¹ = x * y * x⁻¹ := hwy
-    simpa using h2
-  rwa [← this]
-
 section Ten
 
 variable {τ : Perm (Fin 10)}
 
-theorem exists_conj_fourGroup (h4 : τ.support.card = 4) {σ₁ σ₂ : Perm (Fin 10)}
+theorem exists_conj_fourGroup (h4 : τ.supportFinset.card = 4) {σ₁ σ₂ : Perm (Fin 10)}
     (h₁ : σ₁ ∈ fourGroup h4) (h₂ : σ₂ ∈ fourGroup h4) (h₁1 : σ₁ ≠ 1) (h₂1 : σ₂ ≠ 1) :
     ∃ π ∈ alternatingGroup (Fin 10), π ∈ normalizer (fourGroup h4 : Set (Perm (Fin 10))) ∧
       π * σ₁ * π⁻¹ = σ₂ := by
-  have hΓ : Fintype.card {x // x ∈ τ.support} = 4 := by rw [Fintype.card_coe, h4]
+  have hΓ : Fintype.card {x // x ∈ τ.supportFinset} = 4 := by rw [Fintype.card_coe, h4]
   have key : ∀ x y : Perm (Fin 4), Perm.sign x = 1 → x * x = 1 → x ≠ 1 → Perm.sign y = 1 →
       y * y = 1 → y ≠ 1 → ∃ p : Perm (Fin 4), Perm.sign p = 1 ∧ p * x * p⁻¹ = y := by decide
   obtain ⟨a, ⟨ha1, ha2⟩, rfl⟩ := h₁
   obtain ⟨b, ⟨hb1, hb2⟩, rfl⟩ := h₂
   set e := permFin4 hΓ
-  have hne : ∀ c : Perm {x // x ∈ τ.support}, Perm.ofSubtype c ≠ 1 → e c ≠ 1 := by
+  have hne : ∀ c : Perm {x // x ∈ τ.supportFinset}, Perm.ofSubtype c ≠ 1 → e c ≠ 1 := by
     intro c hc h
     apply hc
     rw [e.map_eq_one_iff.1 h, map_one]
@@ -57,7 +42,7 @@ theorem exists_conj_fourGroup (h4 : τ.support.card = 4) {σ₁ σ₂ : Perm (Fi
   refine ⟨Perm.ofSubtype p', ?_, ?_, ?_⟩
   · rw [Equiv.Perm.mem_alternatingGroup, Perm.sign_ofSubtype]
     exact hp'1
-  · apply mem_normalizer_of_forall_conj_mem
+  · apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     rintro _ ⟨c, ⟨hc1, hc2⟩, rfl⟩
     refine ⟨p' * c * p'⁻¹, ⟨?_, ?_⟩, ?_⟩
     · rw [map_mul, map_mul, map_inv, hp'1, hc1, inv_one, one_mul, one_mul]
@@ -66,10 +51,10 @@ theorem exists_conj_fourGroup (h4 : τ.support.card = 4) {σ₁ σ₂ : Perm (Fi
     · rw [map_mul, map_mul, map_inv]
   · rw [← map_inv, ← map_mul, ← map_mul, hconj]
 
-theorem exists_two_elt_fourGroup (h4 : τ.support.card = 4) :
+theorem exists_two_elt_fourGroup (h4 : τ.supportFinset.card = 4) :
     ∃ π ∈ alternatingGroup (Fin 10), π ∈ normalizer (fourGroup h4 : Set (Perm (Fin 10))) ∧
       π * π = 1 ∧ ∃ σ ∈ fourGroup h4, π * σ * π⁻¹ ≠ σ := by
-  have hΓ : Fintype.card {x // x ∈ τ.support} = 4 := by rw [Fintype.card_coe, h4]
+  have hΓ : Fintype.card {x // x ∈ τ.supportFinset} = 4 := by rw [Fintype.card_coe, h4]
   have key : ∃ t : Perm (Fin 4), Perm.sign t = -1 ∧ t * t = 1 ∧
       ∃ x : Perm (Fin 4), Perm.sign x = 1 ∧ x * x = 1 ∧ t * x * t⁻¹ ≠ x := by decide
   obtain ⟨t, ht1, ht2, x, hx1, hx2, htx⟩ := key
@@ -88,16 +73,16 @@ theorem exists_two_elt_fourGroup (h4 : τ.support.card = 4) :
   have hx'2 : x' * x' = 1 := by
     apply e.injective
     rw [map_mul, hx', MulEquiv.apply_symm_apply, hx2, map_one]
-  have hF : 1 < τ.supportᶜ.card := by
+  have hF : 1 < τ.supportFinsetᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin, h4]
     norm_num
   obtain ⟨ω₁, hω₁, ω₂, hω₂, hω⟩ := Finset.one_lt_card.1 hF
   rw [Finset.mem_compl] at hω₁ hω₂
   set s := swap ω₁ ω₂ with hs
-  have hscomm : ∀ c : Perm {x // x ∈ τ.support}, Perm.ofSubtype c * s = s * Perm.ofSubtype c := by
+  have hscomm : ∀ c : Perm {x // x ∈ τ.supportFinset}, Perm.ofSubtype c * s = s * Perm.ofSubtype c := by
     intro c
     have hd : Perm.Disjoint (Perm.ofSubtype c) s := fun y => by
-      by_cases hy : y ∈ τ.support
+      by_cases hy : y ∈ τ.supportFinset
       · have h1 : y ≠ ω₁ := fun h => hω₁ (h ▸ hy)
         have h2 : y ≠ ω₂ := fun h => hω₂ (h ▸ hy)
         exact Or.inr (swap_apply_of_ne_of_ne h1 h2)
@@ -107,7 +92,7 @@ theorem exists_two_elt_fourGroup (h4 : τ.support.card = 4) :
   · rw [Equiv.Perm.mem_alternatingGroup, map_mul, Perm.sign_ofSubtype, ht'1, hs,
       Perm.sign_swap hω]
     decide
-  · apply mem_normalizer_of_forall_conj_mem
+  · apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     rintro _ ⟨c, ⟨hc1, hc2⟩, rfl⟩
     refine ⟨t' * c * t'⁻¹, ⟨?_, ?_⟩, ?_⟩
     · rw [map_mul, map_mul, map_inv, hc1, mul_one, mul_inv_cancel]
@@ -134,16 +119,16 @@ theorem exists_two_elt_fourGroup (h4 : τ.support.card = 4) :
 
 theorem support_card_eq_four {σ : Perm (Fin 10)} (hA : σ ∈ alternatingGroup (Fin 10))
     (h2 : σ * σ = 1) (h1 : σ ≠ 1) {S : Finset (Fin 10)} (hS : ∀ x ∉ S, σ x = x)
-    (h7 : S.card ≤ 7) : σ.support.card = 4 := by
+    (h7 : S.card ≤ 7) : σ.supportFinset.card = 4 := by
   obtain ⟨hc, hpar, hpos⟩ := cycleType_of_involution h2 h1
-  have hsub : σ.support ⊆ S := fun x hx => by
+  have hsub : σ.supportFinset ⊆ S := fun x hx => by
     by_contra h
-    exact (Perm.mem_support.1 hx) (hS x h)
+    exact (Perm.mem_supportFinset_iff.1 hx) (hS x h)
   have hle := Finset.card_le_card hsub
   have hsign := Perm.sign_of_cycleType σ
   rw [hc, Multiset.sum_replicate, Multiset.card_replicate,
     Equiv.Perm.mem_alternatingGroup.1 hA] at hsign
-  set k := σ.support.card / 2 with hk
+  set k := σ.supportFinset.card / 2 with hk
   have hev : Even k := by
     by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd
@@ -156,8 +141,8 @@ theorem support_card_eq_four {σ : Perm (Fin 10)} (hA : σ ∈ alternatingGroup 
   omega
 
 theorem exists_alt_conj_of_support_four {σ₁ σ₂ : Perm (Fin 10)} (h₁2 : σ₁ * σ₁ = 1)
-    (h₁1 : σ₁ ≠ 1) (h₂2 : σ₂ * σ₂ = 1) (h₂1 : σ₂ ≠ 1) (hs₁ : σ₁.support.card = 4)
-    (hs₂ : σ₂.support.card = 4) :
+    (h₁1 : σ₁ ≠ 1) (h₂2 : σ₂ * σ₂ = 1) (h₂1 : σ₂ ≠ 1) (hs₁ : σ₁.supportFinset.card = 4)
+    (hs₂ : σ₂.supportFinset.card = 4) :
     ∃ π ∈ alternatingGroup (Fin 10), π * σ₁ * π⁻¹ = σ₂ := by
   have hc₁ := (cycleType_of_involution h₁2 h₁1).1
   have hc₂ := (cycleType_of_involution h₂2 h₂1).1
@@ -166,8 +151,8 @@ theorem exists_alt_conj_of_support_four {σ₁ σ₂ : Perm (Fin 10)} (h₁2 : �
   obtain ⟨c, hc⟩ := isConj_iff.1 (Perm.isConj_iff_cycleType_eq.2 (hc₁.trans hc₂.symm))
   rcases Int.units_eq_one_or (Perm.sign c) with hs | hs
   · exact ⟨c, hs, hc⟩
-  obtain ⟨x, hx⟩ := Finset.card_pos.1 (by rw [hs₁]; norm_num : 0 < σ₁.support.card)
-  have hxy : x ≠ σ₁ x := fun h => (Perm.mem_support.1 hx) h.symm
+  obtain ⟨x, hx⟩ := Finset.card_pos.1 (by rw [hs₁]; norm_num : 0 < σ₁.supportFinset.card)
+  have hxy : x ≠ σ₁ x := fun h => (Perm.mem_supportFinset_iff.1 hx) h.symm
   have hσσ : σ₁ (σ₁ x) = x := by rw [← Perm.mul_apply, h₁2, Perm.one_apply]
   have h1 : σ₁ * swap x (σ₁ x) * σ₁⁻¹ = swap x (σ₁ x) := by
     rw [← swap_apply_apply, hσσ, swap_comm]

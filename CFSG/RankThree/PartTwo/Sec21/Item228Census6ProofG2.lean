@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofG2
 import CFSG.RankThree.PartTwo.Sec21.Item228Census6ProofTools
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -27,7 +28,7 @@ theorem nonempty_autIn_g2 {Y : Type} [Group Y] {f : ℕ} (hev : Even f)
     exact charP_of_card_eq_prime_pow (p := 2) (f := f) (by rw [Fintype.card_eq_nat_card, hK])
   have h31 : 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    have h := two_pow_mod_three_of_even hev
+    have h := two_pow_mod_three_even hev
     have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
     omega
   set φ : Y ≃* adjointGroup .G2 K := e.trans
@@ -52,7 +53,7 @@ theorem nonempty_autIn_g2 {Y : Type} [Group Y] {f : ℕ} (hev : Even f)
     exact (hTmem _).mpr (hg _ ⟨x, hx, rfl⟩)
   have hTcard : Nat.card T = 9 := by
     rw [hTdef, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (torusTorsion_le_torusGroup 3 |>.trans
-      torusGroup_le_adjointGroup_G2)).toEquiv, natCard_torusTorsion h31]
+      AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint)).toEquiv, natCard_torusTorsion h31]
     norm_num
   have hmap : B.map (φ.trans (MulAut.conj g)).toMonoidHom = T :=
     Subgroup.eq_of_le_of_card_ge hle (by

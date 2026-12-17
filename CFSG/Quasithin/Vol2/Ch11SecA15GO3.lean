@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15GO2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -23,26 +25,16 @@ theorem dstar_pow_smul_coe (D : OnanData Z Y T V₁ C d) (k : ℕ) (v : ↥Z) :
     ((D.dstar ^ k • v : ↥Z) : G) = d ^ k * v * (d ^ k)⁻¹ :=
   D.dstar_pow_apply_coe k v
 
-theorem mem_map_conj_iff {W : Subgroup G} {y x : G} :
-    x ∈ W.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * x * y ∈ W := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    simpa [mul_assoc] using hw
-  · intro hx
-    refine ⟨_, hx, ?_⟩
-    simp [mul_assoc]
-
 theorem commSub_le [Finite G] (D : OnanData Z Y T V₁ C d) :
     SU2.commSub ↥Z (Subgroup.zpowers D.dstar) ≤ V₁.subgroupOf Z := by
   rw [SU2.commSub, Subgroup.closure_le]
   rintro _ ⟨g, hg, v, rfl⟩
-  obtain ⟨k, rfl⟩ := exists_pow_of_mem_zpowers hg
+  obtain ⟨k, rfl⟩ := exists_pow_eq_of_mem_zpowers hg
   rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv,
     dstar_pow_smul_coe]
   obtain ⟨a, ha, c, hc, hv⟩ := D.decomp v.2
   rw [hv]
-  have hdc := pow_conj_eq_of_conj_eq ((D.conj_eq_iff (D.CZ hc)).mpr hc) k
+  have hdc := conj_pow_eq_of_conj_eq ((D.conj_eq_iff (D.CZ hc)).mpr hc) k
   have e : d ^ k * (a * c) * (d ^ k)⁻¹ * (a * c)⁻¹ =
       (d ^ k * a * (d ^ k)⁻¹) * (d ^ k * c * (d ^ k)⁻¹) * c⁻¹ * a⁻¹ := by group
   rw [e, hdc, mul_inv_cancel_right]
@@ -53,11 +45,11 @@ theorem smul_mem_commSub [Finite G] (D : OnanData Z Y T V₁ C d) {g : ↥(onanX
     (hg : g ∈ Subgroup.zpowers D.dstar) {u : ↥Z}
     (hu : u ∈ SU2.commSub ↥Z (Subgroup.zpowers D.dstar)) :
     g • u ∈ SU2.commSub ↥Z (Subgroup.zpowers D.dstar) := by
-  obtain ⟨j, rfl⟩ := exists_pow_of_mem_zpowers hg
+  obtain ⟨j, rfl⟩ := exists_pow_eq_of_mem_zpowers hg
   induction hu using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨y, hy, v, rfl⟩ := hx
-    obtain ⟨i, rfl⟩ := exists_pow_of_mem_zpowers hy
+    obtain ⟨i, rfl⟩ := exists_pow_eq_of_mem_zpowers hy
     rw [smul_mul', smul_inv', smul_smul, ← pow_add, add_comm, pow_add, ← smul_smul]
     exact smul_mul_inv_mem_commSub hy _
   | one => rw [smul_one]; exact Subgroup.one_mem _

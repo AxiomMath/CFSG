@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowOmegaLevi
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowSummandDatum
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Main
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -16,10 +19,6 @@ section Facts
 
 variable {K : Type} [Field K]
 
-theorem a2l_finrank_quadPlus_four : Module.finrank K (Fin 4 ⊕ Fin 4 → K) = 8 := by
-  rw [Module.finrank_fintype_fun_eq_card]
-  simp
-
 theorem a2lE0_isQuasisimple :
     CFSG.IsQuasisimple ↥(elementaryGroup (quadPlus 4 K)) :=
   CFSG.IsQuasisimple.of_mulEquiv
@@ -29,7 +28,7 @@ theorem a2lE0_isQuasisimple :
 theorem a2lE0_isPGroup_center [Finite K] (hK : Nat.card K = 3) :
     IsPGroup 2 ↥(center ↥(elementaryGroup (quadPlus 4 K))) :=
   Small.isPGroup_center_elementaryGroup hK (nondegenerate_polarBilin_quadPlus 4 K)
-    (by rw [a2l_finrank_quadPlus_four]; norm_num)
+    (by rw [ClassicalInvolution.Q3.TL4.finrank_d4]; norm_num)
 
 theorem a2lE0_lieModel [Finite K] (hK : Nat.card K = 3) :
     LieModel (↥(elementaryGroup (quadPlus 4 K)) ⧸ center ↥(elementaryGroup (quadPlus 4 K)))
@@ -39,30 +38,16 @@ theorem a2lE0_lieModel [Finite K] (hK : Nat.card K = 3) :
     ⟨((statedProjEquiv (coe_quadPlus 4 K)
       (commutator_orthogonalGroup_quadPlus (by norm_num))).trans
       (Small.projElementaryEquivCenter hK (nondegenerate_polarBilin_quadPlus 4 K)
-        (by rw [a2l_finrank_quadPlus_four]; norm_num))).symm⟩⟩
+        (by rw [ClassicalInvolution.Q3.TL4.finrank_d4]; norm_num))).symm⟩⟩
 
 end Facts
 
-theorem a2l_false_of_card {S : Type} [Group S]
-    (hC : Nat.card S ∈ ({60, 168, 6048} : Finset ℕ) ∨ LieModel S .PSL 2 3 2 ∨
-      LieModel S .PSp 2 3 1) {c : ℕ} (hc : Nat.card S = c)
-    (hne : c ∉ ({60, 168, 6048, 360, 25920} : Finset ℕ)) : False := by
-  rcases hC with h | h | h
-  · exact hne (by rw [← hc]; simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢; omega)
-  · have h1 := GH74.card_of_lieModel_PSL (G := S) (n := 2) (p := 3) (f := 2) (by norm_num) h
-    have h2 : Nat.card S = 360 := by rw [h1]; decide
-    exact hne (by rw [← hc, h2]; decide)
-  · have h1 := GH74.card_of_lieModel_PSp (G := S) (n := 2) (p := 3) (f := 1) (by norm_num)
-      (by norm_num) h
-    have h2 : Nat.card S = 25920 := by rw [h1]; decide
-    exact hne (by rw [← hc, h2]; decide)
-
 theorem a2l_not_inChev2_pOmegaPlus43 (hC : HypA2.ChevOddInChev2) {S : Type} [Group S] [Finite S]
     (h : LieModel S .POmegaPlus 4 3 1) : ¬ GH74.GLS.InChev2 S := fun hI =>
-  a2l_false_of_card (hC S 3 Nat.prime_three (by norm_num) ⟨.POmegaPlus, 4, 1, h⟩ hI)
+  false_of_card (hC S 3 Nat.prime_three (by norm_num) ⟨.POmegaPlus, 4, 1, h⟩ hI)
     (c := Open.ordD 4 (3 ^ 1))
     ((CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (by norm_num)
-      (GH74.statedClassicalModel_of_lieModel (by norm_num) h)).2.2.2.2.1 rfl) (by decide)
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.2.2.1 rfl) (by decide)
 
 section Datum
 
@@ -107,7 +92,7 @@ theorem a2lDatum_projElementary_of_summand_three (hC : HypA2.ChevOddInChev2)
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K (by rw [hK]; decide)
   have := Fintype.ofFinite (GaloisField 3 2)
   have hF9 : Fintype.card (GaloisField 3 2) = 9 := by
-    rw [← Nat.card_eq_fintype_card, CFSG.RankThree.PartTwo.Census.card_galoisField_three_two]
+    rw [← Nat.card_eq_fintype_card, card_galoisField_three_two]
   exact a2lDatum_projElementary_of_summand h2 S hv0 hv (q₀ := 9) (by decide) (by norm_num) hF9
     (a2lNineLevi hFc) (a2lNineLevi_injective hFc) (a2lNineLevi_mem_elementary hFc)
     (a2lNineLevi_negOne hFc) a2lE0_isQuasisimple (a2lE0_typU hC hK)

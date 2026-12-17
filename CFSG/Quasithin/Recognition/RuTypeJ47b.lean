@@ -1,42 +1,13 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ36e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.Quasithin.RuType
 
 open CFSG.Open CFSG.Quasithin
-
-theorem inv_of_fixedPointFree {G : Type*} [Group G] {P : Subgroup G} [Finite P] {i : G}
-    (hi2 : i * i = 1) (hiP : ∀ x ∈ P, i * x * i⁻¹ ∈ P)
-    (hfix : ∀ x ∈ P, i * x = x * i → x = 1) : ∀ x ∈ P, i * x * i⁻¹ = x⁻¹ := by
-  have hii : i⁻¹ = i := inv_eq_of_mul_eq_one_right hi2
-  let f : P → P := fun x => ⟨(x : G)⁻¹ * (i * x * i⁻¹), mul_mem (inv_mem x.2) (hiP x x.2)⟩
-  have hf : Function.Injective f := by
-    intro x y hxy
-    have h : (x : G)⁻¹ * (i * x * i⁻¹) = (y : G)⁻¹ * (i * y * i⁻¹) := congrArg Subtype.val hxy
-    have hc : i * ((y : G) * (x : G)⁻¹) = ((y : G) * (x : G)⁻¹) * i := by
-      have e : i * ((y : G) * (x : G)⁻¹) * i⁻¹ = (y : G) * (x : G)⁻¹ := by
-        calc i * ((y : G) * (x : G)⁻¹) * i⁻¹ = (y : G) * ((y : G)⁻¹ * (i * y * i⁻¹)) *
-              ((x : G)⁻¹ * (i * x * i⁻¹))⁻¹ * (x : G)⁻¹ := by group
-          _ = (y : G) * (x : G)⁻¹ := by rw [h]; group
-      calc i * ((y : G) * (x : G)⁻¹) = i * ((y : G) * (x : G)⁻¹) * i⁻¹ * i := by group
-        _ = ((y : G) * (x : G)⁻¹) * i := by rw [e]
-    have h1 := hfix _ (mul_mem y.2 (inv_mem x.2)) hc
-    exact Subtype.ext (by
-      calc (x : G) = ((y : G) * (x : G)⁻¹)⁻¹ * y := by group
-        _ = y := by rw [h1, inv_one, one_mul])
-  have hs := Finite.injective_iff_surjective.mp hf
-  intro y hy
-  obtain ⟨x, hx⟩ := hs ⟨y, hy⟩
-  have hx' : (x : G)⁻¹ * (i * x * i⁻¹) = y := congrArg Subtype.val hx
-  rw [← hx']
-  calc i * ((x : G)⁻¹ * (i * x * i⁻¹)) * i⁻¹ = (i * x * i⁻¹)⁻¹ * ((i * i) * x * (i⁻¹ * i⁻¹)) := by
-        group
-    _ = ((x : G)⁻¹ * (i * x * i⁻¹))⁻¹ := by
-        rw [hi2, show i⁻¹ * i⁻¹ = (i * i)⁻¹ by group, hi2]
-        group
 
 theorem comm_of_fixedPointFree {G : Type*} [Group G] {P : Subgroup G} [Finite P] {i : G}
     (hi2 : i * i = 1) (hiP : ∀ x ∈ P, i * x * i⁻¹ ∈ P)

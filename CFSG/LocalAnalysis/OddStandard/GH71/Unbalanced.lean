@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75OddCore
 public import CFSG.LocalAnalysis.OddStandard.GH71.Setup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +37,7 @@ theorem balanced_of_pair (h : Ctx71 G z S U u) (hB : AlternatingBalanceData 11)
   set y' := g⁻¹ * y * g with hy'
   have hy'2 : orderOf y' = 2 := by
     rw [hy', ← hy]
-    simpa using orderOf_conj_eq' g⁻¹ y
+    simpa using ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ y
   have hy'C : y' ∈ cen z := by
     rw [mem_centralizer_singleton_iff]
     have h1 : x * y = y * x := hxy

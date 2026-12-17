@@ -15,6 +15,9 @@ public import Certificates.Certificate17493
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Held
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Held
 import all TauCeti.GroupTheory.Presentation.GroupPresentation
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.RankThree.Native.ONTripleUnique
+import CFSG.Shared.Sporadic.Bridge.Common
 
 public section
 
@@ -34,21 +37,13 @@ open CFSG.Sporadic.Bridge.TwoGen (img2)
 @[expose] def invL (w : List (ℕ × Bool)) : List (ℕ × Bool) :=
   (w.map fun l => (l.1, !l.2)).reverse
 
-theorem wordProd_cons {G : Type*} [Group G] (x : ℕ → G) (l : ℕ × Bool) (w : List (ℕ × Bool)) :
-    wordProd x (l :: w) = (if l.2 then x l.1 else (x l.1)⁻¹) * wordProd x w := by
-  simp [wordProd]
-
-theorem wordProd_append {G : Type*} [Group G] (x : ℕ → G) (u v : List (ℕ × Bool)) :
-    wordProd x (u ++ v) = wordProd x u * wordProd x v := by
-  simp [wordProd]
-
 theorem wordProd_invL {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool)) :
     wordProd x (invL w) = (wordProd x w)⁻¹ := by
   induction w with
   | nil => simp [invL, wordProd]
   | cons l w ih =>
     have h : invL (l :: w) = invL w ++ [(l.1, !l.2)] := by simp [invL]
-    rw [h, wordProd_append, ih, wordProd_cons, wordProd_cons, mul_inv_rev]
+    rw [h, TabMThreeA.km_wordProd_append, ih, ComponentClassification.GMS78.RuCz.wordProd_cons, ComponentClassification.GMS78.RuCz.wordProd_cons, mul_inv_rev]
     cases l.2 <;> simp [wordProd]
 
 theorem wordProd_normA {G : Type*} [Group G] (x : ℕ → G) (hx : (x 0)⁻¹ = x 0)
@@ -58,7 +53,7 @@ theorem wordProd_normA {G : Type*} [Group G] (x : ℕ → G) (hx : (x 0)⁻¹ = 
   | cons l w ih =>
     obtain ⟨i, s⟩ := l
     have h : normA ((i, s) :: w) = (if i = 0 then (0, true) else (i, s)) :: normA w := rfl
-    rw [h, wordProd_cons, wordProd_cons, ih]
+    rw [h, ComponentClassification.GMS78.RuCz.wordProd_cons, ComponentClassification.GMS78.RuCz.wordProd_cons, ih]
     by_cases hi : i = 0
     · subst hi
       cases s <;> simp [hx]
@@ -66,8 +61,8 @@ theorem wordProd_normA {G : Type*} [Group G] (x : ℕ → G) (hx : (x 0)⁻¹ = 
 
 theorem wordProd_eq_one_of_rotate {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool))
     (k : ℕ) (h : wordProd x (w.rotate k) = 1) : wordProd x w = 1 := by
-  rw [List.rotate_eq_drop_append_take_mod, wordProd_append] at h
-  rw [← List.take_append_drop (k % w.length) w, wordProd_append]
+  rw [List.rotate_eq_drop_append_take_mod, TabMThreeA.km_wordProd_append] at h
+  rw [← List.take_append_drop (k % w.length) w, TabMThreeA.km_wordProd_append]
   exact mul_eq_one_comm.1 h
 
 @[expose] def heRels : List (List (ℕ × Bool)) :=
@@ -116,19 +111,6 @@ theorem heRelC_lt : ∀ j < 7, ∀ c ∈ heRelC.getD j [], c < 3 + heMacW.length
 theorem heRelC_length : heRelC.length = 7 := by
   decide
 
-theorem getD_mem_of_lt {α : Type*} {l : List α} {i : ℕ} {d : α} (h : i < l.length) :
-    l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-  exact List.getElem_mem h
-
-theorem gw_reverse_flatten (ws : List (List Native.Gen)) :
-    gw ws.reverse.flatten = (ws.map gw).prod := by
-  induction ws with
-  | nil => exact gw_nil
-  | cons w ws ih =>
-    rw [List.reverse_cons, List.flatten_append, List.flatten_cons, List.flatten_nil,
-      List.append_nil, gw_append, ih, List.map_cons, List.prod_cons]
-
 @[expose] noncomputable def heAG : Gmat := gw heA
 
 @[expose] noncomputable def heBG : Gmat := gw heB
@@ -142,7 +124,7 @@ theorem gw_heProdW {L : List ℕ} (h : ∀ c ∈ L, gw (heCodeW c) = heVal c) :
   induction L with
   | nil => rfl
   | cons c L ih =>
-    rw [List.map_cons, List.map_cons, List.prod_cons, List.flatMap_cons, wordProd_append,
+    rw [List.map_cons, List.map_cons, List.prod_cons, List.flatMap_cons, TabMThreeA.km_wordProd_append,
       h c (by simp), ih fun c' hc' => h c' (List.mem_cons_of_mem _ hc')]
     rfl
 

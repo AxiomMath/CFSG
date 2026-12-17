@@ -255,7 +255,7 @@ theorem D1SurvivorData.exists_map_conj_eq (h : D1SurvivorData 3 P M H R X)
       (hL'.toIsTwoPrimeComponent.map_conj (hKM hk')).eq_of_barM_eq
         (hL.toIsTwoPrimeComponent.map_conj (hKM hk)) (he'.trans he.symm)
     refine hne (k'⁻¹ * k) ((H ⊓ M).mul_mem ((H ⊓ M).inv_mem hk') hk) ?_
-    rw [map_conj_mul_eq, ← e1, ← map_conj_mul_eq, inv_mul_cancel]
+    rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, ← e1, ← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, inv_mul_cancel]
     ext g
     simp
   · push Not at hex

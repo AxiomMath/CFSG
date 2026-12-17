@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item189ListParity
 public import CFSG.RankThree.PartTwo.Sec18.Item189ListBasic
 public import CFSG.GH74.Uniqueness.Bender.Out
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -38,7 +39,7 @@ theorem outShape_projSU_three189 {n e m : ℕ} (hn : n = 2 ^ e * m) (hn2 : 2 ≤
   have hq : 2 ^ n ≠ 2 := by
     have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     omega
-  obtain ⟨e'⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hn2
+  obtain ⟨e'⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn2
     (statedClassicalModel_psu189 (by omega) hq ex)
   have hBT : CFSG.GH74.Uniqueness.Bender.BenderType X n 3 ((2 ^ n + 1) / Nat.gcd 3 (2 ^ n + 1)) :=
     .unitary n hn2 (e'.trans (MulEquiv.subgroupCongr (CFSG.Models.benderPSU3Model_eq_psu3 n).symm))
@@ -49,18 +50,13 @@ theorem outShape_projSU_three189 {n e m : ℕ} (hn : n = 2 ^ e * m) (hn2 : 2 ≤
   · rw [hcard, hn]
     ring
 
-theorem two_pow_even_mod_three189 {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨j, rfl⟩ := hn
-  rw [← two_mul, pow_mul]
-  norm_num [Nat.pow_mod]
-
 theorem borelOrderThree_projSL_two189 {X : Type} [Group X]
     [Finite X] {n : ℕ} (hn : Even n) (hn2 : 2 ≤ n) (ex : X ≃* projSL 2 (GaloisField 2 n)) :
     BorelOrderThree189 X ∧ Nat.card (Sylow 2 X) % 3 = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hX : CFSG.Open.fusionIsBenderGroup X := fusionIsBenderGroup_of_projSL_two hn2 ex
   have hpsl := ex.trans (Sec4.projSLEquivPSL (GaloisField 2 n))
-  have hq3 := two_pow_even_mod_three189 hn
+  have hq3 := two_pow_mod_three_even hn
   have hpos : 0 < 2 ^ n - 1 := by
     have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     omega
@@ -90,9 +86,9 @@ theorem borelOrderThree_projSU_three189 {X : Type} [Group X]
   have hq : 2 ^ n ≠ 2 := by
     have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     omega
-  obtain ⟨e'⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hn2
+  obtain ⟨e'⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn2
     (statedClassicalModel_psu189 (by omega) hq ex)
-  have hq3 := two_pow_even_mod_three189 hn
+  have hq3 := two_pow_mod_three_even hn
   have hpos : 0 < 2 ^ n - 1 := by
     have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     omega

@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -11,36 +13,12 @@ namespace CFSG.Quasithin.H13.L32A.C
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits Matrix
 
-theorem exists_dotProduct_of_ne {n : ℕ} {w₂ w : Fin n → ZMod 2} (hw : w ≠ 0) (hww : w ≠ w₂) :
-    ∃ ψ : Fin n → ZMod 2, ψ ⬝ᵥ w₂ = 0 ∧ ψ ⬝ᵥ w = 1 := by
-  have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  by_cases h : ∃ i, w i = 1 ∧ w₂ i = 0
-  · obtain ⟨i, hi, hi'⟩ := h
-    exact ⟨Pi.single i 1, by rw [single_one_dotProduct, hi'], by rw [single_one_dotProduct, hi]⟩
-  · push Not at h
-    obtain ⟨i, hi⟩ : ∃ i, w i = 1 := by
-      by_contra h'
-      push Not at h'
-      exact hw (funext fun i => (h01 (w i)).resolve_right (h' i))
-    obtain ⟨j, hj⟩ : ∃ j, w j ≠ w₂ j := by
-      by_contra h'
-      push Not at h'
-      exact hww (funext h')
-    have hi' : w₂ i = 1 := (h01 _).resolve_left (h i hi)
-    have hj0 : w j = 0 := (h01 _).resolve_right fun h1 =>
-      hj (h1.trans ((h01 _).resolve_left (h j h1)).symm)
-    have hj1 : w₂ j = 1 := (h01 _).resolve_left fun h2 => hj (hj0.trans h2.symm)
-    refine ⟨Pi.single i 1 + Pi.single j 1, ?_, ?_⟩
-    · rw [add_dotProduct, single_one_dotProduct, single_one_dotProduct, hi', hj1]
-      decide
-    · rw [add_dotProduct, single_one_dotProduct, single_one_dotProduct, hi, hj0, add_zero]
-
 theorem exists_sl_fix_of_ne {n : ℕ} {w₂ w : Fin n → ZMod 2} (hw : w ≠ 0) (hww : w ≠ w₂)
     (c : Fin n → ZMod 2) : ∃ g : SpecialLinearGroup (Fin n) (ZMod 2),
       (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ w₂ = w₂ ∧
       ((g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ w = c ∨
         (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ w = w + c) := by
-  obtain ⟨ψ, h2, h1⟩ := exists_dotProduct_of_ne hw hww
+  obtain ⟨ψ, h2, h1⟩ := exists_dot_zero_one hw hww
   have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
   have hcw : w + (c + w) = c := by
     funext i

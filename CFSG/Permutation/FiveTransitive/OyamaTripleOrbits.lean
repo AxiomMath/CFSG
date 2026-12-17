@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.OyamaTripleSylow
 public import CFSG.Permutation.FiveTransitive.SylowThreeFixedOrbits
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 

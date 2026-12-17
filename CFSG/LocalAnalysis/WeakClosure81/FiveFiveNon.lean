@@ -11,14 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma conj_mem_of_normal_subgroupOf {X N : Subgroup G} (hNX : N ≤ X)
-    (hN : (N.subgroupOf X).Normal) {g n : G} (hg : g ∈ X) (hn : n ∈ N) :
-    g * n * g⁻¹ ∈ N := by
-  have h := hN.conj_mem ⟨n, hNX hn⟩ (Subgroup.mem_subgroupOf.2 hn) ⟨g, hg⟩
-  rw [Subgroup.mem_subgroupOf] at h
-  simpa using h
-
 theorem five_five_nonabelian {H M A X : Subgroup G} (h : Sec5Hyp H M A) (hM : maxOver H A = {M})
     (hK : kerMOf M H = ⊥) (hX : IsMinNormalOver H ⊥ X)
     (hnab : ¬ ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) : IsSimpleGroup ↥X := by
@@ -40,7 +32,7 @@ theorem five_five_nonabelian {H M A X : Subgroup G} (h : Sec5Hyp H M A) (hM : ma
       refine ⟨hXH (hSX hx), ?_⟩
       intro g hg
       obtain ⟨b, hb, y, hy, rfl⟩ := exists_mul_of_eq_sup_of_normal hXH h.le_group hXn hHXA hg
-      have hyS : y * x * y⁻¹ ∈ S := conj_mem_of_normal_subgroupOf hSX hSn hy hx
+      have hyS : y * x * y⁻¹ ∈ S := b5_FiveFiveAb_conj_mem hSX hSn hy hx
       have heq : b * y * x * (b * y)⁻¹ = b * (y * x * y⁻¹) * b⁻¹ := by group
       rw [heq]
       exact M.mul_mem (M.mul_mem (h.le_M hb) (hSM hyS)) (M.inv_mem (h.le_M hb))
@@ -79,7 +71,7 @@ theorem inf_centralizer_eq_bot_of_isSimpleGroup {H A X : Subgroup G} (hA : IsEle
     · rw [Subgroup.mem_centralizer_iff] at hnC ⊢
       intro x hx
       have hconj : (g : G)⁻¹ * x * (g : G) ∈ X := by
-        simpa using conj_mem_of_normal_subgroupOf hXH hX (H.inv_mem g.2) hx
+        simpa using b5_FiveFiveAb_conj_mem hXH hX (H.inv_mem g.2) hx
       have hcomm := hnC ((g : G)⁻¹ * x * (g : G)) hconj
       have hcoe : (↑(g * n * g⁻¹) : G) = (g : G) * (n : G) * (g : G)⁻¹ := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -128,7 +120,7 @@ theorem inf_centralizer_eq_bot_of_isSimpleGroup {H A X : Subgroup G} (hA : IsEle
       have hb2 := hA.2 b hb
       rwa [pow_two] at hb2
     have hbinv : b⁻¹ = b := (eq_inv_of_mul_eq_one_right hbb).symm
-    have hbybX : b * y * b⁻¹ ∈ X := conj_mem_of_normal_subgroupOf hXH hX (hAH hb) hy
+    have hbybX : b * y * b⁻¹ ∈ X := b5_FiveFiveAb_conj_mem hXH hX (hAH hb) hy
     have hccX : c * c ∈ X := by
       have heq : c * c = b * y * b⁻¹ * y := by
         rw [hcy, hbinv]

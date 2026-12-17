@@ -17,14 +17,6 @@ variable {k E V V' : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup V] [M
 variable [Module.Finite k V] [Module.Finite k V'] [Module.Finite k E]
 
 omit [Module.Finite k E] in
-private lemma datumElt_proof_irrel (ι : E →ₗ[k] V) (π : V →ₗ[k] E)
-    (h1 h2 : ∀ t, π (ι t) = 0) (t : E) :
-    datumElt ι π h1 t = datumElt ι π h2 t := by
-  apply Subtype.ext
-  ext v
-  rfl
-
-omit [Module.Finite k E] in
 private lemma datumRoot_proof_irrel (ι : E →ₗ[k] V) (π : V →ₗ[k] E)
     (h1 h2 : ∀ t, π (ι t) = 0) :
     datumRoot ι π h1 = datumRoot ι π h2 := by
@@ -34,20 +26,11 @@ private lemma datumRoot_proof_irrel (ι : E →ₗ[k] V) (π : V →ₗ[k] E)
     constructor
     · intro hg
       obtain ⟨t, ht⟩ := hg
-      exact ⟨t, by rw [← datumElt_proof_irrel ι π h1 h2 t, ht]⟩
+      exact ⟨t, by rw [← StandardType.LieKnownR2.PSL.lr2z_datumElt_proof_irrel ι π h1 h2 t, ht]⟩
     · intro hg
       obtain ⟨t, ht⟩ := hg
-      exact ⟨t, by rw [datumElt_proof_irrel ι π h1 h2 t, ht]⟩
+      exact ⟨t, by rw [StandardType.LieKnownR2.PSL.lr2z_datumElt_proof_irrel ι π h1 h2 t, ht]⟩
   rw [hset]
-
-omit [Module.Finite k E] in
-private lemma datumRoot_congr {ι1 ι2 : E →ₗ[k] V} {π1 π2 : V →ₗ[k] E}
-    (h1 : ∀ t, π1 (ι1 t) = 0) (h2 : ∀ t, π2 (ι2 t) = 0)
-    (hι : ι1 = ι2) (hπ : π1 = π2) :
-    datumRoot ι1 π1 h1 = datumRoot ι2 π2 h2 := by
-  subst hι
-  subst hπ
-  exact datumRoot_proof_irrel _ _ h1 h2
 
 variable {X : Type} [AddCommGroup X] [Module k X] [Module.Finite k X]
 
@@ -200,7 +183,7 @@ theorem pCoreOf_normalizer_datumRoot (ι : E →ₗ[k] V) (π : V →ₗ[k] E) (
   have hX'pos : 0 < Module.finrank k X' := by omega
   have hroot : (datumRoot ι π h).map (SpecialLinearGroup.congr_linearEquiv L).toMonoidHom =
       rootSL k E X' := by
-    rw [map_datumRoot_congr L ι π h h', datumRoot_congr h' hstd hιL hπL]
+    rw [map_datumRoot_congr L ι π h h', StandardType.LieKnownR2.PSL.lr2z_datumRoot_congr h' hstd hιL hπL]
     exact datumRoot_std hstd
   have hQ : (datumQ ι π).map (SpecialLinearGroup.congr_linearEquiv L).toMonoidHom =
       QK k E X' := by

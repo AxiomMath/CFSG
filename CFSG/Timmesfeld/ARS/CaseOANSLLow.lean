@@ -190,7 +190,7 @@ theorem LowMember₁.exists_eq_conjSub {γ₁ : Fin F.D.rank → ℤ} (hγ₁ : 
   refine ⟨conjSub X (v : G), h1, h2', ?_⟩
   rw [LeviQuot.quotMap_conjSub X v.2]
   have e : QuotientGroup.mk' (Subgroup.center ↥(gen Δ₁)) ⟨(v : G), v.2⟩ = F.Ψ u⁻¹ := hv
-  rw [e, ← hg, map_inv, ExclNS.conjSub_conjSub_inv]
+  rw [e, ← hg, map_inv, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
 
 theorem LowMember₁.ht_lt_zero {β : Fin F.D.rank → ℤ} (hβ : β ∈ lowSet₁ R A A₀ Δ₁ F B) :
     ht β < 0 := by
@@ -357,7 +357,7 @@ theorem LowMember₁.form_nonneg (Q : ExclNS.InvForm F.D.cartan)
   obtain ⟨w, hw⟩ := hβ.1
   have hβR := memberRoots_subset F hβ.1
   have hβ'R := memberRoots_subset F hβ'.1
-  have hind : LinIndepPair β' (-β) := ExclNS.linIndepPair_neg_right
+  have hind : LinIndepPair β' (-β) := AGLEmbedding.ToralCensus.linIndepPair_neg_snd
     (ExclNS.linIndepPair_of_ht_neg F.hdiv hβ'R
       (hB.ht_lt_zero h hA hAne hmax hA₀ h2 hΔ₁ hΔ₂ hne hβ') hβR
       (hB.ht_lt_zero h hA hAne hmax hA₀ h2 hΔ₁ hΔ₂ hne hβ) (Ne.symm hββ'))

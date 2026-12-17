@@ -166,7 +166,7 @@ theorem zSub15_le_pCoreOf (h : Cex15 M V₀ V U S) (hF : Fam15 V₀ V U S H') :
     sup_le (h.le.trans (h.V_le_S.trans hF.S_le))
       (((v1Sub15_le_left V₀ U).trans h.V₀_le_S).trans hF.S_le)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_
-    (le_normalizer_conjClosure _ _) (B2F.isPGroup_of_isElemAbelian (hF.isElemAbelian_zSub15 h))
+    (le_normalizer_conjClosure _ _) (G92.isPGroup_two_of_elem (hF.isElemAbelian_zSub15 h))
   exact conjClosure_le fun k hk z hz => H'.mul_mem (H'.mul_mem hk (hUS hz)) (H'.inv_mem hk)
 
 omit [Finite G] in

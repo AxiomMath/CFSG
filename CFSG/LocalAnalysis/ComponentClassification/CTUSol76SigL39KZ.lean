@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL39Both
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigQInv
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -53,7 +54,7 @@ theorem isTwoDisconnected_of_le_of_mem {K Q : Subgroup G} (hKQ : K ≤ Q)
     exact Subgroup.inclusion_injective hKQ
   have hrange : ∀ A : Subgroup ↥Q, IsKleinFour A → A ≤ ι.range := fun A hA a ha => by
     have ha2 : (a : G) * a = 1 := by
-      have h2 := congrArg Subtype.val (FooteLit.sq_eq_one_of_isKleinFour hA ha)
+      have h2 := congrArg Subtype.val (kleinFour_sq hA ha)
       rw [SubgroupClass.coe_pow, OneMemClass.coe_one, pow_two] at h2
       exact h2
     refine MonoidHom.mem_range.mpr ⟨⟨(a : G), hinv (a : G) a.2 ha2⟩, ?_⟩
@@ -65,12 +66,12 @@ theorem isTwoDisconnected_of_le_of_mem {K Q : Subgroup G} (hKQ : K ≤ Q)
     · rw [← Subgroup.card_map_of_injective hιinj, hmap, hA.card_four]
     · apply hιinj
       rw [map_pow, map_one]
-      exact FooteLit.sq_eq_one_of_isKleinFour hA (Subgroup.mem_comap.mp hy)
+      exact kleinFour_sq hA (Subgroup.mem_comap.mp hy)
   have hmapfour : ∀ A : Subgroup ↥K, IsKleinFour A → IsKleinFour (A.map ι) := fun A hA => by
     refine FooteLit.isKleinFour_of_card_eq_four ?_ fun y hy => ?_
     · rw [Subgroup.card_map_of_injective hιinj, hA.card_four]
     · obtain ⟨e, he, rfl⟩ := hy
-      rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hA he, map_one]
+      rw [← map_pow, kleinFour_sq hA he, map_one]
   refine ⟨E.map ι, F.map ι, hmapfour E hE, hmapfour F hF, fun hc => hn ?_⟩
   have key : ∀ A : Subgroup ↥Q, Relation.ReflTransGen (CommFourAdj ↥Q) (E.map ι) A →
       Relation.ReflTransGen (CommFourAdj ↥K) E (A.comap ι) := by

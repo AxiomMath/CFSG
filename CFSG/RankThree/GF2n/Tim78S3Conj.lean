@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S3Pair
 public import CFSG.RankThree.GF2n.Tim78P214
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -91,7 +93,7 @@ theorem eq_of_le_sup_of_cent {D : Subgroup G} (hDg : ∃ g : G, D = conjSubgroup
     have hzN : z ∈ N := P.omega_conj_le_N hCen hU hx' hz
     have hzE : z ∈ conjSubgroup x' U := PartTwo.omegaOneSub_le _ hz
     refine hD z hzN fun d hd => ?_
-    obtain ⟨n, hn, e, he, rfl⟩ := exists_mul_of_mem_sup hEN (by rw [sup_comm]; exact hle hd)
+    obtain ⟨n, hn, e, he, rfl⟩ := exists_mul_of_sup hEN (by rw [sup_comm]; exact hle hd)
     have h1 : z * e = e * z := hEc _ hzE _ he
     have h2 : n * z = z * n := P.comm_N hCen hU hn hzN
     calc n * e * z = n * (e * z) := by group
@@ -217,7 +219,7 @@ theorem exists_fixed {y : G} (hy2 : y * y = 1)
         · have hn : conjSubgroup (xg⁻¹ * g) U = U := by
             rw [conjSubgroup_mul, eg, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
           have hn' : conjSubgroup (g⁻¹ * xg) U = U := by
-            rw [conjSubgroup_eq_self_iff] at hn ⊢
+            rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff] at hn ⊢
             have := Subgroup.inv_mem _ hn
             rwa [mul_inv_rev, inv_inv] at this
           calc conjSubgroup g⁻¹ U = conjSubgroup ((g⁻¹ * xg⁻¹ * g) * (g⁻¹ * xg)) U := by
@@ -249,7 +251,7 @@ theorem exists_fixed {y : G} (hy2 : y * y = 1)
     ⟨⟨y, Subgroup.mem_sup_right (Subgroup.mem_zpowers y)⟩,
       hP₂ (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers y)), rfl⟩
   have hyR : y ∈ Subgroup.normalizer (R : Set G) :=
-    mem_normalizer_inf (Subgroup.le_normalizer hyP) hyX
+    ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hyP) hyX
   have hDR : conjSubgroup (z : G) U ≤ R := by
     intro d hd
     have hd' := mem_conjSubgroup.mp hd
@@ -258,7 +260,7 @@ theorem exists_fixed {y : G} (hy2 : y * y = 1)
       · rw [show d = (z : G) * ((z : G)⁻¹ * d * z) * (z : G)⁻¹ by group]
         exact K.mul_mem (K.mul_mem z.2 (Subgroup.mem_sup_left (Subgroup.mem_sup_left hd')))
           (K.inv_mem z.2)
-      · rw [← hz, SetLike.mem_coe, mem_smul_sylow_iff]
+      · rw [← hz, SetLike.mem_coe, mem_smul_sylow]
         apply hP₁
         rw [Subgroup.mem_subgroupOf]
         exact hd'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abD4Native
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abG2
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -87,7 +89,7 @@ theorem ivk_4_7a_D4_aux {M : Type} [Group M] (hp2 : p ≠ 2) (hM : LieModel M .t
 
 theorem tauL_mul_self {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) :
     τL hσ * τL hσ = 1 := by
-  rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+  rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
 
 theorem tauL_ne_one {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
     (hK : (-1 : Kˣ) ≠ 1) : τL hσ ≠ 1 := fun h => zd_ne_one hσ hK (Subtype.ext h)

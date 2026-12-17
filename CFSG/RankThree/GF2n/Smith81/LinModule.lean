@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Smith81.LinModuleLinE
 public import CFSG.CGT.Timmesfeld75.TransvectionBasic
 public import CFSG.RankThree.GF2n.Smith81.Lin212Cond
 public import CFSG.RankThree.GF2n.Smith81.LinTLConj
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -30,7 +33,7 @@ private theorem exists_lift_normalizer (hc : Ctx M Q Z B) (hY : Ctx M Q Z Y) {s 
     rw [mem_conjSubgroup] at hv
     have h := hsYZ _ (le_sup_left (a := Y) hv)
     simpa [mul_assoc] using h
-  have hZs : conjSubgroup s Z = Z := conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hsM)
+  have hZs : conjSubgroup s Z = Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hsM)
   have hY' : Ctx M Q Z (conjSubgroup s Y) := by
     obtain ⟨g, hg⟩ := hY.conj
     refine ⟨hc.hyp, ⟨s * g, by rw [hg, conjSubgroup_mul]⟩, hle.trans hYQ, ?_⟩
@@ -50,7 +53,7 @@ private theorem step1_of_card (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V
     Q ⊓ QB Y ⊓ V₂ = Z ∧ (Q ⊓ QB Y) ⊔ V₂ = Q := by
   obtain ⟨hZ₁, hV₁Q, hZ₂, hV₂Q, hint, -, -, -, -, hc₂⟩ := hS.basic
   have hN2 : LB M Q Y ≤ Subgroup.normalizer (V₂ : Set G) := fun t ht =>
-    conjSubgroup_eq_self_iff.mp (LinSetup.conj_eq_of_le_V₁ hc hS hn hY hYV ht).2
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (LinSetup.conj_eq_of_le_V₁ hc hS hn hY hYV ht).2
   have hYZ : (Y ⊔ Z) ⊓ V₂ = Z := by
     refine le_antisymm ?_ (le_inf le_sup_right hZ₂)
     exact (inf_le_inf_right _ (sup_le hYV hZ₁)).trans hint.le
@@ -59,7 +62,7 @@ private theorem step1_of_card (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V
   have hDQ : Q ⊓ QB Y ≤ Q := inf_le_left
   have hN : Q ⊓ QB Y ≤ Subgroup.normalizer (V₂ : Set G) :=
     hDQ.trans (Q_le_normalizer_of_Z_le hc.hyp hZ₂ hV₂Q)
-  have hprod := card_sup_mul_card_inf_of_normalizer hN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
   have hinf : V₂ ⊓ (Q ⊓ QB Y) = Z := by rw [inf_comm]; exact h1
   rw [hinf, hc₂] at hprod
   have hW := LinSetup.width hc.hyp hS
@@ -187,13 +190,6 @@ private theorem exists_coordProps {M Q Z B V₁ V₂ : Subgroup G} {n : ℕ} (hc
       simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply] using hij
 
 
-private theorem matrix_eq_one_of_mulVec_eq {F : Type} [Field F] {n : ℕ}
-    {M : Matrix (Fin n) (Fin n) F} (h : ∀ x : Fin n → F, M *ᵥ x = x) : M = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.one_apply, Pi.single_apply,
-    eq_comm] using this
-
 private theorem coord_sub_mem {F : Type} [Field F] {n : ℕ}
     {ρ : ↥(Lgen M (LB M Q B)) →* GL (Fin n) F} {ψ₁ ψ₂ : G → Fin n → F}
     (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂) (hn : 3 ≤ n)
@@ -258,7 +254,7 @@ private theorem exists_line {F : Type} [Field F] [Finite F] {n : ℕ}
     apply hρ1
     apply Units.ext
     rw [Units.val_one]
-    apply matrix_eq_one_of_mulVec_eq
+    apply eq_one_of_forall_mulVec
     intro x
     exact (sub_eq_zero.mp (hcon x)).symm
   obtain ⟨c, hcdef⟩ : ∃ c : Fin n → F, c = x₀ - (ρ ⟨t₀, LinSetup.LB_le_Lgen_of_le_V₁ hc hS hn hY
@@ -471,22 +467,6 @@ private theorem card_inf_ge_of_count (q Qn L D n : ℕ) (hq : 0 < q) (hQ : 0 < Q
       _ = D * q ^ (n - 1) := by ring
   exact Nat.le_of_mul_le_mul_right h3 (pow_pos hq _)
 
-private theorem exists_mu_of_card {F : Type} [Field F] [Finite F] (h : 3 ≤ Nat.card F) :
-    ∃ μ : F, μ ≠ 0 ∧ μ ≠ 1 := by
-  by_contra hcon
-  simp only [not_exists, not_and, not_not] at hcon
-  have hsub : (Set.univ : Set F) ⊆ ({0, 1} : Set F) := by
-    intro x _
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hcon x hx]
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ] at h1
-  have h2 : ({0, 1} : Set F).ncard ≤ 2 := by
-    refine (Set.ncard_insert_le _ _).trans ?_
-    rw [Set.ncard_singleton]
-  omega
-
 
 private theorem exists_lift_coord {F : Type} [Field F] [Finite F] {n : ℕ}
     {ρ : ↥(Lgen M (LB M Q B)) →* GL (Fin n) F} {ψ₁ ψ₂ : G → Fin n → F}
@@ -513,7 +493,7 @@ private theorem exists_lift_coord {F : Type} [Field F] [Finite F] {n : ℕ}
     exact Submodule.smul_mem _ a hsc
   obtain ⟨p, hpQ, hp⟩ := exists_lift_normalizer hc hY s.2 hsYZ
   have hQLB : Q ≤ LB M Q B := le_sup_left
-  have hQLg : Q ≤ Lgen M (LB M Q B) := fun x hx => le_Lgen_self M (LB M Q B) (hQLB hx)
+  have hQLg : Q ≤ Lgen M (LB M Q B) := fun x hx => le_Lgen_aux M (LB M Q B) (hQLB hx)
   have hpLg : p⁻¹ ∈ Lgen M (LB M Q B) := Subgroup.inv_mem _ (hQLg hpQ)
   have hρp : ρ ⟨p⁻¹, hpLg⟩ = 1 := (hP.one_iff _).mpr (Subgroup.inv_mem _ hpQ)
   refine ⟨⟨p⁻¹ * s, Subgroup.mul_mem _ hpLg s.2⟩, ?_, hp⟩
@@ -629,7 +609,7 @@ private theorem le_QB_of_LinSetup (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V�
       rw [coe_tinvGL] at hfinal
       exact hfinal.symm
     have hw0 : ψ₂ b = 0 :=
-      eq_zero_of_fixed_dual_stab hn (exists_mu_of_card (by rw [hP.card]; have := hc.hyp.q4; omega))
+      eq_zero_of_fixed_dual_stab hn (exists_ne_zero_ne_one_of_three_le_card (by rw [hP.card]; have := hc.hyp.q4; omega))
         hcx hE
     have hbZ : b ∈ Z := (hP.ker₂ b hbV).mp hw0
     have hfin : a ∈ Q ⊓ QB Y := by

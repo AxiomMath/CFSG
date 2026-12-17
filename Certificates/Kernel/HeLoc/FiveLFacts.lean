@@ -3,6 +3,11 @@ module
 public import Certificates.Kernel.HeLoc.FiveLBase
 public import Certificates.Kernel.HeLoc.FiveTab
 public import Certificates.Kernel.HeLoc.ChainFacts
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.SporSch.HeT.Out2116
+import Certificates.Kernel.SporSch.PairHe.Check2223
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -47,15 +52,12 @@ theorem neA_P {t u : Array Nat} {x y : Equiv.Perm (Fin 8330)} {f f' : Nat → Na
   rw [eqOnL_of_eq Five.bs_lt hf hf'] at h
   exact absurd h (by decide)
 
-theorem hmulP : ∀ _a ∈ heP, ∀ _b ∈ heP, (_a * _b ∈ heP ↔ (_a ∈ heP ↔ _b ∈ heP)) :=
-  fun _a ha _b hb => iff_of_true (heP.mul_mem ha hb) (iff_of_true ha hb)
-
 theorem qgens_eq (k : Nat) (hk : k < 2) : heFiveQGens[k]! = unpack 8330 14 (A k) := by
   rw [heFiveQGens]
   interval_cases k
-  · rw [lit2_0]
+  · rw [CFSG.KC.Co2SmithS.get2_zero]
     exact arr_eq 0 (by norm_num)
-  · rw [lit2_1]
+  · rw [CFSG.KC.Co2SmithS.get2_one]
     exact arr_eq 1 (by norm_num)
 
 theorem qgs : ∀ k < 2, Rep 8330 heFiveQGens[k]! (gp k) := fun k hk => by
@@ -72,16 +74,16 @@ theorem qg_inP : ∀ k < 2, gp k ∈ heP := by
 
 theorem tree : TreeOK 2 25 Q.P Q.L := treeOK_of fun i hi h0 => by
   have h := allN_spec kTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem tq_inP {i : Nat} (hi : i < 25) : treePerm gp Q.P Q.L i ∈ heP :=
-  (trQ_spec tree hmulP qg_inP (fun k hk => iff_of_true (qg_inP k hk) rfl) (fun _ _ => by decide)
+  (trQ_spec tree Seven.hmulP qg_inP (fun k hk => iff_of_true (qg_inP k hk) rfl) (fun _ _ => by decide)
     25 i hi.le hi).1
 
 theorem edges : ∀ i < 25, ∀ k < 2, QE i k < 25 ∧
     treeArr 8330 heFiveQGens Q.P Q.L (QE i k) =
       compA 8330 heFiveQGens[k]! (treeArr 8330 heFiveQGens Q.P Q.L i) :=
-  edges_of_edgeAtK tree qg qgs hmulP qg_inP (fun k hk => iff_of_true (qg_inP k hk) rfl)
+  edges_of_edgeAtK tree qg qgs Seven.hmulP qg_inP (fun k hk => iff_of_true (qg_inP k hk) rfl)
     (fun _ _ => by decide) Five.bs_lt
     (fun x hx y hy _ hb => Five.faithful x (heP_le_heAutGroup hx) y (heP_le_heAutGroup hy)
       (iff_of_true hx hy) hb) fun i hi => allN_spec kEdge i hi
@@ -124,7 +126,7 @@ theorem lines : linesOKG 5 25 6 8330 heFiveQGens heFiveKeys heFiveQCert heFiveLi
   ·
     have hc := allN_spec kCover k hk
     unfold coverAt at hc
-    rw [CFSG.KS.SporSch.strictB_val] at hc
+    rw [CFSG.KS.PF.strictB_eqP] at hc
     rw [Bool.or_eq_true, List.any_eq_true]
     by_cases hw : QW.getD k 0 = 0
     · rw [hw] at hc
@@ -195,11 +197,6 @@ theorem binds0 : Binds 8330 14 S50.S 11 9 S50.BP heFiveCase0Arrs
 theorem words0 : heFiveCase0Words = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 3 11 derivs0 := by
   decide
 
-theorem heGen_eq (k : Nat) (hk : k < 2) : heGen k = unpack 8330 14 (HeC.S k) := by
-  have h := He2112.gen_eq k hk
-  rw [heGenArrs, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn] at h
-  exact h
-
 theorem chain0 : caseChainOK3 8330 heFiveCase0Arrs heFiveCase0BaseArr heFiveCase0Words
     (heGen 0) (heGen 1) heUArr = true := by
   have hg := k5Gen
@@ -211,15 +208,15 @@ theorem chain0 : caseChainOK3 8330 heFiveCase0Arrs heFiveCase0BaseArr heFiveCase
       unfold u5B at h
       exact h
     intro x
-    rw [Five.unpackGet x.2]
+    rw [HeO16.unpackGet x.2]
     have h1 := hall x (by omega)
-    rw [CFSG.KS.SporSch.blt_true x.2] at h1
+    rw [CFSG.blt_t x.2] at h1
     rw [Nat.eq_of_beq_eq_true h1]
     exact Five.hU x x.2
   exact case_chain binds0 S50.head S50.ho (by norm_num) k5Perm words0
     (Nat.eq_of_beq_eq_true k5Prod)
-    (by rw [cs_eq 0 (by norm_num), heGen_eq 0 (by norm_num), Nat.eq_of_beq_eq_true hg.1])
-    (by rw [cs_eq 1 (by norm_num), heGen_eq 1 (by norm_num), Nat.eq_of_beq_eq_true hg.2]) hU
+    (by rw [cs_eq 0 (by norm_num), PHeCheck.gen_eq 0 (by norm_num), Nat.eq_of_beq_eq_true hg.1])
+    (by rw [cs_eq 1 (by norm_num), PHeCheck.gen_eq 1 (by norm_num), Nat.eq_of_beq_eq_true hg.2]) hU
     (by norm_num)
 
 theorem sift0_iff {g : Array Nat} {G : Equiv.Perm (Fin 8330)} (hG : Rep 8330 g G) :

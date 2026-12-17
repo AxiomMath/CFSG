@@ -37,7 +37,7 @@ theorem fourGroupResidualStep_of_outQuat (hOut : Harris82OutQuatThree)
   have hL₁N : L₁ ≤ normalizer (K : Set G) := hL₁.1.trans hWN
   set t : MBar z₁ := QuotientGroup.mk (⟨z₂, hz₂C⟩ : ↥C) with ht
   obtain ⟨hKc, hKq⟩ := F3L226.isComponentOf_hatIn hK
-  have hLs : (hatIn z₁ K).IsSubnormal := F3L226.isSubnormal_of_isComponentOf hKc
+  have hLs : (hatIn z₁ K).IsSubnormal := LocalAnalysis.UniquenessCase.UC6.N588.isSubnormal_of_isComponentOf_top hKc
   have htL : t ∈ hatIn z₁ K := mk_mem_hatIn hz₂K' hz₂C
   have ht2 : orderOf t = 2 := by
     apply orderOf_mk_mbar_eq_two

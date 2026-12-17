@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4QSplit
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_split_basis [Finite F] (hF : ringChar F ≠ 2) {c m : F} (hc : ¬
   rw [neg_smul, one_smul] at hzf0
   set g : Module.End F (Fin 4 → F) := Matrix.toLin' z with hg
   have hgg : g * g = 1 := by
-    rw [hg, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hz, Matrix.toLin'_one]; rfl
+    rw [hg, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hz, Matrix.mulVecLin_one]; rfl
   have hC := isCompl_ker_sq_one h2 hgg
   set Vp := LinearMap.ker (g - 1) with hVp
   set Vm := LinearMap.ker (g + 1) with hVm

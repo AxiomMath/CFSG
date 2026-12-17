@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.Setting
 import CFSG.GroupTheory.QuasiDihedralFusion.Structure
 import CFSG.LieType.Steinberg.Adjoint.RankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,21 +17,13 @@ section Unitriangular
 
 variable {k : Type*} [Field k]
 
-private theorem sl2Upper_zero' : sl2Upper (0 : k) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem sl2Lower_zero' : sl2Lower (0 : k) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> rfl
-
 private theorem sl2Upper_pow' (c : k) (n : ℕ) : sl2Upper c ^ n = sl2Upper ((n : k) * c) := by
   induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, sl2Upper_zero']
+  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2Upper_zero']
   | succ n ih =>
     rw [pow_succ, ih]
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Upper, coe_sl2Upper]
+    rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_mul, add_comm]
 
 private theorem sl2Lower_pow' (c : k) (n : ℕ) : sl2Lower c ^ n = sl2Lower ((n : k) * c) := by
@@ -39,7 +32,7 @@ private theorem sl2Lower_pow' (c : k) (n : ℕ) : sl2Lower c ^ n = sl2Lower ((n 
   | succ n ih =>
     rw [pow_succ, ih]
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Lower, coe_sl2Lower]
+    rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_mul, add_comm]
 
 private theorem natCard_cast_eq_zero (F : Type*) [Field F] [Finite F] : (Nat.card F : F) = 0 := by
@@ -49,7 +42,7 @@ private theorem natCard_cast_eq_zero (F : Type*) [Field F] [Finite F] : (Nat.car
 
 private theorem sl2Upper_pow_card {F : Type*} [Field F] [Finite F] (c : F) :
     sl2Upper c ^ Nat.card F = 1 := by
-  rw [sl2Upper_pow', natCard_cast_eq_zero, zero_mul, sl2Upper_zero']
+  rw [sl2Upper_pow', natCard_cast_eq_zero, zero_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2Upper_zero']
 
 private theorem sl2Lower_pow_card {F : Type*} [Field F] [Finite F] (c : F) :
     sl2Lower c ^ Nat.card F = 1 := by
@@ -61,21 +54,12 @@ section General
 
 variable {H : Type u} [Group H]
 
-private theorem mem_of_index_eq_two_of_odd {K : Subgroup H} (hK : K.index = 2) {h : H}
-    (hh : Odd (orderOf h)) : h ∈ K := by
-  obtain ⟨k, hk⟩ := hh
-  have heq : h = h ^ (k + 1) * h ^ (k + 1) := by
-    rw [← pow_add, show k + 1 + (k + 1) = orderOf h + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [heq]
-  exact Subgroup.mul_self_mem_of_index_two hK _
-
 private theorem le_of_index_eq_two_of_sl2 [Finite H] {K : Subgroup H} (hK : K.index = 2)
     (X : Subgroup H) {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F))
     (φ : X →* Matrix.SpecialLinearGroup (Fin 2) F) (hφ : Function.Surjective φ)
     (hker : Odd (Nat.card φ.ker)) : X ≤ K := by
   have hodd : ∀ x : X, Odd (orderOf x) → (x : H) ∈ K := fun x hx =>
-    mem_of_index_eq_two_of_odd hK (by rwa [Subgroup.orderOf_coe])
+    mem_of_odd_of_index_two hK (by rwa [Subgroup.orderOf_coe])
   have hkerK : ∀ x : X, x ∈ φ.ker → (x : H) ∈ K := by
     intro x hx
     refine hodd x (hker.of_dvd_nat ?_)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec12Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -297,7 +298,7 @@ theorem le_sup_of_mem_lambdaSet {B D X : Subgroup G} (hB : B ∈ lambdaStar R A 
     exact Subgroup.map_mono le_sup_right
   have hconj_ne : ∀ {P : Subgroup G}, P ≠ A → ∀ {m : G}, m ∈ M R A → conjSub P m ≠ A :=
     fun {P} hPA {m} hm e => hPA (by
-      calc P = conjSub (conjSub P m) m⁻¹ := (Plane.conjSub_conjSub_inv P m).symm
+      calc P = conjSub (conjSub P m) m⁻¹ := (RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' P m).symm
         _ = conjSub A m⁻¹ := by rw [e]
         _ = A := hAm ((M R A).inv_mem hm))
   have hsup_eq : ∀ {P P' : Subgroup G}, P ∈ lambdaSet R A → P' ∈ R → P' ≤ A ⊔ P → P' ≠ A →
@@ -361,7 +362,7 @@ theorem le_sup_of_mem_lambdaSet {B D X : Subgroup G} (hB : B ∈ lambdaStar R A 
       rw [← hsup_eq hD.1 hD'R hD'le hD'A]
       exact (Commuting.sup_right hT₅'A.symm hc.symm).symm
     have hc'' := hc'.conjSub m₅⁻¹
-    rw [hline hD.1 ((M R A).inv_mem hm₅), hT₅'def, Plane.conjSub_conjSub_inv] at hc''
+    rw [hline hD.1 ((M R A).inv_mem hm₅), hT₅'def, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at hc''
     exact hR.ne_bot _ (hDT₅ ▸ hZR) (commuting_iff_commutator_eq_bot.1
       (hc''.mono le_sup_right le_rfl))
   have hsD'T₅' : Special R D' T₅' := by

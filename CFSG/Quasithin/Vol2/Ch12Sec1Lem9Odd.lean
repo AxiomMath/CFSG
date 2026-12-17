@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem9
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -12,14 +13,6 @@ namespace Sec1219Odd
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isHStar_le {S M X : Subgroup G} (hX : InH S X) (hXM : ¬ X ≤ M) :
-    ∃ H : Subgroup G, IsHStar S M H ∧ H ≤ X := by
-  obtain ⟨H, ⟨hH1, hH2, hHX⟩, hmin⟩ := WellFounded.has_min wellFounded_lt
-    {H : Subgroup G | InH S H ∧ ¬ H ≤ M ∧ H ≤ X} ⟨X, hX, hXM, le_rfl⟩
-  refine ⟨H, ⟨hH1, hH2, fun Y hY hYH hYM => ?_⟩, hHX⟩
-  by_contra hne
-  exact hmin Y ⟨hY, hYM, hYH.trans hHX⟩ (lt_of_le_of_ne hYH hne)
-
 theorem minParabolic_of_isHStar {S M H : Subgroup G} (hH : IsHStar S M H)
     (hS : IsSylowTwoOf S H) (hSM : S ≤ M) (hNS : Subgroup.normalizer (S : Set G) ≤ M) :
     MinParabolic H S (H ⊓ M) := by
@@ -30,7 +23,7 @@ theorem minParabolic_of_isHStar {S M H : Subgroup G} (hH : IsHStar S M H)
     refine ⟨hSY, fun h => hH.1.2 (le_bot_iff.mp ?_)⟩
     rw [← h]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf hS).trans hSY)
+      ((pCoreOf_le_of_isSylowTwoOf hS).trans hSY)
       (hYH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
   have key : ∀ Y : Subgroup G, S ≤ Y → Y < H → Y ≤ H ⊓ M := by
@@ -65,7 +58,7 @@ theorem exists_of_sylow (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1)
   set M := Subgroup.normalizer (L : Set G) with hM
   set TU := T ⊓ Subgroup.centralizer (U : Set G) with hTUdef
   set Q := T ⊓ Subgroup.centralizer (V : Set G) with hQ
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hVT := Sec1215.le_of_hyp121 hyp hTL
   have huniqQ : IsUniqueM (Subgroup.normalizer (Q : Set G)) M :=
     Sec1215.isUniqueM_of_hyp121 h331 hyp hTL
@@ -105,8 +98,8 @@ theorem exists_of_sylow (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1)
     exact congrArg Subtype.val (hVe.1.1.comm ⟨u', hUV hu'⟩ ⟨u, hUV hu⟩)
   have hGU : InH TU (Subgroup.centralizer (U : Set G)) :=
     ⟨inf_le_right, fun h => hU1 (le_bot_iff.mp (h ▸ hUQ))⟩
-  obtain ⟨H, hH, hHGU⟩ := exists_isHStar_le hGU hUM
-  have hTUH : IsSylowTwoOf TU H := Sec1215.isSylowTwoOf_of_le_of_le hTUGU hH.1.1 hHGU
+  obtain ⟨H, hH, hHGU⟩ := A5.exists_isHStar_le' hGU hUM
+  have hTUH : IsSylowTwoOf TU H := ya7_isSylowTwoOf_restrict hTUGU hH.1.1 hHGU
   have hmin := minParabolic_of_isHStar hH hTUH (inf_le_left.trans hTL) hNTU
   have hn1 : 1 < E1.nParam H := by
     by_contra hle
@@ -157,7 +150,7 @@ theorem lem1219OddLocal_of (h1001 : Stmt10_0_1)
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := by
     obtain ⟨hn, -⟩ := hyp.reduced
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hyp.le).mp hn
-  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTL
+  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo hyp.sylow hTL
   obtain ⟨P, hP⟩ := exists_isSylowTwoOf (M ⊓ Subgroup.centralizer (U : Set G))
   obtain ⟨h, hhM, hhP⟩ := exists_conj_le_of_isSylowTwoOf hTM (hP.1.trans inf_le_left) hP.2.1
   have hMh : ∀ g ∈ M, cjSub g M = M := fun g hg =>

@@ -30,14 +30,14 @@ theorem mQuot_conjSub_ch82A_82 {V : Subgroup G} (hV : IsElemAbelian 2 V) {h : G}
   have hA : ch82A V h ≤ B6.conjSub h V := inf_le_left
   have hZA : ch82ZI V h ≤ ch82A V h := by rw [← hAC]; exact inf_le_left
   have hZV : ch82ZI V h ≤ V := inf_le_left
-  have hVp : IsPGroup 2 ↥V := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem hV
   have hVh : IsElemAbelian 2 (B6.conjSub h V) := by
     rw [conjSub_eq_conjSubgroup_82]
     exact isElemAbelian_conjSubgroup hV _
-  have hVhp : IsPGroup 2 ↥(B6.conjSub h V) := B2F.isPGroup_of_isElemAbelian hVh
+  have hVhp : IsPGroup 2 ↥(B6.conjSub h V) := G92.isPGroup_two_of_elem hVh
   have hZVh : ch82ZI V h ≤ B6.conjSub h V := inf_le_right
   have hcard : Nat.card ↥V = Nat.card ↥(B6.conjSub h V) := by
-    rw [conjSub_eq_conjSubgroup_82, card_conjSubgroup]
+    rw [conjSub_eq_conjSubgroup_82, S153E.card_conjSubgroup153]
   have h1 := mQuot_eq_of_card_eq hVp hVhp hZV hZVh hcard
   have h2 := mQuot_add hZA hA
   rw [hAC] at hm

@@ -33,15 +33,6 @@ theorem zvInf_II (hS : Sit H M S) : S35.II.ZvInf H M := by
   rw [← c.iInf_Mbl hS hδ]
   exact Subgroup.mem_iInf.mpr fun l => Subgroup.mem_iInf.mpr fun hl => ⟨hn l hl, hx⟩
 
-theorem rkZvEq_II (hS : Sit H M S) : S35.II.RkZvEq H M := by
-  intro δ hδ v hv
-  have h := fixSecIn_Zv_eq_Cb hS hδ (A := Subgroup.zpowers v)
-    ((Subgroup.zpowers_le).mpr hv)
-  unfold S34.rk secIdx
-  rw [h]
-
-theorem thatFacts_II (hS : Sit H M S) : S35.II.ThatFacts H M := S35.Ch2.thatFacts hS
-
 end S35.Col
 
 end F53.Stellmacher

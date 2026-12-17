@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.SignalizerFunctor.HyperplaneGeneration
 import CFSG.LieType.BorelTits.Basic
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -39,20 +40,11 @@ theorem card_eq_nine_of_index {A B : Subgroup G} (hA : Nat.card A = 27) (hBA : B
   rw [hB, hA] at h
   omega
 
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian p A)
-    (hBA : B ≤ A) : CFSG.Assembly.IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono hA hBA
-
-theorem le_assembly_pRank {p : ℕ} (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H)
-    (hE : CFSG.Assembly.IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.Assembly.pRank p H :=
-  CFSG.SectionRank.le_pRank hp.one_lt hEH hE hk
-
 theorem normalizer_le_aschCore {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hA27 : Nat.card A = 27) (hBA : B ≤ A) (hB9 : Nat.card B = 9) :
     Subgroup.normalizer (B : Set G) ≤ aschCore 2 3 A := by
   refine le_sSup ⟨B, hBA, ?_, ?_, rfl⟩
-  · exact le_assembly_pRank Nat.prime_three le_rfl (isElemAbelian_of_le hA hBA)
+  · exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_rfl (Open.IsElemAbelian.mono hA hBA)
       (by rw [hB9]; norm_num)
   · have hAC : A ⊓ Subgroup.centralizer (B : Set G) = A := by
       refine inf_of_le_left fun a ha => ?_
@@ -60,7 +52,7 @@ theorem normalizer_le_aschCore {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbel
       intro b hb
       exact congrArg Subtype.val (hA.1.is_comm.comm ⟨b, hBA hb⟩ ⟨a, ha⟩)
     rw [hAC, sup_of_le_right hBA]
-    exact le_assembly_pRank Nat.prime_three le_rfl hA (by rw [hA27]; norm_num)
+    exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_rfl hA (by rw [hA27]; norm_num)
 
 theorem le_aschCore_of_le_normalizer {A S : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hA27 : Nat.card A = 27) (hS : IsPGroup 2 S) (hAS : A ≤ Subgroup.normalizer (S : Set G)) :
@@ -83,11 +75,6 @@ theorem le_aschCore_of_le_normalizer {A S : Subgroup G} (hA : CFSG.Assembly.IsEl
 theorem isPGroup_pCoreOf_two (H : Subgroup G) : IsPGroup 2 (CFSG.Assembly.pCoreOf 2 H) :=
   CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
 
-omit [Finite G] in
-theorem le_normalizer_pCoreOf_two (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (CFSG.Assembly.pCoreOf 2 H : Set G) :=
-  CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
-
 theorem inf_centralizer_pCoreOf_eq_bot (hchar : CFSG.Assembly.IsCharTwoType G) {H B : Subgroup G}
     (hH : CFSG.Assembly.IsTwoLocal H) {q : ℕ} [Fact q.Prime] (hq : q ≠ 2) (hB : IsPGroup q B)
     (hBH : B ≤ H) :
@@ -108,7 +95,7 @@ theorem exists_faithful_twoSubgroup (hchar : CFSG.Assembly.IsCharTwoType G) {A :
   have hH : CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (U : Set G)) := ⟨U, hU1, hU2, rfl⟩
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hA27]; norm_num)
   exact ⟨CFSG.Assembly.pCoreOf 2 (Subgroup.normalizer (U : Set G)), isPGroup_pCoreOf_two _,
-    hAU.trans (le_normalizer_pCoreOf_two _),
+    hAU.trans (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux.le_normalizer_pCoreOf _),
     inf_centralizer_pCoreOf_eq_bot hchar hH (by norm_num) hA3 hAU⟩
 
 theorem eq_bot_of_twoSubgroup_le_centralizer (hchar : CFSG.Assembly.IsCharTwoType G)
@@ -122,10 +109,10 @@ theorem eq_bot_of_twoSubgroup_le_centralizer (hchar : CFSG.Assembly.IsCharTwoTyp
   set S' := CFSG.Assembly.pCoreOf 2 H with hS'_def
   have hS'2 : IsPGroup 2 S' := isPGroup_pCoreOf_two H
   have hS'Y : S' ≤ Subgroup.normalizer (Y : Set G) :=
-    (le_aschCore_of_le_normalizer hA hA27 hS'2 (hAR.trans (le_normalizer_pCoreOf_two H))).trans hΓ
+    (le_aschCore_of_le_normalizer hA hA27 hS'2 (hAR.trans (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux.le_normalizer_pCoreOf H))).trans hΓ
   have hYH : Y ≤ H :=
     (Subgroup.le_centralizer_iff.mp hRY).trans (Subgroup.centralizer_le_normalizer _)
-  have hYS' : Y ≤ Subgroup.normalizer (S' : Set G) := hYH.trans (le_normalizer_pCoreOf_two H)
+  have hYS' : Y ≤ Subgroup.normalizer (S' : Set G) := hYH.trans (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux.le_normalizer_pCoreOf H)
   have hc1 : ⁅S', Y⁆ ≤ S' := Subgroup.le_normalizer_iff_commutator_le_left.mp hYS'
   have hc2 : ⁅S', Y⁆ ≤ Y := by
     rw [Subgroup.commutator_comm]

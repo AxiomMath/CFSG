@@ -68,18 +68,18 @@ theorem comb_xor (B n m m' : ℕ) : comb B n (m ^^^ m') = comb B n m ^^^ comb B 
   rw [← CFSG.KC.QForm.xorK_xor]
   congr 1
   funext j
-  rw [CFSG.KC.U6Orb.bit_eq, CFSG.KC.U6Orb.bit_eq, CFSG.KC.U6Orb.bit_eq, Nat.testBit_xor]
+  rw [CFSG.KC.F2Mat.bit_eq_testBit, CFSG.KC.F2Mat.bit_eq_testBit, CFSG.KC.F2Mat.bit_eq_testBit, Nat.testBit_xor]
   cases m.testBit j <;> cases m'.testBit j <;> simp
 
 theorem comb_zero (B n : ℕ) : comb B n 0 = 0 := by
   unfold comb
-  exact CFSG.KC.QForm.xorK_zero fun t _ => by rw [CFSG.KC.U6Orb.bit_eq]; simp
+  exact CFSG.KC.QForm.xorK_zero fun t _ => by rw [CFSG.KC.F2Mat.bit_eq_testBit]; simp
 
 theorem spanOK_spec {act : ℕ → ℕ → ℕ} {B C n : ℕ} (h : spanOK act B C n = true) :
     ∀ k < 24, fget C k 12 < 2 ^ n ∧ comb B n (fget C k 12) = act k 0 % 2 ^ 24 := by
   intro k hk
-  have := (allN_iff' _ _).1 h k hk
-  rw [andB_iff, Nat.blt_eq, Nat.beq_eq, pw2_eq'] at this
+  have := (CFSG.KC.SortTree.allN_iff _ _).1 h k hk
+  rw [CFSG.KC.SortTree.andB_true_iff, Nat.blt_eq, Nat.beq_eq, CFSG.KC.U6Orb.pw2_eq] at this
   refine ⟨this.1, ?_⟩
   rw [this.2]
   exact Nat.and_two_pow_sub_one_eq_mod _ 24

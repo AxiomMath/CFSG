@@ -132,7 +132,7 @@ theorem eq_of_commute_orbitGroup_twenty (hq : 3 ≤ D.q)
       (e6D5TwRoot i : Fin TwistTag.E6.tag.rank → ℤ) = Pi.single (t1Node j) 1 →
         b (t1Node j) = 1 := fun i j h => by
     have h' := hχb i
-    rwa [h, rootChar_single'] at h'
+    rwa [h, RankThree.PartOne.KE.CTTorus.rootChar_single] at h'
   have h3 := hs 0 3 (by funext i; fin_cases i <;> rfl)
   refine ⟨b, rfl, hs 3 0 (by funext i; fin_cases i <;> rfl),
     hs 1 1 (by funext i; fin_cases i <;> rfl), h3, hs 4 5 (by funext i; fin_cases i <;> rfl), ?_⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.NatModGrp
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Shape
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -100,24 +102,15 @@ end Conj
 
 variable {X : Type} [Group X] {F₁ F₂ : Type} [Field F₁] [Field F₂]
 
-theorem eq_one_or_z_of_mul_self₁ (Sh : Shape X F₁ F₂) (h2 : (2 : F₁) ≠ 0) {a : X}
-    (ha : a ∈ Sh.I₁) (haa : a * a = 1) : a = 1 ∨ a = Sh.z := by
-  have hsq : Sh.e₁ ⟨a, ha⟩ ^ 2 = 1 := by
-    rw [sq, ← map_mul, ← map_one Sh.e₁]
-    exact congrArg Sh.e₁ (Subtype.ext haa)
-  rcases eq_one_or_neg_one_of_sq_eq_one h2 hsq with h | h
-  · exact Or.inl (congrArg Subtype.val (Sh.e₁.injective (h.trans (map_one _).symm)))
-  · exact Or.inr (congrArg Subtype.val (Sh.e₁.injective (h.trans Sh.e₁_z.symm)))
-
 theorem eq_one_or_z_of_mul_self₂ (Sh : Shape X F₁ F₂) (h2 : (2 : F₂) ≠ 0) {b : X}
     (hb : b ∈ Sh.I₂) (hbb : b * b = 1) : b = 1 ∨ b = Sh.z :=
-  eq_one_or_z_of_mul_self₁ Sh.swap h2 hb hbb
+  GH74.Generic.BProg.B2.GenLocG2Inner.eq_one_or_z_of_sq₁ Sh.swap h2 hb hbb
 
 theorem eq_one_or_z_of_mem_inter (Sh : Shape X F₁ F₂) {x : X} (h₁ : x ∈ Sh.I₁)
     (h₂ : x ∈ Sh.I₂) : x = 1 ∨ x = Sh.z := by
   have : x ∈ Sh.I₁ ⊓ Sh.I₂ := ⟨h₁, h₂⟩
   rw [Sh.inter] at this
-  exact Ivk47ab.mem_zpowers_of_sq Sh.z_sq this
+  exact zpowers_cases Sh.z_sq this
 
 theorem mul_conj_eq_one₁ (Sh : Shape X F₁ F₂) (h2 : (2 : F₁) ≠ 0) {a : X} (ha : a ∈ Sh.I₁)
     (ha₂ : a * (Sh.t * a * Sh.t⁻¹) ∈ Sh.I₂) : a * (Sh.t * a * Sh.t⁻¹) = 1 := by
@@ -132,8 +125,8 @@ theorem mul_conj_eq_one₁ (Sh : Shape X F₁ F₂) (h2 : (2 : F₁) ≠ 0) {a :
 
 theorem mem_or_of_mul_self (Sh : Shape X F₁ F₂) (h2₁ : (2 : F₁) ≠ 0) (h2₂ : (2 : F₂) ≠ 0)
     {c : X} (hc : c * c = Sh.z) : c ∈ Sh.I₁ ∨ c ∈ Sh.I₂ := by
-  rcases Q3Sh.mem_sup_or Sh c with hcs | hcs
-  · obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute Sh.comm hcs
+  rcases GH74.Generic.BProg.B2.GenLocG2OuterShape.mem_E_or Sh c with hcs | hcs
+  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' Sh.comm hcs
     have hab : a * b = b * a := Sh.comm a ha b hb
     have hsq : (a * a) * (b * b) = Sh.z := by
       rw [← hc]
@@ -146,7 +139,7 @@ theorem mem_or_of_mul_self (Sh : Shape X F₁ F₂) (h2₁ : (2 : F₁) ≠ 0) (
       exact mul_mem Sh.z_mem₂ (inv_mem (mul_mem hb hb))
     rcases eq_one_or_z_of_mem_inter Sh (mul_mem ha ha) haa₂ with h1 | h1
     · right
-      rcases eq_one_or_z_of_mul_self₁ Sh h2₁ ha h1 with rfl | rfl
+      rcases GH74.Generic.BProg.B2.GenLocG2Inner.eq_one_or_z_of_sq₁ Sh h2₁ ha h1 with rfl | rfl
       · rwa [one_mul]
       · exact mul_mem Sh.z_mem₂ hb
     · left
@@ -158,7 +151,7 @@ theorem mem_or_of_mul_self (Sh : Shape X F₁ F₂) (h2₁ : (2 : F₁) ≠ 0) (
       · rwa [mul_one]
       · exact mul_mem ha Sh.z_mem₁
   · exfalso
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute Sh.comm hcs
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' Sh.comm hcs
     have hτi : Sh.t⁻¹ = Sh.t := inv_eq_of_mul_eq_one_right Sh.t_sq
     have hcab : c = a * b * Sh.t := by
       calc c = c * Sh.t * Sh.t⁻¹ := by group

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ClassicalLib
 public import CFSG.GH74.GLS.Stage2.Final.ClassicalLayerN
 public import CFSG.GH74.GLS.Stage2.Final.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Final
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Stage1.Main
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm3.Sec7
-
-theorem exists_prime_pow_of_field (F : Type) [Field F] [Finite F] :
-    ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ Nat.card F = p ^ f := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  exact ⟨ringChar F, n, hp, n.pos, by rw [Nat.card_eq_fintype_card]; exact hn⟩
 
 theorem exists_model_psp (p f : ℕ) (hp : p.Prime) (hf : 1 ≤ f) (h3 : 3 < p ^ f) :
     ∃ (Gs : Type) (_ : Group Gs) (_ : Finite Gs), LieModel Gs .PSp 2 p f := by
@@ -119,7 +114,7 @@ theorem stageFiveClassical_of_psp4 (hMC : ModelCenter) (hEC : ECInter) (hMD : Mo
     (h7 : Term7Out G z S q 1) : StageFiveClassical G := by
   have h7' := h7
   obtain ⟨K₁, K₂, -, hodd, h5, ⟨F, iF, fF, hFq, -⟩, -, -⟩ := h7
-  obtain ⟨p, f, hp, hf, hpf⟩ := exists_prime_pow_of_field F
+  obtain ⟨p, f, hp, hf, hpf⟩ := Generic.exists_prime_pow_card F
   have hqpf : q = p ^ f := hFq.symm.trans hpf
   have hp2 : p ≠ 2 := prime_ne_two_of_odd hp hf hqpf hodd
   have h3 : 3 < p ^ f := by omega
@@ -129,7 +124,7 @@ theorem stageFiveClassical_of_psp4 (hMC : ModelCenter) (hEC : ECInter) (hMD : Mo
   obtain ⟨S', z', hz'o, hcenS', hcompat⟩ := compatAt_of_term7 hMC hEC hctx hout (Or.inl rfl) h7' hGs hmod
   refine ⟨Gs, iGs, Or.inl ⟨p, f, hp, hp2, h3, hL⟩, ?_⟩
   refine ⟨⟨p, f, hp, hp2, h3, Or.inl hL⟩, ?_⟩
-  obtain ⟨S₀, hS₀⟩ := sylow_of_sylowTop hctx.sylow_top
+  obtain ⟨S₀, hS₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hctx.sylow_top
   subst hS₀
   obtain ⟨hcz, hcz', ψ, hψS, hψf⟩ := hcompat
   refine ⟨S₀, z, S', z', hcz, hcz', ⟨ψ, hψS, hψf⟩, fun _ => oddCore_bot_of_psp4 hout, ?_⟩
@@ -147,7 +142,7 @@ theorem stageFiveClassical_of_l4NF (hMC : ModelCenter) (hEC : ECInter) (hMD : Mo
     (hmax : ∀ p f : ℕ, p.Prime → p ^ f = q → Max6A G p f) : StageFiveClassical G := by
   have h7' := h7
   obtain ⟨K₁, K₂, -, hodd, h5, ⟨F, iF, fF, hFq, -⟩, -, -⟩ := h7
-  obtain ⟨p, f, hp, hf, hpf⟩ := exists_prime_pow_of_field F
+  obtain ⟨p, f, hp, hf, hpf⟩ := Generic.exists_prime_pow_card F
   have hqpf : q = p ^ f := hFq.symm.trans hpf
   have hp2 : p ≠ 2 := prime_ne_two_of_odd hp hf hqpf hodd
   have h5' : 5 ≤ p ^ f := by omega
@@ -169,7 +164,7 @@ theorem stageFiveClassical_of_l4NF (hMC : ModelCenter) (hEC : ECInter) (hMD : Mo
     · rcases hLU with ⟨-, h⟩ | ⟨-, h⟩
       · exact Or.inr (Or.inl h)
       · exact Or.inr (Or.inr h)
-    obtain ⟨S₀, hS₀⟩ := sylow_of_sylowTop hctx.sylow_top
+    obtain ⟨S₀, hS₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hctx.sylow_top
     subst hS₀
     obtain ⟨hcz, hcz', ψ, hψS, hψf⟩ := hcompat
     refine ⟨S₀, z, S', z', hcz, hcz', ⟨ψ, hψS, hψf⟩, ?_, ?_⟩

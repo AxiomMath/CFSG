@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec4.Item462AltProofCases
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -28,21 +30,6 @@ open CFSG.RankThree.PartTwo.Sec16.ProofHess
 section GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have : (B.subgroupOf (A ⊔ B)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAB
-  have : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hAB
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 : Nat.card (B.subgroupOf A) = Nat.card (A ⊓ B : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 theorem exists_mul_mem_centralizer {M : Subgroup G} [Finite M] (hM3 : ¬ 3 ∣ Nat.card M)
     {t x : G} (ht3 : t ^ 3 = 1) (htM : ∀ m ∈ M, t * m * t⁻¹ ∈ M)
@@ -289,7 +276,7 @@ variable {X : Type} [Group X]
 theorem isSolvable_centralizer [Finite X] {n : ℕ} (hn : 1 ≤ n) (hiso : Sec4.IsoLThreePi X 2 n)
     (h9 : ¬ (2 ^ n % 9 = 1 ∨ 2 ^ n % 9 = 8)) {e : X} (he3 : e ^ 3 = 1) (he1 : e ≠ 1) :
     Group.IsSolvable ↥(Subgroup.centralizer ({e} : Set X)) := by
-  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hn hiso
+  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hn hiso
   set S := projImage (slPi π 3 (2 ^ n) F) with hS
   set ψ : X →* Matrix.ProjGenLinGroup (Fin 3) F := S.subtype.comp φ.toMonoidHom with hψ
   have hψinj : Function.Injective ψ := Subtype.val_injective.comp φ.injective
@@ -322,13 +309,13 @@ theorem ks1522HessSub_of (hOut : KS1522OutThree) : KS1522HessSub := by
   by_contra hEK'
   obtain ⟨e, heE, heK⟩ := Set.not_subset.mp hEK'
   obtain ⟨hSsimp, hSsol⟩ := isSimpleGroup_and_not_isSolvable hS
-  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hn hiso
+  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hn hiso
   have h27 : ¬ 27 ∣ Nat.card X := by
     rw [Nat.card_congr φ.toEquiv]
     exact not_dvd_card_projImage hF hq h9
   have hK9 : ¬ 9 ∣ Nat.card K := by
     intro h9K
-    have hprod := card_sup_mul_card_inf hEK
+    have hprod := card_sup_mul_card_inf_of_normalizes hEK
     rw [hE9] at hprod
     have hinf : Nat.card (E ⊓ K : Subgroup X) ∣ 9 := hE9 ▸ Subgroup.card_dvd_of_le inf_le_left
     have hne : Nat.card (E ⊓ K : Subgroup X) ≠ 9 := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31HeSx
 public import Certificates.Certificate7222
 public import CFSG.Quasithin.Vol2.KGFactC31HeScan
 public import CFSG.Sporadic.HeldB.InnerClass
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -75,20 +76,6 @@ theorem exists_ref_le_orbSub
   · exact exists_ref_of_conj hc htc hy hmove he hcomm
       (hcls _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
-theorem prime_dvd_he {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 4030387200) :
-    p = 5 ∨ p = 7 ∨ p = 17 := by
-  have h' : p ∣ 2 ^ 10 * 3 ^ 3 * 5 ^ 2 * 7 ^ 3 * 17 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · rcases (Nat.Prime.dvd_mul hp).mp h3 with h4 | h4
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h4); omega
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h4); omega
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp (hp.dvd_of_dvd_pow h3))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp
-        (hp.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1))
-
 theorem exists_pow_eq_one {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 4030387200)
     {y : G} {p k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hyk : y ^ p ^ k = 1) (hy1 : y ≠ 1) :
     ∃ e ∈ [25, 343, 17], y ^ e = 1 := by
@@ -97,7 +84,7 @@ theorem exists_pow_eq_one {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 40
   have hp1 : p ∣ 4030387200 := (dvd_pow_self p hj.ne').trans hdvd
   have hle : ∀ q, p ^ j ∣ q → (∀ i, p ^ i ∣ q → i ≤ j) → y ^ q = 1 := fun q hq _ =>
     orderOf_dvd_iff_pow_eq_one.mp (hoy ▸ hq)
-  rcases prime_dvd_he hp hp5 hp1 with rfl | rfl | rfl
+  rcases primes_He hp hp5 hp1 with rfl | rfl | rfl
   · refine ⟨25, by simp, orderOf_dvd_iff_pow_eq_one.mp ?_⟩
     rw [hoy]
     have hj2 : j ≤ 2 := by

@@ -89,7 +89,7 @@ theorem inf_map_conj_eq_bot_of_checkTI
   have hN' := enum_N hgs hgi hN
   simp only [checkMax, Bool.and_eq_true, beq_iff_eq] at hMax
   obtain ⟨⟨⟨⟨hfp, hinvs⟩, hsum⟩, hdisj⟩, -⟩ := hMax
-  simp only [dcDisjoint, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [dcDisjoint, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at hdisj
   have hrsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   have hrisz : (repI D).size = D.repW.length + 1 := by simp [repI, repT]
@@ -104,7 +104,7 @@ theorem inf_map_conj_eq_bot_of_checkTI
     intro i hi
     have := hrepI i
     rwa [show (repI D).getD i (idTab D.n) = (repI D)[i]! by simp [hrisz, hi]] at this
-  simp only [checkTI, allBelow_eq_true, bne_iff_ne, ne_eq] at hTI
+  simp only [checkTI, KS.BfsReplay.allBelow_iff, bne_iff_ne, ne_eq] at hTI
   refine inf_map_conj_eq_bot_of_doubleCosets hp Nsub_le_Gsub hRN hNR hRp
     (fun i => (repElts D S).getD i 1) D.repW.length (by simp [repElts])
     (fun i hi => repElts_mem (getD_mem_of_lt (by simp [repElts]; omega) 1))

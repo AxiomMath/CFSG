@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L120A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L125Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,16 +13,6 @@ open Subgroup CFSG.Blueprint
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S E : Subgroup G}
-
-omit [Finite G] in
-theorem sec125_mem_normalizer_of_conj {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h' : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 := h' _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rwa [e] at h1
 
 theorem sec125_conj_mem_V (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L)) {g x : G}
     (hg : g ∈ secCMt t S L) (hx : x ∈ secV t S L E) : g * x * g⁻¹ ∈ secV t S L E := by
@@ -46,7 +37,7 @@ theorem sec125_conj_mem_V (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S 
 theorem sec125_CMt_le_N (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S L)) :
     secCMt t S L ≤ secN (secV t S L E) := by
   intro g hg
-  refine sec125_mem_normalizer_of_conj (fun x hx => sec125_conj_mem_V F hE hg hx) ?_
+  refine mem_normalizer_of_conj' (fun x hx => sec125_conj_mem_V F hE hg hx) ?_
   intro x hx
   have h1 := sec125_conj_mem_V F hE ((secCMt t S L).inv_mem hg) hx
   rwa [inv_inv] at h1
@@ -93,7 +84,7 @@ theorem sec125_CNt_le_CMt (F : Sec12Frame t L S) (hE : IsSylow2Of E (secCMB t S 
       _ = n⁻¹ * (t * n) * n⁻¹ := by rw [hnt]
       _ = n⁻¹ * t := by group
   refine Subgroup.mem_inf.mpr ⟨?_, hnC⟩
-  refine sec125_mem_normalizer_of_conj (fun a ha => sec125_conj_mem_A F hE h hnN hnt ha) ?_
+  refine mem_normalizer_of_conj' (fun a ha => sec125_conj_mem_A F hE h hnN hnt ha) ?_
   intro a ha
   have h1 := sec125_conj_mem_A F hE h ((secN (secV t S L E)).inv_mem hnN) hnt' ha
   rwa [inv_inv] at h1

@@ -11,12 +11,6 @@ namespace CFSG.KC.Th.Spec
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3 CFSG.Sporadic.ThSchreier
 
-theorem rowsMatrix_prodRows (l : List (Array V4)) :
-    rowsMatrix (prodRows l) = (l.map rowsMatrix).prod := by
-  induction l with
-  | nil => rw [prodRows_nil, List.map_nil, List.prod_nil]; exact rowsMatrix_idRows
-  | cons X l ih => rw [prodRows_cons, rowsMatrix_mulRows, ih, List.map_cons, List.prod_cons]
-
 theorem wfRows_prodRows {l : List (Array V4)} (h : ∀ X ∈ l, WfRows X) : WfRows (prodRows l) := by
   induction l with
   | nil => rw [prodRows_nil]; exact wfRows_idRows

@@ -5,6 +5,8 @@ public import CFSG.CGT.Stroth76.SylowCw
 public import CFSG.CGT.Stroth76.Lemma1Data
 public import CFSG.CGT.Stroth76.Lemma7Two
 public import CFSG.CGT.Stroth76.NoInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -440,7 +442,7 @@ theorem arch76Lemma3_not_shapeII (K : Config G) (P : ShapeII K)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [← hc]
     exact hconjcomm c f r (P.Fsub_comm hf P.r0_mem_Fsub)
-  have hF'card : Nat.card F' = 16 := by rw [hF', card_map_conj, P.card_Fsub]
+  have hF'card : Nat.card F' = 16 := by rw [hF', LocalAnalysis.GLTheoremA.H1017.card_map_conj, P.card_Fsub]
   have hF'p : IsPGroup 2 F' := IsPGroup.of_card (n := 4) (by rw [hF'card]; norm_num)
   have hTS : Tsub K ≤ (S : Subgroup G) := by
     rw [hS']; exact sup_le_sup_right P.A_le_C _
@@ -464,7 +466,7 @@ theorem arch76Lemma3_not_shapeII (K : Config G) (P : ShapeII K)
   · rintro _ ⟨f, hf, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     exact hkF f hf
-  · rw [card_map_conj, hF'card]
+  · rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, hF'card]
   · rintro _ ⟨_, ⟨f, hf, rfl⟩, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     calc k⁻¹ * (c * f * c⁻¹) * k⁻¹⁻¹ * (k⁻¹ * (c * f * c⁻¹) * k⁻¹⁻¹)

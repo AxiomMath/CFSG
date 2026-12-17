@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
 public import CFSG.Sporadic.Schreier.PairOuter
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarCat
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -30,7 +31,7 @@ theorem ordA_dvd_card_fixedSubgroup {J : Type} [Group J] [Finite J] {τ : MulAut
 theorem two_le_of_catSL2Hyp {J : Type} [Group J] {τ : MulAut J} {n : ℕ}
     (h : CatSL2Hyp J τ n) : 2 ≤ n := by
   obtain ⟨-, D, -, hDm, -⟩ := h
-  exact two_le_of_lieModel_PSL_two_two hDm
+  exact LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
 
 theorem two_pow_le_of_catSL2Hyp {J : Type} [Group J] [Finite J] {τ : MulAut J} {n : ℕ}
     (h : CatSL2Hyp J τ n) {k : ℕ} (hk : 2 ^ k ∣ Nat.card (fixedSubgroup τ)) :
@@ -103,7 +104,7 @@ theorem autTwoBound_of_mulEquiv {J H : Type} [Group J] [Finite J] [Group H]
     (hJ : IsSimpleGroup J) (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* H) {n a u k : ℕ}
     (hu : Odd u) (hH : Nat.card H = 2 ^ a * u) (hO : Nat.card (Outer H) ≤ k)
     (hlt : 2 ^ a * k < 2 * (2 ^ n) ^ 4) : AutTwoBound J n :=
-  autTwoBound_of_card (center_eq_bot_of_simple_nonabelian hJ hna) hu
+  autTwoBound_of_card (sd_center_eq_bot_of_simple hJ hna) hu
     (by rw [Nat.card_congr e.toEquiv, hH]) (Sporadic.Schreier.outer_card_le_of_equiv hO e) hlt
 
 theorem lt_two_mul_pow_four_of_le {x m n : ℕ} (hmn : m ≤ n) (h : x < 2 * (2 ^ m) ^ 4) :
@@ -123,7 +124,7 @@ theorem three_dvd_ordA_one {n : ℕ} (hn : 1 ≤ n) : 3 ∣ Open.ordA 1 (2 ^ n) 
 
 theorem three_dvd_card_of_lieModel {X : Type} [Group X] {D : Subgroup X} {n : ℕ}
     (hDm : LieModel (D ⧸ center D) .PSL 2 2 n) : 3 ∣ Nat.card D := by
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   have h := three_dvd_ordA_one (n := n) (by omega)
   rw [← card_of_lieModel_PSL_two_two hDm] at h
   exact h.trans (card_quotient_dvd_card _)

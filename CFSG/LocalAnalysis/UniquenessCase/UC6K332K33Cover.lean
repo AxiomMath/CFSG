@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K332Lists
 import CFSG.Models.Blueprint
 import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeSylow
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -71,10 +72,10 @@ theorem k33_threeCover_of_three_dvd
     obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
     have e' : L ⧸ Subgroup.center L ≃* CFSG.Blueprint.NativeSporadic.Carrier .ONan :=
       eO.trans b.symm
-    obtain ⟨π, hπ, hker⟩ := CFSG.AGLEmbedding.exists_surjective_ker_eq_center e'
+    obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e'
     have hD := CFSG.AGLEmbedding.abelianSylowDatum_ON_three
     have h3 : 3 ^ 3 ∣ Nat.card CFSG.Blueprint.NativeSporadic.ON := by
-      rw [CFSG.Sporadic.ON.card_ON]
+      rw [CFSG.Sporadic.ON.card_ON_eq]
       norm_num
     have h3le := CFSG.AGLEmbedding.KFactProofs.CoverThree.three_le_pRank_cover_of_abelianSylowDatum
       π hπ hker hZ3 hZp hcyc hD h3

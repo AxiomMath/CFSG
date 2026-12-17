@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.SmithL6K.Pins
 public import Certificates.Kernel.SmithL6K.ChecksG
 public import CFSG.Certificates.Kernel.SmithL6KGSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -14,7 +16,7 @@ theorem gns_lt : ∀ s < gns.length, gns.getD s 0 < 1953 := by
   have h := gns_ok
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   intro s hs
-  rw [getD_of_lt hs]
+  rw [CFSG.KC.U6Three.getD_lt hs]
   exact h.1 _ (List.getElem_mem hs)
 
 theorem gns_zero : gns.getD 0 1 = 0 := by
@@ -29,7 +31,7 @@ theorem reach_gns : Reach 1953 gns.length (· == 0) (fun s u v => tvImg (gns.get
 
 theorem cols_getD {k a : Nat} (hk : k < 1953) (_ha : a < 20) :
     (tvCols k)[a]! = (tcl.getD k []).getD a 0 := by
-  rw [← tvCols_eq hk, get0]
+  rw [← tvCols_eq hk, CFSG.get!_nat]
 
 theorem formInv_holds : chkFormInv = true := by
   refine chkFormInv_of gns_lt gns_zero reach_gns fun s hs a ha b hb => ?_
@@ -38,6 +40,6 @@ theorem formInv_holds : chkFormInv = true := by
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have hg := gns_lt s hs
   rw [cols_getD hg ha, cols_getD hg hb]
-  exact h _ (by rw [getD_of_lt hs]; exact List.getElem_mem hs) a ha b hb
+  exact h _ (by rw [CFSG.KC.U6Three.getD_lt hs]; exact List.getElem_mem hs) a ha b hb
 
 end CertificateChecks.KernelSmithL6K

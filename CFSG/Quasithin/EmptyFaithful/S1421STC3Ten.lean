@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1416
 public import CFSG.Quasithin.Vol2.Ch1Unique4
 public import CFSG.Quasithin.EmptyFaithful.S1421L11
 public import CFSG.Quasithin.EmptyFaithful.S1421STC2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,7 +24,7 @@ theorem exists_pow_mem_inf_centralizer_VZ (st : Setting1427 T M H K1) {x : G}
   have hMV : M ≤ Subgroup.normalizer (VZ T M : Set G) :=
     ((lemma_14_2_4 st.hyp st.facts).isTwoReducedIn).1.2.1
   have hDM : M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (VZ T M : Set G) : Subgroup G) :
-      Set G) := le_normalizer_inf_centralizer hMV
+      Set G) := normalizer_inf_centralizer hMV
   have hmmc := st.facts.mmc_eq
   have hxDR : x ∈ (M ⊓ Subgroup.centralizer (VZ T M : Set G)) ⊔ pCoreOf 2 (M ⊓ mcOf T) := by
     rw [← hmmc]
@@ -38,7 +40,7 @@ theorem exists_pow_mem_inf_centralizer_VZ (st : Setting1427 T M H K1) {x : G}
   obtain ⟨k, hk⟩ := hr2 ⟨r, hr⟩
   have hrk : r ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hrM : r ∈ M := ((pCoreOf_le 2 _) hr).1
-  obtain ⟨x', hx', hpow⟩ := A4.exists_pow_mul_eq hc (hDM hrM) (2 ^ k)
+  obtain ⟨x', hx', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hc (hDM hrM) (2 ^ k)
   refine ⟨k, ?_⟩
   rw [← hxcr, hpow, hrk, mul_one]
   exact hx'
@@ -100,7 +102,7 @@ theorem lemma14210_of_14209 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
   set M'' : Subgroup G := M'.map (MulAut.conj g⁻¹).toMonoidHom with hM''
   have hmem : ∀ x, x ∈ M'' ↔ g * x * g⁻¹ ∈ M' := by
     intro x
-    rw [hM'', A38.mem_map_conj]
+    rw [hM'', burnsideJ27_mem_map_conj]
     simp
   have hTM'' : T ≤ M'' := by
     intro t ht
@@ -121,7 +123,7 @@ theorem lemma14210_of_14209 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
         map_conj_mem_cComp hKc ((mcOf T).inv_mem hg)
       have hK'M : Kc.map (MulAut.conj g⁻¹).toMonoidHom ≤ M := by
         intro y hy
-        rw [A38.mem_map_conj, inv_inv] at hy
+        rw [burnsideJ27_mem_map_conj, inv_inv] at hy
         have := hP _ (hle hy)
         simpa [mul_assoc] using this
       have hMuniq := (hUniq _ hK').2 M ⟨hyp.m_max.1.1, sup_le hK'M hyp.m_max.1.2⟩

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3ThirteenOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3GapAEmpty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3GapBeta
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3GapM
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -51,7 +52,7 @@ theorem s16c167_false_of_case4_gt3 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1
   have hbeta := hβ V L hV hc hr
   have hAM : A ≤ D.M := hAT.trans D.sylowM.le
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
   have hAst : A ≤ stabTil ⊥ V := hAM.trans (le_stabTil hP.le_normalizer hP.le_normalizer₀)
   have hbotbar : barSub ⊥ V hV A ≠ ⊥ := by
     intro h0
@@ -91,7 +92,7 @@ theorem s16c167_false_of_case4_gt3 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1
       normalizer (oddBar D.M ⊥ V hV : Set (MulAut (Vtil ⊥ V hV))) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (relPPrimeCore_le (Mbar D.M ⊥ V hV))).1
       (relPPrimeCore_normal Nat.prime_two (Mbar D.M ⊥ V hV))
-  exact hA1 (thin_four_twentySix_commutator_eq_bot (s15_Infra_vtil_sq_eq_one ⊥ V hV) hmem hXodd
+  exact hA1 (thin_four_twentySix_commutator_eq_bot (s15_LP_vtil_sq_eq_one ⊥ V hV) hmem hXodd
     ((barSub_mono ⊥ V hV hAM).trans hMbarNorm))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

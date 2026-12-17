@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3P21S6
 public import CFSG.ClassicalInvolution.Q3.Q3P21Y1M
 public import CFSG.ClassicalInvolution.Q3.Q3WAPow
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -163,12 +164,12 @@ theorem twinOuterAlpha3_psu (hadm : StatedLieAdmissible .PSU 4 3 1) :
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (φ x) : Su (GaloisField 3 (2 * 1)) 3 1 4 ⧸ _) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
-    exact CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ x
+    exact mem_center_mulEquiv_iff φ x
   · intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc σ hσ hσ' hσ4
     have hne' : R.map φ.toMonoidHom ≠ R'.map φ.toMonoidHom := fun h =>
       hne (Subgroup.map_injective φ.injective h)
     have hc' : φ x' * (φ x)⁻¹ ∈ Subgroup.center (Su (GaloisField 3 (2 * 1)) 3 1 4) := by
-      have := (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ
+      have := (mem_center_mulEquiv_iff φ
         (x' * x⁻¹)).mpr hc
       rwa [map_mul, map_inv] at this
     exact psu4_autVac3 ((hφ R).mp hR) ((hφ R').mp hR') hne' ⟨x, hxR, rfl⟩

@@ -49,7 +49,6 @@ import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 import CFSG.LargeExtraspecial.DWFldLinear
 import CFSG.Open.StatedAPI
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -67,6 +66,10 @@ import CFSG.RankThree.GroupTheory.ClassTwoThree
 import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Utils
 import CFSG.Timmesfeld.Outcome
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -117,12 +120,6 @@ theorem pRank_top_eq_of_injective_of_not_dvd_index {H G : Type*} [Group H] [Grou
 namespace RankChevG2Proof
 
 open CFSG.Open CFSG.SectionRank
-
-theorem two_ne_zero_zmod {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : (2 : ZMod r) ≠ 0 := by
-  intro h
-  have h1 : ((2 : ℕ) : ZMod r) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 h1)
 
 theorem sq_add_one_ne_zero {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {x : ZMod r} (h6 : x ^ 6 = 1) :
     x ^ 2 + 1 ≠ 0 := by
@@ -201,13 +198,6 @@ theorem pRank_eq_zero_of_not_dvd_card {G : Type*} [Group G] [Finite G] {r : ℕ}
     exact dvd_pow_self r hk
   exact dvd_trans h1 (Subgroup.card_subgroup_dvd_card E)
 
-theorem not_dvd_card_of_charP_two {L : Type} [Field L] [Finite L] [CharP L 2] {r : ℕ}
-    (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ∣ Nat.card L := by
-  have : Fintype L := Fintype.ofFinite L
-  obtain ⟨m, -, hm⟩ := FiniteField.card L 2
-  rw [Nat.card_eq_fintype_card, hm]
-  exact fun h => hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
-
 theorem pRank_statedSL_three_charTwo {L : Type} [Field L] [Finite L] [CharP L 2] {r : ℕ}
     (hr : r.Prime) (hr2 : r ≠ 2) :
     CFSG.Open.pRank r (⊤ : Subgroup ↥(CFSG.Open.StatedSL 3 L)) =
@@ -222,13 +212,10 @@ theorem pRank_statedSL_three_charTwo {L : Type} [Field L] [Finite L] [CharP L 2]
   · rw [ite_eq_right h]
     have hrp : ¬ r ∣ Fintype.card L := by
       rw [← Nat.card_eq_fintype_card]
-      exact not_dvd_card_of_charP_two hr hr2
+      exact not_dvd_card_of_charTwo hr hr2
     have hrF : ¬ r ∣ Fintype.card L - 1 := by
       rwa [← Nat.card_eq_fintype_card]
     rw [pRank_statedSL_of_not_dvd hr hr2 hrp hrF 3, Nat.card_eq_fintype_card]
-
-theorem sq_sub_one_dvd_pow_six_sub_one (q : ℕ) : q ^ 2 - 1 ∣ q ^ 6 - 1 :=
-  Nat.pow_sub_one_dvd_pow_sub_one q (by norm_num)
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
 theorem exists_injective_baseChange
@@ -261,7 +248,7 @@ theorem pRank_adjointG2_eq_statedSL_three (K : Type) [Field K] [Fintype K] [Char
   have hq1 : 1 ≤ Fintype.card K := Fintype.card_pos
   have hrq : ¬ r ∣ Fintype.card K := by
     rw [← Nat.card_eq_fintype_card]
-    exact not_dvd_card_of_charP_two hr hr2
+    exact not_dvd_card_of_charTwo hr hr2
   let L := FiniteField.Extension K 2 2
   have : CharP L 2 := charP_of_injective_algebraMap (algebraMap K L).injective 2
   have hLc : Nat.card L = Fintype.card K ^ 2 := by
@@ -296,11 +283,11 @@ theorem pRank_adjointG2_eq
     CFSG.Open.pRank r (⊤ : Subgroup ↥(adjointGroup .G2 K)) = rkG2 (Fintype.card K) r := by
   have : Fact r.Prime := ⟨hr⟩
   have hq1 : 1 ≤ Fintype.card K := Fintype.card_pos
-  have : CharP K 2 := CFSG.LargeExtraspecial.DW.charP_two_of_card_eq (f := n)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n)
     (by rw [Nat.card_eq_fintype_card, hK])
   have hrq : ¬ r ∣ Fintype.card K := by
     rw [← Nat.card_eq_fintype_card]
-    exact RankChevG2Proof.not_dvd_card_of_charP_two hr hr2
+    exact not_dvd_card_of_charTwo hr hr2
   by_cases h6 : r ∣ Fintype.card K ^ 6 - 1
   · obtain ⟨L, instF, instFin, instC, hL, hrank⟩ :=
       RankChevG2Proof.pRank_adjointG2_eq_statedSL_three K hr hr2 h6
@@ -327,10 +314,10 @@ theorem pRank_adjointG2_eq
       · rcases (Nat.Prime.dvd_mul hr).1 hd with hd | hd
         · exact hrq (hr.dvd_of_dvd_pow hd)
         · exact h6 hd
-      · exact h6 (hd.trans (RankChevG2Proof.sq_sub_one_dvd_pow_six_sub_one _))
+      · exact h6 (hd.trans (sq_sub_one_dvd_sixth _))
     rw [RankChevG2Proof.pRank_eq_zero_of_not_dvd_card hnd]
     have h1 : eS (Fintype.card K) r ≠ 1 := fun h =>
-      h6 (((eS_eq_one_iff hq1).1 h).trans (RankChevG2Proof.sq_sub_one_dvd_pow_six_sub_one _))
+      h6 (((eS_eq_one_iff hq1).1 h).trans (sq_sub_one_dvd_sixth _))
     have h3 : eS (Fintype.card K) r ≠ 3 := fun h => by
       refine h6 (RankChevG2Proof.dvd_of_cast_pow_six_eq_one hq1 ?_)
       have h5 := pow_orderOf_eq_one ((Fintype.card K : ZMod r) ^ 2)

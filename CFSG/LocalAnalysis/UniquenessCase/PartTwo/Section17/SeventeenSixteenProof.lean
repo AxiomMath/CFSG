@@ -15,6 +15,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafAut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8YCfgAct
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OutPRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22BarLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_centralized_elemAbelian_le_sup (D : Data G) (L : Subgroup G) (hLM
     exact (pCoreOf_le_barPreimage L K₁).trans le_sup_left
   have hYL : Y ≤ L := by
     dsimp only [Y]
-    exact sup_le (uc22p21c_barPreimage_le L K₁) (uc22p21c_barPreimage_le L K₂)
+    exact sup_le (s13_barPreimage_le L K₁) (s13_barPreimage_le L K₂)
   have hM : D.M ≤ Subgroup.normalizer (L : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hLnorm
   have hP_normL : P ≤ Subgroup.normalizer (L : Set G) := hP_le_M.trans hM
@@ -119,7 +120,7 @@ theorem exists_centralized_elemAbelian_le_sup (D : Data G) (L : Subgroup G) (hLM
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
   have hstep : ∀ x ∈ P, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y := by
     intro x hx y hy
-    have hxO := (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff).mp (hP_cent hx)
+    have hxO := (UC410.mem_centOverO2_iff_uc410).mp (hP_cent hx)
     have hcom : x * y * x⁻¹ * y⁻¹ ∈ O := hxO.2 y (hYL hy)
     have hxy : x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y := by group
     rw [hxy]
@@ -135,7 +136,7 @@ theorem exists_centralized_elemAbelian_le_sup (D : Data G) (L : Subgroup G) (hLM
     rw [Subgroup.commutator_comm]
     refine Subgroup.commutator_le.mpr ?_
     intro x hx y hy
-    exact (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff).mp
+    exact (UC410.mem_centOverO2_iff_uc410).mp
       (hP_cent hx) |>.2 y (hYL hy)
   obtain ⟨S, hS_syl, hS_cent⟩ :=
     CFSG.GroupTheory.exists_isSylowOf_le_centralizer_of_commutator_le
@@ -253,7 +254,7 @@ theorem exists_lift_barPreimage (L : Subgroup G) {r : ℕ} (hr : r.Prime) (hr2 :
   · exact (UC6S846.isElemAbelian_of_disjoint_ker π Q hQdisj
       (by rw [hQmap]; exact hEel)).map L.subtype
   · rw [Subgroup.card_map_of_injective L.subtype_injective,
-      ← UC6S846.card_map_of_disjoint_ker π Q hQdisj, hQmap, hEcard]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hEcard]
 
 
 
@@ -306,19 +307,19 @@ theorem exceptional_rank_two_data
     exists_lift_barPreimage L hr hr2 K₁ K₂ E₀ hE₀sup hE₀el hE₀card
   let X₁ : Subgroup G := barPreimage L K₁
   let X₂ : Subgroup G := barPreimage L K₂
-  have hX₁L : X₁ ≤ L := uc22p21c_barPreimage_le L K₁
-  have hX₂L : X₂ ≤ L := uc22p21c_barPreimage_le L K₂
+  have hX₁L : X₁ ≤ L := s13_barPreimage_le L K₁
+  have hX₂L : X₂ ≤ L := s13_barPreimage_le L K₂
   have hO₂X₁ : pCoreOf 2 L ≤ X₁ := pCoreOf_le_barPreimage L K₁
   have hO₂X₂ : pCoreOf 2 L ≤ X₂ := pCoreOf_le_barPreimage L K₂
   have hK₁' : ((X₁.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) ∈
       FunSet (fundPred q) (Bar2 L) (Syl2Bar D L)) := by
     change barImage L (barPreimage L K₁) ∈ _
-    rw [barImage_barPreimage]
+    rw [s13_barImage_barPreimage]
     simpa [hPcoe] using hK₁
   have hK₂' : ((X₂.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) ∈
       FunSet (fundPred q) (Bar2 L) (Syl2Bar D L)) := by
     change barImage L (barPreimage L K₂) ∈ _
-    rw [barImage_barPreimage]
+    rw [s13_barImage_barPreimage]
     simpa [hPcoe] using hK₂
   by_cases hpr : p = r
   · subst p
@@ -441,19 +442,19 @@ theorem seventeen_sixteen_case_three
       hL2 hL3 hRee P).1
   obtain ⟨E', hE'le, hE'el, hE'card⟩ :=
     exists_lift_barPreimage L hr hr2 K₁ K₂ E hEsup hEel hEcard
-  have hX₁L : barPreimage L K₁ ≤ L := uc22p21c_barPreimage_le L K₁
-  have hX₂L : barPreimage L K₂ ≤ L := uc22p21c_barPreimage_le L K₂
+  have hX₁L : barPreimage L K₁ ≤ L := s13_barPreimage_le L K₁
+  have hX₂L : barPreimage L K₂ ≤ L := s13_barPreimage_le L K₂
   have hX₁delta : D.T ⊔ barPreimage L K₁ ∈ Delta17_12 D (fundPred q) r q L :=
     mem_delta_third D V₀ V L r q hC h1 h2 (barPreimage L K₁) hX₁L
       (pCoreOf_le_barPreimage L K₁) (by
         change barImage L (barPreimage L K₁) ∈ _
-        rw [barImage_barPreimage]
+        rw [s13_barImage_barPreimage]
         simpa [hPcoe] using hK₁)
   have hX₂delta : D.T ⊔ barPreimage L K₂ ∈ Delta17_12 D (fundPred q) r q L :=
     mem_delta_third D V₀ V L r q hC h1 h2 (barPreimage L K₂) hX₂L
       (pCoreOf_le_barPreimage L K₂) (by
         change barImage L (barPreimage L K₂) ∈ _
-        rw [barImage_barPreimage]
+        rw [s13_barImage_barPreimage]
         simpa [hPcoe] using hK₂)
   have hX₁S : barPreimage L K₁ ≤ (⨆ H ∈ Delta17_12 D (fundPred q) r q L, H) :=
     (le_sup_right : barPreimage L K₁ ≤ D.T ⊔ barPreimage L K₁).trans
@@ -469,7 +470,7 @@ theorem seventeen_sixteen_case_three
     have hlow : CFSG.Open.pRank r E' ≤ 1 :=
       CFSG.SectionRank.pRank_le_one_of_isCyclic hr hcyc
     have hhigh : 2 ≤ CFSG.Open.pRank r E' :=
-      UC6S846.le_pRank' hr (le_refl E') hE'el hE'card
+      GLTheoremA.S11.y10xE_le_pRank hr (le_refl E') hE'el hE'card
     omega
   by_cases h4 : 4 ≤ CFSG.Open.pRank r D.M
   · have hrsig : r ∈ D.sig := hSg.four_mem r hr hr2 h4
@@ -508,19 +509,19 @@ theorem seventeen_sixteen_case_three
             hqr hexcBar p hp hp2 hdvd
         obtain ⟨E''', hE'''le, hE'''el, hE'''card⟩ :=
           exists_lift_barPreimage L hp hp2 K₁' K₂' E'' hE''sup hE''el hE''card
-        have hX₁'L : barPreimage L K₁' ≤ L := uc22p21c_barPreimage_le L K₁'
-        have hX₂'L : barPreimage L K₂' ≤ L := uc22p21c_barPreimage_le L K₂'
+        have hX₁'L : barPreimage L K₁' ≤ L := s13_barPreimage_le L K₁'
+        have hX₂'L : barPreimage L K₂' ≤ L := s13_barPreimage_le L K₂'
         have hX₁'delta : D.T ⊔ barPreimage L K₁' ∈ Delta17_12 D (fundPred q) r q L :=
           mem_delta_third D V₀ V L r q hC h1 h2 (barPreimage L K₁') hX₁'L
             (pCoreOf_le_barPreimage L K₁') (by
               change barImage L (barPreimage L K₁') ∈ _
-              rw [barImage_barPreimage]
+              rw [s13_barImage_barPreimage]
               simpa [hPcoe] using hK₁')
         have hX₂'delta : D.T ⊔ barPreimage L K₂' ∈ Delta17_12 D (fundPred q) r q L :=
           mem_delta_third D V₀ V L r q hC h1 h2 (barPreimage L K₂') hX₂'L
             (pCoreOf_le_barPreimage L K₂') (by
               change barImage L (barPreimage L K₂') ∈ _
-              rw [barImage_barPreimage]
+              rw [s13_barImage_barPreimage]
               simpa [hPcoe] using hK₂')
         have hX₁'S : barPreimage L K₁' ≤ (⨆ H ∈ Delta17_12 D (fundPred q) r q L, H) :=
           (le_sup_right : barPreimage L K₁' ≤ D.T ⊔ barPreimage L K₁').trans
@@ -536,7 +537,7 @@ theorem seventeen_sixteen_case_three
           have hlow : CFSG.Open.pRank p E''' ≤ 1 :=
             CFSG.SectionRank.pRank_le_one_of_isCyclic hp hcyc
           have hhigh : 2 ≤ CFSG.Open.pRank p E''' :=
-            UC6S846.le_pRank' hp (le_refl E''') hE'''el hE'''card
+            GLTheoremA.S11.y10xE_le_pRank hp (le_refl E''') hE'''el hE'''card
           omega
         exact finish E''' hE'''delta (h61 p hpσ E''' hE'''M hE'''el.isPGroup hE'''nc)
       · push Not at hall
@@ -618,7 +619,7 @@ theorem bar2_barPreimage_mulEquiv (L : Subgroup G) (K : Subgroup (Bar2 L))
           Subgroup.topEquiv))⟩
   obtain ⟨eY⟩ := hYiso
   let eX : ↥(barPreimage L K) ≃* ↥Y :=
-    (Subgroup.subgroupOfEquivOfLe (uc22p21c_barPreimage_le L K)).symm.trans
+    (Subgroup.subgroupOfEquivOfLe (s13_barPreimage_le L K)).symm.trans
       (MulEquiv.subgroupCongr (subgroupOf_barPreimage L K))
   exact ⟨(UC6S846.bar2Equiv eX).trans eY⟩
 
@@ -672,7 +673,7 @@ theorem seventeen_sixteen_case_two
     exact (QuotientGroup.eq_one_iff (ρ s)).mp hκs
   choose b hb using hinner
   have hconj_inj : Function.Injective (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) :=
-    CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.conj_injective_of_center_eq_bot hZX
+    conj_injective_of_center_bot hZX
   have hb_mul : ∀ s t : S, b (s * t) = b s * b t := by
     intro s t
     apply hconj_inj
@@ -737,8 +738,8 @@ theorem seventeen_sixteen_case_two
     CFSG.GroupTheory.sup_eq_top_of_isCoatom_centralizer hx2 hCxdec hCxcoat hxKy hKyZ
   let Xx : Subgroup G := barPreimage L Kx
   let Xy : Subgroup G := barPreimage L Ky
-  have hXxL : Xx ≤ L := uc22p21c_barPreimage_le L Kx
-  have hXyL : Xy ≤ L := uc22p21c_barPreimage_le L Ky
+  have hXxL : Xx ≤ L := s13_barPreimage_le L Kx
+  have hXyL : Xy ≤ L := s13_barPreimage_le L Ky
   have hXx_norm : S ≤ Subgroup.normalizer (Xx : Set G) := by
     intro s hs
     rw [Subgroup.mem_normalizer_iff]

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TC6E
 public import CFSG.GH74.Uniqueness.SU.SU13TC6D
 public import CFSG.GH74.Uniqueness.SU.SU13TC6GQuo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -27,23 +29,6 @@ theorem conj_mem_commutator₂ {A B A' B' : Subgroup G} {g : G} (hA : ∀ a ∈ 
   have h3 := Subgroup.commutator_mono h1 h2
   rw [← Subgroup.map_commutator] at h3
   exact h3 ⟨n, hn, by simp [MulAut.conj_apply]⟩
-
-theorem inf_zpowers_eq_bot {s : G} (hs : orderOf s = 3) {K : Subgroup G} (hK : s ∉ K) :
-    K ⊓ zpowers s = ⊥ := by
-  have hord : Nat.card (zpowers s) = 3 := by rw [Nat.card_zpowers, hs]
-  have hadvd : Nat.card (K ⊓ zpowers s : Subgroup G) ∣ 3 := by
-    have := Subgroup.card_dvd_of_le (inf_le_right : (K ⊓ zpowers s : Subgroup G) ≤ zpowers s)
-    rwa [hord] at this
-  rcases (Nat.dvd_prime Nat.prime_three).mp hadvd with h | h
-  · exact Subgroup.eq_bot_of_card_eq _ h
-  · exfalso
-    apply hK
-    have heq := Subgroup.eq_of_le_of_card_ge
-      (inf_le_right : (K ⊓ zpowers s : Subgroup G) ≤ zpowers s) (by rw [h, hord])
-    have : s ∈ (K ⊓ zpowers s : Subgroup G) := by
-      rw [heq]
-      exact mem_zpowers _
-    exact (mem_inf.mp this).1
 
 end Generic
 
@@ -120,7 +105,7 @@ theorem Y_eq_K_sup : ⁅X.Y, V₁⁆ ⊔ zpowers X.L.e.s₂ = X.Y :=
   le_antisymm (sup_le (X.K_le_Y hV) ((zpowers_le).mpr X.s₂_mem_Y)) (X.Y_le_K_sup hV)
 
 theorem K_inf_s₂ : ⁅X.Y, V₁⁆ ⊓ zpowers X.L.e.s₂ = ⊥ :=
-  inf_zpowers_eq_bot X.L.e.s₂_ord (X.s₂_not_mem_K hV)
+  sec34S_inf_zpowers X.L.e.s₂_ord (X.s₂_not_mem_K hV)
 
 theorem card_K : Nat.card (⁅X.Y, V₁⁆ : Subgroup G) = 3 ^ 6 := by
   have h := (CFSG.Walter.W67.card_sup_mul_card_inf_of_commute (⁅X.Y, V₁⁆ : Subgroup G)
@@ -130,7 +115,7 @@ theorem card_K : Nat.card (⁅X.Y, V₁⁆ : Subgroup G) = 3 ^ 6 := by
 
 theorem mem_K_of_sq {y : G} (hy : y ∈ X.Y) (hyy : y * y ∈ ⁅X.Y, V₁⁆) : y ∈ ⁅X.Y, V₁⁆ := by
   have hy' : y ∈ ⁅X.Y, V₁⁆ ⊔ zpowers X.L.e.s₂ := by rw [X.Y_eq_K_sup hV]; exact hy
-  obtain ⟨k, hk, p, hp, rfl⟩ := SU1.mem_sup_of_commute (A := ⁅X.Y, V₁⁆) (B := zpowers X.L.e.s₂)
+  obtain ⟨k, hk, p, hp, rfl⟩ := mem_sup_of_comm (H := ⁅X.Y, V₁⁆) (K := zpowers X.L.e.s₂)
     (fun k hk p hp => (X.zpowers_comm hp (X.Y_le_C (X.K_le_Y hV hk))).symm) hy'
   have hpc : p * k = k * p := X.zpowers_comm hp (X.Y_le_C (X.K_le_Y hV hk))
   have hsq : (k * p) * (k * p) = (k * k) * (p * p) := by

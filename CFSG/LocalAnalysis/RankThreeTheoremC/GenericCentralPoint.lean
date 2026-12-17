@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCase
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,15 +47,6 @@ theorem conj_eq_self_of_conj_mem_zpowers {p : ℕ} [Fact p.Prime] {x n : G} (hx1
     exact orderOf_dvd_iff_zpow_eq_one.mp h4
   rw [← hj, ← mul_inv_eq_one, ← zpow_sub_one, h5]
 
-theorem isSylowOf_map_conj {p : ℕ} [Fact p.Prime] {S C : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p S C) (g : G) :
-    CFSG.ABGLocalTools.IsSylowOf p (S.map (MulAut.conj g).toMonoidHom)
-      (C.map (MulAut.conj g).toMonoidHom) := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff] at h ⊢
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨map_mono h1, h2.map _, ?_⟩
-  rwa [Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
-
 theorem IsGenericPoint.conj_of_mem_normalizer {p : ℕ} [Fact p.Prime] {P : Sylow p G}
     {M : Subgroup G} (hPM : (P : Subgroup G) ≤ M) {x n : G} (hx : IsGenericPoint p P M x)
     (hnP : n ∈ (P : Subgroup G))
@@ -79,7 +71,7 @@ theorem IsGenericPoint.conj_of_mem_normalizer {p : ℕ} [Fact p.Prime] {P : Sylo
     exact (P : Subgroup G).mul_mem ((P : Subgroup G).mul_mem hnP hxP)
       ((P : Subgroup G).inv_mem hnP)
   · rw [hSy, centralizer_singleton_conj]
-    have := isSylowOf_map_conj hsyl n
+    have := RankFourTheoremC.isSylowOf_map_conj hsyl n
     rwa [hSmap] at this
   · rw [hSy]
     exact hrk
@@ -94,8 +86,8 @@ theorem le_centralizer_of_unique_generic {p : ℕ} [Fact p.Prime] {P : Sylow p G
   set S : Subgroup G := (P : Subgroup G) ⊓ centralizer ({x} : Set G) with hS
   have hlt : S < (P : Subgroup G) :=
     lt_of_le_of_ne inf_le_left fun h => hne (h ▸ inf_le_right)
-  obtain ⟨n, ⟨hnP, hnN⟩, hnS⟩ := IsConcreteLE.exists_of_lt
-    (pGroup_proper_subgroup_lt_internal_normalizer p hprime P S P.isPGroup hlt)
+  obtain ⟨n, ⟨hnP, hnN⟩, hnS⟩ := exists_mem_notMem_of_lt
+    (pgroup_normalizer_strict_growth p hprime P S P.isPGroup hlt)
   have hy := hx.conj_of_mem_normalizer hPM hnP hnN
   have hmem : n * x * n⁻¹ ∈ zpowers x := by
     have := hU _ hy ▸ mem_zpowers (MulAut.conj n x)

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowSpor
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148SH2Rows
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SComp
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRankTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem GoodA6.of_map [Finite S] (f : S →* G') (hf : Function.Injective f) {C 
   have eK : K ≃* K.map f := K.equivMapOfInjective f hf
   have hKq' : IsQuasisimple (K.map f) := CFSG.LocalCores.isQuasisimple_of_mulEquiv eK hKq
   refine h (K.map f) (Subgroup.map_mono hKC) hKq' ?_
-    (Sec13.isTripleCover_of_mulEquiv (thetaQuotCongr eK) hT)
+    (KFacts.KS14.isTripleCover_congr (thetaQuotCongr eK) hT)
   let eC : C ≃* C.map f := C.equivMapOfInjective f hf
   have heC : ∀ x : C, ((eC x : C.map f) : G') = f x := fun x =>
     Subgroup.coe_equivMapOfInjective_apply C f hf x
@@ -51,7 +52,7 @@ theorem goodA6_centralizer_of_mulEquiv [Finite S] [Finite G'] (e : S ≃* G') {s
     (h : GoodA6 (Subgroup.centralizer ({e s} : Set G'))) :
     GoodA6 (Subgroup.centralizer ({s} : Set S)) := by
   refine GoodA6.of_map (e : S →* G') e.injective ?_
-  rwa [map_centralizer_singleton_equiv e s]
+  rwa [t1428_map_centralizer e s]
 
 theorem GoodA6.of_isConj [Finite S] {a b : S} (hab : IsConj a b)
     (h : GoodA6 (Subgroup.centralizer ({a} : Set S))) :
@@ -139,7 +140,7 @@ theorem rowH2_of_goodA6 {S : Type} [Group S] [Finite S] (hcen : Subgroup.center 
   have hgood : GoodA6 (Subgroup.centralizer ({y} : Set (↥L ⧸ Subgroup.center ↥L))) :=
     goodA6_centralizer_of_mulEquiv e (h (e y) (by rw [MulEquiv.orderOf_eq]; exact hyo))
   exact hgood _ hle (CFSG.LocalCores.isQuasisimple_of_mulEquiv eB hKq) hsn
-    (Sec13.isTripleCover_of_mulEquiv (thetaQuotCongr eB) hA6)
+    (KFacts.KS14.isTripleCover_congr (thetaQuotCongr eB) hA6)
 
 theorem rowOfH2_of_goodA6 {X : Type} [Group X] (hcube : CubeInner X)
     (h : ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →
@@ -147,7 +148,7 @@ theorem rowOfH2_of_goodA6 {X : Type} [Group X] (hcube : CubeInner X)
         GoodA6 (Subgroup.centralizer ({s} : Set S))) :
     RowOfH2 X := by
   intro S _ _ hs hna ⟨eX⟩
-  exact rowH2_of_goodA6 (RonanK429H.center_eq_bot_of_simple_nonab hna) (cubeInner_of_mulEquiv eX hcube)
+  exact rowH2_of_goodA6 (center_eq_bot_of_nonabelian hna) (cubeInner_of_mulEquiv eX hcube)
     (h S hs hna ⟨eX⟩)
 
 end Inner
@@ -168,14 +169,14 @@ theorem goodA6_heY : GoodA6 (Subgroup.centralizer ({heY} : Set heP)) := by
     rw [Nat.card_congr e''.toEquiv]
     obtain ⟨hz, ⟨eq⟩⟩ := hQ
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥heTcQ)
-    rw [Nat.card_congr eq.toEquiv, hz, KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at h1
+    rw [Nat.card_congr eq.toEquiv, hz, card_altGroup (by norm_num)] at h1
     rw [h1]
     decide
   intro K hKC hKq hKs hT
   have hnt : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hKq
   have hKeq : K = Subgroup.centralizer ({heY} : Set heP) :=
-    Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hKC hCq hKq.1 hnt hKs
-  have h1080 := Sec13.card_eq_of_isTripleCover_six hT
+    Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hKC hCq hKq.1 hnt hKs
+  have h1080 := Res7DescFix.card_eq_of_isTripleCover_a6 hT
   have hZ : IsPGroup 3 (Subgroup.center K) := by
     rw [hKeq]
     exact IsPGroup.of_card (n := 1) (by rw [hZ3, pow_one])
@@ -192,7 +193,7 @@ theorem goodA6_heB {y : heP} (hy : (y : Equiv.Perm (Fin 8330)) = bOf heThreeWord
     rw [card_centralizer_heP, hy]
     exact card_cent_B
   intro K hKC hKq hKs hT
-  have h1080 := Sec13.card_eq_of_isTripleCover_six hT
+  have h1080 := Res7DescFix.card_eq_of_isTripleCover_a6 hT
   have hdvd : Nat.card (K ⧸ aschbacherSolvableCore 3 K) ∣ 504 :=
     (card_theta_quot_dvd K).trans (hcard ▸ Subgroup.card_dvd_of_le hKC)
   rw [h1080] at hdvd

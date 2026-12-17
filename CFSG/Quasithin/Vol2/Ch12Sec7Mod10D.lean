@@ -29,7 +29,7 @@ theorem two6_of_isPGroup_nm6 {H : Subgroup (MulAut W)}
     two6 (C.cB a) = true := by
   obtain ⟨k, hk⟩ := hH ⟨a, haH⟩
   have hk' : a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h60 : a ^ 60 = 1 := (C.pow_eq_one_iff a 60).2 (cert4_pow60 _ ha)
+  have h60 : a ^ 60 = 1 := (C.pow_eq_one_iff a 60).2 (CFSG.KP.C7214.c28 _ ha)
   have hdvd : orderOf a ∣ Nat.gcd (2 ^ k) 60 :=
     Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk') (orderOf_dvd_of_pow_eq_one h60)
   have h4 : Nat.gcd (2 ^ k) 60 ∣ 4 := by
@@ -48,7 +48,7 @@ theorem two6_of_isPGroup_nm6 {H : Subgroup (MulAut W)}
 theorem conj_scalar_eq {z a : MulAut W} (hz : C.cB z ∈ zs6)
     (ha : C.cB a ∈ gm6) : z * a * z⁻¹ = a := by
   apply C.cB_injective
-  rw [C.cB_mul, C.cB_mul, zs6_comm _ hz _ ha, B6.comp_assoc, ← C.cB_mul, mul_inv_cancel,
+  rw [C.cB_mul, C.cB_mul, zs6_comm _ hz _ ha, KS.C7214.comp_assoc, ← C.cB_mul, mul_inv_cancel,
     C.cB_one, B6.comp_id]
 
 end Codes
@@ -102,7 +102,7 @@ theorem exists_coding_T
   obtain ⟨z, rfl⟩ := hC.1.2 _ (zs6_sub_gm6 _ hk)
   have hzL : z ∈ autOn L V := (hC.1.1 z).2 (zs6_sub_gm6 _ hk)
   have hzτ : C.cB (z * τ * z⁻¹) = u := by
-    rw [C.cB_mul, C.cB_mul, hku, B6.comp_assoc, ← C.cB_mul, mul_inv_cancel, C.cB_one,
+    rw [C.cB_mul, C.cB_mul, hku, KS.C7214.comp_assoc, ← C.cB_mul, mul_inv_cancel, C.cB_one,
       B6.comp_id]
   have hzc : ∀ b ∈ autOn L V, z * b * z⁻¹ = b := fun b hb =>
     conj_scalar_eq C hk ((hC.1.1 b).1 hb)

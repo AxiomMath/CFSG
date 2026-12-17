@@ -23,7 +23,7 @@ private def cosetMap {H L Y : Subgroup G} (hYH : Y ≤ H) :
 omit [Finite G] in
 private lemma cosetMap_injective {H L Y : Subgroup G} (hYH : Y ≤ H) :
     Function.Injective (cosetMap (L := L) hYH) := by
-  refine Quotient.ind₂' ?_
+  refine Quotient.ind₂ ?_
   intro a b hab
   have hHmem : ((⟨a.1, hYH a.2⟩ : H)⁻¹ * ⟨b.1, hYH b.2⟩ : H) ∈ L.subgroupOf H := by
     rw [← QuotientGroup.eq]

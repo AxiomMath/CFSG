@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.G2Three.Prim
 public import CFSG.Certificates.Kernel.G2Three.Tables
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeCrit
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -27,9 +28,6 @@ theorem chunk_at {S nc N i : ℕ} (hN : N ≤ nc * S) (hi : i < N) :
       omega
     · exact h
   refine ⟨hS, (Nat.div_lt_iff_lt_mul hS).2 (by omega), Nat.div_add_mod' i S⟩
-
-theorem primBeq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.mpr fun e => h (Nat.eq_of_beq_eq_true e)
 
 theorem closK_sound {X CA CB IMG : ℕ → ℕ} {N S hi nc : ℕ}
     (h : ∀ c < nc, closK X CA CB IMG N c S hi = true) (hS : S ≤ 64 * hi) (hN : N ≤ nc * S) :
@@ -64,7 +62,7 @@ theorem forK_sound {X HA HB LAB HP HS ROOTS : ℕ → ℕ} {N nh m S hi nc : ℕ
   refine ⟨hcan, hl, ?_⟩
   by_cases hroot : ROOTS (LAB i) = i
   · exact Or.inl hroot
-  · rw [primBeq_false hroot, Bool.cond_false] at hr
+  · rw [nbeqF hroot, Bool.cond_false] at hr
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hr
     obtain ⟨⟨⟨a, b⟩, c⟩, d⟩ := hr
     exact Or.inr ⟨a, b, c, d⟩
@@ -87,7 +85,7 @@ theorem rootK_sound {X GA GB RA RB RL RC ROOTS : ℕ → ℕ} {N m hi : ℕ}
   rw [Bool.and_eq_true, Nat.beq_eq] at h
   refine ⟨h.1, fun q hq hq0 => ?_⟩
   have h1 := allBelow_g2 h.2 hm q hq
-  rw [primBeq_false (by omega : q ≠ 0), Bool.cond_false] at h1
+  rw [nbeqF (by omega : q ≠ 0), Bool.cond_false] at h1
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
   obtain ⟨⟨⟨a, b⟩, c⟩, d⟩ := h1
   exact ⟨a, b, c, d⟩
@@ -109,7 +107,7 @@ theorem trK_sound {X RA RB LAB TP TD EU EV : ℕ → ℕ} {N m hi : ℕ}
     change (j * m + q) % m = q
     rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hq]
   dsimp only at h1
-  rw [ed, em, primBeq_false (by omega : j ≠ 0), primBeq_false (by omega : q ≠ 0), Bool.or_false,
+  rw [ed, em, nbeqF (by omega : j ≠ 0), nbeqF (by omega : q ≠ 0), Bool.or_false,
     Bool.cond_false] at h1
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
   obtain ⟨⟨⟨⟨⟨⟨a, b⟩, c⟩, d⟩, e⟩, f⟩, g⟩ := h1

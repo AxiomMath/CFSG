@@ -59,6 +59,7 @@ public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.RankThree.ThinCatalog.EvenLinearTwoLocal
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -94,7 +95,7 @@ private theorem card_le_three_mul_card_inf_conj (Θ : MulAut C₀ →* T)
     rw [hker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hle : Nat.card B ≤ 3 * Nat.card ρ.ker :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.card_le_mul_card_ker Nat.prime_three
+    card_le_mul_card_ker Nat.prime_three
       (fun b => Subtype.ext (by simpa using hB b b.2)) ρ
   rwa [hcardker] at hle
 
@@ -113,7 +114,7 @@ private theorem card_inf_conj_range_le_nine {n : ℕ} (hn : 2 ≤ n) {K : Type} 
   obtain ⟨-, -, ⟨Θ, -, -, hΘker, -⟩, -, -, -, hcenter, -⟩ :=
     even_triality_exact_automorphism_normal_form (f := n) (by omega) K hK σ hσ
   have hconj : Function.Injective (MulAut.conj : TriD4C K σ →* MulAut (TriD4C K σ)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   set E : Subgroup (TriD4C K σ) :=
     (A ⊓ (MulAut.conj : TriD4C K σ →* MulAut (TriD4C K σ)).range).comap
       (MulAut.conj : TriD4C K σ →* MulAut (TriD4C K σ)) with hEdef
@@ -199,7 +200,7 @@ private theorem layer_fixed_shape (hP : PGLThreeInvGood)
   · let := hkF
     let := hkFin
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : CharP k 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hkcard
+    have : CharP k 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hkcard
     have hkchar : ringChar k = 2 := ringChar.eq k 2
     have hk3 : ringChar k ≠ 3 := by rw [hkchar]; norm_num
     have hk4 : 4 ≤ Nat.card k := by
@@ -253,7 +254,7 @@ private theorem isGood_of_outer (hP : PGLThreeInvGood)
     even_triality_exact_automorphism_normal_form (f := n) (by omega) K hK σ hσ
   have : IsCyclic (K ≃+* K) := hcyc
   have hconj : Function.Injective (MulAut.conj : TriD4C K σ →* MulAut (TriD4C K σ)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   have hBinn3 : 3 ≤ Nat.card ↥(B ⊓ (MulAut.conj : TriD4C K σ →*
       MulAut (TriD4C K σ)).range) := by
     have hcount := card_le_three_mul_card_inf_conj Θ hΘker (B := B) hB.2
@@ -307,7 +308,7 @@ private theorem isGood_of_outer (hP : PGLThreeInvGood)
   have hlayer : GLAPLayer 3 (fixSubgroup σ' ⊓ Subgroup.centralizer ({x} : Set (TriD4C K σ))) ≠ ⊥ :=
     layer_fixed_shape hP hn hK σ hσ σ' hσ'3 hσ'out rfl hxH htH hx3 hx1 ht2 htx
   have hlayer' : GLAPLayer 3 (fixSubgroup σ' ⊓ fixSubgroup (MulAut.conj x)) ≠ ⊥ := by
-    rw [CFSG.LocalAnalysis.GLTheoremA.KD264Lie.fixSubgroup_conj]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact hlayer
   rw [← hcl]
   exact HDescLinRes.isGood_closure_pair σ' (MulAut.conj x) hlayer'
@@ -333,7 +334,7 @@ theorem goodSubThree_triD4 (hI : TriD4InvCentRankOne) (hP : PGLThreeInvGood) {n 
   obtain ⟨-, -, ⟨Θ, -, -, hΘker, -⟩, hcyc, -, -, hcenter, -⟩ :=
     even_triality_exact_automorphism_normal_form (f := n) (by omega) K hK σ hσ
   have hconj : Function.Injective (MulAut.conj : TriD4C K σ →* MulAut (TriD4C K σ)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   by_cases hBinn : B ≤ (MulAut.conj : TriD4C K σ →* MulAut (TriD4C K σ)).range
   · set B₀ : Subgroup (TriD4C K σ) :=
       B.comap (MulAut.conj : TriD4C K σ →* MulAut (TriD4C K σ)) with hB0def

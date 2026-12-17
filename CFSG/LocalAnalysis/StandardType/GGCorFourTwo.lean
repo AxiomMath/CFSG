@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoBridge
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveInputs
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -110,12 +111,6 @@ section NoTransvection
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_zpowers_mk_of_coe_mem {Bs : Subgroup G} {x : G} (hx : x ∈ Bs) {b : ↥Bs}
-    (hb : (b : G) ∈ Subgroup.zpowers x) : b ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext (by simpa using hk)⟩
-
 theorem ggNoTransvection_of (hK : GGKantorReductionInput) (hcen : GGLTransvectionCenterInput)
     (hline : GGLNoInvariantLineInput) {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hC : GGConfig p B Bs x L D J) (hO : GGOpAutTrivial p Bs) (hL : GGInnerDiagOn Bs L) :
@@ -137,7 +132,7 @@ theorem ggNoTransvection_of (hK : GGKantorReductionInput) (hcen : GGLTransvectio
         _ = x * (g : G) := by rw [h1]
     have hmem : Bs.normalizerMonoidHom g ∈ ggInduced (Subgroup.centralizer ({x} : Set G)) Bs :=
       mem_ggInduced_iff.mpr ⟨g, hgx, rfl⟩
-    exact hb (mem_zpowers_mk_of_coe_mem hxBs
+    exact hb (mem_zpowers_subtype hxBs
       (hcen G p B Bs x L D J ⟨hT, hBs, hstd⟩ hL _ hmem hψtv b))
   · refine hline G p B Bs x L D J ⟨hT, hBs, hstd⟩ hL (E.map Bs.subtype)
       (Subgroup.map_subtype_le E) ⟨⟨x, hxBs⟩, hxE, rfl⟩
@@ -186,7 +181,7 @@ theorem largeEvenInduces_ggLAut_inv {b : G} (hb : b⁻¹ ∈ Subgroup.normalizer
   rw [ggLAut_apply]
   congr 2
   apply Subtype.ext
-  rw [normalizerMonoidHom_coe, hll', inv_inv]
+  rw [nmh_coe, hll', inv_inv]
 
 end Induces
 
@@ -214,3 +209,49 @@ theorem ggNoTransvectionInput_of (hK : GGKantorReductionInput) (hcen : GGLTransv
   exact ggNoTransvection_of hK hcen hline hC hO hD.1
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggL45_markingAll_and {K : Type*} [Group K] {Q₁ Q₂ : LargeEvenMarkProp K}
+    (h₁ : GGMarkingAll Q₁) (h₂ : GGMarkingAll Q₂) :
+    GGMarkingAll fun lab R _ I F θ => Q₁ lab R I F θ ∧ Q₂ lab R I F θ := by
+  intro P hP
+  refine largeEvenMarking_mono ?_ (h₂ _ (h₁ P hP))
+  rintro lab R _ I F θ ⟨⟨h, h1⟩, h2⟩
+  exact ⟨h, h1, h2⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggMarkingAll_not_of_not {X : Type*} [Group X] {S : LargeEvenLabel → Prop}
+    (h : ¬ LargeEvenMarking X fun lab _ _ _ _ _ => S lab) :
+    GGMarkingAll (K := X) fun lab _ _ _ _ _ => ¬ S lab := by
+  intro P hP
+  obtain ⟨hX, lab, hlab, hraw⟩ := hP
+  by_cases hS : S lab
+  · exact absurd ⟨hX, lab, hlab,
+      largeEvenRawDatum_mono (fun R _ I F hh => ⟨hh.1, hh.2.1, hh.2.2.imp fun _ _ => hS⟩) hraw⟩ h
+  · exact ⟨hX, lab, hlab,
+      largeEvenRawDatum_mono (fun R _ I F hh => ⟨hh.1, hh.2.1, hh.2.2.imp fun _ hθ => ⟨hθ, hS⟩⟩) hraw⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.NbrLangTypeA
+open CFSG
+open CFSG.Assembly
+variable {K : Type*} [Group K]
+
+public theorem ggMarkingAll_mono {Q Q' : LargeEvenMarkProp K}
+    (hQQ' : ∀ (lab : LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
+      (θ : K ⧸ Subgroup.center K ≃* R), Q lab R I F θ → Q' lab R I F θ)
+    (h : GGMarkingAll Q) : GGMarkingAll Q' := fun P hP =>
+  largeEvenMarking_mono (fun lab R _ I F θ hθ => ⟨hθ.1, hQQ' lab R I F θ hθ.2⟩) (h P hP)
+
+end CFSG.StandardType.NbrLangTypeA

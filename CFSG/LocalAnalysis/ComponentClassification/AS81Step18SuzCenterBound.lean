@@ -227,7 +227,7 @@ theorem centreOK_spec (ha : ∀ k < gs.size, TabRep gs[k]! (a k)) {zw : List ℕ
   have hgenO : ∀ s ∈ {g | ∃ k < gs.size, a k = g}, ∀ x ∈ O, s • x ∈ O := by
     rintro _ ⟨k, hk, rfl⟩ x hx
     have e := hclosed _ hx
-    rw [allBelow_eq_true] at e
+    rw [KS.BfsReplay.allBelow_iff] at e
     have e2 := e k hk
     rw [List.contains_iff_mem, (ha k hk).apply x] at e2
     exact e2
@@ -291,7 +291,7 @@ theorem centreOK_spec (ha : ∀ k < gs.size, TabRep gs[k]! (a k)) {zw : List ℕ
   have hzX : z ∈ X := prod_mem_genSub zw hzw'
   have hzc' : ∀ k < gs.size, z * a k = a k * z := by
     intro k hk
-    have e := allBelow_eq_true.1 hzc k hk
+    have e := KS.BfsReplay.allBelow_iff.1 hzc k hk
     exact ((hzrep.comp (ha k hk)).beq_iff ((ha k hk).comp hzrep)).1 e
   have hzZ : z ∈ centerIn X := by
     refine ⟨hzX, mem_centralizer_iff.2 fun x hx => ?_⟩

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainSetting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,7 +93,7 @@ theorem exists_fixed_orderOf_four (hin : SectionSevenBase) (hC : Counterexample 
         Nat.mul_div_cancel_left _ (by positivity)]
     exact hno q (by rw [map_pow, hαp]) hq
   have hcard : Nat.card (fixedSubgroup β) ≤ 2 := by
-    apply card_le_two_of_forall_ne_one_eq
+    apply card_le_two_of_forall_eq
     rintro ⟨a, ha⟩ ⟨b, hb⟩ ha1 hb1
     have ha1' : a ≠ 1 := fun h => ha1 (Subtype.ext h)
     have hb1' : b ≠ 1 := fun h => hb1 (Subtype.ext h)
@@ -134,7 +137,7 @@ theorem exists_fixed_orderOf_four (hin : SectionSevenBase) (hC : Counterexample 
       have hyo : orderOf y = 2 := orderOf_eq_prime hy2 hy1
       have hinv : ∀ p : (P : Subgroup (Abar i)), orderOf p = 2 → p = y := by
         intro p hp
-        rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hyo (hPy p) with h1 | h1
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements hyo (hPy p) with h1 | h1
         · rw [h1, orderOf_one] at hp
           omega
         · exact h1

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 public import CFSG.Adapters.ExceptionalCatalogReverse
 public import CFSG.Adapters.ClassicalCatalogReverse
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.LocalAnalysis.ComponentInitial.KProperLocal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,10 +51,6 @@ end Defs
       LargeEvenStandardType p B x L → ∀ Bs D J : Subgroup G, GGSixHyp p B Bs x L D J →
         Subgroup.normalizer (ggG0 p B x L D J : Set G) = ⊤ ∨
           GGHoltAt (Subgroup.normalizer (ggG0 p B x L D J : Set G))
-
-theorem inCatalog_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : InCatalog Y) :
-    InCatalog X :=
-  CFSG.Assembly.inCatalog_isoInvariant e h
 
 theorem ne_bot_of_isComponentOf' {G : Type} [Group G] {L K : Subgroup G} (hL : IsComponentOf L K) :
     L ≠ ⊥ := by
@@ -103,14 +102,14 @@ theorem inCatalog_of_ggSix (hHolt : HoltUniqueFixedPointSimple) {G : Type} [Grou
         intro g
         have hg : g ∈ ggG0 p B x L D J := htop ▸ Subgroup.mem_top g
         exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨g, hg⟩)
-      rw [center_eq_bot_of_simple hnonab, Subgroup.mem_bot] at hzG
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, Subgroup.mem_bot] at hzG
       exact Subgroup.mem_bot.mpr (Subtype.ext hzG)
     have e1 : G ≃* ↥(ggG0 p B x L D J) :=
       Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr htop.symm)
     have e2 : ↥(ggG0 p B x L D J) ≃*
         ↥(ggG0 p B x L D J) ⧸ Subgroup.center ↥(ggG0 p B x L D J) :=
       QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-    exact inCatalog_of_mulEquiv (e1.trans e2) hc
+    exact ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv (e1.trans e2) hc
   · exact inCatalog_of_unique_fixed hHolt hnonab hne hr hfix hT
 
 theorem lc_gl_std_of_inputs (hHolt : HoltUniqueFixedPointSimple) (h15 : GGSecOneFiveInput)
@@ -125,5 +124,41 @@ theorem lc_gl_std_of_inputs (hHolt : HoltUniqueFixedPointSimple) (h15 : GGSecOne
     (h6 G hnonab hK hchar he p hp B x L hS hst Bs D J hsix)
 
 end Closing
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem labelRigid_centerQuot_nonabelian {H : Type*} [Group H] [IsSimpleGroup H]
+    (hna : ∃ a b : H, a * b ≠ b * a) : ∃ a b : H ⧸ Subgroup.center H, a * b ≠ b * a :=
+  exists_noncomm_of_mulEquiv'
+    ((QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)).trans
+      QuotientGroup.quotientBot).symm hna
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+open CFSG.Blueprint
+
+public theorem labelRigid_sz_nonabelian {a : ℕ} (ha : 1 ≤ a)
+    (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    ∃ x y : LargeEvenCenterQuot (LargeEvenSzGroup a K), x * y ≠ y * x := by
+  have hsimple := CFSG.LieType.Ree.suzuki_simple (a := a) (K := K) ha hK
+  have hperfect := CFSG.LieType.Ree.suzuki_perfect (a := a) (K := K) ha hK
+  have hna : ∃ g h : suzukiGroup a K, g * h ≠ h * g := by
+    by_contra h
+    push Not at h
+    have : Nontrivial (suzukiGroup a K) := hsimple.2.1
+    have : Group.IsPerfect (suzukiGroup a K) := hperfect.2
+    have : IsMulCommutative (suzukiGroup a K) := ⟨Std.Commutative.mk h⟩
+    exact not_subsingleton (suzukiGroup a K) Group.IsPerfect.subsingleton_of_isMulCommutative
+  have : IsSimpleGroup (suzukiGroup a K) := hsimple.2.2
+  have hq : ∃ x y : LargeEvenCenterQuot (suzukiGroup a K), x * y ≠ y * x :=
+    labelRigid_centerQuot_nonabelian hna
+  obtain ⟨e⟩ := nonempty_centerQuot_congr (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
+  exact exists_noncomm_of_mulEquiv' e.symm hq
 
 end CFSG.StandardType

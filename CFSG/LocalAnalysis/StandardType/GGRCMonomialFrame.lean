@@ -2,22 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomialRefl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveZSInputs
 
 public section
 
 namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nK43f_ext_basis {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    {e₁ e₂ : V ≃ₗ[ZMod p] V} (h : ∀ k, e₁ (b k) = e₂ (b k)) : e₁ = e₂ := by
-  apply LinearEquiv.ext
-  intro v
-  have h' : (e₁ : V →ₗ[ZMod p] V) = (e₂ : V →ₗ[ZMod p] V) := by
-    apply Module.Basis.ext
-    exact h
-  exact congrArg (fun f : V →ₗ[ZMod p] V => f v) h'
 
 private lemma l05nK43f_diagMap_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
@@ -38,30 +30,10 @@ private lemma l05nK43f_diagMap_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
   · subst h; rfl
   · simp [h]
 
-private lemma l05nK43f_permMap_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    (σ : Equiv.Perm (Fin n)) (k : Fin n) :
-    ZS.permMap p b σ (b k) = b (σ k) := by
-  simp only [ZS.permMap]
-  exact Module.Basis.equiv_apply (b := b) k b σ
-
-private lemma l05nK43f_permMap_mul {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    (σ τ : Equiv.Perm (Fin n)) :
-    ZS.permMap p b (σ * τ) = ZS.permMap p b σ * ZS.permMap p b τ := by
-  rw [ZS.permMap, Equiv.Perm.mul_def, LinearEquiv.mul_eq_trans]
-  exact (Module.Basis.equiv_trans b b b τ σ).symm
-
-private lemma l05nK43f_permMap_one {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) :
-    ZS.permMap p b (1 : Equiv.Perm (Fin n)) = 1 := by
-  simp only [ZS.permMap, Equiv.Perm.one_def, Module.Basis.equiv_refl,
-    LinearEquiv.one_eq_refl]
-
 private lemma l05nK43f_permMap_refl {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) :
     ZS.permMap p b (Equiv.refl (Fin n)) = 1 := by
-  rw [← Equiv.Perm.one_def, l05nK43f_permMap_one]
+  rw [← Equiv.Perm.one_def, ZS.permMap_one]
 
 private noncomputable def l05nK43f_Tw {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j : Fin n)
@@ -75,14 +47,14 @@ private lemma l05nK43f_Tw_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     l05nK43f_Tw b i j u (b k) =
       (if k = i then u else if k = j then u⁻¹ else 1) • b (Equiv.swap i j k) := by
   rw [l05nK43f_Tw, mul_apply_eq_comp, l05nK43f_diagMap_apply, map_smul,
-    l05nK43f_permMap_apply]
+    l05nK42_permMap_apply]
   rw [Units.smul_def]
 
 private lemma l05nK43f_Tw_symm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {i j : Fin n}
     (hij : i ≠ j) (u : (ZMod p)ˣ) :
     l05nK43f_Tw b j i u⁻¹ = l05nK43f_Tw b i j u := by
-  apply l05nK43f_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [l05nK43f_Tw_apply, l05nK43f_Tw_apply]
   by_cases hk : k = i
@@ -136,7 +108,7 @@ private lemma l05nK43f_permMap_unitsSMul_congr {p : ℕ} [Fact p.Prime] {V : Typ
     {d d' : Fin n → (ZMod p)ˣ} {σ : Equiv.Perm (Fin n)}
     (h : ∀ k, (d' k)⁻¹ * d' (σ k) = (d k)⁻¹ * d (σ k)) :
     ZS.permMap p (b.unitsSMul d') σ = ZS.permMap p (b.unitsSMul d) σ := by
-  apply l05nK43f_ext_basis (b := b)
+  apply l6km_ext_basis (b := b)
   intro k
   rw [l05nK43f_permMap_unitsSMul_apply, l05nK43f_permMap_unitsSMul_apply, h k]
 
@@ -169,7 +141,7 @@ private lemma l05nK43f_permMap_update_swap_vw_eq_Tw {p : ℕ} [Fact p.Prime] {V 
     (d : Fin n → (ZMod p)ˣ) {v w : Fin n} (hvw : v ≠ w) (u : (ZMod p)ˣ) :
     ZS.permMap p (f.unitsSMul (Function.update d w (d v * u))) (Equiv.swap v w)
       = l05nK43f_Tw f v w u := by
-  apply l05nK43f_ext_basis (b := f)
+  apply l6km_ext_basis (b := f)
   intro k
   rw [l05nK43f_permMap_unitsSMul_apply, l05nK43f_Tw_apply]
   by_cases hk : k = v
@@ -196,7 +168,7 @@ private lemma l05nK43f_swap_mw_mem {p : ℕ} [Fact p.Prime] {V : Type} [AddCommG
     have hperm : ZS.permMap p (f.unitsSMul d') (Equiv.swap m w)
         = ZS.permMap p (f.unitsSMul d') (Equiv.swap v w * Equiv.swap m v * Equiv.swap v w) := by
       rw [Equiv.swap_mul_swap_mul_swap hmv hmw, Equiv.swap_comm]
-    rw [hperm, l05nK43f_permMap_mul, l05nK43f_permMap_mul]
+    rw [hperm, l05nK42_permMap_mul, l05nK42_permMap_mul]
     exact A.mul_mem (A.mul_mem hvw_mem hmv_mem) hvw_mem
 
 private lemma l05nK43f_Q_insert {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -294,7 +266,7 @@ private lemma l05nK43f_graph_connected {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     · let u : (ZMod p)ˣ := Units.mk0 (c i) (hc i)
       have hcinv : c j = (c i)⁻¹ := (inv_eq_of_mul_eq_one_right hcij).symm
       have hrTw : r = l05nK43f_Tw f i j u := by
-        apply l05nK43f_ext_basis (b := f)
+        apply l6km_ext_basis (b := f)
         intro k
         rw [hrb k, hσ, l05nK43f_Tw_apply]
         by_cases hk : k = i
@@ -431,10 +403,10 @@ private lemma l05nK43f_perms_mem {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGro
   intro σ
   refine Equiv.Perm.swap_induction_on
     (motive := fun σ => ZS.permMap p (f.unitsSMul d) σ ∈ A) σ ?_ ?_
-  · rw [l05nK43f_permMap_one]
+  · rw [ZS.permMap_one]
     exact A.one_mem
   · intro τ x y hxy hτ
-    rw [l05nK43f_permMap_mul]
+    rw [l05nK42_permMap_mul]
     exact A.mul_mem (hswap x y hxy) hτ
 
 private lemma l05nK43f_monomial_unitsSMul {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -475,7 +447,7 @@ theorem ggRC_monomial_frame {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
       ext i
       exact i.elim0
     subst hσ
-    rw [l05nK43f_permMap_one]
+    rw [ZS.permMap_one]
     exact A.one_mem
   · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
     obtain ⟨d, hd⟩ := l05nK43f_perms_mem f A

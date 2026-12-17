@@ -27,11 +27,11 @@ theorem isCase2_of_isCase2_comp (S : Setting146 G T M) {K Kp : Subgroup G} (hKp 
   have hK : conjSub t Kp = K := by
     rcases hcomps _ h1 with h | h
     · exact h
-    · exact absurd (mem_normalizer_of_conjSub_eq h) htn
+    · exact absurd (SBc13.mem_normalizer_of_conjSub_eq_self h) htn
   refine ⟨t⁻¹, T.inv_mem htT, ?_, ?_⟩
   · intro htK
     apply hne
-    have h2 : conjSub t⁻¹ K = K := conjSub_eq_of_mem_normalizer htK
+    have h2 : conjSub t⁻¹ K = K := SzVB.OddAux.conjSub_eq_of_mem_normalizer' htK
     have h3 : conjSub t K = K := by
       have := congrArg (conjSub t) h2
       rw [conjSub_inv_conjSub] at this
@@ -49,7 +49,7 @@ theorem natCard_comp_eq_of_isCase2 (S : Setting146 G T M) {K Kp : Subgroup G}
   have h1 : conjSub t K ∈ cComp (mcOf T) := conjSub_mem_cComp_of_mem hK (hG.1.1 htT)
   have hKp : conjSub t K = Kp := by
     rcases hcomps _ h1 with h | h
-    · exact absurd (mem_normalizer_of_conjSub_eq h) htn
+    · exact absurd (SBc13.mem_normalizer_of_conjSub_eq_self h) htn
     · exact h
   rw [← hKp, natCard_conjSub_eq]
 

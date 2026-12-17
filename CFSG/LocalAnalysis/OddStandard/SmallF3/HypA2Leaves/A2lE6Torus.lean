@@ -15,7 +15,7 @@ theorem a2lE6_leviA5_eq : e6LeviA5 = C2E6Std.setA := by
   ext i
   constructor
   · rintro ⟨t, rfl⟩
-    exact jA_mem_setA t
+    exact C2E6Std.jA_mem_setA t
   · intro h
     obtain ⟨t, rfl⟩ := C2E6Std.exists_jA_of_mem_setA h
     exact ⟨t, rfl⟩

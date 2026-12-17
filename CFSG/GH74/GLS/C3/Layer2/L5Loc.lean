@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5Rel
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -215,8 +216,8 @@ theorem exists_conj_sigma5
         = g₁⁻¹ * (L4.vElt x a * L4.vElt x a) * g₁ := by group
       _ = 1 := by rw [L4.v_mul_self h]; group
   have hv1C : v₁ ∈ centralizer ({x} : Set G) := mem_centralizer_singleton_iff.2 hc
-  obtain ⟨k, hk, hkT⟩ := exists_mem_conj_le_of_isSylowOf (p := 2) h.sylowT
-    (X := zpowers v₁) (zpowers_le.2 hv1C) (L4.TIData.isPGroup_zpowers hv1sq)
+  obtain ⟨k, hk, hkT⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 (p := 2) h.sylowT
+    (X := zpowers v₁) (zpowers_le.2 hv1C) (isPGroup_zpowers_of_mul_self hv1sq)
   have hv2T : k⁻¹ * v₁ * k ∈ T := hkT v₁ (mem_zpowers v₁)
   have hkx : k * x = x * k := mem_centralizer_singleton_iff.1 hk
   have hxk' : x * k⁻¹ = k⁻¹ * x := by
@@ -281,7 +282,7 @@ theorem exists_conj_sigma5
     L4.orderOf_eq_two_of_mul_self _ (L4.x_mul_self h) h.x_ne_one
   have hnm1 : numMoved (L.ψ (pt h t₂)) = numMoved (L.ψ ⟨L4.vElt x a, L.hvS⟩) :=
     (L.hψ.conj (pt h t₂) ⟨L4.vElt x a, L.hvS⟩ hS2 hSv).1 ht2v
-  rw [L.hψ.v_eq, numMoved_yS] at hnm1
+  rw [L.hψ.v_eq, CertificateChecks.Batch5072.numMoved_yS_19] at hnm1
   have h8 : nmE (L.pc t₂) = 8 := by
     rw [← L.nm_psi t₂ hv2sq' hv2ne']
     exact hnm1
@@ -291,7 +292,7 @@ theorem exists_conj_sigma5
   have h4 : nmE (L.pc xt₂) = 4 := by
     rw [← L.nm_psi xt₂ hxt2sq' hxt2ne']
     rw [hnm2]
-    exact nmE_f1
+    exact CertificateChecks.Batch5091.nmE_f1_18
   have hpcx : L.pc xt₂ = f1 * L.pc t₂ := by
     have : xt₂ = ⟨x, h.x_mem_T⟩ * t₂ := rfl
     rw [this, L.pc_mul, L.pc_x]
@@ -379,7 +380,7 @@ theorem EG_class5
     have := (L.hψ.conj yS' xS' hord hxord).2 (by
       show numMoved (L.ψ yS') = numMoved (L.ψ ⟨x, L.hxS⟩)
       rw [L.hψ.x_eq]
-      exact hchar.1.trans nmE_f1.symm)
+      exact hchar.1.trans CertificateChecks.Batch5091.nmE_f1_18.symm)
     exact this
   have hyvS : y * L4.vElt x a ∈ S := mul_mem hyS L.hvS
   let yvS : ↥S := ⟨y * L4.vElt x a, hyvS⟩
@@ -402,7 +403,7 @@ theorem EG_class5
     have := (L.hψ.conj yvS xS' hyvord hxord).2 (by
       show numMoved (L.ψ yvS) = numMoved (L.ψ ⟨x, L.hxS⟩)
       rw [L.hψ.x_eq, hψyv]
-      exact hchar.2.trans nmE_f1.symm)
+      exact hchar.2.trans CertificateChecks.Batch5091.nmE_f1_18.symm)
     exact this
   exact L.exists_conj_Cv5 hyx hyc hyvx
 

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanksL34
 public import CFSG.RankThree.PartTwo.Sec21.Item21Early3ProofTheta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem item213CenterRankEven_of
       Sec4.Census.IsTwoCover J S := fun f =>
     ⟨hJq, hZ2, hZnt, ⟨(e₀.trans (centerPreEquiv T)).trans f⟩⟩
   have hModd : ¬ 2 ∣ Nat.card (CFSG.oddCore L) := fun h =>
-    (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore L)) (even_iff_two_dvd.mpr h)
+    (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L)) (even_iff_two_dvd.mpr h)
   have hrank : CFSG.pRank 2 J = CFSG.Open.pRank 2 (⊤ : Subgroup L) := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact CFSG.SectionRank.pRank_quotient_eq (CFSG.oddCore L) hModd

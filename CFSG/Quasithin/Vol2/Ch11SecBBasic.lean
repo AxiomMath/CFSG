@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsE
 public import CFSG.Quasithin.Vol2.Ch11SecABasicV
 public import CFSG.Quasithin.Background.E3Prop
 public import CFSG.Quasithin.Background.B2FactorizationR2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,33 +16,6 @@ open scoped IsMulCommutative Pointwise
 section General
 
 variable {G : Type} [Group G]
-
-theorem inf_centralizer_ne_bot [Finite G] {P W : Subgroup G} (hP : IsPGroup 2 P)
-    (hWP : W ≤ P) (hnorm : P ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) :
-    W ⊓ Subgroup.centralizer (P : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (W.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : W.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWP, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (P : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ W ⊓ Subgroup.centralizer (P : Set G) := ⟨hy.1, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
-theorem isMulCommutative_of_le {K V : Subgroup G} (hKV : K ≤ V) (hV : IsMulCommutative ↥V) :
-    IsMulCommutative ↥K :=
-  IsMulCommutative.of_comm fun a b => Subtype.ext (by
-    have := mul_comm' (⟨a, hKV a.2⟩ : ↥V) ⟨b, hKV b.2⟩
-    show (a : G) * b = b * a
-    exact congrArg Subtype.val this)
 
 theorem le_normalizer_wClos [Finite G] {T H V : Subgroup G} (hT : quasithinIsSylowTwo T)
     (hTH : T ≤ H) (hW : E3.wClos V 0 T ≤ pCoreOf 2 H) :
@@ -64,7 +38,7 @@ theorem autI_mem_aSet [Finite G] {V W H : Subgroup G} (hV : IsElemAbelian 2 V)
   have hB'A : preI hW (conjSubgroup V g) hAN B ≤ conjSubgroup V g := preI_le hW
   have hs : E3.sParam hVg = E3.sParam hV := E3.sParam_conj hV g hVg
   have h6 := E3.e3_6 hVg (A := conjSubgroup V g) (B := preI hW (conjSubgroup V g) hAN B)
-    (E := W) hB'A le_rfl (by rw [hs]; exact hm) (B2F.isPGroup_of_isElemAbelian hW)
+    (E := W) hB'A le_rfl (by rw [hs]; exact hm) (G92.isPGroup_two_of_elem hW)
   ext w
   have e1 : w ∈ fixV B ↔
       w.val ∈ Subgroup.centralizer (preI hW (conjSubgroup V g) hAN B : Set G) := by
@@ -105,7 +79,7 @@ theorem isMulCommutative_conjClosure (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n
     {V₁ : Subgroup G} (hV₁ : IsVi T L I n 1 V₁)
     (hle : Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (L : Set G)) :
     IsMulCommutative ↥(conjClosure (fsuV T I) (Subgroup.normalizer (V₁ : Set G))) := by
-  refine isMulCommutative_of_le (V := fsuV T I) ?_ (SecA.isElemAbelian_fsuV hyp).1
+  refine ComponentClassification.AschbacherTheorem3.isMulCommutative_of_le (B := fsuV T I) ?_ (SecA.isElemAbelian_fsuV hyp).1
   refine conjClosure_le fun h hh z hz => ?_
   have hN := normalizer_inf_le h1103 hyp hV₁ ⟨hle hh, hh⟩
   exact ((Subgroup.mem_normalizer_iff.1 hN) z).1 hz
@@ -121,13 +95,13 @@ theorem inf_centralizer_eq_bot (h331 : Stmt3_3_1) (hyp : Hyp11 G T L I n) {V₁ 
     intro t ht
     have h1 := SecA.T_le_normalizer_fsuV T I ht
     have h2 : t ∈ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-      B2F.le_normalizer_centralizer hyp.normal ht
+      B6.le_normalizer_centralizer hyp.normal ht
     rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
     intro x
     simp only [hW, Subgroup.mem_inf]
     rw [h1 x, h2 x]
   obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_centralizer_ne_bot hyp.fsu.sylow.1 hWT hTW hne)
+    (inf_centralizer_ne_bot_of_le hyp.fsu.sylow.1 hWT hTW hne)
   have hxW : (x : G) ∈ W := (Subgroup.mem_inf.1 x.2).1
   have hxT : (x : G) ∈ Subgroup.centralizer (T : Set G) := (Subgroup.mem_inf.1 x.2).2
   have hxL : (x : G) ∈ Subgroup.centralizer (L : Set G) := (Subgroup.mem_inf.1 hxW).2

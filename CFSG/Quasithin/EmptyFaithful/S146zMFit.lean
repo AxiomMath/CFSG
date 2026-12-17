@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zMAut
 public import CFSG.Quasithin.Background.F6SolvableQuotient
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -22,12 +26,6 @@ theorem mem_of_pow_mem_of_coprime {C : Subgroup D} {x : D} {k : ℕ}
           one_mul, mul_comm b, zpow_mul, zpow_natCast]
   rw [hx]
   exact C.zpow_mem h b
-
-theorem prime_dvd_forty_eight {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ ∣ 48) : ℓ = 2 ∨ ℓ = 3 := by
-  have h48 : ℓ ∣ 2 ^ 4 * 3 := h.trans (by norm_num)
-  rcases (Nat.Prime.dvd_mul hℓ).1 h48 with h2 | h3
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 (hℓ.dvd_of_dvd_pow h2))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).1 h3)
 
 theorem prime_dvd_four_eighty {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ ∣ 480) : ℓ = 2 ∨ ℓ = 3 ∨ ℓ = 5 := by
   have h480 : ℓ ∣ (2 ^ 5 * 3) * 5 := h.trans (by norm_num)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyDeleted
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -151,7 +152,7 @@ theorem natCard_iSup_of_le {G : Type*} [Group G] (Bk U : Fin r → Subgroup G)
       have h1 : x ∈ Bk j ⊓ ⨆ i, ⨆ (_ : i ≠ j), Bk i := ⟨hUL j hx.1, hDL hx.2⟩
       rw [hdirect j] at h1
       exact h1
-    rw [natCard_sup_of_commute_of_disjoint hc hdisj, ih, hm j, mul_comm]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hc hdisj, ih, hm j, mul_comm]
 
 theorem natCard_natural_D (ctx : FamilyCtx H T n F r Lc) (hnat : NaturalFamily H F r Lc)
     (hU : ∀ i, IsSylowTwoOf (T ⊓ Lc i) (Lc i)) :

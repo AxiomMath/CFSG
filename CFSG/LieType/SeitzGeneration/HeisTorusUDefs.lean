@@ -29,3 +29,20 @@ variable {ℓ f : ℕ} {K : Type} [Field K]
     H = unitarySU ℓ f K r
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis
+open Matrix
+open CFSG.LieType.SeitzGeneration
+variable {F : Type} [Field F]
+
+public theorem isCoordBlockOn_comm {n : ℕ} {a b : Fin n} {g : Matrix (Fin n) (Fin n) F}
+    (hg : IsCoordBlockOn a b g) : IsCoordBlockOn b a g := by
+  intro i j hij
+  apply hg
+  rcases hij with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact Or.inl ⟨h2, h1⟩
+  · exact Or.inr ⟨h2, h1⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis

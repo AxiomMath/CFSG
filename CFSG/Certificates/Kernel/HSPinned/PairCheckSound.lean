@@ -11,15 +11,6 @@ namespace CFSG.KC.HSPinned6101
 open Certificates.Kernel.HSPinned6101 CFSG.KC.HSPinnedBfs CFSG.KS.BfsReplay
   CFSG.Sporadic.Recognition.HSPinned.Native Certificates.Kernel.HSIdent
 
-theorem bAnd_true' {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem bIf_true' {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
 theorem allBelow_spec {m hi : Nat} {f : Nat → Bool} (h : CFSG.KC.Loop.allBelow m hi f = true) :
     ∀ i < m, i < 64 * hi → f i = true := by
   have inner : ∀ (hh : Nat) (n : Nat), Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
@@ -30,10 +21,10 @@ theorem allBelow_spec {m hi : Nat} {f : Nat → Bool} (h : CFSG.KC.Loop.allBelow
     | zero => intro _ l hl; omega
     | succ n ih =>
       intro hn l hl hlm
-      obtain ⟨h1, h2⟩ := bAnd_true' hn
+      obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
       · exact ih h2 l hl hlm
-      · exact bIf_true' h1 (Nat.blt_eq.mpr hlm)
+      · exact CertificateChecks.KernelO8.bImp h1 (Nat.blt_eq.mpr hlm)
   have outer : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun hh ih => bAnd(
       Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
         bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64,
@@ -44,7 +35,7 @@ theorem allBelow_spec {m hi : Nat} {f : Nat → Bool} (h : CFSG.KC.Loop.allBelow
     | zero => intro _ hh hhh; omega
     | succ n ih =>
       intro hn hh hhh l hl hlm
-      obtain ⟨h1, h2⟩ := bAnd_true' hn
+      obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hhh with hhh | rfl
       · exact ih h2 hh hhh l hl hlm
       · exact inner _ 64 h1 l hl hlm
@@ -178,7 +169,7 @@ theorem pairOrbOK_of {D : PD} {VAB root : Nat} (hV : allR 0 100 (vabAt VAB) = tr
     pairOrbOK vtxA vtxB root cov = true := by
   obtain ⟨hD, h0⟩ := pairData_of hV hh hp hq
   rw [← h0, pairOrbOK_eq hD rfl rfl cov]
-  refine allIn_iff'.2 fun x _ hx => allIn_iff'.2 fun y _ hy => ?_
+  refine KS.PK.mth_allIn_iff.2 fun x _ hx => KS.PK.mth_allIn_iff.2 fun y _ hy => ?_
   have := hc x hx y hy
   unfold coverAt at this
   rw [hcc x hx y hy]

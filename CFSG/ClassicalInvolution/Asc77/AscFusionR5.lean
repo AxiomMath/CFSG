@@ -82,7 +82,7 @@ theorem exists_twin_sylow (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G}
   have hMN : M ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hK'N
   have hMN' : M ≤ Subgroup.normalizer (K' : Set G) := sup_le hKN' Subgroup.le_normalizer
   have hvM : v ∈ Subgroup.normalizer (M : Set G) := by
-    apply AscHypOmega.mem_normalizer_of_conjSub_eq (n := v)
+    apply ih8_mem_normalizer_of_conjSub_eq (n := v)
     have h1 : conjSub v M = conjSub v K ⊔ conjSub v K' := by
       rw [hM, conjSub, Subgroup.map_sup]
       rfl
@@ -100,12 +100,12 @@ theorem exists_twin_sylow (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G}
   obtain ⟨R, hRX, hvR⟩ := IsSylow2In.exists_ge hv2 (le_sup_right : Subgroup.zpowers v ≤ X)
   have hR2 : IsPGroup 2 R := hRX.2.1
   have hvR' : v ∈ R := hvR (Subgroup.mem_zpowers v)
-  have hRM : IsSylow2In (R ⊓ M) M := isSylow2In_inf_of_le_normalizer hRX le_sup_left hXN
+  have hRM : IsSylow2In (R ⊓ M) M := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRX le_sup_left hXN
   have hRK : IsSylow2In (R ⊓ K) K := by
-    have := isSylow2In_inf_of_le_normalizer hRM hKM hMN
+    have := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRM hKM hMN
     rwa [inf_assoc, inf_eq_right.mpr hKM] at this
   have hRK' : IsSylow2In (R ⊓ K') K' := by
-    have := isSylow2In_inf_of_le_normalizer hRM hK'M hMN'
+    have := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRM hK'M hMN'
     rwa [inf_assoc, inf_eq_right.mpr hK'M] at this
   refine ⟨R, hR2, hvR', hRM, hRK, hRK', ?_, ?_⟩
   · intro q hq q' hq'

@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -103,31 +104,8 @@ theorem isComponentOf_map_conj_of_mem_normalizer {K A : Subgroup Ω}
     exact Subgroup.map_mono hA.1
   · have := CFSG.ClassicalInvolution.isSubnormal_map_conj hA.2.1 g
     rwa [hK] at this
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (A.equivMapOfInjective _ (MulAut.conj g).injective).symm hA.2.2
-
-private theorem mem_normalizer_of_map_conj_eq {J : Subgroup Ω} {a b : Ω}
-    (h : J.map (MulAut.conj a).toMonoidHom = J.map (MulAut.conj b).toMonoidHom) :
-    b⁻¹ * a ∈ Subgroup.normalizer (J : Set Ω) := by
-  have key : ∀ {a b : Ω}, J.map (MulAut.conj a).toMonoidHom = J.map (MulAut.conj b).toMonoidHom →
-      ∀ x ∈ J, b⁻¹ * a * x * (b⁻¹ * a)⁻¹ ∈ J := by
-    intro a b h x hx
-    have hmem : a * x * a⁻¹ ∈ J.map (MulAut.conj b).toMonoidHom := by
-      rw [← h]
-      exact Subgroup.mem_map_of_mem _ hx
-    obtain ⟨y, hy, hyx⟩ := hmem
-    have hyx' : b * y * b⁻¹ = a * x * a⁻¹ := hyx
-    have : b⁻¹ * a * x * (b⁻¹ * a)⁻¹ = y := by
-      have hy' : y = b⁻¹ * (a * x * a⁻¹) * b := by rw [← hyx']; group
-      rw [hy']
-      group
-    rw [this]
-    exact hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key h x, fun hx => ?_⟩
-  have := key h.symm _ hx
-  simpa [mul_assoc] using this
 
 private theorem zpow_not_mem_of_not_dvd {p : ℕ} (hp : p.Prime) {K : Subgroup Ω} {e : Ω}
     (hepow : e ^ p = 1) (heK : e ∉ K) {m : ℤ} (hm : ¬ (p : ℤ) ∣ m) : e ^ m ∉ K := by
@@ -225,7 +203,7 @@ theorem exists_norm {p : ℕ} (hp : p.Prime) {X J : Subgroup Ω} {e : Ω}
       J.map (MulAut.conj (ψ i)).toMonoidHom ≠ J.map (MulAut.conj (ψ j)).toMonoidHom := by
     intro i j hij h
     exact hij (eq_of_pow_val_mem (K := Subgroup.normalizer (J : Set Ω)) hepow heJ
-      (mem_normalizer_of_map_conj_eq h))
+      (inv_mul_mem_normalizer_of_map_eq h))
   have hcomm : ∀ i j, i ≠ j → ∀ a ∈ J, ∀ b ∈ J,
       (ψ i * a * (ψ i)⁻¹) * (ψ j * b * (ψ j)⁻¹) = (ψ j * b * (ψ j)⁻¹) * (ψ i * a * (ψ i)⁻¹) :=
     fun i j hij a ha b hb =>

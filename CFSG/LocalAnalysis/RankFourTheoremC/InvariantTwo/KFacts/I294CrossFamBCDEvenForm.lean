@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBlock
+import CFSG.Mathlib.Algebra.Module.Submodule.Map
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_9
 
 public section
 
@@ -74,7 +76,7 @@ theorem exists_nondeg_invt_le {p e : ℕ} (hyp : y ^ p = 1) (hp0 : (p : K) ≠ 0
   have hAN : A ≤ N := inf_le_right
   have hRA : R ≤ A := fun r hr => ⟨LinearMap.BilinForm.mem_orthogonal_iff.2 fun z hz =>
     hRiso z hz r hr, hRN hr⟩
-  have hsemi := isSemisimple_of_pow_eq_one hyp hp0
+  have hsemi := GroupTheory.HallHigmanB.isSemisimple_of_pow_eq_one hyp hp0
   obtain ⟨T', hT', hAT'⟩ := Module.End.isSemisimple_iff.1 hsemi A
     ((Module.End.mem_invtSubmodule y).2 hAinv)
   have hT'inv : ∀ x ∈ T', y x ∈ T' := fun x hx => (Module.End.mem_invtSubmodule y).1 hT' hx

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,12 +15,6 @@ theorem perm6_cent : ∀ σ : Equiv.Perm (Fin 6),
     σ * (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4) =
       (Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4) * σ → σ = 1 := by
   decide +kernel
-
-theorem three_cycle_mem : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 6) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul,
-    Equiv.Perm.sign_swap (show (0 : Fin 6) ≠ 1 by decide),
-    Equiv.Perm.sign_swap (show (1 : Fin 6) ≠ 2 by decide)]
-  decide
 
 theorem five_cycle_mem :
     (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 3 4) ∈
@@ -87,16 +82,10 @@ theorem two_dvd_card_outer_alternating_six :
   rw [← hord]
   exact orderOf_dvd_natCard b
 
-theorem finite_outer {X : Type*} [Group X] [Finite X] : Finite (Outer X) := by
-  have : Finite (MulAut X) :=
-    Finite.of_injective (fun σ : MulAut X => (σ : X → X)) (fun σ τ hστ => MulEquiv.ext
-      (fun x => congrFun hστ x))
-  exact Quotient.finite _
-
 theorem three_not_dvd_card_outer {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
     ¬ 3 ∣ Nat.card (Outer X) := by
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
-  have : Finite (Outer X) := finite_outer
+  have : Finite (Outer X) := ClassicalInvolution.Q3.TL4.Bend.finite_outer'
   have hle := outer_card_le_four_of_equiv e
   have h2 : 2 ∣ Nat.card (Outer X) := by
     rw [Nat.card_congr (equivalence e).toEquiv]

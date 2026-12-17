@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrW6
 public import CFSG.RankThree.GroupTheory.SteinbergBYMinimalCoprimeAction
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenExtra
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -84,7 +85,7 @@ theorem w16g_commSub_extraspecial_eq_and_irreducible (hW : ∀ w : W, w * w = 1)
     exact hz1 (MulEquiv.ext hfixall)
   have hJfix : commSub ⊤ (Subgroup.zpowers z) ⊓ fixV (Subgroup.zpowers z) = ⊥ := by
     rw [inf_comm]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hodd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hodd
   have h6 := s13_six_le_rk_of_stable hW hK hzK hz3 hzc hZK hJstab hJne hJfix
   have hle : commSub ⊤ (Subgroup.zpowers z) ≤ commSub ⊤ K :=
     commSub_mono le_top (Subgroup.zpowers_le.mpr hzK)
@@ -93,16 +94,6 @@ theorem w16g_commSub_extraspecial_eq_and_irreducible (hW : ∀ w : W, w * w = 1)
   have hrkz : rk ↥(commSub ⊤ (Subgroup.zpowers z)) = 6 := by rw [hJeq]; exact hrkK
   have h' := s13_W6_irreducible hW hK hzK hz3 hzc hZK hrkz
   exact ⟨hJeq.symm, by rwa [hJeq] at h'⟩
-
-theorem w16g_isPOnePlusTwo_of_mulEquiv {p : ℕ} {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) (h : IsPOnePlusTwo p X) : IsPOnePlusTwo p Y := by
-  obtain ⟨hX, hc, hp⟩ := h
-  have : CFSG.IsExtraspecial p X := hX
-  refine ⟨isExtraspecial_of_mulEquiv e.symm, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv]; exact hc
-  · intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_pow, hp x, map_one]
 
 theorem w16g_commSub_zpowers_t_ne_bot {P : Subgroup (MulAut W)} (hP : IsPGroup 3 ↥P)
     (hcardP : Nat.card P = 81) {t : MulAut W} (ht : orderOf t = 2)
@@ -240,7 +231,7 @@ theorem w16g_commSub_zpowers_t_ne_bot {P : Subgroup (MulAut W)} (hP : IsPGroup 3
     exact hcme.symm
   let : Fact (IsPGroup 3 ↥P) := ⟨hP⟩
   have hcycgen : Subgroup.zpowers x' = ⊤ :=
-    CFSG.lemma_1_7_a (p := 3) (Subgroup.zpowers x') hsupx
+    frattini_nongenerating_of_isPGroup (p := 3) (Subgroup.zpowers x') hsupx
   have : IsCyclic ↥P := isCyclic_iff_exists_zpowers_eq_top.mpr ⟨x', hcycgen⟩
   have : IsCyclic (K.subgroupOf P) := inferInstance
   have : IsCyclic ↥K := isCyclic_of_surjective

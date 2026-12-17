@@ -15,26 +15,26 @@ namespace PropHReduce
 theorem sign_eq_neg_one_of_fixed {α : Type*} [Fintype α] [DecidableEq α]
     (h4 : Fintype.card α = 4) {σ : Equiv.Perm α} {a : α} (ha : σ a = a) {k : ℕ}
     (hk : σ ^ 2 ^ k = 1) (h1 : σ ≠ 1) : Equiv.Perm.sign σ = -1 := by
-  have hsupp : σ.support.card ≤ 3 := by
-    have hsub : σ.support ⊆ Finset.univ.erase a := by
+  have hsupp : σ.supportFinset.card ≤ 3 := by
+    have hsub : σ.supportFinset ⊆ Finset.univ.erase a := by
       intro x hx
       rw [Finset.mem_erase]
       refine ⟨?_, Finset.mem_univ x⟩
       rintro rfl
-      exact (Equiv.Perm.mem_support.1 hx) ha
-    calc σ.support.card ≤ (Finset.univ.erase a).card := Finset.card_le_card hsub
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hx) ha
+    calc σ.supportFinset.card ≤ (Finset.univ.erase a).card := Finset.card_le_card hsub
       _ = 3 := by rw [Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ, h4]
-  have h0 : σ.support.card ≠ 0 := by
-    rw [Ne, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff]
+  have h0 : σ.supportFinset.card ≠ 0 := by
+    rw [Ne, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff]
     exact h1
-  have hne1 : σ.support.card ≠ 1 := Equiv.Perm.card_support_ne_one σ
-  have hne3 : σ.support.card ≠ 3 := by
+  have hne1 : σ.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one σ
+  have hne3 : σ.supportFinset.card ≠ 3 := by
     intro h3
     have hdvd : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-    rw [(card_support_eq_three_iff.1 h3).orderOf] at hdvd
+    rw [(card_supportFinset_eq_three_iff.1 h3).orderOf] at hdvd
     have h32 : (3 : ℕ) ∣ 2 := Nat.prime_three.dvd_of_dvd_pow hdvd
     omega
-  exact (Equiv.Perm.card_support_eq_two.1 (by omega)).sign_eq
+  exact (Equiv.Perm.card_supportFinset_eq_two.1 (by omega)).sign_eq
 
 theorem le_centralizer_of_card_eq_four {G : Type*} [Group G] [Finite G] {U P : Subgroup G}
     (hU4 : Nat.card U = 4) (hPN : P ≤ Subgroup.normalizer (U : Set G)) (hP : IsPGroup 2 P)

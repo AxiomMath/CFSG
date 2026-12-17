@@ -86,7 +86,6 @@ public import CFSG.HardMathSupport.Malle.Coordinator.CoverThree.RankTwo
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Basic
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.FieldReplace
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GUSetup
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
@@ -118,7 +117,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Map
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Step
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -137,12 +135,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaA
 public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
@@ -158,27 +153,24 @@ public import CFSG.RankThree.PartOne.SEITZ4.SpPair
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate10050
 public import Certificates.Certificate13660
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate5007
 public import Certificates.Certificate8117
 public import Certificates.Certificate9124
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -206,19 +198,19 @@ theorem i271ChevQ_of_inputs_v17 (hS2 : KFactSeitzRankTwo)
                   (SeitzPlanes.mono (fun _ _ _ _ => trivial) (kFactSeitzRankTwo_iff.mp hS2))
                   (CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.trialityOuterCubesThree_of_odd
                       CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.trialityOuterCubesThreeOdd_holds)))
-          hC2c hC2e h3D) CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
-      (gen2318_of_inputs CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+          hC2c hC2e h3D) CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
+      (gen2318_of_inputs CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
           (star2313Even_of_inputs hAut hStarU) gen2318TwoLocal_holds gen2318OutThreePrime_holds
           (gen2318RankFour_of_sylow' gen2318RankFourSylowUniq_holds) gen2318E64Core_holds
           (gen2318E68Outer_of_inputs
-              CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement e68FieldFix_holds
+              CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement e68FieldFix_holds
               gen2318TwoLocal_holds (gen2318RankFour_of_sylow' gen2318RankFourSylowUniq_holds)))
       h207
       (bal209Two_of_inner bal209TwoUniqIn_holds
           (bal209TwoSLOBIn_of_compType h207 bal209TwoInnerCompType_holds))
       (bal209F4Eight_of_pure h207) hOut4
       (chevQTwistedE6Four_of_inputs
-          CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement twE6FourOut_holds
+          CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement twE6FourOut_holds
           (twE6FourRank_of_sylow twE6FourSylowRankUnique_holds))
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordBlocks
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -104,7 +105,7 @@ private lemma sgnAut_mul_self {n p : ℕ} (i : Fin n) :
   rw [← sq]
   exact sgnAut_sq i
 
-private lemma sgnAut_inv {n p : ℕ} (i : Fin n) :
+public lemma sgnAut_inv {n p : ℕ} (i : Fin n) :
     (sgnAut i : MulAut (Fin n → Multiplicative (ZMod p)))⁻¹ = sgnAut i := by
   rw [inv_eq_iff_mul_eq_one]
   exact sgnAut_mul_self i
@@ -440,14 +441,6 @@ private lemma comm_nSwap_nSwap {n p : ℕ} {a b c d : Fin n} (hab : a ≠ b) (hc
 private def IsSupp {n p : ℕ} (u : MulAut (Fin n → Multiplicative (ZMod p))) (x : Fin n) : Prop :=
   u (Pi.mulSingle x (Multiplicative.ofAdd (1 : ZMod p))) ≠
     Pi.mulSingle x (Multiplicative.ofAdd (1 : ZMod p))
-
-private lemma coord_one_ne_neg_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    (1 : ZMod p) ≠ -1 := by
-  intro h
-  have h2 : (2 : ZMod p) = 0 := by
-    have h' := congrArg (fun x : ZMod p => x + 1) h
-    simpa [one_add_one_eq_two] using h'
-  exact coord_two_ne_zero hp hp2 h2
 
 private lemma isSupp_sgn_iff {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (i x : Fin n) :
     IsSupp (sgnAut (p := p) i) x ↔ x = i := by
@@ -1001,15 +994,6 @@ private lemma extendOff_of_notMem {n p : ℕ} {I : Finset (Fin n)}
   rw [extendOff]
   simp only [dite_eq_right h]
 
-private lemma card_compl {n : ℕ} (I : Finset (Fin n)) :
-    Nat.card {i : Fin n // i ∉ I} = n - I.card := by
-  classical
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl, Fintype.card_coe,
-    Fintype.card_fin]
-
-private lemma card_multiplicative {p : ℕ} : Nat.card (Multiplicative (ZMod p)) = p := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 private noncomputable def fixBEquiv {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (I : Finset (Fin n)) :
     {f : Fin n → Multiplicative (ZMod p) // ∀ u ∈ blockB (p := p) I, u f = f} ≃
@@ -1030,7 +1014,7 @@ private noncomputable def fixBEquiv {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
 private lemma card_fixB {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (I : Finset (Fin n)) :
     Nat.card {f : Fin n → Multiplicative (ZMod p) // ∀ u ∈ blockB (p := p) I, u f = f} =
       p ^ (n - I.card) := by
-  rw [Nat.card_congr (fixBEquiv hp hp2 I), Nat.card_fun, card_multiplicative, card_compl]
+  rw [Nat.card_congr (fixBEquiv hp hp2 I), Nat.card_fun, RankThree.Transfer.card_multiplicative_zmod, ggTBJSpC_card_subtype_notMem]
 
 private noncomputable def fixDEquiv {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (I : Finset (Fin n)) (hI : 2 ≤ I.card) :
@@ -1053,7 +1037,7 @@ private lemma card_fixD {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (I : Finset (
     (hI : 2 ≤ I.card) :
     Nat.card {f : Fin n → Multiplicative (ZMod p) // ∀ u ∈ blockD (p := p) I, u f = f} =
       p ^ (n - I.card) := by
-  rw [Nat.card_congr (fixDEquiv hp hp2 I hI), Nat.card_fun, card_multiplicative, card_compl]
+  rw [Nat.card_congr (fixDEquiv hp hp2 I hI), Nat.card_fun, RankThree.Transfer.card_multiplicative_zmod, ggTBJSpC_card_subtype_notMem]
 
 private noncomputable def fixSEquiv {n p : ℕ} (I : Finset (Fin n)) (z : Fin n) (hz : z ∈ I) :
     {f : Fin n → Multiplicative (ZMod p) // ∀ u ∈ blockS (p := p) I, u f = f} ≃
@@ -1081,7 +1065,7 @@ private lemma card_fixS {n p : ℕ} (I : Finset (Fin n)) (z : Fin n) (hz : z ∈
     Nat.card {f : Fin n → Multiplicative (ZMod p) // ∀ u ∈ blockS (p := p) I, u f = f} =
       p ^ (n - I.card + 1) := by
   rw [Nat.card_congr (fixSEquiv I z hz), Nat.card_prod, Nat.card_fun,
-    card_multiplicative, card_compl, pow_succ']
+    RankThree.Transfer.card_multiplicative_zmod, ggTBJSpC_card_subtype_notMem, pow_succ']
 
 private noncomputable def fixConjEquiv {n p : ℕ}
     (δ : MulAut (Fin n → Multiplicative (ZMod p)))
@@ -1117,7 +1101,7 @@ private lemma card_fix_map_conj {n p : ℕ}
 
 private lemma card_coord (n p : ℕ) :
     Nat.card (Fin n → Multiplicative (ZMod p)) = p ^ n := by
-  rw [Nat.card_fun, card_multiplicative, Nat.card_eq_fintype_card, Fintype.card_fin]
+  rw [Nat.card_fun, RankThree.Transfer.card_multiplicative_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 private lemma map_conj_one {n p : ℕ}
     (H : Subgroup (MulAut (Fin n → Multiplicative (ZMod p)))) :

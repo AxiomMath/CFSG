@@ -47,7 +47,7 @@ theorem isComponentOf_threeComponent_D4 (hK3 : ringChar K ≠ 3) {g : adjointGro
     perfectInLayer_conj_omega (Or.inr (Or.inl rfl)) hmodel Nat.prime_three (by norm_num)
       (Ne.symm hK3) g hg3
   have hfix : fixSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set _) :=
-    CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks.fixSubgroup_conj_eq_centralizer' g
+    Solomon.Coordinator.b3Lie_fixSubgroup_conj g
   rw [← hfix] at hJ ⊢
   exact (glaPComponent_isComponent_of_le_layer hJ
     (hlayer J hJ.1 (glaPComponent_perfect hJ))).1

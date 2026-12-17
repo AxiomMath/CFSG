@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.LinearAlgebra.BinarySymplecticCentralizerOrderThree
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public noncomputable section
 
@@ -95,7 +97,7 @@ theorem conjGL_eq_one_iff (hQ : IsExtraspecialPGroup 2 Q)
     exact (key ⟨q, hq⟩).1 (Additive.ofMul.injective h2)
   · intro h1
     refine Units.ext (LinearMap.ext fun v => ?_)
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     simp only [conjGL_apply, Units.val_one, one_apply_eq_self]
     exact congrArg Additive.ofMul ((key q).2 (h1 q q.2))
 
@@ -128,7 +130,7 @@ theorem perfect_and_inner_of_model [Finite H] (hQ : IsExtraspecialPGroup 2 Q)
     obtain ⟨h, hh⟩ := hKH k hk
     refine ⟨h, Units.ext (LinearMap.ext fun w => ?_)⟩
     obtain ⟨v, rfl⟩ := e.surjective w
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     rw [glConj_apply, LinearEquiv.symm_apply_apply, conjGL_apply, he_of, he_of, hh]
     rfl
   have hfin : Module.finrank (ZMod 2) V = 22 ∨ Module.finrank (ZMod 2) V = 24 := by
@@ -194,7 +196,7 @@ theorem perfect_and_inner_of_model [Finite H] (hQ : IsExtraspecialPGroup 2 Q)
   have hbnd : b.Nondegenerate := commForm_nondegenerate hc hQ.2.1.ge χ.injective
   have hbalt : b.IsAlt := by
     intro v
-    obtain ⟨x, rfl⟩ := exists_ofMul_of v
+    obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     rw [hb, commForm_apply]
     have h : commRight hc x x = 1 := Subtype.ext (commutatorElement_self x)
     rw [h, map_one, toAdd_one]

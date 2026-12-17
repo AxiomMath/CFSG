@@ -5,6 +5,10 @@ public import CFSG.Certificates.Kernel.SmithEK.TSound
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic
 
 public section
 
@@ -223,14 +227,6 @@ theorem fld_l20 (t : Nat) : fld t l20 = if t < 20 then 1 else 0 := by
 theorem getD_replicate_lt {x d n a : Nat} (ha : a < n) : (List.replicate n x).getD a d = x := by
   rw [List.getD_eq_getElem _ _ (by rw [List.length_replicate]; exact ha), List.getElem_replicate]
 
-theorem getD_lt_of {c : List Nat} {B : Nat} (h : ∀ x ∈ c, x < B) (hB : 0 < B) (i : Nat) :
-    c.getD i 0 < B := by
-  by_cases hi : i < c.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact h _ (List.getElem_mem _)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact hB
-
 theorem fld_div20 (s X : Nat) : fld s X = fld (20 * (s / 20) + s % 20) X := by
   rw [Nat.div_add_mod]
 
@@ -402,12 +398,6 @@ theorem applyL_nilC (d : Nat) : applyL [] d = 0 := rfl
 theorem applyL_consC (x : Nat) (A : List Nat) (d : Nat) :
     applyL (x :: A) d = (if d.testBit 0 then x else 0) ^^^ applyL A (d / 2) := rfl
 
-theorem xor_shuffleC (a b c d : Nat) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
-
 theorem ite_xorC (x y a : Nat) : (if (x ^^^ y).testBit 0 then a else 0) =
     (if x.testBit 0 then a else 0) ^^^ (if y.testBit 0 then a else 0) := by
   rw [Nat.testBit_xor]
@@ -418,18 +408,13 @@ theorem applyL_xorC : ∀ (A : List Nat) (x y : Nat),
   | [], _, _ => by rw [applyL_nilC, applyL_nilC, applyL_nilC, Nat.xor_zero]
   | a :: A, x, y => by
     rw [applyL_consC, applyL_consC, applyL_consC, Nat.xor_div_two, applyL_xorC A, ite_xorC,
-      xor_shuffleC]
-
-theorem applyL_zeroC (A : List Nat) : applyL A 0 = 0 := by
-  have e := applyL_xorC A 0 0
-  simp only [Nat.xor_self] at e
-  exact e
+      xor_xor_xor]
 
 theorem applyL_powC : ∀ (A : List Nat) (m : Nat), m < A.length → applyL A (2 ^ m) = A.getD m 0
   | [], m, h => absurd h (by simp)
   | a :: A, 0, _ => by
     rw [applyL_consC]
-    simp [applyL_zeroC]
+    simp [applyL_zero]
   | a :: A, m + 1, h => by
     rw [applyL_consC, Nat.pow_succ, Nat.mul_div_cancel _ (by norm_num), List.getD_cons_succ,
       applyL_powC A m (by simp at h; omega)]
@@ -446,22 +431,6 @@ theorem applyL_ltC : ∀ (A : List Nat) (y : Nat), (∀ x ∈ A, x < 2 ^ 20) →
       · exact h a List.mem_cons_self
       · positivity
     · exact applyL_ltC A _ fun x hx => h x (List.mem_cons_of_mem _ hx)
-
-theorem xor_powC {z n : Nat} (hz : z < 2 ^ n) : z ^^^ 2 ^ n = 2 ^ n + z := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_two_pow]
-  rcases lt_trichotomy i n with h | rfl | h
-  · rw [Nat.testBit_two_pow_add_gt h, decide_eq_false (by omega), Bool.xor_false]
-  · rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hz]
-    simp
-  · have h1 : z < 2 ^ i := lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) h.le)
-    have h2 : 2 ^ n + z < 2 ^ i := by
-      have : 2 ^ (n + 1) ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) h
-      rw [Nat.pow_succ] at this
-      omega
-    rw [Nat.testBit_lt_two_pow h1, Nat.testBit_lt_two_pow h2, decide_eq_false (by omega)]
-    rfl
 
 theorem linExtC (F G : Nat → Nat) (hF : ∀ x y, F (x ^^^ y) = F x ^^^ F y)
     (hG : ∀ x y, G (x ^^^ y) = G x ^^^ G y) :
@@ -564,10 +533,6 @@ theorem cctBit_iff (K i : Nat) : cctBit K i = true ↔ K.testBit i = true := by
     intro h0
     have := congrArg (fun x => x.testBit i) h0
     simp [Nat.testBit_and, h] at this
-
-theorem cctOr_eq (K j : Nat) : Nat.lor K (Nat.shiftLeft 1 j) = K ||| 2 ^ j := by
-  rw [Nat.shiftLeft_eq', Nat.one_shiftLeft]
-  rfl
 
 theorem cctMask_bit : ∀ (Gs : List Nat) (i : Nat), (cctMask Gs).testBit i = true → i ∈ Gs
   | [], i, h => by

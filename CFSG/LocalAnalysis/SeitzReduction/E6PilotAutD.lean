@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviModel
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRootSL2Levi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.RankThree.Lattice.SteinbergBIE6QplusFold
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -95,12 +98,6 @@ theorem eq_zero_of_exactPerm_E6_zero : ∀ ε : Fin (exactE .E6),
 theorem exactPerm_E6_zero_apply (j : Fin Tag.E6.rank) :
     exactPerm .E6 ((⟨0, by decide⟩ : Fin (exactE .E6)) : ℕ) j = j :=
   rfl
-
-theorem eq_of_single_eq_single_E6 {i j : Fin Tag.E6.rank}
-    (h : (Pi.single i 1 : Fin Tag.E6.rank → ℤ) = Pi.single j 1) : i = j := by
-  by_contra hij
-  have := congrFun h i
-  simp [hij] at this
 
 end Perm
 
@@ -196,7 +193,7 @@ theorem exists_eq_conj_of_fix_a5Levi_of_exists [Finite K] [CharP K 2]
   have hfix : ∀ {x : ModGL .E6 K}, x ∈ rootSpan .E6 K (EPilot.perpRoots .E6) →
       (g : ModGL .E6 K) * exactNormalAutGL .E6 K a σ ε x * (g : ModGL .E6 K)⁻¹ = x := by
     intro x hx
-    have hxC : x ∈ adjointGroup .E6 K := EPilot.rootSpan_le_adjointGroup' _ hx
+    have hxC : x ∈ adjointGroup .E6 K := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hx
     have e := congrArg Subtype.val (hβ ⟨x, hxC⟩ (mem_a5Levi_iff.2 hx))
     rw [hβψ] at e
     exact e
@@ -301,7 +298,7 @@ theorem exists_eq_conj_of_fix_a5Levi_of_exists [Finite K] [CharP K 2]
         exact EPilot.pinnedX_single_mem_perpLevi hj' _)
     rw [exactNormalAutGL_E6_pinnedX_single] at e
     rw [← conj_pinnedX_of_mem_torusGroup hh (IsRoot.smul (isRoot_single _ _) w),
-      ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _), ← e]
+      ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _), ← e]
     group
   have hw : ∀ j : Fin Tag.E6.rank, j ≠ highNode .E6 →
       w • (Pi.single (exactPerm .E6 ε j) 1 : Fin Tag.E6.rank → ℤ) = Pi.single j 1 := fun j hj =>
@@ -354,7 +351,7 @@ theorem exists_eq_conj_of_fix_a5Levi_of_exists [Finite K] [CharP K 2]
       intro j hj
       have e := hw j hj
       rw [hw1, one_smul] at e
-      exact eq_of_single_eq_single_E6 e
+      exact RankThree.Lattice.single_one_inj e
     ·
       obtain ⟨v', i, hv'⟩ := isRoot_iff_exists_smul_single.1 hr
       have hsx := EPilot.smul_conj_simple_eq hτ hv'
@@ -381,7 +378,7 @@ theorem exists_eq_conj_of_fix_a5Levi_of_exists [Finite K] [CharP K 2]
           (Pi.single (exactPerm .E6 ε j) 1 : Fin Tag.E6.rank → ℤ) = Pi.single j 1 := by
         rw [mul_smul, hw j hj, hsx, Pi.single_eq_of_ne (Ne.symm hj), zero_smul, sub_zero]
       rw [hsw, one_smul] at e
-      exact eq_of_single_eq_single_E6 e
+      exact RankThree.Lattice.single_one_inj e
   have hε0 : ε = ⟨0, by decide⟩ := eq_zero_of_exactPerm_E6_zero ε (hπ _ j1)
   subst hε0
   have hσ1 : σ = RingEquiv.refl K := RingEquiv.ext hσ
@@ -393,7 +390,7 @@ theorem exists_eq_conj_of_fix_a5Levi_of_exists [Finite K] [CharP K 2]
       torusRootChar (rootDiagUnit .E6 l') (Pi.single j 1) = (l' j : K) := by
     intro j
     have e1 := conj_pinnedX_of_mem_torusGroup hh (isRoot_single Tag.E6 j) 1
-    rw [rootDiagUnit_conj_pinnedX l' (isRoot_single Tag.E6 j), EPilot.rootChar_single_eq] at e1
+    rw [rootDiagUnit_conj_pinnedX l' (isRoot_single Tag.E6 j), RankThree.PartOne.KE.CTTorus.rootChar_single] at e1
     have e2 := pinnedX_injective .E6 K _ e1
     rw [mul_one, mul_one] at e2
     exact e2.symm
@@ -433,7 +430,7 @@ theorem exists_eq_conj_of_fix_a5Levi [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card
     (β : MulAut (adjointGroup .E6 K)) (hβ : ∀ x ∈ a5Levi K, β x = x) :
     ∃ g : adjointGroup .E6 K, β = MulAut.conj g ∧
       g ∈ centralizer (a5Levi K : Set (adjointGroup .E6 K)) :=
-  exists_eq_conj_of_fix_a5Levi_of_exists (EPilot.exists_ne_zero_ne_one_of_four_le_card hq) β hβ
+  exists_eq_conj_of_fix_a5Levi_of_exists (LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq) β hβ
 
 theorem eq_one_of_fix_a5Levi_of_four_le [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
     {X Y : Subgroup (adjointGroup .E6 K)}

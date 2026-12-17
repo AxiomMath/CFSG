@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.Monster.Schur.Defs
 public import Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,21 +18,8 @@ section CharTwo
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
-private theorem add_self_eq_zero_of_zmod_two (x : M) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have h : (2 : ZMod 2) = 0 := by decide
-  rw [h, zero_smul]
-
-private theorem nsmul_eq_self_of_odd {k : ℕ} (hk : Odd k) (x : M) : k • x = x := by
-  obtain ⟨m, rfl⟩ := hk
-  rw [add_nsmul, mul_nsmul', one_nsmul, two_nsmul, add_self_eq_zero_of_zmod_two]
-  simp
-
-private theorem neg_eq_self_of_zmod_two (x : M) : -x = x :=
-  neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod_two x)
-
 private theorem sub_comm_of_zmod_two (x y : M) : x - y = y - x := by
-  rw [← neg_sub y x, neg_eq_self_of_zmod_two]
+  rw [← neg_sub y x, ZModModule.neg_eq_self]
 
 end CharTwo
 
@@ -58,7 +48,7 @@ private theorem principal_of_vanishing {ρ : Representation (ZMod 2) Γ M} {P : 
   rw [Finset.sum_const, Finset.card_univ, Finset.sum_sub_distrib, ← map_sum, hperm] at hsum
   have hcard : Fintype.card (Γ ⧸ P) = P.index := by
     rw [Subgroup.index, Nat.card_eq_fintype_card]
-  rw [hcard, nsmul_eq_self_of_odd hP] at hsum
+  rw [hcard, odd_nsmul_eq_self hP] at hsum
   rw [hsum, sub_comm_of_zmod_two]
 
 theorem principal_of_odd_index (ρ : Representation (ZMod 2) Γ M) {P : Subgroup Γ}
@@ -148,17 +138,6 @@ theorem finite_of_card_ker_ne_zero {G : Type*} [Group G] [Finite G] (π : E →*
     Finite.of_injective (QuotientGroup.kerLift π) (QuotientGroup.kerLift_injective π)
   exact Finite.of_equiv _ (Subgroup.groupEquivQuotientProdSubgroup (s := π.ker)).symm
 
-theorem index_ne_two_of_isPerfect [Group.IsPerfect E] (D : Subgroup E) : D.index ≠ 2 := by
-  intro h2
-  have : D.Normal := Subgroup.normal_of_index_eq_two h2
-  have hcard : Nat.card (E ⧸ D) = 2 := h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (E ⧸ D) := isCyclic_of_prime_card hcard
-  have : IsMulCommutative (E ⧸ D) := inferInstance
-  have : Subsingleton (E ⧸ D) := Group.IsPerfect.subsingleton_of_isMulCommutative
-  have h1 : Nat.card (E ⧸ D) = 1 := Nat.card_unique
-  omega
-
 theorem eq_one_of_odd_index_complement [Finite E] [Group.IsPerfect E] {n : E}
     (hn : n ∈ Subgroup.center E) (hn2 : n * n = 1) {H D : Subgroup E} (hodd : Odd H.index)
     (hDn : D ⊓ Subgroup.zpowers n = ⊥) (hDsup : D ⊔ Subgroup.zpowers n = H) : n = 1 := by
@@ -177,7 +156,7 @@ theorem eq_one_of_odd_index_complement [Finite E] [Group.IsPerfect E] {n : E}
     exact hodd.coprime_two_right
   obtain ⟨D', hcompl, -, -⟩ := CFSG.GroupTheory.abelian_normal_coprime_index_complement_lifting
     (Subgroup.zpowers n) H D hcop (by rwa [inf_comm]) (by rwa [sup_comm])
-  exact index_ne_two_of_isPerfect D' (hcompl.index_eq_card.trans hcard)
+  exact no_index_two_of_perfect D' (hcompl.index_eq_card.trans hcard)
 
 theorem false_of_odd_index_complement {G : Type*} [Group G] [Finite G] [Group.IsPerfect E]
     (π : E →* G) (h2 : Nat.card π.ker = 2) {H D : Subgroup E} (hodd : Odd H.index)

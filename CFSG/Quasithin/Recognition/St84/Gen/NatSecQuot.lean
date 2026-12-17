@@ -32,7 +32,7 @@ omit [Finite F] [CharP F 2] in
 theorem lin_apply (A : SL(2, F)) (v : Fin 2 → F) :
     lin A v = (A : Matrix (Fin 2) (Fin 2) F).mulVec v := by
   show Matrix.SpecialLinearGroup.toLin' A v = _
-  rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.SpecialLinearGroup.toLin'_apply]
 
 def fixedSub (R : Subgroup SL(2, F)) : Submodule F (Fin 2 → F) where
   carrier := {v | ∀ r ∈ R, lin r v = v}
@@ -94,7 +94,7 @@ theorem fixedSub_sl2Stab_eq_span {v : Fin 2 → F} (hv : v ≠ 0) :
 omit [Finite F] [CharP F 2] in
 theorem commSub_sl2Stab_le_fixedSub {v : Fin 2 → F} (hv : v ≠ 0) :
     commSub (sl2Stab v) ≤ fixedSub (sl2Stab v) := by
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   have hB' : lin B e1 = v := by
     rw [lin_apply, e1]; exact hB
   rw [commSub, Submodule.span_le]
@@ -123,7 +123,7 @@ theorem commSub_sl2Stab_le_fixedSub {v : Fin 2 → F} (hv : v ≠ 0) :
 omit [Finite F] [CharP F 2] in
 theorem commSub_sl2Stab_ne_bot {v : Fin 2 → F} (hv : v ≠ 0) :
     commSub (sl2Stab v) ≠ ⊥ := by
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   have hB' : lin B e1 = v := by
     rw [lin_apply, e1]; exact hB
   intro hbot

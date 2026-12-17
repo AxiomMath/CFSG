@@ -5,6 +5,12 @@ import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.PartTwo.Sec18.Item189K0Generic
 import CFSG.RankThree.PartTwo.Sec19.Hyp1921Basic
 import CFSG.RankThree.PartTwo.Sec19.Item1924Fusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,11 +45,6 @@ private theorem item1924Omega_inv_conj_mem_iff {H : Subgroup G} {k : G}
   have hxw' : x = w := mul_left_cancel (mul_right_cancel h2)
   rw [← hxw']
   exact hx
-
-private theorem item1924Omega_mem_normalizer {H : Subgroup G} {n : G}
-    (h : ∀ x ∈ H, n⁻¹ * x * n ∈ H) : n ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff'']
-  exact fun w => (item1924Omega_inv_conj_mem_iff h w).symm
 
 private theorem item1924Omega_conj_mem (hA : IsE27 A) {P₀ : Subgroup G}
     (hP₀ : IsSylowOf 3 P₀ M) (hΩ : ∀ y ∈ P₀, y ^ 3 = 1 → y ∈ A)
@@ -104,7 +105,7 @@ private theorem item1924Omega_conj_mem (hA : IsE27 A) {P₀ : Subgroup G}
     rw [e]
     exact hP₁P₂ h2
   have hnN : g * k ∈ Subgroup.normalizer (A : Set G) :=
-    item1924Omega_mem_normalizer fun a ha =>
+    uc611_fus_mem_normalizer_of_conj_le fun a ha =>
       hΩ₂ _ (hn a ha) (item1924_cube_conj _ a (hcube a ha))
   have hnK : g * k ∈ Subgroup.normalizer (K : Set G) := hMK (hNA hnN)
   have hxK' : g * k * x * (g * k)⁻¹ ∈ K := (Subgroup.mem_set_normalizer_iff.mp hnK x).mp hxK
@@ -133,10 +134,10 @@ private theorem item1924Omega_zpowers_conj (hA : IsE27 A) {P₀ : Subgroup G}
     rw [← hAK]
     exact Subgroup.mem_inf.mpr ⟨hc₀A, hc₀K⟩
   have hord : orderOf (m⁻¹ * c * m) = orderOf c := by
-    have h := item1924_orderOf_conj m⁻¹ c
+    have h := Monster.GMS.orderOf_conj_aux m⁻¹ c
     rwa [inv_inv] at h
   have hzc : Subgroup.zpowers (m⁻¹ * c * m) = Subgroup.zpowers c :=
-    item1924_zpowers_eq_of_mem hc₀Z hord
+    KS.HNClsL.zpowers_eq_of_mem hc₀Z hord
   have hg0 : m⁻¹ * g * m * (m⁻¹ * c * m) * (m⁻¹ * g * m)⁻¹ = m⁻¹ * (g * c * g⁻¹) * m := by
     group
   have hgP₀ : m⁻¹ * g * m * (m⁻¹ * c * m) * (m⁻¹ * g * m)⁻¹ ∈ P₀ := by
@@ -153,8 +154,8 @@ private theorem item1924Omega_zpowers_conj (hA : IsE27 A) {P₀ : Subgroup G}
       _ = m * (m⁻¹ * c * m) ^ j * m⁻¹ := by rw [hj]
       _ = (m * (m⁻¹ * c * m) * m⁻¹) ^ j := by rw [conj_zpow]
       _ = c ^ j := by rw [show m * (m⁻¹ * c * m) * m⁻¹ = c by group]
-  exact item1924_zpowers_eq_of_mem (Subgroup.mem_zpowers_iff.mpr ⟨j, hdc.symm⟩)
-    (item1924_orderOf_conj g c)
+  exact KS.HNClsL.zpowers_eq_of_mem (Subgroup.mem_zpowers_iff.mpr ⟨j, hdc.symm⟩)
+    (Monster.GMS.orderOf_conj_aux g c)
 
 theorem item1924_of_omega (h : Hyp1921 G A M N L) (hF : Facts1922 G A M N L c)
     (hcK : c ∈ K) (hAK : A ⊓ K = Subgroup.zpowers c)

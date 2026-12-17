@@ -82,7 +82,7 @@ theorem uni_inner (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hf : 1 ≤ f) 
     have e1 : conjTr σ (Gm * Gm) * (Gm * Gm) = 1 := by
       rw [conjTr_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (conjTr σ Gm) Gm Gm, hiso,
         Matrix.one_mul, hiso]
-    rw [hs, conjTr_smul, conjTr_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one,
+    rw [hs, ModelFacts.conjTr_smul_eq, conjTr_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one,
       smul_smul] at e1
     have := congrFun (congrFun e1 0) 0
     simpa using this
@@ -99,7 +99,7 @@ theorem uni_inner (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hf : 1 ≤ f) 
   have hy₁mem : y₁ ∈ SUid σ 3 := by
     refine mem_SUid.mpr ⟨?_, ?_⟩
     · rw [hy₁, Matrix.det_smul, Fintype.card_fin, inv_pow, hν3, inv_mul_cancel₀ hdet0]
-    · rw [hy₁, conjTr_smul, Matrix.smul_mul, Matrix.mul_smul, hiso, smul_smul, hNν, one_smul]
+    · rw [hy₁, ModelFacts.conjTr_smul_eq, Matrix.smul_mul, Matrix.mul_smul, hiso, smul_smul, hNν, one_smul]
   let y₀ : Phan.Su K p f 3 := ⟨y₁, hy₁mem⟩
   have hy : ∀ x, α x = y₀ * x * y₀⁻¹ := by
     intro x

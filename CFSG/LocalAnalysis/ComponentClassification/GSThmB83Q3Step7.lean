@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step6c
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,7 +63,7 @@ theorem a_not_conj_KE (hq : h.IsQ3) (hF : Cat8.Q3Facts) {k : X} (hkR : k ∈ d.R
   ·
     set m : ↥h.M3 := ⟨k * e₀, hke₀M⟩ with hm
     have hm2 : m * m = 1 := Subtype.ext hke₀2
-    have hv : IsPGroup 2 (zpowers m) := isPGroup_zpowers_of_mul_self hm2
+    have hv : IsPGroup 2 (zpowers m) := isPGroup_two_zpowers_of_mul_self hm2
     have hmI : H.rho m ∈ Cat8.Inn (h.K ⧸ pPrimeCore 2 h.K) := (H.mem_K_iff hCF1 hCF2 m).mp hke₀K
     have hrm2 : H.rho m * H.rho m = 1 := by rw [← map_mul, hm2, map_one]
     have hrm1 : H.rho m ≠ 1 := by
@@ -70,9 +71,9 @@ theorem a_not_conj_KE (hq : h.IsQ3) (hF : Cat8.Q3Facts) {k : X} (hkR : k ∈ d.R
       apply h1
       exact d.rho_inj hCF1 hCF2 hke₀R (one_mem _) (h2.trans (map_one _).symm)
     have hz2 : IsPGroup 2 (zpowers (⟨d.z, d.z_mem_M3⟩ : ↥h.M3)) :=
-      isPGroup_zpowers_of_mul_self (Subtype.ext d.z_sq)
+      isPGroup_two_zpowers_of_mul_self (Subtype.ext d.z_sq)
     have hzt2 : IsPGroup 2 (zpowers (⟨d.z * d.tau, mul_mem d.z_mem_M3 d.tau_mem.2⟩ : ↥h.M3)) := by
-      refine isPGroup_zpowers_of_mul_self (Subtype.ext ?_)
+      refine isPGroup_two_zpowers_of_mul_self (Subtype.ext ?_)
       show d.z * d.tau * (d.z * d.tau) = 1
       rw [show d.z * d.tau = d.tau * d.z from (d.tau_comm_z hCF1 hCF2).symm]
       exact d.tz_mul_self hCF1 hCF2
@@ -295,7 +296,7 @@ theorem W_ne (hq : h.IsQ3) (hF : Cat8.Q3Facts) {U : Sylow 2 X} (hRU : d.R ≤ U)
     exact hu₀
   by_cases hw1 : L.πN ⟨w, hwN⟩ = 1
   ·
-    have hwE := d.mem_E_of_comm hCF1 hCF2 (isPGroup_zpowers_of_mul_self hw2) fun e he =>
+    have hwE := d.mem_E_of_comm hCF1 hCF2 (isPGroup_two_zpowers_of_mul_self hw2) fun e he =>
       ((L.πN_eq_one_iff ⟨w, hwN⟩).mp hw1 e he).symm
     exact d.a_not_conj_E hq hF g hwE rfl
   ·

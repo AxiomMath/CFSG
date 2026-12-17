@@ -20,7 +20,7 @@ theorem centralModel_of_equiv_psl_two {M : Type} [Group M] {F : Type} [Field F] 
   have hadm : StatedLieAdmissible .PSL 2 p e :=
     ⟨hp, he, le_rfl, fun h => hF2 (hF.trans (Prod.mk.inj h).2),
       fun h => hF3 (hF.trans (Prod.mk.inj h).2)⟩
-  exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact ⟨hadm, Blueprint.LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, F, inferInstance, inferInstance, hF,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩⟩)⟩
 
@@ -65,7 +65,7 @@ theorem centralModel_orthogonal_five {K W : Type} [Field K] [Finite K] [AddCommG
     exact absurd (h1 ▸ hodd) (by decide)
   let eSp := symplecticKernelEquivFin.trans (LieType.Universal.Symplectic.equivStatedSp 2 K)
   let eTot := E.trans (QuotientGroup.congr _ _ eSp (Subgroup.map_center_eq eSp))
-  exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide,
       LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 K hadm hK⟩)⟩
 
@@ -80,7 +80,7 @@ theorem centralModel_orthogonal_split_four {K W : Type} [Field K] [Finite K] [Ad
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   by_cases hK3 : Nat.card K = 3
-  · have := ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+  · have := ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
       hodd Q hQ hdim hS).2 hK3).1
     exact (not_isComponent_of_isSolvable hM).elim
   obtain ⟨-, e', -, -, hsup, hq₁, hq₂, hn₁, hn₂, -, -, -⟩ :=
@@ -179,7 +179,7 @@ theorem centralModel_orthogonal_nonsplit_six {K W : Type} [Field K] [Finite K]
   let eTot := E.trans ((QuotientGroup.congr _ _ eSU (Subgroup.map_center_eq eSU)).trans
     (QuotientGroup.quotientMulEquivOfEq hZ))
   have hadm : StatedLieAdmissible .PSU 4 p e := ⟨hp, he, by norm_num, hnq⟩
-  exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, ⟨hadm, extension (δ : K), inferInstance, inferInstance, hF,
       ⟨MulEquiv.refl _⟩⟩⟩)⟩
 

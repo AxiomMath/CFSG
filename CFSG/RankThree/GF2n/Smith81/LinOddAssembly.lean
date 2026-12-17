@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.LinOddEval
 public import CFSG.RankThree.GF2n.Smith81.LinRank
 public import CFSG.RankThree.GF2n.Smith81.LinStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,16 +28,6 @@ theorem LinSetup.basic {M Q Z B : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
   exact ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hsup, hN₁, hN₂,
     card_eq_pow_of_sectionIso hZV₁ hcard ψ₁, card_eq_pow_of_sectionIso hZV₂ hcard ψ₂⟩
 
-theorem abelian_of_sq {V : Subgroup G} (h : ∀ v ∈ V, v * v = 1) :
-    ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := by
-  intro a ha b hb
-  have h1 := h (a * b) (V.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b hb)
-  have h2 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, ha', hb'] at h2
-  exact h2.symm
-
 section Assembly
 
 variable [Finite G] {M Q Z B : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
@@ -57,7 +48,7 @@ theorem exists_sit_Y {X : Subgroup G} {x : G} (hs : Sit M Q Z X x) (hQX : Q ⊓ 
     ∃ y₁, Sit M Q Z (conjSubgroup g⁻¹ Z) y₁ ∧ Q ⊓ QB (conjSubgroup g⁻¹ Z) = ⊥ := by
   have H := hs.hyp
   have h12 := smith_1_12 hs
-  obtain ⟨⟨z₀, hz₀⟩, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Z_ne_bot H)
+  obtain ⟨⟨z₀, hz₀⟩, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Stroth80.Z_ne_bot H)
   have hz₀1' : z₀ ≠ 1 := fun h => hz₀1 (Subtype.ext h)
   have hXC : ∀ z ∈ Z, ∀ z' ∈ Z, z * (g * z' * g⁻¹) = g * z' * g⁻¹ * z := by
     intro z hz z' hz'
@@ -83,7 +74,7 @@ theorem exists_sit_Y {X : Subgroup G} {x : G} (hs : Sit M Q Z X x) (hQX : Q ⊓ 
   refine ⟨_, hs', ?_⟩
   rw [QB_conj_eq H g⁻¹]
   have h1 : conjSubgroup g (Q ⊓ conjSubgroup g⁻¹ Q) = ⊥ := by
-    rw [conjSubgroup_inf, conjSubgroup_conj_inv, inf_comm, ← QB_conj_eq H g, ← hg]
+    rw [conjSubgroup_inf, Tim77.sec414_conj_inv_conj, inf_comm, ← QB_conj_eq H g, ← hg]
     exact hQX
   exact (conjSubgroup_eq_bot_iff g _).mp h1
 

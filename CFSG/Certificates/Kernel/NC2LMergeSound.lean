@@ -9,15 +9,10 @@ namespace CFSG.KC.NC2L
 
 open CFSG.KC.LQT CFSG.KC.LQT.SecS
 
-theorem orB_true {a b : Bool} (h : CFSG.KC.Ord.orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem memB_spec {k : Nat} : ∀ {ns : List Nat}, memB k ns = true → k ∈ ns
   | [], h => absurd h Bool.false_ne_true
   | h :: t, hm => by
-    rcases orB_true hm with e | e
+    rcases Hall82K.orB_eq_true82 hm with e | e
     · rw [Nat.eq_of_beq_eq_true e]
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (memB_spec e)
@@ -77,11 +72,11 @@ theorem mergeRun_spec (N : Nat) (fc fs : Nat → Nat) (ns : List Nat) :
     exact decide_eq_true hn
   | k :: τ, lo, mask, σ, h, hσ => by
     rw [mergeRun_cons] at h
-    obtain ⟨-, h⟩ := andT h
-    obtain ⟨-, h⟩ := andT h
-    obtain ⟨hlo, h⟩ := andT h
+    obtain ⟨-, h⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨-, h⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨hlo, h⟩ := KS.Mat3.andB_true3 h
     obtain ⟨σ', hk, ⟨p, hp, hp'⟩, hhd⟩ := dropLt_spec fs (fc k) σ _ h
-    obtain ⟨hh, hrest⟩ := andT hk
+    obtain ⟨hh, hrest⟩ := KS.Mat3.andB_true3 hk
     rw [hp] at hσ
     have hσ' := (List.pairwise_append.1 hσ).2.1
     obtain ⟨h1, h2, h3⟩ := mergeRun_spec N fc fs ns τ _ _ σ' hrest hσ'
@@ -115,8 +110,8 @@ theorem mergeRun_spec (N : Nat) (fc fs : Nat → Nat) (ns : List Nat) :
           rcases List.mem_cons.1 hjσ with rfl | hjt
           · exact e.symm
           · exact absurd (List.rel_of_pairwise_cons hσ' hjt) (by omega)
-        rcases orB_true hh with hn | hn
-        · exact absurd heq (ne_of_notB hn)
+        rcases Hall82K.orB_eq_true82 hh with hn | hn
+        · exact absurd heq (KS.HNLocal.ksZC_ne hn)
         · exact memB_spec hn
       · exact h3 m hm j hjσ e
 

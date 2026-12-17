@@ -25,6 +25,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSix
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtTable
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtTable
 import CFSG.LocalAnalysis.StandardType.ZS.OrthExtStab
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -119,16 +120,6 @@ theorem orderOf_mul_ne_of_monomial (hp5 : 5 ≤ p) {n : ℕ} (b : Module.Basis (
       rwa [hp_eq] at h
     exact tfor_not_dvd_two_mul_sub_one (Fact.out : p.Prime) hp h2
 
-private theorem tfor_five_le_of_prime {q : ℕ} (hq : q.Prime) (h2 : q ≠ 2) (h3 : q ≠ 3) :
-    5 ≤ q := by
-  rcases Nat.lt_or_ge q 5 with hlt | hge
-  · have h2q : 2 ≤ q := hq.two_le
-    interval_cases q
-    · exact absurd rfl h2
-    · exact absurd rfl h3
-    · exact absurd hq (by decide)
-  · exact hge
-
 private theorem tfor_intCast_ne_zero {q k : ℕ} (_hq : q.Prime) (hk0 : 0 < k) (hk : k < q) :
     ((k : ℤ) : ZMod q) ≠ 0 := by
   intro h
@@ -142,15 +133,15 @@ theorem six_le_finrank_of_isCartanModel_E (hp : p ≠ 2) (hp3 : p ≠ 3) [Module
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
   rcases hn with rfl | rfl | rfl
   · rw [IsCartanModel.finrank_eq_card_of_det hA
-      (by rw [LevTwo.levTwoS4c_det_E6];
+      (by rw [CartanMatrix.E₆_det];
           exact tfor_intCast_ne_zero (q := p) (k := 3) Fact.out (by norm_num) (by omega))]
     simp
   · rw [IsCartanModel.finrank_eq_card_of_det hA
-      (by rw [LevTwo.levTwoS4c_det_E7];
+      (by rw [CartanMatrix.E₇_det];
           exact tfor_intCast_ne_zero (q := p) (k := 2) Fact.out (by norm_num) (by omega))]
     simp
   · rw [IsCartanModel.finrank_eq_card_of_det hA
-      (by rw [LevTwo.levTwoS4c_det_E8];
+      (by rw [CartanMatrix.E₈_det];
           exact tfor_intCast_ne_zero (q := p) (k := 1) Fact.out (by norm_num) (by omega))]
     simp
 
@@ -178,21 +169,10 @@ theorem isOrthType_of_linWeyl_of_dLarge (hp : p ≠ 2) [Module.Finite (ZMod p) V
   · obtain ⟨f, hJeq⟩ := exists_basis_eq_basisClosure_weylF4 hp hF4
     by_cases hp3 : p = 3
     · rw [hJeq]; exact isOrthType_basisClosure_weylF4_three hp3 f
-    · have hp5 : 5 ≤ p := tfor_five_le_of_prime (Fact.out : p.Prime) hp hp3
+    · have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three (Fact.out : p.Prime) hp hp3
       obtain ⟨g, hg, hgord⟩ := hpJ hp5
       rw [hJeq] at hg
       exact absurd hgord (orderOf_ne_of_mem_basisClosure_weylF4 hp5 f hg)
-
-private theorem tfor_prime_dvd_120 {q : ℕ} (hq : q.Prime) (h : q ∣ 120) :
-    q = 2 ∨ q = 3 ∨ q = 5 := by
-  have h' : q ∣ 2 ^ 3 * 3 * 5 := by
-    rw [show (120 : ℕ) = 2 ^ 3 * 3 * 5 by norm_num] at h; exact h
-  rcases hq.dvd_mul.mp h' with h23 | h5
-  · rcases hq.dvd_mul.mp h23 with h2 | h3
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp
-        (Nat.Prime.dvd_of_dvd_pow hq h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h3))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_five).mp h5))
 
 theorem isOrthType_of_linWeyl_of_corankOne (hp : p ≠ 2) [Module.Finite (ZMod p) V]
     (h4 : 4 ≤ Module.finrank (ZMod p) V) {J : Subgroup (V ≃ₗ[ZMod p] V)} (h : LinWeyl p J)
@@ -207,7 +187,7 @@ theorem isOrthType_of_linWeyl_of_corankOne (hp : p ≠ 2) [Module.Finite (ZMod p
   · have hp3 : p ≠ 3 := fun h => hcase (Or.inl h)
     have hdim5 : ¬ 5 ≤ Module.finrank (ZMod p) V := fun h => hcase (Or.inr h)
     have hdim : Module.finrank (ZMod p) V = 4 := by omega
-    have hp5 : 5 ≤ p := tfor_five_le_of_prime hpp hp hp3
+    have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hpp hp hp3
     rcases isCartanModel_cases_of_linWeyl hp (by omega) hA.1 h with
       ⟨ℓ, _hAℓ, T, hT⟩ | ⟨ℓ, hℓ2, hBℓ⟩ | ⟨ℓ, hℓ4, hDℓ⟩ | hE6 | hE7 | hE8 | hF4
     · rcases symmetric_row_of_isCartanModel_A hp hdim _hAℓ T hT with
@@ -325,7 +305,7 @@ private theorem tfor_false_of_exc_H3 [Module.Finite (ZMod p) V]
     (hpJ : 5 ≤ p → ∃ g ∈ J, orderOf g = p)
     (h33 : Module.finrank (ZMod p) V = 3 → p ≠ 3) : False := by
   have hp3 : p ≠ 3 := h33 hdeg
-  have hp5 : 5 ≤ p := tfor_five_le_of_prime hpp hp hp3
+  have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hpp hp hp3
   obtain ⟨g, hg, hgord⟩ := hpJ hp5
   have hdvd : p ∣ 120 := by
     have h := Subgroup.orderOf_dvd_natCard J hg
@@ -341,7 +321,7 @@ private theorem tfor_false_of_exc_J34 [Module.Finite (ZMod p) V]
     (hpJ : 5 ≤ p → ∃ g ∈ J, orderOf g = p)
     (h33 : Module.finrank (ZMod p) V = 3 → p ≠ 3) : False := by
   have hp3 : p ≠ 3 := h33 hdeg
-  have hp5 : 5 ≤ p := tfor_five_le_of_prime hpp hp hp3
+  have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hpp hp hp3
   obtain ⟨g, hg, hgord⟩ := hpJ hp5
   have hdvd : p ∣ 336 := by
     have h := Subgroup.orderOf_dvd_natCard J hg
@@ -358,7 +338,7 @@ private theorem tfor_false_of_exc_J35 [Module.Finite (ZMod p) V]
     (hpJ : 5 ≤ p → ∃ g ∈ J, orderOf g = p)
     (h33 : Module.finrank (ZMod p) V = 3 → p ≠ 3) : False := by
   have hp3 : p ≠ 3 := h33 hdeg
-  have hp5 : 5 ≤ p := tfor_five_le_of_prime hpp hp hp3
+  have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hpp hp hp3
   obtain ⟨g, hg, hgord⟩ := hpJ hp5
   have hdvd : p ∣ 2160 := by
     have h := Subgroup.orderOf_dvd_natCard J hg
@@ -480,17 +460,6 @@ namespace CFSG.StandardType.ZS.TableFacts
 variable {p : ℕ} [Fact p.Prime] {U V : Type} [AddCommGroup U] [Module (ZMod p) U]
   [AddCommGroup V] [Module (ZMod p) V]
 
-private theorem tfor_prime_dvd_235 {q a b c : ℕ} (hq : q.Prime)
-    (h : q ∣ 2 ^ a * 3 ^ b * 5 ^ c) : q = 2 ∨ q = 3 ∨ q = 5 := by
-  rcases hq.dvd_mul.mp h with h23 | h5
-  · rcases hq.dvd_mul.mp h23 with h2 | h3
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp
-        (Nat.Prime.dvd_of_dvd_pow hq h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp
-        (Nat.Prime.dvd_of_dvd_pow hq h3)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_five).mp
-      (Nat.Prime.dvd_of_dvd_pow hq h5)))
-
 private theorem tfor_false_of_exc_corank_N4 [Module.Finite (ZMod p) V]
     {J : Subgroup (V ≃ₗ[ZMod p] V)} (hpp : p.Prime) (hp : p ≠ 2)
     (hdeg : Module.finrank (ZMod p) V = 4) (hord : Nat.card J = 2 ^ 9 * 3 * 5)
@@ -501,14 +470,14 @@ private theorem tfor_false_of_exc_corank_N4 [Module.Finite (ZMod p) V]
       ¬ (ModelIso p .N4 J ∨ ModelIso p .EN4 J)) : False := by
   by_cases hp3 : p = 3
   · exact tfor_false_of_cen_four_of_eq_three hp3 hcen hA
-  · have hp5 : 5 ≤ p := tfor_five_le_of_prime hpp hp hp3
+  · have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hpp hp hp3
     obtain ⟨g, hg, hgord⟩ := hpJ hp5
     have hdvd : p ∣ 2 ^ 9 * 3 ^ 1 * 5 ^ 1 := by
       have h := Subgroup.orderOf_dvd_natCard J hg
       rw [hgord, hord] at h
       rwa [show (2 ^ 9 * 3 * 5 : ℕ) = 2 ^ 9 * 3 ^ 1 * 5 ^ 1 by norm_num] at h
     have hp_eq5 : p = 5 := by
-      rcases tfor_prime_dvd_235 hpp hdvd with h | h | h
+      rcases prime_dvd_two_three_five hpp hdvd with h | h | h
       · omega
       · omega
       · exact h
@@ -524,14 +493,14 @@ private theorem tfor_false_of_exc_corank_EN4 [Module.Finite (ZMod p) V]
       ¬ (ModelIso p .N4 J ∨ ModelIso p .EN4 J)) : False := by
   by_cases hp3 : p = 3
   · exact tfor_false_of_cen_four_of_eq_three hp3 hcen hA
-  · have hp5 : 5 ≤ p := tfor_five_le_of_prime hpp hp hp3
+  · have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hpp hp hp3
     obtain ⟨g, hg, hgord⟩ := hpJ hp5
     have hdvd : p ∣ 2 ^ 10 * 3 ^ 2 * 5 ^ 1 := by
       have h := Subgroup.orderOf_dvd_natCard J hg
       rw [hgord, hord] at h
       rwa [show (2 ^ 10 * 3 ^ 2 * 5 : ℕ) = 2 ^ 10 * 3 ^ 2 * 5 ^ 1 by norm_num] at h
     have hp_eq5 : p = 5 := by
-      rcases tfor_prime_dvd_235 hpp hdvd with h | h | h
+      rcases prime_dvd_two_three_five hpp hdvd with h | h | h
       · omega
       · omega
       · exact h
@@ -560,13 +529,13 @@ private theorem tfor_false_of_exc_corank_H4 [Module.Finite (ZMod p) V]
     have h5 := five_dvd_of_orderOf_mul_eq_five hur hvr huv
     rw [hp3] at h5
     norm_num at h5
-  · have hp5 : 5 ≤ p := tfor_five_le_of_prime hpp hp hp3
+  · have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hpp hp hp3
     obtain ⟨g, hg, hgord⟩ := hpJ hp5
     have hdvd : p ∣ 2 ^ 6 * 3 ^ 2 * 5 ^ 2 := by
       have h := Subgroup.orderOf_dvd_natCard J hg
       rwa [hgord, hord] at h
     have hp_eq5 : p = 5 := by
-      rcases tfor_prime_dvd_235 hpp hdvd with h | h | h
+      rcases prime_dvd_two_three_five hpp hdvd with h | h | h
       · omega
       · omega
       · exact h
@@ -615,7 +584,7 @@ theorem false_of_h4_of_corankOne (hp : p ≠ 2) [Module.Finite (ZMod p) V] (hp5 
     have hdvd : p ∣ 2 ^ 6 * 3 ^ 2 * 5 ^ 2 := by
       have h := Subgroup.orderOf_dvd_natCard J hg
       rwa [hgord, hord, show (14400 : ℕ) = 2 ^ 6 * 3 ^ 2 * 5 ^ 2 by norm_num] at h
-    rcases tfor_prime_dvd_235 hpp hdvd with h | h | h <;> omega
+    rcases prime_dvd_two_three_five hpp hdvd with h | h | h <;> omega
 
 theorem isOrthType_of_family_of_corankOne (hp : p ≠ 2) [Module.Finite (ZMod p) V]
     (h4 : 4 ≤ Module.finrank (ZMod p) V) {J : Subgroup (V ≃ₗ[ZMod p] V)} (hF : Family p J)
@@ -636,7 +605,7 @@ theorem isOrthType_of_family_of_corankOne (hp : p ≠ 2) [Module.Finite (ZMod p)
       · by_cases hp3' : p = 3
         · exact hd3 hp3'
         · obtain ⟨x, hx, y, hy, hxr, hyr, hxy⟩ := hpair h5
-          have h5' : 5 ≤ p := tfor_five_le_of_prime (Fact.out : p.Prime) hp hp3'
+          have h5' : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three (Fact.out : p.Prime) hp hp3'
           exact ⟨x, hx, y, hy, hxr, hyr, by rw [hxy]; omega⟩
   | slpm hslpm =>
       exact absurd hTF (not_transvectionFree_of_mem_iff_det (by omega) hslpm)
@@ -1019,7 +988,7 @@ theorem tfOrthCorankOne_of_useInputAt {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {m
           corankOne_of_monomial_three hp3 hYX hX hsX hsY3 b hi ζ hJ⟩
       · exact (false_of_monomial_of_corankOne_three hp3 hYX (by omega) hsX hsY hOY (hdY hp3)
           b hi ζ hJ).elim
-    · have hp5 : 5 ≤ p := tfor_five_le_of_prime (Fact.out : p.Prime) hp hp3
+    · have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three (Fact.out : p.Prime) hp hp3
       exact (false_of_monomial_of_corankOne_five hp5 hYX hm hsX hsY hOY b hi ζ hJ).elim
   · exact Or.inl ⟨tfor_isOrthType_of_family_of_corankOne_useInputAt hp hU hN hYX hX hTF hsX
       hY hsY hOY hprim hdY hm, hprim⟩

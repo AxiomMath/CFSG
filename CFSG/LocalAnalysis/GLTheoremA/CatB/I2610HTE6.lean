@@ -33,7 +33,7 @@ theorem i2610FactTE6_holds : I2610FactTE6 := by
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.glaPComponent_perfect hI
   obtain ⟨L, hLs, hLq, hIL, hT, hnorm⟩ := exists_component_of_perfect_le_twE6 hF σ hσ hs
     (hI.1.trans inf_le_left) hperf (glaPComponent_ne_bot' hI)
-  have hLb : L.map b.toMonoidHom = L := hnorm b (isElemAbelian_commute hA hbA haA)
+  have hLb : L.map b.toMonoidHom = L := hnorm b (RankThreeUC.S15.tiPair_comm hA hbA haA)
   have hI' := glaPComponent_subgroupOf_restrictAut Nat.prime_three hLs hLb hI hIL
   have hβ : (CFSG.LocalAnalysis.ComponentInitial.restrictAut b L hLb) ^ 3 = 1 := by
     refine MulEquiv.ext fun y => Subtype.ext ?_

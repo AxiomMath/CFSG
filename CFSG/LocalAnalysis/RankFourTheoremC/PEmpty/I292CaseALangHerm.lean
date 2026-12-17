@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALangBase
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 
 theorem isUnitaryInvolution_of_involution {F : Type} [Field F] [Finite F] {σ : F ≃+* F}
     (hσ : σ ≠ 1) (hσσ : σ * σ = 1) : IsUnitaryInvolution σ := by
-  obtain ⟨p, f, hp, hf, hF⟩ := exists_card_eq_prime_pow F
+  obtain ⟨p, f, hp, hf, hF⟩ := GH74.Generic.exists_prime_pow_card F
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨⟨e, he⟩, hσpow⟩ := even_and_eq_pow_of_involution_prime hp hf hF hσ hσσ
   have : CharP F p := by
@@ -60,7 +61,7 @@ theorem exists_mul_conjTr_eq_of_involution {F : Type} [Field F] [Finite F] {n : 
 theorem exists_sq_fixed_ne {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
     (h : Even (orderOf σ)) : ∃ x, σ (σ x) = x ∧ σ x ≠ x := by
   classical
-  obtain ⟨p, f, hp, hf, hK⟩ := exists_card_eq_prime_pow K
+  obtain ⟨p, f, hp, hf, hK⟩ := GH74.Generic.exists_prime_pow_card K
   have : Finite (K ≃+* K) := finite_ringEquiv K
   have hfix : ∀ τ : K ≃+* K, orderOf τ ∣ f ∧
       Nat.card (semilinearFixedSubfield τ) = p ^ (f / orderOf τ) := fun τ => by

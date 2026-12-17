@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLieExc
 import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedF4
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,7 +41,7 @@ theorem pRank_adjoint_le_fixed_entrywise_anychar_F4 {p : ℕ} (hp1 : 1 < p) {M :
       CFSG.Open.pRank p (⊤ : Subgroup ↥J) :=
     (CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 eJ).symm
   have h2 : CFSG.Open.pRank p J = CFSG.Open.pRank p (⊤ : Subgroup ↥J) :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.open_pRank_eq_pRank_top J
+    SectionRank.pRank_eq_pRank_top_subgroup J
   have h3 := CFSG.SectionRank.pRank_mono (p := p) hp1 hJC
   omega
 

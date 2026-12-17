@@ -69,7 +69,7 @@ theorem mem_of_inv_mul_mem_centralizer (h : QSNL 5 S B T x D K)
     have had : Commute a d := h.cfg.elem.comm ha (hDB hd)
     exact (hyd.inv_left.mul_left had).symm
   have hEel : IsElemAbelian 5 (D ⊔ Subgroup.zpowers (y⁻¹ * a)) := by
-    refine hDel.sup_of_commute (isElemAbelian_zpowers hc5) fun d hd z hz => ?_
+    refine hDel.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc5) fun d hd z hz => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact ((hcD d hd).zpow_right k).eq
   have hEC : D ⊔ Subgroup.zpowers (y⁻¹ * a) ≤ Subgroup.centralizer (K : Set Ω) :=

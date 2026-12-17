@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorusForms
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 

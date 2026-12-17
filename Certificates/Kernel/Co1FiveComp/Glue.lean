@@ -4,9 +4,9 @@ public import Certificates.Kernel.Co1FiveComp.Chk
 public import Certificates.Kernel.Co1FiveK.GlueB
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1FiveBase
 public import CFSG.Certificates.Kernel.Co1Seven.CenSound
-public import Certificates.Certificate3024
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2BData
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1EndData
+import Certificates.Kernel.Co1FiveL.GlueT
 
 public section
 
@@ -30,8 +30,6 @@ local notation "IS" => isL
 
 theorem dag_eq5 : gDag CFSG.Sporadic.Co1Schreier.Native.aR CFSG.Sporadic.Co1Schreier.Native.bR =
     (rs, IS, true) := gDag_eq
-
-theorem gRows_eq : gRows = rs := congrArg Prod.fst dag_eq5
 
 theorem part2 : a0Row rs (repA.getD 1 0) = CFSG.HardMathSupport.Dickson.I271.TabCo1.repD0 := by
   have h := CFSG.KS.Raw.toArray_eq_of_bindListK c10145kD0
@@ -133,9 +131,9 @@ theorem A0_le_Q5 : A0 hG5 ≤ Qsub := by
   have hG := hG5
   have hflag := (globalOK_parts hG).1
   obtain ⟨hok, -, -⟩ := qOK_parts (globalOK_parts hG).2.1
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1Schreier.card_GA]; norm_num)
   have hmem : ∀ j < 3, rowAt gRows (idxD.getD j 0) ∈ (qTree gRows).pts := by
-    rw [gRows_eq]
+    rw [KernelCo1FiveL.gRows_eq]
     exact part3_mem
   have hd : ∀ i : Fin 3, dE i ∈ Qsub := by
     intro i
@@ -159,7 +157,7 @@ theorem cenOK_true : cenOK gRows = true := by
   have hG := hG5
   have hflag := (globalOK_parts hG).1
   obtain ⟨hok, -, -⟩ := qOK_parts (globalOK_parts hG).2.1
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨f, hfrow, -, hfeq⟩ :=
     CFSG.Sporadic.Co1Block.prodTree_closure_eq μG μG_injective hok qG (qG_rep hG)
   have eQ : idxQ = [67, 68, 69] := by with_unfolding_all rfl
@@ -173,7 +171,7 @@ theorem cenOK_true : cenOK gRows = true := by
     exact Subgroup.subset_closure ⟨1, by rw [Set.mem_ofPred_eq, h3]; norm_num, rfl⟩
   have htrep : MRep (U (QM 1)) ((gE 68 : ↥GA) : GL24) := by
     have h := rep_gE hflag 68
-    rw [gRows_eq, rowAt_rs (by norm_num)] at h
+    rw [KernelCo1FiveL.gRows_eq, rowAt_rs (by norm_num)] at h
     exact h
   have hcnt : ((List.range 125).filter fun k =>
       eqU (mulWK (AT k) (QM 1)) (mulWK (QM 1) (AT k))).length ≤ 5 := by
@@ -181,7 +179,7 @@ theorem cenOK_true : cenOK gRows = true := by
     unfold cenK at h
     exact Nat.le_of_ble_eq_true h
   have hpt : ∀ j (hj : j < (qTree gRows).pts.size), (qTree gRows).pts[j] = U (QT.P j) := by
-    rw [gRows_eq]
+    rw [KernelCo1FiveL.gRows_eq]
     intro j hj
     have hj' : j < QT.N := by
       rw [← size_qTree]
@@ -232,26 +230,15 @@ theorem cenOK_true : cenOK gRows = true := by
   have hxt := comm_of_relIndex_five A0_le_Q5 relIndex_A0_Q5 (A0_comm hG) ⟨_, rfl⟩ hfi hrA hxr htQ
   have hqtv : validRows (U (QM 1)) = true := CFSG.KC.Co1End.validRows_unpack _
   have he : Native.mul (a0Row gRows k) (U (QM 1)) = Native.mul (U (QM 1)) (a0Row gRows k) := by
-    refine rows_eq_of_mrep (validRows_mul' (validRows_a0Row hG k) hqtv)
-      (validRows_mul' hqtv (validRows_a0Row hG k)) (hx.mul htrep) ?_
+    refine rows_eq_of_mrep (CFSG.Sporadic.Co1Patterson.validRows_mul (validRows_a0Row hG k) hqtv)
+      (CFSG.Sporadic.Co1Patterson.validRows_mul hqtv (validRows_a0Row hG k)) (hx.mul htrep) ?_
     have e : ((φ hG (Multiplicative.ofAdd (vec3 k)) : ↥GA) : GL24) * ((gE 68 : ↥GA) : GL24) =
         ((gE 68 : ↥GA) : GL24) * ((φ hG (Multiplicative.ofAdd (vec3 k)) : ↥GA) : GL24) := by
       rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, hxt]
     rw [e]
     exact htrep.mul hx
-  rw [gRows_eq, a0Row_rs, ← AT_a0K hk', mul_unpackW, mul_unpackW] at he
+  rw [KernelCo1FiveL.gRows_eq, a0Row_rs, ← AT_a0K hk', mul_unpackW, mul_unpackW] at he
   exact eqU_of he
-
-theorem compOK_eq_true :
-    compOK CFSG.Sporadic.Co1Schreier.Native.aR CFSG.Sporadic.Co1Schreier.Native.bR = true := by
-  have h4 := cenOK_true
-  rw [gRows_eq] at h4
-  unfold compOK
-  dsimp only
-  rw [dag_eq5]
-  dsimp only
-  rw [part2, beq_self_eq_true, part3, h4, a5OK_true]
-  rfl
 
 end Cen
 

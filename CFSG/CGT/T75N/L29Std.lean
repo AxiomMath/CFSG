@@ -4,6 +4,8 @@ public import CFSG.CGT.T75N.L29Rad
 public import CFSG.CGT.Timmesfeld75.StdPair
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.T75N.L29Dual
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

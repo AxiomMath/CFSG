@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.FzUT.FusionT
 public import Certificates.Data.FzR10A
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_2
+import CFSG.Shared.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Tactic.NormNum.Inv
 
 public section
 
@@ -17,39 +22,19 @@ theorem ap_lt (m : Mat) (p : ℕ) : m.ap p < 64 := by
   generalize m.c * (p % 8) + m.d * (p / 8 % 8) = B
   omega
 
-theorem ap_lo (m : Mat) (p : ℕ) : m.ap p % 8 = (m.a * (p % 8) + m.b * (p / 8 % 8)) % 8 := by
-  unfold Mat.ap
-  generalize m.a * (p % 8) + m.b * (p / 8 % 8) = A
-  generalize m.c * (p % 8) + m.d * (p / 8 % 8) = B
-  omega
-
-theorem ap_hi (m : Mat) (p : ℕ) : m.ap p / 8 % 8 = (m.c * (p % 8) + m.d * (p / 8 % 8)) % 8 := by
-  unfold Mat.ap
-  generalize m.a * (p % 8) + m.b * (p / 8 % 8) = A
-  generalize m.c * (p % 8) + m.d * (p / 8 % 8) = B
-  omega
-
 theorem ap_zero (m : Mat) : m.ap 0 = 0 := by
   simp [Mat.ap]
-
-theorem one_ap {p : ℕ} (hp : p < 64) : Mat.one.ap p = p := by
-  simp only [Mat.ap, Mat.one, one_mul, zero_mul, add_zero, zero_add]
-  omega
-
-theorem eq_of_digits {p q : ℕ} (hp : p < 64) (hq : q < 64) (h1 : p % 8 = q % 8)
-    (h2 : p / 8 % 8 = q / 8 % 8) : p = q := by
-  omega
 
 theorem mod8 {a b : ℕ} (h : (a : ZMod 8) = b) : a % 8 = b % 8 :=
   (ZMod.natCast_eq_natCast_iff' a b 8).mp h
 
 theorem mul_ap (m n : Mat) (p : ℕ) : (m.mul n).ap p = m.ap (n.ap p) := by
   apply eq_of_digits (ap_lt _ _) (ap_lt _ _)
-  · simp only [ap_lo, ap_hi]
+  · simp only [OddStandard.SmallF3.FritzII.fzrAux_ap_lo, OddStandard.SmallF3.FritzII.fzrAux_ap_hi]
     apply mod8
     simp only [Mat.mul, Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod]
     ring
-  · simp only [ap_lo, ap_hi]
+  · simp only [OddStandard.SmallF3.FritzII.fzrAux_ap_lo, OddStandard.SmallF3.FritzII.fzrAux_ap_hi]
     apply mod8
     simp only [Mat.mul, Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod]
     ring
@@ -58,21 +43,13 @@ theorem addP_lt (p q : ℕ) : addP p q < 64 := by
   unfold addP
   omega
 
-theorem addP_lo (p q : ℕ) : addP p q % 8 = (p % 8 + q % 8) % 8 := by
-  unfold addP
-  omega
-
-theorem addP_hi (p q : ℕ) : addP p q / 8 % 8 = (p / 8 % 8 + q / 8 % 8) % 8 := by
-  unfold addP
-  omega
-
 theorem ap_addP (m : Mat) (p q : ℕ) : m.ap (addP p q) = addP (m.ap p) (m.ap q) := by
   apply eq_of_digits (ap_lt _ _) (addP_lt _ _)
-  · simp only [ap_lo, addP_lo, addP_hi]
+  · simp only [OddStandard.SmallF3.FritzII.fzrAux_ap_lo, OddStandard.SmallF3.FritzII.fzrAux_addP_lo, OddStandard.SmallF3.FritzII.fzrAux_addP_hi]
     apply mod8
     simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod]
     ring
-  · simp only [ap_hi, addP_lo, addP_hi]
+  · simp only [OddStandard.SmallF3.FritzII.fzrAux_ap_hi, OddStandard.SmallF3.FritzII.fzrAux_addP_lo, OddStandard.SmallF3.FritzII.fzrAux_addP_hi]
     apply mod8
     simp only [Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod]
     ring
@@ -87,7 +64,7 @@ theorem comm_ap {g t t' : Mat} (h : g.mul t = t'.mul g) (p : ℕ) : g.ap (t.ap p
 
 theorem ap_inj {g gi : Mat} (h1 : gi.mul g = Mat.one) {p q : ℕ} (hp : p < 64) (hq : q < 64)
     (h : g.ap p = g.ap q) : p = q := by
-  rw [← one_ap hp, ← one_ap hq, ← h1, mul_ap, mul_ap, h]
+  rw [← OddStandard.SmallF3.FritzII.fzrAux_ap_one hp, ← OddStandard.SmallF3.FritzII.fzrAux_ap_one hq, ← h1, mul_ap, mul_ap, h]
 
 theorem fix_eq {g gi t : Mat} (h1 : gi.mul g = Mat.one) (hgt : g.mul t = t.mul g) {p : ℕ}
     (hp : p < 64) : (t.ap (g.ap p) == g.ap p) = (t.ap p == p) := by
@@ -137,7 +114,7 @@ theorem phi_add (g : Mat) {a : ℕ} (ha : a < 64) (v : ℕ) : phi g (a + 64 * v)
 
 theorem phi_phi {g gi : Mat} (h1 : gi.mul g = Mat.one) (x : ℕ) : phi gi (phi g x) = x := by
   change gi.ap (phi g x % 64) + 64 * (phi g x / 64) = x
-  rw [phi_mod, phi_div, ← mul_ap, h1, one_ap (Nat.mod_lt _ (by norm_num))]
+  rw [phi_mod, phi_div, ← mul_ap, h1, OddStandard.SmallF3.FritzII.fzrAux_ap_one (Nat.mod_lt _ (by norm_num))]
   omega
 
 theorem emA_lt (t s l : Mat) (x y : ℕ) : emA t s l x y < 512 := by

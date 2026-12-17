@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAlt3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellFrattiniKernel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellOffender
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,9 +34,6 @@ variable {G : Type*} [Group G]
 theorem isPGroup_blockQ (X : Subgroup G) : IsPGroup 2 (blockQ X) :=
   CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 X
 
-theorem blockQ_le_self (X : Subgroup G) : blockQ X ≤ X :=
-  CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 X
-
 theorem blockQ_normal_subgroupOf (X : Subgroup G) : ((blockQ X).subgroupOf X).Normal :=
   CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 X X le_rfl
     (by rw [Subgroup.subgroupOf_self]; infer_instance)
@@ -49,11 +52,11 @@ theorem le_normalizer_K : X ≤ Subgroup.normalizer (K : Set G) :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer h.le).mp h.normal
 
 theorem U_le_Q : ⁅blockQ X, K⁆ ≤ blockQ X :=
-  commutator_le_left_of_normalizes (h.le.trans (le_normalizer_blockQ X))
+  comm_le_of_le_normalizer (h.le.trans (le_normalizer_blockQ X))
 
 theorem U_le_K : ⁅blockQ X, K⁆ ≤ K := by
   rw [Subgroup.commutator_comm]
-  exact commutator_le_left_of_normalizes ((blockQ_le_self X).trans h.le_normalizer_K)
+  exact comm_le_of_le_normalizer ((blockQ_le_self X).trans h.le_normalizer_K)
 
 theorem le_normalizer_U : X ≤ Subgroup.normalizer ((⁅blockQ X, K⁆ : Subgroup G) : Set G) := by
   have key : ∀ x ∈ X, ∀ y ∈ (⁅blockQ X, K⁆ : Subgroup G), x * y * x⁻¹ ∈ (⁅blockQ X, K⁆ : Subgroup G) := by
@@ -81,26 +84,6 @@ theorem le_normalizer_U : X ≤ Subgroup.normalizer ((⁅blockQ X, K⁆ : Subgro
   simpa [mul_assoc] using this
 
 end NaturalOvergroupSetup
-
-theorem isPGroup_two_of_forall_odd {G : Type*} [Group G] [Finite G] {T : Subgroup G}
-    (h : ∀ t ∈ T, Odd (orderOf t) → t = 1) : IsPGroup 2 T := by
-  intro t
-  obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (t : G)).ne'
-  refine ⟨a, ?_⟩
-  have h1 : orderOf ((t : G) ^ 2 ^ a) = m := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) (hord ▸ dvd_mul_right _ _), hord,
-      Nat.mul_div_cancel_left _ (pow_pos two_pos _)]
-  have h2 : (t : G) ^ 2 ^ a = 1 := h _ (T.pow_mem t.2 _) (by rw [h1]; exact hm)
-  exact Subtype.ext (by simpa using h2)
-
-theorem eq_one_of_isPGroup_of_odd {G : Type*} [Group G] {P : Subgroup G} (hP : IsPGroup 2 P)
-    {y : G} (hy : y ∈ P) (hodd : Odd (orderOf y)) : y = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨y, hy⟩
-  have h1 : y ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  have hcop : Nat.Coprime (orderOf y) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop dvd_rfl h2)
 
 namespace NaturalOvergroupSetup
 
@@ -134,7 +117,7 @@ theorem centralizer_U :
     have hodd : ∀ t ∈ T, Odd (orderOf t) → t = 1 := by
       intro t ht hto
       obtain ⟨m, hm⟩ := h.two_quot t ht.1
-      have htK : t ∈ K := mem_of_odd_orderOf_of_pow_mem hto hm
+      have htK : t ∈ K := mem_of_pow_two_mem hto hm
       set L : Subgroup G := Subgroup.zpowers t with hL
       have hLK : L ≤ K := by rw [hL, Subgroup.zpowers_le]; exact htK
       have hLX : L ≤ X := hLK.trans h.le
@@ -164,7 +147,7 @@ theorem centralizer_U :
         have : blockQ X ≤ Subgroup.centralizer (L : Set G) :=
           (Subgroup.commutator_eq_bot_iff_le_centralizer.mp (le_bot_iff.mp hcomm))
         exact (Subgroup.mem_centralizer_iff.mp (this hq) t (Subgroup.mem_zpowers t)).symm
-      exact eq_one_of_isPGroup_of_odd (isPGroup_blockQ X) htQ hto
+      exact eq_one_of_odd_of_mem (isPGroup_blockQ X) htQ hto
     exact le_pCoreOf_of_normal_subgroupOf 2 hTX hTn (isPGroup_two_of_forall_odd hodd)
   · intro q hq
     refine Subgroup.mem_inf.mpr ⟨(blockQ_le_self X) hq, ?_⟩
@@ -180,9 +163,9 @@ theorem exp_two (hsq : ∀ x ∈ ⁅blockQ X, K⁆, x ^ 2 ∈ Subgroup.centraliz
   have hUab : ∀ u ∈ ⁅blockQ X, K⁆, ∀ v ∈ ⁅blockQ X, K⁆, u * v = v * u := fun u hu v hv =>
     (Subgroup.mem_centralizer_iff.mp (h.central hv) u (h.U_le_Q hu))
   have hUnorm : K ≤ Subgroup.normalizer ((⁅blockQ X, K⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hKQ
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hKQ
   have hUU : (⁅⁅blockQ X, K⁆, K⁆ : Subgroup G) ≤ ⁅blockQ X, K⁆ :=
-    commutator_le_left_of_normalizes hUnorm
+    comm_le_of_le_normalizer hUnorm
   have key : ∀ x ∈ (⁅⁅blockQ X, K⁆, K⁆ : Subgroup G), x ^ 2 = 1 := by
     intro x hx
     induction hx using Subgroup.closure_induction with
@@ -248,7 +231,7 @@ theorem D_subnormal (hKD : K ≤ D) : (D.subgroupOf X).IsSubnormal := by
 
 theorem blockQ_D (hKD : K ≤ D) (hDX : D ≤ X) : blockQ D = D ⊓ blockQ X := by
   apply le_antisymm
-  · exact le_inf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 D)
+  · exact le_inf (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 D)
       (pCoreOf_le_of_isSubnormal 2 hDX (h.D_subnormal hKD))
   · have hn : ((D ⊓ blockQ X).subgroupOf D).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
@@ -485,7 +468,7 @@ theorem rhoK_eq_zpowers (hcard : Nat.card F = 2) :
     ∃ t : Matrix.SpecialLinearGroup (Fin 2) F, orderOf t = 3 ∧ rhoK K ρ = Subgroup.zpowers t := by
   obtain ⟨t, ht3⟩ := exists_slPerm_orderOf_three (k := F)
   obtain ⟨j, hj⟩ := m.rhoK_two_quot h t
-  have htK : t ∈ rhoK K ρ := mem_of_odd_orderOf_of_pow_mem (by rw [ht3]; decide) hj
+  have htK : t ∈ rhoK K ρ := mem_of_pow_two_mem (by rw [ht3]; decide) hj
   refine ⟨t, ht3, ?_⟩
   have hS6 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 6 := by
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hcard]; norm_num
@@ -678,10 +661,6 @@ theorem irreducible {n : ℕ} (hn : 1 ≤ n) (hcard : Nat.card F = 2 ^ n) (W : S
 
 end NaturalOvergroupModule
 
-theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.IsQuasisimple A) : CFSG.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
 theorem isQuasisimple_sl2 {F : Type*} [Field F] [Finite F] (h4 : ∃ s : Finset F, s.card = 4) :
     CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) := by
   have hperf := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
@@ -715,7 +694,7 @@ theorem range_fK : (ρ.comp (Subgroup.inclusion m.KD)).range = rhoK K ρ := by
 omit [Finite F] in
 theorem ker_fK : (ρ.comp (Subgroup.inclusion m.KD)).ker = CFSG.pCore 2 K := by
   have hKQ : blockQ K = K ⊓ blockQ X := h.blockQ_D le_rfl h.le
-  have hmap : blockQ K = (CFSG.pCore 2 K).map K.subtype := blockQ_eq_map K
+  have hmap : blockQ K = (CFSG.pCore 2 K).map K.subtype := HardMathSupport.Curtis.Proving.blockQ_eq_map K
   ext x
   have h1 : x ∈ CFSG.pCore 2 K ↔ (x : G) ∈ blockQ X := by
     have : (x : G) ∈ (CFSG.pCore 2 K).map K.subtype ↔ x ∈ CFSG.pCore 2 K :=
@@ -794,7 +773,7 @@ theorem natural_overgroup_recognizes_actual_chi0_block
       have hfKtop : fK.range = ⊤ := hrange.trans htop
       let e2 : fK.range ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
         (MulEquiv.subgroupCongr hfKtop).trans Subgroup.topEquiv
-      exact isQuasisimple_of_mulEquiv (eK.trans e2).symm (isQuasisimple_sl2 h4)
+      exact LocalCores.isQuasisimple_of_mulEquiv (eK.trans e2).symm (isQuasisimple_sl2 h4)
     · right
       exact hcard3 (le_antisymm hn1 hn)
   obtain ⟨hQK, hUK, -, hchar, hshort, hblock, hchi⟩ :=

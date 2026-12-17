@@ -5,6 +5,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -69,14 +70,6 @@ theorem bitF_foldl_xor (g : ℕ → ℕ) (i : ℕ) (l : List ℕ) :
     intro acc
     rw [List.foldl_cons, ih, List.map_cons, List.sum_cons, bitF_xor]
     ring
-
-theorem list_range_sum (f : ℕ → ZMod 2) (m : ℕ) :
-    ((List.range m).map f).sum = ∑ j ∈ Finset.range m, f j := by
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
 
 theorem apply_bit_eq_sum (A : MCols) (v i : ℕ) :
     bitF (A.apply v) i = ∑ j ∈ Finset.range A.size, bitF (A.getD j 0) i * bitF v j := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarIdxCA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarDef
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarIso
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,20 +15,17 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {W : Type} [CommGroup W] [Finite W] {A L T : Subgroup (MulAut W)}
 
 omit [Finite W] in
-theorem s16t3_toMonoidHom_one : (1 : MulAut W).toMonoidHom = MonoidHom.id W := rfl
-
-omit [Finite W] in
 theorem s16t3_map_mem_irrSet (h : ThreeNat A L T) {a : MulAut W}
     (ha : a ∈ Subgroup.normalizer (L : Set (MulAut W))) {J : Subgroup W}
     (hJ : J ∈ irrSet L) : J.map a.toMonoidHom ∈ irrSet L := by
-  have hfixmap : (fixV L).map a.toMonoidHom = fixV L := s16t3_inv_map_fixV_normalizer ha
+  have hfixmap : (fixV L).map a.toMonoidHom = fixV L := Quasithin.d321d_map_fixV ha
   have hLmap : L.map (MulAut.conj a).toMonoidHom = L := by
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
       exact conj_mem_of_mem_normalizer ha hy
     · intro hx
-      exact ⟨a⁻¹ * x * a, inv_conj_mem_of_mem_normalizer ha hx, by
+      exact ⟨a⁻¹ * x * a, Asc94.conj_mem_of_normalizer ha hx, by
         change (MulAut.conj a) (a⁻¹ * x * a) = x
         simp only [MulAut.conj_apply]
         group⟩
@@ -63,7 +62,7 @@ theorem s16t3_phi_equiv (a : ↥A) :
     (s16t3_map_mem_irrSet h (h.normal a.2) hJ₀) hJ₀)).2
 
 noncomputable def s16t3_sectionAut (a : ↥A) : MulAut (s16t3_U L J₀) :=
-  (s16t3_transport L (fun w => s16t3_mem_map_fixV_iff (L := L) (h.normal a.2) w) J₀).trans
+  (s16t3_transport L (fun w => CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (E := L) (h.normal a.2) w) J₀).trans
     (s16t3_quotOfEquiv L (s16t3_phi h h7 hJ₀ a) (s16t3_phi_pres h h7 hJ₀ a))
 
 theorem s16t3_sectionAut_mk (a : ↥A) (u : ↥J₀) :
@@ -121,11 +120,11 @@ theorem s16t3_sectionAut_mul (a b : ↥A) :
     have hstableab : StableUnder L (J₀.map ((a * b : ↥A) : MulAut W).toMonoidHom) :=
       s16t3_stableUnder_map hstableJ₀ (h.normal (a * b).2)
     have hZb : s16t3_PreservesFix L bMap :=
-      s16t3_equivMapOfInjective_pres (s16t3_mem_map_fixV_iff (h.normal b.2)) J₀
+      s16t3_equivMapOfInjective_pres (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (h.normal b.2)) J₀
     have hZa : s16t3_PreservesFix L aMap :=
-      s16t3_equivMapOfInjective_pres (s16t3_mem_map_fixV_iff (h.normal a.2)) J₀
+      s16t3_equivMapOfInjective_pres (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (h.normal a.2)) J₀
     have hZab : s16t3_PreservesFix L abMap :=
-      s16t3_equivMapOfInjective_pres (s16t3_mem_map_fixV_iff (h.normal (a * b).2)) J₀
+      s16t3_equivMapOfInjective_pres (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (h.normal (a * b).2)) J₀
     have hZG : s16t3_PreservesFix L G :=
       s16t3_PreservesFix.trans hZab (s16t3_phi_pres h h7 hJ₀ (a * b))
     have hZH : s16t3_PreservesFix L H :=
@@ -190,7 +189,7 @@ theorem s16t3_sectionAut_mul (a b : ↥A) :
       intro l hl v hv
       refine ⟨J₀.mul_mem (R _).2 (J₀.inv_mem ?_), hR l hl v hv⟩
       exact hstableJ₀ l hl (R v) (R v).2
-    have hconcl := SumOfNatShape.eq_of_equivariant h.quasi (h.natural_of_mem_irrSet hJ₀) R
+    have hconcl := s16t3_eq_of_equivariant h.quasi (h.natural_of_mem_irrSet hJ₀) R
       hZR' hφR
     rw [s16t3_sectionAut_mk, MulAut.mul_apply, s16t3_sectionAut_mk, s16t3_sectionAut_mk]
     change QuotientGroup.mk (G u) = QuotientGroup.mk (H u)
@@ -300,7 +299,7 @@ theorem s16t3_sectionHom_ker :
           (s16t3_injective_toMonoidHom (a : MulAut W))
       have hstableJ₀ : StableUnder L J₀ := hJ₀.2.2.1
       have hZaMap : s16t3_PreservesFix L aMap :=
-        s16t3_equivMapOfInjective_pres (s16t3_mem_map_fixV_iff (h.normal a.2)) J₀
+        s16t3_equivMapOfInjective_pres (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (h.normal a.2)) J₀
       have hEaMap : s16t3_IsEquivariant L aMap := by
         intro l hl v hv
         change (a : MulAut W) (l (v : W)) * (l ((a : MulAut W) (v : W)))⁻¹ ∈ fixV L

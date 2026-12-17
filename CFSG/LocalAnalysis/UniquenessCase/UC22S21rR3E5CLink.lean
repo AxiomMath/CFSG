@@ -21,9 +21,9 @@ private theorem uc22r3e5c_bar2Incl_cond {X L : Subgroup G} (hLX : L ≤ X)
     CFSG.pCore 2 ↥L ≤ Subgroup.comap (Subgroup.inclusion hLX) (CFSG.pCore 2 ↥X) := by
   intro x hx
   have hxG : (x : G) ∈ pCoreOf 2 L :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := L) x).mpr hx
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := L) x).mpr hx
   rw [uc22r3e5c_pCoreOf_eq_inf hLX hLXn] at hxG
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := X) (Subgroup.inclusion hLX x)).mp hxG.1
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := X) (Subgroup.inclusion hLX x)).mp hxG.1
 
 private noncomputable def uc22r3e5c_bar2Incl {X L : Subgroup G} (hLX : L ≤ X)
     (hLXn : X ≤ normalizer (L : Set G)) : Bar2 L →* Bar2 X :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -17,28 +18,6 @@ namespace Data
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
-theorem sec3101B_mem_sup_of_le_normalizer {α : Type*} [Group α] {E Y : Subgroup α}
-    (hY : Y ≤ Subgroup.normalizer (E : Set α)) {x : α} (hx : x ∈ E ⊔ Y) :
-    ∃ e ∈ E, ∃ y ∈ Y, x = e * y := by
-  have hT : ∃ T : Subgroup α, ∀ z : α, z ∈ T ↔ ∃ e ∈ E, ∃ y ∈ Y, z = e * y := by
-    refine ⟨{ carrier := {z | ∃ e ∈ E, ∃ y ∈ Y, z = e * y}, mul_mem' := ?_, one_mem' := ?_, inv_mem' := ?_ }, fun z => Iff.rfl⟩
-    · rintro _ _ ⟨e₁, he₁, y₁, hy₁, rfl⟩ ⟨e₂, he₂, y₂, hy₂, rfl⟩
-      have hc : y₁ * e₂ * y₁⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.1 (hY hy₁) e₂).1 he₂
-      exact ⟨e₁ * (y₁ * e₂ * y₁⁻¹), E.mul_mem he₁ hc, y₁ * y₂, Y.mul_mem hy₁ hy₂, by group⟩
-    · exact ⟨1, E.one_mem, 1, Y.one_mem, by group⟩
-    · rintro _ ⟨e, he, y, hy, rfl⟩
-      have hc : y⁻¹ * e⁻¹ * y⁻¹⁻¹ ∈ E :=
-        (Subgroup.mem_normalizer_iff.1 (hY (Y.inv_mem hy)) e⁻¹).1 (E.inv_mem he)
-      exact ⟨y⁻¹ * e⁻¹ * y⁻¹⁻¹, hc, y⁻¹, Y.inv_mem hy, by group⟩
-  obtain ⟨T, hTmem⟩ := hT
-  have hle : E ⊔ Y ≤ T := by
-    apply sup_le
-    · intro e he
-      exact (hTmem e).2 ⟨e, he, 1, Y.one_mem, by group⟩
-    · intro y hy
-      exact (hTmem y).2 ⟨1, E.one_mem, y, hy, by group⟩
-  exact (hTmem x).1 (hle hx)
-
 theorem sec3101B_factor_D {α : Type*} [Group α] {S E D Y : Subgroup α}
     (hSeq : S = E ⊔ Y) (hDS : D ≤ S) (hYD : Y ≤ D) (hYN : Y ≤ Subgroup.normalizer (E : Set α))
     (hEY : E ⊓ Y = ⊥) :
@@ -46,7 +25,7 @@ theorem sec3101B_factor_D {α : Type*} [Group α] {S E D Y : Subgroup α}
   refine ⟨le_antisymm ?_ (sup_le inf_le_right hYD), ?_⟩
   · intro x hx
     have hxS : x ∈ E ⊔ Y := (le_of_eq hSeq) (hDS hx)
-    obtain ⟨e, he, y, hy, rfl⟩ := sec3101B_mem_sup_of_le_normalizer hYN hxS
+    obtain ⟨e, he, y, hy, rfl⟩ := exists_mul_of_sup hYN hxS
     have hed : e ∈ D := by simpa using D.mul_mem hx (D.inv_mem (hYD hy))
     exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨he, hed⟩)) (Subgroup.mem_sup_right hy)
   · have h1 : (E ⊓ D) ⊓ Y ≤ E ⊓ Y := inf_le_inf inf_le_left le_rfl

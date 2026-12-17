@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEnd413L34b
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Seven
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBSub1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 
@@ -43,7 +44,7 @@ theorem card_le_16 (hL : LLayer hs π) {P : Subgroup PSL3Four.R}
     have h2 : IsPGroup 2 ↥(S' ⊓ P) := hP.to_le inf_le_right
     have := HarrisEnd.card_le_twoPart_of_dvd h2 (by norm_num) hdvd
     rwa [show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
+      (by norm_num), add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)] at this
   have hrel : S'.relIndex P ≤ 2 := by
     have h1 : S'.relIndex (S' ⊔ zpowers rt) = 2 := by
@@ -95,18 +96,18 @@ theorem exists_x (hL : LLayer hs π)
     rw [hmemK₂ x (hDM hxD)]
     by_contra hnot
     apply hcon
-    refine ⟨x, hxD, hx2, hDM hxD, fun h => hnot (mem_sup_left (Subgroup.mem_subgroupOf.mpr h)),
+    refine ⟨x, hxD, hx2, hDM hxD, fun h => hnot (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mpr h)),
       fun h => hnot ?_⟩
     have h' : hL.rho (πM ⟨x, hDM hxD⟩) * rt ∈ S' := by
       rw [Subgroup.mem_subgroupOf, hrt, ← map_mul]
       exact h
     rw [show hL.rho (πM ⟨x, hDM hxD⟩) = (hL.rho (πM ⟨x, hDM hxD⟩) * rt) * rt⁻¹ by group]
-    exact mul_mem (mem_sup_left h') (mem_sup_right (inv_mem (mem_zpowers _)))
+    exact mul_mem (Subgroup.mem_sup_left h') (Subgroup.mem_sup_right (inv_mem (mem_zpowers _)))
   have hDK : S ⊓ L ≤ K₂ := by
     intro d hd
     have hd' : (⟨d, hd⟩ : ↥(S ⊓ L)) ∈ ((closure {DihedralGroup.sr (0 : ZMod (2 ^ 3)),
         DihedralGroup.sr 1}).map e.symm.toMonoidHom) := by
-      rw [HarrisEnd.closure_sr_eq_top]
+      rw [closure_sr_eq_top]
       exact ⟨e ⟨d, hd⟩, mem_top _, by simp⟩
     rw [MonoidHom.map_closure] at hd'
     have hcl : closure ((e.symm.toMonoidHom) '' {DihedralGroup.sr (0 : ZMod (2 ^ 3)),
@@ -121,7 +122,7 @@ theorem exists_x (hL : LLayer hs π)
     exact hcl hd'
   have htK : t ∈ K₂ := by
     rw [hmemK₂ t (hs.setup.t_mem_centralizer_beta i j)]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hβK : β ∈ K₂ := by
     rw [hmemK₂ β (mem_centralizer_singleton_iff.mpr rfl)]
     have : hL.rho (πM ⟨β, mem_centralizer_singleton_iff.mpr rfl⟩) = 1 :=

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC33e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -70,7 +74,7 @@ theorem ht₀H : t₀ ∈ H := C.hTH C.ht₀
 theorem isSylowIn_szS1 : IsSylowIn 2 (szS1 T H K) (modO2Image H K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact F6.isSylowIn_inf_of_isSubnormal (modO2Image_mem_cComp C.hK).2.2.1
-    (isSylowIn_modO2Image (isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.hTH))
+    (isSylowIn_modO2Image (isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.hTH))
 
 theorem isSolvable_szB1 : Group.IsSolvable ↥(szB1 T H K) := by
   have hS := C.isSylowIn_szS1
@@ -100,8 +104,8 @@ theorem isSolvable_szB12 (hA37 : A37ForSQTK) :
         _ →* (↥H ⧸ CFSG.pCore 2 ↥H))) :=
     Group.isSolvable_of_surjective (f := MonoidHom.subgroupMap _ (szB1 T H K))
       (MonoidHom.subgroupMap_surjective _ _)
-  refine isSolvable_sup_of_le_normalizer' (fun b hb => ?_) h1 h2
-  refine mem_normalizer_of_conj_mem_fin fun a ha => ?_
+  refine plumb_isSolvable_sup_of_le_normalizer (fun b hb => ?_) h1 h2
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   rw [← C.commute_szB1 hA37 ha hb, mul_inv_cancel_right]
   exact ha
 
@@ -153,7 +157,7 @@ theorem mk_T_mem_normalizer_szB12 {t : ↥H} (htT : (t : G) ∈ T) :
               QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨t₀, C.ht₀H⟩)⁻¹ := by group
       rw [e]
       exact h1
-  refine mem_normalizer_of_conj_mem_fin fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   have := hle ha
   rw [Subgroup.mem_comap] at this
   simpa only [MonoidHom.coe_ofClass, MulAut.conj_apply] using this
@@ -163,7 +167,7 @@ theorem mk_l1_mem_normalizer_szB12 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, Setting147.l1H' C.S hy⟩ ∈ Subgroup.normalizer
       (szB12 T H K (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨t₀, C.ht₀H⟩) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-  refine mem_normalizer_sup'' (C.mk_l1_mem_normalizer_szB1 h1222 h1332 h1334 hy hy3)
+  refine mem_normalizer_sup_of_mem (C.mk_l1_mem_normalizer_szB1 h1222 h1332 h1334 hy hy3)
     (mem_normalizer_map_conj ?_)
   have hTl1 := Setting147.T_le_N_l1 C.S h1332
   have hy' : t₀⁻¹ * y * t₀ ∈ l1 T L V := by
@@ -189,7 +193,7 @@ theorem mk_l1T_le_normalizer_szB12 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hl1P : l1 T L V ≤ ((Subgroup.normalizer
@@ -229,7 +233,7 @@ theorem isSolvable_szX (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2) (h1332 : Stmt13_
     Group.isSolvable_of_surjective
       (f := MonoidHom.subgroupMap (QuotientGroup.mk' (CFSG.pCore 2 ↥H))
         ((l1 T L V ⊔ T).subgroupOf H)) (MonoidHom.subgroupMap_surjective _ _)
-  exact isSolvable_sup_of_le_normalizer' (C.mk_l1T_le_normalizer_szB12 h1222 h1332 h1334)
+  exact plumb_isSolvable_sup_of_le_normalizer (C.mk_l1T_le_normalizer_szB12 h1222 h1332 h1334)
     (C.isSolvable_szB12 hA37) hLTb
 
 theorem mem_normalizer_l1_of_szB1 (hA37 : A37ForSQTK) (h29 : Thm14_7_29) (h1222 : Stmt12_2_2)

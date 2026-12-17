@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofModule
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofKFactProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
 
 public section
 
@@ -13,19 +15,6 @@ open CFSG.RankThree.PartTwo.Late
 namespace Item181ThreeProof
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_pCoreOf_of_forall_commute {X : Subgroup G}
-    (hF : CFSG.generalizedFitting X = CFSG.pCore 2 X) {x : G} (hxX : x ∈ X)
-    (hx : ∀ y ∈ CFSG.Open.pCoreOf 2 X, x * y = y * x) : x ∈ CFSG.Open.pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore X 2).mpr hF
-  have hmem : (⟨x, hxX⟩ : X) ∈ Subgroup.centralizer (CFSG.pCore 2 X : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    apply Subtype.ext
-    exact (hx y ⟨y, hy, rfl⟩).symm
-  have h1 := hc hmem
-  exact ⟨_, h1, rfl⟩
 
 theorem setting_of {A M H : Subgroup G} (h : Sec18Std G A M) (hH : H ∈ scriptH A M)
     (hF : CFSG.generalizedFitting H = CFSG.pCore 2 H) {s : G}
@@ -48,7 +37,7 @@ theorem setting_of {A M H : Subgroup G} (h : Sec18Std G A M) (hH : H ∈ scriptH
       mem_of_commute := fun x hx hc => mem_pCoreOf_of_forall_commute hF hx hc
       le_of_normal := fun K hKH hKn hK2 =>
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hKH
-          (fun x hx => Sec3.mem_normalizer_of_conj_mem (hKn x hx)) hK2
+          (fun x hx => mem_normalizer_of_forall (hKn x hx)) hK2
       L_le := Subgroup.map_subtype_le _
       gen := fun X hLX hSX => ?_ }
   refine le_trans (le_of_eq hH.2.1) ?_

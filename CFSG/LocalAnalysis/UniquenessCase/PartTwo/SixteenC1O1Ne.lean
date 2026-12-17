@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24R
 public import CFSG.Goldschmidt.Steps.Sec87d
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G43Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Fb45b
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -15,16 +17,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.WeakClosure81
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conjSubgroup_inv_le_iff (B M : Subgroup G) (g : G) :
-    conjSubgroup B g⁻¹ ≤ M ↔ B ≤ conjSubgroup M g :=
-  (E3.le_conjSubgroup_iff_inv_le g).symm
-
-omit [Finite G] in
-private theorem conjSub_eq_conjSubgroup_inv' (h : G) (A : Subgroup G) :
-    CFSG.Quasithin.A1b.conjSub h A = conjSubgroup A h⁻¹ := by
-  rw [CFSG.Quasithin.A1b.conjSub, conjSubgroup, inv_inv]
 
 theorem mul_inv_mem_of_mQuot_le_one {V U : Subgroup G} (hV : IsPGroup 2 V) (_hUV : U ≤ V)
     (hm : E3.mQuot V U ≤ 1) {v v' : G} (hv : v ∈ V) (hv' : v' ∈ V) (hvU : v ∉ U)
@@ -97,7 +89,7 @@ theorem s16c1_one_lt_betaN (D : Data G) (h41 : R16_41 D) (hkitB : OmegaKitB) (hk
     obtain ⟨c, hcm, hcM⟩ := hsuff
     exact (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hcm)).trans hcM
   by_cases hct : CentralizesMod V₀ W t
-  · obtain ⟨w, hwW, hwt⟩ := IsConcreteLE.not_le_iff_exists.1 hWt
+  · obtain ⟨w, hwW, hwt⟩ := not_le_iff_exists_mem_notMem.1 hWt
     have hwM : w ∈ D.M := hVM hwW
     have hz1 : w⁻¹ * t⁻¹ * w * t ≠ 1 := by
       intro hz
@@ -229,8 +221,8 @@ theorem s16c1_exists_A_K_not_le (D : Data G) (h126 : R126 D) {V₀ V : Subgroup 
       exact E3.isElemAbelian_conjSubgroup hV g
     · obtain ⟨g, hAg, hAH⟩ := hA
       refine ⟨g * h⁻¹, ?_, ?_⟩
-      · rw [conjSub_eq_conjSubgroup_inv', hAg, conjSubgroup_conjSubgroup]
-      · rw [conjSub_eq_conjSubgroup_inv', hAg]
+      · rw [conjSub_eq_conjSubgroup_inv, hAg, conjSubgroup_conjSubgroup]
+      · rw [conjSub_eq_conjSubgroup_inv, hAg]
         intro x hx
         rw [mem_conjSubgroup_iff] at hx
         rw [inv_inv, ← hAg] at hx
@@ -246,7 +238,7 @@ theorem s16c1_exists_A_K_not_le (D : Data G) (h126 : R126 D) {V₀ V : Subgroup 
     · refine E3.wClos_le_of_forall fun A hA => ?_
       obtain ⟨hAT, g, hAg, hmg⟩ := hA
       have hVg2 : IsPGroup 2 (conjSubgroup V g) :=
-        E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g
+        E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g
       have hAeq : A = conjSubgroup V g := (E3.mQuot_eq_zero_iff hVg2 hAg).1 hmg
       rw [hAeq]
       refine le_iSup₂_of_le (conjSubgroup V g) ⟨g, rfl, (hAeq ▸ hAT).trans hTH₀⟩ ?_
@@ -277,10 +269,10 @@ theorem s16c1_exists_conj_of_isE (D : Data G) {V H A K : Subgroup G} (hV : IsEle
   have hTM : D.T ≤ D.M := hTS.le
   obtain ⟨hAT, x, hAx, hmx⟩ := hA
   have hVx : IsElemAbelian 2 (conjSubgroup V x) := E3.isElemAbelian_conjSubgroup hV x
-  have hVx2 : IsPGroup 2 (conjSubgroup V x) := B2F.isPGroup_of_isElemAbelian hVx
+  have hVx2 : IsPGroup 2 (conjSubgroup V x) := G92.isPGroup_two_of_elem hVx
   have hAeq : A = conjSubgroup V x := (E3.mQuot_eq_zero_iff hVx2 hAx).1 hmx
-  have hAab : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAx hVx
-  have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAab
+  have hAab : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAx hVx
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAab
   obtain ⟨-, hcard⟩ := E3.card_le_of_isE hS hAT hAab hK
   have hmA : E3.mQuot A (A ⊓ pCoreOf 2 K) ≤ 1 := by
     have e := E3.card_eq_two_pow_mul hA2 (inf_le_left : A ⊓ pCoreOf 2 K ≤ A)
@@ -329,34 +321,6 @@ theorem s16c1_exists_conj_of_isE (D : Data G) {V H A K : Subgroup G} (hV : IsEle
   · rw [← hBeq]; exact inf_le_left
   · rw [← hBeq]; omega
 
-theorem s16c1_cent_cClos_le (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) (h0 : V₀ ≠ ⊥)
-    (k : ℕ) :
-    centralizer (E3.cClos V k D.T : Set G) ≤ D.M := by
-  have pf := h.pairFacts
-  have hT : IsSylowIn 2 D.T D.M := CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM
-  have hVn : (V.subgroupOf D.M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer pf.le_M).2 pf.le_normalizer
-  have hVT : V ≤ D.T := hT.le_of_normal pf.le_M hVn pf.elemAbelian.isPGroup
-  have hTM : D.T ≤ D.M := hT.le
-  have hT2 : IsPGroup 2 D.T := hT.isPGroup
-  have hne := CFSG.Goldschmidt.Sec8.inf_center_ne_bot' hT2 (pf.le.trans hVT)
-    (hTM.trans pf.le_normalizer₀) h0
-  obtain ⟨⟨t, ht⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
-  have ht1' : t ≠ 1 := fun e => ht1 (Subtype.ext e)
-  have hWle : E3.wClos V k D.T ≤ D.T := by
-    unfold E3.wClos
-    exact iSup₂_le fun A hA => hA.1
-  have htc : t ∈ E3.cClos V k D.T := by
-    refine ⟨ht.2.1, ?_⟩
-    exact Subgroup.centralizer_le (fun x hx => hWle hx) ht.2.2
-  have hXV : Subgroup.zpowers t ≤ V₀ := Subgroup.zpowers_le.2 ht.1
-  have hX1 : Subgroup.zpowers t ≠ ⊥ := Subgroup.zpowers_ne_bot.mpr ht1'
-  have hN := h.hyp62.normalizer_le _ hXV hX1
-  have hcent_eq : centralizer ({t} : Set G) = centralizer (Subgroup.zpowers t : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  refine (Subgroup.centralizer_le (Set.singleton_subset_iff.2 htc)).trans ?_
-  exact ((le_of_eq hcent_eq).trans (Subgroup.centralizer_le_normalizer _)).trans hN
-
 theorem r16_47_O1_ne_holds (D : Data G) (h126 : R126 D) (hSg : UC6S846.SigmaStd D)
     (h1219 : D.sig = D.sig1) (h21 : R1621 D) (h22 : R1622 D) (hx : DataExt D)
     (h61 : UC6.R6_1 D) (h41 : R16_41 D) (h42 : R16_42 D) (h43 : R16_43_1 D)
@@ -364,7 +328,7 @@ theorem r16_47_O1_ne_holds (D : Data G) (h126 : R126 D) (hSg : UC6S846.SigmaStd 
   intro V₀ V L hV hS hc _ _
   have h125 : Hyp125 D V₀ V := hS.setting.hyp16.hyp125
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hSg h1219 (by rw [hc.2.2.1]; exact Set.mem_singleton 3)
+    s16c13beta_main_k_eq_one D hSg h1219 (by rw [hc.2.2.1]; exact Set.mem_singleton 3)
   have hN : normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M :=
     r16_43_3_of D hSg h1219 h21 h22 h61 h42 h43 hkitB V₀ V L hV hS hc
   by_cases h0 : V₀ = ⊥
@@ -376,10 +340,10 @@ theorem r16_47_O1_ne_holds (D : Data G) (h126 : R126 D) (hSg : UC6S846.SigmaStd 
     · exfalso
       apply hgM
       have hinv : conjSubgroup V g⁻¹ ≤ D.M := by
-        rw [conjSubgroup_inv_le_iff]
+        rw [WeakClosure81.conjSubgroup_inv_le_iff]
         exact hle
       have := s16c1_le_conj_of_conj_le D h42 h43 hkitC hS hc h0 hinv
-      rwa [← conjSubgroup_inv_le_iff, inv_inv] at this
+      rwa [← WeakClosure81.conjSubgroup_inv_le_iff, inv_inv] at this
     · obtain ⟨g', hX, hg'⟩ := hO
       exact ⟨_, g', hX, hg'.1⟩
   · have hr : (D.k : ℕ∞) < E3.rParam V := Sixteen24.k_lt_rParam_of_hyp125 D hSg h1219 hx h61 h125
@@ -387,7 +351,7 @@ theorem r16_47_O1_ne_holds (D : Data G) (h126 : R126 D) (hSg : UC6S846.SigmaStd 
       rw [hk]; exact_mod_cast s16c1_one_lt_betaN D h41 hkitB hkitC hS hc
     rcases trichotomy_of_lt D h126 h125 hr hβ with h1 | h2 | ⟨X, g, hX, hg⟩
     · exact absurd hN h1
-    · exact absurd (s16c1_cent_cClos_le D h125 h0 D.k) h2
+    · exact absurd (centralizer_cClos_le_of_ne_bot D h125 h0 D.k) h2
     · rw [hk] at hg
       exact ⟨X, g, hX, hg.1⟩
 

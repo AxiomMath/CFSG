@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A7Nat1238Main
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7Nat1238Inputs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7Nat1238Ke
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7NatMain
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 

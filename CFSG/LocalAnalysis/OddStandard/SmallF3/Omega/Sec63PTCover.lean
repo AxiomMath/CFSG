@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrComp
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,42 +15,13 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint CFSG.LocalCores
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
 
-theorem sec63PT_comap_oddCore_eq {P P' : Type*} [Group P] [Group P'] [Finite P] [Finite P']
-    (φ : P →* P') (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) :
-    (oddCore P').comap φ = oddCore P := by
-  apply le_antisymm
-  · have hn : ((oddCore P').comap φ).Normal := (oddCore_normal (G := P')).comap φ
-    let g := φ.domRestrict ((oddCore P').comap φ)
-    have hcard := Subgroup.card_ker_mul_card_range g
-    have hrange : Nat.card g.range ∣ Nat.card (oddCore P') := by
-      apply Subgroup.card_dvd_of_le
-      rintro _ ⟨v, rfl⟩
-      exact v.2
-    have hkerdvd : Nat.card g.ker ∣ Nat.card φ.ker := by
-      have hsub : g.ker.map ((oddCore P').comap φ).subtype ≤ φ.ker := by
-        rintro _ ⟨v, hv, rfl⟩
-        exact MonoidHom.mem_ker.2 (MonoidHom.mem_ker.1 hv)
-      rw [← Subgroup.card_map_of_injective (K := g.ker)
-        ((oddCore P').comap φ).subtype_injective]
-      exact Subgroup.card_dvd_of_le hsub
-    have hodd : Odd (Nat.card ((oddCore P').comap φ)) := by
-      rw [← hcard]
-      exact (hker.of_dvd_nat hkerdvd).mul
-        ((odd_card_oddCore (G := P')).of_dvd_nat hrange)
-    exact le_sSup ⟨hn, hodd⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    have hn : ((oddCore P).map φ).Normal := (oddCore_normal (G := P)).map φ hφ
-    have hodd : Odd (Nat.card ((oddCore P).map φ)) :=
-      (odd_card_oddCore (G := P)).of_dvd_nat (Subgroup.card_map_dvd _ φ)
-    exact le_sSup ⟨hn, hodd⟩
-
 noncomputable def sec63PT_oddCoreQuotientEquiv {P P' : Type*} [Group P] [Group P']
     [Finite P] [Finite P']
     (φ : P →* P') (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) :
     P ⧸ oddCore P ≃* P' ⧸ oddCore P' :=
   (QuotientGroup.quotientMulEquivOfEq (by
       rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-      exact (sec63PT_comap_oddCore_eq φ hφ hker).symm)).trans
+      exact (comap_oddCore_eq φ hφ hker).symm)).trans
     (QuotientGroup.quotientKerEquivOfSurjective
       ((QuotientGroup.mk' (oddCore P')).comp φ)
       ((QuotientGroup.mk'_surjective _).comp hφ))
@@ -59,16 +31,6 @@ theorem sec63PT_lieModel_psl_iff {K K' : Type} [Group K] [Group K'] [Finite K] [
     LieModel (K ⧸ oddCore K) .PSL n p f ↔ LieModel (K' ⧸ oddCore K') .PSL n p f :=
   ⟨fun h => LieModel.of_mulEquiv (sec63PT_oddCoreQuotientEquiv φ hφ hker) h,
     fun h => LieModel.of_mulEquiv (sec63PT_oddCoreQuotientEquiv φ hφ hker).symm h⟩
-
-theorem sec63PT_not_le_center_of_isQuasisimple {X : Type} [Group X] {J : Subgroup X}
-    (hJ : IsQuasisimple J) : ¬ J ≤ center X := by
-  intro hJZ
-  obtain ⟨-, -, a, b, hab⟩ := hJ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have h : a * b = b * a := Subtype.ext (mem_center_iff.mp (hJZ a.2) b).symm
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 theorem sec63PT_isComponent_map {X Y : Type} [Group X] [Group Y] (π : X →* Y)
     (hπ : Function.Surjective π) (hker : π.ker ≤ center X) {J : Subgroup X}
@@ -86,15 +48,6 @@ theorem sec63PT_eq_of_map_eq {X Y : Type} [Group X] [Group Y] [Finite X] (π : X
   rw [← h, Subgroup.isPerfect_iff.mp hL.1.1] at hc'
   have := isQuasisimple_nontrivial hL.1
   exact ((nontrivial_iff_ne_bot _).mp this) hc'
-
-private theorem sec63PT_subgroupMap_ker_le_center {A P : Type} [Group A] [Group P] (ρ : A →* P)
-    (hker : ρ.ker ≤ center A) (H : Subgroup A) :
-    (ρ.subgroupMap H).ker ≤ center ↥H := by
-  intro v hv
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hv1 : ρ (v : A) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hv)
-  exact Subtype.ext (Subgroup.mem_center_iff.mp (hker (MonoidHom.mem_ker.mpr hv1)) (g : A))
 
 private theorem sec63PT_map_subgroupMap_subgroupOf {A P : Type} [Group A] [Group P]
     (ρ : A →* P) {H K : Subgroup A} (hKH : K ≤ H) :

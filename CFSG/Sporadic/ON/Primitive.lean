@@ -36,12 +36,12 @@ theorem sub_parts :
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨h1, h2, h3, fun i hi => ?_, fun p hp => ?_, h6⟩
-  · have := (allIn_eq_true.1 h4) i (Nat.zero_le _) hi
+  · have := (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true] at this
     refine ⟨this.1, fun k hk => ?_⟩
-    have := (allIn_eq_true.1 this.2) k (Nat.zero_le _) hk
+    have := (KS.PK.mth_allIn_iff.1 this.2) k (Nat.zero_le _) hk
     simpa using this
-  · have := (allIn_eq_true.1 h5) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 h5) p (Nat.zero_le _) hp
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this
 

@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Wreathed.ProjectiveTwoParameterUniqueness
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimeSylowCyclic
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.Sporadic.J1
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -30,25 +31,6 @@ section PRank
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
 
-theorem pRank_le_one_of_sylow_cyclic (hp : p.Prime)
-    (h : ∀ P : Sylow p X, IsCyclic ↥(P : Subgroup X)) : CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 1 := by
-  refine CFSG.SectionRank.pRank_le hp.one_lt ?_
-  intro E _ hE
-  have hpE : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P, hEP⟩ := hpE.exists_le_sylow
-  have hcycP : IsCyclic ↥(P : Subgroup X) := h P
-  have hcyc : IsCyclic ↥E := by
-    have : IsCyclic ↥(E.subgroupOf (P : Subgroup X)) := Subgroup.isCyclic _
-    exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hEP).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hEP).surjective
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have hord : orderOf g = Nat.card E := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := Subtype.ext (by simpa using hE.2 g g.2)
-  have hdvd : Nat.card E ∣ p := hord ▸ orderOf_dvd_of_pow_eq_one hgp
-  rw [pow_one]
-  exact Nat.le_of_dvd hp.pos hdvd
-
 theorem pRank_le_one_of_not_sq_dvd (hp : p.Prime) (h : ¬ p ^ 2 ∣ Nat.card X) :
     CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 1 := by
   refine CFSG.SectionRank.pRank_le hp.one_lt ?_
@@ -72,22 +54,6 @@ end PRank
 
 theorem no_sq_dvd_21945 : ∀ p < 149, 2 ≤ p → ¬ p ^ 2 ∣ 21945 := by decide
 
-theorem not_sq_dvd_J1 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 175560 := by
-  intro h
-  have h1 : p ^ 2 ∣ 2 ^ 3 * 21945 := by simpa using h
-  have hcop : Nat.Coprime (p ^ 2) (2 ^ 3) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
-  have h2 : p ^ 2 ∣ 21945 := hcop.dvd_of_dvd_mul_left h1
-  have hle : p ^ 2 ≤ 21945 := Nat.le_of_dvd (by norm_num) h2
-  have hp148 : p < 149 := by nlinarith
-  exact no_sq_dvd_21945 p hp148 hp.two_le h2
-
-theorem not_sq_dvd_60 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 60 := by
-  intro h
-  have hle : p ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) h
-  have hp8 : p < 8 := by nlinarith
-  interval_cases p <;> first | omega | exact absurd hp (by decide)
-
 section Families
 
 variable {X : Type} [Group X] [Finite X]
@@ -107,7 +73,7 @@ theorem pRank_le_one_psl_two_even {n : ℕ}
     refine pRank_le_one_of_not_sq_dvd hp ?_
     rw [CFSG.Wreathed.ProjectiveTwoParameterUniqueness.card_stated_psl_two X 2 2 hn']
     norm_num
-    exact not_sq_dvd_60 hp hp2
+    exact not_sq_dvd_sixty hp hp2
   · have h3 : 3 ≤ n := by omega
     let e' : X ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
       e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
@@ -119,7 +85,7 @@ theorem pRank_le_one_psl_two_even {n : ℕ}
       rw [hK]
       calc 7 ≤ 2 ^ 3 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h3
-    refine pRank_le_one_of_sylow_cyclic hp fun R => ?_
+    refine LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic hp fun R => ?_
     exact CFSG.GorensteinWalter.psl2_sylow_isCyclic_of_coprime_field_card K hK h8 p hp2
       (by rw [hK]; exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp Nat.prime_two).2 hp2)) R
 
@@ -159,7 +125,7 @@ theorem pRank_le_one_psl_two_prime {q : ℕ} (hq : q.Prime) (hq3 : 3 < q)
       have : Fact p.Prime := ⟨hp⟩
       have hK' : Nat.card K = q ^ 1 := hK
       have h8 : 7 ≤ Nat.card K := by rw [hK']; simpa using h7
-      refine pRank_le_one_of_sylow_cyclic hp fun R => ?_
+      refine LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic hp fun R => ?_
       exact CFSG.GorensteinWalter.psl2_sylow_isCyclic_of_coprime_field_card K hK' h8 p hp2
         (by rw [hK']; exact Nat.Coprime.pow_right 1 ((Nat.coprime_primes hp hq).2 hpq)) R
     ·
@@ -170,7 +136,7 @@ theorem pRank_le_one_psl_two_prime {q : ℕ} (hq : q.Prime) (hq3 : 3 < q)
       refine pRank_le_one_of_not_sq_dvd hp ?_
       have h60 : Nat.card X = 60 := by omega
       rw [h60]
-      exact not_sq_dvd_60 hp hp2
+      exact not_sq_dvd_sixty hp hp2
 
 theorem pRank_le_one_suzuki {f : ℕ} (hm : SuzukiModel X 2 f) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 1 := by
@@ -178,7 +144,7 @@ theorem pRank_le_one_suzuki {f : ℕ} (hm : SuzukiModel X 2 f) {p : ℕ} (hp : p
   have : Finite (CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup a) := Finite.of_equiv X e.toEquiv
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
   have : Fact p.Prime := ⟨hp⟩
-  exact pRank_le_one_of_sylow_cyclic hp fun R => CFSG.SectionRank.suzuki_sylow_isCyclic a ha hp2 R
+  exact LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic hp fun R => CFSG.SectionRank.suzuki_sylow_isCyclic a ha hp2 R
 
 theorem pRank_le_one_J1
     (hm : Nonempty (X ≃* NativeSporadic.Carrier .J1)) {p : ℕ} (hp : p.Prime)

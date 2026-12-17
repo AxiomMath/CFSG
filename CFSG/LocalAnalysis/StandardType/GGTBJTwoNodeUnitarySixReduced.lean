@@ -72,7 +72,7 @@ theorem exists_block_unitarySix_reduced_component
     intro n hn
     exact Subgroup.mem_subgroupOf.mpr ((redMk_eq_one_iff X n).mp hn).1
   have hC3 : IsPGroup 3 (C.subgroupOf NX) := by
-    have hC3' : IsPGroup 3 C := (isPGroup_three_of_isElemAbelian hBs).to_le hCB
+    have hC3' : IsPGroup 3 C := (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hBs).to_le hCB
     exact hC3'.of_equiv (Subgroup.subgroupOfEquivOfLe (hCB.trans hN)).symm
   have hpker3 : ¬ 3 ∣ Nat.card (redMk X).ker := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -113,7 +113,7 @@ theorem exists_block_unitarySix_reduced_component
       ((X ⊓ Subgroup.centralizer (C : Set G)).subgroupOf NX).map (redMk X)
     rw [hmap]
     congr 1
-    rw [CFSG.centralizer_subgroupOf_eq C NX (hCB.trans hN)]
+    rw [l937z_df_centralizer_subgroupOf C NX (hCB.trans hN)]
     simp only [Subgroup.subgroupOf, Subgroup.comap_inf]
   have hJsub : CFSG.Assembly.IsComponentOf (J.subgroupOf NX)
       ((X ⊓ Subgroup.centralizer (C : Set G)).subgroupOf NX) :=
@@ -193,7 +193,7 @@ theorem exists_block_unitarySix_reduced
       (↥Jbar ⧸ Subgroup.center Jbar) :=
     CFSG.ComponentClassification.PerfectCentralQuotient.equivalence fJ hfJ_surj hfJ_ker
   have hJbarLab : GGHasLabel lab (Jbar ⧸ Subgroup.center Jbar) :=
-    ggHasLabel_of_mulEquiv eJ hJLab
+    ggTP_hasLabel_of_mulEquiv eJ hJLab
   exact ⟨S, hS2, hJblock, hJbarComp.2.2, hJbarLab⟩
 
 theorem exists_blockSU_unitarySix_reduced

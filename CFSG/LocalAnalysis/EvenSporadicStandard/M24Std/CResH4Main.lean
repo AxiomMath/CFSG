@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Basic
 import CFSG.Walter.Cited.OddQuotient
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -22,10 +23,10 @@ theorem central_of_layer_alt6 {Y : Type} [Group Y] [Finite Y] {z : Y} (hz : z * 
   have hcop : centralizer ({QuotientGroup.mk' (fusionOddCore Y) z} :
       Set (Y ⧸ fusionOddCore Y)) ≤
       (centralizer ({z} : Set Y)).map (QuotientGroup.mk' (fusionOddCore Y)) :=
-    CFSG.Walter.Suzuki.centralizer_mk_le_map (fusionOddCore Y) (odd_natCard_fusionOddCore Y) hz
+    CFSG.Walter.Suzuki.centralizer_mk_le_map (fusionOddCore Y) (CGT.Timmesfeld75.odd_card_fusionOddCore Y) hz
   have hodd : Odd (Nat.card (QuotientGroup.mk' (fusionOddCore Y)).ker) := by
     rw [QuotientGroup.ker_mk']
-    exact odd_natCard_fusionOddCore Y
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore Y
   have hker : ∀ p : centralizer ({z} : Set Y), QuotientGroup.mk' (fusionOddCore Y) (p : Y) = 1 →
       φ p = 1 := fun p hp => CResH4.map_eq_one_of_odd_ker _ hodd φ hφ p hp
   have hX : ∀ N : Subgroup (Y ⧸ fusionOddCore Y), N.Normal → Odd (Nat.card N) → N = ⊥ := by

@@ -65,7 +65,7 @@ theorem exists_offender_of_thompsonJ (hWe : IsElemAbelian 2 W) (hred : IsTwoRedu
       refine iSup₂_le fun A hA => ?_
       intro a ha
       have haN : a ∈ Subgroup.normalizer (W : Set G) := hTW (hA.1 ha)
-      exact ⟨⟨a, haN⟩, hbot A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+      exact ⟨⟨a, haN⟩, hbot A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
     have hJSS : thompsonJ S ≤ S := iSup₂_le fun _ hA => hA.1
     apply hJS
     intro x hx

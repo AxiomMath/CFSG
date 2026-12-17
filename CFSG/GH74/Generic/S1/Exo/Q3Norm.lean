@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.BlkSplit
 public import CFSG.GH74.Generic.S1.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -26,7 +27,7 @@ theorem isBlockAt_conj_of_splitAt {F : Type} [Field F] {a b c d : Fin 4}
   by_cases hi : i = c ∨ i = d
   · have hj : ¬ (j = c ∨ j = d) := fun hj => hij ⟨hi, hj⟩
     have hj' : j = a ∨ j = b := by
-      rcases fin4_cover hab hac had hbc hbd hcd j with h | h | h | h
+      rcases eq_of_four hab hac had hbc hbd hcd j with h | h | h | h
       · exact Or.inl h
       · exact Or.inr h
       · exact absurd (Or.inl h) hj
@@ -41,7 +42,7 @@ theorem isBlockAt_conj_of_splitAt {F : Type} [Field F] {a b c d : Fin 4}
     rw [Matrix.mul_assoc, Matrix.mul_apply]
     exact Finset.sum_eq_zero fun k _ => by rw [hMG k, mul_zero]
   · have hi' : i = a ∨ i = b := by
-      rcases fin4_cover hab hac had hbc hbd hcd i with h | h | h | h
+      rcases eq_of_four hab hac had hbc hbd hcd i with h | h | h | h
       · exact Or.inl h
       · exact Or.inr h
       · exact absurd (Or.inl h) hi

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.GSide.FusionBasic
 public import CFSG.Monster.B.GSide.HSylowCenter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -13,11 +15,6 @@ namespace CFSG.Monster.B.GSide
 open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam
   CFSG.Monster.B.TwoA.Sp8
 
-theorem cV0_mem_center_vStab :
-    cV0 ∈ Subgroup.center (vStab cv0) := by
-  rw [center_vStab_cv0]
-  exact Subgroup.mem_zpowers _
-
 theorem cV0_mul_mem_centralizer
     (y : vStab cv0) : cV0 * y ∈ Subgroup.centralizer {y} :=
   Subgroup.mul_mem _ (cV0_mem_centralizer y) (mem_centralizer_singleton_self y)
@@ -27,7 +24,7 @@ theorem centralizer_cV0_mul
     Subgroup.centralizer {cV0 * y} = Subgroup.centralizer {y} := by
   ext x
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  have hc : x * cV0 = cV0 * x := Subgroup.mem_center_iff.1 cV0_mem_center_vStab x
+  have hc : x * cV0 = cV0 * x := Subgroup.mem_center_iff.1 cV0_mem_center_H x
   constructor
   · intro h
     refine mul_left_cancel (a := cV0) ?_
@@ -97,12 +94,6 @@ private theorem conj_mul_of_commute {c a b g : K} (hc : g * c = c * g) (h : g * 
   rw [← h, ← mul_assoc, hc]
   group
 
-private theorem mul_mul_cancel_of_mul_self {c y : K} (hc : c * c = 1) : c * (c * y) = y := by
-  rw [← mul_assoc, hc, one_mul]
-
-private theorem mul_self_of_orderOf_eq_two {r : K} (hr : orderOf r = 2) : r * r = 1 := by
-  rw [← sq, ← hr, pow_orderOf_eq_one]
-
 private theorem mul_self_of_mul_mul_self {c y : K} (hc : c * c = 1) (hcy : c * y = y * c)
     (h : c * y * (c * y) = 1) : y * y = 1 := by
   calc y * y = c * c * (y * y) := by rw [hc, one_mul]
@@ -126,7 +117,7 @@ theorem orderOf_of_mem_RA
 
 theorem commute_cV0
     (y : vStab cv0) : cV0 * y = y * cV0 :=
-  (Subgroup.mem_center_iff.1 cV0_mem_center_vStab y).symm
+  (Subgroup.mem_center_iff.1 cV0_mem_center_H y).symm
 
 theorem orderOf_of_mem_RA_or_RB
     {y : vStab cv0} (hy : y ∈ RA ∪ RB) : orderOf y = 2 := by
@@ -200,7 +191,7 @@ theorem pCoreComm_of_mem_RA
   obtain ⟨h, hh⟩ := isConj_iff.1 ((mem_RA_iff_isConj y).1 hy)
   have he : (centralizerConjEquiv h hh).symm ⟨cV0 * lamW0H, cV0_mul_mem_centralizer lamW0H⟩ =
       ⟨cV0 * y, cV0_mul_mem_centralizer y⟩ :=
-    Subtype.ext (conj_mul_of_commute (Subgroup.mem_center_iff.1 cV0_mem_center_vStab h) hh)
+    Subtype.ext (conj_mul_of_commute (Subgroup.mem_center_iff.1 cV0_mem_center_H h) hh)
   exact (commutator_pCore_eq_of_equiv (centralizerConjEquiv h hh).symm pCoreComm_lamW0H).trans
     (congrArg Subgroup.zpowers he)
 

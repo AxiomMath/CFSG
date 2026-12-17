@@ -20,6 +20,10 @@ public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Timmesfeld.Orders.ExceptionalTwisted
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
+import CFSG.Shared.RankThree.PartTwo.Sec15.Item1424StepsProofCore
 
 public section
 
@@ -46,163 +50,6 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.Assembly.LowTwoRank
 open CFSG.Open (ordA ordTwistedA ordBC ordG2 ordTrialityD4 ordSuzuki ordTwistedF4)
 
 open CFSG.RankThree.PartTwo.Sec8.Item8ModelProof
-
-private theorem exists_inducesKindPSL_of_inducesStdKind {G : Type} [Group G] [Finite G]
-    (L : Subgroup G) (x : G) (n : ℕ) (k : KFacts.AutKind) (hn : Even n) (hn3 : 3 ≤ n)
-    (hL : Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* projSL 3 (GaloisField 2 n)))
-    (hx : KFacts.InducesStdKind L x k) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ n ∧
-      KFacts.InducesKindPSL 3 K L x k := by
-  have hn2 : 2 ≤ n := by omega
-  obtain ⟨eL⟩ := hL
-  have hcardX : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = ordA 2 (2 ^ n) :=
-    (Nat.card_congr eL.toEquiv).trans (card_projSL_three_galois (by omega))
-  have hM : ∀ {M : Type} [Group M], (L ⧸ aschbacherSolvableCore 3 L ≃* M) →
-      Nat.card M = ordA 2 (2 ^ n) := fun e => (Nat.card_congr e.toEquiv).symm.trans hcardX
-  have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv_fwd (eL.trans (Sec4.projSLEquivProjectiveSL 3 _)).symm
-      (Sec21.Item223CensusResProof.center_projectiveSL_three _)
-  have hodd := not_oddCharStdModel_of_mulEquiv_projSL hn2 eL
-  have h3 : 3 ∣ 2 ^ n - 1 := three_dvd_two_pow_sub_one hn
-  cases hx with
-  | psl2 K h =>
-    obtain ⟨e, -⟩ := h
-    by_cases hK2 : ringChar K = 2
-    · obtain ⟨f, hf, hKf⟩ := exists_card_eq_two_pow hK2
-      have h1 := hM e
-      rw [card_psl_eq_ordA (by norm_num) hKf] at h1
-      rcases eq_of_ordA_eq_ordA_two (by norm_num) hf hn2 h1 with ⟨h, -⟩ | ⟨h, -⟩ <;> omega
-    · exact (hodd ⟨K, inferInstance, inferInstance, hK2, Or.inl ⟨e⟩⟩).elim
-  | psl m K hm h =>
-    obtain ⟨e, -⟩ := id h
-    by_cases hK2 : ringChar K = 2
-    · obtain ⟨f, hf, hKf⟩ := exists_card_eq_two_pow hK2
-      have h1 := hM e
-      rw [← Nat.card_congr (LinearCover.projectiveSpecialLinearEquivProjectiveSL m K).toEquiv,
-        card_psl_eq_ordA (by omega) hKf] at h1
-      rcases eq_of_ordA_eq_ordA_two (by omega) hf hn2 h1 with ⟨hm3, rfl⟩ | ⟨hm4, -, hn⟩
-      · obtain rfl : m = 3 := by omega
-        exact ⟨K, inferInstance, inferInstance, hKf, h⟩
-      · omega
-    · exact (hodd ⟨K, inferInstance, inferInstance, hK2, Or.inr (Or.inl ⟨m, hm, ⟨e⟩⟩)⟩).elim
-  | sl m K hm h =>
-    obtain ⟨e, -, -⟩ := h
-    by_cases hK2 : ringChar K = 2
-    · obtain ⟨f, hf, hKf⟩ := exists_card_eq_two_pow hK2
-      have hZ' : Subgroup.center (SpecialLinearGroup (Fin m) K) = ⊥ :=
-        center_eq_bot_of_mulEquiv_fwd e hZ
-      have hc1 : Nat.card (Subgroup.center (SpecialLinearGroup (Fin m) K)) = 1 := by
-        rw [hZ', Subgroup.card_bot]
-      have h1 := hM e
-      have h2 : Nat.card (SpecialLinearGroup (Fin m) K) =
-          Nat.card (ProjectiveSpecialLinearGroup (Fin m) K) := by
-        rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
-          (Subgroup.center (SpecialLinearGroup (Fin m) K)), hc1, mul_one]
-      rw [h2, card_psl_eq_ordA (by omega) hKf] at h1
-      rcases eq_of_ordA_eq_ordA_two (by omega) hf hn2 h1 with ⟨hm3, rfl⟩ | ⟨hm4, -, hn⟩
-      · obtain rfl : m = 3 := by omega
-        exact (Sec21.Item223CensusResProof.center_SL_three_ne_bot (by rw [hKf]; exact h3)
-          hZ').elim
-      · omega
-    · exact (hodd ⟨K, inferInstance, inferInstance, hK2,
-        Or.inr (Or.inr (Or.inl ⟨m, hm, ⟨e⟩⟩))⟩).elim
-  | @psu3 p f K _ hK hq h =>
-    obtain ⟨e, -⟩ := id h
-    by_cases hp : p = 2
-    · subst hp
-      have h1 := hM e
-      rw [card_unitaryPSU_three_eq hK] at h1
-      exact (CFSG.Timmesfeld.Orders.ordA_ne_ordTwistedA (by norm_num) (by omega) le_rfl
-        hK.one_le h1.symm).elim
-    · have := hK.finite
-      have : CharP K p := hK.charP
-      exact (hodd ⟨K, inferInstance, inferInstance, by rw [ringChar.eq K p]; exact hp,
-        Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨p, f, hK, Or.inl ⟨e⟩⟩))))⟩).elim
-  | @su3 p f K _ hK hq h =>
-    obtain ⟨e, -, -⟩ := h
-    by_cases hp : p = 2
-    · subst hp
-      have hZ' : Subgroup.center (unitarySU 2 f K 3) = ⊥ := center_eq_bot_of_mulEquiv_fwd e hZ
-      by_cases h3' : 3 ∣ 2 ^ f + 1
-      · obtain ⟨z, hz, hz1, -⟩ := exists_mem_center_statedSU_ne_one hK h3'
-        rw [hZ', Subgroup.mem_bot] at hz
-        exact (hz1 hz).elim
-      · have hsc : Nat.card (unitaryScalars hK 3) = 1 := by
-          rw [card_unitaryScalars hK (by norm_num)]
-          exact Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3')
-        have h1 := hM e
-        have h2 : Nat.card (unitarySU 2 f K 3) = ordTwistedA 2 (2 ^ f) := by
-          rw [← card_unitaryPSU_three_eq hK,
-            (unitaryScalars hK 3).card_eq_card_quotient_mul_card_subgroup, hsc, mul_one]
-        rw [h2] at h1
-        exact (CFSG.Timmesfeld.Orders.ordA_ne_ordTwistedA (by norm_num) (by omega) le_rfl
-          hK.one_le h1.symm).elim
-    · have := hK.finite
-      have : CharP K p := hK.charP
-      exact (hodd ⟨K, inferInstance, inferInstance, by rw [ringChar.eq K p]; exact hp,
-        Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨p, f, hK, Or.inr ⟨e⟩⟩))))⟩).elim
-  | psp r K hr h =>
-    obtain ⟨e, -⟩ := h
-    by_cases hK2 : ringChar K = 2
-    · have hr3 : 3 ≤ r := by
-        rcases hr with hr | ⟨-, hc⟩
-        · exact hr
-        · exact (hc hK2).elim
-      obtain ⟨f, hf, hKf⟩ := exists_card_eq_two_pow hK2
-      have : CharP K 2 := ringChar.of_eq hK2
-      have h1 := hM e
-      rw [card_statedProj_statedSp_eq_ordBC hf hKf] at h1
-      exact (ordBC_ne_ordA_two hr3 hf (by omega) h1).elim
-    · have hr2 : 2 ≤ r := by rcases hr with hr | ⟨rfl, -⟩ <;> omega
-      exact (hodd ⟨K, inferInstance, inferInstance, hK2,
-        Or.inr (Or.inr (Or.inr (Or.inl ⟨r, hr2, ⟨e⟩⟩)))⟩).elim
-  | psp4even F h =>
-    obtain ⟨e, -⟩ := h
-    obtain ⟨f, hf, hFf⟩ := exists_card_eq_two_pow (ringChar.eq F 2)
-    have h1 := hM e
-    rw [card_statedProj_statedSp_eq_ordBC hf hFf] at h1
-    exact (CFSG.Timmesfeld.Orders.ordA_ne_ordBC_two (by norm_num) (by omega) hf h1.symm).elim
-  | g2 K hK3 hK4 h =>
-    obtain ⟨e, -⟩ := h
-    by_cases hK2 : ringChar K = 2
-    · obtain ⟨f, hf, hKf⟩ := exists_card_eq_two_pow hK2
-      have h1 := hM e
-      rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hKf] at h1
-      exact (ordG2_ne_ordA_two hf (by omega) h1).elim
-    · exact (hodd ⟨K, inferInstance, inferInstance, hK2,
-        Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e⟩))))⟩).elim
-  | sz a K ha hK h =>
-    obtain ⟨e, -⟩ := h
-    have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-    have h1 := hM e
-    rw [Nat.card_congr
-        (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).toEquiv,
-      CFSG.RankThree.PartTwo.Census.card_suzukiMatrixGroup (by omega), suzuki_eq_ordSuzuki] at h1
-    exact (ordSuzuki_ne_ordA_two (by omega) (by omega) h1).elim
-  | triality f hf K hK σ hσ h =>
-    obtain ⟨e, -, -⟩ := h
-    have h1 := hM e
-    rw [CFSG.Timmesfeld.ExceptionalOrders.card_graphFixedRootGroup_D4_two hf hK σ.toRingHom
-      hσ] at h1
-    exact (ordTrialityD4_ne_ordA_two hf (by omega) h1).elim
-  | largeRee a ha K hK h =>
-    obtain ⟨e, -⟩ := h
-    have h1 := hM e
-    rw [(CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion
-      a K hK).1, ree_native_eq_ordTwistedF4 Nat.one_le_two_pow] at h1
-    exact (ordTwistedF4_ne_ordA_two (by omega) (by omega) h1).elim
-
-private theorem inducesKindPSL_galoisField {G : Type} [Group G] [Finite G] {L : Subgroup G}
-    {x : G} {n : ℕ} {k : KFacts.AutKind} (hn : Even n) (hn3 : 3 ≤ n)
-    (φ : L ⧸ aschbacherSolvableCore 3 L ≃* projSL 3 (GaloisField 2 n))
-    (hx : KFacts.InducesStdKind L x k) : KFacts.InducesKindPSL 3 (GaloisField 2 n) L x k := by
-  obtain ⟨K, _, _, hK, hkK⟩ := exists_inducesKindPSL_of_inducesStdKind L x n k hn hn3 ⟨φ⟩ hx
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-  have hcard : Fintype.card K = Fintype.card (GaloisField 2 n) := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
-      GaloisField.card 2 n (by omega)]
-  exact inducesKindPSL_of_ringEquiv (FiniteField.ringEquivOfCardEq hcard) 3 hkK
 
 end KindPSL
 
@@ -358,7 +205,7 @@ theorem not_inner_of_field_minus {Q : Type} [Group Q] [Finite Q] {Kg : Subgroup 
     exact MonoidHom.mem_range.mpr
       ⟨⟨y, hyU⟩, psuConj_eq_congr_of_inner e hx hU ⟨y, hyU⟩ hyinner⟩
   have hZ : Subgroup.center (Kg ⧸ aschbacherSolvableCore 3 Kg) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
+    center_eq_bot_congr E.symm (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
   have e₁ : Kg ⧸ aschbacherSolvableCore 3 Kg ≃* projSU 3 2 j :=
     E.trans (Sec4.projSUEquivUnitaryPSU 2 j hU).symm
   have hcard := (Nat.card_congr e₁.toEquiv).trans (KFacts.card_projSU_three_two hj1)
@@ -395,42 +242,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
   CFSG.RankThree.PartTwo.Sec15 CFSG.RankThree.LocalRank
 open CFSG.Assembly.RankThreeEven (projImage projSU projSL)
 
-
-theorem solvableCore_eq_bot {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
-    (hX : Sec4.IsoLThreePi X 2 (3 * n)) : aschbacherSolvableCore 3 X = ⊥ := by
-  have hs : IsSimpleGroup X := Proof1424Steps.isSimpleGroup_of_isoLThreePi_two (by omega) hX
-  have h9 : 9 ∣ Nat.card X :=
-    Proof155w2.nine_dvd_card_of_isLThreePi ⟨2, 3 * n, ⟨Nat.prime_two⟩, by omega, hX⟩
-  rcases (aschbacherSolvableCore_normal 3 X).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have h3 := (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).2.2.1
-    rw [h, Subgroup.card_top] at h3
-    exact h3 (dvd_trans (by norm_num) h9)
-
-theorem even_of_two_pow_mod_three_eq_one {j : ℕ} (h : 2 ^ j % 3 = 1) : Even j := by
-  by_contra hodd
-  rw [Nat.not_even_iff_odd] at hodd
-  obtain ⟨m, rfl⟩ := hodd
-  have h4 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]; norm_num
-  have h5 : 2 ^ (2 * m + 1) = 4 ^ m * 2 := by
-    rw [pow_succ, pow_mul]; norm_num
-  have : 2 ^ (2 * m + 1) % 3 = 2 := by
-    rw [h5, Nat.mul_mod, h4]
-  rw [this] at h; exact absurd h (by norm_num)
-
-theorem odd_of_two_pow_mod_three_eq_two {j : ℕ} (h : 2 ^ j % 3 = 2) : Odd j := by
-  by_contra hev
-  rw [Nat.not_odd_iff_even] at hev
-  obtain ⟨m, rfl⟩ := hev
-  have h4 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]; norm_num
-  have : 2 ^ (m + m) % 3 = 1 := by
-    rw [← two_mul, pow_mul]
-    norm_num
-    exact h4
-  rw [this] at h; exact absurd h (by norm_num)
 
 theorem hmodel_of_field {Q : Type} [Group Q] [Finite Q] {Kg : Subgroup Q} {x : Q}
     (hx : x ∈ Subgroup.normalizer (Kg : Set Q)) {π : Bool} {q : ℕ} {K : Type} [Field K]
@@ -469,7 +280,7 @@ theorem exists_fieldAct_model {Q : Type} [Group Q] [Finite Q] {Kg : Subgroup Q} 
                 Matrix.ProjGenLinGroup (Fin 3) K) =
                 Matrix.ProjGenLinGroup.mk (g * frobGL σ s * g⁻¹) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hθ := solvableCore_eq_bot hn hiso
+  have hθ := Liebeck159.aschbacherSolvableCore_eq_bot_of_isoLThreePi_two hn hiso
   have h3n : 3 ≤ 3 * n := by omega
   have hxN : (⟨x, hx⟩ : Subgroup.normalizer (Kg : Set Q)) ^ 3 = 1 := Subtype.ext hx3
   have hq2 : 2 < 2 ^ (3 * n) :=
@@ -485,7 +296,7 @@ theorem exists_fieldAct_model {Q : Type} [Group Q] [Finite Q] {Kg : Subgroup Q} 
     · exact absurd hin (CFSG.RankThree.PartTwo.Sec15.F153L3K.FusExclP.not_inner_of_field_plus hev h3n hθ e hx hx3 hkind)
     · exact ⟨e, f₀, hf, σ, hσ, g, hg, hmodel_of_field hx e hfld⟩
   ·
-    have hodd : Odd (3 * n) := odd_of_two_pow_mod_three_eq_two hq3
+    have hodd : Odd (3 * n) := odd_of_two_pow_mod_three hq3
     have hK := Sec13.piField_galoisField_two 2 (3 * n) (by omega)
     refine ⟨false, GaloisField 2 (2 * (3 * n)), inferInstance, hK, hq3, ?_⟩
     set e : ↥Kg ≃* projImage (slPi false 3 (2 ^ (3 * n)) (GaloisField 2 (2 * (3 * n)))) :=

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentAut
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentFrattiniTriv
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentKpIrred
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.AGLEmbedding CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_pow_mul_eq {L : Subgroup G} {l o : G} (hl : l ∈ L)
-    (ho : o ∈ Subgroup.normalizer (L : Set G)) (m : ℕ) :
-    ∃ l' ∈ L, (l * o) ^ m = l' * o ^ m := by
-  induction m with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    have hc : o ^ m * l * (o ^ m)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ho m) l).mp hl
-    refine ⟨l' * (o ^ m * l * (o ^ m)⁻¹), L.mul_mem hl' hc, ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
 
 section Generic
 
@@ -51,7 +38,7 @@ theorem mem_core_of_mem_inf (hZ : Subgroup.center ↥K = ⊥) {c : C}
     rwa [C.subtype_injective he] at hc'
   have h1 := MonoidHom.mem_ker.mp ((mem_d1PlusCore_iff_mem_ker c).mp hcX)
   rw [RankOneSylow.act_eq_conj hcK'] at h1
-  have h2 := conj_injective_of_center hZ (h1.trans (map_one _).symm)
+  have h2 := conj_inj_of_center_bot hZ (h1.trans (map_one _).symm)
   exact (QuotientGroup.eq_one_iff c).mp (congrArg Subtype.val h2)
 
 omit [Finite G] [Fact (Nat.Prime p)] in
@@ -107,11 +94,11 @@ theorem comm_mem_of_mem_hyp111Pre (hZ : Subgroup.center ↥K = ⊥) {L M : Subgr
   have hcard : Nat.Coprime (Nat.card Ob) p := by
     rw [hOb, Subgroup.card_map_of_injective C.subtype_injective]
     exact (primeComplementCore_coprime p).symm
-  obtain ⟨l', hl', hpow⟩ := exists_pow_mul_eq hlL (hLM hoM) (Nat.card Ob)
+  obtain ⟨l', hl', hpow⟩ := exists_pow_eq_mul hlL (hLM hoM) (Nat.card Ob)
   have hoc : o ^ Nat.card Ob = 1 := by
     have := pow_card_eq_one' (G := ↥Ob) (x := ⟨o, hoO⟩)
     exact congrArg Subtype.val this
-  refine mem_of_pow_mem_of_coprime' (Nat.Coprime.pow_right e hcard) ?_ ?_
+  refine mem_of_pow_mem_of_pow_mem (Nat.Coprime.pow_right e hcard) ?_ ?_
   · rw [hpow, hoc, mul_one]
     exact hl'
   · rw [hze]

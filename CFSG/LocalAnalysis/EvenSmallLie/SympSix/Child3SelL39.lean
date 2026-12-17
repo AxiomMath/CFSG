@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Model
+import Certificates.Kernel.LocalComp.L39K
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -10,7 +12,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 open CFSG.LieType.Multipliers.U43 CFSG.ComponentClassification.J2Cover
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
-open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf chain_word_mem getElem!_rawInvs')
+open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf chain_word_mem)
 
 theorem index_sylowT : (sylowT.subgroupOf autT).index = 331695 := by
   have h := (sylowT.subgroupOf autT).card_mul_index
@@ -23,12 +25,10 @@ theorem exists_conj_sylowT :
   exists_conj_mem_of_index sylowT_le_autT (k := 9) (by rw [card_sylowT]; norm_num)
     (by rw [index_sylowT]; decide)
 
-theorem repWords_length : repWords.length = 11 := rfl
-
 theorem wit_ok :
     repWords.all (lettersOK sylowS.size) = true ∧ witWords.all (lettersOK tS.size) = true ∧
       ∀ j < 11, witOK 182 (repArrs.getD j #[]) (tW (witWords.getD j [])) = true := by
-  have h := wit_check
+  have h := CertificateChecks.KernelLC.L39.witC
   simp only [witCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact ⟨List.all_eq_true.2 h.1.1.1.1, List.all_eq_true.2 h.1.1.1.2, h.2⟩
 
@@ -46,8 +46,8 @@ theorem letters_of_all {k : ℕ} {L : List (List ℤ)} (h : L.all (lettersOK k) 
 
 theorem repArrs_getD {j : ℕ} (hj : j < 11) :
     repArrs.getD j #[] = sylowW (repWords.getD j []) := by
-  rw [repArrs, List.getD_eq_getElem _ _ (by simpa [repWords_length] using hj), List.getElem_map,
-    ← List.getD_eq_getElem _ [] (by rw [repWords_length]; exact hj)]
+  rw [repArrs, List.getD_eq_getElem _ _ (by simpa [CertificateChecks.KernelLC.L39.repWords_length] using hj), List.getElem_map,
+    ← List.getD_eq_getElem _ [] (by rw [CertificateChecks.KernelLC.L39.repWords_length]; exact hj)]
 
 theorem repPerm_spec {j : ℕ} (hj : j < 11) :
     Rep 182 (repArrs.getD j #[]) (repPerm j) ∧ repPerm j ∈ sylowT := by
@@ -70,7 +70,7 @@ theorem sylowGens_rep {l : ℕ} (hl : l < 4) :
       Rep 182 (invCand 182 sylowGens[l]!) (permOfArr 182 sylowGens[l]!)⁻¹ ∧
       permOfArr 182 sylowGens[l]! ∈ sylowT := by
   have h := sylowS_spec l (by rw [sylowS_size]; omega)
-  rw [getElem!_rawInvs' (by rw [sylowS_size]; omega), sylowS_getElem! hl] at h
+  rw [KS.Raw.Orb.rawInvs_get (by rw [sylowS_size]; omega), sylowS_getElem! hl] at h
   exact h
 
 theorem sylowGensT_getElem! {l : ℕ} (hl : l < 4) :
@@ -86,7 +86,7 @@ theorem sylowGensInvT_getElem! {l : ℕ} (hl : l < 4) :
 theorem reps_ok :
     repsOK 182 sylowGensT sylowGensInvT invList (repArrs.map (arrTable 182)) 100 = true ∧
       (repArrs.all fun r => ordTest 182 2 (arrTable 182 r)) = true := by
-  have h := reps_check
+  have h := CertificateChecks.KernelLC.L39.repsC
   simp only [repsCheck, Bool.and_eq_true] at h
   exact h
 
@@ -99,7 +99,7 @@ theorem orderOf_repPerm {j : ℕ} (hj : j < 11) :
     orderOf (repPerm j) = 2 := by
   have hn : (182 : ℕ) < 2 ^ 32 := by norm_num
   have h := List.all_eq_true.1 reps_ok.2 (repArrs.getD j #[]) (by
-    rw [List.getD_eq_getElem _ _ (by simpa [repArrs, repWords_length] using hj)]
+    rw [List.getD_eq_getElem _ _ (by simpa [repArrs, CertificateChecks.KernelLC.L39.repWords_length] using hj)]
     exact List.getElem_mem _)
   exact (ordTest_iff perm_faithful (rep_arrTable hn (repPerm_spec hj).1) (by norm_num)).1 h
 
@@ -111,7 +111,7 @@ theorem exists_rep_of_involution
   set reps := (List.range 11).map repPerm with hreps_def
   have hmap : reps.map CFSG.Sporadic.Schreier.toTable = repArrs.map (arrTable 182) := by
     rw [hreps_def, List.map_map]
-    apply List.ext_getElem (by simp [repArrs, repWords_length])
+    apply List.ext_getElem (by simp [repArrs, CertificateChecks.KernelLC.L39.repWords_length])
     intro k h1 h2
     simp only [List.length_map, List.length_range] at h1
     rw [List.getElem_map, List.getElem_map, List.getElem_range, Function.comp_apply,

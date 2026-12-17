@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Hall
 public import CFSG.Walter.ReeOrder.WardLocal.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -69,7 +70,7 @@ theorem normalizer_eq_of_sylow {M : Subgroup G} {p : ℕ} [Fact p.Prime]
   have hx₀1' : x₀ ≠ 1 := fun h => hx₀1 (Subtype.ext h)
   apply le_antisymm
   · intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     have hgx : g * x₀ * g⁻¹ ∈ (Q : Subgroup G) := (Subgroup.mem_normalizer_iff.mp hg x₀).mp hx₀
     have hgx1 : g * x₀ * g⁻¹ ≠ 1 := fun h => hx₀1' (by
@@ -81,7 +82,7 @@ theorem normalizer_eq_of_sylow {M : Subgroup G} {p : ℕ} [Fact p.Prime]
       _ = g * (x₀ * y) * g⁻¹ := by rw [hyx]
       _ = g * x₀ * g⁻¹ * (g * y * g⁻¹) := by group
   · intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     have hgy : g * y * g⁻¹ ∈ M := (Subgroup.mem_normalizer_iff.mp hg y).mp (hQM hy)
     have hyp : IsPGroup p (Subgroup.zpowers (g * y * g⁻¹)) := by
@@ -91,7 +92,7 @@ theorem normalizer_eq_of_sylow {M : Subgroup G} {p : ℕ} [Fact p.Prime]
       rw [Nat.card_zpowers, show g * y * g⁻¹ = MulAut.conj g y from rfl, MulEquiv.orderOf_eq, hn]
     have hle : Subgroup.zpowers (g * y * g⁻¹) ≤ Subgroup.normalizer ((Q : Subgroup G) : Set G) := by
       rw [Subgroup.zpowers_le]
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro z hz
       rw [hcomm _ hgy z (hQM hz), mul_inv_cancel_right]
       exact hz

@@ -32,8 +32,8 @@ theorem l34PumpUp_local {X : Type} [Group X] [Finite X] {α β γ : X} (hα : or
     GSUnbalancingTriple γ α K ∧ IsL34Unitary K α ∧ HarrisLit.EndB.IsL34Field K β ∧
       Nat.card (zStarIn K) = 16 * Nat.card (oddIn K) ∧ p = 7 ∧ n = 1 ∧
       ∃ ρ ∈ K, ρ * β = β * ρ ∧ ρ ∈ zStarIn K ∧ ρ * ρ = γ ∧ α⁻¹ * ρ * α * ρ ∈ oddIn K := by
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hKγ hK
-  have hSperf : ⁅S, S⁆ = S := UnbalancedCorr.commutator_eq_of_isPComponent hSβγ hS
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKγ hK
+  have hSperf : ⁅S, S⁆ = S := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hSβγ hS
   have htri : GSUnbalancingTriple γ α K := gsUnbalancingTriple_of_actsProperly hα hγ hαγ hKγ hK
     hSK hEα (hEβγ.trans inf_le_right) hprop
   have hunit : IsL34Unitary K α := l34UnbalancingUnitaryStep X γ α K htri hL

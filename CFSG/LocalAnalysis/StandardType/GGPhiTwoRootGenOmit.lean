@@ -21,13 +21,6 @@ theorem eq_or_eq_neg_of_excRefl_eq_excRefl
     ExcSplitRootGen.excRefl_eq_self_iff hp2 hα t]
   exact ht
 
-private theorem map_conj_le_of_le_of_mem {G : Type} [Group G] {M S : Subgroup G} {n : G}
-    (hn : n ∈ M) (hS : S ≤ M) : S.map (MulAut.conj n).toMonoidHom ≤ M := by
-  rintro y ⟨x, hx, rfl⟩
-  show MulAut.conj n x ∈ M
-  rw [MulAut.conj_apply]
-  exact M.mul_mem (M.mul_mem hn (hS hx)) (M.inv_mem hn)
-
 theorem iSup_excRefl_ne_eq_top
     {τ : Tag} {p : ℕ} {G : Type} [Group G] (J : (Fin τ.rank → ℤ) → Subgroup G)
     (hweyl : ∀ ε, IsRoot τ ε → ∃ n ∈ J ε, ∀ γ, IsRoot τ γ →
@@ -73,7 +66,7 @@ theorem iSup_excRefl_ne_eq_top
       have hmap : (J (rootReflection ε • γ.1)).map (MulAut.conj n).toMonoidHom = J γ.1 := by
         rw [hconj (rootReflection ε • γ.1) hγ'root, hfix]
       calc J γ.1 = (J (rootReflection ε • γ.1)).map (MulAut.conj n).toMonoidHom := hmap.symm
-        _ ≤ M' := map_conj_le_of_le_of_mem (hJε hn) hJγ'
+        _ ≤ M' := covtwob_map_conj_le (hJε hn) hJγ'
     · change J γ.1 ≤ ⨆ (i : {γ : Fin τ.rank → ℤ // IsRoot τ γ})
         (_ : ExcSplitRootGen.excRefl (p := p) i.1 ≠ ExcSplitRootGen.excRefl δ.1), J i.1
       exact le_iSup₂_of_le (a := J γ.1) ⟨γ.1, γ.2⟩ hγδ le_rfl

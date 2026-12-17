@@ -1,20 +1,14 @@
 module
 
 public import CFSG.Quasithin.H13.VolIAltCoverSevenCosets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
 namespace CFSG.Quasithin.H13.VolI
 
 open CFSG.Quasithin CFSG.Quasithin.G6 Subgroup Equiv
-
-theorem card_sup_le_mul {W : Type*} [CommGroup W] [Finite W] (A B : Subgroup W) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have hN : A ≤ normalizer (B : Set W) := by
-    rw [normalizer_eq_top]
-    exact le_top
-  rw [← card_sup_mul_card_inf hN]
-  exact Nat.le_mul_of_pos_right _ Nat.card_pos
 
 theorem card_dnQuot_seven : Nat.card (DnQuot 7) = 64 := by
   have hker : zpowers (allOnes 7) ⊓ coreMod 7 = ⊥ := by
@@ -51,13 +45,13 @@ theorem altNaturalCoverSeven_holds : ∀ (W : Type) [CommGroup W] [Finite W], (�
       group
     rw [e]
     exact mul_mem (ha _) (hb w)
-  have h₁ : P a7c012 := fun w => mem_sup_left (mem_sup_left ⟨w, rfl⟩)
-  have h₂ : P a7c234 := fun w => mem_sup_left (mem_sup_right ⟨w, rfl⟩)
-  have h₃ : P a7c456 := fun w => mem_sup_right ⟨w, rfl⟩
+  have h₁ : P a7c012 := fun w => Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨w, rfl⟩)
+  have h₂ : P a7c234 := fun w => Subgroup.mem_sup_left (Subgroup.mem_sup_right ⟨w, rfl⟩)
+  have h₃ : P a7c456 := fun w => Subgroup.mem_sup_right ⟨w, rfl⟩
   have hA5 : ∀ σ : ↥(alternatingGroup (Fin 7)), (σ : Perm (Fin 7)) 5 = 5 →
       (σ : Perm (Fin 7)) 6 = 6 → P σ := by
     intro σ h5 h6 w
-    exact mem_sup_left (comm_mem_sup_of_isWord6 ((alt7_words σ h5 h6).map ρ) w)
+    exact Subgroup.mem_sup_left (comm_mem_sup_of_isWord6 ((alt7_words σ h5 h6).map ρ) w)
   have hs : P a7s := hmul _ _ (hmul _ _ h₃ h₂) (hmul _ _ h₃ h₃)
   have hA6 : ∀ σ : ↥(alternatingGroup (Fin 7)), (σ : Perm (Fin 7)) 6 = 6 → P σ := by
     intro σ h6
@@ -106,10 +100,10 @@ theorem altNaturalCoverSeven_holds : ∀ (W : Type) [CommGroup W] [Finite W], (�
     calc Nat.card W = Nat.card (⊤ : Subgroup W) := card_top.symm
       _ ≤ Nat.card M := card_le_of_le hle
       _ ≤ Nat.card ↥((commMap (ρ a7c012)).range ⊔ (commMap (ρ a7c234)).range) *
-          Nat.card (commMap (ρ a7c456)).range := card_sup_le_mul _ _
+          Nat.card (commMap (ρ a7c456)).range := card_sup_le _ _
       _ ≤ (Nat.card (commMap (ρ a7c012)).range * Nat.card (commMap (ρ a7c234)).range) *
           Nat.card (commMap (ρ a7c456)).range :=
-          Nat.mul_le_mul_right _ (card_sup_le_mul _ _)
+          Nat.mul_le_mul_right _ (card_sup_le _ _)
       _ ≤ (4 * 4) * 4 := Nat.mul_le_mul (Nat.mul_le_mul c₁ c₂) c₃
   have hbij : Function.Bijective β :=
     hβs.bijective_of_nat_card_le (by rw [card_top]; exact hV.trans card_dnQuot_seven.symm.le)

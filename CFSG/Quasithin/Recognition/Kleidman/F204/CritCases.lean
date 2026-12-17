@@ -87,7 +87,7 @@ theorem config :
 theorem le_Qv_of_ZFaithful {δ : Geo H M} (hf : ZFaithful δ) {U : Subgroup G}
     (hU : U ≤ stab δ) (hU2 : IsPGroup 2 U) (hc : U ≤ Subgroup.centralizer (Zv δ : Set G)) :
     U ≤ Qv δ := by
-  obtain ⟨T, hT, hUT⟩ := F1.exists_isSylowTwoOf_ge hU hU2
+  obtain ⟨T, hT, hUT⟩ := Loc442Q.exists_sylowTwo_ge hU hU2
   rw [← hf T hT]
   exact le_inf hUT hc
 
@@ -113,7 +113,7 @@ theorem caseII (hdich : ∀ δ : Geo H M, ZCentral δ ∨ ZFaithful δ) {α β �
     Subgroup.centralizer_le h ((hA.Zv_le_centerOf_Qv α hx).2)
   have hcen : ZCentral α' := by
     refine (hdich α').resolve_right fun hf => hc.not_le ?_
-    exact hA.le_Qv_of_ZFaithful hf hle (F7.isPGroup_of_isElemAbelian (hA.isElemAbelian_Zv α))
+    exact hA.le_Qv_of_ZFaithful hf hle (G92.isPGroup_two_of_elem (hA.isElemAbelian_Zv α))
       hcomm
   have hne : vtype α ≠ vtype α' := fun hv =>
     hnα (ZCentral_of_vtype_eq hv.symm hcen)

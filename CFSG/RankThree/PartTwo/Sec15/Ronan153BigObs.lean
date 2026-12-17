@@ -81,7 +81,7 @@ theorem pCoreOf_sup_le_of_obsAt
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) := hY.prop.1.1.2
   have hAS : A ≤ Subgroup.normalizer (S : Set G) := hS.prop.1.1.1.2.2
   have hAT : A ≤ Subgroup.normalizer (T : Set G) :=
-    (Sec14.le_normalizer_sup hAY hAS).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAY hAS).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hS2 : IsPGroup 2 S := isPGroup_of_mem_scriptQPi Nat.prime_two hS.prop
   have hST : S ≤ Subgroup.normalizer (T : Set G) :=
@@ -90,7 +90,7 @@ theorem pCoreOf_sup_le_of_obsAt
   have hTS2 : IsPGroup 2 ↥(S ⊔ T) := IsPGroup.to_sup_of_normal_right' hS2 hT2 hST
   have hP2 : IsPGroup 2 ↥((T ⊔ S) ⊓ Y) := hTS2.to_le (by rw [sup_comm]; exact inf_le_left)
   have hAP : A ≤ Subgroup.normalizer (((T ⊔ S) ⊓ Y : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (Sec14.le_normalizer_sup hAT hAS) hAY
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAT hAS) hAY
   exact ThmD.mem_scriptQ_of_two_subgroup' hbot h148 h142c h143 h146
     (ThmC.pCoreOf_mem_scriptQ_of_scriptY0 ThmC.kFactM2_of_certificates h148 h142c h146 h1444
       hbot)

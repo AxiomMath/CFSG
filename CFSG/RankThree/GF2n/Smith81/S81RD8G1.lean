@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81A5KerRho
 public import CFSG.RankThree.GF2n.Smith81.S81RDot
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 open Matrix
 
@@ -42,10 +44,10 @@ theorem transvec_cases_of_rho_pow_four [CharP K 2] {x y : GL (Fin 6) K} {a f b g
   obtain ⟨hα, hβ⟩ := not_or.mp hne
   have hXv : ∀ v : Fin 6 → K, (x : Matrix (Fin 6) (Fin 6) K) *ᵥ v = v + (f ⬝ᵥ v) • a := by
     intro v
-    rw [hx, one_add_vecMulVec_mulVec]
+    rw [hx, transv_mulVec]
   have hYv : ∀ v : Fin 6 → K, (y : Matrix (Fin 6) (Fin 6) K) *ᵥ v = v + (g ⬝ᵥ v) • b := by
     intro v
-    rw [hy, one_add_vecMulVec_mulVec]
+    rw [hy, transv_mulVec]
   have hPz : ∀ z : Fin 6 → K,
       ((x : Matrix (Fin 6) (Fin 6) K) * (y : Matrix (Fin 6) (Fin 6) K)) *ᵥ z
         = z + (f ⬝ᵥ z + (g ⬝ᵥ z) * (f ⬝ᵥ b)) • a + (g ⬝ᵥ z) • b := by

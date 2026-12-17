@@ -12,8 +12,8 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.U
 open CFSG.ComponentClassification.Burgoyne.C (uBlockProjEquiv subsingleton_statedSU_of_le_one
-  statedSUCongr uBlock_mono isSolvable_SL_two_of_card_three commutator_le_uBlock_sup
-  isSubnormal_map_mk le_map_commutator_of_perfect_mk)
+  statedSUCongr uBlock_mono commutator_le_uBlock_sup isSubnormal_map_mk
+  le_map_commutator_of_perfect_mk)
 open CFSG.ComponentClassification.Burgoyne.PSL (signMat compInd)
 open CFSG.ComponentClassification.CatLeafProof.EndOddCore
 open scoped MatrixGroups commutatorElement
@@ -27,7 +27,7 @@ theorem false_of_config_psu (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2) (hn : 
     (h : Config x L D) : False := by
   have : Fact p.Prime := ⟨hu.prime⟩
   have := hu.charP
-  have h2 := two_ne_zero_of_unitary hu hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   obtain ⟨F, _, _, hF, ⟨e₂⟩⟩ := Burgoyne.C.exists_statedSU_two_equiv hu
   obtain ⟨A, rfl⟩ := projH_surjective x
   set Am := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hAm

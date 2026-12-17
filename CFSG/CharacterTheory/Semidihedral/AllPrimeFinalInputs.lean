@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.AllPrimeSetting
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalInputs
 import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts.Frontier
 public import CFSG.LocalAnalysis.ABGTheoremB.SettingAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -267,23 +269,6 @@ section Data
 
 variable {G : Type} [Group G] [Finite G] {σ : Setting G} {ρ : ℕ}
 
-omit [Finite G] in
-private theorem fi_conjSub_one (X : Subgroup G) : conjSub 1 X = X := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using hx
-  · intro hy
-    exact ⟨y, hy, by simp⟩
-
-private theorem fi_J_inf_eq_bot (Δ : Data σ ρ) (hδ : σ.DeltaEpsMinus) : Δ.J ⊓ σ.ON = ⊥ := by
-  refine Δ.J_inf.resolve_right ?_
-  rintro ⟨h9, hh, -⟩
-  rcases hδ with ⟨-, h3⟩ | ⟨hh', -⟩
-  · rw [h9] at h3
-    exact absurd h3 (by decide)
-  · exact hh' hh
-
 private theorem fi_inf_C_eq_bot (Δ : Data σ ρ) {P : Subgroup G} (hPJ : P ≤ Δ.J)
     (hPp : IsPGroup ρ P) : P ⊓ σ.C = ⊥ := by
   have : Fact ρ.Prime := ⟨Δ.prime⟩
@@ -358,16 +343,6 @@ private theorem abg_II_4_10_iii_of_model (Δ : Data σ ρ)
 
 end Data
 
-private theorem fi_charP {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hcard : Nat.card F = p ^ f) : CharP F p := by
-  have : Fact p.Prime := ⟨hp⟩
-  let : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-
-private theorem fi_seven_le {p f : ℕ} (hpodd : Odd p) (hq : 5 < p ^ f) : 7 ≤ p ^ f := by
-  obtain ⟨k, hk⟩ := hpodd.pow (n := f)
-  omega
-
 theorem frontier_abg_II_4_4 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hGnonab : ∃ a b : G, a * b ≠ b * a)
     (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 G) (fS : SemidihedralGroup n ≃* (S : Subgroup G))
@@ -386,8 +361,8 @@ theorem frontier_abg_II_4_4 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have hp2 : p ≠ 2 := by
     rintro rfl
     exact absurd hpodd (by decide)
-  have := fi_charP hp hcard
-  exact abg_II_4_4_of_model Δ hφ rfl hcard hp hp2 (hcard ▸ fi_seven_le hpodd hq) ha hA
+  have := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
+  exact abg_II_4_4_of_model Δ hφ rfl hcard hp hp2 (hcard ▸ qdti_seven_le hpodd hq) ha hA
 
 theorem frontier_abg_II_4_10_iii {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hGnonab : ∃ a b : G, a * b ≠ b * a)
@@ -407,6 +382,6 @@ theorem frontier_abg_II_4_10_iii {G : Type} [Group G] [Finite G] [IsSimpleGroup 
   have hp2 : p ≠ 2 := by
     rintro rfl
     exact absurd hpodd (by decide)
-  exact abg_II_4_10_iii_of_model Δ hφ rfl hcard hp hp2 (hcard ▸ fi_seven_le hpodd hq) ha
+  exact abg_II_4_10_iii_of_model Δ hφ rfl hcard hp hp2 (hcard ▸ qdti_seven_le hpodd hq) ha
 
 end CFSG.Semidihedral.AllPrime

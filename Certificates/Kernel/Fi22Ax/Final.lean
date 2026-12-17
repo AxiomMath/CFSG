@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.Spor.DistinctSound
 public import CFSG.Certificates.Kernel.Misc.PairCountSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.Sporadic.Fi22.G3147
 
 public section
 
@@ -17,8 +18,6 @@ namespace CertificateChecks.KernelFi22Ax
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.Co2Shape
 open CFSG.Monster.B.Co2.Native CFSG.Sporadic.FischerOddCore CFSG.EvenSporadicStandard.TwoFi22.DS81
 open CertificateChecks.KernelSpor
-
-theorem idK3510 : idK 3510 12 (mask 12) = true := by quickRfl
 
 theorem cnId : cn (pidn 3510 12) = true := by quickRfl
 
@@ -46,7 +45,7 @@ theorem letter_eq {l : Nat × Bool} (hl : l.1 < 10) :
 
 theorem word_eq : ∀ w : List (Nat × Bool), (∀ l ∈ w, l.1 < 10) →
     axWordTab G Ginv w = unpack 3510 12 (axWordK w) ∧ cn (axWordK w) = true
-  | [], _ => ⟨(idK_sound idK3510).symm, cnId⟩
+  | [], _ => ⟨(idK_sound Fi22G.idOK).symm, cnId⟩
   | l :: w, h => by
     obtain ⟨ih1, ih2⟩ := word_eq w fun l' hl' => h l' (List.mem_cons_of_mem _ hl')
     obtain ⟨hl1, hl2⟩ := letter_eq hG hGi (h l List.mem_cons_self)
@@ -87,7 +86,7 @@ theorem phi_eq (m : Nat) : ∀ l : List Nat, (∀ i ∈ l, i < 10) →
     l.foldr (fun i P => if m.testBit i then compA 3510 B[i]! P else P) (idA 3510) =
       unpack 3510 12 (l.foldr (fun i P => if m.testBit i then pc (BT i) P else P) (pidn 3510 12)) ∧
     cn (l.foldr (fun i P => if m.testBit i then pc (BT i) P else P) (pidn 3510 12)) = true
-  | [], _ => ⟨(idK_sound idK3510).symm, cnId⟩
+  | [], _ => ⟨(idK_sound Fi22G.idOK).symm, cnId⟩
   | i :: l, h => by
     obtain ⟨ih1, ih2⟩ := phi_eq m l fun j hj => h j (List.mem_cons_of_mem _ hj)
     obtain ⟨hb1, hb2⟩ := hB i (h i List.mem_cons_self)
@@ -115,7 +114,7 @@ theorem phiTab_eq (m : Nat) : axPhiTab B m = unpack 3510 12 (axPhiK m) ∧ cn (a
   phi_eq hB m (List.range 10) fun _ hi => List.mem_range.1 hi
 
 theorem phiTab_zero (m : Nat) : (axPhiTab B m)[0]! = axImgK m := by
-  rw [(phiTab_eq hB m).1, CFSG.KC.Misc.PairCount.unpack_get (by norm_num)]
+  rw [(phiTab_eq hB m).1, SporSch.unpack_getT (by norm_num)]
   exact img_eq m (List.range 10)
 
 end Phi
@@ -142,7 +141,7 @@ theorem check_ok {G Ginv : Array (Array Nat)} (hGs : G.size = 10) (hGis : Ginv.s
     exact (invEqK_sound (Fi22E2067.perm3510 (by omega))).2
   · intro i hi
     obtain ⟨h1, h2⟩ := hB i hi
-    rw [h1, unpack_pc h2 h2, ← idK_sound idK3510, eqA_unpack (cn_pc h2 h2) cnId]
+    rw [h1, unpack_pc h2 h2, ← idK_sound Fi22G.idOK, eqA_unpack (cn_pc h2 h2) cnId]
     exact allN_spec sqOK i hi
   · intro i hi j hj
     obtain ⟨h1, h2⟩ := hB i hi

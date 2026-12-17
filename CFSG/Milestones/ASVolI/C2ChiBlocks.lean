@@ -7,26 +7,14 @@ public import CFSG.Quasithin.MS93.MResOrd
 public import CFSG.Quasithin.Background.SmithC27Holds
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Open
-
-theorem burnsideC2h_normalizer_le_normalizer_normalizer {G : Type} [Group G] (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer ((Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ x ∈ Subgroup.normalizer (S : Set G),
-      g * x * g⁻¹ ∈ Subgroup.normalizer (S : Set G) := fun g hg x hx =>
-    (Subgroup.normalizer (S : Set G)).mul_mem
-      ((Subgroup.normalizer (S : Set G)).mul_mem hg hx) ((Subgroup.normalizer (S : Set G)).inv_mem hg)
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ ((Subgroup.normalizer (S : Set G)).inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits in
 theorem burnsideC2h_asc24Two (G : Type) [Group G] [Finite G]
@@ -37,12 +25,12 @@ theorem burnsideC2h_asc24Two (G : Type) [Group G] [Finite G]
   intro H R M L hyp hL hLc hLq
   by_cases hRN : R ≤ Subgroup.normalizer (L : Set G)
   · exact Or.inr hRN
-  obtain ⟨ρ, hρR, hρN⟩ := IsConcreteLE.not_le_iff_exists.mp hRN
+  obtain ⟨ρ, hρR, hρN⟩ := not_le_iff_exists_mem_notMem.mp hRN
   have hR := hyp.radical
   have hRH : R ≤ H := hR.1
   have hLH : L ≤ H := le_of_mem_cComp hL
   have hR2 : IsPGroup 2 ↥R := hR.isPGroup
-  obtain ⟨T, hT, hRT⟩ := EscapingLocal.exists_isSylowTwoOf_ge hRH hR2
+  obtain ⟨T, hT, hRT⟩ := Loc442Q.exists_sylowTwo_ge hRH hR2
   obtain ⟨hHT, hcase⟩ := a3Orbits_of_a37_a38 (G := G) hA37 hA38 H T L hyp.sqtk hT hL
   rcases hcase with hTN | ⟨t, -, -, hTL, -, -, -⟩
   · exact absurd (hTN ρ (hRT hρR)) hρN
@@ -185,7 +173,7 @@ theorem burnsideC2h_three_of_caseII_six (hC132 : burnsideC2h_C132At R K) (h : Hy
   have hr : IsRankTwoLie2Derived
       ((↥K ⧸ CFSG.pCore 2 ↥K) ⧸ Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (IsAlt.of_mulEquiv (e₀.trans (quotCenterCongr e)).symm isAlt_alternatingGroup_six)))))
+      (Quasithin.isAlt_congr (e₀.trans (quotCenterCongr e)).symm isAlt_alternatingGroup_six)))))
   have hMS := isMSPair_of h hr (exists_sylow_le_normalizer_of_star hs hT' hT'R)
   have hb := blocks_of_alt6 h hs e (hC132 hMS h.mem_cComp_sup h.coe_sup)
   have hP := isParabolic2_MK_of_sylow h hs hT' hT'R (C.self_normalizing_K (Or.inl rfl))
@@ -209,7 +197,7 @@ theorem burnsideC2h_three_of_residueTypeII_sym (hC129 : ASC129Statement G) (hC13
     C27Three H R M K (omegaOneCenterOf (pCoreOf 2 (K ⊔ R))) := by
   have hs := h.starHyp
   have hKJ : autI hV K ≤ jPStar hV R K := by
-    obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup _) ≤ jPStar hV R K)
+    obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup _) ≤ jPStar hV R K)
       (IsPGroup.of_card (n := 0) (by simp))
     rw [hJK T hT]
     exact le_sup_left
@@ -319,14 +307,14 @@ theorem burnsideC2h_c27_noSp4 (G : Type) [Group G] [Finite G]
       NoSp4Quot K → C27Concl H R M K V := by
   intro H R M K V hyp hK hq hc hn hR hV hSp
   have hres := burnsideC2h_asc27Residue_of_caseII hC132 asA21SQTKSection B5.asB51_holds
-    (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+    (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
     (C124.c124StatementSQTK_of_e22 e22StatementNoN_proved G)
     (burnsideC2h_residueCaseII_holds (H13.VolI.asc129Statement_holds G) hC132)
   by_cases hcase : IsChiBlock2 H K ∨ IsExcA7Block K ∨ IsSylowTwoOf R (K ⊔ R)
   · have h : Hyp27 H R M K := Hyp27.mk' hyp hK hq hc hn hR
     subst hV
     exact c27Concl_of_cases (H13.VolI.asc129Statement_holds G)
-      (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+      (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
       asA21SQTKSection asA36NoOddCover_holds B5.asB51_holds h hcase
   · simp only [not_or] at hcase
     exact hres H R M K V hyp hK hq hc hn hR hV hcase.1 hcase.2.1 hcase.2.2 hSp

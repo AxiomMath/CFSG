@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterModelOf
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BenderGroupFactsUnitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem card_twist_of_mulEquiv {F : Type*} [Group F] {K : Type} [Field K] [Finit
     have hx' : γ (x : F) = (x : F) := congrArg Subtype.val hx
     set δ := MulAut.conj (x : F) * γ with hδ
     have hδR : (R : Subgroup F).map δ.toMonoidHom = R := by
-      rw [map_mul_mulAut, hγR, map_conj_of_mem x.2]
+      rw [map_mulAut_mul, hγR, map_conj_self_of_mem x.2]
     have hδU : ∀ u ∈ U, δ u = u := by
       intro u hu
       rw [hδ, MulAut.mul_apply, hγU u hu, MulAut.conj_apply, ← ((hmem u).mp hu).2 x x.2,

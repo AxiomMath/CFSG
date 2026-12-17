@@ -7,6 +7,11 @@ import CFSG.CGT.PushingUpLit.C2L.Phase0List
 import CFSG.CGT.PushingUpLit.T2KSW.Prop28
 import CFSG.CGT.PushingUpLit.T2KSW.RD
 import CFSG.CGT.PushingUpLit.T2KSW.ZStarE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.CGT.PushingUpLit.T2K.Global
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -31,7 +36,7 @@ theorem card_Ec_le_card_T (hs : Sec4 G L M T n) (hMN : M ≤ Subgroup.normalizer
   have hVD : blockU L ≤ Dc L T := blockU_le_Dc h hLM hMN hs.sylow
   have hVn : blockU L ≤ Subgroup.normalizer (Ec L T : Set G) :=
     hVT.trans (hs.sylow.le.trans hME)
-  have hEV := Aux.card_sup_mul_card_inf_of_le_normalizer hVn
+  have hEV := GroupTheory.card_sup_mul_card_inf_of_normalizes hVn
   have hEVcap : Ec L T ⊓ blockU L = blockZ L := by
     ext x
     simp only [Subgroup.mem_inf]
@@ -54,20 +59,6 @@ theorem card_Ec_le_card_T (hs : Sec4 G L M T n) (hMN : M ≤ Subgroup.normalizer
     _ ≤ 2 ^ n * Nat.card (Dc L T) := Nat.mul_le_mul_left _ hle
     _ ≤ Nat.card T := hT
 
-private theorem eq_bot_of_isPGroup_of_le_of_odd' {P Q : Subgroup G} (hP : IsPGroup 2 ↥P)
-    (hPQ : P ≤ Q) (hQ : Odd (Nat.card ↥Q)) : P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hP
-  have hdvd : Nat.card ↥P ∣ Nat.card ↥Q := Subgroup.card_dvd_of_le hPQ
-  have hk0 : k = 0 := by
-    by_contra hne
-    have h2 : 2 ∣ Nat.card ↥P := by
-      rw [hk]
-      exact dvd_pow_self 2 hne
-    exact (Nat.not_even_iff_odd.2 hQ) (even_iff_two_dvd.2 (h2.trans hdvd))
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq _ hk
-
 theorem normalizer_Ec_eq_of_sec4 (hs : Sec4 G L M T n) (hE : Ec L T ≠ ⊥)
     (hME : M ≤ Subgroup.normalizer (Ec L T : Set G)) :
     Subgroup.normalizer (Ec L T : Set G) = M := by
@@ -77,22 +68,9 @@ theorem normalizer_Ec_eq_of_sec4 (hs : Sec4 G L M T n) (hE : Ec L T ≠ ⊥)
 
 theorem Ec_inf_conj_eq_bot_of_sec4 (hs : Sec4 G L M T n) {g : G} (hg : g ∉ M) :
     Ec L T ⊓ (Ec L T).map (MulAut.conj g).toMonoidHom = ⊥ :=
-  eq_bot_of_isPGroup_of_le_of_odd'
+  eq_bot_of_isPGroup_of_le_of_odd
     ((hs.sylow.isPGroup.to_le inf_le_left : IsPGroup 2 ↥(Ec L T)).to_le inf_le_left)
     (inf_le_inf inf_le_right (Subgroup.map_mono inf_le_right)) (hs.hyp.odd_inf_conj hg)
-
-private theorem natBlock_ne_bot {L : Subgroup G} (h : NatBlock L n) : L ≠ ⊥ := by
-  intro hL
-  have := h.sixty_le_card
-  rw [hL, Subgroup.card_bot] at this
-  omega
-
-private theorem exists_noncomm_of_natBlock' {L : Subgroup G} (h : NatBlock L n) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  exact natBlock_ne_bot h
-    (eq_bot_of_perfect_of_pairwise_comm h.perfect fun x _ y _ => hcomm x y)
 
 theorem phase0_of
     (hE1 : FooteNonsolvableSimple) (hE8 : SolomonTimmesfeldTight) (h25 : Asc76Lemma25)
@@ -102,10 +80,10 @@ theorem phase0_of
   obtain ⟨-, -, hME⟩ := hs.hyp.four_four hE1 hE8 h25 hs.sylow
   have : IsSimpleGroup G := hs.hyp.simple
   have hstd : StdPair G (Ec L T) :=
-    stdPair_of_weaklyClosed hSCL hList (exists_noncomm_of_natBlock' hs.hyp.natBlock) Ec_le_T hE
+    stdPair_of_weaklyClosed hSCL hList (ClassThree.exists_noncomm_of_natBlock hs.hyp.natBlock) Ec_le_T hE
       hs.S_elem (normalizer_Ec_eq_of_sec4 hs hE hME) hs.sylow hs.sylowG
       (fun g hg => Ec_inf_conj_eq_bot_of_sec4 hs hg) hw
-  exact list_false_le hs.hyp.two_le hs.hyp.natBlock.perfect (natBlock_ne_bot hs.hyp.natBlock)
+  exact list_false_le hs.hyp.two_le hs.hyp.natBlock.perfect (ClassThree.ne_bot_of_natBlock hs.hyp.natBlock)
     hs.sylowG hcl (le_centralizer_inf_centralizer L T) (card_Ec_le_card_T hs hMN hME) hstd
 
 end CFSG.CGT.PushingUpLit.C2L

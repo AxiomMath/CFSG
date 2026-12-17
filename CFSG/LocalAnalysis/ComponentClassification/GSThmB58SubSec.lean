@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubHyp
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,8 +35,8 @@ theorem subA_mem_sup_iff :
     have h1 : hc.secA = (k : h.secBar y) * (c : h.secBar y) := by
       rw [← coe_mul, hkc]
     rw [h1]
-    exact mul_mem (mem_sup_left (show (k : h.secBar y) ∈ h.secImage y h.K from hk))
-      (mem_sup_right (show (c : h.secBar y) ∈ coreActionKernel (h.secImage y h.K) from hck))
+    exact mul_mem (Subgroup.mem_sup_left (show (k : h.secBar y) ∈ h.secImage y h.K from hk))
+      (Subgroup.mem_sup_right (show (c : h.secBar y) ∈ coreActionKernel (h.secImage y h.K) from hck))
   · intro ha
     obtain ⟨k, hk, c, hck, hkc⟩ := B5a.exists_mul_of_mem_sup_coreActionKernel ha
     have hkH : k ∈ h.secSubImg y := hKH hk
@@ -45,8 +46,8 @@ theorem subA_mem_sup_iff :
       exact mul_mem (inv_mem hkH) hc.secA_mem_secSubImg
     have h1 : hc.subA = (⟨k, hkH⟩ : ↥(h.secSubImg y)) * ⟨c, hcH⟩ := Subtype.ext hkc.symm
     rw [h1]
-    refine mul_mem (mem_sup_left (show (⟨k, hkH⟩ : ↥(h.secSubImg y)) ∈ h.subK y from hk))
-      (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (show (⟨k, hkH⟩ : ↥(h.secSubImg y)) ∈ h.subK y from hk))
+      (Subgroup.mem_sup_right ?_)
     rw [hCK]
     exact hck
 
@@ -59,7 +60,7 @@ theorem conjugate_subK_eq_iff :
     have hKaH : conjugate (h.secImage y h.K) hc.secA ≤ h.secSubImg y := by
       rw [← secImage_conjugate h.K hc.a_mem_G0]
       exact secImage_mono (conjugate_K_le_secSub hc)
-    exact Sub58.subgroupOf_injective_of_le hKaH hKH heq
+    exact eq_of_subgroupOf_eq hKaH hKH heq
   · intro heq
     show (conjugate (h.secImage y h.K) hc.secA).subgroupOf (h.secSubImg y) = h.subK y
     rw [heq]
@@ -264,7 +265,7 @@ theorem SecCond.sectionData_of_sub (hc : h.SecCond y) (S' : Subgroup ↥(h.secSu
       (h.secImage y h.T).subgroupOf (h.secSubImg y) := by
     show (S' ⊓ normalizer ((h.subB y : Subgroup ↥(h.secSubImg y)) : Set ↥(h.secSubImg y))) ⊓
       (S' ⊓ coreActionKernel (h.subJ y)) = _
-    rw [hQ', hc.secImage_T_eq, Sub58.inf_subgroupOf, ← coreActionKernel_subJ]
+    rw [hQ', hc.secImage_T_eq, inf_subgroupOf, ← coreActionKernel_subJ]
     apply le_antisymm
     · exact inf_le_inf_left _ inf_le_right
     · exact le_inf inf_le_left (le_inf (inf_le_left.trans hQS) inf_le_right)
@@ -278,8 +279,8 @@ theorem SecCond.sectionData_of_sub (hc : h.SecCond y) (S' : Subgroup ↥(h.secSu
       hT₁
   refine ⟨↥(h.secSubImg y) ⧸ pPrimeCore 2 ↥(h.secSubImg y), inferInstance, inferInstance, h',
     eT, eK, eJ, hOK, hOJ, hconj, hinner, fun ⟨e⟩ => ?_, fun hKP =>
-      HSFLit.HS7.kProper_quotient_catalog (HSFLit.HS7.kProper_subgroup_catalog
-        (HSFLit.HS7.kProper_quotient_catalog (HSFLit.HS7.kProper_subgroup_catalog hKP _) _) _) _⟩
+      OddQuot.kProper_quotient (HSFLit.HS7.kProper_subgroup_catalog
+        (OddQuot.kProper_quotient (HSFLit.HS7.kProper_subgroup_catalog hKP _) _) _) _⟩
   obtain ⟨M, hMC, hM, eM⟩ := hc.exists_isPComponent_centralizer_of_sub h' e
   exact ⟨h.secB0 y, M, h.isPGroup_secB0 y, hMC, hM, eM⟩
 

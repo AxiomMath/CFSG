@@ -2,9 +2,6 @@
 module
 
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
-public import CFSG.Quasithin.Background.HMathieuSyl24GreedyBase
-public import CFSG.Quasithin.Background.HMathieuSyl24Odd
-public meta import CFSG.Quasithin.Background.HMathieuSyl24
 public import CFSG.Sporadic.Schreier.M24Data
 public meta import CFSG.Sporadic.Schreier.M24Data
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24Data
@@ -18,8 +15,10 @@ public import CFSG.Quasithin.Background.HMathieuSyl24Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuAvoid
 public import CFSG.Quasithin.Background.HMathieuEnumAll
-public import CFSG.Quasithin.Background.HMathieuSyl24
 public import Certificates.Certificate7074
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 @[expose] public section
 
@@ -47,7 +46,7 @@ theorem card_T24s2 :
     Nat.card T24s2.Elem = 2 ^ (Nat.card ↥AutPerm).factorization 2 := by
   rw [PT.card_elem, T24s2_ok.2.1, card_AutPerm,
     show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num,
-    factorization_eq Nat.prime_two (by norm_num)]
+    factorization_pow_mul Nat.prime_two (by norm_num)]
   norm_num
 
 variable {L M : Subgroup (MulAut V)}
@@ -95,17 +94,6 @@ theorem o2_twist24 {e : V ≃* W11}
   change e (e.symm ((rhoM24 g).symm (toW 11 o))) = _
   rw [MulEquiv.apply_symm_apply, hjo, rho11_inv_pairVec24]
 
-theorem card_of_chainSub {P : Type*} [Group P] [DecidableEq P] {aut : P →* MulAut V}
-    {l : List P} {A : Subgroup (MulAut V)} (hA : IsChainSub aut l A)
-    (hinj : Function.Injective aut) (hl : IndepList l) : Nat.card A = 2 ^ l.length := by
-  have hset : (A : Set (MulAut V)) = aut '' ((subprods l).toFinset : Set P) := by
-    ext a
-    simp only [SetLike.mem_coe, Set.mem_image, List.coe_toFinset, Set.mem_ofPred_eq]
-    rw [hA a]
-    exact ⟨fun ⟨s, hs, h⟩ => ⟨s, hs, h.symm⟩, fun ⟨s, hs, h⟩ => ⟨s, hs, h.symm⟩⟩
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, hset, Set.ncard_image_of_injective _ hinj,
-    Set.ncard_coe_finset, List.toFinset_card_of_nodup (nodup_subprods hl), length_subprods]
-
 theorem cocode24_card (h : MathieuCocode24 L ⊤ ⊥) : Nat.card V = 2 ^ 11 :=
   (MaskCoords.ofEquiv (cocode24_stdO h).choose).card_eq_pow
 
@@ -147,7 +135,7 @@ theorem exists_inv_of_arr {Γ : Subgroup (Equiv.Perm (Fin 24))}
       rfl
     exact (orderOf_injective _ (congrHom_injective e) t).symm.trans
       ((congrArg orderOf hte).trans ((orderOf_injective _ (rho11_injective Γ hΓ) _).trans h1))
-  · rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+  · rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e (t (e.symm (toW 11 m))) = toW 11 (act11 a m) := by
       rw [apply_of_congrHom_eq hte, MulEquiv.apply_symm_apply]
       exact rho11_toW Γ hΓ ⟨σ, hσ⟩ hσa m
@@ -213,7 +201,7 @@ theorem odd24_case
   have hX : ∀ m < 2 ^ 11,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers z) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (z (e'.symm (toW 11 m))) = toW 11 (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact m hm]
     have h2 : z (e'.symm (toW 11 m)) = e'.symm (toW 11 (act s m)) := by
@@ -234,13 +222,13 @@ theorem card_T24sp {T : PT 24} {p n b : ℕ} (hp : p.Prime)
     (hn : T.n = p ^ n)
     (hb : (244823040 : ℕ) = p ^ n * b) (hpb : ¬ p ∣ b) :
     Nat.card T.Elem = p ^ (Nat.card ↥AutPerm).factorization p := by
-  rw [PT.card_elem, hn, card_AutPerm, hb, factorization_eq hp hpb]
+  rw [PT.card_elem, hn, card_AutPerm, hb, factorization_pow_mul hp hpb]
 
 theorem cocode24_rk_le_three_odd
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode24 L ⊤ ⊥)
     (U : Subgroup V) (hU : ∀ v ∈ U, ¬ IsCocodeO2 L v) {y : MulAut V} (hyM : y ∈ M)
     (hy1 : y ≠ 1) (hyo : Odd (orderOf y)) (hUy : U ≤ fixV (Subgroup.zpowers y)) : rk U ≤ 3 := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨e, he, hO2⟩ := cocode24_stdO h
   set n := orderOf y with hndef
   have hn0 : n ≠ 0 := (orderOf_pos y).ne'
@@ -267,27 +255,63 @@ theorem cocode24_rk_le_three_odd
   · have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
     rw [h3] at hz
     exact odd24_case T24s3_ok.2.2 (card_T24sp (by norm_num) (n := 3) T24s3_ok.2.1
-      (by norm_num : (244823040 : ℕ) = 3 ^ 3 * 9067520) (by norm_num)) rfl odd24_ok.1 hLM he hO2
+      (by norm_num : (244823040 : ℕ) = 3 ^ 3 * 9067520) (by norm_num)) rfl Certificates.certificate7076.1 hLM he hO2
       hzM hz U hU hUz
   · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     rw [h5] at hz
     exact odd24_case T24s5_ok.2.2 (card_T24sp (by norm_num) (n := 1) T24s5_ok.2.1
-      (by norm_num : (244823040 : ℕ) = 5 ^ 1 * 48964608) (by norm_num)) rfl odd24_ok.2.1 hLM he
+      (by norm_num : (244823040 : ℕ) = 5 ^ 1 * 48964608) (by norm_num)) rfl Certificates.certificate7076.2.1 hLM he
       hO2 hzM hz U hU hUz
   · have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     rw [h7] at hz
     exact odd24_case T24s7_ok.2.2 (card_T24sp (by norm_num) (n := 1) T24s7_ok.2.1
-      (by norm_num : (244823040 : ℕ) = 7 ^ 1 * 34974720) (by norm_num)) rfl odd24_ok.2.2.1 hLM he
+      (by norm_num : (244823040 : ℕ) = 7 ^ 1 * 34974720) (by norm_num)) rfl Certificates.certificate7076.2.2.1 hLM he
       hO2 hzM hz U hU hUz
   · have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
     rw [h11] at hz
     exact odd24_case T24s11_ok.2.2 (card_T24sp (by norm_num) (n := 1) T24s11_ok.2.1
-      (by norm_num : (244823040 : ℕ) = 11 ^ 1 * 22256640) (by norm_num)) rfl odd24_ok.2.2.2.1 hLM
+      (by norm_num : (244823040 : ℕ) = 11 ^ 1 * 22256640) (by norm_num)) rfl Certificates.certificate7076.2.2.2.1 hLM
       he hO2 hzM hz U hU hUz
   · have : Fact (Nat.Prime 23) := ⟨by norm_num⟩
     rw [h23] at hz
     exact odd24_case T24s23_ok.2.2 (card_T24sp (by norm_num) (n := 1) T24s23_ok.2.1
-      (by norm_num : (244823040 : ℕ) = 23 ^ 1 * 10644480) (by norm_num)) rfl odd24_ok.2.2.2.2 hLM
+      (by norm_num : (244823040 : ℕ) = 23 ^ 1 * 10644480) (by norm_num)) rfl Certificates.certificate7076.2.2.2.2 hLM
       he hO2 hzM hz U hU hUz
 
 end CFSG.Quasithin.H.Mathieu
+
+namespace CFSG.Quasithin.H158U
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Monster.Code
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+variable {V : Type} [CommGroup V]
+
+public theorem congrHom_twist_rho (ρ : ↥AutPerm →* MulAut V) (e : V ≃* W11)
+    (hcompat : ∀ (γ : ↥AutPerm) (v : V), e (ρ γ v) = rho11 AutPerm le_rfl γ (e v))
+    (g γ : ↥AutPerm) :
+    congrHom (twistEquiv e rhoM24 g⁻¹) (ρ γ) = rho11 AutPerm le_rfl (g⁻¹ * γ * g) := by
+  refine MulEquiv.ext fun w => ?_
+  have h1 : (rhoM24 g⁻¹).symm w = rhoM24 g w := by
+    rw [MulEquiv.symm_apply_eq, ← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rfl
+  have h3 : ∀ x : W11, congrHom e (ρ γ) x = rho11 AutPerm le_rfl γ x := fun x =>
+    (congrHom_apply e (ρ γ) x).trans ((hcompat γ _).trans (congrArg _ (e.apply_symm_apply x)))
+  have h4 : rho11 AutPerm le_rfl (g⁻¹ * γ * g) = rhoM24 g⁻¹ * rhoM24 γ * rhoM24 g := by
+    rw [map_mul, map_mul]
+  refine (congrHom_twist_apply e rhoM24 g⁻¹ (ρ γ) w).trans ?_
+  rw [h1, h3, h4]
+  exact ((MulAut.mul_apply W11 (rhoM24 g⁻¹ * rhoM24 γ) (rhoM24 g) w).trans
+    (MulAut.mul_apply W11 (rhoM24 g⁻¹) (rhoM24 γ) (rhoM24 g w))).symm
+
+end CFSG.Quasithin.H158U
+
+namespace CFSG.Quasithin.H158T
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Monster.Code
+
+public theorem phi24_injective :
+    Function.Injective (phi24 : T24s2.Elem →* ↥AutPerm) :=
+  T24s2.toSub_injective AutPerm _
+
+end CFSG.Quasithin.H158T

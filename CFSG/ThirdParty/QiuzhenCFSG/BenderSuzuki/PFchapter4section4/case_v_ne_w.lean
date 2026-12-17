@@ -12,6 +12,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.AppendixIInpu
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.lemma_5
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter3section3.proposition
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
+import Mathlib.Algebra.Algebra.Subalgebra.IsSimpleOrder
 
 namespace CFSG
 end CFSG
@@ -164,7 +165,7 @@ public theorem equation_10_forces_ringAut_one
     { (ZMod.castHom dvd_rfl F : ZMod 2 →+* _).toModule with }
   let : Algebra (ZMod 2) F := ZMod.algebraOfModule 2 F
   let toAlg : (F ≃+* F) → (F ≃ₐ[ZMod 2] F) := fun e =>
-    AlgEquiv.ofRingEquiv (R := ZMod 2) (A₁ := F) (A₂ := F) (f := e) (by
+    AlgEquiv.ofCommutes (R := ZMod 2) (A₁ := F) (A₂ := F) (e := e) (by
       intro x
       have h :
           (e.toRingHom.comp (algebraMap (ZMod 2) F) :
@@ -1218,7 +1219,7 @@ public theorem case_v_ne_w
       rw [← hSQ]
       exact hSuzukiS
     have hQ_card_cube : Nat.card Q = Nat.card Q0 ^ 3 :=
-      PFchapter4section2.natCard_eq_cube_of_isSuzukiTwoTypeB H Q Q0 S
+      PFchapter3section3.typeB_natCard_eq_cube H Q Q0 S
         hC2.S_type_B hsection3.section2.S_le_Q hA1.Q_le_H
         hsection3.section2.Q0_le_Q hsection3.section2.Q0_def hSQ
     have hX_disjoint_W : Disjoint X W := by

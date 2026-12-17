@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4Perm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,13 +33,10 @@ theorem IsXorAdd.mul {f g : Perm (Fin 8)} (hf : IsXorAdd f) (hg : IsXorAdd g) :
   intro i j
   rw [Perm.mul_apply, Perm.mul_apply, Perm.mul_apply, hg, hf]
 
-private theorem app_inv (f : Perm (Fin 8)) (x : Fin 8) : f (f⁻¹ x) = x := by
-  rw [Perm.coe_inv, Equiv.apply_symm_apply]
-
 theorem IsXorAdd.inv {f : Perm (Fin 8)} (hf : IsXorAdd f) : IsXorAdd f⁻¹ := by
   intro i j
   apply f.injective
-  rw [hf, app_inv, app_inv, app_inv]
+  rw [hf, perm_apply_inv, perm_apply_inv, perm_apply_inv]
 
 theorem exists_mPerm_pow_eq (i j : Fin 8) (hi : i ≠ 0) (hj : j ≠ 0) :
     ∃ k : ℕ, (mPerm ^ k) i = j := by

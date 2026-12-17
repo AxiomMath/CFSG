@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +30,7 @@ theorem oddPCoreInClosure_centralizer_mk_of_dichotomy {p : ℕ} (hp : p.Prime) (
     by_cases hex : ∃ g : X, g ∈ N ∧ g * a ≠ a * g
     ·
       refine OddPCoreInClosure.of_odd_core fun K _ _ => ?_
-      refine odd_natCard_of_forall_sq fun x hx2 => ?_
+      refine odd_card_of_forall_sq_eq_one fun x hx2 => ?_
       obtain ⟨t, ht⟩ : ∃ t : X, t = (((x : ↥K) : ↥N) : X) := ⟨_, rfl⟩
       have htN : t ∈ N := ht ▸ ((x : ↥K) : ↥N).2
       have ht2 : t ^ 2 = 1 := by

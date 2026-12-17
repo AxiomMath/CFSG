@@ -51,7 +51,7 @@ theorem ThreePlaneGen.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (h : ThreePl
     (e : X ≃* Y) : ThreePlaneGen Y := by
   obtain ⟨E, X₁, X₂, k, hE, hk, hEc, h1, h1c, h2, h2c, hgen⟩ := h
   refine ⟨E.map e.toMonoidHom, X₁.map e.toMonoidHom, X₂.map e.toMonoidHom, k,
-    RankOneCent.isElemAbelian_map _ hE, hk, by rw [Subgroup.card_map_of_injective e.injective, hEc],
+    StandardType.ggIE_isElemAbelian_map _ hE, hk, by rw [Subgroup.card_map_of_injective e.injective, hEc],
     Subgroup.map_mono h1, by rw [Subgroup.card_map_of_injective e.injective, h1c],
     Subgroup.map_mono h2, by rw [Subgroup.card_map_of_injective e.injective, h2c], ?_⟩
   rw [← Subgroup.map_equiv_normalizer_eq, ← Subgroup.map_equiv_normalizer_eq, ← Subgroup.map_sup,

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentTau
 public import CFSG.RankThree.PartTwo.Sec15.Praeger155R1L112
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3NoComm
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1L65
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 

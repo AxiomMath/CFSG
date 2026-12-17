@@ -42,13 +42,6 @@ theorem MemStmt.of_map (e : X ≃* Γ) {Y : Subgroup X} {m : Mem}
     have := h3 N' hp'
     rwa [← Nat.card_congr hq.toEquiv] at this
 
-theorem isSylowTwoOf_map (e : X ≃* Γ) {T : Subgroup X} (hT : IsSylowTwoOf T ⊤) :
-    IsSylowTwoOf (T.map e.toMonoidHom) ⊤ := by
-  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT
-  refine K1.isSylowTwoOf_top_iff.mpr ⟨hp.map e.toMonoidHom, ?_⟩
-  rw [Subgroup.index_map_of_bijective (f := e.toMonoidHom) e.bijective]
-  exact hi
-
 end Transfer
 
 theorem overgroups_of_lattice {Γ : Type} [Group Γ] [Finite Γ] (S : Subgroup Γ)
@@ -60,7 +53,7 @@ theorem overgroups_of_lattice {Γ : Type} [Group Γ] [Finite Γ] (S : Subgroup �
     Z = ⊤ ∨ ∃ m ∈ mems, MemStmt Z m := by
   obtain ⟨e⟩ := hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
@@ -89,3 +82,46 @@ theorem overgroups_of_lattice {Γ : Type} [Group Γ] [Finite Γ] (S : Subgroup �
     exact this
 
 end CFSG.QuasithinUnique.Ch1.SporLat
+
+end
+
+namespace CFSG.Quasithin.Stellmacher.L3YC
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Ch1.SporLat
+
+public theorem exists_iso_sylow_eq {X Γ : Type} [Group X] [Group Γ] [Finite Γ] (e : X ≃* Γ)
+    {T : Subgroup X} {S : Subgroup Γ} (hT : IsSylowTwoOf T ⊤) (hS : IsSylowTwoOf S ⊤) :
+    ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
+  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
+  obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
+  have hST : S = (T.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom := by
+    have := congrArg (fun T : Sylow 2 Γ => (T : Subgroup Γ)) hg
+    exact this.symm
+  refine ⟨e.trans (MulAut.conj g), ?_⟩
+  rw [hST, Subgroup.map_map]
+  rfl
+
+end CFSG.Quasithin.Stellmacher.L3YC
+
+namespace CFSG.Quasithin.Stellmacher.L3YC.Row18
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Ch1.SporLat
+
+public theorem _root_.CFSG.Quasithin.S151S9U.exists_equiv_map_eq_sylow {Γ X : Type} [Group Γ] [Finite Γ] [Group X] [Finite X] {S : Subgroup Γ}
+    (hS : IsSylowTwoOf S ⊤) (e : X ≃* Γ) {T : Subgroup X} (hT : IsSylowTwoOf T ⊤) :
+    ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
+  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
+  obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
+  have hST : S = (T.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom :=
+    (congrArg (fun T : Sylow 2 Γ => (T : Subgroup Γ)) hg).symm
+  refine ⟨e.trans (MulAut.conj g), ?_⟩
+  rw [hST, Subgroup.map_map]
+  rfl
+
+end CFSG.Quasithin.Stellmacher.L3YC.Row18

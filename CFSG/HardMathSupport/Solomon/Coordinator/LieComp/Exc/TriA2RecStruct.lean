@@ -24,7 +24,7 @@ theorem sl3_hom_structure {F : Type} [Field F] [Finite F] {C : Type} [Group C] [
     CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mp hquasi'
   have hker : ρ.ker ≤ Subgroup.center SL(3, F) := by
     obtain ⟨g, hg⟩ := hρ
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hquasi ρ.ker with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasi ρ.ker with
       h | h
     · exact h
     · exact absurd (h ▸ Subgroup.mem_top g : g ∈ ρ.ker) hg

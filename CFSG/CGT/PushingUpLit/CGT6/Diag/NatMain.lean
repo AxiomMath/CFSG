@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.Defs
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.NatMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -140,7 +142,7 @@ theorem inf_eq_bot {F : Type} [Field F] [CharP F 2] (hcomm : ∀ a ∈ K, ∀ b 
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hcomm k k.2 x hxK')
-  rw [sl2_center_eq_bot F, Subgroup.mem_bot] at hz
+  rw [center_sl_eq_bot F, Subgroup.mem_bot] at hz
   have h1 : (⟨x, hxK⟩ : ↥K) = 1 := θ.injective (hz.trans (map_one θ).symm)
   exact congrArg Subtype.val h1
 
@@ -216,7 +218,7 @@ theorem diagModNat_holds : DiagMod_nat := by
   obtain ⟨C, hC⟩ := exists_rightAction θ e hcomm hperf hcard he
   obtain ⟨ι, hι⟩ := exists_prodEquiv hcomm (inf_eq_bot hcomm θ) θ C
   have htop : commV (K ⊔ K') = ⊤ :=
-    eq_top_iff.mpr (le_of_eq_of_le (commV_eq_top θ e he).symm (commV_mono le_sup_left))
+    eq_top_iff.mpr (le_of_eq_of_le (commV_eq_top θ e he).symm (GroupTheory.commV_mono_g7m le_sup_left))
   refine ⟨fun x hx p hp => commV_invariant hx hp, ι.symm,
     e.toMonoidHom.comp (commV (K ⊔ K')).subtype, ?_, ?_, ?_⟩
   · intro m

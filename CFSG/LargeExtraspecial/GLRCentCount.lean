@@ -67,7 +67,7 @@ theorem factorization_card_le_add_of_relIndex_le (hp : p.Prime) {H K : Subgroup 
     intro h0
     rw [h0, mul_zero] at h
     exact hK h.symm
-  rw [← h, Nat.factorization_mul h1 h2, Finsupp.add_apply]
+  rw [← h, Nat.factorization_mul h1 h2, add_apply]
   have := factorization_le_of_le_pow hp h1 hidx
   omega
 

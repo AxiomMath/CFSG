@@ -5,6 +5,7 @@ import CFSG.Quasithin.EmptyFaithful.SBc16FCoord
 import CFSG.Quasithin.EmptyFaithful.SBc16FCore
 import CFSG.Quasithin.EmptyFaithful.SBc16FSyl
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

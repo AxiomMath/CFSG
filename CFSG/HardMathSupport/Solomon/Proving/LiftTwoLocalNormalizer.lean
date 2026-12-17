@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -9,18 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Proving
 open Subgroup
 
 variable {M : Type*} [Group M]
-
-private theorem card_comap_mk_norm (O : Subgroup M) [O.Normal] (K : Subgroup (M ⧸ O)) :
-    Nat.card (K.comap (QuotientGroup.mk' O)) = Nat.card O * Nat.card K :=
-  QuotientGroup.card_preimage_mk O (K : Set (M ⧸ O))
-
-private theorem le_normalizer_of_forward_norm {H K : Subgroup M}
-    (h : ∀ x ∈ K, ∀ y ∈ H, x * y * x⁻¹ ∈ H) : K ≤ normalizer (H : Set M) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  refine fun y => ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 private theorem exists_normalized_two_sylow_norm [Finite M] {p : ℕ} (hp : p.Prime)
     {V K : Subgroup M}
@@ -49,7 +41,7 @@ private theorem exists_normalized_two_sylow_norm [Finite M] {p : ℕ} (hp : p.Pr
     exact Q.ne_bot_of_dvd_card hV2
       ((Subgroup.map_eq_bot_iff_of_injective (Q : Subgroup V) V.subtype_injective).1 h)
   · exact Q.isPGroup.map V.subtype
-  · refine le_normalizer_of_forward_norm fun x hx y hy => ?_
+  · refine Timmesfeld.Balance.Alt.le_normalizer_of_forward fun x hx y hy => ?_
     obtain ⟨s, hs, rfl⟩ := hy
     have h1 := Subgroup.smul_mem_pointwise_smul s (⟨x, hx⟩ : K) (Q : Subgroup V) hs
     rw [← Sylow.pointwise_smul_def, hQ] at h1
@@ -74,7 +66,7 @@ theorem exists_lift_twoLocal_of_le_normalizer
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hPbar
   set Mhat : Subgroup M := Pbar.comap π with hMhat
   have hMhatcard : Nat.card Mhat = Nat.card O * p ^ n := by
-    rw [hMhat, card_comap_mk_norm, hn]
+    rw [hMhat, Timmesfeld.Balance.Alt.card_comap_mk, hn]
   let P0 : Sylow p Mhat := default
   have hP0card : Nat.card P0 = p ^ n := by
     rw [P0.card_eq_multiplicity, hMhatcard,
@@ -113,7 +105,7 @@ theorem exists_lift_twoLocal_of_le_normalizer
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hT.1 (Subgroup.card_eq_one.1 (by simpa using hm))
-  have hVcard : Nat.card V = Nat.card O * 2 ^ m := by rw [hV, card_comap_mk_norm, hm]
+  have hVcard : Nat.card V = Nat.card O * 2 ^ m := by rw [hV, Timmesfeld.Balance.Alt.card_comap_mk, hm]
   have hnd : ¬ p ∣ Nat.card V := by
     intro h
     have hc : Nat.Coprime p (Nat.card V) := by
@@ -124,7 +116,7 @@ theorem exists_lift_twoLocal_of_le_normalizer
   have hV2 : 2 ∣ Nat.card V := by
     rw [hVcard]; exact Dvd.dvd.mul_left (dvd_pow_self 2 hm0) _
   have hPmN : Pm ≤ normalizer (V : Set M) := by
-    refine le_normalizer_of_forward_norm fun x hx y hy => ?_
+    refine Timmesfeld.Balance.Alt.le_normalizer_of_forward fun x hx y hy => ?_
     have hy' : π y ∈ T := hy
     have hn' := (Subgroup.mem_normalizer_iff.1 (hPT (hPmπ x hx))) (π y)
     show π (x * y * x⁻¹) ∈ T

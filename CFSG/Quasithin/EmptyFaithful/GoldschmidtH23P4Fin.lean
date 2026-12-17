@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc17In
 public import CFSG.Quasithin.EmptyFaithful.SBc13J1Aux
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LieType.BorelTits.Basic
 
 public section
 
@@ -12,33 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem pCoreOf_le_centralizer_of_quasisimple [Finite G] {L : Subgroup G}
-    (hq : CFSG.IsQuasisimple ↥L) : pCoreOf 2 L ≤ Subgroup.centralizer (L : Set G) := by
-  have hcen : CFSG.pCore 2 ↥L ≤ Subgroup.center ↥L := by
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (CFSG.pCore_normal) with h | h
-    · exfalso
-      have hP : IsPGroup 2 ↥L := by
-        have := CFSG.pCore_isPGroup (p := 2) (G := ↥L)
-        rw [h] at this
-        exact this.of_surjective (Subgroup.topEquiv : (⊤ : Subgroup ↥L) ≃* ↥L).toMonoidHom
-          (Subgroup.topEquiv).surjective
-      have hn : Group.IsNilpotent ↥L := hP.isNilpotent
-      have hsol : Group.IsSolvable ↥L := inferInstance
-      have hnt : Nontrivial ↥L := by
-        obtain ⟨-, hs, -⟩ := hq
-        have := hs.toNontrivial
-        exact Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (Subgroup.center ↥L))
-      exact (Group.IsSolvable.commutator_lt_top_of_nontrivial ↥L).ne hq.1.commutator_eq_top
-    · exact h
-  intro g hg
-  have hgL : g ∈ L := pCoreOf_le 2 L hg
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have h1 : (⟨g, hgL⟩ : ↥L) ∈ (pCoreOf 2 L).subgroupOf L := hg
-  rw [SBc13.pCoreOf_subgroupOf_eq_pCore_J1] at h1
-  have := Subgroup.mem_center_iff.1 (hcen h1) ⟨l, hl⟩
-  exact congrArg Subtype.val this
 
 theorem comm_eq_bot_of_perfect {L Y : Subgroup G} (hperf : ⁅L, L⁆ = L)
     (hQc : pCoreOf 2 L ≤ Subgroup.centralizer (L : Set G)) (hYc : Y ≤ SBc17.cMod L) :

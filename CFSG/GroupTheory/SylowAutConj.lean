@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.WielandtProductBasic
 public import CFSG.GroupTheory.AutomorphismAction.MapEqOfMapsTo
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

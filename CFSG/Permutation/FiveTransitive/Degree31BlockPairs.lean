@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree31MaximalPairFixer
 public import CFSG.Permutation.FiveTransitive.Degree31Order4096FixedFive
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

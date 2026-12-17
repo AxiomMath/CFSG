@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.AS62Frame
 public import CFSG.LargeExtraspecial.AS62W6
 public import CFSG.LargeExtraspecial.AS62Sem2
 public import CFSG.LargeExtraspecial.AS62Sem3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -135,7 +137,7 @@ theorem card_A_inf_M (hF : IsFrameOf S H F) (hc : ConfHyp S H) :
   obtain ⟨L, hL⟩ := hF.label
   have hA60 : Nat.card F.A = 60 := by
     rw [Nat.card_congr (MonoidHom.ofInjective F.σ_injective).toEquiv, F.σ_range,
-      card_alternatingGroup_five]
+      card_alternatingGroup_fin_five]
   have horb : {x | ∃ a ∈ F.A, a * S.z * a⁻¹ = x} = S.zConj H := by
     ext y
     constructor
@@ -148,7 +150,7 @@ theorem card_A_inf_M (hF : IsFrameOf S H F) (hc : ConfHyp S H) :
       refine ⟨a, a.2, ?_⟩
       rw [← hF.zz_zero, F.σ_spec, ha, hp0, hL]
   have h1 := Setting.card_eq_relIndex_mul F.A S.M
-  rw [Setting.relIndex_centralizer_eq_ncard] at h1
+  rw [relIndex_centralizer_eq_ncard] at h1
   change Nat.card F.A = {x | ∃ a ∈ F.A, a * S.z * a⁻¹ = x}.ncard * _ at h1
   rw [horb, hc.ncard_zConj, hA60] at h1
   omega

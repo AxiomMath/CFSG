@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Short.LatticeForm
 public import CFSG.Monster.VisQuot.Monomial
 public import CFSG.Monster.VisCert.Delta
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,8 +15,6 @@ namespace CFSG.Monster.B.Short
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Griess CFSG.Monster.ScalarKernel
   CFSG.Monster.SpinLattice CFSG.Monster.VisCert CFSG.Monster.VisQuot CFSG.Monster.Visible Module
   Matrix
-
-private theorem zmod_two_cases'' : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
 abbrev bL : LinearMap.BilinForm (ZMod 2) L2 := QuadraticMap.polarBilin qL
 
@@ -56,7 +55,7 @@ theorem mem_vLineL {v x : L2} : x ∈ vLineL v ↔ x = 0 ∨ x = v := by
   rw [vLineL, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨a, rfl⟩
-    rcases zmod_two_cases'' a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · exact .inl (zero_smul _ _)
     · exact .inr (one_smul _ _)
   · rintro (rfl | rfl)
@@ -90,7 +89,7 @@ theorem polar_qWFun_mk (v : L2) (hv : qL v = 0) (x y : vPerpL v) :
     (by
       intro a x
       induction x using Submodule.Quotient.induction_on with | H x => ?_
-      rcases zmod_two_cases'' a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · rw [zero_smul, ← Submodule.Quotient.mk_zero, qWFun_mk, zero_mul, zero_smul]
         exact QuadraticMap.map_zero qL
       · rw [one_smul, mul_one, one_smul])
@@ -121,7 +120,7 @@ theorem exists_bL_eq_one {v : L2} (hv : v ≠ 0) : ∃ y, bL v y = 1 := by
   push Not at h
   apply hv
   refine bL_nondegenerate.1 v fun y => ?_
-  rcases zmod_two_cases'' (bL v y) with h0 | h1
+  rcases zmod2_cases (bL v y) with h0 | h1
   · exact h0
   · exact absurd h1 (h y)
 

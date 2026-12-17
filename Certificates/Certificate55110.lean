@@ -11,11 +11,11 @@ namespace CertificateChecks.Batch55110
 open CFSG.ClassicalInvolution.Q3.TL4.MF163
 
 set_option maxHeartbeats 0 in
-private theorem m12_quat_check : m12QuatCheck = true := by
+public theorem m12_quat_check : m12QuatCheck = true := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private theorem m12_noRoot2_check : m12NoRoot2Check = true := by
+public theorem m12_noRoot2_check : m12NoRoot2Check = true := by
   decide +kernel
 
 end CertificateChecks.Batch55110

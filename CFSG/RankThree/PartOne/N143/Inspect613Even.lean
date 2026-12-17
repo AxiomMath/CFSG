@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 import CFSG.RankThree.PartTwo.Sec4.Census.BridgeSuzuki
 import CFSG.Adapters.LinearCatalogStated
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -27,15 +28,10 @@ theorem evenLieType_of_model {X : Type} [Group X] {t : StatedLieTag} (ht : t ∈
   subst hp
   exact ⟨t, n, f, hm.1, Or.inl ⟨ht, hm⟩⟩
 
-theorem statedClassicalModel_of_isoLie_A {X : Type} [Group X] {r : ℕ} {q : PrimePower}
-    (hv : (LieTypeIndex.A r q).Valid) (e : X ≃* (CFSGIndex.lie ⟨.A r q, hv⟩).Group) :
-    StatedClassicalModel X .PSL (r + 1) q.p q.exponent :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
-
 theorem evenLieType_of_isoLie_A {X : Type} [Group X] {r : ℕ} {q : PrimePower} (hq : q.p = 2)
     (h : IsoLie X (.A r q)) : CFSG.Blueprint.EvenLieType X := by
   obtain ⟨hv, ⟨e⟩⟩ := h
-  exact evenLieType_of_model (by simp [classicalTags]) hq (statedClassicalModel_of_isoLie_A hv e)
+  exact evenLieType_of_model (by simp [classicalTags]) hq (HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e)
 
 theorem evenLieType_of_isoLie_twistedA {X : Type} [Group X] {r : ℕ} {q : PrimePower} (hq : q.p = 2)
     (h : IsoLie X (.twistedA r q)) : CFSG.Blueprint.EvenLieType X := by

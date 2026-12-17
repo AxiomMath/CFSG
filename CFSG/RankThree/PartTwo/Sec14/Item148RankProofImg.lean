@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepRank
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepCases
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -51,7 +52,7 @@ theorem img148_le_of_lift148Eq {A Y K J : Subgroup G} [(ker148 A Y).Normal]
   rw [← hEq']
   refine img148_mono ?_
   rw [hKΔ]
-  exact deltaZero_mono148 (hKΔ ▸ hKY)
+  exact deltaZero_mono (hKΔ ▸ hKY)
 
 theorem step148RankImg_of
     (hLe : Step148RankImgLe) (hGe : Step148RankImgGe) : Step148RankImg := by

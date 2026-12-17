@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.BlockRankAlt
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycMain
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.NineThree
 import CFSG.CGT.PushingUpLit.Glue.LocalFactorization
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -72,7 +73,7 @@ theorem pRank_barM_add_one_le_of_mem_weakBlockSet
       ¬ d ∣ Nat.card (Subgroup.center ↥(barM M L)) := by
   have : IsSimpleGroup G := h.cstar.simple
   have hphase : CFSG.AGLEmbedding.TwoLocalPhaseThree M H := h.twoLocalPhaseThree
-  have hMtop : M ≠ ⊤ := twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+  have hMtop : M ≠ ⊤ := RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper hMtop
   have hBHS : CFSG.CGT.PushingUpLit.BHS.BHSLocalCStar :=
@@ -101,7 +102,7 @@ theorem pRank_barM_add_one_le_of_mem_weakBlockSet
     have : Nontrivial (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) :=
       hL.component.2.2.2.toNontrivial
     have hn : 5 ≤ 2 * n :=
-      CFSG.AGLEmbedding.BlockCyc.five_le_of_perfect_mulEquiv_alternatingGroup e
+      five_le_of_perfect_mulEquiv_alternatingGroup e
     exact pRank_barM_add_one_le_of_quot_center_alternating hL.component.2.2 hn ⟨e⟩ hd hd5
   · obtain ⟨-, n, ⟨e⟩, -⟩ := h7
     exact pRank_barM_add_one_le_of_mulEquiv_alternating hL.component.2.2 e hd hd5

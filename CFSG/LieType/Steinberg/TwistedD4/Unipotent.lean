@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.TwistedD4.Local
 public import CFSG.LieType.Steinberg.TwistedE6.Unipotent
 public import CFSG.LieType.Chevalley.TwistPerfect
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
 
 public noncomputable section
 

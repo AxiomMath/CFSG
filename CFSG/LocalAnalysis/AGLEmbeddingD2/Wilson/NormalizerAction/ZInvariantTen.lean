@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.ExtraspecialCyclotomicModule
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.CentralizerExtraspecial
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +22,7 @@ theorem ten_dvd_finrank_of_pow_eleven {M : Type*} [AddCommGroup M] [Module (ZMod
   let ρ : Representation (ZMod 2) (Module.End (ZMod 2) M)ˣ M := Units.coeHom _
   have hρ : ρ Tu = T := rfl
   have hTp : ρ Tu ^ 11 = 1 := hT
-  have hΦ := irreducible_cyclotomic_two (p := 11) (by norm_num) orderOf_two_zmod_eleven'
+  have hΦ := irreducible_cyclotomic_two (p := 11) (by norm_num) orderOf_two_zmod_eleven
   have hfixed : centralFixed ρ Tu = ⊥ := by
     refine eq_bot_iff.2 fun m hm => ?_
     rw [Submodule.mem_bot]

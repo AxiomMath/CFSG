@@ -60,7 +60,7 @@ theorem isElemAbelian_sup_zpowers_of_commute {r : ℕ} [Fact r.Prime] {X : Subgr
     exact pow_orderOf_eq_one v
   have hXea : CFSG.Open.IsElemAbelian r X := isElemAbelian_of_card_prime hXcard
   have hWea : CFSG.Open.IsElemAbelian r (Subgroup.zpowers v) :=
-    CFSG.Open.isElemAbelian_zpowers hvpow
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hvpow
   have hWcard : Nat.card (Subgroup.zpowers v) = r := by
     rw [Nat.card_zpowers, hvord]
   have hc : ∀ a ∈ X, ∀ b ∈ Subgroup.zpowers v, a * b = b * a := by

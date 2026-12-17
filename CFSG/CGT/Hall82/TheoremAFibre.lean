@@ -9,16 +9,6 @@ namespace CFSG.CGT.Hall82.TheoremA
 open CFSG.RankThree.PartTwo (altHeart)
 open CFSG.HardMathSupport.Cooperstein.Coordinator (altAct)
 
-private theorem altHeart_add_self {n : ℕ} (a : altHeart n) : a + a = 0 := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  rw [← QuotientAddGroup.mk_add]
-  have : x + x = 0 := by
-    apply Subtype.ext
-    funext p
-    have h2 : ∀ c : ZMod 2, c + c = 0 := by decide
-    exact h2 _
-  rw [this]; rfl
-
 private theorem conj_eq_of_sq {H : Type*} [Group H] {z : H} (hzc : ∀ x : H, x * z = z * x)
     (hz : z * z = 1) {x y : H} (hx : x * x = z) (hy : y * y = z) (hxy : x * y * (x * y) = z) :
     x * y * x⁻¹ = z * y := by
@@ -43,7 +33,7 @@ private theorem class_mul {H : Type*} [Group H] {n : ℕ}
 
 private theorem class_sq_zero {H : Type*} [Group H] {n : ℕ}
     {π : H →* Multiplicative (altHeart n)} (x : H) : Multiplicative.toAdd (π (x * x)) = 0 := by
-  rw [class_mul]; exact altHeart_add_self _
+  rw [class_mul]; exact LocalAnalysis.UniquenessCase.PartTwo.s16e_twoAR_altHeart_add_self _
 
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
   {θ : ↥M →* Equiv.Perm (Fin 6)} {z : G}

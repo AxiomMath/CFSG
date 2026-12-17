@@ -36,13 +36,6 @@ theorem Zv_inf_centralizer_le {α β : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hβ : β 
 
 end Cent
 
-omit [Finite G] in
-theorem vtype_nbr_false {H M : Subgroup G} {α β : Geo H M} (hα : vtype α = true)
-    (hβ : β ∈ nbrs α) : vtype β = false := by
-  have := vtype_ne_of_adj (show (graph _ _ _).Adj α β from hβ)
-  rw [hα] at this
-  simpa using this.symm
-
 section Hyp
 
 variable (F : Frame L1 L2 S D X)

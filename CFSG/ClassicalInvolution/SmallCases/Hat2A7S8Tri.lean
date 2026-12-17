@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCollapse
 public import CFSG.ClassicalInvolution.Asc77.AscT8S26Hull
 public import CFSG.ClassicalInvolution.AschTight.Sec7KeyC
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -21,26 +23,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem mem_sup_of_le_normalizer {H N : Subgroup G} (hH : H ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ H ⊔ N) : ∃ h ∈ H, ∃ n ∈ N, x = h * n := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ n ∈ N, x = h * n}
-      one_mem' := ⟨1, H.one_mem, 1, N.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, n₁, hn₁, rfl⟩ ⟨h₂, hh₂, n₂, hn₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, (h₂⁻¹ * n₁ * h₂) * n₂, ?_, by group⟩
-        refine N.mul_mem ?_ hn₂
-        have := (Subgroup.mem_normalizer_iff.mp (hH (H.inv_mem hh₂)) n₁).mp hn₁
-        simpa using this
-      inv_mem' := by
-        rintro _ ⟨h, hh, n, hn, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, h * n⁻¹ * h⁻¹, ?_, by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp (hH hh) n⁻¹).mp (N.inv_mem hn)
-        exact this }
-  have hle : H ⊔ N ≤ S := sup_le (fun h hh => ⟨h, hh, 1, N.one_mem, by simp⟩)
-    (fun n hn => ⟨1, H.one_mem, n, hn, by simp⟩)
-  exact hle hx
 
 theorem conjSub_mem_omegaNbr_of_normalizes (hΩ : HypOmegaGen Ω) {K J' : Subgroup G} {b : G}
     (hb : conjSub b K = K) (hJ' : J' ∈ omegaNbr Ω K) : conjSub b J' ∈ omegaNbr Ω K := by
@@ -127,10 +109,10 @@ theorem exists_triangle (hs : Std8A7 Ω K J S R T W z t) (hdisc : ¬ DConnected 
   have hXY : X ≤ Y := le_sup_right
   have hJX : J ≤ X := le_iSup₂ (f := fun M (_ : M ∈ omegaNbr Ω K) => M) J hJ
   have hYle : Y ≤ sigmaNorm Ω K := by
-    refine sup_le (s26_le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hKΩ
+    refine sup_le (T7A.le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hKΩ
       Relation.ReflTransGen.refl) ?_
-    exact iSup₂_le fun M hM => s26_le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hKΩ
-      (T8.mem_dComp_of_mem_omegaNbr hM)
+    exact iSup₂_le fun M hM => T7A.le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hKΩ
+      (T7A.mem_dComp_of_mem_omegaNbr hM)
   have hYne : Y ≠ ⊤ := by
     intro h
     rw [h, top_le_iff] at hYle
@@ -174,7 +156,7 @@ theorem exists_triangle (hs : Std8A7 Ω K J S R T W z t) (hdisc : ¬ DConnected 
       Balance.normalizer_oddCoreIn Y ((hJX.trans hXY) hj)
     have h2 : X ≤ J ⊔ oddCoreOf X := by
       intro x hx
-      obtain ⟨j, hj, n, hn, rfl⟩ := mem_sup_of_le_normalizer hJnorm (h1 hx)
+      obtain ⟨j, hj, n, hn, rfl⟩ := mem_sup_exists_mul_of_normalizes hJnorm (h1 hx)
       have hjX : j ∈ X := hJX hj
       have hnX : n ∈ X := by
         have : j⁻¹ * (j * n) ∈ X := X.mul_mem (X.inv_mem hjX) hx
@@ -183,7 +165,7 @@ theorem exists_triangle (hs : Std8A7 Ω K J S R T W z t) (hdisc : ¬ DConnected 
       have hS : X ⊓ Balance.oddCoreIn Y ≤ Balance.oddCoreIn X := by
         refine Balance.le_oddCoreIn_of_normalizes inf_le_left ?_ ?_
         · intro g hg
-          exact Sec7.mem_normalizer_inf (Subgroup.le_normalizer hg)
+          exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg)
             (Balance.normalizer_oddCoreIn Y (hXY hg))
         · exact (Balance.odd_card_oddCoreIn Y).of_dvd_nat
             (Subgroup.card_dvd_of_le inf_le_right)
@@ -203,7 +185,7 @@ theorem exists_triangle (hs : Std8A7 Ω K J S R T W z t) (hdisc : ¬ DConnected 
   have hKle : Balance.oddCoreIn K ≤ Balance.oddCoreIn Y :=
     Hat2A7.oddCoreIn_le_oddCoreIn_of_collapse hB hYne hΛne hΛY hinv hcls (L := K) ⟨hKΩ, hKY⟩
   obtain ⟨-, hMKne, RM, hRM, hRMM, hRMN⟩ := id hMK
-  have hRM2 : IsPGroup 2 RM := Sec7.isPGroup_of_mem_RSet hRM
+  have hRM2 : IsPGroup 2 RM := AschTight.isPGroup_of_mem_rSet hRM
   have h8M := Sec6Gen.eight_le_of_mem_RSet hΩ hRM
   have hzRM : zM ∈ RM := T3.mem_of_isPGroup hzM hRMM hRM2 (by omega)
   have hgt : zM ∈ Subgroup.normalizer (K : Set G) := hRMN hzRM

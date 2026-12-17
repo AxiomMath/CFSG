@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -109,7 +111,7 @@ theorem false_of_not_nine_dvd [Finite X] (h : Ctx434Core G A M Q)
     (e : layer G ⧸ Subgroup.center (layer G) ≃* X) (hout : ¬ 3 ∣ Nat.card (Outer X))
     (h9 : ¬ 9 ∣ Nat.card X) : False := by
   have hd := card_map_quotConj_dvd h e hout
-  rw [Item434Spor.card_map_quotConj h e] at hd
+  rw [Item434Cover.card_map_quotConj_eq h e] at hd
   rcases h.card_layerStar with h9' | ⟨h27, -⟩
   · rw [h9'] at hd
     exact h9 hd
@@ -127,11 +129,11 @@ theorem exists_inner_of_inner (h : Ctx434Core G A M Q)
     apply Subgroup.map_comap_eq_self
     rintro _ ⟨a, ha, rfl⟩
     exact hinner _ (by rw [← map_pow, h.isE27.1.2 a ha, map_one])
-  have hinj := conj_injective_of_center_eq_bot hcen
-  refine ⟨P, isElemAbelian_of_map_injective hinj ?_, ?_, hPmap.symm⟩
+  have hinj := conj_injective_of_center_bot hcen
+  refine ⟨P, HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj ?_, ?_, hPmap.symm⟩
   · rw [hPmap]
     exact isElemAbelian_map_quotConj h e
-  · rw [← Subgroup.card_map_of_injective hinj, hPmap, Item434Spor.card_map_quotConj h e]
+  · rw [← Subgroup.card_map_of_injective hinj, hPmap, Item434Cover.card_map_quotConj_eq h e]
 
 theorem exists_inner (h : Ctx434Core G A M Q) (e : layer G ⧸ Subgroup.center (layer G) ≃* X)
     (hout : ¬ 3 ∣ Nat.card (Outer X)) (hcen : Subgroup.center X = ⊥) :
@@ -144,7 +146,7 @@ theorem card_inf_comap_eq_nine (h : Ctx434Core G A M Q)
     {P : Subgroup X} (hP : A.map (quotConj e) = P.map MulAut.conj) {R : Subgroup X}
     (hRP : R ≤ P) (hR3 : 3 * Nat.card R = Nat.card P) :
     Nat.card (A ⊓ (R.map (MulAut.conj : X →* MulAut X)).comap (quotConj e) : Subgroup G) = 9 := by
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set F := R.map (MulAut.conj : X →* MulAut X) with hF
   set B := A ⊓ F.comap (quotConj e) with hB
   have hFA : F ≤ A.map (quotConj e) := hP ▸ Subgroup.map_mono hRP
@@ -229,5 +231,46 @@ theorem false_of_gen (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) = 
   false_of_gen_of_inner h hZ e (fun _ hφ => mem_range_conj_of_pow_three hout hφ) hcen hgen
 
 end Ctx
+
+end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.SL44
+
+public theorem map_mem_hyperCent {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) {P : Subgroup X}
+    {x : X} (hx : x ∈ hyperCent P) : ψ x ∈ hyperCent (P.map ψ.toMonoidHom) := by
+  obtain ⟨R, hRP, hR3, hRx⟩ := hx
+  refine ⟨R.map ψ.toMonoidHom, Subgroup.map_mono hRP, ?_, ?_⟩
+  · rw [Subgroup.card_map_of_injective ψ.injective, Subgroup.card_map_of_injective ψ.injective,
+      hR3]
+  · rintro _ ⟨r, hr, rfl⟩
+    change ψ r * ψ x = ψ x * ψ r
+    rw [← map_mul, ← map_mul, hRx r hr]
+
+end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.SL44
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped MatrixGroups
+variable {S : Type*} {X : Type*} [Group S] [Group X]
+
+public theorem closure_hyperCent_map (ψ : S ≃* X) {P : Subgroup S}
+    (hP : Subgroup.closure (hyperCent P) = ⊤) :
+    Subgroup.closure (hyperCent (P.map ψ.toMonoidHom)) = ⊤ := by
+  rw [eq_top_iff]
+  intro y _
+  have hy : ψ.symm y ∈ Subgroup.closure (hyperCent P) := by
+    rw [hP]
+    exact Subgroup.mem_top _
+  have h1 := Subgroup.mem_map_of_mem ψ.toMonoidHom hy
+  rw [MonoidHom.map_closure] at h1
+  have h2 : ψ.toMonoidHom (ψ.symm y) = y := ψ.apply_symm_apply y
+  rw [h2] at h1
+  refine Subgroup.closure_mono ?_ h1
+  rintro _ ⟨x, hx, rfl⟩
+  exact SL44.map_mem_hyperCent ψ hx
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther

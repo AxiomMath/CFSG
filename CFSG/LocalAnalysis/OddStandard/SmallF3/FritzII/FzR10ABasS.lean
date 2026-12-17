@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10ADef
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzR10ABasN
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -28,25 +29,10 @@ private lemma fzrAux_decomp {a b h : G}
   · exact ⟨0, 1, by norm_num, by norm_num, by simp⟩
   · exact ⟨1, 1, by norm_num, by norm_num, by simp⟩
 
-private lemma fzrAux_comm_mul {a b : G} (hab : Commute a b) (e f g h : ℕ) :
-    (a ^ e * b ^ f) * (a ^ g * b ^ h) = a ^ (e + g) * b ^ (f + h) := by
-  calc (a ^ e * b ^ f) * (a ^ g * b ^ h)
-      = a ^ e * (b ^ f * (a ^ g * b ^ h)) := by rw [mul_assoc]
-    _ = a ^ e * ((b ^ f * a ^ g) * b ^ h) := by rw [mul_assoc]
-    _ = a ^ e * ((a ^ g * b ^ f) * b ^ h) := by
-          rw [(show Commute (b ^ f) (a ^ g) from hab.symm.pow_pow f g).eq]
-    _ = a ^ e * (a ^ g * (b ^ f * b ^ h)) := by rw [mul_assoc]
-    _ = (a ^ e * a ^ g) * (b ^ f * b ^ h) := by rw [← mul_assoc]
-    _ = a ^ (e + g) * b ^ (f + h) := by rw [← pow_add, ← pow_add]
-
-private lemma fzrAux_pow_prod {a b : G} (hab : Commute a b) (e f k : ℕ) :
-    (a ^ e * b ^ f) ^ k = a ^ (e * k) * b ^ (f * k) := by
-  rw [Commute.mul_pow (hab.pow_pow e f) k, ← pow_mul, ← pow_mul]
-
 private lemma fzrAux_prod3 {a b : G} (hab : Commute a b) (e f g h i j : ℕ) :
     (a ^ e * b ^ f) * (a ^ g * b ^ h) * (a ^ i * b ^ j)
       = a ^ (e + g + i) * b ^ (f + h + j) := by
-  rw [fzrAux_comm_mul hab e f g h, fzrAux_comm_mul hab (e + g) (f + h) i j]
+  rw [fzrAux_combine hab e f g h, fzrAux_combine hab (e + g) (f + h) i j]
 
 lemma fzr_a_stepA (hcomm : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x)
     (hpf : FzPFacts t tau rho E W Q T P) (hs : FzStr t tau lam rho Z E W Q R T)

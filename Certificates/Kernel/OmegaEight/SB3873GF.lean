@@ -25,7 +25,7 @@ theorem FK_eqN (k m x : ℕ) :
 
 theorem conjF_eq (k m z a n : ℕ) : conjF k m z a n = conjOK k m z a n := by
   unfold conjF conjOK
-  simp only [cen_strictB, FK_eqN]
+  simp only [CFSG.KC.C690.gcSB, FK_eqN]
 
 @[expose] def CenBF (k m z : ℕ) (Q B : List ℕ) : Prop :=
   ∀ s < 16, (strictB (wLit.getD (16 * k + m - 16) 0) fun W => strictB (lLit.getD k 0) fun L =>
@@ -36,7 +36,7 @@ theorem conjF_eq (k m z a n : ℕ) : conjF k m z a n = conjOK k m z a n := by
 theorem CenB_of_F {k m z : ℕ} {Q B : List ℕ} (h : CenBF k m z Q B) : CenB k m z Q B := by
   intro s hs
   have := h s hs
-  simp only [cen_strictB] at this ⊢
+  simp only [CFSG.KC.C690.gcSB] at this ⊢
   rw [rowFN_eq] at this
   exact this
 

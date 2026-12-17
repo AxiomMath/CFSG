@@ -78,7 +78,7 @@ theorem twE6EnnolaDatum_frob (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   isRoot_iff γ := ⟨fun h => by simpa using IsRoot.neg h, fun h => IsRoot.neg h⟩
   neg_eq γ := rfl
   iform_eq γ δ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerAbs.iform_neg_neg' γ δ
+    StandardType.LangRat.j4cSix_iform_neg_neg γ δ
   map_rootSubgroup γ hγ := by
     have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed K
     have : PerfectField Ω := IsAlgClosed.perfectField Ω
@@ -100,9 +100,9 @@ theorem twE6EnnolaDatum_frob (hℓ : ℓ.Prime) (hf : 1 ≤ f)
       rw [show (twE6EnnolaDatum (Ω := Ω) hℓ hf hK hFr).q = ℓ ^ f from rfl]
       exact (twE6EnnolaDatum_torus hℓ hf hK hFr).1 ha
     have h4 : rootChar a γ ^ ((twE6EnnolaDatum (Ω := Ω) hℓ hf hK hFr).q + 1) = 1 :=
-      CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerAbs.rootChar_pow_eq_one' hq1 γ
+      CTTorus.rootChar_pow_eq_one hq1 γ
     change rootChar a (-γ) = rootChar a γ ^ (twE6EnnolaDatum (Ω := Ω) hℓ hf hK hFr).q
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerAbs.rootChar_neg', eq_comm,
+    rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, eq_comm,
       eq_inv_iff_mul_eq_one, ← pow_succ]
     exact h4
 

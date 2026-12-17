@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.Foundations.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -14,11 +15,6 @@ open Subgroup
 theorem pRank_eq_of_mulEquiv_of_one_lt {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y]
     {p : ℕ} (_hp : 1 < p) (e : X ≃* Y) : CFSG.pRank p X = CFSG.pRank p Y :=
   CFSG.pRank_congr_of_mulEquiv e p
-
-theorem two_le_pRank_of_two_elements {P : Type*} [Group P] [Finite P] {p : ℕ} (hp : p.Prime)
-    {e₁ e₂ : P} (hc : Commute e₁ e₂) (h₁ : e₁ ^ p = 1) (h₂ : e₂ ^ p = 1)
-    (hi : ∀ i j : ℤ, e₁ ^ i * e₂ ^ j = 1 → (p : ℤ) ∣ i ∧ (p : ℤ) ∣ j) :
-    2 ≤ CFSG.pRank p P := CFSG.two_le_pRank_of_commute_independent hp hc h₁ h₂ hi
 
 
 @[expose] def torusTwoMat {n : ℕ} (hn : 3 ≤ n) {K : Type*} [Field K] (ab : Kˣ × Kˣ) :
@@ -94,7 +90,7 @@ theorem two_le_pRank_projectiveSL {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] 
   obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p hpK
   set Θ := torusTwoHom hn K with hΘ
   have hωp : ω ^ p = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
-  refine two_le_pRank_of_two_elements hp (e₁ := proj n K (Θ (ω, 1)))
+  refine two_le_pRank_of_commute_independent hp (e₁ := proj n K (Θ (ω, 1)))
     (e₂ := proj n K (Θ (1, ω))) ?_ ?_ ?_ ?_
   · exact ((Commute.all (ω, 1) (1, ω)).map Θ).map (proj n K)
   · rw [← map_pow, ← map_pow]

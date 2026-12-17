@@ -43,7 +43,7 @@ theorem gP_comm_gL (A : Subgroup X) :
     exact CFSG.pCore_isPGroup
   have : Group.IsNilpotent Q := hQp.isNilpotent
   have h := Layer.commutes_with_solvable_subnormal Q
-    (Components.chain_of_mathlib_subnormal hQn.isSubnormal)
+    (IsSubnormal.of_mathlib hQn.isSubnormal)
   rintro _ ⟨p, hp, rfl⟩ _ ⟨l, hl, rfl⟩
   have hc := (commutator_eq_bot_iff_le_centralizer.mp h) hl
   exact congrArg Subtype.val (mem_centralizer_iff.mp hc p hp)
@@ -118,16 +118,6 @@ theorem gL_eq_sSup (A : Subgroup X) : gL A = sSup {K | gComp A K} := by
     exact gComp_le hK
 
 omit [Finite X] in
-theorem mem_conj_iff {K : Subgroup X} {g y : X} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    change g⁻¹ * (g * k * g⁻¹) * g ∈ K
-    rwa [show g⁻¹ * (g * k * g⁻¹) * g = k by group]
-  · intro h
-    exact ⟨_, h, by change g * (g⁻¹ * y * g) * g⁻¹ = y; group⟩
-
-omit [Finite X] in
 theorem gComp_conj {A K : Subgroup X} (hK : gComp A K) (g : X) :
     gComp A (K.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨K', hK', rfl⟩ := hK
@@ -141,13 +131,13 @@ theorem gComp_conj {A K : Subgroup X} (hK : gComp A K) (g : X) :
 omit [Finite X] in
 theorem gComp_quasisimple {A K : Subgroup X} (hK : gComp A K) : CFSG.Open.IsQuasisimple K := by
   obtain ⟨K', hK', rfl⟩ := hK
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (K'.equivMapOfInjective _ (subtype_injective _)).symm hK'.2.2
 
 omit [Finite X] in
 theorem gComp_isSubnormal {A K : Subgroup X} (hK : gComp A K) : K.IsSubnormal := by
   obtain ⟨K', hK', rfl⟩ := hK
-  exact (Components.mathlib_subnormal_of_chain hK'.2.1 Subgroup.IsSubnormal.top).trans'
+  exact (IsSubnormal.mathlib hK'.2.1 Subgroup.IsSubnormal.top).trans'
     (inferInstance : (gM A).Normal).isSubnormal
 
 theorem gComp_sylow {A K : Subgroup X} (hK : gComp A K) (T : Sylow 2 X) :
@@ -174,7 +164,7 @@ theorem gComp_type {A K : Subgroup X}
     exact mem_bot.mpr (e.injective (h1.trans (map_one e).symm))
   let e2 : K' ⧸ center K' ≃* K' :=
     (QuotientGroup.quotientMulEquivOfEq hZ').trans QuotientGroup.quotientBot
-  exact AschbacherTheorem3.goldschmidtSimpleType_of_mulEquiv e.symm
-    (AschbacherTheorem3.goldschmidtSimpleType_of_mulEquiv e2.symm (hcomp K' hK'))
+  exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e.symm
+    (AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e2.symm (hcomp K' hK'))
 
 end CFSG.ComponentClassification.GHarris.E16

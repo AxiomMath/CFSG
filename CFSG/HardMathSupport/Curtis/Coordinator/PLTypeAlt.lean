@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeDefs
 public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeAltOrder
 public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeAltArith
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 

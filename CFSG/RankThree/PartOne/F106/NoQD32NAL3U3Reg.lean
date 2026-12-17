@@ -41,7 +41,7 @@ theorem commute_of_commute_regular [IsAlgClosed L] {ω : L} (hω3 : ω ^ 3 = 1) 
   obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (Matrix.toLin' X)
   obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
   have hXv : X *ᵥ v = μ • v := by
-    simpa [Matrix.toLin'_apply] using Module.End.mem_eigenspace_iff.1 hv.1
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using Module.End.mem_eigenspace_iff.1 hv.1
   have hv0 : v ≠ 0 := hv.2
   have hXinj := Matrix.mulVec_injective_iff_isUnit.2 hX
   have hGinj := Matrix.mulVec_injective_iff_isUnit.2 hG
@@ -100,7 +100,7 @@ theorem commute_of_commute_regular [IsAlgClosed L] {ω : L} (hω3 : ω ^ 3 = 1) 
   have hGGv : G *ᵥ (G *ᵥ v) ≠ 0 := fun h => hGv (hGinj (h.trans (Matrix.mulVec_zero G).symm))
   have hev : ∀ i, Module.End.HasEigenvector (Matrix.toLin' X) (m i) (w i) := by
     intro i
-    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     fin_cases i
     · exact ⟨hXv, hv0⟩
     · exact ⟨hX1, hGv⟩
@@ -117,7 +117,7 @@ theorem commute_of_commute_regular [IsAlgClosed L] {ω : L} (hω3 : ω ^ 3 = 1) 
     rw [Matrix.mul_diagonal]
     have := congrFun (show X *ᵥ w j = m j • w j by
       have := (hev j).1
-      rwa [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at this) i
+      rwa [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this) i
     simpa [W, Matrix.mul_apply, Matrix.mulVec, dotProduct, mul_comm] using this
   have hWX : W⁻¹ * X = diagonal m * W⁻¹ := by
     calc W⁻¹ * X = W⁻¹ * X * (W * W⁻¹) := by rw [hWW, Matrix.mul_one]

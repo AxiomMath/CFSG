@@ -16,18 +16,6 @@ section General
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem pCoreOf_eq_inf_pCoreOf_of_normal {Y H : Subgroup G} (hYH : Y ≤ H)
-    (hH : H ≤ Subgroup.normalizer (Y : Set G)) : pCoreOf 2 Y = Y ⊓ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm
-  · refine le_inf (pCoreOf_le 2 Y) ?_
-    exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans hYH)
-      (hH.trans (normalizer_le_normalizer_pCoreOf 2 Y)) (pCoreOf_isPGroup 2 Y)
-  · refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun y hy => ?_)
-      (pCoreOf_isPGroup 2 H).to_inf_right
-    exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hy, le_normalizer_pCoreOf 2 H (hYH hy)⟩
-
 theorem nonempty_oTwoQuot_mulEquiv_zmod_three {Y H : Subgroup G} (hYH : Y ≤ H)
     (hH : H ≤ Subgroup.normalizer (Y : Set G))
     (hgen : Y ≤ Subgroup.closure {x | x ∈ Y ∧ Odd (orderOf x)})

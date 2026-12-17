@@ -11,20 +11,25 @@ open TauCeti
 
 variable {n : ℕ}
 
+/-- Mathlib's type-`D` Cartan matrix in Bourbaki numbering. -/
+local notation "DB " n:max => Matrix.submatrix (CartanMatrix.D n) Fin.rev Fin.rev
+
 instance (i j : Fin n) : Decidable (DAdj n i j) := by unfold DAdj; infer_instance
 
-theorem D_mod2 (i j : Fin n) : ((CartanMatrix.D n i j : ℤ) : ZMod 2) =
-    if DAdj n i j then 1 else 0 := by
+theorem D_mod2 (i j : Fin n) :
+    (((DB n) i j : ℤ) : ZMod 2) = if DAdj n i j then 1 else 0 := by
+  rw [Matrix.submatrix_apply]
   by_cases h : i = j
   · subst h
     have h1 : ¬ DAdj n i i := by unfold DAdj; omega
     simp only [CartanMatrix.D_diag, h1, ↓reduceIte]
     decide
-  · by_cases hd : DAdj n i j
-    · have := (D_eq_neg_one_iff i j).mpr hd
+  · have h' : i.rev ≠ j.rev := fun e => h (Fin.rev_injective e)
+    by_cases hd : DAdj n i j
+    · have := (D_eq_neg_one_iff i.rev j.rev).mpr (by simpa only [Fin.rev_rev] using hd)
       simp only [this, hd, ↓reduceIte]
       decide
-    · have := (D_eq_zero_iff i j).mpr ⟨h, hd⟩
+    · have := (D_eq_zero_iff i.rev j.rev).mpr ⟨h', by simpa only [Fin.rev_rev] using hd⟩
       simp only [this, hd, ↓reduceIte]
       decide
 
@@ -43,7 +48,7 @@ theorem DAdj_of_last {i j : Fin n} (hi : i.val + 1 = n) : DAdj n i j ↔ j.val +
   fun j => if j.val + 1 < n then t j + t (j + 1) else t (n - 2) + t (n - 1) + c
 
 theorem charRefl_picD_swap (i : ℕ) (hi : i + 1 < n) (t : ℕ → ZMod 2) (c : ZMod 2) :
-    charRefl (CartanMatrix.D n) ⟨i, by omega⟩ (picD n t c) = picD n (swapAt t i) c := by
+    charRefl (DB n) ⟨i, by omega⟩ (picD n t c) = picD n (swapAt t i) c := by
   funext j
   have hj := j.isLt
   simp only [charRefl, picD, D_mod2, hi, ↓reduceIte]
@@ -103,7 +108,7 @@ theorem charRefl_picD_swap (i : ℕ) (hi : i + 1 < n) (t : ℕ → ZMod 2) (c : 
   fun m => if m = n - 2 then t (n - 1) + c else if m = n - 1 then t (n - 2) + c else t m
 
 theorem charRefl_picD_last (hn : 4 ≤ n) (t : ℕ → ZMod 2) (c : ZMod 2) :
-    charRefl (CartanMatrix.D n) ⟨n - 1, by omega⟩ (picD n t c) = picD n (swapFlip n t c) c := by
+    charRefl (DB n) ⟨n - 1, by omega⟩ (picD n t c) = picD n (swapFlip n t c) c := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
   funext j
   have hj := j.isLt
@@ -174,7 +179,7 @@ theorem swap_flip2_swap {k l : ℕ} (hk : k + 1 < l) (t : ℕ → ZMod 2) (c : Z
       · simp only [swapAt, flip2, addAt, ↓reduceIte, h1, h2, h3]
 
 theorem reach_flipPair_D (hn : 4 ≤ n) : ∀ (d k : ℕ), k + 2 + d = n → ∀ t : ℕ → ZMod 2,
-    CharReach (CartanMatrix.D n) (picD n t 1) (picD n (flip2 t k (n - 1) 1) 1) := by
+    CharReach (DB n) (picD n t 1) (picD n (flip2 t k (n - 1) 1) 1) := by
   intro d
   induction d with
   | zero =>
@@ -184,9 +189,9 @@ theorem reach_flipPair_D (hn : 4 ≤ n) : ∀ (d k : ℕ), k + 2 + d = n → ∀
     have s1 := charRefl_picD_last hn t 1
     have s2 := charRefl_picD_swap (n := n) (n - 2) (by omega) (swapFlip n t 1) 1
     rw [swap_swapFlip (by omega)] at s2
-    have step1 : CharReach (CartanMatrix.D n) (picD n t 1) (picD n (swapFlip n t 1) 1) := by
+    have step1 : CharReach (DB n) (picD n t 1) (picD n (swapFlip n t 1) 1) := by
       rw [← s1]; exact CharReach.single' _ _
-    have step2 : CharReach (CartanMatrix.D n) (picD n (swapFlip n t 1) 1)
+    have step2 : CharReach (DB n) (picD n (swapFlip n t 1) 1)
         (picD n (flip2 t (n - 2) (n - 1) 1) 1) := by
       rw [← s2]; exact CharReach.single' _ _
     exact step1.trans' step2
@@ -196,16 +201,16 @@ theorem reach_flipPair_D (hn : 4 ≤ n) : ∀ (d k : ℕ), k + 2 + d = n → ∀
     have s1 := charRefl_picD_swap (n := n) k hkn t 1
     have s2 := charRefl_picD_swap (n := n) k hkn (flip2 (swapAt t k) (k + 1) (n - 1) 1) 1
     rw [swap_flip2_swap (by omega)] at s2
-    have step1 : CharReach (CartanMatrix.D n) (picD n t 1) (picD n (swapAt t k) 1) := by
+    have step1 : CharReach (DB n) (picD n t 1) (picD n (swapAt t k) 1) := by
       rw [← s1]; exact CharReach.single' _ _
-    have step2 : CharReach (CartanMatrix.D n) (picD n (flip2 (swapAt t k) (k + 1) (n - 1) 1) 1)
+    have step2 : CharReach (DB n) (picD n (flip2 (swapAt t k) (k + 1) (n - 1) 1) 1)
         (picD n (flip2 t k (n - 1) 1) 1) := by
       rw [← s2]; exact CharReach.single' _ _
     exact (step1.trans' (ih (k + 1) (by omega) _)).trans' step2
 
 theorem reach_zero_D (hn : 4 ≤ n) (t : ℕ → ZMod 2) : ∀ m, m ≤ n - 1 →
     ∃ t' : ℕ → ZMod 2, (∀ k, k < m → t' k = 0) ∧ (∀ k, m ≤ k → k ≤ n - 2 → t' k = t k) ∧
-      CharReach (CartanMatrix.D n) (picD n t 1) (picD n t' 1) := by
+      CharReach (DB n) (picD n t 1) (picD n t' 1) := by
   intro m
   induction m with
   | zero =>
@@ -283,7 +288,7 @@ theorem picD_last_pattern (hn : 2 ≤ n) (t' : ℕ → ZMod 2) (h1 : ∀ k, k + 
     rw [h1 (n - 2) (by omega)]
     simp only [zero_add]
 
-theorem patternLemma_D (hn : 4 ≤ n) : PatternLemma (CartanMatrix.D n) := by
+theorem patternLemma_D (hn : 4 ≤ n) : PatternLemma (DB n) := by
   intro v hv
   set t := prefixSum v with ht
   set c : ZMod 2 := v ⟨n - 1, by omega⟩ + v ⟨n - 2, by omega⟩ with hc
@@ -313,7 +318,7 @@ theorem patternLemma_D (hn : 4 ≤ n) : PatternLemma (CartanMatrix.D n) := by
       · exact ⟨⟨j1, by omega, h2⟩, ⟨j1 + 1, hj1n, h3⟩⟩
       · exact ⟨⟨j1 + 1, hj1n, h3⟩, ⟨j1, by omega, h2⟩⟩
     obtain ⟨t', a, hr, ha, hs, hfix⟩ := sort_swaps 0 n t
-    have hreach := lift_swaps (A := CartanMatrix.D n) (fun t => picD n t c) n
+    have hreach := lift_swaps (A := DB n) (fun t => picD n t c) n
       (fun i hi => ⟨i, by omega⟩) (fun i hi t => charRefl_picD_swap i hi t c) hr
     rw [hpic] at hreach
     have hm0 := reflTransGen_Sw_val_pres hr 0 hmix.1
@@ -360,7 +365,7 @@ theorem patternLemma_D (hn : 4 ≤ n) : PatternLemma (CartanMatrix.D n) := by
           simp only [this]
           decide)
       rw [show n - 1 + 1 = n by omega] at hr2
-      have hreach2 := lift_swaps (A := CartanMatrix.D n) (fun t => picD n t c) n
+      have hreach2 := lift_swaps (A := DB n) (fun t => picD n t c) n
         (fun i hi => ⟨i, by omega⟩) (fun i hi t => charRefl_picD_swap i hi t c) hr2
       refine ⟨picD n t₂ c, hreach.trans' hreach2, ⟨0, by omega⟩, ?_⟩
       funext j
@@ -379,7 +384,7 @@ theorem patternLemma_D (hn : 4 ≤ n) : PatternLemma (CartanMatrix.D n) := by
   ·
     obtain ⟨t', h1, h2, h3⟩ := reach_zero_D hn t (n - 1) le_rfl
     rw [hc1] at hpic
-    have hreach : CharReach (CartanMatrix.D n) v (picD n t' 1) := by rw [← hpic]; exact h3
+    have hreach : CharReach (DB n) v (picD n t' 1) := by rw [← hpic]; exact h3
     have h1' : ∀ k, k + 1 < n → t' k = 0 := fun k hk => h1 k (by omega)
     have hpat := picD_last_pattern (n := n) (by omega) t' h1'
     rcases key (t' (n - 1)) with he | he

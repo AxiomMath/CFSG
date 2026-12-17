@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroThreePieces
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.AGLEmbedding
@@ -82,7 +83,7 @@ theorem D1PhaseThree.exists_inner_mem_barM (h3 : D1PhaseThree p P M H R)
       (perfect_le_sup_centralizer_of_outer hOut hDp hDL hzD) (hDS hzD)
   have hPL : Pb ≤ barM M L := barM_mono inf_le_right
   have hLC : barM M L ≤ Subgroup.normalizer (Cb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun l hl =>
-    mem_normalizer_centralizer (Subgroup.le_normalizer hl)
+    mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hl)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right Pb Cb
     (hPL.trans hLC)] at hzPC
   obtain ⟨j, hjP, c, hc, hjc⟩ := hzPC

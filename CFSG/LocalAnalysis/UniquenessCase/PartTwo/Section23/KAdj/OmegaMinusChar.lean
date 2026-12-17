@@ -34,9 +34,6 @@ private theorem perfectResidual_le_ker_of_range_E14 {G H : Type*} [Group G] [Gro
   rw [MonoidHom.mem_ker]
   simpa using congrArg (Subtype.val) hg'
 
-private theorem orthCuts_tailQAlpha_E14 : OrthCuts 3 (![0, 2, 3] : Fin 3 → ℕ) :=
-  ⟨Fin.strictMono_iff_lt_succ.2 (by decide), rfl, by decide⟩
-
 private theorem orthCoefMat_tailDiag_E14 {K : Type} [Field K] {A : Type} [AddCommGroup A]
     [Module K A] {r : ℕ} (t : Fin r → Kˣ) (h : A ≃ₗ[K] A) :
     orthCoefMat (tailDiag r t h) = Matrix.diagonal (fun i => ((t i : Kˣ) : K)) := by
@@ -50,28 +47,28 @@ private theorem orthCoefMat_tailDiag_E14 {K : Type} [Field K] {A : Type} [AddCom
     rw [Pi.single_eq_of_ne hne, mul_zero]
 
 private theorem orthBlockIdx_zero_castSucc_E14 (i : Fin 2) :
-    orthBlockIdx orthCuts_tailQAlpha_E14 0 i = i.castSucc := by
+    orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 0 i = i.castSucc := by
   fin_cases i
   · decide
   · decide
 
 private theorem det_submatrix_zero_E14 {K : Type} [Field K] (f : Fin 3 → K) :
-    ((Matrix.diagonal f).submatrix (orthBlockIdx orthCuts_tailQAlpha_E14 0)
-      (orthBlockIdx orthCuts_tailQAlpha_E14 0)).det = f 0 * f 1 := by
-  rw [Matrix.submatrix_diagonal f (orthBlockIdx orthCuts_tailQAlpha_E14 0)
-    (orthBlockIdx_injective orthCuts_tailQAlpha_E14 0), Matrix.det_diagonal]
+    ((Matrix.diagonal f).submatrix (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 0)
+      (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 0)).det = f 0 * f 1 := by
+  rw [Matrix.submatrix_diagonal f (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 0)
+    (orthBlockIdx_injective NatBorelIrr.orthCuts_zero_two_three 0), Matrix.det_diagonal]
   simp only [Function.comp_apply]
-  change (∏ x : Fin 2, f (orthBlockIdx orthCuts_tailQAlpha_E14 0 x)) = f 0 * f 1
+  change (∏ x : Fin 2, f (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 0 x)) = f 0 * f 1
   rw [Fin.prod_univ_two]
   simp [orthBlockIdx_zero_castSucc_E14]
 
 private theorem det_submatrix_one_E14 {K : Type} [Field K] (f : Fin 3 → K) :
-    ((Matrix.diagonal f).submatrix (orthBlockIdx orthCuts_tailQAlpha_E14 1)
-      (orthBlockIdx orthCuts_tailQAlpha_E14 1)).det = f 2 := by
-  rw [Matrix.submatrix_diagonal f (orthBlockIdx orthCuts_tailQAlpha_E14 1)
-    (orthBlockIdx_injective orthCuts_tailQAlpha_E14 1), Matrix.det_diagonal]
+    ((Matrix.diagonal f).submatrix (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 1)
+      (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 1)).det = f 2 := by
+  rw [Matrix.submatrix_diagonal f (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 1)
+    (orthBlockIdx_injective NatBorelIrr.orthCuts_zero_two_three 1), Matrix.det_diagonal]
   simp only [Function.comp_apply]
-  change (∏ x : Fin 1, f (orthBlockIdx orthCuts_tailQAlpha_E14 1 x)) = f 2
+  change (∏ x : Fin 1, f (orthBlockIdx NatBorelIrr.orthCuts_zero_two_three 1 x)) = f 2
   rw [Fin.prod_univ_one]
   rfl
 
@@ -81,7 +78,7 @@ private theorem det_block_zero_tailDiag_E14 {K : Type} [Field K] {b c : K}
       ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K)) ≃ₗ[K] ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K))) =
         tailDiag 3 a h) :
     ((Matrix.GeneralLinearGroup.det
-      (orthBlockHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 0 q) : Kˣ) : K) =
+      (orthBlockHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three 0 q) : Kˣ) : K) =
         (a 0 : K) * (a 1 : K) := by
   rw [Matrix.GeneralLinearGroup.val_det_apply, coe_orthBlockHom, hq, orthBlockMat,
     orthCoefMat_tailDiag_E14]
@@ -93,7 +90,7 @@ private theorem det_block_one_tailDiag_E14 {K : Type} [Field K] {b c : K}
       ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K)) ≃ₗ[K] ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K))) =
         tailDiag 3 a h) :
     ((Matrix.GeneralLinearGroup.det
-      (orthBlockHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 1 q) : Kˣ) : K) =
+      (orthBlockHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three 1 q) : Kˣ) : K) =
         (a 2 : K) := by
   rw [Matrix.GeneralLinearGroup.val_det_apply, coe_orthBlockHom, hq, orthBlockMat,
     orthCoefMat_tailDiag_E14]
@@ -104,9 +101,9 @@ private theorem orthResHom_tailDiag_E14 {K : Type} [Field K] {b c : K}
     (hq : ((q : OmegaMinusE K b c) :
       ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K)) ≃ₗ[K] ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K))) =
         tailDiag 3 a h)
-    (h1 : orthResHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 q = 1) : h = 1 := by
+    (h1 : orthResHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three q = 1) : h = 1 := by
   refine LinearEquiv.ext fun v => ?_
-  have h2 : orthResHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 q (0, v) = (0, v) := by
+  have h2 : orthResHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three q (0, v) = (0, v) := by
     rw [h1]
     rfl
   rw [orthResHom_apply, orthResMat_apply, orthResIncl_apply, hq, tailDiag_apply,
@@ -123,21 +120,10 @@ private theorem isSolvable_orthogonalGroup_tail_E14 {K : Type} [Field K] [Finite
   · exact nondegenerate_polarBilin_quadTail (nondegenerate_minusTailForm hirr)
   · rw [finrank_tailSpace (r := 0) (A := Fin 2 → K), finrank_fin_two_fun]
 
-private theorem prodHom_injective_E14 {K : Type} [Field K] {A : Type} [AddCommGroup A]
-    [Module K A] {r : ℕ} : Function.Injective (prodHom (K := K) (r := r) A) := by
-  intro g h hgh
-  apply LinearEquiv.ext
-  intro v
-  have h' := congrArg
-    (fun e : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × A) => e (v, 0)) hgh
-  rw [prodHom_apply, prodHom_apply, LinearEquiv.prodCongr_apply,
-    LinearEquiv.prodCongr_apply] at h'
-  exact (Prod.ext_iff.1 h').1
-
 private theorem orderOf_prodHom_torusElt_coroot_E14 {K : Type} [Field K] (u : Kˣ) :
     orderOf (prodHom (Fin 2 → K) (torusElt 3 K ![u, u⁻¹, 1])) = orderOf u := by
   rw [orderOf_injective (prodHom (K := K) (r := 3) (Fin 2 → K))
-      (prodHom_injective_E14 (K := K) (A := Fin 2 → K) (r := 3)) (torusElt 3 K ![u, u⁻¹, 1]),
+      (GLTheoremA.prodHom_apply_injective (F := K) (A := Fin 2 → K) (r := 3)) (torusElt 3 K ![u, u⁻¹, 1]),
     orderOf_injective (torusElt 3 K) torusElt_injective ![u, u⁻¹, 1], orderOf_eq_orderOf_iff]
   intro n
   constructor
@@ -167,20 +153,20 @@ theorem omegaMinus_tailDiag_of_mem_hinf {K : Type} [Field K] [Finite K] [CharP K
       ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K)) ≃ₗ[K] ((Fin 3 ⊕ Fin 3 → K) × (Fin 2 → K))) =
         tailDiag 3 a h := by
     rw [show (q : OmegaMinusE K b c) = τ from hq_eq, hτa]
-  have hker0 := CFSG.RankThree.PartOne.F106.OddRadSp.perfectResidual_le_ker_of_comm
+  have hker0 := RankThree.PartTwo.Sec10.ks_perfectResidual_le_ker
     (Matrix.GeneralLinearGroup.det.comp
-      (orthBlockHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 0)) hq_perf
-  have hker1 := CFSG.RankThree.PartOne.F106.OddRadSp.perfectResidual_le_ker_of_comm
+      (orthBlockHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three 0)) hq_perf
+  have hker1 := RankThree.PartTwo.Sec10.ks_perfectResidual_le_ker
     (Matrix.GeneralLinearGroup.det.comp
-      (orthBlockHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 1)) hq_perf
+      (orthBlockHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three 1)) hq_perf
   have h01K : (a 0 : K) * (a 1 : K) = 1 := by
     have hdet : Matrix.GeneralLinearGroup.det
-        (orthBlockHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 0 q) = 1 := by
+        (orthBlockHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three 0 q) = 1 := by
       simpa only [MonoidHom.mem_ker, MonoidHom.comp_apply] using hker0
     rw [← det_block_zero_tailDiag_E14 hq, hdet, Units.val_one]
   have h2K : (a 2 : K) = 1 := by
     have hdet : Matrix.GeneralLinearGroup.det
-        (orthBlockHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 1 q) = 1 := by
+        (orthBlockHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three 1 q) = 1 := by
       simpa only [MonoidHom.mem_ker, MonoidHom.comp_apply] using hker1
     rw [← det_block_one_tailDiag_E14 hq, hdet, Units.val_one]
   refine ⟨?_, ?_, ?_⟩
@@ -191,12 +177,12 @@ theorem omegaMinus_tailDiag_of_mem_hinf {K : Type} [Field K] [Finite K] [CharP K
   · have : Group.IsSolvable ↥(TauCeti.QuadraticMap.orthogonalGroup
         (quadTail (3 - ![0, 2, 3] (Fin.last 2)) (minusTailForm K b c))) :=
       isSolvable_orthogonalGroup_tail_E14 hirr (m := 3 - ![0, 2, 3] (Fin.last 2)) (by decide)
-    have hres : orthResHom (minusTailForm K b c) orthCuts_tailQAlpha_E14 q = 1 := by
+    have hres : orthResHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three q = 1 := by
       have := perfectResidual_le_ker_of_range_E14
-        (orthResHom (minusTailForm K b c) orthCuts_tailQAlpha_E14)
+        (orthResHom (minusTailForm K b c) NatBorelIrr.orthCuts_zero_two_three)
         (TauCeti.QuadraticMap.orthogonalGroup
           (quadTail (3 - ![0, 2, 3] (Fin.last 2)) (minusTailForm K b c)))
-        (fun g => orthResHom_mem_orthogonalGroup orthCuts_tailQAlpha_E14 g) hq_perf
+        (fun g => orthResHom_mem_orthogonalGroup NatBorelIrr.orthCuts_zero_two_three g) hq_perf
       simpa only [MonoidHom.mem_ker] using this
     exact orthResHom_tailDiag_E14 hq hres
 

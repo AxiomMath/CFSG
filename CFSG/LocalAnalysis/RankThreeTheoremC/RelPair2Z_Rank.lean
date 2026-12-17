@@ -4,6 +4,11 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_RankAux
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_RankAuxComm
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public section
 
@@ -11,29 +16,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open Subgroup
 open scoped commutatorElement
-
-theorem zjr_mem_normalizer_center {Y : Type*} [Group Y] {R : Subgroup Y} {g : Y}
-    (hg : g ∈ normalizer (R : Set Y)) :
-    g ∈ normalizer ((R ⊓ centralizer (R : Set Y) : Subgroup Y) : Set Y) := by
-  have key : ∀ k : Y, k ∈ normalizer (R : Set Y) → ∀ h : Y, h ∈ R ⊓ centralizer (R : Set Y) →
-      k * h * k⁻¹ ∈ R ⊓ centralizer (R : Set Y) := by
-    intro k hk h hh
-    obtain ⟨hhR, hhc⟩ := mem_inf.1 hh
-    refine mem_inf.2 ⟨(mem_normalizer_iff.1 hk h).1 hhR, ?_⟩
-    rw [mem_centralizer_iff]
-    intro r hr
-    have hr' : k⁻¹ * r * k ∈ R := by
-      have := (mem_normalizer_iff.1 (inv_mem hk) r).1 hr
-      simpa using this
-    have := mem_centralizer_iff.1 hhc _ hr'
-    calc r * (k * h * k⁻¹) = k * ((k⁻¹ * r * k) * h) * k⁻¹ := by group
-      _ = k * (h * (k⁻¹ * r * k)) * k⁻¹ := by rw [this]
-      _ = (k * h * k⁻¹) * r := by group
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg h, fun h1 => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ h1
-  simpa [mul_assoc] using this
 
 theorem zjr_main {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*} [Group Y] [Finite Y]
     {D R : Subgroup Y} (hDp : ∀ d ∈ D, d ^ p = 1) (hDc : Nat.card D = p ^ 2)
@@ -84,9 +66,9 @@ theorem zjr_main {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*} [Group Y] 
   by_cases hZ27 : 27 ≤ Nat.card Z
   · have hAR : Z ⊔ zpowers x₀ ≤ R := sup_le hZR ((zpowers_le).2 hx₀)
     have hZA : Z < Z ⊔ zpowers x₀ :=
-      lt_of_le_of_ne le_sup_left fun h => hx₀Z (h ▸ mem_sup_right (mem_zpowers x₀))
+      lt_of_le_of_ne le_sup_left fun h => hx₀Z (h ▸ Subgroup.mem_sup_right (mem_zpowers x₀))
     refine ⟨Z ⊔ zpowers x₀, hAR, ?_, fun x hx => hexp x (hAR hx), ?_⟩
-    · exact zjr_comm_sup (fun a ha b hb => hZc a ha b (hZR hb)) (zjr_comm_zpowers x₀)
+    · exact comm_sup_of_comm (fun a ha b hb => hZc a ha b (hZR hb)) (zjr_comm_zpowers x₀)
         (fun a ha b hb => hZc a ha b ((zpowers_le).2 hx₀ hb))
     · have := zjr_three_mul_card_le (hR3.to_le hAR) hZA
       omega
@@ -124,12 +106,12 @@ theorem zjr_main {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*} [Group Y] 
     zjr_B_not_centralized hp hp3 hR3 ha₁p hn₁ h12.symm ha₁n (h₂ a₁ ha₁D)
   have hnormS₁ : zpowers a₂ ≤ normalizer (S₁ : Set Y) := by
     rw [zpowers_le]
-    exact zjr_mem_normalizer_inf_centralizer hn₂ h12.symm
+    exact Extraspecial.mem_normalizer_inf_centralizer hn₂ h12.symm
   have hnormS₂ : zpowers a₁ ≤ normalizer (S₂ : Set Y) := by
     rw [zpowers_le]
-    exact zjr_mem_normalizer_inf_centralizer hn₁ h12
-  have hB₁S₁ : B₁ ≤ S₁ := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _ hnormS₁
-  have hB₂S₂ : B₂ ≤ S₂ := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _ hnormS₂
+    exact Extraspecial.mem_normalizer_inf_centralizer hn₁ h12
+  have hB₁S₁ : B₁ ≤ S₁ := commutator_le_of_normalized _ _ hnormS₁
+  have hB₂S₂ : B₂ ≤ S₂ := commutator_le_of_normalized _ _ hnormS₂
   have hB₂N : B₂ ≤ ⁅R, zpowers a₁⁆ := commutator_mono inf_le_left le_rfl
   have hNS : ⁅R, zpowers a₁⁆ ⊓ S₁ ≤ Z := zjr_comm_inf_centralizer_le hp hp3 hR3 ha₁p hn₁ hcl hZa₁
   set U : Subgroup Y := Z ⊔ B₁ with hU
@@ -148,7 +130,7 @@ theorem zjr_main {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*} [Group Y] 
   have hU27 : 27 * Nat.card Z ≤ Nat.card U := by omega
   obtain ⟨M, hMU, hZM, hMcomm, hM27⟩ := zjr_exists_abelian_ambient hZU
     (fun b hb => hexp b (hUR hb)) (fun z hz b hb => hZc z hz b (hUR hb))
-    (fun b hb b' hb' => mem_inf.2 ⟨zjr_commutator_le_self R
+    (fun b hb b' hb' => mem_inf.2 ⟨Subgroup.commutator_le_self R
       (commutator_mem_commutator (hUR hb) (hUR hb')),
       hcl (commutator_mem_commutator (hUR hb) (hUR hb'))⟩) hZnt hU27
   obtain ⟨x₂, hx₂B, hx₂Z⟩ : ∃ x ∈ B₂, x ∉ Z := by
@@ -171,9 +153,9 @@ theorem zjr_main {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*} [Group Y] 
     exact (zjr_mem_centralizer_singleton.1 (this hu)).symm
   have hAR : M ⊔ zpowers x₂ ≤ R := sup_le (hMU.trans hUR) ((zpowers_le).2 hx₂R)
   have hMA : M < M ⊔ zpowers x₂ :=
-    lt_of_le_of_ne le_sup_left fun h => hx₂U (hMU (h ▸ mem_sup_right (mem_zpowers x₂)))
+    lt_of_le_of_ne le_sup_left fun h => hx₂U (hMU (h ▸ Subgroup.mem_sup_right (mem_zpowers x₂)))
   refine ⟨M ⊔ zpowers x₂, hAR, ?_, fun x hx => hexp x (hAR hx), ?_⟩
-  · refine zjr_comm_sup hMcomm (zjr_comm_zpowers x₂) ?_
+  · refine comm_sup_of_comm hMcomm (zjr_comm_zpowers x₂) ?_
     intro a ha b hb
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (show Commute a x₂ from hUx₂ a (hMU ha)) n).eq

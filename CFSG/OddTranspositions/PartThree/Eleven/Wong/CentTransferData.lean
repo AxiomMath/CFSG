@@ -33,16 +33,16 @@ private theorem mem_W_iff {x : G} : x ∈ D.W ↔
   constructor
   · rintro ⟨c, hc, y, hy, rfl⟩
     rcases mem_closure_pair D.orderOf_u D.orderOf_v D.commute_u_v hc with rfl | rfl | rfl | rfl
-    · rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
+    · rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
       · exact Or.inl (one_mul 1)
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (one_mul D.w)))))
-    · rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
+    · rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
       · exact Or.inr (Or.inl (mul_one D.u))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    · rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
+    · rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
       · exact Or.inr (Or.inr (Or.inl (mul_one D.v)))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    · rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
+    · rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_w).mp hy with rfl | rfl
       · exact Or.inr (Or.inr (Or.inr (Or.inl (mul_one (D.u * D.v)))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))
   · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
@@ -226,7 +226,7 @@ private theorem conj_a_of_mem_M : ∀ y ∈ D.M, y * D.a * y⁻¹ = D.a ∨
     simpa using hmap
   have hconj : y * D.a * y⁻¹ = ⁅y, D.a⁆ * D.a := by
     simpa only [MulAut.conj_apply] using conj_eq_commutatorElement_mul (g₁ := y) (g₂ := D.a)
-  rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_v).mp hcom with h | h
+  rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_v).mp hcom with h | h
   · left; rw [hconj, h, one_mul]
   · right; rw [hconj, h, (mem_centralizer_singleton_iff.mp (mem_inf.mp D.a_mem_T).2).symm]
 

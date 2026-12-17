@@ -21,7 +21,7 @@ private theorem pg_high {n w p j : Nat} (hp : Nat.shiftRight p (n * w) = 0) (hj 
     pg w (mask w) p j = 0 := by
   apply Nat.eq_of_testBit_eq
   intro k
-  rw [CFSG.KS.PackFld.testBit_pgM, Nat.zero_testBit]
+  rw [PF.testBit_pgM, Nat.zero_testBit]
   by_cases hk : k < w
   · have e : p >>> (n * w) = 0 := hp
     have h1 : p.testBit (n * w + (w * j + k - n * w)) = false := by
@@ -65,7 +65,7 @@ theorem powAppRK_sound {n w p e k P r : Nat} (hP : powA n (unpack n w p) k = unp
   | succ e ih =>
     rw [Nat.add_right_comm, powA, ih]
     change _ = unpack n w (strictN (ppow n w (mask w) P p e) (fun q => pcomp n w (mask w) p q))
-    rw [CFSG.KS.PackFld.strictN_eqP, unpack_pcomp hc]
+    rw [QMdlK.strictN_q, unpack_pcomp hc]
 
 theorem pow_chain {n w x c K : Nat} {Q : Nat → Nat} (h0 : unpack n w (Q 0) = idA n)
     (hs : ∀ q < K, powEqRK n w (mask w) (n * w) (Q q) x c (Q (q + 1)) = true) :

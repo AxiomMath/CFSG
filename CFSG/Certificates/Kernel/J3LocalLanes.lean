@@ -3,15 +3,15 @@ module
 public import Certificates.Data.Kernel.J3LocalK
 public import CFSG.Certificates.Kernel.AxisPlane.Pop
 import CFSG.Certificates.Kernel.OpsKSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.J3Loc
 
 open CFSG.KC.AxisPlane CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.F2W CFSG.KC.Loop
-
-theorem testBit_toNatB (b : Bool) (i : Nat) : b.toNat.testBit i = (decide (i = 0) && b) := by
-  cases b <;> simp [testBit_one_eq]
 
 theorem lt128 {x : Nat} (h : x < 2 ^ 80) : x < 2 ^ 128 :=
   Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by norm_num) (by norm_num))
@@ -71,7 +71,7 @@ theorem lanesT_eq (P : Nat → Nat) : ∀ (f lo len : Nat), 1 ≤ len → len �
         (Nat.lor (lanesT P f lo (len / 2))
           (Nat.shiftLeft (lanesT P f (lo + len / 2) (len - len / 2)) (128 * (len / 2))))
         (P lo) (Nat.ble len 1) := rfl
-    rw [e, CFSG.KC.OpsK.nIf_eq]
+    rw [e, nIf_eq]
     split
     · next h =>
       have : len = 1 := by
@@ -99,10 +99,6 @@ theorem lanesP_eq {P : Nat → Nat} {N : Nat} (h1 : 1 ≤ N) (h2 : N ≤ 65536)
   rw [lanesT_eq P 16 0 N h1 (by norm_num; omega) (fun i hi => by rw [Nat.zero_add]; exact hP i hi)]
   simp only [Nat.zero_add]
 
-theorem pw2_eqP (w : Nat) : pw2 w = 2 ^ w := by
-  unfold pw2
-  exact Nat.one_shiftLeft w
-
 theorem onesL_mul : ∀ N, lanes 128 (fun _ => 1) N * (2 ^ 128 - 1) = 2 ^ (128 * N) - 1
   | 0 => by simp [lanes]
   | N + 1 => by
@@ -117,13 +113,13 @@ theorem onesL_mul : ∀ N, lanes 128 (fun _ => 1) N * (2 ^ 128 - 1) = 2 ^ (128 *
 
 theorem onesL_eq (N : Nat) : onesL N = lanes 128 (fun _ => 1) N := by
   unfold onesL
-  rw [pw2_eqP, pw2_eqP]
+  rw [KS.SporSch.PF2.pw2_eq, KS.SporSch.PF2.pw2_eq]
   change (2 ^ (128 * N) - 1) / (2 ^ 128 - 1) = _
   exact Nat.div_eq_of_eq_mul_left (by norm_num) (onesL_mul N).symm
 
 theorem testBit_ones (N q : Nat) : (lanes 128 (fun _ => 1) N).testBit q =
     (decide (q < 128 * N) && decide (q % 128 = 0)) := by
-  rw [testBit_lanes (by norm_num) N (fun _ _ => by norm_num) q, testBit_one_eq]
+  rw [testBit_lanes (by norm_num) N (fun _ _ => by norm_num) q, testBit_one']
 
 theorem shift_and {P : Nat → Nat} {N j : Nat} (hj : j < 128) (hP : ∀ i < N, P i < 2 ^ 128) :
     (lanes 128 P N >>> j) &&& lanes 128 (fun _ => 1) N =
@@ -131,7 +127,7 @@ theorem shift_and {P : Nat → Nat} {N j : Nat} (hj : j < 128) (hP : ∀ i < N, 
   refine lanes_ext (fun i _ => ?_) fun q => ?_
   · cases (P i).testBit j <;> norm_num
   rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones, testBit_lanes (by norm_num) N hP,
-    testBit_toNatB]
+    Nat.testBit_bool_toNat]
   by_cases hq : q % 128 = 0
   · by_cases hN : q < 128 * N
     · have e1 : (j + q) / 128 = q / 128 := by omega
@@ -181,16 +177,6 @@ theorem tb80 {D : Nat} (hD : D < 2 ^ 80) : (D + (2 ^ 80 - 1)).testBit 80 = decid
     rw [e, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow (by omega)]
     simp [h0]
 
-theorem xor_ne_zero {a b : Nat} : a ^^^ b ≠ 0 ↔ a ≠ b := by
-  constructor
-  · intro h e
-    subst e
-    exact h (Nat.xor_self a)
-  · intro h e
-    apply h
-    have := congrArg (· ^^^ b) e
-    simpa [Nat.xor_assoc] using this
-
 theorem movedL_eq {P : Nat → Nat} {N : Nat} (T : Nat) (hP : ∀ i < N, P i < 2 ^ 80) :
     movedL T (lanes 128 P N) (lanes 128 (fun _ => 1) N) =
       lanes 128 (fun i => (decide (vmF 80 T (P i) ≠ P i)).toNat) N := by
@@ -218,7 +204,7 @@ theorem movedL_eq {P : Nat → Nat} {N : Nat} (T : Nat) (hP : ∀ i < N, P i < 2
   refine lanes_ext (fun i _ => ?_) fun q => ?_
   · cases decide (vmF 80 T (P i) ≠ P i) <;> norm_num
   rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones, testBit_lanes (by norm_num) N hS,
-    testBit_toNatB]
+    Nat.testBit_bool_toNat]
   by_cases hq : q % 128 = 0
   · by_cases hN : q < 128 * N
     · have e1 : (80 + q) / 128 = q / 128 := by omega
@@ -237,7 +223,7 @@ theorem testBit_xsFold (q : Nat) : ∀ (xs : List Nat) (acc : Nat),
   | x :: xs, acc => by
     rw [List.foldl_cons, testBit_xsFold q xs]
     change ((acc ||| pw2 (128 * x)).testBit q || _) = _
-    rw [Nat.testBit_or, pw2_eqP, Nat.testBit_two_pow, List.any_cons, Bool.or_assoc]
+    rw [Nat.testBit_or, KS.SporSch.PF2.pw2_eq, Nat.testBit_two_pow, List.any_cons, Bool.or_assoc]
 
 theorem moved_of_K {T : Nat} {P : Nat → Nat} {N : Nat} {xs : List Nat} (h1 : 1 ≤ N)
     (h2 : N ≤ 65536) (hP : ∀ i < N, P i < 2 ^ 80)
@@ -248,7 +234,7 @@ theorem moved_of_K {T : Nat} {P : Nat → Nat} {N : Nat} {xs : List Nat} (h1 : 1
   have e := congrArg (fun x => x.testBit (128 * i)) (Nat.eq_of_beq_eq_true h)
   change (Nat.testBit (_ ||| xsMask xs) _) = _ at e
   rw [Nat.testBit_or, testBit_ones, xsMask, testBit_xsFold, testBit_lanes (by norm_num) N
-    (fun i _ => by cases decide (vmF 80 T (P i) ≠ P i) <;> norm_num), testBit_toNatB] at e
+    (fun i _ => by cases decide (vmF 80 T (P i) ≠ P i) <;> norm_num), Nat.testBit_bool_toNat] at e
   have e1 : 128 * i / 128 = i := by omega
   have e2 : 128 * i % 128 = 0 := by omega
   have e3 : 128 * i < 128 * N := by omega

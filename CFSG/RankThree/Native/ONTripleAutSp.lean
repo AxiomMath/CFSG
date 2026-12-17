@@ -11,6 +11,7 @@ public meta import CFSG.RankThree.Native.ONTripleAutData
 public meta import CFSG.RankThree.Native.ONTripleA6
 public import CFSG.RankThree.Native.ONTripleAutSpInputs
 public import Certificates.Certificate8138
+import Certificates.Kernel.ON8138.Glue
 
 public section
 
@@ -18,14 +19,11 @@ namespace CFSG.RankThree.Native.ONTriple
 
 open Equiv
 
-theorem r0_check : r0Check = true :=
-  Certificates.certificate8138.1
-
 theorem r0_parts : R0codes.length = 320 ∧ R0words.length = 320 ∧
     (∀ i < 320, (R0words.getD i []).foldl (fun a k => amul a (if k = 0 then M0A else M1A)) idA =
       (R0codes.getD i []).toArray) ∧
     (∀ l ∈ R0codes, l.length = 16 ∧ ∀ x ∈ l, x < 3) ∧ (∀ w ∈ R0words, ∀ k ∈ w, k < 2) := by
-  have h := r0_check
+  have h := CertificateChecks.KernelON8138.r0Check_true
   simp only [r0Check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -34,17 +32,6 @@ theorem r0_parts : R0codes.length = 320 ∧ R0words.length = 320 ∧
 theorem r0_valid
     {l : List ℕ} (hl : l ∈ R0codes) : ValidA l.toArray :=
   validA_toArray (r0_parts.2.2.2.1 l hl).1 (r0_parts.2.2.2.1 l hl).2
-
-theorem memA_iff
-    {a : Array ℕ} (ha : ValidA a) : memA a = true ↔ decA a ∈ R0list := by
-  rw [memA, List.contains_iff_mem, R0arrs, List.mem_map, R0list, List.mem_map]
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    exact ⟨l, hl, (decA_toArray l).symm⟩
-  · rintro ⟨l, hl, hle⟩
-    refine ⟨l, hl, ?_⟩
-    apply decA_injective (r0_valid hl) ha
-    rw [decA_toArray, hle]
 
 theorem exists_word_of_mem_R0 {r : M4} (hr : r ∈ R0list) :
     ∃ w : List ℕ, (∀ k ∈ w, k < 2) ∧ r = (w.map fun k => matNM k).prod := by
@@ -60,9 +47,6 @@ theorem exists_word_of_mem_R0 {r : M4} (hr : r ∈ R0list) :
     rw [foldl_amul, decA_idA, one_mul, List.getD_eq_getElem _ _ hi, decA_toArray] at e
     exact e.symm
 
-theorem sp_check : spCheckA = true :=
-  Certificates.certificate8138.2.1
-
 theorem spLeafA_spec {T : M4} (h : spLeafA (encA T) = true) :
     T * symInvM T = 1 ∧
       (symInvM T * matNM 0 * T ∈ R0list → symInvM T * matNM 1 * T ∈ R0list → T ∈ R0list) ∧
@@ -76,19 +60,19 @@ theorem spLeafA_spec {T : M4} (h : spLeafA (encA T) = true) :
     rwa [decA_amul, decA_encA, decA_symInvA, decA_idA] at this
   · rcases h2 with (h2 | h2) | h2
     · have hA' : memA (amul (amul (symInvA (encA T)) M0A) (encA T)) = true := by
-        rw [memA_iff (validA_amul _ _), decA_amul, decA_amul, decA_symInvA, decA_M0A, decA_encA]
+        rw [CertificateChecks.KernelON8138.memA_iff' (validA_amul _ _), decA_amul, decA_amul, decA_symInvA, decA_M0A, decA_encA]
         exact hA
       rw [hA'] at h2
       exact absurd h2 (by decide)
     · have hB' : memA (amul (amul (symInvA (encA T)) M1A) (encA T)) = true := by
-        rw [memA_iff (validA_amul _ _), decA_amul, decA_amul, decA_symInvA, decA_M1A, decA_encA]
+        rw [CertificateChecks.KernelON8138.memA_iff' (validA_amul _ _), decA_amul, decA_amul, decA_symInvA, decA_M1A, decA_encA]
         exact hB
       rw [hB'] at h2
       exact absurd h2 (by decide)
-    · rw [memA_iff hT, decA_encA] at h2
+    · rw [CertificateChecks.KernelON8138.memA_iff' hT, decA_encA] at h2
       exact h2
   · rcases h3 with h3 | h3
-    · rw [memA_iff hT, decA_encA] at h3
+    · rw [CertificateChecks.KernelON8138.memA_iff' hT, decA_encA] at h3
       exact Or.inl h3
     · right
       rw [List.any_eq_true] at h3
@@ -109,7 +93,7 @@ theorem sp_facts
     T * symInvM T = 1 ∧
       (symInvM T * matNM 0 * T ∈ R0list → symInvM T * matNM 1 * T ∈ R0list → T ∈ R0list) ∧
       (T ∈ R0list ∨ ∃ r ∈ R0list, ∃ k < 10, (r * T) ^ k ≠ 1 ∧ ((r * T) ^ k) ^ 3 = 1) := by
-  have h := sp_check
+  have h := CertificateChecks.KernelON8138.spCheckA_true
   simp only [spCheckA, List.all_eq_true, List.mem_range, Bool.or_eq_true, bne_iff_ne,
     ne_eq] at h
   have htp : ∀ i j : Fin 4,
@@ -134,16 +118,5 @@ theorem sp_facts
     fin_cases i <;> simp [vdec_vcode]
   rw [hTeq] at h3
   exact spLeafA_spec h3
-
-theorem a6_rigid :
-    ∀ u₁ u₂ : Perm (Fin 6), u₁ ^ 3 = 1 → u₂ ^ 3 = 1 → (u₁ * u₂) ^ 5 = 1 →
-    evW u₁ u₂ Wy0 = sY 0 → evW u₁ u₂ Wy1 = sY 1 → evW u₁ u₂ Wt4 = s4 →
-      u₁ = sK1 ∧ u₂ = sK2 :=
-  Certificates.certificate8138.2.2.1
-
-theorem cent_sY :
-    ∀ t : Perm (Fin 6), t * sY 0 = sY 0 * t → t * sY 1 = sY 1 * t →
-    ∃ a < 3, ∃ b < 3, t = sY 0 ^ a * sY 1 ^ b :=
-  Certificates.certificate8138.2.2.2
 
 end CFSG.RankThree.Native.ONTriple

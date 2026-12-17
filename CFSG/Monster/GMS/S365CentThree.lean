@@ -6,6 +6,7 @@ public import CFSG.Monster.GMS.S365Lines
 public import CFSG.Monster.GMS.Facts.Section37
 import CFSG.Assembly.Defs
 import CFSG.Monster.GMS.Leech.OddPhi
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem ncard_orbit_three
       refine ⟨L.conj_mem' hgC hxQ, ?_, ?_⟩
       · have := isLineTriple_conj hl g
         rwa [hgyy] at this
-      · have := conj_comm (g₀ := g) hxy
+      · have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := g) hxy
         rwa [hgyy] at this
     · rintro ⟨hzQ, hzl, hzy⟩
       obtain ⟨g, hgC, hgx, hgy⟩ := exists_conj_three_same I hG co1RootTransitive hw hl hzl hxQ hzQ

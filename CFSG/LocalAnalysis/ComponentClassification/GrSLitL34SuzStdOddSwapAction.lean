@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSwapDeviation
 public import CFSG.GroupTheory.ElementaryAbelianBasis
 public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -15,34 +16,6 @@ open CFSG Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {A V K : Subgroup G} {t y : G}
-
-omit [Finite G] in
-theorem mul_comm_of_mem_of_l34SuzOdd (hD : L34SuzOddData A V K y) {v w : G} (hv : v ∈ V)
-    (hw : w ∈ V) : v * w = w * v := by
-  have hv2 : v * v = 1 := hD.mul_self v hv
-  have hw2 : w * w = 1 := hD.mul_self w hw
-  have hvw2 : (v * w) * (v * w) = 1 := hD.mul_self (v * w) (V.mul_mem hv hw)
-  have h1 : v * (w * v) * w = 1 := by
-    calc v * (w * v) * w = (v * w) * (v * w) := by group
-      _ = 1 := hvw2
-  have h2 : w * v = v * w := by
-    calc w * v = 1 * (w * v) * 1 := by simp
-      _ = (v * v) * (w * v) * (w * w) := by rw [hv2, hw2]
-      _ = v * (v * (w * v) * w) * w := by group
-      _ = v * 1 * w := by rw [h1]
-      _ = v * w := by simp
-  exact h2.symm
-
-theorem not_mem_of_l34SuzOdd (hS : L34SuzOddSetting A t) : t ∉ A := by
-  intro htA
-  have htZ : (⟨t, htA⟩ : ↥A) ∈ center ↥A := by
-    rw [Subgroup.mem_center_iff]
-    intro a
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hS.t_mem (a : G) a.2)
-  have h2 : 2 ∣ Nat.card (center ↥A) := by
-    have hd := orderOf_dvd_natCard (⟨⟨t, htA⟩, htZ⟩ : ↥(center ↥A))
-    rwa [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hS.orderOf_t] at hd
-  exact hS.odd_card_center.not_two_dvd_nat h2
 
 theorem mem_of_mem_sup_zpowers_of_mem_of_l34SuzOdd (hS : L34SuzOddSetting A t)
     (hD : L34SuzOddData A V K y) {e : G} (he : e ∈ V ⊔ zpowers t) (heA : e ∈ A) : e ∈ V := by
@@ -62,7 +35,7 @@ theorem mem_of_mem_sup_zpowers_of_mem_of_l34SuzOdd (hS : L34SuzOddSetting A t)
   · rw [hw1, mul_one] at hvw
     rwa [← hvw]
   · exfalso
-    apply not_mem_of_l34SuzOdd hS
+    apply not_mem_A_of_l34SuzOdd hS
     have hvA : v ∈ A := hD.le_A hv
     have heA' : v * w ∈ A := by rwa [← hvw] at heA
     have hprod : v * t ∈ A := by rw [← hwt]; exact heA'
@@ -156,7 +129,7 @@ theorem map_conj_eq_or_of_l34SuzOdd (hS : L34SuzOddSetting A t) (hD : L34SuzOddD
   have huA : u ∈ A := hD.le_A hu
   have htu : u * t = t * u := Subgroup.mem_centralizer_iff.1 hS.t_mem u huA
   have hXmap : X.map (MulAut.conj g).toMonoidHom = X := by
-    have h := CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton g u
+    have h := map_conj_cen g u
     rw [show g * u * g⁻¹ = u by rw [hgu]; group] at h
     simpa only [X] using h
   have hgX : g ∈ Subgroup.normalizer (X : Set G) :=
@@ -164,7 +137,7 @@ theorem map_conj_eq_or_of_l34SuzOdd (hS : L34SuzOddSetting A t) (hD : L34SuzOddD
   have htX : t ∈ Subgroup.normalizer (X : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change X.map (MulAut.conj t).toMonoidHom = X
-    have h := CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton t u
+    have h := map_conj_cen t u
     rw [show t * u * t⁻¹ = u by rw [← htu]; group] at h
     simpa only [X] using h
   have hPcomp := HarrisLit.isCompIn_of_isComponent hPu hcomp
@@ -260,7 +233,7 @@ theorem mem_sup_zpowers_of_mem_center_of_l34SuzOdd
       rw [← hK]
       exact hvK
     rcases map_conj_eq_or_of_l34SuzOdd hS hD hu hu1 hc hPu hcomp hK
-      (mul_comm_of_mem_of_l34SuzOdd hD hv hu) hvt hvK with hfix | hswap
+      (mul_comm_of_mem_V_of_l34SuzOdd hD hv hu) hvt hvK with hfix | hswap
     · have hvC : v ∈ centralizer (P : Set G) :=
         HarrisLit.mem_centralizer_of_map_conj_eq hc hPperf hfix hvt hvKr
       exact (Subgroup.mem_centralizer_iff.mp hvC z hzP).symm
@@ -362,7 +335,7 @@ theorem eq_one_or_eq_of_map_conj_eq_of_l34SuzOdd (hS : L34SuzOddSetting A t)
   obtain ⟨hw1, hwu⟩ := h
   have hu2 : u * u = 1 := hD.mul_self u hu
   have hw2 : w * w = 1 := hD.mul_self w hw
-  have huw : u * w = w * u := mul_comm_of_mem_of_l34SuzOdd hD hu hw
+  have huw : u * w = w * u := mul_comm_of_mem_V_of_l34SuzOdd hD hu hw
   have huwN : u ∈ Subgroup.normalizer (P : Set G) :=
     Subgroup.centralizer_le_normalizer (P : Set G) (by
       rw [Subgroup.mem_centralizer_iff]

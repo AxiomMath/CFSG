@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.Adapters.LieModelOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,11 +38,11 @@ theorem uc22p21l_j1NotSp4SU3 : J1NotSp4SU3 := by
     have h2 : 2 ^ (n * (2 * 2)) * r = 2 ^ 3 * 21945 := by
       rw [← hm, ← h1, hcard]
       norm_num
-    have := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr (by decide : Odd 21945) h2
+    have := eq_of_pow_mul_odd hr (by decide : Odd 21945) h2
     omega
   · obtain ⟨-, hU⟩ := hn
     have h1 : Nat.card X = ordTwistedA 2 (2 ^ n) :=
-      (uc22p21k_card_quot_center hc).symm.trans (hU.card_eq_lieOrd (by norm_num))
+      (card_quotient_center_of_eq_bot hc).symm.trans (hU.card_eq_lieOrd (by norm_num))
     obtain ⟨-, hf, -, hne⟩ := hU.admissible
     have hn2 : 2 ≤ n := by
       by_contra hlt
@@ -52,7 +54,7 @@ theorem uc22p21l_j1NotSp4SU3 : J1NotSp4SU3 := by
     have h2 : 2 ^ (n * (2 * (2 + 1) / 2)) * r = 2 ^ 3 * 21945 := by
       rw [← hm, ← h1, hcard]
       norm_num
-    have := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr (by decide : Odd 21945) h2
+    have := eq_of_pow_mul_odd hr (by decide : Odd 21945) h2
     omega
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

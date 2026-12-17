@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactL3EvenConf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,16 +33,16 @@ theorem normalizer_le_upperTriangular {R₀ : Subgroup (SpecialLinearGroup (Fin 
       ((t' : Matrix (Fin 3) (Fin 3) F) * g) i 0 := by
     intro t' ht' i
     have h := congrFun (congrFun (hcol t' ht') i) 0
-    rw [← h, unitri_entries (hR (hmemR t' ht'))]
+    rw [← h, Ch4.C135.ut_entries (hR (hmemR t' ht'))]
     simp [Matrix.mul_apply, Fin.sum_univ_three]
   have h20 : (g : Matrix (Fin 3) (Fin 3) F) 2 0 = 0 := by
     have h := hc0 r hr 1
-    rw [unitri_entries (hR hr)] at h
+    rw [Ch4.C135.ut_entries (hR hr)] at h
     simp [Matrix.mul_apply, Fin.sum_univ_three] at h
     exact h.resolve_left hb
   have h10 : (g : Matrix (Fin 3) (Fin 3) F) 1 0 = 0 := by
     have h := hc0 r' hr' 0
-    rw [unitri_entries (hR hr')] at h
+    rw [Ch4.C135.ut_entries (hR hr')] at h
     simp [Matrix.mul_apply, Fin.sum_univ_three, h20] at h
     exact h.resolve_left ha
   have h21 : (g : Matrix (Fin 3) (Fin 3) F) 2 1 = 0 := by
@@ -50,7 +52,7 @@ theorem normalizer_le_upperTriangular {R₀ : Subgroup (SpecialLinearGroup (Fin 
       exact congrArg Subtype.val this
     have hm : g * r * g⁻¹ ∈ R₀ := (Subgroup.mem_normalizer_iff.mp hg r).mp hr
     have h := congrFun (congrFun hrow 2) 2
-    rw [unitri_entries (hR hm), unitri_entries (hR hr)] at h
+    rw [Ch4.C135.ut_entries (hR hm), Ch4.C135.ut_entries (hR hr)] at h
     simp [Matrix.mul_apply, Fin.sum_univ_three, h20] at h
     exact h.resolve_right hb
   intro i j hij
@@ -94,19 +96,19 @@ theorem commutator_upper_le : ⁅upperTriangular 3 F, upperTriangular 3 F⁆ ≤
     rintro a b ⟨ha, ha1, ha2⟩ ⟨hb, hb1, hb2⟩
     refine ⟨(unitriangular 3 F).mul_mem ha hb, ?_, ?_⟩
     · change ((a : Matrix (Fin 3) (Fin 3) F) * b) 0 1 = 0
-      rw [unitri_entries ha, unitri_entries hb]
+      rw [Ch4.C135.ut_entries ha, Ch4.C135.ut_entries hb]
       simp [Matrix.mul_apply, Fin.sum_univ_three, ha1, hb1]
     · change ((a : Matrix (Fin 3) (Fin 3) F) * b) 1 2 = 0
-      rw [unitri_entries ha, unitri_entries hb]
+      rw [Ch4.C135.ut_entries ha, Ch4.C135.ut_entries hb]
       simp [Matrix.mul_apply, Fin.sum_univ_three, ha2, hb2]
   inv_mem' := by
     rintro a ⟨ha, ha1, ha2⟩
     refine ⟨(unitriangular 3 F).inv_mem ha, ?_, ?_⟩
     · change (adjugate (a : Matrix (Fin 3) (Fin 3) F)) 0 1 = 0
-      rw [adjugate_fin_three, unitri_entries ha]
+      rw [adjugate_fin_three, Ch4.C135.ut_entries ha]
       simp [ha1]
     · change (adjugate (a : Matrix (Fin 3) (Fin 3) F)) 1 2 = 0
-      rw [adjugate_fin_three, unitri_entries ha]
+      rw [adjugate_fin_three, Ch4.C135.ut_entries ha]
       simp [ha2]
 
 theorem zU_le_uSub : (zU : Subgroup (SpecialLinearGroup (Fin 3) F)) ≤ uSub :=
@@ -121,7 +123,7 @@ theorem commutator_unitri_le : ⁅unitriangular 3 F, unitriangular 3 F⁆ ≤ zU
     intro a ha b hb
     change ((a : Matrix (Fin 3) (Fin 3) F) * b) 0 1 = _ ∧
       ((a : Matrix (Fin 3) (Fin 3) F) * b) 1 2 = _
-    rw [unitri_entries ha, unitri_entries hb]
+    rw [Ch4.C135.ut_entries ha, Ch4.C135.ut_entries hb]
     constructor <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
   have hinv : ∀ a ∈ unitriangular 3 F,
       ((a⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 0 1 =
@@ -178,7 +180,7 @@ theorem unitri_trichotomy [CharP F 2] {R₀ K : Subgroup (SpecialLinearGroup (Fi
     have hR1' : R₀.map theta.toMonoidHom ≠ ⊥ := by
       intro hb
       apply hR1
-      rw [← map_map_symm theta R₀, hb, Subgroup.map_bot]
+      rw [← map_symm_map_mulEquiv theta R₀, hb, Subgroup.map_bot]
     have hc' := hc.map theta
     rcases plane_case hRU hR1' hc'.le_normalizer hc'.normalizer_le hc'.core with h' | h'
     · exact Or.inr h'

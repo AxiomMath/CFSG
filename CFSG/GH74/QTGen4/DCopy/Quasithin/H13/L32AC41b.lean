@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC41b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC32g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC41a
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -26,7 +28,7 @@ theorem isSolvable_szB1_l1T_F4 (hN1 : LieSylowOver3) (h1222 : Stmt12_2_2_F4) (h1
     have hzS := hN hz
     obtain ⟨w, -, rfl⟩ := mem_modO2Image'.mp hz
     exact mem_normalizer_szB1 hzS (mk_mem_normalizer hKH (hKn w.2))
-  exact isSolvable_sup_of_le_normalizer' hBN (isSolvable_szB1_of S hK)
+  exact plumb_isSolvable_sup_of_le_normalizer hBN (isSolvable_szB1_of S hK)
     (isSolvable_l1T_star_F4 h1222 h1332 h1334 S)
 
 theorem mem_normalizer_L_of_solvable_F4 (h29 : Thm14_7_29_F4) (S : Setting147 G T L V H)

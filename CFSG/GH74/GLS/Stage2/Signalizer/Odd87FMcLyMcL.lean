@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87QuotFaith
 public import CFSG.Sporadic.Recognition.McLCentralizerCert
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMcLOuter
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -72,32 +73,6 @@ open Subgroup CFSG CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms
 open scoped commutatorElement
 
-theorem isQuasisimple_of_perfect_simple_quot {E : Type} [Group E] (hP : Group.IsPerfect E)
-    (hS : IsSimpleGroup (E ⧸ Subgroup.center E)) : CFSG.IsQuasisimple E := by
-  refine ⟨hP, hS, ?_⟩
-  by_contra hcon
-  have hcomm : ∀ a b : E ⧸ Subgroup.center E, a * b = b * a :=
-    fun a b => by_contra fun hne => hcon ⟨a, b, hne⟩
-  have hle : (⊤ : Subgroup E) ≤ Subgroup.center E := by
-    have hperf : ⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆ = ⊤ := by
-      have := hP.commutator_eq_top
-      rwa [_root_.commutator_def] at this
-    rw [← hperf, Subgroup.commutator_le]
-    intro x _ y _
-    show ⁅x, y⁆ ∈ Subgroup.center E
-    rw [← QuotientGroup.eq_one_iff, commutatorElement_def]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [hcomm (x : E ⧸ Subgroup.center E) y]
-    group
-  have hsub : Subsingleton (E ⧸ Subgroup.center E) := by
-    constructor
-    intro a b
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    rw [QuotientGroup.eq]
-    exact hle (Subgroup.mem_top _)
-  exact (not_nontrivial_iff_subsingleton.mpr hsub) hS.toNontrivial
-
 
 theorem mcl_inner_data
     {Y : Type} [Group Y]
@@ -118,7 +93,7 @@ theorem mcl_inner_data
   have hAc : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     norm_num [Nat.factorial]
-  refine ⟨isQuasisimple_of_perfect_simple_quot hperf hS, hZ, ?_⟩
+  refine ⟨ClassicalInvolution.Q3.TL4.S289.isQuasisimple_of_perfect hperf hS, hZ, ?_⟩
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center ↥(centralizer ({t} : Set Y)))
   rw [hZ, Nat.card_congr q'.toEquiv, hAc] at h1

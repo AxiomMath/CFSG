@@ -9,18 +9,6 @@ namespace CFSG.Quasithin.G11.P4GL
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.ComponentClassification Matrix
 
-theorem scalars_trivial (n : ℕ) : scalars n (ZMod 2) = ⊥ := by
-  refine eq_bot_iff.2 ?_
-  rintro A ⟨c, -, hA⟩
-  rw [Subgroup.mem_bot]
-  have hc : c = 1 := Subsingleton.elim c 1
-  ext i j
-  rw [hA, hc]
-  simp
-
-theorem proj_inj (n : ℕ) : Function.Injective (proj n (ZMod 2)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_trivial]
-
 @[expose] noncomputable def slEquiv (n : ℕ) :
     Matrix.SpecialLinearGroup (Fin n) (ZMod 2) ≃* GL (Fin n) (ZMod 2) :=
   MulEquiv.ofBijective
@@ -33,25 +21,6 @@ theorem proj_inj (n : ℕ) : Function.Injective (proj n (ZMod 2)) := by
       refine ⟨⟨(A : Matrix (Fin n) (Fin n) (ZMod 2)), hdet⟩, ?_⟩
       apply Units.ext
       rfl⟩
-
-theorem fieldAut_trivial (n : ℕ) (σ : ZMod 2 ≃+* ZMod 2) : fieldAut n (ZMod 2) σ = 1 := by
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨g, rfl⟩ := proj_surjective n (ZMod 2) x
-  rw [fieldAut_proj]
-  have hσ : σ.toRingHom = RingHom.id _ := Subsingleton.elim _ _
-  have hmap : Matrix.SpecialLinearGroup.map (RingHom.id (ZMod 2)) g = g := by
-    apply Matrix.SpecialLinearGroup.ext
-    intro i j
-    rfl
-  rw [hσ, hmap]
-  rfl
-
-theorem descendAut_inj (n : ℕ) : Function.Injective (descendAut n (ZMod 2)) := by
-  intro e e' h
-  refine MulEquiv.ext fun g => ?_
-  have := congrArg (fun φ : MulAut (projectiveSL n (ZMod 2)) => φ (proj n (ZMod 2) g)) h
-  simp only [descendAut_proj] at this
-  exact proj_inj n this
 
 theorem aut_SL_cases {n : ℕ} (hn : 3 ≤ n)
     (α : MulAut (Matrix.SpecialLinearGroup (Fin n) (ZMod 2))) :

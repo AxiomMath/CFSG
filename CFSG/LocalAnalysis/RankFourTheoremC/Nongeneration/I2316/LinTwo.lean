@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.I2316.Defs
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.I2316.GroupLemmas
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.I2316.PSLTwo
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 
 public section
 
@@ -52,13 +53,6 @@ theorem exists_toPGL_of_pow_eq_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     exact e1
   exact (QuotientGroup.eq_one_iff g).1 h1
 
-theorem finite_pGammaL2 : Finite (PGammaL2 F) := by
-  have : Finite (PGL2 F) :=
-    Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
-  have : Finite (F ≃+* F) :=
-    Finite.of_injective (fun e : F ≃+* F => (e : F → F)) DFunLike.coe_injective
-  exact Finite.of_equiv _ SemidirectProduct.equivProd.symm
-
 theorem planesGenerate_psl2 {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2)
     (hK : IsOddPrimePower (Nat.card F)) (hcard : 3 < Nat.card F) : PlanesGenerate p (PSL2 F) := by
   intro E hE hEc hnot
@@ -85,7 +79,7 @@ theorem planesGenerate_psl2 {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2)
       x ∈ (SemidirectProduct.inl : PGL2 F →* PGammaL2 F).range := by
     have : IsCyclic (PGammaL2 F ⧸ (SemidirectProduct.inl : PGL2 F →* PGammaL2 F).range) :=
       pGammaL2_quotient_pgl_isCyclic F hK
-    have : Finite (PGammaL2 F) := finite_pGammaL2
+    have : Finite (PGammaL2 F) := GH74.Generic.BProg.B3.S3KG.finite_pGammaL2
     have : Finite (PGammaL2 F ⧸ (SemidirectProduct.inl : PGL2 F →* PGammaL2 F).range) :=
       inferInstance
     obtain ⟨x, hxÊ, hx1, hxk⟩ := exists_ne_one_mem_ker_of_cyclic

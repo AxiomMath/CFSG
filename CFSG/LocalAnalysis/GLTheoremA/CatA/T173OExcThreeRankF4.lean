@@ -57,7 +57,7 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem glaTwoLocalRank_three_F4_le [CharP F 2] [Finite ↥(adjointGroup .F4 F)]
     (hF : Nat.card F = 2) : GLATwoLocalRank 3 ↥(adjointGroup .F4 F) ≤ 3 := by
-  refine CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  refine twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
     (fun R E hR hR2 hE hEel => CFSG.StandardType.F4Rest.twoLocal_card_le_of_levi Nat.prime_three
       (by norm_num) (by rw [hF]; norm_num)
       (CFSG.StandardType.F4Rest.ggF4LeviRankInput_holds Nat.prime_three (by norm_num)

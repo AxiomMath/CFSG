@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure313SL2
 public import CFSG.Quasithin.Background.A3StructureFacts
+import CFSG.Shared.Quasithin.Background.A3StructureDefs
 
 public section
 

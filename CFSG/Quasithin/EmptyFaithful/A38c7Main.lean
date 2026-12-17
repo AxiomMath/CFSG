@@ -5,16 +5,15 @@ public import CFSG.Quasithin.EmptyFaithful.S153D35
 public import CFSG.Quasithin.EmptyFaithful.A38c7Rank
 public import CFSG.Quasithin.EmptyFaithful.A38c7Quot
 public import CFSG.Quasithin.EmptyFaithful.A38c7Phi
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
 namespace CFSG.Quasithin.A38c7
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.S1417
-
-theorem card_autOn_dvd {G : Type} [Group G] [Finite G] (L V : Subgroup G) :
-    Nat.card ↥(autOn L V) ∣ Nat.card ↥L :=
-  CFSG.Quasithin.AutOn.card_autOn_dvd _ _
 
 theorem conj_mem_thetaOf {G : Type} [Group G] {I : Subgroup G} {g : G} (hg : g ∈ I) {x : G}
     (hx : x ∈ thetaOf I) : g * x * g⁻¹ ∈ thetaOf I := by
@@ -61,7 +60,7 @@ theorem l5Parabolics_holds (h36 : Input15336One) : L5Parabolics := by
     intro g hg l hl
     rw [← hθ] at hl ⊢
     exact conj_mem_thetaOf hg hl
-  have hIN : I ≤ Subgroup.normalizer (L : Set G) := FLc.le_normalizer_of_conj_mem hIL
+  have hIN : I ≤ Subgroup.normalizer (L : Set G) := CFSG.le_normalizer_of_conj hIL
   have hSL : ∀ s ∈ Sgp153 T V₁, ∀ l ∈ L, s * l * s⁻¹ ∈ L := fun s hs l hl => hIL s (hS.1 hs) l hl
   have hB : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L := A4.isSylowTwoOf_inf_normal hS hLI hIN
   have hSM : Sgp153 T V₁ ≤ M := (inf_le_left : Sgp153 T V₁ ≤ T).trans hh.hyp.T_le
@@ -94,7 +93,7 @@ theorem l5Parabolics_holds (h36 : Input15336One) : L5Parabolics := by
       fun heq => hPne (le_antisymm hPL ?_)⟩
     intro l hl
     have hl' : l ∈ P ⊔ Sgp153 T V₁ := heq ▸ hLI hl
-    obtain ⟨p, hp, s, hs, rfl⟩ := FLc.mem_sup_prod_of_conj hPS l hl'
+    obtain ⟨p, hp, s, hs, rfl⟩ := mem_sup_prod_of_conj hPS l hl'
     have hsL : s ∈ L := by
       have := L.mul_mem (L.inv_mem (hPL hp)) hl
       simpa [mul_assoc] using this

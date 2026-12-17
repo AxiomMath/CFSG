@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.F6CatG22Psi
 public import CFSG.Quasithin.Background.F6CatG22ShapeChk
 public import CFSG.Quasithin.Background.F6CatShapeM12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -12,10 +15,6 @@ open scoped Pointwise
 open CFSG.Open CFSG.QuasithinUnique
 
 namespace F6
-
-theorem prime_dvd_six {q : ℕ} (hq : q.Prime) (h : q ∣ 6) : q = 2 ∨ q = 3 := by
-  have := Nat.le_of_dvd (by norm_num) h
-  interval_cases q <;> simp_all <;> norm_num at hq
 
 theorem isExtensionOf_dihedral_of {G : Type*} [Group G] {P N : Subgroup G} [Finite ↥P] {n : ℕ}
     (hn : 0 < n) (hNP : N ≤ P) (hnorm : P ≤ Subgroup.normalizer (N : Set G))
@@ -101,13 +100,13 @@ theorem reprN_gen
     (j : ℕ) (hj : j < 5) :
     RepL (g22gl j) (psi h2 hk2 (g2HomC h2 (u33GenPG j))) := by
   rw [psi_f, u33PresHom_genPG]
-  exact u33_genTab_rep j hj
+  exact CertificateChecks.Batch19953.u33_genTab_rep_0 j hj
 
 theorem reprN_genInv
     (j : ℕ) (hj : j < 5) :
     RepL (g22gil j) (psi h2 hk2 (g2HomC h2 (u33GenPG j))⁻¹) := by
   rw [map_inv, psi_f, u33PresHom_genPG]
-  exact u33_genInvTab_rep j hj
+  exact CertificateChecks.Batch19953.u33_genInvTab_rep_1 j hj
 
 theorem reprN_rho
     : RepL u33PiTab (psi h2 hk2 (g2RhoC h2)) := by
@@ -249,13 +248,6 @@ theorem lat_P₁
 
 theorem lat_P₂
     : (lat h2 hk2).P₂ = (g2IndexTwoData h2 hk2).ext u33Data.B u33Phi'_B := rfl
-
-omit hk2 in
-theorem phi_phi
-    (x : U33G) : u33Phi' (u33Phi' x) = x := by
-  apply u33PresHom_injective
-  rw [u33PresHom_phi', u33PresHom_phi', ← mul_assoc, ← mul_assoc, u33Pi_sq, one_mul, mul_assoc,
-    u33Pi_sq, mul_one]
 
 theorem mem_S_iff
     {g : G2Group k} : g ∈ (lat h2 hk2).S ↔ ∃ i < 64, g = sEl h2 i := by
@@ -605,7 +597,7 @@ theorem S_shape
     rw [card_S, hN'card] at h1
     omega
   have hK : IsKleinFour (↥(lat h2 hk2).S ⧸ N') := by
-    refine isKleinFour_of_card_four_of_mul_self hQ4 fun q => ?_
+    refine ABGTheoremB.isKleinFour_of_card_four' hQ4 fun q => ?_
     obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective q
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, hN', Subgroup.mem_subgroupOf]
     obtain ⟨i, hi, hti⟩ := (mem_S_iff h2 hk2).mp t.2

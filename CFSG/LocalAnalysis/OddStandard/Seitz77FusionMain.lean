@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionExists
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionPerfect
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Inv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
 
 theorem Hyp.odd_inf (h : Hyp G A) : Odd (Nat.card ↥(A ⊓ centralizer (A : Set G))) := by
   have hcard : Nat.card ↥(A ⊓ centralizer (A : Set G)) = Nat.card ↥(center ↥A) := by
-    rw [← map_center_subtype_eq_inf_centralizer A]
+    rw [← center_map_subtype_eq_inf_centralizer A]
     exact Subgroup.card_map_of_injective A.subtype_injective
   rw [hcard]
   exact h.odd

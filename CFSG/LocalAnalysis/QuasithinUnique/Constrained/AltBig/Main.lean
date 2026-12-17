@@ -65,7 +65,7 @@ theorem step1 (p : FpfInv α) (hα : 4 ≤ Fintype.card α) {Y : Subgroup (Perm 
     (hB : p.Contained Y) {E : Subgroup (Perm α)} (hE : IsComponentOf E Y) {S : Set α}
     (hS : ∀ y ∈ Y, ∀ z ∈ S, y z ∈ S) (hmove : ∃ e ∈ E, ∃ z ∈ S, e z ≠ z) :
     ∀ e ∈ E, ∀ z, z ∉ S → e z = z := by
-  have hperf : ⁅E, E⁆ = E := quasisimple_comm_eq hE.2.2
+  have hperf : ⁅E, E⁆ = E := MAbs.comm_eq_self hE.2.2
   have hWcl : ∀ x ∈ (Sᶜ : Set α), p.μ x ∈ (Sᶜ : Set α) := by
     intro x hx
     rw [Set.mem_compl_iff] at hx ⊢
@@ -195,7 +195,7 @@ theorem generic_component (p : FpfInv α) (hα : 4 ≤ Fintype.card α) {Y : Sub
     (Subgroup.subgroupOfEquivOfLe hE.1).symm.trans (MonoidHom.ofInjective hφinj)
   have hE' : IsComponentOf φ.range ρ.range :=
     ⟨by rintro _ ⟨g, rfl⟩; exact ⟨(g : ↥Y), rfl⟩, hE'sub,
-      open_isQuasisimple_of_mulEquiv isoE hE.2.2⟩
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv isoE hE.2.2⟩
   obtain ⟨C, hC5, hCμ, hEC⟩ := tc q hq hE'
   refine ⟨C.card, ?_, hC5, ?_, ?_⟩
   · have h1 := even_card_of_closed q (C : Set ↥S) (fun x hx => hCμ x hx)
@@ -393,7 +393,7 @@ theorem primitive_of_normal_transitive (p : FpfInv α) (h6 : 6 ≤ Fintype.card 
         (fun x _ y _ hyx hyμ => hcommE e he x y hyx hyμ)
     have hfixE' : ∀ e ∈ E, ∀ x : α, e x = x := by
       intro e he x
-      exact perfect_fix_pairs p (quasisimple_comm_eq hE.2.2) (W := Set.univ) hfixE
+      exact perfect_fix_pairs p (MAbs.comm_eq_self hE.2.2) (W := Set.univ) hfixE
         (fun x _ => Set.mem_univ _) e he x (Set.mem_univ x)
     apply quasisimple_ne_bot hE.2.2
     rw [Subgroup.eq_bot_iff_forall]

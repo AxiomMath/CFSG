@@ -184,7 +184,7 @@ private theorem s16t3_good_vec_exists_fixed {I : Subgroup (Vtil V₀ V hV)}
     rw [barSub]
     exact (D.sylowM.isPGroup).comap_subtype.map (actTil V₀ V hV)
   exact exists_fixed_of_stable_subgroup hTI hShape hq
-    (s15_Infra_vtil_sq_eq_one V₀ V hV) hTp
+    (s15_LP_vtil_sq_eq_one V₀ V hV) hTp
 
 private theorem s16t3_good_vec_exists_three (hset : Setting16 D V₀ V L)
     {I : Subgroup (Vtil V₀ V hV)}

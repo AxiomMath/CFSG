@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.PermCent.KGrpOddConjSound
 public import Certificates.Data.Kernel.PermCent.KGrpC
 import Certificates.Kernel.PermCent.K5097
 import Certificates.Kernel.Misc.KGroups.U33Valid
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,15 +51,6 @@ theorem phiG_iff (LA LP : List G) (d : G) : phiG LA LP d = true ↔
     · obtain ⟨c, hc, hcd, hne⟩ := h e he he2 h1 h2 h3
       exact Or.inr ⟨c, ⟨hc, hcd⟩, hne⟩
     · exact Or.inl (Or.inr h3)
-
-omit [DecidableEq G] in
-theorem conj_eq_conj_iff (g x y : G) : g * x * g⁻¹ = g * y * g⁻¹ ↔ x = y := by
-  constructor
-  · intro h
-    calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      _ = g⁻¹ * (g * y * g⁻¹) * g := by rw [h]
-      _ = y := by group
-  · rintro rfl; rfl
 
 theorem phiG_conj (LA LP : List G) (hA : ∀ e g, e ∈ LA → g ∈ LP → g⁻¹ * e * g ∈ LA)
     (hP : ∀ c g, c ∈ LP → g ∈ LP → g * c * g⁻¹ ∈ LP) {g d : G} (hg : g ∈ LP)
@@ -138,7 +130,7 @@ theorem k21201 : elemC = true := by
       rfl
     · have hi : invOC d = true := by
         unfold invOC
-        rw [← powOneC_eq', pow_two, decide_eq_true h1, decide_eq_false h2]
+        rw [← pow_fast, pow_two, decide_eq_true h1, decide_eq_false h2]
         rfl
       obtain ⟨r, hr, g, hg, rfl⟩ := hcl d (List.mem_filter.2 ⟨hd, hi⟩)
       rw [List.mem_singleton] at hr

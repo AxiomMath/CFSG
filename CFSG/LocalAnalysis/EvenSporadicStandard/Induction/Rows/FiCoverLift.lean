@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,14 +13,6 @@ open Subgroup CFSG.EvenSporadicStandard.Solomon78
 open scoped commutatorElement
 
 variable {X : Type} [Group X]
-
-theorem commutator_eq_self_of_isPerfect {K : Subgroup X} (h : Group.IsPerfect ↥K) : ⁅K, K⁆ = K := by
-  have h1 : ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = (⊤ : Subgroup ↥K) := by
-    have := Group.isPerfect_def.1 h
-    rwa [_root_.commutator_def] at this
-  have h2 := congrArg (Subgroup.map K.subtype) h1
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h2
-  exact h2
 
 theorem mem_centralizer_singleton_iff_coe (hodd : Odd (Nat.card (center X))) {u x : X}
     (hu : u * u = 1) :
@@ -147,18 +140,6 @@ theorem mem_normalizer_of_mk_mem {K : Subgroup X} (hK : ⁅K, K⁆ = K) {g : X}
         K.map (MulAut.conj g⁻¹).toMonoidHom := Subgroup.mem_map_of_mem _ hh
     have := h2 hx
     simpa [MulAut.conj_apply, mul_assoc] using this
-
-theorem card_comap_mk [Finite X] (D : Subgroup (X ⧸ center X)) :
-    Nat.card (D.comap (QuotientGroup.mk' (center X))) =
-      Nat.card (center X) * Nat.card D := by
-  set D' := D.comap (QuotientGroup.mk' (center X)) with hD'
-  have hbar : bar D' = D := Subgroup.map_comap_eq_self_of_surjective QuotientGroup.mk_surjective D
-  have hle : center X ≤ D' := fun z hz => by
-    rw [hD', Subgroup.mem_comap]
-    simp [(QuotientGroup.eq_one_iff z).2 hz]
-  have h := card_mul_bar D'
-  rw [hbar] at h
-  rw [← h, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
 
 theorem stdBare_of_bar [Finite X] (hodd : Odd (Nat.card (center X))) {K : Subgroup X}
     (hK : ⁅K, K⁆ = K) (h : StdBare (bar K)) : StdBare K := by

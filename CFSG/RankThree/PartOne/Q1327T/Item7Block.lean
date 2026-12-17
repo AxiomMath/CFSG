@@ -21,16 +21,6 @@ theorem injective_of_ne3 {d : Fin 3 → Kˣ} (h01 : d 0 ≠ d 1) (h02 : d 0 ≠ 
   intro i j hij
   fin_cases i <;> fin_cases j <;> first | rfl | (exfalso; simp_all)
 
-omit [Group Q] in
-theorem conj_mem_scalars_iff' {n : ℕ} (P y : GL (Fin n) K) :
-    P * y * P⁻¹ ∈ StatedScalars (Fin n) K ↔ y ∈ StatedScalars (Fin n) K := by
-  constructor
-  · intro h
-    have := (StatedScalars.normal (Fin n) K).conj_mem _ h P⁻¹
-    simpa [mul_assoc] using this
-  · intro h
-    exact (StatedScalars.normal (Fin n) K).conj_mem _ h P
-
 theorem block_card_core [Finite K] {M : Subgroup (GL (Fin 3) K)} (hp : p.Prime) (π : M →* Q)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center M) (hpk : ¬ p ∣ Nat.card π.ker)
     {ct : M} (hc : ct ^ p = 1) {d : Fin 3 → Kˣ} (hd : (ct : GL (Fin 3) K) = diagU d)
@@ -79,19 +69,6 @@ theorem ker_eq_scalars {M : Subgroup (GL (Fin 3) K)} (π : M →* Q)
   ext x
   rw [MonoidHom.mem_ker, hscal, Subgroup.mem_subgroupOf]
 
-omit [Group Q] in
-theorem scalars_subgroupOf_le_center (M : Subgroup (GL (Fin 3) K)) :
-    (StatedScalars (Fin 3) K).subgroupOf M ≤ Subgroup.center M := by
-  intro x hx
-  obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hc]
-  exact (Subgroup.mem_center_iff.1 (by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c, rfl⟩) (y : GL (Fin 3) K))
-
 theorem block_card_conj [Finite K] {M : Subgroup (GL (Fin 3) K)} (hp : p.Prime) (π : M →* Q)
     (hπ : Function.Surjective π)
     (hscal : ∀ g, π g = 1 ↔ (g : GL (Fin 3) K) ∈ StatedScalars (Fin 3) K)
@@ -117,14 +94,14 @@ theorem block_card_conj [Finite K] {M : Subgroup (GL (Fin 3) K)} (hp : p.Prime) 
     intro g
     change π (s * g * s⁻¹) = 1 ↔ _
     rw [hscal]
-    exact conj_mem_scalars_iff' (s : GL (Fin 3) K) g
+    exact conj_mem_scalars_iff (s : GL (Fin 3) K) g
   have hkerN := ker_eq_scalars π' hscal'
   have hc' : (s⁻¹ * ct * s) ^ p = 1 := by
     have h := conj_pow (a := s⁻¹) (b := ct) (i := p)
     rw [inv_inv] at h
     rw [h, hc]
     group
-  refine block_card_core hp π' hπ' (hkerN ▸ scalars_subgroupOf_le_center M) (hkerN ▸ hpN)
+  refine block_card_core hp π' hπ' (hkerN ▸ Quasithin.Vol2.Ch11.SecA.BK11.scalars_le_center M) (hkerN ▸ hpN)
     hc' hd h01 h02 (Kb := Kb) (by rw [hπ'ct]; exact hKbc) (by rw [hπ'ct]; exact hKbN) hKbp hKb1 L
     hLC hLs (fun g hg h1 => hLinj g hg ((hscal' g).1 h1)) hLmem
 
@@ -189,7 +166,7 @@ theorem block_card_of_diag [Finite K] {M : Subgroup (GL (Fin 3) K)} (hp : p.Prim
       · exfalso
         have hinj : Function.Injective d := injective_of_ne3 h01 h02 h12
         have hkerN := ker_eq_scalars π hscal
-        refine false_of_commutative_centralizer hp π hπ (hkerN ▸ scalars_subgroupOf_le_center M)
+        refine false_of_commutative_centralizer hp π hπ (hkerN ▸ Quasithin.Vol2.Ch11.SecA.BK11.scalars_le_center M)
           (hkerN ▸ hpN) hc hKbc hKbp hKb1 ?_
         intro a ha b hb
         have hoff : ∀ x : M, x ∈ Subgroup.centralizer ({ct} : Set M) →

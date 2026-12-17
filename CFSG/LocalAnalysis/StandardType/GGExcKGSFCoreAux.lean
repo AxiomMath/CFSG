@@ -12,36 +12,9 @@ open scoped IsMulCommutative
 
 variable {A : Type*} [Group A] {p : ℕ}
 
-theorem isElemAbelian_isPGroup {E : Subgroup A} (hE : IsElemAbelian p E) : IsPGroup p E := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using hE.2 (g : A) g.2
-
 theorem exists_card_eq_pow [Finite A] [Fact p.Prime] {E : Subgroup A} (hE : IsElemAbelian p E) :
     ∃ k : ℕ, Nat.card E = p ^ k :=
-  (isElemAbelian_isPGroup hE).exists_card_eq
-
-theorem isElemAbelian_of_le {E X : Subgroup A} (hE : IsElemAbelian p E) (hXE : X ≤ E) :
-    IsElemAbelian p X := by
-  refine ⟨?_, fun x hx => hE.2 x (hXE hx)⟩
-  rw [isMulCommutative_iff]
-  intro a b
-  apply Subtype.ext
-  simpa using hE.1.is_comm.comm ⟨(a : A), hXE a.2⟩ ⟨(b : A), hXE b.2⟩
-
-theorem isElemAbelian_map_conj {E : Subgroup A} (hE : IsElemAbelian p E) (g : A) :
-    IsElemAbelian p (E.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨?_, fun x hx => ?_⟩
-  · have := hE.1
-    infer_instance
-  · obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 y hy, map_one]
-
-theorem card_map_conj (E : Subgroup A) (g : A) :
-    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E := by
-  exact (Nat.card_congr
-    (Subgroup.equivMapOfInjective E (MulAut.conj g).toMonoidHom
-      (MulAut.conj g).injective).toEquiv).symm
+  (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_card_eq
 
 theorem exists_two_subgroups [Finite A] [Fact p.Prime] {E₀ : Subgroup A}
     (hE₀ : IsElemAbelian p E₀) {r s : ℕ} (hr : Nat.card E₀ = p ^ r) (hs : 1 ≤ s) (hsr : s < r) :
@@ -49,7 +22,7 @@ theorem exists_two_subgroups [Finite A] [Fact p.Prime] {E₀ : Subgroup A}
   have hp : p.Prime := Fact.out
   have hp2 : 2 ≤ p := hp.two_le
   have hcomm : IsMulCommutative E₀ := hE₀.1
-  have hE0p : IsPGroup p E₀ := isElemAbelian_isPGroup hE₀
+  have hE0p : IsPGroup p E₀ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE₀
   have hle : p ^ s ≤ Nat.card E₀ := by
     rw [hr]
     exact Nat.pow_le_pow_right hp.pos (Nat.le_of_lt hsr)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrTower
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,21 +13,16 @@ section Iso
 
 variable {X X' : Type*} [Group X] [Group X']
 
-theorem congr_conj (e : X ≃* X') (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem map_inn_congr (e : X ≃* X') :
     (inn X).map (MulAut.congr e).toMonoidHom = inn X' := by
   ext β
   constructor
   · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
-    exact ⟨e x, (congr_conj e x).symm⟩
+    exact ⟨e x, (congr_conj_eq e x).symm⟩
   · rintro ⟨x', rfl⟩
     refine ⟨MulAut.conj (e.symm x'), ⟨e.symm x', rfl⟩, ?_⟩
     change MulAut.congr e (MulAut.conj (e.symm x')) = MulAut.conj x'
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
 
 theorem OutPTwoGen.of_mulEquiv {p : ℕ} (e : X ≃* X') (h : OutPTwoGen X p) : OutPTwoGen X' p := by
   intro P' hP'
@@ -58,33 +56,6 @@ open scoped Pointwise
 
 variable {Y : Type*} [Group Y]
 
-theorem map_aut_eq_of_iff {J : Subgroup Y} {α : MulAut Y} (h : ∀ z, z ∈ J ↔ α z ∈ J) :
-    J.map α.toMonoidHom = J := by
-  ext w
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (h z).1 hz
-  · intro hw
-    exact ⟨α.symm w, (h _).2 (by simpa using hw), by simp⟩
-
-theorem forall_iff_of_map_eq {J : Subgroup Y} {α : MulAut Y} (h : J.map α.toMonoidHom = J) :
-    ∀ z, z ∈ J ↔ α z ∈ J := by
-  intro z
-  constructor
-  · intro hz
-    rw [← h]
-    exact ⟨z, hz, rfl⟩
-  · intro hz
-    rw [← h] at hz
-    obtain ⟨y, hy, hyz⟩ := hz
-    have : y = z := α.injective hyz
-    rwa [this] at hy
-
-theorem aut_mul_conj_mul_inv (α : MulAut Y) (z : Y) :
-    α * MulAut.conj z * α⁻¹ = MulAut.conj (α z) := by
-  ext w
-  simp [MulAut.conj_apply]
-
 theorem exists_conj_mem_iff [Finite Y] (S₁ S₀ : Sylow 2 Y) :
     ∃ g : Y, ∀ x, x ∈ (S₀ : Subgroup Y) ↔ g⁻¹ * x * g ∈ (S₁ : Subgroup Y) := by
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y S₁ S₀
@@ -101,7 +72,7 @@ theorem AutScalarTorus.of_sylow [Finite Y] (S₁ : Sylow 2 Y)
           α b * (b ^ k)⁻¹ ∈ (S₁ : Subgroup Y)) : AutScalarTorus Y := by
   intro S₀ α hα ⟨e, he, he6, heinn⟩
   obtain ⟨g, hg⟩ := exists_conj_mem_iff S₁ S₀
-  have hαi := forall_iff_of_map_eq hα
+  have hαi := Quasithin.F112R.St84.mem_iff_of_map_eq hα
   set α' : MulAut Y := (MulAut.conj g)⁻¹ * α * MulAut.conj g with hα'
   have happ : ∀ x, α' x = g⁻¹ * α (g * x * g⁻¹) * g := by
     intro x
@@ -162,7 +133,7 @@ theorem AutScalarTorus.of_mulEquiv [Finite X] (e : X ≃* X') (h : AutScalarToru
   have hαx : ∀ x, e (α x) = α' (e x) := by
     intro x
     simp [hα, hΦ, MulAut.congr_apply]
-  have hα'i := forall_iff_of_map_eq hα'
+  have hα'i := Quasithin.F112R.St84.mem_iff_of_map_eq hα'
   have hαS : (S₀ : Subgroup X).map α.toMonoidHom = S₀ := by
     refine map_aut_eq_of_iff fun x => ?_
     rw [hS₀, hS₀, hαx]

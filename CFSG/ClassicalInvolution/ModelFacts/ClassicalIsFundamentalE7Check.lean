@@ -106,32 +106,28 @@ theorem e7_nonIsolated_two : nonIsolatedCheck e7Certificate 2 = true := by decid
 
 theorem e7_nonIsolated_three : nonIsolatedCheck e7Certificate 3 = true := by decide +kernel
 
-theorem e7_symmetrizedCartan : Tag.E7.symmetrizedCartan = Tag.E7.cartan := by
-  change Tag.E7.symmetrizer * Tag.E7.cartan = Tag.E7.cartan
-  rw [show Tag.E7.symmetrizer = 1 from rfl, one_mul]
-
 theorem e7_forall_exists_iform_two :
     ∀ β ∈ kernelRoots (signMaskChar Tag.E7 2),
       ∃ γ ∈ kernelRoots (signMaskChar Tag.E7 2), iform β γ = 1 :=
-  nonIsolated_of_check e7Certificate_check e7_symmetrizedCartan e7_nonIsolated_two
+  nonIsolated_of_check CertificateChecks.Batch113.e7Certificate_check e7_symmetrizedCartan e7_nonIsolated_two
 
 theorem e7_forall_exists_iform_three :
     ∀ β ∈ kernelRoots (signMaskChar Tag.E7 3),
       ∃ γ ∈ kernelRoots (signMaskChar Tag.E7 3), iform β γ = 1 :=
-  nonIsolated_of_check e7Certificate_check e7_symmetrizedCartan e7_nonIsolated_three
+  nonIsolated_of_check CertificateChecks.Batch113.e7Certificate_check e7_symmetrizedCartan e7_nonIsolated_three
 
 theorem e7_kernelRoots_nonempty_two : (kernelRoots (signMaskChar Tag.E7 2)).Nonempty := by
   have h : (List.range e7Certificate.roots.length).any (inKernel e7Certificate 2) = true := by
     decide +kernel
   simp only [List.any_eq_true, List.mem_range] at h
   obtain ⟨k, hk, hker⟩ := h
-  exact ⟨_, (mem_kernelRoots_iff e7Certificate_check).2 ⟨k, hk, rfl, hker⟩⟩
+  exact ⟨_, (mem_kernelRoots_iff CertificateChecks.Batch113.e7Certificate_check).2 ⟨k, hk, rfl, hker⟩⟩
 
 theorem e7_kernelRoots_nonempty_three : (kernelRoots (signMaskChar Tag.E7 3)).Nonempty := by
   have h : (List.range e7Certificate.roots.length).any (inKernel e7Certificate 3) = true := by
     decide +kernel
   simp only [List.any_eq_true, List.mem_range] at h
   obtain ⟨k, hk, hker⟩ := h
-  exact ⟨_, (mem_kernelRoots_iff e7Certificate_check).2 ⟨k, hk, rfl, hker⟩⟩
+  exact ⟨_, (mem_kernelRoots_iff CertificateChecks.Batch113.e7Certificate_check).2 ⟨k, hk, rfl, hker⟩⟩
 
 end CFSG.ClassicalInvolution.ModelFacts

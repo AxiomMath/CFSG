@@ -19,17 +19,6 @@ section Abstract
 
 variable {Y : Type*} [Group Y]
 
-private theorem eq_bot_of_commutator_eq_of_isSolvable {J : Subgroup Y} (hJ : ⁅J, J⁆ = J)
-    (hs : Group.IsSolvable J) : J = ⊥ := by
-  have : Group.IsPerfect J := Subgroup.isPerfect_iff.mpr hJ
-  obtain ⟨n, hn⟩ := hs.solvable
-  rw [Group.IsPerfect.derivedSeries_eq_top] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (⟨x, hx⟩ : J) ∈ (⊤ : Subgroup J) := Subgroup.mem_top _
-  rw [hn, Subgroup.mem_bot] at h1
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val h1)
-
 theorem le_centralizer_of_perfect_of_isCyclic {O J : Subgroup Y} [O.Normal] (hO : IsCyclic O)
     (hJ : ⁅J, J⁆ = J) : J ≤ Subgroup.centralizer (O : Set Y) := by
   rw [← hJ, Subgroup.commutator_le]
@@ -65,7 +54,7 @@ theorem ReducedNongeneration.eq_bot_of_le_centralizer_of_perfect
   have hcomp : ∀ L : Subgroup C, ¬ IsComponentOf L ⊤ := by
     intro L hL
     have hL' := ComponentClassification.LocalComponents.of_subnormal_subgroup C
-      (ComponentClassification.Components.chain_of_mathlib_subnormal
+      (IsSubnormal.of_mathlib
         (inferInstance : C.Normal).isSubnormal) L hL
     have hLK := hI _ hL'
     have hKC : K ≤ C := hLK ▸ Subgroup.map_subtype_le L
@@ -124,7 +113,7 @@ theorem D1OneLieData.coprime_card_of_perfect (hK : KFactOneLie) (hΓ : KFactOneL
   have hcat : IsCatalogGroup K :=
     IsCatalogGroup.of_mulEquiv e (hd.cfg.catalog.isCatalogGroup_center_quotient hd.comp)
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hd.comp.2.1
+    (IsSubnormal.mathlib hd.comp.2.1
       Subgroup.IsSubnormal.top)
   have hTnc : ¬ IsCyclic (T : Subgroup K) := fun hc => hd.noncyclic (by
     rw [← hT]

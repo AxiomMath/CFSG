@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGForkClassify
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -8,55 +10,13 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem trc_coxeter_reindex_trans {ι κ μ : Type} (N : CoxeterMatrix ι) (e : ι ≃ κ)
-    (f : κ ≃ μ) : (N.reindex e).reindex f = N.reindex (e.trans f) := by
-  apply CoxeterMatrix.ext
-  funext i j
-  simp only [CoxeterMatrix.reindex_apply, Equiv.symm_trans_apply]
-
-private theorem trc_coxeter_reindex_refl {ι : Type} (N : CoxeterMatrix ι) :
-    N.reindex (Equiv.refl ι) = N := by
-  apply CoxeterMatrix.ext
-  funext i j
-  simp only [CoxeterMatrix.reindex_apply, Equiv.refl_symm, Equiv.refl_apply]
-
-private theorem trc_GGIsWeylMatrix_reindex {ι κ : Type} {M : CoxeterMatrix ι}
-    (hM : GGIsWeylMatrix M) (f : ι ≃ κ) : GGIsWeylMatrix (M.reindex f) := by
-  rcases hM with ⟨n, e, hn, h | ⟨hn2, h⟩ | ⟨hn4, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ |
-    ⟨e, h⟩
-  · exact Or.inl ⟨n, e.trans f, hn, Or.inl (by rw [h]; exact trc_coxeter_reindex_trans _ e f)⟩
-  · exact Or.inl ⟨n, e.trans f, hn,
-      Or.inr (Or.inl ⟨hn2, by rw [h]; exact trc_coxeter_reindex_trans _ e f⟩)⟩
-  · exact Or.inl ⟨n, e.trans f, hn,
-      Or.inr (Or.inr ⟨hn4, by rw [h]; exact trc_coxeter_reindex_trans _ e f⟩)⟩
-  · exact Or.inr (Or.inl ⟨e.trans f, by rw [h]; exact trc_coxeter_reindex_trans _ e f⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h]; exact trc_coxeter_reindex_trans _ e f⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨e.trans f, by rw [h]; exact trc_coxeter_reindex_trans _ e f⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨e.trans f, by rw [h]; exact trc_coxeter_reindex_trans _ e f⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      ⟨e.trans f, by rw [h]; exact trc_coxeter_reindex_trans _ e f⟩))))
-
-private theorem trc_ggIsWeylMatrix_A (n : ℕ) (hn : 1 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.A n) :=
-  Or.inl ⟨n, Equiv.refl (Fin n), hn, Or.inl (trc_coxeter_reindex_refl _).symm⟩
-
-private theorem trc_ggIsWeylMatrix_E6 : GGIsWeylMatrix CoxeterMatrix.E₆ :=
-  Or.inr (Or.inl ⟨Equiv.refl (Fin 6), (trc_coxeter_reindex_refl _).symm⟩)
-
-private theorem trc_ggIsWeylMatrix_E7 : GGIsWeylMatrix CoxeterMatrix.E₇ :=
-  Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 7), (trc_coxeter_reindex_refl _).symm⟩))
-
-private theorem trc_ggIsWeylMatrix_E8 : GGIsWeylMatrix CoxeterMatrix.E₈ :=
-  Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), (trc_coxeter_reindex_refl _).symm⟩)))
-
 private theorem trc_attachWeyl_of_reindex {m N : ℕ} {C₀ : Matrix (Fin m) (Fin m) ℤ} {k : Fin m}
     {C₁ : Matrix (Fin N) (Fin N) ℤ} (f : Fin N ≃ Option (Fin m))
     (h : ∀ i j, ggAttachCartan C₀ k (f i) (f j) = C₁ i j)
     {M₁ : CoxeterMatrix (Fin N)} (hW : GGIsWeylMatrix M₁) (hInt : GGIntCartan M₁ C₁) :
     GGAttachWeyl C₀ k := by
   have heq : ggAttachCartan C₀ k = Matrix.reindex f f C₁ := ggMatrix_eq_reindex f h
-  refine ⟨M₁.reindex f, trc_GGIsWeylMatrix_reindex hW f, ?_⟩
+  refine ⟨M₁.reindex f, l05nDP4_weyl_reindex hW f, ?_⟩
   rw [heq]
   exact hInt.reindex f
 
@@ -76,7 +36,7 @@ private theorem trc_attachWeyl_of_equiv {Λ : Type} [Fintype Λ] [DecidableEq Λ
     (hC : ∀ i j, C (e i) (e j) = C' i j) {k : Λ} {k' : Λ'}
     (hk : k = e k') (h : GGAttachWeyl C' k') : GGAttachWeyl C k := by
   obtain ⟨M', hW, hInt⟩ := h
-  refine ⟨M'.reindex (Equiv.optionCongr e), trc_GGIsWeylMatrix_reindex hW _, ?_⟩
+  refine ⟨M'.reindex (Equiv.optionCongr e), l05nDP4_weyl_reindex hW _, ?_⟩
   have heq : ggAttachCartan C k = Matrix.reindex (Equiv.optionCongr e) (Equiv.optionCongr e)
       (ggAttachCartan C' k') := by
     refine ggMatrix_eq_reindex _ fun i j => ?_
@@ -100,7 +60,7 @@ private theorem trc_attachWeyl_A2_0 : GGAttachWeyl (CartanMatrix.A 2) 0 :=
     (fun i : Fin 3 => ![none, some (0 : Fin 2), some (1 : Fin 2)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    (trc_ggIsWeylMatrix_A 3 (by norm_num))
+    (TwoNodeSmall.pws_ggIsWeylMatrix_A 3 (by norm_num))
     (ggIntCartan_A 3)
 
 private theorem trc_attachWeyl_A2_1 : GGAttachWeyl (CartanMatrix.A 2) 1 :=
@@ -108,56 +68,62 @@ private theorem trc_attachWeyl_A2_1 : GGAttachWeyl (CartanMatrix.A 2) 1 :=
     (fun i : Fin 3 => ![none, some (1 : Fin 2), some (0 : Fin 2)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    (trc_ggIsWeylMatrix_A 3 (by norm_num))
+    (TwoNodeSmall.pws_ggIsWeylMatrix_A 3 (by norm_num))
     (ggIntCartan_A 3)
 
-private theorem trc_attachWeyl_D5_spin3 : GGAttachWeyl (CartanMatrix.D 5) ⟨3, by norm_num⟩ :=
+private theorem trc_attachWeyl_D5_spin3 : GGAttachWeyl
+    ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨3, by norm_num⟩ :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 6) (M₁ := CoxeterMatrix.E₆)
     (fun i : Fin 6 => ![none, some (4 : Fin 5), some (3 : Fin 5), some (2 : Fin 5),
       some (1 : Fin 5), some (0 : Fin 5)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E6 ggIntCartan_E₆
+    ggResII_isWeyl_E6 ggIntCartan_E₆
 
-private theorem trc_attachWeyl_D5_spin4 : GGAttachWeyl (CartanMatrix.D 5) ⟨4, by norm_num⟩ :=
+private theorem trc_attachWeyl_D5_spin4 : GGAttachWeyl
+    ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨4, by norm_num⟩ :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 6) (M₁ := CoxeterMatrix.E₆)
     (fun i : Fin 6 => ![none, some (3 : Fin 5), some (4 : Fin 5), some (2 : Fin 5),
       some (1 : Fin 5), some (0 : Fin 5)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E6 ggIntCartan_E₆
+    ggResII_isWeyl_E6 ggIntCartan_E₆
 
-private theorem trc_attachWeyl_D6_spin4 : GGAttachWeyl (CartanMatrix.D 6) ⟨4, by norm_num⟩ :=
+private theorem trc_attachWeyl_D6_spin4 : GGAttachWeyl
+    ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ⟨4, by norm_num⟩ :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 7) (M₁ := CoxeterMatrix.E₇)
     (fun i : Fin 7 => ![none, some (5 : Fin 6), some (4 : Fin 6), some (3 : Fin 6),
       some (2 : Fin 6), some (1 : Fin 6), some (0 : Fin 6)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E7 ggIntCartan_E₇
+    ggIsWeylMatrix_E7 ggIntCartan_E₇
 
-private theorem trc_attachWeyl_D6_spin5 : GGAttachWeyl (CartanMatrix.D 6) ⟨5, by norm_num⟩ :=
+private theorem trc_attachWeyl_D6_spin5 : GGAttachWeyl
+    ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ⟨5, by norm_num⟩ :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 7) (M₁ := CoxeterMatrix.E₇)
     (fun i : Fin 7 => ![none, some (4 : Fin 6), some (5 : Fin 6), some (3 : Fin 6),
       some (2 : Fin 6), some (1 : Fin 6), some (0 : Fin 6)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E7 ggIntCartan_E₇
+    ggIsWeylMatrix_E7 ggIntCartan_E₇
 
-private theorem trc_attachWeyl_D7_spin5 : GGAttachWeyl (CartanMatrix.D 7) ⟨5, by norm_num⟩ :=
+private theorem trc_attachWeyl_D7_spin5 : GGAttachWeyl
+    ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) ⟨5, by norm_num⟩ :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 8) (M₁ := CoxeterMatrix.E₈)
     (fun i : Fin 8 => ![none, some (6 : Fin 7), some (5 : Fin 7), some (4 : Fin 7),
       some (3 : Fin 7), some (2 : Fin 7), some (1 : Fin 7), some (0 : Fin 7)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E8 ggIntCartan_E₈
+    ggQ2xE8_isWeyl ggIntCartan_E₈
 
-private theorem trc_attachWeyl_D7_spin6 : GGAttachWeyl (CartanMatrix.D 7) ⟨6, by norm_num⟩ :=
+private theorem trc_attachWeyl_D7_spin6 : GGAttachWeyl
+    ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) ⟨6, by norm_num⟩ :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 8) (M₁ := CoxeterMatrix.E₈)
     (fun i : Fin 8 => ![none, some (5 : Fin 7), some (6 : Fin 7), some (4 : Fin 7),
       some (3 : Fin 7), some (2 : Fin 7), some (1 : Fin 7), some (0 : Fin 7)] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E8 ggIntCartan_E₈
+    ggQ2xE8_isWeyl ggIntCartan_E₈
 
 private theorem trc_attachWeyl_E6_0 : GGAttachWeyl (CartanMatrix.E 6) 0 :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 7) (M₁ := CoxeterMatrix.E₇)
@@ -165,7 +131,7 @@ private theorem trc_attachWeyl_E6_0 : GGAttachWeyl (CartanMatrix.E 6) 0 :=
       some (2 : Fin 6), some (0 : Fin 6), none] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E7 ggIntCartan_E₇
+    ggIsWeylMatrix_E7 ggIntCartan_E₇
 
 private theorem trc_attachWeyl_E6_5 : GGAttachWeyl (CartanMatrix.E 6) 5 :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 7) (M₁ := CoxeterMatrix.E₇)
@@ -173,7 +139,7 @@ private theorem trc_attachWeyl_E6_5 : GGAttachWeyl (CartanMatrix.E 6) 5 :=
       some (4 : Fin 6), some (5 : Fin 6), none] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E7 ggIntCartan_E₇
+    ggIsWeylMatrix_E7 ggIntCartan_E₇
 
 private theorem trc_attachWeyl_E7_6 : GGAttachWeyl (CartanMatrix.E 7) 6 :=
   trc_attachWeyl_of_iso (C₁ := CartanMatrix.E 8) (M₁ := CoxeterMatrix.E₈)
@@ -181,7 +147,7 @@ private theorem trc_attachWeyl_E7_6 : GGAttachWeyl (CartanMatrix.E 7) 6 :=
       some (4 : Fin 7), some (5 : Fin 7), some (6 : Fin 7), none] i)
     (by decide +kernel)
     (by intro i j; fin_cases i <;> fin_cases j <;> decide +kernel)
-    trc_ggIsWeylMatrix_E8 ggIntCartan_E₈
+    ggQ2xE8_isWeyl ggIntCartan_E₈
 
 private theorem trc_nullPos_E6_1 : GGAttachNullPos (CartanMatrix.E 6) 1 :=
   ⟨fun | none => 1 | some i => ![1, 2, 2, 3, 2, 1] i, by decide +kernel, by decide +kernel⟩
@@ -192,7 +158,8 @@ private theorem trc_nullPos_E7_0 : GGAttachNullPos (CartanMatrix.E 7) 0 :=
 private theorem trc_nullPos_E8_7 : GGAttachNullPos (CartanMatrix.E 8) 7 :=
   ⟨fun | none => 1 | some i => ![2, 3, 4, 6, 5, 4, 3, 2] i, by decide +kernel, by decide +kernel⟩
 
-private theorem trc_nullPos_D8_7 : GGAttachNullPos (CartanMatrix.D 8) 7 :=
+private theorem trc_nullPos_D8_7 : GGAttachNullPos ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev)
+    7 :=
   ⟨fun | none => 2 | some i => ![1, 2, 3, 4, 5, 6, 3, 4] i, by decide +kernel, by decide +kernel⟩
 
 private theorem trc_nullPos_F4_0 : GGAttachNullPos CartanMatrix.F₄ 0 :=
@@ -208,7 +175,8 @@ private theorem trc_nullPos_F4T_3 : GGAttachNullPos (Matrix.transpose CartanMatr
   ⟨fun | none => 1 | some i => ![2, 4, 3, 2] i, by decide +kernel, by decide +kernel⟩
 
 @[expose] def GGIndefCellZero {Λ : Type} (C : Matrix Λ Λ ℤ) (b : Λ) : Prop :=
-  (∃ (n : ℕ) (hn : 5 ≤ n) (e : Fin n ≃ Λ), (∀ i j, C (e i) (e j) = CartanMatrix.D n i j) ∧
+  (∃ (n : ℕ) (hn : 5 ≤ n) (e : Fin n ≃ Λ),
+      (∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j) ∧
       (b = e ⟨n - 2, by omega⟩ ∨ b = e ⟨n - 1, by omega⟩)) ∨
   (∃ e : Fin 6 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.E 6 i j) ∧
       (b = e 0 ∨ b = e 1 ∨ b = e 5)) ∨
@@ -220,13 +188,15 @@ private theorem trc_nullPos_F4T_3 : GGAttachNullPos (Matrix.transpose CartanMatr
       (∀ i j, C (e i) (e j) = CartanMatrix.F₄ j i)) ∧ (b = e 0 ∨ b = e 3))
 
 @[expose] def GGIndefCellOne {Λ : Type} (C : Matrix Λ Λ ℤ) (b : Λ) : Prop :=
-  (∃ (n : ℕ) (hn : 9 ≤ n) (e : Fin n ≃ Λ), (∀ i j, C (e i) (e j) = CartanMatrix.D n i j) ∧
+  (∃ (n : ℕ) (hn : 9 ≤ n) (e : Fin n ≃ Λ),
+      (∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j) ∧
       (b = e ⟨n - 2, by omega⟩ ∨ b = e ⟨n - 1, by omega⟩)) ∨
   (∃ e : Fin 7 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.E 7 i j) ∧ b = e 1) ∨
   (∃ e : Fin 8 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.E 8 i j) ∧ (b = e 0 ∨ b = e 1))
 
 private theorem trc_indefZero_D {Λ : Type} {C : Matrix Λ Λ ℤ} {b : Λ} (n : ℕ) (hn : 5 ≤ n)
-    (e : Fin n ≃ Λ) (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) (i : Fin n)
+    (e : Fin n ≃ Λ) (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+        (i : Fin n)
     (hi : i.val = n - 2 ∨ i.val = n - 1) (hb : b = e i) : GGIndefCellZero C b := by
   rcases hi with hi | hi
   · refine Or.inl ⟨n, hn, e, hC, Or.inl ?_⟩
@@ -262,7 +232,8 @@ private theorem trc_indefZero_F4T {Λ : Type} {C : Matrix Λ Λ ℤ} {b : Λ} (e
   Or.inr (Or.inr (Or.inr (Or.inr ⟨e, Or.inr hC, hb⟩)))
 
 private theorem trc_indefOne_D {Λ : Type} {C : Matrix Λ Λ ℤ} {b : Λ} (n : ℕ) (hn : 9 ≤ n)
-    (e : Fin n ≃ Λ) (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) (i : Fin n)
+    (e : Fin n ≃ Λ) (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+        (i : Fin n)
     (hi : i.val = n - 2 ∨ i.val = n - 1) (hb : b = e i) : GGIndefCellOne C b := by
   rcases hi with hi | hi
   · refine Or.inl ⟨n, hn, e, hC, Or.inl ?_⟩
@@ -347,16 +318,10 @@ private theorem trc_cell_A {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix
       exact ⟨by rw [hc']; exact exists_weyl_ggAttachCartan_forkShapeA_c hm hC',
         by rw [← hb']; exact exists_weyl_ggAttachCartan_forkShapeA_b hC'⟩
 
-private theorem trc_cell_BC {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ} {b c : Λ}
-    {n : ℕ} (hn : 2 ≤ n) (e : Fin n ≃ Λ)
-    (hC : (∀ i j, C (e i) (e j) = CartanMatrix.B n i j) ∨
-      (∀ i j, C (e i) (e j) = CartanMatrix.C n i j))
-    (hF : GGForkMatrix C b c) : GGForkShapeBCD C b :=
-  ggForkCell_BC hn e hC hF
-
 private theorem trc_cell_D {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ} {b c : Λ}
     {n : ℕ} (hn4 : 4 ≤ n) (e : Fin n ≃ Λ)
-    (hD : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) (hF : GGForkMatrix C b c)
+    (hD : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+        (hF : GGForkMatrix C b c)
     (hSB : ¬ GGForkShapeBCD C b) :
     (GGAttachWeyl C c ∨ GGIndefCellZero C b) ∧
       (GGAttachWeyl C b ∨ GGAttachNullPos C b ∨ GGIndefCellOne C b) := by
@@ -493,8 +458,8 @@ theorem ggForkRest_trichotomy {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : Cox
       ⟨e, hF4 | hF4T⟩ | ⟨e, hG | hGT⟩
   · obtain ⟨hbc, hbb⟩ := trc_cell_A hn e hA hF
     exact ⟨Or.inl hbc, Or.inl hbb⟩
-  · exact (hSB (trc_cell_BC hn2 e (Or.inl hB) hF)).elim
-  · exact (hSB (trc_cell_BC hn2 e (Or.inr hCC) hF)).elim
+  · exact (hSB (ggForkCell_BC hn2 e (Or.inl hB) hF)).elim
+  · exact (hSB (ggForkCell_BC hn2 e (Or.inr hCC) hF)).elim
   · exact trc_cell_D hn4 e hD hF hSB
   · exact trc_cell_E6 e hE6 hF
   · exact trc_cell_E7 e hE7 hF

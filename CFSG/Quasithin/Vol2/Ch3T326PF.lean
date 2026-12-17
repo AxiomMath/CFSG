@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3T326PD
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 

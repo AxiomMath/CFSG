@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearI
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -33,23 +36,13 @@ theorem normIrred_projSp_three_two :
   fun E U hE hU hN =>
     Sec8.kF812E27NormIrred_holds _ (Or.inr ⟨MulEquiv.refl _⟩) E U hE.1 hE.2 hU hN
 
-private theorem card_wreathW_eq_81 {G : Type} [Group G] [Finite G] {z : Fin 3 → G} {t : G}
-    (hW : WreathFacts z t) (hG : (Nat.card G).factorization 3 = 4) :
-    Nat.card (wreathW z t) = 81 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hle := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.card_le_of_isPGroup (isPGroup_wreathW hW)
-  rw [hG] at hle
-  have := le_card_wreathW hW
-  norm_num at hle
-  omega
-
 private theorem sylowSignModel_of_wreath {G : Type} [Group G] [Finite G] {z : Fin 3 → G} {t s : G}
     (hW : WreathFacts z t) (hs : ∀ w : Fin 3 → ZMod 3, s * vecElt z w * s⁻¹ = vecElt z (sgnV w))
     (hG : (Nat.card G).factorization 3 = 4) : SylowSignModel G := by
   unfold SylowSignModel
-  refine ⟨z, t, s, hW, ?_, card_wreathW_eq_81 hW hG, hs⟩
+  refine ⟨z, t, s, hW, ?_, card_wreathW_of_factorization hW hG, hs⟩
   rw [hG]
-  simpa using card_wreathW_eq_81 hW hG
+  simpa using card_wreathW_of_factorization hW hG
 
 section AlternatingTenEleven
 
@@ -101,12 +94,6 @@ private def tA10 : alternatingGroup (Fin 10) := ⟨tt 10, tt_ten_mem⟩
 private theorem wreathFacts_A10 : WreathFacts zA10 tA10 :=
   wreathFacts_perm10.subtype zPerm10_mem tt_ten_mem
 
-private theorem factorization_card_A10 :
-    (Nat.card (alternatingGroup (Fin 10))).factorization 3 = 4 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin,
-    show Nat.factorial 10 / 2 = 3 ^ 4 * 22400 by decide,
-    factorization_three_pow_mul 4 (m := 22400) (by norm_num)]
-
 private def sPerm10 : Perm (Fin 10) := swap 0 1 * swap 3 4
 
 private theorem sPerm10_mem : sPerm10 ∈ alternatingGroup (Fin 10) := by
@@ -127,7 +114,7 @@ private theorem sA10_conj (w : Fin 3 → ZMod 3) :
   exact conj_vecElt_of_sgn wreathFacts_A10 (Subtype.ext h0) (Subtype.ext h1) (Subtype.ext h2) w
 
 theorem sylowSignModel_alternatingGroup_ten : SylowSignModel (alternatingGroup (Fin 10)) :=
-  sylowSignModel_of_wreath wreathFacts_A10 sA10_conj factorization_card_A10
+  sylowSignModel_of_wreath wreathFacts_A10 sA10_conj LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.factorization_alternatingGroup_fin_ten
 
 private def zPerm11 : Fin 3 → Perm (Fin 11) := ![c1 11, c2 11, c3 11]
 
@@ -174,12 +161,6 @@ private def tA11 : alternatingGroup (Fin 11) := ⟨tt 11, tt_eleven_mem⟩
 
 private theorem wreathFacts_A11 : WreathFacts zA11 tA11 :=
   wreathFacts_perm11.subtype zPerm11_mem tt_eleven_mem
-
-private theorem factorization_card_A11 :
-    (Nat.card (alternatingGroup (Fin 11))).factorization 3 = 4 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin,
-    show Nat.factorial 11 / 2 = 3 ^ 4 * 246400 by decide,
-    factorization_three_pow_mul 4 (m := 246400) (by norm_num)]
 
 private def sPerm11 : Perm (Fin 11) := swap 0 1 * swap 3 4
 
@@ -255,11 +236,6 @@ private theorem l4σ_sign : Equiv.Perm.sign l4σ = 1 := by
 private def l4D (ω : K) (e : Fin 4 → ℕ) : Matrix (Fin 4) (Fin 4) K :=
   Matrix.diagonal fun i => ω ^ e i
 
-private theorem l4_pow_mod {ω : K} (hω : ω ^ 3 = 1) (n : ℕ) : ω ^ n = ω ^ (n % 3) := by
-  have h : ω ^ n = ω ^ (n % 3) * (ω ^ 3) ^ (n / 3) := by
-    rw [← pow_mul, ← pow_add, Nat.mod_add_div]
-  rw [h, hω, one_pow, mul_one]
-
 private theorem l4_mod_of_pow_eq {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {m n : ℕ}
     (h : ω ^ m = ω ^ n) : m % 3 = n % 3 := by
   have hx : IsOfFinOrder ω := isOfFinOrder_iff_pow_eq_one.2 ⟨3, by norm_num, hω⟩
@@ -273,7 +249,7 @@ private theorem l4D_congr {ω : K} (hω : ω ^ 3 = 1) {e f : Fin 4 → ℕ}
   congr 1
   funext i
   show ω ^ e i = ω ^ f i
-  rw [l4_pow_mod hω (e i), l4_pow_mod hω (f i), h i]
+  rw [pow_cube_root hω (e i), pow_cube_root hω (f i), h i]
 
 private theorem l4D_mul (ω : K) (e f : Fin 4 → ℕ) : l4D ω e * l4D ω f = l4D ω (e + f) := by
   show Matrix.diagonal (fun i => ω ^ e i) * Matrix.diagonal (fun i => ω ^ f i) =
@@ -380,15 +356,6 @@ private theorem l4gP_pow (σ : Equiv.Perm (Fin 4)) (n : ℕ) :
     l4gP (K := K) σ ^ n = l4gP (σ ^ n) :=
   Units.ext (by rw [Units.val_pow_eq_pow_val, l4gP_val, l4gP_val, l4_permMatrix_pow])
 
-private theorem l4_permMatrix_apply (σ : Equiv.Perm (Fin 4)) (i j : Fin 4) :
-    σ.permMatrix K i j = if σ i = j then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-  by_cases h : σ i = j
-  · subst h
-    simp
-  · have h' : ¬ j = σ i := fun e => h e.symm
-    simp [h]
-
 private theorem l4_permMatrix_mul_D {ω : K} (σ : Equiv.Perm (Fin 4)) (e : Fin 4 → ℕ) :
     σ.permMatrix K * l4D ω e = l4D ω (fun i => e (σ i)) * σ.permMatrix K := by
   ext i j
@@ -404,15 +371,10 @@ private theorem l4gP_mul_gD {ω : K} (hω : ω ^ 3 = 1) (σ : Equiv.Perm (Fin 4)
   simp only [Units.val_mul, l4gP_val, l4gD_val]
   exact l4_permMatrix_mul_D σ e
 
-private theorem l4_conj_of_mul {G : Type*} [Group G] {a b c : G} (h : a * b = c * a) :
-    a * b * a⁻¹ = c := by
-  rw [mul_inv_eq_iff_eq_mul]
-  exact h
-
 private theorem l4gP_conj {ω : K} (hω : ω ^ 3 = 1) (σ : Equiv.Perm (Fin 4)) {e f : Fin 4 → ℕ}
     (h : ∀ i, e (σ i) % 3 = f i % 3) :
     l4gP (K := K) σ * l4gD hω e * (l4gP σ)⁻¹ = l4gD hω f := by
-  apply l4_conj_of_mul
+  apply conj_eq_of_mul_eq
   rw [l4gP_mul_gD, l4gD_congr hω (e := fun i => e (σ i)) h]
 
 private theorem mk_conj {g h : Matrix.GeneralLinearGroup (Fin 4) K} :
@@ -572,13 +534,9 @@ private theorem l4_sign {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) (w : Fin 3
     (l4s (K := K)) * vecElt (l4z hω) w * (l4s (K := K))⁻¹ = vecElt (l4z hω) (sgnV w) :=
   conj_vecElt_of_sgn (l4_wreath hω hω1) (l4_sign0 hω) (l4_sign1 hω) (l4_sign2 hω) w
 
-private theorem card_gf4 : Nat.card (GaloisField 2 2) = 4 := by
-  have h := GaloisField.card 2 2 (by norm_num)
-  simpa using h
-
 private theorem l4_exists_omega : ∃ ω : GaloisField 2 2, ω ^ 3 = 1 ∧ ω ≠ 1 := by
   have hdvd : 3 ∣ Nat.card (GaloisField 2 2)ˣ := by
-    rw [Nat.card_units, card_gf4]
+    rw [Nat.card_units, card_galoisField_two_two]
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := (GaloisField 2 2)ˣ) 3 hdvd
   have hg3 : g ^ 3 = 1 := by
     rw [← hg]
@@ -592,7 +550,7 @@ private theorem l4_exists_omega : ∃ ω : GaloisField 2 2, ω ^ 3 = 1 ∧ ω �
 
 private theorem l4_card : Nat.card (projSL 4 (GaloisField 2 2)) = 987033600 := by
   have h := CFSG.RankThree.PartTwo.Sec11.KSListsProof.card_projSL_four_mul (GaloisField 2 2)
-  rw [card_gf4] at h
+  rw [card_galoisField_two_two] at h
   norm_num at h
   exact h
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -11,21 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 universe u
-
-theorem eq_top_of_sup_le_center_of_isPerfect {G : Type u} [Group G] [Group.IsPerfect G]
-    {L Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) (h : L ⊔ Z = ⊤) : L = ⊤ := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := G), _root_.commutator_def,
-    Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨l₁, hl₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨l₂, hl₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  have hz₁' : z₁ ∈ Subgroup.center G := hZ hz₁
-  have hz₂' : z₂ ∈ Subgroup.center G := hZ hz₂
-  rw [show l₁ * z₁ = z₁ * l₁ from Subgroup.mem_center_iff.mp hz₁' l₁,
-    show l₂ * z₂ = z₂ * l₂ from Subgroup.mem_center_iff.mp hz₂' l₂,
-    CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hz₁' hz₂' l₁ l₂]
-  exact Subgroup.commutator_le_self L (Subgroup.commutator_mem_commutator hl₁ hl₂)
 
 theorem exists_mulEquiv_comp_eq_of_card_ker_eq_two {C C' P : Type u} [Group C] [Group C']
     [Group P] [Finite C] [Finite C']
@@ -82,7 +69,7 @@ theorem exists_mulEquiv_comp_eq_of_card_ker_eq_two {C C' P : Type u} [Group C] [
         rintro c ⟨y, hy, rfl⟩
         exact MonoidHom.mem_ker.mpr (by
           simpa only [f, MonoidHom.comp_apply] using MonoidHom.mem_ker.mp hy)
-      apply eq_top_of_sup_le_center_of_isPerfect hker
+      apply ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center hker
       apply top_le_iff.mp
       rw [← h]
       exact sup_le le_sup_left (hkermap.trans le_sup_right)
@@ -100,7 +87,7 @@ theorem exists_mulEquiv_comp_eq_of_card_ker_eq_two {C C' P : Type u} [Group C] [
           have := MonoidHom.mem_ker.mp hy
           rwa [hfq, MonoidHom.comp_apply] at this
         exact MonoidHom.mem_ker.mpr hy'
-      apply eq_top_of_sup_le_center_of_isPerfect hker'
+      apply ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center hker'
       apply top_le_iff.mp
       rw [← h]
       exact sup_le le_sup_left (hkermap.trans le_sup_right)

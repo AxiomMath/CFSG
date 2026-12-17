@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.GMS.ASegDefs
 public import CFSG.Monster.GMS.Facts.Interfaces
 public import CFSG.Monster.GMS.S341
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,8 +46,8 @@ theorem centInvAutInnerTwoA_of_baby
   have hf : ∀ k : K, f k = coverMap φ (k : G) := fun k => (coverMap_apply (hKx k.2)).symm
   have hxt : x ∈ Subgroup.centralizer ({t} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr
     (Subgroup.mem_centralizer_singleton_iff.mp htC).symm
-  have hxK : x ∈ K := ⟨mem_centralizer_self x, hxt⟩
-  have htK : t ∈ K := ⟨htC, mem_centralizer_self t⟩
+  have hxK : x ∈ K := ⟨self_mem_centralizer x, hxt⟩
+  have htK : t ∈ K := ⟨htC, self_mem_centralizer t⟩
   have hker : ∀ k : K, f k = 1 ↔ (k : G) = 1 ∨ (k : G) = x := fun k => by
     rw [hf]
     exact hφ.coverMap_eq_one_iff (hKx k.2)
@@ -135,7 +137,7 @@ theorem centInvAutInnerTwoA_of_baby
     have h1 : coverMap φ (g * (k : G) * g⁻¹) = coverMap φ (ψ k : G) := by
       rw [coverMap_conj hgC (hKx k.2), hgφ, ← hf, ← hf, ← hfDv, ← hfDv, ← hθ, hgb]
     exact (hφ.coverMap_eq_iff (hconjK k) (hKx (ψ k).2)).mp h1
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_two hφ.orderOf_eq
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hφ.orderOf_eq
   have hxcomm : ∀ k : K, x * (g * k * g⁻¹) = (g * k * g⁻¹) * x := fun k =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hconjK k)).symm
   have hval : ∀ k : K, (g * (k : G) * g⁻¹)⁻¹ * ψ k ∈ Subgroup.zpowers x := by

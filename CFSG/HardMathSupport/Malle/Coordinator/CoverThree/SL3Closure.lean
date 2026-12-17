@@ -8,6 +8,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -144,18 +145,6 @@ section Conjugation
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem mem_center_map_iff (φ : G ≃* H) (x : G) :
-    φ x ∈ Subgroup.center H ↔ x ∈ Subgroup.center G := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    have := h (φ y)
-    rw [← map_mul, ← map_mul] at this
-    exact φ.injective this
-  · intro h y
-    obtain ⟨y', rfl⟩ := φ.surjective y
-    rw [← map_mul, ← map_mul, h y']
-
 theorem closure_centralizers_map (φ : G ≃* H) (P : Subgroup G) :
     Subgroup.closure {g : H | ∃ x ∈ P.map φ.toMonoidHom, x ∉ Subgroup.center H ∧ g * x = x * g} =
       (Subgroup.closure {g : G | ∃ x ∈ P, x ∉ Subgroup.center G ∧ g * x = x * g}).map
@@ -165,12 +154,12 @@ theorem closure_centralizers_map (φ : G ≃* H) (P : Subgroup G) :
   ext g
   constructor
   · rintro ⟨_, ⟨x, hxP, rfl⟩, hxc, hg⟩
-    refine ⟨φ.symm g, ⟨x, hxP, fun hc => hxc ((mem_center_map_iff φ x).2 hc), ?_⟩, by simp⟩
+    refine ⟨φ.symm g, ⟨x, hxP, fun hc => hxc ((mem_center_iff_equiv φ x).2 hc), ?_⟩, by simp⟩
     apply φ.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact hg
   · rintro ⟨g', ⟨x, hxP, hxc, hg⟩, rfl⟩
-    refine ⟨φ x, ⟨x, hxP, rfl⟩, fun hc => hxc ((mem_center_map_iff φ x).1 hc), ?_⟩
+    refine ⟨φ x, ⟨x, hxP, rfl⟩, fun hc => hxc ((mem_center_iff_equiv φ x).1 hc), ?_⟩
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, hg]
 
@@ -180,9 +169,9 @@ theorem map_inf_center (φ : G ≃* H) (P : Subgroup G) :
   ext y
   constructor
   · rintro ⟨⟨x, hxP, rfl⟩, hc⟩
-    exact ⟨x, ⟨hxP, (mem_center_map_iff φ x).1 hc⟩, rfl⟩
+    exact ⟨x, ⟨hxP, (mem_center_iff_equiv φ x).1 hc⟩, rfl⟩
   · rintro ⟨x, ⟨hxP, hxc⟩, rfl⟩
-    exact ⟨⟨x, hxP, rfl⟩, (mem_center_map_iff φ x).2 hxc⟩
+    exact ⟨⟨x, hxP, rfl⟩, (mem_center_iff_equiv φ x).2 hxc⟩
 
 end Conjugation
 
@@ -229,7 +218,7 @@ theorem exists_conj_diagonal_of_pow_eq_one {F : Type*} [Field F] {n m : ℕ} [Ne
       Units.val_mul, Units.val_mul, hg, hginv]
   rw [h1, LinearMap.toMatrix_apply]
   obtain ⟨μ, hμ⟩ := hB j ⟨x, hx⟩
-  rw [hμ, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+  rw [hμ, map_smul, Module.Basis.repr_self, smul_apply,
     Finsupp.single_eq_of_ne hij, smul_zero]
 
 end Diagonalization
@@ -351,7 +340,7 @@ theorem sl3_closure_centralizers [Finite F] (h9 : 9 ∣ Nat.card F - 1) (P : Sub
   have hcube : ∀ x ∈ P.map φ.toMonoidHom, x ^ 3 ∈ Subgroup.center SL(3, F) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, ← map_pow]
-    exact (mem_center_map_iff φ _).2 (hP3 x hx)
+    exact (mem_center_iff_equiv φ _).2 (hP3 x hx)
   have htop := closure_centralizers_eq_top_of_diag (P.map φ.toMonoidHom) hdiag hcard hcardZ hcube
   rw [closure_centralizers_map φ P] at htop
   refine eq_top_iff.2 fun g _ => ?_

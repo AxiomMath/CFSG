@@ -99,7 +99,7 @@ theorem factorization_add_le {x : Q} (hx : x * x = 1) :
   have hv := congrArg (fun n => n.factorization 2) hD'
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hv
-  simp only [Finsupp.add_apply] at hv
+  simp only [add_apply] at hv
   have hr : (Nat.card φ.range).factorization 2 ≤ (Nat.card ↥(omegaCenter Q)).factorization 2 :=
     (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr hrange 2
   omega

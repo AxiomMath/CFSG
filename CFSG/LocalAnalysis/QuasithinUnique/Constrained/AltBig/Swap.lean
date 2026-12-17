@@ -412,34 +412,11 @@ theorem comm_of_comm_alts (R : Subgroup (Perm β)) {E : Subgroup (Perm β)} (hE 
     have hfy := ftc7_fix_of_card_ge_four h hy h4 hf
     simp [hey, hfy]
 
-theorem tcPerfectOfQuasisimple {G : Type} [Group G] {E : Subgroup G}
-    (h : CFSG.Open.IsQuasisimple ↥E) : ⁅E, E⁆ = E := by
-  obtain ⟨hc, -⟩ := h
-  have h1 : (⊤ : Subgroup ↥E).map E.subtype = E := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h2 : (_root_.commutator ↥E).map E.subtype = ⁅E, E⁆ := by
-    unfold _root_.commutator
-    rw [Subgroup.map_commutator, h1]
-  rw [← h2, hc, h1]
-
-theorem tcNeBotOfQuasisimple {G : Type} [Group G] {E : Subgroup G}
-    (h : CFSG.Open.IsQuasisimple ↥E) : E ≠ ⊥ := by
-  obtain ⟨-, hs⟩ := h
-  intro hE
-  have hone : ∀ x : ↥E, x = 1 := by
-    intro x
-    rw [Subgroup.eq_bot_iff_forall] at hE
-    exact Subtype.ext (hE x x.2)
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥E ⧸ Subgroup.center ↥E)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [hone a, hone b])
-
 theorem tc (q : FpfInv β) {R : Subgroup (Perm β)} (hq : ∀ x, swap x (q.μ x) ∈ R)
     {E : Subgroup (Perm β)} (hE : IsComponentOf E R) :
     ∃ C : Finset β, 5 ≤ C.card ∧ (∀ x ∈ C, q.μ x ∈ C) ∧ E = altOn C := by
-  have hperf : ⁅E, E⁆ = E := tcPerfectOfQuasisimple hE.2.2
-  have hne : E ≠ ⊥ := tcNeBotOfQuasisimple hE.2.2
+  have hperf : ⁅E, E⁆ = E := MAbs.comm_eq_self hE.2.2
+  have hne : E ≠ ⊥ := quasisimple_ne_bot hE.2.2
   have hcT : _root_.commutator ↥E = ⊤ := by
     obtain ⟨hc, -⟩ := hE.2.2
     exact hc

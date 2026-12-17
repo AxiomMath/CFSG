@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S3bTenA
 public import CFSG.LargeExtraspecial.S3bTenGeom
 public import CFSG.LargeExtraspecial.S3bThirteen
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -161,7 +163,7 @@ theorem polar_eq_zero_of_eichler_fix {a u w : S.Qt} (ha0 : a ≠ 0) (haq : S.q a
     polar S.q w u = 0 := by
   rw [eichler_apply_zmod2 haq hau, hwa, zero_smul, add_zero, mul_zero, add_zero,
     add_eq_left] at hfix
-  rcases zmod2_eq_zero_or_eq_one (polar S.q w u) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q w u) with h | h
   · exact h
   · rw [h, one_smul] at hfix
     exact absurd hfix ha0
@@ -170,7 +172,7 @@ theorem q_eq_one_of_isTypeC_eichler {a u : S.Qt} (haq : S.q a = 0) (hau : polar 
     (hC : IsTypeC S.q (eichler S.q a u) 2) : S.q u = 1 := by
   obtain ⟨-, -, -, -, -, x, hx, hqx⟩ := hC
   obtain ⟨c, c', rfl⟩ := Submodule.mem_span_pair.mp (commSpace_eichler_le a u hx)
-  rcases zmod2_eq_zero_or_eq_one (S.q u) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (S.q u) with h | h
   · exfalso
     apply hqx
     rw [map_add_eq, map_smul_zmod2, map_smul_zmod2, haq, h, polar_smul_left, polar_smul_right,
@@ -294,7 +296,7 @@ theorem mem_Qa_of_commute_of_card_le {g h : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     by_cases h2 : polar S.q (S.cl ((h * g) * S.z * (h * g)⁻¹)) v = 0
     · exact ⟨τ, hτ, hτ'.1, v, hv, he', hqv, h2⟩
     refine ⟨t * τ, mul_mem ht hτ, htτ1, u + v, huv, heuv, hquv, ?_⟩
-    rw [polar_add_right, zmod2_eq_one_of_ne_zero h1, zmod2_eq_one_of_ne_zero h2]
+    rw [polar_add_right, zmod_two_eq_one h1, zmod_two_eq_one h2]
     decide
   obtain ⟨y, hy, rfl⟩ := S.mem_Abar_iff.mp hs
   have hsb : (S.ρ y : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl ((h * g) * S.z * (h * g)⁻¹)) =

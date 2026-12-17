@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S13Fix
 public import CFSG.LargeExtraspecial.S13TwoG
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -22,36 +24,24 @@ theorem finrank_le_two_mul_inf_fixSpace {V : Type*} [AddCommGroup V] [Module (ZM
     rintro _ ⟨w, rfl⟩
     refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
     · simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, one_apply_eq_self]
+        LinearEquiv.coe_toLinearMap, one_apply_eq_self]
       exact sub_mem (hW _ w.2) w.2
     · rw [mem_fixSpace]
       simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hff]
-      rw [← neg_sub, zmod2_neg_eq]
+        LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub, hff]
+      rw [← neg_sub, neg_eq_self']
   have hker : (LinearMap.ker ψ).map W.subtype ≤ W ⊓ fixSpace f := by
     rintro _ ⟨w, hw, rfl⟩
     refine Submodule.mem_inf.mpr ⟨w.2, ?_⟩
     have : ψ w = 0 := hw
     simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, one_apply_eq_self, sub_eq_zero] at this
+      LinearEquiv.coe_toLinearMap, one_apply_eq_self, sub_eq_zero] at this
     exact mem_fixSpace.mpr this
   have h1 := LinearMap.finrank_range_add_finrank_ker ψ
   have h2 := Submodule.finrank_mono hrange
   have h3 := Submodule.finrank_mono hker
   rw [Submodule.finrank_map_subtype_eq] at h3
   omega
-
-theorem mul_mem_of_card_eq_two_mul {X : Type*} [Group X] [Finite X] {A B : Subgroup X}
-    (hAB : A ≤ B) (hcard : Nat.card B = 2 * Nat.card A) {x y : X} (hx : x ∈ B) (hy : y ∈ B)
-    (hxA : x ∉ A) (hyA : y ∉ A) : x * y ∈ A := by
-  have hidx : (A.subgroupOf B).index = 2 := by
-    have h := Subgroup.card_mul_index (A.subgroupOf B)
-    rw [Nat.card_congr (subgroupOfEquivOfLe hAB).toEquiv, hcard] at h
-    have hpos : 0 < Nat.card A := Nat.card_pos
-    nlinarith
-  have := (mul_mem_iff_of_index_two hidx (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)).mpr
-    ⟨fun h => absurd (mem_subgroupOf.mp h) hxA, fun h => absurd (mem_subgroupOf.mp h) hyA⟩
-  exact mem_subgroupOf.mp this
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g g₁ : G} {K : Subgroup S.O}
 
@@ -69,7 +59,7 @@ theorem finrank_fixSub_le_four (H : Hyp4 S g) {D : Subgroup S.O} (hDL : D ≤ S.
       (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
         (m : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := fun l hl m hm v => by
     have h2 := congrArg (fun z : S.O => (z : S.Qt ≃ₗ[ZMod 2] S.Qt) v)
-      (S4.Lbar_comm S haQ hl hm)
+      (Setting.Lbar_comm S haQ hl hm)
     simpa using h2
   set W := fixSub S D with hW
   have hWinv : ∀ l ∈ S.Lbar g, ∀ w ∈ W, (l : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ W := by
@@ -169,7 +159,7 @@ theorem fixSub_T₀_eq :
       · exact Or.inr (Or.inr (Or.inl hlyT))
       · right; right; right
         have := mul_mem_of_card_eq_two_mul inf_le_left hcard hly hxE hlyT hxT
-        rwa [mul_assoc, S4.Lbar_comm S Y.haQ hyL (Ebar_le_Lbar hxE), ← mul_assoc] at this
+        rwa [mul_assoc, Setting.Lbar_comm S Y.haQ hyL (Ebar_le_Lbar hxE), ← mul_assoc] at this
   have h4 := finrank_fixSub_le_four Y.H hT₀L (Ebar_le_Lbar hxE) hyL hcov
   exact (Submodule.eq_of_le_of_finrank_le hle (by rw [finrank_Dbar Y Y₁ hne]; exact h4)).symm
 

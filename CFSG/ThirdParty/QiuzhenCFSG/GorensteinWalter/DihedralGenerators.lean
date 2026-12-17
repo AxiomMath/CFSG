@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Mathlib.GroupTheory.Perm.Closure
 
 namespace CFSG
 end CFSG
@@ -23,80 +26,12 @@ namespace CFSG.GorensteinWalter
 universe u
 
 -- (R1) σ·ρ^t = ρ^(−t)·σ, from the dihedral relation, nat t / zpow RHS
-private lemma rel_zpow_mul {D : Type u} [Group D] {ρ σ : D}
-    (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    σ * ρ ^ t = ρ ^ (-(t : ℤ)) * σ := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      have h' : σ * ρ = ρ⁻¹ * σ := by
-        simpa [mul_assoc] using congrArg (fun x : D => x * σ) hrel
-      calc
-        σ * ρ ^ (t + 1) = σ * (ρ ^ t * ρ) := by rw [pow_succ]
-        _ = (σ * ρ ^ t) * ρ := by rw [mul_assoc]
-        _ = (ρ ^ (-(t : ℤ)) * σ) * ρ := by rw [ih]
-        _ = ρ ^ (-(t : ℤ)) * (σ * ρ) := by rw [mul_assoc]
-        _ = ρ ^ (-(t : ℤ)) * (ρ⁻¹ * σ) := by rw [h']
-        _ = (ρ ^ (-(t : ℤ)) * ρ⁻¹) * σ := by rw [mul_assoc]
-        _ = ρ ^ (-((t + 1 : ℕ) : ℤ)) * σ := by
-              rw [← zpow_neg_one ρ, ← zpow_add]
-              exact congrArg (fun e : ℤ => ρ ^ e * σ) (by omega)
 
 -- (R2) ρ^t·σ = σ·ρ^(−t)
-private lemma zpow_mul_rel {D : Type u} [Group D] {ρ σ : D}
-    (hσ2 : σ ^ 2 = 1) (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    ρ ^ t * σ = σ * ρ ^ (-(t : ℤ)) := by
-  have h1 := rel_zpow_mul (ρ := ρ) (σ := σ) hrel t
-  have hstep : ρ ^ t = σ * ρ ^ (-(t : ℤ)) * σ := by
-    calc
-      ρ ^ t = (σ * σ) * ρ ^ t := by rw [← pow_two, hσ2, one_mul]
-      _ = σ * (σ * ρ ^ t) := by rw [mul_assoc]
-      _ = σ * (ρ ^ (-(t : ℤ)) * σ) := by rw [h1]
-      _ = σ * ρ ^ (-(t : ℤ)) * σ := by rw [mul_assoc]
-  calc
-    ρ ^ t * σ = (σ * ρ ^ (-(t : ℤ)) * σ) * σ := by rw [hstep]
-    _ = σ * ρ ^ (-(t : ℤ)) := by
-          calc
-            (σ * ρ ^ (-(t : ℤ)) * σ) * σ = σ * ρ ^ (-(t : ℤ)) * (σ * σ) := by group
-            _ = σ * ρ ^ (-(t : ℤ)) * (σ ^ 2) := by rw [← pow_two]
-            _ = σ * ρ ^ (-(t : ℤ)) := by rw [hσ2, mul_one]
 
 -- (I1) ρ^((i+j).val) = ρ^(i.val)·ρ^(j.val)
-private lemma pow_val_add_eq {D : Type u} [Group D] [Finite D] {ρ : D} {n : ℕ} (hn : orderOf ρ = n)
-    (i j : ZMod n) : ρ ^ ((i + j).val) = ρ ^ i.val * ρ ^ j.val := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hcong : (i.val + j.val) % n ≡ i.val + j.val [MOD n] := Nat.mod_modEq (i.val + j.val) n
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  calc
-    ρ ^ ((i + j).val) = ρ ^ ((i.val + j.val) % n) := by rw [ZMod.val_add (n := n) i j]
-    _ = ρ ^ (i.val + j.val) := pow_eq_pow_of_modEq hcong hx
-    _ = ρ ^ i.val * ρ ^ j.val := by rw [pow_add]
 
 -- (I2) ρ^((j−i).val) = ρ^((j.val : ℤ) − (i.val : ℤ))
-private lemma pow_val_sub_zpow {D : Type u} [Group D] [Finite D] {ρ : D} {n : ℕ} (hn : orderOf ρ = n)
-    (i j : ZMod n) : ρ ^ ((j - i).val) = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hji : (i + (j - i) : ZMod n) = j := by simp [sub_eq_add_neg]
-  have hval : j.val = (i.val + (j - i).val) % n := by
-    calc
-      j.val = (i + (j - i) : ZMod n).val := by rw [hji]
-      _ = (i.val + (j - i).val) % n := ZMod.val_add (n := n) i (j - i)
-  have hcong : j.val ≡ i.val + (j - i).val [MOD n] := by
-    rw [hval]
-    exact Nat.mod_modEq _ _
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  have hp : ρ ^ j.val = ρ ^ i.val * ρ ^ ((j - i).val) := by
-    calc
-      ρ ^ j.val = ρ ^ (i.val + (j - i).val) := pow_eq_pow_of_modEq hcong hx
-      _ = ρ ^ i.val * ρ ^ ((j - i).val) := by rw [pow_add]
-  calc
-    ρ ^ ((j - i).val) = (ρ ^ i.val)⁻¹ * ρ ^ j.val := by rw [hp]; group
-    _ = ρ ^ (-(i.val : ℤ)) * ρ ^ (j.val : ℤ) := by
-          rw [← zpow_natCast (a := ρ) (n := i.val), ← zpow_neg (a := ρ) (n := (i.val : ℤ)),
-            ← zpow_natCast (a := ρ) (n := j.val)]
-    _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-          rw [← zpow_add]
-          exact congrArg (fun e : ℤ => ρ ^ e) (by ring)
 
 -- (B) r-form times sr-form
 private lemma map_mul_rs {D : Type u} [Group D] [Finite D] {ρ σ : D} {n : ℕ} (hn : orderOf ρ = n)
@@ -104,12 +39,12 @@ private lemma map_mul_rs {D : Type u} [Group D] [Finite D] {ρ σ : D} {n : ℕ}
     ρ ^ i.val * (σ * ρ ^ j.val) = σ * ρ ^ (j - i).val := by
   calc
     ρ ^ i.val * (σ * ρ ^ j.val) = (ρ ^ i.val * σ) * ρ ^ j.val := by rw [mul_assoc]
-    _ = (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [zpow_mul_rel hσ2 hrel i.val]
+    _ = (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [OddStandard.SmallF3.HarrisU33.zpow_mul_rel hσ2 hrel i.val]
     _ = σ * (ρ ^ (-(i.val : ℤ)) * ρ ^ j.val) := by rw [mul_assoc]
     _ = σ * ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
           rw [← zpow_natCast (a := ρ) (n := j.val), ← zpow_add]
           exact congrArg (fun e : ℤ => σ * ρ ^ e) (by ring)
-    _ = σ * ρ ^ (j - i).val := by rw [pow_val_sub_zpow hn i j]
+    _ = σ * ρ ^ (j - i).val := by rw [pow_val_sub_zpow' hn i j]
 
 -- (D) sr-form times sr-form
 private lemma map_mul_ss {D : Type u} [Group D] [Finite D] {ρ σ : D} {n : ℕ} (hn : orderOf ρ = n)
@@ -117,31 +52,22 @@ private lemma map_mul_ss {D : Type u} [Group D] [Finite D] {ρ σ : D} {n : ℕ}
     (σ * ρ ^ i.val) * (σ * ρ ^ j.val) = ρ ^ (j - i).val := by
   calc
     (σ * ρ ^ i.val) * (σ * ρ ^ j.val) = σ * (ρ ^ i.val * σ) * ρ ^ j.val := by group
-    _ = σ * (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [zpow_mul_rel hσ2 hrel i.val]
+    _ = σ * (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [OddStandard.SmallF3.HarrisU33.zpow_mul_rel hσ2 hrel i.val]
     _ = (σ * σ) * (ρ ^ (-(i.val : ℤ)) * ρ ^ j.val) := by group
     _ = ρ ^ (-(i.val : ℤ)) * ρ ^ j.val := by rw [← pow_two, hσ2, one_mul]
     _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
           rw [← zpow_natCast (a := ρ) (n := j.val), ← zpow_add]
           exact congrArg (fun e : ℤ => ρ ^ e) (by ring)
-    _ = ρ ^ (j - i).val := by rw [pow_val_sub_zpow hn i j]
+    _ = ρ ^ (j - i).val := by rw [pow_val_sub_zpow' hn i j]
 
 -- (C) sr-form times r-form
 private lemma map_mul_sr {D : Type u} [Group D] [Finite D] {ρ σ : D} {n : ℕ} (hn : orderOf ρ = n)
     (i j : ZMod n) : σ * ρ ^ (i + j).val = (σ * ρ ^ i.val) * ρ ^ j.val := by
   calc
-    σ * ρ ^ (i + j).val = σ * (ρ ^ i.val * ρ ^ j.val) := by rw [pow_val_add_eq hn i j]
+    σ * ρ ^ (i + j).val = σ * (ρ ^ i.val * ρ ^ j.val) := by rw [pow_val_add_eq' hn i j]
     _ = (σ * ρ ^ i.val) * ρ ^ j.val := by rw [mul_assoc]
 
 -- orderOf σ = 2 from σ² = 1 and σ ≠ 1
-private lemma orderOf_eq_two_of_pow_two {D : Type u} [Group D] {σ : D}
-    (hσ2 : σ ^ 2 = 1) (hne : σ ≠ 1) : orderOf σ = 2 := by
-  have hdvd : orderOf σ ∣ 2 := (orderOf_dvd_iff_pow_eq_one).mpr hσ2
-  have hne1 : orderOf σ ≠ 1 := by
-    intro h1
-    exact hne (orderOf_eq_one_iff.mp h1)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact False.elim (hne1 h)
-  · exact h
 
 -- the universal hom
 private def dihedralMap {D : Type u} [Group D] [Finite D] {ρ σ : D} {n : ℕ} (hn : orderOf ρ = n)
@@ -157,7 +83,7 @@ private def dihedralMap {D : Type u} [Group D] [Finite D] {ρ σ : D} {n : ℕ} 
     match x with
     | DihedralGroup.r i =>
         match y with
-        | DihedralGroup.r j => simpa [DihedralGroup.r_mul_r] using pow_val_add_eq hn i j
+        | DihedralGroup.r j => simpa [DihedralGroup.r_mul_r] using pow_val_add_eq' hn i j
         | DihedralGroup.sr j => simpa [DihedralGroup.r_mul_sr] using (map_mul_rs hn hσ2 hrel i j).symm
     | DihedralGroup.sr i =>
         match y with
@@ -175,7 +101,7 @@ public theorem dihedral_of_generators_of_not_mem
   let : Fintype D := Fintype.ofFinite D
   let φ := dihedralMap (ρ := ρ) (σ := σ) (hn := rfl) hσ2 hrel
   have hord : orderOf σ = 2 := by
-    exact orderOf_eq_two_of_pow_two hσ2 (by
+    exact orderOf_eq_two_of_sq_eq_one_of_ne_one hσ2 (by
       intro hσ1
       exact hσρ (hσ1 ▸ Subgroup.one_mem (Subgroup.zpowers ρ)))
   -- disjointness ⟨ρ⟩ ⊓ ⟨σ⟩ = ⊥
@@ -298,3 +224,202 @@ public theorem isCyclic_or_dihedral_of_generators {D : Type u} [Group D] [Finite
     exact dihedral_of_generators_of_not_mem ρ σ hgen hσ2 hrel hσρ
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsSmall
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem dihedral_of_gens [Finite G] {r s : G} (hr : orderOf r = 4) (hs : s * s = 1)
+    (hrel : s * r * s⁻¹ = r⁻¹) (hsr : s ∉ zpowers r) :
+    Nonempty (closure ({r, s} : Set G) ≃* DihedralGroup 4) := by
+  set D := closure ({r, s} : Set G)
+  have hrD : r ∈ D := subset_closure (Set.mem_insert _ _)
+  have hsD : s ∈ D := subset_closure (Set.mem_insert_of_mem _ rfl)
+  let ρ : D := ⟨r, hrD⟩
+  let σ : D := ⟨s, hsD⟩
+  have hgen : ⊤ = zpowers ρ ⊔ zpowers σ := by
+    apply map_injective D.subtype_injective
+    rw [← MonoidHom.range_eq_map, range_subtype, Subgroup.map_sup, MonoidHom.map_zpowers,
+      MonoidHom.map_zpowers]
+    show closure ({r, s} : Set G) = zpowers r ⊔ zpowers s
+    rw [zpowers_eq_closure, zpowers_eq_closure, ← Subgroup.closure_union, Set.insert_eq]
+  have hσ2 : σ ^ 2 = 1 := Subtype.ext (by simp [σ, pow_two, hs])
+  have hrel' : σ * ρ * σ⁻¹ = ρ⁻¹ := Subtype.ext (by simpa [σ, ρ] using hrel)
+  have hσρ : σ ∉ zpowers ρ := by
+    intro h
+    apply hsr
+    have := mem_map_of_mem D.subtype h
+    rwa [MonoidHom.map_zpowers] at this
+  have hρ : orderOf ρ = 4 := by rw [← Subgroup.orderOf_coe]; exact hr
+  obtain ⟨e⟩ := CFSG.GorensteinWalter.dihedral_of_generators_of_not_mem ρ σ hgen hσ2 hrel' hσρ
+  rw [hρ] at e
+  exact ⟨e⟩
+
+end CFSG.ComponentClassification.CatFactsSmall
+
+namespace CFSG.Quasithin.E2
+
+public theorem nonempty_perm_three_mulEquiv_dihedral :
+    Nonempty (Equiv.Perm (Fin 3) ≃* DihedralGroup 3) := by
+  have hρ : orderOf (finRotate 3) = 3 := orderOf_eq_prime (by decide) (by decide)
+  have hσ : orderOf (Equiv.swap (0 : Fin 3) 1) = 2 := orderOf_eq_prime (by decide) (by decide)
+  have hgen : (⊤ : Subgroup (Equiv.Perm (Fin 3))) =
+      Subgroup.zpowers (finRotate 3) ⊔ Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1) := by
+    rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
+      ← Subgroup.closure_union, Set.singleton_union]
+    exact (Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 1))
+      (supportFinset_finRotate (n := 1)) 0).symm
+  have h := CFSG.GorensteinWalter.dihedral_of_generators_of_not_mem (finRotate 3)
+    (Equiv.swap (0 : Fin 3) 1) hgen (by decide) (by decide) (fun hmem => by
+      have hdvd := orderOf_dvd_of_mem_zpowers hmem
+      rw [hρ, hσ] at hdvd
+      norm_num at hdvd)
+  rwa [hρ] at h
+
+end CFSG.Quasithin.E2
+
+namespace CFSG.ComponentClassification.CatalogueBLinearHigherB
+universe u
+
+public theorem _root_.CFSG.Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic (K : Type u) [Field K] [Finite K] (hodd : ringChar K ≠ 2) :
+    Odd (Nat.card K) := by
+  let := Fintype.ofFinite K
+  rw [Nat.card_eq_fintype_card]
+  exact Nat.odd_iff.mpr (FiniteField.odd_card_of_char_ne_two hodd)
+
+end CFSG.ComponentClassification.CatalogueBLinearHigherB
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e15c_commute_of_sq {y x : G} (hy : Odd (orderOf y)) (h : y * y * x = x * (y * y)) :
+    y * x = x * y := by
+  have hc : Commute (y * y) x := h
+  have hc' : Commute ((y * y) ^ ((orderOf y + 1) / 2)) x := hc.pow_left _
+  rw [← e15c_odd_eq_sq_pow hy] at hc'
+  exact hc'
+
+end CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public lemma _root_.CFSG.ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard (K : Type u) [Field K] [Finite K]
+    (hodd : Odd (Nat.card K)) : ringChar K ≠ 2 := by
+  let _ : Fintype K := Fintype.ofFinite K
+  intro h2
+  have heven : Fintype.card K % 2 = 0 :=
+    (FiniteField.even_card_iff_char_two (F := K)).mp h2
+  have hodd' : Odd (Fintype.card K) := by
+    simpa [Nat.card_eq_fintype_card] using hodd
+  exact hodd'.not_two_dvd_nat (Nat.dvd_of_mod_eq_zero heven)
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+
+public lemma generator_of_inf {m : ℕ} (H : Subgroup (DihedralGroup (2 ^ m))) :
+    ∃ a : DihedralGroup (2 ^ m), a ∈ H ∧
+      Subgroup.zpowers a = H ⊓ Subgroup.zpowers (DihedralGroup.r 1) := by
+  let R : Subgroup (DihedralGroup (2 ^ m)) := Subgroup.zpowers (DihedralGroup.r 1)
+  have hcyc : IsCyclic (↥(H ⊓ R)) := Subgroup.isCyclic_of_le inf_le_right
+  rcases hcyc.exists_generator with ⟨g, hg⟩
+  have hgtop : Subgroup.zpowers g = ⊤ := by
+    ext x
+    exact ⟨fun _ => trivial, fun _ => hg x⟩
+  let a : DihedralGroup (2 ^ m) := (g : DihedralGroup (2 ^ m))
+  refine ⟨a, ?_, ?_⟩
+  · change (g : DihedralGroup (2 ^ m)) ∈ H
+    exact g.2.1
+  · have hmap : (Subgroup.zpowers g).map (H ⊓ R).subtype = Subgroup.zpowers a := by
+      simp [a]
+    have htop : (⊤ : Subgroup (↥(H ⊓ R))).map (H ⊓ R).subtype = H ⊓ R := by
+      ext x
+      constructor
+      · intro hx
+        rcases (Subgroup.mem_map).mp hx with ⟨y, hy, hyx⟩
+        exact hyx ▸ y.2
+      · intro hx
+        exact (Subgroup.mem_map).mpr ⟨⟨x, hx⟩, trivial, rfl⟩
+    calc
+      Subgroup.zpowers a = (Subgroup.zpowers g).map (H ⊓ R).subtype := hmap.symm
+      _ = (⊤ : Subgroup (↥(H ⊓ R))).map (H ⊓ R).subtype := by rw [hgtop]
+      _ = H ⊓ R := htop
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.StandardType.SpCoord
+open Multiplicative
+variable {p : ℕ} {k : ℕ}
+
+public theorem hom_ext_mulSingle [NeZero p] {M : Type*} [Monoid M]
+    {F₁ F₂ : (Fin k → Multiplicative (ZMod p)) →* M}
+    (h : ∀ i, F₁ (Pi.mulSingle i (ofAdd 1)) = F₂ (Pi.mulSingle i (ofAdd 1))) : F₁ = F₂ := by
+  refine MonoidHom.pi_ext fun i x => ?_
+  rw [← ofAdd_toAdd x, mulSingle_ofAdd_eq_pow, map_pow, map_pow, h i]
+
+end CFSG.StandardType.SpCoord
+
+namespace CFSG.GorensteinWalter
+universe u v
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem conj_eq_or_eq_inv {y g : G} (hy : orderOf y = 3)
+    (hg : g ∈ normalizer (zpowers y : Set G)) : g * y * g⁻¹ = y ∨ g * y * g⁻¹ = y⁻¹ := by
+  have hmem : g * y * g⁻¹ ∈ zpowers y :=
+    (Subgroup.mem_normalizer_iff.mp hg y).mp (Subgroup.mem_zpowers y)
+  rcases mem_zpowers_three hy hmem with h | h | h
+  · exfalso
+    rw [mul_inv_eq_one, mul_eq_left] at h
+    rw [h, orderOf_one] at hy
+    exact absurd hy (by norm_num)
+  · exact Or.inl h
+  · exact Or.inr h
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve
+
+namespace CFSG.GH72
+
+public theorem _root_.CFSG.Semidihedral.Local.isKleinFour_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [IsKleinFour X] (e : X ≃* Y) :
+    IsKleinFour Y :=
+  ⟨by rw [← Nat.card_congr e.toEquiv]; exact IsKleinFour.card_four,
+    by rw [← Monoid.exponent_eq_of_mulEquiv e]; exact IsKleinFour.exponent_two⟩
+
+end CFSG.GH72
+
+namespace CFSG
+
+public theorem _root_.CFSG.GH74.Generic.exists_prime_pow_card (K : Type) [Field K] [Finite K] :
+    ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ Nat.card K = p ^ f := by
+  have := Fintype.ofFinite K
+  obtain ⟨p, -, n, hp, hn⟩ := FiniteField.card' K
+  exact ⟨p, n, hp, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
+
+end CFSG
+
+namespace CFSG.LargeExtraspecial.S13
+open Subgroup
+
+public theorem mul_mem_of_card_eq_two_mul {X : Type*} [Group X] [Finite X] {A B : Subgroup X}
+    (hAB : A ≤ B) (hcard : Nat.card B = 2 * Nat.card A) {x y : X} (hx : x ∈ B) (hy : y ∈ B)
+    (hxA : x ∉ A) (hyA : y ∉ A) : x * y ∈ A := by
+  have hidx : (A.subgroupOf B).index = 2 := by
+    have h := Subgroup.card_mul_index (A.subgroupOf B)
+    rw [Nat.card_congr (subgroupOfEquivOfLe hAB).toEquiv, hcard] at h
+    have hpos : 0 < Nat.card A := Nat.card_pos
+    nlinarith
+  have := (mul_mem_iff_of_index_two hidx (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)).mpr
+    ⟨fun h => absurd (mem_subgroupOf.mp h) hxA, fun h => absurd (mem_subgroupOf.mp h) hyA⟩
+  exact mem_subgroupOf.mp this
+
+end CFSG.LargeExtraspecial.S13

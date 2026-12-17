@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeSteps
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Two
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

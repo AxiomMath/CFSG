@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.Out
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.Comparator.Defs
 
 public section
 
@@ -49,11 +50,6 @@ theorem A6.exists_not_inner_of_card_gt
   rw [← hmap, Subgroup.card_map_of_injective hinj] at hcard
   omega
 
-theorem A6.card_psl2_four : Nat.card (Theory.Comparator.PSL2Model 2) = 60 := by
-  rw [show Nat.card (Theory.Comparator.PSL2Model 2) = 2 ^ 2 * ((2 ^ 2) ^ 2 - 1) from
-    Bender.card_psl2_even 2 (by norm_num)]
-  norm_num
-
 theorem A6.card_outer_unitary_four {K : Type} [Group K] [Finite K] {e : ℕ}
     (h : Bender.BenderType K 2 3 e) : Nat.card (Outer K) = 4 := by
   have : Finite (MulAut K) := Finite.of_injective (fun f : MulAut K => (f : K → K))
@@ -87,7 +83,7 @@ theorem A6.card_le_of_unitary_four {K : Type} [Group K] [Finite K] {e : ℕ}
   have hC4 : Nat.card C ≤ 4 := by
     obtain ⟨φ⟩ := h.fixed_unitary v hv2 hout
     have h60 : Nat.card (Bender.autFixed v) = 60 := by
-      rw [Nat.card_congr φ.toEquiv, A6.card_psl2_four]
+      rw [Nat.card_congr φ.toEquiv, OddTranspositions.PartThree.card_psl2Model_two]
     have hdvd : Nat.card C ∣ 60 := h60 ▸ Subgroup.card_dvd_of_le hCv
     obtain ⟨k, hk⟩ := hCp.exists_card_eq
     rw [hk] at hdvd ⊢

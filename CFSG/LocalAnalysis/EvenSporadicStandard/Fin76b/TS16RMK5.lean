@@ -39,7 +39,7 @@ theorem OuterS16Hyp.card_fusionOddCore_D (h : OuterS16Hyp G L z t T E Q x B β) 
       exact mem_zpowers_iff.2 ⟨k, rfl⟩
     have hodd : Odd (Nat.card ↥(zpowers b)) := by
       rw [Nat.card_zpowers, hb3]; exact ⟨1, rfl⟩
-    have := Subgroup.card_le_of_le (le_fusionOddCore hodd)
+    have := Subgroup.card_le_of_le (M23Std.le_fusionOddCore_of_odd hodd)
     rwa [Nat.card_zpowers, hb3] at this
   omega
 

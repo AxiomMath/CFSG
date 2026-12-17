@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerOmega
 public import CFSG.RankThree.PartTwo.Sec4.Census.RankOmegaF4
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -357,7 +359,7 @@ theorem welt_mem_normalizer_Etor (h : d.Ok) {k : ℕ} (hk : k < d.nE) :
       exact this
     rw [key, mul_assoc, mul_inv_cancel, mul_one]
     exact zprodH_mem_Etor l
-  refine mem_normalizer_closure_of_conj_mem_inv (s := Set.range hZ) (fun t ht => ?_)
+  refine CFSG.mem_normalizer_closure_of_conj (T' := Set.range hZ) (fun t ht => ?_)
     (fun t ht => ?_)
   · obtain ⟨i, rfl⟩ := ht
     exact hconj i

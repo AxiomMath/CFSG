@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Block.Co1Equiv
-public import Certificates.Certificate129071
 public import CFSG.Sporadic.Co1.Module.InvSpec
+import Certificates.Kernel.Co1B.C129071
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1DispCheck
 
 public section
 
@@ -16,7 +17,7 @@ theorem heis_facts :
       X * (X⁻¹ * Y⁻¹ * X * Y) = (X⁻¹ * Y⁻¹ * X * Y) * X ∧
       Y * (X⁻¹ * Y⁻¹ * X * Y) = (X⁻¹ * Y⁻¹ * X * Y) * Y ∧
       (iotaA : GL24) * X * (iotaA : GL24)⁻¹ = X⁻¹ := by
-  have hc := Certificates.certificate129071
+  have hc := CertificateChecks.KernelCo1B.C129071.c129071
   unfold dispCheck at hc
   rw [Bool.and_eq_true] at hc
   have hH := hc.1
@@ -73,7 +74,7 @@ theorem dih_facts :
     (∃ cc : GL24, cc ∈ GA ∧
       orderOf ((iotaC : GL24) * (cc * (iotaC : GL24) * cc⁻¹)) = 13) ∧
     (∃ ca : GL24, ca ∈ GA ∧ orderOf (A₁ * (ca * A₁ * ca⁻¹)) = 13) := by
-  have hc := Certificates.certificate129071
+  have hc := CertificateChecks.KernelCo1B.C129071.c129071
   unfold dispCheck at hc
   rw [Bool.and_eq_true] at hc
   have hH := hc.2

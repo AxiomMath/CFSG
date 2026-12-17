@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Chev2G2
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Chev2Tits
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54UMax
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54AS
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -32,37 +33,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup CFSG.LieType.Univers
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2 IsL3 IsU3 IsSp4 IsAlt OInf)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (HasCompFactor)
 open CFSG.LocalAnalysis.WeakClosure81.Chev2Orbit
-
-private theorem exists_umaxBQ_of_hasBQRank {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
-    {r : ℕ} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
-    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
-    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
-    (hQR : HasBQRank ↥L r) :
-    ∃ (K : Type) (_ : Group K) (_ : Finite K) (D : UniversalRootDatum K)
-      (nn : Fin D.rank → K) (H : Fin D.rank → Subgroup K) (π : K →* ↥L) (e : ℕ),
-      D.rank = r ∧ UMaxBQ L T M D nn H π e := by
-  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hBQ, hrank⟩ := hQR
-  obtain ⟨π', hU⟩ := exists_umaxBQ hLn hLs hnab hT hMt hMax hBQ
-  exact ⟨K, hK, hKfin, D, nn, H, π', e, hrank, hU⟩
-
-private theorem false_of_hasBQRank_three_le {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
-    {r : ℕ} (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
-    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
-    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
-    (hQR : HasBQRank ↥L r) (hr : 3 ≤ r) : False := by
-  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hrank, hU⟩ :=
-    exists_umaxBQ_of_hasBQRank hLn hLs hnab hT hMt hMax hQR
-  have := hU.rank_le_two
-  omega
-
-private theorem false_of_hasBQUneven {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}
-    (hLn : L.Normal) (hLs : IsSimpleGroup ↥L)
-    (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hT : IsSylowIn 2 T ⊤) (hMt : M < ⊤)
-    (hMax : ∀ X : Subgroup Q, T ≤ X → X < ⊤ → X ≤ M)
-    (hQU : HasBQUneven ↥L) : False := by
-  obtain ⟨K, hK, hKfin, D, nn, H, π, e, hBQ, i, j, hne⟩ := hQU
-  obtain ⟨π', hU⟩ := exists_umaxBQ hLn hLs hnab hT hMt hMax hBQ
-  exact hne (hU.card_rootGroup_eq i j)
 
 theorem asch58UniqueMax_and_isSolvable
     {Q : Type} [Group Q] [Finite Q] {L T M : Subgroup Q}

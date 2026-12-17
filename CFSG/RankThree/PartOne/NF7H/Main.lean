@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KF.F132Center
 public import CFSG.RankThree.PartOne.KFOUT3.KtyCore
 public import CFSG.RankThree.PartOne.S12.Sec127
 public import CFSG.RankThree.PartOne.S12.Sec12FusGen
+import CFSG.Shared.RankThree.PartOne.S12.Hyp
 
 public section
 
@@ -38,7 +39,7 @@ theorem kf1322NF7Uinv_of_hGA
   have hcomm : ∀ l ∈ L, c * l = l * c := Sec12Three.comm_c_L h12
   have hu₀W : u₀ ∈ torusNormalizer E := by
     have hlc : u₀ ∈ cNormalizer c :=
-      Sec12Fus.mem_cNormalizer_of_commute (hcomm u₀ hu₀L).symm
+      KFU.mem_cNormalizer_of_commute (hcomm u₀ hu₀L).symm
     have hE : E = (E ⊓ L) ⊔ Subgroup.zpowers c := hG.E_eq
     rw [torusNormalizer, hE]
     exact Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hu₀F, hlc⟩

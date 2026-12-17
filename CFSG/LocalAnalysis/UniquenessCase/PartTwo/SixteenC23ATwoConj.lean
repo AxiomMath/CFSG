@@ -2,25 +2,13 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 variable {A : Type*} [Group A]
-
-private theorem c23a_map_conj_one (L : Subgroup A) :
-    L.map (MulAut.conj (1 : A)).toMonoidHom = L := by
-  ext x
-  simp [Subgroup.mem_map]
-
-private theorem c23a_map_conj_mul (L : Subgroup A) (m ψ : A) :
-    (L.map (MulAut.conj ψ).toMonoidHom).map (MulAut.conj m).toMonoidHom =
-      L.map (MulAut.conj (m * ψ)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem c23a_two_conj {Mb L : Subgroup A}
     (h : Set.ncard {X : Subgroup A | ∃ φ ∈ Mb, X = L.map (MulAut.conj φ).toMonoidHom} = 2) :
@@ -44,7 +32,7 @@ theorem c23a_two_conj {Mb L : Subgroup A}
     simpa using this
   have hL : L = X ∨ L = Y := by
     have h1 := hmem 1 Mb.one_mem
-    rwa [c23a_map_conj_one] at h1
+    rwa [map_conj_one'] at h1
   have hex : ∃ ψ ∈ Mb, L.map (MulAut.conj ψ).toMonoidHom ≠ L := by
     by_contra hcon
     push Not at hcon
@@ -75,7 +63,7 @@ theorem c23a_two_conj {Mb L : Subgroup A}
   have hne : L.map (MulAut.conj m).toMonoidHom ≠
       (L.map (MulAut.conj ψ).toMonoidHom).map (MulAut.conj m).toMonoidHom := fun he =>
     hψL (hinj he).symm
-  rw [c23a_map_conj_mul] at hne ⊢
+  rw [szz_map_conj_mul] at hne ⊢
   rcases hcases m hm with h1 | h1
   · left
     refine ⟨h1, ?_⟩

@@ -64,11 +64,6 @@ section Ambient
 
 variable {G : Type} [Group G]
 
-theorem autOn_le_normalizer_of_le {L N V : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : Set G))
-    (hNV : N ≤ Subgroup.normalizer (V : Set G)) (hNL : N ≤ Subgroup.normalizer (L : Set G)) :
-    autOn N V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-  autOn_le_normalizer_autOn hLV hNV hNL
-
 theorem card_orbitIn_mul_card_centralizer [Finite G] {N V : Subgroup G} [IsMulCommutative ↥V]
     (hN : N ≤ Subgroup.normalizer (V : Set G)) (a : ↥V) :
     Nat.card (orbitIn (autOn N V) a) *

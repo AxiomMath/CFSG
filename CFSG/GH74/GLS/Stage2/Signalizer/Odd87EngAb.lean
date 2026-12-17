@@ -311,7 +311,7 @@ theorem glToEndUnits_isometry (K : Type) [Field K] [Algebra F K] (J : Matrix ι 
     ((g : Matrix ι ι F).map (algebraMap F K)) ((g : Matrix ι ι F).map (algebraMap F K))
   rw [h1] at h2
   have h3 := LinearMap.congr_fun₂ h2 u v
-  simpa [Matrix.toLin'_apply, glToEndUnits_apply] using h3
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, glToEndUnits_apply] using h3
 
 end Matrices
 

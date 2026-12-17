@@ -19,19 +19,19 @@ theorem le_iSup_conjugate {X L : Subgroup G} {l : G} (hl : l ∈ L) :
 
 theorem le_iSup_conjugate_self {X L : Subgroup G} : X ≤ ⨆ l ∈ L, conjugate X l := by
   have h := le_iSup_conjugate (X := X) (L := L) (one_mem L)
-  rwa [ThreeFromEight.conjugate_one] at h
+  rwa [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
 
 theorem iSup_conjugate_le {X L : Subgroup G} (hXL : X ≤ L) : (⨆ l ∈ L, conjugate X l) ≤ L :=
-  iSup₂_le fun _ hl => CFSG.GroupTheory.conjugate_le_of_mem hXL hl
+  iSup₂_le fun _ hl => ASVolI.burnsideJ4_conjugate_le hXL hl
 
 theorem conj_mem_iSup_conjugate {X L : Subgroup G} {g : G} (hg : g ∈ L) {m : G}
     (hm : m ∈ ⨆ l ∈ L, conjugate X l) : g * m * g⁻¹ ∈ ⨆ l ∈ L, conjugate X l := by
   have hle : (⨆ l ∈ L, conjugate X l) ≤
       (⨆ l ∈ L, conjugate X l).comap (MulAut.conj g).toMonoidHom := by
     refine iSup₂_le fun l hl x hx => ?_
-    have hx' : l * x * l⁻¹ ∈ X := ThreeFromEight.mem_conjugate_iff.1 hx
+    have hx' : l * x * l⁻¹ ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
     have hmem : g * x * g⁻¹ ∈ conjugate X (l * g⁻¹) := by
-      rw [ThreeFromEight.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : l * g⁻¹ * (g * x * g⁻¹) * (l * g⁻¹)⁻¹ = l * x * l⁻¹ := by group
       rw [e]
       exact hx'

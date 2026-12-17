@@ -87,7 +87,7 @@ theorem le_RU_or_W_le [Finite V] {Z : AddSubgroup V} (hZ : ∀ a ∈ A, ∀ z �
     Z ≤ R ⊔ U ∨ W ≤ Z := by
   by_contra hcon
   obtain ⟨h1, h2⟩ := not_or.1 hcon
-  obtain ⟨z, hz, hzRU⟩ := IsConcreteLE.not_le_iff_exists.1 h1
+  obtain ⟨z, hz, hzRU⟩ := not_le_iff_exists_mem_notMem.1 h1
   have hw₀ : (h.decomp.cW z : V) ≠ 0 := fun h0 =>
     hzRU ((h.decomp.cW_eq_zero_iff z).1 (Subtype.ext h0))
   have hz' : z = (h.decomp.cR z : V) + h.decomp.cU z + h.decomp.cW z :=

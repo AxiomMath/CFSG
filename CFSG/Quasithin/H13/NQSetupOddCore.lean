@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQTermInternalModule
 public import CFSG.Quasithin.SteinbergCDConfinedInvolutionOddCore
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.ComponentInitial.ParabolicLocalCharacteristicTransfer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -70,7 +71,7 @@ theorem internal_centralizer_Fitting_containment_kills_odd_core {T L M : Subgrou
   have hA' : CFSG.IsCharacteristicP 2 ((M ⊓ C).subgroupOf C) :=
     LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv
       (subgroupOfEquivOfLe inf_le_right).symm
-      (QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hA)
+      (Ch3E213M.isCharacteristicP_of_charTwo hA)
   have hT2 : IsPGroup 2 T := h.sylow.1
   have : Nontrivial T := by
     obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU1

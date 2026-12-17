@@ -31,6 +31,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7MFin
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25A05
 public import CFSG.ClassicalInvolution.Q3.Q3T8BendEnd
 public import CFSG.ClassicalInvolution.Uniform.U4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -98,9 +100,9 @@ theorem isElemAbelian2_B
     (o₃ : orderOf u₃ = 4) (c₁₂ : u₁ * u₂ = u₂ * u₁) (c₁₃ : u₁ * u₃ = u₃ * u₁)
     (c₂₃ : u₂ * u₃ = u₃ * u₂) :
     IsElemAbelian2 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) 3 := by
-  have s₁ : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hz h₁ o₁
-  have s₂ : u₂ * u₂ = z := T7A.sq_eq_of_orderOf_four hz' h₂ o₂
-  have s₃ : u₃ * u₃ = z := T7A.sq_eq_of_orderOf_four hz₃ h₃ o₃
+  have s₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz h₁ o₁
+  have s₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' h₂ o₂
+  have s₃ : u₃ * u₃ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz₃ h₃ o₃
   have zc₁ : z * u₁ = u₁ * z := e189_commute_of_mem hz h₁
   have zc₂ : z * u₂ = u₂ * z := e189_commute_of_mem hz' h₂
   have zc₃ : z * u₃ = u₃ * z := e189_commute_of_mem hz₃ h₃
@@ -143,7 +145,7 @@ theorem isElemAbelian2_B
     · exact q₁₂
     · exact hz2
     · exact q₂₃
-  refine ⟨?_, fun x hx => T7A.sq_closure hsq hcomm x hx⟩
+  refine ⟨?_, fun x hx => sq_closure hsq hcomm x hx⟩
   have hne12 : u₁ * u₂ ≠ z := by
     intro he
     refine Q3T8.Asc77.T7A.not_mem_inf_of_orderOf_four hΩ hK hK' hKK' o₂ ?_ h₂
@@ -302,7 +304,7 @@ theorem false_of_z2_section
   obtain ⟨c, hc⟩ := AschTight.S19M.exists_isUniqueInvolution_of_mem_fund (by norm_num) hT6
       (D.admissible i) hRf
   have hfin : Finite (modelUniv (D.tag i) (D.rank i) 3 (D.exp i) Fact.out).K :=
-    ModelFacts.finite_modelUniv (by norm_num) Fact.out (ih8_isFundTag_mf (D.isFundTag i))
+    ModelFacts.finite_modelUniv (by norm_num) Fact.out (Asc77.isFundTag_modelFacts (D.isFundTag i))
         (D.admissible i)
   have hodd : Odd (Nat.card (D.hom i).ker) :=
     AschTight.S19M.odd_natCard_ker (D.ker_le_center i)
@@ -444,7 +446,7 @@ theorem comm_gen
 theorem isElemAbelian_B
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) :
     IsElemAbelian 2 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) := by
-  have hcomm := T7A.commutes_closure h.comm_gen
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm h.comm_gen
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
   exact h.hB.2 x hx
@@ -472,8 +474,8 @@ theorem closure_23_le
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_thd
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_thd
+  · exact mem_closure_snd
 
 theorem closure_12_le
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) :
@@ -481,8 +483,8 @@ theorem closure_12_le
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_fst
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_fst
+  · exact mem_closure_snd
 
 theorem closure_13_le
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) :
@@ -491,7 +493,7 @@ theorem closure_13_le
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
   · exact h.mem_B_13
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_snd
 
 theorem isElemAbelian2_closure_13
     (h : Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) :

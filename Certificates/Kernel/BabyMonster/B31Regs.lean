@@ -1,8 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.RegTabMat
-public import CFSG.Certificates.Kernel.BabyMonster.B31.All
-public import CFSG.Certificates.Kernel.BabyMonster.Max5.All
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
 public import Certificates.Data.BThirtyOne

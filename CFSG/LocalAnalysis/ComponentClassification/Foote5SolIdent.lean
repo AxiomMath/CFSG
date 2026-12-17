@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolBackward
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm29
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,7 +21,7 @@ theorem not_isSolomonMember_of_top (hsF : IsSimpleGroup (GeneralizedFitting.subg
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set F := GeneralizedFitting.subgroup G with hF
   have hO := Sol76.pPrimeCore_eq_bot_of_fStar hsF hnF
-  have hZF : center F = ⊥ := Sol76.center_eq_bot_of_simple_nonab hnF
+  have hZF : center F = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnF
   obtain ⟨-, T, hT, -, hTC, -⟩ := hKm
   have hKp : IsPComponent 2 K := isPComponent_subgroupOf_top_iff'.mp hK2.2
   obtain ⟨hsub, -, hq⟩ :=
@@ -31,12 +33,12 @@ theorem not_isSolomonMember_of_top (hsF : IsSimpleGroup (GeneralizedFitting.subg
   have hKq : IsQuasisimple ↥K := LocalCores.isQuasisimple_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hOK).trans QuotientGroup.quotientBot) hq
   have hKcomp : CFSG.Open.IsComponentOf K ⊤ :=
-    ⟨le_top, Sol76.open_isSubnormal_top hsub, Group.isPerfect_def.mp hKq.1, hKq.2.1⟩
+    ⟨le_top, ClassicalInvolution.Q3.TL4.isSubnormal_open hsub, Group.isPerfect_def.mp hKq.1, hKq.2.1⟩
   have hKF : K ≤ F := (Layer.component_le hKcomp).trans le_sup_right
   have hFq : IsQuasisimple ↥F := (LocalCores.isQuasisimple_of_isSimpleGroup hnF).1
   have hKne : K ≠ ⊥ := Sol78.ne_bot_of_isPComponent' hKp
   have hKeq : K = F := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hFq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hFq
         (hsub.subgroupOf (K := F)) with h | h
     · refine le_antisymm hKF fun x hx => ?_
       have : (⟨x, hx⟩ : F) ∈ K.subgroupOf F := by rw [h]; trivial

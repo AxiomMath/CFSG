@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Transfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25D44
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.D44Centre
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Split
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -100,8 +102,8 @@ theorem le_twoLocalRank_of_central {p : ℕ} (hp : p.Prime) {K C : Subgroup X}
   obtain ⟨P, hP, hP2, hrk⟩ := exists_twoLocal_of_le hp.one_lt hn h
   obtain ⟨E, hEN, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt
     (Subgroup.normalizer (P : Set ↥K))
-  obtain ⟨c, hc⟩ := i271_exists_card_eq hp hC
-  have hcr : CFSG.Open.pRank p C = c := i271_pRank_eq hp hC hc
+  obtain ⟨c, hc⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hC
+  have hcr : CFSG.Open.pRank p C = c := LocalBalance.pRank_eq_of_card hp hC hc
   set P' : Subgroup X := P.map K.subtype with hP'
   set E' : Subgroup X := E.map K.subtype with hE'
   have hE'K : E' ≤ K := Subgroup.map_subtype_le E
@@ -145,7 +147,7 @@ theorem le_twoLocalRank_of_central {p : ℕ} (hp : p.Prime) {K C : Subgroup X}
       have e1 : Commute x u := hcomm x hx u hu
       rw [e1.mul_pow, hxp, hup, one_mul]
   have hTcard : Nat.card ↥(E' ⊔ C) = p ^ (CFSG.Open.pRank p (Subgroup.normalizer (P : Set ↥K)) + c) := by
-    rw [i224_card_sup hcomm hdisj, hE'card, hc, pow_add]
+    rw [card_sup_of_comm hcomm hdisj, hE'card, hc, pow_add]
   have hTN : E' ⊔ C ≤ Subgroup.normalizer (P' : Set X) := by
     refine sup_le ?_ ?_
     · rintro _ ⟨e, he, rfl⟩
@@ -202,10 +204,10 @@ theorem false_of_d44_outer
   have hA : Nat.card (actK hBN).range ≤ 3 ^ 3 :=
     hD ↥K hq hOK hQ _ (isElemAbelian_range_actK hBel hBN)
       fun hle => hout (inducesInnerIn_of_range_le hBN hle)
-  obtain ⟨m, hm⟩ := i271_exists_card_eq Nat.prime_three hBel
-  obtain ⟨c, hc⟩ := i271_exists_card_eq Nat.prime_three hCel
-  have hmr := i271_pRank_eq Nat.prime_three hBel hm
-  have hcr := i271_pRank_eq Nat.prime_three hCel hc
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hBel
+  obtain ⟨c, hc⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hCel
+  have hmr := LocalBalance.pRank_eq_of_card Nat.prime_three hBel hm
+  have hcr := LocalBalance.pRank_eq_of_card Nat.prime_three hCel hc
   have hcard := card_range_actK hBN
   rw [hm, ← hC, hc] at hcard
   have hle : 3 ^ m ≤ 3 ^ (c + 3) := by

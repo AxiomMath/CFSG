@@ -222,12 +222,6 @@ theorem xorClosed_layerW (E : Subgroup Dfull) : XorClosed (layerW E) := by
     refine ⟨Nat.xor_lt_two_pow ha10 hb10, ⟨g * h, E.mul_mem hgE hhE, ?_⟩⟩
     rw [map_mul, hg, hh, ← ofAdd_add, ← bvec_xor]
 
-private theorem tVec_one_eq_zero : tVec (1 : Dfull) = 0 := by
-  unfold tVec
-  rw [dite_eq_left T9.one_mem]
-  have h : (⟨(1 : Dfull), T9.one_mem⟩ : T9) = 1 := rfl
-  rw [h, map_one, toAdd_one]
-
 theorem qN_eq_zero_of_mem_layerD {E : Subgroup Dfull} (hE : IsElemAbelian 2 E) :
     ∀ x ∈ layerD E, MonsterB.P0Rank.qN p0Data.beta x = 0 := by
   intro σ hσ
@@ -236,7 +230,7 @@ theorem qN_eq_zero_of_mem_layerD {E : Subgroup Dfull} (hE : IsElemAbelian 2 E) :
   have hsq : (x : Dfull) ^ 2 = 1 := hE.2 _ hxE
   have hmem : (x : Dfull) ^ 2 ∈ T9 := by rw [hsq]; exact T9.one_mem
   have hq : tVec ((x : Dfull) ^ 2) = lQuad (sCoord x).toAdd := tVec_sq x
-  rw [hsq, tVec_one_eq_zero, hx, toAdd_ofAdd] at hq
+  rw [hsq, tVec_one, hx, toAdd_ofAdd] at hq
   have hq0 : lQuad (bvec 16 σ) = 0 := hq.symm
   have hb : bvec 9 (MonsterB.P0Rank.qN p0Data.beta σ) = 0 := by
     rw [bvec_qN hσ16, hq0]
@@ -256,7 +250,7 @@ theorem betaN_eq_zero_of_mem_layerD {E : Subgroup Dfull} (hE : IsElemAbelian 2 E
     commutatorElement_eq_one_iff_mul_comm.2 hcomm
   have hb : bvec 9 (MonsterB.P0Rank.betaN p0Data.beta σ δ) = 0 := by
     have h := tVec_commutator x y
-    rw [hc, tVec_one_eq_zero, hx, hy, toAdd_ofAdd, toAdd_ofAdd] at h
+    rw [hc, tVec_one, hx, hy, toAdd_ofAdd, toAdd_ofAdd] at h
     rw [bvec_betaN hσ16 hδ16]
     exact h.symm
   have hz : bvec 9 (0 : ℕ) = 0 := bvec_zero 9

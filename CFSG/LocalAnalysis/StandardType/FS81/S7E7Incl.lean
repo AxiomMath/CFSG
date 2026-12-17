@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -29,7 +30,7 @@ section E7Model
 @[expose] noncomputable def zmodTwoEquivGalois : ZMod 2 ≃+* GaloisField 2 1 :=
   letI := Fintype.ofFinite (GaloisField 2 1)
   FiniteField.ringEquivOfCardEq (by
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, natCard_galoisField_two_one])
+    rw [ZMod.card, ← Nat.card_eq_fintype_card, card_galoisField_two_one])
 
 @[expose] noncomputable def e7Incl : ↥(adjointGroup .E7 (ZMod 2)) →* ↥(adjointGroup .E8 GF₂) :=
   (E8Pilot.e7Levi GF₂).subtype.comp

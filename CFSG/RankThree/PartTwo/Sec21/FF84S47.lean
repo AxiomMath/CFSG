@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S47Model
 public import CFSG.RankThree.PartTwo.Sec21.FF84S47Transport
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4UData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,36 +21,13 @@ open CFSG.RankThree.PartTwo.Sec21.FF84.S3 (P8 A8s)
 variable {G : Type} [Group G] [Finite G] {b : G} {L B K : Subgroup G} {b₁ b₂ : G}
 
 omit [Finite G] in
-private theorem mem_sup_of_comm' {Z T : Subgroup G} (hc : ∀ z ∈ Z, ∀ t ∈ T, z * t = t * z) {x : G}
-    (hx : x ∈ Z ⊔ T) : ∃ z ∈ Z, ∃ t ∈ T, z * t = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ z ∈ Z, ∃ t ∈ T, z * t = x}
-      mul_mem' := by
-        rintro _ _ ⟨z, hz, t, ht, rfl⟩ ⟨z', hz', t', ht', rfl⟩
-        refine ⟨z * z', mul_mem hz hz', t * t', mul_mem ht ht', ?_⟩
-        have : t * z' = z' * t := (hc z' hz' t ht).symm
-        calc z * z' * (t * t') = z * (z' * t) * t' := by group
-          _ = z * (t * z') * t' := by rw [this]
-          _ = z * t * (z' * t') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨z, hz, t, ht, rfl⟩
-        refine ⟨z⁻¹, inv_mem hz, t⁻¹, inv_mem ht, ?_⟩
-        have : t⁻¹ * z⁻¹ = z⁻¹ * t⁻¹ := by
-          rw [← mul_inv_rev, ← mul_inv_rev, (hc z hz t ht)]
-        rw [mul_inv_rev, this] }
-  have : Z ⊔ T ≤ S := sup_le (fun z hz => ⟨z, hz, 1, one_mem _, by simp⟩)
-    (fun t ht => ⟨1, one_mem _, t, ht, by simp⟩)
-  exact this hx
-
-omit [Finite G] in
 theorem zpow_comm_of_mem_cen {t : G} (ht : t ∈ Cen b) (i : ℤ) : b ^ i * t = t * b ^ i :=
   (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.1 ht).symm i).eq
 
 theorem cen_decomp (h : FF84Post b L B K b₁ b₂) {v : G} (hv : v ∈ Cen b) :
     ∃ i : ℤ, ∃ l ∈ L, b ^ i * l = v := by
   rw [← h.cb] at hv
-  obtain ⟨z, hz, l, hl, rfl⟩ := mem_sup_of_comm' (fun z hz t ht => by
+  obtain ⟨z, hz, l, hl, rfl⟩ := exists_mul_of_mem_sup' (fun z hz t ht => by
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact zpow_comm_of_mem_cen (h.sec.hyp.hLC ht) i) hv
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz

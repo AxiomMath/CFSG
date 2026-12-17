@@ -73,7 +73,7 @@ theorem TH_eq_T_final (cfg : NAConfig G K R T g) (h5 : CaseII5 K R T H)
     (hnc : ¬ IsCommSubgroup H) : TH H g = T := by
   have cfgH' := cfgH cfg h5 hHM hnc
   have hTHT := TH_le_T cfg h5 hHM
-  have hTHel : IsElemAbelian 2 (TH H g) := isElemAbelian_mono h5.elem_T hTHT
+  have hTHel : IsElemAbelian 2 (TH H g) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le h5.elem_T hTHT
   obtain ⟨-, -, hb3, -, -⟩ := cfgH'.basic
   rcases cfgH'.card_dichotomy hTHel with hd | hd
   · have hrelmul := Subgroup.relIndex_mul_card

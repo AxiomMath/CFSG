@@ -17,7 +17,7 @@ variable {p f : ℕ} [Fact p.Prime]
 section Points
 
 theorem two_ne_zero_te6 (hp2 : p ≠ 2) : (2 : GaloisField p (2 * f)) ≠ 0 :=
-  two_ne_zero_of_charP_ne_two (K := GaloisField p (2 * f)) (p := p) hp2
+  RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField p (2 * f)) (p := p) hp2
 
 variable (p f) in
 @[expose] noncomputable def te6Node :

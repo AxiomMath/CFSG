@@ -171,7 +171,7 @@ theorem card_automizer_symplectic_eq_original_image
   have hZ : Subgroup.center R = ⊥ :=
     CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (by omega)
   have hconj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hf : Function.Injective f := hconj.comp (symplectic_proj_injective_of_card_two hK r)
   have hcard : Nat.card (ggAutomizer
       (((J.subgroupOf L).map (ggQuotHom θ)).map (MulAut.conj : R →* MulAut R))

@@ -113,7 +113,7 @@ theorem TypeRFam.le_centralizer (h : TypeRFam r Λ) {L : Subgroup G} (hL : L ∈
       exact absurd hw2 (by norm_num)
     · exact h1
   rw [← hw]
-  exact isSubnormal_le hsub
+  exact IsSubnormal.le hsub
 
 omit [Finite G] in
 theorem TypeRFam.mk_mem_normalizer (h : TypeRFam r Λ) (hN : Odd (Nat.card N)) {L : Subgroup G}
@@ -141,32 +141,6 @@ noncomputable def sylowMapEquiv (hN : Odd (Nat.card N)) {L P : Subgroup G} (hP :
     ↥P ≃* ↥(P.map (QuotientGroup.mk' N)) :=
   AscQuot.quotRestrictEquiv
     (AscQuot.inf_eq_bot_of_isPGroup_of_odd N hP.2.1 hP.1 (odd_natCard_inf hN L))
-
-theorem twoGroup_map (hN : Odd (Nat.card N)) {L : Subgroup G}
-    (h2 : IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L)) :
-    IsPGroup 2 (↥(L.map (QuotientGroup.mk' N)) ⧸
-      classicalInvolutionOddCore ↥(L.map (QuotientGroup.mk' N))) := by
-  intro gb
-  obtain ⟨xb, rfl⟩ := QuotientGroup.mk_surjective gb
-  obtain ⟨l, hl, hlx⟩ := xb.2
-  obtain ⟨k, hk⟩ := h2 (QuotientGroup.mk (⟨l, hl⟩ : ↥L))
-  refine ⟨k, ?_⟩
-  have h1 : (⟨l, hl⟩ : ↥L) ^ 2 ^ k ∈ classicalInvolutionOddCore ↥L := by
-    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
-    exact hk
-  have h2' : l ^ 2 ^ k ∈ oddCoreOf L :=
-    mem_oddCoreOf_iff.mpr ⟨L.pow_mem hl _, by simpa using h1⟩
-  have h3 : QuotientGroup.mk' N (l ^ 2 ^ k) ∈ oddCoreOf (L.map (QuotientGroup.mk' N)) := by
-    rw [oddCoreOf_map_mk_of_odd (odd_natCard_inf hN L)]
-    exact Subgroup.mem_map_of_mem _ h2'
-  obtain ⟨hmem, h4⟩ := mem_oddCoreOf_iff.mp h3
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-  have e : xb ^ 2 ^ k = ⟨QuotientGroup.mk' N (l ^ 2 ^ k), hmem⟩ := by
-    apply Subtype.ext
-    rw [Subgroup.coe_pow, ← hlx]
-    exact (map_pow (QuotientGroup.mk' N) l (2 ^ k)).symm
-  rw [e]
-  exact h4
 
 end Members
 

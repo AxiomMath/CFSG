@@ -12,16 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem factorization_two_eq_of_odd {N k m : ℕ} (h : N = 2 ^ k * m) (hm : Odd m) :
-    N.factorization 2 = k := by
-  have hm0 : m ≠ 0 := hm.pos.ne'
-  have hodd : ¬ 2 ∣ m := by
-    intro h2
-    exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h2)
-  rw [h, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
-
 section RootImage
 
 variable {Y Y' : Type*} [Group Y] [Group Y']
@@ -172,15 +162,15 @@ theorem exists_noncommuting_cls (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz
     intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    have := CFSG.Timmesfeld.commute_of_mem_closure (S := {w | w ∈ CFSG.Timmesfeld.CorB.cls z ∧
-      w ∈ Q}) (S' := {w | w ∈ CFSG.Timmesfeld.CorB.cls z ∧ w ∈ Q})
+    have := ComponentClassification.CatLeafProof.commute_of_mem_closure (S := {w | w ∈ CFSG.Timmesfeld.CorB.cls z ∧
+      w ∈ Q}) (T := {w | w ∈ CFSG.Timmesfeld.CorB.cls z ∧ w ∈ Q})
       (fun d hd e he => hno d hd.1 e he.1 hd.2 he.2) (hQgen hv) (hQgen hu)
     exact this.eq
   rw [H.centralizer_Q] at hQc
   have hBQ : B ≤ Q := hc.le
   have hBZ : B ≤ Z := hBQ.trans hQc
   obtain ⟨g, hg⟩ := hc.conj
-  have hcard : Nat.card Z ≤ Nat.card B := by rw [hg, card_conjSubgroup]
+  have hcard : Nat.card Z ≤ Nat.card B := by rw [hg, Stroth80.natCard_conjSubgroup]
   exact hc.ne (Subgroup.eq_of_le_of_card_ge hBZ hcard)
 
 theorem exists_orderOf_mul_eq_four (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 : z ≠ 1) :

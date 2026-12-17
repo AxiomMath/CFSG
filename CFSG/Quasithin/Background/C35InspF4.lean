@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C35InspF4A
 public import CFSG.Quasithin.Background.C35InspBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 
@@ -14,8 +16,7 @@ open CFSG.Open CFSG.QuasithinUnique Matrix CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
   CFSG.LieType.Ree.LargeReeInvolution CFSG.QuasithinUnique.Vol2Native.A312L
   CFSG.QuasithinUnique.Setup.X6
-open CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4 (rad_le_parabolic parabolic_le_normalizer_rad
-  isPGroup_rad)
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4 (rad_le_parabolic isPGroup_rad)
 open scoped commutatorElement
 
 theorem f4_holds_base :
@@ -43,7 +44,7 @@ theorem f4_holds_base :
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem F4.tag).length
   obtain ⟨PU, hPU⟩ := (large_Ree_Sylow_opposition F4 a F w₀ hw₀).1
   have hU₀ : IsSylowTwoOf ((F4.reeFixedPosUnipotent F a).subgroupOf C) ⊤ :=
-    hPU ▸ isSylowTwoOf_top_of_sylow PU
+    hPU ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow PU
   obtain ⟨g, hNY, hne, hns⟩ := hD.exists_conj_normalizer φ hφker.le hφs hU₀
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp φ with hθ
   have hθker : θ.ker = Subgroup.center ↥K := by
@@ -168,7 +169,7 @@ theorem f4_holds_base :
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hD.V_elem.2 x x.2)⟩
   have hVQ : ∀ v (hv : v ∈ V), θ' ⟨v, hVK hv⟩ ∈ F4.reeFixedOrbitComplementUnipotent F a j := by
     intro v hv
-    have h := img_le_pCoreOf θ' hD.V_le (le_normalizer_of_comm hD.V_comm) hV2 hVK
+    have h := img_le_pCoreOf θ' hD.V_le (le_normalizer_of_commutator_eq1521 hD.V_comm) hV2 hVK
       ⟨⟨v, hVK hv⟩, Subgroup.mem_subgroupOf.2 hv, rfl⟩
     rw [hMa, pCoreOf_perfectCore_f4 ha hcard j] at h
     exact h
@@ -178,7 +179,7 @@ theorem f4_holds_base :
   have hQn : img θ' M₀ ≤ Subgroup.normalizer
       (F4.reeFixedOrbitComplementUnipotent F a j : Set (ModGL F4.tag F)) := by
     rw [hMa]
-    exact (perfectCore_le (F4.reeLocalParabolic F a j)).trans (parabolic_le_normalizer_rad j)
+    exact (perfectCore_le (F4.reeLocalParabolic F a j)).trans (LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement j)
   have hVC : ∀ v (hv : v ∈ V), θ' ⟨v, hVK hv⟩ ∈ Subgroup.centralizer
       (F4.reeFixedOrbitComplementUnipotent F a j : Set (ModGL F4.tag F)) := by
     intro v hv
@@ -306,7 +307,7 @@ theorem f4_holds_base :
             Multiplicative.ofAdd (c u) * Multiplicative.ofAdd (c v)
           rw [hcmul]
           rfl }
-    have hMV := le_normalizer_of_comm hD.V_comm
+    have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
     have hVZ : ¬ V ≤ V ⊓ centerOf K := fun h => hVZ' fun v hv => (h hv).2
     have hβker : β.ker = (V ⊓ centerOf K).subgroupOf V := by
       ext v

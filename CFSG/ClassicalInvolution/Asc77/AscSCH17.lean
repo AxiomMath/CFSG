@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscSCH16
 public import CFSG.RankThree.CentralLift.DefiningTools
 public import CFSG.ClassicalInvolution.Asc77.AscSCH06
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -195,7 +196,7 @@ theorem ker_eq_bot_of_monomial_torus (m : Kˣ) (H : Subgroup (GL (Fin 4) K)) [Fi
   have hT : torusM m ≤ H := (torusM_le_closure m).trans hclos
   have hcc : (⟨cyc4GL, hc⟩ : H) ∈ Subgroup.normalizer (((torusM m).subgroupOf H : Subgroup H) :
       Set H) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     exact cyc4_conj_mem_torusM m hx
   refine ker_eq_bot_of_torus_three_le (by norm_num) π hπ hC hCp ⟨torY₁ m, hY₁⟩ ⟨torY₂ m, hY₂⟩
     ⟨torY₃ m, hY₃⟩ ⟨cyc4GL, hc⟩ ⟨w01GL, h01⟩ (Subtype.ext (torY₁_comm_torY₂ m))
@@ -241,7 +242,7 @@ theorem ker_eq_bot_of_monomial_torus (m : Kˣ) (H : Subgroup (GL (Fin 4) K)) [Fi
     have hcardT : Nat.card ((torusM m).subgroupOf H) = orderOf m ^ 3 := by
       rw [← card_torusM m]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT).toEquiv
-    rw [hcardT, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at h1
+    rw [hcardT, Nat.factorization_pow, smul_apply, smul_eq_mul] at h1
     omega
 
 end Main

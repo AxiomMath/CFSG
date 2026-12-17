@@ -5,6 +5,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.GLTheoremB.Defs
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,19 +16,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem eq_one_of_isPerfect_of_isSolvable {A M : Type*} [Group A] [Group M]
-    [Group.IsPerfect A] [Group.IsSolvable M] (φ : A →* M) : φ = 1 := by
-  have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-  have : Group.IsSolvable φ.range :=
-    Group.isSolvable_of_isSolvable_injective (f := φ.range.subtype) φ.range.subtype_injective
-  have hsub : Subsingleton φ.range := by
-    by_contra hnt
-    rw [not_subsingleton_iff_nontrivial] at hnt
-    exact Group.IsPerfect.not_isSolvable φ.range ‹_›
-  ext h
-  have : (⟨φ h, h, rfl⟩ : φ.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val this
 
 omit [Finite G] in
 theorem isEmpty_mulEquiv_quaternionGroup {W H : Subgroup G}
@@ -40,7 +29,7 @@ theorem isEmpty_mulEquiv_quaternionGroup {W H : Subgroup G}
   have : Group.IsSolvable (MulAut W) :=
     Group.isSolvable_of_isSolvable_injective (f := (MulAut.congr e).toMonoidHom)
       (MulAut.congr e).injective
-  have hφ := eq_one_of_isPerfect_of_isSolvable
+  have hφ := hom_eq_one
     ((Subgroup.normalizerMonoidHom (H := W)).comp (Subgroup.inclusion hHW))
   have hcomm : ∀ h ∈ H, ∀ w ∈ W, h * w = w * h := by
     intro h hh w hw

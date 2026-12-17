@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ClassCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem le_or_le_of_forall_mem_or {H X Y : Subgroup G} (h : ∀ a ∈ H, a ∈ X ∨ a ∈ Y) :
-    H ≤ X ∨ H ≤ Y := by
-  by_contra hne
-  rw [not_or] at hne
-  obtain ⟨a, haH, haX⟩ := IsConcreteLE.not_le_iff_exists.1 hne.1
-  obtain ⟨b, hbH, hbY⟩ := IsConcreteLE.not_le_iff_exists.1 hne.2
-  have haY : a ∈ Y := (h a haH).resolve_left haX
-  have hbX : b ∈ X := (h b hbH).resolve_right hbY
-  rcases h (a * b) (H.mul_mem haH hbH) with hab | hab
-  · exact haX (by simpa using X.mul_mem hab (X.inv_mem hbX))
-  · exact hbY (by simpa using Y.mul_mem (Y.inv_mem haY) hab)
 
 theorem exists_ne_one_commute_of_mem_normalizer {p : ℕ} [Fact p.Prime] [Finite G]
     {X : Subgroup G} (hX : IsPGroup p X) (hX1 : X ≠ ⊥) {g : G}
@@ -48,22 +38,6 @@ theorem exists_ne_one_commute_of_mem_normalizer {p : ℕ} [Fact p.Prime] [Finite
   have h2 : g * (b : G) * g⁻¹ = b := congrArg Subtype.val this
   calc g * (b : G) = g * b * g⁻¹ * g := by group
     _ = b * g := by rw [h2]
-
-theorem mem_normalizer_of_conj_le [Finite G] {X : Subgroup G} {g : G}
-    (h : ∀ c ∈ X, g * c * g⁻¹ ∈ X) : g ∈ normalizer (X : Set G) := by
-  let f : X → X := fun c => ⟨g * c * g⁻¹, h c c.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hs := Finite.surjective_of_injective hf
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => h c hc, fun hc => ?_⟩
-  obtain ⟨d, hd⟩ := hs ⟨g * c * g⁻¹, hc⟩
-  have := congrArg Subtype.val hd
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  exact this ▸ d.2
 
 theorem mem_zpowers_sq_of_isPGroup {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) [Finite G] {g : G}
     (hg : IsPGroup p (zpowers g)) : g ∈ zpowers (g ^ 2) := by
@@ -104,7 +78,7 @@ theorem conj_mem_left_of_two_factors (hp : p ≠ 2) (hX1 : X ≠ ⊥) (hXY : X �
   have hsplit : ∀ h : G, h ∈ normalizer (V : Set G) → ∀ H : Subgroup G, (H = X ∨ H = Y) →
       (∀ c ∈ H, h * c * h⁻¹ ∈ X) ∨ (∀ c ∈ H, h * c * h⁻¹ ∈ Y) := by
     intro h hhN H hH
-    have := le_or_le_of_forall_mem_or (H := H.map (MulAut.conj h).toMonoidHom) (X := X) (Y := Y)
+    have := le_or_le_of_forall_mem_or (K := H.map (MulAut.conj h).toMonoidHom) (A := X) (B := Y)
       (by
         rintro _ ⟨c, hc, rfl⟩
         exact hor h hhN c (hH.elim (fun e => Or.inl (e ▸ hc)) (fun e => Or.inr (e ▸ hc))))
@@ -117,7 +91,7 @@ theorem conj_mem_left_of_two_factors (hp : p ≠ 2) (hX1 : X ≠ ⊥) (hXY : X �
   have hginv : g⁻¹ ∈ normalizer (V : Set G) := inv_mem hgN
   rcases hsplit g hgN Y (Or.inr rfl) with hYX | hYY
   · have hg2 : g ^ 2 ∈ normalizer (X : Set G) := by
-      apply mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall
       intro c hc
       have := hYX _ (hXY' c hc)
       simpa [pow_two, mul_assoc] using this
@@ -180,9 +154,9 @@ theorem eq_of_isPGroup_of_two_factors {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) [F
       · rw [(hVab _ (hYV ha) _ (hXV hb)).eq]
         exact hconj g' c hc.symm hc1 b hb hb1 a ha ha1
     obtain ⟨a, ha, ha1, hga⟩ :=
-      exists_ne_one_commute_of_mem_normalizer hXp hX1 (mem_normalizer_of_conj_le hX) hg
+      exists_ne_one_commute_of_mem_normalizer hXp hX1 (mem_normalizer_of_forall hX) hg
     obtain ⟨b, hb, hb1, hgb⟩ :=
-      exists_ne_one_commute_of_mem_normalizer hYp hY1 (mem_normalizer_of_conj_le hY) hg
+      exists_ne_one_commute_of_mem_normalizer hYp hY1 (mem_normalizer_of_forall hY) hg
     exact ⟨a * b, ⟨a, ha, ha1, b, hb, hb1, rfl⟩, hga.mul_right hgb⟩
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus

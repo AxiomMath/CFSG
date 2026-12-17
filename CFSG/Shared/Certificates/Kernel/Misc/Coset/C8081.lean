@@ -1,0 +1,23 @@
+module
+
+public import CFSG.Quasithin.Recognition.CertU33PresInputs
+import Certificates.Kernel.Misc.Coset.C8081
+
+namespace CertificateChecks.KernelMiscCoset.C8081
+open CFSG.CosetTable
+open CFSG.KC.MiscCoset
+open CFSG.Quasithin
+
+public theorem card_le : Finite (PG 5 u33PresRels) ∧ Nat.card (PG 5 u33PresRels) ≤ 6048 := by
+  have hb := CFSG.KBRoute.XU33b.t1
+  unfold CFSG.KBRoute.XU33b.T1.ok at hb
+  obtain ⟨f1, c1⟩ := card_le_of_tableOk u33PresRelsA relsB_eq hb (by decide)
+    CFSG.KBRoute.XU33b.top rfl
+  have ha := CFSG.KBRoute.XU33a.t1
+  unfold CFSG.KBRoute.XU33a.T1.ok at ha
+  obtain ⟨hfi, hidx⟩ := genSub_index_le_of_tableOk u33PresRels relsA_eq ha (by norm_num)
+    CFSG.KBRoute.XU33a.top _ wordsA_eq
+  obtain ⟨f0, c0⟩ := card_le_of_genSub_index u33PresRels (subsetOf 5 [0, 1, 2, 3]) hfi hidx
+  exact ⟨f0, (c0.trans (Nat.mul_le_mul_left 63 c1)).trans (by norm_num)⟩
+
+end CertificateChecks.KernelMiscCoset.C8081

@@ -15,12 +15,6 @@ section Basic
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
-theorem card_Z (cx : Ctx15350 T Mc M V₁ V₂ t) : Nat.card (quasithinOmegaOneCenter T) = 2 :=
-  cx.hF.card_V₁
-
-theorem Z_le_U (cx : Ctx15350 T Mc M V₁ V₂ t) : quasithinOmegaOneCenter T ≤ UH153 T M V₁ Mc :=
-  (S153E.Z_le_ZS cx).trans (S153E.ZS_le_U cx)
-
 theorem Z_central (cx : Ctx15350 T Mc M V₁ V₂ t) {h z : G} (hh : h ∈ Mc)
     (hz : z ∈ quasithinOmegaOneCenter T) : h * z = z * h := by
   have := Subgroup.mem_centralizer_iff.mp (cx.hF.H_le_centralizer hh) z hz

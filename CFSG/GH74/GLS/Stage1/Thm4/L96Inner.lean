@@ -15,19 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {Lh : Type} [Group Lh] {z t : G} {S K : Subgroup G}
 
-theorem t_ne_z (h : Ctx98 G Lh z t S K) : t ≠ z := by
-  intro htz
-  apply h.std.comm_nle
-  rw [Subgroup.commutator_le]
-  intro k hk y hy
-  have hkz : Commute k z := Subgroup.mem_centralizer_singleton_iff.1 (h.K_le hk)
-  rw [htz] at hy
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hk1 : ⁅k, z ^ j⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.2 ((hkz.zpow_right j).eq)
-  rw [hk1]
-  exact one_mem _
-
 theorem inner_case (h : Ctx98 G Lh z t S K) {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n ≤ 11)
     (hcov : IsDoubleCoverOfAlt Lh n) (A : Act h n)
     (hsign : Equiv.Perm.sign (A.ρ ⟨t, h.std.t_cen⟩) = 1) :
@@ -56,7 +43,7 @@ theorem inner_case (h : Ctx98 G Lh z t S K) {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n 
         exact this
       have hz := A.mem_zpowers_of_ker hρ (m := 1) ht2
       have : t = z := eq_of_mem_zpowers_of_orderOf_two h.z_ord hz h.std.t_ord
-      exact t_ne_z h this
+      exact Ctx98.t_ne_z h this
     have hct := A.cover.cycleType_of_orderOf_eq_two hn8 hn11 hord hnk
     refine ⟨(QuotientGroup.quotientMulEquivOfEq (A.ker_eq_center hcov).symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective A.π A.cover.surj), ?_⟩

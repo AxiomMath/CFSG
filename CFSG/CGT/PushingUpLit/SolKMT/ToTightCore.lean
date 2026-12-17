@@ -116,7 +116,7 @@ theorem solomonTimmesfeldTight_of_main_of_lemma25 (h25 : Asc76Lemma25)
             rw [hb] at hmem
             simpa using hmem
           · exact ht
-        exact Or.inr (Or.inl ⟨h1.1, Or.inl (hasDihedralSylowTwo_transfer
+        exact Or.inr (Or.inl ⟨h1.1, Or.inl (SolKAb.hasDihedralSylowTwo_transfer
           ((MulEquiv.subgroupCongr hnc).trans Subgroup.topEquiv) hD)⟩)
       · have hnc : Subgroup.normalClosure ({(gen : G) ^ 2} : Set G) = ⊤ := by
           have : (Subgroup.normalClosure ({(gen : G) ^ 2} : Set G)).Normal := Subgroup.normalClosure_normal
@@ -129,7 +129,7 @@ theorem solomonTimmesfeldTight_of_main_of_lemma25 (h25 : Asc76Lemma25)
             rw [hb] at hmem
             simpa using hmem
           · exact ht
-        exact Or.inr (Or.inl ⟨h1.1, Or.inr (hasSemidihedralSylowTwo_transfer
+        exact Or.inr (Or.inl ⟨h1.1, Or.inr (SolKAb.hasSemidihedralSylowTwo_transfer
           ((MulEquiv.subgroupCongr hnc).trans Subgroup.topEquiv) hSD)⟩)
     ·
       obtain ⟨hRO, hel⟩ := h2'

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiLayerKernel
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -36,7 +37,7 @@ theorem suzuki_opposite_pair_inner_root_restriction_rigidity
     apply φ.injective
     rw [hφ, hφ0]
     refine Sylow.ext ?_
-    rw [coe_smul_sylow', coe_smul_sylow', hPU, ← hβs]
+    rw [Glauberman.sylow_smul_subgroup_eq_map_conj, Glauberman.sylow_smul_subgroup_eq_map_conj, hPU, ← hβs]
     exact hβV
   have hso' : s • suzukiLine a K 0 0 = suzukiLine a K 0 0 := by
     have h := congrArg Subtype.val hso

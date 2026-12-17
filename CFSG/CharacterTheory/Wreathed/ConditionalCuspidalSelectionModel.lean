@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalPrincipalSeries
 public import CFSG.CharacterTheory.Wreathed.ConditionalCuspidalSelectionTrace
 public import CFSG.CharacterTheory.Wreathed.ConditionalCuspidalSelectionCount
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 
@@ -112,7 +113,7 @@ theorem cuspidalLabel_comp_mem_aboveFamily [Finite G]
     exact (congrArg _ (MulEquiv.apply_symm_apply Ψ h)).symm
   have hθW : (fun g => (basisH.representation l).character (Ψ g)) ∈ BlocksIrr W :=
     Semidihedral.Principal.comp_mem_blocksIrr Ψ.toMonoidHom Ψ.surjective
-      (CFSG.BlockBasics.basis_character_mem_irr basisH l)
+      (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basisH l)
   obtain ⟨hcomplete, -⟩ := semilinear_complete_family (hm := wreathModulus_pos n)
     (heven := wreathModulus_even hn) hSigma σ₀ hgen ζm ζd hζm hζd (hp.odd_of_ne_two hpodd)
     hdata.nonsquare hdata.sigma_odd

@@ -96,3 +96,19 @@ theorem gw_rhsW (h : agreeAll powEqs = true) (v : Array ℕ) :
 end Sound
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFive
+
+end
+
+namespace CertificateChecks.KernelKDenseP.MonFive
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+open CFSG.AGLEmbedding.Norton.MON5_7
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFive
+set_option maxRecDepth 100000
+
+public theorem powEqs_ok (hrel : agreeAll relEqs = true) : agreeAll powEqs = true := by
+  unfold relEqs at hrel
+  simp only [agreeAll, List.all_append, Bool.and_eq_true] at hrel ⊢
+  exact hrel.1.1
+
+end CertificateChecks.KernelKDenseP.MonFive

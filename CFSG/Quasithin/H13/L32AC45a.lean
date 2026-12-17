@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SA5Two
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddCentralCoverAtCenterPrimes
 public import CFSG.Quasithin.H13.L32ACSk11
 public import CFSG.Quasithin.H13.L32ACSk6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,16 +14,6 @@ namespace CFSG.Quasithin.H13.L32A.C
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 open scoped commutatorElement
-
-theorem alt3_comm {a b : Equiv.Perm (Fin 3)} (ha : a ∈ alternatingGroup (Fin 3))
-    (hb : b ∈ alternatingGroup (Fin 3)) : a * b = b * a := by
-  have h3 : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-    rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-    rfl
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := isCyclic_of_prime_card h3
-  exact congrArg Subtype.val ((IsCyclic.commGroup (α := alternatingGroup (Fin 3))).mul_comm
-    ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem isAlt_five_of_isPSL {X : Type} [Group X] [Finite X] (hperf : Group.IsPerfect X)
     (hodd : Odd (Nat.card (Subgroup.center X))) (h : IsPSL 2 2 2 (X ⧸ Subgroup.center X)) :

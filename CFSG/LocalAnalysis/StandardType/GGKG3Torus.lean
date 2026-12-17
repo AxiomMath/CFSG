@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKG3ExData
 public import CFSG.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -42,13 +43,6 @@ theorem k3Chi_injective {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 7) :
     rwa [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at h2
   exact ZMod.val_injective _ this
 
-private theorem kg3_prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι)
-    (f : ι → ℤ) : ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 private theorem kg3_zpow_eq_k3Chi {L : Type} [Field L] {ζ : Lˣ} (h7 : ζ ^ 7 = 1) (z : ℤ) :
     ζ ^ z = k3Chi ζ (z : ZMod 7) := by
   have h1 : (((z : ZMod 7).val : ℕ) : ℤ) = z % 7 := ZMod.val_intCast z
@@ -61,7 +55,7 @@ private theorem kg3_zpow_eq_k3Chi {L : Type} [Field L] {ζ : Lˣ} (h7 : ζ ^ 7 =
 theorem rootChar_k3Tor {L : Type} [Field L] {ζ : Lˣ} (h7 : ζ ^ 7 = 1) (y : Fin 6 → ZMod 7)
     (v : Fin Tag.E6.rank → ℤ) : rootChar (k3Tor ζ y) v = k3Chi ζ (k3Pair y v) := by
   have h1 : rootChar (k3Tor ζ y) v = ζ ^ (∑ i, (((y i).val : ℕ) : ℤ) * v i) := by
-    rw [rootChar, ← kg3_prod_zpow_eq_zpow_sum]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [k3Tor, ← zpow_natCast, ← zpow_mul]
   rw [h1, kg3_zpow_eq_k3Chi h7]

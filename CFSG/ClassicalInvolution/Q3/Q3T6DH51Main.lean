@@ -95,7 +95,7 @@ theorem res20_7Hyp51AtThree_proved (hD4 : D4InnerAlphaThree) : Res20_7Hyp51AtThr
       _ = g⁻¹ * (g * z) := by rw [hgz]
       _ = z := by group)
   have hB'ab : IsElemAbelian 2 (Subgroup.closure ({z, t', a} : Set G)) :=
-    isElemAbelian_closure_three hz2 ht'2 ha2 hzt' haz.symm hat'.symm
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht'2 ha2 hzt' haz.symm hat'.symm
   have hB : conjSub g (Subgroup.closure ({z, t, a} : Set G)) =
       Subgroup.closure ({z, t', a} : Set G) := by
     rw [conjSub_closure_triple, hgzg, hgag]

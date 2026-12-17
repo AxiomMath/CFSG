@@ -286,13 +286,6 @@ theorem stab_γ₁ (h₂ : G₂ ≤ G₀) : stab (γ₁ G₀ G₁ G₂) = G₂ :
     rw [QuotientGroup.eq, mul_one, inv_mem_iff, Subgroup.mem_subgroupOf]
     exact hx
 
-theorem mem_normalizer_of_conjSub_eq {g : G} {N : Subgroup G} (h : conjSub g N = N) :
-    g ∈ Subgroup.normalizer (N : Set G) :=
-  mem_normalizer_of_conj_le h.le (by
-    have := conjSub_conjSub_inv g N
-    rw [h] at this
-    exact this.le)
-
 @[expose] noncomputable def ballStab (n : ℕ) (γ : CosetGeom G₀ G₁ G₂) : Subgroup G :=
   ⨅ (δ : CosetGeom G₀ G₁ G₂) (_ : dist γ δ ≤ n), stab δ
 
@@ -333,7 +326,7 @@ theorem ballStab_normal (n : ℕ) (γ : CosetGeom G₀ G₁ G₂) :
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (ballStab_le_stab n γ)]
   intro x hx
   obtain ⟨h, hxγ⟩ := mem_stab.mp hx
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := ballStab_smul (⟨x, h⟩ : ↥G₀) n γ
   rw [hxγ] at this
   exact this.symm
@@ -683,5 +676,27 @@ theorem exists_ballStab_eq_bot {T : Subgroup G} (hyp : AmalgamHyp G₀ G₁ G₂
 end Finite
 
 end CosetGeom
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F112Crit.APrime
+open CFSG.Quasithin
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.F112Crit.APrime
+
+namespace CFSG.Quasithin
+variable {A : Type} [Group A]
+
+public theorem zl_mem_normalizer {K : Subgroup A} {s : A} (h : conjSub s K = K) :
+    s ∈ Subgroup.normalizer (K : Set A) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  have : s * x * s⁻¹ ∈ conjSub s K ↔ s⁻¹ * (s * x * s⁻¹) * s ∈ K := mem_conjSub
+  rw [h] at this
+  simpa [mul_assoc] using this.symm
 
 end CFSG.Quasithin

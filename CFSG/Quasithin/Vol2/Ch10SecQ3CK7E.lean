@@ -70,7 +70,7 @@ theorem card_quot_A7 (hY : IsAlt 7 Y ∨ IsHat Y ↥(alternatingGroup (Fin 7))) 
     obtain ⟨b', rfl⟩ := hπ b
     rw [MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top a'),
       MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top b')]
-  have hle := Ch11.SecA.le_center_of_normal_ne_top (isQuasisimple_A7 hY) hne
+  have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' (isQuasisimple_A7 hY) hne
   have hprod : Nat.card Q * Nat.card π.ker = Nat.card Y := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv]

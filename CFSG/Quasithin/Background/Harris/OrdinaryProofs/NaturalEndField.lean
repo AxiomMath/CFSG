@@ -101,7 +101,7 @@ lemma scalarHom_mem_endCommutant {Γ₀ : Subgroup (Matrix.GeneralLinearGroup ι
   rw [mem_endCommutant_iff]
   intro h hh
   refine LinearMap.ext fun v => ?_
-  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap]
   apply ψ.injective
   rw [hψ' h hh (scalarHom ψ a v), psi_scalarHom, psi_scalarHom, hψ' h hh v, Matrix.mulVec_smul]
 

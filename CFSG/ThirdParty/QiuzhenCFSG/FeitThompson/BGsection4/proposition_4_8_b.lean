@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.gorenstein_5_4_15
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.proposition_4_8_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.proposition_4_3_a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 namespace CFSG
 end CFSG
@@ -208,26 +211,6 @@ public theorem CFSG.nilpotencyClassLe_of_card_le_p_four
       _ = 3 := by norm_num
   exact (Subgroup.upperCentralSeries_eq_top_iff_nilpotencyClass_le (G := R) (n := 3)).2 hnil_cls
 
-public theorem CFSG.natCard_lt_of_subgroup_lt_local {G : Type*} [Group G] [Finite G]
-    {H K : Subgroup G} (hHK : H < K) :
-    Nat.card H < Nat.card K := by
-  let HK : Subgroup K := H.subgroupOf K
-  have hHK_card : Nat.card HK = Nat.card H := by
-    exact natCard_subgroupOf_eq H K hHK.1
-  have hHK_ne_top : HK ≠ ⊤ := by
-    intro htop
-    apply hHK.2
-    intro x hx
-    have hx_top : (⟨x, hx⟩ : K) ∈ (⊤ : Subgroup K) := by simp
-    have hx_HK : (⟨x, hx⟩ : K) ∈ HK := by simp [htop]
-    simpa [HK, Subgroup.mem_subgroupOf] using hx_HK
-  have hle : Nat.card HK ≤ Nat.card K := Subgroup.card_le_card_group (H := HK)
-  have hne : Nat.card HK ≠ Nat.card K := by
-    intro hEq
-    exact hHK_ne_top ((Subgroup.card_eq_iff_eq_top (H := HK)).1 hEq)
-  have hlt : Nat.card HK < Nat.card K := lt_of_le_of_ne hle hne
-  simpa [hHK_card] using hlt
-
 public theorem CFSG.coatom_normal_of_isPGroup_local {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] [Fact (IsPGroup p G)] {K : Subgroup G} (hK : IsCoatom K) :
     K.Normal := by
@@ -237,7 +220,7 @@ public theorem CFSG.coatom_normal_of_isPGroup_local {G : Type*} [Group G] [Finit
   exact Subgroup.NormalizerCondition.normal_of_coatom K hnc hK
 
 
-private theorem CFSG.omega₁_subgroup_map_le_global
+public theorem CFSG.omega₁_subgroup_map_le_global
     {G : Type*} [Group G] {p : ℕ} (H : Subgroup G) :
     (omega₁ (G := H) (p := p)).map H.subtype ≤ omega₁ (G := G) (p := p) := by
   rw [omega₁, omega, MonoidHom.map_closure]
@@ -359,7 +342,7 @@ private theorem CFSG.proposition_4_8_b_aux {G : Type u} [Group G] [Finite G] {p 
         by_contra hT_ne_top
         have hT_lt : T < ⊤ := lt_of_le_of_ne le_top hT_ne_top
         have hT_card_lt : Nat.card T < n := by
-          simpa [hcardH] using natCard_lt_of_subgroup_lt_local hT_lt
+          simpa [hcardH] using SignalizerFunctor.Helpers.subgroup_card_strict_mono hT_lt
         let : Fact (IsPGroup p T) := ⟨(Fact.out : IsPGroup p H).to_subgroup T⟩
         have hTgood :
             Monoid.exponent ↥(omega₁ (G := T) (p := p)) = 1 ∨
@@ -403,7 +386,7 @@ private theorem CFSG.proposition_4_8_b_aux {G : Type u} [Group G] [Finite G] {p 
         have hM_ne_top : M ≠ ⊤ := hM_coatom.1
         have hM_lt : M < ⊤ := lt_of_le_of_ne le_top hM_ne_top
         have hM_card_lt : Nat.card M < n := by
-          simpa [hcardH] using natCard_lt_of_subgroup_lt_local hM_lt
+          simpa [hcardH] using SignalizerFunctor.Helpers.subgroup_card_strict_mono hM_lt
         have hM_normal : M.Normal := coatom_normal_of_isPGroup_local (p := p) (K := M) hM_coatom
         let : M.Normal := hM_normal
         let : Fact (IsPGroup p M) := ⟨(Fact.out : IsPGroup p H).to_subgroup M⟩
@@ -446,7 +429,7 @@ private theorem CFSG.proposition_4_8_b_aux {G : Type u} [Group G] [Finite G] {p 
           · let : Fact (IsPGroup p ΩM) := ⟨hΩMp⟩
             calc
               Nat.card ΩH = Nat.card ΩM := hΩH_card_eq
-              _ ≤ p ^ 3 := proposition_4_8_a (R := ΩM) (p := p) hΩM_rank hp
+              _ ≤ p ^ 3 := CFSG.natCard_le_p_cubed_of_groupRank_le_two_and_exponent_p_local (R := ΩM) (p := p) hΩM_rank hp
         have hy_zpowers : y ∈ Subgroup.zpowers y := Subgroup.mem_zpowers y
         have hΩH_sup : ΩH ⊔ Subgroup.zpowers y = ⊤ := by
           apply top_unique
@@ -477,3 +460,26 @@ public theorem CFSG.proposition_4_8_b {R : Type*} [Group R] [Finite R] {p : ℕ}
 
 
 end Main
+
+namespace CFSG.Quasithin.F53Push
+variable {G : Type*} [Group G]
+
+public theorem relIndex_sup_eq_relIndex_inf_right [Finite G] {N H : Subgroup G}
+    (hH : H ≤ Subgroup.normalizer (N : Set G)) :
+    N.relIndex (N ⊔ H) = (N ⊓ H).relIndex H := by
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hH
+  have h1 := Subgroup.relIndex_mul_card (H := N) (K := N ⊔ H)
+  have h2 := Subgroup.relIndex_mul_card (H := N ⊓ H) (K := H)
+  rw [inf_of_le_left (le_sup_left : N ≤ N ⊔ H)] at h1
+  rw [inf_of_le_left (inf_le_right : N ⊓ H ≤ H)] at h2
+  have hpos : 0 < Nat.card N * Nat.card (N ⊓ H : Subgroup G) :=
+    Nat.mul_pos Nat.card_pos Nat.card_pos
+  refine Nat.eq_of_mul_eq_mul_left hpos ?_
+  calc Nat.card N * Nat.card (N ⊓ H : Subgroup G) * N.relIndex (N ⊔ H)
+      = Nat.card (N ⊓ H : Subgroup G) * (N.relIndex (N ⊔ H) * Nat.card N) := by ring
+    _ = Nat.card (N ⊓ H : Subgroup G) * Nat.card (N ⊔ H : Subgroup G) := by rw [h1]
+    _ = Nat.card N * Nat.card H := by rw [mul_comm, h]
+    _ = Nat.card N * Nat.card (N ⊓ H : Subgroup G) * (N ⊓ H).relIndex H := by
+        rw [← h2]; ring
+
+end CFSG.Quasithin.F53Push

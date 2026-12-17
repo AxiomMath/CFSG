@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.LocalAnalysis.StandardType.GGSixFusion
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 @[expose] public section
 
@@ -42,7 +45,7 @@ theorem card_eq_of_isSylowOf {k m : ℕ} (h : IsSylowOf p P H) (hH : Nat.card H 
   obtain ⟨Q, rfl⟩ := exists_sylow_of_isSylowOf h
   have hm0 : m ≠ 0 := fun h0 => hm (h0 ▸ dvd_zero p)
   rw [Subgroup.card_map_of_injective H.subtype_injective, Q.card_eq_multiplicity, hH,
-    Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0, Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0, add_apply,
     Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
@@ -65,19 +68,19 @@ theorem exists_conj_le_of_isSylowOf {A : Subgroup G} (h : IsSylowOf p P H) (hAH 
 theorem card_le_of_isSylowOf {A : Subgroup G} (h : IsSylowOf p P H) (hAH : A ≤ H)
     (hA : IsPGroup p A) : Nat.card A ≤ Nat.card P := by
   obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf h hAH hA
-  calc Nat.card A = Nat.card (conjBy c A) := (card_conjBy c A).symm
+  calc Nat.card A = Nat.card (conjBy c A) := (L41.card_conjBy c A).symm
     _ ≤ Nat.card P := Subgroup.card_le_of_le hc
 
 theorem exists_conj_eq_of_isSylowOf {P₂ : Subgroup G} (h : IsSylowOf p P H)
     (h₂ : IsSylowOf p P₂ H) : ∃ c ∈ H, conjBy c P = P₂ := by
   obtain ⟨c, hc, hle⟩ := exists_conj_le_of_isSylowOf h₂ h.1 h.2.1
   exact ⟨c, hc, Subgroup.eq_of_le_of_card_ge hle
-    (by rw [card_conjBy]; exact card_le_of_isSylowOf h h₂.1 h₂.2.1)⟩
+    (by rw [L41.card_conjBy]; exact card_le_of_isSylowOf h h₂.1 h₂.2.1)⟩
 
 theorem exists_sylow_top_of_isSylowOf (h : IsSylowOf p P H) (hN : Nor P ≤ H) :
     ∃ Q : Sylow p G, (Q : Subgroup G) = P := by
   obtain ⟨Q, rfl⟩ := exists_sylow_of_isSylowOf h
-  exact CFSG.StandardType.exists_sylow_eq_map_of_normalizer_le Q hN
+  exact exists_sylow_eq_map_of_normalizer_le Q hN
 
 theorem exists_conj_eq_of_sylow {S A : Subgroup G} (hS : ∃ Q : Sylow p G, (Q : Subgroup G) = S)
     (hA : IsPGroup p A) (hle : Nat.card S ≤ Nat.card A) : ∃ g : G, conjBy g S = A := by
@@ -89,48 +92,17 @@ theorem exists_conj_eq_of_sylow {S A : Subgroup G} (hS : ∃ Q : Sylow p G, (Q :
     rfl
   refine ⟨g, ?_⟩
   have h1 : A = (Q' : Subgroup G) :=
-    Subgroup.eq_of_le_of_card_ge hQ' (by rw [← hconj, card_conjBy]; exact hle)
+    Subgroup.eq_of_le_of_card_ge hQ' (by rw [← hconj, L41.card_conjBy]; exact hle)
   rw [h1, hconj]
 
 end Sylow
 
-theorem card_mul_le_card_sup {A B : Subgroup G} (h : A ⊓ B = ⊥) :
-    Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) := by
-  have hinj : Function.Injective (fun p : A × B => (⟨(p.1 : G) * p.2,
-      Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ :
-        ↥(A ⊔ B))) := by
-    rintro ⟨⟨a, ha⟩, ⟨c, hc⟩⟩ ⟨⟨a', ha'⟩, ⟨c', hc'⟩⟩ he
-    have he' : a * c = a' * c' := congrArg Subtype.val he
-    have h1 : a'⁻¹ * a ∈ A ⊓ B := by
-      refine ⟨A.mul_mem (A.inv_mem ha') ha, ?_⟩
-      have : a'⁻¹ * a = c' * c⁻¹ := by
-        calc a'⁻¹ * a = a'⁻¹ * (a * c) * c⁻¹ := by group
-          _ = a'⁻¹ * (a' * c') * c⁻¹ := by rw [he']
-          _ = c' * c⁻¹ := by group
-      rw [this]
-      exact B.mul_mem hc' (B.inv_mem hc)
-    rw [h, Subgroup.mem_bot] at h1
-    have ha1 : a = a' := by
-      have := congrArg (a' * ·) h1
-      simpa using this
-    subst ha1
-    have : c = c' := mul_left_cancel he'
-    subst this
-    rfl
-  calc Nat.card A * Nat.card B = Nat.card (A × B) := (Nat.card_prod A B).symm
-    _ ≤ Nat.card ↥(A ⊔ B) := Nat.card_le_card_of_injective _ hinj
-
 section Z4
-
-theorem z4_conjMem {G : Type} [Group G] {Z : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Z : Set G)) {z : G} (hz : z ∈ Z) :
-    g * z * g⁻¹ ∈ Z :=
-  (Subgroup.mem_normalizer_iff.mp hg z).1 hz
 
 def z4_conjZ {G : Type} [Group G] {Z : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (Z : Set G)) : Equiv.Perm Z where
-  toFun z := ⟨g * (z : G) * g⁻¹, z4_conjMem hg z.2⟩
-  invFun z := ⟨g⁻¹ * (z : G) * g⁻¹⁻¹, z4_conjMem (inv_mem hg) z.2⟩
+  toFun z := ⟨g * (z : G) * g⁻¹, conj_mem_of_normalizer hg z.2⟩
+  invFun z := ⟨g⁻¹ * (z : G) * g⁻¹⁻¹, conj_mem_of_normalizer (inv_mem hg) z.2⟩
   left_inv z := Subtype.ext (by simp [mul_assoc])
   right_inv z := Subtype.ext (by simp [mul_assoc])
 
@@ -201,18 +173,11 @@ theorem z4_card_ker_conjRho {G : Type} [Group G] {Z P : Subgroup G}
   rw [z4_ker_conjRho hPN]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
 
-theorem z4_natCard_nonOne {H : Type} [Group H] [Finite H] (hH : Nat.card H = 4) :
-    Nat.card {z : H // z ≠ 1} = 3 := by
-  classical
-  have h := Nat.card_congr (Equiv.optionSubtypeNe (1 : H))
-  rw [Finite.card_option, hH] at h
-  omega
-
 theorem card_le_two_mul_of_card_four {G : Type} [Group G] [Finite G] {Z P : Subgroup G}
     (hZ : Nat.card Z = 4) (hP : IsPGroup 2 P)
     (hPN : P ≤ Subgroup.normalizer (Z : Set G)) :
     Nat.card P ≤ 2 * Nat.card ↥(P ⊓ Subgroup.centralizer (Z : Set G)) := by
-  have hW : Nat.card {z : Z // z ≠ 1} = 3 := z4_natCard_nonOne hZ
+  have hW : Nat.card {z : Z // z ≠ 1} = 3 := four_card_ne_one hZ
   have hdvd6 : (z4_conjRho hPN).ker.index ∣ 6 := by
     rw [Subgroup.index_ker]
     have h1 := Subgroup.card_subgroup_dvd_card (z4_conjRho hPN).range

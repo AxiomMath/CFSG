@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.SteinbergCDSemidihedralSixteen
 public import CFSG.LieType.SteinbergBROddLinearThreeParabolic
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryThreeSylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,11 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 section Arith
 
 variable {q : ℕ}
-
-theorem two_le_ordProj_two {n : ℕ} (hn : n ≠ 0) (h2 : 2 ∣ n) : 2 ≤ ordProj[2] n := by
-  have h := (Nat.prime_two.pow_dvd_iff_dvd_ordProj (k := 1) hn).1 (by rwa [pow_one])
-  rw [pow_one] at h
-  exact Nat.le_of_dvd (Nat.ordProj_pos n 2) h
 
 theorem eight_le_ordProj_mul (hq : Odd q) (hq1 : 1 < q) :
     8 ≤ ordProj[2] (q - 1) * ordProj[2] (q + 1) := by
@@ -117,35 +114,20 @@ theorem ordProj_two_order_SL_three (hq : Odd q) (hq1 : 1 < q) :
   rw [e1, e2, Nat.ordProj_mul 2 (by positivity) (by positivity),
     Nat.ordProj_mul 2 (by positivity) (by positivity),
     Nat.ordProj_mul 2 hq0 (by positivity), Nat.ordProj_mul 2 hq0 (by positivity),
-    CFSG.LieType.Steinberg.ordProj_two_of_odd hodd1,
-    CFSG.LieType.Steinberg.ordProj_two_of_odd hodd2]
+    ordProj_two_of_odd hodd1,
+    ordProj_two_of_odd hodd2]
   ring
 
 end Arith
 
 variable {K : Type*} [Field K]
 
-theorem pow_three_eq_one_of_mem_scalars {A : SpecialLinearGroup (Fin 3) K}
-    (hA : A ∈ scalars 3 K) : A ^ 3 = 1 := by
-  obtain ⟨c, hc, hA⟩ := hA
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, hA, Matrix.SpecialLinearGroup.coe_one, ← map_pow,
-    ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
-
-theorem odd_card_of_pow_three {Z : Type*} [Group Z] [Finite Z] (hZ : ∀ z : Z, z ^ 3 = 1) :
-    Odd (Nat.card Z) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 Z := fun z => ⟨1, by rw [pow_one, hZ]⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hp
-  rw [hn]
-  exact Odd.pow (by decide)
-
 theorem ordProj_two_card_projectiveSL_three [Finite K] (hq : Odd (Nat.card K)) :
     ordProj[2] (Nat.card (projectiveSL 3 K)) =
       ordProj[2] (Nat.card K - 1) ^ 2 * ordProj[2] (Nat.card K + 1) := by
   have hq1 : 1 < Nat.card K := Finite.one_lt_card
   have hZ : Odd (Nat.card (scalars 3 K)) :=
-    odd_card_of_pow_three fun z => Subtype.ext (pow_three_eq_one_of_mem_scalars z.2)
+    QuasithinUnique.Setup.Family.odd_card_of_pow_three fun z => Subtype.ext (LocalAnalysis.SteinbergCD.scalars_pow_three z.2)
   rw [CFSG.LieType.Steinberg.ordProj_two_card_quotient_of_odd (scalars 3 K) hZ,
     CFSG.LieType.SteinbergBR.BlockPar.card_SL_three', ordProj_two_order_SL_three hq hq1]
 
@@ -260,7 +242,7 @@ theorem exists_semidihedral_projectiveSL_three [Finite K] (hK : Nat.card K % 8 =
     linear_combination -hs
   obtain ⟨ha, hb, hrel⟩ := sd_relations hx h2
   obtain ⟨ha', hb', hrel'⟩ := semidihedral_quotient (Z := scalars 3 K)
-    (fun z hz => pow_three_eq_one_of_mem_scalars hz) ha hb hrel
+    (fun z hz => LocalAnalysis.SteinbergCD.scalars_pow_three hz) ha hb hrel
   exact ⟨_, _, ha', hb', hrel'⟩
 
 theorem projectiveSL_three_two_part [Finite K] (hq : Odd (Nat.card K)) :

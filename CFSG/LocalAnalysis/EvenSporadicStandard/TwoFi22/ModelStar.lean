@@ -58,18 +58,6 @@ theorem star_conj_exists
   have := congrArg Subtype.val hc
   rwa [starAction_val] at this
 
-theorem c39_mem_star : c39 ∈ LocalClass D23 d := by
-  refine ⟨(isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩, fun h => ?_, c39_commute_d⟩
-  have h' : conjPt 39 = conjPt 0 := by rw [conjPt_zero]; exact h
-  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
-    (by norm_num)
-
-theorem c39_mem_star_d1 : c39 ∈ LocalClass D23 d1 := by
-  refine ⟨(isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩, fun h => ?_, c39_commute_d1⟩
-  have h' : conjPt 39 = conjPt 1 := h
-  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
-    (by norm_num)
-
 theorem exists_star_pair :
     ∃ x y : J, x ∈ LocalClass D23 d ∧ y ∈ LocalClass D23 d ∧ y ∈ LocalClass D23 x :=
   ⟨d1, c39, d1_mem_localClass, c39_mem_star, c39_mem_star_d1⟩

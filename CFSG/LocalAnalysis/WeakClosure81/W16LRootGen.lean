@@ -20,7 +20,7 @@ theorem IsPSUGp.exists_sylowCenter_sup_eq_top (hP : IsPSUGp P 3 n) {Q Q' : Sylow
   have : Finite (Sylow 2 P) :=
     Finite.of_injective (SetLike.coe : Sylow 2 P → Set P) SetLike.coe_injective
   have hn2 : 2 ≤ n := two_le_of_isPSUGp hP
-  have hq1 : 1 < 2 ^ n := one_lt_pow' (by norm_num) (by omega)
+  have hq1 : 1 < 2 ^ n := one_lt_pow (by norm_num) (by omega)
   have hlt : 2 ^ n + 1 < (2 ^ n) ^ 3 + 1 := by
     have h : 2 ^ n < (2 ^ n) ^ 3 := by
       calc 2 ^ n = (2 ^ n) ^ 1 := (pow_one _).symm

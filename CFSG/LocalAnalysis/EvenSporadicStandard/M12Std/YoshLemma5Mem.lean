@@ -37,7 +37,7 @@ theorem mem_Wsub_of_inWT {w : List (Fin 5 × Bool)} (h : inWT (tblW w) = true)
   have hσ : ∀ σ : Equiv.Perm (Fin 12), tblEq 14 (tblW w) (tbl14 σ) = true →
       ((wordVal w).2 : Equiv.Perm (Fin 12)) = σ := by
     intro σ hσ
-    have := (tblEq_iff_eq hrep (rep_tbl14 σ)).1 hσ
+    have := (KS.Tbl.tblEq_iff_eq hrep (rep_tbl14 σ)).1 hσ
     rw [hkap] at this
     exact extHom_injective this
   unfold inWT wTabs at h

@@ -27,7 +27,7 @@ theorem mc_cross (hK : IsComponentOf K ⊤) (hEc : ∀ a ∈ E, ∀ b ∈ E, a *
   obtain ⟨x, hxdef⟩ : ∃ x : Y, x = e₀⁻¹ * j := ⟨_, rfl⟩
   have hx : x ∈ E := by rw [hxdef]; exact E.mul_mem (E.inv_mem he₀) hj
   have hxj : GLBConj x (GLBConj e₀ K) = GLBConj j K := by
-    rw [mc_conj_conj, hxdef, mul_inv_cancel_left]
+    rw [LocalAnalysis.GLTheoremB.gLBConj_gLBConj, hxdef, mul_inv_cancel_left]
   have hxK : GLBConj x K ≠ K := by
     intro hc
     apply hne
@@ -47,7 +47,7 @@ theorem mc_cross (hK : IsComponentOf K ⊤) (hEc : ∀ a ∈ E, ∀ b ∈ E, a *
         ¬ (v * (u⁻¹ * (h⁻¹ * u * h)) = (u⁻¹ * (h⁻¹ * u * h)) * v) := by
       by_contra hcon
       push Not at hcon
-      have hcomm := mc_commute_of_perfect (mc_commutator_eq_of_qs hKj.2.2)
+      have hcomm := mc_commute_of_perfect (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hKj.2.2)
         (mc_normalizes hEc hj hh hhK) hcon
       exact hh1 (mc_faith_conj hEc hfaith hj h hh fun k hk => hcomm k hk)
     obtain ⟨u, hu, v, hv, hbad⟩ := hbad
@@ -61,13 +61,13 @@ theorem mc_cross (hK : IsComponentOf K ⊤) (hEc : ∀ a ∈ E, ∀ b ∈ E, a *
     have hxhK : GLBConj (x * h) K ≠ K := by
       intro hc
       have h1 : GLBConj h (GLBConj x K) = GLBConj h K := by
-        rw [mc_conj_conj, hc, hhK]
+        rw [LocalAnalysis.GLTheoremB.gLBConj_gLBConj, hc, hhK]
       exact hxK (mc_conj_inj h h1)
     have hhK₀ : GLBConj h (GLBConj e₀ K) = GLBConj e₀ K := (mc_conj_eq_iff hEc he₀ hh).2 hhK
     have eq1 : GLBConj (x * h) (GLBConj e₀ K) = GLBConj x (GLBConj e₀ K) := by
-      rw [← mc_conj_conj h x, mc_conj_comm hEc hh hx, hhK₀]
+      rw [← LocalAnalysis.GLTheoremB.gLBConj_gLBConj h x, mc_conj_comm hEc hh hx, hhK₀]
     have eq2 : GLBConj (x * h)⁻¹ (GLBConj e₀ K) = GLBConj x⁻¹ (GLBConj e₀ K) := by
-      rw [mul_inv_rev, ← mc_conj_conj x⁻¹ h⁻¹, mc_conj_inv_self hhK₀]
+      rw [mul_inv_rev, ← LocalAnalysis.GLTheoremB.gLBConj_gLBConj x⁻¹ h⁻¹, mc_conj_inv_self hhK₀]
     have ha₁ : x⁻¹ * k * x ∈ GLBConj x (GLBConj e₀ K) := mc_mem_conj hk
     have ha₂ : x * k * x⁻¹ ∈ GLBConj x⁻¹ (GLBConj e₀ K) := mc_mem_conj_inv hk
     have hb₁ : (x * h)⁻¹ * k * (x * h) ∈ GLBConj x (GLBConj e₀ K) := by
@@ -143,7 +143,7 @@ theorem mc_cross (hK : IsComponentOf K ⊤) (hEc : ∀ a ∈ E, ∀ b ∈ E, a *
       refine hH _ (E.mul_mem (E.inv_mem hg₂E) (E.inv_mem hx)) ?_
       intro hc
       exact hg₂xi (inv_eq_iff_eq_inv.1 (mul_inv_eq_one.1 hc))
-    obtain ⟨u0, v0, h0⟩ := mc_exists_noncomm hK₀.2.2
+    obtain ⟨u0, v0, h0⟩ := b3Lie_exists_noncomm_of_isQuasisimple hK₀.2.2
     have hk : (u0 : Y) ∈ GLBConj e₀ K := u0.2
     have hw' : x⁻¹ * (v0 : Y) * x ∈ GLBConj x (GLBConj e₀ K) := mc_mem_conj v0.2
     have ha₁ : x⁻¹ * (u0 : Y) * x ∈ GLBConj x (GLBConj e₀ K) := mc_mem_conj hk

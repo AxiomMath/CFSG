@@ -8,6 +8,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GraphOrth
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Char
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3S4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU4Kill
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -17,25 +19,6 @@ open Matrix Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH7
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.GH74.KGroups.L3Eps CFSG.GH74.GLS.Bg CFSG.Blueprint
 open scoped commutatorElement
-
-theorem normalizer_of_layerAut_fixed {A : Type} [Group A] [Finite A] {zb : A} {p : ℕ} {X : Subgroup A}
-    (hd : CellData zb p X) {j : ↥(layer A)} (hj : layerAut zb j = j) : (j : A) ∈ normalizer (X : Set A) := by
-  have h1 := congrArg Subtype.val hj
-  rw [coe_layerAut] at h1
-  have hzi : zb⁻¹ = zb := inv_eq_of_mul_eq_one_right hd.z2
-  rw [hzi] at h1
-  refine hd.A4.inv (j : A) (Subgroup.mem_top _) (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
-  calc (j : A) * zb = (zb * (j : A) * zb) * zb := by rw [h1]
-    _ = zb * j := by rw [mul_assoc (zb * (j : A)) _ _, hd.z2, mul_one]
-
-theorem two_ne_zero_of_odd_card_fl3 {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF2 : ringChar F ≠ 2 := fun h2 => by
-    have h' := (FiniteField.even_card_iff_char_two (F := F)).1 h2
-    rw [Nat.card_eq_fintype_card] at h
-    obtain ⟨k, hk⟩ := h
-    omega
-  exact Ring.two_ne_zero hF2
 
 theorem fl3_main {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
     {S : Subgroup G} (hctx : Stage2Ctx G z k S) {H₀ : Subgroup G} {H₁ : Subgroup ↥H₀} [H₁.Normal]
@@ -59,7 +42,7 @@ theorem fl3_main {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
     rw [hcard]
     calc 3 ≤ p0 := by have := hp0.two_le; omega
       _ ≤ p0 ^ f := Nat.le_self_pow (by omega) p0
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card_fl3 hFodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hFodd
   rcases linear3_involution_cases h2 α hαα hαne with
     ⟨y, hy2, hy1, hαy⟩ | ⟨A', σ, hσ, hαeq⟩ | ⟨B, hB, hαeq⟩ | ⟨A', σ, hσ, hαeq⟩
   ·
@@ -74,7 +57,7 @@ theorem fl3_main {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
         fl3_inner_char (layer (Sec H₀ H₁)) hFodd h3 e' p hpF X hd.A4.pgroup hd.A4.ne_bot hXK hJ
       subst hpp0
       refine ⟨f, hf, ?_, hzbmem, hel, ?_, P, hP, hXP, ?_⟩
-      · exact lieModel_of_mulEquiv
+      · exact LieModel.of_mulEquiv
           ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hL
       · rw [hcardX, hcard]; ring
       · rw [hPeq, heq]
@@ -82,7 +65,7 @@ theorem fl3_main {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
   · exact (fl3_field_false hctx hsig hp0 hp02 hf hcard e α hcomm hαα A' σ hσ hαeq).elim
   ·
     exfalso
-    have : (layer (Sec H₀ H₁)).Normal := layer_normal
+    have : (layer (Sec H₀ H₁)).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
     have hJ' : ∀ j : ↥(layer (Sec H₀ H₁)), layerAut (zSec z H₀ hz H₁) j = j →
         (j : Sec H₀ H₁) ∈ normalizer (X : Set (Sec H₀ H₁)) := fun j hj => normalizer_of_layerAut_fixed hd hj
     exact fl3_graph_false (K := layer (Sec H₀ H₁)) hFodd h3 e (layerAut (zSec z H₀ hz H₁)) B hB
@@ -141,7 +124,7 @@ theorem fl3_main {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
           (fieldAut 3 F σ * dualAut 3 F) ((conjAut 3 F H)⁻¹ (e x))
         rw [hcomm, hαeq, hH]
         simp [MulAut.mul_apply]
-      have : (layer (Sec H₀ H₁)).Normal := layer_normal
+      have : (layer (Sec H₀ H₁)).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
       refine fl3_s4_false (layer (Sec H₀ H₁)) hF9 e'' hd.A4.odd hd.A4.pgroup hd.A4.ne_bot
         hd.inf_centralizer_layer (fun j hj => normalizer_of_layerAut_fixed hd ?_)
       have hfix := s4img_fixed_gf hF9 σ hσ3 (e'' j) hj

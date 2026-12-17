@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3AutCard
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonTwoTransvections
 import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -37,25 +40,10 @@ theorem sl2Weyl_one_mul_self_mem_center :
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-theorem sl2Upper_one_mul_sl2Weyl_one_pow_three : (sl2Upper F 1 * sl2Weyl F 1) ^ 3 = 1 := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Weyl, Matrix.mul_fin_two,
-    pow_succ, pow_zero, Matrix.one_mul, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem sl2Upper_one_pow (n : ℕ) : sl2Upper F 1 ^ n = sl2Upper F (n : F) := by
   induction n with
   | zero => rw [pow_zero, Nat.cast_zero, sl2Upper_zero]
   | succ n ih => rw [pow_succ, ih, ← sl2Upper_add, Nat.cast_succ]
-
-theorem not_mem_center_of_apply_zero_one_ne_zero {A : SL(2, F)}
-    (h : (A : Matrix (Fin 2) (Fin 2) F) 0 1 ≠ 0) : A ∉ Subgroup.center SL(2, F) := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff]
-  rintro ⟨r, -, hr⟩
-  apply h
-  rw [← hr]
-  simp
 
 end SL2
 
@@ -87,7 +75,7 @@ theorem exists_psl2_generators {p : ℕ} [Fact p.Prime] {F : Type*} [Field F] [F
   · intro h
     exact not_mem_center_of_apply_zero_one_ne_zero (by simp [hW])
       ((QuotientGroup.eq_one_iff _).mp h)
-  · rw [← map_mul, ← map_pow, sl2Upper_one_mul_sl2Weyl_one_pow_three, map_one]
+  · rw [← map_mul, ← map_pow, ComponentClassification.AS81.sl2Upper_one_mul_weyl_pow_three, map_one]
   · have hw : π W * π U * (π W)⁻¹ = (π L)⁻¹ := by
       rw [← map_mul, ← map_inv, ← map_mul, sl2Weyl_one_mul_sl2Upper_one_mul_inv, map_inv]
     rw [hw]
@@ -161,21 +149,11 @@ theorem isPerfect_of_mulEquiv_psl2 {G : Type*} [Group G] {p : ℕ} (hp5 : 5 ≤ 
     (f := ((projectiveSpecialLinearGroupEquivStatedProj 2 F).trans e.symm).toMonoidHom)
     (MulEquiv.surjective _)
 
-theorem pow_three_eq_zero_of_isNilpotent {K : Type*} [Field K] {N : Matrix (Fin 3) (Fin 3) K}
-    (h : IsNilpotent N) : N ^ 3 = 0 := by
-  have hc : N.charpoly = Polynomial.X ^ 3 := by
-    have := (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent h).eq_zero
-    rw [sub_eq_zero, Fintype.card_fin] at this
-    exact this
-  have := Matrix.aeval_self_charpoly N
-  rw [hc, map_pow, Polynomial.aeval_X] at this
-  exact this
-
 theorem two_le_finrank_ker_of_sq_eq_zero {K : Type*} [Field K] {N : Matrix (Fin 3) (Fin 3) K}
     (hN : N ^ 2 = 0) : 2 ≤ Module.finrank K (LinearMap.ker (Matrix.toLin' N)) := by
   have hle : LinearMap.range (Matrix.toLin' N) ≤ LinearMap.ker (Matrix.toLin' N) := by
     rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, ← sq, hN,
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, ← sq, hN,
       zero_mulVec]
   have h1 := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' N)
   have h2 := Submodule.finrank_mono hle
@@ -220,10 +198,10 @@ theorem sq_sub_one_ne_zero_of_irreducible {K : Type*} [Field K] {H : Subgroup (G
       intro v hv
       rcases hg with rfl | rfl
       · have h := (Submodule.mem_inf.mp hv).1
-        rw [LinearMap.mem_ker, Matrix.toLin'_apply, sub_mulVec, one_mulVec, sub_eq_zero] at h
+        rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, one_mulVec, sub_eq_zero] at h
         exact h
       · have h := (Submodule.mem_inf.mp hv).2
-        rw [LinearMap.mem_ker, Matrix.toLin'_apply, sub_mulVec, one_mulVec, sub_eq_zero] at h
+        rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, one_mulVec, sub_eq_zero] at h
         exact h
     | one => intro v _; rw [Units.val_one, one_mulVec]
     | mul g h _ _ ihg ihh =>
@@ -258,12 +236,6 @@ theorem card_soGL_three {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M : Matrix (Fi
         ⟨g.2, (g : SL(3, ZMod p)).2⟩⟩
       left_inv := fun g => by ext : 2; rfl
       right_inv := fun g => by ext : 2; rfl }
-
-theorem commutator_mem_of_index_eq_two {G : Type*} [Group G] {K : Subgroup G} (hK : K.index = 2)
-    (a b : G) : a * b * a⁻¹ * b⁻¹ ∈ K := by
-  have h := fun x y : G => Subgroup.mul_mem_iff_of_index_two hK (a := x) (b := y)
-  rw [h, h, h, inv_mem_iff, inv_mem_iff]
-  tauto
 
 theorem eq_omegaGL_of_mulEquiv_psl2 {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     {H : Subgroup (GL (Fin 3) (ZMod p))}
@@ -320,7 +292,7 @@ theorem eq_omegaGL_of_mulEquiv_psl2 {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     exact Subgroup.commutator_mono hHso hHso
   · rw [omegaGL, Subgroup.commutator_le]
     intro g₁ h₁ g₂ h₂
-    have h := commutator_mem_of_index_eq_two hidx ⟨g₁, h₁⟩ ⟨g₂, h₂⟩
+    have h := commutator_mem_of_index_two hidx ⟨g₁, h₁⟩ ⟨g₂, h₂⟩
     rw [Subgroup.mem_subgroupOf] at h
     rw [commutatorElement_def]
     simpa using h

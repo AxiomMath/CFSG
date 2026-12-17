@@ -72,7 +72,7 @@ theorem perfectCore_eq_inf_sup_perfectCore [Finite G] {X Q M : Subgroup G} (hX :
   have hqX : q ∈ perfectCore X := by
     have := mul_mem hx (inv_mem (hMX hm))
     rwa [mul_inv_cancel_right] at this
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨hqX, hq⟩)) (mem_sup_right hm)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hqX, hq⟩)) (Subgroup.mem_sup_right hm)
 
 end General
 

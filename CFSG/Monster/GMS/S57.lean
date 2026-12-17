@@ -3,6 +3,10 @@ module
 import CFSG.Monster.GMS.NotConj
 public import CFSG.Monster.GMS.S35
 public import CFSG.Monster.GMS.TwoAGraph
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,7 +70,7 @@ variable {G : Type*} [Group G]
 theorem fibre_twoB_eq {a z₀ b c : G} (ha : orderOf a = 2) (hz : orderOf z₀ = 2)
     (hnc : ¬ IsConj a z₀) (hb : IsConj a b) (hc : c ∈ twoANbr a b) :
     {x | x ∈ twoBNbr a z₀ b ∧ c ∈ twoANbr a x} = tableVIOrbit a z₀ b c .two_B := by
-  have hbb : b * b = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hb).symm.trans ha)
+  have hbb : b * b = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb).symm.trans ha)
   ext x
   constructor
   · rintro ⟨⟨hxA, hbx⟩, hcx⟩
@@ -85,8 +89,8 @@ theorem fibre_twoB_eq {a z₀ b c : G} (ha : orderOf a = 2) (hz : orderOf z₀ =
 theorem fibre_fourA_eq {a z₀ b c : G} (ha : orderOf a = 2) (hb : IsConj a b)
     (hc : c ∈ twoANbr a b) :
     {x | x ∈ fourANbr a z₀ b ∧ c ∈ twoANbr a x} = tableVIOrbit a z₀ b c .four_A := by
-  have hbb : b * b = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hb).symm.trans ha)
-  have hc2 : orderOf c = 2 := (orderOf_eq_of_isConj hc.1).symm.trans ha
+  have hbb : b * b = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb).symm.trans ha)
+  have hc2 : orderOf c = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.1).symm.trans ha
   ext x
   constructor
   · rintro ⟨⟨hxA, hbx4, hbxz⟩, hcx⟩
@@ -113,7 +117,7 @@ theorem conj_mem_inter {a b g x c : G} (hg : g ∈ Subgroup.centralizer ({b} : S
   refine ⟨⟨hc.1.1.trans (isConj_conj_self g c), ?_⟩, ⟨hc.2.1.trans (isConj_conj_self g c), ?_⟩⟩
   · rw [← conj_mul_of_mem_centralizer hg c]
     exact hc.1.2.trans (isConj_conj_self g _)
-  · rw [← conj_mul_conj g x c]
+  · rw [← aux_conj_mul g x c]
     exact hc.2.2.trans (isConj_conj_self g _)
 
 variable [Finite G]
@@ -141,9 +145,9 @@ variable {G : Type*} [Group G]
 theorem adj_iff_mem_twoANbr {a : G} (ha : orderOf a = 2) (v c : ConjVert a) :
     (twoAGraph a).Adj v c ↔ (c : G) ∈ twoANbr a (v : G) := by
   refine ⟨fun h => ⟨c.2, h.2⟩, fun h => ⟨fun hvc => ?_, h.2⟩⟩
-  have hv2 : orderOf (v : G) = 2 := (orderOf_eq_of_isConj v.2).symm.trans ha
+  have hv2 : orderOf (v : G) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five v.2).symm.trans ha
   have h1 : IsConj a ((v : G) * c) := h.2
-  rw [← hvc, mul_self_eq_one_of_orderOf hv2, isConj_comm, isConj_one_right] at h1
+  rw [← hvc, mul_self_of_orderOf_eq_two hv2, isConj_comm, isConj_one_right] at h1
   rw [h1, orderOf_one] at ha
   exact absurd ha (by norm_num)
 
@@ -170,8 +174,8 @@ theorem mem_tableVISet_of_mem_inter {a b c x : G} (ha : orderOf a = 2) (hb : IsC
     (hc : c ∈ twoANbr a b) (hcx : c ∈ twoANbr a x) (hxA : IsConj a x) (hxb : x ≠ b)
     (hodd : Odd (orderOf (b * x))) : x ∈ tableVISet a b c := by
   refine ⟨(mem_twoANbr_comm hxA hc.1).mp hcx, hxb, fun e => ?_⟩
-  have hbb : b * b = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hb).symm.trans ha)
-  have hc2 : orderOf c = 2 := (orderOf_eq_of_isConj hc.1).symm.trans ha
+  have hbb : b * b = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb).symm.trans ha)
+  have hc2 : orderOf c = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.1).symm.trans ha
   rw [e, ← mul_assoc, hbb, one_mul, hc2] at hodd
   exact (Nat.not_odd_iff_even.mpr even_two) hodd
 

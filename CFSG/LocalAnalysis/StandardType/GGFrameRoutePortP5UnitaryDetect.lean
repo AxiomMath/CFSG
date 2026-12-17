@@ -18,12 +18,12 @@ private theorem diagGL_conj_eq_self_of_mem_unitaryBlock (h : UnitaryFieldData 2 
     {ζ : Kˣ} {w : Fin d → ZMod 3} {I : Finset (Fin d)}
     (hw : ∀ i ∈ I, ∀ i' ∈ I, w i = w i')
     {g : unitarySU 2 1 K d} (hg : g ∈ unitaryBlock h I) :
-    TauCeti.diagGL (fun i => ζ ^ (w i).val) * (g : GL (Fin d) K) *
-        (TauCeti.diagGL (fun i => ζ ^ (w i).val))⁻¹ = (g : GL (Fin d) K) := by
+    Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val) * (g : GL (Fin d) K) *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val))⁻¹ = (g : GL (Fin d) K) := by
   let G : GL (Fin d) K := (g : GL (Fin d) K)
   let GM : Matrix (Fin d) (Fin d) K := (G : Matrix (Fin d) (Fin d) K)
-  change TauCeti.diagGL (fun i => ζ ^ (w i).val) * G *
-      (TauCeti.diagGL (fun i => ζ ^ (w i).val))⁻¹ = G
+  change Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val) * G *
+      (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val))⁻¹ = G
   apply Units.ext
   ext a b
   have hGentry := diagGL_mul_mul_inv_apply (fun i => ζ ^ (w i).val) G a b
@@ -55,8 +55,8 @@ private theorem permSU_swap_eq_permutationGL (h : UnitaryFieldData 2 1 K) (i i' 
   exact coe_permSU h (Equiv.swap i i')
 
 private theorem diagConj_permutationGL (w : Fin d → Kˣ) (σ : Equiv.Perm (Fin d)) :
-    TauCeti.diagGL w * TauCeti.permutationGL σ * (TauCeti.diagGL w)⁻¹ =
-      TauCeti.permutationGL σ * TauCeti.diagGL ((fun i => w (σ i)) * w⁻¹) := by
+    Matrix.GeneralLinearGroup.diagonal w * TauCeti.permutationGL σ * (Matrix.GeneralLinearGroup.diagonal w)⁻¹ =
+      TauCeti.permutationGL σ * Matrix.GeneralLinearGroup.diagonal ((fun i => w (σ i)) * w⁻¹) := by
   rw [TauCeti.diagGL_mul_permutationGL, mul_assoc, ← map_inv, ← map_mul]
 
 private theorem permSU_swap_mem_unitaryBlock (h : UnitaryFieldData 2 1 K)
@@ -115,11 +115,11 @@ private theorem exists_scalar_diagConj_swap_of_fix (hK : Nat.card K = 4) {ζ : K
     {ψ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hψ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (w i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (w i).val))⁻¹) ψ)
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val))⁻¹) ψ)
     (hfix : ∀ j ∈ suBlock hK I, ψ j = j)
     {i i' : Fin d} (hi : i ∈ I) (hi' : i' ∈ I) :
-    ∃ u : Kˣ, TauCeti.diagGL
+    ∃ u : Kˣ, Matrix.GeneralLinearGroup.diagonal
       ((fun k => ζ ^ (w (Equiv.swap i i' k)).val) * (fun k => ζ ^ (w k).val)⁻¹) =
       Matrix.GeneralLinearGroup.scalar (Fin d) u := by
   let h : UnitaryFieldData 2 1 K := ⟨Nat.prime_two, le_rfl, hK⟩
@@ -136,7 +136,7 @@ private theorem exists_scalar_diagConj_swap_of_fix (hK : Nat.card K = 4) {ζ : K
     simpa [hcoen] using hfix _ (by
       rw [suBlock]
       exact Subgroup.mem_map_of_mem _ hnmem)
-  let D : GL (Fin d) K := TauCeti.diagGL w'
+  let D : GL (Fin d) K := Matrix.GeneralLinearGroup.diagonal w'
   have he : ∀ k, w' k ^ (2 + 1) = 1 := fun k => by
     rw [show (2 + 1 : ℕ) = 3 by norm_num, ← pow_mul, pow_mul' ζ (w k).val 3,
       (hζ ▸ pow_orderOf_eq_one ζ : ζ ^ 3 = 1), one_pow]
@@ -157,7 +157,7 @@ private theorem exists_scalar_diagConj_swap_of_fix (hK : Nat.card K = 4) {ζ : K
       Matrix.GeneralLinearGroup.scalar (Fin d) u := by
     rw [show D * (nL : GL (Fin d) K) * D⁻¹ = (n' : GL (Fin d) K) from rfl, huGL]
   have hconjN : D * (nL : GL (Fin d) K) * D⁻¹ = (nL : GL (Fin d) K) *
-      TauCeti.diagGL ((fun k => w' (Equiv.swap i i' k)) * w'⁻¹) := by
+      Matrix.GeneralLinearGroup.diagonal ((fun k => w' (Equiv.swap i i' k)) * w'⁻¹) := by
     simpa [D, ← hnGL] using diagConj_permutationGL w' (Equiv.swap i i')
   exact ⟨u, mul_left_cancel (hconjN.symm.trans hDn)⟩
 
@@ -166,15 +166,15 @@ private theorem unit_ratio_eq_of_fix_swap (hK : Nat.card K = 4) {ζ : Kˣ} (hζ 
     {ψ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hψ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (w i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (w i).val))⁻¹) ψ)
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val))⁻¹) ψ)
     (hfix : ∀ j ∈ suBlock hK I, ψ j = j)
     {i i' : Fin d} (hi : i ∈ I) (hi' : i' ∈ I) :
     ζ ^ (w i).val * (ζ ^ (w i').val)⁻¹ = ζ ^ (w i').val * (ζ ^ (w i).val)⁻¹ := by
   obtain ⟨u, hu⟩ := exists_scalar_diagConj_swap_of_fix hK hζ hψ hfix hi hi'
   have hc : (fun k => ζ ^ (w (Equiv.swap i i' k)).val) * (fun k => ζ ^ (w k).val)⁻¹ =
       (fun _ => u) := by
-    apply TauCeti.diagGL_injective
+    apply Matrix.GeneralLinearGroup.diagonal_injective
     simpa [TauCeti.diagGL_const] using hu
   have h1 : ζ ^ (w i').val * (ζ ^ (w i).val)⁻¹ = u := by
     simpa [Equiv.swap_apply_left] using congrFun hc i
@@ -187,8 +187,8 @@ theorem forall_mem_suBlock_apply_eq_iff (hK : Nat.card K = 4) {ζ : Kˣ} (hζ : 
     {ψ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2))}
     (hψ : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (w i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (w i).val))⁻¹) ψ) :
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w i).val))⁻¹) ψ) :
     (∀ j ∈ suBlock hK I, ψ j = j) ↔ ∀ i ∈ I, ∀ i' ∈ I, w i = w i' := by
   let h : UnitaryFieldData 2 1 K := ⟨Nat.prime_two, le_rfl, hK⟩
   constructor

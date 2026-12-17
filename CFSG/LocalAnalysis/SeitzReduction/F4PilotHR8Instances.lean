@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotOuterFusion
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Nonsplit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -14,19 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 section General
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_ne_top_of_ne_bot (hG : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a)
-    {X : Subgroup G} (hX : X ≠ ⊥) : centralizer (X : Set G) ≠ ⊤ := by
-  intro htop
-  obtain ⟨a, b, hab⟩ := hnonab
-  apply hX
-  rcases hG.eq_bot_or_eq_top_of_normal (center G) with hZ | hZ
-  · rw [eq_bot_iff, ← hZ]
-    intro x hx
-    rw [mem_center_iff]
-    intro g
-    exact (mem_centralizer_iff.mp (htop ▸ mem_top g) x hx).symm
-  · exact absurd (mem_center_iff.mp (hZ ▸ mem_top b) a) hab
 
 variable {C : Type*} [Group C] {L : Subgroup G}
 
@@ -58,7 +48,7 @@ theorem rootDiagUnit_rDiag_ne_one [CharP K 2] {c : Kˣ} (hc : c ≠ 1) :
 theorem lieModel_map_map_C3Levi {G : Type} [Group G] {L : Subgroup G} {f : ℕ}
     (hK : Nat.card K = 2 ^ f) (e : L ≃* adjointGroup .F4 K) :
     CFSG.Blueprint.LieModel (((C3Levi K).map e.symm.toMonoidHom).map L.subtype) .PSp 3 2 f :=
-  LieType.CurtisTits.lieModel_of_mulEquiv
+  Blueprint.LieModel.of_mulEquiv
     (((C3Levi K).equivMapOfInjective e.symm.toMonoidHom e.symm.injective).trans
       (((C3Levi K).map e.symm.toMonoidHom).equivMapOfInjective L.subtype L.subtype_injective))
     (lieModel_C3Levi hK)
@@ -78,8 +68,8 @@ theorem neighbour_overgroup_nonsplit_of_not_normal (hcat : Sp6CatalogueClauses) 
     NeighbourOvergroup (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
       ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) f := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   obtain ⟨hcomp, hsyl, hstd⟩ :=
     neighbour_standard_nonsplit hset.standard htK.1 ht hKt hK e hXJ₀ hcyc hX₀ hX htX hDe
@@ -108,8 +98,8 @@ theorem neighbour_overgroup_torusLineR (hcat : Sp6CatalogueClauses) {G : Type} [
     NeighbourOvergroup (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
       ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) f := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   obtain ⟨hcomp, hsyl, hstd⟩ :=
     neighbour_standard_torusLineR hset.standard htK.1 ht hKt hf hK e hX htX hDe

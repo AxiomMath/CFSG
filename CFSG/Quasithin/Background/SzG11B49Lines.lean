@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SzG11B49Shape
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +20,7 @@ namespace B49Aux
 
 theorem eq_or_eq_add_of_add_eq {p a z : V} (c : ZMod 2) (h : p + a = c • z) :
     p = a ∨ p = a + z := by
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · left
     rw [zero_smul] at h
     exact (two_add_eq_iff.1 h).trans (zero_add a)
@@ -28,8 +30,8 @@ theorem eq_or_eq_add_of_add_eq {p a z : V} (c : ZMod 2) (h : p + a = c • z) :
 
 theorem coeff_eq_zero {z z' : V} (hz : z ≠ 0) (hz' : z' ≠ 0) (hzz : z ≠ z') {a b : ZMod 2}
     (h : a • z + b • z' = 0) : a = 0 ∧ b = 0 := by
-  rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
-    rcases zmod_two_eq_zero_or_one b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · exact ⟨rfl, rfl⟩
   · rw [zero_smul, zero_add, one_smul] at h
     exact absurd h hz'
@@ -65,7 +67,7 @@ theorem mem_Ln_iff [Finite V] (hz0 : z ≠ 0) (hv : ∃ u ∈ U, B v u ≠ 0)
     w ∈ B49Ln B H U v z ↔ w = a ∨ w = a + z := by
   have hz : z ∈ U := ht.z_mem
   obtain ⟨u₀, hu₀, hu₀ne⟩ := hv
-  have hu₀1 : B v u₀ = 1 := zmod_two_eq_one_of_ne_zero hu₀ne
+  have hu₀1 : B v u₀ = 1 := zmod_two_eq_one hu₀ne
   obtain ⟨x₁, hx₁⟩ := hy.exists_pair hz0
   have hex : ∀ ε : ZMod 2, ∃ x, t x + x = ε • z + a := by
     intro ε
@@ -83,7 +85,7 @@ theorem mem_Ln_iff [Finite V] (hz0 : z ≠ 0) (hv : ∃ u ∈ U, B v u ≠ 0)
     have htt : t' = t := hy.tv_eq ht' ht fun u hu => rfl
     subst htt
     have hw' : w = B a x • z + B z x • a := by rw [hw, hsh x]
-    rcases zmod_two_eq_zero_or_one (B z x) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B z x) with h0 | h1
     · exfalso
       have hwU : w ∈ U := by
         rw [hw', h0, zero_smul, add_zero]
@@ -156,7 +158,7 @@ theorem exists_concurrent [Finite V] (hQ : ∀ z ∈ U, z ≠ 0 → B49Quad B H 
   obtain ⟨b, hb, hsb⟩ := hy.tv_shape0 hz0' (hQ z' hz' hz0') ht'
   obtain ⟨g, hg, hsg⟩ := hy.tv_shape0 hzz0 (hQ _ hzz hzz0) ht''
   have hz'span : z' ∉ Submodule.span (ZMod 2) {z} := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hz0' h
     · exact hzz' h.symm
@@ -303,15 +305,15 @@ theorem isCenter_conj (h : B49Center B H U v p) {g : GLV V} (hg : g ∈ H) :
     exact h.1 _ (hy.inv_apply_mem hg hu)
   refine ⟨hcls, fun z hz hz0 hvz => ?_⟩
   have hz' : g⁻¹ z ∈ U := hy.inv_apply_mem hg hz
-  have hz'0 : g⁻¹ z ≠ 0 := fun h0 => hz0 (by simpa [apply_inv_apply] using congrArg g h0)
+  have hz'0 : g⁻¹ z ≠ 0 := fun h0 => hz0 (by simpa [CGT.Foote82.BAS.glv_apply_inv_apply] using congrArg g h0)
   have hvz' : B v (g⁻¹ z) = 0 := by rw [← hy.B_apply_left hg]; exact hvz
   obtain ⟨-, t, ht, x, hx⟩ := h.2 _ hz' hz'0 hvz'
   refine ⟨hcls, g * t * g⁻¹, ?_, g x, ?_⟩
   · have := hy.tv_conj ht hg
-    rwa [apply_inv_apply] at this
+    rwa [CGT.Foote82.BAS.glv_apply_inv_apply] at this
   · rw [hx, map_add]
     change g (t x) + g x = g (t (g⁻¹ (g x))) + g x
-    rw [inv_apply_apply]
+    rw [CGT.Foote82.BAS.glv_inv_apply_apply]
 
 theorem isCenter_orth [Finite V] (hQ : ∀ z ∈ U, z ≠ 0 → B49Quad B H U z)
     (h : B49Center B H U v p) (h' : B49Center B H U v' p') : B p p' = 0 := by

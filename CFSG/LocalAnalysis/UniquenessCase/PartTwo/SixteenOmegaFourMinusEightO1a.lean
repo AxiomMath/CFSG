@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.MB3.Triple
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4SixA
 public import CFSG.RankThree.GF2n.Smith81.OrthE1KFSmall
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightRowCtx
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem omegaMinusFourEight_point_fixer {W : Type} [CommGroup W]
     (hrow : NatOmegaMinus H U Z 4 3) {u : W} (hu : u ∈ U) :
     ∃ a : MulAut W, a ∈ H ∧ orderOf a = 3 ∧ a u = u := by
   obtain ⟨-, K, hKf, hKfin, b, c, hKcard, hirr, hR⟩ := hrow
-  have hChar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hChar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact @omegaMinusFourEight_point_fixer_aux W _ H U Z K hKf hKfin hChar b c
     hKcard hirr hR hW hZfix u hu
 
@@ -60,7 +62,7 @@ theorem omegaMinusFourEight_lBar_point_fixer
     s168e3_commSub_lBar_sup_fixV_eq_top c
   obtain ⟨u, hu, z, hz, rfl⟩ := Subgroup.mem_sup.mp (by rw [hspan]; exact Subgroup.mem_top w)
   obtain ⟨a, haH, haord, hau⟩ :=
-    omegaMinusFourEight_point_fixer (s15_Infra_vtil_sq_eq_one V₀ V hV) inf_le_right hNat hu
+    omegaMinusFourEight_point_fixer (s15_LP_vtil_sq_eq_one V₀ V hV) inf_le_right hNat hu
   refine ⟨a, haH, haord, ?_⟩
   rw [map_mul, hau, mem_fixV.mp hz a haH]
 
@@ -86,7 +88,7 @@ theorem omegaMinusFourEight_center_eq_bot
     {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {U Z : Subgroup W}
     (hrow : NatOmegaMinus H U Z 4 3) : Subgroup.center ↥H = ⊥ := by
   obtain ⟨-, K, hKf, hKfin, b, c, hKcard, hirr, hR⟩ := hrow
-  have hChar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hChar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact @omegaMinusFourEight_center_eq_bot_aux W _ H U Z K hKf hKfin hChar b c hirr hR
 
 
@@ -119,13 +121,13 @@ theorem omegaMinusFourEight_exists_e27_stabilizer
     simpa [H, A] using this
   have hcomp0 : IsComponentOf H0 A := by
     rw [hH0eq]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj (A := H) (K := A) hcomp hg0A
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj (Q := H) (H := A) hcomp hg0A
   have hcomp1 : IsComponentOf H1 A := by
     rw [hH1eq]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj (A := H) (K := A) hcomp hg1A
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj (Q := H) (H := A) hcomp hg1A
   have hcomp2 : IsComponentOf H2 A := by
     rw [hH2eq]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj (A := H) (K := A) hcomp hg2A
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj (Q := H) (H := A) hcomp hg2A
   have hcenterH : Subgroup.center ↥H = ⊥ := by
     have hrowA : NatOmegaMinus H (commSub ⊤ H)
         (commSub ⊤ H ⊓ fixV H) 4 3 := by

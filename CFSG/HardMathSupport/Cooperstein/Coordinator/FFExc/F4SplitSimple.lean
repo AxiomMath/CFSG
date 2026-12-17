@@ -94,11 +94,11 @@ theorem nm_conj_root (i : Fin Tag.E6.rank) {k : ℕ} (hk : k < 72) (c : K) :
     · exact h1
     · rw [h1, CharTwo.neg_eq]
   rw [h, hσ1, one_mul]
-  have := MinData.root_image (τ := Tag.E6) (k := k) hk i
+  have := LieType.Chevalley.RootWalk.rootCertificate_root_image (τ := Tag.E6) (k := k) hk i
   exact congrArg (fun v => hV.xm K v c) this.symm
 
 theorem image_lt' (i : Fin Tag.E6.rank) {k : ℕ} (hk : k < 72) : Tag.E6.rootCertificate.image k i < 72 :=
-  MinData.image_lt (τ := Tag.E6) hk i
+  LieType.Chevalley.RootWalk.rootCertificate_image_lt (τ := Tag.E6) hk i
 
 @[expose] def wMv : ℕ → hV.minGroup K
   | 0 => hV.nm K nd1

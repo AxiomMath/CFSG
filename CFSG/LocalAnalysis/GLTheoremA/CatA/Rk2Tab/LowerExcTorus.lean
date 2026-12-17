@@ -55,7 +55,7 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A1Untwisted
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -330,7 +330,7 @@ theorem rk2_low_f4 (K : Type) [Group K] [Finite K] (lab : GLALabel)
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two hn1 hFcard
-  obtain ⟨p, hp, hp2, hpd⟩ := CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hn
+  obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_two_pow_sub_one hn
   have hpq : p ∣ Nat.card F - 1 := by rw [hFcard]; exact hpd
   have hcard : Nat.card (TableBF4.torusPow F p) = p ^ 4 :=
     TableBF4.card_torusPow hp hpq
@@ -368,7 +368,7 @@ theorem rk2_low_e7 (K : Type) [Group K] [Finite K] (lab : GLALabel)
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two hn1 hFcard
-  obtain ⟨p, hp, hp2, hpd⟩ := CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hn
+  obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_two_pow_sub_one hn
   have hpq : p ∣ Nat.card F - 1 := by rw [hFcard]; exact hpd
   have hcard : Nat.card (TableBExc.torusPow .E7 F p) = p ^ 7 :=
     TableBExc.card_torusPow_E7 hp hpq
@@ -410,7 +410,7 @@ theorem rk2_low_e8 (K : Type) [Group K] [Finite K] (lab : GLALabel)
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two hn1 hFcard
-  obtain ⟨p, hp, hp2, hpd⟩ := CFSG.RankThree.Chevalley.exists_odd_prime_dvd_two_pow_sub_one hn
+  obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_two_pow_sub_one hn
   have hpq : p ∣ Nat.card F - 1 := by rw [hFcard]; exact hpd
   have hcard : Nat.card (TableBExc.torusPow .E8 F p) = p ^ 8 :=
     TableBExc.card_torusPow_E8 hp hpq

@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.LieEmbed.UnitaryWittN
 public import CFSG.LieType.Universal.Unitary.Extras.RankOne
 import all CFSG.LieType.Universal.Unitary.Roots
 public import CFSG.Timmesfeld.Transvection.Frame
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -20,15 +21,6 @@ namespace ModelRank
 section Root
 
 variable {F : Type*} [Field F] {σ : F ≃+* F} {n : ℕ}
-
-theorem weight_ne_two_smul_weight' {a i : Fin n} (hi : i ≠ Fin.rev i) :
-    weight n a ≠ 2 • weight n i := by
-  intro h
-  obtain ⟨c, hc⟩ := exists_weight_ne_zero hi
-  have h1 := congrFun h c
-  simp only [Pi.smul_apply, nsmul_eq_mul, Nat.cast_ofNat, weight_apply'] at h1
-  have := c.isLt
-  split_ifs at h1 <;> omega
 
 theorem isUTransGroup_rootGroup_long' (hσ : ∀ c, σ (σ c) = c) {i : Fin n} (hi : i ≠ Fin.rev i)
     {γ : Fin (n / 2) → ℤ} (hγ : toStd n γ = 2 • weight n i) :
@@ -49,7 +41,7 @@ theorem isUTransGroup_rootGroup_long' (hσ : ∀ c, σ (σ c) = c) {i : Fin n} (
         obtain rfl := weight_injective h2
         exact le_rfl
       · exact iSup_le fun a => iSup_le fun k => iSup_le fun _ => iSup_le fun _ =>
-          iSup_le fun _ => iSup_le fun hw => absurd (hw.trans hγ) (weight_ne_two_smul_weight' hi)
+          iSup_le fun _ => iSup_le fun hw => absurd (hw.trans hγ) (Unitary.weight_ne_two_smul_weight hi)
     · exact le_sup_of_le_left (le_sup_of_le_right (le_iSup_of_le i (le_iSup_of_le hi
         (le_iSup_of_le hγ.symm le_rfl))))
   rw [heq]
@@ -182,9 +174,9 @@ theorem two_mul_rank_eq_of_isSmallFrame {F : Type} [Field F] {σ : F ≃+* F}
   have hcross : ∀ i j, i ≠ j → uForm σ (p i) (p j) = 0 ∧ uForm σ (p i) (q₀ j) = 0 ∧
       uForm σ (q₀ i) (q₀ j) = 0 := fun i j hij => by
     have h := hfr.commuting i j hij
-    have hPP := commuting_mono h le_sup_left le_sup_left
-    have hPQ := commuting_mono h le_sup_left le_sup_right
-    have hQQ := commuting_mono h le_sup_right le_sup_right
+    have hPP := Commuting.mono h le_sup_left le_sup_left
+    have hPQ := Commuting.mono h le_sup_left le_sup_right
+    have hQQ := Commuting.mono h le_sup_right le_sup_right
     rw [hPeq i, hPeq j] at hPP
     rw [hPeq i, hQeq j] at hPQ
     rw [hQeq i, hQeq j] at hQQ
@@ -272,8 +264,8 @@ theorem two_mul_rank_eq_of_isSmallFrame {F : Type} [Field F] {σ : F ≃+* F}
     have hxQ : Commuting (Tx.map Φ) (Q k) := by
       rw [hQeq k]
       exact commuting_map Φ (hTx.commuting hσ (hTq k) (uForm_eq_zero_comm hσ hqx))
-    have hxv := commuting_mono (commuting_sup hxP hxQ) le_rfl hle'
-    exact hvx (horth hTv hTx hv0 hvv hxx (commuting_symm hxv))
+    have hxv := Commuting.mono (Commuting.sup_right hxP hxQ) le_rfl hle'
+    exact hvx (horth hTv hTx hv0 hvv hxx (Commuting.symm hxv))
   by_contra hne
   have hlt : 2 * r < m := lt_of_le_of_ne hle (Ne.symm hne)
   by_cases hA : 2 * r + 1 < m
@@ -341,7 +333,7 @@ theorem two_mul_rank_eq_of_isSmallFrame_su {F : Type} [Field F] [Finite F] {p f 
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hF
   exact two_mul_rank_eq_of_isSmallFrame (unitaryInvolution_involutive hF)
     (fun d hd => exists_sigma_mul_self_eq hF hd) (fun a ha => exists_add_unitaryInvolution_eq hF ha)
-    hζ ζ.2 hm hker (single_one_ne_zero _) (uForm_single_self (lowIdx_ne_rev _ _))
+    hζ ζ.2 hm hker (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _) (uForm_single_self (lowIdx_ne_rev _ _))
     (isUTransGroup_rootGroup_unitaryLongRoot (unitaryInvolution_involutive hF) (by omega)) hmem hfr
 
 end CFSG.Timmesfeld.Transvection

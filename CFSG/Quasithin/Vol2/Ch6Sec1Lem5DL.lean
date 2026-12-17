@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.CommVCommute
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5CentA
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,46 +15,6 @@ section ModD2
 
 
 variable {W : Type*} [CommGroup W]
-
-theorem mem_fixV_zpowers_iff_ch615 {σ : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers σ) ↔ σ w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem commV_inf_fixV_ch615 (hW : ∀ w : W, w ^ 2 = 1) {σ : MulAut W} (h3 : σ ^ 3 = 1) :
-    commV (Subgroup.zpowers σ) ⊓ fixV (Subgroup.zpowers σ) = ⊥ := by
-  have hσ3 : ∀ w, σ (σ (σ w)) = w := fun w => by
-    have := congrArg (fun φ : MulAut W => φ w) h3
-    simpa only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] using this
-  let N : W →* W := MonoidHom.mk' (fun w => w * σ w * σ (σ w)) fun a b => by
-    simp only [map_mul]
-    ac_rfl
-  have hN : ∀ w, N w = w * σ w * σ (σ w) := fun w => rfl
-  have hNx : ∀ x ∈ Subgroup.zpowers σ, ∀ w, N (x w) = N w := by
-    intro x hx
-    rw [Subgroup.zpowers_eq_closure] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rw [Set.mem_singleton_iff.mp hx]
-      intro w
-      rw [hN, hN, hσ3]
-      ac_rfl
-    | one => intro w; rfl
-    | mul x y _ _ hx hy => intro w; rw [MulAut.mul_apply, hx, hy]
-    | inv x _ hx =>
-      intro w
-      rw [← hx (x⁻¹ w), MulAut.apply_inv_self]
-  have hcomm : commV (Subgroup.zpowers σ) ≤ N.ker := by
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro _ ⟨x, hx, v, rfl⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_inv, hNx x hx, mul_inv_cancel]
-  rw [eq_bot_iff]
-  rintro w ⟨hw1, hw2⟩
-  have hσw : σ w = w := hw2 σ (Subgroup.mem_zpowers σ)
-  have h1 : N w = 1 := hcomm hw1
-  rw [hN, hσw, hσw] at h1
-  have h2 : w * w = 1 := by rw [← pow_two]; exact hW w
-  rw [h2, one_mul] at h1
-  exact (Subgroup.mem_bot).mpr h1
 
 theorem mem_commV_of_normalizes_ch615 {σ τ : MulAut W}
     (hτ : ∀ x ∈ Subgroup.zpowers σ, τ * x * τ⁻¹ ∈ Subgroup.zpowers σ) {w : W}
@@ -68,10 +29,6 @@ theorem mem_commV_of_normalizes_ch615 {σ τ : MulAut W}
   | mul a b _ _ ha hb => rw [map_mul]; exact Subgroup.mul_mem _ ha hb
   | inv a _ ha => rw [map_inv]; exact Subgroup.inv_mem _ ha
 
-theorem mem_commV_of_comm_ch615 {σ τ : MulAut W} (hτ : τ * σ = σ * τ) {w : W}
-    (hw : w ∈ commV (Subgroup.zpowers σ)) : τ w ∈ commV (Subgroup.zpowers σ) :=
-  CFSG.Quasithin.apply_mem_commV_zpowers_of_commute hτ hw
-
 theorem eq_of_mem_commV_ch615 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {σ : MulAut W}
     (h3 : σ ^ 3 = 1) (hcard : Nat.card (commV (Subgroup.zpowers σ)) ≤ 4) {y : W}
     (hy : y ∈ commV (Subgroup.zpowers σ)) (hy1 : y ≠ 1) {x : W}
@@ -83,8 +40,8 @@ theorem eq_of_mem_commV_ch615 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {σ : MulAu
     simpa only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] using this
   have hfix : ∀ w ∈ Y, σ w = w → w = 1 := fun w hw hσw =>
     (Subgroup.mem_bot).mp ((commV_inf_fixV_ch615 hW h3).le
-      ⟨hw, mem_fixV_zpowers_iff_ch615.mpr hσw⟩)
-  have hσY : ∀ w ∈ Y, σ w ∈ Y := fun w hw => mem_commV_of_comm_ch615 rfl hw
+      ⟨hw, mem_fixV_zpowers_iff_apply.mpr hσw⟩)
+  have hσY : ∀ w ∈ Y, σ w ∈ Y := fun w hw => apply_mem_commV_zpowers_of_commute rfl hw
   have h1 : σ y ≠ y := fun h => hy1 (hfix y hy h)
   have h2 : σ (σ y) ≠ y := fun h => by
     apply h1
@@ -122,20 +79,16 @@ theorem eq_of_mem_commV_ch615 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {σ : MulAu
   have hY : (Y : Set W).ncard = Nat.card Y := (Nat.card_coe_set_eq _).symm
   omega
 
-theorem apply_three_ch615 {σ : MulAut W} (h3 : σ ^ 3 = 1) (w : W) : σ (σ (σ w)) = w := by
-  have := congrArg (fun φ : MulAut W => φ w) h3
-  simpa only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] using this
-
 theorem existsUnique_fix_ch615 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {σ ρ : MulAut W}
     (h3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) (hcard : Nat.card (commV (Subgroup.zpowers σ)) ≤ 4)
     (hρσ : ρ * σ * ρ⁻¹ = σ⁻¹) :
     ∃! w, w ∈ commV (Subgroup.zpowers σ) ∧ w ≠ 1 ∧ ρ w = w := by
   set Y := commV (Subgroup.zpowers σ) with hYdef
-  have hσ3 := apply_three_ch615 h3
+  have hσ3 := apply_three h3
   have hfix : ∀ w ∈ Y, σ w = w → w = 1 := fun w hw hσw =>
     (Subgroup.mem_bot).mp ((commV_inf_fixV_ch615 hW h3).le
-      ⟨hw, mem_fixV_zpowers_iff_ch615.mpr hσw⟩)
-  have hσY : ∀ w ∈ Y, σ w ∈ Y := fun w hw => mem_commV_of_comm_ch615 rfl hw
+      ⟨hw, mem_fixV_zpowers_iff_apply.mpr hσw⟩)
+  have hσY : ∀ w ∈ Y, σ w ∈ Y := fun w hw => apply_mem_commV_zpowers_of_commute rfl hw
   have hinv : σ⁻¹ = σ * σ := inv_eq_of_mul_eq_one_right (by rw [← pow_three]; exact h3)
   have hρσ' : ρ * σ = σ⁻¹ * ρ := by rw [← hρσ, inv_mul_cancel_right]
   have hρv : ∀ v, ρ (σ v) = σ (σ (ρ v)) := fun v => by
@@ -187,7 +140,7 @@ theorem fix_of_comm_ch615 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {σ ρ τ : Mul
   have hτv : ∀ v, τ (σ v) = σ (τ v) := fun v => by
     rw [← MulAut.mul_apply, hτσ, MulAut.mul_apply]
   have hτw : τ w = w := by
-    refine huniq (τ w) ⟨mem_commV_of_comm_ch615 hτσ hwY,
+    refine huniq (τ w) ⟨apply_mem_commV_zpowers_of_commute hτσ hwY,
       fun h => hw1 (τ.injective (h.trans (map_one τ).symm)), ?_⟩
     rw [← MulAut.mul_apply, ← hτρ, MulAut.mul_apply, hρw]
   rcases eq_of_mem_commV_ch615 hW h3 hcard hwY hw1 hx with rfl | rfl | rfl | rfl
@@ -208,7 +161,7 @@ theorem eq_one_of_fix_ch615 (hW : ∀ w : W, w ^ 2 = 1) {σ τ : MulAut W} (h3 :
     (hτw : τ w = w) : τ = 1 := by
   have hfix : σ w = w → w = 1 := fun hσw =>
     (Subgroup.mem_bot).mp ((commV_inf_fixV_ch615 hW h3).le
-      ⟨hw, mem_fixV_zpowers_iff_ch615.mpr hσw⟩)
+      ⟨hw, mem_fixV_zpowers_iff_apply.mpr hσw⟩)
   rcases hτ with rfl | rfl | rfl
   · rfl
   · exact absurd (hfix hτw) hw1
@@ -301,10 +254,10 @@ theorem existsUnique_two_ch615 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     fix_of_comm_ch615 hW h3₂ hσ1₂ hcard₂' hρσ₂ (hc u g3_615) (hc u r₂) hx
   have hfix₁ : ∀ y ∈ Y₁, ψ₁ g3_615 y = y → y = 1 := fun y hy h =>
     (Subgroup.mem_bot).mp ((commV_inf_fixV_ch615 hW h3₁).le
-      ⟨hy, mem_fixV_zpowers_iff_ch615.mpr h⟩)
+      ⟨hy, mem_fixV_zpowers_iff_apply.mpr h⟩)
   have hfix₂ : ∀ y ∈ Y₂, ψ₂ g3_615 y = y → y = 1 := fun y hy h =>
     (Subgroup.mem_bot).mp ((commV_inf_fixV_ch615 hW h3₂).le
-      ⟨hy, mem_fixV_zpowers_iff_ch615.mpr h⟩)
+      ⟨hy, mem_fixV_zpowers_iff_apply.mpr h⟩)
   have hY12 : ∀ y ∈ Y₁, y ∈ Y₂ → y = 1 := fun y hy₁ hy₂ => hfix₂ y hy₂ (hτ₂Y₁ _ y hy₁)
   have hdec : ∀ a₁ ∈ Y₁, ∀ b₁ ∈ Y₂, ∀ a₂ ∈ Y₁, ∀ b₂ ∈ Y₂, a₁ * b₁ = a₂ * b₂ →
       a₁ = a₂ ∧ b₁ = b₂ := by
@@ -326,7 +279,7 @@ theorem existsUnique_two_ch615 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       commV (Subgroup.zpowers (φ g3_615)), φ u x ∈ commV (Subgroup.zpowers (φ g3_615)) := by
     intro φ u hu x hx
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hpow φ u hu)
-    refine mem_commV_of_comm_ch615 ?_ hx
+    refine apply_mem_commV_zpowers_of_commute ?_ hx
     rw [← hk]
     exact (Commute.zpow_left (Commute.refl _) k).eq
   have hAeq : commV A = Y₁ ⊔ Y₂ := by

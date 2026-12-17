@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LConfig
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpSplit
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSL3F
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -13,8 +15,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Sym
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (statedSp_ext mem_statedSp_iff)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (eigenPlus eigenMinus invSMulOp
-  exists_bilin_split_equiv eigen_ne_bot isCompl_ker_sub_one_ker_add_one invSMulOp_mul_self
-  bilin_eq_zero_swap)
+  exists_bilin_split_equiv eigen_ne_bot invSMulOp_mul_self bilin_eq_zero_swap)
 open CFSG.ComponentClassification.TBLit CFSG.ComponentClassification.Burgoyne.PSL
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.Sp
 open scoped commutatorElement MatrixGroups
@@ -34,12 +35,12 @@ theorem false_of_sp {X : Type} [Group X] [Finite X] [Finite F] (hF : Nat.card F 
       ((y : GL (Fin r ⊕ Fin r) F) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F) = -1)
     (haa : a * a = c) (hbb : b * b = c) (hab : a * b = c * (b * a)) : False := by
   have : Fintype F := Fintype.ofFinite F
-  have h2 : (2 : F) ≠ 0 := Foote5.OddLieCore.two_ne_zero_of_card hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CharP F 3 := charP_of_card_eq_prime_pow (f := 1)
     (by rw [← Nat.card_eq_fintype_card, hF, pow_one])
   have hK : ringChar F ≠ 2 := by rw [ringChar.eq F 3]; norm_num
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two F hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hK
   set A : gsp r F := ⟨(g : GL (Fin r ⊕ Fin r) F), statedSp_le_gsp g.2⟩ with hAdef
   set M := ((A : GL (Fin r ⊕ Fin r) F) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F) with hM
   have hl0 : (1 : F) ≠ 0 := one_ne_zero
@@ -62,7 +63,7 @@ theorem false_of_sp {X : Type} [Group X] [Finite X] [Finite F] (hF : Nat.card F 
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : F, ((linA A : LinearMap.GeneralLinearGroup F (Fin r ⊕ Fin r → F)) :
       Module.End F (Fin r ⊕ Fin r → F)) ≠ c • 1 :=
@@ -115,7 +116,7 @@ theorem false_of_sp {X : Type} [Group X] [Finite X] [Finite F] (hF : Nat.card F 
     have hNF : N ≤ ClassicalInvolution.Balance.fixedGroup (conjSp r F A) := fixSub_le A W'
     have hNcomp : Open.IsComponentOf N
         (ClassicalInvolution.Balance.fixedGroup (conjSp r F A)) := by
-      refine ⟨hNF, ClassicalInvolution.isSubnormal_of_normal_subgroupOf hNF ?_,
+      refine ⟨hNF, Quasithin.A3.subnormal_of_normal hNF ?_,
         ⟨hq.1.commutator_eq_top, hq.2.1⟩⟩
       rw [Subgroup.normal_subgroupOf_iff hNF]
       exact fun q f hq' hf => conj_mem_fixSub hW' hf hq'
@@ -215,7 +216,7 @@ theorem false_of_sp {X : Type} [Group X] [Finite X] [Finite F] (hF : Nat.card F 
       exact one_ne_zero (neg_eq_zero.mp hm2.symm)
     exact mul_ne_zero h2 (mul_ne_zero hl0' hm0') hlm
   have hcompl : IsCompl (VPl A 1) (VMl A 1) :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA')
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA')
   have hdim : Module.finrank F (VPl A 1) + Module.finrank F (VMl A 1) = r + r := by
     have := Submodule.finrank_add_eq_of_isCompl hcompl
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin] at this
@@ -310,7 +311,7 @@ theorem exists_sp_iso {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X)
     have hz' := (QuotientGroup.eq_one_iff z).mp hz
     rw [mem_subgroupOf] at hz'
     obtain ⟨c', hc'⟩ := hz'
-    rcases Foote5.OddLieCore.eq_zero_or_one_or_neg_one hF (c' : F) with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF (c' : F) with h | h | h
     · exact absurd h (Units.ne_zero c')
     · left
       rw [← hc', GeneralLinearGroup.coe_scalar, h, map_one]

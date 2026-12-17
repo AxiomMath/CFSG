@@ -7,6 +7,8 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiOverCore
 import CFSG.GroupTheory.SylowIntersectionControl.Regular
 import CFSG.Quasithin.Background.AutOnFixV
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -72,17 +74,6 @@ private theorem normalClosure_le_comap_fixingSubgroup_ef36
   rw [heq]
   exact (fixingSubgroup M T).mul_mem ((fixingSubgroup M T).mul_mem (hS hs) (hL hnL))
     ((fixingSubgroup M T).inv_mem (hS hs))
-
-private lemma subgroupOf_map_subtype_eq_ef36 {M : Type*} [Group M] {Y : Subgroup M}
-    {K : Subgroup ↥Y} : (K.map Y.subtype).subgroupOf Y = K := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Y.subtype_injective hyx
-    rwa [this] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 omit [Finite Ω] in
 private theorem top_eq_normalClosure_gomiBarOf_sup_ef36 {B T : Subgroup Ω}
@@ -191,13 +182,13 @@ theorem Gomi410Cex.not_fixV_le_fixV_autOn (h : Gomi410Cex f hyp G)
   have hYfix := fixV_le_fixV_autOn_of_le_fixV_gomiBarOf_ef36 hB hBt hGB hCQ hT hTS hS hfix
   have hKV : omegaOneCenterOf T ≤ gomiV G :=
     omegaOneCenterOf_le_gomiV_of_pCoreOf_le hchar hT.1
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
   have hKfix : ∀ x (hx : x ∈ omegaOneCenterOf T),
       (⟨x, hKV hx⟩ : ↥(gomiV G)) ∈ fixV S := by
     intro x hx
     rw [← hTS]
     exact (AutOn.mem_fixV_autOn_iff (hT.1.trans (gomiV_moduleSetting G).2)
-      ⟨x, hKV hx⟩).mpr (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf T hx).2
+      ⟨x, hKV hx⟩).mpr (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hx).2
   have hKleCG : omegaOneCenterOf T ≤ Subgroup.centralizer (G : Set Ω) := by
     intro x hx
     rw [Subgroup.mem_centralizer_iff]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228Insp2ProofStar
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,25 +18,12 @@ section Roots
 
 variable {K : Type} [Field K]
 
-theorem cube_root_cases' {τ c : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (hc : c ^ 3 = 1) :
-    c = 1 ∨ c = τ ∨ c = τ ^ 2 := by
-  have hs : 1 + τ + τ ^ 2 = 0 := by
-    have h : (τ - 1) * (1 + τ + τ ^ 2) = 0 := by linear_combination hτ
-    exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hτ1)
-  have h : (c - 1) * (c - τ) * (c - τ ^ 2) = 0 := by
-    linear_combination hc - c ^ 2 * hs + c * τ * hs - hτ
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-
 theorem units_cube_root_cases {s₁ s₂ : Kˣ} (h₁ : s₁ ^ 3 = 1) (h₁1 : s₁ ≠ 1) (h₂ : s₂ ^ 3 = 1)
     (h₂1 : s₂ ≠ 1) : s₂ = s₁ ∨ s₂ = s₁ ^ 2 := by
   have h₁' : (s₁ : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, h₁, Units.val_one]
   have h₂' : (s₂ : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, h₂, Units.val_one]
   have h₁1' : (s₁ : K) ≠ 1 := fun h => h₁1 (Units.ext h)
-  rcases cube_root_cases' h₁' h₁1' h₂' with h | h | h
+  rcases eq_of_cube_eq_one h₁' h₁1' h₂' with h | h | h
   · exact absurd (Units.ext h) h₂1
   · exact Or.inl (Units.ext h)
   · exact Or.inr (Units.ext (by rw [h, Units.val_pow_eq_pow_val]))
@@ -207,7 +196,7 @@ theorem not_imageSL_le_diagSL {Q : Subgroup (Matrix.SpecialLinearGroup (Fin 3) K
     [Group.IsPerfect Q] (hQ : 1 < Nat.card Q) : ¬ Q ≤ diagSL K := by
   intro hle
   have hc : ∀ a b : Q, a * b = b * a := fun a b =>
-    Subtype.ext (mul_comm_of_isDiag_SL (hle a.2) (hle b.2))
+    Subtype.ext (mul_eq_mul_of_isDiag (hle a.2) (hle b.2))
   have := subsingleton_of_isPerfect_of_comm hc
   rw [Nat.card_unique (α := Q)] at hQ
   exact lt_irrefl 1 hQ
@@ -218,6 +207,6 @@ theorem one_lt_card_SL2 [Finite K] : 1 < Nat.card (Matrix.SpecialLinearGroup (Fi
   intro h
   have h' := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) K =>
     (M : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  simp [Matrix.SpecialLinearGroup.transvection_coe] at h'
+  simp at h'
 
 end CFSG.RankThree.PartTwo.Sec21.Item228Insp2Proof

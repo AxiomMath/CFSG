@@ -16,7 +16,7 @@ theorem factor_exponents {h : ℕ} (hh : h ≠ 0)
   intro p
   rw [Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply,Nat.factorization_pow,Finsupp.smul_apply]
+  simp only [add_apply,Nat.factorization_pow,smul_apply]
   by_cases h2 : p = 2
   · subst p
     norm_num [Nat.prime_two.factorization,(show Nat.Prime 5 by decide).factorization,

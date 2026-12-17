@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C135.Coords
 public import CFSG.Milestones.ASVolI.C135.Syl
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -110,7 +112,7 @@ theorem burnsideC135_W₁_invariant (hD : burnsideC135_DSG Q L W₁ W₂ α βU 
     · intro w hw
       rw [← h] at hw
       exact ((hmemK w).mp hw).2
-  exact burnsideC135_le_normalizer_of_conj key
+  exact le_normalizer_of_conj key
 
 end Irred
 

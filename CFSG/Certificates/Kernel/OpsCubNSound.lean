@@ -20,7 +20,7 @@ theorem appN_eq (X : Nat) : ∀ (n v : Nat), appN O X n v = O.app X n v
   | 0, _ => rfl
   | n + 1, v => by
     change strictN (O.vmul v X) (appN O X n) = O.app X n (O.vmul v X)
-    rw [strictN_eq, appN_eq X n]
+    rw [CFSG.KC.F2W.strictN_eq, appN_eq X n]
 
 theorem appBaseN_eq (b : Nat) : ∀ (xs : List Nat) (n v : Nat),
     appBaseN O b xs n v = O.appBase b xs n v
@@ -55,7 +55,7 @@ omit [Inhabited M] in
 theorem normalFormOK_of_N (b : Nat) {xs : List Nat} (hxs : ∀ x ∈ xs, H.P x) (t : Nat)
     (h : nfN O b xs t = true) : O₀.normalFormOK b (xs.map H.U) t = true := by
   unfold nfN at h
-  rw [forceL_eq] at h
+  rw [CertificateChecks.KernelCensus.W4Ly.lyForceL_eq] at h
   have hd := pairN_spec O (fun n => appBaseN O b xs n (O.unit t)) _ h
   obtain ⟨eu, qu⟩ := H.unit t
   unfold Ops.normalFormOK Ops.distinctOK
@@ -80,7 +80,7 @@ theorem cubicCheck_of_N {A B : Nat} {D : CubData} (eA : O₀.decode D.seedA = H.
   obtain ⟨eY, pY⟩ := hR.2 D.ry (by rw [hlen]; exact hy)
   obtain ⟨eH, pH⟩ := hR.2 D.rh (by rw [hlen]; exact hh)
   unfold cubN at hk
-  rw [forceB_eq] at hk
+  rw [J3Rec.forceB_eq] at hk
   generalize getN Rl D.rx = X at eX pX hk
   generalize getN Rl D.ry = Y at eY pY hk
   generalize getN Rl D.rh = Hm at eH pH hk

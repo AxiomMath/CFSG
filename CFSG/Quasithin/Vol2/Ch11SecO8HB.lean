@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Hall
 public import CFSG.Quasithin.Vol2.Ch11SecO8HA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,12 +15,6 @@ open CFSG.Open CFSG.Quasithin
 namespace O8H
 
 variable {G : Type} [Group G]
-
-theorem relIndex_sup_eq {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
 
 theorem sup_inf_eq_of_le_normalizer {P C W : Subgroup G} (hPW : P ≤ W)
     (hC : C ≤ Subgroup.normalizer (P : Set G)) : P ⊔ (C ⊓ W) = (P ⊔ C) ⊓ W := by
@@ -32,15 +29,6 @@ theorem sup_inf_eq_of_le_normalizer {P C W : Subgroup G} (hPW : P ≤ W)
     simpa using this
   exact Subgroup.mul_mem_sup hp ⟨hc, hcW⟩
 
-theorem inf_eq_bot_of_odd [Finite G] {P D : Subgroup G} (hP : IsPGroup 2 P)
-    (hD : Odd (Nat.card D)) : P ⊓ D = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hP
-  have hcop : Nat.Coprime (Nat.card P) (Nat.card D) := by
-    rw [hk]
-    exact Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hD)
-  exact (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
-
 theorem coprime_of_odd [Finite G] {P Q : Subgroup G} (hP : IsPGroup 2 P)
     (h : Odd (P.relIndex Q)) : Nat.Coprime (Nat.card P) (P.relIndex Q) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -50,7 +38,7 @@ theorem coprime_of_odd [Finite G] {P Q : Subgroup G} (hP : IsPGroup 2 P)
 
 theorem odd_relIndex_sup [Finite G] {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G))
     (hA : Odd (Nat.card A)) : Odd (B.relIndex (A ⊔ B)) := by
-  rw [relIndex_sup_eq h]
+  rw [relIndex_sup_right_of_le_normalizer h]
   exact hA.of_dvd_nat (Subgroup.relIndex_dvd_card B A)
 
 theorem complement_conj {P Q C : Subgroup G} {v : G} (hv : v ∈ P) (hPQ : P ≤ Q)
@@ -63,10 +51,10 @@ theorem complement_conj {P Q C : Subgroup G} {v : G} (hv : v ∈ P) (hPQ : P ≤
     intro K
     simp [CFSG.conjugate]
   have hPv : P.map (MulAut.conj v).toMonoidHom = P := by
-    rw [hmap, conjugate_eq_self_iff]
+    rw [hmap, ASVolI.burnsideI8h_conjugate_eq_iff]
     exact inv_mem (hQN hvQ)
   have hQv : Q.map (MulAut.conj v).toMonoidHom = Q := by
-    rw [hmap, conjugate_eq_self_iff]
+    rw [hmap, ASVolI.burnsideI8h_conjugate_eq_iff]
     exact Subgroup.le_normalizer (inv_mem hvQ)
   refine ⟨?_, ?_, ?_⟩
   · rw [← hQv]
@@ -142,7 +130,7 @@ theorem exists_conj_centralized [Finite G] {P D X : Subgroup G} (hP : IsPGroup 2
   have hC₁P : P ⊓ (C ⊓ W) = ⊥ := le_bot_iff.mp (hPC ▸ inf_le_inf_left P inf_le_left)
   have hC₁s : P ⊔ (C ⊓ W) = W := by
     rw [sup_inf_eq_of_le_normalizer hPW (hCQ.trans hQP), hPCs, inf_eq_right.mpr hWQ]
-  have hXPb : P ⊓ X = ⊥ := inf_eq_bot_of_odd hP hX
+  have hXPb : P ⊓ X = ⊥ := inf_eq_bot_of_two hP hX
   have hXPs : P ⊔ X = W := sup_comm P X
   obtain ⟨v, hv, hXv⟩ := H13.exists_mem_conj_of_complements hPW hWP hP hoddW inf_le_right hC₁P
     hC₁s le_sup_left hXPb hXPs
@@ -155,7 +143,7 @@ theorem exists_conj_centralized [Finite G] {P D X : Subgroup G} (hP : IsPGroup 2
   have hD'P : P ⊓ D' = ⊥ := le_bot_iff.mp (hPC' ▸ inf_le_inf_left P inf_le_left)
   have hD's : P ⊔ D' = N := by
     rw [sup_inf_eq_of_le_normalizer hPN (hC'Q.trans hQP), hPC's, inf_eq_right.mpr hNQ]
-  have hDPb : P ⊓ D = ⊥ := inf_eq_bot_of_odd hP hD
+  have hDPb : P ⊓ D = ⊥ := inf_eq_bot_of_two hP hD
   have hDPs : P ⊔ D = N := sup_comm P D
   obtain ⟨u, hu, hDu⟩ := H13.exists_mem_conj_of_complements hPN hNP hP
     (odd_relIndex_sup hDP hD) le_sup_left hDPb hDPs inf_le_right hD'P hD's

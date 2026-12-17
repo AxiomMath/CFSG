@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.ExtraspecialNormalForm
 public import CFSG.Sporadic.Recognition.LyonsAS44Quat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,10 +69,6 @@ theorem not_sq_a_one : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGro
 theorem not_sq_xa_zero : (QuaternionGroup.xa 0 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠ 1 := by
   decide
 
-theorem not_comm_a_xa : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠
-    QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by
-  decide
-
 theorem inWE_cases : ∀ w : Fin 4 → ZMod 2, inWE w →
     w = 0 ∨ w = ![1, 0, 0, 0] ∨ w = ![0, 0, 0, 1] ∨ w = ![1, 0, 0, 1] := by decide
 
@@ -79,19 +78,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type*} [Group G] {n : ℕ} {z : G} {q : Fin n → G} {c : Fin n → Fin n → ZMod 2}
-
-theorem bil_sub_left (c : Fin n → Fin n → ZMod 2) (v w u : Fin n → ZMod 2) :
-    bil c (v - w) u = bil c v u - bil c w u := by
-  simp only [bil, Pi.sub_apply, sub_mul]
-  rw [← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_sub_distrib _ _
-
-theorem zpow_val_inj (hz : z ≠ 1) {a b : ZMod 2} (h : z ^ a.val = z ^ b.val) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · rfl
-  · exact absurd (by simpa [val_one_two] using h.symm) hz
-  · exact absurd (by simpa [val_one_two] using h) hz
-  · rfl
 
 theorem nf_injective (h : Rel z q c) (hz : z ≠ 1) (hnd : Nondegenerate c) :
     Function.Injective (Function.uncurry (nf z q)) := by
@@ -520,7 +506,7 @@ theorem eq_K₁_or_K₂ {K : Subgroup G} (hKQ : K ≤ Qd z₀ v t a c₁)
       (φ.symm g : G) * (φ.symm g' : G) = (φ.symm (g * g') : G) := fun g g' => by
     rw [map_mul]; rfl
   have hqi : qf cMat wi = 1 := by
-    rcases zmod_two_cases (qf cMat wi) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf cMat wi) with h0 | h1
     · refine absurd ?_ not_sq_a_one
       have e := h.hasVec_sq hwi
       rw [h0] at e
@@ -529,7 +515,7 @@ theorem eq_K₁_or_K₂ {K : Subgroup G} (hKQ : K ≤ Qd z₀ v t a c₁)
       exact φ.symm.injective (Subtype.ext (by simpa using e))
     · exact h1
   have hqj : qf cMat wj = 1 := by
-    rcases zmod_two_cases (qf cMat wj) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf cMat wj) with h0 | h1
     · refine absurd ?_ not_sq_xa_zero
       have e := h.hasVec_sq hwj
       rw [h0] at e
@@ -538,8 +524,8 @@ theorem eq_K₁_or_K₂ {K : Subgroup G} (hKQ : K ≤ Qd z₀ v t a c₁)
       exact φ.symm.injective (Subtype.ext (by simpa using e))
     · exact h1
   have hb : bil cMat wi wj = 1 := by
-    rcases zmod_two_cases (bil cMat wi wj) with h0 | h1
-    · refine absurd ?_ not_comm_a_xa
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (bil cMat wi wj) with h0 | h1
+    · refine absurd ?_ q8_noncomm
       have e := h.hasVec_comm hwi hwj
       rw [h0] at e
       simp only [ZMod.val_zero, pow_zero, mul_one] at e

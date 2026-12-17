@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentrali
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwoOddFourGroups
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinNonIso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -17,7 +18,7 @@ theorem kleinSC_psl2
     (hF : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F)) :
     KleinSC (CFSG.GorensteinWalter.PSL2 F) := by
   intro V hV4 hV2 g hg
-  have hVK : IsKleinFour ↥V := CFSG.LinearGroups.isKleinFour_of_card_eq_four hV4
+  have hVK : IsKleinFour ↥V := isKleinFour_of_card_four_sq hV4
     (fun x => Subtype.ext (by simpa [sq] using hV2 x.1 x.2))
   have hC := CFSG.GorensteinWalter.psl2_kleinFour_centralizer_eq_self F hF V hVK
   rw [← hC]

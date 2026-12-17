@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3Z3B
 public import CFSG.ClassicalInvolution.Asc77.AscT3WGood
 public import CFSG.ClassicalInvolution.Asc77.AscT3XCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.AschTight.E2StarTargets
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -31,13 +35,13 @@ theorem z3_mem_centralizerModOdd_sup {K K' : Subgroup G}
   have hxK : x ∈ centralizerModOdd (⊤ : Subgroup G) K := mem_centralizerModOdd_top_iff.mpr hx
   have hxK' : x ∈ centralizerModOdd (⊤ : Subgroup G) K' := mem_centralizerModOdd_top_iff.mpr hx'
   have hxN : x ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
-    late_mem_normalizer_sup (cStar_le_normalizer K hx) (cStar_le_normalizer K' hx')
+    mem_normalizer_sup_of_mem (cStar_le_normalizer K hx) (cStar_le_normalizer K' hx')
   have hMK : K ⊔ K' ≤ Subgroup.normalizer (K : Set G) :=
     sup_le Subgroup.le_normalizer hKN
   have hMK' : K ⊔ K' ≤ Subgroup.normalizer (K' : Set G) :=
     sup_le hK'N Subgroup.le_normalizer
-  have hOK : oddCoreOf K ≤ oddCoreOf (K ⊔ K') := oddCoreOf_le_oddCoreOf le_sup_left hMK
-  have hOK' : oddCoreOf K' ≤ oddCoreOf (K ⊔ K') := oddCoreOf_le_oddCoreOf le_sup_right hMK'
+  have hOK : oddCoreOf K ≤ oddCoreOf (K ⊔ K') := Hall196.oddCoreOf_le_of_le_normalizer le_sup_left hMK
+  have hOK' : oddCoreOf K' ≤ oddCoreOf (K ⊔ K') := Hall196.oddCoreOf_le_of_le_normalizer le_sup_right hMK'
   refine ⟨trivial, hxN, mem_normalizer_oddCore_of_mem_normalizer hxN, ?_⟩
   let U : Subgroup G :=
     { carrier := {l | l ∈ K ⊔ K' ∧ ⁅x, l⁆ ∈ oddCoreOf (K ⊔ K')}
@@ -113,7 +117,7 @@ theorem Std20.z_perfect_central_involution (d : Std20 p f K K' J S R R' W V z t)
   have hcS : n * c * n⁻¹ ∈ (S : Subgroup G) :=
     hnT (conj_mem_conjSub (Subgroup.mem_zpowers c))
   have hcM' := late_cmo_conj_mem hcM n
-  have hsup : conjSub n (K ⊔ K') = K ⊔ K' := by rw [late_conjSub_sup, hnK, hnK']
+  have hsup : conjSub n (K ⊔ K') = K ⊔ K' := by rw [Sec7.conjSub_sup_eq, hnK, hnK']
   have htop : conjSub n (⊤ : Subgroup G) = ⊤ := by
     unfold conjSub
     rw [Subgroup.map_top]
@@ -123,7 +127,7 @@ theorem Std20.z_perfect_central_involution (d : Std20 p f K K' J S R R' W V z t)
     ⟨hcS, hcM'.2.1, hcM'.2.2.1, hcM'.2.2.2⟩
   rw [c7] at hcmo
   have hz2 : z * z = 1 := d.viol.hzK.sq
-  rcases eq_one_or_eq_of_mem_zpowers hz2 hcmo with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hcmo with h | h
   · exfalso
     apply hc1
     have : c = n⁻¹ * (n * c * n⁻¹) * n := by group

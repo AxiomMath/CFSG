@@ -87,7 +87,7 @@ theorem phiVal_eq (k : Fin m) {c : F} (hc : c ≠ 0) :
   rw [dite_eq_left (by rw [hval]; exact hc)]
   congr 1
   apply Units.ext
-  simpa using congrArg Neg.neg hval
+  simp
 
 private noncomputable def h2 (u : Fˣ) : SpecialLinearGroup (Fin 2) F :=
   SpecialLinearGroup.diag2nUnit (zero_ne_one : (0 : Fin 2) ≠ 1) u

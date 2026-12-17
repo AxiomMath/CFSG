@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartOne.S11d.FivePlusC
 import CFSG.RankThree.PartOne.S11.FivePlus
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 import CFSG.RankThree.PartOne.S10.NormalPCoreTwoCommutatorThetaComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -63,10 +67,10 @@ theorem componentExists_of
       le_normalizer_theta_of_le_normalizer hp (hAC.trans Subgroup.le_normalizer)
     have hcomm := vanishing_centralizes_invariant_two_subgroups hp (sectionTenSetup_vanishing hS)
       hAe hAcard hbA hb1 (U := S ⊓ inSubgroup (aschbacherSolvableCore p) C) inf_le_right
-      (hW.S_two.to_le inf_le_left) (le_normalizer_inf_of_le_normalizer hW.S_norm hAθ)
+      (hW.S_two.to_le inf_le_left) (le_normalizer_inf_of_le hW.S_norm hAθ)
     rw [Subgroup.commutator_comm]
     exact hcomm
-  have hCtop : C ≠ ⊤ := centralizer_singleton_ne_top_of_simple hnonab hb1
+  have hCtop : C ≠ ⊤ := centralizer_ne_top hnonab hb1
   have hcat : ∀ L ∈ thetaComponents p ↥C, Catalog ((L ⧸ aschbacherSolvableCore p L) ⧸
       Subgroup.center (L ⧸ aschbacherSolvableCore p L)) := by
     intro L hL
@@ -98,7 +102,7 @@ theorem componentExists_of
     rw [← hzc, ← Subgroup.map_commutator, hTc]
   have hS'norm : A ≤ normalizer ((T.map C.subtype : Subgroup G) : Set G) := hnormalizes hA'T
   have hS'A : T.map C.subtype = ⁅T.map C.subtype, A⁆ := by
-    refine le_antisymm ?_ (commutator_le_left_of_normalizes hS'norm)
+    refine le_antisymm ?_ (comm_le_of_le_normalizer hS'norm)
     calc T.map C.subtype = ⁅T.map C.subtype, Subgroup.zpowers c⁆ := hS'comm
       _ ≤ ⁅T.map C.subtype, A⁆ :=
         Subgroup.commutator_mono le_rfl (Subgroup.zpowers_le.mpr hcA)

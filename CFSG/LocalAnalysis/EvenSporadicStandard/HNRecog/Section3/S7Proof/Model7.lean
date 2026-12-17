@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.S7Proof.Model7Inv
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 

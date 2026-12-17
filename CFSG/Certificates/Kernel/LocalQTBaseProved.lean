@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 import CFSG.Certificates.Kernel.LocalQTBfsClosedProved
 import CFSG.Certificates.Kernel.LocalQTLatKSound
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 namespace CFSG.KC.LQT.BC.Pf
 
@@ -14,17 +17,6 @@ open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
   (RN bfsSet bfsSet_sound mem_closure_iff_H rawIsEnc)
 
 variable {n : Nat}
-
-theorem img_lt32 (s i : Nat) : P.img s i < 32 := by
-  rw [P.img_eq]
-  exact Nat.mod_lt _ (by omega)
-
-theorem img_ofFn {g : Nat → Nat} (hg : ∀ j < n, g j < 32) {i : Nat} (hi : i < n) :
-    P.img (P.ofFn n g) i = g i := by
-  rw [P.img_eq, P.ofFn_eq, P.E_digit hg hi]
-
-theorem img_mul {s t i : Nat} (hi : i < n) : P.img (P.mul n s t) i = P.img s (P.img t i) :=
-  img_ofFn (fun _ _ => img_lt32 _ _) hi
 
 theorem img_one (hn : n ≤ 32) {i : Nat} (hi : i < n) : P.img (P.one n) i = i :=
   img_ofFn (fun j hj => by omega) hi
@@ -76,7 +68,7 @@ theorem nodeRep_mul (hn : n ≤ 32) {c d : Nat} {s t : Array Nat} (hc : NodeRep 
   obtain ⟨hs, ⟨hc1, -⟩, hc2⟩ := hc
   obtain ⟨ht, ⟨hd1, -⟩, hd2⟩ := hd
   refine ⟨by simp [compArr, ht], can_ofFn hn fun j hj => hc1 _ (hd1 j hj), fun i hi => ?_⟩
-  rw [BW.Pf.img_compArr hs ht htl hi, img_mul hi, hd2 i hi, hc2 _ (htl i hi)]
+  rw [BW.Pf.img_compArr hs ht htl hi, Syl.Pf24.img_mulS hi, hd2 i hi, hc2 _ (htl i hi)]
 
 noncomputable def slpGoK (n : Nat) : List (Nat × Nat) → List Nat → List Nat :=
   List.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
@@ -130,20 +122,20 @@ theorem slpK_rep (hn : n ≤ 32) {ta tb : List Nat} (ha : tabL n ta = true)
     · exact nodeRep_codeL hn ha
     · exact nodeRep_codeL hn hb
     · simp at hj
-  · exact BW.Pf.slpOKK_spec' prog 2 hv
+  · exact PP.slpOKK_spec prog 2 hv
 
 theorem inv_of_mul (hn : n ≤ 32) {c d : Nat} {s t : Array Nat} (hc : NodeRep n c s)
     (hd : NodeRep n d t) (h : P.mul n d c = P.one n) : ∀ q < n, img t (img s q) = q := by
   intro q hq
   have e : P.img (P.mul n d c) q = P.img (P.one n) q := by rw [h]
-  rw [img_mul hq, img_one hn hq, hc.2.2 q hq, hd.2.2 _ (nodeRep_lt hc q hq)] at e
+  rw [Syl.Pf24.img_mulS hq, img_one hn hq, hc.2.2 q hq, hd.2.2 _ (nodeRep_lt hc q hq)] at e
   exact e
 
 theorem exists_perm (hn : n ≤ 32) {c d : Nat} {s : Array Nat} (hc : NodeRep n c s)
     (h : P.mul n d c = P.one n) : ∃ σ : Perm (Fin n), P.code σ = c := by
   have hinv : ∀ q < n, P.img d (P.img c q) = q := fun q hq => by
     have e : P.img (P.mul n d c) q = P.img (P.one n) q := by rw [h]
-    rwa [img_mul hq, img_one hn hq] at e
+    rwa [Syl.Pf24.img_mulS hq, img_one hn hq] at e
   let f : Fin n → Fin n := fun i => ⟨P.img c i, hc.2.1.1 i i.isLt⟩
   have hf : Function.Injective f := by
     intro i j hij
@@ -166,20 +158,11 @@ theorem exists_perms {f : Nat × Nat → Nat} : ∀ qp : List (Nat × Nat),
     obtain ⟨Lg, hL⟩ := exists_perms qp fun p' hp' => h p' (List.mem_cons_of_mem _ hp')
     exact ⟨σ :: Lg, by rw [List.map_cons, List.map_cons, hσ, hL]⟩
 
-theorem img_code (hn : n ≤ 32) (σ : Perm (Fin n)) {i : Nat} (hi : i < n) :
-    P.img (P.code σ) i = (σ ⟨i, hi⟩ : Nat) :=
-  (P.img_code' hn σ hi).trans (P.vals_fin σ ⟨i, hi⟩)
-
-theorem img_code_lt (hn : n ≤ 32) (σ : Perm (Fin n)) {i : Nat} (hi : i < n) :
-    P.img (P.code σ) i < n := by
-  rw [img_code hn σ hi]
-  exact (σ ⟨i, hi⟩).isLt
-
 theorem perm_ext_code (hn : n ≤ 32) {σ τ : Perm (Fin n)}
     (h : ∀ i < n, P.img (P.code σ) i = P.img (P.code τ) i) : σ = τ := by
   refine Equiv.ext fun i => Fin.ext ?_
   have := h i i.isLt
-  rwa [img_code hn σ i.isLt, img_code hn τ i.isLt] at this
+  rwa [CM.img_code_fix hn σ i.isLt, CM.img_code_fix hn τ i.isLt] at this
 
 theorem ptsOf_lt {G : List (Array Nat)} (hG : ∀ s ∈ G, ∀ q < n, img s q < n) :
     ∀ p ∈ ptsOf (List.range n) G, p < n := by
@@ -231,12 +214,6 @@ theorem ptsOf_getD_gen {G : List (Array Nat)} {t j : Nat} (ht : t < G.length) (h
     show n * (1 + t) + j - n = n * t + j by rw [Nat.mul_add, Nat.mul_one]; omega,
     ← List.getD_eq_getElem?_getD, flatMap_getD G ht hj]
 
-theorem getD_map_lt {f : Nat → Nat} {l : List Nat} {i : Nat} (hi : i < l.length) :
-    (l.map f).getD i 0 = f (l.getD i 0) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hi,
-    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-  rfl
-
 end CFSG.KC.LQT.BC.Pf
 
 public section
@@ -259,17 +236,17 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2 k := by
   classical
   have h32 : n ≤ 32 := by omega
-  rw [baseK, BW.Pf.andB_eq, BW.Pf.andB_eq, BW.Pf.andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [baseK, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨hta, htb, hso, hR⟩ := h
   obtain ⟨hlen, hrep⟩ := slpK_rep h32 hta htb hso
   generalize slpTabsA ta.toArray tb.toArray prog = T at hlen hrep ⊢
   generalize slpK n (codeL ta) (codeL tb) prog = R at hlen hrep hR
-  rw [baseR, BW.Pf.andB_eq, BW.Pf.andB_eq, BW.Pf.andB_eq, BW.Pf.andB_eq, BW.Pf.andB_eq,
+  rw [baseR, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq',
     Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at hR
   obtain ⟨hqp, hbd, hqi, hg, hh, hQ⟩ := hR
-  rw [P.letB_eq, P.letB_eq, P.letB_eq, LK.recMap] at hQ
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', listRec_map] at hQ
   rw [BW.Pf.allA_eq, List.all_eq_true] at hqp hqi
   simp only [BW.Pf.allBs_cons, BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true, Nat.blt_eq,
     hlen] at hbd
@@ -277,10 +254,10 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
   have hq1 : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hqp p hp
-    rw [BW.Pf.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
     exact this
   have hqi' : ∀ p ∈ qp, P.mul n (nodeK R p.2) (nodeK R p.1) = P.one n := fun p hp =>
-    P.beq_iff.1 (hqi p hp)
+    beq_eq_true.1 (hqi p hp)
   obtain ⟨Lg, hL⟩ : ∃ Lg : List (Perm (Fin n)), Lg.map P.code = qp.map fun p => nodeK R p.1 :=
     exists_perms qp fun p hp => exists_perm h32 (hrep _ (hq1 p hp).1) (hqi' p hp)
   rw [← hL] at hQ
@@ -302,12 +279,12 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
       P.code σ = P.one n ∨ P.code σ = nodeK R zn := by
     intro σ hσ hc
     have := (LK.allK_iff h32 Lg d _).1 hcen (RN.enc σ) ((hmemH σ).1 hσ)
-    rw [L.rnc_enc, P.impB_iff, P.orB_iff, P.beq_iff, P.beq_iff] at this
+    rw [L.rnc_enc, P.impB_iff, P.orB_iff, beq_eq_true, beq_eq_true] at this
     apply this
     rw [P.allL_iff]
     intro g hg
     obtain ⟨τ, hτ, rfl⟩ := List.mem_map.1 hg
-    rw [P.beq_iff, P.code_mul h32, P.code_mul h32, hc τ hτ]
+    rw [beq_eq_true, P.code_mul h32, P.code_mul h32, hc τ hτ]
   have hK3 : ∀ x, L.memT (L.bfsK n (Lg.map P.code) d).t x = true → ∃ σ ∈ H, P.code σ = x := by
     intro x hx
     obtain ⟨r, hr, rfl⟩ := (L.rep_memT (L.rep_bfsK h32 Lg d) x).1 hx
@@ -329,7 +306,7 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
   have hGlt : ∀ s ∈ G, ∀ q < n, img s q < n := fun s hs q hq => by
     obtain ⟨τ, -, e⟩ := hsG s hs
     rw [e q hq]
-    exact img_code_lt h32 τ hq
+    exact CM.img_code_lt h32 τ hq
   have hGs : ∀ τ ∈ Lg, ∃ s ∈ G, ∀ q < n, img s q = P.img (P.code τ) q := by
     intro τ hτ
     have hmem : P.code τ ∈ qp.map fun p => nodeK R p.1 := by
@@ -362,10 +339,10 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
     refine ⟨by simp only [hrt, List.length_map], fun x hx => ?_⟩
     simp only [hrt, List.mem_map] at hx
     obtain ⟨p, hp, rfl⟩ := hx
-    exact img_code_lt h32 σ (hpts p hp)
+    exact CM.img_code_lt h32 σ (hpts p hp)
   have hrt_getD : ∀ σ, ∀ q < n, (rt σ).getD q 0 = P.img (P.code σ) q := fun σ q hq => by
     simp only [hrt]
-    rw [getD_map_lt (by rw [ptsOf_length]; omega), ptsOf_getD hq]
+    rw [Pf.getD_map_lt (by rw [ptsOf_length]; omega), ptsOf_getD hq]
   have hrt_inj : ∀ σ τ, rt σ = rt τ → σ = τ := fun σ τ e =>
     perm_ext_code h32 fun i hi => by rw [← hrt_getD σ i hi, ← hrt_getD τ i hi, e]
   have hrt_one : rt 1 = ptsOf (List.range n) G := by
@@ -381,8 +358,8 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
     simp only [hrt, applyTab, List.map_map]
     apply List.map_congr_left
     intro p hp
-    rw [Function.comp_apply, hs _ (img_code_lt h32 σ (hpts p hp)), ← P.code_mul h32,
-      img_mul (hpts p hp)]
+    rw [Function.comp_apply, hs _ (CM.img_code_lt h32 σ (hpts p hp)), ← P.code_mul h32,
+      Syl.Pf24.img_mulS (hpts p hp)]
   set E := bfsSet (Lg.map RN.enc) d with hEdef
   set Ul := E.toList.map fun r => (ptsOf (List.range n) G).map (P.img (L.rnc r)) with hUldef
   have hUl : ∀ T', T' ∈ Ul ↔ ∃ σ ∈ H, T' = rt σ := by
@@ -465,7 +442,7 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
       NodeRep n gic git → ∀ p < n,
         conjImg zt gt git p = P.img (P.mul n gic (P.mul n zc gc)) p := by
     intro zc gc gic zt gt git hz hg' hgi p hp
-    rw [conjImg, img_mul hp, img_mul hp, hg'.2.2 p hp, hz.2.2 _ (nodeRep_lt hg' p hp),
+    rw [conjImg, Syl.Pf24.img_mulS hp, Syl.Pf24.img_mulS hp, hg'.2.2 p hp, hz.2.2 _ (nodeRep_lt hg' p hp),
       hgi.2.2 _ (nodeRep_lt hz _ (nodeRep_lt hg' p hp))]
   obtain ⟨σg, hσg, hcg⟩ := hK3 _ hmg
   obtain ⟨σh, hσh, hch⟩ := hK3 _ hmh
@@ -483,8 +460,8 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
     rfl
   unfold BaseCert
   rw [hm1, hm2]
-  refine ⟨?_, inv_of_mul h32 (hrep gn hgn) (hrep gin hgin) (P.beq_iff.1 hg),
-    inv_of_mul h32 (hrep hn' hhn) (hrep hin hhin) (P.beq_iff.1 hh), hEnum, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, inv_of_mul h32 (hrep gn hgn) (hrep gin hgin) (beq_eq_true.1 hg),
+    inv_of_mul h32 (hrep hn' hhn) (hrep hin hhin) (beq_eq_true.1 hh), hEnum, ?_, ?_, ?_, ?_, ?_⟩
   · intro p hp q hq
     rw [List.mem_map] at hp
     obtain ⟨a, ha, rfl⟩ := hp
@@ -518,9 +495,9 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
       simp only [List.length_range] at hc
       have e1 : (rt σ).getD (n * (1 + t) + q) 0 = P.img (P.code σ) (P.img (P.code τ) q) := by
         simp only [hrt]
-        rw [getD_map_lt hbound, ptsOf_getD_gen (by rw [hGl]; exact ht) hq, himgt q hq]
-      rw [e1, hrt_getD σ q hq, himgt _ (img_code_lt h32 σ hq)] at hc
-      rw [← P.code_mul h32, ← P.code_mul h32, img_mul hq, img_mul hq]
+        rw [Pf.getD_map_lt hbound, ptsOf_getD_gen (by rw [hGl]; exact ht) hq, himgt q hq]
+      rw [e1, hrt_getD σ q hq, himgt _ (CM.img_code_lt h32 σ hq)] at hc
+      rw [← P.code_mul h32, ← P.code_mul h32, Syl.Pf24.img_mulS hq, Syl.Pf24.img_mulS hq]
       exact hc
     rcases hK2 σ hσ hcomm with h1 | h1
     · left
@@ -543,7 +520,7 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
     apply List.map_congr_left
     intro p hp
     exact hch' p (hpts p hp)
-  · rw [P.notB_iff, P.beq_iff] at hnc
+  · rw [P.notB_iff, beq_eq_true] at hnc
     rw [← hcg, ← hch, P.code_mul h32, P.code_mul h32] at hnc
     have hne : σg * σh ≠ σh * σg := fun e => hnc (by rw [e])
     obtain ⟨q, hq⟩ : ∃ q : Fin n, (σg * σh) q ≠ (σh * σg) q := by
@@ -554,10 +531,10 @@ theorem base_sound_proved {n : Nat} (hn : n ≤ 24) (ta tb : List Nat) (prog : L
     rw [List.getD_eq_getElem?_getD, List.getElem?_range q.isLt, Option.getD_some]
     have hcg2 : ∀ x : Fin n, conjImg T[zn]! T[gn]! T[gin]! x = σg x := fun x => by
       rw [hcg' x x.isLt]
-      exact img_code h32 σg x.isLt
+      exact CM.img_code_fix h32 σg x.isLt
     have hch2 : ∀ x : Fin n, conjImg T[zn]! T[hn']! T[hin]! x = σh x := fun x => by
       rw [hch' x x.isLt]
-      exact img_code h32 σh x.isLt
+      exact CM.img_code_fix h32 σh x.isLt
     rw [hch2 q, hcg2 q, hcg2 (σh q), hch2 (σg q)]
     exact fun e => hq (Fin.ext e)
 

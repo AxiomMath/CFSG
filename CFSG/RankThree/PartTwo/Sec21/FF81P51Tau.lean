@@ -30,8 +30,6 @@ private theorem refl_e0 :
     (1 + vecMulVec (rep 6) ![1, 1, 1, 1] : Mat) *ᵥ (T0 *ᵥ e 0) = e 0 - (e 1 + e 2 + e 3) := by
   decide +kernel
 
-private theorem okL_six_eq : okL 6 = [![1, 0, 0, 0], ![1, 1, 1, 1], ![1, 2, 2, 2]] := rfl
-
 theorem exists_tau_of_mB {Γ : Subgroup GL4} (h : Hyp Γ)
     (hB : (cfgOf Γ).1 = mB) :
     ∃ g ∈ Γ, (g : Mat) *ᵥ (e 1 + e 2 + e 3) = e 1 + e 2 + e 3 ∧
@@ -39,7 +37,7 @@ theorem exists_tau_of_mB {Γ : Subgroup GL4} (h : Hyp Γ)
   have hm : rep 6 ∈ Om Γ := (cfgOf_fst h 6).1 (by rw [hB]; rfl)
   have hr := cfgOf_snd h 6 hm
   have hopt := cfgOf_opt h 6 (by decide)
-  rw [(cfgOf_fst h 6).2 hm, optL, ite_eq_left rfl, okL_six_eq] at hopt
+  rw [(cfgOf_fst h 6).2 hm, optL, ite_eq_left rfl, okL_six] at hopt
   have hOm := mem_Om_iff_pat h hB
   obtain ⟨r, hrΓ, hr1, -⟩ := real_refl h hr
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hopt

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderBasic
 public import Mathlib.RingTheory.Coalgebra.CoassocSimps
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,10 +28,6 @@ instance finite_lines [Finite U] (T : U ≃ₗ[ZMod 2] U) : Finite (Lines T) := 
 section Basic
 
 variable {T : U ≃ₗ[ZMod 2] U}
-
-theorem OrderThree.add_self (x : U) : x + x = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := rfl
-  rw [← two_smul (ZMod 2) x, h2, zero_smul]
 
 theorem OrderThree.ne_of_ne_zero (hT : OrderThree T) {m : U} (hm : m ≠ 0) : T m ≠ m :=
   fun h => hm (hT.fix m h)
@@ -81,7 +78,7 @@ theorem card_lineSpan [Finite U] (hT : OrderThree T) {m : U} (hm : m ≠ 0) :
     apply hTm
     have h2 : T m = -m := eq_neg_of_add_eq_zero_right h
     rw [h2]
-    have := OrderThree.add_self m
+    have := f2_add_self m
     exact (neg_eq_of_add_eq_zero_right this)
   have hset : {x : U | x = 0 ∨ x = m ∨ x = T m ∨ x = m + T m} = {0, m, T m, m + T m} := by
     ext x; simp
@@ -112,7 +109,7 @@ theorem isLine_lineSpan [Finite U] (hT : OrderThree T) {m : U} (hm : m ≠ 0) :
   · right; right; right; exact hT.sq m
   · right; left
     rw [map_add, hT.sq m]
-    have := OrderThree.add_self (T m)
+    have := f2_add_self (T m)
     calc T m + (m + T m) = m + (T m + T m) := by abel
       _ = m := by rw [this, add_zero]
 

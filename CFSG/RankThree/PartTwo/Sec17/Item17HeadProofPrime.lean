@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -145,7 +146,7 @@ theorem claim1715Prime_of (h41 : Sec4.Item4_1) : Claim1715Prime := by
   have eQ : (H ⧸ N) ≃* (L ⧸ aschbacherSolvableCore 3 L) := QuotientGroup.congr N _ eH hθ
   have hqL := Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_lA.1
   have hq : CFSG.IsQuasisimple (H ⧸ N) := CFSG.LocalCores.isQuasisimple_of_mulEquiv eQ.symm hqL
-  have hlayer : layer (H ⧸ N) = ⊤ := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hq
+  have hlayer : layer (H ⧸ N) = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hq
   obtain ⟨-, h2⟩ := h41 K hK4 H N hlayer
   have h5 := (h2 p hp (hpK.trans (by norm_num))).1 hp3
   have h6 := two_mul_le_open_pRank_of_isoLThreePi hp2 he hiso

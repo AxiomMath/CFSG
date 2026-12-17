@@ -52,9 +52,6 @@ theorem ms_lt (d : Fin 4) : MS d < 3159 := by
   · exact lt_of_eq_of_lt ms2 (by decide)
   · exact lt_of_eq_of_lt ms3 (by decide)
 
-theorem decV_inj {c d : Nat} (hc : c < 2187) (hd : d < 2187) (h : decV c = decV d) : c = d := by
-  rw [← encV_decV hc, ← encV_decV hd, h]
-
 theorem polarV_self (u : V) : polarV u u = 2 * qV u := by
   unfold polarV qV
   ring
@@ -71,7 +68,7 @@ theorem rxV_rxV {u : V} (hu : qV u = 1) (x : V) : rxV u (rxV u x) = x := by
 
 theorem rxN_rxN {u : Nat} (hu : qV (decV u) = 1) {c : Nat} (hc : c < 2187) :
     rxN u (rxN u c) = c :=
-  decV_inj (rxN_lt _ _) hc (by rw [decV_rxN, decV_rxN, rxV_rxV hu])
+  CFSG.OddStandard.SmallF3.Omega.E7RootSet.decV_injOn (rxN_lt _ _) hc (by rw [decV_rxN, decV_rxN, rxV_rxV hu])
 
 @[expose] noncomputable def rF (u : Nat) (c : Fin 2187) : Fin 2187 := ⟨rxN u c.val, rxN_lt u c.val⟩
 
@@ -162,7 +159,7 @@ theorem toV_inj {A B : Set (Fin 2187)} (h : toV A = toV B) : A = B := by
     intro A B h c hc
     have hx : decV c ∈ toV B := h ▸ mem_toV.2 ⟨c, hc, rfl⟩
     obtain ⟨d, hd, e⟩ := mem_toV.1 hx
-    rwa [Fin.ext (decV_inj d.2 c.2 e)] at hd
+    rwa [Fin.ext (CFSG.OddStandard.SmallF3.Omega.E7RootSet.decV_injOn d.2 c.2 e)] at hd
   ext c
   exact ⟨key h c, key h.symm c⟩
 

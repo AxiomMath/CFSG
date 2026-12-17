@@ -32,7 +32,7 @@ private lemma nondeg_comp_of_nondegOn {K V : Type} [Field K] [AddCommGroup V] [M
     {Q : QuadraticForm K V} {S : Submodule K V}
     (h : SUTB.NondegOn (QuadraticMap.polarBilin Q) S) :
     (polarBilin (Q.comp S.subtype)).Nondegenerate := by
-  refine nondeg_comp_subtype' (Q := Q) (S := S) ?_
+  refine nondeg_comp_subtype' (Q := Q) (P := S) ?_
   intro x hx hxy
   exact h x hx fun z hz => by
     rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm]

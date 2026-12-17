@@ -9,10 +9,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Six4a
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Seven1
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Seven2
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Seven34
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellLocal
 import CFSG.Quasithin.Background.C118PartnerB
+public import CFSG.Foundations.Catalog
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -46,7 +47,7 @@ private theorem aimg_symm_B0_max_Seven5 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     c.facts71.2.1
   have hB0S : CFSG.Quasithin.IsMaxElemAbelian (S : Subgroup G) (B0J S α A) :=
     c.seed.max_core_facts.1 _ hB0Q
-  have hB0T : B0J S α A ≤ T := maxElem_le_thompsonJ hB0S
+  have hB0T : B0J S α A ≤ T := Quasithin.B6.le_thompsonJ hB0S
   have hFaB0 : aimg T α (Fcore G) ≤ B0J S α A :=
     (le_sup_right : aimg T α (Fcore G) ≤ Fcore G ⊔ aimg T α (Fcore G)).trans le_sup_left
   have hB0aQ : B0J S α A ≤ aimg T α (CFSG.pCore 2 G) := by
@@ -54,7 +55,7 @@ private theorem aimg_symm_B0_max_Seven5 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     have hxT : x ∈ T := hB0T hx
     have hxc : x ∈ Subgroup.centralizer ((aimg T α (Fcore G) : Subgroup G) : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun w hw =>
-        (isElemAbelian_iff.mp hB0S.2.1).1 w (hFaB0 hw) x hx
+        (Quasithin.B6.isElemAbelian_iff.mp hB0S.2.1).1 w (hFaB0 hw) x hx
     have h1 : aimg T α (T ⊓ Subgroup.centralizer ((Fcore G : Subgroup G) : Set G)) =
         T ⊓ Subgroup.centralizer ((aimg T α (Fcore G) : Subgroup G) : Set G) := by
       rw [aimg_centralizer (S := T) (α := α) (Y := T) (Y' := Fcore G) hFJ, aimg_self]
@@ -88,9 +89,9 @@ private theorem X_core_max_Seven5 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     (mem_Fcore_iff.mp hf).2 _ hB0'max
   have hFiB0' : aimg T α.symm (Fcore G) ≤ aimg T α.symm (B0J S α A) := aimg_mono hFB0
   have hB0'D : aimg T α.symm (B0J S α A) ≤ DsubJ_Seven5 S α :=
-    le_inf hB0'max.1 fun x hx => mem_centralizer_sup
-      (fun y hy => (isElemAbelian_iff.mp hB0'max.2.1).1 y (hFB0' hy) x hx)
-      (fun y hy => (isElemAbelian_iff.mp hB0'max.2.1).1 y (hFiB0' hy) x hx)
+    le_inf hB0'max.1 fun x hx => EvenSmallLie.UnitarySix.YamadaEnd.mem_centralizer_sup
+      (fun y hy => (Quasithin.B6.isElemAbelian_iff.mp hB0'max.2.1).1 y (hFB0' hy) x hx)
+      (fun y hy => (Quasithin.B6.isElemAbelian_iff.mp hB0'max.2.1).1 y (hFiB0' hy) x hx)
   exact ⟨⟨hB0'D, hB0'max.2.1, fun B hBD hBe =>
       hB0'max.2.2 B (hBD.trans inf_le_left) hBe⟩,
     fun A' hA' => ⟨hA'.1.trans inf_le_left, hA'.2.1, fun B hBQ hBe =>
@@ -105,12 +106,12 @@ private theorem X_factsJ_Seven5 (c : DoubleSetupJ S ρ ψ Λ α A g) :
   let T : Subgroup G := CFSG.Quasithin.thompsonJ (S : Subgroup G)
   let JQ : Subgroup G := CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G)
   obtain ⟨hB0'DAe, hAe⟩ := X_core_max_Seven5 c
-  refine ⟨maxElem_le_thompsonJ hB0'DAe, ?_, ?_⟩
-  · exact thompsonJ_le_of_forall fun A' hA' => maxElem_le_thompsonJ (hAe A' hA')
+  refine ⟨Quasithin.B6.le_thompsonJ hB0'DAe, ?_, ?_⟩
+  · exact thompsonJ_le_of_forall fun A' hA' => Quasithin.B6.le_thompsonJ (hAe A' hA')
   · refine thompsonJ_le_of_forall fun A' hA' => ?_
     have hA'D : A' ≤ DsubJ_Seven5 S α := hA'.1
     have hA'Q : CFSG.Quasithin.IsMaxElemAbelian (CFSG.pCore 2 G) A' := hAe A' hA'
-    have hA'J : A' ≤ T := maxElem_le_thompsonJ (c.seed.max_core_facts.1 A' hA'Q)
+    have hA'J : A' ≤ T := Quasithin.B6.le_thompsonJ (c.seed.max_core_facts.1 A' hA'Q)
     have hA'C : A' ≤ Subgroup.centralizer
         ((aimg T α.symm (Fcore G) : Subgroup G) : Set G) :=
       hA'D.trans (inf_le_right.trans (Subgroup.centralizer_le
@@ -131,7 +132,7 @@ private theorem X_factsJ_Seven5 (c : DoubleSetupJ S ρ ψ Λ α A g) :
       ⟨hαA'Qle, isElemAbelian_aimg α hA'.2.1, fun B hBQ hBe => by
         have := hA'Q.2.2 B hBQ hBe
         rwa [← card_aimg (S := T) (α := α) hA'J] at this⟩
-    have hαA'R : aimg T α A' ≤ JQ := maxElem_le_thompsonJ hαA'Q
+    have hαA'R : aimg T α A' ≤ JQ := Quasithin.B6.le_thompsonJ hαA'Q
     have := aimg_mono (S := T) (α := α.symm) hαA'R
     rwa [aimg_symm_aimg (S := T) (α := α) hA'J] at this
 
@@ -170,10 +171,10 @@ private theorem commutator_X_Seven5 (c : DoubleSetupJ S ρ ψ Λ α A g)
     simpa only [tr] using tr_Fcore_le_thompsonJ_sylowJ c.seed α g (c.lam.vmod α c.hαΛ)
   have hUR : U ≤ JQ := by
     obtain ⟨A', hA', hle⟩ := hUAdm
-    exact hle.trans (maxElem_le_thompsonJ hA')
+    exact hle.trans (Quasithin.B6.le_thompsonJ hA')
   have hB0S : CFSG.Quasithin.IsMaxElemAbelian (S : Subgroup G) (B0J S α A) :=
     c.seed.max_core_facts.1 _ c.facts71.2.1
-  have hB0T : B0J S α A ≤ T := maxElem_le_thompsonJ hB0S
+  have hB0T : B0J S α A ≤ T := Quasithin.B6.le_thompsonJ hB0S
   apply le_antisymm
   · have h1 : ⁅XsubJ_Seven5 S α, Fcore G ⊔ U⁆ ≤ ⁅XsubJ_Seven5 S α, U⁆ := by
       rw [Subgroup.commutator_comm, sup_comm, Subgroup.commutator_comm (XsubJ_Seven5 S α)]
@@ -235,7 +236,7 @@ theorem DoubleSetupJ.Y_not_le_B (c : DoubleSetupJ S ρ ψ Λ α A g) :
   classical
   intro hYB
   have hZa := cj_Zfix_Seven5 c hYB
-  obtain ⟨a₀, ha₀, ha₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp c.hAQ
+  obtain ⟨a₀, ha₀, ha₀Q⟩ := not_le_iff_exists_mem_notMem.mp c.hAQ
   have ha : g * a₀ * g⁻¹ ∈ cj A g := by
     rw [mem_cj]
     have h1 : g * (g * a₀ * g⁻¹) * g⁻¹ = a₀ := by

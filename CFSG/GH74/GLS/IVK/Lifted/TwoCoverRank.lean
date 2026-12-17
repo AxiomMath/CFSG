@@ -4,6 +4,8 @@ public import CFSG.GH74.Uniqueness.SU.SU13TA1Basic
 public import CFSG.GH74.Uniqueness.SU.SU13TA1Invol
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -21,19 +23,6 @@ theorem le_pRank_two_of_elementaryAbelian {H : Type} [Group H] [Finite H] (E : S
   calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num)).le
     _ = Nat.card B := hB.symm
     _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
-theorem isElementaryAbelian_two_of_sq_eq_one {X : Type} [Group X] {H : Subgroup X}
-    (h : ∀ x ∈ H, x ^ 2 = 1) : CFSG.IsElementaryAbelian 2 H := by
-  have h' : ∀ x : H, x ^ 2 = 1 := fun x => Subtype.ext (by
-    rw [Subgroup.coe_pow, h x x.2, Subgroup.coe_one])
-  have hinv : ∀ x : H, x⁻¹ = x := fun x => by
-    rw [inv_eq_iff_mul_eq_one, ← sq, h']
-  have hcomm : IsMulCommutative H := ⟨⟨fun a b => by
-    calc a * b = (a * b)⁻¹ := (hinv _).symm
-      _ = b * a := by rw [mul_inv_rev, hinv, hinv]⟩⟩
-  exact
-    { toIsMulCommutative := hcomm
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one h' }
 
 theorem card_comap_of_surjective_two {X P : Type} [Group X] [Group P] [Finite X] {f : X →* P}
     (hf : Function.Surjective f) (H : Subgroup P) :
@@ -140,9 +129,9 @@ private theorem z2Reg_cycleType {a : Z2Cube} (ha : a ≠ 1) : (z2Reg a).cycleTyp
   have hne : z2Reg a ≠ 1 := fun h => ha (z2Reg_injective (by rw [h, map_one]))
   have hord : orderOf (z2Reg a) = 2 := orderOf_eq_prime hsq hne
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := z2Reg a) (by rw [hord]; exact Nat.prime_two)
-  have hsupp : (z2Reg a).support = Finset.univ := by
+  have hsupp : (z2Reg a).supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true, z2Reg_apply]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true, z2Reg_apply]
     intro h
     apply ha
     have := congrArg (fun y => y * x⁻¹) h
@@ -154,19 +143,6 @@ private theorem z2Reg_cycleType {a : Z2Cube} (ha : a ≠ 1) : (z2Reg a).cycleTyp
     omega
   rw [hk, hk3, hord]
   rfl
-
-private theorem cycleType_viaEmbeddingHom {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
-    [DecidableEq β] (ι : α ↪ β) (σ : Perm α) :
-    (Equiv.Perm.viaEmbeddingHom ι σ).cycleType = σ.cycleType := by
-  show (Equiv.Perm.viaEmbedding σ ι).cycleType = σ.cycleType
-  unfold Equiv.Perm.viaEmbedding
-  classical
-  convert Equiv.Perm.cycleType_extendDomain (Equiv.ofInjective ι.1 ι.2) (g := σ) using 3
-
-private theorem sign_eq_one_of_cycleType_two_four {n : ℕ} {σ : Perm (Fin n)}
-    (h : σ.cycleType = {2, 2, 2, 2}) : Perm.sign σ = 1 := by
-  rw [Perm.sign_of_cycleType, h]
-  decide
 
 theorem exists_subgroup_eight_cycleType_two_four {n : ℕ} (hn : 8 ≤ n) :
     ∃ R : Subgroup (alternatingGroup (Fin n)), Nat.card R = 8 ∧

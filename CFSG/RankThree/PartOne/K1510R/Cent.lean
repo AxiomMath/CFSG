@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec153Syl
 public import CFSG.RankThree.PartOne.S12.Sec1510FiveDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -101,7 +102,7 @@ theorem fixed_eq_one_of_cycle_swap {A : Subgroup G} {c : G} {L E : Subgroup G}
     have h1 : orderOf π ∣ 5 ^ a := orderOf_dvd_of_pow_eq_one hπpow
     have h2 : orderOf π ∣ 120 := by
       have := orderOf_dvd_natCard π
-      rwa [card_perm5] at this
+      rwa [card_perm_five] at this
     obtain ⟨j, hj, hjo⟩ := (Nat.dvd_prime_pow hp).1 h1
     have hj1 : j ≤ 1 := by
       by_contra hcon

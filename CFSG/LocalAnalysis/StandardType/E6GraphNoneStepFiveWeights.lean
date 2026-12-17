@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.E6GraphNoneStepFiveMoved
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -15,14 +16,6 @@ abbrev V6 := Fin TwistTag.E6.tag.rank → ℤ
 @[expose] def piF (i : Fin TwistTag.E6.tag.rank) : Fin Tag.F4.rank := e6IndexToF4 i
 
 private abbrev eR (m : Fin 72) : V6 := e6R m
-
-private theorem perm_perm : ∀ i : Fin TwistTag.E6.tag.rank,
-    TwistTag.E6.perm (TwistTag.E6.perm i) = i := by
-  decide
-
-private theorem perm_symm : ∀ i : Fin TwistTag.E6.tag.rank,
-    TwistTag.E6.perm.symm i = TwistTag.E6.perm i := by
-  decide
 
 private theorem foldT : ∀ m : Fin 72, ∀ i : Fin TwistTag.E6.tag.rank,
     (∀ k : Fin Tag.F4.rank, ((∑ j : Fin TwistTag.E6.tag.rank, if piF j = k then
@@ -53,7 +46,7 @@ private theorem smul_eq_imgT (w : WeylGroup TwistTag.E6.tag)
     (c : Fin TwistTag.E6.tag.rank → Bool)
     (hr : ∀ i, w • (Pi.single i 1 : V6) = -(Pi.single (selT c i) 1 : V6)) (v : V6) :
     w • v = imgT c v := by
-  rw [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.smul_eq_sum_single]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single]
   funext j
   simp only [hr, Finset.sum_apply, Pi.smul_apply, Pi.neg_apply, smul_eq_mul, imgT]
   rw [← Finset.sum_neg_distrib]
@@ -71,14 +64,14 @@ private theorem imgT_perm {c : Fin TwistTag.E6.tag.rank → Bool}
     (h : ∀ i, selT c i = TwistTag.E6.perm i) (v : V6) :
     imgT c v = -permLattice TwistTag.E6.perm v := by
   funext j
-  simp only [imgT, h, Pi.neg_apply, permLattice, Function.comp_apply, perm_symm]
+  simp only [imgT, h, Pi.neg_apply, permLattice, Function.comp_apply, RankThree.PartOne.KE.e6_perm_symm_apply]
   congr 1
   rw [Finset.sum_eq_single (TwistTag.E6.perm j)]
-  · rw [perm_perm, ite_eq_left rfl]
+  · rw [SeitzReduction.twistedE6_perm_perm, ite_eq_left rfl]
   · intro b _ hb
     rw [ite_eq_right]
     intro h'
-    exact hb (by rw [← h', perm_perm])
+    exact hb (by rw [← h', SeitzReduction.twistedE6_perm_perm])
   · simp
 
 private theorem smul_cases (w : WeylGroup TwistTag.E6.tag)
@@ -97,7 +90,7 @@ private theorem smul_cases (w : WeylGroup TwistTag.E6.tag)
       calc permLattice TwistTag.E6.perm v =
           permLattice TwistTag.E6.perm (-permLattice TwistTag.E6.perm (w⁻¹ • v)) :=
             congrArg _ this
-        _ = -(w⁻¹ • v) := by rw [rho_neg, rho_rho]
+        _ = -(w⁻¹ • v) := by rw [LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.permLattice_neg_aux, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
     exact neg_eq_iff_eq_neg.1 h2.symm
 
 theorem exists_orderOf_three (L : Type) [Field L] [IsAlgClosed L] [CharP L 2] :
@@ -116,7 +109,7 @@ private theorem rootChar_fold {L : Type} [Field L] (ζ : Lˣ) (k : Fin Tag.F4.ra
     rootChar (fun i : Fin TwistTag.E6.tag.rank =>
         (Pi.mulSingle k ζ : Fin Tag.F4.rank → Lˣ) (e6IndexToF4 i)) v =
       ζ ^ (∑ j, if piF j = k then v j else 0) := by
-  rw [rootChar, ← CFSG.RankThree.PartOne.KLR.prod_zpow_eq_zpow_sum]
+  rw [rootChar, ← prodZpowSum]
   refine Finset.prod_congr rfl fun j _ => ?_
   by_cases h : piF j = k
   · rw [ite_eq_left h]; simp only [piF] at h; rw [h, Pi.mulSingle_eq_same]

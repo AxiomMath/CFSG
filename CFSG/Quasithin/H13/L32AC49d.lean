@@ -143,10 +143,10 @@ theorem mem_range_conjNormal_of_normalizes
       have hj : CFSG.QuasithinUnique.Ch1.AltSix.epsPerm x0 (σ⁻¹ i) = σ⁻¹ i := by
         have := congrArg (fun j => σ⁻¹ j) hi
         simpa [Perm.mul_apply] using this
-      have hmem : σ⁻¹ i ∉ (CFSG.QuasithinUnique.Ch1.AltSix.epsPerm x0).support := by
-        rw [Perm.mem_support, not_not]
+      have hmem : σ⁻¹ i ∉ (CFSG.QuasithinUnique.Ch1.AltSix.epsPerm x0).supportFinset := by
+        rw [Perm.mem_supportFinset_iff, not_not]
         exact hj
-      have hfull : (CFSG.QuasithinUnique.Ch1.AltSix.epsPerm x0).support = Finset.univ :=
+      have hfull : (CFSG.QuasithinUnique.Ch1.AltSix.epsPerm x0).supportFinset = Finset.univ :=
         Finset.eq_univ_of_card _ (by rw [hsupp, Fintype.card_fin])
       exact hmem (hfull ▸ Finset.mem_univ _)
     ·
@@ -164,7 +164,7 @@ theorem mem_range_conjNormal_of_normalizes
       apply hfpf (σ i)
       rw [← hσb, CFSG.QuasithinUnique.Ch1.AltSix.autOf_apply,
         CFSG.QuasithinUnique.Ch1.AltSix.phi_true]
-      simp [Perm.mul_apply, CFSG.QuasithinUnique.Ch1.AltSix.epsPerm_apply, hi]
+      simp [Perm.mul_apply, CFSG.KD.LQT.Six4099.epsPerm_apply, hi]
 
 theorem conjNormal_injective :
     Function.Injective (MulAut.conjNormal : Perm (Fin 6) →* MulAut A6) := by

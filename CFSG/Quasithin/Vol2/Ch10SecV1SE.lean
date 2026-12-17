@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecV1SC
 public import CFSG.Quasithin.Vol2.Ch10SecV1SB
 public import CFSG.Quasithin.Vol2.Ch10SecV1SD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -12,15 +14,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
 variable {H : Type} [Group H] {L : Subgroup H} {K : Type} [Field K]
-
-theorem le_normalizer_of_conj_mem {J : Subgroup H} (h : ∀ l ∈ L, ∀ x ∈ J, l * x * l⁻¹ ∈ J) :
-    L ≤ Subgroup.normalizer (J : Set H) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h l hl x, fun hx => ?_⟩
-  have := h l⁻¹ (L.inv_mem hl) _ hx
-  rwa [inv_inv, show l⁻¹ * (l * x * l⁻¹) * l = x by group] at this
 
 namespace SumTwo
 
@@ -51,7 +44,7 @@ theorem conj_grHom (S : SumTwo φ V W₀ W₁) (a : K) (l : ↥L) (w : ↥W₀) 
 
 theorem le_normalizer_graph (S : SumTwo φ V W₀ W₁) (a : K) :
     L ≤ Subgroup.normalizer (S.graph a : Set H) := by
-  refine le_normalizer_of_conj_mem fun l hl x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun l hl x hx => ?_
   obtain ⟨w, rfl⟩ := hx
   exact ⟨_, (S.conj_grHom a ⟨l, hl⟩ w).symm⟩
 

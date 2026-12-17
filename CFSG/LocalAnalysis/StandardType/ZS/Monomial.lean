@@ -35,7 +35,7 @@ private theorem basisSumSq_add_basis (a b : Fin n) :
   have hrepr : ∀ m, f.repr (f a + f b) m =
       (if a = m then 1 else 0) + (if b = m then 1 else 0) := by
     intro m
-    rw [map_add, Finsupp.add_apply, Module.Basis.repr_self_apply,
+    rw [map_add, add_apply, Module.Basis.repr_self_apply,
       Module.Basis.repr_self_apply]
   simp only [hrepr]
   by_cases hab : a = b
@@ -138,27 +138,6 @@ theorem repr_diagMap_mul_permMap (d : Fin n → (ZMod p)ˣ) (σ : Equiv.Perm (Fi
     f.repr ((diagMap p f d * permMap p f σ) v) m = (d m : ZMod p) * f.repr v (σ.symm m) := by
   rw [mul_apply_eq_comp, repr_diagMap, repr_permMap]
 
-theorem eq_of_diagMap_mul_permMap_eq {d d' : Fin n → (ZMod p)ˣ} {σ σ' : Equiv.Perm (Fin n)}
-    (h : diagMap p f d * permMap p f σ = diagMap p f d' * permMap p f σ') : d = d' ∧ σ = σ' := by
-  have hmain : ∀ m : Fin n, (d m : ZMod p) = (d' m : ZMod p) ∧ σ.symm m = σ'.symm m := by
-    intro m
-    have h1 := congrArg (fun g : W ≃ₗ[ZMod p] W => f.repr (g (f (σ.symm m))) m) h
-    have hl : f.repr ((diagMap p f d * permMap p f σ) (f (σ.symm m))) m = (d m : ZMod p) := by
-      rw [mul_apply_eq_comp, repr_diagMap, repr_permMap, Module.Basis.repr_self_apply,
-        ite_eq_left rfl, mul_one]
-    have hr : f.repr ((diagMap p f d' * permMap p f σ') (f (σ.symm m))) m =
-        (d' m : ZMod p) * (if σ.symm m = σ'.symm m then 1 else 0) := by
-      rw [mul_apply_eq_comp, repr_diagMap, repr_permMap, Module.Basis.repr_self_apply]
-    rw [hl, hr] at h1
-    by_cases hσ : σ.symm m = σ'.symm m
-    · rw [ite_eq_left hσ, mul_one] at h1
-      exact ⟨h1, hσ⟩
-    · rw [ite_eq_right hσ, mul_zero] at h1
-      exact absurd h1 (Units.ne_zero (d m))
-  refine ⟨funext fun m => Units.ext (hmain m).1, ?_⟩
-  have hsym : σ.symm = σ'.symm := Equiv.ext fun m => (hmain m).2
-  simpa using congrArg Equiv.symm hsym
-
 @[expose] def MonomialAction {U : Type} [AddCommGroup U] [Module (ZMod p) U]
     {V : Submodule (ZMod p) U} {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) V)
     (t : U ≃ₗ[ZMod p] U) (d : Fin n → (ZMod p)ˣ) (σ : Equiv.Perm (Fin n)) : Prop :=
@@ -183,7 +162,7 @@ theorem apply_eq_smul_of_permMap_fixes {U : Type} [AddCommGroup U] [Module (ZMod
     {t : U ≃ₗ[ZMod p] U} {d : Fin n → (ZMod p)ˣ} {σ : Equiv.Perm (Fin n)}
     {l : Fin n} (hσ : σ l = l) (hds : MonomialAction f t d σ) :
     t ((f l : V) : U) = (d l : ZMod p) • (f l : U) := by
-  rw [hds (f l), mul_apply_eq_comp, permMap_apply_basis, hσ, diagMap_apply_basis]
+  rw [hds (f l), mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, hσ, wMon_diagMap_apply]
   rfl
 
 theorem exists_pair_fin_three (l : Fin 3) :

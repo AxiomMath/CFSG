@@ -15,11 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 section RealizationStep
 
-private theorem ggInduced_mono' {G : Type} [Group G] {H H' : Subgroup G} {Bs : Subgroup G}
-    (h : H ≤ H') {φ : MulAut ↥Bs} (hφ : φ ∈ ggInduced H Bs) : φ ∈ ggInduced H' Bs := by
-  obtain ⟨g, hg, hgN, hgφ⟩ := hφ
-  exact ⟨g, h hg, hgN, hgφ⟩
-
 private theorem ggBraid_conj_eq {α : Type*} [Group α] {a u v : α} (hu : u * u = 1)
     (h : v = (u * v) * u * (u * v)⁻¹) :
     (a * u) * v * (a * u)⁻¹ = (a * v) * u * (a * v)⁻¹ := by
@@ -124,13 +119,13 @@ theorem ggForkCross_realize (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) (hJ
   ·
     right
     exact ⟨L, (hPump G p B Bs x L D J hcfg hop hInn hNT hsc hp5).1,
-      ggInduced_mono' hLt hindt, hφL c, hφL v₂⟩
+      ggInduced_mono hLt hindt, hφL c, hφL v₂⟩
   ·
     right
     rcases (hPump G p B Bs x L D J hcfg hop hInn hNT hsc hp5).2 d K' hnb' with hlat | hnoref
-    · exact ⟨K', hlat, ggInduced_mono' hJtK' hindt, ggInduced_mono' hJK' hcJ,
-        ggInduced_mono' hJK' hvJ⟩
-    · exact absurd hrt (hnoref _ (ggInduced_mono' hJtK' hindt))
+    · exact ⟨K', hlat, ggInduced_mono hJtK' hindt, ggInduced_mono hJK' hcJ,
+        ggInduced_mono hJK' hvJ⟩
+    · exact absurd hrt (hnoref _ (ggInduced_mono hJtK' hindt))
   ·
     left
     exact ggFork_cross_zero_of_commute hp2 ι hF hlin hlina hind (hcomm (φ c) hcJ)

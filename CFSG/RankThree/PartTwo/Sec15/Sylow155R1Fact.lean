@@ -55,7 +55,7 @@ theorem mem_zpowers_of_commute_of_maximal {M : Type} [Group M] [Finite M] (N : S
       _ = y * (b * z) := by group
   have hE : CFSG.Assembly.IsElemAbelian 3
       (A.map (QuotientGroup.mk' N) ⊔ Subgroup.zpowers y) :=
-    CFSG.RankThree.PartTwo.Sec15.isElemAbelian_sup_zpowers hAtelem hy3 hcommA
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hAtelem hy3 hcommA
   obtain ⟨S, hAS, hSmap, hS_elem, -⟩ :=
     Sylow155T51.exists_elemAbelian_lift_le N hN hA3 hE le_sup_left
   have hSeq : S = A := hmax S hS_elem hAS

@@ -28,12 +28,12 @@ private theorem local_fixed_cases
   obtain ⟨u,hu⟩ := Equiv.Perm.cycleType_prime_order (σ := g) (by rw [ho]; decide)
   have hsum := g.sum_cycleType
   rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,ho] at hsum
-  have hle := Finset.card_le_univ g.support
+  have hle := Finset.card_le_univ g.supportFinset
   rw [hF] at hle
-  have hpos : 0 < g.support.card := by
+  have hpos : 0 < g.supportFinset.card := by
     by_contra hn
-    have hz : g.support.card = 0 := by omega
-    exact hgne (Equiv.Perm.card_support_eq_zero.mp hz)
+    have hz : g.supportFinset.card = 0 := by omega
+    exact hgne (Equiv.Perm.card_supportFinset_eq_zero.mp hz)
   left
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.sum_cycleType,hF]
   omega

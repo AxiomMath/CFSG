@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107XRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,15 +31,6 @@ theorem ne_pair_of_node0 {τ : Tag} {v w : Fin τ.rank → ℤ} (hv : v (node0 �
 theorem conjSub_val {G : Type*} [Group G] (E : Subgroup G) (y : G) (hE : ∀ e ∈ E, y * e * y⁻¹ ∈ E)
     (e : E) : ((conjSub E y hE e : E) : G) = y * e * y⁻¹ :=
   rfl
-
-theorem conj_mem_closure {G : Type*} [Group G] {S : Set G} {y : G}
-    (hS : ∀ t ∈ S, y * t * y⁻¹ ∈ Subgroup.closure S) :
-    ∀ e ∈ Subgroup.closure S, y * e * y⁻¹ ∈ Subgroup.closure S := by
-  intro e he
-  have h : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj y).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    exact fun t ht => hS t ht
-  exact h he
 
 @[expose] noncomputable def fE {τ : Tag} {K : Type} [Field K] {Ψ : List (Fin τ.rank → ℤ)} {ι : Type*}
     (ψ : ι → Fin τ.rank → ℤ) (hψ : ∀ i, ψ i ∈ Ψ) (i : ι) (c : K) :
@@ -103,7 +95,7 @@ theorem central_coeff_zero {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     exact mul_mem (comm_mem_E hS hroot h0node hβr hβ0 hall hε c)
       (Subgroup.subset_closure ⟨ε, hε, c, rfl⟩)
   let φ : ↥(Subgroup.closure (rootSet τ K Ψ)) →* ↥(Subgroup.closure (rootSet τ K Ψ)) :=
-    conjSub _ (rootEl τ K β 1) (conj_mem_closure hconj)
+    conjSub _ (rootEl τ K β 1) (EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens hconj)
   let f : ι → ↥(Subgroup.closure (rootSet τ K Ψ)) := fun i => fE ψ hψ i (x i)
   let w : ι → ↥(Subgroup.closure (rootSet τ K Ψ)) := fun i => φ (f i) * (f i)⁻¹
   have hfix : φ (∏ i, f i) = ∏ i, f i := by

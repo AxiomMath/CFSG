@@ -5,20 +5,14 @@ public import CFSG.LocalAnalysis.StandardType.GGLayerCycModelOmegaSec
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Orthogonal
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG CFSG.Open CFSG.StandardType CFSG.Assembly CFSG.LieType.Universal.Spin
-
-private theorem exists_card_eq_two_pow (F : Type) [Field F] [Finite F] [CharP F 2] :
-    ∃ n : ℕ, Nat.card F = 2 ^ n := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card]; exact hn⟩
 
 private noncomputable def projMinusEquiv (m : ℕ) (F : Type) [Field F] [CharP F 2] (b c : F) :
     OrthRest.RMinus F m b c ≃* StatedProj (StatedOmega (StatedQuadMinus (m + 1) F b c)) := by
@@ -56,7 +50,7 @@ theorem rk2SplitTwDOmegaTorus_holds {F : Type} [Field F] [Finite F] [CharP F 2] 
       X ≠ ⊥ ∧ IsPGroup 2 X ∧ IsElemAbelian p E ∧ Nat.card E = p ^ (ℓ - 1) ∧
         E ≤ Subgroup.normalizer
           (X : Set (StatedProj (StatedOmega (StatedQuadMinus ℓ F b c)))) := by
-  obtain ⟨n, hn⟩ := exists_card_eq_two_pow F
+  obtain ⟨n, hn⟩ := RankThree.GF2n.Stroth80.endgK_card_eq_two_pow F
   have hpn : p ∣ 2 ^ n + 1 := by rw [← hn]; exact hpq
   obtain ⟨U, E, hU, hU2, hEU, hEab, hEcard⟩ :=
     OrthRestTail.torus_minus (m := ℓ - 1) (K := F) (n := n) b c hn (by omega) hp hp2 hpn hirr

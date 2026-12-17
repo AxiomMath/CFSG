@@ -16,10 +16,6 @@ universe u v
 
 section GW
 
-theorem oddCore_eq_pPrimeCore (G : Type*) [Group G] : CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm
-
 theorem gw_cases
     {G : Type} [Group G] [Finite G] (hD : HasDihedralSylowTwo G)
     (hO : CFSG.oddCore G = ⊥) :
@@ -27,7 +23,7 @@ theorem gw_cases
       ∃ (F : Type) (_ : Field F) (_ : Finite F), IsOddPrimePower (Nat.card F) ∧
         ∃ L : Subgroup G, L.Normal ∧ Odd L.index ∧
           (Nonempty (L ≃* PSL2 F) ∨ Nonempty (L ≃* PGL2 F)) := by
-  have hO2 : CFSG.pPrimeCore 2 G = ⊥ := (oddCore_eq_pPrimeCore G) ▸ hO
+  have hO2 : CFSG.pPrimeCore 2 G = ⊥ := (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two G) ▸ hO
   let qE : (G ⧸ CFSG.pPrimeCore 2 G) ≃* G :=
     (QuotientGroup.quotientMulEquivOfEq hO2).trans QuotientGroup.quotientBot
   rcases CFSG.GorensteinWalter.gorensteinWalter G hD with
@@ -48,11 +44,6 @@ theorem gw_cases
 end GW
 
 section Structure
-
-theorem oddCore_eq_bot_of_mulEquiv {A : Type*} {B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.oddCore A = ⊥) : CFSG.oddCore B = ⊥ := by
-  rw [oddCore_eq_pPrimeCore] at h ⊢
-  rw [← CFSG.pPrimeCore_map_iso 2 e, h, Subgroup.map_bot]
 
 end Structure
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -24,21 +25,6 @@ theorem perm3_eq_top_of_normal {N : Subgroup (Equiv.Perm (Fin 3))} (hN : N.Norma
 theorem perm3_inv : ∀ τ ρ : Equiv.Perm (Fin 3), τ ≠ 1 → τ ^ 2 = 1 → ρ ≠ 1 → ρ ^ 3 = 1 →
     τ * ρ * τ⁻¹ * ρ = 1 := by
   decide
-
-theorem perm3_sq_eq_one_of_pow (x : Equiv.Perm (Fin 3)) {b : ℕ} (hx : x ^ 2 ^ b = 1) :
-    x ^ 2 = 1 := by
-  have h1 : orderOf x ∣ 2 ^ b := orderOf_dvd_of_pow_eq_one hx
-  have h6 : orderOf x ∣ 6 := by
-    have := orderOf_dvd_natCard x
-    rwa [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  obtain ⟨c, -, hc⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hc1 : c ≤ 1 := by
-    by_contra hc1
-    have h4 : 4 ∣ orderOf x := hc ▸ pow_dvd_pow 2 (by omega : 2 ≤ c)
-    exact absurd (h4.trans h6) (by decide)
-  apply orderOf_dvd_iff_pow_eq_one.mp
-  rw [hc]
-  exact pow_dvd_pow 2 hc1
 
 variable {Q : Type} [Group Q] [Finite Q] {S H : Subgroup Q}
 
@@ -166,7 +152,7 @@ theorem o2_facts (hS : IsSylowTwoOf S ⊤) (hab : ∀ a ∈ S, ∀ b ∈ S, a * 
     have h1 : s ^ 2 ^ b = 1 := by
       have := congrArg Subtype.val hsb
       simpa using this
-    apply perm3_sq_eq_one_of_pow (φ s) (b := b)
+    apply perm_three_sq_of_two_pow (φ s) (k := b)
     rw [← map_pow, h1, map_one]
   have hOab : ∀ a ∈ O, ∀ b ∈ O, a * b = b * a := by
     intro a ha b' hb'

@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1979.W4C1Siegel
 public import CFSG.GF2Type.Smith1979.W4C1Syl
 public import CFSG.LargeExtraspecial.S12FourteenMain
 public import CFSG.LargeExtraspecial.S14C13Model
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -26,7 +27,7 @@ theorem ncard_singular_le (hQ : Q.polarBilin.Nondegenerate) (hV : finrank (ZMod 
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have hc : Nat.card V = 4 ^ 4 := CFSG.LargeExtraspecial.S12DW.natCard_eq_four_pow (by rw [hV])
   have h3 := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q
-    (CFSG.LargeExtraspecial.S12DW.polar_eq_zero_imp hQ) hc
+    (polar_eq_zero_imp hQ) hc
   have h4 := CFSG.LargeExtraspecial.S12DW.ncard_eq_zero_eq Q
   rw [hc] at h4
   norm_num at h3 h4
@@ -288,9 +289,9 @@ theorem false_of_spSix_action
     (hcard : Nat.card L * 2 ^ (finrank (ZMod 2) D + 1) = 2 ^ 8)
     (hfaith : finrank (ZMod 2) D = 4 → ∀ ℓ ∈ L, (∀ v ∈ D, ρ ℓ v = v) → ℓ = 1) : False := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have he : s12SpIsometries b = LinearMap.BilinForm.isometryGroup b := by
+  have he : s12SpIsometries b = LinearMap.isometryGroup b := by
     ext g
-    exact LinearMap.BilinForm.mem_isometryGroup_iff.symm
+    exact LinearMap.mem_isometryGroup_iff.symm
   have hnd : b.Nondegenerate :=
     (LinearMap.IsAlt.isRefl hb₁).nondegenerate_iff_separatingLeft.mpr hb₂
   obtain ⟨φ⟩ := CFSG.LargeExtraspecial.S14.nonempty_isometryGroup_equiv_statedSp

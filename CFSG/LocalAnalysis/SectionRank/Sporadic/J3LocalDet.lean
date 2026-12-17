@@ -5,8 +5,8 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
 public import Certificates.Data.CFSGNative.SectionRank.J3LocalDet
 public meta import Certificates.Data.CFSGNative.SectionRank.J3LocalDet
 import CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate8022
 public import CFSG.Open.Defs
+import Certificates.Kernel.LocalQT.SR.J3LocalDet
 
 public section
 
@@ -50,7 +50,7 @@ theorem J3_perfect_local_det_witness :
       ((a * d - b * c : ℤ) : ZMod 3) ≠ 1 ∧
       (∀ k ∈ K, Commute cc k) ∧ orderOf cc = 3 ∧ Subgroup.zpowers cc ⊓ K = ⊥ := by
   obtain ⟨K, hP, Q, x, y, h, cc, hK, hQ, hQc, hn, hgen, hx, hy, hcK, hcc, hcK1⟩ :=
-    Certificates.certificate8022
+    CertificateChecks.KernelLocalQT.j3_local_det
   have hK' : Nat.card K = 360 := hK
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK']; decide)
   exact ⟨K, hP, Q, x, y, h, cc, 2, 1, 1, 0, hK', hQ, hQc,

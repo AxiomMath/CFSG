@@ -217,7 +217,7 @@ theorem item2110JField_of_res8 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
     have hle : zpowers c ⊔ (A ⊓ L) ≤ A := sup_le (zpowers_le.mpr hcA) inf_le_left
     have hlt : A ⊓ L < zpowers c ⊔ (A ⊓ L) := by
       refine lt_of_le_of_ne le_sup_right fun h => hcL ?_
-      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := mem_sup_left (mem_zpowers c)
+      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := Subgroup.mem_sup_left (mem_zpowers c)
       rw [← h] at hc'
       exact hc'.2
     have hdvd : Nat.card (zpowers c ⊔ (A ⊓ L) : Subgroup G) ∣ 3 ^ 3 := by
@@ -280,7 +280,7 @@ theorem item2110JField_of_res8 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
     rw [Sec13.sectionCentralizer_eq_inf hAJ, hDeq]
   have hJ8 := not_nonempty_projSL_two_eight hm2 hJm
   have hJU8 := not_isSLThreePiAt_eight hm2 hJm
-  have hEF : partTwoE G = partTwoF G := hpair.side (mem_partTwoE_of_card hpair h27')
+  have hEF : partTwoE G = partTwoF G := hpair.side (Item228ResProof.mem_partTwoE_of_card hpair h27')
   by_cases hT : A ∈ partTwoT G
   · exact (hST G A d J hpair.standing hpair.mem_S hT h27 hdA hd1 ⟨hJs, hJ⟩ hsc
       (Or.inr (Or.inr ⟨hJ8, hJU8⟩)) hEF c hcA).1 hfield

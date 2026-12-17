@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYGrp
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,20 +19,6 @@ open scoped commutatorElement
 section Aux
 
 variable {Q : Type*} [Group Q]
-
-theorem mem_of_odd_order_of_index_two {Q₁ : Subgroup Q} (hQ₁ : Q₁.index = 2) {x : Q}
-    (hx : Odd (orderOf x)) : x ∈ Q₁ := by
-  have hn : Q₁.Normal := Subgroup.normal_of_index_eq_two hQ₁
-  have h2 := Subgroup.pow_index_mem Q₁ x
-  rw [hQ₁] at h2
-  obtain ⟨k, hk⟩ := hx
-  have hpow : x ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
-  have : x = (x ^ 2) ^ (k + 1) := by
-    rw [← pow_mul]
-    calc x = x ^ (2 * k + 1) * x := by rw [hpow, one_mul]
-      _ = x ^ (2 * (k + 1)) := by rw [← pow_succ]; congr 1
-  rw [this]
-  exact Q₁.pow_mem h2 _
 
 end Aux
 
@@ -50,7 +42,7 @@ theorem mem_commutator_of_index_two (hQ : Nat.card Q = 1200) (f : Perm (Fin 5) �
     intro σ hσ
     have h3 : orderOf (f σ) = 3 := by
       rw [orderOf_injective f hf σ, hσ.orderOf]
-    exact mem_of_odd_order_of_index_two hQ₁ (by rw [h3]; decide)
+    exact mem_of_odd_of_index_two hQ₁ (by rw [h3]; decide)
   have hAQL : A ≤ QL := by
     rw [← hAperf, Subgroup.commutator_le]
     intro a ha b hb
@@ -81,7 +73,7 @@ theorem mem_commutator_of_index_two (hQ : Nat.card Q = 1200) (f : Perm (Fin 5) �
       simpa using this
     exact orderOf_eq_one_iff.1 this
   have hZcard : Nat.card Z = 10 := by
-    rw [hZ, card_sup_of_commute htr hZd, Nat.card_zpowers, Nat.card_zpowers, hto, hr5]
+    rw [hZ, card_sup_of_comm htr hZd, Nat.card_zpowers, Nat.card_zpowers, hto, hr5]
   have hAcard : Nat.card A = 60 := by
     rw [hA, Subgroup.card_map_of_injective hf, nat_card_alternatingGroup]
     simp [Nat.factorial]
@@ -97,7 +89,7 @@ theorem mem_commutator_of_index_two (hQ : Nat.card Q = 1200) (f : Perm (Fin 5) �
     rw [hσ1, map_one]
   have hZAc : ∀ z ∈ Z, ∀ a ∈ A, z * a = a * z := fun z hz a _ => hZc z hz a
   have hZAcard : Nat.card ↥(Z ⊔ A) = 600 := by
-    rw [card_sup_of_commute hZAc hZA, hZcard, hAcard]
+    rw [card_sup_of_comm hZAc hZA, hZcard, hAcard]
   have hQ₁card : Nat.card Q₁ * 2 = 1200 := by
     have := Subgroup.card_mul_index Q₁
     rwa [hQ₁, hQ] at this
@@ -105,7 +97,7 @@ theorem mem_commutator_of_index_two (hQ : Nat.card Q = 1200) (f : Perm (Fin 5) �
   have hQ₁eq : Z ⊔ A = Q₁ :=
     Subgroup.eq_of_le_of_card_ge (sup_le hZQ₁ hAQ₁) (by omega)
   have huQ₁ : u ∈ Z ⊔ A := by rw [hQ₁eq]; exact hQL huL
-  obtain ⟨z, hz, a, ha, hua⟩ := mem_sup_of_commute hZAc huQ₁
+  obtain ⟨z, hz, a, ha, hua⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZAc huQ₁
   have hz2 : z * z = 1 := by
     have h1 : z * z = (a * a)⁻¹ := by
       have h0 : (z * a) * (z * a) = 1 := by rw [← hua]; exact hu2
@@ -119,7 +111,7 @@ theorem mem_commutator_of_index_two (hQ : Nat.card Q = 1200) (f : Perm (Fin 5) �
       rw [h1]; exact A.inv_mem (mul_mem ha ha)⟩
     rw [hZA, mem_bot] at hzA
     exact hzA
-  obtain ⟨p, hp, s, hs, hzps⟩ := mem_sup_of_commute htr hz
+  obtain ⟨p, hp, s, hs, hzps⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm htr hz
   have hzt : z = 1 ∨ z = t := by
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hp
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hs
@@ -145,7 +137,7 @@ theorem mem_commutator_of_index_two (hQ : Nat.card Q = 1200) (f : Perm (Fin 5) �
           _ = r ^ (2 * n * 3) := by rw [← zpow_add]; ring_nf
       rw [this, hrs, one_zpow]
     rw [hzps, hrn, mul_one]
-    exact zpow_involution ht2 m
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 m
   rcases hzt with rfl | rfl
   · rw [one_mul] at hua
     rw [hua]

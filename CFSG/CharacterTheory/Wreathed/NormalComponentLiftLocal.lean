@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.NormalComponentLiftGroup
 public import CFSG.CharacterTheory.Wreathed.TorusSplitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -152,7 +153,7 @@ theorem swap_comm_torusFixedCore
   set y := wreathModelHom S e (Original.x2 (2 ^ n))
   set w := wreathModelHom S e (Original.z (2 ^ n))
   have hyz : y * (r : G) = r * y := (Subgroup.mem_centralizer_iff.mp hzT y (x2_mem_four n S e))
-  have hdr := commute_of_inf_eq_bot hJR (d_mem hnonab n hn S e hfour J hJM hJR) hr
+  have hdr := commute_of_normal_inf_eq_bot hJR (d_mem hnonab n hn S e hfour J hJM hJR) hr
   have hdz : (y * w) * (r : G) = r * (y * w) := by
     rw [← nModel_d_coe n hn S e]
     exact congrArg Subtype.val hdr

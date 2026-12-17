@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanP1Model
 public import CFSG.ClassicalInvolution.Phan.PhanD7Block
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,60 +17,6 @@ open scoped MatrixGroups
 section SL2
 
 variable {F : Type} [Field F]
-
-theorem sq_eq_one_sl2 (h2 : (2 : F) ≠ 0) {M : SL(2, F)} (h : M * M = 1) : M = 1 ∨ M = -1 := by
-  have hm : (M : Matrix (Fin 2) (Fin 2) F) * M = 1 := by
-    simpa using congrArg (fun N : SL(2, F) => (N : Matrix (Fin 2) (Fin 2) F)) h
-  have hd : (M : Matrix (Fin 2) (Fin 2) F).det = 1 := M.2
-  obtain ⟨a, b, c, d, hM⟩ : ∃ a b c d : F, (M : Matrix (Fin 2) (Fin 2) F) = !![a, b; c, d] :=
-    ⟨_, _, _, _, Matrix.eta_fin_two _⟩
-  rw [hM] at hm hd
-  rw [Matrix.det_fin_two_of] at hd
-  rw [Matrix.mul_fin_two, Matrix.one_fin_two] at hm
-  have e00 := congrFun (congrFun hm 0) 0
-  have e01 := congrFun (congrFun hm 0) 1
-  have e10 := congrFun (congrFun hm 1) 0
-  have e11 := congrFun (congrFun hm 1) 1
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at e00 e01 e10 e11
-  by_cases hs : a + d = 0
-  · exfalso
-    have hd' : d = -a := by linear_combination hs
-    rw [hd'] at hd
-    apply h2
-    linear_combination -e00 - hd
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      exact (mul_eq_zero.1 this).resolve_right hs
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      exact (mul_eq_zero.1 this).resolve_right hs
-    rw [hb, hc] at hd e00 e11
-    have ha : a * a = 1 := by linear_combination e00
-    have had : a * d = 1 := by linear_combination hd
-    have hadd : a = d := by
-      have : a * (a - d) = 0 := by linear_combination ha - had
-      rcases mul_eq_zero.1 this with h0 | h0
-      · exfalso
-        rw [h0] at ha
-        simp at ha
-      · exact sub_eq_zero.1 h0
-    have ha1 : a = 1 ∨ a = -1 := by
-      have : (a - 1) * (a + 1) = 0 := by linear_combination ha
-      rcases mul_eq_zero.1 this with h0 | h0
-      · exact Or.inl (sub_eq_zero.1 h0)
-      · exact Or.inr (eq_neg_of_add_eq_zero_left h0)
-    rcases ha1 with h1 | h1
-    · left
-      refine Subtype.ext ?_
-      rw [hM]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, h1, ← hadd]
-    · right
-      refine Subtype.ext ?_
-      rw [hM]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, h1, ← hadd]
 
 end SL2
 
@@ -141,7 +88,7 @@ theorem spinAction_sInv (hg : GoodFamily S) (hS : ModelSpec S ε hε h4) (h2 : (
     have h4' : a = 1 := hg.inj k (by rw [h3, map_one])
     exact negOne_ne_one (unitaryInvolution K p f) h2K
       (torusTwo_injective _ (by rw [← ha, h4', map_one]))
-  rcases sq_eq_one_sl2 h2 hsq with h | h
+  rcases eq_one_or_neg_of_mul_self h2 hsq with h | h
   · exact absurd h hne
   · rw [sInv_eq, ← ha, ← hM, h]
 

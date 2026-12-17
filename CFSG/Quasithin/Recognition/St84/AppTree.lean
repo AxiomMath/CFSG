@@ -26,7 +26,6 @@ import CFSG.Quasithin.Recognition.St84.Gen.L2RankOne
 public import CFSG.Quasithin.EmptyFaithful.F112HypW
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
 public import CFSG.HardMathSupport.Solomon.Proving.Basic
@@ -36,7 +35,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.Quasithin.Background.B4Statement
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -55,6 +53,11 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -487,7 +490,7 @@ theorem f112_S_le_normalizer_borelOf {L1 L2 S : Subgroup H}
       simpa [conjSub] using
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hF.1.h1.normalizes hs)
     have hSS : conjSub s (S ⊓ L1) = S ⊓ L1 := by
-      rw [conjSub_inf, conjSub_eq_of_mem hs, hSL]
+      rw [conjSub_inf, F7.conjSub_eq_of_mem hs, hSL]
     have hB : conjSub s (borelOf L1 S) = borelOf L1 S := by
       rw [borelOf, conjSub_inf, hSL, ← conjSub_normalizer s (S ⊓ L1), hSS]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hB
@@ -496,7 +499,7 @@ theorem f112_S_le_normalizer_borelOf {L1 L2 S : Subgroup H}
       simpa [conjSub] using
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hF.1.h2.normalizes hs)
     have hSS : conjSub s (S ⊓ L2) = S ⊓ L2 := by
-      rw [conjSub_inf, conjSub_eq_of_mem hs, hSL]
+      rw [conjSub_inf, F7.conjSub_eq_of_mem hs, hSL]
     have hB : conjSub s (borelOf L2 S) = borelOf L2 S := by
       rw [borelOf, conjSub_inf, hSL, ← conjSub_normalizer s (S ⊓ L2), hSS]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hB
@@ -506,7 +509,7 @@ theorem f112_card_oTwoQuot {L : Subgroup H}
     (h : VA5 L) : Nat.card (oTwoQuot ↥L) = 60 := by
   obtain ⟨e⟩ := h
   rw [Nat.card_congr e.toEquiv]
-  have := CFSG.Walter.psl2_even_card (f := 2) (by norm_num)
+  have := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 2) (by norm_num)
   norm_num at this ⊢
   exact this
 
@@ -562,7 +565,7 @@ theorem f112_not_five_dvd_card_bigB {L1 L2 S : Subgroup H}
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_five hd
     norm_num at this
   have hSN : S ≤ Subgroup.normalizer ((borelOf L1 S ⊔ borelOf L2 S : Subgroup H) : Set H) :=
-    le_normalizer_sup (f112_S_le_normalizer_borelOf hF).1
+    le_normalizer_sup_of (f112_S_le_normalizer_borelOf hF).1
       (f112_S_le_normalizer_borelOf hF).2
   have hK : ¬ 5 ∣ Nat.card ↥(borelOf L1 S ⊔ borelOf L2 S) := by
     have h := CFSG.HardMathSupport.Solomon.Coordinator.not_dvd_card_sup_of_le_normalizer
@@ -1288,27 +1291,23 @@ theorem f112E5_normal {L1 L2 S : Subgroup H}
 omit [Finite H] in
 theorem f112_charTwo_P1_of_hyp111R {L1 L2 S : Subgroup H} (hR : Hyp111R L1 L2 S) :
     CharTwo (f112P1 L1 L2 S) :=
-  F112W.charTwo_beta hR
+  F1.parabolic_charTwo hR
 
 omit [Finite H] in
 theorem f112_charTwo_P2_of_hyp111R {L1 L2 S : Subgroup H} (hR : Hyp111R L1 L2 S) :
     CharTwo (f112P2 L1 L2 S) := by
-  have h := F112W.charTwo_beta hR.symm
+  have h := F1.parabolic_charTwo hR.symm
   simpa [f112P2, bigB_comm] using h
-
-theorem f112_charTwo_top {G : Type*} [Group G] {P : Subgroup G} (h : CharTwo P) :
-    CharTwo (⊤ : Subgroup ↥P) :=
-  CFSG.Quasithin.F6.charTwo_of_mulEquiv (Subgroup.topEquiv (G := ↥P)).symm h
 
 omit [Finite H] in
 theorem f112_charTwo_stabilizer_of_hyp111R {L1 L2 S : Subgroup H} (hR : Hyp111R L1 L2 S)
     (v : Vtx (f112Gold L1 L2 S)) :
     CharTwo (MulAction.stabilizer (f112Gold L1 L2 S).Universal v) := by
   have hP2 : CharTwo (f112P2 L1 L2 S) := by
-    have h := F112W.charTwo_beta hR.symm
+    have h := F1.parabolic_charTwo hR.symm
     simpa [f112P2, bigB_comm] using h
   exact charTwo_stabilizer (f112Gold L1 L2 S)
-    (f112_charTwo_top (F112W.charTwo_beta hR)) (f112_charTwo_top hP2) v
+    (f112_charTwo_top (F1.parabolic_charTwo hR)) (f112_charTwo_top hP2) v
 
 theorem f112_charTwoStab {L1 L2 S : Subgroup H}
     (hF : F112HypW L1 L2 S) (h1 : VA5 L1) (h2 : VA5 L2) :

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLBLevel
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -67,7 +68,7 @@ theorem YData.hall [Finite Y] (h : YData Y U P) (hU : IsSylowTwoOf U ⊤) (j : F
       exact Subgroup.mem_sup_right (conj_mem_R (hΛP hy) hz)
   have hnorm : Λ ≤ Subgroup.normalizer
       ((Subgroup.zpowers x ⊔ pCoreOf 2 Λ : Subgroup Y) : Set Y) := fun y hy =>
-    mem_normalizer_of_map_le (key y hy) (key y⁻¹ (Λ.inv_mem hy))
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le (key y hy) (key y⁻¹ (Λ.inv_mem hy))
   have hxV := CFSG.QuasithinUnique.le_pCoreOf_of_le_normalizer hVΛ hnorm hV
     (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
   exact CFSG.QuasithinUnique.le_pCoreOf_of_le_normalizer hRn (le_normalizer_R (P j))
@@ -90,7 +91,7 @@ theorem YData.lieLevel [Finite Y] (h : YData Y U P) (hU : IsSylowTwoOf U ⊤) :
   nonsolv A hUA _ hA hns := by
     obtain ⟨j, hjk, hd⟩ := h.res.2.2.2.2.1 A hUA hA hns
     refine ⟨j, hjk, ?_⟩
-    rw [← dInf_eq_perfectCore, ← hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← hd]
     exact dInf_le A
   norm_le j := inf_le_right.trans (h.norm j)
   solv A hUA _ hs := h.solv A hUA hs

@@ -80,7 +80,7 @@ theorem input15120MLDHardB_of_simple (h38 : A38ForSQTK) (kN : SporadicSixNotA38)
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : π.ker ≤ Subgroup.center ↥L := by
     rw [hπdef, QuotientGroup.ker_mk']
-    exact pCore_le_center_of_quasisimple hcomp.2.2
+    exact L3Aut.pCore_le_center_of_quasisimple hcomp.2.2
   have hker2 : IsPGroup 2 ↥π.ker := by
     rw [hπdef, QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup
@@ -101,7 +101,7 @@ theorem input15120MLDHardB_of_simple (h38 : A38ForSQTK) (kN : SporadicSixNotA38)
   have hMLL : ML ≤ L := inf_le_right
   have hpc : pCoreOf 2 L ≤ S₀ := pCoreOf_two_le_of_sylowIn hSyl.1 hSyl.2.1 hSyl.2.2
   have hkB : π.ker ≤ B' := by
-    rw [hπdef, QuotientGroup.ker_mk', ← pCoreOf_subgroupOf]
+    rw [hπdef, QuotientGroup.ker_mk', ← subgroupOf_pCoreOf_eq]
     intro x hx
     exact hpc hx
   have hkM : π.ker ≤ M' := fun x hx => hSM (hkB hx)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.FormFlag
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem perp_sub_mem_of_sub_mem (hρ : IsIsometric F ρ) {W W' : Submodule K V} 
     ρ g v - v ∈ F.perp W' := by
   intro w hw
   have h1 := hρ g (ρ g⁻¹ w) v
-  rw [rep_apply_inv_apply] at h1
+  rw [rep_apply_rep_inv] at h1
   rw [F.β_sub_right, h1, ← F.β_sub_left]
   exact hv _ (hg w hw)
 
@@ -69,15 +70,9 @@ theorem eq_bot_of_le_normalizer_of_triv [Finite V] (p : ℕ) [Fact p.Prime] [Cha
   have : Nontrivial X := (Subgroup.nontrivial_iff_ne_bot X).2 hne
   exact Group.IsPerfect.not_isNilpotent (G := X) hXp'.isNilpotent
 
-theorem finrank_perp_add_finrank [FiniteDimensional K V] (W : Submodule K V) :
-    Module.finrank K (F.perp W) + Module.finrank K W = Module.finrank K V := by
-  have h := F.finrank_perp W
-  have h2 := Submodule.finrank_le W
-  omega
-
 theorem two_mul_finrank_le_of_isTotallyIsotropic [FiniteDimensional K V] {W : Submodule K V}
     (hW : F.IsTotallyIsotropic W) : 2 * Module.finrank K W ≤ Module.finrank K V := by
-  have h1 := finrank_perp_add_finrank F W
+  have h1 := ReflForm.finrank_perp F W
   have h2 := Submodule.finrank_mono hW
   omega
 

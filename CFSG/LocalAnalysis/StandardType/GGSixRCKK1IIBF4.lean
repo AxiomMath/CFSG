@@ -194,13 +194,13 @@ private theorem rckp4_pair
     exact one_ne_zero (xPar_injective (F := F) (K := GaloisField 2 1) rckp4_isRoot_gamma
       (hy.trans (xPar_zero (F := F) rckp4_gamma).symm))
   have hxy : Commute x y :=
-    commute_xPar (F := F) (K := GaloisField 2 1) f4Data_valid_exact noG2_F4
+    commute_xPar (F := F) (K := GaloisField 2 1) CFSG.LieType.Steinberg.Adjoint.f4Data_valid noG2_F4
       rckp4_isRoot_theta rckp4_isRoot_gamma (by decide +kernel)
       rckp4_not_isRoot_theta_add_gamma 1 1
   have hz : ⁅z, x⁆ = y := by
     change ⁅xPar F rckp4_delta (1 : GaloisField 2 1),
       xPar F rckp4_theta (1 : GaloisField 2 1)⁆ = xPar F rckp4_gamma (1 : GaloisField 2 1)
-    exact rckp4_commutator F f4Data_valid_exact
+    exact rckp4_commutator F CFSG.LieType.Steinberg.Adjoint.f4Data_valid
   have hzx : z * x * z⁻¹ = x * y := by
     have h1 : z * x * z⁻¹ = ⁅z, x⁆ * x := by
       rw [commutatorElement_def]; group

@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf14Ab8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf16F7
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf18CrossModel
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf8Y
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -28,14 +29,14 @@ variable {G : Type} [Group G] [Finite G] {P : Set (Subgroup G)} {k : ℕ}
 
 theorem exists_vec_of_pCore (hk : 5 ≤ k) (I : AEIdent P k) {x : G} (hx : x ∈ pCoreOf 2 (pSpan P)) :
     ∃ hxP : x ∈ pSpan P, ∃ v : Fin k → ZMod 2, I.φ ⟨x, hxP⟩ = mkQ k (ofVec v) := by
-  have hxX : x ∈ pSpan P := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _ hx
+  have hxX : x ∈ pSpan P := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   set T : Subgroup ↥(pSpan P) := (pCoreOf 2 (pSpan P)).subgroupOf (pSpan P) with hT
   have hTn : T.Normal := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2
     (pSpan P) (pSpan P) le_rfl (by rw [Subgroup.subgroupOf_self]; infer_instance)
   have hT2 : IsPGroup 2 ↥T :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 (pSpan P)).of_equiv
       (Subgroup.subgroupOfEquivOfLe
-        (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 (pSpan P))).symm
+        (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (pSpan P))).symm
   have hxT : (⟨x, hxX⟩ : ↥(pSpan P)) ∈ T := hx
   have hker := TL4.AECov.le_ker_permHom_of_normal I hk hTn hT2 hxT
   obtain ⟨v, -, hv⟩ := TL4.AECov.exists_vec_of_mem_ker_permHom I hker
@@ -124,7 +125,7 @@ theorem exists_pairInv {m : ℕ} (hm : 5 ≤ m) (htw : S.TwinLab m)
     rw [e2, map_mul, hI, ← map_mul, TL4.ofVec_mul_ofVec]
     have h0 : (TL4.pairVec a c + TL4.pairVec a c : Fin m → ZMod 2) = 0 := by
       funext x
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     rw [h0]
     exact (congrArg (mkQ m) (rfl : (ofVec (0 : Fin m → ZMod 2)) = 1)).trans (map_one _)
   have huu : (l * l') * (l * l') = 1 := by

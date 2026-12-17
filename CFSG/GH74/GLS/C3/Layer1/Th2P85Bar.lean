@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85Defs
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -26,7 +29,7 @@ theorem mem_imgM_iff {M X : Subgroup G} {w : Mb M} :
 omit [Finite G] in
 theorem barMk_eq_one_iff_mem_pPrimeCoreOf {M : Subgroup G} (m : ↥M) :
     barMk ↥M m = 1 ↔ (m : G) ∈ pPrimeCoreOf 2 M := by
-  rw [C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff]
+  rw [Bg.Iii2.mem_pPrimeCoreOf_iff]
   exact ⟨fun h => ⟨m.2, (QuotientGroup.eq_one_iff m).1 h⟩,
     fun ⟨_, h⟩ => (QuotientGroup.eq_one_iff m).2 h⟩
 
@@ -61,7 +64,7 @@ theorem odd_card_ker_toImgM {K M : Subgroup G} (hKM : K ≤ M) :
 
 theorem eq_sup_of_imgM_eq {K L M : Subgroup G} (hLM : L ≤ M) (hKL : K ≤ L)
     (h : imgM M K = imgM M L) : L = pPrimeCoreOf 2 L ⊔ K := by
-  refine le_antisymm (fun l hl => ?_) (sup_le (TwoThin.pPrimeCoreOf_le L) hKL)
+  refine le_antisymm (fun l hl => ?_) (sup_le (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L) hKL)
   have hlM : l ∈ M := hLM hl
   have hmem : barMk ↥M ⟨l, hlM⟩ ∈ imgM M L := mem_imgM_iff.2 ⟨⟨l, hlM⟩, hl, rfl⟩
   rw [← h] at hmem
@@ -77,25 +80,25 @@ theorem eq_sup_of_imgM_eq {K L M : Subgroup G} (hLM : L ≤ M) (hKL : K ≤ L)
 
 theorem pPrimeCoreOf_le_of_eq_sup {K L : Subgroup G} (hKL : K ≤ L)
     (hLeq : L = pPrimeCoreOf 2 L ⊔ K) : pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 L := by
-  have hOL : pPrimeCoreOf 2 L ≤ L := TwoThin.pPrimeCoreOf_le L
-  have hPK : pPrimeCoreOf 2 K ≤ K := TwoThin.pPrimeCoreOf_le K
+  have hOL : pPrimeCoreOf 2 L ≤ L := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L
+  have hPK : pPrimeCoreOf 2 K ≤ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K
   have hKO : ∀ k ∈ K, k ∈ normalizer (pPrimeCoreOf 2 L : Set G) := fun k hk =>
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer (hKL hk))
   have hKP : ∀ k ∈ K, k ∈ normalizer (pPrimeCoreOf 2 K : Set G) := fun k hk =>
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hk)
   have hW : L ≤ normalizer ((pPrimeCoreOf 2 L ⊔ pPrimeCoreOf 2 K : Subgroup G) : Set G) :=
     hLeq.le.trans (sup_le (fun o ho => Subgroup.le_normalizer (Subgroup.mem_sup_left ho))
-      fun k hk => Th2.mem_normalizer_sup (hKO k hk) (hKP k hk))
+      fun k hk => mem_normalizer_sup_of_mem (hKO k hk) (hKP k hk))
   have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 L ⊔ pPrimeCoreOf 2 K)) := by
-    have hcard := Th2.HY.card_sup_mul_card_inf_of_le_normalizer
-      (A := pPrimeCoreOf 2 K) (B := pPrimeCoreOf 2 L) fun p hp => hKO p (hPK hp)
+    have hcard := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes
+      (H := pPrimeCoreOf 2 K) (K := pPrimeCoreOf 2 L) fun p hp => hKO p (hPK hp)
     rw [sup_comm]
     have : Odd (Nat.card ↥(pPrimeCoreOf 2 K ⊔ pPrimeCoreOf 2 L) *
         Nat.card ↥(pPrimeCoreOf 2 K ⊓ pPrimeCoreOf 2 L)) := by
       rw [hcard]
-      exact (TwoThin.card_pPrimeCoreOf_odd K).mul (TwoThin.card_pPrimeCoreOf_odd L)
+      exact (Stage2.Signalizer.L52Two.odd_card_O K).mul (Stage2.Signalizer.L52Two.odd_card_O L)
     exact (Nat.odd_mul.1 this).1
-  have hle := Th2.HY.le_pPrimeCoreOf_of_norm (N := pPrimeCoreOf 2 L ⊔ pPrimeCoreOf 2 K) (X := L)
+  have hle := Stage1.Thm3.Sec4.le_pPrimeCoreOf' (N := pPrimeCoreOf 2 L ⊔ pPrimeCoreOf 2 K) (X := L)
     (sup_le hOL (hPK.trans hKL))
     (fun x hx w hw => (Subgroup.mem_normalizer_iff.1 (hW hx) w).1 hw) hodd
   exact le_sup_right.trans hle
@@ -112,15 +115,15 @@ theorem kBar_equiv_imgM {K M : Subgroup G} (hKM : K ≤ M) :
         simp [g, MonoidHom.mem_ker, QuotientGroup.eq_one_iff]
       have hodd : Odd (Nat.card g.ker) := by
         rw [hcomap]
-        exact CFSG.OrderReductions.OddCore.odd_preimage (toImgM hKM) (toImgM_surjective hKM)
-          (odd_card_ker_toImgM hKM) _ (odd_card_pPrimeCore _)
-      exact CFSG.GroupTheory.le_pPrimeCore_of_normal inferInstance (Nat.coprime_two_left.2 hodd)
+        exact odd_preimage (toImgM hKM) (toImgM_surjective hKM)
+          (odd_card_ker_toImgM hKM) _ (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _)
+      exact LocalAnalysis.ComponentInitial.le_pPrimeCore inferInstance (Nat.coprime_two_left.2 hodd)
     · intro k hk
       have hN : ((pPrimeCore 2 ↥K).map (toImgM hKM)).Normal :=
         Subgroup.Normal.map inferInstance _ (toImgM_surjective hKM)
       have hcop : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 ↥K).map (toImgM hKM))) :=
         Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) CFSG.pPrimeCore_coprime_card
-      have hle := CFSG.GroupTheory.le_pPrimeCore_of_normal hN hcop
+      have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
       exact (QuotientGroup.eq_one_iff _).2 (hle (Subgroup.mem_map_of_mem _ hk))
   exact ⟨(QuotientGroup.quotientKerEquivOfSurjective g hg).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hker)⟩
@@ -131,7 +134,7 @@ theorem ker_toImgM_eq {K M : Subgroup G} (hKM : K ≤ M)
   rw [mem_ker_toImgM]
   constructor
   · intro hk
-    obtain ⟨_, hk'⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1
+    obtain ⟨_, hk'⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1
       (Th2.inf_le_pPrimeCoreOf hKM ⟨hk, k.2⟩)
     exact hk'
   · intro hk
@@ -150,11 +153,11 @@ theorem imgM_equiv_kBar {K L M : Subgroup G} (hKL : K ≤ L) (hsub : IsSubnormal
     intro w hw
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hw
     have hm' : (m : G) ∈ K ⊔ pPrimeCoreOf 2 L := by rw [sup_comm, ← hLeq]; exact hm
-    obtain ⟨k, hk, o, ho, hmko⟩ := (Th2.HY.mem_sup_iff_mul_of_le_normalizer hKN).1 hm'
+    obtain ⟨k, hk, o, ho, hmko⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hKN).1 hm'
     refine mem_imgM_iff.2 ⟨⟨k, hKM hk⟩, hk, ?_⟩
-    have ho1 : barMk ↥M ⟨o, hLM (TwoThin.pPrimeCoreOf_le L ho)⟩ = 1 :=
+    have ho1 : barMk ↥M ⟨o, hLM (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L ho)⟩ = 1 :=
       (barMk_eq_one_iff_mem_pPrimeCoreOf _).2 (hOLM ho)
-    have hm2 : m = ⟨k, hKM hk⟩ * ⟨o, hLM (TwoThin.pPrimeCoreOf_le L ho)⟩ := Subtype.ext hmko
+    have hm2 : m = ⟨k, hKM hk⟩ * ⟨o, hLM (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L ho)⟩ := Subtype.ext hmko
     rw [hm2, map_mul, ho1, mul_one]
   have hEq : imgM M L = imgM M K := le_antisymm himg (imgM_mono hKL)
   have hker : (toImgM hKM).ker = pPrimeCore 2 ↥K := ker_toImgM_eq hKM hKO
@@ -177,7 +180,7 @@ theorem factorization_card_imgM {A M : Subgroup G} (hAM : A ≤ M) :
     (Nat.card ↥(imgM M A)).factorization 2 = (Nat.card ↥A).factorization 2 := by
   have h : Nat.card ↥(imgM M A) *
       Nat.card ↥((barMk ↥M).ker.subgroupOf (A.subgroupOf M)) = Nat.card ↥(A.subgroupOf M) :=
-    CFSG.OrderReductions.StrongEmbeddingInheritance.map_card_mul_kernel_card (barMk ↥M)
+    map_card_mul_kernel_card (barMk ↥M)
       (A.subgroupOf M)
   have hodd : Odd (Nat.card ↥((barMk ↥M).ker.subgroupOf (A.subgroupOf M))) :=
     CFSG.ComponentClassification.OddKernel.odd_card_restriction_kernel (barMk ↥M)
@@ -186,8 +189,8 @@ theorem factorization_card_imgM {A M : Subgroup G} (hAM : A ≤ M) :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv
   rw [hA] at h
   have h2 := congrArg (fun n => n.factorization 2) h
-  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at h2
-  have h3 := C3.Layer1.Back.Setup91.factorization_two_of_odd hodd
+  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at h2
+  have h3 := factorization_two_of_odd hodd
   omega
 
 theorem isSylowOf_imgM_of_le {A M Q : Subgroup G} (hAM : A ≤ M) (hQ : IsSylowOf 2 Q A) :
@@ -241,3 +244,24 @@ theorem isKGroupNative_Mb (hG : IsKProperSimple G) {M : Subgroup G} (hM : M ≠ 
   isKGroupNative_Mb_of_kProper hG.2.2 hM
 
 end CFSG.GH74.GLS.Th2.P85
+
+end
+
+namespace CFSG.GH74.GLS.Th2.AltCv
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.TwoThin
+open CFSG.GH74.GLS.Th2.P85
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {K : Subgroup G}
+
+omit [Finite G] in
+public theorem imgM_comm {x : G} (hxM : x ∈ M) (hKx : K ≤ centralizer ({x} : Set G)) :
+    ∀ w ∈ imgM M K, w * barMk ↥M (⟨x, hxM⟩ : ↥M) = barMk ↥M (⟨x, hxM⟩ : ↥M) * w := by
+  intro w hw
+  obtain ⟨m, hm', rfl⟩ := mem_imgM_iff.1 hw
+  rw [← map_mul, ← map_mul]
+  congr 1
+  exact Subtype.ext (mem_centralizer_singleton_iff.1 (hKx hm'))
+
+end CFSG.GH74.GLS.Th2.AltCv

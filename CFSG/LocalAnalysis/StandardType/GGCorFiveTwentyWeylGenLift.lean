@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpElt
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +17,7 @@ variable {p : ℕ} {R : Type} [Group R]
 theorem pow_eq_one_of_multiplicative_fin_zmod {m : ℕ}
     (a : Multiplicative (Fin m → ZMod p)) : a ^ p = 1 := by
   apply (MulEquiv.piMultiplicative (fun _ : Fin m => ZMod p)).injective
-  rw [map_pow, map_one, ReflInner.pow_eq_one_of_zmod]
+  rw [map_pow, map_one, pow_eq_one_of_fin]
 
 theorem ggTorusWeylElt_of_model {k : ℕ} {L' : Type} [Group L'] {ψ : L' →* R}
     (hker : ψ.ker ≤ Subgroup.center L') {A : Subgroup (MulAut L')}

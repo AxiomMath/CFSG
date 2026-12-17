@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroLift
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -78,7 +79,7 @@ theorem isPGroup_ker_hatHom (M X : Subgroup G) (hX : X ≤ M) :
 omit [Finite G] in
 theorem pCore_hat_eq_bot (M X : Subgroup G) :
     CFSG.pCore 2 (↥(barM M X) ⧸ CFSG.pCore 2 ↥(barM M X)) = ⊥ :=
-  pCore_quotient_pCore_eq_bot' 2
+  Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
 
 theorem pCoreOf_eq_map_ker (M X : Subgroup G) (hX : X ≤ M) :
     pCoreOf 2 X = (hatHom M X hX).ker.map X.subtype := by
@@ -136,7 +137,7 @@ theorem not_two_dvd_relIndex_jZero {M H L : Subgroup G} (hL : L ≤ M)
   have hker : (hatHom M X hXM).ker ≤ N.subgroupOf X := by
     intro x hx
     rw [mem_subgroupOf]
-    refine mem_sup_right ?_
+    refine Subgroup.mem_sup_right ?_
     rw [pCoreOf_eq_map_ker M X hXM]
     exact ⟨x, hx, rfl⟩
   have hNi : N.relIndex X = ((N.subgroupOf X).map (hatHom M X hXM)).index :=
@@ -145,7 +146,7 @@ theorem not_two_dvd_relIndex_jZero {M H L : Subgroup G} (hL : L ≤ M)
       (N.subgroupOf X).map (hatHom M X hXM) :=
     (wSup_le_map_jZero M H L hXM).trans (map_mono fun x hx => by
       rw [mem_subgroupOf] at hx ⊢
-      exact mem_sup_left hx)
+      exact Subgroup.mem_sup_left hx)
   have hdvd := index_dvd_of_le hW
   rw [hNi]
   intro h
@@ -163,21 +164,6 @@ theorem conj_mem_barM {M X : Subgroup G} {g : G} (hg : g ∈ M)
   have hm' : (m : G) ∈ X := hm
   show ((⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹ : ↥M) : G) ∈ X
   simpa using (mem_normalizer_iff.mp hgX m).mp hm'
-
-omit [Finite G] in
-theorem mem_normalizer_barM {M X : Subgroup G} {g : G} (hg : g ∈ M)
-    (hgX : g ∈ normalizer (X : Set G)) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨g, hg⟩ ∈ normalizer (barM M X : Set _) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => conj_mem_barM hg hgX hy, fun hy => ?_⟩
-  have h := conj_mem_barM (inv_mem hg) (inv_mem hgX) hy
-  have e : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨g⁻¹, inv_mem hg⟩ =
-      (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨g, hg⟩)⁻¹ := by
-    rw [← map_inv]
-    rfl
-  rw [e] at h
-  simpa [mul_assoc] using h
 
 omit [Finite G] in
 theorem barHom_mem_pCoreOf {M X : Subgroup G} (hX : X ≤ M) {x : ↥X} (hx : (x : G) ∈ pCoreOf 2 X) :

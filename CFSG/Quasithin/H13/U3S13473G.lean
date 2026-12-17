@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S1347Z4
 public import CFSG.Quasithin.H13.U3S1347Z5
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -24,7 +25,7 @@ theorem autOn_structure_of {H W : Subgroup G} (hred : IsTwoReducedIn H W)
   have hle : Open.pCore 2 ↥H ≤ (Setup.rho W H hP).ker := by
     intro g hg
     rw [MonoidHom.mem_ker, Setup.rho_eq_one_iff]
-    exact pCoreOf_le_centralizer_of_reduced' hred ⟨g, hg, rfl⟩
+    exact pCoreOf_le_centralizer_of_reduced hred ⟨g, hg, rfl⟩
   set ρ' := QuotientGroup.lift (Open.pCore 2 ↥H) (Setup.rho W H hP) hle with hρ'
   have hρ'mk : ∀ g : ↥H, ρ' (g : ↥H ⧸ Open.pCore 2 ↥H) = Setup.rho W H hP g := fun g =>
     QuotientGroup.lift_mk _ hle g
@@ -45,7 +46,7 @@ theorem autOn_structure_of {H W : Subgroup G} (hred : IsTwoReducedIn H W)
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective d
     rw [hρ'mk]
     exact (Setup.mem_autOn_self_iff hP).2 ⟨g, rfl⟩
-  refine ⟨φ.ker.map ρ', ?_, ?_, A36B.isPOnePlusTwo_of_mulEquiv
+  refine ⟨φ.ker.map ρ', ?_, ?_, isPOnePlusTwo_of_mulEquiv
     (Subgroup.equivMapOfInjective φ.ker ρ' hinj) hker⟩
   · rintro _ ⟨d, -, rfl⟩
     exact hmemX d
@@ -114,11 +115,11 @@ theorem card_VZ_of (S : A6.Setting134 G T L V) {H : Subgroup G} (hTH : T ≤ H)
   have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb => hVc a (hUV ha) b (hUV hb)
   have hU2 : ∀ a ∈ U, a * a = 1 := fun a ha => hV2 a (hUV ha)
   have hsyl₀ := A5.isSylowTwoOf_of_le S.h13.sylow hTH
-  have hO₀T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hO₀T := F53Push.pCoreOf_le_of_sylow hsyl₀
   obtain ⟨T₁, hQT₁, hT₁T, h21, h22⟩ := exists_chain_two hO₀T (pCoreOf_isPGroup 2 _) hT4
   have hc1 := card_inf_centralizer_le_sq hUc hU2 hQT₁ h21 ((hT₁T.trans hTH).trans hNU)
   have hc2 := card_inf_centralizer_le_sq hUc hU2 hT₁T h22 (hTH.trans hNU)
-  rw [inf_eq_left.2 (hUV.trans (le_centralizer_iff.1 (pCoreOf_le_centralizer_of_reduced' hred)))]
+  rw [inf_eq_left.2 (hUV.trans (le_centralizer_iff.1 (pCoreOf_le_centralizer_of_reduced hred)))]
     at hc1
   have hU4 : Nat.card ↥U ≤ Nat.card ↥(U ⊓ centralizer (T : Set G)) ^ 4 := by
     calc Nat.card ↥U ≤ _ := hc1
@@ -206,24 +207,24 @@ theorem le_centralizer_of_E4_of (S : A6.Setting134 G T L V) {H W : Subgroup G} (
     fun x hx => subset_closure ⟨⟨hVT (mem_inf.1 hx).1, (mem_inf.1 hx).2⟩,
       hred.2.2.1.2 x (mem_inf.1 hx).1⟩
   have hS4 : Nat.card ↥(autOn T W) = 4 := by
-    rw [card_autOn_eq_relIndex (hTH.trans hP), hTC]
+    rw [AutOn.card_autOn_eq_relIndex (hTH.trans hP), hTC]
     have h1 := relIndex_mul_card (pCoreOf 2 H) T
-    rw [inf_eq_left.2 (pCoreOf_two_le_of_isSylowTwoOf hsyl₀), hT4] at h1
+    rw [inf_eq_left.2 (F53Push.pCoreOf_le_of_sylow hsyl₀), hT4] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
   intro A hA
   by_contra hAC
   have hAH : A ≤ H := hA.1.trans hTH
   have hineq := card_le_relIndex_mul_card hred.2.2.1 hVT hA
-  rw [← card_autOn_eq_relIndex (hAH.trans hP), hV64] at hineq
+  rw [← AutOn.card_autOn_eq_relIndex (hAH.trans hP), hV64] at hineq
   have hAS : autOn A W ≤ autOn T W := fun φ hφ => by
-    obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hφ
-    exact Setup.mem_autOn_iff.2 ⟨g, hA.1 hg, rfl⟩
+    obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g, hA.1 hg, rfl⟩
   have hdvd : Nat.card ↥(autOn A W) ∣ 4 := by
     rw [← hS4]
     exact card_dvd_of_le hAS
   have hρA : ∀ a (ha : a ∈ A), Setup.rho W H hP ⟨a, hAH ha⟩ ∈ autOn A W := fun a ha =>
     (Setup.mem_autOn_iff_rho hP hAH).2 ⟨⟨a, hAH ha⟩, ha, rfl⟩
-  obtain ⟨a, ha, haC⟩ := IsConcreteLE.not_le_iff_exists.1 hAC
+  obtain ⟨a, ha, haC⟩ := not_le_iff_exists_mem_notMem.1 hAC
   have hα1 : Setup.rho W H hP ⟨a, hAH ha⟩ ≠ 1 := fun h1 =>
     haC ((Setup.rho_eq_one_iff hP _).1 h1)
   have hA1 : Nat.card ↥(autOn A W) ≠ 1 := fun h1 => by
@@ -304,7 +305,7 @@ theorem thompsonJ_le_of_E4 (S : A6.Setting134 G T L V) {H : Subgroup G} (hTH : T
     rw [← hcent]
     refine le_antisymm (inf_le_inf_right _ hTH) (le_inf ?_ inf_le_right)
     rw [hcent]
-    exact pCoreOf_two_le_of_isSylowTwoOf (A5.isSylowTwoOf_of_le S.h13.sylow hTH)
+    exact F53Push.pCoreOf_le_of_sylow (A5.isSylowTwoOf_of_le S.h13.sylow hTH)
   have hmod := le_centralizer_of_E4_of S hTH hred hVT hTC hZ4 hT4 hV64 hz3 hzfix hzn
   rw [← hTC]
   exact iSup₂_le fun A hA => le_inf hA.1 (hmod A hA)

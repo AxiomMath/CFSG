@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SeitzRest3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PrimeThree3
 import CFSG.RankThree.PartTwo.KFacts.K71L28Cent
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,7 +57,7 @@ theorem inf_centralizer_eq_bot_of_psl28 (h : D2AlmostSimple 3 X R A X₀ K)
     simp [ψ, MulAut.congr_apply, MulAut.conjNormal_apply]
   have hψinj : Function.Injective ψ := by
     refine (MulAut.congr e).injective.comp ?_
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer K, h.centralizer_eq_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal K, h.centralizer_eq_bot]
   have hψconj : ∀ ℓ : PSL(2, GaloisField 2 3), ψ (e.symm ℓ : X) = MulAut.conj ℓ := by
     intro ℓ
     ext y
@@ -66,7 +69,7 @@ theorem inf_centralizer_eq_bot_of_psl28 (h : D2AlmostSimple 3 X R A X₀ K)
   have haX₀ : ∀ k : X, k * a = a * k → k ∈ X₀ := by
     intro k hk
     refine h.normalizer_le_of_le_A (Subgroup.zpowers a) (Subgroup.zpowers_le.mpr haA) ?_
-      (CFSG.AGLEmbeddingD2.centralizer_singleton_le_normalizer_zpowers a
+      (ggSix_centralizer_le_normalizer_zpowers a
         (Subgroup.mem_centralizer_singleton_iff.mpr hk))
     rwa [Ne, Subgroup.zpowers_eq_bot]
   have hN := psl28_eq_bot_of_commute_aut (ε := ψ a)

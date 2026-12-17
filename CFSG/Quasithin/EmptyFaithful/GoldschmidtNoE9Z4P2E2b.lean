@@ -51,7 +51,7 @@ theorem e9_isComponent_image_sp4_four {G₁ K : Subgroup G} (hK : K ∈ cComp G�
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (ψ₀.trans (CFSG.QuasithinUnique.Lin2.Five.projEquiv (GaloisField 2 2))).symm
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1, ?_⟩
-  exact Id2519.mathlib_isSubnormal_of_open_top (subnormal_of_mem_cComp (q_image_mem_cComp hK))
+  exact Background.Harris.CaseClassificationAndDescent.TwoComp.mathlibSubnormal_of_open_top (subnormal_of_mem_cComp (q_image_mem_cComp hK))
 
 theorem e9_fstar_of_E2 (S : Setting146 G T M) (_hred : IsRedCE T M H PQ p)
     (hC : Stage14614E9C2 T H) : oTwoUpper H ≤ oTwoFstarIn (mcOf T) := by
@@ -63,7 +63,7 @@ theorem e9_fstar_of_E2 (S : Setting146 G T M) (_hred : IsRedCE T M H PQ p)
       ((conjClosure (oTwoUpper H) (mcOf T) : Subgroup G) : Set G) :=
     le_normalizer_conjClosure _ _
   have hNn : (imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T))).Normal :=
-    q_normal_image_of_normal hKzG hKzN
+    normal_image_of_normalizes hKzG hKzN
   have hNle : imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)) ≤
       CFSG.layer (OTwoQuot (mcOf T)) := CFSG.LocalCores.component_le_layer hN
   have hpq : IsPGroup 2 (OTwoQuot (mcOf T) ⧸

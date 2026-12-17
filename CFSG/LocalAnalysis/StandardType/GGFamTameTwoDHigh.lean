@@ -17,14 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.RootAut
 open scoped commutatorElement
 
-theorem image_componentRoots_eq_of_rank_gt_half
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    (hρ : ∀ γ ∈ kernelRoots χ, S.ρ γ ∈ kernelRoots χ) (i : KernelComponent χ)
-    (hr : τ.rank < 2 * compRank (componentRoots χ i)) :
-    S.ρ '' componentRoots χ i = componentRoots χ i :=
-  famTwoDHigh_image_componentRoots_eq_of_rank_gt_half S hρ i hr
-
 theorem langFamTame_twoD_high
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {p₀ p : ℕ} (S : LangSetup τ L p₀) (hp : p.Prime) (hp2 : p ≠ 2) {ι : Type}
@@ -40,7 +32,7 @@ theorem langFamTame_twoD_high
   have hΨ : IsRootComponent (componentRoots (famCharHom a) i) := isRootComponent_componentRoots i
   have hst : (S.ρ : (Fin τ.rank → ℤ) → _) '' componentRoots (famCharHom a) i =
       componentRoots (famCharHom a) i := by
-    refine image_componentRoots_eq_of_rank_gt_half S hρ i ?_
+    refine famTwoDHigh_image_componentRoots_eq_of_rank_gt_half S hρ i ?_
     have h8 := CFSG.HardMathSupport.Timmesfeld.RootAut.rank_le_eight τ
     omega
   obtain ⟨v, hv, hmaps, hpos, hG⟩ :=
@@ -48,7 +40,7 @@ theorem langFamTame_twoD_high
   obtain ⟨_, b, j, _, _, _, hcomp⟩ := exists_isolating_element hτ a hp hp2 hap i
   have hv_b : v ∈ componentWeylGroup (componentRoots (rootCharHom b) j) := by
     rw [hcomp]; exact hv
-  have hfin : (componentRoots (famCharHom a) i).Finite := famTwoDHigh_finite_of_isRootComponent hΨ
+  have hfin : (componentRoots (famCharHom a) i).Finite := LocalAnalysis.GLTheoremA.I167.exc_component_finite hΨ
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
   have hf : IsIsometry (componentRoots (famCharHom a) i) (S.rhoTwist v) :=

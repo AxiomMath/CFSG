@@ -25,21 +25,16 @@ private theorem closureList_map_hom {G H : Type} [Group G] [DecidableEq G] [Grou
     simp only [List.map_append, List.map_flatMap, List.flatMap_map, List.map_map,
       Function.comp_def, hmul]
 
-private theorem map_cOf_ev {m : ℕ} [CFSG.Certificates.Kernel.PkCV.Small m]
-    (L : List (Equiv.Perm (Fin m))) : (L.map cOf).map ev = L := by
-  rw [List.map_map]
-  simp only [Function.comp_def, ev_cOf, List.map_id']
-
 open CFSG.LieType.Chevalley.E8Frame in
 private theorem lineList_eq : lineList () =
     (closureList ((frameGens.map fun g => g.2.2).map cOf) 6).map ev := by
   unfold lineList
-  rw [← closureList_map_hom ev ev_mul ev_one ev_injective, map_cOf_ev]
+  rw [← closureList_map_hom ev ev_mul ev_one ev_injective, Gs03.map_ev_cOf]
 
 open CFSG.LieType.Chevalley.E8Frame in
 private theorem transList_eq : transList () = (closureList (transGens.map cOf) 3).map ev := by
   unfold transList
-  rw [← closureList_map_hom ev ev_mul ev_one ev_injective, map_cOf_ev]
+  rw [← closureList_map_hom ev ev_mul ev_one ev_injective, Gs03.map_ev_cOf]
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in

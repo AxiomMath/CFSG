@@ -14,20 +14,6 @@ section Elem
 
 variable {Y : Type*} [Group Y]
 
-theorem i253_isElementaryAbelian {A : Subgroup Y} (hA : IsElemAbelian 3 A) :
-    CFSG.IsElementaryAbelian 3 ↥A where
-  is_comm := hA.1.is_comm
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-    Subtype.ext (by simpa using hA.2 x x.2)
-
-theorem i253_isPGroup_zpowers {p : ℕ} {x : Y} {k : ℕ} (h : x ^ (p ^ k) = 1) :
-    IsPGroup p ↥(Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨k, Subtype.ext ?_⟩
-  show (g : Y) ^ (p ^ k) = 1
-  rw [← hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 theorem i253_exists_not_mem_zpowers [Finite Y] {A : Subgroup Y} (hA9 : Nat.card A = 9) {b : Y}
     (_hbA : b ∈ A) (hb3 : orderOf b = 3) : ∃ a ∈ A, a ∉ Subgroup.zpowers b := by
   by_contra h

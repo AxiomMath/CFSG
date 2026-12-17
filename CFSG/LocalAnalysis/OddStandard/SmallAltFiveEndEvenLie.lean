@@ -34,12 +34,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -50,6 +47,9 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Open.BenderStronglyEmbeddedMilestoneDefs
 
 public section
 
@@ -104,7 +104,7 @@ theorem fiveConfig_false_projectiveSL {f n : ℕ} (hf : 1 ≤ f) (hn : 2 ≤ n) 
         (dispRange_le_dispKer hs) (dispKer_ne_top hs1)
         fun u hu => hcQ _ ⟨u, hu, rfl⟩
   refine h.false_of_twoConstrained hQC hQp
-    (fun c hc => mem_normalizer_of_conj_mem fun q hq => hnorm c hc q hq) ?_
+    (fun c hc => StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun q hq => hnorm c hc q hq) ?_
   rintro c ⟨hc, hcQ⟩
   exact hcen c hc fun q hq => ((mem_centralizer_iff.mp hcQ) q hq).symm
 
@@ -125,7 +125,7 @@ theorem fiveConfig_false_of_suzukiModel {X : Type} [Group X] [Finite X] {f : ℕ
   have hx' := hx.of_mulEquiv e'
   have : Finite (Sz a) := Finite.of_equiv X e'.toEquiv
   exact hx'.false_of_isSolvable
-    (isSolvable_centralizer_of_fusionBenderBorel (bender_suzuki_borel_full a ha)
+    (CGT.PushingUpLit.STT.isSolvable_centralizer_of_borel (bender_suzuki_borel_full a ha)
       hx'.orderOf_eq)
 
 theorem fiveConfig_false_of_even_items {Y : Type} [Group Y] [Finite Y]

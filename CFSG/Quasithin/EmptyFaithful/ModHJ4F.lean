@@ -258,7 +258,7 @@ theorem eq_bot_of_normalized_by_E
       rw [ha, hb] at hlt
       exact (Nat.pow_lt_pow_iff_right hp.one_lt).1 hlt
     have hdvd : p ^ a ∣ 86775571046077562880 := by
-      rw [← ha, ← card_J hF]
+      rw [← ha, ← J4Facts.cardJ hF]
       exact Subgroup.card_subgroup_dvd_card _
     refine not_dvd_256_pow_sub hp hp2 hab hdvd ?_
     rw [← ha, ← hb, ← hXcard]

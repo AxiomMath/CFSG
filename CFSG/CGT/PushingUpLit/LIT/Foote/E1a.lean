@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.LIT.Foote.L55
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Done
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L28
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XMain
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 

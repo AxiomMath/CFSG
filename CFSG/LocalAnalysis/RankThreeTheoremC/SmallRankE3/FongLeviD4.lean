@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviE3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviCenter
 public import CFSG.Models.Blueprint
 public import CFSG.RankThree.PartTwo.KFacts.K71Item119
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -21,7 +22,7 @@ noncomputable def pslCongrOfRingEquiv {F F' : Type} [Field F] [Field F'] (n : �
     Matrix.SpecialLinearGroup (Fin n) F ⧸ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F) ≃*
       Matrix.SpecialLinearGroup (Fin n) F' ⧸ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F') :=
   QuotientGroup.congr _ _ (CFSG.RankThree.PartTwo.KFacts.slCongrOfRingEquiv n φ)
-    (map_center_mulEquiv _)
+    (center_map_mulEquiv _)
 
 section
 
@@ -45,7 +46,7 @@ theorem tD4_e3_full {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z :
   · omega
   obtain ⟨-, F, _, _, hF, b, c, hirr, ⟨eF⟩⟩ := hm
   have hF2 : Nat.card F = 2 ^ q.exponent := by rw [hF, hq2]
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF2
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF2
   let eE : ↥K ≃* ↥(orthElementaryGroup (quadTail 3 (minusTailForm F b c))) :=
     eF.trans ((orthMinusStatedProjEquiv (by omega : 2 ≤ 4)).trans
       (tailOmegaEquiv (minusTailIsometry 4 F b c) (coe_quadMinus 4 F b c)

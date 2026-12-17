@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModFrBMain
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +60,7 @@ omit [Field K] in
 theorem longWeylSign_eq_one [Field K] (h2 : (2 : K) = 0) {n : ℕ} (i m : Fin n) :
     (longWeylSign i m : K) = 1 := by
   by_cases hm : m = i
-  · rw [hm, longWeylSign_self, neg_one_eq_one_of_two_eq_zero h2]
+  · rw [hm, longWeylSign_self, neg_one_eq_one_of_two h2]
   · exact longWeylSign_of_ne hm
 
 theorem spinAction_wSwap_vec (h2 : (2 : K) = 0) {n : ℕ} {i j : Fin (n - 1)} (hij : i ≠ j)

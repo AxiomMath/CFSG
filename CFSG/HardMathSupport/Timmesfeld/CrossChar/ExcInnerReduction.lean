@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldEven
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldEvenF4G2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldOdd
 public import CFSG.RankThree.Chevalley.SteinbergCFOddE8InnerField
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -70,7 +73,7 @@ theorem isLocallyBalancedAbs_of_inner_of_fieldCore [Finite K] (hp : p.Prime)
   intro D hD hcard H hH hDH
   by_cases hDin : D ≤ innerAut K
   · exact hin D hD hcard hDin H hH hDH
-  · obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  · obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
     exact localDeltaIn_eq_bot_of_fieldCore hp hinj hH hxD hx1 (hfc x (hD.2 x hxD) hxin)
 
@@ -91,17 +94,6 @@ theorem exists_degree_of_degCount_pos {τ : Tag} {e : ℕ} (h : 0 < degCount τ 
   obtain ⟨d, hd⟩ := List.exists_mem_of_length_pos h
   rw [List.mem_filter] at hd
   exact ⟨d, hd.1, by simpa using hd.2⟩
-
-theorem dvd_div_of_dvd_of_coprime {p N g : ℕ} (hg : g ∣ N) (hcop : Nat.Coprime p g)
-    (h : p ∣ N) : p ∣ N / g := by
-  obtain ⟨c, rfl⟩ := hg
-  rcases Nat.eq_zero_or_pos g with rfl | hg0
-  · simp
-  · rw [Nat.mul_div_cancel_left c hg0]
-    exact hcop.dvd_of_dvd_mul_left h
-
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow q 1 2
 
 theorem dvd_ordE8_of_degCount_pos {p q : ℕ} (hq : 1 ≤ q)
     (h : 0 < degCount Tag.E8 (orderOf ((q : ℕ) : ZMod p))) : p ∣ ordE8 q := by
@@ -128,8 +120,8 @@ theorem dvd_ordE7_of_degCount_pos {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq
   obtain ⟨d, hd, hed⟩ := exists_degree_of_degCount_pos h
   have h1 := dvd_pow_sub_one_of_orderOf hq rfl hed
   unfold ordE7
-  refine dvd_div_of_dvd_of_coprime ?_ ?_ ?_
-  · exact (Nat.gcd_dvd_right 2 (q - 1)).trans ((sub_one_dvd_sq_sub_one q).trans
+  refine dvd_div_of_cop ?_ ?_ ?_
+  · exact (Nat.gcd_dvd_right 2 (q - 1)).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans
       (dvd_mul_left _ _))
   · exact Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 2 (q - 1))
       ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
@@ -144,8 +136,8 @@ theorem dvd_ordE6_of_degCount_pos {p q : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hq
   obtain ⟨d, hd, hed⟩ := exists_degree_of_degCount_pos h
   have h1 := dvd_pow_sub_one_of_orderOf hq rfl hed
   unfold ordE6
-  refine dvd_div_of_dvd_of_coprime ?_ ?_ ?_
-  · exact (Nat.gcd_dvd_right 3 (q - 1)).trans ((sub_one_dvd_sq_sub_one q).trans
+  refine dvd_div_of_cop ?_ ?_ ?_
+  · exact (Nat.gcd_dvd_right 3 (q - 1)).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans
       (dvd_mul_left _ _))
   · exact Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 3 (q - 1))
       ((Nat.coprime_primes hp Nat.prime_three).2 hp3)
@@ -339,7 +331,7 @@ theorem crossCharFamAt_E6_ge_three_of
     CrossCharFamAt .E6 fun idx p => ∃ q : TauCeti.PrimePower, idx.1 = .E6 q ∧
       3 ≤ degCount Tag.E6 (orderOf ((q.card : ℕ) : ZMod p)) := by
   rintro idx hk p hp hp2 hc ⟨q, hd, hcnt⟩
-  rcases eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · exact h3 idx hk 3 hp hp2 hc rfl
   · exact crossCharFamAt_E6_ge_three_of_inner h5 idx hk p hp hp2 hc ⟨q, hd, hcnt, hp5⟩
 

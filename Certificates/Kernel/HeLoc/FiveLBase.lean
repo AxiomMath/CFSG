@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HeLoc.FiveLQ
 public import Certificates.Kernel.HeLoc.Mem
+import CFSG.Shared.Certificates.Kernel.SporSch.HeT.Out2116
 
 public section
 
@@ -14,9 +15,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.HeldB CFSG.RankT
 open CFSG.RankThree.PartOne CertificateChecks.KernelSpor
 
 theorem arr_eq (k : Nat) (hk : k < 13) : heFiveArr k = unpack 8330 14 (A k) := Five.arr_eq k hk
-
-theorem lit2_0 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[0]! = a := rfl
-theorem lit2_1 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[1]! = b := rfl
 
 @[expose] noncomputable def gp (k : Nat) : Equiv.Perm (Fin 8330) :=
   permOfArr 8330 (unpack 8330 14 (A k))

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3ZB
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3Sec
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269Sec
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4All
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -41,7 +42,7 @@ theorem concl163_of_e3a {n : ℕ} (h6 : Thm6RBelow 3 n) (hA : ModelM12Acts3)
     have h1 := TightDatum.center_genFittingFStar_le hm.datum hcb hE2b
     rw [hZb, le_bot_iff] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ (genFittingFStar _).subtype_injective).mp h1
-  obtain ⟨hs, hnab⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hq hZF
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hq hZF
   have hlt : Nat.card (Y ⧸ Subgroup.center Y) < n :=
     lt_of_le_of_lt (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)) hY
   refine concl163_of_quot hd hc hE2 ?_
@@ -55,8 +56,8 @@ theorem concl163_of_e3a {n : ℕ} (h6 : Thm6RBelow 3 n) (hA : ModelM12Acts3)
       · exact E3C269.concl163_psl3_of_ne_three hm hp hp2 hl hq3
     · by_cases hq3 : p ^ f = 3
       · have hC := centralizer_genFittingFStar_eq_bot hnab
-        have : (genFittingFStar (Y ⧸ Subgroup.center Y)).Normal := genFittingFStar_normal _
-        obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (MFMuZ2.center_fstar_eq_bot hnab)
+        have : (genFittingFStar (Y ⧸ Subgroup.center Y)).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
+        obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
         obtain ⟨rfl, rfl⟩ := TA3.eq_three_of_pow_eq_three hq3
         exact MF163.U3.concl163_u3_three hm.datum hm.cls.1 hm.cls.2.1 h3b hC
           (MFMuZ2.lieModel_of_mulEquiv_classical eF (Or.inr rfl) hl)

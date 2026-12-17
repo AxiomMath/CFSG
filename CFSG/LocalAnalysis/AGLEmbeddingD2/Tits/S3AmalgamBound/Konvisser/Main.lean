@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Konvisser.Induction
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.PurityOfOrderThree
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

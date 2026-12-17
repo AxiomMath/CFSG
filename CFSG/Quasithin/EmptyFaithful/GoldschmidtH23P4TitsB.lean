@@ -1,8 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4TitsA
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCore
 public import CFSG.Sporadic.Schreier.TitsCentral
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 set_option linter.unusedSectionVars false
 
@@ -12,14 +14,6 @@ namespace CFSG.Quasithin.H23P4
 
 open CFSG.QuasithinUnique CFSG.Sporadic.Schreier.Tits CFSG.QuasithinUnique.Setup.X6.TitsLat
 
-
-theorem isSylowTwoOf_titsFlagStab : IsSylowTwoOf (titsFlagStab : Subgroup ↥titsD) ⊤ := by
-  rw [isSylowTwoOf_top_iff]
-  refine ⟨IsPGroup.of_card (n := 11) ?_, ?_⟩
-  · rw [card_titsFlagStab]
-    norm_num
-  · rw [titsFlagStab_index]
-    decide
 
 theorem titsFlagStab_central {w : ↥titsD} (hw : w ∈ (titsFlagStab : Subgroup ↥titsD))
     (hc : ∀ s ∈ (titsFlagStab : Subgroup ↥titsD), s * w = w * s) :
@@ -62,7 +56,7 @@ theorem titsPointStab_comm_central {z u : ↥titsD} (hz : z ∈ (titsFlagStab : 
 theorem cenAt_titsFlagStab : CenAt (titsFlagStab : Subgroup ↥titsD) := by
   intro U hle b hb hidx z hz hzc u hu
   have h5 : 5 ≤ 5 ^ b := Nat.le_self_pow hb.ne' 5
-  rcases tits_overgroups U hle with rfl | rfl | rfl | rfl
+  rcases CertificateChecks.KernelLocalQT.Tits4139.overgroups U hle with rfl | rfl | rfl | rfl
   · rw [Subgroup.relIndex_self] at hidx
     omega
   · exact titsPointStab_comm_central hz hzc hu
@@ -75,6 +69,6 @@ theorem cenAt_titsFlagStab : CenAt (titsFlagStab : Subgroup ↥titsD) := by
     omega
 
 theorem cenOvergroup_titsD : CenOvergroup ↥titsD :=
-  cenOvergroup_of_cenAt isSylowTwoOf_titsFlagStab cenAt_titsFlagStab
+  cenOvergroup_of_cenAt Setup.X6.TitsLat.isSylowTwoOf_flagStab cenAt_titsFlagStab
 
 end CFSG.Quasithin.H23P4

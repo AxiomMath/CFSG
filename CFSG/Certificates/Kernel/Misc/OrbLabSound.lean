@@ -4,7 +4,9 @@ public import Certificates.Data.Kernel.Misc.OrbLab
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Algebra.Group.Action.End
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.GroupAction.Defs
 
 public section
@@ -14,9 +16,6 @@ namespace CFSG.KC.OrbLab
 open CFSG.KC.Enum
 open CFSG.KS (bAnd_iff allN_spec)
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 variable {n k : ℕ} {f : ℕ → ℕ → ℕ} {G PS blk Hd PR GN DP : ℕ → ℕ} {nt : ℕ}
 
 theorem olPt_spec {y : ℕ} (h : olPt n k f G PS blk Hd PR GN DP y = true) :
@@ -25,7 +24,7 @@ theorem olPt_spec {y : ℕ} (h : olPt n k f G PS blk Hd PR GN DP y = true) :
       (DP y = 0 → y = Hd (blk (PS y))) ∧
       (DP y ≠ 0 → PR y < n ∧ GN y < k ∧ DP y = DP (PR y) + 1 ∧ f (GN y) (PR y) = y) := by
   unfold olPt at h
-  rw [strictB_eq] at h
+  rw [C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h4
@@ -34,7 +33,7 @@ theorem olPt_spec {y : ℕ} (h : olPt n k f G PS blk Hd PR GN DP y = true) :
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h3, Nat.blt_eq.mp h5, Nat.eq_of_beq_eq_true h7,
     fun j hj => ?_, fun hd => ?_, fun hd => ?_⟩
   · have hj' := allN_spec h9 j hj
-    rw [strictB_eq] at hj'
+    rw [C690.gcSB] at hj'
     obtain ⟨a1, a2⟩ := (bAnd_iff _ _).1 hj'
     exact ⟨Nat.blt_eq.mp a1, Nat.eq_of_beq_eq_true a2⟩
   · have e : Nat.beq (DP y) (nat_lit 0) = true := by rw [hd]; rfl
@@ -44,7 +43,7 @@ theorem olPt_spec {y : ℕ} (h : olPt n k f G PS blk Hd PR GN DP y = true) :
       cases e' : Nat.beq (DP y) (nat_lit 0)
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true e') hd
-    rw [e, strictB_eq] at h10
+    rw [e, C690.gcSB] at h10
     obtain ⟨b1, b2⟩ := (bAnd_iff _ _).1 h10
     obtain ⟨b3, b4⟩ := (bAnd_iff _ _).1 b2
     obtain ⟨b5, b6⟩ := (bAnd_iff _ _).1 b4

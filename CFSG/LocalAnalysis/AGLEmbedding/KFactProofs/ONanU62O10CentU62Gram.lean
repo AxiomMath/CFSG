@@ -42,7 +42,7 @@ theorem toLin_mem_sesqUnitaryGroup_iff (h : UnitaryFieldData p f K) (G : Matrix 
     (g : GL ι K) :
     Matrix.GeneralLinearGroup.toLin g ∈ sesqUnitaryGroup (gramForm h G) ↔ g ∈ gramU h G := by
   rw [mem_sesqUnitaryGroup, mem_gramU, ← gramForm_isometry_iff]
-  simp only [Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', Matrix.toLin'_apply]
+  simp only [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply]
 
 theorem card_gramU (h : UnitaryFieldData p f K) (G : Matrix ι ι K) :
     Nat.card (gramU h G) = Nat.card (sesqUnitaryGroup (gramForm h G)) :=

@@ -1,7 +1,8 @@
 module
 
-public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterCertificate
 public import CFSG.Sporadic.Schreier.LyDoubleCover
+import Certificates.Kernel.SporSch.Ly.BS18009
+public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterCheck
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem bs_word_checks
     : bsWordChecks bsTa bsTia bsFM bsGM = true := by
   have h : bsChecks (powM 5 111 matB 4) csArr (sylowGens csArr) = true := by
     rw [csArr_def]
-    exact bs_ly_outer_certificate
+    exact CertificateChecks.KernelSporSch.LyBSF.facts
   exact h
 
 theorem bs_parts :

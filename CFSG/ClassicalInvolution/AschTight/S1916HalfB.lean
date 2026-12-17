@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Fus
 public import CFSG.ClassicalInvolution.AschTight.S1911C8b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -58,7 +61,7 @@ theorem Ctx12.mem_Q_of_centralizes_t [IsSimpleGroup G] (c : Ctx12 p f K z S W L 
       exact hU₀card
     · exact hInA.2.1 ⟨hJΩ, hInA.1.2.1, T, mem_RSet_of_isSylow2In hJΩ hT, hT.1, hTC.trans hNK⟩
   have hMsyl := (inf_sup_eq_and_isSylow2In S hd.hSz (sup_le (sd_le_centralizer_K hd) hY.le)
-    inf_le_right (fun y hy => mem_normalizer_sup (hNK hy) (hY.normal hy)) hUsyl hUS).2
+    inf_le_right (fun y hy => mem_normalizer_sup_of_mem (hNK hy) (hY.normal hy)) hUsyl hUS).2
   obtain ⟨W', hW', hW'S⟩ := exists_mem_WSet_omegaPrime_le ht hY c.quat S
   set Xg : Subgroup G := (S : Subgroup G) ⊓
     Subgroup.centralizer (((S : Subgroup G) ⊓ K : Subgroup G) : Set G) ⊓
@@ -73,9 +76,9 @@ theorem Ctx12.mem_Q_of_centralizes_t [IsSimpleGroup G] (c : Ctx12 p f K z S W L 
     intro y hy
     have hyC : y ∈ C := hd.hSz hy.1.1
     refine mem_normalizer_iff_conjSub_eq.mp
-      (mem_normalizer_inf (Subgroup.le_normalizer hy.1.1) ?_)
-    exact mem_normalizer_sup (mem_normalizer_sup (hNK hyC) (hY.normal hyC))
-      (mem_normalizer_inf (hJN hy.2) (Subgroup.le_normalizer hyC))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy.1.1) ?_)
+    exact mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem (hNK hyC) (hY.normal hyC))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJN hy.2) (Subgroup.le_normalizer hyC))
   have hXgC : Xg ≤ Subgroup.centralizer ({z, t} : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_iff]

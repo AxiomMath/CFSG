@@ -17,10 +17,6 @@ set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
-omit [Finite G] in
-theorem elemAbelian_comm' {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hV ha hb
-
 section PropB2
 
 variable (F : Frame L1 L2 S D X) (hT1 : ConfigT1 L1 L2 S)
@@ -109,7 +105,7 @@ theorem propB_quad {ρ : G} (hρα' : ρ ∈ stab α') (hρβ : ρ ∈ stab β) 
   have h1 : (k''⁻¹ * y) * (z * k' * z⁻¹ * k'⁻¹) = (z * k' * z⁻¹ * k'⁻¹) * (k''⁻¹ * y) :=
     hzcQ _ hq'' _ hcZ
   have h2 : k'' * (z * k' * z⁻¹ * k'⁻¹) = (z * k' * z⁻¹ * k'⁻¹) * k'' :=
-    elemAbelian_comm' hV2β hk''.1 hcV
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV2β hk''.1 hcV
   rw [hyk]
   calc k'' * (k''⁻¹ * y) * (z * k' * z⁻¹ * k'⁻¹)
       = k'' * ((k''⁻¹ * y) * (z * k' * z⁻¹ * k'⁻¹)) := by group

@@ -104,9 +104,9 @@ private theorem inf_M5_eq (c : Ctx7 G L) (hb : B6Std c) {X : Subgroup G}
   · exact le_inf hEFX (y7b_EF_le_M5 c hb.toB5Std)
 
 theorem y7b_card_R5 (c : Ctx7 G L) (hb : B6Std c) : Nat.card ↥(R5 c.e) = 2 ^ 11 := by
-  have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.R) (K := M5 c.e)
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.R) (N := M5 c.e)
     (y7b_R_le_NM5 c hb.toB5Std)
-  rw [y7b_R_inf_M5 c hb, y7b_card_AB hb.hH, y7b_card_R hb.hH,
+  rw [y7b_R_inf_M5 c hb, y7a_card_AB hb.hH, y7b_card_R hb.hH,
     y7b_card_M5 c hb.toB5Std] at h
   show Nat.card ↥(c.s.R ⊔ M5 c.e) = 2 ^ 11
   norm_num at h ⊢
@@ -121,8 +121,8 @@ theorem y7b_card_AM5 (c : Ctx7 G L) (hb : B6Std c) : Nat.card ↥(AM5 c.e) = 2 ^
   have hinf := inf_M5_eq c hb hXH inf_le_left
   have hrel : c.s.fr.A ≤ normalizer (M5 c.e : Set G) :=
     (s3_A_le_S c.s).trans (c.s.S_le_R.trans (y7b_R_le_NM5 c hb.toB5Std))
-  have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.fr.A) (K := M5 c.e) hrel
-  rw [hinf, y7b_card_AB hb.hH, y56_card_A hb.hH, y7b_card_M5 c hb.toB5Std] at h
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.fr.A) (N := M5 c.e) hrel
+  rw [hinf, y7a_card_AB hb.hH, y56_card_A hb.hH, y7b_card_M5 c hb.toB5Std] at h
   show Nat.card ↥(c.s.fr.A ⊔ M5 c.e) = 2 ^ 9
   norm_num at h ⊢
   omega
@@ -133,8 +133,8 @@ theorem y7b_card_BM5 (c : Ctx7 G L) (hb : B6Std c) : Nat.card ↥(BM5 c.e) = 2 ^
   have hinf := inf_M5_eq c hb hXH inf_le_right
   have hrel : c.s.fr.B ≤ normalizer (M5 c.e : Set G) :=
     (s3_B_le_S c.s).trans (c.s.S_le_R.trans (y7b_R_le_NM5 c hb.toB5Std))
-  have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.fr.B) (K := M5 c.e) hrel
-  rw [hinf, y7b_card_AB hb.hH, y54_card_B hb.hH, y7b_card_M5 c hb.toB5Std] at h
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.fr.B) (N := M5 c.e) hrel
+  rw [hinf, y7a_card_AB hb.hH, y54_card_B hb.hH, y7b_card_M5 c hb.toB5Std] at h
   show Nat.card ↥(c.s.fr.B ⊔ M5 c.e) = 2 ^ 9
   norm_num at h ⊢
   omega
@@ -144,8 +144,8 @@ theorem y7b_card_SM5 (c : Ctx7 G L) (hb : B6Std c) : Nat.card ↥(SM5 c.e) = 2 ^
   have hinf := inf_M5_eq c hb hXH (inf_le_left.trans (s3_A_le_S c.s))
   have hrel : c.s.fr.S ≤ normalizer (M5 c.e : Set G) :=
     c.s.S_le_R.trans (y7b_R_le_NM5 c hb.toB5Std)
-  have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.fr.S) (K := M5 c.e) hrel
-  rw [hinf, y7b_card_AB hb.hH, y54_card_S hb.hH, y7b_card_M5 c hb.toB5Std] at h
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.fr.S) (N := M5 c.e) hrel
+  rw [hinf, y7a_card_AB hb.hH, y54_card_S hb.hH, y7b_card_M5 c hb.toB5Std] at h
   show Nat.card ↥(c.s.fr.S ⊔ M5 c.e) = 2 ^ 10
   norm_num at h ⊢
   omega

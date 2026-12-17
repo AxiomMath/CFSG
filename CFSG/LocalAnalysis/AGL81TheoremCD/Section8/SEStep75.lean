@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec5.Bender.Core
 import CFSG.RankThree.PartTwo.Sec21.StronglyEmbedded
 import CFSG.GroupTheory.PerfectGeneration
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.LayerBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -248,7 +249,7 @@ theorem commutator_layerLift_pCoreOf_eq_bot (k : S8Core G) {H : Subgroup G}
     rw [hKcard]
     exact CFSG.pPrimeCore_coprime_card
   have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype H K₀
+    le_normalizer_map_subtype' H K₀
   have hHR : H ≤ Subgroup.normalizer (R : Set G) :=
     hHK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf q K)
   have hJR : J ≤ Subgroup.normalizer (R : Set G) :=
@@ -262,14 +263,14 @@ theorem commutator_layerLift_pCoreOf_eq_bot (k : S8Core G) {H : Subgroup G}
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h2R : 2 ∣ Nat.card R := by
       rw [← hqeq]
-      exact CFSG.RankThree.PartTwo.Sec21.dvd_card_of_isPGroup_ne_bot hRq hRne
+      exact dvd_card_of_isPGroup hRq hRne
     have h2K : 2 ∣ Nat.card K := h2R.trans (Subgroup.card_dvd_of_le hRK)
     exact Nat.not_even_iff_odd.mpr hKodd (even_iff_two_dvd.mpr h2K)
   have hqp : q ≠ k.q := by
     intro hqeq
     have hpR : k.q ∣ Nat.card R := by
       rw [← hqeq]
-      exact CFSG.RankThree.PartTwo.Sec21.dvd_card_of_isPGroup_ne_bot hRq hRne
+      exact dvd_card_of_isPGroup hRq hRne
     have hpK : k.q ∣ Nat.card K := hpR.trans (Subgroup.card_dvd_of_le hRK)
     exact (hp.coprime_iff_not_dvd).mp hKcop hpK
   obtain ⟨D, hDR, hDN, hDexp, hDcl, hDfaith⟩ :=
@@ -335,7 +336,7 @@ theorem step75_of_coverActsTriviallyOnSmall (k : S8Core G)
   have hJK : CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.layerLift k.q H ≤
       Subgroup.normalizer (K : Set G) :=
     (CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.layerLift_le k.q H).trans
-      (CFSG.ABGLocalTools.le_normalizer_map_subtype H K₀)
+      (le_normalizer_map_subtype' H K₀)
   exact CFSG.GroupTheory.commutator_eq_bot_of_forall_pCoreOf hKsolv
     (CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.commutator_layerLift k.q H) hJK
     (fun q hq => commutator_layerLift_pCoreOf_eq_bot k hH (hB H hH) hq)

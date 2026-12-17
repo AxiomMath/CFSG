@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecFU2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -8,7 +10,7 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecF
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 open CFSG.QuasithinUnique.C5 (conjSubgroup_mono conjSubgroup_normalizer conjSubgroup_inf
-  conjSubgroup_centralizer conjSubgroup_eq_self conjSubgroup_commutator)
+  conjSubgroup_centralizer conjSubgroup_eq_self)
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
@@ -92,7 +94,7 @@ theorem fsuV_le_conj_wH (h : Hyp11 G T L I n) {y : G} (hy : y ∈ L) :
     fsuV T I ≤ conjSubgroup (wH T I V₁) y := by
   intro v hv
   rw [mem_conjSubgroup_iff]
-  exact le_conjClosure_self _ _
+  exact S1549C.le_conjClosure_self _ _
     ((Subgroup.mem_normalizer_iff.mp (SecA.L_le_normalizer_fsuV h hy) v).mp hv)
 
 omit [Finite G] in
@@ -113,7 +115,7 @@ theorem centralizer_le_normalizer_inf (h : Hyp11 G T L I n) (hV₁ : IsVi T L I 
     {y : G} (hy : y ∈ L) :
     Subgroup.centralizer (fsuV T I : Set G) ≤
       Subgroup.normalizer ((wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y : Subgroup G) : Set G) :=
-  fun _ hc => SecD.mem_normalizer_inf (centralizer_le_normalizer_wH hV₁ hc)
+  fun _ hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (centralizer_le_normalizer_wH hV₁ hc)
     (centralizer_le_normalizer_conj_wH h hV₁ hy hc)
 
 theorem qOf_le_pCoreOf_sup (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) (hV₁ : IsVi T L I n 1 V₁)
@@ -137,7 +139,7 @@ theorem commutator_qOf_le (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0
     ⁅qOf T I V₁ y, qOf T I V₁ y⁆ ≤ wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y := by
   have hWW := commutator_wH_le hF h1102 h1103 h1113 h1141 h1143 h1154 h1156 h hV₁ hV₂ hV₃ hk
   have hVN : fsuV T I ≤ wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y :=
-    le_inf (le_conjClosure_self _ _) (fsuV_le_conj_wH h hy)
+    le_inf (S1549C.le_conjClosure_self _ _) (fsuV_le_conj_wH h hy)
   have hV₁V := SecA.IsVi.le_fsuV hV₁
   have hCN := centralizer_le_normalizer_inf h hV₁ hy
   have hAN : wH T I V₁ ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤
@@ -154,7 +156,7 @@ theorem commutator_qOf_le (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0
       conjSubgroup (wH T I V₁) y ⊓ Subgroup.centralizer (fsuV T I : Set G)⁆ ≤
       wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y := by
     refine (Subgroup.commutator_mono inf_le_left inf_le_left).trans ?_
-    rw [← conjSubgroup_commutator]
+    rw [← E3.conjSubgroup_commutator]
     refine (conjSubgroup_mono (hWW.trans hV₁V) y).trans ?_
     rw [conjSubgroup_eq_self (SecA.L_le_normalizer_fsuV h hy)]
     exact hVN
@@ -162,9 +164,9 @@ theorem commutator_qOf_le (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0
       conjSubgroup (wH T I V₁) y ⊓ Subgroup.centralizer (fsuV T I : Set G)⁆ ≤
       wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y := by
     refine (commutator_le_inf_of_le_normalizer ?_ ?_).trans (inf_le_inf inf_le_left inf_le_left)
-    · exact fun a ha => SecD.mem_normalizer_inf (centralizer_le_normalizer_conj_wH h hV₁ hy ha.2)
+    · exact fun a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (centralizer_le_normalizer_conj_wH h hV₁ hy ha.2)
         (Subgroup.le_normalizer ha.2)
-    · exact fun b hb => SecD.mem_normalizer_inf (centralizer_le_normalizer_wH hV₁ hb.2)
+    · exact fun b hb => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (centralizer_le_normalizer_wH hV₁ hb.2)
         (Subgroup.le_normalizer hb.2)
   have hBA := hAB
   rw [Subgroup.commutator_comm] at hBA
@@ -181,7 +183,7 @@ theorem sq_mem_of_mem_qOf (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0
     x ^ 2 ∈ wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y := by
   have hQQ := commutator_qOf_le hF h1102 h1103 h1113 h1141 h1143 h1154 h1156 h hV₁ hV₂ hV₃ hk hy
   have hVN : fsuV T I ≤ wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y :=
-    le_inf (le_conjClosure_self _ _) (fsuV_le_conj_wH h hy)
+    le_inf (S1549C.le_conjClosure_self _ _) (fsuV_le_conj_wH h hy)
   have hV₁V := SecA.IsVi.le_fsuV hV₁
   let S : Subgroup G :=
     { carrier := {x | x ∈ qOf T I V₁ y ∧ x ^ 2 ∈ wH T I V₁ ⊓ conjSubgroup (wH T I V₁) y}

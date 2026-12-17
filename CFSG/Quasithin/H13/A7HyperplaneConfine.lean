@@ -13,30 +13,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff_mem {V : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate V g ↔ g * x * g⁻¹ ∈ V := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    have e : g * (MulAut.conj g⁻¹).toMonoidHom v * g⁻¹ = v := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [e]
-    exact hv
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem conjugate_conjugate_eq_conjugate_mul (V : Subgroup G) (g h : G) :
-    CFSG.conjugate (CFSG.conjugate V g) h = CFSG.conjugate V (g * h) := by
-  ext x
-  rw [mem_conjugate_iff_mem, mem_conjugate_iff_mem, mem_conjugate_iff_mem]
-  constructor <;> intro hx <;> convert hx using 1 <;> group
-
-theorem relIndex_conjugate_conjugate (B C : Subgroup G) (h : G) :
-    (CFSG.conjugate B h).relIndex (CFSG.conjugate C h) = B.relIndex C :=
-  relIndex_map_map_of_injective _ _ (MulAut.conj h⁻¹).injective
-
 theorem mem_normalizer_conjugateJoin {V T : Subgroup G} {h : G}
     (hh : ∀ g, CFSG.conjugate V g ≤ T →
       CFSG.conjugate V (g * h) ≤ T ∧ CFSG.conjugate V (g * h⁻¹) ≤ T) :
@@ -73,7 +49,7 @@ theorem mem_normalizer_conjugateJoin_of {V T N : Subgroup G} {h : G} (hNT : N �
   have hconj : ∀ k ∈ normalizer (N : Set G), ∀ g, CFSG.conjugate V g ≤ T →
       CFSG.conjugate V (g * k) ≤ T := by
     intro k hk g hg x hx
-    rw [← conjugate_conjugate_eq_conjugate_mul, mem_conjugate_iff_mem] at hx
+    rw [← conjugate_conjugate_eq_conjugate_mul, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have h1 := hVN g hg hx
     have h2 := (mem_normalizer_iff.1 (inv_mem hk) (k * x * k⁻¹)).1 h1
     rw [show k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x by group] at h2
@@ -260,7 +236,7 @@ theorem A7_hyperplane_conjugates_confine_solvable_Sylow_overgroups [Finite G] (T
   set B₀ : Subgroup G := A ⊓ K.map H.subtype with hB₀def
   have hconjT : CFSG.conjugate B₀ (j : G)⁻¹ ≤ T := by
     intro x hx
-    rw [mem_conjugate_iff_mem, inv_inv] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hx
     obtain ⟨hxA, y, hyK, hyx⟩ := mem_inf.1 hx
     obtain ⟨β, hβB, hβ⟩ := mem_map.1 (mem_comap.1 hyK)
     have hqβ : (q : H ⧸ R) * β * (q : H ⧸ R)⁻¹ = β := by
@@ -312,7 +288,7 @@ theorem A7_hyperplane_conjugates_confine_solvable_Sylow_overgroups [Finite G] (T
   have hxM : x ∈ X := by
     rw [hXdef, mem_subgroupOf]
     have h1 : (j : G) * (a₀ : G)⁻¹ * (j : G)⁻¹ ∈ CFSG.conjugate V (g * (j : G)⁻¹) := by
-      rw [← conjugate_conjugate_eq_conjugate_mul, mem_conjugate_iff_mem, inv_inv]
+      rw [← conjugate_conjugate_eq_conjugate_mul, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
       rw [show (j : G)⁻¹ * ((j : G) * (a₀ : G)⁻¹ * (j : G)⁻¹) * (j : G) = (a₀ : G)⁻¹ by group]
       exact inv_mem ha₀A
     have h2 := mul_mem (hTM (hgT ha₀A)) (hconjM h1)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosBlockAux3
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
+import CFSG.Mathlib.Algebra.WithConv
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.StandardType.QTwo
 
 open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
   CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits Matrix
-
-private theorem qtwoDU2_sum_single {n : ℕ} (m : Fin n) (c : ℕ) :
-    (∑ x, (Pi.single (M := fun _ => ℕ) m c) x) = c := by
-  rw [Finset.sum_eq_single m]
-  · simp
-  · intro x _ hx; simp [Pi.single_eq_of_ne hx]
-  · intro h; exact absurd (Finset.mem_univ m) h
 
 private theorem qtwoDU2_sum_indicator {n : ℕ} (T : Finset (Fin n)) :
     (∑ k : Fin n, (if k ∈ T then (1 : ℕ) else 0)) = T.card := by

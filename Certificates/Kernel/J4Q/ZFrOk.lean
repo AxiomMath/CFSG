@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.J4Q.ZFrM
 public import CFSG.Certificates.Kernel.J4Q.ZFrTab
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -98,7 +99,7 @@ theorem surv_of (hE : ∀ t < 32, etaCK t = true) {T₀ : Array V2} {t0 : Nat} (
 theorem zfI_eqB {Ts : List (List Nat)} {TsB : List Nat} (hTs : Ts = TsB.map unpackP)
     (hTl : TsB.length = 4) (surv D : List (List Nat)) : zfI Ts surv D = zfIB TsB surv D := by
   unfold zfI zfIB
-  refine zfFlatMap_congr fun u _ => ?_
+  refine CFSG.flatMap_congr' fun u _ => ?_
   rw [hTs, zfMasks_eqB TsB _ hTl]
 
 theorem count_of (hE : ∀ t < 32, etaCK t = true) {gw : List Int} {Ts : List (List Nat)}
@@ -117,7 +118,7 @@ theorem count_of (hE : ∀ t < 32, etaCK t = true) {gw : List Int} {Ts : List (L
       (zfIB TsB surv D).filter fun q =>
         Nat.beq (mulJ c rm (mulJ c rm (CFSG.KD.ETA.EF q.2) (seqRK (sq.getD q.1 []))) (conjByK gw (getN one XG 0)))
           (mulJ c rm (conjByK gw (getN one XG 0)) (mulJ c rm (CFSG.KD.ETA.EF q.2) (seqRK (sq.getD q.1 [])))) := by
-    refine zfFilter_congr fun q hq => ?_
+    refine CFSG.zfFilter_congr fun q hq => ?_
     unfold zfIB at hq
     obtain ⟨u, -, hq⟩ := List.mem_flatMap.1 hq
     obtain ⟨c', hc', rfl⟩ := List.mem_map.1 hq

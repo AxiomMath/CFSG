@@ -11,13 +11,6 @@ open CFSG Subgroup CFSG.ASVolI.ChIJK
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatLeafProof.X10Lin (ModelIn)
 
-theorem centralizer_singleton_eq_fixedSubgroup {Y : Type} [Group Y] (v : Y) :
-    Subgroup.centralizer ({v} : Set Y) = fixedSubgroup (MulAut.conj v) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change x * v = v * x ↔ MulAut.conj v x = x
-  rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul, eq_comm]
-
 theorem orderOf_conj_eq_two {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (hnab : ∃ a b : Y, a * b ≠ b * a) {v : Y} (hv : orderOf v = 2) :
     orderOf (MulAut.conj v) = 2 := by

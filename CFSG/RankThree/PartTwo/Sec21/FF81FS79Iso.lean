@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Fix
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Dich
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79KD
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -12,20 +14,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79 Equiv
 
 variable {H : Type} [Group H] [Finite H]
 variable {b t b₁ b₂ : H} {J : Subgroup H}
-
-theorem isPGroup_two_zpowers_of_sq {G : Type} [Group G] {w : G} (hw : w * w = 1) :
-    IsPGroup 2 (Subgroup.zpowers w) := by
-  intro x
-  refine ⟨1, ?_⟩
-  obtain ⟨x, hx⟩ := x
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  apply Subtype.ext
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  have hw2 : w ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two]
-    exact hw
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, show ((2 : ℕ) : ℤ) = 2 from rfl, hw2,
-    one_zpow]
 
 theorem fusion_weakly_closed {G : Type} [Group G] [Finite G] {P A : Subgroup G}
     (hP : CFSG.ABGLocalTools.IsSylowOf 2 P ⊤) (hA2 : IsPGroup 2 A)
@@ -233,8 +221,8 @@ theorem isolated_of_frame (A₁ A₁' : Subgroup J6.S6) (hAR : A₁ ≤ J6.R)
     calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
       _ = 1 := by rw [h.t_sq]; group
   have hQ2 : IsPGroup 2 (Subgroup.zpowers t ⊔ Subgroup.zpowers t' : Subgroup H) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_two_zpowers_of_sq h.t_sq)
-      (isPGroup_two_zpowers_of_sq ht'2)
+    IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self h.t_sq)
+      (isPGroup_zpowers_of_mul_self ht'2)
       (Subgroup.zpowers_le.mpr (mem_Nor_zpowers_of_comm hgcomm))
   obtain ⟨y, -, hy⟩ := exists_conj_le_abg hPsyl le_top hQ2
   have h1 : y * t * y⁻¹ ∈ S.frame J6.R := hy t (Subgroup.mem_sup_left (Subgroup.mem_zpowers t))

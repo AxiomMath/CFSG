@@ -4,6 +4,7 @@ public import CFSG.LieType.HighestRoot.CentLinearBasic
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
 public import CFSG.ClassicalInvolution.WeakCT.Amalgam
 public import CFSG.ClassicalInvolution.ModelFacts.Families
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,28 +15,10 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem eq_one_of_pow_three_eq_one [Finite K] (hK : Nat.card K = 3) {c : K} (h : c ^ 3 = 1) :
-    c = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, h] at hc
-  exact hc.symm
-
-theorem two_ne_zero_of_card_eq_three [Finite K] (hK : Nat.card K = 3) : (2 : K) ≠ 0 := by
-  intro h
-  have h3 := three_eq_zero hK
-  have : (1 : K) = 0 := by linear_combination h3 - h
-  exact one_ne_zero this
-
 theorem mul_apply_of_col {A M : Matrix (Fin n) (Fin n) K} {j : Fin n}
     (hM : ∀ k, k ≠ j → M k j = 0) (i : Fin n) : (A * M) i j = A i j * M j j := by
   rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hk => by rw [hM k hk, mul_zero])
     (fun h => absurd (Finset.mem_univ j) h)]
-
-theorem eq_one_of_pow_three_eq_one_of_charP [CharP K 3] {c : K} (h : c ^ 3 = 1) : c = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : (c - 1) ^ 3 = 0 := by rw [sub_pow_char, h, one_pow, sub_self]
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h1)
 
 theorem cube_apply_of_col {X : Matrix (Fin n) (Fin n) K} {j : Fin n}
     (hcol : ∀ i, i ≠ j → X i j = 0) : (X * X * X) j j = X j j ^ 3 := by
@@ -172,7 +155,7 @@ theorem lowTransvection_mem_rootCompl {i j : Fin n} (hij : j ≠ i) (hi : 2 ≤ 
 theorem mem_rootSL2_of_orderOf_eq_three [Finite K] (hK : Nat.card K = 3) (hn : 2 ≤ n)
     {x : SL(n, K)} (hx : x ∈ Subgroup.centralizer ({rootInv K hn} : Set SL(n, K)))
     (h3 : orderOf x = 3) (hc : ∀ y ∈ rootCompl K n, Commute x y) : x ∈ rootSL2 K hn := by
-  have h2 := two_ne_zero_of_card_eq_three hK
+  have h2 := two_ne_zero_of_card_three hK
   set X := (x : Matrix (Fin n) (Fin n) K) with hXdef
   have hxz : X * negBlock K n 0 = negBlock K n 0 * X := by
     have := congrArg (fun g : SL(n, K) => (g : Matrix (Fin n) (Fin n) K))
@@ -207,7 +190,7 @@ theorem mem_rootSL2_of_orderOf_eq_three [Finite K] (hK : Nat.card K = 3) (hn : 2
       exact this
     have e1 := cube_apply_of_col (hcol j hj)
     rw [hx3, Matrix.one_apply_eq] at e1
-    exact eq_one_of_pow_three_eq_one hK e1.symm
+    exact eq_one_of_pow_three_eq_one_of_natCard_three hK e1.symm
   rw [rootSL2_eq_longRootGroup h2 hn]
   exact ⟨hxz, mul_one_add_negBlock_of_col hcol hdiag⟩
 

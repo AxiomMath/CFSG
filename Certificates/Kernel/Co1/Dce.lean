@@ -15,6 +15,10 @@ import CFSG.Certificates.Kernel.Co1.Checks.D1S_C_0
 import CFSG.Certificates.Kernel.Co1.Checks.D1S_E_0
 import CFSG.Certificates.Kernel.Co1.Checks.D1S_E_1
 import CFSG.Certificates.Kernel.Co1.Checks.M1S_H_0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Certificates.Kernel.BindAProof
+import Certificates.Kernel.LceSTab.Chain
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -33,7 +37,7 @@ theorem dceFacts_append (blk LT HT PBT WT : ℕ → ℕ) (NL TL NB BB NH ND NO :
       runFacts blk LT HT PBT WT NL TL NB BB NH ND NO l2
         (strictN (runChunk blk LT HT PBT WT NL TL NB BB NH ND NO C x)
           (runFacts blk LT HT PBT WT NL TL NB BB NH ND NO l1))
-    rw [strictN_eq, strictN_eq, dceFacts_append blk LT HT PBT WT NL TL NB BB NH ND NO l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, dceFacts_append blk LT HT PBT WT NL TL NB BB NH ND NO l1 l2]
 
 theorem dceCover_append (blk PBT OMT : ℕ → ℕ) (NB NO hi ALIVE nf : ℕ) :
     ∀ l1 l2 x, runCover blk PBT OMT NB NO hi ALIVE nf (List.append l1 l2) x =
@@ -44,7 +48,7 @@ theorem dceCover_append (blk PBT OMT : ℕ → ℕ) (NB NO hi ALIVE nf : ℕ) :
         (runCover blk PBT OMT NB NO hi ALIVE nf (List.append l1 l2)) =
       runCover blk PBT OMT NB NO hi ALIVE nf l2
         (strictN (covChunk blk PBT OMT NB NO hi ALIVE nf C x) (runCover blk PBT OMT NB NO hi ALIVE nf l1))
-    rw [strictN_eq, strictN_eq, dceCover_append blk PBT OMT NB NO hi ALIVE nf l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, dceCover_append blk PBT OMT NB NO hi ALIVE nf l1 l2]
 
 #kc_join_range D1Sfacts dceFacts_append CFSG.KD.D1S "sW" 0 45
 #kc_join_range D1Scover dceCover_append CFSG.KD.D1S "sC" 0 3
@@ -115,7 +119,7 @@ theorem iqd_spec : ∀ g < 127, mget CFSG.KD.Co1B.IQD g < 255 →
   decide +kernel
 
 theorem hrels : ∀ r < CFSG.KD.D1S.NR, rval dx (CFSG.KD.D1S.RT r) = 1 :=
-  BindA.relsA_sound pg2 dx CFSG.KD.Co1B.bD CFSG.KD.Co1B.bS2 sb2_lt pg2_sq r2' r2_let
+  BindL.relsA_sound' pg2 dx CFSG.KD.Co1B.bD CFSG.KD.Co1B.bS2 sb2_lt pg2_sq r2' r2_let
     (fun g hg hm => by
       obtain ⟨h1, h2, h3⟩ := iqd_spec g hg hm
       change 1 * mget CFSG.KD.Co1B.IQD g < 256 ∧ dx (1 * mget CFSG.KD.Co1B.IQD g) = pg2 g
@@ -131,7 +135,7 @@ theorem h2_eq : Subgroup.closure ((fun j => bval cg2 (CFSG.KC.LceS.wWord (CFSG.K
   have hIQ : invMap CFSG.KD.Co1B.QMD CFSG.KD.D1S.NL ≠ 0 := by
     rw [← Nat.eq_of_beq_eq_true CFSG.KD.Co1B.bID]
     decide
-  exact BindA.levelOK_sound cg2 CFSG.KD.Co1B.bLD (Nat.eq_of_beq_eq_true CFSG.KD.Co1B.bM2S) (by decide) hIQ
+  exact BindL.levelOK_sound' cg2 CFSG.KD.Co1B.bLD (Nat.eq_of_beq_eq_true CFSG.KD.Co1B.bM2S) (by decide) hIQ
     CFSG.KD.Co1B.bS2 sb2_lt r2 (fun r hr => (r2_let r hr).2)
 
 theorem lt_spec : ∀ c < 3, Nat.land (CFSG.KD.D1S.LT c) m64 = CFSG.KD.M1S.MPT c := by decide +kernel
@@ -178,11 +182,6 @@ theorem rval_lit {G : Type*} [Group G] (y : ℕ → G) {e : ℕ} {L : List ℕ}
   rw [← h, List.map_map]
   rfl
 
-theorem comm_of_sq {G : Type*} [Group G] {s t : G} (hs : s * s = 1) (ht : t * t = 1)
-    (h : s * t * (s * t) = 1) : s * t = t * s := by
-  have e : s * t = (s * t)⁻¹ := eq_inv_of_mul_eq_one_left h
-  rw [e, mul_inv_rev, inv_eq_of_mul_eq_one_right hs, inv_eq_of_mul_eq_one_right ht]
-
 theorem rel_prod (r : ℕ) (hr : r < 16) {L : List ℕ}
     (h : (List.range (rN (CFSG.KD.D1S.RT r))).map (fun q => wLet (rW (CFSG.KD.D1S.RT r)) q) = L) :
     (L.map dx).prod = 1 := by
@@ -206,25 +205,22 @@ theorem hT : ∀ k < 3, ∃ w : List ℕ, (∀ c ∈ w, c < CFSG.KD.D1S.NL ∧ c
       simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] using h
     have h := rel_prod 14 (by norm_num) (L := [3, 1, 3, 1]) (by decide +kernel)
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h ⊢
-    exact (comm_of_sq ht hs (by simpa only [mul_assoc] using h)).symm
+    exact (CFSG.comm_of_sq_eq_one ht hs (by simpa only [mul_assoc] using h)).symm
   · refine ⟨[0, 2, 0, 2], by decide, Nat.eq_of_beq_eq_true (by quickRfl), ?_⟩
     have hs := rel_prod 4 (by norm_num) (L := [0, 2, 0, 2, 0, 2, 0, 2]) (by decide +kernel)
     have h := rel_prod 12 (by norm_num) (L := [0, 2, 0, 2, 3, 0, 2, 0, 2, 3]) (by decide +kernel)
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hs h ⊢
-    exact comm_of_sq (by simpa only [mul_assoc] using hs) ht (by simpa only [mul_assoc] using h)
+    exact CFSG.comm_of_sq_eq_one (by simpa only [mul_assoc] using hs) ht (by simpa only [mul_assoc] using h)
   · refine ⟨[1, 2, 1, 2, 1, 2], by decide, Nat.eq_of_beq_eq_true (by quickRfl), ?_⟩
     have hs := rel_prod 5 (by norm_num) (L := [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2]) (by decide +kernel)
     have h := rel_prod 13 (by norm_num) (L := [1, 2, 1, 2, 1, 2, 3, 1, 2, 1, 2, 1, 2, 3]) (by decide +kernel)
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hs h ⊢
-    exact comm_of_sq (by simpa only [mul_assoc] using hs) ht (by simpa only [mul_assoc] using h)
-
-theorem andB_split {a b : Bool} (h : CFSG.KC.andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h (by decide)
+    exact CFSG.comm_of_sq_eq_one (by simpa only [mul_assoc] using hs) ht (by simpa only [mul_assoc] using h)
 
 set_option maxRecDepth 100000 in
 theorem h2_card : Finite (Subgroup.closure (dx '' {c | c < CFSG.KD.D1S.NL})) ∧
     Nat.card (Subgroup.closure (dx '' {c | c < CFSG.KD.D1S.NL})) ≤ CFSG.KD.D1S.nN * CFSG.KD.D1S.SUMIDX := by
-  obtain ⟨s1, s2⟩ := andB_split CFSG.KD.D1S.sS
+  obtain ⟨s1, s2⟩ := CFSG.KS.Fi24FreeK.and_t CFSG.KD.D1S.sS
   have hd := dceOk_intro (P := 64) (TGs := TGs) CFSG.KD.D1S.sH0 CFSG.KD.D1S.sH1 CFSG.KD.D1S.sH2
     CFSG.KD.D1S.sH3 CFSG.KD.D1S.sH4 CFSG.KD.D1S.sH5 CFSG.KD.D1S.sH6 CFSG.KD.D1S.sH7 (by quickRfl)
     (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl)

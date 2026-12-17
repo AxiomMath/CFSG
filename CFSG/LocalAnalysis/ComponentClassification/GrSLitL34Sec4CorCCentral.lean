@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,7 +20,7 @@ theorem mem_normalizer_wCore {E : Subgroup X} {b : X} (hbE : ∀ e ∈ E, e * b 
     b ∈ normalizer (wCore E : Set X) := by
   have hbN : ∀ e ∈ E, b ∈ normalizer (((pPrimeCore 2 (centralizer ({e} : Set X))).map
       (centralizer ({e} : Set X)).subtype : Subgroup X) : Set X) := fun e he =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (centralizer ({e} : Set X))
+    normalizer_le_normalizer_map_characteristic (centralizer ({e} : Set X))
       (pPrimeCore 2 (centralizer ({e} : Set X)))
       (le_normalizer (mem_centralizer_singleton_iff.mpr (hbE e he).symm))
   rw [mem_normalizer_iff]
@@ -31,7 +35,7 @@ theorem commutator_eq_of_simple {C K D : Subgroup X} (hKC : K ≤ C)
     ⁅K, D⁆ = K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := ⁅K, D⁆ with hNdef
-  have hNK : N ≤ K := GrSLit.GrS5.commutator_le_of_le_normalizer hD
+  have hNK : N ≤ K := commutator_le_left_of_le_normalizer hD
   have hNn : (N.subgroupOf K).Normal := GrSLit.GrS5.commutator_subgroupOf_normal hD
   let π := QuotientGroup.mk' (pPrimeCore 2 K)
   have himgn : ((N.subgroupOf K).map π).Normal := hNn.map π (QuotientGroup.mk'_surjective _)
@@ -60,7 +64,7 @@ theorem commutator_eq_of_simple {C K D : Subgroup X} (hKC : K ≤ C)
       rw [hnk, inv_mul_cancel]
     have hk' : k = (n : X) * ((n⁻¹ * ⟨k, hk⟩ : K) : X) := by simp
     rw [hk']
-    exact mul_mem (mem_sup_right (mem_subgroupOf.mp hn)) (mem_sup_left ⟨_, h2, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.mp hn)) (Subgroup.mem_sup_left ⟨_, h2, rfl⟩)
 
 theorem not_le_coreActionKernel {a : X} {J E : Subgroup X} (h : Config a J E) {b : X}
     (hb : orderOf b = 2) (hab : a * b = b * a) (hbJ : b ∈ normalizer (J : Set X))
@@ -72,7 +76,7 @@ theorem not_le_coreActionKernel {a : X} {J E : Subgroup X} (h : Config a J E) {b
   have hFodd : Odd (Nat.card F) := h.odd_card_wCore.of_dvd_nat (card_dvd_of_le inf_le_right)
   have hFN : F ≤ normalizer (J : Set X) := h.le_normalizer
   have hbF : b ∈ normalizer (F : Set X) :=
-    normalizer_inf_mem (le_normalizer (mem_centralizer_singleton_iff.mpr hab.symm))
+    mem_normalizer_inf_of_mem (le_normalizer (mem_centralizer_singleton_iff.mpr hab.symm))
       (mem_normalizer_wCore hbE)
   have hbQ : b ∈ coreActionKernel J := mem_coreActionKernel.mpr ⟨hbJ, hJb⟩
   have hQN := normalizer_le_normalizer_coreActionKernel J

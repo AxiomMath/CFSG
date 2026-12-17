@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SCoverStep
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SBadTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SMoves
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -52,7 +54,7 @@ theorem l34Lemma510CoverInvolutionStep_of_inputs
   have hz1 : z ≠ 1 := by rintro rfl; simp at hzo
   have hzQ : z ∈ S ⊓ coreActionKernel L := by
     rw [hQΩ, hΩ]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   have hzS : z ∈ S := (mem_inf.mp hzQ).1
   have hzc : ∀ s ∈ S, s * z = z * s := by
     intro s hs
@@ -71,7 +73,7 @@ theorem l34Lemma510CoverInvolutionStep_of_inputs
   have hZn : ((zStarIn K₁).subgroupOf K₁).Normal := by
     have h0 : (zStarIn K₁).subgroupOf K₁ = Open.fusionZStar K₁ :=
       comap_map_eq_self_of_injective K₁.subtype_injective _
-    rw [h0, Sol78.fusionZStar_eq_comap]
+    rw [h0, GrS4.fusionZStar_eq_comap_pPrimeCore]
     exact Subgroup.Normal.comap inferInstance _
   have hPZsyl : IsSylowTwoIn (P ⊓ zStarIn K₁) (zStarIn K₁) :=
     isSylowTwoIn_inf_of_isSubnormal hP (map_subtype_le _) hZn.isSubnormal
@@ -81,7 +83,7 @@ theorem l34Lemma510CoverInvolutionStep_of_inputs
   have hge : P ⊓ centralizer ({t} : Set G) ≤ S ⊓ K₁ :=
     le_inf (HSFLit.L34Inv.le_of_isSylowTwoIn hSyl (inf_le_right.trans hCN)
       ((GrS4.isPGroup_of_isSylowTwoIn hP).to_le inf_le_left)
-      fun s hs => HSFLit.L34Inv.mem_normalizer_inf' (hSP hs) (le_normalizer (hSC' hs)))
+      fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hSP hs) (le_normalizer (hSC' hs)))
       (inf_le_left.trans hP.1)
   obtain ⟨-, h8, -⟩ := L34Facts.l34UnitaryCentralizerFact G K₁ P t hperf₁ htype₁ hunit hP htP
   have hSK8 : Nat.card ↥(S ⊓ K₁) = 8 := by rw [le_antisymm hle hge]; exact h8
@@ -175,6 +177,6 @@ theorem l34Lemma510CoverInvolutionStep_of_inputs
     fun h => ?_, hP.1 hz₁P⟩
   apply hunit.2.2.1
   rw [← h]
-  exact mem_sup_left (hP.1 hz₁P)
+  exact Subgroup.mem_sup_left (hP.1 hz₁P)
 
 end CFSG.ComponentClassification.GrSLit.GrS5S

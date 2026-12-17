@@ -202,7 +202,7 @@ theorem triple_rel (d : DihedralPair H T V U x z) (hz3 : z ^ 3 = 1) {b : G} (hb 
     rw [← map_inv, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    have hc := B2F.isElemAbelian_comm d.elem d.xV (d.UV (Subgroup.mem_subgroupOf.1 hβ))
+    have hc := LocalAnalysis.RankThreeTheoremC.parity_comm d.elem d.xV (d.UV (Subgroup.mem_subgroupOf.1 hβ))
     show x * (β : G) * x⁻¹ = β
     rw [hc]
     group

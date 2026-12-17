@@ -62,7 +62,7 @@ theorem CTCert.charTwo [Finite G] (h : IsEnc enc) (c : CTCert G) (hc : c.check e
       rw [e]
       exact N.inv_mem ha
   have hHN : H ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
-    B6.mem_normalizer_of_forall_mem (hconj x hx)
+    r5e_mem_normalizer_of_conj (hconj x hx)
       (fun n hn => by simpa using hconj x⁻¹ (H.inv_mem hx) n hn)
   have hNQ : N ≤ pCoreOf 2 H := C1.le_pCoreOf_of_normalized hNle hHN hN2
   have hCN : ∀ x ∈ H, (∀ n ∈ N, n * x = x * n) → x ∈ N := by

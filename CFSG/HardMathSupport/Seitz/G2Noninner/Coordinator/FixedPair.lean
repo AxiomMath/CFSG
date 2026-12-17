@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OuterRank2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -19,7 +23,7 @@ theorem false_of_fixed_pair_sup [Finite P] (hp : p.Prime)
     (hfα : f α = α) (hfβ : f β = β) : False := by
   rcases hs.2 with h1 | h2
   · exact false_of_two_independent hp h1 hcomm hα hβ hind
-  · have := finite_mulAut (P := P)
+  · have := finite_mulAut_82 (G := P)
     set X : Subgroup (MulAut P) := (MulAut.conj : P →* MulAut P).range ⊔ E with hX
     have hαX : MulAut.conj α ∈ X := Subgroup.mem_sup_left ⟨α, rfl⟩
     have hβX : MulAut.conj β ∈ X := Subgroup.mem_sup_left ⟨β, rfl⟩
@@ -27,7 +31,7 @@ theorem false_of_fixed_pair_sup [Finite P] (hp : p.Prime)
     let e₂ : X := ⟨MulAut.conj β, hβX⟩
     let e₃ : X := ⟨f, hfX⟩
     have hcf : ∀ x : P, f x = x → Commute (MulAut.conj x) f := fun x hx => by
-      have := mulAut_mul_conj_mul_inv f x
+      have := Fischer.mul_conj_mul_inv f x
       rw [hx] at this
       exact ((mul_inv_eq_iff_eq_mul.mp this).symm : MulAut.conj x * f = f * MulAut.conj x)
     refine false_of_three_independent (e₁ := e₁) (e₂ := e₂) (e₃ := e₃) hp h2 ?_ ?_ ?_ ?_ ?_ ?_ ?_

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.MS93.S310MI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -15,14 +19,6 @@ namespace S310Q
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-theorem puTrans_perfect (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) :
-    ⁅puTrans h.le L ρ, puTrans h.le L ρ⁆ = puTrans h.le L ρ := by
-  have hLn : (L.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
-  rw [puTrans_smul h.le hLn, ← Subgroup.map_commutator, S5B.puTrans_L_baseA h,
-    ← imM_commutator h.le h.L_le h.L_le, h.perfect]
-
 theorem commutator_le_of_two_elt (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)}
     (hρ : IsMVtx _ ρ) {W Z : Subgroup (puAmalgam h.le).Universal}
     (hW : W ≤ stab _ ρ) (hZ : Z ≤ stab _ ρ)
@@ -34,14 +30,14 @@ theorem commutator_le_of_two_elt (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)}
     ⁅W, puTrans h.le L ρ⁆ ≤ Z := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   have hLt : puTrans h.le L (g • baseA (puAmalgam h.le)) =
       (puTrans h.le L (baseA _)).map (MulAut.conj g).toMonoidHom := puTrans_smul h.le hLn g _
   set W₀ := W.map (MulAut.conj g⁻¹).toMonoidHom with hW₀
   set Z₀ := Z.map (MulAut.conj g⁻¹).toMonoidHom with hZ₀
   have hmem : ∀ {K : Subgroup (puAmalgam h.le).Universal} {x : (puAmalgam h.le).Universal},
       x ∈ K.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ K := fun {K x} => by
-    rw [mem_map_conj, inv_inv]
+    rw [mem_map_conj_iff', inv_inv]
   have hW' : W₀ ≤ stab _ (baseA (puAmalgam h.le)) := by
     intro x hx
     rw [hmem] at hx
@@ -74,10 +70,10 @@ theorem commutator_le_of_two_elt (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)}
   have hyQ' : g⁻¹ * y * g ∉ Qv _ (baseA (puAmalgam h.le)) := by
     intro hq
     apply hyQ
-    rw [qv_smul, mem_map_conj]
+    rw [qv_smul, mem_map_conj_iff']
     exact hq
   have hyZ' : g⁻¹ * y * g ∈ Subgroup.normalizer (Z₀ : Set (puAmalgam h.le).Universal) := by
-    rw [hZ₀, normalizer_map_conj, hmem]
+    rw [hZ₀, burnsideJ4NP_normalizer_map_conj, hmem]
     simpa [mul_assoc] using hyZ
   have hyW' : ∀ w ∈ W₀, (g⁻¹ * y * g) * w * (g⁻¹ * y * g)⁻¹ * w⁻¹ ∈ Z₀ := by
     intro w hw
@@ -86,9 +82,9 @@ theorem commutator_le_of_two_elt (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)}
         y * (g * w * g⁻¹) * y⁻¹ * (g * w * g⁻¹)⁻¹ := by group
     rw [e]
     exact hyW _ hw
-  have key := S310.commutator_le_of_two_elt_baseA h hW' hZ' hWn' hZn' hy' hy2' hyQ' hyZ' hyW'
+  have key := S59.commutator_le_of_elt_baseA h hW' hZ' hWn' hZn' hy' hy2' hyQ' hyZ' hyW'
   have hmap := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) key
-  rw [Subgroup.map_commutator, hW₀, hZ₀, map_conj_map_conj_inv, map_conj_map_conj_inv,
+  rw [Subgroup.map_commutator, hW₀, hZ₀, conj_inv_conj, conj_inv_conj,
     ← hLt] at hmap
   exact hmap
 
@@ -101,19 +97,19 @@ theorem conj_eq_of_mem_centralizer (h : PUHyp M T L) {k : ℕ} {F : Type} [Field
     m * u * m⁻¹ = u := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   have hm' : g⁻¹ * m * g ∈ imM h.le M := by
     rw [← puAmalgam.stab_baseA]
     exact (mem_stab_smul _).1 hm
   obtain ⟨m₀, -, hm₀⟩ := hm'
   have hu' : g⁻¹ * u * g ∈ imM h.le (Uq M T L) := by
-    rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, mem_map_conj] at hu
+    rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, mem_map_conj_iff'] at hu
     exact hu
   obtain ⟨u₀, hu₀, hu₀e⟩ := hu'
   have hmu : m = g * (puAmalgam h.le).ofA m₀ * g⁻¹ := by rw [hm₀]; group
   have huu : u = g * (puAmalgam h.le).ofA u₀ * g⁻¹ := by rw [hu₀e]; group
   have hUn : M ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    le_normalizer_commutator (le_normalizer_Z0q M T) h.le_normalizer
+    CFSG.le_normalizer_commutator_of (le_normalizer_Z0q M T) h.le_normalizer
   have hc₀U : ((m₀ * u₀ * m₀⁻¹ * u₀⁻¹ : ↥M) : G) ∈ Uq M T L := by
     have hu₀' : (u₀ : G) ∈ Uq M T L := Subgroup.mem_subgroupOf.1 hu₀
     have h1 : (m₀ : G) * u₀ * (m₀ : G)⁻¹ ∈ Uq M T L :=
@@ -121,8 +117,8 @@ theorem conj_eq_of_mem_centralizer (h : PUHyp M T L) {k : ℕ} {F : Type} [Field
     simpa using mul_mem h1 (inv_mem hu₀')
   have hcC : (puAmalgam h.le).ofA (m₀ * u₀ * m₀⁻¹ * u₀⁻¹) ∈
       Subgroup.centralizer (imM h.le L : Set (puAmalgam h.le).Universal) := by
-    rw [puTrans_smul h.le hLn, S5B.puTrans_L_baseA h, PU.centralizer_map_mulEquiv,
-      mem_map_conj] at hc
+    rw [puTrans_smul h.le hLn, S5.puTrans_L_baseA h, centralizer_map_mulEquiv_toMonoidHom,
+      mem_map_conj_iff'] at hc
     have e : g⁻¹ * (m * u * m⁻¹ * u⁻¹) * g =
         (puAmalgam h.le).ofA (m₀ * u₀ * m₀⁻¹ * u₀⁻¹) := by
       rw [hmu, huu]
@@ -188,7 +184,7 @@ theorem relIndex_qv_le (h : PUHyp M T L) {k : ℕ} {F : Type} [Field F] [Fintype
     (hrel : (Subgroup.centralizer (E : Set (puAmalgam h.le).Universal)).relIndex
       (S5.uSub h.le L ρ) ≤ 2 ^ k) :
     (Qv _ ρ).relIndex E ≤ 2 ^ k := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   have hE₀2 : IsPGroup 2 E₀ := by
     have e1 : ↥E₀ ≃* ↥(imM h.le E₀) := by
@@ -198,9 +194,9 @@ theorem relIndex_qv_le (h : PUHyp M T L) {k : ℕ} {F : Type} [Field F] [Fintype
       Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective
     exact hE2.of_equiv (e1.trans e2).symm
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
-  rw [qv_smul, S5B.qv_baseA_eq h,
+  rw [qv_smul, S5.qv_baseA_eq h,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_imM h.le hE₀M]
+    S33.relIndex_imM h.le hE₀M]
   exact relIndex_pCoreOf_le_M h hd hE₀M hE₀2 hrel
 
 theorem card_commutator_ge (h : PUHyp M T L) {k : ℕ} {F : Type} [Field F] [Fintype F]
@@ -222,7 +218,7 @@ theorem card_commutator_ge (h : PUHyp M T L) {k : ℕ} {F : Type} [Field F] [Fin
       ((puTrans_le_stab h.le L ρ).trans (stab_le_normalizer_zm _ ρ))
   have hZab := (isElemAbelian_zm _ hyp hb0 hρ).1
   have hUn : stab _ ρ ≤ Subgroup.normalizer (S5.uSub h.le L ρ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator (stab_le_normalizer_zm _ ρ) (stab_le_normalizer_puTrans h.le hLn ρ)
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ ρ) (stab_le_normalizer_puTrans h.le hLn ρ)
   have hcommU : ∀ u ∈ S5.uSub h.le L ρ, ∀ v ∈ S5.uSub h.le L ρ, u * v = v * u := fun u hu v hv =>
     congrArg Subtype.val (hZab.is_comm.comm ⟨u, hUZ hu⟩ ⟨v, hUZ hv⟩)
   have hzu : ∀ u ∈ S5.uSub h.le L ρ, z * u * z⁻¹ ∈ S5.uSub h.le L ρ := fun u hu =>
@@ -262,7 +258,7 @@ theorem card_commutator_ge (h : PUHyp M T L) {k : ℕ} {F : Type} [Field F] [Fin
   have hfin : Finite ↥⁅W, W⁆ := by
     have := S310.finite_stab_of_isMVtx h hρ
     exact Finite.of_injective _ (Subgroup.inclusion_injective
-      ((commutator_le_of_le hW hW)))
+      ((commutator_le_M hW hW)))
   have hrange : φ.range ≤ ⁅W, W⁆ := by
     rintro _ ⟨u, rfl⟩
     change z * u * z⁻¹ * (u : (puAmalgam h.le).Universal)⁻¹ ∈ ⁅W, W⁆
@@ -284,7 +280,7 @@ theorem commutator_qv_eq_voSub (h : PUHyp M T L)
     ⁅Qv _ ρ, puTrans h.le L ρ⁆ = S5.voSub h.le L ρ := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   rw [qv_smul, puTrans_smul h.le hLn, S5B.voSub_smul h.le hLn, ← Subgroup.map_commutator, h0]
 
 theorem commutator_voSub_le_dSub (h : PUHyp M T L)
@@ -294,7 +290,7 @@ theorem commutator_voSub_le_dSub (h : PUHyp M T L)
     ⁅S5.voSub h.le L ρ, S5.voSub h.le L ρ⁆ ≤ S5.dSub h.le L ρ := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   rw [S5B.voSub_smul h.le hLn, S5B.dSub_smul h.le hLn, ← Subgroup.map_commutator]
   exact Subgroup.map_mono h0
 
@@ -309,10 +305,10 @@ theorem voSub_le_sup_of_not_le (h : PUHyp M T L)
     S5.voSub h.le L ρ ≤ X ⊔ (S5.voSub h.le L ρ ⊓ S5.bSub h.le L ρ) := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   rw [S5B.voSub_smul h.le hLn] at hX ⊢
   rw [S5B.bSub_smul h.le hLn] at hXB ⊢
-  rw [stab_smul] at hXn
+  rw [PU.stab_smul] at hXn
   have hX₀ : X.map (MulAut.conj g⁻¹).toMonoidHom ≤ S5.voSub h.le L (baseA _) := by
     rw [map_conj_le_iff, inv_inv]
     exact hX
@@ -326,7 +322,7 @@ theorem voSub_le_sup_of_not_le (h : PUHyp M T L)
     rw [map_conj_le_iff, inv_inv] at hle
     exact hle
   have key := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (h0 _ hX₀ hX₀n hX₀B)
-  rw [Subgroup.map_sup, map_conj_map_conj_inv,
+  rw [Subgroup.map_sup, conj_inv_conj,
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective] at key
   exact key
 

@@ -14,14 +14,11 @@ section Bar
 
 variable {G : Type} [Group G] {K L₁ : Subgroup G}
 
-theorem mk_eq_one_iff_mem (k : ↥K) : (k : KBar K) = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
-
 theorem mk_commute_of_comm_mem {c l : G} (hc : c ∈ K) (hl : l ∈ K)
     (h : c * l * c⁻¹ * l⁻¹ ∈ pCoreOf 2 K) :
     ((⟨c, hc⟩ : ↥K) : KBar K) * ((⟨l, hl⟩ : ↥K) : KBar K) =
       ((⟨l, hl⟩ : ↥K) : KBar K) * ((⟨c, hc⟩ : ↥K) : KBar K) := by
-  have h1 := (mk_eq_one_iff_mem ((⟨c, hc⟩ : ↥K) * (⟨l, hl⟩ : ↥K) * (⟨c, hc⟩ : ↥K)⁻¹ *
+  have h1 := (He16.mk_eq_one_iff_mem_pCoreOf' ((⟨c, hc⟩ : ↥K) * (⟨l, hl⟩ : ↥K) * (⟨c, hc⟩ : ↥K)⁻¹ *
     (⟨l, hl⟩ : ↥K)⁻¹)).mpr h
   simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
   rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
@@ -52,7 +49,7 @@ theorem mem_sectionCentralizer_sup {r : ℕ} (hL : L₁ ≤ K) {a : G}
     rw [e, map_mul, hP _ hu', hL₁ _ hl']
   have h1 := mk_commK ha hxK
   rw [hfix, mul_inv_cancel] at h1
-  exact (mk_eq_one_iff_mem _).mp h1
+  exact (He16.mk_eq_one_iff_mem_pCoreOf' _).mp h1
 
 end Bar
 
@@ -82,7 +79,7 @@ theorem dvd_card_fitting_of_not_le {G : Type} [Group G] [Finite G] {K : Subgroup
   rintro _ ⟨y, hy, rfl⟩
   have h1 := eq_one_of_mem_pCore_of_not_dvd hrF (Subgroup.mem_comap.mp hy)
   rw [QuotientGroup.mk'_apply] at h1
-  exact (mk_eq_one_iff_mem y).mp h1
+  exact (He16.mk_eq_one_iff_mem_pCoreOf' y).mp h1
 
 section M2P
 

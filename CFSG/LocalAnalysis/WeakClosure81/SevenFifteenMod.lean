@@ -3,6 +3,7 @@ module
 public import CFSG.Open.LocalVocabulary
 import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenLinear
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

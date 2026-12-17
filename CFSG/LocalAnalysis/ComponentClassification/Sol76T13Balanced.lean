@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma316
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +34,7 @@ theorem ne_top_of_isSolomonMember_of_fStar
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set F := GeneralizedFitting.subgroup G with hF
   have hO := pPrimeCore_eq_bot_of_fStar hsF hnF
-  have hZF : center F = ⊥ := center_eq_bot_of_simple_nonab hnF
+  have hZF : center F = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnF
   obtain ⟨-, T, hT, -, hTC, -⟩ := hL
   have hOT : pPrimeCore 2 ↥(⊤ : Subgroup G) = ⊥ := by
     have h1 := Walter.map_pPrimeCore_le_of_isSubnormal
@@ -87,7 +89,7 @@ theorem catalog_of_mem_solomonKStar (hG : KStarKProper G) {K : Subgroup G}
     (hK : K ∈ solomonKStar G) (S : Type) [Group S] [IsSimpleGroup S]
     (hnab : ∃ a b : S, a * b ≠ b * a) (φ : ↥K →* S) (hφ : Function.Surjective φ) :
     Blueprint.Catalog S :=
-  QuasithinUnique.catalog_of_kProper_of_surjective hG.1 K (hG.2 K hK) S hnab φ hφ
+  EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hG.1 K (hG.2 K hK) S hnab φ hφ
 
 omit [Finite G] in
 theorem catalog_center_of_mem_solomonKStar (hG : KStarKProper G) {K : Subgroup G}
@@ -178,7 +180,7 @@ theorem three_le_pRank_sup_of_commute {A B : Subgroup G} (hAB : ⁅A, B⁆ = ⊥
       · rw [h, ht1]
     · rw [Nat.card_prod, hcard, Nat.card_zpowers, ht2, pow_succ]
     · rintro _ ⟨⟨x, y⟩, rfl⟩
-      exact mul_mem (mem_sup_right (hEB x.2)) (mem_sup_left (zpowers_le.mpr htA y.2))
+      exact mul_mem (Subgroup.mem_sup_right (hEB x.2)) (Subgroup.mem_sup_left (zpowers_le.mpr htA y.2))
   omega
 
 theorem exists_noncentral_involution (hq : QuasisimpleTwoPartInput) (hG : KStarKProper G)

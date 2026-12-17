@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp1Wit
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
 public import Certificates.Certificate397505
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,21 +21,6 @@ open Certificates.TwinPerpSmSp1
 open CFSG.ComponentClassification
 
 set_option linter.unusedSectionVars false
-
-theorem l34SmallAutModel :
-    CFSG.Sporadic.SmallOddCore.AutModel PSL3Four.S PSL3Four.R := by
-  obtain ⟨e, he, -⟩ := PSL3Four.full_automorphism_action
-  exact {
-    le := PSL3Four.S_le_R
-    conj_mem := fun x hx p hp => PSL3Four.conj_mem_S hx hp
-    surj := fun α => by
-      obtain ⟨r, rfl⟩ := e.surjective α
-      exact ⟨r, r.2, fun p => he r p⟩
-    inj := fun x hx hc => by
-      have hmem : x ∈ Subgroup.centralizer (PSL3Four.S : Set (Equiv.Perm (Fin 42))) ⊓
-          PSL3Four.R := ⟨Subgroup.mem_centralizer_iff.2 fun p hp => (hc p hp).symm, hx⟩
-      rw [PSL3Four.centralizer_S_inf_R, Subgroup.mem_bot] at hmem
-      exact hmem }
 
 theorem card_l34R : 2 ^ 8 * 945 = Nat.card PSL3Four.R := by
   rw [PSL3Four.card_R]
@@ -70,10 +60,10 @@ theorem sq_mem_of_q8SqIn (D : Q8WitData) (hD : q8WitCheck D = true) {T : Array (
   obtain ⟨-, -, hval⟩ := enumOK_spec hqk hQenum
   have hsqi : ((qCert D.syl).pts.map fun y => compA D.syl.n y y)[i]! =
       compA D.syl.n (qCert D.syl).pts[i]! (qCert D.syl).pts[i]! :=
-    CFSG.RankThree.PartTwo.Sec4.Item434SporE81.getElem!_map' (qCert D.syl).pts _ hi
+    getElem!_map_arr (qCert D.syl).pts _ hi
   have hsqj : ((qCert D.syl).pts.map fun y => compA D.syl.n y y)[j]! =
       compA D.syl.n (qCert D.syl).pts[j]! (qCert D.syl).pts[j]! :=
-    CFSG.RankThree.PartTwo.Sec4.Item434SporE81.getElem!_map' (qCert D.syl).pts _ hj
+    getElem!_map_arr (qCert D.syl).pts _ hj
   have hx2 := rep_compA hxi hxi
   have hy2 := rep_compA hyj hyj
   have hxinv : Rep D.syl.n (invCand D.syl.n (qCert D.syl).pts[i]!) ξ⁻¹ := by
@@ -112,7 +102,7 @@ theorem pow_eq_one_of_centralizes_C₁
   have h := Certificates.certificate397505.2.2.2.2
   unfold l34CentCheck at h
   obtain ⟨k, hk, hkg⟩ := PSL3Four.enumerates_R.exists_pos hg
-  have hk' := (PSL3Four.allBelow_eq_true.1 h) k hk
+  have hk' := (KS.BfsReplay.allBelow_iff.1 h) k hk
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hk'
   rcases hk' with h1 | h1
   · exfalso
@@ -122,23 +112,13 @@ theorem pow_eq_one_of_centralizes_C₁
           CFSG.PSL3Four.Native.comp 42 PSL3Four.enumR.tabs[k]!
             (PSL3Four.centS CFSG.PSL3Four.Native.r₁T)[a]!) = true := by
       intro hall
-      rw [PSL3Four.allBelow_eq_true.2 hall] at h1
+      rw [KS.BfsReplay.allBelow_iff.2 hall] at h1
       exact absurd h1 (by decide)
     apply h2
     intro a ha
     obtain ⟨c, hcC, hcT⟩ := PSL3Four.enumerates_C₁.exists_elt ha
     exact (PSL3Four.TabRep.beq_iff (hcT.comp hkg) (hkg.comp hcT)).2 (hc c hcC).symm
   · exact (PSL3Four.TabRep.beq_iff (hkg.pow 256) PSL3Four.TabRep.idTab).1 h1
-
-theorem eq_one_of_odd_of_pow_two_pow {G : Type*} [Group G] {g : G} (hodd : Odd (orderOf g)) {k : ℕ}
-    (hk : g ^ 2 ^ k = 1) : g = 1 := by
-  have hdvd := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  rcases i with _ | i
-  · rw [pow_zero] at hi
-    exact orderOf_eq_one_iff.1 hi
-  · rw [hi, pow_succ] at hodd
-    exact absurd (Even.mul_left even_two _) (Nat.not_even_iff_odd.2 hodd)
 
 theorem oddCore_centralizer_of_l34
     {Y : Type} [Group Y] [Finite Y] (N : Subgroup Y)
@@ -195,7 +175,7 @@ theorem oddCore_centralizer_of_l34
   set H := Subgroup.centralizer ({t} : Set Y) with hH
   have : (CFSG.oddCore ↥H).Normal := CFSG.oddCore_normal (G := ↥H)
   have hOodd : Odd (Nat.card ↥(CFSG.oddCore ↥H)) :=
-    CFSG.ComponentClassification.SmallLocal.odd_card_oddCore
+    GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hoddo : ∀ o ∈ CFSG.oddCore ↥H, Odd (orderOf o) := fun o ho =>
     Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard _ ho)
   have hcommN : ∀ o ∈ CFSG.oddCore ↥H, ∀ m : ↥H, (m : Y) ∈ N → o * m = m * o := by
@@ -213,7 +193,7 @@ theorem oddCore_centralizer_of_l34
       Subgroup.mem_centralizer_singleton_iff.1 (o * (m * o⁻¹ * m⁻¹)).2
     have hq64 := hA _ (hιN _ hqN) (by rw [← map_mul, ← map_mul, hqt])
     have hq1 : o * (m * o⁻¹ * m⁻¹) = 1 := by
-      refine eq_one_of_odd_of_pow_two_pow (hoddo _ hqO) (k := 6) (Subtype.ext (hι ?_))
+      refine eq_one_of_odd_orderOf (hoddo _ hqO) (n := 6) (Subtype.ext (hι ?_))
       rw [Subgroup.coe_pow, map_pow, Subgroup.coe_one, map_one]
       exact hq64
     calc o * m = o * (m * o⁻¹ * m⁻¹) * (m * o) := by group
@@ -227,7 +207,7 @@ theorem oddCore_centralizer_of_l34
     have hmH : m ∈ H := Subgroup.mem_centralizer_singleton_iff.2 hmt
     have h1 := congrArg (fun z : ↥H => ι (z : Y)) (hcommN o ho ⟨m, hmH⟩ hmN)
     simpa only [Subgroup.coe_mul, map_mul] using h1
-  refine eq_one_of_odd_of_pow_two_pow (hoddo o ho) (k := 8) (Subtype.ext (hι ?_))
+  refine eq_one_of_odd_orderOf (hoddo o ho) (n := 8) (Subtype.ext (hι ?_))
   rw [Subgroup.coe_pow, map_pow, Subgroup.coe_one, map_one]
   exact h256
 
@@ -235,10 +215,10 @@ theorem isPGroup_core_of_l34 {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R' : Sub
     {S : Sylow 2 R'} {t : Y} (hP : PerpHypS n Y R' S t)
     (θ : ↥(genFittingFStar Y) ≃* ↥PSL3Four.S) : IsPGroup 2 ↥(tightCore R') := by
   have := hP.core.simple
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot hP.core.nonab
-  have hM := l34SmallAutModel
+    centralizer_genFittingFStar_eq_bot hP.core.nonab
+  have hM := GH74.GLS.IVK.l34_autModel
   have hιinj : Function.Injective (hM.embed (genFittingFStar Y) θ) :=
     hM.embed_injective (genFittingFStar Y) θ hC
   have hιR : ∀ y, hM.embed (genFittingFStar Y) θ y ∈ PSL3Four.R :=
@@ -302,7 +282,7 @@ theorem isPGroup_core_of_l34 {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R' : Sub
 
 theorem leaf_l34 {n : ℕ} : NoTwinS n (fun F _ => CFSG.Blueprint.LieModel F .PSL 3 2 2) := by
   have h := Certificates.certificate397505.2.2.1
-  refine noTwinS_of_q8Wit l34SmallAutModel (Subgroup.closure (permsA 42 (qGens l34Wit.syl)))
+  refine noTwinS_of_q8Wit GH74.GLS.IVK.l34_autModel (Subgroup.closure (permsA 42 (qGens l34Wit.syl)))
     l34Syl_le_R (k := 8) (m := 945) (card_syl_of_q8WitCheck l34Wit h) (by decide) card_l34R
     (hwit_of_q8WitCheck l34Wit rfl h _ l34Wit_xg_mem) ?_
   intro Y _ _ R' S t hP hF

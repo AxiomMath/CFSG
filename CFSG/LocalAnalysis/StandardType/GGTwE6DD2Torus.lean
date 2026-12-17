@@ -453,3 +453,41 @@ theorem exists_cubeTorus {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K
 end Rowley
 
 end CFSG.StandardType.TwE6DD2
+
+end
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.E6Descent
+open CFSG.StandardType.NoOffTwE6Three
+variable {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n) {Ω : Type} [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω] (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ 2 ^ n)
+
+public theorem baseChange_rgrpConjAut (x : ↥(TwistedDiag.Rgrp Ω Fr))
+    (c : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) :
+    baseChangeGL (τ := Tag.E6) (algebraMap K Ω)
+        ((((rgrpConjAut hn hK σ hσ Fr hFr x c :
+            ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) : ModGL TwistTag.E6.tag K) :
+          ModGL Tag.E6 K)) =
+      (x : ModGL Tag.E6 Ω) *
+        baseChangeGL (τ := Tag.E6) (algebraMap K Ω)
+          (((c : ModGL TwistTag.E6.tag K) : ModGL Tag.E6 K)) *
+        (x : ModGL Tag.E6 Ω)⁻¹ := by
+  set w := (twInndiagEquivRgrp hn hK σ hσ Fr hFr).symm x with hw
+  have hxw : twInndiagEquivRgrp hn hK σ hσ Fr hFr w = x := MulEquiv.apply_symm_apply _ _
+  let xT : ModGL TwistTag.E6.tag Ω := (x : ModGL Tag.E6 Ω)
+  have hvalT : baseChangeGL (algebraMap K Ω) (w : ModGL TwistTag.E6.tag K) = xT := by
+    change baseChangeGL (algebraMap K Ω) (w : ModGL TwistTag.E6.tag K) = (x : ModGL Tag.E6 Ω)
+    rw [← hxw]
+    exact (twInndiagEquivRgrp_apply hn hK σ hσ Fr hFr w).symm
+  show baseChangeGL (algebraMap K Ω)
+      (((rgrpConjAut hn hK σ hσ Fr hFr x c :
+          ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) : ModGL TwistTag.E6.tag K)) =
+    xT * baseChangeGL (algebraMap K Ω) (c : ModGL TwistTag.E6.tag K) * xT⁻¹
+  rw [show rgrpConjAut hn hK σ hσ Fr hFr x = RecipeExcLang.twConj K σ w from rfl]
+  rw [RecipeExcLang.coe_twConj]
+  rw [map_mul, map_mul, map_inv]
+  rw [hvalT]
+
+end CFSG.StandardType.E6ThreeModel

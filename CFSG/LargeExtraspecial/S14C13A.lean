@@ -32,7 +32,7 @@ theorem partA_data {t : S.O} (hSt : Stage S g t) (hext : IsExtraspecialPGroup 2 
       Nonempty (timmesfeldFStar (centralizer ({(⟨t, htM⟩ : S.Mbar)} : Set S.Mbar)) ≃*
         Nbar S g t) := by
   have haQ := hSt.hyp4.conj_mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have htM : t ∈ S.Mbar := Rbar_le_Mbar (Nbar_le_Rbar htN)
   refine ⟨htM, orderOf_eq_prime ?_ fun h => hSt.ne_one (congrArg Subtype.val h), ?_,
     nonempty_fstar_equiv (M := S.Mbar) ⟨t, htM⟩ hF⟩

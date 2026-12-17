@@ -64,8 +64,8 @@ theorem exists_conj_HSL_of_pow_three [IsAlgClosed K] {X : SL(2, K)} (h3 : X ^ 3 
   set s := q / (r - p) with hs
   have hU : (uSL s : SL(2, K))⁻¹ * Y * uSL s = HSL (Units.mk0 p hp0) := by
     have hUi : (uSL s : SL(2, K))⁻¹ = uSL (-s) := by
-      rw [inv_eq_iff_mul_eq_one, CFSG.RankThree.PartOne.KLAY.uSL_mul_uSL, add_neg_cancel,
-        CFSG.RankThree.PartOne.KLAY.uSL_zero']
+      rw [inv_eq_iff_mul_eq_one, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, add_neg_cancel,
+        ClassicalInvolution.G2D4Models.uSL_zero_tt]
     rw [hUi]
     apply Subtype.ext
     change ((uSL (-s) : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * (Y : Matrix (Fin 2) (Fin 2) K) *

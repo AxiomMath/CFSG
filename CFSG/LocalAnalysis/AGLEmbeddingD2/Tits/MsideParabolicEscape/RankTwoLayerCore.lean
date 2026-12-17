@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.NonConstrainedStructure
 public import CFSG.LocalAnalysis.QuasithinUnique.SteinbergCHAltSevenThreePlane
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -18,7 +19,7 @@ theorem false_of_normal_a6_odd_index {X : Type*} [Group X] [Finite X] (N W Q : S
   have h9 : 9 ∣ Nat.card (W ⊓ N : Subgroup X) := by
     rw [← hQ]
     exact Subgroup.card_dvd_of_le (le_inf hQW hQN)
-  have hcs := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_normal W N
+  have hcs := card_sup_mul_card_inf_of_normal' W N
   have hr := Subgroup.relIndex_mul_card (H := W) (K := W ⊔ N)
   rw [inf_of_le_left (le_sup_left : W ≤ W ⊔ N)] at hr
   have hri := Subgroup.relIndex_mul_index (le_sup_left : W ≤ W ⊔ N)

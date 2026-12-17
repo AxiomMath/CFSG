@@ -11,7 +11,7 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS Subgroup CFSG.Assembly CFSG.Assembly.LowTwoRan
 
 theorem rankTwoStmt_proved :
     RankTwoStmt :=
-  fun G _ _ _ hnonab hrank => rank_two_isomorphism_types G hnonab hrank
+  fun G _ _ _ hnonab hrank => Milestones.lr_rank_two_isomorphism_types G hnonab hrank
 
 theorem q3H_of_inputs (hR : RankTwoStmt) (hIV : ∀ (H : Type) [Group H] [Finite H] (c y : H) (JA JB :
     Subgroup H), Nbhd3Hyp H c y JA JB → ¬ ∃ N : Subgroup H, IsComponent N ∧ (∀ g ∈ JA, (∃ k : ℕ, g ^

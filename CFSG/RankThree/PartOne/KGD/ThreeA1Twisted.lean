@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.E7TwelveFamily
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -84,11 +87,11 @@ theorem threeA1Tw_commutator_step {M : Type*} [Group M] (μ : SL2 L × SL2 L × 
   have hC₁ : C₁ = z₃⁻¹ * G₂ B₁ := eq_inv_mul_of_mul_eq h1c.symm
   have hC₂ : C₂ = w₃⁻¹ * G₂ B₂ := eq_inv_mul_of_mul_eq h2c.symm
   have hB : ⁅B₁, B₂⁆ = G₁ ⁅A₁, A₂⁆ := by
-    rw [hB₁, hB₂, commutator_mul_central (inv_mem hz₂) (inv_mem hw₂), map_commutatorElement]
+    rw [hB₁, hB₂, commutatorElement_mul_central' (inv_mem hz₂) (inv_mem hw₂), map_commutatorElement]
   have hC : ⁅C₁, C₂⁆ = G₂ ⁅B₁, B₂⁆ := by
-    rw [hC₁, hC₂, commutator_mul_central (inv_mem hz₃) (inv_mem hw₃), map_commutatorElement]
+    rw [hC₁, hC₂, commutatorElement_mul_central' (inv_mem hz₃) (inv_mem hw₃), map_commutatorElement]
   have hA : ⁅A₁, A₂⁆ = G₃ ⁅C₁, C₂⁆ := by
-    rw [hA₁, hA₂, commutator_mul_central (inv_mem hz₁) (inv_mem hw₁), map_commutatorElement]
+    rw [hA₁, hA₂, commutatorElement_mul_central' (inv_mem hz₁) (inv_mem hw₁), map_commutatorElement]
   have hmem : ⁅A₁, A₂⁆ ∈ S₃ := by
     refine (hS₃ _).2 ?_
     rw [← hB, ← hC, ← hA]
@@ -237,7 +240,7 @@ theorem threeA1Tw_conjSL_fixes {S : Subgroup (SL2 L)} (hS : Group.IsPerfect S)
     obtain ⟨za, hza, ea⟩ := hX a ha
     obtain ⟨zb, hzb, eb⟩ := hX b hb
     show conjSL X ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, ea, eb, commutator_mul_central hza hzb]
+    rw [map_commutatorElement, ea, eb, commutatorElement_mul_central' hza hzb]
   exact hle hU
 
 theorem threeA1Tw_torus_mul_rootSL2 [IsAlgClosed L]

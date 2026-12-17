@@ -12,9 +12,6 @@ namespace CFSG.ComponentClassification.UnbalancedLayer
 
 open CFSG Subgroup
 
-theorem pRank_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y] {p : ℕ}
-    (_hp : 1 < p) (e : X ≃* Y) : pRank p X = pRank p Y := CFSG.pRank_congr_of_mulEquiv e p
-
 theorem not_isMulCommutative_of_quaternion {T : Type*} [Group T] {r : ℕ} (hr : 3 ≤ r)
     (e : T ≃* QuaternionGroup (2 ^ (r - 2))) : ¬ IsMulCommutative T := by
   intro hT

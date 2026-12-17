@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.HighestRoot.CentIsogenyBasic
 public import CFSG.LieType.HighestRoot.CentChevalleyThree
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -63,7 +66,7 @@ theorem eq_of_isogeny_of_card_eq_three
     (eL : L ≃* Matrix.SpecialLinearGroup (Fin 2) K) (hzL : z ∈ L) :
     L = X (Pi.single i 1) ⊔ X (-Pi.single i 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK := ringChar_ne_two_of_card_eq_three hK3
+  have hK := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   set γ : Fin τ.rank → ℤ := Pi.single i 1 with hγ_def
   have hγ : IsRoot τ γ := isRoot_single τ i
   set J := X γ ⊔ X (-γ) with hJ_def
@@ -187,7 +190,7 @@ theorem centralizerCondition_of_isogeny
   · rw [hJmap]
     exact centralizer_le_normalizer_rankOneGroup hτ hK hlong hc hθzJ hθz2
   · have hp3 : p = 3 := by
-      have h3 : ((3 : ℕ) : K) = 0 := by exact_mod_cast three_eq_zero hK3
+      have h3 : ((3 : ℕ) : K) = 0 := by exact_mod_cast three_eq_zero_of_card hK3
       exact (Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).1
         ((CharP.cast_eq_zero_iff K p 3).1 h3)
     subst hp3

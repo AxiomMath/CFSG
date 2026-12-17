@@ -2,24 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.QuadraticLinearIdentities
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantLinearActions
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u v w
-
-theorem pGroup_of_pKernel_pRange {G : Type u} {H : Type v} [Group G] [Group H]
-    (prime : ℕ) (homomorphism : G →* H)
-    (hkernel : IsPGroup prime homomorphism.ker) (hrange : IsPGroup prime homomorphism.range) :
-    IsPGroup prime G := by
-  have htop : (⊤ : Subgroup homomorphism.range).comap homomorphism.rangeRestrict = ⊤ :=
-    Subgroup.comap_top _
-  have hpreimageGroup : IsPGroup prime ((⊤ : Subgroup homomorphism.range).comap homomorphism.rangeRestrict) := by
-    exact ((hrange.to_subgroup ⊤).comap_of_ker_isPGroup homomorphism.rangeRestrict (by
-      rw [MonoidHom.ker_rangeRestrict]
-      exact hkernel))
-  exact (hpreimageGroup.of_equiv (MulEquiv.subgroupCongr htop)).of_equiv Subgroup.topEquiv
 
 theorem quadratic_linear_of_fixed_subspace_quotient {field : Type u} {space : Type v}
     [Field field] [AddCommGroup space] [Module field space]

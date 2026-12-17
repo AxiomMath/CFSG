@@ -7,6 +7,8 @@ public import CFSG.Sporadic.Schreier.LyCheckCover
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -178,17 +180,13 @@ theorem pGen_mem_alternating (i : Fin 2) : pGen i ∈ alternatingGroup (Fin 11) 
   · rw [show ((⟨1, by norm_num⟩ : Fin 2)) = 1 from rfl, pGen1_eq]
     exact sign_eq_one_of_swaps _ (by decide +kernel) ⟨4, rfl⟩
 
-theorem card_alternating_eleven : Nat.card (alternatingGroup (Fin 11)) = 19958400 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem twPerm_fix : ∀ i x l : Fin 11, l.val < i.val → twPerm i x l = l := by decide +kernel
 
 theorem closure_pGen_eq : Subgroup.closure (Set.range pGen) = alternatingGroup (Fin 11) := by
   have hle : Subgroup.closure (Set.range pGen) ≤ alternatingGroup (Fin 11) :=
     (Subgroup.closure_le _).2 (by rintro _ ⟨i, rfl⟩; exact pGen_mem_alternating i)
   apply Subgroup.eq_of_le_of_card_ge hle
-  rw [card_alternating_eleven, ← chain_orbit_card]
+  rw [card_alternatingGroup_eleven, ← chain_orbit_card]
   apply prod_card_le_card_of_witnesses _
     (fun i => (⟨i % 11, Nat.mod_lt _ (by norm_num)⟩ : Fin 11))
   intro i hi y hy
@@ -203,10 +201,6 @@ theorem closure_pGen_eq : Subgroup.closure (Set.range pGen) = alternatingGroup (
   · rw [Equiv.Perm.smul_def, hb i hi']
     exact twPerm_base ⟨i, hi'⟩ y hy
 
-theorem ofFn_get! {α : Type*} [Inhabited α] {n : ℕ} (f : Fin n → α) {i : ℕ} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 @[expose] def RepP (P : Array ℕ) (π : Equiv.Perm (Fin 11)) : Prop :=
   ∀ x : Fin 11, P[x.val]! = (π x).val
 
@@ -217,13 +211,13 @@ theorem RepP.eq {P : Array ℕ} {π ρ : Equiv.Perm (Fin 11)} (hπ : RepP P π) 
 
 theorem repP_id11 : RepP id11 1 := by
   intro x
-  rw [id11, ofFn_get! _ x.isLt]
+  rw [id11, getElem!_ofFn_lt _ x.isLt]
   rfl
 
 theorem RepP.comp {P Q : Array ℕ} {π ρ : Equiv.Perm (Fin 11)} (hP : RepP P π) (hQ : RepP Q ρ) :
     RepP (compP P Q) (π * ρ) := by
   intro x
-  rw [compP, ofFn_get! _ x.isLt]
+  rw [compP, getElem!_ofFn_lt _ x.isLt]
   simp only
   rw [hQ x, hP (ρ x)]
   rfl
@@ -253,7 +247,7 @@ theorem RepP.inv_of_check {P Q : Array ℕ} {π : Equiv.Perm (Fin 11)} (hP : Rep
     (hc : compP P Q = id11) (hQ : ∀ y : Fin 11, Q[y.val]! < 11) : RepP Q π⁻¹ := by
   intro y
   have e := congrArg (fun A : Array ℕ => A[y.val]!) hc
-  simp only [compP, id11, ofFn_get! _ y.isLt] at e
+  simp only [compP, id11, getElem!_ofFn_lt _ y.isLt] at e
   have h1 := hP ⟨Q[y.val]!, hQ y⟩
   rw [e] at h1
   have : π ⟨Q[y.val]!, hQ y⟩ = y := Fin.ext h1.symm

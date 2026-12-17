@@ -3,27 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MSL2Pair
 public import CFSG.Quasithin.Vol2.Ch3E213MShare
 public import CFSG.Quasithin.Vol2.Ch3E213MFam
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Quasithin.Ch3E213M.SL2Pair
 
 open CFSG.Open CFSG.QuasithinUnique B6
-
-theorem card_quotient_pCore_eq {I L : Type*} [Group I] [Group L] {ψ : I →* L}
-    (hψ : Function.Surjective ψ) (hker : ψ.ker = CFSG.pCore 2 I) :
-    Nat.card (I ⧸ CFSG.pCore 2 I) = Nat.card L :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)).toEquiv
-
-theorem exists_orderOf_nine_of_surjective {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    {I : Subgroup H} {L : Type*} [Group L] {ψ : I →* L} (hψ : Function.Surjective ψ) {c : L}
-    (hc : orderOf c = 9) : ∃ x ∈ I.map H.subtype, orderOf x = 9 := by
-  obtain ⟨y, rfl⟩ := hψ c
-  have hdvd : 9 ∣ orderOf y := hc ▸ orderOf_map_dvd ψ y
-  have hz : orderOf (y ^ (orderOf y / 9)) = 9 := orderOf_pow_orderOf_div (orderOf_pos y).ne' hdvd
-  refine ⟨((y ^ (orderOf y / 9) : I) : H), ⟨_, (y ^ (orderOf y / 9)).2, rfl⟩, ?_⟩
-  rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
 
 theorem e213Concl_of_pair {G : Type} [Group G] [Finite G] {H T M V K : Subgroup G}
     (hS : Setting H T M V K) {T' : Sylow 2 ↥H} (hT' : (T' : Subgroup H) = T.subgroupOf H)
@@ -50,7 +36,7 @@ theorem e213Concl_of_pair {G : Type} [Group G] [Finite G] {H T M V K : Subgroup 
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = Nat.card L := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, card_quotient_pCore_eq hψs hψk']
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk']
   refine ⟨(g : G)⁻¹, H.inv_mem g.2, hpair, hc2, hne, ?_⟩
   have : Finite k' := Nat.finite_of_card_ne_zero (by rw [hk']; positivity)
   refine relIndex_le_of_psl2 hpair hc2 hm ?_ fun hm3 => ?_

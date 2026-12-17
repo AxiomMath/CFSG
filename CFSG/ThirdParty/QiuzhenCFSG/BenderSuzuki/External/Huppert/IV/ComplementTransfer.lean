@@ -31,17 +31,6 @@ open PFchapter1section1 PFAppendixIII
 open scoped Pointwise
 
 universe u v
-/-- If a normal subgroup and its quotient are `p`-groups, then the ambient group is a `p`-group. -/
-public theorem hkt_isPGroup_of_normal_quotient
-    {p : ℕ} {G : Type u} [Group G] (N : Subgroup G) [N.Normal]
-    (hN : IsPGroup p N) (hQ : IsPGroup p (G ⧸ N)) :
-    IsPGroup p G := fun g => by
-  rcases hQ (g : G ⧸ N) with ⟨k₁, hk₁⟩
-  rw [← @QuotientGroup.mk_pow G _ N _ g (p ^ k₁), QuotientGroup.eq_one_iff] at hk₁
-  rcases hN ⟨g ^ (p ^ k₁), hk₁⟩ with ⟨k₂, hk₂⟩
-  use k₁ + k₂
-  rw [SubmonoidClass.mk_pow, Subgroup.mk_eq_one, ← pow_mul, ← pow_add] at hk₂
-  exact hk₂
 
 /--
 Solvability extension bridge for the HKT minimal-counterexample argument: a
@@ -124,67 +113,6 @@ public theorem hkt_hasNormalPComplement_of_quotient_pPrimeCore_isPGroup
     (hquot : IsPGroup p (Q ⧸ pPrimeCore p Q)) :
     HasNormalPComplement p Q := by
   exact ⟨pPrimeCore p Q, inferInstance, pPrimeCore_coprime_card (p := p) (G := Q), hquot⟩
-public theorem hkt_isPGroup_quotient_map_subtype_of_extension
-    {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (H : Subgroup G) [H.Normal] (K : Subgroup H) [K.Characteristic]
-    (hHKp : IsPGroup p (H ⧸ K)) (hGHp : IsPGroup p (G ⧸ H)) :
-    IsPGroup p (G ⧸ K.map H.subtype) := by
-  classical
-  let N : Subgroup G := K.map H.subtype
-  have hN_le_H : N ≤ H := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨k, _hk, rfl⟩
-    exact k.property
-  have : N.Normal := by
-    dsimp [N]
-    infer_instance
-  let qN : G →* G ⧸ N := QuotientGroup.mk' N
-  let Hbar : Subgroup (G ⧸ N) := H.map qN
-  have : Hbar.Normal := by
-    exact Subgroup.Normal.map (inferInstance : H.Normal) qN (QuotientGroup.mk'_surjective N)
-  have hHbar_p : IsPGroup p Hbar := by
-    let eHN : H ⧸ N.subgroupOf H ≃* H ⧸ K :=
-      QuotientGroup.quotientMulEquivOfEq (by
-        simpa [N] using (subgroupOf_map_subtype_eq (K := H) K))
-    let eRange : H ⧸ N.subgroupOf H ≃* Hbar := quotientSubgroupRangeEquiv H N
-    exact hHKp.of_equiv (eHN.symm.trans eRange)
-  have hquot_p : IsPGroup p ((G ⧸ N) ⧸ Hbar) := by
-    let e : (G ⧸ N) ⧸ Hbar ≃* G ⧸ H :=
-      QuotientGroup.quotientQuotientEquivQuotient (N := N) (M := H) hN_le_H
-    exact hGHp.of_equiv e.symm
-  obtain ⟨a, ha⟩ := hquot_p.exists_card_eq
-  obtain ⟨b, hb⟩ := hHbar_p.exists_card_eq
-  have hcard :
-      Nat.card (G ⧸ N) = Nat.card ((G ⧸ N) ⧸ Hbar) * Nat.card Hbar := by
-    simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (s := Hbar))
-  refine IsPGroup.of_card (p := p) (G := G ⧸ N) (n := a + b) ?_
-  rw [hcard, ha, hb, Nat.pow_add]
-
-public theorem hkt_hasNormalPComplement_of_normal_subgroup_and_pgroup_quotient
-    {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (H : Subgroup G) [H.Normal]
-    (hGHp : IsPGroup p (G ⧸ H))
-    (hHcomp : HasNormalPComplement p H) :
-    HasNormalPComplement p G := by
-  classical
-  let K : Subgroup H := pPrimeCore p H
-  let N : Subgroup G := K.map H.subtype
-  have : K.Characteristic := pPrimeCore_characteristic (p := p) (G := H)
-  have hNnorm : N.Normal := by
-    dsimp [N, K]
-    infer_instance
-  have hNcop : Nat.Coprime p (Nat.card N) := by
-    have hcard : Nat.card N = Nat.card K := by
-      simpa [N] using
-        (Subgroup.card_map_of_injective (K := K) (f := H.subtype) H.subtype_injective)
-    rw [hcard]
-    exact pPrimeCore_coprime_card (G := H) (p := p)
-  have hHKp : IsPGroup p (H ⧸ K) :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) (H := H) hHcomp
-  have hGNp : IsPGroup p (G ⧸ N) :=
-    hkt_isPGroup_quotient_map_subtype_of_extension (G := G) (p := p)
-      H K hHKp hGHp
-  exact ⟨N, hNnorm, hNcop, hGNp⟩
 
 
 /-- A normal `p`-complement descends to an arbitrary normal quotient.  The image
@@ -320,7 +248,7 @@ public theorem hkt_centerIn_map_quotient_subgroup_eq
       rw [hcenter_map]
     _ = centerIn (G := G ⧸ N) (P.map q) := by
       simpa [htop_map] using
-        (centerIn_top_map_subtype (G := G ⧸ N) (S := P.map q)
+        (Glauberman.centerIn_top_map_subtype (G := G ⧸ N) (S := P.map q)
           (H := (⊤ : Subgroup (P.map q))))
 
 /-- The preimage-in-`P` description of `J(P/U)` maps to the Thompson subgroup
@@ -521,32 +449,6 @@ public theorem hkt_hasNormalPComplement_normalizer_map_quotient_of_normalizer
   rw [hkt_normalizer_map_quotient_eq_map_normalizer_of_le
     (G := G) (N := N) (T := T) hN_le_T]
   exact hcomp_map
-/-- A normal `p`-complement survives quotienting by a normal subgroup contained
-in the canonical `p'`-core. -/
-public theorem hkt_hasNormalPComplement_quotient_of_le_pPrimeCore
-    {H : Type u} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
-    {p : ℕ} [Fact p.Prime]
-    (hN_le_core : N ≤ pPrimeCore p H) (hcomp : HasNormalPComplement p H) :
-    HasNormalPComplement p (H ⧸ N) := by
-  classical
-  let q : H →* H ⧸ N := QuotientGroup.mk' N
-  let C : Subgroup (H ⧸ N) := (pPrimeCore p H).map q
-  have hCnormal : C.Normal :=
-    Subgroup.Normal.map (inferInstance : (pPrimeCore p H).Normal) q
-      (QuotientGroup.mk'_surjective N)
-  have hCcop : Nat.Coprime p (Nat.card C) := by
-    exact Nat.Coprime.of_dvd_right
-      (Subgroup.card_map_dvd (H := pPrimeCore p H) q)
-      (pPrimeCore_coprime_card (G := H) (p := p))
-  have hquot_core_p : IsPGroup p (H ⧸ pPrimeCore p H) :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement
-      (p := p) (H := H) hcomp
-  have hquot_p : IsPGroup p ((H ⧸ N) ⧸ C) := by
-    let e : (H ⧸ N) ⧸ C ≃* H ⧸ pPrimeCore p H :=
-      QuotientGroup.quotientQuotientEquivQuotient
-        (N := N) (M := pPrimeCore p H) hN_le_core
-    exact hquot_core_p.of_equiv e.symm
-  exact ⟨C, hCnormal, hCcop, hquot_p⟩
 
 /-- A normal `p`-complement for a subgroup survives passage to its image modulo
 an ambient `p'`-core. -/
@@ -691,7 +593,7 @@ public theorem hkt_centerIn_sylow_map_quotient_pPrimeCore
               simpa [MonoidHom.range_eq_map] using
                 (Subgroup.range_subtype (H := (S : Subgroup Q)))
             simpa [htop_map] using
-              centerIn_top_map_subtype (G := Q) (S := (S : Subgroup Q))
+              Glauberman.centerIn_top_map_subtype (G := Q) (S := (S : Subgroup Q))
                 (H := (⊤ : Subgroup S))
           exact (congrArg (fun K : Subgroup Q => K.map π) hcenter_sub).symm
     _ = (centerIn (G := S) (⊤ : Subgroup S)).map
@@ -713,7 +615,7 @@ public theorem hkt_centerIn_sylow_map_quotient_pPrimeCore
             simpa [MonoidHom.range_eq_map] using
               (Subgroup.range_subtype (H := ((S : Subgroup Q).map π)))
           simpa [Sbar, Sylow.coe_mapSurjective, htop_map] using
-            centerIn_top_map_subtype (G := Q ⧸ M) ((S : Subgroup Q).map π)
+            Glauberman.centerIn_top_map_subtype (G := Q ⧸ M) ((S : Subgroup Q).map π)
               (⊤ : Subgroup ((S : Subgroup Q).map π))
 
 

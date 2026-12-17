@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65InversionG2
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -368,7 +369,7 @@ theorem one_le_padicValNat_three_sq_sub_one {q : ℕ} (h3 : ¬ 3 ∣ q) (hq : 2 
   have hq1 : q ^ 2 - 1 ≠ 0 := by
     have : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
     omega
-  have hdvd : 3 ∣ q ^ 2 - 1 := CFSG.RankThree.PartTwo.Sec12.OrdG2D4.three_dvd_sq_sub_one h3
+  have hdvd : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one h3
   rw [Nat.padicValNat_def]
   exact one_le_multiplicity_of_dvd hq1 hdvd
 
@@ -420,7 +421,7 @@ theorem g2_exists_sylow_inversion_data
   have hb1 : 1 ≤ b := one_le_padicValNat_three_sq_sub_one (q := q) h3 hq2
   have hb0 : 3 ^ b ≠ 0 := pow_ne_zero b (by norm_num)
   have hbpos : 0 < b := by omega
-  have h3b1 : 1 < 3 ^ b := one_lt_pow' (by norm_num) (by omega)
+  have h3b1 : 1 < 3 ^ b := one_lt_pow (by norm_num) (by omega)
   have h3bdvd : 3 ∣ 3 ^ b := by
     obtain ⟨c, hc⟩ : ∃ c, 3 ^ b = 3 * c := by
       refine ⟨3 ^ (b - 1), ?_⟩

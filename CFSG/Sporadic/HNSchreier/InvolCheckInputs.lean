@@ -1,10 +1,10 @@
 
 module
+public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.LocalCheckInputs
+public import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
 
-public import CFSG.Sporadic.HNSchreier.SeedsCheck
-public import CFSG.Sporadic.HNSchreier.LocalCheckBase
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
-public meta import CFSG.Sporadic.HNSchreier.LocalCheckBase
 
 public section
 
@@ -88,3 +88,14 @@ open CFSG.Sporadic.He.Native CFSG.ONSchreier.Native
       mulVec 5 133 C xs[i]! == xs[tau[i]!]!)
 
 end CFSG.Sporadic.HNSchreier.Native
+
+end
+
+namespace CFSG.KS.SporSch
+open CFSG.Sporadic.He.Native
+open CFSG.Sporadic.HNSchreier.Native
+
+public theorem mword_one (S Si : Array (Array (Array Nat))) (l : Int) :
+    mword S Si [l] = mulM 5 133 (mletter S Si l) (idM 133) := rfl
+
+end CFSG.KS.SporSch

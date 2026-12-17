@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Sporadic.HeldB.OuterFixedCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,13 +16,13 @@ open CFSG.ComponentClassification.FixedCommutingProduct
 
 theorem card_fixedSubgroup_le_of_heP {S : Type*} [Group S] (θ : S ≃* heP) (α : MulAut S)
     (hα : orderOf α = 2) : Nat.card (fixedSubgroup α) ≤ 161280 := by
-  have hβ : orderOf (MulAut.congr θ α) = 2 := by rw [orderOf_congr, hα]
+  have hβ : orderOf (MulAut.congr θ α) = 2 := by rw [gdf_orderOf_congr, hα]
   by_cases hinn : MulAut.congr θ α ∈ (MulAut.conj : heP →* MulAut heP).range
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center heP_center_eq_bot) t, ht, hβ]
+      rw [← orderOf_injective _ (conj_injective_of_center_bot heP_center_eq_bot) t, ht, hβ]
     let f : fixedSubgroup α ≃* centralizer ({t} : Set heP) :=
-      (fixedSubgroupCongr θ α).trans (MulEquiv.subgroupCongr (by rw [← ht, fixedSubgroup_conj]))
+      (fixedSubgroupCongr θ α).trans (MulEquiv.subgroupCongr (by rw [← ht, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))
     rw [Nat.card_congr (f.trans (heCentralizerEquiv t)).toEquiv]
     rcases involution_conj_cases t.2 (by rw [Subgroup.orderOf_coe]; exact ht2) with
       ⟨c, hc, hct⟩ | ⟨c, hc, hct⟩

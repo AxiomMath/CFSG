@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Background.F6NQStructure
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxS4
 public import CFSG.Quasithin.Background.F6CatDickson
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,14 +47,6 @@ theorem nonempty_dihedral_of_inverting {G : Type*} [Group G] [Finite G] {a h : G
 theorem dihedral_four_outside : ∀ a b : DihedralGroup 4, a ^ 2 ≠ 1 → b ≠ 1 → b ≠ a →
     b ≠ a ^ 2 → b ≠ a ^ 3 → b ^ 2 = 1 ∧ b * a * b⁻¹ = a⁻¹ := by
   decide
-
-theorem sq_mod_sixteen {p : ℕ} (hp : p % 8 = 3 ∨ p % 8 = 5) : p ^ 2 % 16 = 9 := by
-  have h1 : p ^ 2 % 16 = (p % 16) ^ 2 % 16 := Nat.pow_mod p 2 16
-  have h2 : p % 16 < 16 := Nat.mod_lt _ (by norm_num)
-  have h3 : p % 8 = p % 16 % 8 := (Nat.mod_mod_of_dvd p (by norm_num)).symm
-  rw [h1]
-  rw [h3] at hp
-  interval_cases (p % 16) <;> simp_all
 
 namespace F617L2
 
@@ -127,7 +124,7 @@ theorem false_of_kleinFour_commute
   have hV'4 : Nat.card ↥V' = 4 := by
     rw [← hVeq, ← Nat.card_congr (MonoidHom.ofInjective hfinj).toEquiv, hV4]
   have hVK : IsKleinFour ↥V' := by
-    refine isKleinFour_of_card_four_of_mul_self hV'4 fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
+    refine ABGTheoremB.isKleinFour_of_card_four' hV'4 fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
     rw [Subgroup.coe_mul, ← map_mul, Subgroup.coe_one, hVsq v hv, map_one]
   set A := Subgroup.zpowers (hT.rho eK x) with hA
   have hρx : orderOf (hT.rho eK x) = 3 := by
@@ -149,11 +146,6 @@ theorem false_of_kleinFour_commute
     rw [← map_zpow, ← map_mul, ← map_mul]
     congr 1
     exact ((Commute.zpow_left (show Commute x v from (hc v hv).symm) k)).eq
-
-theorem commute_iff_conj_eq {G : Type*} [Group G] {g x : G} : g * x = x * g ↔ g * x * g⁻¹ = x :=
-  ⟨fun h => by rw [h, mul_assoc, mul_inv_cancel, mul_one], fun h => by
-    calc g * x = g * x * g⁻¹ * g := by group
-      _ = x * g := by rw [h]⟩
 
 theorem nonempty_left_mulEquiv_dihedral
     (hT : F617L2 G₁ G₂ K F p) (eK : ↥K ≃* PSL2 F) :
@@ -445,7 +437,7 @@ theorem nonempty_right_mulEquiv_perm
   have hX12 : Nat.card ↥X = 12 := by
     have hzN : Subgroup.zpowers w ≤ Subgroup.normalizer (Q₂ : Set D) :=
       Subgroup.zpowers_le.mpr hwN
-    have h1 := A4.relIndex_sup_eq_of_le_normalizer' (D := Q₂) (T := Subgroup.zpowers w) hzN
+    have h1 := relIndex_sup_of_le_normalizer_ctl (D := Q₂) (T := Subgroup.zpowers w) hzN
     have h2 := Subgroup.relIndex_mul_card (H := Q₂) (K := Subgroup.zpowers w ⊔ Q₂)
     have h3 := Subgroup.relIndex_mul_card (H := Q₂) (K := Subgroup.zpowers w)
     rw [inf_eq_left.mpr le_sup_right, h1] at h2
@@ -478,7 +470,7 @@ theorem nonempty_right_mulEquiv_perm
     omega
   have hXn : (X.subgroupOf G₂).Normal := Subgroup.normal_of_index_eq_two hidx
   have hnorm : ∀ g ∈ G₂, g ∈ Subgroup.normalizer (X : Set D) := fun g hg =>
-    mem_normalizer_of_forall_conj_mem fun x hx => by
+    mem_normalizer_of_forall fun x hx => by
       have := hXn.conj_mem ⟨x, hXG hx⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hg⟩
       simpa [Subgroup.mem_subgroupOf] using this
   have hne : ∃ g ∈ G₂, g ∉ X := by

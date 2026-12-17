@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -35,14 +36,6 @@ theorem bitZ_inj {a b i : ℕ} (h : bitZ a i = bitZ b i) : a.testBit i = b.testB
   unfold bitZ at h
   cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
 
-theorem sum_range_map (f : ℕ → ZMod 2) (m : ℕ) :
-    ((List.range m).map f).sum = ∑ i ∈ Finset.range m, f i := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 theorem foldl_bit (v : ℕ) (cs : List ℕ) (i : ℕ) (l : List ℕ) (a : ℕ) :
     bitZ (l.foldl (fun acc j => if v.testBit j then acc ^^^ cs.getD j 0 else acc) a) i =
       bitZ a i + (l.map fun j => bitZ v j * bitZ (cs.getD j 0) i).sum := by
@@ -59,7 +52,7 @@ theorem foldl_bit (v : ℕ) (cs : List ℕ) (i : ℕ) (l : List ℕ) (a : ℕ) :
 theorem bitZ_applyCols (m : ℕ) (cs : List ℕ) (v i : ℕ) :
     bitZ (applyCols m cs v) i = ∑ j ∈ Finset.range m, bitZ v j * bitZ (cs.getD j 0) i := by
   unfold applyCols
-  rw [foldl_bit, bitZ_zero, zero_add, sum_range_map]
+  rw [foldl_bit, bitZ_zero, zero_add, list_range_sum]
 
 theorem matOfCols_mulVec (m : ℕ) (cs : List ℕ) (v : ℕ) :
     matOfCols m cs *ᵥ codeVec m v = codeVec m (applyCols m cs v) := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -86,11 +88,8 @@ section Normal
 
 variable (ρ : X →* (V ≃ₗ[k] V)) (H : Subgroup X) [H.Normal]
 
-theorem mem_normalizer_of_normal (x : X) : x ∈ Subgroup.normalizer (H : Set X) := by
-  rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x
-
 theorem fixSub_invariant (x : X) {z : V} (hz : z ∈ fixSub ρ H) : ρ x z ∈ fixSub ρ H :=
-  (mem_fixSub_map_iff ρ (mem_normalizer_of_normal H x) z).2 hz
+  (mem_fixSub_map_iff ρ (Quasithin.A10.mem_normalizer_of_normal H x) z).2 hz
 
 @[expose] noncomputable def barHom : X →* ((V ⧸ fixSub ρ H) ≃ₗ[k] (V ⧸ fixSub ρ H)) :=
   quotHom ρ (fixSub ρ H) (fun x _ hz => fixSub_invariant ρ H x hz)

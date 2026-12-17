@@ -91,7 +91,7 @@ theorem U_le_U0 (h : NtAbs t g Lam P S U P1) : U ≤ conjSub t (centIn P1 Lam) :
     have hvLam : v ∈ conjSub t Lam :=
       (Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) h.U_le) hv
     exact h.comm l hl v hvLam
-  calc U = conjSub t (conjSub t U) := (conjSub_conjSub_of_sq h.t_sq U).symm
+  calc U = conjSub t (conjSub t U) := (conjSub_self_conjSub_of_sq_one h.t_sq U).symm
     _ ≤ conjSub t (centIn P1 Lam) := Subgroup.map_mono hUt
 
 omit [Finite G] in

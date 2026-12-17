@@ -35,8 +35,8 @@ include P in
 theorem conjSubgroup_le_sup (a g : ↥(HH T)) (haV : (a : G) ∈ V) (haC : (a : G) ∉ CHU T L V)
     (hg : ¬ Commute (P.ψ g) (P.ψ a)) (k : ↥(HH T)) :
     conjSubgroup V (k : G) ≤ V ⊔ conjSubgroup V (g : G) := by
-  have hτ2 : (P.ψ a).support.card = 2 :=
-    Equiv.Perm.card_support_eq_two.mpr (P.swap_norm a haV haC).1
+  have hτ2 : (P.ψ a).supportFinset.card = 2 :=
+    Equiv.Perm.card_supportFinset_eq_two.mpr (P.swap_norm a haV haC).1
   have hg' : P.ψ g * P.ψ a ≠ P.ψ a * P.ψ g := fun hc => hg hc
   rcases perm3_coset_cover _ _ (P.ψ k) hτ2 hg' with h1 | h2 | h3
   ·

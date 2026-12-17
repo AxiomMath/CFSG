@@ -15,8 +15,6 @@ namespace OrthFrameFive
 
 private theorem mul_self_ne_two : ∀ c : ZMod 5, c * c ≠ 2 := by decide
 
-private theorem neg_two_ne_zero : (-2 : ZMod 5) ≠ 0 := by decide
-
 private theorem norm_v_num :
     (2 : ZMod 5) * ((2 : ZMod 5) * (-2) + 0) + ((2 : ZMod 5) * 0 + 1) = -2 := by decide
 
@@ -27,8 +25,6 @@ private theorem pair_b_v_num : (2 : ZMod 5) * 0 + 1 ≠ 0 := by decide
 private theorem inv_two : (2 : ZMod 5)⁻¹ = 3 := by
   apply inv_eq_of_mul_eq_one_right
   decide
-
-private theorem two_ne_zero' : (2 : ZMod 5) ≠ 0 := by decide
 
 private theorem three_ne_zero' : (3 : ZMod 5) ≠ 0 := by decide
 
@@ -123,7 +119,7 @@ theorem span_le :
   have hws : f w F.s = 0 := (F.mem_U.1 hw).1
   have hws' : f w F.s' = 0 := (F.mem_U.1 hw).2
   have ha : F.a ∈ Submodule.span (ZMod 5) {v | v ∈ F.U ∧ f v v = -2 ∧ f F.a v ≠ 0} :=
-    Submodule.subset_span ⟨F.a_mem_U, F.norm_a, by rw [F.norm_a]; exact neg_two_ne_zero⟩
+    Submodule.subset_span ⟨F.a_mem_U, F.norm_a, by rw [F.norm_a]; exact zmod5_neg_two_ne_zero⟩
   have hv : (2 : ZMod 5) • F.a + F.b ∈
       Submodule.span (ZMod 5) {v | v ∈ F.U ∧ f v v = -2 ∧ f F.a v ≠ 0} :=
     Submodule.subset_span ⟨F.v_mem_U, F.norm_v, F.pair_a_v⟩
@@ -388,7 +384,7 @@ private theorem a_add_s_pair_x2 :
       LinearMap.BilinForm.smul_right, F.a_orth_s, F.a_orth_s', F.a_orth_b, F.isotropic_s,
       F.pair, F.s_orth_b, mul_zero, mul_one, add_zero, zero_add]
   rw [h]
-  exact two_ne_zero'
+  exact zmod5_two_ne_zero
 
 private theorem a_add_s_pair_x3 :
     f (F.a + F.s) ((2 : ZMod 5) • F.s + (2 : ZMod 5) • F.s') ≠ 0 := by
@@ -397,7 +393,7 @@ private theorem a_add_s_pair_x3 :
       LinearMap.BilinForm.smul_right, F.a_orth_s, F.a_orth_s', F.isotropic_s, F.pair,
       mul_zero, mul_one, add_zero, zero_add]
   rw [h]
-  exact two_ne_zero'
+  exact zmod5_two_ne_zero
 
 private theorem a_add_s_pair_x4 :
     f (F.a + F.s) ((2 : ZMod 5) • F.s + (3 : ZMod 5) • F.s' + F.b) ≠ 0 := by
@@ -421,7 +417,7 @@ theorem siegel_mem_orthConjSup :
       F.norm_a, F.a_orth_s, F.s_orth_a, F.isotropic_s, add_zero]
   have hpair_a : f F.a (F.a + F.s) ≠ 0 := by
     rw [LinearMap.BilinForm.add_right, F.norm_a, F.a_orth_s, add_zero]
-    exact neg_two_ne_zero
+    exact zmod5_neg_two_ne_zero
   have key : ∀ x : Fin 4 → ZMod 5, f x x = -2 → f F.a x = 0 → f (F.a + F.s) x ≠ 0 →
       orthRefl f x ∈ orthConjSup f F.a := by
     intro x hx hxa hxas

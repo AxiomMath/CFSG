@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.GKbar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,11 +33,6 @@ variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {z
 private theorem toW_proof_irrel (h : Setting25 G t z z₁ ι zv R0 F) {x : G}
     (h1 h2 : x ∈ Rgrp h) : toW h x h1 = toW h x h2 :=
   congrArg (toW h x) (Subsingleton.elim h1 h2)
-
-omit [Finite G] in
-theorem z_mem_Cgrp (h : Setting25 G t z z₁ ι zv R0 F) : z ∈ Cgrp ι zv := by
-  rw [← h.coord_z]
-  exact (coordElt_mem_Cgrp h.injective_ι).mpr (bil_self zv)
 
 theorem mem_A0W_iff (h : Setting25 G t z z₁ ι zv R0 F) {x : G} (hx : x ∈ Rgrp h) :
     toW h x hx ∈ A0W h ↔ x ∈ Cgrp ι zv := by

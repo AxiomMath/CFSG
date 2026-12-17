@@ -74,7 +74,7 @@ theorem coset_normalizer_translation_data
   obtain ⟨T₁⟩ : Nonempty (Sylow 2 ↥(H ⊓ Subgroup.centralizer ({u} : Set G))) := inferInstance
   obtain ⟨U', hU'el, hU'set, -, hΔ', -, -, hNH, -, hJ⟩ :=
     RankOnePair.involution_coset_normalizer_solvable_or_projective_seven h
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) beta hbeta hrank huD hu
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) beta hbeta hrank huD hu
       huz hesc R T₁
   have hUU : U' = U :=
     SetLike.coe_injective (hU'set.trans (by rw [hUset, one_union_distinguishedRoots_eq]))

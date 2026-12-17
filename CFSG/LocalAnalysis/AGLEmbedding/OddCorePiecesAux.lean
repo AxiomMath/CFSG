@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.HyperplaneFixedPoint
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,11 +27,7 @@ theorem not_le_of_index_eq_prime {p : ℕ} (hp : p.Prime) {F F' : Subgroup G} (h
 
 theorem exists_mem_not_mem_of_index_eq_prime {p : ℕ} (hp : p.Prime) {F F' : Subgroup G}
     (hF : F.index = p) (hF' : F'.index = p) (hne : F ≠ F') : ∃ x ∈ F', x ∉ F :=
-  IsConcreteLE.not_le_iff_exists.mp (not_le_of_index_eq_prime hp hF hF' hne)
-
-theorem hyperplane_sup_eq_top {p : ℕ} (hp : p.Prime) {F F' : Subgroup G} (hF : F.index = p)
-    (hF' : F'.index = p) (hne : F ≠ F') : F ⊔ F' = ⊤ :=
-  sup_eq_top_of_index_eq_prime_of_not_le hp hF (not_le_of_index_eq_prime hp hF hF' hne)
+  not_le_iff_exists_mem_notMem.mp (not_le_of_index_eq_prime hp hF hF' hne)
 
 theorem pairwise_sup_eq_top_of_index_eq_prime {p : ℕ} (hp : p.Prime) {ι : Type*}
     {F : ι → Subgroup G} (hinj : Function.Injective F) (hF : ∀ i, (F i).index = p) :

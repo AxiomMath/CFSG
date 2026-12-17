@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C48SporHyp
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +80,7 @@ theorem inf_centralizer_eq_bot_of_sum {L R V : Subgroup G} {m k : ℕ} (hm : 2 �
     intro i
     refine eq_zero_of_forall_mulVec_eq hm fun g => ?_
     obtain ⟨y, rfl⟩ := hα g
-    obtain ⟨l, hl, r, hr, hlr⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hRL).1 y.2
+    obtain ⟨l, hl, r, hr, hlr⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hRL).1 y.2
     have hy : y = ⟨l, Subgroup.mem_sup_left hl⟩ * ⟨r, Subgroup.mem_sup_right hr⟩ :=
       Subtype.ext hlr
     have hαr : α ⟨r, Subgroup.mem_sup_right hr⟩ = 1 := by
@@ -129,9 +130,9 @@ theorem mem_R_of_centralizer (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K)
       exact Subgroup.le_normalizer h1
     constructor
     · rintro ⟨hp1, hp2⟩
-      exact ⟨conj_mem_centralizer hrK hp1, (Subgroup.mem_normalizer_iff.mp hrY p).mp hp2⟩
+      exact ⟨EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hrK hp1, (Subgroup.mem_normalizer_iff.mp hrY p).mp hp2⟩
     · rintro ⟨hp1, hp2⟩
-      have h1 := conj_mem_centralizer (Subgroup.inv_mem _ hrK) hp1
+      have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hrK) hp1
       have e : r⁻¹ * (r * p * r⁻¹) * r⁻¹⁻¹ = p := by group
       rw [e] at h1
       exact ⟨h1, (Subgroup.mem_normalizer_iff.mp hrY p).mpr hp2⟩
@@ -181,7 +182,7 @@ theorem mk_mem_centralizer_iff (h : HypC28 H R M L V) (h31 : C31Basic H R M L V 
     have hmv : m * (v : G) ∈ Subgroup.normalizer (K : Set G) :=
       Subgroup.mul_mem _ (Subgroup.le_normalizer (h31.1 hm))
         (Subgroup.le_normalizer hvK)
-    have := conj_mem_centralizer hmv h2
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hmv h2
     have heq : m * (v : G) * ((v : G)⁻¹ * m⁻¹ * v * m) * (m * v)⁻¹ = v * m * (v : G)⁻¹ * m⁻¹ := by
       group
     rwa [heq] at this

@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Common.ListSlices
 public import CFSG.Certificates.Kernel.Common.ForallTree
 meta import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -318,7 +319,7 @@ theorem pkC_eq : pkC = pkCx := by
 theorem ok687011CE : pkCE = true := by
   change (List.finRange 512).all pkCEf = true
   rw [funext pkCEf_eq]
-  exact CFSG.KS.ListSlices.all_chunks pkCEx 32 16 (List.finRange 512) (by simp) pkCEs_all
+  exact CFSG.all_of_slices pkCEx 32 16 (List.finRange 512) (by simp) pkCEs_all
 
 theorem pkCx_true : pkCx = true := by quickRfl
 
@@ -327,7 +328,7 @@ theorem ok687011C : pkC = true := pkC_eq.trans pkCx_true
 theorem ok687011A : pkA = true := by
   change (List.finRange 512).all pkAf = true
   rw [funext pkAf_eq]
-  exact CFSG.KS.ListSlices.all_chunks pkAx 16 32 (List.finRange 512) (by simp) pkAs_all
+  exact CFSG.all_of_slices pkAx 16 32 (List.finRange 512) (by simp) pkAs_all
 
 end CertificateChecks.KernelTh.Fam.F11
 

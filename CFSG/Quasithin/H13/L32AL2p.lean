@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2o
 public import CFSG.Quasithin.H13.L32AL2g
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -209,7 +211,7 @@ theorem fix_W_of_index_le (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Lemma14
   obtain ⟨e₁⟩ := X.R.hA5
   obtain ⟨e₂⟩ := X.C.nonempty_equiv
   set φ₁ : ↥(modO2Image (A6.g1 T V) K) ≃* alternatingGroup (Fin 5) := e₂.symm.trans e₁ with hφ₁
-  obtain ⟨a, b, hab⟩ := alt5_noncomm
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   have hnc₁ : ∃ y ∈ modO2Image (A6.g1 T V) K, ∃ z ∈ modO2Image (A6.g1 T V) K, y * z ≠ z * y :=
     ⟨φ₁.symm a, (φ₁.symm a).2, φ₁.symm b, (φ₁.symm b).2, fun h1 => hab (by
       have h2 : φ₁.symm a * φ₁.symm b = φ₁.symm b * φ₁.symm a := Subtype.ext h1

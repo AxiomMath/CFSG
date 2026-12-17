@@ -5,26 +5,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.AutAlternatingFour
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearRingEquiv
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
 namespace CFSG.GH74.Generic.BProg.B3.S3KG
 
 open Matrix Subgroup CFSG.GorensteinWalter
-
-theorem ker_conj_eq_center {G : Type*} [Group G] :
-    (MulAut.conj : G →* MulAut G).ker = center G := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have hx := congrArg (fun φ : MulAut G => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * g = g * x * g⁻¹ * g := by rw [hx]
-      _ = g * x := by group
-  · intro h
-    refine MulEquiv.ext fun x => ?_
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h x, mul_inv_cancel_right]
 
 variable {F : Type} [Field F] [Finite F]
 
@@ -84,7 +72,7 @@ theorem exists_inner_of_card_eq_three (h3 : Nat.card F = 3)
   have hI : Nat.card I = 12 := by
     rw [← card_psl_of_card_eq_three h3]
     exact Nat.card_congr ((QuotientGroup.quotientKerEquivRange _).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq ker_conj_eq_center)).toEquiv
+      (QuotientGroup.quotientMulEquivOfEq LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj)).toEquiv
   have hA := card_mulAut_psl_of_card_eq_three h3
   have : Finite (MulAut (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)) :=
     Nat.finite_of_card_ne_zero (by rw [hA]; norm_num)

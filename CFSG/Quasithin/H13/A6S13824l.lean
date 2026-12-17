@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13824k
 public import CFSG.Quasithin.H13.A6S13824d
 public import CFSG.Quasithin.H13.A6S13824j
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,14 +18,6 @@ namespace A7F
 theorem vecS_45 : A6L76.vecS 7 {4, 5} = pvm 4 5 := by decide +kernel
 
 theorem vecS_46 : A6L76.vecS 7 {4, 6} = pvm 4 6 := by decide +kernel
-
-theorem mk7_injective : Function.Injective (QuotientGroup.mk : ↥(FFModel.altDn 7).sec →
-    ↥(FFModel.altDn 7).sec ⧸ (FFModel.altDn 7).ker.subgroupOf (FFModel.altDn 7).sec) := by
-  intro a b h
-  have h1 : a⁻¹ * b ∈ (FFModel.altDn 7).ker.subgroupOf (FFModel.altDn 7).sec :=
-    QuotientGroup.eq.1 h
-  rw [QuasithinUnique.B42A57.altDn7_ker, Subgroup.bot_subgroupOf] at h1
-  exact inv_mul_eq_one.1 (Subgroup.mem_bot.1 h1)
 
 end A7F
 
@@ -119,7 +112,7 @@ theorem false_of_D7 [IsMulCommutative ↥(conjClosure S.V3 H)]
       have e : (⟨hsV.act x y, hU _⟩ : ↥(commV (autSec (autOn K (conjClosure S.V3 H)) ⊤
           ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))))) = y := Subtype.ext hact
       rw [e, hym] at h1
-      have h3 := congrArg Subtype.val (A7F.mk7_injective h1)
+      have h3 := congrArg Subtype.val (A7.altDn_seven_mk_injective h1)
       rw [← hmw]
       exact h3.symm
     have h45 := key (A6L76.vecS 7 {4, 5}) (List.mem_cons_of_mem _ List.mem_cons_self)
@@ -142,7 +135,7 @@ theorem false_of_D7 [IsMulCommutative ↥(conjClosure S.V3 H)]
     have hcQ := (hρ1 _).1 h1
     obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 H) ⟨c, hcQ⟩
     have hk' : c ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact hcO (by rw [A7F.eq_one_of_pow_three hc3 hk']; exact (pCoreOf 2 L).one_mem)
+    exact hcO (by rw [eq_one_of_pow_three_of_pow_two_pow627 hc3 hk']; exact (pCoreOf 2 L).one_mem)
   have hc3' : ρ ⟨c, hcH⟩ ^ 3 = 1 := by
     rw [← map_pow]
     convert map_one ρ
@@ -190,7 +183,7 @@ theorem false_of_D7 [IsMulCommutative ↥(conjClosure S.V3 H)]
             (pCoreOf 2 (S.L1 ⊔ T)).mul_mem hpc.1 hpc.2, by simp [map_mul, map_inv]⟩
       obtain ⟨q, hqP, rfl⟩ := hq
       obtain ⟨k', hk'⟩ := h2P q hqP
-      exact hw1 (A7F.eq_one_of_pow_three hw3 hk')
+      exact hw1 (eq_one_of_pow_three_of_pow_two_pow627 hw3 hk')
   have hcomm_el : ∀ (x : ↥H) (u : ↥(commV (autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))))), ∃ ũ : ↥(conjClosure S.V3 H),
       hsV.act x u * (↑u)⁻¹ = InternalSec.secMk ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))
@@ -231,7 +224,7 @@ theorem false_of_D7 [IsMulCommutative ↥(conjClosure S.V3 H)]
           ↥(commV (autSec (autOn K (conjClosure S.V3 H)) ⊤
             ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))))) = 1 := Subtype.ext h0
       rw [h0', map_one] at hβm
-      exact hm1 (A7F.mk7_injective (hβm.symm.trans (map_one (QuotientGroup.mk' _)).symm))
+      exact hm1 (A7.altDn_seven_mk_injective (hβm.symm.trans (map_one (QuotientGroup.mk' _)).symm))
     have hn₁ := hn u₁ ũ₁ _ he₁ hd₁ fun h => hj1 (congrArg Subtype.val h)
     have hn₂ := hn u₂ ũ₂ _ he₂ hd₂ fun h => hj2 (congrArg Subtype.val h)
     have hz₁ := (hz _ ũ₁.2).resolve_left hn₁
@@ -251,7 +244,7 @@ theorem false_of_D7 [IsMulCommutative ↥(conjClosure S.V3 H)]
           ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))))) =
         ⟨hsV.act ⟨x, hxH⟩ u₂ * (↑u₂)⁻¹, hU _⟩ := Subtype.ext heq
     rw [h0, hd₂] at hd₁
-    exact hj12 (congrArg Subtype.val (A7F.mk7_injective hd₁)).symm
+    exact hj12 (congrArg Subtype.val (A7.altDn_seven_mk_injective hd₁)).symm
   ·
     have hYH : Y ≤ H := fun y hy => hP_H y (hYP hy)
     rw [← SecHyp.card_map_rho hρ1 hYH] at hY4
@@ -321,7 +314,7 @@ theorem false_of_D7 [IsMulCommutative ↥(conjClosure S.V3 H)]
           ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))))) = 1 := Subtype.ext htriv
     rw [h0, map_one] at hd₂
     exact hq (congrArg Subtype.val
-      (A7F.mk7_injective (hd₂.symm.trans (map_one (QuotientGroup.mk' _)).symm)))
+      (A7.altDn_seven_mk_injective (hd₂.symm.trans (map_one (QuotientGroup.mk' _)).symm)))
 
 end DK
 

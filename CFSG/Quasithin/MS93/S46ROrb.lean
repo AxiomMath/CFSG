@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S46RIdx
 public import CFSG.Quasithin.MS93.S46I466aQSec
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -112,7 +114,7 @@ theorem commutator_le_uloc_of_orbit_offender (h14 : MS14AS) (hSQ : SQTKQuot) (h4
   have hNV : N ≤ Vv (puAmalgam h.le) x := vOrb_sup_le_vv' ⟨h, hmin, hb4, hφ⟩ hx hγ hdxγ.le
   have hVs : Vv (puAmalgam h.le) x ≤ stab _ x := (vv_le_qv h hb hx).trans (qv_le_stab _ x)
   have hNs : N ≤ stab _ x := hNV.trans hVs
-  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := finite_stab h hx
+  have hfinS : Finite ↥(stab (puAmalgam h.le) x) := S310.finite_stab_of_isMVtx h hx
   have hfinN : Finite ↥N := Finite.of_injective _ (Subgroup.inclusion_injective hNs)
   set U := Uloc h.le L x with hUdef
   by_contra hnot
@@ -130,11 +132,11 @@ theorem commutator_le_uloc_of_orbit_offender (h14 : MS14AS) (hSQ : SQTKQuot) (h4
   have hK'2 : ∀ k ∈ K', k ^ 2 = 1 := fun k hk =>
     (isElemAbelian_zm _ h20 hb0 hx).2 k (hK'Z hk)
   have hUn : stab (puAmalgam h.le) x ≤ Subgroup.normalizer (U : Set _) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) x
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) x
   have hK'n : stab (puAmalgam h.le) x ≤ Subgroup.normalizer (K' : Set _) := by
     have hcn : stab (puAmalgam h.le) x ≤ Subgroup.normalizer ((⁅N, N⁆ : Subgroup _) : Set _) := by
-      refine le_normalizer_of_map_conj_le fun g hg => ?_
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hNn hg)]
+      refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+      rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNn hg)]
     exact (le_inf hcn hUn).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hfinKQ : Finite ↥(K' ⊔ Qv (puAmalgam h.le) x) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (sup_le (hK'N.trans hNs)
@@ -188,7 +190,7 @@ theorem commutator_le_uloc_of_orbit_offender (h14 : MS14AS) (hSQ : SQTKQuot) (h4
       obtain ⟨a, haA, haQ⟩ := Set.not_subset.mp hAQ
       exact ⟨⟨a, hAs haA⟩, haA, fun h1 => haQ ((hker _).mp h1)⟩)
     (sup_le_sup_right hZC _) (sup_le hC₀ hUtN)
-    (QMix.commutator_sup_le_of
+    (CFSG.commutator_sup_le_of
       ((hC₀.trans hNs).trans ((le_inf (stab_le_normalizer_zm _ x) hUtn).trans
         (Subgroup.inf_normalizer_le_normalizer_sup _ _)))
       ((hUtN.trans hNs).trans ((le_inf (stab_le_normalizer_zm _ x) hUtn).trans
@@ -206,7 +208,7 @@ theorem commutator_le_uloc_of_orbit_offender (h14 : MS14AS) (hSQ : SQTKQuot) (h4
     rw [stab_eq_ltil_sup_qv_adj h hfull hx hxρ]
     refine sup_le ?_ ?_
     · rw [Subgroup.le_normalizer_iff_commutator_le_left]
-      refine QMix.commutator_sup_le_of (le_sup_left.trans Subgroup.le_normalizer)
+      refine CFSG.commutator_sup_le_of (le_sup_left.trans Subgroup.le_normalizer)
         (le_sup_right.trans Subgroup.le_normalizer) ?_ ?_
       · exact ((Subgroup.commutator_mono hZγN le_rfl).trans hNL).trans le_sup_right
       · exact (Subgroup.le_normalizer_iff_commutator_le_left.mp
@@ -233,7 +235,7 @@ theorem commutator_le_uloc_of_orbit_offender (h14 : MS14AS) (hSQ : SQTKQuot) (h4
     refine ⟨hZγN hz, fun w hw => ?_⟩
     have hwW := hNW hw
     have hc : ⁅W, ZM (puAmalgam h.le) γ⁆ ≤ K'' := by
-      refine QMix.commutator_sup_le_of ((hZγN.trans hNs).trans hK''n)
+      refine CFSG.commutator_sup_le_of ((hZγN.trans hNs).trans hK''n)
         ((hUtN.trans hNs).trans hK''n) ?_ ?_
       · rw [Subgroup.commutator_le]
         intro a ha b hb'

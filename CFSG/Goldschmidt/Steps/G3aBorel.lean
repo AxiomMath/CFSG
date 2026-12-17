@@ -8,6 +8,10 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.Walter.J1.BenderLemma
 import CFSG.Walter.ReeOrder.WardLocal.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -24,14 +28,6 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylo
 section Borel
 
 variable {X : Type} [Group X]
-
-theorem exists_mul_of_mem_sup {T D : Subgroup X} (hD : D ≤ Subgroup.normalizer (T : Set X))
-    {g : X} (hg : g ∈ T ⊔ D) : ∃ t ∈ T, ∃ d ∈ D, g = t * d := by
-  have hg' : g ∈ (T : Set X) * (D : Set X) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hD]
-    exact hg
-  obtain ⟨t, ht, d, hd, rfl⟩ := Set.mem_mul.mp hg'
-  exact ⟨t, ht, d, hd, rfl⟩
 
 structure BorelSetup (T : Sylow 2 X) (D : Subgroup X) : Prop where
   se : fusionStronglyEmbedded (Subgroup.normalizer ((T : Subgroup X) : Set X))
@@ -54,7 +50,7 @@ include h
 theorem exists_mul {g : X} (hg : g ∈ Subgroup.normalizer ((T : Subgroup X) : Set X)) :
     ∃ t ∈ (T : Subgroup X), ∃ d ∈ D, g = t * d := by
   rw [← h.sup] at hg
-  exact exists_mul_of_mem_sup h.le hg
+  exact Quasithin.SBd8.mem_sup_of_le_normalizer h.le hg
 
 theorem trans [Finite X] {x y : X} (hx : x ∈ sylowCenter (T : Subgroup X))
     (hy : y ∈ sylowCenter (T : Subgroup X)) (hx1 : x ≠ 1) (hy1 : y ≠ 1) :
@@ -73,7 +69,7 @@ theorem trans [Finite X] {x y : X} (hx : x ∈ sylowCenter (T : Subgroup X))
 theorem exists_ne [Finite X] (z : X) :
     ∃ w ∈ sylowCenter (T : Subgroup X), w ≠ 1 ∧ w ≠ z := by
   obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ :=
-    GoldType.exists_ne_one_of_two_lt (S := sylowCenter (T : Subgroup X)) (by
+    exists_ne_one_of_two_lt (B := sylowCenter (T : Subgroup X)) (by
       have := h.four
       omega)
   by_cases haz : a = z
@@ -182,7 +178,7 @@ theorem ti [Finite X] (g : X) (hne : (T : Subgroup X) ⊓ conjSub g T ≠ ⊥) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS : ((g⁻¹ • T : Sylow 2 X) : Subgroup X) = conjSub g T := by
     ext x
-    rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff,
+    rw [CGT.T75B.mem_smul_sylow,
       mem_conjSub, inv_inv]
   by_contra hgT
   apply hne
@@ -302,8 +298,8 @@ theorem le_normalizer_of_le [Finite X] [IsSimpleGroup X] {M : Subgroup X}
       exact hTM
     obtain ⟨t, ht, rfl⟩ := h.exists_smul hgT hST
     intro x hx
-    rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff,
-      CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff] at hx
+    rw [CGT.T75B.mem_smul_sylow,
+      CGT.T75B.mem_smul_sylow] at hx
     have e : x = (t * g) * (g⁻¹ * (t⁻¹ * x * t) * g) * (t * g)⁻¹ := by group
     rw [e]
     exact M.mul_mem (M.mul_mem (M.mul_mem (hTM ht) hgM) (hTM hx))
@@ -314,7 +310,7 @@ theorem le_normalizer_of_le [Finite X] [IsSimpleGroup X] {M : Subgroup X}
     obtain ⟨t, ht, hconj⟩ := Group.mem_conjugatesOfSet_iff.mp hx
     obtain ⟨c, rfl⟩ := isConj_iff.mp hconj
     refine hall (c • T) ?_
-    rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff]
+    rw [CGT.T75B.mem_smul_sylow]
     simpa [mul_assoc] using (show t ∈ (T : Subgroup X) from ht)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (Subgroup.normalClosure ((T : Subgroup X) : Set X)) with hb | ht
@@ -353,7 +349,7 @@ theorem isSuzukiTwoGroup [Finite X] (hab : ¬ IsMulCommutative (T : Subgroup X))
   refine ⟨inferInstance, T.isPGroup, hab, ?_,
     (CFSG.ComponentClassification.AschbacherToolkit.Goldschmidt.conjAct h.le).range, ?_, ?_⟩
   · obtain ⟨a, ha, b, hb, ha1, hb1, hab'⟩ :=
-      GoldType.exists_ne_one_of_two_lt (S := sylowCenter (T : Subgroup X)) (by
+      exists_ne_one_of_two_lt (B := sylowCenter (T : Subgroup X)) (by
         have := h.four
         omega)
     exact ⟨_, _, hord a ha ha1, hord b hb hb1, fun h' => hab' (congrArg Subtype.val h')⟩
@@ -902,14 +898,14 @@ theorem orders_psl2
     Nat.card (T : Subgroup X) = 2 ^ n ∧ Nat.card D = 2 ^ n - 1 ∧
       Nat.card (sylowCenter (T : Subgroup X)) = 2 ^ n := by
   have : Finite PSL(2, GaloisField 2 n) := Finite.of_equiv X e.toEquiv
-  have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+  have hB := (Open.bender_psl2_borel_full
     n hn).map_mulEquiv e.symm
   obtain ⟨-, -, hZ, hTc⟩ :=
     CFSG.ComponentClassification.AschbacherToolkit.Bender.benderBorel_sylowCenter hB T
   rw [pow_one] at hTc
   have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Walter.psl2_even_card (by omega)
+    exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)
   have hc := h.card_eq
   rw [hX, hTc] at hc
   refine ⟨hTc, ?_, hZ⟩

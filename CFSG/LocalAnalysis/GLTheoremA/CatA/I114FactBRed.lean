@@ -61,7 +61,7 @@ theorem exists_field_of_isSLThreeExc {K : Type} [Group K] [Finite K] (hK : IsSLT
     refine CFSG.LocalAnalysis.GLTheoremA.CatB.SL3Tor.sl_card_inj h2F h2F₀ ?_
     simpa [mul_assoc] using hcardeq
   have hcardpow : Nat.card F = 2 ^ m := hFeq.trans hF₀card
-  have hchar : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcardpow
+  have hchar : CharP F 2 := YS08.LieQ.charP_two_of_card_two_pow' hcardpow
   have h3m : ¬ 3 ∣ m := by
     refine CFSG.HardMathSupport.Solomon.Coordinator.not_three_dvd_of_mod_nine
       (p := 2) (f := m) hcardpow ?_

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthHyperRad
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZeroMulti
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -133,7 +135,7 @@ private lemma exists_isometry_of_aniso_planes {Q : QuadraticForm K V}
   obtain ⟨x₁, hx₁P, hx₁0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hP₁ne
   have hQx₁ : Q x₁ ≠ 0 := fun h => hx₁0 (ha₁ x₁ hx₁P h)
   have hxx₁ : polar Q x₁ x₁ ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQx₁
   obtain ⟨y₁, hy₁P, hy₁0, hxy₁⟩ :=
     exists_ne_zero_polar_eq_zero_of_aniso h2 ha₁ h₁ (x := ⟨x₁, hx₁P⟩) (by simpa using hx₁0)
@@ -145,7 +147,7 @@ private lemma exists_isometry_of_aniso_planes {Q : QuadraticForm K V}
     rw [← hQx₂, h]
     exact map_zero Q
   have hxx₂ : polar Q x₂ x₂ ≠ 0 := by
-    rw [polar_self_eq_two_mul, hQx₂]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQx₂]
     exact mul_ne_zero h2 hQx₁
   obtain ⟨y₂, hy₂P, hy₂0, hxy₂⟩ :=
     exists_ne_zero_polar_eq_zero_of_aniso h2 ha₂ h₂ (x := ⟨x₂, hx₂P⟩) (by simpa using hx₂0)
@@ -155,7 +157,7 @@ private lemma exists_isometry_of_aniso_planes {Q : QuadraticForm K V}
       polar Q x y = 0 → ¬ IsSquare (-(Q y / Q x)) := by
     intro P han x y hxP hyP hxx hy0 hxy hsq
     obtain ⟨s, hs⟩ := hsq
-    have hQx : Q x ≠ 0 := fun h => hxx (by rw [polar_self_eq_two_mul, h, mul_zero])
+    have hQx : Q x ≠ 0 := fun h => hxx (by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h, mul_zero])
     have hmem : s • x + y ∈ P := P.add_mem (P.smul_mem s hxP) hyP
     have hval : Q (s • x + y) = 0 := by
       have h1 := Q_add_of_polar_eq_zero hxy s 1
@@ -274,7 +276,7 @@ theorem mem_commutator_of_neg_on_aniso_planes {Q : QuadraticForm K V} (h2 : (2 :
     obtain ⟨hx₁, hx₂⟩ := hx
     have h := h₁₂ x hx₁ x hx₂
     have h2Q : (2 : K) * Q x = 0 := by
-      rw [← polar_self_eq_two_mul]
+      rw [← HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       exact h
     exact ha₁ x hx₁ ((mul_eq_zero.mp h2Q).resolve_left h2)
   have hP₁P₂_inf : P₁ ⊓ P₂ = ⊥ :=
@@ -288,12 +290,12 @@ theorem mem_commutator_of_neg_on_aniso_planes {Q : QuadraticForm K V} (h2 : (2 :
     subst hab
     have hQa : Q a = 0 := by
       have h := hxU' a (Submodule.mem_sup_left ha)
-      rw [polar_add_right, polar_self_eq_two_mul, h₁₂ a ha b hb, add_zero] at h
+      rw [polar_add_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h₁₂ a ha b hb, add_zero] at h
       exact (mul_eq_zero.mp h).resolve_left h2
     have hQb : Q b = 0 := by
       have h := hxU' b (Submodule.mem_sup_right hb)
       rw [polar_add_right, polar_comm Q b a, h₁₂ a ha b hb, zero_add,
-        polar_self_eq_two_mul] at h
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
       exact (mul_eq_zero.mp h).resolve_left h2
     rw [ha₁ a ha hQa, ha₂ b hb hQb]
     simp

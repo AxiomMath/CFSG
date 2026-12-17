@@ -4,14 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerPoints
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.MathieuExtTodd
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
-public import Certificates.Certificate3001
-public import Certificates.Certificate1003
-public import Certificates.Certificate2035
 public import Certificates.Certificate2195
-public import Certificates.Certificate3029
-public import Certificates.Certificate3180
-public import Certificates.Certificate1002
-public import Certificates.Certificate1009
 public import Certificates.Certificate3010
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
@@ -20,6 +13,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import Certificates.Data.CFSGNative.Fischer.Xi22
+import Certificates.Kernel.LocalComp.M22Parity
 
 public section
 
@@ -32,16 +26,12 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem m22Count_fpf :
-    m22Count (fun g => (∀ x, g (g x) = x) ∧ ∀ x, g x ≠ x) = 0 :=
-  Certificates.certificate3001
-
 theorem exists_fixed_of_mul_self
     {σ : Equiv.Perm (Fin 22)} (hσ : σ ∈ M22) (h2 : σ * σ = 1) :
     ∃ i, σ i = i := by
   by_contra hno
   push Not at hno
-  have h0 := m22Count_fpf
+  have h0 := CertificateChecks.KernelLC.m22Count_fpf_invol
   rw [← card_m22_subtype] at h0
   have hne : Nonempty {x : M22 // (∀ y, (x : Equiv.Perm (Fin 22)) ((x : Equiv.Perm (Fin 22)) y) =
       y) ∧ ∀ y, (x : Equiv.Perm (Fin 22)) y ≠ y} :=

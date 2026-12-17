@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitGFin
 public import CFSG.LargeExtraspecial.O62Span
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,88 +12,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.LargeExtraspecial.O62 CFSG.LargeExtraspecial.O62.Code
-
-theorem s16c1g_closure_pair {G : Type*} [Group G] [Finite G] [DecidableEq G] {a b : G}
-    (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hab : a * b = b * a)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hba : b ≠ a) (hba2 : b ≠ a ^ 2) :
-    IsPGroup 3 (Subgroup.closure ({a, b} : Set G)) ∧
-      ¬ IsCyclic (Subgroup.closure ({a, b} : Set G)) := by
-  let E := Subgroup.closure ({a, b} : Set G)
-  have haE : a ∈ E := Subgroup.subset_closure (by simp)
-  have hbE : b ∈ E := Subgroup.subset_closure (by simp)
-  have hpair : ({a, b} : Set G).Pairwise Commute := by
-    intro x hx y hy hxy
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact absurd rfl hxy
-    · exact hab
-    · exact hab.symm
-    · exact absurd rfl hxy
-  have : IsMulCommutative E := Subgroup.isMulCommutative_closure hpair
-  have hcommE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x :=
-    fun x hx y hy => setLike_mul_comm hx hy
-  have h3 : ∀ x ∈ E, x ^ 3 = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl
-      · exact ha3
-      · exact hb3
-    | one => simp
-    | mul x y hxE hyE ihx ihy =>
-      have hc : Commute x y := hcommE x hxE y hyE
-      rw [Commute.mul_pow hc 3, ihx, ihy, one_mul]
-    | inv x hxE ihx => rw [inv_pow, ihx, inv_one]
-  refine ⟨?_, ?_⟩
-  · intro g
-    refine ⟨1, ?_⟩
-    apply Subtype.ext
-    exact h3 g.1 g.2
-  · intro hcyc
-    obtain ⟨g, hg⟩ := isCyclic_iff_exists_zpowers_eq_top.mp hcyc
-    have hg3 : g ^ 3 = 1 := by
-      apply Subtype.ext
-      exact h3 g.1 g.2
-    have hdvd : orderOf g ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hg3
-    have hle : orderOf g ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
-    have hmem : ∀ x ∈ E, x = 1 ∨ x = g.1 ∨ x = g.1 ^ 2 := by
-      intro x hx
-      have hxzp : (⟨x, hx⟩ : E) ∈ Subgroup.zpowers g := by rw [hg]; exact Subgroup.mem_top _
-      rw [mem_zpowers_iff_mem_range_orderOf] at hxzp
-      obtain ⟨n, hnmem, hneq⟩ := Finset.mem_image.mp hxzp
-      have hn3 : n < 3 := lt_of_lt_of_le (Finset.mem_range.mp hnmem) hle
-      interval_cases n
-      · left
-        have h' : (⟨x, hx⟩ : E) = 1 := by rw [← hneq, pow_zero]
-        exact congrArg Subtype.val h'
-      · right; left
-        have h' : (⟨x, hx⟩ : E) = g := by rw [← hneq, pow_one]
-        exact congrArg Subtype.val h'
-      · right; right
-        have h' : (⟨x, hx⟩ : E) = g ^ 2 := by rw [← hneq]
-        simpa using congrArg Subtype.val h'
-    rcases hmem a haE with ha1' | ha_g | ha_g2
-    · exact ha1 ha1'
-    · rcases hmem b hbE with hb1' | hb_g | hb_g2
-      · exact hb1 hb1'
-      · exact hba (by rw [hb_g, ← ha_g])
-      · exact hba2 (by rw [hb_g2, ← ha_g])
-    · have hgeq : g.1 = a ^ 2 := by
-        have hg3G : g.1 ^ 3 = 1 := by
-          have := h3 g.1 g.2
-          simpa using this
-        have h1 : (g.1 ^ 2) ^ 2 = g.1 := by
-          rw [← pow_mul, show (2 * 2 : ℕ) = 3 + 1 from rfl, pow_add, hg3G, one_mul, pow_one]
-        exact ((congrArg (fun t => t ^ 2) ha_g2).trans h1).symm
-      rcases hmem b hbE with hb1' | hb_g | hb_g2
-      · exact hb1 hb1'
-      · exact hba2 (by rw [hb_g, hgeq])
-      · have h' : g.1 ^ 2 = a := by
-          have h1 : (a ^ 2) ^ 2 = a := by
-            rw [← pow_mul, show (2 * 2 : ℕ) = 3 + 1 from rfl, pow_add, ha3, one_mul, pow_one]
-          exact (congrArg (fun t => t ^ 2) hgeq).trans h1
-        exact hba (by rw [hb_g2, h'])
 
 private theorem s16c1g_okWord_omega {e : List ℕ} (hok : s16c1b_okWord e = true) :
     wordProd e ∈ Ω₀ true := by

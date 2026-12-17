@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Seitz.Proving.SL2PrimeOrder
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 public import Mathlib.LinearAlgebra.Matrix.CharP
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -133,7 +134,7 @@ theorem exists_eichler_pair_order91 {K V : Type*} [Field K] [Finite K] [CharP K 
   have hκa : polar Q u' (κ • a) = 0 := by rw [polar_smul_right_eq, ha', mul_zero]
   have hBuu : polar Q u u = 0 := polar_self_eq_zero hu
   have hBu'u' : polar Q u' u' = 0 := polar_self_eq_zero hu'
-  have hBaa : polar Q a a = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hBaa : polar Q a a = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hBau : polar Q a u = 0 := by rw [polar_comm, ha]
   have hBau' : polar Q a u' = 0 := by rw [polar_comm, ha']
   have hBu'u : polar Q u' u = p := by rw [polar_comm, hpdef]

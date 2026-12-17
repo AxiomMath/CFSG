@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.Sp4.Setup
 public import CFSG.Quasithin.Background.G9StmtsModels
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,20 +14,13 @@ open scoped Matrix
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem commutator_eq_self_of_perfect' {G : Type*} [Group G] {S : Subgroup G}
-    (hS : Group.IsPerfect S) : ⁅S, S⁆ = S := by
-  have h := congrArg (Subgroup.map S.subtype) (Group.isPerfect_def.1 hS)
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 theorem commutator_statedSp_eq {F : Type} [Field F] [Finite F] (hF : 4 ≤ Nat.card F) :
     ⁅CFSG.Assembly.LowTwoRank.StatedSp 2 F, CFSG.Assembly.LowTwoRank.StatedSp 2 F⁆ =
       CFSG.Assembly.LowTwoRank.StatedSp 2 F := by
   have : Fintype F := Fintype.ofFinite F
   obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq
     (s := (Finset.univ : Finset F)) (n := 4) (by rwa [Finset.card_univ, ← Nat.card_eq_fintype_card])
-  exact commutator_eq_self_of_perfect'
+  exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
     (CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp 2 F (Or.inl ⟨s, hs⟩))
 
 @[expose] def coordEquiv {F : Type} [Field F] [Algebra (ZMod 2) F] (θ : V ≃+ (Fin 4 → F)) :

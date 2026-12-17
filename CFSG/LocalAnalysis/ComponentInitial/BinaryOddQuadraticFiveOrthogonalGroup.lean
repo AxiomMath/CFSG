@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import CFSG.ClassicalGroups.Alternating.Transvections
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -53,7 +56,7 @@ theorem hEquiv_one (hQ : QuadraticMap.polarBilin Q = b) :
 
 theorem hEquiv_injective (hQ : QuadraticMap.polarBilin Q = b) :
     Function.Injective (hEquiv hQ (b := b)) := fun s t h => by
-  refine Subtype.ext (gl_ext fun x => ?_)
+  refine Subtype.ext (i285_ext fun x => ?_)
   have := congrArg (fun g : (E × ZMod 2) ≃ₗ[ZMod 2] (E × ZMod 2) => (g (x, 0)).1) h
   exact this
 
@@ -263,7 +266,7 @@ theorem invariant_submodule_V [FiniteDimensional (ZMod 2) E] (hb : b.IsAlt)
         exact hr
     · refine Or.inl (eq_bot_iff.mpr fun x hx => ?_)
       rw [Submodule.mem_bot, hle x hx]
-      rcases zmod_two_cases x.2 with h | h
+      rcases zmod2_cases x.2 with h | h
       · rw [h, zero_smul]
       · exact absurd (by rwa [hle x hx, h, one_smul] at hx) hr
   ·
@@ -285,9 +288,9 @@ theorem invariant_submodule_V [FiniteDimensional (ZMod 2) E] (hb : b.IsAlt)
     · exfalso
       have hor : ∀ v, v ∉ X → v + rV ∈ X := fun v hv => by
         obtain ⟨c, hc⟩ := hsurj v.1
-        rcases zmod_two_cases (v.2 + c) with h | h
+        rcases zmod2_cases (v.2 + c) with h | h
         · exact absurd (by
-            have hv' : v = (v.1, c) := Prod.ext rfl (eq_of_add_eq_zero_zmod2 h)
+            have hv' : v = (v.1, c) := Prod.ext rfl (eq_of_add_eq_zero_V h)
             rwa [hv']) hv
         · have hv' : v + rV = (v.1, c) := by
             refine Prod.ext (by simp [rV]) ?_
@@ -315,7 +318,7 @@ theorem invariant_submodule_V [FiniteDimensional (ZMod 2) E] (hb : b.IsAlt)
           · have : v + w ∈ X := by
               have h1 := X.add_mem (hor v hv) (hor w hw)
               rwa [show v + rV + (w + rV) = v + w + (rV + rV) by abel,
-                add_self_eq_zero_zmod_two, add_zero] at h1
+                f2_add_self, add_zero] at h1
             simp only [hv, hw, this, ite_true, ite_false]
             rfl
       have h0 := eq_zero_of_invariant_linear_V hb hnd hQ hE (ℓ.toZModLinearMap 2)
@@ -351,7 +354,7 @@ theorem mem_orthogonalGroup_of_normalizes [FiniteDimensional (ZMod 2) E] (hb : b
   have h1 := hβ (L.symm rV)
   simp only [L.apply_symm_apply, qV, rV, QuadraticMap.map_zero, zero_add] at h1
   have hβ1 : β = 1 := by
-    rcases zmod_two_cases β with h | h
+    rcases zmod2_cases β with h | h
     · rw [h, zero_mul] at h1
       exact absurd h1 (by decide)
     · exact h
@@ -403,7 +406,7 @@ theorem eq_bot_of_normal_isPGroup [FiniteDimensional (ZMod 2) E]
   rw [eq_bot_iff]
   intro n hn
   rw [Subgroup.mem_bot]
-  refine Subtype.ext (gl_ext fun y => ?_)
+  refine Subtype.ext (i285_ext fun y => ?_)
   have hy : y ∈ F := hF ▸ Submodule.mem_top
   exact hy ⟨n, hn⟩
 

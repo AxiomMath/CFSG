@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.U43Mod.GenSound
 public import CFSG.Certificates.Kernel.U43Mod.BfsRecSound
 public import CFSG.Certificates.Kernel.U43Mod.ArrSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -129,11 +130,6 @@ theorem CP0_ne : CP 0 ≠ 1 := fun e => by
   rw [kTabA_spec.2] at h
   exact Bool.false_ne_true h
 
-theorem baseEq_true_of_eq {x y : Equiv.Perm (Fin 820)} {f f' : ℕ → ℕ}
-    (hf : ∀ q (hq : q < 820), f q = (x ⟨q, hq⟩ : ℕ))
-    (hf' : ∀ q (hq : q < 820), f' q = (y ⟨q, hq⟩ : ℕ)) (h : x = y) : baseEq bs f f' = true :=
-  baseEq_iff.2 fun p hp => by rw [hf p (bs_lt p hp), hf' p (bs_lt p hp), h]
-
 theorem kSig_spec : baseEq bs (GM 1) (fun q => q) = false ∧
     baseEq bs (wv GM GMi sig2W) (fun q => q) = false ∧
     baseEq bs (wv GM GMi sig2W) (GM 1) = false ∧
@@ -146,7 +142,7 @@ theorem ne_of_baseEq {x y : Equiv.Perm (Fin 820)} {f f' : ℕ → ℕ}
     (hf : ∀ q (hq : q < 820), f q = (x ⟨q, hq⟩ : ℕ))
     (hf' : ∀ q (hq : q < 820), f' q = (y ⟨q, hq⟩ : ℕ)) (h : baseEq bs f f' = false) : x ≠ y :=
   fun e => by
-    rw [baseEq_true_of_eq hf hf' e] at h
+    rw [CertificateChecks.KernelU43Mod.baseEq_of_eq hf hf' e] at h
     exact Bool.noConfusion h
 
 theorem SP_eq {j : ℕ} (hj : j < 3) : SP j = evalG m5 (sW.getD j []) := by
@@ -383,7 +379,7 @@ theorem h4_enum :
     (Set.toFinite _) rep_idA H4.one_mem
     (fun t a ht ha j hj => ⟨rep_compA (arrE (by omega)).1 ht, H4.mul_mem (m4_mem_H4 hj) ha⟩)
     (fun t t' a a' ht ht' ha ha' => key_iff ht ht' (H4_le_P ha) (H4_le_P ha'))
-    (fun Y h0 hY => closure_subset_of_left h0 fun s hs y hy => by
+    (fun Y h0 hY => CFSG.closure_subset_of_left h0 fun s hs y hy => by
       obtain ⟨j, hj, rfl⟩ := hs
       exact hY y hy j hj)
     (by rw [hc]; norm_num)
@@ -408,7 +404,7 @@ theorem syl_enum :
       mul_mem (subset_closure ⟨j, hj, rfl⟩) ha⟩)
     (fun t t' a a' ht ht' ha ha' => key_iff ht ht' (H4_le_P (Ssub_le ha))
       (H4_le_P (Ssub_le ha')))
-    (fun Y h0 hY => closure_subset_of_left h0 fun s hs y hy => by
+    (fun Y h0 hY => CFSG.closure_subset_of_left h0 fun s hs y hy => by
       obtain ⟨j, hj, rfl⟩ := hs
       exact hY y hy j hj)
     (by rw [hc]; norm_num)
@@ -465,8 +461,8 @@ theorem syl_ok : sylCheck 820 tabA tabB = true := by
     obtain ⟨i1, hi1, hr1⟩ := hX _ (mul_mem hs ha)
     obtain ⟨i2, hi2, hr2⟩ := hX _ (mul_mem (inv_mem hs) ha)
     rw [Bool.and_eq_true]
-    exact ⟨any_of_get hi1 (eqA_of_rep hr1 (rep_compA (rep_S hj) hra)),
-      any_of_get hi2 (eqA_of_rep hr2 (rep_compA (rep_invArrs (by exact hj) (rep_S hj)) hra))⟩
+    exact ⟨any_of_get hi1 (CFSG.KC.HeConj.T32.eqA_of_rep hr1 (rep_compA (rep_S hj) hra)),
+      any_of_get hi2 (CFSG.KC.HeConj.T32.eqA_of_rep hr2 (rep_compA (rep_invArrs (by exact hj) (rep_S hj)) hra))⟩
   · rw [allLt_iff]
     intro i hi
     rw [← hn] at hi
@@ -481,7 +477,7 @@ theorem syl_ok : sylCheck 820 tabA tabB = true := by
         rw [(eqA_iff hra rep_idA).2 e] at hinv
         exact Bool.noConfusion hinv.2
       obtain ⟨i', hi', hr'⟩ := hO a (invol_mem_classA (H4_le_P (Ssub_le ha)) h2 h1)
-      exact any_of_get hi' (eqA_of_rep hra hr')
+      exact any_of_get hi' (CFSG.KC.HeConj.T32.eqA_of_rep hra hr')
     · left
       simpa using hinv
 

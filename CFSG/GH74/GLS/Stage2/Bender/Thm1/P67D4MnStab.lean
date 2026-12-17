@@ -142,9 +142,6 @@ theorem d4MnRefl_mulVec (α v : Fin 4 → ℤ) :
     Pi.smul_apply, smul_eq_mul]
   fin_cases i <;> simp [d4MnGram] <;> ring
 
-theorem symmetrizer_D4_diag (j : Fin Tag.D4.rank) : Tag.D4.symmetrizer j j = 1 := by
-  fin_cases j <;> simp [Tag.symmetrizer]
-
 theorem corootPair_D4
     {α : Fin Tag.D4.rank → ℤ} (hα : IsRoot Tag.D4 α) (v : Fin Tag.D4.rank → ℤ) :
     corootPair α v = iform α v := by

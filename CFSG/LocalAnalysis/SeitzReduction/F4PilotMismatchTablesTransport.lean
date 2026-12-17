@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTables
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -14,17 +15,10 @@ section Centralizers
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_sup_subgroup_eq_inf (A B : Subgroup G) :
-    centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      centralizer (A : Set G) ⊓ centralizer (B : Set G) := by
-  rw [sup_eq_closure, centralizer_closure]
-  ext x
-  simp only [mem_centralizer_iff, Set.mem_union, SetLike.mem_coe, or_imp, forall_and, mem_inf]
-
 theorem inf_centralizer_sup_centralizer (E T : Subgroup G) :
     E ⊓ centralizer ((T ⊔ centralizer (E : Set G) : Subgroup G) : Set G) =
       E ⊓ centralizer (T : Set G) := by
-  rw [centralizer_sup_subgroup_eq_inf, ← inf_assoc, inf_right_comm,
+  rw [centralizer_sup_eq_inf, ← inf_assoc, inf_right_comm,
     inf_eq_left.mpr (le_centralizer_iff.mpr le_rfl)]
 
 theorem inf_centralizer_eq_of_sup_eq {E T T' : Subgroup G}
@@ -110,14 +104,6 @@ end PieceCards
 section Prod
 
 variable {M₁ M₂ : Type*} [Group M₁] [Group M₂]
-
-theorem derivedSeriesOf_prod (H : Subgroup M₁) (K : Subgroup M₂) (n : ℕ) :
-    derivedSeriesOf (H.prod K) n = (derivedSeriesOf H n).prod (derivedSeriesOf K n) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_succ,
-      CFSG.Quasithin.derivedSeriesOf_succ, ih, commutator_prod_prod]
 
 theorem perfectCore_prod (H : Subgroup M₁) (K : Subgroup M₂) :
     perfectCore (H.prod K) = (perfectCore H).prod (perfectCore K) := by

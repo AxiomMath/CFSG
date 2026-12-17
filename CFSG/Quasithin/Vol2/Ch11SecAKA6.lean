@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKA5
 public import CFSG.Quasithin.Vol2.KGNatSp4Levi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -19,10 +20,6 @@ open CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A (mem_pCoreOf_Q0_iff pCoreOf_Q0_eq)
 namespace KA
 
 variable {K : Type} [Field K]
-
-theorem eq_one_of_pow_two_pow [CharP K 2] {x : K} {k : ℕ} (h : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : (x - 1) ^ 2 ^ k = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (pow_ne_zero k two_ne_zero)).mp h1)
 
 theorem exists_statedSp_of_isometry {L : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] (Fin 2 ⊕ Fin 2 → K)}
     (hbij : Function.Bijective L)
@@ -109,11 +106,11 @@ theorem exists_pCore_eq (hK4 : ∃ s : Finset K, s.card = 4)
   have hlam1 : lam = 1 := by
     have h := congrFun ((hit0 (2 ^ k)).symm.trans (hk _)) (.inl 0)
     rw [Pi.smul_apply, vec4_apply_inl0, smul_eq_mul, mul_one] at h
-    exact eq_one_of_pow_two_pow h
+    exact CFSG.eq_one_of_pow_two_pow h
   have ha11 : a₁ = 1 := by
     have h := (hit1 (2 ^ k)).1
     rw [hk] at h
-    exact eq_one_of_pow_two_pow (h.symm.trans rfl)
+    exact CFSG.eq_one_of_pow_two_pow (h.symm.trans rfl)
   let TL : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] (Fin 2 ⊕ Fin 2 → K) :=
     { toFun := T, map_add' := map_add T, map_smul' := fun c v => hlin c v }
   have hTL : ∀ v, TL v = T v := fun v => rfl

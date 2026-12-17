@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.Existence.MilestoneInputs
 public import CFSG.Monster.Existence.StdOdd.Cert.Cent11
 public import CFSG.Monster.GMS.BabyTwoAAutBridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 
@@ -16,22 +18,6 @@ namespace CFSG.HardMathSupport.Dickson.BMRows
 open CFSG.Blueprint CFSG.Monster.GMS Subgroup CFSG.LieType.Chevalley.C2E6Std
 
 section Abstract
-
-theorem natCard_inf_centralizer_eq_of_mulEquiv {G X : Type*} [Group G] [Group X]
-    {M : Subgroup G} (e : M ≃* X) {w : G} (hw : w ∈ M) :
-    Nat.card (M ⊓ centralizer ({w} : Set G) : Subgroup G) =
-      Nat.card (centralizer ({e ⟨w, hw⟩} : Set X)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨e ⟨x, (mem_inf.1 x.2).1⟩, ?_⟩
-      invFun := fun y => ⟨(e.symm y : G), mem_inf.2 ⟨(e.symm y).2, ?_⟩⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-  · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 x.2).2).eq
-  · have h := congrArg (fun z => ((e.symm z : M) : G)) (mem_centralizer_singleton_iff.1 y.2).eq
-    simp only [map_mul, MulEquiv.symm_apply_apply, Subgroup.coe_mul] at h
-    exact mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 h)
 
 theorem card_centralizer_dvd_four_mul_of_cover_prime {Y R : Type*} [Group Y] [Group R]
     {Z Y' : Subgroup Y} [(Z.subgroupOf Y').Normal] (hY' : Y'.index = 2) (hZY' : Z ≤ Y')
@@ -124,7 +110,7 @@ theorem card_centralizer_inf_dvd_of_babyInv_zero {u y : NativeSporadic.B} (hu : 
     rw [CFSG.Monster.Existence.StdOdd.Cert.card_centralizer_eq_of_sylow_prime hp2
       CFSG.Monster.Existence.StdOdd.Cert.orderOf_rep11 hs,
       CFSG.Monster.Existence.StdOdd.Cert.card_centralizer_rep11]
-  rw [natCard_inf_centralizer_eq_of_mulEquiv ψ hyu]
+  rw [card_inf_centralizer_of_mulEquiv ψ hyu]
   exact (card_centralizer_dvd_four_mul_of_cover_prime hidx hZY hZ2 φ (by norm_num)
     (by norm_num) hR hy').trans (by norm_num)
 

@@ -25,8 +25,8 @@ theorem e7_caseI {Z U TC G2 R V Vp : Subgroup G} {g : G} (h : E7Pair Z U TC G2 R
     intro X hX z hz
     refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
     exact ((Subgroup.mem_centralizer_iff.mp (h.G2_cent (hX hx))) z hz).symm
-  have hcardA : Nat.card (conjSub g Z) = 2 := (CosetGeom.card_conjSub g Z).trans h.card_Z
-  have hcardZ' : Nat.card (conjSub g⁻¹ Z) = 2 := (CosetGeom.card_conjSub g⁻¹ Z).trans h.card_Z
+  have hcardA : Nat.card (conjSub g Z) = 2 := (Loc442Q.card_conjSub_eq g Z).trans h.card_Z
+  have hcardZ' : Nat.card (conjSub g⁻¹ Z) = 2 := (Loc442Q.card_conjSub_eq g⁻¹ Z).trans h.card_Z
   have hZ'ne : conjSub g⁻¹ Z ≠ Z := by
     intro heq
     apply h.ne_A

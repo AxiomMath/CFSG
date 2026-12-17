@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldLinear
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.Assembly.GL83StatedBridge
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -97,7 +99,7 @@ theorem ggCenterPrime_projectiveSL_of_sectionsL4 {d p : ℕ} {K : Type} [Field K
       intro g
       obtain ⟨l, rfl⟩ := hψ g
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz l]
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := d) (k := K) hd,
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := d) (K := K) hd,
       Subgroup.mem_bot] at hzc
     exact hzc
   have hkerMap : ψ.ker ≤ (Subgroup.center (Matrix.SpecialLinearGroup (Fin d) K)).map φ := by
@@ -158,7 +160,7 @@ theorem ggTorusNoLineTwoL4_linear (hK : Nat.card K = 2 ^ n) (hn : 1 ≤ n) (hp :
     (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1) :
     GGTorusNoLineTwo p (LargeEvenProj (LargeEvenSLGroup (Fin 4) K))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin 4) K)) Set.univ) := by
-  have : CharP K 2 := NbrInnerMore.charP_two_of_card_pow hn hK
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   have hpK0 : (p : K) ≠ 0 := fun hzero =>
     hp2 (((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp
       ((CharP.cast_eq_zero_iff K 2 p).mp hzero)).symm)
@@ -175,7 +177,7 @@ theorem ggTorusNoLineTwoL4_linear (hK : Nat.card K = 2 ^ n) (hn : 1 ≤ n) (hp :
   let e := TypeA.recipeEquiv 4 K
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 4) K)) = ⊥ := by
     have h1 := Subgroup.map_center_eq e
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 4) (k := K)
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 4) (K := K)
       (by norm_num)] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _
       (f := (e : LargeEvenProj (LargeEvenSLGroup (Fin 4) K) →* projectiveSL 4 K))
@@ -206,12 +208,12 @@ theorem recipeLinear_rowPlainTwoL4 (hn : 1 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ 2 ^ n + 1) {Q : LargeEvenRawCont} (hQ : LargeEvenRecipeLinear 4 (2 ^ n) Q) :
     LargeEvenRecipeLinear 4 (2 ^ n) fun R _ I F => Q R I F ∧ GGNbrWeylRowPlainTwo p 0 R I F := by
   obtain ⟨K', _, _, hK, hQ'⟩ := hQ
-  have : CharP K' 2 := NbrInnerMore.charP_two_of_card_pow hn hK
+  have : CharP K' 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   refine ⟨K', inferInstance, inferInstance, hK, hQ', fun g => ?_, ?_, fun _ _ =>
     ggTorusNoLineTwoL4_linear hK hn hp hp2 hpq⟩
   · rw [← RecipeFieldLinear.coe_recI]
     exact RecipeFieldLinear.conj_mem_recI g
-  · exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 4 K')
+  · exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 4 K')
       (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (d := 4) (by norm_num)))
 
 end L4

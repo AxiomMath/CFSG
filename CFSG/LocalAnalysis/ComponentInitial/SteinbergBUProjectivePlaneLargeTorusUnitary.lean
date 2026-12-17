@@ -191,7 +191,7 @@ theorem unitary_projective_nonabelian_plane_delta_centralizes_large_torus
     obtain ⟨P', hP', hP'G⟩ := exists_orthonormal_frame h (conjT_reindex_hypGram h e)
       ⟨⟨_, _, hGG, hGG⟩, rfl⟩ hX hζ hNζ hP
     have hpull : ∀ x : Fin p → Kˣ, (∀ i, ((x i : Kˣ) : K) ^ p = 1) →
-        (glReindex e).symm (P' * TauCeti.diagGL x * P'⁻¹) ∈ hypUnitary h a 1 := fun x hx =>
+        (glReindex e).symm (P' * Matrix.GeneralLinearGroup.diagonal x * P'⁻¹) ∈ hypUnitary h a 1 := fun x hx =>
       symm_glReindex_mem_hypUnitary h e (isometry_conj_diagGL h hP'G fun i =>
         norm_eq_one_of_pow_eq_one h hζ hNζ (hx i))
     refine ⟨P', hP', ?_, ?_⟩
@@ -213,12 +213,12 @@ theorem unitary_projective_nonabelian_plane_delta_centralizes_large_torus
       have hMU := hpull (fun i => (f₀ i : Kˣ)) fun i => by
         show ((f₀ i : Kˣ) : K) ^ p = 1
         rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity _ _).1 (f₀ i).2, Units.val_one]
-      have hMdet : (((glReindex e).symm (P' * TauCeti.diagGL (fun i => (f₀ i : Kˣ)) * P'⁻¹) :
+      have hMdet : (((glReindex e).symm (P' * Matrix.GeneralLinearGroup.diagonal (fun i => (f₀ i : Kˣ)) * P'⁻¹) :
           GL (HypIndex a 1) K) : Matrix (HypIndex a 1) (HypIndex a 1) K).det = 1 := by
         rw [det_symm_glReindex, Units.val_mul, Units.val_mul, Matrix.coe_units_inv,
-          det_conj P'.isUnit, TauCeti.diagGL_coe, det_diagonal]
+          det_conj P'.isUnit, Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal]
         exact hf₀
-      have hSU : (glReindex e).symm (P' * TauCeti.diagGL (fun i => (f₀ i : Kˣ)) * P'⁻¹) ∈
+      have hSU : (glReindex e).symm (P' * Matrix.GeneralLinearGroup.diagonal (fun i => (f₀ i : Kˣ)) * P'⁻¹) ∈
           hypSU h a 1 := ⟨hMU, hMdet⟩
       have hlift : (⟨_, hyJ⟩ : (projHom τ).range) =
           (projHom τ).rangeRestrict ⟨_, hypUnitary_le_linearSimilitudes h hMU⟩ := by

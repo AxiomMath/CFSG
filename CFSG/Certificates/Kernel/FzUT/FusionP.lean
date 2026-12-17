@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.FzUT.FusionP
 public import CFSG.Certificates.Kernel.FzUT.Fusion
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -13,12 +18,6 @@ theorem sbB_eq (h : Nat) (k : Nat → Bool) : sbB h k = k h := by
   cases h <;> rfl
 
 theorem fldN_le (P w m i : Nat) : fldN P w m i ≤ m := Nat.and_le_right
-
-theorem fp_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa using h
-
-theorem fp_ble {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := by simpa using h
-
-theorem fp_ble' {a b : Nat} (h : a ≤ b) : Nat.ble a b = true := by simpa using h
 
 theorem fp_bits : allN 32 (fun a => allN 32 fun c => allN 5 fun j =>
     beqB (parN (Nat.land a (Nat.xor c (Nat.shiftLeft 1 j))))
@@ -59,8 +58,8 @@ theorem lt_of_bits {b r : Nat} (hb : b < 32) (hr : r < 8)
   have := h' ((allN_iff _ _).2 fun j hj => by
     rw [bimp_iff, bnot_iff]
     intro hrj
-    exact h j hj (fp_ble hrj))
-  exact fp_blt this
+    exact h j hj (Co2R3.Snd.ble_t hrj))
+  exact lt_of_blt this
 
 section Tree
 
@@ -81,8 +80,8 @@ theorem tree_sound (hst : ∀ x < 512, A x = true → tstep T S L TR n A G cd x 
   intro x hx hA hd
   have h := hst x hx hA
   unfold tstep at h
-  rw [bor_iff, band_iff, band_iff, beq_iff, beq_iff, band_iff, Nat.blt_eq, band_iff, band_iff,
-    beq_iff, band_iff, beq_iff, beq_iff] at h
+  rw [bor_iff, band_iff, band_iff, nat_beq_iff, nat_beq_iff, band_iff, Nat.blt_eq, band_iff, band_iff,
+    nat_beq_iff, band_iff, nat_beq_iff, nat_beq_iff] at h
   rcases h with ⟨-, rfl, h0⟩ | ⟨hg, hp, hdp, hx', hc⟩
   · have := hf 0 0 (by omega) (by omega) hA hA
     rw [h00] at this
@@ -90,7 +89,7 @@ theorem tree_sound (hst : ∀ x < 512, A x = true → tstep T S L TR n A G cd x 
     cases h' : f 0 <;> simp_all
   · have hp5 : tpar TR x < 512 := Nat.lt_succ_of_le (fldN_le _ _ _ _)
     have hdp' : tdep TR (tpar TR x) + 1 = tdep TR x := hdp
-    rw [beq_iff] at hc
+    rw [nat_beq_iff] at hc
     have ihp := ih _ (by omega) _ hp5 hp rfl
     have hgn := hG _ hg
     rw [hx', hf _ _ hp5 hgn.2 hp hgn.1, ihp, ← ha _ hg, ← hx', hc,
@@ -110,18 +109,13 @@ theorem xc_lt (XT x : Nat) : xc XT x < 32 := by
 theorem xd_lt (XT a x : Nat) : xd XT a x < 32 := Nat.lt_succ_of_le (fldN_le _ _ _ _)
 
 theorem cmN_iff (T S L x y : Nat) : cmN T S L x y = true ↔ emP T S L x y = emP T S L y x :=
-  beq_iff _ _
+  nat_beq_iff _ _
 
 theorem emP_zero (T S L : Nat) : emP T S L 0 0 = 0 := by
   have h : Nat.beq 0 1 = false := rfl
   unfold emP actP apC
   simp only [Nat.zero_and, Nat.zero_shiftRight, h]
   decide +kernel
-
-theorem fp_beq_f {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem xS_iff (hxt : xtOK T S L XT = true) {x : Nat} (hx : x < 512) :
     xS XT x = true ↔ emP T S L x 64 = emP T S L 64 x := by
@@ -132,7 +126,7 @@ theorem xS_iff (hxt : xtOK T S L XT = true) {x : Nat} (hx : x < 512) :
 theorem xk_eq (hxt : xtOK T S L XT = true) {x : Nat} (hx : x < 512) :
     xk XT x = kordN T S L x := by
   have h := (allN_iff _ _).1 hxt x hx
-  rw [band_iff, beq_iff] at h
+  rw [band_iff, nat_beq_iff] at h
   exact h.2
 
 theorem kordN_two (T S L x : Nat) : kordN T S L x = 2 ↔ x ≠ 0 ∧ emP T S L x x = 0 := by
@@ -141,25 +135,25 @@ theorem kordN_two (T S L x : Nat) : kordN T S L x = 2 ↔ x ≠ 0 ∧ emP T S L 
   · subst h1
     rw [Nat.beq_refl]
     simp
-  · rw [fp_beq_f h1]
+  · rw [nbeqF h1]
     by_cases h2 : emP T S L x x = 0
     · rw [h2, Nat.beq_refl]
       simp [h1]
-    · rw [fp_beq_f h2]
+    · rw [nbeqF h2]
       cases Nat.beq (emP T S L (emP T S L x x) (emP T S L x x)) 0 <;>
         cases Nat.beq (emP T S L (emP T S L (emP T S L x x) (emP T S L x x))
           (emP T S L (emP T S L x x) (emP T S L x x))) 0 <;> simp [h2]
 
 theorem invB_iff (T S L x : Nat) : invB T S L x = true ↔ x ≠ 0 ∧ emP T S L x x = 0 := by
   unfold invB
-  rw [band_iff, bnot_iff, beq_iff]
+  rw [band_iff, bnot_iff, nat_beq_iff]
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨fun h => ?_, h2⟩
     rw [h, Nat.beq_refl] at h1
     exact Bool.noConfusion h1
   · rintro ⟨h1, h2⟩
-    exact ⟨fp_beq_f h1, h2⟩
+    exact ⟨nbeqF h1, h2⟩
 
 variable (hE : ∀ x y, x < 512 → y < 512 → P.e x y = emP T S L x y) (htI : P.tI = 64)
   (hxt : xtOK T S L XT = true)
@@ -185,7 +179,7 @@ theorem f0_code {GS TS : Nat} (hts : treeSOK T S L XT GS TS = true) (f : Nat →
   have h16 : a < 16 := by
     have h := (allN_iff _ _).1 fp_lt16 a ha
     rw [bimp_iff, bnot_iff] at h
-    exact fp_blt (h (by simpa using hb 4 (by omega)))
+    exact lt_of_blt (h (by simpa using hb 4 (by omega)))
   refine ⟨a, h16, tree_sound (fun x hx hA => (bimp_iff _ _).1 (hts.2 x hx) hA) (xc_lt XT)
     (by omega) (emP_zero T S L) f ?_ ?_ ha ?_⟩
   · intro x y hx hy hAx hAy
@@ -219,7 +213,7 @@ theorem f1_code {GK RK TK a : Nat} (htk : treeKOK T S L XT GK RK TK a = true) (f
     tree_sound (fun x hx hA => (bimp_iff _ _).1 (htk.2 x hx) hA) (xd_lt XT a) (le_refl 5)
       (emP_zero T S L) f hf' hG hb fun j hj => hbj j hj⟩
   have hk : kgen GK a j = 0 :=
-    (beq_iff _ _).1 ((bimp_iff _ _).1 ((band_iff _ _).1 (htk.1 j hj)).2 (fp_ble' hrj))
+    (nat_beq_iff _ _).1 ((bimp_iff _ _).1 ((band_iff _ _).1 (htk.1 j hj)).2 (ble_true hrj))
   have h0 := (hG j hj).1
   rw [hk] at h0
   rw [hbj j hj, hk, hf0 h0]
@@ -282,9 +276,9 @@ theorem leaf_sound : ∀ x < 512, (θ x ↔ thB XT FR IN x = true) := by
   intro x hx
   have hl' := (bimp_iff _ _).1 ((allN_iff _ _).1 hl x hx)
   unfold thB
-  rw [band_iff, beq_iff, xk_eq hxt hx, kordN_two]
+  rw [band_iff, nat_beq_iff, xk_eq hxt hx, kordN_two]
   by_cases hinv : x ≠ 0 ∧ emP T S L x x = 0
-  · have hb := hl' (by rw [beq_iff, xk_eq hxt hx, kordN_two]; exact hinv)
+  · have hb := hl' (by rw [nat_beq_iff, xk_eq hxt hx, kordN_two]; exact hinv)
     rw [hcls x hx]
     simp only [hinv, ne_eq, not_false_eq_true, and_self, true_and]
     cases hc : bitN IN (fcls FR x)
@@ -294,21 +288,21 @@ theorem leaf_sound : ∀ x < 512, (θ x ↔ thB XT FR IN x = true) := by
       rw [bor_iff, anyN_iff, anyN_iff] at hb
       simp only [Bool.false_eq_true, iff_false]
       rcases hb with ⟨i, hi, he⟩ | ⟨j, hj, he⟩
-      · rw [beq_iff] at he
+      · rw [nat_beq_iff] at he
         rw [← he, ← hcls (dwit DW i) (fl9_lt _ _)]
         exact hdead i hi
-      · rw [band_iff, bnot_iff, beq_iff] at he
+      · rw [band_iff, bnot_iff, nat_beq_iff] at he
         rw [he.2, ← hcls (fldN U 9 511 j) (fl9_lt _ _), hU j hj, he.1]
         exact Bool.false_ne_true
     · rw [hc] at hb
       change inC T S L FR IW nI U m x = true at hb
       unfold inC at hb
-      rw [bor_iff, bor_iff, beq_iff, anyN_iff, anyN_iff] at hb
+      rw [bor_iff, bor_iff, nat_beq_iff, anyN_iff, anyN_iff] at hb
       simp only [iff_true]
       rcases hb with he | ⟨i, hi, he⟩ | ⟨j, hj, he⟩
       · rw [he, ← hcls 64 (by omega), ← hP.tI]
         exact hR.th_t
-      · rw [beq_iff] at he
+      · rw [nat_beq_iff] at he
         have hw := (allN_iff _ _).1 hiw i hi
         rw [band_iff, invB_iff] at hw
         have h5 : iwit IW i < 512 := fl9_lt IW i
@@ -317,7 +311,7 @@ theorem leaf_sound : ∀ x < 512, (θ x ↔ thB XT FR IN x = true) := by
         rw [hP.tI, hP.e _ _ (by omega) h5] at hk
         rw [he, ← hcls _ (emP_lt hP hR (by omega) h5)]
         exact hk
-      · rw [band_iff, beq_iff] at he
+      · rw [band_iff, nat_beq_iff] at he
         rw [he.2, ← hcls (fldN U 9 511 j) (fl9_lt _ _), hU j hj]
         exact he.1
   · simp only [hinv, false_and, iff_false]
@@ -354,7 +348,7 @@ theorem killP_sound {GS TS GK RK TK u : Nat} (hts : treeSOK T S L XT GS TS = tru
   have hE := hP.e
   have htI := hP.tI
   unfold profOK at hp
-  rw [band_iff, band_iff, band_iff, blt_iff, ble_iff, sbB_eq, allN_iff] at hp
+  rw [band_iff, band_iff, band_iff, cent_blt, ble_iff, sbB_eq, allN_iff] at hp
   obtain ⟨hu, hu5, hcnt, hall⟩ := hp
   have hθu : θ u := (hth u hu5).2 hu
   have hcent : fzrCent P u = (Finset.range 512).filter (fun x => cmN T S L x u = true) := by
@@ -467,7 +461,7 @@ theorem refute_leaves {P : Par} {T S L FR XT DW nD IW nI U GS TS GK RK TK LD : N
   have hm : m < 16 := by
     have h := (allN_iff _ _).1 fp_lt16 m hm32
     rw [bimp_iff, bnot_iff] at h
-    exact fp_blt (h (by simpa using hmb 4 (by omega)))
+    exact lt_of_blt (h (by simpa using hmb 4 (by omega)))
   have hU : ∀ j < 4, (θ (fldN U 9 511 j) ↔ bitN m j = true) := fun j hj => by
     rw [hmb j (by omega)]
     simp [hj]

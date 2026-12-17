@@ -78,7 +78,7 @@ theorem isRoot_of_mem_S2set {r : Fin Tag.E8.rank → ℤ} (hr : r ∈ S2set) : I
   exact isRoot_e8RootVec m
 
 theorem XS_eq : XS K = X1 K ⊔ X2 K := by
-  rw [XS, e8_coset_eq, Set.union_comm, ← rootSpan_union_eq]
+  rw [XS, e8_coset_eq, Set.union_comm, ← RankThree.PartOne.KE.rootSpan_union_eq]
   rfl
 
 theorem X1_le_XS : X1 K ≤ XS K := by rw [XS_eq]; exact le_sup_left

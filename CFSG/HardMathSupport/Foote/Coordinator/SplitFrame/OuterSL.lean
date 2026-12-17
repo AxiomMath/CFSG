@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -15,7 +16,7 @@ open scoped MatrixGroups commutatorElement
 variable {K : Type*} [Field K] {n : ℕ}
 
 theorem isQuasisimple_SL (hn : 3 ≤ n) : CFSG.IsQuasisimple SL(n, K) := by
-  have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) hn
+  have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) hn
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := K) (n := n) (by omega) (Or.inl hn)
   refine ⟨hperf, hsimple, ?_⟩
@@ -43,7 +44,7 @@ theorem descendAut_injective (hn : 3 ≤ n) : Function.Injective (descendAut n K
     rw [map_commutatorElement, ea, eb]
     exact commutatorElement_mul_eq ((mem_center_iff.1 (hz a) b).symm)
       ((mem_center_iff.1 (hz b) a).symm) (mem_center_iff.1 (hz b) (a⁻¹ * e a))
-  have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) hn
+  have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) hn
   rw [← _root_.commutator_def, hperf.commutator_eq_top] at hfix
   refine MulEquiv.ext fun g => ?_
   rw [MulAut.one_apply]

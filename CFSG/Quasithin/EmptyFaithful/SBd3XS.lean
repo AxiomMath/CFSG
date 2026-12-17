@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd3XSAbs
 public import CFSG.Quasithin.EmptyFaithful.SBd2SixP
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,13 +23,6 @@ theorem omegaOneCenter_le_S {T Mc M V₁ V₂ Yp : Subgroup G} {t : G} [Finite G
   have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
   exact ⟨⟨S153D.VZ_le_Sgp153 h hzV,
     Subgroup.centralizer_le (fun x (hx : x ∈ Sgp153 T V₁) => hx.1) hz.1.2⟩, hz.2⟩
-
-theorem commutator_subgroup_eq_map {H : Subgroup G} :
-    ⁅H, H⁆ = (commutator ↥H).map H.subtype := by
-  have h1 : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  show ⁅H, H⁆ = (⁅(⊤ : Subgroup ↥H), (⊤ : Subgroup ↥H)⁆ : Subgroup ↥H).map H.subtype
-  rw [Subgroup.map_commutator, h1]
 
 end Context
 

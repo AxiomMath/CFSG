@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Setup
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -23,7 +29,7 @@ theorem sstarMax_layer_eq_three {B : Subgroup G} {x : G} {L : Subgroup G}
   have hLc : GLAPComponent 3 (Subgroup.centralizer ({x} : Set G)) L := IsSStarMax.component h
   have hxp : x ^ 3 = 1 := (IsSStarMax.bmax h).1.2 x hxB
   have hxL : x ∈ centModSubgroup 3 L := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.1 (hLc.1 hl)
@@ -33,7 +39,7 @@ theorem sstarMax_layer_eq_three {B : Subgroup G} {x : G} {L : Subgroup G}
     · exact hJL ▸ le_rfl
     exfalso
     have hJCm : J ≤ centModSubgroup 3 L := le_centModSubgroup_of_ne hp hJ hLc hJL
-    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm_of_component hp hp2 hJ
+    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm hp hp2 hJ
     have hkx : Commute k x := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hkJ)
     have hwx : w * x = x * w := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hwJ)
     have hwnx : w ∉ Subgroup.zpowers x := by
@@ -45,7 +51,7 @@ theorem sstarMax_layer_eq_three {B : Subgroup G} {x : G} {L : Subgroup G}
       sup_le (Subgroup.zpowers_le.2 (hJCm hwJ)) (Subgroup.zpowers_le.2 hxL)
     have hcycS : IsCyclic (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) :=
       IsSStarMax.cycMod h (Subgroup.zpowers w ⊔ Subgroup.zpowers x)
-        (fun g hg => centMod_iff.2 (hle hg)) (isPGroup_of_isElemAbelian hE)
+        (fun g hg => centMod_iff.2 (hle hg)) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
     have hdiv : Nat.card (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) ≤ 3 :=
       card_le_of_isCyclic_of_pow hp hcycS (fun d hd => hE.2 d hd)
     rw [hcard] at hdiv
@@ -76,31 +82,15 @@ theorem three_complement {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStarM
   obtain ⟨hE, hcard⟩ := Prop53.isElemAbelian_card_sup_zpowers hp hcx hc3 hxp hx1 hn
   have hle : Subgroup.zpowers c ⊔ Subgroup.zpowers x ≤ centModSubgroup 3 L := by
     refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
-    · exact centMod_iff.1 (centMod_of_mem_centralizer hcC)
-    · exact centMod_iff.1 (centMod_of_mem_centralizer hxC)
+    · exact centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hcC)
+    · exact centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxC)
   have hcycS : IsCyclic (Subgroup.zpowers c ⊔ Subgroup.zpowers x : Subgroup G) :=
     IsSStarMax.cycMod h (Subgroup.zpowers c ⊔ Subgroup.zpowers x)
-      (fun g hg => centMod_iff.2 (hle hg)) (isPGroup_of_isElemAbelian hE)
+      (fun g hg => centMod_iff.2 (hle hg)) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have hdiv : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers x : Subgroup G) ≤ 3 :=
     card_le_of_isCyclic_of_pow hp hcycS (fun d hd => hE.2 d hd)
   rw [hcard] at hdiv
   omega
-
-theorem eq_one_of_mul_center {Q : Type*} [Group Q] (hQ : commutator Q = ⊤) (α : MulAut Q)
-    (hα : ∀ y : Q, y⁻¹ * α y ∈ Subgroup.center Q) : α = 1 := by
-  let F : Subgroup Q := MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id Q)
-  have hcomm : commutator Q ≤ F := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro y₁ _ y₂ _
-    have e1 : α y₁ = y₁ * (y₁⁻¹ * α y₁) := by group
-    have e2 : α y₂ = y₂ * (y₂⁻¹ * α y₂) := by group
-    show α ⁅y₁, y₂⁆ = ⁅y₁, y₂⁆
-    rw [map_commutatorElement, e1, e2, commutatorElement_mul_center_left (hα y₁),
-      commutatorElement_mul_center_right (hα y₂)]
-  rw [hQ] at hcomm
-  ext y
-  have : y ∈ F := hcomm (Subgroup.mem_top y)
-  simpa [F] using this
 
 omit [Finite G] in
 theorem mem_centralizer_of_centMod {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
@@ -126,7 +116,7 @@ theorem mem_centralizer_of_centMod {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
     · apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, hαy, commutatorElement_def]
       group
-  have h1 := eq_one_of_mul_center hQ α hα
+  have h1 := AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hQ α hα
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
   have := congrArg (fun φ : MulAut ↥L => (φ ⟨l, hl⟩ : G)) h1
@@ -198,7 +188,7 @@ theorem exists_decomp_of_inner {B : Subgroup G} {x : G} {L : Subgroup G} (h : Is
       _ = 1 := by rw [h2, inv_pow, hzk, inv_one]
   have hcxx : c * x = x * c := by
     have hlx : l * x = x * l := Subgroup.mem_centralizer_singleton_iff.1 (hLx hl)
-    have hbx : b * x = x * b := isElemAbelian_commute hBel hb hxB
+    have hbx : b * x = x * b := RankThreeUC.S15.tiPair_comm hBel hb hxB
     calc c * x = l⁻¹ * (b * x) := by rw [hcdef]; group
       _ = l⁻¹ * (x * b) := by rw [hbx]
       _ = (l⁻¹ * x) * b := by group
@@ -217,27 +207,6 @@ theorem exists_decomp_of_inner {B : Subgroup G} {x : G} {L : Subgroup G} (h : Is
     rw [this]
     exact L.pow_mem hl k
   · group
-
-theorem zpowers_inf_eq_bot_of_not_mem {x : G} (hxp : x ^ 3 = 1) (hx1 : x ≠ 1) {M : Subgroup G} (hxM : x ∉ M) :
-    Subgroup.zpowers x ⊓ M = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  rw [Subgroup.mem_bot]
-  by_contra hy1
-  have hord : orderOf x = 3 := orderOf_eq_prime hxp hx1
-  have hyx : Subgroup.zpowers y ≤ Subgroup.zpowers x := Subgroup.zpowers_le.2 hy.1
-  have hdvd : Nat.card (Subgroup.zpowers y) ∣ Nat.card (Subgroup.zpowers x) :=
-    Subgroup.card_dvd_of_le hyx
-  rw [Nat.card_zpowers, Nat.card_zpowers, hord] at hdvd
-  have hyo : orderOf y = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h1 | h1
-    · exact absurd (orderOf_eq_one_iff.1 h1) hy1
-    · exact h1
-  have hcard : Nat.card (Subgroup.zpowers x) ≤ Nat.card (Subgroup.zpowers y) := by
-    rw [Nat.card_zpowers, Nat.card_zpowers, hord, hyo]
-  have heq : Subgroup.zpowers y = Subgroup.zpowers x := Subgroup.eq_of_le_of_card_ge hyx hcard
-  have hxy : x ∈ Subgroup.zpowers y := heq ▸ Subgroup.mem_zpowers x
-  exact hxM ((Subgroup.zpowers_le.2 hy.2) hxy)
 
 theorem card_sup_zpowers_of_not_mem {x : G} (hxp : x ^ 3 = 1) (hx1 : x ≠ 1) {A M : Subgroup G}
     (hAM : A ≤ M) (hxM : x ∉ M) (hxA : ∀ a ∈ A, a * x = x * a) :
@@ -263,7 +232,7 @@ theorem card_sup_zpowers_of_not_mem {x : G} (hxp : x ^ 3 = 1) (hx1 : x ≠ 1) {A
       have h5 : y = a⁻¹ * (a * y * a⁻¹) * a := by group
       rw [h5, h2]
       exact hy
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hbot : Subgroup.zpowers x ⊓ A = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -313,7 +282,7 @@ theorem cover_core {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStarMax 3 B
     exact h1
   refine ⟨hxnL, hcard, ?_⟩
   obtain ⟨T, hTx, hT2, hBT, hTB, hT1⟩ := exists_two_group_comm_eq Nat.prime_three (by norm_num)
-    (isPGroup_of_isElemAbelian hBel) hess
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel) hess
   have hTN : ∀ t ∈ T, t ∈ Subgroup.normalizer (L : Set G) := fun t ht =>
     centralizer_le_normalizer_of_sstarMax h (hTx ht)
   have hTxc : ∀ t ∈ T, t * x = x * t := fun t ht => Subgroup.mem_centralizer_singleton_iff.1 (hTx ht)
@@ -354,20 +323,20 @@ theorem three_mul_card_le {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStar
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     exact ((Commute.zpow_left (show Commute x b from (hLxc b (hEL hb)).symm) i)).eq
   have hE' : IsElemAbelian 3 (Subgroup.zpowers x ⊔ E) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hxp) hE hcomm
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) hE hcomm
   have hcard := card_sup_zpowers_of_not_mem hxp hx1 hEL hxnL (fun a ha => hLxc a (hEL ha))
   have hxz : x * z = z * x := (hLxc z hzL).symm
   have hle : Subgroup.zpowers x ⊔ E ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-    refine sup_le (Subgroup.zpowers_le.2 (CatB.mem_normalizer_zpowers_of_commute hxz)) ?_
+    refine sup_le (Subgroup.zpowers_le.2 (zElement_mem_normalizer_zpowers_of_commute hxz)) ?_
     intro e he
-    exact CatB.mem_normalizer_zpowers_of_commute (hzc e (hEL he))
+    exact zElement_mem_normalizer_zpowers_of_commute (hzc e (hEL he))
   have hS : Subgroup.zpowers z ≠ ⊥ := by
     intro hbot
     apply hz1
     have : z ∈ Subgroup.zpowers z := Subgroup.mem_zpowers z
     rw [hbot] at this
     exact Subgroup.mem_bot.1 this
-  have hS2 : IsPGroup 2 (Subgroup.zpowers z) := CatB.isPGroup_zpowers_of_pow_eq_one hz2
+  have hS2 : IsPGroup 2 (Subgroup.zpowers z) := isPGroup_zpowers_four hz2
   have h1 := card_le_pow_glaTwoLocalRank Nat.prime_three hE' hS hS2 hle
   rw [hcard, ← (IsSStarMax.bmax h).2.1] at h1
   exact h1

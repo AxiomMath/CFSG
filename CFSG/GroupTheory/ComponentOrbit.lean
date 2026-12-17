@@ -8,7 +8,7 @@ namespace CFSG.GroupTheory
 
 open Subgroup CFSG.Open
 open CFSG.SignalizerFunctorTheorem.McBride
-open CFSG.LocalAnalysis.WeakClosure81 (isComponent_map_conjAut orbitClosure_normal)
+open CFSG.LocalAnalysis.WeakClosure81 (orbitClosure_normal)
 open scoped Pointwise commutatorElement
 
 theorem quasisimple_and_centralQuotient_of_ker_le {A B C : Type} [Group A] [Group B]
@@ -150,7 +150,7 @@ theorem isComponentOf_minimalNormal_quotient {Q : Type} [Group Q] [Finite Q]
       CFSG.IsComponent ((K.map (MulAut.conj (a : Q)).toMonoidHom).map π) := by
     intro a
     have hKa : CFSG.IsComponent (K.map (MulAut.conj (a : Q)).toMonoidHom) :=
-      isComponent_map_conjAut hK (a : Q)
+      RankThree.PartTwo.Sec4.dmr_conj_isComponent hK (a : Q)
     by_cases hbot : (K.map (MulAut.conj (a : Q)).toMonoidHom).map π = ⊥
     · exact Or.inl hbot
     · refine Or.inr ⟨CFSG.LocalCores.isQuasisimple_map hKa.1 π ?_,

@@ -2,13 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.C134Case4Kappa
 public import CFSG.Quasithin.Background.C134L32CorrM
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.Quasithin.C134Case4Kappa
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Quasithin.CubicCount CFSG.Quasithin.C134CorrLocal
-open CFSG.Quasithin.OperatorJH (mem_normalizer_of_conj_mem_of mem_normalizer_inf_of)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G]
@@ -74,10 +74,10 @@ theorem kappa_eq_of_case4CorrW [Finite G] {G₀ R L : Subgroup G} (h4 : C134Case
     Subgroup.le_normalizer_of_normal
   have hhB : h ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := hNbot ⊤ (Subgroup.mem_top h)
   have hhQ : h ∈ Subgroup.normalizer (Q : Set G) :=
-    mem_normalizer_commutator (hLN hhL) (Subgroup.le_normalizer hhL)
+    mem_normalizer_commutator_of_mem (hLN hhL) (Subgroup.le_normalizer hhL)
   have hhZ : h ∈ Subgroup.normalizer (ZQ : Set G) := mem_normalizer_centerOf hhQ
   have hhU : h ∈ Subgroup.normalizer (U : Set G) :=
-    mem_normalizer_commutator hhZ (Subgroup.le_normalizer hhL)
+    mem_normalizer_commutator_of_mem hhZ (Subgroup.le_normalizer hhL)
   have hhΦ : h ∈ Subgroup.normalizer (Φ : Set G) := hΦ.1 hhL
   have hhC : h ∈ Subgroup.normalizer (CΦ : Set G) := hCΦ.1 hhL
   have hZU : ZQ ≤ Subgroup.normalizer (U : Set G) := fun z hz =>

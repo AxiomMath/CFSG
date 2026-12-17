@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP15
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF17b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF17a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL414b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,18 +27,6 @@ private lemma k18k_zpowers_decomp {G : Type} [Group G] {Y : Subgroup G} {g : G}
     exact ⟨(g ^ (2 : ℤ)) ^ (n / 2), hz, by rw [hdecomp, h, zpow_zero, mul_one]⟩
   · right
     exact ⟨(g ^ (2 : ℤ)) ^ (n / 2), hz, by rw [hdecomp, h, zpow_one]⟩
-
-private lemma k18k_zpowers_of_sq_one {G : Type} [Group G] {a : G} (ha : a ^ 2 = 1) {x : G}
-    (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases k18k_zpowers_decomp (Y := ⊥) (by simpa using ha) n with
-    ⟨z, hz, hz_eq⟩ | ⟨z, hz, hz_eq⟩
-  · left
-    rw [hz_eq]
-    simpa using (Subgroup.mem_bot.mp hz)
-  · right
-    rw [hz_eq]
-    simp [Subgroup.mem_bot.mp hz]
 
 private lemma k18k_card_sup_zpowers_le_of_comm {G : Type} [Group G] [Finite G]
     {Y : Subgroup G} {g : G} (hg2 : g ^ 2 ∈ Y) (hcomm : ∀ h ∈ Y, g * h = h * g) :
@@ -188,7 +177,7 @@ theorem k18_B0_card (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     exact Subgroup.mem_comap.mp (sup_le hHT hKT hx)
   have hKnorm : ∀ k ∈ zpowers tau, ∀ h ∈ Y ⊔ zpowers g, k * h * k⁻¹ ∈ Y ⊔ zpowers g := by
     intro k hk h hh
-    rcases k18k_zpowers_of_sq_one htau2 hk with hk1 | hktau
+    rcases shapeThree_mem_zpowers htau2 hk with hk1 | hktau
     · rw [hk1, one_mul, inv_one, mul_one]; exact hh
     · rw [hktau]; exact htau_norm_H h hh
   have hHleQ : Y ⊔ zpowers g ≤ Q := sup_le hYQ (Subgroup.zpowers_le_of_mem hgQ)
@@ -197,7 +186,7 @@ theorem k18_B0_card (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxt, hxQ⟩ := Subgroup.mem_inf.mp hx
-    rcases k18k_zpowers_of_sq_one htau2 hxt with h | h
+    rcases shapeThree_mem_zpowers htau2 hxt with h | h
     · rw [h]; exact Subgroup.mem_bot.mpr rfl
     · rw [h] at hxQ; exact absurd hxQ htau_notQ
   have hHK : (Y ⊔ zpowers g) ⊓ zpowers tau = ⊥ := by
@@ -265,7 +254,7 @@ theorem k18_B0_cent (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     exact Subgroup.mem_comap.mp (sup_le hHT hKT hx)
   have hKnorm : ∀ k ∈ zpowers tau, ∀ h ∈ Y ⊔ zpowers g, k * h * k⁻¹ ∈ Y ⊔ zpowers g := by
     intro k hk h hh
-    rcases k18k_zpowers_of_sq_one htau2 hk with hk1 | hktau
+    rcases shapeThree_mem_zpowers htau2 hk with hk1 | hktau
     · rw [hk1, one_mul, inv_one, mul_one]; exact hh
     · rw [hktau]; exact htau_norm_H h hh
   have hcl : closure ({g, tau} : Set G) = zpowers g ⊔ zpowers tau := by
@@ -285,7 +274,7 @@ theorem k18_B0_cent (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
   · intro b hb
     obtain ⟨hbB0, hbcent⟩ := Subgroup.mem_inf.mp hb
     obtain ⟨h, hh, k, hk, hbk⟩ := (mem_sup_iff_of_normalizes hKnorm).mp hbB0
-    rcases k18k_zpowers_of_sq_one htau2 hk with hk1 | hktau
+    rcases shapeThree_mem_zpowers htau2 hk with hk1 | hktau
     · have hb_eq : b = h := by rw [hbk, hk1, mul_one]
       have hbQ : b ∈ Q := by rw [hb_eq]; exact hHleQ hh
       have hcomm : tau * b = b * tau :=

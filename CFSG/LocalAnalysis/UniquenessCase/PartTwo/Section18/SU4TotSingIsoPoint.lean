@@ -151,7 +151,7 @@ private theorem exists_scale_range_T1J3 (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
   · rintro _ ⟨a, rfl⟩
     rw [hΨa]
     exact (t * Θ a * t⁻¹).2
-  · exact isElemAbelian_range Ψ hA
+  · exact HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range Ψ hA
   · rw [← hcard]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 

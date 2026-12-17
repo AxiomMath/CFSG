@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.DiagFinalDefs
 public import CFSG.LieType.Multipliers.U43
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.Models.PGL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,10 +21,6 @@ theorem diagCoverU43_pow_three_eq_one {M : Type*} [Group M] (z : M) (k : ℕ)
   have hg : (z ^ 3) ^ (Nat.gcd 4 (3 ^ k)) = 1 := pow_gcd_eq_one.mpr ⟨hw4, hw⟩
   rw [Nat.Coprime.gcd_eq_one hcop, pow_one] at hg
   exact hg
-
-theorem diagCoverU43_pow_twelve_zmod :
-    ∀ a : Multiplicative (ZMod 4 × ZMod 3 × ZMod 3), a ^ 12 = 1 := by
-  decide
 
 theorem diagCoverU43_card_zmod :
     Nat.card (Multiplicative (ZMod 4 × ZMod 3 × ZMod 3)) = 36 := by
@@ -44,7 +42,7 @@ theorem diagCoverU43_central_data {K Y : Type} [Group K] [Group.IsPerfect K] [Gr
     (hcard : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) = 36) :
     (∀ z ∈ Subgroup.center K, z ^ 12 = 1) ∧ Nat.card (Subgroup.center K) ∣ 36 := by
   have hsurj := CFSG.RankThree.PerfectCover.hopfMultiplierToKer_surjective q hq hker.le
-  have hmul := CFSG.RankThree.PerfectCover.card_eq_card_mul_card_ker
+  have hmul := card_eq_mul_card_ker
     (CFSG.RankThree.PerfectCover.hopfMultiplierToKer q hq hker.le) hsurj
   rw [hcard] at hmul
   refine ⟨fun z hz => ?_, ?_⟩
@@ -73,7 +71,7 @@ theorem diagCoverU43_multiplier_data :
   refine ⟨fun m => ?_, ?_⟩
   · apply E0.injective
     rw [map_pow, map_one]
-    exact diagCoverU43_pow_twelve_zmod (E0 m)
+    exact pow_twelve_eq_one (E0 m)
   · rw [Nat.card_congr E0.toEquiv]
     exact diagCoverU43_card_zmod
 

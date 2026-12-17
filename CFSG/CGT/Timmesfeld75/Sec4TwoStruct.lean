@@ -5,6 +5,7 @@ public import CFSG.CGT.Timmesfeld75.Sec3Iso
 public import CFSG.CGT.Timmesfeld75.Sec3L2
 public import CFSG.CGT.Timmesfeld75.Lemma25
 public import CFSG.CGT.Timmesfeld75.Sec4TwoBasic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_iota {K N : Subgroup G} (hXK : T ⊔ T₁ ≤ K) (hMN : cfgM T T�
   have hker : (cfgM T T₁).subgroupOf (T ⊔ T₁) ≤ ι₀.ker := by
     intro x hx
     rw [MonoidHom.mem_ker]
-    exact (mk_eq_one_iff_mem (Subgroup.inclusion hXK x)).2
+    exact (StandardType.FrameRoute.FS81.quot_eq_one_iff (Subgroup.inclusion hXK x)).2
       (hMN (Subgroup.mem_subgroupOf.1 hx))
   exact ⟨QuotientGroup.lift _ ι₀ hker, fun x => rfl⟩
 

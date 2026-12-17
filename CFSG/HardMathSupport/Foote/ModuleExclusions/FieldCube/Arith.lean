@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.FieldTheory.Fixed
 
 public section
 

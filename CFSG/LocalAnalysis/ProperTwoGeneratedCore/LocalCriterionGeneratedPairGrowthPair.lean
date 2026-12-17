@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointOddCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeneratedPairGrowthInvolutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -11,28 +12,6 @@ open CFSG.ShultStronglyClosedTI
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 
 variable {G : Type*} [Group G]
-
-theorem generatedPairGrowth_normalizer_le_characteristic_image
-    (E : Subgroup G) (D : Subgroup E) (hD : D.Characteristic) :
-    Subgroup.normalizer (E : Set G) ≤ Subgroup.normalizer (D.map E.subtype : Set G) := by
-  have hconj : ∀ {g : G}, g ∈ Subgroup.normalizer (E : Set G) →
-      ∀ {x : G}, x ∈ D.map E.subtype → g * x * g⁻¹ ∈ D.map E.subtype := by
-    intro g hg x hx
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    let n : Subgroup.normalizer (E : Set G) := ⟨g, hg⟩
-    let f := Subgroup.normalizerMonoidHom E n
-    have hmem : f a ∈ D := by
-      change a ∈ D.comap f.toMonoidHom
-      rw [hD.fixed f]
-      exact ha
-    exact Subgroup.mem_map.mpr ⟨f a, hmem,
-      Subgroup.normalizerMonoidHom_apply_apply_coe E n a⟩
-  intro g hg
-  apply Subgroup.mem_normalizer_iff.mpr
-  intro x
-  refine ⟨hconj hg, fun hx => ?_⟩
-  have hi := hconj ((Subgroup.normalizer (E : Set G)).inv_mem hg) hx
-  simpa only [inv_inv, mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using hi
 
 theorem generatedPairGrowth_triple_odd_core_eq_intersection [Finite G]
     {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z)
@@ -50,7 +29,7 @@ theorem generatedPairGrowth_triple_odd_core_eq_intersection [Finite G]
   have hBN : B ≤ Subgroup.normalizer (J : Set G) := by
     change B ≤ Subgroup.normalizer ((CFSG.oddCore B).map B.subtype : Set G)
     exact Subgroup.le_normalizer.trans
-      (generatedPairGrowth_normalizer_le_characteristic_image B (CFSG.oddCore B)
+      (normalizer_le_normalizer_characteristic_map B (CFSG.oddCore B)
         (CFSG.ComponentClassification.OddCore.characteristic B))
   have hnormal : (J.subgroupOf E).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (hEB.trans hBN)
@@ -73,7 +52,7 @@ theorem generatedPairGrowth_flip_normalizes_pair_odd_core [Finite G]
   have hcore := pair_group_oddCore_eq h.distinguished_order hbeta ht
   have htK : t ∈ pairFlipGroup H beta t := by
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
-  have hnorm := (generatedPairGrowth_normalizer_le_characteristic_image
+  have hnorm := (normalizer_le_normalizer_characteristic_map
     (pairFlipGroup H beta t) (CFSG.oddCore (pairFlipGroup H beta t))
     (CFSG.ComponentClassification.OddCore.characteristic _))
       (Subgroup.le_normalizer htK)

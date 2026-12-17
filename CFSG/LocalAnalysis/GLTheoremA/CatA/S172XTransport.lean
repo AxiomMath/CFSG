@@ -184,7 +184,7 @@ end S172Model
 theorem glaPLayer_eq_bot_of_isSolvable {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {X : Subgroup G} [Group.IsSolvable ↥X] : GLAPLayer p X = ⊥ := by
   have h := Y10F.glaPLayer_map hp X.subtype_injective (⊤ : Subgroup ↥X)
-  rw [CFSG.LocalAnalysis.GLTheoremA.I142N.map_subtype_top,
+  rw [map_top_subtype_eq,
     CFSG.LocalAnalysis.GLTheoremB.glaPLayer_top_eq_bot_of_isSolvable p, Subgroup.map_bot] at h
   exact h
 

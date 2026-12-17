@@ -21,7 +21,6 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
 
 public section
 
@@ -120,7 +119,7 @@ theorem mem_pCore_of_mem_solvableRadical (hS : Setup G D)
   have hc : Commute (mk uK) (mk vK) :=
     ((commute_iff_eq _ _).mpr (Subtype.ext htri.2.2.2.2.1.eq)).map mk
   have hOodd : Odd (Nat.card (CFSG.oddCore (localGroup D z ⧸ CFSG.pCore 2 (localGroup D z)))) :=
-    CFSG.ABGLocalTools.odd_card_oddCore
+    GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hOu := le_centralizer_of_mul_mul hSH hOodd hub hvb hbb huv hc
     (hSH.oddT.mul_self_eq_one hub) (hSH.oddT.mul_self_eq_one hvb) (hSH.oddT.ne_one hub)
     (hSH.oddT.ne_one hvb) (Subgroup.one_mem _) (mul_one 1) hbuv

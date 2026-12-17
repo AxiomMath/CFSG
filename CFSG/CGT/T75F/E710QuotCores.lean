@@ -60,7 +60,7 @@ theorem center_quot_eq_bot : Subgroup.center (X ⧸ Subgroup.center X) = ⊥ := 
   let f : ↥(D ∩ (M : Set X) : Set X) → ↥(D ∩ (M : Set X) : Set X) := fun β =>
     ⟨z * β * z⁻¹, (hstep β β.2.1).1, (hstep β β.2.1).2.1 β.2.2⟩
   have hf : ∀ β, f (f β) = β := fun β => Subtype.ext (hstep β β.2.1).2.2
-  obtain ⟨⟨β₀, hβ₀⟩, hfix⟩ := exists_fixed_of_involutive f hf h.odd_card_delta
+  obtain ⟨⟨β₀, hβ₀⟩, hfix⟩ := ComponentClassification.AschbacherStrongEmbedding.exists_fixed_of_involutive_odd_card f hf h.odd_card_delta
   have hfix' : z * β₀ * z⁻¹ = β₀ := congrArg Subtype.val hfix
   exact h.commute_D_of_fixed hzh hβ₀.1 hfix'
 

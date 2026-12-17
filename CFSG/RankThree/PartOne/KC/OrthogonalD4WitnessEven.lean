@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.SteinbergR3ECAEvenD4Centralizer
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessTransport
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEvenHerm
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem even_D4_minus_four_fixed_component_point_family_witness (G : Type) [Grou
       rw [hv, hermFourForm_hermI] at h1
       exact h1.symm
     have huv : polar (coordinateQuadPlus 4 K) (u : Fin (2 * 4) → K) (v : Fin (2 * 4) → K) = 0 := by
-      have h1 := polar_map_isometry ψ hψ u v
+      have h1 := polar_iso ψ hψ u v
       rw [hu, hv, polar_hermU_hermI] at h1
       rw [← polar_comp_subtype (Q := coordinateQuadPlus 4 K) (matrixFixedSpace x.val) u v]
       exact h1.symm
@@ -117,10 +118,10 @@ theorem even_D4_minus_four_fixed_component_point_family_witness (G : Type) [Grou
       intro r
       have e1 : polar (hermFourForm D) (ψ r) (hermU D) =
           polar (coordinateQuadPlus 4 K) (r : Fin (2 * 4) → K) (u : Fin (2 * 4) → K) := by
-        rw [← hu, polar_map_isometry ψ hψ, polar_comp_subtype]
+        rw [← hu, polar_iso ψ hψ, polar_comp_subtype]
       have e2 : polar (hermFourForm D) (ψ r) (hermI D) =
           polar (coordinateQuadPlus 4 K) (r : Fin (2 * 4) → K) (v : Fin (2 * 4) → K) := by
-        rw [← hv, polar_map_isometry ψ hψ, polar_comp_subtype]
+        rw [← hv, polar_iso ψ hψ, polar_comp_subtype]
       have h1 : ρ (hermSwap D) r = r +
           polar (coordinateQuadPlus 4 K) (r : Fin (2 * 4) → K) (u : Fin (2 * 4) → K) • u +
           polar (coordinateQuadPlus 4 K) (r : Fin (2 * 4) → K) (v : Fin (2 * 4) → K) • v := by

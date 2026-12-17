@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1514
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -96,7 +98,7 @@ theorem inf_centralizer_le_pCoreOf (hhat : ¬ IsHatA6 L) :
   obtain ⟨x, hx, rfl⟩ := S.centralizer_le_o2Z hy
   rw [SetLike.mem_coe, Subgroup.mem_comap, S.center_Q_eq_bot hhat, Subgroup.mem_bot,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-  exact (mem_pCore_iff x).1 hx
+  exact (szN4_mem_pCore_iff x).1 hx
 
 @[expose] noncomputable def L1K4 : Subgroup G :=
   ((K4sub.comap S.frame.ρ).map (Subgroup.normalizer (V : Set G)).subtype) ⊓ S.L1
@@ -128,7 +130,7 @@ theorem isPGroup_L1K4 (hhat : ¬ IsHatA6 L) : IsPGroup 2 S.L1K4 := by
   rw [pow_succ', pow_mul, ← hk', sq]
 
 theorem L1_le_normalizer_L1K4 : S.L1 ≤ Subgroup.normalizer (S.L1K4 : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun l hl x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun l hl x hx => ?_
   obtain ⟨hxN, hK, hL⟩ := S.mem_L1K4.1 hx
   have hlN : l ∈ Subgroup.normalizer (V : Set G) := S.frame.L_le (S.L1_le_L hl)
   obtain ⟨h4, h5, hs⟩ := S.rho_L1 (g := ⟨l, hlN⟩) hl

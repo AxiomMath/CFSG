@@ -108,7 +108,7 @@ private theorem s23_39_exists_s (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D C
   let z₀ : G := zsub.1
   have hz₀Z : z₀ ∈ D.Z := zsub.2
   have hz₀1 : z₀ ≠ 1 := fun h => hzsub1 (Subtype.ext h)
-  have hz₀V : z₀ ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hz₀Z
+  have hz₀V : z₀ ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hz₀Z
   let z : Vtil ⊥ c.V hV := mkTil ⊥ c.V hV (IntMod.mk hV ⟨z₀, hz₀V⟩)
   have hz1 : z ≠ 1 := by
     intro hz
@@ -143,19 +143,19 @@ private theorem actTil_fixes_mkTil (D : Data G) (Ch : Choice2011 G) (_h4 : S23_4
     {l z : G} (hlT : l ∈ D.T) (hstab : l ∈ stabTil ⊥ c.V)
     (hzZ : z ∈ D.Z) :
     actTil ⊥ c.V hV ⟨l, hstab⟩
-        (mkTil ⊥ c.V hV (IntMod.mk hV ⟨z, uc22p22v_le_conjClosure c.N D.Z hzZ⟩)) =
-      mkTil ⊥ c.V hV (IntMod.mk hV ⟨z, uc22p22v_le_conjClosure c.N D.Z hzZ⟩) := by
+        (mkTil ⊥ c.V hV (IntMod.mk hV ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ⟩)) =
+      mkTil ⊥ c.V hV (IntMod.mk hV ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ⟩) := by
   rw [actTil_mk]
   have hcomm : z * l = l * z :=
     Subgroup.mem_centralizer_iff.mp (uc22main1_T_le_centralizer D hlT) z hzZ
   have hval : (actStab ⊥ c.V hV ⟨l, hstab⟩
-      (IntMod.mk hV ⟨z, uc22p22v_le_conjClosure c.N D.Z hzZ⟩)).val = z := by
+      (IntMod.mk hV ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ⟩)).val = z := by
     rw [actStab_apply_val]
     calc l * z * l⁻¹ = z * l * l⁻¹ := by rw [hcomm]
       _ = z := by group
   have hEq : actStab ⊥ c.V hV ⟨l, hstab⟩
-      (IntMod.mk hV ⟨z, uc22p22v_le_conjClosure c.N D.Z hzZ⟩) =
-      IntMod.mk hV ⟨z, uc22p22v_le_conjClosure c.N D.Z hzZ⟩ := IntMod.val_injective hval
+      (IntMod.mk hV ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ⟩) =
+      IntMod.mk hV ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ⟩ := IntMod.val_injective hval
   rw [hEq]
 
 private theorem fixed_point_mem_image (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
@@ -166,14 +166,14 @@ private theorem fixed_point_mem_image (D : Data G) (Ch : Choice2011 G) (h4 : S23
     (hsH : s ∈ barSub ⊥ c.V hV c.L) (hs1 : s ≠ 1)
     {z : Vtil ⊥ c.V hV} (hz1 : z ≠ 1) (hsz : s z = z)
     (hfixZ : ∀ w : D.Z,
-      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)) =
-        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)) :
+      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)) =
+        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)) :
     ∀ u : Vtil ⊥ c.V hV, s u = u →
       ∃ w : D.Z, u = mkTil ⊥ c.V hV
-        (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩) := by
+        (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩) := by
   classical
   let toTil : D.Z → Vtil ⊥ c.V hV := fun w =>
-    mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)
+    mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)
   let g : D.Z → {u : Vtil ⊥ c.V hV // s u = u} := fun w => ⟨toTil w, hfixZ w⟩
   have hginj : Function.Injective g := by
     intro w1 w2 h
@@ -181,8 +181,8 @@ private theorem fixed_point_mem_image (D : Data G) (Ch : Choice2011 G) (h4 : S23
     have hval : toTil w1 = toTil w2 := congrArg Subtype.val h
     have hmem : w1.1 * (w2.1)⁻¹ ∈ (⊥ : Subgroup G) := by
       refine (mkTil_eq_iff ⊥ c.V hV (IntMod.mk hV ⟨w1.1,
-        uc22p22v_le_conjClosure c.N D.Z w1.2⟩) (IntMod.mk hV ⟨w2.1,
-        uc22p22v_le_conjClosure c.N D.Z w2.2⟩)).mp ?_
+        InS3.Campbell340.le_conjClosure_self c.N D.Z w1.2⟩) (IntMod.mk hV ⟨w2.1,
+        InS3.Campbell340.le_conjClosure_self c.N D.Z w2.2⟩)).mp ?_
       simpa [toTil] using hval
     exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp hmem)
   have hcardZ : Nat.card D.Z = 2 ^ CFSG.Open.pRank 2 D.Z :=
@@ -216,14 +216,14 @@ theorem commutator_mem_Z_of_mem_T (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D
   have hstabT : D.T ≤ stabTil ⊥ c.V := le_stabTil hTnorm (by rw [hbotnorm]; exact le_top)
   have hs_eq : s = actTil ⊥ c.V hV ⟨l, hstabL hlL⟩ := hs_eq_all (hstabL hlL)
   have hfixZ : ∀ w : D.Z,
-      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)) =
-        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩) := by
+      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)) =
+        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩) := by
     intro w
     rw [hs_eq]
     exact actTil_fixes_mkTil D Ch h4 h1930 c hlT (hstabL hlL) w.2
   have hsurj : ∀ u : Vtil ⊥ c.V hV, s u = u →
       ∃ w : D.Z, u = mkTil ⊥ c.V hV
-        (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩) :=
+        (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩) :=
     fixed_point_mem_image D Ch h4 h23 h1930 c hnat hsH hs1 hz1 hsz hfixZ
   let f : MulAut (Vtil ⊥ c.V hV) := actTil ⊥ c.V hV ⟨t, hstabT ht⟩
   have htL : t * l * t⁻¹ ∈ c.L :=
@@ -272,7 +272,7 @@ theorem commutator_mem_Z_of_mem_T (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D
   have hEqG : t * v * t⁻¹ * v⁻¹ = w.1 := by
     have hmem : (t * v * t⁻¹ * v⁻¹) * (w.1)⁻¹ ∈ (⊥ : Subgroup G) := by
       refine (mkTil_eq_iff ⊥ c.V hV (IntMod.mk hV ⟨t * v * t⁻¹ * v⁻¹, hcommV⟩)
-        (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)).mp ?_
+        (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)).mp ?_
       simpa using hw
     exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp hmem)
   rw [hEqG]
@@ -321,9 +321,9 @@ private theorem V_le_pCoreOf_M (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch
   have hQnorm : D.M ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M
   have hD'norm : D.M ≤ Subgroup.normalizer (D' : Set G) := by
-    refine le_normalizer_inf ?_ ?_
+    refine section13_le_normalizer_inf ?_ ?_
     · exact le_normalizer_centralizerMod hZM Subgroup.le_normalizer hQnorm
-    · exact hZM.trans (normalizer_le_normalizer_centralizer D.Z)
+    · exact hZM.trans (normalizer_le_centralizer_normalizer D.Z)
   have hD'leQ : D' ≤ Q :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hD'leM hD'norm hD'2
   have hVleD' : c.V ≤ D' := by
@@ -335,7 +335,7 @@ private theorem V_le_pCoreOf_M (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch
 theorem E_le_pCoreOf_M_of_s23_23 (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
     (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch) :
     c.E ≤ CFSG.Open.pCoreOf 2 D.M := by
-  exact uc22p22v_conjClosure_le (N := D.M) (E := c.V) (F := CFSG.Open.pCoreOf 2 D.M)
+  exact uc22p22v_conjClosure_le (M := D.M) (K := c.V) (W := CFSG.Open.pCoreOf 2 D.M)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     (V_le_pCoreOf_M D Ch h4 h23 h1930 c)
 
@@ -350,8 +350,8 @@ private theorem E_le_centralizerMod_Q (D : Data G) (Ch : Choice2011 G) (h4 : S23
       (centralizerMod D.Z D.M (CFSG.Open.pCoreOf 2 D.M) : Set G) :=
     le_normalizer_centralizerMod hZM Subgroup.le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
-  exact uc22p22v_conjClosure_le (N := D.M) (E := c.V)
-    (F := centralizerMod D.Z D.M (CFSG.Open.pCoreOf 2 D.M))
+  exact uc22p22v_conjClosure_le (M := D.M) (K := c.V)
+    (W := centralizerMod D.Z D.M (CFSG.Open.pCoreOf 2 D.M))
     hMnormC (V_le_centralizerMod_Q D Ch h4 h23 h1930 c)
 
 theorem commutator_E_pCoreOf_le_Z (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
@@ -410,7 +410,7 @@ private theorem centModE_clause4 (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D 
   have hCSleCentV : C ⊔ S ≤ centralizerMod D.Z D.M c.V := by
     apply sup_le
     · exact centralizerMod_anti_right (V₁ := D.Z) (X := D.M) (U := c.V) (U' := c.E)
-        (uc22p22v_le_conjClosure D.M c.V)
+        (InS3.Campbell340.le_conjClosure_self D.M c.V)
     · intro s hs
       have hsT : s ∈ D.T := (Subgroup.mem_inf.mp hs).1
       have hsY : s ∈ Y := (Subgroup.mem_inf.mp hs).2
@@ -420,8 +420,8 @@ private theorem centModE_clause4 (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D 
       exact commutator_mem_Z_of_mem_T D Ch h4 h23 h1930 c hsT hv
   have hYleCentV : Y ≤ centralizerMod D.Z D.M c.V := hYleCS.trans hCSleCentV
   have hE_le_CmodY : c.E ≤ centralizerMod D.Z D.M Y := by
-    refine uc22p22v_conjClosure_le (N := D.M) (E := c.V)
-      (F := centralizerMod D.Z D.M Y) ?_ ?_
+    refine uc22p22v_conjClosure_le (M := D.M) (K := c.V)
+      (W := centralizerMod D.Z D.M Y) ?_ ?_
     · refine le_normalizer_centralizerMod hZM Subgroup.le_normalizer ?_
       exact hMY
     · intro v hv
@@ -530,11 +530,11 @@ private theorem barSub_T_le_barSub_L_of_data (D : Data G) (Ch : Choice2011 G)
     (_hlT : l ∈ D.T) (_hlL : l ∈ c.L)
     (_hs_eq : ∀ hstab : l ∈ stabTil ⊥ c.V, s = actTil ⊥ c.V hV ⟨l, hstab⟩)
     (hfixZ : ∀ w : D.Z,
-      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)) =
-        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩))
+      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)) =
+        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩))
     (hsurj : ∀ u : Vtil ⊥ c.V hV, s u = u →
       ∃ w : D.Z, u = mkTil ⊥ c.V hV
-        (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)) :
+        (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)) :
     barSub ⊥ c.V hV D.T ≤ barSub ⊥ c.V hV c.L := by
   classical
   obtain ⟨hstabL, -⟩ := stabTil_T_and_L D Ch h4 h1930 c
@@ -574,7 +574,7 @@ private theorem barSub_T_le_barSub_L_of_data (D : Data G) (Ch : Choice2011 G)
       have h := hfixZ ⟨(g : G) * x.val * (g : G)⁻¹ * x.val⁻¹, hzZ⟩
       rwa [show IntMod.mk hV ⟨(g : G) * x.val * (g : G)⁻¹ * x.val⁻¹, hcommV⟩ =
           IntMod.mk hV ⟨(g : G) * x.val * (g : G)⁻¹ * x.val⁻¹,
-            uc22p22v_le_conjClosure c.N D.Z hzZ⟩ from Subtype.ext rfl] at h
+            InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ⟩ from Subtype.ext rfl] at h
     change s (actTil ⊥ c.V hV g
         (mkTil ⊥ c.V hV (IntMod.mk hV ⟨x.val, x.val_mem⟩)) *
       (mkTil ⊥ c.V hV (IntMod.mk hV ⟨x.val, x.val_mem⟩))⁻¹) =
@@ -697,7 +697,7 @@ private theorem card_barSub_T_inf_L (D : Data G) (Ch : Choice2011 G)
     Nat.factorization_eq_zero_of_not_dvd hOdd
   have hfac : Nat.factorization (Nat.card (barSub ⊥ c.V hV c.L)) 2 =
       CFSG.Open.pRank 2 D.Z := by
-    rw [hcardH, Nat.factorization_mul hKne hOddne, Finsupp.add_apply, hfacK, hfacOdd,
+    rw [hcardH, Nat.factorization_mul hKne hOddne, add_apply, hfacK, hfacOdd,
       add_zero]
   have hcardS : Nat.card S = 2 ^ CFSG.Open.pRank 2 D.Z := by
     rw [Sylow.card_eq_multiplicity S, hfac]
@@ -719,14 +719,14 @@ private theorem s23_39_B_data (D : Data G) (Ch : Choice2011 G)
   obtain ⟨hstabL, -⟩ := stabTil_T_and_L D Ch h4 h1930 c
   have hs_eq : s = actTil ⊥ c.V hV ⟨l, hstabL hlL⟩ := hs_eq_all (hstabL hlL)
   have hfixZ : ∀ w : D.Z,
-      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩)) =
-        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩) := by
+      s (mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩)) =
+        mkTil ⊥ c.V hV (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩) := by
     intro w
     rw [hs_eq]
     exact actTil_fixes_mkTil D Ch h4 h1930 c hlT (hstabL hlL) w.2
   have hsurj : ∀ u : Vtil ⊥ c.V hV, s u = u →
       ∃ w : D.Z, u = mkTil ⊥ c.V hV
-        (IntMod.mk hV ⟨w.1, uc22p22v_le_conjClosure c.N D.Z w.2⟩) :=
+        (IntMod.mk hV ⟨w.1, InS3.Campbell340.le_conjClosure_self c.N D.Z w.2⟩) :=
     fixed_point_mem_image D Ch h4 h23 h1930 c hnat hsH hs1 hz1 hsz hfixZ
   have hle : barSub ⊥ c.V hV D.T ≤ barSub ⊥ c.V hV c.L :=
     barSub_T_le_barSub_L_of_data D Ch h4 h23 h1930 c hnat hsH hs1 hz1 hsz hlT hlL

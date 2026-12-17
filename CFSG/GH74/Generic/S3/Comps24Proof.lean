@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S3.Comps24
 public import CFSG.GH74.Generic.S3.Rank5Inv
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -90,7 +92,7 @@ theorem b_S3_comps24_of_cover (hcov : B_L3_cover) : B_S3_comps24 := by
   have hzc2 : ∀ a ∈ J₂, a * v = v * a := fun a ha => (hP₂.commute a ha).2
   obtain ⟨e0⟩ := hP₀.iso
   obtain ⟨e2⟩ := hP₂.iso
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_pow C.prime.1 C.prime.2.1 hF
+  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card C.prime.1 C.prime.2.1 hF
   have hind : ∀ a ∈ J₀, ∀ b ∈ J₂, x ≠ a * b := by
     intro a ha b hb hab
     rcases mem_center_pair_of_commute hF2 e0 e2 hcomm hz0 hz2 hv1 hv2 hzc0 hzc2 hx0 hx2 ha hb

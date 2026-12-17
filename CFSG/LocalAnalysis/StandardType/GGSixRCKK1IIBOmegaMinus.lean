@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote47P3Gen
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitE8Generation
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGWBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -29,18 +30,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.Universal.
   CFSG.LieType.RootSystem CFSG.LieType.Steinberg CFSG.LieType.HighestRoot
   CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.Open
 open scoped commutatorElement
-
-private theorem rckp3_ht_le {m : ℕ} (hm : 1 ≤ m) {γ : Fin m → ℤ}
-    (hγ : γ ∈ roots (isFiniteType_cartanB m) ∅) : ht γ ≤ 2 * (m : ℤ) - 1 := by
-  rw [rootsB_eq] at hγ
-  rcases hγ with ⟨i, j, s, t, hij, hs, ht', h⟩ | ⟨i, s, hs, h⟩
-  · rw [ht_of_toStdB_eq_add m h]
-    rcases hs with rfl | rfl <;> rcases ht' with rfl | rfl <;>
-      · have hi := i.isLt
-        have hj := j.isLt
-        omega
-  · rw [ht_of_toStdB_eq_single m h]
-    rcases hs with rfl | rfl <;> · have hi := i.isLt; omega
 
 private theorem rckp3_rootForm_pos {K : Type*} [Group K] {D : UniversalRootDatum K}
     (hdiv : D.divisible = ∅) {r γ δ : Fin D.rank → ℤ} (hr : IsHighestRoot D r)
@@ -160,7 +149,7 @@ private theorem rckp3_pair_of_eq {F : Type} [Field F] [Finite F] [CharP F 2]
   have hrmax : ht r = 2 * (((Spin.Twisted.minusDatum n hirr).rank : ℕ) : ℤ) - 1 := by
     have h1 : ht β ≤ ht r := hr.height_le β hβmem
     have h2 : ht r ≤ 2 * ((n - 1 : ℕ) : ℤ) - 1 :=
-      rckp3_ht_le (m := n - 1) (by omega) (by
+      LieKnownR2.POmega.Cores.com_ht_le (m := n - 1) (by omega) (by
         have h := hr.mem_roots
         rwa [Spin.Twisted.minusDatum_roots] at h)
     omega
@@ -168,7 +157,7 @@ private theorem rckp3_pair_of_eq {F : Type} [Field F] [Finite F] [CharP F 2]
     apply huniq β hβmem
     intro ε hε
     have hb : ht ε ≤ 2 * ((n - 1 : ℕ) : ℤ) - 1 :=
-      rckp3_ht_le (m := n - 1) (by omega) (by
+      LieKnownR2.POmega.Cores.com_ht_le (m := n - 1) (by omega) (by
         have h := hε
         rwa [Spin.Twisted.minusDatum_roots] at h)
     rw [hβht]
@@ -345,14 +334,14 @@ private theorem rckp3_pair_of_eq {F : Type} [Field F] [Finite F] [CharP F 2]
     intro v hv hv1
     have hcommV : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers y, a * b = b * a := by
       intro a ha b hb
-      rcases CFSG.GH74.GLS.C3.Layer1.P89.mem_zpowers_of_sq hx2' ha with rfl | rfl <;>
-        rcases CFSG.GH74.GLS.C3.Layer1.P89.mem_zpowers_of_sq hy2' hb with rfl | rfl <;>
+      rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hx2' ha with rfl | rfl <;>
+        rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy2' hb with rfl | rfl <;>
         simp [hcommxy]
     obtain ⟨u, hu, w, hw, rfl⟩ :=
-      (CFSG.CGT.Foote81L6.mem_sup_iff_of_le_normalizer
-        (CFSG.CGT.Foote81L6.le_normalizer_of_comm hcommV)).1 hv
-    rcases CFSG.GH74.GLS.C3.Layer1.P89.mem_zpowers_of_sq hx2' hu with rfl | rfl <;>
-      rcases CFSG.GH74.GLS.C3.Layer1.P89.mem_zpowers_of_sq hy2' hw with rfl | rfl
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+        (le_normalizer_of_elementwise_commute hcommV)).1 hv
+    rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hx2' hu with rfl | rfl <;>
+      rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy2' hw with rfl | rfl
     · exact absurd (by simp) hv1
     · exact ⟨nn, by rw [one_mul]; exact hn_conj.symm⟩
     · exact ⟨1, by simp⟩

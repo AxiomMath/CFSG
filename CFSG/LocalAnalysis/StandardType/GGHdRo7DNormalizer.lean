@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPerm
 import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ExtensionPCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -11,23 +14,6 @@ namespace CFSG.StandardType.HdRo7D
 open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7DNormAux_sq_pm (a : ZMod 3) (h : a = 1 ∨ a = -1) : a * a = 1 := by
-  rcases h with h | h <;> rw [h] <;> decide
-
-private lemma hdRo7DNormAux_char3 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V) :
-    -x - x = x := by
-  have h : (-1 : ZMod 3) + (-1 : ZMod 3) = 1 := by decide
-  calc -x - x = (-1 : ZMod 3) • x + (-1 : ZMod 3) • x := by rw [sub_eq_add_neg, neg_one_smul]
-    _ = ((-1 : ZMod 3) + (-1 : ZMod 3)) • x := by rw [add_smul]
-    _ = (1 : ZMod 3) • x := by rw [h]
-    _ = x := by rw [one_smul]
-
-private lemma hdRo7DNormAux_coord_smul_basis {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {n : ℕ} (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) (k i : Fin (n + 1)) (c : ZMod 3) :
-    b.coord k (c • b i) = c * (if i = k then 1 else 0) := by
-  rw [map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
-    smul_eq_mul]
 
 private lemma hdRo7DNormAux_prod_sign {n : ℕ} (F : Finset (Fin (n + 1))) :
     ∏ i : Fin (n + 1), (if i ∈ F then (-1 : ZMod 3) else 1) = (-1) ^ F.card := by
@@ -70,7 +56,7 @@ private noncomputable def hdRo7DNormAux_P {V : Type} [AddCommGroup V] [Module (Z
       change s.symm (b j) = c (σ.symm j) • b (σ.symm j)
       rw [LinearEquiv.symm_apply_eq]
       calc b j = (c (σ.symm j) * c (σ.symm j)) • b j := by
-              rw [hdRo7DNormAux_sq_pm (c (σ.symm j)) (hc (σ.symm j)), one_smul]
+              rw [c2sp_sq_pm (c (σ.symm j)) (hc (σ.symm j)), one_smul]
         _ = c (σ.symm j) • (c (σ.symm j) • b (σ (σ.symm j))) := by
               rw [← mul_smul, Equiv.apply_symm_apply σ j]
         _ = c (σ.symm j) • s (b (σ.symm j)) := by rw [hs]
@@ -114,7 +100,7 @@ private lemma hdRo7DNormAux_unique {V : Type} [AddCommGroup V] [Module (ZMod 3) 
     have heq : hdRo7DNormAux_sign b s i • b (hdRo7DNormAux_sigma b s i) = c i • b (σ i) := by
       rw [← hdRo7DNormAux_sigma_spec b s i, h i]
     have hcoord := congrArg (fun v => b.coord (hdRo7DNormAux_sigma b s i) v) heq
-    rw [hdRo7DNormAux_coord_smul_basis, hdRo7DNormAux_coord_smul_basis] at hcoord
+    rw [hdRo7CNormAux_coord_smul_basis, hdRo7CNormAux_coord_smul_basis] at hcoord
     rw [ite_eq_left rfl, mul_one] at hcoord
     by_cases hsi : σ i = hdRo7DNormAux_sigma b s i
     · rw [ite_eq_left hsi, mul_one] at hcoord
@@ -207,7 +193,7 @@ private lemma hdRo7DNormAux_D_sq {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       _ = hdRo7DNormAux_sign b s i • s.1 (b i) := by rw [map_smul]
       _ = hdRo7DNormAux_sign b s i • (hdRo7DNormAux_sign b s i • b i) := by rw [h2]
       _ = b i := by
-            rw [← mul_smul, hdRo7DNormAux_sq_pm _ (hdRo7DNormAux_sign_pm b s i), one_smul]
+            rw [← mul_smul, c2sp_sq_pm _ (hdRo7DNormAux_sign_pm b s i), one_smul]
   have hmap : (s.1 : V →ₗ[ZMod 3] V) * (s.1 : V →ₗ[ZMod 3] V) = 1 := by
     apply b.ext
     intro i
@@ -445,7 +431,7 @@ private lemma hdRo7DNormAux_double_range {V : Type} [AddCommGroup V] [Module (ZM
       LinearEquiv.coe_toLinearMap, hdRo7DNormAux_double_apply b hjk i]
     by_cases hi : i ∈ ({j, k} : Finset (Fin (n + 1)))
     · rw [ite_eq_left hi, ite_eq_left hi, neg_one_smul, one_smul]
-      exact hdRo7DNormAux_char3 (b i)
+      exact sec5c3q_neg_sub_self (b i)
     · rw [ite_eq_right hi, ite_eq_right hi]
       simp
   rw [hT, Module.Basis.constr_range]
@@ -617,9 +603,9 @@ private lemma hdRo7DNormAux_coord_diag {V : Type} [AddCommGroup V] [Module (ZMod
     simp only [Module.Basis.coord_apply]
   rw [h, map_sum]
   rw [Finset.sum_eq_single m]
-  · rw [hdRo7DNormAux_coord_smul_basis, ite_eq_left rfl, mul_one, mul_comm]
+  · rw [hdRo7CNormAux_coord_smul_basis, ite_eq_left rfl, mul_one, mul_comm]
   · intro i _ him
-    rw [hdRo7DNormAux_coord_smul_basis, ite_eq_right him, mul_zero]
+    rw [hdRo7CNormAux_coord_smul_basis, ite_eq_right him, mul_zero]
   · intro hm
     exact absurd (Finset.mem_univ m) hm
 
@@ -882,7 +868,7 @@ theorem d_normalizer_holds : DNormalizerLeaf := by
     have h4 := congrArg (fun v => b.coord j.succ v) h3
     rw [show b.coord j.succ (b j.succ) = 1 from by
       simp,
-      hdRo7DNormAux_coord_smul_basis] at h4
+      hdRo7CNormAux_coord_smul_basis] at h4
     rw [ite_eq_right (fun hh => hne (Fin.succ_injective n hh).symm), mul_zero] at h4
     exact one_ne_zero h4
   let τe : Equiv.Perm (Fin n) := Equiv.ofBijective τ ⟨hτinj, Finite.surjective_of_injective hτinj⟩

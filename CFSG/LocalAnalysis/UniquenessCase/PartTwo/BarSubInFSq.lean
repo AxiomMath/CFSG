@@ -80,7 +80,7 @@ theorem inFSq_one_barSub_of_bar2_perm_three {D : Data G} {V₀ V : Subgroup G}
   by_cases hKp : IsPGroup 2 θ.ker
   · have hKbot : θ.ker = ⊥ := by
       have hle := CFSG.LieType.BorelTits.le_pCore 2 (MonoidHom.normal_ker θ) hKp
-      rw [pCore_two_bar2_eq_bot H] at hle
+      rw [s13_pCore_bar_eq_bot H] at hle
       exact bot_unique hle
     let eθ : Bar2 H ≃* Bar2 (barSub V₀ V hV' H) :=
       MulEquiv.ofBijective θ ⟨(MonoidHom.ker_eq_bot_iff θ).mp hKbot, hθ⟩
@@ -105,7 +105,7 @@ theorem inFSq_one_barSub_of_bar2_perm_three {D : Data G} {V₀ V : Subgroup G}
       have htop : CFSG.pCore 2 (Bar2 (barSub V₀ V hV' H)) = ⊤ :=
         le_antisymm le_top (CFSG.LieType.BorelTits.le_pCore 2 inferInstance
           (hQp.to_subgroup ⊤))
-      have hbot := pCore_two_bar2_eq_bot (barSub V₀ V hV' H)
+      have hbot := s13_pCore_bar_eq_bot (barSub V₀ V hV' H)
       rw [htop] at hbot
       have hcard1 : Nat.card (Bar2 (barSub V₀ V hV' H)) = 1 := by
         have := congrArg (fun S : Subgroup (Bar2 (barSub V₀ V hV' H)) => Nat.card S) hbot
@@ -172,11 +172,11 @@ theorem nonempty_bar2_barSub_equiv_of_le_sup_T {D : Data G} {V₀ V : Subgroup G
       (QuotientGroup.mk' (CFSG.pCore 2 ↥N)))
     exact (D.sylowM.isPGroup.comap_subtype).map _
   have hgen : J ⊔ S = ⊤ := by
-    have h := PartTwo.s13_barImage_sup (M := N) (A := L) (B := D.T)
+    have h := UC22.u4x_barImage_sup (M := N) (L := L) (K := D.T)
       le_sup_left le_sup_right
     rw [show L ⊔ D.T = N from rfl, PartTwo.s13_barImage_self] at h
     simpa [J, S, UC22.barImage] using h.symm
-  have hO : CFSG.pCore 2 (Bar2 N) = ⊥ := pCore_two_bar2_eq_bot N
+  have hO : CFSG.pCore 2 (Bar2 N) = ⊥ := s13_pCore_bar_eq_bot N
   let CK : Subgroup G := (actTil V₀ V hV').ker.map (stabTil V₀ V).subtype
   have hCKle : CK ≤ stabTil V₀ V := Subgroup.map_subtype_le _
   have hCKsub : CK.subgroupOf (stabTil V₀ V) = (actTil V₀ V hV').ker := by

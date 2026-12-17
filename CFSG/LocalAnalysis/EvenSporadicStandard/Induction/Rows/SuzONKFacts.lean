@@ -61,7 +61,7 @@ theorem on_pinned : Finite (Carrier .ONan) ∧ IsSimpleGroup (Carrier .ONan) ∧
     (∃ a b : Carrier .ONan, a * b ≠ b * a) ∧ Nat.card (Carrier .ONan) = 460815505920 :=
   ⟨(on_simple_data (Y := Carrier .ONan) ⟨MulEquiv.refl _⟩).1,
     (on_simple_data (Y := Carrier .ONan) ⟨MulEquiv.refl _⟩).2.1,
-    (on_simple_data (Y := Carrier .ONan) ⟨MulEquiv.refl _⟩).2.2, CFSG.Sporadic.ON.card_ON⟩
+    (on_simple_data (Y := Carrier .ONan) ⟨MulEquiv.refl _⟩).2.2, CFSG.Sporadic.ON.card_ON_eq⟩
 
 theorem on_kNeL {X Y : Type} [Group X] [Group Y] (hX : IsLS [.ONan] X)
     (hY : IsOddCentralExt ↥onL (Y ⧸ CFSG.oddCore Y)) :

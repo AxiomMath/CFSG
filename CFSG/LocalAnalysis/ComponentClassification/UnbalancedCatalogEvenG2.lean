@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2LongRoot
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -34,6 +35,6 @@ theorem even_G2_odd_core_including_field_two (K : Type) [Field K] [Finite K]
     have h := map_eq_one_of_commutator_eq_top hDperf
       ((QuotientGroup.mk' R).comp (Subgroup.inclusion hDC)) ⟨_, hxD⟩
     rwa [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-  exact not_mem_oddCore_of_orderOf_eq_two hz2 hzR
+  exact Adapters.not_mem_oddCore_of_orderOf_eq_two hz2 hzR
 
 end CFSG.ComponentClassification.UnbalancedCatalog

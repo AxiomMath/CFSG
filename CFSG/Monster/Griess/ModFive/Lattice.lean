@@ -26,7 +26,7 @@ theorem natCast_mem_R5 (n : ℕ) : (n : ℚ) ∈ R5 := natCast_mem _ n
 
 theorem eight_mem_R5 : (8 : ℚ) ∈ R5 := natCast_mem_R5 8
 
-theorem inv_two_mem_R5 : (2 : ℚ)⁻¹ ∈ R5 := dyadic_le_R5 inv_two_mem_dyadic'
+theorem inv_two_mem_R5 : (2 : ℚ)⁻¹ ∈ R5 := dyadic_le_R5 CFSG.Monster.Griess.two_mem_dyadic_inv
 
 theorem inv_four_mem_R5 : (4 : ℚ)⁻¹ ∈ R5 := dyadic_le_R5 inv_four_mem_dyadic
 

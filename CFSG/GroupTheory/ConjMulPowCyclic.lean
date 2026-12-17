@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,28 +38,6 @@ theorem pow_mulAut_conj (y : X) (τ : MulAut X) (k : ℕ) :
       _ = (MulAut.conj (τ ((τ ^ k) y)) * τ) * τ ^ k := by rw [hmul]
       _ = MulAut.conj ((τ * τ ^ k) y) * (τ * τ ^ k) := by
             rw [← mul_assoc, MulAut.mul_apply]
-
-theorem conj_mul_pow_eq_conj_prod_mul_pow (y : X) (τ : MulAut X) (k : ℕ) :
-    (MulAut.conj y * τ) ^ k =
-      MulAut.conj ((List.range k).map fun i => (τ ^ i) y).prod * τ ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, List.range_succ, List.map_append, List.prod_append,
-      List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, pow_succ]
-    calc
-      (MulAut.conj ((List.range k).map fun i => (τ ^ i) y).prod * τ ^ k) *
-          (MulAut.conj y * τ)
-          = MulAut.conj ((List.range k).map fun i => (τ ^ i) y).prod *
-              ((τ ^ k * MulAut.conj y) * τ) := by group
-      _ = MulAut.conj ((List.range k).map fun i => (τ ^ i) y).prod *
-              ((MulAut.conj ((τ ^ k) y) * τ ^ k) * τ) := by rw [pow_mulAut_conj]
-      _ = (MulAut.conj ((List.range k).map fun i => (τ ^ i) y).prod *
-              MulAut.conj ((τ ^ k) y)) * (τ ^ k * τ) := by group
-      _ = MulAut.conj (((List.range k).map fun i => (τ ^ i) y).prod * (τ ^ k) y) *
-              (τ ^ k * τ) := by rw [← map_mul]
-      _ = MulAut.conj (((List.range k).map fun i => (τ ^ i) y).prod * (τ ^ k) y) *
-              τ ^ (k + 1) := by rw [pow_succ]
 
 theorem pow_apply_eq_zpow_of_apply_eq_zpow {P : Subgroup X} {τ : MulAut X} {m : ℤ}
     (hm : ∀ x ∈ P, τ x = x ^ m) :
@@ -198,7 +177,7 @@ theorem pow_eq_one_of_conj_mul_pow_eq [Finite X] {p : ℕ} [Fact p.Prime] (hp2 :
       exact ih _ (hφP _ hs)
   set N := ((List.range p).map fun i => ((φ ^ j) ^ i) y).prod with hNdef
   have h1 : MulAut.conj N * (φ ^ j) ^ p = 1 := by
-    rw [conj_mul_pow_eq_conj_prod_mul_pow] at hj
+    rw [conj_mul_pow_aut] at hj
     exact hj
   have hinner : φ ^ (j * p) ∈ (MulAut.conj : X →* MulAut X).range := by
     rw [pow_mul]

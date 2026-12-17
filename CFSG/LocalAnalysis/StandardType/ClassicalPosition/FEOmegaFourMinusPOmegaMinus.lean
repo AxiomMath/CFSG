@@ -112,6 +112,11 @@ public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Timmesfeld.Bridge.RootSetsSolv
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix5
+import CFSG.Mathlib.Algebra.Algebra.Subalgebra.Matrix
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -120,118 +125,11 @@ namespace CFSG.StandardType.ClassicalPosition
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos
 
-private lemma feomegm_isUnit_det_gram {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F))
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp
-    ((LinearMap.BilinForm.nondegenerate_toMatrix'_iff).mpr hnd))
-
-private lemma feomegm_gram_transpose {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) :
-    Matrix.transpose ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).map (RingHom.id F))
-      = LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  rw [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id]
-  ext i j
-  rw [Matrix.transpose_apply, LinearMap.toMatrix₂'_apply, LinearMap.toMatrix₂'_apply]
-  exact QuadraticMap.polar_comm Q (Pi.single j 1) (Pi.single i 1)
-
-private lemma feomegm_gram_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) {s : GL ι F}
-    (hs : s ∈ (Spin.spinMatrix Q).range) :
-    Matrix.transpose ((s : Matrix ι ι F).map (RingHom.id F)) *
-      LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) * (s : Matrix ι ι F)
-      = LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  obtain ⟨x, rfl⟩ := hs
-  set G := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) with hGdef
-  have hEqB : Matrix.toBilin' G = QuadraticMap.polarBilin Q := by
-    rw [hGdef, show LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)
-      = LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) from rfl]
-    exact Matrix.toBilin'_toMatrix' _
-  have hcomp := Matrix.toBilin'_comp G (Spin.spinMatrix Q x : Matrix ι ι F)
-    (Spin.spinMatrix Q x : Matrix ι ι F)
-  have hEq : Matrix.toBilin' (Matrix.transpose (Spin.spinMatrix Q x : Matrix ι ι F) * G *
-      (Spin.spinMatrix Q x : Matrix ι ι F)) = Matrix.toBilin' G := by
-    rw [← hcomp]
-    refine LinearMap.ext fun v => LinearMap.ext fun w => ?_
-    rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, hEqB,
-      QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply]
-    simp only [Spin.spinMatrix_mulVec]
-    exact Spin.polar_spinAction Q x v w
-  have hmap : ((Spin.spinMatrix Q x : Matrix ι ι F)).map (⇑(RingHom.id F))
-      = (Spin.spinMatrix Q x : Matrix ι ι F) := by
-    rw [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id]
-  rw [hmap]
-  exact (Matrix.toBilin' (R₁ := F)).injective hEq
-
-private lemma feomegm_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ {a b : Matrix ι ι F}, a ∈ Algebra.adjoin F (Units.val '' S) →
-      b ∈ Algebra.adjoin F (Units.val '' S) → a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι F)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι F) * (s' : Matrix ι ι F) = (s' : Matrix ι ι F) * (s : Matrix ι ι F)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  let : IsMulCommutative (Algebra.adjoin F (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin F hcommS
-  intro a b ha hb
-  have h := mul_comm' (⟨a, ha⟩ : Algebra.adjoin F (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin F (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
-private lemma feomegm_mem_block {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (A : Subalgebra F (Matrix ι ι F)) (x e : Matrix ι ι F) :
-    x ∈ (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) ↔ ∃ a ∈ A, a * e = x := by
-  rw [Submodule.mem_map]
-  constructor
-  · rintro ⟨a, ha, hfa⟩
-    exact ⟨a, (Subalgebra.mem_toSubmodule A).mp ha, by rwa [LinearMap.mulRight_apply] at hfa⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨a, (Subalgebra.mem_toSubmodule A).mpr ha, by rw [LinearMap.mulRight_apply]⟩
-
-private lemma feomegm_blockDegree_lt {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (A : Subalgebra F (Matrix ι ι F))
-    (hAcomm : ∀ {a b : Matrix ι ι F}, a ∈ A → b ∈ A → a * b = b * a)
-    {e x : Matrix ι ι F} (hxA : x ∈ A)
-    (hxidem : IsIdempotentElem x) (hxe : x * e = x) (hxne : x ≠ e) :
-    blockDegree A x < blockDegree A e := by
-  have hle : (Subalgebra.toSubmodule A).map (LinearMap.mulRight F x) ≤
-      (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
-    intro y hy
-    rw [feomegm_mem_block] at hy ⊢
-    obtain ⟨a, ha, rfl⟩ := hy
-    exact ⟨a * x, Subalgebra.mul_mem A ha hxA, by rw [Matrix.mul_assoc, hxe]⟩
-  have hne : (Subalgebra.toSubmodule A).map (LinearMap.mulRight F x) ≠
-      (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
-    intro hEq
-    have he_in : e ∈ (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
-      rw [feomegm_mem_block]
-      exact ⟨1, Subalgebra.one_mem A, by rw [Matrix.one_mul]⟩
-    rw [← hEq, feomegm_mem_block] at he_in
-    obtain ⟨a, ha, hae⟩ := he_in
-    have hxe' : e - x = (a - 1) * x := by
-      rw [Matrix.sub_mul, Matrix.one_mul, hae]
-    have hzero : x * (e - x) = 0 := by
-      rw [Matrix.mul_sub, hxe, hxidem.eq, sub_self]
-    have hcommx : x * (a - 1) = (a - 1) * x :=
-      hAcomm hxA (Subalgebra.sub_mem A ha (Subalgebra.one_mem A))
-    have hcalc : x * (e - x) = e - x := by
-      rw [hxe', ← Matrix.mul_assoc, hcommx, Matrix.mul_assoc, hxidem.eq]
-    have hzero' : e - x = 0 := by rw [← hcalc, hzero]
-    exact hxne (sub_eq_zero.mp hzero').symm
-  change Module.finrank F ((Subalgebra.toSubmodule A).map (LinearMap.mulRight F x)) <
-    Module.finrank F ((Subalgebra.toSubmodule A).map (LinearMap.mulRight F e))
-  exact Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hle hne)
-
 private lemma feomegm_blockDegree_pos {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (A : Subalgebra F (Matrix ι ι F)) {e : Matrix ι ι F} (hne : e ≠ 0) :
     0 < blockDegree A e := by
   have he_mem : e ∈ (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
-    rw [feomegm_mem_block]
+    rw [feomeg_mem_block]
     exact ⟨1, Subalgebra.one_mem A, Matrix.one_mul e⟩
   have hntriv : Nontrivial ((Subalgebra.toSubmodule A).map (LinearMap.mulRight F e)) := by
     rw [Submodule.nontrivial_iff_ne_bot]
@@ -259,13 +157,13 @@ private lemma feomegm_isPrimIdemIn (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
   let A := Algebra.adjoin F (Units.val '' S)
   have hnd : (QuadraticMap.polarBilin Q).Nondegenerate :=
     Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr
-  have hG : IsUnit G.det := feomegm_isUnit_det_gram Q hnd
-  have hGh : Matrix.transpose (G.map (RingHom.id F)) = G := feomegm_gram_transpose Q
+  have hG : IsUnit G.det := polarGram_isUnit_det Q hnd
+  have hGh : Matrix.transpose (G.map (RingHom.id F)) = G := ggOmegaBlk_G_transpose Q
   have hSU' : ∀ s ∈ S, Matrix.transpose ((s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F).map (RingHom.id F)) * G *
       (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
             (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) =
-      G := fun s hs => feomegm_gram_isometry Q (hSU s hs)
+      G := fun s hs => sA2_gram_isometry Q (hSU s hs)
   obtain ⟨e, heprim, hee, hcase⟩ :=
     exists_isPrimIdemIn_of_isPrimAdjIdemIn (RingHom.id F) (fun x => rfl) hG hGh hS hSU' hε
   rcases hcase with heq | ⟨hene, -, -⟩
@@ -273,13 +171,13 @@ private lemma feomegm_isPrimIdemIn (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
   · exfalso
     have hAcomm : ∀ {a b : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
         (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}, a ∈ A → b ∈ A → a * b = b * a :=
-      feomegm_adjoin_comm hS
+      o5b_adjoin_comm hS
     have hlt : blockDegree A e < blockDegree A ε :=
-      feomegm_blockDegree_lt A hAcomm heprim.1 heprim.2.1 hee hene
+      sA2_blockDegree_lt A hAcomm heprim.1 heprim.2.1 hee hene
     have hdeg' : blockDegree A ε < 2 := hdeg
     have hpos : 0 < blockDegree A e := by
       have he_mem : e ∈ (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e) := by
-        rw [feomegm_mem_block]
+        rw [feomeg_mem_block]
         exact ⟨1, Subalgebra.one_mem A, Matrix.one_mul e⟩
       have hntriv : Nontrivial ((Subalgebra.toSubmodule A).map (LinearMap.mulRight F e)) := by
         rw [Submodule.nontrivial_iff_ne_bot]
@@ -309,14 +207,14 @@ private lemma feomegm_blockDegree_eq_one (n : ℕ) {F : Type} [Field F] [Finite 
   let A := Algebra.adjoin F (Units.val '' S)
   have hnd : (QuadraticMap.polarBilin Q).Nondegenerate :=
     Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr
-  have hG : IsUnit G.det := feomegm_isUnit_det_gram Q hnd
+  have hG : IsUnit G.det := polarGram_isUnit_det Q hnd
   have hSG : ∀ s ∈ S, Matrix.transpose (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * G *
       (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
             (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) =
       G := fun s hs => by
     simpa only [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id] using
-      feomegm_gram_isometry Q (hSU s hs)
+      sA2_gram_isometry Q (hSU s hs)
   have hadj : formAdj (RingHom.id F) G ε = ε := hε.2.2.2.1
   have hdich := blockDegree_eq_one_or_even_of_formAdj_eq hG hS hodd hSG hprim hadj
   rcases hdich with h1 | heven
@@ -327,13 +225,6 @@ private lemma feomegm_blockDegree_eq_one (n : ℕ) {F : Type} [Field F] [Finite 
     have hpos : 0 < blockDegree A ε := feomegm_blockDegree_pos A hprim.2.2.1
     have hlt : blockDegree A ε < 2 := hdeg
     omega
-
-private lemma feomegm_formAdj_inv_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
-    {G : Matrix ι ι F} (hG : IsUnit G.det) {S : Set (GL ι F)}
-    (hSG : ∀ s ∈ S, Matrix.transpose (s : Matrix ι ι F) * G * (s : Matrix ι ι F) = G)
-    {a : Matrix ι ι F} (ha : a ∈ Algebra.adjoin F (Units.val '' S)) :
-    formAdj (RingHom.id F) G a ∈ Algebra.adjoin F (Units.val '' S) :=
-  Geo.formAdj_mem_adjoin (RingHom.id F) hG (by intro s hs; simpa using hSG s hs) ha
 
 private lemma feomegm_block_trivial (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (_hn : 4 ≤ n)
@@ -357,14 +248,14 @@ private lemma feomegm_block_trivial (n : ℕ) {F : Type} [Field F] [Finite F] [C
   let A := Algebra.adjoin F (Units.val '' S)
   have hnd : (QuadraticMap.polarBilin Q).Nondegenerate :=
     Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr
-  have hG : IsUnit G.det := feomegm_isUnit_det_gram Q hnd
+  have hG : IsUnit G.det := polarGram_isUnit_det Q hnd
   have hSG : ∀ s ∈ S, Matrix.transpose (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * G *
       (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
             (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) =
       G := fun s hs => by
     simpa only [show (⇑(RingHom.id F) : F → F) = id from rfl, Matrix.map_id] using
-      feomegm_gram_isometry Q (hSU s hs)
+      sA2_gram_isometry Q (hSU s hs)
   have hcommP : (Units.val '' S : Set (Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F)).Pairwise Commute := by
     rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
@@ -391,7 +282,7 @@ private lemma feomegm_block_trivial (n : ℕ) {F : Type} [Field F] [Finite F] [C
   let gfun : A → A := fun a =>
     ⟨formAdj (RingHom.id F) G (a : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
         (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F),
-      feomegm_formAdj_inv_mem hG hSG a.2⟩
+      bdp_formAdj_inv_mem hG hSG a.2⟩
   let f : A →ₐ[F] A :=
     { toFun := gfun
       map_one' := Subtype.ext (Geo.formAdj_one (RingHom.id F) hG)
@@ -449,10 +340,11 @@ private lemma feomegm_block_trivial (n : ℕ) {F : Type} [Field F] [Finite F] [C
     change gfun eA = eA
     apply Subtype.ext
     exact hε.2.2.2.1
-  have hH : RingHom.ker π ≤ RingHom.ker (π.comp f) := by
+  have hH : RingHom.ker π.toRingHom ≤ RingHom.ker (π.comp f).toRingHom := by
     intro a ha
     rw [RingHom.mem_ker] at ha ⊢
-    rw [AlgHom.comp_apply]
+    change π a = 0 at ha
+    change π (f a) = 0
     rw [hπker (f a), hπker a] at *
     have hxe : (f a) * eA = f (a * eA) := by rw [map_mul, htau_e]
     have h2 : ((f a : A) : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
@@ -479,14 +371,14 @@ private lemma feomegm_block_trivial (n : ℕ) {F : Type} [Field F] [Finite F] [C
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F), Algebra.subset_adjoin ⟨s, hs, rfl⟩⟩
   let sAinv : A := ⟨formAdj (RingHom.id F) G (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F),
-    feomegm_formAdj_inv_mem hG hSG (Algebra.subset_adjoin ⟨s, hs, rfl⟩)⟩
+    bdp_formAdj_inv_mem hG hSG (Algebra.subset_adjoin ⟨s, hs, rfl⟩)⟩
   have hsA_mul : sA * sAinv = 1 := by
     apply Subtype.ext
     change (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
         (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) *
         formAdj (RingHom.id F) G (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
           (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) = 1
-    rw [Geo.formAdj_eq_inv_of_isometry (RingHom.id F) hG s (feomegm_gram_isometry Q (hSU s hs))]
+    rw [Geo.formAdj_eq_inv_of_isometry (RingHom.id F) hG s (sA2_gram_isometry Q (hSU s hs))]
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   have hfs : f sA = sAinv := by
     apply Subtype.ext
@@ -826,7 +718,7 @@ private lemma feomegm_reflect_mul_reflect_mem_commutator_of_norm_one_quadMinus_t
   exact feomegm_reflect_mul_reflect_mem_of_sq_two hirr (by rw [hw]; exact one_ne_zero)
     one_ne_zero (by rw [hv, hw]; ring)
 
-private lemma feomegm_reflect_mul_reflect_mem_commutator_quadMinus_two {F : Type} [Field F]
+public lemma feomegm_reflect_mul_reflect_mem_commutator_quadMinus_two {F : Type} [Field F]
     [Finite F] [CharP F 2] {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0)
     {v w : Fin 1 ⊕ Fin 1 ⊕ Fin 2 → F}
     (hv : (Spin.quadMinus 2 F bq cq) v ≠ 0) (hw : (Spin.quadMinus 2 F bq cq) w ≠ 0) :
@@ -838,16 +730,6 @@ private lemma feomegm_reflect_mul_reflect_mem_commutator_quadMinus_two {F : Type
   obtain ⟨w', hw', hrw⟩ := feomegm_reflect_exists_norm_one_quadMinus_two hw
   rw [← hrv, ← hrw]
   exact feomegm_reflect_mul_reflect_mem_commutator_of_norm_one_quadMinus_two hirr hv' hw'
-
-private lemma feomegm_prod_map_reflect_mem_commutator_pair_two {F : Type} [Field F] [Finite F]
-    [CharP F 2] {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0)
-    {a b : Fin 1 ⊕ Fin 1 ⊕ Fin 2 → F}
-    (ha : (Spin.quadMinus 2 F bq cq) a ≠ 0) (hb : (Spin.quadMinus 2 F bq cq) b ≠ 0) :
-    CFSG.ClassicalGroups.Orthogonal.reflect (Spin.quadMinus 2 F bq cq) a *
-        CFSG.ClassicalGroups.Orthogonal.reflect (Spin.quadMinus 2 F bq cq) b ∈
-      ⁅TauCeti.QuadraticMap.orthogonalGroup (Spin.quadMinus 2 F bq cq),
-        TauCeti.QuadraticMap.orthogonalGroup (Spin.quadMinus 2 F bq cq)⁆ :=
-  feomegm_reflect_mul_reflect_mem_commutator_quadMinus_two hirr ha hb
 
 private def feomegm_chunk_two {F : Type} [Field F] :
     List (Fin 1 ⊕ Fin 1 ⊕ Fin 2 → F) →
@@ -887,7 +769,7 @@ private lemma feomegm_prod_map_reflect_mem_commutator_paired_two {F : Type} [Fie
   refine (feomegm_commutator_orthogonalGroup_quadMinus_two hirr).symm ▸ ?_
   exact feomegm_prod_map_reflect_pair_mem_prod_two p (fun q hq =>
     (feomegm_commutator_orthogonalGroup_quadMinus_two hirr).symm ▸
-      feomegm_prod_map_reflect_mem_commutator_pair_two hirr
+      feomegm_reflect_mul_reflect_mem_commutator_quadMinus_two hirr
         (hl q.1 (by rw [List.mem_flatMap]; exact ⟨q, hq, by simp⟩))
         (hl q.2 (by rw [List.mem_flatMap]; exact ⟨q, hq, by simp⟩)))
 
@@ -1022,7 +904,7 @@ private lemma feomegm_hypFrame_vec_norm_two {F : Type} [Field F] {bq cq : F}
     (Spin.quadMinus 2 F bq cq) (Ff.vec i s) = 0 :=
   Ff.map_vec i s
 
-private lemma feomegm_root_mem_spinGroup_of_sq_swap_two {F : Type} [Field F] {bq cq : F}
+public lemma feomegm_root_mem_spinGroup_of_sq_swap_two {F : Type} [Field F] {bq cq : F}
     {u w : Fin 1 ⊕ Fin 1 ⊕ Fin 2 → F}
     (hu : (Spin.quadMinus 2 F bq cq) u = 0)
     (hpol : QuadraticMap.polar (⇑(Spin.quadMinus 2 F bq cq)) w u = 0)
@@ -1037,18 +919,6 @@ private lemma feomegm_root_mem_spinGroup_of_sq_swap_two {F : Type} [Field F] {bq
   exact Spin.one_add_smul_ι_mul_ι_mem_spinGroup (Spin.quadMinus 2 F bq cq)
     hu (by rw [QuadraticMap.polar_comm]; exact hpol) hua hwa hqa c
 
-private lemma feomegm_rootHom_mem_spinGroup_two {F : Type} [Field F] {bq cq : F}
-    {u w : Fin 1 ⊕ Fin 1 ⊕ Fin 2 → F}
-    (hu : (Spin.quadMinus 2 F bq cq) u = 0)
-    (hpol : QuadraticMap.polar (⇑(Spin.quadMinus 2 F bq cq)) w u = 0)
-    (ha : ∃ a, QuadraticMap.polar (⇑(Spin.quadMinus 2 F bq cq)) u a = 0 ∧
-      QuadraticMap.polar (⇑(Spin.quadMinus 2 F bq cq)) w a = 0 ∧
-      IsUnit ((Spin.quadMinus 2 F bq cq) a)) :
-    ∀ c : F, 1 + c • ((CliffordAlgebra.ι (Spin.quadMinus 2 F bq cq)) w *
-      (CliffordAlgebra.ι (Spin.quadMinus 2 F bq cq)) u) ∈
-        spinGroup (Spin.quadMinus 2 F bq cq) :=
-  feomegm_root_mem_spinGroup_of_sq_swap_two hu hpol ha
-
 private lemma feomegm_eichler_mem_range_two {F : Type} [Field F] [Finite F]
     {bq cq : F} (_hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0)
     {u w : Fin 1 ⊕ Fin 1 ⊕ Fin 2 → F}
@@ -1062,7 +932,7 @@ private lemma feomegm_eichler_mem_range_two {F : Type} [Field F] [Finite F]
   have huw : QuadraticMap.polar (⇑(Spin.quadMinus 2 F bq cq)) u w = 0 := by
     rw [QuadraticMap.polar_comm]; exact hpol
   refine ⟨Spin.rootHom (Spin.quadMinus 2 F bq cq) hu huw
-    (feomegm_rootHom_mem_spinGroup_two hu hpol ha) (Multiplicative.ofAdd (1 : F)), ?_⟩
+    (feomegm_root_mem_spinGroup_of_sq_swap_two hu hpol ha) (Multiplicative.ofAdd (1 : F)), ?_⟩
   rw [Spin.spinAction_rootHom_eq_eichler]
   simp
 
@@ -1206,35 +1076,6 @@ private lemma feomegm_aux_orthogonalGroup_extend_apply
           ((QuadraticMap.IsometryEquiv.prodRestrictOrthogonal Q W hW).symm v)) := by
   rfl
 
-private lemma feomegm_polar_eq_dot {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma feomegm_dotProduct_mulVec_transpose {ι F : Type} [Fintype ι] [CommSemiring F]
-    (M : Matrix ι ι F) (x y : ι → F) :
-    dotProduct (M.mulVec x) y = dotProduct x (M.transpose.mulVec y) := by
-  exact ((Matrix.dotProduct_mulVec x M.transpose y).trans
-    (by rw [Matrix.vecMul_transpose])).symm
-
-private lemma feomegm_formAdj_id {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (G a : Matrix ι ι F) : formAdj (RingHom.id F) G a = G⁻¹ * a.transpose * G := by
-  unfold formAdj
-  rw [show a.map (⇑(RingHom.id F)) = a from by ext i j; rfl]
-
-private lemma feomegm_formAdj_mulVec {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {G a : Matrix ι ι F} (hG : IsUnit G.det) (y : ι → F) :
-    G.mulVec ((formAdj (RingHom.id F) G a).mulVec y) = a.transpose.mulVec (G.mulVec y) := by
-  have hmat : G * (G⁻¹ * a.transpose * G) = a.transpose * G := by
-    rw [← Matrix.mul_assoc G (G⁻¹ * a.transpose) G,
-      ← Matrix.mul_assoc G G⁻¹ a.transpose, Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
-  rw [feomegm_formAdj_id, Matrix.mulVec_mulVec, hmat, Matrix.mulVec_mulVec]
-
 private lemma feomegm_formAdj_apply {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (Q : QuadraticForm F (ι → F))
     (hG : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det)
@@ -1242,10 +1083,10 @@ private lemma feomegm_formAdj_apply {ι F : Type} [Fintype ι] [DecidableEq ι] 
     QuadraticMap.polar Q (a.mulVec x) y =
       QuadraticMap.polar Q x ((formAdj (RingHom.id F)
         (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) a).mulVec y) := by
-  rw [feomegm_polar_eq_dot Q, feomegm_polar_eq_dot Q,
-    feomegm_dotProduct_mulVec_transpose a x
+  rw [nbrpom_polar_eq_dot Q, nbrpom_polar_eq_dot Q,
+    nbrpom_dotProduct_mulVec_transpose a x
       ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y),
-    feomegm_formAdj_mulVec hG y]
+    cpOm_formAdj_mulVec hG y]
 
 private lemma feomegm_aux_block_perp_eq_ker_two (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0)
@@ -1260,7 +1101,7 @@ private lemma feomegm_aux_block_perp_eq_ker_two (n : ℕ) {F : Type} [Field F] [
       LinearMap.ker (Matrix.mulVecLin ε) := by
   set G := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)) with hGdef
   have hnd := Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr
-  have hG : IsUnit G.det := feomegm_isUnit_det_gram (Spin.quadMinus n F bq cq) hnd
+  have hG : IsUnit G.det := polarGram_isUnit_det (Spin.quadMinus n F bq cq) hnd
   have hself : formAdj (RingHom.id F) G ε = ε := hε.2.2.2.1
   ext x
   rw [LinearMap.BilinForm.mem_orthogonal_iff, LinearMap.mem_ker, Matrix.mulVecLin_apply]
@@ -1877,11 +1718,6 @@ private lemma feomegm_aux_coe_mem_commutator_of_mem {G : Type*} [Group G] (H : S
   rw [← Subgroup.map_subtype_commutator H]
   exact Subgroup.mem_map_of_mem H.subtype hx
 
-private lemma feomegm_aux_map_commutator_subgroup_le {G H : Type*} [Group G] [Group H]
-    (f : G →* H) : (_root_.commutator G).map f ≤ _root_.commutator H := by
-  rw [map_commutator_eq]
-  exact Subgroup.commutator_mono le_top le_top
-
 private lemma feomegm_aux_blockActionHom_extend_omega_two (n : ℕ) {F : Type} [Field F] [Finite F]
     [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (_hn : 4 ≤ n)
@@ -2014,11 +1850,11 @@ private lemma feomegm_aux_spinAction_extend_centralizes_two (n : ℕ) {F : Type}
     feomegm_aux_spin_commute_eps_two n hirr hn S hS hε s hs
   apply Units.ext
   rw [Units.val_mul, Units.val_mul]
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
   apply LinearMap.ext
   intro v
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, Spin.coe_spinMatrix, Matrix.toLin'_toMatrix',
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Spin.coe_spinMatrix, LinearMap.mulVecLin_toMatrix',
     hu']
   let w : ↥(LinearMap.range (Matrix.mulVecLin ε)) :=
     ⟨Matrix.mulVec ε v, ⟨v, by rw [Matrix.mulVecLin_apply]⟩⟩
@@ -2036,12 +1872,12 @@ private lemma feomegm_aux_spinAction_extend_centralizes_two (n : ℕ) {F : Type}
           (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) x = x := by
     intro x hx
     obtain ⟨y, rfl⟩ := hx
-    rw [Matrix.toLin'_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, htriv s hs]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, htriv s hs]
   have hker : ∀ x : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = 0 →
       Matrix.mulVec ε (Matrix.toLin' (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
         (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) x) = 0 := by
     intro x hx
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← hcommε.eq, ← Matrix.mulVec_mulVec, hx,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← hcommε.eq, ← Matrix.mulVec_mulVec, hx,
       Matrix.mulVec_zero]
   have hrP : r ∈ LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq))
       (LinearMap.range (Matrix.mulVecLin ε)) := by
@@ -2109,10 +1945,10 @@ private lemma feomegm_aux_spinAction_extend_mem_glFixing_two (n : ℕ) {F : Type
   change (Spin.spinMatrix (Spin.quadMinus n F bq cq) u : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
     (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * (1 - ε) = 1 - ε
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Spin.coe_spinMatrix, Matrix.toLin'_toMatrix', hu']
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Spin.coe_spinMatrix, LinearMap.mulVecLin_toMatrix', hu']
   apply LinearMap.ext
   intro v
-  rw [LinearMap.comp_apply, Matrix.toLin'_apply]
+  rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact feomegm_aux_blockActionHom_extend_fixes_two n hirr hn S hSU hS hodd hε htriv hrank hminus a
     (Matrix.mulVec (1 - ε) v) (by
       rw [feomegm_aux_block_perp_eq_ker_two n hirr S hε, LinearMap.mem_ker,
@@ -2269,8 +2105,7 @@ private lemma feomegm_aux_block_no_totallySingular_two (n : ℕ) {F : Type} [Fie
   let Q' := (Spin.quadMinus n F bq cq).restrict W
   have hεidem : IsIdempotentElem ε := hε.2.1
   have hd4 : Module.finrank F ↥W = 4 := by
-    show ε.rank = 4
-    exact hrank
+    exact (Matrix.finrank_range_mulVecLin ε).trans hrank
   have hmain : ∀ U : Submodule F ↥W, Module.finrank F U = Module.finrank F ↥W / 2 →
       ∃ u ∈ U, Q' u ≠ 0 := by
     intro U hU
@@ -2412,8 +2247,7 @@ private lemma feomegm_aux_blockOmega_perfect_two (n : ℕ) {F : Type} [Field F] 
             W := ⟨x.2, hxW⟩
       simpa using hW.disjoint.le_bot hxbot
   have hd4 : Module.finrank F ↥W = 4 := by
-    show ε.rank = 4
-    exact hrank
+    exact (Matrix.finrank_range_mulVecLin ε).trans hrank
   have hd' : Module.finrank F ↥W = 4 ∨ Module.finrank F ↥W = 6 := Or.inl hd4
   have hts' : ∀ U : Submodule F ↥W, Module.finrank F U = Module.finrank F ↥W / 2 →
       ∃ u ∈ U, Q' u ≠ 0 := by
@@ -2581,8 +2415,7 @@ private lemma feomegm_aux_blockOmega_transport_two (n : ℕ) {F : Type} [Field F
   have hQ' : (QuadraticMap.polarBilin Q').Nondegenerate :=
     feomegm_aux_block_polarBilin_nondegenerate_two n hirr S hε
   have hd4 : Module.finrank F ↥W = 4 := by
-    show ε.rank = 4
-    exact hrank
+    exact (Matrix.finrank_range_mulVecLin ε).trans hrank
   have hd4' : Module.finrank F ↥(LinearMap.range (Matrix.mulVecLin ε)) = 4 := hd4
   have hts := feomegm_aux_block_no_totallySingular_two n hirr S hε hrank hminus
   have hnotplus : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType Q' := by
@@ -2631,7 +2464,7 @@ private lemma feomegm_aux_block_omega_iso_two (n : ℕ) {F : Type} [Field F]
   obtain ⟨e₁⟩ := feomegm_aux_blockOmega_transport_two n hirr hn S hSU hS hodd hε htriv hrank hminus
   exact ⟨( MulEquiv.ofBijective _ hbij).trans e₁⟩
 
-private lemma feomegm_aux_block_spin_iso_two (n : ℕ) {F : Type} [Field F]
+public lemma feomegm_aux_block_spin_iso_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
@@ -2657,7 +2490,7 @@ private lemma feomegm_aux_block_spin_iso_two (n : ℕ) {F : Type} [Field F]
   obtain ⟨f⟩ := feomegm_aux_commutator_spin_iso_two (F := F) (bq := bq) (cq := cq) hirr
   exact ⟨e.trans f⟩
 
-private lemma feomegm_aux_iso_statedOmega_top_two (n : ℕ) {F : Type} [Field F]
+public lemma feomegm_aux_iso_statedOmega_top_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
@@ -2684,57 +2517,7 @@ private lemma feomegm_aux_iso_statedOmega_top_two (n : ℕ) {F : Type} [Field F]
   obtain ⟨f⟩ := feomegm_spin_omega_iso (F := F) (bq := bq) (cq := cq) hirr
   exact ⟨e.trans f⟩
 
-private lemma feomegm_aux_iso_statedOmega_root_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)))
- := by
-  exact feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv hrank hminus
-
-private lemma feomegm_aux_iso_statedOmega_core_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)))
- := by
-  exact feomegm_aux_iso_statedOmega_root_two n hirr hn S hSU hS hodd hε htriv hrank hminus
-
-private lemma feomegm_aux_blockEmbed_direct_two (n : ℕ) {F : Type} [Field F]
+public lemma feomegm_aux_blockEmbed_direct_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
@@ -2758,11 +2541,11 @@ private lemma feomegm_aux_blockEmbed_direct_two (n : ℕ) {F : Type} [Field F]
         ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)),
       Function.Injective f
  := by
-  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_core_two n hirr hn S hSU hS hodd hε htriv
+  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv
     hrank hminus
   exact ⟨e.toMonoidHom, e.injective⟩
 
-private lemma feomegm_aux_block_card_ge_direct_two (n : ℕ) {F : Type} [Field F]
+public lemma feomegm_aux_block_card_ge_direct_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
@@ -2785,95 +2568,11 @@ private lemma feomegm_aux_block_card_ge_direct_two (n : ℕ) {F : Type} [Field F
       Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
         glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆
  := by
-  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_core_two n hirr hn S hSU hS hodd hε htriv
+  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv
     hrank hminus
   exact le_of_eq (Nat.card_congr e.toEquiv).symm
 
-private lemma feomegm_aux_iso_statedOmega_base_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)))
- := by
-  obtain ⟨f, hf⟩ := feomegm_aux_blockEmbed_direct_two n hirr hn S hSU hS hodd hε htriv hrank
-    hminus
-  have hle := feomegm_aux_block_card_ge_direct_two n hirr hn S hSU hS hodd hε htriv hrank
-    hminus
-  exact ⟨MulEquiv.ofBijective f (hf.bijective_of_nat_card_le hle)⟩
-
-private lemma feomegm_aux_blockEmbed_faithful_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    ∃ f : ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-        glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ →*
-        ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)),
-      Function.Injective f
- := by
-  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_base_two n hirr hn S hSU hS hodd hε htriv
-    hrank hminus
-  exact ⟨e.toMonoidHom, e.injective⟩
-
-private lemma feomegm_aux_block_card_ge_statedOmega_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)) ≤
-      Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-        glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆
- := by
-  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_core_two n hirr hn S hSU hS hodd hε htriv
-    hrank hminus
-  exact le_of_eq (Nat.card_congr e.toEquiv).symm
-
-private lemma feomegm_aux_block_card_eq_statedOmega_two (n : ℕ) {F : Type} [Field F]
+public lemma feomegm_aux_block_card_eq_statedOmega_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
@@ -2896,94 +2595,10 @@ private lemma feomegm_aux_block_card_eq_statedOmega_two (n : ℕ) {F : Type} [Fi
       glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ =
       Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq))
  := by
-  obtain ⟨f, hf⟩ := feomegm_aux_blockEmbed_faithful_two n hirr hn S hSU hS hodd hε htriv
+  obtain ⟨f, hf⟩ := feomegm_aux_blockEmbed_direct_two n hirr hn S hSU hS hodd hε htriv
     hrank hminus
   exact Nat.le_antisymm (Nat.card_le_card_of_injective f hf)
-    (feomegm_aux_block_card_ge_statedOmega_two n hirr hn S hSU hS hodd hε htriv hrank hminus)
-
-private lemma feomegm_aux_iso_block_statedOmega_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)))
- := by
-  obtain ⟨f, hf⟩ := feomegm_aux_blockEmbed_faithful_two n hirr hn S hSU hS hodd hε htriv
-    hrank hminus
-  have hcard := feomegm_aux_block_card_eq_statedOmega_two n hirr hn S hSU hS hodd hε htriv
-    hrank hminus
-  exact ⟨MulEquiv.ofBijective f (hf.bijective_of_nat_card_le hcard.ge)⟩
-
-private lemma feomegm_aux_blockEmbed_statedOmega_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    ∃ f : ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-        glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ →*
-        ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)),
-      Function.Injective f
- := by
-  obtain ⟨e⟩ := feomegm_aux_iso_block_statedOmega_two n hirr hn S hSU hS hodd hε
-    htriv hrank hminus
-  exact ⟨e.toMonoidHom, e.injective⟩
-
-private lemma feomegm_aux_statedOmega_card_le_block_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)) ≤
-      Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-        glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆
- := by
-  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_core_two n hirr hn S hSU hS hodd hε htriv
-    hrank hminus
-  exact le_of_eq (Nat.card_congr e.toEquiv).symm
+    (feomegm_aux_block_card_ge_direct_two n hirr hn S hSU hS hodd hε htriv hrank hminus)
 
 private lemma feomegm_aux_iso_statedOmega_orthogonal_two {F : Type} [Field F]
     {bq cq : F} :
@@ -3013,40 +2628,15 @@ private lemma feomegm_aux_iso_blockOrthogonal_two (n : ℕ) {F : Type} [Field F]
     Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
       glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
       ↥(_root_.commutator ↥(CFSG.PGLModel.orthogonalMinus 1 F bq cq))) := by
-  obtain ⟨f, hf⟩ := feomegm_aux_blockEmbed_statedOmega_two n hirr hn S hSU hS hodd hε
+  obtain ⟨f, hf⟩ := feomegm_aux_blockEmbed_direct_two n hirr hn S hSU hS hodd hε
     htriv hrank hminus
-  have hle := feomegm_aux_statedOmega_card_le_block_two n hirr hn S hSU hS hodd hε htriv
+  have hle := feomegm_aux_block_card_ge_direct_two n hirr hn S hSU hS hodd hε htriv
     hrank hminus
   have hbij : Function.Bijective f := hf.bijective_of_nat_card_le hle
   obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_orthogonal_two (F := F) (bq := bq) (cq := cq)
   exact ⟨(MulEquiv.ofBijective f hbij).trans e⟩
 
-private lemma feomegm_aux_iso_statedOmega_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq))) := by
-  obtain ⟨e⟩ := feomegm_aux_iso_blockOrthogonal_two n hirr hn S hSU hS hodd hε htriv hrank hminus
-  exact ⟨e.trans (CFSG.LocalAnalysis.WeakClosure81.commutatorOrthogonalMinusEquiv 1 F bq cq)⟩
-
-private lemma feomegm_aux_card_structure_two (n : ℕ) {F : Type} [Field F]
+public lemma feomegm_aux_card_structure_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
@@ -3068,57 +2658,9 @@ private lemma feomegm_aux_card_structure_two (n : ℕ) {F : Type} [Field F]
     Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
       glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ =
         Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) := by
-  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_two n hirr hn S hSU hS hodd hε htriv hrank hminus
+  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv hrank hminus
   rw [Nat.card_congr e.toEquiv]
-  exact CFSG.RankThree.GF2n.Smith81.Smith23E1.kfs_natCard_minus hirr
-
-private lemma feomegm_blockGroup_commutator_card_aux_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ =
-        Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) := by
-  exact feomegm_aux_card_structure_two n hirr hn S hSU hS hodd hε htriv hrank hminus
-
-private lemma feomegm_blockGroup_commutator_card_eq_value_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ =
-        Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) := by
-  exact feomegm_blockGroup_commutator_card_aux_two n hirr hn S hSU hS hodd hε htriv hrank hminus
+  exact LocalAnalysis.UniquenessCase.UC22.KOrdNat.card_statedOmega_quadMinus_two_eq hirr
 
 private lemma feomegm_dvd_of_eq_value_two {a b : ℕ} (h : a = b) : a ∣ b := h ▸ dvd_rfl
 
@@ -3145,11 +2687,8 @@ private lemma feomegm_blockGroup_commutator_card_dvd_value_two (n : ℕ) {F : Ty
       glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ∣
         Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) :=
   feomegm_dvd_of_eq_value_two
-    (feomegm_blockGroup_commutator_card_eq_value_two n hirr hn S hSU hS hodd hε htriv hrank
+    (feomegm_aux_card_structure_two n hirr hn S hSU hS hodd hε htriv hrank
       hminus)
-
-private lemma feomegm_card_le_of_dvd_value_two {a b : ℕ} (hb : 0 < b) (h : a ∣ b) : a ≤ b :=
-  Nat.le_of_dvd hb h
 
 private lemma feomegm_blockGroup_commutator_card_le_value_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
@@ -3184,7 +2723,7 @@ private lemma feomegm_blockGroup_commutator_card_le_value_two (n : ℕ) {F : Typ
         lt_of_lt_of_le (by omega : 1 < Nat.card F) (Nat.le_pow (by norm_num : 0 < 4))
       omega
     exact Nat.mul_pos h1 h2
-  exact feomegm_card_le_of_dvd_value_two hb
+  exact Nat.le_of_dvd hb
     (feomegm_blockGroup_commutator_card_dvd_value_two n hirr hn S hSU hS hodd hε htriv hrank
       hminus)
 
@@ -3210,67 +2749,10 @@ private lemma feomegm_blockGroup_commutator_card_ge_value_two (n : ℕ) {F : Typ
     Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) ≤
       Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
       glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ := by
-  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_core_two n hirr hn S hSU hS hodd hε htriv
+  obtain ⟨e⟩ := feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv
     hrank hminus
   rw [Nat.card_congr e.toEquiv]
-  exact le_of_eq (CFSG.RankThree.GF2n.Smith81.Smith23E1.kfs_natCard_minus hirr).symm
-
-private lemma feomegm_blockGroup_commutator_card_value_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ =
-        Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) :=
-  Nat.le_antisymm
-    (feomegm_blockGroup_commutator_card_le_value_two n hirr hn S hSU hS hodd hε htriv hrank hminus)
-    (feomegm_blockGroup_commutator_card_ge_value_two n hirr hn S hSU hS hodd hε htriv hrank hminus)
-
-private lemma feomegm_statedOmega_card_value_two {F : Type} [Field F] [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) :
-    Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)) =
-      Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) :=
-  CFSG.RankThree.GF2n.Smith81.Smith23E1.kfs_natCard_minus hirr
-
-private lemma feomegm_blockGroup_commutator_card_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nat.card ↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ =
-      Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq)) := by
-  rw [feomegm_blockGroup_commutator_card_value_two n hirr hn S hSU hS hodd hε htriv hrank hminus,
-    feomegm_statedOmega_card_value_two (F := F) (bq := bq) (cq := cq) hirr]
+  exact le_of_eq (LocalAnalysis.UniquenessCase.UC22.KOrdNat.card_statedOmega_quadMinus_two_eq hirr).symm
 
 private lemma feomegm_blockGroup_commutator_iso_of_card_two (n : ℕ) {F : Type} [Field F]
     [Finite F] [CharP F 2]
@@ -3297,32 +2779,7 @@ private lemma feomegm_blockGroup_commutator_iso_of_card_two (n : ℕ) {F : Type}
     Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
       glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
       ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq))) := by
-  exact feomegm_aux_iso_statedOmega_two n hirr hn S hSU hS hodd hε htriv hrank hminus
-
-private lemma feomegm_blockGroup_commutator_iso_statedOmega_two (n : ℕ) {F : Type} [Field F]
-    [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq))) :=
-  feomegm_blockGroup_commutator_iso_of_card_two n hirr hn S hSU hS hodd hε htriv hrank hminus
-    (feomegm_blockGroup_commutator_card_two n hirr hn S hSU hS hodd hε htriv hrank hminus)
+  exact feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv hrank hminus
 
 private lemma feomegm_statedOmega_equiv_spinGroup_two {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) :
@@ -3330,58 +2787,6 @@ private lemma feomegm_statedOmega_equiv_spinGroup_two {F : Type} [Field F] [Fini
       ↥(spinGroup (Spin.quadMinus 2 F bq cq))) := by
   obtain ⟨e⟩ := feomegm_spin_omega_iso (F := F) (bq := bq) (cq := cq) hirr
   exact ⟨e.symm⟩
-
-private lemma feomegm_blockGroup_commutator_aux (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(spinGroup (Spin.quadMinus 2 F bq cq))) := by
-  obtain ⟨e₁⟩ := feomegm_blockGroup_commutator_iso_statedOmega_two n hirr hn S hSU hS hodd
-    hε htriv hrank hminus
-  obtain ⟨e₂⟩ := feomegm_statedOmega_equiv_spinGroup_two (F := F) (bq := bq) (cq := cq) hirr
-  exact ⟨e₁.trans e₂⟩
-
-private lemma feomegm_blockGroup_commutator (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F))
-    (hSU : ∀ s ∈ S, s ∈ (Spin.spinMatrix (Spin.quadMinus n F bq cq)).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {ε : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-            (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F)
-      (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin (Spin.quadMinus n F bq cq)))
-      (Algebra.adjoin F (Units.val '' S)) ε)
-    (htriv : ∀ s ∈ S, (s : Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
-      (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) * ε = ε)
-    (hrank : ε.rank = 4)
-    (hminus : ∀ x y : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → F, Matrix.mulVec ε x = x → Matrix.mulVec ε
-      y = y →
-      (Spin.quadMinus n F bq cq) x = 0 → (Spin.quadMinus n F bq cq) y = 0 → QuadraticMap.polar
-      (Spin.quadMinus n F bq cq) x y = 0 → ¬ LinearIndependent F ![x, y]) :
-    Nonempty (↥⁅glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε,
-      glBlockCentralizer (Spin.spinMatrix (Spin.quadMinus n F bq cq)) S ε⁆ ≃*
-      ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 2 F bq cq))) := by
-  obtain ⟨e₁⟩ :=
-    feomegm_blockGroup_commutator_aux n hirr hn S hSU hS hodd hε htriv hrank hminus
-  obtain ⟨e₂⟩ := feomegm_spin_omega_iso (F := F) (bq := bq) (cq := cq) hirr
-  exact ⟨e₁.trans e₂⟩
 
 private lemma feomegm_component_eq (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0)
@@ -3479,43 +2884,6 @@ private lemma feomegm_isOmegaMinus (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
     ((QuotientGroup.quotientMulEquivOfEq hcenter).trans
       (QuotientGroup.quotientBot.trans hproj.symm))⟩
 
-private lemma feomegm_quotientCenter {U X : Type} [Group U] [Group X] (ψ : U →* X)
-    (hψ : ψ.ker ≤ Subgroup.center U) {J' : Subgroup U}
-    (hperf : _root_.commutator ↥J' = ⊤) :
-    Nonempty (↥J' ⧸ Subgroup.center ↥J' ≃*
-      ↥(J'.map ψ) ⧸ Subgroup.center ↥(J'.map ψ)) := by
-  let fmap : ↥J' →* ↥(J'.map ψ) :=
-    (ψ.comp J'.subtype).codRestrict (J'.map ψ) (fun x => Subgroup.mem_map_of_mem ψ x.2)
-  have hf : Function.Surjective fmap := by
-    intro y
-    obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
-    exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
-  have hkerf : fmap.ker ≤ Subgroup.center ↥J' := by
-    intro x hx
-    rw [MonoidHom.mem_ker] at hx
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hx1 : (x : U) ∈ ψ.ker := by
-      rw [MonoidHom.mem_ker]
-      have h := congrArg (fun z : ↥(J'.map ψ) => (z : X)) hx
-      simpa [fmap] using h
-    have hxc := hψ hx1
-    apply Subtype.ext
-    simpa using (Subgroup.mem_center_iff.mp hxc (y : U))
-  have : Group.IsPerfect ↥J' := ⟨hperf⟩
-  have hcen : Subgroup.center (↥J' ⧸ fmap.ker) =
-      (Subgroup.center ↥J').map (QuotientGroup.mk' fmap.ker) :=
-    (CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel
-      (QuotientGroup.mk' fmap.ker) (QuotientGroup.mk'_surjective fmap.ker)
-      (by rwa [QuotientGroup.ker_mk'])).symm
-  let e1 : ↥J' ⧸ fmap.ker ≃* ↥(J'.map ψ) := QuotientGroup.quotientKerEquivOfSurjective fmap hf
-  let e2 : ↥(J'.map ψ) ⧸ Subgroup.center ↥(J'.map ψ) ≃*
-      (↥J' ⧸ fmap.ker) ⧸ Subgroup.center (↥J' ⧸ fmap.ker) :=
-    QuotientGroup.congr (Subgroup.center ↥(J'.map ψ)) (Subgroup.center (↥J' ⧸ fmap.ker))
-      e1.symm (Subgroup.map_center_eq e1.symm)
-  exact ⟨(e2.trans ((QuotientGroup.quotientMulEquivOfEq hcen).trans
-    (QuotientGroup.quotientQuotientEquivQuotient _ _ hkerf))).symm⟩
-
 theorem ggSixLSevenFieldExtCase_omegaFourMinus_POmegaMinus (n : ℕ) {F : Type} [Field F]
     {bq cq : F}
     (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n) (f : ℕ) (hc : Nat.card F = 2 ^ f)
@@ -3558,15 +2926,15 @@ theorem ggSixLSevenFieldExtCase_omegaFourMinus_POmegaMinus (n : ℕ) {F : Type} 
   have hprim := feomegm_isPrimIdemIn n hirr hn S hSU hS hodd hε hdeg
   have hdeg1 := feomegm_blockDegree_eq_one n hirr hn S hSU hS hodd hε hdeg hprim
   have htriv := feomegm_block_trivial n hirr hn S hSU hS hodd hε hdeg hprim hdeg1
-  have hcomm := feomegm_blockGroup_commutator n hirr hn S hSU hS hodd hε htriv hrank hminus
+  have hcomm := feomegm_aux_iso_statedOmega_top_two n hirr hn S hSU hS hodd hε htriv hrank hminus
   have hJeq := feomegm_component_eq n hirr S hJε hcomm
   have hO : CFSG.LocalAnalysis.UniquenessCase.PartTwo.IsOmegaMinus
       (↥J' ⧸ Subgroup.center ↥J') 4 f :=
     feomegm_isOmegaMinus n hirr hn f hc S hJε hcomm hJeq
   have hL2 : CFSG.LocalAnalysis.UniquenessCase.UC22.IsL2
       (↥J' ⧸ Subgroup.center ↥J') (2 * f) :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.isL2_of_isOmegaMinus_four hf hO
-  obtain ⟨ξ⟩ := feomegm_quotientCenter ψ hψ hJε.2.2.1
+    LocalAnalysis.UniquenessCase.UC22.KOB.isL2_of_isOmegaMinus_four hf hO
+  obtain ⟨ξ⟩ := fepome_quotientCenter ψ hψ hJε.2.2.1
   have hL2' : LieModel (↥(J'.map ψ) ⧸ Subgroup.center ↥(J'.map ψ)) .PSL 2 2 (2 * f) :=
     CFSG.Blueprint.LieModel.of_mulEquiv ξ
       (show LieModel (↥J' ⧸ Subgroup.center ↥J') .PSL 2 2 (2 * f) from hL2)

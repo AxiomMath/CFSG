@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E56P8
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +24,7 @@ include S
 
 theorem tildeE'_comm (a b : ↥(tildeOf (quasithinOmegaOneCenter T)
     (conjSubgroup (Egp153 T M V₁ Mc y) t₁))) : a * b = b * a :=
-  Subtype.ext (B2F.isElemAbelian_comm S.cx.hF.isElemAbelian_tilde
+  Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm S.cx.hF.isElemAbelian_tilde
     (secImg_mono (E'_le_U S) a.2) (secImg_mono (E'_le_U S) b.2))
 
 theorem mem_centralizer_V0_iff {u : G} (hu : u ∈ conjSubgroup (Egp153 T M V₁ Mc y) t₁) :
@@ -103,7 +105,7 @@ theorem X_axis_field_fix : IsFullAxisGroup153
       have h3 := hOO.iso (inE' S w) (aa S)
       rw [hfix] at h3
       rw [h3]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
   · rintro ⟨ha, hw⟩
     have hc₀ : bet S.cx (inE' S (g w₀' * w₀'⁻¹)) (aa S) = 0 := (mem_AxE'_iff S _).1 (hw w₀')
     have hcE : inE' S (g w₀' * w₀'⁻¹) ∈ Et2 T M V₁ Mc y t₁ := inE'_mem_Et2 S _

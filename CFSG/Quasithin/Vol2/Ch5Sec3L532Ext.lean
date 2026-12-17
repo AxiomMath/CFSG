@@ -213,7 +213,7 @@ theorem stmt5_3_2At_of_modelAt {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m : 
     exact h a ha
   have hN1 : sec53M12 L H ≤ Subgroup.normalizer (Sec53F.fG1 M L H B : Set G) := by
     intro x hx
-    refine S1421QA18.normalizer_of_forall (M := sec53M12 L H) (fun x hx => hconj ?_) hx
+    refine fzl_nrm_of_mem (C := sec53M12 L H) (fun x hx => hconj ?_) hx
     have hxL : x ∈ Subgroup.normalizer (L : Set G) := hx.1
     have hxK : x ∈ Subgroup.normalizer (oTwoUpper H : Set G) := hx.2
     have hxS : x ∈ Subgroup.normalizer (sec53S T L : Set G) := hM12S hx
@@ -230,7 +230,7 @@ theorem stmt5_3_2At_of_modelAt {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m : 
       exact h21 _ (hKA2 h1) h2
   have hN2 : sec53M12 L H ≤ Subgroup.normalizer (Sec53F.fG2 M L H D : Set G) := by
     intro x hx
-    refine S1421QA18.normalizer_of_forall (M := sec53M12 L H) (fun x hx => hconj ?_) hx
+    refine fzl_nrm_of_mem (C := sec53M12 L H) (fun x hx => hconj ?_) hx
     have hxL : x ∈ Subgroup.normalizer (L : Set G) := hx.1
     have hxK : x ∈ Subgroup.normalizer (oTwoUpper H : Set G) := hx.2
     have hxS : x ∈ Subgroup.normalizer (sec53S T L : Set G) := hM12S hx

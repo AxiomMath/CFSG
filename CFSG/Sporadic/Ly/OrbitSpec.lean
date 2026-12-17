@@ -1,13 +1,15 @@
 module
 
 public import CFSG.Sporadic.Ly.ActSpec
+import CFSG.Init.Data.ByteArray.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star
 
 public section
 
 namespace CFSG.Sporadic.Ly
 
 open Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true parAll_eq_true)
+open CFSG.Sporadic.Th (parAll_eq_true)
 open CFSG.Sporadic.Th.Native (ap)
 
 @[expose] def Canon (key : ByteArray) : Prop :=
@@ -59,12 +61,12 @@ theorem keyT_inj {k k' : ByteArray} (hk : Canon k) (hk' : Canon k') (h : keyT k 
   · have e := congrFun (congrFun hU ⟨q % 111, by omega⟩) ⟨q / 111, by omega⟩
     simp only [keyU, of_apply] at e
     rw [show 111 * (q / 111) + q % 111 = q by omega] at e
-    exact natCast_inj_lt5 (keyDigit_lt _ _) (keyDigit_lt _ _) e
+    exact natCast_inj_lt5 (KS.SporSch.LySvM.keyDigit_lt _ _) (KS.SporSch.LySvM.keyDigit_lt _ _) e
   · by_cases h2 : q < 826
     · have e := congrFun (congrFun hC ⟨(q - 777) / 7, by omega⟩) ⟨(q - 777) % 7, by omega⟩
       simp only [keyC, of_apply] at e
       rw [show 777 + 7 * ((q - 777) / 7) + (q - 777) % 7 = q by omega] at e
-      exact natCast_inj_lt5 (keyDigit_lt _ _) (keyDigit_lt _ _) e
+      exact natCast_inj_lt5 (KS.SporSch.LySvM.keyDigit_lt _ _) (KS.SporSch.LySvM.keyDigit_lt _ _) e
     · obtain rfl | rfl : q = 826 ∨ q = 827 := by omega
       · rw [h826, h826']
       · rw [h827, h827']
@@ -83,10 +85,6 @@ theorem canon_actKey (M : Array (Array ℕ)) {key key' : ByteArray} (hk : Canon 
       unfold keyFun
       simp
     · exact absurd h (by simp)
-
-theorem byteArray_eq_of_beq {a b : ByteArray} (h : (a == b) = true) : a = b := by
-  have h' : (a.data == b.data) = true := h
-  exact ByteArray.ext (beq_iff_eq.1 h')
 
 theorem option_byteArray_eq_of_beq {x : Option ByteArray} {y : ByteArray}
     (h : (x == some y) = true) : x = some y := by

@@ -71,8 +71,8 @@ private theorem nParam_eq_of_prodFirstFactor_le {H S P : Subgroup (MulAut W)} {k
       exact Subgroup.subgroupOf_eq_top.mp htop
     obtain ⟨χ⟩ := nonempty_bar2_hinf_equiv_of_eq hPeq hperf
       (by
-        rw [← CFSG.pCore_map_iso 2 e.symm, KTabD.pCore_prod_eq_bot (pCore_eq_bot_of_isL2 hLA)
-          (pCore_eq_bot_of_isL2 hLB), Subgroup.map_bot])
+        rw [← CFSG.pCore_map_iso 2 e.symm, KTabD.pCore_prod_eq_bot (UC22.pCore_eq_bot_of_isL2 hLA)
+          (UC22.pCore_eq_bot_of_isL2 hLB), Subgroup.map_bot])
     exact kNshape_holds _ _ n k hN (Or.inr ⟨A, B, inferInstance, inferInstance, ⟨χ.trans e⟩,
       hLA, hLB⟩)
   ·
@@ -111,7 +111,7 @@ private theorem nParam_eq_of_prodFirstFactor_le {H S P : Subgroup (MulAut W)} {k
     obtain ⟨χ₁⟩ := nonempty_bar2_hinf_subgroupOf hPH
     rw [← hP', hinf] at χ₁
     obtain ⟨χ₂⟩ := nonempty_bar2_equiv_of_pCore_eq_bot (prodFirstFactorMulEquiv e)
-      (pCore_eq_bot_of_isL2 hLA)
+      (UC22.pCore_eq_bot_of_isL2 hLA)
     exact kNshape_holds _ _ n k hN (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv
       (χ₁.trans χ₂).symm hLA))
 
@@ -150,7 +150,7 @@ theorem nParam_eq_of_natOmegaPlusFour {H S P : Subgroup (MulAut W)} {k n : ℕ}
   · exfalso
     apply hPnot
     have hPN : P ≤ normalizer (S : Set (MulAut W)) := by
-      refine NatParMax.le_normalizer_of_subgroupOf_le hS.le hPH ?_
+      refine le_normalizer_of_subgroupOf_le hS.le hPH ?_
       rw [← IsSylowIn.coe_toSylow hS]
       exact hYle
     exact (le_inf hPH hPN).trans (NatParMax.inf_normalizer_le_inf_stabSub H S) |>.trans inf_le_right

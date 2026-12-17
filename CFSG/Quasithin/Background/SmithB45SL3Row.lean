@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.D2Transport
 public import CFSG.Quasithin.Background.SmithB45SL3Herm
 public import CFSG.Quasithin.Background.HL3NineM
 public import CFSG.Quasithin.Background.SmithB42SL3Aut
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -24,7 +26,7 @@ theorem rhoT_mem_img_of_mul_self (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     {A : GL (Fin 3) K} (h : rhoT hK A * rhoT hK A = 1) : rhoT hK A ∈ img hK := by
   obtain ⟨A', hA', hA'2⟩ := exists_sq_eq_one hn hK h
   have hdet : (A' : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    apply eq_one_of_sq_eq_one
+    apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     rw [← Matrix.det_mul, ← Units.val_mul, hA'2, Units.val_one, Matrix.det_one]
   rw [← hA', ← rho_mk hK hdet]
   exact ⟨_, rfl⟩

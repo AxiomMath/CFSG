@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -21,11 +23,6 @@ theorem rankOneMap_of_mem {Ω : Type*} [Group Ω] {Q : Subgroup Ω} {w v : Ω} (
 theorem rankOneMap_of_not_mem {Ω : Type*} [Group Ω] {Q : Subgroup Ω} {w v : Ω} (h : v ∉ Q) :
     rankOneMap Q w v = w := by
   simp [rankOneMap, h]
-
-private theorem zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 private theorem add_smulRight {W X : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     [AddCommGroup X] [Module (ZMod 2) X]
@@ -58,7 +55,7 @@ theorem mem_closure_rankOne {W X : Type*} [AddCommGroup W] [Module (ZMod 2) W] [
         rw [add_smulRight f g x]
         exact Φ₀.add_mem ihf ihg
       · intro c f _ ih
-        rcases zmod_two_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul, LinearMap.zero_smulRight]
           exact Φ₀.zero_mem
         · rw [one_smul]
@@ -96,10 +93,6 @@ theorem mem_closure_rankOne {W X : Type*} [AddCommGroup W] [Module (ZMod 2) W] [
 
 open scoped Classical in
 private noncomputable def bit (P : Prop) : ZMod 2 := if P then 0 else 1
-
-private theorem neg_one_zmod_two : (-1 : ZMod 2) = 1 := by decide
-
-private theorem one_add_one_zmod_two : (1 : ZMod 2) + 1 = 0 := by decide
 
 private theorem bit_add (P Q : Prop) : bit P + bit Q = bit (P ↔ Q) := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp [bit, hP, hQ, one_add_one_zmod_two]
@@ -151,7 +144,7 @@ theorem exists_list_prod_rankOne {Ω : Type*} [Group Ω] [Finite Ω] {E E₀ : S
             bit ((a.toMul : Ω) ∈ Q) + bit ((b.toMul : Ω) ∈ Q)
           rw [show (a + b).toMul = a.toMul * b.toMul from rfl, Subgroup.coe_mul, hkey, bit_add]
         map_smul' := fun c z => by
-          rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp [bit] }
+          rcases zmod2_cases c with rfl | rfl <;> simp [bit] }
   have lam_apply : ∀ (Q : Subgroup Ω) (hQE : Q ≤ E) (hQidx : Q.relIndex E = 2)
       (z : Additive ↥E), lam Q hQE hQidx z = bit ((z.toMul : Ω) ∈ Q) := fun _ _ _ _ => rfl
   let S : Set (Additive ↥E →ₗ[ZMod 2] ZMod 2) :=

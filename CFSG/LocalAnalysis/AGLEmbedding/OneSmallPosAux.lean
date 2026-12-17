@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.TheoremZGen
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieOpMbar
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -66,7 +68,7 @@ theorem le_sup_of_oneSmallFacts {K : Subgroup Y} [K.Normal]
   have hmem : W.map (MulAut.conjNormal (H := K)) ≤
       (T₁ : Subgroup K).map (MulAut.conj : K →* MulAut K) := by
     refine hF.pSubgroup_le _ (hW.map _) ?_ ?_
-    · refine le_normalizer_of_forall_mul_mul_inv_mem ?_
+    · refine le_normalizer_of_forall_conj ?_
       rintro _ ⟨w, hw, rfl⟩ _ ⟨t, ht, rfl⟩
       rw [key]
       have htY : (t : Y) ∈ (Rb : Subgroup Y) ⊓ K := hT₁ ▸ ⟨t, ht, rfl⟩
@@ -243,7 +245,7 @@ theorem D1OneSmallData.toPhaseThree_of_exc (hUE : KFactUPrimeExc)
   by_cases hLK : L = K
   swap
   · exact absurd (hd.cfg.red.le_of_ne_component hL hd.comp hLK
-      (two_le_pRank_of_isPGroup_not_isCyclic hd.cfg.red.prime hd.cfg.red.ne_two
+      (LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hd.cfg.red.prime hd.cfg.red.ne_two
         (Rbar.isPGroup.to_le inf_le_left) hd.noncyclic)) hLX₀
   subst hLK
   have hmem : ∀ k : L, k ∈ GLBCore p 1 (T : Subgroup L) →

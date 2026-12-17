@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2J
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_Lu (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V
   have hc' : π⁻¹ * c * π ∈ A6s := by
     have hfix : ∀ x : Fin 8, (x = a ∨ x = b) → (π⁻¹ * c * π) (π⁻¹ x) = π⁻¹ x := by
       intro x hx
-      simp only [Equiv.Perm.mul_apply, S126Ex.perm_apply_inv]
+      simp only [Equiv.Perm.mul_apply, CFSG.perm_apply_inv]
       rcases hx with rfl | rfl
       · rw [hca]
       · rw [hcb]
@@ -179,15 +181,15 @@ theorem mem_normalizer_biSup {ι : Type*} {s : Set ι} {H : ι → Subgroup G} {
 theorem exists_fix_two {c : Equiv.Perm (Fin 8)} (hc : c.IsThreeCycle) :
     ∃ a ∈ six, ∃ b ∈ six, a ≠ b ∧ c a = a ∧ c b = b := by
   classical
-  have h3 := hc.card_support
+  have h3 := hc.card_supportFinset
   have h6 : six.card = 6 := rfl
-  have h1 : 1 < (six \ c.support).card := by
-    have := Finset.le_card_sdiff c.support six
+  have h1 : 1 < (six \ c.supportFinset).card := by
+    have := Finset.le_card_sdiff c.supportFinset six
     omega
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 h1
   rw [Finset.mem_sdiff] at ha hb
-  exact ⟨a, ha.1, b, hb.1, hab, Equiv.Perm.notMem_support.1 ha.2,
-    Equiv.Perm.notMem_support.1 hb.2⟩
+  exact ⟨a, ha.1, b, hb.1, hab, Equiv.Perm.notMem_supportFinset_iff.1 ha.2,
+    Equiv.Perm.notMem_supportFinset_iff.1 hb.2⟩
 
 end S126T2
 
@@ -234,6 +236,6 @@ theorem lemma12_6_10_of (h1222 : Stmt12_2_2) :
   have hnorm : (K.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).2 hLN
   exact hH.hyp.faithful.2.1 K hKL hnorm fun x hx =>
-    two_pow_mem_of_mem_sup (isPGroup_CL h1222 hH) hCN (hdec x hx)
+    exists_two_pow_mem_of_mem_sup (isPGroup_CL h1222 hH) hCN (hdec x hx)
 
 end CFSG.Quasithin.H13

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.L71
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_line_inf_eq_bot (h : Counterexample p A θ) {B : Subgroup G}
     rw [h.card, hB.2] at h1
     have : p ^ 2 < p ^ 3 := Nat.pow_lt_pow_right h.prime.one_lt (by norm_num)
     omega
-  obtain ⟨k, hkA, hkB⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨k, hkA, hkB⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hk1 : k ≠ 1 := fun h1 => hkB (h1 ▸ one_mem B)
   have hK' := h.zpowers_mem_E1 hkA hk1
   have hdisj : B ⊓ Subgroup.zpowers k = ⊥ :=
@@ -107,7 +108,7 @@ theorem inf_zOf_inf_centralizer_le
   obtain ⟨a, haF, ha1⟩ := h.exists_ne_one_of_mem_E1 hF
   have hFa : F = Subgroup.zpowers a := h.line_eq_zpowers hF haF ha1
   have hCF : Subgroup.centralizer (F : Set G) = Subgroup.centralizer {a} := by
-    rw [hFa, centralizer_zpowers_eq_singleton]
+    rw [hFa, centralizer_zpowers_om]
   have hxZF : x ∈ zOf (S ⊓ Subgroup.centralizer {a}) := hCF ▸ hxF
   have hxCB : x ∈ Subgroup.centralizer ((F ⊔ K' : Subgroup G) : Set G) := by
     rw [centralizer_sup]

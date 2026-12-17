@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec11.Item119Used
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofTransport
 import CFSG.SignalizerFunctorTheorem.McBride.Functor.Basic
 public import CFSG.RankThree.PartTwo.Sec4.Item417ResProof
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -151,13 +152,6 @@ theorem eq_bot_of_noInv {L A T : Subgroup G} {c : G}
   rw [this, orderOf_one] at ht
   omega
 
-theorem even_of_two_pow_mod_three {n : ℕ} (h : 2 ^ n % 3 = 1) : Even n := by
-  rcases Nat.even_or_odd n with hev | ⟨k, rfl⟩
-  · exact hev
-  · exfalso
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod] at h
-    norm_num at h
-
 end Res417Two
 
 open Res417Two
@@ -224,7 +218,7 @@ theorem item417SL3PiTwo_of_frames (hSO : Item417SL3FrameOdd) (hSE : Item417SL3Fr
   let eL : L' ≃* L := Subgroup.subgroupOfEquivOfLe hLN
   have hLq' : IsQuasisimple L' := LocalCores.isQuasisimple_of_mulEquiv eL.symm hL.1
   have hA' : Maximal (fun B : Subgroup N => CFSG.Assembly.IsElemAbelian 3 B) (A.subgroupOf N) :=
-    Sec11.maximal_subgroupOf_of_le (fun B hB hAB => hAmax.eq_of_ge hB hAB) hAmax.prop hAL
+    Sec13.RonanStep131b.maximal_subgroupOf_of_le (fun B hB hAB => hAmax.eq_of_ge hB hAB) hAmax.prop hAL
   have hcardA' : Nat.card (A.subgroupOf N) = 27 := by
     rw [← hA27]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv
@@ -301,7 +295,7 @@ theorem item417SL3PiTwo_of_frames (hSO : Item417SL3FrameOdd) (hSE : Item417SL3Fr
       cases π
       · exact (hTbot (hSO N L' n K hK hqK hq2 e (A.subgroupOf N) _ hA' hcardA' hc3' hAc' hpgl
           ⟨b, hbA, hbL, hbc⟩ _ hTL' hT2' hAT')).elim
-      · have hev := Res417Two.even_of_two_pow_mod_three hqK
+      · have hev := even_of_two_pow_mod_three_eq_one hqK
         exact ⟨⟨n, by omega, hev, Or.inr ⟨hSL, isTypeCOnSL_of_subgroupOf hAL hC⟩⟩,
           hautG (hSE N L' n K hK hqK e (A.subgroupOf N) _ hA' hcardA' hc3' hAc' hpgl
             ⟨b, hbA, hbL, hbc⟩)⟩
@@ -309,7 +303,7 @@ theorem item417SL3PiTwo_of_frames (hSO : Item417SL3FrameOdd) (hSE : Item417SL3Fr
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨π, K, _, hK, hqK, hq2, ⟨e⟩⟩ :=
-      exists_pslPi_model hn (Res417.isoLThreePi_congr eL hPSL) hLq'
+      exists_pslPi_model hn (Sec14.isoLThreePi_of_mulEquiv148 eL hPSL) hLq'
     have hθ := aschbacherSolvableCore_eq_bot_proj hK hqK hLq' e
     have : Group.IsPerfect L' := hLq'.1
     have := isPerfect_projImage_of_equiv e
@@ -325,7 +319,7 @@ theorem item417SL3PiTwo_of_frames (hSO : Item417SL3FrameOdd) (hSE : Item417SL3Fr
     · cases π
       · exact (hTbot (hLO N L' n K hK hqK hq2 e (A.subgroupOf N) _ hA' hcardA' hc3' hAc' hpgl
           hframe _ hTL' hT2' hAT')).elim
-      · have hev := Res417Two.even_of_two_pow_mod_three hqK
+      · have hev := even_of_two_pow_mod_three_eq_one hqK
         have hiso : Nonempty (L ≃* projSL 3 (GaloisField 2 n)) := by
           rcases hPSL with ⟨-, hφ⟩ | ⟨h3, -⟩
           · exact hφ

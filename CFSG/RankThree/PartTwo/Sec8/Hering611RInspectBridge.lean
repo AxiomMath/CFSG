@@ -44,7 +44,7 @@ theorem alt47_of_cfg (h47 : Sec4.Item4_7) (C : Hering611.Cfg611 G A c L E T d S 
   have hKd : K ∈ thetaComponentsAt 3 d := lZeroStarAt_subset A d C.mem_K
   set M := Subgroup.centralizer ({d} : Set G) with hM
   have hM4 : SectionFourHyp M := hst.toTheoremFourHyp.sectionFourHyp
-    (Sec6.centralizer_ne_top_of_ne_one hst.toTheoremFourHyp hd1)
+    (Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hd1)
   obtain ⟨K', hK', rfl⟩ := hKd
   set d' : M := ⟨d, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ with hd'
   have hd'Z : d' ∈ Subgroup.center M := by

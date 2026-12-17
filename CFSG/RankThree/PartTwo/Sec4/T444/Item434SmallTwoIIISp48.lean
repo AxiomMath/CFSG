@@ -61,7 +61,7 @@ theorem exists_fixed_E9_sp4 (α : MulAut (StatedProj (StatedSp 2 F))) (hα : α 
     ((conjAut 2 F H : StatedProj (StatedSp 2 F) ≃* StatedProj (StatedSp 2 F)) :
       StatedProj (StatedSp 2 F) →* StatedProj (StatedSp 2 F)) with hc
   have hinj : Function.Injective (c.comp (proj 2 F)) :=
-    (conjAut 2 F H).injective.comp proj_injective_of_charTwo
+    (conjAut 2 F H).injective.comp Quasithin.Sp4.proj_injective
   obtain ⟨hab, hcard⟩ := isElemAbelian_sp4E9 (F := F)
   refine ⟨(sp4E9 F).map (c.comp (proj 2 F)),
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ hab,

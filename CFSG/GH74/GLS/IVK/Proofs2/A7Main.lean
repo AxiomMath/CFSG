@@ -29,7 +29,7 @@ theorem alt_le_of_good {H : Subgroup S7} {a b : S7} (ha : a ∈ T0list) (ha2 : a
       exact hHb ⟨mem_centralizer_singleton_iff.2 hc, Equiv.Perm.mem_alternatingGroup.2 hs⟩
   simp only [Good, Bool.and_eq_true, List.any_eq_true, decide_eq_true_eq] at hg
   obtain ⟨⟨c, hc, hc3⟩, hreach⟩ := hg
-  have h3 : c.IsThreeCycle := card_support_eq_three_iff.mp hc3
+  have h3 : c.IsThreeCycle := card_supportFinset_eq_three_iff.mp hc3
   have htrans : ∀ j : Fin 7, ∃ h ∈ H, h 6 = j := fun j =>
     reach_sound hL 6 j (by
       have : j ∈ reach (GC a ++ GC b) := by rw [hreach]; exact Finset.mem_univ j
@@ -78,10 +78,6 @@ theorem V0_gen : ∀ a ∈ V0list, ∀ b ∈ V0list, a ≠ 1 → b ≠ 1 → a �
 theorem V0_nodup : V0list.Nodup := by decide +kernel
 
 theorem r_sq_mem_V0 : r ^ 2 ∈ V0list := by decide +kernel
-
-theorem r_sq_sq : (r ^ 2) ^ 2 = 1 := by decide +kernel
-
-theorem r_sq_ne_one : r ^ 2 ≠ 1 := by decide +kernel
 
 end T0
 
@@ -141,7 +137,7 @@ theorem a7_T0_main {W : Subgroup S7} (hWT : ∀ x ∈ W, x ∈ T0list) {a b : S7
     have hz : r ^ 2 ∈ W := hV0W _ r_sq_mem_V0
     have hzs : r ^ 2 ≠ x * v := fun h => hxvV (by rw [← h]; exact r_sq_mem_V0)
     have hc : r ^ 2 * (x * v) = (x * v) * r ^ 2 := r_sq_central _ (hWT _ hs)
-    exact hxvV (key _ hz _ hs r_sq_sq hxv2 r_sq_ne_one hs1 hzs hc).2
+    exact hxvV (key _ hz _ hs CFSG.GH74.GLS.IVK.A7.rsq_sq hxv2 CFSG.GH74.GLS.IVK.A7.rsq_ne_one hs1 hzs hc).2
   · exact hV0W x
 
 end Main

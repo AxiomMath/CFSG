@@ -37,7 +37,7 @@ theorem H_eq_G1_six_S6 (hTL : ¬ T ≤ L) : H = S.G1 := by
   set A := S.toA5Sit hNS h13315 h1356two hH hna
   have hQ1Q : pCoreOf 2 S.G1 ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2
-      ((pCoreOf_two_le_of_isSylowTwoOf hF1.sylow_H).trans A.T_le_H)
+      ((F53Push.pCoreOf_le_of_sylow hF1.sylow_H).trans A.T_le_H)
       (hHG1.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
   have hUQ1 : conjClosure S.V3 H ≤ pCoreOf 2 S.G1 :=
     (conjClosure_mono le_rfl hHG1).trans hF1.conjClosure_Vp_le_pCoreOf

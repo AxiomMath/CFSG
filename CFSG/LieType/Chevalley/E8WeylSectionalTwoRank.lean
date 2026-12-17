@@ -21,9 +21,6 @@ theorem e8Frame_reflCheck : reflCheck () = true :=
 theorem e8Frame_frameCheck : frameCheck () = true :=
   Certificates.certificate20190.2.2.1
 
-theorem e8Frame_lineCheck : lineCheck () = true :=
-  Certificates.certificate20190.2.2.2
-
 namespace E8Weyl
 
 theorem wordAct_eq (ω : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
@@ -122,7 +119,7 @@ theorem lineCheck_spec :
     (∃ b ∈ lineList (), b * b ∉ transList ()) ∧
     (∀ b ∈ lineList (), b = 1 ∨ fixedSigns b ≤ 2 ^ 6) ∧
     (∀ a ∈ transList (), a = 1 ∨ fixedSigns a ≤ 2 ^ 4) := by
-  have h := e8Frame_lineCheck
+  have h := CertificateChecks.Batch20190.lineCheck_true
   simp only [lineCheck, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, Bool.or_eq_true,
     decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, and_assoc] at h
   exact h
@@ -606,13 +603,6 @@ theorem map_frameSylow' : frameSylow'.map framePermHom = frameGroup := by
 
 end Contract
 
-private theorem card_weylGroup_E8_eq :
-    Nat.card (WeylGroup .E8) = 696729600 := by
-  have h := CFSG.RankThree.Chevalley.sum_length_E8_eq 1
-  simp at h
-  rw [Nat.card_eq_fintype_card]
-  exact h
-
 
 end E8Weyl
 
@@ -627,7 +617,7 @@ theorem sectionalTwoRankLE_weylGroup_E8 :
     rw [Subgroup.card_map_of_injective frameStab.subtype_injective, hcardS0]
   have hidx : S.index = 42525 := by
     have h := S.index_mul_card
-    rw [hcardS, card_weylGroup_E8_eq] at h
+    rw [hcardS, StandardType.NoOffExc.card_weyl_E8] at h
     norm_num at h
     omega
   refine sectionalTwoRankLE_of_odd_index S (by rw [hidx]; exact ⟨21262, by norm_num⟩) ?_

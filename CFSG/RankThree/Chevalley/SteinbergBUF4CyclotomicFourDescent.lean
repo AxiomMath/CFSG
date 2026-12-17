@@ -48,18 +48,8 @@ theorem entrywise_baseChangeGL_eq {τ : Tag} {L Ω : Type} [Field L] [Field Ω] 
     Units.map (entrywiseHom F) (baseChangeGL ι g) =
       baseChangeGL ι (Units.map (entrywiseHom σ) g) := by
   have e : F.comp ι = ι.comp σ := RingHom.ext fun b => h b
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, e]
-
-theorem subsystemGroup_le_adjointGroup_of_any {τ : Tag} {L : Type} [Field L]
-    (J : Set (Fin τ.rank)) : subsystemGroup τ L J ≤ adjointGroup τ L := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨i, -, c, rfl | rfl⟩
-  exacts [xUnit_mem_adjointGroup i c, yUnit_mem_adjointGroup i c]
-
-theorem torusGroup_le_adjointGroup_of_any {τ : Tag} {L : Type} [Field L] :
-    torusGroup τ L ≤ adjointGroup τ L :=
-  ((triangular_borel_structure.{0, 0} τ L).2.2.2.2.2.2.2.2.2.2.2 L).1 |>.trans' le_sup_left
 
 section Image
 

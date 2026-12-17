@@ -20,7 +20,7 @@ open scoped commutatorElement
 @[expose] def GGHalfBlk.lab (b : GGHalfBlk) (c : Fin 6) : Fin 8 :=
   ⟨b.off + c.val, by cases b <;> simp only [GGHalfBlk.off] <;> omega⟩
 
-private theorem ggHalfGraphTheta_lab_mem (b : GGHalfBlk) (c : Fin 6) : b.Lab (b.lab c) := by
+public theorem ggHalfGraphTheta_lab_mem (b : GGHalfBlk) (c : Fin 6) : b.Lab (b.lab c) := by
   cases b <;> fin_cases c <;>
     simp only [GGHalfBlk.Lab, GGHalfBlk.lab, GGHalfBlk.off, Fin.val_mk] <;> omega
 

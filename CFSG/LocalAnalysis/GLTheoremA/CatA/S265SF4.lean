@@ -49,7 +49,6 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
@@ -58,6 +57,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerComponentDvd
 
 public section
 
@@ -103,8 +104,8 @@ private theorem glaPLayer_ne_bot_of_diag_eq (hp : p.Prime) (hp2 : p ≠ 2)
     hp2 hpF hMp (fun r s hrs => by rw [hM]; exact diagonal_apply_ne _ hrs) hij
     (by rw [hM]; simp only [diagonal_apply_eq, htij])
   rw [hMc] at hQf
-  exact glaPLayer_ne_bot_of_le_glaLayer hp (perfectInLayer_conjAut
-    (CFSG.LieType.SeitzGeneration.natCast_ne_zero_of_dvd_card_sub_one hp hpF) hA Q hQf hQc) hQp
+  exact S265G.glaPLayer_ne_bot_of_le_layer hp (perfectInLayer_conjAut
+    (natCast_ne_zero_of_dvd_card_sub_one hp hpF) hA Q hQf hQc) hQp
 
 private theorem card_le_of_diag_nl (hn : 2 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     (hpF : p ∣ Nat.card F - 1) {X : Subgroup (MulAut (projectiveSL n F))}

@@ -62,7 +62,7 @@ theorem padicValNat_two_factorial_top {n a : ℕ} (ha : 1 ≤ a) (h1 : 2 ^ a ≤
   omega
 
 theorem exists_fpf_involution {n a : ℕ} (ha : 2 ≤ a) (h : 2 ^ a ≤ n) :
-    ∃ c : Perm (Fin n), c * c = 1 ∧ sign c = 1 ∧ c.support.card = 2 ^ a := by
+    ∃ c : Perm (Fin n), c * c = 1 ∧ sign c = 1 ∧ c.supportFinset.card = 2 ^ a := by
   have hk2 : 2 * 2 ^ (a - 1) = 2 ^ a := by
     obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
     rw [Nat.add_sub_cancel]
@@ -72,7 +72,7 @@ theorem exists_fpf_involution {n a : ℕ} (ha : 2 ≤ a) (h : 2 ^ a ≤ n) :
     (Fin n)).2 ⟨by
       simp only [Multiset.sum_replicate, smul_eq_mul, Fintype.card_fin]
       omega, fun x hx => by rw [Multiset.eq_of_mem_replicate hx]⟩
-  have hcard : c.support.card = 2 ^ a := by
+  have hcard : c.supportFinset.card = 2 ^ a := by
     rw [← Perm.sum_cycleType, hc]
     simp only [Multiset.sum_replicate, smul_eq_mul]
     omega
@@ -93,7 +93,7 @@ theorem exists_fpf_involution {n a : ℕ} (ha : 2 ≤ a) (h : 2 ^ a ≤ n) :
 
 theorem padicValNat_card_centralizer_alt {n a : ℕ} (ha : 2 ≤ a) (h1 : 2 ^ a ≤ n)
     (h2 : n < 2 ^ (a + 1)) {c : Perm (Fin n)} (hc2 : c * c = 1)
-    (hcard : c.support.card = 2 ^ a) :
+    (hcard : c.supportFinset.card = 2 ^ a) :
     padicValNat 2 (Nat.card ↥(centralizer ({c} : Set (Perm (Fin n))) ⊓ alternatingGroup (Fin n)))
       + 1 = padicValNat 2 n.factorial := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -135,7 +135,7 @@ theorem exists_hub {n : ℕ} (hn : 8 ≤ n) {K : Type} [Group K] [Finite K] (C :
   obtain ⟨c, hc2, hcs, hcard⟩ := exists_fpf_involution (by omega : 2 ≤ a) h1
   have hc1 : c ≠ 1 := by
     intro h
-    rw [h, Perm.support_one, Finset.card_empty] at hcard
+    rw [h, Perm.supportFinset_one, Finset.card_empty] at hcard
     have := pow_pos (show (0 : ℕ) < 2 by norm_num) a
     omega
   set D : Subgroup (Perm (Fin n)) :=
@@ -170,7 +170,7 @@ theorem exists_hub {n : ℕ} (hn : 8 ≤ n) {K : Type} [Group K] [Finite K] (C :
   set S : Sylow 2 K := Sylow.ofCard (P'.comap C.ρ) hS₀card with hS
   obtain ⟨y, hy⟩ := C.exists_ρ_eq (Perm.mem_alternatingGroup.1 (hP'A hcP'))
   have hyρ : C.ρ y * C.ρ y = 1 := by rw [hy]; exact hc2
-  have h8 : 8 ∣ (C.ρ y).support.card := by
+  have h8 : 8 ∣ (C.ρ y).supportFinset.card := by
     rw [hy, hcard]
     exact (Nat.pow_dvd_pow 2 ha3)
   refine ⟨S, y, ?_, (C.sq_eq_one_iff_dvd hn hyρ).2 h8, ?_, ?_⟩

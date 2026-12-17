@@ -53,7 +53,7 @@ theorem isIsogeny_of_surjective_points_of_finite_ker
     [Finite (BialgHom.mapDomain (A := k) f.hom).ker]
     (hf : Function.Surjective (BialgHom.mapDomain (A := k) f.hom)) :
     TauCeti.CommHopfAlgCat.IsIsogeny f := by
-  have hflat := CFSG.ThirdParty.TauCeti.CommHopfAlgCat.faithfullyFlat_of_dominant f
+  have hflat := TauCeti.CommHopfAlgCat.faithfullyFlat_of_dominant f
     ((RingHom.denseRange_comap_iff_injective _).2 (injective_of_surjective_points H K f hf))
   exact (TauCeti.CommHopfAlgCat.isIsogeny_iff f).2 ⟨
     (TauCeti.CommHopfAlgCat.finite_iff_moduleFinite_quotient_kernelHopfIdeal f hflat).2

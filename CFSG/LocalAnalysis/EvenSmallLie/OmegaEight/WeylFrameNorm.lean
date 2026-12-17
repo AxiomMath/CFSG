@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylFrame
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAGLCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylT
+import Certificates.Kernel.LocalComp.Weyl3186
 
 public noncomputable section
 
@@ -382,7 +383,7 @@ theorem flip_list_eq : ∀ i : Fin 8, (flipList.getD i 0 : ℕ) = (frameFlip i :
 theorem frameSinger_mem_realized : frameSinger ∈ frameRealizedW := by
   obtain ⟨hrep, hmem, hpow, himg, -⟩ := singer_facts
   set w := permOfArr 240 singerArr
-  have h7 : w ^ 7 = 1 := (isId_iff (rep_powArr' hrep 7)).1 hpow
+  have h7 : w ^ 7 = 1 := (CertificateChecks.KernelLC.W3186.isId_iff' (rep_powArr' hrep 7)).1 hpow
   have hsign : Equiv.Perm.sign w = 1 := by
     have := congrArg Equiv.Perm.sign h7
     rw [map_pow, map_one] at this

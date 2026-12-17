@@ -15,10 +15,6 @@ namespace HatA6
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem one_le_rAV_of_le_index (hV : ∀ v : V, v ^ 2 = 1) {X B : Subgroup (MulAut V)}
-    (hB : IsA2 X B) (h : Nat.card B ≤ (fixV B).index) : 1 ≤ rAV B :=
-  CFSG.Quasithin.RAV.one_le_rAV_of_le_index hV hB h
-
 variable {hsq : ∀ v : V, v * v = 1} {z : MulAut V} {u : Fin 3 → V}
   (hb : Function.Bijective (coordHom hsq z u)) (hzz : ∀ w, z (z w) = w * z w)
 
@@ -75,7 +71,7 @@ theorem asB42HatA6_holds : AsB42HatA6 := by
   have hq : qOf G = ((1 : ℚ) : WithTop ℚ) := by
     refine qOf_eq_of_offenders hV le_rfl (fun B hB => ?_) ⟨A, hA, B1_4_1 hV hA⟩
     obtain ⟨-, h4, h16, -⟩ := hfacts B hB
-    refine one_le_rAV_of_le_index hV hB.isA2 ?_
+    refine RAV.one_le_rAV_of_le_index hV hB.isA2 ?_
     have := (fixV B).card_mul_index
     rw [h16, hcard] at this
     omega

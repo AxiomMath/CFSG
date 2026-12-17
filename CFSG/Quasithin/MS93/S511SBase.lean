@@ -4,6 +4,10 @@ public import CFSG.Quasithin.MS93.S511B6
 public import CFSG.Quasithin.MS93.S5B56Z
 public import CFSG.Quasithin.MS93.S5Q2EvenZ
 public import CFSG.Quasithin.MS93.C56Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -27,7 +31,7 @@ theorem xm_inf_centralizer_jOff_le (h53 : S53) (h : PUHyp M T L) (hmin : PUMin M
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hρ hρε
   have key := h53 G M T L h hmin hb k F _ _ a hd
-  rw [xm_smul, S5B.jOff_smul h.le hLn, PU.centralizer_map_mulEquiv,
+  rw [xm_smul, S5B.jOff_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, S5B.uSub_smul h.le hLn,
     S5B.dSub_smul h.le hLn, ← Subgroup.map_sup]
   exact Subgroup.map_mono key
@@ -43,7 +47,7 @@ theorem xm_inf_uSub_sup_dSub_le (h : PUHyp M T L)
   have hn : S5.dSub h.le L ρ ≤
       Subgroup.normalizer (S5.uSub h.le L ρ : Set (puAmalgam h.le).Universal) :=
     (inf_le_left.trans (qv_le_stab _ _)).trans
-      (le_normalizer_commutator (stab_le_normalizer_zm _ _)
+      (CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ _)
         (stab_le_normalizer_puTrans h.le
           ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer) _))
   have hx' : x ∈ ((S5.uSub h.le L ρ ⊔ S5.dSub h.le L ρ : Subgroup _) :
@@ -121,8 +125,8 @@ theorem zm_inf_xm_inf_centralizer_jOff_le_zm_e (h32 : S32) (h53 : S53) (hZ : S5Q
   · exact S5Q2.UC.zm_inf_xm_inf_centralizer_jOff_le_zm h hZ hmin hb hd hXU hβδ hl
   · exact (le_inf (inf_le_left.trans inf_le_right) inf_le_right).trans
       ((xm_inf_centralizer_jOff_le_sup h53 h hmin hb hd
-        (zq_le_centralizer_of_not h32 h hd fun hn => hXU hn.2) (isMVtx_baseA _)
-        (adj_baseA_baseB _)).trans (uSub_sup_le_zm h (isMVtx_baseA _)))
+        (zq_le_centralizer_of_not h32 h hd fun hn => hXU hn.2) (PU.isMVtx_baseA _)
+        (adj_baseA_baseB _)).trans (uSub_sup_le_zm h (PU.isMVtx_baseA _)))
 
 theorem zm_inf_xm_inf_centralizer_jOff_le_zm_e' (h32 : S32) (h53 : S53) (hZ : S5Q2.Q2EvenZ)
     (h : PUHyp M T L) (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam h.le))
@@ -131,7 +135,7 @@ theorem zm_inf_xm_inf_centralizer_jOff_le_zm_e' (h32 : S32) (h53 : S53) (hZ : S5
     (hl : S5.Case56 h (2 ^ k) a δ l) :
     ZM _ (baseA (puAmalgam h.le)) ⊓ XM _ δ ⊓
         Subgroup.centralizer (S5.jOff h.le L (2 ^ k) δ (baseB _) : Set _) ≤ ZM _ δ := by
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
   by_cases hXU : Xq M = Uq M T L ⊔ Zq M L
   · exact S5Q2.UC.zm_inf_xm_inf_centralizer_jOff_le_zm' h hZ hmin hb hd hXU hβδ hl
   · exact (le_inf (inf_le_left.trans inf_le_right) inf_le_right).trans
@@ -191,7 +195,7 @@ theorem zz56 (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h32 : S32) (h : PUHyp M T 
   have hb2 : 2 < critDist (puAmalgam h.le) := by omega
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβadj := adj_baseA_baseB (puAmalgam h.le)
   have hd2 : (puAmalgam h.le).treeGraph.dist (baseA _) α' = critDist (puAmalgam h.le) := hc.2.1
   have h59' := h59 G M T L h hmin hb k F _ _ a hd α' hc hαβ
@@ -199,7 +203,7 @@ theorem zz56 (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h32 : S32) (h : PUHyp M T 
   have hβγ : (puAmalgam h.le).treeGraph.Adj (baseB _) γ := by
     have := adj_geo _ (u := baseA (puAmalgam h.le)) (w := α') (i := 1) (by omega)
     rwa [hαβ] at this
-  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (not_isMVtx_baseB _)
+  have hγM : IsMVtx _ γ := (isMVtx_iff_of_adj _ hβγ.symm).2 (PU.not_isMVtx_baseB _)
   have hdαγ : (puAmalgam h.le).treeGraph.dist (baseA _) γ = 2 := dist_geo _ (by omega)
   obtain ⟨hJγ, hl', -, hJl⟩ := hl
   have hcardJ := S5C56.lt_card_vIm_jOff h54 h hmin hb2 hd hl' hJl
@@ -247,12 +251,12 @@ theorem zz56 (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h32 : S32) (h : PUHyp M T 
       (MulAut.conj t⁻¹).toMonoidHom = S5.jOff h.le L (2 ^ k) (baseA _) (baseB _) := by
     calc _ = ((S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _)).map
           (MulAut.conj t).toMonoidHom).map (MulAut.conj t⁻¹).toMonoidHom := by rw [htJ]
-      _ = _ := map_conj_inv_map_conj _ t
+      _ = _ := conj_conj_inv _ t
   set δ := t⁻¹ • baseA (puAmalgam h.le) with hδ
   have hβδ : (puAmalgam h.le).treeGraph.Adj (baseB _) δ := by
     have := (adj_smul _ t⁻¹ _ _).2 hαβadj.symm
     rwa [htβ'] at this
-  have hδM : IsMVtx _ δ := (isMVtx_smul _ _ _).2 hα
+  have hδM : IsMVtx _ δ := (PU.isMVtx_smul _ _ _).2 hα
   have hQδJ : Qv _ δ ≤ S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) := by
     have e := S5B.jOff_smul h.le hLn (2 ^ k) t⁻¹ (baseA (puAmalgam h.le)) (baseB _)
     rw [htJ', htβ'] at e
@@ -263,20 +267,20 @@ theorem zz56 (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h32 : S32) (h : PUHyp M T 
     rw [← zm_smul, hδ, smul_inv_smul]
   have hw₀α : t⁻¹ * w * t ∈ ZM _ (baseA (puAmalgam h.le)) := by
     have h1 : w ∈ ZM _ γ := hw.2
-    rw [hZγ, mem_map_conj] at h1
+    rw [hZγ, mem_map_conj_iff'] at h1
     exact h1
   have hw₀δ : t⁻¹ * w * t ∈ ZM _ δ := by
     have h1 : w ∈ ZM _ (baseA (puAmalgam h.le)) := hw.1
-    rw [hZα, mem_map_conj] at h1
+    rw [hZα, mem_map_conj_iff'] at h1
     exact h1
   have hCJ : (Subgroup.centralizer
       (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) : Set _)).map
         (MulAut.conj t).toMonoidHom =
       Subgroup.centralizer (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) : Set _) := by
-    rw [← PU.centralizer_map_mulEquiv, htJ]
+    rw [← centralizer_map_mulEquiv_toMonoidHom, htJ]
   have hw₀J : t⁻¹ * w * t ∉ Subgroup.centralizer
       (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) : Set _) := fun h0 =>
-    hwJ (by rw [← hCJ, mem_map_conj]; exact h0)
+    hwJ (by rw [← hCJ, mem_map_conj_iff']; exact h0)
   obtain ⟨u₀, hu₀, c₀, hc₀, he₀⟩ := hdec _ hw₀α
   have hu₀J : u₀ ∉ Subgroup.centralizer
       (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) : Set _) := fun h0 =>
@@ -298,7 +302,7 @@ theorem zz56 (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h32 : S32) (h : PUHyp M T 
     rw [← qv_smul, hδ, smul_inv_smul]
   have hrel' : (Subgroup.centralizer (Qv _ (baseA (puAmalgam h.le)) : Set _)).relIndex
       (S5.uSub h.le L γ) ≤ 2 ^ k := by
-    rw [hUγ, hQα, PU.centralizer_map_mulEquiv,
+    rw [hUγ, hQα, centralizer_map_mulEquiv_toMonoidHom,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj t).injective]
     exact hrel
   have hUγZ : S5.uSub h.le L γ ≤ ZM _ γ :=
@@ -317,7 +321,7 @@ theorem zz56 (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h32 : S32) (h : PUHyp M T 
     rintro u ⟨huC, huU⟩
     have huX : u ∈ XM _ (baseA (puAmalgam h.le)) :=
       mem_omegaOneCenterOf (hUγQ huU) (fun y hy => Subgroup.mem_centralizer_iff.1 huC y hy)
-        (sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hγM (hUγZ huU)))
+        (A4.sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hγM (hUγZ huU)))
     refine ⟨Subgroup.subset_closure ⟨?_, fun y hy => ?_⟩, huU⟩
     · exact le_iSup₂_of_le (f := fun ρ' (_ : ρ' ∈ {ρ' : Vtx (puAmalgam h.le) |
         (puAmalgam h.le).treeGraph.dist (baseA (puAmalgam h.le)) ρ' ≤ 2}) =>
@@ -326,7 +330,7 @@ theorem zz56 (h53 : S53) (h54 : S54) (h59 : S5B.S59) (h32 : S32) (h : PUHyp M T 
   have hUγβ : S5.uSub h.le L γ ≤ Qv _ (baseB (puAmalgam h.le)) :=
     hUγZ.trans ((zm_le_qv_self _ hγM hb0).trans (qv_le_qv _ hyp hγM hβγ.symm))
   have : Finite ↥(Qv (puAmalgam h.le) (baseB (puAmalgam h.le))) :=
-    finite_qv _ hyp (not_isMVtx_baseB _)
+    finite_qv _ hyp (PU.not_isMVtx_baseB _)
   have : Finite ↥(S5.uSub h.le L γ) :=
     Finite.of_injective (Subgroup.inclusion hUγβ) (Subgroup.inclusion_injective hUγβ)
   have hle : (S5.bSub h.le L (baseA (puAmalgam h.le))).relIndex (S5.uSub h.le L γ) ≤
@@ -454,7 +458,7 @@ theorem false_of_b6 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h53 : S53) (h54 
         ZM _ μ ⊓ ZM _ (baseA (puAmalgam h.le)) ⊓ ZM _ (geo _ (baseA (puAmalgam h.le)) α' 2) ≤
           stabCenter _ (baseA (puAmalgam h.le)) := fun α' hc hαβ _ hgood _ =>
     cent_of_goodF h53 h54 h59 h32 h hmin hb hd hc hαβ hgood
-  obtain ⟨α', hcα⟩ := exists_isCritical_of_isMVtx _ hyp (isMVtx_baseA (puAmalgam h.le))
+  obtain ⟨α', hcα⟩ := exists_isCritical_of_isMVtx _ hyp (PU.isMVtx_baseA (puAmalgam h.le))
   obtain ⟨s, -, hch, hgood⟩ := exists_isChain_goodF h32 hX2 h52 h54 h56f h59 h hmin hb hd
     h56all hcα 2
   have hdd := hch.dist_eq

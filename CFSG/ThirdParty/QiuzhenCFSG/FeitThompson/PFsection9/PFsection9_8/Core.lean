@@ -307,8 +307,8 @@ public theorem theorem_9_nb_redM_W2_le_ambientDerived_sec9
   have hSecond_le_D :
       section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
     simpa [section16SecondDerivedSubgroup] using
-      (section12_ambientDerivedSubgroup_le (G := G)
-        (E := ambientDerivedSubgroup M))
+      (section15_ambientDerived_le (G := G)
+        (M := ambientDerivedSubgroup M))
   exact hSecond_le_D (hW2le hx).2
 
 public theorem theorem_9_nb_redM_W1_inf_W2_eq_bot_sec9
@@ -541,7 +541,7 @@ public theorem theorem_9_nb_redM_W1_map_mk_K_card_eq_sec9
           natCard_map_mk'_eq_of_le_isComplement'
             ((ambientDerivedSubgroup M).subgroupOf M) (W1.subgroupOf M)
             (K.subgroupOf M) hNleD hcomp
-    _ = Nat.card W1 := natCard_subgroupOf_eq W1 M hW1M
+    _ = Nat.card W1 := rankThree_card_subgroupOf_eq W1 M hW1M
 
 public theorem theorem_9_nb_redM_W1_map_mk_K_card_ne_one_sec9
     {G : Type u} [Group G] [Finite G]
@@ -614,7 +614,7 @@ public theorem theorem_9_nb_redM_W1_map_mk_K_isHall_sec9
     ⟨_hMFsource, _hW1cyc, _hW1ne, hW1hall, _hcompMW1, _hrest⟩
   rcases hW1hall with ⟨_hW1M, hHall⟩
   exact ⟨subgroupPrimeSet W1,
-    isHallSubgroup_map_of_surjective_sec9 hHall qM
+    IsHallSubgroup.map_of_surjective hHall qM
       (QuotientGroup.mk'_surjective (K.subgroupOf M))⟩
 
 public theorem theorem_9_nb_redM_M_mod_K_quotient_internalDirectProduct_sec9
@@ -813,7 +813,7 @@ public theorem theorem_9_nb_redM_M_mod_K_quotient_centralizer_sec9
       (x : M ⧸ K.subgroupOf M) =
       (W2.subgroupOf M).map qM
   have hP : Section8.typePDefinitionData M MF U W1 W2 := h92.typePDefinitionData
-  have hDleM : ambientDerivedSubgroup M ≤ M := section12_ambientDerivedSubgroup_le
+  have hDleM : ambientDerivedSubgroup M ≤ M := section15_ambientDerived_le
   have hDnormal : ((ambientDerivedSubgroup M).subgroupOf M).Normal := by
     simpa using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
   let : ((ambientDerivedSubgroup M).subgroupOf M).Normal := hDnormal
@@ -828,14 +828,14 @@ public theorem theorem_9_nb_redM_M_mod_K_quotient_centralizer_sec9
   have hDcard :
       Nat.card ((ambientDerivedSubgroup M).subgroupOf M) =
         Nat.card (ambientDerivedSubgroup M) :=
-    natCard_subgroupOf_eq (ambientDerivedSubgroup M) M hDleM
+    rankThree_card_subgroupOf_eq (ambientDerivedSubgroup M) M hDleM
   have hW1M : W1 ≤ M :=
     W1_le_M_of_hypothesis_9_2_sec9 M MF U W1 W2 q h92
   have hW1card : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-    natCard_subgroupOf_eq W1 M hW1M
+    rankThree_card_subgroupOf_eq W1 M hW1M
   have hcopW1D :
       Nat.Coprime (Nat.card W1) (Nat.card (ambientDerivedSubgroup M)) :=
-    typePDefinitionData_W1_card_coprime_ambientDerived_sec9 hP
+    Section8.theorem_8_13_typeP_W1_coprime_ambientDerived hP
   have hcopD_W1sub :
       Nat.Coprime (Nat.card ((ambientDerivedSubgroup M).subgroupOf M))
         (Nat.card (W1.subgroupOf M)) := by
@@ -875,7 +875,7 @@ public theorem theorem_9_nb_redM_M_mod_K_quotient_centralizer_sec9
         (Subgroup.le_normalizer_of_normal
           (H := (ambientDerivedSubgroup M).subgroupOf M))
     have hR0card_dvd_W1 : Nat.card R0 ∣ Nat.card (W1.subgroupOf M) := by
-      rw [← natCard_subgroupOf_eq R0 (W1.subgroupOf M) hR0_le_W1]
+      rw [← rankThree_card_subgroupOf_eq R0 (W1.subgroupOf M) hR0_le_W1]
       exact Subgroup.card_subgroup_dvd_card (R0.subgroupOf (W1.subgroupOf M))
     have hcopDR0 :
         Nat.Coprime (Nat.card ((ambientDerivedSubgroup M).subgroupOf M))

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42D4Pure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,11 +12,6 @@ namespace CFSG.Quasithin.B42D4
 open scoped commutatorElement
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4
-
-theorem commutator_mem {G : Type*} [Group G] {H : Subgroup G} {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 section Span
 
@@ -229,9 +227,9 @@ theorem np_conj {ν μ : Fin TwistTag.D4.tag.rank → ℤ} (h1 : d4CommB d4P ν 
         (Xr d4P 1)⁻¹ := by group
     _ = Xr d4P 1 * (Xr μ x * Xr ν x) * (Xr d4P 1)⁻¹ := by rw [e1, e2]
     _ = (Xr d4P 1 * Xr μ x * (Xr d4P 1)⁻¹) * (Xr d4P 1 * Xr ν x * (Xr d4P 1)⁻¹) :=
-        conj_mul2 _ _ _
+        aux_conj_mul _ _ _
     _ = Xr μ x := by
-        rw [e3, e1, mul_assoc, ← hc, ← mul_assoc, Xr_mul_self, one_mul]
+        rw [e3, e1, mul_assoc, ← hc, ← mul_assoc, QuasithinUnique.Lin2.D4Exam.d4_mul_self, one_mul]
 
 omit [Finite K] in
 theorem np_ox₄ (d : K) :
@@ -302,13 +300,13 @@ theorem five_lines_generate (hσ1 : ∃ x : K, σ x ≠ x) {t₁ t₂ t₃ : K}
       (by decide +kernel) β 1
     rw [mul_one] at h
     rw [← h]
-    exact commutator_mem (hH β hβ) (hnP 1 (map_one σ))
+    exact commutatorElement_mem (hH β hβ) (hnP 1 (map_one σ))
   have hnC : ∀ β : K, σ β = β → Xr (-d4C) β ∈ H := fun β hβ => by
     have h := commutator_of_d4SumB (K := K) (α := d4P) (β := -d4H) (γ := -d4C)
       (by decide +kernel) β 1
     rw [mul_one] at h
     rw [← h]
-    exact commutator_mem (hP β hβ) (hnH 1 (map_one σ))
+    exact commutatorElement_mem (hP β hβ) (hnH 1 (map_one σ))
   have hMb : orbitRankOneGroup TwistTag.D4 K τ₀ ⟨1, by decide⟩ ≤ H := by
     refine (Subgroup.closure_le _).2 ?_
     have hfix : ∀ c : orbitField TwistTag.D4 K τ₀ ⟨1, by decide⟩, σ (c : K) = c := fun c => by
@@ -351,7 +349,7 @@ theorem five_lines_generate (hσ1 : ∃ x : K, σ x ≠ x) {t₁ t₂ t₃ : K}
     have hz1 := hz s hs 1 (map_one σ)
     rw [one_mul, one_mul] at hz1
     have hcomm := comm_y_z σ hσ3 s (β * s') (β * (σ s' * σ (σ s'))) (σ s * σ (σ s))
-    have hmem := commutator_mem (hy s' hs' β hβ) hz1
+    have hmem := commutatorElement_mem (hy s' hs' β hβ) hz1
     rw [hcomm] at hmem
     set E := e5F σ s (β * s') + tr σ (s * (β * (σ s' * σ (σ s')))) with hEdef
     set F := tr σ (σ s * σ (σ s) * (β * s')) + e6F σ s (β * s') with hFdef

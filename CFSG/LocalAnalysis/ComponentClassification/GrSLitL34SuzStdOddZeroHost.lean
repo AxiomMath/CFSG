@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddDichHost
 public import CFSG.LocalAnalysis.ComponentClassification.GS82HConfigQuot
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -100,17 +101,17 @@ theorem false_of_host_onan_field_of_l34
       exact hPodd
     have hZP : Open.fusionZStar ↥P = center ↥P :=
       GrS5.fusionZStar_eq_center_of_le hPq.1.commutator_eq_top
-        (CFSG.GH74.Generic.BProg.B2.Prop31.normal_le_center_of_odd hPq inferInstance
+        (Quasithin.Gold14610.normal_le_center_of_odd hPq inferInstance
           (Nat.coprime_two_left.mp pPrimeCore_coprime_card))
     have hZPC : Open.fusionZStar ↥(P.subgroupOf C) = center ↥(P.subgroupOf C) :=
       GrS5.fusionZStar_eq_center_of_le hPqC.1.commutator_eq_top
-        (CFSG.GH74.Generic.BProg.B2.Prop31.normal_le_center_of_odd hPqC inferInstance
+        (Quasithin.Gold14610.normal_le_center_of_odd hPqC inferInstance
           (Nat.coprime_two_left.mp pPrimeCore_coprime_card))
     have hPLzs : IsL34Type (↥P ⧸ Open.fusionZStar ↥P) :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      Blueprint.LieModel.of_mulEquiv
         (QuotientGroup.quotientMulEquivOfEq hZP).symm hPL
     have hPLtypeC : IsL34Type (↥(P.subgroupOf C) ⧸ center ↥(P.subgroupOf C)) :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      Blueprint.LieModel.of_mulEquiv
         (QuotientGroup.quotientMulEquivOfEq hZPC) (GrS4.isL34Type_subgroupOf hPC hPLzs)
     obtain ⟨hDq, hDodd, hDtype⟩ :=
       isQuasisimple_map_pPrimeCore_and_odd_card_center_and_isL34Type (C := ↥C)
@@ -121,7 +122,7 @@ theorem false_of_host_onan_field_of_l34
   ·
     obtain ⟨M, hMb, hM, ⟨e⟩, hPle, -⟩ := exists_isPComponent_lift_of_isComponent hL
     have hML : Blueprint.LieModel (↥M ⧸ Open.fusionZStar ↥M) .PSL 3 2 4 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hF
+      Blueprint.LieModel.of_mulEquiv e.symm hF
     exact false_of_isPComponent_field_of_l34Base hSch hC5 hCI hGA h13 hCField hSField hG hb hMb hM
       (n := 4) le_rfl ⟨2, by norm_num⟩ hML
 

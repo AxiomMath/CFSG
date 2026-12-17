@@ -210,7 +210,7 @@ theorem index_fixV_eq_four (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hX3 : 
 
 theorem index_fixV_sup_le (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 G Y)
     (hX3 : Nat.card X = 3) (hY3 : Nat.card Y = 3) : (fixV (X ⊔ Y)).index ≤ 16 := by
-  rw [fixV_sup]
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
   have h := Subgroup.index_inf_le (H := fixV X) (K := fixV Y)
   rw [(index_fixV_eq_four hW hX hX3).1, (index_fixV_eq_four hW hY hY3).1] at h
   exact h
@@ -231,8 +231,8 @@ theorem eight_le_index_fixV_sup (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (h
     rw [(index_fixV_eq_four hW hZ hZ3).1] at h1
     rw [h4] at h2
     omega
-  have hXle : fixV (X ⊔ Y) ≤ fixV X := by rw [fixV_sup]; exact inf_le_left
-  have hYle : fixV (X ⊔ Y) ≤ fixV Y := by rw [fixV_sup]; exact inf_le_right
+  have hXle : fixV (X ⊔ Y) ≤ fixV X := by rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]; exact inf_le_left
+  have hYle : fixV (X ⊔ Y) ≤ fixV Y := by rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]; exact inf_le_right
   have h4le : 4 ≤ (fixV (X ⊔ Y)).index := by
     have h1 := Subgroup.index_dvd_of_le hXle
     rw [(index_fixV_eq_four hW hX hX3).1] at h1
@@ -293,7 +293,7 @@ theorem quoAct_injective_of_le (hW : ∀ w : W, w ^ 2 = 1) {H : Subgroup (MulAut
     have h1 : (q : MulAut W) w ∈ commSub (⊤ : Subgroup W) Z := commSub_stable_of_commute hcomm hw
     have h2 : ((q : MulAut W) w)⁻¹ * w ∈ fixV Z ⊓ commSub ⊤ Z :=
       ⟨hCZ (hqw w), (commSub ⊤ Z).mul_mem ((commSub ⊤ Z).inv_mem h1) hw⟩
-    rw [fixV_inf_commSub_eq_bot' hW hZ.2.2.2.1, Subgroup.mem_bot] at h2
+    rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hZ.2.2.2.1, Subgroup.mem_bot] at h2
     have := congrArg (fun z => (q : MulAut W) w * z) h2
     simpa using this.symm
   by_contra hq1
@@ -304,14 +304,14 @@ theorem quoAct_injective_of_le (hW : ∀ w : W, w ^ 2 = 1) {H : Subgroup (MulAut
   have hle : fixV H ⊔ commSub ⊤ X ≤ fixV (Subgroup.zpowers (q : MulAut W)) := by
     refine sup_le (fun v hv z hz => ?_) (fun w hw z hz => ?_)
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-      exact (mem_fixV_zpowers (hv q q.2)) _ ⟨k, rfl⟩
+      exact (E6.mem_fixV_zpowers_of_apply_eq (hv q q.2)) _ ⟨k, rfl⟩
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-      exact (mem_fixV_zpowers (hfix X hXH hX.1 w hw)) _ ⟨k, rfl⟩
+      exact (E6.mem_fixV_zpowers_of_apply_eq (hfix X hXH hX.1 w hw)) _ ⟨k, rfl⟩
   have hbot : fixV H ⊓ commSub ⊤ X = ⊥ := by
     rw [eq_bot_iff]
     intro v hv
     have h1 : v ∈ fixV X ⊓ commSub ⊤ X := ⟨fun x hx => hv.1 x (hXH hx), hv.2⟩
-    rwa [fixV_inf_commSub_eq_bot' hW hX.1.2.2.2.1] at h1
+    rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hX.1.2.2.2.1] at h1
   have hcard := card_sup_mul_card_inf (fixV H) (commSub (⊤ : Subgroup W) X)
   rw [hbot, Subgroup.card_bot, mul_one, card_commSub hX.1, hX3] at hcard
   have hidx : (fixV H ⊔ commSub ⊤ X).index ≤ 4 := by

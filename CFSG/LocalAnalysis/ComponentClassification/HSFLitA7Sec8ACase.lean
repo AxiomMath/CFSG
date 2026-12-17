@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8AR2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -18,7 +21,7 @@ omit [Finite X] in
 theorem relIndex_sup_zpowers {H : Subgroup X} {g : X} (hN : g ∈ normalizer (H : Set X))
     (hg2 : g * g ∈ H) (hg : g ∉ H) : H.relIndex (H ⊔ zpowers g) = 2 := by
   rw [relIndex, index_eq_two_iff]
-  refine ⟨⟨g, mem_sup_right (mem_zpowers _)⟩, fun ⟨b, hb⟩ => ?_⟩
+  refine ⟨⟨g, Subgroup.mem_sup_right (mem_zpowers _)⟩, fun ⟨b, hb⟩ => ?_⟩
   simp only [mem_subgroupOf, Subgroup.coe_mul]
   rcases mem_or_of_mem_sup_zpowers hN (by rw [pow_two]; exact hg2) hb with h | h
   · refine Or.inr ⟨h, fun h' => hg ?_⟩
@@ -88,7 +91,7 @@ theorem not_conjTo_of_not_mem {x : X} (hx : x ∈ B.R₂) (hxS : x ∉ A.D₁.S�
   have hxp : x * B.p⁻¹ ∈ A.D₁.S₁ := (B.mem_R₂ hx).resolve_left hxS
   set s := B.p⁻¹ * x with hs
   have hsS : s ∈ A.D₁.S₁ := by
-    have := conj_mem_of_mem_normalizer (inv_mem B.hN) hxp
+    have := conj_mem_of_normalizer (inv_mem B.hN) hxp
     rwa [show B.p⁻¹ * (x * B.p⁻¹) * B.p⁻¹⁻¹ = B.p⁻¹ * x by group] at this
   have hxe : x = B.p * s := by rw [hs]; group
   clear_value s
@@ -179,7 +182,7 @@ theorem maximal (hnc : ¬ SubConj F.E₁ F.E₂) {Q : Subgroup X} (hQ : IsPGroup
     have hnil : Group.IsNilpotent Q := hQ.isNilpotent
     have hlt : I < normalizer (I : Set Q) :=
       Group.normalizerCondition_of_isNilpotent I (lt_of_le_of_ne le_top hIne)
-    obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨x, x.2, ?_, fun h => hxI h⟩
     have hxsub : x ∈ (normalizer (B.R₂ : Set X)).subgroupOf Q := by
       rw [subgroupOf_normalizer_eq hle]
@@ -187,7 +190,7 @@ theorem maximal (hnc : ¬ SubConj F.E₁ F.E₂) {Q : Subgroup X} (hQ : IsPGroup
     exact mem_subgroupOf.mp hxsub
   have hE₁R : ∀ e ∈ S.E F.yF, e ∈ B.R₂ := fun e he =>
     B.S₁_le_R₂ (A.T₁_le_S₁ (A.E₁_le_T₁ he))
-  have hτR : h * S.t * h⁻¹ ∈ B.R₂ := conj_mem_of_mem_normalizer hhN (hE₁R _ (t_mem_E _))
+  have hτR : h * S.t * h⁻¹ ∈ B.R₂ := conj_mem_of_normalizer hhN (hE₁R _ (t_mem_E _))
   obtain ⟨r, hrR, hr⟩ := B.exists_conj_R₂ hτR ⟨h, rfl⟩
   set g := r⁻¹ * h with hg
   have hgQ : g ∈ Q := mul_mem (inv_mem (hle hrR)) hhQ
@@ -196,7 +199,7 @@ theorem maximal (hnc : ¬ SubConj F.E₁ F.E₂) {Q : Subgroup X} (hQ : IsPGroup
   have hgR : ∀ e ∈ S.E F.yF, g * e * g⁻¹ ∈ B.R₂ := by
     intro e he
     rw [hg, show r⁻¹ * h * e * (r⁻¹ * h)⁻¹ = r⁻¹ * (h * e * h⁻¹) * r⁻¹⁻¹ by group]
-    exact mul_mem (mul_mem (inv_mem hrR) (conj_mem_of_mem_normalizer hhN (hE₁R e he)))
+    exact mul_mem (mul_mem (inv_mem hrR) (conj_mem_of_normalizer hhN (hE₁R e he)))
       (inv_mem (inv_mem hrR))
   set A' := (S.E F.yF).map (MulAut.conj g).toMonoidHom with hA'
   have hTR : S.data.T ≤ B.R₂ := A.T_le_T₁.trans (A.T₁_le_S₁.trans B.S₁_le_R₂)
@@ -221,11 +224,11 @@ theorem maximal (hnc : ¬ SubConj F.E₁ F.E₂) {Q : Subgroup X} (hQ : IsPGroup
     rw [hA', card_map_of_injective (MulAut.conj g).injective, (isRefl_yF F).card_E]
   rcases eq_E_of_elem_le_T F hA'el hA'T hA'card with h1 | h2
   ·
-    have hgE : g ∈ normalizer (S.E F.yF : Set X) := mem_normalizer_of_map_eq h1
+    have hgE : g ∈ normalizer (S.E F.yF : Set X) := mem_normalizer_of_map_conj_eq_self h1
     have hmax := A.D₁.S₁_maximal (A.D₁.S₁ ⊔ zpowers g)
       (hQ.to_le (sup_le (B.S₁_le_R₂.trans hle) (zpowers_le.mpr hgQ))) le_sup_left
       (sup_le A.D₁.S₁_le (zpowers_le.mpr hgE))
-    have hgS : g ∈ A.D₁.S₁ := hmax ▸ mem_sup_right (mem_zpowers g)
+    have hgS : g ∈ A.D₁.S₁ := hmax ▸ Subgroup.mem_sup_right (mem_zpowers g)
     apply hhR
     rw [show h = r * g by rw [hg]; group]
     exact mul_mem hrR (B.S₁_le_R₂ hgS)
@@ -254,7 +257,7 @@ theorem p_mem_normalizer_M₀ : B.p ∈ normalizer (A.M₀ : Set X) := by
             (show MA.inM MA.w₁ = true by decide +kernel)) (MA.ZList_M _ B.hc))
         · rw [h5]; exact hM _ (by decide +kernel)
     simpa using hconj
-  exact mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle
+  exact mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle
     (by rw [card_map_of_injective (MulAut.conj _).injective]))
 
 noncomputable def Mt : Subgroup X := A.M₀ ⊔ zpowers B.p

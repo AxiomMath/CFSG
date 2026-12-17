@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec93TA
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec93TGrp
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B2
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec93FPGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -74,7 +75,7 @@ omit [Finite G] in
 theorem isPGroup_LB_sup_pCoreIn (hc : Ctx M Q Z B) {X : Subgroup G} (hLX : LB M Q B ≤ X) :
     IsPGroup 2 ↥(LB M Q B ⊔ inSubgroup (pCore 2) X) := by
   have hLn : LB M Q B ≤ Subgroup.normalizer (inSubgroup (pCore 2) X : Set G) :=
-    hLX.trans (le_normalizer_pCoreIn X)
+    hLX.trans (PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore X)
   have := IsPGroup.to_sup_of_normal_left' (isPGroup_pCoreIn X) (isPGroup_LB_of_ctx hc) hLn
   rwa [sup_comm] at this
 
@@ -90,7 +91,7 @@ theorem relIndex_Fhat_le (hc : Ctx M Q Z B) {h : G}
     (hq : QuotSat (Xhat M Q B h) (Fhat M Q B h) (IsSLModel 2 (Nat.card Z))) :
     (Fhat M Q B h).relIndex (LB M Q B) ≤ Nat.card Z := by
   have hLn : LB M Q B ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
-    (le_sup_left : LB M Q B ≤ Xhat M Q B h).trans (le_normalizer_pCoreIn _)
+    (le_sup_left : LB M Q B ≤ Xhat M Q B h).trans (PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore _)
   have h1 := relIndex_mul_card_eq_card_sup hLn
   have h2 := card_LB_sup_Fhat_dvd hc hq
   rw [← h1] at h2
@@ -118,7 +119,7 @@ theorem exists_conj_LB_eq (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ}
   have hL'X : conjSubgroup h (LB M Q B) ≤ Xhat M Q B h := le_sup_right
   have hFX : Fhat M Q B h ≤ Xhat M Q B h := pCoreIn_le _
   have hFn : Xhat M Q B h ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
-    le_normalizer_pCoreIn _
+    PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore _
   have hP2 : IsPGroup 2 ↥(LB M Q B ⊔ Fhat M Q B h) := isPGroup_LB_sup_pCoreIn hc hLX
   have hP'2 : IsPGroup 2 ↥(conjSubgroup h (LB M Q B) ⊔ Fhat M Q B h) := by
     have := isPGroup_LB_sup_pCoreIn hc' (X := Xhat M Q B h) (hLconj ▸ hL'X)
@@ -139,7 +140,7 @@ theorem exists_conj_LB_eq (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ}
       have := (Subgroup.mem_normalizer_iff.mp (hFn ((Xhat M Q B h).inv_mem hgX)) f).mp hf
       simpa using this
     have h1 := (pCoreIn_conj_LB_eq h34 hs hh hf').1
-    apply conjSubgroup_eq_self_iff.mp
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     calc conjSubgroup f (conjSubgroup g (LB M Q B))
         = conjSubgroup g (conjSubgroup (g⁻¹ * f * g) (LB M Q B)) := by
           rw [← conjSubgroup_mul, ← conjSubgroup_mul]
@@ -189,7 +190,7 @@ theorem inf_Fhat_le_conj (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} 
   have hXM : Xhat M Q B h ≤ M := fun x hx => (hXH hx).1
   have hLX : LB M Q B ≤ Xhat M Q B h := le_sup_left
   have hFn : Xhat M Q B h ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
-    le_normalizer_pCoreIn _
+    PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore _
   have hgM : g ∈ M := hXM hgX
   have hQM : ∀ x ∈ M, ∀ y ∈ Q, x * y * x⁻¹ ∈ Q := fun x hx y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hx) y).mp hy
@@ -215,7 +216,7 @@ theorem inf_Fhat_le_conj (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} 
         simpa using this }
   have hYC : Y ≤ C := fun y hy => ⟨hLX (hYL hy), hYF y hy⟩
   have hFg : conjSubgroup g (Fhat M Q B h) = Fhat M Q B h :=
-    conjSubgroup_eq_self_iff.mpr (hFn hgX)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hFn hgX)
   have hgYC : conjSubgroup g Y ≤ C := by
     intro w hw
     rw [mem_conjSubgroup] at hw
@@ -269,7 +270,7 @@ theorem comm_Fhat_Z0_le_Q (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ}
     sup_le hc.LB_le_H0 (hLconj ▸ hc'.LB_le_H0)
   have hfM : f ∈ M := (hXH (pCoreIn_le _ hf)).1
   have hFn : Xhat M Q B h ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
-    le_normalizer_pCoreIn _
+    PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore _
   have hfL : conjSubgroup f (LB M Q B) = LB M Q B := (pCoreIn_conj_LB_eq h34 hs hh hf).1
   have hyL : y ∈ LB M Q B := hZ0L hy
   have hfy : f * y * f⁻¹ ∈ LB M Q B := by
@@ -306,10 +307,10 @@ theorem sup_Fhat_eq_of_inf_le (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) {Z0 : Su
   have hXM : Xhat M Q B h ≤ M := fun x hx => (hXH hx).1
   have hLX : LB M Q B ≤ Xhat M Q B h := le_sup_left
   have hFn : Xhat M Q B h ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
-    le_normalizer_pCoreIn _
+    PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore _
   have hQF : Q ≤ Fhat M Q B h := Q_le_pCoreIn hc (sec39_Q_le_LB.trans hLX) hXM
   have hZF : Z0 ⊓ Fhat M Q B h = Q := le_antisymm hcase (le_inf hQZ0 hQF)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (A := Z0) (F := Fhat M Q B h)
+  have h1 := nfCard_sup_mul_card_inf (A := Z0) (B := Fhat M Q B h)
     (hZ0L.trans (hLX.trans hFn))
   rw [hZF] at h1
   have h2 : Q.relIndex Z0 * Nat.card ↥(Q ⊓ Z0) = Nat.card ↥Z0 := Subgroup.relIndex_mul_card Q Z0

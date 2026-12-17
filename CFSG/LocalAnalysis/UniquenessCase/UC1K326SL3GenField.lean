@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL3GenAbstract
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL3GenMatrix
 public import CFSG.GH74.Uniqueness.Section14Primary
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -129,23 +130,6 @@ private theorem field_fix_eq_diag {G : Type} [Group G] [Finite G] {ι : G →* G
       omega
     exact le_antisymm (Subgroup.relIndex_eq_one.mp h1') hFD
 
-private theorem field_commute {B : GL (Fin 3) K} {M N : Matrix (Fin 3) (Fin 3) K}
-    (h : (B : Matrix (Fin 3) (Fin 3) K) * M *
-      ((B⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = N) :
-    (B : Matrix (Fin 3) (Fin 3) K) * M = N * (B : Matrix (Fin 3) (Fin 3) K) := by
-  have hBinv : ((B⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-      (B : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-  calc (B : Matrix (Fin 3) (Fin 3) K) * M
-      = (B : Matrix (Fin 3) (Fin 3) K) * M *
-        (((B⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-          (B : Matrix (Fin 3) (Fin 3) K)) := by rw [hBinv, Matrix.mul_one]
-    _ = ((B : Matrix (Fin 3) (Fin 3) K) * M *
-          ((B⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) *
-        (B : Matrix (Fin 3) (Fin 3) K) := by
-        rw [Matrix.mul_assoc _ ((B⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)]
-    _ = N * (B : Matrix (Fin 3) (Fin 3) K) := by rw [h]
-
 theorem field_false {G : Type} [Group G] [Finite G] {ι : G →* GL (Fin 3) K}
     (hι : Function.Injective ι) {α : MulAut G} {T : Subgroup G} (hH : ModelHyp α T)
     {σ : K ≃+* K} {B : GL (Fin 3) K} (hα : ActsAs ι α σ B)
@@ -164,7 +148,7 @@ theorem field_false {G : Type} [Group G] [Finite G] {ι : G →* GL (Fin 3) K}
   have hfix : α d = d := hdF.2
   have hact := hα d
   rw [hfix, hd] at hact
-  have hcomm := field_commute hact.symm
+  have hcomm := mul_eq_of_phi hact.symm
   rcases eigen_three hcomm with e | e | e
   · exact h1 e
   · exact h2 e

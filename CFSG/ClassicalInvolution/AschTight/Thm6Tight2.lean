@@ -58,7 +58,7 @@ theorem innerDiagonalTwo_of_sec19 (h16 : C19_16STmp p f) (hd : Sec19Data p f K z
   intro e hFcard hF h3 x hx
   refine c19_5Tmp_of_l6_2 p f (l6_2ModTmp p f) G K z hd.tight e hFcard hF h3 x ?_
   refine mem_xGroup_of_c19_16S h16 hd ?_ ?_
-  · rw [← normalizer_eq_centralizer_of_tight hd.tight.toTightBranch]
+  · rw [← S19R.TightStdDelta.normEq hd.tight.toTightBranch]
     exact x.2
   · have := hx.map (Subgroup.normalizer (K : Set G)).subtype
     rwa [MonoidHom.map_zpowers] at this

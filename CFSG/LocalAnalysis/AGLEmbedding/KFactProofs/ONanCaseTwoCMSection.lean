@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCaseTwoCMOrders
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -79,7 +81,7 @@ theorem sixteen_dvd_card_unitary_three {q : TauCeti.PrimePower} (hq : q.card = 3
   have h3 : q.p ^ q.exponent = 3 := (TauCeti.PrimePower.card_def q).symm.trans hq
   rw [h3]
   unfold CFSG.Open.ordTwistedA
-  rw [show 2 * (2 + 1) / 2 = 3 by norm_num, prod_toNat_icc_two_three 3 (by norm_num)]
+  rw [show 2 * (2 + 1) / 2 = 3 by norm_num, prod_toNat_icc 3 (by norm_num)]
   norm_num
 
 theorem five_dvd_card_alternatingGroup {n : ℕ} (hn : 5 ≤ n) :
@@ -105,17 +107,11 @@ theorem false_of_alternating_of_not_five_dvd {Y : Type} [Group Y] (hs : IsSimple
     exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr this a b)
   · exact h5 ((Nat.card_congr e.toEquiv).symm ▸ five_dvd_card_alternatingGroup hn)
 
-theorem primePower_p_eq_two {q : TauCeti.PrimePower} (h : q.card = 2) : q.p = 2 := by
-  have h1 : q.p ∣ 2 := by
-    rw [← h, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h1
-
 theorem false_of_orthogonalTwo_of_not_dvd
     {Y : Type} [Group Y] (hs : IsSimpleGroup Y) (hna : ∃ a b : Y, a * b ≠ b * a)
     (h5 : ¬ 5 ∣ Nat.card Y) (h16 : ¬ 16 ∣ Nat.card Y) (h : IsOrthogonalTwo Y) : False := by
   rcases h with ⟨d, ⟨m, q, hq, hd⟩, ⟨e⟩⟩ | ⟨n, -, ⟨e⟩⟩
-  · have hp2 : q.p = 2 := primePower_p_eq_two hq
+  · have hp2 : q.p = 2 := p_eq_two_of_card_eq_two hq
     have hcl : IsClassicalOrG2Index d.1 := by
       rcases hd with hd | hd | ⟨-, hd⟩ <;> rw [hd] <;> exact hp2
     rcases sixteen_dvd_card_or_l28 hcl with h16' | ⟨q', -, -, hA⟩

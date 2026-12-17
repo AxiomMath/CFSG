@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -105,7 +108,7 @@ theorem modelShape_of_card {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U
     exfalso
     obtain ⟨F, _, _, hF, π, hπ⟩ := h
     have hc := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hF] at hc
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at hc
     exact sl2_num hL hc.symm
   ·
     exfalso
@@ -128,9 +131,9 @@ theorem modelShape_of_card {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U
     exfalso
     obtain ⟨F, _, _, hF, π, hπ⟩ := h
     have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-      have := FFC.charP_two_of_card_pow hF
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       exact (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hF, hF] at hcard
     exact g2_num hL hcard.symm
   · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
@@ -139,7 +142,7 @@ theorem modelShape_of_card {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U
     obtain ⟨π, hπ⟩ := h
     have h1 : Nat.card ↥L ≤ Nat.card ↥(alternatingGroup (Fin 5)) :=
       Nat.card_le_card_of_surjective π hπ.1
-    rw [card_alternatingGroup1527d 5 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     rcases hL with h | h | h | h <;> omega
   · exact Or.inl h
@@ -150,14 +153,14 @@ theorem modelShape_of_card {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U
     exfalso
     obtain ⟨F, _, _, hF, π, hπ⟩ := h
     have hc := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL1527d (by norm_num), hF] at hc
+    rw [Open.StatedAPI.card_statedSL_eq_prod (by norm_num), hF] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
     rcases hL with h | h | h | h <;> omega
   ·
     exfalso
     obtain ⟨F, _, _, hF, π, hπ⟩ := h
     have hc := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL1527d (by norm_num), hF] at hc
+    rw [Open.StatedAPI.card_statedSL_eq_prod (by norm_num), hF] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
     rcases hL with h | h | h | h <;> omega
   ·
@@ -165,14 +168,14 @@ theorem modelShape_of_card {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U
     obtain ⟨π, hπ⟩ := h
     rcases card_of_surj_sl_two (by norm_num) π hπ.1 with h1 | h1
     · rcases hL with h | h | h | h <;> omega
-    · rw [card_statedSL_four_zmod1527d] at h1
+    · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at h1
       rcases hL with h | h | h | h <;> omega
   ·
     exfalso
     obtain ⟨π, hπ⟩ := h
     rcases card_of_surj_sl_two (by norm_num) π hπ.1 with h1 | h1
     · rcases hL with h | h | h | h <;> omega
-    · rw [card_statedSL_five_zmod1527d] at h1
+    · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at h1
       rcases hL with h | h | h | h <;> omega
 
 end LRed6

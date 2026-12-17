@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec3.SectionModuleBound
 public import CFSG.GF2Type.SmithTypeE.E8.LeadGen
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86B2Layers
 public import CFSG.GroupTheory.SylowInfNormal
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -73,7 +75,7 @@ theorem R72_le_Q_three (hsing : ¬ X.RightTransAt 0 3) : X.R72 ≤ X.Q 3 := by
   have hnorm : X.arcStab 0 3 ≤ Subgroup.normalizer (X.R72 : Set G) :=
     (le_inf hnorm1 hnorm2).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hR2 : IsPGroup 2 X.R72 :=
-    (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
   exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hR_arc hnorm hR2).trans
     (X.pCoreOf_arcStab_le_Q_right 0 3 (by norm_num) hsing)
 
@@ -172,7 +174,7 @@ theorem M72_le_Gi : X.M72 ≤ X.Gi 2 := by
   refine iSup₂_le ?_
   intro g hg
   calc conjSub g (X.Q 1) ≤ conjSub g (X.Gi 2) := conjSub_mono g (X.Q_le_Gi_succ 1)
-    _ = X.Gi 2 := conjSub_eq_of_mem hg
+    _ = X.Gi 2 := F7.conjSub_eq_of_mem hg
 
 theorem Q_one_le_M72 : X.Q 1 ≤ X.M72 := by
   have h := le_iSup₂ (f := fun g : G => fun (_ : g ∈ X.Gi 2) => conjSub g (X.Q 1))
@@ -183,9 +185,9 @@ theorem M72_le_L : X.M72 ≤ X.L 2 := by
   refine iSup₂_le ?_
   intro g hg
   have hQ1L : X.Q 1 ≤ X.L 2 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi_succ 1)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi_succ 1)
   have hconj : conjSub g (X.L 2) = X.L 2 := by
-    rw [Setup.L, conjSub_oTwoPrime, conjSub_eq_of_mem hg]
+    rw [Setup.L, conjSub_oTwoPrime, F7.conjSub_eq_of_mem hg]
   calc conjSub g (X.Q 1) ≤ conjSub g (X.L 2) := conjSub_mono g hQ1L
     _ = X.L 2 := hconj
 
@@ -222,7 +224,7 @@ theorem commutator_M72_Q_two_le (hR3 : X.R72 ≤ X.Q 3) : ⁅X.M72, X.Q 2⁆ ≤
       (le_of_eq (X.conjSub_R72 hR3 g.2))
   have hMle : (⨆ g : {g : G // g ∈ X.Gi 2}, conjSub g.1 (X.Q 1)) ≤ X.Gi 2 :=
     iSup_le fun g =>
-      (conjSub_mono g.1 (X.Q_le_Gi_succ 1)).trans (le_of_eq (conjSub_eq_of_mem g.2))
+      (conjSub_mono g.1 (X.Q_le_Gi_succ 1)).trans (le_of_eq (F7.conjSub_eq_of_mem g.2))
   have hA : (⨆ g : {g : G // g ∈ X.Gi 2}, conjSub g.1 (X.Q 1)) ≤
       Subgroup.normalizer (X.R72 : Set G) :=
     hMle.trans (X.Gi_two_le_normalizer_R72 hR3)
@@ -238,7 +240,7 @@ theorem commutator_M72_Q_two_le (hR3 : X.R72 ≤ X.Q 3) : ⁅X.M72, X.Q 2⁆ ≤
 theorem M72_sup_Q_two (hc : CharTwoStab (V := V) (G := G)) : X.M72 ⊔ X.Q 2 = X.L 2 := by
   refine le_antisymm ?_ ?_
   · exact sup_le X.M72_le_L
-      (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 2)) (X.Q_le_Gi 2))
+      (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)) (X.Q_le_Gi 2))
   · have hY : X.M72 ⊔ X.Q 2 ≤ X.Gi 2 := sup_le X.M72_le_Gi (X.Q_le_Gi 2)
     have hnorm : X.Gi 2 ≤ Subgroup.normalizer ((X.M72 ⊔ X.Q 2 : Subgroup G) : Set G) :=
       (le_inf X.Gi_two_le_normalizer_M72
@@ -267,7 +269,7 @@ theorem relIndex_R72_Q_one (hc : CharTwoStab (V := V) (G := G)) :
     rw [show (1 : ℤ) + 1 = 2 by norm_num] at h
     rw [h, X.n_two]
   rw [Setup.R72, Subgroup.inf_relIndex_left,
-    ← CFSG.Quasithin.Fan86.relIndex_sup_right_of_le_normalizer hnorm, hsup, hrel]
+    ← C5.relIndex_sup_eq_of_le_normalizer hnorm, hsup, hrel]
 
 theorem commutator_mem_R72_of_Q_one (hc : CharTwoStab (V := V) (G := G))
     (hn0 : X.n 0 = 1 ∨ X.n 0 = 2) :
@@ -336,7 +338,7 @@ theorem M72_inf_Q_two_inf_le (hc : CharTwoStab (V := V) (G := G))
   have hRn : X.M72 ≤ Subgroup.normalizer (X.R72 : Set G) :=
     X.M72_le_Gi.trans (X.Gi_two_le_normalizer_R72 hR3)
   have hZ2 : IsPGroup 2 ((X.M72 ⊓ X.Q 2 : Subgroup G)) :=
-    (pCoreOf_isPGroup' (X.Gi 2)).to_le (K := X.Q 2) inf_le_right
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le (K := X.Q 2) inf_le_right
   have hZc : ∀ z ∈ X.M72 ⊓ X.Q 2, ∀ m ∈ X.M72, ⁅z, m⁆ ∈ X.R72 := by
     intro z hz m hm
     have hcomm : ⁅m, z⁆ ∈ X.R72 :=
@@ -390,7 +392,7 @@ theorem Q_one_le_commutator_sup (hc : CharTwoStab (V := V) (G := G))
     have hui : r ∈ X.Gi 2 := X.Q_le_Gi_succ 1 hr
     have huj : r ∈ X.Gi 1 := X.Q_le_Gi 1 hr
     have hu2 : ∃ m : ℕ, r ^ 2 ^ m = 1 := by
-      obtain ⟨m, hm⟩ := (pCoreOf_isPGroup' (X.Gi 1)) ⟨r, hr⟩
+      obtain ⟨m, hm⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) ⟨r, hr⟩
       exact ⟨m, by simpa using congrArg Subtype.val hm⟩
     have hmem := X.mem_Q_of_commutator_mem 2 (by rw [X.n_two, hn0])
       hkKi hk1 (j := 1) (Or.inl (by norm_num)) hu2 hui huj hcommQ2
@@ -480,7 +482,7 @@ theorem H72_inf_Q_two (hc : CharTwoStab (V := V) (G := G))
       have hcM : c ∈ X.M72 := Subgroup.commutator_le_self X.M72 hcComm
       have hcL : c ∈ X.L 2 := X.M72_le_L hcM
       have huL : u ∈ X.L 2 :=
-        le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi_succ 1) huQ1
+        le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi_succ 1) huQ1
       have hxM : x ∈ X.M72 := X.H72_le_M72 hxH
       have hxL : x ∈ X.L 2 := X.M72_le_L hxM
       have hN : IsLocL2 Γ G (X.vert 2) (X.n 2) (X.L 2) :=
@@ -522,7 +524,7 @@ theorem H72_inf_Q_two (hc : CharTwoStab (V := V) (G := G))
             le_top le_top
         exact hle (Subgroup.mem_map_of_mem _ hcLComm)
       have hu2 : ∃ a : ℕ, (hN.phi uL) ^ 2 ^ a = 1 := by
-        obtain ⟨a, ha⟩ := (pCoreOf_isPGroup' (X.Gi 1)) ⟨u, huQ1⟩
+        obtain ⟨a, ha⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) ⟨u, huQ1⟩
         have hu_pow : u ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
         refine ⟨a, ?_⟩
         rw [← map_pow]
@@ -574,7 +576,7 @@ theorem L_two_le_normalizer_H72 (hc : CharTwoStab (V := V) (G := G)) :
     have hMnorm : ∀ g ∈ X.M72, conjSub g X.H72 = X.H72 := by
       intro g hg
       have hA : conjSub g ⁅X.M72, X.M72⁆ = ⁅X.M72, X.M72⁆ := by
-        rw [← conjSub_commutator, conjSub_eq_of_mem hg]
+        rw [← conjSub_commutator, F7.conjSub_eq_of_mem hg]
       have hB : conjSub g (X.Q 1) ≤ X.H72 := by
         intro y hy
         rw [mem_conjSub] at hy
@@ -589,7 +591,7 @@ theorem L_two_le_normalizer_H72 (hc : CharTwoStab (V := V) (G := G)) :
         exact sup_le le_sup_left hB
       have hle_inv : conjSub g⁻¹ X.H72 ≤ X.H72 := by
         have hA' : conjSub g⁻¹ ⁅X.M72, X.M72⁆ = ⁅X.M72, X.M72⁆ := by
-          rw [← conjSub_commutator, conjSub_eq_of_mem (X.M72.inv_mem hg)]
+          rw [← conjSub_commutator, F7.conjSub_eq_of_mem (X.M72.inv_mem hg)]
         have hB' : conjSub g⁻¹ (X.Q 1) ≤ X.H72 := by
           intro y hy
           rw [mem_conjSub] at hy
@@ -622,7 +624,7 @@ theorem L_two_le_normalizer_H72 (hc : CharTwoStab (V := V) (G := G)) :
 
 theorem H72_sup_Q_two (hc : CharTwoStab (V := V) (G := G)) : X.H72 ⊔ X.Q 2 = X.L 2 := by
   have hQ2L : X.Q 2 ≤ X.L 2 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 2)) (X.Q_le_Gi 2)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)) (X.Q_le_Gi 2)
   refine le_antisymm (sup_le X.H72_le_L hQ2L) ?_
   have hY : X.H72 ⊔ X.Q 2 ≤ X.Gi 2 := sup_le X.H72_le_Gi (X.Q_le_Gi 2)
   have h1 : X.Gi 2 ⊓ X.Gi 1 ≤ Subgroup.normalizer (X.H72 : Set G) := by
@@ -683,7 +685,7 @@ theorem isSylowTwoOf_Q_one_H72 (hc : CharTwoStab (V := V) (G := G))
     have hnorm : X.H72 ≤ Subgroup.normalizer (X.Q 2 : Set G) :=
       X.H72_le_L.trans ((X.L_le_Gi 2).trans
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 2)))
-    rw [← CFSG.Quasithin.Fan86.relIndex_sup_right_of_le_normalizer hnorm,
+    rw [← C5.relIndex_sup_eq_of_le_normalizer hnorm,
       X.H72_sup_Q_two hc]
   have h2 : (X.Q 2).relIndex (X.L 2) =
       2 ^ X.n 0 * (X.edgeSylow 1).relIndex (X.L 2) := by
@@ -697,7 +699,7 @@ theorem isSylowTwoOf_Q_one_H72 (hc : CharTwoStab (V := V) (G := G))
     rw [← h3, h1, h2]
   have hcancel : (X.Q 1).relIndex (X.H72) = (X.edgeSylow 1).relIndex (X.L 2) :=
     Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by norm_num : (0 : ℕ) < 2)) hEq
-  refine ⟨le_sup_right, pCoreOf_isPGroup' (X.Gi 1), ?_⟩
+  refine ⟨le_sup_right, ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1), ?_⟩
   change ¬ 2 ∣ (X.Q 1).relIndex (X.H72)
   rw [hcancel]
   exact not_two_dvd_relIndex_of_isSylowTwoOf hSyl le_rfl hSyl.1
@@ -751,7 +753,7 @@ theorem orderOf_eq_two_pow_of_mem_H72_centralizer (hc : CharTwoStab (V := V) (G 
   have hyH : y ∈ X.H72 := X.H72.pow_mem hcH _
   have hyM : y ∈ X.M72 := X.H72_le_M72 hyH
   have hyQ2 : y ∈ X.Q 2 := by
-    have hP : IsPGroup 2 (X.Q 2) := pCoreOf_isPGroup' (X.Gi 2)
+    have hP : IsPGroup 2 (X.Q 2) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)
     have hkP : ∀ p ∈ X.Q 2, y * p * y⁻¹ * p⁻¹ ∈ X.R72 := by
       intro p hp
       have hcomm : ⁅y, p⁆ ∈ X.R72 :=
@@ -781,7 +783,7 @@ theorem orderOf_eq_two_pow_of_mem_H72_centralizer (hc : CharTwoStab (V := V) (G 
           _ = p * y := by rw [hycent p hp]
       exact hyp.symm
     exact hc (X.vert 2) hyC
-  obtain ⟨b, hb⟩ := (pCoreOf_isPGroup' (X.Gi 2)) ⟨y, hyQ2⟩
+  obtain ⟨b, hb⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)) ⟨y, hyQ2⟩
   have hb' : y ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
   have hdvd2 : orderOf y ∣ 2 ^ b := orderOf_dvd_of_pow_eq_one hb'
   have hvd : m ∣ 2 ^ b := by rwa [hyOrd] at hdvd2
@@ -829,17 +831,17 @@ theorem noCharNormal_H72 (hc : CharTwoStab (V := V) (G := G)) :
     have hchar : (C.subgroupOf (X.Q 1)).Characteristic := hCchar
     have hmap : (C.subgroupOf (X.Q 1)).map (X.Q 1).subtype = C :=
       Subgroup.map_subgroupOf_eq_of_le hCQ1
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := X.Q 1) (K := C.subgroupOf (X.Q 1))
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := X.Q 1) (K := C.subgroupOf (X.Q 1))
     rw [hmap] at h
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 1)).trans h
   have hL2 : X.L 2 ≤ Subgroup.normalizer (C : Set G) := by
     rw [← X.H72_sup_Q_two hc]
     exact sup_le hHN ((X.Q_le_Gi_pred 2).trans hG1)
   have hCL1 : C ≤ X.L 1 :=
-    hCQ1.trans (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi 1))
+    hCQ1.trans (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi 1))
   have hCL2 : C ≤ X.L 2 :=
-    hCQ1.trans (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi_succ 1))
+    hCQ1.trans (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi_succ 1))
   have hN1 : (C.subgroupOf (X.L 1)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer ((X.L_le_Gi 1).trans hG1)
   have hN2 : (C.subgroupOf (X.L 2)).Normal :=
@@ -851,7 +853,7 @@ theorem H72_transitive (hc : CharTwoStab (V := V) (G := G)) :
   intro a b ha hb
   obtain ⟨l, hlL, hlab⟩ := (X.hyp.isLocL2_oTwoPrime (X.vert 2)).trans a b ha hb
   have hQ2normH : X.Q 2 ≤ Subgroup.normalizer (X.H72 : Set G) :=
-    (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 2)) (X.Q_le_Gi 2)).trans
+    (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)) (X.Q_le_Gi 2)).trans
       (X.L_two_le_normalizer_H72 hc)
   obtain ⟨w, hwH, q, hqQ2, hwq⟩ :=
     (CFSG.Quasithin.F1.mem_sup_iff_exists_mul_of_normalizes

@@ -14,9 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.O62 CFSG.LargeExtraspecial.O62.Code CFSG.LargeExtraspecial.O62.Check
 
-theorem s16c1c_checkSylow : checkSylow true = true :=
-  CFSG.LargeExtraspecial.O62.checkSylow_minus_ok
-
 theorem s16c1c_spec :
     (∀ w ∈ sylowWords true, ∀ n ∈ w, qB true n = true) ∧ [] ∈ sylowWords true ∧
     (∀ a ∈ sylowWords true, ∀ b ∈ sylowWords true,
@@ -24,7 +21,7 @@ theorem s16c1c_spec :
     (∀ a ∈ sylowWords true, ∃ c ∈ sylowWords true, wordC c = wordC a.reverse) ∧
     ((sylowWords true).map wordC).Nodup ∧ (sylowWords true).length = 128 ∧
     ((sylowWords true).filter fun w => w.length % 2 == 0).length = 64 := by
-  have h := s16c1c_checkSylow
+  have h := CFSG.LargeExtraspecial.O62.checkSylow_minus_ok
   simp only [checkSylow, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq,
     List.contains_iff_mem, List.mem_map] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
@@ -105,7 +102,7 @@ theorem s16c1c_exists_conj_mem_T {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} (hP :
   refine exists_conj_mem_of_isPGroup s16c1c_T_le_O hP
     (IsPGroup.of_card (n := 7) s16c1c_card_T) h2 fun B hB hB2 => ?_
   rw [s16c1c_card_T]
-  exact card_le_of_isPGroup finrank_V₀ (qModel_nondegenerate true) hB hB2
+  exact card_le_of_isPGroup s16c1_finrank_V₀ (qModel_nondegenerate true) hB hB2
 
 theorem s16c1c_exists_conj_mem_T_omega {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} (hP : P ≤ Ω₀ true)
     (h2 : IsPGroup 2 P) :
@@ -114,7 +111,7 @@ theorem s16c1c_exists_conj_mem_T_omega {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
   refine exists_conj_mem_of_isPGroup inf_le_right hP
     (IsPGroup.of_card (n := 6) s16c1c_card_T_inf_omega) h2 fun B hB hB2 => ?_
   rw [s16c1c_card_T_inf_omega]
-  exact card_le_of_isPGroup_omega finrank_V₀ (qModel_nondegenerate true) hB hB2
+  exact card_le_of_isPGroup_omega s16c1_finrank_V₀ (qModel_nondegenerate true) hB hB2
 
 theorem s16c1c_exists_coded_of_mem_T {x : V₀ ≃ₗ[ZMod 2] V₀} (hx : x ∈ s16c1c_T) :
     ∃ c ∈ (sylowWords true).map wordC, Coded x c := by

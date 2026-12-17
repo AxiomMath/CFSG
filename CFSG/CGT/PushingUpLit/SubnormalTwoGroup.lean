@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.PushingUp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,19 +15,6 @@ variable {G : Type*} [Group G]
   ∀ N : Subgroup G, N ≤ Y → Y ≤ Subgroup.normalizer (N : Set G) →
     (∀ y ∈ Y, ∃ k : ℕ, y ^ 2 ^ k ∈ N) → N = Y
 
-theorem exists_pow_mul_eq {Y B : Subgroup G}
-    (hnorm : B ≤ Subgroup.normalizer (Y : Set G)) {y q : G} (hy : y ∈ Y) (hq : q ∈ B) (n : ℕ) :
-    ∃ y' ∈ Y, (y * q) ^ n = y' * q ^ n := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ n ih =>
-    obtain ⟨y', hy', h⟩ := ih
-    refine ⟨y * (q * y' * q⁻¹), Y.mul_mem hy ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (hnorm hq) y').mp hy'
-      exact this
-    · rw [pow_succ', h]
-      group
-
 theorem exists_pow_mem_of_decomp {Y B P : Subgroup G}
     (hnorm : B ≤ Subgroup.normalizer (Y : Set G)) (hP : IsPGroup 2 P)
     (hdec : ∀ b ∈ B, ∃ y ∈ Y, ∃ q ∈ P, q ∈ B ∧ y * q = b) (b : G) (hb : b ∈ B) :
@@ -34,7 +22,7 @@ theorem exists_pow_mem_of_decomp {Y B P : Subgroup G}
   obtain ⟨y, hy, q, hqP, hqB, rfl⟩ := hdec b hb
   obtain ⟨k, hk⟩ := hP ⟨q, hqP⟩
   refine ⟨k, ?_⟩
-  obtain ⟨y', hy', h⟩ := exists_pow_mul_eq hnorm hy hqB (2 ^ k)
+  obtain ⟨y', hy', h⟩ := pow_mul_mem_mul_pow hnorm hy hqB (2 ^ k)
   rw [h]
   have hq1 : q ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk

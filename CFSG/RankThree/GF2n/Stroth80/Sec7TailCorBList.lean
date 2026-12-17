@@ -45,15 +45,6 @@ theorem corB_pPrimeCore_sub_eq_bot {Y : Type} [Group Y] [Finite Y]
       exact Nat.coprime_two_left.1 hcop)
   exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).1 hP
 
-theorem corB_pCore_sub_eq_bot {Y : Type} [Group Y]
-    (hO2 : ∀ P : Subgroup Y, P.Normal → IsPGroup 2 P → P = ⊥) (S : Subgroup Y) [S.Normal] :
-    CFSG.pCore 2 ↥S = ⊥ := by
-  have hpg : IsPGroup 2 ↥((CFSG.pCore 2 ↥S).map S.subtype) :=
-    IsPGroup.map (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 ↥S)) S.subtype
-  have hP : (CFSG.pCore 2 ↥S).map S.subtype = ⊥ :=
-    hO2 ((CFSG.pCore 2 ↥S).map S.subtype) inferInstance hpg
-  exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).1 hP
-
 theorem corB_oddCore_quotBot_eq_bot {Y : Type} [Group Y] [Finite Y]
     (hO : ∀ P : Subgroup Y, P.Normal → Odd (Nat.card P) → P = ⊥) (S : Subgroup Y) [S.Normal] :
     fusionOddCore (↥S ⧸ (⊥ : Subgroup ↥S)) = ⊥ := by

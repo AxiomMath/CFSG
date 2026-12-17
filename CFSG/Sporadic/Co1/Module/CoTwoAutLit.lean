@@ -4,6 +4,11 @@ public import CFSG.Sporadic.Co1.Module.CoTwoAutLitInputs
 public import CFSG.Monster.GMS.Leech.Linear
 public import CFSG.Sporadic.Co1.Module.CoTwoPerfect
 public import CFSG.Sporadic.Co1.Module.OddNative
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Certificates.Kernel.Co1M.OrbitSizesBase
 
 public section
 
@@ -39,8 +44,8 @@ theorem pair_card {i j : Fin 3} {v w : Vec24} (hv : v ∈ co1Orbit i)
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
   have h1 := CFSG.Monster.GMS.Leech.card_co1Stab_mul_ncard_co1Orbit hv
   have h2 := CFSG.Monster.GMS.Leech.card_co1Stab_mul_ncard_co1Orbit hw
-  have h3 := Pairs.ncard_orbit_mul_card_inf_stabilizer (co1Stab v) w
-  have h4 := Pairs.ncard_orbit_mul_card_inf_stabilizer (co1Stab w) v
+  have h3 := ncard_orbit_mul_card_inf (co1Stab v) w
+  have h4 := ncard_orbit_mul_card_inf (co1Stab w) v
   erw [orbit_eq_orbitSet, stabilizer_eq] at h3 h4
   rw [inf_comm] at h4
   have hS : 0 < Nat.card ↥(co1Stab v ⊓ co1Stab w) := Nat.card_pos
@@ -67,16 +72,6 @@ theorem getL_01 : ∀ l < 2, getL 0 [0, 1] l = l := by
   intro l hl
   rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl <;> rfl
 
-theorem le_ncard_of_inj' {α : Type*} {s : Set α} {n : ℕ} (f : ℕ → α) (hf : ∀ i < n, f i ∈ s)
-    (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j) (hs : s.Finite) : n ≤ s.ncard := by
-  have hsub : f '' Set.Iio n ⊆ s := by
-    rintro _ ⟨i, hi, rfl⟩
-    exact hf i hi
-  have hinj' : Set.InjOn f (Set.Iio n) := fun i hi j hj e => hinj i hi j hj e
-  have hc : (f '' Set.Iio n).ncard = n := by rw [hinj'.ncard_image, Set.ncard_Iio_nat]
-  calc n = (f '' Set.Iio n).ncard := hc.symm
-    _ ≤ s.ncard := Set.ncard_le_ncard hsub hs
-
 theorem forest_orbit
     {GT : List ℕ} {T : List STree} {Rt Sz : List ℕ} {P : ℕ → ℕ}
     {bound : ℕ} {ex : ℕ → Bool} (hF : ForestOK GT T Rt Sz P bound ex)
@@ -88,7 +83,7 @@ theorem forest_orbit
       Sz.getD j 0 ≤ (orbitSet co1Act C x).ncard := by
   have hfin : Finite NativeSporadic.Co1 :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
-  obtain ⟨c, hc, rfl⟩ := Odd.exists_toVecD x
+  obtain ⟨c, hc, rfl⟩ := KC.Co1Orb.toVecD_surj24 x
   have hin : inPts (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 c = true := by
     refine (Odd.inPts_iff c hc).2 ?_
     rw [← Pairs.orbit_Co1_eq]
@@ -107,12 +102,12 @@ theorem forest_orbit
   obtain ⟨hk, hv⟩ := andB_true_iff.1 hk
   set j := Nat.land (P i) 7
   set k := Nat.shiftRight (P i) 3
-  have hj' : j < Sz.length := by rw [← InvFam.lenL_eq]; exact blt_iff.1 hj
+  have hj' : j < Sz.length := by rw [← KC.Co1Sub.lenL_eq_length]; exact blt_eq_true.1 hj
   have hk' : k < Sz.getD j 0 := by
-    have := blt_iff.1 hk
+    have := blt_eq_true.1 hk
     rwa [InvFam.getL_eq, ← List.getD_eq_getElem?_getD] at this
   have hv' : valF 24 ((T.getD j nilA).tab k) = c := by
-    rw [← getT_map T j (by rw [hF.lenT]; exact hj'), beq_iff.1 hv]
+    rw [← getT_map T j (by rw [hF.lenT]; exact hj'), beq_eq_true.1 hv]
     exact hpt
   have hjR : j < Rt.length := by rw [hF.lenR]; exact hj'
   have hroot : Rt.getD j 0 < 2 ^ 24 := by
@@ -127,7 +122,7 @@ theorem forest_orbit
   rw [hv'] at htk'
   refine ⟨j, hj', ⟨(t k)⁻¹, C.inv_mem htk, ?_⟩, ?_⟩
   · rw [htk', ← Odd.co1Act_mul', inv_mul_cancel, Odd.co1Act_one']
-  · refine le_ncard_of_inj' (fun i => co1Act (t i) (toVecD 24 (Rt.getD j 0)))
+  · refine le_ncard_of_inj (fun i => co1Act (t i) (toVecD 24 (Rt.getD j 0)))
       (fun i hi => ?_) hinj (Set.toFinite _)
     refine ⟨t i * (t k)⁻¹, C.mul_mem (ht i hi).1 (C.inv_mem htk), ?_⟩
     rw [htk', Odd.co1Act_mul', ← Odd.co1Act_mul' (t k)⁻¹, inv_mul_cancel, Odd.co1Act_one']
@@ -161,9 +156,6 @@ theorem aut_gens {D : AutW} (hD : AutOK D) {W : List (List ℕ)}
   have hpm := pm_wK [D.R0, D.R1] gens 2 hg (W.getD l []) (hlet _ hmem)
   rw [hw l hl] at hpm
   exact pm_act hpm (htr l hl) v
-
-theorem v₂_mem_orbit0 : v₂ ∈ co1Orbit 0 :=
-  ⟨1, by simp only [map_one, one_apply_eq_self]; rfl⟩
 
 theorem mem_stab_of_act {x : NativeSporadic.Co1} {c : ℕ} {GT : List ℕ} {l : ℕ}
     (hx : ∀ v, co1Act x (toVecD 24 v) = toVecD 24 (vmF 24 (getL 0 GT l) v))
@@ -257,10 +249,6 @@ theorem lab_orbit2
   rw [Pairs.co1Orbit_two, Pairs.orbit_Co1_eq]
   exact hm
 
-theorem co1Act_add' (x : NativeSporadic.Co1) (a b : Vec24) :
-    co1Act x (a + b) = co1Act x a + co1Act x b :=
-  Matrix.mulVec_add _ _ _
-
 theorem ncard_orbitSet_gt_lit
     (hD : ∃ D : AutW, AutOK D)
     {w : Vec24} (hP : bil₀ w v₂ = 0) (h0 : w ≠ 0) (_h2 : w ≠ v₂)
@@ -302,7 +290,7 @@ theorem ncard_orbitSet_gt_lit
         have hm := lab_orbit0 (Nat.xor_lt_two_pow hr (by decide)) hl'
         have hh' : co1Act h (toVecD 24 code4) = toVecD 24 code4 := hh
         have e : toVecD 24 (r ^^^ code4) = co1Act (h * g) (v₂ + w) := by
-          rw [toVecD_xor, ← hrr, ← hh', ← hg', Odd.co1Act_mul', co1Act_add', co1Act_add']
+          rw [toVecD_xor, ← hrr, ← hh', ← hg', Odd.co1Act_mul', KC.Co1Orb.co1Act_add', KC.Co1Orb.co1Act_add']
         rw [e] at hm
         have hm' := CFSG.Monster.GMS.Leech.co1Act_mem_co1Orbit hm (h * g)⁻¹
         have e2 : CFSG.Monster.GMS.co1Act (h * g)⁻¹ (co1Act (h * g) (v₂ + w)) = v₂ + w := by

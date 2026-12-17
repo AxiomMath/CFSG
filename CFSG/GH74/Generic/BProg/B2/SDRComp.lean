@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.C3.Layer1.PU3Basic
 public import CFSG.GH74.Generic.BProg.B1.PilotS3
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasicAux
 public import CFSG.GH74.Generic.BProg.B2.Thm2Comp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -18,15 +20,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 namespace SDRComp
-
-omit [Finite G] in
-theorem commutator_eq_self_of_isPCompIn {X K : Subgroup G} (hK : IsPCompIn 2 X K) : ⁅K, K⁆ = K := by
-  have hp : Group.IsPerfect (K.subgroupOf X) :=
-    CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect hK.2
-  have hp' : Group.IsPerfect K := by
-    have e := Subgroup.subgroupOfEquivOfLe hK.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact Subgroup.isPerfect_iff.mp hp'
 
 omit [Finite G] in
 theorem subgroupOf_le_sup_of_map_eq {K M : Subgroup G} {J : Subgroup ↥M}
@@ -53,7 +46,7 @@ theorem isPCompIn_of_c1 {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup G x
     Subgroup.IsSubnormal.map (QuotientGroup.mk'_surjective _) hHsub
   have hKc : IsComponent (barIn M K) :=
     isComponent_barIn_of_isSubnormal hs hKM (hc1 ▸ hHbar)
-  have hperf : ⁅K, K⁆ = K := SDRComp.commutator_eq_self_of_isPCompIn hs.pair.1.1.1.2.2
+  have hperf : ⁅K, K⁆ = K := C3.Layer1.Bk.perfect_of_isPCompIn hs.pair.1.1.1.2.2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsolv : Group.IsSolvable ↥(pPrimeCore 2 ↥M) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card)
@@ -62,7 +55,7 @@ theorem isPCompIn_of_c1 {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup G x
     have hle : K.subgroupOf M ≤ J ⊔ pPrimeCore 2 ↥M := SDRComp.subgroupOf_le_sup_of_map_eq hJmap
     have hKJ : K.subgroupOf M ≤ J :=
       CFSG.AGLEmbedding.le_of_perfect_of_le_sup_of_isSubnormal hJsub
-        (PU3.commutator_subgroupOf_eq hKM hperf) hle
+        (subgroupOf_perfect hKM hperf) hle
     set J' : Subgroup G := J.map M.subtype with hJ'
     have hJ'sub : J'.subgroupOf M = J := Subgroup.comap_map_eq_self_of_injective M.subtype_injective J
     have hKJ' : K ≤ J' := fun k hk => ⟨⟨k, hKM hk⟩, hKJ hk, rfl⟩
@@ -73,7 +66,7 @@ theorem isPCompIn_of_c1 {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup G x
       hH.2.2 J' hKJ' hJ'H ⟨Subgroup.map_subtype_le J, by rw [hJ'sub]; exact hJsub⟩
     have : J = H.subgroupOf M := by rw [← hJ'sub, hEq]
     exact hJlt.ne this
-  · refine le_antisymm (fun h hh => ?_) (sup_le (TwoThin.pPrimeCoreOf_le H) hKH)
+  · refine le_antisymm (fun h hh => ?_) (sup_le (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le H) hKH)
     have hhM : h ∈ M := hHM hh
     have hmem : QuotientGroup.mk' (pPrimeCore 2 ↥M) (⟨h, hhM⟩ : ↥M) ∈ barIn M H :=
       ⟨⟨h, hhM⟩, hh, rfl⟩
@@ -93,7 +86,7 @@ theorem CMK_eq_CMbar {K M H : Subgroup G} (hKH : K ≤ H) (hcomp : IsPCompIn 2 M
     CMK M H = CMbar M K := by
   have hHM : H ≤ M := hcomp.1
   have hKM : K ≤ M := hKH.trans hHM
-  have hOHM : pPrimeCoreOf 2 H ≤ pPrimeCoreOf 2 M := PU3.pPrimeCoreOf_le_of_comp hcomp
+  have hOHM : pPrimeCoreOf 2 H ≤ pPrimeCoreOf 2 M := Th2.Bal.pPrimeCoreOf_le_of_pCompIn hcomp
   apply le_antisymm
   · intro c hc
     obtain ⟨hcM, -, -, hcc⟩ := C3.Layer1.U1a.mem_CMK_iff.1 hc
@@ -124,9 +117,9 @@ theorem kBar_data_of_shape3 {K H : Subgroup G} (hKH : K ≤ H) (hLeq : H = pPrim
   have hOutK : Group.IsSolvable (Outer (kBar K)) := by
     obtain ⟨p, f, -, -, -, hL | hU⟩ := h3
     · exact CFSG.ComponentClassification.CatalogueSchreierAssembly.classical_model_outer_solvable
-        (stated_of_lieModel_PSL hL)
+        (T4.T4OutCore.stated_PSL hL)
     · exact CFSG.ComponentClassification.CatalogueSchreierAssembly.classical_model_outer_solvable
-        (stated_of_lieModel_PSU hU)
+        (T4.T4OutCore.stated_PSU hU)
   have hnabK : ∃ a b : kBar K, a * b ≠ b * a := by
     obtain ⟨-, -, a', b', hab'⟩ := hq
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a'

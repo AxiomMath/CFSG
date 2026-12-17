@@ -11,22 +11,11 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk94
 
 open Subgroup CFSG CFSG.GH74 CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.Sporadic.SmallOddCore
 
-theorem comm_of_sq_eq_one {G : Type*} [Group G] (h : ∀ x : G, x ^ 2 = 1) (x y : G) :
-    x * y = y * x := by
-  have hxy : (x * y) * (x * y) = 1 := by rw [← pow_two]; exact h _
-  have hx : x * x = 1 := by rw [← pow_two]; exact h x
-  have hy : y * y = 1 := by rw [← pow_two]; exact h y
-  have h1 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  rw [mul_inv_rev, hxi, hyi] at h1
-  exact h1.symm
-
 theorem false_of_E16 {K : Type} [Group K] [Finite K] (htwo : Open.twoRank K = 3) (E : Subgroup K)
     (hE2 : ∀ x ∈ E, x ^ 2 = 1) (hcard : Nat.card E = 16) : False := by
   have hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
     intro x hx y hy
-    have := comm_of_sq_eq_one (G := ↥E) (fun a => Subtype.ext (hE2 a a.2)) ⟨x, hx⟩ ⟨y, hy⟩
+    have := gold_comm_of_sq_eq_one (V := ↥E) (fun a => Subtype.ext (hE2 a a.2)) ⟨x, hx⟩ ⟨y, hy⟩
     exact congrArg Subtype.val this
   have h4 := le_pRank_two_of_comm_sq hc hE2 (k := 4) (by rw [hcard]; norm_num)
   have h1 : Open.twoRank K = CFSG.pRank 2 K :=

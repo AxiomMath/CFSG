@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen2
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L283
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +44,7 @@ theorem barMk_commute_of_I (h327 : IG_3_27) {x y : G} {L J : Subgroup G}
   have hJC : J ≤ C := cfg.hJ.1.1
   set π := TwoThin.barMk ↥C with hπ
   set s : ↥C := ⟨x, hxY⟩ with hs
-  have hss : s * s = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two cfg.hx)
+  have hss : s * s = 1 := Subtype.ext (mul_self_of_orderOf_eq_two cfg.hx)
   have hπss : π s * π s = 1 := by rw [← map_mul, hss, map_one]
   have hΛT : (I.subgroupOf C).map π ≤ L₀ ⊔ conjSub (π s)⁻¹ L₀ := by
     rcases hcases with ⟨-, hPL⟩ | ⟨-, hAB, hPD⟩
@@ -150,7 +151,7 @@ theorem not_commute_of_orderOf_four (h327 : IG_3_27) {x y : G} {L J : Subgroup G
       rw [← pow_two, orderOf_pow' _ (by norm_num), ha4]
       norm_num
     exact cfg.hJ.eq_of_involution cfg.hy (mul_mem haJ haJ) h2
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_orderOf_eq_two cfg.hy)
+  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (mul_self_of_orderOf_eq_two cfg.hy)
   have haI : a ∈ normalizer (I : Set G) :=
     mem_normalizer_of_barMk_commute hWC hIcomp haW fun q hq =>
       barMk_commute_of_I h327 cfg hxJ hyL a haC q (hWC (hIcomp.1 hq)) haJ hq

@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeBigCenter
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeSmall
 public import CFSG.GF2Type.Aschbacher1976Common.DihedralEvenRank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -10,22 +12,6 @@ namespace CFSG.GF2Type.Aschbacher1976Full.Shape
 
 open CFSG CFSG.SectionRank.Ccomm CFSG.Blueprint Subgroup
 open scoped commutatorElement
-
-theorem commutator_mul_mul {P : Type*} [Group P] {a b c d : P} (hac : Commute a c)
-    (had : Commute a d) (hbc : Commute b c) (hbd : Commute b d) :
-    (a * c) * (b * d) * (a * c)⁻¹ * (b * d)⁻¹ = (a * b * a⁻¹ * b⁻¹) * (c * d * c⁻¹ * d⁻¹) := by
-  have h1 : Commute a⁻¹ (c * d * c⁻¹) :=
-    ((hac.mul_right had).mul_right hac.inv_right).inv_left
-  have h2 : Commute b⁻¹ (c * d * c⁻¹ * d⁻¹) :=
-    (((hbc.mul_right hbd).mul_right hbc.inv_right).mul_right hbd.inv_right).inv_left
-  calc (a * c) * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-    _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hbc.symm.eq]
-    _ = a * b * ((c * d * c⁻¹) * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * (c * d * c⁻¹)) * d⁻¹ * b⁻¹ := by rw [← h1.eq]
-    _ = a * b * a⁻¹ * ((c * d * c⁻¹ * d⁻¹) * b⁻¹) := by group
-    _ = a * b * a⁻¹ * (b⁻¹ * (c * d * c⁻¹ * d⁻¹)) := by rw [← h2.eq]
-    _ = (a * b * a⁻¹ * b⁻¹) * (c * d * c⁻¹ * d⁻¹) := by group
 
 section Frattini
 
@@ -72,7 +58,7 @@ theorem four_lt_index_frattini (hP : IsPGroup 2 P) (c : CritData D E R z)
     have hy : y ∈ E ⊔ R := by rw [c.ER]; exact mem_top y
     obtain ⟨e₁, he₁, r₁, hr₁, rfl⟩ := mem_sup_of_normal_right.mp hx
     obtain ⟨e₂, he₂, r₂, hr₂, rfl⟩ := mem_sup_of_normal_right.mp hy
-    have h := commutator_mul_mul (c.E_R_comm he₁ hr₁ : Commute e₁ r₁) (c.E_R_comm he₁ hr₂)
+    have h := comm_split (c.E_R_comm he₁ hr₁ : Commute e₁ r₁) (c.E_R_comm he₁ hr₂)
       (c.E_R_comm he₂ hr₁) (c.E_R_comm he₂ hr₂)
     rw [commutatorElement_def, h]
     refine mul_mem (hzpN (c.E_comm e₁ he₁ e₂ he₂)) ?_
@@ -114,7 +100,7 @@ theorem four_lt_index_frattini (hP : IsPGroup 2 P) (c : CritData D E R z)
     have hne : (frattini ↥R).index ≠ 1 := by
       intro h
       rw [Subgroup.index_eq_one] at h
-      have h1 : (⊥ : Subgroup ↥R) = ⊤ := lemma_1_7_a (p := 2) ⊥ (by rw [bot_sup_eq]; exact h)
+      have h1 : (⊥ : Subgroup ↥R) = ⊤ := frattini_nongenerating_of_isPGroup (p := 2) ⊥ (by rw [bot_sup_eq]; exact h)
       have h2 : (⟨z, hZR c.z_mem⟩ : ↥R) ∈ (⊥ : Subgroup ↥R) := h1 ▸ mem_top _
       have h3 : z = 1 := congrArg Subtype.val (Subgroup.mem_bot.mp h2)
       have := c.z_ord

@@ -37,3 +37,15 @@ theorem P0_plane : ∀ g ∈ P0, ∀ y : Fin 3 → ZMod 2, y 2 = 0 → (natAct3 
   decide +kernel
 
 end CFSG.Quasithin.RuType.SL3
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_nilp_conj : ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.trace = 0 → A * A = 0 →
+    A ≠ 0 → ∃ g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), SL3.IsRow0 (stAct g A) := by
+  decide +kernel
+
+end CFSG.ASVolI

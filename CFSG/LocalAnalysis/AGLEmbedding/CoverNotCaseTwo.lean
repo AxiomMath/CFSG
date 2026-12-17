@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReducedQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitorReduced
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNTwoAZNAux
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -121,7 +122,7 @@ theorem isCyclic_of_le_component {L : Subgroup Y} (hL : IsComponentOf L ⊤) {Rb
     (hcyc : IsCyclic ((Rb : Subgroup Y) ⊓ L : Subgroup Y)) {A : Subgroup Y} (hA : IsPGroup p A)
     (hAL : A ≤ L) : IsCyclic A := by
   obtain ⟨P, hP⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   rw [← hP] at hcyc
   have hPc : IsCyclic (P : Subgroup L) :=
@@ -187,7 +188,7 @@ theorem ReducedNongeneration.isCyclic_of_le_centralizer_of_conj {Rb : Sylow p Y}
     let e := A.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
     hnc (isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective)
   have h2 : 2 ≤ Open.pRank p A' :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (hA.map _) hncA'
+    RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (hA.map _) hncA'
   have h1 := h.pRank_inf_centralizer_le_one_of_not_le hK' (hconj g⁻¹)
   have h3 := CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp hA'le
   omega

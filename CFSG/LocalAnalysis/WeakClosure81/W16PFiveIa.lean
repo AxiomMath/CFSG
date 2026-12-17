@@ -30,7 +30,7 @@ private theorem conj_comm_inf_pCoreOf {M V₀ V U S H : Subgroup G}
       rw [h.hyp.h6.normalizer_eq]
       exact hkM
     have hwV : k * z' * k⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hkV z').1 (hZV hz')
-    exact B2F.isElemAbelian_comm h.hyp.h6.elemAbelian (hZV hz) hwV
+    exact RankThreeTheoremC.parity_comm h.hyp.h6.elemAbelian (hZV hz) hwV
   · have hwP : k * z' * k⁻¹ ∈ pCoreOf 2 H :=
       (Subgroup.mem_normalizer_iff.1
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hk) z').1 (hZP hz')
@@ -64,7 +64,7 @@ private theorem conj_comm_inf_pCoreOf {M V₀ V U S H : Subgroup G}
 theorem Cex16.isElemAbelian_iSub16 (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V U S)
     (hF : Fam16 M U S H) : IsElemAbelian 2 (iSub16 V H) := by
   rw [iSub16, conjClosure]
-  refine B2F.isElemAbelian_closure ?_ ?_
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
   · rintro a ⟨h₁, hh₁, z₁, hz₁, rfl⟩ b ⟨h₂, hh₂, z₂, hz₂, rfl⟩
     have hk : h₁⁻¹ * h₂ ∈ H := H.mul_mem (H.inv_mem hh₁) hh₂
     have hcomm := conj_comm_inf_pCoreOf h1 hS h hF z₁ hz₁ (h₁⁻¹ * h₂) hk z₂ hz₂
@@ -163,7 +163,7 @@ private theorem exists_conj_not_comm_of_not_le_pCoreOf {V H : Subgroup G}
       exact le_normalizer_conjClosure V H
     · exact CFSG.Open.IsElemAbelian.isPGroup (by
         rw [conjClosure]
-        refine B2F.isElemAbelian_closure ?_ ?_
+        refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
         · rintro a ⟨g, hg, x, hx, rfl⟩ b ⟨h, hh, y, hy, rfl⟩
           have hk : g⁻¹ * h ∈ H := H.mul_mem (H.inv_mem hg) hh
           have hz : (g⁻¹ * h) * y * (g⁻¹ * h)⁻¹ ∈ conjSubgroup V (g⁻¹ * h)⁻¹ := by

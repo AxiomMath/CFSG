@@ -137,10 +137,6 @@ theorem mem_torusGroup_of_comm_rootDiagUnit {L : Type} [Field L] (D : StarData) 
   rw [hzm, hw1, canonicalRep_one, mul_one]
   exact hmT
 
-theorem diagHom_pow {L : Type} [Field L] (c : Fin Tag.E8.rank → Lˣ) (n : ℕ) :
-    (rootDiagUnit Tag.E8 c) ^ n = rootDiagUnit Tag.E8 (c ^ n) :=
-  (map_pow (diagHom L) c n).symm
-
 end E8TorusAux
 
 theorem pow_five_eq_one_of_commute_kernel (D : StarData) (hD : D.Valid) {L : Type} [Field L]
@@ -177,7 +173,7 @@ theorem pow_five_eq_one_of_commute_kernel (D : StarData) (hD : D.Valid) {L : Typ
       _ = rootChar c (∑ j, D.m i j • D.g j) := by rw [e1]
       _ = ∏ j, rootChar c (D.m i j • D.g j) := rootChar_sum _ _ _
       _ = 1 := Finset.prod_eq_one fun j _ => by
-          rw [rootChar_zsmul, hchar _ (mem_rootsV_iff.1 (hD.g_mem j).1) (hD.g_mem j).2, one_zpow]
+          rw [Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hchar _ (mem_rootsV_iff.1 (hD.g_mem j).1) (hD.g_mem j).2, one_zpow]
   have hc5 : c ^ 5 = 1 := funext fun i => by simpa using hci i
   rw [hcz, E8TorusAux.diagHom_pow, hc5, rootDiagUnit_one]
 

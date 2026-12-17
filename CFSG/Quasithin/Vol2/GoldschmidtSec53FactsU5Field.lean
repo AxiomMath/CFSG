@@ -133,3 +133,19 @@ theorem eq_one_of_fieldP_fixes (σ : K ≃+* K)
     simpa using e0.symm
 
 end CFSG.Quasithin.H13.Sec53F.Unit
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL5
+open Matrix
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+open CFSG.Quasithin.H13.Sec53F.Unit
+variable {f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 f K)
+
+public theorem un5c_mat_fieldAut (σ : K ≃+* K) (g : hypSU hK 2 1) :
+    mat (fieldAut hK σ g) = (mat g).map σ := rfl
+
+end CFSG.Quasithin.H13.F431.Un.OL5

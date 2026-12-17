@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldD4
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldForms
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem descent_core_aux3 {ℓ f p : ℕ} [Finite K] (hℓ : ℓ.Prime) (hf : 1 
   obtain ⟨U, hUr, hUp, hUκ⟩ := exists_normalized_pair Q hd g hσord hb'
   have hσ : orderOf U.val.right = p := by rw [hUr]; exact hσord
   have hap' : ∀ v, (⇑(coordinateSemilinearMap U.val))^[p] v = v := fun v => by
-    rw [iterate_coordinateSemilinearMap, hUp, coordinateSemilinearMap_one]
+    rw [StandardType.RecipeFieldOmega.coordinateSemilinearMap_iterate, hUp, coordinateSemilinearMap_one]
   have hQa : ∀ v, Q (coordinateSemilinearMap U.val v) =
       (multiplier Q U : K) * U.val.right (Q v) := fun v => multiplier_spec Q U v
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩

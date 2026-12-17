@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubExistAdmissible
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_stdSubPre_of_endNode {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x
     rw [hD, inf_centralizer_sup_zpowers hLx]
     exact map_ggFix_ggGamma L hBN d
   have hDB : D ≤ B := sup_le (Subgroup.zpowers_le.mpr hxB) (Subgroup.zpowers_le.mpr d.2)
-  refine ⟨D, J'.map L.subtype, hDB, isElemAbelian_mono hS.1.1 hDB, ?_,
+  refine ⟨D, J'.map L.subtype, hDB, RankThree.PartTwo.Sec5.isElemAbelian_of_le hS.1.1 hDB, ?_,
     Subgroup.mem_sup_left (Subgroup.mem_zpowers x), ?_, ?_, ?_⟩
   · have hN : Subgroup.zpowers (d : G) ≤
         Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
@@ -86,7 +87,7 @@ theorem exists_stdSubPre_of_endNode {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x
       orderOf_eq_prime hdp hd1, sq]
   · rw [← hfix, largeEvenLayer_map_of_injective _ L.subtype_injective]
   · rw [← hfix]
-    exact isComponentOf_map_of_injective _ L.subtype_injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ L.subtype_injective hcomp
   · apply le_antisymm
     · refine le_inf hDB (sup_le ?_ ?_)
       · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
@@ -197,8 +198,8 @@ theorem card_le_of_bstarBoundInn {p r : ℕ} (hp : p.Prime) {B : Subgroup G} {x 
     (fun a => Subtype.ext (by simpa using hE.2 a a.2)) γE
   by_contra hcon'
   have hcon := not_le.mp hcon'
-  obtain ⟨e, he⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hS.1.1)
+  obtain ⟨e, he⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hS.1.1)
   have hp2 : p ^ 2 * Nat.card γB.range ≤ Nat.card γE.range := by
     have h1 : p ^ (m + 1) < p ^ e := by
       rw [← he, pow_succ, ← hm, mul_comm]
@@ -223,13 +224,13 @@ theorem card_le_of_bstarBoundInn {p r : ℕ} (hp : p.Prime) {B : Subgroup G} {x 
     exact ⟨⟨b, hBE hb⟩, hlt.le ⟨⟨b, hb⟩, rfl⟩, rfl⟩
   have hBlt : B ≠ E₂ := by
     intro heq
-    obtain ⟨φ, hφA', hφB⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨φ, hφA', hφB⟩ := exists_mem_notMem_of_lt hlt
     obtain ⟨e₀, rfl⟩ := hle hφA'
     apply hφB
     have he₂ : (e₀ : G) ∈ E₂ := ⟨e₀, hφA', rfl⟩
     rw [← heq] at he₂
     exact ⟨⟨e₀, he₂⟩, rfl⟩
-  have hE₂A : IsElemAbelian p E₂ := isElemAbelian_mono hE hE₂E
+  have hE₂A : IsElemAbelian p E₂ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hE hE₂E
   have hUG : U.map L.subtype ≠ ⊥ := by
     rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective]
     exact hU

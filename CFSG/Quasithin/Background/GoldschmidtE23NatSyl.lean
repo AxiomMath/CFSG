@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtE23Nat
 public import CFSG.Quasithin.Background.GoldschmidtE23SL2
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -246,7 +247,7 @@ theorem NatSyl.facts {H : Subgroup (MulAut V)} {U Z : Subgroup V} {e : ℕ}
         ![Multiplicative.toAdd (β u) 0 + t * Multiplicative.toAdd (β u) 1,
           Multiplicative.toAdd (β u) 1] := by
     intro t u hu
-    rw [hβeq (unipotent t) u hu, toAdd_ofAdd, unipotent_mulVec]
+    rw [hβeq (unipotent t) u hu, toAdd_ofAdd, Ch3z.mulVec_unipotent]
   have hrange : Nat.card (Multiplicative (Fin 2 → K)) = Nat.card K ^ 2 := by
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_pi, Fin.prod_univ_two]
     ring
@@ -270,7 +271,7 @@ theorem NatSyl.facts {H : Subgroup (MulAut V)} {U Z : Subgroup V} {e : ℕ}
       rw [this]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
     have hUle : Nat.card ↥U ≤ Nat.card P * Nat.card W' := by
-      have e1 := B2F.card_sup_mul_card_inf_of_commute (A := U) (B := F)
+      have e1 := card_sup_mul_card_inf_of_comm (A := U) (B := F)
         (fun a _ b _ => mul_comm a b)
       have e2 : Nat.card ↥(U ⊔ F) ≤ Nat.card V := Subgroup.card_le_card_group _
       have e3 : Nat.card ↥(U ⊓ F) = Nat.card ↥(F ⊓ U) := by rw [inf_comm]

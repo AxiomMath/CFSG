@@ -5,7 +5,7 @@ import CFSG.GroupTheory.ElemAbelianRank
 import CFSG.HardMathSupport.Timmesfeld.Proving.TwoLocalAttain
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XRank
 import CFSG.GroupTheory.SupCommute
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Trans
 import CFSG.Quasithin.Background.E1Defs
 
@@ -113,9 +113,9 @@ private lemma eq_zpowers_sup_inf_aux4 (hcfg : Cfg173 p S B N D K x) {c' : Ω}
     (hcfg.cent x hcfg.mem).2 (Subgroup.mem_zpowers x)
   let D : Subgroup Ω := Subgroup.zpowers x ⊔ Subgroup.zpowers c'
   have hxel : CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers (hcfg.elem.2 x hcfg.mem)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hcfg.elem.2 x hcfg.mem)
   have hc'el : CFSG.Open.IsElemAbelian p (Subgroup.zpowers c') :=
-    CFSG.Open.isElemAbelian_zpowers hc'p
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc'p
   have hcomm : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers c', a * b = b * a := by
     intro a ha b hb
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
@@ -123,11 +123,11 @@ private lemma eq_zpowers_sup_inf_aux4 (hcfg : Cfg173 p S B N D K x) {c' : Ω}
     exact (hxc'.zpow_zpow m n).eq
   have hDab : CFSG.Open.IsElemAbelian p D :=
     CFSG.Open.IsElemAbelian.sup_of_commute hxel hc'el hcomm
-  have hDp : IsPGroup p D := isPGroup_of_isElemAbelian hDab
+  have hDp : IsPGroup p D := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDab
   have hDle : D ≤ Subgroup.centralizer (S : Set Ω) :=
     sup_le (Subgroup.zpowers_le.2 hxcent) (Subgroup.zpowers_le.2 hc'cent)
   have hcm : ∀ g ∈ D, CentMod p S g := fun g hg =>
-    CFSG.LocalAnalysis.GLTheoremA.centMod_of_mem_centralizer (hDle hg)
+    Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hDle hg)
   have hcyc : IsCyclic D := hcfg.cyc D hcm hDp
   have hcard : Nat.card D ≤ p :=
     card_le_of_isCyclic_of_pow hcfg.prime hcyc hDab.2
@@ -208,7 +208,7 @@ private theorem exists_pLift_aux2 {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {
     exact ⟨⟨s, hsR⟩, Subtype.ext hse⟩
   let Q : Sylow p ↥R := default
   let Qmap : Sylow p E := Q.mapSurjective hπR_surj
-  have hEisp : IsPGroup p E := isPGroup_of_isElemAbelian hE
+  have hEisp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   have hQmap_top : (Qmap : Subgroup E) = ⊤ :=
     (Qmap.maximal_isPGroup.eq_of_ge (hEisp.to_subgroup ⊤) le_top).symm
   exact ⟨R, πR, Q, rfl, by simpa [Qmap] using hQmap_top, fun r => rfl⟩
@@ -514,14 +514,14 @@ theorem exists_twoCore_preimage_lift {Ω : Type} [Group Ω] [Finite Ω] {S B : S
   refine ⟨U, hUX, hU1, hU2, hUpi, ?_⟩
   intro s hsX hsNT
   have hpnXS : s ∈ Subgroup.normalizer (XS : Set ↥S) :=
-    (mem_normalizer_subgroupOf_iff hXS s).2 hsX
+    (kg7One_mem_normalizer_iff hXS s).2 hsX
   have hpnTS : s ∈ Subgroup.normalizer (TS : Set ↥S) :=
     Subgroup.le_normalizer_comap M.π (Subgroup.mem_comap.2 hsNT)
   have hpnV : s ∈ Subgroup.normalizer (V : Set ↥S) :=
     Subgroup.inf_normalizer_le_normalizer_inf (H := XS) (K := TS) ⟨hpnXS, hpnTS⟩
   have hchar : Subgroup.normalizer (V : Set ↥S) ≤ Subgroup.normalizer (K' : Set ↥S) := by
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := V) (K := pCore 2 V)
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := V) (K := pCore 2 V)
     simpa [K'] using this
   exact Subgroup.le_normalizer_map S.subtype (Subgroup.mem_map_of_mem S.subtype (hchar hpnV))
 
@@ -559,7 +559,7 @@ private theorem exists_twoLocal_lift_aux1 {p : ℕ} {Ω : Type} [Group Ω] [Fini
         (C := (Subgroup.center ↥S).map S.subtype) (Q := Subgroup.zpowers x)
         (not_dvd_card_center_map hZ) hxp_p).symm
     exact Subgroup.disjoint_def.1 hdis hyz hymap
-  have hxel : IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hxp
+  have hxel : IsElemAbelian p (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
   have hcomm : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ P, a * b = b * a := by
     intro a ha b hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
@@ -700,7 +700,7 @@ private theorem piImg_normalizer_eq_aux3 {p : ℕ} {Ω : Type} [Group Ω] [Finit
   have hPconjS : Pconj ≤ S := by
     rintro _ ⟨p, hp, rfl⟩
     exact S.mul_mem (S.mul_mem s.2 (hPS hp)) (S.inv_mem s.2)
-  have hPconjp : IsPGroup p Pconj := (isPGroup_of_isElemAbelian hP_el).map _
+  have hPconjp : IsPGroup p Pconj := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hP_el).map _
   have hPconjE : piImg M Pconj ≤ M.β.range := by
     intro z hz
     obtain ⟨u, huS, huz⟩ := Subgroup.mem_map.1 hz
@@ -762,7 +762,7 @@ private theorem piImg_normalizer_eq_aux4 {p : ℕ} {Ω : Type} [Group Ω] [Finit
       (TauCeti.disjoint_of_not_dvd_natCard_of_isPGroup
         (C := (Subgroup.center ↥S).map S.subtype) (Q := Subgroup.zpowers x)
         (not_dvd_card_center_map hZ)
-        (isPGroup_of_isElemAbelian (CFSG.Open.isElemAbelian_zpowers hxp))).symm
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp))).symm
     exact Subgroup.disjoint_def.1 hdis hyz hymap
   have hcard1 : Nat.card B = p * Nat.card ↥(B ⊓ S) := by
     have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute
@@ -781,7 +781,7 @@ private theorem piImg_normalizer_eq_aux5 {p : ℕ} {Ω : Type} [Group Ω] [Finit
   have hp := hcfg.prime
   have hle : B ⊓ S ≤ P := by
     refine hPmax (B ⊓ S) inf_le_right
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hcfg.elem inf_le_left)) ?_
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hcfg.elem inf_le_left)) ?_
     rw [← hβpi]
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hPcard, hcardBS])
 
@@ -821,7 +821,7 @@ private theorem piImg_normalizer_eq_aux6 {p : ℕ} {Ω : Type} [Group Ω] [Finit
       rw [← hBinfP]
       exact ⟨htB, htS⟩
   have hsPN : s ∈ Subgroup.normalizer ((P.subgroupOf S : Subgroup ↥S) : Set ↥S) :=
-    (mem_normalizer_subgroupOf_iff hPS s).2 hsP
+    (kg7One_mem_normalizer_iff hPS s).2 hsP
   have hNmap := Subgroup.le_normalizer_map (H := P.subgroupOf S) M.π
     (Subgroup.mem_map_of_mem M.π hsPN)
   have hset : ((P.subgroupOf S : Subgroup ↥S).map M.π : Set G₀) = (M.β.range : Set G₀) :=

@@ -8,6 +8,12 @@ public import CFSG.GH74.Uniqueness.SU.KI1r3Struct
 public import CFSG.GH74.Uniqueness.SU.KI1r3Y
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ComponentNumberRestrictions
 public import CFSG.Walter.TwoRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -71,14 +77,14 @@ theorem Cfg.center_le {T : Sylow 2 H} {H₀ : Subgroup H} (h : Cfg H T H₀) :
 theorem Cfg.centralizer_le_of_involution {T : Sylow 2 H} {H₀ : Subgroup H} (h : Cfg H T H₀)
     {t : H} (htc : t ∈ center H) (ht2 : orderOf t = 2) {u : H} (huH : u ∈ H₀)
     (hu2 : orderOf u = 2) (hut : u ≠ t) : centralizer ({u} : Set H) ≤ H₀ := by
-  have hu2' : u * u = 1 := mul_self_eq_one_of_orderOf_two hu2
-  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_two ht2
+  have hu2' : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
+  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
   have hu1 : u ≠ 1 := by
     intro h1; rw [h1, orderOf_one] at hu2; omega
   have hcomm : u * t = t * u := Subgroup.mem_center_iff.mp htc u
   have hnot : t ∉ zpowers u := by
     intro hmem
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2' hmem with h1 | h1
+    rcases mem_zpowers_involution hu2' hmem with h1 | h1
     · rw [h1, orderOf_one] at ht2; omega
     · exact hut h1.symm
   obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two (a := u) (y := t)
@@ -125,20 +131,6 @@ theorem Cfg.centralizer_le_of_involution {T : Sylow 2 H} {H₀ : Subgroup H} (h 
       (∀ x : L, α x = x → x ∈ D) → ∃ l : L, ∀ x : L, α x = l * x * l⁻¹
 
 omit [Finite H] in
-theorem isComponentOf_top_of_isComponent {L : Subgroup H} (hL : IsComponent L) :
-    Open.IsComponentOf L ⊤ :=
-  ⟨le_top, (CFSG.Adapters.isSubnormal_top_iff L).mpr hL.2,
-    ⟨hL.1.1.commutator_eq_top, hL.1.2.1⟩⟩
-
-omit [Finite H] in
-theorem nonabelian_of_component {L : Subgroup H} (hL : IsComponent L) :
-    ∃ a b : ↥L, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hL.1.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
-omit [Finite H] in
 theorem center_eq_bot_of_simple_component {L : Subgroup H} (hL : IsComponent L)
     (hs : IsSimpleGroup ↥L) : center ↥L = ⊥ := by
   rcases hs.eq_bot_or_eq_top_of_normal (center ↥L) with h | h
@@ -164,7 +156,7 @@ theorem Cfg.rank2_component (h : Cfg H T H₀) {L : Subgroup H} (hL : IsComponen
         Open.properTwoGenCoreGamma (TL : Subgroup ↥L) 2 ≤ H₀.subgroupOf L ∧
         H₀.subgroupOf L < ⊤ := by
   obtain ⟨t, htc, ht2⟩ := exists_central_involution h.odd h.cen
-  have hLq := isComponentOf_top_of_isComponent hL
+  have hLq := LocalAnalysis.UniquenessCase.PartOne.Section8.g211_isComponentOf_top_of_isComponent hL
   have key : ∃ (hchar : L.Characteristic) (TL : Sylow 2 ↥L),
       Subgroup.map L.subtype (TL : Subgroup ↥L) = (T : Subgroup H) ⊓ L ∧
       Open.properTwoGenCoreGamma (TL : Subgroup ↥L) 2 ≤ H₀.subgroupOf L ∧
@@ -203,7 +195,7 @@ theorem ki6_simple
     (h34 : Bender34c) {T : Sylow 2 H} {H₀ : Subgroup H} (h : Cfg H T H₀)
     {L : Subgroup H} (hL : IsComponent L) (hLs : IsSimpleGroup ↥L) : Concl H T H₀ := by
   obtain ⟨t, htc, ht2⟩ := exists_central_involution h.odd h.cen
-  have hnab := nonabelian_of_component hL
+  have hnab := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hL
   have hLz := center_eq_bot_of_simple_component hL hLs
   have heven : Even (Nat.card ↥L) := CFSG.GH74.even_card_of_nonabelian_simple hnab
   have hrankL : 2 ≤ Open.twoRank ↥L := CFSG.Walter.two_le_twoRank ↥L hnab heven

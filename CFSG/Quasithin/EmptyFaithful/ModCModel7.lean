@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.ModCModel7B
 public import CFSG.Quasithin.EmptyFaithful.ModCModel7C
 public import CFSG.Quasithin.EmptyFaithful.ModCModel7D
 public import CFSG.Quasithin.EmptyFaithful.ModCModel7E
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign_2
 
 public section
 

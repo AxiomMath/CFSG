@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K331Basic
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Sections
 public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaFHolds
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpSylowAlt8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -79,7 +80,7 @@ theorem k331_isSectionOf_centralizer {L : Type} [Group L] [Finite L]
         _ = 5040 := rfl
     obtain ⟨H, g, hg⟩ := hout
     have hcard := (Nat.card_le_card_of_surjective g hg).trans (Subgroup.card_le_card_group H)
-    rw [nat_card_alt_eight] at hcard
+    rw [card_alt8] at hcard
     omega
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3

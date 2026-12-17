@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.AutBigKit
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -27,37 +29,14 @@ private def k330c_mF (ω : K) : Matrix (Fin 3) (Fin 3) K :=
 private def k330c_mT (ω : K) : Matrix (Fin 3) (Fin 3) K :=
   Matrix.diagonal (fun i => if i = (2 : Fin 3) then ω else 1)
 
-private lemma k330c_om4 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 4 = ω := by
-  rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_add, h3, one_mul, pow_one]
-
-private lemma k330c_om5 {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) :
-    ω ^ 5 = -1 - ω := by
-  rw [show (5 : ℕ) = 3 + 2 by norm_num, pow_add, h3, one_mul, h2]
-
-private lemma k330c_om6 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 6 = 1 := by
-  rw [show (6 : ℕ) = 3 + 3 by norm_num, pow_add, h3, mul_one]
-
-private lemma k330c_om7 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 7 = ω := by
+public lemma k330c_om7 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 7 = ω := by
   rw [show (7 : ℕ) = 3 + 4 by norm_num, pow_add, h3, one_mul, k330c_om4 h3]
-
-private lemma k330c_om8 {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) :
-    ω ^ 8 = -1 - ω := by
-  rw [show (8 : ℕ) = 3 + 5 by norm_num, pow_add, h3, one_mul, k330c_om5 h2 h3]
-
-private lemma k330c_om9 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 9 = 1 := by
-  rw [show (9 : ℕ) = 3 + 6 by norm_num, pow_add, h3, one_mul, k330c_om6 h3]
-
-private lemma k330c_om12 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 12 = 1 := by
-  rw [show (12 : ℕ) = 6 + 6 by norm_num, pow_add, k330c_om6 h3, mul_one]
-
-private lemma k330c_omega_pow_cube {ω : K} (h3 : ω ^ 3 = 1) (n : ℕ) : (ω ^ n) ^ 3 = 1 := by
-  rw [← pow_mul, Nat.mul_comm, pow_mul, h3, one_pow]
 
 private lemma k330c_mA_cube {ω : K} (h3 : ω ^ 3 = 1) : k330c_mA ω ^ 3 = 1 := by
   rw [k330c_mA, Matrix.diagonal_pow]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Pi.pow_apply, h3, k330c_omega_pow_cube h3]
+    simp [Pi.pow_apply, h3, cube_pow_eq_one h3]
 
 private lemma k330c_mB_cube : k330c_mB ^ 3 = (1 : Matrix (Fin 3) (Fin 3) K) := by
   rw [pow_succ, pow_succ, pow_one]
@@ -423,25 +402,6 @@ private lemma k330c_gV_gB {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1)
     _ = k330c_gA ω h3 * k330c_gB K * k330c_gA ω h3 := by group
 
 end Groups
-
-private theorem k330c_hasHeis_of_mulEquiv {J T : Type} [Group J] [Group T] (e : J ≃* T)
-    (h : HasHeis T) : HasHeis J := by
-  obtain ⟨a, b, u, v, hab, ha3, hb3, hcard, hua, hub, hva, hvb⟩ := h
-  refine ⟨e.symm a, e.symm b, e.symm u, e.symm v, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [map_mul] using congrArg e.symm hab
-  · simpa only [map_pow, map_one] using congrArg e.symm ha3
-  · simpa only [map_pow, map_one] using congrArg e.symm hb3
-  · rw [show Subgroup.closure ({e.symm a, e.symm b} : Set J) =
-        (Subgroup.closure ({a, b} : Set T)).map e.symm.toMonoidHom by
-      rw [MonoidHom.map_closure]
-      congr 1
-      ext x
-      simp]
-    rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
-  · simpa only [map_mul, map_inv] using congrArg e.symm hua
-  · simpa only [map_mul, map_inv] using congrArg e.symm hub
-  · simpa only [map_mul, map_inv, map_pow] using congrArg e.symm hva
-  · simpa only [map_mul, map_inv, map_pow] using congrArg e.symm hvb
 
 private theorem k330c_hasHeis_statedProj (K : Type) [Field K] [Finite K]
     (h3dvd : 3 ∣ Nat.card K - 1) : HasHeis (StatedProj (StatedSL 3 K)) := by

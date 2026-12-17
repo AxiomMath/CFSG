@@ -145,3 +145,31 @@ structure NData (B : Subgroup G) (z : G) (D : Subgroup G) : Prop where
   lam_eq : ∀ t ∈ egLam B z, t ∈ D ∨ z * t ∈ D
 
 end CFSG.EvenSporadicStandard.M24Std
+
+end
+
+namespace CFSG.EvenSporadicStandard.M24Std.Nine
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z : G}
+
+public theorem _root_.CFSG.EvenSporadicStandard.M24Std.Octad.z_mul_self (hs : LocalSetting G L z) : z * z = 1 := by
+  rw [← pow_two, ← hs.order_z, pow_orderOf_eq_one]
+
+end CFSG.EvenSporadicStandard.M24Std.Nine
+
+namespace CFSG.EvenSporadicStandard.M24Std.Quad
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {z : G}
+
+omit [Finite G] in
+public theorem le_egV : A ≤ egV A z := le_sup_left
+
+end CFSG.EvenSporadicStandard.M24Std.Quad
+
+namespace CFSG.EvenSporadicStandard.M24Std.Trans
+open Subgroup
+variable {G : Type} [Group G] {A : Subgroup G} {z : G}
+
+public theorem z_mem_V : z ∈ egV A z := Subgroup.mem_sup_right (mem_zpowers z)
+
+end CFSG.EvenSporadicStandard.M24Std.Trans

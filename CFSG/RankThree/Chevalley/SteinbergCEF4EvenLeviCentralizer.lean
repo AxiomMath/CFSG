@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Lattice.SteinbergBIE6EvenCenter
 public import CFSG.LieType.Chevalley.TrialityCoverTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public noncomputable section
 
@@ -67,12 +69,6 @@ theorem subsystemGroup_le_centralizer_of_mem {J : Set (Fin τ.rank)} {h : ModGL 
   · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← pinnedX_neg_single]
     refine ((commute_pinnedX_iff hh.1 (isRoot_neg_single τ j)).2 ?_ c).symm
     rw [torusRootChar_neg hh.1 (isRoot_single τ j), hh.2 j hj, inv_one]
-
-theorem torusGroup_le_normalizer_subsystemGroup
-    (J : Set (Fin τ.rank)) :
-    torusGroup τ M ≤ Subgroup.normalizer (subsystemGroup τ M J : Set (ModGL τ M)) := by
-  rw [subsystemGroup_eq_rootSpan]
-  exact torusGroup_le_normalizer_rootSpan fun _ hα => hα.1
 
 theorem coe_standardLevi
     (J : Set (Fin τ.rank)) :
@@ -263,11 +259,11 @@ theorem standardLevi_inf_centralizer_conj
 theorem odd_card_simpleCharKernel [Finite M] [CharP M 2] (J : Set (Fin τ.rank)) :
     Odd (Nat.card (simpleCharKernel τ M J)) := by
   have h1 : Nat.card (simpleCharKernel τ M J) ∣ Nat.card (supportedTorus τ M Set.univ) :=
-    Subgroup.card_dvd_of_le fun _ hh => torusGroup_le_supportedTorus_univ hh.1
+    Subgroup.card_dvd_of_le fun _ hh => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8Lift.torusGroup_le_supportedTorus_univ hh.1
   have h2 := Subgroup.card_range_dvd (supportedTorusHom τ M Set.univ)
   have h3 : Odd (Nat.card (↥(Set.univ : Set (Fin τ.rank)) → Mˣ)) := by
     rw [Nat.card_pi, Finset.prod_const]
-    exact (TrialityCover.odd_card_units_of_charTwo M).pow
+    exact (odd_card_units_of_charTwo M).pow
   exact h3.of_dvd_nat (h1.trans h2)
 
 end NativeLevi

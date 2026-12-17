@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L226Bar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Diag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -61,52 +64,6 @@ theorem psl23_conj {x y : PSL(2, ZMod 3)} (hx1 : x ≠ 1) (hx : x ^ 2 = 1) (hy1 
     mul_inv_cancel_right]
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-theorem commutator_zpowers_le_of_isSubnormal {A M U : Subgroup Q} (hMA : M ≤ A)
-    (hMs : (M.subgroupOf A).IsSubnormal) (hUA : U ≤ A) (hAU : A ≤ normalizer (U : Set Q))
-    (hU : IsPGroup 2 U) {g : Q} (hgM : g ∈ M) (hg : Odd (orderOf g)) :
-    ⁅U, zpowers g⁆ ≤ M ⊓ U := by
-  have hgA : g ∈ A := hMA hgM
-  have hzA : zpowers g ≤ A := zpowers_le.mpr hgA
-  have hzU : zpowers g ≤ normalizer (U : Set Q) := hzA.trans hAU
-  have hcop : Nat.Coprime (Nat.card (zpowers g)) (Nat.card U) := by
-    obtain ⟨k, hk⟩ := hU.exists_card_eq
-    rw [Nat.card_zpowers, hk]
-    exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hg)
-  suffices key : ∀ H : Subgroup ↥A, H.IsSubnormal → M.subgroupOf A ≤ H →
-      ⁅U, zpowers g⁆ ≤ H.map A.subtype ⊓ U by
-    have h1 := key _ hMs le_rfl
-    rwa [subgroupOf_map_subtype, inf_eq_left.mpr hMA] at h1
-  intro H hH
-  induction hH with
-  | top =>
-    intro _
-    rw [← MonoidHom.range_eq_map, range_subtype]
-    refine le_inf ?_ ?_
-    · rw [Subgroup.commutator_le]
-      intro u hu h hh
-      rw [commutatorElement_def]
-      exact mul_mem (mul_mem (mul_mem (hUA hu) (hzA hh)) (inv_mem (hUA hu))) (inv_mem (hzA hh))
-    · rw [Subgroup.commutator_le]
-      intro u hu h hh
-      exact ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hu (hzU hh)
-  | step H H' hle hH' hN ih =>
-    intro hMH
-    have hIH := ih (hMH.trans hle)
-    refine (ClassicalInvolution.commutator_le_commutator_commutator_of_coprime U (zpowers g)
-      hzU hcop).trans ((Subgroup.commutator_mono hIH le_rfl).trans ?_)
-    rw [Subgroup.commutator_le]
-    intro w hw h hh
-    obtain ⟨hwH', hwU⟩ := mem_inf.mp hw
-    obtain ⟨w', hw'H', rfl⟩ := hwH'
-    have hhM : h ∈ M := (zpowers_le.mpr hgM) hh
-    have hhA : h ∈ A := hMA hhM
-    have hhH : (⟨h, hhA⟩ : ↥A) ∈ H := hMH hhM
-    refine mem_inf.mpr ⟨?_, ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hwU
-      (hzU hh)⟩
-    have hconj := hN.conj_mem ⟨⟨h, hhA⟩, hle hhH⟩ hhH ⟨w', hw'H'⟩
-    refine ⟨w' * ⟨h, hhA⟩ * w'⁻¹ * ⟨h, hhA⟩⁻¹, mul_mem hconj (inv_mem hhH), ?_⟩
-    simp [commutatorElement_def]
 
 @[expose] def centralInvolutions (L : Subgroup Q) : Subgroup Q where
   carrier := {x | x ∈ L ∧ (∀ l ∈ L, x * l = l * x) ∧ x * x = 1}
@@ -168,7 +125,7 @@ theorem eq_one_of_mem_pPrimeCore_of_mul_self {M : Subgroup Q} {x : ↥M}
   have h1 := orderOf_dvd_natCard (⟨x, hx⟩ : ↥(pPrimeCore 2 ↥M))
   rw [← Subgroup.orderOf_coe] at h1
   have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hxx)
-  have hodd := odd_card_pPrimeCore_two ↥M
+  have hodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥M
   have h3 : orderOf x = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
     · exact h
@@ -187,7 +144,7 @@ theorem centralizes_centralInvolutions {L M : Subgroup Q} {t : Q} (htL : t ∈ L
     mem_centralizer_singleton_iff.mpr (hx.2.1 t htL)
   set A := normalizer (L : Set Q) ⊓ centralizer ({t} : Set Q) with hA
   have hMA : M ≤ A := le_inf hMN hM.1
-  have hMs : (M.subgroupOf A).IsSubnormal := F3L226.isSubnormal_subgroupOf_mono inf_le_right hM.2.1
+  have hMs : (M.subgroupOf A).IsSubnormal := isSubnormal_subgroupOf_mono inf_le_right hM.2.1
   have hUA : U ≤ A := le_inf (hUL.trans le_normalizer) hUt
   have hAU : A ≤ normalizer (U : Set Q) :=
     inf_le_left.trans (normalizer_le_normalizer_centralInvolutions L)
@@ -210,7 +167,7 @@ theorem centralizes_centralInvolutions {L M : Subgroup Q} {t : Q} (htL : t ∈ L
         by_cases hs1 : QuotientGroup.mk (⟨s, hs⟩ : ↥M) = (1 : ↥M ⧸ pPrimeCore 2 ↥M)
         · rw [QuotientGroup.eq_one_iff] at hs1
           have hcop : Nat.Coprime (2 ^ n) (Nat.card ↥(pPrimeCore 2 ↥M)) :=
-            Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥M))
+            Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (OddStandard.ThmC.O2.A8.oc_odd_card ↥M))
           have h1 := orderOf_dvd_natCard (⟨⟨s, hs⟩, hs1⟩ : ↥(pPrimeCore 2 ↥M))
           have h2 : orderOf (⟨⟨s, hs⟩, hs1⟩ : ↥(pPrimeCore 2 ↥M)) ∣ 2 ^ n := by
             apply orderOf_dvd_of_pow_eq_one
@@ -250,13 +207,13 @@ theorem centralizes_centralInvolutions {L M : Subgroup Q} {t : Q} (htL : t ∈ L
               simp only [Subgroup.coe_mul, Subgroup.coe_inv]
               group
             rw [h1]
-            exact mul_mem (mem_sup_left (hUL hgaU)) (mem_sup_right ⟨_, hg', rfl⟩)
+            exact mul_mem (Subgroup.mem_sup_left (hUL hgaU)) (Subgroup.mem_sup_right ⟨_, hg', rfl⟩)
           have hON : (pPrimeCore 2 ↥M).map M.subtype ≤ normalizer (L : Set Q) :=
             (map_subtype_le _).trans hMN
           have hOodd : Odd (Nat.card ↥((pPrimeCore 2 ↥M).map M.subtype)) := by
             rw [Subgroup.card_map_of_injective M.subtype_injective]
-            exact odd_card_pPrimeCore_two ↥M
-          exact F3L221.mem_of_mem_sup_of_odd hON hOodd hmem hsn
+            exact OddStandard.ThmC.O2.A8.oc_odd_card ↥M
+          exact k631a_mem_of_mem_sup_odd hON hOodd hmem hsn
       intro y _ a ha
       rw [htriv a ha, mul_one, one_mul]
     ·
@@ -297,7 +254,7 @@ theorem centralizes_centralInvolutions {L M : Subgroup Q} {t : Q} (htL : t ∈ L
       obtain ⟨k, hk⟩ := hUp.exists_card_eq
       rw [Nat.card_zpowers, hk]
       exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd)
-    have h1 := (ClassicalInvolution.commutator_le_commutator_commutator_of_coprime U (zpowers y)
+    have h1 := (LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm U (zpowers y)
       hzU hcop).trans (Subgroup.commutator_mono hc le_rfl)
     have h2 : ⁅M ⊓ U, zpowers y⁆ = ⊥ := by
       rw [eq_bot_iff, Subgroup.commutator_le]

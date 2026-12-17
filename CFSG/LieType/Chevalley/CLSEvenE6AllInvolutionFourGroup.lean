@@ -110,7 +110,7 @@ theorem _root_.CFSG.LieType.Chevalley.even_E6_twisted_E6_all_involution_fixed_fo
     set β := MulAut.congr e α with hβdef
     have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
     have hβo : β ∉ inner (adjointGroup Tag.E6 K) := by
-      rw [hβdef, congr_mem_inner_iff]
+      rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
       exact hin
     obtain ⟨A, hA, hAab, hAc⟩ := exists_four_group_of_outer_E6 hf K hK β hβ2 hβo
     obtain ⟨V, hV, hVab, hVc⟩ := exists_four_group_le_fixedSubgroup_of_eqLocus hA hAab hAc
@@ -122,7 +122,7 @@ theorem _root_.CFSG.LieType.Chevalley.even_E6_twisted_E6_all_involution_fixed_fo
     set β := MulAut.congr e α with hβdef
     have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
     have hβo : ∀ c, β ≠ MulAut.conj c := fun c h => hin (by
-      rw [← congr_mem_inner_iff e, ← hβdef, h]
+      rw [← HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e, ← hβdef, h]
       exact ⟨c, rfl⟩)
     obtain ⟨A, hA, hAab, hAc⟩ :=
       (even_E6_graph_involution_fixed_four_group f hf).2 K hK σ.toRingHom hσ β hβo hβ2

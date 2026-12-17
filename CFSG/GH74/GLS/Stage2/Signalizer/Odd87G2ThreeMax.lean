@@ -8,6 +8,8 @@ public import Certificates.Certificate5182
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ResG2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeRep
 
 public section
 
@@ -18,42 +20,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   Certificates.G2ThreeMax CFSG.GH74.GLS.IVK.Proofs2
 
 section Transport
-
-theorem isCoatom_map_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {H : Subgroup A}
-    (h : IsCoatom H) : IsCoatom (H.map e.toMonoidHom) := by
-  refine ⟨?_, fun K hK => ?_⟩
-  · intro htop
-    apply h.1
-    have : H = (H.map e.toMonoidHom).comap e.toMonoidHom :=
-      (Subgroup.comap_map_eq_self_of_injective e.injective H).symm
-    rw [this, htop]
-    exact Subgroup.comap_top _
-  · have hle : H ≤ K.comap e.toMonoidHom := by
-      rw [← Subgroup.map_le_iff_le_comap]
-      exact hK.le
-    have hlt : H < K.comap e.toMonoidHom := by
-      refine lt_of_le_of_ne hle fun heq => ?_
-      have : K = H.map e.toMonoidHom := by
-        rw [heq, Subgroup.map_comap_eq_self_of_surjective e.surjective]
-      exact hK.ne this.symm
-    have htop := h.2 _ hlt
-    have : K = (K.comap e.toMonoidHom).map e.toMonoidHom :=
-      (Subgroup.map_comap_eq_self_of_surjective e.surjective K).symm
-    rw [this, htop]
-    exact Subgroup.map_top_of_surjective _ e.surjective
-
-theorem isCoatom_of_map_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {H : Subgroup A}
-    (h : IsCoatom (H.map e.toMonoidHom)) : IsCoatom H := by
-  have h' := isCoatom_map_equiv e.symm h
-  have : (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-    ext x
-    simp only [Subgroup.mem_map]
-    constructor
-    · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-      simpa using hy
-    · intro hx
-      exact ⟨e x, ⟨x, hx, rfl⟩, by simp⟩
-  rwa [this] at h'
 
 theorem fixSub_congr {Y Y' : Type} [Group Y] [Group Y'] (Ψ : Y ≃* Y') (α : MulAut Y) :
     fixSub (MulAut.congr Ψ α) = (fixSub α).map Ψ.toMonoidHom := by
@@ -152,9 +118,6 @@ theorem finiteReeAut_yElement (i : Fin Tag.G2.rank) (c : ZMod 3) :
   rw [h]
   exact ReeTag.finiteExceptionalAut_yElement (t := ReeTag.G2) (K := ZMod 3) i c
 
-theorem pow_exponent (i : Fin Tag.G2.rank) (c : ZMod 3) : c ^ ReeTag.G2.exponent i = c := by
-  rcases fin_rank_cases i with rfl | rfl <;> revert c <;> decide
-
 theorem finiteReeAut_gens : ∀ k < 8,
     (ReeTag.G2.finiteReeAut (ZMod 3) 0 : MulAut G3).toMonoidHom (gensG k) =
       gensG Certificates.G2ThreeMax.outerInput.sigma[k]! := by
@@ -201,14 +164,14 @@ theorem g3_inner_coatom (g : G3) (hg2 : g * g = 1) (hg1 : g ≠ 1) :
     norm_num
   obtain ⟨c, hc⟩ := isConj_iff.1
     (CFSG.LieType.HighestRoot.g2_involutions_isConj hchar _ g hzo hgo)
-  have hmap := CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' (MulAut.conj c)
+  have hmap := map_centralizer_singleton_eq (MulAut.conj c)
     (wordElem gensG Certificates.G2ThreeMax.innerInput.base)
   have hcg : (MulAut.conj c) (wordElem gensG Certificates.G2ThreeMax.innerInput.base) = g := by
     rw [MulAut.conj_apply]
     exact hc
   rw [hcg] at hmap
   rw [← hmap]
-  exact isCoatom_map_equiv (MulAut.conj c) g3_z_coatom
+  exact Quasithin.H13.F431.Un.OL.isCoatom_map (MulAut.conj c) g3_z_coatom
 
 theorem g3_fixSub_coatom (α : MulAut G3) (hα2 : α * α = 1)
     (hα1 : α ≠ 1) : IsCoatom (fixSub α) := by
@@ -249,7 +212,7 @@ theorem g3_fixSub_coatom (α : MulAut G3) (hα2 : α * α = 1)
         0 (ZMod 3) (by simp) g hα''
       rw [← hαeq] at hψ
       obtain ⟨hfix, -⟩ := CFSG.LieType.Chevalley.fixed_centralizer_of_conj_eq hψ
-      refine isCoatom_of_map_equiv ψ ?_
+      refine isCoatom_of_map_equiv' ψ ?_
       have hfix' : (fixSub α).map ψ.toMonoidHom =
           fixSub (ReeTag.G2.finiteReeAut (ZMod 3) 0 : MulAut G3) := hfix
       rw [hfix']
@@ -270,7 +233,7 @@ theorem g2ThreeMax_of_cert : G2ThreeMax := by
     hα1 ((MulAut.congr Ψ).injective (by rw [h, map_one]))
   have key := g3_fixSub_coatom (MulAut.congr Ψ α) hα'2 hα'1
   rw [fixSub_congr] at key
-  exact isCoatom_of_map_equiv Ψ key
+  exact isCoatom_of_map_equiv' Ψ key
 
 end Certs
 

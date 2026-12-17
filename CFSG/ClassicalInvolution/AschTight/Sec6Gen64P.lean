@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64O
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -29,7 +32,7 @@ theorem isSylow2In_of_eq_sup_odd {H N P : Subgroup G} (hN : Odd (Nat.card N))
     (hH : H = N ⊔ P) : IsSylow2In P H := by
   refine ⟨hPH, hP2, fun P' hP'H hP'2 hPP' => le_antisymm (fun p hp => ?_) hPP'⟩
   have hpH : p ∈ N ⊔ P := hH ▸ hP'H hp
-  obtain ⟨o, ho, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hPN hpH
+  obtain ⟨o, ho, w, hw, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hPN hpH
   have hoP' : o ∈ P' := by
     have := P'.mul_mem hp (P'.inv_mem (hPP' hw))
     simpa using this
@@ -61,12 +64,12 @@ theorem RUV_sylow : IsSylow2In (R ⊔ (Subgroup.zpowers u ⊔ Subgroup.zpowers v
 
 theorem natCard_RUV : Nat.card ↥(R ⊔ (Subgroup.zpowers u ⊔ Subgroup.zpowers v)) =
     2 * Nat.card (Subgroup.zpowers u) * Nat.card (Subgroup.zpowers u) := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer d.c.hRN
+  have h1 := nfCard_sup_mul_card_inf d.c.hRN
   have hRUV : R ⊓ (Subgroup.zpowers u ⊔ Subgroup.zpowers v) = Subgroup.zpowers u := by
     refine le_antisymm (le_trans ?_ d.c.R_inf_centralizer.le) (le_inf d.c.huR le_sup_left)
     refine inf_le_inf_left R (fun w hw => Subgroup.mem_centralizer_singleton_iff.mpr ?_)
     exact d.c.UV_comm w hw j d.c.j_mem_UV
-  have h2 := card_sup_mul_card_inf_of_le_normalizer
+  have h2 := nfCard_sup_mul_card_inf
     (AscL62.le_normalizer_of_commutes d.c.hUV)
   rw [d.c.U_inf_V, Subgroup.card_bot, mul_one, ← d.c.natCard_U_eq_V] at h2
   rw [hRUV, h2, d.c.natCard_R] at h1
@@ -100,7 +103,7 @@ theorem conjSub_T_le_XR (h3 : bar 𝕏(K, J) d.rho_mem_Y ^ 3 = 1) :
   rw [mem_conjSub_iff] at hw
   have htN : Subgroup.zpowers t ≤ Subgroup.normalizer ((𝕏(K, J) : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr (hYN d.t_mem_Y)
-  obtain ⟨x, hx, s, hs, he⟩ := exists_mul_of_mem_sup_of_le_normalizer htN (d.T_le hw)
+  obtain ⟨x, hx, s, hs, he⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer htN (d.T_le hw)
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
   have hx' : (r * t)⁻¹ * x * (r * t)⁻¹⁻¹ ∈ 𝕏(K, J) :=
     (Subgroup.mem_normalizer_iff.mp (hYN hρiY) x).mp hx

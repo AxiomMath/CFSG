@@ -27,7 +27,7 @@ theorem conjSub_layer_member {tY : StatedLieTag} {nY : ℕ} (c : TCtx3 tY nY Ω 
     conjSub t N ∈ centralizingMembers Ω {z} ∧ conjSub t N ≠ K ∧
       ¬ locImg Ω z (conjSub t N) ≤ c.d.Q₁ := by
   have hΩ := c.hΩ.conjInvariant
-  have hNz := conjSub_mem_centralizingMembers3 hΩ htz hN
+  have hNz := TypeEPattern.conjSub_mem_centralizingMembers hΩ htz hN
   refine ⟨hNz, fun h => hNK ?_, fun h => ?_⟩
   · have := congrArg (conjSub t) h
     rwa [Gaps.conjSub_conjSub_self h2t, hKt] at this
@@ -75,7 +75,7 @@ theorem exists_nodes_typeTwistedD3_img {m : ℕ} (hm : 4 ≤ m)
       (∀ a : Fin (m - 1), locImg Ω z (j a) =
         (rankOne (minusDatum m (minusCoeffs_irr 3 1)).rootGroup a).map c.d.ψ) := by
   have hirr := minusCoeffs_irr 3 1
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have := fact_shortField hirr
   have := finite_shortField (b := (minusCoeffs 3 1).1) (c := (minusCoeffs 3 1).2)
   obtain ⟨jL, hjLmem, hjLc, hjLp, hjLK, hjLimg⟩ := c.exists_nodes_minus3 hm
@@ -104,13 +104,13 @@ theorem exists_nodes_typeTwistedD3_img {m : ℕ} (hm : 4 ≤ m)
   have hjL12 : ∀ a, ∀ x ∈ jL a, x ^ 12 = 1 := fun a => by
     obtain ⟨zL, hzL⟩ := c.hΩ.classical (jL a) (hjLmem a).1.1
     exact pow_twelve_of_exact hzL (c.hex _ (hjLmem a).1.1)
-  have hKjs : Commutes K js := RouteD.Gaps.commutes_symm
+  have hKjs : Commutes K js := Commutes.symm
     (commutes_of_commutes_locImg_perfect c.hP1 hjsY hKY hjsperf fun x hx y hy => by
       rw [hjsimg] at hx
       obtain ⟨r, -, rfl⟩ := hx
       exact (c.d.comm₀ y (c.hQ₀ hy) _ ⟨r, rfl⟩).symm)
   have hLjs : ∀ a : Fin (m - 2), a.val + 1 < m - 2 → Commutes (jL a) js := fun a ha =>
-    RouteD.Gaps.commutes_symm (commutes_of_commutes_locImg_perfect c.hP1 hjsY (hjLY a) hjsperf (by
+    Commutes.symm (commutes_of_commutes_locImg_perfect c.hP1 hjsY (hjLY a) hjsperf (by
       rw [hjLimg a, hjsimg]
       refine (commutes_map_hom c.d.ψ ?_).symm
       exact fun x hx y hy => commute_rankOne_minusDatum hirr

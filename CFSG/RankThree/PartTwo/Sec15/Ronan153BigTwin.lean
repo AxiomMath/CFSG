@@ -8,6 +8,7 @@ import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec18.Transport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -67,7 +68,7 @@ theorem le_normalizer_map_conj_of_hasNonCentralThree_big (h : Sec14Std G A c L)
         Z.map (MulAut.conj (a * a)).toMonoidHom] i := by
     intro i
     fin_cases i
-    · exact Late.map_conj_one Y
+    · exact LieType.Steinberg.map_conj_one Y
     · rfl
     · exact (Late.map_conj_map_conj Y a t).symm
     · exact (Late.map_conj_map_conj Y (a * a) t).symm
@@ -77,7 +78,7 @@ theorem le_normalizer_map_conj_of_hasNonCentralThree_big (h : Sec14Std G A c L)
     have h3 : a * (a * a) = 1 := by rw [← pow_three]; exact hA3 a ha
     calc Z.map (MulAut.conj a).toMonoidHom
         = (Z.map (MulAut.conj (a * a)).toMonoidHom).map (MulAut.conj a).toMonoidHom := by rw [he]
-      _ = Z := by rw [Late.map_conj_map_conj, h3, Late.map_conj_one]
+      _ = Z := by rw [Late.map_conj_map_conj, h3, LieType.Steinberg.map_conj_one]
   have hZaa : Z.map (MulAut.conj (a * a)).toMonoidHom ≠ Z.map (MulAut.conj a).toMonoidHom := by
     intro he
     apply hZa
@@ -215,7 +216,7 @@ theorem normalizer_le_of_norm_big {A : Subgroup G} {c : G} {L : Subgroup G} (h :
     rw [eq_bot_iff]
     have hle : P.map (MulAut.conj ((1 : M) : G)).toMonoidHom ≤ K :=
       le_iSup (fun m : M => P.map (MulAut.conj (m : G)).toMonoidHom) 1
-    rw [h0, Subgroup.coe_one, Late.map_conj_one] at hle
+    rw [h0, Subgroup.coe_one, LieType.Steinberg.map_conj_one] at hle
     exact hle
   have hmap : ∀ g : G, K.map (MulAut.conj g).toMonoidHom =
       ⨆ m : M, P.map (MulAut.conj (g * m)).toMonoidHom := by
@@ -233,7 +234,7 @@ theorem normalizer_le_of_norm_big {A : Subgroup G} {c : G} {L : Subgroup G} (h :
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     refine le_antisymm (hle g hg) ?_
     have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (hle g⁻¹ (M.inv_mem hg))
-    rwa [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one] at h2
+    rwa [Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at h2
   have hNK : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (K : Set G) := by
     intro n hn
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, hK, Subgroup.map_iSup]
@@ -245,7 +246,7 @@ theorem normalizer_le_of_norm_big {A : Subgroup G} {c : G} {L : Subgroup G} (h :
           Set G) :=
       CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hnm
     rw [Sec18.pCoreOf_map _ (MulAut.conj (m : G)).injective] at hO
-    exact Late.map_conj_eq_of_mem_normalizer hO
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hO
   have hloc := CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup hK2 hK1
   have hMeq : M = Subgroup.normalizer (K : Set G) := by
     by_contra hne
@@ -292,7 +293,7 @@ theorem normalizer_map_conj_le_big
     have h1 : m⁻¹ * y * m ∈ Subgroup.normalizer (Y : Set G) :=
       (hconj m⁻¹ (M.inv_mem hm)).trans hX₀N ⟨y, hy, by simp⟩
     have h2 : Y.map (MulAut.conj (m⁻¹ * y * m)).toMonoidHom = Y :=
-      Late.map_conj_eq_of_mem_normalizer h1
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 h1
     have h3 : Y₁.map (MulAut.conj y).toMonoidHom = Y₁ := by
       rw [hY₁, Late.map_conj_map_conj]
       calc Y.map (MulAut.conj (y * m)).toMonoidHom
@@ -327,12 +328,12 @@ theorem normalizer_map_conj_le_big
   have hYθ₁ : Y ∈ thetaComponentsIn M₁ :=
     Ronan152Six.mem_thetaComponentsIn_of_big h h152 hY hYb hM₁m
   have hYnθ₁ : Yn ∈ thetaComponentsIn M₁ :=
-    map_conj_mem_thetaComponentsIn (Subgroup.le_normalizer hnM₁) hYθ₁
+    Proof1423.map_conj_mem_thetaComponentsIn1423 (Subgroup.le_normalizer hnM₁) hYθ₁
   have hYYn : Y ≠ Yn := fun he =>
     hnY (Subgroup.mem_normalizer_iff_map_conj_eq.mpr he.symm)
   have hYθ : Y ∈ thetaComponentsIn M := Ronan152Six.mem_thetaComponentsIn_of_big h h152 hY hYb hM
   have hY₁θ : Y₁ ∈ thetaComponentsIn M :=
-    map_conj_mem_thetaComponentsIn (Subgroup.le_normalizer hm) hYθ
+    Proof1423.map_conj_mem_thetaComponentsIn1423 (Subgroup.le_normalizer hm) hYθ
   obtain ⟨heq149, -, -⟩ := h149 M₁ hM₁2.1
   have hX₁D : oPrimeResidualOf 3 (delta A (lB A) M₁) ≤ deltaZero A (lB A) M₁ := by
     rw [heq149]
@@ -366,14 +367,14 @@ theorem normalizer_map_conj_le_big
         (Subgroup.le_normalizer_iff_commutator_le_left.mp hY₁N)
     have h2 : (aschbacherSolvableCore 3 ↥M).map M.subtype ⊓ Y ≤ pPrimeCoreOf 3 Y := by
       refine Sec14.le_pPrimeCoreOf inf_le_right
-        (Late.le_normalizer_inf (hYM.trans hθN) Subgroup.le_normalizer) ?_
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hYM.trans hθN) Subgroup.le_normalizer) ?_
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 =>
         hθ3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     exact (h1.trans h2).trans (pPrimeCoreOf_le_of_mem_thetaComponentsIn hYθ₁)
   have hcYnY₁ : ⁅Yn, Y₁⁆ ≤ pPrimeCoreOf 3 M₁ := by
-    have hY₁n : Y₁.map (MulAut.conj n).toMonoidHom = Y₁ := Late.map_conj_eq_of_mem_normalizer hn
+    have hY₁n : Y₁.map (MulAut.conj n).toMonoidHom = Y₁ := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hn
     have hOn : (pPrimeCoreOf 3 M₁).map (MulAut.conj n).toMonoidHom = pPrimeCoreOf 3 M₁ :=
-      Late.map_conj_eq_of_mem_normalizer (Sec14.le_normalizer_pPrimeCoreOf 3 M₁ hnM₁)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Sec14.le_normalizer_pPrimeCoreOf 3 M₁ hnM₁)
     rw [hYn, ← hY₁n, ← Subgroup.map_commutator, ← hOn]
     exact Subgroup.map_mono hcYY₁
   have hYp : Group.IsPerfect ↥Y := isPerfect_of_mem_scriptY4 hY.prop.1

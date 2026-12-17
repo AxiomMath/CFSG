@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S2SpLevi
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -22,12 +25,12 @@ theorem sp_sub_mem_spPerp_sup_span_pair (hf : f.IsAlt) {F : Submodule (ZMod 2) V
     (hpF : p ∈ spPerp f F) (hp₁F : p₁ ∈ spPerp f F) (hpp₁ : f p p₁ = 1) {x : V}
     (hx : x ∈ spPerp f F) :
     x - f x p₁ • p - f x p • p₁ ∈ spPerp f (F ⊔ Submodule.span (ZMod 2) {p, p₁}) := by
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
   refine mem_spPerp_sup_span_pair.mpr ⟨Submodule.sub_mem _ (Submodule.sub_mem _ hx
     (Submodule.smul_mem _ _ hpF)) (Submodule.smul_mem _ _ hp₁F), ?_, ?_⟩
-  · rw [map_sub, map_sub, map_smul, map_smul, hf.self_eq_zero, hpp₁, isAlt_symm hf p x]
+  · rw [map_sub, map_sub, map_smul, map_smul, hf.self_eq_zero, hpp₁, alt_comm hf p x]
     simp
-  · rw [map_sub, map_sub, map_smul, map_smul, hp₁p, hf.self_eq_zero, isAlt_symm hf p₁ x]
+  · rw [map_sub, map_sub, map_smul, map_smul, hp₁p, hf.self_eq_zero, alt_comm hf p₁ x]
     simp
 
 theorem sp_fixed_mem_span_of_spRadFix (hf : f.IsAlt) (hnd : f.Nondegenerate)
@@ -58,7 +61,7 @@ theorem sp_fixed_mem_span_of_spRadFix (hf : f.IsAlt) (hnd : f.Nondegenerate)
         rw [hx₀, map_sub, map_sub, map_smul, map_smul, LinearMap.sub_apply, LinearMap.sub_apply,
           LinearMap.smul_apply, LinearMap.smul_apply, hpy, hp₁y]
         simp
-      rw [isAlt_symm hf, this, h] at hyx
+      rw [alt_comm hf, this, h] at hyx
       exact zero_ne_one hyx
     · exact hp0 h
   have : x = f x p₁ • p := by
@@ -128,8 +131,8 @@ theorem spRadFix_inf_eq_bot_iff (hf : f.IsAlt) (hnd : f.Nondegenerate)
   constructor
   · intro h
     by_contra hne
-    have h0 : f p p' = 0 := (zmod2_eq_zero_or_eq_one _).resolve_right hne
-    have h0' : f p' p = 0 := by rw [isAlt_symm hf, h0]
+    have h0 : f p p' = 0 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right hne
+    have h0' : f p' p = 0 := by rw [alt_comm hf, h0]
     have hli : LinearIndependent (ZMod 2) ![p, p'] :=
       linearIndependent_pair_iff.mpr ⟨hp0, hp'0, hpp'⟩
     have hsymm : spSiegel f hf p p' 0 = spSiegel f hf p' p 0 := by
@@ -171,7 +174,7 @@ theorem exists_mem_spRadGen_apply_eq_orth (hf : f.IsAlt) (hnd : f.Nondegenerate)
   set x := g₁ p₂ with hx
   have hxF : x ∈ spPerp f F := apply_mem_spPerp hg₁S.1 hg₁S.2 hp₂F
   have hp'x : f p' x = 0 := by
-    rw [hx, ← hg₁p, LinearMap.BilinForm.mem_isometryGroup_iff.mp hg₁S.1, hpp₂]
+    rw [hx, ← hg₁p, LinearMap.mem_isometryGroup_iff.mp hg₁S.1, hpp₂]
   have hxne : x ≠ p' := fun h => hne (g₁.injective (by rw [← hx, h, hg₁p]))
   obtain ⟨p₁', hp₁'F, hpp₁'⟩ := sp_exists_partner hf hnd hF hp'F hp'0
   set K := F ⊔ Submodule.span (ZMod 2) {p', p₁'} with hKdef
@@ -180,11 +183,11 @@ theorem exists_mem_spRadGen_apply_eq_orth (hf : f.IsAlt) (hnd : f.Nondegenerate)
       y - f y p₁' • p' ∈ spPerp f K ∧ y - f y p₁' • p' ≠ 0 := by
     intro y hyF hp'y hy0 hyp'
     have h := sp_sub_mem_spPerp_sup_span_pair hf hp'F hp₁'F hpp₁' hyF
-    have hyp'0 : f y p' = 0 := by rw [isAlt_symm hf, hp'y]
+    have hyp'0 : f y p' = 0 := by rw [alt_comm hf, hp'y]
     rw [hyp'0, zero_smul, sub_zero] at h
     refine ⟨h, fun h0 => ?_⟩
     rw [sub_eq_zero] at h0
-    rcases zmod2_eq_zero_or_eq_one (f y p₁') with hc | hc
+    rcases A2Mod.zmodTwo_eq_zero_or_one (f y p₁') with hc | hc
     · rw [hc, zero_smul] at h0
       exact hy0 h0
     · rw [hc, one_smul] at h0
@@ -204,8 +207,8 @@ theorem exists_mem_spRadGen_apply_eq_orth (hf : f.IsAlt) (hnd : f.Nondegenerate)
     · rw [mul_apply_eq_comp, hg₁p, hg₂p']
     · rw [mul_apply_eq_comp, ← hx, hg₂x, hcc, sub_add_cancel]
   · have hc1 : c' = c + 1 := by
-      rcases zmod2_eq_zero_or_eq_one c with h | h <;>
-        rcases zmod2_eq_zero_or_eq_one c' with h' | h'
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with h | h <;>
+        rcases A2Mod.zmodTwo_eq_zero_or_one c' with h' | h'
       · exact absurd (h.trans h'.symm) hcc
       · rw [h, h']
         decide
@@ -217,14 +220,14 @@ theorem exists_mem_spRadGen_apply_eq_orth (hf : f.IsAlt) (hnd : f.Nondegenerate)
     have hg₃ : spSiegel f hf p' u 0 ∈ spRadFix f F p' :=
       (mem_spRadFix_iff hf hnd hp'0 hp'F).mpr ⟨u, huF, hp'u, 0, rfl⟩
     have hs'p' : f (p₂' - c' • p') p' = 0 := by
-      rw [isAlt_symm hf]
+      rw [alt_comm hf]
       exact (mem_spPerp_sup_span_pair.mp hs'K).2.1
     refine ⟨spSiegel f hf p' u 0 * g₂ * g₁, mul_mem (mul_mem (spRadFix_le_spRadGen hp'F hp'0 hg₃)
       hg₂G) hg₁, ?_, ?_⟩
     · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg₁p, hg₂p']
       exact hg₃.1.2.1
     · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hx, hg₂x, map_add, map_smul,
-        hg₃.1.2.1, spSiegel_apply hf hp'u, hs'p', isAlt_symm hf, hus', zero_smul, add_zero,
+        hg₃.1.2.1, spSiegel_apply hf hp'u, hs'p', alt_comm hf, hus', zero_smul, add_zero,
         zero_mul, add_zero, one_smul, hc1, add_smul, one_smul]
       abel
 
@@ -248,7 +251,7 @@ theorem sp_timmesfeld_2_4 (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodule 
   rw [← hgx, hcomm g (spRadGen_le_spFix F hg) p₀ hp₀F, ← hc, map_smul]
 
 theorem sp_timmesfeld_2_4_sp (hf : f.IsAlt) (hnd : f.Nondegenerate) {φ : V →ₗ[ZMod 2] V}
-    (hcomm : ∀ g ∈ LinearMap.BilinForm.isometryGroup f, ∀ x, φ (g x) = g (φ x)) :
+    (hcomm : ∀ g ∈ LinearMap.isometryGroup f, ∀ x, φ (g x) = g (φ x)) :
     ∃ c : ZMod 2, φ = c • LinearMap.id := by
   obtain ⟨c, hc⟩ := sp_timmesfeld_2_4 hf hnd (bot_inf_eq _)
     (fun x _ => by rw [spPerp_bot]; exact Submodule.mem_top)

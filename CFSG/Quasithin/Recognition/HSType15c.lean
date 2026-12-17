@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSType15b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_complement_L1 :
   · have hKN : K ≤ Subgroup.normalizer (Pm : Set ↥M.L1) := by
       rw [Subgroup.normalizer_eq_top]
       exact le_top
-    have hp := card_sup_mul_card_inf_of_le_normalizer hKN
+    have hp := card_sup_mul_card_inf_of_normalizes hKN
     rw [sup_comm, hK2, inf_comm, hK1, Subgroup.card_top, Subgroup.card_bot, mul_one,
       M.card_L1 h hsmemH hsnotK hss hg₀, hPcard] at hp
     rw [Subgroup.card_map_of_injective M.L1.subtype_injective]
@@ -171,7 +173,7 @@ theorem parabolics_of_g {g : G} (hg : g ∈ Subgroup.normalizer (M.V2 : Set G)) 
   obtain ⟨a, b, hab⟩ := M.isParabolic_L1 h hsmemH hsnotK hss hg₀
   have hg' : g⁻¹ ∈ Subgroup.normalizer (M.V2 : Set G) := (Subgroup.normalizer _).inv_mem hg
   have hRX : M.RX ≤ M.L1.map (MulAut.conj g).toMonoidHom := fun x hx => by
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have := M.conj_mem_RX h hsmemH hsnotK hss hg₀ hg' hx
     rw [inv_inv] at this
     exact M.RX_le_L1 this
@@ -181,7 +183,7 @@ theorem parabolics_of_g {g : G} (hg : g ∈ Subgroup.normalizer (M.V2 : Set G)) 
     have hB' : ∀ u ∈ (hsB z s).map (MulAut.conj g).toMonoidHom, ∀ x ∈ M.L1.map
         (MulAut.conj g).toMonoidHom, x * u * x⁻¹ ∈ (hsB z s).map (MulAut.conj g).toMonoidHom := by
       intro u hu x hx
-      rw [mem_map_conj_iff] at hu hx ⊢
+      rw [mem_map_conj_iff'] at hu hx ⊢
       have := conj_mem_hsB_of_mem (M.L1_le_hsNB hx) hu
       rwa [show g⁻¹ * x * g * (g⁻¹ * u * g) * (g⁻¹ * x * g)⁻¹ = g⁻¹ * (x * u * x⁻¹) * g by
         group] at this

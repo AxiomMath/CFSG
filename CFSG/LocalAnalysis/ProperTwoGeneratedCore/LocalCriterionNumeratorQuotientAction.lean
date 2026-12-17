@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorEquivariant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddQuotientStrongEmbedding
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

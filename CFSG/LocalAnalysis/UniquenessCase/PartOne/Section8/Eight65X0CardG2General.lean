@@ -51,19 +51,6 @@ theorem injective_comp_subgroupOf_mk' {L Q : Subgroup G} (hQL : Q ≤ L)
     rw [map_mul, map_inv, h, mul_inv_cancel]
   exact mul_inv_eq_one.mp (hf_one _ h1)
 
-omit [Finite G] in
-theorem range_comp_subgroupOf_mk' {L Q : Subgroup G} (hQL : Q ≤ L) :
-    ((QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hQL)).range =
-      (Q.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := by
-  ext y
-  constructor
-  · rintro ⟨q, rfl⟩
-    exact Subgroup.mem_map.mpr
-      ⟨Subgroup.inclusion hQL q, Subgroup.mem_subgroupOf.mpr q.2, rfl⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨(x : G), Subgroup.mem_subgroupOf.mp hx⟩,
-      congrArg (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (Subtype.ext rfl)⟩
-
 theorem card_center_map_eq_of_injective {A B : Type*} [Group A] [Group B]
     (f : A →* B) (hf : Function.Injective f) :
     Nat.card ((Subgroup.center f.range).map (Subgroup.subtype f.range)) =

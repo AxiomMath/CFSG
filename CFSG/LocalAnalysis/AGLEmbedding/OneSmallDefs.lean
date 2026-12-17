@@ -157,3 +157,27 @@ abbrev D1CzQuot (p : ℕ) (z : G) : Type :=
 end Pos
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TwelveNotLe.AltSix
+open CFSG.AGLEmbedding
+variable {K : Type} [Group K] [Finite K]
+
+omit [Finite K] in
+public theorem isSimpleGroup_of_isAltTwoP (hK : IsAltTwoP 3 K) : IsSimpleGroup K := by
+  obtain ⟨e⟩ := hK
+  exact e.symm.isSimpleGroup_congr.1 (alternatingGroup.isSimpleGroup (by simp))
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TwelveNotLe.AltSix
+
+namespace CFSG.AGLEmbedding.L34FF
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isLinThreeFour_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
+    (hB : IsLinThreeFour B) : IsLinThreeFour A := by
+  obtain ⟨d, hd, ⟨φ⟩⟩ := hB
+  exact ⟨d, hd, ⟨e.trans φ⟩⟩
+
+end CFSG.AGLEmbedding.L34FF

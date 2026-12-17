@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamilies
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinear
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearSchreier
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,9 +21,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977 (HypothesisOne)
 
 section Field
-
-theorem finite_of_card_eq_two_pow {α : Type*} {f : ℕ} (hK : Nat.card α = 2 ^ f) : Finite α :=
-  Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
 
 theorem four_le_card_iff_two_le {α : Type*} {f : ℕ} (hK : Nat.card α = 2 ^ f) :
     4 ≤ Nat.card α ↔ 2 ≤ f := by
@@ -127,11 +129,6 @@ section Involution
 
 variable {G : Type*} [Group G] {L : Subgroup G}
 
-theorem mem_centralizer_of_inf_eq_zpowers {t : G}
-    (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
-    t ∈ centralizer (L : Set G) :=
-  (show t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) from hKt ▸ mem_zpowers t).1
-
 theorem not_mem_of_mem_centralizer (hZ : center L = ⊥) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : t ≠ 1) : t ∉ L := by
   intro htL
@@ -144,7 +141,7 @@ theorem inf_zpowers_eq_bot (hZ : center L = ⊥) {t : G} (htC : t ∈ centralize
     (ht : orderOf t = 2) : L ⊓ zpowers t = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hxL, hxt⟩
-  rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hxt with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hxt with rfl | rfl
   · exact one_mem _
   · exact absurd hxL (not_mem_of_mem_centralizer hZ htC fun h1 => by
       rw [h1, orderOf_one] at ht

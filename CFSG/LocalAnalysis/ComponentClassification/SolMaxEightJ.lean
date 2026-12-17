@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36ZA
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,12 +19,12 @@ variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X}
 theorem false_of_fourPoint_mem_coreActionKernel_conj (S : Sig36 X t J 9 e E D)
     (hPump : Sol78.AlternatingPumpUpInput) (hN1 : TwoGroupAltCoverExclusion) {M : Subgroup X}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)}
-    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
         IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
         IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9)))
     {f g : X} (hfM : f ∈ M) (hf2 : f * f = 1)
-    (hf4 : (ρ ⟨f, le_normalizer hfM⟩).support.card = 4)
+    (hf4 : (ρ ⟨f, le_normalizer hfM⟩).supportFinset.card = 4)
     (hft : g * f * g⁻¹ * t = t * (g * f * g⁻¹))
     (hfK : g * f * g⁻¹ ∈ UnbalancedLayer.coreActionKernel J) : False := by
   classical
@@ -32,7 +33,7 @@ theorem false_of_fourPoint_mem_coreActionKernel_conj (S : Sig36 X t J 9 e E D)
   have hf1 : f ≠ 1 := by
     rintro rfl
     rw [show (⟨1, le_normalizer hfM⟩ : ↥(normalizer (M : Set X))) = 1 from rfl, map_one,
-      Perm.support_one, Finset.card_empty] at hf4
+      Perm.supportFinset_one, Finset.card_empty] at hf4
     omega
   have hf'2 : f' * f' = 1 := by
     rw [hf'def]
@@ -48,8 +49,8 @@ theorem false_of_fourPoint_mem_coreActionKernel_conj (S : Sig36 X t J 9 e E D)
   obtain ⟨-, -, hJuC, ⟨eJu⟩⟩ := S.fixedLayer_facts hu2 hut hfK
   set Ju := GSLit.fixedLayer J (zpowers f') with hJudef
   set Y := centralizer ({f'} : Set X) with hYdef
-  have hK := UnbalancedCorr.isKGroupCat_of_ne_top S.kProper
-    (centralizer_ne_top_of_ne_one S.nonab hf'1)
+  have hK := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux S.kProper
+    (centralizer_ne_top S.nonab hf'1)
   have htY : t ∈ Y := mem_centralizer_singleton_iff.mpr hft.symm
   have hto : orderOf t = 2 := S.pair.1.1
   have hcen : centralizer ((zpowers t ⊔ zpowers f' : Subgroup X) : Set X) =
@@ -59,8 +60,8 @@ theorem false_of_fourPoint_mem_coreActionKernel_conj (S : Sig36 X t J 9 e E D)
     constructor
     · intro hy
       refine ⟨?_, ?_⟩
-      · exact ((mem_centralizer_iff.mp hy) f' (mem_sup_right (mem_zpowers f'))).symm
-      · exact ((mem_centralizer_iff.mp hy) t (mem_sup_left (mem_zpowers t))).symm
+      · exact ((mem_centralizer_iff.mp hy) f' (Subgroup.mem_sup_right (mem_zpowers f'))).symm
+      · exact ((mem_centralizer_iff.mp hy) t (Subgroup.mem_sup_left (mem_zpowers t))).symm
     · rintro ⟨h1, h2⟩
       rw [mem_centralizer_iff]
       intro z hz
@@ -78,7 +79,7 @@ theorem false_of_fourPoint_mem_coreActionKernel_conj (S : Sig36 X t J 9 e E D)
     · exact ⟨m, hm, hm9, hL⟩
     · omega
     · exact ⟨9, by decide, le_rfl, hL⟩
-  have hCz : centralizer ((zpowers f' : Subgroup X) : Set X) = Y := centralizer_zpowers_eq' f'
+  have hCz : centralizer ((zpowers f' : Subgroup X) : Set X) = Y := centralizer_zpowers' f'
   have hZ : Open.fusionZStar ↥L = pPrimeCore 2 ↥L := by
     have hLY' : L ≤ centralizer ((zpowers f' : Subgroup X) : Set X) := by rw [hCz]; exact hLY
     have hLpc' : IsPComponent 2 (L.subgroupOf (centralizer ((zpowers f' : Subgroup X) : Set X))) :=
@@ -106,7 +107,7 @@ theorem false_of_fourPoint_mem_coreActionKernel_conj (S : Sig36 X t J 9 e E D)
       calc g * y * g⁻¹ * (g * f * g⁻¹) = g * (y * f) * g⁻¹ := by group
         _ = g * (f * y) * g⁻¹ := by rw [hy]
         _ = g * f * g⁻¹ * (g * y * g⁻¹) := by group
-  have h1 := isPComponent_map_conj hLY hLpc g⁻¹
+  have h1 := isPComponent_subgroupOf_map_conj hLY hLpc g⁻¹
   rw [hCY] at h1
   have hKle : L.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({f} : Set X) := by
     rw [← hCY]

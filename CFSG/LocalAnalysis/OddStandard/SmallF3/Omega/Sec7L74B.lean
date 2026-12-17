@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74Symm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Helpers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,9 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem layerCent_le_aux (L : Subgroup G) (s : G) : layerCent L s ≤ L :=
-  (Subgroup.map_subtype_le (CFSG.layer ↥(L ⊓ centralizer ({s} : Set G)))).trans inf_le_left
 
 theorem sec74_B_decomp [Finite G] (h36 : Asc82Lemma36) (h72 : Asc82Lemma72) (hP : Asc82Tab6P)
     {t : G} {L S : Subgroup G} {z g : G} (hA : Sec74Ass G t L S z g)
@@ -132,7 +132,7 @@ theorem sec74_B_uv_Lg [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P) (hF : As
   have hcent : CFSG.conjugate L g ⊓ centralizer ({t} : Set G) =
       CFSG.conjugate L g ⊓ centralizer ({v'} : Set G) := by
     rw [hts']
-    exact inf_centralizer_eq_of_mul_centralizer hsC
+    exact inf_centralizer_mul_of_mem hsC
   have hxout_eq : XOut (CFSG.conjugate L g) t = XOut (CFSG.conjugate L g) v' := by
     unfold XOut
     rw [hcent]
@@ -143,11 +143,11 @@ theorem sec74_B_uv_Lg [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P) (hF : As
     exact hu
   obtain ⟨huv'2, huv'4⟩ := hP.prod_i2 G (CFSG.conjugate L g) hLPg v' hv'L hv'B u hu_XOut hu2
   obtain ⟨hz2, hz4⟩ := sec7_z_type hF hctx
-  have hzg2 : orderOf (g⁻¹ * z * g) = 2 := by rw [orderOf_conj_inv]; exact hz2
+  have hzg2 : orderOf (g⁻¹ * z * g) = 2 := by rw [orderOf_kconj]; exact hz2
   have hzg4 : InducesTypeSome (CFSG.conjugate L g) (g⁻¹ * z * g) 6 1 4 1 :=
     inducesTypeSome_conjugate hz4 g
   have hzgLg : g⁻¹ * z * g ∈ CFSG.conjugate L g := hctxg.z_mem_L
-  have huLg : u ∈ CFSG.conjugate L g := layerCent_le_aux (CFSG.conjugate L g) t hu
+  have huLg : u ∈ CFSG.conjugate L g := layerCent_le (CFSG.conjugate L g) t hu
   have huv'Lg : u * v' ∈ CFSG.conjugate L g := mul_mem huLg hv'L
   obtain ⟨m, hmLg, hm⟩ := hP.i4_one_class G (CFSG.conjugate L g) hLPg (g⁻¹ * z * g) (u * v')
     hzgLg huv'Lg hzg2 huv'2 hzg4 huv'4

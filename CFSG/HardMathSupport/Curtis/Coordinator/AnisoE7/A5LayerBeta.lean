@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.CatUnitarySix
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5Rank
 public import CFSG.LieType.SeitzGeneration.ClassicalAssemblyClosed
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisCoreMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

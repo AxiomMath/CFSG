@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.BMRows.CensusShape
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenShape
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +67,7 @@ theorem census_M_seven_noComp
     (hQ16 : ∃ S : Subgroup Gmat, S ≤ Subgroup.centralizer ({z} : Set Gmat) ∧
       Nonempty (↥S ≃* QuaternionGroup 4)) :
     ∀ J : Subgroup Gmat, ¬ GLAPComponent 7 (Subgroup.centralizer ({z} : Set Gmat)) J := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hO : GLAPPrimeCoreOf 7 (Subgroup.centralizer ({z} : Set Gmat)) = ⊥ :=
     gLAPPrimeCoreOf_eq_bot_of_isConj' (isConj_zG_of_not_conj hz hzd).symm gLAPPrimeCoreOf_zG
   obtain ⟨S, hSC, ⟨eS⟩⟩ := hQ16
@@ -92,7 +95,7 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenCensus (monster
 theorem census_M_seven_gmat
     :
     CentShapeRk' 7 (fun T _ => catalogIs T (· = .sporadic .He)) (fun _ _ => True) Gmat := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨hcls, h2A, h2B, hG5⟩ := gmat_seven_bounds
   obtain ⟨hHk, ⟨e⟩⟩ := tabMSeven_he_le_cent_dG
   have hE8 : HePE8 := hePE8
@@ -110,7 +113,7 @@ theorem census_M_seven_gmat
       simpa [mul_assoc] using h'
     · have h1 : Nat.card ↥(Subgroup.centralizer ({zG} : Set Gmat)) = 7 * 4030387200 := by
         have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-        rw [← card_centralizer_conj g zG, h, centralizer_pow_eq_of_prime orderOf_dG hm, hcard]
+        rw [← natCard_centralizer_conj g zG, h, centralizer_pow_eq_of_prime orderOf_dG hm, hcard]
       have h6 := seven_pow_dvd_card_cent_zG
       rw [h1] at h6
       norm_num at h6
@@ -121,13 +124,13 @@ theorem census_M_seven_gmat
     ·
       exfalso
       obtain ⟨c, hc⟩ := isConj_iff.1 h
-      have huo : orderOf (c * tG * c⁻¹) = 2 := by rw [orderOf_conj_eq, orderOf_tG]
+      have huo : orderOf (c * tG * c⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, orderOf_tG]
       have hud : c * tG * c⁻¹ * dG = dG * (c * tG * c⁻¹) := by
         rw [← hc]
         exact Commute.conj hzt.symm c
       have huc : Nat.card ↥(Subgroup.centralizer ({c * tG * c⁻¹} : Set Gmat)) =
           twoBCentralizerOrder := by
-        rw [card_centralizer_conj]
+        rw [natCard_centralizer_conj]
         exact isTwoBCentralizer_tG.2.2.2.2.1
       have hf' : c * f * c⁻¹ ∈ Subgroup.centralizer ({c * tG * c⁻¹} : Set Gmat) ⊓
           Subgroup.centralizer ({dG} : Set Gmat) := by
@@ -136,7 +139,7 @@ theorem census_M_seven_gmat
         rw [← hc]
         exact Commute.conj hzf.symm c
       have h5 := Subgroup.orderOf_dvd_natCard _ hf'
-      rw [h2Bd _ huo hud huc, orderOf_conj_eq, hf] at h5
+      rw [h2Bd _ huo hud huc, Monster.GMS.orderOf_conj_aux, hf] at h5
       norm_num at h5
     ·
       obtain ⟨c, hc⟩ := isConj_iff.1 h
@@ -174,7 +177,7 @@ theorem census_M_seven
   let e : CFSG.Monster.Existence.MGriess ≃* NativeSporadic.Carrier .M := e₀
   have φ := CFSG.YGroups.Y443.griessEquivGmat CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   let eG : Gmat ≃* NativeSporadic.Carrier .M := φ.symm.trans e
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Finite (NativeSporadic.Carrier .M) := Finite.of_equiv Gmat eG.toEquiv
   exact pCompCensus_of_centShapeRk' (by norm_num) (CentShapeRk'.of_equiv (by norm_num)
     catalogIs_of_mulEquiv (fun _ _ _ _ _ h => h) eG census_M_seven_gmat)

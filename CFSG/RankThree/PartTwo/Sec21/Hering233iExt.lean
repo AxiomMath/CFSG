@@ -9,13 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.Hering233i
 
 open CFSG CFSG.RankThree.PartTwo
 
-theorem isPGroup_two_Q8D8 : IsPGroup 2 Sec4.Q8D8 := by
-  have h64 : Nat.card (QuaternionGroup 2 × DihedralGroup 4) = 2 ^ 6 := by
-    rw [Nat.card_prod, Nat.card_eq_fintype_card (α := QuaternionGroup 2), QuaternionGroup.card,
-      DihedralGroup.nat_card]
-    norm_num
-  exact (IsPGroup.of_card h64).to_quotient _
-
 theorem false_of_isExtOf_oTwoP {X : Type*} [Group X] [Finite X]
     (hO2 : CFSG.pCore 2 X ≤ Subgroup.center X) (hO3 : CFSG.pCore 3 X ≤ Subgroup.center X)
     (h : Sec4.IsExtOf (X ⧸ Sec4.oTwoP 3 X) (alternatingGroup (Fin 5)) Sec4.Q8D8) : False := by
@@ -26,7 +19,7 @@ theorem false_of_isExtOf_oTwoP {X : Type*} [Group X] [Finite X]
   set M : Subgroup X := K'.comap π with hM
   have : M.Normal := Subgroup.Normal.comap hK'n π
   let f : M →* K' := (π.comp M.subtype).codRestrict K' (fun x => x.2)
-  have hK'2 : IsPGroup 2 K' := isPGroup_two_Q8D8.of_equiv eK.symm
+  have hK'2 : IsPGroup 2 K' := Sec15.isPGroup_two_Q8D8.of_equiv eK.symm
   have hrange : IsPGroup 2 f.range := hK'2.to_subgroup _
   have hker : f.ker.map M.subtype ≤ Subgroup.center X := by
     rintro _ ⟨x, hx, rfl⟩

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Cert690.CensusSBase
 public import Certificates.Data.Kernel.Cert690.CensusSBind
 public import CFSG.Certificates.Kernel.Cert690.CensusSSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -31,7 +33,7 @@ structure BaseFacts (G : GK) (Llist : Array (Array Nat)) (cs : List Nat) (B : SB
 
 theorem inOS_iff (G : GK) (c : Nat) : inOS G c = true ↔ InOS G c := by
   unfold inOS InOS
-  simp only [bAnd_eq, Bool.and_eq_true, blt_eqS, beq_eqS, decide_eq_true_eq]
+  simp only [C690.gcBA, Bool.and_eq_true, blt_eq_decide, cen_beq, decide_eq_true_eq]
 
 theorem fcS_gen (LC : List (List Nat)) (fc : List Nat) : ∀ (fg : List (List Nat)) (n : Nat),
     fcS LC fc fg n = true →
@@ -45,7 +47,7 @@ theorem fcS_gen (LC : List (List Nat)) (fc : List Nat) : ∀ (fg : List (List Na
     cases fg with
     | nil =>
       change Nat.beq n (lenS LC) = true at h
-      rw [beq_eqS, decide_eq_true_eq, lenS_eq] at h
+      rw [cen_beq, decide_eq_true_eq, lenS_eq] at h
       subst h
       exact ⟨rfl, le_rfl, fun g hg => absurd hg (Nat.not_lt_zero _),
         fun c hc hc' => absurd hc' (by omega)⟩
@@ -61,7 +63,7 @@ theorem fcS_gen (LC : List (List Nat)) (fc : List Nat) : ∀ (fg : List (List Na
             (allS (fun x => memS x (nthS [] LC c)) gs)) (Nat.beq c n))
         (fcS LC fc fg n) (Nat.beq (Nat.succ c) n) = true at h
       by_cases e : c + 1 = n
-      · have e' : Nat.beq (Nat.succ c) n = true := by rw [beq_eqS, decide_eq_true_eq]; exact e
+      · have e' : Nat.beq (Nat.succ c) n = true := by rw [cen_beq, decide_eq_true_eq]; exact e
         rw [e'] at h
         obtain ⟨hl, hn, hent, hcov⟩ := ih fg n h
         refine ⟨by simp [hl], hn, fun g hg => ?_, fun c' hc' hc'' => ?_⟩
@@ -73,9 +75,9 @@ theorem fcS_gen (LC : List (List Nat)) (fc : List Nat) : ∀ (fg : List (List Na
         · obtain ⟨g, hg, h1, h2⟩ := hcov c' hc' hc''
           exact ⟨g + 1, by simpa using hg, by simpa using h1, by simpa using h2⟩
       · have e' : Nat.beq (Nat.succ c) n = false := by
-          rw [beq_eqS, decide_eq_false_iff_not]
+          rw [cen_beq, decide_eq_false_iff_not]
           exact e
-        rw [e', bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, beq_eqS,
+        rw [e', C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, cen_beq,
           decide_eq_true_eq, allS_eq_true] at h
         obtain ⟨hcn, hgs, ht⟩ := h
         subst hcn
@@ -103,22 +105,16 @@ theorem fcS_sound (LC : List (List Nat)) (fc : List Nat) (fg : List (List Nat))
   obtain ⟨hl, -, hent, hcov⟩ := fcS_gen LC fc fg 0 h
   exact ⟨hl, fun g hg => (hent g hg).2, fun c hc => hcov c (Nat.zero_le c) hc⟩
 
-theorem c690b_bAnd {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem stabD_sound {G : GK} {B : SBase} {k c a : Nat} (h : stabD G B k c a = true) :
     a = B.b ∧ InOS G c ∧ (k + 1 < B.nS → c < fS B.spk (k + 1)) := by
   unfold stabD at h
-  obtain ⟨h1, h3⟩ := c690b_bAnd h
-  obtain ⟨h1, h2⟩ := c690b_bAnd h1
+  obtain ⟨h1, h3⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h1
   refine ⟨Nat.eq_of_beq_eq_true h1, (inOS_iff G c).mp h2, fun hk => ?_⟩
-  have e : Nat.blt (Nat.succ k) B.nS = true := by rw [blt_eqS, decide_eq_true_eq]; exact hk
+  have e : Nat.blt (Nat.succ k) B.nS = true := by rw [blt_eq_decide, decide_eq_true_eq]; exact hk
   rw [e] at h3
   change strictB (fS B.spk (Nat.succ k)) (Nat.blt c) = true at h3
-  rw [strictB_eq, blt_eqS, decide_eq_true_eq] at h3
+  rw [C690.gcSB, blt_eq_decide, decide_eq_true_eq] at h3
   exact h3
 
 theorem stabS_sound {G : GK} {B : SBase} (h : stabS G B = true) :
@@ -127,9 +123,9 @@ theorem stabS_sound {G : GK} {B : SBase} (h : stabS G B = true) :
   intro k hk
   have h1 : strictB (fS B.spk k) (stabC G B k) = true :=
     (allS_eq_true _ _).mp h k (List.mem_range.mpr hk)
-  rw [strictB_eq] at h1
+  rw [C690.gcSB] at h1
   have h2 : strictB (actS (fS B.spk k) B.b) (stabD G B k (fS B.spk k)) = true := h1
-  rw [strictB_eq] at h2
+  rw [C690.gcSB] at h2
   exact stabD_sound h2
 
 theorem tpS_sound {G : GK} {B : SBase}
@@ -139,8 +135,8 @@ theorem tpS_sound {G : GK} {B : SBase}
     ∀ p ∈ B.sing, InOS G (B.tpT.getD p 0) ∧ actS (B.tpT.getD p 0) B.b = p ∧
       mulF (B.tpT.getD p 0) (B.tpI.getD p 0) = oneF := by
   intro p hp
-  obtain ⟨h1, h2⟩ := c690b_bAnd ((allS_eq_true _ _).mp h p hp)
-  obtain ⟨h2, h3⟩ := c690b_bAnd h2
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t ((allS_eq_true _ _).mp h p hp)
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
   have h2' := Nat.eq_of_beq_eq_true h2
   have h3' := Nat.eq_of_beq_eq_true h3
   rw [nthS_eq] at h1 h2' h3'
@@ -164,8 +160,8 @@ theorem candZ_sound {G : GK} {Llist : Array (Array Nat)} {cs : List Nat}
       List.Forall₂ (fun x i => x = G.getO i) p.2 (Llist[c]!).toList) cs (LG.zip LC) := by
   rw [zipS_eq_true] at h
   refine h.imp fun c p hcp => ?_
-  obtain ⟨h1, h2⟩ := c690b_bAnd hcp
-  obtain ⟨h2, h3⟩ := c690b_bAnd h2
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hcp
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
   refine ⟨fun x hx => (memS_eq_true _ _).mp ((allS_eq_true _ _).mp h1 x hx),
     fun x hx => (memS_eq_true _ _).mp ((allS_eq_true _ _).mp h2 x hx), ?_⟩
   rw [zipS_eq_true] at h3
@@ -173,14 +169,14 @@ theorem candZ_sound {G : GK} {Llist : Array (Array Nat)} {cs : List Nat}
 
 theorem baseS_sound {G : GK} {Llist : Array (Array Nat)} {cs : List Nat} {B : SBase}
     (h : baseS G Llist cs B = true) : BaseFacts G Llist cs B := by
-  obtain ⟨hst, h⟩ := c690b_bAnd h
-  obtain ⟨htp, h⟩ := c690b_bAnd h
-  obtain ⟨hfg, h⟩ := c690b_bAnd h
-  obtain ⟨hpg, h⟩ := c690b_bAnd h
-  obtain ⟨hfc, h⟩ := c690b_bAnd h
-  obtain ⟨hLG, h⟩ := c690b_bAnd h
-  obtain ⟨hcs, h⟩ := c690b_bAnd h
-  obtain ⟨hord, hcand⟩ := c690b_bAnd h
+  obtain ⟨hst, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨htp, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨hfg, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨hpg, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨hfc, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨hLG, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨hcs, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨hord, hcand⟩ := KS.SporSch.Pf.band_t h
   have hfc' := Nat.eq_of_beq_eq_true hfc
   have hLG' := Nat.eq_of_beq_eq_true hLG
   have hcs' := Nat.eq_of_beq_eq_true hcs

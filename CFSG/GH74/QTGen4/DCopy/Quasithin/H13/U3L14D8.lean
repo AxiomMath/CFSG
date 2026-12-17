@@ -62,7 +62,7 @@ theorem false_of_dData_F4 (h1332 : Stmt13_3_2_F4) (h1336 : A6.Stmt13_3_6_F4)
     ⟨1, Subtype.ext (by simpa using hV'.2.2.1.2 v v.2)⟩
   have hV'T : V' ≤ T :=
     (LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hV'.1 hV'.2.1 hV'2).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hsyl)
+      (F53Push.pCoreOf_le_of_sylow hsyl)
   have h3 : ∀ y ∈ P, y ^ 3 ∈ centralizer (V' : Set G) := fun y hy =>
     ((pCoreOf_le_pCoreOf_sup_of_le hTP).trans (pCoreOf_le_centralizer_of_reduced hV')) (hexp y hy)
 

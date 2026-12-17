@@ -48,7 +48,7 @@ public theorem secondCase_linear_P_not_conjugate_P0
       (post.hSleE.trans d.E_component.1)
   have hSleNK0 : (c.S : Subgroup G) ≤
       Subgroup.normalizer (post.od.K0 : Set G) :=
-    hSleHM.trans (le_normalizer_of_isNormalIn post.K0_normal)
+    hSleHM.trans (le_normalizer_of_isNormalIn_local post.K0_normal)
   have hSleNP0 : (c.S : Subgroup G) ≤
       Subgroup.normalizer (post.od.P0 : Set G) := by
     intro x hx

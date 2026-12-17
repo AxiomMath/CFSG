@@ -56,7 +56,7 @@ public theorem CFSG.corollary_11_4
       le_bot_iff.mp (by simpa [hbot] using hle)
     exact hinter hbot'
   have hM_conj_ginv : M.conjBy g⁻¹ = M := by
-    exact section11_conjBy_eq_of_mem_normalizer
+    exact CFSG.conjBy_eq_of_mem_normalizer_local
       (H := M) (g := g⁻¹) (Subgroup.le_normalizer hginvM)
   exact hH_eq_Mginv.trans hM_conj_ginv |>.symm
 

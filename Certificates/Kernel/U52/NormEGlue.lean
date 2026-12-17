@@ -5,6 +5,7 @@ public import Certificates.Kernel.U52.NormGlue
 public import Certificates.Kernel.U52.BindF
 public import CFSG.Certificates.Kernel.U52.NormESound
 public import CFSG.Milestones.ASVolI.F48.Rest.G23Stab
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -26,7 +27,7 @@ theorem u52ne_pisL {i : ℕ} (hi : i < 5) :
   rw [CFSG.ONSchreier.allBelowN_iff]
   intro j hj
   obtain ⟨-, -, h3⟩ := Raw.Orb.permOK_facts (allN_spec lfPerm i hi)
-  rw [Raw.Orb.unpack_get hj, Raw.Orb.unpack_get (h3 j hj).1, (h3 j hj).2]
+  rw [SporSch.unpack_getT hj, SporSch.unpack_getT (h3 j hj).1, (h3 j hj).2]
   simp [(h3 j hj).1]
 
 theorem u52ne_recL : burnsideF48t_RecL 462 (burnsideF48t_u52eLArr ()) (burnsideF48t_u52eLInv ())
@@ -35,13 +36,13 @@ theorem u52ne_recL : burnsideF48t_RecL 462 (burnsideF48t_u52eLArr ()) (burnsideF
 
 theorem u52ne_lpRep {c : ℕ} (hc : c < 5) : Raw.Orb.PRep 462 9 (LFP c) (u52neσ c) :=
   fun x => by
-    rw [← Raw.Orb.unpack_get x.2, ← lf_eq c hc]
+    rw [← SporSch.unpack_getT x.2, ← lf_eq c hc]
     exact (CFSG.ONSchreier.prep_permOfArr (u52ne_pisL hc)).1 x
 
 theorem u52ne_evRep (wd : List (Fin 5 × Bool)) :
     Raw.Orb.PRep 462 9 (evFK 462 9 (mask 9) (pidn 462 9) LFP LFPI wd)
       (burnsideF48s_ev (fun l : Fin 5 => u52neσ l) wd) := fun x => by
-  rw [← Raw.Orb.unpack_get x.2, ← evF_eq]
+  rw [← SporSch.unpack_getT x.2, ← evF_eq]
   exact burnsideF48t_prep_evA u52ne_recL wd x
 
 theorem u52ne_evFK_shr (wd : List (Fin 5 × Bool)) :
@@ -213,7 +214,7 @@ theorem u52ne_normK {j : ℕ} (hj : j < 4) {x : Equiv.Perm (Fin 462)}
 theorem u52ne_ff : u52neσ 4 * u52neσ 4 = 1 := by
   have h := eF
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  refine PRep.unique' (Raw.Orb.prep_pcomp (by norm_num) (u52ne_lpRep (by norm_num))
+  refine Suz27216.suzPrep_eq (Raw.Orb.prep_pcomp (by norm_num) (u52ne_lpRep (by norm_num))
     (u52ne_lpRep (by norm_num))) ?_
   rw [h.1]
   exact Raw.Orb.prep_pidn (by norm_num) (by norm_num)
@@ -321,13 +322,9 @@ theorem u52ne_listed {H : Subgroup (Equiv.Perm (Fin 462))}
   obtain ⟨i, hi, rfl⟩ := hxE
   exact ⟨i, hi, (hrep i hi).1⟩
 
-theorem u52ne_getD_mem {l : List ℕ} {i : ℕ} (hi : i < l.length) : l.getD i 0 ∈ l := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem _
-
 theorem u52ne_okP1 (c : ℕ) (hc : okP1 c = true) : c < 4 ∧ burnsideF48t_u52σ c ∈ burnsideF48t_u52P1' := by
   have hc3 : c < 3 := by simpa [okP1, Nat.blt_eq] using hc
-  exact ⟨by omega, u52n_σ_mem_P1 hc3⟩
+  exact ⟨by omega, CFSG.ASVolI.burnsideF48t_u52_σ_mem_P1' hc3⟩
 
 theorem u52ne_okP2 (c : ℕ) (hc : okP2 c = true) : c < 4 ∧ burnsideF48t_u52σ c ∈ burnsideF48t_u52P2' := by
   have hc' : c < 2 ∨ c = 3 := by
@@ -360,9 +357,9 @@ theorem u52ne_cases {H : Subgroup (Equiv.Perm (Fin 462))}
     simpa [elems] using hi
   rcases hx with hx | hx
   · obtain ⟨i, hi, hE⟩ := u52ne_listed hok htree hgens hstab hcard hx hxK
-    exact ⟨_, u52ne_getD_mem (hlen i hi), Or.inl hE⟩
+    exact ⟨_, CFSG.getD_mem (hlen i hi), Or.inl hE⟩
   · obtain ⟨i, hi, hE⟩ := u52ne_listed hok htree hgens hstab hcard hx (u52ne_f_mul_normK hxK)
-    refine ⟨_, u52ne_getD_mem (hlen i hi), Or.inr ?_⟩
+    refine ⟨_, CFSG.getD_mem (hlen i hi), Or.inr ?_⟩
     have := Raw.Orb.prep_pcomp (by norm_num) (u52ne_lpRep (c := 4) (by norm_num)) hE
     rwa [← mul_assoc, u52ne_ff, one_mul] at this
 
@@ -453,7 +450,7 @@ theorem u52ne_S0 : ∀ c < nS0.length, ∃ s ∈ burnsideF48t_u52S0',
       simp only [burnsideF48t_u52S0Arr, List.mem_toArray, List.mem_map]
       exact ⟨_, by rw [List.getD_eq_getElem _ _ hcl]; exact List.getElem_mem _, rfl⟩
     have := burnsideF48t_permOfArr_mem_arrGen (N := 462) ht
-    rwa [permOfArr_eq_of_prep (burnsideF48t_prep_evA u52n_recL _)] at this
+    rwa [permOfArr_eq_of_prep (burnsideF48t_prep_evA CFSG.ASVolI.burnsideF48t_u52_recL _)] at this
   · rw [nS0, u52n_getD_map _ _ [] hcl]
     exact u52n_evRep _
 

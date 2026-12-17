@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Layer
 public import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Quot
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -142,7 +143,7 @@ theorem input25_3_core (hF : Input25_3FactsNo38) (h181 : LocalBalance.Lemma514Co
       apply Subgroup.centralizer_le_normalizer
       exact (mem_centralizer_zpowers_iff a u).2 (huA a ha)
     have hne : S.Nonempty :=
-      ⟨Subgroup.zpowers (u : Y), le_rfl, (Subgroup.zpowers_le).2 huK, i253_isPGroup_zpowers huk, hAu⟩
+      ⟨Subgroup.zpowers (u : Y), le_rfl, (Subgroup.zpowers_le).2 huK, e34_pGroup_zpowers huk, hAu⟩
     obtain ⟨Q, hQS, hQmax⟩ := (wellFounded_gt (α := Subgroup Y)).has_min S hne
     refine ⟨Q, ⟨hQS.2.1, hQS.2.2.1, hQS.2.2.2, fun Q' hQ'K hQ'p hQ'N hQQ' => ?_⟩, hQS.1⟩
     by_contra hneq

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C2Blocks
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -161,24 +163,6 @@ theorem comm_swap_of_mem_fix2 {g : alternatingGroup (Fin n)} (hg : g ∈ fix2 a 
     (g : Perm (Fin n)) * swap a b = swap a b * g := by
   rw [mul_swap_eq_swap_mul, hg.1, hg.2]
 
-omit hab in
-theorem fix_or_swap (hab : a ≠ b) {g : Perm (Fin n)} (hg : g * swap a b = swap a b * g) :
-    (g a = a ∧ g b = b) ∨ (g a = b ∧ g b = a) := by
-  have h1 : g b = swap a b (g a) := by
-    have := congrArg (fun f : Perm (Fin n) => f a) hg
-    simpa [Perm.mul_apply] using this
-  by_cases ha : g a = a
-  · left
-    rw [ha, swap_apply_left] at h1
-    exact ⟨ha, h1⟩
-  by_cases hb : g a = b
-  · right
-    rw [hb, swap_apply_right] at h1
-    exact ⟨hb, h1⟩
-  exfalso
-  rw [swap_apply_of_ne_of_ne ha hb] at h1
-  exact hab (g.injective h1).symm
-
 include hab in
 theorem le_fix2_of_perfect {X : Subgroup (alternatingGroup (Fin n))}
     (hX : ∀ x ∈ X, (x : Perm (Fin n)) * swap a b = swap a b * x) (hperf : ⁅X, X⁆ = X) :
@@ -190,7 +174,7 @@ theorem le_fix2_of_perfect {X : Subgroup (alternatingGroup (Fin n))}
       (g a = a ∧ g b = b ∧ g⁻¹ a = a ∧ g⁻¹ b = b) ∨
         (g a = b ∧ g b = a ∧ g⁻¹ a = b ∧ g⁻¹ b = a) := by
     intro g hg
-    rcases fix_or_swap hab hg with ⟨ha, hb⟩ | ⟨ha, hb⟩
+    rcases comm_swap_apply hab hg with ⟨ha, hb⟩ | ⟨ha, hb⟩
     · exact Or.inl ⟨ha, hb, by rw [Perm.inv_eq_iff_eq, ha], by rw [Perm.inv_eq_iff_eq, hb]⟩
     · exact Or.inr ⟨ha, hb, by rw [Perm.inv_eq_iff_eq, hb], by rw [Perm.inv_eq_iff_eq, ha]⟩
   have e : ((⁅x, y⁆ : alternatingGroup (Fin n)) : Perm (Fin n)) =
@@ -283,51 +267,14 @@ theorem pairVec_sub (i j k : Fin m) : pairVec i j - pairVec i k = pairVec j k :=
   revert A B C
   decide
 
-theorem exists_ne_two (hm : 3 ≤ m) (i j : Fin m) : ∃ k : Fin m, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  push Not at h
-  have hk : ∀ k : Fin m, k.val = i.val ∨ k.val = j.val := by
-    intro k
-    by_cases hki : k = i
-    · exact Or.inl (congrArg Fin.val hki)
-    · exact Or.inr (congrArg Fin.val (h k hki))
-  have h0 := hk ⟨0, by omega⟩
-  have h1 := hk ⟨1, by omega⟩
-  have h2 := hk ⟨2, by omega⟩
-  simp only at h0 h1 h2
-  omega
-
 theorem mk_pairVec_ne_zero (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j) :
     (QuotientAddGroup.mk (pairVec i j) : AltHeart m) ≠ 0 := by
   rw [Ne, QuotientAddGroup.eq_zero_iff]
   intro hc
-  obtain ⟨k, hki, hkj⟩ := exists_ne_two hm i j
+  obtain ⟨k, hki, hkj⟩ := CFSG.exists_ne_ne hm i j
   have := hc i k
   rw [pairVec_apply, pairVec_apply] at this
   simp [hij, hki, hkj] at this
-
-theorem alt_two_transitive (hm : 4 ≤ m) {a b c d : Fin m} (hab : a ≠ b) (hcd : c ≠ d) :
-    ∃ τ : Perm (Fin m), τ ∈ alternatingGroup (Fin m) ∧ τ a = c ∧ τ b = d := by
-  have h4 := alternatingGroup.isMultiplyPretransitive (Fin m)
-  have hc : Nat.card (Fin m) - 2 = m - 2 := by simp
-  rw [hc] at h4
-  have h2 : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin m)) (Fin m) 2 :=
-    MulAction.isMultiplyPretransitive_of_le (n := m - 2) (by omega)
-      (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
-  let x : Fin 2 ↪ Fin m := ⟨![a, b], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]⟩
-  let y : Fin 2 ↪ Fin m := ⟨![c, d], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]⟩
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin m)) x y
-  refine ⟨g, g.2, ?_, ?_⟩
-  · exact congrArg (fun e : Fin 2 ↪ Fin m => e 0) hg
-  · exact congrArg (fun e : Fin 2 ↪ Fin m => e 1) hg
-
-private theorem zmod2_cases (u v w : ZMod 2) (h : u ≠ v) :
-    (w = u ∧ u + w = 0 ∧ v + u = 1 ∧ w + v = 1) ∨ (w = v ∧ u + w = 1 ∧ v + u = 1 ∧ w + v = 0) := by
-  revert u v w; decide
 
 theorem exists_pairVec_add (x : ↥(evenWeight m)) {i j k : Fin m} (hij : i ≠ j) (hik : i ≠ k)
     (hjk : j ≠ k) (hx : (x : Fin m → ZMod 2) i ≠ (x : Fin m → ZMod 2) j) :
@@ -457,7 +404,7 @@ theorem heart_irreducible (hm : 4 ≤ m) (Y : AddSubgroup (AltHeart m))
     push Not at hcon
     exact hnc hcon
   have hne : i ≠ j := fun h => hij (h ▸ rfl)
-  obtain ⟨k, hki, hkj⟩ := exists_ne_two (by omega) i j
+  obtain ⟨k, hki, hkj⟩ := CFSG.exists_ne_ne (by omega) i j
   have hσ : swap i j * swap j k ∈ alternatingGroup (Fin m) := by
     rw [mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hne, Perm.sign_swap (Ne.symm hkj)]
     decide
@@ -468,7 +415,7 @@ theorem heart_irreducible (hm : 4 ≤ m) (Y : AddSubgroup (AltHeart m))
     exact this
   have hall : ∀ c d, c ≠ d → (QuotientAddGroup.mk (pairVec c d) : AltHeart m) ∈ Y := by
     intro c d hcd
-    obtain ⟨τ, hτ, hτa, hτb⟩ := alt_two_transitive hm hab hcd
+    obtain ⟨τ, hτ, hτa, hτb⟩ := exists_alt_pair hm hab hcd
     have := hY τ hτ _ hpair
     rwa [hAct_mk, permWeight_pairVec, hτa, hτb] at this
   have hY' := eq_top_of_pairVec_mem (Y.comap (QuotientAddGroup.mk' (constWeight m)))
@@ -542,7 +489,7 @@ variable {n : ℕ} {a b : Fin n} (hab : a ≠ b) (i0 : Fin (n - 2))
 theorem exists_fix2_apply (hn : 6 ≤ n) {i j k l : Fin (n - 2)} (hij : i ≠ j) (hkl : k ≠ l) :
     ∃ g ∈ fix2 a b, (g : Perm (Fin n)) (emb hab i) = emb hab k ∧
       (g : Perm (Fin n)) (emb hab j) = emb hab l := by
-  obtain ⟨τ, hτ, hτi, hτj⟩ := alt_two_transitive (m := n - 2) (by omega) hij hkl
+  obtain ⟨τ, hτ, hτi, hτj⟩ := exists_alt_pair (m := n - 2) (by omega) hij hkl
   obtain ⟨g, hg⟩ := resHom_surjective hab ⟨τ, hτ⟩
   have hgτ : resPerm hab g = τ := congrArg Subtype.val hg
   refine ⟨g, g.2, ?_, ?_⟩

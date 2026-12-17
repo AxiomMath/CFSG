@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoTransfe
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteenLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -19,7 +20,7 @@ theorem s16c7_quot_isL3 {K : Subgroup G} {Y : Type} [Group Y] (hY : IsL3 Y 1)
     (π : ↥K →* Y) (hπ : Function.Surjective π) (hq : CFSG.Open.IsQuasisimple (Bar2 K)) :
     IsL3 (Bar2 K) 1 ∧ π.ker ≤ CFSG.pCore 2 ↥K := by
   have : Finite Y := Finite.of_surjective π hπ
-  have hs : IsSimpleGroup Y := isSimpleGroup_of_isL3 hY
+  have hs : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 hY
   have hcard : Nat.card Y = 168 := card_eq_of_isL3 hY
   have h1 : CFSG.pCore 2 ↥K ≤ π.ker := by
     have : ((CFSG.pCore 2 ↥K).map π).Normal := Subgroup.Normal.map inferInstance π hπ

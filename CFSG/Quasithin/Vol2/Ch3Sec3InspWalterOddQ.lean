@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylowPara
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -13,24 +14,6 @@ namespace CFSG.Quasithin.H13.S3320
 open CFSG.QuasithinUnique CFSG.GorensteinWalter
 
 variable {Q : Type} [Group Q] [Finite Q] {Y : Subgroup Q}
-
-theorem dihedral_not_comm {m : ℕ} (hm : 2 ≤ m) :
-    (DihedralGroup.r 1 : DihedralGroup (2 ^ m)) * DihedralGroup.sr 0 ≠
-      DihedralGroup.sr 0 * DihedralGroup.r 1 := by
-  rw [DihedralGroup.r_mul_sr, DihedralGroup.sr_mul_r]
-  intro h
-  have h1 : (0 - 1 : ZMod (2 ^ m)) = 0 + 1 := DihedralGroup.sr.inj h
-  have h2 : ((2 : ℕ) : ZMod (2 ^ m)) = 0 := by
-    have : (2 : ZMod (2 ^ m)) = 0 := by
-      have h3 : (0 - 1 : ZMod (2 ^ m)) - (0 + 1) = 0 := by rw [h1, sub_self]
-      have h4 : (0 - 1 : ZMod (2 ^ m)) - (0 + 1) = -2 := by ring
-      rw [h4, neg_eq_zero] at h3
-      exact h3
-    exact_mod_cast this
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
 
 theorem eq_top_of_L2prime [Y.Normal] (hC : Subgroup.centralizer (Y : Set Q) = ⊥) {p : ℕ}
     [hp : Fact p.Prime] (hp2 : p ≠ 2) (hp5 : 5 ≤ p) (eY : ↥Y ≃* PSL2 (GaloisField p 1))
@@ -97,7 +80,7 @@ theorem eq_top_of_L2prime [Y.Normal] (hC : Subgroup.centralizer (Y : Set Q) = �
     let P' : Sylow 2 (PGL2 K) := P.mapSurjective (f := E.toMonoidHom) E.surjective
     obtain ⟨m, -, ⟨eD⟩⟩ := pgl2_odd_hasDihedralSylowTwo_model K hK P'
     have hm := pgl2_dihedral_sylow_parameter_ge_two K hK P' eD
-    apply dihedral_not_comm hm
+    apply dihedral_noncomm hm
     have hcomm : ∀ a b : ↥(P' : Subgroup (PGL2 K)), a * b = b * a := by
       rintro ⟨a, ha⟩ ⟨b, hb⟩
       apply Subtype.ext

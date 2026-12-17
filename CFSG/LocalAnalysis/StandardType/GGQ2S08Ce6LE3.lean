@@ -120,7 +120,7 @@ theorem ggQ2s08_ce6_aligned_of_LE3 {G : Type} [Group G] [Finite G] {Bs L J K : S
       Equiv.subtypeEquivRight (fun j => by simp [not_or])
     have hKd : GGResTwoNodeSideDatum 3 Bs K J := by
       refine ⟨Λ, i1, i2, b₁, b₂, M, C, MJ.reindex e', V, i3, i4, ι, φ, h, α, hb, hWM, hC,
-        l05nBL_weyl_reindex hWMJ e', ?_, hlin, hrefl, hpair, ⟨f, hf⟩, hclos, ?_, ?_, ?_⟩
+        l05nTn_weyl_reindex hWMJ e', ?_, hlin, hrefl, hpair, ⟨f, hf⟩, hclos, ?_, ?_, ?_⟩
       · intro j j'
         rw [CoxeterMatrix.reindex_apply]
         exact hMJ _ _

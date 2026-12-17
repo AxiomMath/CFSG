@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.L34ComponentCoverFacts
 public import CFSG.LocalAnalysis.OddStandard.GlueAlt
 public import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22R82Four
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem s168e3_exists_alt_ten_eleven_cover_hyp81
   have hn5 : 5 ≤ n := by rcases hn with rfl | rfl <;> norm_num
   have hn8 : 8 ≤ n := by rcases hn with rfl | rfl <;> norm_num
   have hsimpleB : IsSimpleGroup ↥B :=
-    s16c167_cfg2_simple_alt hn5 (by simpa [B] using hAlt)
+    UCK.K332Route.isSimpleGroup_of_isAlt hn5 (by simpa [B] using hAlt)
   have hnorm : Mbar D.M V₀ V hV ≤ Subgroup.normalizer (B : Set (MulAut (Vtil V₀ V hV))) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -139,7 +140,7 @@ theorem s168e3_exists_alt_ten_eleven_cover_hyp81
     exact hM.trans hG
   have hrank3 : CFSG.Open.pRank 3 Y = 3 := le_antisymm hrank_le3 hrank_ge3
   have hF08 : CFSG.LocalAnalysis.UniquenessCase.UC22.F08.Hyp81 D.M Y :=
-    ⟨hYmem.1, hYmem.2.1, by omega, Or.inl (s15_Three_qs_of_open hYmem.2.2)⟩
+    ⟨hYmem.1, hYmem.2.1, by omega, Or.inl (E2.isQuasisimple_of_open hYmem.2.2)⟩
   have hY81 : CFSG.Yardstones.Mf4cdcdf2e013.Hyp81 D.M Y :=
     UC22.hyp81_of_f08 hF08
   have hQ : CFSG.Yardstones.Mf4cdcdf2e013.QuasisimpleModOTwo Y :=

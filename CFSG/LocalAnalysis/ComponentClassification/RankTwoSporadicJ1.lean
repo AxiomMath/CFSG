@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicJ1W
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
 public import CFSG.Sporadic.Schreier.J1Outer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -45,19 +46,6 @@ theorem closure_j1Gens : closure (permsA 3080 j1Gens) = j1P := by
       · exact ⟨1, show 1 < 2 by norm_num, permOfArr_eq_of_rep rep_j1Gens_one⟩
   rw [h]
   rfl
-
-theorem j1P_center_eq_bot :
-    center ↥j1P = ⊥ := by
-  have := isSimpleGroup_j1P
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥j1P) with h | h
-  · exact h
-  · exfalso
-    let _ : CommGroup ↥j1P :=
-      { (inferInstance : Group ↥j1P) with
-        mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
-    have hp := IsSimpleGroup.prime_card (α := ↥j1P)
-    rw [card_j1P] at hp
-    exact absurd hp (by norm_num)
 
 theorem j1P_allInner :
     ∀

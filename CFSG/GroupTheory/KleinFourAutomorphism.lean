@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 public import Mathlib.Data.Fintype.Perm
 
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -84,19 +85,6 @@ theorem nonidentityAutomorphismAction_surjective :
     ((kleinFourAutomorphismEquiv E).apply_symm_apply p)
   exact h
 
-theorem kleinFour_nonidentity_card : Nat.card {x : E // x ≠ 1} = 3 := by
-  let : Fintype E := Fintype.ofFinite E
-  rw [Nat.card_eq_fintype_card]
-  rw [Fintype.card_subtype_compl (fun x : E => x = 1)]
-  simp
-
-theorem kleinFour_automorphism_card : Nat.card (MulAut E) = 6 := by
-  let : Fintype {x : E // x ≠ 1} := Fintype.ofFinite _
-  rw [Nat.card_congr (kleinFourAutomorphismEquiv E).toEquiv,
-    Nat.card_eq_fintype_card, Fintype.card_perm,
-    ← Nat.card_eq_fintype_card, kleinFour_nonidentity_card]
-  decide
-
 theorem kleinFour_automorphism_transitive (x y : E) (hx : x ≠ 1) (hy : y ≠ 1) :
     ∃ a : MulAut E, a x = y := by
   let p : Equiv.Perm {x : E // x ≠ 1} := Equiv.swap ⟨x, hx⟩ ⟨y, hy⟩
@@ -116,7 +104,7 @@ theorem kleinFour_automorphism_subgroup_card (H : Subgroup (MulAut E))
     (a : MulAut E) (ha : a ∈ H) (horder : orderOf a = 2) :
     Nat.card H = 2 ∨ Nat.card H = 6 := by
   have hdvd : Nat.card H ∣ 6 := by
-    rw [← kleinFour_automorphism_card E]
+    rw [← kleinFourAut_card E]
     exact H.card_subgroup_dvd_card
   have htwo : 2 ∣ Nat.card H := by
     have h := orderOf_dvd_natCard (⟨a, ha⟩ : H)
@@ -129,7 +117,7 @@ theorem kleinFour_automorphism_subgroup_card (H : Subgroup (MulAut E))
 theorem kleinFour_automorphism_subgroup_eq_top_of_card_six (H : Subgroup (MulAut E))
     (hcard : Nat.card H = 6) : H = ⊤ := by
   apply H.eq_top_of_card_eq
-  rw [hcard, kleinFour_automorphism_card E]
+  rw [hcard, kleinFourAut_card E]
 
 theorem kleinFour_automorphism_subgroup_alternatives (H : Subgroup (MulAut E))
     (a : MulAut E) (ha : a ∈ H) (horder : orderOf a = 2) :
@@ -466,3 +454,96 @@ public theorem normalizer_le_of_kleinFour_capture
 end NormalizerCapture
 
 end CFSG
+
+end
+
+namespace CFSG.Quasithin.NoE9Z4GenGrp
+
+public theorem exists_gens_of_card_four_aux {K : Type*} [CommGroup K] [Finite K]
+    (hK : ∀ v : K, v ^ 2 = 1) {W : Subgroup K} (hW : Nat.card W = 4) :
+    ∃ w₁ ∈ W, ∃ w₂ ∈ W, ∀ w ∈ W, w = 1 ∨ w = w₁ ∨ w = w₂ ∨ w = w₁ * w₂ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hpow : ∀ {g y : K}, g ^ 2 = 1 → y ∈ Subgroup.zpowers g → y = 1 ∨ y = g := by
+    intro g y hg hy
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
+    rw [zpow_eq_zpow_emod' k hg]
+    rcases Int.emod_two_eq_zero_or_one k with h | h
+    · left
+      simp [h]
+    · right
+      simp [h]
+  have hW1 : W ≠ ⊥ := by
+    intro h
+    rw [h, Subgroup.card_bot] at hW
+    omega
+  obtain ⟨⟨w₁, hw₁⟩, hw₁1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hW1
+  have hw₁1' : w₁ ≠ 1 := fun e => hw₁1 (Subtype.ext e)
+  have hS₁ : Nat.card (Subgroup.zpowers w₁) = 2 := by
+    rw [Nat.card_zpowers]
+    exact orderOf_eq_prime (hK w₁) hw₁1'
+  have hS₁W : Subgroup.zpowers w₁ ≤ W := (Subgroup.zpowers_le).mpr hw₁
+  obtain ⟨w₂, hw₂, hw₂S⟩ : ∃ w₂ ∈ W, w₂ ∉ Subgroup.zpowers w₁ := by
+    by_contra hcon
+    push Not at hcon
+    have := Subgroup.card_le_of_le (fun w hw => hcon w hw)
+    omega
+  have hBW : Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂ ≤ W :=
+    sup_le hS₁W ((Subgroup.zpowers_le).mpr hw₂)
+  have hB1 : 2 ∣ Nat.card ↥(Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂) := by
+    rw [← hS₁]
+    exact Subgroup.card_dvd_of_le le_sup_left
+  have hB2 : Nat.card ↥(Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂) ≤ 4 :=
+    hW ▸ Subgroup.card_le_of_le hBW
+  have hB3 : 2 < Nat.card ↥(Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂) := by
+    by_contra hcon
+    have hEq : Subgroup.zpowers w₁ = Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂ :=
+      Subgroup.eq_of_le_of_card_ge le_sup_left (by omega)
+    exact hw₂S (hEq ▸ (le_sup_right : Subgroup.zpowers w₂ ≤ _) (Subgroup.mem_zpowers w₂))
+  have hBeq : Subgroup.zpowers w₁ ⊔ Subgroup.zpowers w₂ = W :=
+    Subgroup.eq_of_le_of_card_ge hBW (by omega)
+  refine ⟨w₁, hw₁, w₂, hw₂, fun w hw => ?_⟩
+  rw [← hBeq] at hw
+  obtain ⟨y, hy, y', hy', rfl⟩ := Subgroup.mem_sup.mp hw
+  rcases hpow (hK w₁) hy with rfl | rfl <;> rcases hpow (hK w₂) hy' with rfl | rfl <;> simp
+
+end CFSG.Quasithin.NoE9Z4GenGrp
+
+namespace CFSG.OddTranspositions.PartThree.Nine.NineSixSetting
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH74.Generic.BProg.sup_zpowers_eq_of_card {H K : Subgroup G} (hHK : H ≤ K)
+    (hcard : Nat.card K = 2 * Nat.card H) {w : G} (hwK : w ∈ K) (hwH : w ∉ H) :
+    H ⊔ Subgroup.zpowers w = K := by
+  have hle : H ⊔ Subgroup.zpowers w ≤ K := sup_le hHK (Subgroup.zpowers_le.mpr hwK)
+  have hH0 : 0 < Nat.card H := Nat.card_pos
+  have hdvd1 : Nat.card H ∣ Nat.card ↥(H ⊔ Subgroup.zpowers w) :=
+    Subgroup.card_dvd_of_le le_sup_left
+  have hdvd2 : Nat.card ↥(H ⊔ Subgroup.zpowers w) ∣ Nat.card K := Subgroup.card_dvd_of_le hle
+  have hne : Nat.card ↥(H ⊔ Subgroup.zpowers w) ≠ Nat.card H := fun he =>
+    hwH ((Subgroup.eq_of_le_of_card_ge le_sup_left he.le) ▸
+      Subgroup.mem_sup_right (Subgroup.mem_zpowers w))
+  obtain ⟨c, hc⟩ := hdvd1
+  obtain ⟨d, hd⟩ := hdvd2
+  rw [hcard, hc, mul_assoc] at hd
+  have hcd : c * d = 2 := Nat.eq_of_mul_eq_mul_left hH0 (hd.symm.trans (mul_comm 2 _))
+  have hc1 : c ≠ 1 := fun h1 => hne (by rw [hc, h1, mul_one])
+  have hc2 : c = 2 := by
+    rcases Nat.dvd_prime Nat.prime_two |>.mp (Dvd.intro d hcd) with h | h
+    · exact absurd h hc1
+    · exact h
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hc, hc2, mul_comm])
+
+end CFSG.OddTranspositions.PartThree.Nine.NineSixSetting
+
+namespace CFSG.ComponentClassification.SolMax
+open Subgroup
+variable {X : Type} [Group X]
+
+public theorem isKleinFour_of_card_four [Finite X] {F : Subgroup X} (h4 : Nat.card F = 4)
+    (hsq : ∀ x ∈ F, x * x = 1) : IsKleinFour F := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Nontrivial ↥F := Finite.one_lt_card_iff_nontrivial.mp (by rw [h4]; norm_num)
+  refine ⟨h4, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg => ?_⟩
+  exact orderOf_eq_prime (by rw [sq]; exact Subtype.ext (hsq g g.2)) hg
+
+end CFSG.ComponentClassification.SolMax

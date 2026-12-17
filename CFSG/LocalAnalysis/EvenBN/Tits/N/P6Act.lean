@@ -93,7 +93,7 @@ theorem exists_isPGroup_three_not_comm [Finite G] {R Z : Subgroup G} (hZ4 : Nat.
     have hCpos : 0 < Nat.card ↥(R ⊓ centralizer ({a} : Set G)) := Nat.card_pos
     have hv : (Nat.card R).factorization 3 =
         (Nat.card ↥(R ⊓ centralizer ({a} : Set G))).factorization 3 + 1 := by
-      rw [hcard, Nat.factorization_mul (by norm_num) hCpos.ne', Finsupp.add_apply,
+      rw [hcard, Nat.factorization_mul (by norm_num) hCpos.ne', add_apply,
         Nat.Prime.factorization_self Nat.prime_three, add_comm]
     rw [hP₃card, hv] at hdvd
     have := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hCpos.ne').1 hdvd

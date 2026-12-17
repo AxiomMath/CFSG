@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.KStepGHDefs
 public import CFSG.GH74.GLS.LU.Local.KStep2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,18 +14,6 @@ open scoped commutatorElement MatrixGroups
 namespace CFSG.GH74.GLS.LU.Local
 
 variable {Y : Type} [Group Y] [Finite Y] {s : Y} {K : Subgroup Y}
-
-theorem exists_noncomm_of_perfect_gh {X : Type*} [Group X] [Nontrivial X] (hp : commutator X = ⊤) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center X = ⊤ :=
-    eq_top_iff.mpr fun x _ => Subgroup.mem_center_iff.mpr fun g => h g x
-  have hb : commutator X = ⊥ := (commutator_eq_bot_iff_center_eq_top _).mpr hc
-  obtain ⟨a, ha⟩ := exists_ne (1 : X)
-  have hmem : a ∈ (⊤ : Subgroup X) := Subgroup.mem_top a
-  rw [← hp, hb, Subgroup.mem_bot] at hmem
-  exact ha hmem
 
 theorem kstep_main_gh {p n : ℕ} (h95 : IVK_9_5At_gh (p ^ n)) (h44a : IVK_4_4a)
     (hY : IsKGroupNative Y) (hGH : GHSub Y) (hp : p.Prime) (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ n)
@@ -39,7 +29,7 @@ theorem kstep_main_gh {p n : ℕ} (h95 : IVK_9_5At_gh (p ^ n)) (h44a : IVK_4_4a)
   have hsimple := isSimpleGroup_of_center_bot hL.1 hc
   have hnonab : ∃ a b : ↥L, a * b ≠ b * a := by
     have : Nontrivial ↥L := hsimple.toNontrivial
-    exact exists_noncomm_of_perfect_gh hL.1.1.commutator_eq_top
+    exact exists_mul_ne_of_perfect hL.1.1.commutator_eq_top
   have hKg : IsKGroupNative ↥L := by
     have h1 : SectionRank.IsKGroupCat (barQ Y) := SectionRank.IsKGroupCat.quotient hY _
     exact SectionRank.IsKGroupCat.subgroup h1 L

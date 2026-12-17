@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Parrott.ActionZ
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2U42
 public import CFSG.RankThree.GF2n.Parrott.LocalData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -24,11 +25,6 @@ theorem actQ_apply (a : QP45.originalSubgroup) :
     actQ (z := z) D a =
       actionZQA45 (z := z) D (Subgroup.inclusion QP45_le_QA45 a) := rfl
 
-theorem isSimpleGroup_QP45_of_model : IsSimpleGroup QP45.originalSubgroup :=
-  CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp
-    QP45.originalSubgroup 2 3 1
-    (CFSG.HardMathSupport.Dickson.I271.statedModel_QP45)
-
 omit hN in
 theorem isKleinFour_centerIn_J (h : Tim79a.ParrottHyp z) :
     IsKleinFour ↥(centerIn (J z)) where
@@ -46,12 +42,12 @@ omit hN in
 theorem card_mulAut_centerIn_J (h : Tim79a.ParrottHyp z) :
     Nat.card (MulAut ↥(centerIn (J z))) = 6 := by
   have : IsKleinFour ↥(centerIn (J z)) := isKleinFour_centerIn_J (z := z) h
-  exact CFSG.kleinFour_automorphism_card ↥(centerIn (J z))
+  exact kleinFourAut_card ↥(centerIn (J z))
 
 omit [Finite G] in
 theorem actQ_ker_eq_bot_or_top :
     (actQ (z := z) D).ker = ⊥ ∨ (actQ (z := z) D).ker = ⊤ := by
-  have : IsSimpleGroup QP45.originalSubgroup := isSimpleGroup_QP45_of_model
+  have : IsSimpleGroup QP45.originalSubgroup := CFSG.HardMathSupport.Dickson.I271.isSimpleGroup_QP45
   exact Subgroup.Normal.eq_bot_or_eq_top (actQ (z := z) D).ker
 
 theorem actQ_eq_one (h : Tim79a.ParrottHyp z) :
@@ -64,7 +60,7 @@ theorem actQ_eq_one (h : Tim79a.ParrottHyp z) :
     have : Finite (MulAut ↥(centerIn (J z))) := inferInstance
     have hle : Nat.card QP45.originalSubgroup ≤ Nat.card (MulAut ↥(centerIn (J z))) :=
       Nat.card_le_card_of_injective (actQ (z := z) D) hinj
-    rw [card_QP45, card_mulAut_centerIn_J (z := z) h] at hle
+    rw [OddStandard.SmallF3.Omega.card_QP45, card_mulAut_centerIn_J (z := z) h] at hle
     omega
   · apply MonoidHom.ext
     intro a
@@ -127,11 +123,20 @@ theorem centerIn_le_centralizer_of_conjZ_eq_one {x : ↥(H z)}
     (y : G) * (x : G) = ((x : G) * (y : G) * (x : G)⁻¹) * (x : G) := by rw [hcoe]
     _ = (x : G) * (y : G) := by group
 
-omit hN [Finite G] in
-theorem card_center_subgroupOf_J (h : Tim79a.ParrottHyp z) :
-    Nat.card ↥(Subgroup.center (J z)) = 4 := by
-  rw [← QuotientV.centerIn_subgroupOf_eq_center]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    (inf_le_left : centerIn (J z) ≤ J z)).toEquiv).trans (card_centerIn_J h)
+end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+variable {G : Type} [Group G] [Finite G] {z : G} [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
+
+public theorem conjZ_sigma2_of_qH (h : Tim79a.ParrottHyp z) {σ₂ : H z}
+    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
+    conjZ z σ₂ = 1 :=
+  conjZ_eq_one_of_mem_Q (z := z) D h σ₂
+    (Subgroup.mem_subgroupOf.mpr (by rw [hq₂]; exact sigma2_mem_Q))
 
 end CFSG.RankThree.GF2n.Parrott

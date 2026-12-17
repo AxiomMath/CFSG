@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res7ProofQuot
 import CFSG.Quasithin.Vol2.F134LieD4
 import CFSG.RankThree.PartTwo.Sec18.Item186a
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res7ProofTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -78,7 +81,7 @@ theorem census1915_of_item4_29
       rw [Subgroup.mem_comap, h1]
       exact Subgroup.one_mem _
     rw [hcomap] at h2
-    exact (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h2
+    exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h2
   have hcent := zpowers_eq_aOne_inf_centralizer hAp hAK hLK hLc hcA hAL hO hsec
   have eL : L ⧸ CFSG.pCore 2 L ≃* KK ⧸ CFSG.pCore 2 KK := (quotientPCoreEquiv ψ hψs hJq hLs).trans
     (QuotientGroup.congr (CFSG.pCore 2 J) (CFSG.pCore 2 KK) e₁.symm
@@ -86,7 +89,7 @@ theorem census1915_of_item4_29
   rcases h429 (QuotX K A) hX hθX hEF (aOne K A) hA₁ _ hc₁A hc₁1 (lOne K A) hL₁ KK
       ⟨hKKq, hKKsn⟩ _ rfl (by
         rcases htype with ⟨p, e, hp, he, hiso⟩ | ⟨⟨φ⟩⟩
-        · exact Or.inl ⟨p, e, hp, he, isoLThreePi_of_mulEquiv eL hiso⟩
+        · exact Or.inl ⟨p, e, hp, he, Sec15.isoLThreePi_of_mulEquiv' eL hiso⟩
         · exact Or.inr (Or.inr (Or.inl ⟨eL.symm.trans φ⟩)))
       (by rw [hKKJ]; exact hcent) with
     h1 | ⟨⟨eA7⟩, -⟩ | ⟨n, hn, hKKiso, hL₁iso, hind⟩ | ⟨n, hn, hKKiso, hM, hind⟩
@@ -118,28 +121,28 @@ theorem census1915_of_item4_29
     omega
   ·
     have hKKs := isSimpleGroup_of_type1915 hKKq.1 (Or.inl ⟨2, n, inferInstance, hn, hKKiso⟩)
-    have hbot := pCore_eq_bot_of_isSimpleGroup (exists_ne_comm_of_isQuasisimple hKKq)
+    have hbot := Quasithin.J4Fam.pCore_eq_bot_of_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKKq)
     have eKK0 := (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
     have hθeq := theta_eq_pCore_of_isLThreePi hKq
-      ⟨2, 3 * n, inferInstance, by omega, isoLThreePi_of_mulEquiv Φ₀.symm hL₁iso⟩
+      ⟨2, 3 * n, inferInstance, by omega, Sec15.isoLThreePi_of_mulEquiv' Φ₀.symm hL₁iso⟩
     have eK := (QuotientGroup.quotientMulEquivOfEq hθeq.symm).trans Φ₀
-    exact Or.inl ⟨2, n, inferInstance, hn, isoLThreePi_of_mulEquiv (eL.trans eKK0).symm hKKiso,
-      isoLThreePi_of_mulEquiv eK.symm hL₁iso, inducesStdKind_of_lOne hAK hΦ₀ hcA hind⟩
+    exact Or.inl ⟨2, n, inferInstance, hn, Sec15.isoLThreePi_of_mulEquiv' (eL.trans eKK0).symm hKKiso,
+      Sec15.isoLThreePi_of_mulEquiv' eK.symm hL₁iso, inducesStdKind_of_lOne hAK hΦ₀ hcA hind⟩
   ·
     have hKKs := isSimpleGroup_of_type1915 hKKq.1 (Or.inl ⟨2, n, inferInstance, hn, hKKiso⟩)
-    have hbot := pCore_eq_bot_of_isSimpleGroup (exists_ne_comm_of_isQuasisimple hKKq)
+    have hbot := Quasithin.J4Fam.pCore_eq_bot_of_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKKq)
     have eKK0 := (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
     obtain ⟨-, F, _, _, σ, hF, hσ, ⟨eF⟩⟩ :=
-      CFSG.Quasithin.F134.LieD4.exists_mulEquiv_graphFixedRootGroup hM
+      QuasithinUnique.Setup.X6.exists_mulEquiv_triality_model hM
     have hZ1 : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-      center_eq_bot_of_mulEquiv (Φ₀.trans eF)
+      GorensteinWalter.center_eq_bot_of_mulEquiv (Φ₀.trans eF)
         (CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot (σ := σ.toRingHom)
           σ.surjective)
     have hMK := CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv Φ₀ hM
     have hθeq := theta_eq_pCore_of_exceptional hExc hKq hZ1 (by decide) hMK
     have eK := (QuotientGroup.quotientMulEquivOfEq hθeq.symm).trans Φ₀
     exact Or.inr ⟨n, hn, F, inferInstance, inferInstance, hF, σ, hσ, ⟨Φ₀.trans eF⟩,
-      isoLThreePi_of_mulEquiv (eL.trans eKK0).symm hKKiso,
+      Sec15.isoLThreePi_of_mulEquiv' (eL.trans eKK0).symm hKKiso,
       CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv eK hM,
       KFacts.InducesStdKind.inducesOuterTheta K (inducesStdKind_of_lOne hAK hΦ₀ hcA hind)
         (by decide)⟩

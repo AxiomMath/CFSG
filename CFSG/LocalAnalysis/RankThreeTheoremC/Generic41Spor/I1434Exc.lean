@@ -8,6 +8,11 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
 public import CFSG.LieType.SeitzGeneration.ExcPlaneSzTits
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 public import CFSG.RankThree.Chevalley.ExceptionalModelOrderThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE6Six
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE7Four
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_6
 
 public section
 
@@ -61,24 +66,6 @@ theorem pRank_ne_three_of_rankNotThree {X : Type} [Group X] [Finite X] (h : Rank
       (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hc])
     omega
 
-theorem orderOf_five_cases {q : ℕ} (hq : ¬ 5 ∣ q) :
-    orderOf (q : ZMod 5) = 1 ∨ orderOf (q : ZMod 5) = 2 ∨ orderOf (q : ZMod 5) = 4 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hq0 : (q : ZMod 5) ≠ 0 := fun h => hq ((ZMod.natCast_eq_zero_iff q 5).1 h)
-  have h4 : orderOf (q : ZMod 5) ∣ 4 := ZMod.orderOf_dvd_card_sub_one hq0
-  obtain ⟨e, he⟩ : ∃ e, orderOf (q : ZMod 5) = e := ⟨_, rfl⟩
-  rw [he] at h4 ⊢
-  have hle : e ≤ 4 := Nat.le_of_dvd (by norm_num) h4
-  interval_cases e
-  all_goals first
-    | exact absurd h4 (by decide)
-    | exact Or.inl rfl
-    | exact Or.inr (Or.inl rfl)
-    | exact Or.inr (Or.inr rfl)
-
-theorem not_five_dvd_pow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ5 : ℓ ≠ 5) : ¬ 5 ∣ ℓ ^ f := fun h =>
-  hℓ5 ((Nat.prime_dvd_prime_iff_eq Nat.prime_five hℓ).1 (Nat.prime_five.dvd_of_dvd_pow h)).symm
-
 theorem not_five_dvd_CFSG.Open.ordG2_three_pow {f : ℕ} (hf : Odd f) : ¬ 5 ∣ CFSG.Open.ordG2 (3 ^ f) := by
   obtain ⟨a, rfl⟩ := hf
   have h2 : (3 ^ (2 * a + 1)) ^ 2 % 5 = 4 := by
@@ -104,10 +91,6 @@ theorem not_five_dvd_CFSG.Open.ordG2_three_pow {f : ℕ} (hf : Odd f) : ¬ 5 ∣
   rw [Nat.mul_mod, Nat.mul_mod (q ^ 6), h6, e1, e2] at h0
   norm_num at h0
 
-theorem not_five_cube_dvd_CFSG.Open.ordF4_two : ¬ 5 ^ 3 ∣ CFSG.Open.ordF4 2 := by
-  unfold CFSG.Open.ordF4
-  norm_num
-
 theorem card_derivedCentralQuotient_dvd {M : Type} [Group M] {H A : Subgroup M} (hHA : H ≤ A) :
     Nat.card (DerivedCentralQuotient H) ∣ Nat.card A := by
   have h1 : Nat.card (DerivedCentralQuotient H) ∣ Nat.card ↥⁅H, H⁆ :=
@@ -119,15 +102,6 @@ theorem card_derivedCentralQuotient_dvd {M : Type} [Group M] {H A : Subgroup M} 
 section Families
 
 
-
-theorem exists_mulEquiv_adjointGroup {X : Type} [Group X] {τ : Tag} {q : ℕ}
-    (h : UntwistedChevalleyModel X τ q) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q ∧
-      Nonempty (X ≃* ↥(adjointGroup τ F)) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  have hZ : Subgroup.center ↥(adjointGroup τ F) = ⊥ := center_adjointGroup_eq_bot
-  exact ⟨F, inferInstance, inferInstance, hF,
-    ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)⟩⟩
 
 theorem rankNotThree_G2 (F : Type) [Field F] [Finite F] (hF : ¬ 5 ∣ Nat.card F) :
     RankNotThree ↥(adjointGroup .G2 F) :=

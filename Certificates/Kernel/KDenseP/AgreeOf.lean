@@ -13,9 +13,6 @@ namespace CertificateChecks.KernelKDenseP
 open CFSG.Monster CFSG.Monster.AxisCount CFSG.YGroups.Y443 CFSG.YGroups.Y443Native
   CFSG.AGLEmbedding.Norton.MON5_7
 
-theorem size_scale (f : ℕ) (A : Array ℤ) : (Native.scale f A).size = A.size := by
-  simp [Native.scale]
-
 theorem size_reduceN : ∀ (n : ℕ) (v : Native.DVec), (Native.reduceN n v).D.size = v.D.size
   | 0, v => rfl
   | n + 1, v => by
@@ -26,46 +23,6 @@ theorem size_reduceN : ∀ (n : ℕ) (v : Native.DVec), (Native.reduceN n v).D.s
     · rfl
 
 theorem size_reduce (v : Native.DVec) : v.reduce.D.size = v.D.size := size_reduceN _ _
-
-theorem size_scatterAt (off n : ℕ) (T : ℕ → List (ℕ × ℤ)) (D : Array ℤ) :
-    (Native.scatterAt off n T D).size = n := by
-  unfold Native.scatterAt
-  have inner : ∀ (L : List (ℕ × ℤ)) (x : ℤ) (out : Array ℤ),
-      (L.foldl (fun out' t => if t.1 < n then out'.modify t.1 (fun y => y + t.2 * x) else out')
-        out).size = out.size := by
-    intro L x
-    induction L with
-    | nil => intro out; rfl
-    | cons t L ih =>
-      intro out
-      rw [List.foldl_cons, ih]
-      split <;> simp
-  have outer : ∀ (L : List ℕ) (out : Array ℤ), (L.foldl (fun out p =>
-      let x := D[off + p]!
-      if x == 0 then out
-      else (T p).foldl
-        (fun out' t => if t.1 < n then out'.modify t.1 (fun y => y + t.2 * x) else out') out)
-      out).size = out.size := by
-    intro L
-    induction L with
-    | nil => intro out; rfl
-    | cons p L ih =>
-      intro out
-      rw [List.foldl_cons, ih]
-      dsimp only
-      split
-      · rfl
-      · exact inner _ _ _
-  rw [outer]
-  simp
-
-theorem size_applyGen (c : Native.Ctx) (g : Native.Gen) (v : Native.DVec) :
-    (Native.applyGen c g v).D.size = 196884 := by
-  cases g with
-  | tau => simp only [Native.applyGen, Native.applyTau, size_scatterAt]
-  | _ =>
-    simp only [Native.applyGen, Native.applyGD, Array.size_append, size_scale, size_scatterAt,
-      Native.latA, Array.size_ofFn]
 
 theorem size_evalWordC (c : Native.Ctx) :
     ∀ (w : List Native.Gen) (v : Native.DVec), v.D.size = 196884 →
@@ -85,9 +42,9 @@ theorem eqv_of_interp_eq {u v : Native.DVec}
   unfold Native.DVec.eqv
   rw [beq_iff_eq]
   apply Array.ext
-  · rw [size_scale, size_scale, hu, hv]
+  · rw [CFSG.Monster.AxisCount.Native.scale_size, CFSG.Monster.AxisCount.Native.scale_size, hu, hv]
   · intro k h1' h2
-    have h1 : k < 196884 := by rw [size_scale, hu] at h1'; exact h1'
+    have h1 : k < 196884 := by rw [CFSG.Monster.AxisCount.Native.scale_size, hu] at h1'; exact h1'
     have hc := cf_eq_of_interp_eq h h1
     unfold cf at hc
     have g1 : (Native.scale (max u.e v.e - u.e) u.D)[k] =

@@ -75,12 +75,12 @@ theorem exists_mem_normalizer_of_lt_pGroup {p : ℕ} [Fact p.Prime] {P V : Subgr
   set VP : Subgroup P := V.subgroupOf P with hVP
   have hne : VP < ⊤ := by
     refine lt_of_le_of_ne le_top fun h => ?_
-    obtain ⟨x, hxP, hxV⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxP, hxV⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hx : (⟨x, hxP⟩ : P) ∈ VP := h ▸ Subgroup.mem_top _
     exact hxV (Subgroup.mem_subgroupOf.mp hx)
   have : Group.IsNilpotent P := hP.isNilpotent
   have hlt' := Group.normalizerCondition_of_isNilpotent (G := P) VP hne
-  obtain ⟨y, hyN, hyV⟩ := _root_.IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨y, hyN, hyV⟩ := _root_.exists_mem_notMem_of_lt hlt'
   refine ⟨y, y.2, fun h => hyV (Subgroup.mem_subgroupOf.mpr h), ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro v

@@ -58,7 +58,7 @@ omit [Finite V] in
 theorem card_fixV_conjBack (c : V ≃* Vec) (f : MulAut Vec) :
     Nat.card ↥(fixV (Subgroup.zpowers (conjBack c f))) = Nat.card {m : Vec // f m = m} := by
   refine Nat.card_congr (Equiv.subtypeEquiv c.toEquiv fun v => ?_)
-  rw [mem_fixV_zpowers_iff]
+  rw [mem_fixV_zpowers_iff_apply]
   constructor
   · intro h
     have := conjBack_apply c f v
@@ -88,11 +88,11 @@ theorem even_rk_comm_of_card (hexp : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V =
   rw [rk_V_eq_four hcard] at hsum
   rw [Nat.even_iff]
   rcases h with h | h | h
-  · have := S152O.rk_eq_of_card_eq hexp (n := 0) (by simpa using h)
+  · have := T1531O4.rk_eq_of_card hexp (n := 0) (by simpa using h)
     omega
-  · have := S152O.rk_eq_of_card_eq hexp (n := 2) (by simpa using h)
+  · have := T1531O4.rk_eq_of_card hexp (n := 2) (by simpa using h)
     omega
-  · have := S152O.rk_eq_of_card_eq hexp (n := 4) (by simpa using h)
+  · have := T1531O4.rk_eq_of_card hexp (n := 4) (by simpa using h)
     omega
 
 theorem not_even_rk_comm_of_card (hexp : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V = 16)
@@ -101,7 +101,7 @@ theorem not_even_rk_comm_of_card (hexp : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card
   have hsum := rk_commV_add_rk_fixV g
   rw [rk_V_eq_four hcard] at hsum
   rw [Nat.even_iff]
-  have := S152O.rk_eq_of_card_eq hexp (n := 3) (by simpa using h)
+  have := T1531O4.rk_eq_of_card hexp (n := 3) (by simpa using h)
   omega
 
 theorem om4_model {X : Subgroup (MulAut V)} (hX : IsOmegaFourPlus X) :

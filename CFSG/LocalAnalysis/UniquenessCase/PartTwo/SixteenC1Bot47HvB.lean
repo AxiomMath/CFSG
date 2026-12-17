@@ -32,9 +32,9 @@ theorem s16c1_hyp1643_conj_uOne (D : Data G) {V : Subgroup G} (hV : IsElemAbelia
   have hcard := E3.card_eq_two_pow_mul (V := conjSubgroup V h)
     (U := conjSubgroup (uOne V z) h) hpg hA_le
   have hcardV : Nat.card ↥(conjSubgroup V h) = 64 := by
-    rw [E3.card_conjSubgroup, hV64]
+    rw [S153E.card_conjSubgroup153, hV64]
   have hcardU : Nat.card ↥(conjSubgroup (uOne V z) h) = 32 := by
-    rw [E3.card_conjSubgroup, hU32]
+    rw [S153E.card_conjSubgroup153, hU32]
   have hm : E3.mQuot (conjSubgroup V h) (conjSubgroup (uOne V z) h) = 1 := by
     have h32 : 2 ^ E3.mQuot (conjSubgroup V h) (conjSubgroup (uOne V z) h) * 32 =
         2 * 32 := by

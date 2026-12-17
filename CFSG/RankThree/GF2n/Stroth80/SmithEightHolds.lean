@@ -62,8 +62,8 @@ theorem conjPhi_isometry {K : Type} [Field K]
   have hiso : ∀ v : Fin 4 ⊕ Fin 4 → K,
       quadPlus 4 K (A.val *ᵥ v) = quadPlus 4 K v := by
     intro v
-    have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-      (f := StatedQuadPlus 4 K) A.2 v
+    have h := LieType.Steinberg.preserves_of_mem_statedOmega
+      (Q₀ := StatedQuadPlus 4 K) A.2 v
     simpa only [CFSG.LieType.Universal.Spin.coe_quadPlus] using h
   have h2 : coordinateQuadPlus 4 K x =
       quadPlus 4 K ((reindexVectorEquiv (plusIndexEquiv 4)).symm x) := by

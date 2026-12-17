@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.L32A712
 public import CFSG.Quasithin.H13.L32A714b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -48,20 +52,6 @@ section Coprime
 
 variable {G : Type} [Group G]
 
-theorem exists_pow_mul_eq {N : Subgroup G} {a δ : G} (ha : a ∈ Subgroup.normalizer (N : Set G))
-    (hδ : δ ∈ N) (n : ℕ) : ∃ ν ∈ N, (a * δ) ^ n = a ^ n * ν := by
-  induction n with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨ν, hν, e⟩ := ih
-    refine ⟨a⁻¹ * ν * a * δ, ?_, ?_⟩
-    · have h1 : a⁻¹ * ν * a ∈ N := by
-        have := (Subgroup.mem_normalizer_iff.mp (inv_mem ha) ν).mp hν
-        simpa using this
-      exact N.mul_mem h1 hδ
-    · rw [pow_succ, e, pow_succ]
-      group
-
 theorem mem_of_pow_odd_mem {N : Subgroup G} {a : G} {m : ℕ} (hm : Odd m) (ham : a ^ m ∈ N)
     {e : ℕ} (hae : a ^ 2 ^ e ∈ N) : a ∈ N := by
   rcases Nat.eq_zero_or_pos e with rfl | he
@@ -101,7 +91,7 @@ theorem conj_mem_of_odd {N A₀ A : Subgroup G} {h : G} {m : ℕ} (hm : Odd m) (
     | zero => exact ⟨1, N.one_mem, by simp⟩
     | succ n ih =>
       obtain ⟨ν, hν, e⟩ := ih
-      obtain ⟨ν', hν', e'⟩ := exists_pow_mul_eq haN hδ n
+      obtain ⟨ν', hν', e'⟩ := exists_pow_mul_eq_pow_mul haN hδ n
       have hhν : h * ν * h⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp hhN ν).mp hν
       refine ⟨ν' * (h * ν * h⁻¹), N.mul_mem hν' hhν, ?_⟩
       calc h ^ (n + 1) * x * (h ^ (n + 1))⁻¹ = h * (h ^ n * x * (h ^ n)⁻¹) * h⁻¹ := by
@@ -211,21 +201,13 @@ theorem sup_frattiniOf_lt {Y N : Subgroup G} (hNY : N < Y) : N ⊔ frattiniOf Y 
       rw [he]
       exact Subgroup.subgroupOf_self Y
     rw [Subgroup.subgroupOf_sup hNY.le (show frattiniOf Y ≤ Y from Subgroup.map_subtype_le _)] at h2
-    have h3 : (frattiniOf Y).subgroupOf Y = frattini ↥Y := map_subtype_subgroupOf' (frattini ↥Y)
+    have h3 : (frattiniOf Y).subgroupOf Y = frattini ↥Y := map_subtype_subgroupOf_eq (frattini ↥Y)
     rwa [h3] at h2
   have h4 := frattini_nongenerating h1
   apply hNY.ne
   refine le_antisymm hNY.le fun y hy => ?_
   have : (⟨y, hy⟩ : ↥Y) ∈ N.subgroupOf Y := h4 ▸ Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.mp this
-
-omit [Finite G] in
-theorem mem_normalizer_sup_of {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← conjSub_eq_self_iff, Quasithin.conjSub, Subgroup.map_sup]
-  change Quasithin.conjSub g A ⊔ Quasithin.conjSub g B = _
-  rw [conjSub_eq_self_iff.mpr hA, conjSub_eq_self_iff.mpr hB]
 
 theorem exists_chief {H U Y : Subgroup G} (hUY : U < Y) (hY2 : IsPGroup 2 ↥Y)
     (hHY : H ≤ Subgroup.normalizer (Y : Set G)) (hHU : H ≤ Subgroup.normalizer (U : Set G)) :
@@ -236,7 +218,7 @@ theorem exists_chief {H U Y : Subgroup G} (hUY : U < Y) (hY2 : IsPGroup 2 ↥Y)
       IsElemSection Y Z := by
     refine ⟨U ⊔ frattiniOf Y, le_sup_left, sup_frattiniOf_lt hUY, fun g hg => ?_,
       isElemSection_frattiniOf hY2 hUY.le⟩
-    exact mem_normalizer_sup_of (hHU hg) (le_normalizer_frattiniOf hHY hg)
+    exact mem_normalizer_sup_of_mem (hHU hg) (le_normalizer_frattiniOf hHY hg)
   obtain ⟨Y₀, ⟨hUY₀, hY₀Y, hHY₀, hsec⟩, hmax⟩ := exists_maximal_subgroup hne
   refine ⟨Y₀, hUY₀, hY₀Y, hHY₀, hsec, fun X hY₀X hXY hHX => ?_⟩
   by_cases hXe : X = Y
@@ -270,7 +252,7 @@ theorem fix_of_comm_inv (hW2 : ∀ w : W, w * w = 1) {g z T : MulAut W} (hgz : g
     have h1 := eTz (z (z w))
     rw [ez3] at h1
     rw [h1, ez3]
-  have egz : ∀ w, g (z w) = z (g w) := fun w => comm_apply hgz w
+  have egz : ∀ w, g (z w) = z (g w) := fun w => CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hgz w
   have eTg : ∀ u, g u = u → g (T u) = T u := fun u hu => by
     have h1 := DFunLike.congr_fun hTg u
     rw [MulAut.mul_apply, MulAut.mul_apply] at h1
@@ -345,7 +327,7 @@ theorem eq_one_of_lines (hW2 : ∀ w : W, w * w = 1) {A B : MulAut W} (hA3 : A ^
       one_pow, one_mul]
   have eA3 := cube A hA3
   have eB3 := cube B hB3
-  have eAB : ∀ v, A (B v) = B (A v) := fun v => comm_apply hAB v
+  have eAB : ∀ v, A (B v) = B (A v) := fun v => CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm hAB v
   have hfixN : ∀ g : MulAut W, g ^ 3 = 1 → ∀ v, g (v * g v * g (g v)) = v * g v * g (g v) := by
     intro g hg v
     rw [map_mul, map_mul, cube g hg]

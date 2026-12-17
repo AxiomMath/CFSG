@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -86,7 +87,7 @@ theorem commute_gmsV {x : G} (hA : ∀ a ∈ gmsA L T, x * a = a * x)
     (hT : ∀ t ∈ T ⊓ centralizer (L : Set G), x * t = t * x) :
     ∀ v ∈ gmsV L T, x * v = v * x := by
   intro v hv
-  obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer gmsA_le_normalizer hv
+  obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup gmsA_le_normalizer hv
   rw [← mul_assoc, hA a ha, mul_assoc, hT t ht, mul_assoc]
 
 omit [Finite G] in
@@ -135,7 +136,7 @@ theorem conj_mem_gmsTrans (h313 : Lemma313 L T q) {g : G} (hg : g ∈ normalizer
 omit [Finite G] in
 theorem IsTorus.mem_gmsN₁ {y : G} (hy : IsTorus L T y) : y ∈ gmsN₁ L T := by
   refine ⟨hy.mem_normalizer, hy.mem_normalizer_gmsA, fun v hv => ?_⟩
-  obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer gmsA_le_normalizer hv
+  obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup gmsA_le_normalizer hv
   have hyt : y * t = t * y := hy.commute ht
   have : y * (a * t) * y⁻¹ * (a * t)⁻¹ = y * a * y⁻¹ * a⁻¹ := by
     calc y * (a * t) * y⁻¹ * (a * t)⁻¹ = y * a * (y⁻¹ * (y * t) * y⁻¹ * t⁻¹) * a⁻¹ := by group

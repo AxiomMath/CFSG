@@ -14,10 +14,6 @@ theorem orbit6_cases : ∀ O : Finset (Fin 7), 6 ∈ O → O.card ∣ 72 →
     taList.all (fun t => decide (∀ i ∈ O, t i ∈ O)) = true → O = {6} ∨ O = d3 := by
   decide +kernel
 
-theorem card_filter_six : (Finset.univ.filter fun σ : Perm (Fin 7) =>
-    sign σ = 1 ∧ σ 6 = 6).card = 360 :=
-  CFSG.Quasithin.H13.A7SignCountK.card_sign_fix6
-
 @[expose] noncomputable def liftSix : Perm (Fin 6) →* Perm (Fin 7) :=
   Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin 6 ↪ Fin 7)
 
@@ -53,7 +49,7 @@ theorem exists_liftSix {n : Perm (Fin 7)} (hn : sign n = 1) (h6 : n 6 = 6) :
   have hinj : Function.Injective f := fun a b hab =>
     Subtype.ext (liftSix_injective (congrArg Subtype.val hab))
   have hcard : Nat.card ↥F ≤ Nat.card Alt6.A6 := by
-    rw [Alt6.card_A6, Nat.card_eq_fintype_card, Fintype.card_coe, card_filter_six]
+    rw [Alt6.card_A6, Nat.card_eq_fintype_card, Fintype.card_coe, CFSG.Quasithin.H13.A7SignCountK.card_sign_fix6]
   obtain ⟨σ, hσ⟩ := (hinj.bijective_of_nat_card_le hcard).2
     ⟨n, by rw [hF, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hn, h6⟩⟩
   exact ⟨σ, congrArg Subtype.val hσ⟩

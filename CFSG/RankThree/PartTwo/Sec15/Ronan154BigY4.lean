@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofRead
 import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofCases
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -45,7 +46,7 @@ theorem eight_dvd_card_of_types136 {X : Type} [Group X]
     exact RonanStep131b.L227.eight_dvd_card_J2
   · exact eight_dvd_card_of_isoLThreePi he hiso
   · rw [Nat.card_congr φ.toEquiv]
-    exact RonanStep131b.L227.eight_dvd_card_alternating_seven
+    exact eight_dvd_card_alternating_seven
   · rw [Nat.card_congr φ.toEquiv]
     exact RonanStep131b.L227.eight_dvd_card_M22
   · rw [Nat.card_congr φ.toEquiv]
@@ -61,10 +62,10 @@ theorem eight_dvd_card_img148 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
   · rw [Nat.card_congr φ.toEquiv]
     exact eight_dvd_card_of_types136 (h.chosen136.2 e he Le hLe).1
   · rw [Nat.card_congr φ.toEquiv]
-    exact RonanStep131b.L227.eight_dvd_card_alternating_seven
+    exact eight_dvd_card_alternating_seven
   · exact eight_dvd_card_of_isLThreeEpsAt hf hL3
   · rw [Nat.card_congr φ.toEquiv]
-    exact RonanStep131b.L227.eight_dvd_card_alternating_seven
+    exact eight_dvd_card_alternating_seven
   · rw [Nat.card_congr φ.toEquiv]
     exact RonanStep131b.L227.eight_dvd_card_projSL_three _
 

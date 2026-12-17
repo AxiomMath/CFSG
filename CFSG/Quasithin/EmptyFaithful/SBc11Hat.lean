@@ -42,7 +42,7 @@ theorem not_isHatA6Block (c : Ctx15331 T Mc M V₁ V₂ Yp I L t)
     centralizer_le_centralizer_blockU hshort hperf hUIc hUI2 hLN hUIL hnt ⟨l.2, hlc⟩
   have hlq : (l : G) ∈ pCoreOf 2 L := hcentr ▸ (⟨l.2, hlb⟩ : (l : G) ∈ L ⊓ Subgroup.centralizer (blockU L : Set G))
   have hl1 : (QuotientGroup.mk l : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 :=
-    (QuotientGroup.eq_one_iff l).2 ((CFSG.QuasithinUnique.AppC.mem_pCore_iff_mem_blockQ l).2 hlq)
+    (QuotientGroup.eq_one_iff l).2 ((ModA5.mem_pCore_iff_mem_blockQ' l).2 hlq)
   exact hz1 (Subtype.ext hl1)
 
 end Ctx

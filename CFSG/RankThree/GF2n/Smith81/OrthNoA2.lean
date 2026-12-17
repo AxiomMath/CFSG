@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Smith81.OrthTensorModel
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Stmt
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -94,20 +95,6 @@ theorem orthE2_card_sl_two {K : Type} [Field K] [Finite K] {q : ℕ} (hq : 1 ≤
   have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
   push_cast [Nat.cast_sub h2]; ring
 
-theorem orthE2_charP_two {K : Type} [Field K] [Finite K] {f : ℕ} (h : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 ^ f := by rw [← Nat.card_eq_fintype_card, h]
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 2 ^ f := by
-    rw [← hcard, hn]
-    exact dvd_pow_self _ (PNat.ne_zero n)
-  have hpar : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  have hc := ringChar.charP K
-  rw [hpar] at hc
-  exact hc
-
 theorem orthE2_card_omega_plus_two {K : Type} [Field K] [Finite K] [CharP K 2]
     (h4 : 4 ≤ Nat.card K) :
     (Nat.card ↥(StatedOmega (StatedQuadPlus 2 K)) : ℤ) =
@@ -148,7 +135,7 @@ theorem orthE2_exists_omega_plus {K : Type} [Field K] [Finite K] [CharP K 2] {m 
         intro i hi
         have := (Finset.mem_Icc.mp hi).1
         exact orthE2_isCoprime_pow_sub_one _ (by omega)
-    · rw [card_statedOmega_plus_eq hm3]
+    · rw [Stroth80.endgJ_card_plus hm3]
       ring
 
 theorem orthE2_exists_omega_minus {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
@@ -257,7 +244,7 @@ theorem noA2All_of_caseE2 [Finite G] {M Q Z B : Subgroup G}
     · obtain ⟨hNS, A, B', instA, instB, hA, hB, ⟨eAB⟩⟩ := hP
       obtain ⟨K₁, fK₁, finK₁, hK₁, ⟨eA⟩⟩ := hA
       obtain ⟨K₂, fK₂, finK₂, hK₂, ⟨eB⟩⟩ := hB
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       have hAc : (Nat.card A : ℤ) = (Nat.card Z : ℤ) * ((Nat.card Z : ℤ) ^ 2 - 1) := by
         rw [Nat.card_congr eA.toEquiv]
         exact orthE2_card_sl_two hq1 hK₁
@@ -277,7 +264,7 @@ theorem noA2All_of_caseE2 [Finite G] {M Q Z B : Subgroup G}
     · obtain ⟨hNS, A, B', instA, instB, hA, hB, ⟨eAB⟩⟩ := hP
       obtain ⟨K₁, fK₁, finK₁, hK₁, ⟨eA⟩⟩ := hA
       obtain ⟨K₂, fK₂, finK₂, hK₂, b, c, hirr, ⟨eB⟩⟩ := hB
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       have hAc : (Nat.card A : ℤ) = (Nat.card Z : ℤ) * ((Nat.card Z : ℤ) ^ 2 - 1) := by
         rw [Nat.card_congr eA.toEquiv]
         exact orthE2_card_sl_two hq1 hK₁
@@ -313,7 +300,7 @@ theorem noA2All_of_caseE2 [Finite G] {M Q Z B : Subgroup G}
     · obtain ⟨hNS, A, B', instA, instB, hA, hB, ⟨eAB⟩⟩ := hP
       obtain ⟨K₁, fK₁, finK₁, hK₁, ⟨eA⟩⟩ := hA
       obtain ⟨K₂, fK₂, finK₂, hK₂, ⟨eB⟩⟩ := hB
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       have hsl : Nat.card (StatedSL (2 * m) K) = Nat.card A * Nat.card B' := by
         rw [← hquot, Nat.card_congr eAB.toEquiv, Nat.card_prod]
       obtain ⟨T₂, hT₂, hBeq⟩ :=
@@ -328,7 +315,7 @@ theorem noA2All_of_caseE2 [Finite G] {M Q Z B : Subgroup G}
     · obtain ⟨hNS, A, B', instA, instB, hA, hB, ⟨eAB⟩⟩ := hP
       obtain ⟨K₁, fK₁, finK₁, hK₁, ⟨eA⟩⟩ := hA
       obtain ⟨K₂, fK₂, finK₂, hK₂, b, c, hirr, ⟨eB⟩⟩ := hB
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       have hsl : Nat.card (StatedSL (2 * m) K) = Nat.card A * Nat.card B' := by
         rw [← hquot, Nat.card_congr eAB.toEquiv, Nat.card_prod]
       obtain ⟨T₂, hT₂, hBeq⟩ := orthE2_exists_omega_minus (K := K₂) hm2 hirr

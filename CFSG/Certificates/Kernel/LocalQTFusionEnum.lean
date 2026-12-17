@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 import CFSG.Certificates.Kernel.LocalQTBaseSProved
 import all CFSG.Certificates.Kernel.LocalQTBaseProved
 public import Std.Data.HashMap.Lemmas
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 namespace CFSG.KC.LQT.FU
 
@@ -29,22 +34,22 @@ theorem can_one (hn : n ≤ 32) : Can n (P.one n) :=
 theorem mul_assoc' (hn : n ≤ 32) {a b c : Nat} (ha : Can n a) (hb : Can n b) (hc : Can n c) :
     P.mul n (P.mul n a b) c = P.mul n a (P.mul n b c) :=
   can_ext (can_mul hn (can_mul hn ha hb) hc) (can_mul hn ha (can_mul hn hb hc)) fun i hi => by
-    rw [img_mul hi, img_mul (hc.1 i hi), img_mul hi, img_mul hi]
+    rw [Syl.Pf24.img_mulS hi, Syl.Pf24.img_mulS (hc.1 i hi), Syl.Pf24.img_mulS hi, Syl.Pf24.img_mulS hi]
 
 theorem one_mul' (hn : n ≤ 32) {a : Nat} (ha : Can n a) : P.mul n (P.one n) a = a :=
   can_ext (can_mul hn (can_one hn) ha) ha fun i hi => by
-    rw [img_mul hi, img_one hn (ha.1 i hi)]
+    rw [Syl.Pf24.img_mulS hi, img_one hn (ha.1 i hi)]
 
 theorem mul_one' (hn : n ≤ 32) {a : Nat} (ha : Can n a) : P.mul n a (P.one n) = a :=
   can_ext (can_mul hn ha (can_one hn)) ha fun i hi => by
-    rw [img_mul hi, img_one hn hi]
+    rw [Syl.Pf24.img_mulS hi, img_one hn hi]
 
 noncomputable def Tab (n : Nat) (G : List (Array Nat)) (c : Nat) : List Nat :=
   (ptsOf (List.range n) G).map (P.img c)
 
 theorem tab_getD {G : List (Array Nat)} {c q : Nat} (hq : q < n) :
     (Tab n G c).getD q 0 = P.img c q := by
-  rw [Tab, getD_map_lt (by rw [ptsOf_length]; omega), ptsOf_getD hq]
+  rw [Tab, Pf.getD_map_lt (by rw [ptsOf_length]; omega), ptsOf_getD hq]
 
 theorem tab_val {G : List (Array Nat)} (hG : ∀ s ∈ G, ∀ q < n, img s q < n) {c : Nat}
     (hc : Can n c) : Val n (n + n * G.length) (Tab n G c) := by
@@ -72,7 +77,7 @@ theorem tab_apply {G : List (Array Nat)} (hG : ∀ s ∈ G, ∀ q < n, img s q <
   intro p hp
   have hp' := ptsOf_lt hG p hp
   show img s (P.img x p) = P.img (P.mul n g x) p
-  rw [img_mul hp', hg.2.2 _ (hx.1 p hp')]
+  rw [Syl.Pf24.img_mulS hp', hg.2.2 _ (hx.1 p hp')]
 
 theorem tab_one {G : List (Array Nat)} (hn : n ≤ 32) (hG : ∀ s ∈ G, ∀ q < n, img s q < n) :
     Tab n G (P.one n) = ptsOf (List.range n) G := by
@@ -106,7 +111,7 @@ theorem kidsK_cons_true {n x : Nat} {g : Nat} {G : List Nat} {k : NT → List Na
     (List.rec (motive := fun _ => Bool) false
       (fun r R' _ => CFSG.KC.Ord.andB (Nat.beq c r) (kidsK n x G k (insT t c) R' (Nat.succ s))) R)
     (kidsK n x G k t R s) (memT t c)) = _
-  rw [P.letB_eq, h]
+  rw [Misc.E6Std.letB_eq', h]
 
 theorem kidsK_cons_false {n x : Nat} {g : Nat} {G : List Nat} {k : NT → List Nat → Nat → Bool}
     {t : NT} {R : List Nat} {s : Nat} (h : memT t (P.mul n g x) = false) :
@@ -118,7 +123,7 @@ theorem kidsK_cons_false {n x : Nat} {g : Nat} {G : List Nat} {k : NT → List N
     (List.rec (motive := fun _ => Bool) false
       (fun r R' _ => CFSG.KC.Ord.andB (Nat.beq c r) (kidsK n x G k (insT t c) R' (Nat.succ s))) R)
     (kidsK n x G k t R s) (memT t c)) = _
-  rw [P.letB_eq, h]
+  rw [Misc.E6Std.letB_eq', h]
 
 theorem body_found {nb i : Nat} {T : List Nat} {acc : St} {s : Array Nat}
     (h : acc.2.2.contains (keyNat n nb (applyTab s T)) = true) : bodyB n nb i T acc s = acc := by
@@ -210,10 +215,6 @@ theorem inv_size {m : Nat} {S : St} (h : Inv n G L m S) : S.1.size = m := by
   have := h.2.1
   omega
 
-theorem mem_take_getD {j m : Nat} (hj : j < m) (hm : m ≤ L.length) : L.getD j 0 ∈ L.take m := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-  exact List.mem_iff_getElem.2 ⟨j, by simp; omega, by simp⟩
-
 theorem mem_take_idx {c m : Nat} (h : c ∈ L.take m) : ∃ j < m, L.getD j 0 = c := by
   obtain ⟨j, hj, e⟩ := List.mem_iff_getElem.1 h
   simp only [List.length_take] at hj
@@ -227,10 +228,6 @@ theorem inv_get {m : Nat} {S : St} (h : Inv n G L m S) {i : Nat} (hi : i < m) :
   rw [arr_getL, h.2.2.2.1, List.getD_eq_getElem?_getD, List.getElem?_map,
     List.getElem?_take_of_lt hi, List.getElem?_eq_getElem (by omega)]
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show i < L.length by omega)]
-
-theorem take_succ' {m : Nat} (h : m < L.length) : L.take (m + 1) = L.take m ++ [L.getD m 0] := by
-  rw [List.take_add_one, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
 
 theorem drop_cons' {m : Nat} {r : Nat} {R' : List Nat} (h : r :: R' = L.drop m) :
     m < L.length ∧ r = L.getD m 0 ∧ R' = L.drop (m + 1) := by
@@ -303,7 +300,7 @@ theorem kids_sim (hn : n ≤ 32) (hG : ∀ s ∈ G, ∀ q < n, img s q < n) {i x
       | nil => exact absurd hk (by simp)
       | cons r R' =>
         change CFSG.KC.Ord.andB (Nat.beq (P.mul n p.1 x) r) _ = true at hk
-        rw [P.andB_iff, P.beq_iff] at hk
+        rw [P.andB_iff, beq_eq_true] at hk
         obtain ⟨hcr, hk⟩ := hk
         obtain ⟨hmlt, hrL, hR'⟩ := drop_cons' hR
         have hcL : P.mul n p.1 x = L.getD m 0 := hcr.trans hrL
@@ -321,7 +318,7 @@ theorem kids_sim (hn : n ≤ 32) (hG : ∀ s ∈ G, ∀ q < n, img s q < n) {i x
         have hnew := body_new (i := i) hnc
         have hcU : applyTab p.2 S.1[i]! ∈ L.map (Tab n G) := by
           rw [hS, hap, hcL]
-          exact List.mem_map_of_mem (getD_mem hmlt)
+          exact List.mem_map_of_mem (q125m_mem_getD hmlt)
         have hB1 := body_inv' hB him hp.2 hcU
         rw [hS] at hB1
         have hI1 : Inv n G L (m + 1) (bodyB n n i T S p.2) := by
@@ -380,7 +377,7 @@ theorem outer_sim (hn : n ≤ 32) (hG : ∀ s ∈ G, ∀ q < n, img s q < n)
     exact ⟨hI, fun i' h1 h2 => by omega⟩
   | cons x Q ih =>
     intro i f t R s m S hQ hI ho hm hR hs hf hk
-    rw [outerK_cons, P.andB_iff, P.blt_iff] at hk
+    rw [outerK_cons, P.andB_iff, blt_eq_true] at hk
     obtain ⟨hs0, hk⟩ := hk
     have hiL : i < L.length := by
       by_contra hc
@@ -421,7 +418,7 @@ theorem enum_loop (hn : n ≤ 32) (hG : ∀ s ∈ G, ∀ q < n, img s q < n)
   cases L with
   | nil => exact absurd hord (by simp [bfsOrdK])
   | cons x0 R0 =>
-    rw [bfsOrdK_cons, P.andB_iff, P.beq_iff] at hord
+    rw [bfsOrdK_cons, P.andB_iff, beq_eq_true] at hord
     obtain ⟨hx0, hout⟩ := hord
     have hone := tab_one hn hG
     have hoU : ptsOf (List.range n) G ∈ (x0 :: R0).map (Tab n G) := by
@@ -478,7 +475,7 @@ theorem ord_zero {Gc : List Nat} (hord : bfsOrdK n Gc L = true) : L.getD 0 0 = P
   cases L with
   | nil => exact absurd hord (by simp [bfsOrdK])
   | cons x0 R0 =>
-    rw [bfsOrdK_cons, P.andB_iff, P.beq_iff] at hord
+    rw [bfsOrdK_cons, P.andB_iff, beq_eq_true] at hord
     exact hord.1
 
 theorem gen_idx {Gp : List (Nat × Array Nat)} {j : Nat} (hj : j < Gp.length) :

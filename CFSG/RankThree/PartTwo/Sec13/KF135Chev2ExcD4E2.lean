@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ExcD4Sing
 public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ExcD4E2QPlus
 import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityOrient
 import CFSG.Quasithin.EmptyFaithful.R3c18G
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -126,7 +127,7 @@ theorem false_of_kF135Hyp_D4_E2 {S : Type} [Group S] [Finite S] {p : ℕ}
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by have := q.exponent_pos; omega : 1 ≤ 3 * q.exponent) hK3
   set δ : K ≃+* K := φ ^ (3 * n₀) with hδdef
-  have hδ : ∀ c, δ c = c ^ 2 ^ (3 * n₀) := fun c => ringAut_pow_apply_of_frobenius hφ _ c
+  have hδ : ∀ c, δ c = c ^ 2 ^ (3 * n₀) := fun c => pow_apply_eq_pow_of_frobenius hφ _ c
   have hδord : orderOf δ = p := by
     rw [hδdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hn₀]; exact ⟨p, by ring⟩), hφord,
       hn₀, show 3 * (p * n₀) = 3 * n₀ * p by ring, Nat.mul_div_cancel_left p (by omega)]
@@ -210,7 +211,7 @@ theorem false_of_kF135Hyp_D4_E2 {S : Type} [Group S] [Finite S] {p : ℕ}
     obtain ⟨φ₀, hφ₀, -⟩ :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
         Nat.prime_two (by omega : 1 ≤ 3 * n₀) hk0
-    have hσ₁ : ∀ c, (φ₀ ^ n₀) c = c ^ 2 ^ n₀ := fun c => ringAut_pow_apply_of_frobenius hφ₀ _ c
+    have hσ₁ : ∀ c, (φ₀ ^ n₀) c = c ^ 2 ^ n₀ := fun c => pow_apply_eq_pow_of_frobenius hφ₀ _ c
     have hσ₀2 : ∀ c, fixSubfieldRestrict σ δ c = c ^ (2 ^ n₀) ^ 2 := fun c => by
       rw [hσ₀ c, ht, show n₀ * (3 * t + 2) = 3 * n₀ * t + n₀ * 2 by ring, pow_add,
         pow_mul 2 (3 * n₀) t, pow_mul c, hpow, pow_mul]

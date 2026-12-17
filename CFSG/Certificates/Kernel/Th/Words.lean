@@ -56,3 +56,10 @@ namespace CFSG.KC.Th
 end CFSG.KC.Th
 
 end
+
+namespace CFSG.KC.Th.Spec.FwdPlane
+
+public theorem _root_.CFSG.KC.Th.Spec.orB_eq_th (a b : Bool) : orB a b = (a || b) := by
+  cases a <;> rfl
+
+end CFSG.KC.Th.Spec.FwdPlane

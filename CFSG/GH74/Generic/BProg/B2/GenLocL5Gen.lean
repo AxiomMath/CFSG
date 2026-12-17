@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicIso4
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem isEA_adjoin {E : Subgroup M} (hE : CFSG.IsElementaryAbelian 2 ↥E) {u :
     congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
   have hEs : ∀ x ∈ E, x * x = 1 := fun x hx =>
     congrArg Subtype.val (WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hE (⟨x, hx⟩ : E))
-  refine WeakSigGen.isElementaryAbelian_of_forall ?_ ?_
+  refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
   · rintro a (ha | ⟨y, hy, rfl⟩) b (hb | ⟨z, hz, rfl⟩)
     · exact hEc a ha b hb
     · rw [← mul_assoc, hEc a ha z hz, mul_assoc, ← hc a ha, ← mul_assoc]
@@ -83,7 +84,7 @@ theorem Out16.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : O
     have h1 : (MulAut.congr e).toMonoidHom β' ∈
         (MulAut.conj : X →* MulAut X).range.map (MulAut.congr e).toMonoidHom :=
       Subgroup.mem_map_of_mem _ hmem
-    rw [GenLocBasic.map_congr_inn e] at h1
+    rw [map_congr_inn e] at h1
     have h2 : (MulAut.congr e).toMonoidHom β' = β := by
       ext y
       simp [β', MulAut.congr_apply]
@@ -104,7 +105,7 @@ theorem not_sectional_of_out16 {J : Type} [Group J] [Finite J] (hs : IsSimpleGro
     (hout : ¬ α.range ≤ (MulAut.conj : J →* MulAut J).range) :
     ¬ SectionalTwoRankLE ↥(innJoin α) 4 := by
   intro hsec
-  obtain ⟨u, ⟨a, rfl⟩, hu⟩ := IsConcreteLE.not_le_iff_exists.1 hout
+  obtain ⟨u, ⟨a, rfl⟩, hu⟩ := not_le_iff_exists_mem_notMem.1 hout
   have hu2 : α a * α a = 1 := by
     rw [← map_mul, WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hA a, map_one]
   obtain ⟨V, hVfix, hVea, hVcard⟩ := h (α a) hu2 hu
@@ -159,7 +160,7 @@ theorem not_sectional_of_out16 {J : Type} [Group J] [Finite J] (hs : IsSimpleGro
   have hW'card : Nat.card ↥W' = Nat.card ↥W :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWinn).toEquiv
   have hW'ea : CFSG.IsElementaryAbelian 2 ↥W' := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (G := ↥(innJoin α)) (fun x hx y hy => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (G := ↥(innJoin α)) (fun x hx y hy => ?_)
       (fun x hx => ?_)
     · apply Subtype.ext
       exact congrArg (fun z : ↥W => (z : MulAut J)) (mul_comm' (⟨x.1, hx⟩ : W) ⟨y.1, hy⟩)

@@ -6,17 +6,13 @@ public meta import CFSG.Certificates.CosetTablePresented
 public import CFSG.Certificates.SubgroupEnumeration
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 public import CFSG.Quasithin.Recognition.M12AscHModelInputs
-public import Certificates.Certificate8084
+import Certificates.Kernel.Misc.Coset.C8084
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.CosetTable
-
-theorem ascH_card_le :
-    Finite (PG 4 ascHRels) ∧ Nat.card (PG 4 ascHRels) ≤ 192 :=
-  Certificates.certificate8084
 
 @[expose] def ascHImg : Fin 4 → Equiv.Perm (Fin 12)
   | 0 => List.formPerm [0, 9, 4, 10] * List.formPerm [1, 11, 6, 8]
@@ -331,7 +327,7 @@ theorem ascHHom'_surjective : Function.Surjective ascHHom' := by
   exact ⟨g, Subtype.ext hg⟩
 
 theorem ascHHom'_bijective : Function.Bijective ascHHom' := by
-  obtain ⟨hfin, hle⟩ := ascH_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8084.card_le
   have := hfin
   exact ascHHom'_surjective.bijective_of_nat_card_le (by rw [ascHModel_card]; exact hle)
 
@@ -375,7 +371,7 @@ theorem exists_mulEquiv_ascHModel
     ∃ φ : K ≃* ascHModel, (φ a : Equiv.Perm (Fin 12)) = ascHImg 0 ∧
       (φ b : Equiv.Perm (Fin 12)) = ascHImg 1 ∧ (φ x : Equiv.Perm (Fin 12)) = ascHImg 2 ∧
       (φ u : Equiv.Perm (Fin 12)) = ascHImg 3 := by
-  obtain ⟨hfin, hle⟩ := ascH_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8084.card_le
   let ψ : PG 4 ascHRels →* K := PresentedGroup.toGroup (f := ![a, b, x, u]) (by
     intro r hr
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr

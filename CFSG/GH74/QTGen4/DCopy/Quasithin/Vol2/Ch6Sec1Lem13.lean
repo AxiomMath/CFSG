@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem13
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,7 +33,7 @@ theorem stmt6_1_13_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) (hE612 : Ch6
       unfold mQuot at hmU
       rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hmU
       exact hmU
-    have h1 := card_mul_relIndex_of_le hUV
+    have h1 := card_mul_relIndex' hUV
     rw [hj, hjn, hVcard] at h1
     exact Nat.eq_of_mul_eq_mul_right (by positivity) h1
   have hU1 : U ≠ ⊥ := by
@@ -91,7 +92,7 @@ theorem stmt6_1_13_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) (hE612 : Ch6
       rw [Set.mem_singleton_iff.mp hy]
       rw [D.conj_apply] at hfix
       have h2 := congrArg Subtype.val (D.E.injective (Multiplicative.toAdd.injective hfix))
-      rw [conjAct_apply_coe] at h2
+      rw [Ch4.G2Ru.conjAct_apply_coe] at h2
       have h3 : m * u * m⁻¹ = u := h2
       calc m * u = (m * u * m⁻¹) * m := by group
         _ = u * m := by rw [h3]

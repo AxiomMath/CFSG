@@ -154,7 +154,7 @@ theorem not_isPIsolatedOver_of_eqvGen_gomiChevFixedLink (hRad : GomiChevRadical)
     Relation.EqvGen.trans V U W (hconn V hVL hIV).symm (hconn W hWL hIW)
   have hσC : ∀ B : Subgroup G, B ∈ σ → ∃ S' : Subgroup G, IsSylowOf 2 S' K ∧ B ⊓ C ≤ S' := by
     intro B hB
-    obtain ⟨S', hS', hle⟩ := CFSG.ComponentClassification.Asc76.Sec4.exists_isSylowOf_le
+    obtain ⟨S', hS', hle⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le
       (Q := B ⊓ C) (K := K) hB.isPGroup.to_inf_left (inf_le_inf hB.le le_rfl)
     exact ⟨S', hS', hle⟩
   have hlink : ∀ A B : Subgroup G, GomiChevFixedLink L I A B → GomiApprox K C R A B := by

@@ -32,3 +32,21 @@ variable {G : Type} [Group G]
   ((M :: List.ofFn L).map fun K : Subgroup G => (K : Set G)).prod
 
 end CFSG.CGT.PushingUp
+
+end
+
+namespace CFSG.AGLEmbedding.NoXBlock
+open CFSG.CGT.PushingUp
+open CFSG.RankThree.PartOne
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_arrow_maximal {Y : Subgroup G} (hY : InOmega Y) :
+    ∃ X : Subgroup G, InOmega X ∧ ∀ Z : Subgroup G, InOmega Z → Arrow X Z → Z = X := by
+  obtain ⟨X, hX, hmax⟩ := Set.exists_max_image {X : Subgroup G | InOmega X}
+    (fun X => Nat.card X) (Set.toFinite _) ⟨Y, hY⟩
+  refine ⟨X, hX, fun Z hZ hXZ => ?_⟩
+  rcases hXZ with h | ⟨-, -, -, -, -, -, -, hle, -⟩
+  · exact h.symm
+  · exact (Subgroup.eq_of_le_of_card_ge hle (hmax Z hZ)).symm
+
+end CFSG.AGLEmbedding.NoXBlock

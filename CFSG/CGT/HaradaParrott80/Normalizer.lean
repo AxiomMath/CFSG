@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.HaradaParrott80.Setup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,55 +16,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G] {M J : Subgroup G} {m : ℕ} (S : Setting G M J m)
-
-omit [Finite G] in
-theorem conj_mem_centralizer {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
-    {c : G} (hc : c ∈ Subgroup.centralizer (H : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (H : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro y hy
-  have hg' : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := Subgroup.inv_mem _ hg
-  have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp hg' y).mp hy
-  rw [inv_inv] at hy'
-  have h := hc _ hy'
-  calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * y := by group
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (H : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨conj_mem_centralizer hg, fun hc => ?_⟩
-  have h := conj_mem_centralizer (Subgroup.inv_mem _ hg) hc
-  rwa [inv_inv, show g⁻¹ * (g * c * g⁻¹) * g = c by group] at h
-
-theorem exists_mem_normalizer_of_lt {p : ℕ} [Fact p.Prime] {H P : Subgroup G}
-    (hP : IsPGroup p P) (hHP : H < P) :
-    ∃ x ∈ P, x ∉ H ∧ x ∈ Subgroup.normalizer (H : Set G) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : H.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hHP.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ H.subgroupOf P := h ▸ Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨⟨x, hxP⟩, hxN, hxH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨x, hxP, fun hx => hxH (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have h1 := (Subgroup.mem_normalizer_iff.mp hxN ⟨h, hHP.le hh⟩).mp
-      (Subgroup.mem_subgroupOf.mpr hh)
-    exact Subgroup.mem_subgroupOf.mp h1
-  · intro hh
-    have hhP : h ∈ P := by
-      have h2 := P.mul_mem (P.mul_mem (P.inv_mem hxP) (hHP.le hh)) hxP
-      rwa [show x⁻¹ * (x * h * x⁻¹) * x = h by group] at h2
-    exact Subgroup.mem_subgroupOf.mp
-      ((Subgroup.mem_normalizer_iff.mp hxN ⟨h, hhP⟩).mpr (Subgroup.mem_subgroupOf.mpr hh))
 
 include S in
 theorem isPGroup_blockU : IsPGroup 2 (blockU J) := fun u =>
@@ -77,7 +31,7 @@ theorem vec_mem_span_iff (hZ : blockZ J = ⊥) {a : ↥(blockU J)} (u : ↥(bloc
   constructor
   · intro h
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · left
       rw [zero_smul] at hc
       exact congrArg Subtype.val ((S.vec_eq_zero_iff hZ).mp hc.symm)
@@ -230,7 +184,7 @@ theorem eq_blockU_of_le_centralizer (hH1 : H1Natural m) (hZ : blockZ J = ⊥)
     (hXC : X ≤ Subgroup.centralizer (perpSub S a : Set G)) : X = blockU J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hne
-  obtain ⟨x, hxX, hxA, hxN⟩ := exists_mem_normalizer_of_lt hX (lt_of_le_of_ne hAX (Ne.symm hne))
+  obtain ⟨x, hxX, hxA, hxN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hX (lt_of_le_of_ne hAX (Ne.symm hne))
   rw [Setting.normalizer_blockU_eq S] at hxN
   refine hxA (mem_blockU_of_centralizer_perpSub S hH1 hZ hC ha hxN fun u hu => ?_)
   rw [(Subgroup.mem_centralizer_iff.mp (hXC hxX) u hu).symm, mul_inv_cancel_right]
@@ -270,7 +224,7 @@ theorem normalizer_perpSub_le (hH1 : H1Natural m) (hZ : blockZ J = ⊥)
   have hPeq : CFSG.Open.pCoreOf 2 C' = blockU J := hP ▸ le_antisymm hPA hAP
   intro g hg
   have hgP := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 C'
-    (hC' ▸ normalizer_le_normalizer_centralizer _ hg)
+    (hC' ▸ normalizer_le_normalizer_CE _ hg)
   rw [hPeq, Setting.normalizer_blockU_eq S] at hgP
   exact hgP
 

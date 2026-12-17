@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownOmegaPlusSub
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldCentralizer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog (descentField mem_descentFie
 open CFSG.RankThree.PartOne.KCSpComm (card_descentField)
 
 namespace FieldFixOmegaPlus
-
-private theorem dvd_two_pow_div_sub_one {p n : ℕ} (hp : p.Prime) (hn : p ∣ n)
-    (h : p ∣ 2 ^ n - 1) : p ∣ 2 ^ (n / p) - 1 := by
-  have := Fact.mk hp
-  obtain ⟨m, rfl⟩ := hn
-  rw [Nat.mul_div_cancel_left m hp.pos]
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub Nat.one_le_two_pow] at h ⊢
-  have key : (2 : ZMod p) ^ (p * m) = (2 : ZMod p) ^ m := by
-    rw [mul_comm, pow_mul, ZMod.pow_card]
-  simpa only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, key] using h
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
 
@@ -60,7 +52,7 @@ theorem exists_fixGeom (hm : 4 ≤ m) {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) 
     exact ⟨e x, e y, fun h => hxy (e.injective (by rw [map_mul, map_mul, h]))⟩
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K m))) = ⊥ := by
     obtain ⟨x, y, hxy⟩ := hna
-    exact TableBOrth.center_eq_bot_of_simple hxy
+    exact center_eq_bot_of_ne hxy
   have hrange : (subfieldInj k hm1).range = ggFixSub f := by
     ext r
     rw [mem_range_subfieldInj_iff k hp hp2 hσ hσk hm3 hσf r, mem_ggFixSub]
@@ -88,7 +80,7 @@ theorem ggFieldFixKnown_omegaPlus : GGFieldFixKnown GGFieldFixOmegaPlusLabel := 
   have h3 : l ≠ 3 := by omega
   dsimp only [LargeEvenRawDatum]
   simp only [h3, ↓reduceIte]
-  exact exists_fixGeom h4 hn hp hp2 hK (dvd_two_pow_div_sub_one hp hpn hpq) hS hna hf hord
+  exact exists_fixGeom h4 hn hp hp2 hK (dvd_two_pow_div_sub_one' hp hpn hpq) hS hna hf hord
 
 end CFSG.StandardType
 

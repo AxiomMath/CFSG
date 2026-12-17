@@ -27,7 +27,7 @@ theorem rk_of_mem_Qset (hV : ∀ v : V, v ^ 2 = 1) (hrk : rk V = 4) {X D : Subgr
   rw [hrAV] at hmul
   have hmul' : 2 * rk D = rkIdx (fixV D) := by exact_mod_cast hmul
   have hDp : IsPGroup 2 D := hA2.isElemAbelian2.isPGroup
-  have hfix := rk_fixV_pos_of_isPGroup_two hV hDp (by omega)
+  have hfix := SmithD321.rk_fixV_pos hV hDp (by omega)
   have hsum := rk_add_rkIdx (fixV D)
   have hpos := hA2.rk_pos
   have hrk1 : rk D = 1 := by omega
@@ -104,7 +104,7 @@ theorem involution_mem_of_normal [Finite Γ] {M0 Mb Tb : Subgroup Γ} (hsyl : Is
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hP : IsPGroup 2 (Subgroup.zpowers u) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hu2 hu1, pow_one])
-  obtain ⟨S, hS, hPS⟩ := A4.exists_isSylowTwoOf_ge (P := Subgroup.zpowers u) (H := Mb)
+  obtain ⟨S, hS, hPS⟩ := Loc442Q.exists_sylowTwo_ge (P := Subgroup.zpowers u) (H := Mb)
     (Subgroup.zpowers_le.mpr (hM0 hu)) hP
   obtain ⟨h, hh, hconj⟩ := A4.exists_conj_of_isSylowTwoOf hS hsyl
   have hmem : h * u * h⁻¹ ∈ Tb := by
@@ -137,7 +137,7 @@ theorem comm_of_isOmegaFourPlus (hexp : ∀ w : W, w * w = 1) {X : Subgroup (Mul
     have : (2 : ℕ) ^ rk W = 2 ^ 4 := by omega
     exact Nat.pow_right_injective (le_refl 2) this
   have hPY : P ≤ orthogonalGroupOf q := fun g hg => ((hmem g).mp (hPX hg)).1
-  obtain ⟨S, hSyl, hPS⟩ := A4.exists_isSylowTwoOf_ge hPY hP
+  obtain ⟨S, hSyl, hPS⟩ := Loc442Q.exists_sylowTwo_ge hPY hP
   obtain ⟨s₁, s₂, τ, a₁, a₂, hF⟩ := hS.exists_sylowFacts hSyl
   have hs₁S : s₁ ∈ S := hF.sylow.s₁_mem_S.1
   have hs₁L : s₁ ∈ L₁ := hF.sylow.s₁_mem_L
@@ -146,8 +146,8 @@ theorem comm_of_isOmegaFourPlus (hexp : ∀ w : W, w * w = 1) {X : Subgroup (Mul
     set F := fixV (Subgroup.zpowers s₁) with hFdef
     have hU₂F : commV L₂ ≤ F := by
       intro u hu
-      exact mem_fixV_zpowers_iff.mpr (hS.L₁_fix₂ hs₁L hu)
-    have ha₁F : a₁ ∈ F := mem_fixV_zpowers_iff.mpr
+      exact mem_fixV_zpowers_iff_apply.mpr (hS.L₁_fix₂ hs₁L hu)
+    have ha₁F : a₁ ∈ F := mem_fixV_zpowers_iff_apply.mpr
       ((hF.sylow.fix₁ a₁ hF.sylow.a₁_mem).mpr (Or.inr rfl))
     have ha₁U₂ : a₁ ∉ commV L₂ := by
       intro h2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.GaloisBlockStability
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -22,7 +23,7 @@ theorem pow_eq_self_of_pow_prime_pow {G : Type*} [Group G] [Finite G] (hp : p.Pr
     exact (Nat.Coprime.pow_left i ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpM)).dvd_of_dvd_mul_right
       h2
   have hge : g ^ (p ^ e) = 1 := orderOf_dvd_iff_pow_eq_one.mp h3
-  simpa using pow_eq_pow_of_modEq hge hk1
+  simpa using scalarCyc_pow_eq_of_modEq hge hk1
 
 theorem galois_apply_sum_pow [NeZero N] (hζ : IsPrimitiveRoot ζ N) {σ : ℚ⟮ζ⟯ ≃ₐ[ℚ] ℚ⟮ζ⟯}
     (hσ : (σ (AdjoinSimple.gen ℚ ζ) : ℂ) = ζ ^ k) {ξ : ℂ} (hξ : ξ ^ N = 1) (s : Finset ℕ)
@@ -52,7 +53,7 @@ theorem frobenius_apply_sum_pow (hN : N = p ^ e * M) (hM : 0 < M) (hp : p.Prime)
   have hξN : ξ ^ N = 1 := by rw [hN, mul_comm, pow_mul, hξ, one_pow]
   rw [galois_apply_sum_pow hζ hσ hξN s n hz hzs]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [pow_mul, pow_mul, pow_eq_pow_of_modEq hξ hkp]
+  rw [pow_mul, pow_mul, scalarCyc_pow_eq_of_modEq hξ hkp]
 
 variable {G : Type*} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
 

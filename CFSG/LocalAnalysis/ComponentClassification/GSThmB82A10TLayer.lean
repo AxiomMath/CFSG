@@ -24,6 +24,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitReach39
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainRankTwoMaximality
 public import CFSG.Sporadic.HeldB.AllFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -52,38 +56,9 @@ omit [Finite G] in
 private theorem oddCoreIn_le (H : Subgroup G) : oddCoreIn H ≤ H := map_subtype_le _
 
 omit [Finite G] in
-private theorem le_normalizer_oddCoreIn (H : Subgroup G) :
-    H ≤ normalizer (oddCoreIn H : Set G) := fun _ hh =>
-  UnbalancedGS.normalizer_le_normalizer_map_of_characteristic H (pPrimeCore 2 ↥H)
-    (le_normalizer hh)
-
-omit [Finite G] in
-private theorem conj_mem_oddCoreIn {H : Subgroup G} {h x : G} (hh : h ∈ H)
+public theorem conj_mem_oddCoreIn {H : Subgroup G} {h x : G} (hh : h ∈ H)
     (hx : x ∈ oddCoreIn H) : h * x * h⁻¹ ∈ oddCoreIn H :=
-  (mem_normalizer_iff.mp (le_normalizer_oddCoreIn H hh) x).mp hx
-
-omit [Finite G] in
-private theorem normal_inf_subgroupOf {Y R : Subgroup G} (hYR : Y ≤ normalizer (R : Set G)) :
-    ((Y ⊓ R).subgroupOf Y).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [mem_subgroupOf] at hn ⊢
-  obtain ⟨hnY, hnR⟩ := mem_inf.mp hn
-  rw [coe_mul, coe_mul, coe_inv]
-  exact mem_inf.mpr ⟨mul_mem (mul_mem g.2 hnY) (inv_mem g.2),
-    (mem_normalizer_iff.mp (hYR g.2) n).mp hnR⟩
-
-omit [Finite G] in
-private theorem le_normalizer_iSup {ι : Sort*} {X : Subgroup G} {f : ι → Subgroup G}
-    (h : ∀ i, X ≤ normalizer (f i : Set G)) :
-    X ≤ normalizer ((⨆ i, f i : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
-  exact iSup_congr fun i => mem_normalizer_iff_map_conj_eq.mp (h i hg)
-
-omit [Finite G] in
-private theorem isSolvable_of_le {A B : Subgroup G} (h : A ≤ B) (hB : Group.IsSolvable ↥B) :
-    Group.IsSolvable ↥A :=
-  Group.isSolvable_of_isSolvable_injective (inclusion_injective h)
+  (mem_normalizer_iff.mp (le_normalizer_oddCoreIn_self H hh) x).mp hx
 
 omit [Finite G] in
 private theorem isSolvable_of_commutator_le {Y X : Subgroup G} (hX : Group.IsSolvable ↥X)
@@ -98,12 +73,6 @@ private theorem isSolvable_of_commutator_le {Y X : Subgroup G} (hX : Group.IsSol
   have : Group.IsSolvable ↥(_root_.commutator ↥Y) := Group.isSolvable_of_isSolvable_injective hf
   exact Group.isSolvable_of_ker_le_range (_root_.commutator ↥Y).subtype Group.Abelianization.of
     (by rw [Group.Abelianization.ker_of, range_subtype])
-
-private theorem not_isSolvable_of_quasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  have : Nontrivial Q := LocalCores.isQuasisimple_nontrivial hQ
-  have : Group.IsPerfect Q := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q
 
 private def centO (H X : Subgroup G) : Subgroup G where
   carrier := {g | g ∈ H ∧ ∀ x ∈ X, g * x * g⁻¹ * x⁻¹ ∈ oddCoreIn H}
@@ -147,39 +116,10 @@ theorem isQuasisimple_of_isPComponent {H K : Subgroup G} (hKH : K ≤ H)
     (hK : IsPComponent 2 (K.subgroupOf H)) : IsQuasisimple (↥K ⧸ pPrimeCore 2 ↥K) :=
   ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K H hKH).mp hK).2.2
 
-omit [Finite G] in
-theorem not_isSolvable_of_isQuasisimple {Y : Subgroup G}
-    (hYq : IsQuasisimple (↥Y ⧸ pPrimeCore 2 ↥Y)) : ¬ Group.IsSolvable ↥Y := fun _hs =>
-  not_isSolvable_of_quasisimple hYq inferInstance
-
 theorem isSolvable_of_le_oddCoreIn {H Y : Subgroup G} (hY : Y ≤ oddCoreIn H) :
     Group.IsSolvable ↥Y :=
   CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Odd.of_dvd_nat (UnbalancedGS.odd_card_map_pPrimeCore_two H)
     (card_dvd_of_le hY))
-
-theorem isSolvable_fusionZStar (Y : Type) [Group Y] [Finite Y] :
-    Group.IsSolvable ↥(Open.fusionZStar Y) := by
-  rw [Sol78.fusionZStar_eq_comap]
-  set π := QuotientGroup.mk' (pPrimeCore 2 Y)
-  set Z := center (Y ⧸ pPrimeCore 2 Y)
-  have hle : pPrimeCore 2 Y ≤ Z.comap π := by
-    intro y hy
-    rw [mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff y).mpr hy]
-    exact one_mem _
-  let g : ↥(Z.comap π) →* ↥Z := (π.comp (Z.comap π).subtype).codRestrict Z fun x => x.2
-  have : Group.IsSolvable ↥(pPrimeCore 2 Y) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
-  have : Group.IsSolvable ↥Z :=
-    Group.isSolvable_of_comm fun a b => Subtype.ext (mem_center_iff.mp b.2 a)
-  refine Group.isSolvable_of_ker_le_range (inclusion hle) g fun x hx => ?_
-  have hx' : π (x : Y) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
-  exact ⟨⟨x, hx'⟩, rfl⟩
-
-omit [Finite G] in
-theorem le_layerIn_of_isPComponent {H K : Subgroup G} (hKH : K ≤ H)
-    (hK : IsPComponent 2 (K.subgroupOf H)) : K ≤ layerIn H :=
-  GSLit.le_map_pLayer_of_isPComponent hKH hK
 
 theorem layerIn_le_normalizer {H K : Subgroup G} (hKH : K ≤ H)
     (hK : IsPComponent 2 (K.subgroupOf H)) : layerIn H ≤ normalizer (K : Set G) :=
@@ -189,7 +129,7 @@ omit [Finite G] in
 theorem layerIn_eq_iSup (H : Subgroup G) :
     layerIn H = ⨆ (N : Subgroup G) (_ : N ≤ H) (_ : IsPComponent 2 (N.subgroupOf H)), N := by
   refine le_antisymm ?_
-    (iSup₂_le fun N hNH => iSup_le fun hN => le_layerIn_of_isPComponent hNH hN)
+    (iSup₂_le fun N hNH => iSup_le fun hN => CatLeafProof.X10C.le_layerIn_of_pComponent hNH hN)
   rw [layerIn, pLayer, map_le_iff_le_comap]
   refine sSup_le fun L hL => ?_
   rw [← map_le_iff_le_comap]
@@ -226,7 +166,7 @@ theorem isPComponent_conjugate {H M : Subgroup G} {g : G} (hg : g ∈ normalizer
   rw [conjugate_subgroupOf_eq] at h1
   have hle : conjugate M g ≤ H := by
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h2 := (mem_normalizer_iff.mp (inv_mem hg) _).mp (hMH hy)
     rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at h2
   exact ⟨hle, (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hle hHN hHn).mp h1⟩
@@ -265,7 +205,7 @@ theorem le_of_not_isSolvable_inf {Y R : Subgroup G} (hYp : Group.IsPerfect Y)
     (hYq : IsQuasisimple (↥Y ⧸ pPrimeCore 2 ↥Y)) (hYR : Y ≤ normalizer (R : Set G))
     (hR : ¬ Group.IsSolvable ↥(Y ⊓ R)) : Y ≤ R := by
   set N : Subgroup ↥Y := (Y ⊓ R).subgroupOf Y
-  have hN : N.Normal := normal_inf_subgroupOf hYR
+  have hN : N.Normal := normal_inf_subgroupOf_self hYR
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥Y)
   have hNπ : (N.map π).Normal := hN.map π (QuotientGroup.mk'_surjective _)
   rcases LocalCores.quasisimple_normal_subgroups hYq hNπ with htop | hcen
@@ -282,9 +222,9 @@ theorem le_of_not_isSolvable_inf {Y R : Subgroup G} (hYp : Group.IsPerfect Y)
   · exfalso
     apply hR
     have hNZ : N ≤ Open.fusionZStar ↥Y := by
-      rw [Sol78.fusionZStar_eq_comap]
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
       exact map_le_iff_le_comap.mp hcen
-    have hNs : Group.IsSolvable ↥N := isSolvable_of_le hNZ (isSolvable_fusionZStar ↥Y)
+    have hNs : Group.IsSolvable ↥N := RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le hNZ (LocalAnalysis.WeakClosure81.w183b5_isSolvable_fusionZStar ↥Y)
     exact Group.isSolvable_of_isSolvable_injective
       (f := (subgroupOfEquivOfLe (inf_le_left : Y ⊓ R ≤ Y)).symm.toMonoidHom)
       (subgroupOfEquivOfLe (inf_le_left : Y ⊓ R ≤ Y)).symm.injective
@@ -294,7 +234,7 @@ theorem inf_le_fusionZStar_of_isSolvable {Y R : Subgroup G}
     (hYq : IsQuasisimple (↥Y ⧸ pPrimeCore 2 ↥Y)) (hYR : Y ≤ normalizer (R : Set G))
     (hR : Group.IsSolvable ↥(Y ⊓ R)) : Y ⊓ R ≤ (Open.fusionZStar ↥Y).map Y.subtype := by
   set N : Subgroup ↥Y := (Y ⊓ R).subgroupOf Y
-  have hN : N.Normal := normal_inf_subgroupOf hYR
+  have hN : N.Normal := normal_inf_subgroupOf_self hYR
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥Y)
   have hNπ : (N.map π).Normal := hN.map π (QuotientGroup.mk'_surjective _)
   have hNs : Group.IsSolvable ↥N := Group.isSolvable_of_isSolvable_injective
@@ -305,11 +245,11 @@ theorem inf_le_fusionZStar_of_isSolvable {Y R : Subgroup G}
     have h1 : Group.IsSolvable ↥(N.map π) :=
       Group.isSolvable_of_surjective (π.subgroupMap_surjective N)
     rw [htop] at h1
-    exact not_isSolvable_of_quasisimple hYq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hYq
       (Group.isSolvable_of_surjective (f := (topEquiv : ↥(⊤ : Subgroup (↥Y ⧸ pPrimeCore 2 ↥Y))
         ≃* _).toMonoidHom) topEquiv.surjective)
   · have hNZ : N ≤ Open.fusionZStar ↥Y := by
-      rw [Sol78.fusionZStar_eq_comap]
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
       exact map_le_iff_le_comap.mp hcen
     intro x hx
     exact ⟨⟨x, (mem_inf.mp hx).1⟩, hNZ (mem_subgroupOf.mpr hx), rfl⟩
@@ -336,55 +276,10 @@ theorem card_quot_fusionZStar_eq_of_equiv {A B : Type} [Group A] [Group B]
     Nat.card (A ⧸ Open.fusionZStar A) = Nat.card (B ⧸ Open.fusionZStar B) :=
   Nat.card_congr (Sol78.fusionZStarQuotOfCore e).toEquiv
 
-omit [Finite G] in
-theorem le_of_perfect_of_le_sup_solvable {A N W : Subgroup G} (hNA : N ≤ normalizer (A : Set G))
-    (hN : Group.IsSolvable ↥N) (hWp : ⁅W, W⁆ = W) (hW : W ≤ A ⊔ N) : W ≤ A := by
-  set H := A ⊔ N
-  have hAH : A ≤ H := le_sup_left
-  have hNH : N ≤ H := le_sup_right
-  have hAn : (A.subgroupOf H).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hAH).mpr (sup_le le_normalizer hNA)
-  set π := QuotientGroup.mk' (A.subgroupOf H) with hπ
-  have hsurj : Function.Surjective (π.comp (Subgroup.inclusion hNH)) := by
-    intro q
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (A.subgroupOf H) q
-    have hh : (h : G) ∈ ((A ⊔ N : Subgroup G) : Set G) := h.2
-    rw [coe_mul_of_right_le_normalizer_left A N hNA] at hh
-    obtain ⟨α, hα, n, hn, hαn⟩ := hh
-    refine ⟨⟨n, hn⟩, ?_⟩
-    rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      mem_subgroupOf]
-    have h1 : (((Subgroup.inclusion hNH ⟨n, hn⟩)⁻¹ * h : H) : G) = n⁻¹ * α * n⁻¹⁻¹ := by
-      simp only [coe_mul, coe_inv, Subgroup.coe_inclusion]
-      rw [← hαn]
-      group
-    rw [h1]
-    exact (mem_normalizer_iff.mp (inv_mem (hNA hn)) α).mp hα
-  have hQs : Group.IsSolvable (↥H ⧸ A.subgroupOf H) := Group.isSolvable_of_surjective hsurj
-  have hWH : W ≤ H := hW
-  have hWperf : Group.IsPerfect ↥W := (Subgroup.isPerfect_iff (H := W)).mpr hWp
-  have hWHp : Group.IsPerfect ↥(W.subgroupOf H) :=
-    Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hWH).symm.toMonoidHom)
-      (subgroupOfEquivOfLe hWH).symm.surjective
-  have himp : Group.IsPerfect ↥((W.subgroupOf H).map π) :=
-    Group.IsPerfect.ofSurjective (π.subgroupMap_surjective _)
-  have hbot : (W.subgroupOf H).map π = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥((W.subgroupOf H).map π) := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-    have hs : Group.IsSolvable ↥((W.subgroupOf H).map π) := inferInstance
-    exact Group.IsPerfect.not_isSolvable _ hs
-  intro w hw
-  have h1 : π ⟨w, hWH hw⟩ = 1 := by
-    have h2 : π ⟨w, hWH hw⟩ ∈ (W.subgroupOf H).map π := ⟨⟨w, hWH hw⟩, hw, rfl⟩
-    rw [hbot] at h2
-    exact h2
-  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact h1
-
 private theorem le_of_le_sup_oddCoreIn {H K W : Subgroup G} (hKH : K ≤ H)
     (hK : IsPComponent 2 (K.subgroupOf H)) (hWp : ⁅W, W⁆ = W) (hW : W ≤ K ⊔ oddCoreIn H) :
     W ≤ K :=
-  le_of_perfect_of_le_sup_solvable (UnbalancedCorr.pPrimeCore_le_normalizer_of_isPComponent hKH hK)
+  UnbalancedCorr.le_of_perfect_of_le_sup_solvable (UnbalancedCorr.pPrimeCore_le_normalizer_of_isPComponent hKH hK)
     (isSolvable_of_le_oddCoreIn le_rfl) hWp hW
 
 private theorem le_sup_others_or_dvd {H K₀ Y : Subgroup G} (hK₀H : K₀ ≤ H)
@@ -400,17 +295,17 @@ private theorem le_sup_others_or_dvd {H K₀ Y : Subgroup G} (hK₀H : K₀ ≤ 
   set R' := Z ⊔ R
   have hLK₀ : layerIn H ≤ normalizer (K₀ : Set G) := layerIn_le_normalizer hK₀H hK₀
   have hLS : layerIn H ≤ normalizer (S : Set G) :=
-    le_normalizer_iSup fun N => le_normalizer_iSup fun hN => le_normalizer_iSup fun hNp =>
-      le_normalizer_iSup fun _ => layerIn_le_normalizer hN hNp
+    le_normalizer_iSup_of_forall fun N => le_normalizer_iSup_of_forall fun hN => le_normalizer_iSup_of_forall fun hNp =>
+      le_normalizer_iSup_of_forall fun _ => layerIn_le_normalizer hN hNp
   have hLO : layerIn H ≤ normalizer (O : Set G) :=
-    (map_subtype_le _).trans (le_normalizer_oddCoreIn H)
+    (map_subtype_le _).trans (le_normalizer_oddCoreIn_self H)
   have hLZ : layerIn H ≤ normalizer (Z : Set G) := hLK₀.trans
-    (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K₀ (Open.fusionZStar ↥K₀))
+    (normalizer_le_normalizer_map_characteristic K₀ (Open.fusionZStar ↥K₀))
   have hLR : layerIn H ≤ normalizer (R : Set G) := fun g hg =>
     inf_normalizer_le_normalizer_sup S O ⟨hLS hg, hLO hg⟩
   have hLR' : layerIn H ≤ normalizer (R' : Set G) := fun g hg =>
     inf_normalizer_le_normalizer_sup Z R ⟨hLZ hg, hLR hg⟩
-  have hK₀L : K₀ ≤ layerIn H := le_layerIn_of_isPComponent hK₀H hK₀
+  have hK₀L : K₀ ≤ layerIn H := CatLeafProof.X10C.le_layerIn_of_pComponent hK₀H hK₀
   have hZK₀ : Z ≤ K₀ := map_subtype_le _
   have hLKS : layerIn H ≤ K₀ ⊔ S := by
     rw [layerIn_eq_iSup]
@@ -464,10 +359,10 @@ private theorem le_sup_others_or_dvd {H K₀ Y : Subgroup G} (hK₀H : K₀ ≤ 
     exact (index_dvd_card_of_ker_le _ hχ).trans (card_dvd_index_of_surjective hφ hZφ)
   · left
     have hYR' : Y ≤ R' := le_of_not_isSolvable_inf hYp hYq (hYH.trans hLR') hsol
-    have : Group.IsSolvable ↥(Open.fusionZStar ↥K₀) := isSolvable_fusionZStar ↥K₀
+    have : Group.IsSolvable ↥(Open.fusionZStar ↥K₀) := LocalAnalysis.WeakClosure81.w183b5_isSolvable_fusionZStar ↥K₀
     have hZs : Group.IsSolvable ↥Z :=
       Group.isSolvable_of_surjective (K₀.subtype.subgroupMap_surjective _)
-    exact le_of_perfect_of_le_sup_solvable ((hZK₀.trans hK₀L).trans hLR) hZs
+    exact UnbalancedCorr.le_of_perfect_of_le_sup_solvable ((hZK₀.trans hK₀L).trans hLR) hZs
       (isPerfect_iff.mp hYp) (by rw [sup_comm]; exact hYR')
 
 private theorem commutator_le_of_le_sup_others {H K₀ Y : Subgroup G} (hK₀H : K₀ ≤ H)
@@ -516,7 +411,7 @@ theorem le_of_commutator_le_others {H K Y : Subgroup G} (hKH : K ≤ H)
   set O := oddCoreIn H
   have hSH : S ≤ H := iSup₂_le fun N hN => iSup₂_le fun _ _ => hN
   have hSL : S ≤ layerIn H :=
-    iSup₂_le fun N hN => iSup₂_le fun hNp _ => le_layerIn_of_isPComponent hN hNp
+    iSup₂_le fun N hN => iSup₂_le fun hNp _ => CatLeafProof.X10C.le_layerIn_of_pComponent hN hNp
   have hSY : S ≤ centO H Y := iSup₂_le fun N hN => iSup₂_le fun hNp hne =>
     le_centO hN (by rw [commutator_comm]; exact hY N hN hNp hne)
   have hSK : S ≤ centO H K := iSup₂_le fun N hN => iSup₂_le fun hNp hne =>
@@ -529,7 +424,7 @@ theorem le_of_commutator_le_others {H K Y : Subgroup G} (hKH : K ≤ H)
   have hZ'N : Z' ≤ normalizer ((K ⊔ O : Subgroup G) : Set G) := fun g hg =>
     inf_normalizer_le_normalizer_sup K O
       ⟨layerIn_le_normalizer hKH hK (hSL (mem_inf.mp hg).1),
-        le_normalizer_oddCoreIn H (hSH (mem_inf.mp hg).1)⟩
+        le_normalizer_oddCoreIn_self H (hSH (mem_inf.mp hg).1)⟩
   have hLKS : layerIn H ≤ K ⊔ S := by
     rw [layerIn_eq_iSup]
     refine iSup₂_le fun N hN => iSup_le fun hNp => ?_
@@ -542,8 +437,8 @@ theorem le_of_commutator_le_others {H K Y : Subgroup G} (hKH : K ≤ H)
     have hy' : y ∈ ((K ⊔ S : Subgroup G) : Set G) := hLKS (hYH hy)
     rw [coe_mul_of_right_le_normalizer_left K S hSnK] at hy'
     obtain ⟨k, hk, s, hs, rfl⟩ := hy'
-    refine mul_mem (mem_sup_left (mem_sup_left hk))
-      (mem_sup_right (mem_inf.mpr ⟨hs, mem_centO.mpr ⟨hSH hs, fun s' hs' => ?_⟩⟩))
+    refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hk))
+      (Subgroup.mem_sup_right (mem_inf.mpr ⟨hs, mem_centO.mpr ⟨hSH hs, fun s' hs' => ?_⟩⟩))
     have h1 : s' * (k * s) * s'⁻¹ * (k * s)⁻¹ ∈ O := (hSY hs').2 (k * s) hy
     have h2 : s' * k * s'⁻¹ * k⁻¹ ∈ O := (hSK hs').2 k hk
     have h3 : k⁻¹ * ((s' * k * s'⁻¹ * k⁻¹)⁻¹ * (s' * (k * s) * s'⁻¹ * (k * s)⁻¹)) * k⁻¹⁻¹ ∈ O :=
@@ -552,7 +447,7 @@ theorem le_of_commutator_le_others {H K Y : Subgroup G} (hKH : K ≤ H)
     rwa [show (k⁻¹ * ((s' * k * s'⁻¹ * k⁻¹)⁻¹ * (s' * (k * s) * s'⁻¹ * (k * s)⁻¹)) *
       k⁻¹⁻¹)⁻¹ = s * s' * s⁻¹ * s'⁻¹ by group] at h4
   have hYKO : Y ≤ K ⊔ O :=
-    le_of_perfect_of_le_sup_solvable hZ'N hZ's (isPerfect_iff.mp hYp) hYKZ
+    UnbalancedCorr.le_of_perfect_of_le_sup_solvable hZ'N hZ's (isPerfect_iff.mp hYp) hYKZ
   exact le_of_le_sup_oddCoreIn hKH hK (isPerfect_iff.mp hYp) hYKO
 
 theorem exists_not_commutator_le {H Y : Subgroup G} (hYH : Y ≤ layerIn H)
@@ -560,7 +455,7 @@ theorem exists_not_commutator_le {H Y : Subgroup G} (hYH : Y ≤ layerIn H)
     ∃ K : Subgroup G, K ≤ H ∧ IsPComponent 2 (K.subgroupOf H) ∧ ¬ ⁅Y, K⁆ ≤ oddCoreIn H := by
   by_contra h
   push Not at h
-  apply not_isSolvable_of_isQuasisimple hYq
+  apply GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple hYq
   have hL : layerIn H ≤ centO H Y := by
     rw [layerIn_eq_iSup]
     exact iSup₂_le fun N hN => iSup_le fun hNp =>
@@ -574,9 +469,9 @@ theorem le_of_le_layerIn_of_nonsolvable_quasisimple {H K Y Y' : Subgroup G} (hKH
     (hY' : ¬ Group.IsSolvable ↥Y') : Y ≤ K := by
   have hYN : Y ≤ normalizer ((K ⊔ oddCoreIn H : Subgroup G) : Set G) := fun g hg =>
     inf_normalizer_le_normalizer_sup K (oddCoreIn H)
-      ⟨layerIn_le_normalizer hKH hK (hYH hg), le_normalizer_oddCoreIn H (map_subtype_le _ (hYH hg))⟩
+      ⟨layerIn_le_normalizer hKH hK (hYH hg), le_normalizer_oddCoreIn_self H (map_subtype_le _ (hYH hg))⟩
   have hns : ¬ Group.IsSolvable ↥(Y ⊓ (K ⊔ oddCoreIn H)) := fun hs =>
-    hY' (isSolvable_of_le (le_inf hY'Y (hY'K.trans le_sup_left)) hs)
+    hY' (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le (le_inf hY'Y (hY'K.trans le_sup_left)) hs)
   exact le_of_le_sup_oddCoreIn hKH hK (isPerfect_iff.mp hYp)
     (le_of_not_isSolvable_inf hYp hYq hYN hns)
 
@@ -593,16 +488,16 @@ theorem layerIn_inf_centralizer_le {H A : Subgroup G} (hA : IsPGroup 2 A)
     refine iSup₂_le fun L hLX => iSup_le fun hL => ?_
     have : Group.IsNilpotent ↥A := hA.isNilpotent
     have hAs : Group.IsSolvable ↥A := inferInstance
-    have hLH : L ≤ H := le_of_perfect_of_le_sup_solvable hAH hAs
+    have hLH : L ≤ H := UnbalancedCorr.le_of_perfect_of_le_sup_solvable hAH hAs
       (isPerfect_iff.mp (isPerfect_of_isPComponent hLX hL)) hLX
-    exact le_layerIn_of_isPComponent hLH (isPComponent_of_le_of_le hLH hHX hL)
+    exact CatLeafProof.X10C.le_layerIn_of_pComponent hLH (isPComponent_of_le_of_le hLH hHX hL)
   refine le_trans ?_ hXH
   rw [layerIn_eq_iSup (H ⊓ centralizer (A : Set G))]
   refine iSup₂_le fun T hT => iSup_le fun hTp => ?_
   have hCD : H ⊓ centralizer (A : Set G) ≤ D := inf_le_inf_right _ hHX
   have hCn : ((H ⊓ centralizer (A : Set G)).subgroupOf D).Normal :=
     (normal_subgroupOf_iff_le_normalizer hCD).mpr fun d hd =>
-      normalizer_inf_mem (hXN (mem_inf.mp hd).1) (le_normalizer (mem_inf.mp hd).2)
+      mem_normalizer_inf_of_mem (hXN (mem_inf.mp hd).1) (le_normalizer (mem_inf.mp hd).2)
   have hTD : IsPComponent 2 (T.subgroupOf D) :=
     isPComponent_of_le_of_subnormal hT hCD hCn.isSubnormal hTp
   have hTD' : T ≤ D := hT.trans hCD
@@ -631,7 +526,7 @@ theorem layerIn_inf_centralizer_le {H A : Subgroup G} (hA : IsPGroup 2 A)
 theorem le_layerIn_of_isPComponent_inf_centralizer {H A T : Subgroup G} (hA : IsPGroup 2 A)
     (hAH : A ≤ normalizer (H : Set G)) (hTH : T ≤ H ⊓ centralizer (A : Set G))
     (hT : IsPComponent 2 (T.subgroupOf (H ⊓ centralizer (A : Set G)))) : T ≤ layerIn H :=
-  (le_layerIn_of_isPComponent hTH hT).trans (layerIn_inf_centralizer_le hA hAH)
+  (CatLeafProof.X10C.le_layerIn_of_pComponent hTH hT).trans (layerIn_inf_centralizer_le hA hAH)
 
 theorem isSylowIn_inf_of_subnormal {S C M : Subgroup G} (hS : Seven.IsSylowIn S C)
     (hMC : M ≤ C) (hM : (M.subgroupOf C).IsSubnormal) : Seven.IsSylowIn (S ⊓ M) M := by

@@ -12,6 +12,9 @@ import Mathlib.Analysis.Complex.Order
 import Mathlib.CategoryTheory.Category.Init
 import Mathlib.Tactic.ContinuousFunctionalCalculus
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG.FeitThompson
 
@@ -36,7 +39,7 @@ theorem le_commutator_of_mem_sigmaPrimes [IsSimpleGroup G]
     natCard_eq_pow_factorization_of_mem_sigmaPrimes hpM hPM hPcard
   have hPp : IsPGroup p P := IsPGroup.of_card hPG
   have hfocal : focalSubgroup P = P := by
-    rw [← inf_commutator_eq_focalSubgroup hPG, commutator_eq_top_of_not_isMulCommutative hna,
+    rw [← inf_commutator_eq_focalSubgroup hPG, LocalAnalysis.RankThreeUC.AGL81C.commutator_eq_top_of_simple hna,
       inf_top_eq]
   rw [← hfocal, focalSubgroup_def, closure_le]
   rintro g ⟨hgP, x, hxP, u, rfl⟩

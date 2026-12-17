@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3PumpSwap
 public import CFSG.GH74.Generic.S45.LDiagCore
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -150,7 +151,7 @@ theorem false_of_perfect_C {n : G} (hn : n ∈ normalizer (T : Set G)) (hnx : n 
     rw [h.shape.centerless, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   refine S3PumpSwap.key_core (f0 x y) (pPrimeCore 2 ↥(Th x y)) (ker_f0_le_Q x y)
-    (fun q hq => odd_of_mem_pPrimeCore hq) hSD hyb1 hyb2 hKc hSR hRperf hRle hRu α
+    (fun q hq => ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hq) hSD hyb1 hyb2 hKc hSR hRperf hRle hRu α
     ⟨y, hyΘ⟩ ⟨x, hxΘ⟩ (f0_apply x y ⟨y, hyΘ⟩) ?_ ?_ P₀ hP₀perf ?_ ?_
   · have := hα ⟨y, hyΘ⟩ hnyΘ
     rw [this]

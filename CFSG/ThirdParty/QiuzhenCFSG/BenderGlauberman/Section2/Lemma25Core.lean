@@ -8,6 +8,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Basic
 -- module is additionally imported with its private information (bodies).
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Coherence
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
 
 namespace CFSG
 end CFSG
@@ -63,25 +65,11 @@ private lemma t_mem_H (c : Hyp11 G) : c.t ∈ c.H := S_le_H c (c.S0_le_S c.t_mem
 private lemma t_mem_T (c : Hyp11 G) : c.t ∈ c.T :=
   ⟨S0_le_H0 c c.t_mem_S0, t_not_mem_U c⟩
 
-/-- The constant-one class function is a character. -/
-private lemma isCharacter_one (G : Type u) [Group G] :
-    IsCharacter (1 : ClassFunction G) := by
-  refine ⟨1, Representation.trivial ℂ G (Fin 1 → ℂ), ?_⟩
-  ext g
-  simp [Representation.character, LinearMap.trace_id, Representation.isTrivial_def]
-
 /-- The constant-one class function is a generalized character. -/
 private lemma isGeneralizedCharacter_one (G : Type u) [Group G] :
     IsGeneralizedCharacter (1 : ClassFunction G) := by
-  refine ⟨1, 0, isCharacter_one G, isCharacter_zero, ?_⟩
+  refine ⟨1, 0, CFSG.BenderGlauberman.isCharacter_one G, isCharacter_zero, ?_⟩
   simp
-
-/-- The constant-one class function is an irreducible character. -/
-private lemma isIrreducibleCharacter_one (G : Type u) [Group G] [Fintype G] :
-    IsIrreducibleCharacter (1 : ClassFunction G) := by
-  refine isIrreducibleCharacter_of_norm_one_inv (isCharacter_one G) ?_
-  unfold scalarProductInv
-  simp [Finset.sum_const]
 
 /-- `1_{H0}` is fixed by `s`. -/
 private lemma one_fixed_by_s (c : Hyp11 G) (h12 : Hyp12 c) :
@@ -260,12 +248,6 @@ private lemma lambdaOne_value_t (c : Hyp11 G) (h12 : Hyp12 c)
   have hT := tildeNu_on_T c h12 hEq c.t (t_mem_T c) (t_mem_H c)
   rw [induced_lambdaOne_value_t c h12, induced_lambda_value_t c h12 l, hlt] at hT
   linear_combination hT
-
-/-- `|1|² = 1` for the constant-one class function. -/
-private lemma normSq_one (G : Type u) [Group G] [Fintype G] :
-    normSq G (1 : ClassFunction G) = 1 := by
-  unfold normSq scalarProduct
-  simp [Finset.sum_const]
 
 /-- The value of an induced class function at `1` is the index times the
 value at `1`: `δ^G(1) = |G : H|·δ(1)`. -/
@@ -712,7 +694,7 @@ private lemma sum_one_pairing {G : Type u} [Group G] [Fintype G]
   simp [χ₁, signed_irr_norm_one (Or.inl (isIrreducibleCharacter_one G))]
 
 /-- `Σ_χ f(χ)·(χ,φ) = f(φ)` when `φ` is irreducible. -/
-private lemma sum_phi_pairing_irr {G : Type u} [Group G] [Fintype G]
+public lemma sum_phi_pairing_irr {G : Type u} [Group G] [Fintype G]
     (f : ClassFunction G → ℂ) {φ : ClassFunction G} (hφ : IsIrreducibleCharacter φ) :
     (∑ χ : Irr G, f χ.1 * scalarProduct G χ.1 φ) = f φ := by
   classical
@@ -753,24 +735,6 @@ private lemma sum_phi_pairing_neg_irr {G : Type u} [Group G] [Fintype G]
   have hpair : scalarProduct G (-φ) φ = -1 := by
     rw [scalarProduct_neg_left, signed_irr_norm_one (Or.inr hφ)]
   simp [χ₁, hpair]
-
-/-- `Σ_χ f(χ)·(χ,ψ) = f(ψ)` when `ψ` is irreducible. -/
-private lemma sum_psi_pairing_irr {G : Type u} [Group G] [Fintype G]
-    (f : ClassFunction G → ℂ) {ψ : ClassFunction G} (hψ : IsIrreducibleCharacter ψ) :
-    (∑ χ : Irr G, f χ.1 * scalarProduct G χ.1 ψ) = f ψ := by
-  classical
-  let χ₁ : Irr G := ⟨ψ, hψ⟩
-  have hδ : ∀ χ : Irr G, χ ≠ χ₁ → scalarProduct G χ.1 ψ = 0 := by
-    intro χ hχ
-    rw [scalarProduct_irr_ite χ.2 hψ]
-    have hne : χ.1 ≠ ψ := by
-      intro h
-      apply hχ
-      apply Subtype.ext
-      exact h
-    rw [ite_eq_right hne]
-  rw [sum_over_irr_single ψ χ₁ f hδ]
-  simp [χ₁, signed_irr_norm_one (Or.inl hψ)]
 
 /-- `λ̃_l(t)² = 4` (from `λ̃_l(t) = 2λ_l(t)` and `λ_l(t) = ±1`). -/
 private lemma lambdaThree_value_sq_four (c : Hyp11 G) (h12 : Hyp12 c)
@@ -845,7 +809,7 @@ private lemma V_sum_formula (c : Hyp11 G) (h12 : Hyp12 c)
       4 * (tildeNu c h12 (lambdaIrr c l) 1)⁻¹ := by
     rcases hψeq with hψeq | hψeq
     · -- λ̃3 = ψ
-      rw [hψeq, sum_psi_pairing_irr f hψ]
+      rw [hψeq, sum_phi_pairing_irr f hψ]
       have ht : ψ c.t ^ 2 = 4 := by
         have h : ψ c.t = tildeNu c h12 (lambdaIrr c l) c.t := by rw [hψeq]
         rw [h]
@@ -877,15 +841,8 @@ section Section2Structure
 variable {G : Type u} [Group G] [Finite G]
 variable (c : Hyp11 G)
 
-/-- `U ≤ H` (`U = O(H)`). -/
-private lemma U_le_H (c : Hyp11 G) : c.U ≤ c.H := by
-  intro x hx
-  have huU : x ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
-    simpa [Hyp11.U, oddCoreOf] using hx
-  exact _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
-
 /-- `U ∩ S = 1`. -/
-private lemma U_inter_S_eq_bot (c : Hyp11 G) {x : G} (hxU : x ∈ c.U)
+public lemma U_inter_S_eq_bot (c : Hyp11 G) {x : G} (hxU : x ∈ c.U)
     (hxS : x ∈ (c.S : Subgroup G)) : x = 1 := by
   classical
   have hcop : Nat.Coprime 2 (Nat.card ↥c.U) := by
@@ -943,14 +900,14 @@ private lemma S_le_normalizer_U (c : Hyp11 G) :
     rwa [h2] at h1
 
 /-- `H = U·S` (set product, from `H_eq_US` and `S ≤ N_G(U)`). -/
-private lemma H_eq_U_mul_S (c : Hyp11 G) :
+public lemma H_eq_U_mul_S (c : Hyp11 G) :
     (↑c.H : Set G) = (c.U : Set G) * (↑(c.S : Subgroup G) : Set G) := by
   rw [← c.H_eq_US]
   exact Subgroup.coe_mul_of_right_le_normalizer_left c.U (c.S : Subgroup G)
     (S_le_normalizer_U c)
 
 /-- Uniqueness of the `U·K`-decomposition (`U ∩ K = 1`). -/
-private lemma U_mul_K_decomp_unique (c : Hyp11 G) (K : Subgroup G)
+public lemma U_mul_K_decomp_unique (c : Hyp11 G) (K : Subgroup G)
     (hK : ∀ {x : G}, x ∈ c.U → x ∈ K → x = 1)
     {u₁ u₂ : ↥c.U} {s₁ s₂ : ↥K}
     (h : (u₁ : G) * (s₁ : G) = (u₂ : G) * (s₂ : G)) :
@@ -1009,7 +966,7 @@ private noncomputable def H_equiv_U_mul_S (c : Hyp11 G) :
     exact hxeq
 
 /-- `|H| = |U|·|S|`. -/
-private lemma H_card_eq (c : Hyp11 G) :
+public lemma H_card_eq (c : Hyp11 G) :
     Nat.card (↥c.H) = Nat.card ↥c.U * Nat.card (c.S : Subgroup G) := by
   simpa [Nat.card_prod] using (Nat.card_congr (H_equiv_U_mul_S c).symm)
 
@@ -1065,14 +1022,14 @@ private lemma U_index_eq_S0_card (c : Hyp11 G) (h12 : Hyp12 c) :
 
 omit [Finite G] in
 /-- Membership in the centralizer inside a subgroup. -/
-private lemma mem_centralizerIn_iff' {X : Subgroup G} {s x : G} :
+public lemma mem_centralizerIn_iff' {X : Subgroup G} {s x : G} :
     x ∈ centralizerIn X s ↔ x ∈ X ∧ x * s = s * x := by
   unfold centralizerIn
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   simp [eq_comm]
 
 /-- `C_H(t) = C_U(t)·C_S(t)` for `t ∈ S` (from `H = U·S` and `U ∩ S = 1`). -/
-private lemma centralizer_H_eq_U_mul_S (c : Hyp11 G) {ti : G}
+public lemma centralizer_H_eq_U_mul_S (c : Hyp11 G) {ti : G}
     (htiS : ti ∈ (c.S : Subgroup G)) :
     (centralizerIn c.H ti : Set G) =
       (centralizerIn c.U ti : Set G) * (centralizerIn (c.S : Subgroup G) ti : Set G) := by
@@ -1214,7 +1171,7 @@ private noncomputable def centralizer_H_equiv (c : Hyp11 G) {ti : G}
     exact hxeq
 
 /-- `|C_H(t)| = |C_U(t)|·|C_S(t)|`. -/
-private lemma centralizer_H_card (c : Hyp11 G) {ti : G}
+public lemma centralizer_H_card (c : Hyp11 G) {ti : G}
     (htiS : ti ∈ (c.S : Subgroup G)) :
     Nat.card (↥(centralizerIn c.H ti)) =
       Nat.card (↥(centralizerIn c.U ti)) *
@@ -1223,7 +1180,7 @@ private lemma centralizer_H_card (c : Hyp11 G) {ti : G}
 
 /-- Any element of `S \ S0` inverts every element of `S0` (dihedral structure;
 reduces to `s` via the index-two coset `r = w·s` with `w ∈ S0`). -/
-private lemma reflection_inverts_S0 (c : Hyp11 G) {r : G} (hrS : r ∈ (c.S : Subgroup G))
+public lemma reflection_inverts_S0 (c : Hyp11 G) {r : G} (hrS : r ∈ (c.S : Subgroup G))
     (hrS0 : r ∉ (c.S0 : Subgroup G)) {x : G} (hx : x ∈ (c.S0 : Subgroup G)) :
     r * x * r⁻¹ = x⁻¹ := by
   classical
@@ -1271,7 +1228,7 @@ private lemma reflection_inverts_S0 (c : Hyp11 G) {r : G} (hrS : r ∈ (c.S : Su
 
 /-- The centralizer of `ti ∈ S \ S0` in `S` has exactly four elements:
 `{1, t, ti, t·ti}`. -/
-private lemma C_S_card_eq_four (c : Hyp11 G) {ti : G}
+public lemma C_S_card_eq_four (c : Hyp11 G) {ti : G}
     (htiS : ti ∈ (c.S : Subgroup G)) (htiS0 : ti ∉ (c.S0 : Subgroup G))
     (hti_ne : ti ≠ 1) (hti2 : ti * ti = 1) :
     Nat.card (↥(centralizerIn (c.S : Subgroup G) ti)) = 4 := by

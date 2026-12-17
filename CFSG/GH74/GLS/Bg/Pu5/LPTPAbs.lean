@@ -13,13 +13,9 @@ section Abstract
 
 variable {H : Type} [Group H]
 
-theorem nontrivial_of_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) : Nontrivial Q := by
-  obtain ⟨-, hsimple, -⟩ := hQ
-  exact (QuotientGroup.mk'_surjective (center Q)).nontrivial
-
 theorem false_of_quasisimple_odd {Q : Type*} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
     (hodd : Odd (Nat.card Q)) : False := by
-  have := nontrivial_of_quasisimple hQ
+  have := LocalCores.isQuasisimple_nontrivial hQ
   have := hQ.1
   have hsolv : Group.IsSolvable Q := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   exact Group.IsPerfect.not_isSolvable Q hsolv
@@ -164,7 +160,7 @@ theorem commute_of_odd_commutators_component {Q : Subgroup H} (hQ : CFSG.IsCompo
     exact hM.of_dvd_nat (h1.trans h2)
   have hSodd : Odd (Nat.card ↥((Q.subgroupOf P).map θ)) :=
     hMPodd.of_dvd_nat (Subgroup.card_dvd_of_le hSM)
-  have hQQperf : ⁅Q, Q⁆ = Q := commutator_self_of_isQuasisimple
+  have hQQperf : ⁅Q, Q⁆ = Q := StandardType.commutator_self_eq_of_isQuasisimple
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQ.1)
   have hSperf : ⁅Q.subgroupOf P, Q.subgroupOf P⁆ = Q.subgroupOf P := by
     apply Subgroup.map_injective P.subtype_injective
@@ -180,7 +176,7 @@ theorem commute_of_odd_commutators_component {Q : Subgroup H} (hQ : CFSG.IsCompo
       have := Subgroup.commutator_mono (le_refl Q) hQQ'le
       rw [hcomm', hQQperf] at this
       exact le_bot_iff.mp this
-    have := nontrivial_of_quasisimple hQ.1
+    have := LocalCores.isQuasisimple_nontrivial hQ.1
     exact (Subgroup.nontrivial_iff_ne_bot Q).mp this hQbot
   · exact CFSG.GH74.GLS.Bg.Iii2.CMEngine.false_of_perfect_odd hperfθ hbot hSodd
 

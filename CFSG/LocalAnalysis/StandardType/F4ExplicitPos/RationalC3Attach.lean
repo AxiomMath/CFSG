@@ -45,7 +45,7 @@ theorem eq_of_isComponentOf_of_fixed_quasisimple_of_le
       (f := (Subgroup.subgroupOfEquivOfLe hKleN).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hKleN).symm.surjective
   have htop : K.subgroupOf N = ⊤ :=
-    CFSG.RankThree.PartTwo.Sec11.FieldCentRigid82.eq_top_of_isSubnormal_of_isQuasisimple
+    RankThree.PartOne.eq_top_of_isSubnormal_perfect_of_quasisimple
       hNq hKsn hKperf hKsub_ne
   have hmap := congrArg (Subgroup.map N.subtype) htop
   rwa [Subgroup.map_subgroupOf_eq_of_le hKleN, Subgroup.map_top,

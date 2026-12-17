@@ -45,31 +45,24 @@ public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate1020
 public import Certificates.Certificate1022
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
 public import Certificates.Certificate3023
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -77,7 +70,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -86,22 +78,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3124
 public import Certificates.Certificate3125
@@ -131,21 +114,15 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -154,6 +131,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -221,12 +200,6 @@ theorem octadConj_conj :
     octadConj * (cosetRep 1 : SpaceB ≃ₗ[ℚ] SpaceB) * octadConj⁻¹ = Short.tStar :=
   exists_conj_cosetRep_one_tStar.choose_spec.2
 
-theorem conj_comm_conj {G : Type*} [Group G] {a b h : G} (hb : b * h = h * b) :
-    a * b * a⁻¹ * (a * h * a⁻¹) = a * h * a⁻¹ * (a * b * a⁻¹) := by
-  calc a * b * a⁻¹ * (a * h * a⁻¹) = a * (b * h) * a⁻¹ := by group
-    _ = a * (h * b) * a⁻¹ := by rw [hb]
-    _ = a * h * a⁻¹ * (a * b * a⁻¹) := by group
-
 theorem octadConj_mem_Cfull
     (c : Subgroup.centralizer ({hGmat} : Set Gmat)) :
     octadConj * ((c : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) * octadConj⁻¹ ∈ Cfull := by
@@ -235,7 +208,7 @@ theorem octadConj_mem_Cfull
   have hc : ((c : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) * cosetRep 1 = cosetRep 1 * (c : Gmat) :=
     (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 c.2))
   rw [← octadConj_conj]
-  exact conj_comm_conj hc
+  exact rt_conj_comm hc
 
 theorem octadConj_inv_mem
     (d : Cfull) :
@@ -246,7 +219,7 @@ theorem octadConj_inv_mem
   have hd : (d : SpaceB ≃ₗ[ℚ] SpaceB) * Short.tStar = Short.tStar * d :=
     commute_tStar_of_mem_Cfull d.2
   rw [← octadConj_conj] at hd
-  have h := conj_comm_conj (a := octadConj⁻¹) hd
+  have h := rt_conj_comm (p := octadConj⁻¹) hd
   simp only [inv_inv] at h
   calc octadConj⁻¹ * (d : SpaceB ≃ₗ[ℚ] SpaceB) * octadConj * (cosetRep 1 : SpaceB ≃ₗ[ℚ] SpaceB) =
       octadConj⁻¹ * (d : SpaceB ≃ₗ[ℚ] SpaceB) * octadConj *
@@ -295,7 +268,7 @@ theorem orderOf_octadT :
   have hx2 : (⟨CFSG.Monster.Existence.xGmat, xGmat_mem_centralizer_hGmat⟩ :
       Subgroup.centralizer ({hGmat} : Set Gmat)) ^ 2 = 1 := by
     have h := pow_orderOf_eq_one CFSG.Monster.Existence.xGmat
-    rw [orderOf_xGmat'] at h
+    rw [Existence.orderOf_xGmat] at h
     exact Subtype.ext h
   refine orderOf_eq_prime ?_ ?_
   · rw [octadT, ← QuotientGroup.mk_pow, hx2, QuotientGroup.mk_one]
@@ -306,7 +279,7 @@ theorem orderOf_octadT :
       (Subgroup.orderOf_coe _).symm.trans orderOf_hGmat
     rcases (Short.mem_zpowers_iff_of_orderOf_eq_two hh2).1 h1 with h | h
     · have h' := congrArg Subtype.val h
-      have := orderOf_xGmat'
+      have := Existence.orderOf_xGmat
       rw [show CFSG.Monster.Existence.xGmat = 1 from h', orderOf_one] at this
       exact absurd this (by norm_num)
     · exact hGmat_ne_xGmat (congrArg Subtype.val h).symm
@@ -375,13 +348,6 @@ theorem exists_local_witness :
     ordProj_le_of_mulEquiv e.symm hcard⟩
   exact (MulEquiv.orderOf_eq sEquiv.symm _).trans
     ((Subgroup.orderOf_coe (⟨s, hsS⟩ : Shat)).symm.trans hs2)
-
-theorem ordProj_two_pow_mul_odd {k m : ℕ} (hm : Odd m) : ordProj[2] (2 ^ k * m) = 2 ^ k := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (Nat.pos_of_ne_zero
-      (fun h => by simp [h] at hm)).ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (Nat.not_even_iff_odd.2 hm ∘ even_iff_two_dvd.2),
-    add_zero]
 
 theorem isConj_rs_three_of_rank
     {s : Sbp} (hs : orderOf s = 2)

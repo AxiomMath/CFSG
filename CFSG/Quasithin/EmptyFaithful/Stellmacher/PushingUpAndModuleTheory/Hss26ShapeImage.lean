@@ -72,7 +72,7 @@ theorem redHom_ker {n : ℕ} (ψ : ↥(stab δ) →* Perm (Fin n))
     (hRQ : pCoreOf 2 X ≤ Qv δ) :
     (redHom ψ h.le_stab).ker = CFSG.Open.pCore 2 ↥X := by
   ext x
-  rw [MonoidHom.mem_ker, F1.mem_pCore_iff_coe]
+  rw [MonoidHom.mem_ker, A38c8.mem_pCore_iff_coe']
   change ψ (Subgroup.inclusion h.le_stab x) = 1 ↔ _
   rw [hker]
   constructor
@@ -85,7 +85,7 @@ theorem redHom_eq_one_iff {n : ℕ} (ψ : ↥(stab δ) →* Perm (Fin n))
     (hker : ∀ x : ↥(stab δ), ψ x = 1 ↔ (x : G) ∈ Qv δ) (h : SitSigma δ μ X)
     (hRQ : pCoreOf 2 X ≤ Qv δ) (x : ↥X) :
     redHom ψ h.le_stab x = 1 ↔ (x : G) ∈ pCoreOf 2 X := by
-  rw [← MonoidHom.mem_ker, redHom_ker ψ hker h hRQ, F1.mem_pCore_iff_coe]
+  rw [← MonoidHom.mem_ker, redHom_ker ψ hker h hRQ, A38c8.mem_pCore_iff_coe']
 
 theorem sylow_image {n : ℕ} {X P : Subgroup G} (hP : IsSylowTwoOf P X)
     (φ : ↥X →* Perm (Fin n)) (hφ : ∀ x : ↥X, φ x = 1 ↔ (x : G) ∈ pCoreOf 2 X)
@@ -94,7 +94,7 @@ theorem sylow_image {n : ℕ} {X P : Subgroup G} (hP : IsSylowTwoOf P X)
       ∃ T : Subgroup ↥φ.range, IsPGroup 2 T ∧ ¬ 2 ∣ T.index ∧ T ≠ ⊥ := by
   have hk : φ.ker = CFSG.Open.pCore 2 ↥X := by
     ext x
-    rw [MonoidHom.mem_ker, hφ, F1.mem_pCore_iff_coe]
+    rw [MonoidHom.mem_ker, hφ, A38c8.mem_pCore_iff_coe']
   have e : OTwoQuot X ≃* φ.range :=
     (QuotientGroup.quotientMulEquivOfEq hk.symm).trans (QuotientGroup.quotientKerEquivRange φ)
   set T : Subgroup ↥φ.range := ((P).subgroupOf X).map φ.rangeRestrict with hT
@@ -102,7 +102,7 @@ theorem sylow_image {n : ℕ} {X P : Subgroup G} (hP : IsSylowTwoOf P X)
     (hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm).map _
   have hkerP : φ.rangeRestrict.ker ≤ P.subgroupOf X := by
     intro x hx
-    rw [MonoidHom.ker_rangeRestrict, hk, F1.mem_pCore_iff_coe] at hx
+    rw [MonoidHom.ker_rangeRestrict, hk, A38c8.mem_pCore_iff_coe'] at hx
     exact isSylowTwoOf_pCoreOf_le hP hx
   have hTi : ¬ 2 ∣ T.index := by
     rw [hT, Subgroup.index_map_eq (f := φ.rangeRestrict) (H := P.subgroupOf X)

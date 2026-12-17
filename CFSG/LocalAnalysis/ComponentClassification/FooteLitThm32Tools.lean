@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitQuotientChain
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTypeRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,12 +45,12 @@ omit [Finite G] in
 theorem mem_coreActionKernel_conjugate {J : Subgroup G} {g x : G}
     (hx : g * x * g⁻¹ ∈ coreActionKernel J) : x ∈ coreActionKernel (conjugate J g) := by
   refine ⟨mem_normalizer_iff.mpr fun y => ?_, fun j hj => ?_⟩
-  · rw [mem_conjugate_iff, mem_conjugate_iff]
+  · rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
     have h := mem_normalizer_iff.mp hx.1 (g * y * g⁻¹)
     rw [show g * x * g⁻¹ * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ = g * (x * y * x⁻¹) * g⁻¹ by group]
       at h
     exact h
-  · rw [mem_conjugate_iff] at hj
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hj
     have h := hx.2 _ hj
     rw [show (g * j * g⁻¹)⁻¹ * (g * x * g⁻¹)⁻¹ * (g * j * g⁻¹) * (g * x * g⁻¹) =
       g * (j⁻¹ * x⁻¹ * j * x) * g⁻¹ by group] at h
@@ -59,7 +66,7 @@ theorem mem_coreActionKernel_of_le {J T : Subgroup G} {d : G} (hTJ : T ≤ J)
     d ∈ coreActionKernel T := by
   refine ⟨hdT, fun t ht => ?_⟩
   have hle : T ⊓ oddCoreIn J ≤ oddCoreIn T :=
-    le_oddCoreIn inf_le_left (fun x hx => mem_normalizer_inf' (le_normalizer hx)
+    le_oddCoreIn inf_le_left (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx)
       (mem_normalizer_oddCoreIn (le_normalizer (hTJ hx))))
       (Odd.of_dvd_nat (odd_card_oddCoreIn J) (card_dvd_of_le inf_le_right))
   refine hle (mem_inf.mpr ⟨?_, hd.2 t (hTJ ht)⟩)
@@ -78,7 +85,7 @@ theorem oddCoreIn_le_of_sup {T K : Subgroup G} (hTK : T ≤ K) (hsup : T ⊔ odd
     odd_card_sup_of_le_normalizer hOTK (odd_card_oddCoreIn T) (odd_card_oddCoreIn K)
   have hNK : N ≤ K := sup_le ((map_subtype_le _).trans hTK) (map_subtype_le _)
   have hTN : T ≤ normalizer (N : Set G) := fun x hx =>
-    mem_normalizer_sup (mem_normalizer_oddCoreIn (le_normalizer hx))
+    mem_normalizer_sup' (mem_normalizer_oddCoreIn (le_normalizer hx))
       (mem_normalizer_oddCoreIn (le_normalizer (hTK hx)))
   have hON : oddCoreIn K ≤ normalizer (N : Set G) := le_normalizer_sup_of_le_normalizer hOTK
   have hKN : K ≤ normalizer (N : Set G) := by
@@ -122,13 +129,13 @@ theorem mem_coreActionKernel_of_sup_conjugate {J J' T : Subgroup G} {d : G}
       (fun x hx => mem_normalizer_oddCoreIn (hJJ' (map_subtype_le _ hx)))
       (odd_card_oddCoreIn J) (odd_card_oddCoreIn J')
   have hJN : J ≤ normalizer (N : Set G) := fun x hx =>
-    mem_normalizer_sup (mem_normalizer_oddCoreIn (le_normalizer hx))
+    mem_normalizer_sup' (mem_normalizer_oddCoreIn (le_normalizer hx))
       (mem_normalizer_oddCoreIn (hJJ' hx))
   have hJ'N : J' ≤ normalizer (N : Set G) := fun x hx =>
-    mem_normalizer_sup (mem_normalizer_oddCoreIn (hJ'J hx))
+    mem_normalizer_sup' (mem_normalizer_oddCoreIn (hJ'J hx))
       (mem_normalizer_oddCoreIn (le_normalizer hx))
   have hTN : T ≤ normalizer ((T ⊓ N : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf' (le_normalizer hx) (sup_le hJN hJ'N (hT hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx) (sup_le hJN hJ'N (hT hx))
   have hle : T ⊓ N ≤ oddCoreIn T :=
     le_oddCoreIn inf_le_left hTN (Odd.of_dvd_nat hNodd (card_dvd_of_le inf_le_right))
   refine ⟨hdT, fun t ht => hle (mem_inf.mpr ⟨?_, ?_⟩)⟩
@@ -147,13 +154,13 @@ theorem mem_coreActionKernel_of_sup_conjugate {J J' T : Subgroup G} {d : G}
     have h3 : j⁻¹ * d⁻¹ * j * d ∈ oddCoreIn J := hdJ.2 j hj
     rw [show (j' * j)⁻¹ * d⁻¹ * (j' * j) * d =
       (j⁻¹ * (j'⁻¹ * d⁻¹ * j' * d) * j) * (j⁻¹ * d⁻¹ * j * d) by group]
-    exact mul_mem (mem_sup_right h2) (mem_sup_left h3)
+    exact mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left h3)
 
 theorem le_coreActionKernel_of_commutator_le {H K : Subgroup G} {b : G}
     (hHK : H ≤ normalizer (K : Set G)) (hKb : K ≤ centralizer ({b} : Set G))
     (h : ⁅H, K⁆ ≤ oddCoreOfCentralizer b) : H ≤ coreActionKernel K := by
   have hle : K ⊓ oddCoreOfCentralizer b ≤ oddCoreIn K :=
-    le_oddCoreIn inf_le_left (fun x hx => mem_normalizer_inf' (le_normalizer hx)
+    le_oddCoreIn inf_le_left (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx)
       (mem_normalizer_oddCoreOfCentralizer (hKb hx)))
       (Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer b) (card_dvd_of_le inf_le_right))
   intro x hx
@@ -212,9 +219,9 @@ theorem commutator_le_coreActionKernel_of_inf_centralizer {Y K : Subgroup G} {k 
   have hNodd : ¬ 2 ∣ Nat.card N := fun h2 =>
     (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hY (card_dvd_of_le inf_le_left)))
       (even_iff_two_dvd.mpr h2)
-  have hkp : IsPGroup 2 (zpowers k) := isPGroup_zpowers_of_orderOf hk
+  have hkp : IsPGroup 2 (zpowers k) := isPGroup_zpowers_of_orderOf_two hk
   have hkN : zpowers k ≤ normalizer (N : Set G) := (zpowers_le).mpr
-    (mem_normalizer_inf' hkY (mem_normalizer_coreActionKernel hkK.1))
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hkY (mem_normalizer_coreActionKernel hkK.1))
   have hcov : ∀ y ∈ Y, ∃ c ∈ Y ⊓ centralizer ({k} : Set G), c⁻¹ * y ∈ coreActionKernel K := by
     intro y hy
     obtain ⟨n, hn, hyn⟩ := exists_mul_mem_centralizer hkp hNodd hkN (y := y) (fun u hu => by
@@ -227,7 +234,7 @@ theorem commutator_le_coreActionKernel_of_inf_centralizer {Y K : Subgroup G} {k 
       rw [show y⁻¹ * (u * y * u⁻¹) = (y⁻¹ * u * y) * u⁻¹ by group]
       exact mul_mem h1 (inv_mem huK))
     refine ⟨y * n, mem_inf.mpr ⟨mul_mem hy (mem_inf.mp hn).1, ?_⟩, ?_⟩
-    · rw [← centralizer_zpowers_eq]; exact hyn
+    · rw [← centralizer_zpowers']; exact hyn
     · rw [show (y * n)⁻¹ * y = n⁻¹ by group]; exact inv_mem (mem_inf.mp hn).2
   rw [commutator_le]
   intro y₁ hy₁ y₂ hy₂
@@ -256,7 +263,7 @@ theorem exists_involution_central_of_le_normalizer {S N : Subgroup G} (hS : IsPG
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent S := hS.isNilpotent
   have hSSN : S ≤ normalizer ((S ⊓ N : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf' (le_normalizer hx) (hSN hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx) (hSN hx)
   have : ((S ⊓ N).subgroupOf S).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hSSN
   have hM : (S ⊓ N).subgroupOf S ≠ ⊥ := by
@@ -283,7 +290,7 @@ theorem exists_involution_commute {N : Subgroup G} {a : G} (ha : orderOf a = 2)
     ∃ u ∈ N, orderOf u = 2 ∧ a * u = u * a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := N ⊔ zpowers a with hH
-  have haH : a ∈ H := mem_sup_right (mem_zpowers a)
+  have haH : a ∈ H := Subgroup.mem_sup_right (mem_zpowers a)
   have hHN : H ≤ normalizer (N : Set G) := sup_le le_normalizer ((zpowers_le).mpr haN)
   have hP0 : IsPGroup 2 ((zpowers a).subgroupOf H) := by
     refine IsPGroup.of_card (n := 1) ?_
@@ -374,22 +381,6 @@ theorem mem_oddCoreIn_of_mem_coreActionKernel {J : Subgroup G}
   rw [hZ, mem_bot, QuotientGroup.eq_one_iff] at hmem
   exact (mem_pPrimeCore_iff_mem_oddCoreIn _).mp hmem
 
-omit [Finite G] in
-theorem center_quotient_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : center (X ⧸ pPrimeCore 2 X) = ⊥) : center (Y ⧸ pPrimeCore 2 Y) = ⊥ := by
-  set e' := UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : e'.symm z ∈ center (X ⧸ pPrimeCore 2 X) := by
-    rw [mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e'.symm.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hz g']
-  rw [h, mem_bot] at h1
-  rw [mem_bot]
-  have h2 := congrArg e' h1
-  rwa [MulEquiv.apply_symm_apply, map_one] at h2
-
 theorem center_ne_bot_of_mem_sup {k : G} (hk : orderOf k = 2) {J J' : Subgroup G}
     (hJ : IsTwoComponentAt k J) (hJ' : IsTwoComponentAt k J') (hne : J ≠ J')
     (hZ' : center (J ⧸ pPrimeCore 2 J) = ⊥ → center (J' ⧸ pPrimeCore 2 J') = ⊥)
@@ -419,8 +410,8 @@ theorem center_ne_bot_of_mem_sup {k : G} (hk : orderOf k = 2) {J J' : Subgroup G
       (odd_card_oddCoreIn J') (odd_card_oddCoreIn J)
   have hkmem : k ∈ oddCoreIn J' ⊔ oddCoreIn J := by
     rw [← hkjj]
-    exact mul_mem (mem_sup_left hj'O) (mem_sup_right hjO)
-  have h1 := odd_orderOf_of_mem_of_odd hodd hkmem
+    exact mul_mem (Subgroup.mem_sup_left hj'O) (Subgroup.mem_sup_right hjO)
+  have h1 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hodd hkmem
   rw [hk] at h1
   exact absurd h1 (by decide)
 

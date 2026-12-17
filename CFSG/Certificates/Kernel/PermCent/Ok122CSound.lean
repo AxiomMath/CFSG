@@ -10,15 +10,11 @@ namespace CFSG.Certificates.Kernel.PkCV
 
 open Equiv Equiv.Perm CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 
-theorem ite_true_eq (c : Prop) [Decidable c] (x : Bool) :
-    (if c then x else true) = (!decide c || x) := by
-  by_cases h : c <;> simp [h]
-
-theorem ok122_eq_G : ok122 = ok122G inv7 ord3 swaps7 fun σ => σ.support.card := by
+theorem ok122_eq_G : ok122 = ok122G inv7 ord3 swaps7 fun σ => σ.supportFinset.card := by
   unfold ok122 ok122G swaps7
   simp only [swap_inv]
   simp only [inV]
-  simp only [ite_true_eq, Bool.decide_and, decide_not, Bool.decide_or, Bool.decide_eq_true, List.any_filter,
+  simp only [Bool.ite_true_right, Bool.decide_and, decide_not, Bool.decide_or, Bool.decide_eq_true, List.any_filter,
     List.all_filter, List.all_flatMap, List.all_map, Function.comp_def, Bool.not_and,
     Bool.not_not, Bool.or_assoc]
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2Lines
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -22,7 +23,7 @@ theorem one_le_pRank_of_le (hp : p.Prime) {A Q : Subgroup G} (hA : IsElemAbelian
   have hyp : y ^ p = 1 := hA.2 y (hQA hyQ)
   have : Fact p.Prime := ⟨hp⟩
   exact CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.zpowers_le.2 hyQ)
-    (isElemAbelian_zpowers hyp)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp)
     (by rw [Nat.card_zpowers, orderOf_eq_prime hyp hy1, pow_one])
 
 theorem coreGenerationVOf_of_normalizerGens (hp : p.Prime) (h : NormalizerGens G p) :

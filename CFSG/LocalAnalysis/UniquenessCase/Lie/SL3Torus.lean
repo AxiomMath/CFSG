@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3Aut
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -105,7 +106,7 @@ theorem uc22pwI3_torus_action [Finite K] [CharP K 2]
     ∃ (i : ℕ) (ε : Bool), ∀ d ∈ SpecialLinearGroup.diagonalTorus K 3,
       ν d * (uc22pwI3TorusMap K ε i d)⁻¹ ∈ unitriangular 3 K := by
   obtain ⟨A, φ, ε, hε, hνeq⟩ := CFSG.Quasithin.H13.Ch4.KGSL3.exists_standard ν
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow φ
+  obtain ⟨i, hi⟩ := exists_frob_pow φ
   have hpre : ∀ u₁ ∈ unitriangular 3 K, ν.symm u₁ ∈ unitriangular 3 K ∧ ν (ν.symm u₁) = u₁ := by
     intro u₁ hu₁
     have h2 : ν (ν.symm u₁) = u₁ := ν.apply_symm_apply u₁

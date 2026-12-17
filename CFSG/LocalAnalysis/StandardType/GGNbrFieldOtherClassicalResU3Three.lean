@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldUnitary
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneUnitaryLabel
 public import CFSG.HardMathSupport.Lang.Proving.CubeNormOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -98,7 +99,7 @@ theorem ggCenterKp_u3Three
     (LargeEvenProjMk (LargeEvenSUGroup (Fin 3) K (2 ^ n))) (QuotientGroup.mk'_surjective _)
     (fun E _ _ π hπ hcen =>
       CFSG.LieType.Steinberg.CentralExt.SUOdd.statedSU_odd_exists_section_of_central
-        (F := K) (p := 2) (f := n) hK (by omega) le_rfl (by decide) (dq_ne_U3Three hn) hπ hcen)
+        (F := K) (p := 2) (f := n) hK (by omega) le_rfl (by decide) (three_pair_ne hn) hπ hcen)
     ψ hψ hker hperf
   have hkerMap : ψ.ker ≤ ((LargeEvenScalars (Fin 3) K).subgroupOf
       (LargeEvenSUGroup (Fin 3) K (2 ^ n))).map φ := by
@@ -190,7 +191,7 @@ theorem ggFixDataKX_u3Three
   have hm : 2 ≤ n / orderOf σ := by
     rw [hσord]
     exact two_le_div_three_U3Three hn1 h3n hn3
-  have hdq : ((3 : ℕ), 2 ^ (n / orderOf σ)) ≠ (3, 2) := dq_ne_U3Three hm
+  have hdq : ((3 : ℕ), 2 ^ (n / orderOf σ)) ≠ (3, 2) := three_pair_ne hm
   obtain ⟨-, -, hk⟩ := fixF_data hn1 hK σ hσ
   have : CharP (fixF σ) 2 := charP_fixF hn1 hK σ hσ
   have h3' : 3 ∣ 2 ^ (n / orderOf σ) + 1 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.Minuscule.Datum
 public import CFSG.LocalAnalysis.StandardType.PhanEChevModel
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 

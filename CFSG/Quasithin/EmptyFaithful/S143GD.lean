@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143EH
 public import CFSG.Quasithin.EmptyFaithful.S143FK
 public import CFSG.Quasithin.EmptyFaithful.S143GB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem Counter.centralizer_inf_rOf_Ac {t : G} (htT : t ∈ T) (htRQ : t ∉ rOf
       (pCoreOf_le 2 (iTwo T M))
     have hAN : c.Ac hrW hrV hr2 ≤
         Subgroup.normalizer (conjSubgroup (c.Ac hrW hrV hr2) t : Set G) := fun γ hγ => by
-      refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+      refine mem_normalizer_of_both (fun y hy => ?_) (fun y hy => ?_)
       · exact c.conjAc_conj_mem hrW hrV hr2 htT (hAiTwo hγ) hy
       · have := c.conjAc_conj_mem hrW hrV hr2 htT ((iTwo T M).inv_mem (hAiTwo hγ)) hy
         simpa using this
@@ -42,7 +43,7 @@ theorem Counter.centralizer_inf_rOf_Ac {t : G} (htT : t ∈ T) (htRQ : t ∉ rOf
       apply c.comm_r_ne_one_of_mem_conj hrW hrV hr2 htT htRQ ha' ha'V
       have haA : a ∈ Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) := by
         refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-        exact mul_comm_of_sq_eq_one (fun z hz => c.sq_Ac hrW hrV hr2 hz) hy ha
+        exact comm_of_sq (fun z hz => c.sq_Ac hrW hrV hr2 hz) hy ha
       have ha'C : a' ∈ Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G) := by
         have := (Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G)).mul_mem
           ((Subgroup.centralizer (c.Ac hrW hrV hr2 : Set G)).inv_mem haA) hxC
@@ -53,7 +54,7 @@ theorem Counter.centralizer_inf_rOf_Ac {t : G} (htT : t ∈ T) (htRQ : t ∉ rOf
         _ = 1 := by group
   · intro x hx
     refine ⟨Subgroup.mem_centralizer_iff.mpr fun y hy => ?_, c.Ac_le_rOf hrW hrV hr2 hx⟩
-    exact mul_comm_of_sq_eq_one (fun z hz => c.sq_Ac hrW hrV hr2 hz) hy hx
+    exact comm_of_sq (fun z hz => c.sq_Ac hrW hrV hr2 hz) hy hx
 
 omit c hrW hrV hr2 [Finite G] in
 theorem oTwoUpper_kOf (A : Subgroup G) : oTwoUpper (kOf T M A) = kOf T M A := by
@@ -61,7 +62,7 @@ theorem oTwoUpper_kOf (A : Subgroup G) : oTwoUpper (kOf T M A) = kOf T M A := by
   refine sup_le ?_ ?_
   · calc oTwoUpper (mcOf T ⊓ Subgroup.normalizer (A : Set G))
         = oTwoUpper (oTwoUpper (mcOf T ⊓ Subgroup.normalizer (A : Set G))) :=
-          (A4.oTwoUpper_oTwoUpper _).symm
+          (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
       _ ≤ oTwoUpper (kOf T M A) := oTwoUpper_mono le_sup_left
   · calc yOfL22 T M = oTwoUpper (yOfL22 T M) := (oTwoUpper_yOfL22 T M).symm
       _ ≤ oTwoUpper (kOf T M A) := oTwoUpper_mono le_sup_right

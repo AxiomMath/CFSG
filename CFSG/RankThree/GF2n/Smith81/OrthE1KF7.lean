@@ -37,7 +37,7 @@ theorem kf7_listGroup_exists_noncomm {D : Type} [Group D] [Finite D] (h : ListGr
       CFSG.CGT.PushingUpLit.STT.m22_noncomm hc
   · obtain ⟨e⟩ : Nonempty (D ≃* ↥CFSG.Blueprint.NativeSporadic.M23) := hM23
     exact CFSG.CGT.PushingUpLit.STT.not_forall_comm_of_equiv e
-      CFSG.CGT.PushingUpLit.STT.m23_noncomm hc
+      Quasithin.H13.m23_not_comm hc
   · obtain ⟨e⟩ : Nonempty (D ≃* ↥CFSG.Blueprint.NativeSporadic.M24) := hM24
     exact CFSG.CGT.PushingUpLit.STT.not_forall_comm_of_equiv e
       CFSG.CGT.PushingUpLit.STT.m24_noncomm hc

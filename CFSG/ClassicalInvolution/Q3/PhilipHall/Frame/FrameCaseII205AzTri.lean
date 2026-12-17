@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf9Sec
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -103,7 +104,7 @@ theorem classicalOrQuiet_or_of_cent_sec' {n : ℕ} (h : SecCoreHyp n R S t)
   have hgenq := oddQuot_selfGen (N := classicalInvolutionOddCore ↥H) hgenH
   obtain ⟨e⟩ := hq8H
   have hq8q := (sylowEquiv hdH hHodd).symm.trans e
-  have hOq : TightOddFree (SecQ R c) := CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+  have hOq : TightOddFree (SecQ R c) := SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   obtain ⟨S₀, hdc, ⟨e₀⟩⟩ := toCore hdq
   have hidem := tightCore_idem (secR R c)
   have hgenc : TightSelfGen (tightCore (secR R c)) := by

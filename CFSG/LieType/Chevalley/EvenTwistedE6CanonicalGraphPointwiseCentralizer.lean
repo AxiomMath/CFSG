@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.EvenE6CanonicalGraphPointwiseCentralizer
 public import CFSG.LieType.Chevalley.DiagramCoordinateFixedStructure
 public import CFSG.LieType.AlgebraicGroups.E6RationalTwistedFaithful
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -51,7 +53,7 @@ theorem even_twisted_E6_canonical_graph_full_pointwise_centralizer
   have hηN : ∀ n ∈ ((J.subgroupOf C).map MulAut.conj : Subgroup (MulAut C)), n * η = η * n := by
     rintro _ ⟨j, hj, rfl⟩
     have h1 : η * MulAut.conj j * η⁻¹ = MulAut.conj j := by
-      rw [mulAut_mul_conj_mul_inv, (hfixη j).2 (Subgroup.mem_subgroupOf.1 hj)]
+      rw [Fischer.mul_conj_mul_inv, (hfixη j).2 (Subgroup.mem_subgroupOf.1 hj)]
     calc MulAut.conj j * η = η * MulAut.conj j * η⁻¹ * η := by rw [h1]
       _ = η * MulAut.conj j := by group
   refine le_antisymm (fun β hβ => ?_) (Subgroup.zpowers_le.2 (Subgroup.mem_inf.2
@@ -64,7 +66,7 @@ theorem even_twisted_E6_canonical_graph_full_pointwise_centralizer
       ⟨j, Subgroup.mem_subgroupOf.2 hj, rfl⟩
     have h1 : MulAut.conj j * β = β * MulAut.conj j := Subgroup.mem_centralizer_iff.1 hβN _ hn
     have h2 : MulAut.conj (β j) = MulAut.conj j := by
-      rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
     exact hinj h2
   obtain ⟨g, u, δ, hβ⟩ := hNF β
   set D : ModGL TwistTag.E6.tag K :=
@@ -124,7 +126,7 @@ theorem even_twisted_E6_canonical_graph_full_pointwise_centralizer
     show ι (σE c) = Fr (ι c)
     rw [hσE, map_pow, hFr2]
   have hxL : baseChangeGL ι x ∈ adjointGroup TwistTag.E6.tag L := by
-    rw [hx, map_mul, hD, baseChangeGL_rootDiagUnit]
+    rw [hx, map_mul, hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup ι hgC)
       (exceptional_Lang_adjoint_diagonal_lift _ L _).1
   have hPL : baseChangeGL ι P = diagramMap TwistTag.E6 L := baseChangeGL_diagramMap ι _
@@ -183,7 +185,7 @@ theorem even_twisted_E6_canonical_graph_full_pointwise_centralizer
   obtain ⟨φk, hφk, hordk, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two hf hk
   obtain ⟨δ', hδ'⟩ : ∃ δ' : k ≃+* k, ∀ c, δ' c = c ^ 2 ^ s :=
-    ⟨φk ^ s, CFSG.LocalAnalysis.ComponentInitial.ringAut_pow_apply_of_sq hφk s⟩
+    ⟨φk ^ s, ringAut_pow_apply_of_sq hφk s⟩
   have hδι : ∀ c : k, δ (ι₀ c) = ι₀ (δ' c) := fun c => by rw [hδs, hδ', map_pow]
   have hδbase : ∀ j : ModGL TwistTag.E6.tag k,
       Units.map (entrywiseHom δ.toRingHom) (baseChangeGL ι₀ j) =
@@ -233,7 +235,7 @@ theorem even_twisted_E6_canonical_graph_full_pointwise_centralizer
   have hx₀1 : x₀ = 1 := congrArg Subtype.val (e.injective (hy1.trans (map_one e).symm))
   have hfs : f ∣ s := by
     have h1 : φk ^ s = 1 := RingEquiv.ext fun c => by
-      rw [CFSG.LocalAnalysis.ComponentInitial.ringAut_pow_apply_of_sq hφk, ← hδ', hδ'1]
+      rw [ringAut_pow_apply_of_sq hφk, ← hδ', hδ'1]
       rfl
     rw [← hordk]
     exact orderOf_dvd_of_pow_eq_one h1

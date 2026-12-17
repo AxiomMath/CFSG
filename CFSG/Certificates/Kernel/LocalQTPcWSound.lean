@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.LocalQT.PcW
 public import Certificates.Data.Kernel.LocalQT.BaseT
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHeCnt
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
@@ -135,17 +137,6 @@ theorem rep_comm (hn : n < 2 ^ 32) (hw : 0 < w) {a b c d : Nat} {A B C D : Array
 
 end Rep
 
-theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true :=
-  (bAnd_iff a b).1 h
-
-theorem ne_of_bIf {a b : Nat} (h : Bool.rec (motive := fun _ => Bool) true false (Nat.beq a b) = true) :
-    a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact Bool.false_ne_true h
-
 theorem ne_of_neB {a b : Nat} (h : neB a b = true) : a ≠ b :=
   ne_of_bIf h
 
@@ -190,7 +181,7 @@ theorem distF_spec : ∀ {l acc : List Nat}, distF l acc = true → l.Nodup ∧ 
         Bool.rec (motive := fun _ => Bool) false (distF l (v :: acc))
           (Bool.rec (motive := fun _ => Bool) true false (memK v acc))) := rfl
     rw [e, strictB_eqP] at h
-    obtain ⟨h1, h2⟩ := bAnd_true h
+    obtain ⟨h1, h2⟩ := Benes.andB_true h
     have hx := memK_false (not_memK h1)
     obtain ⟨hn, ha⟩ := distF_spec h2
     refine ⟨List.nodup_cons.2 ⟨fun hm => ha x hm List.mem_cons_self, hn⟩, fun a ham => ?_⟩
@@ -203,7 +194,7 @@ theorem allL_spec {α : Type} {f : α → Bool} : ∀ {l : List α}, allL l f = 
   | a :: l, h, x, hx => by
     have e : allL (a :: l) f = Bool.rec (motive := fun _ => Bool) false (allL l f) (f a) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := bAnd_true h
+    obtain ⟨h1, h2⟩ := Benes.andB_true h
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h1
     · exact allL_spec h2 x hx
@@ -215,7 +206,7 @@ theorem sortK_spec : ∀ {l : List Nat} {lb : Nat}, sortK l lb = true →
     have e : sortK (a :: l) lb = Bool.rec (motive := fun _ => Bool) false (sortK l (Nat.succ a))
         (Nat.ble lb a) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := bAnd_true h
+    obtain ⟨h1, h2⟩ := Benes.andB_true h
     have hle : lb ≤ a := Nat.le_of_ble_eq_true h1
     obtain ⟨hl, hp⟩ := sortK_spec h2
     refine ⟨fun b hb => ?_, List.pairwise_cons.2 ⟨fun b hb => hl b hb, hp⟩⟩
@@ -232,14 +223,14 @@ theorem imgsK_eq (w m c : Nat) : ∀ l : List Nat, imgsK w m c l = l.map (pg w m
 
 theorem labK_spec {n w c : Nat} {t : Array Nat} {x : List Nat} (hc : Rep n w c t)
     (h : labK n w (mask w) c x = true) : ptAct t x = x := by
-  obtain ⟨h1, h23⟩ := bAnd_true h
-  obtain ⟨h2, h3⟩ := bAnd_true h23
+  obtain ⟨h1, h23⟩ := Benes.andB_true h
+  obtain ⟨h2, h3⟩ := Benes.andB_true h23
   obtain ⟨-, hsort⟩ := sortK_spec h1
   have hall := allL_spec h2
   rw [imgsK_eq] at h3
   have hnd := (distF_spec h3).1
   have hlt : ∀ p ∈ x, p < n ∧ pg w (mask w) c p ∈ x := fun p hp => by
-    obtain ⟨a, b⟩ := bAnd_true (hall p hp)
+    obtain ⟨a, b⟩ := Benes.andB_true (hall p hp)
     exact ⟨by simpa [Nat.blt_eq] using a, memK_spec b⟩
   have hmap : x.map (fun p => t.getD p 0) = x.map (pg w (mask w) c) := by
     apply List.map_congr_left
@@ -406,10 +397,6 @@ theorem witPOk_of_cp (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (hm : m = mask w)
 
 end Wit
 
-theorem lenA_eq {α : Type} : ∀ l : List α, CFSG.KC.LQT.L.lenA l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenA_eq l)
-
 theorem nthP_eq : ∀ (l : List (Nat × Nat)) (i : Nat), CFSG.KC.LQT.PP.nthP l i = l[i]!
   | [], _ => rfl
   | _ :: _, 0 => rfl
@@ -427,7 +414,7 @@ theorem allR_spec' {lo len : Nat} {f : Nat → Bool} (h : CFSG.KC.LQT.PP.allR lo
         Bool.rec (motive := fun _ => Bool) false (CFSG.KC.LQT.PP.allR lo m f) (f (Nat.add lo m)) :=
       rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := bAnd_true h
+    obtain ⟨h1, h2⟩ := Benes.andB_true h
     intro j hj
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
     · exact ih h2 j hj
@@ -443,7 +430,7 @@ theorem nodesT_spec {n w : Nat} {prog : List (Nat × Nat)} {TF : Nat → Nat} {l
     rw [Nat.ble_eq]
     exact h2
   have e2 : Nat.blt j (Nat.add (CFSG.KC.LQT.L.lenA prog) 2) = true := by
-    rw [lenA_eq, Nat.blt_eq]
+    rw [BW.Pf.lenA_eq, Nat.blt_eq]
     exact h3
   change Bool.rec (motive := fun _ => Bool) true
     (Nat.beq (TF j) (CFSG.KC.LQT.PW.mulW n w (TF (CFSG.KC.LQT.PP.nthP prog (Nat.sub j 2)).1)

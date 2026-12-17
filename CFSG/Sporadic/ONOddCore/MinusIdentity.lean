@@ -1,7 +1,9 @@
 module
 
-public import CFSG.Sporadic.ONOddCore.MinusCheck
 public import CFSG.Sporadic.Schreier.ONVectorOrder
+import Certificates.Kernel.Sporadic.ON.Minus2124
+import Certificates.Kernel.Sporadic.ON.Order2212
+public import CFSG.Sporadic.ONOddCore.MinusCheckInputs
 
 public noncomputable section
 
@@ -29,7 +31,7 @@ theorem minus_facts :
       trInvApp invs[1]! Ls[1]! Ls[1]!.pts.size k1
         (trInvApp invs[0]! Ls[0]! Ls[0]!.pts.size k0 sigmaArr[base[2]!]!) = 81515 ∧
       ¬ Ls[2]!.pos[81515]! < Ls[2]!.pts.size ∧ base[2]! = 100817 := by
-  have h := minus_cert
+  have h := CertificateChecks.KernelSpor.ON.facts
   simp only [minusOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.not_eq_true',
     decide_eq_false_iff_not] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
@@ -58,7 +60,7 @@ theorem transversal_at
       (lev N qonStrongArrs Data.baseList.toArray i).pts.size) :
     QON.transversal? ⟨i, hi⟩ z = some (levT QON qonStrongArrs Data.baseList.toArray i
       ((lev N qonStrongArrs Data.baseList.toArray i).pos[(z : ℕ)]!)) := by
-  have hF := chainFacts qon_chain_cert.1
+  have hF := chainFacts CertificateChecks.KernelSpor.ON.facts2212.1
   have hpt := (qon_arrays.levelFacts hF hi).pts_pos z z.isLt hk
   have hz : levPts QON qonStrongArrs Data.baseList.toArray i
       ((lev N qonStrongArrs Data.baseList.toArray i).pos[(z : ℕ)]!) = z := by
@@ -75,7 +77,7 @@ theorem levT_inv_val
       trInvApp (invsOf N qonStrongArrs Data.baseList.toArray)[i]!
         (lev N qonStrongArrs Data.baseList.toArray i)
         (lev N qonStrongArrs Data.baseList.toArray i).pts.size k x :=
-  (qon_arrays.trInvApp_eq (chainFacts qon_chain_cert.1) hi _ k hk hk x x.isLt).symm
+  (qon_arrays.trInvApp_eq (chainFacts CertificateChecks.KernelSpor.ON.facts2212.1) hi _ k hk hk x x.isLt).symm
 
 theorem sigma_sift :
     ∃ (h0 : 0 < QON.baseCount) (h1 : 1 < QON.baseCount) (h2 : 2 < QON.baseCount)
@@ -117,7 +119,7 @@ theorem sigma_sift :
       Equiv.Perm.mul_apply, ht₀, levT_inv_val h0 (by rw [hz0]; exact hk0)]
     simp only [sigma_val, qon_base_val]
   refine ⟨h0, h1, h2, t₀, t₁, ht0, ht1, by rw [qon_base_val, hb2], hz2, ?_⟩
-  apply qon_arrays.transversal_eq_none (chainFacts qon_chain_cert.1) h2
+  apply qon_arrays.transversal_eq_none (chainFacts CertificateChecks.KernelSpor.ON.facts2212.1) h2
   rw [hz2]
   exact hnot
 

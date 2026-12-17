@@ -117,7 +117,7 @@ theorem rowsNe_of {X Y : Array V2} {x y : Nat} (hX : WfA X ∧ encR X = x) (hY :
       Decidable.not_not] at hv
     have hm : p % 128 < 128 := Nat.mod_lt _ (by omega)
     by_cases hj : p % 128 < 112
-    · rw [← testBit_v2N _ hm, ← testBit_v2N _ hm, hv _ hj]
+    · rw [← CFSG.KC.J4Q.testBit_V2 _ hm, ← CFSG.KC.J4Q.testBit_V2 _ hm, hv _ hj]
     · have wX := CFSG.Sporadic.J4.rows_getD_wf (rows_wf_of hX.1) (p / 128)
       have wY := CFSG.Sporadic.J4.rows_getD_wf (rows_wf_of hY.1) (p / 128)
       rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (v2N_lt112 wX)

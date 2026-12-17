@@ -23,7 +23,7 @@ theorem exists_fusionBenderBorel_of_isSzOrU3 [Finite L] (hL : IsSzOrU3 L) :
 
 theorem isBenderGroup_of_isSzOrU3 (hL : IsSzOrU3 L) : CFSG.BenderSuzuki.IsBenderGroup L := by
   rcases hL with ⟨a, ha, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩
-  · exact isBenderGroup_of_mulEquiv_sz ha e
+  · exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv_sz ha e
   · exact isBenderGroup_of_mulEquiv_psu3 hf e
 
 theorem card_sylow_of_isSzOrU3 [Finite L] (hL : IsSzOrU3 L) (P : Sylow 2 L) :

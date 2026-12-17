@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdL2
 public import CFSG.RankThree.PartTwo.KFacts.KS116TorusAbelian
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall_2
 
 public section
 

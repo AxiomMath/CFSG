@@ -249,17 +249,6 @@ theorem sq_mem_of_transitive {A P N : Subgroup X} (hP : IsPGroup 2 P) (_hNP : N 
   rw [e]
   exact N.mul_mem (N.mul_mem hww (N.inv_mem hn1)) (N.inv_mem hn2)
 
-theorem dvd_of_two_pow_sub_one_dvd {n m : ℕ} (_hn : 0 < n) (h : 2 ^ n - 1 ∣ 2 ^ m - 1) :
-    n ∣ m := by
-  have h1 : Nat.gcd (2 ^ n - 1) (2 ^ m - 1) = 2 ^ n - 1 := Nat.gcd_eq_left h
-  rw [Nat.pow_sub_one_gcd_pow_sub_one] at h1
-  have h2 : 2 ^ Nat.gcd n m = 2 ^ n := by
-    have a1 : 1 ≤ 2 ^ Nat.gcd n m := Nat.one_le_two_pow
-    have a2 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    omega
-  have h3 : Nat.gcd n m = n := Nat.pow_right_injective (le_refl 2) h2
-  exact h3 ▸ Nat.gcd_dvd_right n m
-
 theorem exists_central_mod {S P N : Subgroup X} (hS : IsPGroup 2 S) (hNP : N ≤ P) (hPS : P ≤ S)
     (hNn : ∀ s ∈ S, ∀ x ∈ N, s * x * s⁻¹ ∈ N) (hPn : ∀ s ∈ S, ∀ x ∈ P, s * x * s⁻¹ ∈ P)
     (hne : N ≠ P) :

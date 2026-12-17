@@ -33,7 +33,6 @@ theorem inner_le_range (δ : MulAut (matrixProjectiveDerived Q))
   obtain ⟨B, rfl⟩ := matrixProjectiveProjection_surjective Q y
   exact matrixProjectiveConjugation_incl Q A B
 
-open CFSG.ComponentClassification.CatalogueBOrthogonalFixedTransfer (matrixLinearEquiv_scalar)
 
 theorem exists_isometry_of_linear [Finite K] [CharP K 2] (hQ : ∃ v, Q v ≠ 0)
     (g : linearSimilarityPairs Q) :
@@ -55,7 +54,7 @@ theorem exists_isometry_of_linear [Finite K] [CharP K 2] (hQ : ∃ v, Q v ≠ 0)
     intro v
     have h1 := multiplierHom_spec Q hQ g v
     have h2 : matrixLinearEquiv g.val.val.left v = (u : K) • matrixLinearEquiv B v := by
-      rw [← hA, hAB, matrixLinearEquiv_mul, mul_apply_eq_comp, matrixLinearEquiv_scalar]
+      rw [← hA, hAB, matrixLinearEquiv_mul, mul_apply_eq_comp, ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv]
     have h3 : Q (matrixLinearEquiv g.val.val.left v) = (u : K) ^ 2 * Q (matrixLinearEquiv B v) := by
       rw [h2, QuadraticMap.map_smul, smul_eq_mul, _root_.sq]
     have h4 : (multiplierHom Q hQ g : K) = (u : K) ^ 2 := by rw [hc, hu, _root_.sq]; rfl
@@ -276,3 +275,27 @@ theorem outPChain_POmegaPlus_four {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {X : Ty
 end Models
 
 end CFSG.RankThree.PartOne.OutStructure
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+open CFSG.RankThree.PartOne.OutStructure
+open Matrix
+open Subgroup
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
+open scoped commutatorElement
+variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
+
+public theorem linearConjugationHom_range_eq_orthD :
+    (linearConjugationHom Q).range = orthD Q := by
+  ext δ
+  rw [mem_orthD_iff, MonoidHom.mem_range]
+  constructor
+  · rintro ⟨g, rfl⟩
+    exact ⟨g, rfl⟩
+  · rintro ⟨g, rfl⟩
+    exact ⟨g, rfl⟩
+
+end CFSG.HardMathSupport.Timmesfeld.Tables.T1b

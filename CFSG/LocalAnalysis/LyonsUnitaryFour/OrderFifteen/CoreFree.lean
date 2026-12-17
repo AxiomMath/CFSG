@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.AutomizerExclusion
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -11,17 +13,6 @@ section Helpers
 
 variable {H : Type*} [Group H]
 
-theorem conj_mem_map_of_characteristic {X : Subgroup H} {D : Subgroup X} [hD : D.Characteristic]
-    {g : H} (hg : g ∈ Subgroup.normalizer (X : Set H)) {x : H} (hx : x ∈ D.map X.subtype) :
-    g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
 variable [Finite H]
 
 theorem map_oddCore_le_oddCore_of_isSubnormal {X : Subgroup H} (hX : X.IsSubnormal) :
@@ -29,29 +20,29 @@ theorem map_oddCore_le_oddCore_of_isSubnormal {X : Subgroup H} (hX : X.IsSubnorm
   have key : ∀ {X Y : Subgroup H}, X ≤ Y → Y ≤ Subgroup.normalizer (X : Set H) →
       (CFSG.oddCore X).map X.subtype ≤ (CFSG.oddCore Y).map Y.subtype := by
     intro X Y hXY hYN
-    have := oddCore_characteristic X
+    have := ClassicalInvolution.Q3.oddCore_characteristic_of_finite X
     have hLY : (CFSG.oddCore X).map X.subtype ≤ Y := (Subgroup.map_subtype_le _).trans hXY
     have hle : ((CFSG.oddCore X).map X.subtype).subgroupOf Y ≤ CFSG.oddCore Y := by
       apply le_sSup
       refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
       · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using conj_mem_map_of_characteristic (hYN y.2) hl
+        simpa using conj_mem_map_of_characteristic' (hYN y.2) hl
       · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLY).toEquiv,
           Subgroup.card_map_of_injective X.subtype_injective]
-        exact odd_card_oddCore X
+        exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
     calc (CFSG.oddCore X).map X.subtype
         = (((CFSG.oddCore X).map X.subtype).subgroupOf Y).map Y.subtype :=
           (Subgroup.map_subgroupOf_eq_of_le hLY).symm
       _ ≤ (CFSG.oddCore Y).map Y.subtype := Subgroup.map_mono hle
   induction hX with
   | top =>
-    have := oddCore_characteristic (⊤ : Subgroup H)
+    have := ClassicalInvolution.Q3.oddCore_characteristic_of_finite (⊤ : Subgroup H)
     apply le_sSup
-    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic ?_ hl⟩, ?_⟩
+    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic' ?_ hl⟩, ?_⟩
     · rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
       exact Subgroup.mem_top g
     · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-      exact odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   | step X Y hXY hY hN ih =>
     exact (key hXY ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
 
@@ -63,34 +54,6 @@ theorem eq_bot_of_isSubnormal_of_odd (hcore : CFSG.oddCore H = ⊥) {K : Subgrou
   have h := map_oddCore_le_oddCore_of_isSubnormal hK
   rw [htop, hcore, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   exact le_bot_iff.mp h
-
-omit [Finite H] in
-theorem map_pCore_le_pCore_of_isSubnormal {p : ℕ} {X : Subgroup H} (hX : X.IsSubnormal) :
-    (CFSG.pCore p X).map X.subtype ≤ CFSG.pCore p H := by
-  have key : ∀ {X Y : Subgroup H}, X ≤ Y → Y ≤ Subgroup.normalizer (X : Set H) →
-      (CFSG.pCore p X).map X.subtype ≤ (CFSG.pCore p Y).map Y.subtype := by
-    intro X Y hXY hYN
-    have hLY : (CFSG.pCore p X).map X.subtype ≤ Y := (Subgroup.map_subtype_le _).trans hXY
-    have hle : ((CFSG.pCore p X).map X.subtype).subgroupOf Y ≤ CFSG.pCore p Y := by
-      apply le_sSup
-      refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using conj_mem_map_of_characteristic (hYN y.2) hl
-      · exact ((CFSG.pCore_isPGroup).map X.subtype).of_equiv
-          (Subgroup.subgroupOfEquivOfLe hLY).symm
-    calc (CFSG.pCore p X).map X.subtype
-        = (((CFSG.pCore p X).map X.subtype).subgroupOf Y).map Y.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLY).symm
-      _ ≤ (CFSG.pCore p Y).map Y.subtype := Subgroup.map_mono hle
-  induction hX with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic ?_ hl⟩,
-      (CFSG.pCore_isPGroup).map _⟩
-    rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-    exact Subgroup.mem_top g
-  | step X Y hXY hY hN ih =>
-    exact (key hXY ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
 
 omit [Finite H] in
 theorem sylow_normal_of_isSubnormal {p : ℕ} [Fact p.Prime] (P : Sylow p H)

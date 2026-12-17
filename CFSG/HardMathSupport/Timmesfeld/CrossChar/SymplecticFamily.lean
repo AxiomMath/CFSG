@@ -54,7 +54,7 @@ theorem crossCharFamCat_C : CrossCharFamCat .C := by
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hr : 3 ≤ r := hrange.1
   have hq2 : q.p ≠ 2 := hrange.2
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = q.p ^ q.exponent := by

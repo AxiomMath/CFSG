@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreDefs
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityModule
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49Trivial
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +35,7 @@ theorem I_eq_sup_conjugates49 {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {
     refine iSup_le fun y => iSup_le fun hy => ?_
     have hy' : y ∈ Subgroup.zpowers x := hxgen ▸ hy
     rcases mem_zpowers_of_orderOf_eq_three hord3 hy' with rfl | rfl | rfl
-    · rw [conjugate_one]
+    · rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
       exact (le_sup_left : L ≤ L ⊔ L1).trans le_sup_left
     · exact (le_sup_right : L1 ≤ L ⊔ L1).trans le_sup_left
     · exact le_sup_right
@@ -40,12 +44,6 @@ theorem I_eq_sup_conjugates49 {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {
       exact le_iSup (fun x : X => CFSG.conjugate L (x : G)) ⟨x, hxX⟩
     · rw [show I = I49 L X from h.I_eq.trans (I49_eq L X).symm, I49]
       exact le_iSup (fun x : X => CFSG.conjugate L (x : G)) ⟨x ^ 2, hx2X⟩
-
-omit [Finite G] in
-private theorem modrest_commute_of_commutator_eq_bot {A B : Subgroup G}
-    (h : ⁅A, B⁆ = ⊥) : ∀ a ∈ A, ∀ b ∈ B, Commute a b := fun a ha b hb =>
-  commutatorElement_eq_one_iff_commute.mp
-    (Subgroup.mem_bot.mp ((Subgroup.commutator_le.mp (le_of_eq h)) a ha b hb))
 
 omit [Finite G] in
 private theorem modrest_mem_centralizer_of_inf_eq_bot {N A : Subgroup G}
@@ -141,9 +139,9 @@ theorem eq_bot_of_sup_commuting_center_eq_bot {G : Type} [Group G] [Finite G]
   classical
   rw [eq_bot_iff]
   intro n hn
-  have cm01 := modrest_commute_of_commutator_eq_bot h₀₁
-  have cm02 := modrest_commute_of_commutator_eq_bot h₀₂
-  have cm12 := modrest_commute_of_commutator_eq_bot h₁₂
+  have cm01 := i2_commute_of_bot h₀₁
+  have cm02 := i2_commute_of_bot h₀₂
+  have cm12 := i2_commute_of_bot h₁₂
   have cent0 : n ∈ Subgroup.centralizer (G₀ : Set G) :=
     modrest_mem_centralizer_of_inf_eq_bot hN hn₀ hN₀ hn
   have cent1 : n ∈ Subgroup.centralizer (G₁ : Set G) :=
@@ -160,9 +158,9 @@ theorem eq_bot_of_sup_commuting_center_eq_bot {G : Type} [Group G] [Finite G]
       (Subgroup.centralizer_le_normalizer _)
   have htop : n ∈ G₀ ⊔ G₁ ⊔ G₂ := hsup ▸ Subgroup.mem_top n
   obtain ⟨g01, hg01, g2, hg2, hg01_eq⟩ :=
-    (mem_sup_of_le_normalizer (x := n) hN0N).mp htop
+    (mem_sup_iff_mul_of_le_normalizer (x := n) hN0N).mp htop
   obtain ⟨g0, hg0, g1, hg1, hg0_eq⟩ :=
-    (mem_sup_of_le_normalizer (x := g01) hN01).mp hg01
+    (mem_sup_iff_mul_of_le_normalizer (x := g01) hN01).mp hg01
   have hn_eq : n = (g0 * g1) * g2 := by rw [← hg01_eq, ← hg0_eq]
   have hg0one : g0 = 1 := modrest_left_eq_one_of_mul_eq cm01 cm02 hn_eq hg0 hg1 hg2
     (fun h hh => (Subgroup.mem_centralizer_iff.mp cent0 h hh).symm) hz₀
@@ -220,7 +218,7 @@ omit [Finite G] in
 private theorem modrest_nontrivial_quotient_of_lt {N M : Subgroup G} [(M.subgroupOf N).Normal]
     (hMN : M < N) :
     Nontrivial (N ⧸ M.subgroupOf N) := by
-  obtain ⟨w, hwN, hwM⟩ := _root_.IsConcreteLE.exists_of_lt hMN
+  obtain ⟨w, hwN, hwM⟩ := _root_.exists_mem_notMem_of_lt hMN
   refine ⟨QuotientGroup.mk' (M.subgroupOf N) ⟨w, hwN⟩, 1, ?_⟩
   intro hcontra
   have : (⟨w, hwN⟩ : N) ∈ M.subgroupOf N := (QuotientGroup.eq_one_iff _).mp hcontra
@@ -304,14 +302,6 @@ private theorem chief_faithful49_kernel_map_sup_eq_top
     {L0 L1 L2 : Subgroup I} (hsup : L0 ⊔ L1 ⊔ L2 = ⊤) :
     L0.map π ⊔ L1.map π ⊔ L2.map π = ⊤ := by
   rw [← Subgroup.map_sup, ← Subgroup.map_sup, hsup, Subgroup.map_top_of_surjective π hπ]
-
-omit [Finite G] in
-private theorem chief_faithful49_kernel_subgroupOf_sup_eq_top
-    {I L0 L1 L2 : Subgroup G} (h0 : L0 ≤ I) (h1 : L1 ≤ I) (h2 : L2 ≤ I)
-    (h : L0 ⊔ L1 ⊔ L2 = I) :
-    L0.subgroupOf I ⊔ L1.subgroupOf I ⊔ L2.subgroupOf I = ⊤ := by
-  rw [← Subgroup.subgroupOf_sup h0 h1, ← Subgroup.subgroupOf_sup (sup_le h0 h1) h2,
-    h, Subgroup.subgroupOf_self]
 
 omit [Finite G] in
 private theorem chief_faithful49_kernel_map_commutator_eq_bot
@@ -626,8 +616,8 @@ private theorem chief_faithful49_kernel_Ctx.comm01
     ⁅(L.subgroupOf I).map c.π, ((CFSG.conjugate L c.x).subgroupOf I).map c.π⁆ = ⊥ := by
   refine chief_faithful49_kernel_map_commutator_eq_bot c.π c.ker_iff
     (le_I c.setup) (conjugate_le_I c.setup c.hxX) ?_
-  simpa only [conjugate_one] using commutator_conjugate_le c.setup X.one_mem c.hxX
-    (by rw [conjugate_one]; exact Ne.symm c.hneL)
+  simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using commutator_conjugate_le c.setup X.one_mem c.hxX
+    (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm c.hneL)
 
 private theorem chief_faithful49_kernel_Ctx.comm02
     (c : chief_faithful49_kernel_Ctx H X L Q I N M) :
@@ -635,8 +625,8 @@ private theorem chief_faithful49_kernel_Ctx.comm02
       ((CFSG.conjugate L (c.x ^ 2)).subgroupOf I).map c.π⁆ = ⊥ := by
   refine chief_faithful49_kernel_map_commutator_eq_bot c.π c.ker_iff
     (le_I c.setup) (conjugate_le_I c.setup (X.pow_mem c.hxX 2)) ?_
-  simpa only [conjugate_one] using commutator_conjugate_le c.setup X.one_mem
-    (X.pow_mem c.hxX 2) (by rw [conjugate_one]; exact Ne.symm c.hneL2)
+  simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using commutator_conjugate_le c.setup X.one_mem
+    (X.pow_mem c.hxX 2) (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm c.hneL2)
 
 private theorem chief_faithful49_kernel_Ctx.comm12
     (c : chief_faithful49_kernel_Ctx H X L Q I N M) :
@@ -658,9 +648,9 @@ private theorem chief_faithful49_kernel_Ctx.subgroupOf_normal1
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer (conjugate_le_I c.setup c.hxX)).mpr
     (c.Ieq.le.trans ?_)
   refine sup_le (sup_le ?_ Subgroup.le_normalizer) ?_
-  · exact (le_of_eq (conjugate_one L).symm).trans
+  · exact (le_of_eq (OddStandard.SmallF3.Omega.sec5b517_conjugate_one L).symm).trans
       (conjugate_normalize_of_ne c.setup X.one_mem c.hxX
-        (by rw [conjugate_one]; exact Ne.symm c.hneL))
+        (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm c.hneL))
   · exact conjugate_normalize_of_ne c.setup (X.pow_mem c.hxX 2) c.hxX c.hne2
 
 private theorem chief_faithful49_kernel_Ctx.subgroupOf_normal2
@@ -669,9 +659,9 @@ private theorem chief_faithful49_kernel_Ctx.subgroupOf_normal2
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer
     (conjugate_le_I c.setup (X.pow_mem c.hxX 2))).mpr (c.Ieq.le.trans ?_)
   refine sup_le (sup_le ?_ ?_) Subgroup.le_normalizer
-  · exact (le_of_eq (conjugate_one L).symm).trans
+  · exact (le_of_eq (OddStandard.SmallF3.Omega.sec5b517_conjugate_one L).symm).trans
       (conjugate_normalize_of_ne c.setup X.one_mem (X.pow_mem c.hxX 2)
-        (by rw [conjugate_one]; exact Ne.symm c.hneL2))
+        (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact Ne.symm c.hneL2))
   · exact conjugate_normalize_of_ne c.setup c.hxX (X.pow_mem c.hxX 2) (Ne.symm c.hne2)
 
 private theorem chief_faithful49_kernel_Ctx.norm0
@@ -694,7 +684,7 @@ private theorem chief_faithful49_kernel_Ctx.center0
     Subgroup.center ↥((L.subgroupOf I).map c.π) = ⊥ :=
   chief_faithful49_kernel_map_center_eq_bot c.π c.ker_iff (le_I c.setup)
     (CFSG.RankThree.PartTwo.le_of_mem_oTwoComponentsIn c.setup.L_mem) c.setup.L_alt
-    (by simpa only [conjugate_one] using conjugate_inf_pCoreOf_eq c.setup X.one_mem)
+    (by simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using conjugate_inf_pCoreOf_eq c.setup X.one_mem)
 
 private theorem chief_faithful49_kernel_Ctx.center1
     (c : chief_faithful49_kernel_Ctx H X L Q I N M) :
@@ -752,8 +742,8 @@ private theorem chief_faithful49_kernel_Ctx.T_inf0
   refine chief_faithful49_kernel_T_map_inf_map_eq_bot c.π c.ker_eq c.hPT ?_
   exact c.core_le c.subgroupOf_normal0 c.setup.L_alt (le_I c.setup)
     (CFSG.RankThree.PartTwo.le_of_mem_oTwoComponentsIn c.setup.L_mem)
-    (by simpa only [conjugate_one] using conjugate_inf_pCoreOf_eq c.setup X.one_mem)
-    (fun hL => c.I_le_Krho_of_conj X.one_mem (by simpa [conjugate_one] using hL))
+    (by simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using conjugate_inf_pCoreOf_eq c.setup X.one_mem)
+    (fun hL => c.I_le_Krho_of_conj X.one_mem (by simpa [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using hL))
 
 private theorem chief_faithful49_kernel_Ctx.T_inf1
     (c : chief_faithful49_kernel_Ctx H X L Q I N M) :
@@ -785,7 +775,7 @@ private theorem chief_faithful49_kernel_Ctx.sup_eq_top
     (L.subgroupOf I).map c.π ⊔ ((CFSG.conjugate L c.x).subgroupOf I).map c.π ⊔
       ((CFSG.conjugate L (c.x ^ 2)).subgroupOf I).map c.π = ⊤ := by
   refine chief_faithful49_kernel_map_sup_eq_top c.π c.π_surj ?_
-  exact chief_faithful49_kernel_subgroupOf_sup_eq_top (le_I c.setup)
+  exact sup_three_subgroupOf_eq_top (le_I c.setup)
     (conjugate_le_I c.setup c.hxX) (conjugate_le_I c.setup (X.pow_mem c.hxX 2)) c.Ieq.symm
 
 private theorem chief_faithful49_kernel_Ctx.Nbar_eq_bot
@@ -867,14 +857,6 @@ theorem e2_sum {R : Type*} [CommRing R] (h2 : (2 : R) = 0) {b z : R}
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 omit [Finite V] in
-theorem two_end : (2 : Module.End (ZMod 2) V) = 0 := by
-  ext v
-  rw [show (2 : Module.End (ZMod 2) V) = (1 : Module.End (ZMod 2) V) + 1 by norm_num,
-    LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply]
-  rw [← two_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod 2) 2 v]
-  rw [ZMod.natCast_self 2, zero_smul]
-
-omit [Finite V] in
 theorem pairwise_commute_pair {a b : Module.End (ZMod 2) V} (hab : a * b = b * a) :
     ({a, b} : Set (Module.End (ZMod 2) V)).Pairwise Commute :=
   (Set.pairwise_insert_of_symm_of_refl).2 ⟨Set.pairwise_singleton b Commute,
@@ -894,7 +876,7 @@ theorem e2_end_mul_self (g : Module.End (ZMod 2) V) (hg : g ^ 3 = 1) :
   have h2' : (2 : S) = 0 := by
     apply Subtype.ext
     push_cast
-    exact two_end (V := V)
+    exact char_two (E := V)
   have key := e2_mul_self (R := S) h2' hg'
   exact congrArg Subtype.val key
 
@@ -924,7 +906,7 @@ theorem e2_end_mul_bz (B Z : Module.End (ZMod 2) V) (hB : B ^ 3 = 1) (hZ : Z ^ 3
   have h2' : (2 : S) = 0 := by
     apply Subtype.ext
     push_cast
-    exact two_end (V := V)
+    exact char_two (E := V)
   have key := e2_mul_bz (R := S) h2' hB' hZ'
   exact congrArg Subtype.val key
 
@@ -942,7 +924,7 @@ theorem e2_end_mul_bz2 (B Z : Module.End (ZMod 2) V) (hB : B ^ 3 = 1) (hZ : Z ^ 
   have h2' : (2 : S) = 0 := by
     apply Subtype.ext
     push_cast
-    exact two_end (V := V)
+    exact char_two (E := V)
   have key := e2_mul_bz2 (R := S) h2' hB' hZ'
   exact congrArg Subtype.val key
 
@@ -960,7 +942,7 @@ theorem e2_end_bz_mul_bz2 (B Z : Module.End (ZMod 2) V) (hB : B ^ 3 = 1) (hZ : Z
   have h2' : (2 : S) = 0 := by
     apply Subtype.ext
     push_cast
-    exact two_end (V := V)
+    exact char_two (E := V)
   have key := e2_bz_mul_bz2 (R := S) h2' hB' hZ'
   exact congrArg Subtype.val key
 
@@ -979,17 +961,11 @@ theorem e2_end_sum (B Z : Module.End (ZMod 2) V) (hB : B ^ 3 = 1) (hZ : Z ^ 3 = 
   have h2' : (2 : S) = 0 := by
     apply Subtype.ext
     push_cast
-    exact two_end (V := V)
+    exact char_two (E := V)
   have key := e2_sum (R := S) h2' hB' hZ'
   exact congrArg Subtype.val key
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-omit [Finite V] in
-theorem add_self_eq_zero_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_nsmul]
-  exact (Nat.cast_smul_eq_nsmul (ZMod 2) 2 v).symm.trans
-    (by rw [ZMod.natCast_self 2, zero_smul])
 
 omit [Finite V] in
 theorem g_apply_e2 (g : Module.End (ZMod 2) V) (hg : g ^ 3 = 1) (w : V) :
@@ -1011,7 +987,7 @@ theorem e2_eq_self_iff (g : Module.End (ZMod 2) V) (hg : g ^ 3 = 1) (w : V) :
     rwa [h] at hfix
   · intro h
     simp only [e2, LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, h]
-    rw [add_assoc, add_self_eq_zero_zmod2, add_zero]
+    rw [add_assoc, f2_add_self, add_zero]
 
 omit [Finite V] in
 theorem mem_range_e2_iff (g : Module.End (ZMod 2) V) (hg : g ^ 3 = 1) (w : V) :
@@ -1032,19 +1008,6 @@ theorem mul_e2_mul (X Xi B : Module.End (ZMod 2) V) (hXiX : Xi * X = 1) (hXXi : 
           rw [hXiX]; noncomm_ring
       _ = (X * B * Xi) * (X * B * Xi) := by noncomm_ring
   simp only [e2, mul_add, add_mul, mul_one, mul_assoc, hXXi, hB2]
-
-theorem two_pow_mod_three_even (d : ℕ) (h : 2 ^ d % 3 = 1) : Even d := by
-  induction d using Nat.strong_induction_on with
-  | _ d ih =>
-    rcases d with _ | _ | k
-    · exact ⟨0, rfl⟩
-    · norm_num at h
-    · have h4 : 2 ^ (k + 2) = 4 * 2 ^ k := by
-        rw [pow_add]; ring
-      rw [h4, Nat.mul_mod] at h
-      have h' : 2 ^ k % 3 = 1 := by simpa using h
-      obtain ⟨m, hm⟩ := ih k (by omega) h'
-      exact ⟨m + 1, by omega⟩
 
 theorem card_eq_four_pow_of_fpf (W : Submodule (ZMod 2) V) (Z : Module.End (ZMod 2) V)
     (hZ : Z ^ 3 = 1) (hW : ∀ w : V, w ∈ W → Z w ∈ W)
@@ -1082,7 +1045,7 @@ theorem card_eq_four_pow_of_fpf (W : Submodule (ZMod 2) V) (Z : Module.End (ZMod
     have h2 : Fintype.card ↥W = 2 ^ d := by rw [← Nat.card_eq_fintype_card, hd]
     rw [Nat.ModEq, h2] at hmod
     simpa using hmod
-  obtain ⟨k, hk⟩ := two_pow_mod_three_even d hd1
+  obtain ⟨k, hk⟩ := even_of_two_pow_mod_three d hd1
   refine ⟨k, ?_⟩
   rw [hd, hk, show k + k = 2 * k by omega, pow_mul]
   norm_num

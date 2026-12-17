@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Hyp
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Free
 public import CFSG.ClassicalInvolution.Asc77.WP3S28BIndep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem alphaOddR_of_triangleHyp51R (hT : TriangleHyp51R r n) : AlphaOddR r n :=
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
   have cx : Q3CL.Thompson.Ctx (CoreAssembly.conjClass (tightCore R)) W :=
     Q3CL.T8.ctxOf h.partIHypG hW
-  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hju := frame_ju h hW hnc D
   have hm : Even D.m := twoFrame_m_even hr h hW D
   have hB : Hyp51 (cube D) :=
@@ -87,7 +88,7 @@ theorem alphaOddR_of_triangleHyp51R (hT : TriangleHyp51R r n) : AlphaOddR r n :=
   have hcard : Nat.card ↥(Subgroup.closure ({t, g * t * g⁻¹} : Set Y)) = 4 :=
     S28B.card_closure_pair_eq_four hz2 hv2 htv hz1 hv1 hgt
   exact (lemma54_odd_and_eq hB hE'B ⟨by rw [hcard]; norm_num,
-    closure_pair_sq hz2 hv2 htv⟩).1
+    mul_self_eq_one_of_mem_closure_pair hz2 hv2 htv⟩).1
 
 theorem twinPerp24R_of_triangleHyp51R (hr : 4 ≤ r) (hE : TwinThmER r n) (h233 : TwinPerp233R r n)
     (hT : TriangleHyp51R r n) : TwinPerp24R r n :=
@@ -103,7 +104,7 @@ theorem hyp51At_vertex_of_inO2 (hr : 4 ≤ r) {Y : Type} [Group Y] [Finite Y] {R
     (hT : TightInO2 (oddQuotMk (vertex D) ⟨a, ha⟩)) : Hyp51At (cube D) (vertex D) := by
   classical
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := hP.core.hyp
-  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hju := frame_ju hP hW hnc D
   have hm : Even D.m := twoFrame_m_even hr hP hW D
   obtain ⟨hv1, hvt, hvj, hvtj⟩ := vertex_ne D hc hm hju

@@ -29,9 +29,9 @@ theorem CoverSetup.Induces.apply_eq_conj {C : CoverSetup n K} {α : MulAut K}
 
 theorem CoverSetup.Induces.mem_map_fixSub_of_involutions {C : CoverSetup n K} (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1)
-    (hσ8 : σ.support.card = 8) (hσA : sign σ = 1) {g : Perm (Fin n)} (hg2 : g * g = 1)
-    (hg8 : g.support.card = 8) (hgA : sign g = 1) (hgσ : g * σ = σ * g)
-    (hgσ8 : (g * σ).support.card = 8) : g ∈ (fixSub α).map C.ρ := by
+    (hσ8 : σ.supportFinset.card = 8) (hσA : sign σ = 1) {g : Perm (Fin n)} (hg2 : g * g = 1)
+    (hg8 : g.supportFinset.card = 8) (hgA : sign g = 1) (hgσ : g * σ = σ * g)
+    (hgσ8 : (g * σ).supportFinset.card = 8) : g ∈ (fixSub α).map C.ρ := by
   obtain ⟨x, hx⟩ := C.exists_ρ_eq hgA
   obtain ⟨t, ht⟩ := C.exists_ρ_eq hσA
   have hxx : x * x = 1 := by
@@ -68,14 +68,14 @@ variable {n : ℕ}
 
 @[expose] def GenP (σ g : Perm (Fin n)) : Prop :=
   g * σ = σ * g ∧ sign g = 1 ∧ (Odd (orderOf g) ∨
-    (g * g = 1 ∧ g.support.card = 8 ∧ (g * σ).support.card = 8))
+    (g * g = 1 ∧ g.supportFinset.card = 8 ∧ (g * σ).supportFinset.card = 8))
 
 @[expose] def H0 (σ : Perm (Fin n)) : Subgroup (Perm (Fin n)) :=
   Subgroup.closure {g | GenP σ g}
 
 theorem H0_le_map_fixSub {K : Type} [Group K] [Finite K] {C : AhatData.CoverSetup n K}
     (hn : 8 ≤ n) {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1)
-    (hσ8 : σ.support.card = 8) (hσA : sign σ = 1) :
+    (hσ8 : σ.supportFinset.card = 8) (hσA : sign σ = 1) :
     H0 σ ≤ (AhatData.fixSub α).map C.ρ := by
   rw [H0, Subgroup.closure_le]
   rintro g ⟨hgσ, hgA, hg⟩

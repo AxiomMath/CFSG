@@ -9,6 +9,11 @@ import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionDatum
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -54,15 +59,15 @@ theorem commute_of_pow_three_of_pRank_le_one {C Q : Subgroup Y} (hQC : Q ≤ C)
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
       exact (Commute.zpow_zpow (show Commute z' w from (hz'c w hw).symm) i j).eq
-    have hel := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hz'3)
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers (hQ3 w hw)) hcomm
-    obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_three hel
+    have hel := IsElemAbelian.sup_of_commute
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz'3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hQ3 w hw)) hcomm
+    obtain ⟨k, hk⟩ := KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hel
     have hlt : zpowers z' < zpowers z' ⊔ zpowers w := by
       refine lt_of_le_of_ne le_sup_left fun h => hwz ?_
       rw [h]
-      exact mem_sup_right (mem_zpowers w)
-    have hcard := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+      exact Subgroup.mem_sup_right (mem_zpowers w)
+    have hcard := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
     rw [Nat.card_zpowers, orderOf_eq_prime hz'3 hz'1, hk] at hcard
     have hk2 : 2 ≤ k := by
       have h1 : 3 ^ 1 < 3 ^ k := by simpa using hcard
@@ -146,10 +151,10 @@ theorem commute_of_le_sup_centralizer {K P : Subgroup Y} [K.Normal]
       (Subgroup.mem_centralizer_iff.mp hc k' hk').symm⟩
     · have : k = (k * c) * c⁻¹ := by group
       rw [this]
-      exact Subgroup.mul_mem _ (mem_sup_left hx) (mem_sup_right (C.inv_mem hc))
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (C.inv_mem hc))
     · have : c = k⁻¹ * (k * c) := by group
       rw [this]
-      exact Subgroup.mul_mem _ (mem_sup_right (K.inv_mem hk)) (mem_sup_left hx)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (K.inv_mem hk)) (Subgroup.mem_sup_left hx)
   intro x hx y hy
   obtain ⟨k₁, hk₁, c₁, hc₁, rfl, hc₁K⟩ := hdec x hx
   obtain ⟨k₂, hk₂, c₂, hc₂, rfl, hc₂K⟩ := hdec y hy
@@ -240,7 +245,7 @@ theorem threeFourSolvThreeLeAt_altSix (h : 5 ≤ 6) :
   obtain ⟨e⟩ := hKX
   set C := centralizer (K : Set Y) with hCdef
   have : C.Normal := by rw [hCdef]; infer_instance
-  have hKC := CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hinner := exists_conj_of_pow_three_of_mulEquiv e
     (fun _ hα => CFSG.RankThree.PartTwo.Sec4.Item434Alt.mem_range_conj_of_pow_three hα)
   have hσC : (CFSG.pCore 2 I₀).map σ ≤ C := (map_pCore_two_le_pCoreOf σ hσs).trans hO2

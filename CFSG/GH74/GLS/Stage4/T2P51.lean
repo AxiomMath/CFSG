@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage4.T2Steps
 public import CFSG.GH74.GLS.Stage4.T2Torus
 public import CFSG.GH74.GLS.Stage4.T2SL2C
 public import CFSG.GH74.GLS.Stage4.T2Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -68,17 +70,6 @@ theorem P51Coord.slConj_sq₂ (C : P51Coord z t u K₁ K₂ F₁ F₂) (htt : t 
 
 @[expose] def P51Coord.s (C : P51Coord z t u K₁ K₂ F₁ F₂) : G := C.k * t
 
-theorem zpowers_eq_one_or_self {g : G} (hzz : z * z = 1) (hg : g ∈ Subgroup.zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have key : z ^ n = (z * z) ^ (n / 2) * z ^ (n % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod n 2]
-    rw [zpow_add, zpow_mul, zpow_two]
-  rw [key, hzz, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
-
 theorem P51Coord.conj_k_φ₁ (C : P51Coord z t u K₁ K₂ F₁ F₂)
     (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (y : SL2 F₁) :
     C.k * C.φ₁ y * C.k⁻¹ = C.φ₁ (adjSL C.τ₁ * y * (adjSL C.τ₁)⁻¹) := by
@@ -116,7 +107,7 @@ theorem P51Coord.torusData (C : P51Coord z t u K₁ K₂ F₁ F₂)
   have hτ₂sq := sq_eq_neg_det_of_slConj_sq C.τ₂ C.ns₂ (C.slConj_sq₂ htt)
   refine ⟨C.inj₁, C.inj₂, C.comm hcomm, by rw [C.z₁, C.z₂], ?_, ?_, ?_, ?_, C.ns₁⟩
   · intro g hg₁ hg₂
-    rcases zpowers_eq_one_or_self hzz (hinter ⟨C.range₁.le hg₁, C.range₂.le hg₂⟩) with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz (hinter ⟨C.range₁.le hg₁, C.range₂.le hg₂⟩) with h | h
     · exact Or.inl h
     · exact Or.inr (by rw [C.z₁]; exact h)
   · intro x
@@ -223,8 +214,8 @@ theorem loc5_core {Gs : Type} [Group Gs] {q₁ q₂ : ℕ} {F₁ F₂ : Type} [F
       N.q₂ = q₂ ∧ Ch6Loc5 N u ∧ Ch6Coord N := by
   have := hSet.finite₁
   have := hSet.finite₂
-  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card (by rw [hSet.card₁]; exact hSet.odd₁)
-  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card (by rw [hSet.card₂]; exact hSet.odd₂)
+  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hSet.card₁]; exact hSet.odd₁)
+  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hSet.card₂]; exact hSet.odd₂)
   have hzz : φ₁ (negOne F₁) * φ₁ (negOne F₁) = 1 := TorusData.z_mul_z
   have hzc : ∀ x : SL2 F₁, φ₁ (negOne F₁) * φ₁ x = φ₁ x * φ₁ (negOne F₁) := TorusData.z_comm_φ₁
   have hu_nc : ¬ (u * φ₁ (sl2U 1) = φ₁ (sl2U 1) * u) := by
@@ -590,7 +581,7 @@ theorem coords_B {z t : G} {K : Subgroup G} {F : Type} [Field F] [Finite F] (h2 
     ∃ φ' : SL2 F →* G, Function.Injective φ' ∧ φ'.range = K ∧ φ' (negOne F) = z ∧
       (∀ x, t * φ' x * t⁻¹ = φ' (slConj (dNeg F) x)) := by
   have hsplit : IsSquare (-((Matrix.GeneralLinearGroup.det g : Fˣ) : F)) := by
-    have := isSquare_mul_of_not_isSquare h2 (not_isSquare_negOne hq) hns
+    have := isSquare_mul_of_not_isSquare h2 (not_isSquare_neg_one hq) hns
     rwa [neg_one_mul] at this
   obtain ⟨P, hP⟩ := exists_slConj_split h2 g hns hsq hsplit
   refine ⟨φ.comp (slConj P⁻¹), hinj.comp (slConj_injective _), ?_, ?_, ?_⟩
@@ -622,8 +613,8 @@ theorem exists_P51Coord {Gs : Type} [Group Gs] {q₁ q₂ : ℕ} {z t : G} {K₁
     ∃ u : G, Nonempty (P51Coord z t u K₁ K₂ F₁ F₂) := by
   have := hSet.finite₁
   have := hSet.finite₂
-  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card (by rw [hSet.card₁]; exact hSet.odd₁)
-  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card (by rw [hSet.card₂]; exact hSet.odd₂)
+  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hSet.card₁]; exact hSet.odd₁)
+  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hSet.card₂]; exact hSet.odd₂)
   have hzord : orderOf z = 2 := hSet.central.1
   have hzz : z * z = 1 := by
     have := pow_orderOf_eq_one z
@@ -684,11 +675,11 @@ theorem exists_P51Coord {Gs : Type} [Group Gs] {q₁ q₂ : ℕ} {z t : G} {K₁
     have hdet₁ : ¬ IsSquare ((Matrix.GeneralLinearGroup.det (dNeg F₁) : F₁ˣ) : F₁) := by
       have : ((Matrix.GeneralLinearGroup.det (dNeg F₁) : F₁ˣ) : F₁) = -1 := by
         unfold dNeg; rw [t2C_det_diagGL]; simp
-      rw [this]; exact not_isSquare_negOne hF₁
+      rw [this]; exact not_isSquare_neg_one hF₁
     have hdet₂ : ¬ IsSquare ((Matrix.GeneralLinearGroup.det (dNeg F₂) : F₂ˣ) : F₂) := by
       have : ((Matrix.GeneralLinearGroup.det (dNeg F₂) : F₂ˣ) : F₂) = -1 := by
         unfold dNeg; rw [t2C_det_diagGL]; simp
-      rw [this]; exact not_isSquare_negOne hF₂
+      rw [this]; exact not_isSquare_neg_one hF₂
     refine ⟨t, ⟨?_⟩⟩
     exact
       { φ₁ := ψ₁

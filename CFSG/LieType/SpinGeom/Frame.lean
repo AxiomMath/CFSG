@@ -304,3 +304,33 @@ theorem quad_eq_sum (v : Fin (2 * 4) → K) :
 end Quad
 
 end CFSG.LieType.SpinGeom
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LieType.SpinGeom
+open scoped Matrix
+
+public lemma sixteenC8SpinIrr_frameE_ne_zero (k : Fin 4) : frameE (ZMod 2) k ≠ 0 := by
+  intro h
+  have h1 : coordX (ZMod 2) (frameE (ZMod 2) k) k = 1 := by
+    rw [coordX_frameE]
+    exact ite_eq_left rfl
+  rw [h, coordX_zero] at h1
+  exact zero_ne_one h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LieType.SpinGeom
+open scoped Matrix
+
+public lemma sixteenC8SpinIrr_frameF_ne_zero (k : Fin 4) : frameF (ZMod 2) k ≠ 0 := by
+  intro h
+  have h1 : coordY (ZMod 2) (frameF (ZMod 2) k) k = 1 := by
+    rw [coordY_frameF]
+    exact ite_eq_left rfl
+  rw [h, coordY_zero] at h1
+  exact zero_ne_one h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

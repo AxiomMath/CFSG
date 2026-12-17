@@ -71,14 +71,14 @@ theorem AltWit.of_cycleType {m n r : ℕ} (h : m ≤ n) {c : Perm (Fin m)} (hc :
 
 theorem cycleType_eq_of_prime {β : Type*} [Fintype β] [DecidableEq β] {σ : Perm α}
     {τ : Perm β} {p : ℕ} (hp : p.Prime) (hσ : orderOf σ = p) (hτ : orderOf τ = p)
-    (hs : σ.support.card = τ.support.card) : σ.cycleType = τ.cycleType := by
+    (hs : σ.supportFinset.card = τ.supportFinset.card) : σ.cycleType = τ.cycleType := by
   obtain ⟨a, ha⟩ := cycleType_prime_order (σ := σ) (by rw [hσ]; exact hp)
   obtain ⟨b, hb⟩ := cycleType_prime_order (σ := τ) (by rw [hτ]; exact hp)
   rw [hσ] at ha
   rw [hτ] at hb
-  have h1 : σ.support.card = (a + 1) * p := by
+  have h1 : σ.supportFinset.card = (a + 1) * p := by
     rw [← sum_cycleType, ha, Multiset.sum_replicate, smul_eq_mul]
-  have h2 : τ.support.card = (b + 1) * p := by
+  have h2 : τ.supportFinset.card = (b + 1) * p := by
     rw [← sum_cycleType, hb, Multiset.sum_replicate, smul_eq_mul]
   have hab : a = b := by
     rw [h1, h2] at hs

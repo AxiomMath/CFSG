@@ -6,35 +6,16 @@ import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterB
 import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterD
 import CFSG.LocalAnalysis.StandardType.GGResIWStar
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvLinAlg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] {n : ℕ}
-
-private lemma mw_one_ne_neg_one (hp : p ≠ 2) : (1 : ZMod p) ≠ -1 := by
-  intro h
-  have h' : (-1 : ZMod p) = 1 := h.symm
-  rcases (ZMod.neg_one_eq_one_iff (n := p)).mp h' with h1 | h2
-  · exact (Fact.out : p.Prime).ne_one h1
-  · exact hp h2
-
-private lemma mw_neg_one_mul_neg_one : ((-1 : ZMod p) * (-1) : ZMod p) = 1 := by
-  have h := neg_mul_neg (1 : ZMod p) (1 : ZMod p)
-  rw [mul_one] at h
-  exact h
-
-private lemma mw_one_ne_zero : (1 : ZMod p) ≠ 0 := by
-  have hp0 : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  exact one_ne_zero
-
-private lemma mw_two_ne_zero (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have hle := Nat.le_of_dvd (by norm_num : 0 < 2) hd
-  have h2 := (Fact.out : p.Prime).two_le
-  omega
 
 private def mw_sgn (i : Fin n) : Fin n → (ZMod p)ˣ := fun j => if j = i then -1 else 1
 
@@ -49,14 +30,6 @@ private lemma mw_sgn_apply_mul_self (i j : Fin n) :
     mw_sgn (p := p) i j * mw_sgn (p := p) i j = 1 := by
   by_cases h : j = i <;> simp [mw_sgn, h]
 
-private lemma mw_mul_sign_zmod {x y : ZMod p} (hx : x = 1 ∨ x = -1)
-    (hy : y = 1 ∨ y = -1) : x * y = 1 ∨ x * y = -1 := by
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · left; rw [hx, hy, one_mul]
-  · right; rw [hx, hy]; simp only [one_mul]
-  · right; rw [hx, hy]; simp only [mul_one]
-  · left; rw [hx, hy]; exact mw_neg_one_mul_neg_one
-
 private lemma mw_mul_sign {x y : (ZMod p)ˣ} (hx : (x : ZMod p) = 1 ∨ (x : ZMod p) = -1)
     (hy : (y : ZMod p) = 1 ∨ (y : ZMod p) = -1) :
     ((x * y : (ZMod p)ˣ) : ZMod p) = 1 ∨ ((x * y : (ZMod p)ˣ) : ZMod p) = -1 := by
@@ -64,7 +37,7 @@ private lemma mw_mul_sign {x y : (ZMod p)ˣ} (hx : (x : ZMod p) = 1 ∨ (x : ZMo
   · left; rw [Units.val_mul, hx, hy, one_mul]
   · right; rw [Units.val_mul, hx, hy]; simp only [one_mul]
   · right; rw [Units.val_mul, hx, hy]; simp only [mul_one]
-  · left; rw [Units.val_mul, hx, hy]; exact mw_neg_one_mul_neg_one
+  · left; rw [Units.val_mul, hx, hy]; exact neg_one_mul_neg_one
 
 private lemma mw_pairUnit_val (i j k : Fin n) :
     ((pairUnit p i j (-1) k : (ZMod p)ˣ) : ZMod p) = 1 ∨
@@ -124,7 +97,7 @@ private lemma mw_prod_pairUnit_neg_one (a b : Fin n) (hab : a ≠ b) :
   rw [mw_pairUnit_neg_one_eq (p := p) a b hab]
   simp only [Pi.mul_apply, Units.val_mul]
   rw [Finset.prod_mul_distrib, mw_prod_sgn, mw_prod_sgn]
-  exact mw_neg_one_mul_neg_one
+  exact neg_one_mul_neg_one
 
 private noncomputable def mwPermMapHom (b : Module.Basis (Fin n) (ZMod p) U) :
     Equiv.Perm (Fin n) →* (U ≃ₗ[ZMod p] U) :=
@@ -186,9 +159,9 @@ private lemma mw_support_erase (hp : p ≠ 2) {e : Fin n → (ZMod p)ˣ} {T : Fi
         simp only [Pi.mul_apply]
         rw [show mw_sgn (p := p) a i = -1 by rw [mw_sgn, ite_eq_left hia]]
         rw [Units.val_mul, hea, Units.val_neg, Units.val_one]
-        exact mw_neg_one_mul_neg_one
+        exact neg_one_mul_neg_one
       rw [h1] at hcon
-      exact (mw_one_ne_neg_one hp hcon).elim
+      exact (one_ne_neg_one' hp hcon).elim
   · rw [Finset.mem_erase, hsupp i]
     have h1 : ((e * mw_sgn (p := p) a) i : ZMod p) = (e i : ZMod p) := by
       simp only [Pi.mul_apply, mw_sgn, ite_eq_right hia, mul_one]
@@ -271,15 +244,15 @@ private lemma mw_mem_g2mmn_iff_signed (hp : p ≠ 2) (b : Module.Basis (Fin n) (
     · rintro x (hx | hx)
       · obtain ⟨σ, rfl⟩ := hx
         exact ⟨σ, fun _ => 1, fun _ => Or.inl rfl, fun i => by
-          rw [permMap_apply_basis, one_smul]⟩
+          rw [HdRo7C.hdRo7CGenAux_permMap_apply, one_smul]⟩
       · rw [Set.mem_insert_iff] at hx
         rcases hx with rfl | hx
         · exact ⟨1, fun i => (mw_sgn (p := p) i₀ i : ZMod p), fun i => mw_sgn_val i₀ i,
-            fun i => by rw [diagMap_apply_basis]; rfl⟩
+            fun i => by rw [wMon_diagMap_apply]; rfl⟩
         · rw [Set.mem_singleton_iff] at hx
           subst hx
           exact ⟨1, fun i => (pairUnit p i₀ i₁ (-1) i : ZMod p),
-            fun i => mw_pairUnit_val i₀ i₁ i, fun i => by rw [diagMap_apply_basis]; rfl⟩
+            fun i => mw_pairUnit_val i₀ i₁ i, fun i => by rw [wMon_diagMap_apply]; rfl⟩
     · exact ⟨1, fun _ => 1, fun _ => Or.inl rfl, fun i => by simp⟩
     · rintro x y _ _ ⟨σ, c, hc, hx⟩ ⟨τ, c', hc', hy⟩
       refine ⟨σ * τ, fun i => c' i * c (τ i), fun i => mw_mul_sign_zmod (hc' i) (hc (τ i)),
@@ -292,7 +265,7 @@ private lemma mw_mem_g2mmn_iff_signed (hp : p ≠ 2) (b : Module.Basis (Fin n) (
       have hcc : c (σ.symm i) * c (σ.symm i) = 1 := by
         rcases hc (σ.symm i) with h | h
         · rw [h, one_mul]
-        · rw [h]; exact mw_neg_one_mul_neg_one
+        · rw [h]; exact neg_one_mul_neg_one
       have h2 : c (σ.symm i) • x (b (σ.symm i)) = b i := by
         rw [h1, smul_smul, hcc, one_smul]
       rw [← h2]
@@ -303,7 +276,7 @@ private lemma mw_mem_g2mmn_iff_signed (hp : p ≠ 2) (b : Module.Basis (Fin n) (
 private lemma mw_diagMap_pairUnit_mem_gmmn (_hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMod p) U)
     {i₀ i₁ : Fin n} (hi : i₀ ≠ i₁) {x y : Fin n} (hxy : x ≠ y) :
     diagMap p b (pairUnit p x y (-1)) ∈ gmmn p b i₀ i₁ (-1) := by
-  obtain ⟨σ, hσ0, hσ1⟩ := UnitTv.exists_perm_apply_apply (d := n) hi hxy
+  obtain ⟨σ, hσ0, hσ1⟩ := exists_perm_pair (n := n) hi hxy
   have hG : diagMap p b (pairUnit p i₀ i₁ (-1)) ∈ gmmn p b i₀ i₁ (-1) :=
     Subgroup.subset_closure (Or.inr rfl)
   have hσ : permMap p b σ ∈ gmmn p b i₀ i₁ (-1) :=
@@ -345,7 +318,7 @@ private lemma mw_card_ne_one_of_prod_one (hp : p ≠ 2) {e : Fin n → (ZMod p)�
     rw [this]
     exact ha
   rw [hprod1] at hprod
-  exact mw_one_ne_neg_one hp hprod.symm
+  exact one_ne_neg_one' hp hprod.symm
 
 private lemma mw_support_erase_erase (hp : p ≠ 2) {e : Fin n → (ZMod p)ˣ} {T : Finset (Fin n)}
     {x y : Fin n} (hx : x ∈ T) (hyT : y ∈ T)
@@ -365,9 +338,9 @@ private lemma mw_support_erase_erase (hp : p ≠ 2) {e : Fin n → (ZMod p)ˣ} {
         simp only [Pi.mul_apply, mw_pairUnit_apply_left, Units.val_mul, Units.val_neg,
           Units.val_one]
         rw [hex]
-        exact mw_neg_one_mul_neg_one
+        exact neg_one_mul_neg_one
       rw [h1] at hcon
-      exact (mw_one_ne_neg_one hp hcon).elim
+      exact (one_ne_neg_one' hp hcon).elim
   · by_cases hiy : i = y
     · constructor
       · rintro ⟨h, -, -⟩; exact (h hiy).elim
@@ -380,9 +353,9 @@ private lemma mw_support_erase_erase (hp : p ≠ 2) {e : Fin n → (ZMod p)ˣ} {
           simp only [Pi.mul_apply, mw_pairUnit_apply_right, Units.val_mul, Units.val_neg,
             Units.val_one]
           rw [hey]
-          exact mw_neg_one_mul_neg_one
+          exact neg_one_mul_neg_one
         rw [h1] at hcon
-        exact (mw_one_ne_neg_one hp hcon).elim
+        exact (one_ne_neg_one' hp hcon).elim
     · have h1 : ((e * pairUnit p x y (-1)) i : ZMod p) = (e i : ZMod p) := by
         simp only [Pi.mul_apply, mw_pairUnit_apply_of_ne x y hix hiy, mul_one]
       rw [h1]
@@ -401,7 +374,7 @@ private lemma mw_diagMap_succ_gmmn (hp : p ≠ 2) (b : Module.Basis (Fin n) (ZMo
       (∏ i, (e' i : ZMod p)) = 1 → diagMap p b e' ∈ gmmn p b i₀ i₁ (-1)) :
     diagMap p b e ∈ gmmn p b i₀ i₁ (-1) := by
   have hne1 : T.card ≠ 1 := mw_card_ne_one_of_prod_one hp hsupp he hprod
-  have hpos : 0 < T.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hT)
+  have hpos : 0 < T.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hT)
   have hcard2 : 2 ≤ T.card := by omega
   obtain ⟨x, hx⟩ := Finset.card_pos.mp hpos
   have hx_erase_pos : 0 < (T.erase x).card := by
@@ -487,12 +460,12 @@ private lemma mw_mem_gmmn_iff_even_signed (hp : p ≠ 2) (b : Module.Basis (Fin 
     · rintro x (hx | hx)
       · obtain ⟨σ, rfl⟩ := hx
         exact ⟨σ, fun _ => 1, fun _ => Or.inl rfl, by simp, fun i => by
-          rw [permMap_apply_basis, one_smul]⟩
+          rw [HdRo7C.hdRo7CGenAux_permMap_apply, one_smul]⟩
       · rw [Set.mem_singleton_iff] at hx
         subst hx
         exact ⟨1, fun i => (pairUnit p i₀ i₁ (-1) i : ZMod p),
           fun i => mw_pairUnit_val i₀ i₁ i, mw_prod_pairUnit_neg_one i₀ i₁ hi,
-          fun i => by rw [diagMap_apply_basis]; rfl⟩
+          fun i => by rw [wMon_diagMap_apply]; rfl⟩
     · exact ⟨1, fun _ => 1, fun _ => Or.inl rfl, by simp, fun i => by simp⟩
     · rintro x y _ _ ⟨σ, c, hc, hprod, hx⟩ ⟨τ, c', hc', hprod', hy⟩
       refine ⟨σ * τ, fun i => c' i * c (τ i), fun i => mw_mul_sign_zmod (hc' i) (hc (τ i)),
@@ -507,7 +480,7 @@ private lemma mw_mem_gmmn_iff_even_signed (hp : p ≠ 2) (b : Module.Basis (Fin 
         have hcc : c (σ.symm i) * c (σ.symm i) = 1 := by
           rcases hc (σ.symm i) with h | h
           · rw [h, one_mul]
-          · rw [h]; exact mw_neg_one_mul_neg_one
+          · rw [h]; exact neg_one_mul_neg_one
         have h2 : c (σ.symm i) • x (b (σ.symm i)) = b i := by
           rw [h1, smul_smul, hcc, one_smul]
         rw [← h2]
@@ -554,7 +527,7 @@ private lemma mwA3_pairing {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod p
     (b : Module.Basis (Fin 3) (ZMod p) U) (i j : Fin 3) :
     mwA3A b j (mwA3H b i) = (CartanMatrix.A 3 i j : ZMod p) := by
   fin_cases i <;> fin_cases j <;>
-    simp [mwA3A, mwA3H, mw_finsupp_sub_apply, CartanMatrix.A] <;>
+    simp [mwA3A, mwA3H, CartanMatrix.A] <;>
     ring_nf
 
 private lemma mwA3_double_g0 {p : ℕ} {g : Fin 3 → ZMod p}
@@ -572,7 +545,7 @@ private lemma mwA3_linearIndependent {p : ℕ} {U : Type} [AddCommGroup U] [Modu
   have h2 := congrArg (b.coord 2) hg
   simp only [map_zero, map_sum, map_smul, smul_eq_mul] at h0 h1 h2
   rw [Fin.sum_univ_three] at h0 h1 h2
-  simp [mwA3H, mw_finsupp_sub_apply] at h0 h1 h2
+  simp [mwA3H] at h0 h1 h2
   have hg0 : g 0 = 0 := by
     have h : (2 : ZMod p) * g 0 = 0 := mwA3_double_g0 h0 h1 h2
     exact (mul_eq_zero.mp h).resolve_left h2z
@@ -586,7 +559,7 @@ private lemma mwA3_refl_swap12 {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZM
     (b : Module.Basis (Fin 3) (ZMod p) U) (h2 : ∀ i, mwA3A b i (mwA3H b i) = 2) :
     Module.reflection (h2 0) = permMap p b (Equiv.swap 1 2) := by
   refine b.ext' fun k => ?_
-  rw [Module.reflection_apply, permMap_apply_basis]
+  rw [Module.reflection_apply, HdRo7C.hdRo7CGenAux_permMap_apply]
   fin_cases k <;>
     simp [mwA3A, mwA3H] ; abel
 
@@ -594,7 +567,7 @@ private lemma mwA3_refl_swap01 {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZM
     (b : Module.Basis (Fin 3) (ZMod p) U) (h2 : ∀ i, mwA3A b i (mwA3H b i) = 2) :
     Module.reflection (h2 1) = permMap p b (Equiv.swap 0 1) := by
   refine b.ext' fun k => ?_
-  rw [Module.reflection_apply, permMap_apply_basis]
+  rw [Module.reflection_apply, HdRo7C.hdRo7CGenAux_permMap_apply]
   fin_cases k <;>
     simp [mwA3A, mwA3H] ; abel
 
@@ -603,7 +576,7 @@ private lemma mwA3_refl_diag {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod
     Module.reflection (h2 2) =
       diagMap p b (pairUnit p 1 2 (-1)) * permMap p b (Equiv.swap 1 2) := by
   refine b.ext' fun k => ?_
-  rw [Module.reflection_apply, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+  rw [Module.reflection_apply, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   fin_cases k <;>
     simp [mwA3A, mwA3H, pairUnit, Equiv.swap_apply_def]
 
@@ -685,7 +658,7 @@ private lemma mwA3_diag01_mem (hp : p ≠ 2) (b : Module.Basis (Fin 3) (ZMod p) 
         mul_assoc, mul_inv_cancel, mul_one]
     rw [h]
     exact mul_mem hmem2 (inv_mem h12)
-  obtain ⟨π, hπ1, hπ2⟩ := UnitTv.exists_perm_apply_apply (by decide : (1 : Fin 3) ≠ 2)
+  obtain ⟨π, hπ1, hπ2⟩ := exists_perm_pair (by decide : (1 : Fin 3) ≠ 2)
     (by decide : (0 : Fin 3) ≠ 1)
   have hπmem := mwA3_perm_mem hp b π
   have hconj : permMap p b π * diagMap p b (pairUnit p 1 2 (-1)) * (permMap p b π)⁻¹ ∈
@@ -728,7 +701,7 @@ private lemma mw_linWeyl_gmmn_A3 (hp : p ≠ 2) (b : Module.Basis (Fin 3) (ZMod 
   classical
   have hlin : LinWeyl p (Subgroup.closure (Set.range (mwA3t b))) :=
     ggResI_linWeyl_T hp mw_ggIsWeylMatrix_A3 (ggIntCartan_A 3) (mwA3t b) (mwA3H b) (mwA3A b)
-      (mwA3t_apply b) (mwA3_pairing b) (mwA3_linearIndependent (mw_two_ne_zero hp) b)
+      (mwA3t_apply b) (mwA3_pairing b) (mwA3_linearIndependent (two_ne_zero_of_ne_two hp) b)
   have heq : Subgroup.closure (Set.range (mwA3t b)) = gmmn p b 0 1 (-1) :=
     le_antisymm (mwA3_closure_le hp b) (mwA3_closure_ge hp b)
   rwa [heq] at hlin

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HU7Herm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -182,7 +184,7 @@ theorem key_lemma2 {Y P : Matrix (Fin 6) (Fin 6) F} (hF4 : ∀ x : F, x ^ 4 = x)
     fixed_no_kernel2 hF4 (isometry_pow2 hY 6) hZ7 (hYP.symm.pow_right 6) hPs ht0 hPt hPz hfz6
   rw [hzdef, Matrix.add_mulVec, Matrix.one_mulVec] at hz0
   have hxx : x + x = 0 := by
-    rw [← two_smul F x, two_eq_zero' (F := F), zero_smul]
+    rw [← two_smul F x, RankThree.GF2n.Smith81.seg_two (K := F), zero_smul]
   calc Y *ᵥ x = Y *ᵥ x + (x + x) := by rw [hxx, add_zero]
     _ = (Y *ᵥ x + x) + x := by abel
     _ = x := by rw [hz0, zero_add]

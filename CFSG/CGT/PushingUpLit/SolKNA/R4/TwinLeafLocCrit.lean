@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocWiel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -103,22 +105,6 @@ theorem PairWit.conj {W : Type*} [Group W] {F₀ : Subgroup W} (hF₀ : F₀.Nor
     rw [show s * a * s⁻¹ * (s * b * s⁻¹) = s * (a * b) * s⁻¹ by group, this]
     exact hab
 
-theorem orderOf_eq_eight_of {G : Type*} [Group G] {x : G} (h4 : x ^ 4 ≠ 1) (h8 : x ^ 8 = 1) :
-    orderOf x = 8 := by
-  have hd : orderOf x ∣ 2 ^ 3 := orderOf_dvd_of_pow_eq_one h8
-  obtain ⟨j, hj, hj'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  have : j = 3 := by
-    by_contra hne
-    have hj3 : j ≤ 2 := by omega
-    apply h4
-    have : orderOf x ∣ 4 := by
-      rw [hj']
-      calc 2 ^ j ∣ 2 ^ 2 := pow_dvd_pow 2 hj3
-        _ = 4 := by norm_num
-    exact orderOf_dvd_iff_pow_eq_one.mp this
-  rw [hj', this]
-  norm_num
-
 theorem isPGroup_closure_pair {G : Type*} [Group G] {x t : G} (hx : orderOf x = 8)
     (ht : orderOf t = 2) (hc : x * t = t * x) :
     IsPGroup 2 ↥(Subgroup.closure ({x, t} : Set G)) := by
@@ -145,9 +131,6 @@ theorem isPGroup_closure_pair {G : Type*} [Group G] {x t : G} (hx : orderOf x = 
   rw [hcl]
   exact hsup
 
-theorem orderOf_conj_eq {W : Type*} [Group W] (g x : W) : orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g : W →* W) (MulAut.conj g).injective x
-
 theorem pairWit_of_sylow {W : Type*} [Group W] [Finite W] {F₀ S : Subgroup W} (hF₀ : F₀.Normal)
     (hS : IsPGroup 2 S) (hidx : ¬ 2 ∣ S.index)
     (h : ∀ x ∈ S, ∀ t ∈ S, orderOf x = 8 → orderOf t = 2 → x * t = t * x → PairWit F₀ x t)
@@ -169,7 +152,7 @@ theorem pairWit_of_sylow {W : Type*} [Group W] [Finite W] {F₀ S : Subgroup W} 
   have hx' := hmem x (Subgroup.subset_closure (by simp))
   have ht' := hmem t (Subgroup.subset_closure (by simp))
   have hord : ∀ z : W, orderOf (g⁻¹ * z * g) = orderOf z := fun z => by
-    have := orderOf_conj_eq g⁻¹ z
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ z
     rwa [inv_inv] at this
   have hw := h _ hx' _ ht' (by rw [hord, hx]) (by rw [hord, ht])
     (by

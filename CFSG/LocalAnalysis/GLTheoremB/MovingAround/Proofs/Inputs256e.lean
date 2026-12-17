@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256c2
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CaseGamma
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55UDesc
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -28,14 +33,6 @@ end Defs
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem commutator_self_of_isQuasisimple {J : Subgroup G} (hJ : CFSG.Open.IsQuasisimple J) :
-    ⁅J, J⁆ = J := by
-  rw [← Subgroup.map_subtype_commutator, hJ.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem commutator_eq_top_of_self {J : Subgroup G} (hJ : ⁅J, J⁆ = J) : commutator J = ⊤ := by
-  apply Subgroup.map_injective J.subtype_injective
-  rw [Subgroup.map_subtype_commutator, hJ, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem mem_of_mul_central {M Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) [Finite Z] {q : ℕ}
     (hcop : Nat.Coprime (Nat.card Z) q) {k w : G} (hw : w ∈ M) (hz : w⁻¹ * k ∈ Z)
@@ -104,30 +101,11 @@ section CentralImage
 
 variable {X T : Type} [Group X] [Group T]
 
-theorem commutator_le_self (H : Subgroup X) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem h₁ h₂) (H.inv_mem h₁)) (H.inv_mem h₂)
-
-theorem centralImage_equiv (π : X →* T) (hker : π.ker ≤ Subgroup.center X) {F : Subgroup X}
-    (hF : commutator F = ⊤) :
-    Nonempty ((F ⧸ Subgroup.center F) ≃* (F.map π ⧸ Subgroup.center (F.map π))) := by
-  set ψ : F →* F.map π := π.subgroupMap F with hψ
-  have hψs : Function.Surjective ψ := π.subgroupMap_surjective F
-  have hψk : ψ.ker ≤ Subgroup.center F := by
-    intro x hx
-    have h1 : π (x : X) = 1 := congrArg Subtype.val hx
-    have h2 : (x : X) ∈ Subgroup.center X := hker h1
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_center_iff.1 h2 (y : X))
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv hF ψ hψs hψk
-
 theorem centralImage_facts (π : X →* T) (hker : π.ker ≤ Subgroup.center X) {F : Subgroup X}
     (hF : CFSG.Open.IsQuasisimple F) :
     CFSG.Open.IsQuasisimple (F.map π) ∧
       Nonempty ((F ⧸ Subgroup.center F) ≃* (F.map π ⧸ Subgroup.center (F.map π))) := by
-  obtain ⟨e⟩ := centralImage_equiv π hker hF.1
+  obtain ⟨e⟩ := StandardType.ClassicalPosition.fepome_quotientCenter π hker hF.1
   have hperf : commutator (F.map π) = ⊤ := by
     have : Group.IsPerfect F := ⟨hF.1⟩
     exact (Group.IsPerfect.ofSurjective (f := π.subgroupMap F) (π.subgroupMap_surjective F)).commutator_eq_top
@@ -161,9 +139,6 @@ open CFSG.Open (orderA orderTwistedA orderBC orderD orderTwistedD orderE6 orderE
   orderTwistedE6 orderTrialityD4)
 
 variable {Q r : ℕ}
-
-theorem two_dvd_sq_sub_one (hQ : Odd Q) : 2 ∣ Q ^ 2 - 1 :=
-  even_iff_two_dvd.1 (Nat.Odd.sub_odd (hQ.pow) odd_one)
 
 theorem mul_gcd_two_dvd (hr : r.Prime) (hr2 : r ≠ 2) (hQ : Odd Q) (hrQ : r ∣ Q ^ 2 - 1) (a : ℕ) :
     Nat.gcd 2 a * r ∣ Q ^ 2 - 1 := by
@@ -341,7 +316,7 @@ theorem prime_dvd_card_of_isChevSimple {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) 
           · exact (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 h
         rw [hr3, Nat.card_congr e.toEquiv]
         show 3 ∣ Nat.card (alternatingGroup (Fin 5))
-        rw [Inputs256b.card_alt5]
+        rw [card_alternatingGroup_fin_five]
         norm_num
       · exact absurd h hq2
       · exact (h8 h).elim
@@ -383,7 +358,7 @@ theorem exists_quasisimple_lift (π : K →* S) (hπ : Function.Surjective π)
       Nonempty ((JK ⧸ Subgroup.center JK) ≃* (J ⧸ Subgroup.center J)) := by
   set C : Subgroup K := fixSubgroup a with hCdef
   have hJD : J ≤ fixSubgroup β := hJsn.le
-  have hJperf : ⁅J, J⁆ = J := commutator_self_of_isQuasisimple hJq
+  have hJperf : ⁅J, J⁆ = J := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hJq
   have hCD : C.map π ≤ fixSubgroup β :=
     CFSG.HardMathSupport.Solomon.Coordinator.map_fixSubgroup_le π hker a β hπβ
   have hJC : J ≤ C.map π :=
@@ -399,7 +374,7 @@ theorem exists_quasisimple_lift (π : K →* S) (hπ : Function.Surjective π)
       exact ⟨c, ⟨ht, hc⟩, rfl⟩
   have hJKmap : JK.map π = J := by
     rw [hJK, Subgroup.map_commutator, hJhmap, hJperf]
-  have hJKJh : JK ≤ Jh := commutator_le_self Jh
+  have hJKJh : JK ≤ Jh := sd_commutator_self_le Jh
   have hdecomp : ∀ x ∈ Jh, ∃ y ∈ JK, y⁻¹ * x ∈ Subgroup.center K := by
     intro x hx
     have hx' : π x ∈ JK.map π := by rw [hJKmap]; exact hx.1
@@ -407,7 +382,7 @@ theorem exists_quasisimple_lift (π : K →* S) (hπ : Function.Surjective π)
     refine ⟨y, hy, hker ?_⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
   have hJKperf : ⁅JK, JK⁆ = JK := by
-    refine le_antisymm (commutator_le_self JK) ?_
+    refine le_antisymm (sd_commutator_self_le JK) ?_
     show ⁅Jh, Jh⁆ ≤ ⁅JK, JK⁆
     rw [Subgroup.commutator_le]
     intro x₁ h₁ x₂ h₂
@@ -418,7 +393,7 @@ theorem exists_quasisimple_lift (π : K →* S) (hπ : Function.Surjective π)
     rw [e₁, e₂, commutatorElement_def, commutator_mul_central hz₁ hz₂, ← commutatorElement_def]
     exact Subgroup.commutator_mem_commutator hy₁ hy₂
   have hJKsn : IsSubnormal JK C := by
-    have h1 : IsSubnormal J (C.map π) := isSubnormal_of_le_of_le hJsn hJC hCD
+    have h1 : IsSubnormal J (C.map π) := Quasithin.A3.subnormal_of_le_of_le hJsn hJC hCD
     have h2 : IsSubnormal (J.comap π ⊓ C) ((C.map π).comap π ⊓ C) := (h1.comap π).inf C
     rw [inf_eq_right.2 (Subgroup.le_comap_map π C)] at h2
     refine IsSubnormal.step hJKJh ?_ h2
@@ -429,10 +404,10 @@ theorem exists_quasisimple_lift (π : K →* S) (hπ : Function.Surjective π)
       group
     rw [e]
     exact JK.mul_mem (Subgroup.commutator_mem_commutator hk (hJKJh hh)) hh
-  obtain ⟨e⟩ := centralImage_equiv π hker (commutator_eq_top_of_self hJKperf)
+  obtain ⟨e⟩ := StandardType.ClassicalPosition.fepome_quotientCenter π hker (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hJKperf)
   have hJq' : CFSG.Open.IsQuasisimple (JK.map π) := by rw [hJKmap]; exact hJq
   have hJKq : CFSG.Open.IsQuasisimple JK := by
-    refine ⟨commutator_eq_top_of_self hJKperf, ?_⟩
+    refine ⟨Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hJKperf, ?_⟩
     have : IsSimpleGroup (JK.map π ⧸ Subgroup.center (JK.map π)) := hJq'.2
     exact e.isSimpleGroup
   refine ⟨JK, hJKsn, hJKq, hJKmap, ?_⟩
@@ -461,7 +436,7 @@ theorem exists_chev5Comp_map (π : K →* S) (hπ : Function.Surjective π)
   refine ⟨JK, ⟨?_, ?_⟩, hmap⟩
   · rw [Inputs256b.fixedSub_eq]
     exact CFSG.LocalAnalysis.GLTheoremA.S10.glaPComponent_of_quasisimple Nat.prime_three hsn hq hJK3
-  · exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr (e.symm.trans e') hJchev
+  · exact GLTheoremA.I141F.isChevSimple_congr' (e.symm.trans e') hJchev
 
 theorem mem_iSup_chev5Comps_of_qGen (π : K →* S) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center K) (hcop : Nat.Coprime (Nat.card π.ker) 5) (a : MulAut K)
@@ -488,24 +463,15 @@ section QGenTransport
 
 variable {S T : Type} [Group S] [Group T]
 
-theorem fixSubgroup_congr (e : S ≃* T) (β : MulAut S) :
-    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* T) := by
-  ext x
-  rw [mem_fixSubgroup]
-  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
-  rw [mem_fixSubgroup]
-  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
-  exact e.eq_symm_apply.symm
-
 theorem isChevSub_map {q : ℕ} (e : S ≃* T) (β : MulAut S) {J : Subgroup S} (hJ : IsChevSub q β J) :
     IsChevSub q (MulAut.congr e β) (J.map (e : S →* T)) := by
   obtain ⟨hsn, hq, hchev⟩ := hJ
   set e₁ : J ≃* J.map (e : S →* T) := Subgroup.equivMapOfInjective J (e : S →* T) e.injective
   have e₂ : (J ⧸ Subgroup.center J) ≃* (J.map (e : S →* T) ⧸ Subgroup.center (J.map (e : S →* T))) :=
     QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)
-  refine ⟨?_, hq.of_mulEquiv e₁.symm, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e₂
+  refine ⟨?_, hq.of_mulEquiv e₁.symm, GLTheoremA.I141F.isChevSimple_congr' e₂
     hchev⟩
-  rw [fixSubgroup_congr]
+  rw [HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
   exact hsn.map (e : S →* T)
 
 theorem qGen_congr {q : ℕ} (e : S ≃* T) (β : MulAut S) (h : QGen q β) : QGen q (MulAut.congr e β) := by
@@ -588,7 +554,7 @@ theorem qGen_of_centralQuotient {q : ℕ} (π : X →* T) (hπ : Function.Surjec
   have hFS : ∀ i, IsChevSub q β ((F i).map π) := by
     intro i
     obtain ⟨hq, ⟨e⟩⟩ := centralImage_facts π hker (hFq i)
-    refine ⟨?_, hq, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e (hFchev i)⟩
+    refine ⟨?_, hq, GLTheoremA.I141F.isChevSimple_congr' e (hFchev i)⟩
     exact IsSubnormal.step (Subgroup.map_mono (hFα i)) (normal_map_subgroupOf_map π (hFn i))
       (IsSubnormal.step hNC hNn (IsSubnormal.refl _))
   have hle : (⨆ i, F i).map π ≤ ⨆ (J : Subgroup T) (_ : IsChevSub q β J), J := by
@@ -684,7 +650,7 @@ theorem sl_type {q : ℕ} (hq : q.Prime) (h5 : 5 ≤ q) {E : Type} [Field E] [Fi
       (F ⧸ Subgroup.center F) := QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
   have hchev := hX.chev
   rw [hE] at hchev
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e₂ hchev
+  exact GLTheoremA.I141F.isChevSimple_congr' e₂ hchev
 
 variable {k : Type} [Field k] [Finite k]
 
@@ -748,7 +714,7 @@ theorem qGen_conjAut {q : ℕ} (hq : q.Prime) (h5 : 5 ≤ q) (hk : ringChar k = 
     (fun h : {h : primaryFactors (glA A : Module.End k (Fin n → k)) // IsGoodFactor A h} =>
       specialFactor A h.1.1)
     (fun h => specialFactor_le_fixSubgroup A _) (fun h c' hc g hg => conj_mem_specialFactor hc hg)
-    (fun h => open_isQuasisimple (isQuasisimple_specialFactor hsq h.1.2 h.2)) (fun h => ?_)
+    (fun h => GLTheoremA.T263.DX.open_of_native (isQuasisimple_specialFactor hsq h.1.2 h.2)) (fun h => ?_)
     (fun x hx ⟨j, hj⟩ => mem_iSup_specialFactor_of_char hq h5 hk hsq ⟨x, hx⟩ (j := j) (Subtype.ext hj))
   have : Fact (Irreducible (h.1.1 : k[X])) := ⟨irreducible_of_mem_primaryFactors h.1.2⟩
   have : Finite (AdjoinRoot (h.1.1 : k[X])) := Module.finite_of_finite k
@@ -807,7 +773,7 @@ theorem qGen_fieldAut {q : ℕ} (hq : q.Prime) (h5 : 5 ≤ q) (hk : ringChar k =
     fun x => (LinearFlag.descendAut_proj n k α x).symm
   have hchar : ringChar k₀ = q := by rw [Algebra.ringChar_eq k₀ k, hk]
   have hqs : CFSG.Open.IsQuasisimple ↥(fixSubgroup α) :=
-    open_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
+    GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
       (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le hn (four_le_card hq h5 hchar)))
   obtain ⟨hker, hcop⟩ := proj_ker_facts hq hk n
   have hchev := sl_type hq h5 hchar hn e
@@ -906,7 +872,6 @@ open Polynomial CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.RankThree.PartOne.KCUnitary
   CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (open_isQuasisimple)
 
 section UnitaryAbstract
 
@@ -916,154 +881,12 @@ variable {ℓ f : ℕ} {K : Type} [Field K] {hK : UnitaryFieldData ℓ f K} {V :
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] {B : V →ₛₗ[hK.bar] V →ₗ[K] K}
   {x : LinearMap.GeneralLinearGroup K V}
 
-private theorem mem_iSup_specialBlock_of_blocks (H : UnitaryPrimaryData hK.bar B x)
-    {y : LinearMap.GeneralLinearGroup K V} (hy : y ∈ unitaryCentralizer B x)
-    (hdet : ∀ b : primaryFactors (x : Module.End K V),
-      blockDetHom x (b : K[X]) ⟨y, hy.2⟩ = 1)
-    (hbad : ∀ b : primaryFactors (x : Module.End K V), ¬ IsGoodBlock hK x b →
-      blockRestrict x (b : K[X]) ⟨y, hy.2⟩ = 1) :
-    y ∈ ⨆ a : {a : primaryFactors (x : Module.End K V) // IsGoodBlock hK x a},
-      specialBlock B x (a.1 : K[X]) := by
-  classical
-  have hsq := H.squarefree
-  set M := ⨆ a : {a : primaryFactors (x : Module.End K V) // IsGoodBlock hK x a},
-    specialBlock B x (a.1 : K[X]) with hM
-  suffices key : ∀ F : Finset K[X], ∀ (y : LinearMap.GeneralLinearGroup K V)
-      (hy : y ∈ unitaryCentralizer B x),
-      (∀ b : primaryFactors (x : Module.End K V), blockDetHom x (b : K[X]) ⟨y, hy.2⟩ = 1) →
-      (∀ b : primaryFactors (x : Module.End K V), ¬ IsGoodBlock hK x b →
-        blockRestrict x (b : K[X]) ⟨y, hy.2⟩ = 1) →
-      (∀ b ∈ primaryFactors (x : Module.End K V), b ∉ F →
-        ∀ v ∈ primaryComponent (x : Module.End K V) b, (y : Module.End K V) v = v) → y ∈ M by
-    exact key (primaryFactors (x : Module.End K V)) y hy hdet hbad fun b hb hbn => absurd hb hbn
-  intro F
-  induction F using Finset.induction_on with
-  | empty =>
-    intro y hy _ _ h
-    have : y = 1 := eq_one_of_forall_apply_eq hsq fun b hb v hv => h b hb (by simp) v hv
-    rw [this]
-    exact M.one_mem
-  | insert b F hbF ih =>
-    intro y hy hdet hbad h
-    by_cases hbΦ : b ∈ primaryFactors (x : Module.End K V)
-    · set O : Set K[X] := {b, dualPoly hK.bar b} with hOdef
-      have hbO : b ∈ O := Or.inl rfl
-      have hO : ∀ c ∈ primaryFactors (x : Module.End K V), c ∈ O → dualPoly hK.bar c ∈ O := by
-        intro c hc hcO
-        rcases hcO with rfl | hcO
-        · exact Or.inr rfl
-        · rw [Set.mem_singleton_iff] at hcO
-          subst hcO
-          exact Or.inl (dualPoly_dualPoly_of_mem H hbΦ)
-      obtain ⟨gO, hgO, hgOeq⟩ := exists_component H hO hy
-      have hgOc : gO ∈ gl_centralizer x := hgO.1.2
-      have hres : ∀ c : primaryFactors (x : Module.End K V), (c : K[X]) ∈ O →
-          blockRestrict x (c : K[X]) ⟨gO, hgOc⟩ = blockRestrict x (c : K[X]) ⟨y, hy.2⟩ :=
-        fun c hc => blockGL_ext fun v hv => hgOeq c c.2 hc v hv
-      have hres1 : ∀ c : primaryFactors (x : Module.End K V), (c : K[X]) ∉ O →
-          blockRestrict x (c : K[X]) ⟨gO, hgOc⟩ = 1 :=
-        fun c hc => blockGL_ext fun v hv => hgO.2 c c.2 hc v hv
-      have hdetO : ∀ c : primaryFactors (x : Module.End K V),
-          blockDetHom x (c : K[X]) ⟨gO, hgOc⟩ = 1 := by
-        intro c
-        by_cases hc : (c : K[X]) ∈ O
-        · have : blockDetHom x (c : K[X]) ⟨gO, hgOc⟩ = blockDetHom x (c : K[X]) ⟨y, hy.2⟩ := by
-            simp only [blockDetHom, MonoidHom.comp_apply]
-            rw [hres c hc]
-          rw [this]
-          exact hdet c
-        · simp only [blockDetHom, MonoidHom.comp_apply]
-          rw [hres1 c hc, map_one]
-      have hbadO : ∀ c : primaryFactors (x : Module.End K V), ¬ IsGoodBlock hK x c →
-          blockRestrict x (c : K[X]) ⟨gO, hgOc⟩ = 1 := by
-        intro c hcb
-        by_cases hc : (c : K[X]) ∈ O
-        · rw [hres c hc]
-          exact hbad c hcb
-        · exact hres1 c hc
-      have hgOM : gO ∈ M := by
-        by_cases hgood : IsGoodBlock hK x ⟨b, hbΦ⟩
-        · refine Subgroup.mem_iSup_of_mem
-            (⟨⟨b, hbΦ⟩, hgood⟩ : {a : primaryFactors (x : Module.End K V) // IsGoodBlock hK x a})
-            (mem_specialBlock.mpr ⟨hgO, hgOc, hdetO ⟨b, hbΦ⟩⟩)
-        · have h1 : gO = 1 := by
-            refine eq_one_of_paired H hbΦ hgO fun v hv => ?_
-            have := congrArg (fun γ : blockGL (x : Module.End K V) b => blockApply γ v hv)
-              (hbadO ⟨b, hbΦ⟩ hgood)
-            exact this
-          rw [h1]
-          exact M.one_mem
-      have hy' : gO⁻¹ * y ∈ unitaryCentralizer B x := mul_mem (inv_mem hgO.1) hy
-      have hdet' : ∀ c : primaryFactors (x : Module.End K V),
-          blockDetHom x (c : K[X]) ⟨gO⁻¹ * y, hy'.2⟩ = 1 := by
-        intro c
-        have : (⟨gO⁻¹ * y, hy'.2⟩ : gl_centralizer x) = ⟨gO, hgOc⟩⁻¹ * ⟨y, hy.2⟩ := rfl
-        rw [this, map_mul, map_inv, hdetO c, hdet c, inv_one, mul_one]
-      have hbad' : ∀ c : primaryFactors (x : Module.End K V), ¬ IsGoodBlock hK x c →
-          blockRestrict x (c : K[X]) ⟨gO⁻¹ * y, hy'.2⟩ = 1 := by
-        intro c hcb
-        have : (⟨gO⁻¹ * y, hy'.2⟩ : gl_centralizer x) = ⟨gO, hgOc⟩⁻¹ * ⟨y, hy.2⟩ := rfl
-        rw [this, map_mul, map_inv, hbadO c hcb, hbad c hcb, inv_one, mul_one]
-      have hinv : ∀ u, ((gO⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
-          ((gO : Module.End K V) u) = u := fun u => by
-        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
-        rfl
-      have h' : ∀ c ∈ primaryFactors (x : Module.End K V), c ∉ F →
-          ∀ v ∈ primaryComponent (x : Module.End K V) c,
-          ((gO⁻¹ * y : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = v := by
-        intro c hc hcF v hv
-        by_cases hcO : c ∈ O
-        · rw [Units.val_mul, mul_apply_eq_comp, ← hgOeq c hc hcO v hv, hinv]
-        · have hgo : (gO : Module.End K V) v = v := hgO.2 c hc hcO v hv
-          have hcb : c ∉ insert b F := by
-            simp only [Finset.mem_insert, not_or]
-            exact ⟨fun h => hcO (h ▸ hbO), hcF⟩
-          rw [Units.val_mul, mul_apply_eq_comp, h c hc hcb v hv, ← hgo, hinv, hgo]
-      have hrest := ih _ hy' hdet' hbad' h'
-      have hg_eq : y = gO * (gO⁻¹ * y) := by simp
-      rw [hg_eq]
-      exact M.mul_mem hgOM hrest
-    · refine ih y hy hdet hbad fun c hc hcF v hv => h c hc ?_ v hv
-      simp only [Finset.mem_insert, not_or]
-      exact ⟨fun h => hbΦ (h ▸ hc), hcF⟩
-
 
 end UnitaryAbstract
 
 section UnitaryConcrete
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
-
-private theorem squarefree_minpoly_toLin_of_pow_scalar {n p : ℕ} (hpK : (p : K) ≠ 0)
-    {a : GL (Fin n) K} {c : Kˣ} (hap : a ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
-    Squarefree (minpoly K ((Matrix.GeneralLinearGroup.toLin a :
-      LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K))) := by
-  refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ p - C (c : K))
-    (Polynomial.separable_X_pow_sub_C (c : K) hpK c.ne_zero).squarefree ?_
-  have h1 : ((Matrix.GeneralLinearGroup.toLin a : LinearMap.GeneralLinearGroup K (Fin n → K)) :
-      Module.End K (Fin n → K)) = Matrix.toLin' (a : Matrix (Fin n) (Fin n) K) := rfl
-  rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val,
-    hap]
-  ext v i
-  by_cases hi : i = v <;> simp [hi]
-
-private theorem primaryData_toLin' {n : ℕ} (h : UnitaryFieldData ℓ f K) {P : GL (Fin n) K}
-    (hP : P ∈ primeFormUnitary h (idGram K n)) {c : Kˣ} {p : ℕ} (hp : p.Prime) (hpℓ : p ≠ ℓ)
-    (hap : P ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
-    UnitaryPrimaryData h.bar (idForm h n) (Matrix.GeneralLinearGroup.toLin P) := by
-  have : CharP K ℓ := h.charP
-  have hpK : (p : K) ≠ 0 := by
-    intro h0
-    have := (CharP.cast_eq_zero_iff K ℓ p).mp h0
-    exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp).mp this).symm
-  have hsq := squarefree_minpoly_toLin_of_pow_scalar hpK hap
-  have hX : ((Matrix.GeneralLinearGroup.toLin P : LinearMap.GeneralLinearGroup K (Fin n → K)) :
-      Module.End K (Fin n → K)) = Matrix.toLin' (P : Matrix (Fin n) (Fin n) K) :=
-    (Matrix.toLin'_apply' _).symm
-  refine ⟨h.bar_bar, idForm_isSymm h n, idForm_separatingLeft h n,
-    (toLin_mem_sesqUnitaryGroup_iff P).mpr hP, ?_⟩
-  rw [hX]
-  exact hsq
 
 variable (h : UnitaryFieldData ℓ f K) (n : ℕ)
 
@@ -1162,7 +985,7 @@ theorem qGen_primeFormConjHom {n : ℕ} (h : UnitaryFieldData ℓ f K) (h5 : 5 �
     omega
   set x : LinearMap.GeneralLinearGroup K (Fin n → K) := Matrix.GeneralLinearGroup.toLin (A : GL (Fin n) K)
     with hx
-  have H : UnitaryPrimaryData h.bar (idForm h n) x := primaryData_toLin' h A.2 hp hpℓ hA
+  have H : UnitaryPrimaryData h.bar (idForm h n) x := HardMathSupport.Dickson.Sec6.Up34Chev2.primaryData_toLin' h A.2 hp hpℓ hA
   set α : MulAut ↥(gramSU h (idGram K n)) := primeFormConjSU h (idGram K n) A with hα
   set β : MulAut (primeFormP h (idGram K n)) := primeFormConjHom h (idGram K n) A with hβ
   set π : ↥(gramSU h (idGram K n)) →* primeFormP h (idGram K n) :=
@@ -1197,7 +1020,7 @@ theorem qGen_primeFormConjHom {n : ℕ} (h : UnitaryFieldData ℓ f K) (h5 : 5 �
     have e : ↥(F a) ≃* ↥(specialBlock (idForm h n) x (a.1 : K[X])) :=
       (Subgroup.equivMapOfInjective (F a) (toLinSU h n) toLinSU_injective).trans
         (MulEquiv.subgroupCongr (hFmap a))
-    exact open_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
+    exact GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
       ((specialBlockFacts_of_good H hq a.1 a.2).quasisimple a.2.1))
   have hNC : (fixSubgroup α).map π ≤ fixSubgroup β :=
     CFSG.HardMathSupport.Solomon.Coordinator.map_fixSubgroup_le π hker α β hαβ
@@ -1216,7 +1039,7 @@ theorem qGen_primeFormConjHom {n : ℕ} (h : UnitaryFieldData ℓ f K) (h5 : 5 �
         CFSG.HardMathSupport.Solomon.Coordinator.LieComp.suFactorFacts_holds hp hpℓ A hA _ hcomp
     obtain ⟨e1⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv hY.perfect g hg hgk
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr (e1.trans e2.symm) hY.chev
+    exact GLTheoremA.I141F.isChevSimple_congr' (e1.trans e2.symm) hY.chev
   have hgen : ∀ g ∈ fixSubgroup α, (∃ j : ℕ, g ^ ℓ ^ j = 1) → g ∈ ⨆ a, F a := by
     rintro g hg ⟨j, hj⟩
     have hy := toLinSU_mem_unitaryCentralizer A hx hg
@@ -1249,7 +1072,7 @@ theorem qGen_primeFormConjHom {n : ℕ} (h : UnitaryFieldData ℓ f K) (h5 : 5 �
           exact hℓ.one_lt.ne' (Nat.coprime_zero_left _ |>.1 this))).ne'
       refine eq_one_of_coprime_card (coprime_card_gl_of_finrank_le_one hℓ hchar hle) (n := j) ?_
       rw [← map_pow, hyj, map_one]
-    have hmem := mem_iSup_specialBlock_of_blocks H hy hdet hbad
+    have hmem := HardMathSupport.Solomon.Coordinator.LieSemisimple.mem_iSup_specialBlock_of_blocks H hy hdet hbad
     have hmapsup : (⨆ a, F a).map (toLinSU h n) =
         ⨆ a : {a : primaryFactors (x : Module.End K (Fin n → K)) // IsGoodBlock h x a},
           specialBlock (idForm h n) x (a.1 : K[X]) := by
@@ -1274,36 +1097,6 @@ open CFSG.LieType.Chevalley (fixSubfield)
 
 variable {ℓ f n : ℕ} {K : Type} [Field K]
 
-private theorem fixSubgroup_primeFormFieldSU_eq_range (h : UnitaryFieldData ℓ f K)
-    {e : ℕ} {σ : K ≃+* K} (h₀ : UnitaryFieldData ℓ e (fixSubfield σ))
-    (hbar : ∀ c : fixSubfield σ, (h₀.bar c : K) = h.bar c)
-    (hC : IsPrimeFormGram (1 : GL (Fin n) K)) :
-    fixSubgroup (primeFormFieldSU h hC σ) = (subfieldSU h h₀ hbar n).range := by
-  ext x
-  rw [mem_fixSubgroup]
-  constructor
-  · intro hx
-    have hx' : glAut σ (x : GL (Fin n) K) = x := congrArg Subtype.val hx
-    obtain ⟨g₀, hg₀⟩ := exists_subfieldGL_eq_of_fixed n hx'
-    have hg₀S := mem_gramSU_of_subfieldGL h n h₀ hbar (hg₀ ▸ x.2)
-    exact ⟨⟨g₀, hg₀S⟩, Subtype.ext hg₀⟩
-  · rintro ⟨y, rfl⟩
-    refine Subtype.ext (Units.ext (Matrix.ext fun i j => ?_))
-    change σ ((((y : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j :
-      fixSubfield σ) : K) = (((y : GL (Fin n) (fixSubfield σ)) :
-        Matrix (Fin n) (Fin n) (fixSubfield σ)) i j : K)
-    exact (((y : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
-
-private theorem nonempty_statedSU_mulEquiv_fixSubgroup (h : UnitaryFieldData ℓ f K)
-    {e : ℕ} {σ : K ≃+* K} (h₀ : UnitaryFieldData ℓ e (fixSubfield σ))
-    (hbar : ∀ c : fixSubfield σ, (h₀.bar c : K) = h.bar c)
-    (hC : IsPrimeFormGram (1 : GL (Fin n) K)) :
-    Nonempty (↥(CFSG.Open.StatedSU n (ℓ ^ e) (fixSubfield σ)) ≃*
-      ↥(fixSubgroup (primeFormFieldSU h hC σ))) :=
-  ⟨((MulEquiv.subgroupCongr (unitarySU_eq_gramSU h₀ n)).trans
-    (MonoidHom.ofInjective (subfieldSU_injective h h₀ hbar n))).trans
-    (MulEquiv.subgroupCongr (fixSubgroup_primeFormFieldSU_eq_range h h₀ hbar hC).symm)⟩
-
 theorem qGen_primeFormFieldHom (h : UnitaryFieldData ℓ f K) (h5 : 5 ≤ ℓ) (hn : 3 ≤ n)
     (hC : IsPrimeFormGram (1 : GL (Fin n) K)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {σ : K ≃+* K} (hσ : orderOf σ = p) : QGen ℓ (primeFormFieldHom h hC σ) := by
@@ -1311,7 +1104,7 @@ theorem qGen_primeFormFieldHom (h : UnitaryFieldData ℓ f K) (h5 : 5 ≤ ℓ) (
   have hℓ : ℓ.Prime := h.prime
   have h₀ : UnitaryFieldData ℓ (f / p) (fixSubfield σ) := fixSubfield_unitaryFieldData h hp hp2 hσ
   have hbar := fixSubfield_unitaryFieldData_bar h hp hp2 hσ
-  obtain ⟨e⟩ := nonempty_statedSU_mulEquiv_fixSubgroup h h₀ hbar hC
+  obtain ⟨e⟩ := HardMathSupport.Solomon.Coordinator.LieComp.nonempty_statedSU_mulEquiv_fixSubgroup h h₀ hbar hC
   set α : MulAut ↥(gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := primeFormFieldSU h hC σ
     with hα
   let π : ↥(gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) →*
@@ -1343,10 +1136,10 @@ theorem qGen_primeFormFieldHom (h : UnitaryFieldData ℓ f K) (h5 : 5 ≤ ℓ) (
       (↥(fixSubgroup α) ⧸ Subgroup.center ↥(fixSubgroup α)) :=
     QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
   have hchev : IsChevSimple ℓ (↥(fixSubgroup α) ⧸ Subgroup.center ↥(fixSubgroup α)) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e₂ hLF.chev
+    GLTheoremA.I141F.isChevSimple_congr' e₂ hLF.chev
   exact qGen_of_centralQuotient π hπ hker hcop α _ hαβ (fun _ : Unit => fixSubgroup α) (fun _ => le_rfl)
     (fun _ c hc g hg => (fixSubgroup α).mul_mem ((fixSubgroup α).mul_mem hc hg) ((fixSubgroup α).inv_mem hc))
-    (fun _ => open_isQuasisimple hqs) (fun _ => hchev) (fun x hx _ => Subgroup.mem_iSup_of_mem () hx)
+    (fun _ => GLTheoremA.T263.DX.open_of_native hqs) (fun _ => hchev) (fun x hx _ => Subgroup.mem_iSup_of_mem () hx)
 
 end UnitaryField
 
@@ -1450,7 +1243,7 @@ theorem qGenOn_unitary : QGenOn fun d => IsUnitaryIndex' d.1 := by
         (MulAut.congr e' β)) = p :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' hp hp2
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' hp hp2
         (MulAut.congr e' β) hord _ rfl hσp
     have h1 := qGen_primeFormFieldHom h hd5 hn3 hC hp hp2 hσp
     rw [← hM] at h1

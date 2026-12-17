@@ -8,6 +8,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P73
 public import CFSG.GH74.GLS.C3.Layer1.Th2PumpTerm
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,12 +38,12 @@ theorem cj_top (c : G) : cj c (⊤ : Subgroup G) = ⊤ :=
 
 omit [Finite G] in
 theorem cj_eq_of_mem' {H : Subgroup G} {c : G} (hc : c ∈ H) : cj c H = H :=
-  C3.Layer1.Thm1.map_conj_eq_self_of_mem hc
+  ggRCS_map_conj_eq_of_mem hc
 
 omit [Finite G] in
 theorem cj_CxK_eq {x c : G} {K : Subgroup G} (hcx : c ∈ centralizer ({x} : Set G))
     (hcK : cj c K = K) : cj c (CxK x K) = CxK x K := by
-  have h1 := PumpTerm.CxK_cmap' c x K
+  have h1 := CxK_cmap c x K
   have hcx' : c * x * c⁻¹ = x := by
     have := mem_centralizer_singleton_iff.1 hcx
     rw [this]; group
@@ -110,7 +113,7 @@ theorem _root_.CFSG.GH74.GLS.Th2Std.conj_A7 (hL34 : B_gen4_noL34_elem) (hG : C3H
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKN := hs.K_normal_A7 hG h7
   have hcN : c ∈ normalizer (K : Set G) :=
-    C3.Layer1.P34.mem_normalizer_of_conj_le (fun a ha => by
+    uc611_fus_mem_normalizer_of_conj_le (fun a ha => by
       have := hKN c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) a ha
       simpa using this)
   have hcK : cj c K = K := cj_eq_of_mem_normalizer hcN

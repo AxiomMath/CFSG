@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TriageSL4Conn
 public import CFSG.ClassicalInvolution.RouteD.TriageSL4Torus
 public import CFSG.ClassicalInvolution.RouteD.TwinSL4BridgeMain
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptGraph
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -23,7 +24,7 @@ theorem twinSL4Action_of_torus (h4 : ∃ a : (GaloisField p f)ˣ, a ^ 4 ≠ 1) :
   have hex := S.exact
   have hsingle : ∀ L ∈ conjClass K, ∃ g : G, L = conjSub g K := single_class K
   have hKΩ : K ∈ conjClass K := mem_conjClass_self K
-  have hcen := center_eq_bot hnab
+  have hcen := center_eq_bot_of_nonabelian hnab
   have h2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.ClassicalInvolution.ModelFacts.two_ne_zero_galoisField f S.odd
   have hf : f ≠ 0 := by
@@ -96,9 +97,9 @@ theorem twinSL4Action_of_torus (h4 : ∃ a : (GaloisField p f)ˣ, a ^ 4 ≠ 1) :
   set σ := locAut hΩ.conjInvariant ht1 with hσdef
   have hσσ : ∀ a, σ (σ a) = a := locAut_locAut hΩ.conjInvariant ht1 ht2
   have hle1 : j 1 ≤ Subgroup.centralizer ({t} : Set G) :=
-    NonClassical.le_centralizer_of_commutes (hjβ 1 (by decide)).symm ht.mem
+    Q3.Q3W.le_centralizer_of_commutes3 (hjβ 1 (by decide)).symm ht.mem
   have hle2 : j 2 ≤ Subgroup.centralizer ({t} : Set G) :=
-    NonClassical.le_centralizer_of_commutes (hjβ 2 (by decide)).symm ht.mem
+    Q3.Q3W.le_centralizer_of_commutes3 (hjβ 2 (by decide)).symm ht.mem
   have hfixσ1 := (locAut_fixed_iff hΩ c.hP1 ht1 (hjz 1)).mp hle1
   have hfixσ2 := (locAut_fixed_iff hΩ c.hP1 ht1 (hjz 2)).mp hle2
   have hmemj0 : conjSub t (j 0) ∈ centralizingMembers (conjClass K) {z} := by

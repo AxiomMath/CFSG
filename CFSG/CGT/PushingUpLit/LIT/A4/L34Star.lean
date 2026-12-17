@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34One
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -10,11 +11,6 @@ open CFSG CFSG.Assembly CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.SolK
   CFSG.RankThree.PartOne.SolD3 CFSG.CGT.PushingUpLit.A4
 
 variable {G : Type} [Group G]
-
-theorem klein_comm {U : Subgroup G} (hU : IsKleinFour ↥U) {u v : G} (hu : u ∈ U) (hv : v ∈ U) :
-    u * v = v * u := by
-  have := (IsKleinFour.isMulCommutative (G := ↥U)).is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩
-  exact congrArg Subtype.val this
 
 theorem Blk3.le_of_squares {X : Subgroup G} {a : G} (h : Blk3 X a) {N : Subgroup G}
     (hN : ∀ x ∈ X, x * x ∈ N) : X ≤ N := by
@@ -238,7 +234,7 @@ theorem cor1star [Finite G] (F : Fam M 𝒳) {g : G} (hg : g ∉ M) {U : Subgrou
   obtain ⟨Y₀, hY₀, Y₁, hY₁, hne⟩ := F.two
   obtain ⟨a₀, ha₀⟩ := F.blk Y₀ hY₀
   have hVsq : ∀ x ∈ pCoreOf 2 Y₀, x * x = 1 := ha₀.sq
-  have hKlein : IsKleinFour ↥(pCoreOf 2 Y₀) := isKleinFour_of_card_four ha₀.card hVsq
+  have hKlein : IsKleinFour ↥(pCoreOf 2 Y₀) := isKleinFour_of_card_exp ha₀.card hVsq
   have hN2 : ∀ Y ∈ conjSub g '' 𝒳, ¬ Y ≤ M := by
     rintro _ ⟨Y, hY, rfl⟩ hle
     exact hg (F.conj_le Y hY g hle)

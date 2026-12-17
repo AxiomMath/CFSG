@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.Recog.Ku.Final
 public import CFSG.GH74.QTGen4.Recog.Ku.GenB
 public import CFSG.GH74.QTGen4.Recog.Ku.Gen
 public import CFSG.Quasithin.Background.HM22InvConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem orderOf_eq_two_of_mul_self {X : Type*} [Group X] {x : X} (hx2 : x * x = 1)
-    (hx1 : x ≠ 1) : orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
 
 theorem m22_conj_of_involution
     {u v : Equiv.Perm (Fin 22)} (hu : u ∈ NativeSporadic.M22) (hv : v ∈ NativeSporadic.M22)
@@ -92,7 +88,7 @@ theorem gen_of_close (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
   have hζ1 : ζ ≠ 1 := fun e => hz1 (congrArg Subtype.val e)
   have hu2 : ψ ζ * ψ ζ = 1 := by rw [← hψmul, hζ2, hψone]
   have hu1 : ψ ζ ≠ 1 := fun e => hζ1 (hψinj (e.trans hψone.symm))
-  have hou : orderOf (ψ ζ) = 2 := orderOf_eq_two_of_mul_self hu2 hu1
+  have hou : orderOf (ψ ζ) = 2 := orderOf_eq_two' hu2 hu1
   have huM : ψ ζ ∈ NativeSporadic.M22 := hψmem ζ
   have hCmap : (Subgroup.centralizer ({ζ} : Set ↥J)).map ψ =
       NativeSporadic.M22 ⊓ Subgroup.centralizer ({ψ ζ} : Set (Equiv.Perm (Fin 22))) := by
@@ -153,7 +149,7 @@ theorem gen_of_close (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
     have hv2 : ψ ⟨y, hy⟩ * ψ ⟨y, hy⟩ = 1 := by rw [← hψmul, hyJ2, hψone]
     have hv1 : ψ ⟨y, hy⟩ ≠ 1 := fun e => hyJ1 (hψinj (e.trans hψone.symm))
     obtain ⟨c, hc', hcy⟩ := m22_conj_of_involution huM (hψmem ⟨y, hy⟩) hou
-      (orderOf_eq_two_of_mul_self hv2 hv1)
+      (orderOf_eq_two' hv2 hv1)
     have hψk : ψ (Φ.symm ⟨c, hc'⟩) = c := by
       rw [hψΦ, MulEquiv.apply_symm_apply]
     have key : Φ.symm ⟨c, hc'⟩ * ζ * (Φ.symm ⟨c, hc'⟩)⁻¹ = ⟨y, hy⟩ := by

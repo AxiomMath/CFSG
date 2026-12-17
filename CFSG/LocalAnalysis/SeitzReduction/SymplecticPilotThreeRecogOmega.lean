@@ -273,7 +273,7 @@ theorem range_swapPairSL :
     have h : swapPairSL (X, Y) = swapPairSL (X, 1) * swapPairSL (1, Y) := by
       rw [← map_mul, Prod.mk_mul_mk, mul_one, one_mul]
     rw [h]
-    exact mul_mem (mem_sup_left (swapPairSL_fst_mem X)) (mem_sup_right (swapPairSL_snd_mem Y))
+    exact mul_mem (Subgroup.mem_sup_left (swapPairSL_fst_mem X)) (Subgroup.mem_sup_right (swapPairSL_snd_mem Y))
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [natCard_sup_twBlock, ← Nat.card_prod,
     Nat.card_congr (MonoidHom.ofInjective swapPairSL_injective).toEquiv]

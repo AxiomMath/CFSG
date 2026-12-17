@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -246,28 +249,6 @@ theorem seven_dvd_card_of_cube [Finite G] {z u w a c d x : G} (h : IsElem2Triple
   have hdiv : O.ncard ∣ Nat.card G := ncard_conj_orbit_dvd_card N z
   rwa [hOeq, Set.ncard_image_of_injective _ hinj, h7] at hdiv
 
-theorem mem_sup_of_commute {K₁ K₂ : Subgroup G} (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x)
-    {g : G} (hg : g ∈ K₁ ⊔ K₂) : ∃ k₁ ∈ K₁, ∃ k₂ ∈ K₂, k₁ * k₂ = g := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K₂.one_mem, mul_one x⟩
-    · exact ⟨1, K₁.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, K₁.one_mem, 1, K₂.one_mem, mul_one 1⟩
-  | mul x y hx hy ihx ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihx
-    obtain ⟨a', ha', b', hb', rfl⟩ := ihy
-    refine ⟨a * a', K₁.mul_mem ha ha', b * b', K₂.mul_mem hb hb', ?_⟩
-    calc a * a' * (b * b') = a * (a' * b) * b' := by simp only [mul_assoc]
-      _ = a * (b * a') * b' := by rw [hcomm a' ha' b hb]
-      _ = a * b * (a' * b') := by simp only [mul_assoc]
-  | inv x hx ih =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ih
-    refine ⟨a⁻¹, K₁.inv_mem ha, b⁻¹, K₂.inv_mem hb, ?_⟩
-    rw [mul_inv_rev]
-    exact hcomm a⁻¹ (K₁.inv_mem ha) b⁻¹ (K₂.inv_mem hb)
-
 theorem mem_closure_pair_cases {z u g : G} (hzz : z * z = 1) (huu : u * u = 1)
     (hzu : z * u = u * z) (hg : g ∈ Subgroup.closure ({z, u} : Set G)) :
     g = 1 ∨ g = z ∨ g = u ∨ g = u * z := by
@@ -289,52 +270,6 @@ theorem mem_closure_pair_cases {z u g : G} (hzz : z * z = 1) (huu : u * u = 1)
   | inv x hx ih =>
     rcases ih with rfl | rfl | rfl | rfl <;> simp [hzi, hui, mul_inv_rev, hzu]
 
-theorem sl2_sq_eq_one {F : Type*} [Field F] (hF : (2 : F) ≠ 0)
-    (A : Matrix.SpecialLinearGroup (Fin 2) F) (h : A * A = 1) :
-    (A : Matrix (Fin 2) (Fin 2) F) = 1 ∨ (A : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  have hA := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 2) F =>
-    (B : Matrix (Fin 2) (Fin 2) F)) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at hA
-  have hdet : (A : Matrix (Fin 2) (Fin 2) F).det = 1 := A.2
-  have h00 := congrFun (congrFun hA 0) 0
-  have h01 := congrFun (congrFun hA 0) 1
-  have h10 := congrFun (congrFun hA 1) 0
-  have h11 := congrFun (congrFun hA 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10 h11
-  rw [Matrix.det_fin_two] at hdet
-  by_cases hs : (A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 0
-  · exfalso
-    apply hF
-    linear_combination (-1 : F) * hdet - h00 + (A : Matrix (Fin 2) (Fin 2) F) 0 0 * hs
-  · have hb : (A : Matrix (Fin 2) (Fin 2) F) 0 1 = 0 := by
-      have : (A : Matrix (Fin 2) (Fin 2) F) 0 1 *
-          ((A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-        linear_combination h01
-      exact (mul_eq_zero.mp this).resolve_right hs
-    have hc : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
-      have : (A : Matrix (Fin 2) (Fin 2) F) 1 0 *
-          ((A : Matrix (Fin 2) (Fin 2) F) 0 0 + (A : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-        linear_combination h10
-      exact (mul_eq_zero.mp this).resolve_right hs
-    rw [hb, hc] at h00 h11 hdet
-    have ha2 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-      linear_combination h00
-    have had : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-      linear_combination hdet
-    have ha0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
-      intro h0
-      rw [h0] at ha2
-      simp at ha2
-    have hda : (A : Matrix (Fin 2) (Fin 2) F) 1 1 = (A : Matrix (Fin 2) (Fin 2) F) 0 0 :=
-      (mul_left_cancel₀ ha0 (had.trans ha2.symm)).symm.symm
-    rcases mul_self_eq_one_iff.mp ha2 with h1 | h1
-    · left
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [h1, hda, hb, hc]
-    · right
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [h1, hda, hb, hc]
-
 
 theorem eq_one_or_eq_of_sq_eq_one_of_mulEquiv_sl2 {G F : Type*} [Group G] [Field F] (hF : (2 : F) ≠ 0)
     {K : Subgroup G} (φ : K ≃* Matrix.SpecialLinearGroup (Fin 2) F) {z : G} (hzK : z ∈ K)
@@ -350,13 +285,13 @@ theorem eq_one_or_eq_of_sq_eq_one_of_mulEquiv_sl2 {G F : Type*} [Group G] [Field
     rw [← map_mul, ← map_one φ]
     exact congrArg φ (Subtype.ext hk)
   intro k hk hkk
-  rcases sl2_sq_eq_one hF _ (hsq ⟨k, hk⟩ hkk) with h1 | h1
+  rcases sl2_eq_one_or_neg_one hF _ (hsq ⟨k, hk⟩ hkk) with h1 | h1
   · left
     have : φ ⟨k, hk⟩ = 1 := Subtype.ext h1
     have := φ.injective (this.trans (map_one φ).symm)
     exact congrArg Subtype.val this
   · right
-    rcases sl2_sq_eq_one hF _ (hsq ⟨z, hzK⟩ hzz) with h2 | h2
+    rcases sl2_eq_one_or_neg_one hF _ (hsq ⟨z, hzK⟩ hzz) with h2 | h2
     · exfalso
       apply hz1
       have : φ ⟨z, hzK⟩ = 1 := Subtype.ext h2
@@ -438,7 +373,7 @@ theorem seven_dvd_card {G : Type*} [Group G] [Finite G] {z : G} {K₁ K₂ : Sub
     rw [hcomm g hg y hy, mul_inv_cancel_right]
   have hfix₂ : ∀ g ∈ K₂, ∀ y ∈ K₁, g * y * g⁻¹ = y := fun g hg y hy => by
     rw [← hcomm y hy g hg, mul_inv_cancel_right]
-  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := mem_sup_of_commute hcomm hu
+  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := mem_sup_of_comm hcomm hu
   have hu12c : u₁ * u₂ = u₂ * u₁ := hcomm u₁ hu₁ u₂ hu₂
   have hsq : u₁ * u₁ * (u₂ * u₂) = 1 := by
     calc u₁ * u₁ * (u₂ * u₂) = u₁ * (u₁ * u₂) * u₂ := by simp only [mul_assoc]

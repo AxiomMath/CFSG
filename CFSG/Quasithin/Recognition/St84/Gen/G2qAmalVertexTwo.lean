@@ -26,27 +26,6 @@ section Group
 
 variable {G : Type} [Group G]
 
-private theorem conj_mem_centerOf_of_mem_normalizer {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) {z : G} (hz : z ∈ centerOf Q) :
-    g * z * g⁻¹ ∈ centerOf Q := by
-  have hz1 := Subgroup.mem_inf.mp hz
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz1.1,
-    Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-  have hy' : g⁻¹ * y * g ∈ Q := by
-    simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) y).mp hy
-  have h := (Subgroup.mem_centralizer_iff.mp hz1.2) _ hy'
-  calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * z * g⁻¹ * y := by group
-
-private theorem mul_comm_of_mem_utri {F : Type} [Field F] {g h : SL(2, F)} (hg : g ∈ utri F)
-    (hh : h ∈ utri F) : g * h = h * g := by
-  obtain ⟨s, hs⟩ := mem_utri_iff_eq_unitri.mp hg
-  obtain ⟨t, ht⟩ := mem_utri_iff_eq_unitri.mp hh
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hs, ht]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
 private theorem map_subgroupOf_eq_of_card_le {H : Type*} [Group H] {P A : Subgroup G}
     {B : Subgroup H} [Finite B] (Φ : ↥P →* H) (hΦ : Function.Injective Φ) (hAP : A ≤ P)
     (hle : ∀ x : ↥P, (x : G) ∈ A → Φ x ∈ B) (hcard : Nat.card B ≤ Nat.card A) :
@@ -81,7 +60,7 @@ private theorem G2qLocalData.commutator_mem_pCoreOf_left (hH : Hyp111 L1 L2 S)
   have hS1 := hD.le_left hH hf h1
   have h : c.α ⁅(⟨a, hS1 ha⟩ : ↥L1), ⟨b, hS1 hb⟩⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm_of_mem_utri ((c.memS _).mp ha) ((c.memS _).mp hb)
+    exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQS.utri_comm ((c.memS _).mp ha) ((c.memS _).mp hb)
   exact (c.ker _).mp h
 
 private theorem G2qLocalData.commutator_commutator_mul_comm (hH : Hyp111 L1 L2 S)

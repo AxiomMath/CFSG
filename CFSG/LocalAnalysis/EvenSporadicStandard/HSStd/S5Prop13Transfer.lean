@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Prop13Basic
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -22,7 +25,7 @@ theorem oddCore_eq_bot_of_injective {Y G : Type} [Group Y] [Group G] [Finite Y] 
     (ι : Y →* G) (hι : Function.Injective ι) (N : Subgroup G) [N.Normal] (hN : N ≤ ι.range)
     (hodd : ∀ y : Y, Odd (orderOf y) → ι y ∈ N) (hG : CFSG.oddCore G = ⊥) :
     CFSG.oddCore Y = ⊥ := by
-  have hRodd : Odd (Nat.card (CFSG.oddCore Y)) := Transfer.card_oddCore_odd Y
+  have hRodd : Odd (Nat.card (CFSG.oddCore Y)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
   have hRN : (CFSG.oddCore Y).map ι ≤ N := by
     rintro _ ⟨r, hr, rfl⟩
     apply hodd
@@ -67,8 +70,8 @@ theorem mem_of_odd_orderOf {M X : Subgroup H} {x : H} (hsq : ∀ y ∈ X, y ^ 2 
 theorem sq_mem_of_mem_sup_zpowers {M : Subgroup H} [M.Normal] {t : H} (ht : orderOf t = 2)
     {x : H} (hx : x ∈ M ⊔ zpowers t) : x ^ 2 ∈ M := by
   obtain ⟨m, hm, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hx
-  have ht1 := mul_self_eq_one_of_orderOf ht
-  rcases mem_zpowers_cases ht hz with h | h
+  have ht1 := mul_self_eq_one_of_orderOf_eq_two ht
+  rcases eq_one_or_eq_of_mem_zpowers_two ht hz with h | h
   · rw [h]
     simpa [pow_two] using M.mul_mem hm hm
   · rw [h]
@@ -84,7 +87,7 @@ theorem pRank_two_centralizer_subgroupOf [Finite H] {A X : Subgroup H} (hAX : A 
     CFSG.Open.pRank 2 (centralizer ((A.subgroupOf X : Subgroup X) : Set X)) = 1 := by
   have hp : 1 < 2 := by norm_num
   have hC : centralizer ((A.subgroupOf X : Subgroup X) : Set X) =
-      (centralizer (A : Set H)).subgroupOf X := Transfer.centralizer_subgroupOf hAX
+      (centralizer (A : Set H)).subgroupOf X := centralizer_subgroupOf_of_le hAX
   rw [hC]
   apply le_antisymm
   · calc CFSG.Open.pRank 2 ((centralizer (A : Set H)).subgroupOf X)
@@ -104,7 +107,7 @@ theorem pRank_two_centralizer_subgroupOf [Finite H] {A X : Subgroup H} (hAX : A 
       have hg2 : (⟨t, htX⟩ : X) ^ 2 = 1 := by
         rw [← hord]
         exact pow_orderOf_eq_one _
-      rcases mem_zpowers_cases hord hy with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_two hord hy with h | h
       · rw [h, one_pow]
       · rw [h, hg2]
     · rw [Nat.card_zpowers, hord]

@@ -10,14 +10,6 @@ namespace CFSG.Quasithin.H.Mathieu.H16Pf
 
 open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu CFSG.Open CFSG.Quasithin.SzN15
 
-theorem pCoreOf_map_inj {X G : Type} [Group X] [Group G] (f : X →* G)
-    (hf : Function.Injective f) (K : Subgroup X) :
-    pCoreOf 2 (K.map f) = (pCoreOf 2 K).map f := by
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (K.equivMapOfInjective f hf),
-    Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 @[expose] def fixW10Sub (R : Subgroup (Equiv.Perm (Fin 24))) : Subgroup W10 where
   carrier := fixW10 R
   mul_mem' ha hb x hx := by rw [map_mul, ha x hx, hb x hx]
@@ -35,7 +27,7 @@ theorem stmtH16_2_1M22_holds :
     StmtH16_2_1M22 := by
   intro W _ _ L U Z hL N hNL hN
   obtain ⟨x, y, hxy, π, hπs, hZU, -, hUinv, -, -, -, β, hβs, hβ1, hβa⟩ := hL
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   have hC := (preserves_iff_of_mem hτ).2
   have hn : ∀ m, m ∈ golayC ⊓ pairKer x y ↔ G6.permAct 24 τ⁻¹ m ∈ golayC ⊓ pairKer 0 1 := by
     intro m
@@ -131,8 +123,8 @@ theorem stmtH16_2_1M22_holds :
     exact (Nat.card_congr (K'.equivMapOfInjective f hf).toEquiv).symm.trans
       (Nat.card_congr (K'.equivMapOfInjective _ hg).toEquiv)
   have hpN : pCoreOf 2 N = (pCoreOf 2 K').map (L.subtype.comp π) := by
-    rw [hNK, pCoreOf_map_inj _ hg]
-  have hpNc : pCoreOf 2 (K'.map f) = (pCoreOf 2 K').map f := pCoreOf_map_inj _ hf K'
+    rw [hNK, ASVolI.burnsideF4j_pCoreOf_map _ hg]
+  have hpNc : pCoreOf 2 (K'.map f) = (pCoreOf 2 K').map f := ASVolI.burnsideF4j_pCoreOf_map _ hf K'
   set F := fixW10Sub (pCoreOf 2 (K'.map f))
   have hfixU : (fixMod (pCoreOf 2 N) U Z).subgroupOf U = F.comap β' := by
     ext u

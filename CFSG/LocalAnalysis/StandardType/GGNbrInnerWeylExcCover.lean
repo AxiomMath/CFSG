@@ -2,28 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylOpenLabels
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylClauseFive
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-theorem largeEven_prime_not_dvd_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 4 := by
-  intro hd
-  have h2 : p ∣ 2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 2 from hd)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-
-theorem largeEven_not_dvd_sq_sub_one {p q : ℕ} (hp : p.Prime) (_hq : 1 ≤ q)
-    (h1 : ¬ p ∣ q - 1) (h2 : ¬ p ∣ q + 1) : ¬ p ∣ q ^ 2 - 1 := by
-  intro h
-  have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    rw [show q ^ 2 - 1 = q ^ 2 - 1 ^ 2 from rfl, sq_tsub_sq]
-    ring
-  rw [hfac] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h' | h'
-  · exact h1 h'
-  · exact h2 h'
 
 theorem ggNbrWeylInnerExcLabel_nsVac_of_nsSp {p : ℕ} {lab : LargeEvenLabel}
     (h : GGNbrNsSpLabel p lab) : GGNbrNsVacLabel p lab := by
@@ -233,7 +218,7 @@ theorem ggNbrWeylInnerExcLabel_false_A {p l n : ℕ} (hp : p.Prime) (hp2 : p ≠
         subst l
         by_cases hq1 : p ∣ 2 ^ n - 1
         · exact h.1.1.1.1 (Or.inl ⟨rfl, by norm_num, hq1,
-            largeEven_prime_not_dvd_four hp hp2⟩)
+            SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2⟩)
         · refine h.1.1.2.1 (ggNbrWeylInnerExcLabel_weylVac_of_nineClassical h.1.2.1 ?_)
           refine Or.inl ⟨Or.inl ⟨rfl, by norm_num⟩, ?_⟩
           intro j hj hle
@@ -263,7 +248,7 @@ theorem ggNbrWeylInnerExcLabel_false_twA {p l n : ℕ} (hp : p.Prime) (hp2 : p �
       · exact h.2.2.1 (ggNbrWeylInnerExcLabel_unitThree_of h.1.2.1 hq1)
       · by_cases hq2 : p ∣ 2 ^ n + 1
         · exact h.1.2.2.2.1 (ggNbrWeylInnerExcLabel_irred_of_unitaryCoprime h.1.2.1
-            (Or.inl ⟨rfl, hq2, largeEven_prime_not_dvd_four hp hp2⟩))
+            (Or.inl ⟨rfl, hq2, SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2⟩))
         · refine h.1.1.2.1 (ggNbrWeylInnerExcLabel_weylVac_of_nineClassical h.1.2.1 ?_)
           refine Or.inr (Or.inl ⟨Or.inl ⟨rfl, by norm_num⟩, ?_⟩)
           intro j hj hle
@@ -271,7 +256,7 @@ theorem ggNbrWeylInnerExcLabel_false_twA {p l n : ℕ} (hp : p.Prime) (hp2 : p �
           have hj1 : j = 1 := by omega
           subst j
           simp only [pow_one]
-          exact largeEven_not_dvd_sq_sub_one (q := 2 ^ n) hp Nat.one_le_two_pow hq1 hq2
+          exact not_dvd_sq_sub_one (q := 2 ^ n) hp Nat.one_le_two_pow hq1 hq2
     · have hns : ¬ GGNbrNsUnitLabel p (⟨.twA, l, n⟩ : LargeEvenLabel) :=
         fun hx => h.1.2.2.1 (ggNbrWeylInnerExcLabel_nsVac_of_nsUnit hx)
       have hsplit : p ∣ 2 ^ n + 1 ∨ (l = 5 ∧ p ∣ 2 ^ n - 1) := by
@@ -326,7 +311,7 @@ theorem ggNbrWeylInnerExcLabel_false_D {p l n : ℕ} (hp : p.Prime) (hp2 : p ≠
     subst l
     have hn0 : 1 ≤ n := hlab.1
     have hq1 : ¬ p ∣ 2 ^ n - 1 := fun hq =>
-      h.1.1.1.1 (Or.inr ⟨rfl, rfl, hq, largeEven_prime_not_dvd_four hp hp2⟩)
+      h.1.1.1.1 (Or.inr ⟨rfl, rfl, hq, SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2⟩)
     have hpn : ¬ p ∣ n := by
       have hpw := h.1.2.1
       simp only [GGNbrPowMemLabel, GGNbrLangFieldTwoLabel, GGLinearCoprimeDegLabel,
@@ -382,7 +367,7 @@ theorem ggNbrWeylInnerExcLabel_false_twD {p l n : ℕ} (hp : p.Prime) (_hp2 : p 
           have hj1 : j = 1 := by omega
           subst j
           simp only [pow_one]
-          exact largeEven_not_dvd_sq_sub_one (q := 2 ^ n) hp Nat.one_le_two_pow hq1 hq2
+          exact not_dvd_sq_sub_one (q := 2 ^ n) hp Nat.one_le_two_pow hq1 hq2
     · have hns : ¬ GGNbrNsOrthLabel p (⟨.twD, l, n⟩ : LargeEvenLabel) :=
         fun hx => h.1.2.2.1 (ggNbrWeylInnerExcLabel_nsVac_of_nsOrth hx)
       have hsplit : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1 := by

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228Census5ProofSL4
 import CFSG.ClassicalInvolution.SL2Facts
 import CFSG.Adapters.RankTwoModelTransports
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -68,15 +69,6 @@ theorem ker_mk_reindexV₄ {X : Type*} [Group X] (φ : X →* GL V₄ K) :
     exact ⟨u, (reindexV₄ K).injective (by rw [reindexV₄_scalar]; exact hu)⟩
   · rintro ⟨u, hu⟩
     exact ⟨u, by rw [← hu, reindexV₄_scalar]⟩
-
-theorem pow_four_eq_one_of_scalar_mem_ker {u : Kˣ}
-    (hu : GeneralLinearGroup.scalar (Fin 4) u ∈ (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker) :
-    u ^ 4 = 1 := by
-  have h := congrArg Units.val (MonoidHom.mem_ker.mp hu)
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    Units.val_one] at h
-  exact Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_one]; exact h)
 
 end Item228Census5Proof
 

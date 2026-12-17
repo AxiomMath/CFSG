@@ -114,7 +114,6 @@ import CFSG.RankThree.PartTwo.NotationBlocks
 import CFSG.RankThree.PartTwo.Sec14.Std
 import CFSG.Sporadic.NativeFinite
 import CFSG.Sporadic.Schreier.TitsOther
-import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 
 public section
@@ -207,46 +206,6 @@ private theorem hasOrderFourMod_of_simple {G : Type*} [Group G] {H : Subgroup G}
     rw [hs] at this
     norm_num at this
 
-private theorem hasOrderFourMod_map_equiv {G G' : Type*} [Group G] [Group G'] {H : Subgroup G}
-    (hH : HasOrderFourMod H) (e : G ≃* G') : HasOrderFourMod (H.map e.toMonoidHom) := by
-  obtain ⟨N, hNH, hDN, y, hyH, ⟨k, hyk⟩, hy2⟩ := hH
-  refine ⟨N.map e.toMonoidHom, Subgroup.map_mono hNH, fun D hDH hHD hD2 => ?_,
-    e y, Subgroup.mem_map_of_mem _ hyH, ⟨k, by rw [← map_pow]; simp [hyk]⟩, ?_⟩
-  · have hDc : D.comap e.toMonoidHom ≤ H := by
-      intro x hx
-      have := hDH hx
-      rw [Subgroup.mem_map_equiv] at this
-      simpa using this
-    have hHDc : H ≤ Subgroup.normalizer ((D.comap e.toMonoidHom : Subgroup G) : Set G) := by
-      intro x hx
-      have hx' := hHD (Subgroup.mem_map_of_mem e.toMonoidHom hx)
-      rw [Subgroup.mem_normalizer_iff] at hx' ⊢
-      intro d
-      rw [Subgroup.mem_comap, Subgroup.mem_comap, hx' (e.toMonoidHom d), map_mul, map_mul,
-        map_inv]
-    have hD2c : IsPGroup 2 (D.comap e.toMonoidHom) :=
-      hD2.comap_of_injective e.toMonoidHom e.injective
-    have hle := hDN _ hDc hHDc hD2c
-    intro x hx
-    refine ⟨e.symm x, hle ?_, by simp⟩
-    rw [Subgroup.mem_comap]
-    simpa using hx
-  · intro hmem
-    apply hy2
-    rw [← map_pow] at hmem
-    obtain ⟨z, hz, hze⟩ := hmem
-    have : z = y ^ 2 := e.injective hze
-    rwa [← this]
-
-private theorem le_normalizer_of_forall {S : Type*} [Group S] {K W : Subgroup S}
-    (h : ∀ k ∈ K, ∀ w ∈ W, k * w * k⁻¹ ∈ W) : K ≤ Subgroup.normalizer (W : Set S) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => h k hk w hw, fun hw => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) _ hw
-  simpa [mul_assoc] using this
-
 
 private theorem isSolvable_of_normalizes_unitaryPSU {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) {W B : Subgroup (unitaryPSU h 3)} (hWp : IsPGroup p W)
@@ -319,7 +278,7 @@ theorem noTwoNormalized_of_survL3 {S : Type} [Group S] [Finite S] {σ : MulAut S
   have h4 := exists_orderOf_eq_four_of_simple hKs hn hK
   intro W hW2 hKW
   by_contra hW1
-  have hKN := le_normalizer_of_forall hKW
+  have hKN := le_normalizer_of_forall_conj hKW
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases hS with ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩
   ·
@@ -328,7 +287,7 @@ theorem noTwoNormalized_of_survL3 {S : Type} [Group S] [Finite S] {σ : MulAut S
     have : Finite (projectiveSL 3 F) := Finite.of_equiv S e'.toEquiv
     have hOF : HasOrderFourMod K := hasOrderFourMod_of_simple hKs h4
     have hb := Ronan155DiamondL3.eq_bot_of_isPGroup_of_le_normalizer
-      (hasOrderFourMod_map_equiv hOF e') (hW2.map e'.toMonoidHom)
+      (Ronan155DiamondL3.HasOrderFourMod.map_equiv hOF e') (hW2.map e'.toMonoidHom)
       (by
         rw [← Subgroup.map_equiv_normalizer_eq]
         exact Subgroup.map_mono hKN)
@@ -386,7 +345,7 @@ theorem noTwoNormalized_of_survD4
   by_contra hW1
   set C := LieType.Chevalley.graphFixedRootGroup Blueprint.Chevalley.TwistTag.D4 F σF.toRingHom
     with hC
-  have hKN := le_normalizer_of_forall hKW
+  have hKN := le_normalizer_of_forall_conj hKW
   obtain ⟨g, J, hJ, hle⟩ :=
     LocalAnalysis.GLTheoremA.T173O.exists_conj_normalizer_le_graphFixedParabolic
     hHolds (R := W.map φ.toMonoidHom)

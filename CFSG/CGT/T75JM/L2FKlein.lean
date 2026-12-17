@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.T75JM.L2FAlpha
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -134,7 +136,7 @@ theorem klein_class_of_checks (ht : tCheck = true) (hb : bCheck = true)
       · exact hcent _ hb0 hne0 y h
       · exact hcent _ hcB hc1 y h
       · exact hcent _ hbcB hbc1 y h
-    obtain ⟨e1, e2, e3, e4⟩ := (mem_normalizer_klein hb0 hcB hB').1 hyN
+    obtain ⟨e1, e2, e3, e4⟩ := (mem_normalizer_four hb0 hcB hB').1 hyN
     exact ⟨(hmemS _).1 e1, (hmemS _).1 e2, (hmemS _).1 e3, (hmemS _).1 e4⟩
   have hcard0 : Nat.card n0B = 4 := card_n0B hb ht
   have hfin : ∀ (ι : N0 ≃* N0), n0B.map ι.toMonoidHom ≤ B' → n0B.map ι.toMonoidHom = B' := by

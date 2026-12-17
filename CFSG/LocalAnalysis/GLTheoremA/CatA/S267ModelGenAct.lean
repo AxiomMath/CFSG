@@ -107,7 +107,7 @@ theorem concA_of_action (hp : p.Prime) (hB : IsElemAbelian p B)
       rw [hφ hwe] at hw
       exact hw
     · intro hbD
-      refine centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 ?_)
+      refine Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 ?_)
       rintro _ ⟨j, hj, rfl⟩
       exact (hDcent b hbD j hj).symm
   have hSD : S ⊓ Subgroup.centralizer (D : Set Ω) = (actFix α D).map φ :=

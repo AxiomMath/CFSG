@@ -3,6 +3,8 @@ module
 
 public import CFSG.F3.Spec
 public import CFSG.Monster.B.Fischer.Fi22CertBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.F3.Spec
 
 public section
 
@@ -63,49 +65,18 @@ theorem quadM_eq_sym (M : Matrix (Fin 77) (Fin 77) (ZMod 3)) (v : Fi22V) :
   · simp
   · simp [not_le.2 h, not_lt.2 h.le]
 
-theorem formRows_getElem (b : ByteArray) (off : ℕ) {i : ℕ} (hi : i < 77) :
-    (formRows b off)[i]! =
-      V.ofFn 77 fun j => if i ≤ j then trit b off (pairIdx i j) else 0 := by
-  rw [formRows, getElem!_pos _ i (by simp [hi]), Array.getElem_ofFn]
-
-theorem rowsWF_formRows (b : ByteArray) (off : ℕ) : RowsWF (formRows b off) := by
-  intro j
-  by_cases hj : j < 77
-  · rw [formRows_getElem b off hj]
-    exact V.wf_ofFn _ _
-  · rw [getElem!_neg _ j (by simp [formRows, hj])]
-    rfl
-
-theorem formRows_size (b : ByteArray) (off : ℕ) : (formRows b off).size = 77 := by
-  simp [formRows]
-
 theorem toMat_formRows (b : ByteArray) (off : ℕ) :
     toMat 77 (formRows b off) = triMat (trit b off) := by
   ext i j
-  rw [toMat_apply, formRows_getElem b off i.2, V.val_ofFn, ite_eq_left j.2, triMat]
+  rw [toMat_apply, KS.F3152.formRows_get b off i.2, V.val_ofFn, ite_eq_left j.2, triMat]
   simp only [Fin.le_def]
   split_ifs <;> simp
-
-theorem polarRows_getElem (b : ByteArray) (off : ℕ) {i : ℕ} (hi : i < 77) :
-    (polarRows b off)[i]! = (formRows b off)[i]!.add (transpose 77 (formRows b off))[i]! := by
-  rw [polarRows, getElem!_pos _ i (by simp [hi]), Array.getElem_ofFn]
-
-theorem rowsWF_polarRows (b : ByteArray) (off : ℕ) : RowsWF (polarRows b off) := by
-  intro j
-  by_cases hj : j < 77
-  · rw [polarRows_getElem b off hj]
-    exact V.wf_add (rowsWF_formRows b off j) (RowsWF.transpose 77 _ j)
-  · rw [getElem!_neg _ j (by simp [polarRows, hj])]
-    rfl
-
-theorem polarRows_size (b : ByteArray) (off : ℕ) : (polarRows b off).size = 77 := by
-  simp [polarRows]
 
 theorem toMat_polarRows (b : ByteArray) (off : ℕ) :
     toMat 77 (polarRows b off) = triMat (trit b off) + (triMat (trit b off))ᵀ := by
   ext i j
-  rw [toMat_apply, polarRows_getElem b off i.2,
-    V.val_add (rowsWF_formRows b off i) (RowsWF.transpose 77 _ i), Matrix.add_apply,
+  rw [toMat_apply, KS.F3152.polarRows_get b off i.2,
+    V.val_add (KS.F3152.formRows_wf b off i) (RowsWF.transpose 77 _ i), Matrix.add_apply,
     ← toMat_formRows, ← toMat_transpose, toMat_apply, toMat_apply]
 
 theorem single_dotProduct_mulVec_single (M : Matrix (Fin 77) (Fin 77) (ZMod 3)) (i j : Fin 77) :
@@ -158,8 +129,8 @@ theorem pullbackOK_spec {b bTo : ByteArray} {off offTo : ℕ} {A : Array V} (hA 
     fi22Quad (trit b off) v = fi22Quad (trit bTo offTo) (toMat 77 A *ᵥ v) := by
   unfold pullbackOK at h
   rw [← coefOK_spec h, toMat_mul (rowsWF_transpose_size A) (RowsWF.transpose 77 A)
-    (RowsWF.mul _ 77 (rowsWF_formRows bTo offTo) hA), toMat_mul (formRows_size bTo offTo)
-    (rowsWF_formRows bTo offTo) hA, toMat_transpose, toMat_formRows, ← mul_assoc, quadM_mul,
+    (RowsWF.mul _ 77 (KS.F3152.formRows_wf bTo offTo) hA), toMat_mul (KS.F3152.formRows_size bTo offTo)
+    (KS.F3152.formRows_wf bTo offTo) hA, toMat_transpose, toMat_formRows, ← mul_assoc, quadM_mul,
     fi22Quad_eq]
 
 theorem fi22Quad_coeff (c : ℕ → ℕ) {i j : Fin 77} (hij : i ≤ j) :
@@ -171,15 +142,11 @@ theorem fi22Quad_coeff (c : ℕ → ℕ) {i j : Fin 77} (hij : i ≤ j) :
   · rw [polarMatrix_fi22Quad, Matrix.add_apply, Matrix.transpose_apply, triMat, triMat,
       ite_eq_left hij, ite_eq_right (not_le.2 (lt_of_le_of_ne hij h)), add_zero]
 
-theorem natCast_inj_of_lt_three {a b : ℕ} (ha : a < 3) (hb : b < 3)
-    (h : (a : ZMod 3) = (b : ZMod 3)) : a = b := by
-  interval_cases a <;> interval_cases b <;> first | rfl | exact absurd h (by decide)
-
 theorem fi22Quad_ne {c c' : ℕ → ℕ} (hc : ∀ k, c k < 3) (hc' : ∀ k, c' k < 3) {i j : Fin 77}
     (hij : i ≤ j) (hne : c (pairIdx i j) ≠ c' (pairIdx i j)) : fi22Quad c ≠ fi22Quad c' := by
   intro h
   apply hne
-  apply natCast_inj_of_lt_three (hc _) (hc' _)
+  apply rc_cast_inj (hc _) (hc' _)
   rw [fi22Quad_coeff c hij, fi22Quad_coeff c' hij, h]
 
 end CFSG.Monster.B.Fischer

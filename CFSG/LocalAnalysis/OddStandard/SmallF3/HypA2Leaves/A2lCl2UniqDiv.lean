@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2UniqBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrderArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -104,14 +106,14 @@ theorem cl24_prime_dvd_D {τ : StatedLieTag} {n j ℓ : ℕ} (hadm : StatedLieAd
       refine ⟨?_, fun _ => by omega⟩
       simp only [lieOrderDivisor] at h
       have hq : ℓ ∣ 3 ^ j - 1 := Nat.dvd_trans h (Nat.gcd_dvd_right n (3 ^ j - 1))
-      have hs : ℓ ∣ (3 ^ j) ^ 2 - 1 := hq.trans (sub_one_dvd_sq_sub_one (3 ^ j))
+      have hs : ℓ ∣ (3 ^ j) ^ 2 - 1 := hq.trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one (3 ^ j))
       rwa [← pow_mul, mul_comm j 2] at hs
   case PSU =>
     right; right
     refine ⟨?_, fun h' => absurd h' (by decide)⟩
     simp only [lieOrderDivisor] at h
     have hq : ℓ ∣ 3 ^ j + 1 := Nat.dvd_trans h (Nat.gcd_dvd_right n (3 ^ j + 1))
-    have hs : ℓ ∣ (3 ^ j) ^ 2 - 1 := hq.trans (add_one_dvd_sq_sub_one (3 ^ j))
+    have hs : ℓ ∣ (3 ^ j) ^ 2 - 1 := hq.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (3 ^ j))
     rwa [← pow_mul, mul_comm j 2] at hs
   case PSp =>
     left

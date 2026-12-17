@@ -28,22 +28,13 @@ set_option maxRecDepth 1000000
 @[expose] noncomputable def inP (P : Nat) : Bool :=
   siftK 275 9 (mask 9) (275 * 9) (pidn 275 9) McLC.LR McLC.TRI McLC.BP 5 0 P
 
-theorem mclStrongArrs_get (j : ℕ) (hj : j < 13) : mclStrongArrs[j]! = unpack 275 9 (McLS.F j) := by
-  unfold mclStrongArrs
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn, McLS.eq]
-  exact hexTable_sound McLS.all j hj
-
 theorem fs : ∀ j < 13, McLS.F j = McLC.S j := by decide +kernel
 
 theorem binds : Binds 275 9 McLC.S 13 5 McLC.BP mclStrongArrs PairMcL.baseArr := by
   refine ⟨by norm_num, by norm_num, by norm_num, by simp [mclStrongArrs], fun j hj => ?_,
     by decide +kernel, by decide +kernel⟩
   rw [← fs j hj]
-  exact mclStrongArrs_get j hj
-
-theorem hperm : allN 13 (fun j => permOK 275 9 (mask 9) (275 * 9) (McLC.S j) (McLC.SI j)) =
-    true := by
-  quickRfl
+  exact KernelThFamC.K19766.strong_eq j hj
 
 theorem inP_eq {P : Nat} (hP : canon1 275 9 P = true) (hv : pvalid 275 9 P = true) :
     inP P = mclInP (unpackP 275 9 P) := by

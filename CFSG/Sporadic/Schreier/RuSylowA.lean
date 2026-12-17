@@ -1,20 +1,15 @@
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckSylow
 public import CFSG.Sporadic.Schreier.RuLocalSub
+import Certificates.Kernel.SporSch.Ru.S2258P
+public meta import CFSG.Sporadic.Schreier.RuCheckChains
+public import CFSG.Sporadic.Schreier.RuCheckSylowInputs
 
 public noncomputable section
 
 namespace CFSG.Sporadic.RuSchreier
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
-
-theorem rep_of_eqA {n : ℕ} {a b : Array ℕ} {g : Equiv.Perm (Fin n)} (hb : Rep n b g)
-    (h : eqA n a b = true) : Rep n a g := by
-  intro x
-  have := (allLt_iff.1 h) x x.2
-  rw [beq_iff_eq] at this
-  rw [this, hb x]
 
 theorem conj_mem_of_closure {G : Type*} [Group G] {H : Subgroup G} [Finite H] {Y : Set G}
     (hH : H = Subgroup.closure Y) {s : G} (hs : ∀ y ∈ Y, s * y * s⁻¹ ∈ H) :
@@ -65,12 +60,12 @@ theorem ruRGens_getD_mem (i : ℕ) : ruRGens.getD i 1 ∈ ruR := by
 
 theorem rep_ruSF
     {j : ℕ} (hj : j < 4) : Rep 1920 (ruSF j) (ruResFPerm (ruSGens.getD j 1)) :=
-  rep_of_eqA (rep_ruResF (rep_ruSGens j hj) (ruS_leC (ruSGens_getD_mem j)))
+  EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (rep_ruResF (rep_ruSGens j hj) (ruS_leC (ruSGens_getD_mem j)))
     (ruGens_check.2.2.2.2.2.2.2.2.2.2.1 j hj)
 
 theorem rep_ruRF
     {i : ℕ} (hi : i < 5) : Rep 1920 (ruRF i) (ruResFPerm (ruRGens.getD i 1)) :=
-  rep_of_eqA (rep_ruResF (rep_ruRGens i hi) (ruR_leC (ruRGens_getD_mem i)))
+  EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (rep_ruResF (rep_ruRGens i hi) (ruR_leC (ruRGens_getD_mem i)))
     (ruGens_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi)
 
 theorem ruResFPerm_mul
@@ -103,11 +98,11 @@ theorem ruS_conj_R
   have hs := ruSGens_memC' j
   have hr := ruRGens_memC' i
   apply mem_ruR_of_sift (ruC.mul_mem (ruC.mul_mem hs hr) (ruC.inv_mem hs)) _
-    (ruSylow_check.2.1 i hi j hj)
+    (CertificateChecks.KernelSporSch.RuSy.facts.2.1 i hi j hj)
   rw [ruResFPerm_mul (ruC.mul_mem hs hr) (ruC.inv_mem hs), ruResFPerm_mul hs hr,
     ruResFPerm_inv hs]
   exact rep_compA (rep_compA (rep_ruSF hj) (rep_ruRF hi))
-    (rep_inv_of_isInvA (rep_ruSF hj) (ruSylow_check.1 j hj))
+    (rep_inv_of_isInvA (rep_ruSF hj) (CertificateChecks.KernelSporSch.RuSy.facts.1 j hj))
 
 theorem ruS_comm_R
     {i j : ℕ} (hi : i < 4) (hj : j < 4) :
@@ -115,24 +110,24 @@ theorem ruS_comm_R
   have hs := ruSGens_memC' i
   have ht := ruSGens_memC' j
   apply mem_ruR_of_sift (ruC.mul_mem (ruC.mul_mem (ruC.mul_mem hs ht) (ruC.inv_mem hs))
-    (ruC.inv_mem ht)) _ (ruSylow_check.2.2.1 i hi j hj)
+    (ruC.inv_mem ht)) _ (CertificateChecks.KernelSporSch.RuSy.facts.2.2.1 i hi j hj)
   rw [ruResFPerm_mul (ruC.mul_mem (ruC.mul_mem hs ht) (ruC.inv_mem hs)) (ruC.inv_mem ht),
     ruResFPerm_mul (ruC.mul_mem hs ht) (ruC.inv_mem hs), ruResFPerm_mul hs ht, ruResFPerm_inv hs,
     ruResFPerm_inv ht]
   exact rep_compA (rep_compA (rep_compA (rep_ruSF hi) (rep_ruSF hj))
-    (rep_inv_of_isInvA (rep_ruSF hi) (ruSylow_check.1 i hi)))
-    (rep_inv_of_isInvA (rep_ruSF hj) (ruSylow_check.1 j hj))
+    (rep_inv_of_isInvA (rep_ruSF hi) (CertificateChecks.KernelSporSch.RuSy.facts.1 i hi)))
+    (rep_inv_of_isInvA (rep_ruSF hj) (CertificateChecks.KernelSporSch.RuSy.facts.1 j hj))
 
 theorem ruS_sq_R
     {i : ℕ} (hi : i < 4) : ruSGens.getD i 1 * ruSGens.getD i 1 ∈ ruR := by
   have hs := ruSGens_memC' i
-  apply mem_ruR_of_sift (ruC.mul_mem hs hs) _ (ruSylow_check.2.2.2.1 i hi)
+  apply mem_ruR_of_sift (ruC.mul_mem hs hs) _ (CertificateChecks.KernelSporSch.RuSy.facts.2.2.2.1 i hi)
   rw [ruResFPerm_mul hs hs]
   exact rep_compA (rep_ruSF hi) (rep_ruSF hi)
 
 theorem ruS1_memR :
     ruSGens.getD 1 1 ∈ ruR :=
-  mem_ruR_of_sift (ruSGens_memC' 1) (rep_ruSF (by norm_num)) ruSylow_check.2.2.2.2.1
+  mem_ruR_of_sift (ruSGens_memC' 1) (rep_ruSF (by norm_num)) CertificateChecks.KernelSporSch.RuSy.facts.2.2.2.2.1
 
 instance :
     Finite ruR := Nat.finite_of_card_ne_zero (by rw [card_ruR]; norm_num)

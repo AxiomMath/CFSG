@@ -13,67 +13,6 @@ open scoped commutatorElement
 section Setup
 
 
-private theorem tsm_rho {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-    [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {K : Type} [Field K] [Finite K] {γ : G → K}
-    {M₀ : Tim79.QuadModel Q Z K γ} (h : GlobalModelData M Q Z γ M₀) :
-    ∃ ρ : Mbar M Q →* Multiplicative (AddAut M₀.E),
-      (∀ (t : ↥M) (x : G), x ∈ Q →
-        M₀.π ((t : G) * x * (t : G)⁻¹) = (ρ (QuotientGroup.mk t)).toAdd (M₀.π x)) ∧
-      ∀ t : ↥M, ∃ σ : K ≃+* K, ∀ (c : K) (e : M₀.E),
-        (ρ (QuotientGroup.mk t)).toAdd (c • e) = σ c • (ρ (QuotientGroup.mk t)).toAdd e := by
-  obtain ⟨φ, hφπ, hφker, hφadd, hφsemi⟩ := exists_actionHom_M hc.hyp h
-  let A : ↥M → AddAut M₀.E := fun m => { toEquiv := φ m, map_add' := hφadd m }
-  have hA0 : ∀ m : ↥M, φ m = 1 → A m = 0 := fun m hm =>
-    AddEquiv.ext fun v => congrArg (fun f : Equiv.Perm M₀.E => f v) hm
-  have hAmul : ∀ m₁ m₂ : ↥M, A (m₁ * m₂) = A m₁ + A m₂ := fun m₁ m₂ =>
-    AddEquiv.ext fun v => congrArg (fun f : Equiv.Perm M₀.E => f v) (map_mul φ m₁ m₂)
-  let Ψ : ↥M →* Multiplicative (AddAut M₀.E) :=
-    { toFun := fun m => Multiplicative.ofAdd (A m)
-      map_one' := congrArg Multiplicative.ofAdd (hA0 1 (map_one φ))
-      map_mul' := fun m₁ m₂ => congrArg Multiplicative.ofAdd (hAmul m₁ m₂) }
-  have hker : Q.subgroupOf M ≤ Ψ.ker := fun q hq =>
-    MonoidHom.mem_ker.mpr (congrArg Multiplicative.ofAdd (hA0 q ((hφker q).mpr hq)))
-  refine ⟨QuotientGroup.lift (Q.subgroupOf M) Ψ hker, fun t x hx => hφπ t x hx, fun t => ?_⟩
-  exact hφsemi t
-
-private theorem tsm_rho_linear {G : Type} [Group G] [Finite G] {M Q Z : Subgroup G}
-    [(Q.subgroupOf M).Normal] {K : Type} [Field K] [Finite K] {γ : G → K}
-    {M₀ : Tim79.QuadModel Q Z K γ} {ρ : Mbar M Q →* Multiplicative (AddAut M₀.E)}
-    (hρ : ∀ (t : ↥M) (x : G), x ∈ Q →
-      M₀.π ((t : G) * x * (t : G)⁻¹) = (ρ (QuotientGroup.mk t)).toAdd (M₀.π x))
-    (h : GlobalModelData M Q Z γ M₀) (t : ↥M) (hz : ∀ z ∈ Z, (t : G) * z * (t : G)⁻¹ = z) :
-    ∃ T : M₀.E ≃ₗ[K] M₀.E, (∀ e, (ρ (QuotientGroup.mk t)).toAdd e = T e) ∧
-      ∀ e f, M₀.B (T e) (T f) = M₀.B e f := by
-  obtain ⟨T, hT1, -, hTB⟩ := h.linear_of_centralizes t.2 hz
-  refine ⟨T, fun e => ?_, hTB⟩
-  have key := eq_of_pi_conj_eq (M₀ := M₀) (g := (t : G))
-    (S₁ := fun e => (ρ (QuotientGroup.mk t)).toAdd e) (S₂ := fun e => T e)
-    (fun x hx => hρ t x hx) (fun x hx => hT1 x hx)
-  exact congrFun key e
-
-private theorem tsm_mem_bar {G : Type} [Group G] [Finite G] {M Q : Subgroup G}
-    [(Q.subgroupOf M).Normal] {S : Subgroup G} {ℓ : Mbar M Q} (hℓ : ℓ ∈ bar M Q S) :
-    ∃ t : ↥M, (t : G) ∈ S ∧ (QuotientGroup.mk t : Mbar M Q) = ℓ := by
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hℓ
-  exact ⟨x, Subgroup.mem_subgroupOf.mp hx, rfl⟩
-
-private theorem tsm_conj_of_H0 {G : Type} [Group G] {M Z : Subgroup G} {t : G}
-    (ht : t ∈ H0 M Z) : ∀ z ∈ Z, t * z * t⁻¹ = z := by
-  intro z hz
-  have hm : t ∈ M ⊓ Subgroup.centralizer (Z : Set G) := ht
-  have h1 := Subgroup.mem_centralizer_iff.mp hm.2 z hz
-  rw [← h1]
-  group
-
-private theorem tsm_sup_le_lift {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-    {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
-    (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀) :
-    (B ⊔ Z : Subgroup G) ≤ M₀.lift (M₀.img B) := by
-  refine sup_le (fun u hu => ⟨hc.le hu, M₀.pi_mem_img hu (hc.le hu)⟩) (fun z hz => ?_)
-  refine ⟨h.reg.V_le hz, ?_⟩
-  rw [(M₀.π_ker z (h.reg.V_le hz)).mpr hz]
-  exact AddSubgroup.zero_mem _
-
 theorem Ctx.exists_isTensorSetup (h34 : Stroth34Statement) {G : Type} [Group G] [Finite G]
     {M Q Z B : Subgroup G} [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ}
     (hw : Width Q Z n) (hn : 2 < n) (hno : NoA2 Q Z (LB M Q B)) (hgen : GenByB M Q B)
@@ -122,7 +61,7 @@ theorem Ctx.exists_isTensorSetup (h34 : Stroth34Statement) {G : Type} [Group G] 
       have hx : x ∈ CQt Q Z (LB M Q B) := by
         refine ⟨hxQ, fun t ht => ?_⟩
         have hmem : (QuotientGroup.mk (⟨t, hc.LB_le_M ht⟩ : ↥M) : Mbar M Q) ∈
-            bar M Q (LB M Q B) := (mk_mem_bar_iff_sec4 hQLB ⟨t, hc.LB_le_M ht⟩).mpr ht
+            bar M Q (LB M Q B) := (mk_mem_bar_iff hQLB ⟨t, hc.LB_le_M ht⟩).mpr ht
         have h1 : M₀.π ((t : G) * x * (t : G)⁻¹) = M₀.π x :=
           (hρ ⟨t, hc.LB_le_M ht⟩ x hxQ).trans (hv _ hmem)
         exact (Tim79.QuadModel.comm_mem_iff (M₀ := M₀) hxQ
@@ -160,7 +99,7 @@ theorem Ctx.exists_isTensorSetup (h34 : Stroth34Statement) {G : Type} [Group G] 
     have hL : (a : G) ∈ Subgroup.normalizer (LB M Q B : Set G) :=
       (hc.mem_normalizer_LB_iff h35 a.2).mpr hN
     have key : ∀ y : ↥M, (QuotientGroup.mk y : Mbar M Q) ∈ bar M Q (LB M Q B) ↔
-        (y : G) ∈ LB M Q B := fun y => mk_mem_bar_iff_sec4 hQLB y
+        (y : G) ∈ LB M Q B := fun y => mk_mem_bar_iff hQLB y
     rw [Subgroup.mem_normalizer_iff]
     intro n
     obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective n

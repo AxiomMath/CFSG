@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.H92.CentSwap.DiagonalCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -68,7 +70,7 @@ theorem exists_nonsingular_vec_swap :
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
-    rcases mem_zpowers_involution hvv hx1 with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hvv hx1 with h | h
     · exact h
     · exact absurd (h ▸ hx2) hvD
 

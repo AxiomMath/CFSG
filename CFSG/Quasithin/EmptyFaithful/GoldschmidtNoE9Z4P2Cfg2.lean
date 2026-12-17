@@ -19,7 +19,7 @@ theorem e9_hX_of_eq_sup (_S : Setting146 G T M)
       ∃ t ∈ imageOTwoQuot (mcOf T) T, x = l * t := by
   intro x
   obtain ⟨⟨g, hg⟩, rfl⟩ := qPi_surjective (mcOf T) x
-  have hTG : T ≤ mcOf T := le_centralizer_quasithinOmegaOneCenter T
+  have hTG : T ≤ mcOf T := H13.A5.T_le_centralizer_omegaOneCenter T
   have hKzG : conjClosure (oTwoUpper H) (mcOf T) ≤ mcOf T := le_sup_left.trans h.symm.le
   have hnorm := le_normalizer_conjClosure (oTwoUpper H) (mcOf T)
   have hg0 : g ∈ conjClosure (oTwoUpper H) (mcOf T) ⊔ T := h.le hg
@@ -60,7 +60,7 @@ theorem e9_normalizer_le_of_hat (S : Setting146 G T M) (hred : IsRedCE T M H PQ 
     h (q_image_mem_normalizer (inf_le_left : Subgroup.normalizer (T0 : Set G) ⊓ mcOf T ≤ _)
       (mem_imageOTwoQuot_iff.mpr ⟨x, hxG, hx, rfl⟩))
   exact (E9P2.Cfg.qPi_mem_image_iff
-    ((E9P2.Cfg.pCoreOf_mcOf_le_T S).trans hred.isHTM.1.1) hxG).mp hmem
+    ((Setting146.pCoreOf_mcOf_le S).trans hred.isHTM.1.1) hxG).mp hmem
 
 theorem e9z4_fstar_of_C1 (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
     (hC : Stage14614C1 T H p) : oTwoUpper H ≤ oTwoFstarIn (mcOf T) :=

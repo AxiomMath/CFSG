@@ -56,14 +56,14 @@ theorem SylLatAt.map (e : Y ≃* Y') {S A B : Subgroup Y} {n : ℕ} (h : SylLatA
 theorem SylLat.of_sylLatAt [Finite Y] {S₀ A B : Subgroup Y} {n : ℕ} (hS₀ : IsSylowTwoOf S₀ ⊤)
     (h : SylLatAt S₀ A B n) : SylLat Y n := by
   intro S hS
-  obtain ⟨g, hg⟩ := CFSG.Quasithin.GoldS146R.exists_conj_of_isSylowTwoOf_top hS₀ hS
+  obtain ⟨g, hg⟩ := Quasithin.H13.L829NK.L32_sylow_conj hS₀ hS
   refine ⟨A.map (MulAut.conj g).toMonoidHom, B.map (MulAut.conj g).toMonoidHom, ?_⟩
   rw [hg]
   exact h.map (MulAut.conj g)
 
 theorem SylLat.of_mulEquiv (e : Y ≃* Y') {n : ℕ} (h : SylLat Y' n) : SylLat Y n := by
   intro S hS
-  obtain ⟨A, B, hAB⟩ := h _ (CFSG.Quasithin.GoldS146R.isSylowTwoOf_top_map_equiv e hS)
+  obtain ⟨A, B, hAB⟩ := h _ (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hS)
   refine ⟨A.map e.symm.toMonoidHom, B.map e.symm.toMonoidHom, ?_⟩
   have h1 := hAB.map e.symm
   have h2 : (S.map e.toMonoidHom).map e.symm.toMonoidHom = S := by
@@ -151,7 +151,7 @@ theorem sylLatAt_u33G : SylLatAt u33Data.T u33Data.A u33Data.B 63 where
   normalizer_B := normalizer_u33_B
 
 theorem sylLat_u33G : SylLat U33G 63 :=
-  SylLat.of_sylLatAt CFSG.Quasithin.GoldS146R.isSylowTwoOf_u33_T sylLatAt_u33G
+  SylLat.of_sylLatAt GoldC3.u33_isSylowT sylLatAt_u33G
 
 theorem sylLat_of_isUThreeThree {Y : Type} [Group Y] (h : IsUThreeThree Y) : SylLat Y 63 := by
   obtain ⟨d, ⟨q, hq3, hqd⟩, ⟨e⟩⟩ := h

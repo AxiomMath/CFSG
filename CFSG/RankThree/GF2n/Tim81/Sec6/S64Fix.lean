@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Involution
 import CFSG.RankThree.GF2n.Tim81.Sec6.L2Extra
 import CFSG.RankThree.GF2n.Tim81.Sec6.S61Tools
 import CFSG.GroupTheory.MulAutCongr
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,7 +33,7 @@ theorem RootHyp.conj_inf_Pc_eq_bot_of_conj_le (h : RootHyp M V) {g₁ : G}
   · have hne : conjSubgroup g₁ V ⊓ M ≠ ⊥ := by
       rw [inf_eq_left.mpr hBM]
       intro hbot
-      have h1 := card_conjSubgroup g₁ V
+      have h1 := Stroth80.natCard_conjSubgroup g₁ V
       rw [hbot, Subgroup.card_bot] at h1
       have := h.four_le_card
       omega
@@ -84,12 +85,12 @@ theorem Hyp.conjSubgroup_hOf_eq_of_conj_eq_conj (h : Hyp M V) {b g p : G} (hbM :
     (he : conjSubgroup b (conjSubgroup g V) = conjSubgroup p (conjSubgroup g V)) :
     conjSubgroup b (hOf M V g) = hOf M V g := by
   have hPb : conjSubgroup b (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc hbM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc hbM)
   have he' : conjSubgroup (b * g) V = conjSubgroup p (conjSubgroup g V) := by
     rw [← CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
     exact he
   calc conjSubgroup b (hOf M V g) = hOf M V (b * g) := by
-        rw [hOf, hOf, CGT.Timmesfeld75.conjSubgroup_sup, hPb,
+        rw [hOf, hOf, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hPb,
           CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
     _ = hOf M V g := h.hOf_eq_of_conjSubgroup_eq_conj hp he'
 
@@ -99,7 +100,7 @@ theorem Hyp.mem_normalizer_kOf_and_xOf (h : Hyp M V) {b : G} (hbM : b ∈ M)
       b ∈ Subgroup.normalizer (Tim79a.xOf V H : Set G) := by
   have hbV : conjSubgroup b V = conjSubgroup 1 V := by
     rw [conjSubgroup_one]
-    exact conjSubgroup_eq_self_iff.mpr (h.le_normalizer hbM)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer hbM)
   exact ⟨mem_normalizer_kOf_of_conj_eq hbH H.one_mem hbV,
     mem_normalizer_iff_conjSubgroup_eq.mpr
       (conjSubgroup_xOf_eq_of_conj_eq hbH H.one_mem hbV)⟩
@@ -131,16 +132,16 @@ theorem Sec45Shape.le_centralizer_xOf_of_fix_two (h : RootHyp M V) (hS : Sec45Sh
       (Subgroup.ne_bot_iff_exists_ne_one.mpr
         ⟨⟨a, Subgroup.mem_inf.mpr ⟨ha, haN⟩⟩, fun h1 => ha1 (congrArg Subtype.val h1)⟩)
   have hbN : b ∈ Subgroup.normalizer (conjSubgroup x V : Set G) :=
-    conjSubgroup_eq_self_iff.mp hbx
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hbx
   have hA₂ : ∀ a ∈ conjSubgroup g₁ V, conjSubgroup a (conjSubgroup x V) = conjSubgroup x V :=
-    fun a ha => conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _
+    fun a ha => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun v hv => (hroot hb hb1 hbN a ha v hv).symm))
   have hA₁ : ∀ a ∈ conjSubgroup g₁ V, conjSubgroup a (conjSubgroup 1 V) = conjSubgroup 1 V :=
     fun a ha => by
       rw [conjSubgroup_one]
-      exact conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ (hBV ha))
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ (hBV ha))
   have hcard : 2 < Nat.card (conjSubgroup g₁ V) := by
-    rw [card_conjSubgroup]
+    rw [Stroth80.natCard_conjSubgroup]
     have := h.four_le_card
     omega
   obtain ⟨a₀, ha₀, ha₀1, ha₀W⟩ := hS.exists_ne_one_mem_centralizer_xOf h
@@ -174,7 +175,7 @@ theorem Sec45Shape.exists_mem_Pc_commutator_mem_kOf (h : RootHyp M V) (hS : Sec4
     mem_normalizer_iff_conjSubgroup_eq.mpr (hBH b hb)
   have hbV : conjSubgroup b V = conjSubgroup 1 V := by
     rw [conjSubgroup_one]
-    exact conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ (hBV hb))
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ (hBV hb))
   have hbK : b ∈ Subgroup.normalizer (kOf V H : Set G) :=
     mem_normalizer_kOf_of_conj_eq (hBH b hb) H.one_mem hbV
   have hb2 : b * b = 1 := h.toHyp.mul_self_eq_one_of_mem_conj hb
@@ -191,7 +192,7 @@ theorem Sec45Shape.exists_mem_Pc_commutator_mem_kOf (h : RootHyp M V) (hS : Sec4
     obtain ⟨z, hzP, rfl⟩ := mem_imgK_iff.mp ht
     refine ⟨(z : G), hzP, ?_⟩
     have hconj : hBarConj hbH' hbK = MulAut.conj (piK V H z) :=
-      (MulAut.congr ψ).injective (hθs.trans (CFSG.mulAut_congr_conj ψ (piK V H z)).symm)
+      (MulAut.congr ψ).injective (hθs.trans (congr_conj_eq ψ (piK V H z)).symm)
     have hzinv : (z : G)⁻¹ ∈ H := H.inv_mem z.2
     have h1 : hBarConj (V := V) (Subgroup.mul_mem _ (Subgroup.le_normalizer hzinv) hbH')
         (Subgroup.mul_mem _ (le_normalizer_kOf V H hzinv) hbK) = 1 := by
@@ -210,7 +211,7 @@ theorem Sec45Shape.exists_mem_Pc_commutator_mem_kOf (h : RootHyp M V) (hS : Sec4
         imgK V H (conjSubgroup x (Pc M V)) := by
       apply Subgroup.map_injective (f := (ψ : HBar V H →* SL(2, F))) ψ.injective
       have h2 := hS₁θ
-      rw [CFSG.map_mulAut_congr, hBarConj_map_imgK hbH' hbK
+      rw [burnsideF411a_map_map_congr, hBarConj_map_imgK hbH' hbK
         (conjSubgroup_le_of_le_of_mem hS.Pc_le hxH)] at h2
       simpa using h2
     have hBW := hS.le_centralizer_xOf_of_fix_two h hBV hBH hb hb1 hxH hxV

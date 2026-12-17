@@ -69,7 +69,7 @@ theorem component_cases (hQ : (polarBilin Q).Nondegenerate) (hp : p.Prime) (hp2 
       (centralizerImage Q (x : V ≃ₗ[K] V)) := by
     rw [← CFSG.RankThree.PartOne.map_centralizer_eq_centralizerImage x,
       ← CFSG.Assembly.isComponentOf_iff_open]
-    exact isComponentOf_map_of_injective _ hinj hJ
+    exact E6ThreeModel.isComponentOf_map_of_injective _ hinj hJ
   rcases CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141d.orth_component_cases hp hp2 hQ x hx
       hRep hFq hFsup hFn0 hJT with ⟨h, hh, hhX, hJh⟩ | ⟨i, hJi⟩
   · exact Or.inl ⟨h, hRep.1 hh, hhX, Subgroup.map_injective hinj hJh⟩

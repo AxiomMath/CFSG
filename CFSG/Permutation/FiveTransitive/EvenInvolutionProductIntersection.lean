@@ -16,7 +16,7 @@ theorem exists_even_involution_support_le
     (P : Subgroup (Perm X)) (s t : Perm X) (hsP : s ∈ P) (htP : t ∈ P)
     (hs : s ^ 2 = 1) (ht : t ^ 2 = 1) (hfour : 4 ∣ orderOf (s * t)) :
     ∃ w : Perm X, w ∈ P ∧ orderOf w = 2 ∧ w.sign = 1 ∧
-      4 ∣ w.support.card ∧ w.support.card ≤ 2 * (s.support ∩ t.support).card := by
+      4 ∣ w.supportFinset.card ∧ w.supportFinset.card ≤ 2 * (s.supportFinset ∩ t.supportFinset).card := by
   let w := (s * t) ^ (orderOf (s * t) / 2)
   have htwo : 2 ∣ orderOf (s * t) := (show 2 ∣ 4 by decide).trans hfour
   have hw : orderOf w = 2 := orderOf_pow_orderOf_div (ne_of_gt (orderOf_pos (s * t))) htwo

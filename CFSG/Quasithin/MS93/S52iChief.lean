@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S52iFaith
 public import CFSG.Quasithin.MS93.S52iFF
 public import CFSG.Quasithin.MS93.S52iMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.MS93.S32Types
 
 public section
 
@@ -21,7 +25,7 @@ theorem commutator_le_of_chief {M N W : Subgroup G} (hWM : W ≤ M)
     (hch : ∀ J : Subgroup G, M ≤ Subgroup.normalizer (J : Set G) → N ≤ J → J ≤ W →
       J = N ∨ J = W) : ⁅W, W⁆ ≤ N := by
   have hJn : M ≤ Subgroup.normalizer ((⁅W, W⁆ ⊔ N : Subgroup G) : Set G) :=
-    (le_inf (S38E.le_normalizer_comm_of hWn hWn) hNn).trans
+    (le_inf (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hWn hWn) hNn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   rcases hch _ hJn le_sup_right (sup_le (Subgroup.commutator_le_self W) hNW) with h | h
   · exact h ▸ le_sup_left
@@ -114,7 +118,7 @@ theorem le_relIndex_of_chief
     have hn : ((l⁻¹ * z : ↥M) : G) ∈ S5.kerG a :=
       ⟨l⁻¹ * z, by show a (l⁻¹ * z) = 1; rw [map_mul, map_inv, hlz, inv_mul_cancel], rfl⟩
     obtain ⟨q, hq, w, hw, hqw⟩ := S5.IsSp4Data.exists_mul_of_mem_kerG hd h hn
-    have hqM : q ∈ M := pCoreOf_le' M hq
+    have hqM : q ∈ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq
     have hwM : w ∈ M := h.L_le hw.1
     have hz : z = l * ⟨q, hqM⟩ * ⟨w, hwM⟩ := by
       apply Subtype.ext
@@ -195,7 +199,7 @@ theorem le_relIndex_of_chief
   have hFF := hρ.ffHyp h hSQ hFFmod
   have htype : (k = 1 ∧ Nat.card (↥K ⧸ Subgroup.center ↥K) = 360) ∨
       (2 ≤ k ∧ Nat.card (↥K ⧸ Subgroup.center ↥K) = CFSG.Open.ordBC 2 (2 ^ k)) := by
-    rw [S36E.card_quot_center_imL hρ h]
+    rw [S38E.IsIrrRep.card_quot_center hρ h]
     exact card_lstar_of_sp4Data h hd
   exact false_of_small h14 hS2 hFF hk1 hsmall htype hkey2 hkey1
 

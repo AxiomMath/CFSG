@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S8.I1016ONRow
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ONThree
 public import CFSG.GF2Type.Aschbacher1976Full.HSBurnside
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,19 +50,6 @@ theorem isElemAbelian_of_injOn {K : Type*} [Group K] {p : ℕ} (f : H →* K) {P
   · apply hinj (P.pow_mem ha p) P.one_mem
     rw [map_pow, map_one]
     exact hx _ (Subgroup.mem_map_of_mem f ha)
-
-omit [Finite H] in
-theorem isElemAbelian_map {K : Type*} [Group K] {p : ℕ} (f : H →* K) {P : Subgroup H}
-    (hP : IsElemAbelian p P) : IsElemAbelian p (P.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨a', ha', rfl⟩⟩ := a
-    obtain ⟨_, ⟨b', hb', rfl⟩⟩ := b
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hP.1.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩))
-  · rintro _ ⟨a', ha', rfl⟩
-    rw [← map_pow, hP.2 a' ha', map_one]
 
 theorem exists_elemAbelian_le_of_quot {p k : ℕ} (hp : p.Prime) (N : Subgroup H) [N.Normal]
     (hN : ¬ p ∣ Nat.card N)
@@ -245,7 +233,7 @@ theorem sylow_three_ON
         rw [h]
         exact hy
     rw [hmap]
-    exact isElemAbelian_map _ hT
+    exact SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hT
   · rw [Sylow.card_eq_multiplicity, Nat.card_congr e.toEquiv,
       CFSG.RankThree.Native.factorization_card_ON]
 
@@ -280,25 +268,6 @@ open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnaly
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_of_subgroupOf {L K : Subgroup G} (hKL : K ≤ L) {n : ↥L}
-    (hn : n ∈ Subgroup.normalizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)) :
-    (n : G) ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have := (Subgroup.mem_normalizer_iff.mp hn ⟨x, hKL hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx)
-    exact Subgroup.mem_subgroupOf.mp this
-  · intro hx
-    have hxL : x ∈ L := by
-      have h1 : (n : G) * x * (n : G)⁻¹ ∈ L := hKL hx
-      have h2 : x = (n : G)⁻¹ * ((n : G) * x * (n : G)⁻¹) * n := by group
-      rw [h2]
-      exact L.mul_mem (L.mul_mem (L.inv_mem n.2) h1) n.2
-    exact Subgroup.mem_subgroupOf.mp
-      ((Subgroup.mem_normalizer_iff.mp hn ⟨x, hxL⟩).mpr (Subgroup.mem_subgroupOf.mpr hx))
-
 theorem onFactsAt_holds
     (G : Type) [Group G] [Finite G] : ONFactsAt G := by
   intro X L hL hTW
@@ -317,7 +286,7 @@ theorem onFactsAt_holds
     obtain ⟨P, hQP, hPe, hPc⟩ := exists_elemAbelian_le_of_quot hp3 (GLAPPrimeCore 3 ↥L) hN
       (sylow_three_ON e) (hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQL).symm)
     refine ⟨P.map L.subtype, fun x hx => ⟨⟨x, hQL hx⟩, hQP (Subgroup.mem_subgroupOf.mpr hx), rfl⟩,
-      Subgroup.map_subtype_le _, isElemAbelian_map _ hPe, ?_⟩
+      Subgroup.map_subtype_le _, SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hPe, ?_⟩
     rw [Subgroup.card_map_of_injective L.subtype_injective, hPc]
   set H' : Subgroup ↥L := H.subgroupOf L with hH'
   have hH'e : IsElemAbelian 3 H' := by
@@ -347,7 +316,7 @@ theorem onFactsAt_holds
     rw [hSH] at hnb
     obtain ⟨n, hn, hnc⟩ := exists_normalizer_conj_of_quot hp3 (GLAPPrimeCore 3 ↥L) hN hH'p hx hx'
       hnb hnbc
-    exact ⟨n, n.2, mem_normalizer_of_subgroupOf hHL hn, congrArg Subtype.val hnc⟩
+    exact ⟨n, n.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hHL hn, congrArg Subtype.val hnc⟩
   ·
     set γ : ↥(Subgroup.normalizer (L : Set G)) := ⟨g, hgL⟩
     set σ := CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 L γ

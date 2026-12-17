@@ -53,7 +53,7 @@ theorem mk_eq_one_A (w : List (Fin 3 × Bool))
     (ft := Data192.ft) (fo := Data192.fo) (refs := Data192.refs) (pl := Data192.pl)
     (ffi := Data192.ffi) (live := Data192.live) (rels := wordRels relsA) relsA Data192.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) Data192.live_zero (by norm_num)
-    Data192.facts_all Data192.cover_all w hwalk
+    CFSG.Timmesfeld.Moufang.TwoLines.Data192.facts_0 CFSG.Timmesfeld.Moufang.TwoLines.Data192.cover_0 w hwalk
 
 theorem mk_eq_one_B (w : List (Fin 3 × Bool))
     (hwalk : Exc.coverWalk (2 * 3) DataTriv.fx DataTriv.fy DataTriv.ffi 0 (w.map letterCode) =
@@ -64,7 +64,7 @@ theorem mk_eq_one_B (w : List (Fin 3 × Bool))
     (ft := DataTriv.ft) (fo := DataTriv.fo) (refs := DataTriv.refs) (pl := DataTriv.pl)
     (ffi := DataTriv.ffi) (live := DataTriv.live) (rels := wordRels relsB) relsB DataTriv.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) DataTriv.live_zero (by norm_num)
-    DataTriv.facts_all DataTriv.cover_all w hwalk
+    CFSG.Timmesfeld.Moufang.TwoLines.DataTriv.facts_0 CFSG.Timmesfeld.Moufang.TwoLines.DataTriv.cover_0 w hwalk
 
 theorem mk_eq_one_D1 (w : List (Fin 3 × Bool))
     (hwalk : Exc.coverWalk (2 * 3) Data168.fx Data168.fy Data168.ffi 0 (w.map letterCode) = 0) :
@@ -74,7 +74,7 @@ theorem mk_eq_one_D1 (w : List (Fin 3 × Bool))
     (ft := Data168.ft) (fo := Data168.fo) (refs := Data168.refs) (pl := Data168.pl)
     (ffi := Data168.ffi) (live := Data168.live) (rels := wordRels relsD1) relsD1 Data168.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) Data168.live_zero (by norm_num)
-    Data168.facts_all Data168.cover_all w hwalk
+    Data168.facts_all CFSG.Timmesfeld.Moufang.TwoLines.Data168.cover_0 w hwalk
 
 theorem mk_eq_one_D2 (w : List (Fin 3 × Bool))
     (hwalk : Exc.coverWalk (2 * 3) Data1080.fx Data1080.fy Data1080.ffi 0 (w.map letterCode) =
@@ -85,7 +85,7 @@ theorem mk_eq_one_D2 (w : List (Fin 3 × Bool))
     (ft := Data1080.ft) (fo := Data1080.fo) (refs := Data1080.refs) (pl := Data1080.pl)
     (ffi := Data1080.ffi) (live := Data1080.live) (rels := wordRels relsD2) relsD2
     Data1080.words (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) Data1080.live_zero
-    (by norm_num) Data1080.facts_all Data1080.cover_all w hwalk
+    (by norm_num) Data1080.facts_all CFSG.Timmesfeld.Moufang.TwoLines.Data1080.cover_0 w hwalk
 
 theorem mk_A :
     PresentedGroup.mk (wordRels relsA) (FreeGroup.mk (List.replicate 4 wPC).flatten) = 1 :=

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.G12FourField
 public import CFSG.Quasithin.Background.G12FourNorm
 public import CFSG.Quasithin.Background.G12FourTransport
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,24 +20,12 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {f : LinearMap.BilinForm (ZMod 2) V}
 
-theorem g12f_q_smul {q : V → ZMod 2} (hq : ∀ x y, q (x + y) = q x + q y + f x y) (c : ZMod 2)
-    (y : V) : q (c • y) = c * q y := by
-  have hq0 : q 0 = 0 := by
-    have h := hq 0 0
-    simp only [add_zero, map_zero] at h
-    have h2 := g12_add_self (q 0)
-    rw [← h] at h2
-    exact h2
-  rcases g12_eq_zero_or_one c with rfl | rfl
-  · rw [zero_smul, hq0, zero_mul]
-  · rw [one_smul, one_mul]
-
 theorem g12f_radE_mem_orthSub (hf : IsSymplectic f) {q : V → ZMod 2}
     (hq : ∀ x y, q (x + y) = q x + q y + f x y) {w a : V} (hqw : q w = 0) (hwa : f w a = 0) :
     radE f w a (q a) ∈ orthSub q := by
   intro x
   have haw : f a w = 0 := by rw [hf.symm']; exact hwa
-  rw [radE_apply hf hwa, hq, hq, g12f_q_smul hq, g12f_q_smul hq]
+  rw [radE_apply hf hwa, hq, hq, q_smul hq, q_smul hq]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hqw, haw,
     mul_zero, add_zero]
   generalize q x = t
@@ -48,7 +39,7 @@ theorem g12f_tv_mem_orthSub (hf : IsSymplectic f) {q : V → ZMod 2}
     (hq : ∀ x y, q (x + y) = q x + q y + f x y) {x : V} (hqx : q x = 1) :
     radE f x 0 1 ∈ orthSub q := by
   intro z
-  rw [radE_one_apply hf, hq, g12f_q_smul hq, hqx, map_smul, smul_eq_mul]
+  rw [radE_one_apply hf, hq, q_smul hq, hqx, map_smul, smul_eq_mul]
   generalize q z = t
   generalize f z x = c
   revert t c
@@ -59,7 +50,7 @@ theorem g12f_exists_nonsingular (hf : IsSymplectic f) {q : V → ZMod 2}
   by_contra h
   push Not at h
   have h0 : ∀ x, q x = 0 := fun x => by
-    rcases g12_eq_zero_or_one (q x) with e | e
+    rcases zmod2_cases (q x) with e | e
     · exact e
     · exact absurd e (h x)
   apply hv
@@ -93,7 +84,7 @@ theorem g12f_exists_commK_rel [Finite V] (hf : IsSymplectic f) {h : GLV V}
       apply hf.2
       intro y
       rw [map_add, LinearMap.add_apply, huw y, g12_add_self]
-    calc u = u + (w + w) := by rw [g12_vadd_self, add_zero]
+    calc u = u + (w + w) := by rw [add_self_V, add_zero]
       _ = (u + w) + w := by rw [add_assoc]
       _ = w := by rw [h0, zero_add]
   refine ⟨T, ?_, ?_, ?_, fun x y => (hT x y).trans (hf'app x y)⟩
@@ -147,7 +138,7 @@ theorem g12f_le_normalizer {H : Subgroup (GLV V)} (hirr : IsIrr K ⊤)
   have hinj := hTK.injective hirr hT0
   have hω3 : ω * ω * ω = 1 := LinearEquiv.ext fun x => by
     show ω (ω (ω x)) = x
-    rw [hω, hω, hω, hT2, hT2, add_comm (T x) x, add_assoc, g12_vadd_self, add_zero]
+    rw [hω, hω, hω, hT2, hT2, add_comm (T x) x, add_assoc, add_self_V, add_zero]
   have hω1 : ω ≠ 1 := fun h => hT1 (LinearMap.ext fun x => by
     rw [← hω, h]; rfl)
   intro g hg
@@ -221,7 +212,7 @@ theorem g12f_exists_isometry_om (hf : IsSymplectic f) (hd : Module.finrank (ZMod
     rw [map_add, LinearMap.add_apply, hTu, hvu]; decide
   have hay : f (T x0 + x0) (T u + u) = 1 := by
     rw [map_add, ← hSA, hau, add_zero, map_add, hT2, add_comm (T x0) x0, add_assoc,
-      g12_vadd_self, add_zero, hvu]
+      add_self_V, add_zero, hvu]
   have huy : f u (T u + u) = 0 := by rw [map_add, hf.1 u, add_zero, hs, hAL]
   obtain ⟨φ, hφ, h0, h1, h2, h3⟩ := g12f_exists_isometry hf hd hva hvu hvy hau hay huy
   refine ⟨φ, hφ, LinearEquiv.ext fun z => ?_⟩
@@ -235,16 +226,16 @@ theorem g12f_exists_isometry_om (hf : IsSymplectic f) (hd : Module.finrank (ZMod
     intro i
     fin_cases i
     · show ω (φ (fourBasisVec 0)) = φ (fourOm (fourBasisVec 0))
-      rw [hO.1, map_add, h0, h1, hω, ← add_assoc, add_comm x0, add_assoc, g12_vadd_self,
+      rw [hO.1, map_add, h0, h1, hω, ← add_assoc, add_comm x0, add_assoc, add_self_V,
         add_zero]
     · show ω (φ (fourBasisVec 1)) = φ (fourOm (fourBasisVec 1))
-      rw [hO.2.1, h0, h1, hω, map_add, hT2, add_assoc, add_comm x0, ← add_assoc, g12_vadd_self,
+      rw [hO.2.1, h0, h1, hω, map_add, hT2, add_assoc, add_comm x0, ← add_assoc, add_self_V,
         zero_add]
     · show ω (φ (fourBasisVec 2)) = φ (fourOm (fourBasisVec 2))
-      rw [hO.2.2.1, map_add, h2, h3, hω, ← add_assoc, add_comm u, add_assoc, g12_vadd_self,
+      rw [hO.2.2.1, map_add, h2, h3, hω, ← add_assoc, add_comm u, add_assoc, add_self_V,
         add_zero]
     · show ω (φ (fourBasisVec 3)) = φ (fourOm (fourBasisVec 3))
-      rw [hO.2.2.2, h2, h3, hω, map_add, hT2, add_assoc, add_comm u, ← add_assoc, g12_vadd_self,
+      rw [hO.2.2.2, h2, h3, hω, map_add, hT2, add_assoc, add_comm u, ← add_assoc, add_self_V,
         zero_add]
   have hz : z = z 0 • fourBasisVec 0 + z 1 • fourBasisVec 1 + z 2 • fourBasisVec 2 + z 3 • fourBasisVec 3 := by
     funext i
@@ -284,7 +275,7 @@ theorem g12f_conjSub_eq_fourM0 (hf : IsSymplectic f) (hφ : ∀ x y, f (φ x) (�
     · obtain ⟨x, hx⟩ := g12f_exists_nonsingular hf hq hv0
       have hx0 : x ≠ 0 := by
         intro h
-        rw [h, ← zero_smul (ZMod 2) (0 : V), g12f_q_smul hq, zero_mul] at hx
+        rw [h, ← zero_smul (ZMod 2) (0 : V), q_smul hq, zero_mul] at hx
         exact absurd hx (by decide)
       exact absurd (hXq ▸ g12f_tv_mem_orthSub hf hq hx) (hnot x hx0)
     · let q' : FourV → ZMod 2 := fun z => q (φ z)
@@ -406,7 +397,7 @@ theorem g12_part_four_fact : G1212PartFourFact := by
   refine ⟨ω, fun x => ?_, ?_⟩
   · rw [hω, hω, hT2]
     calc T x + x + T x + x = (T x + T x) + (x + x) := by abel
-      _ = 0 := by rw [g12_vadd_self, g12_vadd_self, add_zero]
+      _ = 0 := by rw [add_self_V, add_self_V, add_zero]
   have hHN := g12f_le_normalizer hyp.irr hKH' hTK hT0 hT1 hT2 hall hω
   have hs := hf.symm'
   have hSA : ∀ x y, f (T x) y = f x (T y) := fun x y => by

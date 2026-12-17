@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ub
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ud
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bridge13
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ theorem uc22p22u_isComponent_map_subtype {Q : Type*} [Group Q] (N : Subgroup Q) 
   refine ⟨le_top, ?_, ?_⟩
   · have h1 : C.IsSubnormal := IsSubnormal.top_iff.1 hC.2.1
     have h2 : (C.map N.subtype).IsSubnormal :=
-      CFSG.GroupTheory.isSubnormal_map_subtype h1 (Subgroup.Normal.isSubnormal inferInstance)
+      IsSubnormal.trans' h1 (Subgroup.Normal.isSubnormal inferInstance)
     exact IsSubnormal.top_iff.2 h2
   · exact CFSG.Open.IsQuasisimple.of_mulEquiv (C.equivMapOfInjective N.subtype N.subtype_injective).symm hC.2.2
 
@@ -81,10 +82,10 @@ theorem uc22p22u_r118W (hThin : ThinList13)
   have hXM : X ≤ D.M := by rw [hVc]; exact inf_le_left
   have hO : pCoreOf 2 D.M ≤ X := by
     rw [hVc]
-    exact le_inf (uc22p21c_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
+    exact le_inf (uc22p20b_pCoreOf_le D.M) (uc22p22u_pCore_le_cent hW)
   have hn : D.M ≤ normalizer (X : Set G) := by
     rw [hVc]
-    exact uc22p22u_normalizes_cent hW.1.1.2.2.1
+    exact normalizer_inf_centralizer hW.1.1.2.2.1
   have hNn : (barImage D.M X).Normal := uc22p22u_barImage_normal hn
   refine uc22p22u_sub_le_cent_layer (barImage D.M X) _ h116V ?_
   intro C hC y hy

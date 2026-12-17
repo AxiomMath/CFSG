@@ -11,7 +11,6 @@ public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFB4
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFB5
 public import CFSG.LargeExtraspecial.BridgeSetting
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S5Three
 public import CFSG.LargeExtraspecial.S6Four
 public import CFSG.LargeExtraspecial.S6SevenC

@@ -32,7 +32,7 @@ theorem ShapeRkAt.of_equiv {p : ℕ} (hp : p.Prime) {Good Rk : ∀ (T : Type) [G
     (hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → Rk T → Rk T') [Finite Q']
     (e : Q ≃* Q') {k : Q} (h : ShapeRkAt p Good Rk k) : ShapeRkAt p Good Rk (e k) := by
   have hmap : (Subgroup.centralizer ({k} : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ({e k} : Set Q') := map_centralizer_singleton e k
+      Subgroup.centralizer ({e k} : Set Q') := lmap_centralizer e k
   rcases h with hc | ⟨J, hJ, hu, hG, hR⟩
   · left
     rw [← hmap]
@@ -45,7 +45,7 @@ theorem ShapeRkAt.of_equiv {p : ℕ} (hp : p.Prime) {Good Rk : ∀ (T : Type) [G
       have h1 := glaPComponent_map_equiv hp e.symm hI'
       have hmap' : (Subgroup.centralizer ({e k} : Set Q')).map e.symm.toMonoidHom =
           Subgroup.centralizer ({k} : Set Q) := by
-        rw [map_centralizer_singleton e.symm (e k), MulEquiv.symm_apply_apply]
+        rw [lmap_centralizer e.symm (e k), MulEquiv.symm_apply_apply]
       rw [hmap'] at h1
       have h2 := hu _ h1
       rw [← h2, Subgroup.map_map]

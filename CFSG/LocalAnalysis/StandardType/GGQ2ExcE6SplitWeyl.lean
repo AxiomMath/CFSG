@@ -204,7 +204,7 @@ theorem e6SplitWeyl_mem_Γ (hS : E6SplitLangTwo S) (i : ExcRaw.Root 1) :
   have hτ : Tag.E6 = .F4 ∨ Tag.E6 = .E6 ∨ Tag.E6 = .E7 ∨ Tag.E6 = .E8 :=
     Or.inr (Or.inl rfl)
   have hq : S.D.q = 2 ^ 1 := by rw [hS.1, pow_one]
-  have hchar : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S hq
+  have hchar : CharP L 2 := LangRat.orbitTwo_charP_two S hq
   have hγ : IsRoot .E6 (e6SplitRoot i) := isRoot_e6SplitRoot i
   by_cases hfix : ExcRaw.tabFix1.getD i.val false = true
   · rw [e6SplitWeyl, ite_eq_left hfix]
@@ -271,7 +271,7 @@ include d
 
 theorem e6SplitWeyl_mem_normalizer (hS : E6SplitLangTwo S) (i : ExcRaw.Root 1) :
     e6SplitWeyl L i ∈ Subgroup.normalizer (T₀ : Set (ModGL .E6 L)) := by
-  have hchar : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (by rw [hS.1, pow_one])
+  have hchar : CharP L 2 := LangRat.orbitTwo_charP_two S (by rw [hS.1, pow_one])
   have hinv : (e6SplitWeyl L i)⁻¹ = e6SplitWeyl L i :=
     inv_eq_of_mul_eq_one_right (e6SplitWeyl_mul_self (L := L) (hchar := hchar) i)
   have hforward : ∀ t : ModGL .E6 L, t ∈ T₀ →

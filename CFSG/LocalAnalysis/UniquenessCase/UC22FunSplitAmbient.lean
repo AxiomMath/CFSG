@@ -39,7 +39,7 @@ theorem fundamental_ambient_of_lieModel
       (¬ IsL2Over17 (X ⧸ center X) (p ^ e)) ∧
       HypOmegaGen {J : Subgroup X | IsFundamentalOver (p ^ e) J} := by
   have hnc := exists_noncommuting_of_isFundamentalOver hK
-  have hZ : center X = ⊥ := CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_simple hnc
+  have hZ : center X = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have hperfect : Group.IsPerfect X :=
     TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative (by
       intro h

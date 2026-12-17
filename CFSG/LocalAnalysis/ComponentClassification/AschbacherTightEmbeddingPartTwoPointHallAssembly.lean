@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoPointHallTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoHullExtension
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartTwoHullEmbedding
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

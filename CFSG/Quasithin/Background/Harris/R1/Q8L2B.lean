@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.Q8Ker
 public import CFSG.Quasithin.Background.Harris.R1.Q8Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -152,7 +153,7 @@ theorem card_L2B {K1 L2 S Zs : Subgroup G} {Ω : Type} [Fintype Ω] (C : FamCtx 
       (by rw [hB1, hSt, hS]; norm_num)
   have htL : t ∈ Subgroup.normalizer (L2 : Set G) := C.h.hyp.h2.borel_le htB
   have htP : t ∈ Subgroup.normalizer ((L2 ⊔ S : Subgroup G) : Set G) :=
-    le_normalizer_sup_aux (X := Subgroup.zpowers t) (Subgroup.zpowers_le.mpr htL)
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.zpowers t) (Subgroup.zpowers_le.mpr htL)
       (Subgroup.zpowers_le.mpr htS) (Subgroup.mem_zpowers t)
   have hP := card_L2S C
   have hn7' : ¬ 7 ∣ Nat.card ↥(L2 ⊔ S) := by
@@ -194,7 +195,7 @@ theorem exists_L2B_eq {K1 L2 S Zs : Subgroup G} {Ω : Type} [Fintype Ω] (C : Fa
       (by rw [hB1, hSt, hS]; norm_num)
   have htL : t ∈ Subgroup.normalizer (L2 : Set G) := C.h.hyp.h2.borel_le htB
   have htP : t ∈ Subgroup.normalizer ((L2 ⊔ S : Subgroup G) : Set G) :=
-    le_normalizer_sup_aux (X := Subgroup.zpowers t) (Subgroup.zpowers_le.mpr htL)
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.zpowers t) (Subgroup.zpowers_le.mpr htL)
       (Subgroup.zpowers_le.mpr htS) (Subgroup.mem_zpowers t)
   have hP := card_L2S C
   refine ⟨t, ht7, htB, ?_, htP, ?_⟩

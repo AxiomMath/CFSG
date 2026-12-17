@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8LnModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -10,13 +16,6 @@ open CFSG.Open CFSG.ComponentClassification.OuterAutomorphisms CFSG.HardMathSupp
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.F8Ln CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Transfer
   CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Final
-
-theorem isSubnormal_trans' {G : Type*} [Group G] {H M K : Subgroup G}
-    (h1 : CFSG.Open.IsSubnormal H M) (h2 : CFSG.Open.IsSubnormal M K) :
-    CFSG.Open.IsSubnormal H K := by
-  induction h1 with
-  | refl => exact h2
-  | step hle hn hsub ih => exact CFSG.Open.IsSubnormal.step hle hn (ih h2)
 
 theorem datum_of_core {P G₀ : Type} [Group P] [Finite P] [Group G₀] [Finite G₀]
     (hZ : Subgroup.center P = ⊥) (A : Subgroup (MulAut P)) (hA : IsElemAbelian 3 A)
@@ -36,20 +35,20 @@ theorem datum_of_core {P G₀ : Type} [Group P] [Finite P] [Group G₀] [Finite 
         CFSG.Open.IsQuasisimple L ∧ 3 ∣ Nat.card (L ⧸ Subgroup.center L)) :
     KD264F8Datum P A := by
   classical
-  have := finite_mulAut' (P := P)
-  obtain ⟨b, hbA, hbout⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  have := finite_mulAut_82 (G := P)
+  obtain ⟨b, hbA, hbout⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨ι, hιinj, hιfix, hιnorm, hι3⟩ := desc b hbA hbout
-  have hconjinj := conj_injective' hZ
+  have hconjinj := conj_injective_of_center_bot hZ
   have hbnotinn : b ∉ (MulAut.conj : P →* MulAut P).range :=
     fun h => hbout (inner_le_innAutDerived _ h)
   have hbound : r + 1 ≤ CFSG.Open.pRank 3 A := by
-    have hE0ab : IsElemAbelian 3 (E0.map ι) := isElemAbelian_map_gen ι hE0
+    have hE0ab : IsElemAbelian 3 (E0.map ι) := StandardType.ExcFrames.isElemAbelian_map_frame ι hE0
     have hc : Nat.card (E0.map ι) = 3 ^ r := by
       rw [Subgroup.card_map_of_injective hιinj, hE0card]
     have h1 := hout b hbA hbnotinn (E0.map ι) (by
       rintro _ ⟨v, -, rfl⟩
       exact mem_fixSubgroup.2 (hιfix v)) hE0ab
-    rwa [pRank_eq_of_card' Nat.prime_three hE0ab hc] at h1
+    rwa [HardMathSupport.Solomon.Coordinator.i224_pRank_eq Nat.prime_three hE0ab hc] at h1
   have hAcard := card_eq_pow_pRank hA
   let Ebar : Subgroup P := A.comap (MulAut.conj : P →* MulAut P)
   have hEbar_map : Ebar.map (MulAut.conj : P →* MulAut P) =
@@ -70,13 +69,13 @@ theorem datum_of_core {P G₀ : Type} [Group P] [Finite P] [Group G₀] [Finite 
         _ ≤ 3 * Nat.card Ebar := Nat.mul_le_mul_left _ h1
     omega
   have hEbar_ab : IsElemAbelian 3 Ebar := by
-    refine isElemAbelian_of_map_injective _ hconjinj ?_
-    exact isElemAbelian_of_le (by rw [hEbar_map]; exact inf_le_right) hA
+    refine om_isElemAbelian_of_map_injective _ hconjinj ?_
+    exact GorensteinLyons.isElemAbelian_of_le_elem (by rw [hEbar_map]; exact inf_le_right) hA
   have hEbar_fix : ∀ x ∈ Ebar, b x = x := by
     intro x hx
     have hcomm : Commute b (MulAut.conj x) := kd264F8_commute hA hbA hx
     have h1 : MulAut.conj (b x) = MulAut.conj x := by
-      rw [← mulAut_conj_conj, hcomm.eq]
+      rw [← Fischer.mul_conj_mul_inv, hcomm.eq]
       group
     exact hconjinj h1
   have hEbar_ι : Ebar ≤ ι.range := by
@@ -92,7 +91,7 @@ theorem datum_of_core {P G₀ : Type} [Group P] [Finite P] [Group G₀] [Finite 
     rw [← Subgroup.card_map_of_injective (K := Et) hιinj, hEt_map]
     exact hcardEbar
   have hEt_ab : IsElemAbelian 3 Et :=
-    isElemAbelian_of_map_injective ι hιinj (by rw [hEt_map]; exact hEbar_ab)
+    om_isElemAbelian_of_map_injective ι hιinj (by rw [hEt_map]; exact hEbar_ab)
   obtain ⟨ct, hctE, hct1, L, hLc, hLs, hLq, hLd⟩ := core Et hEt_ab hEt_card
   set x : P := ι ct with hx
   have hxE : x ∈ Ebar := by
@@ -158,10 +157,10 @@ theorem datum_of_core {P G₀ : Type} [Group P] [Finite P] [Group G₀] [Finite 
       rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hgn, ← hv]
     have hMsub : CFSG.Open.IsSubnormal M (⨅ f ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers (MulAut.conj x),
         fixSubgroup f) := CFSG.Open.IsSubnormal.step hMT hMTn (CFSG.Open.IsSubnormal.refl _)
-    exact isSubnormal_trans' hHM hMsub
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    exact IsSubnormal.trans hHM hMsub
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (L.equivMapOfInjective ι hιinj) hLq
-  · rw [← card_quotient_center_of_equiv (L.equivMapOfInjective ι hιinj)]
+  · rw [← card_quotient_center_congr (L.equivMapOfInjective ι hιinj)]
     exact hLd
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.F8Asm

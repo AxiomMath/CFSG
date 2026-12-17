@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Defs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.L34Exp3
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 

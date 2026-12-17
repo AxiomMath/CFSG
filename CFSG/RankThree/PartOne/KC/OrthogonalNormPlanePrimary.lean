@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.Classical2.SLnSemilinearRigidity
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockDet
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -134,19 +135,6 @@ section Special
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
-theorem map_eq_one_of_isPerfect {G M : Type*} [Group G] [CommMonoid M] (hG : Group.IsPerfect G)
-    (f : G →* M) (g : G) : f g = 1 := by
-  have h1 : g ∈ commutator G := Group.IsPerfect.mem_commutator
-  have hle : commutator G ≤ (f.toHomUnits).ker := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)
-  have h2 := hle h1
-  rw [MonoidHom.mem_ker] at h2
-  have := congrArg Units.val h2
-  simpa using this
-
 theorem range_le_specialBlock {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q p x) {h : K[X]} (hh : h ∈ primaryFactors x.toLinearMap)
     {R : Submodule K V} (hR : R ≤ primaryComponent x.toLinearMap h) {G : Type*} [Group G]
@@ -171,7 +159,7 @@ theorem range_le_specialBlock {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K]
       exact this
   let ιS : G →* ↥(supportedBlock Q x h) := ι.codRestrict _ hmem
   have hdet : ∀ g, blockDet Q x h (ιS g) = 1 := fun g =>
-    map_eq_one_of_isPerfect hG ((blockDet Q x h).comp ιS) g
+    StandardType.GGHalf.perfect_hom_eq_one hG ((blockDet Q x h).comp ιS) g
   rintro _ ⟨g, rfl⟩
   exact mem_specialBlock.mpr ⟨hmem g, hdet g⟩
 

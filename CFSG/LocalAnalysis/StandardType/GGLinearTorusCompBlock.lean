@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompBasic
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,23 +14,6 @@ open scoped commutatorElement
 namespace LinTorus
 
 variable {m : ℕ} {F : Type} [Field F] {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left_of_mem_center {H : Type*} [Group H] {c : H}
-    (hc : c ∈ Subgroup.center H) (x y : H) : ⁅c * x, y⁆ = ⁅x, y⁆ := by
-  have h1 : (x * y * x⁻¹) * c = c * (x * y * x⁻¹) := Subgroup.mem_center_iff.mp hc _
-  rw [commutatorElement_def, commutatorElement_def]
-  calc c * x * y * (c * x)⁻¹ * y⁻¹ = c * (x * y * x⁻¹) * c⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * c * c⁻¹ * y⁻¹ := by rw [← h1]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_mem_center {H : Type*} [Group H] {c : H}
-    (hc : c ∈ Subgroup.center H) (x y : H) : ⁅x, c * y⁆ = ⁅x, y⁆ := by
-  have h1 : (x * y * x⁻¹ * y⁻¹) * c = c * (x * y * x⁻¹ * y⁻¹) := Subgroup.mem_center_iff.mp hc _
-  have h2 : x * c = c * x := (Subgroup.mem_center_iff.mp hc x)
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (c * y) * x⁻¹ * (c * y)⁻¹ = (x * c) * y * x⁻¹ * y⁻¹ * c⁻¹ := by group
-    _ = c * (x * y * x⁻¹ * y⁻¹) * c⁻¹ := by rw [h2]; group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [← h1]; group
 
 theorem eq_of_map_eq_of_mul_self [CharP F 2] {ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G}
     (hker : ψ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) F))
@@ -87,14 +71,6 @@ theorem eq_of_mem_diagClass {S : Set G} {δ : G → Fin (m + 1) → Fˣ} {i j k 
     δ e j = δ e k :=
   (mem_diagClass.mp hj e he).trans (mem_diagClass.mp hk e he).symm
 
-theorem coe_conjSL_diagGL_apply (d : Fin (m + 1) → Fˣ)
-    (z : Matrix.SpecialLinearGroup (Fin (m + 1)) F) (i j : Fin (m + 1)) :
-    ((InnerDiagA.conjSL (InnerDiagA.diagGL d) z : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-      Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j =
-      (d i : F) * (z : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j * (((d j)⁻¹ : Fˣ) : F) := by
-  rw [InnerDiagA.coe_conjSL, InnerDiagA.coe_diagGL, InnerDiagA.coe_diagGL_inv, mul_diagonal,
-    diagonal_mul]
-
 variable (F) in
 @[expose] def diagCent (S : Set G) (δ : G → Fin (m + 1) → Fˣ) :
     Subgroup (Matrix.SpecialLinearGroup (Fin (m + 1)) F) where
@@ -116,7 +92,7 @@ theorem eq_of_mem_diagCent {S : Set G} {δ : G → Fin (m + 1) → Fˣ}
     δ e i = δ e j := by
   have h := congrArg (fun x : Matrix.SpecialLinearGroup (Fin (m + 1)) F =>
     (x : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j) (hz e he)
-  simp only [coe_conjSL_diagGL_apply] at h
+  simp only [LinSemisimple.conjSL_diagGL_apply] at h
   set w := (z : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j
   have h' : (δ e i : F) * w = w * δ e j := by
     calc (δ e i : F) * w = (δ e i : F) * w * (((δ e j)⁻¹ : Fˣ) : F) * (δ e j : F) := by
@@ -292,8 +268,8 @@ theorem commutator_comap_centralizer_le
     fun w hw => ⟨_, conjSL_mul_inv_mem_center hker hδ hw he, by group⟩
   obtain ⟨c, hc, hcx⟩ := key x hx
   obtain ⟨c', hc', hcy⟩ := key y hy
-  rw [map_commutatorElement, hcx, hcy, commutatorElement_mul_left_of_mem_center hc,
-    commutatorElement_mul_right_of_mem_center hc']
+  rw [map_commutatorElement, hcx, hcy, commutatorElement_central_mul_left hc,
+    comm_central_mul_right hc']
 
 theorem le_map_diagCent
     (hker : ψ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) F))

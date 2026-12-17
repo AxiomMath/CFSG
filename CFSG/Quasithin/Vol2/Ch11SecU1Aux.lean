@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1Crit
 public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecU1
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E1 CFSG.Quasithin.A1b
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem mem_zpowers_involution {G : Type*} [Group G] {w x : G} (hw : orderOf w = 2)
-    (hx : x ∈ Subgroup.zpowers w) : x = 1 ∨ x = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hw2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, ← hw, pow_orderOf_eq_one]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, hk, add_zero, zpow_mul, hw2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, hk, zpow_add, zpow_mul, hw2, one_zpow, one_mul, zpow_one]
 
 theorem SigmaFacts.conj {L : Subgroup G} (hLn : L.Normal) {b : G} (h : SigmaFacts L b) (g : G) :
     SigmaFacts L (g * b * g⁻¹) := by
@@ -171,7 +162,7 @@ theorem isCoatom_centralizer {z : G} (hzL : z ∈ L) (hz2 : orderOf z = 2) :
       exact inf_le_right
     refine eq_top_iff.mpr fun g _ => ?_
     have hgz : g * z * g⁻¹ ∈ L := hLn.conj_mem z hzL g
-    obtain ⟨l, hlL, hl⟩ := h.inner_conj _ hgz z hzL (by rw [orderOf_conj']; exact hz2) hz2
+    obtain ⟨l, hlL, hl⟩ := h.inner_conj _ hgz z hzL (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hz2) hz2
     have hlg : l * g ∈ C := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc l * g * z = (l * (g * z * g⁻¹) * l⁻¹) * (l * g) := by group
@@ -198,7 +189,7 @@ theorem isCoatom_centralizer {z : G} (hzL : z ∈ L) (hz2 : orderOf z = 2) :
       calc y * z * y⁻¹ * w = y * (z * (y⁻¹ * w * y)) * y⁻¹ := by group
         _ = y * ((y⁻¹ * w * y) * z) * y⁻¹ := by rw [h1]
         _ = w * (y * z * y⁻¹) := by group
-    rcases mem_zpowers_involution hz2 (h.inner_center z hzL hz2 _ hyz hcen) with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz2 (h.inner_center z hzL hz2 _ hyz hcen) with h1 | h1
     · refine absurd ?_ hz1
       calc z = y⁻¹ * (y * z * y⁻¹) * y := by group
         _ = 1 := by rw [h1]; group

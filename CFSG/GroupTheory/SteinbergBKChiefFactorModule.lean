@@ -63,7 +63,7 @@ theorem solvable_chief_factor_module [Finite G] (hG : Group.IsSolvable G) {X Y :
   set U := chiefQuot X Y with hUdef
   have hUne : U ≠ ⊥ := by
     intro hU
-    obtain ⟨x, hxX, hxY⟩ := IsConcreteLE.exists_of_lt hYX
+    obtain ⟨x, hxX, hxY⟩ := exists_mem_notMem_of_lt hYX
     have hmem : QuotientGroup.mk' Y x ∈ U := ⟨x, hxX, rfl⟩
     rw [hU, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
     exact hxY hmem

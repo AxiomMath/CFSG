@@ -1,20 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.MaskDual
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
 
 open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu Certificates.RouteP.M24Defect
-
-private theorem certMask_list_sum_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
 
 private theorem certMask_sum_map_flatMap {α β γ : Type*} [AddCommMonoid γ] (L : List α)
     (F : α → List β) (g : β → γ) :
@@ -49,7 +42,7 @@ theorem combo_sum_eq_zero (tab : Array (List (ℕ × Bool))) (ents : List (ℕ �
   obtain ⟨hk, hz⟩ := bucketsZero_spec hb
   have hA : ((List.range 7).map fun i => bp (comboF tab ents i) (d i)).sum =
       (ents.map fun e => bp (fpart tab e.1 e.2.2) (d e.2.1)).sum := by
-    rw [certMask_list_sum_range]
+    rw [sum_map_range]
     rw [sum_bp_regroup ents (fun e => e.2.1) (fun e => fpart tab e.1 e.2.2) d 7
       (fun e he => (hE e he).2.2.2.1)]
     refine Finset.sum_congr rfl fun i _ => ?_

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM24Model
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjW
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCheckW3
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM24Tests
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -82,7 +83,7 @@ theorem census_of_m24CheckC {xg xs : Array (Array ℕ)}
       · exact mul_mem (mul_mem hv hx) (inv_mem hv)
       · simp [mul_assoc]
     have hback : (E₀.map (MulAut.conj v).toMonoidHom).map (MulAut.conj v⁻¹).toMonoidHom = E₀ := by
-      rw [map_conj_map_conj, inv_mul_cancel]
+      rw [Subgroup.map_conj_map_conj, inv_mul_cancel]
       ext x
       simp
     exact witW_of_map_conj hvX (by rw [hback]; exact hW)

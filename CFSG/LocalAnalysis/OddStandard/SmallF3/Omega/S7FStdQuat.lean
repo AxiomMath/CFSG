@@ -46,6 +46,6 @@ theorem s7f_oddLie_or_mathieu (hCIT : ClassicalInvolutionTheoremModels) [Finite 
   obtain ⟨S, hS⟩ := hS
   obtain ⟨n, hn, he⟩ := s7f_quaternion_of_rank_le_one hrk S hS
   exact quaternion_standard_recognition hCIT
-    (s7f_nonab_of_quasisimple (s7f_isQuasisimple_of_inFStar hXF)) hX S hn he
+    (s7f_nonab_of_quasisimple (inFStar_isQuasisimple hXF)) hX S hn he
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.Statements.TypeIIIIVExclusionStatements
 import CFSG.FeitThompson.Local.AbelianAmbientCharacteristicChain
 import CFSG.FeitThompson.Local.AbelianAmbientTauTwoFitting
 import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -23,7 +25,7 @@ theorem normalizer_le_normalizer_of_characteristic_subgroupOf {H K : Subgroup G}
     (h : (H.subgroupOf K).Characteristic) :
     normalizer (K : Set G) ≤ normalizer (H : Set G) := by
   have := h
-  have hmap := normalizer_le_normalizer_map_subtype K (H.subgroupOf K)
+  have hmap := normalizer_le_normalizer_map_characteristic K (H.subgroupOf K)
   rwa [Subgroup.map_subgroupOf_eq_of_le hHK] at hmap
 
 theorem FBG_abelian_ambient_normalizer_chain

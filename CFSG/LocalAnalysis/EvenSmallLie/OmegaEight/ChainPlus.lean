@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainT0
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainLink
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_n3_of_premises [Finite G] {Q₃ P₃ : Subgroup G}
   have hnt : n * t * n⁻¹ = t * a := by
     have : n * t * n⁻¹ = cm t n * t := by simp only [cm]; group
     rw [this, hcm, hat]
-  refine ⟨n, mem_normalizer_of_conj_mem fun x hx => ?_, hnt, fun y hy => ?_⟩
+  refine ⟨n, mem_normalizer_of_forall fun x hx => ?_, hnt, fun y hy => ?_⟩
   · have hU : ∀ x ∈ U, n * x * n⁻¹ ∈ U := by
       intro x hx
       have hxP := hR₃.U_le_P hx
@@ -38,10 +39,10 @@ theorem exists_n3_of_premises [Finite G] {Q₃ P₃ : Subgroup G}
       exact mul_mem (inv_mem (hR₃.Q_le_U h3)) hx
     obtain ⟨z, hz, hxz | hxz⟩ := (hS₃.shape.mem_sup_iff hR₃.U_le_L).1 hx
     · rw [hxz]
-      exact mem_sup_left (hU z hz)
+      exact Subgroup.mem_sup_left (hU z hz)
     · rw [hxz, show n * (z * t) * n⁻¹ = (n * z * n⁻¹) * (n * t * n⁻¹) by group, hnt]
-      exact mul_mem (mem_sup_left (hU z hz))
-        (mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (hR₃.Q_le_U haQ)))
+      exact mul_mem (Subgroup.mem_sup_left (hU z hz))
+        (mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (hR₃.Q_le_U haQ)))
   · have hyQ : y ∈ Q₃ := (closure_le Q₃).2 hSQ hy
     exact hW₃.comm n hn y (hW₃.Q_le hyQ)
 

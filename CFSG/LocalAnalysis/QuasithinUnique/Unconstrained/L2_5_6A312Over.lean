@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinBender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,11 +28,11 @@ theorem Over.of_sylow {P : Subgroup X → Prop}
     (T₀ : Subgroup X) (hT₀ : IsSylowTwoOf T₀ ⊤)
     (h : ∀ B ∈ lFamily T₀, B ≠ ⊤ → P B) : Over X P := by
   intro T hT B hB hBtop
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hT₀ hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   let e : X ≃* X := (MulAut.conj g).symm
   have hT' : T.map e.toMonoidHom = T₀ := by
     rw [← hg]
-    exact map_map_symm (MulAut.conj g) T₀
+    exact map_symm_map_equiv (MulAut.conj g) T₀
   have hB' : B.map e.toMonoidHom ∈ lFamily T₀ := by
     have h1 := cComp_map_mulEquiv e (show B ∈ cComp (B ⊔ T) from hB)
     rw [Subgroup.map_sup, hT'] at h1
@@ -40,7 +41,7 @@ theorem Over.of_sylow {P : Subgroup X → Prop}
     intro htop
     apply hBtop
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   exact hinv e B (h _ hB' hne)
 
@@ -58,7 +59,7 @@ theorem Over.of_mulEquiv {Y : Type} [Group Y] [Finite Y] (e : X ≃* Y) {P : Sub
     intro htop
     apply hBtop
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   exact hPQ B (h _ hT' _ hB' hne)
 
@@ -109,7 +110,7 @@ theorem bender_overgroups {X : Type} [Group X] [Finite X] [hs : IsSimpleGroup X]
     omega
   have hMN : M ≤ N := by
     by_contra hnot
-    obtain ⟨m₀, hm₀M, hm₀N⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨m₀, hm₀M, hm₀N⟩ := not_le_iff_exists_mem_notMem.mp hnot
     have hconj : ∀ g : X, ∀ x ∈ (Q : Subgroup X), g * x * g⁻¹ ∈ M := by
       intro g x hx
       have hex : ∃ m ∈ M, m⁻¹ * g ∈ N := by
@@ -169,7 +170,7 @@ theorem over_bender {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs : IsSimpleGroup X := RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   obtain ⟨Q⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  exact over_of_solvable_overgroups hq (Q : Subgroup X) (isSylowTwoOf_top_of_sylow Q)
+  exact over_of_solvable_overgroups hq (Q : Subgroup X) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow Q)
     fun M hQM hM => bender_overgroups hB Q hQM hM
 
 end Bender

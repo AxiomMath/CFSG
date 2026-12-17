@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,26 +15,6 @@ section Core
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isElemAbelian_map_hom {K H : Type} [Group K] [Group H] {p : ℕ} {A : Subgroup K}
-    (hA : IsElemAbelian p A) (f : K →* H) : IsElemAbelian p (A.map f) := by
-  have hcomm : ∀ y ∈ A.map f, ∀ z ∈ A.map f, y * z = z * y := by
-    intro y hy z hz
-    obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.1 hy
-    obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.1 hz
-    show f y' * f z' = f z' * f y'
-    rw [← map_mul, ← map_mul, isElemAbelian_commute hA hy' hz']
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a.1 a.2 b.1 b.2)⟩⟩, ?_⟩
-  intro y hy
-  obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.1 hy
-  rw [← map_pow, hA.2 y' hy', map_one]
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf' {p : ℕ} {L F : Subgroup G} (hF : IsElemAbelian p F) :
-    IsElemAbelian p (F.subgroupOf L) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext (?_)⟩
-  · exact isElemAbelian_commute hF (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
-  · exact hF.2 _ (Subgroup.mem_subgroupOf.1 hx)
-
 @[expose] noncomputable def piL (p : ℕ) (L : Subgroup G) : ↥L →* PSimple p L :=
   (QuotientGroup.mk' (Subgroup.center (PQuot p L))).comp (QuotientGroup.mk' (GLAPPrimeCore p ↥L))
 
@@ -42,7 +23,7 @@ theorem card_le_center_mul_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Sub
     (hWN : ¬ W ≤ GLAPPrimeCore p ↥L) (hAW : A ≤ Subgroup.normalizer (W : Set ↥L)) :
     Nat.card A ≤
       Nat.card (Subgroup.center (PQuot p L)) * p ^ GLATwoLocalRank p (PSimple p L) := by
-  have hZp : IsPGroup p (Subgroup.center (PQuot p L)) := I2611.isPGroup_center_pQuot' hp L
+  have hZp : IsPGroup p (Subgroup.center (PQuot p L)) := l227_isPGroup_center_pQuot hp L
   have hcop2 : Nat.Coprime (2 : ℕ) p := (Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2)
   have hWc : ∀ w ∈ W, piL p L w = 1 → w ∈ GLAPPrimeCore p ↥L := by
     intro w hw hφ
@@ -94,7 +75,7 @@ theorem card_le_center_mul_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Sub
   have hlag := Subgroup.card_ker_mul_card_range ψ
   have hrange : Nat.card ψ.range ≤ p ^ GLATwoLocalRank p (PSimple p L) := by
     rw [hψr]
-    exact card_le_pow_glaTwoLocalRank hp (isElemAbelian_map_hom hA (piL p L)) hS
+    exact card_le_pow_glaTwoLocalRank hp (RankThree.PartTwo.Sec21.Hering214Even.evenTheta_isElemAbelian_map hA (piL p L)) hS
       (IsPGroup.map hW (piL p L)) hEN
   have hker : Nat.card ψ.ker ≤ Nat.card (Subgroup.center (PQuot p L)) := by
     have hθ : ∀ k : ψ.ker, QuotientGroup.mk (k.1.1 : ↥L) ∈ Subgroup.center (PQuot p L) := by
@@ -134,7 +115,7 @@ theorem card_le_mul_card_inf {p : ℕ} {L E : Subgroup G} {x : G} (hxp : orderOf
   have hLN : L ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (L : Set G) :=
     sup_le Subgroup.le_normalizer hzN
   have hEN : E ≤ Subgroup.normalizer (L : Set G) := hE.trans hLN
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (A := L) (B := Subgroup.zpowers x) hzN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := L) (B := Subgroup.zpowers x) hzN
   rw [Nat.card_zpowers, hxp] at h1
   have hpos : 0 < Nat.card (L ⊓ Subgroup.zpowers x : Subgroup G) := Nat.card_pos
   have hLx : Nat.card (L ⊔ Subgroup.zpowers x : Subgroup G) ≤ p * Nat.card L := by
@@ -144,7 +125,7 @@ theorem card_le_mul_card_inf {p : ℕ} {L E : Subgroup G} {x : G} (hxp : orderOf
     rw [h1] at this
     rw [mul_comm p]
     exact this
-  have h2 := card_sup_mul_card_inf_of_le_normalizer (A := L) (B := E) hEN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := L) (B := E) hEN
   have hLE : Nat.card (L ⊔ E : Subgroup G) ≤ p * Nat.card L :=
     (Subgroup.card_le_of_le (sup_le (le_sup_left) hE : L ⊔ E ≤ L ⊔ Subgroup.zpowers x)).trans hLx
   have hLpos : 0 < Nat.card L := Nat.card_pos

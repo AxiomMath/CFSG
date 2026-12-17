@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourGeometry
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,13 +20,6 @@ namespace AlternatingFourGroup
 section Perm
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-omit [Fintype α] in
-theorem swap_mul_swap_comm {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  ext i
-  simp only [Perm.mul_apply, swap_apply_def]
-  split_ifs <;> simp_all
 
 theorem eq_one_of_forall_commute_alternating (hα : 4 ≤ Fintype.card α) {τ : Perm α}
     (hτ : ∀ g ∈ alternatingGroup α, τ * g = g * τ) : τ = 1 := by
@@ -108,14 +103,14 @@ theorem alternating_at_least_seven_involution_fixed_four_group {n : ℕ} (hn : 7
   obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, hcase⟩ : ∃ a b c d : Fin n,
       a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       ((σ a = a ∧ σ b = b ∧ σ c = c ∧ σ d = d) ∨ (σ a = b ∧ σ b = a ∧ σ c = d ∧ σ d = c)) := by
-    by_cases hsupp : σ.support.card ≤ 2
-    · set Fx := Finset.univ \ σ.support with hFxdef
+    by_cases hsupp : σ.supportFinset.card ≤ 2
+    · set Fx := Finset.univ \ σ.supportFinset with hFxdef
       have hFx : 4 ≤ Fx.card := by
         rw [hFxdef, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
           Fintype.card_fin]
         omega
       have hmemFx : ∀ x ∈ Fx, σ x = x := fun x hx => by
-        simpa [hFxdef, Perm.mem_support] using hx
+        simpa [hFxdef, Perm.mem_supportFinset_iff] using hx
       obtain ⟨a, ha⟩ : Fx.Nonempty := Finset.card_pos.1 (by omega)
       obtain ⟨b, hb, hba⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {a}) (t := Fx)
         (by rw [Finset.card_singleton]; omega)
@@ -128,12 +123,12 @@ theorem alternating_at_least_seven_involution_fixed_four_group {n : ℕ} (hn : 7
         Ne.symm hdabc.2.1, Ne.symm hdabc.2.2,
         Or.inl ⟨hmemFx a ha, hmemFx b hb, hmemFx c hc, hmemFx d hd⟩⟩
     · push Not at hsupp
-      obtain ⟨a, ha⟩ : σ.support.Nonempty := Finset.card_pos.1 (by omega)
-      have hσa : σ a ≠ a := Perm.mem_support.1 ha
+      obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := Finset.card_pos.1 (by omega)
+      have hσa : σ a ≠ a := Perm.mem_supportFinset_iff.1 ha
       obtain ⟨c, hc, hcab⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {a, σ a})
-        (t := σ.support) (by have := Finset.card_le_two (a := a) (b := σ a); omega)
+        (t := σ.supportFinset) (by have := Finset.card_le_two (a := a) (b := σ a); omega)
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcab
-      have hσc : σ c ≠ c := Perm.mem_support.1 hc
+      have hσc : σ c ≠ c := Perm.mem_supportFinset_iff.1 hc
       refine ⟨a, σ a, c, σ c, Ne.symm hσa, Ne.symm hcab.1, fun h => hcab.2 ?_,
         Ne.symm hcab.2, fun h => hcab.1 (σ.injective h).symm, Ne.symm hσc,
         Or.inr ⟨rfl, hσσi a, rfl, hσσi c⟩⟩
@@ -163,7 +158,7 @@ theorem alternating_at_least_seven_involution_fixed_four_group {n : ℕ} (hn : 7
     rcases hcase with ⟨ha, hb, hc, hd⟩ | ⟨ha, hb, hc, hd⟩
     · rw [ha, hb, hc, hd]
     · rw [ha, hb, hc, hd]
-      exact swap_mul_swap_comm (Ne.symm hab) hbc (Ne.symm had) (Ne.symm hcd)
+      exact Permutation.SymmetricCoxeter.swap_mul_swap_comm (Ne.symm hab) hbc (Ne.symm had) (Ne.symm hcd)
   have hxa : x a = b := by
     change (swap a b * swap c d) a = b
     rw [Perm.mul_apply, swap_apply_of_ne_of_ne hac had, swap_apply_left]
@@ -183,15 +178,15 @@ theorem alternating_at_least_seven_involution_fixed_four_group {n : ℕ} (hn : 7
     have hxyx : x * y * x⁻¹ = y := by
       rw [show x * y * x⁻¹ = (x * swap a c * x⁻¹) * (x * swap b d * x⁻¹) by simp only [y]; group,
         hconj, hconj, hxa, hxb, hxc, hxd]
-      exact swap_mul_swap_comm (Ne.symm hab) hbc (Ne.symm had) (Ne.symm hcd)
+      exact Permutation.SymmetricCoxeter.swap_mul_swap_comm (Ne.symm hab) hbc (Ne.symm had) (Ne.symm hcd)
     calc x * y = x * y * x⁻¹ * x := by group
       _ = y * x := by rw [hxyx]
   have hx2 : x * x = 1 := by
-    have hcomm := swap_mul_swap_comm hac had hbc hbd
+    have hcomm := Permutation.SymmetricCoxeter.swap_mul_swap_comm hac had hbc hbd
     calc x * x = swap a b * (swap c d * swap a b) * swap c d := by simp only [x]; group
       _ = 1 := by rw [← hcomm]; simp
   have hy2 : y * y = 1 := by
-    have hcomm := swap_mul_swap_comm hab had (Ne.symm hbc) hcd
+    have hcomm := Permutation.SymmetricCoxeter.swap_mul_swap_comm hab had (Ne.symm hbc) hcd
     calc y * y = swap a c * (swap b d * swap a c) * swap b d := by simp only [y]; group
       _ = 1 := by rw [← hcomm]; simp
   have hx1 : x ≠ 1 := fun h => hab (by rw [← hxa, h, Perm.one_apply])
@@ -222,3 +217,48 @@ theorem alternating_at_least_seven_involution_fixed_four_group {n : ℕ} (hn : 7
     le_top
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Junction
+
+public theorem _root_.CFSG.GH74.E2.two_le_pRank_of_comm_involutions {X : Type} [Group X] [Finite X] {x y : X}
+    (hx : orderOf x = 2) (hy : orderOf y = 2) (hxy : x * y = y * x) (hne : x ≠ y) :
+    2 ≤ CFSG.pRank 2 X := by
+  obtain ⟨V, -, hV, hVcard⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute hx hy
+      hxy hne
+  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨V, hV, by rw [hVcard]; norm_num⟩
+  rintro r ⟨B, -, hB⟩
+  calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num)).le
+    _ = Nat.card B := hB.symm
+    _ ≤ Nat.card X := Subgroup.card_le_card_group B
+
+end CFSG.EvenSporadicStandard.Induction.Junction
+
+namespace CFSG.GH74.E2.Box
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem two_le_openPRank (H : Subgroup G) {u v : G} (hu : u ∈ H) (hv : v ∈ H)
+    (hu2 : orderOf u = 2) (hv2 : orderOf v = 2) (huv : u * v = v * u) (hne : u ≠ v) :
+    2 ≤ CFSG.Open.pRank 2 H := by
+  obtain ⟨V, hVcl, hV, hVcard⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute
+      hu2 hv2 huv hne
+  have hVH : V ≤ H := hVcl.trans ((Subgroup.closure_le H).2 (by
+    intro x hx
+    rcases hx with rfl | rfl
+    · exact hu
+    · exact hv))
+  have hVe : CFSG.Open.IsElemAbelian 2 V :=
+    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 V).1 hV
+  unfold CFSG.Open.pRank
+  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨V, hVH, hVe, by rw [hVcard]; norm_num⟩
+  rintro r ⟨B, -, -, hB⟩
+  calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num : 1 < 2)).le
+    _ = Nat.card B := hB.symm
+    _ ≤ Nat.card G := Subgroup.card_le_card_group B
+
+end CFSG.GH74.E2.Box

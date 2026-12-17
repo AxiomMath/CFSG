@@ -24,7 +24,7 @@ theorem finrank_matrix_of_mulVec_mem_and_kills {K : Type*} [Field K] {n : ℕ}
   have hΨ : ∀ (f : C →ₗ[K] D') (x : Fin n → K),
       (Matrix.toLin'.symm (D'.subtype ∘ₗ f ∘ₗ P)) *ᵥ x = (f (P x) : Fin n → K) := by
     intro f x
-    rw [← Matrix.toLin'_apply, LinearEquiv.apply_symm_apply]
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', LinearEquiv.apply_symm_apply]
     rfl
   have hΨmem : ∀ f : C →ₗ[K] D', Matrix.toLin'.symm (D'.subtype ∘ₗ f ∘ₗ P) ∈ S := by
     intro f
@@ -57,7 +57,7 @@ theorem finrank_matrix_of_mulVec_mem_and_kills {K : Type*} [Field K] {n : ℕ}
         refine LinearMap.ext fun x => ?_
         change (N : Matrix (Fin n) (Fin n) K) *ᵥ ((P x : C) : Fin n → K) =
           Matrix.toLin' (N : Matrix (Fin n) (Fin n) K) x
-        rw [Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         have h0 := ((hS N).1 N.2).2 _ (hPE x)
         rw [Matrix.mulVec_sub, sub_eq_zero] at h0
         exact h0.symm

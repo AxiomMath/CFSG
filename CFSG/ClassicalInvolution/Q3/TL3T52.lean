@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T50
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Vec
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -11,31 +13,10 @@ open Wr CFSG.ClassicalInvolution.Generic
 
 variable {n k : ℕ}
 
-theorem perm_eq_one_of_fix_four (hn : 5 ≤ n) {σ : Equiv.Perm (Fin n)}
-    (hσ : ∀ α : Finset (Fin n), α.card = 4 → α.map σ.toEmbedding = α) : σ = 1 := by
-  classical
-  refine Equiv.ext fun a => ?_
-  by_contra hne
-  rw [Equiv.Perm.one_apply] at hne
-  obtain ⟨α, hαs, haα, hcard⟩ : ∃ α : Finset (Fin n), α ⊆ (Finset.univ.erase (σ a)) ∧ a ∈ α ∧
-      α.card = 4 := by
-    have hcu : 4 ≤ (Finset.univ.erase (σ a)).card := by
-      rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-      omega
-    obtain ⟨α, h1, h2, h3⟩ := Finset.exists_subsuperset_card_eq (s := {a})
-      (t := Finset.univ.erase (σ a))
-      (by rw [Finset.singleton_subset_iff]; exact Finset.mem_erase.mpr ⟨fun h => hne h.symm,
-        Finset.mem_univ _⟩)
-      (by rw [Finset.card_singleton]; norm_num) hcu
-    exact ⟨α, h2, Finset.singleton_subset_iff.mp h1, h3⟩
-  have h1 : σ a ∈ α.map σ.toEmbedding := Finset.mem_map_of_mem _ haα
-  rw [hσ α hcard] at h1
-  exact (Finset.mem_erase.mp (hαs h1)).1 rfl
-
 theorem exists_conj_memBar_map (w : Wr n) (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) :
     ∃ b' : Bool, conjSub (mkQ n w) (memBar α h b) =
       memBar (α.map w.perm.toEmbedding) (by rw [Finset.card_map]; exact h) b' := by
-  have hw : w = ofVec w.vec * ofPerm w.perm := (ofVec_mul_ofPerm w).symm
+  have hw : w = ofVec w.vec * ofPerm w.perm := (TL4.Mdl117.ofVec_mul_ofPerm w).symm
   obtain ⟨b₁, hb₁⟩ := exists_conj_ofPerm_memBar w.perm α h b
   have e1 : conjSub (mkQ n w) (memBar α h b) =
       conjSub (mkQ n (ofVec w.vec)) (memBar (α.map w.perm.toEmbedding)
@@ -82,7 +63,7 @@ theorem ofVec_evenExt_mem (c : Fin k ↪ Fin n) (p : Fin n) (v : Fin k → ZMod 
   · show ∑ x, evenExt c p v x = 0
     simp only [evenExt, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
       ← Finset.mul_sum, sum_embWVec, sum_pointVec, mul_one]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · show Equiv.Perm.sign (1 : Equiv.Perm (Fin n)) = 1
     exact Equiv.Perm.sign_one
 
@@ -172,12 +153,5 @@ theorem SubHyp.restrict_label {I : AEIdent P n} {c : Fin k ↪ Fin n} (h : SubHy
   rw [show (I.restrict hk h).φ = (mkQ k).comp h.pre from rfl, ← Subgroup.map_map,
     h.map_pre hL hα hα' hlab hb]
   rfl
-
-omit [Finite G] in
-theorem conj_mem_pSpan_of_conj {Z : Set (Subgroup G)} {g : G} (hg : ∀ L ∈ Z, conjSub g L ∈ Z)
-    {y : G} (hy : y ∈ pSpan Z) : g * y * g⁻¹ ∈ pSpan Z := by
-  have hle : pSpan Z ≤ (pSpan Z).comap (MulAut.conj g).toMonoidHom :=
-    pSpan_le fun L hL l hl => le_pSpan (hg L hL) (conj_mem_conjSub hl)
-  exact hle hy
 
 end CFSG.ClassicalInvolution.Q3.TC.Thin

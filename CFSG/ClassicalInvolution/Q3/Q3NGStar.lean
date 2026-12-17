@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3NGInv
 public import CFSG.ClassicalInvolution.Q3.Q3NGCent
 public import CFSG.ClassicalInvolution.Q3.Q3WAStarMain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -94,15 +95,15 @@ theorem tag3_ne_of_commuting_star [IsSimpleGroup G] (hnab : ∃ a b : G, a * b �
   have hync : ¬ ({w₁} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : w₁ ∈ Subgroup.center G := hsub rfl
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hw₁.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
   obtain ⟨ιw, hιw, ⟨Dw⟩⟩ := h.ih {w₁} hync
   have hb₁w : b₁ ∈ centralizingMembers (conjClass3 K) {w₁} :=
-    ⟨hb₁.1.1, isSubnormal_le hw₁.subnormal⟩
+    ⟨hb₁.1.1, Open.IsSubnormal.le hw₁.subnormal⟩
   have hb₂w : b₂ ∈ centralizingMembers (conjClass3 K) {w₁} :=
-    ⟨hb₂.1.1, isSubnormal_le hw₂.subnormal⟩
+    ⟨hb₂.1.1, Open.IsSubnormal.le hw₂.subnormal⟩
   rcases commutes_or_eq_of_involution3 (RouteD.Gaps.fundNoncentral 3) hΩ hex hP1w hO3w Dw hb₁w
     hb₂w hw₁ with h' | h'
   · exact hn h'

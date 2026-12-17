@@ -276,7 +276,7 @@ theorem involK3_E4 {S : List Rt} (hS : K3Cond okD4 inL4 S) {t : W K ≃ₗ[K] W 
     obtain ⟨w, hw, u, hu, hcu⟩ := ker_NOp_le_L hSo hSok closedL4 (emb_supported c) hC
     have hu0 : u = 0 := by
       ext x
-      rw [Finsupp.zero_apply]
+      rw [zero_apply]
       refine (Finsupp.mem_supported' K u).1 hu x (fun hx => ?_)
       obtain ⟨β, hβ, hne⟩ := hperp x hx.1
       exact hne (hx.2 β hβ)

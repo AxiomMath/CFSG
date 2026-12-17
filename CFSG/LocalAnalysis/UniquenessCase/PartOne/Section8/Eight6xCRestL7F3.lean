@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.RankThree.Chevalley.SteinbergCAF4SplitPrimeTorus
 public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,7 +43,7 @@ theorem f3Diag_injective {L : Type} [Field L] {τ : Tag} {ζ : Lˣ}
   intro x y hxy
   have h := CFSG.LieType.Chevalley.rootDiagUnit_injective (τ := τ) (K := L) hxy
   funext i
-  exact eq_of_pow_val_eq_pow_val hζ (congrFun h i)
+  exact eq_of_pow_val_eq hζ (congrFun h i)
 
 theorem exists_f3Diag_eq {L : Type} [Field L] {τ : Tag} {ζ : Lˣ}
     (hζ : orderOf ζ = 3) {t : ModGL τ L} (ht : t ∈ torusGroup τ L) (ht3 : t ^ 3 = 1) :
@@ -106,7 +107,7 @@ theorem f3Diag_mem_twistedTorusOf_iff {L : Type} [Field L]
       simp only [ZMod.natCast_zmod_val]
       ring
     simpa only [Pi.smul_apply, smul_eq_mul] using
-      eq_of_pow_val_eq_pow_val hζ (by rw [hcoord]; exact h1.trans hq)
+      eq_of_pow_val_eq hζ (by rw [hcoord]; exact h1.trans hq)
   · intro hx u
     rw [rootChar_pow_val_eq hζ x (M *ᵥ u), CTTorus.map_units_eq_pow hFr,
       rootChar_pow_val_eq hζ x u, ← pow_mul]

@@ -10,7 +10,6 @@ import CFSG.RankThree.CentralLift.DefiningUnitary
 import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
 public import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.Assembly.QuasithinDefs
-import CFSG.Foundations
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.Reduction
 import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
@@ -26,6 +25,8 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
 import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
+import CFSG.Foundations.Catalog
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -99,7 +100,7 @@ private lemma ggLieSU3Fixed_toLin_diagGL_apply {L : Type} [Field L] {W : Type}
         LinearMap.GeneralLinearGroup L W) : Module.End L W) (b k) = (c k : L) • b k := by
   rw [toLin'_basis_apply]
   have hrepr : b.equivFun (b k) = Pi.single k (1 : L) := by
-    rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
+    rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.coe_single]
   rw [hrepr, coe_diagGL]
   have hmv : (Matrix.diagonal (fun i => (c i : L))).mulVec (Pi.single k (1 : L)) =
       Pi.single k (c k : L) := by
@@ -111,11 +112,6 @@ private lemma ggLieSU3Fixed_toLin_diagGL_apply {L : Type} [Field L] {W : Type}
   rw [hmv, Module.Basis.equivFun_symm_apply]
   simp [Pi.single_apply]
 
-private lemma ggLieSU3Fixed_permMatrix_apply {L : Type} [Field L] {n : ℕ}
-    (σ : Equiv.Perm (Fin n)) (a b : Fin n) :
-    (σ.permMatrix L) a b = if σ a = b then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-
 private lemma ggLieSU3Fixed_toLin_perm_apply {L : Type} [Field L] {W : Type}
     [AddCommGroup W] [Module L W] {n : ℕ} (b : Module.Basis (Fin n) L W)
     (σ : Equiv.Perm (Fin n)) (M : GL (Fin n) L)
@@ -124,7 +120,7 @@ private lemma ggLieSU3Fixed_toLin_perm_apply {L : Type} [Field L] {W : Type}
         LinearMap.GeneralLinearGroup L W) : Module.End L W) (b k) = b (σ.symm k) := by
   rw [toLin'_basis_apply]
   have hrepr : b.equivFun (b k) = Pi.single k (1 : L) := by
-    rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
+    rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.coe_single]
   rw [hrepr, hM, Matrix.permMatrix_mulVec]
   have hmv : (Pi.single k (1 : L)) ∘ σ = Pi.single (σ.symm k) (1 : L) := by
     funext a
@@ -147,7 +143,7 @@ private lemma ggLieSU3Fixed_permGL_mem_gramSU {L : Type} [Field L]
   rw [hM, gramForm_mulVec]
   have hmap : (σ.permMatrix L).map hU.bar = σ.permMatrix L := by
     ext a b
-    rw [Matrix.map_apply, ggLieSU3Fixed_permMatrix_apply]
+    rw [Matrix.map_apply, permMatrix_apply]
     split_ifs <;> simp
   rw [hmap, Matrix.transpose_permMatrix, Matrix.mul_one, ← Matrix.permMatrix_mul, mul_inv_cancel,
     Matrix.permMatrix_one]

@@ -17,18 +17,6 @@ open CFSG.Open (pCoreOf IsSubnormal)
 open CFSG.Assembly.LowTwoRank (StatedSL)
 open scoped commutatorElement
 
-theorem eq_bot_or_eq_top_of_subnormal {S : Type*} [Group S] [IsSimpleGroup S] {H : Subgroup S}
-    (h : IsSubnormal H ⊤) : H = ⊥ ∨ H = ⊤ := by
-  by_cases htop : H = ⊤
-  · exact Or.inr htop
-  obtain ⟨P, hPlt, hPn, hHP⟩ := A3.subnormal_exists_normal_of_lt h (lt_top_iff_ne_top.mpr htop)
-  have hP : P.Normal := by
-    rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mp hPn
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with hb | ht
-  · exact Or.inl (le_bot_iff.mp (hb ▸ hHP))
-  · exact absurd ht hPlt.ne
-
 theorem commutator_top_statedSL3 :
     ⁅(⊤ : Subgroup ↥(StatedSL 3 (ZMod 2))), (⊤ : Subgroup ↥(StatedSL 3 (ZMod 2)))⁆ = ⊤ := by
   have := E8.isSimpleGroup_statedSL3
@@ -44,7 +32,7 @@ theorem commutator_top_statedSL3 :
       exact h1
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥(StatedSL 3 (ZMod 2))) 2
-      (by rw [E8.card_statedSL3]; norm_num)
+      (by rw [Open.StatedAPI.card_statedSL_three_zmod_two]; norm_num)
     have hn : (Subgroup.zpowers g).Normal :=
       ⟨fun x hx y => by rw [hcomm y x, mul_inv_cancel_right]; exact hx⟩
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers g) with h1 | h1
@@ -52,7 +40,7 @@ theorem commutator_top_statedSL3 :
       rw [h1, orderOf_one] at hg
       norm_num at hg
     · have h2 := Nat.card_zpowers g
-      rw [h1, Subgroup.card_top, hg, E8.card_statedSL3] at h2
+      rw [h1, Subgroup.card_top, hg, Open.StatedAPI.card_statedSL_three_zmod_two] at h2
       norm_num at h2
   · exact h
 
@@ -180,7 +168,7 @@ theorem surjective_eNHom_KL : Function.Surjective (E16.eNHom hv0 KL_le_eNorm) :=
     exact (Nat.eq_of_mul_eq_mul_right (by norm_num) h1).symm
   rw [← MonoidHom.range_eq_top]
   apply Subgroup.eq_top_of_card_eq
-  rw [h2, E8.card_statedSL3]
+  rw [h2, Open.StatedAPI.card_statedSL_three_zmod_two]
 
 theorem eM3_surjective : Function.Surjective eM3 := by
   intro s
@@ -270,7 +258,7 @@ theorem le_KL_of_map_eq_top {L : Subgroup J} (hL : L ∈ cComp M3)
       exact Subgroup.mem_inf.mpr
         ⟨(h1 x).mpr (Subgroup.mem_inf.mp hx).1, (h2 x).mpr (Subgroup.mem_inf.mp hx).2⟩
   have hKsub : IsSubnormal (perfectCore (L ⊓ KL)) M3 :=
-    A3.subnormal_trans (A3.subnormal_perfectCore (A3.subnormal_of_normal inf_le_left hNL))
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_perfectCore (A3.subnormal_of_normal inf_le_left hNL))
       (subnormal_of_mem_cComp hL)
   have hKL : perfectCore (L ⊓ KL) ≤ L := (perfectCore_le _).trans inf_le_left
   by_cases hKeq : perfectCore (L ⊓ KL) = L
@@ -306,7 +294,7 @@ theorem le_KL_of_map_eq_top {L : Subgroup J} (hL : L ∈ cComp M3)
       rwa [KL_inf_centralizer_eq_K3, K3_eq_Q] at hmem
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     obtain ⟨s, hs⟩ := exists_prime_orderOf_dvd_card' (G := ↥(StatedSL 3 (ZMod 2))) 7
-      (by rw [E8.card_statedSL3]; norm_num)
+      (by rw [Open.StatedAPI.card_statedSL_three_zmod_two]; norm_num)
     obtain ⟨l, hl, hls⟩ : s ∈ (L.subgroupOf M3).map eM3 := htop ▸ Subgroup.mem_top s
     have h120 : rho3 j4Facts (l ^ 120) = 1 := by
       have h := pow_card_eq_one' (G := Equiv.Perm (Fin 5)) (x := rho3 j4Facts l)
@@ -345,7 +333,7 @@ theorem cComp_M3 : ∀ L ∈ cComp M3, conjClosure L M3 = KL ∨
       A3.subnormal_map eM3 (A3.subnormal_comap M3.subtype (subnormal_of_mem_cComp hL))
     rwa [Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _ eM3_surjective] at h1
   have := E8.isSimpleGroup_statedSL3
-  rcases eq_bot_or_eq_top_of_subnormal hsub with hb | ht
+  rcases Open.IsSubnormal.eq_bot_or_top hsub with hb | ht
   · right
     intro l hl
     have h1 : eM3 ⟨l, hLM hl⟩ ∈ (L.subgroupOf M3).map eM3 :=

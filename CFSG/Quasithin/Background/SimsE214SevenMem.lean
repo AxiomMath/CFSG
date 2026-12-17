@@ -18,18 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 namespace E214S
 
-theorem exists_statedSL_of_isPSL {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ n ∧
-      Nonempty (X ≃* ↥(CFSG.Open.StatedSL 2 K)) := by
-  obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := by
-    have : Fintype K := Fintype.ofFinite K
-    exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hcard])
-  exact ⟨K, inferInstance, inferInstance, hcard,
-    ⟨(e.trans CFSG.QuasithinUnique.Vol2Native.A312L.sl2EquivStatedProj.symm).trans
-      (specialLinearGroupEquivStatedSL 2 K)⟩⟩
-
 theorem exists_statedSL_of_dihedral_three {X : Type} [Group X] (e : X ≃* DihedralGroup 3) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ 1 ∧
       Nonempty (X ≃* ↥(CFSG.Open.StatedSL 2 K)) := by
@@ -181,7 +169,7 @@ theorem numerics
   obtain ⟨⟨hAeq, -, -, hCA, -⟩, -⟩ := e213_member H T M V h hc I g hI hg hgen _ rfl
   have hcard := E213.card_autI_eq_relIndex h hp rfl (by rw [hAeq]; exact inf_le_right) hCA
   obtain ⟨b, hb⟩ := E213M.exists_relIndex_eq_two_pow
-    ((B6.isPGroup_of_isElemAbelian h.elem).to_le inf_le_right) (V ⊓ B6.conjSub g⁻¹ V)
+    ((G92.isPGroup_two_of_elem h.elem).to_le inf_le_right) (V ⊓ B6.conjSub g⁻¹ V)
   have hrk : rk ↥(autI h.elem (conjSubgroup V g ⊓ pCoreOf 2 I)) = b := by
     unfold rk
     rw [hcard, hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
@@ -214,7 +202,7 @@ theorem relIndex_V_of_psl_or_sz
     E2.kgI22One_holds hp hsyl hTMI hg' hgen hVZ hMN hBorel hk hY
   have hS := E2.isSylowTwoOf_star_inf (M := M) hsyl
   obtain ⟨hcZ, -⟩ := E2.exists_conj_of_mem_center hk hY hS
-  rw [← hp.kerIn_inf_eq, ← E2.card_star_of_le hp.V_le, hVeq]
+  rw [← hp.kerIn_inf_eq, ← SimsE210.natCard_star_eq_relIndex hp.V_le, hVeq]
   exact hcZ
 
 theorem exists_comm_not_mem {H T M V I P Z : Subgroup Γ} {g : Γ} (h : E2.Hyp28 H T M V)

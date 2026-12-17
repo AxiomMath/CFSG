@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylowHom
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherInvolutionPaired
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -93,7 +94,7 @@ theorem exists_orthonormal_eigen_pair (h : UnitaryFieldData p f K) (hp : p ≠ 2
   rw [coe_unitaryOfHyp] at hsepP hsepM hAA'
   have hc : IsCompl (eigenPlus l (mulVecLin (A : Matrix (HypIndex r ε) (HypIndex r ε) K)))
       (eigenMinus l (mulVecLin (A : Matrix (HypIndex r ε) (HypIndex r ε) K))) :=
-    isCompl_ker_sub_one_ker_add_one (two_ne_zero_of_odd h hp) (invSMulOp_mul_self hl0 hAA')
+    isCompl_ker_sq_one (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp) (invSMulOp_mul_self hl0 hAA')
   have hdim := Submodule.finrank_add_eq_of_isCompl hc
   rw [finrank_hypIndex_fun] at hdim
   by_cases hP : 2 ≤ finrank K (eigenPlus l (mulVecLin (A : Matrix (HypIndex r ε)
@@ -112,15 +113,6 @@ theorem exists_orthonormal_eigen_pair (h : UnitaryFieldData p f K) (hp : p ≠ 2
     rw [UnitaryFieldData.norm, map_neg, neg_mul_neg]
     exact hN
 
-theorem exists_norm_eq_neg_one (h : UnitaryFieldData p f K) : ∃ c : K, h.norm c = -1 := by
-  have hm : (-1 : K) ∈ h.fixedField := by rw [h.mem_fixedField, map_neg, map_one]
-  obtain ⟨c, hc⟩ := h.normHom_surjective ⟨-1, hm⟩
-  exact ⟨c, congrArg Subtype.val hc⟩
-
-theorem exists_bar_eq_neg (h : UnitaryFieldData p f K) : ∃ t : K, t ≠ 0 ∧ h.bar t = -t := by
-  obtain ⟨c, hc⟩ := h.exists_bar_ne
-  exact ⟨c - h.bar c, sub_ne_zero.mpr (Ne.symm hc), by rw [map_sub, h.bar_bar, neg_sub]⟩
-
 theorem exists_comm_planeHom_of_norm_eq_one (h : UnitaryFieldData p f K) (hp : p ≠ 2)
     (hn : 3 ≤ 2 * r + ε) {A : GL (HypIndex r ε) K} (hA : A ∈ hypUnitary h r ε) {l : K}
     (hl0 : l ≠ 0)
@@ -136,8 +128,8 @@ theorem exists_comm_planeHom_of_norm_eq_one (h : UnitaryFieldData p f K) (hp : p
   obtain ⟨d, hd, v₁, v₂, hAv₁, hAv₂, h11, h22, h12⟩ :=
     exists_orthonormal_eigen_pair h hp hn hA hl0 hAA hN
   obtain ⟨c, hc⟩ := exists_norm_eq_neg_one h
-  obtain ⟨t, ht0, ht⟩ := exists_bar_eq_neg h
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp
+  obtain ⟨t, ht0, ht⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have h2t : 2 * t ≠ 0 := mul_ne_zero h2 ht0
   have hB := hypForm_isSymm (r := r) (ε := ε) h
   have h21 : hypForm h r ε v₂ v₁ = 0 := by rw [← hB.eq v₁ v₂, h12, map_zero]

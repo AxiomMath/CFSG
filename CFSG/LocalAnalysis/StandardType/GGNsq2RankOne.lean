@@ -3,6 +3,7 @@ module
 import Lean
 public import CFSG.LocalAnalysis.StandardType.GGNsq2QuotAut
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +25,7 @@ theorem Datum.hyperplane_img (hD : Datum p N f L Bs Z) (r : MulAut ↥Bs) :
     obtain ⟨b, rfl⟩ := hD.tau.surjective q'
     have hfix : r b = b := by
       have h1 : (MulAut.congr hD.tau r) (hD.tau b) = hD.tau b := hq'fix
-      rw [congr_apply_tau] at h1
+      rw [CFSG.mulAut_congr_apply_apply] at h1
       exact hD.tau.injective h1
     refine mem_img.2 ⟨⟨(b : G), hD.BsN b.2⟩, ?_, rfl⟩
     exact Subgroup.mem_map.2 ⟨b, hfix, rfl⟩
@@ -34,7 +35,7 @@ theorem Datum.hyperplane_img (hD : Datum p N f L Bs Z) (r : MulAut ↥Bs) :
     have hbfix' : r b = b := hbfix
     refine Subgroup.mem_map.2 ⟨hD.tau b, ?_, ?_⟩
     · show (MulAut.congr hD.tau r) (hD.tau b) = hD.tau b
-      rw [congr_apply_tau, hbfix']
+      rw [CFSG.mulAut_congr_apply_apply, hbfix']
     · change ((hD.tau b : ↥(img N f Bs)) : Q) = f u
       rw [hD.tau_apply]
       have hub : u = ⟨(b : G), hD.BsN b.2⟩ := Subtype.ext hbu.symm

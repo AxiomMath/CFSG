@@ -47,7 +47,7 @@ theorem uframe_data_twE6
           Tag.E6.rank := by
   classical
   have : CharP K 2 :=
-    charP_two_of_finite_field_card_two_pow (f := f * 2) (by rw [hK, pow_mul])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f * 2) (by rw [hK, pow_mul])
   obtain ⟨S, hq, ⟨fr⟩⟩ :=
     exists_uframe_twE6 hf hp hp2 hK σ hσ θ hBN hin hfaith hBel hDB hDcard
   obtain ⟨S₁, hq₁, fr₁, hBT⟩ :=
@@ -98,7 +98,7 @@ theorem uframe_data_twE6
       exact image_ne_of_two_le_componentOrbitLength h2 hj
     intro γ hγ δ hδ
     rw [hj] at hδ
-    refine ⟨iform_eq_zero_of_mem_componentRoots' hij hγ hδ, ?_⟩
+    refine ⟨LieType.Chevalley.iform_eq_zero_of_ne_class hij hγ hδ, ?_⟩
     obtain ⟨hγk, hγi⟩ := hγ
     obtain ⟨hδk, hδi⟩ := hδ
     have := not_isRoot_of_mk_ne (χ := famCharHom a) (α := ⟨γ, hγk⟩) (β := ⟨δ, hδk⟩)

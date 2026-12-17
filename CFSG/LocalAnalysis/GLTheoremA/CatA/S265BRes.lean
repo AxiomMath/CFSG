@@ -76,12 +76,6 @@ private theorem low_of_tyUnTwo {G : Type} [Group G] {n : ℕ} (hn5 : 5 ≤ n) (h
     | _ => exact hi.elim
   | _ => exact hi.elim
 
-private theorem card_eq_three_pow {Ω : Type} [Group Ω] [Finite Ω] {B : Subgroup Ω}
-    (hB : IsElemAbelian 3 B) : ∃ k, Nat.card B = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP : IsPGroup 3 B := fun g => ⟨1, Subtype.ext (by simpa using hB.2 g g.2)⟩
-  exact IsPGroup.iff_card.1 hP
-
 private theorem res_arith {n k : ℕ} (hn5 : 5 ≤ n) (hn9 : n ≤ 9)
     (h1 : 3 ^ n ≤ 3 * 3 ^ k) (h2 : ¬ 3 ∣ n → 3 ^ n ≤ 3 ^ k) (h6 : 3 ^ k < 3 ^ 6) :
     n ≤ 6 ∧ k = 5 := by
@@ -101,7 +95,7 @@ theorem quFamBHigh_of_parts (h2 : QUBRank) (h3 : QUBBig) (hR : QUBRes) : QUFamBH
   obtain ⟨⟨hr1, hr2⟩, E, hE, hE6⟩ := h2 Ω S B T x b n hN hn5 hn9 hn
   by_cases hB6 : 3 ^ 6 ≤ Nat.card B
   · exact h3 Ω S B T x b n hN hn5 hn9 hn hr1 hB6
-  obtain ⟨k, hk⟩ := card_eq_three_pow hN.cfg.elem
+  obtain ⟨k, hk⟩ := RankThree.PartTwo.Sec4.card_eq_pow_of_isElemAbelian_three hN.cfg.elem
   rw [hk] at hr1 hr2 hB6
   obtain ⟨hn6, rfl⟩ := res_arith hn5 hn9 hr1 hr2 (Nat.lt_of_not_le hB6)
   refine hR Ω S B T x b hN (low_of_tyUnTwo hn5 hn6 hn) hk ?_
@@ -116,7 +110,7 @@ theorem qsFamBHigh_of_parts (h2 : QSBRank) (h3 : QSBBig) (hR : QSBRes) : QSFamBH
   obtain ⟨⟨hr1, hr2⟩, E, hE, hE6⟩ := h2 Ω S B T x D K n hN hn5 hn9 hn
   by_cases hB6 : 3 ^ 6 ≤ Nat.card B
   · exact h3 Ω S B T x D K n hN hn5 hn9 hn hr1 hB6
-  obtain ⟨k, hk⟩ := card_eq_three_pow hN.cfg.elem
+  obtain ⟨k, hk⟩ := RankThree.PartTwo.Sec4.card_eq_pow_of_isElemAbelian_three hN.cfg.elem
   rw [hk] at hr1 hr2 hB6
   obtain ⟨hn6, rfl⟩ := res_arith hn5 hn9 hr1 hr2 (Nat.lt_of_not_le hB6)
   refine hR Ω S B T x D K hN (low_of_tyUnTwo hn5 hn6 hn) hk ?_

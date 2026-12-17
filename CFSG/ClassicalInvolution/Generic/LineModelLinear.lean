@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Generic.LineModel
 public import CFSG.ClassicalInvolution.WeakCT.TorusAgree
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.WeakCT.Torus
 
 public section
 
@@ -71,7 +73,7 @@ theorem coe_flipSL (A : SL(2, F)) :
     ((flipSL A : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![A 0 0, -A 0 1; -A 1 0, A 1 1] := rfl
 
 theorem flipSL_flipSL (A : SL(2, F)) : flipSL (flipSL A) = A := by
-  apply sl_ext
+  apply sl_eq
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_flipSL]
 
@@ -96,18 +98,9 @@ theorem conjSub_om12_B23 : conjSub (om12 : SL(3, F)) (B23 F) = conjSub om23 (B12
     rw [flipSL_flipSL] at this
     exact this
 
-theorem rotSL_mul_torusHom_mul_inv (s : Fˣ) :
-    (rotSL : SL(2, F)) * torusHom F s * rotSL⁻¹ = torusHom F s⁻¹ := by
-  apply sl_ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_rotSL_inv,
-    coe_torusHom, coe_torusHom, coe_rotSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Phan.rotMatInv, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem rotSL_inv_mul_torusHom_mul (s : Fˣ) :
     (rotSL : SL(2, F))⁻¹ * torusHom F s * rotSL = torusHom F s⁻¹ := by
-  apply sl_ext
+  apply sl_eq
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_rotSL_inv,
     coe_torusHom, coe_torusHom, coe_rotSL]
   ext i j
@@ -117,7 +110,7 @@ theorem rotSL_inv_mul_torusHom_mul (s : Fˣ) :
 theorem om12_conj_D12 {d : SL(3, F)} (hd : d ∈ D12 F) : (om12 : SL(3, F)) * d * om12⁻¹ ∈ D12 F := by
   obtain ⟨u, rfl⟩ := mem_D12_iff.mp hd
   refine mem_D12_iff.mpr ⟨u⁻¹, ?_⟩
-  rw [om12, ← map_inv, ← map_mul, ← map_mul, rotSL_mul_torusHom_mul_inv]
+  rw [om12, ← map_inv, ← map_mul, ← map_mul, WeakCT.rotSL_mul_torusHom_mul_inv]
 
 theorem om12_inv_conj_D12 {d : SL(3, F)} (hd : d ∈ D12 F) :
     (om12 : SL(3, F))⁻¹ * d * om12 ∈ D12 F := by
@@ -128,7 +121,7 @@ theorem om12_inv_conj_D12 {d : SL(3, F)} (hd : d ∈ D12 F) :
 theorem om23_conj_D23 {d : SL(3, F)} (hd : d ∈ D23 F) : (om23 : SL(3, F)) * d * om23⁻¹ ∈ D23 F := by
   obtain ⟨u, rfl⟩ := mem_D23_iff.mp hd
   refine mem_D23_iff.mpr ⟨u⁻¹, ?_⟩
-  rw [om23, ← map_inv, ← map_mul, ← map_mul, rotSL_mul_torusHom_mul_inv]
+  rw [om23, ← map_inv, ← map_mul, ← map_mul, WeakCT.rotSL_mul_torusHom_mul_inv]
 
 theorem om23_inv_conj_D23 {d : SL(3, F)} (hd : d ∈ D23 F) :
     (om23 : SL(3, F))⁻¹ * d * om23 ∈ D23 F := by
@@ -214,15 +207,8 @@ theorem mem_diagTorus2_of_diagConj2_eq {a b : Fˣ} (hab : a ≠ b) {A : SL(2, F)
   exact mem_diagTorus2_of_offDiag A ((mul_eq_zero.mp e01).resolve_left hne)
     ((mul_eq_zero.mp e10).resolve_left hne')
 
-theorem diagConj2_torusHom (a b s : Fˣ) : diagConj2 a b (torusHom F s) = torusHom F s := by
-  apply sl_ext
-  rw [coe_diagConj2, coe_torusHom]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.diagonal_apply] <;> field_simp
-
 theorem diagConj2_self (a : Fˣ) (A : SL(2, F)) : diagConj2 a a A = A := by
-  apply sl_ext
+  apply sl_eq
   rw [coe_diagConj2]
   ext i j
   fin_cases i <;> fin_cases j <;>

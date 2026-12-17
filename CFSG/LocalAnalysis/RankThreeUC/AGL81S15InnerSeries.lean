@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerFaith
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15CountBound
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -84,9 +86,9 @@ theorem card_mul_le_of_codim {K Z : Type*} [Group K] [AddCommGroup Z] [Module (Z
     (h : 2 ^ (finrank (ZMod 2) Z - finrank (ZMod 2) ↥(fixSub κ A)) * n ≤ m) :
     Nat.card Z * n ≤ m * Nat.card ↥(fixSub κ A) := by
   have hfin : finrank (ZMod 2) ↥(fixSub κ A) ≤ finrank (ZMod 2) Z := Submodule.finrank_le _
-  have hZ : Nat.card Z = 2 ^ finrank (ZMod 2) Z := card_eq_two_pow_finrank'
+  have hZ : Nat.card Z = 2 ^ finrank (ZMod 2) Z := QuasithinUnique.ONan.natCard_space
   have hF : Nat.card ↥(fixSub κ A) = 2 ^ finrank (ZMod 2) ↥(fixSub κ A) :=
-    card_eq_two_pow_finrank _
+    Quasithin.H13.L14323.card_submodule _
   have h4 : Nat.card Z =
       2 ^ (finrank (ZMod 2) Z - finrank (ZMod 2) ↥(fixSub κ A)) * Nat.card ↥(fixSub κ A) := by
     rw [hZ, hF, ← pow_add]

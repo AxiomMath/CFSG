@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveL84d
 public import CFSG.GH74.GLS.LU.Local.FiveL84a
 public import CFSG.GH74.GLS.LU.Local.FiveL84c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -123,7 +126,7 @@ theorem Cfg3.five84w_of (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v₀ :
     have hnormt : ∀ l ∈ zpowers t, ∀ e ∈ XX t X₁ ⊔ H, l * e * l⁻¹ ∈ XX t X₁ ⊔ H := by
       intro l hl e he
       have hcj : cjL t (XX t X₁ ⊔ H) = XX t X₁ ⊔ H := by rw [cjL_sup, c.t_XX, c.b66.t_normH]
-      rcases mem_zpowers_of_sq_eq_one c.hs.t_sq hl with hl1 | hl1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.hs.t_sq hl with hl1 | hl1
       · rw [hl1]; simpa using he
       · rw [hl1]
         have := mem_cjL_self (g := t) he

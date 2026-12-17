@@ -16,6 +16,14 @@ import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec13.Item13Prod
 public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsRoute
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -104,7 +112,7 @@ theorem commutator_mem_pCoreOf {L Y R B : Subgroup G} (hLs : IsSimpleGroup ↥L)
   have hBN : B ≤ Subgroup.normalizer (N : Set G) := (hBL.trans hLY).trans hYN
   have hBL' : B ≤ Subgroup.normalizer (L : Set G) := hBL.trans Subgroup.le_normalizer
   have hBP : B ≤ Subgroup.normalizer ((((R ⊓ Y) ⊔ N) ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (Sec14.le_normalizer_sup (Late.le_normalizer_inf hBR hBY) hBN) hBL'
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hBR hBY) hBN) hBL'
   have hP₀ : ((R ⊓ Y) ⊔ N) ⊓ L = ⊥ := eq_bot_of_le_of_normalized hLs hn hn3 hiso hBL hB hB9
     inf_le_right (hP2.to_le inf_le_left) hBP
   have hlP : l ∈ ((R ⊓ Y) ⊔ N) ⊓ L := by
@@ -115,12 +123,6 @@ theorem commutator_mem_pCoreOf {L Y R B : Subgroup G} (hLs : IsSimpleGroup ↥L)
   rw [hP₀, Subgroup.mem_bot] at hlP
   rw [← hlm', hlP, one_mul]
   exact hm
-
-omit [Finite G] in
-theorem mul_conj_eq {Q : Type*} [Group Q] (σ : MulAut Q) (q : Q) :
-    σ * MulAut.conj q = MulAut.conj (σ q) * σ := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 omit [Finite G] in
 theorem actQuotPCore_eq_one_of_le_centralizer {L Y : Subgroup G} (hLY : L ≤ Y)
@@ -137,7 +139,7 @@ theorem actQuotPCore_eq_one_of_le_centralizer {L Y : Subgroup G} (hLY : L ≤ Y)
   | H y =>
     obtain ⟨y, hy⟩ := y
     rw [MulAut.one_apply, Steps165.actQuotPCore_mk hxN y hy, QuotientGroup.eq,
-      Step163Alt.mem_pCore_two_iff]
+      Quasithin.szN4_mem_pCore_iff]
     have hyLN : y ∈ ((L ⊔ N : Subgroup G) : Set G) := by
       rw [← hY]
       exact hy
@@ -157,9 +159,9 @@ theorem actQuotPCore_eq_one_of_le_centralizer {L Y : Subgroup G} (hLY : L ≤ Y)
 theorem le_normalizer_commutator {K R A : Subgroup G}
     (hR : K ≤ Subgroup.normalizer (R : Set G)) (hA : K ≤ Subgroup.normalizer (A : Set G)) :
     K ≤ Subgroup.normalizer ((⁅R, A⁆ : Subgroup G) : Set G) := fun x hx =>
-  KS163TwoPowProof.mem_normalizer_of_map_le (le_of_eq (by
-    rw [Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hR hx),
-      Late.map_conj_eq_of_mem_normalizer (hA hx)]))
+  mem_normalizer_of_map_le (le_of_eq (by
+    rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hR hx),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hA hx)]))
 
 theorem goodR163_inf_centralizer {A L Y R : Subgroup G} {c : G} (h : Sec15R G A c L)
     (hO : CFSG.Open.pCoreOf 2 L = ⊥) (hLY : L ≤ Y) (hRQ : R ∈ scriptQPi A (lB A) ⊤ (piOf 2))
@@ -188,7 +190,7 @@ theorem goodR163_inf_centralizer {A L Y R : Subgroup G} {c : G} (h : Sec15R G A 
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y
   have hLN : L ⊓ N ≤ CFSG.Open.pCoreOf 2 L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hLY.trans hYN))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hLY.trans hYN))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y).to_le inf_le_right)
   have hPC : N ⊓ R ≤ R ⊓ Subgroup.centralizer (L : Set G) := by
     intro p hp
@@ -209,10 +211,10 @@ theorem goodR163_inf_centralizer {A L Y R : Subgroup G} {c : G} (h : Sec15R G A 
   set R' := R ⊓ Subgroup.centralizer (L : Set G) with hR'
   have hR'1 : R' ≠ ⊥ := fun h0 => hRY (le_bot_iff.mp (h0 ▸ hPC))
   have hAR' : A ≤ Subgroup.normalizer (R' : Set G) :=
-    Late.le_normalizer_inf hAR
-      (h.toSec13Data.le_normalizer.trans (Proof169.normalizer_le_normalizer_centralizer L))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAR
+      (h.toSec13Data.le_normalizer.trans (normalizer_le_normalizer_CE L))
   have hXR' : xA A ≤ Subgroup.normalizer (R' : Set G) :=
-    Late.le_normalizer_inf hXR (hXL.trans (Proof169.normalizer_le_normalizer_centralizer L))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXR (hXL.trans (normalizer_le_normalizer_CE L))
   have hR'2 : IsPGroup 2 R' := hR2.to_le inf_le_left
   have hLR' : L ≤ Subgroup.centralizer (R' : Set G) := Subgroup.le_centralizer_iff.mp inf_le_right
   have hR'O : R' ≤ CFSG.Open.pCoreOf 2 (R' ⊔ L) :=
@@ -251,7 +253,7 @@ theorem goodR163_commutator {A L Y R : Subgroup G} {c : G} (h : Sec15R G A c L)
         (((⟨b, hLY (Subgroup.mem_inf.mp hb).2⟩ : ↥Y)) : ↥Y ⧸ CFSG.pCore 2 ↥Y) := by
     intro r hr b hb
     rw [hφ, Steps165.actQuotPCore_mk (hRY hr) b (hLY (Subgroup.mem_inf.mp hb).2),
-      QuotientGroup.eq, Step163Alt.mem_pCore_two_iff]
+      QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff]
     have hbi : b⁻¹ ∈ A ⊓ L := inv_mem hb
     have hc := commutator_mem_pCoreOf hLs hn hn3 hiso hLY hY inf_le_right hBel h9 hR2 hRY
       (inf_le_left.trans hAR) hr hbi
@@ -277,7 +279,7 @@ theorem goodR163_commutator {A L Y R : Subgroup G} {c : G} (h : Sec15R G A c L)
       have hmem : (⟨b, hYA hbA⟩ : ↥(Subgroup.normalizer (Y : Set G))) ∈
           (Subgroup.centralizer ({φ ⟨r, hRY hr⟩} : Set (MulAut _))).comap φ := by
         rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hφ,
-          Steps165.actQuotPCore_of_mem (hLY hbL) (hYA hbA), ← hφ, mul_conj_eq, hfix r hr b hb]
+          Steps165.actQuotPCore_of_mem (hLY hbL) (hYA hbA), ← hφ, aut_mul_conj, hfix r hr b hb]
       exact Subgroup.mem_map_of_mem _ hmem
     have hAZ : A ≤ Z := by
       rw [hAeq]
@@ -313,11 +315,11 @@ theorem facts_of_prod {A L : Subgroup G} {c : G} (h : Sec15R G A c L) {n : ℕ} 
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt h.toSec13Data.mem_thetaComponentsAt).1
   obtain ⟨-, h2⟩ := Sec19.Step1914TriProof.isSimpleGroup_of_isoLThreePi hn hiso
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
-    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hn hiso
+    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hiso
     have hq2 : 2 < 2 ^ n := by
       have : 2 ≤ 2 ^ n := Nat.le_self_pow (by omega) 2
       omega
-    exact Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h.toSec13Data hZ
   have h9 : Nat.card (A ⊓ L : Subgroup G) = 9 :=
     Sec13.card_inf_eq_nine h.toSec13Data (Sec13.isPerfect_lBar h.toSec13Data) hprod.some

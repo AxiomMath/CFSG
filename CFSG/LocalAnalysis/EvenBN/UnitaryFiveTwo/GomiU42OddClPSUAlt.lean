@@ -38,7 +38,7 @@ theorem u42_alt_abstract {p f : ℕ} {E : Type} [Field E] (h : UnitaryFieldData 
   have hp2 : p ≠ 2 := by
     rintro rfl
     exact absurd hp (by decide)
-  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : E) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨-, ⟨b, hb⟩, ⟨t, ht⟩, hall⟩ := odd_unitary_conjugate_semilinear_involution_descent h hp
     (by omega : 1 ≤ finrank E V) hH hnd τ₀ hτ₀ hτ₀H (-1 : Eˣ) (by simpa using hμ)
   obtain ⟨hττ, hfinW, -, -, hB2⟩ := hall b t hb ht
@@ -112,7 +112,7 @@ theorem u42_alt_abstract {p f : ℕ} {E : Type} [Field E] (h : UnitaryFieldData 
     have hmat : LinearMap.toMatrix bV bV gl =
         Matrix.diagonal (fun j => (b : E) * u42Sgn E j) := by
       ext i j
-      rw [LinearMap.toMatrix_apply, hgl, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+      rw [LinearMap.toMatrix_apply, hgl, map_smul, Module.Basis.repr_self, _root_.smul_apply,
         Matrix.diagonal_apply]
       by_cases hij : i = j
       · subst hij
@@ -166,7 +166,7 @@ theorem u42_alt_element {K : Type} [Field K] (h : UnitaryFieldData 3 1 K)
   · have h1 : ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = (b : K) ^ 4 := by
       rw [← hdet, ← hg]
       change _ = LinearMap.det (Matrix.toLin' ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K))
-      rw [LinearMap.det_toLin']
+      rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
     rw [h1, ← hbN, h.norm_eq_pow]
     norm_num
   · rw [UnitaryFieldData.norm, Units.val_mk0, map_div₀, h.bar_bar]
@@ -177,14 +177,14 @@ theorem u42_alt_element {K : Type} [Field K] (h : UnitaryFieldData 3 1 K)
         G.map h.bar *ᵥ fun i => h.bar (v i) := fun v => by
       funext i
       exact RingHom.map_mulVec h.bar G v i
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun w => ?_
     have h1 := hcompat (fun i => h.bar (w i))
     rw [hGv, hGv, semilinearMatrixMap_apply, semilinearMatrixMap_apply, hbarv] at h1
     have hww : (fun i => h.bar ((fun i => h.bar (w i)) i)) = w :=
       funext fun i => h.bar_bar (w i)
     rw [hww, mulVec_mulVec, mulVec_mulVec] at h1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mk0, smul_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mk0, smul_mulVec]
     exact h1
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

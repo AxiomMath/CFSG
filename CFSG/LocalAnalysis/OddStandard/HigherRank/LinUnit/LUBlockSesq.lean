@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUUnit
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUBlockElem
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUBlockFactor
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -78,10 +79,10 @@ theorem sesqCentralizer_block {p f : ℕ} {E : Type} [Field E]
     · exfalso
       have := CatalogueBGeneralLinear.generalLinear_small_solvable
         (finrank E (eigenPlus l (unitaryOp A))) E (Or.inl (by omega))
-      exact OddInner.not_isComponent_of_isSolvable N hN'
+      exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable N hN'
     · have h9 : 9 ≤ p ^ (2 * f) := by
         rw [pow_mul']
-        exact Nat.pow_le_pow_left (OddInner.three_le_pow h.prime hp h.one_le) 2
+        exact Nat.pow_le_pow_left (three_le_prime_pow h.prime hp h.one_le) 2
       exact centralModel_GL_component_two_le h.prime hp (by have := h.one_le; omega) h.card h2'
         (Or.inr (by rw [h.card]; omega)) hN'
 

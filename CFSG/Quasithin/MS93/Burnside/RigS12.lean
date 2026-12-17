@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.Burnside.RigAbs
 public import CFSG.Quasithin.MS93.S45Q4PD
 public import CFSG.Quasithin.MS93.S45X0
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.MS93.S4A432F
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -50,7 +53,7 @@ theorem burnsideRig_commutator_le_of_le_sup {𝔾 : Type} [Group 𝔾] {A X Qa Q
     ⁅A, Tb⁆ ≤ X := by
   rw [Subgroup.commutator_comm]
   refine (Subgroup.commutator_mono hT le_rfl).trans ?_
-  refine commutator_sup_left_le hQa hQg ?_ ?_
+  refine CFSG.commutator_sup_le_of hQa hQg ?_ ?_
   · rw [Subgroup.commutator_comm]; exact ha
   · rw [Subgroup.commutator_comm]; exact hg
 
@@ -98,12 +101,12 @@ theorem burnsideRig_card_vhat_inf_le (c : Ctx M T L φ) (hZV : c.HZV)
   have hS2 : 2 ≤ Module.finrank F ↥(commN (natImage ψ (Qv (puAmalgam h.le) (p (x + 6 + 1))))) := by
     have hfc := c.fixN_eq_commN_qv hψ hα hαβ
     rw [← hfc.1, hfc.2]
-  have hScard : Nat.card S ≤ Nat.card F := S45U.card_dualFix_le' hS2 S fun y hy => hy
+  have hScard : Nat.card S ≤ Nat.card F := S4A.X441.card_dual_fix_le hS2 S fun y hy => hy
   have hSI : ∀ v ∈ I, Nn.coord v ∈ S := by
     intro v hv
     exact S45U.dualFix_of_comm Nn hTs (Subgroup.mem_inf.mp hv).1
       (fun t ht => hIT (Subgroup.commutator_mem_commutator hv ht))
-  have : Finite ↥(stab (puAmalgam h.le) (p (x + 6))) := S4A.finite_stab h hα
+  have : Finite ↥(stab (puAmalgam h.le) (p (x + 6))) := S310.finite_stab_of_isMVtx h hα
   have : Finite ↥(ZM (puAmalgam h.le) (p (x + 6))) :=
     Finite.of_injective _ (Subgroup.inclusion_injective
       ((zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ _)))
@@ -132,11 +135,11 @@ theorem burnsideRig_le_card_vhat_sup (c : Ctx M T L φ) (hZV : c.HZV)
     (c.vhat_le_vv hγ).trans ((vi_le_qv _ (by rw [tdist_comm, hd2, c.b8]; omega)).trans
       (qv_le_stab _ _))
   have hKVα : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Vα : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hprod := burnsideRig_card_sup_mul_card_inf (hVγs.trans hKVα)
   obtain ⟨ψγ, hψγs, hψγ⟩ := exists_natural_Uloc h c.via hγ
   obtain ⟨d, hd⟩ := c.exists_isSum_vhat hγ hψγs hψγ
-  have hcγ := burnsideRig_card_eq_of_natSec (NatSec.ofIsSum hd)
+  have hcγ := S4A.X441.card_eq_of_natSec (NatSec.ofIsSum hd)
   have hZ : Nat.card ↥(ZM (puAmalgam h.le) (p (a + 2))) = Nat.card ↥(ZM (puAmalgam h.le) (p a)) := by
     have h1 := Subgroup.relIndex_mul_card (H := ZH (puAmalgam h.le) (p (a + 1)))
       (K := ZM _ (p a))
@@ -150,7 +153,7 @@ theorem burnsideRig_le_card_vhat_sup (c : Ctx M T L φ) (hZV : c.HZV)
   rw [hcγ, hZ] at hprod
   have hq : 0 < Fintype.card F := Fintype.card_pos
   have hZpos : 0 < Nat.card ↥(ZM (puAmalgam h.le) (p a)) := by
-    have : Finite ↥(stab (puAmalgam h.le) (p a)) := S4A.finite_stab h hα
+    have : Finite ↥(stab (puAmalgam h.le) (p a)) := S310.finite_stab_of_isMVtx h hα
     have : Finite ↥(ZM (puAmalgam h.le) (p a)) :=
       Finite.of_injective _ (Subgroup.inclusion_injective
         ((zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ _)))
@@ -191,7 +194,7 @@ theorem burnsideRig_conj_mem_vhat_sup (c : Ctx M T L φ) (hZV : c.HZV)
   set Wh := whv h (p a) (p (a + 2)) with hWh
   set Tb := Qv (puAmalgam h.le) (p (a + 1)) with hTb
   have hK : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Vα : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hKW : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hWs : Wh ≤ stab (puAmalgam h.le) (p a) :=
@@ -214,7 +217,7 @@ theorem burnsideRig_conj_mem_vhat_sup (c : Ctx M T L φ) (hZV : c.HZV)
     rw [commutatorElement_def, show v * t * v⁻¹ * t⁻¹ = v * (t * v⁻¹ * t⁻¹) by group]
     exact Vα.mul_mem hv ((Subgroup.mem_normalizer_iff.mp (hK (hTs ht)) _).mp (Vα.inv_mem hv))
   have hle : Vγ ⊔ Vα ≤ P := sup_le hVγP hVαP
-  have : Finite ↥(stab (puAmalgam h.le) (p a)) := S4A.finite_stab h hα
+  have : Finite ↥(stab (puAmalgam h.le) (p a)) := S310.finite_stab_of_isMVtx h hα
   have hPW : P ≤ Wh := fun w hw => (mem_commIn.mp hw).1
   have : Finite ↥P := Finite.of_injective _ (Subgroup.inclusion_injective (hPW.trans hWs))
   have hPc := hb P hPW (fun w hw t ht => (mem_commIn.mp hw).2 t ht)
@@ -245,7 +248,7 @@ theorem burnsideRig_indexBound (h14 : MS14AS) (hSQ : SQTKQuot) : burnsideRig_Ind
   have hS2 : 2 ≤ Module.finrank F ↥(commN (natImage ψ (Qv (puAmalgam h.le) (p (a + 1))))) := by
     have hfc := c.fixN_eq_commN_qv hψ hα hαβ
     rw [← hfc.1, hfc.2]
-  have : Finite ↥(stab (puAmalgam h.le) (p a)) := S4A.finite_stab h hα
+  have : Finite ↥(stab (puAmalgam h.le) (p a)) := S310.finite_stab_of_isMVtx h hα
   have : Finite ↥(Vcirc h.le L (p a) ⊔ ZM (puAmalgam h.le) (p a)) :=
     Finite.of_injective _ (Subgroup.inclusion_injective
       (sup_le ((c.vcirc_le_vv _).trans ((c.vv_le_qv' hα).trans (qv_le_stab _ _)))

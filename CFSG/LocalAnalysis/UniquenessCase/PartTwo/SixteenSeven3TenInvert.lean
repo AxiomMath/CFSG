@@ -106,7 +106,7 @@ theorem s16c167_card_ge_of_inverted_aux {W : Type} [CommGroup W] [Finite W]
       rw [show t₀ ^ l * t₀ ^ k * (t₀ ^ l)⁻¹ = t₀ ^ k by group]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers t₀) k
     have hτU : t₀ ∈ stabSub (commSub (E ⊓ fixV B) (Subgroup.zpowers t₀)) := by
-      refine s16c167_mem_stabSub_of_forward (fun u hu => ?_) (fun u hu => ?_)
+      refine RankThreeUC.mem_stabSub_of_inv (fun u hu => ?_) (fun u hu => ?_)
       · exact s16c167_commSub_stable (hCT t₀ ht₀)
           (fun x hx => hnorm x hx t₀ (Subgroup.mem_zpowers t₀)) hu
       · exact s16c167_commSub_stable (hCT t₀⁻¹ (T.inv_mem ht₀))
@@ -119,7 +119,7 @@ theorem s16c167_card_ge_of_inverted_aux {W : Type} [CommGroup W] [Finite W]
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
         rw [← conj_zpow, hinv t₀ ht₀]
         exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers t₀)) k
-      refine s16c167_mem_stabSub_of_forward hf (fun u hu => ?_)
+      refine RankThreeUC.mem_stabSub_of_inv hf (fun u hu => ?_)
       rw [hzinv]
       exact hf u hu
     have hU1 : commSub (E ⊓ fixV B) (Subgroup.zpowers t₀) ≠ ⊥ := by
@@ -173,7 +173,7 @@ theorem s16c167_no_inversion {W : Type} [CommGroup W] [Finite W] (hsq : ∀ w : 
     rw [← map_mul, ← map_mul] at h
     exact congrArg Subtype.val (e.injective h)
   have hTcard : Nat.card T = 7 ^ 3 := by
-    rw [s16c167_card_isElemAbelianOfRank hT]
+    rw [s1614e3_card_ieor hT]
   have h := s16c167_card_ge_of_inverted (n := 3) hsq hT7 hTc hTcard hz hinv
   have h2 : (2 : ℕ) ^ 12 < 2 ^ (6 * 3) := by norm_num
   omega

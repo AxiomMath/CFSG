@@ -174,7 +174,7 @@ theorem a6c_e8LayerFact_of_facts (hF : A6CKFacts) : Asc82E8LayerFact := by
         intro w hw
         obtain ⟨c, hcL, rfl⟩ := hE₀mem w hw
         have hcr : (c : G) * r = r * (c : G) :=
-          Subgroup.mem_centralizer_singleton_iff.mp (a6c_layerCent_le Y r hcL).2
+          Subgroup.mem_centralizer_singleton_iff.mp (t5_layerCent_le_inf Y r hcL).2
         exact ff6m_phi_conj hQ h2 e (hind r') c c (mul_inv_eq_iff_eq_mul.mpr hcr.symm).symm
       have hE₀big : 6048 < Nat.card ↥E₀ := by rw [hE₀card]; norm_num
       have key : ψ s' = 1 ∨ ψ s' = ψ r' := by

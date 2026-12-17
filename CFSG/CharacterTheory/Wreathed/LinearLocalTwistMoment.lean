@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.UniqueLocalBlockOrderFormula
 public import CFSG.CharacterTheory.Semidihedral.Principal.LinearTwistBlocks
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Fusion
+public import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -279,18 +280,12 @@ theorem centralizer_involution_block_moment_formula
   simp only [mul_one, hcentralizer] at hformula
   convert hformula using 1 <;> simp only [pow_three, pow_two, mul_assoc, centralizerSelf]
 
-theorem exists_principalCharacterLabel (basis : FiniteIrreducibleCharacterBasis A) :
-    ∃ θ : basis.index, (basis.representation θ).character = 1 := by
-  obtain ⟨θ, hθ⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basis
-    (principalFiniteComplexRepresentation A) (principalFiniteComplexRepresentation_isIrreducible A)
-  exact ⟨θ, hθ.trans (principalFiniteComplexRepresentation_character A)⟩
-
 @[expose] noncomputable def principalCharacterLabel (basis : FiniteIrreducibleCharacterBasis A) : basis.index :=
-  (exists_principalCharacterLabel basis).choose
+  (FiveKernel.exists_principal_label basis).choose
 
 theorem principalCharacterLabel_character (basis : FiniteIrreducibleCharacterBasis A) :
     (basis.representation (principalCharacterLabel basis)).character = 1 :=
-  (exists_principalCharacterLabel basis).choose_spec
+  (FiveKernel.exists_principal_label basis).choose_spec
 
 noncomputable abbrev principalCoefficientBlock (basis : FiniteIrreducibleCharacterBasis A)
     (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsPrime] : Finset basis.index :=
@@ -346,12 +341,6 @@ theorem linearCharacter_class_condition_of_sylow_trivial (x : G) (hxorder : orde
     rwa [hxorder, pow_two] at h
   exact classInter_mul_self _ hx t (Finset.mem_filter.mpr ⟨Finset.mem_univ _, htx⟩)
 
-omit [Fintype A] in
-theorem involution_zpowers_isPGroup (x : A) (hxorder : orderOf x = 2) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  apply IsPGroup.of_card (n := 1)
-  rw [Nat.card_zpowers, hxorder, pow_one]
-
 theorem linear_local_twist_preserves_involution_cubic_moment
     (basis : FiniteIrreducibleCharacterBasis G)
     (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal]
@@ -366,25 +355,25 @@ theorem linear_local_twist_preserves_involution_cubic_moment
     (htwisted : coefficientBlock basisN (localizedComplexIntegerRing ideal) localBlock =
       linearTwistedBlock basisN lam (principalCoefficientBlock basisN ideal))
     (hbrauerPrincipal : brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-      (involution_zpowers_isPGroup x hxorder)
+      (zpowers_involution_pgroup x hxorder)
       (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
       (Subgroup.centralizer_le_normalizer _) basisN (principalCharacterLabel basisN) =
         centralCharacterResidueHom basis ideal (principalCharacterLabel basis))
     (huniquePrincipal : ∀ θ : basisN.index,
       brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-        (involution_zpowers_isPGroup x hxorder)
+        (zpowers_involution_pgroup x hxorder)
         (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
         (Subgroup.centralizer_le_normalizer _) basisN θ =
           centralCharacterResidueHom basis ideal (principalCharacterLabel basis) →
         θ ∈ principalCoefficientBlock basisN ideal)
     (hbrauer : brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-      (involution_zpowers_isPGroup x hxorder)
+      (zpowers_involution_pgroup x hxorder)
       (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
       (Subgroup.centralizer_le_normalizer _) basisN localBlock =
         centralCharacterResidueHom basis ideal block)
     (hunique : ∀ θ : basisN.index,
       brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-        (involution_zpowers_isPGroup x hxorder)
+        (zpowers_involution_pgroup x hxorder)
         (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
         (Subgroup.centralizer_le_normalizer _) basisN θ =
           centralCharacterResidueHom basis ideal block →
@@ -394,10 +383,10 @@ theorem linear_local_twist_preserves_involution_cubic_moment
       ∑ θ ∈ principalCoefficientBlock basis ideal,
         (basis.representation θ).character x ^ 3 / (basis.representation θ).character 1 := by
   have hformula := centralizer_involution_block_moment_formula basis ideal x hxorder basisN
-    block localBlock (involution_zpowers_isPGroup x hxorder) hbrauer hunique
+    block localBlock (zpowers_involution_pgroup x hxorder) hbrauer hunique
   have hprincipal := centralizer_involution_block_moment_formula basis ideal x hxorder basisN
     (principalCharacterLabel basis) (principalCharacterLabel basisN)
-    (involution_zpowers_isPGroup x hxorder) hbrauerPrincipal huniquePrincipal
+    (zpowers_involution_pgroup x hxorder) hbrauerPrincipal huniquePrincipal
   rw [htwisted] at hformula
   change (Nat.card G : ℂ) * _ = (Nat.card _ : ℂ) ^ 3 *
     ∑ θ ∈ (principalCoefficientBlock basisN ideal).image (linearTwistLabelEquiv basisN lam),
@@ -424,25 +413,25 @@ theorem linear_local_twist_preserves_involution_cubic_moment_of_sylow_trivial
     (htwisted : coefficientBlock basisN (localizedComplexIntegerRing ideal) localBlock =
       linearTwistedBlock basisN lam (principalCoefficientBlock basisN ideal))
     (hbrauerPrincipal : brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-      (involution_zpowers_isPGroup x hxorder)
+      (zpowers_involution_pgroup x hxorder)
       (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
       (Subgroup.centralizer_le_normalizer _) basisN (principalCharacterLabel basisN) =
         centralCharacterResidueHom basis ideal (principalCharacterLabel basis))
     (huniquePrincipal : ∀ θ : basisN.index,
       brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-        (involution_zpowers_isPGroup x hxorder)
+        (zpowers_involution_pgroup x hxorder)
         (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
         (Subgroup.centralizer_le_normalizer _) basisN θ =
           centralCharacterResidueHom basis ideal (principalCharacterLabel basis) →
         θ ∈ principalCoefficientBlock basisN ideal)
     (hbrauer : brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-      (involution_zpowers_isPGroup x hxorder)
+      (zpowers_involution_pgroup x hxorder)
       (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
       (Subgroup.centralizer_le_normalizer _) basisN localBlock =
         centralCharacterResidueHom basis ideal block)
     (hunique : ∀ θ : basisN.index,
       brauerNormalizerCharacterResidueHom ideal 2 (Subgroup.zpowers x)
-        (involution_zpowers_isPGroup x hxorder)
+        (zpowers_involution_pgroup x hxorder)
         (Subgroup.centralizer (Subgroup.zpowers x : Set G)) le_rfl
         (Subgroup.centralizer_le_normalizer _) basisN θ =
           centralCharacterResidueHom basis ideal block →

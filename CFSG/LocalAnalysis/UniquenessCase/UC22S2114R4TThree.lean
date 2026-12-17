@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214d
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSL
 public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -94,7 +95,7 @@ theorem s21_14R4T_holds (D : Data G) (Ch : Choice2011 G) : S21_14R4T D Ch := by
     simpa [CFSG.RankThree.OuterOrder.determinantParameter] using
       fun h : r ∣ 2 => hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 h)
   obtain ⟨U, hU, y, hy, hy1, hyr⟩ := uc22s2114_exists_of_borel hL
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) (hBL hb) hbT hbr' hb1
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) (hBL hb) hbT hbr' hb1
     fun _ hα => uc22p2214_out_mem_of_card_dvd hout hr h2 hα
   have h1 := uc22s2114r4t_dvd_of_mem_normalizer hmod hU hy hy1 hr hr2 hyr
   norm_num at h1

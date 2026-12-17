@@ -46,14 +46,14 @@ theorem lambda_facts {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {g k : 𝔘}
   have hlam : 𝔄 (geo 𝔛 α' α 5) (k • g • α') := by
     have := (adj_smul _ k _ _).mpr hμ3
     rwa [hk3] at this
-  have hlamM : IsMVtx 𝔛 (k • g • α') := (isMVtx_smul _ k _).mpr hμM
+  have hlamM : IsMVtx 𝔛 (k • g • α') := (PU.isMVtx_smul _ k _).mpr hμM
   have hkη : k • geo 𝔛 α' α 4 = geo 𝔛 α' α 4 := (mem_stab _).mp hk
   have hUZ : Uloc h.le L (k • g • α') ⊓ ZM 𝔛 (geo 𝔛 α' α 6) ≤ stabCenter 𝔛 (geo 𝔛 α' α 6) := by
     by_contra hn
     have hZeq := c.concl434 _ _ _ hζH hlam h56 hn
     apply c.not_mem_nablaSet_mu hs hg hg1
     have hdη : (puAmalgam h.le).treeGraph.dist (geo 𝔛 α' α 4) (k • g • α') = 2 := by
-      rw [← hkη, dist_smul, c.dist_four_mu hs hg hg1]
+      rw [← hkη, PU.dist_smul, c.dist_four_mu hs hg hg1]
     have hlamη : k • g • α' ∈ nablaSet h.le L (geo 𝔛 α' α 4) := by
       refine ⟨hdη, ?_⟩
       rw [zv_of_isMVtx _ hlamM, hZeq, ← zv_of_isMVtx _ hθM]
@@ -165,7 +165,7 @@ theorem false_of_star {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : False := by
   have hρ7 : 𝔄 (geo 𝔛 α' α 7) (k' • k • g • α') := by
     have := (adj_smul _ k' _ _).mpr hlam
     rwa [hk5] at this
-  have hρM : IsMVtx 𝔛 (k' • k • g • α') := (isMVtx_smul _ k' _).mpr hlamM
+  have hρM : IsMVtx 𝔛 (k' • k • g • α') := (PU.isMVtx_smul _ k' _).mpr hlamM
   have hdθ : (puAmalgam h.le).treeGraph.dist (geo 𝔛 α' α 6) (k • g • α') = 2 :=
     dist_eq_two_of_adj_adj _ hθ5 hlam hne.symm
   have hZlam : ZM 𝔛 (k • g • α') ≤ ZM 𝔛 (k' • k • g • α') ⊔ ZM 𝔛 (geo 𝔛 α' α 6) :=

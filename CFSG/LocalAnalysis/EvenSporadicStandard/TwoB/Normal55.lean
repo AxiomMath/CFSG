@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Level55
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,26 +44,6 @@ theorem isTwoConstrained_centralizer_map (e : G ≃* G) {z : G}
 theorem centPair_le_normPair (z t : G) : centPair z t ≤ normPair z t :=
   centralizer_le_normalizer _
 
-theorem conj_mem_sup_of_conj_mem {A B S : Subgroup G} {g : G}
-    (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ S) (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ S) :
-    ∀ y ∈ A ⊔ B, g * y * g⁻¹ ∈ S := by
-  intro y hy
-  have hle : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ S := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact hA a ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact hB b hb
-  exact hle ⟨y, hy, rfl⟩
-
-theorem conj_mem_zpowers_of_conj_mem {S : Subgroup G} {g b : G} (hb : g * b * g⁻¹ ∈ S) :
-    ∀ y ∈ zpowers b, g * y * g⁻¹ ∈ S := by
-  intro y hy
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  rw [← conj_zpow]
-  exact zpow_mem hb k
-
 theorem mem_or_exists_mul_of_mem_sup_zpowers {R : Subgroup G} {x : G}
     (hxN : x ∈ normalizer (R : Set G)) (hx2 : x ^ 2 ∈ R) {u : G} (hu : u ∈ R ⊔ zpowers x) :
     u ∈ R ∨ ∃ r ∈ R, u = r * x := by
@@ -98,12 +82,12 @@ theorem isPGroup_sup_zpowers_of_sq_mem {R : Subgroup G} (hR : IsPGroup 2 R) {x :
 theorem conj_mem_O2In_sup_zpowers {K : Subgroup G} {x : G}
     (hxK : ∀ k ∈ K, x * k * x⁻¹ * k⁻¹ ∈ O2In K) {k : G} (hk : k ∈ K) :
     ∀ u ∈ O2In K ⊔ zpowers x, k * u * k⁻¹ ∈ O2In K ⊔ zpowers x := by
-  refine conj_mem_sup_of_conj_mem (fun a ha => mem_sup_left ?_)
+  refine conj_mem_sup_of_conj_mem (fun a ha => Subgroup.mem_sup_left ?_)
     (conj_mem_zpowers_of_conj_mem ?_)
   · exact (normal_subgroupOf_O2In K).conj_mem ⟨a, O2In_le K ha⟩ (mem_subgroupOf.2 ha) ⟨k, hk⟩
   · have e : k * x * k⁻¹ = (x * k * x⁻¹ * k⁻¹)⁻¹ * x := by group
     rw [e]
-    exact mul_mem (mem_sup_left (inv_mem (hxK k hk))) (mem_sup_right (mem_zpowers x))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem (hxK k hk))) (Subgroup.mem_sup_right (mem_zpowers x))
 
 section Main
 
@@ -147,7 +131,7 @@ theorem mem_normPair_of_swap {x : G} (hxz : x * z = z * x) (hxt : x * t * x⁻¹
     x ∈ normPair z t := by
   refine Subgroup.mem_normalizer_fintype fun n hn => ?_
   have hxz' : x * z * x⁻¹ = z := by rw [hxz, mul_inv_cancel_right]
-  refine conj_mem_sup_of_conj_mem (A := zpowers z) (B := zpowers t) (S := pair z t)
+  refine conj_mem_sup_of_conj_mem (A := zpowers z) (B := zpowers t) (C := pair z t)
     (conj_mem_zpowers_of_conj_mem ?_) (conj_mem_zpowers_of_conj_mem ?_) n hn
   · rw [hxz']
     exact z_mem_pair z t
@@ -227,7 +211,7 @@ theorem Level55.normal_subgroupOf_O2In_sup_zpowers (d : Level55 G t z)
     ((O2In (centPair z t) ⊔ zpowers x).subgroupOf (normPair z t)).Normal := by
   refine ⟨fun u hu n => ?_⟩
   rw [mem_subgroupOf] at hu ⊢
-  have hxU : x ∈ O2In (centPair z t) ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxU : x ∈ O2In (centPair z t) ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   rcases d.mem_centPair_or_inv_mul_mem h54 hxz hxt n.2 with hn | hn
   · exact conj_mem_O2In_sup_zpowers hxK hn _ hu
   · have e : (n : G) * u * (n : G)⁻¹ = x * ((x⁻¹ * n) * u * (x⁻¹ * n)⁻¹) * x⁻¹ := by group
@@ -262,16 +246,16 @@ theorem Level55.O2In_normPair_le (d : Level55 G t z) (h54 : IsTwoConstrained (ce
       ⟨(n : G), centPair_le_normPair z t n.2⟩ (by rw [mem_subgroupOf]; exact hn.1)
       ⟨(g : G), centPair_le_normPair z t g.2⟩
     exact this
-  have hxU : x ∈ O2In (centPair z t) ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxU : x ∈ O2In (centPair z t) ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hxV : x ∈ O2In (normPair z t) := d.O2In_sup_zpowers_le h54 hxz hxt hxN hxK hx2 hxU
   intro v hv
   rcases d.mem_centPair_or_inv_mul_mem h54 hxz hxt (O2In_le _ hv) with hvK | hxvK
-  · exact mem_sup_left (hVK (mem_inf.2 ⟨hv, hvK⟩))
+  · exact Subgroup.mem_sup_left (hVK (mem_inf.2 ⟨hv, hvK⟩))
   · have h2 : x⁻¹ * v ∈ O2In (centPair z t) :=
       hVK (mem_inf.2 ⟨mul_mem (inv_mem hxV) hv, hxvK⟩)
     have e : v = x * (x⁻¹ * v) := by group
     rw [e]
-    exact mul_mem hxU (mem_sup_left h2)
+    exact mul_mem hxU (Subgroup.mem_sup_left h2)
 
 set_option linter.unusedVariables false in
 theorem Level55.O2In_normPair_eq (d : Level55 G t z) (h54 : IsTwoConstrained (centZ z)) {x : G}

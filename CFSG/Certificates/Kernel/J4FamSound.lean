@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.J4FamBits
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -25,14 +26,6 @@ theorem invsOK_spec {INV : List (List Nat)} (h : invsOK INV = true) :
   rw [List.getD_eq_getElem _ _ hj']
   obtain ⟨hl, hx⟩ := h4 _ (List.getElem_mem hj')
   exact ⟨hl, fun x hx' => by have := hx x hx'; omega⟩
-
-theorem getD_take {α : Type} (l : List α) {n r : Nat} (hr : r < n) (d : α) :
-    (l.take n).getD r d = l.getD r d := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_take, hr, ite_true]
-
-theorem getD_drop {α : Type} (l : List α) (n r : Nat) (d : α) :
-    (l.drop n).getD r d = l.getD (n + r) d := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
 
 theorem getD_chunks {α : Type} : ∀ (f : Nat) (l : List α), l.length ≤ 16 * f → ∀ q,
     (chunks f l).getD q [] = (l.drop (16 * q)).take 16

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs2
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -106,11 +111,6 @@ private theorem kdXi_mul_kdU {ω : K} (h : ω ^ 3 = 1) (s : K) :
     simp [kdX, kdXi, kdU, Matrix.mul_apply, Fin.sum_univ_three] <;>
     first | linear_combination h | linear_combination (ω * s) * h
 
-private theorem kd_conj_cancel {P Q M : Matrix (Fin 3) (Fin 3) K} (h : Q * P = 1) :
-    Q * (P * M * Q) * P = M := by
-  calc Q * (P * M * Q) * P = (Q * P) * M * (Q * P) := by simp only [Matrix.mul_assoc]
-    _ = M := by rw [h, Matrix.one_mul, Matrix.mul_one]
-
 private theorem kd_eq_one_of_sq_eq {ω : K} (h3 : ω ^ 3 = 1) (h : ω ^ 2 = ω) : ω = 1 := by
   linear_combination h3 - (1 + ω) * h
 
@@ -153,36 +153,6 @@ private def kdUgrp : Subgroup (GL (Fin 3) K) where
     exact ⟨-t, Units.inv_eq_of_mul_eq_one_right (by rw [ht, kdU_mul_neg])⟩
 
 end KDMatrices
-
-private theorem kd_exists_cube_root (K : Type) [Field K] [Finite K] (h3 : Nat.card K % 3 = 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have hdvd : 3 ∣ Nat.card Kˣ := by
-    rw [Nat.card_units K]
-    have : 0 < Nat.card K := Nat.card_pos
-    omega
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 hdvd
-  rw [orderOf_eq_prime_iff] at hg
-  refine ⟨(g : K), ?_, fun e => hg.2 (Units.ext e)⟩
-  rw [← Units.val_pow_eq_pow_val, hg.1, Units.val_one]
-
-private theorem kd_two_ne_zero_of_card (K : Type) [Field K] [Finite K] {q : ℕ}
-    (hq : Nat.card K = q ^ 2) (hodd : q % 2 = 1) : (2 : K) ≠ 0 := by
-  intro h2
-  let := Fintype.ofFinite K
-  have hchar : ringChar K = 2 := by
-    have : CharP K 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (by simpa using h2)
-    exact ringChar.eq K 2
-  have hev := FiniteField.even_card_of_char_two hchar
-  rw [← Nat.card_eq_fintype_card, hq] at hev
-  have ho : q ^ 2 % 2 = 1 := Nat.odd_iff.mp (Nat.odd_iff.mpr hodd).pow
-  omega
-
-private theorem kd_isPGroup_two {G : Type*} [Group G] (T : Subgroup G) (h : ∀ g ∈ T, g ^ 2 = 1) :
-    IsPGroup 2 T := by
-  intro g
-  refine ⟨1, ?_⟩
-  show g ^ 2 = 1
-  exact Subtype.ext (by simpa using h g.1 g.2)
 
 private theorem kd_odd_case (K : Type) [Field K] (H : Subgroup (GL (Fin 3) K)) {ω : K}
     (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) (h2 : (2 : K) ≠ 0) (hx : kdXgl h3 ∈ H)
@@ -334,35 +304,6 @@ theorem kd2028_suThree (K : Type) [Field K] [Finite K] (q : ℕ) (hq : Nat.card 
   have hp : kdPgl ∈ StatedSU 3 q K := Subgroup.subset_closure ⟨kdP_det, kdP_unit hodd hq0⟩
   exact kd_odd_case K (StatedSU 3 q K) h3 h1 h2 hx ht hp
 
-private theorem kd_comm_of_sq {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L, z ^ 3 = 1)
-    {g h : L} (hg : g ^ 2 = 1) (hh : h ^ 2 = 1)
-    (hm : (g : L ⧸ Subgroup.center L) * (h : L ⧸ Subgroup.center L) =
-      (h : L ⧸ Subgroup.center L) * (g : L ⧸ Subgroup.center L)) : g * h = h * g := by
-  have hgg : g * g = 1 := by rw [← sq]; exact hg
-  have hg' : g⁻¹ = g := inv_eq_of_mul_eq_one_right hgg
-  have hh' : h⁻¹ = h := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hh)
-  have hcz : g * h * g⁻¹ * h⁻¹ ∈ Subgroup.center L := by
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [hm]
-    group
-  set c := g * h * g⁻¹ * h⁻¹ with hc_def
-  have hcen : ∀ y : L, y * c = c * y := fun y => Subgroup.mem_center_iff.mp hcz y
-  have hc3 : c ^ 3 = 1 := hZ3 c hcz
-  have e1 : g * c * g⁻¹ = c := by rw [hcen g, mul_assoc, mul_inv_cancel, mul_one]
-  have e2 : g * c * g⁻¹ = h * g * h * g := by
-    have : g * c * g⁻¹ = g * g * (h * g⁻¹ * h⁻¹ * g⁻¹) := by rw [hc_def]; group
-    rw [this, hgg, one_mul, hg', hh']
-  have e3 : c⁻¹ = h * g * h * g := by
-    have : c⁻¹ = h * g * h⁻¹ * g⁻¹ := by rw [hc_def]; group
-    rw [this, hg', hh']
-  have hcc : c * c = 1 := mul_eq_one_iff_inv_eq.mpr (by rw [e3, ← e2, e1])
-  have hc1 : c = 1 := by
-    rw [pow_three, hcc, mul_one] at hc3
-    exact hc3
-  calc g * h = c * (h * g) := by rw [hc_def]; group
-    _ = h * g := by rw [hc1, one_mul]
-
 private def kdHatT {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L, z ^ 3 = 1)
     (W : Subgroup (L ⧸ Subgroup.center L)) (hWc : ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' * w) :
     Subgroup L where
@@ -394,7 +335,7 @@ private theorem kd_conj_mem {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.cente
   · rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hxc]
     exact hcW _ hgW
 
-private theorem kd_hat_core {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L, z ^ 3 = 1)
+public theorem kd_hat_core {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L, z ^ 3 = 1)
     (hexp : ∀ x : L, IsPGroup 3 (Subgroup.zpowers x) → x ^ 3 = 1)
     (W : Subgroup (L ⧸ Subgroup.center L)) (hWc : ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' * w)
     (hW2 : ∀ w ∈ W, w ^ 2 = 1) (hWne : W ≠ ⊥) (c : L ⧸ Subgroup.center L) (hc1 : c ≠ 1)
@@ -464,14 +405,6 @@ private theorem kd_perm_comm : ∀ σ τ : Equiv.Perm (Fin 4), Equiv.Perm.sign �
     Equiv.Perm.sign τ = 1 → σ ^ 2 = 1 → τ ^ 2 = 1 → σ * τ = τ * σ := by
   decide
 
-private theorem kd_A4_comm (σ τ : alternatingGroup (Fin 4)) (hσ : σ ^ 2 = 1) (hτ : τ ^ 2 = 1) :
-    σ * τ = τ * σ := by
-  apply Subtype.ext
-  have h := kd_perm_comm (σ : Equiv.Perm (Fin 4)) (τ : Equiv.Perm (Fin 4))
-    (Equiv.Perm.mem_alternatingGroup.mp σ.2) (Equiv.Perm.mem_alternatingGroup.mp τ.2)
-    (by simpa using congrArg Subtype.val hσ) (by simpa using congrArg Subtype.val hτ)
-  simpa using h
-
 private def kdV : Subgroup (alternatingGroup (Fin 4)) where
   carrier := {σ | σ ^ 2 = 1}
   one_mem' := by simp
@@ -479,7 +412,7 @@ private def kdV : Subgroup (alternatingGroup (Fin 4)) where
     intro σ τ hσ hτ
     have hσ' : σ ^ 2 = 1 := hσ
     have hτ' : τ ^ 2 = 1 := hτ
-    have hc : Commute σ τ := kd_A4_comm σ τ hσ' hτ'
+    have hc : Commute σ τ := alternating_four_involutions_comm σ τ hσ' hτ'
     show (σ * τ) ^ 2 = 1
     rw [hc.mul_pow, hσ', hτ', one_mul]
   inv_mem' := by
@@ -522,7 +455,7 @@ theorem kd2028_hat (L : Type) [Group L] [Finite L] (hZ : Nat.card (Subgroup.cent
     simpa using h
   have hWc : ∀ w ∈ kdV.map φ, ∀ w' ∈ kdV.map φ, w * w' = w' * w := by
     rintro _ ⟨v, hv, rfl⟩ _ ⟨v', hv', rfl⟩
-    rw [← map_mul, ← map_mul, kd_A4_comm v v' hv hv']
+    rw [← map_mul, ← map_mul, alternating_four_involutions_comm v v' hv hv']
   have hW2 : ∀ w ∈ kdV.map φ, w ^ 2 = 1 := by
     rintro _ ⟨v, hv, rfl⟩
     have hv' : v ^ 2 = 1 := hv

@@ -19,9 +19,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporPairs
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeSyl
 public import Certificates.Certificate428004
 public import Certificates.Certificate428001
-public import Certificates.Certificate12641
-public import Certificates.Certificate12614
-public import Certificates.Certificate12612
 import CFSG.LocalAnalysis.UniquenessCase.OpenThree.R82Exits
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC6Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeComp
@@ -133,74 +130,31 @@ public import Certificates.Certificate840012
 public import Certificates.Certificate919001
 public import Certificates.Certificate919002
 public import Certificates.Certificate310101
-public import Certificates.Certificate3961
-public import Certificates.Certificate3962
-public import Certificates.Certificate9546
-public import Certificates.Certificate9548
-public import Certificates.Certificate9549
-public import Certificates.Certificate13005
-public import Certificates.Certificate17525
-public import Certificates.Certificate17526
 public import Certificates.Certificate17627
-public import Certificates.Certificate17628
-public import Certificates.Certificate17629
-public import Certificates.Certificate21140
-public import Certificates.Certificate22231
-public import Certificates.Certificate22232
 public import Certificates.Certificate22233
-public import Certificates.Certificate129001
 public import Certificates.Certificate129003
-public import Certificates.Certificate129004
-public import Certificates.Certificate129005
 public import Certificates.Certificate129006
 public import Certificates.Certificate129007
-public import Certificates.Certificate129008
-public import Certificates.Certificate129009
 public import Certificates.Certificate129020
-public import Certificates.Certificate129030
-public import Certificates.Certificate129040
-public import Certificates.Certificate129041
-public import Certificates.Certificate129060
-public import Certificates.Certificate129061
-public import Certificates.Certificate129062
-public import Certificates.Certificate129070
-public import Certificates.Certificate129071
 public import Certificates.Certificate129072
 public import Certificates.Certificate129073
 public import Certificates.Certificate129080
 public import Certificates.Certificate129081
 public import Certificates.Certificate129082
-public import Certificates.Certificate129090
 public import Certificates.Certificate134003
 public import Certificates.Certificate8057
 public import Certificates.Certificate8153
-public import Certificates.Certificate8154
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
 public import Certificates.Certificate8176
-public import Certificates.Certificate9516
-public import Certificates.Certificate12611
-public import Certificates.Certificate12617
-public import Certificates.Certificate12618
-public import Certificates.Certificate12619
-public import Certificates.Certificate12620
-public import Certificates.Certificate12634
 public import Certificates.Certificate12637
 public import Certificates.Certificate13513
 public import Certificates.Certificate14959
-public import Certificates.Certificate24510
-public import Certificates.Certificate24511
-public import Certificates.Certificate24512
 public import Certificates.Certificate24945
 public import Certificates.Certificate24946
 public import Certificates.Certificate24947
 public import Certificates.Certificate24948
-public import Certificates.Certificate25170
-public import Certificates.Certificate25171
-public import Certificates.Certificate25172
 public import Certificates.Certificate26683
-public import Certificates.Certificate26991
-public import Certificates.Certificate41721
 public import Certificates.Certificate89090
 public import Certificates.Certificate1015335
 public import Certificates.Certificate1491001
@@ -208,7 +162,6 @@ public import Certificates.Certificate1491002
 public import Certificates.Certificate1491003
 public import Certificates.Certificate1491004
 public import Certificates.Certificate1491005
-public import Certificates.Certificate1567001
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95Final
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R1625
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8SchurSix
@@ -248,8 +201,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AENine
 public import CFSG.LocalAnalysis.WeakClosure81.CFAutTransport
 public import CFSG.LocalAnalysis.WeakClosure81.InFSqComponents
 public import CFSG.Quasithin.Background.C58G64DirectLin
-public import CFSG.Quasithin.Background.C58G64DirectPairB
-public import CFSG.Quasithin.Background.C58G64DirectPairBase
 public import CFSG.Quasithin.EmptyFaithful.S152Y20
 public import CFSG.Quasithin.EmptyFaithful.S152Y21
 public import CFSG.Quasithin.EmptyFaithful.S153F18C
@@ -299,6 +250,8 @@ import CFSG.Quasithin.SteinbergBMPerfectAbelianCommutator
 import CFSG.Quasithin.Vol2.Ch5Sec1Lem513LowMain
 import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoCentralizer
 import CFSG.RankThree.PartOne.TCP.AlSL2
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -338,7 +291,7 @@ theorem theorem1669Three_of_inputs
       ∀ S : RankThreeUC.Setup G, S.InMSigma → Thm1669 (dataOfSetup hS S) := by
   have hBP : Small.K67BPrimeOne := Small.k67BPrimeOne_of_k32 UCK.k32_holds hL3Cent hL3Out
   have hIII : Small.K67CaseIII := Small.k67CaseIII_of_k32 UCK.k32_holds hL3Cent hL3Out
-  have hTim : CFSG.CGT.Timmesfeld75.NodeStatement := CFSG.RankThree.GF2n.nodeStatement_proved
+  have hTim : CFSG.CGT.Timmesfeld75.NodeStatement := RankThree.PartTwo.Sec19.SolSeven.nodeStatement_holds
   have u2 : CFSG.CGT.PushingUpLit.AschbacherTheoremTwoK :=
     CFSG.CGT.PushingUpLit.aschbacherTheoremTwoK_holds
   have s25 : CFSG.CGT.PushingUpLit.SolomonAlternatingBlockK :=
@@ -347,7 +300,7 @@ theorem theorem1669Three_of_inputs
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hSE3 : StronglyEmbeddedThree := StronglyEmbeddedThree_of_KIB
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds hKIB
+    AGLEmbedding.kFactCatalogSchreier hKIB
   have hRk : RRank3List153 := rRank3List153_holds
   have hAbs : RAbsIrr153 := rAbsIrr153_holds
   have hPerfT : RPerfType153 := rPerfType153_holds
@@ -440,13 +393,13 @@ theorem theorem1669Three_of_inputs
   have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have h920odd : PartOne.Section9.R920odd (dataOfSetup hS S) :=
     PartOne.Section9.r920odd_dataOfSetup hSQ hSE hSE3 hK332 UCK.k32_holds UCK.k461_holds
-      UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
       CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       UCK.Zass.zassenhausPerfect_holds hS S h82 h614
   have h1422 : Thm1422 (dataOfSetup hS S) :=
     thm1422_of_r920odd h1421 hSg h920odd
@@ -457,10 +410,10 @@ theorem theorem1669Three_of_inputs
       (K330Cfg.exclAll_of_k33 UCK.K332Route.k33_holds) hKA hKB
   have h96 : UC9R96.R9_6At7 (dataOfSetup hS S) :=
     UC9R96.r9_6At7_of_inputs UCK.k32_holds UCK.k461_holds UCK.k462_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds _
+      AGLEmbedding.kFactCatalogSchreier _
   have h95 : F09.R95Two (dataOfSetup hS S) :=
     F09.r95Two_of_inputs UCK.k32_holds UCK.k461_holds UCK.k462_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds _
+      AGLEmbedding.kFactCatalogSchreier _
   have h11 : R16_11 (dataOfSetup hS S) :=
     s1611e3_holds hH1 hGap (dataOfSetup hS S) ⟨hx, hS.rank, hSg, h61, h127, r1114_holds _ hx h61,
       h126, h1214, h111, h162 G, h139, h1211, h1217, h153, h119, h78, h96,
@@ -479,9 +432,9 @@ theorem theorem1669Three_of_inputs
                 (CFSG.CGT.PushingUpLit.CGT6.aschbacherSixThreeCore_of_embeddingK
                     CFSG.HardMathSupport.Foote.Coordinator.aschbacherEmbeddingK_proved) _
                 (UC6.r6_40_1_holds u2 s25 _)) (F09.r9R5_holds _))
-        (F09.r92_of_inputs UCK.k32_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds _)
+        (F09.r92_of_inputs UCK.k32_holds AGLEmbedding.kFactCatalogSchreier _)
         kFactL2EvenThreeElts_holds kFact913L2Even_holds UCK.k462_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
   intro V₀ V h125 hcard
   have hstd16 : s16h_Std (dataOfSetup hS S) :=
     ⟨hx, hSg, h61, h63, h77eq, h82, h869, h1111, h112, h119,
@@ -504,7 +457,7 @@ theorem theorem1669Three_of_inputs
           CFSG.HardMathSupport.Foote.Coordinator.aschbacherEmbeddingK_proved)
         (UC6.r6_40_1_holds u2 s25 _) UCK.k32_holds
         (UCK.k46semireg_of_open UCK.k45Odd_holds UCK.Zass.zassenhausPerfect_holds)
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds) h153
+        AGLEmbedding.kFactCatalogSchreier) h153
   have h8 : R16_8F (dataOfSetup hS S) :=
     r16_8F_three_of_r16_3FE hstd3 CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput
       (r16_3FE_of_std_of_r82_of_r869_of_r880 (dataOfSetup hS S)

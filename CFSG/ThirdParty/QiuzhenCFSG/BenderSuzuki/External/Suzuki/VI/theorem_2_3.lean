@@ -47,18 +47,6 @@ private theorem frobeniusTI_relative
   have hzOne := Subgroup.disjoint_def.mp (hTI g hgR) hzR hzConj
   simpa using hzOne
 
-private theorem isVirtualCharacter_zsmul_23
-    {G : Type u} [Group G] [Finite G]
-    (n : ℤ) {chi : ClassFunction G}
-    (hchi : Theory.Character.IsVirtualCharacter chi) :
-    Theory.Character.IsVirtualCharacter ((n : ℂ) • chi) := by
-  classical
-  rcases hchi with ⟨r, m, k, rho, rfl⟩
-  refine ⟨r, fun i => n * m i, k, rho, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations,
-    Finset.mul_sum, mul_assoc]
-
 @[expose] public def frobeniusExceptionalCharacter
     {G : Type u} [Group G] [Finite G]
     (R : Subgroup G) (chi : ClassFunction R) : ClassFunction G :=
@@ -98,7 +86,7 @@ private theorem frobeniusTheta_virtual
   have hscaledR : Theory.Character.IsVirtualCharacter
       (degree chi • principalCharacter R) := by
     rw [hdegree]
-    simpa using isVirtualCharacter_zsmul_23 (n : ℤ) hprincipalR
+    simpa using Section5.isVirtualCharacter_zsmul_pf53 (n : ℤ) hprincipalR
   exact Section3.isVirtualCharacter_sub
     (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hchi') hscaledR
 
@@ -118,9 +106,9 @@ private theorem frobeniusExceptionalCharacter_virtual
   have hscaledG : Theory.Character.IsVirtualCharacter
       (degree chi • principalCharacter G) := by
     rw [hdegree]
-    simpa using isVirtualCharacter_zsmul_23 (n : ℤ) hprincipalG
+    simpa using Section5.isVirtualCharacter_zsmul_pf53 (n : ℤ) hprincipalG
   unfold frobeniusExceptionalCharacter
-  exact Section3.isVirtualCharacter_add hscaledG
+  exact Section2.isVirtualCharacter_add hscaledG
     (Section2.inducedCF_isVirtualCharacter_of_virtualCharacter R
       (frobeniusTheta_virtual R chi ⟨n, rho, hirr, hchar⟩))
 
@@ -196,16 +184,16 @@ private theorem frobeniusExceptionalCharacter_irreducible
       simp
     have hthetaPrincipal : scalarProduct R theta (principalCharacter R) =
         -degree chi := by
-      simp [theta, Section5.scalarProduct_sub_left,
+      simp [theta, Section5.scalarProduct_sub_left_pf53,
         scalarProduct_smul_left, hchiPrincipal, hprincipalSelfR]
     have hprincipalTheta : scalarProduct R (principalCharacter R) theta =
         -degree chi := by
-      simp [theta, Section5.scalarProduct_sub_right,
+      simp [theta, Section5.scalarProduct_sub_right_pf53,
         scalarProduct_smul_right, hprincipalChi, hprincipalSelfR, hdegree]
     have hthetaSelf : scalarProduct R theta theta =
         1 + degree chi * degree chi := by
-      simp [theta, Section5.scalarProduct_sub_left,
-        Section5.scalarProduct_sub_right, scalarProduct_smul_left,
+      simp [theta, Section5.scalarProduct_sub_left_pf53,
+        Section5.scalarProduct_sub_right_pf53, scalarProduct_smul_left,
         scalarProduct_smul_right, hchiSelf, hchiPrincipal, hprincipalChi,
         hprincipalSelfR, hdegree]
     have h29 := suzuki_ch6_proposition_2_9 R (R : Set G) hrel theta
@@ -227,10 +215,10 @@ private theorem frobeniusExceptionalCharacter_irreducible
       change scalarProduct G
         (degree chi • principalCharacter G + indTheta)
         (degree chi • principalCharacter G + indTheta) = 1
-      simp [scalarProduct_add_left, Section5.scalarProduct_add_right,
+      simp [scalarProduct_add_left, Section3.sp_add_right,
         scalarProduct_smul_left, scalarProduct_smul_right,
         hprincipalSelfG, hindPrincipal, hprincipalInd, hindSelf, hdegree]
-    have hsigned := Section5.signed_irreducible_of_virtual_norm_one_pf59
+    have hsigned := Section3.signed_irreducible_of_virtual_norm_one_pf39
       (frobeniusExceptionalCharacter_virtual R chi hchi') hstarSelf
     rcases hsigned with ⟨eps, heps, mu, hmu, hstarMu⟩
     rcases heps with rfl | rfl
@@ -300,62 +288,6 @@ private theorem frobeniusExceptionalCharacter_apply_kernelSet
   change degree chi * principalCharacter G x + inducedCF R theta x = degree chi
   rw [hinduced]
   simp [principalCharacter]
-
-private theorem exists_irreducibleCharacter_separates_ne_one_23
-    {Q : Type u} [Group Q] [Finite Q]
-    {q : Q} (hq : q ≠ 1) :
-    ∃ chi : ClassFunction Q,
-      IsIrreducibleCharacterOnGroup chi ∧ chi q ≠ chi 1 := by
-  classical
-  rcases Theory.Character.second_orthogonality (G := Q) with
-    ⟨ι, hι, chi, hchi, horth⟩
-  let : Fintype ι := hι
-  by_contra hnone
-  push Not at hnone
-  have hvalues : ∀ i : ι,
-      chi i (ConjClasses.mk q) = chi i (ConjClasses.mk (1 : Q)) := by
-    intro i
-    have hirrBook :=
-      isBookIrreducibleCharacter_of_representation_irreducible
-        (chi i) (hchi.1 i)
-    have hirr := isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
-      (ofConjClassFunction (chi i)) hirrBook
-    have hi := hnone (ofConjClassFunction (chi i)) hirr
-    simpa [ofConjClassFunction] using hi
-  have hqclass : ConjClasses.mk q ≠ ConjClasses.mk (1 : Q) := by
-    intro hclass
-    have hconj : IsConj q (1 : Q) :=
-      (ConjClasses.mk_eq_mk_iff_isConj).mp hclass
-    exact hq (isConj_one_left.mp hconj)
-  have hzero := (horth q 1).2 hqclass
-  have hsumEq :
-      (∑ i : ι, chi i (ConjClasses.mk q) *
-          star (chi i (ConjClasses.mk (1 : Q)))) =
-        ∑ i : ι, chi i (ConjClasses.mk (1 : Q)) *
-          star (chi i (ConjClasses.mk (1 : Q))) := by
-    apply Finset.sum_congr rfl
-    intro i _hi
-    rw [hvalues i]
-  have hone := (horth (1 : Q) (1 : Q)).1 rfl
-  have hcard :
-      Nat.card {x : Q // x * (1 : Q) = (1 : Q) * x} = Nat.card Q := by
-    exact Nat.card_congr
-      { toFun := fun x => x.1
-        invFun := fun x => ⟨x, by simp⟩
-        left_inv := by intro x; cases x; rfl
-        right_inv := by intro x; rfl }
-  have hcardNe : (Nat.card Q : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := Q)).ne'
-  have hsumZero :
-      (∑ i : ι, chi i (ConjClasses.mk (1 : Q)) *
-          star (chi i (ConjClasses.mk (1 : Q)))) = 0 := by
-    rw [← hsumEq]
-    exact hzero
-  have hsumCard :
-      (∑ i : ι, chi i (ConjClasses.mk (1 : Q)) *
-          star (chi i (ConjClasses.mk (1 : Q)))) = (Nat.card Q : ℂ) := by
-    simpa [hcard] using hone
-  exact hcardNe (hsumCard.symm.trans hsumZero)
 
 private theorem frobeniusKernel_exists_with_mem_iff
     {G : Type u} [Group G] [Finite G]

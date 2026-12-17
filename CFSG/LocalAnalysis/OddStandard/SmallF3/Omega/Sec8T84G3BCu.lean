@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BCw
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BS4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -88,7 +89,7 @@ theorem cent_U (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4)
       exact hpow
     have hnorm : π ⟨a, ha⟩ ∈ normalizer ((((V.subgroupOf Y).map π ⊔ (F.subgroupOf Y).map π :
         Subgroup _)) : Set _) := by
-      refine sec8t84g3b_mem_normalizer_of_conj (fun x hx => ?_)
+      refine mem_normalizer_of_forall_conj_mem (fun x hx => ?_)
       rw [← Subgroup.map_sup] at hx
       obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hx
       rw [← Subgroup.subgroupOf_sup S.ydata.V_le S.F_le_Y] at hw

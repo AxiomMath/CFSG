@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Reduction
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -31,7 +32,7 @@ instance oddTwoCore_characteristic : (oddTwoCore J).Characteristic := by
   intro φ
   have hO : (oddCore J).map φ.toMonoidHom = oddCore J := by
     have : (oddCore J).Characteristic := by
-      rw [oddCore_eq_pPrimeCore_two]; infer_instance
+      rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; infer_instance
     exact (Subgroup.characteristic_iff_map_eq.mp this) φ
   let φ' : J ⧸ oddCore J ≃* J ⧸ oddCore J := QuotientGroup.congr _ _ φ hO
   ext x
@@ -67,24 +68,8 @@ theorem nonempty_mulEquiv_sylow_of_normal_odd_index {G : Type*} [Group G] [Finit
     (L : Subgroup G) [L.Normal] (hL : Odd L.index) (T : Sylow 2 L) (P : Sylow 2 G) :
     Nonempty ((T : Subgroup L) ≃* (P : Subgroup G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPL := sylow_le_of_normal_of_odd_index L hL P
+  have hPL := Wreathed.SimpleOddIndexQuotient.Sylow_le_normal_of_odd_index L hL P
   exact ⟨(Sylow.equiv T (P.subtype hPL)).trans (Subgroup.subgroupOfEquivOfLe hPL)⟩
-
-private theorem natCard_sylow_of_natCard_eq_24 {Y : Type*} [Group Y] [Finite Y]
-    (h : Nat.card Y = 24) (P : Sylow 2 Y) : Nat.card (P : Subgroup Y) = 8 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := P.isPGroup.exists_card_eq
-  have hidx := Subgroup.card_mul_index (P : Subgroup Y)
-  have hodd : ¬ 2 ∣ (P : Subgroup Y).index := P.not_dvd_index
-  rw [ha, h] at hidx
-  have ha4 : a < 5 := by
-    by_contra hcon
-    push Not at hcon
-    have : 2 ^ 5 ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) hcon
-    have : 0 < (P : Subgroup Y).index := Nat.pos_of_ne_zero (fun h0 => by simp [h0] at hidx)
-    nlinarith
-  rw [ha]
-  interval_cases a <;> simp at hidx ⊢ <;> omega
 
 theorem sylow_eq_pCore_of_mulEquiv_sl2Three {Y : Type*} [Group Y] (eY : Y ≃* SL(2, ZMod 3))
     (P : Sylow 2 Y) : (P : Subgroup Y) = pCore 2 Y := by
@@ -99,7 +84,7 @@ theorem sylow_eq_pCore_of_mulEquiv_sl2Three {Y : Type*} [Group Y] (eY : Y ≃* S
     rw [h, natCard_sl2ThreeQ]
   have hN2 : IsPGroup 2 N := IsPGroup.of_card (n := 3) (by rw [hNcard]; norm_num)
   have hNle : N ≤ pCore 2 Y := le_sSup ⟨hNn, hN2⟩
-  have hle : pCore 2 Y ≤ P := fitting_pCore_le_sylow P
+  have hle : pCore 2 Y ≤ P := BenderSuzuki.External.hkt_pCore_le_sylow P
   have hPcard := natCard_sylow_of_natCard_eq_24 hY P
   have hNP : N = P := Subgroup.eq_of_le_of_card_ge (hNle.trans hle) (by rw [hPcard, hNcard])
   exact le_antisymm (hNP ▸ hNle) hle
@@ -137,7 +122,7 @@ theorem tight_solvable_data {G : Type} [Group G] [Finite G] {z : G} (hz : orderO
       IsPGroup 2 (R ⧸ classicalInvolutionOddCore R) ∧
       Nonempty ((R ⧸ classicalInvolutionOddCore R) ≃* QuaternionGroup 2) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcent : J ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ
+  have hcent : J ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ
   have hCN : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (J : Set G) :=
     (tightlyEmbedded_iff_centralizer_le_normalizer hzJ hz hcent S hS).mp hTE
   obtain ⟨eJ⟩ := nonempty_mulEquiv_sl2Three_of_witness hw hs
@@ -166,7 +151,7 @@ theorem tight_solvable_data {G : Type} [Group G] [Finite G] {z : G} (hz : orderO
   have h2grp : IsPGroup 2 (((oddTwoCore J).map J.subtype) ⧸
       classicalInvolutionOddCore ((oddTwoCore J).map J.subtype)) := by
     have hO : (oddCore (oddTwoCore J)).map φ.toMonoidHom = oddCore ((oddTwoCore J).map J.subtype) :=
-      oddCore_map_mulEquiv φ
+      ABGTheoremB.Setting.oddCore_map_mulEquiv_aux φ
     exact (oddTwoCore_quotient_isPGroup (J := J)).of_equiv (QuotientGroup.congr _ _ φ hO)
   have hr : r = 3 := by
     have hY : Nat.card (J ⧸ classicalInvolutionOddCore J) = 24 := by

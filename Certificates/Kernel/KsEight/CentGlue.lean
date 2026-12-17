@@ -57,8 +57,6 @@ theorem cK_TKI {k : Nat} (hk : k < 8) : cK (TKI k) = true := by
     have := (tP k).injective (Fin.ext e)
     exact congrArg Fin.val this
 
-theorem cK_pidn : cK (pidn 820 10) = true := base_facts.2.1
-
 theorem cK_pc {p q : Nat} (hp : cK p = true) (hq : cK q = true) : cK (pc p q) = true :=
   CFSG.KC.BfsPin.canonK_pcomp hp hq
 
@@ -97,7 +95,7 @@ theorem ord8_facts {r : Nat} {ρ : Equiv.Perm (Fin 820)} (hc : cK r = true) (hr 
     exact pr_eq (pr_pc p4 p4) pr_pidn (Nat.eq_of_beq_eq_true h8)
   · rw [e4] at h1
     rw [h1] at p4
-    have hq := canon_eq (cK_pc (cK_pc hc hc) (cK_pc hc hc)) cK_pidn p4 pr_pidn
+    have hq := canon_eq (cK_pc (cK_pc hc hc) (cK_pc hc hc)) KernelU43Cube.Glue.cK_pidn p4 pr_pidn
     rw [hq, Nat.beq_refl] at h4
     exact absurd h4 (by decide)
 
@@ -142,7 +140,7 @@ theorem count_coset {k : Nat} {r : Array Nat} {ρ : Equiv.Perm (Fin 820)} (hr : 
   classical
   rw [card_eq_countW_P (f := commW (tArr k) [r]) (Pr := fun g => g * tP k * ρ = ρ * (g * tP k))]
   intro w g hw _
-  have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+  have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (KernelCU43Aut.rep_tA k) hw
   simp only [commW, List.all_cons, List.all_nil, Bool.and_true]
   exact allLt_comm_iff hH hr
 
@@ -343,7 +341,7 @@ theorem card_Q {ρ : Equiv.Perm (Fin 820)} (hr : PR (CR 12) ρ) :
       · rcases Nat.eq_zero_or_pos i with rfl | hi0
         · refine ⟨1, fun _ => ?_⟩
           rw [(hq 0 (by norm_num)).1 rfl]
-          exact ⟨cK_pidn, pr_pidn⟩
+          exact ⟨KernelU43Cube.Glue.cK_pidn, pr_pidn⟩
         · obtain ⟨hp, e⟩ := (hq i hi).2.1 hi0
           obtain ⟨y, hy⟩ := ih _ hp
           obtain ⟨hy1, hy2⟩ := hy (by omega)
@@ -398,7 +396,7 @@ theorem card_E3 {ρ : Equiv.Perm (Fin 820)} (hr : PR (CR 12) ρ) :
   have hne : γ ≠ 1 := by
     intro e1
     rw [e1] at hγ
-    have := canon_eq c1 cK_pidn hγ pr_pidn
+    have := canon_eq c1 KernelU43Cube.Glue.cK_pidn hγ pr_pidn
     rw [this, Nat.beq_refl] at h1
     exact absurd h1 (by decide)
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩

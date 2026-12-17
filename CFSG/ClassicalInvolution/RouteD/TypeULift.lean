@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeURecognition
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -103,7 +105,7 @@ theorem isPerfect_su_gen (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) {n :
     Group.IsPerfect (Su K p f n) := by
   have h := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (n := n) hK hn3
     (Transfer.pair_ne_three_two_of_five_le hq)).1
-  have h2 := CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+  have h2 := LocalCores.isQuasisimple_of_mulEquiv
     (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK n)).symm h
   exact h2.1
 
@@ -114,20 +116,13 @@ theorem isPerfect_su_two (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
   rw [CFSG.LieType.Steinberg.card_fixedSubfield hK]
   omega
 
-theorem typeU_range_perfect_of_perfect {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    (φ : A →* B) : φ.range ≤ ⁅φ.range, φ.range⁆ := by
-  have h1 : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤ := by
-    rw [← commutator_def]
-    exact Group.IsPerfect.commutator_eq_top
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, h1]
-
 theorem B12_perfect_su (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
     B12 K p f ≤ ⁅B12 K p f, B12 K p f⁆ := by
   have := isPerfect_su_two (K := K) (p := p) (f := f) hK hq
   have h : B12 K p f = (blockEmb K p f 3 2 0 (by omega)).range := by
     rw [B12, embSUid_two_eq_blockEmb]
   rw [h]
-  exact typeU_range_perfect_of_perfect _
+  exact range_le_commutator_of_perfect _
 
 theorem B23_perfect_su (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
     B23 K p f ≤ ⁅B23 K p f, B23 K p f⁆ := by
@@ -135,7 +130,7 @@ theorem B23_perfect_su (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
   have h : B23 K p f = (blockEmb K p f 3 2 1 (by omega)).range := by
     rw [B23, embSUid_zero_eq_blockEmb]
   rw [h]
-  exact typeU_range_perfect_of_perfect _
+  exact range_le_commutator_of_perfect _
 
 theorem typeU_standardPair_lift (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
     (hF : OddCoverSU3 K p f) {Y : Type} [Group Y] [Finite Y] {O : Subgroup Y} [O.Normal]
@@ -217,12 +212,6 @@ end Cover
 section Local
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] {Ω : Set (Subgroup G)}
-
-theorem typeU_perfect_subgroupOf {H : Type*} [Group H] {Y A : Subgroup H} (hA : A ≤ Y)
-    (hAp : A ≤ ⁅A, A⁆) : A.subgroupOf Y ≤ ⁅A.subgroupOf Y, A.subgroupOf Y⁆ := by
-  apply (Subgroup.map_le_map_iff_of_injective Y.subtype_injective).mp
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA]
-  exact hAp
 
 theorem unitaryBlockStandardPair_of_locImg_perfect [Finite G] (hq : 5 ≤ p ^ f)
     (hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2)

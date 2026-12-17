@@ -2,18 +2,12 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
-
-private lemma w183b2_conj_mul_eq_inv {X : Type*} [Group X] {a b : X} (ha : a * a = 1)
-    (hb : b * b = 1) : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  simp only [mul_inv_rev, hb', ha']
-  calc a * (a * b) * a = (a * a) * (b * a) := by group
-    _ = b * a := by rw [ha, one_mul]
 
 private lemma w183b2_notMem_zpowers_mul {X : Type*} [Group X] {a b : X} (ha : a * a = 1)
     (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
@@ -28,7 +22,7 @@ private lemma w183b2_notMem_zpowers_mul {X : Type*} [Group X] {a b : X} (ha : a 
   have hsq : (a * b) * (a * b) = 1 := by
     have h1 : a * (a * b) * a⁻¹ = a * b := by
       rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
-    rw [w183b2_conj_mul_eq_inv ha hb] at h1
+    rw [dihedral_conj ha hb] at h1
     exact inv_eq_iff_mul_eq_one.mp h1
   have hsq' : (a * b) ^ (2 : ℤ) = 1 := by
     rw [zpow_two]
@@ -95,7 +89,7 @@ theorem w183b2_dihedral_of_involutions {X : Type} [Group X] [Finite X] {a b : X}
   have hrel : σ * ρ * σ⁻¹ = ρ⁻¹ := by
     apply Subtype.ext
     simp only [hσ, hρ, Subgroup.coe_mul, Subgroup.coe_inv]
-    exact w183b2_conj_mul_eq_inv ha hb
+    exact dihedral_conj ha hb
   have hσρ : σ ∉ Subgroup.zpowers ρ := by
     rw [← hστ]
     exact w183b2_notMem_zpowers_mul (by simpa [pow_two] using hσ2)

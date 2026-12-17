@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB42SL3Field
 public import CFSG.Quasithin.Background.SmithB42L2Base
 public import CFSG.Quasithin.Background.SmithB51SL3N
 public import CFSG.Quasithin.Background.G64NatSec
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem le_ffJ_of_odd_center (hB : B4Hyp G L) (hZ : Odd (Nat.card (Subgroup.cent
     hLF ▸ le_normalizer_quasithinGenFitting G
   have hHG : ffJ G ≤ G := B6.ffJ_le G
   have hGH : G ≤ Subgroup.normalizer ((ffJ G) : Set (MulAut V)) := B6.le_normalizer_ffJ G
-  have hqo := B1Red.isQuasisimple_to_open hq
+  have hqo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   by_contra hLH
   have hcomm := B1Red.commute_of_normal_not_le hqo
     (fun x hx l hl => (Subgroup.mem_normalizer_iff.mp (hGL (hHG hx)) l).mp hl)
@@ -41,7 +42,7 @@ theorem le_ffJ_of_odd_center (hB : B4Hyp G L) (hZ : Odd (Nat.card (Subgroup.cent
     intro l
     exact Subtype.ext (hcomm x hx l l.2).symm
   obtain ⟨a, ha1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hA.2.1
-  obtain ⟨haL, hz⟩ := hHL a.1 (B6.le_ffJ hA a.2)
+  obtain ⟨haL, hz⟩ := hHL a.1 (B19.le_ffJ hA a.2)
   let z : ↥(Subgroup.center ↥L) := ⟨⟨a.1, haL⟩, hz⟩
   have hz1 : z ≠ 1 := by
     intro h
@@ -144,7 +145,7 @@ theorem case2_of_natural (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L)
         Nat.card (B.map (congrHom e)) * Nat.card (fixV (B.map (congrHom e))) := by
       rw [card_map_congrHom, fixV_map_congrHom,
         Subgroup.card_map_of_injective e.injective, ← Nat.card_congr e.toEquiv]
-      exact B42L2.card_le_of_offender hB
+      exact ASVolI.burnsideB49x_offender_card hB
     have h2 := le_natImage_of_offender hn hK hEN hEl hoff
     rw [← hLmap] at h2
     exact (map_congrHom_le_iff e).1 h2

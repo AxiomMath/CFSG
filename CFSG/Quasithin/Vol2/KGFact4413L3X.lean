@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFact4413L3Y
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -166,7 +167,7 @@ theorem exists_mem_normalizer_of_cover_psl3 {n : ℕ} (hY : IsPSL 3 2 n Y)
         have hyN : y ∈ Subgroup.normalizer (S : Set X) := by
           rw [Subgroup.mem_normalizer_iff]
           intro s
-          rw [E2.TorusCover.conj_central (hker hy)]
+          rw [central_conj_eq (hker hy)]
         have hy' : y ∈ ((D ⊔ S : Subgroup X) : Set X) := hND hyN
         rw [Subgroup.coe_mul_of_left_le_normalizer_right D S hDN] at hy'
         obtain ⟨d', hd', s, hs, rfl⟩ := hy'
@@ -224,7 +225,7 @@ theorem exists_mem_normalizer_of_cover_psl3 {n : ℕ} (hY : IsPSL 3 2 n Y)
       rw [hcop, Nat.dvd_one] at h4
       exact orderOf_eq_one_iff.1 h4
     have hak : a ∈ φ.ker := ha'1
-    rw [E2.TorusCover.conj_of_central (hker hak) x]
+    rw [conj_of_central (hker hak) x]
     exact ha
 
 end CFSG.Quasithin.H13.KG4413

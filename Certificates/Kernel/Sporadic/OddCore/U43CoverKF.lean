@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sporadic.OddCore.U43CoverK
 public import Certificates.Kernel.Multipliers.U43BFacts
 import CFSG.Certificates.Kernel.BfsPinSetSound
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
+import CFSG.Init.GetElem
 
 public section
 
@@ -27,11 +28,6 @@ theorem base : szOK 820 10 = true ∧ cK (pidn 820 10) = true ∧
     penumHdK (pidn 820 10) U43KB.cnt 400 U43KB.T U43KB.PL = true ∧
     penumHdK (pidn 820 10) U43KC.cnt 400 U43KC.T U43KC.PL = true := by
   simpa only [bAnd_iff] using base_ok
-
-theorem hidc : canonK 820 10 (mask 10) (820 * 10) (pidn 820 10) = true := base.2.1
-
-theorem hid : idT 820 = tabT (unpack 820 10 (pidn 820 10)) := by
-  rw [idT_tabT, idK_sound base.2.2.1]
 
 @[expose] noncomputable def tP (P : Nat) : Table := tabT (unpack 820 10 P)
 
@@ -144,11 +140,6 @@ theorem genB {j : Nat} (hj : j < 4) : U43KB.GI j = gB j ∧ U43KB.G j = pidn 820
   simp only [bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
 
-theorem arrGet4 {α : Type} [Inhabited α] (a b c d : α) :
-    #[a, b, c, d][0]! = a ∧ #[a, b, c, d][1]! = b ∧ #[a, b, c, d][2]! = c ∧
-      #[a, b, c, d][3]! = d :=
-  ⟨rfl, rfl, rfl, rfl⟩
-
 theorem arrGet5 {α : Type} [Inhabited α] (a b c d e : α) :
     #[a, b, c, d, e][0]! = a ∧ #[a, b, c, d, e][1]! = b ∧ #[a, b, c, d, e][2]! = c ∧
       #[a, b, c, d, e][3]! = d ∧ #[a, b, c, d, e][4]! = e :=
@@ -158,7 +149,7 @@ theorem b_tabs : TabsOK 820 10 4 U43KB.GI (kTabs yBTab kBComm kBCube) := by
   rw [kB_eq]
   refine ⟨rfl, fun j hj => ⟨?_, (genB hj).2.2.1⟩⟩
   rw [(genB hj).1]
-  obtain ⟨e0, e1, e2, e3⟩ := arrGet4 (tP (gB 0)) (tP (gB 1)) (tP (gB 2)) (tP (gB 3))
+  obtain ⟨e0, e1, e2, e3⟩ := CFSG.getElem!_four (tP (gB 0)) (tP (gB 1)) (tP (gB 2)) (tP (gB 3))
   interval_cases j
   · rw [e0]; rfl
   · rw [e1]; rfl

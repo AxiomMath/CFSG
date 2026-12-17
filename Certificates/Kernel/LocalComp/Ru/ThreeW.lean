@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -27,7 +26,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -36,7 +34,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -51,8 +48,7 @@ public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import Certificates.Kernel.SporSch.Ru.C2253
 
 set_option maxRecDepth 400000
 
@@ -78,10 +74,6 @@ theorem qW_eq : ruQWord = qW := by decide
 
 theorem yW_eq : ruYWord = yW := by decide
 
-theorem cC0 : canonK 4060 12 (mask 12) (4060 * 12) C0 = true := by quickRfl
-
-theorem cC1 : canonK 4060 12 (mask 12) (4060 * 12) C1 = true := by quickRfl
-
 theorem letters_eq (z : Int) : ruLetterTab z = arrTable (unpack 4060 12 (letP z)) := by
   unfold ruLetterTab letP
   split_ifs
@@ -92,9 +84,9 @@ theorem letters_canon (z : Int) : canonK 4060 12 (mask 12) (4060 * 12) (letP z) 
   unfold letP
   split_ifs
   · rw [tg0]
-    exact cC0
+    exact KernelSporSch.RuCe.cC0
   · rw [tg1]
-    exact cC1
+    exact KernelSporSch.RuCe.cC1
 
 theorem kSz : szOK 4060 12 = true := by quickRfl
 

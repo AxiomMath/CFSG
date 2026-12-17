@@ -714,3 +714,72 @@ theorem shortTorusElt_conj_shortNegHom_of_ne {i j : Fin (n - 1)} (hij : j ≠ i)
     (spinAction_shortTorusElt_planeVec n hirr i ha p), one_smul]
 
 end CFSG.LieType.Universal.Spin.Twisted
+
+end
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F] {b : F} {c : F}
+
+public theorem card_shortField_eq : Nat.card (ShortField b c) = Nat.card F * Nat.card F := by
+  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod]
+
+end CFSG.ClassicalInvolution.WeakCT
+
+namespace CFSG.Timmesfeld.ARS.CaseB
+open scoped commutatorElement Pointwise
+open CFSG.LieType.Universal
+open Matrix
+open CFSG.LieType.Universal.Spin.Twisted
+variable {F : Type} [Field F] {b : F} {c : F}
+
+public theorem starCoord_eq_fieldCoord (t : ShortField b c) : starCoord t = fieldCoord (-star t) := by
+  ext k
+  fin_cases k <;> simp [starCoord, fieldCoord]
+
+end CFSG.Timmesfeld.ARS.CaseB
+
+namespace CFSG.Timmesfeld.RankTwo
+open CFSG.LieType
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open scoped commutatorElement MatrixGroups
+variable {F : Type} [Field F] {b : F} {c : F}
+
+public theorem _root_.CFSG.ClassicalInvolution.Models.TwistedPairs.four_le_card_shortField' [Finite F] : 4 ≤ Nat.card (ShortField b c) := by
+  have h2 : 2 ≤ Nat.card F := Finite.one_lt_card
+  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod]
+  nlinarith
+
+end CFSG.Timmesfeld.RankTwo
+
+namespace CFSG.StandardType.PsiDiag.SpinM
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+variable {K : Type} [Field K] {b : K} {c : K}
+
+public theorem planeRefl_smul {ρ : K} (hρ : ρ ≠ 0) (a p : Fin 2 → K) :
+    planeRefl b c (ρ • a) p = planeRefl b c a p := by
+  rw [planeRefl, planeRefl, polarPlane_smul_right, planeNorm_smul, smul_smul]
+  by_cases hN : planeNorm b c a = 0
+  · rw [hN, mul_zero, div_zero, div_zero, zero_mul]
+  · congr 2
+    field_simp
+
+end CFSG.StandardType.PsiDiag.SpinM
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {b : F} {c : F}
+
+omit [Finite F] [CharP F 2] in
+public theorem card_shortField : Nat.card (ShortField b c) = Nat.card F ^ 2 := by
+  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod, sq]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput

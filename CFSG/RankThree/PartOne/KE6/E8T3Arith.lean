@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.Chevalley.CubicMonomialElementaryNine
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import CFSG.RankThree.SteinbergR3EOrdinaryECrossPrimeParts
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -55,9 +59,9 @@ theorem e8T3_data {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p q : ℕ} (hp : p.Prim
   have hx' : ((ε : ZMod p) * (q : ZMod p)) ^ 2 + ((ε : ZMod p) * (q : ZMod p)) + 1 = 0 := by
     linear_combination hx + (q : ZMod p) ^ 2 * hee
   have h2 : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 2) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 2) (by norm_num) (by omega)
   have h3 : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 3) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 3) (by norm_num) (by omega)
   set r : ZMod p := (ε : ZMod p) * (q : ZMod p) with hr
   have hr3 : r ^ 3 = 1 := by linear_combination (r - 1) * hx'
   have hr1 : r ≠ 1 := fun h1 => by
@@ -144,8 +148,8 @@ theorem prod_map_ordProj_eq_four {p q m : ℕ} (hq : 1 ≤ q) (hord : orderOf (q
     have hDe2 : ((D.erase d₁).erase d₂).Nodup := hDe.erase d₂
     have hDe3 : (((D.erase d₁).erase d₂).erase d₃).Nodup := hDe2.erase d₃
     rw [hDe3.mem_erase_iff, hDe2.mem_erase_iff, hDe.mem_erase_iff, hD.mem_erase_iff] at hd
-    exact CTE6.ordProj_eq_one_of_not_dvd (fun h => hrest d hd.2.2.2.2 hd.2.2.2.1 hd.2.2.1 hd.2.1
-      hd.1 ((CTE6.dvd_pow_sub_one_iff hq hord).1 h))
+    exact ordProj_eq_one (fun h => hrest d hd.2.2.2.2 hd.2.2.2.1 hd.2.2.1 hd.2.1
+      hd.1 ((LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf hq hord).1 h))
   rw [h1, mul_one]
   ring
 

@@ -286,7 +286,7 @@ theorem not_isRoot_nsmul_add_nsmul_of_oddDeriv {γ σ : Fin τ.rank → ℤ} (h�
   have hchk := List.all_eq_true.1 (oddDerivEmptyRowsCheck_eq_true τ) r hr
   rw [hsum, Bool.false_or, List.isEmpty_iff] at hchk
   have hpq' : IsRoot τ (p • orbitCertRoot τ r.1 + q • orbitCertRoot τ r.2.1) := by
-    rw [← isRoot_smul_iff w, smul_nsmul_add_nsmul_eq, hw.1, hw.2]
+    rw [← isRoot_smul_iff w, LieType.Chevalley.smul_nsmul_add_nsmul, hw.1, hw.2]
     exact hpq
   obtain ⟨a, ha, hae⟩ := RootCertificate.exists_root_eq τ.rootCertificate_check hpq'
   obtain ⟨C, hC⟩ := (hfac p q (certWitnessPos τ a)).2 ⟨hp, hq, certWitnessPos_lt ha,

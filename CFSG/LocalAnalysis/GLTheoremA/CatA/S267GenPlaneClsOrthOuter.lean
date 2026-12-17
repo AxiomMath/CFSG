@@ -41,7 +41,7 @@ private theorem compNormal_fieldAutT (S : SubfieldSetup k Q₀ Q σ p) (hd0 : 0 
   obtain ⟨hsimp, hnonab⟩ := matrix_simple_nonabelian hd0 S.hnd₀ S.hT₀
   have hJq : CFSG.IsQuasisimple ↥(subfieldDerivedImage k S.hext) :=
     CFSG.IsQuasisimple.of_mulEquiv (inclEquiv k S.hext hd0).symm
-      (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup hsimp
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsimp
         hnonab)
   have hJn := subfieldDerivedImage_normal k S.hext
   have hquot := fixedGroup_quotient_isPGroup k S.hext S.hnd₀ S.hT₀
@@ -56,15 +56,6 @@ section Descent
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {f : ℕ}
 
-private theorem mem_inner_of_mem_D_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {Q : QuadraticForm K (Fin d → K)} (hg : OrthogonalGates Q f)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)
-    (hβp : β ^ p = 1) : ∃ t : matrixProjectiveDerived Q, MulAut.conj t = β := by
-  obtain ⟨-, k, hk⟩ := hg.2.2.1
-  have : (OuterAutomorphisms.inner (matrixProjectiveDerived Q)).Normal :=
-    OuterAutomorphisms.inner_normal _
-  exact mem_of_pow_eq_one_of_relIndex_eq_two_pow hk hp hp2 hβD hβp
-
 private theorem outer_order_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Type} [Group G]
     {Q : QuadraticForm K (Fin d → K)} (e : G ≃* matrixProjectiveDerived Q)
     (hg : OrthogonalGates Q f) (β : MulAut G) (hβ : β ^ p = 1)
@@ -73,32 +64,13 @@ private theorem outer_order_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : 
   have hβ' : MulAut.congr e β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hD : MulAut.congr e β ∉ (linearConjugationHom Q).range := by
     intro hD
-    obtain ⟨t, ht⟩ := mem_inner_of_mem_D_odd hp hp2 hg hD hβ'
+    obtain ⟨t, ht⟩ := HardMathSupport.Solomon.Coordinator.LieComp.mem_inner_of_mem_D_odd hp hp2 hg hD hβ'
     refine hout (e.symm t) ((MulAut.congr e).injective ?_)
     rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply, ht]
   refine ⟨hD, ?_⟩
   have hne1 : MulAut.congr e β ≠ 1 := fun h => hD (h ▸ one_mem _)
   have : Fact p.Prime := ⟨hp⟩
   exact orderOf_eq_prime hβ' hne1
-
-omit [Finite K] in
-private theorem mem_E_of_pow_eq_one_orth {p : ℕ} (hp : p.Prime) {Q : QuadraticForm K (Fin d → K)}
-    (hg : OrthogonalGates Q f) (h : 3 < p ∨ projectivePointFamilyAut Q = ⊤)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
-  rcases h with hp3 | htop
-  · have hpg : IsPGroup p (Subgroup.zpowers β) := by
-      intro g
-      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-      refine ⟨1, Subtype.ext ?_⟩
-      rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-        zpow_natCast, hβp, one_zpow]
-      rfl
-    have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
-    have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
-    rw [hg.2.2.2.2.2.1] at h1
-    exact h1
-  · have h1 : β ∈ projectivePointFamilyAut Q := htop ▸ Subgroup.mem_top β
-    rwa [hg.2.2.2.2.2.1] at h1
 
 variable {k : Subfield K} {Q₀ : QuadraticForm k (Fin d → k)} {σ : K ≃+* K} {p : ℕ}
 
@@ -107,26 +79,6 @@ private structure OmegaFieldConj (G : Type) [Group G] (β : MulAut G) (ℓ p : �
     (Q₀ : QuadraticForm k (Fin d → k)) (Q : QuadraticForm K (Fin d → K)) (σ : K ≃+* K)
     (S : SubfieldSetup k Q₀ Q σ p) (e : G ≃* matrixProjectiveDerived Q),
     7 ≤ d ∧ ringChar K = ℓ ∧ MulAut.congr e β = fieldAutT Q σ S.hQσ
-
-omit [Finite K] in
-private theorem congr_trans_eq_fieldAutT {G : Type} [Group G]
-    {Q Q' : QuadraticForm K (Fin d → K)} (S : SubfieldSetup k Q₀ Q' σ p)
-    (φ : G ≃* matrixProjectiveDerived Q)
-    (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q')
-    (β : MulAut G) (U : similarityPairs Q)
-    (hU : matrixProjectiveConjugationHom Q U = MulAut.congr φ β) (g' : similarityPairs Q')
-    (hl : g'.val.left = 1) (hr : g'.val.right = σ)
-    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
-      matrixProjectiveConjugationHom Q' g' (Θ x)) :
-    MulAut.congr (φ.trans Θ) β = fieldAutT Q' σ S.hQσ := by
-  have hg' : g' = fieldPair Q' σ S.hQσ := Subtype.ext (SemidirectProduct.ext hl hr)
-  refine MulEquiv.ext fun x => ?_
-  have h1 : (MulAut.congr (φ.trans Θ) β) x =
-      Θ (matrixProjectiveConjugationHom Q U (Θ.symm x)) := by
-    rw [hU, MulAut.congr_apply, MulAut.congr_apply]
-    rfl
-  rw [h1, hΘ, MulEquiv.apply_symm_apply, hg']
-  rfl
 
 end Descent
 
@@ -148,7 +100,7 @@ private theorem omegaFieldConj_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G :
     ((orthogonal_geometry_tail_model_point_family_invariant G .POmegaOdd
       (.inl rfl) n ℓ f hG) K hK).2
   obtain ⟨hD, hord⟩ := outer_order_prime hp hp2 (coordinateOddWitnessEquiv K e) hgates β hβ hout
-  have hE := mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
+  have hE := HardMathSupport.Solomon.Coordinator.LieComp.mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
     (β := MulAut.congr (coordinateOddWitnessEquiv K e) β) (by rw [← map_pow, hβ, map_one])
   have hdesc := orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaOdd (Or.inl rfl)
     n ℓ f p hG hp hp2 K hK e _ hE hD hord
@@ -163,7 +115,7 @@ private theorem omegaFieldConj_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G :
   have S := subfieldSetup_odd (semilinearFixedSubfield U.val.right) hσk hp hp2 hord'' hn3 h2
   exact ⟨⟨K, inferInstance, inferInstance, _, 2 * n + 1, _, _, U.val.right, S,
     (coordinateOddWitnessEquiv K e).trans Θ, by omega, hchar,
-    congr_trans_eq_fieldAutT S _ Θ β U hUκ g' hg'l hg'r hΘ⟩⟩
+    HardMathSupport.Solomon.Coordinator.LieComp.congr_trans_eq_fieldAutT S _ Θ β U hUκ g' hg'l hg'r hΘ⟩⟩
 
 end Odd
 
@@ -190,7 +142,7 @@ private theorem omegaFieldConj_plus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G 
     · right
       exact (orthogonal_geometry_plus_point_family_orbit hG hK e).2.2.2.2.1 h5
   obtain ⟨hD, hord⟩ := outer_order_prime hp hp2 (coordinatePlusWitnessEquiv K e) hgates β hβ hout
-  have hE := mem_E_of_pow_eq_one_orth hp hgates hEA
+  have hE := HardMathSupport.Solomon.Coordinator.LieComp.mem_E_of_pow_eq_one_orth hp hgates hEA
     (β := MulAut.congr (coordinatePlusWitnessEquiv K e) β) (by rw [← map_pow, hβ, map_one])
   have hdesc := orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaPlus
     (Or.inr (Or.inl rfl)) n ℓ f p hG hp hp2 K hK e _ hE hD hord
@@ -206,7 +158,7 @@ private theorem omegaFieldConj_plus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G 
     (by omega : 3 ≤ n)
   exact ⟨⟨K, inferInstance, inferInstance, _, 2 * n, _, _, U.val.right, S,
     (coordinatePlusWitnessEquiv K e).trans Θ, by omega, hchar,
-    congr_trans_eq_fieldAutT S _ Θ β U hUκ g' hg'l hg'r hΘ⟩⟩
+    HardMathSupport.Solomon.Coordinator.LieComp.congr_trans_eq_fieldAutT S _ Θ β U hUκ g' hg'l hg'r hΘ⟩⟩
 
 end Plus
 
@@ -226,7 +178,7 @@ private theorem omegaFieldConj_minus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G
       hn1 K hK b c hirr).2
   obtain ⟨hD, hord⟩ := outer_order_prime hp hp2 (coordinateMinusWitnessEquiv K hn1 b c e) hgates β
     hβ hout
-  have hE := mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
+  have hE := HardMathSupport.Solomon.Coordinator.LieComp.mem_E_of_pow_eq_one_orth hp hgates (Or.inr htop)
     (β := MulAut.congr (coordinateMinusWitnessEquiv K hn1 b c e) β)
     (by rw [← map_pow, hβ, map_one])
   have hdesc := orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaMinus
@@ -256,7 +208,7 @@ private theorem omegaFieldConj_minus {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G
     b' c' hirr'
   exact ⟨⟨K, inferInstance, inferInstance, _, 2 * n, _, _, U.val.right, S,
     (coordinateMinusWitnessEquiv K hn1 b c e).trans Θ, by omega, hchar,
-    congr_trans_eq_fieldAutT S _ Θ β U hUκ g' hg'l hg'r hΘ⟩⟩
+    HardMathSupport.Solomon.Coordinator.LieComp.congr_trans_eq_fieldAutT S _ Θ β U hUκ g' hg'l hg'r hΘ⟩⟩
 
 end Minus
 

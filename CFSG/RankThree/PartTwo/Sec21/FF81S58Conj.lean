@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec42Q
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 public section
 
@@ -15,16 +17,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF79
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ : G}
 
 omit [Finite G] in
-private theorem s58_zp (g b : G) :
-    conjBy g (Subgroup.zpowers b) = Subgroup.zpowers (g * b * g⁻¹) :=
-  MonoidHom.map_zpowers _ _
-
-omit [Finite G] in
-private theorem s58_conjBy_inf (g : G) (U V : Subgroup G) :
-    conjBy g (U ⊓ V) = conjBy g U ⊓ conjBy g V :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective
-
-omit [Finite G] in
 private theorem s58_conjBy_closure3 (g a c d : G) :
     conjBy g (Subgroup.closure ({a, c, d} : Set G)) =
       Subgroup.closure {g * a * g⁻¹, g * c * g⁻¹, g * d * g⁻¹} := by
@@ -33,18 +25,12 @@ private theorem s58_conjBy_closure3 (g a c d : G) :
   rfl
 
 omit [Finite G] in
-private theorem s58_conjBy_closure4 (g a c d e : G) :
+public theorem s58_conjBy_closure4 (g a c d e : G) :
     conjBy g (Subgroup.closure ({a, c, d, e} : Set G)) =
       Subgroup.closure {g * a * g⁻¹, g * c * g⁻¹, g * d * g⁻¹, g * e * g⁻¹} := by
   rw [conjBy, MonoidHom.map_closure, Set.image_insert_eq, Set.image_insert_eq,
     Set.image_insert_eq, Set.image_singleton]
   rfl
-
-omit [Finite G] in
-private theorem s58_conj_cancel (g : G) (H : Subgroup G) :
-    conjBy g (conjBy g⁻¹ H) = H := by
-  have h := FF79.L14.conjBy_conjBy_inv g⁻¹ H
-  rwa [inv_inv] at h
 
 omit [Finite G] in
 private theorem s58_conj_fn (x n : G) (H : Subgroup G) :
@@ -55,10 +41,6 @@ omit [Finite G] in
 private theorem s58_conj_fn' (x n : G) (H : Subgroup G) :
     conjBy (x⁻¹ * n * x) H = conjBy x⁻¹ (conjBy n (conjBy x H)) := by
   simp only [FF79.L41.conjBy_conjBy, mul_assoc]
-
-omit [Finite G] in
-private theorem s58_conj_inv_eq (x a : G) : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by
-  group
 
 omit [Finite G] in
 private theorem s58_mem_six {x z c₁ c₂ c₃ : G}
@@ -74,22 +56,16 @@ private theorem s58_mem_six {x z c₁ c₂ c₃ : G}
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by group)))))
 
-omit [Finite G] in
-private theorem s58_isElemAb_conjBy {p k : ℕ} {H : Subgroup G} (h : IsElemAb p k H) (g : G) :
-    IsElemAb p k (conjBy g H) :=
-  ⟨CFSG.IsElementaryAbelian.subgroup_map h.1 (MulAut.conj g).toMonoidHom,
-    by rw [card_conjBy]; exact h.2⟩
-
 theorem FF81Basis.conj (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈ L) :
     FF81Basis b L (conjBy x B) (x * b₁ * x⁻¹) (x * b₂ * x⁻¹) (x * b₃ * x⁻¹) := by
   have hcomm : x * b = b * x := Subgroup.mem_centralizer_singleton_iff.mp (hB.hyp.hLC hx)
   have hxb : x * b * x⁻¹ = b := by rw [hcomm, mul_inv_cancel_right]
   have hxb' : x⁻¹ * b * x = b := by rw [mul_assoc, ← hcomm, inv_mul_cancel_left]
-  have hxbi : x * b⁻¹ * x⁻¹ = b⁻¹ := by rw [s58_conj_inv_eq, hxb]
+  have hxbi : x * b⁻¹ * x⁻¹ = b⁻¹ := by rw [conj_inv', hxb]
   have hxZ : conjBy x (Subgroup.zpowers b) = Subgroup.zpowers b := by
-    rw [s58_zp, hxb]
+    rw [S36.conjBy_zp, hxb]
   have hxiZ : conjBy x⁻¹ (Subgroup.zpowers b) = Subgroup.zpowers b := by
-    rw [s58_zp, inv_inv, hxb']
+    rw [S36.conjBy_zp, inv_inv, hxb']
   have hxnx : ∀ n ∈ L, x * n * x⁻¹ ∈ L := fun n hn =>
     L.mul_mem (L.mul_mem hx hn) (L.inv_mem hx)
   have key : ∀ n a c : G, n * a * n⁻¹ = c →
@@ -106,7 +82,7 @@ theorem FF81Basis.conj (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈
       _ = x * (n * b * n⁻¹) * x⁻¹ := by rw [hxb']
   have hNn : ∀ n ∈ Nor B, x * n * x⁻¹ ∈ Nor (conjBy x B) := by
     intro n hn
-    rw [Q42.nor_conjBy, mem_conjBy_iff]
+    rw [Q42.nor_conjBy, StandardType.GGFF.mem_conjBy]
     have e : x⁻¹ * (x * n * x⁻¹) * x = n := by group
     rw [e]
     exact hn
@@ -115,7 +91,7 @@ theorem FF81Basis.conj (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈
     s58_conjBy_closure3 x b₁ b₂ b₃
   have hxL : conjBy x L = L := by
     ext y
-    rw [mem_conjBy_iff]
+    rw [StandardType.GGFF.mem_conjBy]
     constructor
     · intro h
       have h2 := L.mul_mem (L.mul_mem hx h) (L.inv_mem hx)
@@ -129,20 +105,20 @@ theorem FF81Basis.conj (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈
   have hy₃ : x * b₃ * x⁻¹ ∈ L := hxnx b₃ hB.hb₃
   have helem : IsElemAb 3 3 (Subgroup.closure {x * b₁ * x⁻¹, x * b₂ * x⁻¹, x * b₃ * x⁻¹}) := by
     rw [← hclos]
-    exact s58_isElemAb_conjBy hB.elem x
+    exact isElemAb_conjBy hB.elem x
   have hselfcen : L ⊓ CenS (Subgroup.closure {x * b₁ * x⁻¹, x * b₂ * x⁻¹, x * b₃ * x⁻¹}) =
       Subgroup.closure {x * b₁ * x⁻¹, x * b₂ * x⁻¹, x * b₃ * x⁻¹} := by
     have hc : L ⊓ CenS (conjBy x (Subgroup.closure ({b₁, b₂, b₃} : Set G))) =
         conjBy x (L ⊓ CenS (Subgroup.closure ({b₁, b₂, b₃} : Set G))) := by
-      rw [s58_conjBy_inf, hxL, FF79.conjBy_cenS]
+      rw [s58_conjBy_inf, hxL, FF79.l14_conjBy_cenS]
     rw [← hclos, hc, hB.selfcen]
   have hmono : HasH0 (conjBy x B) b (x * b₁ * x⁻¹) (x * b₂ * x⁻¹) (x * b₃ * x⁻¹) := by
     obtain ⟨hel, _, ⟨n₀, hn₀, a0, a1, a2, a3⟩, ⟨n₁, hn₁, c0, c1, c2, c3⟩,
       ⟨n₂, hn₂, d0, d1, d2, d3⟩, ⟨n₃, hn₃, e0, e1, e2, e3⟩⟩ := hB.mono
-    exact ⟨s58_isElemAb_conjBy hel x, hBx,
+    exact ⟨isElemAb_conjBy hel x, hBx,
       ⟨x * n₀ * x⁻¹, hNn n₀ hn₀, by rw [key' _ _ a0, hxbi], key _ _ _ a1, key _ _ _ a2,
         key _ _ _ a3⟩,
-      ⟨x * n₁ * x⁻¹, hNn n₁ hn₁, by rw [key' _ _ c0, hxb], by rw [key _ _ _ c1, s58_conj_inv_eq],
+      ⟨x * n₁ * x⁻¹, hNn n₁ hn₁, by rw [key' _ _ c0, hxb], by rw [key _ _ _ c1, conj_inv'],
         key _ _ _ c2, key _ _ _ c3⟩,
       ⟨x * n₂ * x⁻¹, hNn n₂ hn₂, by rw [key' _ _ d0, hxb], key _ _ _ d1, key _ _ _ d2,
         key _ _ _ d3⟩,
@@ -163,14 +139,14 @@ theorem FF81Basis.conj (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈
     obtain ⟨n, hn, hnD⟩ := hB.fus (conjBy x⁻¹ (conjBy g (Subgroup.zpowers b)))
       ⟨hle, x⁻¹ * g, (FF79.L41.conjBy_conjBy x⁻¹ g _).symm⟩
     refine ⟨x * n * x⁻¹, hNn n hn, ?_⟩
-    rw [s58_conj_fn, hxiZ, hnD, s58_conj_cancel]
+    rw [s58_conj_fn, hxiZ, hnD, FF79.l14_conjBy_inv_conjBy]
   have hstab : ∀ n ∈ Nor (conjBy x B), conjBy n (Subgroup.zpowers b) = Subgroup.zpowers b →
       n * b * n⁻¹ ∈ ({b, b⁻¹} : Set G) ∧
         ∀ y ∈ ({x * b₁ * x⁻¹, x * b₂ * x⁻¹, x * b₃ * x⁻¹} : Set G),
           n * y * n⁻¹ ∈ ({x * b₁ * x⁻¹, (x * b₁ * x⁻¹)⁻¹, x * b₂ * x⁻¹, (x * b₂ * x⁻¹)⁻¹,
             x * b₃ * x⁻¹, (x * b₃ * x⁻¹)⁻¹} : Set G) := by
     intro n hn hnZ
-    rw [Q42.nor_conjBy, mem_conjBy_iff] at hn
+    rw [Q42.nor_conjBy, StandardType.GGFF.mem_conjBy] at hn
     have hmZ : conjBy (x⁻¹ * n * x) (Subgroup.zpowers b) = Subgroup.zpowers b := by
       rw [s58_conj_fn', hxZ, hnZ, hxiZ]
     obtain ⟨h1, h2⟩ := hB.stab (x⁻¹ * n * x) hn hmZ
@@ -188,7 +164,7 @@ theorem FF81Basis.conj (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈
       · left
         rw [h1, hxb]
       · right
-        rw [h1, s58_conj_inv_eq, hxb]
+        rw [h1, conj_inv', hxb]
     · intro y hy
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
       rcases hy with rfl | rfl | rfl
@@ -201,22 +177,22 @@ theorem FF81Basis.conj (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈
   have hcenSyl : ∀ y ∈ CenS (conjBy x B), IsPGroup 3 (Subgroup.zpowers y) →
       y ∈ conjBy x B := by
     intro y hy hyP
-    rw [FF79.conjBy_cenS, mem_conjBy_iff] at hy
+    rw [FF79.l14_conjBy_cenS, StandardType.GGFF.mem_conjBy] at hy
     have hz : Subgroup.zpowers (x⁻¹ * y * x) = conjBy x⁻¹ (Subgroup.zpowers y) := by
-      rw [s58_zp, inv_inv]
+      rw [S36.conjBy_zp, inv_inv]
     have hzP : IsPGroup 3 (Subgroup.zpowers (x⁻¹ * y * x)) := by
       rw [hz]
       exact FF79.isPGroup_conjBy hyP x⁻¹
-    rw [mem_conjBy_iff]
+    rw [StandardType.GGFF.mem_conjBy]
     exact hB.cenSyl _ hy hzP
   have hcenOdd : Odd (Nat.card (CenS (conjBy x B))) := by
-    rw [FF79.conjBy_cenS, card_conjBy]
+    rw [FF79.l14_conjBy_cenS, L41.card_conjBy]
     exact hB.cenOdd
   have hmeet : ∃ n ∈ Nor (conjBy x B),
       n * b * n⁻¹ ∈ Subgroup.closure {x * b₁ * x⁻¹, x * b₂ * x⁻¹, x * b₃ * x⁻¹} := by
     obtain ⟨n, hn, hnb⟩ := hB.meet
     refine ⟨x * n * x⁻¹, hNn n hn, ?_⟩
-    rw [key' n _ rfl, ← hclos, mem_conjBy_iff]
+    rw [key' n _ rfl, ← hclos, StandardType.GGFF.mem_conjBy]
     have e : x⁻¹ * (x * (n * b * n⁻¹) * x⁻¹) * x = n * b * n⁻¹ := by group
     rw [e]
     exact hnb

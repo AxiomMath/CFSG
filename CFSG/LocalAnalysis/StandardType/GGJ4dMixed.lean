@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGJ4dComponentWeyl
 import all CFSG.LocalAnalysis.StandardType.GGJ4dComponents
 public import CFSG.LocalAnalysis.StandardType.GGJ4dKernel24
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnGenUni
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -19,23 +20,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Standar
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33d
-
-theorem j4d_rationalRoots_eq_componentRoots
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
-    {a : Fin τ.rank → Lˣ} (i : KernelComponent (rootCharHom a))
-    (hstab : ∀ γ ∈ componentRoots (rootCharHom a) i,
-      S.ρ γ ∈ componentRoots (rootCharHom a) i) :
-    rationalRoots S.ρ (rootCharHom a) i = componentRoots (rootCharHom a) i := by
-  ext γ
-  constructor
-  · rintro ⟨k, δ, hδ, rfl⟩
-    induction k with
-    | zero => exact hδ
-    | succ k ih =>
-        rw [Function.iterate_succ_apply']
-        exact hstab _ ih
-  · intro hγ
-    exact ⟨0, γ, hγ, rfl⟩
 
 private theorem e6Graph_latPerm_sq (x : Fin Tag.E6.rank → ℤ) :
     latPerm e6Graph (latPerm e6Graph x) = x := by
@@ -148,7 +132,7 @@ theorem j4d_mixed_detects
       apply hδ'notneg
       have hδ'eq : δ' = -γ := by rw [h, neg_neg]
       rw [hδ'eq, S.frob.neg_eq, hγstable, neg_neg]
-    have hγγ : iform γ γ = 2 := iform_self_eq_two_of_simplyLaced' hτE6 hγr
+    have hγγ : iform γ γ = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτE6 hγr
     have hσγ : latPerm e6Graph γ = γ := by
       have h3 := hρ γ hγr
       rw [hγstable] at h3
@@ -185,12 +169,12 @@ theorem j4d_mixed_detects
         simpa [hxdef] using h0'
       have hxnotpos : S.ρ x ≠ x := by
         intro h
-        have h2 : iform x x = 2 := iform_self_eq_two_of_simplyLaced' hτE6 hxr
+        have h2 : iform x x = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτE6 hxr
         rw [h, h2] at horthx
         norm_num at horthx
       have hxnotneg : S.ρ x ≠ -x := by
         intro h
-        have h2 : iform x x = 2 := iform_self_eq_two_of_simplyLaced' hτE6 hxr
+        have h2 : iform x x = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτE6 hxr
         have hneg : iform x (-x) = -2 := by
           rw [← neg_one_smul (R := ℤ) x, iform_smul_right, h2]
           norm_num
@@ -227,12 +211,12 @@ theorem j4d_mixed_detects
         simpa [hxdef] using h0'
       have hxnotpos : S.ρ x ≠ x := by
         intro h
-        have h2 : iform x x = 2 := iform_self_eq_two_of_simplyLaced' hτE6 hxr
+        have h2 : iform x x = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτE6 hxr
         rw [h, h2] at horthx
         norm_num at horthx
       have hxnotneg : S.ρ x ≠ -x := by
         intro h
-        have h2 : iform x x = 2 := iform_self_eq_two_of_simplyLaced' hτE6 hxr
+        have h2 : iform x x = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτE6 hxr
         have hneg : iform x (-x) = -2 := by
           rw [← neg_one_smul (R := ℤ) x, iform_smul_right, h2]
           norm_num

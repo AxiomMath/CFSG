@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DWFldSL2
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -62,12 +63,6 @@ theorem subset_of_forall_mem_radical [Finite C] (hD : IsTransClass34 D) (U : Sub
   rw [← hc]
   exact ((hcS s₀).1 ⟨hs₀D, hs₀U⟩).2
 
-theorem eq_one_of_sq_eq_one_of_charP_two {F : Type*} [Field F] [CharP F 2] {l : F}
-    (hl : l ^ 2 = 1) : l = 1 := by
-  have h2 : (l - 1) ^ 2 = 0 := by
-    linear_combination hl + (1 - l) * (CharTwo.two_eq_zero : (2 : F) = 0)
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)
-
 theorem injective_of_ker_scalar {F G : Type*} [Field F] [CharP F 2] [Group G]
     (ρ : Matrix.SpecialLinearGroup (Fin 2) F →* G)
     (hker : ∀ g ∈ ρ.ker, ∃ l : Fˣ, (l : F) ^ 2 = 1 ∧
@@ -78,19 +73,7 @@ theorem injective_of_ker_scalar {F G : Type*} [Field F] [CharP F 2] [Group G]
   obtain ⟨l, hl, hgl⟩ := hker g hg
   rw [Subgroup.mem_bot]
   ext i j
-  rw [hgl, eq_one_of_sq_eq_one_of_charP_two hl, one_smul, Matrix.SpecialLinearGroup.coe_one]
-
-theorem exists_ne_zero_ne_one_of_four_le {F : Type*} [Field F] [Finite F]
-    (hF : 4 ≤ Nat.card F) : ∃ s : F, s ≠ 0 ∧ s ≠ 1 := by
-  by_contra! h
-  have hsurj : Function.Surjective fun b : Bool => if b then (1 : F) else 0 := by
-    intro s
-    by_cases hs : s = 0
-    · exact ⟨false, by simp [hs]⟩
-    · exact ⟨true, by simp [h s hs]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [show Nat.card Bool = 2 by simp] at hle
-  omega
+  rw [hgl, gmb_eq_one_of_sq_eq_one hl, one_smul, Matrix.SpecialLinearGroup.coe_one]
 
 theorem IsTransClass34.image {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {D : Set X}
     (hD : IsTransClass34 D) : IsTransClass34 (e '' D) := by

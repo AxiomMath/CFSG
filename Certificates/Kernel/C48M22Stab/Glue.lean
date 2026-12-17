@@ -113,8 +113,8 @@ theorem masks8 : ((e8Gen.zip e8Masks).all fun p => masksOK 22 e8T (toTable p.1) 
   have e : e8Gen.zip e8Masks = [(e8Gen.getD 0 1, [1, 4, 2]), (e8Gen.getD 1 1, [5, 3, 7])] := rfl
   rw [e, List.all_cons, List.all_cons, List.all_nil, Bool.and_true, toTable_e8Gen 0 (by norm_num),
     toTable_e8Gen 1 (by norm_num), e8T, mapW,
-    masksOK_tabP hsz (ppL e8W) (CFSG.KC.HeGlueK.PP_of_permOK2 hsz kP0),
-    masksOK_tabP hsz (ppL e8W) (CFSG.KC.HeGlueK.PP_of_permOK2 hsz kP1)]
+    masksOK_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppL e8W) (CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M22OC.szOK' kP0),
+    masksOK_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppL e8W) (CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M22OC.szOK' kP1)]
   exact Bool.and_eq_true_iff.2 ⟨kM0, kM1⟩
 
 theorem stab8 :

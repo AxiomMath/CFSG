@@ -28,7 +28,7 @@ public theorem CFSG.lemma_5_2_b
     let Ωc : Subgroup (Subgroup.center R) := omega₁ (G := Subgroup.center R) (p := p)
     have hΩcelem : IsElementaryAbelian p Ωc := by
       let : IsMulCommutative (Subgroup.center R) := inferInstance
-      simpa [Ωc] using omega1_isElementaryAbelian_of_commutative (p := p) (Subgroup.center R)
+      simpa [Ωc] using IsElementaryAbelian.omega₁_of_isMulCommutative (p := p) (Subgroup.center R)
     let : IsElementaryAbelian p Ωc := hΩcelem
     refine
       { toIsMulCommutative := by
@@ -67,7 +67,7 @@ public theorem CFSG.lemma_5_2_b
     exact (Subgroup.le_centralizer_iff).mp hZcentE
   have hZEelem : IsElementaryAbelian p ↥(Z ⊔ E : Subgroup R) := by
     let : IsElementaryAbelian p Z := hZelem
-    exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := Z) (C := E) hEcentZ
+    exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := Z) (C := E) hEcentZ
   have hEZ_eq : E = Z ⊔ E := by
     exact hEmax' (Z ⊔ E : Subgroup R) le_sup_right hZEelem
   have hZ_le_E : Z ≤ E := by
@@ -196,10 +196,10 @@ public theorem CFSG.lemma_5_2_b
       have hczpow_centE : Subgroup.zpowers c ≤ Subgroup.centralizer (E : Set R) :=
         (Subgroup.zpowers_le).2 hc.2
       have hczpow_elem : IsElementaryAbelian p (Subgroup.zpowers c) :=
-        isElementaryAbelian_zpowers_of_pow_eq_one (p := p) (x := c) (hWpow ⟨c, hc.1⟩)
+        CFSG.isElementaryAbelian_zpowers_of_pow_eq_one_local (p := p) (x := c) (hWpow ⟨c, hc.1⟩)
       let : IsElementaryAbelian p (Subgroup.zpowers c) := hczpow_elem
       have hsup_elem : IsElementaryAbelian p ↥(E ⊔ Subgroup.zpowers c : Subgroup R) := by
-        exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := E)
+        exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := E)
           (C := Subgroup.zpowers c) hczpow_centE
       have hsup_eq : E ⊔ Subgroup.zpowers c = E :=
         (hEmax' (E ⊔ Subgroup.zpowers c) le_sup_left hsup_elem).symm
@@ -375,7 +375,7 @@ public theorem CFSG.lemma_5_2_b
       have hk_one : k = 1 := by omega
       simpa [hk_one] using hk
     have hCsub_card : Nat.card Csub = Nat.card C := by
-      exact natCard_subgroupOf_eq C W hC_le_W
+      exact CFSG.rankThree_card_subgroupOf_eq C W hC_le_W
     have hCsub_card_eq_p : Nat.card Csub = p := by
       rw [hCsub_card, hC_eq_Z, hZcard_eq_p]
     calc

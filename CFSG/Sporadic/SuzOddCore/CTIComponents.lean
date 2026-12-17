@@ -3,40 +3,15 @@ module
 public import CFSG.Sporadic.SuzOddCore.CTIFirst
 public import CFSG.Sporadic.SuzOddCore.CTISecond
 public import CFSG.Sporadic.SuzOddCore.SmallModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public noncomputable section
 
 namespace CFSG.Sporadic.SuzOddCore
 
 open CFSG CFSG.LocalCores CFSG.Certificates CFSG.Monster.B.Co2
-
-theorem center_map_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := Subgroup.mem_center_iff.1 hx (e.symm g)
-    have := congrArg e this
-    simpa using this
-  · intro hy
-    refine ⟨e.symm y, Subgroup.mem_center_iff.2 fun g => ?_, by simp⟩
-    have := Subgroup.mem_center_iff.1 hy (e g)
-    have := congrArg e.symm this
-    simpa using this
-
-theorem card_quotient_center_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (G ⧸ Subgroup.center G) = Nat.card (H ⧸ Subgroup.center H) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (center_map_equiv e)).toEquiv
-
-theorem component_quotient_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {B : Subgroup G} (hB : IsComponent B) :
-    IsComponent (B.map e.toMonoidHom) ∧
-      Nat.card (B ⧸ Subgroup.center B) =
-        Nat.card (B.map e.toMonoidHom ⧸ Subgroup.center (B.map e.toMonoidHom)) :=
-  ⟨isComponent_map_mulEquiv e hB,
-    card_quotient_center_equiv (B.equivMapOfInjective e.toMonoidHom e.injective)⟩
 
 theorem centralizer_map_equiv {S : Type*} [Group S] (f : S ≃* suzM) (a : S) :
     (Subgroup.centralizer ({a} : Set S)).map (suzM.subtype.comp f.toMonoidHom) =
@@ -87,12 +62,12 @@ theorem CTI_Suz_involution_local_components_simple_quotient_order
   rcases h01 with h0 | h1
   · obtain ⟨g2⟩ := key 0 (by norm_num) h0
     set g := g1.trans g2
-    obtain ⟨hB', hcard⟩ := component_quotient_of_equiv g hB
+    obtain ⟨hB', hcard⟩ := ONOddCore.component_card_of_mulEquiv g hB
     rw [hcard]
     exact CTI_Suz_first_involution_local_component_simple_quotient_order _ hB'
   · obtain ⟨g2⟩ := key 1 (by norm_num) h1
     set g := g1.trans g2
-    obtain ⟨hB', -⟩ := component_quotient_of_equiv g hB
+    obtain ⟨hB', -⟩ := ONOddCore.component_card_of_mulEquiv g hB
     exact absurd hB' (CTI_Suz_second_involution_centralizer_has_no_components.2 _)
 
 end CFSG.Sporadic.SuzOddCore

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5LayerFrame
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeLift
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -94,15 +95,6 @@ theorem conj_scalar_mul_six (P M : GL (Fin 6) K) (c : Kˣ) :
     _ = (GeneralLinearGroup.scalar (Fin 6) c * P⁻¹) * (M * P) := by rw [h]
     _ = GeneralLinearGroup.scalar (Fin 6) c * (P⁻¹ * M * P) := by group
 
-theorem exists_perm_ne_zero_of_det {m : Type*} [Fintype m] [DecidableEq m] {R : Type*}
-    [CommRing R] {M : Matrix m m R} (h : M.det ≠ 0) :
-    ∃ σ : Equiv.Perm m, ∀ i, M (σ i) i ≠ 0 := by
-  rw [Matrix.det_apply] at h
-  obtain ⟨σ, -, hσ⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  refine ⟨σ, fun i hi => hσ ?_⟩
-  have h0 : ∏ j, M (σ j) j = 0 := Finset.prod_eq_zero (Finset.mem_univ i) hi
-  rw [h0, smul_zero]
-
 theorem pow_eq_one_of_conj_diag {P X : GL (Fin 6) K} {η : Fin 6 → Kˣ}
     (h : P⁻¹ * X * P = diagHom 6 η) {m : ℕ} (hX : X ^ m = 1) (j : Fin 6) : η j ^ m = 1 := by
   have h1 : (diagHom 6 η) ^ m = 1 := by
@@ -173,7 +165,7 @@ theorem exists_frame_data_heis (hKd : UnitaryFieldData 2 n K) (hpq : 3 ∣ 2 ^ n
     rw [e1, e2, hYZ]
   have hdet : ((Y' : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det ≠ 0 :=
     ((Matrix.isUnit_iff_isUnit_det _).mp (Units.isUnit Y')).ne_zero
-  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero_of_det hdet
+  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero hdet
   refine ⟨P', P.2, η, ε, σ, hη', hε', fun j => ?_, fun j => ?_,
     pow_eq_one_of_conj_diag hη' hX3, pow_eq_one_of_conj_diag hε' hZ3⟩
   · have h1 := congrArg (fun g : GL (Fin 6) K => (g : Matrix (Fin 6) (Fin 6) K) (σ j) j) hXY'
@@ -273,7 +265,7 @@ theorem twoBlocks_of_central (hKd : UnitaryFieldData 2 n K) (hpq : 3 ∣ 2 ^ n +
     push Not at hcon
     apply hZs
     have h1 : diagHom 6 ε = GeneralLinearGroup.scalar (Fin 6) (ε 0) :=
-      diagHom_eq_scalar_iff.mpr fun k => hcon k 0
+      HardMathSupport.Timmesfeld.LinearRank.diagHom_eq_scalar_iff.mpr fun k => hcon k 0
     have h2 : Z = P * (P⁻¹ * Z * P) * P⁻¹ := by group
     rw [hε, h1] at h2
     refine ⟨ε 0, ?_⟩

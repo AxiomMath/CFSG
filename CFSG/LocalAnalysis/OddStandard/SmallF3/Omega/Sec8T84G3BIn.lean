@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AQ
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F3Yb
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84E4Syl
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F1Defs
 
 public section
 
@@ -17,11 +18,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G}
   {E Y1 Y2 T T1 T2 V1 V2 F1 F2 : Subgroup G}
-
-theorem sec8t84g3b_F2_e16 (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) : IsElemAb2 F2 4 := by
-  rw [D.F2_eq]
-  exact ⟨CFSG.Open.IsElemAbelian.map D.mod1.F_e16.1 _, by
-    rw [Subgroup.card_map_of_injective (MulAut.conj t).injective, D.mod1.F_e16.2]⟩
 
 theorem sec8t84g3b_sylow (h : Sec8T84GSet G t E Y1 Y2 T T1 T2 V1 V2 F1 F2) :
     IsSylow2Of T1 Y1 ∧ IsSylow2Of T2 Y2 := by
@@ -37,8 +33,8 @@ theorem sec8t84g3b_side1 (h : Sec8T84GSet G t E Y1 Y2 T T1 T2 V1 V2 F1 F2) :
   obtain ⟨H, hH⟩ := sec8t84_ydata1 h.E8 h.XO
   rw [← h.V1_eq] at hH
   have hmod := h.D.mod1
-  have hF2T : F2 ≤ T2 := sec8t84g3a_F2_le_T2 h.D
-  have hV2T : V2 ≤ T2 := sec8t84g3a_V2_le_T2 h.D
+  have hF2T : F2 ≤ T2 := sec8t84g4_F2_le h.D
+  have hV2T : V2 ≤ T2 := sec8t84g4_V2_le h.D
   have hT2Y : T2 ≤ Y2 := by rw [h.T2_eq]; exact inf_le_right
   have hT1T : T1 ≤ T := by rw [h.T1_eq]; exact inf_le_left
   have hV2E : V2 ≤ E := by rw [h.V2_eq]; exact inf_le_left
@@ -78,8 +74,8 @@ theorem sec8t84g3b_side2 (h : Sec8T84GSet G t E Y1 Y2 T T1 T2 V1 V2 F1 F2) :
   obtain ⟨H, hH⟩ := sec8t84_ydata2 h.E8 h.XO
   rw [← h.V2_eq] at hH
   have hmod := h.D.mod1
-  have hF2T : F2 ≤ T2 := sec8t84g3a_F2_le_T2 h.D
-  have hV2T : V2 ≤ T2 := sec8t84g3a_V2_le_T2 h.D
+  have hF2T : F2 ≤ T2 := sec8t84g4_F2_le h.D
+  have hV2T : V2 ≤ T2 := sec8t84g4_V2_le h.D
   have hT1Y : T1 ≤ Y1 := by rw [h.T1_eq]; exact inf_le_right
   have hT2T : T2 ≤ T := by rw [h.T2_eq]; exact inf_le_left
   have hV1E : V1 ≤ E := by rw [h.V1_eq]; exact inf_le_left
@@ -90,7 +86,7 @@ theorem sec8t84g3b_side2 (h : Sec8T84GSet G t E Y1 Y2 T T1 T2 V1 V2 F1 F2) :
     ydata := hH
     P_syl := hS2
     F_le_P := hF2T
-    F_e16 := sec8t84g3b_F2_e16 h.D
+    F_e16 := sec8t84_F2_isElemAb2 h.D
     F_ne := sec8t84g3a_F2_ne_V2 h.D
     F'_le := hmod.F_le.trans hT1Y
     V_eq := h.V2_eq

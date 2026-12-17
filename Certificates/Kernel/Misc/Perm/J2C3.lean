@@ -93,7 +93,6 @@ theorem enum : chkEnum = true := by
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
   CFSG.RankThree.PartTwo.Sec4.Sporadic CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
   CFSG.ComponentClassification.J2Cover CFSG.Certificates.Native CFSG.Monster.B.Co2.Native in
-open Certificates in
 theorem facts : j2Check3 = true := by
   unfold j2Check3
   rw [elts, enum, cls, npAll, fix, six, tenAll, sets, delta]

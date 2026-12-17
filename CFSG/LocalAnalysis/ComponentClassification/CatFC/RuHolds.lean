@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenOuter
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSROrd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableMonster
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableRu
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Representations.ComplementActsFreelyKernelCharacters
 import CFSG.FeitThompson.Foundations.CoprimeActionFittingFaithful
 import CFSG.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
 import CFSG.FeitThompson.Representations.RegularRepresentationContainsIrreducibles
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -24,7 +26,7 @@ variable {H E : Type*} [Group H] [Group E] {φ : E →* MulAut H}
 instance instFintypeSemidirectProduct [Fintype H] [Fintype E] : Fintype (H ⋊[φ] E) :=
   Fintype.ofEquiv (H × E) equivProd.symm
 
-instance instNormalRangeInl : ((inl : H →* H ⋊[φ] E).range).Normal := range_inl_normal
+instance instNormalRangeInl : ((inl : H →* H ⋊[φ] E).range).Normal := CFSG.instNormalRangeInl
 
 theorem index_range_inl : ((inl : H →* H ⋊[φ] E).range).index = Nat.card E := by
   rw [range_inl_eq_ker_rightHom, Subgroup.index_ker,
@@ -148,7 +150,7 @@ theorem indClassFun_kernelClassFun_mem_Irr [Nontrivial H]
 theorem indClassFun_kernelClassFun_one (θ : H → ℂ) :
     indClassFun (inl : H →* H ⋊[φ] E).range (kernelClassFun φ θ) 1
       = (Nat.card E : ℂ) * θ 1 := by
-  rw [NormalInducedFamily.indClassFun_one_eq_index_mul, index_range_inl, kernelClassFun_one]
+  rw [indClassFun_apply_one, index_range_inl, kernelClassFun_one]
 
 theorem indClassFun_kernelClassFun_eq_iff {θ ψ : H → ℂ} (hθ : θ ∈ Irr H) (hψ : ψ ∈ Irr H) :
     indClassFun (inl : H →* H ⋊[φ] E).range (kernelClassFun φ θ)

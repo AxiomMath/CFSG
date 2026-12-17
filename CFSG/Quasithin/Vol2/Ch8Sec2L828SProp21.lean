@@ -84,7 +84,7 @@ theorem s828_prop21 {T L I H : Subgroup G} {h : G} {k : ℕ} [hc : IsMulCommutat
     exact inf_le_right
   have hAP : A ≤ pCoreOf 2 (ch82I V h) := inf_le_right
   have hAe : IsElemAbelian 2 A := isElemAbelian_of_le_conjSub_82 hV inf_le_left
-  have hAp : IsPGroup 2 ↥A := B6.isPGroup_of_isElemAbelian hAe
+  have hAp : IsPGroup 2 ↥A := G92.isPGroup_two_of_elem hAe
   have hVA : ⁅V, A⁆ ≤ B :=
     (Subgroup.commutator_mono le_rfl hAP).trans (s828_commutator_V_le_B hP hker)
   have hB'le : ⁅V, A⁆ ⊔ ⁅V, LU⁆ ⊔ U ≤ B := sup_le (sup_le hVA hVB) hUB
@@ -116,7 +116,7 @@ theorem s828_prop21 {T L I H : Subgroup G} {h : G} {k : ℕ} [hc : IsMulCommutat
       rw [hk]
       exact (hMB0 V (autOn L V) (autOn A V) hX hXe).2.2.2 (hrows.2.2.2 hr)
   have hmB : mQuot V B = k := hSyl G T L I hyp h731 h821 hc hrow H h k hH hh hCc
-  have hVp : IsPGroup 2 ↥V := B6.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem hV
   have hBV : B ≤ V := inf_le_left
   have e1 := card_eq_two_pow_mul hVp hBV
   have e2 := card_eq_two_pow_mul hVp (hB'le.trans hBV)

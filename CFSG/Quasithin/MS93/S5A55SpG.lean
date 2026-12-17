@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S5A55SpR
 public import CFSG.Quasithin.MS93.S5A55SpZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -193,7 +194,7 @@ theorem sp4Case55_std (hq : ∃ t : F, t ≠ 0 ∧ t ≠ 1) {R A₀ D Z : Subgro
       H.map (MulAut.conj (gEl ν ν')⁻¹).toMonoidHom ⊔ Z = ⊤ := by
     intro ν ν' H h
     have := congrArg (Subgroup.map (MulAut.conj (gEl ν ν')⁻¹).toMonoidHom) h
-    rwa [Subgroup.map_sup, map_conj_map_conj', inv_mul_cancel, map_conj_one,
+    rwa [Subgroup.map_sup, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one',
       Subgroup.map_top_of_surjective _ (MulAut.conj _).surjective] at this
   rcases hZ with ⟨c, hc, hcl, hXc⟩ | ⟨hZQ, hZc⟩
   ·

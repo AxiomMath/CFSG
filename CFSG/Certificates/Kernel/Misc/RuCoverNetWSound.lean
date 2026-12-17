@@ -170,12 +170,6 @@ theorem eqW_spec (hA' : iA < 31) (hB' : iB < 31) (hZ' : iZ < 31) (hA : Good 14 1
   rw [hc u, hc v, cpermL_encZ u hu, cpermL_encZ v hv] at e
   exact e
 
-theorem ne_of_notB' {a b : Nat} (h : notB (Nat.beq a b) = true) : a ≠ b := by
-  intro hab
-  subst hab
-  rw [Nat.beq_refl] at h
-  exact Bool.false_ne_true h
-
 theorem neW_spec (hA' : iA < 31) (hB' : iB < 31) (hZ' : iZ < 31) (hA : Good 14 16240 (V iA))
     (hB : Good 14 16240 (V iB)) (hZ : Good 14 16240 (V iZ)) {u v : List Int} {b x y : Nat}
     (hb : b < 16240) (hu : ∀ l ∈ u, l ≠ 0 ∧ l.natAbs ≤ 3) (hv : ∀ l ∈ v, l ≠ 0 ∧ l.natAbs ≤ 3)
@@ -188,15 +182,15 @@ theorem neW_spec (hA' : iA < 31) (hB' : iB < 31) (hZ' : iZ < 31) (hA : Good 14 1
   rw [← hc u] at g1
   rw [← hc v] at g2
   unfold neW at h
-  obtain ⟨h1, h⟩ := andB_eq h
-  obtain ⟨h2, h3⟩ := andB_eq h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
   have e1 := mapsTo_spec (n := 16240) (by decide) hb g1 h1
   have e2 := mapsTo_spec (n := 16240) (by decide) hb g2 h2
   rw [hc u, cpermL_encZ u hu] at e1
   rw [hc v, cpermL_encZ v hv] at e2
   intro he
   rw [he] at e1
-  exact ne_of_notB' h3 (e1.symm.trans e2)
+  exact KS.Fi24ThreeO.ne_of_notB_beq h3 (e1.symm.trans e2)
 
 end Words
 

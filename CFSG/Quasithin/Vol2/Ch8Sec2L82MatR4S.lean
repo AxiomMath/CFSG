@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatGen
 public import CFSG.Quasithin.Background.HLUCoc24
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,12 +41,6 @@ theorem cover_r4s : ∀ l ∈ mb4L9, l ∈ combos mb4L2 := by decide +kernel
 
 theorem ktTriv_r4s : ∀ i < 6, ∀ b ∈ mb4L9, (actM (ktCols i) b ^^^ b) ∈ combos uTBasis := by
   decide +kernel
-
-theorem maskSub_le_of_combos_r4s {n : ℕ} {L L' : List ℕ} (h : ∀ l ∈ L, l ∈ combos L') :
-    maskSub n L ≤ maskSub n L' := by
-  rintro _ ⟨m, hm, rfl⟩
-  exact toW_mem_maskSub (mem_of_combos (fun m => m ∈ combos L') (zero_mem_combos L')
-    (fun a b ha hb => xor_mem_combos L' ha hb) L h m hm)
 
 theorem img11_trQ_closure_r4s :
     img11 trQ = Subgroup.closure ({rhoTrA, rhoTrB} : Set (MulAut W11)) := by
@@ -153,7 +148,7 @@ theorem le_card_of_ktRho_r4s (K : Subgroup (MulAut W11))
 theorem std4_cent_le_closure
     (hS : Nat.card ↥(img11 AutPerm ⊓ stabSub UT) ≤ 64512) :
     img11 trQ ⊓ centSub UT ≤ Subgroup.closure (Set.range fun i : Fin 6 => ktRho i) := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hC64 := le_card_cent
   have hCK := card_cent_mul_le
   have hQ : 10752 ≤ Nat.card ↥trQ := by

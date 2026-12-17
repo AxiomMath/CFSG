@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalReciprocal
 public import CFSG.RankThree.PartOne.KC.PrimaryDecomposition
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -55,9 +56,6 @@ theorem OddOrderIsometry.polar_aeval (hx : OddOrderIsometry Q p x) (f : K[X]) (v
       mul_apply_eq_comp, QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right,
       one_apply_eq_self]
     rw [hx.polar_pow]
-
-theorem toLinearMap_pow (x : V ≃ₗ[K] V) (n : ℕ) : (x ^ n).toLinearMap = x.toLinearMap ^ n :=
-  map_pow (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := K) (M := V)) x n
 
 end Setup
 
@@ -284,3 +282,34 @@ end Primary
   primaryComponent x h ⊔ primaryComponent x (reciprocalPolynomial h)
 
 end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2
+open Polynomial
+open CFSG.RankThree.PartOne.KCOrthogonal
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2
+open Polynomial
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem reciprocalPolynomial_X_add_C {c : K} (hc : c ≠ 0) :
+    reciprocalPolynomial (X + C c : K[X]) = X + C c⁻¹ := by
+  have h0 : (X + C c : K[X]).coeff 0 = c := by simp
+  have hX : (X : K[X]).reverse = 1 := by
+    have := reverse_mul_X (1 : K[X])
+    rw [one_mul] at this
+    rw [this, show (1 : K[X]) = C 1 from C_1.symm, reverse_C]
+  have h1 : (X + C c : K[X]).reverse = 1 + C c * X := by
+    rw [reverse_add_C, hX, natDegree_X, pow_one]
+  unfold reciprocalPolynomial
+  rw [h0, h1, mul_add, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul, mul_one]
+  ring
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2

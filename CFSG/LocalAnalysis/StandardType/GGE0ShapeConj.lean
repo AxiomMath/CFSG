@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGOTwoStarFrame
 public import CFSG.LocalAnalysis.StandardType.GGSteinbergCorrection
 public import CFSG.LocalAnalysis.StandardType.GGE0ShapeConjAux
 public import CFSG.LocalAnalysis.StandardType.GGE0ShapeConjAux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +52,7 @@ theorem ggSixStepOne_conj {G : Type} [Group G] [Finite G]
         convert h2 using 1
         group
       · rwa [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
-    rw [← shapeConj_map_conj_inv_cancel' Q' g, hggM]
+    rw [← map_conj_cancel Q' g, hggM]
     exact Subgroup.map_mono hQ
   · obtain ⟨P, hBsP, huniq⟩ := hSyl
     let M : Subgroup G := ggM 3 B x L D J
@@ -113,10 +115,10 @@ theorem ggSixStepOne_conj {G : Type} [Group G] [Finite G]
         rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hcard',
           Subgroup.card_map_of_injective (MulAut.conj g).injective]
       have hel : IsElemAbelian 3 (E'.map (MulAut.conj g⁻¹).toMonoidHom) :=
-        shapeConj_isElemAbelian_map_conj hel' g⁻¹
+        LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hel' g⁻¹
       have hEq := huniq _ hE hel hcard
       calc E' = (E'.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-              (shapeConj_map_conj_inv_cancel' E' g).symm
+              (map_conj_cancel E' g).symm
            _ = Bs.map (MulAut.conj g).toMonoidHom := by rw [hEq]
   · intro a' ha'
     have ha'' : a' ∈ (Subgroup.normalizer (Bs : Set G)).map (MulAut.conj g).toMonoidHom := by
@@ -140,16 +142,16 @@ theorem ggG0_map_conj {G : Type} [Group G] [Finite G]
         (K.map (MulAut.conj g⁻¹).toMonoidHom) := by
       have h1 := shapeConj_largeEvenSHat_map_conj h.1 g⁻¹
       have hy : g⁻¹ * y * g⁻¹⁻¹ = g⁻¹ * y * g := by group
-      rwa [shapeConj_map_conj_inv_cancel B g, hy] at h1
+      rwa [ggQ2s08t1c_map_conj_map_conj_inv B g, hy] at h1
     have hN : LargeEvenNeighbor 3 x (g⁻¹ * y * g)
         (K.map (MulAut.conj g⁻¹).toMonoidHom) D J := by
       have h1 := shapeConj_largeEvenNeighbor_map_conj h.2 g⁻¹
       have hx : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
       have hy : g⁻¹ * y * g⁻¹⁻¹ = g⁻¹ * y * g := by group
-      rwa [shapeConj_map_conj_inv_cancel D g, shapeConj_map_conj_inv_cancel J g, hx, hy] at h1
+      rwa [ggQ2s08t1c_map_conj_map_conj_inv D g, ggQ2s08t1c_map_conj_map_conj_inv J g, hx, hy] at h1
     refine le_iSup_of_le (g⁻¹ * y * g) (le_iSup_of_le (K.map (MulAut.conj g⁻¹).toMonoidHom)
       (le_iSup_of_le ⟨hS, hN⟩ ?_))
-    exact le_of_eq (shapeConj_map_conj_inv_cancel' K g).symm
+    exact le_of_eq (map_conj_cancel K g).symm
   · refine iSup_le fun y => iSup_le fun K => iSup_le fun h => ?_
     have hS : LargeEvenSHat 3 (B.map (MulAut.conj g).toMonoidHom) (g * y * g⁻¹)
         (K.map (MulAut.conj g).toMonoidHom) :=

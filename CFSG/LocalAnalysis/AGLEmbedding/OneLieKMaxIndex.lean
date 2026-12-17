@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieDefs
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieOpMbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -124,7 +126,7 @@ theorem D1OneLieData.exists_indexP (hK : KFactOneLie) (h84 : Asc81bEightFour)
   have hfixN : ∀ (g : Subgroup.normalizer (N : Set G)) (T₀ : Sylow 2 N), g • T₀ = T₀ →
       (g : G) ∈ Subgroup.normalizer (((T₀ : Subgroup N).map N.subtype : Subgroup G) : Set G) := by
     intro g T₀ hg
-    refine mem_normalizer_of_conj_map_le ?_
+    refine CFSG.mem_normalizer_of_map_conj_le ?_
     rintro _ ⟨_, ⟨t, ht, rfl⟩, rfl⟩
     have hmem : g • t ∈ ((g • T₀ : Sylow 2 N) : Subgroup N) := by
       rw [Sylow.pointwise_smul_def]
@@ -253,7 +255,7 @@ theorem D1OneLieData.exists_indexP (hK : KFactOneLie) (h84 : Asc81bEightFour)
     exact Nat.mul_dvd_mul hpΩ hpn
   have hNJ := (hd.d1PlusCore_le_and_commutator hK h84 hD2 hY hWK).2
   have hJT : nclIn H (d1LiftX p H R K) ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun j hj t ht => ?_
+    refine le_normalizer_of_forall_conj fun j hj t ht => ?_
     have hc' := hNJ (Subgroup.commutator_mem_commutator (N.inv_mem (hTN ht)) hj)
     rw [commutatorElement_def, inv_inv] at hc'
     have e : j * t * j⁻¹ = t * (t⁻¹ * j * t * j⁻¹) := by group

@@ -7,6 +7,7 @@ import CFSG.GroupTheory.OddPGroupNoncyclicChar
 import all CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

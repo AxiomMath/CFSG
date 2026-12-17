@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.SporXCent
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -97,14 +98,6 @@ theorem nodup_of_distB {bs : List Nat} (hbs : ∀ b ∈ bs, b < n) {hs : List (N
     have := hd'.1 f' hf'
     rw [he] at this
     exact Bool.false_ne_true this
-
-theorem card_ge_of_nodup {K : Subgroup (Equiv.Perm (Fin n))} {L : List (Equiv.Perm (Fin n))}
-    (hL : L.Nodup) (hK : ∀ x ∈ L, x ∈ K) : L.length ≤ Nat.card K := by
-  classical
-  have : L.length = (L.toFinset : Set (Equiv.Perm (Fin n))).ncard := by
-    rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
-  rw [this, show Nat.card K = (K : Set (Equiv.Perm (Fin n))).ncard from Nat.card_coe_set_eq _]
-  exact Set.ncard_le_ncard (fun x hx => hK x (List.mem_toFinset.mp hx)) (Set.toFinite _)
 
 theorem rep_wF {L : Nat → Nat → Nat} {g : Nat → Equiv.Perm (Fin n)} {nl : Nat}
     (hL : ∀ l < nl, RepF n (L l) (g l)) :

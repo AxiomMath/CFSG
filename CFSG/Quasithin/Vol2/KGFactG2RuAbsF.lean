@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuAbs
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,26 +15,6 @@ open scoped commutatorElement IsMulCommutative
 section Closure
 
 variable {M : Type*} [Group M] {s : Set M}
-
-theorem closure_comm (h : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x) {x y : M}
-    (hx : x ∈ Subgroup.closure s) (hy : y ∈ Subgroup.closure s) : x * y = y * x := by
-  have h1 : ∀ z ∈ s, Subgroup.closure s ≤ Subgroup.centralizer {z} := fun z hz => by
-    rw [Subgroup.closure_le]
-    intro u hu
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    rw [ht]
-    exact h z hz u hu
-  have h2 : Subgroup.closure s ≤ Subgroup.centralizer {y} := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    rw [ht]
-    exact (Subgroup.mem_centralizer_iff.1 (h1 z hz hy) z rfl).symm
-  exact (Subgroup.mem_centralizer_iff.1 (h2 hx) y rfl).symm
 
 theorem closure_sq (h : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x) (hsq : ∀ x ∈ s, x * x = 1) {x : M}
     (hx : x ∈ Subgroup.closure s) : x * x = 1 := by
@@ -51,11 +33,6 @@ end Closure
 variable {Q : Type} [Group Q] [Finite Q] {P T W V : Subgroup Q} {x : Q} {ns : List Q}
   {a : ℕ → Q} {G : Type} [Group G] [Finite G] {K : Subgroup G} {ψ : ↥K →* Q}
   {B : Subgroup G}
-
-omit [Finite G] in
-theorem conjAct_apply_coe {W₀ : Subgroup G} (n : Subgroup.normalizer (W₀ : Set G)) (w : ↥W₀) :
-    ((conjAct W₀ n w : ↥W₀) : G) = (n : G) * w * (n : G)⁻¹ := by
-  simp [conjAct, Subgroup.normalizerMonoidHom_apply_apply_coe]
 
 theorem ff_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     (hker : ψ.ker = Subgroup.center ↥K) (hBK : B ≤ K) (hB : IsG2Block B) {W₀ : Subgroup G}
@@ -79,7 +56,7 @@ theorem ff_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
   let θ : ↥W₀ → Q := fun w => g * ψ ⟨w, hWK w.2⟩ * g⁻¹
   have hθW : ∀ w : ↥W₀, θ w ∈ W := by
     intro w
-    rw [← hgU, mem_map_conj, ← himgW]
+    rw [← hgU, mem_conj_map, ← himgW]
     simpa [θ, mul_assoc] using mem_img_of_mem ψ w.2 (hWK w.2)
   have hθinj : Function.Injective θ := by
     intro u v h
@@ -89,7 +66,7 @@ theorem ff_of_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     exact Subtype.ext (eq_of_img_eq hker hW0Z u.2 v.2 (hWK u.2) (hWK v.2) h1)
   have hθsurj : ∀ y ∈ W, ∃ w : ↥W₀, θ w = y := by
     intro y hy
-    rw [← hgU, mem_map_conj, ← himgW] at hy
+    rw [← hgU, mem_conj_map, ← himgW] at hy
     obtain ⟨w, hw, hwK, he⟩ := exists_of_mem_img ψ hy
     refine ⟨⟨w, hw⟩, ?_⟩
     simp only [θ, he]

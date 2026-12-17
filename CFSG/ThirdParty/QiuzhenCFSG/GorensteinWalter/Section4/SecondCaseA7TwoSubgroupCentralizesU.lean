@@ -70,7 +70,7 @@ public theorem
   have hNFeq : Subgroup.normalizer (F : Set G) = w.M :=
     secondCase_normalizer_fitting_fixed_eq_M hmin c w F hFne hFnormalM
   have hPnormFU : P ≤ Subgroup.normalizer (c.FU : Set G) :=
-    hPleC.trans (inf_le_left.trans (le_normalizer_of_isNormalIn hFUnormalH))
+    hPleC.trans (inf_le_left.trans (le_normalizer_of_isNormalIn_local hFUnormalH))
   let : P.Normalizes c.FU := ⟨hPnormFU⟩
   let : MulDistribMulAction P c.FU :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer P c.FU hPnormFU
@@ -118,7 +118,7 @@ public theorem
     exact hFUodd.coprime_two_left.pow_left n
   have htriv : ActsTrivially (A := P) (G := c.FU) :=
     actsTrivially_of_nilpotent_coprime_and_centralizer_fixedPointSubgroup
-      (fittingSubgroupOf_isNilpotent c.U) hPFUcop hcentralizerFix
+      (fittingSubgroupOf_isNilpotent_local c.U) hPFUcop hcentralizerFix
   have hPcentFU : P ≤ Subgroup.centralizer (c.FU : Set G) := by
     intro p hp
     rw [Subgroup.mem_centralizer_iff]
@@ -133,7 +133,7 @@ public theorem
     exact (mul_inv_eq_iff_eq_mul.mp hconj).symm
   have hPleH : P ≤ c.H := hPleC.trans inf_le_left
   have hPnormU : P ≤ Subgroup.normalizer (c.U : Set G) :=
-    hPleH.trans (le_normalizer_of_isNormalIn hUnormalH)
+    hPleH.trans (le_normalizer_of_isNormalIn_local hUnormalH)
   have hFUleU : c.FU ≤ c.U := fittingSubgroupOf_le c.U
   have hFUnormalU : IsNormalIn c.FU c.U := by
     change IsNormalIn ((fittingSubgroup c.U).map c.U.subtype) c.U
@@ -144,7 +144,7 @@ public theorem
         exact c.U.mul_mem (c.U.mul_mem hu hx) (c.U.inv_mem hu)⟩)
   have hFUnormalSub : (c.FU.subgroupOf c.U).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
-      (H := c.U) (N := c.FU) (le_normalizer_of_isNormalIn hFUnormalU)
+      (H := c.U) (N := c.FU) (le_normalizer_of_isNormalIn_local hFUnormalU)
   have hUsolv : Group.IsSolvable c.U := odd_order_theorem c.U hUodd
   have hself : c.U ⊓ Subgroup.centralizer (c.FU : Set G) ≤ c.FU := by
     change c.U ⊓ Subgroup.centralizer
@@ -155,7 +155,7 @@ public theorem
     rcases hPp.exists_card_eq with ⟨n, hn⟩
     rw [hn]
     exact hUodd.coprime_two_left.pow_left n
-  exact centralizes_of_normal_selfCentralizing_coprime
+  exact centralizes_of_normal_selfCentralizing_coprime_local
     P c.U c.FU hPnormU hFUleU hFUnormalSub hPcentFU hself hcop hUsolv
 
 end CFSG.GorensteinWalter

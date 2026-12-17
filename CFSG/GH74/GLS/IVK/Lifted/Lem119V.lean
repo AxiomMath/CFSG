@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Lifted.SL2TwoOrder
 public import CFSG.GH74.GLS.IVK.Lifted.Companion
 public import CFSG.GH74.GLS.IVK.Lifted.Lem19Lift
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -70,7 +72,7 @@ theorem two_part_sl2_lt (q₀ d : ℕ) (hq₀ : Odd q₀) (hq₀1 : 1 < q₀) (h
   have hv1 : (2 * (q₀ ^ 2 - 1)).factorization 2 ≤ ((q₀ ^ d) ^ 2 - 1).factorization 2 :=
     (Nat.factorization_le_iff_dvd (by omega) hne1).2 hdvd 2
   rw [Nat.factorization_mul (by norm_num) hsq] at hv1
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] at hv1
+  simp only [add_apply, Nat.Prime.factorization_self Nat.prime_two] at hv1
   have hq₂ : q₀.factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by
       intro h; exact (Nat.not_even_iff_odd.2 hq₀) (even_iff_two_dvd.2 h))
@@ -78,7 +80,7 @@ theorem two_part_sl2_lt (q₀ d : ℕ) (hq₀ : Odd q₀) (hq₀1 : 1 < q₀) (h
     Nat.factorization_eq_zero_of_not_dvd (by
       intro h; exact (Nat.not_even_iff_odd.2 hqd) (even_iff_two_dvd.2 h))
   rw [Nat.factorization_mul (by omega) hsq, Nat.factorization_mul (by omega) hne1]
-  simp only [Finsupp.add_apply, hq₂, hqd₂]
+  simp only [add_apply, hq₂, hqd₂]
   omega
 
 end Arith
@@ -140,7 +142,7 @@ theorem not_fixes_big_cyclic (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) {Q 
     omega
   have hnotc : x ∉ Subgroup.center (SpecialLinearGroup (Fin 2) F) := by
     intro hxc
-    have h2 := sq_eq_one_of_mem_center_sl2 hxc
+    have h2 := center_mul_self hxc
     have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
     rw [hxo] at hdvd
     have := Nat.le_of_dvd (by norm_num) hdvd
@@ -174,18 +176,6 @@ end Big
 section Glue
 
 variable {F : Type} [Field F] [Finite F] {Q : Type} [Group Q]
-
-theorem field_part_ne_one_of_fixedCond (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
-    (e : Q ≃* SpecialLinearGroup (Fin 2) F) (φ : MulAut Q) (hφ1 : φ ≠ 1) (hf : FixedCond Q φ) :
-    (gammaOf hodd h3 (MulAut.congr e φ)).right ≠ 1 := by
-  have hα1 : MulAut.congr e φ ≠ 1 := fun h =>
-    hφ1 ((MulAut.congr e).injective (h.trans (map_one _).symm))
-  intro hσ
-  obtain ⟨G, hG⟩ := eq_slConjugation_of_right_eq_one hodd h3 _ hσ
-  apply not_fixedCond_of_comm φ _ hf
-  apply comm_fixed_of_congr e φ
-  rw [hG]
-  exact fixed_comm_of_slConjugation G (hG ▸ hα1)
 
 theorem three_lt_card_of_isQuasisimple [Finite Q] (hodd : Odd (Nat.card F))
     (e : Q ≃* SpecialLinearGroup (Fin 2) F) (hq : CFSG.IsQuasisimple Q) : 3 < Nat.card F := by
@@ -278,7 +268,7 @@ theorem ivk_1_19_V : IVK_1_19_V := by
     exact ⟨S.mul_mem (S.mul_mem (hFS hf) hn.1) (S.inv_mem (hFS hf)),
       (Subgroup.mem_normalizer_iff.1 (std6r1_S_normalizes h6 (hFS hf)) n).1 hn.2⟩
   have hs' : s ∈ F ⊔ (S ⊓ K) := by rwa [sup_comm] at hs
-  obtain ⟨f₀, hf₀, p₀, hp₀, hsfp⟩ := M.mem_sup_of_le_normalizer hFnorm hs'
+  obtain ⟨f₀, hf₀, p₀, hp₀, hsfp⟩ := mem_sup_of_normalizer hFnorm hs'
   obtain ⟨hf₀N, hFa⟩ := h.F_fAut f₀ hf₀
   have hp₀N : p₀ ∈ normalizer (K : Set G) := le_normalizer hp₀.2
   have hφ : phi K s hsN = phi K f₀ hf₀N * MulAut.conj (hatMk K ⟨p₀, hp₀.2⟩) := by
@@ -291,8 +281,8 @@ theorem ivk_1_19_V : IVK_1_19_V := by
     have hcs := (phi_eq_one_iff K hf₀N).1 h1
     apply hsR
     rw [hsfp]
-    exact mul_mem (mem_sup_right ⟨hFS hf₀, hcs⟩) (mem_sup_left hp₀)
-  have hσ1 := field_part_ne_one_of_fixedCond hodd h3 e (phi K f₀ hf₀N) hφf1 hFa.2.2.2.2
+    exact mul_mem (Subgroup.mem_sup_right ⟨hFS hf₀, hcs⟩) (Subgroup.mem_sup_left hp₀)
+  have hσ1 := L510.fieldPart_ne_one_of_fixedCond hodd h3 e (phi K f₀ hf₀N) hφf1 hFa.2.2.2.2
   obtain ⟨k, hk⟩ := hFa.2.2.2.1
   have hσ2 : ∃ j : ℕ, orderOf (gammaOf hodd h3 (MulAut.congr e (phi K f₀ hf₀N))).right = 2 ^ j := by
     have h1 : orderOf (MulAut.congr e (phi K f₀ hf₀N)) = 2 ^ k := by

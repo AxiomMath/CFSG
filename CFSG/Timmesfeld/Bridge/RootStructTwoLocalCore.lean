@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructTwoLocalSetting
 public import CFSG.Timmesfeld.Exceptional.Counting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

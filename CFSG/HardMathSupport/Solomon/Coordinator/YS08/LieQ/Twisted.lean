@@ -25,7 +25,7 @@ theorem radRigid_of_twistedChevalleyModel {S : Type} [Group S] [Finite S] {t : T
   have hK : Nat.card K = (2 ^ f) ^ t.order := hcard
   obtain ⟨σ', hσ', hord, -⟩ := finite_graph_field_parameter_fields t Nat.prime_two hf K hK
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   have hperf := (finite_fixed_root_group_perfect t Nat.prime_two hf K hK σ hσ).2.2.1
   have hZ := exceptional_fixed_center_trivial t K σ'
   rw [hσσ'] at hZ

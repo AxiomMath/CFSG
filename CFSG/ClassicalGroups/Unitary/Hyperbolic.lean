@@ -63,16 +63,11 @@ theorem herm_hypB_left (y : Fin (m + 2) → K) :
 @[simp] theorem hypB_zero : W.hypB m 0 = (1 - W.ω)⁻¹ := by simp [hypB]
 @[simp] theorem hypB_one : W.hypB m 1 = (1 - W.ω)⁻¹ * (W.u * W.ω) := by simp [hypB]
 
-theorem succ_succ_ne_one (i : Fin m) : (i.succ.succ : Fin (m + 2)) ≠ 1 := by
-  intro h
-  rw [← Fin.succ_zero_eq_one] at h
-  exact Fin.succ_ne_zero i (Fin.succ_injective _ h)
-
 theorem hypA_succ_succ (i : Fin m) : W.hypA m i.succ.succ = 0 := by
-  simp [hypA, Fin.succ_ne_zero, succ_succ_ne_one]
+  simp [hypA, Fin.succ_ne_zero, Fin.succ_succ_ne_one]
 
 theorem hypB_succ_succ (i : Fin m) : W.hypB m i.succ.succ = 0 := by
-  simp [hypB, Fin.succ_ne_zero, succ_succ_ne_one]
+  simp [hypB, Fin.succ_ne_zero, Fin.succ_succ_ne_one]
 
 theorem herm_hypA_hypA : herm σ (W.hypA m) (W.hypA m) = 0 := by
   rw [herm_hypA_left, hypA_zero, hypA_one, W.hu]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.E2SevenSp4
 public import CFSG.Quasithin.Vol2.E2SevenKGAS
 public import CFSG.Quasithin.Vol2.Ch3E213MSp4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,7 +92,7 @@ theorem exists_sp4Data_of_kg7 {X T M V K : Subgroup G} (h : Hyp28 X T M V)
     ∃ (k : Type) (_ : Field k) (_ : Finite k) (_ : CharP k 2), Nat.card k = 2 ^ n ∧
       Nonempty (Sp4Data X T M V K k) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsK : IsSimpleGroup ↥K := isSimpleGroup_of_isSp4Prime hSp
+  have hsK : IsSimpleGroup ↥K := H13.L828N.isSimpleGroup_of_isSp4Prime_828N hSp
   have hSp' : IsPSp4 2 n ↥K := by
     have h' := hSp
     unfold IsSp4Prime at h'
@@ -134,7 +135,7 @@ theorem exists_sp4Data_of_kg7 {X T M V K : Subgroup G} (h : Hyp28 X T M V)
   have hK₀ : kZero X M = barIn M X K := by
     refine map_oddResidualPreimage_eq (pCore_le_kerIn_subgroupOf h) hperf
       (hKn.map _ (QuotientGroup.mk'_surjective _)) fun x => ?_
-    obtain ⟨j, hj⟩ := exists_two_pow_mem_of_sup_eq_top hT2 (subgroupOf_sup_eq_top hKT.symm) x
+    obtain ⟨j, hj⟩ := exists_pow_mem_of_sup_eq_top hT2 (subgroupOf_sup_eq_top hKT.symm) x
     exact ⟨j, by rw [← map_pow]; exact Subgroup.mem_map_of_mem _ hj⟩
   obtain ⟨φ⟩ := nonempty_mulEquiv_star hMX K
   let θ₀ : ↥(kZero X M) ≃* antiSp k :=

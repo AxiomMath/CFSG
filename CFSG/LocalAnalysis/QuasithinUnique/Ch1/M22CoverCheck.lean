@@ -148,11 +148,6 @@ end CovData
 @[expose] def CovData.elaTab (d : CovData) : Array (Array ℕ) :=
   Array.ofFn (n := d.nV) fun v => elaOf d.xa (d.words[v]!)
 
-theorem fo_val (i : Fin 3) : fo (i : ℕ) = i := by
-  ext
-  simp only [fo]
-  exact Nat.mod_eq_of_lt i.2
-
 theorem rep_elaOf {xa : Fin 3 → Array ℕ} {x : Fin 3 → Equiv.Perm (Fin 22)}
     (hx : ∀ i, Co2.Rep 22 (xa i) (x i)) (w : List ℕ) :
     Co2.Rep 22 (elaOf xa w) ((w.map fun l => x (fo l)).prod) := by

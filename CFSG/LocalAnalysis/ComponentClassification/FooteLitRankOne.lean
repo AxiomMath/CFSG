@@ -119,12 +119,12 @@ theorem family_rank_two_of_simple_conjClosure
   have hrank := pRank_le_one_of_center_ne_bot hAq hAfam (hβ G A ⟨z, hzA⟩ hAfam) hZ
   obtain ⟨x, X, hX, hxX, hXr⟩ := exists_classical_of_pRank_le_one hLB (hβ G) hAmax hAfam hrank
   generalize hG₀ : conjClosure L (pLayer G 2) = G₀ at *
-  have htN : t ∈ normalizer (G₀ : Set G) := mem_normalizer_of_conjugate_eq hAt
+  have htN : t ∈ normalizer (G₀ : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hAt
   have hXG₀ : X ≤ G₀ := le_of_commutator_eq_self_of_sup_zpowers hgen htN
     (GSThmB.commutator_eq_self_of_isPComponent hX.2.1 hX.2.2)
   have hnonab : ∃ u v : G₀, u * v ≠ v * u := by
     obtain ⟨u, v, huv⟩ :=
-      exists_mul_ne_mul_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hLt hLpc)
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (isQuasisimple_quotient_of_isPComponent hLt hLpc)
     obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
     obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
     refine ⟨⟨u', hLA u'.2⟩, ⟨v', hLA v'.2⟩, fun h => huv ?_⟩

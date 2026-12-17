@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
 import CFSG.FeitThompson.Representations.FixedPointFreeActsFreelyOnLinearChars
 import CFSG.FeitThompson.Representations.CommonClassLinearCharacterCongruence
 import CFSG.FeitThompson.Foundations.CoprimeActionFittingFaithful
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -27,7 +29,7 @@ instance instFintypeSemidirectProduct {N H : Type*} [Group N] [Group H] {ψ : H 
   Fintype.ofEquiv (N × H) equivProd.symm
 
 instance instNormalRangeInl {N H : Type*} [Group N] [Group H] {ψ : H →* MulAut N} :
-    ((inl : N →* N ⋊[ψ] H).range).Normal := range_inl_normal
+    ((inl : N →* N ⋊[ψ] H).range).Normal := CFSG.instNormalRangeInl
 
 variable {P U : Type*} [CommGroup P] [Group U] {φ : U →* MulAut P}
 
@@ -172,7 +174,7 @@ theorem indClassFun_kernelChar_mem_Irr
 
 theorem indClassFun_kernelChar_one {lam : P → ℂ} (hlam : lam ∈ Irr P) :
     indClassFun (inl : P →* P ⋊[φ] U).range (kernelChar φ lam) 1 = (Nat.card U : ℂ) := by
-  rw [NormalInducedFamily.indClassFun_one_eq_index_mul, index_range_inl, kernelChar_one_apply,
+  rw [indClassFun_apply_one, index_range_inl, kernelChar_one_apply,
     Irr.apply_one_eq_one hlam, mul_one]
 
 theorem indClassFun_kernelChar_eq_iff {lam mu : P → ℂ} (hlam : lam ∈ Irr P) (hmu : mu ∈ Irr P) :

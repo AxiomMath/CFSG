@@ -6,6 +6,8 @@ public import CFSG.Holt.H78.Sec4U34
 public import CFSG.Holt.H78.Sec4Lemma48
 public import CFSG.Holt.H78.DataPrimitive
 public import CFSG.Holt.H78.Sec4Toolkit
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -352,11 +354,6 @@ theorem eq_of_prod_le_three {ι : Type*} [Fintype ι] [DecidableEq ι] {f : ι �
   have := Nat.mul_le_mul (hf i) (hf j)
   omega
 
-theorem exists_odd_pow_pow_two_pow_eq_one {G : Type*} [Group G] [Finite G] (h : G) :
-    ∃ m k : ℕ, Odd m ∧ (h ^ m) ^ 2 ^ k = 1 := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos h).ne'
-  exact ⟨m, k, hm, by rw [← pow_mul, mul_comm, ← hkm, pow_orderOf_eq_one]⟩
-
 theorem pow_smul_eq_of_forall {G X : Type*} [Group G] [MulAction G X] {S : Set X} {g : G}
     {π : Equiv.Perm S} (h : ∀ δ : S, g • (δ : X) = π δ) (n : ℕ) (δ : S) :
     g ^ n • (δ : X) = ((π ^ n) δ : X) := by
@@ -447,7 +444,7 @@ theorem eq_top_of_exists_swap (hT : HoltStructure H X) (hO : jOddCore H X = ⊥)
     rw [h, one_smul, Equiv.swap_apply_left] at this
     exact this))
   have hx2 : x * x = 1 := by
-    have hc := h2 (Subgroup.zpowers x) (isPGroup_zpowers_of_pow_eq_one hmk) fun q hq => by
+    have hc := h2 (Subgroup.zpowers x) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hmk) fun q hq => by
       obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
       exact ⟨mem_stabilizer_iff.mp (zpow_mem (mem_stabilizer_iff.mpr hxa) z),
         mem_stabilizer_iff.mp (zpow_mem (mem_stabilizer_iff.mpr hxb) z)⟩

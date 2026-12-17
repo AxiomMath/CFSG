@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZ
 import CFSG.RankThree.GroupTheory.CentralLineComponentAction
 public import CFSG.GroupTheory.PGroup.CardCoprime
 public import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -82,7 +84,7 @@ theorem component_normal_of_seven_of_pRank {X : Type} [Group X] [Finite X]
   let E : Subgroup X :=
     Subgroup.closure ({((a : ↥J) : X), ((b : ↥Jx) : X)} : Set X)
   have hEabel : CFSG.Open.IsElemAbelian 7 E := by
-    refine CFSG.SectionRank.isElemAbelian_closure_pair ?_ ?_ ?_
+    refine AGLEmbedding.CoreD2.isElemAbelian_closure_pair ?_ ?_ ?_
     · rw [← haordX]; exact pow_orderOf_eq_one _
     · rw [← hbordX]; exact pow_orderOf_eq_one _
     · exact hcommab
@@ -303,7 +305,7 @@ theorem false_of_not_mem_theta_of_suzuki_f_three_wPL11
   have hJS : CFSG.ABGLocalTools.IsSylowOf 7
       ((S : Subgroup (componentsQuot e)) ⊓ J) J := by
     simpa [inf_comm] using CFSG.ABGLocalTools.IsSylowOf.inf_of_isSubnormal (p := 7) hSyl
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hJ.2)
+      (IsSubnormal.of_mathlib hJ.2)
   have hJpos : 0 < Nat.card J := Nat.card_pos
   have hfact : 0 < (Nat.card J).factorization 7 :=
     Nat.prime_seven.factorization_pos_of_dvd hJpos.ne' h7J

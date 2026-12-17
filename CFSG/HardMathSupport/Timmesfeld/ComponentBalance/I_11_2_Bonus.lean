@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Master
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -41,24 +45,6 @@ section Main
 variable {X : Type} [Group X] [Finite X] {p : ℕ} {B L : Subgroup X}
 
 omit [Finite X] in
-theorem mem_normalizer_map_subtype {T₀ : Subgroup ↥L} {e : ↥L}
-    (he : e ∈ Subgroup.normalizer (T₀ : Set ↥L)) :
-    (e : X) ∈ Subgroup.normalizer ((T₀.map L.subtype : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have := (Subgroup.mem_normalizer_iff.1 he x).1 hx
-    exact ⟨e * x * e⁻¹, this, by simp⟩
-  · rintro ⟨x, hx, hxe⟩
-    have h1 : e⁻¹ * x * e ∈ T₀ := by
-      have := (Subgroup.mem_normalizer_iff.1 he (e⁻¹ * x * e)).2
-      simpa using this (by simpa [mul_assoc] using hx)
-    refine ⟨e⁻¹ * x * e, h1, ?_⟩
-    have := congrArg (fun z : X => (e : X)⁻¹ * z * (e : X)) hxe
-    simpa [mul_assoc] using this
-
-omit [Finite X] in
 theorem i112_mem_normalizer_map {y : ↥(i112A B L)} {T₀ : Subgroup ↥L}
     (h : T₀.map (i112Act B L y).toMonoidHom = T₀) :
     (y : X) ∈ Subgroup.normalizer ((T₀.map L.subtype : Subgroup X) : Set X) := by
@@ -91,7 +77,7 @@ theorem i112_inf_Bc_le (hp : p.Prime) (hB : IsElemAbelian p B) (hL : IsComponent
     intro f hf b hb
     obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hc f hf : Commute f (y : X)) z).eq
-  obtain ⟨f, hf, b, hb, rfl⟩ := (mem_sup_iff_of_commute hcz).1 hxA
+  obtain ⟨f, hf, b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcz).1 hxA
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
   have hyp : (y : X) ^ p = 1 := hB.2 y (i112A_le_B y.2)
   obtain ⟨l, hl, hlt⟩ := i112_exists_inner_of_mem_J hL (inv_mem (hF₀ hf))
@@ -135,7 +121,7 @@ theorem i112_commute_conj {y : X} (hB : IsElemAbelian p B) (hy : y ∈ B) {E₀ 
     ∀ x ∈ GLBConj g E₀, x * y = y * x := by
   intro x hx
   rw [mem_gLBConj] at hx
-  have hgy : Commute g y := i116pI_comm hB hg hy
+  have hgy : Commute g y := IsElemAbelian.comm hB hg hy
   have hx' : Commute (g * x * g⁻¹) y := hE _ hx
   have := (hgy.inv_left.mul_left hx').mul_left hgy
   have hxe : g⁻¹ * (g * x * g⁻¹) * g = x := by group
@@ -189,7 +175,7 @@ theorem i112_bonus (hp : p.Prime) (hO : GLAPPrimeCore p X = ⊥) (hB : IsElemAbe
   have hE₂L : E₂ ≤ L := Subgroup.map_subtype_le E₂₀
   have hE₁N' : E₁ ≤ Subgroup.normalizer (T : Set X) := by
     rintro _ ⟨e, he, rfl⟩
-    exact mem_normalizer_map_subtype (hE₁N he)
+    exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hE₁N he)
   have hyN : (y : X) ∈ Subgroup.normalizer (T : Set X) := i112_mem_normalizer_map hT₀m
   have hyE₁ : ∀ x ∈ E₁, x * (y : X) = (y : X) * x := i112_commute_of_fixed hE₁f
   have hyE₂ : ∀ x ∈ E₂, x * (y : X) = (y : X) * x := i112_commute_of_fixed hE₂f
@@ -259,22 +245,22 @@ theorem i112_bonus (hp : p.Prime) (hO : GLAPPrimeCore p X = ⊥) (hB : IsElemAbe
   have hyne : ¬ IsInnerAut (i112Act B L y) := hψn
   have hyp : (y : X) ^ p = 1 := hB.2 y hyB
   have hzp : IsElemAbelian p (Subgroup.zpowers (y : X)) := by
-    refine isElemAbelian_of_forall (fun a ha b hb => ?_) (fun x hx => ?_)
+    refine Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun x hx => ?_)
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow_self (y : X) i j).eq
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyp, one_zpow]
   have hA'a : IsElemAbelian p (F₀ ⊔ Subgroup.zpowers (y : X)) :=
-    isElemAbelian_sup_of_commute hF₀a hzp (fun f hf b hb => by
+    IsElemAbelian.sup_of_commute hF₀a hzp (fun f hf b hb => by
       obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (hF₀y f hf : Commute f (y : X)) z).eq)
   have hA'card : Nat.card ↥(F₀ ⊔ Subgroup.zpowers (y : X)) = p ^ (∑ k, e k + 1) := by
     rw [i112_card_sup_zpowers hp hB hLc hyne hF₀J hF₀y, hF₀card, pow_succ, mul_comm]
   have hA'N : F₀ ⊔ Subgroup.zpowers (y : X) ≤ Subgroup.normalizer (T : Set X) :=
     sup_le hF₀N (Subgroup.zpowers_le.2 hyN)
-  have hBc : IsElemAbelian p (i112Bc B L) := isElemAbelian_of_le hB i112Bc_le_B
-  obtain ⟨b, hb⟩ := exists_card_eq_of_isElemAbelian hp hBc
+  have hBc : IsElemAbelian p (i112Bc B L) := IsElemAbelian.mono hB i112Bc_le_B
+  obtain ⟨b, hb⟩ := isElemAbelian_exists_card_eq_pow hp hBc
   have hBcJ : i112Bc B L ≤ Subgroup.centralizer (i112J B L : Set X) := inf_le_right
   have hA'cent : F₀ ⊔ Subgroup.zpowers (y : X) ≤ Subgroup.centralizer (i112Bc B L : Set X) := by
     refine sup_le (fun f hf => ?_) (Subgroup.zpowers_le.2 ?_)
@@ -283,7 +269,7 @@ theorem i112_bonus (hp : p.Prime) (hO : GLAPPrimeCore p X = ⊥) (hB : IsElemAbe
       exact (Subgroup.mem_centralizer_iff.1 (hBcJ hc) f (hF₀J hf)).symm
     · rw [Subgroup.mem_centralizer_iff]
       intro c hc
-      exact i116pI_comm hB (i112Bc_le_B hc) hyB
+      exact IsElemAbelian.comm hB (i112Bc_le_B hc) hyB
   have hcomm' : ∀ x ∈ F₀ ⊔ Subgroup.zpowers (y : X), ∀ c ∈ i112Bc B L, x * c = c * x :=
     fun x hx c hc => (Subgroup.mem_centralizer_iff.1 (hA'cent hx) c hc).symm
   have hW : (F₀ ⊔ Subgroup.zpowers (y : X)) ⊓ i112Bc B L ≤

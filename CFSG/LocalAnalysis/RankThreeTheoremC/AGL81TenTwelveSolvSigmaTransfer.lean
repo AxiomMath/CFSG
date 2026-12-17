@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 public import CFSG.LargeExtraspecial.S14C10Sym3
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111Config
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem barM_mem_cZero {M X I : Subgroup G} (hXM : X ≤ M) (hI : I ∈ cZero X)
       have := hperfq
       exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
     have hbot : (⊤ : Subgroup (Equiv.Perm (Fin 3))) = ⊥ :=
-      CFSG.LargeExtraspecial.S14.eq_bot_of_perfect_perm_three (P := ⊤) hperfp.commutator_eq_top
+      eq_bot_of_perfect_perm_three (P := ⊤) hperfp.commutator_eq_top
     have hcard1 : Nat.card (Equiv.Perm (Fin 3)) = 1 := by
       rw [← Subgroup.card_top (G := Equiv.Perm (Fin 3)), hbot, Subgroup.card_bot]
     have hcard6 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by

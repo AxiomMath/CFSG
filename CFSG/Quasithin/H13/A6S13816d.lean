@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13816b
 public import CFSG.Quasithin.H13.A6S13816c
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -188,7 +189,7 @@ theorem false_of_L32 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hTX : Tb ≤ Subgroup.normalizer (X : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     L32Case.map_le_normalizer_map hTℓ π
   have hPsyl : IsSylowTwoOf (Tb ⊓ Kb) Kb :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKbc) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKbc) hTbs
   have hP8 : Nat.card ↥(Tb ⊓ Kb) = 8 := L32Case.card_eq_eight_of_sylow hPsyl hKcard
   have hNp : IsPGroup 2 (((pCoreOf 2 ℓ).subgroupOf H).map π) := by
     have h1 : IsPGroup 2 ((pCoreOf 2 ℓ).subgroupOf H) :=
@@ -207,7 +208,7 @@ theorem false_of_L32 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hk' : c ^ 2 ^ k = 1 := by
       have := congrArg (fun w : ↥(CFSG.pCore 2 ↥H) => ((w : ↥H) : G)) hk
       simpa using this
-    exact hcO (by rw [L32Comm.eq_one_of_pow_of_cube hk' hc3]; exact Subgroup.one_mem _)
+    exact hcO (by rw [eq_one_of_pow_two_pow_of_pow_three hk' hc3]; exact Subgroup.one_mem _)
   have hdecb : ∀ x ∈ X, x ∈ ((pCoreOf 2 ℓ).subgroupOf H).map π ∨
       cb * cb * x ∈ ((pCoreOf 2 ℓ).subgroupOf H).map π ∨
       cb * x ∈ ((pCoreOf 2 ℓ).subgroupOf H).map π := by

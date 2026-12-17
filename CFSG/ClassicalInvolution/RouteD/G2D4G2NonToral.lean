@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Class
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -14,32 +15,11 @@ open scoped MatrixGroups
 
 section Conj
 
-theorem sup_centralizer_conj_eq_top_iff {G : Type*} [Group G] (g u v : G) :
-    Subgroup.centralizer ({g * u * g⁻¹} : Set G) ⊔ Subgroup.centralizer ({g * v * g⁻¹} : Set G) =
-        ⊤ ↔
-      Subgroup.centralizer ({u} : Set G) ⊔ Subgroup.centralizer ({v} : Set G) = ⊤ := by
-  rw [← conjSub_centralizer_singleton_g2d4, ← conjSub_centralizer_singleton_g2d4,
-    ← Subgroup.map_sup]
-  constructor
-  · intro h
-    exact Subgroup.map_injective (MulAut.conj g).injective
-      (h.trans (Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective).symm)
-  · intro h
-    rw [h]
-    exact Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
-
 end Conj
 
 section Ambient
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem torusGroup_mul_comm {t s : ModGL Tag.G2 F} (ht : t ∈ torusGroup Tag.G2 F)
-    (hs : s ∈ torusGroup Tag.G2 F) : t * s = s * t := by
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-  obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hs
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 theorem centralizer_sup_eq_top_g2_large (hodd : Odd (Nat.card F)) (h11 : 11 ≤ Nat.card F)
     {z z' : ↥(adjointGroup Tag.G2 F)} (hz : z * z = 1) (hz' : z' * z' = 1) (hz1 : z ≠ 1)
@@ -48,7 +28,7 @@ theorem centralizer_sup_eq_top_g2_large (hodd : Odd (Nat.card F)) (h11 : 11 ≤ 
       Subgroup.centralizer ({z'} : Set ↥(adjointGroup Tag.G2 F)) = ⊤ := by
   obtain ⟨a, ha⟩ : ∃ a : Fin Tag.G2.rank → Fˣ, a = ![-1, 1] := ⟨_, rfl⟩
   obtain ⟨hasq, hane, -⟩ := g2_toral_data_a1 (F := F) hodd ha
-  have hda : rootDiagUnit Tag.G2 a ∈ torusGroup Tag.G2 F := g2_rootDiagUnit_mem_torusGroup a
+  have hda : rootDiagUnit Tag.G2 a ∈ torusGroup Tag.G2 F := RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 a
   have hdK : rootDiagUnit Tag.G2 a ∈ adjointGroup Tag.G2 F :=
     (mem_toralCentralizer.mp (torusGroup_le_toralCentralizer a hda)).1
   set d₁ : ↥(adjointGroup Tag.G2 F) := ⟨_, hdK⟩ with hd₁
@@ -113,7 +93,7 @@ theorem centralizer_sup_eq_top_g2_large (hodd : Odd (Nat.card F)) (h11 : 11 ≤ 
             (t * (g2ChartA F WSL * g2ChartB F WSL))⁻¹ = _
           group
       _ = t * s⁻¹ * t⁻¹ := by rw [hm]
-      _ = s⁻¹ := by rw [torusGroup_mul_comm ht hs']; group
+      _ = s⁻¹ := by rw [g2_torusGroup_commute ht hs']; group
   have hd₁val : (d₁ : ModGL Tag.G2 F) = rootDiagUnit Tag.G2 ![-1, 1] := by
     show rootDiagUnit Tag.G2 a = _
     rw [ha]

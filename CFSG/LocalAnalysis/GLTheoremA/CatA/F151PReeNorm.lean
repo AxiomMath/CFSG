@@ -106,7 +106,7 @@ theorem reeF4Norm_of
     refine CFSG.LocalAnalysis.GLTheoremA.S267.Gen.compNormal_of_congr e
       (MulAut.conj x) ?_
     have hcongr : MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) :=
-      CFSG.mulAut_congr_conj e x
+      congr_conj_eq e x
     rw [hcongr]
     have : Fact p.Prime := ⟨hp⟩
     have hx' : orderOf (e x) = p :=

@@ -46,7 +46,7 @@ theorem asc82Final7Y_of_sec7 (h33 : Asc82Lemma33) (h35 : Asc82Lemma35) (h36 : As
       have htY : t ∈ centralizer (Y : Set G) := by
         rw [← heq]
         refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-        exact Subgroup.mem_centralizer_iff.mp hctx.t_mem_centralizer x (s7f_layerCent_le L b hx)
+        exact Subgroup.mem_centralizer_iff.mp hctx.t_mem_centralizer x (layerCent_le L b hx)
       exact s7f_not_mem_tB h36 hP hE hEY hXq hXY ⟨1, B.one_mem, (mul_one t).symm⟩ htY
     · exact Or.inr (Or.inr h)
     · exfalso

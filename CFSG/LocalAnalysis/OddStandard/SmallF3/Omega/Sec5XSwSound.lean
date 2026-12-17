@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5XSwCen
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open CFSG.LieType.Multipliers.U43 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Quasithin.H13.U43 CFSG.KGroups.U43 Certificates.Asc82Swap
-
-private lemma sw_commB_iff {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)}
-    (ht : Rep n t g) (hu : Rep n u h) : commB n t u = true ↔ g * h = h * g := by
-  rw [commB, eqA_iff (rep_compA ht hu) (rep_compA hu ht)]
-
-private lemma sw_map_conjArr_getElem {O Oi O1 : Array (Array ℕ)} {a : ℕ} (ha : a < O1.size) :
-    (O1.map (conjArr 820 O Oi))[a]! = conjArr 820 O Oi O1[a]! := by
-  rw [getElem!_pos _ a (by simpa using ha), Array.getElem_map, getElem!_pos O1 a ha]
 
 private lemma sw_size_filter_eq_count_range {α : Type*} [Inhabited α] (T : Array α) (p : α → Bool) :
     (T.filter p).size = ((List.range T.size).filter (fun k => p T[k]!)).length := by
@@ -47,10 +40,6 @@ private lemma sw_length_filter_range_ncard (n : ℕ) (p : ℕ → Bool) :
   intro x _
   simp
 
-private lemma sw_size_filter_eq_ncard {α : Type*} [Inhabited α] (T : Array α) (p : α → Bool) :
-    (T.filter p).size = ({i : ℕ | i < T.size ∧ p T[i]! = true} : Set ℕ).ncard := by
-  rw [sw_size_filter_eq_count_range, sw_length_filter_range_ncard]
-
 theorem sw_orderOf_xElt_of_check (h : swapTCheck 820 tabA tabB = true) : orderOf xElt = 2 := by
   unfold swapTCheck at h
   simp only [Bool.and_eq_true] at h
@@ -77,16 +66,16 @@ theorem sw_tables_of_check
   obtain ⟨a, ha, harep⟩ := hO1.2 g₁ ⟨hg₁C, hodd₁, hne₁⟩
   obtain ⟨b, hb, hbrep⟩ := hO1.2 g₂ ⟨hg₂C, hodd₂, hne₂⟩
   have hcen1 : cenB 820 CT[b]! O1[a]! = true := by
-    rw [hCTdef, sw_map_conjArr_getElem hb]
+    rw [hCTdef, CertificateChecks.KernelU43Swap.map_conjArr_get hb]
     exact (sw_cenB_iff hO hOi hbrep harep).2 (fun o ho hodd => hg₁cen.2 o ho hodd)
   have hcen2 : cenB 820 CT[a]! O1[b]! = true := by
-    rw [hCTdef, sw_map_conjArr_getElem ha]
+    rw [hCTdef, CertificateChecks.KernelU43Swap.map_conjArr_get ha]
     exact (sw_cenB_iff hO hOi harep hbrep).2 (fun o ho hodd => hg₂cen.2 o ho hodd)
   have hspec := allLt_spec (allLt_spec hT ha) hb
   rw [hcen1, hcen2] at hspec
   simp only [Bool.and_self, Bool.not_true, Bool.false_or, Bool.and_eq_true] at hspec
   obtain ⟨ht1, ht2⟩ := hspec
-  rw [hCTdef, sw_map_conjArr_getElem ha, sw_map_conjArr_getElem hb] at ht1 ht2
+  rw [hCTdef, CertificateChecks.KernelU43Swap.map_conjArr_get ha, CertificateChecks.KernelU43Swap.map_conjArr_get hb] at ht1 ht2
   refine ⟨?_, ?_⟩
   · intro hh hh1 hh2
     exact sw_t1_sound hL hO hOi harep hbrep (by rw [map_one]; exact rep_idA) rep_tabA ht1 hh hh1 hh2
@@ -112,11 +101,11 @@ theorem sw_oddCent_of_check
   have hcomm_iff : ∀ (i : ℕ) (hi : i < L.size),
       commB 820 O1[a]! L[i]! = true ↔ y * f i = f i * y := by
     intro i hi
-    rw [sw_commB_iff harep (hf i hi), ← map_mul, ← map_mul,
-      CFSG.Quasithin.H13.U43.psi_inj.eq_iff]
+    rw [commB_eq_true harep (hf i hi), ← map_mul, ← map_mul,
+      CFSG.LieType.Multipliers.U43.psi_injective.eq_iff]
   have hcard : (L.filter (fun h => commB 820 O1[a]! h)).size
       = ((SwC ⊓ Subgroup.centralizer ({y} : Set X₀) : Subgroup X₀) : Set X₀).ncard := by
-    rw [sw_size_filter_eq_ncard]
+    rw [size_filter_ncard]
     have himage : (fun i : ℕ => f i) ''
         {i : ℕ | i < L.size ∧ commB 820 O1[a]! L[i]! = true}
         = (↑(SwC ⊓ Subgroup.centralizer ({y} : Set X₀)) : Set X₀) := by

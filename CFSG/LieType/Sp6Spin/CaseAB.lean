@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Sp6Spin.Setup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -69,7 +70,7 @@ private theorem natCast_ne_zero {k : ℕ} (hk0 : 1 ≤ k) (hkN : k < Nat.card K�
 private theorem natCast_mul_two_ne_zero {k : ℕ} (hk0 : 1 ≤ k) (hkN : k < Nat.card Kˣ) :
     (k : ZMod (Nat.card Kˣ)) * 2 ≠ 0 := by
   intro h
-  have hcop : Nat.Coprime 2 (Nat.card Kˣ) := odd_natCard_units.coprime_two_left
+  have hcop : Nat.Coprime 2 (Nat.card Kˣ) := CGT.PushingUpLit.A78Sp4.odd_card_units.coprime_two_left
   have h1 : (2 : ZMod (Nat.card Kˣ)) * (2 : ZMod (Nat.card Kˣ))⁻¹ = 1 :=
     ZMod.coe_mul_inv_eq_one 2 hcop
   have hkzero : (k : ZMod (Nat.card Kˣ)) = 0 := by
@@ -431,7 +432,7 @@ private theorem mult_single_two_mul_eq_zero {x y : ZMod (Nat.card Kˣ)} (h2y : 2
         have h2eq' : 2 * (k : ZMod (Nat.card Kˣ)) = 2 * y := by
           rw [mul_comm 2 (k : ZMod (Nat.card Kˣ)), h2eq, h2y]
         have hsub : (k : ZMod (Nat.card Kˣ)) - y = 0 := by
-          apply (ZMod.add_self_eq_zero_iff_eq_zero odd_natCard_units).mp
+          apply (ZMod.add_self_eq_zero_iff_eq_zero CGT.PushingUpLit.A78Sp4.odd_card_units).mp
           have h2 : 2 * ((k : ZMod (Nat.card Kˣ)) - y) = 0 := by
             rw [mul_sub, h2eq', sub_self]
           simpa [two_mul] using h2
@@ -452,7 +453,7 @@ private theorem mult_single_two_mul_eq_zero {x y : ZMod (Nat.card Kˣ)} (h2y : 2
           rw [mul_comm 2 (k : ZMod (Nat.card Kˣ)), h2eq]
           rw [show -x = 2 * (-y) from by rw [← h2y]; ring]
         have hsub : (k : ZMod (Nat.card Kˣ)) - (-y) = 0 := by
-          apply (ZMod.add_self_eq_zero_iff_eq_zero odd_natCard_units).mp
+          apply (ZMod.add_self_eq_zero_iff_eq_zero CGT.PushingUpLit.A78Sp4.odd_card_units).mp
           have h2 : 2 * ((k : ZMod (Nat.card Kˣ)) - (-y)) = 0 := by
             rw [mul_sub, h2eq', sub_self]
           simpa [two_mul] using h2
@@ -509,7 +510,7 @@ private theorem false_of_natural_pattern (x : ZMod (Nat.card Kˣ)) (hx : x ≠ 0
   have : NeZero (Nat.card Kˣ) := ⟨Nat.card_pos.ne'⟩
   obtain ⟨y₁, y₂, hy₁mem, hy₁0, hy₂mem, hy₁₂, hline₁, hline₂⟩ :=
     natural_pattern_lines S x hx hpat
-  have hcop : Nat.Coprime 2 (Nat.card Kˣ) := odd_natCard_units.coprime_two_left
+  have hcop : Nat.Coprime 2 (Nat.card Kˣ) := CGT.PushingUpLit.A78Sp4.odd_card_units.coprime_two_left
   let y : ZMod (Nat.card Kˣ) := (2 : ZMod (Nat.card Kˣ))⁻¹ * x
   have h2y : 2 * y = x := by
     have h2inv : (2 : ZMod (Nat.card Kˣ)) * (2 : ZMod (Nat.card Kˣ))⁻¹ = 1 :=

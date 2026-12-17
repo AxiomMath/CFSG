@@ -107,7 +107,7 @@ theorem fittingSubgroupOf_le_of_pResidualOf_ne_bot
   · have hRA := pResidualOf_generalizedFitting_isNormalIn A q.1.1
     have hN := normalizer_eq_of_nontrivial_normal_in_coatom hsimple hA hRA.1
       (hres _ hq hqA)
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (le_normalizer_of_isNormalIn hRA))
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hRA))
     calc qCoreOf B q.1.1
         ≤ Subgroup.centralizer (pResidualOf (generalizedFittingSubgroupOf A) q.1.1 : Set G) :=
           Subgroup.commutator_eq_bot_iff_le_centralizer.mp

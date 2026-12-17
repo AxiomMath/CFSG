@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.CentralizerDFix
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75L4
 public import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.Goldschmidt75.Closure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,7 +23,7 @@ private theorem mem_or_mul_mem_of_mem_sup_zpowers {F : Subgroup G} {t x : G}
   have hx' : x ∈ (↑(F ⊔ Subgroup.zpowers t) : Set G) := hx
   rw [Subgroup.coe_mul_of_right_le_normalizer_left F (Subgroup.zpowers t) htF] at hx'
   obtain ⟨f, hf, w, hw, rfl⟩ := hx'
-  rcases (CFSG.EvenSporadicStandard.Fin76b.mem_zpowers_iff_two ht w).1 hw with rfl | rfl
+  rcases (mem_zpowers_iff_two ht w).1 hw with rfl | rfl
   · left
     simpa using hf
   · right
@@ -108,7 +109,7 @@ theorem ChainHyp.exists_fix (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     have hne : F ≠ Y := fun h => hYF (le_of_eq h.symm)
     have hlt : F < Y := lt_of_le_of_ne hFY hne
     obtain ⟨y, hy, hyF⟩ :=
-      _root_.IsConcreteLE.exists_of_lt (CFSG.Goldschmidt75.lt_inf_normalizer (p := 2) hY hlt)
+      _root_.exists_mem_notMem_of_lt (CFSG.Goldschmidt75.lt_inf_normalizer (p := 2) hY hlt)
     have hyY : y ∈ Y := hy.1
     have hyN : y ∈ normalizer (F : Set G) := hy.2
     have hzy : IsPGroup 2 (Subgroup.zpowers y) := hY.to_le (Subgroup.zpowers_le.mpr hyY)
@@ -156,7 +157,7 @@ theorem ChainHyp.exists_fix (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
   have hF'ltP' : F ⊔ Subgroup.zpowers t < P ⊔ Subgroup.zpowers t :=
     lt_of_le_of_ne hF'leP' hF'neP'
   obtain ⟨z, hzP', hzF'⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (CFSG.Goldschmidt75.lt_inf_normalizer (p := 2) hP'p hF'ltP')
+    _root_.exists_mem_notMem_of_lt (CFSG.Goldschmidt75.lt_inf_normalizer (p := 2) hP'p hF'ltP')
   have hzp : z ∈ P ⊔ Subgroup.zpowers t := hzP'.1
   have hzN : z ∈ normalizer ((F ⊔ Subgroup.zpowers t : Subgroup G) : Set G) := hzP'.2
   have hz_or : z ∈ P ∨ z * t ∈ P :=

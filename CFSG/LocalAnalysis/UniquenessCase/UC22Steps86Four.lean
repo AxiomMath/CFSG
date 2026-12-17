@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Steps87Four
-public import Certificates.Certificate291400
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2114R4Holds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22GlobalsYNo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.U7KFacts
@@ -21,25 +20,12 @@ public import Certificates.Certificate17430
 public import Certificates.Certificate431004
 
 public import Certificates.Certificate8058
-public import Certificates.Certificate8059
 public import Certificates.Certificate9542
 public import Certificates.Certificate9543
-public import Certificates.Certificate12610
-public import Certificates.Certificate12612
 public import Certificates.Certificate12613
-public import Certificates.Certificate12614
 public import Certificates.Certificate12623
-public import Certificates.Certificate12635
-public import Certificates.Certificate12636
-public import Certificates.Certificate12641
 public import Certificates.Certificate428001
 public import Certificates.Certificate428004
-public import Certificates.Certificate12611
-public import Certificates.Certificate12617
-public import Certificates.Certificate12618
-public import Certificates.Certificate12619
-public import Certificates.Certificate12620
-public import Certificates.Certificate12634
 public import Certificates.Certificate12637
 public import Certificates.Certificate13513
 public import Certificates.Certificate13659
@@ -47,7 +33,6 @@ public import Certificates.Certificate13660
 public import Certificates.Certificate24945
 public import Certificates.Certificate24946
 
-public import Certificates.Certificate7252
 
 public import Certificates.Certificate1322003
 public import Certificates.Certificate1322004
@@ -55,6 +40,7 @@ public import Certificates.Certificate1322005
 public import Certificates.Certificate1322006
 public import Certificates.Certificate1322007
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutFix
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -73,13 +59,13 @@ theorem steps86_dataOfSetup4_of_steps87 {G : Type} [Group G] [Finite G]
     (h : Steps87 (UC6.dataOfSetup4 hS hU S) (fun _ _ => True)) :
     Steps86 (UC6.dataOfSetup4 hS hU S) (fun _ _ => True) := by
   have hs := setup4S21Facts_dataOfSetup4 hS hU S hMS hPart h.s21_3Rest15
-  have hgr := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hgr := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hSE : StronglyEmbeddedFive := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hSS : StronglyEmbeddedSolvable := PartOne.Section7.stronglyEmbeddedSolvable_holds
   have hB3 : BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   exact h.toSteps86 hKF1 hKS hKC hKA PartTwo.Inputs1719.k_U7CentTorus_holds
     PartTwo.Inputs1719.k_U7CartanSylowAbelian_holds hgr global22yNo_holds.nativeGriess

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Conf
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Thm77
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineOrthHolds
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -49,16 +51,6 @@ private theorem nine3_eq_one_of_mem_of_odd_card {Z : Type} [Group Z] {O : Subgro
     exact hm
   exact orderOf_eq_one_iff.mp hm1
 
-private theorem nine3_odd_card_fusionOddCore (Z : Type) [Group Z] [Finite Z] :
-    Odd (Nat.card (fusionOddCore Z)) := by
-  have h : fusionOddCore Z = CFSG.pPrimeCore 2 Z := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext L
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := Z))
-
 omit [Finite G] in
 private theorem nine3_quotHyp_comp {H₀ : Subgroup G} {Z : Type} [Group Z] [Finite Z]
     {s : Z} {O : Subgroup Z} (hO : O.Normal) (hpc : CFSG.pCore 2 Z = ⊥)
@@ -93,7 +85,7 @@ private theorem nine3_quotHyp_comp {H₀ : Subgroup G} {Z : Type} [Group Z] [Fin
       · rw [hOeq] at hΨkO
         exact nine3_eq_one_of_mem_center_of_pCore_eq_bot hΨkO hpc hΨk2
       · rw [hOeq] at hΨkO
-        exact nine3_eq_one_of_mem_of_odd_card hΨkO (nine3_odd_card_fusionOddCore Z) hΨk2
+        exact nine3_eq_one_of_mem_of_odd_card hΨkO (OddCoreLiftSC.odd_card_fusionOddCore Z) hΨk2
       · obtain ⟨F, hFld, hFin, hcardF, b, c, hbc, N, hN1, hN2, φ, hφsurj, hker,
           hcardO, hcen, r, hr, hr1, hrs⟩ := h63
         exact nine3_eq_one_of_mem_of_odd_card hΨkO (by rw [hcardO]; norm_num) hΨk2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911F0a
 public import CFSG.ClassicalInvolution.Asc77.AscL62Aut
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.AscL62
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem map_map_eq (σ : F ≃+* F) (hσ2 : ∀ x, σ (σ x) = x) (X : Matrix (Fin 2) (Fin 2) F) :
-    (X.map σ).map σ = X := by
-  ext i j
-  simp [hσ2]
 
 theorem exists_mul_map_eq_smul (σ : F ≃+* F) (hσ2 : ∀ x, σ (σ x) = x) (G : GL (Fin 2) F)
     (hinv : ∀ b, semilinHom G σ (semilinHom G σ b) = b) :

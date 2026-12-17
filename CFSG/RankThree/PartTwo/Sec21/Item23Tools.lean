@@ -4,6 +4,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartTwo.Sec21.PairExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,45 +15,6 @@ open CFSG.Assembly (IsElemAbelian)
 
 variable {G : Type} [Group G]
 
-theorem mem_map_conj_iff {X : Subgroup G} {g x : G} :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem lt_inf_normalizer_of_lt [Finite G] {p : ℕ} [Fact p.Prime] {X R : Subgroup G}
-    (hR : IsPGroup p R) (hXR : X < R) : X < R ⊓ Subgroup.normalizer (X : Set G) := by
-  have hnil : Group.IsNilpotent R := hR.isNilpotent
-  have hlt : X.subgroupOf R < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => ?_
-    apply (lt_iff_le_not_ge.mp hXR).2
-    intro r hr
-    have : (⟨r, hr⟩ : R) ∈ X.subgroupOf R := htop ▸ Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp this
-  obtain ⟨r, hrN, hrX⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine lt_of_le_of_ne (le_inf hXR.le Subgroup.le_normalizer) fun heq => hrX ?_
-  have hrG : (r : G) ∈ Subgroup.normalizer (X : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      have h1 : (⟨y, hXR.le hy⟩ : R) ∈ X.subgroupOf R := Subgroup.mem_subgroupOf.mpr hy
-      exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hrN _).mp h1)
-    · intro hy
-      have hyR : y ∈ R := by
-        have h1 : (r : G)⁻¹ * ((r : G) * y * (r : G)⁻¹) * (r : G) = y := by group
-        rw [← h1]
-        exact R.mul_mem (R.mul_mem (R.inv_mem r.2) (hXR.le hy)) r.2
-      have h1 : r * (⟨y, hyR⟩ : R) * r⁻¹ ∈ X.subgroupOf R := Subgroup.mem_subgroupOf.mpr hy
-      exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hrN _).mpr h1)
-  have : (r : G) ∈ X := by
-    rw [heq]
-    exact ⟨r.2, hrG⟩
-  exact Subgroup.mem_subgroupOf.mpr this
-
 theorem mem_of_map_conj_le [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
     (h : ∀ X : Subgroup G, X ≤ M → IsPGroup p X → X ≠ ⊥ →
       Subgroup.normalizer (X : Set G) ≤ M) {X : Subgroup G} (hXM : X ≤ M) (hX : IsPGroup p X)
@@ -61,7 +23,7 @@ theorem mem_of_map_conj_le [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
   | _ n ih =>
   by_cases hmax : ∃ R : Subgroup G, R ≤ M ∧ IsPGroup p R ∧ X < R
   · obtain ⟨R, hRM, hR, hXR⟩ := hmax
-    have hXY := lt_inf_normalizer_of_lt hR hXR
+    have hXY := fail614_lt_inf_normalizer hR hXR
     set Y := R ⊓ Subgroup.normalizer (X : Set G)
     have hYM : Y ≤ M := inf_le_left.trans hRM
     have hY : IsPGroup p Y := hR.to_le inf_le_left
@@ -103,7 +65,7 @@ theorem mem_of_map_conj_le [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
     obtain ⟨m, hm⟩ := MulAction.exists_smul_eq M S1 S2
     have key : ∀ x ∈ X, (m : G)⁻¹ * g * x * ((m : G)⁻¹ * g)⁻¹ ∈ X := by
       intro x hx
-      have hxg : g * x * g⁻¹ ∈ Xg := mem_map_conj_iff.mpr (by simpa [mul_assoc] using hx)
+      have hxg : g * x * g⁻¹ ∈ Xg := mem_conj_map.mpr (by simpa [mul_assoc] using hx)
       have h2 : (⟨g * x * g⁻¹, hg hxg⟩ : M) ∈ (S2 : Subgroup M) := by
         show _ ∈ Xg.subgroupOf M
         exact Subgroup.mem_subgroupOf.mpr hxg
@@ -116,7 +78,7 @@ theorem mem_of_map_conj_le [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
       have hle : X.map (MulAut.conj k).toMonoidHom ≤ X := by
         rintro _ ⟨x, hx, rfl⟩
         simpa [MulAut.conj_apply] using key x hx
-      exact mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle
+      exact mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle
         (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj k).injective).symm))
     have := M.mul_mem m.2 (h X hXM hX hX1 hnorm)
     simpa using this
@@ -245,16 +207,6 @@ theorem glbStronglyEmbedded_of_elemAbelian [Finite G] {p : ℕ} [Fact p.Prime] {
   have := M.mul_mem (M.mul_mem (M.inv_mem m.2) (hBN hy')) m.2
   simpa [mul_assoc] using this
 
-theorem isElemAbelian_map {H : Type*} [Group H] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (f : G →* H) : IsElemAbelian p (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    (K : Subgroup G) : IsElemAbelian p (E.subgroupOf K) := CFSG.Open.IsElemAbelian.subgroupOf hE K
-
-theorem isElementaryAbelian_of_isElemAbelian {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) :
-    CFSG.IsElementaryAbelian p E := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp h
-
 theorem isPGroup_of_isElementaryAbelian {p : ℕ} {E : Subgroup G}
     (hE : CFSG.IsElementaryAbelian p E) : IsPGroup p E := fun x =>
   ⟨1, by rw [pow_one]; exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hE.exponent_dvd_p x⟩
@@ -283,10 +235,6 @@ theorem card_le_pow_pRank [Finite G] {p : ℕ} [hp : Fact p.Prime] {E : Subgroup
   rw [hs]
   exact Nat.pow_le_pow_right hp.out.pos hs'
 
-theorem isElementaryAbelian_map {X Y : Type*} [Group X] [Group Y] {p : ℕ} (f : X →* Y)
-    {E : Subgroup X} (h : CFSG.IsElementaryAbelian p E) :
-    CFSG.IsElementaryAbelian p (E.map f) := CFSG.IsElementaryAbelian.subgroup_map h _
-
 theorem pRank_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] {p : ℕ} (e : X ≃* Y) :
     CFSG.pRank p X = CFSG.pRank p Y := CFSG.pRank_congr_of_mulEquiv e p
 
@@ -296,11 +244,11 @@ theorem elemThompson_map_mulEquiv {X Y : Type*} [Group X] [Group Y] {p : ℕ} (e
   rw [(Subgroup.gc_map_comap e.toMonoidHom).l_sSup]
   apply le_antisymm
   · refine iSup₂_le fun A hA => le_sSup ?_
-    refine ⟨isElementaryAbelian_map _ hA.1, ?_⟩
+    refine ⟨PartOne.SRC.isElementaryAbelian_map' _ hA.1, ?_⟩
     rw [Subgroup.card_map_of_injective e.injective, hA.2, pRank_eq_of_mulEquiv e]
   · refine sSup_le fun B hB => ?_
     have hB' : B.map e.symm.toMonoidHom ∈ CFSG.elemThompsonFamily X p := by
-      refine ⟨isElementaryAbelian_map _ hB.1, ?_⟩
+      refine ⟨PartOne.SRC.isElementaryAbelian_map' _ hB.1, ?_⟩
       rw [Subgroup.card_map_of_injective e.symm.injective, hB.2, pRank_eq_of_mulEquiv e]
     have : B = (B.map e.symm.toMonoidHom).map e.toMonoidHom := by
       rw [Subgroup.map_map]
@@ -343,7 +291,7 @@ theorem unique_of_elemThompson_eq [Finite G] {p : ℕ} [hp : Fact p.Prime] (P : 
     rw [← hJ]; exact (Subgroup.card_map_of_injective P'.subtype_injective).symm
   have hJe : CFSG.IsElementaryAbelian p (CFSG.elemThompson P' p) := by
     have hJe' : IsElemAbelian p ((CFSG.elemThompson P' p).map P'.subtype) := hJ ▸ hAe
-    refine isElementaryAbelian_of_isElemAbelian ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩,
+    refine StandardType.ggIsElementaryAbelian ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩,
       fun x hx => Subtype.ext ?_⟩
     · have := congrArg Subtype.val (hJe'.1.is_comm.comm ⟨((a : P') : G), a, a.2, rfl⟩
         ⟨((b : P') : G), b, b.2, rfl⟩)
@@ -355,7 +303,7 @@ theorem unique_of_elemThompson_eq [Finite G] {p : ℕ} [hp : Fact p.Prime] (P : 
     have hCcard : Nat.card (C.subgroupOf P') = Nat.card C :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCP).toEquiv
     have h1 := eq_elemThompson_of_card_le hJe
-      (isElementaryAbelian_of_isElemAbelian (isElemAbelian_subgroupOf hCe P'))
+      (StandardType.ggIsElementaryAbelian (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hCe P'))
       (by rw [hJcard, hCcard]; exact hCc)
     rw [← hJ, ← h1, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCP]
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S P
@@ -371,8 +319,8 @@ theorem unique_of_elemThompson_eq [Finite G] {p : ℕ} [hp : Fact p.Prime] (P : 
   have hcardmap : ∀ C : Subgroup G,
       Nat.card (C.map (MulAut.conj g).toMonoidHom) = Nat.card C :=
     fun C => Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have hA' := key _ (hmapS A hAS) (isElemAbelian_map hAe _) (by rw [hcardmap])
-  have hB' := key _ (hmapS B hBS) (isElemAbelian_map hBe _) (by rw [hcardmap]; exact hcard)
+  have hA' := key _ (hmapS A hAS) (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hAe _) (by rw [hcardmap])
+  have hB' := key _ (hmapS B hBS) (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hBe _) (by rw [hcardmap]; exact hcard)
   exact Subgroup.map_injective (MulAut.conj g).injective (hB'.trans hA'.symm)
 
 theorem exists_mem_mul_normalizer [Finite G] {p : ℕ} [Fact p.Prime] {A : Subgroup G}
@@ -407,7 +355,7 @@ theorem exists_mem_mul_normalizer [Finite G] {p : ℕ} [Fact p.Prime] {A : Subgr
     simp [MulAut.conj_apply, c, mul_assoc]
   have hcard : Nat.card A ≤ Nat.card B :=
     le_of_eq (Subgroup.card_map_of_injective (MulAut.conj c).injective).symm
-  exact mem_normalizer_of_map_conj_eq (huniq S B hAS hBS (isElemAbelian_map hAe _) hcard)
+  exact mem_normalizer_of_map_conj_eq_self (huniq S B hAS hBS (Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hAe _) hcard)
 
 theorem normalizer_le_of_centralizer_le [Finite G] {p : ℕ} [Fact p.Prime] {A B M : Subgroup G}
     (hAe : IsElemAbelian p A)

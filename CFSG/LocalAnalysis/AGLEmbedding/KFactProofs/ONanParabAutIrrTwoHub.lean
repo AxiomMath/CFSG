@@ -22,7 +22,7 @@ theorem TwoLevi.leviIdx {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
       V ≤ rankOne D.rootGroup i ⊔ rankOne D.rootGroup j ∧ ⁅V, V⁆ = V ∧
         Nat.card ↥(rankOne D.rootGroup i ⊔ rankOne D.rootGroup j) ∣ 2 * Nat.card V) :
     LeviIdx (fun i => rankOne D.rootGroup i) p (fun i j => D.cartan i j ≠ 0) exc where
-  adj_symm _ _ h1 h2 := h1 (D.isFiniteType.apply_eq_zero_iff.2 h2)
+  adj_symm _ _ h1 h2 := h1 ((D.isFiniteType.isGeneralizedCartan.zero_comm _ _).2 h2)
   comm _ _ hij hadj := commutes_rankOne_of_cartan_eq_zero hext hij (not_not.1 hadj)
   node i := (hL.node i).imp_right fun h => h p hp hp5
   pair := hL.pair

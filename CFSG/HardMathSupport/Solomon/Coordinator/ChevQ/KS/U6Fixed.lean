@@ -30,7 +30,7 @@ theorem uniqComp_of_congr {S P : Type} [Group S] [Group P] [Finite S] (ε : S �
       (∀ L : Subgroup S, GLAPComponent 3 (fixSubgroup φ) L → L = T') ∧ Nonempty (↥T' ≃* ↥T) := by
   have : Finite P := Finite.of_equiv S ε.toEquiv
   have hfix : (fixSubgroup φ).map ε.toMonoidHom = fixSubgroup (MulAut.congr ε φ) :=
-    (CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr ε φ).symm
+    (LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr ε φ).symm
   have hback : ∀ M : Subgroup S, (M.map ε.toMonoidHom).map ε.symm.toMonoidHom = M := fun M => by
     rw [Subgroup.map_map]
     convert Subgroup.map_id M
@@ -84,7 +84,7 @@ theorem u6Fixed : FourUFixed IsU6EightIndex (FieldAutU 6) IsU6TwoIndex := by
   rw [← hε] at hT hTu
   obtain ⟨T', hT', hT'u, ⟨eT⟩⟩ := uniqComp_of_congr ε φ hT hTu
   have hT'q : CFSG.Open.IsQuasisimple ↥T' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eT.symm hTq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eT.symm hTq
   obtain ⟨J₀, hJ₀, hJ₀u, hJ₀q, ⟨eJ⟩⟩ := uniqComp_lift hK.2.2 ha hT' hT'u hT'q
   refine ⟨J₀, hJ₀, hJ₀u, hJ₀q, ?_⟩
   obtain ⟨d, hd, ⟨ψ⟩⟩ := hTL

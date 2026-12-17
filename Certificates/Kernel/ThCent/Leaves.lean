@@ -218,7 +218,7 @@ theorem card_centralizer_13_le (z : J) (hz : orderOf z = 13) :
   have hoy : orderOf y = 13 := orderOf_eq_prime hy13 hy1
   have hfac : (Nat.card J).factorization 13 = 1 := by
     rw [hJc, show thOrder = 13 * 6980457222144000 by norm_num [thOrder],
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   exact (card_centralizer_le_of_sylow hfac hoy hz).trans hcy
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecG31K
 public import CFSG.Quasithin.Vol2.Ch10SecG31A
 public import CFSG.Quasithin.Vol2.Ch10SecG31J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
 
 public section
 
@@ -14,11 +17,6 @@ namespace CFSG.Quasithin.G31
 open Module CFSG.Open CFSG.Quasithin.ASInputs
 
 variable {V : Type} [CommGroup V]
-
-theorem map_mul_map (g h : MulAut V) (X : Subgroup V) :
-    (X.map h.toMonoidHom).map g.toMonoidHom = X.map (g * h).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
 
 namespace MulHyp
 
@@ -146,7 +144,7 @@ theorem vec_mem (hM : MulHyp Gm Δ₀ Δ) {i : Fin s} {X : Subgroup V} (hX : X �
 
 theorem card_g31V (hM : MulHyp Gm Δ₀ Δ) (i : Fin s) : Nat.card (g31V (Δ i)) =
     2 ^ finrank (ZMod 2) (Submodule.span (ZMod 2) (vecs (Δ i))) := by
-  rw [← natCard_subE, subE_g31V hM.exp (hM.card_i i), natCard_eq_two_pow]
+  rw [← natCard_subE, subE_g31V hM.exp (hM.card_i i), HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base]
 
 theorem card_formula (hM : MulHyp Gm Δ₀ Δ) (i : Fin s) (d : ℕ)
     (hd : Nat.card (g31V (Δ i)) = 2 ^ d) (X : Subgroup V) (hX : X ∈ Δ i) :
@@ -180,7 +178,7 @@ end MulHyp
 
 theorem as_G_3_1_O2 : AS_G_3_1_O2 := by
   intro V _ _ hV Gm hO2 Δ₀ _ hcard hinv htrans hrel s hs Δ hdisj hunion hneΔ hGinv hGtrans
-  let _ : Module (ZMod 2) (Additive V) := AddCommGroup.zmodModule (two_nsmul_eq_zero hV)
+  let _ : Module (ZMod 2) (Additive V) := AddCommGroup.zmodModule (burnsideB4h_two_smul hV)
   have hM : MulHyp Gm Δ₀ Δ :=
     ⟨hV, hO2, hcard, hinv, htrans, hrel, hdisj, hunion, hneΔ, hGinv, hGtrans⟩
   refine ⟨⟨hM.iSupIndep_g31V, ?_, hM.iSupIndep_g31G, ?_,

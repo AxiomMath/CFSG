@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.LySylowParts
 public import CFSG.Sporadic.SchreierLemmas.FrattiniCoset
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Sporadic.Schreier.LyDoubleCover
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -82,7 +83,7 @@ theorem lyz_mem_lyS :
 
 theorem card_J_factorization : (Nat.card (J lySeed)).factorization 2 = 8 := by
   rw [card_J, show (51765179004000000 : ℕ) = 2 ^ 8 * 202207730484375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -246,20 +247,6 @@ theorem isElementaryAbelian_quotient :
     rw [pow_two, sE_mul hi hi, mem_commutator_lyS]
     exact ⟨_, tableFacts.dSq i hi, rfl⟩
 
-theorem ea_comm {G : Type*} [Group G] {E : Subgroup G} (hE : CFSG.IsElementaryAbelian 2 E)
-    {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have := hE.toIsMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  exact congrArg Subtype.val this
-
-theorem ea_sq {G : Type*} [Group G] {E : Subgroup G} (hE : CFSG.IsElementaryAbelian 2 E)
-    {x : G} (hx : x ∈ E) : x * x = 1 := by
-  rw [← pow_two]
-  exact @CFSG.elemPow_eq_one_of_isElementaryAbelian 2 G _ E hE x hx
-
-theorem mk_ea {G : Type*} [Group G] (E : Subgroup G) (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (hs : ∀ x ∈ E, x * x = 1) : CFSG.IsElementaryAbelian 2 E :=
-  CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
-
 @[expose] def Lists
     (l : List ℕ) (E : Subgroup (lyS lySeed)) : Prop :=
   (∀ i ∈ l, i < 256) ∧ ∀ i < 256, (i ∈ l ↔ sE i ∈ E)
@@ -322,7 +309,7 @@ theorem ea_chain :
       rw [hE'def, Subgroup.card_map_of_injective E.subtype_injective, hK]
     have hE'E : E' ≤ E := Subgroup.map_subtype_le K
     have hE'EA : CFSG.IsElementaryAbelian 2 E' :=
-      mk_ea E' (fun x hx y hy => ea_comm hEA (hE'E hx) (hE'E hy))
+      GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq E' (fun x hx y hy => ea_comm hEA (hE'E hx) (hE'E hy))
         (fun x hx => ea_sq hEA (hE'E hx))
     obtain ⟨l', hl', hlists⟩ := ih (by omega) E' hE'EA hE'card
     obtain ⟨x, hxE, hxE'⟩ : ∃ x ∈ E, x ∉ E' := by
@@ -435,7 +422,7 @@ theorem ea4_mem
 theorem eaSub_ea
     {E : List ℕ} (hE : E ∈ sEA 4) : CFSG.IsElementaryAbelian 2 (eaSub hE) := by
   obtain ⟨hlt, -, -, -, hsq⟩ := ea4_mem hE
-  apply mk_ea
+  apply GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [sE_mul (hlt a ha) (hlt b hb), sE_mul (hlt b hb) (hlt a ha),
       tableFacts.eaComm E hE a ha b hb]
@@ -564,16 +551,6 @@ theorem mem_lyQ
   · rintro ⟨q, hq, rfl⟩
     exact ⟨sE q, ⟨q, hq, rfl⟩, rfl⟩
 
-theorem isKleinFour_of_card_four {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
-
 theorem mem_center_lyQ
     {q : ℕ} (hq : q ∈ qList) (hqQ : (sE q : J lySeed) ∈ lyQ lySeed) :
     (⟨(sE q : J lySeed), hqQ⟩ : lyQ lySeed) ∈ Subgroup.center (lyQ lySeed) ↔ q ∈ zqList := by
@@ -612,7 +589,7 @@ theorem mem_center_lyQ_iff
 theorem isKleinFour_center_lyQ :
     IsKleinFour (Subgroup.center (lyQ lySeed)) := by
   have hzq : ∀ q ∈ zqList, q < 256 := fun q hq => tableFacts.qLt q (tableFacts.zq q hq).1
-  apply isKleinFour_of_card_four
+  apply isKleinFour_of_card_four_sq
   · rw [← Subgroup.card_map_of_injective (lyQ lySeed).subtype_injective]
     have e : (((Subgroup.center (lyQ lySeed)).map (lyQ lySeed).subtype : Subgroup (J lySeed)) : Set (J lySeed)) =
         ((zqList.toFinset.image fun q => (sE q : J lySeed)) : Finset (J lySeed)) := by
@@ -897,3 +874,30 @@ theorem sylow_structure_automorphisms :
     lyQ_le, lyQ_characteristic, lyQ_weakly_closed, isSolvable_mulAut_lyS, commutator_lyC⟩
 
 end CFSG.Sporadic.LySchreier
+
+end
+
+namespace CFSG.Sporadic.Ly
+open Subgroup
+open CFSG.Sporadic.LySchreier
+open Certificates.certificate3085 (lySeed)
+
+public theorem lyCenter_characterization :
+    ∀ x ∈ lyS lySeed, (∀ p ∈ lyS lySeed, x * p = p * x) → x = 1 ∨ x = lyz lySeed := by
+  intro x hx hc
+  have hcen : (⟨x, hx⟩ : lyS lySeed) ∈ Subgroup.center (lyS lySeed) := by
+    rw [Subgroup.mem_center_iff]
+    intro p
+    apply Subtype.ext
+    rw [Subgroup.coe_mul, Subgroup.coe_mul]
+    exact (hc p p.2).symm
+  rw [center_lyS, mem_zpowers_zS] at hcen
+  rcases hcen with h | h
+  · left
+    have h' := congrArg Subtype.val h
+    rw [Subgroup.coe_one] at h'
+    exact h'
+  · right
+    exact congrArg Subtype.val h
+
+end CFSG.Sporadic.Ly

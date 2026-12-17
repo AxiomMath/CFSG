@@ -108,44 +108,13 @@ theorem isSolvable_of_normal_subgroupOf {N H : Subgroup G} (hNH : N ≤ H)
     (QuotientGroup.mk' (N.subgroupOf H)) ?_
   rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
 
-theorem isSolvable_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 P) : Group.IsSolvable P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  infer_instance
-
-omit [Finite G] in
-theorem isSolvable_sup_of_le_normalizer {N K : Subgroup G} (hN : Group.IsSolvable N)
-    (hK : Group.IsSolvable K) (hKN : K ≤ Subgroup.normalizer (N : Set G)) :
-    Group.IsSolvable ↥(N ⊔ K) := by
-  have hnorm : (N.subgroupOf (N ⊔ K)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer hKN)
-  refine isSolvable_of_normal_subgroupOf le_sup_left hN ?_
-  refine Group.isSolvable_of_surjective
-    (f := (QuotientGroup.mk' (N.subgroupOf (N ⊔ K))).comp
-      (Subgroup.inclusion (le_sup_right : K ≤ N ⊔ K))) ?_
-  intro z
-  induction z using QuotientGroup.induction_on with
-  | H x =>
-    obtain ⟨a, ha, b, hb, hx⟩ := (mem_sup_iff_exists_mul_of_normalizes hKN).mp x.2
-    refine ⟨⟨b, hb⟩, ?_⟩
-    show (QuotientGroup.mk (⟨b, _⟩ : ↥(N ⊔ K)) : ↥(N ⊔ K) ⧸ N.subgroupOf (N ⊔ K)) = QuotientGroup.mk x
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have : (((⟨b, Subgroup.mem_sup_right hb⟩ : ↥(N ⊔ K))⁻¹ * x : ↥(N ⊔ K)) : G) = b⁻¹ * (a * b) := by
-      simp [hx]
-    rw [this]
-    have hab : b⁻¹ * (a * b) ∈ N := by
-      have := (Subgroup.mem_normalizer_iff.mp (hKN (K.inv_mem hb)) a).mp ha
-      simpa [mul_assoc] using this
-    exact hab
-
 theorem isSolvable_borelOf {Li S : Subgroup G} (hsyl : IsSylowTwoOf (S ⊓ Li) Li)
     (hR : RankOneAt Li (S ⊓ Li)) : Group.IsSolvable (borelOf Li S) := by
   have hN : ((S ⊓ Li).subgroupOf (borelOf Li S)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (sylow_le_borelOf Li S)).mpr
       (borelOf_le_normalizer Li S)
   refine isSolvable_of_normal_subgroupOf (sylow_le_borelOf Li S)
-    (isSolvable_of_isPGroup_two hsyl.2.1) ?_
+    (H13.S126T2.isSolvable_of_isPGroup hsyl.2.1) ?_
   refine Group.isSolvable_of_comm fun a b => ?_
   induction a using QuotientGroup.induction_on with
   | H x =>
@@ -197,7 +166,7 @@ theorem map_borelOf_eq_normalizer {Li S : Subgroup G} (hsyl : IsSylowTwoOf (S �
   have hker : π.ker ≤ T := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 Li := (mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 Li := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact isSylowTwoOf_pCoreOf_le hsyl h1
   refine ⟨?_, ?_, ?_⟩
   · exact (hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hsyl.1).symm).map π
@@ -215,10 +184,10 @@ theorem isSolvable_bigB {L1 L2 S : Subgroup G} (h : Hyp111R L1 L2 S) :
   have hB1 : Group.IsSolvable (borelOf L1 S) := isSolvable_borelOf h.hyp.h1.sylow h.r1
   have hB2 : Group.IsSolvable (borelOf L2 S) := isSolvable_borelOf h.hyp.h2.sylow h.r2
   have hX : Group.IsSolvable ↥(borelOf L1 S ⊔ borelOf L2 S) :=
-    isSolvable_sup_of_le_normalizer hB1 hB2 (borelOf_le_normalizer_borelOf h)
-  have hS : Group.IsSolvable S := isSolvable_of_isPGroup_two h.hyp.h1.pgroup
-  exact isSolvable_sup_of_le_normalizer hX hS
-    (le_normalizer_sup (le_normalizer_borelOf h.hyp.h1.normalizes)
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hB1 hB2 (borelOf_le_normalizer_borelOf h)
+  have hS : Group.IsSolvable S := H13.S126T2.isSolvable_of_isPGroup h.hyp.h1.pgroup
+  exact AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hX hS
+    (A1a.le_normalizer_sup (le_normalizer_borelOf h.hyp.h1.normalizes)
       (le_normalizer_borelOf h.hyp.h2.normalizes))
 
 end F1

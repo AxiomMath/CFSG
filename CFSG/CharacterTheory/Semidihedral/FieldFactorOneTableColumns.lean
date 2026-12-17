@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneTableBasic
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Shared.Mathlib.Tactic.NormNum.Eq
 
 public section
 
@@ -129,10 +131,10 @@ theorem ShapeE.inner (A : ShapeA B Θ U c₀ c₁ c₂ c₃ c₄ δ₀ δ₁ δ�
     · exact hE'.eout p hE.hp hpp
   rw [Finset.sum_congr rfl fun x _ => mul_comm (E x) (E' x), hE.sum_mul A E', hE'.e₀, hE'.e₁,
     hE'.e₂, hE'.e₃, hE'p]
-  have h0 := sign_mul_self A.s₀
-  have h1 := sign_mul_self A.s₁
-  have h2 := sign_mul_self A.s₂
-  have h3 := sign_mul_self A.s₃
+  have h0 := mul_self_of_sign A.s₀
+  have h1 := mul_self_of_sign A.s₁
+  have h2 := mul_self_of_sign A.s₂
+  have h3 := mul_self_of_sign A.s₃
   split_ifs
   · linear_combination (a * a') * h0 + (b * b') * h1 + ((1 - a) * (1 - a')) * h2 +
       ((1 - b) * (1 - b')) * h3
@@ -308,7 +310,7 @@ theorem Hyp.eSystem_of_normalized (h : Hyp k B deg Θ E F U V)
     by_contra hne
     have e := hinner l hl m hm hne
     rw [(htype l hl).1, (htype l hl).2, (htype m hm).1, (htype m hm).2, ite_eq_left hlm,
-      hsign l hl, hsign m hm, sign_mul_self hs1'] at e
+      hsign l hl, hsign m hm, mul_self_of_sign hs1'] at e
     norm_num at e
   · intro l hl x hx
     rw [(hS' l hl).apply_one A hx, hsign l hl]
@@ -392,7 +394,7 @@ theorem Hyp.shapeF (h : Hyp k B deg Θ E F U V) (A : ShapeA B Θ U c₀ c₁ c�
     Finset.single_le_sum (f := fun x => F j x * F j x) (fun x _ => mul_self_nonneg _) hψ1
   have hsq : ∀ {σ : ℤ}, (σ = 1 ∨ σ = -1) → ∀ e : ℤ, (σ * e) * (σ * e) = e * e := by
     intro σ hσ e
-    rw [show σ * e * (σ * e) = (σ * σ) * (e * e) by ring, sign_mul_self hσ, one_mul]
+    rw [show σ * e * (σ * e) = (σ * σ) * (e * e) by ring, mul_self_of_sign hσ, one_mul]
   obtain ⟨z0, z1, z2, z3, z4, zg⟩ := stageF_arith (u₀ := δ₀ * F j c₀) (u₁ := δ₁ * F j c₁)
     (u₂ := δ₂ * F j c₂) (u₃ := δ₃ * F j c₃) (u₄ := δ₄ * F j c₄) (ug := δ * F j (ψ 1))
     (by rw [hsq A.s₀]; exact hF1 _ A.h₀) (by rw [hsq A.s₁]; exact hF1 _ A.h₁)

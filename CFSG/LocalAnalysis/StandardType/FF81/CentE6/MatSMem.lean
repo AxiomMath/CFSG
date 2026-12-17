@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentE6.Std
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,19 +9,12 @@ namespace CFSG.StandardType.FF81.CentE6
 
 open scoped MatrixGroups
 
-private lemma zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 private lemma ite_zero_mul (a b : ZMod 2) : (if a = 0 then 0 else b) = b * a := by
-  rcases zmod_two_eq_zero_or_one a with h | h
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with h | h
   · simp [h]
   · subst h; simp
 
-private lemma add_add_self (a b : ZMod 2) : a + b + a = b := by
-  rw [add_comm a b, add_assoc, CharTwo.add_self_eq_zero, add_zero]
-
-private lemma elem_coe_of_ne (i j : Fin 6) (hij : i ≠ j) :
+public lemma elem_coe_of_ne (i j : Fin 6) (hij : i ≠ j) :
     ((elem i j : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) =
       1 + Matrix.single i j 1 := by
   simp only [elem, dite_eq_right hij]
@@ -255,7 +249,7 @@ private lemma SoneSub_le_Sone : SoneSub ≤ Sone := by
         simp only [true_and, zero_add]
         by_cases h : j ∈ s
         · rw [ite_eq_left h]
-          rcases zmod_two_eq_zero_or_one (g.1 0 j) with h0 | h1
+          rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (g.1 0 j) with h0 | h1
           · exact absurd h0 (hjs.mp h)
           · exact h1.symm
         · rw [ite_eq_right h]
@@ -386,7 +380,7 @@ private lemma SsixSub_le_Ssix : SsixSub ≤ Ssix := by
         simp only [and_true, zero_add]
         by_cases h : i ∈ s
         · rw [ite_eq_left h]
-          rcases zmod_two_eq_zero_or_one (g.1 i 5) with h0 | h1
+          rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (g.1 i 5) with h0 | h1
           · exact absurd h0 (his.mp h)
           · exact h1.symm
         · rw [ite_eq_right h]

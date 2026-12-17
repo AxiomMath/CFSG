@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryCoordCentralizer
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveEigen
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -188,7 +189,7 @@ theorem autThetaT_eq_bot_of_diagonal (h5 : 5 ∣ 2 ^ f + 1)
   have hcomm : coordSU h hij ≤ ⁅Subgroup.centralizer ({x} : Set (primeFormUnitary h (idGram K 5))),
       Subgroup.centralizer ({x} : Set (primeFormUnitary h (idGram K 5)))⁆ := by
     calc coordSU h hij = ⁅coordSU h hij, coordSU h hij⁆ :=
-          (commutator_eq_of_isPerfect (isPerfect_coordSU h hq4 hij)).symm
+          (PartTwo.Sec6.commutator_self_eq_of_isPerfect (isPerfect_coordSU h hq4 hij)).symm
       _ ≤ _ := Subgroup.commutator_mono hle hle
   exact (commute_core_commutator_centralizer hn hq4 hH B hB Nat.prime_five hsx
     (hcomm hAij)).eq.symm

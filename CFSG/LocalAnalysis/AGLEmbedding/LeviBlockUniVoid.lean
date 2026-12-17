@@ -62,7 +62,7 @@ theorem exists_uniFlag_of_compParab {Y : Type} [Group Y] [Finite Y] {L P : Subgr
   have hfin : I₀.Finite := (Set.finite_Icc 1 r).subset hI₀
   obtain ⟨I, rfl⟩ : ∃ I : Finset ℕ, (↑I : Set ℕ) = I₀ := ⟨hfin.toFinset, hfin.coe_toFinset⟩
   have hIne : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact hne (eq_top_iff.mpr fun y _ => (hJ y).mpr fun i hi => absurd hi (by simp))
   obtain ⟨t, htI, htmax⟩ : ∃ t ∈ I, ∀ i ∈ I, i ≤ t :=

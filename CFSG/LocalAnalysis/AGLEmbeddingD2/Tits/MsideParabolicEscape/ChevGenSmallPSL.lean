@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenFam
 public import CFSG.LieType.Steinberg.CentralExt.PSLAlternating
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -43,7 +44,7 @@ theorem hasBorelModel_alt_eight {Y : Type} [Group Y]
 
 theorem hasBorelModel_model_seven {Y : Type} [Group Y]
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 2 7 1) : HasBorelModel Y := by
-  obtain ⟨e7⟩ := CFSG.QuasithinUnique.Bridge.Over.nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e7⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact hasBorelModel_psl (m := 2) (F := ZMod 2)
     (((QuotientGroup.quotientMulEquivOfEq

@@ -4,6 +4,7 @@ public import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Tactic.LinearCombination
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.GH74.GLS.Stage2.OddAut.KerFlag
 open Matrix Polynomial
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-
-theorem matrix_ext_mulVec {M M' : Matrix ι ι K} (h : ∀ x, M *ᵥ x = M' *ᵥ x) : M = M' := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
 
 theorem mulVec_pow_succ' (M : Matrix ι ι K) (j : ℕ) (x : ι → K) :
     (M ^ (j + 1)) *ᵥ x = M *ᵥ ((M ^ j) *ᵥ x) := by
@@ -49,7 +45,7 @@ theorem nilpotent_of_scalar_on_ker {N B : Matrix ι ι K} {a : K} {m : ℕ} (hN 
         exact h2
       rw [mulVec_pow_succ']
       exact hD1 _ h3
-  exact matrix_ext_mulVec fun x => by
+  exact gl_ext fun x => by
     rw [Matrix.zero_mulVec]
     exact key m x (by rw [hN, Matrix.zero_mulVec])
 
@@ -71,7 +67,7 @@ theorem exists_ker_range {N : Matrix ι ι K} {m : ℕ} (hN : N ^ m = 0) (hne : 
   obtain ⟨x, hx⟩ : ∃ x, (N ^ (Nat.find hex)) *ᵥ x ≠ 0 := by
     by_contra hcon
     push Not at hcon
-    exact hnk (matrix_ext_mulVec fun x => by rw [hcon x, Matrix.zero_mulVec])
+    exact hnk (gl_ext fun x => by rw [hcon x, Matrix.zero_mulVec])
   refine ⟨(N ^ (Nat.find hex)) *ᵥ x, (N ^ (Nat.find hex - 1)) *ᵥ x, hx, ?_, ?_⟩
   · rw [Matrix.mulVec_mulVec, ← pow_succ', hk, Matrix.zero_mulVec]
   · rw [Matrix.mulVec_mulVec, ← pow_succ', Nat.sub_add_cancel hk1]
@@ -129,16 +125,10 @@ theorem exists_dual_vanishing {N : Matrix ι ι K} {y w : ι → K} (hy : y ≠ 
 
 theorem TN_mul_eq_zero {N θ θ' : Matrix ι ι K} (hθ : θ ∈ TN N) (hθ' : θ' ∈ TN N) :
     θ * θ' = 0 := by
-  refine matrix_ext_mulVec fun x => ?_
+  refine gl_ext fun x => ?_
   rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
   apply hθ.2.2
   rw [Matrix.mulVec_mulVec, hθ'.1, Matrix.zero_mulVec]
-
-omit [DecidableEq ι] in
-theorem vecMulVec_mulVec_field (u v w : ι → K) :
-    Matrix.vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u := by
-  ext i
-  simp [Matrix.mulVec, dotProduct, Matrix.vecMulVec, Finset.mul_sum, mul_comm, mul_left_comm]
 
 theorem vecMulVec_mem_TN {N : Matrix ι ι K} {e ψ : ι → K} (he : N *ᵥ e = 0)
     (hψ1 : ∀ x, ψ ⬝ᵥ (N *ᵥ x) = 0) (hψ2 : ∀ x, N *ᵥ x = 0 → ψ ⬝ᵥ x = 0) (c : K) :

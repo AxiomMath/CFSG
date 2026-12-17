@@ -85,7 +85,6 @@ public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.Classify
 public import CFSG.LieType.Steinberg.CentralExt.PSpEvenMultiplier
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharNonNormal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutFix
@@ -217,7 +216,6 @@ public import CFSG.Sporadic.Recognition.McLASEnum
 public import CFSG.Sporadic.Recognition.McLASThreeCount
 public import CFSG.Sporadic.Schreier.Fi22Schreier
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8160
 public import Certificates.Certificate9530
 public import Certificates.Data.HSFiveCheck
@@ -225,8 +223,6 @@ public import Certificates.Kernel.J4Count.Prim
 import CFSG.LieType.Simplicity.Basic
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverPerfectFree
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble

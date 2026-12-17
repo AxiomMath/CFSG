@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3F13
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3CSound
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabRank
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -92,21 +96,6 @@ theorem f14fg_E16_not_gen3 {Y : Type} [Group Y] [Finite Y] (hsq : ∀ y : Y, y *
       _ = 8 := by norm_num
   omega
 
-theorem f14fg_comm_closure {Γ : Type} [Group Γ] {s : Set Γ} {x : Γ}
-    (h : ∀ g ∈ s, x * g = g * x) : ∀ y ∈ closure s, x * y = y * x := by
-  intro y hy
-  have hle : closure s ≤ centralizer ({x} : Set Γ) := by
-    rw [closure_le]
-    intro g hg
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    subst hz
-    exact h g hg
-  have := hle hy
-  rw [mem_centralizer_iff] at this
-  exact this x (Set.mem_singleton x)
-
 theorem f14fg_nIf_bit (c : Bool) (k j : ℕ) :
     (nIf(c, Nat.shiftLeft 1 k, 0)).testBit j = true ↔ c = true ∧ j = k := by
   cases c
@@ -126,13 +115,6 @@ theorem f14fg_orBelow_idx {m hi : ℕ} (f : ℕ → ℕ) (c : ℕ → Bool) (hm 
   · rintro ⟨hj, hc⟩
     exact ⟨j, hj, (hf j j).2 ⟨hc, rfl⟩⟩
 
-theorem f14fg_recSum (g : ℕ → ℕ) : ∀ n,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun t acc => Nat.add (g t) acc) n = ∑ t ∈ Finset.range n, g t
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← f14fg_recSum g n]
-    exact Nat.add_comm (g n) _
-
 theorem f14fg_sumBelow_count {m hi : ℕ} (c : ℕ → Bool) (hm : m ≤ 64 * hi) :
     sumBelow m hi (fun i => nIf(c i, 1, 0)) =
       ((Finset.range m).filter fun i => c i = true).card := by
@@ -144,9 +126,9 @@ theorem f14fg_sumBelow_count {m hi : ℕ} (c : ℕ → Bool) (hm : m ≤ 64 * hi
   have eS : sumBelow m hi (fun i => nIf(c i, 1, 0)) =
       ∑ h ∈ Finset.range hi, ∑ l ∈ Finset.range 64, F (64 * h + l) := by
     unfold sumBelow
-    rw [f14fg_recSum]
+    rw [Mols4.rec_sum]
     refine Finset.sum_congr rfl fun h _ => ?_
-    rw [f14fg_recSum]
+    rw [Mols4.rec_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [← e]
   have eD : ∀ n, ∑ h ∈ Finset.range n, ∑ l ∈ Finset.range 64, F (64 * h + l) =
@@ -213,9 +195,6 @@ theorem f14fg_subM_spec {X Y : ℕ} (h : subM X Y = true) :
   rw [Nat.testBit_and, Bool.and_eq_true] at hi
   exact hi.2
 
-theorem f14fg_hasB_one (i : ℕ) : hasB 1 i = true ↔ i = 0 := by
-  rw [hasB_eq, Nat.testBit_one_eq_true_iff_self_eq_zero]
-
 theorem f14fg_wIdx_bit (k : ℕ) : ∀ ws : List ℕ,
     (wIdx ws).testBit k = true ↔ ∃ w ∈ ws, Nat.land w 511 = k
   | [] => by
@@ -266,7 +245,7 @@ theorem f14fg_conjM_mset (X : ℕ) {s : ℕ} (hs : s < 128) :
   have e : conjM P C V s X = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(hasB X i, Nat.lor acc (Nat.shiftLeft 1 (conjR (rowT P s) (rowT C (atR V s)) i)), acc))
       128 := by
-    simp only [conjM, strictN_eq]
+    simp only [conjM, KS.Ord.strictN_eqO]
   rw [e, mset_recMask (hasB X) (fun i => conjR (rowT P s) (rowT C (atR V s)) i)
     fun _ _ => atR_lt _ _]
   ext g
@@ -434,7 +413,7 @@ theorem f14fg_seven {L OR RG N R : ℕ} (hR : RealT elt P C V Q)
   have hinj := hR.inj
   obtain ⟨e1, e2, e3, e4, -⟩ := f14fg_gens hg
   obtain ⟨hz, -⟩ := f14fg_prods hR hg
-  simp only [f14gK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [f14gK, C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hcS, hcA, hcZ, hpr, hsec⟩ := h
   have hS := f14fg_S hR hg hcS
   set Sm := closK C [1, 2, 3, 4, 5] R
@@ -443,7 +422,7 @@ theorem f14fg_seven {L OR RG N R : ℕ} (hR : RealT elt P C V Q)
     (hlat.1 k hk).elim fun K hK => ⟨K, hK.2⟩
   constructor
   ·
-    simp only [pRankK, strictN_eq] at hpr
+    simp only [pRankK, KS.Ord.strictN_eqO] at hpr
     obtain ⟨hmax, hatt⟩ := maxBelow_spec (m := N) (hi := 7) (fun k => nIf(bAnd(subM (entL L k) Sm,
       Nat.beq (imgR Q (entL L k)) 1), pop (entL L k), 0)) (by omega)
     rw [hpr] at hmax hatt
@@ -452,7 +431,7 @@ theorem f14fg_seven {L OR RG N R : ℕ} (hR : RealT elt P C V Q)
         (bAnd(subM (entL L k) Sm, Nat.beq (imgR Q (entL L k)) 1) = true ↔
           K ≤ fr.S ∧ ∀ x ∈ K, x * x = 1) := by
       intro k hk K hK
-      rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq]
+      rw [C690.gcBA, Bool.and_eq_true, Nat.beq_eq]
       constructor
       · rintro ⟨h1, h2⟩
         refine ⟨fun x hx => ?_, fun x hx => ?_⟩
@@ -532,7 +511,7 @@ theorem f14fg_seven {L OR RG N R : ℕ} (hR : RealT elt P C V Q)
       rw [← SetLike.mem_coe, ← hS] at hx
       obtain ⟨i, hi, -, he⟩ := hx
       exact ⟨i, hi, he⟩
-    simp only [secEK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hsec
+    simp only [secEK, C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hsec
     obtain ⟨hZA, hnM, hsqM, hpop⟩ := hsec
     have hA : mset elt (closK C [1, 2, 3, 4] R) = (fr.A : Set Γ) := by
       rw [closK_closure hR (by decide) hcA, f13_setOf_eq_map]
@@ -633,7 +612,7 @@ theorem f14fg_six {L N R : ℕ} {ws : List ℕ} (hR : RealT elt P C V Q)
   have hinj := hR.inj
   obtain ⟨e1, e2, e3, e4, e5⟩ := f14fg_gens hg
   obtain ⟨hz, h13, h24, h14, h23, h123⟩ := f14fg_prods hR hg
-  simp only [f14fK, bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [f14fK, C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hcS, hcB, hc0, hc1, hcH, hc3, hc4, hB, hperm, hcnt, hw, hlist⟩ := h
   have hS := f14fg_S hR hg hcS
   set Sm := closK C [1, 2, 3, 4, 5] R
@@ -723,18 +702,18 @@ theorem f14fg_six {L N R : ℕ} {ws : List ℕ} (hR : RealT elt P C V Q)
       CFSG.Open.IsElemAbelian 2 (ent k) := by
     intro k
     rw [hasB_eq]
-    simp only [Cm, secC, strictN_eq]
+    simp only [Cm, secC, KS.Ord.strictN_eqO]
     rw [f14fg_orBelow_idx _ _ (by omega) (fun k j => f14fg_nIf_bit _ k j)]
     constructor
     · rintro ⟨hk, hc⟩
-      exact ⟨hk, (hea k hk).1 (by simpa only [bAnd_eq] using hc)⟩
+      exact ⟨hk, (hea k hk).1 (by simpa only [C690.gcBA] using hc)⟩
     · rintro ⟨hk, hc⟩
-      exact ⟨hk, by simpa only [bAnd_eq] using (hea k hk).2 hc⟩
+      exact ⟨hk, by simpa only [C690.gcBA] using (hea k hk).2 hc⟩
   set Mx := maxIdx L Cm N
   have hMx : ∀ k, hasB Mx k = true ↔ k < N ∧ ent k ∈ maxElemAbelian fr.S := by
     intro k
     rw [hasB_eq]
-    simp only [Mx, maxIdx, strictN_eq, strictB_eq]
+    simp only [Mx, maxIdx, KS.Ord.strictN_eqO, strictB_eq]
     rw [f14fg_orBelow_idx _ _ (by omega) (fun k j => f14fg_nIf2_bit _ _ k j)]
     refine and_congr_right fun hk => ?_
     rw [Bool.and_eq_true, allBelow_iff (by omega), hCm]

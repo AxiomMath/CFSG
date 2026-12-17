@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDescent
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -85,7 +86,7 @@ theorem starAt_inv_of_witness {K T : Subgroup G} (hKq : IsQuasisimple (↥K ⧸ 
     (Sol76.inf_centralizer_sup_oddCoreIn_eq hT2 hTQ)
   have hJK0 : twoLayerIn (K ⊓ centralizer (T : Set G)) ≤ K0 := by
     rw [hLT]
-    exact closure_mono fun x hx => ⟨mem_sup_right hx.1, hx.2⟩
+    exact closure_mono fun x hx => ⟨Subgroup.mem_sup_right hx.1, hx.2⟩
   have hMK0 : M = K0 := by
     by_contra hne
     exact hmove (hJK0.trans (GSThmB.B5a.le_coreActionKernel_of_ne hM.1 hK0.1 hM.2 hK0.2 hne))
@@ -100,7 +101,7 @@ variable (φ : G ≃* G)
 theorem map_layerAt {K : Subgroup G} (hK : K.map φ.toMonoidHom = K) (A : Subgroup G) :
     (twoLayerIn (K ⊓ centralizer (A : Set G))).map φ.toMonoidHom =
       twoLayerIn (K ⊓ centralizer ((A.map φ.toMonoidHom : Subgroup G) : Set G)) := by
-  rw [Sol76.map_twoLayerIn, Subgroup.map_inf_eq _ _ _ φ.injective, hK, Sol76.map_centralizer]
+  rw [Sol76.map_twoLayerIn, Subgroup.map_inf_eq _ _ _ φ.injective, hK, map_centralizer_subgroup]
 
 end Transport
 
@@ -118,7 +119,7 @@ theorem starAt_inv_of_le {K P : Subgroup G} (hKq : IsQuasisimple (↥K ⧸ pPrim
     obtain ⟨s, hsP, hsN, hsA, hs2⟩ := Sol76.exists_sq_mem_of_ne hP hAP hAP'
     have hA'P : A ⊔ zpowers s ≤ P := sup_le hAP (zpowers_le.mpr hsP)
     have hAA' : A < A ⊔ zpowers s := lt_of_le_of_ne le_sup_left fun h =>
-      hsA (h ▸ mem_sup_right (mem_zpowers s))
+      hsA (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
     have hcard : Nat.card A < Nat.card ↥(A ⊔ zpowers s) := Subgroup.card_lt_of_lt hAA'
     have hcardP : Nat.card ↥(A ⊔ zpowers s) ≤ Nat.card P := card_le_of_le hA'P
     obtain ⟨h1, h2⟩ := good_sup_zpowers hKq (hP.to_le hAP) (hAP.trans hPQ)
@@ -157,7 +158,7 @@ theorem starAt_altAt_of_le (hPump : Sol78.AlternatingPumpUpInput) {K P : Subgrou
     obtain ⟨s, hsP, hsN, hsS, hs2⟩ := Sol76.exists_sq_mem_of_ne hP hSP hSP'
     have hS'P : S ⊔ zpowers s ≤ P := sup_le hSP (zpowers_le.mpr hsP)
     have hSS' : S < S ⊔ zpowers s := lt_of_le_of_ne le_sup_left fun h =>
-      hsS (h ▸ mem_sup_right (mem_zpowers s))
+      hsS (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
     have hcard : Nat.card S < Nat.card ↥(S ⊔ zpowers s) := Subgroup.card_lt_of_lt hSS'
     have hcardP : Nat.card ↥(S ⊔ zpowers s) ≤ Nat.card P := card_le_of_le hS'P
     have hS'ne : S ⊔ zpowers s ≠ ⊥ := fun h => hS (eq_bot_iff.mpr (h ▸ le_sup_left))

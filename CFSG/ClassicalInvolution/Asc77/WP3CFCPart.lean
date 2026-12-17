@@ -112,11 +112,11 @@ theorem partner_bound (hs : ChainFrameCore p f Ω K J K' z t z')
     refine ⟨N, hNΩ, hThird N hNΩ ?_ ?_ hzN htN, himg⟩
     · intro hNK
       rw [hNK] at himg
-      exact hS.2.1 (ih8_eq_of_map_eq ψ hker (hperf S hS.1) (hperf R_K hRK)
+      exact hS.2.1 (RouteD.eq_of_map_eq_of_perfect ψ hker (hperf S hS.1) (hperf R_K hRK)
         (himg.symm.trans hmodK.symm))
     · intro hNJ
       rw [hNJ] at himg
-      exact hSJ (ih8_eq_of_map_eq ψ hker (hperf S hS.1) (hperf R_J hRJ)
+      exact hSJ (RouteD.eq_of_map_eq_of_perfect ψ hker (hperf S hS.1) (hperf R_J hRJ)
         (himg.symm.trans hmodJ.symm))
   by_cases h0 : ∃ S₀ ∈ SCV.Partners (fundamentalSubgroups (D.tag j) (compModel D j).D) R_K,
       S₀ ≠ R_J
@@ -129,7 +129,7 @@ theorem partner_bound (hs : ChainFrameCore p f Ω K J K' z t z')
       obtain ⟨N₀, hN₀Ω, hN₀c, hN₀img⟩ := key S₀ hS₀ hS₀J
       have hNN : N₀ = N := hs.noTwins N hNΩ N₀ ⟨hN₀Ω, z * t, hNc, hN₀c⟩
       subst hNN
-      exact ih8_eq_of_map_eq ψ hker (hperf S hS.1) (hperf S₀ hS₀.1) (hNimg.symm.trans hN₀img)
+      exact RouteD.eq_of_map_eq_of_perfect ψ hker (hperf S hS.1) (hperf S₀ hS₀.1) (hNimg.symm.trans hN₀img)
   · push Not at h0
     exact ⟨R_J, R_J, fun S hS => Or.inl (h0 S hS)⟩
 

@@ -99,22 +99,17 @@ theorem evalT_tabN (d : Dims n w) {m : Nat} {T Ti : Fin m → Table} {G Gi : Fin
     · rw [show letterT T Ti (i, true) = T i from rfl, hT, compT_tabN' d]
       rfl
 
-theorem getElem!_map_tabN {GS : List Nat} {j : Nat} (hj : j < GS.length) :
-    ((GS.map (tabN n w)).toArray)[j]! = tabN n w (GS.getD j 0) := by
-  rw [getElem!_pos _ j (by simpa using hj)]
-  simp [List.getElem?_eq_getElem hj]
-
 theorem getElem!_map_invT_tabN (d : Dims n w) {GS : List Nat} {j : Nat} (hj : j < GS.length) :
     (((GS.map (tabN n w)).toArray).map (invT n))[j]! = tabN n w (invN n w (GS.getD j 0)) := by
   rw [getElem!_pos _ j (by simpa using hj)]
   simp only [Array.getElem_map]
-  rw [← getElem!_pos _ j (by simpa using hj), getElem!_map_tabN hj, invT_tabN' d]
+  rw [← getElem!_pos _ j (by simpa using hj), getElem!_mapTabN hj, invT_tabN' d]
 
 theorem modelT_tabN (d : Dims n w) {k : Nat} {GS : List Nat} (hk : k ≤ GS.length)
     (wd : List (Fin k × Bool)) :
     modelT n k ((GS.map (tabN n w)).toArray) wd = tabN n w (modelTN n w k GS wd) := by
   unfold modelT modelTN
-  exact evalT_tabN d (fun i => getElem!_map_tabN (by omega))
+  exact evalT_tabN d (fun i => getElem!_mapTabN (by omega))
     (fun i => getElem!_map_invT_tabN d (by omega)) wd
 
 theorem dims16 : Dims 16 5 := ⟨by decide, by decide, by decide, by decide⟩
@@ -343,3 +338,10 @@ theorem l8ZN_eq (NL : List Nat) (c y0 : Nat) (LE : List Nat) :
 end CFSG.KC.YoshQ
 
 end
+
+namespace CertificateChecks.KernelIvk8McL
+open CFSG.KC.YoshQ
+
+public theorem dims : Dims 275 9 := ⟨by decide, by decide, by decide, by decide⟩
+
+end CertificateChecks.KernelIvk8McL

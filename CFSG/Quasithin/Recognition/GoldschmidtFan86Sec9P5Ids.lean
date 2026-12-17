@@ -34,13 +34,6 @@ structure P5Ids (w za : H) (y z : Fin 5 → H) (xb t w2 ub : H) (zm ym za' : Fin
   xub : xb⁻¹ * ub * xb = ub
   xw : xb⁻¹ * w * xb = w2
 
-theorem fin3_forall {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) : ∀ i, P i := by
-  intro i
-  fin_cases i
-  · exact h0
-  · exact h1
-  · exact h2
-
 theorem fin3_forall_ne {P : Fin 3 → Fin 3 → Prop} (h01 : P 0 1) (h02 : P 0 2) (h10 : P 1 0)
     (h12 : P 1 2) (h20 : P 2 0) (h21 : P 2 1) : ∀ i j, i ≠ j → P i j := by
   intro i j hij
@@ -114,7 +107,5 @@ theorem fcomm_eq_one_iff {a b : H} : fcomm a b = 1 ↔ b * a = a * b := by
     unfold fcomm
     group
   rw [this, inv_mul_eq_one]
-
-theorem conj_mul' (x a b : H) : x⁻¹ * (a * b) * x = (x⁻¹ * a * x) * (x⁻¹ * b * x) := by group
 
 end CFSG.Quasithin.Fan86

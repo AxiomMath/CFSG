@@ -107,17 +107,11 @@ theorem slotP614CoreLargeU0_of_frontierE3'_nc3
     kg2024_holds kFact2401Three_holds kFact2715_holds kFact131_holds hpc hNC kgTransvCent_holds
     kFact2401ThreeOmega_holds
 
-theorem slotP614CoreLargeU0_of_frontierE3_nc3
-    (hK1 : KFactP65RankThree)
-    (hLevi : KFactGammaLeviE3) (hpc : KFactParabolicCover)
-    (hNC : KGNoncycCentE3) : SlotP614CoreLargeU0 :=
-  slotP614CoreLargeU0_of_frontierE3'_nc3 hK1 hLevi hpc hNC
-
 theorem slotP614LargeD2_of_frontierE3_nc3
     (hK1 : KFactP65RankThree)
     (hLevi : KFactGammaLeviE3) (hpc : KFactParabolicCover)
     (hNC : KGNoncycCentE3) : SlotP614LargeD2 :=
-  slotP614LargeD2_of_coreU0 (slotP614CoreLargeU0_of_frontierE3_nc3 hK1 hLevi hpc hNC)
+  slotP614LargeD2_of_coreU0 (CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.slotP614CoreLargeU0_of_frontierE3'_nc3 hK1 hLevi hpc hNC)
 
 theorem gl83SmallRankInterfaceE3_of_frontierE3_nc3
     (hK1 : KFactP65RankThree) (hLevi : KFactGammaLeviE3)
@@ -143,7 +137,7 @@ theorem slotP614CoreLargeU0_of_frontierE3_L34
     (hK1 : KFactP65RankThree)
     (hLevi : KFactGammaLeviE3) (hpc : KFactParabolicCover)
     (hL34 : KGNoncycCentL34) : SlotP614CoreLargeU0 :=
-  slotP614CoreLargeU0_of_frontierE3_nc3 hK1 hLevi hpc (FongOut.kgNoncycCentE3_of_L34 hL34)
+  CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.slotP614CoreLargeU0_of_frontierE3'_nc3 hK1 hLevi hpc (FongOut.kgNoncycCentE3_of_L34 hL34)
 
 theorem gl83SmallRankInterfaceE3_of_frontierE3_L34
     (hK1 : KFactP65RankThree)

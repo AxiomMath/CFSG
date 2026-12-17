@@ -27,18 +27,9 @@ theorem wN_append (NW : Nat → Nat → Nat) (u v : List Nat) (x : Nat) :
 theorem wP_eq (NW : Nat → Nat → Nat) : ∀ (w : List Nat) (x : Nat), wP NW w x = wN NW w x
   | [], _ => rfl
   | l :: w, x => by
-    have e : wP NW (l :: w) x = letN NW l (wP NW w x) := Fi24NetPt.strictN_eq _ _
+    have e : wP NW (l :: w) x = letN NW l (wP NW w x) := Ord.strictN_eqO _ _
     rw [e, wP_eq NW w x, letN_eq]
     rfl
-
-theorem LN_lt {NW : Nat → Nat → Nat} {l : Nat} (h : NV (NW (l / 2))) {q : Nat} (hq : q < 524288) :
-    LN NW l q < 524288 := by
-  unfold LN
-  by_cases hl : l % 2 = 0
-  · rw [ite_eq_left hl]
-    exact pF_lt h hq
-  · rw [ite_eq_right hl]
-    exact pR_lt h hq
 
 theorem wN_lt {NW : Nat → Nat → Nat} : ∀ (w : List Nat), WV NW w → ∀ q < 524288, wN NW w q < 524288
   | [], _, _, hq => hq
@@ -48,7 +39,7 @@ theorem testBit_walkP {NW : Nat → Nat → Nat} : ∀ (w : List Nat), WV NW w �
     ∀ v q, (walkP NW w v).testBit q = v.testBit (wN NW w q)
   | [], _, _, _ => rfl
   | l :: w, h, v, q => by
-    have e : walkP NW (l :: w) v = walkP NW w (planeL NW l v) := Fi24NetPt.strictN_eq _ _
+    have e : walkP NW (l :: w) v = walkP NW w (planeL NW l v) := Ord.strictN_eqO _ _
     rw [e, testBit_walkP w h.tail (planeL NW l v) q, testBit_planeL (h l List.mem_cons_self)]
     rfl
 
@@ -101,7 +92,7 @@ theorem iterS_spec {NW : Nat → Nat → Nat} {ls : List Nat} (hl : WV NW ls) (S
       ∃ w : List Nat, (∀ l ∈ w, l ∈ ls) ∧ S.testBit (wN NW w x) = true
   | 0, _, h => ⟨[], fun _ hl => absurd hl List.not_mem_nil, h⟩
   | d + 1, x, h => by
-    have e : iterS NW ls (d + 1) S = stepS NW ls (iterS NW ls d S) := Fi24NetPt.strictN_eq _ _
+    have e : iterS NW ls (d + 1) S = stepS NW ls (iterS NW ls d S) := Ord.strictN_eqO _ _
     rw [e] at h
     rcases testBit_stepS _ x hl h with h1 | ⟨l, hl', h1⟩
     · exact iterS_spec hl S d x h1
@@ -116,7 +107,7 @@ theorem iterS_spec {NW : Nat → Nat → Nat} {ls : List Nat} (hl : WV NW ls) (S
 
 theorem ptsM_testBit {x : Nat} (hx : x < 306936) : ptsM.testBit x = true := by
   unfold ptsM
-  rw [testBit_ones]
+  rw [KDense.InitAux.testBit_ones']
   exact decide_eq_true hx
 
 theorem cover_spec {NW : Nat → Nat → Nat} {ls : List Nat} {d S F : Nat} (hl : WV NW ls)
@@ -140,15 +131,13 @@ theorem allL_spec {α : Type} {f : α → Bool} : ∀ {l : List α}, allL f l = 
     · exact h1
     · exact allL_spec h2 b hb
 
-theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem fail_spec {OL NT : Nat → Nat} {r q : Nat} (h : failOK OL NT r q = true) :
     clsK OL NT r (sK OL NT (clsK OL NT r q)) ≠ sKi OL NT q := by
   intro e
   have e' : failOK OL NT r q = notB (Nat.beq (clsK OL NT r (sK OL NT (clsK OL NT r q)))
       (sKi OL NT q)) := by
     unfold failOK
-    rw [Fi24NetPt.strictN_eq, Fi24NetPt.strictN_eq]
+    rw [Ord.strictN_eqO, Ord.strictN_eqO]
   rw [e', e, Nat.beq_refl] at h
   exact absurd h (by decide)
 
@@ -172,15 +161,15 @@ theorem d4_spec {NW : Nat → Nat → Nat} {W : Nat → List Nat} {R : List (Lis
     intro i j he
     unfold edgeAt at he
     obtain ⟨a, b⟩ := andB_true he
-    exact ⟨fun w hw => by rw [← wP_eq]; exact beq_true (allL_spec a w hw),
-      fun r hr => by rw [← wP_eq]; exact beq_true (allL_spec b r hr)⟩
+    exact ⟨fun w hw => by rw [← wP_eq]; exact Nat.eq_of_beq_eq_true (allL_spec a w hw),
+      fun r hr => by rw [← wP_eq]; exact Nat.eq_of_beq_eq_true (allL_spec b r hr)⟩
   have comm : ∀ {a b : Nat}, commAt NW W a b x = true → ∀ u ∈ [0, 1], ∀ v ∈ [0, 1],
       wN NW (W (2 * a + u) ++ W (2 * b + v)) x = wN NW (W (2 * b + v) ++ W (2 * a + u)) x := by
     intro a b hc u hu v hv
     unfold commAt at hc
     rw [← wP_eq, ← wP_eq]
-    exact beq_true (allL_spec (allL_spec hc u hu) v hv)
-  refine ⟨fun i hi => by rw [← wP_eq]; exact beq_true (allL_spec h1 i hi), ?_, ?_⟩
+    exact Nat.eq_of_beq_eq_true (allL_spec (allL_spec hc u hu) v hv)
+  refine ⟨fun i hi => by rw [← wP_eq]; exact Nat.eq_of_beq_eq_true (allL_spec h1 i hi), ?_, ?_⟩
   · intro e he
     simp only [List.mem_cons, List.not_mem_nil, or_false] at he
     rcases he with rfl | rfl | rfl
@@ -193,8 +182,8 @@ theorem d4_spec {NW : Nat → Nat → Nat} {W : Nat → List Nat} {R : List (Lis
 theorem conj_spec {NW : Nat → Nat → Nat} {OL NT : Nat → Nat} {c : List Nat} {x : Nat}
     (h : conjOK NW OL NT c x = true) : wN NW (c ++ [18]) x = sK OL NT (wN NW c x) := by
   unfold conjOK at h
-  rw [Fi24NetPt.strictN_eq, wP_eq, wP_eq] at h
-  exact beq_true h
+  rw [Ord.strictN_eqO, wP_eq, wP_eq] at h
+  exact Nat.eq_of_beq_eq_true h
 
 end CFSG.KS.Fi24Kit
 

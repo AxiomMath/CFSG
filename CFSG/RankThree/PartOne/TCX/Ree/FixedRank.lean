@@ -23,10 +23,6 @@ open CFSG.RankThree.PartOne.TCX
 
 section Shape
 
-theorem two_le_pRank_of_sylowShape {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) {X : Type*} [Group X]
-    [Finite X] (h : SylowShape p 2 e X) : 2 ≤ CFSG.pRank p X :=
-  CFSG.RankThree.PartOne.K1214.two_le_pRank_of_sylowShape_sq hp he h
-
 end Shape
 
 section Main
@@ -39,7 +35,7 @@ theorem fixedRankT_twistedF4 : FixedRankT .twistedF4 := by
     hp.one_lt.ne' (by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h)
   have hF : FixedFacts p α := tagFixedFacts_twistedF4 largeReeTitsNonLocalized T p hp hp5 hLR n f₀
     hf₀ hM α hαp hαinn hLRA hX α hαp hαinn hLRA ⟨1, hnd1, by simp [(innerAut T).one_mem]⟩
-  obtain ⟨hn0, hRee⟩ := ree_of_lieModel hM
+  obtain ⟨hn0, hRee⟩ := KLC.reeModel_of_lieModel hM
   subst hn0
   obtain ⟨a, K, _, _, _, ha, hfa, hK, ⟨eT⟩⟩ := exists_gamma_of_model hRee
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hfa]
@@ -60,7 +56,7 @@ theorem fixedRankT_twistedF4 : FixedRankT .twistedF4 := by
     (hp.dvd_iff_one_le_factorization hne).1 hpdq
   rcases hX with hN | ⟨-, -, hf1, hTits⟩
   ·
-    obtain ⟨-, hRee'⟩ := ree_of_lieModel hN
+    obtain ⟨-, hRee'⟩ := KLC.reeModel_of_lieModel hN
     obtain ⟨a', K', _, _, _, ha', hfa', hK'', ⟨e'⟩⟩ := exists_gamma_of_model hRee'
     have hK2 : Nat.card K' = 2 ^ (2 * a' + 1) := by rw [hK'', hfa']
     have eN : ↥(fixRes α) ≃* ReeTag.F4.reeGamma K' a' := (fixResEquivQuotient hF).trans e'
@@ -70,7 +66,7 @@ theorem fixedRankT_twistedF4 : FixedRankT .twistedF4 := by
     rw [pRank_congr_mulEquiv eN hp.one_lt]
     have : Finite (ModGL ReeTag.F4.tag K') := finite_modGL
     have : Finite (ReeTag.F4.reeGamma K' a') := Subtype.finite
-    exact two_le_pRank_of_sylowShape hp hone hshN
+    exact K1214.two_le_pRank_of_sylowShape_sq hp hone hshN
   ·
     subst hf1
     obtain ⟨-, hRee'⟩ := tits_of_lieModel hTits
@@ -88,7 +84,7 @@ theorem fixedRankT_twistedF4 : FixedRankT .twistedF4 := by
     obtain ⟨rfl, rfl⟩ := hd4
     have hshN : SylowShape 5 2 1 ↥(fixRes α) :=
       SylowShape.of_mulEquiv (fixResEquivQuotient hF) (sylowShape_five_of_tits_model hRee')
-    exact two_le_pRank_of_sylowShape (by norm_num) le_rfl hshN
+    exact K1214.two_le_pRank_of_sylowShape_sq (by norm_num) le_rfl hshN
 
 end Main
 

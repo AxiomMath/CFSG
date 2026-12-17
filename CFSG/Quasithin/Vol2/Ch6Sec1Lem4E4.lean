@@ -29,7 +29,7 @@ theorem false_of_fusion_ch614 (hFus : KG614Fusion) {K T X : Subgroup G}
   have hJR : ¬ thompsonJ T ≤ pCoreOf 2 (K ⊔ T) := by
     intro hJ
     apply hJK
-    have heq : thompsonJ (pCoreOf 2 (K ⊔ T)) = thompsonJ T := B6.thompsonJ_eq_of_le hJ hRT
+    have heq : thompsonJ (pCoreOf 2 (K ⊔ T)) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJ hRT
     have h1 : K ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ T) : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T)
     have h2 := normalizer_le_normalizer_thompsonJ (pCoreOf 2 (K ⊔ T))

@@ -13,17 +13,13 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreArith
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACorePerm
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Basic
 import CFSG.Quasithin.Background.F918D5
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal
-
-private theorem gcd_four_of_odd {n : ℕ} (hn : Odd n) : Nat.gcd 4 n = 1 := by
-  have h : Nat.Coprime 4 n := by
-    simpa using (Nat.coprime_two_left.mpr hn).pow_left 2
-  exact h.gcd_eq_one
 
 private noncomputable def statedOmegaMinusCongr {K L : Type} [Field K] [Field L]
     (e : K ≃+* L) {m : ℕ} {b c : K} {b' c' : L} (hb : e b = b') (hc : e c = c') :
@@ -136,7 +132,7 @@ private theorem center_eq_bot_of_pomegaMinus_model {K : Type} [Group K] [Finite 
       rw [← pow_mul]
       exact even_iff_two_dvd.mpr (dvd_pow_self 2
         (Nat.mul_ne_zero (by omega) (by omega)))
-    exact gcd_four_of_odd (Even.add_one heven)
+    exact Timmesfeld.ClassicalOrders.gcd_four_eq_one (Even.add_one heven)
   have : Finite (CFSG.Open.griessHopfMultiplier
       (StatedProj (StatedOmega (StatedQuadMinus n F b c)))) :=
     Nat.finite_of_card_ne_zero (by rw [hmult1]; norm_num)
@@ -231,7 +227,7 @@ theorem GGInnerDiagOnLabel.uniNbrLabel_iso
       (Odd n ∧ Nonempty (↥K ≃* StatedOmega (StatedQuadPlus n (GaloisField 2 f)))) := by
   obtain ⟨lab, hlab, hhas, R, hRgrp, I, Fset, θ, hP⟩ := largeEvenMarking_exists_hasLabel hK
   have hqs : CFSG.Assembly.IsQuasisimple ↥K := isQuasisimple_of_largeEvenMarking hK
-  have hY : CFSG.IsQuasisimple ↥K := (TableBSymp.isQuasisimple_iff ↥K).mp hqs
+  have hY : CFSG.IsQuasisimple ↥K := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥K).mp hqs
   obtain ⟨t, r, e⟩ := lab
   have hlabn : e = f := by
     have h := hP.1

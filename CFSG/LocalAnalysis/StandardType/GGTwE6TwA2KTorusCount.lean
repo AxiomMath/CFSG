@@ -49,7 +49,7 @@ theorem card_le_twentySeven_of_le_torus
     Nat.card X ≤ 27 := by
   classical
   obtain ⟨γ₁, γ₂, -, hΨ, -⟩ :=
-    Up34Exc.RD.glue_of_check2 Up34Exc.RD.noG2_E6 73 Up34Exc.RD.okE6 (by norm_num)
+    Up34Exc.RD.glue_of_check2 CFSG.LieType.Steinberg.Adjoint.noG2_E6 73 Up34Exc.RD.okE6 (by norm_num)
       Up34Exc.RD.rdCheck2_E6 a hap i h6
   have hXG : X ≤ torusGroup Tag.E6 L :=
     fun x hx => (CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.1 (hX hx)).1
@@ -60,11 +60,11 @@ theorem card_le_twentySeven_of_le_torus
   let χ₁ : (Fin Tag.E6.rank → Lˣ) →* Lˣ :=
     { toFun := fun a => rootChar a γ₁
       map_one' := CFSG.RankThree.PartOne.KE.CTTorus.rootChar_one γ₁
-      map_mul' := fun a b => CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul a b γ₁ }
+      map_mul' := fun a b => ClassicalInvolution.ModelFacts.Levi.rootChar_mul a b γ₁ }
   let χ₂ : (Fin Tag.E6.rank → Lˣ) →* Lˣ :=
     { toFun := fun a => rootChar a γ₂
       map_one' := CFSG.RankThree.PartOne.KE.CTTorus.rootChar_one γ₂
-      map_mul' := fun a b => CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul a b γ₂ }
+      map_mul' := fun a b => ClassicalInvolution.ModelFacts.Levi.rootChar_mul a b γ₂ }
   let f : X →* Lˣ × Lˣ := (χ₁.comp β).prod (χ₂.comp β)
   have hf_apply : ∀ z : X, f z = (rootChar (β z) γ₁, rootChar (β z) γ₂) := fun _ => rfl
   let T : Set (Fin Tag.E6.rank → Lˣ) :=

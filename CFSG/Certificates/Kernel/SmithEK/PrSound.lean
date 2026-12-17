@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SmithEKPr
 public import CFSG.LargeExtraspecial.S14SMICheck
 public import CFSG.Certificates.Kernel.SmithEK.TSound
 public import CFSG.Certificates.Kernel.SmithEK.SpanSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -151,7 +152,7 @@ theorem arr_get_of {A : Array (Array Nat)} {j : Nat} (h : j < A.size) : A[j]! = 
 theorem prodCols_get (A : Array Nat) (L : List Nat) {c : Nat} (hc : c < L.length) :
     (prodCols A L.toArray)[c]! = applyCols A (L.getD c 0) := by
   unfold prodCols
-  rw [List.map_toArray, getElem!_toArray]
+  rw [List.map_toArray, arr_get]
   simp [List.getD_eq_getElem?_getD, hc]
 
 theorem map_fld_get (C : List Nat) (j : Nat) {c : Nat} (hc : c < C.length) :
@@ -191,7 +192,7 @@ theorem chkProd_of {P C : List Nat} (hP : uPts () = P.toArray) (hPl : P.length =
     have hcol : ∀ c < 20, fld j (C.getD c 0) = fld k (pqApply C (fld l (C.getD c 0))) := by
       intro c hc
       have e : (tvCols j)[c]! = (prodCols (tvCols k) (tvCols l))[c]! := by rw [hje']
-      rw [hT j hj, getElem!_toArray, map_fld_get C j (by omega), hT l hl',
+      rw [hT j hj, arr_get, map_fld_get C j (by omega), hT l hl',
         prodCols_get _ _ (by simpa [hCl] using hc), map_fld_get C l (by omega),
         hT k hk', applyCols_toArray, ← applyL_fld, ← pqApply_eq] at e
       exact e
@@ -208,7 +209,7 @@ theorem chkProd_of {P C : List Nat} (hP : uPts () = P.toArray) (hPl : P.length =
     simp
   · rw [hnot 6 12 65479 (by norm_num) (by norm_num) h1]
     simp
-  · rw [hP, getElem!_toArray, getElem!_toArray]
+  · rw [hP, arr_get, arr_get]
     have h1' : (hermC (P.getD k 0) (P.getD l 0) != 0) = true :=
       bne_iff_ne.mpr (Nat.pos_iff_ne_zero.mp h1)
     rw [h1', Bool.true_or]

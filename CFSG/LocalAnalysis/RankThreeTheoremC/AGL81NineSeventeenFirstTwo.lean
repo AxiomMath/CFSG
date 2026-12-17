@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineSeventeenOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedRankTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerRankTwo
 import CFSG.LocalAnalysis.GLTheoremA.S8.Close
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Nongeneration
 
 public section
 
@@ -83,36 +84,6 @@ theorem exists_le_centralizer_surjective {W Y K : Type*} [Group W] [Group Y] [Gr
   have := hE.conj_mem e he (ρ x)⁻¹
   simpa [mul_assoc] using this
 
-private theorem involves_trans_aux {A B C : Type*} [Group A] [Group B] [Group C]
-    (hAB : CFSG.QuasiDihedralFusion.Involves A B) (hBC : CFSG.QuasiDihedralFusion.Involves B C) :
-    CFSG.QuasiDihedralFusion.Involves A C := by
-  obtain ⟨U, φ, hφ⟩ := hAB
-  obtain ⟨V, ψ, hψ⟩ := hBC
-  refine ⟨(V.comap φ).map U.subtype, ψ.comp ((φ.subgroupComap V).comp
-    ((V.comap φ).equivMapOfInjective U.subtype U.subtype_injective).symm.toMonoidHom), ?_⟩
-  exact hψ.comp ((φ.subgroupComap_surjective V hφ).comp (MulEquiv.surjective _))
-
-theorem isCatalogGroup_center_quotient {Y : Type*} [Group Y] (hY : CFSG.Open.IsKGroup Y)
-    (hq : CFSG.Open.IsQuasisimple Y) : IsCatalogGroup (Y ⧸ Subgroup.center Y) := by
-  have hsimple : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-  have hnab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a :=
-    CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq
-  let e : (↥(⊤ : Subgroup Y) ⧸ (Subgroup.center Y).subgroupOf ⊤) ≃* (Y ⧸ Subgroup.center Y) :=
-    QuotientGroup.congr _ _ Subgroup.topEquiv (by
-      ext x
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact hy
-      · intro hx
-        exact ⟨⟨x, Subgroup.mem_top x⟩, hx, rfl⟩)
-  have : ((Subgroup.center Y).subgroupOf ⊤).Normal := Subgroup.Normal.subgroupOf inferInstance ⊤
-  have hcat' := hY ⊤ (Subgroup.center Y) le_top (e.isSimpleGroup_congr.2 hsimple)
-    (by
-      obtain ⟨a, b, hab⟩ := hnab
-      exact ⟨e.symm a, e.symm b, fun hc => hab (by simpa using congrArg e hc)⟩)
-  obtain ⟨i, ⟨f⟩⟩ := hcat'
-  exact ⟨i, ⟨e.symm.trans f⟩⟩
-
 end Abstract
 
 variable {G : Type} [Group G] [Finite G]
@@ -180,7 +151,7 @@ theorem d1KBar_ne_bot_of_pRank_le_two (h31 : KFactThreeOne) (h75 : KFactSevenFiv
       (((catalogSimpleSections_of_isKProper hKP N hNtop).quotient _).subgroup L')
     exact hSch _ hL'.2.2.2
       (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hL'.2.2)
-      (isCatalogGroup_center_quotient hK' hL'.2.2)
+      (GLTheoremA.I2611.isCatalogGroup_center_quotient' hK' hL'.2.2)
   have hPρ := le_layer_sup_centralizer_of_isPerfect he.ne_two hcoreY hrankY hout hPerf
   have hT : (Pc ⊓ (CFSG.layer (N ⧸ O)).comap ρ).map ψ = ⊥ := by
     refine eq_bot_of_normal_le_d1X0 h31 hKP he hB hBH hHtop hKH ⟨fun t ht k => ?_⟩ ?_
@@ -209,7 +180,7 @@ theorem d1KBar_ne_bot_of_pRank_le_two (h31 : KFactThreeOne) (h75 : KFactSevenFiv
     exists_le_centralizer_surjective ψ ρ (CFSG.layer (N ⧸ O)) Pc hPψ hPρ hT
   set C := Subgroup.centralizer (CFSG.layer (N ⧸ O) : Set (N ⧸ O))
   have hinvU : CFSG.QuasiDihedralFusion.Involves U L :=
-    involves_trans_aux (CFSG.QuasiDihedralFusion.involves_of_surjective φ₀ hφ₀)
+    involves_trans (CFSG.QuasiDihedralFusion.involves_of_surjective φ₀ hφ₀)
       ⟨L.subgroupOf (d1KBar p M H), (Subgroup.subgroupOfEquivOfLe (le_d1KBar hL hLX)).toMonoidHom,
         (Subgroup.subgroupOfEquivOfLe (le_d1KBar hL hLX)).surjective⟩
   obtain ⟨J, φ, hφ⟩ :=

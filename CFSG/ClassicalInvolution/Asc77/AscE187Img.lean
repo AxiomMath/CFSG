@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE187Sq
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -144,7 +145,7 @@ theorem isSubnormal_twImage (hΩ : HypOmegaMod p f Ω) {M : Subgroup G} {t : G}
   have hz' := isClassicalMember_of_twin hΩ hM hMt
   have h1 : IsSubnormal (M.subgroupOf (TwC t)) ⊤ :=
     (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hMC).mpr hz'.subnormal
-  have h2 := CFSG.ComponentClassification.Components.chain_map (twMk t) h1
+  have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (twMk t) h1
   rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr (twMk_surjective t)] at h2
 
 theorem isUniqueInvolution_twImage {M : Subgroup G} {t : G} (hMt : IsUniqueInvolution M t) :
@@ -226,7 +227,7 @@ theorem HypOmega.of_commuting {Y : Type} [Group Y] [Finite Y] (hp : p ≠ 2) (hq
     obtain ⟨z, hz⟩ := hcl K hK
     obtain ⟨e⟩ := hz.nonempty_equiv_sl2 (hex K hK)
     have h2 : Nat.card (Subgroup.center ↥K) = 2 :=
-      natCard_center_of_equiv_sl2 (odd_natCard_galoisField hp hq) e
+      natCard_center_of_equiv_sl2 (odd_card_galoisField hp hq) e
     have hle : (K ⊓ J).subgroupOf K ≤ Subgroup.center ↥K := by
       intro x hx
       rw [Subgroup.mem_subgroupOf] at hx
@@ -247,7 +248,7 @@ theorem HypOmega.of_commuting {Y : Type} [Group Y] [Finite Y] (hp : p ≠ 2) (hq
 
 theorem twFamily_hypOmega (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (t : G) :
     HypOmega p f (twFamily Ω t) := by
-  have hodd := odd_natCard_galoisField hp hq
+  have hodd := odd_card_galoisField hp hq
   have h3 : 3 ≤ Nat.card (GaloisField p f) := by
     have := four_le_natCard_galoisField (p := p) (f := f) hq
     omega

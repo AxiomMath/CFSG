@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE184Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,58 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G]
 
-theorem exists_mul_zpow_of_mem_sup {H : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (H : Set G)) {v : G} (hv : v ∈ H ⊔ Subgroup.zpowers y) :
-    ∃ h ∈ H, ∃ j : ℤ, v = h * y ^ j := by
-  have hynorm : ∀ n : ℤ, ∀ h ∈ H, y ^ n * h * (y ^ n)⁻¹ ∈ H := by
-    intro n h hh
-    have hy' : y⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normalizer (H : Set G)).inv_mem hy
-    have key : ∀ n : ℕ, ∀ h ∈ H, y ^ n * h * (y ^ n)⁻¹ ∈ H ∧ y⁻¹ ^ n * h * (y⁻¹ ^ n)⁻¹ ∈ H := by
-      intro n
-      induction n with
-      | zero => intro h hh; simpa using And.intro hh hh
-      | succ n ih =>
-        intro h hh
-        obtain ⟨ih1, ih2⟩ := ih h hh
-        constructor
-        · have e : y ^ (n + 1) * h * (y ^ (n + 1))⁻¹ = y * (y ^ n * h * (y ^ n)⁻¹) * y⁻¹ := by
-            group
-          rw [e]
-          exact (Subgroup.mem_normalizer_iff.mp hy _).mp ih1
-        · have e : y⁻¹ ^ (n + 1) * h * (y⁻¹ ^ (n + 1))⁻¹ =
-              y⁻¹ * (y⁻¹ ^ n * h * (y⁻¹ ^ n)⁻¹) * y⁻¹⁻¹ := by
-            group
-          rw [e]
-          exact (Subgroup.mem_normalizer_iff.mp hy' _).mp ih2
-    rcases Int.eq_nat_or_neg n with ⟨m, rfl | rfl⟩
-    · simpa using (key m h hh).1
-    · have := (key m h hh).2
-      simpa [zpow_neg, inv_pow] using this
-  let P : Subgroup G :=
-    { carrier := {v | ∃ h ∈ H, ∃ j : ℤ, v = h * y ^ j}
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, j₁, rfl⟩ ⟨h₂, hh₂, j₂, rfl⟩
-        refine ⟨h₁ * (y ^ j₁ * h₂ * (y ^ j₁)⁻¹), H.mul_mem hh₁ (hynorm j₁ h₂ hh₂), j₁ + j₂, ?_⟩
-        rw [zpow_add]
-        group
-      one_mem' := ⟨1, H.one_mem, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, j, rfl⟩
-        refine ⟨(y ^ (-j) * h⁻¹ * (y ^ (-j))⁻¹), ?_, -j, ?_⟩
-        · exact hynorm (-j) h⁻¹ (H.inv_mem hh)
-        · simp only [mul_inv_rev, zpow_neg]
-          group }
-  have hle : H ⊔ Subgroup.zpowers y ≤ P := by
-    refine sup_le (fun h hh => ⟨h, hh, 0, by simp⟩) ?_
-    rw [Subgroup.zpowers_le]
-    exact ⟨1, H.one_mem, 1, by simp⟩
-  exact hle hv
-
-theorem mem_normalizer_of_forall [Finite G] {H : Subgroup G} {y : G}
-    (h : ∀ r ∈ H, y * r * y⁻¹ ∈ H) : y ∈ Subgroup.normalizer (H : Set G) :=
-  Subgroup.mem_normalizer_fintype h
-
 theorem exists_conj_mem_mul_of_centralizes [Finite G] {K₁ : Subgroup G} {y : G}
     (hy : y ∈ Subgroup.normalizer (K₁ : Set G)) (hy2 : IsPGroup 2 (Subgroup.zpowers y))
     {R₁ R₂ : Subgroup G} (h₁ : IsSylow2In R₁ K₁) (h₂ : IsSylow2In R₂ K₁)
@@ -69,10 +19,10 @@ theorem exists_conj_mem_mul_of_centralizes [Finite G] {K₁ : Subgroup G} {y : G
     ∃ k ∈ K₁, ∃ κ ∈ R₂, k * y * k⁻¹ = κ * y ∧
       ∀ r ∈ R₂, (k * y * k⁻¹) * r = r * (k * y * k⁻¹) := by
   have hyN₁ : y ∈ Subgroup.normalizer (R₁ : Set G) :=
-    mem_normalizer_of_forall fun r hr => by
+    mem_normalizer_of_forall_conj_mem fun r hr => by
       have : y * r * y⁻¹ = r := by rw [hc r hr]; group
       rw [this]; exact hr
-  have hyN₂ : y ∈ Subgroup.normalizer (R₂ : Set G) := mem_normalizer_of_forall hn
+  have hyN₂ : y ∈ Subgroup.normalizer (R₂ : Set G) := mem_normalizer_of_forall_conj_mem hn
   have hyX : y ∈ K₁ ⊔ Subgroup.zpowers y := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   set X : Subgroup G := K₁ ⊔ Subgroup.zpowers y with hX
   have hT : ∀ R : Subgroup G, IsSylow2In R K₁ → y ∈ Subgroup.normalizer (R : Set G) →

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PairConj
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -71,11 +72,11 @@ theorem cube_facts [Finite G] {p : ℕ} [hp : Fact p.Prime] {x y c : G}
     · obtain ⟨m, hm⟩ := hconj i j k hi hj hk h0
       rw [← hw] at hm
       exact hconjpow m q hm
-  · obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  · obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
     obtain ⟨i, j, k, hi, hj, hk, hw⟩ :=
       CFSG.SectionRank.LocalWitness.mem_closure_normalForm hp0 hx hy hzx hzy hgQ
     rw [hxy] at hw
-    have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+    have hwo : orderOf (g⁻¹ * s * g) = p := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
     have hijk : i + j + k ≠ 0 := by
       intro h0
       have hi0 : i = 0 := by omega

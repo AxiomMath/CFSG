@@ -94,7 +94,7 @@ theorem prepFI (hW : F6OK W) :
 theorem prepD (hW : F6OK W) : ∀ j < 2, PR (W.D j) (titsDGen j) :=
   fun j hj => prep_of_rep (by
     rw [← hW.bindD j hj, ← titsDerived_perm hj]
-    exact rep_of_allPermsOK titsChains_check.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega))
+    exact rep_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega))
 
 theorem prepDI (hW : F6OK W) :
     ∀ j < 2, PR (W.DI j) (titsDGen j)⁻¹ :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.GMS.S365Root
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Sporadic.Co1.Module.InvAssemble
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Blueprint.NativeSporadic
 open CFSG.Sporadic.Co1.Module (bil₀)
 
 namespace S365
-
-theorem eq_one_of_forall_act (A : Co1) (h : ∀ v, co1Act A v = v) : A = 1 := by
-  refine Units.ext (Subtype.ext ?_)
-  rw [Matrix.ext_iff_mulVec]
-  intro v
-  simp only [Units.val_one, Submonoid.coe_one, Matrix.one_mulVec]
-  exact h v
 
 theorem mem_of_forall_perp
     {S : Submodule (ZMod 2) (Fin 24 → ZMod 2)} {x : Fin 24 → ZMod 2}
@@ -61,7 +56,7 @@ theorem eq_one_of_fix_perp_three
   let T : (Fin 24 → ZMod 2) →ₗ[ZMod 2] (Fin 24 → ZMod 2) := co1Act A - LinearMap.id
   have hT : ∀ v, T v = co1Act A v + v := fun v => by
     simp only [T, LinearMap.sub_apply, LinearMap.id_apply]
-    exact Leech.sub_eq_add _ _
+    exact sub_eq_add2 _ _
   have hUfix : ∀ c ∈ U, co1Act A c = c := by
     intro c hc
     have hle : U ≤ LinearMap.ker T := by

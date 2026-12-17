@@ -1,9 +1,10 @@
 module
 
-public import CFSG.Sporadic.FischerOddCore.Fi22CTICheck
 public import CFSG.Sporadic.FischerOddCore.Fi22CentOrder
 public import CFSG.Sporadic.FischerOddCore.ClosureSpec
 public import CFSG.LocalAnalysis.ComponentInitial.SylowLocalTransfer
+import Certificates.Kernel.Sporadic.Fi22.G2064
+public import CFSG.Sporadic.FischerOddCore.Fi22CTICheckInputs
 
 public noncomputable section
 
@@ -24,7 +25,7 @@ abbrev ctiR5 : Array (Array ℕ) × Array ℕ × Array ℕ × Array ℕ := closu
 theorem cti_parts :
     ctiQOK ctiR.1 ctiR.2.1 ctiR.2.2.1 ctiR.2.2.2 ctiCD.1 ctiCD.2.1 ctiCD.2.2 ctiPis = true ∧
       ctiImageOK ctiPis ctiR5.1 ctiR5.2.1 ctiR5.2.2.1 ctiR5.2.2.2 = true := by
-  have h := cti_check
+  have h := CertificateChecks.KernelSpor.Fi22CtiG.checks
   unfold ctiChecks at h
   simp only [Bool.and_eq_true] at h
   exact h
@@ -102,8 +103,6 @@ theorem rep_ctiQ
 theorem rep_ctiQ_inv {j : ℕ} (hj : j < 10) :
     Rep 3510 (invCand 3510 ctiQArr[j]!) (ctiQP j)⁻¹ :=
   (rep_permOfArr (cti_Q_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2 j hj)).2
-
-theorem ctiQArr_size : ctiQArr.size = 10 := Array.size_ofFn
 
 theorem rep_ctiQArr :
     ∀ k < ctiQArr.size, Rep 3510 ctiQArr[k]! (ctiQP k) :=
@@ -343,7 +342,7 @@ theorem mem_ctiE_coset {i : ℕ} (hi : i < 1024) :
 theorem ctiCid_mul_z {i : ℕ} (hi : i < 1024) {j : ℕ} (hj : j < 1024)
     (h : ctiElt j = ctiElt i * ctiZP) : ctiCid j = ctiCid i := by
   obtain ⟨-, hzi, hzeq, hcz, -⟩ := cti_Q_parts.2.2.2.2.2.2.2.2.2.2.2.1 i hi
-  have hr := rep_of_eqA (rep_compA (ctiElt_spec hi).2 rep_ctiZ) hzeq
+  have hr := EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (rep_compA (ctiElt_spec hi).2 rep_ctiZ) hzeq
   have hji : j = ctiCD.2.2[i]! :=
     ctiE_inj hj hzi (by rw [← h]; exact (ctiElt_spec hj).2) hr
   rw [hji]

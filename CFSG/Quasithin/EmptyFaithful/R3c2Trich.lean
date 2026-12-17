@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c2Hat
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.EmptyFaithful.S153G27
 public import CFSG.Quasithin.EmptyFaithful.R3cBlocks
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Pair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,9 +34,9 @@ theorem sl2Mk_apply_11 (a b c d : F) (h : a * d - b * c = 1) : sl2Mk a b c d h 1
 variable [CharP F 2]
 
 theorem mul_self_eq_one_of_trace_eq_zero {g : SL(2, F)} (h : g 0 0 + g 1 1 = 0) : g * g = 1 := by
-  have hD := sl2_det g
+  have hD := det_two g
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  apply sl2_ext
+  apply SL_ext_entries
   all_goals sl2_simp
   · linear_combination (-1 : F) * hD + g 0 0 * h - h2
   · linear_combination g 0 1 * h
@@ -42,7 +45,7 @@ theorem mul_self_eq_one_of_trace_eq_zero {g : SL(2, F)} (h : g 0 0 + g 1 1 = 0) 
 
 theorem exists_mul_self_eq_one_mul_self_eq_one (x : SL(2, F)) :
     ∃ a : SL(2, F), a * a = 1 ∧ (a * x) * (a * x) = 1 := by
-  have hD := sl2_det x
+  have hD := det_two x
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   by_cases hr : x 1 0 = 0
   · by_cases hq : x 0 1 = 0
@@ -85,22 +88,12 @@ section TwoGroups
 
 variable {G : Type*} [Group G]
 
-theorem exists_orderOf_eq_two_pow_of_mem {P : Subgroup G} (hP : IsPGroup 2 P) {y : G}
-    (hy : y ∈ P) : ∃ k : ℕ, orderOf y = 2 ^ k := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hP ⟨y, hy⟩
-  exact ⟨k, by rwa [Subgroup.orderOf_mk] at hk⟩
-
 theorem eq_one_of_odd_orderOf_map {H K : Type*} [Group H] [Group K] (f : H →* K) {P : Subgroup H}
     (hP : IsPGroup 2 P) {y : H} (hy : y ∈ P) (hodd : Odd (orderOf (f y))) : f y = 1 := by
-  obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow_of_mem hP hy
+  obtain ⟨k, hk⟩ := orderOf_two_pow_of_mem hP hy
   have hdvd : orderOf (f y) ∣ 2 ^ k := hk ▸ orderOf_map_dvd f y
   have hcop : Nat.Coprime (orderOf (f y)) (2 ^ k) := (Nat.coprime_two_right.2 hodd).pow_right k
   exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-
-theorem eq_one_of_mul_self_eq_one_of_odd {y : G} (hy : y * y = 1) (hodd : Odd (orderOf y)) :
-    y = 1 := by
-  have hdvd : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hy)
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd (Nat.coprime_two_right.2 hodd) hdvd)
 
 theorem not_exists_isPGroup_two_mem_of_odd_orderOf {x a b : G} (hx : x = a * b)
     (hodd : Odd (orderOf x)) (hx1 : x ≠ 1) :
@@ -139,10 +132,10 @@ theorem exists_involutions_mul_eq_of_odd_ne_one (h : IsL2Pair X S q) {x : X}
   refine ⟨a, b, ha, hb, fun h1 => hx1 ?_, fun h1 => hx1 ?_, fun h1 => hx1 ?_, rfl⟩
   · rw [h1, one_mul]
     rw [h1, one_mul] at hodd
-    exact eq_one_of_mul_self_eq_one_of_odd hb hodd
+    exact eq_one_of_odd_orderOf_of_mul_self hb hodd
   · rw [h1, mul_one]
     rw [h1, mul_one] at hodd
-    exact eq_one_of_mul_self_eq_one_of_odd ha hodd
+    exact eq_one_of_odd_orderOf_of_mul_self ha hodd
   · rw [h1]
     exact hb
 

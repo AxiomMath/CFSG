@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,8 +15,6 @@ namespace CFSG.AGLEmbedding.A9Local
 open Equiv CFSG.Open
 
 abbrev Pt : Type := ZMod 3 × ZMod 3
-
-theorem zmod_three_add_self (a : ZMod 3) : a + a + a = 0 := by revert a; decide
 
 @[expose] def shiftPerm (f : ZMod 3 → ZMod 3) : Perm Pt where
   toFun p := (p.1, p.2 + f p.1)
@@ -222,15 +223,6 @@ theorem signAt_mem_nrm (k : ZMod 3) : signAt k ∈ nrm :=
 theorem blockShift_mem_nrm : blockShift ∈ nrm :=
   mem_nrm_of_conj (fun f => ⟨_, blockShift_conj_shiftPerm f⟩)
     (fun f => ⟨_, blockShift_inv_conj_shiftPerm f⟩)
-
-theorem mem_alternatingGroup_of_pow_eq_one {α : Type*} [Fintype α] [DecidableEq α]
-    {g : Perm α} {n : ℕ} (hn : Odd n) (h : g ^ n = 1) : g ∈ alternatingGroup α := by
-  rw [Perm.mem_alternatingGroup]
-  have h1 : Perm.sign g ^ n = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Perm.sign g) with h2 | h2
-  · exact h2
-  · rw [h2, hn.neg_one_pow] at h1
-    exact absurd h1 (by decide)
 
 theorem signAt_mem_alternatingGroup (k : ZMod 3) : signAt k ∈ alternatingGroup Pt := by
   rw [Perm.mem_alternatingGroup]

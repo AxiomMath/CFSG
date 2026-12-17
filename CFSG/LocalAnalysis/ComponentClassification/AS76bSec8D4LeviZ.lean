@@ -43,14 +43,13 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate117
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public noncomputable section
 
@@ -744,8 +743,8 @@ theorem mem_d4Lz_of_commute_ho
     rw [hc, mul_inv_cancel_right]
   obtain ⟨ha, -, hc', hd, -, -⟩ := d4coord_injective σ (hconj.symm.trans hfix)
   rw [hN, inv_one, mul_one] at hc'
-  rw [eq_zero_of_mul_eq_self_d4 hsq ha, eq_zero_of_mul_eq_self_d4 hsq hc',
-    eq_zero_of_mul_eq_self_d4 hsq' hd, d4x₁_zero, one_mul, d4v, d4x₃_zero, d4x₄_zero, mul_one,
+  rw [LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hsq ha, LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hsq hc',
+    LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hsq' hd, d4x₁_zero, one_mul, d4v, d4x₃_zero, d4x₄_zero, mul_one,
     mul_one]
   exact mul_mem (mul_mem (d4x₂_mem_d4Lz σ hb) (d4x₅_mem_d4Lz σ he)) (d4x₆_mem_d4Lz σ hf)
 
@@ -984,7 +983,7 @@ theorem d4_leviData_z
   obtain ⟨-, hqs, hZodd, ⟨eP⟩⟩ := sl3_quot_facts_d4 ψ hψ hψ1 hkodd
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hqs, hZodd, ?_⟩, ?_⟩
   ·
-    exact Exc.commutator_subgroupOf_of_perfect (d4Mr_le σ hσ)
+    exact commutator_subgroupOf_self (d4Mr_le σ hσ)
       (d4Mr_commutator σ (by rw [hK0]; exact hK4))
   ·
     intro y hy

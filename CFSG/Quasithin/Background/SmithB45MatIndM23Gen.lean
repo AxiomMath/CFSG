@@ -2,8 +2,14 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45MatIndM22
 public import CFSG.Quasithin.Background.SmithB45MatIndArr
-public import CFSG.Quasithin.Background.SmithB45MatIndCheck
 public import CFSG.Quasithin.Background.SmithB45MatIndFrob
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.MathieuAut.Checks7065
+public import Certificates.Certificate260430
+public import Certificates.Certificate260431
+public import Certificates.Certificate260432
+public import Certificates.Certificate260433
+public import Certificates.Certificate260434
 
 public section
 
@@ -22,10 +28,10 @@ abbrev m23pB : Equiv.Perm (Fin 23) :=
     List.formPerm [5, 21, 13, 17] * List.formPerm [12, 19] * List.formPerm [14, 16]
 
 theorem psi23A_mem : psi23 m23pA ∈ mog23 :=
-  ⟨mem_autPerm_of_hasArr psi23_a_arr m23_arrs_ok.1, (mem_stab_iff 0 _).2 rfl⟩
+  ⟨mem_autPerm_of_hasArr psi23_a_arr CertificateChecks.KernelMathieuAut.m23ArrsK.1, (mem_stab_iff 0 _).2 rfl⟩
 
 theorem psi23B_mem : psi23 m23pB ∈ mog23 :=
-  ⟨mem_autPerm_of_hasArr psi23_b_arr m23_arrs_ok.2, (mem_stab_iff 0 _).2 rfl⟩
+  ⟨mem_autPerm_of_hasArr psi23_b_arr CertificateChecks.KernelMathieuAut.m23ArrsK.2, (mem_stab_iff 0 _).2 rfl⟩
 
 @[expose] noncomputable def m23g (z : Bool) : ↥mog23 :=
   if z then ⟨psi23 m23pB, psi23B_mem⟩ else ⟨psi23 m23pA, psi23A_mem⟩
@@ -36,23 +42,12 @@ theorem hasArr_m23g (z : Bool) :
   · exact psi23_a_arr
   · exact psi23_b_arr
 
-theorem range_bool {α : Type*} (f : Bool → α) : Set.range f = {f false, f true} := by
-  ext x
-  constructor
-  · rintro ⟨z, rfl⟩
-    cases z
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact ⟨false, rfl⟩
-    · exact ⟨true, rfl⟩
-
 theorem closure_m23g :
     Subgroup.closure (Set.range m23g) = ⊤ := by
   have hK : mog23 = Subgroup.closure {psi23 m23pA, psi23 m23pB} := by
     rw [← map_psi23_M23, NativeSporadic.M23, MonoidHom.map_closure, Set.image_pair]
-  rw [range_bool]
-  exact CFSG.Sporadic.Mathieu.closure_pair_eq_top hK psi23A_mem psi23B_mem
+  rw [Bool.range_eq]
+  exact closure_pair_top hK psi23A_mem psi23B_mem
 
 @[expose] def m23W (k : ℕ) : List Bool := (m23CosC.map decW).getD k []
 
@@ -90,7 +85,7 @@ theorem hasArr_m23t {k : ℕ} (hk : k < 23) :
 
 theorem m23_cosetFacts :
     CosetFacts m23Ts 23 1 (m23Gen false) ∧ CosetFacts m23Ts 23 1 (m23Gen true) :=
-  cosetFacts_of_cosetOK m23_ind_checks.1
+  cosetFacts_of_cosetOK Certificates.certificate260430.1
 
 theorem m23_cosetFacts' (z : Bool) :
     CosetFacts m23Ts 23 1 (m23Gen z) := by
@@ -165,7 +160,7 @@ theorem irredPair_m23Std {t : ℕ} (ht : t < 6) :
     have h1 := irredPair_of_nortonFastOK hn
     convert h1 using 2 with z
     cases z <;> rfl
-  obtain ⟨h1, h2, h3, h4, h5⟩ := m23_norton_checks
+  obtain ⟨h1, h2, h3, h4, h5⟩ := Certificates.certificate260431
   interval_cases t
   · exact irredPair_one _
   · exact h 1 (by norm_num) (by norm_num) h1

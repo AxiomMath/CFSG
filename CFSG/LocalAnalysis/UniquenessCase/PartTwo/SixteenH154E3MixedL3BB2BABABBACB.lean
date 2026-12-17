@@ -1,28 +1,14 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Subgroup
-
-private theorem s16h_e3_l3_bb2bababba_tt_mem_of_pow_nine {Y : Type} [Group Y]
-    {X : Subgroup Y} [hN : X.Normal] (hP : IsPGroup 2 (Y ⧸ X)) {y : Y}
-    (hy : y ^ 9 = 1) : y ∈ X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hq9 : (QuotientGroup.mk' X y) ^ 9 = 1 := by
-    rw [← map_pow, hy, map_one]
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) (QuotientGroup.mk' X y)
-  have hdvd : orderOf (QuotientGroup.mk' X y) ∣ 9 := orderOf_dvd_of_pow_eq_one hq9
-  have h2k : 2 ^ k ∣ 9 := hk ▸ hdvd
-  have hcop : Nat.Coprime (2 ^ k) 9 := (by norm_num : Nat.Coprime 2 9).pow_left k
-  have h1 : 2 ^ k = 1 := by
-    have hg : Nat.gcd (2 ^ k) 9 = 1 := Nat.coprime_iff_gcd_eq_one.mp hcop
-    rwa [Nat.gcd_eq_left h2k] at hg
-  have hq1 : QuotientGroup.mk' X y = 1 := orderOf_eq_one_iff.mp (hk.trans h1)
-  exact (QuotientGroup.eq_one_iff y).mp hq1
 
 theorem s16h_e3_l3_bb2bababba_two_three_of_normalized {W : Type} [Group W] [Finite W]
     {X T B : Subgroup W} (hTX : T ≤ X) (hBX : B ≤ X) (hT2 : IsPGroup 2 ↥T)
@@ -44,7 +30,7 @@ theorem s16h_e3_l3_bb2bababba_two_three_of_normalized {W : Type} [Group W] [Fini
   obtain ⟨k, hk⟩ := hT2.exists_card_eq
   have hBrelJ : B.relIndex J = B.relIndex T := by
     rw [hJdef, sup_comm]
-    exact CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hBT
+    exact relIndex_sup_of_le_normalizer_ctl hBT
   have hquot : IsPGroup 2 (↥J ⧸ B.subgroupOf J) := by
     have hdvd : Nat.card (↥J ⧸ B.subgroupOf J) ∣ 2 ^ k := by
       have hcard : Nat.card (↥J ⧸ B.subgroupOf J) = B.relIndex J := rfl
@@ -53,7 +39,7 @@ theorem s16h_e3_l3_bb2bababba_two_three_of_normalized {W : Type} [Group W] [Fini
     exact IsPGroup.of_card_dvd_pow hdvd
   have hJ_eq : Nat.card ↥J = B.relIndex T * Nat.card ↥B := by
     have h3 := Subgroup.relIndex_mul_card B (T ⊔ B)
-    rw [inf_eq_left.mpr le_sup_right, CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hBT] at h3
+    rw [inf_eq_left.mpr le_sup_right, relIndex_sup_of_le_normalizer_ctl hBT] at h3
     rw [hJdef, sup_comm]
     exact h3.symm
   have hJcard_mul : Nat.card ↥J * 2 ^ j = 2 ^ k * (2 ^ 6 * 9) := by
@@ -83,7 +69,7 @@ theorem s16h_e3_l3_bb2bababba_two_three_of_normalized {W : Type} [Group W] [Fini
   have hxJ9 : (⟨x, hxJ⟩ : ↥J) ^ 9 = 1 := Subtype.ext (by simpa using hx9)
   have hxB : x ∈ B := by
     have hxBsub : (⟨x, hxJ⟩ : ↥J) ∈ B.subgroupOf J :=
-      s16h_e3_l3_bb2bababba_tt_mem_of_pow_nine hquot hxJ9
+      s16h_e3_tt_mem_of_pow_nine hquot hxJ9
     exact Subgroup.mem_subgroupOf.mp hxBsub
   have hx24 : x ^ 24 = 1 := hBexp x hxB
   have hd9 : orderOf x ∣ 9 := orderOf_dvd_of_pow_eq_one hx9

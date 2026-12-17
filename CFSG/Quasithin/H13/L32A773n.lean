@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773m
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +36,7 @@ include hk
 
 omit [Finite G] C in
 theorem conjSub_kz : conjSub k (pCoreOf 2 (kz T V)) = pCoreOf 2 (kz T V) :=
-  conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 (kz T V) hk)
+  ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 (kz T V) hk)
 
 omit [Finite G] C in
 theorem conj_inf_kz : (sL T L V).map (MulAut.conj k).toMonoidHom ⊓ pCoreOf 2 (kz T V) =
@@ -78,7 +79,7 @@ theorem pCoreOf_kz_eq_sup : pCoreOf 2 (kz T V) = (sL T L V ⊓ pCoreOf 2 (kz T V
     intro b hb
     have hbO := (Subgroup.mem_inf.mp hb).2
     have hbQ : b ∈ pCoreOf 2 (hz T V) := by rw [hO]; exact hbO
-    refine le_normalizer_of_conj_mem' (H := Subgroup.normalizer (sL T L V : Set G) ⊓
+    refine le_normalizer_of_conj (T := Subgroup.normalizer (sL T L V : Set G) ⊓
       Subgroup.normalizer (pCoreOf 2 (kz T V) : Set G)) (fun g hg x hx => ?_)
       (Subgroup.mem_inf.mpr ⟨C.T_le_normalizer_sL (pCoreOf_le_of_le C.hyp hTH hbQ),
         Subgroup.le_normalizer hbO⟩)
@@ -166,12 +167,12 @@ theorem isElemSection_kz : IsElemSection (pCoreOf 2 (kz T V)) (fsuU T V) := by
     have hSq : pCoreOf 2 (kz T V) ≤ Sq := by
       rw [hdec]
       refine sup_le (fun a ha => ⟨(Subgroup.mem_inf.mp ha).2,
-        v_le_fsuU (C.sq_mem C.u0_eq (Subgroup.mem_inf.mp ha).1)⟩) fun b hb => ?_
+        L1447.V_le_U (C.sq_mem C.u0_eq (Subgroup.mem_inf.mp ha).1)⟩) fun b hb => ?_
       refine ⟨(Subgroup.mem_inf.mp hb).2, ?_⟩
       have hb' := hb
       rw [conj_inf_kz hk, mem_conjSub] at hb'
       have h1 : (k⁻¹ * b * k) ^ 2 ∈ fsuU T V :=
-        v_le_fsuU (C.sq_mem C.u0_eq (Subgroup.mem_inf.mp hb').1)
+        L1447.V_le_U (C.sq_mem C.u0_eq (Subgroup.mem_inf.mp hb').1)
       have h2 := (Subgroup.mem_normalizer_iff.mp (C.hz_le_normalizer_fsuU hkH) _).mp h1
       convert h2 using 1
       rw [show (k⁻¹ * b * k) ^ 2 = k⁻¹ * b ^ 2 * k by simp only [pow_two]; group]

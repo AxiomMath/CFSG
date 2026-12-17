@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.R1.Q8D
 public import CFSG.Quasithin.Background.Harris.R1.Q8Aux
 public import CFSG.Quasithin.Background.Harris.R1.Q8Ker
 public import CFSG.Quasithin.Background.Harris.R1.QbetaN2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +33,7 @@ theorem D_le_Z_odd [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω)
   obtain ⟨g, y, z, h, -⟩ := qd_of_famCtx_gen C hΩ hodd hij Finset.univ.toList
     (Finset.nodup_toList _) (by simp) hcen hZS
   have hSM : S ≤ Subgroup.normalizer ((C.kerM ⊓ S : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf (le_sup_right.trans C.sup_le_normalizer_kerM) Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_right.trans C.sup_le_normalizer_kerM) Subgroup.le_normalizer
   have hS2 : IsPGroup 2 S := h.hS2
   have hQS : pCoreOf 2 (L2 ⊔ S) ≤ S := h.vh.qs
   have hEQ := h.conjSub_D_le_Q
@@ -42,11 +43,11 @@ theorem D_le_Z_odd [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω)
   have hK1D : K1 ≤ Subgroup.normalizer
       ((C.kerM ⊓ S ⊓ Subgroup.centralizer (vBeta K1 L2 S Zs : Set G) : Subgroup G) : Set G) := by
     rw [hMeq]
-    refine F7.le_normalizer_inf (le_sup_left.trans C.sup_le_normalizer_kerM) (fun k hk => ?_)
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans C.sup_le_normalizer_kerM) (fun k hk => ?_)
     have hWc : conjSub k (vBeta K1 L2 S Zs) = vBeta K1 L2 S Zs :=
-      F7.conjSub_eq_of_mem_normalizer
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         (le_normalizer_conjClosure (conjClosure Zs L2) (K1 ⊔ S) (Subgroup.mem_sup_left hk))
-    apply Vert.mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     rw [← conjSub_centralizer, hWc]
   have hKSD : K1 ⊔ S ≤ Subgroup.normalizer
       ((C.kerM ⊓ S ⊓ Subgroup.centralizer (vBeta K1 L2 S Zs : Set G) : Subgroup G) : Set G) :=
@@ -57,12 +58,12 @@ theorem D_le_Z_odd [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω)
     ⟨Subgroup.mem_sup_right (hES he), Subgroup.mem_centralizer_iff.mpr
       (fun d hd => hcomm d hd e he)⟩
   have hCnN : K1 ⊔ S ≤ Subgroup.normalizer (Cn : Set G) := by
-    refine F7.le_normalizer_inf Subgroup.le_normalizer (fun x hx => ?_)
-    apply Vert.mem_normalizer_of_conjSub_eq
-    rw [← conjSub_centralizer, conjSub_eq_of_mem_normalizer (hKSD hx)]
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (fun x hx => ?_)
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
+    rw [← conjSub_centralizer, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hKSD hx)]
   set X : Subgroup G := K1 ⊓ (Cn ⊔ C.kerM) with hX
   have hKX : K1 ≤ Subgroup.normalizer ((Cn ⊔ C.kerM : Subgroup G) : Set G) :=
-    le_normalizer_sup_aux (le_sup_left.trans hCnN) (le_sup_left.trans C.sup_le_normalizer_kerM)
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_sup_left.trans hCnN) (le_sup_left.trans C.sup_le_normalizer_kerM)
   have hXn : ∀ k ∈ K1, ∀ x ∈ X, k * x * k⁻¹ ∈ X := by
     intro k hk x hx
     refine ⟨K1.mul_mem (K1.mul_mem hk hx.1) (K1.inv_mem hk), ?_⟩
@@ -193,7 +194,7 @@ theorem D_le_Z_odd [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω)
       · show permOf C ⟨e, heKS⟩ C.D.pt = C.D.pt
         exact permOf_eq_of_conjSub C (by
           rw [C.Vf_pt]
-          exact conjSub_eq_of_mem_normalizer (C.hSV heS))
+          exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.hSV heS))
   have hEM : conjSub g D ≤ C.kerM ⊓ S := le_inf hmain hES
   exact h.D_le_Z_of_conjSub_le hSM hEM
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.AbelianTransitive77
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.ThetaSpor
 open Equiv MulAction CFSG.RankThree.LocalRank CFSG.AGLEmbeddingD2.Wilson.Proving
 
 variable {n : ℕ}
-
-theorem fixedPoints_ne_univ_of_ne_bot {G : Subgroup (Equiv.Perm (Fin n))}
-    {D : Subgroup G} (hD : D ≠ ⊥) : MulAction.fixedPoints D (Fin n) ≠ Set.univ := by
-  intro hfix
-  apply hD
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  apply Subtype.ext
-  apply Equiv.ext
-  intro i
-  have hi : i ∈ MulAction.fixedPoints D (Fin n) := by
-    rw [hfix]
-    exact Set.mem_univ i
-  have h := MulAction.mem_fixedPoints.mp hi ⟨x, hx⟩
-  simp only [Subgroup.coe_one, Equiv.Perm.one_apply]
-  exact h
 
 theorem exists_abelian_normal_transitive (G : Subgroup (Equiv.Perm (Fin n)))
     [MulAction.IsPreprimitive G (Fin n)] (S : Subgroup G) [S.Normal] [Group.IsSolvable S]

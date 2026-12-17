@@ -28,7 +28,7 @@ theorem Env.sl2_of_cent (I : Inputs) (e : Env hc n t m X)
   have hNM : hc.CN t ≤ M := e.CN_le_M
   have hQN : Q ≤ hc.CN t := hc.Q_le_CN ht
   have hMconj : ∀ g ∈ M, conjSubgroup g M = M := fun g hg => hc.conj_M_eq hg
-  have hQS : Q ≤ Lgen M (hc.CN t) := hQN.trans (le_Lgen_self M (hc.CN t))
+  have hQS : Q ≤ Lgen M (hc.CN t) := hQN.trans (Smith81.le_Lgen_aux M (hc.CN t))
   have hSM : Lgen M (hc.CN t) ≤ M := Lgen_le_M' hNM hMconj
   obtain ⟨g₀, hg₀M, hne⟩ := e.exists_conj_ne I
   obtain ⟨ι, _, _, K, _, _, _, Q', X', E, φ, _, ψ, u, hK, hX, hgeom, hmod⟩ :=
@@ -217,18 +217,18 @@ theorem Env.sl2_of_cent (I : Inputs) (e : Env hc n t m X)
         have := (hker1 ⟨(y : G), hTC y y.2⟩).mpr hq
         rw [this]
         simp)
-    (by rw [card_conjSubgroup, e.hs.cardN, hK])
+    (by rw [natCard_conjSubgroup, e.hs.cardN, hK])
   have hsurj : Function.Surjective ρS := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← SL2Grp.sl2Upper_sup_Lower K]
     refine sup_le (fun g hg => ?_) (fun g hg => ?_)
     · obtain ⟨lam, rfl⟩ := CFSG.ClassicalGroups.SpecialLinear.mem_rootGroup.mp hg
       obtain ⟨a, ha⟩ := hsurjN lam
-      refine ⟨⟨(a : G), le_Lgen_self M _ a.2⟩, Subtype.ext ?_⟩
+      refine ⟨⟨(a : G), Smith81.le_Lgen_aux M _ a.2⟩, Subtype.ext ?_⟩
       have h01 : ρ ⟨(a : G), hNC1 a a.2⟩ 0 1 = lam := by
         have := congrArg Multiplicative.toAdd ha
         simpa [fN] using this
       obtain ⟨h00, h10, h11⟩ := hupper a a.2
-      show ρ ⟨(a : G), hSC (le_Lgen_self M _ a.2)⟩ = ((Matrix.SpecialLinearGroup.transvection
+      show ρ ⟨(a : G), hSC (Smith81.le_Lgen_aux M _ a.2)⟩ = ((Matrix.SpecialLinearGroup.transvection
         SL2Grp.sl2Idx01 lam : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
       rw [SL2Grp.sl2_coe_t01]
       ext i j

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCover
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -106,7 +107,7 @@ theorem swapPerfectCore_centralizer_le [Finite G]
   have hstep : (K ⊔ K.map (MulAut.conj t).toMonoidHom) ⊓ centralizer (T : Set G) ≤
       A ⊔ A.map (MulAut.conj t).toMonoidHom := by
     rintro x ⟨hx, hxT⟩
-    obtain ⟨k, hk, b, hb, rfl⟩ := swapExists_mul_of_mem_sup hc hx
+    obtain ⟨k, hk, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hc hx
     obtain ⟨k', hk', rfl⟩ := Subgroup.mem_map.1 hb
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hxT ⊢
     have hkA : k ∈ A := mem_swapModCentralizer_of_mul_mem hc hT hTt hk hk' hxT
@@ -120,7 +121,7 @@ theorem swapPerfectCore_centralizer_le [Finite G]
           _ = k' * (t * k * t⁻¹) := hcomm.eq.symm
       rwa [e] at h1
     have hk'A : k' ∈ A := mem_swapModCentralizer_of_mul_mem hc hT hTt hk' hk hx'
-    exact mul_mem (mem_sup_left hkA) (mem_sup_right ⟨k', hk'A, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hkA) (Subgroup.mem_sup_right ⟨k', hk'A, rfl⟩)
   have hAt : A.map (MulAut.conj t).toMonoidHom ≤ centralizer (A : Set G) :=
     (map_mono hAK).trans (hc.trans (centralizer_le (SetLike.coe_subset_coe.2 hAK)))
   have h2 := swapPerfect_le_sup_perfectCore hAt (CFSG.Quasithin.perfectCore_perfect _)
@@ -157,7 +158,7 @@ theorem swapPerfectCore_centralizer_eq [Finite G]
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
     obtain ⟨hxK, hxT⟩ := Subgroup.mem_inf.1 hx
-    refine Subgroup.mem_inf.2 ⟨mem_sup_right ⟨x, hxK, rfl⟩, ?_⟩
+    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right ⟨x, hxK, rfl⟩, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [mem_centralizer_iff] at hxT ⊢
     intro τ hτ

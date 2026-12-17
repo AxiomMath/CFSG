@@ -9,7 +9,7 @@ namespace CertificateChecks.KernelMisc.A6Rep
 open CFSG.CharacterTheory.SteinbergBY CFSG.CharacterTheory.SteinbergBY.AlternatingSix
 open Equiv FieldFour
 
-theorem supp_eq : ∀ σ : Perm (Fin 6), σ.support.card = mvd (Vector.ofFn σ) := by
+theorem supp_eq : ∀ σ : Perm (Fin 6), σ.supportFinset.card = mvd (Vector.ofFn σ) := by
   decide +kernel
 
 theorem mem3 : ∀ σ : Perm (Fin 6), mvd (Vector.ofFn σ) = 3 → Vector.ofFn σ ∈ l3 := by

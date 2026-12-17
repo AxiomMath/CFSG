@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Reps2B0
 public import Certificates.Certificate4029
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4D4Wit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Pent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.J4Q.D4K
 
 public section
 
@@ -14,11 +17,6 @@ namespace CFSG.QuasithinUnique.A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Blueprint CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native
   CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2A CFSG.Sporadic.J4.QT2
-
-theorem d4_smul_row {g : ↥J} {M : Array V2} (hg : Mx g⁻¹ = rowsMatrix M) (a : V2) :
-    g • toRow a.toVec = toRow (frApply (frTable M) a).toVec := by
-  rw [← ofRow_inj, smul_row, frApply_toVec_eq_vecMul, ← hg]
-  rfl
 
 theorem d4El_ne_zero (w : List Int) : ∀ l ∈ d4El w, l ≠ 0 := by
   intro l hl
@@ -50,11 +48,11 @@ theorem d4_eta_inv
 theorem d4_eta_smul (c : ℕ) (a : V2) :
     eta uJ 11 c • toRow a.toVec = toRow (frApply (frTable (etaE c)) a).toVec := by
   have hM := Certificates.certificate4029.basic.mat
-  exact d4_smul_row (by rw [d4_eta_inv]; exact Mx_eta hM 11 le_rfl c) a
+  exact B7.smul_toRow_rows (by rw [d4_eta_inv]; exact Mx_eta hM 11 le_rfl c) a
 
 theorem d4_x0_step (a : V2) :
     fiveElt • toRow a.toVec = toRow (frApply (frTable (x0InvRows[0]!)) a).toVec :=
-  d4_smul_row (Mx_fiveElt_inv Certificates.certificate4029.basic.mat) a
+  B7.smul_toRow_rows (Mx_fiveElt_inv Certificates.certificate4029.basic.mat) a
 
 theorem d4_pow_smul (a : V2) (k : ℕ) :
     fiveElt ^ k • toRow a.toVec =
@@ -72,11 +70,6 @@ theorem d4_mask
   have hc' : c < 2048 := by omega
   exact ⟨c, hc', he⟩
 
-theorem d4EtaTabs_get {c : ℕ} (hc : c < 2048) : d4EtaTabs[c]! = frTable (etaE c) := by
-  unfold d4EtaTabs
-  rw [getElem!_pos _ c (by simp [hc])]
-  simp
-
 theorem d4_fix_of
     {r a : V2} {w : List Int} {v : ↥J} {c k : ℕ}
     (ha : fiveElt ^ k • toRow r.toVec = toRow a.toVec)
@@ -87,7 +80,7 @@ theorem d4_fix_of
   have h1 : el5 (d4El w) • (fiveElt ^ k • toRow r.toVec) =
       toRow (frApply (frTable (wR (invWord (d4El w)))) a).toVec := by
     rw [ha]
-    exact d4_smul_row (d4_Mx_inv w) a
+    exact B7.smul_toRow_rows (d4_Mx_inv w) a
   have h2 : eta uJ 11 c • (el5 (d4El w) • (fiveElt ^ k • toRow r.toVec)) =
       el5 (d4El w) • (fiveElt ^ k • toRow r.toVec) := by
     rw [← he, ← mul_smul,
@@ -101,7 +94,7 @@ theorem d4_fix_of
   have hw2 : (frApply (frTable (etaE c)) (frApply (frTable (wR (invWord (d4El w)))) a)).wf =
       true := frApply_frTable_wf (wfRows_mem hec) _
   unfold d4Fix
-  rw [d4EtaTabs_get hc]
+  rw [CertificateChecks.KernelJ4Q.d4EtaTabs_get' hc]
   exact V2.beq_iff.2 ((V2.toVec_inj hw2 hw1).1 h3)
 
 theorem d4_estab_of_pent
@@ -224,10 +217,6 @@ theorem wfRows_d4Conj
     {T : Array V2} (hT : wfRows T = true) : wfRows (d4Conj T) = true :=
   wfRows_mulRows (wfRows_mulRows x0GenRows_zero_wf hT) x0InvRows_zero_wf
 
-theorem d4_eqRows_of_mx {A B : Array V2} (hA : wfRows A = true) (hB : wfRows B = true)
-    (h : rowsMatrix A = rowsMatrix B) : eqRows A B = true :=
-  eqRows_iff.2 (eq_of_rowsMatrix_eq hA hB h)
-
 theorem d4_mem_pentSub (v : ↥J) :
     v ∈ pentSub v ∧ fiveElt * v * fiveElt⁻¹ ∈ pentSub v ∧
       fiveElt ^ 2 * v * (fiveElt ^ 2)⁻¹ ∈ pentSub v ∧
@@ -248,14 +237,14 @@ theorem d4_comm
   have M2 : Mx (fiveElt ^ 2 * v * (fiveElt ^ 2)⁻¹) = rowsMatrix (d4Conj (d4Conj T)) := by
     have e2 : fiveElt ^ 2 * v * (fiveElt ^ 2)⁻¹ =
         fiveElt * (fiveElt * v * fiveElt⁻¹) * fiveElt⁻¹ := by
-      simpa using (conj_pow_succ fiveElt v 1).symm
+      simpa using (conj_step fiveElt v 1).symm
     rw [e2]
     exact d4_Mx_conj M1
   refine ⟨?_, ?_⟩
-  · refine d4_eqRows_of_mx (wfRows_mulRows hTw hT1w) (wfRows_mulRows hT1w hTw) ?_
+  · refine CFSG.Sporadic.J4.QT2.eqRows_of_mx (wfRows_mulRows hTw hT1w) (wfRows_mulRows hT1w hTw) ?_
     rw [rowsMatrix_mulRows, rowsMatrix_mulRows, ← hT, ← M1, ← map_mul, ← map_mul,
       hab _ hv0 _ hv1]
-  · refine d4_eqRows_of_mx (wfRows_mulRows hTw hT2w) (wfRows_mulRows hT2w hTw) ?_
+  · refine CFSG.Sporadic.J4.QT2.eqRows_of_mx (wfRows_mulRows hTw hT2w) (wfRows_mulRows hT2w hTw) ?_
     rw [rowsMatrix_mulRows, rowsMatrix_mulRows, ← hT, ← M2, ← map_mul, ← map_mul,
       hab _ hv0 _ hv2]
 
@@ -338,13 +327,13 @@ theorem d4_gen_mats
   have M1 := d4_Mx_conj hT
   have e2 : fiveElt ^ 2 * v * (fiveElt ^ 2)⁻¹ =
       fiveElt * (fiveElt * v * fiveElt⁻¹) * fiveElt⁻¹ := by
-    simpa using (conj_pow_succ fiveElt v 1).symm
+    simpa using (conj_step fiveElt v 1).symm
   have M2 : Mx (fiveElt ^ 2 * v * (fiveElt ^ 2)⁻¹) = rowsMatrix (d4Conj (d4Conj T)) := by
     rw [e2]
     exact d4_Mx_conj M1
   have e3 : fiveElt ^ 3 * v * (fiveElt ^ 3)⁻¹ =
       fiveElt * (fiveElt ^ 2 * v * (fiveElt ^ 2)⁻¹) * fiveElt⁻¹ := by
-    simpa using (conj_pow_succ fiveElt v 2).symm
+    simpa using (conj_step fiveElt v 2).symm
   have M3 : Mx (fiveElt ^ 3 * v * (fiveElt ^ 3)⁻¹) = rowsMatrix (d4Conj (d4Conj (d4Conj T))) := by
     rw [e3]
     exact d4_Mx_conj M2
@@ -377,7 +366,7 @@ theorem d4_pair_sound
     rw [hv, map_mul, map_mul, d4_Mx_inv w, Mx_eta hM 11 le_rfl c, Mx_el5 hM,
       rowsMatrix_mulRows, rowsMatrix_mulRows]
     rfl
-  have hTw : wfRows (mulRows (mulRows (wR (invWord (d4El w))) (etaE c)) (wR (d4El w))) = true :=
+  have hTw : CFSG.Sporadic.J4.QT2.wfRows (mulRows (mulRows (wR (invWord (d4El w))) (etaE c)) (wR (d4El w))) = true :=
     wfRows_mulRows (wfRows_mulRows hPi (hetaWf c hc)) hP
   unfold d4PairOK at hpair
   rw [Bool.or_eq_true] at hpair
@@ -388,12 +377,12 @@ theorem d4_pair_sound
     apply hN
     refine d4_fixpt_contra hp hF ?_
     have h1 : el5 (d4El w) • toRow p.toVec =
-        toRow (frApply (frTable (wR (invWord (d4El w)))) p).toVec := d4_smul_row (d4_Mx_inv w) p
+        toRow (frApply (frTable (wR (invWord (d4El w)))) p).toVec := B7.smul_toRow_rows (d4_Mx_inv w) p
     have h2 : eta uJ 11 c • toRow (frApply (frTable (wR (invWord (d4El w)))) p).toVec =
         toRow (frApply (frTable (wR (invWord (d4El w)))) p).toVec := by
       rw [d4_eta_smul]
       unfold d4Fix at hfp'
-      rw [d4EtaTabs_get hc] at hfp'
+      rw [CertificateChecks.KernelJ4Q.d4EtaTabs_get' hc] at hfp'
       rw [V2.beq_iff.1 hfp']
     calc v • toRow p.toVec
         = ((el5 (d4El w))⁻¹ * eta uJ 11 c * el5 (d4El w)) • toRow p.toVec := by rw [← hv]

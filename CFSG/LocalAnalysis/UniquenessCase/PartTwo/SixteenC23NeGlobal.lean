@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23Sylow
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -63,7 +64,7 @@ theorem c23ne_exists_y0 (D : Data G) (hSg : UC6S846.SigmaStd D) (h1217 : R1217 D
     exact Set.mem_singleton 7
   obtain ⟨E, hEM, hEab, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := 7) (M := D.M) (k := 3) (by norm_num) (by
-      rw [UC6.groupPRank_eq_pRank]
+      rw [UniqueFourCatalog.groupPRank_eq_pRank]
       exact hSg.three_le 7 hsig)
   have hMs : D.M ≤ stabTil V₀ V := le_stabTil hP.le_normalizer hP.le_normalizer₀
   have hEstab : E ≤ stabTil V₀ V := hEM.trans hMs

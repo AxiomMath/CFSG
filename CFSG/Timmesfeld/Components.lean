@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructQD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,21 +16,6 @@ namespace Components
 open Relation
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (show g * x = g * x * g⁻¹ * g by group)).symm
-
-theorem conj_eq_of_pow_three {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (h : (a * b) ^ 3 = 1) : (a * b) * a * (a * b)⁻¹ = b := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h' : a * (b * (a * (b * (a * b)))) = 1 := by
-    rw [← h]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  calc (a * b) * a * (a * b)⁻¹ = a * (b * (a * (b * a))) := by
-        simp only [mul_inv_rev, hai, hbi, mul_assoc]
-    _ = a * (b * (a * (b * (a * b)))) * b := by simp only [mul_assoc, hb, mul_one]
-    _ = b := by rw [h', one_mul]
 
 @[expose] def OddRel (D : Set G) (u v : G) : Prop := u ∈ D ∧ v ∈ D ∧ orderOf (u * v) = 3
 
@@ -43,7 +31,7 @@ theorem oddRel_symm {u v : G} (h : OddRel D u v) : OddRel D v u :=
 theorem not_commute_of_oddRel (hD : IsRootInvolutionSet D) {u v : G} (h : OddRel D u v) :
     ¬ Commute u v := by
   intro huv
-  have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one h.1)
+  have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one h.1)
     (hD.mul_self_eq_one h.2.1)).1 huv)
   rw [h.2.2] at this
   exact absurd this (by decide)
@@ -61,7 +49,7 @@ theorem reflTransGen_oddRel_conj (hN : ∀ g x : G, x ∈ D → g * x * g⁻¹ �
   | refl => exact .refl
   | @tail b c _ hbc ih =>
     refine ih.tail ⟨hN g _ hbc.1, hN g _ hbc.2.1, ?_⟩
-    rw [show g * b * g⁻¹ * (g * c * g⁻¹) = g * (b * c) * g⁻¹ by group, orderOf_conj_eq]
+    rw [show g * b * g⁻¹ * (g * c * g⁻¹) = g * (b * c) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact hbc.2.2
 
 theorem reflTransGen_sq [Finite G] (hD : IsRootInvolutionSet D)
@@ -91,7 +79,7 @@ theorem reflTransGen_sq [Finite G] (hD : IsRootInvolutionSet D)
     omega
   have hca : orderOf (c * a) = 3 ∨ orderOf (c * a) = 4 := by
     have h12 : orderOf (c * a) ≠ 1 ∧ orderOf (c * a) ≠ 2 := by
-      constructor <;> intro h <;> refine hnc ((commute_iff_mul_sq_eq_one hc2 ha2).2 ?_)
+      constructor <;> intro h <;> refine hnc ((commute_iff_sq_eq_one hc2 ha2).2 ?_)
       · rw [orderOf_eq_one_iff.1 h, one_pow]
       · rw [← h]; exact pow_orderOf_eq_one _
     omega
@@ -102,7 +90,7 @@ theorem reflTransGen_sq [Finite G] (hD : IsRootInvolutionSet D)
   ·
     have hwc' : ¬ Commute w c := by
       intro h
-      have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hw2 hc2).1 h)
+      have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one hw2 hc2).1 h)
       rw [hwc] at this
       exact absurd this (by decide)
     obtain ⟨z, hz, -, hcz, -, hzw⟩ := Bridge.exists_conj_eq_mul_of_odd_special hD hN hwD hc ha
@@ -111,7 +99,7 @@ theorem reflTransGen_sq [Finite G] (hD : IsRootInvolutionSet D)
     have hcwa : orderOf (c * (w * a)) = 3 := by
       rw [← hzw, show c * (z * w * z) = z * (c * w) * z⁻¹ by
         rw [inv_eq_of_mul_eq_one_right hz2, ← mul_assoc, ← mul_assoc, hcz.eq]; group,
-        orderOf_conj_eq, hcw]
+        Monster.GMS.orderOf_conj_aux, hcw]
     have hpath : ReflTransGen (OddRel D) w (w * a) :=
       (ReflTransGen.single (oddRel_mk hwD hc hwc)).tail (oddRel_mk hc hwaD hcwa)
     have hconj := reflTransGen_oddRel_conj hN x⁻¹ hpath
@@ -128,7 +116,7 @@ theorem reflTransGen_of_not_commute [Finite G] (hD : IsRootInvolutionSet D)
   have hle := h4 a ha y hy
   have h12 : orderOf (a * y) ≠ 1 ∧ orderOf (a * y) ≠ 2 := by
     constructor <;> intro h <;>
-      refine hay ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one ha)
+      refine hay ((commute_iff_sq_eq_one (hD.mul_self_eq_one ha)
         (hD.mul_self_eq_one hy)).2 ?_)
     · rw [orderOf_eq_one_iff.1 h, one_pow]
     · rw [← h]; exact pow_orderOf_eq_one _
@@ -157,7 +145,7 @@ theorem exists_conj_of_reflTransGen (hD : IsRootInvolutionSet D) {d e : G}
     have hcmem : c ∈ Subgroup.closure {f | ReflTransGen (OddRel D) d f} :=
       Subgroup.subset_closure (hb.tail hbc)
     refine ⟨g * d * g⁻¹ * c * g, Subgroup.mul_mem _ (Subgroup.mul_mem _ hbmem hcmem) hg, ?_⟩
-    have := conj_eq_of_pow_three (hD.mul_self_eq_one hbc.1) (hD.mul_self_eq_one hbc.2.1)
+    have := conj_eq_of_cube (hD.mul_self_eq_one hbc.1) (hD.mul_self_eq_one hbc.2.1)
       (by rw [← hbc.2.2]; exact pow_orderOf_eq_one _)
     rw [show g * d * g⁻¹ * c * g * d * (g * d * g⁻¹ * c * g)⁻¹ =
       g * d * g⁻¹ * c * (g * d * g⁻¹) * (g * d * g⁻¹ * c)⁻¹ by group]

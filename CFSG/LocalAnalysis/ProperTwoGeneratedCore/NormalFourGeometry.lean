@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CharacteristicCore
 public import CFSG.LocalAnalysis.LargeEvenClassification.NormalFourGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.CommutingElementaryProduct
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem normal_four_centralizer_index
   refine ⟨inferInstance, ?_, ?_⟩
   · let := hV.1
     exact Subgroup.le_centralizer V
-  · rw [← normal_conjugation_kernel_eq_centralizer, Subgroup.index_ker]
+  · rw [← ker_conjNormal, Subgroup.index_ker]
     exact hbound
 
 omit [Finite G] in
@@ -198,3 +199,34 @@ theorem central_four_involution_coverage
     exact ⟨E, hE, hEcard, htE⟩
 
 end CFSG.ProperTwoGeneratedCore
+
+end
+
+namespace CFSG.Assembly.Dichotomy
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Assembly.Dichotomy.tt_relIndex_centralizer_le_two {S A : Subgroup G} (hS : IsPGroup 2 S)
+    (hAS : A ≤ S) (hSA : S ≤ Subgroup.normalizer (A : Set G)) (hA : IsElemAbelian 2 A)
+    (hA4 : Nat.card A = 4) : (S ⊓ Subgroup.centralizer (A : Set G)).relIndex S ≤ 2 := by
+  let A' := A.subgroupOf S
+  have : A'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAS).mpr hSA
+  have hA' : CFSG.Open.IsElemAbelian 2 A' :=
+    CFSG.RankThreeCoreUniqueness.Helpers.elementary_transport 2 A A'
+      (Subgroup.subgroupOfEquivOfLe hAS).symm hA
+  have hA'4 : Nat.card A' = 4 :=
+    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAS).toEquiv).trans hA4
+  obtain ⟨-, -, hind⟩ := CFSG.ProperTwoGeneratedCore.normal_four_centralizer_index hS A' hA' hA'4
+  have heq : Subgroup.centralizer (A' : Set S) =
+      (S ⊓ Subgroup.centralizer (A : Set G)).subgroupOf S := by
+    ext x
+    rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
+      Subgroup.mem_centralizer_iff]
+    constructor
+    · intro h
+      exact ⟨x.2, fun a ha => congrArg Subtype.val (h ⟨a, hAS ha⟩ ha)⟩
+    · rintro ⟨-, h⟩ y hy
+      exact Subtype.ext (h y hy)
+  rw [Subgroup.relIndex, ← heq]
+  exact hind
+
+end CFSG.Assembly.Dichotomy

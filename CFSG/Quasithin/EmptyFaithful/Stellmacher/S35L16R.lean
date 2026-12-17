@@ -140,7 +140,7 @@ theorem card_R_le_four (hS : Sit H M S) (hRk : S35.II.RkZvEq H M) (hp : S34.PD �
     exact key a ha u hu
   refine (Subgroup.card_le_of_le hR).trans ?_
   have h1 := relIndex_sup_eq_of_comm hVα hT1le hT2le
-  have h2 := relIndex_le_card' T2 T1
+  have h2 := S34.Case1.relIndex_le_card T2 T1
   have h3 := Subgroup.relIndex_mul_card (H := T2) (K := T1 ⊔ T2)
   rw [inf_eq_left.mpr le_sup_right, h1] at h3
   rw [hT1c] at h2

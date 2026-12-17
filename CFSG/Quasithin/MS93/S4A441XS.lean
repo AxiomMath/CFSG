@@ -39,7 +39,6 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124AsmClassify
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -50,9 +49,7 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -92,6 +89,7 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -102,22 +100,6 @@ open CFSG.Quasithin.MS93
 open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
 open scoped commutatorElement Matrix
-
-private theorem commutator_sup_le' {Γ : Type*} [Group Γ] {A B Q : Subgroup Γ}
-    (hAB : A ≤ Subgroup.normalizer (B : Set Γ)) (hBQ : B ≤ Subgroup.centralizer (Q : Set Γ)) :
-    ⁅A ⊔ B, Q⁆ ≤ ⁅A, Q⁆ := by
-  rw [Subgroup.commutator_le]
-  intro y hy q hq
-  have hy' : y ∈ ((A ⊔ B : Subgroup Γ) : Set Γ) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAB] at hy'
-  obtain ⟨a, ha, b, hb, hab⟩ := hy'
-  have hab' : a * b = y := hab
-  rw [← hab', commutatorElement_mul_left_eq_conj_mul]
-  have hbq : ⁅b, q⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_centralizer_iff.mp (hBQ hb) q hq).symm
-  rw [hbq, mul_one, mul_inv_cancel, one_mul]
-  exact Subgroup.commutator_mem_commutator ha hq
 
 section Vertex
 
@@ -152,7 +134,7 @@ theorem not_zm_le_qv_of_good (hb : 4 < critDist 𝔛)
     rw [← hgγ]
     exact (adj_smul _ g γ₀ β₀).mpr hβγ₀.symm
   have hρδ : 𝔄 (g • β₀) (g • α₀) := (adj_smul _ g β₀ α₀).mpr hαβ₀.symm
-  have hδ : IsMVtx 𝔛 (g • α₀) := (isMVtx_smul _ g α₀).mpr hα₀
+  have hδ : IsMVtx 𝔛 (g • α₀) := (PU.isMVtx_smul _ g α₀).mpr hα₀
   obtain ⟨hex1, hex2⟩ := hex g
   rw [hgγ] at hex1 hex2
   have hZμs : ZM 𝔛 μ ≤ stab 𝔛 μ' := zm_le_stab_right _ h20 hb0 hC hc
@@ -169,17 +151,17 @@ theorem not_zm_le_qv_of_good (hb : 4 < critDist 𝔛)
         (hA.trans le_sup_right)
     have hN2 : ZM 𝔛 μ ≤ Subgroup.normalizer (Usup 𝔛 μ' (g • β₀) : Set 𝔘) := by
       rw [← hex2, ← hex1]
-      refine le_normalizer_of_map_conj_le fun z hz => ?_
+      refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun z hz => ?_
       rw [Subgroup.map_commutator,
-        MS93.map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ μ' (hZμs hz))]
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ μ' (hZμs hz))]
       calc ⁅(ZM 𝔛 (g • α₀)).map (MulAut.conj z).toMonoidHom, Qv 𝔛 μ'⁆ ≤
             ⁅ZM 𝔛 (g • α₀) ⊔ ZM 𝔛 μ', Qv 𝔛 μ'⁆ := by
             refine Subgroup.commutator_mono ?_ le_rfl
             calc (ZM 𝔛 (g • α₀)).map (MulAut.conj z).toMonoidHom ≤
                   (ZM 𝔛 (g • α₀) ⊔ ZM 𝔛 μ').map (MulAut.conj z).toMonoidHom :=
                   Subgroup.map_mono le_sup_left
-              _ = ZM 𝔛 (g • α₀) ⊔ ZM 𝔛 μ' := MS93.map_conj_eq_of_mem_normalizer (hN1 hz)
-        _ ≤ ⁅ZM 𝔛 (g • α₀), Qv 𝔛 μ'⁆ := commutator_sup_le'
+              _ = ZM 𝔛 (g • α₀) ⊔ ZM 𝔛 μ' := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN1 hz)
+        _ ≤ ⁅ZM 𝔛 (g • α₀), Qv 𝔛 μ'⁆ := commutator_sup_le_left
             (hZδs.trans (stab_le_normalizer_zm _ μ')) (zm_le_centralizer_qv _ h20 hμ')
     apply hR
     rw [Subgroup.commutator_comm, commutator_zm_eq_uloc h hfull hμ' hZμs]
@@ -239,7 +221,7 @@ theorem rdelta_of_good (hb : 4 < critDist 𝔛)
     rw [← hgγ]
     exact (adj_smul _ g γ₀ β₀).mpr hβγ₀.symm
   have hρδ : 𝔄 (g • β₀) (g • α₀) := (adj_smul _ g β₀ α₀).mpr hαβ₀.symm
-  have hδ : IsMVtx 𝔛 (g • α₀) := (isMVtx_smul _ g α₀).mpr hα₀
+  have hδ : IsMVtx 𝔛 (g • α₀) := (PU.isMVtx_smul _ g α₀).mpr hα₀
   have hdνμ' : (puAmalgam h.le).treeGraph.dist ν μ' = critDist 𝔛 - 2 := by
     rw [hνdef, dist_geo_right _ (by omega), hd]
   have hdδν : (puAmalgam h.le).treeGraph.dist (g • α₀) ν = critDist 𝔛 := by
@@ -431,7 +413,7 @@ theorem card_inf_centralizer_of_good (hb : 4 < critDist 𝔛)
     Finite.of_injective _ (Subgroup.inclusion_injective (hR₁₂C.trans inf_le_left))
   have hlow : Fintype.card F ^ 2 ≤ Nat.card ↥(R₁ ⊔ R₂) := by
     rw [sq]
-    exact (Nat.mul_le_mul hq₁ hq₂).trans (card_mul_card_le_card_sup hR₁₂)
+    exact (Nat.mul_le_mul hq₁ hq₂).trans (card_mul_card_le_card_sup' hR₁₂)
   have hq : 1 < Fintype.card F := by
     rw [← Nat.card_eq_fintype_card]
     exact Finite.one_lt_card

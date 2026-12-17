@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreY
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CyclicQuotient
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreYSzEight
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneT1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -131,7 +133,7 @@ theorem mem_sup_centralizer_of_mem_alternating (hL : OneComponent Y e v L)
     refine ⟨l, Subgroup.mem_subgroupOf.mpr (hL.mem_of_normalizes hc hv hvn hZ hFsq hQY
       (hq ▸ ha'F) (hq ▸ ha'1) fun y hy => (Subgroup.mem_normalizer_iff.mp hn y).mp hy), rfl⟩
   have hd'N : d' ∈ Subgroup.normalizer (F : Set (L ⧸ Subgroup.center L)) :=
-    mem_normalizer_of_conj_mem fun y hy => hstable (MulAut.conj d').toMonoidHom
+    mem_normalizer_of_forall fun y hy => hstable (MulAut.conj d').toMonoidHom
       (by rw [hconj, hd'd, ha'a]; exact hdA) (by rw [hconj, hd'd, hb'b]; exact hdB) y hy
   have hd'3 : d' * d' * d' = 1 :=
     permOf_injective eA (by rw [permOf_mul, permOf_mul, hd'd, hd3, permOf_one])

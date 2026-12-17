@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallSpBlock
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -23,11 +24,11 @@ theorem diagSp_conj_leviEmbedSL_transvection {i j : Fin n} (hij : i ≠ j) (u : 
     diagSp K n u * leviEmbedSL K n (SpecialLinearGroup.transvection hij b) * (diagSp K n u)⁻¹ =
       leviEmbedSL K n
         (SpecialLinearGroup.transvection hij ((u i : K) * b * (((u j)⁻¹ : Kˣ) : K))) := by
-  have key : TauCeti.diagGL u * SpecialLinearGroup.toGL (SpecialLinearGroup.transvection hij b) *
-      (TauCeti.diagGL u)⁻¹ = SpecialLinearGroup.toGL
+  have key : Matrix.GeneralLinearGroup.diagonal u * SpecialLinearGroup.toGL (SpecialLinearGroup.transvection hij b) *
+      (Matrix.GeneralLinearGroup.diagonal u)⁻¹ = SpecialLinearGroup.toGL
         (SpecialLinearGroup.transvection hij ((u i : K) * b * (((u j)⁻¹ : Kˣ) : K))) := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, ← map_inv, TauCeti.diagGL_coe, TauCeti.diagGL_coe]
+    rw [Units.val_mul, Units.val_mul, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     change diagonal _ * Matrix.transvection i j b * diagonal _ = Matrix.transvection i j _
     rw [TauCeti.diagonal_mul_transvection_mul_diagonal]
     · simp
@@ -133,7 +134,7 @@ theorem ggStdSubEltData_siegel [CharP K 2] (hK : 4 ≤ Nat.card K) (hn : 2 ≤ n
     show leviEmbedGL K n (SpecialLinearGroup.toGL X₀) = _
     congr 1
     apply Units.ext
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     rfl
   set w := leviEmbedSL K n (swapSL (K := K) h01) with hw
   refine ⟨siegelLevi K n, ?_, ?_, isQuasisimple_siegelLevi hK hn, X.range, ?_, ?_, ?_, hT,
@@ -315,13 +316,6 @@ theorem zpow_eq_one_of_zpow_eq_one (hp : p.Prime) {v : Multiplicative (ZMod p)} 
     · exact absurd (by rw [← ofAdd_toAdd v, h2, ofAdd_zero]) hv
   rw [← ofAdd_toAdd (w ^ k), toAdd_zpow, zsmul_eq_mul, hk0, zero_mul, ofAdd_zero]
 
-theorem ofAdd_one_ne_one (hp : p.Prime) : Multiplicative.ofAdd (1 : ZMod p) ≠ 1 := by
-  have := Fact.mk hp
-  intro h
-  have h1 := congrArg Multiplicative.toAdd h
-  rw [toAdd_ofAdd, toAdd_one] at h1
-  exact one_ne_zero h1
-
 theorem eq_or_eq_inv_of_central (hp : p.Prime) (hp2 : p ≠ 2) (hζo : orderOf ζ = p)
     (hζ : ζ ^ p = 1) {f : Fin n → Multiplicative (ZMod p)} (hf : ∀ i, f i ≠ 1)
     (hcent : ∀ g : Fin n → Multiplicative (ZMod p),
@@ -385,7 +379,7 @@ theorem eq_or_eq_inv_of_central (hp : p.Prime) (hp2 : p ≠ 2) (hζo : orderOf �
     rw [h1]
     simp [hg, hφ]
   rw [zpow_eq_one_of_zpow_eq_one hp (hf j) hj (f i)] at hi
-  exact ofAdd_one_ne_one hp hi.symm
+  exact ggTBJSpC_ofAdd_one_ne_one hp hi.symm
 
 end Pair
 

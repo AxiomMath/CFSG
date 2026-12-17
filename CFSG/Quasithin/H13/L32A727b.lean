@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32A727a
 public import CFSG.Quasithin.EmptyFaithful.S146G2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -10,12 +13,6 @@ namespace CFSG.Quasithin.H13.L32A.R727
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
-
-omit [Finite G] in
-theorem modO2Image_sup {A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    modO2Image H (A ⊔ B) = modO2Image H A ⊔ modO2Image H B := by
-  rw [modO2Image, Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-  rfl
 
 omit [Finite G] in
 theorem modO2Image_self : modO2Image H H = ⊤ := by
@@ -32,14 +29,10 @@ theorem isPGroup_modO2Image {p : ℕ} {A : Subgroup G} (hA : IsPGroup p ↥A) :
     simpa using congrArg Subtype.val hk
   exact h.map _
 
-omit [Finite G] in
-theorem modO2Image_mono' {A B : Subgroup G} (h : A ≤ B) : modO2Image H A ≤ modO2Image H B :=
-  Subgroup.map_mono fun x hx => (h hx : (x : G) ∈ B)
-
 theorem modO2Image_oTwoUpper_pre {K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} (hK : IsPGroup 3 ↥K) :
     modO2Image H (oTwoUpper (pre H K)) = K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm ((modO2Image_mono' (oTwoUpper_le _)).trans (modO2Image_pre K).le) ?_
+  refine le_antisymm ((modO2Image_mono (oTwoUpper_le _)).trans (modO2Image_pre K).le) ?_
   intro z hz
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) z
   have hxK : (x : G) ∈ pre H K := (mem_pre x).mpr hz
@@ -79,7 +72,7 @@ theorem pre_le_M_of_le_l1 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2)
   have h1 : a⁻¹ * x ∈ CFSG.pCore 2 ↥H := by
     rw [← QuotientGroup.eq]
     exact hae
-  rw [← mem_pCoreOf_iff] at h1
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
   have e : (x : G) = (a : G) * ((a⁻¹ * x : ↥H) : G) := by simp
   rw [Subgroup.coe_subtype, e]
   exact Subgroup.mul_mem _ (le_sup_left.trans hLM ha) (le_sup_right.trans hLM (hOT h1))
@@ -116,7 +109,7 @@ theorem oTwoUpper_top_le {K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} (S : Settin
     rw [e]
     exact sup_le le_sup_left (sup_le (hLK.trans le_sup_left) le_sup_right)
   exact oTwoUpper_le_of_pow_mem fun x hx =>
-    exists_pow_mem_of_mem_sup_two hT2 (fun t _ => Subgroup.mem_normalizer_iff.mpr fun k =>
+    exists_two_pow_mem_of_mem_sup hT2 (fun t _ => Subgroup.mem_normalizer_iff.mpr fun k =>
       ⟨fun hk => hKn.conj_mem k hk t, fun hk => by
         have := hKn.conj_mem _ hk t⁻¹
         convert this using 1
@@ -148,7 +141,7 @@ theorem isPOnePlusTwo_modO2Image {Y : Subgroup G} (hYH : Y ≤ H)
     ext y
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     simp only [φ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rw [← mem_pCoreOf_iff]
+    rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     exact ⟨fun h => hO1 ⟨y.2, h⟩, fun h => hO2 h⟩
   exact isPOnePlusTwo_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))) h
@@ -163,7 +156,7 @@ theorem hyp79 {K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} (hKn : K.Normal)
   have hYH : Y ≤ H := (oTwoUpper_le _).trans (pre_le K)
   have hHY : H ≤ Subgroup.normalizer (Y : Set G) :=
     (le_normalizer_pre hKn).trans (normalizer_le_normalizer_oTwoUpper _)
-  refine ⟨A4.oTwoUpper_oTwoUpper _, hYH, hHY, fun y hy => ?_⟩
+  refine ⟨Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _, hYH, hHY, fun y hy => ?_⟩
   have hO1 : Y ⊓ pCoreOf 2 H ≤ pCoreOf 2 Y :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
       (fun y hy => Subgroup.inf_normalizer_le_normalizer_inf
@@ -175,7 +168,7 @@ theorem hyp79 {K : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} (hKn : K.Normal)
     rw [map_pow]
     exact hexp _ hyK
   have h2 := (QuotientGroup.eq_one_iff _).mp h1
-  rw [← mem_pCoreOf_iff] at h2
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h2
   simpa using h2
 
 end CFSG.Quasithin.H13.L32A.R727

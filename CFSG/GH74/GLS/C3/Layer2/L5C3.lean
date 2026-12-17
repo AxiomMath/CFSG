@@ -29,13 +29,10 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 theorem limp_eq_true {a b : Bool} : limp a b = true ↔ (a = true → b = true) := by
   cases a <;> cases b <;> simp [limp]
 
-theorem e16Chk_true : e16Chk Sh1L RhatL1 = true :=
-  Certificates.certificate5058
-
 theorem sh1_E16_unique
     (B : Subgroup (Perm (Fin 16))) (hB : B ≤ Sh1) (hcard : Nat.card B = 16)
     (hel : ∀ b ∈ B, b * b = 1) (hab : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) : B = RsubP1 := by
-  have hchk := e16Chk_true
+  have hchk := CertificateChecks.Batch5058.e16Chk_true
   unfold e16Chk at hchk
   simp only [List.all_eq_true, map_nrm, limp_eq_true, decide_eq_true_eq] at hchk
   have hle : B ≤ RsubP1 := by

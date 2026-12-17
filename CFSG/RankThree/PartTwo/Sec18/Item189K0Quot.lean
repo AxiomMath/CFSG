@@ -89,7 +89,7 @@ private theorem quot_conj_mem_theta_iff {K : Subgroup G} (hK : K ∈ thetaCompon
   rw [Sec6.theta_eq_inf_of_mem_thetaComponentsIn hK, Subgroup.mem_inf]
   exact ⟨fun h => h.2, fun h => ⟨hmem, h⟩⟩
 
-private theorem quot_commute_imM_of_le {D K : Subgroup G} (hK : K ∈ thetaComponentsIn M)
+public theorem quot_commute_imM_of_le {D K : Subgroup G} (hK : K ∈ thetaComponentsIn M)
     (_hDM : D ≤ M) (hD : D ≤ Sec4.thetaQuotCentralizer K) :
     ∀ x ∈ imM M D, ∀ y ∈ imM M K, x * y = y * x := by
   rintro _ hx _ hy
@@ -139,12 +139,6 @@ private theorem quot_range_comp_inclusion {D : Subgroup G} (hDM : D ≤ M) :
     exact ⟨(y : G), hDM y.2, y.2, rfl⟩
   · rintro ⟨k, hkM, hkD, rfl⟩
     exact ⟨⟨k, hkD⟩, rfl⟩
-
-private theorem quot_card_range_mul_card_ker {X Y : Type} [Group X] [Group Y] (φ : X →* Y) :
-    Nat.card φ.range * Nat.card φ.ker = Nat.card X := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv] at h
-  exact h.symm
 
 omit [Finite G] in
 private theorem quot_card_imM_mul_card_ker {D : Subgroup G} (hDM : D ≤ M) :
@@ -223,7 +217,7 @@ theorem three_dvd_card_imM {K : Subgroup G} (hK : K ∈ thetaComponentsIn M)
   have h := quot_card_imM_mul_card_ker (le_of_mem_thetaComponentsIn hK)
   rw [quot_ker_comp_inclusion hK] at h
   have hθ : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 ↥K) := by
-    have h0 := (Sec6.theta_solvable_and_not_dvd K).2
+    have h0 := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).2
     rwa [inSubgroup, Subgroup.card_map_of_injective K.subtype_injective] at h0
   rw [← h] at h3
   exact ((Nat.Prime.dvd_mul Nat.prime_three).mp h3).resolve_right hθ
@@ -238,11 +232,6 @@ theorem le_thetaQuotCentralizer_iff_imM_commute {D K : Subgroup G} (hK : K ∈ t
     (hDM : D ≤ M) (hDn : D ≤ Subgroup.normalizer (K : Set G)) :
     D ≤ Sec4.thetaQuotCentralizer K ↔ ∀ x ∈ imM M D, ∀ y ∈ imM M K, x * y = y * x :=
   ⟨quot_commute_imM_of_le hK hDM, quot_le_thetaQuotCentralizer_of_commute hK hDM hDn⟩
-
-theorem imM_commute_of_le_thetaQuotCentralizer {D K : Subgroup G} (hK : K ∈ thetaComponentsIn M)
-    (hDM : D ≤ M) (hD : D ≤ Sec4.thetaQuotCentralizer K) :
-    ∀ x ∈ imM M D, ∀ y ∈ imM M K, x * y = y * x :=
-  quot_commute_imM_of_le hK hDM hD
 
 omit [Finite G] in
 theorem imM_sup {P R : Subgroup G} (hP : P ≤ M) (hR : R ≤ M) :

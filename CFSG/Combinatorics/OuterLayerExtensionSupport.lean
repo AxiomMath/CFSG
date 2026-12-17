@@ -14,23 +14,6 @@ section General
 
 variable {W W' : Type*} {H : SimpleGraph W} {H' : SimpleGraph W'}
 
-theorem edist_map_le (f : H →g H') (a b : W) : H'.edist (f a) (f b) ≤ H.edist a b := by
-  by_cases hr : H.Reachable a b
-  · obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_edist
-    rw [← hp, ← SimpleGraph.Walk.length_map f p]
-    exact SimpleGraph.edist_le _
-  · rw [SimpleGraph.edist_eq_top_of_not_reachable hr]
-    exact le_top
-
-theorem edist_iso (f : H ≃g H') (a b : W) : H'.edist (f a) (f b) = H.edist a b := by
-  refine le_antisymm (edist_map_le f.toHom a b) ?_
-  have h := edist_map_le f.symm.toHom (f a) (f b)
-  simpa only [RelEmbedding.coe_toRelHom, RelIso.coe_toRelEmbedding, RelIso.symm_apply_apply]
-    using h
-
-theorem dist_iso (f : H ≃g H') (a b : W) : H'.dist (f a) (f b) = H.dist a b := by
-  rw [SimpleGraph.dist, SimpleGraph.dist, edist_iso]
-
 end General
 
 namespace MarkedIncidenceSystem
@@ -87,7 +70,7 @@ theorem Iso.outerDist_eq (χ : (outerSystem G col w i).Iso (outerSystem G' col' 
     (x y : (outerSystem G col w i).Pt) :
     outerDist G' col' w' i (χ.pts x).1 (χ.pts y).1 = outerDist G col w i x.1 y.1 := by
   rw [OuterLayer.outerDist_eq (χ.pts x) (χ.pts y), OuterLayer.outerDist_eq x y]
-  exact edist_iso χ.ptGraphIso x y
+  exact SimpleGraph.Iso.edist_eq χ.ptGraphIso x y
 
 theorem Iso.outerGraph_adj (χ : (outerSystem G col w i).Iso (outerSystem G' col' w' i))
     {x y : (outerSystem G col w i).Pt} (h : (outerGraph G col w i).Adj x.1 y.1) :

@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Sp8.Par1Base
 
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -17,24 +18,15 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.B.Co2
   CFSG.Monster.B.TwoA
 
-theorem xhat_mem_A8 : xhat ∈ A8 := B7_le_A8 (gen_mem_B7 (by simp))
-
 theorem cQ_ne_one :
     cQ ≠ 1 := fun h => cQ_not_mem_A8 (h ▸ A8.one_mem)
 
 theorem cQ_ne_xhat :
     cQ ≠ xhat := fun h => cQ_not_mem_A8 (h ▸ xhat_mem_A8)
 
-theorem sigmaW_ne_zero :
-    Unitary.sigmaW ≠ 0 := by
-  intro h
-  rcases (psiW_eq_zero_iff cE).1 (psiW_cE.trans h) with h1 | h1
-  · exact cQ_ne_one (congrArg Subtype.val h1)
-  · exact cQ_ne_xhat (congrArg Subtype.val h1)
-
 theorem finrank_sigLine :
     Module.finrank (ZMod 2) sigLine = 1 :=
-  finrank_span_singleton sigmaW_ne_zero
+  finrank_span_singleton Unitary.sigmaW_ne_zero
 
 theorem natCard_N1 :
     Nat.card N1 = 2 ^ 22 := by
@@ -167,10 +159,6 @@ theorem natCard_N1_quot :
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe EU_sigLine_le_N1).toEquiv, natCard_EU_sigLine]
   rw [hc, natCard_N1] at h
   omega
-
-theorem cQ_pow_val_add'
-    (a b : ZMod 2) : cQ ^ (a + b).val = cQ ^ a.val * cQ ^ b.val :=
-  cQ_pow_add a b
 
 @[expose] def kleinHom :
     Multiplicative (ZMod 2 × ZMod 2) →* Dfull where

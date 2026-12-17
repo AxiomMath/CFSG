@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofMat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.Assembly.LowTwoRank (StatedScalars)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 
 variable {K : Type} [Field K]
-
-theorem diagUnits_inv (a b c : Kˣ) : (diagUnits a b c)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one, diagUnits_mul]
-  apply Units.ext
-  rw [coe_diagUnits, Units.val_one, ← diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> simp
 
 theorem scalar_mul_diagUnits_normalize (l a b c : Kˣ) :
     GeneralLinearGroup.scalar (Fin 3) l * diagUnits a b c =
@@ -31,15 +25,11 @@ theorem scalar_mul_diagUnits_normalize (l a b c : Kˣ) :
   funext i
   fin_cases i <;> simp [mul_assoc] <;> field_simp
 
-theorem scalar_mul_comm (l : Kˣ) (g : GL (Fin 3) K) :
-    GeneralLinearGroup.scalar (Fin 3) l * g = g * GeneralLinearGroup.scalar (Fin 3) l :=
-  (commute_of_mem_statedScalars ⟨l, rfl⟩ g).symm
-
 theorem cycThree_conj_scalar_diag (l s t : Kˣ) :
     cycThree * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * cycThree⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) (l * t) * diagUnits 1 (1 * t⁻¹) (s * t⁻¹) := by
   have hc : cycThree * GeneralLinearGroup.scalar (Fin 3) l =
-      GeneralLinearGroup.scalar (Fin 3) l * cycThree := (scalar_mul_comm l cycThree).symm
+      GeneralLinearGroup.scalar (Fin 3) l * cycThree := (km4_scalar_comm l cycThree).symm
   calc cycThree * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * cycThree⁻¹ =
       (cycThree * GeneralLinearGroup.scalar (Fin 3) l) * diagUnits 1 s t * cycThree⁻¹ := by
         group
@@ -55,7 +45,7 @@ theorem cycThree_inv_conj_scalar_diag (l s t : Kˣ) :
     cycThree⁻¹ * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * cycThree =
       GeneralLinearGroup.scalar (Fin 3) (l * s) * diagUnits 1 (t * s⁻¹) (1 * s⁻¹) := by
   have hc : cycThree⁻¹ * GeneralLinearGroup.scalar (Fin 3) l =
-      GeneralLinearGroup.scalar (Fin 3) l * cycThree⁻¹ := (scalar_mul_comm l cycThree⁻¹).symm
+      GeneralLinearGroup.scalar (Fin 3) l * cycThree⁻¹ := (km4_scalar_comm l cycThree⁻¹).symm
   calc cycThree⁻¹ * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * cycThree =
       (cycThree⁻¹ * GeneralLinearGroup.scalar (Fin 3) l) * diagUnits 1 s t * cycThree := by
         group
@@ -162,7 +152,7 @@ theorem commutator_diagUnits_negSwap {σ : Kˣ} (hσ : σ ^ 3 = 1) :
   rw [mul_assoc (diagUnits 1 (σ ^ 2) σ * negSwap), show diagUnits 1 (σ ^ 2) σ * negSwap *
     ((diagUnits 1 (σ ^ 2) σ)⁻¹ * negSwap⁻¹) =
       diagUnits 1 (σ ^ 2) σ * (negSwap * (diagUnits 1 (σ ^ 2) σ)⁻¹ * negSwap⁻¹) by group,
-    diagUnits_inv, negSwap_conj_diagUnits, diagUnits_mul]
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, negSwap_conj_diagUnits, diagUnits_mul]
   have h1 : σ ^ 2 * σ⁻¹ = σ := by
     rw [pow_two, mul_inv_cancel_right]
   have h2 : σ * (σ ^ 2)⁻¹ = σ ^ 2 := by
@@ -173,8 +163,8 @@ theorem commutator_diagUnits_negSwap {σ : Kˣ} (hσ : σ ^ 3 = 1) :
 theorem mul_apply_zero_zero_of_commute {P Q : Matrix (Fin 3) (Fin 3) K} {δ : Fin 3 → K}
     (h01 : δ 0 ≠ δ 1) (h02 : δ 0 ≠ δ 2) (hP : P * diagonal δ = diagonal δ * P) :
     (P * Q) 0 0 = P 0 0 * Q 0 0 := by
-  have e01 : P 0 1 = 0 := Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hP h01
-  have e02 : P 0 2 = 0 := Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hP h02
+  have e01 : P 0 1 = 0 := entry_eq_zero_of_commute_diagonal hP h01
+  have e02 : P 0 2 = 0 := entry_eq_zero_of_commute_diagonal hP h02
   rw [Matrix.mul_apply, Fin.sum_univ_three, e01, e02, zero_mul, zero_mul, add_zero, add_zero]
 
 theorem commute_diagonal_inv {N : GL (Fin 3) K} {δ : Fin 3 → K}

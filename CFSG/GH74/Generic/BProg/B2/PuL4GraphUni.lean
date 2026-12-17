@@ -127,7 +127,7 @@ theorem component_transport {N : Type} [Group N] [Finite N] {H : Subgroup N} [H.
   · rintro _ ⟨l, hl, rfl⟩
     exact (hfix l).1 (hLC (Subgroup.mem_subgroupOf.1 hl)).2
   · rw [hJ]
-    exact isComponent_map_of_isComponent E hs.comp.2
+    exact LocalCores.isComponent_map_mulEquiv E hs.comp.2
 
 theorem exists_equiv_image {N : Type} [Group N] {H L : Subgroup N} (hLH : L ≤ H) {P D : Type}
     [Group P] [Group D] (e : ↥H ≃* P) (ι : P →* D) (hι : Function.Injective ι) :
@@ -182,7 +182,7 @@ theorem outGraphUni_proved : OutGraphUni := by
   · have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp2 h1
+      exact B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
     exact PuL4GraphUniAlt.false_of_sp_cover hs htH h2 (eLX.symm.toMonoidHom.comp ρ)
       (fun x hx => hρk (MonoidHom.mem_ker.mpr
         ((MulEquiv.map_eq_one_iff eLX.symm).mp

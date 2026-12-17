@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256h
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthFieldExport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -26,7 +27,7 @@ theorem noA5_omegaOdd_outer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Type} 
   rw [he] at hJ1
   have hJeq := hK _ hJ1
   intro hL
-  have hL1 := Claims1110h.a5Center_map e hL
+  have hL1 := a5Center_map e hL
   rw [hJeq] at hL1
   have : Finite k := Finite.of_injective (algebraMap k K) (algebraMap k K).injective
   let : Fintype k := Fintype.ofFinite k

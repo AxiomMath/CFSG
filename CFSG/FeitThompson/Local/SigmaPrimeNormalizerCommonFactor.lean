@@ -21,6 +21,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -60,7 +63,7 @@ theorem le_of_isHallPiSubgroup_subgroupOf {π : Set ℕ} {K S X : Subgroup G} (h
   have := hnorm
   have hSπ : IsPiSubgroup π (S.subgroupOf X) :=
     isPiSubgroup_iff.2 fun r hr => isPiSubgroup_iff.1 hS r
-      (by rwa [natCard_subgroupOf_of_le hSX] at hr)
+      (by rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hSX] at hr)
   have h' := Subgroup.map_mono (f := X.subtype) (hHall.le_of_isPiSubgroup hSπ)
   rwa [Subgroup.map_subgroupOf_eq_of_le hSX, Subgroup.map_subgroupOf_eq_of_le hKX] at h'
 
@@ -71,12 +74,12 @@ theorem coe_eq_mul_of_normalizer_le (hq : q.Prime) {T D S M : Subgroup G}
     (T : Set G) = (D : Set G) * ((M ⊓ T : Subgroup G) : Set G) := by
   have := Fact.mk hq
   have hST : S ≤ T := hSD.trans hDT
-  have hDn : (D.subgroupOf T).Normal := normal_subgroupOf_of_le_normalizer hDT hnorm
+  have hDn : (D.subgroupOf T).Normal := resX_normal hDT hnorm
   refine Set.Subset.antisymm (fun x hx => ?_) ?_
   · obtain ⟨r, hr, n, hn, hrn⟩ := exists_mem_mul_mem_normalizer (X := ↥T)
       (R := D.subgroupOf T) (P := S.subgroupOf T) (p := q)
       (fun y hy => Subgroup.mem_subgroupOf.2 (hSD (Subgroup.mem_subgroupOf.1 hy)))
-      (by rw [natCard_subgroupOf_of_le hST, hS, natCard_subgroupOf_of_le hDT])
+      (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hST, hS, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hDT])
       (⟨x, hx⟩ : ↥T)
     rw [← Subgroup.subgroupOf_normalizer_eq hST] at hn
     have hx' : x = (r : G) * (n : G) := congrArg (fun y : ↥T => (y : G)) hrn
@@ -93,7 +96,7 @@ theorem notMem_sigmaPrimes_of_dvd_natCard_complement {M E : Subgroup G}
   have hcard : Nat.card ↥M = Nat.card ↥(sigmaCore M) * Nat.card ↥E := hsd.natCard_eq_mul
   have h1 : Nat.card ↥((sigmaCore M).subgroupOf M) * ((sigmaCore M).subgroupOf M).index
       = Nat.card ↥M := Subgroup.card_mul_index _
-  rw [natCard_subgroupOf_of_le (sigmaCore_le M), hcard] at h1
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (sigmaCore_le M), hcard] at h1
   have hidx : ((sigmaCore M).subgroupOf M).index = Nat.card ↥E :=
     Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
   exact hHall.notMem_of_mem_primeFactors_index p
@@ -130,8 +133,8 @@ theorem FBG_sigma_prime_normalizer_common_sigma_prime_factor
   have hDnormT : T ≤ normalizer (D : Set G) := by
     rw [hD]
     exact le_normalizer_pComplCoreIn_of_le_normalizer p
-      (le_normalizer_commutator_self (Subgroup.le_normalizer (H := T)))
-  have hDnorm : (D.subgroupOf T).Normal := normal_subgroupOf_of_le_normalizer hDT hDnormT
+      (RankThree.PartTwo.Sec17.PropU.le_normalizer_commutator_self (Subgroup.le_normalizer (H := T)))
+  have hDnorm : (D.subgroupOf T).Normal := resX_normal hDT hDnormT
   have hpD : ¬ p ∣ Nat.card ↥D := by
     rw [hD]; exact not_dvd_natCard_pComplCoreIn hp _
   refine ⟨hDnorm, hpD, ?_⟩
@@ -151,7 +154,7 @@ theorem FBG_sigma_prime_normalizer_common_sigma_prime_factor
   have hHallD : IsHallPiSubgroup {r : ℕ | r ≠ p} (D.subgroupOf (⁅T, T⁆ : Subgroup G)) := by
     constructor
     · refine isPiSubgroup_iff.2 fun r hr => ?_
-      rw [natCard_subgroupOf_of_le hDle] at hr
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hDle] at hr
       exact fun (hrp : r = p) => hpD (hrp ▸ Nat.dvd_of_mem_primeFactors hr)
     · intro r hr
       rw [show (D.subgroupOf (⁅T, T⁆ : Subgroup G)).index = p ^ k from hk] at hr

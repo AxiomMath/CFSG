@@ -4,14 +4,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9Fin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Fstar
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate17037
 public import Certificates.Certificate17027
 public import Certificates.Certificate5952
 public import Certificates.Certificate12952
 public import Certificates.Certificate14951
-public import Certificates.Certificate3029
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -77,7 +75,7 @@ theorem lemma2_4_29_9
   have hodd := oddCoreIn_Gu_eq_bot_of h247 h245_4 hC54 h314 cfg s7
   obtain ⟨K, hKc⟩ : ∃ K : Subgroup G, IsComponentIn K (centralizerElem u) := by
     by_contra hno
-    exact hnc (charTwo_of_no_component (fun K hK => hno ⟨K, hK⟩) hodd)
+    exact hnc (H13.Sec1216Gen.charTwo_of_no_component (fun K hK => hno ⟨K, hK⟩) hodd)
   refine ⟨K, ?_⟩
   obtain ⟨hzN, hcomm, hKM, -⟩ := IsGamma0.component_normalized_commutator_not_le hcs.setting
     (Or.inr hΓ2) hS₁M hT inf_le_left hz hz1 hz2' hKc

@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2Pump
 public import CFSG.GH74.Generic.BProg.Assembly
 public import CFSG.GH74.Generic.BProg.Helpers
 public import CFSG.GH74.Generic.S3.PumpLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -37,7 +38,7 @@ theorem isCompIn_of_pumpUp_trivial {G : Type} [Group G] [Finite G]
   have hS : ⁅K, pPrimeCoreOf 2 (centralizer ({y} : Set G))⁆ = ⊥ := by
     have hodd : oddCore ↥(centralizer ({y} : Set G)) = ⊥ := hbal y hy2
     have hpp : pPrimeCore 2 ↥(centralizer ({y} : Set G)) = ⊥ := by
-      rw [← oddCore_eq_pPrimeCore_two ↥(centralizer ({y} : Set G))]
+      rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two ↥(centralizer ({y} : Set G))]
       exact hodd
     have hmap : pPrimeCoreOf 2 (centralizer ({y} : Set G)) = ⊥ := by
       rw [pPrimeCoreOf, hpp, Subgroup.map_bot]
@@ -62,7 +63,7 @@ theorem isCompIn_of_pumpUp_trivial {G : Type} [Group G] [Finite G]
         exact inf_le_left
       rw [this]
       exact Subgroup.IsSubnormal.top
-    exact CFSG.GH74.Generic.S3.isPCompIn_of_subnormal_block (le_inf le_rfl hKy) hsub hq
+    exact GH74.Generic.S45.diag_isPCompIn (le_inf le_rfl hKy) hsub hq
   have hΛK : K = Λ := hΛ.uniq K hKpcK
   rcases hcases with ⟨-, hbar⟩ | ⟨hxn, -⟩
   swap
@@ -100,7 +101,7 @@ theorem pumpUpLT_self_of_isCompIn {G : Type} [Group G] [Finite G]
         exact inf_le_left
       rw [this]
       exact Subgroup.IsSubnormal.top
-    exact CFSG.GH74.Generic.S3.isPCompIn_of_subnormal_block (le_inf le_rfl hKy) hsub hq
+    exact GH74.Generic.S45.diag_isPCompIn (le_inf le_rfl hKy) hsub hq
   have hKle : K ≤ pumpUp 2 K y := by
     have h1 : K ≤ pLayerOf 2 (K ⊓ centralizer ({y} : Set G)) := le_sSup hKpcK
     intro k hk
@@ -109,9 +110,9 @@ theorem pumpUpLT_self_of_isCompIn {G : Type} [Group G] [Finite G]
       (one_mem _)) ?_
     exact ⟨k, h1 hk, by simp⟩
   have hsub' : (K.subgroupOf (pumpUp 2 K y)).IsSubnormal :=
-    TwoThin.isSubnormal_inf_subgroupOf hKsubC (TwoThin.pumpUp_le_centralizer K y)
+    isSubnormal_inf_subgroupOf hKsubC (TwoThin.pumpUp_le_centralizer K y)
   refine ⟨h, ⟨hy2, by simpa [oBound] using hrank y hy2,
-    CFSG.GH74.Generic.S3.isPCompIn_of_subnormal_block hKy hKsubC hq⟩, hyC, hyK,
-    CFSG.GH74.Generic.S3.isPCompIn_of_subnormal_block hKle hsub' hq⟩
+    GH74.Generic.S45.diag_isPCompIn hKy hKsubC hq⟩, hyC, hyK,
+    GH74.Generic.S45.diag_isPCompIn hKle hsub' hq⟩
 
 end CFSG.OddStandard.SmallF3.HypA2

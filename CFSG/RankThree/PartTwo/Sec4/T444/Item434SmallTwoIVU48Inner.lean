@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU48Aux
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,10 +17,10 @@ theorem false_of_inner (h : Ctx434Core G A M Q)
     (hA27 : Nat.card (A.map (quotConj e)) = 27)
     (hin : ∀ α ∈ A.map (quotConj e), α ∈ (MulAut.conj : SU4 →* MulAut SU4).range) : False := by
   have hAe := isElemAbelian_map_quotConj h e
-  have hinj := conj_injective_of_center_eq_bot center_SU4
+  have hinj := conj_injective_of_center_bot center_SU4
   set P : Subgroup SU4 := (A.map (quotConj e)).comap (MulAut.conj : SU4 →* MulAut SU4) with hP
   have hAP : A.map (quotConj e) = P.map MulAut.conj := (Subgroup.map_comap_eq_self hin).symm
-  have hPe : CFSG.Assembly.IsElemAbelian 3 P := isElemAbelian_of_map_injective hinj (hAP ▸ hAe)
+  have hPe : CFSG.Assembly.IsElemAbelian 3 P := HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hAP ▸ hAe)
   have hPcard : Nat.card P = 27 := by
     rw [← hA27, hAP, Subgroup.card_map_of_injective hinj]
   obtain ⟨g, hg⟩ := exists_map_conj_Dstd hPe hPcard

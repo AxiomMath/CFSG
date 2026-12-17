@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ExcBinary
 import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,23 +58,6 @@ private theorem odd_card_of_le {q : ℕ} [Fact q.Prime] (hq : Odd q) {A N : Subg
   obtain ⟨k, hk⟩ := hp.exists_card_eq
   rw [hk]
   exact hq.pow
-
-omit [Finite M] in
-private theorem mem_map_conj {g x : M} {N : Subgroup M} :
-    x ∈ N.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ N := by
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    simpa [mul_assoc] using hn
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [mul_assoc]⟩
-
-omit [Finite M] in
-private theorem conj_mem_iff {A : Subgroup M} {y : M} (hy : y ∈ Subgroup.normalizer (A : Set M))
-    (x : M) :
-    y⁻¹ * x * y ∈ A ↔ x ∈ A := by
-  have := Subgroup.mem_normalizer_iff.1 (inv_mem hy) x
-  rw [inv_inv] at this
-  exact this.symm
 
 private theorem exists_iterate_fixed {G : Type*} [CommGroup G] [Finite G] {q : ℕ}
     [hq : Fact q.Prime] {N : Subgroup G} (hN : Nat.card G = q * Nat.card N) (σ : G →* G)
@@ -229,15 +215,6 @@ private theorem fixed_sup {K L : Subgroup (MulAut W)} {w : W} (hK : ∀ g ∈ K,
   have := h hg
   rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
 
-omit [Finite W] [Finite (MulAut W)] in
-private theorem fixed_zpowers {a : MulAut W} {w : W} (h : a w = w) :
-    ∀ g ∈ Subgroup.zpowers a, g w = w := by
-  have hle : Subgroup.zpowers a ≤ MulAction.stabilizer (MulAut W) w :=
-    (Subgroup.zpowers_le).2 (by rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]; exact h)
-  intro g hg
-  have := hle hg
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
 variable (hW : ∀ w : W, w * w = 1)
 include hW
 
@@ -317,7 +294,7 @@ theorem card_range_eW_le_map_conj {g : MulAut W} (hg : g ∈ Subgroup.normalizer
     Nat.card (eW N A).range ≤ Nat.card (eW (N.map (MulAut.conj g).toMonoidHom) A).range := by
   have hAg : A.map (MulAut.conj g).toMonoidHom = A := by
     ext x
-    rw [mem_map_conj, conj_mem_iff hg]
+    rw [mem_conj, SignalizerFunctorTheorem.McBride.Nonsolv.T614.conj_mem_iff hg]
   have h : ∀ v, eW (N.map (MulAut.conj g).toMonoidHom) A (g v) = g (eW N A v) := by
     intro v
     have hA' := avgW_map_conj g A v
@@ -453,11 +430,11 @@ theorem exists_orbit_two_pow_le {q : ℕ} [hq : Fact q.Prime] (hq2 : q ≠ 2)
   obtain ⟨N₀, hN₀A, hN₀, hne⟩ := exists_range_eW_ne_bot hW hq2 hA hAq hA1
   have hoddA : Odd (Nat.card A) := odd_card_of_le hqodd hAq le_rfl
   let Ni : ℕ → Subgroup (MulAut W) := fun k => N₀.map (MulAut.conj (g ^ k)).toMonoidHom
-  have hmemNi : ∀ k x, x ∈ Ni k ↔ (g ^ k)⁻¹ * x * g ^ k ∈ N₀ := fun k x => mem_map_conj
+  have hmemNi : ∀ k x, x ∈ Ni k ↔ (g ^ k)⁻¹ * x * g ^ k ∈ N₀ := fun k x => mem_conj
   have hgk : ∀ k : ℕ, g ^ k ∈ Subgroup.normalizer (A : Set (MulAut W)) := fun k =>
     pow_mem hg k
   have hNiA : ∀ k, Ni k ≤ A := fun k x hx =>
-    (conj_mem_iff (hgk k) x).1 (hN₀A ((hmemNi k x).1 hx))
+    (SignalizerFunctorTheorem.McBride.Nonsolv.T614.conj_mem_iff (hgk k) x).1 (hN₀A ((hmemNi k x).1 hx))
   have hNicard : ∀ k, Nat.card A = q * Nat.card (Ni k) := fun k => by
     rw [hN₀]
     exact congrArg (q * ·)

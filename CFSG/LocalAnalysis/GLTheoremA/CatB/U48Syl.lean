@@ -18,16 +18,16 @@ open CFSG.RankThree.PartTwo.KFacts.KS21 (torusExt exists_sylow_torusExt pow_mul_
 noncomputable section
 
 @[expose] def tauGL : Multiplicative (Fin 3 → ZMod 9) →* GL (Fin 4) K :=
-  TauCeti.diagGL.comp ((torusSnoc (K := K) 3).comp (powVec ζ9 ζ9_pow_nine))
+  Matrix.GeneralLinearGroup.diagonal.comp ((torusSnoc (K := K) 3).comp (powVec ζ9 ζ9_pow_nine))
 
 theorem coe_tauGL (v : Fin 3 → ZMod 9) :
     ((tauGL (.ofAdd v) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
       diagonal fun k => (torusSnoc 3 (powVec ζ9 ζ9_pow_nine (.ofAdd v)) k : K) := by
-  simp only [tauGL, MonoidHom.comp_apply, TauCeti.diagGL_coe]
+  simp only [tauGL, MonoidHom.comp_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
 
 theorem diagGL_eq_diagHom (t : Fin 4 → Kˣ) :
-    TauCeti.diagGL t = CFSG.RankThree.PartTwo.Sec4.Census.diagHom (K := K) t :=
-  Units.ext (by rw [TauCeti.diagGL_coe, CFSG.RankThree.PartTwo.Sec4.Census.coe_diagHom])
+    Matrix.GeneralLinearGroup.diagonal t = CFSG.RankThree.PartTwo.Sec4.Census.diagHom (K := K) t :=
+  Units.ext (by rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, CFSG.RankThree.PartTwo.Sec4.Census.coe_diagHom])
 
 theorem tauGL_mem (v : Multiplicative (Fin 3 → ZMod 9)) : tauGL v ∈ SUid σ4 4 := by
   have hU9 : ∀ u ∈ rootsOfUnity 9 K, u ^ (2 ^ 3 + 1) = 1 := fun u hu =>
@@ -61,7 +61,7 @@ theorem tau4_injective : Function.Injective tau4 := by
   intro a b h
   have h1 : tauGL a = tauGL b := congrArg Subtype.val h
   exact powVec_injective ζ9_pow_nine orderOf_ζ9
-    (torusSnoc_injective (TauCeti.diagGL_injective h1))
+    (torusSnoc_injective (Matrix.GeneralLinearGroup.diagonal_injective h1))
 
 @[expose] def c4 : Equiv.Perm (Fin 4) := ⟨![1, 2, 0, 3], ![2, 0, 1, 3], by decide, by decide⟩
 
@@ -88,7 +88,7 @@ theorem w4_pow_three : w4 ^ 3 = 1 := by
   rw [← map_pow, c4_pow_three, map_one]
 
 theorem tauGL_apply (v : Fin 3 → ZMod 9) :
-    tauGL (.ofAdd v) = TauCeti.diagGL (torusSnoc 3 (powVec ζ9 ζ9_pow_nine (.ofAdd v))) := rfl
+    tauGL (.ofAdd v) = Matrix.GeneralLinearGroup.diagonal (torusSnoc 3 (powVec ζ9 ζ9_pow_nine (.ofAdd v))) := rfl
 
 theorem torusSnoc_eq (t : Fin 3 → Kˣ) :
     torusSnoc (K := K) 3 t = ![t 0, t 1, t 2, (t 0 * t 1 * t 2)⁻¹] := by

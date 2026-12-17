@@ -37,7 +37,7 @@ theorem strong_of_simpleCentShapeRk' {name : TauCeti.SporadicName} {p : ℕ}
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hloc : IsLocallyOneBalancedAbs p (↥K ⧸ Subgroup.center ↥K) :=
     isLocallyOneBalancedAbs_of_pair hOut hBr hC.prime hC.odd hP _ hq.2
-      (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+      (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   let eZ : ↥K ⧸ Subgroup.center ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   let eK : ↥K ≃* NativeSporadic.Carrier name := eZ.symm.trans (e.trans (hBr name).some.symm)

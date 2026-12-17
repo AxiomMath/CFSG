@@ -81,7 +81,7 @@ noncomputable def rckTwoD_canonicalData
     have hc := hCart (ε.symm j) (ε.symm k)
     simp only [Equiv.apply_symm_apply] at hc
     rw [← hc]
-    exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.CompsPTwoDBase.corootPair_eq_iform
+    exact (LangRat.langRatCI_corootPair_eq_iform
       (simpleRoots_isRoot (ε.symm j).2) (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j => (ε.symm j : Fin τ.rank → ℤ)) =
       (simpleRoots (componentRoots (rootCharHom a) i) : Set (Fin τ.rank → ℤ)) := by

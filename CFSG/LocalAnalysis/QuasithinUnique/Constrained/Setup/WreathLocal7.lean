@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAdapt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpA
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLocal1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -153,9 +156,9 @@ theorem isSubnormal_sup_Q0
   have hn1 : ((N ⊔ Q).subgroupOf (N ⊔ S)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNQ]
     refine sup_le (fun n hn => ?_) (fun s hs => ?_)
-    · exact mem_normalizer_sup' (normal_le_normalizer' hNn N hn)
+    · exact conj_sup_mem (normal_le_normalizer' hNn N hn)
         (le_normalizer_blockQ _ (Subgroup.mem_sup_left hn))
-    · exact mem_normalizer_sup' (normal_le_normalizer' hNn S hs)
+    · exact conj_sup_mem (normal_le_normalizer' hNn S hs)
         (le_normalizer_blockQ _ (Subgroup.mem_sup_right hs))
   have hρ : ∀ g ∈ N ⊔ Q, h.rho g ∈ h.D := by
     intro g hg
@@ -174,7 +177,7 @@ theorem isSubnormal_sup_Q0
     · rw [map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp
         (h.B_le_normalizer_Dat i (h.D_le_B (hρ g hg))) _).mp hxρ
-  exact Layer.isSubnormal_trans hKQ hNQ hn2.isSubnormal hn1.isSubnormal
+  exact fj_isSubnormal_subgroupOf_trans hKQ hNQ hn2.isSubnormal hn1.isSubnormal
 
 end WreathHyp
 

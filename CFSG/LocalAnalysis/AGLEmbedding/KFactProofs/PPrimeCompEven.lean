@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.TCB.Final
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief.NearFixed
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterSmall
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,21 +97,21 @@ theorem two_dvd_card_fixed_of_model {p : ℕ} (hp : p.Prime)
   open CFSG.SignalizerFunctorTheorem.NearModels in
   rcases hX with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨n, rfl, ⟨e⟩⟩ | ⟨⟨e⟩⟩
   · obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 2 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     rw [Nat.card_congr ((fixedSubgroupCongr e f).trans φ).toEquiv]
     exact two_dvd_card_psl2_zmod_two
   · obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 3 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     rw [Nat.card_congr ((fixedSubgroupCongr e f).trans φ).toEquiv]
     exact two_dvd_card_psl2_zmod_three
   · obtain ⟨φ⟩ := sz_fixedSubgroup_mulEquiv n hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     rw [Nat.card_congr ((fixedSubgroupCongr e f).trans φ).toEquiv]
     obtain ⟨E⟩ := Suzuki.nonempty_mulEquiv_suzukiGroup_zero_sz
     rw [← Nat.card_congr E.toEquiv, CFSG.LieType.Ree.suzuki_order (by simp)]
     norm_num
   · obtain ⟨φ⟩ := psu3_fixedSubgroup_mulEquiv hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     have h72 : Nat.card (PSU3 2 1) = 72 :=
       CFSG.ProperTwoGeneratedCore.Lemma37.UnitaryOuter.card_psu3Model_one
     rw [Nat.card_congr ((fixedSubgroupCongr e f).trans φ).toEquiv, h72]
@@ -122,7 +123,7 @@ section
 theorem hypA_of_catalog {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hn : ∃ a b : S, a * b ≠ b * a) (hcat : IsCatalogGroup S) {p : ℕ} (hp : p.Prime)
     (hpS : ¬ p ∣ Nat.card S) : signalizerMcBrideHypothesisA p S :=
-  catalog_hypothesisA ⟨CFSG.RankThree.PartOne.SPOR.sporadicHS_outer_le_two,
+  catalog_hypothesisA ⟨CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two,
       CFSG.RankThree.PartOne.SPOR.sporadicOuterOrderLeTwoSimple_holds,
       CFSG.SignalizerFunctorTheorem.NonLocalExc.subfieldNonLocalizedChevalley⟩ hp S hs hn
     (CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge S hn hcat)

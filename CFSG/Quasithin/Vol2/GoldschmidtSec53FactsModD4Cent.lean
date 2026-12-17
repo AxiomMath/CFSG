@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModD4Perf
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 

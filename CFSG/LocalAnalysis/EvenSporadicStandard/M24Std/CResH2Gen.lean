@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.MultiplierDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResEData
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -21,14 +22,6 @@ theorem range_elemAb_of_injective {A G : Type*} [CommGroup A] [Group G] (ψ : A 
     rw [← map_mul, h2, map_one]
   · exact (Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv).symm
 
-theorem exists_noncomm_of_not_prime_card {E : Type} [Group E] [IsSimpleGroup E]
-    (h : ¬ (Nat.card E).Prime) : ∃ a b : E, a * b ≠ b * a := by
-  by_contra hne
-  have hcomm : ∀ a b : E, a * b = b * a := fun a b =>
-    by_contra fun hab => hne ⟨a, b, hab⟩
-  let _ : CommGroup E := { ‹Group E› with mul_comm := hcomm }
-  exact h IsSimpleGroup.prime_card
-
 theorem center_eq_one_of_simple {E : Type} [Group E] [IsSimpleGroup E]
     (h : ∃ a b : E, a * b ≠ b * a) : ∀ e : E, (∀ x : E, x * e = e * x) → e = 1 := by
   intro e he
@@ -39,13 +32,6 @@ theorem center_eq_one_of_simple {E : Type} [Group E] [IsSimpleGroup E]
   · obtain ⟨a, b, hab⟩ := h
     have : a ∈ center E := htop ▸ Subgroup.mem_top a
     exact absurd (Subgroup.mem_center_iff.1 this b) (Ne.symm hab)
-
-theorem card_generic_prod_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_zmod]
 
 theorem eData_of_parts {E : Type} [Group E] [IsSimpleGroup E] {n : ℕ} (hn : Nat.card E = n)
     (hnp : ¬ n.Prime) (hbig : 256 < n) (h1080 : ¬ 1080 ∣ n)
@@ -58,7 +44,7 @@ theorem eData_of_parts {E : Type} [Group E] [IsSimpleGroup E] {n : ℕ} (hn : Na
           ∀ p r : ℕ, p.Prime → p ≠ 2 → p ^ r * Nat.card E ∣ gl12 → r ≤ 6)))
     (hopf : Nat.card (griessHopfMultiplier E) ∣ 2) (houter : Group.IsSolvable (Outer E)) :
     EData E := by
-  have hnc : ∃ a b : E, a * b ≠ b * a := exists_noncomm_of_not_prime_card (hn ▸ hnp)
+  have hnc : ∃ a b : E, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (hn ▸ hnp)
   exact
     { chief := ⟨fun N _ => IsSimpleGroup.eq_bot_or_eq_top_of_normal N,
         center_eq_one_of_simple hnc, hrank⟩

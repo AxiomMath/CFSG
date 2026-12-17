@@ -4,6 +4,8 @@ public import CFSG.LieType.Steinberg.Classical.SpinPlus.Commutator
 public import CFSG.LieType.Steinberg.Classical.SpinPlus.Weyl
 public import CFSG.LieType.Steinberg.Classical.SpinPlus.Unipotent
 public import CFSG.LieType.CurtisTits.Spin
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Data.Fin.Basic
 
 public noncomputable section
 
@@ -14,11 +16,6 @@ open CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.PlusCT CFSG.LieType
 
 variable {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n)
 
-private theorem isUnit_of_natAbs_eq_one {z : ℤ} (h : z.natAbs = 1) : IsUnit (z : K) := by
-  rcases Int.natAbs_eq_iff.1 h with rfl | rfl
-  · simp
-  · simp
-
 theorem rankTwo {O : CommOrder (Φ n K hn)} {C : (Fin n → ℤ) → (Fin n → ℤ) → ℕ × ℕ → ℤ}
     (hC : CommutatorFormula (x n K hn) O C) (k : Fin n) :
     ∃ δ ∈ roots (isFiniteType_cartanD n) ∅, ∃ γ ∈ roots (isFiniteType_cartanD n) ∅,
@@ -27,14 +24,14 @@ theorem rankTwo {O : CommOrder (Φ n K hn)} {C : (Fin n → ℤ) → (Fin n → 
   set a := rootIdxD n k
   set b := rootIdxD' n k
   have hab : a ≠ b := rootIdxD_ne n (by omega) k
-  obtain ⟨m, hma, hmb⟩ := exists_ne_and_ne hn a b
+  obtain ⟨m, hma, hmb⟩ := exists_ne_ne hn a b
   obtain ⟨δ, hδ, hδ'⟩ := exists_mem_rootsD_toStdD_eq n (Ne.symm hma) (s := boolSign true)
     (t := boolSign true) (Or.inl rfl) (Or.inl rfl)
   obtain ⟨γ, hγ, hγ'⟩ := exists_mem_rootsD_toStdD_eq n hmb (s := boolSign false)
     (t := boolSign (rootSignD n k)) (Or.inr rfl) (boolSign_eq_one_or_eq_neg_one _)
   have hsum : δ + γ = Pi.single k 1 := by
     apply toStdD_injective n
-    rw [toStdD_add, hδ', hγ', toStdD_single (by omega)]
+    rw [toStdD_add, hδ', hγ', Universal.Spin.toStdD_single_eq (by omega)]
     have h : (Pi.single m (boolSign true) + Pi.single m (boolSign false) : Fin n → ℤ) = 0 := by
       rw [← Pi.single_add, boolSign_true, boolSign_false, add_neg_cancel, Pi.single_zero]
     calc (Pi.single a (boolSign true) + Pi.single m (boolSign true) +

@@ -11,7 +11,7 @@ public meta import CFSG.Sporadic.Schreier.RuOrbit
 public meta import CFSG.Sporadic.Schreier.RuCheckChains
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Quasithin.Recognition.RuRank3E0DataInputs
-public import Certificates.Certificate7043
+import Certificates.Kernel.Misc.Tits.E07043
 
 public section
 
@@ -32,7 +32,7 @@ theorem titsK0Block_check :
     (allLt 3 fun i => lettersOK 3 (psl26TauWords.getD i []) &&
       eqA 26 (wordA 26 titsK0Tau titsK0TauInv (psl26TauWords.getD i [])) psl26GensA[i]!) = true ∧
     (allLt 3 fun i => isInvA 26 psl26GensA[i]! (invCand 26 psl26GensA[i]!)) = true :=
-  Certificates.certificate7043.1
+  CertificateChecks.KernelMisc.E7043.c7043.1
 
 theorem ruSd_check :
     isInvA 1755 ruSdA (invCand 1755 ruSdA) = true ∧ isInvA 1755 ruSdB (invCand 1755 ruSdB) = true ∧
@@ -44,6 +44,6 @@ theorem ruSd_check :
     eqA 1755 (compA 1755 ruSdB ruSdB) (idA 1755) = true ∧
     eqA 1755 (conjArr ruSdB ruSdA) (powArr 1755 ruSdA 3) = true ∧
     (allLt 8 fun i => !eqA 1755 ruSdB (powArr 1755 ruSdA i)) = true :=
-  Certificates.certificate7043.2
+  CertificateChecks.KernelMisc.E7043.c7043.2
 
 end CFSG.Quasithin.RuRank3

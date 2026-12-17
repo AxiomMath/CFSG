@@ -20,14 +20,10 @@ theorem catalog_of_lieModel {X : Type} [Group X] {t : Assembly.LowTwoRank.Stated
   · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr (Or.inl ⟨t, p, f, ht, h⟩)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr (Or.inr ⟨p, f, h⟩)))))
 
-theorem catalog_of_isSporadic {X : Type} [Group X] {s : TauCeti.SporadicName}
-    (h : NativeSporadic.IsSporadic X s) : Catalog X :=
-  Or.inr (Or.inr (Or.inr (Or.inr ⟨s, h⟩)))
-
 theorem catalog_of_ghList {X : Type} [Group X] (h : GHList X) : Catalog X := by
   rcases h with ⟨n, hn, -, he⟩ | hs | ⟨p, f, -, -, h⟩
   · exact Or.inr (Or.inl ⟨n, by omega, he⟩)
-  · rcases hs with h | h | h | h | h | h | h | h | h <;> exact catalog_of_isSporadic h
+  · rcases hs with h | h | h | h | h | h | h | h | h <;> exact EvenSporadicStandard.Induction.catalog_of_isSporadic h
   · rcases h with ⟨-, h | h | h | h | h | h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | h |
         ⟨-, h | h | h | h | h⟩ <;>
       exact catalog_of_lieModel h
@@ -56,7 +52,7 @@ theorem noComponent_of_qtke
   · obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := G) 2
       (even_iff_two_dvd.mp (even_card_of_three_le_twoRank hrank))
     have : Nonempty {t : G // orderOf t = 2} := ⟨⟨t, ht⟩⟩
-    rcases Milestones.cls_component_dichotomy G hnonab hrank ⟨hpre⟩ with hcomp | hchar
+    rcases Assembly.component_dichotomy G hnonab hrank ⟨hpre⟩ with hcomp | hchar
     · exact absurd hcomp (not_isComponentType_of_layerBar_eq_bot hlayer)
     · exact hF G (hQ G inferInstance hnonab hrank hgen hkgh
         (quasithinEvenCharacteristic_of_isCharTwoType hchar)

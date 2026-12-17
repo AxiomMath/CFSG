@@ -10,21 +10,6 @@ open CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary CFSG.Assembly.LowTwoR
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
-omit [Fact p.Prime] [CharP K p] in
-theorem one_lt_pow_of_card (hK : Nat.card K = (p ^ f) ^ 2) : 1 < p ^ f := by
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rw [hK] at h1
-  by_contra h
-  have : p ^ f ≤ 1 := not_lt.mp h
-  nlinarith [Nat.zero_le (p ^ f)]
-
-omit [Fact p.Prime] [CharP K p] in
-theorem card_units_of_card (hK : Nat.card K = (p ^ f) ^ 2) :
-    Nat.card Kˣ = (p ^ f) ^ 2 - 1 := by
-  classical
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-
 theorem sq_sub_one_eq (q : ℕ) (hq : 1 ≤ q) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
   zify [hq, Nat.one_le_pow 2 q (by omega)]
   ring
@@ -96,3 +81,44 @@ theorem isPerfect_statedSU (hK : Nat.card K = (p ^ f) ^ 2) {n : ℕ} (hn : 3 ≤
     exists_norm_ne_one hK fun hq => hnq (by rw [h3, hq])
 
 end CFSG.ClassicalGroups.Unitary
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_statedSU_commutator_self {K : Type} [Field K] [Finite K] {p f : ℕ}
+    [Fact (Nat.Prime p)] (hK : Nat.card K = (p ^ f) ^ 2) {m : ℕ} (hm : 3 ≤ m)
+    (hne : (m, p ^ f) ≠ (3, 2)) :
+    ⁅CFSG.Open.StatedSU m (p ^ f) K, CFSG.Open.StatedSU m (p ^ f) K⁆ =
+      CFSG.Open.StatedSU m (p ^ f) K := by
+  have : Group.IsPerfect ↥(CFSG.Open.StatedSU m (p ^ f) K) :=
+    CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hK hm hne
+  exact Subgroup.commutator_eq_self
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+open CFSG.LieType.BorelTits
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
+
+public theorem su_exists_norm_eq (hF : Nat.card F = (2 ^ f) ^ 2) {x : F}
+    (hx : unitaryInvolution F 2 f x = x) : ∃ a, unitaryInvolution F 2 f a * a = x := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  by_cases h0 : x = 0
+  · exact ⟨0, by simp [h0]⟩
+  · exact CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed hF hx h0
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LieType.BorelTits
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
+
+public theorem uc22pwsu3_hnorm (hF : Nat.card F = (2 ^ n) ^ 2) :
+    ∀ x : F, unitaryInvolution F 2 n x = x → ∃ a, unitaryInvolution F 2 n a * a = x := by
+  intro x hx
+  rcases eq_or_ne x 0 with rfl | hx0
+  · exact ⟨0, by simp⟩
+  · exact CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed hF hx hx0
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

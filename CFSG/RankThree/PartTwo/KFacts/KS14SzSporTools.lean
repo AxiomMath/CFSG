@@ -12,19 +12,6 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem commute_of_involutions {p q : G} (hp : p * p = 1) (hq : q * q = 1)
-    (h : (p * q) ^ 2 = 1) : Commute p q := by
-  have hp' : p⁻¹ = p := inv_eq_of_mul_eq_one_right hp
-  have hq' : q⁻¹ = q := inv_eq_of_mul_eq_one_right hq
-  have h' : p * q = (p * q)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← sq]; exact h)
-  rw [mul_inv_rev, hp', hq'] at h'
-  exact h'
-
-theorem commute_conj {p q : G} (h : Commute p q) (g : G) :
-    Commute (g * p * g⁻¹) (g * q * g⁻¹) := by
-  have := h.map (MulAut.conj g).toMonoidHom
-  simpa [MulAut.conj_apply] using this
-
 theorem commute_of_forall_eq_one {ι : Type*} {x : ι → G} (h : ∀ i, x i = 1) (i j : ι) :
     Commute (x i) (x j) := by
   rw [h i, h j]
@@ -113,20 +100,20 @@ theorem eq_one_of_pentagon {a c : G} (ha : a * a = 1) (hc : c ^ 5 = 1)
     rw [show g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ by ks14_free, ha]
     ks14_free
   have h01 : Commute (c * a * c⁻¹) a := by
-    have key := commute_conj hcomm c
+    have key := Commute.conj hcomm c
     rw [show c * (c⁻¹ * a * c) * c⁻¹ = a by ks14_free] at key
     exact key
   have h12 : Commute (c * c * a * c⁻¹ * c⁻¹) (c * a * c⁻¹) := by
-    have key := commute_conj h01 c
+    have key := Commute.conj h01 c
     rw [show c * (c * a * c⁻¹) * c⁻¹ = c * c * a * c⁻¹ * c⁻¹ by ks14_free] at key
     exact key
   have h23 : Commute (c * c * c * a * c⁻¹ * c⁻¹ * c⁻¹) (c * c * a * c⁻¹ * c⁻¹) := by
-    have key := commute_conj h12 c
+    have key := Commute.conj h12 c
     rw [show c * (c * c * a * c⁻¹ * c⁻¹) * c⁻¹ = c * c * c * a * c⁻¹ * c⁻¹ * c⁻¹ by ks14_free,
       show c * (c * a * c⁻¹) * c⁻¹ = c * c * a * c⁻¹ * c⁻¹ by ks14_free] at key
     exact key
   have hz3 : Commute (c⁻¹ * a * c) (c * c * c * a * c⁻¹ * c⁻¹ * c⁻¹) := by
-    have key := commute_conj hcomm c⁻¹
+    have key := Commute.conj hcomm c⁻¹
     have e : c⁻¹ * (c⁻¹ * a * c) * c⁻¹⁻¹ = c * c * c * a * c⁻¹ * c⁻¹ * c⁻¹ := by
       calc c⁻¹ * (c⁻¹ * a * c) * c⁻¹⁻¹ =
           (c * c * c * c * c) * (c⁻¹ * c⁻¹ * a * c * c) * (c * c * c * c * c)⁻¹ := by
@@ -197,7 +184,7 @@ theorem eq_one_of_pentagon {a c : G} (ha : a * a = 1) (hc : c ^ 5 = 1)
     rw [e1, e2, e3] at h'
     exact h'
   have h02 : Commute y2 a := by
-    have key := commute_conj h03 (c * c)
+    have key := Commute.conj h03 (c * c)
     have e1 : c * c * a * (c * c)⁻¹ = y2 := by rw [hy2]; group
     have e2 : c * c * y3 * (c * c)⁻¹ = a := by
       rw [hy3]
@@ -207,7 +194,7 @@ theorem eq_one_of_pentagon {a c : G} (ha : a * a = 1) (hc : c ^ 5 = 1)
     rw [e1, e2] at key
     exact key
   have h13 : Commute y3 y1 := by
-    have key := commute_conj h02 c
+    have key := Commute.conj h02 c
     have e1 : c * y2 * c⁻¹ = y3 := by rw [hy2, hy3]; group
     rw [e1, ← hy1] at key
     exact key

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FactsS
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,40 +13,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
 open scoped commutatorElement
-
-private theorem card_sup_mul_card_inf_of_commute_aux {H : Type*} [Group H] [Finite H]
-    (L R : Subgroup H) (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup H) * Nat.card (L ⊓ R : Subgroup H) =
-      Nat.card L * Nat.card R := by
-  let μ : L × R →* H := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : H) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup H) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : H), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : H)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]
-  exact this
 
 theorem A_facts {Γ : Type} [Group Γ] [Finite Γ] (fr : Frame Γ) (h : fr.Fact14) :
     Nat.card ↥fr.A = 32 ∧ (∀ a ∈ fr.A, ∀ b ∈ fr.A, ⁅a, b⁆ ∈ fr.Z) ∧
@@ -62,7 +29,7 @@ theorem A_facts {Γ : Type} [Group Γ] [Finite Γ] (fr : Frame Γ) (h : fr.Fact1
     rw [Nat.card_congr eU.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hcardV : Nat.card ↥(closure {fr.a₂, fr.b₂} : Subgroup Γ) = 8 := by
     rw [Nat.card_congr eV.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-  have hprod := card_sup_mul_card_inf_of_commute_aux
+  have hprod := k3_card_sup_mul_card_inf
     (closure {fr.a₁, fr.b₁} : Subgroup Γ) (closure {fr.a₂, fr.b₂} : Subgroup Γ) hcomm
   have hZcard : Nat.card ↥fr.Z = 2 := by
     rw [hsup, hinf, hcardU, hcardV, hA32] at hprod

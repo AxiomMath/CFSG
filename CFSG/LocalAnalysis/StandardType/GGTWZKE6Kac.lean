@@ -79,7 +79,7 @@ private theorem E6_orbit_facts {tw : Bool} {n : ℕ} (hn : 1 ≤ n)
       (o.lab.tag = .twD → o.lab.rank ≠ 3) ∧
       (o.lab.tag = .twD → o.lab.rank ≠ 2)) := by
   rcases tw with _ | _
-  · rcases ltrcov_three_dvd n with hminus | hplus
+  · rcases ltqS1_three_dvd n with hminus | hplus
     · have hshape := ggKacTable_shape .E6 false (p := 3) (n := n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨hminus, by norm_num⟩)
       obtain ⟨D', hD', o', ho', heqo⟩ := ggKacTable_shape_transfer hshape hD ho
@@ -92,7 +92,7 @@ private theorem E6_orbit_facts {tw : Bool} {n : ℕ} (hn : 1 ≤ n)
       have hmem : ggKacShapeLabel n o.lab ∈ ltrcov_shapes false 1 := by
         rw [heqo]; exact ltrcov_shapes_false1 D' hD' o' ho'
       exact shape_facts_of_mem ltrcov_checks_false1 hmem
-  · rcases ltrcov_three_dvd n with hminus | hplus
+  · rcases ltqS1_three_dvd n with hminus | hplus
     · have hshape := ggKacTable_shape .E6 true (p := 3) (n := n) (n' := 2)
         (by norm_num) hn (by norm_num) (Or.inl ⟨hminus, by norm_num⟩)
       obtain ⟨D', hD', o', ho', heqo⟩ := ggKacTable_shape_transfer hshape hD ho

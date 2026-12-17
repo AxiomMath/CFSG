@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S36Frat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,20 +18,9 @@ section TImage
 
 variable {T : Subgroup G}
 
-theorem mem_tImage {ψ : MulAut ↥T} {K : Subgroup G} {x : G} :
-    x ∈ tImage ψ K ↔ ∃ t : ↥T, (t : G) ∈ K ∧ (ψ t : G) = x := by
-  constructor
-  · rintro ⟨y, ⟨t, ht, rfl⟩, rfl⟩
-    exact ⟨t, ht, rfl⟩
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨ψ t, ⟨t, ht, rfl⟩, rfl⟩
-
 theorem apply_mem_tImage (ψ : MulAut ↥T) {K : Subgroup G} {t : ↥T} (ht : (t : G) ∈ K) :
     (ψ t : G) ∈ tImage ψ K :=
   mem_tImage.2 ⟨t, ht, rfl⟩
-
-theorem tImage_mono (ψ : MulAut ↥T) {K K' : Subgroup G} (h : K ≤ K') : tImage ψ K ≤ tImage ψ K' :=
-  Subgroup.map_mono (Subgroup.map_mono (fun _ hx => h hx))
 
 theorem apply_mem_tImage_iff (ψ : MulAut ↥T) {K : Subgroup G} (t : ↥T) :
     (ψ t : G) ∈ tImage ψ K ↔ (t : G) ∈ K := by
@@ -64,7 +55,7 @@ theorem tImage_commutator (ψ : MulAut ↥T) {K K' : Subgroup G} (hK : K ≤ T) 
   rw [tImage_eq_map, tImage_eq_map, tImage_eq_map, ← Subgroup.map_commutator,
     ← Subgroup.map_commutator]
   congr 2
-  exact commutator_subgroupOf hK hK'
+  exact commutator_subgroupOf_insp hK hK'
 
 theorem tImage_tImage (φ ψ : MulAut ↥T) (K : Subgroup G) :
     tImage φ (tImage ψ K) = tImage (φ * ψ) K := by
@@ -92,17 +83,13 @@ theorem tImage_one (K : Subgroup G) : tImage (1 : MulAut ↥T) K = K ⊓ T := by
 theorem tImage_of_le_one {K : Subgroup G} (hK : K ≤ T) : tImage (1 : MulAut ↥T) K = K := by
   rw [tImage_one, inf_eq_left.2 hK]
 
-theorem tImage_inv_tImage (ψ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T) :
-    tImage ψ⁻¹ (tImage ψ K) = K := by
-  rw [tImage_tImage, inv_mul_cancel, tImage_of_le_one hK]
-
 theorem tImage_tImage_inv (ψ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T) :
     tImage ψ (tImage ψ⁻¹ K) = K := by
   rw [tImage_tImage, mul_inv_cancel, tImage_of_le_one hK]
 
 theorem tImage_le_tImage_iff (ψ : MulAut ↥T) {K K' : Subgroup G} (hK : K ≤ T) :
     tImage ψ K ≤ tImage ψ K' ↔ K ≤ K' := by
-  refine ⟨fun h x hx => ?_, tImage_mono ψ⟩
+  refine ⟨fun h x hx => ?_, S36.tImage_mono ψ⟩
   have := h (apply_mem_tImage ψ (t := ⟨x, hK hx⟩) hx)
   exact (apply_mem_tImage_iff ψ ⟨x, hK hx⟩).1 this
 
@@ -120,12 +107,6 @@ theorem tImage_self (ψ : MulAut ↥T) : tImage ψ (T : Subgroup G) = T := by
   · intro hx
     refine mem_tImage.2 ⟨ψ⁻¹ ⟨x, hx⟩, (ψ⁻¹ ⟨x, hx⟩).2, ?_⟩
     simp
-
-theorem card_tImage (ψ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T) :
-    Nat.card (tImage ψ K) = Nat.card K := by
-  rw [tImage_eq_map, Subgroup.card_map_of_injective T.subtype_injective,
-    Subgroup.card_map_of_injective ψ.injective]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
 
 theorem relIndex_tImage (ψ : MulAut ↥T) {K K' : Subgroup G} (hK' : K' ≤ T) :
     (tImage ψ K).relIndex (tImage ψ K') = K.relIndex K' := by
@@ -265,7 +246,7 @@ theorem vq_eq_uq_of_le (h : PUHyp M T L) {Y : Subgroup G} (hYT : Y ≤ T)
   have hNM : N ≤ M := sup_le hN₀M hZM
   have hNn : M ≤ Subgroup.normalizer (N : Set G) := by
     have hTN : T ≤ Subgroup.normalizer (N : Set G) :=
-      le_normalizer_sup hN₀n (h.le.trans hZn)
+      A1a.le_normalizer_sup hN₀n (h.le.trans hZn)
     have hLN : L ≤ Subgroup.normalizer (N : Set G) := by
       have key : ∀ l ∈ L, ∀ x ∈ N, l * x * l⁻¹ ∈ N := by
         intro l hl x hx
@@ -315,9 +296,9 @@ theorem vq_eq_uq_of_le (h : PUHyp M T L) {Y : Subgroup G} (hYT : Y ≤ T)
     have hnM : n ∈ M := hN₀M hn
     exact (Subgroup.mem_normalizer_iff.1 (hZn hnM) _).1 hzl
   have hQN : ⁅pCoreOf 2 M, L⁆ ≤ N :=
-    comm_le_of_comm_le h hYT hYQ (le_normalizer_pCoreOf M) hNn (hQY.trans le_sup_left)
+    comm_le_of_comm_le h hYT hYQ (AGLEmbeddingD2.le_normalizer_twoCore M) hNn (hQY.trans le_sup_left)
   have hV : Vq M L = ⁅⁅pCoreOf 2 M, L⁆, L⁆ :=
-    commutator_eq_commutator_commutator (pCoreOf_le' M) h.L_le (le_normalizer_pCoreOf M) hLn
+    commutator_eq_commutator_commutator (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le (AGLEmbeddingD2.le_normalizer_twoCore M) hLn
       h.perfect
   have hVZ : Vq M L ≤ Z := by
     rw [hV]

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6ThreeCor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Helpers
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma35
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,16 +17,10 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts 
 
 section A6
 
-theorem factorization_three_360 : (360 : ℕ).factorization 3 = 2 := by
-  have h : (360 : ℕ) = 3 ^ 2 * 40 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 40)]
-
 theorem exists_isElemAbelian_nine {K : Type*} [Group K] (e₀ : K ≃* alternatingGroup (Fin 6)) :
     ∃ A : Subgroup K, IsElemAbelian 3 A ∧ Nat.card A = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hKcard : Nat.card K = 360 := (Nat.card_congr e₀.toEquiv).trans card_alt6'
+  have hKcard : Nat.card K = 360 := (Nat.card_congr e₀.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hKcard]; norm_num)
   obtain ⟨P⟩ : Nonempty (Sylow 3 K) := inferInstance
   have hP : Nat.card (P : Subgroup K) = 3 ^ 2 := by
@@ -45,7 +43,7 @@ theorem exists_isElemAbelian_nine {K : Type*} [Group K] (e₀ : K ≃* alternati
     have h : (φ x) ^ 9 = 1 := by rw [← map_pow, h9, map_one]
     simpa using congrArg (fun y : ↥A6Models.psl29 => (y : P10)) h
   have hmem : code ((φ x : ↥A6Models.psl29) : P10) ∈ Core.pslLit := (mem_psl29_iff _).mp (φ x).2
-  have hchk := pow_nine_check
+  have hchk := RankThree.PartTwo.Sec15.SimsBaumann.sba6s_check_exp9
   rw [List.all_eq_true] at hchk
   have h1 := hchk _ hmem
   have hc9 : (Core.cpow (code ((φ x : ↥A6Models.psl29) : P10)) 9 != Core.cid) = false := by
@@ -122,11 +120,6 @@ theorem isTwoLocal_centralizerElem {z : G} (hz : z ≠ 1) (hz2 : z ^ 2 = 1) :
     IsTwoLocal (centralizerElem z) :=
   Lin2.isTwoLocal_centralizer_of_sq_eq_one hz2 hz
 
-omit [Finite G] in
-theorem isElemAbelian_three_sup_of_commute {X Y : Subgroup G} (hX : IsElemAbelian 3 X)
-    (hY : IsElemAbelian 3 Y) (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    IsElemAbelian 3 (X ⊔ Y) := CFSG.Open.IsElemAbelian.sup_of_commute hX hY hXY
-
 end Rank
 
 section ThreeElements
@@ -150,14 +143,10 @@ theorem eq_one_of_mem_centralizer {A : Subgroup G} (e : ↥A ≃* alternatingGro
   exact congrArg Subtype.val h1
 
 omit [Finite G] in
-theorem isElemAbelian_map_subtype {p : ℕ} {A : Subgroup G} {E : Subgroup ↥A}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map A.subtype) := CFSG.Open.IsElemAbelian.map hE _
-
-omit [Finite G] in
 theorem exists_isElemAbelian_nine_le {A : Subgroup G} (e : ↥A ≃* alternatingGroup (Fin 6)) :
     ∃ E : Subgroup G, E ≤ A ∧ IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   obtain ⟨E, hE, hcard⟩ := exists_isElemAbelian_nine e
-  refine ⟨E.map A.subtype, Subgroup.map_subtype_le E, isElemAbelian_map_subtype hE, ?_⟩
+  refine ⟨E.map A.subtype, Subgroup.map_subtype_le E, LocalAnalysis.GLTheoremA.H1017.isElemAbelian_map_subtype hE, ?_⟩
   rw [Subgroup.card_map_of_injective A.subtype_injective]
   exact hcard
 
@@ -194,7 +183,7 @@ theorem false_of_centralizing_order_three {A N : Subgroup G} (e : ↥A ≃* alte
       exact (hab.zpow_right i).eq)
     rw [h1]; exact one_mem _
   have hnorm : E₉ ≤ normalizer ((Subgroup.zpowers b : Subgroup G) : Set G) :=
-    C5.le_normalizer_of_commute hEb
+    shift_le_normalizer_of_comm hEb
   have hcard := C5.card_sup_mul_card_inf_of_le_normalizer hnorm
   rw [hinf, Subgroup.card_bot, mul_one, hE₉c, Nat.card_zpowers, hbord] at hcard
   have hle := hrank (E₉ ⊔ Subgroup.zpowers b)

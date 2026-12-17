@@ -90,7 +90,7 @@ theorem model1524Twin3Om_of_centTag
     exact hLie
   have hk := ker_eq_bot_of_psu33 η hη hcen h2 hX
   have hinj : Function.Injective η := (MonoidHom.ker_eq_bot_iff η).mp hk
-  exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Or.inl (LieModel.of_mulEquiv
     (MulEquiv.ofBijective η ⟨hinj, hη⟩).symm hX)
 
 end E3S3O

@@ -99,7 +99,7 @@ theorem steinbergLang_exists_family (hp : p.Prime)
       refine ⟨Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom ζ, ?_, ?_⟩
       · rw [orderOf_injective _ (Units.map_injective (algebraMap K _).injective) ζ, hζ]
       · refine ⟨_, ⟨HSL ζ, rfl⟩, ?_⟩
-        rw [conjSL_one, f4Three_map_HSL]
+        rw [conjSL_one, LieType.Chevalley.map_HSL]
   ·
     obtain ⟨u, hu, hρu⟩ := steinbergLang_twist_neg S hρ hE hst hw₀ hp.one_lt.le
       (by rw [hq]; exact h2) i
@@ -225,10 +225,10 @@ theorem steinbergLang_mem_bigComponentSet (hp : p.Prime) {K : Type} [Field K] [F
     induction n with
     | zero =>
       rw [pow_zero, pow_zero]
-      exact (HSL_one_eq).symm
-    | succ n ih => rw [pow_succ, ih, HSL_mul_HSL, pow_succ]
+      exact (LieType.Chevalley.HSL_one).symm
+    | succ n ih => rw [pow_succ, ih, RankThree.PartOne.HSL_mul_HSL', pow_succ]
   have hxp : x ^ p = 1 := by
-    rw [hxdef, conj_pow, ← map_pow, hHSL, hζp, HSL_one_eq, map_one, mul_one, mul_inv_cancel]
+    rw [hxdef, conj_pow, ← map_pow, hHSL, hζp, LieType.Chevalley.HSL_one, map_one, mul_one, mul_inv_cancel]
   have hx1 : x ≠ 1 := by
     intro h1
     have h2 : rootSL2 τ L γ (HSL ζ) = 1 := by

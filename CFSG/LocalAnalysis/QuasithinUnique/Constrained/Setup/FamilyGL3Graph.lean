@@ -8,7 +8,11 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
-public import CFSG.Permutation.AlternatingAutomorphism
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -95,7 +99,7 @@ theorem fixIn_map_twist {g : V ≃ₗ[ZMod 2] V}
   ext z
   constructor
   · rintro ⟨w, hw, rfl⟩ l hl
-    have hl' : g⁻¹ * l * g ∈ L := Layer.conj_inv_mem_of_mem_normalizer hg hl
+    have hl' : g⁻¹ * l * g ∈ L := Quasithin.Asc94.conj_mem_of_normalizer hg hl
     have h1 : (g⁻¹ * l * g) (w : V) = w := hw _ hl'
     show l (g (w : V)) = g (w : V)
     calc l (g (w : V)) = g ((g⁻¹ * l * g) (w : V)) := by simp [mul_apply_eq_comp]
@@ -263,7 +267,7 @@ theorem gl3GraphNormalizerExclusion : GL3GraphNormalizerExclusionProp := by
     (e.symm.trans (Layer.Actor.mapEquiv (binPsi θ) L)) hgN' hgout' hA'.1 hA'.2.2.1 hA'.2.1
     hA'.2.2.2.1 hA'.2.2.2.2
   apply Subgroup.map_injective hinj
-  rw [Layer.Actor.map_commutator_mulEquiv, key, Subgroup.map_bot]
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_commutator, key, Subgroup.map_bot]
 
 end Actor
 

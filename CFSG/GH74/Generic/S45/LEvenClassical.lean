@@ -8,6 +8,12 @@ public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.GH74.KGroups.CoverEven
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIEvenClassicalBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
 
 public section
 
@@ -20,24 +26,6 @@ open CFSG.LocalAnalysis.ComponentInitial LinearFlag CFSG.ClassicalGroups.Unitary
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 variable {S : Type} [Group S]
-
-theorem conj_inj_of_center_bot (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center S := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut S => φ x) h
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
-theorem congr_conj {M : Type} [Group M] (Φ : S ≃* M) (s : S) :
-    (MulAut.congr Φ) (MulAut.conj s) = MulAut.conj (Φ s) := by
-  refine MulEquiv.ext fun x => ?_
-  rw [MulAut.congr_apply]
-  simp only [MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem even_apply {M : Type} [Group M] (hZ : Subgroup.center S = ⊥) (Φ : S ≃* M)
     {ya : MulAut S} {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q) :
@@ -61,15 +49,12 @@ theorem even_apply {M : Type} [Group M] (hZ : Subgroup.center S = ⊥) (Φ : S �
     obtain ⟨s, rfl⟩ := eI.surjective w
     have h1 : ((eI s : ↥(inner S)) : MulAut S) = MulAut.conj s := rfl
     show (MulAut.congr Φ) ((eI s : ↥(inner S)) : MulAut S) = MulAut.conj ((eI.symm.trans Φ) (eI s))
-    rw [h1, congr_conj]
+    rw [h1, ggCongr_conj_eq]
     simp
 
 theorem center_eq_bot_of_equiv {M : Type} [Group M] (hZ : Subgroup.center S = ⊥) (Φ : S ≃* M) :
     Subgroup.center M = ⊥ := by
   rw [← Subgroup.map_center_eq Φ, hZ, Subgroup.map_bot]
-
-theorem finite_mulAut [Finite S] : Finite (MulAut S) :=
-  Finite.of_injective (fun β : MulAut S => (β : S → S)) DFunLike.coe_injective
 
 theorem orderOf_eq_two_of_qdata {ya : MulAut S} {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q) :
     orderOf ya = 2 := by
@@ -81,7 +66,7 @@ theorem linear_ge4_false [Finite S] {n e : ℕ} {K : Type} [Field K] (hn : 4 ≤
     (hK : Nat.card K = 2 ^ e) (hZ : Subgroup.center S = ⊥) (Φ : S ≃* projectiveSL n K)
     {ya : MulAut S} {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q) : False := by
   obtain ⟨L', φ, ρ, hL', h4, -, -, hinj, hρW, -⟩ := even_apply hZ Φ hQ
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   exact CFSG.LocalAnalysis.SteinbergBT.linear_fixed_false (orderOf_eq_two_of_qdata hQ) hL' hn he
     hK φ hinj hρW (center_eq_bot_of_equiv hZ Φ) h4
 
@@ -90,7 +75,7 @@ theorem unitary_ge4_false [Finite S] {e n : ℕ} {K : Type} [Field K]
     (Φ : S ≃* unitaryPSU h n) {ya : MulAut S} {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q) :
     False := by
   obtain ⟨L', φ, ρ, hL', h4, -, -, hinj, hρW, -⟩ := even_apply hZ Φ hQ
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   exact CFSG.LocalAnalysis.SteinbergBT.unitary_fixed_false h hn (orderOf_eq_two_of_qdata hQ) hL' φ
     hinj hρW h4
 
@@ -99,36 +84,16 @@ theorem sp_false [Finite S] {r e : ℕ} {K : Type} [Field K]
     (hZ : Subgroup.center S = ⊥) (Φ : S ≃* StatedProj (StatedSp r K)) {ya : MulAut S}
     {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q) : False := by
   obtain ⟨L', φ, ρ, hL', h4, h3, -, hinj, hρW, -⟩ := even_apply hZ Φ hQ
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   exact CFSG.LocalAnalysis.SteinbergBT.sp_fixed_false (orderOf_eq_two_of_qdata hQ) hL' hr he hre hK
     φ hinj hρW (center_eq_bot_of_equiv hZ Φ) h4 h3
 
-
-theorem centralizer_inner_bot (hZ : Subgroup.center S = ⊥) :
-    Subgroup.centralizer ((inner S : Subgroup (MulAut S)) : Set (MulAut S)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro φ hφ
-  rw [Subgroup.mem_centralizer_iff] at hφ
-  rw [Subgroup.mem_bot]
-  ext v
-  have h1 : MulAut.conj (φ v) = MulAut.conj v := by
-    ext w
-    have h2 := congrArg (fun ψ : MulAut S => ψ (φ.symm w)) (hφ (MulAut.conj v) ⟨v, rfl⟩)
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply] at h2
-    simpa [MulAut.conj_apply] using h2.symm
-  simpa using conj_inj_of_center_bot hZ h1
-
-theorem assembly_subnormal_of_normal {A : Type*} [Group A] {L N C : Subgroup A}
-    (hLN : CFSG.Assembly.IsSubnormal L N) (hNC : N ≤ C) (hn : (N.subgroupOf C).Normal) :
-    CFSG.Assembly.IsSubnormal L C :=
-  hLN.trans (.step hNC hn (.refl C))
 
 theorem isComponentOf_centralizer {L' : Subgroup (MulAut S)} {ya : MulAut S}
     (hL' : CFSG.Assembly.IsComponentOf L' (inner S ⊓ Subgroup.centralizer ({ya} : Set (MulAut S)))) :
     CFSG.Assembly.IsComponentOf L' (Subgroup.centralizer ({ya} : Set (MulAut S))) := by
   refine ⟨hL'.1.trans inf_le_right, ?_, hL'.2.2⟩
-  refine assembly_subnormal_of_normal hL'.2.1 inf_le_right ?_
+  refine QuasithinUnique.Id2519.assemblySubnormal_of_normal hL'.2.1 inf_le_right ?_
   rw [Subgroup.inf_subgroupOf_right]
   infer_instance
 
@@ -168,7 +133,7 @@ theorem psl3_selector [Finite S] (hSs : IsSimpleGroup S) (hSnab : ∃ a b : S, a
     (hWaltP : ∀ m : ℕ, 5 ≤ m → IsEmpty (projectiveSL 3 K ≃* alternatingGroup (Fin m))) :
     e = 2 ∧ q = 5 := by
   obtain ⟨L', φ, ρ, hL', h4, h3, hcard, hinj, hρW, ⟨eL⟩⟩ := even_apply hZ Φ hQ
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   have hLc := isComponentOf_centralizer hL'
   have hLW : L' ≤ inner S := hL'.1.trans inf_le_left
   let eI : S ≃* ↥(inner S) := MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
@@ -184,20 +149,20 @@ theorem psl3_selector [Finite S] (hSs : IsSimpleGroup S) (hSnab : ∃ a b : S, a
     have h2 : Even (2 ^ f) := Nat.even_pow.2 ⟨even_two, by omega⟩
     rw [hpq] at h2
     exact (Nat.not_even_iff_odd.2 hQ.odd) h2
-  have hLstated : StatedClassicalModel ↥Lb .PSL 2 p f := LQ.stated_of_lieModel_PSL hLie
+  have hLstated : StatedClassicalModel ↥Lb .PSL 2 p f := BProg.B2.T4.T4OutCore.stated_PSL hLie
   have hL's : IsSimpleGroup ↥L' := by
     have : IsSimpleGroup ↥Lb := hQ.simple
     exact eL.symm.isSimpleGroup
   have hL'nab : ∃ a b : ↥L', a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hQ.nonab
     exact ⟨eL a, eL b, fun h => hab (eL.injective (by rw [map_mul, map_mul, h]))⟩
-  have hcen : Subgroup.center ↥L' = ⊥ := center_eq_bot_of_simple_nonab hL's hL'nab
+  have hcen : Subgroup.center ↥L' = ⊥ := center_eq_bot_of_simple' hL's hL'nab
   let eq' : ↥L' ⧸ Subgroup.center ↥L' ≃* ↥Lb :=
     ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans eL.symm
   have hsrc : StatedClassicalModel (↥L' ⧸ Subgroup.center ↥L') .PSL 2 p f ∨
       Nonempty (↥L' ⧸ Subgroup.center ↥L' ≃* alternatingGroup (Fin 7)) ∨
       StatedClassicalModel (↥L' ⧸ Subgroup.center ↥L') .PSL 3 2 2 :=
-    Or.inl (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv eq'.symm hLstated)
+    Or.inl (Open.StatedAPI.statedClassicalModel_of_mulEquiv eq'.symm hLstated)
   obtain ⟨ρ', -, -, -, -, -, -, c, hrows⟩ :=
     CFSG.ComponentClassification.OutcomeLocal.faithful_even_higher_linear_socle_small_source_involution_selector
       hWs hWnab (centralizer_inner_bot hZ) (orderOf_eq_two_of_qdata hQ) hLW hLc hp hp2 hf hsrc hWalt
@@ -249,7 +214,7 @@ theorem psl3_outcome [Finite S] (hSs : IsSimpleGroup S)
       refine psl3_selector hSs hSnab he2 hK hZ Φ hQ ?_
       intro m hm
       have hX : StatedClassicalModel (projectiveSL 3 K) .PSL 3 2 2 :=
-        CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv Φ hstated
+        Open.StatedAPI.statedClassicalModel_of_mulEquiv Φ hstated
       exact (CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated
         (projectiveSL 3 K) hX).2.2 (Fin m) (by simpa using hm)
     · refine psl3_selector hSs hSnab he2 hK hZ Φ hQ ?_
@@ -263,7 +228,7 @@ theorem classical_outcome [Finite S]
     {ya : MulAut S} {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q) :
     q = 5 ∧ ya ∉ inner S ∧ (StatedClassicalModel S .PSL 3 2 2 ∨ StatedClassicalModel S .PSU 3 2 2 ∨
       StatedClassicalModel S .PSL 2 2 4) := by
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hSs hSnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hSs hSnab
   have hout : ya ∉ inner S := fun hin => false_of_inner_component hZ (fun u hu B =>
     no_component_of_even_classical_model (by tauto) hmodel u hu B) hQ hin
   rcases ht with rfl | rfl | rfl

@@ -20,32 +20,6 @@ theorem uSL_mul_conj_ne [CharP F 2] {e : F} (he : e ≠ 0) :
   simp at h00
   exact he h00
 
-theorem SL2_eq_one_of_commute [CharP F 2] (g : SL2 F) (hu : g * uSL 1 = uSL 1 * g)
-    (hv : g * vSL 1 = vSL 1 * g) : g = 1 := by
-  have hd := det_SL2 g
-  have e1 := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) hu
-  have e2 := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 1) hu
-  have e3 := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) hv
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, Matrix.mul_apply,
-    Fin.sum_univ_two] at e1 e2 e3
-  simp at e1 e2 e3
-  have e2' : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = (g : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-    linear_combination -e2
-  rw [e1, e3, e2', mul_zero, sub_zero] at hd
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have ha : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    have h' : ((g : Matrix (Fin 2) (Fin 2) F) 0 0 + 1) *
-        ((g : Matrix (Fin 2) (Fin 2) F) 0 0 + 1) = 0 := by
-      linear_combination hd + ((g : Matrix (Fin 2) (Fin 2) F) 0 0 + 1) * h2
-    have := mul_self_eq_zero.mp h'
-    linear_combination this - h2
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simpa using ha
-  · simpa using e3
-  · simpa using e1
-  · simpa [e2'] using ha
-
 theorem isRoot_e6Alpha
     (j : Bool) :
     IsRoot TwistTag.E6.tag (e6Alpha j) :=
@@ -158,7 +132,7 @@ theorem e6Alpha_pair_not_commute [CharP F 2]
     apply hinj₁
     rw [map_mul, map_mul, hx', ← map_inv]
     exact (hcomm A x⁻¹).eq.symm
-  have hx1 : x = 1 := SL2_eq_one_of_commute x (hcx _) (hcx _)
+  have hx1 : x = 1 := RankThree.PartOne.TCX.eq_one_of_commute_transvections x (hcx _) (hcx _)
   apply uSL_mul_conj_ne he
   have : u * s = s * u := by
     have := congrArg (fun z => s * u * z) hx1

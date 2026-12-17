@@ -7,6 +7,7 @@ public import CFSG.SignalizerFunctorTheorem.Inheritance.Basic
 import CFSG.Quasithin.Background.AutOnSylow
 import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 import CFSG.Quasithin.Background.B2FactorizationOffender
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -33,10 +34,10 @@ omit [Finite Ω] in
 private theorem gomi410b_W_le_H_bmod {S L H W : Subgroup Ω}
     (hset : IsGomi410bSetting G S L H W) : W ≤ H := by
   have hVG : gomiV G ≤ G :=
-    (B2F.omegaOneCenterOf_le_centerOf (pCoreOf 2 G)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 G)).trans
       (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le (r := 2) G))
   have hVC : gomiV G ≤ Subgroup.centralizer (gomiV G : Set Ω) :=
-    B2F.le_centralizer_self (B2F.isElemAbelian_omegaOneCenterOf (pCoreOf 2 G))
+    B2F.le_centralizer_self (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 G))
   have hVleC : gomiV G ≤ G ⊓ Subgroup.centralizer (gomiV G : Set Ω) := le_inf hVG hVC
   rw [hset.eq_sup]
   exact hset.le_gomiV.trans (hVleC.trans le_sup_right)
@@ -175,7 +176,7 @@ private theorem gomi410b_section_bmod {S L H W : Subgroup Ω} [IsMulCommutative 
     (hset : IsGomi410bSetting G S L H W) (hS : IsSylowTwoOf S G) :
     CFSG.SignalizerFunctorTheorem.IsSectionOf ↥(autOn H W) ↥G := by
   have hW : IsElemAbelian 2 W :=
-    B2F.isElemAbelian_mono hset.le_gomiV (B2F.isElemAbelian_omegaOneCenterOf (pCoreOf 2 G))
+    Fan86.Sigma3.elem_mono hset.le_gomiV (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 G))
   obtain ⟨-, φ, hφsurj, -⟩ := gomi_moduleSetting hW hset.le_normalizer_W
   refine ⟨H.subgroupOf G,
     φ.comp (Subgroup.subgroupOfEquivOfLe (gomi410b_H_le_G_bmod hset hS)).toMonoidHom, ?_⟩
@@ -190,7 +191,7 @@ theorem IsGomi410bSetting.moduleSetting {S L H W : Subgroup Ω} [IsMulCommutativ
       IsSylowIn 2 (autOn S W) (autOn H W) ∧
       CFSG.SignalizerFunctorTheorem.IsSectionOf ↥(autOn H W) ↥G := by
   have hW : IsElemAbelian 2 W :=
-    B2F.isElemAbelian_mono hset.le_gomiV (B2F.isElemAbelian_omegaOneCenterOf (pCoreOf 2 G))
+    Fan86.Sigma3.elem_mono hset.le_gomiV (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 G))
   exact ⟨fun w => Subtype.ext (hW.2 w.1 w.2), gomi410b_o2Trivial_bmod hset hW,
     gomi410b_pset_nonempty_bmod hset hS hW, gomi410b_isSylowIn_bmod hset hS,
     gomi410b_section_bmod hset hS⟩

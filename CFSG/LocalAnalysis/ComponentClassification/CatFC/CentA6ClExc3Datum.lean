@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Witness
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Datum
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -30,23 +32,12 @@ theorem a6NontrivForm_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H
     ⟨(QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).symm.trans eA⟩ ?_
   rw [← Subgroup.map_center_eq eL, hbot, Subgroup.map_bot]
 
-theorem center_eq_bot_of_mulEquiv_a6 {D : Type} [Group D]
-    (e : D ≃* alternatingGroup (Fin 6)) : center D = ⊥ := by
-  rw [eq_bot_iff]
-  intro d hd
-  have h1 : (Subgroup.centerCongr e ⟨d, hd⟩ : alternatingGroup (Fin 6)) ∈ (⊥ : Subgroup _) := by
-    rw [← a6sq_center]
-    exact (Subgroup.centerCongr e ⟨d, hd⟩).2
-  have h2 : Subgroup.centerCongr e ⟨d, hd⟩ = 1 := Subtype.ext (Subgroup.mem_bot.1 h1)
-  have h3 : (⟨d, hd⟩ : center D) = 1 := (Subgroup.centerCongr e).injective (by rw [h2, map_one])
-  exact Subgroup.mem_bot.2 (congrArg Subtype.val h3)
-
 theorem a6_false_of_nontrivForm {S : Type} [Group S] [Finite S] {σ : MulAut S}
     {D : Subgroup ↥(fixedSubgroup σ)} (hD : A6Hyp σ D)
     (hform : A6NontrivForm ↥(fixedSubgroup σ)) : False := by
   obtain ⟨hDc, hDZ⟩ := hD.component
   obtain ⟨-, ⟨eD⟩, -⟩ := hD
-  exact hform D hDc hDZ (center_eq_bot_of_mulEquiv_a6 eD)
+  exact hform D hDc hDZ (center_eq_bot_of_equiv_alt6 eD)
 
 
 section Datum
@@ -139,7 +130,7 @@ theorem a6NontrivForm_of_twistReduction
       fixedPointsIn (adjointGroup τ k) (frobTwistGL τ k p e D)⁆ ⊓ Subgroup.centralizer {x}
     with hN
   intro L hL hA6
-  have hL2 : IsPComponent 2 L := isPComponent_two_of_isComponent hL
+  have hL2 : IsPComponent 2 L := GH74.E2.isPComponent_two_of_component hL
   have hsub : (L.map N.subtype).subgroupOf N = L :=
     Subgroup.comap_map_eq_self_of_injective N.subtype_injective L
   have hL2' : IsPComponent 2 ((L.map N.subtype).subgroupOf N) := by rw [hsub]; exact hL2

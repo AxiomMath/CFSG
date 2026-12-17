@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH1Cent
 public import CFSG.RankThree.PartTwo.Sec11.Item424FromD4
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A11Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -222,7 +225,7 @@ theorem a5_facts (hK : CFSG.IsQuasisimple K)
       rw [hV, ← Subgroup.map_equiv_normalizer_eq]
       exact ⟨c5, c5_mem_normalizer_V5, rfl⟩
   ·
-    refine le_antisymm ((CFSG.RankThree.PartTwo.Sec4.aschbacherSolvableCore_le_center hK).trans
+    refine le_antisymm ((Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hK).trans
       hZO) ?_
     exact (solvable_prime_complement_core_characterization (H := K) Nat.prime_three).2.2.2.2.2.2
       2 Nat.prime_two (by norm_num)
@@ -276,13 +279,6 @@ theorem mem_normalizer_inf_centralizer {L : Subgroup G} {d n : G}
     have := conj_mem_centralizer_of h2 hxd
     have e : n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x := by group
     rwa [e] at this
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_commute {d n : G} (h : n * d = d * n) :
-    n ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
-  Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (SetLike.mem_coe.mp hx)
-    exact ((Commute.zpow_left (show Commute d n from h.symm) k)).eq)
 
 theorem a5_facts_map {M : Subgroup G} {K : Subgroup M} (hK : IsComponent K)
     (e5 : ↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5)) :
@@ -345,9 +341,9 @@ theorem maximal_sup_zpowers (hEF : partTwoE G = partTwoF G) {L K' U : Subgroup G
   have hd1 : d ≠ 1 := by
     rintro rfl
     exact hdC (Subgroup.one_mem _)
-  have hEa := CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers ha3
-  have hEd := CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hd3
-  have hEk := CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hk3
+  have hEa := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ha3
+  have hEd := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hd3
+  have hEk := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hk3
   have hcad : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers d, x * y = y * x := by
     intro x hx y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -388,9 +384,9 @@ theorem maximal_sup_zpowers (hEF : partTwoE G = partTwoF G) {L K' U : Subgroup G
     exact hZ x (Subgroup.zpowers_le.mpr hkK hxk)
       (fun y hy => (Subgroup.mem_centralizer_iff.mp (hadC hxad) y hy).symm) (hEk.2 x hxk)
   have hcard9 : Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers d) = 9 := by
-    rw [Ronan148R.card_sup_of_commute_of_inf hcad hinf1, hca, hcd]
+    rw [card_sup_of_commute_of_inf hcad hinf1, hca, hcd]
   have hcard : Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers k) = 27 := by
-    rw [Ronan148R.card_sup_of_commute_of_inf hcadk hinf2, hcard9, hck]
+    rw [card_sup_of_commute_of_inf hcadk hinf2, hcard9, hck]
   have hEU : Subgroup.zpowers a ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers k ≤
       Subgroup.normalizer (U : Set G) := by
     refine sup_le ?_ (Subgroup.zpowers_le.mpr hkU)
@@ -439,7 +435,7 @@ theorem cent_a5_structure (hEF : partTwoE G = partTwoF G) {A L : Subgroup G} (hA
     intro x hx
     have hxd : x * d = d * x := hAc x hx d hdA
     have hxM : x ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer {d} : Subgroup G) : Set G) :=
-      mem_normalizer_inf_centralizer (hAN hx) (mem_normalizer_zpowers_of_commute hxd)
+      mem_normalizer_inf_centralizer (hAN hx) (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hxd)
     set ψ := (L ⊓ Subgroup.centralizer {d}).normalizerMonoidHom ⟨x, hxM⟩ with hψ
     have hψa : ∀ m : ↥(L ⊓ Subgroup.centralizer {d}), ((ψ m : ↥(L ⊓ Subgroup.centralizer {d})) : G) = x * m * x⁻¹ := fun _ => rfl
     have hK₁ : IsComponent (K.map ψ.toMonoidHom) :=
@@ -477,7 +473,7 @@ theorem cent_a5_structure (hEF : partTwoE G = partTwoF G) {A L : Subgroup G} (hA
       have hEw' : CFSG.Assembly.IsElemAbelian 3
           (Subgroup.zpowers a ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers k ⊔ Subgroup.zpowers w) :=
         CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup hEel
-          (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hw3) (fun y hy z hz => by
+          (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hw3) (fun y hy z hz => by
             obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
             exact ((Commute.zpow_right (show Commute y w from
               (Subgroup.mem_centralizer_singleton_iff.mp (hEw hy))) j)).eq)
@@ -591,7 +587,7 @@ theorem cent_a5_structure (hEF : partTwoE G = partTwoF G) {A L : Subgroup G} (hA
   obtain ⟨-, hE0card, hE0max⟩ := hmax k₀ hk₀K hk₀1 hk₀3 U₀ hU₀K hU₀1 (hU2.map _) hk₀U₀
   have hAE : CFSG.Assembly.IsElemAbelian 3 (A ⊔ Subgroup.zpowers k₀) :=
     CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup hA.1
-      (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hk₀3) (fun y hy z hz => by
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hk₀3) (fun y hy z hz => by
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
         exact ((Commute.zpow_right (show Commute y k₀ from hAk₀ y hy) j)).eq)
   have hE0le : Subgroup.zpowers a ⊔ Subgroup.zpowers d ⊔ Subgroup.zpowers k₀ ≤
@@ -725,7 +721,7 @@ theorem inf_thetaQuotCentralizer_of_structure {A L K' : Subgroup G} {d a k₀ : 
         interval_cases i <;> norm_num at hgt
       calc 9 = 3 ^ 2 := by norm_num
         _ ≤ 3 ^ i := Nat.pow_le_pow_right (by norm_num) hi2
-    have hsup := Ronan148R.card_sup_of_commute_of_inf hcBd hBd
+    have hsup := card_sup_of_commute_of_inf hcBd hBd
     rw [Nat.card_zpowers, orderOf_eq_prime (hA3 d hdA) hd1] at hsup
     have hle : B ⊔ Subgroup.zpowers d ≤ A := sup_le inf_le_left (Subgroup.zpowers_le.mpr hdA)
     have hAeq : B ⊔ Subgroup.zpowers d = A :=
@@ -875,12 +871,12 @@ theorem false_of_cent_a5
   have hLC : L ≤ C := le_sup_left
   have hAC : A ≤ C := le_sup_right
   have hCN : C ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hAN
-  have hC4 : SectionFourHyp C := Sec4.sectionFourHyp_subgroup hG C
+  have hC4 : SectionFourHyp C := Census.sectionFourHyp_subgroup hG C
   set A' := A.subgroupOf C with hA'def
   have hA'27 : Nat.card A' = 27 := by
     rw [hA'def, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv, hA.2]
   have hAmax' : Maximal (fun B : Subgroup C => CFSG.Assembly.IsElemAbelian 3 B) A' :=
-    Sec11.maximal_subgroupOf_of_le hAmax hA.1 hAC
+    Sec13.RonanStep131b.maximal_subgroupOf_of_le hAmax hA.1 hAC
   have hEF' : partTwoE C = partTwoF C := Sec11.partTwoE_eq_partTwoF_subgroup hEF C
   set L' := L.subgroupOf C with hL'def
   have hL' : L' ∈ thetaComponents 3 C :=
@@ -903,7 +899,7 @@ theorem false_of_cent_a5
   have hθ : ∀ w : C, w ∈ (aschbacherSolvableCore 3 L').map L'.subtype ↔
       (w : G) ∈ inSubgroup (aschbacherSolvableCore 3) L := by
     intro w
-    have e1 := Sec11.inSubgroup_theta_map_subtype_sub L'
+    have e1 := Sec21.inSubgroup_theta_map_subtype L'
     rw [hLmap] at e1
     rw [e1]
     constructor

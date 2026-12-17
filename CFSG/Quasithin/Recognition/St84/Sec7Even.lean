@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Recognition.SzR1MNUNorm
 public import CFSG.GroupTheory.ElemAbelianClosure
 
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6LeafGen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -593,7 +594,7 @@ theorem card_Q_inf_of_four (hc : CharTwoStab (V := V) (G := G)) (hs : IsSingular
       rw [show (4 : ℕ) * 16 = 64 by norm_num]
       exact h
     exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 16) h'
-  have hsecond := CFSG.Quasithin.SzR1.MNU.Norm.relIndex_sup_eq_of_le_normalizer
+  have hsecond := relIndex_sup_of_le_normalizer_ctl
     (D := X.Q 1) (T := X.Q 0) hnorm
   rw [hsup] at hsecond
   have hrel1 : (X.Q 1).relIndex (X.Q 0) = 4 := by

@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.B3S3KSound
 import CFSG.Sporadic.Schreier.ONPermArr
 public import CFSG.RankThree.Native.ONSevenArrays
 public import Certificates.Data.Kernel.ONSevenR
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -16,23 +18,13 @@ open CFSG.Monster.B.Co2 (allLt_iff)
 
 section
 
-theorem bIf_true {c a b : Bool} (hc : c = true) (h : Bool.rec (motive := fun _ => Bool) b a c = true) :
-    a = true := by
-  subst hc
-  exact h
-
-theorem bIf_false {c a b : Bool} (hc : c = false)
-    (h : Bool.rec (motive := fun _ => Bool) b a c = true) : b = true := by
-  subst hc
-  exact h
-
 variable {n w : Nat} (hw : szOK n w = true)
 include hw
 
 theorem perm_pts {ng N : Nat} {G T E S : Nat → Nat} (hp : ∀ k < ng, permB n w (G k) = true)
     (hk : bfsK n w ng G N T E S = true) : ∀ i < N, permB n w (T i) = true :=
-  (bfsK_points (fun y => permB n w y = true) (permB_id hw)
-    (fun _ hy k hk' => permB_pcomp hw (hp k hk') hy) hk).2.2.1
+  (bfsK_points (fun y => permB n w y = true) (KC.Wit3.permB_one hw)
+    (fun _ hy k hk' => KC.Wit3.permB_mul hw (hp k hk') hy) hk).2.2.1
 
 omit hw in
 theorem ppow_succ (X e : Nat) : ppow n w (mask w) (pidn n w) X (e + 1) =
@@ -95,10 +87,10 @@ theorem qcheck_of {R : Array Nat} {ts lt : Array (Array Nat)} {c : ArrCert} {T P
       change CFSG.KC.LQT.P.anyN 57 _ = true at h
       rw [anyNP_eq] at h
       rw [Bool.false_or, ← h]
-      apply any_range_congr
+      apply CertificateChecks.KernelS63.P4237.any_congr'
       intro j hj
       rw [anyNP_eq]
-      apply any_range_congr
+      apply CertificateChecks.KernelS63.P4237.any_congr'
       intro e he
       rw [hpw j hj e (by omega), eqA_unpack' hw (hTp k hk) (hpp j hj e (by omega))]
       rfl
@@ -111,7 +103,7 @@ theorem qcheck_of {R : Array Nat} {ts lt : Array (Array Nat)} {c : ArrCert} {T P
       simp
     · have hb : Nat.beq j j' = false :=
         Bool.eq_false_iff.2 fun e => ejj (Nat.eq_of_beq_eq_true e)
-      have h' := bIf_false hb h
+      have h' := bif_f hb h
       rw [beq_eq_false_iff_ne.2 ejj, Bool.false_or, allLt_iff]
       intro e he
       have h2 := allN_spec h' e he
@@ -169,7 +161,7 @@ theorem fcheck_of {R tx : Array Nat} {ts fs tf : Array (Array Nat)} {cC cF : Arr
     rw [htf.1] at hl
     rw [hts.2 k hk, htf.2 l hl, conj_unpack' hw (hGp k hk) (hFp l hl),
       any_eqA_unpack' hw hNF hTF hTFp
-        (permB_pcomp hw (hGp k hk) (permB_pcomp hw (hFp l hl) (permB_pinvS hw (hGp k hk))))]
+        (KC.Wit3.permB_mul hw (hGp k hk) (KC.Wit3.permB_mul hw (hFp l hl) (KC.Wit3.permB_inv hw (hGp k hk))))]
     exact allN_spec (allN_spec h2 k hk) l hl
   · rw [hx, any_eqA_unpack' hw hNF hTF hTFp hX]
     exact h3
@@ -186,23 +178,23 @@ theorem fcheck_of {R tx : Array Nat} {ts fs tf : Array (Array Nat)} {cC cF : Arr
         unfold commA at this
         rwa [hTC k hk, htf.2 l hl, comp_unpack' hw (hTCp k hk) (hFp l hl),
           comp_unpack' hw (hFp l hl) (hTCp k hk),
-          eqA_unpack' hw (permB_pcomp hw (hTCp k hk) (hFp l hl))
-            (permB_pcomp hw (hFp l hl) (hTCp k hk))] at this
+          eqA_unpack' hw (KC.Wit3.permB_mul hw (hTCp k hk) (hFp l hl))
+            (KC.Wit3.permB_mul hw (hFp l hl) (hTCp k hk))] at this
       · intro hall l hl
         unfold commA
         rw [hTC k hk, htf.2 l hl, comp_unpack' hw (hTCp k hk) (hFp l hl),
           comp_unpack' hw (hFp l hl) (hTCp k hk),
-          eqA_unpack' hw (permB_pcomp hw (hTCp k hk) (hFp l hl))
-            (permB_pcomp hw (hFp l hl) (hTCp k hk))]
+          eqA_unpack' hw (KC.Wit3.permB_mul hw (hTCp k hk) (hFp l hl))
+            (KC.Wit3.permB_mul hw (hFp l hl) (hTCp k hk))]
         exact allN_spec hall l hl
     rw [hc]
     cases hb : allN nfg (fun l => Nat.beq (pcomp n w (mask w) (TC k) (FG l))
         (pcomp n w (mask w) (FG l) (TC k)))
     · rfl
-    · have h := bIf_true hb h
+    · have h := Raw.bIf_of_true hb h
       rw [anyNP_eq] at h
       rw [Bool.not_true, Bool.false_or, ← h]
-      apply any_range_congr
+      apply CertificateChecks.KernelS63.P4237.any_congr'
       intro e he
       rw [hx, powArr_pows hw hpx (by omega), hTC k hk,
         eqA_unpack' hw (hTCp k hk) (permB_pows hw hpx (by omega))]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmcFusion
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -126,7 +127,7 @@ theorem gmc_comm_szA₁_of_inner {x : G} (hxS₂ : x ∈ swapS₂ P U T) (hx2 : 
   set K := L ⊓ centralizer ({w} : Set G) with hKdef
   have hxx : x * x = 1 := by rw [← sq]; exact hx2
   have hk2 : k * k = 1 := by
-    have hZ := center_eq_bot_of_simple_nonabelian hs hnab
+    have hZ := sd_center_eq_bot_of_simple hs hnab
     have hmem : (⟨k * k, mul_mem hk hk⟩ : K) ∈ center K := by
       rw [mem_center_iff]
       intro y
@@ -199,7 +200,7 @@ theorem u3C1GmcCentInput_of_inner (hI : U3C1GmcInnerInput) :
   have hL := hW.level
   obtain ⟨c₁, hc₁T, hc₁⟩ := hL.norm_exists_conj hS hW.mu hW.w_mem hW.w_sq hW.w_not_mem
     hW.w_cent hW.isPGroup hW.le (mem_swapS₂.mp hg).2 (mem_swapS₂.mp hg).1 hgS
-  have hc₁SU : c₁ ∈ U ⊔ T := mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T))
+  have hc₁SU : c₁ ∈ U ⊔ T := Subgroup.mem_sup_left (hL.U₁_le (hW.T₁_le_U₁ hc₁T))
   have hc₁S : c₁ ∈ swapS₂ P U T := hW.le_S₂ hc₁SU
   have hx'eq : c₁ * (g * t * g⁻¹) * c₁⁻¹ = (c₁ * g) * t * (c₁ * g)⁻¹ := by group
   have hx'S₂ : (c₁ * g) * t * (c₁ * g)⁻¹ ∈ swapS₂ P U T := by

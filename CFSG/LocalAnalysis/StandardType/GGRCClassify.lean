@@ -3,15 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResKnownGroup
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomial
 public import CFSG.LocalAnalysis.StandardType.GGRCLinWeyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nK8_zmod_three_pm1 : ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = -1 := by
-  decide
 
 private theorem l05nK8_prime_eq_three_or_five_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     p = 3 ∨ 5 ≤ p := by
@@ -50,7 +49,7 @@ theorem ggRC_classify (hKG : GGReflClassLargeInput') {p : ℕ} [Fact p.Prime] (h
           (∀ i, c i = 1 ∨ c i = -1) ∧ ∀ i, a (b i) = c i • b (σ i) := by
         intro a ha
         obtain ⟨σ, c, hcne, hbc⟩ := hmon0 a ha
-        exact ⟨σ, c, fun i => l05nK8_zmod_three_pm1 (c i) (hcne i), hbc⟩
+        exact ⟨σ, c, fun i => omm_sign_eq (c i) (hcne i), hbc⟩
       exact Or.inl (ggRC_linWeyl_of_monomial_pm1 hp2 (by omega) b A hirr hgen hmon)
     · obtain ⟨b', hmon'⟩ := hpm1 hp5 b hmon0
       exact Or.inl (ggRC_linWeyl_of_monomial_pm1 hp2 (by omega) b' A hirr hgen hmon')

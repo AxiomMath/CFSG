@@ -311,7 +311,7 @@ include C in
 theorem comm_ae6P_conj (g : Y) {q p : Y} (hq : q ∈ ae6P Ω[R] (g * t * g⁻¹))
     (hp : p ∈ ae6P Ω[R] (g * t * g⁻¹)) :
     q * p * q⁻¹ = p ∨ q * p * q⁻¹ = p * (g * t * g⁻¹) := by
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   rw [← A6Hx.ae6P_conj hinv g t] at hq hp
   have hq' : g⁻¹ * q * g ∈ ae6P Ω[R] t := mem_conjSub_iff.mp hq
   have hp' : g⁻¹ * p * g ∈ ae6P Ω[R] t := mem_conjSub_iff.mp hp
@@ -328,7 +328,7 @@ include C in
 theorem exists_move_ae6P_conj (g : Y) {e : Y} (he : e ∈ ae6P Ω[R] (g * t * g⁻¹)) (h1 : e ≠ 1)
     (hc : e ≠ g * t * g⁻¹) :
     ∃ j ∈ ae6P Ω[R] (g * t * g⁻¹), j * e * j⁻¹ = e * (g * t * g⁻¹) := by
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have he0 := he
   rw [← A6Hx.ae6P_conj hinv g t] at he0
   have he' : g⁻¹ * e * g ∈ ae6P Ω[R] t := mem_conjSub_iff.mp he0

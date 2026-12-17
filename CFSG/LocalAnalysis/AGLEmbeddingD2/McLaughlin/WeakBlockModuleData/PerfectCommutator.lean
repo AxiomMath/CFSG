@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_of_le_normalizer {L V : Subgroup G}
-    (hLV : L ≤ Subgroup.normalizer (V : Set G)) : ⁅V, L⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv l hl
-  have h1 : l * v⁻¹ * l⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hLV hl) v⁻¹).mp (V.inv_mem hv)
-  have : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [this]
-  exact V.mul_mem hv h1
 
 theorem conj_mem_commutator {L X : Subgroup G} (hLX : L ≤ Subgroup.normalizer (X : Set G))
     {y : G} (hy : y ∈ ⁅X, L⁆) {ℓ : G} (hℓ : ℓ ∈ L) : ℓ * y * ℓ⁻¹ ∈ ⁅X, L⁆ := by
@@ -45,16 +38,6 @@ theorem conj_mem_commutator {L X : Subgroup G} (hLX : L ≤ Subgroup.normalizer 
   rw [← hmap]
   exact Subgroup.mem_map.mpr ⟨y, hy, by simp [MulAut.conj_apply]⟩
 
-theorem le_normalizer_of_forall_conj_mem {L Z : Subgroup G}
-    (h : ∀ ℓ ∈ L, ∀ y ∈ Z, ℓ * y * ℓ⁻¹ ∈ Z) : L ≤ Subgroup.normalizer (Z : Set G) := by
-  intro ℓ hℓ
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h ℓ hℓ x, fun hx => ?_⟩
-  have := h ℓ⁻¹ (L.inv_mem hℓ) _ hx
-  have e : ℓ⁻¹ * (ℓ * x * ℓ⁻¹) * ℓ⁻¹⁻¹ = x := by group
-  rwa [e] at this
-
 theorem commutator_le_commutator_commutator_of_perfect {L V : Subgroup G} (hL : ⁅L, L⁆ = L)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) :
     ⁅V, L⁆ ≤ ⁅⁅V, L⁆, L⁆ := by
@@ -62,10 +45,10 @@ theorem commutator_le_commutator_commutator_of_perfect {L V : Subgroup G} (hL : 
   set Y : Subgroup G := ⁅X, L⁆ with hYdef
   have hXV : X ≤ V := commutator_le_of_le_normalizer hLV
   have hLX : L ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_forall_conj_mem fun ℓ hℓ y hy => conj_mem_commutator (X := V) hLV hy hℓ
+    le_normalizer_of_forall_conj fun ℓ hℓ y hy => conj_mem_commutator (X := V) hLV hy hℓ
   have hYX : Y ≤ X := commutator_le_of_le_normalizer hLX
   have hLY : L ≤ Subgroup.normalizer (Y : Set G) :=
-    le_normalizer_of_forall_conj_mem fun ℓ hℓ y hy => conj_mem_commutator (X := X) hLX hy hℓ
+    le_normalizer_of_forall_conj fun ℓ hℓ y hy => conj_mem_commutator (X := X) hLX hy hℓ
   have hYconj : ∀ ℓ ∈ L, ∀ y ∈ Y, ℓ * y * ℓ⁻¹ ∈ Y := fun ℓ hℓ y hy =>
     (Subgroup.mem_normalizer_iff.mp (hLY hℓ) y).mp hy
   let Λ : Subgroup G :=

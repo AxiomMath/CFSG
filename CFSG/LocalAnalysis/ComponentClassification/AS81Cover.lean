@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicOddCoreB
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Transport
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -18,11 +20,6 @@ open scoped Pointwise
 section OddQuotient
 
 variable {A : Type} [Group A] [Finite A] {N : Subgroup A} [N.Normal]
-
-omit [N.Normal] in
-theorem inf_eq_bot_of_isPGroup {P : Subgroup A} (hP : IsPGroup 2 P)
-    (hN : Odd (Nat.card N)) : P ⊓ N = ⊥ :=
-  AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ N hP.to_inf_left hN inf_le_right
 
 theorem mk'_injOn {P : Subgroup A} (hP : IsPGroup 2 P) (hN : Odd (Nat.card N)) {x y : A}
     (hx : x ∈ P) (hy : y ∈ P) (h : QuotientGroup.mk' N x = QuotientGroup.mk' N y) : x = y := by
@@ -73,7 +70,7 @@ theorem oddCore_le_center (hA : commutator A = ⊤) (hs : IsSimpleGroup (A ⧸ c
     standardComponentOddCore A ≤ center A := by
   set N := standardComponentOddCore A
   set f := QuotientGroup.mk' (center A)
-  have hodd : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hodd : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   have hnormal : (N.map f).Normal :=
     (RankTwoSporadic.standardComponentOddCore_normal).map f (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map f) with hbot | htop
@@ -109,7 +106,7 @@ theorem exists_l34Cover (hA : commutator A = ⊤) (hL : TypeL34 (A ⧸ center A)
     rw [h1, QuotientGroup.ker_map, comap_id]
   refine ⟨⟨K, by rw [hK]; norm_num, e'.toMonoidHom.comp m, e'.surjective.comp hm, hker, ?_⟩⟩
   rw [hker]
-  refine isElementaryAbelian_of_sq_eq_one ?_
+  refine LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one ?_
   rintro _ ⟨z, hz, rfl⟩
   obtain ⟨y, hy, hy2, w, hw, hwo, rfl⟩ := exists_two_mul_odd z
   have hyZ : y ∈ center A := (zpowers_le.mpr hz) hy
@@ -176,7 +173,7 @@ theorem exists_sylow_le_centralizer (c : L34Cover A) {a : A} (ha : a ^ 2 = 1) (h
     ∃ T : Sylow 2 A, a ∈ (T : Subgroup A) ∧ (T : Subgroup A) ≤ centralizer ({a} : Set A) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := standardComponentOddCore A
-  have hN : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hN : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   set p := QuotientGroup.mk' N
   obtain ⟨-, -, -, -, -, -, -, hlevi⟩ := field_four_central_two_cover_parabolic_normalizers
     c.card_k c.π c.surj c.ker_le_center c.elem
@@ -207,7 +204,7 @@ theorem card_ker_eq (c : L34Cover A) (T : Sylow 2 A) :
     Nat.card c.π.ker = Nat.card ↥((T : Subgroup A) ⊓ Subgroup.center A) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := standardComponentOddCore A
-  have hN : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hN : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   suffices heq : (center A).map (QuotientGroup.mk' N) =
       ((T : Subgroup A) ⊓ center A).map (QuotientGroup.mk' N) by
     rw [c.ker_eq, heq, card_map_mk'_of_le T.isPGroup hN inf_le_left]
@@ -225,7 +222,7 @@ theorem card_ker_eq (c : L34Cover A) (T : Sylow 2 A) :
       have := normal_of_le_center (zpowers_le.mpr hyZ)
       exact le_normalizer_of_normal
     have hsup := (T.maximal_isPGroup.eq_of_ge (T.isPGroup.to_sup_of_normal_right' hy2 hTN) le_sup_left).symm
-    exact hsup ▸ mem_sup_right (mem_zpowers y)
+    exact hsup ▸ Subgroup.mem_sup_right (mem_zpowers y)
   refine ⟨y, ⟨hyT, hyZ⟩, ?_⟩
   rw [map_mul, QuotientGroup.mk'_apply N w, (QuotientGroup.eq_one_iff w).mpr hwN, mul_one]
 
@@ -238,7 +235,7 @@ theorem sylow_structure (c : L34Cover A) (T : Sylow 2 A) :
         ⁅(T : Subgroup A), (T : Subgroup A)⁆ = centerIn (T : Subgroup A)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := standardComponentOddCore A
-  have hN : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hN : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   set p := QuotientGroup.mk' N
   set S : Sylow 2 (A ⧸ N) := T.mapSurjective (QuotientGroup.mk'_surjective N)
   have hS : (S : Subgroup (A ⧸ N)) = (T : Subgroup A).map p := Sylow.coe_mapSurjective _ _
@@ -307,7 +304,7 @@ theorem sylow_structure (c : L34Cover A) (T : Sylow 2 A) :
     obtain ⟨t₁, ht₁, rfl⟩ : y₁ ∈ (H 1).map p := (hHmap 1).symm ▸ hy₁
     have hy' : p (t₀ * t₁) = p t := by rw [map_mul]; exact hy
     rw [← mk'_injOn T.isPGroup hN (T.mul_mem (hHT 0 ht₀) (hHT 1 ht₁)) ht hy']
-    exact mul_mem (mem_sup_left ht₀) (mem_sup_right ht₁)
+    exact mul_mem (Subgroup.mem_sup_left ht₀) (Subgroup.mem_sup_right ht₁)
   have hZmap : (centerIn (T : Subgroup A)).map p = (center S).map (S : Subgroup _).subtype := by
     apply le_antisymm
     · rintro _ ⟨t, ⟨htT, htC⟩, rfl⟩

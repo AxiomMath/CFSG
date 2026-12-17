@@ -74,3 +74,15 @@ theorem pow_two_eq_one_V (h : Tim79a.ParrottHyp z) (v : V z) : v ^ 2 = 1 := by
   simpa [pow_two, map_mul] using hmap
 
 end CFSG.RankThree.GF2n.Parrott.QuotientV
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem mul_self_V (h : Tim79a.ParrottHyp z) (v : QuotientV.V z) : v * v = 1 := by
+  rw [← pow_two, QuotientV.pow_two_eq_one_V h v]
+
+end CFSG.RankThree.GF2n.Parrott

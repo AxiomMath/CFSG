@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTwo
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,12 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-
-private theorem s1614e3_inv_eq_self {T : Type*} [CommGroup T] (hT : ∀ t : T, t ^ 2 = 1)
-    (t : T) : t⁻¹ = t := by
-  have h := hT t
-  rw [pow_two, mul_eq_one_iff_eq_inv] at h
-  exact h.symm
 
 private def s1614e3_norm {T : Type*} [CommGroup T] (a : MulAut T) : T →* T where
   toFun t := t * a t * a (a t)
@@ -91,20 +88,14 @@ private theorem s1614e3_psi_ker_le {T : Type*} [CommGroup T] (hT : ∀ t : T, t 
   rw [MonoidHom.mem_ker, s1614e3_psi_apply] at hx
   have hx' : s1614e3_norm a x = x := by
     have h : s1614e3_norm a x = x⁻¹ := eq_inv_of_mul_eq_one_right hx
-    rw [h, s1614e3_inv_eq_self hT x]
+    rw [h, inv_eq_self_of hT x]
   rw [← hx']
   exact s1614e3_norm_mem_fixV ha x
-
-private theorem s1614e3_kpow_apply_of_fixed {T : Type*} [CommGroup T] {k : MulAut T} {x : T}
-    (hx : k x = x) (n : ℕ) : (k ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hx, ih]
 
 private theorem s1614e3_e_apply_fixed {T : Type*} [CommGroup T] {κ k : MulAut T} {i j : ℕ}
     {x : T} (hx : k x = x) : (κ ^ i * k ^ j) x = (κ ^ i) x := by
   show (κ ^ i) ((k ^ j) x) = (κ ^ i) x
-  rw [s1614e3_kpow_apply_of_fixed hx j]
+  rw [pow_apply_of_fix hx j]
 
 private theorem s1614e3_t_apply_k {T : Type*} [CommGroup T] {k t : MulAut T} (hk : k ^ 3 = 1)
     (htk : t * k * t⁻¹ = k⁻¹) (x : T) : t (k x) = k (k (t x)) := by

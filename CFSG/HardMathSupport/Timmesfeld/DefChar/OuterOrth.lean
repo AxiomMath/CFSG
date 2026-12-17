@@ -17,11 +17,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.RankThree.PartOne.AUTSL.SpTwoAut
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelModel
@@ -44,6 +41,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

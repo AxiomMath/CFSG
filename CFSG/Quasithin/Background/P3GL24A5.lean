@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -50,10 +52,6 @@ namespace G11
 namespace G118
 
 open Equiv
-
-theorem gl24_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem gl24_eq_alt_of_card_sixty (H : Subgroup (Perm (Fin 5))) (h : Nat.card H = 60) :
     H = alternatingGroup (Fin 5) := by
@@ -90,7 +88,7 @@ theorem gl24_eq_alt_of_card_sixty (H : Subgroup (Perm (Fin 5))) (h : Nat.card H 
       have : (⟨x, hx⟩ : alternatingGroup (Fin 5)) ∈ H.subgroupOf (alternatingGroup (Fin 5)) := by
         rw [htop]; trivial
       exact this
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h, gl24_card_alt5])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h, card_alternatingGroup_fin_five])).symm
 
 theorem gl24_eq_alt_of_orders (P : Subgroup (Perm (Fin 5))) (hPA : P ≤ alternatingGroup (Fin 5))
     (x y z : Perm (Fin 5)) (hx : x ∈ P) (hy : y ∈ P) (hz : z ∈ P)
@@ -106,7 +104,7 @@ theorem gl24_eq_alt_of_orders (P : Subgroup (Perm (Fin 5))) (hPA : P ≤ alterna
   have h3 := hdiv y hy 3 hy3 hy1
   have h5 := hdiv z hz 5 hz5 hz1
   have hd : Nat.card P ∣ 60 := by
-    rw [← gl24_card_alt5]
+    rw [← card_alternatingGroup_fin_five]
     exact Subgroup.card_dvd_of_le hPA
   have hle : Nat.card P ≤ 60 := Nat.le_of_dvd (by norm_num) hd
   have hpos : 0 < Nat.card P := Nat.card_pos
@@ -118,7 +116,7 @@ theorem gl24_eq_alt_of_orders (P : Subgroup (Perm (Fin 5))) (hPA : P ≤ alterna
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPA).toEquiv
     have hidx : (P.subgroupOf (alternatingGroup (Fin 5))).index = 2 := by
       have := (P.subgroupOf (alternatingGroup (Fin 5))).card_mul_index
-      rw [hQ, gl24_card_alt5] at this
+      rw [hQ, card_alternatingGroup_fin_five] at this
       omega
     have : (P.subgroupOf (alternatingGroup (Fin 5))).Normal := ⟨fun x hx g => by
       simp [Subgroup.mul_mem_iff_of_index_two hidx, hx]⟩
@@ -127,27 +125,27 @@ theorem gl24_eq_alt_of_orders (P : Subgroup (Perm (Fin 5))) (hPA : P ≤ alterna
       with h | h
     · rw [h] at hQ
       simp at hQ
-    · rw [h, Subgroup.card_top, gl24_card_alt5] at hQ
+    · rw [h, Subgroup.card_top, card_alternatingGroup_fin_five] at hQ
       omega
-  · exact Subgroup.eq_of_le_of_card_ge hPA (by rw [gl24_card_alt5]; omega)
+  · exact Subgroup.eq_of_le_of_card_ge hPA (by rw [card_alternatingGroup_fin_five]; omega)
 
 theorem gl24_perm_three_of_normalizes (P : Subgroup (Perm (Fin 5)))
     (hPA : P ≤ alternatingGroup (Fin 5)) (a u : Perm (Fin 5)) (haP : a ∈ P) (huP : u ∈ P)
     (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) (hu2 : u * u = 1) (hu1 : u ≠ 1)
     (hN : ∀ g ∈ P, g * a * g⁻¹ = a ∨ g * a * g⁻¹ = a⁻¹) : Nonempty (↥P ≃* Perm (Fin 3)) := by
   have hsign : ∀ p ∈ P, Perm.sign p = 1 := fun p hp => Perm.mem_alternatingGroup.1 (hPA hp)
-  have hsupp : ∀ g ∈ P, ∀ x, x ∈ a.support ↔ g x ∈ a.support := by
+  have hsupp : ∀ g ∈ P, ∀ x, x ∈ a.supportFinset ↔ g x ∈ a.supportFinset := by
     intro g hg x
     have hb := hN g⁻¹ (P.inv_mem hg)
     rw [inv_inv] at hb
     have key : ((g⁻¹ * a * g) x = x ↔ a (g x) = g x) := by
       simp only [Perm.mul_apply]
       rw [Perm.inv_eq_iff_eq]
-    rw [Perm.mem_support, Perm.mem_support, ← not_iff_not, not_not, not_not, ← key]
+    rw [Perm.mem_supportFinset_iff, Perm.mem_supportFinset_iff, ← not_iff_not, not_not, not_not, ← key]
     rcases hb with hb | hb
     · rw [hb]
     · rw [hb, Perm.inv_eq_iff_eq, eq_comm]
-  let φ : P →* Perm {x // x ∈ a.support} :=
+  let φ : P →* Perm {x // x ∈ a.supportFinset} :=
     { toFun := fun g => (g : Perm (Fin 5)).subtypePerm (fun x => (hsupp g g.2 x).symm)
       map_one' := by
         ext x
@@ -162,9 +160,9 @@ theorem gl24_perm_three_of_normalizes (P : Subgroup (Perm (Fin 5)))
     refine gl24_fix_three a ha3 ha1 g (hsign g g.2) ?_
     intro x hx
     have := congrArg
-      (fun f : Perm {x // x ∈ a.support} => (f ⟨x, Perm.mem_support.2 hx⟩ : Fin 5)) hg
+      (fun f : Perm {x // x ∈ a.supportFinset} => (f ⟨x, Perm.mem_supportFinset_iff.2 hx⟩ : Fin 5)) hg
     simpa [φ] using this
-  have hcard : Nat.card (Perm {x // x ∈ a.support}) = 6 := by
+  have hcard : Nat.card (Perm {x // x ∈ a.supportFinset}) = 6 := by
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe,
       gl24_card_support_three a ha3 ha1]
     decide
@@ -193,7 +191,7 @@ theorem gl24_perm_three_of_normalizes (P : Subgroup (Perm (Fin 5)))
   have hsurj : Function.Surjective φ := by
     have : φ.range = ⊤ := Subgroup.eq_top_of_card_eq _ (hR.trans hcard.symm)
     exact MonoidHom.range_eq_top.1 this
-  have e3 : {x // x ∈ a.support} ≃ Fin 3 := Fintype.equivFinOfCardEq
+  have e3 : {x // x ∈ a.supportFinset} ≃ Fin 3 := Fintype.equivFinOfCardEq
     (by rw [Fintype.card_coe, gl24_card_support_three a ha3 ha1])
   exact ⟨(MulEquiv.ofBijective φ ⟨hinj, hsurj⟩).trans e3.permCongrHom⟩
 

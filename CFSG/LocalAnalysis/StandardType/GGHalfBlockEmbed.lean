@@ -42,7 +42,7 @@ private theorem slUpperBlockHom_omegaBlock {n : ℕ} (k : Fin n) :
     slUpperBlockHom (n + 1) F2 (omegaBlock n k) = omegaBlock (n + 1) k.castSucc := by
   simp only [omegaBlock, map_mul, slUpperBlockHom_weylRep, slUpperBlockHom_transvection]
 
-private theorem coe_omegaBlock_eq (n : ℕ) (k : Fin n) :
+public theorem coe_omegaBlock_eq (n : ℕ) (k : Fin n) :
     ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
         Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
       signedPerm (Equiv.swap k.castSucc k.succ) (1 : Fin (n + 1) → F2) +

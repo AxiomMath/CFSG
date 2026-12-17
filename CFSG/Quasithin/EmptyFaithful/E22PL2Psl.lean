@@ -9,6 +9,8 @@ public import CFSG.Dihedral.PerfectDihedralFourgroupAction
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSelf
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -17,21 +19,6 @@ namespace CFSG.Quasithin.E22L2
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E1 CFSG.Quasithin.A1b CFSG.GorensteinWalter
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [Finite K]
-
-theorem e22pl2psl_eight_dvd {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 = 7) :
-    8 ∣ q * ((q ^ 2 - 1) / 2) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = 2 * m + 1 := ⟨q / 2, by omega⟩
-  have e : ((2 * m + 1) ^ 2 - 1) / 2 = 2 * (m * (m + 1)) := by
-    have : (2 * m + 1) ^ 2 - 1 = 2 * (2 * (m * (m + 1))) := by
-      have h : (2 * m + 1) ^ 2 = 2 * (2 * (m * (m + 1))) + 1 := by ring
-      omega
-    rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
-  rw [e]
-  have h4 : 4 ∣ m * (m + 1) := by
-    rcases hq with h | h
-    · exact Dvd.dvd.mul_right (by omega : 4 ∣ m) _
-    · exact Dvd.dvd.mul_left (by omega : 4 ∣ m + 1) _
-  exact Dvd.dvd.mul_left (by obtain ⟨c, hc⟩ := h4; exact ⟨c, by rw [hc]; ring⟩) _
 
 omit [Field K] [Finite K] in
 theorem e22pl2psl_isOddPrimePower (hp17 : 17 ≤ p) (hK : Nat.card K = p) :
@@ -50,7 +37,7 @@ theorem e22pl2psl_eight_dvd_card_q (hodd : IsOddPrimePower (Nat.card K))
       have : (2 * k + 1) ^ 2 = 2 * (2 * k * (k + 1)) + 1 := by ring
       omega⟩
   rw [Nat.mul_div_assoc _ h2]
-  exact e22pl2psl_eight_dvd hq8
+  exact eight_dvd_card_psl_two hq8
 
 theorem e22pl2psl_sylow_dihedral_q (hodd : IsOddPrimePower (Nat.card K))
     (hq8 : Nat.card K % 8 = 1 ∨ Nat.card K % 8 = 7) {T : Subgroup (PSL2 K)}
@@ -92,11 +79,11 @@ theorem e22pl2psl_centralizer_isSolvable (hodd : IsOddPrimePower (Nat.card K))
   rcases (by omega : p ^ f % 4 = 1 ∨ p ^ f % 4 = 3) with h | h
   · obtain ⟨-, ⟨e⟩⟩ := h1 h
     have : NeZero ((p ^ f - 1) / 2) := ⟨by omega⟩
-    have := CFSG.Walter.isSolvable_dihedralGroup' ((p ^ f - 1) / 2)
+    have := isSolvable_dihedralGroup ((p ^ f - 1) / 2)
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   · obtain ⟨-, ⟨e⟩⟩ := h3' h
     have : NeZero ((p ^ f + 1) / 2) := ⟨by omega⟩
-    have := CFSG.Walter.isSolvable_dihedralGroup' ((p ^ f + 1) / 2)
+    have := isSolvable_dihedralGroup ((p ^ f + 1) / 2)
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 theorem inEFor_psl2_of_coatom

@@ -59,7 +59,7 @@ theorem chain_of_pattern3 {N : ℕ} (hN : 6 ≤ N) (hMFZ : Gaps.FundNoncentral 3
         (mem_centralizingMembers_of_commutes (hjΩ i hlong) c.hz.mem (hjK i).symm) (hjt i hi)
         (hjK i)
     · exact c.commutes_partner_of_perfect3 hMFZ hsingle D hD hβ ht
-        (le_antisymm (commutator_self_le _) (hjperf i hlong)) (hjt i hi)
+        (le_antisymm (Subgroup.commutator_le_self _) (hjperf i hlong)) (hjt i hi)
   let U : Fin (N - 1) → Subgroup G := fun k =>
     if h0 : k.val = 0 then K else if h1 : k.val = 1 then β else j ⟨k.val - 2, by omega⟩
   have hU0 : U (twIdx0 hn3) = K := by simp [U, twIdx0]

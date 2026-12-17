@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Field2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves2
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Classify
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,12 +18,12 @@ theorem ivk93_psp_four2_fst {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.car
     {x : StatedProj (StatedSp 2 F)} {q₁ q₂ : ℕ} {L₁ L₂ : Subgroup (StatedProj (StatedSp 2 F))}
     (h : Ivk93Cfg2 x q₁ q₂ L₁ L₂) : Nonempty (SL(2, F) ≃* ↥L₁) ∧ 5 ≤ Nat.card F := by
   classical
-  have h2 := CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨g, hg⟩ := CatFactsSp4.exists_conj_of_orderOf_eq_two hodd h.ord
   set φ : StatedProj (StatedSp 2 F) ≃* StatedProj (StatedSp 2 F) := MulAut.conj g⁻¹ with hφ
   have hφx : φ x = g⁻¹ * x * g := by simp [hφ]
   have hC : (centralizer ({x} : Set _)).map φ.toMonoidHom = centralizer ({g⁻¹ * x * g} : Set _) :=
-    by rw [map_centralizer_singleton_equiv', hφx]
+    by rw [map_centralizer_singleton_eq, hφx]
   have hK1 : IsPComponent 2 ((L₁.map φ.toMonoidHom).subgroupOf (centralizer {g⁻¹ * x * g})) := by
     rw [← hC]
     exact (isPComponent_subgroupOf_map_iff' φ h.le₁).mp h.comp₁.2

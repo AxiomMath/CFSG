@@ -29,9 +29,9 @@ theorem conj_eq_of_fixed [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInp
   have hUX : conjSubgroup g T₁ ≤ T₁ ⊔ conjSubgroup a T₁ :=
     conjSubgroup_le_of_le_of_mem le_sup_left hg
   have hUp : IsPGroup 2 (conjSubgroup g T₁) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup h.sec.cfg.wc₁.1 g)
+    Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup h.sec.cfg.wc₁.1 g)
   have hNp : IsPGroup 2 (cfgM T₁ (conjSubgroup a T₁)) :=
-    isPGroup_two_of_isElemAbelian hS2.cfg.isElemAbelian_cfgM
+    Quasithin.G92.isPGroup_two_of_elem hS2.cfg.isElemAbelian_cfgM
   have hV : IsPGroup 2 ↥(conjSubgroup g T₁ ⊔ cfgM T₁ (conjSubgroup a T₁)) :=
     hUp.to_sup_of_normal_right' hNp (hUX.trans hS2.cfg.le_normalizer_cfgM)
   have haU : conjSubgroup a (conjSubgroup g T₁) = conjSubgroup g T₁ := by
@@ -49,13 +49,13 @@ theorem conj_eq_of_fixed [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInp
   have hWeq : W = conjSubgroup g (normIn T₁ T) := by
     calc W = conjSubgroup g T₁ ⊓ conjSubgroup g (cfgM T₁ (conjSubgroup a T₁)) := by
           rw [hWdef, hNg]
-      _ = conjSubgroup g (T₁ ⊓ cfgM T₁ (conjSubgroup a T₁)) := (conjSubgroup_inf g _ _).symm
+      _ = conjSubgroup g (T₁ ⊓ cfgM T₁ (conjSubgroup a T₁)) := (RankThree.GF2n.conjSubgroup_inf g _ _).symm
       _ = conjSubgroup g (normIn T₁ (conjSubgroup a T₁)) := by rw [hS2.cfg.inf_cfgM]
       _ = conjSubgroup g (normIn T₁ T) := by rw [h.normIn_conj_eq h214 hInv]
   have hWcard : Nat.card W = Nat.card (normIn T T₁) := by
-    rw [hWeq, card_conjSubgroup]
+    rw [hWeq, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact h.sec.card_normIn_swap
-  have hWab : IsElemAbelian 2 W := isElemAbelian_of_le
+  have hWab : IsElemAbelian 2 W := Quasithin.S153D.isElemAbelian_mono_152
     (isElemAbelian_conjSubgroup h.sec.cfg.wc₁.1 g) inf_le_left
   have hWa : ∀ w ∈ W, a * w * a⁻¹ ∈ W := by
     intro w hw
@@ -120,8 +120,8 @@ theorem false_of_inputs [Finite G] [IsSimpleGroup G] (h214 : Lemma214)
   have hti : t⁻¹ = t := elemAbelian_inv h.sec.cfg.wc.1 htT
   have hκT₁ : conjSubgroup (t⁻¹ * a) T₁ = T₁ := by
     have hV₀ : IsPGroup 2 ↥(T₁ ⊔ cfgM T₁ (conjSubgroup a T₁)) :=
-      (isPGroup_two_of_isElemAbelian h.sec.cfg.wc₁.1).to_sup_of_normal_right'
-        (isPGroup_two_of_isElemAbelian hS2.cfg.isElemAbelian_cfgM)
+      (Quasithin.G92.isPGroup_two_of_elem h.sec.cfg.wc₁.1).to_sup_of_normal_right'
+        (Quasithin.G92.isPGroup_two_of_elem hS2.cfg.isElemAbelian_cfgM)
         (le_sup_left.trans hS2.cfg.le_normalizer_cfgM)
     refine eq_of_conj_le_pGroup h.sec.cfg.wc₁ hV₀ le_sup_left ?_
     refine conjSubgroup_le_of_forall_mem fun v hv => ?_

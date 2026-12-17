@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.Hall82K.Linear
 public import Certificates.Data.Kernel.Hall82K.Bridge
 public import Certificates.Data.Kernel.Hall82K.C5
 public import CFSG.CGT.Hall82.DModelFacts
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -11,18 +15,11 @@ namespace CFSG.KC.Hall82K
 
 open CFSG.ComponentClassification.AS81.Hexa
 
-theorem nbeq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
 theorem bor_eq_true {a b : Bool} : bor a b = true ↔ a = true ∨ b = true := by
   cases a <;> simp [bor]
 
 theorem band_eq_true {a b : Bool} : band a b = true ↔ a = true ∧ b = true := by
   cases a <;> simp [band]
-
-theorem bnot_eq_true {a : Bool} : Bool.rec (motive := fun _ => Bool) true false a = true ↔
-    a = false := by
-  cases a <;> simp
 
 theorem beqB_eq_true {a b : Bool} : beqB a b = true ↔ (a = true ↔ b = true) := by
   cases a <;> cases b <;> simp [beqB]
@@ -42,7 +39,7 @@ theorem memL_iff {z : ℕ} {L : List ℕ} : memL z L = true ↔ z ∈ L := by
   | nil => simp [memL]
   | cons h t ih =>
     change bor (Nat.beq z h) (memL z t) = true ↔ _
-    rw [bor_eq_true, ih, nbeq_iff, List.mem_cons]
+    rw [bor_eq_true, ih, beq_eq_true, List.mem_cons]
 
 theorem allN_iff {p : ℕ → Bool} {n : ℕ} : allN p n = true ↔ ∀ k < n, p k = true := by
   induction n with
@@ -138,7 +135,7 @@ theorem forBitsK_sound (hidx : idxBridgeK = true) {p : ℕ → Bool} {n m : ℕ}
   | zero =>
     intro x _ hb
     change Nat.beq m 0 = true at h
-    rw [nbeq_iff] at h
+    rw [beq_eq_true] at h
     subst h
     rw [bitN_eq_one_iff, Nat.zero_testBit] at hb
     exact absurd hb (by simp)
@@ -146,7 +143,7 @@ theorem forBitsK_sound (hidx : idxBridgeK = true) {p : ℕ → Bool} {n m : ℕ}
     intro x hx hb
     change bor (Nat.beq m 0) (band (p (idxB (lowB m))) (forBitsK p n (Nat.sub m (lowB m)))) =
       true at h
-    rw [bor_eq_true, band_eq_true, nbeq_iff] at h
+    rw [bor_eq_true, band_eq_true, beq_eq_true] at h
     rw [bitN_eq_one_iff] at hb
     rcases h with h0 | ⟨hp, hrest⟩
     · subst h0
@@ -167,7 +164,7 @@ theorem forBitsK_sound (hidx : idxBridgeK = true) {p : ℕ → Bool} {n m : ℕ}
       rcases hb with hb | hb
       · exact ih (lt_of_le_of_lt hle hm) hrest x hx (bitN_eq_one_iff.2 hb)
       · subst hb
-        have hi := nbeq_iff.1 (allN_iff.1 hidx j hx)
+        have hi := beq_eq_true.1 (allN_iff.1 hidx j hx)
         change idxB (1 <<< j) = j at hi
         rw [Nat.one_shiftLeft] at hi
         rwa [hi] at hp
@@ -178,20 +175,13 @@ theorem fld_lt64 (c s : ℕ) : fld c s < 64 :=
 theorem ite_lt64 (b : Bool) {a : ℕ} (ha : a < 64) : (if b = true then a else 0) < 64 := by
   cases b <;> simp [ha]
 
-theorem xor_lt64 {a b : ℕ} (ha : a < 64) (hb : b < 64) : a ^^^ b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
-
 theorem apL_lt (c v : ℕ) : apL c v < 64 := by
   unfold apL
   simp only [bitN_mul]
   have hx : ∀ a b : ℕ, Nat.xor a b = a ^^^ b := fun _ _ => rfl
   simp only [hx]
-  refine xor_lt64 (xor_lt64 (xor_lt64 ?_ ?_) (xor_lt64 ?_ ?_)) (xor_lt64 ?_ ?_) <;>
+  refine Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 (Certificates.Kernel.RouteCK.xor_lt64 ?_ ?_) (Certificates.Kernel.RouteCK.xor_lt64 ?_ ?_)) (Certificates.Kernel.RouteCK.xor_lt64 ?_ ?_) <;>
     exact ite_lt64 _ (fld_lt64 _ _)
-
-theorem ite_xor_bool (p q : Bool) (a : ℕ) :
-    (if (p ^^ q) = true then a else 0) = (if p = true then a else 0) ^^^ (if q = true then a else 0) := by
-  cases p <;> cases q <;> simp
 
 theorem apL_xor (c a b : ℕ) : apL c (a ^^^ b) = apL c a ^^^ apL c b := by
   unfold apL
@@ -272,8 +262,8 @@ theorem codeL_inj {f g : Fin 64 → Fin 64} (hf : ∀ v w, f (xorF v w) = xorF (
 theorem codeArrK_spec {c : ℕ} {a : Array ℕ} (h : codeArrK c a = true) :
     a.size = 64 ∧ ∀ v < 64, a.getD v 0 = apL c v := by
   unfold codeArrK at h
-  rw [band_eq_true, nbeq_iff, allN_iff] at h
-  exact ⟨h.1, fun v hv => nbeq_iff.1 (h.2 v hv)⟩
+  rw [band_eq_true, beq_eq_true, allN_iff] at h
+  exact ⟨h.1, fun v hv => beq_eq_true.1 (h.2 v hv)⟩
 
 theorem codeArrK_getElem {c : ℕ} {a : Array ℕ} (h : codeArrK c a = true) {v : ℕ} (hv : v < 64) :
     a[v]! = apL c v := by

@@ -1,8 +1,12 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2Five
-public import Certificates.Certificate13611
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+import CFSG.Certificates.Kernel.Co2Five.LitStructures
+import Certificates.Kernel.Co2Five.Rank
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2FiveRankInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -13,24 +17,10 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Co2Cert CFSG.RankThree.Native CFSG.Blue
 
 open scoped Matrix
 
-theorem foldl_dot22_zmod (x y : ℕ) (m : ℕ) (init : Bool) :
-    (if (List.range m).foldl (fun acc j => acc ^^ (x.testBit j && y.testBit j)) init = true
-        then (1 : ZMod 2) else 0) =
-      (if init = true then 1 else 0) +
-        ∑ j ∈ Finset.range m,
-          (if (x.testBit j && y.testBit j) = true then (1 : ZMod 2) else 0) := by
-  induction m with
-  | zero => cases init <;> simp
-  | succ m ih =>
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      Finset.sum_range_succ, ← add_assoc, ← ih]
-    generalize (List.range m).foldl (fun acc j => acc ^^ (x.testBit j && y.testBit j)) init = b
-    cases b <;> cases x.testBit m <;> cases y.testBit m <;> decide
-
 theorem toVecD_dotProduct22 (x y : ℕ) :
     toVecD 22 x ⬝ᵥ toVecD 22 y = if dot22 x y = true then 1 else 0 := by
   unfold dot22
-  rw [foldl_dot22_zmod]
+  rw [foldl_dot_zmod]
   simp only [Bool.false_eq_true, ↓reduceIte, zero_add]
   rw [dotProduct, ← Fin.sum_univ_eq_sum_range
       (fun j => if (x.testBit j && y.testBit j) = true then (1 : ZMod 2) else 0) 22]
@@ -105,6 +95,7 @@ theorem co2PermEquiv_co2LineElt (j : Fin 31) :
     (co2PermEquiv (co2LineElt j) : Equiv.Perm (Fin 2300)) = co2FiveLine j := by
   rw [co2LineElt, MulEquiv.apply_symm_apply]
 
+set_option maxRecDepth 100000 in
 theorem sub_one_mulVec_co2Vec (j : Fin 31) (i : Fin 2300) :
     ((co2LineElt j).val.val - 1) *ᵥ co2Vec i = toVecD 22 (co2LineDiff j i) := by
   rw [Matrix.sub_mulVec, Matrix.one_mulVec, ← co2Vec_permEquiv, co2PermEquiv_co2LineElt]
@@ -163,7 +154,7 @@ theorem le_rank_of_check (j : Fin 31) {idx dual : List ℕ}
 
 theorem le_rank_co2LineElt :
     20 ≤ ((co2LineElt 0).val.val - 1).rank ∧ 16 ≤ ((co2LineElt 1).val.val - 1).rank := by
-  have h : co2RankCheck () = true := Certificates.certificate13611
+  have h : co2RankCheck () = true := CertificateChecks.KernelCo2Five.rank_ok
   unfold co2RankCheck at h
   rw [Bool.and_eq_true] at h
   exact ⟨le_rank_of_check 0 h.1, le_rank_of_check 1 h.2⟩
@@ -173,19 +164,10 @@ end Lines
 section Five
 
 
-theorem orderOf_co2FiveLine (j : Fin 31) : orderOf (co2FiveLine j) = 5 := by
-  obtain ⟨-, ⟨hlines, -⟩, -⟩ := R3E_Co2_full_five_centralizer_structures
-  have h : Subgroup.zpowers (co2FiveLine j) ∈
-      {H : Subgroup (Equiv.Perm (Fin 2300)) | H ≤ co2FiveQ ∧ Nat.card H = 5} := by
-    rw [hlines]
-    exact ⟨j, rfl⟩
-  rw [← Nat.card_zpowers]
-  exact h.2
-
 theorem orderOf_co2LineElt (j : Fin 31) : orderOf (co2LineElt j) = 5 := by
   have e : orderOf (co2LineElt j) = orderOf (⟨co2FiveLine j, co2FiveLine_mem j⟩ : ↥co2P) :=
     @MulEquiv.orderOf_eq ↥co2P _ NativeSporadic.Co2 Units.instMonoid co2PermEquiv.symm _
-  rw [e, Subgroup.orderOf_mk, orderOf_co2FiveLine]
+  rw [e, Subgroup.orderOf_mk, CFSG.RankThree.Native.orderOf_co2FiveLine]
 
 theorem exists_conj_pow_co2LineElt {σ : NativeSporadic.Co2} (hσ : orderOf σ = 5) :
     ∃ (r : Fin 2) (a : ℕ) (g : NativeSporadic.Co2), ¬ 5 ∣ a ∧
@@ -196,8 +178,8 @@ theorem exists_conj_pow_co2LineElt {σ : NativeSporadic.Co2} (hσ : orderOf σ =
   set s : ↥co2P := co2PermEquiv σ with hs
   have hso : orderOf (s : Equiv.Perm (Fin 2300)) = 5 := by
     rw [Subgroup.orderOf_coe, hs, MulEquiv.orderOf_eq, hσ]
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full hQP
-    (by rw [hQcard, factorization_card_co2P_five]; norm_num) s.2 hso
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP
+    (by rw [hQcard, Co2FiveLit.factorization_card_co2P_five]; norm_num) s.2 hso
   set t := g⁻¹ * (s : Equiv.Perm (Fin 2300)) * g with htdef
   have hto : orderOf t = 5 := by
     have := (MulAut.conj g⁻¹ : Equiv.Perm (Fin 2300) ≃* Equiv.Perm (Fin 2300)).orderOf_eq
@@ -218,7 +200,7 @@ theorem exists_conj_pow_co2LineElt {σ : NativeSporadic.Co2} (hσ : orderOf σ =
   obtain ⟨k, hk⟩ : ∃ k : ℕ, co2FiveLine j ^ k = t := by
     have := (mem_powers_iff_mem_zpowers (y := t) (x := co2FiveLine j)).2 htx
     exact this
-  have hj5 : orderOf (co2FiveLine j) = 5 := orderOf_co2FiveLine j
+  have hj5 : orderOf (co2FiveLine j) = 5 := CFSG.RankThree.Native.orderOf_co2FiveLine j
   have hk5 : ¬ 5 ∣ k := by
     intro hdvd
     obtain ⟨m, rfl⟩ := hdvd
@@ -266,7 +248,7 @@ theorem exists_conj_pow_x0_of_central {π : ↥co2P} (hπ : orderOf π = 5) {S1 
     R3E_Co2_full_five_centralizer_structures
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hAP : co2FiveA ≤ co2P := hAC.trans (hC0.le.trans inf_le_right)
-  have hfac : (Nat.card ↥co2P).factorization 5 = 3 := factorization_card_co2P_five
+  have hfac : (Nat.card ↥co2P).factorization 5 = 3 := Co2FiveLit.factorization_card_co2P_five
   have hS1le : Nat.card S1 ≤ 5 ^ 3 :=
     card_le_of_isPGroup_of_dvd Nat.prime_five hS1p (n := Nat.card ↥co2P) (e := 3)
       (by rw [card_co2P]; norm_num) (Subgroup.card_subgroup_dvd_card _)
@@ -324,7 +306,7 @@ theorem exists_conj_pow_x0_of_central {π : ↥co2P} (hπ : orderOf π = 5) {S1 
   have hzp : Subgroup.zpowers (co2FiveLine 0) =
       Subgroup.centralizer (co2FiveA : Set (Equiv.Perm (Fin 2300))) ⊓ co2FiveC0 :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hx0C)
-      (by rw [hcentcard, Nat.card_zpowers, orderOf_co2FiveLine])
+      (by rw [hcentcard, Nat.card_zpowers, CFSG.RankThree.Native.orderOf_co2FiveLine])
   have hux : (u : Equiv.Perm (Fin 2300)) ∈ Subgroup.zpowers (co2FiveLine 0) := by
     rw [hzp]
     exact ⟨hucent, huC0⟩
@@ -338,7 +320,7 @@ theorem exists_conj_pow_x0_of_central {π : ↥co2P} (hπ : orderOf π = 5) {S1 
   have hk5 : ¬ 5 ∣ k := by
     intro hdvd
     obtain ⟨m, rfl⟩ := hdvd
-    rw [pow_mul, ← orderOf_co2FiveLine 0, pow_orderOf_eq_one, one_pow] at hk
+    rw [pow_mul, ← CFSG.RankThree.Native.orderOf_co2FiveLine 0, pow_orderOf_eq_one, one_pow] at hk
     have hu1 : u = 1 := Subtype.ext hk.symm
     rw [hu1, orderOf_one] at huo
     omega

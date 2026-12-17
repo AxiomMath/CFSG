@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN4
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN6a
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -10,30 +11,6 @@ namespace CFSG.Quasithin.H13.L829N
 open Module
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-private theorem fix_of_finrank_one6 {L : Submodule (ZMod 2) W} (hL : Module.finrank (ZMod 2) L = 1)
-    {s : W ≃ₗ[ZMod 2] W} (hs : ∀ w ∈ L, s w ∈ L) : ∀ w ∈ L, s w = w := by
-  obtain ⟨v, hvL, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := L) (by
-    intro h
-    subst h
-    simp at hL)
-  have hspan : ∀ w ∈ L, ∃ c : ZMod 2, c • v = w := by
-    intro w hw
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hvL⟩ : L)
-      (fun h => hv0 (congrArg Subtype.val h))).mp hL ⟨w, hw⟩
-    exact ⟨c, congrArg Subtype.val hc⟩
-  have key : ∀ d : ZMod 2, d ≠ 0 → d = 1 := by decide
-  have hsv : s v = v := by
-    obtain ⟨d, hd⟩ := hspan (s v) (hs v hvL)
-    have hd0 : d ≠ 0 := by
-      rintro rfl
-      rw [zero_smul] at hd
-      exact hv0 (s.map_eq_zero_iff.mp hd.symm)
-    rw [key d hd0, one_smul] at hd
-    exact hd.symm
-  intro w hw
-  obtain ⟨c, rfl⟩ := hspan w hw
-  rw [map_smul, hsv]
 
 private def ScL6 (P1 P2 : Submodule (ZMod 2) W) (a : Module.End (ZMod 2) W) : Prop :=
   ∃ c : ZMod 2, (∀ x ∈ P1, a x = c • x) ∧ (∀ y ∈ P2, a y = c • y)
@@ -265,9 +242,9 @@ private theorem twist_iso6 {Sg Gg Tg Vg : Subgroup (W ≃ₗ[ZMod 2] W)}
   have hfin := finrank_twist6 A t hc X
   rcases h.hb.irr (toF2L6 A X) hXle hXne hXinv (minimal_X6 A hA X) with h1 | ⟨h4, _⟩
   · have hfixX : ∀ s ∈ Sg, ∀ w ∈ toF2L6 A X, s w = w :=
-      fun s hs => fix_of_finrank_one6 h1 (hXinv s hs)
+      fun s hs => fix_of_finrank_one h1 (hXinv s hs)
     have hfixY : ∀ s ∈ Sg, ∀ w ∈ toF2L6 A (twA6 A t hc X), s w = w :=
-      fun s hs => fix_of_finrank_one6 (hfin.trans h1) (hYinv s hs)
+      fun s hs => fix_of_finrank_one (hfin.trans h1) (hYinv s hs)
     have hsc : ∀ a ∈ A, ScL6 (toF2L6 A (twA6 A t hc X)) (toF2L6 A X) a := by
       intro a ha
       rw [hA] at ha

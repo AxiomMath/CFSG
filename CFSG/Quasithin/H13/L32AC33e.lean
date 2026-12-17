@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32AC47g
 public import CFSG.Quasithin.H13.L32A770k
 public import CFSG.Quasithin.H13.L32AC33b
 public import CFSG.Quasithin.H13.L32AC33c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,7 +36,7 @@ theorem comm_mem_pCoreOf_l1 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     r * y * r⁻¹ * y⁻¹ ∈ pCoreOf 2 (l1 T L V) := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨x, hxL, -, hfpf⟩ := exists_l1_fpf S.hyp hMod h1222 h1332 h1334
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
@@ -65,7 +66,7 @@ theorem mk_mem_T_of_coprime (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     rw [map_pow, pow_orderOf_eq_one]
   generalize orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥H) l) = m at hcop h1
   have hm : (l : G) ^ m ∈ pCoreOf 2 H := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at h1
     simpa using h1
   have hmL : (l : G) ^ m ∈ pCoreOf 2 (l1 T L V) :=
@@ -120,8 +121,8 @@ theorem mem_normalizer_szB1 {K : Subgroup G} {g : ↥H ⧸ CFSG.pCore 2 ↥H}
     (hgS : g ∈ Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)))
     (hgK : g ∈ Subgroup.normalizer (modO2Image H K : Set (↥H ⧸ CFSG.pCore 2 ↥H))) :
     g ∈ Subgroup.normalizer (szB1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-  refine mem_normalizer_of_conj_mem_fin fun b hb => ⟨?_, ?_⟩
-  · refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun b hb => ⟨?_, ?_⟩
+  · refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have h1 : g⁻¹ * s * g ∈ szS1 T H K := by
       have := (Subgroup.mem_normalizer_iff.mp (inv_mem hgS) s).mp hs
       simpa using this
@@ -134,7 +135,7 @@ theorem mem_normalizer_szB1 {K : Subgroup G} {g : ↥H ⧸ CFSG.pCore 2 ↥H}
 theorem mem_normalizer_map_conj {Y : Type} [Group Y] [Finite Y] {A : Subgroup Y} {c g : Y}
     (h : c⁻¹ * g * c ∈ Subgroup.normalizer (A : Set Y)) :
     g ∈ Subgroup.normalizer ((A.map (MulAut.conj c : Y →* Y) : Subgroup Y) : Set Y) := by
-  refine mem_normalizer_of_conj_mem_fin fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
   refine Subgroup.mem_map.mpr ⟨(c⁻¹ * g * c) * a' * (c⁻¹ * g * c)⁻¹,
     (Subgroup.mem_normalizer_iff.mp h a').mp ha', ?_⟩
@@ -194,7 +195,7 @@ theorem mk_l1_mem_normalizer_szS1 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
               (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, hyH⟩)⁻¹) := by group
       rw [e']
       exact mul_mem hs.2 h1
-  refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   have h1 := key s⁻¹ (inv_mem hs)
   have e : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, hyH⟩ * s *
       (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨y, hyH⟩)⁻¹ =

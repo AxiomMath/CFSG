@@ -7,8 +7,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Cover
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Ly
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG
@@ -22,25 +20,18 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTISymplect
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.StronglyEmbedded
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Walter.Bender1970.S3.Setup
-public import CFSG.Walter.J1
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -54,6 +45,17 @@ public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8052
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Ly.FaithSpec
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Walter.J1.Local
+public import Certificates.Certificate9310
 
 public section
 
@@ -108,7 +110,7 @@ theorem eq_or_eq_of_isPComponent {M K K₂ : Subgroup X} {a : X} (ha : orderOf a
   have hK₃M : K₃ ≤ M := conjugate_le_of_mem hK₂M haM
   have hK₃c : IsPComponent 2 (K₃.subgroupOf M) := isPComponent_conjugate_subgroupOf haM hK₂c
   have hcc : ∀ H : Subgroup X, conjugate (conjugate H a) a = H := fun H => by
-    rw [conjugate_conjugate, haa, conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one']
   have h3 : K₃ ≠ K := fun h => h2 (by rw [← hcc K₂, ← hK₃def, h])
   have h4 : K₃ ≠ K' := fun h => h1 (by rw [← hcc K₂, ← hK₃def, h, hK'def, hcc])
   have hcomm : ∀ {A B : Subgroup X}, A ≤ M → IsPComponent 2 (A.subgroupOf M) → B ≤ M →
@@ -131,14 +133,14 @@ theorem eq_or_eq_of_isPComponent {M K K₂ : Subgroup X} {a : X} (ha : orderOf a
   have haP : ∀ x ∈ P, a * x * a⁻¹ ∈ P := by
     have hle : P ≤ P.comap (MulAut.conj a).toMonoidHom := by
       refine sup_le (sup_le (fun x hx => ?_) (fun x hx => ?_)) (fun x hx => ?_)
-      · refine mem_sup_left (mem_sup_right ?_)
+      · refine Subgroup.mem_sup_left (Subgroup.mem_sup_right ?_)
         show a * x * a⁻¹ ∈ conjugate K₂ a
-        rw [mem_conjugate_iff, hai, show a * (a * x * a) * a = (a * a) * x * (a * a) by group,
+        rw [SolAltLit.mem_conjugate_iff_conj, hai, show a * (a * x * a) * a = (a * a) * x * (a * a) by group,
           haa, one_mul, mul_one]
         exact hx
-      · refine mem_sup_left (mem_sup_left ?_)
-        exact mem_conjugate_iff.mp hx
-      · exact mem_sup_right ((mem_normalizer_iff.mp (GrS4.self_le_normalizer_oddIn M haM) x).mp hx)
+      · refine Subgroup.mem_sup_left (Subgroup.mem_sup_left ?_)
+        exact SolAltLit.mem_conjugate_iff_conj.mp hx
+      · exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (GrS4.self_le_normalizer_oddIn M haM) x).mp hx)
     exact fun x hx => hle hx
   have haNP : a ∈ normalizer (P : Set X) := by
     rw [mem_normalizer_iff]
@@ -148,7 +150,7 @@ theorem eq_or_eq_of_isPComponent {M K K₂ : Subgroup X} {a : X} (ha : orderOf a
     rwa [hai, show a * (a * x * a) * a = (a * a) * x * (a * a) by group, haa, one_mul,
       mul_one] at h5
   have hPeven : Even (Nat.card P) := by
-    have h5 := GrS4.not_odd_card_of_isPComponent hK₂M hK₂c
+    have h5 := HeDB.not_odd_card hK₂M hK₂c
     rw [Nat.not_odd_iff_even] at h5
     exact (even_iff_two_dvd.mp h5).trans (card_dvd_of_le (le_sup_left.trans le_sup_left)) |>
       even_iff_two_dvd.mpr
@@ -165,13 +167,6 @@ theorem eq_or_eq_of_isPComponent {M K K₂ : Subgroup X} {a : X} (ha : orderOf a
     rwa [commutatorElement_def, inv_inv, inv_inv] at h5
 
 omit [Finite X] in
-theorem mem_normalizer_iff_conjugate_eq {K : Subgroup X} {x : X} :
-    x ∈ normalizer (K : Set X) ↔ conjugate K x = K :=
-  ⟨conjugate_eq_of_mem_normalizer, fun h => by
-    have h1 : x⁻¹ ∈ normalizer (K : Set X) := Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-    simpa using inv_mem h1⟩
-
-omit [Finite X] in
 theorem conj_not_mem_normalizer {M K : Subgroup X} {a : X} (ha : orderOf a = 2)
     (hKM : K ≤ M) (hKc : IsPComponent 2 (K.subgroupOf M)) (hKa : conjugate K a ≠ K)
     (honly : ∀ K₂ : Subgroup X, K₂ ≤ M → IsPComponent 2 (K₂.subgroupOf M) →
@@ -182,15 +177,15 @@ theorem conj_not_mem_normalizer {M K : Subgroup X} {a : X} (ha : orderOf a = 2)
   have hK₂M : conjugate K m⁻¹ ≤ M := conjugate_le_of_mem hKM (inv_mem hm)
   have hK₂c := isPComponent_conjugate_subgroupOf (inv_mem hm) hKc
   have haN : a ∈ normalizer ((conjugate K m⁻¹ : Subgroup X) : Set X) := by
-    rw [mem_normalizer_iff_conjugate_eq, conjugate_conjugate,
-      show m⁻¹ * a = (m⁻¹ * a * m) * m⁻¹ by group, ← conjugate_conjugate,
-      conjugate_eq_of_mem_normalizer h]
+    rw [GH74.GLS.Stage2.Final.Thm6.SL2Bound.bar_mem_normalizer_iff_conjugate_eq, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      show m⁻¹ * a = (m⁻¹ * a * m) * m⁻¹ by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer h]
   rcases honly _ hK₂M hK₂c with h1 | h1
   · rw [h1] at haN
-    exact hKa (conjugate_eq_of_mem_normalizer haN)
+    exact hKa (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer haN)
   · rw [h1] at haN
-    have h2 := conjugate_eq_of_mem_normalizer haN
-    rw [conjugate_conjugate, haa, conjugate_one] at h2
+    have h2 := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer haN
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one'] at h2
     exact hKa h2.symm
 
 omit [Finite X] in
@@ -204,12 +199,12 @@ theorem relIndex_inf_normalizer {M K T : Subgroup X} {a : X} (ha : orderOf a = 2
   refine ⟨a, haT, fun b hb => ?_⟩
   have hb2 := honly _ (conjugate_le_of_mem hKM (hTM hb)) (isPComponent_conjugate_subgroupOf
     (hTM hb) hKc)
-  have hba : conjugate K (b * a) = conjugate (conjugate K b) a := (conjugate_conjugate K b a).symm
-  simp only [mem_inf, hb, mul_mem hb haT, true_and, mem_normalizer_iff_conjugate_eq, hba]
+  have hba : conjugate K (b * a) = conjugate (conjugate K b) a := (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul K b a).symm
+  simp only [mem_inf, hb, mul_mem hb haT, true_and, GH74.GLS.Stage2.Final.Thm6.SL2Bound.bar_mem_normalizer_iff_conjugate_eq, hba]
   rcases hb2 with h | h
   · rw [h]
     exact Or.inr ⟨rfl, hKa⟩
-  · rw [h, conjugate_conjugate, haa, conjugate_one]
+  · rw [h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one']
     exact Or.inl ⟨rfl, hKa⟩
 
 theorem inf_coreActionKernel_eq_bot {M K T : Subgroup X} {a : X} (haM : a ∈ M) (hKM : K ≤ M)
@@ -256,7 +251,7 @@ theorem inf_coreActionKernel_eq_bot {M K T : Subgroup X} {a : X} (haM : a ∈ M)
       refine mem_inf.mpr ⟨?_, h1⟩
       have h2 := mul_mem (mul_mem (inv_mem ht) hxT) ht
       rwa [show t⁻¹ * (t * x * t⁻¹) * t = x by group] at h2
-  obtain ⟨r, hrQ, hr2, hrc⟩ := exists_central_involution hT2 (inf_le_left.trans inf_le_left) hTQ hne
+  obtain ⟨r, hrQ, hr2, hrc⟩ := exists_involution_center hT2 (inf_le_left.trans inf_le_left) hTQ hne
   obtain ⟨⟨hrT, hrK⟩, hrK'⟩ := mem_inf.mp hrQ
   refine hno r hr2 (hrc a haT) (hTM hrT) (mem_coreActionKernel.mp hrK).1
     (mem_coreActionKernel.mp hrK').1 (fun k hk => ?_) (fun k hk => ?_)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbBlock
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 namespace CFSG.AGLEmbedding
@@ -149,7 +150,7 @@ theorem D1PhaseThree.commutator_le_centralizer_compFive (h : D1PhaseThree p P M 
     rw [this, map_one]
     exact Subgroup.one_mem _
   have hle := hβ _ Lb (barM M E) hLbC hLcat p hpp hp5 hpL
-    (barM_le_normalizer_barM (hEX.trans hXL)) (isElemAbelian_barM_of hEel) hEb
+    (barM_le_normalizer_barM (hEX.trans hXL)) (isElemAbelian_barM_of_isElemAbelian hEel) hEb
   rw [card_barM_of_elem hpp hp2 (hEX.trans hXM) hEel, hEcard] at hle
   have : p < p ^ 2 := by
     calc p = p ^ 1 := (pow_one p).symm

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Indec
 public import CFSG.Quasithin.Vol2.Ch12Sec2Models
 public import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -32,7 +33,7 @@ variable {V : Type*} [CommGroup V]
 theorem exists_pow_three_fixedPointFree_of_binaryNaturalSL {H : Subgroup (MulAut V)} {a : ℕ}
     (h : BinaryNaturalSL H ⊤ ⊥ 2 a) : ∃ x ∈ H, x ^ 3 = 1 ∧ ∀ v : V, x v = v → v = 1 := by
   obtain ⟨K, _, _, hK, π, -, -, -, -, -, -, -, β, -, hβ1, hβeq⟩ := h
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hmem : CFSG.LieType.SteinbergBR.EvenSp.tGL (K := K) ∈ StatedSL 2 K :=
     Subgroup.subset_closure CFSG.LieType.SteinbergBR.EvenSp.det_tGL
   set g : ↥(StatedSL 2 K) := ⟨_, hmem⟩ with hg
@@ -70,20 +71,20 @@ theorem exists_two_fixed_of_pow_three {σ : Equiv.Perm (Fin 5)} (h3 : σ ^ 3 = 1
     · exact absurd (hdvd 2 hm) (by decide)
     · rfl
   have hsum := Equiv.Perm.sum_cycleType σ
-  have hcard : σ.support.card ≤ 5 := by simpa using Finset.card_le_univ σ.support
+  have hcard : σ.supportFinset.card ≤ 5 := by simpa using Finset.card_le_univ σ.supportFinset
   have hk := Multiset.eq_replicate_card.mpr hm3
   rw [hk, Multiset.sum_replicate, smul_eq_mul] at hsum
   have hk0 : σ.cycleType.card ≠ 0 := by
     intro h0
     rw [Multiset.card_eq_zero, Equiv.Perm.cycleType_eq_zero] at h0
     exact h1 h0
-  have hsupp : σ.support.card = 3 := by omega
-  have hcompl : (σ.supportᶜ).card = 2 := by rw [Finset.card_compl, hsupp]; simp
+  have hsupp : σ.supportFinset.card = 3 := by omega
+  have hcompl : (σ.supportFinsetᶜ).card = 2 := by rw [Finset.card_compl, hsupp]; simp
   obtain ⟨d, e, hde, hdeq⟩ := Finset.card_eq_two.mp hcompl
-  have hd : d ∈ σ.supportᶜ := by rw [hdeq]; simp
-  have he : e ∈ σ.supportᶜ := by rw [hdeq]; simp
-  exact ⟨d, e, hde, Equiv.Perm.notMem_support.mp (Finset.mem_compl.mp hd),
-    Equiv.Perm.notMem_support.mp (Finset.mem_compl.mp he)⟩
+  have hd : d ∈ σ.supportFinsetᶜ := by rw [hdeq]; simp
+  have he : e ∈ σ.supportFinsetᶜ := by rw [hdeq]; simp
+  exact ⟨d, e, hde, Equiv.Perm.notMem_supportFinset_iff.mp (Finset.mem_compl.mp hd),
+    Equiv.Perm.notMem_supportFinset_iff.mp (Finset.mem_compl.mp he)⟩
 
 abbrev pairVec (d e : Fin 5) : G6.PermMod 5 :=
   Multiplicative.ofAdd (Pi.single d (1 : ZMod 2) + Pi.single e 1)
@@ -105,7 +106,7 @@ theorem mk_pairVec_ne_one {d e : Fin 5} (hde : d ≠ e) :
   intro h
   have := (QuotientGroup.eq_one_iff _).mp h
   rw [Subgroup.mem_subgroupOf] at this
-  exact pairVec_ne_one hde (eq_one_of_mem_zpowers_allOnes (by decide) this.1 this.2)
+  exact pairVec_ne_one hde (LocalAnalysis.UniquenessCase.PartTwo.s16e_eq_one_of_mem_zpowers_allOnes (by decide) this.1 this.2)
 
 variable {V : Type*} [CommGroup V]
 
@@ -178,7 +179,7 @@ theorem naturalSL24NotA5Sum : NaturalSL24NotA5Sum := by
   have hfixA5 : ∀ (W : Subgroup G) [IsMulCommutative ↥W], L ≤ Subgroup.normalizer (W : Set G) →
       AlternatingNatural (V := ↥W) (autOn L W) ⊤ ⊥ 5 →
         (Subgroup.centralizer (L : Set G)).subgroupOf W = ⊥ := fun W _ hLW halt =>
-    (fixV_autOn_eq hLW).symm.trans
+    (Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLW).symm.trans
       (fixV_eq_bot_of_alternatingNatural ⟨2, by norm_num⟩ (by norm_num) halt)
   have hnt : ∀ (W : Subgroup G) [IsMulCommutative ↥W],
       AlternatingNatural (V := ↥W) (autOn L W) ⊤ ⊥ 5 → W ≠ ⊥ := fun W _ halt hW => by

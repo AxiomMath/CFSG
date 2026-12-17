@@ -88,7 +88,7 @@ theorem classD_inter_le_deltaOf [Finite G] (hWC : IsWC T) (hN : ∀ x ∈ normD 
       have h2 : d * z * d = z := by rw [mul_assoc, ← hyz, ← mul_assoc, hd2, one_mul]
       exact closed_deltaOf_gen hWC hN hUY hdz hd (h1.trans h2.symm)
   ·
-    obtain ⟨k, hk⟩ := dih_odd hd₀2 hd2 hodd
+    obtain ⟨k, hk⟩ := Timmesfeld75.exists_pow_conj_of_odd_orderOf_mul hd₀2 hd2 hodd
     refine ⟨((d₀ * d) ^ k)⁻¹, Y.inv_mem (Y.pow_mem hrY k), d₀, hd₀, hd₀1, ?_⟩
     rw [inv_inv, hk]
 

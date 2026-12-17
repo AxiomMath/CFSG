@@ -2,7 +2,7 @@ module
 
 public import CFSG.GH74.M12.T1A8
 public import CFSG.GH74.M12.T1NonSimple
-public import CFSG.GH74.M12.AscFinal
+public import CFSG.Quasithin.Recognition.M12AscMain
 
 public section
 
@@ -16,7 +16,7 @@ theorem s_asc03_theorem1 :
     obtain ⟨K₁, K₂, hd⟩ := Thm1.exists_q8Data hyp hyH hy3
     by_cases hM : ∃ K ∈ q8Subgroups (CFSG.pCore 2 ↥(Subgroup.centralizer ({z} : Set G))),
         K.Normal
-    · exact Or.inr (Or.inr ⟨s_asc03_simple G hs z hyp hM, Thm1.all_normal_of_exists hyp hd hM⟩)
+    · exact Or.inr (Or.inr ⟨CFSG.Quasithin.s_Asc03_simple G hs z hyp hM, Thm1.all_normal_of_exists hyp hd hM⟩)
     · have := hs
       exact Or.inr (Or.inl ⟨Thm1.a8_case hyp hM, fun K hK hKn => hM ⟨K, hK, hKn⟩⟩)
   · exact Or.inl (Thm1.nonsimple_conclusion hyp hs)

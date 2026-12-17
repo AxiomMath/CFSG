@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoA5
+import CFSG.Certificates.Kernel.L34ModSound
+import Certificates.Kernel.LocalComp.WittA7040
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,10 +38,10 @@ theorem isComplement'_P1 :
   exact Subtype.ext h
 
 @[expose] def refa'
-    : ↥m22TwoStab := ⟨refa, mem_m22TwoStab_iff.mpr ⟨ref_facts.1, ref_facts.2.1⟩⟩
+    : ↥m22TwoStab := ⟨refa, mem_m22TwoStab_iff.mpr ⟨CertificateChecks.KernelLC.Witt.ref_facts.1, CertificateChecks.KernelLC.Witt.ref_facts.2.1⟩⟩
 
 @[expose] def refb' : ↥m22TwoStab :=
-  ⟨refb, mem_m22TwoStab_iff.mpr ⟨ref_facts.2.2.1, ref_facts.2.2.2.1⟩⟩
+  ⟨refb, mem_m22TwoStab_iff.mpr ⟨CertificateChecks.KernelLC.Witt.ref_facts.2.2.1, CertificateChecks.KernelLC.Witt.ref_facts.2.2.2.1⟩⟩
 
 @[expose] def crd'
     (x : Fin 16) : ↥m22TwoStab := ⟨crd x, barA1_le_two ⟨x, rfl⟩⟩
@@ -53,13 +56,13 @@ theorem closure_ref' : Subgroup.closure {refa', refb'} = barC' := by
   rfl
 
 theorem refa'_mul
-    : refa' * refa' = 1 := Subtype.ext ref_facts.2.2.2.2.1
+    : refa' * refa' = 1 := Subtype.ext CertificateChecks.KernelLC.Witt.ref_facts.2.2.2.2.1
 
 theorem refb'_pow : refb' ^ 3 = 1 := Subtype.ext (by
-  rw [Subgroup.coe_pow]; exact ref_facts.2.2.2.2.2.1)
+  rw [Subgroup.coe_pow]; exact CertificateChecks.KernelLC.Witt.ref_facts.2.2.2.2.2.1)
 
 theorem refab'_pow : (refa' * refb') ^ 5 = 1 := Subtype.ext (by
-  rw [Subgroup.coe_pow, Subgroup.coe_mul]; exact ref_facts.2.2.2.2.2.2)
+  rw [Subgroup.coe_pow, Subgroup.coe_mul]; exact CertificateChecks.KernelLC.Witt.ref_facts.2.2.2.2.2.2)
 
 @[expose] noncomputable def a5EquivRef
     : PG 2 a5Rels ≃* barC' :=
@@ -91,7 +94,7 @@ theorem actBits_bxor (c : X) (x y : Fin 16) :
 @[expose] noncomputable def matOf (c : X) : Fin 4 → Fin 16 := fun i => actBits η c (basisVec i)
 
 theorem actBits_eq_lin (c : X) (x : Fin 16) : actBits η c x = lin (matOf η c) x :=
-  additive_eq_lin _ (actBits_bxor η c) x
+  KC.L34Mod.eq_lin_of_additive _ (actBits_bxor η c) x
 
 theorem actBits_mul (c d : X) (x : Fin 16) : actBits η (c * d) x = actBits η c (actBits η d x) := by
   rw [actBits, actBits, actBits, bitCoord_bitDecode, conjE_conjE]
@@ -116,7 +119,7 @@ theorem exists_mulEquiv_P1
     ∃ ψ : ↥m22TwoStab ≃* X, (∀ x : Fin 16, (ψ (crd' x)) ∈ E) ∧
       (∀ e ∈ E, ∃ x : Fin 16, ψ (crd' x) = e) ∧ ψ refa' = a ∧ ψ refb' = b := by
   classical
-  obtain ⟨η⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 4)
+  obtain ⟨η⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 4)
     (W := ↥E) (fun x y => Subtype.ext (hEab x x.2 y y.2))
     (fun x => Subtype.ext (by rw [Subgroup.coe_pow, sq, hE2 x x.2]; rfl))
     (by rw [hEc]; norm_num)
@@ -153,7 +156,7 @@ theorem exists_mulEquiv_P1
       funext y
       rw [Function.comp_apply, hu, hv, ← hlin, ← hlin, ← actBits_mul]
     rw [hcomp, ← actBits_pow, hab, actBits_one]
-  obtain ⟨w, hTinj, hTA, hTB⟩ := module_unique u hu2 v hv3 hvf h5
+  obtain ⟨w, hTinj, hTA, hTB⟩ := Certificates.certificate7039 u hu2 v hv3 hvf h5
   set T := conjMap u v w with hT
   obtain ⟨τ, hτ⟩ : ∃ τ : Fin 16 → ↥E, ∀ x, τ x = bitCoord η (lin T x) := ⟨_, fun _ => rfl⟩
   have τ_inj : Function.Injective τ := fun x y h => by
@@ -174,7 +177,7 @@ theorem exists_mulEquiv_P1
   have crdE_mul : ∀ x y, crdE x * crdE y = crdE (bxor x y) := fun x y => by
     apply Subtype.ext; apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hcrdE, hcrdE, hcrdE]
-    exact (crd_mul x y).symm
+    exact (CertificateChecks.KernelLC.Witt.crd_mul x y).symm
   obtain ⟨fn, hfn⟩ : ∃ fn : ↥barA1' ≃* ↥E, ∀ x, fn (crdE x) = τ x :=
     ⟨{ crdE.symm.trans (Equiv.ofBijective τ ⟨τ_inj, τ_surj⟩) with
         map_mul' := fun n m => by
@@ -224,7 +227,7 @@ theorem exists_mulEquiv_P1
           apply Subtype.ext; apply Subtype.ext
           show refa * ((crdE y : ↥m22TwoStab) : M22) * refa⁻¹ = _
           rw [hy, hy']
-          exact crd_conj_a y
+          exact CertificateChecks.KernelLC.Witt.crd_conj_a y
         rw [e1, hfn, hfn, fg_a]
         exact hτ_conj a refA hTA y
       · have hy : ((crdE y : ↥m22TwoStab) : M22) = crd y := by rw [hcrdE]; rfl
@@ -235,7 +238,7 @@ theorem exists_mulEquiv_P1
           apply Subtype.ext; apply Subtype.ext
           show refb * ((crdE y : ↥m22TwoStab) : M22) * refb⁻¹ = _
           rw [hy, hy']
-          exact crd_conj_b y
+          exact CertificateChecks.KernelLC.Witt.crd_conj_b y
         rw [e1, hfn, hfn, fg_b]
         exact hτ_conj b refB hTB y
     | one =>

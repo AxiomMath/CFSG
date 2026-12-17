@@ -56,7 +56,7 @@ theorem exists_mprod_of_mem_closure {k : Nat} {x : Nat → Equiv.Perm (Fin n)}
     (hsq : ∀ j < k, x j * x j = 1) (hc : ∀ i < k, ∀ j < k, Commute (x i) (x j))
     {a : Equiv.Perm (Fin n)} (ha : a ∈ Subgroup.closure (Set.range fun i : Fin k => x i)) :
     ∃ s < 2 ^ k, mprod x s k = a := by
-  obtain ⟨c, rfl⟩ := exists_eElt_of_mem_closure (fun i => hsq i i.2) (fun i j => hc i i.2 j j.2) ha
+  obtain ⟨c, rfl⟩ := GroupTheory.eElt_of_mem_closure (fun i => hsq i i.2) (fun i j => hc i i.2 j j.2) ha
   exact exists_mprod_eq_eElt x c
 
 theorem exists_lanes_inv {P c : Nat}
@@ -70,8 +70,8 @@ theorem exists_lanes_inv {P c : Nat}
     · have hp := Orb.allN_iff.1 h j hj
       obtain ⟨v, hv⟩ := SporSch.MOC.exists_prep hp
       refine ⟨v, fun _ => ⟨hv, ?_⟩⟩
-      have hvi := prep_inv_of_permOK hp hv
-      have e := SporSch.MOC.prep_unique hv hvi
+      have hvi := Suz27216.suzPrep_inv hp hv
+      have e := Suz27216.suzPrep_eq hv hvi
       calc v * v = v * v⁻¹ := by rw [← e]
         _ = 1 := mul_inv_cancel v
     · exact ⟨1, fun h' => absurd h' hj⟩

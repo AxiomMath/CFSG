@@ -39,7 +39,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem inf_pCoreOf_le_pCore {X J : Subgroup G} (hXJ : X ≤ J) :
     (X ⊓ CFSG.Open.pCoreOf 2 J).subgroupOf X ≤ CFSG.pCore 2 ↥X := by
-  refine le_pCore155 ?_ ?_
+  refine Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly ?_ ?_
   · have hle : X ⊓ CFSG.Open.pCoreOf 2 J ≤ X := inf_le_left
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
     exact (le_inf Subgroup.le_normalizer
@@ -49,47 +49,6 @@ theorem inf_pCoreOf_le_pCore {X J : Subgroup G} (hXJ : X ≤ J) :
       (inf_le_right : X ⊓ CFSG.Open.pCoreOf 2 J ≤ CFSG.Open.pCoreOf 2 J)
     exact hp.of_equiv
       (Subgroup.subgroupOfEquivOfLe (inf_le_left : X ⊓ CFSG.Open.pCoreOf 2 J ≤ X)).symm
-
-omit [Finite G] in
-theorem exists_section_of_le {X J : Subgroup G} (hXJ : X ≤ J) (Ker : Subgroup ↥X) [Ker.Normal]
-    (hKer : (X ⊓ CFSG.Open.pCoreOf 2 J).subgroupOf X ≤ Ker) :
-    ∃ (H : Subgroup (↥J ⧸ CFSG.pCore 2 ↥J)) (N : Subgroup H) (_ : N.Normal),
-      Nonempty (↥X ⧸ Ker ≃* ↥H ⧸ N) := by
-  set φ : ↥X →* ↥J ⧸ CFSG.pCore 2 ↥J :=
-    (QuotientGroup.mk' (CFSG.pCore 2 ↥J)).comp (Subgroup.inclusion hXJ) with hφ
-  set ψ : ↥X →* ↥φ.range := φ.rangeRestrict with hψ
-  have hsurj : Function.Surjective ψ := φ.rangeRestrict_surjective
-  have hker : ψ.ker ≤ Ker := by
-    intro x hx
-    have h1 : φ x = 1 := by
-      have := (MonoidHom.mem_ker.mp hx)
-      exact congrArg Subtype.val this
-    have h2 : Subgroup.inclusion hXJ x ∈ CFSG.pCore 2 ↥J := by
-      rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      exact h1
-    have h3 : ((Subgroup.inclusion hXJ x : ↥J) : G) ∈ CFSG.Open.pCoreOf 2 J :=
-      (CFSG.mem_openPCoreOf_iff _).mpr h2
-    apply hKer
-    rw [Subgroup.mem_subgroupOf]
-    exact ⟨x.2, h3⟩
-  have hNorm : (Ker.map ψ).Normal := Subgroup.Normal.map inferInstance ψ hsurj
-  refine ⟨φ.range, Ker.map ψ, hNorm, ⟨?_⟩⟩
-  set χ : ↥X →* ↥φ.range ⧸ Ker.map ψ := (QuotientGroup.mk' (Ker.map ψ)).comp ψ with hχ
-  have hχs : Function.Surjective χ :=
-    (QuotientGroup.mk'_surjective (Ker.map ψ)).comp hsurj
-  have hχk : χ.ker = Ker := by
-    ext x
-    rw [MonoidHom.mem_ker, hχ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff]
-    constructor
-    · intro hx
-      have : x ∈ Subgroup.comap ψ (Ker.map ψ) := hx
-      rw [Subgroup.comap_map_eq] at this
-      exact (sup_le le_rfl hker) this
-    · intro hx
-      exact Subgroup.mem_map_of_mem _ hx
-  exact (QuotientGroup.quotientMulEquivOfEq hχk.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective χ hχs)
 
 theorem perfect_section_data {A X : Subgroup G} {LB : Subgroup G → Subgroup G}
     (hX : X ∈ scriptY4 A LB) :
@@ -126,7 +85,7 @@ theorem false_of_simple_quot_of_orders (h148 : Item148R) (h134 : Item134) (h48 :
   obtain ⟨-, hnab, -⟩ := perfect_section_data hX
   have hdz : X = deltaZero A (lB A) X := rank3II_15_1_lB hS.isE27 (hbot G A c L hS) hX
   have hP : CFSG.pPrimeCore 3 (↥X ⧸ CFSG.pCore 2 ↥X) = ⊥ :=
-    pPrimeCore_three_eq_bot_of_isSimpleGroup hsimple (three_dvd_card_quot_pCore_two hX)
+    pPrimeCore_three_eq_bot_of_isSimpleGroup hsimple (Proof1515.three_dvd_card_of_mem_scriptY4 hX)
   have hPX : CFSG.pPrimeCore 3 ↥X = CFSG.pCore 2 ↥X := pPrimeCore_three_eq_pCore_two hP
   have hey : letI := ker148_normal hX.1.2
       Nonempty (↥(img148 A X (deltaZero A (lB A) X)) ≃* ↥X ⧸ CFSG.pCore 2 ↥X) := by
@@ -138,7 +97,7 @@ theorem false_of_simple_quot_of_orders (h148 : Item148R) (h134 : Item134) (h48 :
     hL3
   rcases (hS.chosen136.2 c' hc' L' hL').1 with ⟨⟨e⟩⟩ | ⟨p, e, hp, he, hiso⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact (isEmpty_j2_of_not_allPointsHJ h134 h48 hS hNHJ hc' hL').false e
-  · exact hLpi p e (Proof155w3.isoLThreePi_of_mulEquiv φ.symm hiso)
+  · exact hLpi p e (Main148.isoLThreePi_congr φ.symm hiso)
   · exact hA7.false (φ.trans e)
   · exact hM22.false (φ.trans e)
   · exact hM12.false (φ.trans e)

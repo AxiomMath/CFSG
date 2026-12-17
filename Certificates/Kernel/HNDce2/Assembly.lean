@@ -12,6 +12,7 @@ public import CFSG.Certificates.Kernel.TwistDce2.Sound
 public import CFSG.Certificates.Kernel.TwistDce2.ChainSound
 public import CFSG.Certificates.Kernel.TwistDce2.Index
 public import CFSG.Certificates.Kernel.TwistDce2.Words
+import CFSG.Shared.Certificates.Kernel.TwistDce.Words
 
 public section
 
@@ -133,14 +134,6 @@ theorem hnR_plus : ∀ r ∈ hnR, r ∈ restrictWords hnTL hnCoverPlus := by
     rw [hnEmb1, e₁, e₂]
     exact hv₂
 
-theorem lift_get_mk {m : ℕ} {rels : Set (FreeGroup (Fin m))} (S : List (Fin m))
-    (w : List (Fin S.length × Bool)) :
-    FreeGroup.lift (fun j => (PresentedGroup.of (S.get j) : PresentedGroup rels))
-      (FreeGroup.mk w) = PresentedGroup.mk rels (FreeGroup.mk (w.map fun l => (S.get l.1, l.2))) := by
-  rw [CFSG.Sporadic.Recognition.CoverTransfer.mk_eq_lift_of, FreeGroup.lift_mk, FreeGroup.lift_mk,
-    List.map_map]
-  rfl
-
 noncomputable def hnPi : hnPR →* hnPP :=
   PresentedGroup.toGroup (f := fun j : Fin hnTL.length => (PresentedGroup.of (hnTL.get j) : hnPP))
     (by
@@ -235,7 +228,7 @@ theorem allRange_sound {P : ℕ → Bool} {a : ℕ} :
   | 0, _, k, hk => absurd hk (Nat.not_lt_zero _)
   | m + 1, h, k, hk => by
     change CFSG.KC.andB (allRange P a m) (P (Nat.add a m)) = true at h
-    rw [CFSG.Certificates.TwDce2.Words.kandB_iff] at h
+    rw [KC.KDenseP.rpAnd] at h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact allRange_sound h.1 k hk
     · exact h.2
@@ -243,7 +236,7 @@ theorem allRange_sound {P : ℕ → Bool} {a : ℕ} :
 theorem isStabOf_sound {n k g : ℕ} (h : isStabOf RD n k g = true) :
     g < n ∧ 3 ≤ dKind (RD g) ∧ dKind (RD g) < 5 ∧ dN1 (RD g) = k ∧ dN2 (RD g) = k := by
   unfold isStabOf isEq at h
-  simp only [CFSG.Certificates.TwDce2.Words.kandB_iff, Nat.blt_eq, Nat.ble_eq, sB_eq] at h
+  simp only [KC.KDenseP.rpAnd, Nat.blt_eq, Nat.ble_eq, sB_eq] at h
   obtain ⟨h1, ⟨h2, h3⟩, h4, h5⟩ := h
   exact ⟨h1, h2, h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
 
@@ -321,7 +314,7 @@ theorem stab_k {k : ℕ} (hk : k < 9) : chainB F 1408 (getLL CW k) (getLL CB k) 
     (CFSG.KC.LaneChain.getN hnCN k) = true := by
   have h := allRange_sound stab_ok k hk
   rw [Nat.zero_add] at h
-  exact (CFSG.Certificates.TwDce2.Words.kandB_iff.1 h).2
+  exact (KC.KDenseP.rpAnd.1 h).2
 
 omit hQ in
 theorem card_hnK_ge {k : ℕ} (hk : k < 9) :

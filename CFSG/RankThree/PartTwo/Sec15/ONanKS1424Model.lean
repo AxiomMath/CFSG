@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -65,7 +67,7 @@ theorem commutator_scalar (hK : PiField π p f K) (M : LModel π p f K T)
       Matrix (Fin 3) (Fin 3) K).det = 1 := by
     rw [← hu']
     exact hd
-  rw [det_scalar_three] at hd'
+  rw [det_scalar_val] at hd'
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, hd', Units.val_one])
 
 theorem heis_conj {G : Type*} [Group G] {a b s : G} (hs : ∀ g : G, g * s = s * g)
@@ -131,7 +133,7 @@ theorem exists_pow_of_cube {c u : Kˣ} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) (hu : u
   have hc3' : (c : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hc3, Units.val_one]
   have hc1' : (c : K) ≠ 1 := fun h => hc1 (Units.ext h)
   have hu3 : (u : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hu, Units.val_one]
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hc3' hc1' hu3 with h | h | h
+  rcases Sec4.cube_root_cases hc3' hc1' hu3 with h | h | h
   · exact ⟨0, Units.ext (by rw [h, pow_zero, Units.val_one])⟩
   · exact ⟨1, Units.ext (by rw [h, pow_one])⟩
   · exact ⟨2, Units.ext (by rw [h, Units.val_pow_eq_pow_val])⟩
@@ -351,7 +353,7 @@ theorem μ_ne_one (hK : PiField π p f K) (M : LModel π p f K T) {r : ℕ} (hr 
   obtain ⟨c, hc⟩ := (M.ker_iff u).mp h
   have hdet := det_eq_one hK u
   have hc3 : c ^ 3 = 1 := by
-    rw [← hc, det_scalar_three] at hdet
+    rw [← hc, det_scalar_val] at hdet
     exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
   have hcr : c ^ r = 1 := by
     have h1 : ((u : GL (Fin 3) K)) ^ r = 1 := congrArg Subtype.val hu

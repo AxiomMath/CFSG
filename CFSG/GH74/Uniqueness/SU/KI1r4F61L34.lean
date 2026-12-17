@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61L34M
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem l34_fixed_cases
       exact huv'
     have hya : y ∉ zpowers x := by
       intro hmem
-      rcases eq_one_or_eq_of_mem_zpowers_sq hxsq hmem with h | h
+      rcases mem_zpowers_of_sq hxsq hmem with h | h
       · apply hv1
         rw [← hyv, h, map_one, Subgroup.coe_one]
       · exact hxy h.symm

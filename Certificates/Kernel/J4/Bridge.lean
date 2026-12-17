@@ -79,7 +79,7 @@ theorem j4_hN : ∀ (H : Type) [Group H] (a b : H),
     congr 1
     ext z
     simp only [Set.mem_range, Function.comp_apply, Set.mem_insert_iff, Set.mem_singleton_iff]
-    have hn : P.generatorCount = 2 := m24_gens
+    have hn : P.generatorCount = 2 := TauCeti.Sporadic.m24Presentation_generatorCount
     constructor
     · rintro ⟨i, rfl⟩
       rw [PresentedGroup.toGroup.of]
@@ -103,9 +103,6 @@ theorem j4_hN : ∀ (H : Type) [Group H] (a b : H),
   calc Nat.card φ.range ≤ Nat.card P.Group := Nat.card_le_card_of_surjective _ φ.rangeRestrict_surjective
     _ ≤ 244823040 := hcard
     _ = CFSG.KJ4.RUN.kd.BN := (Nat.beq_eq.mp (by quickRfl)).symm
-
-theorem j4_gens : TauCeti.Sporadic.j4Presentation.generatorCount = 3 :=
-  TauCeti.Sporadic.j4Presentation_generatorCount
 
 theorem j4 : Finite TauCeti.SporadicName.J4.Group ∧
     Nat.card TauCeti.SporadicName.J4.Group ≤ 86775571046077562880 := by
@@ -137,7 +134,7 @@ theorem j4 : Finite TauCeti.SporadicName.J4.Group ∧
     rcases (by omega : g = 0 ∨ g = 1 ∨ g = 2) with rfl | rfl | rfl <;> simp
   obtain ⟨hfin, hcard⟩ := j4Ok_sound' j4_ok fix_ok pts_ok mfix_ok J4KShape.wrec_len (by decide +kernel) j4_hN _ _ _ (mul_eq_one_iff_inv_eq.mpr ht) hR
   have htop : Subgroup.closure {KB.tcGen P 0, KB.tcGen P 1, KB.tcGen P 2} = ⊤ := by
-    have hn : P.generatorCount = 3 := j4_gens
+    have hn : P.generatorCount = 3 := TauCeti.Sporadic.j4Presentation_generatorCount
     rw [← KB.closure_tcGen P]
     congr 1
     ext z

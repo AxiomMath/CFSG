@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113D4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113Steps
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -48,16 +49,16 @@ theorem atMaximal_F4 (m : Main513 G T M L V H B D K₁ X Kh₁ n) (h37 : Vol2Nat
     intro t ht
     have hKts : Kt.map (MulAut.conj t).toMonoidHom ∈ cComp X' := map_conj_mem_cComp hKtc (hTX' ht)
     have hKh : Kh₁ ≤ Kt.map (MulAut.conj t).toMonoidHom :=
-      calc Kh₁ = Kh₁.map (MulAut.conj t).toMonoidHom := (A38.map_conj_eq_iff.mpr (hTKh ht)).symm
+      calc Kh₁ = Kh₁.map (MulAut.conj t).toMonoidHom := (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTKh ht)).symm
         _ ≤ Kt.map (MulAut.conj t).toMonoidHom := Subgroup.map_mono hKhKt
-    exact A38.map_conj_eq_iff.mp
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
       (Vol2Native.lemma_1_2_4_unique hloc h37 hX'O hKhL hKts hKtc hKh hKhKt)
-  have hclt : conjClosure Kt T = Kt := Emb512.conjClosure_hat_eq hTKt
+  have hclt : conjClosure Kt T = Kt := SBc2.conjClosure_eq_of_normalizes hTKt
 
   have hKX' : oTwoUpper H ≤ X' := (heq ▸ e.K₁_le_hat).trans (hKhKt.trans le_sup_left)
   have hHX' : H ≤ X' := by
     have hTK : T ⊔ oTwoUpper H = H := by
-      rw [← F6.twoResidual_eq_oTwoUpper]
+      rw [← twoResidual_eq_oTwoUpper_bridge]
       exact sup_twoResidual_eq e.sylowH
     rw [← hTK]
     exact sup_le hTX' hKX'
@@ -102,9 +103,9 @@ theorem stmt5_1_13_four_of_F4 (h37 : Vol2Native.A37ForSQTKCat) (h510 : Stmt5_1_1
   have e := m.toEmb512 hk
   have heq : K₁ = oTwoUpper H := e.eq_of_isSimpleGroup (isSimpleGroup_of_lieModel_PSL2 hc5.1)
   have hcl : conjClosure Kh₁ T = Kh₁ := e.conjClosure_hat_eq_of_eq heq
-  obtain ⟨Kt, hKhKt, hKt⟩ := exists_maximalLocal_ge e.isLocalHat
+  obtain ⟨Kt, hKhKt, hKt⟩ := NQCore.exists_isMaximalLocal_ge e.isLocalHat
   obtain ⟨hTKt, m', hc5'⟩ := m.atMaximal_F4 h37 h510 h5112 hlie hc5 ty hKt hKhKt
-  have hclt : conjClosure Kt T = Kt := Emb512.conjClosure_hat_eq hTKt
+  have hclt : conjClosure Kt T = Kt := SBc2.conjClosure_eq_of_normalizes hTKt
   have ty' := htype G T M L V H B D K₁ _ Kt n m' hc5'
   have hstar' := hstar G T M L V H B D K₁ _ Kt n m' hc5' ty' (by rw [hclt]; exact hKt)
   rw [hclt] at hstar'

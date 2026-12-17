@@ -15,45 +15,15 @@ public import Certificates.Certificate5038
 public import Certificates.Certificate5039
 public import Certificates.Certificate5041
 public import Certificates.Certificate5043
-public import CFSG.GH74.GLS.C3.Layer2.FinModelClaimCheck
+import Certificates.Kernel.Direct.C5041
+import Certificates.Kernel.GH74Tab.BGlue
+import Certificates.Kernel.GH74Tab.E23Glue
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Layer2.Model
 
 open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Layer2
-
-theorem e2Claim1_6 :
-    (mkTab 6).claimG (mkTab 6).e2P1 = true :=
-  Certificates.certificate5043.1
-
-theorem e2Claim1_7 :
-    (mkTab 7).claimG (mkTab 7).e2P1 = true :=
-  Certificates.certificate5043.2.1
-
-theorem e2Claim2_6 :
-    (mkTab 6).claimG (mkTab 6).e2P2 = true :=
-  Certificates.certificate5043.2.2.1
-
-theorem e2Claim2_7 :
-    (mkTab 7).claimG (mkTab 7).e2P2 = true :=
-  Certificates.certificate5043.2.2.2.1
-
-theorem e2Claim3_6 :
-    (mkTab 6).claimG (mkTab 6).e2P3 = true :=
-  Certificates.certificate5043.2.2.2.2.1
-
-theorem e2Claim3_7 :
-    (mkTab 7).claimG (mkTab 7).e2P3 = true :=
-  Certificates.certificate5043.2.2.2.2.2.1
-
-theorem e2Claim4_6 :
-    (mkTab 6).claimG (mkTab 6).e2P4 = true :=
-  Certificates.certificate5043.2.2.2.2.2.2.1
-
-theorem e2Claim4_7 :
-    (mkTab 7).claimG (mkTab 7).e2P4 = true :=
-  Certificates.certificate5043.2.2.2.2.2.2.2
 
 theorem model_E2
     (n : ℕ) [NeZero n] (hn : n = 6 ∨ n = 7)
@@ -86,28 +56,28 @@ theorem model_E2
         s = vHat n α) := by
   have hvB : (mkTab n).validB = true := by
     rcases hn with rfl | rfl
-    · exact validB6
-    · exact validB7
+    · exact CertificateChecks.KernelDirect.C5041.validB6_0
+    · exact CertificateChecks.KernelDirect.C5041.validB7_1
   have hcB : (mkTab n).claimB = true := by
     rcases hn with rfl | rfl
-    · exact claimB6
-    · exact claimB7
+    · exact KD.GH74Tab.c5038_claimB6
+    · exact KD.GH74Tab.c5038_claimB7
   have hc1 : (mkTab n).claimG (mkTab n).e2P1 = true := by
     rcases hn with rfl | rfl
-    · exact e2Claim1_6
-    · exact e2Claim1_7
+    · exact KD.GH74Tab.c5043_e2P1_6
+    · exact KD.GH74Tab.c5043_e2P1_7
   have hc2 : (mkTab n).claimG (mkTab n).e2P2 = true := by
     rcases hn with rfl | rfl
-    · exact e2Claim2_6
-    · exact e2Claim2_7
+    · exact KD.GH74Tab.c5043_e2P2_6
+    · exact KD.GH74Tab.c5043_e2P2_7
   have hc3 : (mkTab n).claimG (mkTab n).e2P3 = true := by
     rcases hn with rfl | rfl
-    · exact e2Claim3_6
-    · exact e2Claim3_7
+    · exact KD.GH74Tab.c5043_e2P3_6
+    · exact KD.GH74Tab.c5043_e2P3_7
   have hc4 : (mkTab n).claimG (mkTab n).e2P4 = true := by
     rcases hn with rfl | rfl
-    · exact e2Claim4_6
-    · exact e2Claim4_7
+    · exact KD.GH74Tab.c5043_e2P4_6
+    · exact KD.GH74Tab.c5043_e2P4_7
   exact model_E2_aux n hn (mkTab n) (Tab.valid_of_validB _ hvB) hcB hc1 hc2 hc3 hc4 α u X V
     hx hu hsq hext hX hV hdisj hclX hclV hQ E hE
 

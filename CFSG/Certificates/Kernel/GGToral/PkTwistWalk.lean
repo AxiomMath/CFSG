@@ -72,11 +72,6 @@ theorem dig_div {p a y : ℕ} (ha : a < p) : (a + p * y) / p = y := by
   have hp : 0 < p := by omega
   rw [Nat.add_mul_div_left _ _ hp, Nat.div_eq_of_lt ha, zero_add]
 
-theorem dig_lt {p q a y : ℕ} (ha : a < p) (hy : y < q) : a + p * y < p * q := by
-  have h1 : p * (y + 1) ≤ p * q := Nat.mul_le_mul_left p (by omega)
-  rw [mul_add, mul_one] at h1
-  omega
-
 theorem e6Gamma_0 : e6Gamma ⟨0, by decide⟩ = ⟨5, by decide⟩ := by decide
 
 theorem e6Gamma_1 : e6Gamma ⟨1, by decide⟩ = ⟨1, by decide⟩ := by decide
@@ -115,7 +110,7 @@ theorem twPt_digits {p c0 c1 c2 c3 : ℕ} (hp0 : 0 < p) (hp16 : p ≤ 16) (l0 : 
   rw [d1] at k1
   rw [d2] at k2 k4
   rw [d3] at k3
-  refine ⟨_, dig_lt l0 (dig_lt l1 (dig_lt l2 l3)), fun h0 => ?_, k0, k1, k2, k3, k4, k5, k96⟩
+  refine ⟨_, Nat.add_mul_lt_mul_of_lt_of_lt l0 (Nat.add_mul_lt_mul_of_lt_of_lt l1 (Nat.add_mul_lt_mul_of_lt_of_lt l2 l3)), fun h0 => ?_, k0, k1, k2, k3, k4, k5, k96⟩
   have e1 : p * (c1 + p * (c2 + p * c3)) = 0 := by omega
   have e1' := (Nat.mul_eq_zero.mp e1).resolve_left (by omega)
   have e2 : p * (c2 + p * c3) = 0 := by omega

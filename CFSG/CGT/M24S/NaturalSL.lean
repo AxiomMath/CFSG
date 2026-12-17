@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75Q.OrdersSL
 public import CFSG.CGT.T75P.Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -95,7 +96,7 @@ theorem mk_eq_mk_iff_of_galoisField_two {v w : Fin 4 → GaloisField 2 1} (hv : 
   constructor
   · rintro ⟨a, rfl⟩
     have ha : (a : GaloisField 2 1) = 1 :=
-      (CFSG.CGT.T75P.galoisField_two_one_eq (a : GaloisField 2 1)).resolve_left a.ne_zero
+      (gf2_eq_zero_or_one (a : GaloisField 2 1)).resolve_left a.ne_zero
     rw [Units.smul_def, ha, one_smul]
   · rintro rfl
     exact ⟨1, one_smul _ _⟩

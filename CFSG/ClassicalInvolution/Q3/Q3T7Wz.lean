@@ -18,20 +18,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 section Wz
 
-theorem sq_eq_of_orderOf_four {G : Type} [Group G] {K : Subgroup G} {z u : G}
-    (hz : IsUniqueInvolution K z) (hu : u ∈ K) (hu4 : orderOf u = 4) : u * u = z := by
-  have h1 : (u * u) * (u * u) = 1 := by
-    have : u ^ 4 = 1 := by rw [← hu4]; exact pow_orderOf_eq_one u
-    calc u * u * (u * u) = u ^ 4 := by simp [pow_succ, mul_assoc]
-      _ = 1 := this
-  rcases hz.unique (u * u) (K.mul_mem hu hu) h1 with h | h
-  · exfalso
-    have : u ^ 2 = 1 := by rw [pow_two]; exact h
-    have h2 := orderOf_dvd_of_pow_eq_one this
-    rw [hu4] at h2
-    omega
-  · exact h
-
 
 theorem wz3 : WzThree := by
   intro G _ _ _ Ω K hs z hz
@@ -52,7 +38,7 @@ theorem wz3 : WzThree := by
   have h2 : IsPGroup 2 ↥(K ⊓ (⨆ V ∈ η, V)) := isPGroup_of_mem_USet hΩ hU
   obtain ⟨x, hx, hx4⟩ := AscP1Nine3.exists_orderOf_four_of_four_le hz inf_le_left h2 h4
   refine ⟨_, ⟨η, hηG, rfl⟩, ?_⟩
-  rw [← sq_eq_of_orderOf_four hz hx.1 hx4]
+  rw [← U4.mul_self_eq_of_orderOf_four hz hx.1 hx4]
   exact Subgroup.mul_mem _ hx.2 hx.2
 
 end Wz

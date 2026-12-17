@@ -55,6 +55,8 @@ import CFSG.Sporadic.Schreier.J4SProfileNode
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -199,7 +201,7 @@ theorem key_of_all (h131 : Item131) (h133 : Item133) (hset : Item13SetupAt)
         normalizer_inf_le_of_mem hD.mem_thetaComponentsAt hD.le_normalizer
           hD.sectionCentralizer_eq hfA hfL hfc ⟨hWH hw, hw⟩
       exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hw, hwL⟩
-    · have hLd' : Ld ∈ lA A c := lA_eq_of_zpowers_eq (hΩ1 d hd) ▸ hLd
+    · have hLd' : Ld ∈ lA A c := Sec13.lA_congr (hΩ1 d hd) ▸ hLd
       rw [eq_of_mem_lA_of_mem hD.mem_thetaComponentsAt hLd' hfA hfL hfc]
   · exact (false_of_prod_cases_of_l34 hD χ (Or.inl he7)).elim
   ·
@@ -209,7 +211,7 @@ theorem key_of_all (h131 : Item131) (h133 : Item133) (hset : Item13SetupAt)
       obtain ⟨w, hw, hdw⟩ := hd
       have h1 : (Subgroup.zpowers d).map (MulAut.conj w⁻¹).toMonoidHom =
           Subgroup.zpowers c := by
-        rw [hdw, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+        rw [hdw, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
       have h2 : (A ⊓ L).map (MulAut.conj w⁻¹).toMonoidHom = A ⊓ L :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (inv_mem (hWD3 hw))
       have h3 : Subgroup.zpowers c ≤ A ⊓ L := by

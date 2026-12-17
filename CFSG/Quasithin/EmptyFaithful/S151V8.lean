@@ -2,6 +2,14 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151V7
 public import CFSG.Quasithin.EmptyFaithful.S151V6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -22,7 +30,7 @@ theorem v2_le_blockU_four (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V�
   obtain ⟨hZ₂V₂, -, hZ₂Q, -, -⟩ := z2_facts hK h15 hc hb h4.not_seven
   have hr := hS.ranks_four h4
   have hcomm : ∀ a ∈ V₂, ∀ b ∈ V₂, a * b = b * a := by
-    have hV2ab : IsElemAbelian 2 V₂ := isElemAbelian_mono151 hS.v2_le (hS.V_isElemAbelian hq hMf)
+    have hV2ab : IsElemAbelian 2 V₂ := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hS.v2_le (hS.V_isElemAbelian hq hMf)
     intro a ha b hb'
     have := hV2ab.1
     have h1 := mul_comm' (⟨a, ha⟩ : V₂) ⟨b, hb'⟩
@@ -39,7 +47,7 @@ theorem v2_le_blockU_four (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V�
   have hzQ : z ∈ blockQ L := hZ₂Q hz
   have hz'V : c * z * c⁻¹ ∈ V₂ := hnorm c hcY z hzV
   have hz'Q : c * z * c⁻¹ ∈ blockQ L :=
-    (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockQ L hcL) z).mp hzQ
+    (Subgroup.mem_normalizer_iff.mp (ASInputs.C113.L_le_normalizer_blockQ L hcL) z).mp hzQ
   have hz'1 : c * z * c⁻¹ ≠ 1 := fun h => hz1' (by simpa using h)
   have hz'z : z ≠ c * z * c⁻¹ := fun h => hz1' (hfpf z hzV h.symm)
   have hEV : V₂ ⊓ blockQ L = V₂ :=
@@ -47,26 +55,6 @@ theorem v2_le_blockU_four (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V�
   intro a ha
   have : a ∈ V₂ ⊓ blockQ L := by rw [hEV]; exact ha
   exact hU this
-
-omit [Finite G] in
-theorem s151v_conj_mem_sup {A B C : Subgroup G} {x : G} (hA : ∀ a ∈ A, x * a * x⁻¹ ∈ C)
-    (hB : ∀ b ∈ B, x * b * x⁻¹ ∈ C) : ∀ y ∈ A ⊔ B, x * y * x⁻¹ ∈ C := by
-  intro y hy
-  rw [Subgroup.sup_eq_closure] at hy
-  induction hy using Subgroup.closure_induction with
-  | mem g hg =>
-    rcases hg with hg | hg
-    · exact hA g hg
-    · exact hB g hg
-  | one => simp
-  | mul g h _ _ ihg ihh =>
-    have : x * (g * h) * x⁻¹ = (x * g * x⁻¹) * (x * h * x⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ihg ihh
-  | inv g _ ih =>
-    have : x * g⁻¹ * x⁻¹ = (x * g * x⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ih
 
 theorem notblock_core (hK : KnownFacts15122Types) (h1416 : StageLemma1416)
     {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} (h15 : Lemma1515Concl T Mc M)
@@ -121,12 +109,12 @@ theorem notblock_core (hK : KnownFacts15122Types) (h1416 : StageLemma1416)
     have : (s * t₀)⁻¹ * (s * x * s⁻¹) * (s * t₀) = t₀⁻¹ * x * t₀ := by group
     rw [this]; exact h1
   have hSNV₁ : ∀ s ∈ s1516 T Z₁, s ∈ Subgroup.normalizer (V₁ : Set G) := fun s hs' =>
-    s151v_mem_normalizer_of_conj (hSV₁ s hs') (fun x hx => by
+    mem_normalizer_of_conj' (hSV₁ s hs') (fun x hx => by
       simpa using hSV₁ s⁻¹ ((s1516 T Z₁).inv_mem hs') x hx)
   have hSNL : ∀ s ∈ s1516 T Z₁, s ∈ Subgroup.normalizer (L : Set G) := fun s hs' =>
     hNV₁ s (hSNV₁ s hs')
   have hY₀Y : oPrimeResidualOf 3 (M ⊓ L) ≤ oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) :=
-    oPrimeResidualOf_mono1516 3 (inf_le_inf_left M hLG)
+    S152U.oPrimeResidualOf_mono_aux 3 (inf_le_inf_left M hLG)
   have hYN : oPrimeResidualOf 3 (M ⊓ L) ≤ Subgroup.normalizer (V₂ : Set G) :=
     hY₀Y.trans (hS.y_facts hc.small).1.2.2.2
   have hYC₁ : ∀ y ∈ oPrimeResidualOf 3 (M ⊓ L), ∀ x ∈ V₁, y * x = x * y := by
@@ -151,7 +139,7 @@ theorem notblock_core (hK : KnownFacts15122Types) (h1416 : StageLemma1416)
       _ = g * ((g⁻¹ * a * g) * y) * g⁻¹ := by rw [h]
       _ = a * (g * y * g⁻¹) := by group
   obtain ⟨a, haV, b, hbV, ha1, hb1, hab⟩ : ∃ a ∈ V₂, ∃ b ∈ V₂, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b :=
-    s151v_exists_two_ne_one (A := V₂) (by rw [hr.2.1]; norm_num)
+    sec53n_two_ne_one (W := V₂) (by rw [hr.2.1]; norm_num)
   have haU : a ∈ blockU L := hV2U haV
   have hbU : b ∈ blockU L := hV2U hbV
   have hβa : β ⟨a, haU⟩ ≠ 1 := s151v_beta_ne_one hs haU (fun hz => ha1 (hZ a haV hz))
@@ -261,7 +249,7 @@ theorem notblock_core (hK : KnownFacts15122Types) (h1416 : StageLemma1416)
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := by
     intro ℓ hℓ
     have hU'N : ℓ ∈ Subgroup.normalizer (U' : Set G) := by
-      refine s151v_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
+      refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
       · have : ℓ * x * ℓ⁻¹ = x := by
           calc ℓ * x * ℓ⁻¹ = x * ℓ * ℓ⁻¹ := by rw [hU'C x hx ℓ hℓ]
             _ = x := by group
@@ -271,7 +259,7 @@ theorem notblock_core (hK : KnownFacts15122Types) (h1416 : StageLemma1416)
             _ = ℓ⁻¹ * (ℓ * x) := by rw [hU'C x hx ℓ hℓ]
             _ = x := by group
         rwa [this]
-    exact s151v_mem_normalizer_sup (s151v_L_le_normalizer_blockU L hℓ) hU'N
+    exact mem_normalizer_sup_of_mem (C1GN.le_normalizer_blockU' L hℓ) hU'N
   have hSU' : ∀ s ∈ s1516 T Z₁, ∀ x ∈ U', s * x * s⁻¹ ∈ U' := by
     intro s hs' x hx
     rw [hU'mem] at hx ⊢
@@ -289,15 +277,15 @@ theorem notblock_core (hK : KnownFacts15122Types) (h1416 : StageLemma1416)
     have hsU : s ∈ Subgroup.normalizer (blockU L : Set G) :=
       s151v_normalizer_le_normalizer_blockU L (hSNL s hs')
     have hsU' : s ∈ Subgroup.normalizer (U' : Set G) :=
-      s151v_mem_normalizer_of_conj (hSU' s hs') (fun x hx => by
+      mem_normalizer_of_conj' (hSU' s hs') (fun x hx => by
         simpa using hSU' s⁻¹ ((s1516 T Z₁).inv_mem hs') x hx)
-    exact s151v_mem_normalizer_sup hsU hsU'
+    exact mem_normalizer_sup_of_mem hsU hsU'
   have ht₀W : t₀ ∈ Subgroup.normalizer (W : Set G) := by
     have hsqN : t₀ * t₀ ∈ Subgroup.normalizer (blockU L : Set G) :=
       s151v_normalizer_le_normalizer_blockU L (hSNL _ ht₀sq)
-    refine s151v_mem_normalizer_of_conj ?_ ?_
+    refine mem_normalizer_of_conj' ?_ ?_
     · intro y hy
-      refine s151v_conj_mem_sup (A := blockU L) (B := U') (C := W) (x := t₀) ?_ ?_ y hy
+      refine conj_mem_sup_of_conj_mem (A := blockU L) (B := U') (C := W) (g := t₀) ?_ ?_ y hy
       · intro u hu
         have : t₀⁻¹ * (t₀ * u * t₀⁻¹) * t₀ = u := by group
         exact Subgroup.mem_sup_right ((hU'mem _).mpr (by rw [this]; exact hu))
@@ -308,7 +296,7 @@ theorem notblock_core (hK : KnownFacts15122Types) (h1416 : StageLemma1416)
         rw [e] at h2
         exact Subgroup.mem_sup_left h2
     · intro y hy
-      have key := s151v_conj_mem_sup (A := blockU L) (B := U') (C := W) (x := t₀⁻¹) (fun u hu => by
+      have key := conj_mem_sup_of_conj_mem (A := blockU L) (B := U') (C := W) (g := t₀⁻¹) (fun u hu => by
           have h1 : t₀ * u * t₀⁻¹ ∈ U' := by
             refine (hU'mem _).mpr ?_
             have : t₀⁻¹ * (t₀ * u * t₀⁻¹) * t₀ = u := by group

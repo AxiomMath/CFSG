@@ -73,7 +73,7 @@ theorem mem_normalizer_of_noTwin (hp : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup
     {l : G} (hl : IsClassicalMember p f L l) :
     Subgroup.centralizer ({l} : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   intro c hc
-  have hcl : c * l * c⁻¹ = l := Bootstrap.conj_eq_of_mem_centralizer_singleton hc
+  have hcl : c * l * c⁻¹ = l := t_conj_of_mem_C hc
   have hcL : conjSub c L ∈ 𝒞 K := by
     obtain ⟨k, rfl⟩ := hL
     exact ⟨c * k, conjSub_mul _ _ _⟩
@@ -175,7 +175,7 @@ theorem caseA_or_caseB {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {z : G}
     conjSub (oddQuotMk z ⟨l, hl⟩) (modOdd z (exactCore z N)) = modOdd z (exactCore z N) ∨
       conjSub (oddQuotMk z ⟨l, hl⟩) (modOdd z (exactCore z N)) =
         modOdd z (exactCore z N') := by
-  have hlz : l * z * l⁻¹ = z := Bootstrap.conj_eq_of_mem_centralizer_singleton hl
+  have hlz : l * z * l⁻¹ = z := t_conj_of_mem_C hl
   have hM : conjSub l N ∈ tqMembers Ω z := conjSub_mem_tqMembers hΩ hl hN
   have hmz : l * n * l⁻¹ ≠ z := by
     intro h

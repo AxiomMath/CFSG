@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,23 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem le_or_le_of_subset_union_ch611 {K A B : Subgroup G} (h : ∀ k ∈ K, k ∈ A ∨ k ∈ B) :
-    K ≤ A ∨ K ≤ B := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨⟨a, haK, haA⟩, ⟨b, hbK, hbB⟩⟩ := And.intro (Set.not_subset.mp hcon.1)
-    (Set.not_subset.mp hcon.2)
-  have haB : a ∈ B := (h a haK).resolve_left haA
-  have hbA : b ∈ A := (h b hbK).resolve_right hbB
-  rcases h (a * b) (K.mul_mem haK hbK) with hab | hab
-  · apply haA
-    have := A.mul_mem hab (A.inv_mem hbA)
-    simpa using this
-  · apply hbB
-    have := B.mul_mem (B.inv_mem haB) hab
-    simpa using this
 
 namespace Hyp6Sec2
 
@@ -171,7 +155,7 @@ theorem stage_g_ch611 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
       rw [conj_pow, hUsq u hu, mul_one, mul_inv_cancel]
     have hcK : Nat.card K = 16 := by
       rw [hK, Subgroup.card_map_of_injective (MulAut.conj d).injective, hU16]
-    rcases le_or_le_of_subset_union_ch611 hKU with hKV | hKU'
+    rcases le_or_le_of_forall hKU with hKV | hKU'
     · exfalso
       have hKeq : K = V := Subgroup.eq_of_le_of_card_ge hKV
         (by rw [hcK, h.natural.card_eq]; norm_num)
@@ -183,7 +167,7 @@ theorem stage_g_ch611 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
         simpa [mul_assoc] using this
       have h1 : U ⊓ Subgroup.centralizer (V : Set G) = U := inf_eq_left.mpr fun u hu =>
         Subgroup.mem_centralizer_iff.mpr fun w hw =>
-          B2F.isElemAbelian_comm hV hw (hUV hu)
+          LocalAnalysis.RankThreeTheoremC.parity_comm hV hw (hUV hu)
       rw [hCUV] at h1
       have : Nat.card ↥ZS = Nat.card ↥U := by rw [h1]
       rw [h.toHyp611Nat.card_ZS, hU16] at this
@@ -205,7 +189,7 @@ theorem stage_g_ch611 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     intro u hu hdu
     have huC : u ∈ Subgroup.centralizer (V : Set G) :=
       hdT u (hUTL hu) (Subgroup.mem_centralizer_iff.mpr fun w hw =>
-        B2F.isElemAbelian_comm hV hw (hZSV hdu))
+        LocalAnalysis.RankThreeTheoremC.parity_comm hV hw (hZSV hdu))
     have huZ : u ∈ U ⊓ Subgroup.centralizer (V : Set G) := ⟨hu, huC⟩
     rw [hCUV] at huZ
     exact huZ

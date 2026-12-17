@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.H12OneHatM22PfModelBase
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -353,10 +354,6 @@ theorem not_isSolvable_of_ok {d : PerfWit} (hd : d.ok = true) :
     simp only [hs, Units.val_one, colsN_one] at this
     rwa [colsN_decN hvs] at this
   exact not_isSolvable_of_perfect hPS hPP hP1
-
-theorem isSolvable_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    [Group.IsSolvable B] : Group.IsSolvable A :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 theorem not_isSolvable_fix {x : ℕ} (hx : x ∈ commL) (hx0 : x ≠ 0) :
     ¬ Group.IsSolvable ↥(H12Cert.G ⊓ fixSub (vecN 12 x)) := by

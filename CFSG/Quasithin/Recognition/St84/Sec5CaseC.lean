@@ -8,6 +8,9 @@ public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
 import CFSG.Monster.AxisCount.Abstract
 import CFSG.Quasithin.Recognition.HSTypeK
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -277,7 +280,7 @@ private theorem commutator_eq_of_mem_vertZ (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
     exact (Subgroup.mem_centralizer_iff.mp hzc q hq).symm
   have hZ0_elem : ∀ a ∈ Y.Z 0, a = 1 ∨ a = z := by
     intro a ha
-    exact CFSG.GH74.Uniqueness.Bender.eq_one_or_eq_of_mem_zpowers (K := G) hz2
+    exact mem_zpowers_involution (M := G) hz2
       (by rwa [← hZ0])
   have hvertZ_le_Q : ∀ u : Γ.neighborSet (Y.vert 0), vertZ (G := G) (u : V) ≤ Y.Q 0 :=
     vertZ_nbr_le_Q_zero Y H hZ h5
@@ -742,7 +745,7 @@ private theorem sq_mem_Z_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   have hds : dsFrattini (Y.Q 0) = Y.Z 0 := dsFrattini_Q_zero_eq_Z_zero Y H hZ
   have : Finite ↥(Y.Q 0) := finite_of_le_stabilizer Y.hyp (Y.Q_le_Gi 0)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 ↥(Y.Q 0)) := ⟨pCoreOf_isPGroup' (Y.Gi 0)⟩
+  have : Fact (IsPGroup 2 ↥(Y.Q 0)) := ⟨ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)⟩
   have hx' : (⟨x, hx⟩ : ↥(Y.Q 0)) ^ 2 ∈ frattini ↥(Y.Q 0) :=
     CFSG.pth_power_mem_frattini_of_isPGroup (p := 2) (R := ↥(Y.Q 0)) ⟨x, hx⟩
   have hmem : x ^ 2 ∈ dsFrattini (Y.Q 0) := ⟨_, hx', rfl⟩
@@ -760,10 +763,6 @@ private theorem Q_two_eq_conj (Y : Setup Γ G) :
     Y.Q 2 = conjSub (Y.τ ^ (1 : ℤ)) (Y.Q 0) := by
   simpa using Y.Q_add 1 0
 
-private theorem Z_two_eq_conj (Y : Setup Γ G) :
-    Y.Z 2 = conjSub (Y.τ ^ (1 : ℤ)) (Y.Z 0) := by
-  simpa using Y.Z_add 1 0
-
 private theorem sq_mem_Z_two (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (hZ : Y.Zt 0 = ⊥) {x : G} (hx : x ∈ Y.Q 2) : x * x ∈ Y.Z 2 := by
   rw [Q_two_eq_conj] at hx
@@ -771,7 +770,7 @@ private theorem sq_mem_Z_two (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   rw [Subgroup.mem_map] at hx
   obtain ⟨y, hy, rfl⟩ := hx
   have hy2 : y * y ∈ Y.Z 0 := sq_mem_Z_zero Y H hZ hy
-  rw [Z_two_eq_conj]
+  rw [Z_two_eq]
   refine Subgroup.mem_map.mpr ⟨y * y, hy2, ?_⟩
   simp [map_mul]
 
@@ -785,7 +784,7 @@ private theorem commutator_mem_Z_two (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   obtain ⟨a, ha, rfl⟩ := hx
   obtain ⟨b, hb, rfl⟩ := hy
   have hab : ⁅a, b⁆ ∈ Y.Z 0 := commutator_mem_Z_zero Y H hZ ha hb
-  rw [Z_two_eq_conj]
+  rw [Z_two_eq]
   refine Subgroup.mem_map.mpr ⟨⁅a, b⁆, hab, ?_⟩
   simp [map_commutatorElement]
 
@@ -1191,7 +1190,7 @@ private theorem card_nbrCore_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : 
       have h := nbrCore_smul Y (Y.L_le_Gi 1 haL) (Y.vert 0)
       rw [ha0] at h
       exact h.symm
-    rw [hA2eq, card_conjSub]
+    rw [hA2eq, Loc442Q.card_conjSub_eq]
   have hsq : Nat.card ↥(nbrCore Y (Y.vert 0)) *
       Nat.card ↥(nbrCore Y (Y.vert 0)) = 256 := by
     rw [← hcardA0A2] at hprod
@@ -1205,7 +1204,7 @@ private theorem card_nbrCore_of_adj (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ 
     ((Y.adj 0).symm) hv
   have h := nbrCore_smul Y (Y.L_le_Gi 1 hgL) (Y.vert 0)
   rw [hg0] at h
-  rw [← h, card_conjSub, card_nbrCore_zero Y H hZ h5]
+  rw [← h, Loc442Q.card_conjSub_eq, card_nbrCore_zero Y H hZ h5]
 
 private theorem vertZ_third_le_Z_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Zt 0 = ⊥)
     {x : V} (hx1 : Γ.Adj (Y.vert 1) x) : vertZ (G := G) x ≤ Y.Z 1 := by
@@ -1229,7 +1228,7 @@ private theorem card_vertZ_third (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y
     have h := vertZ_smul (G := G) b (Y.vert 0)
     rw [hb0] at h
     exact h
-  rw [hZxeq, card_conjSub, hZ0card]
+  rw [hZxeq, Loc442Q.card_conjSub_eq, hZ0card]
 
 private theorem third_inf_two (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Zt 0 = ⊥)
     (h5 : s = 5) {x : V} (hx1 : Γ.Adj (Y.vert 1) x) (hx0 : x ≠ Y.vert 0)
@@ -1436,7 +1435,7 @@ private theorem relSet_Z_one_eq_union (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (h
   have hZ2leZ1 : Y.Z 2 ≤ Y.Z 1 := by rw [hZ1eq]; exact le_sup_right
   have hZ2leQ1 : Y.Z 2 ≤ Y.Q 1 := hZ2leZ1.trans hZ1leQ1
   have hZ2card : Nat.card ↥(Y.Z 2) = 2 := by
-    rw [Z_two_eq_conj Y, card_conjSub, hZ0card]
+    rw [Z_two_eq Y, Loc442Q.card_conjSub_eq, hZ0card]
   have hZxle : vertZ (G := G) x ≤ Y.Z 1 := vertZ_third_le_Z_one Y H hZ hx1
   have hZxleQ1 : vertZ (G := G) x ≤ Y.Q 1 := hZxle.trans hZ1leQ1
   have hZxcard : Nat.card ↥(vertZ (G := G) x) = 2 := card_vertZ_third Y H hZ hx1

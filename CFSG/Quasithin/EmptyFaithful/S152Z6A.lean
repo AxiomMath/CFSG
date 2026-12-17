@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152FinChief
 public import CFSG.Quasithin.EmptyFaithful.S152FinRank
 public import CFSG.Quasithin.EmptyFaithful.S152NBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {H T V A : Subgroup G}
 
 theorem isMinOffender_cjSub' (hT : IsSylowTwoOf T H) (hA : A ∈ deltaSet H V) {h : G} (hh : h ∈ H)
     (hAT : IsMaxElemAbelian T (cjSub h A)) : IsMinOffender T H V (cjSub h A) := by
-  have hQT := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT := pCoreOf_le_of_isSylowTwoOf hT
   have hAδ := S152N.cjSub_mem_deltaSet hh hA
   refine ⟨hAT, fun hmax => hAδ.2.1 hmax.1, fun A'' hA'' hA''n => ?_, hAδ.2.2.2⟩
   have hA''nle : ¬ A'' ≤ pCoreOf 2 H := fun hle =>
@@ -149,7 +150,7 @@ theorem relIndex_delta_two_or_four (hφ : Nonempty (OTwoQuot H ≃* S152N.W3)) (
     rw [inf_comm, Subgroup.inf_relIndex_right]
   rw [h1] at hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (B2F.isPGroup_of_isElemAbelian hA.1.2.1).index ((A ⊓ pCoreOf 2 H).subgroupOf A)
+  obtain ⟨n, hn⟩ := (G92.isPGroup_two_of_elem hA.1.2.1).index ((A ⊓ pCoreOf 2 H).subgroupOf A)
   have hn' : (A ⊓ pCoreOf 2 H).relIndex A = 2 ^ n := hn
   have hne : (A ⊓ pCoreOf 2 H).relIndex A ≠ 1 := fun h =>
     hA.2.1 (le_inf_iff.1 (Subgroup.relIndex_eq_one.1 h)).2
@@ -173,7 +174,7 @@ theorem inf_centralizer_eq_inf' {U A : Subgroup G} (hA : IsMaxElemAbelian H A)
     exact ⟨inf_centralizer_le_of_isMaxElemAbelian hU hUH hA hx, hx.1⟩
   · intro hx
     exact ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha =>
-      B2F.isElemAbelian_comm hA.2.1 ha hx.1⟩
+      LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hx.1⟩
 
 structure Data4 (V H A : Subgroup G) : Prop where
   rel : (A ⊓ pCoreOf 2 H).relIndex A = 4

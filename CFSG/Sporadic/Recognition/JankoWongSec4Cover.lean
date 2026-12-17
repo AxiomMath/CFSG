@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongInvolutionData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -140,9 +142,6 @@ namespace IsCover8
 
 variable {E : Type*} [Group E] {ρ : E →* Perm (Fin 8)} {z : E}
 
-theorem conj_inv_pow (g x : E) (n : ℕ) : (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
-  simpa using conj_pow (a := g⁻¹) (b := x) (i := n)
-
 theorem conj_mul_z' (h : IsCover8 ρ z) (g w : E) : g⁻¹ * (w * z) * g = g⁻¹ * w * g * z := by
   calc g⁻¹ * (w * z) * g = g⁻¹ * w * (z * g) := by simp only [mul_assoc]
     _ = g⁻¹ * w * (g * z) := by rw [← h.mul_z_comm g]
@@ -247,7 +246,7 @@ theorem exists_sec4_lifts (h : IsCover8 ρ z) {σ₁ u : E} (hσ : ρ σ₁ = pe
   have hvsq : ((v₁ * u) ^ 2) ^ 2 = z :=
     h.sq_eq_z_of_type22 (by rw [hρv]; exact cycleType_jwPermV)
   have hv1sq : v₁ ^ 2 = z := h.sq_eq_z_of_type22 (by rw [hv₁]; exact cycleType_jwPermV1)
-  have hσ₂3 : (u⁻¹ * σ₁ * u) ^ 3 = 1 := by rw [conj_inv_pow, hσ3]; group
+  have hσ₂3 : (u⁻¹ * σ₁ * u) ^ 3 = 1 := by rw [Wreathed.BrauerWong.inv_conj_pow, hσ3]; group
   have hu_inv : u⁻¹ = u := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hu2)
   refine ⟨a₁, (v₁ * u) ^ 2, v₁, ha₁, hρv, hv₁, ha1sq, ?_⟩
   set v := (v₁ * u) ^ 2 with hv
@@ -261,12 +260,12 @@ theorem exists_sec4_lifts (h : IsCover8 ρ z) {σ₁ u : E} (hσ : ρ σ₁ = pe
       rw [map_mul, ha₂, hρv]; exact cycleType_jwPermA2_mul_V))
   ·
     refine h.eq_of_cube_one ?_ (by rw [inv_pow, hσ₂3, inv_one]) ?_
-    · rw [conj_inv_pow, hσ₂3]; group
+    · rw [Wreathed.BrauerWong.inv_conj_pow, hσ₂3]; group
     · simp only [map_mul, map_inv, hρv, hσ, hu]
       rw [jwPermT_inv_conj_permA3]; exact jwPermV_conj_permB3
   ·
     refine h.eq_of_cube_one ?_ (by rw [inv_pow, hσ3, inv_one]) ?_
-    · rw [conj_inv_pow, hσ3]; group
+    · rw [Wreathed.BrauerWong.inv_conj_pow, hσ3]; group
     · simp only [map_mul, map_inv, hρv, hσ]; exact jwPermV_conj_permA3
   ·
     exact h.commute_of_sq_sq_prod_one ha1sq ha2sq
@@ -292,13 +291,13 @@ theorem exists_sec4_lifts (h : IsCover8 ρ z) {σ₁ u : E} (hσ : ρ σ₁ = pe
       _ = σ₁ := by group
   ·
     refine h.eq_of_cube_one ?_ (by rw [inv_pow, hσ₂3, inv_one]) ?_
-    · rw [conj_inv_pow, hσ₂3]; group
+    · rw [Wreathed.BrauerWong.inv_conj_pow, hσ₂3]; group
     · simp only [map_mul, map_inv, hv₁, hσ, hu]
       rw [jwPermT_inv_conj_permA3]; exact jwPermV1_conj_permB3
   · exact h.cube_of_normalization hσ3 ha1sq hR4
   · have h1 := h.cube_of_normalization hσ3 ha1sq hR4
     have : (u⁻¹ * a₁ * u) * (u⁻¹ * σ₁ * u) = u⁻¹ * (a₁ * σ₁) * u := by group
-    rw [this, conj_inv_pow, h1]; group
+    rw [this, Wreathed.BrauerWong.inv_conj_pow, h1]; group
 
 end IsCover8
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cFFGen
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cNot3
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,7 +17,7 @@ theorem ordA_ne_m23 {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n) : ordA (m - 1) (2 
   obtain ⟨r, hr, hr'⟩ := (profile_ordA (n := m - 1) (by omega) hn).two
   rw [hr'] at he
   have h7 : n * ((m - 1) * (m - 1 + 1) / 2) = 7 :=
-    eq_of_two_pow_mul_odd hr ⟨39847, by norm_num⟩ he
+    eq_of_pow_mul_odd hr ⟨39847, by norm_num⟩ he
   have hn7 : n ∣ 7 := Dvd.intro _ h7
   rcases (by norm_num : Nat.Prime 7).eq_one_or_self_of_dvd n hn7 with rfl | rfl
   ·
@@ -36,7 +38,7 @@ theorem ordA_ne_m23 {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n) : ordA (m - 1) (2 
       have : 2 * 3 ≤ (m - 1) * (m - 1 + 1) := Nat.mul_le_mul (by omega) (by omega)
       omega
     subst hm2
-    rw [← hr', show (2 : ℕ) - 1 = 1 from rfl, ordA_one_two_pow_eq (n := 7) (by norm_num)] at he
+    rw [← hr', show (2 : ℕ) - 1 = 1 from rfl, ordA_one_two_pow_eq (f := 7) (by norm_num)] at he
     norm_num at he
 
 section M23
@@ -89,7 +91,7 @@ theorem false_of_statedSp_of_m23 {K : Type} [Field K] [Finite K] {n : ℕ}
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   · have hK2 : Nat.card K = 2 := by rw [hK, show n = 1 by omega, pow_one]
     exact false_of_card_le_of_m23 hY hN hQ ψ hψ hYc f hf
-      (by rw [card_statedSp_two_two hK2]; norm_num) (by rw [card_statedSp_two_two hK2]; norm_num)
+      (by rw [S153M.card_statedSp_two_of_two hK2]; norm_num) (by rw [S153M.card_statedSp_two_of_two hK2]; norm_num)
   · have hmod : IsPSp4 2 n
         (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 K)) :=
       ⟨⟨Nat.prime_two, hn, le_rfl, by
@@ -112,7 +114,7 @@ theorem false_of_statedSp_of_m23 {K : Type} [Field K] [Finite K] {n : ℕ}
       (profile_ordBC (n := 2) hn).two
     rw [hr']
     intro he
-    have := eq_of_two_pow_mul_odd hr ⟨39847, by norm_num⟩ he
+    have := eq_of_pow_mul_odd hr ⟨39847, by norm_num⟩ he
     omega
 
 theorem false_of_G2_of_m23
@@ -149,7 +151,7 @@ theorem false_of_G2_of_m23
     obtain ⟨r, hr, hr'⟩ := (profile_ordG2 hn).two
     rw [hr']
     intro he
-    have := eq_of_two_pow_mul_odd hr ⟨39847, by norm_num⟩ he
+    have := eq_of_pow_mul_odd hr ⟨39847, by norm_num⟩ he
     omega
 
 end M23

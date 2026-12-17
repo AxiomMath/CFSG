@@ -1,27 +1,14 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c7Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
 namespace CFSG.Quasithin.A38c7
 
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.FLc
-
-private theorem isSylowTwoOf_map_hom_range {G K : Type*} [Group G] [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
 
 private theorem exists_card_map_eq {A F : Type} [Group A] [Finite A] [Group F] {ρ : A →* F}
     (hker : IsPGroup 2 ρ.ker) {Y : Subgroup A} (hY : ∃ a, Nat.card Y = 2 ^ a * 3) :
@@ -51,9 +38,9 @@ private theorem exists_quotient_hom {G : Type} [Group G] [Finite G] {L S : Subgr
   set M : Subgroup G := Subgroup.normalizer (L : Set G) with hM
   set N : Subgroup G := (CFSG.pCore 2 ↥L).map L.subtype with hN
   have hLM : L ≤ M := Subgroup.le_normalizer
-  have hSM : S ≤ M := le_normalizer_of_conj_mem hSL
+  have hSM : S ≤ M := CFSG.le_normalizer_of_conj hSL
   have hMN : M ≤ Subgroup.normalizer (N : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 ↥L)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 ↥L)
   have hNM : (N.subgroupOf M).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hMN
   refine ⟨↥M ⧸ N.subgroupOf M, inferInstance, inferInstance,
     (QuotientGroup.mk' (N.subgroupOf M)).comp (Subgroup.inclusion hLM),

@@ -41,13 +41,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK429
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp projOmegaPlus projOmegaMinus f4TwoIndex)
 
-theorem mod_three_eq_one_or_two_of_prime {p : ℕ} [hp : Fact p.Prime] (h3 : 3 < p) :
-    p % 3 = 1 ∨ p % 3 = 2 := by
-  have h0 : p % 3 ≠ 0 := fun h => by
-    have := hp.out.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h)
-    omega
-  omega
-
 section Assembly
 
 theorem six_holds : ∀ s ∈ sporadics42, RowSOf429 (Spor s) := by

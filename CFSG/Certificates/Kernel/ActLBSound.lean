@@ -31,7 +31,7 @@ theorem relsOK_mem' : ∀ {rels : List (List Nat)}, relsOK k m Nf rels = true �
   | [], _, r, hr => absurd hr List.not_mem_nil
   | r' :: rs, h, r, hr => by
     change andB (Nat.beq (wordAp k m Nf r' (idP k)) (idP k)) (relsOK k m Nf rs) = true at h
-    obtain ⟨h1, h2⟩ := Sem.andB_eq h
+    obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
     rcases List.mem_cons.mp hr with rfl | hr
     · exact Nat.eq_of_beq_eq_true h1
     · exact relsOK_mem' h2 r hr

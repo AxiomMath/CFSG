@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -137,17 +138,6 @@ theorem testBit_orAcc (f : ℕ → ℕ) (m t : ℕ) :
 
 theorem dec_apply (n c : ℕ) (i j : Fin n) : dec n c i j = ent (c.testBit (n * i + j)) := rfl
 
-theorem idx_lt {n i j : ℕ} (hi : i < n) (hj : j < n) : n * i + j < n * n := by
-  have : n * i + n ≤ n * n := by
-    rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left n hi
-  omega
-
-theorem idx_div {n i j : ℕ} (hj : j < n) : (n * i + j) / n = i := by
-  rw [Nat.add_comm, Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt hj, Nat.zero_add]
-
-theorem idx_mod {n i j : ℕ} (hj : j < n) : (n * i + j) % n = j := by
-  rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
-
 theorem idx_eq {n p : ℕ} : n * (p / n) + p % n = p := Nat.div_add_mod p n
 
 theorem idx_div_lt {n p : ℕ} (hp : p < n * n) : p / n < n :=
@@ -162,9 +152,9 @@ theorem exists_dec (n : ℕ) (M : Matrix (Fin n) (Fin n) (ZMod 2)) :
     if h : p / n < n ∧ p % n < n then decide (M ⟨p / n, h.1⟩ ⟨p % n, h.2⟩ = 1) else false
   refine ⟨build f (n * n), build_lt _ _, ?_⟩
   ext i j
-  rw [dec_apply, testBit_build, decide_eq_true (idx_lt i.2 j.2), Bool.true_and]
-  have h1 := idx_div (i := i.1) j.2
-  have h2 := idx_mod (i := i.1) j.2
+  rw [dec_apply, testBit_build, decide_eq_true (lt_mul_of_lt i.2 j.2), Bool.true_and]
+  have h1 := idx_div (j := i.1) j.2
+  have h2 := KS.SporSch.mod_mulAddG (j := i.1) j.2
   have hh : (n * i + j) / n < n ∧ (n * i + j) % n < n := by rw [h1, h2]; exact ⟨i.2, j.2⟩
   simp only [f, hh, and_self, ↓reduceDIte]
   have e : (⟨(n * i + j) / n, hh.1⟩ : Fin n) = i := Fin.ext h1
@@ -187,7 +177,7 @@ theorem dec_eq_dec_iff {n a b : ℕ} : dec n a = dec n b ↔ a % 2 ^ (n * n) = b
   · intro h
     ext i j
     rw [dec_apply, dec_apply]
-    have hl := idx_lt i.2 j.2
+    have hl := lt_mul_of_lt i.2 j.2
     have ha := Nat.testBit_mod_two_pow a (n * n) (n * i + j)
     have hb := Nat.testBit_mod_two_pow b (n * n) (n * i + j)
     rw [h, decide_eq_true hl, Bool.true_and] at ha
@@ -277,8 +267,8 @@ theorem dec_mulK (n a b : ℕ) : dec n (mulK n a b) = dec n a * dec n b := by
 
 theorem dec_oneK (n : ℕ) : dec n (oneK n) = 1 := by
   ext i j
-  rw [dec_apply, oneK, testBit_build, decide_eq_true (idx_lt i.2 j.2), Bool.true_and,
-    idx_div j.2, idx_mod j.2, Matrix.one_apply]
+  rw [dec_apply, oneK, testBit_build, decide_eq_true (lt_mul_of_lt i.2 j.2), Bool.true_and,
+    idx_div j.2, KS.SporSch.mod_mulAddG j.2, Matrix.one_apply]
   by_cases h : i = j
   · subst h; simp
   · have : (i : ℕ) ≠ j := fun e => h (Fin.ext e)
@@ -293,8 +283,8 @@ theorem dec_17043521 : dec 5 17043521 = 1 := by rw [← oneK_five, dec_oneK]
 
 theorem dec_transK (n a : ℕ) : dec n (transK n a) = (dec n a).transpose := by
   ext i j
-  rw [dec_apply, transK, testBit_build, decide_eq_true (idx_lt i.2 j.2), Bool.true_and,
-    idx_div j.2, idx_mod j.2, Matrix.transpose_apply, dec_apply, bitK_eq]
+  rw [dec_apply, transK, testBit_build, decide_eq_true (lt_mul_of_lt i.2 j.2), Bool.true_and,
+    idx_div j.2, KS.SporSch.mod_mulAddG j.2, Matrix.transpose_apply, dec_apply, bitK_eq]
 
 @[expose] def powK (n a k : ℕ) : ℕ := Nat.rec (motive := fun _ => ℕ) (oneK n)
   (fun _ acc => mulK n acc a) k
@@ -366,13 +356,11 @@ theorem dotProduct_vdec (n a b : ℕ) : vdec n a ⬝ᵥ vdec n b = ent (dotK n a
     (bitK a 1 && bx (bitK a 3 && bitK a 8) (bitK a 5 && bitK a 6)))
     (bitK a 2 && bx (bitK a 3 && bitK a 7) (bitK a 4 && bitK a 6))
 
-theorem zmod2_neg (x : ZMod 2) : -x = x := by revert x; decide
-
 theorem det_dec3 (a : ℕ) : (dec 3 a).det = ent (det3K a) := by
   rw [Matrix.det_fin_three]
   simp only [dec_apply, det3K, bx_eq, bitK_eq, ent_xor, ent_and, Fin.val_zero, Fin.val_one,
     Fin.val_two]
-  simp only [sub_eq_add_neg, zmod2_neg]
+  simp only [sub_eq_add_neg, ZMod.neg_eq_self_mod_two]
   ring
 
 end CFSG.F2NatMat

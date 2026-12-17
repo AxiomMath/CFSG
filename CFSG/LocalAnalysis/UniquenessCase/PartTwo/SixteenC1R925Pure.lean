@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Defs
 import TauCeti.Algebra.Group.Subgroup.Normalizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,13 +10,9 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private lemma r925_natCard_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 private lemma r925_natCard_quot_eq_sixty {Y : Type} [Group Y] {Z : Subgroup Y} [Z.Normal]
     (e : Y ⧸ Z ≃* alternatingGroup (Fin 5)) : Nat.card (Y ⧸ Z) = 60 := by
-  rw [Nat.card_congr e.toEquiv, r925_natCard_alt_five]
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
 
 theorem IsPerfA5Cover.exists_card_three {Y : Type} [Group Y] [Finite Y] (h : IsPerfA5Cover Y) :
     ∃ D : Subgroup Y, Nat.card D = 3 := by

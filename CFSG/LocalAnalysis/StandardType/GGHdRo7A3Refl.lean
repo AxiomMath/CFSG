@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.StandardType.GGWAutCommon
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -17,22 +20,13 @@ open CFSG.StandardType.HdRo7SU.Small
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem hdRo7A3ReflAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
 private theorem hdRo7A3ReflAux_three_sum :
     ∀ a b c : ZMod 3, a ≠ b → a ≠ c → b ≠ c → a + b + c = 0 := by
-  decide
-
-private theorem hdRo7A3ReflAux_neg_two_mul : ∀ x : ZMod 3, -(2 * x) = x := by decide
-
-private theorem hdRo7A3ReflAux_two_mul_neg : ∀ x : ZMod 3, (2 : ZMod 3) * x = -x := by
   decide
 
 private theorem hdRo7A3ReflAux_third :
     ∀ a b x : ZMod 3, a ≠ b → x ≠ a → x ≠ b → x = -(a + b) := by
   decide
-
-private theorem hdRo7A3ReflAux_neg_two_eq_one : (-2 : ZMod 3) = 1 := by decide
 
 private theorem hdRo7A3ReflAux_zero_ne_one : (0 : ZMod 3) ≠ 1 := by decide
 
@@ -48,10 +42,6 @@ private theorem hdRo7A3ReflAux_sum_zmod3 {M : Type} [AddCommMonoid M] (F : ZMod 
   rw [huniv, Finset.sum_insert (by decide), Finset.sum_insert (by decide)]
   simp only [Finset.sum_singleton]
   abel
-
-private theorem hdRo7A3ReflAux_mem012 (a : ZMod 3) : a = 0 ∨ a = 1 ∨ a = 2 := by
-  have hmem : a ∈ ({0, 1, 2} : Finset (ZMod 3)) := by decide +revert
-  simpa using hmem
 
 private theorem hdRo7A3ReflAux_fiber {m : ℕ} (ĥ : Fin m → ZMod 3) (G : ZMod 3 → ZMod 3) :
     ∑ i, G (ĥ i) =
@@ -119,9 +109,9 @@ private theorem hdRo7A3ReflAux_congr {m : ℕ} (hm : 3 ∣ m) {ĥ : Fin m → ZM
     have hB1 : ((Finset.univ.filter fun i => ĥ i = 1).card : ZMod 3) =
         -(2 * ((Finset.univ.filter fun i => ĥ i = 2).card : ZMod 3)) := by
       linear_combination hB
-    exact hB1.trans (hdRo7A3ReflAux_neg_two_mul _)
+    exact hB1.trans (ggQ2xT_neg_two_mul _)
   intro a
-  rcases hdRo7A3ReflAux_mem012 a with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases a with rfl | rfl | rfl
   · rfl
   · exact hN1.trans hN0.symm
   · exact hN0.symm
@@ -298,7 +288,7 @@ private theorem hdRo7A3ReflAux_neg_perm {m : ℕ} {ĥ : Fin m → ZMod 3} {a b :
     · rw [hτc i h h']
       have hc : ĥ i = -(a + b) := hdRo7A3ReflAux_third a b (ĥ i) hab h h'
       rw [hc]
-      linear_combination -(hdRo7A3ReflAux_two_mul_neg (a + b))
+      linear_combination -(two_mul_eq_neg (a + b))
 
 private theorem hdRo7A3ReflAux_dvd_of_distinct {n0 n1 n2 r : ℕ} (h0 : n0 ≤ 9) (h1 : n1 ≤ 9)
     (h2 : n2 ≤ 9) (hs : n0 + n1 + n2 = 9) (hd01 : n0 ≠ n1) (hd02 : n0 ≠ n2)
@@ -453,7 +443,7 @@ theorem a3_reflM9_holds : A3ReflM9Leaf := by
       rw [LinearMap.neg_apply] at h1
       have h2 : (2 : ZMod 3) * φ z = 0 := by
         linear_combination -h1
-      exact (mul_eq_zero.mp h2).resolve_left hdRo7A3ReflAux_two_ne_zero
+      exact (mul_eq_zero.mp h2).resolve_left two_ne_zero_z3
     rw [hrf z, hφz, zero_smul, sub_zero]
   ·
     exfalso
@@ -490,6 +480,6 @@ theorem a3_reflM9_holds : A3ReflM9Leaf := by
       ((Finset.univ.filter fun i => ĥ i = a).card : ZMod 3) * (g a * a)),
       hzero 0, hzero 1, hzero 2] at hsumfh
     simp only [zero_mul, add_zero] at hsumfh
-    exact hdRo7A3ReflAux_two_ne_zero hsumfh.symm
+    exact two_ne_zero_z3 hsumfh.symm
 
 end CFSG.StandardType.HdRo7A3

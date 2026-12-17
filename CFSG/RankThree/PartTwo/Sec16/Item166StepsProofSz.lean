@@ -11,23 +11,17 @@ open CFSG.Blueprint CFSG.LieType.Ree
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem suzukiSElt_zero_mul_zero (hK : Nat.card K = 2 ^ (2 * a + 1))
-    (v w : K) : suzukiSElt a K 0 v * suzukiSElt a K 0 w = suzukiSElt a K 0 (v + w) := by
-  have hθ0 : 2 ^ (a + 1) ≠ 0 := pow_ne_zero _ two_ne_zero
-  rw [suzukiSElt_mul hK]
-  congr 1 <;> simp [zero_pow hθ0]
-
 theorem suzukiZ0_comm (hK : Nat.card K = 2 ^ (2 * a + 1))
     {x y : suzukiGroup a K} (hx : x ∈ suzukiZ0 a K) (hy : y ∈ suzukiZ0 a K) : x * y = y * x := by
   obtain ⟨v, rfl⟩ := (mem_suzukiZ0_iff hK).mp hx
   obtain ⟨w, rfl⟩ := (mem_suzukiZ0_iff hK).mp hy
-  rw [suzukiSElt_zero_mul_zero hK, suzukiSElt_zero_mul_zero hK, add_comm]
+  rw [LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_zero_mul hK, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_zero_mul hK, add_comm]
 
 theorem suzukiZ0_sq (hK : Nat.card K = 2 ^ (2 * a + 1))
     {x : suzukiGroup a K} (hx : x ∈ suzukiZ0 a K) : x ^ 2 = 1 := by
   obtain ⟨v, rfl⟩ := (mem_suzukiZ0_iff hK).mp hx
   obtain ⟨h2, -⟩ := suzuki_frob_data a hK
-  rw [sq, suzukiSElt_zero_mul_zero hK, ← suzukiSElt_zero_zero hK]
+  rw [sq, LocalAnalysis.ComponentInitial.SuzukiCoverBound.suzukiSElt_zero_mul hK, ← suzukiSElt_zero_zero hK]
   exact congrArg (suzukiSElt a K 0) (by linear_combination v * h2)
 
 theorem suzukiZ0_ne_bot (hK : Nat.card K = 2 ^ (2 * a + 1)) :

@@ -63,7 +63,7 @@ theorem exists_sep_vec {m : ℕ} {z z' : Fin m → K} (hz0 : z ≠ 0) (hz : herm
     apply hind μ₀⁻¹
     rw [hzz, smul_smul, inv_mul_cancel₀ hc, one_smul]
   set β := herm frob z c₀ with hβ
-  obtain ⟨a, ha⟩ := AS35L.exists_add_frob_eq (herm_self_eq_zero_or_one c₀)
+  obtain ⟨a, ha⟩ := AS35K.exists_add_frob_eq (herm_self_eq_zero_or_one c₀)
   set μ : K := frob (a * β⁻¹) with hμ
   have hfμ : frob μ * β = a := by rw [hμ, frob_frob, mul_assoc, inv_mul_cancel₀ hc₀, mul_one]
   have hz'z : herm frob z' z = 0 := herm_eq_zero_comm frob frob_frob hzz'
@@ -170,19 +170,19 @@ theorem commute_iff_vec {d e : L} (hd : d ∈ D) (he : e ∈ D) {z z' : Fin k �
     (hz : herm frob z z = 0) (hz0' : z' ≠ 0) (hz' : herm frob z' z' = 0)
     (hdz : ψ (QuotientGroup.mk d) = tq (ι k z)) (hez : ψ (QuotientGroup.mk e) = tq (ι k z')) :
     d * e = e * d ↔ herm frob z z' = 0 := by
-  rw [hD.commute_iff hk ψ hd he, hdz, hez, tq_commute_iff (by omega) (ι_ne_zero hz0)
-    (by rw [herm_ι_ι]; exact hz) (ι_ne_zero hz0') (by rw [herm_ι_ι]; exact hz'), herm_ι_ι]
+  rw [hD.commute_iff hk ψ hd he, hdz, hez, tq_commute_iff (by omega) (AS35ZS.ι_ne_zero' hz0)
+    (by rw [herm_ι_ι]; exact hz) (AS35ZS.ι_ne_zero' hz0') (by rw [herm_ι_ι]; exact hz'), herm_ι_ι]
 
 theorem exists_mem_of_vec {z : Fin k → K} (hz0 : z ≠ 0) (hz : herm frob z z = 0) :
     ∃ d ∈ D, ψ (QuotientGroup.mk d) = tq (ι k z) ∧ d * r = r * d ∧ d * t = t * d := by
   have hι : herm frob (ι k z) (ι k z) = 0 := by rw [herm_ι_ι]; exact hz
-  obtain ⟨d, hd, hdz⟩ := hD.exists_eq hk ψ (tq_mem_DG (ι_ne_zero hz0) hι)
+  obtain ⟨d, hd, hdz⟩ := hD.exists_eq hk ψ (tq_mem_DG (AS35ZS.ι_ne_zero' hz0) hι)
   refine ⟨d, hd, hdz, ?_, ?_⟩
   · rw [hD.commute_iff hk ψ hd hr, hdz, hψr]
-    exact (tq_commute_iff (by omega) (ι_ne_zero hz0) hι v₀_ne_zero herm_v₀_v₀).2
+    exact (tq_commute_iff (by omega) (AS35ZS.ι_ne_zero' hz0) hι v₀_ne_zero herm_v₀_v₀).2
       (herm_ι_v₀ z)
   · rw [hD.commute_iff hk ψ hd ht, hdz, hψt]
-    exact (tq_commute_iff (by omega) (ι_ne_zero hz0) hι u₀_ne_zero herm_u₀_u₀).2
+    exact (tq_commute_iff (by omega) (AS35ZS.ι_ne_zero' hz0) hι u₀_ne_zero herm_u₀_u₀).2
       (herm_ι_u₀ z)
 
 omit hr ht hψr hψt in
@@ -193,8 +193,8 @@ theorem ne_smul_of_ne {d e : L} (hd : d ∈ D) (he : e ∈ D) (hde : d ≠ e) {z
   intro hc
   apply hde
   refine hD.mk_injOn hk ψ hd he (ψ.injective ?_)
-  rw [hdz, hez, tq_eq_tq_iff (by omega) (ι_ne_zero hz0) (by rw [herm_ι_ι]; exact hz)
-    (ι_ne_zero hz0') (by rw [herm_ι_ι]; exact hz')]
+  rw [hdz, hez, tq_eq_tq_iff (by omega) (AS35ZS.ι_ne_zero' hz0) (by rw [herm_ι_ι]; exact hz)
+    (AS35ZS.ι_ne_zero' hz0') (by rw [herm_ι_ι]; exact hz')]
   exact ⟨c, by rw [hc, map_smul]⟩
 
 theorem exists_sep {f f' : L} (hf : f ∈ D) (hf' : f' ∈ D) (hfr : f * r = r * f)

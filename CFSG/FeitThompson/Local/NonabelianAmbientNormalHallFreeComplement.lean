@@ -9,6 +9,10 @@ import CFSG.FeitThompson.Local.CriticalSubgroupFixedLine
 import CFSG.FeitThompson.Local.KappaPrimeLineFixedEquivalence
 import CFSG.FeitThompson.Local.ControlledNormalElementaryPlane
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -32,7 +36,7 @@ theorem coe_mul_coe_of_isSemidirect {X Y Z : Subgroup G} (h : IsSemidirect X Y Z
 
 theorem natCard_mul_natCard_of_isSemidirect [Finite G] {X Y Z : Subgroup G}
     (h : IsSemidirect X Y Z) : Nat.card ↥Y * Nat.card ↥Z = Nat.card ↥X := by
-  have h2 := natCard_mul_mul_natCard_inf Y Z
+  have h2 := card_setMul_mul_card_inf Y Z
   rw [coe_mul_coe_of_isSemidirect h, h.2.2.2.2, Subgroup.card_bot, mul_one] at h2
   simpa using h2.symm
 
@@ -40,7 +44,7 @@ theorem index_subgroupOf_of_isSemidirect [Finite G] {X Y Z : Subgroup G}
     (h : IsSemidirect X Y Z) : (Y.subgroupOf X).index = Nat.card ↥Z := by
   have h1 : Nat.card ↥(Y.subgroupOf X) * (Y.subgroupOf X).index = Nat.card ↥X :=
     Subgroup.card_mul_index _
-  rw [natCard_subgroupOf_eq h.1] at h1
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h.1] at h1
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos
     (h1.trans (natCard_mul_natCard_of_isSemidirect h).symm)
 
@@ -70,7 +74,7 @@ theorem natCard_dvd_relIndex [Finite G] {M E U K : Subgroup G} (hKM : K ≤ M)
     Nat.card ↥U ∣ K.relIndex M := by
   have h1 : Nat.card ↥(K.subgroupOf M) * (K.subgroupOf M).index = Nat.card ↥M :=
     Subgroup.card_mul_index _
-  rw [natCard_subgroupOf_eq hKM] at h1
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKM] at h1
   have h2 : Nat.card ↥(sigmaCore M) * (Nat.card ↥U * Nat.card ↥K) = Nat.card ↥M := by
     rw [natCard_mul_natCard_of_isSemidirect hE, natCard_mul_natCard_of_isSemidirect hM]
   have h3 : Nat.card ↥K * (K.subgroupOf M).index
@@ -79,14 +83,6 @@ theorem natCard_dvd_relIndex [Finite G] {M E U K : Subgroup G} (hKM : K ≤ M)
   have h4 : (K.subgroupOf M).index = Nat.card ↥(sigmaCore M) * Nat.card ↥U :=
     Nat.eq_of_mul_eq_mul_left Nat.card_pos h3
   exact ⟨Nat.card ↥(sigmaCore M), by rw [Subgroup.relIndex, h4]; ring⟩
-
-theorem isMulCommutative_of_map_subtype {U : Subgroup G} {S : Subgroup ↥U}
-    (h : IsMulCommutative ↥(S.map U.subtype)) : IsMulCommutative ↥S := by
-  have := h
-  refine IsMulCommutative.of_comm fun a b => ?_
-  have ha : ((a : ↥U) : G) ∈ S.map U.subtype := ⟨a, a.2, rfl⟩
-  have hb : ((b : ↥U) : G) ∈ S.map U.subtype := ⟨b, b.2, rfl⟩
-  exact Subtype.ext (Subtype.ext (setLike_mul_comm ha hb))
 
 theorem sylow_isMulCommutative_of_le [Finite G] {p : ℕ} (hp : p.Prime) {U E : Subgroup G}
     (hUE : U ≤ E) (hab : ∀ P : Subgroup G, IsSylowOf p P E → IsMulCommutative ↥P)
@@ -160,7 +156,7 @@ theorem FNI_nonabelian_ambient_normal_hall_free_complement
     hK.2.2 r (Nat.primeFactors_mono (natCard_dvd_relIndex hK.1 hplane.decomp hsemi) hrelne hr)
   have hUhall : IsHallPiSubgroup ((kappaPrimes M)ᶜ) (U.subgroupOf E) := by
     refine ⟨isPiSubgroup_iff.2 fun r hr => ?_, fun r hr => ?_⟩
-    · rw [natCard_subgroupOf_eq hUE] at hr
+    · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hUE] at hr
       exact hUprimes r hr
     · rw [index_subgroupOf_of_isSemidirect hsemi] at hr
       simpa using hK.2.1 r hr
@@ -169,7 +165,7 @@ theorem FNI_nonabelian_ambient_normal_hall_free_complement
   have hA₀U : A₀ ≤ U := by
     have hpi : IsPiSubgroup ((kappaPrimes M)ᶜ) (A₀.subgroupOf E) := by
       refine isPiSubgroup_iff.2 fun r hr => ?_
-      rw [natCard_subgroupOf_eq hA₀E, hA₀card] at hr
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hA₀E, hA₀card] at hr
       have hrp : r = p := by
         obtain ⟨hrp, hrd, -⟩ := Nat.mem_primeFactors.1 hr
         exact (Nat.prime_dvd_prime_iff_eq hrp hplane.prime).1 hrd

@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74XShape
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74OIBar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74QDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -83,9 +92,9 @@ theorem exists_decomp_pow_odd (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = 
             (spinZ K * tSeven K * c) := (hX.mul_mul_mul_comm _ _).symm
         _ = spinZ K * a * (tSeven K * b) * (spinZ K * tSeven K * c) := by
             rw [hat.mul_mul_mul_comm]
-    · rw [(hz _).mul_pow, pow_eq_self_of_mul_self hzz hpo, e1, hzz]
-    · rw [hbt.symm.mul_pow, pow_eq_self_of_mul_self htt hpo, e2, htt]
-    · rw [((hz _).mul_left hct.symm).mul_pow, pow_eq_self_of_mul_self hztzt hpo, e3, hztzt]
+    · rw [(hz _).mul_pow, pow_odd_of_mul_self_eq_one hzz hpo, e1, hzz]
+    · rw [hbt.symm.mul_pow, pow_odd_of_mul_self_eq_one htt hpo, e2, htt]
+    · rw [((hz _).mul_left hct.symm).mul_pow, pow_odd_of_mul_self_eq_one hztzt hpo, e3, hztzt]
 
 theorem exists_decomp_centralizer_odd (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     {a b c e : spinGroup (quadOdd 3 K)} (ha : a ∈ spinJ₁ K) (hb : b ∈ spinJ₂ K)
@@ -134,7 +143,7 @@ theorem exists_decomp_centralizer_odd (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.c
       group
     have hpow := congrArg (· ^ p) e2
     have hza : Commute (spinZ K) a := (mem_center_iff.mp hzc a).symm
-    rw [conj_pow, hap, mul_one, mul_inv_cancel, hza.mul_pow, pow_eq_self_of_mul_self hzz hpo, hap,
+    rw [conj_pow, hap, mul_one, mul_inv_cancel, hza.mul_pow, pow_odd_of_mul_self_eq_one hzz hpo, hap,
       mul_one] at hpow
     exact hz1 hpow.symm
 
@@ -142,14 +151,14 @@ theorem card_centQThree_le_odd (hF1 : F1Odd) (hA2 : A2) (hI : IsIBar K i) (hp : 
     (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) :
     Nat.card ↥(centQThree K) ≤
       Nat.card K ^ 5 * (Nat.card ↥(spinJ₂ K) * Nat.card ↥(spinJ₃ K) * Nat.card K * 2) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨hcK, hle⟩ := hF1 K hodd
   have hKn : ∀ y ∈ centQThree K, ∀ k ∈ oddQThree K, y * k * y⁻¹ ∈ oddQThree K :=
-    fun _ hy _ hk => CFSG.Walter.conj_mem_map_of_characteristic (le_normalizer hy) hk
+    fun _ hy _ hk => conj_mem_map_of_characteristic' (le_normalizer hy) hk
   have hMN : mX K ≤ normalizer (oddQThree K : Set (spinGroup (quadOdd 3 K))) :=
     le_normalizer_of_conj_mem hKn inf_le_left
-  have hcard := card_sup_mul_card_inf_of_le_normalizer' hMN
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hMN
   have hsup : oddQThree K ⊔ mX K = centQThree K :=
     le_antisymm (sup_le (map_subtype_le _) inf_le_left) hle
   have hcK' : Nat.card ↥(oddQThree K) = Nat.card K ^ 5 := hcK
@@ -173,8 +182,8 @@ theorem not_conj_long_odd (hF1 : F1Odd) (hF2b : F2bOdd) (hA2 : A2) (hA3 : A3) (h
   have hF2 := hF2b K hodd
   have heq : Nat.card ↥(centralizer ({qOne K} : Set (spinGroup (quadOdd 3 K)))) =
       Nat.card ↥(centQThree K) := by
-    rw [← hg, card_centralizer_conj', ← hxl, show l⁻¹ * qThree K * l = l⁻¹ * qThree K * l⁻¹⁻¹ by
-      rw [inv_inv], card_centralizer_conj']
+    rw [← hg, natCard_centralizer_conj, ← hxl, show l⁻¹ * qThree K * l = l⁻¹ * qThree K * l⁻¹⁻¹ by
+      rw [inv_inv], natCard_centralizer_conj]
   have hC := card_centQThree_le_odd hF1 hA2 hI hp hp2 hK
   rw [card_spinJ₂, card_spinJ₃] at hC
   obtain ⟨r, hr'⟩ : ∃ r, r = Nat.card K ^ 2 - 1 := ⟨_, rfl⟩
@@ -197,7 +206,7 @@ theorem not_conj_short_odd (hF1 : F1Odd) (hA3 : A3) (hI : IsIBar K i) (hp : p.Pr
     (hK : Nat.card K = p ^ f) {l : spinGroup (quadOdd 3 K)}
     (hl : l * tSeven K * l⁻¹ = i) (hy : l⁻¹ * qThree K * l ∈ spinJ₁ K)
     (hy1 : l⁻¹ * qThree K * l ≠ 1) (hyp : (l⁻¹ * qThree K * l) ^ p = 1) : False := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨-, -, -, -, -, -, -, ht2J, hzt3J, -⟩ := spinZ_facts hp hp2 hK
   obtain ⟨h31, -⟩ := hA3 K hodd
@@ -214,7 +223,7 @@ theorem not_conj_short_odd (hF1 : F1Odd) (hA3 : A3) (hI : IsIBar K i) (hp : p.Pr
       _ = tSeven K := by rw [mem_centralizer_singleton_iff.mp hgt, mul_inv_cancel_right]
   obtain ⟨-, hle⟩ := hF1 K hodd
   have hKn : ∀ y ∈ centQThree K, ∀ k ∈ oddQThree K, y * k * y⁻¹ ∈ oddQThree K :=
-    fun _ hy _ hk => CFSG.Walter.conj_mem_map_of_characteristic (le_normalizer hy) hk
+    fun _ hy _ hk => conj_mem_map_of_characteristic' (le_normalizer hy) hk
   have hMN : mX K ≤ normalizer (oddQThree K : Set (spinGroup (quadOdd 3 K))) :=
     le_normalizer_of_conj_mem hKn inf_le_left
   have hK₃ : Odd (Nat.card ↥(oddQThree K)) := by
@@ -231,7 +240,7 @@ theorem not_conj_short_odd (hF1 : F1Odd) (hA3 : A3) (hI : IsIBar K i) (hp : p.Pr
     rw [hkm, ← hmi]
     group
   have hCt := sup_le_centralizer_inf (K := K) hp hp2 hK
-  have htq : tSeven K ∈ centQThree K := (mem_inf.mp (hCt (mem_sup_left ht2J))).2
+  have htq : tSeven K ∈ centQThree K := (mem_inf.mp (hCt (Subgroup.mem_sup_left ht2J))).2
   obtain ⟨k₂, hk₂def⟩ : ∃ k₂, k₂ = m'⁻¹ * (k⁻¹ * (tSeven K * k * (tSeven K)⁻¹)) * m' := ⟨_, rfl⟩
   have hk₁ : k⁻¹ * (tSeven K * k * (tSeven K)⁻¹) ∈ oddQThree K :=
     mul_mem (inv_mem hk') (hKn _ htq _ hk')
@@ -244,8 +253,8 @@ theorem not_conj_short_odd (hF1 : F1Odd) (hA3 : A3) (hI : IsIBar K i) (hp : p.Pr
       centQThree K := by
     rcases conj_t_of_mem_normalizer_fourT hp hp2 hK (inv_mem (mem_inf.mp hm'').2) with h | h <;>
       rw [inv_inv] at h <;> rw [h]
-    · exact hCt (mem_sup_left ht2J)
-    · exact hCt (mem_sup_right hzt3J)
+    · exact hCt (Subgroup.mem_sup_left ht2J)
+    · exact hCt (Subgroup.mem_sup_right hzt3J)
   have hi' : i = k₂ * (m'⁻¹ * tSeven K * m') := by
     rw [hk₂def, hi]
     group
@@ -305,7 +314,7 @@ theorem not_mixed_odd (hA3 : A3) (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp
     (hl : l * tSeven K * l⁻¹ = i) {a b c : spinGroup (quadOdd 3 K)} (ha : a ∈ spinJ₁ K)
     (hb : b ∈ spinJ₂ K) (hc : c ∈ spinJ₃ K) (hap : a ^ p = 1) (hbp : b ^ p = 1) (hcp : c ^ p = 1)
     (hy : l⁻¹ * qThree K * l = a * b * c) (ha1 : a ≠ 1) (hbc : b ≠ 1 ∨ c ≠ 1) : False := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hodd' := odd_card_spin hp hp2 hK
   obtain ⟨-, hz1, hzc, -, -, -, hz1J, -⟩ := spinZ_facts hp hp2 hK
   have hli : l⁻¹ * i * l⁻¹⁻¹ = tSeven K := by rw [inv_inv, ← hl]; group
@@ -360,7 +369,7 @@ theorem not_mixed_odd (hA3 : A3) (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp
         Commute.mul_left (commute_spinJ₁_spinJ₃ ha₂ hc₁) (commute_spinJ₂_spinJ₃_odd hodd' hb₂ hc₁)
       have h22 : Commute (a₂ * b₂) c₂ :=
         Commute.mul_left (commute_spinJ₁_spinJ₃ ha₂ hc₂) (commute_spinJ₂_spinJ₃_odd hodd' hb₂ hc₂)
-      rw [commutatorElement_eq_of_commute ((h12a.mul_right hab₂).mul_left (hba₂.mul_right h12b))
+      rw [commutatorElement_mul_mul_eq_right_of_commute ((h12a.mul_right hab₂).mul_left (hba₂.mul_right h12b))
         h11 h12 h21 h22, commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hc₁ hc₂) (inv_mem hc₁)) (inv_mem hc₂)
     exact hz1 ((spinJ_inf_eq_one_odd hp hp2 hK).2.1 hz1J (hcomm hzQ))
@@ -391,7 +400,7 @@ theorem not_mixed_odd (hA3 : A3) (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp
         (commute_spinJ₂_spinJ₃_odd hodd' hb₁ hc₂).symm
       have h22 : Commute (a₂ * c₂) b₂ := Commute.mul_left (commute_spinJ₁_spinJ₂ ha₂ hb₂)
         (commute_spinJ₂_spinJ₃_odd hodd' hb₂ hc₂).symm
-      rw [e1, e2, commutatorElement_eq_of_commute
+      rw [e1, e2, commutatorElement_mul_mul_eq_right_of_commute
         ((h12a.mul_right hac₂).mul_left (hca₂.mul_right h12c)) h11 h12 h21 h22,
         commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hb₁ hb₂) (inv_mem hb₁)) (inv_mem hb₂)
@@ -403,7 +412,7 @@ theorem shape_odd (hF1 : F1Odd) (hF2b : F2bOdd) (hA2 : A2) (hA3 : A3) (hA4 : A4)
     (hl : l * tSeven K * l⁻¹ = i) :
     ∃ a ∈ spinJ₂ K, ∃ b ∈ spinJ₃ K, a ≠ 1 ∧ b ≠ 1 ∧ a ^ p = 1 ∧ b ^ p = 1 ∧
       l⁻¹ * qThree K * l = a * b := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have : Fact p.Prime := ⟨hp⟩
   have hli : l⁻¹ * i * l⁻¹⁻¹ = tSeven K := by rw [inv_inv, ← hl]; group
   have hyl : l⁻¹ * qThree K * l = l⁻¹ * qThree K * l⁻¹⁻¹ := by rw [inv_inv]

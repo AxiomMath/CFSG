@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Quasithin.Background.C213NonQBasic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,33 +19,12 @@ theorem map_pCore_le_pCore {K : Subgroup Q} (hK : K ∈ cComp (⊤ : Subgroup Q)
   have h1 : (CFSG.pCore q ↥K).map K.subtype ≤ pCoreOf q (⊤ : Subgroup Q) := by
     have := SQTKHyp.pCoreOf_le_of_subnormal q (subnormal_of_mem_cComp hK)
     rwa [pCoreOf] at this
-  rwa [CFSG.Quasithin.pCoreOf_top q] at h1
+  rwa [F6.GoldAmL.pCoreOf_top_eq q] at h1
 
 theorem map_pCore_le {K M : Subgroup Q} (hK : K ∈ cComp (⊤ : Subgroup Q))
     (hFM : CFSG.generalizedFitting Q ≤ M) (q : ℕ) [Fact q.Prime] :
     (CFSG.pCore q ↥K).map K.subtype ≤ M :=
   (map_pCore_le_pCore hK q).trans ((CFSG.pCore_le_fitting Q q).trans (le_sup_left.trans hFM))
-
-omit [Finite Q] in
-theorem le_normalizer_map_of_characteristic {K L : Subgroup Q}
-    (hLK : L ≤ Subgroup.normalizer (K : Set Q)) (P : Subgroup ↥K) [P.Characteristic] :
-    L ≤ Subgroup.normalizer ((P.map K.subtype : Subgroup Q) : Set Q) := by
-  have key : ∀ g ∈ Subgroup.normalizer (K : Set Q), ∀ x ∈ P.map K.subtype,
-      g * x * g⁻¹ ∈ P.map K.subtype := by
-    intro g hg x hx
-    obtain ⟨x', hx', rfl⟩ := hx
-    set α : MulAut ↥K := Subgroup.normalizerMonoidHom K ⟨g, hg⟩ with hα
-    have h1 : α x' ∈ P := by
-      have := (inferInstance : P.Characteristic)
-      rw [Subgroup.characteristic_iff_map_le] at this
-      exact this α ⟨x', hx', rfl⟩
-    exact ⟨α x', h1, rfl⟩
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key l (hLK hl) x, fun hx => ?_⟩
-  have := key l⁻¹ (Subgroup.inv_mem _ (hLK hl)) _ hx
-  simpa [mul_assoc] using this
 
 omit [Finite Q] in
 theorem commutator_eq_bot_of_commutator_eq_bot {K L P : Subgroup Q} (hKL : ⁅K, L⁆ = K)
@@ -147,7 +128,7 @@ theorem fitting_le_of_case34 {K M L : Subgroup Q} (hK : K ∈ cComp (⊤ : Subgr
       have hFp : IsPGroup p ↥(CFSG.fittingSubgroup ↥K) := IsPGroup.of_card hcardF
       have heq : CFSG.pCore p ↥K = CFSG.fittingSubgroup ↥K :=
         le_antisymm (CFSG.pCore_le_fitting _ p)
-          (CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup inferInstance hFp)
+          (SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance hFp)
       rw [card_frattini_quotient_congr (MulEquiv.subgroupCongr heq)]
       exact card_frattini_quotient_of_isElemAbelianOfRank hE
     · rcases (hshape p hpp hpF).2 with h1 | h1

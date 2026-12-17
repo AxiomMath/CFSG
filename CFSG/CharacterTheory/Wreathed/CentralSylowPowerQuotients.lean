@@ -267,7 +267,7 @@ theorem centralSylowPowerMap_ker :
           CFSG.oddCore (centralizerOddCoreQuotient n S e) := by
       refine le_sSup ⟨Subgroup.Normal.map inferInstance _
         (centralSylowPowerMap_surjective n hn S e j hj), ?_⟩
-      exact (weakClosure_oddCore_card _).of_dvd_nat (Subgroup.card_map_dvd _ _)
+      exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _).of_dvd_nat (Subgroup.card_map_dvd _ _)
     rw [centralizerOddCoreQuotient_oddCore_eq_bot, le_bot_iff, Subgroup.map_eq_bot_iff] at hmap
     exact hmap
 
@@ -437,7 +437,7 @@ theorem central_sylow_powers_share_odd_quotient_and_principal_block (n : ℕ) (h
     exact centralizerOddCore_card_odd n S e
   have hRjodd : Odd (Nat.card πj.ker) := by
     rw [hπjker]
-    exact weakClosure_oddCore_card _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hπcomp : πj = π.comp (Subgroup.inclusion hCjN) := rfl
   obtain ⟨hN1, -, -, hN4⟩ := normal_prime_kernel_principal_block_inflation_of_surjective π hπ
     basisN ideal 2 hRodd.not_two_dvd_nat basisH principalN hprincipalN principalH hprincipalH

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig28
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33O
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -22,7 +26,7 @@ abbrev coreAt (a : X) : Subgroup X :=
 
 theorem le_normalizer_coreAt (g : X) :
     centralizer ({g} : Set X) ≤ normalizer ((coreAt g : Subgroup X) : Set X) :=
-  Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥(centralizer ({g} : Set X)))
+  LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥(centralizer ({g} : Set X)))
 
 theorem odd_card_coreAt [Finite X] (g : X) : Odd (Nat.card (coreAt g)) := by
   rw [coreAt, card_map_of_injective (centralizer ({g} : Set X)).subtype_injective]
@@ -39,14 +43,14 @@ theorem commutator_le_core_of_dagger [Finite X] (hbal : Sol78.BalanceTwoComponen
   have hS : zpowers a ≠ ⊥ := fun h => ha1 (zpowers_eq_bot.mp h)
   have hT : zpowers b ≠ ⊥ := fun h => hb1 (zpowers_eq_bot.mp h)
   have hST : zpowers a ≤ centralizer ((zpowers b : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hab
   have hSel := IsElementaryAbelian.zpowers_of_pow_eq_one (show a ^ 2 = 1 by rw [sq]; exact ha2)
   have hTel := IsElementaryAbelian.zpowers_of_pow_eq_one (show b ^ 2 = 1 by rw [sq]; exact hb2)
   have hCb' : centralizer ((zpowers b : Subgroup X) : Set X) = centralizer ({b} : Set X) :=
-    centralizer_zpowers_eq' b
+    centralizer_zpowers' b
   have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = centralizer ({a} : Set X) :=
-    centralizer_zpowers_eq' a
+    centralizer_zpowers' a
   have hZE : ⁅Z, E⁆ ≤ Z := commutator_le_left_of_le_normalizer hEZ
   have hgoal := le_core_of_forall_commutator hbal hS hT hSel hTel hST (Y := ⁅Z, E⁆) ?_ ?_
   · rw [hCb'] at hgoal
@@ -79,14 +83,14 @@ theorem inf_core_le_core_of_dagger [Finite X] (hbal : Sol78.BalanceTwoComponentI
   have hS : zpowers a ≠ ⊥ := fun h => ha1 (zpowers_eq_bot.mp h)
   have hT : zpowers b ≠ ⊥ := fun h => hb1 (zpowers_eq_bot.mp h)
   have hST : zpowers a ≤ centralizer ((zpowers b : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hab
   have hSel := IsElementaryAbelian.zpowers_of_pow_eq_one (show a ^ 2 = 1 by rw [sq]; exact ha2)
   have hTel := IsElementaryAbelian.zpowers_of_pow_eq_one (show b ^ 2 = 1 by rw [sq]; exact hb2)
   have hCb' : centralizer ((zpowers b : Subgroup X) : Set X) = centralizer ({b} : Set X) :=
-    centralizer_zpowers_eq' b
+    centralizer_zpowers' b
   have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = centralizer ({a} : Set X) :=
-    centralizer_zpowers_eq' a
+    centralizer_zpowers' a
   have hET : E ≤ centralizer ((zpowers b : Subgroup X) : Set X) := by rw [hCb']; exact hEb
   have hgoal := le_core_of_forall_commutator hbal hS hT hSel hTel hST
     (Y := coreAt a ⊓ (pPrimeCore 2 ↥(centralizer (E : Set X))).map
@@ -178,7 +182,7 @@ theorem commutator_inf_centralizer_le_of_dagger [Finite X]
     intro g hg
     have hgU : g ∈ centralizer (U₀ : Set X) :=
       mem_centralizer_iff.mpr fun z hz => hcomm z (hU₀ hz) g hg
-    exact inf_mem_normalizer' (hEX₀ hg) (le_normalizer hgU)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEX₀ hg) (le_normalizer hgU)
   have hZE := commutator_le_core_of_dagger hbal ha2 ha1 he2 he1 hae (hdag e heE he1) hZ hEZ
   refine le_trans ?_ (inf_centralizer_le_of_balance hbal hEel hEne heE he1)
   exact le_inf (inf_le_right.trans hZE) (inf_le_left.trans inf_le_right)
@@ -218,7 +222,7 @@ theorem thetaFunctor_inf_le_of_dagger [Finite X] (hbal : Sol78.BalanceTwoCompone
     have h1 : g ∈ normalizer ((SolAltLit.thetaFunctor E a : Subgroup X) : Set X) :=
       mem_normalizer_iff_map_conj_eq.mpr
         (Sol78.map_conj_thetaFunctor (hEa hg) fun z hz => hcomm g hg z hz)
-    exact inf_mem_normalizer' h1 (le_normalizer (hEb hg))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h1 (le_normalizer (hEb hg))
   have hYodd : Odd (Nat.card ↥(SolAltLit.thetaFunctor E a ⊓ centralizer ({b} : Set X))) :=
     (odd_card_coreAt a).of_dvd_nat (card_dvd_of_le (inf_le_left.trans hθle))
   refine (GrSLit.le_commutator_sup_inf_centralizer_of_odd hE2 hYN hYodd).trans (sup_le ?_ ?_)
@@ -258,6 +262,6 @@ theorem thetaFunctor_inf_le_of_dagger [Finite X] (hbal : Sol78.BalanceTwoCompone
       inf_core_le_core_of_dagger hbal hEel hEne ha2 ha1 hb2 hb1 hab hEb hdag
         (mem_inf.mpr ⟨mem_inf.mpr ⟨hθle hxθ, hxOE⟩, hxb⟩)
     rw [hθb]
-    exact mem_sup_right (mem_inf.mpr ⟨hxb', hxOE⟩)
+    exact Subgroup.mem_sup_right (mem_inf.mpr ⟨hxb', hxOE⟩)
 
 end CFSG.ComponentClassification.SolMax

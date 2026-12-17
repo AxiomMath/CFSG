@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.Wreathed.StationaryScalarCoverageSupport
 public import CFSG.CharacterTheory.Wreathed.StationaryNormalizerCentralization
 public import CFSG.CharacterTheory.Wreathed.OriginalScalarSylowCoverage
 public import CFSG.CharacterTheory.Wreathed.CompatibleCentralizerFamiliesLocal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -21,20 +24,13 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem multiplicative_zmod_two_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  have h : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  rcases h (Multiplicative.toAdd q) with h | h
-  · exact Or.inl (Multiplicative.toAdd.injective (by simpa using h))
-  · exact Or.inr (Multiplicative.toAdd.injective (by simpa using h))
-
 @[expose] def twoPointMulEquiv (M : Type*) [Group M] :
     (Multiplicative (ZMod 2) → M) ≃* M × M where
   toFun f := (f 1, f (Multiplicative.ofAdd 1))
   invFun p := fun q => if q = 1 then p.1 else p.2
   left_inv f := by
     funext q
-    rcases multiplicative_zmod_two_cases q with rfl | rfl
+    rcases zmodTwo_cases q with rfl | rfl
     · simp
     · have h : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
       simp [h]
@@ -51,7 +47,7 @@ theorem base_four_centralizer_quotient_equiv [Finite G] (n : ℕ) (hn : 2 ≤ n)
         CFSG.pPrimeCore 2 (Subgroup.centralizer (modelT n S e : Set G)) ≃*
       Multiplicative (ZMod (2 ^ n)) × Multiplicative (ZMod (2 ^ n))) := by
   obtain ⟨q, -⟩ := (sylow_and_base_four_group_centralizer_structure n hn S e).base_quotient
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq original_oddCore_eq_twoPrimeCore).symm.trans
+  exact ⟨((QuotientGroup.quotientMulEquivOfEq ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore).symm.trans
     q.symm).trans (((modelBaseEquiv S e).symm.trans (baseFunctionEquiv (2 ^ n))).trans
       (twoPointMulEquiv _))⟩
 
@@ -75,7 +71,7 @@ theorem involutionCentralizer_le_normalizer_oddCore [Finite G] (n : ℕ) (S : Sy
 theorem oddCore_map_odd [Finite G] (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
     Odd (Nat.card ((centralizerOddCore n S e).map (involutionCentralizer n S e).subtype)) := by
   rw [Subgroup.card_map_of_injective (involutionCentralizer n S e).subtype_injective]
-  exact weakClosure_oddCore_card _
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
 
 theorem exists_invariant_sylow_centralizerOddCore [Finite G] (n : ℕ) (hn : 2 ≤ n)
     (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) {ell : ℕ} (hell : ell.Prime) :
@@ -137,8 +133,8 @@ theorem scalar_of_stationary_factorizations [Finite G] [IsSimpleGroup G]
   have hx2 : orderOf x = 2 := CompatibleFamilies.orderOf_x S e hn
   have hy2 : orderOf y = 2 := CompatibleFamilies.orderOf_x2 S e hn
   have hxy : x ≠ y := modelHom_x_ne_x2 S e (by omega)
-  have hx1 : x ≠ 1 := CompatibleFamilies.ne_one_of_orderOf hx2
-  have hy1 : y ≠ 1 := CompatibleFamilies.ne_one_of_orderOf hy2
+  have hx1 : x ≠ 1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hx2
+  have hy1 : y ≠ 1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hy2
   have hxyy' : x * y = y' := modelHom_x_mul_x2 S e (by omega)
   have hxy' : x ≠ y' := modelHom_x_ne_t_half S e (by omega)
   have hyy' : y ≠ y' := modelHom_x2_ne_t_half S e (by omega)
@@ -169,7 +165,7 @@ theorem scalar_of_stationary_factorizations [Finite G] [IsSimpleGroup G]
       exact hodd
     have hle := odd_subgroup_le_normal_of_two_quotient _ (CFSG.oddCore C) hW hCq
     have hmem : (⟨c, hc⟩ : C) ∈ CFSG.pPrimeCore 2 C := by
-      rw [← original_oddCore_eq_twoPrimeCore]
+      rw [← ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
       exact hle (Subgroup.mem_zpowers _)
     exact ⟨⟨c, hc⟩, hmem, rfl⟩
   have hCN : C ≤ N := Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxT)
@@ -262,7 +258,7 @@ theorem scalar_of_stationary_factorizations [Finite G] [IsSimpleGroup G]
     modelBase_normalizer_le_modelT_normalizer n (by omega) S e hYB
   have hYD : Y ∈ Subgroup.normalizer (D : Set G) :=
     CFSG.Semidihedral.Local.mem_normalizer_map_pPrimeCore 2
-      (normalizer_le_normalizer_centralizer T hYT)
+      (normalizer_le_centralizer_normalizer T hYT)
   obtain ⟨d, hdD, hdH⟩ := exists_mul_mem_normalizer_sylow PDs hYD
   have hdT : ∀ v ∈ T, d * v * d⁻¹ = v := by
     intro v hv

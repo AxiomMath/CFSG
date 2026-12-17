@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.ListWCAlt
 public import CFSG.CGT.Timmesfeld75.ListWCAlt9
 public import CFSG.RankThree.GF2n.Stroth80.Sec93CentConj
 public import CFSG.RankThree.GF2n.Stroth80.Sec93TransvCentralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -33,7 +34,7 @@ theorem centralizer_le_of_psl {G : Type} [Group G] {m : ℕ} (hm : 3 ≤ m) {K :
 theorem centralizer_le_of_alt_eight {G : Type} [Group G]
     (e : G ≃* alternatingGroup (Fin 8)) {T : Subgroup G} (hT : IsWC T) (hT1 : T ≠ ⊥) {x : G}
     (hx : x ∈ Subgroup.centralizer (T : Set G)) : x ∈ T := by
-  obtain ⟨e'⟩ := nonempty_mulEquiv_psl_of_alt_eight e
+  obtain ⟨e'⟩ := GH74.Exceptional.nonempty_mulEquiv_statedProj_of_alternating_eight e
   exact centralizer_le_of_psl (m := 4) (by norm_num) e' hT hT1 hx
 
 theorem mem_of_mul_self_eq_one_alt67 {G : Type} [Group G] [Finite G] {k : ℕ} (hk6 : 6 ≤ k)
@@ -76,8 +77,8 @@ theorem mem_of_mul_self_eq_one_alt_nine {G : Type} [Group G]
     have : Commute a x₁ := Subgroup.mem_centralizer_iff.1 hx₁ a ha
     exact (this.zpow_right n).eq
   have hE : IsElemAbelian 2 (T₁ ⊔ Subgroup.zpowers x₁) :=
-    IsElemAbelian.sup_of_commute hT₁.1 (isElemAbelian_zpowers hx₁2') hc
-  obtain ⟨p, hp⟩ := exists_fixed_point_of_isPGroup_nine (isPGroup_two_of_isElemAbelian hE)
+    IsElemAbelian.sup_of_commute hT₁.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx₁2') hc
+  obtain ⟨p, hp⟩ := exists_forall_apply_eq_of_isPGroup (Quasithin.G92.isPGroup_two_of_elem hE)
   have : MulAction.IsPretransitive (alternatingGroup (Fin 9)) (Fin 9) :=
     alternatingGroup.isPretransitive_of_three_le_card (Fin 9) (by simp)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 9)) p 0

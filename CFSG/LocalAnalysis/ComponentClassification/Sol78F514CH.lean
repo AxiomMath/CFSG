@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514L24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -36,17 +37,7 @@ theorem mem_of_central_of_isSylowOf {X P : Subgroup G} (hP : IsSylowOf 2 P X) {a
   have heq := hP.eq_of_le (le_sup_right : P ≤ zpowers a ⊔ P)
     (sup_le (zpowers_le_of_mem haX) hP.le) hsup
   rw [← heq]
-  exact mem_sup_left (mem_zpowers a)
-
-omit [Finite G] in
-theorem isSylowOf_conjugate [Finite G] {P X : Subgroup G} (hP : IsSylowOf 2 P X) (g : G) :
-    IsSylowOf 2 (conjugate P g) (conjugate X g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e₁⟩ := nonempty_conjugate_equiv P g
-  obtain ⟨e₂⟩ := nonempty_conjugate_equiv X g
-  refine isSylowOf_of_card (fun x hx => ?_) ?_
-  · rw [mem_conjugate_iff] at hx ⊢; exact hP.le hx
-  · rw [Nat.card_congr e₁.toEquiv, Nat.card_congr e₂.toEquiv, hP.card_eq]
+  exact Subgroup.mem_sup_left (mem_zpowers a)
 
 omit [Finite G] in
 theorem conjugate_centralizer_inf {d a g : G} (hgd : g * d = d * g) :
@@ -54,7 +45,7 @@ theorem conjugate_centralizer_inf {d a g : G} (hgd : g * d = d * g) :
       centralizer ({d} : Set G) ⊓ centralizer ({g⁻¹ * a * g} : Set G) := by
   have hgd' : g⁻¹ * d * g = d := by rw [mul_assoc, ← hgd]; group
   ext x
-  rw [mem_conjugate_iff, mem_inf, mem_inf, mem_centralizer_singleton_iff,
+  rw [SolAltLit.mem_conjugate_iff_conj, mem_inf, mem_inf, mem_centralizer_singleton_iff,
     mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨h1, h2⟩
@@ -92,7 +83,7 @@ theorem mem_S_of_mem_T_of_commute_z {y : G} (hyT : y ∈ T) (hyz : y * z = z * y
       _ = s * (z * y) * s⁻¹ := by rw [hyz]
       _ = s * z * s⁻¹ * (s * y * s⁻¹) := by group
   have h3 := H.centT _ h1 h2
-  have h4 := conj_mem_of_mem_normalizer H.s_mem_normalizer h3
+  have h4 := conj_inv_mem_of_mem_normalizer H.s_mem_normalizer h3
   rwa [show s⁻¹ * (s * y * s⁻¹) * s = y by group] at h4
 
 theorem isSylowOf_T_H : IsSylowOf 2 T (centralizer ({z * t} : Set G)) :=
@@ -113,12 +104,12 @@ theorem exists_conj_strongly_closed {a : G} (haS : a ∈ S) (ha2 : a * a = 1) (h
   have hRsX : conjugate (S ⊓ L) s ≤ X := fun r hr => mem_inf.mpr
     ⟨mem_centralizer_singleton_iff.mpr (H.commute_d_of_mem_S (H.Rs_le_S hr)),
       mem_centralizer_singleton_iff.mpr (haRs r hr).symm⟩
-  obtain ⟨P₁, hP₁, hRsP₁⟩ := exists_isSylowOf_ge_of_le hRsX
+  obtain ⟨P₁, hP₁, hRsP₁⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hRsX
     (H.sec5.R_sylow.isPGroup.map (MulAut.conj s⁻¹).toMonoidHom)
-  obtain ⟨g₀, hg₀H, hg₀⟩ := exists_conj_le_of_isSylowOf H.isSylowOf_T_H
+  obtain ⟨g₀, hg₀H, hg₀⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 H.isSylowOf_T_H
     (hP₁.le.trans inf_le_left) hP₁.isPGroup
   have hRsT : conjugate (conjugate (S ⊓ L) s) g₀ ≤ T := fun x hx => by
-    have h1 := hg₀ _ (hRsP₁ (mem_conjugate_iff.mp hx))
+    have h1 := hg₀ _ (hRsP₁ (SolAltLit.mem_conjugate_iff_conj.mp hx))
     rwa [show g₀⁻¹ * (g₀ * x * g₀⁻¹) * g₀ = x by group] at h1
   have hz₀ := H.conj_z_eq_of_conjugate_Rs_le (H.conjugate_Rs_le_S hRsT)
   obtain ⟨g, hgH, hgT, hgz⟩ : ∃ g ∈ centralizer ({z * t} : Set G),
@@ -162,7 +153,7 @@ theorem exists_conj_strongly_closed {a : G} (haS : a ∈ S) (ha2 : a * a = 1) (h
     rcases htype with ⟨haR, hat'⟩ | hlin
     · left
       refine ⟨mem_inf.mpr ⟨ha'S, ?_⟩, fun e => hat' ?_⟩
-      · exact conj_mem_of_mem_normalizer hgN (mem_inf.mp haR).2
+      · exact conj_inv_mem_of_mem_normalizer hgN (mem_inf.mp haR).2
       · calc a = g * a' * g⁻¹ := by rw [ha']; group
           _ = g * t * g⁻¹ := by rw [e]
           _ = g * (g⁻¹ * t * g) * g⁻¹ := by rw [hgt]
@@ -180,9 +171,9 @@ theorem exists_conj_strongly_closed {a : G} (haS : a ∈ S) (ha2 : a * a = 1) (h
       exact H.autData.normal.conj_mem _ hlin' _
   set X' := centralizer ({z * t} : Set G) ⊓ centralizer ({a'} : Set G) with hX'
   have hXX' : conjugate X g = X' := conjugate_centralizer_inf hgd
-  have hP' : IsSylowOf 2 (conjugate P₁ g) X' := hXX' ▸ isSylowOf_conjugate hP₁ g
+  have hP' : IsSylowOf 2 (conjugate P₁ g) X' := hXX' ▸ Foote47.isSylowOf_conjugate hP₁ g
   have hP'T : conjugate P₁ g ≤ T := fun x hx => by
-    have h1 := hgT _ (mem_conjugate_iff.mp hx)
+    have h1 := hgT _ (SolAltLit.mem_conjugate_iff_conj.mp hx)
     rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1
   have hzX' : z ∈ X' := mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr
     (H.commute_d_of_mem_S H.sec5.zS_mem), mem_centralizer_singleton_iff.mpr ha'z.symm⟩

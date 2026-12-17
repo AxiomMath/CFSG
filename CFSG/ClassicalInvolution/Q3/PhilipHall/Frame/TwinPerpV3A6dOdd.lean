@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6dLayer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6bOdd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,14 +35,6 @@ section Closure
 
 variable {Y : Type} [Group Y]
 
-theorem conjSub_le_of_mem_of_le {X A : Subgroup Y} {m : Y} (hm : m ∈ X) (hA : A ≤ X) :
-    conjSub m A ≤ X := by
-  intro x hx
-  have h1 : m⁻¹ * x * m ∈ A := mem_conjSub_iff.mp hx
-  have h2 : x = m * (m⁻¹ * x * m) * m⁻¹ := by group
-  rw [h2]
-  exact X.mul_mem (X.mul_mem hm (hA h1)) (X.inv_mem hm)
-
 theorem conjSub_iSup_le {M : Subgroup Y} (A : Subgroup Y) {m : Y} (hm : m ∈ M) :
     conjSub m (⨆ m' : ↥M, conjSub (m' : Y) A) ≤ ⨆ m' : ↥M, conjSub (m' : Y) A := by
   rw [conjSub_iSup]
@@ -54,7 +49,7 @@ theorem ae6E_le_rLayer : ae6E Ω u ≤ rLayer Ω u := by
   exact y.2
 
 theorem ae6D_le_ae6I : ae6D Ω W u ≤ ae6I Ω W u :=
-  iSup_le fun m => conjSub_le_of_mem_of_le (M_le_ae6I Ω W u m.2)
+  iSup_le fun m => Asc77.conjSub_le_of_mem (M_le_ae6I Ω W u m.2)
     ((ae6E_le_rLayer Ω u).trans (rLayer_le_ae6I Ω W u))
 
 end Closure
@@ -74,7 +69,7 @@ theorem ae6I_eq_iSup :
   set M := MGrp Ω[R] W with hM
   set Yu := rLayer Ω[R] (u₁ * u₂) with hYu
   have hmem : ∀ m : ↥M, conjSub (m : Y) Yu ≤ ae6I Ω[R] W (u₁ * u₂) := fun m =>
-    conjSub_le_of_mem_of_le (M_le_ae6I _ _ _ m.2) (rLayer_le_ae6I _ _ _)
+    Asc77.conjSub_le_of_mem (M_le_ae6I _ _ _ m.2) (rLayer_le_ae6I _ _ _)
   refine le_antisymm (sup_le ?_ ?_) (iSup_le hmem)
   · have hK : K ≤ ⨆ m : ↥M, conjSub (m : Y) Yu := by
       obtain ⟨m₃, hm₃, hmK⟩ := exists_M_conj_of_mem_D H H.hK₃
@@ -183,7 +178,7 @@ theorem oddCoreOf_ae6I_eq_bot
   have hNI : N ≤ I := oddCoreOf_le_self I
   have hNnormI : ∀ y ∈ I, ∀ x ∈ N, y * x * y⁻¹ ∈ N := fun y hy x hx =>
     Balance.conj_mem_oddCoreIn hy hx
-  have hD2 : IsPGroup 2 ↥D := isPGroup_two_of_sq_eq_one hDsq
+  have hD2 : IsPGroup 2 ↥D := isPGroup_two_of_sq hDsq
   have hIN : I ≤ Subgroup.normalizer (D : Set Y) := ae6I_le_normalizer_ae6D Ω W u hYuN
   have hDI : ∀ x ∈ I, ∀ d ∈ D, x * d * x⁻¹ ∈ D := fun x hx d hd' =>
     (Subgroup.mem_normalizer_iff.mp (hIN hx) d).mp hd'
@@ -219,7 +214,7 @@ theorem oddCoreOf_ae6I_eq_bot
       (fun j hj n hn => hNnormI j (hK₄I hj) n hn)
   have hcent : ∀ x ∈ N, ∀ J ∈ twinSet Ω K, ∀ j ∈ J, x * j = j * x := fun x hx =>
     A6b.centralizes_twins_of_odd hΩ hd hF.2.1 hF.2.2.1 hV hF.1 h2g hq8 (hxCt x hx) (hxC x hx)
-      (A6b.odd_orderOf_of_mem hNodd hx) (hx3 x hx) (hx4 x hx)
+      (ABGTheoremB.odd_orderOf_of_mem hNodd hx) (hx3 x hx) (hx4 x hx)
   set P : Subgroup Y := TwinSecXg.twinJoin Ω K with hP
   set C₁ : Subgroup Y := Ct ⊓ Subgroup.centralizer (P : Set Y) with hC₁
   have hKt : K ∈ twinSet Ω K := mem_twinSet_self hd.mem hd.hz
@@ -262,7 +257,7 @@ theorem oddCoreOf_ae6I_eq_bot
     Asc77.mem_normalizer_iff_conjSub_eq.mpr (hNnormC₁ g hg)
   have hNO : N ≤ oddCoreOf C₁ := Balance.le_oddCoreIn_of_normalizes hNC₁ hNn hNodd
   have hOle : oddCoreOf C₁ ≤ oddCoreOf Ct :=
-    TwinDisc.oddCoreOf_le_of_normalizes inf_le_left hC₁norm
+    T8.oddCoreOf_le_oddCoreOf_of_normalized inf_le_left hC₁norm
   have hOCt : oddCoreOf Ct = ⊥ := by
     show (classicalInvolutionOddCore ↥Ct).map Ct.subtype = ⊥
     rw [H.oddC]

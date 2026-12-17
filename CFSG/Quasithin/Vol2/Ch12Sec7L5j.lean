@@ -8,29 +8,13 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5a
+import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Datum
 
 public section
 
 namespace CFSG.Quasithin.H13.S127.L5
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem pCore_eq_center {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
-    (hZ : IsPGroup 2 ↥(Subgroup.center Q)) : CFSG.pCore 2 Q = Subgroup.center Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm ?_ (le_sSup ⟨inferInstance, hZ⟩)
-  have hn : (CFSG.pCore 2 Q).Normal := Subgroup.sSup_normal _ fun _ hN => hN.1
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ hn with htop | hle
-  · exfalso
-    have h2 : IsPGroup 2 Q := by
-      have h := CFSG.pCore_isPGroup (p := 2) (G := Q)
-      rw [htop] at h
-      exact h.of_equiv Subgroup.topEquiv
-    have : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-    have : Group.IsNilpotent Q := h2.isNilpotent
-    have : Group.IsPerfect Q := hQ.1
-    exact Group.IsPerfect.not_isSolvable Q inferInstance
-  · exact hle
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -47,19 +31,19 @@ theorem le_normalizer_of_isComponentOf {H K : Subgroup G} (hH : CFSG.Open.pRank 
     CFSG.Fischer.Classification.Recognition.localCores_isQuasisimple hK.2.2
   have hK'q : CFSG.IsQuasisimple ↥K' := CFSG.LocalCores.isQuasisimple_of_mulEquiv eK hKq
   have hK'c : CFSG.IsComponent K' :=
-    ⟨hK'q, CFSG.Fischer.Classification.Recognition.SpU.isSubnormal_subgroupOf hK.2.1⟩
+    ⟨hK'q, IsSubnormal.subgroupOf hK.2.1⟩
   have hcK : (Subgroup.center ↥K).map eK.toMonoidHom = Subgroup.center ↥K' :=
     Subgroup.map_center_eq eK
   have hZ' : IsPGroup 2 ↥(Subgroup.center ↥K') := by
     rw [← hcK]
     exact hZ.map _
-  have hpc : CFSG.pCore 2 ↥K' = Subgroup.center ↥K' := pCore_eq_center hK'q hZ'
+  have hpc : CFSG.pCore 2 ↥K' = Subgroup.center ↥K' := Ch1.pCore_eq_center_of_isPGroup_center hK'q hZ'
   let e1 : (↥K' ⧸ CFSG.pCore 2 ↥K') ≃* (↥K' ⧸ Subgroup.center ↥K') :=
     QuotientGroup.quotientMulEquivOfEq hpc
   let e2 : (↥K ⧸ Subgroup.center ↥K) ≃* (↥K' ⧸ Subgroup.center ↥K') :=
     QuotientGroup.congr _ _ eK hcK
   have hr1 : 2 ≤ CFSG.pRank 3 (↥K' ⧸ CFSG.pCore 2 ↥K') := by
-    rw [NQBlock.pRank_mulEquiv e1 3, ← NQBlock.pRank_mulEquiv e2 3]
+    rw [AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e1 3, ← AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e2 3]
     exact h3
   have hcop : ¬ 3 ∣ Nat.card ↥(CFSG.pCore 2 ↥K') := by
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥K'))

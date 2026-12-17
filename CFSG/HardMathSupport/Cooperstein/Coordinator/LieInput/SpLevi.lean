@@ -254,7 +254,7 @@ theorem block_decomp [Finite F] [CharP F 2] {Y : Type} [Group Y]
       (C ≠ ⊥ → CFSG.IsQuasisimple ↥(C.map π) ∧
         IsClassicalTwoOrG2 (↥(C.map π) ⧸ Subgroup.center ↥(C.map π))) := by
   obtain ⟨i, hi⟩ := hne
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have hct := isCTGroupDatum n F
   have hext := steinbergExtras n F
   have hT : (⨆ k, torus n F k) ≤ Subgroup.normalizer (Gb F B : Set (StatedSp n F)) := by
@@ -328,7 +328,7 @@ theorem leviOb_sp [Finite F] [CharP F 2] {Y : Type} [Group Y]
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro z hz
     have := hker z hz
-    rwa [center_sp_eq_bot, Subgroup.mem_bot] at this
+    rwa [StandardType.ClassicalPosition.fePSp_dualPair_statedSp_center_eq_bot, Subgroup.mem_bot] at this
   let blocks : Finset (Finset (Fin (n + 1))) :=
     (Finset.univ.image (blkSet I)).filter fun B => (nodesOf B).Nonempty
   have hblocks : ∀ b : ↥blocks, ∃ p, b.1 = blkSet I p ∧ (nodesOf b.1).Nonempty := by

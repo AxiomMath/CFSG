@@ -42,13 +42,6 @@ private theorem not_isRoot_highest_E6 :
 
 variable {K : Type} [Field K]
 
-private theorem units_map_entrywiseHom_pinnedX_E6
-    (σ : K →+* K)
-    (α : Fin TwistTag.E6.tag.rank → ℤ) (c : K) :
-    Units.map (entrywiseHom σ) (pinnedX TwistTag.E6.tag K α c) =
-      pinnedX TwistTag.E6.tag K α (σ c) :=
-  Units.ext (CFSG.LieType.Chevalley.entrywise_pinnedX σ α c)
-
 private theorem map_inv_mul_of_conj_eq {G : Type*} [Group G] (ψ α β : MulAut G)
     (h : ψ * α * ψ⁻¹ = β) (u : G) :
     ψ ((α (ψ.symm u))⁻¹ * ψ.symm u) = (β u)⁻¹ * u := by

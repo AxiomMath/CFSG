@@ -10,7 +10,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -125,7 +124,7 @@ theorem TrialityData.centralizer_eq_closure {X : Type} [Group X] {s : X}
   obtain ⟨F, _, _, _, Λ, s₁, hs₁, hΛs₁, -⟩ := h.exists_orthFrame
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadPlus (K := F) (n := 4) (by norm_num)
   have hv₀ : coordinateQuadPlus 4 F (CFSG.SeitzReduction.OmegaPilot.plusUnitVector
-      Triality.one_le_four) = 1 := AutOm.plusUnitVector_form Triality.one_le_four
+      Triality.one_le_four) = 1 := SeitzReduction.OmegaPilot.map_plusUnitVector Triality.one_le_four
   have hΛs₁' : ((Λ s₁ : matrixIsometries (coordinateQuadPlus 4 F)) : GL (Fin (2 * 4)) F) =
       symmetryGL (coordinateQuadPlus 4 F)
         (CFSG.SeitzReduction.OmegaPilot.plusUnitVector Triality.one_le_four) :=

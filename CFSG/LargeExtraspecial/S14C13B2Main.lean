@@ -26,7 +26,7 @@ theorem claim14_13B2_of (hCE : CentralExtInput.{0}) (h83 : S8_3Stmt) :
   have H := hSt.hyp4
   have haQ := H.conj_mem
   have ht := hSt.mem
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar H ht
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H ht
   have hNo : NoA2 S g := noA2_of_stage hSt
   have hocc1 := hocc.1
   obtain ⟨⟨H', C, ht', ht1, hVQ, hΩ, hdim⟩, -⟩ := hocc1
@@ -52,10 +52,10 @@ theorem claim14_13B2_of (hCE : CentralExtInput.{0}) (h83 : S8_3Stmt) :
         conj_mem_nqPre_range hψc ⟨hX, mem_centralizer_singleton_iff.mpr hht⟩ ha
       t_mem_L := ht
       L_le := S.Lbar_le_Mbar g
-      L_comm := fun a ha b hb => Lbar_comm S haQ ha hb
+      L_comm := fun a ha b hb => Setting.Lbar_comm S haQ ha hb
       L_fus := fun k hk hkL => by
         have hn := S5.exists_mem_normalizer_conj H hSt.cons hk
-          (fun l hl => Lbar_comm S haQ ht hl) (fun l hl => Lbar_comm S haQ hkL hl)
+          (fun l hl => Setting.Lbar_comm S haQ ht hl) (fun l hl => Setting.Lbar_comm S haQ hkL hl)
         obtain ⟨n, hnM, hnN, hn⟩ := hn
         exact ⟨n, hnM, hnN, hn.symm⟩
       N_norm_L := fun n hn => by

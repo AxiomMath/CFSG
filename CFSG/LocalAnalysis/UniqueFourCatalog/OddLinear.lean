@@ -18,16 +18,8 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -56,6 +48,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 open CFSG.Open
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4)
@@ -160,7 +157,7 @@ theorem false_of_statedPSL_odd (hS : Standing4 G) {n p f : ℕ} (hp : p ≠ 2)
     e.trans (projectiveSpecialLinearGroupEquivStatedProj n K).symm
   by_cases hq3 : p ^ f = 3
   · have hK3 : Nat.card K = 3 := hcard.trans hq3
-    have hp3 : p = 3 ∧ f = 1 := CFSG.ClassicalModels.eq_three_one_of_pow_eq_three hpp hf hq3
+    have hp3 : p = 3 ∧ f = 1 := eq_three_of_pow_eq_three hpp hf hq3
     have hn3 : 3 ≤ n := by
       by_contra hlt
       have : n = 2 := by omega

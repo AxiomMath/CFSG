@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T30
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAN
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -164,11 +166,6 @@ section Four
 
 variable {α : Type*} [DecidableEq α]
 
-theorem card_four {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hcd : c ≠ d) : ({a, b, c, d} : Finset α).card = 4 := by
-  rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
-    Finset.card_insert_of_notMem (by simp [hbc, hbd]), Finset.card_pair hcd]
-
 theorem exists_invariant_four {σ τ : Equiv.Perm α} (hσ : σ * σ = 1) (hτ : τ * τ = 1)
     (hστ : σ * τ = τ * σ) (hσ1 : σ ≠ 1) (hτ1 : τ ≠ 1) (hne : σ ≠ τ) :
     ∃ γ : Finset α, γ.card = 4 ∧ (∀ x ∈ γ, σ x ∈ γ) ∧ (∀ x ∈ γ, τ x ∈ γ) ∧
@@ -204,7 +201,7 @@ theorem exists_invariant_four {σ τ : Equiv.Perm α} (hσ : σ * σ = 1) (hτ :
       have h' : σ (τ i) = τ i := h.symm
       rw [hc] at h'
       exact τ.injective h')
-    refine ⟨{i, σ i, τ i, σ (τ i)}, card_four (Ne.symm h1) (Ne.symm h2) (Ne.symm h3) e1 e2 e3,
+    refine ⟨{i, σ i, τ i, σ (τ i)}, pos_card_four (Ne.symm h1) (Ne.symm h2) (Ne.symm h3) e1 e2 e3,
       ?_, ?_, i, by simp, Or.inl h1⟩
     · intro x hx
       simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -236,7 +233,7 @@ theorem exists_invariant_four {σ τ : Equiv.Perm α} (hσ : σ * σ = 1) (hτ :
         have := congrArg τ h
         rw [hσi', hττ] at this
         rw [← this, hσi'])
-      refine ⟨{i, σ i, j, τ j}, card_four (Ne.symm hi) hij hiτj hσij hσiτj (Ne.symm hj),
+      refine ⟨{i, σ i, j, τ j}, pos_card_four (Ne.symm hi) hij hiτj hσij hσiτj (Ne.symm hj),
         ?_, ?_, i, by simp, Or.inl hi⟩
       · intro x hx
         simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -280,7 +277,7 @@ theorem exists_invariant_four {σ τ : Equiv.Perm α} (hσ : σ * σ = 1) (hτ :
         have h2 : τ i = j := by rw [h1, hττ]
         rw [← hτi']
         exact h2)
-      refine ⟨{i, σ i, j, σ (τ j)}, card_four (Ne.symm hi) hij hiρj hσij hσiρj (Ne.symm hj),
+      refine ⟨{i, σ i, j, σ (τ j)}, pos_card_four (Ne.symm hi) hij hiρj hσij hσiρj (Ne.symm hj),
         ?_, ?_, i, by simp, Or.inl hi⟩
       · intro x hx
         simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -401,16 +398,6 @@ theorem eq_bot_of_normal_two_alternating (hn : 5 ≤ n) {N : Subgroup (Equiv.Per
     rw [hc3.orderOf] at hdvd
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd) (by norm_num)
 
-theorem conj_ofVec (a : Wr n) (v : Fin n → ZMod 2) :
-    a * ofVec v * a⁻¹ = ofVec (fun x => v (a.perm.symm x)) := by
-  refine Wr.ext (funext fun x => ?_) ?_
-  · rw [mul_vec, mul_vec, inv_vec]
-    show a.vec x + v (a.perm.symm x) + a.vec (a.perm ((a.perm * 1).symm x)) = v (a.perm.symm x)
-    rw [mul_one, Equiv.apply_symm_apply, add_comm (a.vec x), add_assoc, zmod_two_add_self,
-      add_zero]
-  · show a.perm * 1 * a.perm⁻¹ = 1
-    rw [mul_one, mul_inv_cancel]
-
 theorem q8_facts {M : Type} [Group M] {B : Subgroup M} {w : M} (hBw : IsUniqueInvolution B w)
     (hB8 : Nat.card ↥B = 8) (hBnc : ∃ x ∈ B, ∃ y ∈ B, x * y ≠ y * x) :
     (∀ g ∈ B, g * w = w * g) ∧ ∀ g ∈ B, g * g = 1 ∨ g * g = w := by
@@ -449,7 +436,7 @@ theorem q8_facts {M : Type} [Group M] {B : Subgroup M} {w : M} (hBw : IsUniqueIn
     · exact absurd h h8
   have hg4 : g ^ 4 = 1 := orderOf_dvd_iff_pow_eq_one.mp h4
   refine hBw.unique (g * g) (B.mul_mem hg hg) ?_
-  rw [← pow_four_eq]
+  rw [← pow_four_eq_mul]
   exact hg4
 
 theorem false_of_twCore (hn : 5 ≤ n) {A : Subgroup (Equiv.Perm (Fin n))}
@@ -503,7 +490,7 @@ theorem false_of_twCore (hn : 5 ≤ n) {A : Subgroup (Equiv.Perm (Fin n))}
     · rw [pow_one, pow_two, hcc]
       exact hBw.ne_one
     · have h4 : mkQ n c ^ 4 = 1 := by
-        rw [pow_four_eq, hcc]
+        rw [pow_four_eq_mul, hcc]
         exact hBw.sq
       simpa using h4
   have hcN : ∀ b' : Bool, ∀ k ∈ memBar γ hγ b', mkQ n c * k * (mkQ n c)⁻¹ ∈ memBar γ hγ b' := by
@@ -543,7 +530,7 @@ theorem false_of_twCore (hn : 5 ≤ n) {A : Subgroup (Equiv.Perm (Fin n))}
     have hcv : mkQ n (ofVec v) * mkQ n d = mkQ n d * mkQ n (ofVec v) := by
       rw [← hev, ← hpq, map_mul, map_mul, mul_assoc, hcq, ← mul_assoc, hcp, mul_assoc]
     have heq : mkQ n (ofVec (fun x => v (d.perm.symm x))) = mkQ n (ofVec v) := by
-      rw [← conj_ofVec, map_mul, map_mul, map_inv, ← hcv, mul_inv_cancel_right]
+      rw [← PhilipHall.Frame.TwinThinPf10.conj_ofVec, map_mul, map_mul, map_inv, ← hcv, mul_inv_cancel_right]
     have hs1 : SupportedOn (ofVec v) (Set.range ι) :=
       fun x hx => ⟨embedVec_of_not_mem ι _ hx, rfl⟩
     have hs2 : SupportedOn (ofVec (fun x => v (d.perm.symm x))) (Set.range ι) := by

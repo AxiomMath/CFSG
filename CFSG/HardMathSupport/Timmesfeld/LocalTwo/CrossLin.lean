@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinOuter
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -92,7 +93,7 @@ theorem InnerPlaneBalance.of_mulEquiv {K K' : Type*} [Group K] [Group K'] {p : �
     rintro _ ⟨z, hz, rfl⟩
     obtain ⟨g, rfl⟩ := hEin hz
     exact ⟨e g, (hψconj g).symm⟩
-  have h0 := h (E.map ψ) hE'in (isElemAbelian_map _ hE)
+  have h0 := h (E.map ψ) hE'in (Solomon.Coordinator.i196_isElemAbelian_map _ hE)
     (by rw [Subgroup.card_map_of_injective hψinj, hEc]) (H.map ψ)
     (hinn.trans (Subgroup.map_mono hH))
   have hle := map_localDeltaIn_le p ψ hψinj H E
@@ -188,32 +189,18 @@ theorem isLocallyBalancedAbs_two_projectiveSL (hn : 3 ≤ n) {p : ℕ} (hp : p.P
       exact mem_innerAut_of_mem_linearAutGroup hn hp hpg (hDl hx) (hD.2 x hx)
   · exact localDeltaIn_eq_bot_of_not_le_linearAutGroup_two hn hp hp2 hpF hD hcard hDl hH
 
-theorem conjInjective_of_mulEquiv_lin {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : Function.Injective (MulAut.conj : G' →* MulAut G')) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : MulAut.conj (e g) = (1 : MulAut G') := by
-    ext z
-    have h1 := DFunLike.congr_fun hg (e.symm z)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1 ⊢
-    have h2 := congrArg e h1
-    simpa using h2
-  have h3 : e g = 1 := h (by rw [map_one]; exact this)
-  exact e.injective (by rw [h3, map_one])
-
 theorem innerPlaneBalance_projectiveSL_nonsplit (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
     (hpF : ¬ p ∣ Nat.card F) (hpq : ¬ p ∣ Nat.card F - 1) :
     InnerPlaneBalance p (projectiveSL n F) := by
   have e := LinearCover.projectiveSpecialLinearEquivProjectiveSL n F
   have hinjG := CFSG.RankThree.RegularUnipotent.conj_injective_projectiveSL (k := F) hn
-  have hinjP := conjInjective_of_mulEquiv_lin e hinjG
+  have hinjP := CFSG.conj_injective_of_mulEquiv e hinjG
   refine InnerPlaneBalance.of_mulEquiv e.symm ?_
   intro E hEin hE hEc H hH
   set E₁ := E.comap (MulAut.conj : ProjectiveSpecialLinearGroup (Fin n) F →* _) with hE₁def
   have hE₁ : E₁.map (MulAut.conj : ProjectiveSpecialLinearGroup (Fin n) F →* _) = E :=
     Subgroup.map_comap_eq_self hEin
-  have hE₁el := isElemAbelian_comap _ hinjP hE
+  have hE₁el := CrossChar.isElemAbelian_comap' _ hinjP hE
   have hE₁c : Nat.card E₁ = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hinjP, hE₁, hEc]
   rw [← hE₁]

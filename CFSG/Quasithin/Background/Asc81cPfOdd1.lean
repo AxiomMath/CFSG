@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cPfTrans2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,13 +48,13 @@ theorem TransSetting.oddU_inf_eq_bot (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSett
   have h1 : v ∈ fixV G ⊓ commSub ⊤ G := by
     rw [← hT.fixV_inf_eq hW hX₀ hY₀ hnc hZ hZ' hne]
     exact ⟨⟨hv1, hv3⟩, hv2⟩
-  rwa [fixV_inf_commSub_eq_bot' hW hodd] at h1
+  rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd] at h1
 
 omit [Finite W] in
 theorem oddU_map_conj {G Z : Subgroup (MulAut W)} {y : MulAut W} (hy : y ∈ G) {u : W}
     (hu : u ∈ oddU G Z) : y u ∈ oddU G (Z.map (MulAut.conj y).toMonoidHom) := by
   refine ⟨?_, commSub_stable' hy hu.2⟩
-  rw [fixV_map_conj]
+  rw [fixV_map_conj_eq]
   exact ⟨u, hu.1, rfl⟩
 
 theorem card_fixV_eq_mul_oddU (hW : ∀ w : W, w ^ 2 = 1) {G Z : Subgroup (MulAut W)}
@@ -62,19 +64,19 @@ theorem card_fixV_eq_mul_oddU (hW : ∀ w : W, w ^ 2 = 1) {G Z : Subgroup (MulAu
     rw [eq_bot_iff]
     rintro v ⟨hv1, -, hv2⟩
     have h1 : v ∈ fixV G ⊓ commSub ⊤ G := ⟨hv1, hv2⟩
-    rwa [fixV_inf_commSub_eq_bot' hW hodd] at h1
+    rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd] at h1
   have heq : fixV G ⊔ oddU G Z = fixV Z := by
     refine le_antisymm (sup_le (fun v hv z hz => hv z (hZG hz)) inf_le_left) ?_
     intro v hv
     have hv' : v ∈ fixV G ⊔ commSub ⊤ G := by
-      rw [fixV_sup_commSub_eq_top' hW hodd]
+      rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hodd]
       exact Subgroup.mem_top v
     obtain ⟨c, hc, w, hw, rfl⟩ := Subgroup.mem_sup.1 hv'
     have hwZ : w ∈ fixV Z := by
       have h1 := (fixV Z).mul_mem ((fixV Z).inv_mem (fun z hz => hc z (hZG hz))) hv
       rwa [inv_mul_cancel_left] at h1
     exact Subgroup.mul_mem_sup hc ⟨hwZ, hw⟩
-  rw [← heq, card_sup_of_inf_eq_bot hbot]
+  rw [← heq, card_sup_of_inf hbot]
 
 theorem card_commSub_G_eq (hW : ∀ w : W, w ^ 2 = 1) {G Z : Subgroup (MulAut W)}
     (hodd : Odd (Nat.card G)) (hZG : Z ≤ G) (hZodd : Odd (Nat.card Z)) :
@@ -102,7 +104,7 @@ theorem TransSetting.oddU_ne_bot (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting 
     have hle : fixV G ≤ fixV B' := fun v hv z hz => hv z ((hT.hyp B' hB').1.1 hz)
     have hcard : Nat.card (fixV B') = Nat.card (fixV B) := by
       obtain ⟨g, -, rfl⟩ := hT.trans B hB B' hB'
-      rw [fixV_map_conj, Subgroup.card_map_of_injective g.injective]
+      rw [fixV_map_conj_eq, Subgroup.card_map_of_injective g.injective]
     have heq : fixV G = fixV B' := Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, h1])
     rw [← heq, Subgroup.eq_of_le_of_card_ge
       (show fixV G ≤ fixV B from fun v hv z hz => hv z (hBh.1 hz)) h1.le]
@@ -127,7 +129,7 @@ theorem TransSetting.normSet_subset (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetti
       Subgroup.mem_normalizer_iff_map_conj_eq.2 hxB
     have hinv : ∀ b ∈ Subgroup.zpowers x, ∀ m ∈ oddU G B, b m ∈ oddU G B := by
       intro b hb m hm
-      exact ⟨fixV_stable_of_normalizer ((Subgroup.zpowers_le.2 hxN) hb) hm.1,
+      exact ⟨fixV_apply_mem_of_mem_normalizer ((Subgroup.zpowers_le.2 hxN) hb) hm.1,
         commSub_stable' (hAh.1 (hzp hb)) hm.2⟩
     obtain ⟨hdec, -⟩ := B1.coprime_decomp hW hzpodd (M := oddU G B) hinv
     have h1 : oddU G B ⊓ fixV (Subgroup.zpowers x) = ⊥ := by
@@ -136,7 +138,7 @@ theorem TransSetting.normSet_subset (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetti
       have h2 : v ∈ fixV G ⊓ commSub ⊤ G := by
         rw [← hT.fixV_inf_eq hW hX₀ hY₀ hnc hB hA hBA]
         exact ⟨⟨hv1, hv3⟩, hv2⟩
-      rwa [fixV_inf_commSub_eq_bot' hW hodd] at h2
+      rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd] at h2
     rw [h1, bot_sup_eq] at hdec
     rw [← hdec, ← commSub_eq_of_le hW hAh hzp hzp1]
     exact commSub_mono le_top le_rfl
@@ -164,7 +166,7 @@ theorem TransSetting.normSet_subset (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetti
   have hNle : Nat.card N + 1 ≤ Nat.card (oddU G B) := by
     have hmem : ∀ y : N, (y : MulAut W) u₀ ∈ ((oddU G B : Set W) \ {1}) := by
       intro y
-      refine ⟨⟨fixV_stable_of_normalizer y.2.2 hu₀.1, commSub_stable' (hAh.1 y.2.1) hu₀.2⟩,
+      refine ⟨⟨fixV_apply_mem_of_mem_normalizer y.2.2 hu₀.1, commSub_stable' (hAh.1 y.2.1) hu₀.2⟩,
         fun h0 => hu₀1 ?_⟩
       have h1 : (y : MulAut W) u₀ = (y : MulAut W) 1 := by rw [map_one]; exact h0
       exact (y : MulAut W).injective h1
@@ -184,18 +186,18 @@ theorem TransSetting.normSet_subset (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetti
         hne' ((Subgroup.zpowers_eq_bot).1 h)
       have h3 : u₀ ∈ fixV A := by
         rw [← fixV_eq_of_le hW hAh hzp hzp1]
-        exact mem_fixV_zpowers h2
+        exact E6.mem_fixV_zpowers_of_apply_eq h2
       have h4 : u₀ ∈ fixV G ⊓ commSub ⊤ G := by
         rw [← hT.fixV_inf_eq hW hX₀ hY₀ hnc hB hA hBA']
         exact ⟨⟨hu₀.1, h3⟩, hu₀.2⟩
-      rw [fixV_inf_commSub_eq_bot' hW hodd] at h4
+      rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd] at h4
       exact hu₀1 h4
     have h1 := Nat.card_le_card_of_injective f hf
-    rw [card_diff_one] at h1
+    rw [card_diff_one'] at h1
     have h2 : 0 < Nat.card (oddU G B) := Nat.card_pos
     omega
   have : Fintype W := Fintype.ofFinite W
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   have : Fintype (MulAut W) := Fintype.ofFinite _
   let sA : Finset (MulAut W) := (A : Set (MulAut W)).toFinset
   let sU : Finset W := ((oddU G B : Set W) \ {1}).toFinset
@@ -219,7 +221,7 @@ theorem TransSetting.normSet_subset (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetti
     by_cases hempty : ((sA ×ˢ sU).filter fun p => f p = b) = ∅
     · rw [hempty, Finset.card_empty]
       exact Nat.zero_le _
-    obtain ⟨p₀, hp₀⟩ := Finset.nonempty_iff_ne_empty.2 hempty
+    obtain ⟨p₀, hp₀⟩ := Finset.ne_empty_iff_nonempty.1 hempty
     obtain ⟨hp₀s, hp₀b⟩ := Finset.mem_filter.1 hp₀
     obtain ⟨hp₀1, -, -⟩ := (hmemS p₀).1 hp₀s
     calc ((sA ×ˢ sU).filter fun p => f p = b).card ≤ (N : Set (MulAut W)).toFinset.card := by
@@ -245,9 +247,9 @@ theorem TransSetting.normSet_subset (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetti
     rw [Set.toFinset_card, ← Nat.card_eq_fintype_card]
     rfl
   have hsU : sU.card = Nat.card (oddU G B) - 1 := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one]
+    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one']
   have htV : tV.card = Nat.card A := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one, card_commSub hAh]
+    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, card_diff_one', card_commSub hAh]
     rfl
   have hsurj : ∀ w ∈ commSub (⊤ : Subgroup W) A, w ≠ 1 →
       ∃ y ∈ A, ∃ u ∈ oddU G B, u ≠ 1 ∧ y u = w := by
@@ -307,9 +309,9 @@ theorem TransSetting.normSet_map_conj (hT : TransSetting G Ω) {g : MulAut W} (h
   · intro hB
     refine ⟨B.map (MulAut.conj g⁻¹).toMonoidHom, ?_, ?_⟩
     · have h1 := hT.mem_normSet_map_conj (G.inv_mem hg) hB
-      rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h1
+      rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut] at h1
     · show (B.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = B
-      rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+      rw [map_conj_map_conj, mul_inv_cancel, map_conj_one_mulAut]
   · rintro ⟨B', hB', rfl⟩
     exact hT.mem_normSet_map_conj hg hB'
 
@@ -327,9 +329,9 @@ theorem TransSetting.normSet'_map_conj (hT : TransSetting G Ω) {g : MulAut W} (
   · rintro ⟨hBΩ, hAB⟩
     refine ⟨B.map (MulAut.conj g⁻¹).toMonoidHom, ⟨hT.inv _ (G.inv_mem hg) B hBΩ, ?_⟩, ?_⟩
     · have h1 := hT.mem_normSet_map_conj (G.inv_mem hg) hAB
-      rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h1
+      rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut] at h1
     · show (B.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = B
-      rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+      rw [map_conj_map_conj, mul_inv_cancel, map_conj_one_mulAut]
   · rintro ⟨B', ⟨hB'Ω, hAB'⟩, rfl⟩
     exact ⟨hT.inv g hg B' hB'Ω, hT.mem_normSet_map_conj hg hAB'⟩
 
@@ -382,7 +384,7 @@ theorem TransSetting.ncard_normSet_lt (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSet
     (hX₀ : X₀ ∈ Ω) (hY₀ : Y₀ ∈ Ω) (hnc : ¬ Commutes X₀ Y₀) (hodd : Odd (Nat.card G))
     {A B : Subgroup (MulAut W)} (hA : A ∈ Ω) (hBA : B ∈ normSet Ω A) :
     (normSet Ω A).ncard + 1 ≤ Nat.card A := by
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   obtain ⟨-, hc⟩ := hT.normSet_subset hW hX₀ hY₀ hnc hodd hA hBA
   obtain ⟨-, -, x, hx, hx1, hxB⟩ := hBA
   have hsub : normSet Ω A ⊆
@@ -392,7 +394,7 @@ theorem TransSetting.ncard_normSet_lt (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSet
     by_cases hy1 : y = 1
     · refine ⟨x, ⟨hx, hx1⟩, ?_⟩
       show B.map (MulAut.conj x).toMonoidHom = B.map (MulAut.conj y).toMonoidHom
-      rw [hxB, hy1, map_conj_one]
+      rw [hxB, hy1, map_conj_one_mulAut]
     · exact ⟨y, ⟨hy, hy1⟩, rfl⟩
   have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
   have h2 := Set.ncard_image_le (f := fun y => B.map (MulAut.conj y).toMonoidHom)
@@ -434,7 +436,7 @@ theorem TransSetting.semiregular (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting 
       map_conj_eq_of_commutes fun z hz => mul_comm_of_isCyclic hAh.2.2.1 (A.inv_mem hy) hz
     refine no_swap hodd (G.mul_mem (G.inv_mem (hAh.1 hy)) hg) hKA ?_ ?_
     · rw [← map_conj_map_conj, ← hgK, hyA]
-    · rw [← map_conj_map_conj, ← hA'def, hyA', map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    · rw [← map_conj_map_conj, ← hA'def, hyA', map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
   have hfree : ∀ h ∈ A, A'.map (MulAut.conj h).toMonoidHom = A' → h = 1 := by
     intro h hh hhA'
     by_contra hh1
@@ -455,7 +457,7 @@ theorem TransSetting.semiregular (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting 
         rw [← map_conj_map_conj]
         show (A'.map (MulAut.conj h).toMonoidHom).map (MulAut.conj h'⁻¹).toMonoidHom = A'
         rw [show A'.map (MulAut.conj h).toMonoidHom = A'.map (MulAut.conj h').toMonoidHom
-          from hhh, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+          from hhh, map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
       have h3 := hfree _ (A.mul_mem (A.inv_mem hh') hh) h2
       rw [inv_mul_eq_one] at h3
       exact h3.symm

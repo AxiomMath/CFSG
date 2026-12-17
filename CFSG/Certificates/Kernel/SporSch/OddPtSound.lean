@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SporSch.OddPt
 public import CFSG.Certificates.Kernel.SporSch.ChainKCount
 import CFSG.Sporadic.Recognition.LyonsAmalgamInv
 import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem itF_eq_pow {n : Nat} {f : Nat → Nat} {g : Equiv.Perm (Fin n)}
   | 0, q => rfl
   | e + 1, q => by
     change strictN (itF f e q) f = _
-    rw [strictN_eq, itF_eq_pow hf e q, pow_succ', Equiv.Perm.mul_apply, ← hf]
+    rw [QMdlK.strictN_q, itF_eq_pow hf e q, pow_succ', Equiv.Perm.mul_apply, ← hf]
 
 theorem pow_ne_one_of_movesK {n : Nat} {f : Nat → Nat} {g : Equiv.Perm (Fin n)}
     (hf : ∀ q : Fin n, f q = g q) {mo L p : Nat} (hp : p < n) (h : movesK f mo L p = true) :
@@ -71,13 +72,13 @@ theorem apL_nil : ApL n w [] 1 := fun _ => rfl
 theorem apR_cons {t : Nat} {xs : List Nat} {g h : Equiv.Perm (Fin n)} (ht : PRep n w t g)
     (hx : ApR n w xs h) : ApR n w (t :: xs) (g * h) := fun q => by
   change strictN (apR w (mask w) xs q) (fun y => pg w (mask w) t y) = _
-  rw [strictN_eq, hx q, ht (h q)]
+  rw [QMdlK.strictN_q, hx q, ht (h q)]
   rfl
 
 theorem apL_cons {t : Nat} {xs : List Nat} {g h : Equiv.Perm (Fin n)} (ht : PRep n w t g)
     (hx : ApL n w xs h) : ApL n w (t :: xs) (h * g) := fun q => by
   change strictN (pg w (mask w) t q) (fun y => apL w (mask w) xs y) = _
-  rw [strictN_eq, ht q, hx (g q)]
+  rw [QMdlK.strictN_q, ht q, hx (g q)]
   rfl
 
 theorem elemRP_mul (LR TR : Nat → Nat) : ∀ (d j : Nat) (acc : Equiv.Perm (Fin n)),
@@ -143,7 +144,7 @@ theorem chainK_oddPt (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
   have hs : j / L < NB := (Nat.div_lt_iff_lt_mul hLpos).2 (by omega)
   have hb := h (j / L) hs
   unfold oddPK at hb
-  rw [allBlk_eq, List.all_eq_true] at hb
+  rw [PK.allBlk_eq, List.all_eq_true] at hb
   have hone := hb (j % L) (List.mem_range.2 (Nat.mod_lt j hLpos))
   rw [Nat.div_add_mod' j L] at hone
   have hxR := apR_tsK hQ k le_rfl j [] 1 apR_nil
@@ -156,7 +157,7 @@ theorem chainK_oddPt (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
     have e : elemP n w LR TR k j = 1 := by
       have hk := prep_elemK hQ j
       rw [Nat.eq_of_beq_eq_true hone] at hk
-      exact MOC.prep_unique hk (prep_pidn (chainK_n24 hQ) hQ.2.1)
+      exact Suz27216.suzPrep_eq hk (prep_pidn (chainK_n24 hQ) hQ.2.1)
     exact (CFSG.Sporadic.SmallOddCore.tblEq_idT_iff h32 hRi).2 e
   ·
     left; left; right
@@ -187,7 +188,7 @@ theorem chainK_oddPt (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
     have hyQ : y ∈ ((List.range N).map (elemP n w LR TR k)).reverse := by
       rw [List.mem_reverse, mem_elemP_iff hQ hn hbs]
       exact elemP_mem hQ hn hbs hI
-    obtain ⟨H, hH, hHR⟩ := exists_mem_of_forall₂_left hA y hyQ
+    obtain ⟨H, hH, hHR⟩ := forall₂_mem_right hA y hyQ
     have hinv := invOK_invT_of_rep h32 hHR
     have hHi := Rep.inv_of_invOK hHR hinv
     rw [List.any_eq_true]

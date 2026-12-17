@@ -86,3 +86,15 @@ open scoped Classical in
   Finset.univ.filter fun i => z i = i
 
 end CFSG.ASVolI.ChH
+
+end
+
+namespace CFSG.ASVolI.H16
+open scoped Pointwise
+open CFSG.ASVolI.ChH
+
+public theorem h165_card_conjSubg {X : Type*} [Group X] (g : X) (A : Subgroup X) :
+    Nat.card (conjSubg g A) = Nat.card A :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.ASVolI.H16

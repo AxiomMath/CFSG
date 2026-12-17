@@ -2,12 +2,11 @@ module
 
 public import CFSG.Sporadic.J4
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
-public import Certificates.Certificate10059
 public meta import Certificates.Data.CFSGNative.J4.F2
 public meta import Certificates.Data.CFSGNative.J4.Data
 import Certificates.Data.CFSGNative.J4.F2
 import Certificates.Data.CFSGNative.J4.Data
-public import CFSG.Sporadic.J4Base
+import Certificates.Kernel.J4Q.FormInv
 
 public section
 
@@ -78,13 +77,9 @@ section J4
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native
 
-theorem form_inverse_check :
-    eqRows (mulRows formRows (invRows formRows)) idRows = true :=
-  Certificates.certificate10059
-
 theorem formF_mul_inv :
     formF * rowsMatrix (invRows formRows) = 1 := by
-  have h := congrArg rowsMatrix (eqRows_iff.1 form_inverse_check)
+  have h := congrArg rowsMatrix (eqRows_iff.1 CertificateChecks.KernelJ4Q.form_inverse_check)
   rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at h
 
 theorem formF_det_ne_zero : formF.det ≠ 0 := by

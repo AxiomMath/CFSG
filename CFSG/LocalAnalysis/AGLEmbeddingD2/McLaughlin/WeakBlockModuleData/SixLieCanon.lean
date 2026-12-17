@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieTransfer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieOneNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_line_of_threePrimeSub [Finite Q] {Lb P E N : Subgroup Q} (hPL : P
       exact ⟨e, ⟨he, hy⟩, rfl⟩
   have hcardW' : Nat.card W' = 3 := by
     rw [← hcard, ← hWmap]
-    exact (card_map_eq_of_inj_on ρ fun x hx => hinj x (Subgroup.mem_inf.mp hx).1).symm
+    exact (card_map_of_ker ρ fun x hx => hinj x (Subgroup.mem_inf.mp hx).1).symm
   have hE'map : E'.map Lb.subtype = E := Subgroup.map_subgroupOf_eq_of_le hEL
   refine ⟨W'.map Lb.subtype, (Subgroup.map_mono inf_le_left).trans hE'map.le, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective Lb.subtype_injective, hcardW']

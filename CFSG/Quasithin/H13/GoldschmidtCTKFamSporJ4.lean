@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2Core
 public import CFSG.Sporadic.J4.QT2LocX0CentMain
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamCore
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamSporLoc
+import CFSG.Shared.Certificates.Kernel.J4Count.Fix5
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_centralizer_le_j4
     e.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat)
   have hx' : orderOf (e' x) = 5 := by rw [MulEquiv.orderOf_eq]; exact hx
   have h := CFSG.QuasithinUnique.A5.Dec2.card_centralizer_of_orderOf_five
-    CFSG.Sporadic.J4.QT2.centralizer_fiveElt_eq.le hx'
+    CertificateChecks.KernelJ4Count.Five.centralizer_fiveElt_eq'.le hx'
   rw [← h]
   refine Nat.card_le_card_of_injective (fun c => ⟨e' c.1, ?_⟩) ?_
   · have := Subgroup.mem_centralizer_singleton_iff.1 c.2

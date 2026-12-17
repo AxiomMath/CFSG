@@ -209,3 +209,17 @@ theorem curtisDatumOf_phi_unique (hct : IsCTGroupDatum cs ρ D.roots D.rootGroup
   exact (inv_mul_eq_one.1 hmem).symm
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin.SmithCurtis
+open scoped Matrix
+variable {k : Type} [Field k] [CharP k 2]
+
+omit [CharP k 2] in
+public theorem omMinus_isSimpleRep_trivial (G : Type) [Group G] :
+    IsSimpleRep (Representation.trivial k G k) := by
+  refine ⟨inferInstance, fun W _ => Ideal.eq_bot_or_top W⟩
+
+end CFSG.LocalAnalysis.WeakClosure81

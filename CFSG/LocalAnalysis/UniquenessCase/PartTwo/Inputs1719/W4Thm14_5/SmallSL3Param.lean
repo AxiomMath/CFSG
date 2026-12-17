@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -24,13 +25,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22 Subgroup
 open CFSG.LocalAnalysis.ComponentInitial
 open scoped MatrixGroups Matrix
-
-private theorem isSL3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (χ : X ≃* Y) {e : ℕ}
-    (h : IsSL3 X e) : IsSL3 Y e :=
-  ⟨CFSG.Open.IsQuasisimple.of_mulEquiv χ.symm h.1,
-    CFSG.Blueprint.LieModel.of_mulEquiv
-      (QuotientGroup.congr (Subgroup.center X) (Subgroup.center Y) χ (Subgroup.map_center_eq χ))
-      h.2⟩
 
 theorem pCore_two_eq_bot_of_isIrrOn {I : Type} [CommGroup I] [Finite I] (hI : ∀ w : I, w ^ 2 = 1)
     {L : Subgroup (MulAut I)} (hirr : IsIrrOn L ⊤ ⊥) : CFSG.pCore 2 ↥L = ⊥ := by
@@ -66,13 +60,6 @@ theorem eq_one_of_mem_scalars_of_mem_perfectCore_Q3 {K : Type} [Field K] [Finite
       _ = 1 := by rw [h3, zero_add]
   apply Subtype.ext
   rw [hc, hc1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
-private theorem commutator_eq_self_of_isQuasisimple {G : Type} [Group G] {L : Subgroup G}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hq.1
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
 
 theorem nParam_eq_of_cover {I : Type} [CommGroup I] [Finite I] (hI : ∀ w : I, w ^ 2 = 1)
     {L P : Subgroup (MulAut I)} (hq : CFSG.Open.IsQuasisimple ↥L) (hirr : IsIrrOn L ⊤ ⊥)
@@ -181,7 +168,7 @@ theorem nParam_eq_of_cover {I : Type} [CommGroup I] [Finite I] (hI : ∀ w : I, 
       have h1 : P.subgroupOf L = ⊤ := by
         rw [← hQmap, hQtop, Subgroup.map_top_of_surjective φ hφ.surjective]
       exact le_antisymm hPL (Subgroup.subgroupOf_eq_top.1 h1)
-    obtain ⟨χ⟩ := nonempty_bar2_hinf_equiv_of_eq hPL' (commutator_eq_self_of_isQuasisimple hq)
+    obtain ⟨χ⟩ := nonempty_bar2_hinf_equiv_of_eq hPL' (QuasithinUnique.L246C127.MAbs.comm_eq_self hq)
       (pCore_two_eq_bot_of_isIrrOn hI hirr)
     exact nParam_eq_of_isSL3 hN (isSL3_of_mulEquiv χ.symm hS)
   · exact hmax 0 (by rw [hQ', CFSG.QuasithinUnique.Setup.X7a.Q3_eq]; rfl)

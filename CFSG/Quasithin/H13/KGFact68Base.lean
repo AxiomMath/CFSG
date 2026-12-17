@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6EightFacts
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -210,26 +211,6 @@ theorem conjOn_of_mem (L : Subgroup Y) (g : ↥L) (hg : (g : Y) ∈ Subgroup.nor
   ext x
   rfl
 
-theorem conj_injective_of_center {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro g g' hgg'
-  have h1 : g⁻¹ * g' ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h2 := congrArg (fun φ : MulAut X => φ y) hgg'
-    simp only [MulAut.conj_apply] at h2
-    calc y * (g⁻¹ * g') = g⁻¹ * (g * y * g⁻¹) * g' := by group
-      _ = g⁻¹ * (g' * y * g'⁻¹) * g' := by rw [h2]
-      _ = g⁻¹ * g' * y := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at h1
-  exact h1
-
-theorem mulAut_conj_conj {X : Type} [Group X] (β : MulAut X) (x : X) :
-    β * MulAut.conj x * β⁻¹ = MulAut.conj (β x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem commutator_mem_centralizer_iff {L : Subgroup Y} (hZ : Subgroup.center ↥L = ⊥) {a : Y}
     (ha : a ∈ Subgroup.normalizer (L : Set Y)) {g : ↥L} (hg : conjOn L a ha = MulAut.conj g)
     (u : ↥L) :
@@ -249,7 +230,7 @@ theorem commutator_mem_centralizer_iff {L : Subgroup Y} (hZ : Subgroup.center �
   rw [h1]
   constructor
   · intro h2
-    have h3 := conj_injective_of_center hZ (h2.trans (map_one _).symm)
+    have h3 := conj_inj_of_center_bot hZ (h2.trans (map_one _).symm)
     calc u * g = (u * g * u⁻¹ * g⁻¹) * (g * u) := by group
       _ = g * u := by rw [h3, one_mul]
   · intro h2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.PermCent.KGrpC3Sound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -12,31 +13,21 @@ section Congr
 
 variable {M : Type*}
 
-theorem all_congr_mem {C D : List M} (h : ∀ x, x ∈ C ↔ x ∈ D) (p : M → Bool) :
-    C.all p = D.all p := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  simp only [h]
-
-theorem any_congr_mem {C D : List M} (h : ∀ x, x ∈ C ↔ x ∈ D) (p : M → Bool) :
-    C.any p = D.any p := by
-  rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
-  simp only [h]
-
 theorem all_filter_congr_mem {C D : List M} (h : ∀ x, x ∈ C ↔ x ∈ D) (q p : M → Bool) :
     (C.filter q).all p = (D.filter q).all p :=
-  all_congr_mem (fun x => by simp only [List.mem_filter, h]) p
+  all_congr_list (fun x => by simp only [List.mem_filter, h]) p
 
 variable [Group M] [DecidableEq M]
 
 theorem noOddB_congr {C D : List M} (h : ∀ x, x ∈ C ↔ x ∈ D) (B : ℕ) :
     noOddB B C = noOddB B D := by
   unfold noOddB
-  simp only [all_congr_mem h, any_congr_mem h]
+  simp only [all_congr_list h, any_congr_list h]
 
 theorem pairsB_congr {C D : List M} (h : ∀ x, x ∈ C ↔ x ∈ D) (t : M) :
     pairsB t C = pairsB t D := by
   unfold pairsB
-  simp only [all_filter_congr_mem h, all_congr_mem h, any_congr_mem h]
+  simp only [all_filter_congr_mem h, all_congr_list h, any_congr_list h]
 
 omit [DecidableEq M] in
 theorem conj_mem_list (A : Subgroup M) {L : List M} (hL : ∀ x, x ∈ L ↔ x ∈ A) {g : M}
@@ -112,7 +103,7 @@ theorem q8c2at_map (f : Equiv.Perm (Fin n) →* Equiv.Perm (Fin n)) (hf : Functi
 theorem q8c2at_congr (c : Equiv.Perm (Fin n)) {C D : List (Equiv.Perm (Fin n))}
     (h : ∀ x, x ∈ C ↔ x ∈ D) : q8c2at c C = q8c2at c D := by
   unfold q8c2at
-  simp only [all_congr_mem h]
+  simp only [all_congr_list h]
 
 theorem q8c2At_conj (A : Subgroup (Equiv.Perm (Fin n))) {L : List (Equiv.Perm (Fin n))}
     (hL : ∀ x, x ∈ L ↔ x ∈ A) {g : Equiv.Perm (Fin n)} (hg : g ∈ A) (c : Equiv.Perm (Fin n)) :

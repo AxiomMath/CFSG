@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.R3c11L3b
 public import CFSG.Quasithin.EmptyFaithful.R3c11Pl
 public import CFSG.Quasithin.EmptyFaithful.R3c9Lie
 public import CFSG.Quasithin.EmptyFaithful.S153D57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -207,7 +209,7 @@ theorem cl_core {L Q V : Subgroup G} (hZ : centerOf L = pCoreOf 2 L) (hQ : IsSyl
       rw [← hNcomap]
       exact hx
     have hlN : (l : G) ∈ Subgroup.normalizer (Q : Set G) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hPL l).mp hl
+      (kg7One_mem_normalizer_iff hPL l).mp hl
     exact ⟨l, rfl, l.2, hlN⟩
   have hNV : Subgroup.normalizer (T : Set (↥L ⧸ Z)) ≤
       Subgroup.normalizer (Vbar : Set (↥L ⧸ Z)) := by
@@ -215,7 +217,7 @@ theorem cl_core {L Q V : Subgroup G} (hZ : centerOf L = pCoreOf 2 L) (hQ : IsSyl
     obtain ⟨l, rfl, hlB⟩ := hNT x hx
     have hlV : (l : G) ∈ Subgroup.normalizer (V : Set G) := hBV hlB
     have hlV' : l ∈ Subgroup.normalizer ((V.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hVL l).mpr hlV
+      (kg7One_mem_normalizer_iff hVL l).mpr hlV
     refine A4.mem_normalizer_of_conj_mem fun vbar hvbar => ?_
     obtain ⟨a, ha, rfl⟩ := hvbar
     refine ⟨l * a * l⁻¹, (Subgroup.mem_normalizer_iff.mp hlV' a).mp ha, ?_⟩
@@ -234,7 +236,7 @@ theorem cl_core {L Q V : Subgroup G} (hZ : centerOf L = pCoreOf 2 L) (hQ : IsSyl
     have hkZ : (k : ↥L) ∈ Z := by
       rw [← hker]
       exact hk'
-    have hkc : ((k : ↥L) : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hkZ
+    have hkc : ((k : ↥L) : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hkZ
     have hkV : ((k : ↥L) : G) ∈ V := Subgroup.mem_subgroupOf.mp k.2
     exact Subtype.ext (Subtype.ext (hVz _ hkV hkc))
   have hVbar4 : Nat.card Vbar = 4 := by
@@ -254,7 +256,7 @@ theorem cl_core {L Q V : Subgroup G} (hZ : centerOf L = pCoreOf 2 L) (hQ : IsSyl
     exact hVbar4
   have hmemN : π ⟨e, heL⟩ ∈ Subgroup.normalizer (T : Set (↥L ⧸ Z)) := by
     have h1 : (⟨e, heL⟩ : ↥L) ∈ Subgroup.normalizer ((Q.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hPL _).mpr heQ
+      (kg7One_mem_normalizer_iff hPL _).mpr heQ
     rw [← hNcomap] at h1
     exact h1
   have hcomm : ∀ z ∈ centerOf T, π ⟨e, heL⟩ * z = z * π ⟨e, heL⟩ := by
@@ -316,7 +318,7 @@ theorem l3_cl {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G} (h113 : StageLemma1
   have hXQ : Yp ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (Q : Set G) := sup_le hYQ hSQ
   have hBX : Yp ⊔ Sgp153 T V₁ ≤
       Subgroup.normalizer ((L ⊓ Subgroup.normalizer (Q : Set G) : Subgroup G) : Set G) :=
-    SBc2.le_normalizer_borel hXL hXQ
+    le_normalizer_borel hXL hXQ
   have hcent := (R3c8.borelLift_of_pkg hq hZ hQsyl hD.pkg).1
   have hChar : CharTwo (L ⊓ Subgroup.normalizer (Q : Set G)) :=
     R3c8.charTwo_borel_of_cent hQsyl hcent

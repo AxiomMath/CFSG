@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95AssemblyComp
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95AssemblyCentral
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem isComponentOf_tl {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M D L : Subgr
   have hLM : L ≤ M := hL.1
   have hperfL : ⁅L, L⁆ = L := glaPComponent_perfect hL
   have hperfT : ⁅tl M L, tl M L⁆ = tl M L := by
-    rw [← tl_commutator hLM hLM, hperfL]
+    rw [← L97.tl_commutator hLM hLM, hperfL]
   have hcomm : ⁅tl M L, tl M (GLAPPrimeCoreOf p M)⁆ = ⊥ :=
     commutator_tl_L_glaPPrimeCore_eq_bot hp hD hL hn hnc hQ
   have hle := pCore_two_le_glaPPrimeCore hp hp2 M
@@ -92,7 +93,7 @@ theorem isComponentOf_tl {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M D L : Subgr
     rw [hcomm, Subgroup.mem_bot] at hmem'
     exact commutatorElement_eq_one_iff_mul_comm.1 hmem'
   have hperf : commutator ↥(tl M L) = ⊤ := by
-    have h := subgroupOf_commutator (le_refl (tl M L)) (le_refl (tl M L))
+    have h := subgroupOf_commutator_of_le (le_refl (tl M L)) (le_refl (tl M L))
     rw [hperfT, Subgroup.subgroupOf_self] at h
     exact h.symm
   have hY : CFSG.Open.IsQuasisimple ↥(barX p M L) := hL.2.2.1.2.2

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.GilmanCensus.RelSound
 import all Certificates.Data.Census
 public import CFSG.Certificates.Kernel.GilmanCensus.ClosureSound
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -34,14 +35,6 @@ theorem closureOf_eq {dt : Data} {dk : DK} (h : Rel dt dk) (ids : List Nat)
     (fun i hi => Nat.lt_trans (hids i (by simpa using hi)) h.Nlt) (by simpa using hn)]
   simp only
   rfl
-
-theorem forIn_yieldG {α β : Type} (g : β → α → β) (f : α → β → Id (ForInStep β))
-    (hf : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    ∀ (l : List α) (init : β), forIn (m := Id) l init f = l.foldl g init
-  | [], _ => rfl
-  | a :: l, init => by
-    rw [List.forIn_cons, hf]
-    exact forIn_yieldG g f hf l (g init a)
 
 theorem flatMap_congr' {α β : Type} (f g : α → List β) : ∀ (l : List α),
     (∀ x ∈ l, f x = g x) → l.flatMap f = l.flatMap g
@@ -98,7 +91,7 @@ theorem extensions_eq {dt : Data} {dk : DK} (h : Rel dt dk) (common X : Nat)
     let c : Nat → Int → Bool := fun i sg =>
       ((simpOfK dk common).toArray.all fun j => decide (sg * dt.G[i]![j]! ≤ 0)) &&
         closureOf dt ((simpOfK dk common).toArray.push i) == X
-    rw [forIn_yieldG (fun out i => [(1 : Int), -1].foldl
+    rw [CFSG.forIn_yieldL (fun out i => [(1 : Int), -1].foldl
       (fun o sg => if c i sg = true then o.push (i, sg) else o) out)]
     · change (List.foldl _ #[] _).toList = _
       rw [ext_loop c]
@@ -119,7 +112,7 @@ theorem extensions_eq {dt : Data} {dk : DK} (h : Rel dt dk) (common X : Nat)
       rw [all_congr' _ (fun j => decide (sg * gI dk i j ≤ 0)) _
         (fun j hj => by rw [h.G i j hiN (hss j hj)])]
     · intro i out
-      rw [forIn_yieldG (fun o sg => if c i sg = true then o.push (i, sg) else o)]
+      rw [CFSG.forIn_yieldL (fun o sg => if c i sg = true then o.push (i, sg) else o)]
       · rfl
       · intro sg o
         rw [ite_pure]

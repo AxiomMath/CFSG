@@ -14,11 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem labelAll_mono {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
-    (hPP' : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F → P' R I F)
-    (h : LargeEvenLabelAll lab P) : LargeEvenLabelAll lab P' := fun Q hQ =>
-  largeEvenRawDatum_mono (fun R _ I F hq => ⟨hq.1, hPP' R I F hq.2⟩) (h Q hQ)
-
 section Rank
 
 variable {G : Type} [Group G] [Finite G]
@@ -60,7 +55,7 @@ theorem eight_le_twoLocalRank_of_tablePThree_A8 (hI : GGThmIHyp 3 B x L)
     (S := fun lab => lab.tag = .A ∧ lab.rank = 8 ∧ 3 ∣ 2 ^ lab.n - 1) (r := 7) hI
     (fun lab _ hx => by
       have hrank : lab.rank = 8 := hx.2.1
-      exact labelAll_mono (P := fun R _ _ _ => GGTorusLift 3 (lab.rank + 1 - 2) R)
+      exact LargeEvenLabelAll.mono (P := fun R _ _ _ => GGTorusLift 3 (lab.rank + 1 - 2) R)
         (fun R _ _ _ hq => by
           have h7 : lab.rank + 1 - 2 = 7 := by omega
           rwa [h7] at hq)
@@ -76,7 +71,7 @@ theorem seven_le_twoLocalRank_of_tablePThree_twA8
     (S := fun lab => lab.tag = .twA ∧ lab.rank = 8 ∧ 3 ∣ 2 ^ lab.n + 1) (r := 6) hI
     (fun lab hlab hx => by
       have hrank : lab.rank = 8 := hx.2.1
-      exact labelAll_mono
+      exact LargeEvenLabelAll.mono
         (P := fun R _ _ _ => GGTorusLift 3 (ggUnitaryTorusRank 3 (lab.rank + 1)) R)
         (fun R _ _ _ hq => by
           have h6 : ggUnitaryTorusRank 3 (lab.rank + 1) = 6 := by
@@ -94,7 +89,7 @@ theorem five_le_twoLocalRank_of_tablePThree_A5 (hI : GGThmIHyp 3 B x L)
     (S := fun lab => lab.tag = .A ∧ lab.rank = 5 ∧ 3 ∣ 2 ^ lab.n - 1) (r := 4) hI
     (fun lab _ hx => by
       have hrank : lab.rank = 5 := hx.2.1
-      exact labelAll_mono (P := fun R _ _ _ => GGTorusLift 3 (lab.rank + 1 - 2) R)
+      exact LargeEvenLabelAll.mono (P := fun R _ _ _ => GGTorusLift 3 (lab.rank + 1 - 2) R)
         (fun R _ _ _ hq => by
           have h4 : lab.rank + 1 - 2 = 4 := by omega
           rwa [h4] at hq)
@@ -110,7 +105,7 @@ theorem six_le_twoLocalRank_of_tablePThree_D6
     (fun lab _ hx => by
       have hrank : lab.rank = 6 := hx.2.1
       have hO : GGOrthRestLabel 3 lab := ⟨by omega, Or.inr ⟨hx.1, hx.2.2, rfl⟩⟩
-      exact labelAll_mono
+      exact LargeEvenLabelAll.mono
         (P := fun R _ I _ => I = LargeEvenInnSet R ∧ GGTorusLift 3 (lab.rank - 1) R)
         (fun R _ I F hq => by
           have h5 : lab.rank - 1 = 5 := by omega
@@ -129,7 +124,7 @@ theorem seven_le_twoLocalRank_of_tablePThree_twD7
       have hrank : lab.rank = 7 := hx.2.1
       have hO : GGOrthRestLabel 3 lab :=
         ⟨by omega, Or.inl ⟨hx.1, by rw [hx.2.2]; norm_num⟩⟩
-      exact labelAll_mono
+      exact LargeEvenLabelAll.mono
         (P := fun R _ I _ => I = LargeEvenInnSet R ∧ GGTorusLift 3 (lab.rank - 1) R)
         (fun R _ I F hq => by
           have h6 : lab.rank - 1 = 6 := by omega

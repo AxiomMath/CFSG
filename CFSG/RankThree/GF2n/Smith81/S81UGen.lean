@@ -73,14 +73,14 @@ theorem covC_F_of_gens (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω
     exact Submodule.mem_sup_right (Submodule.subset_span ⟨g, hg, w, hw, rfl⟩)
   have hSS : ∀ v : Cube F, rho F (frameGL σ ω hω) (rho F (frameGL σ ω hω)⁻¹ v) = v := by
     intro v
-    rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
+    rw [← A5Cube.m5a_rho_mul_apply, mul_inv_cancel, A5Cube.rho_one_scr, one_apply_eq_self]
   have hSS' : ∀ v : Cube F, rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω) v) = v := by
     intro v
-    rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
+    rw [← A5Cube.m5a_rho_mul_apply, inv_mul_cancel, A5Cube.rho_one_scr, one_apply_eq_self]
   have hT : ∀ v : Cube F, rho F (t : GL (Fin 6) F) (rho F (frameGL σ ω hω) v) =
       rho F (frameGL σ ω hω) (rho F x v) := by
     intro v
-    rw [ht, ← rho_mul_apply, ← rho_mul_apply, inv_mul_cancel_right]
+    rw [ht, ← A5Cube.m5a_rho_mul_apply, ← A5Cube.m5a_rho_mul_apply, inv_mul_cancel_right]
   have hNopS : ∀ (v : Cube F) (a b : Fin 6) (hab : a ≠ b),
       NopS (frameGL σ ω hω) hab (rho F (frameGL σ ω hω) v) =
         rho F (frameGL σ ω hω) (Nop F a b hab v) := by
@@ -137,32 +137,11 @@ theorem covC_F_of_gens (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω
         g = gShort hσ hω hab hb c) ∨
       (∃ (a : Fin 6) (c : F) (hc : σ c = c), pos a (partner a) ∧ g = gLongC hσ hω a c hc)}
 
-private theorem h75_conj_comm {G : Type*} [Group G] (S P x : G) (h : P * x = x * P) :
-    (S * P * S⁻¹) * (S * x * S⁻¹) = (S * x * S⁻¹) * (S * P * S⁻¹) := by
-  calc (S * P * S⁻¹) * (S * x * S⁻¹) = S * (P * x) * S⁻¹ := by group
-    _ = S * (x * P) * S⁻¹ := by rw [h]
-    _ = (S * x * S⁻¹) * (S * P * S⁻¹) := by group
-
-omit [CharP F 2] in
-private theorem h75_inv_rho (Sf : GL (Fin 6) F) (v : Cube F) :
-    rho F Sf⁻¹ (rho F Sf v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
-
-omit [CharP F 2] in
-private theorem h75_rho_inv (Sf : GL (Fin 6) F) (v : Cube F) :
-    rho F Sf (rho F Sf⁻¹ v) = v := by
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
-
-omit [CharP F 2] in
-private theorem h75_conj_apply (Sf x : GL (Fin 6) F) (η : Cube F) :
-    rho F (Sf * x * Sf⁻¹) (rho F Sf η) = rho F Sf (rho F x η) := by
-  rw [rho_mul_apply, rho_mul_apply, h75_inv_rho]
-
 private theorem h75_range_le_ker (x : GL (Fin 6) F) (hx2 : x * x = 1) {w : Cube F}
     (hw : w ∈ LinearMap.range (rho F x - 1)) : w ∈ LinearMap.ker (rho F x - 1) := by
   obtain ⟨v, rfl⟩ := hw
   have hR : ∀ u : Cube F, rho F x (rho F x u) = u := fun u => by
-    rw [← rho_mul_apply, hx2, rho_one, one_apply_eq_self]
+    rw [← A5Cube.m5a_rho_mul_apply, hx2, A5Cube.rho_one_scr, one_apply_eq_self]
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hdouble : ∀ u : Cube F, u + u = 0 := fun u => by
     rw [← two_smul F u, h2, zero_smul]
@@ -177,19 +156,19 @@ private theorem h75_push (Sf x : GL (Fin 6) F) {r : Cube F}
     rho F Sf r ∈ LinearMap.range (rho F (Sf * x * Sf⁻¹) - 1) := by
   obtain ⟨η, rfl⟩ := hr
   refine LinearMap.mem_range.mpr ⟨rho F Sf η, ?_⟩
-  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, h75_conj_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, u6l_rho_conj]
 
 omit [CharP F 2] in
 private theorem h75_decomp (Sf x t : GL (Fin 6) F) (ht : t = Sf * x * Sf⁻¹) {ξ : Cube F}
     (hξ : rho F t ξ = ξ) : ∃ ξ₀ ∈ LinearMap.ker (rho F x - 1), ξ = rho F Sf ξ₀ := by
   subst ht
-  refine ⟨rho F Sf⁻¹ ξ, ?_, (h75_rho_inv Sf ξ).symm⟩
+  refine ⟨rho F Sf⁻¹ ξ, ?_, (A5Cube.qn_rho_inv_apply Sf ξ).symm⟩
   have h1 : rho F Sf (rho F x (rho F Sf⁻¹ ξ)) = ξ := by
-    rw [← h75_conj_apply, h75_rho_inv]
+    rw [← u6l_rho_conj, A5Cube.qn_rho_inv_apply]
     exact hξ
   have h2 : rho F Sf⁻¹ (rho F Sf (rho F x (rho F Sf⁻¹ ξ))) = rho F Sf⁻¹ ξ := by
     rw [h1]
-  rw [h75_inv_rho] at h2
+  rw [u6l_rho_inv_rho] at h2
   rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   exact h2
 
@@ -204,7 +183,7 @@ private theorem h75_longC_mem (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω 
   show (gLongC hσ hω a c hc : GL (Fin 6) F) * (t : GL (Fin 6) F) =
     (t : GL (Fin 6) F) * (gLongC hσ hω a c hc : GL (Fin 6) F)
   rw [ht]
-  exact h75_conj_comm (frameGL σ ω hω) (transvGL F a (partner a) (partner_ne a).symm c) x hx
+  exact conj_comm_of (frameGL σ ω hω) (transvGL F a (partner a) (partner_ne a).symm c) x hx
 
 private theorem h75_step (x : GL (Fin 6) F) (hx2 : x * x = 1) {P Q : GL (Fin 6) F}
     (hP : ∀ ξ ∈ LinearMap.ker (rho F x - 1), rho F P ξ - ξ ∈ LinearMap.range (rho F x - 1))
@@ -267,7 +246,7 @@ theorem P3_F_of_pos (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 
         show rho F (frameGL σ ω hω * (transvGL F a b hab c *
             transvGL F (partner b) (partner a) (partner_ne_partner hab) (σ c)) *
             (frameGL σ ω hω)⁻¹) (rho F (frameGL σ ω hω) ξ₀) - rho F (frameGL σ ω hω) ξ₀ = _
-        rw [h75_conj_apply, rho_mul_apply, map_sub]
+        rw [u6l_rho_conj, A5Cube.m5a_rho_mul_apply, map_sub]
       rw [e]
       exact h75_push _ _ hr
     · have hr := hUC a (partner a) (partner_ne a).symm c hp ξ₀ hξ₀
@@ -276,7 +255,7 @@ theorem P3_F_of_pos (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 
             (rho F (transvGL F a (partner a) (partner_ne a).symm c) ξ₀ - ξ₀) := by
         show rho F (frameGL σ ω hω * transvGL F a (partner a) (partner_ne a).symm c *
             (frameGL σ ω hω)⁻¹) (rho F (frameGL σ ω hω) ξ₀) - rho F (frameGL σ ω hω) ξ₀ = _
-        rw [h75_conj_apply, map_sub]
+        rw [u6l_rho_conj, map_sub]
       rw [e]
       exact h75_push _ _ hr
   have hpart3 : ∀ ξ : Cube F, rho F (t : GL (Fin 6) F) ξ = ξ →
@@ -291,14 +270,14 @@ theorem P3_F_of_pos (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 
         have hf := hfix _ (hmemL a 1 (map_one σ) hp)
         have h1 : rho F (frameGL σ ω hω) (rho F (transvGL F a (partner a) hab 1) ξ₀) =
             rho F (frameGL σ ω hω) ξ₀ := by
-          rw [← h75_conj_apply]
+          rw [← u6l_rho_conj]
           exact hf
         have h2 : rho F (transvGL F a (partner a) hab 1) ξ₀ = ξ₀ := by
           have h3 : rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω)
               (rho F (transvGL F a (partner a) hab 1) ξ₀)) =
               rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω) ξ₀) := by
             rw [h1]
-          rwa [h75_inv_rho, h75_inv_rho] at h3
+          rwa [u6l_rho_inv_rho, u6l_rho_inv_rho] at h3
         simp only [Nop, LinearMap.sub_apply, one_apply_eq_self, h2, sub_self]
       · have hmem : ∀ c : F, rho F (gShort hσ hω hab hb c : GL (Fin 6) F)
             (rho F (frameGL σ ω hω) ξ₀) - rho F (frameGL σ ω hω) ξ₀ ∈
@@ -307,10 +286,10 @@ theorem P3_F_of_pos (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 
           rw [Submodule.mem_bot, sub_eq_zero]
           exact hfix _ (hmemS a b hab hb c hp)
         have hN := (NopS_mem_short hσ hω hab hb ⊥ (rho F (frameGL σ ω hω) ξ₀) hmem).1
-        rw [NopS_apply, h75_inv_rho, Submodule.mem_bot] at hN
+        rw [NopS_apply, u6l_rho_inv_rho, Submodule.mem_bot] at hN
         have h4 : rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω) (Nop F a b hab ξ₀)) = 0 := by
           rw [hN, map_zero]
-        rwa [h75_inv_rho] at h4
+        rwa [u6l_rho_inv_rho] at h4
     have hH : ∀ (a b : Fin 6) (hab : a ≠ b) (c : F), pos a b →
         rho F (transvGL F a b hab c) ξ₀ = ξ₀ := by
       intro a b hab c hp
@@ -319,12 +298,6 @@ theorem P3_F_of_pos (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 
     rw [ht]
     exact h75_push _ _ hR
   exact ⟨hpart1, hpart2, hpart3⟩
-
-private theorem h76_conj_comm {G : Type*} [Group G] (S P x : G) (h : P * x = x * P) :
-    (S * P * S⁻¹) * (S * x * S⁻¹) = (S * x * S⁻¹) * (S * P * S⁻¹) := by
-  calc (S * P * S⁻¹) * (S * x * S⁻¹) = S * (P * x) * S⁻¹ := by group
-    _ = S * (x * P) * S⁻¹ := by rw [h]
-    _ = (S * x * S⁻¹) * (S * P * S⁻¹) := by group
 
 private theorem h76_dtor_mem (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) (t : SUid σ 6)
     (x : GL (Fin 6) F) (ht : (t : GL (Fin 6) F) = frameGL σ ω hω * x * (frameGL σ ω hω)⁻¹)
@@ -337,7 +310,7 @@ private theorem h76_dtor_mem (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω +
   show (frameGL σ ω hω * diagGL d hd * (frameGL σ ω hω)⁻¹) * (t : GL (Fin 6) F) =
     (t : GL (Fin 6) F) * (frameGL σ ω hω * diagGL d hd * (frameGL σ ω hω)⁻¹)
   rw [ht]
-  exact h76_conj_comm (frameGL σ ω hω) (diagGL d hd : GL (Fin 6) F) x hdx
+  exact conj_comm_of (frameGL σ ω hω) (diagGL d hd : GL (Fin 6) F) x hdx
 
 theorem gShort_eq_comm (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) (t : SUid σ 6)
     (x : GL (Fin 6) F) (ht : (t : GL (Fin 6) F) = frameGL σ ω hω * x * (frameGL σ ω hω)⁻¹)
@@ -423,20 +396,10 @@ theorem exists_fixed_roots [Finite F] (hσ : IsUnitaryInvolution σ) {ω : F} (h
   exact ⟨s, hs, hs0, fun a b hab hb hp c => hfix _ (hmem a b hab hb c hp)⟩
 
 omit [CharP F 2] in
-private theorem h78_rho_rho_inv (Sf : GL (Fin 6) F) (v : Cube F) :
-    rho F Sf (rho F Sf⁻¹ v) = v := by
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
-
-omit [CharP F 2] in
-private theorem h78_rho_inv_rho (Sf : GL (Fin 6) F) (v : Cube F) :
-    rho F Sf⁻¹ (rho F Sf v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
-
-omit [CharP F 2] in
 private theorem h78_conj_range (Sf x : GL (Fin 6) F) (η : Cube F) :
     rho F Sf⁻¹ (rho F (Sf * x * Sf⁻¹) η - η) = (rho F x - 1) (rho F Sf⁻¹ η) := by
   have hc : Sf⁻¹ * (Sf * x * Sf⁻¹) = x * Sf⁻¹ := by group
-  rw [map_sub, LinearMap.sub_apply, one_apply_eq_self, ← rho_mul_apply, ← rho_mul_apply, hc]
+  rw [map_sub, LinearMap.sub_apply, one_apply_eq_self, ← A5Cube.m5a_rho_mul_apply, ← A5Cube.m5a_rho_mul_apply, hc]
 
 theorem P2_of_roots [Finite F] (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) (t : SUid σ 6)
     (x : GL (Fin 6) F) (ht : (t : GL (Fin 6) F) = frameGL σ ω hω * x * (frameGL σ ω hω)⁻¹)
@@ -481,11 +444,11 @@ theorem P2_of_roots [Finite F] (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω
       have h3 : rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω) (Nop F a b hab s₀)) =
           rho F (frameGL σ ω hω)⁻¹ 0 := by
         rw [hmem]
-      rwa [h78_rho_inv_rho, map_zero] at h3
+      rwa [u6l_rho_inv_rho, map_zero] at h3
     rw [rho_transvGL_eq_add_Nop, one_smul, hN, add_zero]
   have hpur₀ : IsPure F s₀ := hpure s₀ hs₀R hs₀fix
   have hsr : (s : Cube F) = rho F (frameGL σ ω hω) s₀ := by
-    rw [hs₀, h78_rho_rho_inv]
+    rw [hs₀, A5Cube.qn_rho_inv_apply]
   have hpur : IsPure F (s : Cube F) := by
     rw [hsr]
     exact hpur₀.rho _

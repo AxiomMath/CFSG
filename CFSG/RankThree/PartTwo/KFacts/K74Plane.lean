@@ -82,7 +82,7 @@ theorem exists_fixed_V2 {g : V2 ≃ₗ[ZMod 3] V2} (hg3 : g ^ 3 = 1) (hg1 : g �
     · exact hxy hx
     · exact hxy hy
   · have := apply_eq_V2 (g : V2 →ₗ[ZMod 3] V2) x y
-    simp only [LinearEquiv.coe_coe] at this h1 h2
+    simp only [LinearEquiv.coe_toLinearMap] at this h1 h2
     rw [this, h1, h2]
 
 theorem exists_eigen_V2 {g : V2 ≃ₗ[ZMod 3] V2} (hg2 : g ^ 2 = 1) :
@@ -97,7 +97,7 @@ theorem exists_eigen_V2 {g : V2 ≃ₗ[ZMod 3] V2} (hg2 : g ^ 2 = 1) :
     · exact hxy hx
     · exact hxy hy
   · have := apply_eq_V2 (g : V2 →ₗ[ZMod 3] V2) x y
-    simp only [LinearEquiv.coe_coe] at this h1 h2
+    simp only [LinearEquiv.coe_toLinearMap] at this h1 h2
     rw [this, h1, h2]
     ext i
     fin_cases i <;> simp

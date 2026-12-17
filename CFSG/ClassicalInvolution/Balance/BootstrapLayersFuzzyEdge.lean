@@ -20,8 +20,8 @@ theorem mem_trivialOnQuot_canonMember_of_commutes {M N : Subgroup G} {a u : G}
     (hM : IsClassicalMember p f M a) (hN : IsClassicalMember p f N u)
     (hMN : ∀ m ∈ M, ∀ n ∈ N, m * n = n * m) :
     u ∈ trivialOnQuot (canonMember M a) ∧ a ∈ trivialOnQuot (canonMember N u) := by
-  have cM := isCentralInvolution_of_isClassicalMember hM
-  have cN := isCentralInvolution_of_isClassicalMember hN
+  have cM := IsClassicalMember.isCentralInvolution hM
+  have cN := IsClassicalMember.isCentralInvolution hN
   have hau : a * u = u * a := hMN a cM.mem u cN.mem
   exact ⟨mem_trivialOnQuot_canonMember_of_centralizes hM fun m hm => (hMN m hm u cN.mem).symm,
     mem_trivialOnQuot_canonMember_of_centralizes hN fun n hn => hMN a cM.mem n hn⟩
@@ -65,8 +65,8 @@ theorem canonical_twins_eq_or_nadj {J J' : Subgroup G} {z : G} (hq : 5 ≤ p ^ f
     (hJ : IsClassicalMember p f J z) (hJ' : IsClassicalMember p f J' z) (hc : IsCanonical J z)
     (hc' : IsCanonical J' z) :
     J = J' ∨ ∀ x ∈ J, ∀ y ∈ J', ⁅x, y⁆ ∈ involutionOddCore z := by
-  have hJC : J ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ.subnormal
-  have hJ'C : J' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ'.subnormal
+  have hJC : J ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ.subnormal
+  have hJ'C : J' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ'.subnormal
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute
     ((AssemblyBPredicates.isComponentOf_iff_open _ ⊤).mpr (isComponentOf_modOdd hJ hq))
     ((AssemblyBPredicates.isComponentOf_iff_open _ ⊤).mpr (isComponentOf_modOdd hJ' hq)) with h | h
@@ -90,8 +90,8 @@ theorem canonical_twins_eq_or_tq {J J' : Subgroup G} {z : G} (hq : 5 ≤ p ^ f)
     (hJ : IsClassicalMember p f J z) (hJ' : IsClassicalMember p f J' z) (hc : IsCanonical J z)
     (hc' : IsCanonical J' z) :
     J = J' ∨ (J' ≤ trivialOnQuot J ∧ J ≤ trivialOnQuot J') := by
-  have hJC : J ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ.subnormal
-  have hJ'C : J' ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ'.subnormal
+  have hJC : J ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ.subnormal
+  have hJ'C : J' ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ'.subnormal
   rcases canonical_twins_eq_or_nadj hq hJ hJ' hc hc' with h | h
   · exact Or.inl h
   · refine Or.inr ⟨fun s hs => ?_, fun s hs => ?_⟩

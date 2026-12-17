@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KLCE.Transfer
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,13 +16,6 @@ section Gen
 
 variable {K : Type} [Field K]
 
-theorem pow_apply_of_squaring {φ : K ≃+* K} (hφ : ∀ a, φ a = a ^ 2) (k : ℕ) (a : K) :
-    (φ ^ k) a = a ^ 2 ^ k := by
-  induction k generalizing a with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, RingAut.mul_apply, hφ, ih, ← pow_mul, pow_succ 2 k, mul_comm]
-
 theorem exists_frobenius_power {p f₀ : ℕ} (hp : p.Prime) (hf₀ : 1 ≤ f₀)
     (hK : Nat.card K = 2 ^ (p * f₀)) {σ : K ≃+* K} (hσ : orderOf σ = p) :
     ∃ σ₁ : K ≃+* K, (∀ a, σ₁ a = a ^ 2 ^ f₀) ∧ orderOf σ₁ = p ∧
@@ -28,7 +24,7 @@ theorem exists_frobenius_power {p f₀ : ℕ} (hp : p.Prime) (hf₀ : 1 ≤ f₀
   obtain ⟨φ, hφ, hφord, hφtop, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two hpf hK
-  have hσ₁ : ∀ a, (φ ^ f₀) a = a ^ 2 ^ f₀ := pow_apply_of_squaring hφ f₀
+  have hσ₁ : ∀ a, (φ ^ f₀) a = a ^ 2 ^ f₀ := excTw_pow_sq_apply hφ f₀
   have hσ₁ord : orderOf (φ ^ f₀) = p := by
     rw [orderOf_pow' _ (by omega : f₀ ≠ 0), hφord, Nat.gcd_eq_right (dvd_mul_left f₀ p)]
     exact Nat.mul_div_cancel p hf₀
@@ -127,7 +123,7 @@ theorem layerSector_of_frob {τ : Tag} {e : ℕ} (h : FrobSector τ e) :
     exact map_pow (entrywiseAdjointAutHom (τ := τ) (K := K)) σ t'
   have hxσ₁ : entrywiseAdjointAut τ σ₁ x = x := by
     rw [hα']
-    exact pow_apply_of_fixed hxσ t'
+    exact HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hxσ t'
   exact lieLayerData_of_power ⟨t, hα⟩ ⟨t', hα'⟩
     (h K p f₀ hp hp5 hf₀ hK σ₁ hσ₁ord hσ₁ hΦ hpr x hxp hx1 hxσ₁)
 

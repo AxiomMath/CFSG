@@ -15,28 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma y6_b1_not_mem_W {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u : G}
-    (cfg : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u)
-    (hA32 : Nat.card ↥(closure {a₁, b₁, a₂, b₂} : Subgroup G) = 32) :
-    b₁ ∉ (closure {a₂, b₂} : Subgroup G) := by
-  intro hb1W
-  have hb1U : b₁ ∈ (closure {a₁, b₁} : Subgroup G) := Subgroup.subset_closure (by simp)
-  have hUW := y6q8_card_UW cfg.rel cfg.z_ne hA32
-  rcases (hUW.2.2 b₁).mp ⟨hb1U, hb1W⟩ with h1 | h1
-  · exact cfg.z_ne (by rw [← cfg.rel.b1_sq, h1]; simp)
-  · exact cfg.z_ne (by rw [← cfg.rel.b1_sq, h1, cfg.rel.z_sq])
-
-private lemma isSylowIn_map_subtype_three {V : Subgroup G} (P : Sylow 3 ↥V) :
-    IsSylowIn 3 V ((P : Subgroup ↥V).map V.subtype) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map V.subtype, ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective (f := V.subtype)
-    (P : Subgroup ↥V) (⊤ : Subgroup ↥V) V.subtype_injective
-  rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
-  rw [h]
-  exact P.not_dvd_index
-
 theorem y6_trans_Up (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5) :
     ∀ w ∈ y6Up c.s.fr.A (V1 c.e) c.s.t,
       ∃ x ∈ y6X c, (x * c.s.t * x⁻¹)⁻¹ * w ∈ V1 c.e := by

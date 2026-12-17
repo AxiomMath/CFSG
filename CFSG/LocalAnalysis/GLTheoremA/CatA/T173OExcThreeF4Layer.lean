@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitLayer
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinModelF4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentGrp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -145,7 +147,7 @@ theorem false_of_stdLayer_le_B3Levi (hF : Nat.card F = 2) [Finite ↥(adjointGro
   have : CharP F CFSG.LieType.Ree.ReeTag.F4.prime := ‹CharP F 2›
   have hB : (B3Levi F).map (graphAutF4 F).symm.toMonoidHom = C3Levi F := by
     rw [← map_graphAutF4_C3Levi]
-    exact CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm _ _
+    exact map_symm_map_mulEquiv _ _
   refine false_of_stdLayer_le_C3Levi hF (isStdElt_map (graphAutF4 F).symm hd)
     ((Subgroup.map_mono hAM).trans hB.le) ?_
   rw [stdLayer_map_mulEquiv, ← hB]

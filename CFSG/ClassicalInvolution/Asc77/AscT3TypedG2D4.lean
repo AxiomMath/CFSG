@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3TypedClass
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4Max
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsTriality
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -184,8 +186,8 @@ theorem mem_dstarComp_of_commutes (hp : p ≠ 2) (hΦ : HypOmegaMod p f Φ) {K M
   · have hcomm : ⁅M, K⁆ ≤ K := Subgroup.commutator_le.mpr fun x hx y hy => by
       rw [commutatorElement_eq_one_iff_mul_comm.mpr (hc x hx y hy)]
       exact K.one_mem
-    have hMN : M ≤ Subgroup.normalizer (K : Set X) := le_normalizer_of_commutator_le hcomm
-    obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot' (G := X)) bot_le
+    have hMN : M ≤ Subgroup.normalizer (K : Set X) := late_le_normalizer_of_comm_le hcomm
+    obtain ⟨R, hR, hRM, -⟩ := exists_mem_RSet_ge hM (isPGroup_two_bot (G := X)) bot_le
     have hnb : M ∈ omegaNbr Φ K := ⟨hM, hMK, R, hR, hRM.1, hRM.1.trans hMN⟩
     exact Relation.ReflTransGen.single ⟨hM, Or.inl (omegaNbr_subset_omegaStarNbr hp hΦ K hnb)⟩
 

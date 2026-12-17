@@ -7,6 +7,8 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmQ8CentEng
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscStar
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuot
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuotCent
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.ClassicalInvolution.Q3.TL4ExitTwoSt0C
 
 public section
 
@@ -37,17 +39,13 @@ theorem centQuotQ8 (hΩ : HypOmegaGen Ω)
     (hq8 : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2))
     (hNc : N ≤ Subgroup.center G) (hN2 : IsPGroup 2 ↥N) (hmeet : ∀ J ∈ Ω, J ⊓ N = ⊥) :
     CentQuotQ8 Ω N :=
-  { centQuotGen hΩ hq8 hNc hmeet with central := hNc, two := hN2 }
+  { TL4.ExitTwo.centQuotGen hΩ hq8 hNc hmeet with central := hNc, two := hN2 }
 
 theorem isSylow2In_map_cent (c : CentQuotQ8 Ω N) {J V : Subgroup G} (hJ : J ∈ Ω)
     (hV : IsSylow2In V J) :
     IsSylow2In (V.map (QuotientGroup.mk' N)) (J.map (QuotientGroup.mk' N)) := by
   exact CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.CentEng.isSylow2In_map_cent
     c.toCentQuotGen hJ hV
-
-theorem mem_dstarComp_of_twin_gen (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω)
-    (hL : L ∈ twinSet Ω K) : L ∈ dstarComp Ω K :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.mem_dstarComp_of_twin_gen hΩ hK hL
 
 theorem MinCexQ8.mem_of_conj_mem_dstar (c : MinCexQ8 Ω K S R W H) {M : Subgroup G}
     (hMS : M ∈ dstarComp Ω K) {u : G} (hu : u ∈ M) (hu4 : orderOf u = 4) {x : G}
@@ -73,7 +71,7 @@ theorem MinCexQ8.cent_quot_stand (c : MinCexQ8 Ω K S R W H) (hc : CentQuotQ8 Ω
   have h3 : ∀ J ∈ Ω, ∃ g : G, conjSub g K = J := e18_3Q8 G Ω K S R W H c
   have hcls' : Q3CL.ClassicalClause (quotFamily Ω N) :=
     classicalClause_quot_cent hΩ hc.hyp' c.stand.cls hc.two hc.meet
-  have hq8' := q8_quot_cent c.stand.q8 hc.meet
+  have hq8' := TL4.ExitTwo.q8_quot_cent c.stand.q8 hc.meet
   have hAΩ : ∀ J ∈ Ω, AEmpty Ω J :=
     aEmpty_forall_of_transitive hΩ.conjInvariant h3 c.stand.aEmpty
   set Sb : Sylow 2 (G ⧸ N) :=
@@ -93,7 +91,7 @@ theorem MinCexQ8.cent_quot_stand (c : MinCexQ8 Ω K S R W H) (hc : CentQuotQ8 Ω
     { hyp := hc.hyp'
       cls := hcls'
       q8 := hq8'
-      two := two_quot_cent c.stand.two hc.meet
+      two := TL4.ExitTwo.two_quot_cent c.stand.two hc.meet
       ih := EIH.mono (natCard_quotient_le N) c.stand.ih
       mem := map_mem_quotFamily hK
       aEmpty := hc.aEmpty_quotFamily hAΩ _ (map_mem_quotFamily hK)
@@ -126,7 +124,7 @@ theorem MinCexQ8.eq_bot_of_central (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} 
   by_contra hne
   have hc : CentQuotQ8 Ω N := centQuotQ8 c.stand.hyp c.stand.q8 hNc hN2 hmeet
   obtain ⟨Sb, Rb, Wb, hst, hCb⟩ := c.cent_quot_stand hCent hc hNH
-  have h1 := c.minimal (G ⧸ N) (AscE186.natCard_quotient_lt hne) (quotFamily Ω N)
+  have h1 := c.minimal (G ⧸ N) (card_quotient_lt hne) (quotFamily Ω N)
     (K.map (QuotientGroup.mk' N)) Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst
     ⟨c.cent_quot_trans hc, hCb⟩
   exact c.proper (AscE186.eq_top_of_map_eq_top hNH h1)

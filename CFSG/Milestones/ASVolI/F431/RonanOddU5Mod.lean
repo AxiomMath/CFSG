@@ -27,7 +27,7 @@ theorem ronOdd5_short (hyp : HypF_4_4 .U5 2 1 Gp M₁ M₂) {fb : E}
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = (hypUnitriangular h 2 1).map φ := by
     rw [hB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hpc]
   have hZ : ctr (oPPrime 2 (Gp ⊓ M₁)) = (ZPsub h).map φ := by
-    rw [← burnsideF429a_c7_U5 hyp, hS, burnsideF437U_ctr_map φ hφ, ← centerIn_U]
+    rw [← burnsideF429a_c7_U5 hyp, hS, burnsideF4m_ctr_map φ hφ, ← centerIn_U]
     rfl
   have hZS : ctr (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) = (ZPsub h).map φ :=
     (burnsideF429a_c7_U5 hyp).trans hZ

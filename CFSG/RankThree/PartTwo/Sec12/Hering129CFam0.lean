@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCrit
 import CFSG.RankThree.PartTwo.Sec4.Ronan148SNoCQ
 import CFSG.RankThree.PartTwo.Sec12.Hering129CRed1
 public import CFSG.RankThree.PartTwo.Sec12.Item122
+import CFSG.RankThree.PartTwo.Sec10.Sec10XProofCover
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -18,7 +20,7 @@ namespace Hering129C
 theorem card_center_isType122 {X : Type} [Group X] (h : IsType122 X) :
     Nat.card (Subgroup.center X) = 3 := by
   rcases h with hSL | hA6 | hA7 | hM22
-  · exact card_center_eq_three_of_isSLThreePi hSL
+  · exact Sec13.card_center_of_isSLThreePi hSL
   · exact hA6.1
   · exact hA7.1
   · exact hM22.1
@@ -95,32 +97,6 @@ section FromCensus
 variable {Q Lb : Type} [Group Q] [Finite Q] [Group Lb] {c a : Q} {I X : Subgroup Q}
   {f : ↥I →* Lb}
 
-theorem isPGroup_center_of_theta_eq_bot (hθ : aschbacherSolvableCore 3 Q = ⊥) :
-    IsPGroup 3 (Subgroup.center Q) := by
-  obtain ⟨-, -, -, hmax, -⟩ := solvable_prime_complement_core_characterization (H := Q)
-    Nat.prime_three
-  rw [IsPGroup.iff_orderOf]
-  intro z
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos (z : Q)).ne' 3
-    (by norm_num)
-  set w : Q := (z : Q) ^ (3 ^ k) with hw
-  have hwz : w ∈ Subgroup.center Q := Subgroup.pow_mem _ z.2 _
-  have hord : orderOf w = m := by
-    rw [hw, orderOf_pow' _ (pow_ne_zero _ (by norm_num)), hn, Nat.gcd_mul_right_left]
-    exact Nat.mul_div_cancel_left m (pow_pos (by norm_num) k)
-  have : (Subgroup.zpowers w).Normal :=
-    Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hwz)
-  have hsol : Group.IsSolvable (Subgroup.zpowers w) := inferInstance
-  have hle := hmax (Subgroup.zpowers w) inferInstance hsol
-    (by rw [Nat.card_zpowers, hord]; exact hm)
-  rw [hθ] at hle
-  have hw1 : w = 1 := by
-    have : w ∈ (⊥ : Subgroup Q) := hle (Subgroup.mem_zpowers w)
-    exact (Subgroup.mem_bot).mp this
-  have hm1 : m = 1 := by rw [← hord, hw1, orderOf_one]
-  refine ⟨k, ?_⟩
-  rw [← Subgroup.orderOf_coe, hn, hm1, mul_one]
-
 theorem c_ne_one (hD : Census129 c a I X f) : c ≠ 1 := fun h => by
   have := hD.orderOf_c
   rw [h, orderOf_one] at this
@@ -184,7 +160,7 @@ theorem inf_center_eq_bot (hD : Census129 c a I X f) : I ⊓ Subgroup.center Q =
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hfc)
       (by rw [card_center_isType122 hD.type_Lb, Nat.card_zpowers, hfc3])
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hcen ▸ hfz : f z' ∈ Subgroup.zpowers (f c'))
-  obtain ⟨k, hk⟩ := (isPGroup_center_of_theta_eq_bot hD.theta_eq_bot) ⟨z, hzZ⟩
+  obtain ⟨k, hk⟩ := (Sec10.Sec10XProof.isPGroup_center_of_theta_eq_bot hD.theta_eq_bot) ⟨z, hzZ⟩
   have hzk : z ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hz'k : z' ^ 3 ^ k = 1 := Subtype.ext (by simpa using hzk)
   set w : ↥I := z' * c' ^ (-j) with hw

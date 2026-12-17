@@ -18,15 +18,6 @@ section Generic
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-omit [Finite T] in
-private theorem s16c1610_eq_one_of_fix_summands {ι : Type} {Y : ι → Subgroup T}
-    (hsup : ⨆ i, Y i = ⊤) {x : MulAut T} (h : ∀ i, ∀ v ∈ Y i, x v = v) : x = 1 := by
-  have hle : (⨆ i, Y i) ≤ fixV (Subgroup.zpowers x) :=
-    iSup_le fun i v hv => mem_fixV_zpowers_iff_apply.2 (h i v hv)
-  rw [hsup] at hle
-  ext v
-  exact mem_fixV_zpowers_iff_apply.1 (hle (Subgroup.mem_top v))
-
 theorem s16c1610_le_rkIdx_fixV_swap (hT : ∀ t : T, t ^ 2 = 1) {Ya Yb : Subgroup T}
     (hd : Disjoint Ya Yb) {d : ℕ} (hrka : rk ↥Ya = d) (hrkb : rk ↥Yb = d) {φ : MulAut T}
     (hφa : Ya.map φ.toMonoidHom = Yb) (hφb : Yb.map φ.toMonoidHom = Ya) :
@@ -52,7 +43,7 @@ theorem s16c1610_two_lt_mParam_of_case4_seven (hT : ∀ t : T, t ^ 2 = 1)
   obtain ⟨F, hFX, hF, hFn, hFY, hQ⟩ :=
     s16n9b_case4_kernel hT (Or.inr rfl) hr hA hAP hge hind hinj hsup hcard hrk hperm hsurj
   obtain ⟨Q, hQX, hQp, hQne, hnorm, hQY⟩ := hQ rfl
-  have hd7 : dParam 7 = 3 := s16c1610_dParam_seven
+  have hd7 : dParam 7 = 3 := s16n9b_dParam_seven
   have hinv : ∀ φ ∈ X, orderOf φ = 2 → 3 ≤ rkIdx (fixV (Subgroup.zpowers φ)) := by
     intro φ hφX hφ
     by_contra hlt
@@ -124,7 +115,7 @@ theorem s16c1610_two_lt_mBar_of_case4_seven (D : Data G) (hx : DataExt D) (h61 :
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) {r : ℕ} (hr : 1 < r)
     (h4At : Case168_4At D V₀ V hV L 7 r) : 2 < mBar D.M V₀ V hV := by
   have hge := s16c1610_three_le_pRank_mBar_of_four D hx h61 h127 hc.setting.hyp16 hV h4 h4At.2.2
-  exact s16c1610_two_lt_mParam_of_case4_seven (s15_Infra_vtil_sq_eq_one V₀ V hV) hr h4At.1
+  exact s16c1610_two_lt_mParam_of_case4_seven (s15_LP_vtil_sq_eq_one V₀ V hV) hr h4At.1
     (s16n9b_case4_pcore D hV hc (by norm_num) hr h4At.1) h4At.2.1 hge
 
 theorem r1613g_one_lt_mBar_of_four (D : Data G) (hext : DataExt D) (h61 : UC6.R6_1 D)
@@ -139,7 +130,7 @@ theorem r1613g_one_lt_mBar_of_four (D : Data G) (hext : DataExt D) (h61 : UC6.R6
     exact le_bot_iff.mp
       ((barSub_mono V₀ V hV hc.setting.hyp151.le).trans (le_of_eq hbot))
   have hne : mBar D.M V₀ V hV ≠ 0 :=
-    r1613g_mParam_ne_zero (s15_Infra_vtil_sq_eq_one V₀ V hV) hMne
+    r1613g_mParam_ne_zero (s15_LP_vtil_sq_eq_one V₀ V hV) hMne
   have hm1 : mBar D.M V₀ V hV = 1 := by omega
   rcases sixteen_one D h1217 h153 hc.setting.hyp151 hc.setting.hyp16.small hV hc.ne_bot hm1 with
     h1 | h2 | h3
@@ -160,11 +151,11 @@ theorem s16c1610_k_lt_mBar_of_case4_four (D : Data G) (hin : In10 D) (h1217 : R1
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV) {p r : ℕ} (hp : p = 3 ∨ p = 7)
     (hr : 1 < r) (h4At : Case168_4At D V₀ V hV L p r) : D.k < mBar D.M V₀ V hV := by
   rcases hp with rfl | rfl
-  · have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219 h4At.2.2
+  · have hk : D.k = 1 := s16c13beta_main_k_eq_one D hin.hSg hin.h1219 h4At.2.2
     have h1 := r1613g_one_lt_mBar_of_four D hin.hx hin.h61 hin.h127 h1217 h153 h4 hc
     omega
   · have h2 := s16c1610_two_lt_mBar_of_case4_seven D hin.hx hin.h61 hin.h127 h4 hc hr h4At
-    have hk := s16c167_k_le_two D
+    have hk := TwelveSeven.k_le_two D
     omega
 
 end Counterexample

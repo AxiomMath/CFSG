@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,8 +108,8 @@ theorem pCore_inf_Lb [Finite X] : pCoreOf 2 (tcN1 Lb Tb) ⊓ Lb = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine c.eq_bot_of_le inf_le_right (inf_le_left.trans (c.pCore_le_T1.trans inf_le_left)) ?_
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
-  exact fun l hl => NFW.mem_normalizer_inf
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (mem_sup_left hl)) (le_normalizer hl)
+  exact fun l hl => WeakClosure81.seven_twelve_root_mem_normalizer_inf
+    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hl)) (le_normalizer hl)
 
 theorem pCore_le_centralizer [Finite X] : pCoreOf 2 (tcN1 Lb Tb) ≤ centralizer (Lb : Set X) := by
   intro q hq
@@ -118,7 +120,7 @@ theorem pCore_le_centralizer [Finite X] : pCoreOf 2 (tcN1 Lb Tb) ≤ centralizer
   have hcomm : l * q * l⁻¹ * q⁻¹ ∈ pCoreOf 2 (tcN1 Lb Tb) ⊓ Lb := by
     refine mem_inf.mpr ⟨?_, ?_⟩
     · exact mul_mem ((mem_normalizer_iff.mp
-        (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (mem_sup_left hl)) q).mp hq)
+        (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hl)) q).mp hq)
         (inv_mem hq)
     · have h1 : q * l⁻¹ * q⁻¹ ∈ Lb := (mem_normalizer_iff.mp hqL l⁻¹).mp (inv_mem hl)
       have := mul_mem hl h1
@@ -141,7 +143,7 @@ theorem exists_mul_of_mem_normalizer {x : X} (hx : x ∈ normalizer (Lb : Set X)
       rw [← conjSubgroup_one Lb] at hl
       exact (c.comm s hs 1 Tb.one_mem h y hy l hl).symm
   have hLC : Lb ≤ normalizer (centralizer (Lb : Set X) : Set X) := fun l hl =>
-    NFW.mem_normalizer_centralizer (le_normalizer hl)
+    mem_normalizer_centralizer_of_mem (le_normalizer hl)
   have hb' : b ∈ ((centralizer (Lb : Set X) ⊔ Lb : Subgroup X) : Set X) := hbase hb
   rw [coe_mul_of_right_le_normalizer_left _ _ hLC] at hb'
   obtain ⟨z, hz, l, hl, rfl⟩ := Set.mem_mul.mp hb'
@@ -149,7 +151,7 @@ theorem exists_mul_of_mem_normalizer {x : X} (hx : x ∈ normalizer (Lb : Set X)
   have htN : t ∈ normalizer (Lb : Set X) := by
     have := (normalizer (Lb : Set X)).mul_mem (inv_mem (mul_mem hzN (le_normalizer hl))) hx
     simpa [mul_assoc] using this
-  exact ⟨z, hz, l * t, mul_mem (mem_sup_left hl) (mem_sup_right ⟨ht, htN⟩), (mul_assoc _ _ _).symm⟩
+  exact ⟨z, hz, l * t, mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right ⟨ht, htN⟩), (mul_assoc _ _ _).symm⟩
 
 end Pre
 

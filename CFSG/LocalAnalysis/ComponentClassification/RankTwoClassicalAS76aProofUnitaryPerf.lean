@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOmegaPerf
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUTypes
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -169,13 +170,13 @@ variable (σ) in
 omit [DecidableEq ι] in
 theorem uSiegel_mulVec (u x v : ι → K) :
     uSiegel σ u x *ᵥ v = hform σ u v • x + hform σ x v • u := by
-  rw [uSiegel, add_mulVec, vecMulVec_mulVec', vecMulVec_mulVec']
+  rw [uSiegel, add_mulVec, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6.vecMulVec_mulVec_wedge, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6.vecMulVec_mulVec_wedge]
   rfl
 
 omit [DecidableEq ι] in
 theorem vecMulVec_comp_mulVec (u v : ι → K) :
     vecMulVec u (σ ∘ u) *ᵥ v = hform σ u v • u := by
-  rw [vecMulVec_mulVec']
+  rw [LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6.vecMulVec_mulVec_wedge]
   rfl
 
 omit [DecidableEq ι] in
@@ -258,7 +259,7 @@ variable {n q : ℕ} {K : Type} [Field K] [CharP K 2] {σ : K →+* K}
 theorem sqZeroGL_mem_statedSU (hσq : ∀ x, σ x = x ^ q) {P : Matrix (Fin n) (Fin n) K}
     (hP : P * P = 0) (hPh : adjM σ P = P) : sqZeroGL P hP ∈ StatedSU n q K := by
   refine mem_statedSU_of hσq ?_ ?_
-  · apply eq_one_of_sq_eq_one_of_charTwo
+  · apply eq_one_of_sq_eq_one
     rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, sqZeroGL_sq, Units.val_one, Matrix.det_one]
   · rw [coe_sqZeroGL, adjM_add, adjM_one, hPh, Matrix.add_mul, Matrix.one_mul, Matrix.mul_add,
       Matrix.mul_one, hP, add_zero, add_assoc, ← two_smul K P, CharTwo.two_eq_zero, zero_smul,
@@ -271,7 +272,7 @@ theorem mem_perfectCore_of_unitary_transvection {n m : ℕ} {K : Type} [Field K]
     (hM : M ∈ StatedSU n (2 ^ m) K) (hM2 : orderOf M = 2) (hr : commRank M = 1) :
     M ∈ perfectCore (StatedSU n (2 ^ m) K ⊓ centralizer ({M} : Set (GL (Fin n) K))) := by
   classical
-  have h := unitaryFieldData_of_card hK (by omega)
+  have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK (by omega)
   have : CharP K 2 := h.charP
   have hσ : ∀ x, h.bar (h.bar x) = x := h.bar_bar
   have hσq : ∀ x, h.bar x = x ^ 2 ^ m := h.bar_apply
@@ -438,7 +439,7 @@ theorem mem_perfectCore_of_unitary_transvection {n m : ℕ} {K : Type} [Field K]
   have hx₁core : sqZeroGL (uSiegel h.bar u (((l : K) - 1) • e))
       (uSiegel_mul_self hσ huu hux₁ hxx₁) ∈
         perfectCore (StatedSU n (2 ^ m) K ⊓ centralizer ({M} : Set (GL (Fin n) K))) :=
-    hcomm₁ ▸ commutatorElement_mem_perfectCore' (hρ hue hee) (hLcore ⟨dl, rfl⟩)
+    hcomm₁ ▸ Quasithin.F146Field.Case2b.comm_mem_perfectCore_left (hρ hue hee) (hLcore ⟨dl, rfl⟩)
   obtain ⟨δ, hδ⟩ := htr (c * ((l : K) - 1)⁻¹) (by rw [map_mul, map_inv₀, map_sub, map_one, hσc,
     hFσ])
   have hux₂ : hform h.bar u (δ • f) = 0 := by rw [hform_smul_right, huf, mul_zero]
@@ -454,7 +455,7 @@ theorem mem_perfectCore_of_unitary_transvection {n m : ℕ} {K : Type} [Field K]
       map_one, hFσ]
     linear_combination (-((l : K) - 1)) * hδ - c * mul_inv_cancel₀ hl1' +
       ((l : K) - 1) * h.bar δ * CharTwo.two_eq_zero (R := K)
-  have h1 := commutatorElement_mem_perfectCore' (hρ hux₂ hxx₂) hx₁core
+  have h1 := Quasithin.F146Field.Case2b.comm_mem_perfectCore_left (hρ hux₂ hxx₂) hx₁core
   rwa [← hMc] at h1
 
 theorem unitaryTransvectionPerfect : UnitaryTransvectionPerfect := by

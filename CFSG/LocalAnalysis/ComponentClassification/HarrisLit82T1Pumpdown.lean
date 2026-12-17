@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public noncomputable section
 
@@ -70,9 +71,9 @@ theorem pumpdown {A K : Subgroup X} (hK : IsTwoComponentIn K A) {t : X}
     have hJD : ((centralizerResidual K t).subgroupOf (K ⊓ centralizer {t})).IsSubnormal :=
       ((normal_subgroupOf_iff_le_normalizer centralizerResidual_le).mpr
         (le_normalizer_perfectResidual_map _)).isSubnormal
-    exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans centralizerResidual_le
+    exact fj_isSubnormal_subgroupOf_trans centralizerResidual_le
       (inf_le_inf_right _ hK.1) hJD hD
-  · exact ⟨isPerfect_perfectResidual_map _, LocalCores.isQuasisimple_of_mulEquiv eJ.symm hq⟩
+  · exact ⟨SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map _, LocalCores.isQuasisimple_of_mulEquiv eJ.symm hq⟩
 
 omit [Finite X] in
 theorem barAction_eq_one_of_mem_center {K : Subgroup X} {t : K}

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBFull
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBSelfCent
 public import CFSG.LocalAnalysis.StandardType.GGExcFrameNormIso
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -20,35 +21,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.RootSystem
 private abbrev ordAdj (τ : Tag) (K : Type) [Field K] : Type :=
   CFSG.Blueprint.Chevalley.adjointGroup τ K
 
-private theorem ord_card_coxeterE7 :
-    Nat.card (CoxeterMatrix.E₇).Group = 2903040 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E7 = CartanMatrix.E 7 := cartanE_eq 7
-  have hmat : CoxeterMatrix.E₇ = coxeterMatrix (isFiniteType_cartan .E7) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E7)
-      (M := CoxeterMatrix.E₇) (isFiniteType_cartan .E7) (hc.symm ▸ ggIntCartan_E₇)
-    exact h.symm
-  have hgroup : WeylGroup .E7 = (CoxeterMatrix.E₇).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (WeylGroup .E7) = Nat.card (CoxeterMatrix.E₇).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact CFSG.StandardType.NoOffExc.card_weyl_E7
-
-private theorem ord_card_coxeterE8 :
-    Nat.card (CoxeterMatrix.E₈).Group = 696729600 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E8 = CartanMatrix.E 8 := cartanE_eq 8
-  have hmat : CoxeterMatrix.E₈ = coxeterMatrix (isFiniteType_cartan .E8) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E8)
-      (M := CoxeterMatrix.E₈) (isFiniteType_cartan .E8) (hc.symm ▸ ggIntCartan_E₈)
-    exact h.symm
-  have hgroup : WeylGroup .E8 = (CoxeterMatrix.E₈).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (WeylGroup .E8) = Nat.card (CoxeterMatrix.E₈).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact CFSG.StandardType.NoOffExc.card_weyl_E8
-
-private theorem ord_card_torusPow_of_E7_E8
+public theorem ord_card_torusPow_of_E7_E8
     {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hτ : τ = .E7 ∨ τ = .E8) (hK : Nat.card K = 2) :
     Nat.card (torusPow τ (FiniteField.Extension K 2 2) 3) = 3 ^ τ.rank := by
@@ -174,7 +147,7 @@ private theorem ord_card_ggAutsOf_tE_le
           (v : ordAdj τ L) *
         (⟨canonicalRep (coxeterSystem τ) L w,
           CFSG.LieType.Chevalley.canonicalRep_mem_adjointGroup (cs := coxeterSystem τ) (K := L) w⟩ : ordAdj τ L)⁻¹ :=
-    fun w v => CFSG.StandardType.normalizerMonoidHom_apply_coe (hcanon w) v
+    fun w v => GGRootNorm.coe_normalizerMonoidHom (hcanon w) v
   have hconjT_mem : ∀ (g : N) (y : T), (g : ordAdj τ K) * y * (g : ordAdj τ K)⁻¹ ∈ T :=
     fun g y => (Subgroup.mem_normalizer_iff.mp g.2 (y : ordAdj τ K)).mp y.2
   have hint : ∀ (g : N) (y : T),
@@ -216,7 +189,7 @@ private theorem ord_card_ggAutsOf_tE_le
     have h1 : (eΨ (T.normalizerMonoidHom g x) : ordAdj τ L) = a * (eΨ x) * a⁻¹ := by
       have hx_eq : T.normalizerMonoidHom g x =
           ⟨(g : ordAdj τ K) * x * (g : ordAdj τ K)⁻¹, hconjT_mem g x⟩ :=
-        Subtype.ext (CFSG.StandardType.normalizerMonoidHom_apply_coe g.2 x)
+        Subtype.ext (GGRootNorm.coe_normalizerMonoidHom g.2 x)
       rw [hx_eq]
       exact hint g x
     have h2 : (eΨ (Θ w x) : ordAdj τ L) = a * (eΨ x) * a⁻¹ := by
@@ -295,11 +268,11 @@ theorem lss92_torus_order_E7
     have h1 : Nat.card (Subgroup.normalizer (E : Set G)) =
         Nat.card (Subgroup.normalizer (E' : Set (ordAdj .E7 (GaloisField 2 1)))) := by
       rw [show E' = E.map eG.toMonoidHom from rfl,
-        GGRootNorm.normalizer_map_mulEquiv eG E,
+        normalizer_map_equiv eG E,
         Subgroup.card_map_of_injective eG.injective]
     have h2 : Nat.card (Subgroup.normalizer (E' : Set (ordAdj .E7 (GaloisField 2 1)))) =
         Nat.card (Subgroup.normalizer (T' : Set (ordAdj .E7 (GaloisField 2 1)))) := by
-      rw [hc, GGRootNorm.normalizer_map_mulEquiv (MulAut.conj c) T',
+      rw [hc, normalizer_map_equiv (MulAut.conj c) T',
         Subgroup.card_map_of_injective (MulAut.conj c).injective]
     exact h1.trans h2
   calc Nat.card (Subgroup.normalizer (E : Set G))
@@ -313,7 +286,7 @@ theorem lss92_torus_order_E7
         simp only [CFSG.Blueprint.Chevalley.Tag.rank]
     _ = 3 ^ 7 * Nat.card (CoxeterMatrix.E₇).Group := by
         rw [show Nat.card (WeylGroup .E7) = Nat.card (CoxeterMatrix.E₇).Group from
-          CFSG.StandardType.NoOffExc.card_weyl_E7.trans ord_card_coxeterE7.symm]
+          CFSG.StandardType.NoOffExc.card_weyl_E7.trans OrthF3.ct_od2_card_coxeterE7.symm]
 
 private theorem ord_famKernel_univ_eq_empty_E8
     {L : Type} [Field L] {ω : Lˣ} (hω : orderOf ω = 3) :
@@ -324,7 +297,7 @@ private theorem ord_famKernel_univ_eq_empty_E8
   apply redMod_ne_zero_of_isRoot TableBExcTwo.frameE8.symm_one hα
   funext j
   have h1 : ω ^ α j = 1 := by
-    rw [← ExcSplitL.rootChar_mulSingle]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv]
     exact hall _ trivial
   have h2 := orderOf_dvd_iff_zpow_eq_one.2 h1
   rw [hω] at h2
@@ -348,7 +321,7 @@ theorem centralizer_tE_frameE8
   have hV : Nat.card (torusPow .E8 L 3) = 3 ^ Tag.E8.rank :=
     card_torusPow_E8 (K := L) Nat.prime_three h3
   have hpow : ∀ a : Fin Tag.E8.rank → Lˣ, rootDiagUnit .E8 a ^ 3 = 1 := fun a => by
-    rw [ExcSplitL.rootDiagUnit_pow', show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
+    rw [LieType.Chevalley.rootDiagUnit_pow, show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
       rootDiagUnit_one]
   set G := langElt TableBExcTwo.frameE8 hω with hG
   set ι := TableBExcTwo.adjointMap .E8 (algebraMap K L) with hι
@@ -361,7 +334,7 @@ theorem centralizer_tE_frameE8
       rootDiagUnit .E8 a * (x : ModGL .E8 L) * (rootDiagUnit .E8 a)⁻¹ = x := by
     intro a _
     have hda : rootDiagUnit .E8 a ∈ torusGroup .E8 L := full_of_E7_E8 (Or.inr rfl) a
-    set d : ordAdj .E8 L := ⟨rootDiagUnit .E8 a, torusGroup_le_adjointGroup hda⟩ with hd
+    set d : ordAdj .E8 L := ⟨rootDiagUnit .E8 a, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hda⟩ with hd
     have hdV : d ∈ torusPow .E8 L 3 :=
       ⟨hda, Subtype.ext (by
         rw [Subgroup.coe_pow, hd]
@@ -431,11 +404,11 @@ theorem lss92_torus_order_E8
     have h1 : Nat.card (Subgroup.normalizer (E : Set G)) =
         Nat.card (Subgroup.normalizer (E' : Set (ordAdj .E8 (GaloisField 2 1)))) := by
       rw [show E' = E.map eG.toMonoidHom from rfl,
-        GGRootNorm.normalizer_map_mulEquiv eG E,
+        normalizer_map_equiv eG E,
         Subgroup.card_map_of_injective eG.injective]
     have h2 : Nat.card (Subgroup.normalizer (E' : Set (ordAdj .E8 (GaloisField 2 1)))) =
         Nat.card (Subgroup.normalizer (T' : Set (ordAdj .E8 (GaloisField 2 1)))) := by
-      rw [hc, GGRootNorm.normalizer_map_mulEquiv (MulAut.conj c) T',
+      rw [hc, normalizer_map_equiv (MulAut.conj c) T',
         Subgroup.card_map_of_injective (MulAut.conj c).injective]
     exact h1.trans h2
   calc Nat.card (Subgroup.normalizer (E : Set G))
@@ -448,7 +421,7 @@ theorem lss92_torus_order_E8
         simp only [CFSG.Blueprint.Chevalley.Tag.rank]
     _ = 3 ^ 8 * Nat.card (CoxeterMatrix.E₈).Group := by
         rw [show Nat.card (WeylGroup .E8) = Nat.card (CoxeterMatrix.E₈).Group from
-          CFSG.StandardType.NoOffExc.card_weyl_E8.trans ord_card_coxeterE8.symm]
+          CFSG.StandardType.NoOffExc.card_weyl_E8.trans OrthF3.ct_od2_card_coxeterE8.symm]
 
 end CFSG.StandardType.FrameRoute
 

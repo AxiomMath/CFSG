@@ -98,16 +98,12 @@ theorem conj_eq_inv_of_natural {p : ℕ} {X : Type} [Group X] {F : Subgroup X} [
   have := congrArg Subtype.val h'
   rwa [MulAut.conjNormal_apply] at this
 
-theorem card_sl2_zmod (p : ℕ) [Fact p.Prime] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) = p * (p ^ 2 - 1) := by
-  rw [CFSG.GorensteinWalter.sl2_card_formula, Nat.card_zmod]
-
 theorem not_isPGroup_two_sl2_five :
     ¬ IsPGroup 2 (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   intro h
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp h
-  rw [card_sl2_zmod] at hn
+  rw [LocalAnalysis.UniquenessCase.PartTwo.r925_card_sl2] at hn
   have h3 : (3 : ℕ) ∣ 2 ^ n := by rw [← hn]; norm_num
   exact absurd (Nat.prime_three.dvd_of_dvd_pow h3) (by norm_num)
 
@@ -116,7 +112,7 @@ theorem eq_five_of_sl2_equiv {p : ℕ} [Fact p.Prime]
     p = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hc := Nat.card_congr e.toEquiv
-  rw [card_sl2_zmod, card_sl2_zmod] at hc
+  rw [LocalAnalysis.UniquenessCase.PartTwo.r925_card_sl2, LocalAnalysis.UniquenessCase.PartTwo.r925_card_sl2] at hc
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
   have hle : p ≤ 5 := by
     by_contra hlt

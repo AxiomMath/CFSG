@@ -19,13 +19,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem le_inSubgroup_generalizedFitting_of_mem_lcal {Y J : Subgroup G} (hJ : J ∈ lcal Y) :
-    J ≤ CFSG.inSubgroup CFSG.generalizedFitting Y := by
-  have h1 := CFSG.LocalCores.component_le_layer (T515f.isComponent_of_mem_lcal hJ)
-  have h2 : CFSG.layer ↥Y ≤ CFSG.generalizedFitting ↥Y := le_sup_right
-  calc J = (J.subgroupOf Y).map Y.subtype := (Subgroup.map_subgroupOf_eq_of_le (lcal_le hJ)).symm
-    _ ≤ (CFSG.generalizedFitting ↥Y).map Y.subtype := Subgroup.map_mono (h1.trans h2)
-
 theorem not_isMulCommutative_of_le {X Y : Subgroup G} (hXY : X ≤ Y) (hX : ¬ IsMulCommutative X) :
     ¬ IsMulCommutative Y := by
   intro hY
@@ -48,7 +41,7 @@ theorem le_normalizer_of_mem_lcal_E
   have hΩ := h.isRegFam_ind_E_of_typeB hB
   obtain ⟨Q, hQ, hRQ⟩ := exists_le_of_mem_lcal_of_isDirectProduct hΩ.isDirectProduct hR
   have hQE : Q ≤ thetaOf θ E := hΩ.isDirectProduct.le hQ
-  have hRc : R ∈ lcal Q := L511.mem_lcal_of_le hR hRQ hQE
+  have hRc : R ∈ lcal Q := T515ab.mem_lcal_mono hR hRQ hQE
   intro g hg
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   have h1 : R.map (MulAut.conj g).toMonoidHom ∈ lcal (thetaOf θ E) :=
@@ -57,7 +50,7 @@ theorem le_normalizer_of_mem_lcal_E
     rintro _ ⟨x, hx, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp (hΩ.isDirectProduct.le_normalizer hQ hg) x).mp
       (hRQ hx)
-  have h3 := L511.mem_lcal_of_le h1 h2 hQE
+  have h3 := T515ab.mem_lcal_mono h1 h2 hQE
   rw [h.lcal_of_mem_ind_E_of_typeB hB hQ] at hRc h3
   exact (Set.mem_singleton_iff.mp h3).trans (Set.mem_singleton_iff.mp hRc).symm
 
@@ -99,7 +92,7 @@ theorem not_commutator_le_centralizer
   have hab : ⁅(a : G), (b : G)⁆ ∈ ⁅smear Q₀ F, smear Q₀ F⁆ :=
     Subgroup.commutator_mem_commutator a.2 b.2
   have h1 : ⁅(a : G), (b : G)⁆ ∈ smear Q₀ F ⊓ Subgroup.centralizer (R : Set G) :=
-    Subgroup.mem_inf.mpr ⟨commutator_self_le _ hab, hcomm hab⟩
+    Subgroup.mem_inf.mpr ⟨Subgroup.commutator_le_self _ hab, hcomm hab⟩
   rw [hbot, Subgroup.mem_bot] at h1
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
 

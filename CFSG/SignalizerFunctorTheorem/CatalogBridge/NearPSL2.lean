@@ -7,6 +7,11 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Arithmetic
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Arithmetic
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -14,16 +19,6 @@ open CFSG.Open
 open scoped Pointwise
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
-
-theorem isSolvable_of_natCard_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h])
-
-theorem isSolvable_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    [Group.IsSolvable Y] : Group.IsSolvable X :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 theorem proper_subgroup_solvable_psl2_aux
     {r e : ℕ} [Fact r.Prime] (he : e.Prime) (he2 : e ≠ 2)
@@ -43,17 +38,17 @@ theorem proper_subgroup_solvable_psl2_aux
       have hpos : 0 < Nat.card H := Nat.card_pos
       rw [hHz, h0] at hpos
       omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact isSolvable_of_mulEquiv' eD
   · have : Nat.card (alternatingGroup (Fin 4)) = 2 ^ 2 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
       decide
-    have := isSolvable_of_natCard_two_three this
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three this
     exact isSolvable_of_mulEquiv' e4
   · have : Nat.card (Equiv.Perm (Fin 4)) = 2 ^ 3 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
       decide
-    have := isSolvable_of_natCard_two_three this
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three this
     exact isSolvable_of_mulEquiv' eS
   · exfalso
     rcases hA5 with h | h
@@ -89,22 +84,17 @@ theorem proper_subgroup_solvable_psl2_aux
     have h2 : 2 ∣ e := (dvd_mul_right 2 m).trans hmp
     exact he2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two he).mp h2).symm
 
-theorem three_le_of_odd_prime {p : ℕ} (hp : p.Prime) (hodd : Odd p) : 3 ≤ p := by
-  have := hp.two_le
-  obtain ⟨k, hk⟩ := hodd
-  omega
-
 theorem isSolvable_psl2_galoisField_two_one :
     Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 1)) := by
-  have h := CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even (p := 1)
+  have h := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 1)
     one_ne_zero
-  exact isSolvable_of_natCard_two_three (a := 1) (b := 1) (by rw [h]; norm_num)
+  exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 1) (b := 1) (by rw [h]; norm_num)
 
 theorem isSolvable_psl2_galoisField_three_one :
     Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 1)) := by
   have h := CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_three (p := 1)
     one_ne_zero
-  exact isSolvable_of_natCard_two_three (a := 2) (b := 1) (by rw [h]; norm_num)
+  exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 2) (b := 1) (by rw [h]; norm_num)
 
 theorem proper_subgroup_solvable_psl2_even
     {p : ℕ} (hp : p.Prime) (hodd : Odd p)
@@ -127,7 +117,7 @@ theorem nearPSolvable_psl2_even {p : ℕ} (hp : p.Prime) (hodd : Odd p)
     (hcop : Nat.Coprime p
       (Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 p)))) :
     signalizerNearPSolvable p (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 p)) := by
-  have h3 := three_le_of_odd_prime hp hodd
+  have h3 := three_le_of_odd hp hodd
   have hK : Nat.card (GaloisField 2 p) = 2 ^ p := GaloisField.card 2 p hp.ne_zero
   have h8 : 8 ≤ 2 ^ p := by
     calc 8 = 2 ^ 3 := by norm_num
@@ -143,7 +133,7 @@ theorem nearPSolvable_psl2_three {p : ℕ} (hp : p.Prime) (hodd : Odd p)
       (Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 p)))) :
     signalizerNearPSolvable p (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 p)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 := three_le_of_odd_prime hp hodd
+  have h3 := three_le_of_odd hp hodd
   have hK : Nat.card (GaloisField 3 p) = 3 ^ p := GaloisField.card 3 p hp.ne_zero
   have h27 : 27 ≤ 3 ^ p := by
     calc 27 = 3 ^ 3 := by norm_num

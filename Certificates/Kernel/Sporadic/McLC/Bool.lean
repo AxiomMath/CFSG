@@ -32,7 +32,7 @@ theorem invOK_of_rep {T : Table} {g : Equiv.Perm (Fin 275)} (h : Rep 275 T g) :
     invOK 275 T (invT 275 T) = true := by
   have hR := rep_inv_of h
   unfold invOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, h i hi, hR _ (idx_lt g hi), idx_inv_idx]
 
@@ -187,7 +187,7 @@ theorem kgens_ok : kgens.all (permOK 275) = true ∧
     exact invOK_of_rep h
   · obtain ⟨l, hl, h⟩ := hk g hg
     exact (commTT_iff h rep_Ta).2 (sg_comm_alP hl)
-  · exact (tblEq_iff_eq rep_Ta (rep_word_kgens hw)).2 alP_word
+  · exact (KS.Tbl.tblEq_iff_eq rep_Ta (rep_word_kgens hw)).2 alP_word
 
 theorem words_ok : (∀ w ∈ kWords, ∀ l ∈ w, 1 ≤ l ∧ l ≤ 2) ∧ (∀ w ∈ sWords, ∀ l ∈ w, 1 ≤ l ∧ l ≤ 2) ∧
       (∀ w ∈ conjWords, ∀ l ∈ w, 1 ≤ l ∧ l ≤ 2) ∧
@@ -234,7 +234,7 @@ theorem comm_ok : commOK = true ∧ kx ∈ kgens ∧ ky ∈ kgens := by
     · exact absurd ((tblEq_idT_iff lt32 hc).1 e) cmP_ne.1
   · cases e : tblEq 275 (compT 275 (compT 275 kx ky) (compT 275 (invT 275 kx) (invT 275 ky))) Ta
     · rfl
-    · exact absurd ((tblEq_iff_eq hc rep_Ta).1 e) cmP_ne.2
+    · exact absurd ((KS.Tbl.tblEq_iff_eq hc rep_Ta).1 e) cmP_ne.2
 
 end CertificateChecks.KernelSpor.McLC
 

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Fi22.Orb
 public import CFSG.Certificates.Kernel.Spor.TBfsSound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -38,7 +39,7 @@ theorem fold_spec (par lab : Table) : ∀ n,
     rcases Nat.lt_or_eq_of_le h2 with h2 | rfl
     · rw [push_lt (by omega), push_lt (by omega), hk k h1 (by omega) h3]
     · rw [← hs] at h3 ⊢
-      rw [push_eq, push_lt h3]
+      rw [BfsReplay.push_eq, push_lt h3]
 
 theorem orbKeys_spec (par lab : Table) :
     (orbKeys par lab).size = 3510 ∧ (orbKeys par lab)[0]! = matA () ∧

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,18 +9,10 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.BorelTits
 
-theorem charP_two_of_card_eq_two_pow {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hF])
-
-private lemma two_lt_two_pow {n : ℕ} (hn : 1 < n) : 2 < 2 ^ n :=
-  lt_of_le_of_lt (show 2 ≤ n by omega) Nat.lt_two_pow_self
-
 theorem exists_zech_of_card_two_pow {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : 1 < n) :
     ∃ c : F, c ≠ 0 ∧ c ≠ 1 ∧ ∃ m j : ℕ, c ^ (2 * m) = c ∧ c ^ j = c + 1 := by
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have : Fintype F := Fintype.ofFinite F
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
   have hcard : Fintype.card F = 2 ^ n := by

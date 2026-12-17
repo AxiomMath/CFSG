@@ -113,7 +113,7 @@ theorem p622_quot_core {A : Type} [Group A] [Finite A] {p : ℕ} (hp : p.Prime) 
   set Mb : Subgroup (W ⧸ (O.subgroupOf W)) := ((M₀ ⊔ O).subgroupOf D).map ρ with hMbdef
   have hVsyl : CFSG.ABGLocalTools.IsSylowOf 2 Vb Xs := by
     have hVs : CFSG.ABGLocalTools.IsSylowOf 2 (V.subgroupOf D) ⊤ :=
-      isSylowOf_subgroupOf_top hV
+      GH74.GLS.Stage2.Final.Thm6.L2012.isSylowOf_subgroupOf hV
     have h1 := isSylowOf_two_map_surjective ρ.rangeRestrict
       (MonoidHom.rangeRestrict_surjective ρ) hVs
     have h2 := (CFSG.ABGLocalTools.isSylowOf_map_subtype_iff Xs).mpr h1

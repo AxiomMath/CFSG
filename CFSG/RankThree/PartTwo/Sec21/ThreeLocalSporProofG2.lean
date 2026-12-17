@@ -31,7 +31,7 @@ theorem centCharThree_adjointGroup_G2 {K : Type} [Field K] [Finite K] [CharP K 3
   have hcent : Subgroup.centralizer (Subgroup.zpowers z : Set (adjointGroup Tag.G2 K)) =
       Subgroup.centralizer {z} := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact isCharacteristicP_of_mulEquiv (MulEquiv.subgroupCongr hcent) hchar
+  exact isCharacteristicP_congr_mulEquiv (MulEquiv.subgroupCongr hcent) hchar
 
 theorem exists_mulEquiv_G2 {X : Type} [Group X] (h : ChevalleyExceptionalModel X .G2 3 1) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 3),

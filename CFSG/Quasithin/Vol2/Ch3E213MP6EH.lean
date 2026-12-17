@@ -2,27 +2,13 @@ module
 
 import all CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelA6
 public import CFSG.Quasithin.Vol2.Ch3E213MP6ED
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Quasithin.Ch3E213M.P6E
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Borel252.A6
-
-theorem map_centralizer_eq {P : Type*} [Group P] (τ : MulAut P) (X : Subgroup P) :
-    (Subgroup.centralizer (X : Set P)).map τ.toMonoidHom =
-      Subgroup.centralizer ((X.map τ.toMonoidHom : Subgroup P) : Set P) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩ _ ⟨w, hw, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hz w hw]
-  · intro h
-    refine ⟨τ.symm y, fun w hw => ?_, by simp⟩
-    have h1 := h (τ w) ⟨w, hw, rfl⟩
-    apply τ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h1
 
 variable {A : Type} [Group A] {K E : Subgroup A} [K.Normal] [(K ⊔ E).Normal] {e : ↥K ≃* M6}
   {χ : ↥(K ⊔ E) ≃* Equiv.Perm (Fin 6)}
@@ -88,9 +74,9 @@ theorem map_E_eq {S : Subgroup A} (hχ : ∀ (k : A) (hk : k ∈ K),
     rw [hτdef, map_congr_conj, ← Subgroup.inf_subgroupOf_right E (K ⊔ E),
       P5.map_conjNormal_eq (hSE htS)]
   have hA1 : A1.map τ.toMonoidHom = A2 := by
-    rw [← centralizer_VA, map_centralizer_eq, map_VA hχ hab.1, centralizer_VB]
+    rw [← centralizer_VA, map_centralizer_eq_of_mulAut, map_VA hχ hab.1, centralizer_VB]
   have hA2 : A2.map τ.toMonoidHom = A1 := by
-    rw [← centralizer_VB, map_centralizer_eq, map_VB hχ hab.2, centralizer_VA]
+    rw [← centralizer_VB, map_centralizer_eq_of_mulAut, map_VB hχ hab.2, centralizer_VA]
   have hZ : (E.subgroupOf (K ⊔ E)).map χ.toMonoidHom ≤ Z6 := by
     rw [← A1_inf_A2]
     rcases le_or_le_S06 hle h2 with h | h

@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.Misc.T46Defs
 public import CFSG.Certificates.Kernel.Misc.O73Defs
 public import Mathlib.Algebra.Order.Ring.Star
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Certificates.Kernel.Misc.T46Defs
 
 public section
 
@@ -37,9 +39,6 @@ private theorem t46_nodup {UL : List Nat} (hlen : UL.length = 693)
     simpa [List.getD_eq_getElem?_getD, hi, hj] using this
   exact this.nodup
 
-private theorem t46_getElem!_toArray (l : List Nat) (i : Nat) : l.toArray[i]! = l.getD i 0 := by
-  simp [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
 private theorem t46_uPos {UL : List Nat} (hnd : UL.Nodup) (hlen : UL.length = 693)
     (hlt : ∀ i < 693, UL.getD i 0 < 4096) {k : Nat} (hk : k < 693) :
     (uPosG UL.toArray)[UL.getD k 0]! = k := by
@@ -51,14 +50,6 @@ private theorem t46_uPos {UL : List Nat} (hnd : UL.Nodup) (hlen : UL.length = 69
   have h := hnd.idxOf_getElem k (by omega)
   rwa [List.getElem_eq_getD 0] at h
 
-private theorem t46_ap_tvTable (U : Array Nat) (v : Nat) {i : Nat} (hi : i < 693) :
-    ap (tvTableG U v) i = (UInt32.ofNat ((uPosG U)[normC (tvC v U[i]!)]!)).toNat := by
-  have h1 : (tvTableG U v)[i]! = UInt32.ofNat ((uPosG U)[normC (tvC v U[i]!)]!) := by
-    unfold tvTableG
-    rw [getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
-  unfold ap
-  rw [h1]
-
 private theorem t46_tvTable_TR {UL : List Nat} {UP v G : Nat} (hnd : UL.Nodup)
     (hlen : UL.length = 693) (hlt : ∀ i < 693, UL.getD i 0 < 4096)
     (hfd : ∀ i < 693, fd 12 UP i = UL.getD i 0) (hperm : IsPermN 693 (fd 10 G))
@@ -67,8 +58,8 @@ private theorem t46_tvTable_TR {UL : List Nat} {UP v G : Nat} (hnd : UL.Nodup)
   refine ⟨by simp [tvTableG], fun i hi => ⟨?_, hperm.1 i hi⟩⟩
   have hj : fd 10 G i < 693 := hperm.1 i hi
   have h2 : normC (tvC v UL.toArray[i]!) = UL.getD (fd 10 G i) 0 := by
-    rw [t46_getElem!_toArray UL i, ← hfd i hi, ← hG i hi, hfd _ hj]
-  rw [t46_ap_tvTable _ _ hi, h2, t46_uPos hnd hlen hlt hj, UInt32.toNat_ofNat']
+    rw [arr_get UL i, ← hfd i hi, ← hG i hi, hfd _ hj]
+  rw [Lines.ap_tvTableG _ _ hi, h2, t46_uPos hnd hlen hlt hj, UInt32.toNat_ofNat']
   exact Nat.mod_eq_of_lt (by omega)
 
 private theorem t46_fixAll_iff {T : Table} : t46FixAll T = true ↔ ∀ x < 693, ap T x = x := by
@@ -82,17 +73,13 @@ private theorem t46_tvTable_zero {UL : List Nat} (hnd : UL.Nodup) (hlen : UL.len
     t46FixAll (tvTableG UL.toArray 0) = true := by
   rw [t46_fixAll_iff]
   intro i hi
-  rw [t46_ap_tvTable _ _ hi, t46_getElem!_toArray UL i, hfix i hi, t46_uPos hnd hlen hlt hi,
+  rw [Lines.ap_tvTableG _ _ hi, arr_get UL i, hfix i hi, t46_uPos hnd hlen hlt hi,
     UInt32.toNat_ofNat']
   exact Nat.mod_eq_of_lt (by omega)
 
-private theorem t46_tvGensG (UL : List Nat) : tvGensG UL.toArray = (gensK UL).toArray := by
-  unfold tvGensG
-  rw [List.filter_toArray, List.push_toArray, gensK_eq]
-
 private theorem t46_gens_getElem (UL : List Nat) (k : Nat) :
     (tvGensG UL.toArray)[k]! = (gensK UL).getD k 0 := by
-  rw [t46_tvGensG, t46_getElem!_toArray]
+  rw [Xi.tvGensG_eq, arr_get]
 
 private structure T46Ctx (UL : List Nat) (UP : Nat) (GP : List Nat) : Prop where
   nodup : UL.Nodup
@@ -116,17 +103,6 @@ private theorem T46Ctx.genG_TR {UL : List Nat} {UP : Nat} {GP : List Nat} (hc : 
 
 private def T46TP (T : Table) (P : Nat) : Prop := TR 693 T (fd 10 P) ∧ P < 2 ^ (10 * 693)
 
-private theorem t46_fd_idP {i : Nat} (hi : i < 693) : fd 10 (idP 693 10) i = i := by
-  rw [idP_eq (by norm_num)]
-  exact fd_enc (fun j hj => by
-    have : (693 : Nat) ≤ 2 ^ 10 := by norm_num
-    omega) hi
-
-private theorem t46_fd_compP (A B : Nat) {i : Nat} (hi : i < 693) :
-    fd 10 (compP 693 10 A B) i = fd 10 A (fd 10 B i) := by
-  rw [compP_eq]
-  exact fd_enc (fun x _ => fd_lt _ _ _) hi
-
 private theorem t46_tp_id : T46TP (idT 693) (idP 693 10) := by
   refine ⟨?_, ?_⟩
   · have h := idT_TR (n := 693) (by norm_num)
@@ -144,7 +120,7 @@ private theorem t46_tp_comp {T T' : Table} {P P' : Nat} (h : T46TP T P) (h' : T4
   obtain ⟨hT', hP'⟩ := h'
   have hc := compT_TR (n := 693) (by norm_num) hT hT'
   refine ⟨⟨hc.1, fun i hi => ?_⟩, ?_⟩
-  · rw [t46_fd_compP _ _ hi]
+  · rw [KD.Misc.T46.fdComp _ _ hi]
     exact hc.2 i hi
   · rw [compP_eq]
     exact enc_lt (fun x _ => fd_lt _ _ _)
@@ -264,16 +240,13 @@ private theorem T46Ctx.letters_TP {UL : List Nat} {UP : Nat} {GP LP : List Nat}
     refine ⟨invT_TR (n := 693) (by norm_num) hTP.1 (g := fd 10 (LP.getD (2 * j + 1) 0))
       fun i hi => ?_, hBlt⟩
     have h1 : ∀ i < 693, fd 10 (LP.getD (2 * j) 0) (fd 10 (LP.getD (2 * j + 1) 0) i) = i :=
-      fun i hi => by rw [← t46_fd_compP _ _ hi, hAB, t46_fd_idP hi]
+      fun i hi => by rw [← KD.Misc.T46.fdComp _ _ hi, hAB, t46_fd_idP hi]
     exact ⟨hBperm.1 i hi, h1 i hi, t46_inv_pair hBperm h1 i hi⟩
 
 
 private theorem t46_mem_lvAt1 {F : Nat → Nat → Nat} {NL : Nat} {bs : List Nat} {l : Nat} :
     l ∈ lvAt F NL bs 1 ↔ l < NL ∧ F l (bs.getD 0 0) = bs.getD 0 0 := by
   simp [lvAt]
-
-private theorem t46_getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
 
 private theorem t46_orbit_perm {letters : Array Table} {LP lv : List Nat} {b0 r m : Nat}
     {O Pa La : List Nat}
@@ -302,7 +275,7 @@ private theorem t46_orbit_perm {letters : Array Table} {LP lv : List Nat} {b0 r 
       have := (mem_lvK.1 hl).1
       omega
     refine ⟨a, ha, l, (hlv l).2 hl, ?_⟩
-    rw [(hF l hl106 _ (hlt _ (t46_getD_mem (by omega)))).1]
+    rw [(hF l hl106 _ (hlt _ (getD_mem (by omega)))).1]
     exact e
   · have hl106 := hlv106 l hl
     rw [(hF l hl106 p (hlt p hp)).1]
@@ -368,7 +341,7 @@ private theorem t46_trees {letters : Array Table} {LP BL O1 Pa1 La1 O2 Pa2 La2 :
   obtain ⟨hr1, hperm1⟩ := t46_orbit_perm hF hLP hlv (by norm_num : 0 < 512) hO1
   have hBsz : 1 < BL.toArray.size := by simp [hBL]
   have hlen2 := (orbK_spec (by norm_num : 0 < 180) hO2).1
-  have hb1 : BL.toArray[1]! = BL.getD 1 0 := t46_getElem!_toArray BL 1
+  have hb1 : BL.toArray[1]! = BL.getD 1 0 := arr_get BL 1
   have e2 : treeBFS 693 r letters (levelLetters letters BL.toArray 1) =
       treeOf 693 (BS.run (tabF letters) (levelLetters letters BL.toArray 1).toList 693 r) :=
     treeBFS_eq (by norm_num) hr hFlv

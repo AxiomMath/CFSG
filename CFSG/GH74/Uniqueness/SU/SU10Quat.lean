@@ -2,6 +2,7 @@ module
 
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -124,12 +125,6 @@ section Pair
 
 variable {T : Type} [Group T] {R Q : Subgroup T} {z : T}
 
-theorem mul_self_mul_of_comm {a b : T} (hab : a * b = b * a) :
-    (a * b) * (a * b) = (a * a) * (b * b) := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [← hab]
-    _ = (a * a) * (b * b) := by group
-
 theorem QPair.mul_sq_mem (h : QPair R Q z) {r₁ r₂ q₁ q₂ : T} (hr₁ : r₁ ∈ R) (hr₂ : r₂ ∈ R)
     (hq₁ : q₁ ∈ Q) (hq₂ : q₂ ∈ Q) :
     ((r₁ * q₁) * (r₂ * q₂)) * ((r₁ * q₁) * (r₂ * q₂)) ∈ Q := by
@@ -139,7 +134,7 @@ theorem QPair.mul_sq_mem (h : QPair R Q z) {r₁ r₂ q₁ q₂ : T} (hr₁ : r�
       _ = (r₁ * r₂) * (q₁ * q₂) := by group
   have hrR : r₁ * r₂ ∈ R := R.mul_mem hr₁ hr₂
   have hqQ : q₁ * q₂ ∈ Q := Q.mul_mem hq₁ hq₂
-  rw [h1, mul_self_mul_of_comm (h.comm _ hrR _ hqQ)]
+  rw [h1, alg_sq (h.comm _ hrR _ hqQ)]
   have hsq : (r₁ * r₂) * (r₁ * r₂) ∈ Q := by
     rw [← sq]
     rcases h.q8.sq _ hrR with h0 | h0
@@ -154,7 +149,7 @@ theorem QPair.sq_eq_of_involution (h : QPair R Q z) {r q : T} (hr : r ∈ R) (hq
     r ^ 2 = z ∧ q ^ 2 = z := by
   have hrq : r * q = q * r := h.comm r hr q hq
   have hrr : (r * r) * (q * q) = 1 := by
-    rw [← mul_self_mul_of_comm hrq]
+    rw [← alg_sq hrq]
     exact hx
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right h.q8.z_sq
   rcases h.q8.sq r hr with h0 | h0
@@ -250,9 +245,9 @@ theorem QPair.exists_noncomm_of_rank (h : QPair R Q z) {T₀ E : Subgroup T}
     ∃ a ∈ Q, ∃ b ∈ Q, a * b ≠ b * a := by
   by_contra hab
   push Not at hab
-  have hEcomm := (SU1.isElemAbelian_iff.mp hE).1
+  have hEcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1
   have hEsq : ∀ e ∈ E, e * e = 1 := fun e he => by
-    have := (SU1.isElemAbelian_iff.mp hE).2 e he
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 e he
     rwa [sq] at this
   have hzz : z * z = 1 := h.q8.z_sq
   have hzE : (E : Set T).ncard = 8 := by

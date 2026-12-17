@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3C135Fin
 public import CFSG.Milestones.ASVolI.C135.Cent
 public import CFSG.Milestones.ASVolI.C135.P4a
 public import CFSG.Milestones.ASVolI.C135.P4b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
 open CFSG.Quasithin.H13.Ch4.C135 (QC cnj coe_cnj slNat slNat_surjective dualHom coe_dualHom
-  moduleAct_true_eq le_normalizer_centerOf le_normalizer_bot fixAll)
+  moduleAct_true_eq le_normalizer_centerOf fixAll)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -47,11 +48,11 @@ theorem burnsideC135_card_elemAb_le {n : ℕ} (hF : Fintype.card F = 2 ^ n) (hMS
     le_normalizer_centerOf hXQ
   have hBp : IsPGroup 2 B := fun x => ⟨1, Subtype.ext (by simpa using hB.2 x x.2)⟩
   have hcommB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    CFSG.Quasithin.H13.Ch4.C135.mul_comm_of_isElemAbelian hB hx hy
-  obtain ⟨S₀, hS₀, hBS₀⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge hBX hBp
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hx hy
+  obtain ⟨S₀, hS₀, hBS₀⟩ := Loc442Q.exists_sylowTwo_ge hBX hBp
   have hQS₀ : pCoreOf 2 L ≤ S₀ := by
     rw [← hP]
-    exact CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf hS₀
+    exact F53Push.pCoreOf_le_of_sylow hS₀
   obtain ⟨β', βU, hβ's, hβ'k, hβ'eq, hD, hS₀W⟩ :=
     burnsideC135_exists_invariant_dualSplit hα hLX hXL hS₀ hQS₀ hXQ h1 h2
   by_cases hBQ' : B ≤ pCoreOf 2 L

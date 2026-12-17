@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutKGen
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,20 +27,11 @@ variable {X H : Type} [Group X] [Group H]
 @[expose] def twistFix (δ : MulAut X) (U : Subgroup X) (u : X) : Set X :=
   {x | x ∈ U ∧ u * δ x * u⁻¹ = x}
 
-theorem pow_apply_comm (α : MulAut X) (s k : ℕ) (x : X) :
-    (α ^ s) ((α ^ k) x) = (α ^ k) ((α ^ s) x) := by
-  rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← pow_add, ← pow_add, add_comm]
-
-theorem pow_apply_of_fixed {α : MulAut X} {y : X} (hy : α y = y) (k : ℕ) : (α ^ k) y = y := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, hy, ih]
-
 theorem fixSub_stable {α : MulAut X} {U : Subgroup X}
     (hU : ∀ (k : ℕ) (x : X), (α ^ k) x ∈ U ↔ x ∈ U) (s k : ℕ) (x : X) :
     (α ^ k) x ∈ fixSub (α ^ s) U ↔ x ∈ fixSub (α ^ s) U := by
   show ((α ^ k) x ∈ U ∧ (α ^ s) ((α ^ k) x) = (α ^ k) x) ↔ (x ∈ U ∧ (α ^ s) x = x)
-  rw [hU, pow_apply_comm]
+  rw [hU, pow_pow_apply_comm]
   exact and_congr_right fun _ => (α ^ k).injective.eq_iff
 
 end Defs

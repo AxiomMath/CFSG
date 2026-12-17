@@ -38,6 +38,8 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -112,9 +114,9 @@ theorem eq_orbitX_of_mem_d4
       orbitRankOneHom_uSL, hN] at hxU
     refine canonicalRep_orbitReflection_not_mem_borelGroup (K := K) a ?_
     have hB : ∀ y ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom,
-        y ∈ borelGroup TwistTag.D4.tag K := fun y hy => mem_sup_right (mem_inf.1 hy).1
+        y ∈ borelGroup TwistTag.D4.tag K := fun y hy => Subgroup.mem_sup_right (mem_inf.1 hy).1
     have hHB : (orbitH TwistTag.D4 K σ.toRingHom a t : ModGL TwistTag.D4.tag K) ∈
-        borelGroup TwistTag.D4.tag K := mem_sup_left (mem_inf.1 (mem_inf.1 (hHT t)).1).1
+        borelGroup TwistTag.D4.tag K := Subgroup.mem_sup_left (mem_inf.1 (mem_inf.1 (hHT t)).1).1
     have e : canonicalRep (coxeterSystem TwistTag.D4.tag) K (TwistTag.D4.orbitReflection a) =
         (orbitH TwistTag.D4 K σ.toRingHom a t : ModGL TwistTag.D4.tag K)⁻¹ *
           (orbitX TwistTag.D4 K σ.toRingHom a s : ModGL TwistTag.D4.tag K)⁻¹ *
@@ -303,8 +305,8 @@ theorem centralizer_d4z_eq
       have hle : P ≤ P.comap (MulAut.conj (trialityMiddleTorus K σ β)).toMonoidHom := by
         refine sup_le (fun v hv => ?_) (fun x hx => ?_) <;>
           simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        · exact mem_sup_left (torus_conj_mem_complement_d4 σ _ hH hv)
-        · exact mem_sup_right (hm_conj_mem_d4Mr σ hσ3 β hx)
+        · exact Subgroup.mem_sup_left (torus_conj_mem_complement_d4 σ _ hH hv)
+        · exact Subgroup.mem_sup_right (hm_conj_mem_d4Mr σ hσ3 β hx)
       exact hle hp
     have hborel : ∀ b ∈ graphFixedRootBorel TwistTag.D4 K σ.toRingHom,
         ∃ β : (trialityFixedField K σ.toRingHom)ˣ, ∃ p ∈ P, b = trialityMiddleTorus K σ β * p := by
@@ -312,14 +314,14 @@ theorem centralizer_d4z_eq
       obtain ⟨a, β, a₁, b₁, c₁, d₁, e₁, f₁, hb₁, he₁, hf₁, -, -, rfl⟩ :=
         exists_borel_coords σ hσ hb
       refine ⟨β, trialityOuterTorus K σ a * (d4x₁ K σ a₁ * d4v K σ b₁ c₁ d₁ e₁ f₁),
-        mul_mem (mem_sup_right (ho_mem_d4Mr σ hσ' a)) (mul_mem (mem_sup_right
-          (d4x₁_mem_d4Mr σ hσ3 a₁)) (mem_sup_left (d4v_mem_d4Vr σ hσ3 hb₁ he₁ hf₁))), ?_⟩
+        mul_mem (Subgroup.mem_sup_right (ho_mem_d4Mr σ hσ' a)) (mul_mem (Subgroup.mem_sup_right
+          (d4x₁_mem_d4Mr σ hσ3 a₁)) (Subgroup.mem_sup_left (d4v_mem_d4Vr σ hσ3 hb₁ he₁ hf₁))), ?_⟩
       rw [ho_hm_comm_d4, mul_assoc]
     obtain ⟨β, p, hp, rfl⟩ := hborel b hb
     obtain ⟨β', p', hp', rfl⟩ := hborel b' hb'
     set n := canonicalRep (coxeterSystem TwistTag.D4.tag) K w
     have hq : (trialityMiddleTorus K σ β')⁻¹ * (p * n) * trialityMiddleTorus K σ β' ∈ P := by
-      have := hPn β'⁻¹ (p * n) (mul_mem hp (mem_sup_right hnM))
+      have := hPn β'⁻¹ (p * n) (mul_mem hp (Subgroup.mem_sup_right hnM))
       rwa [hm_inv_d4, inv_inv] at this
     set p'' := (trialityMiddleTorus K σ β')⁻¹ * (p * n) * trialityMiddleTorus K σ β' * p'
     have hp'' : p'' ∈ P := mul_mem hq hp'
@@ -343,7 +345,7 @@ theorem centralizer_d4z_eq
     rw [d4z, hm_conj_d4x₆, mul_one] at hβz
     have h1 : β * β' = 1 :=
       Units.ext (Subtype.ext (pinnedX_injective _ _ _ hβz))
-    rw [h1, hm_one_d4, one_mul]
+    rw [h1, LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, one_mul]
     exact hp''
   · exact le_inf (sup_le hVrC (d4Mr_le σ hσ')) (d4Vr_sup_d4Mr_le_centralizer σ hσ)
 
@@ -438,8 +440,8 @@ theorem centralizer_d4t_eq
       have hle : P ≤ P.comap (MulAut.conj (trialityOuterTorus K σ a)).toMonoidHom := by
         refine sup_le (fun x hx => ?_) (fun v hv => ?_) <;>
           simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        · exact mem_sup_left (ho_conj_mem_d4Ma σ hσ' a hx)
-        · exact mem_sup_right (torus_conj_mem_complement_d4 σ _ hH hv)
+        · exact Subgroup.mem_sup_left (ho_conj_mem_d4Ma σ hσ' a hx)
+        · exact Subgroup.mem_sup_right (torus_conj_mem_complement_d4 σ _ hH hv)
       exact hle hp
     have hUP : ∀ u ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom, u ∈ P := by
       intro u hu
@@ -447,20 +449,20 @@ theorem centralizer_d4t_eq
         Set (ModGL TwistTag.D4.tag K)) := hu
       rw [hUVX] at hu'
       obtain ⟨v, hv, _, ⟨c, rfl⟩, rfl⟩ := hu'
-      exact mul_mem (mem_sup_right hv) (mem_sup_left (subset_closure (Or.inl ⟨c, rfl⟩)))
+      exact mul_mem (Subgroup.mem_sup_right hv) (Subgroup.mem_sup_left (subset_closure (Or.inl ⟨c, rfl⟩)))
     have hborel : ∀ b ∈ graphFixedRootBorel TwistTag.D4 K σ.toRingHom,
         ∃ a : Kˣ, ∃ p ∈ P, b = trialityOuterTorus K σ a * p := by
       intro b hb
       obtain ⟨a, β, a₁, b₁, c₁, d₁, e₁, f₁, -, -, -, -, hu, rfl⟩ := exists_borel_coords σ hσ hb
       refine ⟨a, trialityMiddleTorus K σ β * (d4x₁ K σ a₁ * d4v K σ b₁ c₁ d₁ e₁ f₁),
-        mul_mem (mem_sup_left ?_) (hUP _ hu), by rw [mul_assoc]⟩
+        mul_mem (Subgroup.mem_sup_left ?_) (hUP _ hu), by rw [mul_assoc]⟩
       rw [hm_eq_d4]
       exact d4Qt_le_d4Ma σ hσ' ⟨β, rfl⟩
     obtain ⟨a, p, hp, rfl⟩ := hborel b hb
     obtain ⟨a', p', hp', rfl⟩ := hborel b' hb'
     set n := canonicalRep (coxeterSystem TwistTag.D4.tag) K w
     have hq : (trialityOuterTorus K σ a')⁻¹ * (p * n) * trialityOuterTorus K σ a' ∈ P := by
-      have := hPn a'⁻¹ (p * n) (mul_mem hp (mem_sup_left hnM))
+      have := hPn a'⁻¹ (p * n) (mul_mem hp (Subgroup.mem_sup_left hnM))
       rwa [ho_inv_d4, inv_inv] at this
     set p'' := (trialityOuterTorus K σ a')⁻¹ * (p * n) * trialityOuterTorus K σ a' * p'
     have hp'' : p'' ∈ P := mul_mem hq hp'
@@ -513,8 +515,8 @@ theorem centralizer_d4t_eq
         _ = _ := by rw [h1]
     have ha₀ : a₀ = 1 :=
       inv_eq_one.1 (Units.ext (eq_one_of_char_d4 σ hσ (a₀⁻¹ : Kˣ).ne_zero hχ))
-    rw [ha₀, ho_one_d4, one_mul]
-    exact mul_mem (mem_sup_right hm) (mem_sup_left (mem_inf.2 ⟨hv, hvC⟩))
+    rw [ha₀, Quasithin.trialityOuterTorus_one, one_mul]
+    exact mul_mem (Subgroup.mem_sup_right hm) (Subgroup.mem_sup_left (mem_inf.2 ⟨hv, hvC⟩))
   · rw [d4U0t]
     exact sup_le (le_inf (inf_le_left.trans hVaC) inf_le_right) (le_inf (d4Ma_le σ hσ') hMat)
 
@@ -528,21 +530,6 @@ theorem conj_commute_d4 {G : Type*} [Group G] {g a b a' b' : G} (ha : g * a * g�
   calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
     _ = g * (b * a) * g⁻¹ := by rw [h]
     _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
-theorem exists_mul_ne_mul_d4 {G : Type*} [Group G] [Nontrivial G] (h : commutator G = ⊤) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc'
-  have hc : ∀ a b : G, a * b = b * a := fun a b => by_contra fun h => hc' ⟨a, b, h⟩
-  have hbot : commutator G = ⊥ := by
-    rw [commutator_def, commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [mem_centralizer_iff]
-    intro y _
-    exact hc y x
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hx' : x ∈ commutator G := h ▸ mem_top x
-  rw [hbot, mem_bot] at hx'
-  exact hx hx'
 
 variable {K : Type} [Field K] [CharP K 2] (σ : K ≃+* K)
 
@@ -769,7 +756,7 @@ theorem d4_d0Data_z
   have hnt : Nontrivial (d4D0z K σ) := hsimp.toNontrivial
   refine Exc.d0Data_of_semidirect hzC (centralizer_d4z_eq σ hσ3')
     (orbitRankOneGroup_le_normalizer_d4 σ _) (complement_inf_orbitRankOneGroup_d4 σ _) hV2
-    (d4D0z_commute_d4Mr σ) (d4D0z_le σ) hVrC (exists_mul_ne_mul_d4 hperf) (d4Zz_le_d4D0z σ)
+    (d4D0z_commute_d4Mr σ) (d4D0z_le σ) hVrC (exists_mul_ne_of_perfect hperf) (d4Zz_le_d4D0z σ)
     ?_ ?_
   · intro a ha b hb
     obtain ⟨c, -, rfl⟩ := (mem_d4Zz σ).1 ha
@@ -821,7 +808,7 @@ theorem d4_d0Data_t
       have := mul_mem (mul_mem (inv_mem hxt) h2) hxt
       rwa [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at this
   refine Exc.d0Data_of_semidirect htC (centralizer_d4t_eq σ hσ3') hRV ?_ hV2
-    (d4Lt_commute_d4Ma σ) (d4Lt_le σ hσ3) hUC (exists_mul_ne_mul_d4 hperf) (d4Zt_le_d4Lt σ)
+    (d4Lt_commute_d4Ma σ) (d4Lt_le σ hσ3) hUC (exists_mul_ne_of_perfect hperf) (d4Zt_le_d4Lt σ)
     ?_ ?_
   · exact eq_bot_iff.2 fun x hx => (complement_inf_orbitRankOneGroup_d4 σ d4o1).le
       (mem_inf.2 ⟨(mem_inf.1 (mem_inf.1 hx).1).1, (mem_inf.1 hx).2⟩)

@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S63DSchurAdm
 public import CFSG.LargeExtraspecial.S63DSchurModel
 public import CFSG.LargeExtraspecial.S63CD4Iso
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -13,7 +14,7 @@ open Subgroup CFSG.Quasithin
 theorem odd_index_d4U :
     Odd d4U.index := by
   have h1 := d4U.card_mul_index
-  rw [card_d4U, card_trialityGroup8] at h1
+  rw [card_d4U, CertificateChecks.KernelD4.card8078] at h1
   have h2 : d4U.index = 51597 := by omega
   rw [h2]
   decide
@@ -36,7 +37,7 @@ theorem d42SplitAt_d4z : D42SplitAt trialityGroup8 d4z := by
     (Commute.refl _).mul_right c12.symm, r1, r2, r3, ?_⟩
   set T := d4Q ⊔ closure ({d4GenG 0, d4GenG 2, d4GenG 2 * d4GenG 1} : Set trialityGroup8)
   have hcl : ∀ x ∈ ({d4GenG 0, d4GenG 2, d4GenG 2 * d4GenG 1} : Set trialityGroup8), x ∈ T :=
-    fun x hx => mem_sup_right (subset_closure hx)
+    fun x hx => Subgroup.mem_sup_right (subset_closure hx)
   have hUT : d4U ≤ T := by
     rw [d4U, closure_le]
     rintro _ ⟨k, hk, rfl⟩
@@ -51,7 +52,7 @@ theorem d42SplitAt_d4z : D42SplitAt trialityGroup8 d4z := by
       rw [SetLike.mem_coe, e]
       exact mul_mem (hcl _ (by simp)) (hcl _ (by simp))
     · exact hcl _ (by simp [uGH, uIdx])
-    · exact mem_sup_left h6Q
+    · exact Subgroup.mem_sup_left h6Q
   exact Odd.of_dvd_nat odd_index_d4U (index_dvd_of_le hUT)
 
 theorem d42SplitAt_d4t : D42SplitAt trialityGroup8 d4t :=

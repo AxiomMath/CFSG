@@ -1,26 +1,15 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
 namespace CFSG.Quasithin
 
 open QuaternionGroup DihedralGroup
-
-private theorem quaternion_central :
-    ∀ q : QuaternionGroup 2, (∀ r : QuaternionGroup 2, q * r = r * q) →
-      q = 1 ∨ q = QuaternionGroup.a 2 := by decide
-
-private theorem dihedral_central :
-    ∀ d : DihedralGroup 4, (∀ e : DihedralGroup 4, d * e = e * d) →
-      d = 1 ∨ d = DihedralGroup.r 2 := by decide
-
-private theorem quaternion_card : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card]; decide
-
-private theorem dihedral_card : Nat.card (DihedralGroup 4) = 8 := by
-  rw [Nat.card_eq_fintype_card]; decide
 
 theorem IsQ8D8.exists_hom {P : Type*} [Group P] [Finite P] (h : IsQ8D8 P) :
     ∃ φ : QuaternionGroup 2 × DihedralGroup 4 →* P, Function.Surjective φ ∧
@@ -56,7 +45,7 @@ theorem IsQ8D8.exists_hom {P : Type*} [Group P] [Finite P] (h : IsQ8D8 P) :
   have hnotinj : ¬ Function.Injective φ := by
     intro hinj
     have := Nat.card_le_card_of_injective φ hinj
-    rw [Nat.card_prod, quaternion_card, dihedral_card, hcard] at this
+    rw [Nat.card_prod, card_quaternion_two, card_dihedral_four, hcard] at this
     omega
   rw [injective_iff_map_eq_one] at hnotinj
   push Not at hnotinj
@@ -72,12 +61,12 @@ theorem IsQ8D8.exists_hom {P : Type*} [Group P] [Finite P] (h : IsQ8D8 P) :
     rw [map_one, mul_one] at hab1
     exact hab (Prod.ext (hfAinj (hab1.trans (map_one fA).symm)) rfl)
   have haC : a = QuaternionGroup.a 2 := by
-    refine (quaternion_central a fun r => ?_).resolve_left hanot
+    refine (ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central a fun r => ?_).resolve_left hanot
     apply hfAinj
     rw [map_mul, map_mul, hg]
     exact (hcomm r b).inv_right.symm.eq
   have hbC : b = DihedralGroup.r 2 := by
-    refine (dihedral_central b fun e => ?_).resolve_left hbnot
+    refine (dihedral_four_center b fun e => ?_).resolve_left hbnot
     apply hfBinj
     have hb : fB b = (fA a)⁻¹ := by rw [hg, inv_inv]
     rw [map_mul, map_mul, hb]
@@ -109,7 +98,7 @@ theorem IsQ8D8.exists_hom {P : Type*} [Group P] [Finite P] (h : IsQ8D8 P) :
     simp only [hφapp] at hc ⊢
     have hc' := Subgroup.mem_center_iff.mp hc
     have ha' : a' = 1 ∨ a' = QuaternionGroup.a 2 := by
-      refine quaternion_central a' fun r => ?_
+      refine ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central a' fun r => ?_
       apply hfAinj
       rw [map_mul, map_mul]
       have h1 := hc' (fA r)
@@ -122,7 +111,7 @@ theorem IsQ8D8.exists_hom {P : Type*} [Group P] [Finite P] (h : IsQ8D8 P) :
           _ = (fA a' * fA r) * fB b' := by rw [mul_assoc]
       exact (mul_right_cancel h3).symm
     have hb' : b' = 1 ∨ b' = DihedralGroup.r 2 := by
-      refine dihedral_central b' fun e => ?_
+      refine dihedral_four_center b' fun e => ?_
       apply hfBinj
       rw [map_mul, map_mul]
       have h1 := hc' (fB e)

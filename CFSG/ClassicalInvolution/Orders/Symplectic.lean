@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Orders.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -68,7 +69,7 @@ theorem card_statedProj_statedSp_of_two_ne_zero [Finite K] (h2 : (2 : K) ≠ 0) 
 theorem card_statedProj_statedSp_eq_ordBC [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (hn : 1 ≤ n) :
     Nat.card (StatedProj (StatedSp n K)) = ordBC n (p ^ f) := by
-  have h := card_statedProj_statedSp_of_two_ne_zero (two_ne_zero_of_card_eq_prime_pow hp hp2 hK) hn
+  have h := card_statedProj_statedSp_of_two_ne_zero (two_ne_zero_of_card_eq hp hp2 hK) hn
   rw [hK, sq] at h
   rw [ordBC, gcd_two_sub_one_of_odd (odd_of_card_eq_prime_pow hp hp2 rfl), ← h,
     Nat.mul_div_cancel _ two_pos]

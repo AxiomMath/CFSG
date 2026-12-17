@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.Stroth77.Section43
 public import CFSG.CGT.Stroth77.StrothFrameNE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +108,7 @@ theorem not_isConj_of_e8 {S Du F₁ : Subgroup G} {r z za : G}
     rintro _ ⟨f, hf, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     calc g⁻¹ * f * g * (g⁻¹ * f * g) = g⁻¹ * (f * f) * g := by group
-      _ = 1 := by rw [hF2 f hf]; group) (by rw [Stroth76.card_map_conj, hF8])
+      _ = 1 := by rw [hF2 f hf]; group) (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, hF8])
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at hfz
   have hf1 : f ≠ 1 := by rintro rfl; apply hz1; rw [← hfz]; group
   exact hza ((Stroth42.isConj_of_conj_eq hfz).trans (hFza f hf hf1))
@@ -130,7 +135,7 @@ theorem false_of_dihedral {S Du : Subgroup G} {r s v z za : G} {m : ℕ}
           _ = 1 := by rw [hr2]; group)
     (by calc g⁻¹ * s * g * (g⁻¹ * s * g) = g⁻¹ * (s * s) * g := by group
           _ = 1 := by rw [hs2]; group)
-  rw [show g⁻¹ * r * g * (g⁻¹ * s * g) = g⁻¹ * (r * s) * g by group, Stroth42.conj_pow'] at h
+  rw [show g⁻¹ * r * g * (g⁻¹ * s * g) = g⁻¹ * (r * s) * g by group, Wreathed.BrauerWong.inv_conj_pow] at h
   exact hm (by calc (r * s) ^ 2 ^ (m + 1) = g * (g⁻¹ * (r * s) ^ 2 ^ (m + 1) * g) * g⁻¹ := by group
     _ = 1 := by rw [h]; group)
 
@@ -299,7 +304,7 @@ theorem StrothFrame.IsD.false_of_t100_iii {F : StrothFrame G} {D : Subgroup G} {
   set r := c * dD.a * dD.uv with hr
   rw [← hS] at h1 h1' h5 h8 h9 hC2 hC2c hC6 hC11 hC15
   have hoc : orderOf c = 2 ^ m := by rw [hc, Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one (by omega) hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one (by omega) hoc
   rw [← hz] at hz2 hz1
   have hc2 : c ^ 2 ≠ 1 := pow_ne_one_of_lt_orderOf (by norm_num) (by
     rw [hoc]; calc 2 < 2 ^ 2 := by norm_num
@@ -381,7 +386,7 @@ theorem StrothFrame.IsD.false_of_t100_iii {F : StrothFrame G} {D : Subgroup G} {
     calc dD.u * e = e * (e⁻¹ * dD.u * e) := by group
       _ = e * dD.u := by rw [hue]
   have hcpow : ∀ k : ℕ, e⁻¹ * c ^ k * e = (c ^ k)⁻¹ := fun k => by
-    rw [← Stroth42.conj_pow', hce, inv_pow]
+    rw [← Wreathed.BrauerWong.inv_conj_pow, hce, inv_pow]
   have hze : z * e = e * z := by
     have h0 : e⁻¹ * z * e = z := by
       rw [hz, hcpow, inv_eq_of_mul_eq_one_right hz2]

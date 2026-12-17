@@ -36,12 +36,6 @@ theorem card_pow_eq_self_le {q : ℕ} (hq : 2 ≤ q) :
     _ ≤ p.natDegree := Polynomial.card_roots' p
     _ = q := hdeg
 
-theorem pow_card_subfield (D : Subfield F) {x : F} (hx : x ∈ D) : x ^ Nat.card D = x := by
-  have hfin : Fintype D := Fintype.ofFinite D
-  have := FiniteField.pow_card (⟨x, hx⟩ : D)
-  rw [← Nat.card_eq_fintype_card] at this
-  exact congrArg Subtype.val this
-
 theorem mem_subfield_iff_pow {D : Subfield F} {x : F} :
     x ∈ D ↔ x ^ Nat.card D = x := by
   have hD2 : 2 ≤ Nat.card D := by
@@ -200,9 +194,9 @@ theorem slice_coord_01 [∀ k, Module.Finite F (V k)] (x : ⨂[F] k, V k)
         (slice (by decide : (0 : Fin 2) ≠ 1) ((Module.finBasis F (V 0)).coord a) x) c := by
   induction x using PiTensorProduct.induction_on with
   | smul_tprod r m =>
-    simp only [map_smul, coordLin_tprod, slice_tprod, Matrix.smul_apply, Finsupp.smul_apply,
+    simp only [map_smul, coordLin_tprod, slice_tprod, Matrix.smul_apply, smul_apply,
       Matrix.vecMulVec_apply, Module.Basis.coord_apply, smul_eq_mul]
-  | add x y hx hy => simp only [map_add, Matrix.add_apply, Finsupp.add_apply, hx, hy]
+  | add x y hx hy => simp only [map_add, Matrix.add_apply, add_apply, hx, hy]
 
 theorem slice_coord_10 [∀ k, Module.Finite F (V k)] (x : ⨂[F] k, V k)
     (a : Fin (Module.finrank F (V 0))) (c : Fin (Module.finrank F (V 1))) :
@@ -211,10 +205,10 @@ theorem slice_coord_10 [∀ k, Module.Finite F (V k)] (x : ⨂[F] k, V k)
         (slice (by decide : (1 : Fin 2) ≠ 0) ((Module.finBasis F (V 1)).coord c) x) a := by
   induction x using PiTensorProduct.induction_on with
   | smul_tprod r m =>
-    simp only [map_smul, coordLin_tprod, slice_tprod, Matrix.smul_apply, Finsupp.smul_apply,
+    simp only [map_smul, coordLin_tprod, slice_tprod, Matrix.smul_apply, smul_apply,
       Matrix.vecMulVec_apply, Module.Basis.coord_apply, smul_eq_mul]
     ring
-  | add x y hx hy => simp only [map_add, Matrix.add_apply, Finsupp.add_apply, hx, hy]
+  | add x y hx hy => simp only [map_add, Matrix.add_apply, add_apply, hx, hy]
 
 theorem eq_zero_of_slice [∀ k, Module.Finite F (V k)] {i j : Fin 2} (hij : i ≠ j)
     (x : ⨂[F] k, V k) (h : ∀ φ : Module.Dual F (V i), slice hij φ x = 0) : x = 0 := by
@@ -607,9 +601,8 @@ theorem form_eq_top (ρ : ∀ k, ↥(pair L₁ L₂ k) →* (V k ≃ₗ[F] V k))
   have hx₀ : ∀ a c, coordLin B x₀ a c = (if a = ⟨0, hd⟩ then 1 else 0) *
       (if c = ⟨0, hd⟩ then 1 else 0) := by
     intro a c
-    rw [coordLin_tprod, Matrix.vecMulVec_apply, Module.Basis.repr_self, Module.Basis.repr_self,
-      Finsupp.single_apply, Finsupp.single_apply]
-    simp only [eq_comm]
+    rw [coordLin_tprod, Matrix.vecMulVec_apply, Module.Basis.repr_self, Module.Basis.repr_self]
+    simp only [Finsupp.single_apply]
   have hW₀ : W₀ = ⊤ := by
     rcases hirr W₀ (isInvBy_sup hinv₀ hinv₁) with h | h
     · exfalso
@@ -805,7 +798,7 @@ theorem exists_matModel [Nontrivial U] (hU : ∀ u : U, u ^ 2 = 1) {L₁ L₂ : 
       rfl
     have h2 := Submodule.span_image (LinearMap.toMatrix (B i) (B i)).toLinearMap
       (s := Set.range fun g => ((ρ i g : V i ≃ₗ[F] V i) : Module.End F (V i)))
-    rw [LinearEquiv.coe_coe] at h2
+    rw [LinearEquiv.coe_toLinearMap] at h2
     rw [h1, h2, hspan i, Submodule.map_top]
     exact LinearEquiv.range _
   exact ⟨F, inferInstance, inferInstance, inferInstance, d, hd, ⟨{

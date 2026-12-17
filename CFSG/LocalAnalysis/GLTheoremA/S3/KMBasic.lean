@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KE8F.HyperGen
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.RankThree.PartTwo.Sec3.MinimalCommutatorTwoGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,42 +15,6 @@ open CFSG.Open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem card_modEq_card_inf_centralizer [Finite G] {p : ℕ} [hp : Fact p.Prime] {x : G}
-    (hx : x ^ p = 1) {Y : Subgroup G} (hxY : x ∈ normalizer (Y : Set G)) :
-    Nat.card Y ≡ Nat.card (Y ⊓ centralizer ({x} : Set G) : Subgroup G) [MOD p] := by
-  classical
-  set R := zpowers x with hR
-  have hRY : R ≤ normalizer (Y : Set G) := zpowers_le.mpr hxY
-  let := Subgroup.conjMulDistribMulActionOfLeNormalizer R Y hRY
-  have hRp : IsPGroup p R := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).mp
-      (orderOf_dvd_of_pow_eq_one (show x ^ p ^ 1 = 1 by rw [pow_one]; exact hx))
-    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have hmod := hRp.card_modEq_card_fixedPoints Y
-  have hsmul : ∀ (r : R) (y : Y), ((r • y : Y) : G) = (r : G) * y * (r : G)⁻¹ := fun r y =>
-    Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe_explicit R Y hRY r y
-  let e : MulAction.fixedPoints R Y ≃
-      (Y ⊓ centralizer ({x} : Set G) : Subgroup G) :=
-    { toFun := fun y => ⟨((y : Y) : G), Subgroup.mem_inf.mpr ⟨(y : Y).2, by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        have h1 := congrArg Subtype.val (y.2 ⟨x, Subgroup.mem_zpowers x⟩)
-        rw [hsmul] at h1
-        calc ((y : Y) : G) * x = x * (y : Y) * x⁻¹ * x := by rw [h1]
-          _ = x * (y : Y) := by group⟩⟩
-      invFun := fun z => ⟨⟨z, (Subgroup.mem_inf.mp z.2).1⟩, fun r => by
-        apply Subtype.ext
-        rw [hsmul]
-        obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp r.2
-        have hc : Commute x (z : G) :=
-          (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp z.2).2).symm
-        have hcj : Commute (x ^ j) (z : G) := hc.zpow_left j
-        rw [← hj]
-        change x ^ j * (z : G) * (x ^ j)⁻¹ = z
-        rw [hcj.eq, mul_inv_cancel_right]⟩
-      left_inv := fun y => rfl
-      right_inv := fun z => rfl }
-  rwa [Nat.card_congr e] at hmod
 
 theorem le_centralizer_of_card_lt [Finite G] {p : ℕ} (hp : p.Prime) {x : G} (hx : x ^ p = 1)
     {Y : Subgroup G} (hxY : x ∈ normalizer (Y : Set G)) (hY : Nat.card Y < p) :
@@ -95,7 +62,7 @@ section CtxLemmas
 variable [Finite G] {p : ℕ} {A T : Subgroup G}
 
 theorem Ctx.comm (c : Ctx p A T) {a b : G} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a :=
-  isElemAbelian_commute c.elem ha hb
+  RankThreeUC.S15.tiPair_comm c.elem ha hb
 
 theorem Ctx.pow_p (c : Ctx p A T) {a : G} (ha : a ∈ A) : a ^ p = 1 := c.elem.2 a ha
 
@@ -211,7 +178,7 @@ theorem IsHyp.card_inf (hp : p.Prime) (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b
         exact mul_right_cancel h5
       rw [h4]
       exact hy
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hH₂
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hH₂
   rw [hsup] at hprod
   have hpos : 0 < Nat.card A := Nat.card_pos
   refine Nat.eq_of_mul_eq_mul_left hpos ?_
@@ -252,15 +219,11 @@ theorem le_of_forall_isHyp (hp : p.Prime) {A X Y : Subgroup G} (hA : IsElemAbeli
     (hY : ∀ H : Subgroup G, IsHyp p A H → X ⊓ centralizer (H : Set G) ≤ Y) : X ≤ Y :=
   (le_iSup_isHyp hp hA hA1 hAX hX).trans (iSup₂_le fun H hH => hY H hH)
 
-theorem mem_normalizer_of_conj_mem {K : Subgroup G} {g : G} (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) :
-    g ∈ normalizer (K : Set G) :=
-  CFSG.RankThree.PartTwo.Sec3.mem_normalizer_of_forall_conj_mem h
-
 theorem le_normalizer_inf_centralizer {A H X : Subgroup G}
     (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hHA : H ≤ A) (hAX : A ≤ normalizer (X : Set G)) :
     A ≤ normalizer ((X ⊓ centralizer (H : Set G) : Subgroup G) : Set G) := by
   intro a ha
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   obtain ⟨hyX, hyC⟩ := Subgroup.mem_inf.1 hy
   refine Subgroup.mem_inf.2 ⟨(mem_normalizer_iff.1 (hAX ha) y).1 hyX, ?_⟩
@@ -331,26 +294,12 @@ theorem exists_elemAbelian_card_le [Finite G] (hQ : ∀ x ∈ Q, ∀ y ∈ Q, x 
     have := Subgroup.card_le_of_le this
     omega
 
-theorem comm_zpowers (y : G) : ∀ a ∈ zpowers y, ∀ b ∈ zpowers y, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
-  rw [← zpow_add, ← zpow_add, add_comm]
-
-theorem le_normalizer_of_commuting [Finite G] {P Y : Subgroup G}
-    (hPY : ∀ x ∈ P, ∀ y ∈ Y, x * y = y * x) : Y ≤ normalizer (P : Set G) := by
-  intro y hy
-  apply mem_normalizer_of_conj_mem
-  intro x hx
-  rw [show y * x * y⁻¹ = x by rw [← hPY x hx y hy]; group]
-  exact hx
-
 theorem mem_sup_of_commuting [Finite G] {P Y : Subgroup G}
     (hPY : ∀ x ∈ P, ∀ y ∈ Y, x * y = y * x) : ∀ u ∈ P ⊔ Y, ∃ a ∈ P, ∃ b ∈ Y, u = a * b := by
   have hmul : ((P ⊔ Y : Subgroup G) : Set G) = (P : Set G) * (Y : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right P Y (by
       intro x hx
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro y hy
       rw [show x * y * x⁻¹ = y by rw [hPY x hx y hy]; group]
       exact hy)
@@ -389,7 +338,7 @@ theorem exists_elemAbelian_of_commuting [Finite G] {P Y : Subgroup G} {z : G} (h
     · left; exact hz
   obtain ⟨V, hVQ, hVe, hVc⟩ := exists_elemAbelian_card_le (comm_sup_of_commuting hP hY hPY) hQs
   refine ⟨V, hVQ, hVe, ?_⟩
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (le_normalizer_of_commuting hPY)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (le_normalizer_of_commute' hPY)
   calc Nat.card P * Nat.card Y = Nat.card (P ⊔ Y : Subgroup G) * Nat.card (P ⊓ Y : Subgroup G) :=
         hprod.symm
     _ ≤ (2 * Nat.card V) * m := Nat.mul_le_mul hVc hm
@@ -399,10 +348,10 @@ theorem isElemAbelian_sup_of_commuting [Finite G] {P Y : Subgroup G} (hP : IsEle
     (hY : IsElemAbelian 2 Y) (hPY : ∀ x ∈ P, ∀ y ∈ Y, x * y = y * x) :
     IsElemAbelian 2 (P ⊔ Y) ∧
       Nat.card (P ⊔ Y : Subgroup G) * Nat.card (P ⊓ Y : Subgroup G) = Nat.card P * Nat.card Y := by
-  have hc := comm_sup_of_commuting (fun x hx y hy => isElemAbelian_commute hP hx hy)
-    (fun x hx y hy => isElemAbelian_commute hY hx hy) hPY
+  have hc := comm_sup_of_commuting (fun x hx y hy => RankThreeUC.S15.tiPair_comm hP hx hy)
+    (fun x hx y hy => RankThreeUC.S15.tiPair_comm hY hx hy) hPY
   refine ⟨⟨⟨⟨fun x y => Subtype.ext (hc x x.2 y y.2)⟩⟩, fun x hx => ?_⟩,
-    card_sup_mul_card_inf_of_le_normalizer (le_normalizer_of_commuting hPY)⟩
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (le_normalizer_of_commute' hPY)⟩
   obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commuting hPY x hx
   rw [Commute.mul_pow (hPY a ha b hb) 2, hP.2 a ha, hY.2 b hb, one_mul]
 
@@ -441,7 +390,7 @@ theorem isElemAbelian_zOmega (T : Subgroup G) : IsElemAbelian 2 (zOmega T) :=
 theorem le_normalizer_zOmega [Finite G] {A T : Subgroup G} (hAT : A ≤ normalizer (T : Set G)) :
     A ≤ normalizer (zOmega T : Set G) := by
   intro a ha
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   obtain ⟨hxT, hxC, hx2⟩ := mem_zOmega.1 hx
   refine mem_zOmega.2 ⟨(mem_normalizer_iff.1 (hAT ha) x).1 hxT, fun t ht => ?_, ?_⟩
@@ -492,30 +441,5 @@ theorem zOmega_ne_bot {T : Subgroup G} [Finite G] (hT : IsPGroup 2 T) (hT1 : T �
   exact hw1 (Subtype.ext hmem)
 
 end Omega
-
-theorem isElemAbelian_zpowers {x : G} (hx : x ^ 2 = 1) : IsElemAbelian 2 (zpowers x) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · apply Subtype.ext
-    obtain ⟨i, hi⟩ := mem_zpowers_iff.1 a.2
-    obtain ⟨j, hj⟩ := mem_zpowers_iff.1 b.2
-    show (a : G) * b = b * a
-    rw [← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem eq_of_card_le_two [Finite G] {V : Subgroup G} (hV : Nat.card V ≤ 2) {x y : G} (hx : x ∈ V)
-    (hy : y ∈ V) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have hnt : Nontrivial V := ⟨⟨⟨x, hx⟩, 1, fun h => hx1 (congrArg Subtype.val h)⟩⟩
-  have h1 : 1 < Nat.card V := Finite.one_lt_card_iff_nontrivial.2 hnt
-  have h2 : Nat.card V = 2 := by omega
-  obtain ⟨u, -, hu⟩ := (Nat.card_eq_two_iff' (1 : V)).1 h2
-  have hx' : (⟨x, hx⟩ : V) = u := hu _ (fun h => hx1 (congrArg Subtype.val h))
-  have hy' : (⟨y, hy⟩ : V) = u := hu _ (fun h => hy1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (hx'.trans hy'.symm)
-
-theorem exists_mem_ne_one {K : Subgroup G} (h : K ≠ ⊥) : ∃ f ∈ K, f ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  exact h (eq_bot_iff.2 fun x hx => mem_bot.2 (hcon x hx))
 
 end CFSG.LocalAnalysis.GLTheoremA.S3.KM

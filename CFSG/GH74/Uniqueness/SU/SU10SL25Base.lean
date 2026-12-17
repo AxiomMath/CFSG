@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.KInputs
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -39,11 +40,6 @@ theorem exists_central_involution_of_isSL25 {Y : Type} [Group Y] (h : K.IsSL25 Y
     intro y
     obtain ⟨y', rfl⟩ := e.symm.surjective y
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hmem y']
-
-theorem factorization_two_one_twenty : (120 : ℕ).factorization 2 = 3 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
-  rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem sylow_isSL25_q8 {Y : Type} [Group Y] [Finite Y] (h : K.IsSL25 Y) (P : Sylow 2 Y) :
     Nonempty (↥(P : Subgroup Y) ≃* QuaternionGroup 2) := by

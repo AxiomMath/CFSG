@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoInf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoPairsBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.ConstrainedStructure3Aux
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -17,14 +20,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 open CFSG.Open CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111 Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.RankThree.Native CFSG.AGLEmbeddingD2
-
-private theorem map_conj_inv_map_conj {G : Type*} [Group G] (c : G) (A : Subgroup G) :
-    (A.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id A using 2
-  ext x
-  show c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x
-  group
 
 private theorem hs100P_map_conj {g : Equiv.Perm (Fin 100)} (hg : g ∈ hs100P) :
     hs100P.map (MulAut.conj g).toMonoidHom = hs100P := by
@@ -55,7 +50,7 @@ theorem nonempty_mulEquiv_hsOUA_of_normalizer_le
     have hsol : Group.IsSolvable ↥Y :=
       CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
         Nat.prime_five (by norm_num) (by rw [← Nat.card_eq_fintype_card, hcard])
-    exact hJ1 (eq_bot_of_perfect_of_le_isSolvable hJY hsol hJp)
+    exact hJ1 (eq_bot_of_commutator_eq_self_of_le hJY hsol hJp)
   ·
     subst h
     exact ⟨MulEquiv.subgroupCongr (hUA hJY hJ1 hJp hJs)⟩
@@ -65,7 +60,7 @@ theorem nonempty_mulEquiv_hsOUA_of_normalizer_le
     set c := MulAut.conj hsOW0⁻¹ with hc
     have hinj : Function.Injective c.toMonoidHom := c.injective
     have hback : (hsOUA2.map (MulAut.conj hsOW0).toMonoidHom).map c.toMonoidHom = hsOUA2 :=
-      map_conj_inv_map_conj hsOW0 hsOUA2
+      map_conj_inv_map_conj_eq hsOW0 hsOUA2
     have hJ' : J.map c.toMonoidHom = hsOUA := by
       refine hUA (hback ▸ Subgroup.map_mono hJY) ?_ (by rw [← Subgroup.map_commutator, hJp]) ?_
       · exact fun hb => hJ1 ((Subgroup.map_eq_bot_iff_of_injective J hinj).mp hb)
@@ -87,7 +82,7 @@ theorem nonempty_mulEquiv_hsOUA_of_le
   have hR₀c : Nat.card hsOR0 = 5 ^ (Nat.card hs100P).factorization 5 := by
     rw [card_hsOR0, factorization_card_hs100P_five]
     norm_num
-  obtain ⟨c, hcP, hc⟩ := exists_conj_eq_of_card_eq hsOR0_le_hs100P hS'P hR₀c hS'c
+  obtain ⟨c, hcP, hc⟩ := exists_conj_eq_of_card_eq StandardType.SporadicShape.sporKRest_hsOR0_le_hs100P hS'P hR₀c hS'c
   set κ := (MulAut.conj c).toMonoidHom with hκ
   have hκi : Function.Injective κ := (MulAut.conj c).injective
   set Y := (H.map ι).map κ with hYdef
@@ -98,7 +93,7 @@ theorem nonempty_mulEquiv_hsOUA_of_le
       exact ⟨n, hnP, rfl⟩
     have hmN : c⁻¹ * n * c⁻¹⁻¹ ∈ normalizer (S' : Set (Equiv.Perm (Fin 100))) := by
       have hS'eq : S' = hsOR0.map (MulAut.conj c⁻¹).toMonoidHom := by
-        rw [hc, map_conj_inv_map_conj]
+        rw [hc, map_conj_inv_map_conj_eq]
       rw [hS'eq, ← Subgroup.map_equiv_normalizer_eq]
       exact ⟨n, hnN, rfl⟩
     have hxN : (⟨_, hm⟩ : ↥hs100P) ∈ normalizer (S : Set ↥hs100P) := by
@@ -118,7 +113,7 @@ theorem nonempty_mulEquiv_hsOUA_of_le
     apply hH
     apply Subgroup.map_injective hιi
     have h1 : H.map ι = Y.map (MulAut.conj c⁻¹).toMonoidHom := by
-      rw [hYdef, map_conj_inv_map_conj]
+      rw [hYdef, map_conj_inv_map_conj_eq]
     rw [h1, hYeq, hs100P_map_conj (hs100P.inv_mem hcP), Subgroup.map_top ι, hι,
       Subgroup.range_subtype]
   set J₂ := (J.map ι).map κ with hJ₂
@@ -134,19 +129,6 @@ theorem nonempty_mulEquiv_hsOUA_of_le
   have hJ₂s : IsSubnormal J₂ Y := (hJs.map ι).map κ
   obtain ⟨e⟩ := nonempty_mulEquiv_hsOUA_of_normalizer_le hNY hYP hY hJ₂Y hJ₂1 hJ₂p hJ₂s
   exact ⟨((J.equivMapOfInjective ι hιi).trans ((J.map ι).equivMapOfInjective κ hκi)).trans e⟩
-
-private theorem card_center_eq_card_inf_centralizer {G : Type*} [Group G] (A : Subgroup G) :
-    Nat.card (center A) = Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G) := by
-  have h : (center A).map A.subtype = A ⊓ centralizer (A : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      refine ⟨a.2, mem_centralizer_iff.mpr fun b hb => ?_⟩
-      exact congrArg Subtype.val (mem_center_iff.mp ha ⟨b, hb⟩)
-    · rintro ⟨hxA, hxC⟩
-      exact ⟨⟨x, hxA⟩, mem_center_iff.mpr fun b => Subtype.ext (mem_centralizer_iff.mp hxC b b.2),
-        rfl⟩
-  rw [← h, Subgroup.card_map_of_injective A.subtype_injective]
 
 theorem threeFourTwoAt_hs100P :
     ThreeFourTwoAt 5 ↥hs100P := by
@@ -185,7 +167,7 @@ theorem threeFourTwoAt_hs100P :
       rw [← hHdef, htop, Subgroup.map_top_of_surjective _ e.surjective]
     intro k hk
     exact Subgroup.mem_subgroupOf.mp (h1 ▸ Subgroup.mem_top (⟨k, hk⟩ : K))
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨hTc, -, hTZ, -, hTexp, -⟩ := heisLocalEq_hsP e T
   have hRKc : Nat.card ((R : Subgroup Y) ⊓ K : Subgroup Y) = 5 ^ 3 := by
     rw [← hT, Subgroup.card_map_of_injective K.subtype_injective, hTc]

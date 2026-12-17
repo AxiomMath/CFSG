@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsDiag
 public import CFSG.Milestones.ASVolI.F429.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.ASVolI
 open CFSG.Open CFSG.ASVolI.ChF CFSG.Quasithin CFSG.Quasithin.H13.Sec53F.BA
 
 section Generic
-
-theorem burnsideF429a_subgroupOf_inf {G : Type} [Group G] (A B K : Subgroup G) :
-    (A ⊓ B).subgroupOf K = A.subgroupOf K ⊓ B.subgroupOf K := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
 
 theorem burnsideF429a_inner_of_borelAutData {Y : Type} [Group Y] {U H : Subgroup Y}
     {F : Subgroup (MulAut Y)} (D : BorelAutData U H F) (β : MulAut Y)
@@ -79,7 +75,7 @@ theorem burnsideF429a_key_of_model {E : Type} [Group E] {Gp M₁ M₂ : Subgroup
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x : C, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF4m_inf_eq_map Ψ hB
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = U.map φ := by
     rw [hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hU]
   have hrX : r ∈ Subgroup.normalizer ((Gp ⊓ (M₁ ⊓ M₂) : Subgroup E) : Set E) := by

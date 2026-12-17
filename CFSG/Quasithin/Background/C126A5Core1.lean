@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.C1GNBlocks
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -33,29 +34,6 @@ structure Setting (H T M V Y : Subgroup G) (hV : IsElemAbelian 2 V) : Prop where
 theorem charTwo_of_pCore_le {X U : Subgroup G} (hF : CharTwo X) (hQU : pCoreOf 2 X ≤ U)
     (hUX : U ≤ X) : CharTwo U := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hF hUX hQU
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hB
-  have h2 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h3 := Subgroup.relIndex_mul_card A B
-  have h4 : A ⊓ (B ⊔ A) = A := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [sup_comm] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
-
-theorem twoResidual_mono {A B : Subgroup G} (h : A ≤ B) : twoResidual A ≤ twoResidual B := by
-  have hBn : A ≤ Subgroup.normalizer (twoResidual B : Set G) :=
-    h.trans (le_normalizer_twoResidual B)
-  have hn : A ≤ Subgroup.normalizer ((A ⊓ twoResidual B : Subgroup G) : Set G) := fun g hg =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg, hBn hg⟩
-  have h2 : ∀ y ∈ A, ∃ k : ℕ, y ^ 2 ^ k ∈ A ⊓ twoResidual B := fun y hy => by
-    obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient B y (h hy)
-    exact ⟨k, A.pow_mem hy _, hk⟩
-  exact (twoResidual_le_of_isTwoQuotient inf_le_left hn h2).trans inf_le_right
-
 @[expose] def R₁ (H T : Subgroup G) : Subgroup G := pCoreOf 2 H ⊔ baum T
 
 namespace Setting
@@ -71,10 +49,10 @@ theorem H_le_N : H ≤ Subgroup.normalizer (V : Set G) := s.red.2.1
 theorem not_H_le_C : ¬ H ≤ Subgroup.centralizer (V : Set G) := fun h =>
   s.hJ ((thompsonJ_le T).trans (s.hT.1.trans h))
 
-theorem Q_le_T : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf s.hT
+theorem Q_le_T : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf s.hT
 
 theorem Q_le_C : pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) :=
-  MinParabolic.pCoreOf_le_centralizer s.red
+  A4.pCoreOf_le_centralizer_of_isTwoReducedIn s.red
 
 theorem T_inf_C : T ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 H :=
   s.min.inf_centralizer_eq_pCoreOf s.red s.not_H_le_C
@@ -90,7 +68,7 @@ theorem Q_le_R : pCoreOf 2 H ≤ R₁ H T := le_sup_left
 theorem S_le_R : baum T ≤ R₁ H T := le_sup_right
 
 theorem thompsonJ_R : thompsonJ (R₁ H T) = thompsonJ T :=
-  B6.thompsonJ_eq_of_le ((B6.thompsonJ_le_baum T).trans s.S_le_R) s.R_le_T
+  GammaExtra.thompsonJ_eq_of_le ((C5.thompsonJ_le_baum' T).trans s.S_le_R) s.R_le_T
 
 theorem baum_R : baum (R₁ H T) = baum T := by
   ext x

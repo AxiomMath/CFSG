@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCComp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +59,7 @@ theorem isPlusType_of_no_minusPair {X : Submodule (ZMod 2) V} (hX2 : finrank (ZM
   · exfalso
     push Not at hex
     have hQ1 : ∀ x ∈ X, x ≠ 0 → Q x = 1 := fun x hx hx0 =>
-      (zmod_two_cases (Q x)).resolve_left (hex x hx hx0)
+      (zmod2_cases (Q x)).resolve_left (hex x hx hx0)
     have hXne : X ≠ ⊥ := by
       rintro rfl
       simp at hX2
@@ -67,13 +69,13 @@ theorem isPlusType_of_no_minusPair {X : Submodule (ZMod 2) V} (hX2 : finrank (ZM
       have := Submodule.finrank_mono hle
       rw [finrank_span_singleton ha0, hX2] at this
       omega
-    obtain ⟨b, hb, hba⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨b, hb, hba⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have hb0 : b ≠ 0 := fun h => hba (by rw [h]; exact Submodule.zero_mem _)
     have hbne : b ≠ a := fun h => hba (by rw [h]; exact Submodule.mem_span_singleton_self a)
     have hab0 : a + b ≠ 0 := by
       intro h
       apply hbne
-      have := vec_add_self a
+      have := add_self_V a
       linear_combination (norm := module) h - this
     apply hno
     refine ⟨a, b, ha, hb, ⟨hQ1 a ha ha0, hQ1 b hb hb0, ?_⟩⟩

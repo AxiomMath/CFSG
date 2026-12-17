@@ -39,7 +39,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentInitial.FixedLayerNormalizes
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
@@ -55,7 +54,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -73,6 +71,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -104,7 +103,7 @@ theorem iSup_coordBlockSU_card_three_eq_top (hK : Nat.card K = 4) {N : ℕ} (hN 
       by_cases hxa : x = a
       · exact Or.inr ⟨fun h => hab (hxa ▸ h), hx⟩
       · exact Or.inl ⟨hxa, hx⟩
-  have h4 := coordBlockSU_sup_three hK hA hB (by rw [hU, hI])
+  have h4 := qTwoS34_sup_eq hK hA hB (by rw [hU, hI])
   rw [hU] at h4
   rw [← h4]
   exact sup_le (le_iSup₂_of_le (I.erase a) hA le_rfl) (le_iSup₂_of_le (I.erase b) hB le_rfl)
@@ -114,16 +113,6 @@ theorem range_eq_iSup_coordBlockSU_three {G : Type} [Group G] (hK : Nat.card K =
     ψ.range = ⨆ (I : Finset (Fin N)) (_ : I.card = 3), (coordBlockSU K 2 1 I).map ψ := by
   rw [MonoidHom.range_eq_map, ← iSup_coordBlockSU_card_three_eq_top hK hN]
   simp only [Subgroup.map_iSup]
-
-theorem coordBlockSU_mono {N : ℕ} {I I' : Finset (Fin N)} (h : I ⊆ I') :
-    coordBlockSU K 2 1 I ≤ coordBlockSU K 2 1 I' := by
-  intro g hg
-  rw [mem_coordBlockSU_iff] at hg ⊢
-  intro i j hij
-  apply hg
-  rcases hij with hi | hj
-  · exact Or.inl fun hI => hi (h hI)
-  · exact Or.inr fun hI => hj (h hI)
 
 end Gen
 

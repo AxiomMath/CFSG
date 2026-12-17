@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityThreeSixCoreTools
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -57,7 +58,7 @@ theorem singularCentralizerData_of_conj
     group
   have hD : (centralizer ({c * x * c⁻¹} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))).map
       φ.toMonoidHom = centralizer ({x} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
-    rw [CFSG.RankThree.PartOne.map_centralizer_singleton_mulEquiv, hφx]
+    rw [map_centralizer_singleton_eq, hφx]
   have hR : (⁅centralizer ({c * x * c⁻¹} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)),
       centralizer ({c * x * c⁻¹} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))⁆ :
         Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).map φ.toMonoidHom =
@@ -91,7 +92,7 @@ theorem singularCentralizerData_of_conj
 theorem odd_card_centralizer_of_conj {G : Type*} [Group G] {x : G} (c : G)
     (h : Odd (Nat.card (centralizer ({c * x * c⁻¹} : Set G)))) :
     Odd (Nat.card (centralizer ({x} : Set G))) := by
-  rw [← map_conj_centralizer_singleton_eq, card_map_of_injective (MulAut.conj c).injective] at h
+  rw [← map_conj_cen, card_map_of_injective (MulAut.conj c).injective] at h
   exact h
 
 theorem threeSix_dichotomy_of_singular
@@ -133,7 +134,7 @@ theorem threeSix_dichotomy_of_singular
       exact odd_card_centralizer_of_conj c (by rw [hcent]; exact hodd)
     · right
       exact singularCentralizerData_of_conj c
-        (hsing a ha.1 (horder a ha ha1) (Set.nonempty_iff_ne_empty.2 hemp) _ hxa)
+        (hsing a ha.1 (horder a ha ha1) (Set.ne_empty_iff_nonempty.1 hemp) _ hxa)
   · obtain ⟨c, hAc, ⟨M₁, hM₁A, hM₁card, hM₁⟩, ⟨M₂, hM₂A, hM₂card, hM₂⟩⟩ :=
       hplanes A hA hAcard
     have hne : ∀ M : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom), Nat.card M = p →

@@ -83,11 +83,11 @@ theorem tau_dichotomy_of_torus_pair (hq : 2 ≤ ℓ ^ f) {M : Matrix (Fin n) (Fi
       rw [map_one]
       exact h1
     exact semilinear_eigenvector_of_torus_pair γ hγinj hind (Matrix.toLin' (torusMat h b₀ b₁ c))
-      (fun v => by rw [Matrix.toLin'_apply]; exact torus_range_mem_span h b₀ b₁ _ v)
-      (by rw [Matrix.toLin'_apply]; exact torus_apply_first h hb _)
-      (by rw [Matrix.toLin'_apply]; exact torus_apply_second h hb _) hne hτc
+      (fun v => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact torus_range_mem_span h b₀ b₁ _ v)
+      (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact torus_apply_first h hb _)
+      (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact torus_apply_second h hb _) hne hτc
       (fun v => by
-        simp only [Matrix.toLin'_apply]
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact semilinRep_mulVec_comm _ (hT c hc) v)
   obtain ⟨ζ, hζ1, hζ2⟩ := exists_norm_one_sq_ne_one h hq
   have hζ0 : ζ ≠ 0 := by

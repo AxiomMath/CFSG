@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.Isogeny.E6
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 public import CFSG.LieType.Chevalley.PinnedBridge
 public import Certificates.Certificate123
+import CFSG.Mathlib.Data.Finsupp.Basic
 
 public noncomputable section
 
@@ -28,12 +29,6 @@ private theorem zlEndFun_single (ι : k →+* E) (d : ℕ) (f : Module.End k (Fi
       Finsupp.mapRange ι ι.map_zero (f (Finsupp.single a 1)) := by
   simp [zlEndFun]
 
-private theorem zlMapRange_add (ι : k →+* E) {d : ℕ} (v w : Fin d →₀ k) :
-    Finsupp.mapRange ι ι.map_zero (v + w) =
-      Finsupp.mapRange ι ι.map_zero v + Finsupp.mapRange ι ι.map_zero w := by
-  ext a
-  simp
-
 private theorem zlMapRange_smul (ι : k →+* E) {d : ℕ} (c : k) (v : Fin d →₀ k) :
     Finsupp.mapRange ι ι.map_zero (c • v) = ι c • Finsupp.mapRange ι ι.map_zero v := by
   ext a
@@ -45,7 +40,7 @@ private theorem zlEndFun_mapRange (ι : k →+* E) (d : ℕ) (f : Module.End k (
       Finsupp.mapRange ι ι.map_zero (f v) := by
   induction v using Finsupp.induction_linear with
   | zero => simp
-  | add v w hv hw => simp only [map_add, zlMapRange_add, hv, hw]
+  | add v w hv hw => simp only [map_add, mapRange_ι_add, hv, hw]
   | single a c =>
     rw [Finsupp.mapRange_single, ← Finsupp.smul_single_one a (ι c), map_smul,
       zlEndFun_single, ← Finsupp.smul_single_one a c, map_smul, zlMapRange_smul]
@@ -64,7 +59,7 @@ private def zlEnd (ι : k →+* E) (d : ℕ) :
     simp [zlEndFun_single]
   map_add' f g := by
     refine CFSG.LieType.Steinberg.Minuscule.ext_single fun a => ?_
-    simp only [LinearMap.add_apply, zlEndFun_single, zlMapRange_add]
+    simp only [LinearMap.add_apply, zlEndFun_single, mapRange_ι_add]
 
 private theorem zlEnd_apply (ι : k →+* E) (d : ℕ) (f : Module.End k (Fin d →₀ k)) :
     zlEnd ι d f = zlEndFun ι d f :=
@@ -130,67 +125,13 @@ theorem scBase_xm (ι : k →+* E) (γ : Fin (Tag.rank .E6) → ℤ) (c : k) :
     scBase ι (e6Data_valid.xm k γ c) = e6Data_valid.xm E γ (ι c) :=
   Subtype.ext (zl_units_map_xu ι e6Data_valid γ c)
 
-private theorem zl_minGroup_hom_eq_of_gens {τ : Tag} {D : MinData τ} (hV : D.Valid) {H : Type*}
-    [Group H] (ψ₁ ψ₂ : ↥(hV.minGroup k) →* H)
-    (hgen : ∀ γ : Fin τ.rank → ℤ, IsRoot τ γ → ∀ c : k, ψ₁ (hV.xm k γ c) = ψ₂ (hV.xm k γ c)) :
-    ψ₁ = ψ₂ := by
-  have key : ∀ x : (Module.End k (Fin D.d →₀ k))ˣ,
-      x ∈ Subgroup.closure {g | ∃ γ, IsRoot τ γ ∧ ∃ c, g = hV.xu k γ c} →
-        ∀ h : x ∈ hV.minGroup k, ψ₁ ⟨x, h⟩ = ψ₂ ⟨x, h⟩ := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨γ, hγ, c, rfl⟩ := hx
-      intro h
-      exact hgen γ hγ c
-    | one =>
-      intro h
-      exact (map_one ψ₁).trans (map_one ψ₂).symm
-    | mul x y hx hy ihx ihy =>
-      intro h
-      have e : (⟨x * y, h⟩ : ↥(hV.minGroup k)) = ⟨x, hx⟩ * ⟨y, hy⟩ := rfl
-      rw [e, map_mul, map_mul]
-      exact congrArg₂ (· * ·) (ihx hx) (ihy hy)
-    | inv x hx ih =>
-      intro h
-      have e : (⟨x⁻¹, h⟩ : ↥(hV.minGroup k)) = (⟨x, hx⟩ : ↥(hV.minGroup k))⁻¹ := rfl
-      rw [e, map_inv, map_inv, ih hx]
-  refine MonoidHom.ext fun g => ?_
-  obtain ⟨x, hx⟩ := g
-  exact key x hx hx
-
-private theorem zl_baseChangeGL_eltUnit {τ : Tag} (F : RootOperatorFamily τ) (ι : k →+* E)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : k) :
-    baseChangeGL (τ := τ) ι (F.eltUnit k ⟨α, hα⟩ c) = F.eltUnit E ⟨α, hα⟩ (ι c) := by
-  have hk : F.eltUnit k ⟨α, hα⟩ c =
-      pinnedX τ k α (((F.pinnedFamilySign α : ℤ) : k) * c) := by
-    rw [F.pinnedX_eq_eltUnit k hα, ← mul_assoc, F.pinnedFamilySign_mul_self k α, one_mul]
-  rw [hk, baseChangeGL_pinnedX, F.pinnedX_eq_eltUnit E hα, map_mul, map_intCast, ← mul_assoc,
-    F.pinnedFamilySign_mul_self E α, one_mul]
-
-private theorem zl_yPar_coe_eltUnit {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) (c : k) :
-    ((yPar (rootOperatorFamily .E6) e6AdjData_valid γ c : ↥(adjointGroup .E6 k)) :
-        ModGL .E6 k) =
-      (rootOperatorFamily .E6).eltUnit k ⟨γ, hγ⟩
-        ((relSignOr (rootOperatorFamily .E6) e6AdjData_valid γ : k) * c) := by
-  rw [yPar, xPar_of_isRoot hγ]
-  rfl
-
-private theorem zl_e6Isogeny_xm_coe_eltUnit [Finite k] {γ : Fin (Tag.rank .E6) → ℤ}
-    (hγ : IsRoot .E6 γ) (c : k) :
-    ((e6Isogeny k (e6Data_valid.xm k γ c) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
-      (rootOperatorFamily .E6).eltUnit k ⟨γ, hγ⟩
-        ((relSignOr (rootOperatorFamily .E6) e6AdjData_valid γ : k) * c) := by
-  rw [e6Isogeny_xm k hγ c]
-  exact zl_yPar_coe_eltUnit hγ c
-
 private theorem zl_e6_gen_compat [Finite k] [Finite E] (ι : k →+* E)
     {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) (c : k) :
     ((e6Isogeny E (scBase ι (e6Data_valid.xm k γ c)) : ↥(adjointGroup .E6 E)) : ModGL .E6 E) =
       baseChangeGL (τ := Tag.E6) ι
         ((e6Isogeny k (e6Data_valid.xm k γ c) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) := by
-  rw [scBase_xm, zl_e6Isogeny_xm_coe_eltUnit hγ (ι c), zl_e6Isogeny_xm_coe_eltUnit hγ c,
-    zl_baseChangeGL_eltUnit, map_mul, map_intCast]
+  rw [scBase_xm, LieType.SeitzGeneration.ExcWideThree.e6Isogeny_xm_coe_eltUnit hγ (ι c), LieType.SeitzGeneration.ExcWideThree.e6Isogeny_xm_coe_eltUnit hγ c,
+    LieType.SeitzGeneration.ExcWideThree.baseChangeGL_eltUnit, map_mul, map_intCast]
 
 theorem scBase_isogeny [Finite k] [Finite E] (ι : k →+* E) (u : ↥(e6Data_valid.minGroup k)) :
     ((e6Isogeny E (scBase ι u) : ↥(adjointGroup Tag.E6 E)) : ModGL Tag.E6 E) =
@@ -200,7 +141,7 @@ theorem scBase_isogeny [Finite k] [Finite E] (ι : k →+* E) (u : ↥(e6Data_va
   let ψ₂ : ↥(e6Data_valid.minGroup k) →* ModGL Tag.E6 E :=
     (baseChangeGL (τ := Tag.E6) ι).comp ((adjointGroup Tag.E6 k).subtype.comp (e6Isogeny k))
   have hψ : ψ₁ = ψ₂ :=
-    zl_minGroup_hom_eq_of_gens e6Data_valid ψ₁ ψ₂ fun γ hγ c => zl_e6_gen_compat ι hγ c
+    LieType.SeitzGeneration.ExcWideThree.minGroup_hom_eq_of_gens e6Data_valid ψ₁ ψ₂ fun γ hγ c => zl_e6_gen_compat ι hγ c
   exact congrArg (fun ψ => ψ u) hψ
 
 end EntrywiseBaseChange

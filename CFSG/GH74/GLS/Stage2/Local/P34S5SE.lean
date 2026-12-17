@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Pair
 public import CFSG.GH74.Uniqueness.SU.KI6BStrong
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreOddNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem isSolvable_of_barIn {J X : Subgroup G} (hXJ : X ≤ J) (h : Group.IsSolv
       have := congrArg (fun w : pPrimeCore 2 ↥J => ((w : ↥J) : G)) hxy
       exact this
     have hdvd := Subgroup.card_dvd_of_injective g hg
-    exact Odd.of_dvd_nat (odd_card_pPrimeCore J) hdvd
+    exact Odd.of_dvd_nat (Uniqueness.SU.SU7.Bar.odd_pPrimeCore J) hdvd
   have hsolvK : Group.IsSolvable ↥f.ker := CFSG.Milestones.odd_order_solvable hker
   exact Group.isSolvable_of_ker_le_range (f := f.ker.subtype) (g := f.rangeRestrict) (by
     rw [MonoidHom.ker_rangeRestrict]
@@ -234,19 +235,19 @@ theorem J_le_J0 {J J₀ : Subgroup G}
   have hinf : zpowers u ⊓ zpowers v = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases mem_zpowers_of_sq hu1 hx.1 with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu1 hx.1 with rfl | rfl
     · exact Subgroup.one_mem _
-    · rcases mem_zpowers_of_sq hv1 hx.2 with h | h
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv1 hx.2 with h | h
       · exact absurd h hu1ne
       · exact absurd h huvne
   obtain ⟨F, hFle, hFea, hFcard⟩ := exists_elemAbelian_join hK₁₂ hinf (E := zpowers u)
-    (E' := zpowers v) le_rfl le_rfl (isElemAbelian_zpowers hu1) (isElemAbelian_zpowers hv1)
+    (E' := zpowers v) le_rfl le_rfl (QuasithinUnique.A5.zpowers_isElemAbelian hu1) (QuasithinUnique.A5.zpowers_isElemAbelian hv1)
     (card_zpowers_sq hu1 hu1ne) (card_zpowers_sq hv1 hv1ne)
   have hFcard' : Nat.card ↥F = 2 ^ 2 := by simpa using hFcard
   have hnorm : F ≤ normalizer ((pPrimeCore 2 ↥J : Subgroup ↥J) : Set ↥J) :=
     le_of_le_of_eq le_top (Subgroup.normalizer_eq_top_iff.2 inferInstance).symm
   have hcop : ¬ 2 ∣ Nat.card ↥(pPrimeCore 2 ↥J) := fun hd =>
-    (Nat.not_even_iff_odd.2 (odd_card_pPrimeCore J)) (even_iff_two_dvd.2 hd)
+    (Nat.not_even_iff_odd.2 (Uniqueness.SU.SU7.Bar.odd_pPrimeCore J)) (even_iff_two_dvd.2 hd)
   have hgen := CFSG.LargeEvenClassification.Helpers.coprime_plane_centralizers_generate Nat.prime_two
     F (pPrimeCore 2 ↥J) hFea hFcard' hnorm hcop
   have hFJ₀ : zpowers u ⊔ zpowers v ≤ J₀.subgroupOf J :=

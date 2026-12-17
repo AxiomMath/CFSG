@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import CFSG.Certificates.Kernel.Misc.PairCountSound
 public import CFSG.RankThree.Native.F2ChainLevels
 public import CFSG.Certificates.Kernel.Misc.ArrBind
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_5
 
 set_option exponentiation.threshold 600
 
@@ -39,7 +40,7 @@ theorem V_size : co2FiveV.size = 2300 := by
   simp [unpack]
 
 theorem V_get {i : ℕ} (hi : i < 2300) : co2FiveV[i]! = VG i := by
-  rw [V_eq, CFSG.KC.Misc.PairCount.unpack_get hi]
+  rw [V_eq, SporSch.unpack_getT hi]
   rfl
 
 theorem VG_lt (i : ℕ) : VG i < 2 ^ 22 :=
@@ -97,7 +98,7 @@ theorem bind_facts {a : Array ℕ} {P M MI : ℕ} (ha : a = unpack 2300 12 P)
     have := allN_spec h1 i hi
     rw [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
     have ea : a[i]! = f12 P i := by
-      rw [ha, CFSG.KC.Misc.PairCount.unpack_get hi]
+      rw [ha, SporSch.unpack_getT hi]
       rfl
     rw [ea, V_get this.1, V_get hi, ← hvm]
     exact this
@@ -114,7 +115,7 @@ theorem amF {k : ℕ} (hk : k < 38) :
     Inv 22 co2FiveV (AM k) (AMI k) ∧ co2FiveArr k = permOfMat 22 co2FiveV (AM k) ∧
       AM k < 2 ^ (22 * 22) := by
   have h : ∀ k < 19 * 2, bindK (HA.F k) (AM k) (AMI k) = true :=
-    allN_of_chunks (c := 19) (n := 2) (f := fun k => bindK (HA.F k) (AM k) (AMI k)) bindA_chunks
+    CFSG.KD.E27Orth.all_of_blocks (c := 19) (m := 2) (f := fun k => bindK (HA.F k) (AM k) (AMI k)) bindA_chunks
   exact bind_facts (five_eq hk) (h k hk)
 
 theorem strong_parts : co2StrongArrs.size = 11 ∧ co2BaseArr = #[0, 1, 2, 3, 5, 4] ∧
@@ -163,7 +164,7 @@ theorem levK_all : ∀ i < 6, levK i = true := by
     rw [Bool.and_eq_true] at h0
     rw [h0.1, Bool.true_and, h0.2, Bool.true_and]
     refine allN_of_forall ?_
-    exact allN_of_chunks (c := 575) (n := 4) (f := edge0) edge0_chunks
+    exact CFSG.KD.E27Orth.all_of_blocks (c := 575) (m := 4) (f := edge0) edge0_chunks
   · exact levK1
   · exact levK2
   · exact levK3

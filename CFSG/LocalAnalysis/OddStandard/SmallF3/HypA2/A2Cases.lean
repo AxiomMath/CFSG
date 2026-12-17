@@ -12,15 +12,6 @@ namespace CFSG.OddStandard.SmallF3.HypA2
 
 open Subgroup CFSG.Blueprint
 
-private theorem ne_bot_of_isPComponent_two {G : Type*} [Group G] {X : Subgroup G}
-    (hX : IsPComponent 2 X) : X ≠ ⊥ := by
-  obtain ⟨K, hK, -, hmap, -⟩ := hX
-  intro hbot
-  have hKbot : K = ⊥ := by rw [← hmap, hbot, Subgroup.map_bot]
-  have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  rw [hKbot] at hnt
-  exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hnt
-
 private theorem a2Config_vertical {G : Type} [Group G] [Finite G] {x y : G} {X K : Subgroup G}
     (h : A2Config G x y X K) (hK'eq : K.map (MulAut.conj x).toMonoidHom = K) :
     K.map (MulAut.conj x).toMonoidHom = K ∧ X ≤ K ∧
@@ -150,7 +141,7 @@ private theorem a2Config_diagonal {G : Type} [Group G] [Finite G] {x y : G} {X K
         ext t; rfl
       rwa [heq] at h1
     have hRq : CFSG.IsQuasisimple ↥φ.range :=
-      CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center
+      GH74.Generic.S1.isQuasisimple_range_of_ker
         (Omega.IsComponentIn.isQuasisimple hK) φ hker
     have hcomp_top : IsComponent (⊤ : Subgroup ↥φ.range) :=
       ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hRq,
@@ -165,7 +156,7 @@ private theorem a2Config_diagonal {G : Type} [Group G] [Finite G] {x y : G} {X K
           Subtype.ext (Subgroup.mem_center_iff.mp (hUleZ a.2) (b : ↥φ.range)).symm
       have hXnt : X ≠ ⊥ := by
         intro hbot
-        exact ne_bot_of_isPComponent_two h.X_comp
+        exact ComponentClassification.GSThmB.Catalog82A10.ne_bot_of_isPComp h.X_comp
           (by rw [hbot]; exact Subgroup.bot_subgroupOf (centralizer ({x, y} : Set G)))
       have : Nontrivial ↥X := (Subgroup.nontrivial_iff_ne_bot X).mpr hXnt
       have : Nontrivial ↥(X.subgroupOf φ.range) :=

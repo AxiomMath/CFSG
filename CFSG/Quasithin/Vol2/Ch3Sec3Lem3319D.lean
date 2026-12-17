@@ -51,13 +51,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -79,7 +76,6 @@ public import CFSG.Quasithin.EmptyFaithful.T1515Top9
 public import CFSG.Quasithin.EmptyFaithful.T1515cE
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.J4Core
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
@@ -111,6 +107,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Certificate7014
 
 public section
 
@@ -145,10 +142,6 @@ noncomputable abbrev wedgeHom (g : SpecialLinearGroup (Fin 5) (ZMod 2)) :
     Multiplicative (Fin 10 → ZMod 2) →* Multiplicative (Fin 10 → ZMod 2) :=
   AddMonoidHom.toMultiplicative (wedgeRep g).toAddMonoidHom
 
-theorem wedgeRep_mul_apply (g h : SpecialLinearGroup (Fin 5) (ZMod 2)) (x : Fin 10 → ZMod 2) :
-    wedgeRep (g * h) x = wedgeRep g (wedgeRep h x) := by
-  rw [map_mul, mul_apply_eq_comp]
-
 theorem wedgeRep_one_apply (x : Fin 10 → ZMod 2) :
     wedgeRep (1 : SpecialLinearGroup (Fin 5) (ZMod 2)) x = x := by
   rw [map_one, one_apply_eq_self]
@@ -170,7 +163,7 @@ theorem exists_data (h14 : Stmt3_3_14) (hGA : CFSG.Open.GriessAllModelsStatement
     rw [Nat.card_congr e.toEquiv, Ln2.card_specialLinear 5 (Or.inr rfl)]
     rfl
   have hπb : Function.Bijective π := Function.Surjective.bijective_of_nat_card_le hr.1 (by
-    rw [CFSG.Quasithin.card_statedSL_five_zmod1527d, hcardL])
+    rw [Open.StatedAPI.card_statedSL_five_zmod_two, hcardL])
   set πe := MulEquiv.ofBijective π hπb with hπe
   obtain ⟨β₀, hβs, hβk, hβe⟩ := FFModel.RealizesVia.coord rfl rfl hr
   let β : ↥(commV Lb) →* Multiplicative (⋀[ZMod 2]^2 (Fin 5 → ZMod 2)) := β₀

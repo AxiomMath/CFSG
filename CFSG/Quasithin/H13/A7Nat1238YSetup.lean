@@ -50,12 +50,6 @@ theorem pCoreOf_le_centralizer_of_isTwoReducedIn {H U K : Subgroup G} (hred : Is
   rw [h1]
   exact one_mem _
 
-theorem alt5_noncomm : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a :=
-  ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩, fun h => by
-      have := congrArg Subtype.val h
-      exact absurd this (by decide)⟩
-
 theorem Kv_modO2_alt5
     (hyp : Hyp1223 G T L V) (h : A7NatPre T L V ψ) {e : V} (he : vec ψ e = vecFS) :
     Nonempty (↥(Kv hyp e) ⧸ CFSG.pCore 2 ↥(Kv hyp e) ≃* alternatingGroup (Fin 5)) := by
@@ -114,14 +108,6 @@ theorem autOn_Kv_equiv
   exact ⟨((QuotientGroup.quotientKerEquivOfSurjective φ (autOnHom_surjective hKU)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hker)).trans eQ⟩
 
-theorem exists_offender_moving {T L Y W : Subgroup G} [IsMulCommutative ↥W]
-    (hT : IsSylowTwoOf T Y) (hTL : T ≤ normalizer (L : Set G)) (hred : IsTwoReducedIn Y W)
-    (hLW : L ≤ normalizer (W : Set G)) (hsimp : IsSimpleGroup ↥(autOn L W))
-    (hJ : L = ⁅L, thompsonJ T⁆) :
-    ∃ A : Subgroup G, IsMaxElemAbelian T A ∧
-      IsFFStarOffender (autOn Y W) (autOn A W) ∧ ⁅autOn L W, autOn A W⁆ = autOn L W :=
-  CFSG.Quasithin.AutOn.exists_isFFStarOffender_moving hT hTL hred hLW hsimp hJ
-
 omit [Finite G] in
 theorem commutator_le_map_commV {U L : Subgroup G} [IsMulCommutative ↥U]
     (hLU : L ≤ normalizer (U : Set G)) : ⁅U, L⁆ ≤ (commV (autOn L U)).map U.subtype := by
@@ -131,31 +117,8 @@ theorem commutator_le_map_commV {U L : Subgroup G} [IsMulCommutative ↥U]
     Subgroup.subset_closure ⟨_, conjAct_mem_autOn hLU hl, ⟨u, hu⟩, rfl⟩
   refine ⟨(conjAct U ⟨l, hLU hl⟩ ⟨u, hu⟩ * (⟨u, hu⟩ : ↥U)⁻¹)⁻¹,
     (commV (autOn L U)).inv_mem hmem, ?_⟩
-  simp only [Subgroup.coe_subtype, Subgroup.coe_inv, Subgroup.coe_mul, coe_conjAct_apply]
+  simp only [Subgroup.coe_subtype, Subgroup.coe_inv, Subgroup.coe_mul, Ch4.G2Ru.conjAct_apply_coe]
   rw [commutatorElement_def]
   group
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {y : G} (hA : y ∈ normalizer (A : Set G))
-    (hB : y ∈ normalizer (B : Set G)) : y ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ normalizer (A : Set G) → g ∈ normalizer (B : Set G) →
-      ∀ w ∈ ⁅A, B⁆, g * w * g⁻¹ ∈ ⁅A, B⁆ := by
-    intro g hgA hgB w hw
-    have hle : ⁅A, B⁆ ≤ (⁅A, B⁆ : Subgroup G).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      show g * ⁅a, b⁆ * g⁻¹ ∈ ⁅A, B⁆
-      have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator ((mem_normalizer_iff.1 hgA a).1 ha)
-        ((mem_normalizer_iff.1 hgB b).1 hb)
-    exact hle hw
-  rw [mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => key y hA hB w hw, fun hw => ?_⟩
-  have := key y⁻¹ (inv_mem hA) (inv_mem hB) _ hw
-  simpa [mul_assoc] using this
 
 end CFSG.Quasithin.H13.A7

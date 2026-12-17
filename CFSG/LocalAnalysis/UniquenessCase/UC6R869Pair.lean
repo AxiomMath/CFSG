@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6R77E2
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22uc
 
 public section
 
@@ -34,7 +36,7 @@ theorem two_le_pRank_pair_of_isL2 {M K : Subgroup G} (hK : K ∈ calC M)
     (hs2 : s ≠ 2) (hsK : s ∣ Nat.card (Bar2 K)) : 2 ≤ CFSG.Open.pRank s (conjClosure M K) := by
   have := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
   refine P2214R.two_le_pRank_pair hK hc2 hs hs2 ?_
-  rw [uc22p21k_center_eq_bot hK.2.2, Subgroup.index_bot]
+  rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hK.2.2, Subgroup.index_bot]
   exact hsK
 
 end R869S

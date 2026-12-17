@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemai
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.OddTranspositions.PartFour.LineStabilizer
-public import CFSG.Permutation.BurnsideSchur
 
 public section
 
@@ -27,12 +26,6 @@ private theorem lineMem_comm (D : Set G) (v w : G) : lineMem D v w = lineMem D w
     exact ⟨hx, fun y hy => h ⟨hy.2, hy.1⟩⟩
   · rintro ⟨hx, h⟩
     exact ⟨hx, fun y hy => h ⟨hy.2, hy.1⟩⟩
-
-private theorem self_mem_lineMem {D : Set G} {v w : G} (hv : v ∈ D) : v ∈ lineMem D v w :=
-  mem_lineMem.mpr ⟨hv, fun _ hy => hy.1⟩
-
-private theorem right_mem_lineMem {D : Set G} {v w : G} (hw : w ∈ D) : w ∈ lineMem D v w :=
-  mem_lineMem.mpr ⟨hw, fun _ hy => hy.2⟩
 
 private theorem lineMem_subset (D : Set G) (v w : G) : lineMem D v w ⊆ D :=
   fun _ hx => (mem_lineMem.mp hx).1

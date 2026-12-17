@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdLeaves
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdDatum
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,9 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77
 open scoped MatrixGroups
-
-theorem sl2Three_pow_four_of_pow_eight : ∀ a : SL(2, ZMod 3), a ^ 8 = 1 → a ^ 4 = 1 := by
-  decide +kernel
 
 theorem mem_sl2ThreeQ_of_isPGroup {a : SL(2, ZMod 3)} (ha : IsPGroup 2 (Subgroup.zpowers a)) :
     a ∈ sl2ThreeQ := by
@@ -26,7 +25,7 @@ theorem mem_sl2ThreeQ_of_isPGroup {a : SL(2, ZMod 3)} (ha : IsPGroup 2 (Subgroup
     rw [hm] at h24 ⊢
     exact (Nat.Coprime.pow_left m (by norm_num : Nat.Coprime 2 3)).dvd_of_dvd_mul_right h24
   exact mem_sl2ThreeQ_iff.mpr
-    (sl2Three_pow_four_of_pow_eight a (orderOf_dvd_iff_pow_eq_one.mp h8))
+    (Q3T6.exponent_aux a (orderOf_dvd_iff_pow_eq_one.mp h8))
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 

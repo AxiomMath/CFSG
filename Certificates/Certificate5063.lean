@@ -31,20 +31,20 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 
 set_option maxRecDepth 100000
 
-private theorem sh0_trMem_chk_0 : (List.finRange 16).all (fun v => decide (tr16 v ∈ Sh0L)) = true := by
+public theorem sh0_trMem_chk_0 : (List.finRange 16).all (fun v => decide (tr16 v ∈ Sh0L)) = true := by
   decide +kernel
 
-private theorem sh0_secMem_chk_1 : (List.finRange 8).all (fun k => decide (Dg k ∈ Sh0L)) = true := by
+public theorem sh0_secMem_chk_1 : (List.finRange 8).all (fun k => decide (Dg k ∈ Sh0L)) = true := by
   decide +kernel
 
-private theorem tr16_xor_chk_2 : (List.finRange 16).all (fun u => (List.finRange 16).all fun v =>
+public theorem tr16_xor_chk_2 : (List.finRange 16).all (fun u => (List.finRange 16).all fun v =>
     decide (tr16 (xor16 u v) = tr16 u * tr16 v)) = true := by
   decide +kernel
 
-private theorem tr16_zero_3 : tr16 0 = 1 := by
+public theorem tr16_zero_3 : tr16 0 = 1 := by
   decide +kernel
 
-private theorem sh0_dec_chk_4 : Sh0L.all (fun p => (List.finRange 16).any fun v => (List.finRange 8).any fun k =>
+public theorem sh0_dec_chk_4 : Sh0L.all (fun p => (List.finRange 16).any fun v => (List.finRange 8).any fun k =>
     decide (p = tr16 v * Dg k)) = true := by
   decide +kernel
 
@@ -67,53 +67,53 @@ private theorem uniq_of_codes {A : Fin 16 → Fin 8 → Perm (Fin 16)}
     simp [imp, hx]
   · simp [imp, e]
 
-private theorem sh0_uniq_chk_5 : (List.finRange 16).all (fun v => (List.finRange 8).all fun k =>
+public theorem sh0_uniq_chk_5 : (List.finRange 16).all (fun v => (List.finRange 8).all fun k =>
     (List.finRange 16).all fun v' => (List.finRange 8).all fun k' =>
       imp (decide (tr16 v * Dg k = tr16 v' * Dg k')) (decide (v = v' ∧ k = k'))) = true :=
   uniq_of_codes (A := fun v k => tr16 v * Dg k) (by decide +kernel)
 
-private theorem sh1_L_chk_6 : ((List.finRange 16).all (fun v => decide (tr1 v ∈ Sh1L)) &&
+public theorem sh1_L_chk_6 : ((List.finRange 16).all (fun v => decide (tr1 v ∈ Sh1L)) &&
     (List.finRange 8).all (fun k => decide (tau1 k ∈ Sh1L)) &&
     Sh1L.all (fun p => (List.finRange 16).any fun v => (List.finRange 8).any fun k =>
       decide (p = tr1 v * tau1 k))) = true := by
   have e1 : ∀ v, tr1 v = ((tr1L.map PkCV.cOf).map PkCV.ev).getD v.val 1 := fun v => by
-    rw [PkCV.map_cOf_ev]
+    rw [PkCV.Gs03.map_ev_cOf]
     rfl
   have e2 : ∀ k, tau1 k = ((tau1L.map PkCV.cOf).map PkCV.ev).getD k.val 1 := fun k => by
-    rw [PkCV.map_cOf_ev]
+    rw [PkCV.Gs03.map_ev_cOf]
     rfl
   have hP := CFSG.Certificates.Kernel.L5Seal.sh1L_perm
   simp only [CFSG.Certificates.Kernel.L5Seal.all_perm hP, hP.mem_iff]
   simp only [e1, e2, List.all_map, Function.comp_def]
   decide +kernel
 
-private theorem tr1_xor_chk_7 : (List.finRange 16).all (fun u => (List.finRange 16).all fun v =>
+public theorem tr1_xor_chk_7 : (List.finRange 16).all (fun u => (List.finRange 16).all fun v =>
     decide (tr1 (xor16 u v) = tr1 u * tr1 v)) = true := by
   decide +kernel
 
-private theorem tau1_zero_8 : tau1 0 = 1 := by
+public theorem tau1_zero_8 : tau1 0 = 1 := by
   decide +kernel
 
-private theorem sh1_conj_chk_9 : (List.finRange 8).all (fun j => (List.finRange 16).all fun w =>
+public theorem sh1_conj_chk_9 : (List.finRange 8).all (fun j => (List.finRange 16).all fun w =>
     decide (tau1 j * tr1 w = tr1 (Dg j w) * tau1 j)) = true := by
   decide +kernel
 
-private theorem sh1_mul_chk_10 : (List.finRange 8).all (fun j => (List.finRange 8).all fun k =>
+public theorem sh1_mul_chk_10 : (List.finRange 8).all (fun j => (List.finRange 8).all fun k =>
     decide (tau1 j * tau1 k = tr1 (cc1 j k) * tau1 (mulIdx j k))) = true := by
   decide +kernel
 
-private theorem sh1_uniq_chk_11 : (List.finRange 16).all (fun v => (List.finRange 8).all fun k =>
+public theorem sh1_uniq_chk_11 : (List.finRange 16).all (fun v => (List.finRange 8).all fun k =>
     (List.finRange 16).all fun v' => (List.finRange 8).all fun k' =>
       imp (decide (tr1 v * tau1 k = tr1 v' * tau1 k')) (decide (v = v' ∧ k = k'))) = true :=
   uniq_of_codes (A := fun v k => tr1 v * tau1 k) (by decide +kernel)
 
-private theorem sh1_yHat1_chk_12 : (List.finRange 16).any (fun v => decide (yHat1 = tr1 v * tau1 1)) = true := by
+public theorem sh1_yHat1_chk_12 : (List.finRange 16).any (fun v => decide (yHat1 = tr1 v * tau1 1)) = true := by
   decide +kernel
 
-private theorem yHat1_sq_13 : yHat1 * yHat1 = 1 := by
+public theorem yHat1_sq_13 : yHat1 * yHat1 = 1 := by
   decide +kernel
 
-private theorem yHat_sq_14 : yHat * yHat = 1 := by
+public theorem yHat_sq_14 : yHat * yHat = 1 := by
   decide +kernel
 
 end CertificateChecks.Batch5063

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14411e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14411d
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -29,14 +32,14 @@ theorem e_pi_comm_F4 {a x : G} (ha : a ∈ V₂) (hx : x ∈ l32nH T V) :
   have haU := C.V2U_F4 ha
   have hc : a * x * a⁻¹ * x⁻¹ = (x * a * x⁻¹ * a⁻¹)⁻¹ := by group
   have hcU : x * a * x⁻¹ * a⁻¹ ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem (HN hx) haU) (Subgroup.inv_mem _ haU)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' (HN hx) haU) (Subgroup.inv_mem _ haU)
   rw [hc, L128A.HatU.π_inv D hcU, ← L128A.HatU.rho_sub_π D (HN hx) haU, neg_sub, sub_eq_add_neg,
-    neg_eq_self_zmod2, map_add, matOf_mulVec, add_comm]
+    neg_eq_self', map_add, matOf_mulVec, add_comm]
 
 theorem comm_mem_U_F4 {a x : G} (ha : a ∈ V₂) (hx : x ∈ l32nH T V) :
     a * x * a⁻¹ * x⁻¹ ∈ fsuU T V := by
   rw [show a * x * a⁻¹ * x⁻¹ = a * (x * a⁻¹ * x⁻¹) by group]
-  exact Subgroup.mul_mem _ (C.V2U_F4 ha) (L128A.HatU.conj_mem (HN hx) (Subgroup.inv_mem _ (C.V2U_F4 ha)))
+  exact Subgroup.mul_mem _ (C.V2U_F4 ha) (conj_mem_of_mem_normalizer' (HN hx) (Subgroup.inv_mem _ (C.V2U_F4 ha)))
 
 theorem V2E_F4 : V₂ ≤ l32nE T V V₂ g := by
   obtain ⟨_, S⟩ := C.set14_F4
@@ -116,13 +119,13 @@ theorem V1_le_commutator_F4 {k : ℕ} (hk : k = 1 ∨ k = 2) : fsuV1 T V ≤ ⁅
   obtain ⟨u, hu, hue⟩ := D.π_surj (e.symm (vec8 v))
   set r := x' * u * x'⁻¹ * u⁻¹ with hr
   have hrU : r ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem hx'N hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' hx'N hu) (Subgroup.inv_mem _ hu)
   have hrX : r ∈ xk D e k := by
     rw [hr, show x' * u * x'⁻¹ * u⁻¹ = x' * (u * x'⁻¹ * u⁻¹) by group]
     exact Subgroup.mul_mem _ hx' ((Subgroup.mem_normalizer_iff.mp
       (C.U_le_normalizer_xk_F4 k hu) _).mp (Subgroup.inv_mem _ hx'))
   have hB : D.B (D.π r) (D.π s) = 1 := by
-    rw [C.form, hes, hr, ← L128A.HatU.rho_sub_π D hx'N hu, sub_eq_add_neg, neg_eq_self_zmod2,
+    rw [C.form, hes, hr, ← L128A.HatU.rho_sub_π D hx'N hu, sub_eq_add_neg, neg_eq_self',
       map_add, ← matOf_mulVec, hue, LinearEquiv.apply_symm_apply]
     exact hv
 
@@ -188,7 +191,7 @@ theorem commutator_le_E_F4 {k : ℕ} (hk : k = 1 ∨ k = 2) : ⁅V₂, xk D e k�
     have key : ∀ w ∈ (D.hat (l32nE T V V₂ g)).map e.toLinearMap,
         e.symm w ∈ D.hat (l32nE T V V₂ g) := by
       rintro _ ⟨x, hx, rfl⟩
-      rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
       exact hx
     exact sup_le ((Submodule.span_singleton_le_iff_mem _ _).mpr (key _ hw.1))
       ((Submodule.span_singleton_le_iff_mem _ _).mpr (key _ hw.2))

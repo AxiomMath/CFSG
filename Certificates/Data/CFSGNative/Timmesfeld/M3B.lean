@@ -1935,3 +1935,11 @@ end
   fibreFull B (fT k) (fLam k) gd ((fRootV k).map (repD k))
 
 end Timmesfeld.M3B
+
+namespace CFSG.KC.M3BIrr
+open Timmesfeld.M3B
+
+public theorem mget_mofFn (f : Fin 12 → Fin 12 → F3) (i j : Fin 12) : mget (mofFn f) i j = f i j := by
+  simp [mget, vget, mofFn, vofFn]
+
+end CFSG.KC.M3BIrr

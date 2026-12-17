@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.OddG2Plane
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -32,7 +33,7 @@ theorem planeCentralizes_inner_G2
     (Subgroup.equivMapOfInjective E' MulAut.conj hinj).trans (MulEquiv.subgroupCongr hE'map)
   have : Fact p.Prime := ⟨hp⟩
   have hE'el : IsElementaryAbelian p E' :=
-    isElementaryAbelian_of_mulEquiv' eEE'.symm hplane.elementary
+    IsElementaryAbelian.of_mulEquiv eEE'.symm hplane.elementary
   have hE'card : Nat.card E' = p ^ 2 := by
     rw [Nat.card_congr eEE'.toEquiv]
     exact hplane.card

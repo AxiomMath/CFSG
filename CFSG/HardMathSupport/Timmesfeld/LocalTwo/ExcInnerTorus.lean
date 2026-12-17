@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
 public import CFSG.RankThree.PartOne.K128.G2Syl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,21 +15,9 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.TauCetiBridge CFSG.Timmesfeld.ExceptionalOrders CFSG.RankThree.PartOne.K133H
 
-theorem orderOf_eq_one_of_dvd_sub_one {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q - 1) :
-    orderOf ((q : ℕ) : ZMod p) = 1 := by
-  rw [orderOf_eq_one_iff]
-  have := (ZMod.natCast_eq_zero_iff (q - 1) p).2 h
-  rw [Nat.cast_sub hq, Nat.cast_one, sub_eq_zero] at this
-  exact this
-
-theorem dvd_sub_one_of_orderOf_eq_one {p q : ℕ} (hq : 1 ≤ q) (h : orderOf ((q : ℕ) : ZMod p) = 1) :
-    p ∣ q - 1 := by
-  have := (dvd_pow_sub_one_iff_orderOf (d := 1) hq h).2 dvd_rfl
-  simpa using this
-
 theorem factorization_eq_of_mul_eq {p N g M : ℕ} (hN : N ≠ 0) (hg0 : g ≠ 0)
     (hg : ¬ p ∣ g) (h : N * g = M) : N.factorization p = M.factorization p := by
-  rw [← h, Nat.factorization_mul hN hg0, Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul hN hg0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hg, add_zero]
 
 theorem not_dvd_of_dvd_sub_one {p q : ℕ} (hp : p.Prime) (hq : 2 ≤ q) (hd : p ∣ q - 1) :
@@ -110,7 +100,7 @@ theorem exists_conj_into_torus_G2 [Finite K] {p : ℕ} (hp : p.Prime) (hp5 : 5 �
   have hQ : 2 ≤ Nat.card K := Finite.one_lt_card
   have hpK : ¬ p ∣ Nat.card K := not_dvd_of_dvd_sub_one hp hQ hpq
   have hdQ : p ∣ Nat.card K ^ 2 - 1 := by
-    rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ (by omega)]
+    rw [sq_sub_one _ (by omega)]
     exact Dvd.dvd.mul_right hpq _
   have hnQ1 : ¬ p ∣ Nat.card K + 1 := by
     intro h
@@ -119,13 +109,13 @@ theorem exists_conj_into_torus_G2 [Finite K] {p : ℕ} (hp : p.Prime) (hp5 : 5 �
     have := Nat.le_of_dvd (by norm_num) h1
     omega
   have hvp : (Nat.card K ^ 2 - 1).factorization p = (Nat.card K - 1).factorization p := by
-    rw [CFSG.RankThree.PartOne.K128.sq_sub_one_eq _ (by omega),
-      Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [sq_sub_one _ (by omega),
+      Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnQ1, add_zero]
   refine exists_conj_into_torus_of_factorization hp ?_ hAC hpow
   rw [card_adjointGroup_G2, card_torusGroup_G2,
     CFSG.RankThree.PartOne.K128.factorization_ordG2 hp hp5 hQ hpK hdQ, hvp,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 theorem factorization_card_adjointGroup_E_of_dvd_sub_one {τ : Tag}
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -152,7 +142,7 @@ theorem factorization_card_torusGroup_E6 [Finite K] {p : ℕ} (hp3 : 3 < p) :
   have hg : ¬ p ∣ (Nat.card K - 1).gcd 3 := fun hd =>
     absurd (Nat.le_of_dvd (by norm_num) (hd.trans (Nat.gcd_dvd_right _ _))) (by omega)
   rw [factorization_eq_of_mul_eq Nat.card_pos.ne' (Nat.gcd_pos_of_pos_right _ (by norm_num)).ne'
-    hg h, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    hg h, Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 theorem factorization_card_torusGroup_E7 [Finite K] {p : ℕ} (hp3 : 3 < p) :
     (Nat.card (torusGroup .E7 K)).factorization p = 7 * (Nat.card K - 1).factorization p := by
@@ -160,11 +150,11 @@ theorem factorization_card_torusGroup_E7 [Finite K] {p : ℕ} (hp3 : 3 < p) :
   have hg : ¬ p ∣ (Nat.card K - 1).gcd 2 := fun hd =>
     absurd (Nat.le_of_dvd (by norm_num) (hd.trans (Nat.gcd_dvd_right _ _))) (by omega)
   rw [factorization_eq_of_mul_eq Nat.card_pos.ne' (Nat.gcd_pos_of_pos_right _ (by norm_num)).ne'
-    hg h, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    hg h, Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 theorem factorization_card_torusGroup_E8 [Finite K] {p : ℕ} :
     (Nat.card (torusGroup .E8 K)).factorization p = 8 * (Nat.card K - 1).factorization p := by
-  rw [card_torusGroup_E8, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+  rw [card_torusGroup_E8, Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 theorem exists_conj_into_torus_E6 [Finite K] {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
     (hpq : p ∣ Nat.card K - 1) {A : Subgroup (ModGL .E6 K)} (hAC : A ≤ adjointGroup .E6 K)

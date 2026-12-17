@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcG2Hq
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.ExcRankCarrier
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,15 +60,15 @@ theorem le_twoLocalRank_of_SL2 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {L : Typ
   have ht1 : t ≠ 1 := fun h => hneg (hφ (by rw [← ht, h, map_one]))
   have hJU : J ≤ Subgroup.normalizer (Subgroup.zpowers t : Set F) := by
     rintro _ ⟨A, rfl⟩
-    refine CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.mem_normalizer_of_forall_comm
+    refine modelB_mem_normalizer_of_comm
       fun k hk => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     have hc : φ A * t = t * φ A := by
       rw [ht, ← map_mul, ← map_mul, mul_neg_one, neg_one_mul]
     exact (Commute.zpow_right hc n).eq
   refine CFSG.LocalAnalysis.GLTheoremA.S267.HqRank.le_twoLocalRank_of_section hq
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.isPGroup_two_zpowers_of_sq ht2)
-    (CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.zpowers_ne_bot_of_ne_one ht1) hJU
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2)
+    (zpowers_ne_bot_of_ne_one ht1) hJU
     (fun X' _ _ φ' hφ' => ?_) ψ hψ
   exact CFSG.LocalAnalysis.GLTheoremA.S267.HqRank.le_pRank_of_surj_SL2 hq hq2
     (by rw [← Nat.card_eq_fintype_card]; exact hL) hm hrm hr (eJ.symm.toMonoidHom.comp φ')
@@ -79,7 +82,7 @@ theorem le_twoLocalRank_of_SL2_cat (d : TauCeti.ValidLieTypeIndex) {q f : ℕ} (
     (ψ : X →* (TauCeti.CFSGIndex.lie d).Group) (hψ : Function.Surjective ψ) :
     r ≤ GLATwoLocalRank q X := by
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField d) :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.ExcRank.finite_fixedField d
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField d) = q ^ f := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField, hfo]
   exact le_twoLocalRank_of_SL2 hq hq2 hf hcard hrf hr φ hφ ψ hψ

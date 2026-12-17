@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc15F3Model
 public import CFSG.Quasithin.EmptyFaithful.SBc15F3Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -12,9 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace SBc15
 
 namespace L3
-
-theorem odd_dvd_two_pow {n k : ℕ} (hn : Odd n) (h : n ∣ 2 ^ k) : n = 1 :=
-  Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hn)).symm h
 
 theorem isSylowTwoOf_R0 : IsSylowTwoOf R0 ⊤ := by
   refine ⟨le_top, IsPGroup.of_card (n := 3) (by rw [cards_std.1]; norm_num), ?_⟩
@@ -132,14 +133,6 @@ theorem localData_b : LocalData R0 A4b V4b where
       hy1).1 hw
   weak := weakb_L
 
-theorem map_symm_map {G H : Type*} [Group G] [Group H] (e : G ≃* H) (K : Subgroup G) :
-    (K.map e.toMonoidHom).map e.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem local_good_SL32 : ∀ R Y : Subgroup SL32, IsSylowTwoOf R ⊤ →
     R ≤ Subgroup.normalizer (Y : Set SL32) → oTwoUpper Y = Y → Y ≠ ⊥ → ¬ 7 ∣ Nat.card Y →
       ∃ V : Subgroup SL32, LocalData R Y V := by
@@ -158,7 +151,7 @@ theorem local_good_SL32 : ∀ R Y : Subgroup SL32, IsSylowTwoOf R ⊤ →
       simp [e, mul_assoc]
   have hN' : R0 ≤ Subgroup.normalizer ((Y.map e.toMonoidHom : Subgroup SL32) : Set SL32) := by
     rw [← hRmap]
-    exact map_le_normalizer_map _ hRY
+    exact transfer_normalizer _ hRY
   have hO' : oTwoUpper (Y.map e.toMonoidHom) = Y.map e.toMonoidHom := by
     rw [oTwoUpper_map, hO]
   have hY0' : Y.map e.toMonoidHom ≠ ⊥ := fun h =>
@@ -166,15 +159,15 @@ theorem local_good_SL32 : ∀ R Y : Subgroup SL32, IsSylowTwoOf R ⊤ →
   have h7' : ¬ 7 ∣ Nat.card (Y.map e.toMonoidHom) := by
     rwa [Subgroup.card_map_of_injective e.injective]
   have hR : R = R0.map e.symm.toMonoidHom := by
-    rw [← hRmap, map_symm_map]
+    rw [← hRmap, map_symm_map_mulEquiv]
   rcases classify hN' hO' hY0' h7' with h | h
   · refine ⟨V4a.map e.symm.toMonoidHom, ?_⟩
     have := localData_a.map e.symm
-    rw [← h, map_symm_map, ← hR] at this
+    rw [← h, map_symm_map_mulEquiv, ← hR] at this
     exact this
   · refine ⟨V4b.map e.symm.toMonoidHom, ?_⟩
     have := localData_b.map e.symm
-    rw [← h, map_symm_map, ← hR] at this
+    rw [← h, map_symm_map_mulEquiv, ← hR] at this
     exact this
 
 end L3

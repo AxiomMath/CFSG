@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.RankThree.PartTwo.Sec14.Item14J2
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -152,7 +154,7 @@ theorem a6_exists_inverts (S : Sylow 3 (alternatingGroup (Fin 6))) :
       _ = 9 := by norm_num
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 6)) S₀ S
   refine ⟨g * a6kA * g⁻¹, fun x hx => ?_⟩
-  rw [← hg, Sec14.coe_sylow_smul_eq_map, hS₀] at hx
+  rw [← hg, coe_sylow_smul_eq_map, hS₀] at hx
   obtain ⟨y, hy, rfl⟩ := hx
   have hky := a6E_inv hy
   change g * a6kA * g⁻¹ * (g * y * g⁻¹) * (g * a6kA * g⁻¹)⁻¹ = (g * y * g⁻¹)⁻¹
@@ -198,7 +200,7 @@ theorem j2_exists_inverts_mod_center (h415 : Sec4.Item4_15) {X : Type} [Group X]
   obtain ⟨τ, hτ⟩ := a6_exists_inverts S
   obtain ⟨t', ht'⟩ := QuotientGroup.mk'_surjective N (φ.symm τ)
   refine ⟨(t' : X), ?_, fun x hx => ?_⟩
-  · rw [← hZz, KFacts.KS14.centralizer_zpowers_eq]
+  · rw [← hZz, centralizer_zpowers']
     exact t'.2
   · set x' : C := ⟨x, hPz hx⟩ with hx'
     have hx'P : x' ∈ (P : Subgroup X).subgroupOf C := hx

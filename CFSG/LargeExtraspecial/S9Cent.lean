@@ -3,6 +3,10 @@ module
 public import CFSG.LargeExtraspecial.S9Basic
 public import CFSG.LargeExtraspecial.S9Mod
 public import CFSG.LargeExtraspecial.S45QMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -161,7 +165,7 @@ theorem commute_Nbar_of_comm_mem (hNo : NoA2 S g) {y : S.O} (hyt : y * t = t * y
     (beta_aV_bV H C ht ht1 hVQ hh hb) hD
   have htK : t ∈ centralizer ({y} : Set S.O) := mem_centralizer_singleton_iff.mpr hyt.symm
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
-  have hsub : ∀ (x : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (n : Nbar S g t),
+  have hsub : ∀ (x : LinearMap.isometryGroup (beta H C ht ht1 hVQ)) (n : Nbar S g t),
       nqRep S g t hSp.eq_sp x (nqMk n) - nqMk n ∈
         S8.nqImage S g t (centralizer ({y} : Set S.O)) := by
     intro x n
@@ -170,7 +174,7 @@ theorem commute_Nbar_of_comm_mem (hNo : NoA2 S g) {y : S.O} (hyt : y * t = t * y
       exact x.2
     rw [← range_resV H.conj_mem t] at hxR
     obtain ⟨r, hr⟩ := hxR
-    rw [nqRep_apply hSp.eq_sp hr.symm n, vec_sub, ← nqMk_mul]
+    rw [nqRep_apply hSp.eq_sp hr.symm n, e_sub, ← nqMk_mul]
     refine (S8.mem_nqImage_mk htK _).mpr (mem_centralizer_singleton_iff.mpr ?_)
     rw [coe_mul, coe_nConj]
     have hrt := commute_of_mem_Rbar H.conj_mem r.2
@@ -269,7 +273,7 @@ theorem exists_commute_not_mem_Nbar (h4 : 4 ≤ finrank (ZMod 2) (Vt S g t)) {y 
   have hcomm : ∀ l ∈ S.Lbar g, l ∉ Nbar S g t → y * l * y⁻¹ = t * l := by
     intro l hl hlN
     have hlR := Lbar_le_Rbar ht hl
-    rcases S8.eq_one_or_eq_of_mem_zpowers htt (hyR l hlR) with h1 | h1
+    rcases mem_zpowers_involution htt (hyR l hlR) with h1 | h1
     · exfalso
       apply hcon l hlR hlN
       calc y * l = (y * l * y⁻¹ * l⁻¹) * l * y := by group
@@ -279,7 +283,7 @@ theorem exists_commute_not_mem_Nbar (h4 : 4 ≤ finrank (ZMod 2) (Vt S g t)) {y 
   apply hcon (l₁ * l₂) (Lbar_le_Rbar ht (mul_mem hl₁ hl₂)) hl₁₂N
   have h1 := hcomm l₁ hl₁ hl₁N
   have h2 := hcomm l₂ hl₂ hl₂N
-  have hl₁t : l₁ * t = t * l₁ := Lbar_comm S H.conj_mem hl₁ ht
+  have hl₁t : l₁ * t = t * l₁ := Setting.Lbar_comm S H.conj_mem hl₁ ht
   calc y * (l₁ * l₂) = (y * l₁ * y⁻¹) * (y * l₂ * y⁻¹) * y := by group
     _ = t * l₁ * (t * l₂) * y := by rw [h1, h2]
     _ = l₁ * (t * t) * l₂ * y := by rw [← hl₁t]; group
@@ -351,7 +355,7 @@ theorem exists_Abar_comm_mem_of_fix {τ : S.O}
   have hN0 := Nbar_eq_N0bar_of_spCase hCE H hNo C ht ht1 hVQ hSp
   obtain ⟨α, hα, β, hβ, hσ⟩ := exists_mul_of_pair H ht h1.1 hh hgen hN0 hσN
   simp only [OneMemClass.coe_one, one_mul] at hα
-  have hαt : α * t = t * α := Lbar_comm S H.conj_mem hα.1 ht
+  have hαt : α * t = t * α := Setting.Lbar_comm S H.conj_mem hα.1 ht
   have hαit : α⁻¹ * t = t * α⁻¹ := by
     calc α⁻¹ * t = α⁻¹ * (t * α) * α⁻¹ := by group
       _ = α⁻¹ * (α * t) * α⁻¹ := by rw [hαt]
@@ -360,15 +364,15 @@ theorem exists_Abar_comm_mem_of_fix {τ : S.O}
   have hyt : α⁻¹ * τ * t = t * (α⁻¹ * τ) := by
     rw [mul_assoc, hτt, ← mul_assoc, hαit, mul_assoc]
   have hle : S.Lbar g ⊔ S.Lbar ((h : G) * g) ≤ commZ S.O (α⁻¹ * τ) t := by
-    refine sup_le (fun l hl => ⟨Lbar_comm S H.conj_mem hl ht, ?_⟩) (fun l' hl' => ⟨?_, ?_⟩)
+    refine sup_le (fun l hl => ⟨Setting.Lbar_comm S H.conj_mem hl ht, ?_⟩) (fun l' hl' => ⟨?_, ?_⟩)
     · have hcl := hc l hl
-      have hαl : α * l = l * α := Lbar_comm S H.conj_mem hα.1 hl
+      have hαl : α * l = l * α := Setting.Lbar_comm S H.conj_mem hα.1 hl
       have e : (α⁻¹ * τ) * l * (α⁻¹ * τ)⁻¹ * l⁻¹ =
           α⁻¹ * (τ * l * τ⁻¹ * l⁻¹) * (l * α * l⁻¹) := by group
       rw [e, ← commute_of_mem_zpowers hcl hαit, show l * α * l⁻¹ = α by
         rw [← hαl, mul_inv_cancel_right]]
       simpa using hcl
-    · exact Lbar_comm S (H.mul h).conj_mem hl' (mem_Lbar_of_pair H ht hh)
+    · exact Setting.Lbar_comm S (H.mul h).conj_mem hl' (mem_Lbar_of_pair H ht hh)
     · have hl'' : l' ∈ (S.Lbar g).map (MulAut.conj (S.ρ h)).toMonoidHom := by
         rw [← Lbar_mul S h g]
         exact hl'
@@ -383,7 +387,7 @@ theorem exists_Abar_comm_mem_of_fix {τ : S.O}
       have hαc := (commute_of_mem_zpowers hcl hαt).symm
       have hβc := (commute_of_mem_zpowers hcl hβt).symm
       have hβl : β * (S.ρ h * l * (S.ρ h)⁻¹) = S.ρ h * l * (S.ρ h)⁻¹ * β := by
-        have := Lbar_comm S (H.mul h).conj_mem hβ.1 (conj_mem_Lbar_mul S h hl)
+        have := Setting.Lbar_comm S (H.mul h).conj_mem hβ.1 (conj_mem_Lbar_mul S h hl)
         exact this
       set c := τ * l * τ⁻¹ * l⁻¹ with hcdef
       have e : (α⁻¹ * τ) * (S.ρ h * l * (S.ρ h)⁻¹) * (α⁻¹ * τ)⁻¹ *
@@ -415,7 +419,7 @@ theorem commute_Lbar_of_fix (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t)) {τ : S.O}
   have hyc := commute_Rbar_of_comm_mem hCE H hNo C ht ht1 hVQ hSp hh hb h6 hyt hyR
   intro l hl
   have h2 := hyc l (Lbar_le_Rbar ht hl)
-  have hαl : α * l = l * α := Lbar_comm S H.conj_mem hα.1 hl
+  have hαl : α * l = l * α := Setting.Lbar_comm S H.conj_mem hα.1 hl
   calc τ * l = α * (α⁻¹ * τ * l) := by group
     _ = α * (l * (α⁻¹ * τ)) := by rw [h2]
     _ = (α * l) * α⁻¹ * τ := by group

@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8CuCoord
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8CuWord
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,9 +20,6 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (ρ : Representation (
 abbrev fixU : Submodule (ZMod 2) V := fixSub ρ Ugrp
 
 theorem mem_fixU {x : V} : x ∈ fixU ρ ↔ ∀ u ∈ Ugrp, ρ u x = x := Iff.rfl
-
-theorem add_self_zmod2 (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem act_eq_of_words {l₁ l₂ : List (Bool × Fin 3)}
     (h : IsUpU (toMat (rootBM (l₂.reverse ++ l₁)))) {x : V} (hx : x ∈ fixU ρ) :
@@ -120,7 +118,7 @@ theorem sum_words_eq_zero {x : V} (hx : x ∈ fixU ρ) {M : List (List (Bool × 
   · intro i hi
     obtain ⟨h1, h2, h3, h4⟩ := h i (Finset.mem_range.mp hi)
     rw [act_eq_of_words ρ h4 hx]
-    exact add_self_zmod2 _
+    exact f2_add_self _
   · intro i hi _
     exact (h i (Finset.mem_range.mp hi)).2.2.1
   · intro i hi
@@ -134,7 +132,7 @@ theorem evT_eq_of_pairing {l₁ l₂ : List (Fin 3)} {σ : List ℕ}
   have h0 := sum_words_eq_zero ρ hx h
   rw [List.map_append, List.sum_append] at h0
   rw [evT_eq_sum, evT_eq_sum]
-  exact add_right_cancel (h0.trans (add_self_zmod2 _).symm)
+  exact add_right_cancel (h0.trans (f2_add_self _).symm)
 
 theorem pair_idem : ∀ s : Fin 3,
     PairingOK (tWords [s, s] ++ tWords [s]) [1, 0, 5, 4, 3, 2] := by

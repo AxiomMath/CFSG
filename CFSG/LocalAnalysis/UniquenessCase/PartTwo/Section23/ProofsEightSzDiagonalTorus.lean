@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightTheta
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySevenBFour
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -189,15 +192,15 @@ private theorem commutator_mem_solvableRadical_of_mem_calC {D : Data G} {K K' : 
     rw [← commutatorElement_inv x l] at h1
     simpa using (pCoreOf 2 D.M).inv_mem h1
   have hP2 : IsPGroup 2 ↥(K ⊓ pCoreOf 2 D.M) :=
-    (uc22p21c_isPGroup_pCoreOf D.M).to_le
+    (Quasithin.H13.I1277.pcore_isPGroup D.M).to_le
       (inf_le_right : K ⊓ pCoreOf 2 D.M ≤ pCoreOf 2 D.M)
   have hPnorm : ∀ k ∈ K, ∀ z ∈ K ⊓ pCoreOf 2 D.M,
       k * z * k⁻¹ ∈ K ⊓ pCoreOf 2 D.M := by
     intro k hk z hz
     exact ⟨K.mul_mem (K.mul_mem hk hz.1) (K.inv_mem hk),
-      uc22p21c_conj_mem_pCoreOf_self (K := D.M) (hK.1.le hk) hz.2⟩
+      Quasithin.H13.kzPCoreOfConj_kz3 (N := D.M) (hK.1.le hk) hz.2⟩
   exact (Subgroup.map_mono (CFSG.pCore_le_solvableRadical 2 ↥K))
-    (uc22p21c_le_pCoreOf inf_le_left hP2 hPnorm ⟨hcommK, hcommP⟩)
+    (uc22main1_le_pCoreOf inf_le_left hP2 hPnorm ⟨hcommK, hcommP⟩)
 
 private theorem inducedQuotInfAut_eq_one_of_mem_calC {D : Data G} {K K' : Subgroup G}
     (hK : K ∈ calC D.M) (hK' : K' ∈ calC D.M) (hne : K ≠ K') {x : G} (hx : x ∈ K')
@@ -227,15 +230,6 @@ private theorem inducedQuotInfAut_eq_one_of_mem_calC {D : Data G} {K K' : Subgro
     exact hz
   rw [MonoidHom.mem_ker, map_mul, map_inv] at hmem
   exact mul_inv_eq_one.mp hmem
-
-omit [Finite G] in
-private theorem inducedQuotInfAut_eq_conj_piBarInf {K : Subgroup G} {t : G}
-    (htK : t ∈ K) (htN : t ∈ Subgroup.normalizer (K : Set G)) :
-    inducedQuotInfAut K t htN = MulAut.conj (piBarInf K ⟨t, htK⟩) := by
-  ext y
-  obtain ⟨l, rfl⟩ := piBarInf_surjective K y
-  rw [inducedQuotInfAut_piBarInf, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 2
 
 private theorem exists_sylowImage_normalizer_of_conj {D : Data G} {K : Subgroup G} {h : G}
     (hK : K ∈ calC D.M) (hhT : h ∈ Subgroup.normalizer (D.T : Set G))
@@ -308,9 +302,9 @@ private theorem conj_injective_of_isSz {K : Subgroup G} {a : ℕ}
     (hq : CFSG.Open.IsQuasisimple (Bar2 K)) (_hSz : IsSz (Bar2 K) a) :
     Function.Injective (MulAut.conj : xbar K →* MulAut (xbar K)) := by
   have hZbar : Subgroup.center (xbar K) = ⊥ := by
-    obtain ⟨e⟩ := uc22p21k_quotCenter_equiv (center_barInf_eq_bot hq)
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
-  exact P22y.conj_injective_of_center_eq_bot hZbar
+    obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_barInf_eq_bot hq)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
+  exact conj_inj_of_center_bot hZbar
 
 private theorem exists_mem_conjClosure_normalizer_of_isSz {D : Data G}
     (hBor : KSzBorel) (hAut : KSzTwoAut) {K : Subgroup G} (hK : K ∈ calC D.M) {a : ℕ}
@@ -444,9 +438,9 @@ private theorem piBarInf_conj_ne_one_of_eq_one {D : Data G} {K K' : Subgroup G} 
       exact hd
     rw [piBarInf_ker hq, solvableRadical_eq_pCore_of_center_bar2_eq_bot hq hcbar] at hker
     exact ⟨_, hker, rfl⟩
-  have hkM : (k : G) ∈ pCoreOf 2 D.M := (uc22p21c_pCoreOf_le_of_subnormal hK.1) hkO
+  have hkM : (k : G) ∈ pCoreOf 2 D.M := (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hK.1) hkO
   have hk₂M : t * (k' : G) * t⁻¹ ∈ pCoreOf 2 D.M :=
-    (uc22p21c_pCoreOf_le_of_subnormal hK.1) hk₂O
+    (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hK.1) hk₂O
   have hk'M : (k' : G) ∈ pCoreOf 2 D.M := by
     have hconj := pCoreOf_conj_mem (M := D.M) (n := t * (k' : G) * t⁻¹) (g := t⁻¹)
       (D.M.inv_mem htM) hk₂M

@@ -6,6 +6,8 @@ public import Certificates.Kernel.EvenSporSuz.SylowGlue25002
 public import Certificates.Kernel.EvenSporSuz.CoverGlue
 public import Certificates.Kernel.EvenSporSuz.Outer25040F
 public import CFSG.Certificates.Kernel.EvenSporSuz.F2Sound
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -111,29 +113,10 @@ theorem eq_commutator {N U V : ℕ} (hN : Canon3 N) (hU : Canon3 U) (hV : Canon3
         rw [← Matrix.mul_assoc (pkMat3 N), h1, ← h2]
     _ = vm ⁅a, b⁆ := by rw [Matrix.mul_assoc, hinv, Matrix.mul_one]
 
-theorem mem_normalizer_of_conj {G : Type} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hH : H.map (MulAut.conj g).toMonoidHom = H := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      exact h x hx
-    · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← hH] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-  have : x = y := by
-    have h' := congrArg (fun z => g⁻¹ * z * g) hyx
-    simpa [mul_assoc] using h'.symm
-  rw [this]
-  exact hy
-
 theorem normalizer_closure {T : Set GL12} {s : GL12}
     (h : ∀ y ∈ T, s * y * s⁻¹ ∈ Subgroup.closure T) :
     s ∈ Subgroup.normalizer (Subgroup.closure T : Set GL12) := by
-  refine mem_normalizer_of_conj fun x hx => ?_
+  refine CFSG.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   induction hx using Subgroup.closure_induction with
   | mem y hy => exact h y hy
   | one => simp
@@ -442,7 +425,7 @@ theorem ab_mem {k : ℕ} (hk : k < 5) {u : GL12} (hu : vm u = pkMat3 (ab.getD k 
     simp only [abL, List.length_cons, List.length_nil]
     omega
   have h2 : abL.getD k 0 = lanesMt (abGS.mats.getD k oneM) := by
-    rw [getD_indep hlen 0 one3, abL_eq, lanes_getD]
+    rw [CFSG.getD_irrel hlen 0 one3, abL_eq, lanes_getD]
   have hv : vm (abGS.letterU abv (2 * k)) = ofMt (abGS.mats.getD k oneM) := by
     have e : 2 * k / 2 = k := by omega
     have h := GenSys.val_letterU abGS abv (2 * k)

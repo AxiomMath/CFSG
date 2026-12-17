@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSCH01
 public import CFSG.RankThree.Classical.CentralPairing
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +38,7 @@ theorem factorization_sup_zpowers_ge {p : ℕ} [Fact p.Prime] [Finite J] (T : Su
     rw [this, QuotientGroup.mk_one]
   have hord : orderOf x = p := orderOf_eq_prime hxp hx1
   have hdvd : p ∣ Nat.card (Q₀ ⧸ T.subgroupOf Q₀) := hord ▸ orderOf_dvd_natCard x
-  rw [hcard, hN, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+  rw [hcard, hN, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
   have h1 : 1 ≤ (Nat.card (Q₀ ⧸ T.subgroupOf Q₀)).factorization p :=
     (Fact.out : p.Prime).factorization_pos_of_dvd Nat.card_pos.ne' hdvd
   omega
@@ -51,7 +52,7 @@ theorem eq_one_of_central_inv {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (π : E �
     exact inv_mul_cancel z
   obtain ⟨n, hn⟩ := (IsPGroup.iff_orderOf.1 hCp) ⟨z, hz⟩
   rw [Subgroup.orderOf_mk] at hn
-  refine CFSG.SectionRank.OddCover.eq_one_of_sq_eq_one_of_odd hsq ?_
+  refine eq_one_of_sq_eq_one_of_odd hsq ?_
   rw [hn]
   exact (((Fact.out : p.Prime).odd_of_ne_two hp2).pow)
 

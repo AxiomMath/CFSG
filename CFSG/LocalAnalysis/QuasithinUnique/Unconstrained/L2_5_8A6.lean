@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsModel4
 public import CFSG.Sporadic.Schreier.Enumeration
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -47,7 +48,7 @@ theorem code_pow_X0 (x : X0) (n : ℕ) :
 
 theorem card_Dsub : Nat.card Dsub = 8 := by
   have h := card_eq_length (fun x : X0 => x ∈ Dsub) (fun x => code (x : P10))
-    (fun x y hxy => code_inj_X0 hxy) Core.dLit d_nodup (fun c => by
+    (fun x y hxy => code_inj_X0 hxy) Core.dLit Out21.A6.dLit_nodup (fun c => by
       constructor
       · intro hc
         obtain ⟨y, hy, rfl⟩ := exists_Dsub_of_code hc
@@ -310,7 +311,7 @@ theorem mem_normalizer_iff_normsB {Q : Subgroup X0} {L : List (List ℕ)}
     rw [conj_toAut]
     exact (Subgroup.mem_normalizer_iff.mp hg p).mp hp
   · intro h'
-    refine mem_normalizer_of_conj_le fun f hf => ?_
+    refine mem_normalizer_of_forall_conj_mem fun f hf => ?_
     have h2 := h' f hf
     rwa [conj_toAut] at h2
 
@@ -547,7 +548,7 @@ theorem a6_facts (X : Type) [Group X] [Finite X]
   obtain ⟨-, ψ, -, -⟩ := exists_pslEquiv
   let φ : X ≃* X0 := e.trans ψ.symm
   refine ⟨SmallListFacts.of_mulEquiv φ smallListFacts_X0, ?_⟩
-  exact a6DynkinCentral_of_dynkinAt (isSylowTwoOf_top_map' φ.symm isSylowTwoOf_Dsub)
+  exact a6DynkinCentral_of_dynkinAt (GoldS146R.isSylowTwoOf_map_equiv' φ.symm isSylowTwoOf_Dsub)
     (dynkinAt_Dsub.map φ.symm)
 
 end CFSG.QuasithinUnique.Unc25A6

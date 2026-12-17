@@ -1,35 +1,18 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
 namespace CFSG.GH72
 
 open Subgroup CFSG.ABGLocalTools
-open CFSG.CGT.Foote81L6.TStruct (isElemAbelian_two_iff)
 
 section Odd
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_mem_of_isPGroup_of_odd {P N : Subgroup G} (hP : IsPGroup 2 P)
-    (hN : Odd (Nat.card N)) {x : G} (hxP : x ∈ P) (hxN : x ∈ N) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have h1 : orderOf x ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf x ∣ Nat.card N := by
-    have h := orderOf_dvd_natCard (⟨x, hxN⟩ : N)
-    rwa [Subgroup.orderOf_mk] at h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.1 hj
-  · exfalso
-    rw [hj] at h2
-    exact (Nat.not_even_iff_odd.2 hN)
-      (even_iff_two_dvd.2 ((dvd_pow_self 2 j.succ_ne_zero).trans h2))
 
 theorem exists_conj_of_inv_mul_mem {O : Subgroup G} (hO : Odd (Nat.card O)) {u v : G}
     (hu : u * u = 1) (hv : v * v = 1) (huv : u⁻¹ * v ∈ O) : ∃ w ∈ O, w⁻¹ * u * w = v := by
@@ -102,18 +85,9 @@ theorem card_bar {P : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
   exact (Nat.card_congr e.toEquiv).symm
 
 omit [Finite G] in
-theorem isPGroup_bar {P : Subgroup G} (hP : IsPGroup 2 P) : IsPGroup 2 (bar H P) := by
-  have h : IsPGroup 2 (P.subgroupOf H) := hP.comap_subtype
-  exact h.map _
-
-omit [Finite G] in
 theorem bar_sup {P Q : Subgroup G} (hPH : P ≤ H) (hQH : Q ≤ H) :
     bar H (P ⊔ Q) = bar H P ⊔ bar H Q := by
   rw [bar, bar, bar, subgroupOf_sup hPH hQH, Subgroup.map_sup]
-
-omit [Finite G] in
-theorem bar_mono {P Q : Subgroup G} (h : P ≤ Q) : bar H P ≤ bar H Q :=
-  map_mono fun _ hx => h hx
 
 omit [Finite G] in
 theorem bar_bot : bar H (⊥ : Subgroup G) = ⊥ := by
@@ -121,7 +95,7 @@ theorem bar_bot : bar H (⊥ : Subgroup G) = ⊥ := by
 
 theorem bar_inf_of_isPGroup {P Q R : Subgroup G} (hPR : P ≤ R) (hQR : Q ≤ R) (hR : IsPGroup 2 R)
     (_hRH : R ≤ H) : bar H (P ⊓ Q) = bar H P ⊓ bar H Q := by
-  refine le_antisymm (le_inf (bar_mono inf_le_left) (bar_mono inf_le_right)) ?_
+  refine le_antisymm (le_inf (G4b.bar_mono inf_le_left) (G4b.bar_mono inf_le_right)) ?_
   rintro _ ⟨⟨⟨p, hpH⟩, hp, rfl⟩, hq⟩
   have hpP : p ∈ P := hp
   exact mk_mem_bar hpH ⟨hpP, mem_of_mk_mem_bar hQR hR hpH (hPR hpP) hq⟩
@@ -150,9 +124,9 @@ theorem IsDihNonab.bar {P : Subgroup G} (hP : IsDihNonab P) (hPH : P ≤ H) :
   exact ⟨a, ha, ⟨f.symm.trans e⟩⟩
 
 theorem IsE16.bar {E : Subgroup G} (hE : IsE16 E) (hEH : E ≤ H) : IsE16 (bar H E) := by
-  have hE2 := isElemAbelian_two_iff.1 hE.1
+  have hE2 := KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hE.1
   have hEp : IsPGroup 2 E := IsPGroup.of_card (n := 4) (by rw [hE.2]; norm_num)
-  refine ⟨isElemAbelian_two_iff.2 ?_, by rw [card_bar hEH hEp, hE.2]⟩
+  refine ⟨KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 ?_, by rw [card_bar hEH hEp, hE.2]⟩
   rintro _ ⟨⟨e, heH⟩, he, rfl⟩
   have he' : e ∈ E := he
   rw [← map_mul]

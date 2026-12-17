@@ -544,3 +544,46 @@ theorem compatible_pair_algebra_action_data :
     fun _ => mem_rhoQ, rhoQ_le_Gvis, rhoEquiv_zQ⟩
 
 end CFSG.Monster.Visible
+
+end
+
+namespace CFSG.Monster.Visible
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.ScalarKernel
+open Matrix
+open scoped IsMulCommutative
+
+public theorem thetaEquiv_conj_rhoEquiv (p : Pvis) (t : Q) :
+    thetaEquiv p * rhoEquiv t * (thetaEquiv p)⁻¹ = rhoEquiv (conjQ p t) := by
+  have hpair : p⁻¹ * rhoPair t * p = rhoPair (conjQ p t) :=
+    Subtype.ext (Prod.ext rfl (by
+      show p.1.2⁻¹ * 1 * p.1.2 = 1
+      rw [mul_one, inv_mul_cancel]))
+  rw [← thetaEquiv_inv]
+  show thetaEquiv p * thetaEquiv (rhoPair t) * thetaEquiv p⁻¹ = thetaEquiv (rhoPair (conjQ p t))
+  rw [← hpair, thetaEquiv_mul (p⁻¹ * rhoPair t) p, thetaEquiv_mul p⁻¹ (rhoPair t), mul_assoc]
+
+end CFSG.Monster.Visible
+
+namespace CFSG.Monster.B
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.ScalarKernel
+
+end CFSG.Monster.B
+
+namespace CFSG.EvenSporadicStandard.TwoCo1.Co0Cls
+open CFSG.Monster
+open CFSG.Monster.ScalarKernel
+open CFSG.Monster.Visible
+
+public theorem orderOf_negOneO : orderOf negOneO = 2 :=
+  orderOf_eq_prime (by rw [pow_two]; exact negOneO_mul_self) negOneO_ne_one
+
+end CFSG.EvenSporadicStandard.TwoCo1.Co0Cls

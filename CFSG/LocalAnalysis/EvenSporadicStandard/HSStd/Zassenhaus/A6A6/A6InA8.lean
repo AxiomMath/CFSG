@@ -4,6 +4,7 @@ public import CFSG.CGT.T75I.NSixA
 public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -176,7 +177,7 @@ variable {W : Type*} [Group W]
 theorem nonempty_mulAut_alt8 [Finite W] (hc : ∀ x y : W, x * y = y * x)
     (hs : ∀ x : W, x * x = 1) (hW : Nat.card W = 16) :
     Nonempty (MulAut W ≃* alternatingGroup (Fin 8)) := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 4) hc
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 4) hc
     (fun a => by rw [pow_two]; exact hs a) (by rw [hW]; norm_num)
   exact ⟨(CFSG.SectionRank.Ccomm.elemAutEquivGL e).trans
     CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.symm⟩

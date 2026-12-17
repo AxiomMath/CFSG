@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupCenterTran
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2HeisSound
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open Subgroup CFSG.AGLEmbeddingD2 CFSG.AGLEmbedding.MaxD2 CFSG.RankThree.Native
 open scoped commutatorElement
-
-private theorem zin_eq_inf_centralizer_mcl {K : Type} [Group K] (S : Subgroup K) :
-    Zin S = S ⊓ centralizer (S : Set K) := by
-  ext x
-  constructor
-  · rintro ⟨⟨y, hy⟩, hyc, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨hy, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro h hh
-    have := Subgroup.mem_center_iff.mp hyc ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · intro hx
-    obtain ⟨hxS, hxc⟩ := Subgroup.mem_inf.1 hx
-    refine Subgroup.mem_map.2 ⟨⟨x, hxS⟩, ?_, rfl⟩
-    refine Subgroup.mem_center_iff.2 fun g => ?_
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hxc g g.2)
 
 private theorem commutator_mul_mem_inf_centralizer_mcl {Q : Type*} [Group Q] {R : Subgroup Q}
     {a b w₁ w₂ : Q} (ha : a ∈ R) (hb : b ∈ R) (hw₁ : w₁ ∈ R ⊓ centralizer (R : Set Q))
@@ -116,7 +102,7 @@ theorem centerTransAt_of_heisData_two {Q : Type} [Group Q] {p lam e : ℕ} [Fact
     exact h4
   have hZin : Zin (R.subgroupOf G) = Subgroup.zpowers (⟨c, hcG⟩ : G) := by
     ext g
-    rw [zin_eq_inf_centralizer_mcl, subgroupOf_centralizer_eq hRG, Subgroup.mem_inf,
+    rw [spt_zin_eq, subgroupOf_centralizer_eq hRG, Subgroup.mem_inf,
       Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, ← Subgroup.mem_inf, hZz,
       Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
     constructor

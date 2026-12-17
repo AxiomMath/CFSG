@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOS6
 public import CFSG.Quasithin.Vol2.Ch3E213MOS5
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

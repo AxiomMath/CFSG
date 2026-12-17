@@ -140,7 +140,7 @@ theorem exists_rho_of_odd (hc : P23Cfg n Y R S t K' W u e g)
     have hyN : ∀ a ∈ E, y * a * y⁻¹ ∈ E := by
       intro a ha
       have := conj_mem_conjSub (n := y) ha
-      rwa [conjSub_rLayer_eq hΩ hyC] at this
+      rwa [TwinMu.Pf3.conjSub_rLayer hΩ hyC] at this
     let T : Subgroup Y :=
       { carrier := {g | g ∈ E ∨ y * g ∈ E}
         mul_mem' := by

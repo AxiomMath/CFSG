@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVOrders
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVL39Lin
 public import CFSG.RankThree.PartTwo.Sec4.Item49Small
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +30,7 @@ theorem card_centralizer_l39_dvd (x : projSL 3 (GaloisField 3 2)) (hx : orderOf 
 
 theorem noCfgS429_projSL_three_nine {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (φ : S ≃* projSL 3 (GaloisField 3 2)) : NoCfgS429 S := by
-  refine noCfgS429_of_inner (N := 6065280) (B := 9) (center_eq_bot_of_simple hs hna) ?_ ?_
+  refine noCfgS429_of_inner (N := 6065280) (B := 9) (sd_center_eq_bot_of_simple hs hna) ?_ ?_
     (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
   · intro τ h3

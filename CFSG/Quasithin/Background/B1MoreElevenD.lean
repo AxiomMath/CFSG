@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.B1MoreElevenA
 public import CFSG.Quasithin.Background.B1MoreElevenB
 public import CFSG.Quasithin.Background.B1MoreNineD
 public import CFSG.Quasithin.Background.B1MoreSeven
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,10 +31,6 @@ theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple
       (f := QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
   exact Group.IsPerfect.not_isSolvable (Q ⧸ Subgroup.center Q) inferInstance
 
-theorem isQuasisimple_to_open {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨Group.isPerfect_def.mp h.1, h.2.1⟩
-
 section Core
 
 variable {V : Type*} [CommGroup V] [Finite V]
@@ -55,7 +52,7 @@ theorem B1_11_core (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)}
   have hBne : B ≠ ⊥ := hBoff.2.1
   have hBel : IsElemAbelian2 B := hBoff.2.2.1
   have hBn : ∀ b ∈ B, ∀ x ∈ L, b * x * b⁻¹ ∈ L := fun b hb x hx => hLn b (hBG hb) x hx
-  have hBnL : B ≤ Subgroup.normalizer (L : Set (MulAut V)) := le_normalizer_of_conj hBn
+  have hBnL : B ≤ Subgroup.normalizer (L : Set (MulAut V)) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hBn
   have hCL : G ⊓ Subgroup.centralizer (L : Set (MulAut V)) ≤ L := by
     have := centralizer_quasithinGenFitting_le G
     rwa [hF] at this
@@ -104,7 +101,7 @@ theorem B1_11_core (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)}
   obtain ⟨I, hI⟩ := exists_mem_irrPlus (Subgroup.isPerfect_iff.1 hLperf) hLne
   have hBfix : ∀ b ∈ B, ∀ w ∈ I, b w ∈ I := by
     intro b hb w hw
-    have h1 := B1_5_3 hV hBmin hE hLB hCF b hb I hI
+    have h1 := B7_2_2 hV hBmin hE hLB hCF b hb I hI
     have h2 : b w ∈ I.map b.toMonoidHom := Subgroup.mem_map_of_mem _ hw
     rwa [h1] at h2
   set Y := L ⊔ B with hYdef
@@ -132,10 +129,10 @@ theorem B1_11_core (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)}
     quasithinGenFitting_eq_of_two_quot hLY (fun y hy l hl => hLn y (hYG hy) l hl) hLq hY2 hO2Y
   obtain ⟨hLinvI, hcommI, hltI, -⟩ := (mem_irrPlus_top_iff).1 hI
   have hGI : Y ≤ stabSub I :=
-    sup_le (B1.le_stabSub_of_invariant hLinvI) (B1.le_stabSub_of_invariant hBfix)
+    sup_le (le_stabSub_of_forall hLinvI) (le_stabSub_of_forall hBfix)
   have hGU : Y ≤ stabSub (I ⊓ fixV L) :=
-    sup_le (B1.le_stabSub_of_invariant (isInv_inf hLinvI (isInv_fixV L)))
-      (B1.le_stabSub_of_invariant (isInv_inf hBfix (fixV_inv_of_normalizes hBn)))
+    sup_le (le_stabSub_of_forall (isInv_inf hLinvI (isInv_fixV L)))
+      (le_stabSub_of_forall (isInv_inf hBfix (fixV_inv_of_normalizes hBn)))
   have hS : ¬ commSub I (quasithinGenFitting Y) ≤ I ⊓ fixV L := by
     rw [hFY, hcommI]
     exact not_le_of_gt hltI
@@ -150,3 +147,102 @@ end Core
 end B1Red
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.R3c23
+open scoped commutatorElement
+
+public theorem twoG_isQuasisimple_of_simple {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
+    (hp : ¬ (Nat.card Q).Prime) : CFSG.IsQuasisimple Q := by
+  have hnc : ∃ a b : Q, a * b ≠ b * a := by
+    by_contra h
+    push Not at h
+    let _ : CommGroup Q := { ‹Group Q› with mul_comm := h }
+    exact hp IsSimpleGroup.prime_card
+  have hperf : Group.IsPerfect Q := by
+    rw [Group.isPerfect_def]
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
+    · exfalso
+      obtain ⟨a, b, hab⟩ := hnc
+      have h1 : ⁅a, b⁆ ∈ commutator Q :=
+        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
+      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
+      exact hab h1
+    · exact h
+  exact B1Red.isQuasisimple_of_open (CFSG.ComponentClassification.Quasisimple.simple_of_perfect Q)
+
+end CFSG.Quasithin.R3c23
+
+namespace CFSG.Quasithin.H13.T325
+
+public theorem _root_.CFSG.Quasithin.commutator_eq_or_eq_bot1527d {Ω : Type*} [Group Ω] {K A : Subgroup Ω}
+    (hK : CFSG.IsQuasisimple ↥K) (hA : A ≤ Subgroup.normalizer (K : Set Ω)) :
+    ⁅K, A⁆ = K ∨ ⁅K, A⁆ = ⊥ := by
+  have hle : ⁅K, A⁆ ≤ K := Subgroup.le_normalizer_iff_commutator_le_left.mp hA
+  have hN : ((⁅K, A⁆ : Subgroup Ω).subgroupOf K).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
+      (Subgroup.normalizer_commutator_ge_left K A)
+  have hKo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hK
+  have hKK : ⁅K, K⁆ = K := by
+    have h2 := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ K.subtype
+    rw [← commutator_def, hKo.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
+    exact h2.symm
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKo
+      ((⁅K, A⁆ : Subgroup Ω).subgroupOf K) with h | h
+  · right
+    have hc : ⁅⁅K, A⁆, K⁆ = ⊥ := by
+      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
+      intro x hx
+      rw [Subgroup.mem_centralizer_iff]
+      intro k hk
+      have hx' : (⟨x, hle hx⟩ : ↥K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := hx
+      have := Subgroup.mem_center_iff.mp (h hx') ⟨k, hk⟩
+      exact congrArg Subtype.val this
+    have hc' : ⁅⁅A, K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm A K]; exact hc
+    have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate hc hc'
+    rwa [hKK] at h3
+  · left
+    refine le_antisymm hle fun k hk => ?_
+    have : (⟨k, hk⟩ : ↥K) ∈ (⁅K, A⁆ : Subgroup Ω).subgroupOf K := by rw [h]; trivial
+    exact this
+
+end CFSG.Quasithin.H13.T325
+
+namespace CFSG.Quasithin.FFJImage
+open scoped commutatorElement
+variable {Ω : Type} [Group Ω]
+
+public theorem commutator_eq_of_not_le_centralizer {K B : Subgroup Ω} (hK : CFSG.IsQuasisimple ↥K)
+    (hBK : B ≤ Subgroup.normalizer (K : Set Ω)) (hne : ¬ B ≤ Subgroup.centralizer (K : Set Ω)) :
+    ⁅K, B⁆ = K := by
+  have hle : ⁅K, B⁆ ≤ K := Subgroup.le_normalizer_iff_commutator_le_left.mp hBK
+  have hnorm : ((⁅K, B⁆ : Subgroup Ω).subgroupOf K).Normal := by
+    refine ⟨fun x hx k => ?_⟩
+    rw [Subgroup.mem_subgroupOf] at hx ⊢
+    exact (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left K B k.2) _).mp hx
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hK) ((⁅K, B⁆ : Subgroup Ω).subgroupOf K) with hc | htop
+  · exfalso
+    apply hne
+    have hZ : ⁅⁅K, B⁆, K⁆ = ⊥ := by
+      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
+      intro x hx
+      rw [Subgroup.mem_centralizer_iff]
+      intro k hk
+      have h1 := Subgroup.mem_center_iff.mp (hc (show (⟨x, hle hx⟩ : ↥K) ∈
+        (⁅K, B⁆ : Subgroup Ω).subgroupOf K from hx)) ⟨k, hk⟩
+      exact congrArg Subtype.val h1
+    have hZ' : ⁅⁅B, K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm B K]; exact hZ
+    have h3 : ⁅⁅K, K⁆, B⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate hZ hZ'
+    have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hK.1
+    rw [hperf, Subgroup.commutator_eq_bot_iff_le_centralizer] at h3
+    intro b hb
+    rw [Subgroup.mem_centralizer_iff]
+    intro k hk
+    exact (Subgroup.mem_centralizer_iff.mp (h3 hk) b hb).symm
+  · refine le_antisymm hle fun k hk => ?_
+    have : (⟨k, hk⟩ : ↥K) ∈ (⁅K, B⁆ : Subgroup Ω).subgroupOf K := htop ▸ Subgroup.mem_top _
+    exact Subgroup.mem_subgroupOf.mp this
+
+end CFSG.Quasithin.FFJImage

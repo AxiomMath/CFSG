@@ -5,10 +5,7 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.LU.Compat
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Universal.SpinOmega.Range
@@ -27,6 +24,13 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -37,34 +41,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem isCompIn_map_conj {X L : Subgroup G} (h : IsCompIn X L) (c : G) :
-    IsCompIn (X.map (MulAut.conj c).toMonoidHom) (L.map (MulAut.conj c).toMonoidHom) := by
-  obtain ⟨hLX, hcomp⟩ := h
-  refine ⟨Subgroup.map_mono hLX, ?_⟩
-  let e : ↥X ≃* ↥(X.map (MulAut.conj c).toMonoidHom) := (MulAut.conj c).subgroupMap X
-  have hmap : (L.subgroupOf X).map e.toMonoidHom =
-      (L.map (MulAut.conj c).toMonoidHom).subgroupOf (X.map (MulAut.conj c).toMonoidHom) := by
-    ext z
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨w, Subgroup.mem_subgroupOf.mp hw, rfl⟩
-    · intro hz
-      obtain ⟨k, hk, hkz⟩ := Subgroup.mem_subgroupOf.mp hz
-      have hkX : k ∈ X := hLX hk
-      exact ⟨⟨k, hkX⟩, Subgroup.mem_subgroupOf.mpr hk, Subtype.ext hkz⟩
-  have := CFSG.LocalCores.isComponent_map_mulEquiv e hcomp
-  rwa [hmap] at this
-
-theorem center_map_conj (K : Subgroup G) (c : G) :
-    (center ↥(K.map (MulAut.conj c).toMonoidHom)).map
-        (K.map (MulAut.conj c).toMonoidHom).subtype =
-      ((center ↥K).map K.subtype).map (MulAut.conj c).toMonoidHom := by
-  let e : ↥K ≃* ↥(K.map (MulAut.conj c).toMonoidHom) := (MulAut.conj c).subgroupMap K
-  have h1 : (center ↥K).map (e : ↥K →* ↥(K.map (MulAut.conj c).toMonoidHom)) =
-      center ↥(K.map (MulAut.conj c).toMonoidHom) := Subgroup.map_center_eq e
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 namespace LUComps
 
 variable {q : ℕ} {z : G} {K₁ K₂ : Subgroup G}
@@ -73,7 +49,7 @@ theorem conj [Finite G] (h : LUComps G q z K₁ K₂) (c : G) :
     LUComps G q (c * z * c⁻¹) (K₁.map (MulAut.conj c).toMonoidHom)
       (K₂.map (MulAut.conj c).toMonoidHom) := by
   have hC : (Cz z).map (MulAut.conj c).toMonoidHom = Cz (c * z * c⁻¹) :=
-    CFSG.GH74.GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj z c
+    map_centralizer_singleton_conj z c
   have hCinv : ((Cz (c * z * c⁻¹)).map (MulAut.conj c⁻¹).toMonoidHom) = Cz z := by
     rw [← hC]
     exact CFSG.GH74.GLS.Stage1.Thm3.Sec4.cmap_inv_cancel c (Cz z)
@@ -215,7 +191,7 @@ variable {q : ℕ} {z : G} {S : Sylow 2 G} {K₁ K₂ : Subgroup G} {t u : G}
 
 theorem LUComps.card_sup [Finite G] (hc : LUComps G q z K₁ K₂) (hz : orderOf z = 2) :
     Nat.card ↥(K₁ ⊔ K₂) * 2 = Nat.card K₁ * Nat.card K₂ := by
-  have h1 := card_sup_mul_card_inf_of_commute hc.comm
+  have h1 := card_sup_mul_card_inf_of_forall_commute hc.comm
   rw [hc.inf_eq, Nat.card_zpowers, hz] at h1
   exact h1
 
@@ -223,8 +199,8 @@ theorem z_not_fix_J [Finite G] (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S 
     (hg : g⁻¹ * z * g = t) :
     ¬ ((∀ a ∈ cj K₁ g, z * a * z⁻¹ ∈ cj K₁ g) ∧ (∀ a ∈ cj K₂ g, z * a * z⁻¹ ∈ cj K₂ g)) := by
   rintro ⟨hf₁, hf₂⟩
-  have hts₁ : ∀ k ∈ K₁, t * k * t⁻¹ ∈ K₂ := fun k hk => LUComps.mem_of_map hs.t_swap hk
-  have hts₂ : ∀ k ∈ K₂, t * k * t⁻¹ ∈ K₁ := fun k hk => LUComps.mem_of_map hs.t_swap₂ hk
+  have hts₁ : ∀ k ∈ K₁, t * k * t⁻¹ ∈ K₂ := fun k hk => mem_of_map hs.t_swap hk
+  have hts₂ : ∀ k ∈ K₂, t * k * t⁻¹ ∈ K₁ := fun k hk => mem_of_map hs.t_swap₂ hk
   obtain ⟨hdiag, hJC⟩ := diag_setup hs.z_sq hs.z_ne_one (hs.t_ne_z hc) hs.zt_comm hg
     hc.perfect₁ hc.perfect₂ hc.comm hc.inf_eq hs.card_eq (hc.card_sup hs.z_inv) hts₁ hc.cen₁
     hc.quasi₁.2.1 (diag_le_cj hc hs.z_inv hs.t_sq hs.zt_comm hg hts₁ hts₂) (hCK_of_syl hc hs)

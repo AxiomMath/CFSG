@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -10,21 +11,11 @@ namespace CFSG.EvenSporadicStandard.HSStd.HOv
 open Equiv Subgroup
 open scoped Pointwise
 
-theorem card_perm_seven_factorization_two :
-    (Nat.card (Perm (Fin 7))).factorization 2 = 4 := by
-  have h : Nat.card (Perm (Fin 7)) = 5040 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    rfl
-  rw [h, show (5040 : ℕ) = 2 ^ 4 * 315 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem exists_sq_ne_one_of_card_sixteen_perm_seven (A : Subgroup (Perm (Fin 7)))
     (hcard : Nat.card A = 16) : ∃ x ∈ A, x ^ 2 ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let PA : Sylow 2 (Perm (Fin 7)) :=
-    Sylow.ofCard A (by rw [hcard, card_perm_seven_factorization_two]; norm_num)
+    Sylow.ofCard A (by rw [hcard, factorization_card_perm_seven]; norm_num)
   have hPA : (PA : Subgroup (Perm (Fin 7))) = A := rfl
   set c : Perm (Fin 7) := swap 0 1 * swap 1 2 * swap 2 3 with hc
   have hc2 : ¬ c ^ 2 ^ 1 = 1 := by rw [hc]; decide

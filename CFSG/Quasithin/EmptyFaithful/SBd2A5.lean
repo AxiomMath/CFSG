@@ -80,10 +80,6 @@ theorem pact_injective_vec (σ : Perm (Fin 5)) : Function.Injective (pact σ) :=
   have := congrArg (pact σ⁻¹) h
   rwa [pact_inv_pact_vec, pact_inv_pact_vec] at this
 
-private theorem isEven_pact (σ : Perm (Fin 5)) {x : Fin 5 → ZMod 2} (hx : isEven x) :
-    isEven (pact σ x) :=
-  (mem_evenWeight_iff _).mp (pact_mem σ ((mem_evenWeight_iff _).mpr hx))
-
 theorem no_invariant_pair {Q : Subgroup Alt5} (hQ : Nat.card Q = 4) {x y : Fin 5 → ZMod 2}
     (hx : isEven x) (hy : isEven y) (hx0 : x ≠ 0) (hy0 : y ≠ 0) (hxy : x ≠ y)
     (hinv : ∀ σ : Alt5, (∀ q ∈ Q, σ * q * σ⁻¹ ∈ Q) →
@@ -168,7 +164,7 @@ theorem no_invariant_pair {Q : Subgroup Alt5} (hQ : Nat.card Q = 4) {x y : Fin 5
       simp [pact_one]
     rw [e, e] at this
     exact this
-  exact key_finite x' y' ⟨isEven_pact _ hx, isEven_pact _ hy, hx'0, hy'0, hxy', hA.1, hA.2, hC.1, hC.2⟩
+  exact key_finite x' y' ⟨GH74.QTGen4.DSGen4.pact_isEven _ hx, GH74.QTGen4.DSGen4.pact_isEven _ hy, hx'0, hy'0, hxy', hA.1, hA.2, hC.1, hC.2⟩
 
 end SBd2
 

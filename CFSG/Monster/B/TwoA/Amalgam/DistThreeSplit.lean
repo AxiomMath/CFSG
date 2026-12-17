@@ -396,7 +396,7 @@ theorem native_distance_three_pair_split_pinned_F4
       rw [← coe_cStab, ← h]
       exact hxu
   have heR' := exists_mulEquiv_prod_closure (D₁ := derivedStab v) (D₂ := derivedStab u)
-    hcR hsR (clabelS_mul_clabelS v) (clabelS_mul_clabelS u)
+    hcR hsR (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u)
     (fun r hr => commute_clabelS_of_mem_vStab hr.1) (fun r hr => commute_clabelS_of_mem_vStab hr.2)
     (fun x hx y hy => mul_mem_derivedStab hx.1 hy.1)
     (fun x hx y hy => mul_mem_derivedStab hx.2 hy.2) hc₁ hc₂ hs₁ hs₂ hFK
@@ -449,7 +449,7 @@ theorem native_distance_three_pair_split_pinned_F4
   have hk := ker_eq_zpowers_cStab hker
   have hcN : cStab v ∈ jStar.comap ρ := cStab_mem_comap hk
   have heN' := exists_mulEquiv_prod_zpowers (R := vStab v ⊓ vStab u)
-    (D₁ := derivedStab v) (D₂ := derivedStab u) hcR (clabelS_mul_clabelS v)
+    (D₁ := derivedStab v) (D₂ := derivedStab u) hcR (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS v)
     (fun r hr => commute_clabelS_of_mem_vStab hr.1)
     (fun x hx y hy => mul_mem_derivedStab hx.2 hy.2) hc₁ hc₂
   obtain ⟨eN, heN⟩ := heN'

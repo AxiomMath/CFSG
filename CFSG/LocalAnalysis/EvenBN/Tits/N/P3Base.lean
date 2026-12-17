@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Defs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Gen
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Frob
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -51,12 +52,8 @@ theorem V_le_Q2 : d.s56V ≤ d.s56Q2 := inf_le_right
 
 theorem V_le_M : d.s56V ≤ d.M := d.s56_V_le_M
 
-theorem Q_le_Q0 (hd : d.Hyp) : d.s56Q ≤ d.s56Q0 := hd.s56_Q_le_Q0
-
-theorem Q0_le_M (h49 : d.Thm49Statement) (hd : d.Hyp) : d.s56Q0 ≤ d.M := hd.s56_Q0_le_M h49
-
 theorem Q_le_M (h49 : d.Thm49Statement) (hd : d.Hyp) : d.s56Q ≤ d.M :=
-  (Q_le_Q0 hd).trans (Q0_le_M h49 hd)
+  (Data.Hyp.s56_Q_le_Q0 hd).trans (Data.Hyp.s56_Q0_le_M h49 hd)
 
 theorem Xg_le_M (hd : d.Hyp) : Xg d ≤ d.M := hd.s56_X_le_M
 
@@ -69,12 +66,12 @@ theorem star_V (h10 : Node10 d z₀) {v : G} (hv : v ∈ d.s56V) : star d v = 1 
 theorem Q_comm_mem_V (h49 : d.Thm49Statement) (hd : d.Hyp) {q q' : G} (hq : q ∈ d.s56Q)
     (hq' : q' ∈ d.s56Q) : q * q' * q⁻¹ * q'⁻¹ ∈ d.s56V :=
   mem_inf.2 ⟨mul_mem (mul_mem (mul_mem hq hq') (inv_mem hq)) (inv_mem hq'),
-    hd.s56_Q0_comm_mem_Q2 h49 (Q_le_Q0 hd hq) (Q_le_Q0 hd hq')⟩
+    hd.s56_Q0_comm_mem_Q2 h49 (Data.Hyp.s56_Q_le_Q0 hd hq) (Data.Hyp.s56_Q_le_Q0 hd hq')⟩
 
 theorem Q_sq_mem_V (h49 : d.Thm49Statement) (hd : d.Hyp) {q : G} (hq : q ∈ d.s56Q) :
     q * q ∈ d.s56V := by
   refine mem_inf.2 ⟨mul_mem hq hq, ?_⟩
-  obtain ⟨hqM, hqE⟩ := (hd.s56_mem_Q0_iff h49).1 (Q_le_Q0 hd hq)
+  obtain ⟨hqM, hqE⟩ := (hd.s56_mem_Q0_iff h49).1 (Data.Hyp.s56_Q_le_Q0 hd hq)
   refine (Data.s56_mem_Q2_iff).2 ⟨mul_mem hqM hqM, fun e he => ?_⟩
   have hw := hqE e he
   set w := q * e * q⁻¹ * e⁻¹ with hwdef
@@ -137,7 +134,7 @@ theorem exists_V_mul (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) {
 theorem CMt_le_M : CMt d ≤ d.M := inf_le_left
 
 theorem Q0_le_Hg (h49 : d.Thm49Statement) (hd : d.Hyp) : d.s56Q0 ≤ Hg d :=
-  (Q0_le_M h49 hd).trans (M_le_Hg h49 hd)
+  (Data.Hyp.s56_Q0_le_M h49 hd).trans (M_le_Hg h49 hd)
 
 theorem Xg_le_Hg (h49 : d.Thm49Statement) (hd : d.Hyp) : Xg d ≤ Hg d :=
   (Xg_le_M hd).trans (M_le_Hg h49 hd)
@@ -149,23 +146,12 @@ theorem img_Q0_eq (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10
     img d d.s56Q0 = img d (d.s56Q0 ⊓ CMt d) := by
   refine le_antisymm (fun x hx => ?_) (imgIn_mono _ inf_le_left)
   obtain ⟨g, hgQ, hgN, rfl⟩ := (mem_imgIn_iff d.s56V d.s56Q0).1 hx
-  obtain ⟨v, hvV, hvc⟩ := exists_V_mul h49 hd hz (Q0_le_M h49 hd hgQ)
-  have hvQ0 : v⁻¹ ∈ d.s56Q0 := inv_mem (Q_le_Q0 hd (V_le_Q hvV))
+  obtain ⟨v, hvV, hvc⟩ := exists_V_mul h49 hd hz (Data.Hyp.s56_Q0_le_M h49 hd hgQ)
+  have hvQ0 : v⁻¹ ∈ d.s56Q0 := inv_mem (Data.Hyp.s56_Q_le_Q0 hd (V_le_Q hvV))
   refine (mem_imgIn_iff d.s56V _).2 ⟨v⁻¹ * g, mem_inf.2 ⟨mul_mem hvQ0 hgQ, hvc⟩,
     mul_mem (inv_mem (le_normalizer hvV)) hgN, ?_⟩
   rw [actFun_mul d.s56V (inv_mem (le_normalizer hvV)) hgN, actFun_inv d.s56V (le_normalizer hvV),
     star_V h10 hvV |> fun h => show actFun d.s56V v = 1 from h, inv_one, one_mul]
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [mem_inf, mem_inf, hA h, hB h]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem pCoreOf_CMt (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) :
     pCoreOf 2 (CMt d) = d.s56Q0 ⊓ CMt d := by
@@ -177,15 +163,15 @@ theorem pCoreOf_CMt (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) :
     have hOC : O ≤ CMt d := CFSG.LieType.BorelTits.pCoreOf_le 2 _
     have hOM : O ≤ d.M := hOC.trans CMt_le_M
     have hN : O ⊔ d.s56Q0 ≤ pCoreOf 2 d.M := by
-      refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (sup_le hOM (Q0_le_M h49 hd))
+      refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (sup_le hOM (Data.Hyp.s56_Q0_le_M h49 hd))
         ?_ ?_
       · intro m hm
         obtain ⟨v, hvV, hvc⟩ := exists_V_mul h49 hd hz hm
         have hc : v⁻¹ * m ∈ normalizer ((O ⊔ d.s56Q0 : Subgroup G) : Set G) :=
-          mem_normalizer_sup (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (CMt d) hvc)
+          mem_normalizer_sup_of (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (CMt d) hvc)
             (hQ0N (CMt_le_M hvc))
         have hv : v ∈ normalizer ((O ⊔ d.s56Q0 : Subgroup G) : Set G) :=
-          le_normalizer (mem_sup_right (Q_le_Q0 hd (V_le_Q hvV)))
+          le_normalizer (Subgroup.mem_sup_right (Data.Hyp.s56_Q_le_Q0 hd (V_le_Q hvV)))
         have := mul_mem hv hc
         simpa using this
       · have h1 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
@@ -195,7 +181,7 @@ theorem pCoreOf_CMt (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) :
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       (IsPGroup.to_le (Data.s56_Q0_isPGroup d) inf_le_left)
     intro c hc
-    exact mem_normalizer_inf (hQ0N (CMt_le_M hc)) (le_normalizer hc)
+    exact mem_normalizer_inf_C (hQ0N (CMt_le_M hc)) (le_normalizer hc)
 
 theorem Us_eq_img_Q (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀) :
     Us d = img d d.s56Q := by
@@ -304,7 +290,7 @@ theorem IsV1.mem_M (hd : d.Hyp) {y₁ : G} (hy : IsV1 d z₀ y₁) : y₁ ∈ d.
   show y₁ ∈ normalizer ((d.liftSub Model.hatE ⊔ zpowers d.t : Subgroup G) : Set G)
   rw [hd.mem_normalizer_tSup_iff hED hyC]
   have hmem : ∀ i, Model.parrottV i ∈ normalizer (Model.hatE : Set (Equiv.Perm (Fin 1755))) :=
-    fun i => Model.twoF4H_le_normalizer_hatE (Model.twoF4S_le_twoF4H (Model.parrottV_mem_twoF4S i))
+    fun i => Model.twoF4H_le_normalizer_hatE (CFSG.Quasithin.twoF4S_le_twoF4H (Model.parrottV_mem_twoF4S i))
   rcases hρ with h | h
   · rw [h]
     exact hmem 1
@@ -366,3 +352,15 @@ theorem IsV1.isFrob (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h
 end Base
 
 end CFSG.LocalAnalysis.EvenBN.Tits.N
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.N.P4
+open Subgroup
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G}
+
+public theorem img_Xg (h49 : d.Thm49Statement) (hd : d.Hyp) : img d (Xg d) = zpowers (star d d.x₅) :=
+  imgIn_zpowers d.s56V (x5_mem_Hg h49 hd)
+
+end CFSG.LocalAnalysis.EvenBN.Tits.N.P4

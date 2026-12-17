@@ -12,24 +12,6 @@ open Certificates.TwoDepSmallN Certificates.DepASmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l05nDB_X_length (N : ℕ) : (ggDepANX N).length = N := by
-  simp [ggDepANX]
-
-private lemma l05nDB_toZ_X {p N : ℕ} :
-    ggDepANToZ p N (ggDepANX N) = ggDepAx p N := by
-  funext j
-  have hj : j.val < (ggDepANX N).length := by simp [ggDepANX, j.isLt]
-  rw [ggDepANToZ, List.getD_eq_getElem (l := ggDepANX N) (d := 0) (n := j.val) hj]
-  simp only [ggDepANX, ggDepAx, List.getElem_map, List.getElem_range]
-  split <;> simp
-
-private lemma l05nDB_ext_basis {p N : ℕ} {T U : Module.End (ZMod p) (GGDepAE p N)}
-    (h : ∀ k : Fin N, T (Pi.single k (1 : ZMod p)) = U (Pi.single k (1 : ZMod p))) :
-    T = U := by
-  apply (Pi.basisFun (ZMod p) (Fin N)).ext
-  intro k
-  simpa using h k
-
 private lemma l05nDB_refVec_length {p N : ℕ} {q : GGDepANPair} {v : List ℕ}
     (hq1 : q.1.length = N) (hv : v.length = N) : (ggTWDRefVec p q v).length = N := by
   simp only [ggTWDRefVec]
@@ -41,7 +23,7 @@ private lemma l05nDB_refVec_toZ {p N : ℕ} [Fact p.Prime] {q : GGDepANPair} {v 
       ggDepARefl (ggDepANToZ p N q.1) (ggDepANToZ p N q.2) (ggDepANToZ p N v) := by
   simp only [ggTWDRefVec]
   rw [l05nNC_toZ_sub hv (l05nNC_smul_length hq1), l05nNC_toZ_smul hq1,
-    ggDepANDot_cast q.2 v hq2 hv, l05nNC_refl_apply]
+    ggDepANDot_cast q.2 v hq2 hv, l05nPT_refl_apply]
 
 private lemma l05nDB_wordVec_length {p N : ℕ} {qs : List GGDepANPair} {v : List ℕ}
     (hv : v.length = N) {w : List ℕ}
@@ -109,11 +91,6 @@ private lemma l05nDB_e6M (i j : Fin 6) :
     CoxeterMatrix.E₆.M i j = ggTWDE6M i.val j.val := by
   fin_cases i <;> fin_cases j <;> decide
 
-private lemma l05nDB_getD_concat {α : Type*} (l : List α) (a d : α) :
-    (l ++ [a]).getD l.length d = a := by
-  rw [List.getD_eq_getElem _ _ (by simp)]
-  exact List.getElem_concat_length rfl _
-
 private lemma l05nDB_toZ_inj {p N : ℕ} {a b : List ℕ} (ha : a.length = N) (hb : b.length = N)
     (hat : ∀ x ∈ a, x < p) (hbt : ∀ x ∈ b, x < p)
     (h : ggDepANToZ p N a = ggDepANToZ p N b) : a = b := by
@@ -143,13 +120,6 @@ private lemma l05nDB_toZ_basis {p N : ℕ} (k : Fin N) :
   · have hne : j.val ≠ k.val := fun hh => h (Fin.ext hh)
     rw [ite_eq_right hne, ite_eq_right h]
     simp
-
-private lemma l05nDB_dot_of_valid {p N : ℕ} [Fact p.Prime] {q : GGDepANPair}
-    (h : GGTWDValid p N q) :
-    ggDepAdot (ggDepANToZ p N q.2) (ggDepANToZ p N q.1) = 2 := by
-  have hcast := ggDepANDot_cast (p := p) (N := N) q.2 q.1 h.2.1 h.1
-  rw [h.2.2, ZMod.natCast_mod] at hcast
-  exact hcast.symm
 
 private lemma l05nDB_gs_length (p N : ℕ) (news : List GGDepANPair) :
     (ggTWDGenList p N news).length = N - 1 + news.length := by
@@ -504,11 +474,11 @@ private lemma l05nDB_foldl_pt (p N : ℕ) [Fact p.Prime] (gs : List GGDepANPair)
           rw [List.getD_append _ _ _ _ (by rw [← hlen]; exact hlt)]
           exact hpt t hlt
         · subst heq
-          rw [l05nDB_getD_concat accW _ 1]
+          rw [getD_append_length accW _ 1]
           have hvget : (accV ++ [ggTWDRefVec p (gs.getD e.2 ([], []))
               (accV.getD e.1 [])]).getD accW.length [] =
               ggTWDRefVec p (gs.getD e.2 ([], [])) (accV.getD e.1 []) := by
-            rw [hlen]; exact l05nDB_getD_concat accV _ []
+            rw [hlen]; exact getD_append_length accV _ []
           rw [hvget, mul_apply_eq_comp, hpt e.1 he1]
           exact (l05nDB_refVec_toZ (hgl e.2 he2).1 (hgl e.2 he2).2 hparentV).symm
       have hbnd' : ∀ s < l.length, (l.getD s (0, 0)).1 <
@@ -611,7 +581,7 @@ theorem ggTWDOutOK_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGTW
   · intro i
     refine ⟨ggDepANToZ 3 6 ((ggTWDOutS 3 6 news O).getD i.val ([], [])).1,
       ggDepANToZ 3 6 ((ggTWDOutS 3 6 news O).getD i.val ([], [])).2, ?_, ?_⟩
-    · exact l05nDB_dot_of_valid (l05nDB_ss_valid hnews hsw' hswlen i).1
+    · exact l05nD2_dot_of_valid (l05nDB_ss_valid hnews hsw' hswlen i).1
     · rfl
   · intro i
     exact (l05nDB_ss_valid hnews hsw' hswlen i).2

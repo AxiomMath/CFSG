@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.H13.KGFactE623Sp4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -35,11 +38,6 @@ theorem submatrix_mul_of_rowBlock {ι : Type} [Fintype ι] [DecidableEq ι] {m :
 
 variable [CharP F 2]
 
-theorem eq_one_of_mul_self {c : F} (h : c * c = 1) : c = 1 := by
-  rcases mul_self_eq_one_iff.mp h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
-
 theorem eq_one_of_block₁ {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (hsq : M * M = 1)
     (hz : ∀ u v, u ≠ v → (u = Sum.inl 0 ∨ u = Sum.inr 0 ∨ v = Sum.inl 0 ∨ v = Sum.inr 0) →
       M u v = 0)
@@ -63,8 +61,8 @@ theorem eq_one_of_block₁ {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (h
   rw [hz (Sum.inr 0) (Sum.inl 0) (by decide) (by simp), hz (Sum.inr 0) (Sum.inl 1) (by decide)
     (by simp), hz (Sum.inr 0) (Sum.inr 1) (by decide) (by simp)] at hsq20
   simp only [zero_mul, add_zero, zero_add] at hsq00 hsq20
-  have e00 := eq_one_of_mul_self hsq00
-  have e20 := eq_one_of_mul_self hsq20
+  have e00 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hsq00
+  have e20 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hsq20
   ext u v
   rcases u with u | u <;> rcases v with v | v <;> fin_cases u <;> fin_cases v <;>
     first
@@ -99,8 +97,8 @@ theorem eq_one_of_block₀ {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (h
   rw [hz (Sum.inr 1) (Sum.inl 0) (by decide) (by simp), hz (Sum.inr 1) (Sum.inl 1) (by decide)
     (by simp), hz (Sum.inr 1) (Sum.inr 0) (by decide) (by simp)] at hsq20
   simp only [zero_mul, add_zero, zero_add] at hsq00 hsq20
-  have e00 := eq_one_of_mul_self hsq00
-  have e20 := eq_one_of_mul_self hsq20
+  have e00 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hsq00
+  have e20 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hsq20
   ext u v
   rcases u with u | u <;> rcases v with v | v <;> fin_cases u <;> fin_cases v <;>
     first
@@ -172,12 +170,6 @@ theorem eq_one_of_symp_cross {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
   ext u v
   rcases u with u | u <;> rcases v with v | v <;> fin_cases u <;> fin_cases v <;>
     simp_all
-
-omit [Field F] [CharP F 2] in
-theorem injective_vec3 {a b c : F} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    Function.Injective ![a, b, c] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
 
 end Blocks
 

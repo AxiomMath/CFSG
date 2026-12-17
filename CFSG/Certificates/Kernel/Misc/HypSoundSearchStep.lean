@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Misc.HypSoundSearchCand
 public import CFSG.Certificates.Kernel.Misc.HypSoundSearchBits
 public import Certificates.Data.Kernel.Misc.HypRun
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -171,9 +172,6 @@ private theorem two_pow_and_pred (j : Nat) : (2 ^ j : Nat) &&& Nat.sub (2 ^ j) 1
       rw [hij]; exact Nat.sub_lt (Nat.two_pow_pos i) (by norm_num))]
   · simp [hij]
 
-private theorem shiftLeft_one_eq (n : Nat) : Nat.shiftLeft 1 n = 2 ^ n :=
-  Nat.one_shiftLeft n
-
 private theorem cands_singleton_iff (hC : SearchCtx C PB LB LI GI PL NL) {x I X : Nat}
     (hx : x < 693) (hIX : I &&& X = 0) :
     (∃ j, cands C x (fl I) (fl X) = [j]) ↔
@@ -220,18 +218,6 @@ private theorem listrec_or (step : Nat → Nat → Nat)
     rw [ih S, hstep e (S ||| List.rec (motive := fun _ => Nat) 0 (fun e _ ih => step e ih) t),
       hstep e (List.rec (motive := fun _ => Nat) 0 (fun e _ ih => step e ih) t), Nat.or_assoc]
 
-private theorem extK_or (LB : Nat → Nat) (NL : Nat → List Nat) (x j S : Nat) :
-    extK LB NL x j S = S ||| extK LB NL x j 0 := by
-  unfold extK
-  rw [letN_eq, letN_eq]
-  refine listrec_or (L := NL x) (S := S)
-    (fun e ih => Bool.rec (motive := fun _ => Nat)
-      (Nat.lor ih (Nat.shiftLeft 1 (Nat.add 693 (Nat.mod e 1024))))
-      (Nat.lor ih (Nat.shiftLeft 1 (Nat.mod e 1024)))
-      (bitK (LB j) (Nat.div e 1024))) (fun e S => ?_)
-  cases bitK (LB j) (Nat.div e 1024) <;>
-    simp only [Nat.lor_eq, Nat.zero_or]
-
 private theorem extI_append (C : HCtx) (F G : List (Nat × Nat)) (I : Flags) :
     extI C (F ++ G) I = extI C G (extI C F I) := by
   unfold extI
@@ -250,12 +236,6 @@ private theorem shiftLeft_and_mask_eq_zero (x a : Nat) :
     (x <<< a) &&& (2 ^ a - 1) = 0 := by
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftLeft_eq, Nat.mul_mod_left]
 
-private theorem shiftRight_shiftLeft (x n : Nat) : (x <<< n) >>> n = x := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, Nat.mul_div_cancel _ (Nat.two_pow_pos n)]
-
-private theorem shiftRight_eq_zero_of_lt {x n : Nat} (h : x < 2 ^ n) : x >>> n = 0 := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt h]
-
 private theorem and_mask_lt (x : Nat) : x &&& (2 ^ 693 - 1) < 2 ^ 693 :=
   Nat.and_lt_two_pow x (Nat.sub_lt (Nat.two_pow_pos 693) (by norm_num))
 
@@ -265,7 +245,7 @@ private theorem or_shiftLeft_and_mask (A B : Nat) :
 
 private theorem or_shiftLeft_shiftRight {A B : Nat} (hA : A < 2 ^ 693) :
     (A ||| B <<< 693) >>> 693 = B := by
-  rw [Nat.shiftRight_or_distrib, shiftRight_eq_zero_of_lt hA, shiftRight_shiftLeft,
+  rw [Nat.shiftRight_or_distrib, shr_zero_of_lt_cs hA, Nat.shiftLeft_shiftRight,
     Nat.zero_or]
 
 private theorem shiftRight_lt_mask {E : Nat} (hE : E < 2 ^ 1386) : E >>> 693 < 2 ^ 693 := by
@@ -308,14 +288,14 @@ private theorem passStep_closed {I X n S : Nat} (hob : openB PB n I X = false) :
 private theorem passStep_zero {I X n S : Nat} (hob : openB PB n I X = true)
     (h0 : Nat.beq (candK LI NL n I X) 0 = true) :
     passStep PB LB LI NL I X n S = S ||| 2 ^ 1386 := by
-  simp only [passStep, letN_eq, hob, h0, Nat.lor_eq, shiftLeft_one_eq]
+  simp only [passStep, letN_eq, hob, h0, Nat.lor_eq, shl_one]
 
 private theorem passStep_forced {I X n S : Nat} (hob : openB PB n I X = true)
     (h0 : Nat.beq (candK LI NL n I X) 0 = false)
     (h1 : Nat.beq (Nat.land (candK LI NL n I X) (Nat.sub (candK LI NL n I X) 1)) 0 = true) :
     passStep PB LB LI NL I X n S =
       2 ^ 1387 ||| extK LB NL n (bitPosK (candK LI NL n I X)) S := by
-  simp only [passStep, letN_eq, hob, h0, h1, Nat.lor_eq, shiftLeft_one_eq]
+  simp only [passStep, letN_eq, hob, h0, h1, Nat.lor_eq, shl_one]
 
 private theorem passStep_other {I X n S : Nat} (hob : openB PB n I X = true)
     (h0 : Nat.beq (candK LI NL n I X) 0 = false)
@@ -341,7 +321,7 @@ private theorem passInv_zero (_hC : SearchCtx C PB LB LI GI PL NL) {I X : Nat}
     rw [Nat.and_or_distrib_right, Nat.and_two_pow_sub_one_of_lt_two_pow hI,
       shiftLeft_and_mask_eq_zero, Nat.or_zero]
   have hhigh : ((I ||| X <<< 693) >>> 693) &&& (2 ^ 693 - 1) = X := by
-    rw [Nat.shiftRight_or_distrib, shiftRight_eq_zero_of_lt hI, shiftRight_shiftLeft,
+    rw [Nat.shiftRight_or_distrib, shr_zero_of_lt_cs hI, Nat.shiftLeft_shiftRight,
       Nat.zero_or, Nat.and_two_pow_sub_one_of_lt_two_pow hX]
   unfold passInv
   refine ⟨lt_of_lt_of_le hor (Nat.pow_le_pow_right (by norm_num) (by norm_num : 1386 ≤ 1388)),
@@ -375,12 +355,12 @@ private theorem extK_zero_lt (hC : SearchCtx C PB LB LI GI PL NL) {x j : Nat}
 private theorem extK_low_eq (LB : Nat → Nat) (NL : Nat → List Nat) (n j S : Nat) :
     (extK LB NL n j S) &&& (2 ^ 693 - 1) =
       (S &&& (2 ^ 693 - 1)) ||| ((extK LB NL n j 0) &&& (2 ^ 693 - 1)) := by
-  rw [extK_or, Nat.and_or_distrib_right]
+  rw [hypCand_extK_or, Nat.and_or_distrib_right]
 
 private theorem extK_high_eq (LB : Nat → Nat) (NL : Nat → List Nat) (n j S : Nat) :
     ((extK LB NL n j S) >>> 693) &&& (2 ^ 693 - 1) =
       ((S >>> 693) &&& (2 ^ 693 - 1)) ||| (((extK LB NL n j 0) >>> 693) &&& (2 ^ 693 - 1)) := by
-  rw [extK_or, Nat.shiftRight_or_distrib, Nat.and_or_distrib_right]
+  rw [hypCand_extK_or, Nat.shiftRight_or_distrib, Nat.and_or_distrib_right]
 
 private theorem extK_step_low (hC : SearchCtx C PB LB LI GI PL NL) {n j S : Nat}
     (hn : n < 693) (hj : j < 1024) :
@@ -407,8 +387,8 @@ private theorem extK_step_high (hC : SearchCtx C PB LB LI GI PL NL) {n j S : Nat
       extK LB NL n j
         ((S &&& (2 ^ 693 - 1)) ||| ((S >>> 693) &&& (2 ^ 693 - 1)) <<< 693) >>> 693 := by
     conv_lhs => rw [Nat.and_two_pow_sub_one_of_lt_two_pow hEKshift]
-    conv_rhs => rw [extK_or, Nat.shiftRight_or_distrib, Nat.shiftRight_or_distrib]
-    rw [shiftRight_eq_zero_of_lt (and_mask_lt S), shiftRight_shiftLeft, Nat.zero_or]
+    conv_rhs => rw [hypCand_extK_or, Nat.shiftRight_or_distrib, Nat.shiftRight_or_distrib]
+    rw [shr_zero_of_lt_cs (and_mask_lt S), Nat.shiftLeft_shiftRight, Nat.zero_or]
   rw [extK_high_eq, hnum, hspec.2.2]
 
 private theorem passInv_succ (hC : SearchCtx C PB LB LI GI PL NL) {I X S : Nat}
@@ -485,13 +465,13 @@ private theorem passInv_succ (hC : SearchCtx C PB LB LI GI PL NL) {I X S : Nat}
         refine ⟨?_, ?_, ?_, ?_, ?_⟩
         · have hEKlt : extK LB NL n j0 0 < 2 ^ 1386 := extK_zero_lt hC hn hj0lt
           have hExtKlt : extK LB NL n j0 S < 2 ^ 1388 := by
-            rw [extK_or]
+            rw [hypCand_extK_or]
             exact Nat.or_lt_two_pow hlt
               (lt_of_lt_of_le hEKlt
                 (Nat.pow_le_pow_right (by norm_num) (by norm_num : 1386 ≤ 1388)))
           exact Nat.or_lt_two_pow (by norm_num : (2 : Nat) ^ 1387 < 2 ^ 1388) hExtKlt
         · have hL : (2 ^ 1387 ||| extK LB NL n j0 S).testBit 1386 = S.testBit 1386 := by
-            rw [Nat.testBit_or, Nat.testBit_two_pow, extK_or, Nat.testBit_or]
+            rw [Nat.testBit_or, Nat.testBit_two_pow, hypCand_extK_or, Nat.testBit_or]
             simp [Nat.testBit_lt_two_pow (extK_zero_lt hC hn hj0lt)]
           rw [hL, hP, List.any_append]
           simp only [List.any_cons, List.any_nil, Bool.or_false]

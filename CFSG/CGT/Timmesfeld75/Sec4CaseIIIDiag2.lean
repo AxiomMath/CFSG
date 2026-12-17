@@ -68,7 +68,7 @@ theorem Sec4Hyp.false_of_diag (h : Sec4Hyp T T₁ a T₂)
           _ = (m * s⁻¹) * z := by rw [← hsm]; group
           _ = m * (s⁻¹ * z) := by group
       · rw [← commutatorElement_inv, h0]
-        exact elemAbelian_inv (isElemAbelian_of_le hT (normIn_le T T₁)) hu
+        exact elemAbelian_inv (Quasithin.S153D.isElemAbelian_mono_152 hT (normIn_le T T₁)) hu
     intro l hl l' hl' hn hn'
     rw [key l hl hn, key l' hl' hn']
   exact h.false_of_kappa hq hκT (hκ T₁ h₁) (hκ T₂ h₂) hℓ hℓκ hconst

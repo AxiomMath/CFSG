@@ -3,17 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.SylowTrick
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.LargeInv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Second
+public import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.EvenSporadicStandard.YS14
 
 open scoped Pointwise
-
-theorem mulAut_apply_apply_of_mul_eq_one {K : Type*} [Group K] {α : MulAut K}
-    (hαα : α * α = 1) (a : K) : α (α a) = a := by
-  have h := congrArg (fun f : MulAut K => f a) hαα
-  simpa using h
 
 theorem mulEquiv_isLargeInv_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
     IsLargeInv a ↔ IsLargeInv (e a) := by
@@ -42,8 +39,8 @@ theorem mulEquiv_isLargeInv_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (S : Subgroup K) (hS : ∀ x ∈ S, α x ∈ S) : S ≃* S where
   toFun s := ⟨α (s : K), hS (s : K) s.2⟩
   invFun s := ⟨α (s : K), hS (s : K) s.2⟩
-  left_inv s := Subtype.ext (mulAut_apply_apply_of_mul_eq_one hαα (s : K))
-  right_inv s := Subtype.ext (mulAut_apply_apply_of_mul_eq_one hαα (s : K))
+  left_inv s := Subtype.ext (apply_apply_of_mul_self_eq_one hαα (s : K))
+  right_inv s := Subtype.ext (apply_apply_of_mul_self_eq_one hαα (s : K))
   map_mul' s t := Subtype.ext (map_mul α (s : K) (t : K))
 
 @[expose] def largeInvSet {K : Type*} [Group K] (S : Subgroup K) : Set K :=
@@ -78,26 +75,6 @@ theorem closure_exp_two_comm {K : Type*} [Group K] (G : Set K) (hG2 : ∀ x ∈ 
   | inv x hx ihx =>
     rw [inv_eq_of_mul_eq_one_right ihx]
     exact ihx
-
-theorem exists_sylow_two_fixed {K : Type*} [Group K] [Finite K] (α : MulAut K)
-    (hαα : α * α = 1) : ∃ S : Sylow 2 K, α • S = S := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := finite_subgroup_of_finite K
-  have : Finite (Sylow 2 K) :=
-    Finite.of_injective (fun S : Sylow 2 K => (S : Subgroup K)) (fun _ _ h => Sylow.ext h)
-  have hmod : Nat.card (Sylow 2 K) ≡ 1 [MOD 2] := card_sylow_modEq_one 2 K
-  have hodd : Odd (Nat.card (Sylow 2 K)) := by
-    rw [Nat.odd_iff]
-    simpa [Nat.ModEq] using hmod
-  have hα4 : α ^ 4 = 1 := by
-    rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two, hαα, one_mul]
-  have hσ : (MulAction.toPerm α : Equiv.Perm (Sylow 2 K)) ^ 4 = 1 := by
-    have h : (MulAction.toPerm α : Equiv.Perm (Sylow 2 K)) =
-        MulAction.toPermHom (MulAut K) (Sylow 2 K) α := rfl
-    rw [h, ← map_pow, hα4, map_one]
-  obtain ⟨S, hS⟩ := exists_fixed_of_pow_four_eq_one (MulAction.toPerm α) hσ hodd
-  exact ⟨S, hS⟩
 
 theorem involutionFixesElem_of_sylow_large_invs {K : Type*} [Group K] [Finite K] {T : Type*}
     [Group T]
@@ -158,7 +135,7 @@ theorem involutionFixesElem_of_sylow_large_invs {K : Type*} [Group K] [Finite K]
       rw [MulAut.smul_def]
       exact hEα y hy
     · intro hx
-      exact ⟨α x, hEα x hx, by rw [MulAut.smul_def, mulAut_apply_apply_of_mul_eq_one hαα]⟩
+      exact ⟨α x, hEα x hx, by rw [MulAut.smul_def, apply_apply_of_mul_self_eq_one hαα]⟩
   have hψ : ∀ v ∈ Subgroup.closure {x : T | IsLargeInv x},
       ((φ.symm v : ↥(S : Subgroup K)) : K) ∈ Subgroup.closure (largeInvSet (S : Subgroup K)) := by
     intro v hv

@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusFamilies
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLLieInner
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLLieOutRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,11 +22,6 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator
       ζ ^ p = 1 → (∀ x ∈ Ē, ζ x = x) → Group.IsSolvable ↥(autFix ζ) →
       (∃ k : ℕ, γ ^ r ^ k = 1) → (∀ x ∈ Ē, γ x ∈ Ē) → γ * ζ = ζ * γ → (∃ x ∈ Ē, γ x ≠ x) → False
 
-theorem autConj_mul_conj_mul_inv {S : Type*} [Group S] (ζ : MulAut S) (x : S) :
-    ζ * MulAut.conj x * ζ⁻¹ = MulAut.conj (ζ x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 section Cell
 
 
@@ -36,8 +35,8 @@ theorem kFactSPLBlockTorusCaseBLie_of_cell (hcell : SPLLieInnerCell) :
   have hs : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hL.1.2.1
   have hnab := hL.1.2.2
   have hZ : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.center_eq_bot_of_simple hnab
-  have hinj := conj_injective_of_center_eq_bot' hZ
+    center_eq_bot_of_nonabelian hnab
+  have hinj := conj_injective_of_center_bot hZ
   have hEinn : E ≤ CFSG.AGLEmbedding.ParabAutIrr.inn (↥L ⧸ Subgroup.center ↥L) :=
     hdata.le_inn (outPTwoGen_of_lie d hd e hp hp2)
   set S := ↥L ⧸ Subgroup.center ↥L
@@ -62,15 +61,15 @@ theorem kFactSPLBlockTorusCaseBLie_of_cell (hcell : SPLLieInnerCell) :
     exact hdata.card
   · intro x hx
     apply hinj
-    rw [← autConj_mul_conj_mul_inv, mul_inv_eq_iff_eq_mul]
+    rw [← Fischer.mul_conj_mul_inv, mul_inv_eq_iff_eq_mul]
     exact hdata.zeta_comm _ ((hmem x).1 hx)
   · intro x hx
-    rw [hmem, ← autConj_mul_conj_mul_inv]
+    rw [hmem, ← Fischer.mul_conj_mul_inv]
     exact hdata.gamma_norm _ ((hmem x).1 hx)
   · obtain ⟨a, ha, hne⟩ := hdata.gamma_act
     obtain ⟨x, hx⟩ := hEinn ha
     refine ⟨x, (hmem x).2 (hx ▸ ha), fun hxx => hne ?_⟩
-    rw [← hx, autConj_mul_conj_mul_inv, hxx]
+    rw [← hx, Fischer.mul_conj_mul_inv, hxx]
 
 end Cell
 

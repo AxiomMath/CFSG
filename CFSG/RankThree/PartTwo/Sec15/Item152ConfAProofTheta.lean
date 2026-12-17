@@ -110,7 +110,7 @@ theorem PData152.ne_three
   obtain ⟨hXs, hX60⟩ := Proof152Gen.isSimpleGroup_theta_quot_of_ctx152 hctx
   obtain ⟨R, hR, hPR, -⟩ := hPd.char_p
   have hPθ := le_theta_of_le_sylow (by norm_num) hXs hX60 hR hPR
-  obtain ⟨-, hθ3⟩ := Sec6.theta_solvable_and_not_dvd X
+  obtain ⟨-, hθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X
   have hdvd : Nat.card P ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) X) :=
     Subgroup.card_dvd_of_le hPθ
   apply hθ3

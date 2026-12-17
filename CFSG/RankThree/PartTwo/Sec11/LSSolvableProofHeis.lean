@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofCentral
 public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,15 +46,6 @@ theorem exists_maximal_abelian [Finite Y] (Z R : Subgroup Y) (hZR : Z ≤ R)
   have hBA : B ≤ A := hA.2 hBS le_sup_left
   exact hBA (Subgroup.mem_sup_right (Subgroup.mem_zpowers x))
 
-theorem commutatorElement_mul_left_of_central {a b x : Y} (hb : ⁅b, x⁆ ∈ Subgroup.center Y) :
-    ⁅a * b, x⁆ = ⁅a, x⁆ * ⁅b, x⁆ := by
-  have hc := Subgroup.mem_center_iff.mp hb
-  rw [commutatorElement_def, commutatorElement_def, commutatorElement_def] at *
-  calc a * b * x * (a * b)⁻¹ * x⁻¹ = a * (b * x * b⁻¹ * x⁻¹) * x * a⁻¹ * x⁻¹ := by group
-    _ = (b * x * b⁻¹ * x⁻¹) * a * x * a⁻¹ * x⁻¹ := by rw [hc a]
-    _ = (b * x * b⁻¹ * x⁻¹) * (a * x * a⁻¹ * x⁻¹) := by group
-    _ = (a * x * a⁻¹ * x⁻¹) * (b * x * b⁻¹ * x⁻¹) := by rw [hc]
-
 theorem relIndex_le_of_commutator [Finite Y] {Z A R : Subgroup Y} (hAR : A ≤ R)
     (hA : A ≤ Subgroup.centralizer (A : Set Y)) (hRR : ⁅R, R⁆ ≤ Subgroup.center Y)
     (hcent : ∀ a ∈ A, (∀ x ∈ R, a * x = x * a) → a ∈ Z) {s m : ℕ} (hs : s.Prime)
@@ -73,7 +65,7 @@ theorem relIndex_le_of_commutator [Finite Y] {Z A R : Subgroup Y} (hAR : A ≤ R
         funext i
         apply Subtype.ext
         simp only [Subgroup.coe_mul, Pi.mul_apply]
-        exact commutatorElement_mul_left_of_central (hRR (hmem b i)) }
+        exact commutatorElement_mul_left_of_mem_center (hRR (hmem b i)) }
   have hker : F.ker ≤ Z.subgroupOf A := by
     intro a ha
     rw [Subgroup.mem_subgroupOf]

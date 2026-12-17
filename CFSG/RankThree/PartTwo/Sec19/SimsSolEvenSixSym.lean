@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSOne
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSTwo
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiDefs
 public import CFSG.GF2Type.Smith1979W3.KProper
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +40,7 @@ theorem inCatalog_of_extraspecial
     unfold inSubgroup
     rw [C.S.cent x hx hx1]
     show CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({x} : Set G)) = _
-    rw [centralizer_singleton_eq_zpowers]
+    rw [y10xA_centralizer_singleton_eq]
   have hord : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
   rw [← hF] at hext hcard
   exact inCatalog_of_smithThreeConcl
@@ -66,7 +67,7 @@ theorem inCatalog_of_yamaki (hYamaki : YamakiSp62CharTwo)
       rw [C.S.normalizer_Q_eq]
       exact hSM
     have h2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 M ⊔ (S : Subgroup G) : Subgroup G) :=
-      (isPGroup_pCoreOf' M).to_sup_of_normal_left' S.isPGroup hN
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).to_sup_of_normal_left' S.isPGroup hN
     rw [← S.maximal_isPGroup.eq_of_ge h2 le_sup_right]
     exact le_sup_left
   have hcomm : ∀ s ∈ (S : Subgroup G), s * r = r * s := fun s hs => by
@@ -98,7 +99,7 @@ theorem inCatalog_of_sym_of_residual
   · exact Cfg.PiData.inCatalog_of_centInM_sym hNode C D hR hH
   push Not at hH
   obtain ⟨x, hx, hx1, hxM⟩ := hH
-  have hK : ¬ CGOf x ≤ M := fun h => hxM (by rw [centralizer_singleton_eq_zpowers]; exact h)
+  have hK : ¬ CGOf x ≤ M := fun h => hxM (by rw [y10xA_centralizer_singleton_eq]; exact h)
   have hl : barLen (Multiplicative.toAdd (D.piQ ⟨x, hx⟩)) = 2 := by
     by_contra hl
     have h4 : barLen (Multiplicative.toAdd (D.piQ ⟨x, hx⟩)) ≠ 4 := by

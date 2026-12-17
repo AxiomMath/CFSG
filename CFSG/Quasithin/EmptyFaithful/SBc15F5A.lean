@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc15F5Def
 public import CFSG.Quasithin.EmptyFaithful.SBc15F5Dec
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -32,10 +34,6 @@ theorem fixes_of_normalizes {x : Fin 5} {g : Perm (Fin 5)}
   have h1 := h v hvs hvx hvsq
   rw [Perm.mul_apply, Perm.mul_apply] at h1
   exact hvy (Perm.eq_inv_iff_eq.mpr h1)
-
-theorem natCard_eq_card_filter (H : Subgroup (Perm (Fin 5))) [DecidablePred (· ∈ H)] :
-    Nat.card H = (Finset.univ.filter (· ∈ H)).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 theorem exists_fixed_point {V : Subgroup (Perm (Fin 5))} (hV : Nat.card V = 4) :
     ∃ x : Fin 5, ∀ g ∈ V, g x = x := by

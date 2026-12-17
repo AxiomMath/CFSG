@@ -82,3 +82,17 @@ open CFSG.KS (lget)
 end CFSG.KC.SurjK
 
 end
+
+namespace CFSG.KC.SurjK.Pf
+
+public theorem _root_.CFSG.KC.K3.ProgP.digV_spec {c : Nat} (h : digV c < 10) : 48 ≤ c ∧ c ≤ 57 ∧ digV c = c - 48 := by
+  unfold digV at h ⊢
+  cases hb : CFSG.KLie.CT.andB (Nat.ble 48 c) (Nat.ble c 57)
+  · rw [hb] at h
+    exact absurd h (Nat.lt_irrefl 10)
+  · have hb' : Nat.ble 48 c = true ∧ Nat.ble c 57 = true := by
+      revert hb
+      cases Nat.ble 48 c <;> cases Nat.ble c 57 <;> decide
+    exact ⟨Nat.le_of_ble_eq_true hb'.1, Nat.le_of_ble_eq_true hb'.2, rfl⟩
+
+end CFSG.KC.SurjK.Pf

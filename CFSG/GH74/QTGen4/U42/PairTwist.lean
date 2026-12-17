@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -56,18 +57,11 @@ def centralShear (c : K →* K) (hcentral : ∀ x : K, c x ∈ Subgroup.center K
       _ = c x * ((x * c y) * y) := by rw [hc]
       _ = (c x * x) * (c y * y) := by simp only [mul_assoc]
 
-theorem symm_mem_center (e : K ≃* L) {y : L} (hy : y ∈ Subgroup.center L) :
-    e.symm y ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  apply e.injective
-  simpa only [map_mul, e.apply_symm_apply] using Subgroup.mem_center_iff.mp hy (e x)
-
 def twist (e : K ≃* L) (Z : Subgroup L) (hZ : Z ≤ Subgroup.center L)
     (χ : K →* Z) (hkill : ∀ x : K, e x ∈ Z → χ x = 1) : K ≃* L :=
   let c : K →* K := e.symm.toMonoidHom.comp (Z.subtype.comp χ)
   have hc : ∀ x : K, c x ∈ Subgroup.center K := fun x =>
-    symm_mem_center e (hZ (χ x).property)
+    symm_mem_center_of_mulEquiv e (hZ (χ x).property)
   have hcc : ∀ x : K, c (c x) = 1 := by
     intro x
     have hx : e (c x) ∈ Z := by

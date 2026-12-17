@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrL
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrSP
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameBalIVertex
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrSAlpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -36,7 +39,7 @@ theorem FrameTwins.exists_sylow_centralized {Ω : Set (Subgroup G)} {M M' : Subg
     (hTx : T ≤ Subgroup.centralizer ({x} : Set G)) :
     ∃ P : Subgroup G, IsSylow2In P (M ⊔ M') ∧ x ∈ P ∧ ∀ y ∈ T, ∀ p ∈ P, y * p = p * y := by
   have hTN : T ≤ Subgroup.normalizer ((M ⊔ M' : Subgroup G) : Set G) :=
-    fun y hy => T3CII.mem_normalizer_sup (hTM hy) (hTM' hy)
+    fun y hy => mem_normalizer_sup_of_mem (hTM hy) (hTM' hy)
   have hX2 : IsPGroup 2 (Subgroup.zpowers x) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hx2
   have hxT : x ∈ Subgroup.normalizer (T : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy =>
@@ -103,15 +106,6 @@ theorem closure_triple_eq_mul_right (m x ℓ : G) :
     · exact Subgroup.subset_closure (by simp)
     · exact (Subgroup.closure ({m, x, ℓ} : Set G)).mul_mem hℓ' hm'
 
-theorem mem_trivialOnQuot_of_isUniqueInvolution {M : Subgroup G} {m : G}
-    (hm : IsUniqueInvolution M m) : m ∈ Balance.Bootstrap.trivialOnQuot M := by
-  refine ⟨Subgroup.le_normalizer hm.mem, fun y hy => ?_⟩
-  have hc : m * y = y * m :=
-    (Subgroup.mem_centralizer_singleton_iff.mp (Sec6Gen.le_centralizer_of_isUniqueInvolution hm hy)).symm
-  have : ⁅m, y⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr hc
-  rw [this]
-  exact Subgroup.one_mem _
-
 theorem vertexW_of_twins [FrameCore G] (hnab : ∃ x y : G, x * y ≠ y * x) {K₀ : Subgroup G}
     {M M' R R' : Subgroup G} {m x ℓ c : G}
     (dM : FrameTwins (CoreAssembly.conjClass K₀) M M' m)
@@ -126,9 +120,9 @@ theorem vertexW_of_twins [FrameCore G] (hnab : ∃ x y : G, x * y ≠ y * x) {K�
     VertexW M M' R R' m x ℓ c := by
   have hm2 : m * m = 1 := dM.hz.sq
   have hMC : M ≤ Subgroup.centralizer ({m} : Set G) :=
-    Sec6Gen.le_centralizer_of_isUniqueInvolution dM.hz
+    le_centralizer_of_unique dM.hz
   have hM'C : M' ≤ Subgroup.centralizer ({m} : Set G) :=
-    Sec6Gen.le_centralizer_of_isUniqueInvolution dM.hz'
+    le_centralizer_of_unique dM.hz'
   have hxM : x ∈ M ⊔ M' := sup_le_sup hR.1 hR'.1 hxR
   have hmx : m * x = x * m :=
     (Subgroup.mem_centralizer_singleton_iff.mp (sup_le hMC hM'C hxM)).symm
@@ -203,10 +197,10 @@ theorem vertexW_of_twins [FrameCore G] (hnab : ∃ x y : G, x * y ≠ y * x) {K�
         _ = 1 := mul_inv_cancel m
   · rcases hc with rfl | rfl
     · exact hℓM
-    · exact Subgroup.mul_mem _ hℓM (mem_trivialOnQuot_of_isUniqueInvolution dM.hz)
+    · exact Subgroup.mul_mem _ hℓM (C5O.mem_trivialOnQuot_of_isUniqueInvolution dM.hz)
   · rcases hc with rfl | rfl
     · exact hℓM'
-    · exact Subgroup.mul_mem _ hℓM' (mem_trivialOnQuot_of_isUniqueInvolution dM.hz')
+    · exact Subgroup.mul_mem _ hℓM' (C5O.mem_trivialOnQuot_of_isUniqueInvolution dM.hz')
   ·
     have hc1 : c ≠ 1 := by
       rcases hc with rfl | rfl
@@ -310,7 +304,7 @@ theorem frameHyp51L_holds : FrameHyp51L := by
   have hT8 : Nat.card T = 8 := d.card8 L hLΩ T hTsyl
   have hℓT : ℓ ∈ T := mem_of_isPGroup hℓ hTsyl.1 hT2 (by omega)
   have hTz : T ≤ Subgroup.centralizer ({z} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' d.hz hTN
+    T3.le_centralizer_of_le_normalizer' d.hz hTN
   obtain ⟨huK, hu2, hu1, huz, huzc⟩ := d.isAInv_facts ⟨J₁, hv⟩
   obtain ⟨M₁, hvM⟩ := IsAInv.mul_involution hΩ hK ⟨J₁, hv⟩
   have hℓz : ℓ ≠ z := fun e => hLtw ⟨hLΩ, z, d.hz, e ▸ hℓ⟩
@@ -335,35 +329,35 @@ theorem frameHyp51L_holds : FrameHyp51L := by
   have hKfr : ∀ {c : G}, c = ℓ ∨ c = ℓ * z →
       Hyp51At (Subgroup.closure ({z, u, ℓ} : Set G)) c := fun hc =>
     hyp51At_of_frameL hmod.1 hmod.2 TwinCentRes.modelFactM12_of_certs
-      TwinThmEW.t4Supply_of_twoClass frameOuterFixedOddFree_PSU3
-      (CFSG.Sporadic.Mathieu.fam_m12_simplicity).1 m12_nonabelian g2ModelInnerOddFree_holds
+      TwinThmEW.t4Supply_of_twoClass CFSG.ClassicalInvolution.Q3.TL4.U3.outerFixedOddFree_psu3
+      (CFSG.Sporadic.Mathieu.fam_m12_simplicity).1 Quasithin.Gold14610.m12_noncomm g2ModelInnerOddFree_holds
       hT hcit hP h.nonabelian d hK hLΩ hTsyl hℓ hℓz hTz huK hu2 hTu hc
-  have hvJ : AViol (CoreAssembly.conjClass K) J₁ K u z := aviol_symm_of_hypOmegaGen hΩ hK hv
+  have hvJ : AViol (CoreAssembly.conjClass K) J₁ K u z := Thm3Step.S5.aViol_symm hΩ hK hv
   obtain ⟨J₁', dJ⟩ := h.twinPair_of_aviol hv.mem hvJ
   have hzJ : z ∈ J₁ ⊔ J₁' := IsAInv.mem_sup dJ ⟨K, hvJ⟩
   have hJfr : Hyp51At (Subgroup.closure ({u, z, ℓ} : Set G)) (ℓ * u) :=
     hyp51At_of_frameL hmod.1 hmod.2 TwinCentRes.modelFactM12_of_certs
-      TwinThmEW.t4Supply_of_twoClass frameOuterFixedOddFree_PSU3
-      (CFSG.Sporadic.Mathieu.fam_m12_simplicity).1 m12_nonabelian g2ModelInnerOddFree_holds
+      TwinThmEW.t4Supply_of_twoClass CFSG.ClassicalInvolution.Q3.TL4.U3.outerFixedOddFree_psu3
+      (CFSG.Sporadic.Mathieu.fam_m12_simplicity).1 Quasithin.Gold14610.m12_noncomm g2ModelInnerOddFree_holds
       hT hcit hP h.nonabelian dJ hv.mem hLΩ hTsyl hℓ hℓu hTu hzJ d.hz.sq hTz (Or.inr rfl)
   have hvM' : AViol (CoreAssembly.conjClass K) M₁ K (z * u) z :=
-    aviol_symm_of_hypOmegaGen hΩ hK hvM
+    Thm3Step.S5.aViol_symm hΩ hK hvM
   obtain ⟨M₁', dM⟩ := h.twinPair_of_aviol hvM.mem hvM'
   have hzM : z ∈ M₁ ⊔ M₁' := IsAInv.mem_sup dM ⟨K, hvM'⟩
   have hMfr : Hyp51At (Subgroup.closure ({z * u, z, ℓ} : Set G)) (ℓ * (z * u)) :=
     hyp51At_of_frameL hmod.1 hmod.2 TwinCentRes.modelFactM12_of_certs
-      TwinThmEW.t4Supply_of_twoClass frameOuterFixedOddFree_PSU3
-      (CFSG.Sporadic.Mathieu.fam_m12_simplicity).1 m12_nonabelian g2ModelInnerOddFree_holds
+      TwinThmEW.t4Supply_of_twoClass CFSG.ClassicalInvolution.Q3.TL4.U3.outerFixedOddFree_psu3
+      (CFSG.Sporadic.Mathieu.fam_m12_simplicity).1 Quasithin.Gold14610.m12_noncomm g2ModelInnerOddFree_holds
       hT hcit hP h.nonabelian dM hvM.mem hLΩ hTsyl hℓ hℓzu hTzu hzM d.hz.sq hTz (Or.inr rfl)
   have hBJ : Subgroup.closure ({u, z, ℓ} : Set G) = Subgroup.closure ({z, u, ℓ} : Set G) := by
     rw [Set.insert_comm]
   rw [hBJ] at hJfr
   rw [closure_mul_triple_eq] at hMfr
   have hBE : IsElemAbelian 2 (Subgroup.closure ({z, u, ℓ} : Set G)) :=
-    T8T.isElemAbelian_closure_three d.hz.sq hu2 hℓ.sq hzu hzℓ huℓ
+    ConnectedA2.isElemAbelian_closure_triple d.hz.sq hu2 hℓ.sq hzu hzℓ huℓ
   have hnot : ℓ ∉ Subgroup.closure ({z, u} : Set G) := by
     intro hmem
-    rcases ChainFrame.mem_closure_four d.hz.sq hu2 hzu hmem with e | e | e | e
+    rcases mem_closure_pair_of_comm d.hz.sq hu2 hzu hmem with e | e | e | e
     · exact hℓ.ne_one e
     · exact hℓz e
     · exact hℓu e

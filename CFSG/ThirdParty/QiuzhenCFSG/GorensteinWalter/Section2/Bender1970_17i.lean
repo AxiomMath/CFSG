@@ -6,6 +6,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnorm
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarCommute
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs_2
 
 namespace CFSG
 end CFSG
@@ -31,78 +36,6 @@ namespace CFSG.GorensteinWalter
 universe u v
 
 /-! ## Local q-core helpers used by the residual assembly -/
-
-/-- A subnormal `p`-subgroup of `B` lies in `O_p(B)`. -/
-private theorem le_qCoreOf_of_isSubnormal_isPGroup_local
-    {G : Type u} [Group G] [Finite G]
-    (B S : Subgroup G) (p : ℕ) (_hp : p.Prime)
-    (hSB : S ≤ B) (hS : (S.subgroupOf B).IsSubnormal) (hSp : IsPGroup p S) :
-    S ≤ qCoreOf B p := by
-  rcases (Subgroup.IsSubnormal.isSubnormal_iff (G := ↥B) (H := S.subgroupOf B)).1 hS with
-    ⟨n, f, hmono, hnorm, hf0, hfn⟩
-  have hmain : ∀ i : ℕ, i ≤ n → S ≤ qCoreOf ((f i).map B.subtype) p := by
-    intro i hi
-    induction i with
-    | zero =>
-      have hK0 : (f 0).map B.subtype = S := by
-        rw [hf0]
-        exact Subgroup.map_subgroupOf_eq_of_le hSB
-      have hSleK : S ≤ (f 0).map B.subtype := by rw [hK0]
-      have hSnorm : IsNormalIn S ((f 0).map B.subtype) := by
-        rw [hK0]
-        refine ⟨le_rfl, ?_⟩
-        intro a ha x hx
-        exact S.mul_mem (S.mul_mem ha hx) (S.inv_mem ha)
-      exact le_qCoreOf_of_normal_isPGroup ((f 0).map B.subtype) S p hSleK (by
-        rw [Subgroup.normal_subgroupOf_iff_le_normalizer hSleK]
-        exact le_normalizer_of_isNormalIn hSnorm) hSp
-    | succ i ih =>
-      have hKi : IsNormalIn ((f i).map B.subtype) ((f (i + 1)).map B.subtype) := by
-        refine ⟨Subgroup.map_mono (f := B.subtype) (hmono (Nat.le_succ i)), ?_⟩
-        intro b hb x hx
-        rcases (Subgroup.mem_map).1 hx with ⟨x0, hx0, rfl⟩
-        rcases (Subgroup.mem_map).1 hb with ⟨b0, hb0, rfl⟩
-        have hconj : b0 * x0 * b0⁻¹ ∈ f i :=
-          (Subgroup.normal_subgroupOf_iff (hmono (Nat.le_succ i))).mp (hnorm i)
-            x0 b0 hx0 hb0
-        exact Subgroup.mem_map.mpr ⟨b0 * x0 * b0⁻¹, hconj, by simp [mul_assoc]⟩
-      have hQleK : S ≤ qCoreOf ((f i).map B.subtype) p :=
-        ih (Nat.le_of_succ_le hi)
-      have hQleN : qCoreOf ((f i).map B.subtype) p ≤ qCoreOf ((f (i + 1)).map B.subtype) p := by
-        exact qCoreOf_le_qCoreOf_of_isNormalIn
-          ((f i).map B.subtype) ((f (i + 1)).map B.subtype) p hKi
-      exact hQleK.trans hQleN
-  have hSleB : S ≤ qCoreOf B p := by
-    have h := hmain n (le_rfl)
-    have htop : (⊤ : Subgroup (↥B)).map B.subtype = B := by
-      simpa [MonoidHom.range_eq_map] using (Subgroup.range_subtype (H := B))
-    rw [hfn] at h
-    simpa [htop] using h
-  exact hSleB
-
-/-- `O_q(A) ≤ O^s(F*(A))` for distinct primes. -/
-private theorem qCoreOf_le_pResidualOf_of_ne_local
-    {G : Type u} [Group G] [Finite G]
-    (A : Subgroup G) (p s : ℕ) (hp : p.Prime) (hs : s.Prime) (hne : p ≠ s) :
-    qCoreOf A p ≤ pResidualOf (generalizedFittingSubgroupOf A) s := by
-  let H : Subgroup G := generalizedFittingSubgroupOf A
-  intro x hx
-  have hxH : x ∈ H :=
-    (fstar_qCoreOf_le_fittingSubgroupOf A p hp).trans le_sup_left hx
-  let xQ : ↥(qCoreOf A p) := ⟨x, hx⟩
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact s.Prime := ⟨hs⟩
-  rcases (IsPGroup.iff_orderOf.mp (qCoreOf_isPGroup A p)) xQ with ⟨k, hk⟩
-  have hpndvd : ¬ p ∣ s := by
-    intro hdiv
-    exact hne ((Nat.prime_dvd_prime_iff_eq hp hs).mp hdiv)
-  have hcopPow : Nat.Coprime s (p ^ k) := hp.coprime_pow_of_not_dvd hpndvd
-  have hord : orderOf x = orderOf xQ :=
-    (orderOf_injective (qCoreOf A p).subtype (qCoreOf A p).subtype_injective xQ)
-  have hcop : Nat.Coprime s (orderOf x) := by
-    rw [hord, hk]
-    exact hcopPow
-  exact fstar_mem_pResidualOf_of_order_coprime H s hs hxH hcop
 
 /-- `O^p(H) ≤ O^p(K)` when `H ≤ K`. -/
 private theorem pResidualOf_mono_local
@@ -175,7 +108,7 @@ private theorem pResidualOf_mono_local
       refine IsPGroup.of_card (n := m) ?_
       rw [← hm]
       exact (Subgroup.index_eq_card (M.subgroupOf H)).symm
-    exact fstar_pResidualOf_le_of_quotient_isPGroup H M p hp hMleH hMnorm hQ
+    exact pResidualOf_le_of_quotient_isPGroup H M p hp hMleH hMnorm hQ
   have hxM : (hH : G) ∈ M := hResM (Subgroup.mem_map.mpr ⟨hH, hhH, rfl⟩)
   have hxL : (hH : G) ∈ L := hML hxM
   rcases (Subgroup.mem_map).1 hxL with ⟨k, hkN, hk⟩
@@ -192,7 +125,7 @@ private theorem qCoreOf_le_pResidualOf_fitting_of_ne_local
     qCoreOf A q ≤ pResidualOf (fittingSubgroupOf A) p := by
   let F : Subgroup G := fittingSubgroupOf A
   intro x hx
-  have hxF : x ∈ F := fstar_qCoreOf_le_fittingSubgroupOf A q hq hx
+  have hxF : x ∈ F := qCoreOf_le_fittingSubgroupOf A q hq hx
   let xQ : ↥(qCoreOf A q) := ⟨x, hx⟩
   have : Fact q.Prime := ⟨hq⟩
   have : Fact p.Prime := ⟨hp⟩
@@ -206,7 +139,7 @@ private theorem qCoreOf_le_pResidualOf_fitting_of_ne_local
   have hcop : Nat.Coprime p (orderOf x) := by
     rw [hord, hk]
     exact hcopPow
-  exact fstar_mem_pResidualOf_of_order_coprime F p hp hxF hcop
+  exact mem_pResidualOf_of_order_coprime F p hp hxF hcop
 
 /-- A join of finitely many normal `p`-subgroups is a `p`-group. -/
 private theorem isPGroup_iSup_of_normal_local
@@ -228,7 +161,7 @@ private theorem isPGroup_iSup_of_normal_local
       have hSle : S ≤ ⨆ i, X i := by
         exact iSup_le (fun i => iSup_le (fun hi => le_iSup X i))
       have hSleN : S ≤ Subgroup.normalizer (X a : Set G) :=
-        hSle.trans (le_normalizer_of_isNormalIn (hN a))
+        hSle.trans (le_normalizer_of_isNormalIn_local (hN a))
       have hSp : IsPGroup p S := ih
       have hXap : IsPGroup p (X a) := hX a
       have hsup : IsPGroup p (↥(S ⊔ X a : Subgroup G)) :=
@@ -238,26 +171,6 @@ private theorem isPGroup_iSup_of_normal_local
   have huniv : (⨆ i ∈ (Finset.univ : Finset ι), X i) = (⨆ i, X i) := by
     simp
   exact huniv ▸ hmain Finset.univ
-
-/-- The join of subgroups normal in `B` is normal in `B`. -/
-private theorem isNormalIn_iSup_local
-    {G : Type u} [Group G] {ι : Type*} (X : ι → Subgroup G) (B : Subgroup G)
-    (h : ∀ i : ι, IsNormalIn (X i) B) :
-    IsNormalIn (⨆ i : ι, X i) B := by
-  refine ⟨?_, ?_⟩
-  · exact iSup_le (fun i => (h i).1)
-  · intro b hb x hx
-    rw [Subgroup.iSup_eq_closure] at hx
-    refine Subgroup.closure_induction'' ?_ ?_ ?_ ?_ hx
-    · intro y hy
-      rcases (Set.mem_iUnion).1 hy with ⟨i, hyi⟩
-      exact (le_iSup (f := fun i : ι => X i) i) ((h i).2 b hb y hyi)
-    · intro y hy
-      rcases (Set.mem_iUnion).1 hy with ⟨i, hyi⟩
-      exact (le_iSup (f := fun i : ι => X i) i) ((h i).2 b hb y⁻¹ ((X i).inv_mem hyi))
-    · simp
-    · intro y z _ _ hyP hzP
-      simpa [mul_assoc, mul_left_comm, mul_right_comm] using (⨆ i : ι, X i).mul_mem hyP hzP
 
 /-- `subgroupOf` distributes over an `iSup` when all terms are contained in
 the intermediate subgroup. -/
@@ -287,7 +200,7 @@ private theorem isPGroup_quotient_of_le_normal_local
   let f : G ⧸ H →* G ⧸ K := QuotientGroup.map H K (MonoidHom.id G) hHK
   have hsurj : Function.Surjective f := by
     intro q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro g
     exact ⟨QuotientGroup.mk' H g, rfl⟩
   exact hQ.of_surjective f hsurj
@@ -308,21 +221,21 @@ private theorem pResidualOf_fitting_eq_iSup_qCoreOf_of_ne_local
   have hJleF : J ≤ F := by
     refine iSup_le ?_
     intro q
-    exact fstar_qCoreOf_le_fittingSubgroupOf A q.1 q.2.1
+    exact qCoreOf_le_fittingSubgroupOf A q.1 q.2.1
   have hJnormF : IsNormalIn J F := by
-    refine isNormalIn_iSup_local (fun q : {q : ℕ // q.Prime ∧ q ≠ p} => qCoreOf A q.1) F ?_
+    refine isNormalIn_iSup (fun q : {q : ℕ // q.Prime ∧ q ≠ p} => qCoreOf A q.1) F ?_
     intro q
-    refine ⟨fstar_qCoreOf_le_fittingSubgroupOf A q.1 q.2.1, ?_⟩
+    refine ⟨qCoreOf_le_fittingSubgroupOf A q.1 q.2.1, ?_⟩
     intro f hf x hx
     exact (qCoreOf_normal_in A q.1).2 f (hFleA hf) x hx
   have hJnorm : (J.subgroupOf F).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hJleF]
-    exact le_normalizer_of_isNormalIn hJnormF
+    exact le_normalizer_of_isNormalIn_local hJnormF
   apply le_antisymm
   · let π : F →* F ⧸ J.subgroupOf F := QuotientGroup.mk' (J.subgroupOf F)
     let ι := ↥((Nat.card (↥A)).primeFactors.attach)
     let Q : ι → Subgroup G := fun i => qCoreOf A i.1.1
-    have hQF : ∀ i : ι, Q i ≤ F := fun i => fstar_qCoreOf_le_fittingSubgroupOf A i.1.1
+    have hQF : ∀ i : ι, Q i ≤ F := fun i => qCoreOf_le_fittingSubgroupOf A i.1.1
       (Nat.prime_of_mem_primeFactors i.1.2)
     let Y : ι → Subgroup (F ⧸ J.subgroupOf F) :=
       fun i => ((Q i).subgroupOf F).map π
@@ -353,7 +266,7 @@ private theorem pResidualOf_fitting_eq_iSup_qCoreOf_of_ne_local
     have hQnormF : ∀ i : ι, ((Q i).subgroupOf F).Normal := by
       intro i
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer (hQF i)]
-      exact le_normalizer_of_isNormalIn
+      exact le_normalizer_of_isNormalIn_local
         (show IsNormalIn (Q i) F from by
           refine ⟨hQF i, ?_⟩
           intro f hf x hx
@@ -382,7 +295,7 @@ private theorem pResidualOf_fitting_eq_iSup_qCoreOf_of_ne_local
       have hQtop : IsPGroup p ↥(⊤ : Subgroup (F ⧸ J.subgroupOf F)) := by
         exact hYtop ▸ hYsup
       exact hQtop.of_equiv (Subgroup.topEquiv (G := F ⧸ J.subgroupOf F))
-    exact fstar_pResidualOf_le_of_quotient_isPGroup F J p hp hJleF hJnorm hQquot
+    exact pResidualOf_le_of_quotient_isPGroup F J p hp hJleF hJnorm hQquot
   · refine iSup_le ?_
     intro q
     exact qCoreOf_le_pResidualOf_fitting_of_ne_local A p q.1 hp q.2.1 q.2.2
@@ -413,7 +326,7 @@ private theorem isPGroup_quotientMap_of_le_residual_local
     constructor
     · intro hy
       rcases (MonoidHom.mem_range).1 hy with ⟨x, rfl⟩
-      refine Quotient.inductionOn' x ?_
+      refine Quotient.inductionOn x ?_
       intro h
       exact Subgroup.mem_map.mpr ⟨Subgroup.inclusion hHX h,
         Subgroup.mem_subgroupOf.mpr h.2, by
@@ -450,16 +363,16 @@ private theorem pResidualOf_sup_le_local
   have hREX : RE ≤ X := (pResidualOf_le E p).trans le_sup_right
   have hNX : N ≤ X := sup_le hRFX hREX
   have hRFn : IsNormalIn RF X := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (F := F) (K := (RF.subgroupOf F))
-      (fstar_pResidualOf_subgroupOf_characteristic F p) hF
+      (pResidualOf_subgroupOf_characteristic F p) hF
     have hmap : (RF.subgroupOf F).map F.subtype = RF :=
       Subgroup.map_subgroupOf_eq_of_le (pResidualOf_le F p)
     simpa [RF, hmap] using h
   have hREn : IsNormalIn RE X := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (F := E) (K := (RE.subgroupOf E))
-      (fstar_pResidualOf_subgroupOf_characteristic E p) hE
+      (pResidualOf_subgroupOf_characteristic E p) hE
     have hmap : (RE.subgroupOf E).map E.subtype = RE :=
       Subgroup.map_subgroupOf_eq_of_le (pResidualOf_le E p)
     simpa [RE, hmap] using h
@@ -475,9 +388,9 @@ private theorem pResidualOf_sup_le_local
           intro i
           fin_cases i <;> simp [Y, N]
         · exact sup_le (le_iSup (f := Y) 1) (le_iSup (f := Y) 0)
-      simpa [hYsup] using (isNormalIn_iSup_local Y X hY)
+      simpa [hYsup] using (isNormalIn_iSup Y X hY)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNX]
-    exact le_normalizer_of_isNormalIn hNn
+    exact le_normalizer_of_isNormalIn_local hNn
   let π : ↥X →* (↥X ⧸ N.subgroupOf X) := QuotientGroup.mk' (N.subgroupOf X)
   let Fbar : Subgroup (↥X ⧸ N.subgroupOf X) := (F.subgroupOf X).map π
   let Ebar : Subgroup (↥X ⧸ N.subgroupOf X) := (E.subgroupOf X).map π
@@ -499,10 +412,10 @@ private theorem pResidualOf_sup_le_local
     · exact fstar_pResidualOf_subgroupOf_normal E p
   have hFsubX : (F.subgroupOf X).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left]
-    exact le_normalizer_of_isNormalIn hF
+    exact le_normalizer_of_isNormalIn_local hF
   have hEsubX : (E.subgroupOf X).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right]
-    exact le_normalizer_of_isNormalIn hE
+    exact le_normalizer_of_isNormalIn_local hE
   have : (F.subgroupOf X).Normal := hFsubX
   have : (E.subgroupOf X).Normal := hEsubX
   have hFbarN : Fbar.Normal := (inferInstance : (F.subgroupOf X).Normal).map π
@@ -570,7 +483,7 @@ private theorem pResidualOf_sup_le_local
     have hQtop' : IsPGroup p ↥(⊤ : Subgroup (↥X ⧸ N.subgroupOf X)) :=
       hFsupE ▸ hQtop
     exact hQtop'.of_equiv (Subgroup.topEquiv (G := ↥X ⧸ N.subgroupOf X))
-  exact fstar_pResidualOf_le_of_quotient_isPGroup X N p hp hNX hNnorm hQ
+  exact pResidualOf_le_of_quotient_isPGroup X N p hp hNX hNnorm hQ
 
 /-- Generation lemma for `O^p(F*(A))`: it is generated by `O^p(S)` and the
 q-cores of `A` for `q ≠ p`. -/
@@ -628,209 +541,6 @@ with the Sbar hypotheses.
 
 /-! ## Local infrastructure: layer centralizes normalized nilpotent subgroups -/
 
-/-- Quasisimplicity is invariant under a group isomorphism. -/
-private theorem isQuasisimple_mulEquiv_local
-    {G H : Type u} [Group G] [Group H]
-    (e : G ≃* H) (hG : IsQuasisimple G) :
-    IsQuasisimple H := by
-  have hNontriv : Nontrivial H := by
-    let : Nontrivial G := hG.1
-    exact e.toEquiv.injective.nontrivial
-  have hPerf : Group.IsPerfect H := by
-    let : Group.IsPerfect G := (Group.isPerfect_def).2 hG.2.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.toEquiv.surjective
-  have he : (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-    apply le_antisymm
-    · intro x hx
-      rcases hx with ⟨y, hy, rfl⟩
-      exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-    · intro x hx
-      refine ⟨e.symm x, ?_, ?_⟩
-      · exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-      · exact e.apply_symm_apply x
-  have hSimple : IsSimpleGroup (H ⧸ Subgroup.center H) := by
-    exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e he)).mp hG.2.2
-  exact ⟨hNontriv, (Group.isPerfect_def).1 hPerf, hSimple⟩
-
-/-- A component of `G` contained in `H` is a component of `H`. -/
-private theorem isComponentOf_subgroupOf_local
-    {G : Type u} [Group G] {K H : Subgroup G}
-    (hK : IsComponentOf K (⊤ : Subgroup G))
-    (hKH : K ≤ H) :
-    IsComponentOf (K.subgroupOf H) (⊤ : Subgroup H) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    trivial
-  · have hKsn : K.IsSubnormal := by
-      have h' : ((K.subgroupOf (⊤ : Subgroup G)).map (⊤ : Subgroup G).subtype).IsSubnormal :=
-        hK.2.1.map (f := (⊤ : Subgroup G).subtype)
-          (by intro x; exact ⟨⟨x, trivial⟩, rfl⟩)
-      rwa [Subgroup.map_subgroupOf_eq_of_le (le_top : K ≤ (⊤ : Subgroup G))] at h'
-    have hmap' : ((K.subgroupOf H).subgroupOf (⊤ : Subgroup H)).map
-        (⊤ : Subgroup H).subtype = K.subgroupOf H :=
-      Subgroup.map_subgroupOf_eq_of_le (le_top : K.subgroupOf H ≤ (⊤ : Subgroup H))
-    have hsnmap : (((K.subgroupOf H).subgroupOf (⊤ : Subgroup H)).map
-        (⊤ : Subgroup H).subtype).IsSubnormal := by
-      rw [hmap']
-      exact hKsn.subgroupOf
-    have hsnc : (Subgroup.comap (⊤ : Subgroup H).subtype
-        (Subgroup.map (⊤ : Subgroup H).subtype
-          ((K.subgroupOf H).subgroupOf (⊤ : Subgroup H)))).IsSubnormal :=
-      Subgroup.IsSubnormal.comap (f := (⊤ : Subgroup H).subtype) hsnmap
-    have hc' : Subgroup.comap (⊤ : Subgroup H).subtype
-          (Subgroup.map (⊤ : Subgroup H).subtype
-            ((K.subgroupOf H).subgroupOf (⊤ : Subgroup H))) =
-        (K.subgroupOf H).subgroupOf (⊤ : Subgroup H) := by
-      rw [hmap']
-      apply le_antisymm
-      · intro x hx
-        exact (Subgroup.mem_subgroupOf).mpr ((Subgroup.mem_comap).mp hx)
-      · intro x hx
-        apply (Subgroup.mem_comap).mpr
-        exact (Subgroup.mem_subgroupOf).mp hx
-    simpa [hc'] using hsnc
-  · exact isQuasisimple_mulEquiv_local (Subgroup.subgroupOfEquivOfLe hKH).symm hK.2.2
-
-/-- `subgroupOf` reflects containment. -/
-private theorem subgroupOf_le_subgroupOf_iff_of_le_local
-    {G : Type u} [Group G] {A B H : Subgroup G}
-    (hAH : A ≤ H) (_hBH : B ≤ H) :
-    A.subgroupOf H ≤ B.subgroupOf H ↔ A ≤ B := by
-  constructor
-  · intro hle x hx
-    have hm : (A.subgroupOf H).map H.subtype ≤ (B.subgroupOf H).map H.subtype :=
-      Subgroup.map_mono (f := H.subtype) hle
-    have hx' : H.subtype ⟨x, hAH hx⟩ ∈ (A.subgroupOf H).map H.subtype := by
-      rw [Subgroup.subgroupOf_map_subtype]
-      exact ⟨hx, hAH hx⟩
-    have hy : H.subtype ⟨x, hAH hx⟩ ∈ (B.subgroupOf H).map H.subtype := hm hx'
-    rcases Subgroup.mem_map.mp hy with ⟨y, hyB, hxy⟩
-    have hyx : (y : ↥H).1 = x := by
-      have hyx' : y = (⟨x, hAH hx⟩ : ↥H) := H.subtype_injective hxy
-      simpa using (congrArg (fun z : ↥H => (z : ↥H).1) hyx')
-    have hy1 : (y : ↥H).1 ∈ B := (Subgroup.mem_subgroupOf).mp hyB
-    simpa [hyx] using hy1
-  · intro hle
-    exact Subgroup.subgroupOf_mono H hle
-
-/-- Restriction commutes with double `subgroupOf`, through the canonical
-equivalence between `H.subgroupOf A` and `H`. -/
-private theorem map_subgroupOf_subgroupOf_eq_local
-    {G : Type u} [Group G] {E A H : Subgroup G}
-    (hEH : E ≤ H) (hHA : H ≤ A) :
-    ((E.subgroupOf A).subgroupOf (H.subgroupOf A)).map
-      (Subgroup.subgroupOfEquivOfLe hHA).toMonoidHom = E.subgroupOf H := by
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    have hyE : (y.1 : G) ∈ E := by
-      have hy1 := (Subgroup.mem_subgroupOf).mp hy
-      exact (Subgroup.mem_subgroupOf).mp hy1
-    exact (Subgroup.mem_subgroupOf).mpr hyE
-  · intro hx
-    have hxE : (x : G) ∈ E := (Subgroup.mem_subgroupOf).mp hx
-    refine Subgroup.mem_map.mpr ⟨?_, ?_, ?_⟩
-    · exact ⟨⟨x, hHA (hEH hxE)⟩, by
-        change (x : G) ∈ H
-        exact hEH hxE⟩
-    · rw [Subgroup.mem_subgroupOf]
-      rw [Subgroup.mem_subgroupOf]
-      exact hxE
-    · apply Subtype.ext
-      rfl
-
-/-- A component of `A` which is contained in `H ≤ A` is a component of `H`. -/
-private theorem isComponentOf_subgroupOf_of_isComponentOf_local
-    {G : Type u} [Group G] {A H E : Subgroup G}
-    (hE : IsComponentOf E A) (hEH : E ≤ H) (hHA : H ≤ A) :
-    IsComponentOf (E.subgroupOf H) (⊤ : Subgroup H) := by
-  have hE0 : IsComponentOf (E.subgroupOf A) (⊤ : Subgroup (↥A)) :=
-    fstar_isComponentOf_subgroupOf_top hE
-  let HA : Subgroup (↥A) := H.subgroupOf A
-  let e : HA ≃* H := Subgroup.subgroupOfEquivOfLe hHA
-  have hE0HA : IsComponentOf ((E.subgroupOf A).subgroupOf HA) (⊤ : Subgroup (↥HA)) := by
-    apply isComponentOf_subgroupOf_local (G := ↥A) hE0
-    intro x hx
-    rw [Subgroup.mem_subgroupOf]
-    rw [Subgroup.mem_subgroupOf] at hx
-    exact hEH hx
-  have hmap : ((E.subgroupOf A).subgroupOf HA).map e.toMonoidHom = E.subgroupOf H :=
-    map_subgroupOf_subgroupOf_eq_local hEH hHA
-  have hEcompH : IsComponentOf (((E.subgroupOf A).subgroupOf HA).map e.toMonoidHom)
-      (⊤ : Subgroup H) := by
-    refine ⟨le_top, ?_, ?_⟩
-    · have hsub0 : (((E.subgroupOf A).subgroupOf HA).subgroupOf
-          (⊤ : Subgroup (↥HA))).map (⊤ : Subgroup (↥HA)).subtype =
-          (E.subgroupOf A).subgroupOf HA :=
-        Subgroup.map_subgroupOf_eq_of_le
-          (le_top : (E.subgroupOf A).subgroupOf HA ≤ (⊤ : Subgroup (↥HA)))
-      have hKsnHA : ((E.subgroupOf A).subgroupOf HA).IsSubnormal := by
-        have hmap := hE0HA.2.1.map (f := (⊤ : Subgroup (↥HA)).subtype)
-          (by intro x; exact ⟨⟨x, trivial⟩, rfl⟩)
-        rwa [hsub0] at hmap
-      have hsub : (((E.subgroupOf A).subgroupOf HA).map e.toMonoidHom).IsSubnormal :=
-        hKsnHA.map (f := e.toMonoidHom) e.surjective
-      exact hsub.subgroupOf
-    · exact isQuasisimple_mulEquiv_local
-        (Subgroup.equivMapOfInjective ((E.subgroupOf A).subgroupOf HA)
-          e.toMonoidHom e.injective) hE0HA.2.2
-  rwa [hmap] at hEcompH
-
-/-- Restriction of a normalizer-containment to `subgroupOf A`. -/
-private theorem subgroup_normalizer_of_le_normalizer_local
-    {G : Type u} [Group G] {H S A : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (S : Set G)) :
-    H.subgroupOf A ≤ Subgroup.normalizer ((S.subgroupOf A : Subgroup (↥A)) : Set (↥A)) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hxH : (x : G) ∈ H := (Subgroup.mem_subgroupOf).mp hx
-  have hxN : (x : G) ∈ Subgroup.normalizer (S : Set G) := hH hxH
-  rw [Subgroup.mem_normalizer_iff] at hxN
-  constructor
-  · intro hy
-    simpa [Subgroup.mem_subgroupOf] using (hxN (y : G)).1 hy
-  · intro hy
-    simpa [Subgroup.mem_subgroupOf] using (hxN (y : G)).2 hy
-
-/-- A finite nilpotent group is generated by its `p`-core and its `p'`-core. -/
-private theorem nilpotent_top_le_pCore_sup_pPrimeCore_local
-    {Q : Type u} [Group Q] [Finite Q]
-    {p : ℕ} [Fact p.Prime]
-    (hQnil : Group.IsNilpotent Q) :
-    (⊤ : Subgroup Q) ≤ pCore p Q ⊔ pPrimeCore p Q := by
-  classical
-  have : Group.IsNilpotent Q := hQnil
-  have hnilTop : Group.IsNilpotent (↥(⊤ : Subgroup Q)) := by
-    exact Group.nilpotent_of_mulEquiv
-      (G := Q) (G' := ↥(⊤ : Subgroup Q))
-      (Subgroup.topEquiv.symm : Q ≃* ↥(⊤ : Subgroup Q))
-  have hTop_le_iSup :
-      (⊤ : Subgroup Q) ≤
-        ⨆ q : (Nat.card Q).primeFactors.attach, pCore q.1 Q :=
-    normal_nilpotent_le_sup_pCore
-      (G := Q) (N := (⊤ : Subgroup Q)) (hN := inferInstance) hnilTop
-  refine hTop_le_iSup.trans (iSup_le fun q => ?_)
-  by_cases hqp : q.1 = p
-  · subst hqp
-    exact le_sup_left
-  · have hqprime : Nat.Prime q.1 :=
-      Nat.prime_of_mem_primeFactors q.1.2
-    let : Fact (Nat.Prime q.1) := ⟨hqprime⟩
-    obtain ⟨n, hn⟩ :=
-      (pCore_isPGroup (G := Q) (p := q.1)).exists_card_eq
-    have hcop : Nat.Coprime p (Nat.card (pCore q.1 Q)) := by
-      rw [hn]
-      have hpq : p ≠ q.1 := fun hpq => hqp hpq.symm
-      exact
-        ((Nat.coprime_primes (Fact.out : Nat.Prime p) hqprime).2 hpq).pow_right n
-    exact
-      (le_sSup (show pCore q.1 Q ∈
-        {K : Subgroup Q | K.Normal ∧ Nat.Coprime p (Nat.card K)} from
-          ⟨inferInstance, hcop⟩)).trans le_sup_right
-
 /-- A component centralizes any nilpotent subgroup it normalizes. -/
 private theorem component_centralizes_normalized_nilpotent_local
     {G : Type u} [Group G] [Finite G]
@@ -858,21 +568,21 @@ private theorem component_centralizes_normalized_nilpotent_local
     exact hEH hx
   have hHleN : H ≤ Subgroup.normalizer (S : Set G) := sup_le hEN S.le_normalizer
   have hHAleN : HA ≤ Subgroup.normalizer (SA : Set (↥A)) :=
-    subgroup_normalizer_of_le_normalizer_local hHleN
+    subgroup_normalizer_of_le_normalizer hHleN
   have hS1normal : S1.Normal := by
     exact Subgroup.normal_subgroupOf_of_le_normalizer (H := HA) (N := SA) hHAleN
   rcases component_le_or_commutator_eq_bot (G := (↥HA)) hE0HA hS1normal.isSubnormal with
     hle | hcomm
   · exfalso
     have hK1map : K1.map e.toMonoidHom = E.subgroupOf H :=
-      map_subgroupOf_subgroupOf_eq_local hEH hHA
+      map_subgroupOf_subgroupOf_eq hEH hHA
     have hS1map : S1.map e.toMonoidHom = S.subgroupOf H :=
-      map_subgroupOf_subgroupOf_eq_local hSH hHA
+      map_subgroupOf_subgroupOf_eq hSH hHA
     have hmaple : K1.map e.toMonoidHom ≤ S1.map e.toMonoidHom :=
       Subgroup.map_mono (f := e.toMonoidHom) hle
     have hES : E ≤ S := by
       rw [hK1map, hS1map] at hmaple
-      exact (subgroupOf_le_subgroupOf_iff_of_le_local hEH hSH).mp hmaple
+      exact (subgroupOf_le_subgroupOf_iff_of_le hEH hSH).mp hmaple
     have hEnil : Group.IsNilpotent E := by
       have hrc : ∃ n, S.lowerCentralSeries n = ⊥ :=
         (Subgroup.isNilpotent_iff_lowerCentralSeries (S := S)).mp hS
@@ -885,9 +595,9 @@ private theorem component_centralizes_normalized_nilpotent_local
       exact (Subgroup.isNilpotent_iff_lowerCentralSeries (S := E)).mpr ⟨n, hEbot⟩
     exact not_isNilpotent_of_isQuasisimple E hE.2.2 hEnil
   · have hK1map : K1.map e.toMonoidHom = E.subgroupOf H :=
-      map_subgroupOf_subgroupOf_eq_local hEH hHA
+      map_subgroupOf_subgroupOf_eq hEH hHA
     have hS1map : S1.map e.toMonoidHom = S.subgroupOf H :=
-      map_subgroupOf_subgroupOf_eq_local hSH hHA
+      map_subgroupOf_subgroupOf_eq hSH hHA
     have hmapcomm : (⁅K1, S1⁆).map e.toMonoidHom = ⊥ := by
       rw [hcomm]
       exact Subgroup.map_bot e.toMonoidHom
@@ -957,7 +667,7 @@ private theorem pResidualOf_fitting_le_pPrimeCore_local
   let : Fact p.Prime := ⟨hp⟩
   have hQ : IsPGroup p (↥F ⧸ N.subgroupOf F) := by
     have hdecomp : (⊤ : Subgroup (↥F)) ≤ (pCore p (↥F) ⊔ pPrimeCore p (↥F) : Subgroup (↥F)) :=
-      nilpotent_top_le_pCore_sup_pPrimeCore_local (Q := ↥F) (p := p) hFnil
+      top_le_pCore_sup_pPrimeCore (Q := ↥F) (p := p) hFnil
     have htop : pCore p (↥F) ⊔ pPrimeCore p (↥F) = ⊤ := le_antisymm le_top hdecomp
     let π : (↥F) →* ↥F ⧸ N.subgroupOf F := QuotientGroup.mk' (N.subgroupOf F)
     have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective (N.subgroupOf F)
@@ -989,7 +699,7 @@ private theorem pResidualOf_fitting_le_pPrimeCore_local
     have hQ' : IsPGroup p (⊤ : Subgroup (↥F ⧸ N.subgroupOf F)) := hPtop ▸ hP
     exact hQ'.of_equiv (Subgroup.topEquiv (G := ↥F ⧸ N.subgroupOf F))
   simpa [pPrimeCoreOfFitting, N] using
-    fstar_pResidualOf_le_of_quotient_isPGroup F N p hp hNleF hNnormF hQ
+    pResidualOf_le_of_quotient_isPGroup F N p hp hNleF hNnormF hQ
 
 /-- For `H ≤ F(A)`, `O^p(H) ≤ O_{p'}(F(A))`. -/
 private theorem pResidualOf_le_pPrimeCore_of_le_fitting_local
@@ -1187,7 +897,7 @@ private theorem commutator_qCoreOf_B_inf_A_pResidualOf_S_local
   have hENX : E ≤ Subgroup.normalizer (X : Set G) := by
     have hEsubB : E ≤ B := hE.trans hSB
     have hEnormOB : E ≤ Subgroup.normalizer (qCoreOf B p : Set G) :=
-      hEsubB.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in B p))
+      hEsubB.trans (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in B p))
     have hEnormA : E ≤ Subgroup.normalizer (A : Set G) := by
       exact hE.trans (hSleA.trans A.le_normalizer)
     intro e he
@@ -1241,134 +951,13 @@ private theorem commutator_qCoreOf_B_inf_A_pResidualOf_S_local
         (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := X) (H₂ := RS)).1 hXRS hx
       have hxRE : x ∈ Subgroup.centralizer (RE : Set G) :=
         (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := X) (H₂ := RE)).1 hXRE hx
-      exact fstar_centralizer_of_centralizes_join (F := RS) (E := RE) hxRS hxRE
+      exact FeitThompson.mem_centralizer_sup (A := RS) (B := RE) hxRS hxRE
     exact (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := X) (H₂ := R)).2
       (hXcSup.trans (Subgroup.centralizer_le
         (show (R : Set G) ⊆ ((RS ⊔ RE : Subgroup G) : Set G) from hRle)))
   simpa [X, R] using hXR
 
 /-! ## Local infrastructure: the residual-commutator assembly -/
-
-/-- A normal `p`-subgroup of `L` commutes with a normal `p'`-subgroup of
-`L`. -/
-private theorem commutator_eq_bot_of_normal_pgroup_pPrime_local
-    {G : Type u} [Group G] [Finite G]
-    (L : Subgroup G) (p : ℕ) (hp : p.Prime)
-    (P K : Subgroup G)
-    (hPL : P ≤ L) (hPnorm : IsNormalIn P L) (hPp : IsPGroup p P)
-    (hKL : K ≤ L) (hKnorm : IsNormalIn K L)
-    (hKcop : Nat.Coprime p (Nat.card K)) :
-    ⁅P, K⁆ = ⊥ := by
-  classical
-  let : Fact p.Prime := ⟨hp⟩
-  have hPle : P ≤ qCoreOf L p :=
-    le_qCoreOf_of_normal_isPGroup L P p hPL (by
-      rw [Subgroup.normal_subgroupOf_iff_le_normalizer hPL]
-      exact le_normalizer_of_isNormalIn hPnorm) hPp
-  have hKle : K ≤ (pPrimeCore p (↥L)).map L.subtype := by
-    have hKnorm' : (K.subgroupOf L).Normal := by
-      rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKL]
-      exact le_normalizer_of_isNormalIn hKnorm
-    have hcard : Nat.card (K.subgroupOf L) = Nat.card K :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv
-    have hcop' : Nat.Coprime p (Nat.card (K.subgroupOf L)) := by
-      rwa [hcard]
-    have hsub : K.subgroupOf L ≤ pPrimeCore p (↥L) := le_sSup ⟨hKnorm', hcop'⟩
-    have hmap := Subgroup.map_mono (f := L.subtype) hsub
-    have hmapK : (K.subgroupOf L).map L.subtype = K :=
-      Subgroup.map_subgroupOf_eq_of_le hKL
-    simpa [hmapK] using hmap
-  have hcentK : K ≤ Subgroup.centralizer ((qCoreOf L p : Subgroup G) : Set G) := by
-    exact hKle.trans (pPrimeCore_map_le_centralizer_pCore_map (p := p) L)
-  have hPcentK : P ≤ Subgroup.centralizer (K : Set G) := by
-    intro x hx y hy
-    have hcomm := (Subgroup.mem_centralizer_iff.mp (hcentK hy)) x (hPle hx)
-    exact hcomm.symm
-  exact (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := P) (H₂ := K)).mpr hPcentK
-
-/-- Bender 1.1(iv), normal case: a `p`-group acting on a solvable `p'`-group
-centralizes it once it centralizes a normal subgroup whose centralizer is
-self-centralizing.  This is the Lean copy of Gagen's Lemma 2.2 normal case. -/
-private theorem centralizes_of_normal_selfCentralizing_coprime_local
-    {G : Type u} [Group G] [Finite G]
-    (P K K₁ : Subgroup G)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G))
-    (hK1_le_K : K₁ ≤ K)
-    (hK1N : (K₁.subgroupOf K).Normal)
-    (hPK₁ : P ≤ Subgroup.centralizer (K₁ : Set G))
-    (hself : K ⊓ Subgroup.centralizer (K₁ : Set G) ≤ K₁)
-    (hcop : Nat.Coprime (Nat.card P) (Nat.card K))
-    (hsolv : Group.IsSolvable K) :
-    P ≤ Subgroup.centralizer (K : Set G) := by
-  classical
-  have h1 : ⁅⁅P, K₁⁆, K⁆ = ⊥ := by
-    have hPK1_bot : ⁅P, K₁⁆ = ⊥ :=
-      (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr hPK₁
-    simp [hPK1_bot]
-  have hK1K_le : ⁅K₁, K⁆ ≤ K₁ := by
-    exact (Subgroup.le_normalizer_iff_commutator_le_left (H := K) (K := K₁)).1
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hK1_le_K).1 hK1N)
-  have hK1P_bot : ⁅K₁, P⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm]
-    exact (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr hPK₁
-  have h2 : ⁅⁅K₁, K⁆, P⁆ = ⊥ := by
-    apply le_bot_iff.mp
-    exact (Subgroup.commutator_mono hK1K_le le_rfl).trans (by simp [hK1P_bot])
-  have hKPK1_bot : ⁅⁅K, P⁆, K₁⁆ = ⊥ :=
-    Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := K) (H₂ := P) (H₃ := K₁) h1 h2
-  have hKP_le_K : ⁅K, P⁆ ≤ K := (Subgroup.le_normalizer_iff_commutator_le_left).1 hPK
-  have hKP_cent : ⁅K, P⁆ ≤ Subgroup.centralizer (K₁ : Set G) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hKPK1_bot
-  have hKP_le_K1 : ⁅K, P⁆ ≤ K₁ := (le_inf hKP_le_K hKP_cent).trans hself
-  have hKPP_bot : ⁅⁅K, P⁆, P⁆ = ⊥ := by
-    apply le_bot_iff.mp
-    exact (Subgroup.commutator_mono hKP_le_K1 le_rfl).trans (by simp [hK1P_bot])
-  let : P.Normalizes K := ⟨hPK⟩
-  let : MulDistribMulAction (↥P) (↥K) :=
-    Subgroup.conjMulDistribMulActionOfLeNormalizer P K hPK
-  let C : Subgroup (↥K) := commutatorAction (A := ↥P) (G := ↥K)
-  have hCmap : C.map K.subtype = ⁅K, P⁆ := by
-    simpa [C] using (commutatorAction_subgroup_conj_map_eq_commutator K P hPK)
-  have hcomm₂_map_le :
-      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype ≤ ⁅⁅K, P⁆, P⁆ := by
-    let S : Set (↥K) := {x : ↥K | ∃ a : ↥P, ∃ g : ↥K, g ∈ C ∧ x = g⁻¹ * (a • g)}
-    calc
-      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype = (Subgroup.closure S).map K.subtype := by
-        rfl
-      _ = Subgroup.closure (K.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := K.subtype) S)
-      _ ≤ ⁅⁅K, P⁆, P⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅K, P⁆, P⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, g, hgC, rfl⟩
-        have hgKP : (g : G) ∈ ⁅K, P⁆ := by
-          rw [← hCmap]
-          exact Subgroup.mem_map_of_mem K.subtype hgC
-        have hgen : ⁅((g : ↥K) : G)⁻¹, (a : G)⁆ ∈ ⁅⁅K, P⁆, P⁆ :=
-          Subgroup.commutator_mem_commutator (H₁ := ⁅K, P⁆) (H₂ := P)
-            (Subgroup.inv_mem (H := ⁅K, P⁆) hgKP) a.2
-        simpa [commutatorElement_def,
-          Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, mul_assoc] using hgen
-  have hcomm₂_bot : commutatorAction₂ (A := ↥P) (G := ↥K) = ⊥ := by
-    apply (Subgroup.map_eq_bot_iff_of_injective
-      (H := commutatorAction₂ (A := ↥P) (G := ↥K)) (f := K.subtype) K.subtype_injective).1
-    exact le_antisymm (hcomm₂_map_le.trans (by simp [hKPP_bot])) bot_le
-  have htriv : ActsTrivially (A := ↥P) (G := ↥K) :=
-    actsTrivially_of_commutatorAction₂_eq_bot_of_solvable_coprime
-      (G := ↥K) (A := ↥P) hsolv hcop hcomm₂_bot
-  intro p hp
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  let a : ↥P := ⟨p, hp⟩
-  let kK : ↥K := ⟨k, hk⟩
-  have htrivK : a • kK = kK := htriv a kK
-  have hsmulK : ↑(a • kK) = p * k * p⁻¹ := by
-    simp [a, kK]
-  have hconj : p * k * p⁻¹ = k :=
-    hsmulK.trans (congrArg Subtype.val htrivK)
-  calc
-    k * p = (p * k * p⁻¹) * p := by rw [hconj]
-    _ = p * k := by group
 
 /-- Bender 1.1(iv), subnormal case (Gagen's Lemma 2.2): the normal-case
 lemma is pushed down a subnormal chain by induction on the order of `K`. -/
@@ -1703,7 +1292,7 @@ private theorem qCoreOf_le_pResidualOf_of_ne_local_S
   have hcop' : Nat.Coprime p (orderOf x) := by
     rw [hord, hk]
     exact hcop
-  exact fstar_mem_pResidualOf_of_order_coprime S p hp hxS hcop'
+  exact mem_pResidualOf_of_order_coprime S p hp hxS hcop'
 
 /-! ## Nilpotent-core helpers for the fixed-point and cross-commutator steps -/
 
@@ -1751,7 +1340,7 @@ private theorem element_mem_pPrimeCore_of_order_coprime_of_nilpotent_local
   let Q : Subgroup G := qCoreOf H p
   let QQ : Subgroup G := (pPrimeCore p (↥H)).map H.subtype
   have htop : (⊤ : Subgroup (↥H)) ≤ pCore p (↥H) ⊔ pPrimeCore p (↥H) :=
-    nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥H) (p := p) hHnil
+    top_le_pCore_sup_pPrimeCore (Q := ↥H) (p := p) hHnil
   have hxmem : (⟨x, hxH⟩ : ↥H) ∈ pCore p (↥H) ⊔ pPrimeCore p (↥H) := htop trivial
   have hxsup : x ∈ Q ⊔ QQ := by
     have hmap_eq :
@@ -1816,7 +1405,7 @@ private theorem qCoreOf_centralizer_le_qCoreOf_local
   let QF : Subgroup G := qCoreOf F q
   let P : Subgroup G := (pPrimeCore q (↥F)).map F.subtype
   let : Fact q.Prime := ⟨hq⟩
-  have hFnil : Group.IsNilpotent F := fittingSubgroupOf_isNilpotent A
+  have hFnil : Group.IsNilpotent F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
   have hFcE : F ≤ Subgroup.centralizer (E : Set G) := by
     have hcomm : ⁅F, E⁆ = ⊥ := Subgroup.commutator_comm E F ▸ layer_centralizes_fitting A
     exact (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := F) (H₂ := E)).1 hcomm
@@ -1853,15 +1442,15 @@ private theorem qCoreOf_centralizer_le_qCoreOf_local
       exact Subgroup.mem_inf.mpr ⟨hz'F, hz'S⟩
     have hnorm : IsNormalIn (qCoreOf (F ⊓ S) q) S := by
       simpa [qCoreOf] using
-        (fstar_characteristic_subgroupOf_map_normal_in (F := F ⊓ S)
+        (characteristic_subgroupOf_map_normal_in (F := F ⊓ S)
           (K := pCore q (↥(F ⊓ S))) (pCore_characteristic (p := q)) hFinterSnorm)
     have hQSle : qCoreOf (F ⊓ S) q ≤ S := fun z hz => (qCoreOf_le (F ⊓ S) q hz).2
     exact le_qCoreOf_of_normal_isPGroup S (qCoreOf (F ⊓ S) q) q hQSle (by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQSle]
-      exact le_normalizer_of_isNormalIn hnorm) (qCoreOf_isPGroup (F ⊓ S) q) hz
+      exact le_normalizer_of_isNormalIn_local hnorm) (qCoreOf_isPGroup (F ⊓ S) q) hz
   intro x hx
   rcases Subgroup.mem_inf.mp hx with ⟨hxA, hxcent⟩
-  have hxF : x ∈ F := fstar_qCoreOf_le_fittingSubgroupOf A q hq hxA
+  have hxF : x ∈ F := qCoreOf_le_fittingSubgroupOf A q hq hxA
   have hxcentP : x ∈ Subgroup.centralizer (P : Set G) := hQFcP (hxQF x hxA)
   have hxS : x ∈ Subgroup.centralizer (S : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -1878,7 +1467,7 @@ private theorem qCoreOf_centralizer_le_qCoreOf_local
         have htop :
             (⊤ : Subgroup (↥(F ⊓ S))) ≤
               pCore q (↥(F ⊓ S)) ⊔ pPrimeCore q (↥(F ⊓ S)) :=
-          nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥(F ⊓ S)) (p := q) hFinterSnil
+          top_le_pCore_sup_pPrimeCore (Q := ↥(F ⊓ S)) (p := q) hFinterSnil
         have hzmem : (⟨z, hzFS⟩ : ↥(F ⊓ S)) ∈
             pCore q (↥(F ⊓ S)) ⊔ pPrimeCore q (↥(F ⊓ S)) := htop trivial
         have hzsup :
@@ -1954,7 +1543,7 @@ private theorem qCoreOf_centralizer_le_qCoreOf_local
   have hTq : IsPGroup q T := IsPGroup.to_inf_left (qCoreOf_isPGroup A q)
   exact le_qCoreOf_of_normal_isPGroup S T q hTleS (by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hTleS]
-    exact le_normalizer_of_isNormalIn hTnorm) hTq
+    exact le_normalizer_of_isNormalIn_local hTnorm) hTq
     (Subgroup.mem_inf.mpr ⟨hxA, hxS'⟩)
 
 /-! ## The `(i)`-assembly: `O_p(B) ∩ A = 1` for `p ∉ π(F(A))` -/
@@ -2063,117 +1652,13 @@ private theorem componentLayer_le_pResidualOf_local
 
 /-! ## Transfer of the F*-self-centralizing facts to the subgroup `A` -/
 
-private theorem isSubnormal_of_isComponentOf_top_local
-    {G : Type u} [Group G] {K : Subgroup G}
-    (hK : IsComponentOf K (⊤ : Subgroup G)) :
-    K.IsSubnormal := by
-  have h' : ((K.subgroupOf (⊤ : Subgroup G)).map (⊤ : Subgroup G).subtype).IsSubnormal :=
-    hK.2.1.map (f := (⊤ : Subgroup G).subtype)
-      (by intro x; exact ⟨⟨x, trivial⟩, rfl⟩)
-  rwa [Subgroup.map_subgroupOf_eq_of_le (le_top : K ≤ (⊤ : Subgroup G))] at h'
-
-private theorem isComponentOf_of_isComponentOf_top_map_local
-    {G : Type u} [Group G] {B : Subgroup G} {E : Subgroup (↥B)}
-    (hE : IsComponentOf E (⊤ : Subgroup (↥B))) :
-    IsComponentOf (E.map B.subtype) B := by
-  refine ⟨Subgroup.map_subtype_le E, ?_, ?_⟩
-  · have hEsub : E.IsSubnormal := isSubnormal_of_isComponentOf_top_local hE
-    have hEq : (E.map B.subtype).subgroupOf B = E := by
-      apply le_antisymm
-      · intro y hy
-        rw [Subgroup.mem_subgroupOf] at hy
-        rcases (Subgroup.mem_map).1 hy with ⟨x, hx, hxy⟩
-        have hyx : x = y := B.subtype_injective (by simpa using hxy)
-        simpa [hyx] using hx
-      · intro y hy
-        rw [Subgroup.mem_subgroupOf]
-        exact (Subgroup.mem_map).mpr ⟨y, hy, rfl⟩
-    simpa [hEq] using hEsub
-  · exact isQuasisimple_mulEquiv_local
-      (Subgroup.equivMapOfInjective E B.subtype B.subtype_injective) hE.2.2
-
-/-- The component layer is preserved by the subgroup embedding:
-`E(⊤_{B})` maps onto `E(B)`. -/
-private theorem componentLayer_top_map_eq_componentLayerOf_local
-    {G : Type u} [Group G] (B : Subgroup G) :
-    (componentLayerOf (⊤ : Subgroup (↥B))).map B.subtype = componentLayerOf B := by
-  apply le_antisymm
-  · refine (Subgroup.map_le_iff_le_comap).2 ?_
-    change sSup {E : Subgroup (↥B) | IsComponentOf E (⊤ : Subgroup (↥B))} ≤
-      Subgroup.comap B.subtype (componentLayerOf B)
-    refine sSup_le ?_
-    intro E hE y hy
-    rw [Subgroup.mem_comap]
-    exact le_sSup (s := {E' : Subgroup G | IsComponentOf E' B})
-      (a := E.map B.subtype)
-      (isComponentOf_of_isComponentOf_top_map_local hE)
-      (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
-  · change sSup {E : Subgroup G | IsComponentOf E B} ≤
-      Subgroup.map B.subtype
-        (sSup {E : Subgroup (↥B) | IsComponentOf E (⊤ : Subgroup (↥B))})
-    refine sSup_le ?_
-    intro E hE y hy
-    exact Subgroup.mem_map.mpr
-      ⟨⟨y, hE.1 hy⟩,
-        Subgroup.mem_sSup_of_mem
-          (fstar_isComponentOf_subgroupOf_top hE)
-          (by
-            rw [Subgroup.mem_subgroupOf]
-            exact hy),
-        rfl⟩
-
-/-- The image of the Fitting subgroup under a surjective homomorphism lies
-in the Fitting subgroup of the target. -/
-private theorem map_fittingSubgroup_le_of_surjective_local
-    {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
-    (f : G →* H) (hf : Function.Surjective f) :
-    (fittingSubgroup G).map f ≤ fittingSubgroup H := by
-  have hmap_normal : ((fittingSubgroup G).map f).Normal :=
-    Subgroup.Normal.map (H := fittingSubgroup G) inferInstance f hf
-  have hmap_nil : Group.IsNilpotent ↥((fittingSubgroup G).map f) := by
-    have : Group.IsNilpotent ↥(fittingSubgroup G) := by infer_instance
-    let ψ : fittingSubgroup G →* ↥((fittingSubgroup G).map f) :=
-      { toFun := fun g => ⟨f g, Subgroup.mem_map.mpr ⟨g.1, g.2, rfl⟩⟩
-        map_one' := by ext; simp
-        map_mul' := by intro a b; ext; simp [map_mul] }
-    have hψsurj : Function.Surjective ψ := by
-      intro x
-      rcases (Subgroup.mem_map).1 x.2 with ⟨g, hg, hx⟩
-      refine ⟨⟨g, hg⟩, ?_⟩
-      apply Subtype.ext
-      exact hx
-    exact Group.nilpotent_of_surjective ψ hψsurj
-  exact le_sSup ⟨hmap_normal, hmap_nil⟩
-
-/-- The Fitting subgroup commutes with a group isomorphism. -/
-private theorem map_fittingSubgroup_of_mulEquiv_local
-    {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
-    (e : G ≃* H) :
-    (fittingSubgroup G).map e.toMonoidHom = fittingSubgroup H := by
-  apply le_antisymm
-  · exact map_fittingSubgroup_le_of_surjective_local e.toMonoidHom e.surjective
-  · have hback : (fittingSubgroup H).map e.symm.toMonoidHom ≤ fittingSubgroup G :=
-      map_fittingSubgroup_le_of_surjective_local e.symm.toMonoidHom e.symm.surjective
-    have hmap : ((fittingSubgroup H).map e.symm.toMonoidHom).map e.toMonoidHom ≤
-        (fittingSubgroup G).map e.toMonoidHom :=
-      Subgroup.map_mono (f := e.toMonoidHom) hback
-    have hleft : ((fittingSubgroup H).map e.symm.toMonoidHom).map e.toMonoidHom =
-        fittingSubgroup H := by
-      rw [Subgroup.map_map]
-      have hcomp : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id H := by
-        ext x
-        simp
-      rw [hcomp, Subgroup.map_id]
-    rw [hleft] at hmap
-    exact hmap
-
 /-- `F*(⊤_{B})` maps onto `F*(B)`. -/
 private theorem map_generalizedFittingSubgroupOf_top_subtype_local
     {G : Type u} [Group G] [Finite G] (B : Subgroup G) :
     (generalizedFittingSubgroupOf (⊤ : Subgroup (↥B))).map B.subtype =
       generalizedFittingSubgroupOf B := by
   rw [generalizedFittingSubgroupOf, generalizedFittingSubgroupOf, Subgroup.map_sup]
-  rw [componentLayer_top_map_eq_componentLayerOf_local B]
+  rw [componentLayer_top_map_eq_componentLayerOf_early B]
   have : Finite (↥(⊤ : Subgroup (↥B))) :=
     Finite.of_equiv (↥B) (Subgroup.topEquiv (G := ↥B)).toEquiv.symm
   change Subgroup.map B.subtype ((fittingSubgroup (↥(⊤ : Subgroup (↥B)))).map
@@ -2185,7 +1670,7 @@ private theorem map_generalizedFittingSubgroupOf_top_subtype_local
     ext x
     rfl
   rw [hTopSubtype]
-  rw [map_fittingSubgroup_of_mulEquiv_local (Subgroup.topEquiv (G := ↥B))]
+  rw [map_fittingSubgroup_of_mulEquiv (Subgroup.topEquiv (G := ↥B))]
 
 /-- `C_G(F*(B)) ∩ B ≤ F*(B)`: the generalized Fitting subgroup is
 self-centralizing inside any subgroup `B`. -/
@@ -2223,7 +1708,7 @@ private theorem center_generalizedFitting_le_fittingSubgroupOf_local
   have hZX : Z ≤ X := Subgroup.map_subtype_le (Subgroup.center (↥X))
   have hZnorm : IsNormalIn Z A := by
     simpa [Z, X] using
-      (fstar_characteristic_subgroupOf_map_normal_in (F := X)
+      (characteristic_subgroupOf_map_normal_in (F := X)
         (K := Subgroup.center (↥X)) (by infer_instance)
         (fstar_generalizedFittingSubgroupOf_isNormalIn A))
   have hZEcomm : IsMulCommutative (↥Z) := by
@@ -2270,7 +1755,7 @@ private theorem mem_pCore_pPrimeCore_decompose_local
   let Q : Subgroup G := qCoreOf H p
   let QQ : Subgroup G := (pPrimeCore p (↥H)).map H.subtype
   have htop : (⊤ : Subgroup (↥H)) ≤ pCore p (↥H) ⊔ pPrimeCore p (↥H) :=
-    nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥H) (p := p) hHnil
+    top_le_pCore_sup_pPrimeCore (Q := ↥H) (p := p) hHnil
   have hxmem : (⟨x, hxH⟩ : ↥H) ∈ pCore p (↥H) ⊔ pPrimeCore p (↥H) := htop trivial
   have hxsup : x ∈ Q ⊔ QQ := by
     have hmap_eq :
@@ -2319,12 +1804,12 @@ private theorem fittingSubgroupOf_le_fittingSubgroupOf_of_subnormal_local
         exact Subgroup.mem_map.mpr ⟨a0 * x0 * a0⁻¹, hconj, by simp [mul_assoc]⟩
       have hFnorm : IsNormalIn (fittingSubgroupOf Ni) Nip := by
         simpa [fittingSubgroupOf, Ni] using
-          (fstar_characteristic_subgroupOf_map_normal_in (F := Ni)
+          (characteristic_subgroupOf_map_normal_in (F := Ni)
             (K := fittingSubgroup ↥Ni) (by infer_instance) hNiNip)
       have hFleF' : fittingSubgroupOf Ni ≤ fittingSubgroupOf Nip :=
         le_fittingSubgroupOf_of_isNormalIn_nilpotent (L := Nip) (N := fittingSubgroupOf Ni)
           (fun x hx => hNiNip.1 ((Subgroup.map_subtype_le (H := Ni)
-            (K := fittingSubgroup ↥Ni)) hx)) hFnorm (fittingSubgroupOf_isNilpotent Ni)
+            (K := fittingSubgroup ↥Ni)) hx)) hFnorm (OddStandard.HigherRank.YamadaG23.litFit_nilpotent Ni)
       exact (ih (Nat.le_of_succ_le hi)).trans hFleF'
   have htop : (f n).map A.subtype = A := by
     rw [hfn]
@@ -2376,7 +1861,7 @@ private theorem fittingSubgroupOf_eq_inf_of_subnormal_local
       S.mul_mem (S.mul_mem hs hz.2) (S.inv_mem hs)
     exact Subgroup.mem_inf.mpr ⟨hz'F, hz'S⟩
   have hKnil : Group.IsNilpotent (↥(F ⊓ S)) := by
-    let : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent A
+    let : Group.IsNilpotent (↥F) := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
     have hInst : Group.IsNilpotent (↥((F ⊓ S).subgroupOf F)) := by
       infer_instance
     exact Group.nilpotent_of_mulEquiv
@@ -2390,26 +1875,12 @@ private theorem fittingSubgroupOf_eq_inf_of_subnormal_local
   · exact le_inf hFSleFA hFSleS
   · exact hKleFS
 
-/-- `⟨g⟩` is commutative. -/
-private theorem isMulCommutative_zpowers_local {G : Type u} [Group G] (g : G) :
-    IsMulCommutative (↥(Subgroup.zpowers g)) := by
-  exact ⟨⟨fun a b => by
-    rcases (Subgroup.mem_zpowers_iff).1 a.2 with ⟨n, hn⟩
-    rcases (Subgroup.mem_zpowers_iff).1 b.2 with ⟨m, hm⟩
-    apply Subtype.ext
-    change (a : G) * (b : G) = (b : G) * (a : G)
-    rw [← hn, ← hm]
-    calc
-      g ^ n * g ^ m = g ^ (n + m) := by rw [zpow_add]
-      _ = g ^ (m + n) := by rw [add_comm]
-      _ = g ^ m * g ^ n := by rw [zpow_add]⟩⟩
-
 /-- `⟨g⟩` is nilpotent. -/
 private theorem isNilpotent_zpowers_local {G : Type u} [Group G] (g : G) :
     Group.IsNilpotent (Subgroup.zpowers g) := by
   refine ⟨1, ?_⟩
   rw [Subgroup.upperCentralSeries_one_eq_top_iff]
-  exact isMulCommutative_zpowers_local g
+  exact Subgroup.zpowers_isMulCommutative g
 
 /-- The center of the component layer of `A` lies in `F(A)`. -/
 private theorem center_componentLayer_le_fittingSubgroupOf_local
@@ -2421,7 +1892,7 @@ private theorem center_componentLayer_le_fittingSubgroupOf_local
   have hZE : Z ≤ E := Subgroup.map_subtype_le (Subgroup.center (↥E))
   have hZnorm : IsNormalIn Z A := by
     simpa [Z, E] using
-      (fstar_characteristic_subgroupOf_map_normal_in (F := E)
+      (characteristic_subgroupOf_map_normal_in (F := E)
         (K := Subgroup.center (↥E)) (by infer_instance)
         (fstar_componentLayerOf_isNormalIn A))
   have hZcomm : IsMulCommutative (↥Z) := by
@@ -2508,7 +1979,7 @@ private theorem pPrime_element_centralizes_qCoreOf_S_local
   let E : Subgroup G := componentLayerOf A
   let P : Subgroup G := qCoreOf S p
   let : Fact p.Prime := ⟨hp⟩
-  have hFnil : Group.IsNilpotent F := fittingSubgroupOf_isNilpotent A
+  have hFnil : Group.IsNilpotent F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
   have hFS_eq : fittingSubgroupOf S = F ⊓ S :=
     fittingSubgroupOf_eq_inf_of_subnormal_local A S hSF hSsub
   have hPleFS : P ≤ fittingSubgroupOf S :=
@@ -2716,9 +2187,9 @@ private theorem pResidualOf_S_centralizes_qCoreOf_B_local
   let R : Subgroup G := qCoreOf B p
   let : Fact p.Prime := ⟨hp⟩
   have hKres : pResidualOf K p = K := by
-    simpa [K] using fstar_pResidualOf_idempotent S p hp
+    simpa [K] using pResidualOf_pResidualOf S p hp
   have hKP : K ≤ Subgroup.normalizer (P : Set G) := by
-    exact (pResidualOf_le S p).trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in S p))
+    exact (pResidualOf_le S p).trans (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in S p))
   have hcop : ∀ Q : Subgroup (↥K), Nat.Coprime p (Nat.card (↥Q)) →
       Centralizes (Q.map K.subtype) P := by
     intro Q hQ x hx
@@ -2736,9 +2207,9 @@ private theorem pResidualOf_S_centralizes_qCoreOf_B_local
     rw [← Subgroup.commutator_comm K P]
     exact (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := K) (H₂ := P)).mpr hcent
   have hPR : P ≤ Subgroup.normalizer (R : Set G) :=
-    (qCoreOf_le S p).trans (hSB.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in B p)))
+    (qCoreOf_le S p).trans (hSB.trans (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in B p)))
   have hKR : K ≤ Subgroup.normalizer (R : Set G) :=
-    (pResidualOf_le S p).trans (hSB.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in B p)))
+    (pResidualOf_le S p).trans (hSB.trans (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in B p)))
   have hCBK : ⁅R ⊓ Subgroup.centralizer (P : Set G), K⁆ = ⊥ := by
     apply bot_unique
     have hiv : R ⊓ Subgroup.centralizer (P : Set G) ≤ R ⊓ A :=
@@ -2776,7 +2247,7 @@ private theorem pPrimeCore_fitting_centralizer_le_fitting_pPrimeCore_local
   let PS : Subgroup G := (pPrimeCore p (↥(F ⊓ S))).map (F ⊓ S).subtype
   let E : Subgroup G := componentLayerOf A
   let : Fact p.Prime := ⟨hp⟩
-  have hFnil : Group.IsNilpotent F := fittingSubgroupOf_isNilpotent A
+  have hFnil : Group.IsNilpotent F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
   have hFS_eq : fittingSubgroupOf S = F ⊓ S :=
     fittingSubgroupOf_eq_inf_of_subnormal_local A S hSF hSsub
   have hFinterSnil : Group.IsNilpotent (↥(F ⊓ S)) := by
@@ -2801,12 +2272,12 @@ private theorem pPrimeCore_fitting_centralizer_le_fitting_pPrimeCore_local
     have hzS : z ∈ S := (qCoreOf_le (F ⊓ S) p hz).2
     have hnorm : IsNormalIn (qCoreOf (F ⊓ S) p) S := by
       simpa [qCoreOf] using
-        (fstar_characteristic_subgroupOf_map_normal_in (F := F ⊓ S)
+        (characteristic_subgroupOf_map_normal_in (F := F ⊓ S)
           (K := pCore p (↥(F ⊓ S))) (pCore_characteristic (p := p)) hFinterSnorm)
     have hQSle : qCoreOf (F ⊓ S) p ≤ S := fun z hz => (qCoreOf_le (F ⊓ S) p hz).2
     exact le_qCoreOf_of_normal_isPGroup S (qCoreOf (F ⊓ S) p) p hQSle (by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQSle]
-      exact le_normalizer_of_isNormalIn hnorm) (qCoreOf_isPGroup (F ⊓ S) p) hz
+      exact le_normalizer_of_isNormalIn_local hnorm) (qCoreOf_isPGroup (F ⊓ S) p) hz
   have hPleFS : qCoreOf S p ≤ fittingSubgroupOf S :=
     le_fittingSubgroupOf_of_isNormalIn_nilpotent (L := S) (N := qCoreOf S p)
       (qCoreOf_le S p) (qCoreOf_normal_in S p) (qCoreOf_isPGroup S p).isNilpotent
@@ -2907,11 +2378,11 @@ private theorem commutator_qCoreOf_B_inf_A_qCoreOf_A_of_ne_local
           ((Nat.coprime_primes hq hp).2 hne.symm).pow_right k
         rw [hordG, hk]
         exact hcop
-      exact fstar_mem_pResidualOf_of_order_coprime X q hq hx hxord
+      exact mem_pResidualOf_of_order_coprime X q hq hx hxord
   have hPB : P ≤ Subgroup.normalizer (BO : Set G) :=
-    hPA.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in A q))
+    hPA.trans (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in A q))
   have hXB : X ≤ Subgroup.normalizer (BO : Set G) :=
-    hXA.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in A q))
+    hXA.trans (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in A q))
   have hPX : ⁅P, X⁆ = ⊥ := by
     apply bot_unique
     rw [← Subgroup.commutator_comm X P]
@@ -2954,7 +2425,7 @@ private theorem qCoreOf_B_inf_A_eq_bot_of_not_mem_primes_local
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hyF' : y ∈ fittingSubgroupOf A := hy
-    rw [fstar_fittingSubgroupOf_eq_iSup_qCoreOf A] at hyF'
+    rw [fittingSubgroupOf_eq_iSup_qCoreOf A] at hyF'
     rw [Subgroup.iSup_eq_closure] at hyF'
     have hgen : ∀ z : G,
         z ∈ ⋃ q : (Nat.card (↥A)).primeFactors.attach, (qCoreOf A q.1.1 : Set G) →
@@ -3000,7 +2471,7 @@ private theorem qCoreOf_B_inf_A_eq_bot_of_not_mem_primes_local
   have hXcFstar : X ≤ Subgroup.centralizer ((generalizedFittingSubgroupOf A : Set G)) := by
     intro x hx
     simpa [generalizedFittingSubgroupOf, F, E] using
-      (fstar_centralizer_of_centralizes_join (F := F) (E := E) (hXcF hx) (hXcE hx))
+      (FeitThompson.mem_centralizer_sup (A := F) (B := E) (hXcF hx) (hXcE hx))
   have hXleFstar : X ≤ generalizedFittingSubgroupOf A := by
     intro x hx
     exact centralizer_intersection_fstar_le_fstar_local A ⟨hXcFstar hx, hXA hx⟩
@@ -3021,7 +2492,7 @@ private theorem qCoreOf_B_inf_A_eq_bot_of_not_mem_primes_local
       qCoreOf_fitting_eq_bot_of_not_mem_primesOfOrder_local A p hp hpnF
     have hXleP : X ≤ qCoreOf F p :=
       pSubgroup_le_qCoreOf_of_nilpotent_local (H := F) (p := p)
-        (fittingSubgroupOf_isNilpotent A) hXleF hXp
+        (OddStandard.HigherRank.YamadaG23.litFit_nilpotent A) hXleF hXp
     apply le_bot_iff.mp
     exact hXleP.trans (le_of_eq hObot)
   simpa [X] using hXbot
@@ -3046,7 +2517,7 @@ private theorem centralizer_normal_le_A
     exact hEq ▸ (le_sup_right : C ≤ A ⊔ C) hx
   have htop : A ⊔ C = ⊤ := hA.2 (A ⊔ C) hlt
   have hA_norm : A ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_of_isNormalIn hN
+    le_normalizer_of_isNormalIn_local hN
   have hC_norm : C ≤ Subgroup.normalizer (N : Set G) := by
     intro c hc
     exact Subgroup.centralizer_le_normalizer (N : Set G) hc
@@ -3081,7 +2552,7 @@ private theorem center_pPrimeCore_fitting_le_selfCentralizingSubnormal_local
   let PFA : Subgroup G := pPrimeCoreOfFitting A p
   let Z : Subgroup G := (Subgroup.center (↥PFA)).map PFA.subtype
   let : Fact p.Prime := ⟨hp⟩
-  have hFnil : Group.IsNilpotent F := fittingSubgroupOf_isNilpotent A
+  have hFnil : Group.IsNilpotent F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
   have hPFA_le_F : PFA ≤ F := by
     dsimp [PFA, pPrimeCoreOfFitting, F]
     exact Subgroup.map_subtype_le (H := fittingSubgroupOf A) (pPrimeCore p (↥(fittingSubgroupOf A)))
@@ -3203,7 +2674,7 @@ private theorem qCoreOf_B_le_A_of_pResidual_ne_bot_local
     have hPFAnil : Group.IsNilpotent (↥PFA) := by
       have e : pPrimeCore p (↥F) ≃* ↥PFA :=
         Subgroup.equivMapOfInjective (pPrimeCore p (↥F)) F.subtype F.subtype_injective
-      let : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent A
+      let : Group.IsNilpotent (↥F) := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
       have : Group.IsNilpotent (pPrimeCore p (↥F)) := by
         infer_instance
       exact Group.nilpotent_of_mulEquiv e
@@ -3219,12 +2690,12 @@ private theorem qCoreOf_B_le_A_of_pResidual_ne_bot_local
       exact hCne hCbot
     have hPFAnormA : IsNormalIn PFA A := by
       simpa [PFA, pPrimeCoreOfFitting, F] using
-        (fstar_characteristic_subgroupOf_map_normal_in (F := F)
+        (characteristic_subgroupOf_map_normal_in (F := F)
           (K := pPrimeCore p (↥F)) (pPrimeCore_characteristic (p := p))
           (fittingSubgroupOf_isNormalIn A))
     have hZnormal : IsNormalIn Z A := by
       simpa [Z] using
-        (fstar_characteristic_subgroupOf_map_normal_in (F := PFA)
+        (characteristic_subgroupOf_map_normal_in (F := PFA)
           (K := Subgroup.center (↥PFA)) (by infer_instance) hPFAnormA)
     have hZleK : Z ≤ K := by
       intro z hz
@@ -3234,7 +2705,7 @@ private theorem qCoreOf_B_le_A_of_pResidual_ne_bot_local
       have hzcop : Nat.Coprime p (orderOf z) := by
         dsimp [PFA, pPrimeCoreOfFitting] at hzPFA
         exact orderOf_coprime_of_mem_pPrimeCore_map_local (H := F) (p := p) hzPFA
-      exact fstar_mem_pResidualOf_of_order_coprime S p hp hzS hzcop
+      exact mem_pResidualOf_of_order_coprime S p hp hzS hzcop
     have hRcZ : qCoreOf B p ≤ Subgroup.centralizer (Z : Set G) :=
       hRcK.trans (Subgroup.centralizer_le (show (Z : Set G) ⊆ (K : Set G) from hZleK))
     exact hRcZ.trans (centralizer_normal_le_A hsimple A hA hZleA hZnormal hZne)
@@ -3264,14 +2735,14 @@ private theorem commutator_qCoreOf_B_pResidualOf_generalizedFitting_of_le_A_loca
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
     exact ((Subgroup.mem_centralizer_iff.mp (hcentKR hk)) r hr).symm
-  have hFnil : Group.IsNilpotent F := fittingSubgroupOf_isNilpotent A
+  have hFnil : Group.IsNilpotent F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
   have hPFAnormA : IsNormalIn PFA A := by
     simpa [PFA, pPrimeCoreOfFitting, F] using
-      (fstar_characteristic_subgroupOf_map_normal_in (F := F)
+      (characteristic_subgroupOf_map_normal_in (F := F)
         (K := pPrimeCore p (↥F)) (pPrimeCore_characteristic (p := p))
         (fittingSubgroupOf_isNormalIn A))
   have hPK : qCoreOf B p ≤ Subgroup.normalizer (PFA : Set G) :=
-    hRleA.trans (le_normalizer_of_isNormalIn hPFAnormA)
+    hRleA.trans (le_normalizer_of_isNormalIn_local hPFAnormA)
   have hPS_le_PFA : PS ≤ PFA := by
     intro x hx
     have hxFS : x ∈ F ⊓ S :=
@@ -3298,7 +2769,7 @@ private theorem commutator_qCoreOf_B_pResidualOf_generalizedFitting_of_le_A_loca
       (Subgroup.map_subtype_le (H := F ⊓ S) (pPrimeCore p (↥(F ⊓ S))) hx).2
     have hxcop : Nat.Coprime p (orderOf x) :=
       orderOf_coprime_of_mem_pPrimeCore_map_local (H := F ⊓ S) (p := p) hx
-    exact fstar_mem_pResidualOf_of_order_coprime S p hp hxS hxcop
+    exact mem_pResidualOf_of_order_coprime S p hp hxS hxcop
   have hRcPS : qCoreOf B p ≤ Subgroup.centralizer (PS : Set G) :=
     hRcK.trans (Subgroup.centralizer_le (show (PS : Set G) ⊆ (pResidualOf S p : Set G) from hPS_le_K))
   have hself : PFA ⊓ Subgroup.centralizer (PS : Set G) ≤ PS := by

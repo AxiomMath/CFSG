@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorComponents
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenOrders
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizer
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public noncomputable section
 
@@ -25,13 +26,6 @@ theorem fixedSubgroup_eq_entrywiseFixedGroup (σ : K ≃+* K) {γ : MulAut (adjo
     exact ⟨u.2, (hγ u).symm.trans (congrArg Subtype.val h)⟩
   · rintro ⟨-, h⟩
     exact Subtype.ext ((hγ u).trans h)
-
-theorem isSimpleGroup_adjointGroup_of_isQuasisimple {k : Type} [Field k] [Finite k]
-    (h : CFSG.IsQuasisimple ↥(adjointGroup τ k)) :
-    IsSimpleGroup ↥(adjointGroup τ k) :=
-  CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv h
-    ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
-      QuotientGroup.quotientBot).symm
 
 theorem not_smallType_of_fixedFieldImage (σ : K ≃+* K) {γ : MulAut (adjointGroup τ K)}
     (hfix : fixedSubgroup γ = (fixedFieldImage τ σ).subgroupOf (adjointGroup τ K))
@@ -66,33 +60,33 @@ theorem adjointGroup_G2_even (he2 : 2 ≤ e) :
     rw [hk]
     calc 3 ≤ 2 ^ 2 := by norm_num
       _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he2
-  refine ⟨isSimpleGroup_adjointGroup_of_isQuasisimple
+  refine ⟨SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
     (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card k h3), ?_⟩
   exact not_smallType_of_card_ordG2 center_adjointGroup_eq_bot he he2
     (by rw [Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hk])
 
 theorem adjointGroup_F4_even :
     IsSimpleGroup ↥(adjointGroup .F4 k) ∧ ¬ SmallType ↥(adjointGroup .F4 k) :=
-  ⟨isSimpleGroup_adjointGroup_of_isQuasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 k),
+  ⟨SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 k),
     not_smallType_of_card_ordF4 center_adjointGroup_eq_bot he
       (by rw [Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hk])⟩
 
 theorem adjointGroup_E7_even :
     IsSimpleGroup ↥(adjointGroup .E7 k) ∧ ¬ SmallType ↥(adjointGroup .E7 k) :=
-  ⟨isSimpleGroup_adjointGroup_of_isQuasisimple
+  ⟨SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 k),
     not_smallType_of_card_ordE7 center_adjointGroup_eq_bot he
       (by rw [Timmesfeld.ExceptionalOrders.card_adjointGroup_E7, hk])⟩
 
 theorem adjointGroup_E8_even :
     IsSimpleGroup ↥(adjointGroup .E8 k) ∧ ¬ SmallType ↥(adjointGroup .E8 k) :=
-  ⟨isSimpleGroup_adjointGroup_of_isQuasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 k),
+  ⟨SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 k),
     not_smallType_of_card_ordE8 center_adjointGroup_eq_bot he
       (by rw [Timmesfeld.ExceptionalOrders.card_adjointGroup_E8, hk])⟩
 
 theorem adjointGroup_E6_even :
     IsSimpleGroup ↥(adjointGroup .E6 k) ∧ ¬ SmallType ↥(adjointGroup .E6 k) :=
-  ⟨isSimpleGroup_adjointGroup_of_isQuasisimple
+  ⟨SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 k),
     not_smallType_of_card_ordE6 center_adjointGroup_eq_bot he
       (by rw [Timmesfeld.ExceptionalOrders.card_adjointGroup_E6, hk])⟩

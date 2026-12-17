@@ -15,7 +15,6 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -23,7 +22,6 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Ext
 public import CFSG.GH74.GLS.Stage2.Final.LayerFDerive
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.HardMathSupport.Foote.E27.TableMat
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S6Seven
 public import CFSG.LargeExtraspecial.S6SixB
 public import CFSG.LargeExtraspecial.S6SixC
@@ -65,7 +63,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -95,20 +92,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16c1614_k_cases (D : Data G) : D.k = 1 ∨ D.k = 2 := by
-  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
-  split_ifs <;> simp
-
-theorem s16c1614_sp_three_of_k_eq_one (D : Data G) (h : D.k = 1) : IsStronglyPEmbedded 3 D.M := by
-  by_contra hn
-  have h2 := (Data.k_eq_two_iff D).2 hn
-  omega
-
-theorem s16c1614_k_eq_one_of_sp (D : Data G) (h : IsStronglyPEmbedded 3 D.M) : D.k = 1 := by
-  rcases s16c1614_k_cases D with h1 | h2
-  · exact h1
-  · exact absurd h ((Data.k_eq_two_iff D).1 h2)
-
 theorem s16c1614_dvd_card_of_cartanBar (D : Data G) {V : Subgroup G} {hV : IsElemAbelian 2 V}
     {n : ℕ} {x : MulAut (Vtil (⊥ : Subgroup G) V hV)} (hx : CartanBar1614 D V hV n x) :
     2 ^ n - 1 ∣ Nat.card ↥(Mbar D.M ⊥ V hV) := by
@@ -121,7 +104,7 @@ theorem s16c1614_eq_add_two_of_sp (D : Data G) {V U : Subgroup G} (hC : Cartan16
   by_contra hne
   have hn1 : n = D.k + 1 := by omega
   have hp : (2 ^ (D.k + 1) - 1).Prime := by
-    rcases s16c1614_k_cases D with h | h <;> rw [h] <;> norm_num
+    rcases s15_Thirteen_k_cases D with h | h <;> rw [h] <;> norm_num
   have h := s16c1614_not_dvd_of_cartan D hp hsp hC hn
   rw [hn1] at h
   exact h dvd_rfl
@@ -155,7 +138,7 @@ theorem s16c1614_cartanBar_three (D : Data G) (hSg : UC6S846.SigmaStd D)
     (hC : Cartan1614 D V U) (hk : ((D.k : ℕ) : ℕ∞) < rMV D.M V) :
     ∃ x, CartanBar1614 D V hV 3 x := by
   have hsp3 : IsStronglyPEmbedded 3 D.M := hSg.sig1_sp 3 (h1219 ▸ h3)
-  have hk1 : D.k = 1 := s16c1614_k_eq_one_of_sp D hsp3
+  have hk1 : D.k = 1 := Data.k_eq_one_of_isStronglyPEmbedded D hsp3
   obtain ⟨n, hrn, hkn, hn2, hx⟩ := s16c1614_cartanBar_of_min_cartan D hc hU hC hk
   have hn := s16c1614_eq_add_two_of_sp D hC hrn hkn hn2 (by rw [hk1]; simpa using hsp3)
   obtain rfl : n = 3 := by omega
@@ -171,8 +154,8 @@ theorem s16c1614_cartanBar_seven (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hn3 : n ≠ 3 := by
     rintro rfl
     exact s16c1614_not_dvd_of_cartan D (p := 7) (by norm_num) hsp7 hC hrn (by norm_num)
-  rcases s16c1614_k_cases D with hk1 | hk2
-  · have hsp3 : IsStronglyPEmbedded 3 D.M := s16c1614_sp_three_of_k_eq_one D hk1
+  rcases s15_Thirteen_k_cases D with hk1 | hk2
+  · have hsp3 : IsStronglyPEmbedded 3 D.M := S17.isStronglyPEmbedded_of_k_eq_one D hk1
     have hn := s16c1614_eq_add_two_of_sp D hC hrn hkn hn2 (by rw [hk1]; simpa using hsp3)
     omega
   · have hn := s16c1614_eq_add_two_of_sp D hC hrn hkn hn2 (by rw [hk2]; simpa using hsp7)

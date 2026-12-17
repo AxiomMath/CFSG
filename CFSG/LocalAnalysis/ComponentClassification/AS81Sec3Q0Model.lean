@@ -1,7 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Model
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Q0SuzCert
+import Certificates.Kernel.LocalComp.B0SuzProof
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Q0SuzTests
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -19,9 +22,9 @@ theorem q0_parts :
     (∀ i < 6, eqA 1782 (compA 1782 (compA 1782 outerTab (qArr i)) (invCand 1782 outerTab))
       (compA 1782 qProds[(oact i).1]! (tPow (oact i).2)) = true) ∧
     (∀ j < matEnum.tabs.size, (matEnum.tabs[j]! == outerMat) = false) := by
-  have h := q0Suz_check
+  have h := CertificateChecks.KernelLC.B0Suz.q0SuzCheck_true
   rw [q0SuzCheck] at h
-  simp only [Bool.and_eq_true, allBelow_eq_true, Bool.not_eq_true'] at h
+  simp only [Bool.and_eq_true, KS.BfsReplay.allBelow_iff, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
@@ -33,7 +36,7 @@ theorem colFold_oact_lt : ∀ v < 64, colFold (fun i => (oact i).1) v < 64 := by
 
 theorem outerMat_get {v : ℕ} (hv : v < 64) : outerMat[v]! = colFold (fun i => (oact i).1) v := by
   unfold outerMat
-  exact getElem!_ofFn' _ hv
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hv
 
 theorem outerMat_size : outerMat.size = 64 := by
   unfold outerMat

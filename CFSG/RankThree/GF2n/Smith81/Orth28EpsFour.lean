@@ -408,19 +408,6 @@ theorem exists_root_z₀ {X : Subgroup G} {x : G} (hs : Sit M Q Z X x) :
   have : x = g₀ * (g₀⁻¹ * x * g₀) * g₀⁻¹ := by group
   rw [this, h]; group
 
-omit [Finite G] in
-theorem gamma_eq_of_eq {K : Type} [Field K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
-    (hD : GlobalModelData M Q Z γ M₀) {a b : G} (ha : a ∈ Z) (hb : b ∈ Z) (h : γ a = γ b) :
-    a = b := by
-  have h1 := hD.reg.one
-  have hb' : γ b⁻¹ = -γ b := by
-    have := hD.reg.add b hb b⁻¹ (Z.inv_mem hb)
-    rw [mul_inv_cancel, h1] at this
-    linear_combination -this
-  have := hD.reg.inj (a * b⁻¹) (Z.mul_mem ha (Z.inv_mem hb)) (by
-    rw [hD.reg.add a ha b⁻¹ (Z.inv_mem hb), hb', h]; ring)
-  exact mul_inv_eq_one.mp this
-
 theorem exists_comm_lift (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) {X : Subgroup G}
     {x : G} (hs : Sit M Q Z X x) {o : (C.ι → C.K) ≃ₗ[C.K] (C.ι → C.K)}
     (hact : ActsAsTensor Q Z C.M₀ C.φ x 1 ⇑o)
@@ -490,7 +477,7 @@ theorem Z_le_commutator (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) {x q�
   have hB : C.M₀.B (C.M₀.π ⁅q₀, x⁆) (C.M₀.π q₁) = C.γ z' := by
     rw [hq₁, map_smul, smul_eq_mul, mul_assoc, inv_mul_cancel₀ he, mul_one]
   have hcomm : ⁅⁅q₀, x⁆, q₁⁆ = z' := by
-    refine gamma_eq_of_eq C.hD (C.M₀.comm_mem _ hc₀Q _ hq₁Q) hz' ?_
+    refine GM.eq_of_γ_eq C.hD (C.M₀.comm_mem _ hc₀Q _ hq₁Q) hz' ?_
     rw [C.M₀.comm_eq _ hc₀Q _ hq₁Q, hB]
   rw [← hcomm]
   have hcon : q₁ * ⁅q₀, x⁆ * q₁⁻¹ = ⁅q₁ * q₀, x⁆ * ⁅q₁, x⁆⁻¹ := by
@@ -552,7 +539,7 @@ theorem commute_of_actions (C : OrthCtx M Q Z B) {x ℓ : G} (hxℓ : x * ℓ = 
   rw [hxℓ] at h1
   have e := h1.orthTensor_eq h2 (v, 0)
   simp only [orthTensor, one_mul, mul_one, LinearMap.coe_comp, Function.comp_apply, map_zero,
-    smul_zero, add_zero, LinearEquiv.coe_coe, Prod.mk.injEq] at e
+    smul_zero, add_zero, LinearEquiv.coe_toLinearMap, Prod.mk.injEq] at e
   obtain ⟨e1, e2⟩ := e
   by_cases h00 : g 0 0 = 0
   · have h10 : g 1 0 ≠ 0 := by

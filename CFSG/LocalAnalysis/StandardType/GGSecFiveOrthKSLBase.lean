@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthInputs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeSplitR
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,12 +82,6 @@ section Transport
 
 variable {G : Type} [Group G] {K J : Subgroup G} {x : G}
 
-theorem ggKSL_centralizer_inv (x : G) :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
-
 theorem ggKSL_transport (hx3 : orderOf x = 3) (hxN : x ∈ Subgroup.normalizer (K : Set G))
     (hJ : CFSG.Assembly.IsComponentOf J (Subgroup.centralizer ({x} : Set G) ⊓ K)) :
     ∃ e : MulAut ↥K, e ^ 3 = 1 ∧ (∀ l : ↥K, (e l : G) = x⁻¹ * l * x) ∧
@@ -103,7 +98,7 @@ theorem ggKSL_transport (hx3 : orderOf x = 3) (hxN : x ∈ Subgroup.normalizer (
       Subtype.ext (by simp [inv_pow, ← hx3])
     rw [h1, map_one]
   · have hJ' : CFSG.Assembly.IsComponentOf J (K ⊓ Subgroup.centralizer ({x⁻¹} : Set G)) := by
-      rw [ggKSL_centralizer_inv, inf_comm]
+      rw [centralizer_inv_eq, inf_comm]
       exact hJ
     exact ggIsComponentOf_ggFixSub_normalizerMonoidHom hxN' hJ'
   · have hJK : J ≤ K := hJ.1.trans inf_le_right

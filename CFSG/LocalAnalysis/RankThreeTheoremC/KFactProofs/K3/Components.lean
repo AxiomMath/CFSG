@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponentsAux
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -105,40 +106,17 @@ section Components
 
 variable {H : Type} [Group H] [Finite H]
 
-omit [Finite H] in
-theorem isComponentOf_map_conj {L : Subgroup H} (hL : IsComponentOf L ⊤) (g : H) :
-    IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  have hsurj : Function.Surjective (MulAut.conj g).toMonoidHom := (MulAut.conj g).surjective
-  have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
-  refine ⟨le_top, ?_, ?_⟩
-  · have h := CFSG.Open.IsSubnormal.map (MulAut.conj g).toMonoidHom hL.2.1
-    rwa [Subgroup.map_top_of_surjective _ hsurj] at h
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv
-      (L.equivMapOfInjective (MulAut.conj g).toMonoidHom hinj).symm hL.2.2
-
-theorem component_commute {L₁ L₂ : Subgroup H} (h₁ : IsComponentOf L₁ ⊤)
-    (h₂ : IsComponentOf L₂ ⊤) (h12 : L₁ ≠ L₂) {a b : H} (ha : a ∈ L₁) (hb : b ∈ L₂) :
-    a * b = b * a := by
-  have hcomm := CFSG.ComponentClassification.LocalComponents.commute_of_ne L₁ L₂ h₁ h₂ h12
-  have hmem := Subgroup.commutator_mem_commutator ha hb
-  rw [hcomm, Subgroup.mem_bot] at hmem
-  exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-
 theorem component_inf_le_center {L₁ L₂ : Subgroup H} (h₁ : IsComponentOf L₁ ⊤)
     (h₂ : IsComponentOf L₂ ⊤) (h12 : L₁ ≠ L₂) {a : H} (_ha₁ : a ∈ L₁) (ha₂ : a ∈ L₂) :
     ∀ l ∈ L₁, l * a = a * l := by
   intro l hl
-  exact component_commute h₁ h₂ h12 hl ha₂
+  exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₂ h12 hl ha₂
 
 end Components
 
 section Components
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem cl_zpowers_le {S : Set H} {x : H} (hx : x ∈ S) : zpowers x ≤ closure S :=
-  Subgroup.zpowers_le.mpr (Subgroup.subset_closure hx)
 
 theorem cl_step {E : Subgroup H} (hE : IsElemAbelian 3 E) {d : H}
     (hdc : E ≤ Subgroup.centralizer ({d} : Set H)) (hd3 : d ^ 3 = 1) (hd : d ∉ E) :
@@ -148,7 +126,7 @@ theorem cl_step {E : Subgroup H} (hE : IsElemAbelian 3 E) {d : H}
     apply hd
     rw [h]
     exact E.one_mem
-  have hdz : IsElemAbelian 3 (zpowers d) := isElemAbelian_zpowers hd3
+  have hdz : IsElemAbelian 3 (zpowers d) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd3
   have hcomm : ∀ x ∈ E, x * d = d * x := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mp (hdc hx)
   have hc : ∀ x ∈ E, ∀ y ∈ zpowers d, x * y = y * x := by
@@ -190,7 +168,7 @@ theorem card_closure_four {a b c d : H} (hab : a * b = b * a) (hac : a * c = c *
     (hb1 : b ∉ closure {a}) (hc1 : c ∉ closure {a, b}) (hd1 : d ∉ closure {a, b, c}) :
     IsElemAbelian 3 (closure {a, b, c, d} : Subgroup H) ∧
       Nat.card (closure {a, b, c, d} : Subgroup H) = 81 := by
-  have hza : IsElemAbelian 3 (zpowers a) := isElemAbelian_zpowers ha
+  have hza : IsElemAbelian 3 (zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha
   have hcza : Nat.card (zpowers a) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha ha1]
   have cab : zpowers a ≤ Subgroup.centralizer ({b} : Set H) :=
@@ -269,24 +247,24 @@ theorem no_four_components (hH : primeComplementCore (G := H) 3 = ⊥)
   have hS1 : ∀ s ∈ ({t₁} : Set H), ∀ x ∈ L₂, s * x = x * s := by
     intro s hs x hx
     rw [Set.mem_singleton_iff.mp hs]
-    exact component_commute h₁ h₂ h12 ht₁ hx
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₂ h12 ht₁ hx
   have hS2 : ∀ s ∈ ({t₁, t₂} : Set H), ∀ x ∈ L₃, s * x = x * s := by
     intro s hs x hx
     rcases Set.mem_insert_iff.mp hs with h | h
     · rw [h]
-      exact component_commute h₁ h₃ h13 ht₁ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₃ h13 ht₁ hx
     · rw [Set.mem_singleton_iff.mp h]
-      exact component_commute h₂ h₃ h23 ht₂ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₂ h₃ h23 ht₂ hx
   have hS3 : ∀ s ∈ ({t₁, t₂, t₃} : Set H), ∀ x ∈ L₄, s * x = x * s := by
     intro s hs x hx
     rcases Set.mem_insert_iff.mp hs with h | hs
     · rw [h]
-      exact component_commute h₁ h₄ h14 ht₁ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₄ h14 ht₁ hx
     rcases Set.mem_insert_iff.mp hs with h | h
     · rw [h]
-      exact component_commute h₂ h₄ h24 ht₂ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₂ h₄ h24 ht₂ hx
     · rw [Set.mem_singleton_iff.mp h]
-      exact component_commute h₃ h₄ h34 ht₃ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₃ h₄ h34 ht₃ hx
   have hb1 : t₂ ∉ Subgroup.closure ({t₁} : Set H) := nf_notMem_closure hS1 hl₂ hlt₂
   have hc1 : t₃ ∉ Subgroup.closure ({t₁, t₂} : Set H) := nf_notMem_closure hS2 hl₃ hlt₃
   have hd1 : t₄ ∉ Subgroup.closure ({t₁, t₂, t₃} : Set H) := nf_notMem_closure hS3 hl₄ hlt₄
@@ -296,10 +274,10 @@ theorem no_four_components (hH : primeComplementCore (G := H) 3 = ⊥)
   have hne : ∀ t : H, orderOf t = 3 → t ≠ 1 := fun t ht h => by
     rw [h, orderOf_one] at ht
     norm_num at ht
-  obtain ⟨hE, hcard⟩ := card_closure_four (component_commute h₁ h₂ h12 ht₁ ht₂)
-    (component_commute h₁ h₃ h13 ht₁ ht₃) (component_commute h₁ h₄ h14 ht₁ ht₄)
-    (component_commute h₂ h₃ h23 ht₂ ht₃) (component_commute h₂ h₄ h24 ht₂ ht₄)
-    (component_commute h₃ h₄ h34 ht₃ ht₄) (hpow _ hord₁) (hpow _ hord₂) (hpow _ hord₃)
+  obtain ⟨hE, hcard⟩ := card_closure_four (RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₂ h12 ht₁ ht₂)
+    (RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₃ h13 ht₁ ht₃) (RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₄ h14 ht₁ ht₄)
+    (RankFourTheoremC.PEmpty.P64Asm.component_commute h₂ h₃ h23 ht₂ ht₃) (RankFourTheoremC.PEmpty.P64Asm.component_commute h₂ h₄ h24 ht₂ ht₄)
+    (RankFourTheoremC.PEmpty.P64Asm.component_commute h₃ h₄ h34 ht₃ ht₄) (hpow _ hord₁) (hpow _ hord₂) (hpow _ hord₃)
     (hpow _ hord₄) (hne _ hord₁) hb1 hc1 hd1
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup H) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hE (hcard.trans (by norm_num))

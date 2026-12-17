@@ -318,7 +318,6 @@ public import CFSG.Quasithin.Vol2.GoldschmidtL128Quad
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Ten
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Wire
 public import CFSG.Quasithin.Vol2.KGFactOut
-public import CFSG.Quasithin.Vol2.TwoF4F48Cert
 public import CFSG.Quasithin.H13.L32AC46d
 public import CFSG.Quasithin.Vol2.Ch1Sec3Lem139Holds
 public import CFSG.Quasithin.H13.NQCatA314Facts
@@ -382,6 +381,7 @@ public import CFSG.RankThree.PartOne.D4RC.RxIso
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 public import CFSG.RankThree.PartTwo.Sec5.Hyp
 public import CFSG.RankThree.S4Free.Statement
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
 
 public section
 

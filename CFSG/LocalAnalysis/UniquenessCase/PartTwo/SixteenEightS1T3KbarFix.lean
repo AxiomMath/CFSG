@@ -18,7 +18,7 @@ theorem ThreeNat.eq_one_of_kBar_fix (h : ThreeNat A L T) {k : MulAut W}
   have hkC : k ∈ Subgroup.centralizer (L : Set (MulAut W)) := hk.2
   have hkN : k ∈ Subgroup.normalizer (L : Set (MulAut W)) := h.normal hkA
   have hfixVmap : (fixV L).map k.toMonoidHom = fixV L :=
-    s16t3_inv_map_fixV_normalizer (E := L) hkN
+    Quasithin.d321d_map_fixV (Mp := L) hkN
   have hkfixV : ∀ w : W, k w ∈ fixV L ↔ w ∈ fixV L := by
     intro w
     have h1 : k w ∈ (fixV L).map k.toMonoidHom ↔ w ∈ fixV L :=
@@ -62,7 +62,7 @@ theorem ThreeNat.eq_one_of_kBar_fix (h : ThreeNat A L T) {k : MulAut W}
         simpa [MulAut.mul_apply] using this
       rw [h1, h2, hklu, mul_inv_cancel]
       exact Subgroup.one_mem _
-    have hres := SumOfNatShape.eq_of_equivariant h.quasi hJnat φ hZ hφ
+    have hres := s16t3_eq_of_equivariant h.quasi hJnat φ hZ hφ
     intro u
     have hmem := (Subgroup.mem_inf.1 (hres u)).2
     rwa [hφval u] at hmem

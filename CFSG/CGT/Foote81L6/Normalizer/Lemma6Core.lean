@@ -60,7 +60,7 @@ theorem exists_isolatedTransvectionBlock {V X : Type} [CommGroup V] [Finite V] [
   have hfrat' : ∀ g : X, ∃ c, c * d = d * c ∧ ∃ k ∈ O, g = c * k := by
     intro g
     obtain ⟨c, hc, k, hk, rfl⟩ := hfrat g
-    rw [oddCore_eq_pPrimeCore_two] at hk
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hk
     exact ⟨c, (Subgroup.mem_centralizer_singleton_iff.mp hc), k, hk, rfl⟩
   have hnt : ∃ k ∈ O, k * d ≠ d * k := by
     by_contra hall

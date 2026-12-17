@@ -22,12 +22,6 @@ theorem pow_two_pow_mul_odd {k : Type} [Field k] [Finite k] {m : ℕ}
   rw [show 2 ^ (m * (2 * j + 1)) = 2 ^ m * ((2 ^ m) ^ 2) ^ j by ring, pow_mul, ← hc,
     FiniteField.pow_card_pow]
 
-theorem charP_two_of_card_sq {k : Type} [Field k] [Finite k] {m : ℕ}
-    (hk : Nat.card k = (2 ^ m) ^ 2) : CharP k 2 := by
-  have : Fintype k := Fintype.ofFinite k
-  exact charP_of_card_eq_prime_pow (p := 2) (f := m * 2)
-    (by rw [← Nat.card_eq_fintype_card, hk, ← pow_mul])
-
 theorem fixSubfield_card_of_odd {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (δ : K ≃+* K) (hδ : Odd (orderOf δ)) :
     orderOf δ ∣ n ∧ Nat.card (fixSubfield δ) = (2 ^ (n / orderOf δ)) ^ 2 := by

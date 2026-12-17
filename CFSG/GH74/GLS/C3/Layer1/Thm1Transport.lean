@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1AutModel
 public import CFSG.GH74.GLS.C3.Layer1.BackAction
 public import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import CFSG.GH74.GLS.C3.Layer1.Back112Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,31 +15,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.C3.Layer1
 open scoped commutatorElement
-
-theorem card_eq_card_map_mul_card_inf_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (H : Subgroup X) : Nat.card ↥H = Nat.card ↥(H.map f) * Nat.card ↥(H ⊓ f.ker) := by
-  have h := Subgroup.relIndex_mul_card f.ker H
-  rw [Subgroup.relIndex_ker, inf_comm] at h
-  exact h.symm
-
-theorem isDihedralTwoGroup_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
-    (h : IsDihedralTwoGroup Y n) : IsDihedralTwoGroup X n := by
-  refine ⟨h.1, ?_⟩
-  obtain ⟨k, hk, hk2, ⟨ψ⟩⟩ := h.2
-  exact ⟨k, hk, hk2, ⟨e.trans ψ⟩⟩
-
-theorem isSylowOf_map_hom {G G' : Type*} [Group G] [Group G'] [Finite G] {p : ℕ} [Fact p.Prime]
-    (φ : G →* G') {P K : Subgroup G} (h : IsSylowOf p P K) :
-    IsSylowOf p (P.map φ) (K.map φ) := by
-  obtain ⟨Q, rfl⟩ := h
-  let ψ : K →* K.map φ :=
-    (φ.comp K.subtype).codRestrict (K.map φ) (fun x => ⟨x, x.2, rfl⟩)
-  have hψ : Function.Surjective ψ := by
-    rintro ⟨_, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-  refine ⟨Q.mapSurjective hψ, ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 @[expose] def CoreConcl {X : Type} [Group X] {A : Type} [Group A] (φ : X →* MulAut A)
     (T P : Subgroup X) : Prop :=
@@ -77,7 +56,7 @@ theorem core_lift {X : Type} [Group X] [Finite X] {A : Type} [Group A] [Finite A
     have := hE₁
     exact IsElementaryAbelian.map φ
   have hE8 : 8 ≤ Nat.card ↥(E₁.map φ) := by
-    have h := card_eq_card_map_mul_card_inf_ker φ E₁
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker φ E₁
     by_contra hlt
     push Not at hlt
     have : Nat.card ↥(E₁.map φ) * Nat.card ↥(E₁ ⊓ φ.ker) ≤ 7 * 2 :=
@@ -165,7 +144,7 @@ theorem core_lift {X : Type} [Group X] [Finite X] {A : Type} [Group A] [Finite A
       have h1 : w * z₀⁻¹ = 1 := hPker _ (P.mul_mem hw (P.inv_mem hz₀))
         (by rw [map_mul, map_inv, h]; group)
       exact mul_inv_eq_one.1 h1
-  refine ⟨p₀⁻¹ * e₁, z₀, htT, ht2, htc, ?_, ?_, ?_, ⟨n, hn3, isDihedralTwoGroup_of_equiv e hn⟩, hz₀,
+  refine ⟨p₀⁻¹ * e₁, z₀, htT, ht2, htc, ?_, ?_, ?_, ⟨n, hn3, P34Real.isDihedralTwoGroup_of_equiv' e hn⟩, hz₀,
     orderOf_eq_prime (by rw [sq]; exact hz₀2) hz₀1, hz₀c, hzuP, ?_⟩
   · rw [hφt]
     exact hσ1
@@ -205,8 +184,8 @@ theorem core_lift {X : Type} [Group X] [Finite X] {A : Type} [Group A] [Finite A
           intro a ha b hb
           obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
           exact (Commute.zpow_right (show Commute a f' from (hf'c a ha).symm) j).eq
-        obtain ⟨a, ha, b, hb, hueq⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm hu
-        rcases mem_zpowers_of_mul_self hff hb with hb1 | hbf
+        obtain ⟨a, ha, b, hb, hueq⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
+        rcases mem_zpowers_involution hff hb with hb1 | hbf
         · rw [hueq, hb1, mul_one] at h1 hu2
           have := hPker a ha h1
           rw [this, orderOf_one] at hu2
@@ -283,7 +262,7 @@ theorem core_lift_G {G : Type} [Group G] [Finite G] {C K T E₁ : Subgroup G}
       exact hφp
     have h3 := hcen h2
     have h4 : (⟨(p : G), hp'.2⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
-    have h5 : (p : G) ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hp'.2, h4⟩
+    have h5 : (p : G) ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hp'.2, h4⟩
     have h6 := Back.Setup91.inf_pPrimeCoreOf_eq_bot K hT.isPGroup
     have h7 : (p : G) ∈ T ⊓ pPrimeCoreOf 2 K := ⟨hp'.1, h5⟩
     rw [h6, Subgroup.mem_bot] at h7
@@ -295,7 +274,7 @@ theorem core_lift_G {G : Type} [Group G] [Finite G] {C K T E₁ : Subgroup G}
       Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hPC, inf_eq_left.2 hKC]
     exact h
   have hSyl : IsSylowOf 2 (((T ⊓ K).subgroupOf C).map φ) (innAut (kBar K)) := by
-    have := isSylowOf_map_hom φ hSylK
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map φ hSylK
     rwa [hφ, map_actHom_K hKC hKN] at this
   have hE₁T' : E₁.subgroupOf C ≤ T.subgroupOf C := fun a ha =>
     Subgroup.mem_subgroupOf.2 (hE₁T (Subgroup.mem_subgroupOf.1 ha))
@@ -313,7 +292,7 @@ theorem core_lift_G {G : Type} [Group G] [Finite G] {C K T E₁ : Subgroup G}
     have hle : E₁ ⊓ CMK C K ≤ C := inf_le_left.trans hE₁C
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     obtain ⟨hab, hsq⟩ := Back.forall_of_isElementaryAbelian hE₁
-    exact hQ _ inf_le_right (Back.isElementaryAbelian_of_forall
+    exact hQ _ inf_le_right (Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun u hu v hv => hab u hu.1 v hv.1) (fun u hu => hsq u hu.1))
   exact core_lift φ hAut (T.subgroupOf C) ((T ⊓ K).subgroupOf C) (E₁.subgroupOf C) hT2 hPT hPn hPker
     hSyl hE₁T' hE₁' hE₁16' hker
@@ -352,7 +331,7 @@ theorem transport_G {G : Type} [Group G] [Finite G] {C K T E₁ : Subgroup G} {x
   · exact ⟨U1a.mem_normalizer_of_norm hKN f.2, hF⟩
   · intro hfC
     exact hFinn
-  · exact ⟨n, hn3, isDihedralTwoGroup_of_equiv (Subgroup.subgroupOfEquivOfLe hPC).symm hn⟩
+  · exact ⟨n, hn3, P34Real.isDihedralTwoGroup_of_equiv' (Subgroup.subgroupOfEquivOfLe hPC).symm hn⟩
   · rw [Subgroup.orderOf_coe]; exact hz2
   · intro p hp
     have := hzc ⟨p, hPC hp⟩ hp
@@ -380,14 +359,14 @@ theorem mem_pPrimeCoreOf_of_ker {G : Type} [Group G] {C K : Subgroup G} (hKC : K
   have hk₁C : k₁ ∈ C := hKC hk₁
   have hφk₁ : Back.actHom hKN ⟨k₁, hk₁C⟩ = MulAut.conj (QuotientGroup.mk (⟨k₁, hk₁⟩ : ↥K) : kBar K) :=
     Back.actHom_of_mem hKN hk₁ hk₁C
-  rcases mem_zpowers_of_mul_self hff hw with hw1 | hwf
+  rcases mem_zpowers_involution hff hw with hw1 | hwf
   · rw [hw1, mul_one] at hkw'
     subst hkw'
     have h2 : MulAut.conj (QuotientGroup.mk (⟨k₁, hk₁⟩ : ↥K) : kBar K) = MulAut.conj 1 := by
       rw [map_one, ← hφk₁]
       exact hφm
     have h3 := hcen h2
-    exact Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hk₁, (QuotientGroup.eq_one_iff _).1 h3⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hk₁, (QuotientGroup.eq_one_iff _).1 h3⟩
   · exfalso
     apply hfinn
     have hmeq' : m = k₁ * f := by rw [← hkw', hwf]
@@ -578,11 +557,11 @@ theorem isSolvable_cent_of_inner {G : Type} [Group G] [Finite G] {C K : Subgroup
       rintro _ ⟨h, hh, rfl⟩
       have h0 : ρ₀ h = 1 := congrArg Subtype.val hh
       rw [hρ₀] at h0
-      exact Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hHK h.2, (QuotientGroup.eq_one_iff _).1 h0⟩
+      exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hHK h.2, (QuotientGroup.eq_one_iff _).1 h0⟩
     have hdvd : Nat.card ↥(ρ.ker.map H.subtype) ∣ Nat.card ↥(pPrimeCoreOf 2 K) :=
       Subgroup.card_dvd_of_le hle
     rw [Subgroup.card_map_of_injective H.subtype_injective] at hdvd
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) hdvd
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) hdvd
   have hkersolv : Group.IsSolvable ↥ρ.ker := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hkerodd
   exact Group.isSolvable_of_ker_le_range ρ.ker.subtype ρ (by simp)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Bar
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7E
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_d {yi : X} (hyi : yi ∈ S.data.R) {σ : Perm (Fin 7)}
   have htE : S.t ∈ S.E yi := subset_closure (by simp)
   have hEp : IsPGroup 2 (S.E yi) := S.data.isPGroup_T.to_le (S.E_le_T hyi)
   obtain ⟨g, hgC, hgP, p₀, hp₀, hgact⟩ := S.exists_normalizer_act_eq Λ hEp hEC htE hσ
-  have hgN : g ∈ normalizer (S.E yi : Set X) := mem_normalizer_of_conj_mem hgP
+  have hgN : g ∈ normalizer (S.E yi : Set X) := mem_normalizer_of_forall hgP
   have hgL : g ∈ normalizer (S.L : Set X) := S.centralizer_le_normalizer_L hgC
   have hp₀C := hEC hp₀
   have key : ∀ {u v : X}, u ∈ S.data.R → u ∈ S.E yi → v ∈ S.data.R → v ∈ S.E yi →

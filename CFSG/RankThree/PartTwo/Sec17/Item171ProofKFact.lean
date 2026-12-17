@@ -8,6 +8,11 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item1446
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec15.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,17 +48,17 @@ theorem map_conj_gen171_le {A X : Subgroup G} {y : G} (hyX : y ∈ X)
   refine le_sSup ⟨⟨?_, ?_, ?_⟩, ?_⟩
   · calc Q.map (MulAut.conj y).toMonoidHom ≤ X.map (MulAut.conj y).toMonoidHom :=
           Subgroup.map_mono hQX
-      _ = X := Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyX)
+      _ = X := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyX)
   · intro q hq
     apply hQ3 q
     rwa [Subgroup.card_map_of_injective (MulAut.conj y).injective] at hq
   · intro α hα
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     have hαy : α * y = y * α := (Subgroup.mem_centralizer_iff.mp hyA α hα)
     rw [Late.map_conj_map_conj, hαy, ← Late.map_conj_map_conj,
-      Late.map_conj_eq_of_mem_normalizer (hAQ hα)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hAQ hα)]
   · conv_lhs => rw [hQA]
-    rw [Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer hyN]
+    rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyN]
 
 variable {A : Subgroup G} {c : G} {L : Subgroup G}
 
@@ -62,7 +67,7 @@ theorem mem_scriptQ_of_le_L (hD : Sec13Data G A c L) (h142 : Concl142 A (lB A))
     (hAR : A ≤ Subgroup.normalizer (R : Set G)) : R ∈ scriptQ A (lB A) := by
   have hRH : R ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
-    ⟨hRL.trans (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)),
+    ⟨hRL.trans (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)),
       (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
   obtain ⟨R', hR', hRR'⟩ := exists_le_mem_maxInvariantPiSubgroups hRH
   exact mem_scriptQ_of_le (h142 c hD.zpowers_mem_omegaA R' hR').1 hRR' hAR
@@ -86,7 +91,7 @@ theorem le_delta_of_cover (hD : Sec13Data G A c L) (h142 : Concl142 A (lB A)) {Y
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y
   have hAO : A ≤ Subgroup.normalizer (O : Set G) :=
     hY.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)
-  have hO3 : ¬ 3 ∣ Nat.card O := not_three_dvd_of_isPGroup_two hO2
+  have hO3 : ¬ 3 ∣ Nat.card O := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hO2
   have hmem : ∀ R : Subgroup G, R ≤ L → ¬ 3 ∣ Nat.card R →
       A ≤ Subgroup.normalizer (R : Set G) → R ≤ D := fun R hRL hR3 hAR =>
     le_delta (mem_scriptQ_of_le_L hD h142 hRL hR3 hAR) hRL
@@ -98,7 +103,7 @@ theorem le_delta_of_cover (hD : Sec13Data G A c L) (h142 : Concl142 A (lB A)) {Y
     have hR : (Q ⊔ O) ⊓ L ≤ D := hmem _ inf_le_right
       (fun h3 => (isPiSubgroup_piCompl_iff Nat.prime_three _).mp hQO
         (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
-      ((le_inf (le_normalizer_sup hQ.1.2.2 hAO) hD.le_normalizer).trans
+      ((le_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.2.2 hAO) hD.le_normalizer).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
     intro q hq
     have hqY : q ∈ ((L ⊔ O : Subgroup G) : Set G) := hcov (hQY hq)
@@ -157,22 +162,6 @@ theorem normal_le_center_or_eq_top {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimpl
         (Subgroup.mem_center_iff.mp hz z').symm]
     exact (QuotientGroup.eq_one_iff _).mp h1
 
-omit [Finite G] in
-theorem commutatorElement_mul_center {Q : Type*} [Group Q] {z w : Q}
-    (hz : z ∈ Subgroup.center Q) (hw : w ∈ Subgroup.center Q) (a b : Q) :
-    ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹
-      = (z * (a * w * b * a⁻¹)) * z⁻¹ * (b⁻¹ * w⁻¹) := by group
-    _ = ((a * w * b * a⁻¹) * z) * z⁻¹ * (b⁻¹ * w⁻¹) := by rw [← hz' (a * w * b * a⁻¹)]
-    _ = (a * w) * (b * a⁻¹ * b⁻¹) * w⁻¹ := by group
-    _ = (w * a) * (b * a⁻¹ * b⁻¹) * w⁻¹ := by rw [hw' a]
-    _ = w * (a * b * a⁻¹ * b⁻¹) * w⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * w * w⁻¹ := by rw [← hw' (a * b * a⁻¹ * b⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem le_iSup_gen171 (hD : Sec13Data G A c L) (hLΔ : L ≤ delta A (lB A) L) {B : Subgroup G}
     (hB : IsHyperplane A B) :
     L ≤ ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), gen171 A (L ⊓ Subgroup.centralizer ({b} : Set G)) := by
@@ -203,7 +192,7 @@ theorem le_iSup_gen171 (hD : Sec13Data G A c L) (hLΔ : L ≤ delta A (lB A) L) 
     have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := fun α hα =>
       Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute hα (hB.1 hb))
     have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
-      Late.le_normalizer_inf hAQ (hAb.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAb.trans Subgroup.le_normalizer)
     have hR3 : ¬ 3 ∣ Nat.card R := fun h3 => hQ3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     rw [CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization 3
       Nat.prime_three A R hA.isPGroup hR3 hAR]
@@ -232,9 +221,9 @@ theorem le_iSup_gen171 (hD : Sec13Data G A c L) (hLΔ : L ≤ delta A (lB A) L) 
       exact (map_conj_gen171_le hyb hy.2).trans
         (le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl)))
     intro y hy
-    refine mem_normalizer_of_map_conj_eq (le_antisymm (hle y hy) ?_)
+    refine mem_normalizer_of_map_conj_eq_self (le_antisymm (hle y hy) ?_)
     have h2 := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) (hle y⁻¹ (inv_mem hy))
-    rwa [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one] at h2
+    rwa [Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at h2
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := hcov.trans (sup_le Subgroup.le_normalizer hCN)
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set T := θ.map L.subtype with hT
@@ -260,14 +249,14 @@ theorem le_iSup_gen171 (hD : Sec13Data G A c L) (hLΔ : L ≤ delta A (lB A) L) 
       obtain ⟨x', rfl⟩ := QuotientGroup.mk'_surjective θ q
       obtain ⟨n, hn, y, hy, rfl⟩ := hdec x
       obtain ⟨n', hn', y', hy', rfl⟩ := hdec x'
-      rw [map_mul, map_mul, commutatorElement_mul_center (hZ ⟨n, hn, rfl⟩) (hZ ⟨n', hn', rfl⟩),
+      rw [map_mul, map_mul, commutatorElement_mul_central' (hZ ⟨n, hn, rfl⟩) (hZ ⟨n', hn', rfl⟩),
         ← map_commutatorElement]
       refine ⟨⁅y, y'⁆, ?_, rfl⟩
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hy hy') (inv_mem hy)) (inv_mem hy')
-    have := Sec4.aschbacherSolvableCore_characteristic ↥L
+    have := Ronan148B.PS.theta_characteristic ↥L
     have hLT : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (T : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic θ
+      Holt.General.NoRelevant.normalizer_le_normalizer_map θ
     have hAC : ∀ α ∈ A, α ∈ Late.sectionCentralizer A L T := by
       intro α hα
       refine ⟨hα, fun x hx => ?_⟩

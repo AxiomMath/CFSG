@@ -7,6 +7,8 @@ import CFSG.Quasithin.Vol2.F134Orders
 import CFSG.RankThree.PartTwo.Sec16.Item166Proof
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -53,8 +55,8 @@ theorem exists_sylow_normalizer_le_of_radical (hBT : CFSG.LieType.BorelTits.Hold
     have hltUV : U < V := lt_of_le_of_ne hUV (fun h => hVnle (le_of_eq h.symm))
     have hVnil : Group.IsNilpotent ↥V := hVp.isNilpotent
     have hlt : U < V ⊓ normalizer (U : Set S) :=
-      @CFSG.GroupTheory.lt_inf_normalizer_of_isNilpotent S _ V U hVnil hltUV
-    obtain ⟨w, hwV, hwU⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+      @CFSG.lt_inf_normalizer S _ V U hVnil hltUV
+    obtain ⟨w, hwV, hwU⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hWleP : V ⊓ normalizer (U : Set S) ≤ normalizer (U : Set S) := inf_le_right
     have hWnorm : ∀ x ∈ normalizer (U : Set S), ∀ y ∈ V ⊓ normalizer (U : Set S),
         x * y * x⁻¹ ∈ V ⊓ normalizer (U : Set S) := by
@@ -67,7 +69,7 @@ theorem exists_sylow_normalizer_le_of_radical (hBT : CFSG.LieType.BorelTits.Hold
       hVp.to_le (inf_le_left : V ⊓ normalizer (U : Set S) ≤ V)
     have hWcore : V ⊓ normalizer (U : Set S) ≤
         CFSG.Open.pCoreOf 2 (normalizer (U : Set S)) :=
-      CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hWleP hWnorm hWp
+      ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hWleP hWnorm hWp
     rw [hrad] at hWcore
     exact hwU (hWcore ⟨hwV.1, hwV.2⟩)
   have hQle : Q ≤ normalizer (U : Set S) := by

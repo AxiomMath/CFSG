@@ -9,10 +9,6 @@ namespace CFSG.QuasithinUnique.A5
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.DoubleA3
   CFSG.QuasithinUnique.A5.Delta5 CFSG.QuasithinUnique.A5.Action CFSG.QuasithinUnique.A5.Split
 
-theorem card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 @[expose] def g23 : Fin 5 → ZMod 2 := ![0, 0, 1, 1, 0]
 
 theorem g23_even : isEven g23 := by decide +kernel

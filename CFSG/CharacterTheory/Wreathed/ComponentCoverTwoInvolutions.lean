@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ComponentCoverFactorizations
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,52 +12,18 @@ namespace CFSG.Wreathed.ComponentCoverFactorizations
 
 variable {G : Type} [Group G]
 
-theorem layer_map_mulEquiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) :
-    (CFSG.layer A).map f.toMonoidHom = CFSG.layer B := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    apply sSup_le
-    intro K hK
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (CFSG.LocalCores.isComponent_map_mulEquiv f hK)
-  · apply sSup_le
-    intro L hL
-    have hL' : CFSG.IsComponent (L.map f.symm.toMonoidHom) :=
-      CFSG.LocalCores.isComponent_map_mulEquiv f.symm hL
-    have hle : L.map f.symm.toMonoidHom ≤ CFSG.layer A := le_sSup hL'
-    have := Subgroup.map_mono (f := f.toMonoidHom) hle
-    rwa [Subgroup.map_map, show f.toMonoidHom.comp f.symm.toMonoidHom = MonoidHom.id B from by
-      ext; simp, Subgroup.map_id] at this
-
 @[expose] def ComponentCovered (a : G) (K : Subgroup G) : Prop :=
   CFSG.layer (Subgroup.centralizer ({a} : Set G) ⧸
       CFSG.oddCore (Subgroup.centralizer ({a} : Set G))) ≤
     (K.subgroupOf (Subgroup.centralizer ({a} : Set G))).map
       (QuotientGroup.mk' (CFSG.oddCore (Subgroup.centralizer ({a} : Set G))))
 
-theorem centralizer_map_conj (g a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * a * g⁻¹} : Set G) := by
-  ext b
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    calc g * c * g⁻¹ * (g * a * g⁻¹) = g * (c * a) * g⁻¹ := by group
-      _ = g * (a * c) * g⁻¹ := by rw [hc]
-      _ = g * a * g⁻¹ * (g * c * g⁻¹) := by group
-  · intro hb
-    refine ⟨g⁻¹ * b * g, ?_, by group⟩
-    calc g⁻¹ * b * g * a = g⁻¹ * (b * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * b) * g := by rw [hb]
-      _ = a * (g⁻¹ * b * g) := by group
-
 theorem ComponentCovered.conj {a : G} {K : Subgroup G} (h : ComponentCovered a K) (g : G) :
     ComponentCovered (g * a * g⁻¹) (K.map (MulAut.conj g).toMonoidHom) := by
   let C := Subgroup.centralizer ({a} : Set G)
   let C' := Subgroup.centralizer ({g * a * g⁻¹} : Set G)
   let ψ : C ≃* C' := (C.equivMapOfInjective (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).trans (MulEquiv.subgroupCongr (centralizer_map_conj g a))
+    (MulAut.conj g).injective).trans (MulEquiv.subgroupCongr (map_centralizer_conj g a))
   have hcore : (CFSG.oddCore C).map ψ.toMonoidHom = CFSG.oddCore C' :=
     CFSG.ComponentClassification.OddCore.equiv_invariant ψ
   let Ψ : C ⧸ CFSG.oddCore C ≃* C' ⧸ CFSG.oddCore C' :=
@@ -81,7 +49,7 @@ theorem ComponentCovered.conj {a : G} {K : Subgroup G} (h : ComponentCovered a K
   unfold ComponentCovered
   change CFSG.layer (C' ⧸ CFSG.oddCore C') ≤
     ((K.map (MulAut.conj g).toMonoidHom).subgroupOf C').map (QuotientGroup.mk' (CFSG.oddCore C'))
-  rw [← layer_map_mulEquiv Ψ, ← hsub, Subgroup.map_map]
+  rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer Ψ, ← hsub, Subgroup.map_map]
   have hcomm : (QuotientGroup.mk' (CFSG.oddCore C')).comp ψ.toMonoidHom =
       Ψ.toMonoidHom.comp (QuotientGroup.mk' (CFSG.oddCore C)) := by
     ext c
@@ -120,32 +88,10 @@ theorem CentralModOddCore.conj {K : Subgroup G} {u : G} (h : CentralModOddCore K
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   group
 
-theorem eq_of_orderOf_eq_two_of_isCyclic {A : Type*} [Group A] [Finite A] [IsCyclic A]
-    {u v : A} (hu : orderOf u = 2) (hv : orderOf v = 2) : u = v := by
-  classical
-  let _ := Fintype.ofFinite A
-  have hd : 2 ∣ Fintype.card A := by
-    rw [← hu, ← Nat.card_eq_fintype_card]; exact orderOf_dvd_natCard u
-  have hcard := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at hcard
-  have hmu : u ∈ Finset.univ.filter (fun a : A => orderOf a = 2) := by simp [hu]
-  have hmv : v ∈ Finset.univ.filter (fun a : A => orderOf a = 2) := by simp [hv]
-  exact Finset.card_le_one.mp hcard.le u hmu v hmv
-
-theorem map_conj_eq_self_of_mem {K : Subgroup G} {k : G} (hk : k ∈ K) :
-    K.map (MulAut.conj k).toMonoidHom = K := by
-  ext b
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact K.mul_mem (K.mul_mem hk ha) (K.inv_mem hk)
-  · intro hb
-    exact ⟨k⁻¹ * b * k, K.mul_mem (K.mul_mem (K.inv_mem hk) hb) hk, by group⟩
-
 theorem CentralModOddCore.conj_mem {K : Subgroup G} {u : G} (h : CentralModOddCore K u)
     {k : G} (hk : k ∈ K) : CentralModOddCore K (k * u * k⁻¹) := by
   have := h.conj k
-  rwa [map_conj_eq_self_of_mem hk] at this
+  rwa [ggRCS_map_conj_eq_of_mem hk] at this
 
 theorem isPGroup_two_sup_zpowers {A : Type*} [Group A] {a b : A} (ha : orderOf a = 2)
     (hb : orderOf b = 2) (hab : a * b = b * a) :
@@ -351,7 +297,7 @@ theorem two_commuting_involution_component_covers_force_trivial_proper_subgroup_
   have hle : W.subgroupOf K ≤ CFSG.oddCore K := by
     apply le_sSup
     refine ⟨hWn, ?_⟩
-    rw [CFSG.natCard_subgroupOf_eq _ _ hWK]
+    rw [rankThree_card_subgroupOf_eq _ _ hWK]
     exact hWodd
   rw [hcore, le_bot_iff] at hle
   rw [eq_bot_iff]

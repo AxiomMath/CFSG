@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A7Nat1233
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7NatMain
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -33,7 +37,7 @@ theorem A7_natural_or_four_F4 (h1222 : Stmt12_2_2_F4) (hI16 : AsI16AltSevenCover
   obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
   obtain ⟨⟨hVT, -, hred, -⟩, -, -, hab, hmod⟩ := hall V hyp.irrPlus
 
-  have hQ := card_eq_of_quot_center_alternating_seven hA7
+  have hQ := card_quot_of_alternating_seven hA7
   obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hyp.quasisimple
   have hzpos : 0 < Nat.card (center (↥L ⧸ CFSG.pCore 2 ↥L)) := Nat.card_pos
   obtain ⟨k, hk⟩ := hodd
@@ -43,19 +47,19 @@ theorem A7_natural_or_four_F4 (h1222 : Stmt12_2_2_F4) (hI16 : AsI16AltSevenCover
     exfalso
     have hc := Nat.card_congr e.toEquiv
     rcases hn with rfl | rfl | rfl
-    · rw [nat_card_SL_three_zmod_two, hQ] at hc
+    · rw [E9P2.FinL3.card_sl3, hQ] at hc
       omega
-    · rw [nat_card_SL_four_zmod_two, hQ] at hc
+    · rw [card_SL_four_two, hQ] at hc
       omega
-    · rw [nat_card_SL_five_zmod_two, hQ] at hc
+    · rw [card_sl_five_zmod_two, hQ] at hc
       omega
   · exfalso
     have hc := Nat.card_congr e.toEquiv
-    rw [nat_card_SL_three_zmod_two, hQ] at hc
+    rw [E9P2.FinL3.card_sl3, hQ] at hc
     omega
   · exfalso
     have hc := Nat.card_congr e.toEquiv
-    rw [nat_card_SL_five_zmod_two, hQ] at hc
+    rw [card_sl_five_zmod_two, hQ] at hc
     omega
   ·
     have hn7 := eq_seven_of_surjective_alternating hyp.quasisimple hQ ⟨k, hk⟩ hn5 hn8 hφs
@@ -66,7 +70,7 @@ theorem A7_natural_or_four_F4 (h1222 : Stmt12_2_2_F4) (hI16 : AsI16AltSevenCover
       intro v hv
       have hv' : (⟨v, le_sup_right (b := T) (a := L) (hVT hv)⟩ : ↥(L ⊔ T)) ∈
           V.subgroupOf (L ⊔ T) := hv
-      have h1 := (BlueprintB2.isElementaryAbelian_iff.1 hEA).2 _ hv'
+      have h1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hEA).2 _ hv'
       exact congrArg Subtype.val h1
     have hCV := hI16 G L V hsq hLV hyp.irrPlus.2.2.2.1 hnat
     exact Or.inl (exists_coord_of_alternatingNatural hLV hnat hCV)
@@ -84,7 +88,7 @@ theorem A7_natural_or_four_F4 (h1222 : Stmt12_2_2_F4) (hI16 : AsI16AltSevenCover
     exfalso
     obtain ⟨e₇⟩ := hA7
     have hc := (Nat.card_congr e.toEquiv).symm.trans (Nat.card_congr e₇.toEquiv)
-    rw [nat_card_alternating_seven, nat_card_alternating_fin 6 (by norm_num)] at hc
+    rw [card_alt7, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hc
     norm_num [Nat.factorial] at hc
 
 end Main

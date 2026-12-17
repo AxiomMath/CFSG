@@ -26,7 +26,7 @@ theorem exists_real (hqS : ∀ e, q e ∈ S) (hqsurj : ∀ s ∈ S, ∃ e, q e =
     ∃ r ∈ R, ∀ e, q (betaHat J hy e) = r * q e * r⁻¹ :=
   exists_realization q hqS hqsurj (betaHat J hy) (fun e => by
     rw [hker]
-    exact mulEquiv_mem_center_iff _ e)
+    exact CFSG.ComponentClassification.GrSLit.L34Facts.mulEquiv_mem_center_iff _ e)
 
 theorem real_unique (hqsurj : ∀ s ∈ S, ∃ e, q e = s) {r r' : Equiv.Perm (Fin 42)}
     (hr : r ∈ R) (hr' : r' ∈ R) {β : Jhat J → Jhat J} (h : ∀ e, q (β e) = r * q e * r⁻¹)

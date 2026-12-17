@@ -13,7 +13,6 @@ import CFSG.Quasithin.Recognition.F112RGold
 import CFSG.Quasithin.Recognition.GoldschmidtF112RTransport
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Simplicity.Classical
@@ -42,13 +41,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Rank2
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.A1cA133Three
 import CFSG.Quasithin.Background.A318PL3Unit
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.B5FinOut
 import CFSG.Quasithin.Background.C1GNA7
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.F6SolvableQuotient
@@ -108,7 +105,6 @@ import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
 import CFSG.Quasithin.Vol2.KGNatSL2
 import CFSG.RankThree.Asc83Table.PermTables
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSetting
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.A2Family
 import CFSG.RankThree.PartOne.KE.A2Shape
 import CFSG.RankThree.PartOne.KF.G2Sylow
@@ -125,10 +121,15 @@ import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 import CFSG.RankThree.PartOne.S11d.OutSymplectic
 import CFSG.Sporadic.Schreier.J4SNoCompCover
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84TorusModels
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1
 import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -201,7 +202,7 @@ theorem y9D42 : Y9D42 := by
               rfl
           _ = ((Pst1 σ).map (MulAut.conj c).toMonoidHom).map
                 (MulAut.conj c⁻¹).toMonoidHom := by rw [h.1]
-          _ = Pst1 σ := map_conj_conj_inv (Pst1 σ) c
+          _ = Pst1 σ := StandardType.ggQ2s08t1c_map_conj_map_conj_inv (Pst1 σ) c
       have : Group.IsSolvable ↥(M₁.map E.toMonoidHom) := by rwa [h1']
       exact hM1ns' (Group.isSolvable_of_isSolvable_injective
         (f := (M₁.equivMapOfInjective E.toMonoidHom E.injective).toMonoidHom)
@@ -213,7 +214,7 @@ theorem y9D42 : Y9D42 := by
           rfl
       _ = ((Pst0 σ).map (MulAut.conj c).toMonoidHom).map
             (MulAut.conj c⁻¹).toMonoidHom := by rw [hcase1.1]
-      _ = Pst0 σ := map_conj_conj_inv (Pst0 σ) c
+      _ = Pst0 σ := StandardType.ggQ2s08t1c_map_conj_map_conj_inv (Pst0 σ) c
   have hM2eq : M₂.map E.toMonoidHom = Pst1 σ := by
     calc M₂.map E.toMonoidHom =
         (M₂.map eY.toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom := by
@@ -221,7 +222,7 @@ theorem y9D42 : Y9D42 := by
           rfl
       _ = ((Pst1 σ).map (MulAut.conj c).toMonoidHom).map
             (MulAut.conj c⁻¹).toMonoidHom := by rw [hcase1.2]
-      _ = Pst1 σ := map_conj_conj_inv (Pst1 σ) c
+      _ = Pst1 σ := StandardType.ggQ2s08t1c_map_conj_map_conj_inv (Pst1 σ) c
   have hQ0 : ↥(pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) ≃* ↥(Q0 σ) :=
     (pCoreOfMulEquiv iso0.φ1 2).trans
       ((pCoreOfMulEquiv (M₁.equivMapOfInjective E.toMonoidHom E.injective) 2).trans
@@ -254,7 +255,7 @@ theorem y9D42 : Y9D42 := by
   have hZL : L1 ≤ Subgroup.centralizer
       (centerOf (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) : Set G) := by
     refine CFSG.Quasithin.H13.le_centralizer_of_isL2Quot (n := 3) (f := 1)
-      (by norm_num) (by norm_num) h1 (by rw [CFSG.Quasithin.H13.card_centerOf_eq, hZQ])
+      (by norm_num) (by norm_num) h1 (by rw [H13.l32n_card_centerOf, hZQ])
       (hLQ.trans (CFSG.Quasithin.A4.normalizer_le_normalizer_centerOf _)) ?_
     intro o ho
     rw [Subgroup.mem_centralizer_iff]

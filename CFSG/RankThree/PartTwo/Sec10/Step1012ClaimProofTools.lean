@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,15 +18,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 namespace Step1012ClaimProof
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem theta_inf_le_theta {H K : Subgroup G} (hKH : K ≤ H) :
-    inSubgroup (aschbacherSolvableCore 3) H ⊓ K ≤ inSubgroup (aschbacherSolvableCore 3) K := by
-  obtain ⟨hs, h3⟩ := Sec6.theta_solvable_and_not_dvd H
-  refine Sec6.le_theta_of_normal inf_le_right (fun k hk => ?_) ?_ ?_
-  · exact SteinbergBY.mem_normalizer_inf (Sec6.le_normalizer_theta H (hKH hk))
-      (Subgroup.le_normalizer hk)
-  · exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective inf_le_left)
-  · exact fun h => h3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
 
 omit [Finite G] in
 theorem surjective_mk_comp_inclusion {N T : Subgroup G}
@@ -74,8 +69,8 @@ theorem theta_inf_centralizer_le_theta {H S : Subgroup G}
   have hΘH : Θ ≤ H := Sec6.theta_le H
   have hθCH : θC ≤ H := (Sec6.theta_le C).trans inf_le_left
   have hSΘ : S ≤ Θ := hS.le
-  obtain ⟨hΘs, hΘ3⟩ := Sec6.theta_solvable_and_not_dvd H
-  obtain ⟨hθCs, hθC3⟩ := Sec6.theta_solvable_and_not_dvd C
+  obtain ⟨hΘs, hΘ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime H
+  obtain ⟨hθCs, hθC3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime C
   have hHΘ : H ≤ Subgroup.normalizer (Θ : Set G) := Sec6.le_normalizer_theta H
   set T := Θ ⊔ θC with hT
   have hTH : T ≤ H := sup_le hΘH hθCH
@@ -102,8 +97,8 @@ theorem theta_inf_centralizer_le_theta {H S : Subgroup G}
       · rw [Subgroup.card_map_of_injective (MulAut.conj (k⁻¹ * h)).injective]
     have hmH : k⁻¹ * h ∈ H := H.mul_mem (H.inv_mem (hΘH hkΘ)) hh
     have hmT : k⁻¹ * h ∈ Subgroup.normalizer (T : Set G) :=
-      Sec10XSteps.mem_normalizer_sup_of_mem (hHΘ hmH)
-        (Sec6.normalizer_le_normalizer_theta C (SteinbergBY.mem_normalizer_inf
+      mem_normalizer_sup_of_mem (hHΘ hmH)
+        (Sec6.normalizer_le_normalizer_theta C (mem_normalizer_inf_of_mem
           (Subgroup.le_normalizer hmH) (Sec10XSteps.normalizer_le_normalizer_centralizer_of hm)))
     have hkT : k ∈ Subgroup.normalizer (T : Set G) :=
       Subgroup.le_normalizer ((le_sup_left : Θ ≤ T) hkΘ)
@@ -111,7 +106,7 @@ theorem theta_inf_centralizer_le_theta {H S : Subgroup G}
     rw [heq]
     exact Subgroup.mul_mem _ hkT hmT
   have hθCN : θC ≤ Subgroup.normalizer (Θ : Set G) := hθCH.trans hHΘ
-  have hTs : Group.IsSolvable T := isSolvable_sup_of_le_normalizer hθCN hΘs hθCs
+  have hTs : Group.IsSolvable T := Sec6.isSolvable_sup_of_le_normalizer hθCN hΘs hθCs
   have hT3 : ¬ 3 ∣ Nat.card T := not_dvd_card_sup_of_le_normalizer Nat.prime_three hθCN hΘ3 hθC3
   exact le_sup_right.trans (Sec6.le_theta_of_normal hTH hHT hTs hT3)
 
@@ -125,7 +120,7 @@ theorem exists_isSylowOf_theta_normalized {H A U X : Subgroup G} (hA3 : IsPGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set Θ := inSubgroup (aschbacherSolvableCore 3) H with hΘ
-  obtain ⟨hΘs, hΘ3⟩ := Sec6.theta_solvable_and_not_dvd H
+  obtain ⟨hΘs, hΘ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime H
   have hΘH : Θ ≤ H := Sec6.theta_le H
   have hHΘ : H ≤ Subgroup.normalizer (Θ : Set G) := Sec6.le_normalizer_theta H
   set Y := Θ ⊔ X with hY
@@ -134,7 +129,7 @@ theorem exists_isSylowOf_theta_normalized {H A U X : Subgroup G} (hA3 : IsPGroup
   have hXs : Group.IsSolvable X := by
     have := hX2.isNilpotent
     infer_instance
-  have hYs : Group.IsSolvable Y := isSolvable_sup_of_le_normalizer hXΘ hΘs hXs
+  have hYs : Group.IsSolvable Y := Sec6.isSolvable_sup_of_le_normalizer hXΘ hΘs hXs
   have hX3 : ¬ 3 ∣ Nat.card X := by
     obtain ⟨k, hk⟩ := hX2.exists_card_eq
     rw [hk]
@@ -144,10 +139,10 @@ theorem exists_isSylowOf_theta_normalized {H A U X : Subgroup G} (hA3 : IsPGroup
     omega
   have hY3 : ¬ 3 ∣ Nat.card Y := not_dvd_card_sup_of_le_normalizer Nat.prime_three hXΘ hΘ3 hX3
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) := fun x hx =>
-    Sec10XSteps.mem_normalizer_sup_of_mem (hHΘ (hAH hx)) (hXA hx)
+    mem_normalizer_sup_of_mem (hHΘ (hAH hx)) (hXA hx)
   set ρ : A →* MulAut Y := Y.normalizerMonoidHom.comp (Subgroup.inclusion hAY) with hρ
   have hρapp : ∀ (x : A) (y : Y), ((ρ x y : Y) : G) = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    Sec4.normalizerMonoidHom_apply_coe (hAY x.2) y
+    StandardType.GGRootNorm.coe_normalizerMonoidHom (hAY x.2) y
   have hcop : Nat.Coprime (Nat.card A) (Nat.card Y) := by
     obtain ⟨k, hk⟩ := hA3.exists_card_eq
     rw [hk]
@@ -159,7 +154,7 @@ theorem exists_isSylowOf_theta_normalized {H A U X : Subgroup G} (hA3 : IsPGroup
   have hV'2 : IsPGroup 2 V' := hXU2.comap_subtype (K := Y)
   have hV'inv : ∀ x : A, ∀ v ∈ V', ρ x v ∈ V' := fun x v hv => by
     rw [Subgroup.mem_subgroupOf, hρapp]
-    exact (Subgroup.mem_normalizer_iff.mp (Sec10XSteps.mem_normalizer_sup_of_mem (hXA x.2)
+    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_sup_of_mem (hXA x.2)
       (hUA x.2)) v).mp (Subgroup.mem_subgroupOf.mp hv)
   obtain ⟨Q, hVQ, hQinv⟩ :=
     (PGroups.solvable_coprime_invariant_sylow_containment hcop ρ Nat.prime_two).1 V' hV'2 hV'inv
@@ -189,8 +184,8 @@ theorem exists_isSylowOf_theta_normalized {H A U X : Subgroup G} (hA3 : IsPGroup
     have hu' : u ∈ X ⊔ U := (le_sup_right : U ≤ X ⊔ U) hu
     ⟨⟨u, hXUY hu'⟩, hVQ (Subgroup.mem_subgroupOf.mpr hu'), rfl⟩
   refine ⟨P ⊓ Θ, hPsyl.inf_of_le_normalizer le_sup_left (hYH.trans hHΘ),
-    fun x hx => SteinbergBY.mem_normalizer_inf (hPA hx) (hHΘ (hAH hx)), le_inf hUP hUΘ,
-    fun x hx => SteinbergBY.mem_normalizer_inf (Subgroup.le_normalizer (hXP hx)) (hXΘ hx)⟩
+    fun x hx => mem_normalizer_inf_of_mem (hPA hx) (hHΘ (hAH hx)), le_inf hUP hUΘ,
+    fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hXP hx)) (hXΘ hx)⟩
 
 theorem mem_maxInvariantPiSubgroups_of_isSylowOf {Θ A' S : Subgroup G}
     (hS : IsSylowOf 2 S Θ) (hSA : A' ≤ Subgroup.normalizer (S : Set G)) :
@@ -217,7 +212,7 @@ theorem not_le_centralizer {U S X : Subgroup G} {e d : G}
       Subgroup.centralizer (U : Set G) := inf_le_right.trans (Subgroup.centralizer_le hUS)
   have h1 : X ≤ inSubgroup (aschbacherSolvableCore 3)
       (Subgroup.centralizer ({e} : Set G) ⊓ Subgroup.centralizer (S : Set G)) :=
-    (le_inf hXU (le_inf hXe hXS)).trans (theta_inf_le_theta hK)
+    (le_inf hXU (le_inf hXe hXS)).trans (Sec21.Item2130Res4Proof.inf_theta_le_theta hK)
   have h2 := h1.trans (theta_inf_centralizer_le_theta hS)
   exact (le_inf h2 hXd).trans (Sec10XProof.theta_inf_centralizer_le e d)
 

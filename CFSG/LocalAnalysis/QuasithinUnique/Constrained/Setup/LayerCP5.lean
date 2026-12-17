@@ -13,29 +13,6 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem commutator_mul_mul_of_commute {z w a b : G} (hza : Commute z a) (hzb : Commute z b)
-    (hwa : Commute w a) (hwb : Commute w b) (hzw : Commute z w) :
-    ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  have h1 : z * a * (w * b) = (z * w) * (a * b) := by
-    calc z * a * (w * b) = z * (a * w) * b := by group
-      _ = z * (w * a) * b := by rw [hwa.eq]
-      _ = (z * w) * (a * b) := by group
-  have h2 : w * b * (z * a) = (z * w) * (b * a) := by
-    calc w * b * (z * a) = w * (b * z) * a := by group
-      _ = w * (z * b) * a := by rw [hzb.eq]
-      _ = (w * z) * (b * a) := by group
-      _ = (z * w) * (b * a) := by rw [hzw.eq]
-  have hzwa : Commute (z * w) a := hza.mul_left hwa
-  have hzwb : Commute (z * w) b := hzb.mul_left hwb
-  have hc : Commute (z * w) ((a * b) * (b * a)⁻¹) :=
-    (hzwa.mul_right hzwb).mul_right (hzwb.mul_right hzwa).inv_right
-  calc ⁅z * a, w * b⁆ = (z * a * (w * b)) * (w * b * (z * a))⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = ((z * w) * (a * b)) * ((z * w) * (b * a))⁻¹ := by rw [h1, h2]
-    _ = (z * w) * ((a * b) * (b * a)⁻¹) * (z * w)⁻¹ := by group
-    _ = (a * b) * (b * a)⁻¹ := hc.mul_inv_cancel
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-
 end Helpers
 
 section Centralizer

@@ -12,28 +12,6 @@ namespace CFSG.Quasithin.B5.B49
 
 open Matrix CFSG.Quasithin.JonesParshall CFSG.Assembly.LowTwoRank CFSG.Quasithin.B5.Ln
 
-theorem exists_section {X W : Type*} [CommGroup X] [CommGroup W] (hX : ∀ x : X, x ^ 2 = 1)
-    (f : X →* W) (hf : Function.Surjective f) : ∃ s : W →* X, ∀ w, f (s w) = w := by
-  obtain ⟨S, hS1, hS2⟩ := CFSG.Quasithin.B3.exists_complement hX f.ker
-  have hinj : Function.Injective (f.comp S.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro s hs
-    have h1 : (s : X) ∈ f.ker ⊓ S := ⟨hs, s.2⟩
-    rw [hS1, Subgroup.mem_bot] at h1
-    exact Subtype.ext h1
-  have hsurj : Function.Surjective (f.comp S.subtype) := by
-    intro w
-    obtain ⟨m, rfl⟩ := hf w
-    have hm : m ∈ f.ker ⊔ S := by rw [hS2]; exact Subgroup.mem_top m
-    obtain ⟨k, hk, s, hs, rfl⟩ := Subgroup.mem_sup.1 hm
-    refine ⟨⟨s, hs⟩, ?_⟩
-    show f s = f (k * s)
-    rw [map_mul, MonoidHom.mem_ker.1 hk, one_mul]
-  let e : ↥S ≃* W := MulEquiv.ofBijective (f.comp S.subtype) ⟨hinj, hsurj⟩
-  refine ⟨S.subtype.comp e.symm.toMonoidHom, fun w => ?_⟩
-  show f ((e.symm w : ↥S) : X) = w
-  exact e.apply_symm_apply w
-
 variable {V : Type} [CommGroup V] {n : ℕ}
 
 structure ExtData (L : Subgroup (MulAut V)) (U : Subgroup V)
@@ -72,7 +50,7 @@ theorem ExtData.exists (hV : ∀ v : V, v ^ 2 = 1) (hU : RealM L U ⊥ π mat)
     intro m
     obtain ⟨⟨v, hv⟩, hvm⟩ := hβ's m
     exact ⟨v, hvm⟩
-  obtain ⟨s, hs⟩ := exists_section hV q hqs
+  obtain ⟨s, hs⟩ := B3.exists_section hV q hqs
   exact ⟨{ b := MulEquiv.ofBijective β ⟨hβi, hβs⟩
            q := q
            s := s
@@ -152,11 +130,12 @@ theorem cv_mul (γ δ : ↥(StatedSL n (ZMod 2))) (m : Fin n → ZMod 2) :
 
 theorem cmat_mul (γ δ : ↥(StatedSL n (ZMod 2))) :
     D.cmat (γ * δ) = D.cmat γ + mat γ * D.cmat δ * M γ⁻¹ := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro m
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
-    cmat_mulVec, cmat_mulVec, cmat_mulVec, cv_mul]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
+    cmat_mulVec,
+ cmat_mulVec, cmat_mulVec, cv_mul]
 
 @[expose] noncomputable def coc (γ : ↥(StatedSL n (ZMod 2))) : Fin n × Fin n → ZMod 2 :=
   (D.cmat γ).vec

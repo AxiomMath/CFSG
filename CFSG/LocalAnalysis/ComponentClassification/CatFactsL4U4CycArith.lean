@@ -2,6 +2,7 @@ module
 
 public import Mathlib.NumberTheory.Multiplicity
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -100,12 +101,6 @@ theorem card_dvd_of_forall_pow_eq_one {G : Type*} [Group G] [Finite G] [IsCyclic
     (B : Subgroup G) {n : ℕ} (h : ∀ b ∈ B, b ^ n = 1) : Nat.card B ∣ n := by
   rw [← IsCyclic.exponent_eq_card]
   exact Monoid.exponent_dvd_of_forall_pow_eq_one fun b => Subtype.ext (by simpa using h b b.2)
-
-theorem frob_pow_apply {K : Type*} [Field K] {p : ℕ} {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ p)
-    (n : ℕ) (c : K) : (φ ^ n) c = c ^ p ^ n := by
-  induction n with
-  | zero => rw [pow_zero, RingAut.one_apply, pow_zero, pow_one]
-  | succ n ih => rw [pow_succ', RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ]
 
 theorem exists_frob_pow_mem {K : Type} [Field K] {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
     (hK : Nat.card K = p ^ n) (Γ : Subgroup (K ≃+* K)) :

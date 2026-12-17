@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41C1
 public import CFSG.Quasithin.Vol2.Ch3E213MG41A
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -167,7 +168,7 @@ theorem rhoP_injective (hvw : spBil v w = 1) : Function.Injective (rhoP hvw) := 
   intro g hg
   have h1 : rho hvw g ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k) :=
     (QuotientGroup.eq_one_iff _).mp hg
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at h1
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at h1
   exact (injective_iff_map_eq_one _).mp (rho_injective hvw) g h1
 
 end CFSG.Quasithin.Ch3E213M.G41

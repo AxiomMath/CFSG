@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallCentralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedBAux
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -107,7 +108,7 @@ theorem eq_of_pow_mem_zpowers {p : ℕ} [Fact p.Prime] {Q T : Subgroup X} {z : X
     rw [h1]
     exact hN _ hgo
   have hgzN : g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set X) :=
-    mem_normalizer_zpowers_of_mem_zpowers hgz
+    mem_normalizer_zpowers_of_mem hgz
   obtain ⟨n, hn⟩ := hQ ⟨g, hgQ⟩
   have hgn : g ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
   exact hQC ⟨hgQ, Subgroup.mem_centralizer_singleton_iff.mpr

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.FlagBorel
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.SL3Parabolic
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem stab_max_of_card {w : Fin 3 → F} (hF : Fintype.card F = 2)
     (hcard : Nat.card (stabAct w : Subgroup (GL (Fin 3) F)) = 24)
     (P : Subgroup (GL (Fin 3) F)) (hP : stabAct w ≤ P) {g : GL (Fin 3) F} (hg : g ∈ P)
     (hgw : g ∉ stabAct w) : P = ⊤ := by
-  have h168 := Stellmacher.PU.L3YC.card_gl3 hF
+  have h168 := card_GL3_two hF
   have hs7 : (stabAct w : Subgroup (GL (Fin 3) F)).index = 7 := by
     have := Subgroup.card_mul_index (stabAct w : Subgroup (GL (Fin 3) F))
     rw [hcard, h168] at this

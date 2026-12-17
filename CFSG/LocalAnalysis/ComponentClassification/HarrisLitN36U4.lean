@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36L4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36U4Twin
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUType
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -21,14 +25,14 @@ theorem eq_of_psu4 (h : Config G p m τ K) {k : ℕ}
   classical
   have := h.simple_bar
   have hnab := h.nonabelian_bar
-  have := finite_mulAut (Y := G ⧸ center G)
+  have := ggIE_finite_mulAut (L := G ⧸ center G)
   obtain ⟨eW, hWn, -, -, hWC, -⟩ := autSocle hnab
   have := hWn
-  have hZ : center (G ⧸ center G) = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center (G ⧸ center G) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hF := CatLeaf.generalizedFitting_mulAut_eq_range hnab
-  have he : 1 ≤ k := (admissible_of_lieModel' hL).2.1
+  have he : 1 ≤ k := (Blueprint.LieModel.admissible hL).2.1
   obtain ⟨-, Kf, _, _, hKf, ⟨φ₀⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+    T1.F3FG.lieModel_classical (by decide) hL
   have hud : UnitaryFieldData p k Kf := ⟨h.prime, he, by rw [hKf, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨h.prime⟩
   let φ : ↥(generalizedFitting (MulAut (G ⧸ center G))) ≃* StatedProj (StatedSU 4 (p ^ k) Kf) :=
@@ -39,7 +43,7 @@ theorem eq_of_psu4 (h : Config G p m τ K) {k : ℕ}
   set σ := quotAut τ with hσ
   set Kb := K.map (QuotientGroup.mk' (center G)) with hKb
   set X := Kb.map (MulAut.conj : G ⧸ center G →* MulAut (G ⧸ center G)) with hX
-  have hcj := conj_injective_of_center hZ
+  have hcj := conj_inj_of_center_bot hZ
   have hKc := h.isTwoComponentIn_bar
   have hconj : ∀ c ∈ fixedPoints σ, ∀ l ∈ Kb, c * l * c⁻¹ ∈ Kb := by
     intro c hc l hl
@@ -51,7 +55,7 @@ theorem eq_of_psu4 (h : Config G p m τ K) {k : ℕ}
   have hXp : IsPComponent 2 (X.subgroupOf (centralizer ({σ} : Set (MulAut (G ⧸ center G))))) :=
     (isTwoComponentIn_iff hXt.1).mp hXt
   have hXm : Blueprint.LieModel (↥X ⧸ pPrimeCore 2 ↥X) .PSL 2 p m :=
-    GSThmB.OddQuot.lieModel_of_equiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    Blueprint.LieModel.of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (Kb.equivMapOfInjective _ hcj)) h.lieModel_bar
   have h5 : 5 ≤ p ^ m := by have := h.seven_le; omega
   obtain ⟨hcore, hXq, -⟩ := GSThmB.Catalog7L4EU.psu4_component_type hud hWC h.ne_two φ hinj hρW
@@ -62,13 +66,13 @@ theorem eq_of_psu4 (h : Config G p m τ K) {k : ℕ}
     rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_two] at h'
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h')
   have hXmZ : Blueprint.LieModel (X ⧸ center X) .PSL 2 p m :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hcore) hXm
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hcore) hXm
   have hXC : Assembly.IsComponentOf X (centralizer ({σ} : Set (MulAut (G ⧸ center G)))) :=
-    ⟨hXt.1, (assembly_isSubnormal_iff hXt.1).mpr hXt.2.1,
+    ⟨hXt.1, (Assembly.IsSubnormal.iff_subgroupOf hXt.1).mpr hXt.2.1,
       (AssemblyBPredicates.isQuasisimple_iff_native _).mpr hXq⟩
   have hsX : SmallSource X := Or.inl ⟨p, m, h.prime, h.ne_two, h.one_le, h5, hXmZ, hZodd⟩
   obtain ⟨-, -, hCW, hL₁⟩ := OddSelector.socle_images φ hinj hρW hXF hXC
-  have hcjP := OddClassSelector.conj_injective hZP
+  have hcjP := conj_injective_of_center_bot hZP
   obtain ⟨hX', hX'map⟩ := OddClassSelector.isComponentOf_comap_conj hcjP hL₁
   let eXX' : X ≃* (X.map ρ).comap MulAut.conj :=
     (X.equivMapOfInjective ρ hinj).trans ((MulEquiv.subgroupCongr hX'map.symm).trans
@@ -113,7 +117,7 @@ theorem eq_of_psu4 (h : Config G p m τ K) {k : ℕ}
   · exfalso
     have hJ : Assembly.IsComponentOf (X₂.map MulAut.conj)
         (OuterAutomorphisms.inner (StatedProj (StatedSU 4 (p ^ k) Kf)) ⊓ centralizer {ρ σ}) := by
-      have h1 := SymmetricLocal.isComponentOf_map_of_injective MulAut.conj hcjP hX₂
+      have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective MulAut.conj hcjP hX₂
       rwa [OddClassSelector.map_conj_fixedSubgroup hcjP] at h1
     refine h.false_of_twin hinj hF hCW hJ (by rw [Subgroup.card_map_of_injective hcjP]; exact hev)
       fun heq => hne (Subgroup.map_injective hcjP ?_)

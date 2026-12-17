@@ -37,7 +37,7 @@ theorem Setting1417.isStronglyPEmbedded_starImg (s : Setting1417 G M Q H F q) :
     intro x hx
     rw [Subgroup.mem_subgroupOf]
     have hxM : (x : G) ∈ CFSG.Open.relPPrimeCore q H := by
-      rw [CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+      rw [AGL81C.relPPrimeCore_eq_map_self
         s.qPrime H]
       exact Subgroup.mem_map_of_mem H.subtype hx
     exact ⟨x.2, s.nine.relPPrimeCore_le hxM⟩

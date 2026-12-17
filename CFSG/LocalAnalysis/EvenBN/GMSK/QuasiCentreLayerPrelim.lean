@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.GMSK.LayerRankOne
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +72,7 @@ theorem quasi_layer_prelim {H : Type} [Group H] [Finite H]
   set S₀ := hP2.toSylow hsyl' with hS₀def
   have hmemS₀ : ∀ x : B, x ∈ S₀ → (x : H) = 1 ∨ (x : H) = a := fun x hx => by
     rw [hS₀def, IsPGroup.mem_toSylow] at hx
-    exact CFSG.LocalAnalysis.SteinbergBV.OneOrTwoLayer.eq_one_or_eq_of_mem_zpowers ha hx
+    exact ProperTwoGeneratedCore.involution_zpowers_elements ha hx
   have hO2 : CFSG.pCore 2 H = ⊥ := by
     have hcomm := CFSG.LocalAnalysis.ComponentInitial.involution_component_centralizes_two_core
       ha L₀ hL₀

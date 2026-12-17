@@ -17,7 +17,7 @@ theorem l5_sylowFacts_concrete {K : Type} [Field K] [Finite K] (hK : Nat.card K 
     [IsSimpleGroup (projectiveSL 5 K)] [CharP K 2] :
     SylowFacts (projectiveSL 5 K) (projUnitriangular 5 K) := by
   obtain ⟨P0, hP0⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 5) (by norm_num)
-  have hU0 : IsSylowTwoOf (projUnitriangular 5 K) ⊤ := hP0 ▸ isSylowTwoOf_top_of_sylow P0
+  have hU0 : IsSylowTwoOf (projUnitriangular 5 K) ⊤ := hP0 ▸ HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P0
   have hUP : ∀ d : ℕ, projUnitriangular 5 K ≤ projStabilizer (flagSpace 5 K d) := fun d =>
     ((Subgroup.map_mono (unitriangular_le_upperTriangular 5 K)).trans
       (projUpperTriangular_le_projStabilizer d))

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23Y02
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23Y04
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23A03
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -28,16 +29,10 @@ noncomputable def slEquivOfRingEquiv {R S : Type} [CommRing R] [CommRing S] (r :
     simp [Matrix.SpecialLinearGroup.map_apply_coe]
   map_mul' x y := map_mul _ x y
 
-theorem nonempty_ringEquiv_gf3 : Nonempty (ZMod 3 ≃+* GaloisField 3 1) := by
-  have : Fintype (GaloisField 3 1) := Fintype.ofFinite (GaloisField 3 1)
-  refine ⟨FiniteField.ringEquivOfCardEq ?_⟩
-  rw [ZMod.card, ← Nat.card_eq_fintype_card, GaloisField.card 3 1 one_ne_zero]
-  norm_num
-
 theorem nonempty_equiv_galoisField3 {X : Type} [Group X] (h : Nonempty (X ≃* SL(2, ZMod 3))) :
     Nonempty (X ≃* SL(2, GaloisField 3 1)) := by
   obtain ⟨e⟩ := h
-  obtain ⟨r⟩ := nonempty_ringEquiv_gf3
+  obtain ⟨r⟩ := nonempty_ringEquiv_galoisField_three
   exact ⟨e.trans (slEquivOfRingEquiv r)⟩
 
 
@@ -122,7 +117,7 @@ theorem ySide5tw3 [IsSimpleGroup G] (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z)
   have hJJ' : conjSub g K ≠ conjSub g K' := fun h => hs.hne (conjSub_injective g h).symm
   obtain ⟨J₁, J₂, K₃, hJ₁, hpair, hcent, hpow, hgen, hK₃le, w, hwK₃, hw⟩ :=
     ySide_model_tw3 P hJΦ hJ'Φ (hexeq _ hJΩ) (hexeq _ hJ'Ω) hJJ'
-      ((twins_commute_of_exact hs hex).conjSub g) htJ htJ' ha' hbJ' ha'a hbb
+      ((Q3T8.Asc77.T7Z.twin_commutes hs hex).conjSub g) htJ htJ' ha' hbJ' ha'a hbb
   have hK₃u : K₃ ≤ Subgroup.centralizer ({u} : Set G) := by
     refine hK₃le.trans ?_
     rw [← Q3T8.Asc77.T7Z.exactLayer_eq_omegaGen]

@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalD4Eight
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Neg
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaPlus
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +30,7 @@ theorem isLocallyBalancedAbs_three_one_matrix_two (hK : Nat.card K = 2) {d : ℕ
     (htop : matrixProjectiveImage Q = ⊤) :
     IsLocallyBalancedAbs 3 1 (matrixProjectiveDerived Q) := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   have hinj := KCOrthogonalD4.conj_injective_matrixProjectiveDerived Q hd hQ hT
   set φ := coordBridge Q hd
   have : Finite (ProjOrthDerived Q) := Finite.of_surjective
@@ -106,7 +108,7 @@ theorem isLocallyBalancedAbs_three_one_d4Two {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) :
     IsLocallyBalancedAbs 3 1 (matrixProjectiveDerived (coordinateQuadPlus 4 K)) := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   have hd : 0 < 2 * 4 := by norm_num
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus (n := 4) (K := K) (by norm_num)
   have hpar : IsPlusType (coordinateQuadPlus 4 K) ↔ Even (finrank K (Fin (2 * 4) → K) / 2) :=

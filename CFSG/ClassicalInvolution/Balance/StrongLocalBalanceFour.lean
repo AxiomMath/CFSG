@@ -76,7 +76,7 @@ theorem strongConclusion_gf_toral_four {p e n : ℕ} [Fact p.Prime] (hn : 3 ≤ 
   have h4 : 4 ≤ Nat.card (GaloisField p e) := by
     rw [GaloisField.card p e he]
     omega
-  have hperf := isPerfect_specialLinear (n := n) (k := GaloisField p e) (by omega) h4
+  have hperf := StandardType.psuC2dD_SL_isPerfect (k := n) (F := GaloisField p e) (by omega) h4
   have : NeZero n := ⟨by omega⟩
   refine strongConclusion_gf_split hn hp2 h5 ψ hker hnorm hcard hF2 P hP fun f hf => ?_
   obtain ⟨x, hxP, hx4, hxa⟩ := hact f hf

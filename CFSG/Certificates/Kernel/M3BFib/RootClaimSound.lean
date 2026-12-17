@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.M3BFib.Fib0Sound
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBElem
 public import Certificates.Data.Kernel.M3BFib.RootClaim
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -16,11 +20,6 @@ open Timmesfeld.M3B (B0 nfD eOf AD aget ebasis cubeE zconjE adPow adOne zeroV re
 theorem toEK_eq (a b : ℕ) : toEK (a, b) = (vz a, ((b : ℕ) : ZMod 3)) := rfl
 
 theorem rc_cast_mod (m : ℕ) : ((Nat.mod m 3 : ℕ) : ZMod 3) = (m : ZMod 3) := cast_mod3 m
-
-theorem rc_cast_inj {a b : ℕ} (ha : a < 3) (hb : b < 3) (h : (a : ZMod 3) = (b : ZMod 3)) :
-    a = b := by
-  have e := congrArg ZMod.val h
-  rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at e
 
 theorem betaK_cast (a b : ℕ) : ((betaK a b : ℕ) : ZMod 3) = betaC 12 (toMat (B0 ())) (vz a) (vz b) := by
   obtain ⟨hL1, hL2, hL3⟩ := lpM_ok
@@ -102,9 +101,9 @@ theorem substP_sound {T : PD} (hT : GoodPD T) {x : EK} (hx : GoodRow x.1) :
   rw [substP_eq, toEK_eq, ← e0]
   generalize compK LpM (a :: List.replicate 11 0, e :: List.replicate 11 0, 1) T = P at hPg ⊢
   refine ⟨?_, ?_⟩
-  · rw [headD_eq_getD]
-    exact hPg.2.1 _ (getD_mem (by rw [hPg.1]; norm_num))
-  · rw [headD_eq_getD, headD_eq_getD]
+  · rw [KS.SporSch.Orb.headD_eq_getD]
+    exact hPg.2.1 _ (q125m_mem_getD (by rw [hPg.1]; norm_num))
+  · rw [KS.SporSch.Orb.headD_eq_getD, KS.SporSch.Orb.headD_eq_getD]
     simp only [dK, Fin.val_zero]
 
 theorem vz_pow64 (i : Fin 12) : vz (Nat.pow 64 i) = Pi.single i 1 := by
@@ -178,18 +177,6 @@ theorem nfL_sound {v : List ℕ} (h : vOKB v = true) :
       hx, toEK_eq, vz_pow64, Nat.cast_zero]
   · rw [hlam, hlam', Nat.cast_one]
 
-theorem goodRow_ext {r r' : ℕ} (h : GoodRow r) (h' : GoodRow r') (e : vz r = vz r') : r = r' := by
-  have hd : dig3 r = dig3 r' := by
-    refine List.ext_getElem (by rw [dig3_length, dig3_length]) fun k hk hk' => ?_
-    have hk12 : k < 12 := by rwa [dig3_length] at hk
-    have ek := congrFun e ⟨k, hk12⟩
-    change (((dig3 r).getD k 0 : ℕ) : ZMod 3) = (((dig3 r').getD k 0 : ℕ) : ZMod 3) at ek
-    rw [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ hk'] at ek
-    exact rc_cast_inj (dig3_lt r _ (List.getElem_mem hk)) (dig3_lt r' _ (List.getElem_mem hk')) ek
-  calc r = enc (dig3 r) := h.symm
-    _ = enc (dig3 r') := by rw [hd]
-    _ = r' := h'
-
 @[expose] noncomputable def redB (D : PD) : Bool :=
   D.2.1.all (fun c => Nat.blt c 3) && Nat.blt D.2.2 3
 
@@ -245,7 +232,7 @@ theorem dK_inj {D D' : PD} (hD : GoodPD D) (hD' : GoodPD D') (hr : redB D = true
     have ek := congrArg Prod.fst (congrFun (congrArg Prod.fst h) ⟨k, hk12⟩)
     change vz (D.1.getD k 0) = vz (D'.1.getD k 0) at ek
     rw [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ hk'] at ek
-    exact goodRow_ext (hD.2.1 _ (List.getElem_mem hk)) (hD'.2.1 _ (List.getElem_mem hk')) ek
+    exact M3BS.goodRow_inj (hD.2.1 _ (List.getElem_mem hk)) (hD'.2.1 _ (List.getElem_mem hk')) ek
   have h2 : D.2.1 = D'.2.1 := by
     refine List.ext_getElem (by rw [hD.2.2, hD'.2.2]) fun k hk hk' => ?_
     have hk12 : k < 12 := by rwa [hD.2.2] at hk
@@ -263,7 +250,7 @@ theorem redB_oneK : redB oneK = true := by decide +kernel
 
 theorem adEq_of_pdEq {P Q : PD} {A A' : AD} (hP : GoodPD P ∧ dK P = toD A)
     (hQ : GoodPD Q ∧ dK Q = toD A') (h : pdEq P Q = true) : Timmesfeld.M3B.adEq A A' = true :=
-  adEq_complete (by rw [← hP.2, ← hQ.2, eq_of_pdEq h])
+  CertificateChecks.Batch136200.adEq_of_toD (by rw [← hP.2, ← hQ.2, eq_of_pdEq h])
 
 theorem adEq_false_of_pdEq {P Q : PD} {A A' : AD} (hP : GoodPD P ∧ dK P = toD A)
     (hQ : GoodPD Q ∧ dK Q = toD A') (hr : redB P = true) (hr' : redB Q = true)

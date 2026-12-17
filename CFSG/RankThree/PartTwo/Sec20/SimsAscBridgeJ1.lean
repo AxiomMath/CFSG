@@ -13,6 +13,9 @@ import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.Walter.PSL2Facts.Even
 import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -37,16 +40,6 @@ theorem asc82Item1411_J1_le
 namespace AscBridge
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_ne_one_of_card_le_two {E : Type*} [Group E] [Finite E] (hE : Nat.card E ≤ 2)
-    {a b : E} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have hinj : Function.Injective (![1, a, b] : Fin 3 → E) := by
-    intro x y hxy
-    fin_cases x <;> fin_cases y <;> simp_all [eq_comm]
-  have h := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_fin] at h
-  omega
 
 theorem commute_of_mem_normalizer_of_card_le_two {Γ : Type*} [Group Γ] {E : Subgroup Γ}
     [Finite E] (hE : Nat.card E ≤ 2) {x ε : Γ} (hx : x ∈ Subgroup.normalizer (E : Set Γ))
@@ -104,7 +97,7 @@ theorem four_dvd_card_kTwenty_quotient {A M L N : Subgroup G} {c : G} {T : Subgr
       Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 3 _) (by norm_num)
     exact (show (4 : ℕ) ∣ 8 by norm_num).trans (hcop.dvd_of_dvd_mul_right h8)
   · rw [Nat.card_congr (e.trans (Sec4.projSLEquivPSL (GaloisField 2 n))).toEquiv,
-      CFSG.Walter.psl2_even_card (by omega)]
+      EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     obtain ⟨k, rfl⟩ := hn
     refine Dvd.dvd.mul_right ?_ _
     rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
@@ -179,7 +172,7 @@ theorem yAlpha_eq_top_of_J1
     exact (QuotientGroup.eq_one_iff _).mp hq
   have hCbot : C = ⊥ := by
     have hle : C ≤ CFSG.pPrimeCore 3 (↥YR ⧸ CFSG.pPrimeCore 3 ↥YR) :=
-      le_sSup ⟨hCn, Res6.coprime_card_of_isPGroup Nat.prime_three (by norm_num) hC2⟩
+      le_sSup ⟨hCn, coprime_card_of_isPGroup Nat.prime_three (by norm_num) hC2⟩
     rwa [CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3, le_bot_iff] at hle
   rw [eq_top_iff]
   intro z _
@@ -313,7 +306,7 @@ theorem card_rAlpha_le_two_of_J1 {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       (hset.sylow.le.trans (le_normalizer_normalClosureIn M c)))
   have hRKO : R ⊓ K ≤ O :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (fun k hk => Sec20.mem_normalizer_inf_of_mem (hKR hk) (Subgroup.le_normalizer hk))
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKR hk) (Subgroup.le_normalizer hk))
       (hR2.to_le inf_le_left)
   have hcr : ∀ r ∈ R, c * r * c⁻¹ * r⁻¹ ∈ O := by
     intro r hr
@@ -410,7 +403,7 @@ theorem hyp1411_of_J1 {A M L N : Subgroup G} {c : G} {T : Subgroup G} {i j : Fin
     Subgroup.topEquiv.symm.trans ((MulEquiv.subgroupCongr htop.symm).trans e) with heΓ
   set Φ : ↥G₀ →* ↥YR ⧸ CFSG.pPrimeCore 3 ↥YR := π.comp (Subgroup.inclusion hGYR) with hΦ
   have hGK₀ : G₀ ≤ Subgroup.normalizer (K₀ : Set G) :=
-    hGYR.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 YR)
+    hGYR.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 YR)
   have hΦs : Function.Surjective Φ := by
     intro z
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective _ z

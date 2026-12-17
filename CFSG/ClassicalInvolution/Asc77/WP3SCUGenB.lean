@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUGenA
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagMain
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -65,9 +66,6 @@ section Cover
 
 variable {n : ℕ} {k : Type} [Field k] {X : Type} [Group X]
 
-theorem commute_of_conj_eq {f x : X} (h : f * x * f⁻¹ = x) : x * f = f * x :=
-  (mul_inv_eq_iff_eq_mul.mp h).symm
-
 theorem mem_of_chart_cover (hn : 2 ≤ n) (ψ : SL(n, k) →* X) (P₀ : SL(n, k))
     (σ₁ σ₂ : Fin n → Bool) {f₁ f₂ : X}
     (h₁ : ∀ y, f₁ * (ψ.comp (MulAut.conj P₀).toMonoidHom) y * f₁⁻¹ =
@@ -85,17 +83,17 @@ theorem mem_of_chart_cover (hn : 2 ≤ n) (ψ : SL(n, k) →* X) (P₀ : SL(n, k
     refine Matrix.SpecialLinearGroup.diagonal_transvection_induction' (fun y => Ψ y ∈ W) y
       ?_ ?_ ?_
     · intro i j hij c hc
-      refine hW _ (hΨrange _) (Or.inl (commute_of_conj_eq ?_))
+      refine hW _ (hΨrange _) (Or.inl (mul_comm_of_conj_eq ?_))
       rw [h₁, slConjugation_signGL_diagonal σ₁
         ⟨_, Matrix.SpecialLinearGroup.diag2n_coe hij c hc⟩]
     · intro i j hij a
       by_cases e1 : σ₁ i = σ₁ j
-      · refine hW _ (hΨrange _) (Or.inl (commute_of_conj_eq ?_))
+      · refine hW _ (hΨrange _) (Or.inl (mul_comm_of_conj_eq ?_))
         rw [h₁, slConjugation_signGL_transvection σ₁ hij a e1]
       · by_cases e2 : σ₂ i = σ₂ j
-        · refine hW _ (hΨrange _) (Or.inr (Or.inl (commute_of_conj_eq ?_)))
+        · refine hW _ (hΨrange _) (Or.inr (Or.inl (mul_comm_of_conj_eq ?_)))
           rw [h₂, slConjugation_signGL_transvection σ₂ hij a e2]
-        · refine hW _ (hΨrange _) (Or.inr (Or.inr (commute_of_conj_eq ?_)))
+        · refine hW _ (hΨrange _) (Or.inr (Or.inr (mul_comm_of_conj_eq ?_)))
           have e : (f₁ * f₂) * Ψ (Matrix.SpecialLinearGroup.transvection hij a) * (f₁ * f₂)⁻¹ =
               f₁ * (f₂ * Ψ (Matrix.SpecialLinearGroup.transvection hij a) * f₂⁻¹) * f₁⁻¹ := by
             group
@@ -124,26 +122,13 @@ section Comp
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
 
-omit [Finite G] in
-theorem exists_mem_not_mem_finset (B : Subgroup G) (S : Finset G) (h : S.card < Nat.card B) :
-    ∃ b ∈ B, b ∉ S := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (B : Set G) ⊆ (S : Set G) := fun b hb => by simpa using hcon b hb
-  have h1 : Nat.card B ≤ S.card := by
-    have := Set.ncard_le_ncard hsub S.finite_toSet
-    calc Nat.card B = (B : Set G).ncard := (Nat.card_coe_set_eq _)
-      _ ≤ (S : Set G).ncard := this
-      _ = S.card := Set.ncard_coe_finset S
-  omega
-
 omit [Fact p.Prime] [Finite G] in
 theorem exists_two_gens {B : Subgroup G} (hB8 : Nat.card B = 8) :
     ∃ e₁ ∈ B, ∃ e₂ ∈ B, e₁ ≠ 1 ∧ e₁ ≠ c ∧ e₂ ≠ 1 ∧ e₂ ≠ c ∧ e₁ * e₂ ≠ 1 ∧ e₁ * e₂ ≠ c := by
   classical
-  obtain ⟨e₁, he₁B, he₁⟩ := exists_mem_not_mem_finset B {1, c} (by
+  obtain ⟨e₁, he₁B, he₁⟩ := Monster.GMS.exists_mem_notMem_finset B {1, c} (by
     rw [hB8]; exact (Finset.card_le_two).trans_lt (by norm_num))
-  obtain ⟨e₂, he₂B, he₂⟩ := exists_mem_not_mem_finset B {1, c, e₁⁻¹, e₁⁻¹ * c} (by
+  obtain ⟨e₂, he₂B, he₂⟩ := Monster.GMS.exists_mem_notMem_finset B {1, c, e₁⁻¹, e₁⁻¹ * c} (by
     rw [hB8]
     exact (Finset.card_le_four).trans_lt (by norm_num))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he₁ he₂

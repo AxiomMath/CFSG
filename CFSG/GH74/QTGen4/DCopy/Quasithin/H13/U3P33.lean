@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.U3P33
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3Hull
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L14Producers
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L15U
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.H13.U3L15Core
 
 public section
 
@@ -52,7 +54,7 @@ theorem e53_mem_F4
 
 theorem isElemAbelian_V₃_F4
     (S : HullSetting_F4 G T L V z) : IsElemAbelian 2 S.V₃_F4 :=
-  elemAb_of_le (isElemAbelian_of_isElementaryAbelian' V) S.le3_F4
+  LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le (isElemAbelian_of_isElementaryAbelian' V) S.le3_F4
 
 theorem inf_le_nX_F4
     (S : HullSetting_F4 G T L V z) : L ⊓ normalizer (S.V₁_F4 : Set G) ≤ U3P33.nX S.V₃_F4 S.V₁_F4 := by
@@ -81,7 +83,7 @@ theorem isPGroup_sup_inf_centralizer_F4
     rw [← S.V₂_eq_pullSub_F4]
     exact S.le23_F4
   refine isPGroup_two_of_forall' fun c hc => ?_
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_mem_of_mem_sup S.hH.sylow.1 S.hTL_F4 hc.1
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup S.hH.sylow.1 S.hTL_F4 hc.1
   have hmem : c ^ 2 ^ k ∈ L ⊓ centralizer (pullSub S.Φ V2sub : Set G) :=
     ⟨hk, Subgroup.centralizer_le h23 (pow_mem hc.2 _)⟩
   obtain ⟨m, hm⟩ := exists_two_pow_eq_one S.isPGroup_CL_V2_F4 hmem
@@ -212,11 +214,11 @@ theorem comm3_F4
     have hkv : k * elOf S.Φ (vecOf 18) * k⁻¹ = elOf S.Φ (vecOf 18) * z := by
       refine phi_injective' (Φ := S.Φ) ((mem_normalizer_iff.1 hkN _).1 (elOf_mem _))
         (mul_mem (elOf_mem _) S.hzV_F4) ?_
-      rw [phi_conj' hkN (S.rho_spec_F4 ⟨k, hkN⟩) (elOf_mem _), phi_elOf, hk18,
+      rw [phi_conj hkN (S.rho_spec_F4 ⟨k, hkN⟩) (elOf_mem _), phi_elOf, hk18,
         phi_mul' (elOf_mem _) S.hzV_F4, phi_elOf, S.phi_z_F4, ← vecOf_xor, h15]
     have hcomm : ⁅k, elOf S.Φ (vecOf 18)⁆ = z := by
       rw [commutatorElement_def, hkv,
-        elemAb_comm (isElemAbelian_of_isElementaryAbelian' V) (elOf_mem _) S.hzV_F4]
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_of_isElementaryAbelian' V) (elOf_mem _) S.hzV_F4]
       group
     have hz : z ∈ ⁅S.V₃_F4, pCoreOf 2 (L₁Of L S.V₁_F4)⁆ := by
       have h1 := Subgroup.commutator_mem_commutator hkQ S.e18_mem_F4
@@ -290,8 +292,8 @@ theorem bcase_F4
     have hC := hNL G T L V z S.hH S.hU3 S.hF _ hprof.2.1 hprof.2.2.1
       (fun n x y => hprof.2.2.2.1 _ ⟨n, rfl⟩ x y) _ _ hu hv (by
         rw [LinearMap.compl₁₂_apply]
-        simp only [LinearEquiv.coe_coe]
-        rw [phi_elOf, phi_conj' hgN (S.rho_spec_F4 ⟨g, hgN⟩) hu, phi_elOf]
+        simp only [LinearEquiv.coe_toLinearMap]
+        rw [phi_elOf, phi_conj hgN (S.rho_spec_F4 ⟨g, hgN⟩) hu, phi_elOf]
         rcases hρg with h | h
         · rw [h, glLin_vecOf coe_yGL, b0_vecOf, sy_codes.2.2.1]
           decide
@@ -302,8 +304,8 @@ theorem bcase_F4
     intro w hw
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
     rcases hw with rfl | rfl
-    · exact mem_sup_left S.e18_mem_F4
-    · exact mem_sup_right ⟨_, S.e18_mem_F4, rfl⟩
+    · exact Subgroup.mem_sup_left S.e18_mem_F4
+    · exact Subgroup.mem_sup_right ⟨_, S.e18_mem_F4, rfl⟩
 
 theorem exists_inv_mul_mem_centralizer_F4
     (S : HullSetting_F4 G T L V z) {A : Subgroup G}
@@ -375,15 +377,15 @@ theorem genL_F4
   have hg1 : A6.g1 T V = S.H_F4 := S.g1_eq_H_F4
   intro l hl
   obtain ⟨a, ha, hal⟩ := S.exists_inv_mul_mem_centralizer_F4 (A := L₁Of L V₂ ⊔ L ⊓ S.H_F4)
-    (fun t ht => mem_sup_right ⟨ht.2, S.T_le_H_F4 ht.1⟩) (mem_sup_right ⟨S.l₁_mem_F4, S.l₁_H_F4⟩)
-    ⟨x, mem_sup_left hxX, hx, hrho⟩ l hl
+    (fun t ht => Subgroup.mem_sup_right ⟨ht.2, S.T_le_H_F4 ht.1⟩) (Subgroup.mem_sup_right ⟨S.l₁_mem_F4, S.l₁_H_F4⟩)
+    ⟨x, Subgroup.mem_sup_left hxX, hx, hrho⟩ l hl
   have haH : L₁Of L V₂ ⊔ L ⊓ S.H_F4 ≤ A6.g1 T V ⊔ L₁Of L V₂ := by
     rw [hg1]
     exact sup_le le_sup_right (inf_le_right.trans le_sup_left)
   have hcH : a⁻¹ * l ∈ A6.g1 T V := by
     rw [hg1, S.H_eq_F4]
     exact mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 hal) z S.hzV_F4).symm
-  have := mul_mem (haH ha) (mem_sup_left hcH : a⁻¹ * l ∈ A6.g1 T V ⊔ L₁Of L V₂)
+  have := mul_mem (haH ha) (Subgroup.mem_sup_left hcH : a⁻¹ * l ∈ A6.g1 T V ⊔ L₁Of L V₂)
   rwa [mul_inv_cancel_left] at this
 
 theorem set14_F4
@@ -414,7 +416,7 @@ theorem set14_F4
     comm3 := by rw [h1]; exact S.comm3_F4
     index2 := S.index2_F4
     Lp3 := S.Lp3_F4
-    Lp_def := ⟨fun h => absurd h (not_isHatA6_of_psu S.hU3), fun _ => by rw [h1]⟩
+    Lp_def := ⟨fun h => absurd h (not_isHatA6_of_U3 S.hU3), fun _ => by rw [h1]⟩
     cv3 := S.cv3_F4
     clv := S.inf_centralizer_le_F4.trans (pCoreOf_le_o2Z L)
     bcase := Or.inr ⟨g, by rw [h22]; exact hg, hg3, by rw [h1]; exact hg1, hgC⟩

@@ -14,10 +14,6 @@ section SL24
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem card_statedSL_two_four (hK : Nat.card K = 4) : Nat.card (StatedSL 2 K) = 60 := by
-  rw [CFSG.Open.StatedAPI.card_statedSL_two, hK]
-  norm_num
-
 theorem statedSL_two_four_clause (hGA : GriessAllModelsStatement) (hK : Nat.card K = 4)
     {E : Type} [Group E] [Finite E] (hE : Group.IsPerfect E) (π : E →* GL (Fin 2) K)
     (hrange : π.range = StatedSL 2 K) (hker : π.ker ≤ Subgroup.center E) :

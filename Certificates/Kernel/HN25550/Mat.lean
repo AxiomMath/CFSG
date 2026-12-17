@@ -13,6 +13,7 @@ import Certificates.Kernel.VecCert.WordProg
 import CFSG.Certificates.Kernel.Orders.HN.Data.Sel
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.HN3166.Seed
 
 set_option maxRecDepth 400000
 
@@ -25,16 +26,6 @@ open CFSG.KC.Ord CFSG.KS.Ord CFSG.KC.HNMult CFSG.KD.HN25550 CFSG.Sporadic.F5 CFS
 local notation "Ds" => CFSG.Sporadic.HNSchreier.Native.hnsData
 
 local notation "OMs" => ordMat 5 (CFSG.Sporadic.F5.Native.F5Data.d CFSG.Sporadic.HNSchreier.Native.hnsData) 13 1729
-
-theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-theorem decL_eq (w : List ℕ) : decL w = w.map letC := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    change List.cons (letC c) (decL w) = _
-    rw [ih, List.map_cons]
 
 @[expose] noncomputable def lm (c : ℕ) : Matrix (Fin (Ds).d) (Fin (Ds).d) (ZMod 5) :=
   OMs (letM RB 46 (letC c))
@@ -63,10 +54,6 @@ theorem sound {rels : List (List (ℕ × Bool))} (hb : relsBounded rels 46 = tru
     (ONE := CFSG.KD.OrdHN.ONE) (LV := CFSG.KD.OrdHN.LV) (HV := CFSG.KD.OrdHN.HV)
     (nb := 229957) (Lg := 46) (RB := RB) CFSG.KD.OrdHN.consts rfl roots invs hb hr
 
-theorem mul_comm_of_one {d : ℕ} {A B : Matrix (Fin d) (Fin d) (ZMod 5)} (h : A * B = 1) :
-    B * A = 1 :=
-  mul_eq_one_comm.mp h
-
 theorem pair (g : ℕ) (hg : g < 46) : Mr g * Mi g = 1 := by
   have h := (sound (rels := []) rfl (fun r hr => absurd hr (Nat.not_lt_zero r))).1 g hg
   have e : 46 + 1 + g = 47 + g := by omega
@@ -75,7 +62,7 @@ theorem pair (g : ℕ) (hg : g < 46) : Mr g * Mi g = 1 := by
 
 theorem relW_one {w : List ℕ} (h : relW RB mul 46 CFSG.KD.OrdHN.ONE w = true) :
     (w.map lm).prod = 1 := by
-  obtain ⟨hb, hr⟩ := andB_true h
+  obtain ⟨hb, hr⟩ := CFSG.KS.Mat3.andB_true3 h
   have hs := (sound hb (fun r hr' => by
       have h1 : r = 0 := by
         have : lenRels (List.cons (decL w) List.nil) = 1 := rfl

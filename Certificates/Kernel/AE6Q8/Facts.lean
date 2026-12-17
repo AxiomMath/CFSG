@@ -7,13 +7,13 @@ public import Certificates.Kernel.AE6F.Final
 public import CFSG.Quasithin.Recognition.CertChain
 public import Certificates.Data.AE6ModelSmall
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.Certificates.Kernel.Spor.RawCard
 public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
 public import CFSG.Sporadic.Schreier.J1CountCheckInputs
+import CFSG.Init.Core
 
 public section
 
@@ -51,7 +51,7 @@ theorem extract_get {i : Nat} (hi : i < 4) : (SA.extract 0 4)[i]! = SA[i]! := by
 
 theorem card_le : Nat.card (Subgroup.closure (Set.range fun j : Fin 4 => permOfArr 360 SA[j.val]!)) ≤
     (rawOrbitSizes 360 SA baseA).prod := by
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 360) (O := SA.extract 0 4)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 360) (O := SA.extract 0 4)
     (S := SA) (base := baseL) (W := CFSG.Sporadic.Schreier.Co3.Native.wordsArr 4 7 sDeriveK)
     (chunks := 1) (by norm_num) (by decide) (by norm_num) (by rw [extract_size]; simp [SA])
     (fun i hi => (extract_get (extract_size ▸ hi)).symm) (by rw [extract_size]; exact rawOK)
@@ -138,8 +138,8 @@ theorem xperm {t : Nat} (ht : t < SR.nx) :
     SR.X t = wordK 360 9 (mask 9) (pidn 360 9) SR.GS SR.GSI (SR.XW t) ∧
       permOK 360 9 (mask 9) (360 * 9) (SR.X t) (SR.XI t) = true := by
   have := (Orb.allN_iff.1 kXHd) t ht
-  obtain ⟨a, b⟩ := (CFSG.KS.SporSch.CIdx.bAnd_iff' _ _).1 this
-  exact ⟨beq_iff.1 a, b⟩
+  obtain ⟨a, b⟩ := (CFSG.KS.bAnd_iff _ _).1 this
+  exact ⟨CFSG.beq_eq_true.1 a, b⟩
 
 theorem prepX {t : Nat} (ht : t < SR.nx) :
     Orb.PRep 360 9 (SR.X t) (Xg t) ∧ Orb.PRep 360 9 (SR.XI t) (Xg t)⁻¹ := by
@@ -245,7 +245,7 @@ theorem q8_fact {r : Equiv.Perm (Fin 360)} (hr : r ∈ Gen 360 SA 4) (ho : order
     clsF.ord (SR.RP (SK.CL k)) hRK
   by_cases hz : SK.CL k = SR.zc
   · left
-    have hzp : SR.RP (SK.CL k) = SK.zp := by rw [hz]; exact beq_iff.1 kZc
+    have hzp : SR.RP (SK.CL k) = SK.zp := by rw [hz]; exact CFSG.beq_eq_true.1 kZc
     rw [hzp, el_zp] at hgr
     refine ⟨g⁻¹, Subgroup.inv_mem _ hg, ?_⟩
     rw [← hgr]

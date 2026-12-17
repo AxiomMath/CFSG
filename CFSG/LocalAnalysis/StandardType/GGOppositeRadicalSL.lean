@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOpp
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalGen
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalBasis
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -130,7 +131,7 @@ theorem exists_opposite_sl (p : ℕ) [Fact p.Prime] [CharP K p]
     Subgroup.mem_normalizer_iff.mpr fun _ =>
       ⟨fun _ => Subgroup.mem_top _, fun _ => Subgroup.mem_top _⟩
   have hQ0 : stdU (K := K) ℓ = Q.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [hQU, ← GGTwoSig.map_conj_mul, inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hQU, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
   have hrad0 : pCoreOf p (Subgroup.normalizer
       (stdU (K := K) ℓ : Set (Matrix.SpecialLinearGroup ι K))) = stdU ℓ := by
     have h := pCoreOf_inf_normalizer_map_conj p (G₀ := ⊤) (V := Q) (by rwa [top_inf_eq])
@@ -140,8 +141,8 @@ theorem exists_opposite_sl (p : ℕ) [Fact p.Prime] [CharP K p]
     exact h
   have hN0 : Subgroup.normalizer (stdU (K := K) ℓ : Set (Matrix.SpecialLinearGroup ι K)) =
       stdP ℓ := by
-    rw [hQ0, ← GGTwoSig.map_conj_normalizer, hQP, ← GGTwoSig.map_conj_mul,
-      inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hQ0, ← GGTwoSig.map_conj_normalizer, hQP, ← map_conj_mul_eq,
+      inv_mul_cancel, map_conj_one']
   have hne0 : stdU (K := K) ℓ ≠ ⊥ := fun h => hQne (by rw [hQU, h, Subgroup.map_bot])
   have h := exists_opposite_map_conj p (G₀ := ⊤) (Q := stdU (K := K) ℓ)
     (by simp only [top_inf_eq]; exact ⟨stdUop ℓ, exists_opposite_stdU p hrad0 hN0 hne0⟩)

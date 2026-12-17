@@ -14,10 +14,10 @@ theorem sup_pCoreOf_isSubnormal {L M : Subgroup G} (h : CFSG.Open.IsSubnormal L 
     CFSG.Open.IsSubnormal (L ⊔ pCoreOf 2 M) M := by
   have hLM : L ≤ M := CFSG.Open.IsSubnormal.le h
   have hPM : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
-  rw [CFSG.Quasithin.isSubnormal_iff_subgroupOf (sup_le hLM hPM),
+  rw [IsSubnormal.iff_subgroupOf (sup_le hLM hPM),
     Subgroup.subgroupOf_sup hLM hPM]
   exact CFSG.GroupTheory.isSubnormal_sup
-    ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).1 h)
+    ((IsSubnormal.iff_subgroupOf hLM).1 h)
     (Subgroup.normal_subgroupOf_of_le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)).isSubnormal
 
@@ -74,7 +74,7 @@ theorem isComponentModO2_sup_pCoreOf_of_mem_calC {D : Data G} {L : Subgroup G}
       (hKM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M))
   refine ⟨hAn, ?_⟩
   obtain ⟨e⟩ := bar2_sup_pCoreOf_mulEquiv_of_mem_calC hL
-  exact CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.isQuasisimple_of_open
+  exact B1Red.isQuasisimple_of_open
     (hL.2.2.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq
         (subgroupOf_pCoreOf_sup_eq_pCore_of_isSubnormal hL.1)).trans e))

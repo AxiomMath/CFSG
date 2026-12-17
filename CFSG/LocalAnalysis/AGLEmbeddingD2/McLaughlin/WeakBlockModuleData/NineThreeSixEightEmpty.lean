@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRA8
 import CFSG.RankThree.PartOne.S9.Extraction.Basic
 import CFSG.LieType.SteinbergBRMulEquivCores
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -59,16 +61,16 @@ theorem pCore_two_perm_four_ne_bot : CFSG.pCore 2 (Perm (Fin 4)) ≠ ⊥ := by
 
 theorem not_pCore_quotient_perm_four {Q : Type*} [Group Q] [Finite Q]
     (e : Q ⧸ CFSG.pCore 2 Q ≃* Perm (Fin 4)) : False := by
-  have h1 := CFSG.LieType.SteinbergBR.pCore_map_equiv 2 e
+  have h1 := pCore_map_iso 2 e
   have h2 : CFSG.pCore 2 (Q ⧸ CFSG.pCore 2 Q) = ⊥ :=
-    CFSG.RankThree.PartOne.Extract.pCore_two_quotient_eq_bot
+    Timmesfeld.Bridge.pCore_two_quotient_pCore_eq_bot
   rw [h2, Subgroup.map_bot] at h1
   exact pCore_two_perm_four_ne_bot h1.symm
 
 theorem eq_four_of_alt_even {X : Type} [Group X] [Finite X] {n : ℕ}
     (e : X ≃* alternatingGroup (Fin (2 * n))) (e8 : X ≃* alternatingGroup (Fin 8)) : n = 4 := by
   have h8 : Nat.card (alternatingGroup (Fin 8)) = (8 : ℕ).factorial / 2 :=
-    card_alt_fin (by norm_num)
+    card_altGroup (by norm_num)
   have hX : Nat.card X = (8 : ℕ).factorial / 2 := (Nat.card_congr e8.toEquiv).trans h8
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exfalso
@@ -83,7 +85,7 @@ theorem eq_four_of_alt_even {X : Type} [Group X] [Finite X] {n : ℕ}
     revert hle
     decide +kernel
   · have h3 := (Nat.card_congr e.toEquiv).symm.trans hX
-    rw [card_alt_fin (by omega)] at h3
+    rw [card_altGroup (by omega)] at h3
     have h5 : 2 ∣ (2 * n).factorial := Nat.dvd_factorial (by norm_num) (by omega)
     have h6 : 2 ∣ (8 : ℕ).factorial := Nat.dvd_factorial (by norm_num) (by norm_num)
     have h7 : (2 * n).factorial = (8 : ℕ).factorial := by omega

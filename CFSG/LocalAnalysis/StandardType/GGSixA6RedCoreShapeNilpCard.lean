@@ -8,6 +8,10 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -48,35 +52,6 @@ private theorem eq_smul_matE_of_corner {r : ℕ} {D : Fin r → Type} [∀ i, Fi
   conv_lhs => rw [← hy]
   exact hmain
 
-private theorem eq_zero_or_one_of_nat_card_eq_two {F : Type} [Field F] [Finite F]
-    (hF : Nat.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  classical
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    have h := (Nat.card_eq_two_iff' (0 : F)).mp hF
-    obtain ⟨d, hd, huniq⟩ := h
-    exact (huniq c hc).trans (huniq 1 one_ne_zero).symm
-
-
-private theorem nat_card_field_eq_two_of_char_two {F : Type} [Field F] [Finite F] [CharP F 2]
-    (hF : Nat.card F < 4) : Nat.card F = 2 := by
-  classical
-  let := Fintype.ofFinite F
-  obtain ⟨n, _hnprime, hncard⟩ := FiniteField.card F 2
-  have hcard : Nat.card F = Fintype.card F := Nat.card_eq_fintype_card
-  have hnle : (n : ℕ) ≤ 1 := by
-    by_contra hle
-    have h2 : 2 ≤ (n : ℕ) := by omega
-    have h4 : 4 ≤ 2 ^ (n : ℕ) := by
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) h2
-    omega
-  have hn1 : (n : ℕ) = 1 := by
-    have := n.pos
-    omega
-  rw [hcard, hncard, hn1]
-  norm_num
 
 private theorem nat_card_le_of_algebraMap_injective {K F : Type} [Field K] [Field F]
     [Finite F] [Algebra K F] : Nat.card K ≤ Nat.card F :=
@@ -120,19 +95,19 @@ private theorem ggA6cs_endomorphism_scalar
     have hfg : f * (g : Matrix ι ι K) = (g : Matrix ι ι K) * f := hf_comm g hg
     have hlin : Matrix.toLin' (X * (g : Matrix ι ι K)) =
         Matrix.toLin' ((g : Matrix ι ι K) * X) := by
-      rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
       apply LinearMap.ext
       intro v
       simp only [LinearMap.comp_apply]
-      simp only [X, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+      simp only [X, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
       rw [hfg]
       have hc := hcomm g hg (f *ᵥ v) ⟨v, rfl⟩
       simpa [Z, Matrix.mulVec_mulVec, Matrix.mul_assoc] using hc
     have hinj : Function.Injective (Matrix.toLin' (R := K) (m := ι) (n := ι)) := by
       intro M N h
-      calc M = LinearMap.toMatrix' (Matrix.toLin' M) := (LinearMap.toMatrix'_toLin' M).symm
+      calc M = LinearMap.toMatrix' (Matrix.toLin' M) := (Matrix.toMatrix'_mulVecLin M).symm
         _ = LinearMap.toMatrix' (Matrix.toLin' N) := by rw [h]
-        _ = N := LinearMap.toMatrix'_toLin' N
+        _ = N := Matrix.toMatrix'_mulVecLin N
     exact hinj hlin
   obtain ⟨y, hyX⟩ := (hR X).mpr hX_comm
   have hfy : f * X * f = X := by
@@ -152,7 +127,7 @@ private theorem ggA6cs_endomorphism_scalar
   let c : D b := y b 0 0
   have hc : y = Pi.single b (Matrix.single (0 : Fin (d b)) 0 c) :=
     eq_smul_matE_of_corner b hye
-  rcases eq_zero_or_one_of_nat_card_eq_two hD2 c with hc0 | hc1
+  rcases eq_zero_or_one_of_card_two hD2 c with hc0 | hc1
   · intro s hs
     left
     have hy0 : y = 0 := by
@@ -197,17 +172,6 @@ private theorem ggA6cs_coe_inv_mul_self {K : Type} [Field K] {ι : Type} [Fintyp
   simp
 
 
-private theorem ggA6cs_exists_mulVec_ne_zero {K : Type} [Field K] {ι : Type} [Fintype ι]
-    [DecidableEq ι] {M : Matrix ι ι K} (hM : M ≠ 0) :
-    ∃ v : ι → K, M *ᵥ v ≠ 0 := by
-  classical
-  by_contra h
-  push Not at h
-  apply hM
-  ext i j
-  have h0 := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using h0
-
 theorem card_ge_four_of_nilpotent_free {K : Type} [Field K] [Finite K] [CharP K 2]
     {ι : Type} [Fintype ι] [DecidableEq ι] (A : Subgroup (GL ι K)) (hnil : Group.IsNilpotent ↥A)
     (hfree : ∀ v : ι → K, (∀ g ∈ A, (g : Matrix ι ι K).mulVec v = v) → v = 0)
@@ -226,7 +190,7 @@ theorem card_ge_four_of_nilpotent_free {K : Type} [Field K] [Finite K] [CharP K 
   · have hKlt : Nat.card K < 4 := by omega
     have : CharP (D b) 2 :=
       charP_of_injective_algebraMap (RingHom.injective (algebraMap K (D b))) 2
-    have hD2 : Nat.card (D b) = 2 := nat_card_field_eq_two_of_char_two hDlt
+    have hD2 : Nat.card (D b) = 2 := sk_card_eq_two_of_lt_four hDlt
     let e : PiMat D d := ggA6cs_matE D d b
     let f : Matrix ι ι K := Φ e
     let S : Set (ι → K) := Set.range (fun v => f *ᵥ v)

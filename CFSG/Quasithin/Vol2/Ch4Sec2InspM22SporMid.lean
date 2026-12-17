@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 public import CFSG.Sporadic.Schreier.M22
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -18,18 +20,6 @@ open CFSG.Sporadic.Schreier CFSG.Blueprint
   ∀ t : NativeSporadic.Carrier .M24, orderOf t = 2 →
     Nat.card (Subgroup.centralizer ({t} : Set (NativeSporadic.Carrier .M24))) = 21504 ∨
       Nat.card (Subgroup.centralizer ({t} : Set (NativeSporadic.Carrier .M24))) = 7680
-
-theorem fixSub_conj {G : Type*} [Group G] (t : G) :
-    fixSub (MulAut.conj t) = Subgroup.centralizer ({t} : Set G) := by
-  ext x
-  rw [mem_fixSub, MulAut.conj_apply, mul_inv_eq_iff_eq_mul, Subgroup.mem_centralizer_singleton_iff]
-  exact eq_comm
-
-theorem invol_apply {L : Type*} [Group L] {β : MulAut L} (h2 : β ^ 2 = 1) (z : L) :
-    β (β z) = z := by
-  have h := congrArg (fun φ : MulAut L => φ z) h2
-  rw [pow_two, MulAut.mul_apply, MulAut.one_apply] at h
-  exact h
 
 theorem card_fixSub_transport {L X : Type} [Group L] [Group X] (e : L ≃* X) (β : MulAut L) :
     Nat.card (fixSub β) = Nat.card (fixSub (e.symm.trans (β.trans e))) := by
@@ -54,7 +44,7 @@ theorem card_fixSub_transport {L X : Type} [Group L] [Group X] (e : L ≃* X) (�
 theorem m22_fixSub_card_not_dvd (L : Type) [Group L] [Finite L]
     (e : L ≃* NativeSporadic.Carrier .M22) (β : MulAut L) (h1 : β ≠ 1) :
     ¬ 443520 ∣ Nat.card (fixSub β) := by
-  have hM : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Schreier.m22_card
+  have hM : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Mathieu.card_M22
   have hL : Nat.card L = 443520 := by rw [Nat.card_congr e.toEquiv, hM]
   have hne : fixSub β ≠ ⊤ := by
     intro htop
@@ -77,7 +67,7 @@ theorem m23_all_inner
     (β' : MulAut (NativeSporadic.Carrier .M23)) :
     ∃ t : NativeSporadic.Carrier .M23, ∀ y, β' y = t * y * t⁻¹ := by
   have : Finite (NativeSporadic.Carrier .M23) := CFSG.Sporadic.Mathieu.fam_m23_simplicity.1
-  have hc : Subgroup.center (NativeSporadic.Carrier .M23) = ⊥ := m23_center_eq_bot'
+  have hc : Subgroup.center (NativeSporadic.Carrier .M23) = ⊥ := ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
   have htop := inner_eq_top_of_card_le hc m23_mulAut_card
   have hmem : β' ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (NativeSporadic.Carrier .M23) := by
     rw [htop]
@@ -89,7 +79,7 @@ theorem m24_all_inner
     (β' : MulAut (NativeSporadic.Carrier .M24)) :
     ∃ t : NativeSporadic.Carrier .M24, ∀ y, β' y = t * y * t⁻¹ := by
   have : Finite (NativeSporadic.Carrier .M24) := CFSG.Sporadic.Mathieu.fam_m24_simplicity.1
-  have hc : Subgroup.center (NativeSporadic.Carrier .M24) = ⊥ := m24_center_eq_bot'
+  have hc : Subgroup.center (NativeSporadic.Carrier .M24) = ⊥ := RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
   have htop := inner_eq_top_of_card_le hc m24_mulAut_card
   have hmem : β' ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (NativeSporadic.Carrier .M24) := by
     rw [htop]
@@ -134,7 +124,7 @@ theorem m23_fixSub_card_not_dvd
     rw [MulAut.one_apply]
     exact e.injective h'
   obtain ⟨t, ht⟩ := m23_all_inner (e.symm.trans (β.trans e))
-  have hcen : Subgroup.center (NativeSporadic.Carrier .M23) = ⊥ := m23_center_eq_bot'
+  have hcen : Subgroup.center (NativeSporadic.Carrier .M23) = ⊥ := ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot
   have hsq : ∀ y, t * (t * y * t⁻¹) * t⁻¹ = y := by
     intro y
     have h := invol_apply hβX2 y
@@ -151,7 +141,7 @@ theorem m23_fixSub_card_not_dvd
   have hord : orderOf t = 2 := orderOf_eq_prime ht2 ht1
   have hβconj : e.symm.trans (β.trans e) = MulAut.conj t :=
     MulEquiv.ext (fun y => by rw [MulAut.conj_apply]; exact ht y)
-  rw [card_fixSub_transport e β, hβconj, fixSub_conj, hC t hord]
+  rw [card_fixSub_transport e β, hβconj, ComponentClassification.GSThmB.Cov.fixSub_conj, hC t hord]
   norm_num
 
 theorem m24_fixSub_card_not_dvd
@@ -173,7 +163,7 @@ theorem m24_fixSub_card_not_dvd
     rw [MulAut.one_apply]
     exact e.injective h'
   obtain ⟨t, ht⟩ := m24_all_inner (e.symm.trans (β.trans e))
-  have hcen : Subgroup.center (NativeSporadic.Carrier .M24) = ⊥ := m24_center_eq_bot'
+  have hcen : Subgroup.center (NativeSporadic.Carrier .M24) = ⊥ := RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
   have hsq : ∀ y, t * (t * y * t⁻¹) * t⁻¹ = y := by
     intro y
     have h := invol_apply hβX2 y
@@ -190,7 +180,7 @@ theorem m24_fixSub_card_not_dvd
   have hord : orderOf t = 2 := orderOf_eq_prime ht2 ht1
   have hβconj : e.symm.trans (β.trans e) = MulAut.conj t :=
     MulEquiv.ext (fun y => by rw [MulAut.conj_apply]; exact ht y)
-  rw [card_fixSub_transport e β, hβconj, fixSub_conj]
+  rw [card_fixSub_transport e β, hβconj, ComponentClassification.GSThmB.Cov.fixSub_conj]
   rcases hC t hord with h | h <;> rw [h] <;> norm_num
 
 end CFSG.Quasithin.H13.Ch4

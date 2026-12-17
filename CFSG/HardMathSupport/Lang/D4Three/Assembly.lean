@@ -41,7 +41,7 @@ theorem e27LieOuterAutAt_D4_of_bridge (hB : D4Bridge) (hF : D4FixedBound) :
   have hu3' : MulAut.congr φ u ^ 3 = 1 := by rw [← map_pow, hu3, map_one]
   have hu_inn : u ∉ inner K := fun ⟨k, hk⟩ => hout k hk.symm
   have hout2 : MulAut.congr φ u ∉ inner (adjointGroup Tag.D4 (GaloisField q.p q.exponent)) :=
-    fun hin => hu_inn ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff φ u).mp hin)
+    fun hin => hu_inn ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv φ u).mp hin)
   have h27 := hF (GaloisField q.p q.exponent) (MulAut.congr φ u) hu3' hout2
   rw [CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr φ u] at h27
   exact CFSG.HardMathSupport.Malle.E27Lie.false_of_dvd_twentySeven u hQ h27

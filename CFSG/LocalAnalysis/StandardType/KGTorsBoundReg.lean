@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangKGInputs
 public import CFSG.LocalAnalysis.StandardType.MarkingDict
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Arith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,32 +14,22 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
   (torsBound tors tors_of_not_dvd genericOrders_snd_le)
 open CFSG.Blueprint.Multiplier (genericOrders exceptionalOrders)
 
-private lemma not_dvd_of_dvd_two {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : x ∣ 2) :
-    ¬ p ∣ x :=
-  fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (h.trans hx))
-
 private lemma not_dvd_of_dvd_three {p x : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hx : x ∣ 3) :
     ¬ p ∣ x :=
   fun h => hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (h.trans hx))
-
-private lemma not_dvd_of_dvd_four {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : x ∣ 4) :
-    ¬ p ∣ x := by
-  intro h
-  have h2 : p ∣ 2 := hp.dvd_of_dvd_pow (n := 2) (by simpa using h.trans hx)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
 
 private lemma not_dvd_of_mem_12 {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hx : x = 1 ∨ x = 2) : ¬ p ∣ x := by
   rcases hx with rfl | rfl
   · exact hp.not_dvd_one
-  · exact not_dvd_of_dvd_two hp hp2 (dvd_refl 2)
+  · exact not_dvd_of_card_dvd_two hp hp2 (dvd_refl 2)
 
 private lemma not_dvd_of_mem_124 {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hx : x = 1 ∨ x = 2 ∨ x = 4) : ¬ p ∣ x := by
   rcases hx with rfl | rfl | rfl
   · exact hp.not_dvd_one
-  · exact not_dvd_of_dvd_two hp hp2 (dvd_refl 2)
-  · exact not_dvd_of_dvd_four hp hp2 (dvd_refl 4)
+  · exact not_dvd_of_card_dvd_two hp hp2 (dvd_refl 2)
+  · exact LocalAnalysis.GLTheoremA.S267.HqRank.not_dvd_of_dvd_four hp hp2 (dvd_refl 4)
 
 private lemma genericOrders_snd_mem (t : StatedLieTag) (n p f : ℕ) :
     (genericOrders t n p f).2 = 1 ∨ (genericOrders t n p f).2 = 2 := by
@@ -131,14 +122,14 @@ theorem torsBound_mark_eq_one_of_regLabel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   ·
     simp only [markTag, markRank, markChar, markDeg]
     refine torsBound_eq_one ?_ ?_ ?_ ?_
-    · exact not_dvd_of_dvd_two hp hp2 (genericOrders_PSp_fst_dvd l 2 n)
+    · exact not_dvd_of_card_dvd_two hp hp2 (genericOrders_PSp_fst_dvd l 2 n)
     · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
     · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
     · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2
   ·
     simp only [markTag, markRank, markChar, markDeg]
     refine torsBound_eq_one ?_ ?_ ?_ ?_
-    · exact not_dvd_of_dvd_two hp hp2 (genericOrders_PSp_fst_dvd l 2 n)
+    · exact not_dvd_of_card_dvd_two hp hp2 (genericOrders_PSp_fst_dvd l 2 n)
     · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
     · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
     · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2
@@ -146,13 +137,13 @@ theorem torsBound_mark_eq_one_of_regLabel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     by_cases hl : l = 3
     · simp only [markTag, markRank, markChar, markDeg, ite_eq_left hl]
       refine torsBound_eq_one ?_ ?_ ?_ ?_
-      · exact not_dvd_of_dvd_four hp hp2 (genericOrders_PSL_fst_dvd 4 2 n)
+      · exact LocalAnalysis.GLTheoremA.S267.HqRank.not_dvd_of_dvd_four hp hp2 (genericOrders_PSL_fst_dvd 4 2 n)
       · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
       · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
       · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2
     · simp only [markTag, markRank, markChar, markDeg, ite_eq_right hl]
       refine torsBound_eq_one ?_ ?_ ?_ ?_
-      · exact not_dvd_of_dvd_four hp hp2 (genericOrders_POmegaPlus_fst_dvd l 2 n)
+      · exact LocalAnalysis.GLTheoremA.S267.HqRank.not_dvd_of_dvd_four hp hp2 (genericOrders_POmegaPlus_fst_dvd l 2 n)
       · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
       · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
       · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2
@@ -160,20 +151,20 @@ theorem torsBound_mark_eq_one_of_regLabel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     by_cases hl2 : l = 2
     · simp only [markTag, markRank, markChar, markDeg, ite_eq_left hl2]
       refine torsBound_eq_one ?_ ?_ ?_ ?_
-      · exact not_dvd_of_dvd_two hp hp2 (genericOrders_PSL_fst_dvd 2 2 (2 * n))
+      · exact not_dvd_of_card_dvd_two hp hp2 (genericOrders_PSL_fst_dvd 2 2 (2 * n))
       · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
       · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
       · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2
     · by_cases hl3 : l = 3
       · simp only [markTag, markRank, markChar, markDeg, ite_eq_right hl2, ite_eq_left hl3]
         refine torsBound_eq_one ?_ ?_ ?_ ?_
-        · exact not_dvd_of_dvd_four hp hp2 (genericOrders_PSU_fst_dvd 4 2 n)
+        · exact LocalAnalysis.GLTheoremA.S267.HqRank.not_dvd_of_dvd_four hp hp2 (genericOrders_PSU_fst_dvd 4 2 n)
         · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
         · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
         · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2
       · simp only [markTag, markRank, markChar, markDeg, ite_eq_right hl2, ite_eq_right hl3]
         refine torsBound_eq_one ?_ ?_ ?_ ?_
-        · exact not_dvd_of_dvd_four hp hp2 (genericOrders_POmegaMinus_fst_dvd l 2 n)
+        · exact LocalAnalysis.GLTheoremA.S267.HqRank.not_dvd_of_dvd_four hp hp2 (genericOrders_POmegaMinus_fst_dvd l 2 n)
         · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
         · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
         · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2
@@ -188,7 +179,7 @@ theorem torsBound_mark_eq_one_of_regLabel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   ·
     simp only [markTag, markRank, markChar, markDeg]
     refine torsBound_eq_one ?_ ?_ ?_ ?_
-    · exact not_dvd_of_dvd_two hp hp2 (genericOrders_E7_fst_dvd 0 2 n)
+    · exact not_dvd_of_card_dvd_two hp hp2 (genericOrders_E7_fst_dvd 0 2 n)
     · exact not_dvd_of_mem_12 hp hp2 (genericOrders_snd_mem _ _ _ _)
     · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).1
     · exact not_dvd_of_mem_124 hp hp2 (exceptionalOrders_two _ _ _).2

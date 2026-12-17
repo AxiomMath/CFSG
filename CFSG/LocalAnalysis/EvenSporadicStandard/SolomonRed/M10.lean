@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Swap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Shape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.M10Shape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonCatM10
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,7 +31,7 @@ theorem solomonM10_of_cat (h : CatM10AlmostSimple) : Fin76b.SolomonM10 := by
   have hsimple6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have hnab6 : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-    exists_noncommute_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp))
+    exists_ne_comm_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp))
   obtain ⟨Ab, ⟨iso⟩, hzAb, hidx, hsq⟩ := hHyp
   let θ' := mulEquivQuotientOddCore hO
   let A : Subgroup ↥(centralizer ({z} : Set K)) := Ab.map θ'.symm.toMonoidHom
@@ -117,7 +119,7 @@ theorem solomonM10_of_cat (h : CatM10AlmostSimple) : Fin76b.SolomonM10 := by
       have hdisj' : Disjoint U' (zpowers (zz z)) := by
         rw [disjoint_iff, eq_bot_iff]
         intro x ⟨hxU, hxZ⟩
-        rcases (mem_zpowers_iff_of_mul_self_eq_one hz2D).1 hxZ with h1 | h1
+        rcases (wsup_mem_zpowers_iff hz2D).1 hxZ with h1 | h1
         · exact h1 ▸ one_mem _
         · exfalso
           have : (x : K) ∈ normalizer (S₁ : Set K) := hxU
@@ -127,11 +129,11 @@ theorem solomonM10_of_cat (h : CatM10AlmostSimple) : Fin76b.SolomonM10 := by
         rw [eq_top_iff]
         intro x _
         rcases hs.cover hB (x : K) with h1 | h1
-        · exact mem_sup_left (show x ∈ U' from h1)
+        · exact Subgroup.mem_sup_left (show x ∈ U' from h1)
         · have h2 : zz z * x ∈ U' := h1
           have h3 : x = (zz z)⁻¹ * (zz z * x) := (inv_mul_cancel_left _ _).symm
           rw [h3]
-          exact mul_mem (mem_sup_right (inv_mem (mem_zpowers _))) (mem_sup_left h2)
+          exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers _))) (Subgroup.mem_sup_left h2)
       refine ⟨U'.map θ'.toMonoidHom, ?_, ?_⟩
       · rw [disjoint_iff, show zpowers (Fin76b.zbarC K z) = (zpowers (zz z)).map θ'.toMonoidHom by
           rw [MonoidHom.map_zpowers]; rfl,

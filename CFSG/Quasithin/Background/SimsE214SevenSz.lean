@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.SimsE214SevenSec
 public import CFSG.Quasithin.Background.SmithB45SzNat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -42,7 +45,7 @@ theorem sz_finrank_eq_four_of_card
     have h' : A.card = 1 := by omega
     rw [h', pow_one] at hne
     exact hne rfl
-  have h8 := Nat.mul_le_mul_left d (B42Sp4.eight_mul_le_four_pow hs2)
+  have h8 := Nat.mul_le_mul_left d (eight_mul_le_four_pow hs2)
   nlinarith
 
 theorem sz_exists_natural (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -126,7 +129,7 @@ theorem Sec.isNaturalSection_of_sz {I P Z J : Subgroup Γ}
     rw [hWQ]
     exact Finite.one_lt_card)
   have : Fact (repOfG π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOfG π)).mpr ⟨inferInstance, hirrW⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOfG π)).mpr ⟨inferInstance, hirrW⟩⟩
   have hntπ : ∃ γ, repOfG π γ ≠ 1 := by
     by_contra hall
     push Not at hall
@@ -164,7 +167,7 @@ theorem Sec.isNaturalSection_of_sz {I P Z J : Subgroup Γ}
   · ext u
     rw [MonoidHom.mem_ker, hψ, ← ofAdd_zero, Multiplicative.ofAdd.apply_eq_iff_eq,
       ← map_zero φ, φ.apply_eq_iff_eq, ← toAdd_one, Multiplicative.toAdd.apply_eq_iff_eq,
-      MulEquiv.map_eq_one_iff, Sec.mk_eq_one_iff, Subgroup.mem_subgroupOf]
+      MulEquiv.map_eq_one_iff, StandardType.FrameRoute.FS81.quot_eq_one_iff, Subgroup.mem_subgroupOf]
   · intro i u v huv
     have hv : v = ⟨(i : Γ) * u * (i : Γ)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hS.IP i.2) u).mp u.2⟩ := Subtype.ext huv

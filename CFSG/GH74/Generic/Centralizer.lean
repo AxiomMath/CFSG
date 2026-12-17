@@ -3,22 +3,14 @@ module
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.GH74.Generic
 
 open CFSG Subgroup
-
-theorem isCyclic_of_card_le_two {A : Type*} [Group A] [Finite A] (h : Nat.card A ≤ 2) :
-    IsCyclic A := by
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  have hc : Nat.card A = 1 ∨ Nat.card A = 2 := by omega
-  rcases hc with hc | hc
-  · have : Subsingleton A := (Nat.card_eq_one_iff_unique.1 hc).1
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card (p := 2) hc
 
 theorem card_le_two_of_isPGroup {A : Type*} [Group A] [Finite A] (hA : IsPGroup 2 A)
     (h : Nat.card A < 4) : Nat.card A ≤ 2 := by
@@ -36,13 +28,13 @@ theorem exists_two_subgroup_card_ge_four {Q : Type*} [Group Q] [Finite Q] (hQ : 
   push Not at hcon
   obtain ⟨S⟩ : Nonempty (Sylow 2 Q) := inferInstance
   have hS : Nat.card S ≤ 2 := card_le_two_of_isPGroup S.isPGroup (hcon (S : Subgroup Q) S.isPGroup)
-  have hScyc : IsCyclic ↥(S : Subgroup Q) := isCyclic_of_card_le_two hS
+  have hScyc : IsCyclic ↥(S : Subgroup Q) := isCyclic_of_natCard_le_two hS
   obtain ⟨-, -, -, ⟨hnormal, hodd, hindex, -⟩, -⟩ := cyclic_sylow_normal_odd_complement S hScyc
   set N := pPrimeCore 2 Q with hN
   have hcycq : IsCyclic (Q ⧸ N) := by
     have : Nat.card (Q ⧸ N) ≤ 2 := by
       rw [← Subgroup.index_eq_card, hindex]; exact hS
-    exact isCyclic_of_card_le_two this
+    exact isCyclic_of_natCard_le_two this
   have hNtop : N = ⊤ := by
     have hperf : commutator Q = ⊤ := hQ.1.commutator_eq_top
     rw [eq_top_iff, ← hperf, commutator_def]
@@ -60,10 +52,6 @@ theorem exists_two_subgroup_card_ge_four {Q : Type*} [Group Q] [Finite Q] (hQ : 
 section B2
 
 variable {X : Type*} [Group X]
-
-theorem card_zpowers_le_two {z : X} (hz : z * z = 1) : Nat.card (zpowers z) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hz))
 
 theorem components_eq_of_two_subgroup_le [Finite X] {K : Subgroup X} (hK : IsComponent K) {z : X}
     (hz : z * z = 1)
@@ -138,7 +126,7 @@ theorem centralizer_eq_zpowers [Finite X] {K : Subgroup X} (hK : IsComponent K) 
       rw [Subgroup.card_map_of_injective C.subtype_injective] at this
       exact this.trans (card_zpowers_le_two hz)
     omega
-  have hScyc : IsCyclic ↥(S : Subgroup ↥C) := isCyclic_of_card_le_two (by omega)
+  have hScyc : IsCyclic ↥(S : Subgroup ↥C) := isCyclic_of_natCard_le_two (by omega)
   obtain ⟨hcard, -, -, -, -⟩ := cyclic_sylow_normal_odd_complement S hScyc
   have hOC : pPrimeCore 2 ↥C = ⊥ := by
     have hCn : C.Normal := by rw [hC]; infer_instance

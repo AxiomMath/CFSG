@@ -25,7 +25,7 @@ theorem sylow_sup (h : A78Side G L T J e) : CFSG.ABGLocalTools.IsSylowOf 2 T (L 
 theorem sup_le_normalizer_V (h : A78Side G L T J e) :
     L ⊔ T ≤ Subgroup.normalizer ((oTwoIn (L ⊔ T) : Subgroup G) : Set G) := by
   have _ := h
-  exact (Subgroup.le_normalizer (H := L ⊔ T)).trans (normalizer_le_normalizer_oTwoIn (L ⊔ T))
+  exact (Subgroup.le_normalizer (H := L ⊔ T)).trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn (L ⊔ T))
 
 theorem V_le_T (h : A78Side G L T J e) : oTwoIn (L ⊔ T) ≤ T :=
   T2K.NatBlock.oTwoIn_le_sylow le_rfl Subgroup.le_normalizer h.sylow_sup
@@ -47,7 +47,7 @@ theorem normalizer_V_le (h : A78Side G L T J e) :
     Subgroup.normalizer ((oTwoIn (L ⊔ T) : Subgroup G) : Set G) ≤
       Subgroup.normalizer (L : Set G) := by
   refine Sec15Final.normalizer_le_of_forall_maximal (X := L ⊔ T) h.V_ne_bot
-    (isPGroup_oTwoIn _) h.sup_le_normalizer_V ?_
+    (SixThree.isPGroup_oTwoIn _) h.sup_le_normalizer_V ?_
   intro M hM
   rw [h.unique] at hM
   exact (Set.mem_singleton_iff.mp hM).le
@@ -70,10 +70,10 @@ theorem oTwoIn_sup_eq_bot (h : A78Cfg G L₁ L₂ T e) : oTwoIn (L₁ ⊔ L₂ �
   by_contra hP
   have hX : L₁ ⊔ L₂ ⊔ T ≤ Subgroup.normalizer ((oTwoIn (L₁ ⊔ L₂ ⊔ T) : Subgroup G) : Set G) :=
     (Subgroup.le_normalizer (H := L₁ ⊔ L₂ ⊔ T)).trans
-      (normalizer_le_normalizer_oTwoIn (L₁ ⊔ L₂ ⊔ T))
+      (ThreeFromEight.normalizer_le_normalizer_oTwoIn (L₁ ⊔ L₂ ⊔ T))
   obtain ⟨M, hle, hmax⟩ := Sec15Final.exists_isMaximalTwoLocal_ge
     (L := Subgroup.normalizer ((oTwoIn (L₁ ⊔ L₂ ⊔ T) : Subgroup G) : Set G))
-    ⟨oTwoIn (L₁ ⊔ L₂ ⊔ T), hP, isPGroup_oTwoIn _, rfl⟩
+    ⟨oTwoIn (L₁ ⊔ L₂ ⊔ T), hP, SixThree.isPGroup_oTwoIn _, rfl⟩
   have hX₁ : L₁ ⊔ T ≤ L₁ ⊔ L₂ ⊔ T := sup_le (le_sup_left.trans le_sup_left) le_sup_right
   have hX₂ : L₂ ⊔ T ≤ L₁ ⊔ L₂ ⊔ T := sup_le (le_sup_right.trans le_sup_left) le_sup_right
   have h1 : M ∈ maximalTwoLocalsContaining ((L₁ ⊔ T : Subgroup G) : Set G) :=

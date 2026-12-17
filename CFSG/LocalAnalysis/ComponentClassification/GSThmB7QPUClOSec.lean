@@ -275,7 +275,7 @@ theorem exists_second_model [Finite K] (hK : ringChar K ≠ 2) (hker : OKer (oQ 
     rw [← hZD, mul_inv_cancel_right]
   refine ⟨_, hw', (famJ hab)ᶜ, oTransport S₂ 1 hS₂, ?_, ?_, hLP, ?_⟩
   ·
-    rw [compl_compl, Finset.nonempty_iff_ne_empty]
+    rw [compl_compl, ← Finset.ne_empty_iff_nonempty]
     intro hA0
     obtain ⟨e, he, he1⟩ := hE1
     obtain ⟨D, hD, hDI, rfl⟩ := hrep e he

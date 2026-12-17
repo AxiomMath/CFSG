@@ -3,33 +3,28 @@ module
 
 public import CFSG.Sporadic.HNOddCore.SylABase
 public import CFSG.Sporadic.HNOddCore.CCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.PCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.QCheck
 public meta import Std.Data.HashMap
 public import CFSG.Sporadic.HNOddCore.QCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+import CFSG.Mathlib.Data.Finset.Card
 
 @[expose] public noncomputable section
 
@@ -92,7 +87,7 @@ def classSet (c : ℕ) : Set (Perm (Fin 800)) :=
 theorem card_eq_countP_fin {p : ℕ → Bool} :
     (Finset.univ.filter fun k : Fin 16384 => p k = true).card =
       (List.range 16384).countP p := by
-  have h := card_filter_range_eq_countP' 16384 (fun k => p k = true)
+  have h := card_filter_range_eq_countP 16384 (fun k => p k = true)
   simp only [Bool.decide_eq_true] at h
   rw [← h]
   refine Finset.card_bij (fun k _ => k.val) ?_ ?_ ?_

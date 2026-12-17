@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A5M12Coord
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
 public import Certificates.Certificate7105
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 @[expose] public section
 
@@ -168,17 +170,6 @@ end Realize
 theorem codeCoords_realizes : MathieuCode24 (rhoC11 AutPerm le_rfl).range ⊤ ⊥ :=
   realizes_rho_of_coords codeCoords _ (Subgroup.zpowers_le.mpr allOnes_mem_golayC)
 
-theorem index_eq_two_pow {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
-    (H : Subgroup W) : ∃ k, H.index = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨N, hN⟩ := IsPGroup.iff_card.mp (show IsPGroup 2 W from
-    fun w => ⟨1, by rw [pow_one]; exact hW w⟩)
-  have hdvd : H.index ∣ 2 ^ N := by
-    rw [← hN]
-    exact H.index_dvd_card
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  exact ⟨k, hk⟩
-
 theorem rkIdx_le_of_proj {W W' : Type*} [CommGroup W] [CommGroup W'] [Finite W] [Finite W']
     (hW' : ∀ w : W', w ^ 2 = 1) (p : W →* W') (hp : Function.Surjective p) {d : W}
     (hker : ∀ u, p u = 1 ↔ u = 1 ∨ u = d) {φ : MulAut W} {φ' : MulAut W'}
@@ -186,8 +177,8 @@ theorem rkIdx_le_of_proj {W W' : Type*} [CommGroup W] [CommGroup W'] [Finite W] 
     rkIdx (fixV (Subgroup.zpowers φ)) ≤ rkIdx (fixV (Subgroup.zpowers φ')) + 1 := by
   have hCC : fixV (Subgroup.zpowers φ) ≤ (fixV (Subgroup.zpowers φ')).comap p := by
     intro u hu
-    rw [Subgroup.mem_comap, H.Mathieu.mem_fixV_zpowers_iff, ← hφ,
-      (H.Mathieu.mem_fixV_zpowers_iff).1 hu]
+    rw [Subgroup.mem_comap, mem_fixV_zpowers_iff_apply, ← hφ,
+      (mem_fixV_zpowers_iff_apply).1 hu]
   let χ : ↥((fixV (Subgroup.zpowers φ')).comap p) →* W :=
     { toFun := fun u => φ u * (u : W)⁻¹
       map_one' := by simp
@@ -197,12 +188,12 @@ theorem rkIdx_le_of_proj {W W' : Type*} [CommGroup W] [CommGroup W'] [Finite W] 
   have hχker : χ.ker = (fixV (Subgroup.zpowers φ)).subgroupOf
       ((fixV (Subgroup.zpowers φ')).comap p) := by
     ext u
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, H.Mathieu.mem_fixV_zpowers_iff]
+    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_fixV_zpowers_iff_apply]
     exact mul_inv_eq_one
   have hχrange : ∀ w ∈ χ.range, w = 1 ∨ w = d := by
     rintro _ ⟨u, rfl⟩
     refine (hker _).1 ?_
-    have hu := (H.Mathieu.mem_fixV_zpowers_iff).1 (Subgroup.mem_comap.1 u.2)
+    have hu := (mem_fixV_zpowers_iff_apply).1 (Subgroup.mem_comap.1 u.2)
     change p (φ u * (u : W)⁻¹) = 1
     rw [map_mul, map_inv, hφ, hu, mul_inv_cancel]
   have hcard : Nat.card χ.range ≤ 2 := by
@@ -222,7 +213,7 @@ theorem rkIdx_le_of_proj {W W' : Type*} [CommGroup W] [CommGroup W'] [Finite W] 
   have hidx : (fixV (Subgroup.zpowers φ)).index = (fixV (Subgroup.zpowers φ')).index *
       (fixV (Subgroup.zpowers φ)).relIndex ((fixV (Subgroup.zpowers φ')).comap p) := by
     rw [← Subgroup.relIndex_mul_index hCC, Subgroup.index_comap_of_surjective _ hp, mul_comm]
-  obtain ⟨k, hk⟩ := index_eq_two_pow hW' (fixV (Subgroup.zpowers φ'))
+  obtain ⟨k, hk⟩ := index_two_pow hW' (fixV (Subgroup.zpowers φ'))
   obtain ⟨r, hr⟩ : ∃ r, r = (fixV (Subgroup.zpowers φ)).relIndex
       ((fixV (Subgroup.zpowers φ')).comap p) := ⟨_, rfl⟩
   rw [← hr] at hrel hidx

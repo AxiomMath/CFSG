@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.TitsCoverCheck
 public import CFSG.Certificates.Kernel.LocalQTCovParse
 import CFSG.Certificates.Kernel.Common.StrSplit
 import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.String.Search
 
 public section
 
@@ -77,24 +79,10 @@ private theorem intsRec_sound : ∀ (ts : List (List Char)) (xs : List Int),
     obtain ⟨ys, hys, h⟩ := orec_some h
     rw [← Option.some.inj h, List.filterMap_cons, intK_sound hx, intsRec_sound ts ys hys]
 
-private theorem toInt?_nil : (String.ofList []).toInt? = none := by
-  rw [String.toInt?_eq_none_iff]
-  apply Bool.eq_false_iff.2
-  intro h
-  rw [String.isInt_iff] at h
-  rcases h with h | ⟨t, ht, -⟩
-  · rw [String.isNat_iff] at h
-    exact h.1 rfl
-  · have e := congrArg String.length ht
-    have h1 : ("-" : String).length = 1 := by decide
-    have h0 : (String.ofList []).length = 0 := by decide
-    simp only [String.length_append, h1, h0] at e
-    omega
-
 theorem intsK_sound {l : List Char} {xs : List Int} (h : intsK l = some xs) :
     parseInts (String.ofList l) = xs := by
   unfold parseInts
-  rw [sp_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map]
+  rw [space_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map]
   cases l with
   | nil =>
     rw [← Option.some.inj h, List.splitOn_nil, List.filterMap_cons, Function.comp_apply,
@@ -121,7 +109,7 @@ theorem wordTK_sound : ∀ {l : List Char} {w : List Nat}, wordTK l = some w →
       rw [hb] at h'
       obtain ⟨xs, hxs, h'⟩ := orec_some h'
       obtain ⟨ih1, ih2⟩ := wordTK_sound hxs
-      rw [andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq] at hb
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq] at hb
       rw [← Option.some.inj h']
       unfold parseWord at ih1 ⊢
       rw [String.toList_ofList] at ih1 ⊢

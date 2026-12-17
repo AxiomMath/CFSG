@@ -19,13 +19,13 @@ theorem uc2_10_7J1_holds : UC2_10_7J1 := by
     norm_num
   have hfact2 : (175560 : ℕ).factorization 2 = 3 := by
     have h : (175560 : ℕ) = 2 ^ 3 * 21945 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21945), add_zero,
       Nat.Prime.factorization_pow Nat.prime_two]
     norm_num
   have hfact7 : (175560 : ℕ).factorization 7 = 1 := by
     have h : (175560 : ℕ) = 7 * 25080 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 25080), add_zero,
       Nat.Prime.factorization_self Nat.prime_seven]
   have hTcard : Nat.card T = 8 := by

@@ -7,6 +7,7 @@ public import CFSG.FeitThompson.Representations.VirtualCharacterNormCyclicGenera
 import CFSG.FeitThompson.Representations.RegularRepresentationContainsIrreducibles
 import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
 
 public section
 
@@ -54,11 +55,6 @@ theorem Representation.character_mem_span_Irr [Finite G] [FiniteDimensional ℂ 
   rw [h]
   exact nsmul_mem (Submodule.subset_span (mem_irrFinset.1 χ.2)) _
 
-theorem FDRep.character_mem_span_Irr [Finite G] (Z : FDRep ℂ G) :
-    (FDRep.character Z : G → ℂ) ∈ Submodule.span ℤ (Irr G) := by
-  rw [fdRepCharacter_eq]
-  exact Representation.character_mem_span_Irr Z.ρ
-
 theorem exteriorChar_mem_span_Irr [Finite G] [FiniteDimensional ℂ V]
     (ρ : Representation ℂ G V) (j : ℕ) :
     Representation.exteriorChar ρ j ∈ Submodule.span ℤ (Irr G) := by
@@ -73,7 +69,7 @@ theorem mul_mem_span_Irr [Finite G] {f h : G → ℂ} (hf : f ∈ Submodule.span
     obtain ⟨Z, -, rfl⟩ := mem_Irr.1 hχ
     obtain ⟨Z', -, rfl⟩ := mem_Irr.1 hψ
     rw [← FDRep.char_tensor]
-    exact FDRep.character_mem_span_Irr _
+    exact InducedCharacterConstruction.fdRepCharacter_mem_span_Irr _
   have hmem := Submodule.mul_mem_mul hf hh
   rw [Submodule.span_mul_span] at hmem
   exact Submodule.span_le.2 key hmem

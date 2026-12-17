@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamVBOmega
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RLab
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,7 +53,7 @@ theorem sq_mem_ballStab_one_of_adj {u v : CosetGeom (A ⊔ B) A B}
     rw [stab_smul, stab_γ₀ le_sup_left, mem_conjSub] at hxu
     rw [stab_smul, stab_γ₁ le_sup_right, mem_conjSub] at hxv
     rw [ballStab_smul, h.ballStab_one_γ₀_eq, mem_conjSub]
-    have := mul_self_mem_of_relIndex_two h.gold.relIndex_pCoreOf_T_left
+    have := mul_self_mem_of_relIndex_eq_two h.gold.relIndex_pCoreOf_T_left
       (show (g : D)⁻¹ * x * g ∈ A ⊓ B from ⟨hxu, hxv⟩)
     have e : (g : D)⁻¹ * (x * x) * g = ((g : D)⁻¹ * x * g) * ((g : D)⁻¹ * x * g) := by group
     rw [e]
@@ -62,7 +63,7 @@ theorem sq_mem_ballStab_one_of_adj {u v : CosetGeom (A ⊔ B) A B}
     rw [stab_smul, stab_γ₁ le_sup_right, mem_conjSub] at hxu
     rw [stab_smul, stab_γ₀ le_sup_left, mem_conjSub] at hxv
     rw [ballStab_smul, h.ballStab_one_γ₁_eq, mem_conjSub]
-    have := mul_self_mem_of_relIndex_two h.gold.relIndex_pCoreOf_T_right
+    have := mul_self_mem_of_relIndex_eq_two h.gold.relIndex_pCoreOf_T_right
       (show (g : D)⁻¹ * x * g ∈ A ⊓ B from ⟨hxv, hxu⟩)
     have e : (g : D)⁻¹ * (x * x) * g = ((g : D)⁻¹ * x * g) * ((g : D)⁻¹ * x * g) := by group
     rw [e]

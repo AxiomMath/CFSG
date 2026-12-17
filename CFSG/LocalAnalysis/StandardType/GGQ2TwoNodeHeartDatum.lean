@@ -49,7 +49,7 @@ theorem ggQ2TwAHeartDatumInput_holds (hRig : GGLabelRigidInput) (hLB : GGLBalanc
         hSstar.2.2.2.2
     · exact ggQ2_inf_centralizer_nbr_eq_of_I1 hLB hP hS.1 hI1 hnb
   have hNX : Bs ≤ Subgroup.normalizer (X : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hInnX
+    ggInnerDiagOn_le_normalizer hInnX
   have hle := ggQ2_card_bstar_le_of_I1_twA hRig hLB hcfg hIDA hI1 hX (by omega) hrow
   obtain ⟨labX, labJ, hmX, -, -, hXt, hrk, hn, hpd, hpq, hNJ⟩ := hrow
   have hN1 : N - 1 = labX.rank := by omega
@@ -89,7 +89,7 @@ theorem ggQ2TwAHeartDatumInput_holds (hRig : GGLabelRigidInput) (hLB : GGLBalanc
       GGTorusLift 3 (ggUnitaryTorusRank 3 (rX + 1)) R :=
     largeEvenLabelAll_torusLift_twA (lab := ⟨.twA, rX, nX⟩) hΛX rfl Nat.prime_three hpqX
   obtain ⟨R, _, θ, I, F, hBsI, hlift, hTW⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hInnX hΛX hhasX (largeEvenLabelAll_and hLift hTorW) hNX
+    exists_datum_of_label hRig hInnX hΛX hhasX (largeEvenLabelAll_and hLift hTorW) hNX
   have hTB : GGTorusTBGroup 3 (ggUnitaryTorusRank 3 (rX + 1)) R I X (ggQuotHom θ)
       (ggGamma X hNX).range := by
     rcases hX with rfl | ⟨y, hnb⟩
@@ -137,7 +137,7 @@ theorem ggQ2_card_bstar_le_of_I1_A (hRig : GGLabelRigidInput) (hLB : GGLBalanceI
     GGDichotomy.le_normalizer_stdSub
       (fun a ha b hb => congrArg Subtype.val
         (hcfg.tableB_facts.2.1.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩))
-      hcfg.2.1.1 hcfg.2.2.1 (GGDichotomy.le_normalizer_of_innerDiagOn hIDA.1)
+      hcfg.2.1.1 hcfg.2.2.1 (ggInnerDiagOn_le_normalizer hIDA.1)
   have hJLab : GGHasLabel ⟨.A, rJ + 2 - 2, nX⟩ (J ⧸ Subgroup.center J) := by
     simpa only [Nat.add_sub_cancel] using hhasJ
   obtain ⟨F, hField, hFinite, -, hN, φ, S, -, -, hker, hdiag, hS, hJ⟩ :=
@@ -171,7 +171,7 @@ theorem ggQ2_tnBigSel_nbr_of_rowA (hRig : GGLabelRigidInput) (hLB : GGLBalanceIn
   have hBK : Bs ⊓ Subgroup.centralizer (K : Set G) = Subgroup.zpowers y :=
     ggQ2_inf_centralizer_nbr_eq_of_I1 hLB hP hS.1 hI1 hnb
   have hNK : Bs ≤ Subgroup.normalizer (K : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hInnK
+    ggInnerDiagOn_le_normalizer hInnK
   have hle := ggQ2_card_bstar_le_of_I1_A hRig hLB hcfg hIDA hI1 hnb (by omega) hrow
   obtain ⟨labX, labJ, hmX, -, -, hXt, hrk, hn, hpd, hpq, hNJ⟩ := hrow
   have hN1 : N - 1 = labX.rank := by omega
@@ -216,7 +216,7 @@ theorem ggQ2_tnBigSel_nbr_of_rowA (hRig : GGLabelRigidInput) (hLB : GGLBalanceIn
   have hLift : LargeEvenLabelAll ⟨.A, rX, nX⟩ fun R _ _ _ => GGTorusLift 3 (rX + 1 - 2) R :=
     largeEvenLabelAll_torusLift_typeA (lab := ⟨.A, rX, nX⟩) Nat.prime_three rfl (by omega) hpqX
   obtain ⟨R, _, θ, I, F, hBsI, hlift, hTW⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hInnK hΛX hhasX (largeEvenLabelAll_and hLift hTorW) hNK
+    exists_datum_of_label hRig hInnK hΛX hhasX (largeEvenLabelAll_and hLift hTorW) hNK
   have hTB : GGTorusTBGroup 3 (rX + 1 - 2) R I K (ggQuotHom θ) (ggGamma K hNK).range :=
     ggTorusTBGroup_of_nbr hcfg hnb hmX.1 θ hNK hBsI hlift
   obtain ⟨M, -, ⟨e, hC⟩, hshape⟩ :=

@@ -6,6 +6,7 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
 public import Mathlib.RingTheory.WittVector.IsPoly
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 

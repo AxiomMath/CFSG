@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,29 +50,6 @@ section Field
 
 end Field
 
-theorem center_eq_bot_of_mulEquiv148 {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [hY, Subgroup.mem_bot] at hex
-  rw [Subgroup.mem_bot]
-  exact e.injective (hex.trans (map_one e).symm)
-
-theorem center_eq_bot_of_isSimpleGroup148 {X : Type*} [Group X] [hS : IsSimpleGroup X]
-    [hP : Group.IsPerfect X] : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hcomm : IsMulCommutative X := ⟨⟨fun a b => by
-      have hb : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-      exact (Subgroup.mem_center_iff.mp hb a)⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative X hcomm
-
 theorem card_mulAut_alternatingGroup_ten :
     Nat.card (MulAut (alternatingGroup (Fin 10))) = 3628800 := by
   rw [← Nat.card_congr (MulEquiv.ofBijective _
@@ -85,7 +66,7 @@ theorem a10_facts148 (X : Type) [Group X] [Finite X]
     rw [Nat.card_eq_fintype_card, Fintype.card_fin]
     norm_num
   have hZ : Subgroup.center X = ⊥ :=
-    center_eq_bot_of_mulEquiv148 e (alternatingGroup.center_eq_bot h4)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot h4)
   refine ⟨hZ, fun σ hσ => ?_⟩
   have hXc : Nat.card X = 1814400 := by
     rw [Nat.card_congr e.toEquiv]
@@ -101,7 +82,7 @@ theorem kf148Inner :
   have hpow : ∀ σ : MulAut X, σ ^ 3 = 1 → ∃ k : ℕ, σ ^ 3 ^ k = 1 :=
     fun σ hσ => ⟨1, by rwa [pow_one]⟩
   rcases hX with ⟨⟨e⟩⟩ | hA7 | hM22 | hM12 | hA10
-  · refine ⟨center_eq_bot_of_mulEquiv148 e sporadicModels131.2.2.2, fun σ hσ => ?_⟩
+  · refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e sporadicModels131.2.2.2, fun σ hσ => ?_⟩
     exact KFacts.ks17J2AutThree_of_outer
       CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model.2.2.2.2.2
       X ⟨e⟩ σ hσ
@@ -131,7 +112,7 @@ theorem kf148CenterL3 :
   have hU2 : ∀ (p e : ℕ) [Fact p.Prime], p ^ e = 2 →
       Nonempty (X ≃* CFSG.Assembly.RankThreeEven.projSU 3 p e) → False := by
     intro p e hp h2 ⟨φ⟩
-    obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
     have := isSolvable_projSU_two
     have hsol : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
@@ -150,6 +131,6 @@ theorem kf148CenterL3 :
         exact φ.isSimpleGroup
       · have := Sec19.Step1914TriProof.isSimpleGroup_projSU_three_of_ne_two p f hf (by omega)
         exact φ.isSimpleGroup
-  exact center_eq_bot_of_isSimpleGroup148
+  exact center_eq_bot_of_isSimpleGroup_of_isPerfect
 
 end CFSG.RankThree.PartTwo.Sec14

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDPi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,8 +16,6 @@ section Abelian
 variable {A : Type*} [CommGroup A]
 
 @[expose] def Fv (a : Fin 5 → A) (w : Fin 5 → ZMod 2) : A := ∏ i, if w i = 0 then 1 else a i
-
-theorem zmod2_cases (p : ZMod 2) : p = 0 ∨ p = 1 := by revert p; decide
 
 theorem ite_add {x : A} (hx : x * x = 1) (p q : ZMod 2) :
     (if p + q = 0 then (1 : A) else x) = (if p = 0 then 1 else x) * (if q = 0 then 1 else x) := by
@@ -123,13 +122,6 @@ end Group
 section Main
 
 variable {G : Type} [Group G]
-
-theorem pact_add_self (w : Fin 5 → ZMod 2) : w + w = 0 := by
-  funext i
-  show w i + w i = 0
-  generalize w i = a
-  revert a
-  decide
 
 theorem exists_PiS {S U : Subgroup G} (hSU : S ≤ Subgroup.normalizer (U : Set G))
     (hUe : IsElemAbelian 2 U) (hcard : Nat.card U = 16)

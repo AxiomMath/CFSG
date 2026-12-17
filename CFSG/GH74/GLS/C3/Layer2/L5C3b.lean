@@ -17,6 +17,7 @@ public import CFSG.GH74.GLS.C3.Layer2.L5C3bInputs
 public meta import CFSG.GH74.GLS.C3.Layer2.L5C3bInputs
 public import Certificates.Certificate5051
 public import Certificates.Certificate5060
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
 
 public section
 
@@ -28,13 +29,6 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 section Words
 
 variable {M N : Type*} [Monoid M] [Monoid N]
-
-theorem getD_map_hom (f : M →* N) (gens : List M) (i : ℕ) :
-    (gens.map f).getD i 1 = f (gens.getD i 1) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases h : gens[i]? with
-  | none => simp
-  | some x => simp
 
 theorem wval_map (f : M →* N) (gens : List M) (w : List ℕ) :
     f (wval gens w) = wval (gens.map f) w := by
@@ -49,11 +43,8 @@ end Words
 
 theorem gensS0_eq : gensS0 = [tr1 1, tr1 2, tr1 4, tr1 8, gS1, gS2] := map_nrm _
 
-theorem noCHatChk_true : noCHatChk S0L1 = true :=
-  Certificates.certificate5060
-
 theorem tr1_mem_S0 (i : Fin 16) : tr1 i ∈ S0subP1 := by
-  have h := RhatL1_sub
+  have h := CertificateChecks.Batch5051.RhatL1_sub_28
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h (tr1 i) (by
     unfold RhatL1
@@ -63,7 +54,7 @@ theorem sh1_S0_no_cHat :
     ¬ ∃ γ : ↥S0subP1 ≃* ↥S0subP1, ∀ (s : ↥S0subP1) (i : Fin 16),
     (s : Perm (Fin 16)) = tr1 i → ((γ s : ↥S0subP1) : Perm (Fin 16)) = tr1 (cHat i) := by
   rintro ⟨γ, hγ⟩
-  have hchk := noCHatChk_true
+  have hchk := CertificateChecks.Batch5060.noCHatChk_true_0
   unfold noCHatChk at hchk
   simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq,
     beq_iff_eq, Bool.not_eq_true', map_nrm] at hchk

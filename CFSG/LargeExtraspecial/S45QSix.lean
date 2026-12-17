@@ -2,6 +2,12 @@ module
 
 public import CFSG.LargeExtraspecial.S45QSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.Data.Finite.Perm
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,51 +18,19 @@ namespace CFSG.LargeExtraspecial.S45Q
 
 open Equiv Equiv.Perm Subgroup
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_perm_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
-theorem isSimpleGroup_alternatingGroup_six : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
-
 theorem factorial_lt_of_le_five {j : ℕ} (hj : j ≤ 5) : j.factorial < 360 := by
   interval_cases j <;> decide
 
-theorem card_le_sixty_of_lt {K : Subgroup (Perm (Fin 6))} (hKA : K ≤ alternatingGroup (Fin 6))
-    (hne : K ≠ alternatingGroup (Fin 6)) : Nat.card K ≤ 60 := by
-  have := isSimpleGroup_alternatingGroup_six
-  set K' := K.subgroupOf (alternatingGroup (Fin 6))
-  have hK' : K' ≠ ⊤ := by
-    intro h
-    apply hne
-    refine le_antisymm hKA fun σ hσ => ?_
-    have : (⟨σ, hσ⟩ : alternatingGroup (Fin 6)) ∈ K' := h ▸ mem_top _
-    exact mem_subgroupOf.mp this
-  have hdvd := card_dvd_factorial_index hK'
-  rw [card_alternatingGroup_six] at hdvd
-  have h6 : 6 ≤ K'.index := by
-    by_contra h
-    have := Nat.le_of_dvd (Nat.factorial_pos _) hdvd
-    have := factorial_lt_of_le_five (j := K'.index) (by omega)
-    omega
-  have hmul := K'.card_mul_index
-  rw [card_alternatingGroup_six, Nat.card_congr (subgroupOfEquivOfLe hKA).toEquiv] at hmul
-  nlinarith
-
 theorem alternatingGroup_le_of_index_le_five {P : Subgroup (Perm (Fin 6))} (hP : P.index ≤ 5) :
     alternatingGroup (Fin 6) ≤ P := by
-  have := isSimpleGroup_alternatingGroup_six
+  have := isSimpleGroup_alt6
   set P' := P.subgroupOf (alternatingGroup (Fin 6))
   by_cases hP' : P' = ⊤
   · intro σ hσ
     have : (⟨σ, hσ⟩ : alternatingGroup (Fin 6)) ∈ P' := hP' ▸ mem_top _
     exact mem_subgroupOf.mp this
-  have hdvd := card_dvd_factorial_index hP'
-  rw [card_alternatingGroup_six] at hdvd
+  have hdvd := EvenSporadicStandard.Induction.Balance.card_dvd_factorial_index hP'
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
   have hle : P'.index ≤ P.index := by
     have := relIndex_le_of_le_right (H := P) (le_top : alternatingGroup (Fin 6) ≤ ⊤)
       (by rw [relIndex_top_right]; exact (index_ne_zero_of_finite))
@@ -75,19 +49,19 @@ theorem isCycle_and_unique_fixed_of_orderOf_eq_five {u : Perm (Fin 6)} (hu : ord
   have hcyc : u.IsCycle := by
     rw [← card_cycleType_eq_one, hn, Multiset.card_replicate]
   refine ⟨hcyc, ?_⟩
-  have hsupp : u.support.card = 5 := by
+  have hsupp : u.supportFinset.card = 5 := by
     rw [← sum_cycleType, hn, hu, Multiset.sum_replicate, smul_eq_mul]
-  have hc : u.supportᶜ.card = 1 := by
+  have hc : u.supportFinsetᶜ.card = 1 := by
     rw [Finset.card_compl, hsupp, Fintype.card_fin]
   obtain ⟨x, hx⟩ := Finset.card_eq_one.mp hc
   refine ⟨x, ?_, fun y hy => ?_⟩
-  · have hxc : x ∈ u.supportᶜ := by
+  · have hxc : x ∈ u.supportFinsetᶜ := by
       rw [hx]
       exact Finset.mem_singleton_self x
-    rwa [Finset.mem_compl, mem_support, not_not] at hxc
-  · rw [← mem_support]
+    rwa [Finset.mem_compl, mem_supportFinset_iff, not_not] at hxc
+  · rw [← mem_supportFinset_iff]
     by_contra h
-    have hyc : y ∈ u.supportᶜ := Finset.mem_compl.mpr h
+    have hyc : y ∈ u.supportFinsetᶜ := Finset.mem_compl.mpr h
     rw [hx, Finset.mem_singleton] at hyc
     exact hy hyc
 
@@ -108,9 +82,9 @@ theorem exists_apply_eq_self_of_involution {σ : Perm (Fin 6)}
   subst hn1
   by_contra h
   push Not at h
-  have huniv : σ.support = Finset.univ := by
+  have huniv : σ.supportFinset = Finset.univ := by
     ext z
-    simp only [mem_support, Finset.mem_univ, iff_true]
+    simp only [mem_supportFinset_iff, Finset.mem_univ, iff_true]
     exact h z
   have h4 := sum_cycleType σ
   rw [huniv, hn, hσ, Multiset.sum_replicate, smul_eq_mul, Finset.card_univ,
@@ -156,7 +130,7 @@ theorem simple_of_fixed {K : Subgroup (Perm (Fin 6))} (hKA : K ≤ alternatingGr
     exact Nat.card_congr (subgroupOfEquivOfLe hK'A).toEquiv
   have hK''top : K'' = ⊤ := by
     by_contra hne
-    have hdvd := card_dvd_factorial_index hne
+    have hdvd := EvenSporadicStandard.Induction.Balance.card_dvd_factorial_index hne
     have hmul := K''.card_mul_index
     rw [hA5card] at hdvd hmul
     rw [hK''card] at hmul
@@ -230,7 +204,7 @@ theorem simple_of_le_alternatingGroup {K : Subgroup (Perm (Fin 6))}
     IsSimpleGroup K ∧ (Nat.card K = 60 ∨ Nat.card K = 360) := by
   by_cases hK : K = alternatingGroup (Fin 6)
   · subst hK
-    exact ⟨isSimpleGroup_alternatingGroup_six, Or.inr card_alternatingGroup_six⟩
+    exact ⟨isSimpleGroup_alt6, Or.inr ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six⟩
   have hle := card_le_sixty_of_lt hKA hK
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := K) 5 (dvd_trans (by norm_num) h15)
@@ -280,15 +254,15 @@ theorem simple_of_two_mul_card_eq {K P : Subgroup (Perm (Fin 6))} (hKP : K ≤ P
         rw [hK360] at hK
         omega
       rw [eq_alternatingGroup_of_index_eq_two hKi]
-      exact isSimpleGroup_alternatingGroup_six
+      exact isSimpleGroup_alt6
     · exfalso
       rw [h2] at hPi
       have hPA : alternatingGroup (Fin 6) = P :=
-        eq_of_le_of_card_ge hA (by rw [card_alternatingGroup_six]; omega)
+        eq_of_le_of_card_ge hA (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; omega)
       have hKA : K ≤ alternatingGroup (Fin 6) := hPA ▸ hKP
       have hne : K ≠ alternatingGroup (Fin 6) := by
         intro h
-        rw [h, card_alternatingGroup_six] at hcard
+        rw [h, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcard
         omega
       have := card_le_sixty_of_lt hKA hne
       omega

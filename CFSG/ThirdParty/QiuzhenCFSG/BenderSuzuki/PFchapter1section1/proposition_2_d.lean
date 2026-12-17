@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_1_a
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_1_d
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_2_c
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.Basic
 
 namespace CFSG
 end CFSG
@@ -18,7 +19,7 @@ open PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 2(d)
 -/
 
-private theorem exists_involution_mem_Q_for_prop2d
+public theorem exists_involution_mem_Q_for_prop2d
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t : G)
     (hA1 : HypothesisA1 G Ω H D Q t) :
@@ -34,11 +35,6 @@ private theorem exists_involution_mem_Q_for_prop2d
   have hs_pow_ne :=
     (orderOf_eq_prime_iff (x := s) (p := 2)).mp hs_order
   exact ⟨s, sQ.property, ⟨hs_pow_ne.2, hs_pow_ne.1⟩⟩
-
-private theorem rightConjugate_rightConjugate
-    {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    rightConjugate (rightConjugate H a) b = rightConjugate H (a * b) := by
-  simp [rightConjugate, Subgroup.conjBy_conjBy, mul_inv_rev]
 
 public theorem rightConjugate_eq_self_of_mem
     {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H) :
@@ -64,36 +60,6 @@ private theorem rightConjugateElem_mem_rightConjugate
   rw [rightConjugate, rightConjugateElem, Subgroup.conjBy, Subgroup.mem_map]
   exact ⟨x, hx, by simp⟩
 
-private theorem mem_normalizer_of_conjBy_eq
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hxconj : g * x * g⁻¹ ∈ H.conjBy g := by
-      rw [Subgroup.conjBy, Subgroup.mem_map]
-      exact ⟨x, hx, by simp⟩
-    simpa [h] using hxconj
-  · intro hx
-    have h_inv : H.conjBy g⁻¹ = H := by
-      simpa [h] using (Subgroup.conjBy_inv H g)
-    have hxpre : x ∈ H.conjBy g⁻¹ := by
-      rw [Subgroup.conjBy, Subgroup.mem_map]
-      refine ⟨g * x * g⁻¹, hx, ?_⟩
-      simp [mul_assoc]
-    simpa [h_inv] using hxpre
-
-private theorem mem_normalizer_of_rightConjugate_eq_self
-    {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : rightConjugate H g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  apply mem_normalizer_of_conjBy_eq
-  have h' : H.conjBy g⁻¹ = H := by
-    simpa [rightConjugate] using h
-  simpa [h'] using (Subgroup.conjBy_inv' H g)
-
 private theorem not_mem_H_of_rightConjugate_eq_t
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t : G)
@@ -106,7 +72,7 @@ private theorem not_mem_H_of_rightConjugate_eq_t
       rightConjugate H t = rightConjugate H u := hu_eq.symm
       _ = H := rightConjugate_eq_self_of_mem huH
   have ht_norm : t ∈ Subgroup.normalizer (H : Set G) :=
-    mem_normalizer_of_rightConjugate_eq_self hHt
+    ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer.invariant_subgroup_mem_normalizer hHt
   have hnormH := (proposition_1_d H D Q t hA1).2
   have htH : t ∈ H := by
     simpa [hnormH] using ht_norm

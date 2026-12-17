@@ -2,7 +2,6 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.ChainsBase
-public import CFSG.Sporadic.Co2Schreier.OrbitZCheck
 public import CFSG.Sporadic.Co2Schreier.OrbitTCheck
 public import CFSG.Sporadic.Schreier.Co3Centralizers
 public import CFSG.Certificates.NativeSetOrbit
@@ -17,6 +16,7 @@ public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
 public import CFSG.Certificates.Kernel.Spor.ONKSound
+public import Certificates.Certificate2055
 
 @[expose] public noncomputable section
 
@@ -32,13 +32,6 @@ open scoped Pointwise
 def zP : co2P := ⟨locZ, locZ_mem⟩
 
 def tP : co2P := ⟨locT, locT_mem⟩
-
-theorem centralizer_mk_eq {G : Type*} [Group G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    Subgroup.centralizer {(⟨x, hx⟩ : H)} = (Subgroup.centralizer {x}).subgroupOf H := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
-  rfl
 
 theorem index_subgroupOf_P
     {H : Subgroup (Equiv.Perm (Fin 2300))} (hH : H ≤ co2P) {m k : ℕ}

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.SteinbergBQPerfectCentralizer
 public import Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
@@ -30,20 +32,6 @@ theorem mem_ePos_of_comm {g z : V →ₗ[F] V} (hc : ∀ v, g (z v) = z (g v)) {
     (hv : v ∈ ePos z) : g v ∈ ePos z := by
   rw [mem_ePos] at hv ⊢
   rw [← hc, hv]
-
-theorem neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : F) ≠ 1 := by
-  intro h
-  apply h2
-  calc (2 : F) = 1 + 1 := by norm_num
-    _ = -1 + 1 := by rw [h]
-    _ = 0 := by ring
-
-theorem eq_zero_of_eq_neg (h2 : (2 : F) ≠ 0) {v : V} (h : v = -v) : v = 0 := by
-  have h' : (2 : F) • v = 0 := by
-    rw [two_smul]
-    calc v + v = v + -v := by rw [← h]
-      _ = 0 := add_neg_cancel v
-  exact (smul_eq_zero.1 h').resolve_left h2
 
 section Involution
 
@@ -103,7 +91,7 @@ theorem finrank_eNeg (hV : finrank F V = 3) (h2 : (2 : F) ≠ 0) (hzz : ∀ v, z
   have hadd := finrank_eNeg_add hzz h2
   have hd := det_eq_neg_one_pow hzz
   rw [hdet] at hd
-  have hneg := neg_one_ne_one h2
+  have hneg := k328dr_neg_one_ne_one' h2
   obtain ⟨d, hdd⟩ : ∃ d, finrank F (eNeg z) = d := ⟨_, rfl⟩
   rw [hdd] at hd hadd ⊢
   have hle : d ≤ 3 := by omega

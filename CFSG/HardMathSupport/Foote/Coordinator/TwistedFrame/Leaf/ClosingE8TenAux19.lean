@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TwelveTwoAux2
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux11
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Coords
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -22,16 +25,11 @@ section Char2
 variable {K : Type} [Field K] [Finite K] (D : LangLevi TwClass.e8Ten.tag K TwClass.e8Ten.w)
 
 theorem charP_L (hK : Nat.card K = 2) : CharP D.L 2 := by
-  have : CharP K 2 := E8Two.charP_two_of_card_two hK
+  have : CharP K 2 := charP_two_of_card_two hK
   exact charP_of_injective_algebraMap (algebraMap K D.L).injective 2
 
 theorem Fr_sq (hK : Nat.card K = 2) (c : D.L) : D.Fr c = c ^ 2 := by
   rw [D.hFr, hK]
-
-theorem sign_eq_one {R : Type} [Field R] [CharP R 2] {ε : R} (h : ε = 1 ∨ ε = -1) : ε = 1 := by
-  rcases h with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
 
 theorem mem_Qθ_of_bc (hK : Nat.card K = 2) {z : ModGL Tag.E8 K} (hz : z ∈ adjointGroup Tag.E8 K)
     (hQ : baseChangeGL (algebraMap K D.L) z ∈ Qθ Tag.E8 D.L) : z ∈ Qθ Tag.E8 K := by
@@ -50,7 +48,7 @@ theorem mem_Qθ_of_bc (hK : Nat.card K = 2) {z : ModGL Tag.E8 K} (hz : z ∈ adj
     rcases mul_eq_zero.1 h3 with h | h
     · exact Or.inl h
     · exact Or.inr (sub_eq_zero.1 h)
-  exact E8TwoD.mem_Qθ_of_baseChange_mem σ hσ (E8Two.eq_zero_or_one_of_card_two hK) hz hQ
+  exact E8TwoD.mem_Qθ_of_baseChange_mem σ hσ (eq_zero_or_one_of_card_two hK) hz hQ
 
 end Char2
 

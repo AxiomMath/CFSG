@@ -5,6 +5,7 @@ public import CFSG.Sporadic.ONOddCore.LocalComp
 public import CFSG.Sporadic.ON
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -63,7 +64,7 @@ theorem IsRankOneFixedRoot.sq_eq_one_of_mem_centralizer (h : IsRankOneFixedRoot 
     (htS : t ∈ S) (ht : orderOf t = 2) {x : D} (hxS : x ∈ S)
     (hxt : x ∈ centralizer ({t} : Set D)) : x ^ 2 = 1 := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := h.exists_field
-  have : CharP K 2 := charP_two_of_card (by have := h.1; omega) hK
+  have : CharP K 2 := charP_two_of_card_line (by have := h.1; omega) hK
   set ψ := (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).symm
   set e : S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K := φ.trans ψ
   have ht' : orderOf (e ⟨t, htS⟩) = 2 := by
@@ -251,7 +252,7 @@ theorem exists_fixed_three_five_of_graph (A : GL (Fin 3) F4)
       (conjAut 3 F4 A * dualAut 3 F4) z = z ∧ orderOf z = 5 := by
   obtain ⟨-, ⟨H, C, -, hHC, hC⟩, -⟩ :=
     UnitaryHigher.even_linear_pure_graph_involution_normal_forms (K := F4) (f := 2)
-      (by norm_num) CFSG.Sporadic.ONOddCore.card_F4 (le_refl 3) A hA
+      (by norm_num) CFSG.ComponentClassification.PSL3Four.natCard_F4' (le_refl 3) A hA
   have hC1 : C = 1 := by
     rcases hC with ⟨h, -⟩ | ⟨r, hr, -⟩
     · exact Units.ext h
@@ -267,18 +268,12 @@ theorem exists_fixed_three_five_of_graph (A : GL (Fin 3) F4)
   · rw [MulEquiv.orderOf_eq]
     exact orderOf_proj_of_entry (by norm_num) h5 (by decide)
 
-theorem frob_ne_one : frob ≠ 1 := by
-  intro h
-  have := DFunLike.congr_fun h ⟨2⟩
-  revert this
-  decide
-
 theorem exists_fixed_three_seven_of_field (A : GL (Fin 3) F4)
     (hA : (conjAut 3 F4 A * fieldAut 3 F4 frob) ^ 2 = 1) :
     ∃ y z : projectiveSL 3 F4, (conjAut 3 F4 A * fieldAut 3 F4 frob) y = y ∧ orderOf y = 3 ∧
       (conjAut 3 F4 A * fieldAut 3 F4 frob) z = z ∧ orderOf z = 7 := by
   obtain ⟨-, -, H, hH⟩ := linear_field_involution_descent (K := F4) Nat.prime_two (f := 2)
-    (by norm_num) CFSG.Sporadic.ONOddCore.card_F4 (le_refl 3) A frob frob_ne_one hA
+    (by norm_num) CFSG.ComponentClassification.PSL3Four.natCard_F4' (le_refl 3) A frob ComponentClassification.HarrisLit.Hin.SporX.frob_ne_one hA
   have h3 : sl3PermThree ^ 3 = 1 := Subtype.ext (by decide)
   have h7 : sl3CompSeven ^ 7 = 1 := Subtype.ext (by decide)
   refine ⟨conjAut 3 F4 H (proj 3 F4 sl3PermThree), conjAut 3 F4 H (proj 3 F4 sl3CompSeven),
@@ -357,7 +352,7 @@ theorem on_outer_fixed_no_normal_even_SL2
   have hγ2 : orderOf γ = 2 := (orderOf_congr Θ α).trans hα
   have hγout : γ ∉ (MulAut.conj : Pv →* MulAut Pv).range :=
     fun hb => hout ((congr_mem_inner_iff Θ α).1 hb)
-  have hγγ : γ * γ = 1 := mul_self_eq_one_of_orderOf_eq_two hγ2
+  have hγγ : γ * γ = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hγ2
   have hz : γ zP = zP := by
     rw [← hΘt]
     change Θ (α (Θ.symm (Θ s))) = Θ s
@@ -372,7 +367,7 @@ theorem on_outer_fixed_no_normal_even_SL2
       e1.symm h1
   obtain ⟨-, hLm, -, A, hA⟩ := ctuc_on_outer_local_quotient_is_graph_or_field.2.2 γ hγout hz
   have hcard : Nat.card D = 460815505920 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq
   have hS : 2 ^ n * ((2 ^ n) ^ 2 - 1) ∣ 460815505920 := by
     rw [← hcard]
     exact h.sl2Order_dvd_card

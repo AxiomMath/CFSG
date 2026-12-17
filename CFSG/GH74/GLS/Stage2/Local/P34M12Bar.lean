@@ -5,6 +5,9 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,19 +36,9 @@ structure BarFacts (W : Subgroup Y) (ζ a : Y) : Prop where
 
 variable {W : Subgroup Y} {ζ a : Y}
 
-theorem mem_zpowers_inv {c : Y} (hζ : ζ * ζ = 1) (hc : c ∈ zpowers ζ) : c = 1 ∨ c = ζ := by
-  obtain ⟨n, hn⟩ := hc
-  beta_reduce at hn
-  have h2 : ζ ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hζ
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [← hn, zpow_mul, h2, one_zpow]
-  · right
-    rw [← hn, zpow_add, zpow_one, zpow_mul, h2, one_zpow, one_mul]
-
 theorem BarFacts.mem_zpowers_iff (h : BarFacts W ζ a) {c : Y} : c ∈ zpowers ζ ↔ c = 1 ∨ c = ζ := by
   constructor
-  · exact mem_zpowers_inv h.ζ_sq
+  · exact mem_zpowers_involution h.ζ_sq
   · rintro (rfl | rfl)
     · exact one_mem _
     · exact mem_zpowers _
@@ -111,7 +104,7 @@ theorem BarFacts.dichotomy [Finite Y] (h : BarFacts W ζ a) {M : Subgroup Y} (hM
       rcases h.mem_zpowers_iff.1 (hsub hm) with h1 | h1
       · rw [h1]; exact one_mem _
       · exact absurd (h1 ▸ hm) hζ
-    · obtain ⟨m, hm, hmZ⟩ := IsConcreteLE.not_le_iff_exists.1 hsub
+    · obtain ⟨m, hm, hmZ⟩ := not_le_iff_exists_mem_notMem.1 hsub
       obtain ⟨w, hw, hwm⟩ := h.ext m (hMW hm) hmZ
       have : ⁅w, m⁆ ∈ M := by
         simp only [commutatorElement_def]
@@ -155,10 +148,10 @@ theorem BarFacts.dichotomy [Finite Y] (h : BarFacts W ζ a) {M : Subgroup Y} (hM
     rw [pow_one, ← map_pow, hτ, map_one]
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : Fintype ↥M := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) hσ
-  have hfix : σ.supportᶜ = {1, ⟨ζ, hζM⟩} := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) hσ
+  have hfix : σ.supportFinsetᶜ = {1, ⟨ζ, hζM⟩} := by
     ext m
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_insert,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_insert,
       Finset.mem_singleton]
     have hσm : ∀ m : ↥M, ((σ m : ↥M) : Y) = a * m * a⁻¹ := fun m => rfl
     constructor
@@ -175,7 +168,7 @@ theorem BarFacts.dichotomy [Finite Y] (h : BarFacts W ζ a) {M : Subgroup Y} (hM
       · apply Subtype.ext; rw [hσm]
         show a * ζ * a⁻¹ = ζ
         exact h.ζ_conj a
-  have hcard2 : σ.supportᶜ.card = 2 := by
+  have hcard2 : σ.supportFinsetᶜ.card = 2 := by
     rw [hfix, Finset.card_pair]
     intro hc
     have := congrArg Subtype.val hc
@@ -434,16 +427,6 @@ section Involution
 
 variable {X : Type*} [Group X]
 
-theorem exp2_comm {E : Subgroup X} (hE2 : ∀ e ∈ E, e * e = 1) :
-    ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
-  intro x hx y hy
-  have hxy := hE2 _ (E.mul_mem hx hy)
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hE2 x hx)
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hE2 y hy)
-  have hxyi : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  calc x * y = (x * y)⁻¹ := hxyi.symm
-    _ = y * x := by rw [mul_inv_rev, hxi, hyi]
-
 theorem eq_of_card_le_two' {D : Subgroup X} [Finite D] (h : Nat.card ↥D ≤ 2) {a b : X}
     (ha : a ∈ D) (hb : b ∈ D) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
   by_contra hab
@@ -458,7 +441,7 @@ theorem comm_unique {E : Subgroup X} [Finite E] (hE2 : ∀ e ∈ E, e * e = 1) (
     {t : X} (ht : t * t = 1) (htE : ∀ e ∈ E, t * e * t⁻¹ ∈ E) {e e' : X} (he : e ∈ E) (he' : e' ∈ E)
     (h1 : ⁅e, t⁆ ≠ 1) (h1' : ⁅e', t⁆ ≠ 1) : ⁅e', t⁆ = ⁅e, t⁆ := by
   classical
-  have hcomm := exp2_comm hE2
+  have hcomm := comm_of_sq_one hE2
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hcm : ∀ x ∈ E, ⁅x, t⁆ ∈ E := by
     intro x hx
@@ -526,7 +509,7 @@ theorem exists_fixed {A : Subgroup X} (hAn : A.Normal) (hA2 : ∀ e ∈ A, e * e
     ∃ b ∈ A, b * zb = zb * b ∧ b ≠ 1 := by
   by_cases hc : zb * a₀ = a₀ * zb
   · exact ⟨a₀, ha₀, hc.symm, ha₀1⟩
-  · have hAc := exp2_comm hA2
+  · have hAc := comm_of_sq_one hA2
     have ha₀i : a₀⁻¹ = a₀ := inv_eq_of_mul_eq_one_right (hA2 a₀ ha₀)
     obtain ⟨c, hcdef⟩ : ∃ c, c = zb * a₀ * zb⁻¹ := ⟨_, rfl⟩
     have hcA : c ∈ A := hcdef ▸ hAn.conj_mem a₀ ha₀ zb
@@ -699,14 +682,6 @@ section Trick
 variable {X Y : Type*} [Group X] [Group Y] {W : Subgroup Y} {ζ a : Y} {Cb : Subgroup X}
   {pi : X → Y} {zb : X}
 
-theorem zpowers_involution_iff (hz : zb * zb = 1) (x : X) :
-    x ∈ zpowers zb ↔ x = 1 ∨ x = zb := by
-  constructor
-  · exact mem_zpowers_inv hz
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
 theorem Setup.trans_E [Finite X] [Finite Y] (hS : Setup W ζ a Cb pi zb)
     (hnc : ∃ g : X, g * zb ≠ zb * g) {E : Subgroup X} (hEn : E.Normal) (hE2 : ∀ e ∈ E, e * e = 1)
     (hEC : E ≤ Cb) (hzE : zb ∈ E) (hE8 : Nat.card ↥E = 8) {e : X} (he : e ∈ E)
@@ -719,7 +694,7 @@ theorem Setup.trans_E [Finite X] [Finite Y] (hS : Setup W ζ a Cb pi zb)
   have hζM : ζ ∈ hS.img E hEC := (hS.mem_img hEC).2 ⟨zb, hzE, hS.pi_zb⟩
   have hpiE_inj := hS.eq_of_pi_eq hEC hE2
   have hzb_ne := hS.zb_ne
-  have hzbZ := zpowers_involution_iff hS.zb_sq
+  have hzbZ := CFSG.mem_zpowers_two hS.zb_sq
   have hout : ∀ x ∈ E, x ∉ zpowers zb → pi x ∉ zpowers ζ := by
     intro x hx hxZ hpx
     apply hxZ
@@ -763,7 +738,7 @@ theorem Setup.h_trick [Finite X] [Finite Y] (hS : Setup W ζ a Cb pi zb)
   have hM2 := hS.img_exp2 hEC hE2
   have hM8 : Nat.card ↥(hS.img E hEC) = 8 := by rw [hS.card_img hEC hE2, hE8]
   have hzb_ne := hS.zb_ne
-  have hzbZ := zpowers_involution_iff hS.zb_sq
+  have hzbZ := CFSG.mem_zpowers_two hS.zb_sq
   have hy2 : pi t * pi t = 1 := by rw [← hS.mul t htC t htC, ht2, hS.one]
   obtain ⟨m, hmM, hm⟩ := hY.outside hMn hM2 hM8 hy2 htW
   obtain ⟨e₁, he₁, rfl⟩ := (hS.mem_img hEC).1 hmM
@@ -790,7 +765,7 @@ theorem Setup.h_trick [Finite X] [Finite Y] (hS : Setup W ζ a Cb pi zb)
     rw [hudef]
     calc h * t * h⁻¹ * (h * t * h⁻¹) = h * (t * t) * h⁻¹ := by group
       _ = 1 := by rw [ht2]; group
-  have hE_comm := exp2_comm hE2
+  have hE_comm := comm_of_sq_one hE2
   have huE : ∀ e ∈ E, u * e * u⁻¹ ∈ E := by
     intro e he
     rw [hudef]
@@ -860,7 +835,7 @@ theorem Setup.final_contra [Finite X] [Finite Y] (hS : Setup W ζ a Cb pi zb)
     (hcount : {u : X | u ∈ Sb ∧ u * u = 1 ∧ u ≠ 1 ∧ pi u ∈ W ∧ Cls u}.ncard ≤ 7) : False := by
   classical
   have hEn' : ∀ c ∈ Cb, ∀ e ∈ E, c * e * c⁻¹ ∈ E := fun c _ e he => hEn.conj_mem e he c
-  have hzbZ := zpowers_involution_iff hS.zb_sq
+  have hzbZ := CFSG.mem_zpowers_two hS.zb_sq
   obtain ⟨u, huC, hu2, huW, huE, g, hgt⟩ := hS.h_trick hnc hEn hE2 hEC hzE hE8 ht2 htC htW
   obtain ⟨c, hcC, hcu⟩ := hSconj u huC hu2
   obtain ⟨Ω, hΩ⟩ : ∃ Ω : Set X, Ω = {u : X | u ∈ Sb ∧ u * u = 1 ∧ u ≠ 1 ∧ pi u ∈ W ∧ Cls u} :=
@@ -915,7 +890,7 @@ theorem mem_center_of_normal_zpowers {zb : X} (hz2 : zb * zb = 1) (hzb1 : zb ≠
   rw [Subgroup.mem_center_iff]
   intro g
   have hg : g * zb * g⁻¹ ∈ zpowers zb := hn.conj_mem zb (mem_zpowers zb) g
-  rcases (zpowers_involution_iff hz2 _).1 hg with h | h
+  rcases (CFSG.mem_zpowers_two hz2 _).1 hg with h | h
   · exfalso
     apply hzb1
     have h2 : zb = g⁻¹ * (g * zb * g⁻¹) * g := by group

@@ -24,7 +24,7 @@ theorem sign_of_fpf_invol {σ : Perm (Fin 22)} (h2 : ∀ x, σ (σ x) = x) (hf :
     simp [pow_two, h2]
   have hord : orderOf σ = 2 := orderOf_eq_prime hsq hne
   obtain ⟨n, hn⟩ := cycleType_prime_order (hord ▸ Nat.prime_two)
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext x
     simp [hf x]
   have hsum := sum_cycleType σ

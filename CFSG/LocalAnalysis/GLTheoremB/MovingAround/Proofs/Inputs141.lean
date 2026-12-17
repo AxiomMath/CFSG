@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1245c
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs183eqv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,34 +27,6 @@ open scoped commutatorElement
       InducesInner 3 J k
 
 section Elementary
-
-theorem isPGroup_center_of_core_bot {X : Type} [Group X] [Finite X] (h : GLAPPrimeCore 3 X = ⊥) :
-    IsPGroup 3 ↥(Subgroup.center X) := by
-  rintro ⟨z, hz⟩
-  have hn : orderOf z ≠ 0 := (orderOf_pos z).ne'
-  obtain ⟨a, m, hm3, hzm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn 3 (by norm_num)
-  set w := z ^ (3 ^ a) with hw
-  have hwo : orderOf w = m := by
-    rw [hw, orderOf_pow_of_dvd (pow_ne_zero _ (by norm_num)) (hzm ▸ Dvd.intro m rfl), hzm,
-      Nat.mul_div_cancel_left _ (pow_pos (by norm_num) _)]
-  have hwc : w ∈ Subgroup.center X := Subgroup.pow_mem _ hz _
-  have hnorm : (Subgroup.zpowers w).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have hc := Subgroup.mem_center_iff.1 (Subgroup.zpow_mem _ hwc j) g
-    have e : g * w ^ j * g⁻¹ = w ^ j := by rw [hc]; group
-    rw [e]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers w) j
-  have hcop : Nat.Coprime 3 (Nat.card (Subgroup.zpowers w)) := by
-    rw [Nat.card_zpowers, hwo]
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hm3
-  have hle : Subgroup.zpowers w ≤ CFSG.pPrimeCore 3 X := le_sSup ⟨hnorm, hcop⟩
-  have hle' : Subgroup.zpowers w ≤ ⊥ := by
-    have h' : CFSG.pPrimeCore 3 X = ⊥ := h
-    rw [← h']
-    exact hle
-  rw [le_bot_iff, Subgroup.zpowers_eq_bot] at hle'
-  exact ⟨a, Subtype.ext (by simpa [hw] using hle')⟩
 
 theorem glaPPrimeCore_eq_bot_of_center {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y}
     (hKq : CFSG.Open.IsQuasisimple ↥K) (hZ : IsPGroup 3 ↥(Subgroup.center ↥K))
@@ -88,8 +63,8 @@ theorem le_of_perfect_of_le_sup {G : Type} [Group G] {A Z P : Subgroup G} (hP : 
   have hcomm : ⁅A ⊔ Z, A ⊔ Z⁆ ≤ A := by
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
-    obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := Input183.mem_sup_of_commute hAZ hg₁
-    obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := Input183.mem_sup_of_commute hAZ hg₂
+    obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := RankThreeTheoremC.u3l42_decomp hAZ hg₁
+    obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := RankThreeTheoremC.u3l42_decomp hAZ hg₂
     have e1 : a₁ * z₁ * (a₂ * z₂) = a₁ * a₂ * (z₁ * z₂) := by
       calc a₁ * z₁ * (a₂ * z₂) = a₁ * (z₁ * a₂) * z₂ := by group
         _ = a₁ * (a₂ * z₁) * z₂ := by rw [hAZ a₂ ha₂ z₁ hz₁]
@@ -220,7 +195,7 @@ theorem sSup_le_normalizer_of_comm {𝒞 : Set (Subgroup G)}
   · subst h
     exact Subgroup.le_normalizer
   · intro y hy
-    exact Input183.normalizer_of_commute fun x hx => hcomm X' hX' X hX h y hy x hx
+    exact normalizer_of_commute fun x hx => hcomm X' hX' X hX h y hy x hx
 
 omit [Finite G] in
 theorem isComponentOf_sSup_of_comm {𝒞 : Set (Subgroup G)} (hq : ∀ X ∈ 𝒞, CFSG.Open.IsQuasisimple ↥X)
@@ -229,30 +204,6 @@ theorem isComponentOf_sSup_of_comm {𝒞 : Set (Subgroup G)} (hq : ∀ X ∈ �
   have hle : X ≤ sSup 𝒞 := le_sSup hX
   exact ⟨hle, IsSubnormal.step hle ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).2
     (sSup_le_normalizer_of_comm hcomm hX)) (IsSubnormal.refl _), hq X hX⟩
-
-omit [Finite G] in
-theorem mem_normalizer_sSup {𝒞 : Set (Subgroup G)} {b : G} (hb : ∀ X ∈ 𝒞, GLBConj b X ∈ 𝒞)
-    (hb' : ∀ X ∈ 𝒞, GLBConj b⁻¹ X ∈ 𝒞) :
-    b ∈ Subgroup.normalizer ((sSup 𝒞 : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq]
-  refine le_antisymm ?_ ?_
-  · unfold GLBConj
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun X hX => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (hb X hX)
-  · refine sSup_le fun X hX => ?_
-    have e : GLBConj b (GLBConj b⁻¹ X) = X := by
-      rw [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one]
-    rw [← e]
-    exact gLBConj_mono b (le_sSup (hb' X hX))
-
-omit [Finite G] in
-theorem commutator_eq_self_of_isQuasisimple {H : Subgroup G} (h : CFSG.Open.IsQuasisimple ↥H) :
-    ⁅H, H⁆ = H := by
-  have h1 : (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← h1, h.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 omit [Finite G] in
 theorem mem_centBar_of_mem_centralizer {J : Subgroup G} {c : G}
@@ -264,18 +215,6 @@ theorem mem_centBar_of_mem_centralizer {J : Subgroup G} {c : G}
     group
   rw [e]
   exact Subgroup.one_mem _
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_normalizer {L : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hc : c ∈ Subgroup.centralizer (L : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
-  have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ L :=
-    (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer _).inv_mem hg) y).1 hy
-  have h1 := Subgroup.mem_centralizer_iff.1 hc _ hy'
-  calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g⁻¹⁻¹) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * y := by group
 
 end Family
 
@@ -321,7 +260,7 @@ theorem isQuasisimple_diagSub_range {X : Subgroup G} (hXq : CFSG.Open.IsQuasisim
     (hc : ∀ j k, j < 3 → k < 3 → j ≠ k → ∀ x ∈ Input183.orbA s X j, ∀ y ∈ Input183.orbA s X k,
       x * y = y * x) :
     CFSG.Open.IsQuasisimple ↥(Inputs183eqv.diagSub s 3 X hc).range :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     (QuotientGroup.quotientKerEquivRange _)
     (CFSG.ComponentClassification.Quasisimple.central_quotient hXq _ (diagSub_ker_le_center hc))
 
@@ -330,8 +269,8 @@ theorem isKGroup_diagSub_range {X : Subgroup G} (hXK : CFSG.Open.IsKGroup ↥X) 
     (hc : ∀ j k, j < 3 → k < 3 → j ≠ k → ∀ x ∈ Input183.orbA s X j, ∀ y ∈ Input183.orbA s X k,
       x * y = y * x) :
     CFSG.Open.IsKGroup ↥(Inputs183eqv.diagSub s 3 X hc).range :=
-  CFSG.KCore.KGroupNonab.of_mulEquiv isoInvariant_isCatalogGroup
-    (CFSG.KCore.KGroupNonab.quotient isoInvariant_isCatalogGroup hXK _)
+  CFSG.KCore.KGroupNonab.of_mulEquiv GLTheoremA.H248.isoInvariant_isCatalogGroup
+    (CFSG.KCore.KGroupNonab.quotient GLTheoremA.H248.isoInvariant_isCatalogGroup hXK _)
     (QuotientGroup.quotientKerEquivRange _).symm
 
 omit [Finite G] in
@@ -529,7 +468,7 @@ theorem inducesInner_of_le_centralizer {K B J : Subgroup G} {k : G} (hKq : CFSG.
     Subgroup.mem_centralizer_iff.2 fun b hb => (Subgroup.mem_centralizer_iff.1 (hBK hb) x hx).symm
   rw [inf_eq_left.2 hKB] at hJ
   have hJK : J = K := by
-    rcases CFSG.HardMathSupport.Solomon.Coordinator.i183v_eq_or_le_center hJ.2.1 hKq with h | h
+    rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center hJ.2.1 hKq with h | h
     · exact h
     · exfalso
       have hab : ⁅J, J⁆ ≤ ⊥ := by
@@ -610,7 +549,7 @@ theorem config_step {𝒞 : Set (Subgroup G)} {B J : Subgroup G} {k : G} (hC : I
     exact isQuasisimple_diagSub_range (hC.quasisimple X hX) hc
   have hDL : ∀ X ∈ 𝒞, D X ≤ L := fun X hX => (hDM X hX).trans inf_le_left
   have hDeq' : ∀ X ∈ 𝒞, ∀ X' ∈ 𝒞, Input183.OJ s X = Input183.OJ s X' → D X' ≤ D X :=
-    fun X hX X' hX' h => le_of_perfect_of_le_sup (commutator_eq_self_of_isQuasisimple (hDq X' hX'))
+    fun X hX X' hX' h => le_of_perfect_of_le_sup (QuasithinUnique.L246C127.MAbs.comm_eq_self (hDq X' hX'))
       (hDeq X hX X' hX' h) (fun a ha z hz => hZLc a (hDL X hX ha) z hz) hZLZL
   have hconj : ∀ X ∈ 𝒞, ∀ b ∈ B, GLBConj b (D X) = D (GLBConj b X) := by
     intro X hX b hb
@@ -643,7 +582,7 @@ theorem config_step {𝒞 : Set (Subgroup G)} {B J : Subgroup G} {k : G} (hC : I
       exact ⟨b, hb, by rw [hconj X hX b hb, hbX]⟩
   have hlt : L ⊓ Subgroup.centralizer ({s} : Set G) < L := by
     refine lt_of_le_of_ne inf_le_left fun heq => hsX₀ ?_
-    refine Input183.normalizer_of_commute fun x hx => ?_
+    refine normalizer_of_commute fun x hx => ?_
     have hxL : x ∈ L := (le_sSup hX₀ : X₀ ≤ L) hx
     rw [← heq] at hxL
     exact (Subgroup.mem_centralizer_singleton_iff.1 hxL.2).symm
@@ -700,7 +639,7 @@ theorem isComponentOf_of_glaPComponent_of_core_bot {G : Type} [Group G] {p : ℕ
   have hq := hL.2.2.1.2.2
   have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcore]
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     ((Subgroup.equivMapOfInjective (L.subgroupOf X) _ hinj).symm.trans
       (Subgroup.subgroupOfEquivOfLe hL.1)) hq
 
@@ -719,7 +658,7 @@ theorem exists_config (hSch : CFSG.ComponentClassification.CatalogueRelativeB.Ca
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp3 : (3 : ℕ).Prime := Nat.prime_three
   have hTK : CFSG.Open.IsKGroup ↥(⊤ : Subgroup Y) :=
-    CFSG.KCore.KGroupNonab.of_mulEquiv isoInvariant_isCatalogGroup hYK Subgroup.topEquiv
+    CFSG.KCore.KGroupNonab.of_mulEquiv GLTheoremA.H248.isoInvariant_isCatalogGroup hYK Subgroup.topEquiv
   have hTO : GLAPPrimeCore 3 ↥(⊤ : Subgroup Y) = ⊥ := by
     rw [← glaPPrimeCore_map_iso 3 (Subgroup.topEquiv : ↥(⊤ : Subgroup Y) ≃* Y).symm, hYO,
       Subgroup.map_bot]
@@ -734,7 +673,7 @@ theorem exists_config (hSch : CFSG.ComponentClassification.CatalogueRelativeB.Ca
     isComponentOf_of_glaPComponent_of_core_bot hTO (hcomp3 L hL)
   have hcomm : ∀ X ∈ 𝒞, ∀ X' ∈ 𝒞, X ≠ X' → ∀ x ∈ X, ∀ y ∈ X', x * y = y * x :=
     fun X hX X' hX' hne x hx y hy =>
-      Prop95Parts.Input18.comp_comm (hcompT X hX) (hcompT X' hX') hne hx hy
+      RankFourTheoremC.PEmpty.P64Asm.component_commute (hcompT X hX) (hcompT X' hX') hne hx hy
   have hLO : ∀ L ∈ 𝒞, GLAPPrimeCore 3 ↥L = ⊥ := fun L hL => by
     have h1 : GLAPPrimeCoreOf 3 L ≤ GLAPPrimeCoreOf 3 ⊤ :=
       glaPPrimeCoreOf_le_of_isSubnormal hp3 (hcompT L hL).2.1
@@ -742,9 +681,9 @@ theorem exists_config (hSch : CFSG.ComponentClassification.CatalogueRelativeB.Ca
     exact (Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).1 h1
   have hC : IsConfig 𝒞 B :=
     ⟨fun L hL => (hcompT L hL).2.2,
-      fun L _ => CFSG.KCore.KGroupNonab.of_injective isoInvariant_isCatalogGroup hYK L.subtype
+      fun L _ => CFSG.KCore.KGroupNonab.of_injective GLTheoremA.H248.isoInvariant_isCatalogGroup hYK L.subtype
         L.subtype_injective,
-      fun L hL => isPGroup_center_of_core_bot (hLO L hL), hcomm, hB, hstab, htr⟩
+      fun L hL => GLTheoremA.SFM5.isPGroup_center_of_glaPPrimeCore_eq_bot (hLO L hL), hcomm, hB, hstab, htr⟩
   set M : Subgroup Y := sSup 𝒞 with hM
   have hJM : J ≤ M := by
     have h1 : J ≤ ⨆ g ∈ GLAPLayer 3 (⊤ : Subgroup Y), GLBConj g J :=
@@ -835,7 +774,7 @@ theorem exists_config (hSch : CFSG.ComponentClassification.CatalogueRelativeB.Ca
     set k' : Y := b * k * b⁻¹ with hk'def
     have hk'M : k' ∈ M := (Subgroup.mem_normalizer_iff.1 hbN k).1 hkM
     have hc' : k'⁻¹ * v ∈ Subgroup.centralizer (M : Set Y) := by
-      have h1 := conj_mem_centralizer_of_normalizer hbN hkv
+      have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hbN hkv
       have e : b * (k⁻¹ * v) * b⁻¹ = k'⁻¹ * v := by
         rw [hk'def]
         calc b * (k⁻¹ * v) * b⁻¹ = (b * k * b⁻¹)⁻¹ * (b * v * b⁻¹) := by group

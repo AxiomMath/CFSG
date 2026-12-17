@@ -5,6 +5,7 @@ import CFSG.GH74.GLS.Stage2.Local.P34Sp4OddM
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympLevi
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -102,7 +103,7 @@ theorem mem_flagStabilizer_of_conj_mem (hI : ∀ i ∈ I, 1 ≤ i ∧ i ≤ r) {
 
 theorem proj_injective [CharP K 2] : Function.Injective (SymplecticFlag.proj r K) := by
   rw [← MonoidHom.ker_eq_bot_iff, SymplecticHigher.ker_proj]
-  exact CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot r
+  exact SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot r
 
 theorem exists_conj_fieldSp_of_odd [Finite K] [CharP K 2] (hr : 2 ≤ r)
     {α : MulAut (StatedSp r K)} (hα : Odd (orderOf α)) :

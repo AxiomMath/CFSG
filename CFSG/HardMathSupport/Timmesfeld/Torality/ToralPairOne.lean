@@ -55,7 +55,7 @@ private theorem exists_conj_torus_of_mem_monomial_familyGroup_E6_three
     rw [← familyGroup_unit_eq_toralRootGroup (L := L) a]
     exact hnM
   have hker : weylQuotientHom Tag.E6 L ⟨n, hnN⟩ ∈ kernelReflectionGroup a :=
-    d4t2tp_weyl_mem_kernelReflectionGroup hnN hnM'
+    Solomon.Coordinator.ChevQ.E6Three.d4t2Cube_weyl_mem_kernelReflectionGroup hnN hnM'
   have hnW : weylQuotientHom Tag.E6 L ⟨n, hnN⟩ ∈
       kernelWeylGroup (CFSG.LieType.AlgebraicGroups.rootCharHom a) := by
     rwa [CFSG.LieType.AlgebraicGroups.kernelReflectionGroup_eq_kernelWeylGroup_rootCharHom a]

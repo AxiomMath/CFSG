@@ -170,7 +170,7 @@ theorem s13_eight_N_comm_t (h : Cfg133 A t 3) {z : MulAut W} {N : Subgroup (MulA
   have hcent : N ≤ Subgroup.centralizer (Subgroup.zpowers t : Set (MulAut W)) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
   have hNcard : Nat.card ↥N = 9 := by
-    have hh := w16g_card_of_isElemAbelianOfRank hD.hN
+    have hh := UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card hD.hN
     norm_num at hh
     exact hh
   have hzcard : Nat.card ↥(Subgroup.zpowers z) = 3 := by
@@ -242,17 +242,17 @@ theorem s13_eight_components (h : Cfg133 A t 3) {z : MulAut W} {N : Subgroup (Mu
     omega
   · intro i
     exact ⟨s13_eight_comp_irr h hD hG i, s13_eight_comp_isotypic h hD hG i⟩
-  · exact ⟨a, hG.haP, fun i => s13_eight_comp_map_a hD hG i⟩
+  · exact ⟨a, hG.haP, fun i => w16g_comp_map_a hD hG i⟩
   · refine ⟨0, ?_, ?_, ?_⟩
     · have hn0 : (-0 : Fin 3) = 0 := by decide
-      simpa [hn0] using s13_eight_comp_map_t hD hG 0
+      simpa [hn0] using w16g_comp_map_t hD hG 0
     · have h01 : (0 + 1 : Fin 3) = 1 := by decide
       have h02 : (0 + 2 : Fin 3) = 2 := by decide
       have hn1 : (-1 : Fin 3) = 2 := by decide
-      simpa [h01, h02, hn1] using s13_eight_comp_map_t hD hG 1
+      simpa [h01, h02, hn1] using w16g_comp_map_t hD hG 1
     · have h01 : (0 + 1 : Fin 3) = 1 := by decide
       have h02 : (0 + 2 : Fin 3) = 2 := by decide
       have hn2 : (-2 : Fin 3) = 1 := by decide
-      simpa [h01, h02, hn2] using s13_eight_comp_map_t hD hG 2
+      simpa [h01, h02, hn2] using w16g_comp_map_t hD hG 2
 
 end CFSG.LocalAnalysis.WeakClosure81

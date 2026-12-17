@@ -41,25 +41,6 @@ theorem le_coreActionKernel_of_isPComponent_ne {K₁ K₂ : Subgroup H} (h1 : Is
   exact (mem_inf.mp h3).1
 
 omit [Finite H] in
-theorem mem_normalizer_of_conjugate_eq' {M : Subgroup H} {x : H} (h : conjugate M x = M) :
-    x ∈ normalizer (M : Set H) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨m, hm, hme⟩ := hy
-    have e : x * y * x⁻¹ = m := by
-      rw [← hme]
-      simp [mul_assoc]
-    rw [e]
-    exact hm
-  · intro hy
-    rw [← h]
-    refine ⟨x * y * x⁻¹, hy, ?_⟩
-    simp [mul_assoc]
-
-omit [Finite H] in
 theorem map_centralizer_normal (x : H) [(zpowers (x ^ 2)).Normal] :
     (((centralizer ({x} : Set H)).map (QuotientGroup.mk' (zpowers (x ^ 2)))).subgroupOf
       (centralizer ({QuotientGroup.mk' (zpowers (x ^ 2)) x} : Set (H ⧸ zpowers (x ^ 2))))).Normal

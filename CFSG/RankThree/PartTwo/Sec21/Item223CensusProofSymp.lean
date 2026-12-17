@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofSporadic
 public import CFSG.RankThree.PartTwo.Sec4.Item413Classical
 public import CFSG.Sporadic.Schreier.TitsOuter
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -24,7 +25,7 @@ theorem census223Fact_projSp_two {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) (hf 
       (Or.inl (Or.inr (by rw [hF]; exact hq)))
     exact (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage
       (CFSG.Assembly.LowTwoRank.StatedSp 2 F)).symm.isSimpleGroup
-  refine Or.inl (pRank_le_two_of_card_le_nine fun B hB =>
+  refine Or.inl (Sec4.vacPRank_le_two_of_card_le fun B hB =>
     Sec4.card_le_of_projImage _ hs (m := 2) (by norm_num)
       (fun c hc => Sec4.sq_of_scalar_mem_closure_sp (by norm_num) hc) (by norm_num)
       (fun P hPH hcomm hexp => ?_) B hB)
@@ -32,17 +33,14 @@ theorem census223Fact_projSp_two {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) (hf 
   norm_num at h
   nlinarith
 
-theorem card_projSp_two_two : Nat.card (projSp 2 (GaloisField 2 1)) = 720 :=
-  CFSG.RankThree.PartTwo.Sec8.Item812Res2.card_projSp_two_one
-
 theorem census223Fact_projSp_two_even {n : ℕ} (hn : 1 ≤ n) :
     Census223Fact (projSp 2 (GaloisField 2 n)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases Nat.lt_or_ge n 2 with hn1 | hn2
   · obtain rfl : n = 1 := by omega
     have : Finite (projSp 2 (GaloisField 2 1)) :=
-      Nat.finite_of_card_ne_zero (by rw [card_projSp_two_two]; norm_num)
-    exact census223Fact_of_not_dvd (by rw [card_projSp_two_two]; norm_num)
+      Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSp_two_two]; norm_num)
+    exact census223Fact_of_not_dvd (by rw [PGLModel.card_projSp_two_two]; norm_num)
   · exact census223Fact_projSp_two (by norm_num) hn
       ((Nat.pow_le_pow_right (by norm_num) hn2).trans' (by norm_num))
 

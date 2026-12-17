@@ -46,7 +46,7 @@ theorem map_eq_of_mem {gg : S.O} (hgM : gg ∈ S.Mbar) {e : S.O}
       (commSpace ((gg⁻¹ * e * gg : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)).map
         ((gg : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) := by
     conv_lhs => rw [hee]
-    exact S7.commSpace_conj gg _
+    exact commSpace_conj gg _
   rcases B.classify he he1 with ⟨⟨y, hyM, hy⟩, heY⟩ | heY <;>
     rcases B.classify hge he'1 with ⟨⟨y', hy'M, hy'⟩, he'Y⟩ | he'Y
   ·

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23ExU23
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem p23_members_isPGroup (hP : TL4.TightBelowRPlus 3 n) (hc : P23Cfg n Y R S
         apply Subtype.ext
         have := congrArg Subtype.val hm
         simpa using this
-      exact OddQuot.isPGroup_zpowers_of_pow this
+      exact ksm_isPGroup_zpowers this
     intro k
     obtain ⟨p, hp, hpk⟩ := hle k.2
     have hpk' : p = k := Subtype.ext hpk

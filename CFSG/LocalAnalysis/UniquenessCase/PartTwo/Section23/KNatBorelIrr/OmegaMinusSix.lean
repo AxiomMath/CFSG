@@ -14,7 +14,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusResGroup
 import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointIsometryBasic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -37,17 +36,14 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -61,14 +57,10 @@ import CFSG.CGT.PushingUpLit.Glue.RadicalSylow
 import CFSG.ClassicalGroups.Orthogonal.BorelSolvableMinus
 import CFSG.ClassicalGroups.SpecialLinear.InvariantForms
 import CFSG.ClassicalGroups.SpecialLinear.NaturalDualSum
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.GroupTheory.HuppertProduct.Quotient
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
@@ -153,8 +145,6 @@ import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
 import CFSG.Quasithin.Background.FFC4Tr2
@@ -255,10 +245,12 @@ import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 import CFSG.Sporadic.Recognition.JankoWongPSLNine
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import Certificates.Certificate9530
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusResGroup
 
 public section
 
@@ -305,18 +297,6 @@ theorem orthExtendGL_torusSL_two {K : Type} [Field K] (u : Kˣ) :
 section Levi
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-
-theorem commutator_orthogonalGroup_quadTail_two (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    ⁅TauCeti.QuadraticMap.orthogonalGroup (quadTail 2 (minusTailForm K b c)),
-      TauCeti.QuadraticMap.orthogonalGroup (quadTail 2 (minusTailForm K b c))⁆ =
-        orthElementaryGroup (quadTail 2 (minusTailForm K b c)) := by
-  let ψ : (quadTail 2 (minusTailForm K b c)).IsometryEquiv (quadMinus 3 K b c) :=
-    minusTailIsometry 3 K b c
-  apply Subgroup.map_injective (f := (LinearEquiv.autCongr ψ.toLinearEquiv).toMonoidHom)
-    (LinearEquiv.autCongr ψ.toLinearEquiv).injective
-  rw [orthMinus_map_autCongr_commutator ψ,
-    commutator_orthogonalGroup_quadMinus_of_two_le (n := 3) (by norm_num) hirr]
-  exact (CFSG.ComponentClassification.CatalogueBOrthogonalPointIsometry.elementaryGroup_map ψ).symm
 
 theorem orthLeviGL_two_mem_orthElementaryGroup (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (hK : 4 ≤ Nat.card K) (B : SL(2, K)) :

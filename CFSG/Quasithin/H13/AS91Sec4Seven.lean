@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.AS91Sec4SevenN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -17,18 +21,9 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_conj_smul {g x : G} {Y : Subgroup G} : x ∈ MulAut.conj g • Y ↔ g⁻¹ * x * g ∈ Y := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, MulAut.smul_def, MulAut.conj_apply,
-    inv_inv]
-
-omit [Finite G] in
-theorem card_conj_smul (g : G) (Y : Subgroup G) : Nat.card ↥(MulAut.conj g • Y) = Nat.card Y :=
-  (Nat.card_congr (Subgroup.equivSMul (MulAut.conj g) Y).toEquiv).symm
-
 theorem conj_smul_eq_of_le {g : G} {Y Y' : Subgroup G} (hle : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y')
     (hc : Nat.card Y = Nat.card Y') : MulAut.conj g • Y = Y' := by
-  refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [card_conj_smul, hc])
+  refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [card_conj, hc])
   have := hle _ (mem_conj_smul.mp hx)
   rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this
 
@@ -230,7 +225,7 @@ theorem mem_RE_of {g : G}
     refine Subgroup.mem_inf.mpr ⟨?_, mem_pre_of_rho (⟨g, hgM⟩ * e⁻¹) hρp⟩
     show g * (e : G)⁻¹ ∈ centralizer (Zinf (h := h) g₁ s₀ : Set G)
     exact mul_mem hgS (inv_mem heS)
-  have hmem := mul_mem (mem_sup_left hgeR : _ ∈ D.Bgrp g₁ s₀ ⊔ D.E) (mem_sup_right heE)
+  have hmem := mul_mem (Subgroup.mem_sup_left hgeR : _ ∈ D.Bgrp g₁ s₀ ⊔ D.E) (Subgroup.mem_sup_right heE)
   have e1 : ((⟨g, hgM⟩ * e⁻¹ : h.setting.M) : G) * (e : G) = g := by
     show g * (e : G)⁻¹ * e = g
     group
@@ -283,12 +278,12 @@ theorem psiY_surjective (σ : Equiv.Perm (Fin 3)) :
   have hcS : Nat.card ↥(centralizer (Zinf (h := h) g₁ s₀ : Set G) ⊓ D.G13) = 2 ^ 11 * 384 := by
     have c3 := Subgroup.card_mul_index
       (D.G13.subgroupOf (centralizer (Zinf (h := h) g₁ s₀ : Set G)))
-    rw [D.index_G13_S hOut hTw hg₁ hs₀, card_subgroupOf_eq,
+    rw [D.index_G13_S hOut hTw hg₁ hs₀, card_subgroupOf_eq_inf,
       D.card_centralizer_Zinf hOut hTw hg₁ hs₀] at c3
     norm_num at c3 ⊢
     omega
   have h1 := Subgroup.card_mul_index f.ker
-  rw [Subgroup.index_ker, hker, card_subgroupOf_eq, inf_of_le_right hRE,
+  rw [Subgroup.index_ker, hker, card_subgroupOf_eq_inf, inf_of_le_right hRE,
     D.card_R_sup_E hOut hTw hg₁ hs₀, hcS] at h1
   have h6 : Nat.card f.range = Nat.card (Equiv.Perm (Fin 3)) := by
     rw [Nat.card_perm, Nat.card_fin]
@@ -318,7 +313,7 @@ theorem G12_quot : ∃ φ : ↥(normalizer (Zinf (h := h) g₁ s₀ : Set G) ⊓
     have hnN : (n : G) ∈ Kgrp (h := h) g₁ s₀ ⊔ centralizer (Zinf (h := h) g₁ s₀ : Set G) := by
       rw [← (D.K_facts hOut hTw hg₁ hs₀).1]
       exact n.2
-    obtain ⟨k, hk, s', hs', hks'⟩ := exists_mul_of_mem_sup hSK hnN
+    obtain ⟨k, hk, s', hs', hks'⟩ := sixK_mem_sup_factor hSK hnN
     have hkN := D.Kgrp_le_normalizer hOut hTw hg₁ hs₀ hk
     have hkG : k ∈ normalizer (Zinf (h := h) g₁ s₀ : Set G) ⊓ normalizer (D.E : Set G) :=
       ⟨hkN, D.K_le_normalizer_E hOut hTw hg₁ hs₀ hHat hk⟩

@@ -11,6 +11,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Common
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -54,9 +55,9 @@ theorem blockHom_conj (A B : GL (Fin 2) K) :
 theorem blockSL2_quasisimple (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (hq2 : 2 < p ^ f) : CFSG.Open.IsQuasisimple ↥(blockSL2 hK) := by
   show CFSG.Open.IsQuasisimple ↥((slPi π 2 (p ^ f) K).map blockHom)
-  exact CFSG.LocalAnalysis.GLTheoremA.KD1426Common.isQuasisimple_of_mulEquiv
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
     (Subgroup.equivMapOfInjective (slPi π 2 (p ^ f) K) blockHom blockHom_injective)
-    (CFSG.Quasithin.Vol2.Ch11.OE3.open_isQuasisimple
+    (T263.DX.open_of_native
       (CFSG.RankThree.PartTwo.Sec11.KS11LieProof.isQuasisimple_slPi_two hK hq hq2))
 
 end Block

@@ -57,7 +57,7 @@ theorem exists_dnodes_of_pair_plus3 {m : ℕ} (hm : 5 ≤ m) (c : TCtx3 .POmegaP
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember3.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember3.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaPlus m 3 1 Nat.prime_three).K) RK Rβ :=
@@ -101,7 +101,7 @@ theorem exists_dnodes_of_pair_plus3 {m : ℕ} (hm : 5 ≤ m) (c : TCtx3 .POmegaP
     fun a b h => by
       obtain ⟨W₁, hW₁⟩ := standardPair_plusDatum_edge (F := GaloisField 3 1) hm3 h
       exact ⟨_, linearBlockStandardPair_map_equiv ι
-        (CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ x₀)⟩
+        (StandardType.ggLinearBlockPair_map_conj hW₁ x₀)⟩
   obtain ⟨j, hj, hjc, hjp, hjM⟩ := cx.exists_nodes_gen3 R hRfund (fun a b => edgeD m a b) hcomm hstd
   have hid : ι.toMonoidHom.comp ι.symm.toMonoidHom = MonoidHom.id _ := by
     ext x

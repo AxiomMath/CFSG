@@ -152,7 +152,7 @@ theorem rckPairSU_holds :
     have hqs : S.D.q ^ s = 2 := by
       rw [hq, ← pow_mul, ← hg]
       exact h2
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hQS
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQS
       (CFSG.StandardType.GGK0LQ.lq_suN_solvable S hp hpL hT hTp i hkind ⟨hr2, hqs⟩)
   obtain ⟨π, hπ⟩ :=
     CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.two_suN_perm S hT i hkind hν3 hψ hκ hnorm hΨ
@@ -358,7 +358,7 @@ theorem rckPairSU_holds :
         ext i j
         simpa only [Matrix.GeneralLinearGroup.map_apply, Matrix.map_apply,
           RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe,
-          RingEquiv.coe_toRingHom, Matrix.GeneralLinearGroup.coe_inv] using
+          RingHom.coe_coe, Matrix.GeneralLinearGroup.coe_inv] using
           congrFun (congrFun h i) j
       intro x
       have hPmat : ((SURep.ggFrameEquiv hGF P hP x :

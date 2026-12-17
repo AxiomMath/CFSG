@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K159.AutPairFive
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.RankThree.PartOne.K159.AutTits
 public import CFSG.Sporadic.Schreier.TitsOuter
+import Certificates.Kernel.TitsW.P14973
 
 public section
 
@@ -71,7 +72,7 @@ open CFSG.Sporadic.Schreier.Tits in
 theorem autWitnessUpTo_six_titsD :
     AutWitnessUpTo 6 5 ↥titsD := by
   obtain ⟨hlA, hlB, hlG, hA5, hB5, hAB, hdist, hga, hgb, -⟩ :=
-    Certificates.certificate14973
+    CertificateChecks.KernelTitsW.P14973.autCheck
   have rA := rep_wordArr_titsT hlA
   have rB := rep_wordArr_titsT hlB
   have rG := rep_wordArr_titsT hlG

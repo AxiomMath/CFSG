@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,18 +56,6 @@ theorem not_two_dvd_card_ker_subgroupMap (φ : H →* H') (hφ : ¬ 2 ∣ Nat.ca
   rw [ker_subgroupMap_eq]
   exact not_two_dvd_card_ker_domRestrict φ hφ X
 
-omit [Finite H] [Finite H'] in
-theorem map_subgroupOf_subgroupMap (φ : H →* H') {L X : Subgroup H} (hLX : L ≤ X) :
-    (L.subgroupOf X).map (φ.subgroupMap X) = (L.map φ).subgroupOf (X.map φ) := by
-  ext ⟨y, hy⟩
-  rw [mem_map, mem_subgroupOf]
-  constructor
-  · rintro ⟨x, hxL, hxy⟩
-    exact mem_map.mpr ⟨x, hxL, congrArg Subtype.val hxy⟩
-  · intro hyL
-    obtain ⟨x, hxL, hxy⟩ := mem_map.mp hyL
-    exact ⟨⟨x, hLX hxL⟩, hxL, Subtype.ext hxy⟩
-
 theorem map_oddCoreIn (φ : H →* H') (hφ : ¬ 2 ∣ Nat.card φ.ker) (X : Subgroup H) :
     (oddCoreIn X).map φ = oddCoreIn (X.map φ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -89,7 +78,7 @@ theorem isPComponent_map (φ : H →* H') (hφ : ¬ 2 ∣ Nat.card φ.ker) {L X 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hbij, -, -⟩ := CatalogueBPrimeJoin.prime_complement_quotient_p_component_bijection
     (φ.subgroupMap X) (φ.subgroupMap_surjective X) (not_two_dvd_card_ker_subgroupMap φ hφ X)
-  rw [← map_subgroupOf_subgroupMap φ hLX]
+  rw [← map_subgroupMap_subgroupOf φ hLX]
   exact hbij.mapsTo hL
 
 theorem eq_of_map_eq (φ : H →* H') (hφ : ¬ 2 ∣ Nat.card φ.ker) {L M X : Subgroup H}
@@ -99,7 +88,7 @@ theorem eq_of_map_eq (φ : H →* H') (hφ : ¬ 2 ∣ Nat.card φ.ker) {L M X : 
   obtain ⟨hbij, -, -⟩ := CatalogueBPrimeJoin.prime_complement_quotient_p_component_bijection
     (φ.subgroupMap X) (φ.subgroupMap_surjective X) (not_two_dvd_card_ker_subgroupMap φ hφ X)
   have h1 : L.subgroupOf X = M.subgroupOf X := hbij.injOn hL hM (by
-    rw [map_subgroupOf_subgroupMap φ hLX, map_subgroupOf_subgroupMap φ hMX, h])
+    rw [map_subgroupMap_subgroupOf φ hLX, map_subgroupMap_subgroupOf φ hMX, h])
   rwa [subgroupOf_inj, inf_of_le_left hLX, inf_of_le_left hMX] at h1
 
 theorem nonempty_quotient_pPrimeCore_equiv (φ : H →* H') (hφ : ¬ 2 ∣ Nat.card φ.ker)
@@ -116,7 +105,7 @@ theorem exists_sylow_map (φ : H →* H') {R Y : Subgroup H} (hRY : R ≤ Y)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨R', hR'⟩ := hR
   refine ⟨R'.mapSurjective (φ.subgroupMap_surjective Y), ?_⟩
-  rw [Sylow.coe_mapSurjective, hR', map_subgroupOf_subgroupMap φ hRY]
+  rw [Sylow.coe_mapSurjective, hR', map_subgroupMap_subgroupOf φ hRY]
 
 omit [Finite H] [Finite H'] in
 theorem map_inf_centralizer (φ : H →* H') {E Y : Subgroup H} (hE : IsPGroup 2 E)
@@ -168,12 +157,12 @@ theorem map_conjClosure (φ : H →* H') (T Y : Subgroup H) :
   · refine iSup_le fun y => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hy => ?_
-    rw [map_conjugate]
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom]
     exact le_iSup₂_of_le (φ y) (mem_map_of_mem φ hy) le_rfl
   · refine iSup₂_le fun z hz => ?_
     obtain ⟨y, hy, rfl⟩ := mem_map.mp hz
     refine le_iSup_of_le y ?_
-    rw [Subgroup.map_iSup, ← map_conjugate]
+    rw [Subgroup.map_iSup, ← Quasithin.H13.NQRigid.map_conjugate_hom]
     exact le_iSup_of_le hy le_rfl
 
 end General
@@ -184,16 +173,13 @@ variable {H : Type*} [Group H] [Finite H]
 
 local notation "π" => QuotientGroup.mk' (pPrimeCore 2 H)
 
-theorem odd_card_pPrimeCore : Odd (Nat.card (pPrimeCore 2 H)) :=
-  Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
 theorem not_two_dvd_card_ker : ¬ 2 ∣ Nat.card (π).ker := by
   rw [QuotientGroup.ker_mk']
   exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
 
 theorem inf_pPrimeCore_eq_bot {R : Subgroup H} (hR : IsPGroup 2 R) :
     R ⊓ pPrimeCore 2 H = ⊥ :=
-  eq_bot_of_le_two_group_of_le_odd hR odd_card_pPrimeCore inf_le_left inf_le_right
+  eq_bot_of_le_two_group_of_le_odd hR Burgoyne.C.odd_card_pPrimeCore inf_le_left inf_le_right
 
 theorem injOn_of_isPGroup {R : Subgroup H} (hR : IsPGroup 2 R) : Set.InjOn π R := by
   intro x hx y hy hxy
@@ -267,7 +253,7 @@ theorem centralizer_map_eq {E : Subgroup H} (hE : IsPGroup 2 E) :
 
 theorem centralizer_singleton_map_eq {t : H} (ht : t * t = 1) :
     centralizer ({π t} : Set (H ⧸ pPrimeCore 2 H)) = (centralizer ({t} : Set H)).map π :=
-  (map_centralizer_eq odd_card_pPrimeCore ht).symm
+  (map_centralizer_eq Burgoyne.C.odd_card_pPrimeCore ht).symm
 
 theorem map_inf_coreActionKernel {X Y : Subgroup H} (hYX : Y ≤ normalizer (X : Set H)) :
     (Y ⊓ coreActionKernel X).map π = Y.map π ⊓ coreActionKernel (X.map π) := by
@@ -320,3 +306,21 @@ end Quotient
 end OddQuot
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Seven
+open CFSG
+open Subgroup
+open scoped MatrixGroups
+variable {X : Type} [Group X] [Finite X]
+
+public theorem normal_layerIn_subgroupOf (Y : Subgroup X) :
+    ((layerIn Y).subgroupOf Y).Normal := by
+  have hc : (pLayer ↥Y 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
+  have heq : (layerIn Y).subgroupOf Y = pLayer ↥Y 2 :=
+    comap_map_eq_self_of_injective Y.subtype_injective _
+  rw [heq]
+  infer_instance
+
+end CFSG.ComponentClassification.GSThmB.Seven

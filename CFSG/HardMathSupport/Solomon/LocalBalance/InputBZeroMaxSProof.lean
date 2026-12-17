@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma58Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,29 +33,6 @@ theorem isKGroup_gLADelta {G : Type} [Group G] [Finite G] {m : ℕ} (hS : GLStan
     have : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
     exact (Subgroup.mem_center_iff.1 this b).symm
 
-theorem normalizer_commutator_of_normalizes {G : Type} [Group G] {T B : Subgroup G}
-    (hBT : B ≤ Subgroup.normalizer (T : Set G)) :
-    B ≤ Subgroup.normalizer ((⁅T, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ b ∈ B, ∀ x ∈ (⁅T, B⁆ : Subgroup G), b * x * b⁻¹ ∈ (⁅T, B⁆ : Subgroup G) := by
-    intro b hb x hx
-    have hle : (⁅T, B⁆ : Subgroup G) ≤ (⁅T, B⁆ : Subgroup G).comap (MulAut.conj b).toMonoidHom := by
-      refine Subgroup.commutator_le.2 fun t ht c hc => ?_
-      show (MulAut.conj b) ⁅t, c⁆ ∈ (⁅T, B⁆ : Subgroup G)
-      have : (MulAut.conj b) ⁅t, c⁆ = ⁅b * t * b⁻¹, b * c * b⁻¹⁆ := by
-        simp [MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [this]
-      exact Subgroup.commutator_mem_commutator
-        ((Subgroup.mem_normalizer_iff.1 (hBT hb) t).1 ht)
-        (B.mul_mem (B.mul_mem hb hc) (B.inv_mem hb))
-    exact hle hx
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key b hb x, fun h => ?_⟩
-  have := key b⁻¹ (B.inv_mem hb) _ h
-  simpa [mul_assoc] using this
-
 theorem inputBZeroMaxS_of_B0T (iB0 : Lemma27Ns.InputB0T) : InputBZeroMaxS := by
   intro G _ _ m hS B hB
   obtain ⟨hBmax, D, hDB, hD, -, hDev⟩ := hB
@@ -71,7 +49,7 @@ theorem inputBZeroMaxS_of_B0T (iB0 : Lemma27Ns.InputB0T) : InputBZeroMaxS := by
     CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLADelta Nat.prime_three hDne
   obtain ⟨T, hTΔ, hT2, hBT, hTB⟩ :=
     iB0 G B (GLADelta 3 D) hBel hBΔ hcop (isKGroup_gLADelta hS hDne) hDev'
-  have hTle : ⁅T, B⁆ ≤ T := commutator_le_of_normalizes le_rfl hBT
+  have hTle : ⁅T, B⁆ ≤ T := GH74.QTGen4.DSGen4.DSBUQ1.commutator_le_of_le le_rfl hBT
   exact ⟨D, ⟨hDB, hD.1, hD.2⟩, ⁅T, B⁆, hT2.to_le hTle, hTB, hTle.trans hTΔ,
     normalizer_commutator_of_normalizes hBT, commutator_double_of_two_three hBel hT2 hBT⟩
 

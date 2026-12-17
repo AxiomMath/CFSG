@@ -3,6 +3,7 @@ module
 
 public import Certificates.Data.Kernel.L5.Sh0Gam
 public import CFSG.Certificates.Kernel.L5.Sh0TSound
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Certificates.Kernel.PkCV CFSG.GH74.GLS.C3.Layer2.L5
 
 theorem invArr_toArray (t : List Nat) : invArr t.toArray = (invTabL t).toArray := by
   unfold invArr invTabL
-  simp only [KT.getD_toArray]
+  simp only [toArray_getD]
 
 theorem getD_map_invArr (l : List (Array Nat)) {m : Nat} (hm : m < l.length) :
     (l.map invArr).getD m #[] = invArr (l.getD m #[]) := by
@@ -32,7 +33,7 @@ theorem gamInvTabs_getD_eq {m : Nat} (hm : m < 4) :
     unfold gamTabs
     rw [List.toList_toArray, List.length_map, hx]
   unfold gamInvTabs
-  rw [KT.getD_toArray, getD_map_invArr _ (by rw [hl]; exact hm), getD_toList]
+  rw [toArray_getD, getD_map_invArr _ (by rw [hl]; exact hm), KC.G24Lin.getD_toList]
 
 section
 
@@ -59,7 +60,7 @@ theorem relsChk_of (hm : relK ∈ relsK) (h : relsChkK = true) : relsChk = true 
 theorem gamTabs_getD_eq {m : Nat} (hm : m < 4) : gamTabs.getD m #[] = (gamL m).toArray := by
   have h1 : gamTabs.getD m #[] = gamArr (xsData.getD m []) := by
     unfold gamTabs
-    rw [KT.getD_toArray]
+    rw [toArray_getD]
     interval_cases m <;> rfl
   have hx : xsData = xsK := rfl
   rw [h1, hx]
@@ -70,7 +71,7 @@ theorem gamTabs_getD_eq {m : Nat} (hm : m < 4) : gamTabs.getD m #[] = (gamL m).t
 theorem gamChk_eq {m : Nat} (hm : m < 4) : gamChk m = gamK m := by
   have hs : ssData = ssK := rfl
   simp only [gamChk, gamK, gamChkT, gamInvTabs_getD_eq hm, gamTabs_getD_eq hc hn hm,
-    invArr_toArray, hs, conjI, conjIT, KT.getD_toArray, mt0_getD_eq hc hn, inv0_getD_eq hc hn]
+    invArr_toArray, hs, conjI, conjIT, toArray_getD, mt0_getD_eq hc hn, inv0_getD_eq hc hn]
   rfl
 
 theorem gamChk_of (hk : ∀ m < 4, gamK m = true) : (List.range 4).all gamChk = true := by

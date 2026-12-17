@@ -11,6 +11,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 import Mathlib.Tactic
 import all Mathlib.GroupTheory.Perm.Cycle.Factors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -51,16 +54,9 @@ private theorem a7t_involution : IsInvolution a7t := by
   unfold IsInvolution
   constructor <;> decide
 
-private theorem a7s_involution : IsInvolution a7s := by
+public theorem a7s_involution : IsInvolution a7s := by
   unfold IsInvolution
   constructor <;> decide
-
-private theorem a7v_order : orderOf a7v = 4 := by
-  apply (orderOf_eq_iff (n := 4) (by norm_num)).mpr
-  constructor
-  · decide
-  · intro m hm0 hm4
-    interval_cases m <;> decide
 
 private theorem a7a_order : orderOf a7a = 3 := by
   apply (orderOf_eq_iff (n := 3) (by norm_num)).mpr
@@ -70,10 +66,6 @@ private theorem a7a_order : orderOf a7a = 3 := by
     interval_cases m <;> decide
 
 private theorem a7v_sq_eq_t : a7v ^ 2 = a7t := by
-  decide
-
-private theorem a7s_inverts_generator :
-    a7s * a7a * a7s⁻¹ = a7a⁻¹ := by
   decide
 
 private theorem a7v_inverts_generator :
@@ -117,19 +109,11 @@ private theorem a7S_mem_iff (x : A7) :
 private theorem a7SList_card : a7SList.toFinset.card = 8 := by
   decide
 
-private theorem card_aSeven : Nat.card A7 = 2520 := by
+public theorem card_aSeven : Nat.card A7 = 2520 := by
   rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
   decide
 
-private theorem factorization_two_2520 :
-    (2520 : ℕ).factorization 2 = 3 := by
-  rw [show 2520 = 2 ^ 3 * 315 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-  rw [Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-
-private theorem a7S_card : Nat.card a7S = 8 := by
+public theorem a7S_card : Nat.card a7S = 8 := by
   let : Fintype a7S := Subtype.fintype (fun x : A7 => x ∈ (a7S : Set A7))
   rw [Nat.card_eq_fintype_card]
   have h : Fintype.card a7S =
@@ -229,7 +213,7 @@ private lemma a7Gen_is_dihedral4 :
     have hord : orderOf ρ' = 4 := by
       rw [← Subgroup.orderOf_coe ρ']
       dsimp [ρ']
-      exact a7v_order
+      exact a7v_order_four
     rw [hord] at e
     exact ⟨e⟩
 
@@ -546,32 +530,9 @@ private theorem a7U_disjoint_a7S : Disjoint a7U a7S := by
       decide
     exact hnot (by simpa [hxa2] using hxS)
 
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
 private theorem a7US_card : Nat.card a7US = 24 := by
   change Nat.card (a7U ⊔ a7S : Subgroup A7) = 24
-  rw [card_sup_eq_mul_of_disjoint_of_le_normalizer a7U a7S
+  rw [lemma101_natCard_sup_eq_mul a7U a7S
     a7S_le_normalizer_U a7U_disjoint_a7S, a7U_card, a7S_card]
 
 /-- The centre of the concrete Sylow subgroup, written as an explicit
@@ -679,16 +640,6 @@ private theorem centralizer_center_eq_centralizer_t :
     rcases hy with rfl | rfl
     · simp
     · exact (Subgroup.mem_centralizer_singleton_iff.mp hx).symm
-
-private theorem a7t_perm_cycleType :
-    (a7t : Equiv.Perm (Fin 7)).cycleType = {2, 2} := by
-  decide +kernel
-
-private theorem a7t_perm_centralizer_card :
-    Nat.card (Subgroup.centralizer
-      ({(a7t : Equiv.Perm (Fin 7))} : Set (Equiv.Perm (Fin 7)))) = 48 := by
-  rw [Equiv.Perm.nat_card_centralizer, a7t_perm_cycleType]
-  norm_num
 
 private theorem a7t_centralizer_card :
     Nat.card (Subgroup.centralizer ({a7t} : Set GorensteinWalter.ASevenCertificateGroup)) = 24 := by

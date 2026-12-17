@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandardProduct
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandardProductUnique
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -80,7 +81,7 @@ theorem unique_of_caseB_of_frameData {K : Type} [Field K] [Finite K] [CharP K 2]
         (by rw [sup_comm]; exact htM) with hBB | hBA'
     · exact hnonswap _ _ hqA hqB hAB hZg he₁g he₂g hAA hBB
     · have hAB' : CFSG.conjugate G₂ g = CFSG.conjugate G₁ g :=
-        SeitzReduction.F4Pilot.map_conj_toMonoidHom_inj.1 (hBA'.trans hAA.symm)
+        Timmesfeld.RankOne.map_conj_inj.1 (hBA'.trans hAA.symm)
       rw [hAB'] at hAB
       exact hbA (by rw [← hpA, commutator_eq_bot_iff_le_centralizer.2 hAB])
   · exact conjugate_eq_of_swap_of_frameData F e hf hKc N₀ N₁ hB₀ hB₁ hq h₁₂ hZ ⟨e₁⟩

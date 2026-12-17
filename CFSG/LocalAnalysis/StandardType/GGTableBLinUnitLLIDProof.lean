@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLIDPSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem ggBstarTwoLocalSCr_PSL (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (hd :
   intro L' _ _ ψ hψ hker hperf AB As hle hA hAI hAs hr h3 hmax
   have := Fact.mk hp
   have hp2 : p ≠ 2 := prime_ne_two_of_dvd_card_sub_one hpK
-  have hAB : IsElemAbelian p AB := TableB.isElemAbelian_mono hA hle
+  have hAB : IsElemAbelian p AB := RankThree.PartTwo.Sec5.isElemAbelian_of_le hA hle
   obtain ⟨A₀, φ', hφ's, hψφ', hdiag⟩ := exists_model' hp hpK hd hψ hker hperf hAB hAI
     ((Nat.pow_le_pow_right hp.pos hrd).trans hr) h3
   have hφker : ∀ g, φ' g = 1 → g ∈ scalars d K := by
@@ -37,7 +38,7 @@ theorem ggBstarTwoLocalSCr_PSL (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (hd :
     rw [hbot, Subgroup.mem_bot] at hmem
     obtain ⟨c, -, hc⟩ := mem_scalars.mp (hφker _ hmem)
     have h4 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M ⟨0, by omega⟩ ⟨1, by omega⟩) hc
-    simp [CFSG.LinearGroups.coe_transvection] at h4
+    simp at h4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hU'2 : IsPGroup 2 U' := by
     refine IsPGroup.map (fun x => ⟨1, ?_⟩) φ'
@@ -70,14 +71,14 @@ theorem ggBstarTwoLocalSCr_PSL (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (hd :
     intro i j hij
     set D := diagSLOf (rootT ζ i j) (prod_rootT hζ0 hij) with hD
     refine hmax (φ' D) ?_ (fun a ha => ?_) U' hU'ne hU'2 hU'A (fun u hu => ?_)
-    · rw [← map_pow, pow_eq_one_of_diagonal (coe_diagSLOf _ _) (rootT_pow hζ.pow_eq_one i j),
+    · rw [← map_pow, pow_eq_one_of_pow_diagonal (coe_diagSLOf _ _) (rootT_pow hζ.pow_eq_one i j),
         map_one]
     · obtain ⟨t, hat⟩ := hdiag a ha
       exact hat.apply_of_isDiag (by rw [coe_diagSLOf]; exact isDiag_diagonal _)
     · obtain ⟨s, hs, rfl⟩ := hu
       have e : φ' D * φ' s * (φ' D)⁻¹ = φ' (CatalogueBHigherLinearAction.slConjugation d K
           (SpecialLinearGroup.toGL D) s) := by
-        rw [slConjugation_toGL_eq, map_mul, map_mul, map_inv]
+        rw [ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, map_mul, map_mul, map_inv]
       rw [e]
       exact hU₀diag (SpecialLinearGroup.toGL D) (rootT ζ i j)
         (by rw [SpecialLinearGroup.coe_GL_coe_matrix, hD, coe_diagSLOf]) s hs

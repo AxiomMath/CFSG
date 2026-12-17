@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlDataC0Card
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,7 +77,7 @@ theorem mem_C0c_iff
       have h1 : co2PermHom g glP0 = co2PermHom (glE e.2.2 * glFormK e.2.1) glP0 := by
         rw [hmap]
         exact Fin.ext hex.symm
-      rw [map_mul, map_inv, Equiv.Perm.mul_apply, h1, perm_inv_apply_self]
+      rw [map_mul, map_inv, Equiv.Perm.mul_apply, h1, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     have ha : glE e.2.2 ∈ C1c := ⟨hC0, hfix⟩
     have hg' : g = glE e.2.2 * glFormK e.2.1 * ((glE e.2.2 * glFormK e.2.1)⁻¹ * g) := by
       group

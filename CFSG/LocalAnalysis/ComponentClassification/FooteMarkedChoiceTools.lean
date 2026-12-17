@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedFamily
 import CFSG.GroupTheory.PerfectCentralExtensionUnique
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -76,7 +77,7 @@ theorem eq_of_le_of_isQuasisimple {M K : Subgroup G} (hMK : M ≤ K)
     exact Subgroup.mul_mem_sup hmemM hmem
   have : Group.IsPerfect ↥K := hK.1
   have htop : M.subgroupOf K = ⊤ :=
-    CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect hOcenter hsup
+    GSThmB.SpMult.eq_top_of_sup_center hOcenter hsup
   exact le_antisymm hMK (Subgroup.subgroupOf_eq_top.mp htop)
 
 theorem exists_isMarkedChoice {S : Set (Subgroup G)} {T : Type*} [Group T]

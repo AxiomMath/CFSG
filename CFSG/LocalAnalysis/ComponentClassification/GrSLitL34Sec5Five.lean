@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Commute
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
 public import CFSG.RankThree.PartTwo.KFacts.K72Moving
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Cor211
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -28,7 +31,7 @@ theorem lieModel_center_of_isStandardSubgroup {J : Subgroup G}
     obtain ⟨w, hw, hwy⟩ := hO ⟨y, hy, rfl⟩
     rwa [← Subtype.ext hwy]
   have heq := fusionZStar_eq_center_of_le hq.1.commutator_eq_top hO'
-  exact LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heq) htype
+  exact Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heq) htype
 
 theorem false_of_l34StandardOutcome (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome)
     (hbase : L34BaseSetting G)
@@ -121,12 +124,6 @@ theorem isSylowTwoIn_of_sup_oddIn {Q J P : Subgroup G} (hQ : IsSylowTwoIn Q J) (
   have hnd : ¬ 2 ∣ (Q.subgroupOf P).index := Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hodd)
   exact ⟨hQP, hQ2'.toSylow hnd, IsPGroup.toSylow_coe hQ2' hnd⟩
 
-omit [Finite G] in
-theorem mul_self_eq_one_of_mem_zpowers {t z : G} (ht : t * t = 1) (hz : z ∈ zpowers t) :
-    z * z = 1 := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hz
-  rw [← (Commute.refl t).mul_zpow, ht, one_zpow]
-
 theorem wGroup_eq_bot_of_le_sup_zpowers {J : Subgroup G}
     (hW : ∀ A : Subgroup G, A ≤ withKernel J → IsEightGroup A → wGroup A = ⊥)
     {P Q : Subgroup G} {t : G} (hQ : IsSylowTwoIn Q P)
@@ -138,9 +135,9 @@ theorem wGroup_eq_bot_of_le_sup_zpowers {J : Subgroup G}
     zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl)
   have hAt : A ≤ centralizer ({t} : Set G) := hAP.trans (sup_le hPt hzC)
   have htP : zpowers t ≤ normalizer (P : Set G) := zpowers_le.mpr
-    (mem_normalizer_of_commute fun y hy => (mem_centralizer_singleton_iff.mp (hPt hy)).symm)
+    (sec35_mem_normalizer_of_comm fun y hy => (mem_centralizer_singleton_iff.mp (hPt hy)).symm)
   have htA : zpowers t ≤ normalizer (A : Set G) := zpowers_le.mpr
-    (mem_normalizer_of_commute fun y hy => (mem_centralizer_singleton_iff.mp (hAt hy)).symm)
+    (sec35_mem_normalizer_of_comm fun y hy => (mem_centralizer_singleton_iff.mp (hAt hy)).symm)
   have hPdec : ((P ⊔ zpowers t : Subgroup G) : Set G) = (P : Set G) * (zpowers t : Set G) :=
     coe_mul_of_right_le_normalizer_left P (zpowers t) htP
   have hAdec : ((A ⊔ zpowers t : Subgroup G) : Set G) = (A : Set G) * (zpowers t : Set G) :=
@@ -161,11 +158,11 @@ theorem wGroup_eq_bot_of_le_sup_zpowers {J : Subgroup G}
     simp only [pow_one, pow_two, coe_mul, OneMemClass.coe_one]
     rw [← hcz', show c * z * (c * z) = c * (z * c) * z by group,
       hzcomm z hz c (hAt hc), show c * (c * z) * z = (c * c) * (z * z) by group,
-      hA.1.2 c hc, mul_self_eq_one_of_mem_zpowers ht hz, one_mul]
+      hA.1.2 c hc, mul_self_of_mem_zpowers ht hz, one_mul]
   obtain ⟨g, hgP, hgQ⟩ := exists_conjugate_le_of_isSylowTwoIn hQ inf_le_right hA₁2
   have hle : conjugate A g ≤ withKernel J := by
     intro w hw
-    rw [mem_conjugate_iff] at hw
+    rw [SolAltLit.mem_conjugate_iff_conj] at hw
     have hy : g * w * g⁻¹ ∈ ((P ⊔ zpowers t : Subgroup G) : Set G) := hAP hw
     rw [hPdec] at hy
     obtain ⟨p, hp, z, hz, hpz⟩ := hy
@@ -173,7 +170,7 @@ theorem wGroup_eq_bot_of_le_sup_zpowers {J : Subgroup G}
     have hpA : p ∈ A₁ := by
       refine mem_inf.mpr ⟨?_, hp⟩
       rw [show p = (g * w * g⁻¹) * z⁻¹ by rw [← hpz']; group]
-      exact mul_mem (mem_sup_left hw) (mem_sup_right (inv_mem hz))
+      exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (inv_mem hz))
     have hgz : z * g = g * z := hzcomm z hz g (hPt hgP)
     have hw' : w = (g⁻¹ * p * g) * z := by
       calc w = g⁻¹ * (g * w * g⁻¹) * g := by group
@@ -182,8 +179,8 @@ theorem wGroup_eq_bot_of_le_sup_zpowers {J : Subgroup G}
         _ = g⁻¹ * p * (g * z) := by rw [hgz]
         _ = (g⁻¹ * p * g) * z := by group
     rw [hw']
-    refine mul_mem (mem_sup_left (hQJ (hgQ ?_))) (mem_sup_right (zpowers_le.mpr htK hz))
-    exact conj_mem_conjugate hpA g
+    refine mul_mem (Subgroup.mem_sup_left (hQJ (hgQ ?_))) (Subgroup.mem_sup_right (zpowers_le.mpr htK hz))
+    exact LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hpA g
   have h1 := hW (conjugate A g) hle (isEightGroup_conjugate hA g)
   rw [wGroup_conjugate] at h1
   rw [← conjugate_conjugate_inv (wGroup A) g, h1]
@@ -259,7 +256,7 @@ theorem isL34Family_pumpUp_of_bad
     (gsCorr_pumpUp hS hK hb ht hbt htZ hJb hJbp hJt hT91))
   obtain ⟨e⟩ := hmax.2 _ hR
   have htypeP : IsL34Type (pumpUp J t ⧸ Open.fusionZStar (pumpUp J t)) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv e htype
+    Blueprint.LieModel.of_mulEquiv e htype
   have hperf : ⁅pumpUp J t, pumpUp J t⁆ = pumpUp J t := by
     have h1 := ClassicalInvolution.LBalanceProof.isPerfect_of_isPComponent hPp
     have h2 : Group.IsPerfect ↥(pumpUp J t) :=
@@ -269,7 +266,7 @@ theorem isL34Family_pumpUp_of_bad
     exact (Subgroup.isPerfect_iff (H := pumpUp J t)).mp h2
   have htK : t ∈ coreActionKernel J := by
     refine mem_coreActionKernel.mpr
-      ⟨mem_normalizer_of_commute fun l hl => (mem_centralizer_singleton_iff.mp (hJt hl)).symm,
+      ⟨sec35_mem_normalizer_of_comm fun l hl => (mem_centralizer_singleton_iff.mp (hJt hl)).symm,
         fun j hj => ?_⟩
     rw [show j⁻¹ * t⁻¹ * j * t = j⁻¹ * t⁻¹ * (j * t) by group,
       mem_centralizer_singleton_iff.mp (hJt hj), show j⁻¹ * t⁻¹ * (t * j) = 1 by group]

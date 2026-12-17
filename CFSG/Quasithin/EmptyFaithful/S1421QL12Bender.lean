@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.Background.GoldschmidtRankOneUnitary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -94,7 +96,7 @@ theorem mem_normalizer_of_central_cover {X X' : Type*} [Group X] [Group X'] (π 
     have hzp : z ^ 2 ^ (k1 + k2) = 1 := by
       rw [hu_eq, hcomm.mul_pow, hpt0, one_mul] at hpt
       exact hpt
-    have hz1 : z = 1 := eq_one_of_odd_orderOf_of_pow (hodd z hz) hzp
+    have hz1 : z = 1 := eq_one_of_odd_orderOf (hodd z hz) hzp
     rw [hu_eq, hz1, mul_one]
     exact ht0
   rw [Subgroup.mem_normalizer_iff]

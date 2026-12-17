@@ -105,3 +105,21 @@ noncomputable def equivGF : F4c ≃+* GaloisField 2 2 :=
 end F4c
 
 end CFSG.GH74.Uniqueness.SU.SU5
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK429E.U6
+open CFSG.GH74.Uniqueness.SU.SU5 (F4c)
+open scoped Matrix
+
+public theorem f4c_pow_eleven : ∀ c : F4c, c ^ 11 = 1 → c = 1 := by decide
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK429E.U6
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK429E.U6
+open CFSG.GH74.Uniqueness.SU.SU5 (F4c)
+open scoped Matrix
+
+public theorem f4c_pow_five : ∀ c : F4c, c ^ 5 = 1 → c = 1 := by decide
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK429E.U6

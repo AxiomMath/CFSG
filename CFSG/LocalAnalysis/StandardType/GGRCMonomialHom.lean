@@ -2,15 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRCCardMonomial
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma l05nC2e_index_eq {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    {c d : ZMod p} (hc : c ≠ 0) {i j : Fin n} (h : c • b i = d • b j) : i = j :=
-  b.linearIndependent.eq_of_smul_apply_eq_smul_apply c d i j hc h
 
 private lemma l05nC2e_coeff_eq {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
@@ -19,16 +16,6 @@ private lemma l05nC2e_coeff_eq {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
   rcases (Module.Basis.smul_eq_zero b).mp h0 with hcd | hb
   · exact sub_eq_zero.mp hcd
   · exact absurd hb (b.linearIndependent.ne_zero i)
-
-private lemma l05nC2e_ext_basis {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    {e₁ e₂ : V ≃ₗ[ZMod p] V} (h : ∀ k, e₁ (b k) = e₂ (b k)) : e₁ = e₂ := by
-  apply LinearEquiv.ext
-  intro v
-  have h' : (e₁ : V →ₗ[ZMod p] V) = (e₂ : V →ₗ[ZMod p] V) := by
-    apply Module.Basis.ext
-    exact h
-  exact congrArg (fun f : V →ₗ[ZMod p] V => f v) h'
 
 theorem ggRC_monomial_hom {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
@@ -63,7 +50,7 @@ theorem ggRC_monomial_hom {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
         _ = (ch i * cg (σ h i)) • b ((σ g * σ h) i) := by rw [Equiv.Perm.mul_apply]
     have heq : cgh i • b (σ (g * h) i) = (ch i * cg (σ h i)) • b ((σ g * σ h) i) := by
       rw [← hgh i, h1]
-    exact l05nC2e_index_eq b (hcgh i) heq
+    exact zsnc_smul_index_eq b (hcgh i) heq
   let π : A →* Equiv.Perm (Fin n) := MonoidHom.mk' σ hσ_mul
   have hfirst : ∀ (a : A) (i : Fin n), ∃ c : ZMod p, c ≠ 0 ∧
       (a : V ≃ₗ[ZMod p] V) (b i) = c • b (π a i) := by
@@ -115,7 +102,7 @@ theorem ggRC_monomial_hom {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     intro x y hxy
     apply Subtype.ext
     apply Subtype.ext
-    apply l05nC2e_ext_basis b
+    apply l6km_ext_basis b
     intro i
     rw [hdFun_val x i, hdFun_val y i, hxy]
   have hcomm : IsMulCommutative π.ker := by
@@ -123,7 +110,7 @@ theorem ggRC_monomial_hom {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     intro x y
     apply Subtype.ext
     apply Subtype.ext
-    apply l05nC2e_ext_basis b
+    apply l6km_ext_basis b
     intro i
     rw [hmul_apply x y i, hmul_apply y x i, mul_comm]
   have hdvd : Nat.card π.ker ∣ (p - 1) ^ n := by

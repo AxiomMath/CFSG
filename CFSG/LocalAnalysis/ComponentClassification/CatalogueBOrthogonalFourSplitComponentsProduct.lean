@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveInvolutionProductQuasisimple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 
 public noncomputable section
 
@@ -21,17 +22,10 @@ theorem specialLinearTwo_pComponent_quasisimple (p : ℕ) [Fact p.Prime]
   have hquasi := CatalogueBGeneralLinear.pComponent_quasisimple 2 K (by decide) p
     ((L.map e.toMonoidHom).map N.subtype) hext
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       ((L.equivMapOfInjective e.toMonoidHom e.injective).trans
         ((L.map e.toMonoidHom).equivMapOfInjective N.subtype N.subtype_injective))
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
-
-theorem specialLinearTwo_three_solvable (hcard : Nat.card K = 3) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  let : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) K) :=
-    CatalogueBGeneralLinear.generalLinear_two_small_solvable K (Or.inr hcard)
-  exact Group.isSolvable_of_isSolvable_injective
-    Matrix.SpecialLinearGroup.toGL_injective
 
 theorem specialLinearProduct_pComponent_quasisimple (p : ℕ) [Fact p.Prime]
     (L : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K))

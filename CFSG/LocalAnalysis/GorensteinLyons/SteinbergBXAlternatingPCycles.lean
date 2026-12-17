@@ -17,7 +17,7 @@ variable {n : ℕ}
 theorem exists_alternating_conj_pow_four {c : Perm (Fin n)} (hc : c.IsCycle)
     (hodd : Odd (orderOf c)) :
     ∃ g : alternatingGroup (Fin n), (g : Perm (Fin n)) * c * (g : Perm (Fin n))⁻¹ = c ^ 4 ∧
-      ∀ x ∉ c.support, (g : Perm (Fin n)) x = x := by
+      ∀ x ∉ c.supportFinset, (g : Perm (Fin n)) x = x := by
   obtain ⟨h, hh, hfix⟩ := exists_conj_pow_support hc (m := 2) (Nat.coprime_two_left.mpr hodd)
   have hmem : h ^ 2 ∈ alternatingGroup (Fin n) := by
     rw [mem_alternatingGroup, map_pow, Int.units_sq]
@@ -39,7 +39,7 @@ theorem alternating_central_cover_injective_disjoint_p_cycles {p k : ℕ} [hp : 
     (π : K →* alternatingGroup (Fin n)) (hπ : Function.Surjective π) (hZ : π.ker ≤ center K)
     (Ω : Fin k → Finset (Fin n)) (hΩ : ∀ i, (Ω i).card = p)
     (hdisj : Pairwise fun i j => Disjoint (Ω i) (Ω j)) (c : Fin k → alternatingGroup (Fin n))
-    (hc : ∀ i, (c i : Perm (Fin n)).IsCycle ∧ (c i : Perm (Fin n)).support = Ω i) :
+    (hc : ∀ i, (c i : Perm (Fin n)).IsCycle ∧ (c i : Perm (Fin n)).supportFinset = Ω i) :
     ∃ v : Fin k → K, (∀ i j, Commute (v i) (v j)) ∧ (∀ i, orderOf (v i) = p) ∧
       (∀ i, π (v i) = c i) ∧ CFSG.IsElementaryAbelian p (closure (Set.range v)) ∧
       Nat.card (closure (Set.range v)) = p ^ k ∧ Set.InjOn π (closure (Set.range v)) ∧
@@ -56,7 +56,7 @@ theorem alternating_central_cover_injective_disjoint_p_cycles {p k : ℕ} [hp : 
     rw [h, orderOf_one] at this
     omega
   have hsupp : ∀ i, ∀ x ∉ Ω i, (c i : Perm (Fin n)) x = x := fun i x hx =>
-    notMem_support.mp ((hc i).2 ▸ hx)
+    notMem_supportFinset_iff.mp ((hc i).2 ▸ hx)
   have hcomm : ∀ i j, Commute (c i) (c j) := by
     intro i j
     by_cases hij : i = j

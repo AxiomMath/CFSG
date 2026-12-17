@@ -116,10 +116,6 @@ namespace P25
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem exists_orderOf_eq_four_of_mem_RSet [Finite G] (hΩ : HypOmegaGen Ω) {R : Subgroup G}
-    (hR : R ∈ RSet Ω) : ∃ u ∈ R, orderOf u = 4 :=
-  CFSG.ClassicalInvolution.T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ hR
-
 end P25
 
 end CFSG.ClassicalInvolution.Q8P

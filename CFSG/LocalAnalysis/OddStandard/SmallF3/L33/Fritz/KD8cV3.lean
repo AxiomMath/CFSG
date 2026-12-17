@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8cV2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -65,7 +67,7 @@ theorem vN_conj_yi : V.vN * V.yi * V.vN⁻¹ = V.yi := V.vN_conj_E0 V.yi_mem_E0
 theorem vN_conj_ki : V.vN * V.ki * V.vN⁻¹ = V.ki := V.vN_conj_E0 V.ki_mem_E0
 
 theorem vN_conj_x : V.vN * S.x * V.vN⁻¹ = V.ki * S.x := by
-  rw [V.vN_conj_T_of_conj (x_mem_T S), V.v_conj_x]
+  rw [V.vN_conj_T_of_conj (KD46.x_mem_T S), V.v_conj_x]
 
 theorem u_comm_vN : V.D.u * V.vN = V.vN * V.D.u := by
   unfold vN
@@ -114,9 +116,9 @@ theorem vN_conj_B {b : X} (hb : b ∈ S.B) :
   · exact Or.inl (V.vN_conj_of_zk h)
   · exact Or.inr (V.vN_conj_of_t h)
 
-theorem elemAbelianTwo_ki : ElemAbelianTwo (zpowers V.ki) := elemAbelianTwo_zpowers V.ki_sq'
+theorem elemAbelianTwo_ki : ElemAbelianTwo (zpowers V.ki) := KD7.elemAbelianTwo_zpowers V.ki_sq'
 
-theorem t_not_mem_ki : t ∉ zpowers V.ki := fun h => V.t_not_mem_zk (mem_sup_right h)
+theorem t_not_mem_ki : t ∉ zpowers V.ki := fun h => V.t_not_mem_zk (Subgroup.mem_sup_right h)
 
 theorem t_comm_ki {a : X} (ha : a ∈ zpowers V.ki) : t * a = a * t := by
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp ha
@@ -127,15 +129,15 @@ theorem card_kt : Nat.card (zpowers V.ki ⊔ zpowers t : Subgroup X) = 4 := by
     (fun a ha => V.t_comm_ki ha), Nat.card_zpowers, orderOf_eq_prime V.ki_sq' V.ki_ne_one]
 
 theorem eq_of_mem_ki {c : X} (hc : c ∈ zpowers V.ki) : c = 1 ∨ c = V.ki :=
-  eq_one_or_eq_of_mem_zpowers V.ki_sq' hc
+  mem_zpowers_of_sq V.ki_sq' hc
 
 theorem mem_C {c : X} (hc : c ∈ V.D.Q₁ ⊓ centralizer (V.D.D₁₁ : Set X)) :
     c ∈ (zpowers V.ki ⊔ zpowers t : Subgroup X) ∨
       c * V.vN⁻¹ ∈ (zpowers V.ki ⊔ zpowers t : Subgroup X) := by
   have hN : V.vN ∈ normalizer ((zpowers V.ki ⊔ zpowers t : Subgroup X) : Set X) :=
-    mem_normalizer_of_conj_gens (by rw [V.vN_conj_ki]; exact mem_sup_left (mem_zpowers _))
+    mem_normalizer_of_conj_gens (by rw [V.vN_conj_ki]; exact Subgroup.mem_sup_left (mem_zpowers _))
       (by rw [V.vN_conj_t]
-          exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_zpowers _)))
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _)))
   have hv2 : V.vN ^ 2 ∈ (zpowers V.ki ⊔ zpowers t : Subgroup X) := by
     rw [V.vN_sq]; exact one_mem _
   have hle : closure ({t, V.ki, V.D.v} : Set X) ≤
@@ -144,15 +146,15 @@ theorem mem_C {c : X} (hc : c ∈ V.D.Q₁ ⊓ centralizer (V.D.D₁₁ : Set X)
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_left (mem_sup_left (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
     · rcases V.vN_eq with h | h
-      · rw [← h]; exact mem_sup_right (mem_zpowers _)
+      · rw [← h]; exact Subgroup.mem_sup_right (mem_zpowers _)
       · have : V.D.v = V.vN * t⁻¹ := by rw [h]; group
         rw [this]
-        exact mul_mem (mem_sup_right (mem_zpowers _))
-          (mem_sup_left (mem_sup_right (inv_mem (mem_zpowers _))))
-  exact Sec7.mem_or_of_mem_sup_zpowers hN hv2 (hle (V.D.C_eq ▸ hc))
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _))
+          (Subgroup.mem_sup_left (Subgroup.mem_sup_right (inv_mem (mem_zpowers _))))
+  exact mem_or_of_mem_sup_zpowers hN hv2 (hle (V.D.C_eq ▸ hc))
 
 theorem w₁_conj_t : V.D.w₁ * t * V.D.w₁⁻¹ = t * S.z * V.ki := V.act.2.2.1
 
@@ -223,12 +225,12 @@ theorem w₁_comm_C {c : X} (hc : c ∈ V.D.Q₁ ⊓ centralizer (V.D.D₁₁ : 
   rw [V.act_eq] at h
   change _ ∈ closure {S.z * V.ki} at h
   rw [← zpowers_eq_closure] at h
-  exact eq_one_or_eq_of_mem_zpowers V.zki_sq h
+  exact mem_zpowers_of_sq V.zki_sq h
 
 theorem w₁_mem_Q0 : V.D.w₁ ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂ :=
-  mem_sup_left (mem_sup_right (mem_zpowers _))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem w₂_mem_Q0 : V.D.w₂ ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂ := mem_sup_right (mem_zpowers _)
+theorem w₂_mem_Q0 : V.D.w₂ ∈ S.Q0 V.yi V.ki V.D.w₁ V.D.w₂ := Subgroup.mem_sup_right (mem_zpowers _)
 
 end VSide
 

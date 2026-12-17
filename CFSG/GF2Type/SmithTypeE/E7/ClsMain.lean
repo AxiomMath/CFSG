@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.E7.ClsGeom
 public import CFSG.GF2Type.SmithTypeE.DMod.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -331,7 +334,7 @@ theorem card_ker_alphaS (Ps : Subgroup ↥Stab0) (hK0 : K0 ≤ Ps.map Stab0.subt
 
 theorem card_range_alphaS (Ps : Subgroup ↥Stab0) (hK0 : K0 ≤ Ps.map Stab0.subtype)
     (hcard : Nat.card ↥Ps = 2 ^ 30) : Nat.card ↥(alphaS.comp Ps.subtype).range = 2 ^ 15 := by
-  have h1 := card_range_mul_card_ker (alphaS.comp Ps.subtype)
+  have h1 := card_eq_range_mul_ker (alphaS.comp Ps.subtype)
   rw [card_ker_alphaS Ps hK0, card_K0, hcard] at h1
   exact Nat.eq_of_mul_eq_mul_right (m := 2 ^ 15) (by norm_num) (by rw [← h1]; norm_num)
 
@@ -395,7 +398,7 @@ theorem exists_normalization (P : Subgroup TD6) (hP : IsPGroup 2 P)
     rw [hS]
     exact ⟨⟨x, (hPs₁mem x).2 hx⟩, rfl⟩
   have hPc : P.map (MulAut.conj (h.1 * g₀)).toMonoidHom = P₁.map (MulAut.conj h.1).toMonoidHom := by
-    rw [map_conj_mul_gen, hP₁]
+    rw [map_conj_mul_eq, hP₁]
   refine ⟨h.1 * g₀, ?_, ?_, ?_, ?_⟩
   · rw [hPc]
     rintro _ ⟨x, hx, rfl⟩
@@ -433,7 +436,7 @@ theorem card_sylow_TD6 (P : Sylow 2 TD6) : Nat.card ↥(P : Subgroup TD6) = 2 ^ 
   have hord : CFSG.Open.ordD 6 2 = 2 ^ 30 * 46591793325 := by decide +kernel
   have hfac : (2 ^ 30 * 46591793325 : ℕ).factorization 2 = 30 := by
     rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [Nat.Prime.factorization_pow Nat.prime_two]
     have h2 : (46591793325 : ℕ).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)

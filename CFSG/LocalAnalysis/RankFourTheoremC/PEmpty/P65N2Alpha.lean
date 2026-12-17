@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Basic
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -121,7 +122,7 @@ theorem p65N2_frattini (hp : p.Prime) {f : ℕ} (hf : f.Prime) {Fs : Subgroup A}
   obtain ⟨c, hc, hFc⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows
     hp hf hbotp (coreA_card hp) bot_le hsyl hFm bot_le bot_le
   have hcD : c ∈ coreA p X := (mem_inf.mp hc).1
-  have hn := p65_mem_normalizer_of_map_eq hFc
+  have hn := AGLEmbedding.inv_mul_mem_normalizer_of_map_conj_eq hFc
   exact ⟨c, hcD, c⁻¹ * g, mem_inf.mpr ⟨X.mul_mem (X.inv_mem (coreA_le hcD)) hg, hn⟩,
     (mul_inv_cancel_left c g).symm⟩
 

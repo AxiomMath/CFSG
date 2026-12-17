@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75H.LocalA
 public import CFSG.CGT.T75H.PartBFrattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +26,7 @@ theorem mem_pCore_of_mem_ker_of_sq_mem {w : R} (hw : w ∈ (jMap R).ker)
   have hzz : QuotientGroup.mk' O w * QuotientGroup.mk' O w = 1 := by
     rw [← map_mul]
     exact (QuotientGroup.eq_one_iff _).2 hw2
-  have h1 := eq_one_of_mul_self_of_odd_card hZodd hz hzz
+  have h1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hZodd hz hzz
   exact (QuotientGroup.eq_one_iff _).1 h1
 
 theorem lift_mem_normalizer {T : Subgroup R} (hT : IsWC T) {g : R}
@@ -36,7 +38,7 @@ theorem lift_mem_normalizer {T : Subgroup R} (hT : IsWC T) {g : R}
   set O := CFSG.pCore 2 R with hO
   have hOn : O.Normal := CFSG.pCore_normal
   have hOp : IsPGroup 2 O := CFSG.pCore_isPGroup
-  have hTp : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hT.1
+  have hTp : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hT.1
   have hS : IsPGroup 2 (T ⊔ O : Subgroup R) := hTp.to_sup_of_normal_right hOp
   have hle : conjSubgroup g T ≤ T ⊔ O := by
     intro x hx
@@ -49,8 +51,8 @@ theorem lift_mem_normalizer {T : Subgroup R} (hT : IsWC T) {g : R}
       rw [MonoidHom.mem_ker, hwdef]
       simp only [map_mul, map_inv, ht'e]
       group
-    have htt : t * t = 1 := elemAbelian_mul_self hT.1 ht
-    have ht'2 : t' * t' = 1 := elemAbelian_mul_self hT.1 ht'
+    have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht
+    have ht'2 : t' * t' = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht'
     have ht'inv : t'⁻¹ = t' := inv_eq_of_mul_eq_one_right ht'2
     have hgtt : (g * t * g⁻¹) * (g * t * g⁻¹) = 1 := by
       calc (g * t * g⁻¹) * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
@@ -144,7 +146,7 @@ theorem LocalCfg.ell_mem_pCore {T : Subgroup R} {ℓ a b y x₁ : R} (C : LocalC
   have hℓinv : ℓ⁻¹ = ℓ := inv_eq_of_mul_eq_one_right C.ℓℓ
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right C.aa
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right C.yy
-  have hbb : b * b = 1 := elemAbelian_mul_self hT.1 C.hb
+  have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 C.hb
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have hbO_imp : b ∈ O → a ∈ O := by
     intro hbO

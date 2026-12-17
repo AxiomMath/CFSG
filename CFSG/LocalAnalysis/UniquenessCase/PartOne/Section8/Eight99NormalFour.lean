@@ -49,13 +49,13 @@ theorem r899_sp_of_normal {D : Data G}
     · exact uc22p22g_center_bot hX
     · have : IsSimpleGroup (Bar2 K₁) :=
         CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot h1C.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple h1C.2.2
   have hZ₂ : center (Bar2 K₂) = ⊥ := by
     rcases h2S with hX | hX
     · exact uc22p22g_center_bot hX
     · have : IsSimpleGroup (Bar2 K₂) :=
         CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot h2C.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple h2C.2.2
   have hle₁ : ∀ Q : Subgroup (Bar2 K₁), IsElemAbelian p Q → Nat.card Q ≤ p := by
     intro Q hQ
     rcases h1S with hX | hX

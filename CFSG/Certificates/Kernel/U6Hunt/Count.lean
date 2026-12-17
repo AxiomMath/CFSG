@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Spor.RawSound
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntRankData
 import all CFSG.Certificates.Kernel.U6Sec3.ProdAll
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Certificates.Data.Kernel.U6.M22Cnt
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,16 +15,6 @@ namespace CFSG.KC.U6.CountPf
 
 open CFSG.KLie.CT CFSG.EvenSmallLie.UnitarySix.Hunt CFSG.Sporadic.Th.Native
   CFSG.ComponentClassification.WittDesign
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem sumN_eq (n : Nat) (f : Nat → Nat) : sumN n f = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change f n + sumN n f = _
-    rw [ih, Finset.sum_range_succ, Nat.add_comm]
 
 private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
@@ -39,14 +32,6 @@ private theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ 
         · exact h
       · exact fun H i hi => H i (Nat.lt_succ_of_lt hi)
 
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-private theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-private theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-private theorem maskN_eq (w : Nat) : maskN w = 2 ^ w - 1 := by
-  change (1 <<< w) - 1 = 2 ^ w - 1
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 private theorem fget_eq (X i w : Nat) : fget X i w = X / 2 ^ (i * w) % 2 ^ w := by
   change (X >>> (i * w)) &&& maskN w = _
   rw [maskN_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
@@ -59,7 +44,7 @@ private theorem ap5_eq (X i : Nat) : ap5 X i = X / 32 ^ i % 32 := fget5 X i
 
 private theorem pg5 (X i : Nat) : CFSG.KC.Enum.pg 5 (CFSG.KS.mask 5) X i = X / 32 ^ i % 32 := by
   change (X >>> (5 * i)) &&& CFSG.KS.mask 5 = _
-  rw [CFSG.KS.PF.mask_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
+  rw [KS.Raw.Orb.mask_eq', Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
   norm_num
 
 private theorem dsum_lt {B : Nat} (g : Nat → Nat) : ∀ m, (∀ v < m, g v < B) →
@@ -114,12 +99,12 @@ private theorem memK_iff (L : List Nat) (k : Nat) : memK L k = true ↔ k ∈ L 
   | nil => exact ⟨fun h => Bool.noConfusion h, fun h => absurd h List.not_mem_nil⟩
   | cons y L ih =>
     change orB (Nat.beq y k) (memK L k) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih, List.mem_cons, Nat.beq_eq, eq_comm]
+    rw [HeAutK.oB_eq, Bool.or_eq_true, ih, List.mem_cons, Nat.beq_eq, eq_comm]
 
 private theorem unkey_eq (k : Nat) :
     unkey k = ∑ i ∈ Finset.range 22, k / 32 ^ (21 - i) % 32 * 32 ^ i := by
   unfold unkey
-  rw [sumN_eq]
+  rw [GmsPath.sumN_eq]
   refine Finset.sum_congr rfl fun i _ => ?_
   change fget k (21 - i) 5 <<< (5 * i) = _
   rw [Nat.shiftLeft_eq, fget5, pow_mul]
@@ -137,7 +122,7 @@ private theorem unkey_dig (k : Nat) {i : Nat} (hi : i < 22) :
 private theorem keyK_eq (x : Nat) :
     keyK x = ∑ j ∈ Finset.range 22, x / 32 ^ (21 - j) % 32 * 32 ^ j := by
   unfold keyK
-  rw [sumN_eq, ← Finset.sum_range_reflect]
+  rw [GmsPath.sumN_eq, ← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hj' := Finset.mem_range.1 hj
   change ap5 x (22 - 1 - j) <<< (5 * (21 - (22 - 1 - j))) = _
@@ -194,12 +179,6 @@ private theorem Rp.congr {x : Nat} {f g : Fin 22 → Fin 22} (h : Rp x f) (e : �
 
 private theorem Rp.ap {x : Nat} {f : Fin 22 → Fin 22} (h : Rp x f) (i : Fin 22) :
     ap5 x i = (f i : Nat) := by rw [ap5_eq, h.1 i]
-
-private theorem pc22_eq (p q : Nat) :
-    pc22 p q = CFSG.KC.Enum.pcomp 22 5 (CFSG.KS.mask 5) p q := by
-  unfold pc22
-  rw [strictN_eq, strictN_eq]
-  rfl
 
 private theorem Rp.pc22 {p q : Nat} {g h : Fin 22 → Fin 22} (hp : Rp p g) (hq : Rp q h) :
     Rp (pc22 p q) (fun i => g (h i)) := by
@@ -268,7 +247,7 @@ private theorem missOutK_eq {x r : Nat} {f R : Fin 22 → Fin 22} (hx : Rp x f) 
     {L : List Nat} (hL : ∀ y ∈ L, y < 2 ^ 110) :
     missOutK r L x = missOut R (L.map decodeT) f := by
   unfold missOutK missOut
-  rw [andB_eq, andB_eq, andB_eq, orB_eq, notB_eq, notB_eq, notB_eq, sqK_eq hx, commM_eq hx hr,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, sqK_eq hx, commM_eq hx hr,
     isIdK_eq hx, memK_keyK hx.1 hL, memK_keyK (hx.pc22 hr).1 hL]
   simp only [Bool.and_assoc]
 
@@ -276,7 +255,7 @@ private theorem missInK_eq {x r : Nat} {f R : Fin 22 → Fin 22} (hx : Rp x f) (
     {L : List Nat} (hL : ∀ y ∈ L, y < 2 ^ 110) :
     missInK r L x = missIn R (L.map decodeT) f := by
   unfold missInK missIn
-  rw [andB_eq, andB_eq, andB_eq, andB_eq, notB_eq, notB_eq, notB_eq, sqK_eq hx, commM_eq hx hr,
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq, sqK_eq hx, commM_eq hx hr,
     isIdK_eq hx, beq_eq hx hr, memK_keyK hx.1 hL]
   simp only [Bool.and_assoc]
 
@@ -294,8 +273,8 @@ private theorem Qv_eq {x : Nat} {f T8 T0 TY : Fin 22 → Fin 22} {R8 R0 RY : Nat
     (hL8 : ∀ y ∈ L8, y < 2 ^ 110) (hL0 : ∀ y ∈ L0, y < 2 ^ 110) (hLY : ∀ y ∈ LY, y < 2 ^ 110) :
     Qv R8 R0 RY L8 L0 LY x = Sp T8 T0 TY (L8.map decodeT) (L0.map decodeT) (LY.map decodeT) f := by
   unfold Qv Sp
-  rw [orB_eq, orB_eq, missOutK_eq hx h8 hL8, missOutK_eq hx h0 hL0, missInK_eq hx hY hLY,
-    sqMulK_eq hx h8, andB_eq, notB_eq, sqK_eq hx, isIdK_eq hx, commM_eq hx h8, commM_eq hx h0,
+  rw [HeAutK.oB_eq, HeAutK.oB_eq, missOutK_eq hx h8 hL8, missOutK_eq hx h0 hL0, missInK_eq hx hY hLY,
+    sqMulK_eq hx h8, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, sqK_eq hx, isIdK_eq hx, commM_eq hx h8, commM_eq hx h0,
     commM_eq hx hY, Bool.or_assoc]
 
 private theorem ind_eq (b : Bool) (k : Nat) :
@@ -365,7 +344,7 @@ private theorem raw_one {O S : Array (Array Nat)} {base : Array Nat} {W : Array 
   refine ⟨h.1, allLt_iff.2 fun i hi => ?_⟩
   have := hF.schreier i hi
   unfold CFSG.Monster.B.Co2.Native.schreierOK at this ⊢
-  exact parLt_of_forall (parLt_spec hc this)
+  exact CFSG.KC.Fi22Snd.parLt_of_all (parLt_spec hc this)
 
 private theorem Rp_of_canon {p : Nat} {g : Equiv.Perm (Fin 22)}
     (hc : CFSG.KS.Prim.canonK 22 5 (CFSG.KS.mask 5) (22 * 5) p = true)
@@ -382,7 +361,7 @@ private theorem chunkK_eq (R8 R0 RY : Nat) (L8 L0 LY : List Nat) (TR : Nat → N
         cntVec R8 R0 RY L8 L0 LY (pc22 (pc22 (pc22 (pc22 (TR (fget o 0 32 + a))
           (TR (fget o 1 32 + b))) (TR (fget o 2 32 + c))) (TR (fget o 3 32 + d)))
           (TR (fget o 4 32 + e))) := by
-  simp only [chunkK, strictN_eq, sumN_eq]
+  simp only [chunkK, KS.Ord.strictN_eqO, GmsPath.sumN_eq]
   rfl
 
 private noncomputable def Xc (TR LR : Nat → Nat) (κ : Nat × Nat × Nat × Nat × Nat) : Nat :=
@@ -544,7 +523,7 @@ theorem sound3003C' {PS PSI LR TR TRI : Nat → Nat} {kS BP chunks : Nat}
     intro i hi
     have e : (sumN 5 fun i => Nat.shiftLeft (roff 22 (22 * 5) (LR i)) (Nat.mul 32 i)) =
         ∑ v ∈ Finset.range 5, roff 22 (22 * 5) (LR v) * (2 ^ 32) ^ v := by
-      rw [sumN_eq]
+      rw [GmsPath.sumN_eq]
       refine Finset.sum_congr rfl fun v _ => ?_
       change roff 22 (22 * 5) (LR v) <<< (32 * v) = _
       rw [Nat.shiftLeft_eq, pow_mul]
@@ -554,7 +533,7 @@ theorem sound3003C' {PS PSI LR TR TRI : Nat → Nat} {kS BP chunks : Nat}
       exact lt_of_le_of_lt Nat.and_le_right (by norm_num)) i hi
   have htot : sumN 22 V =
       ∑ κ ∈ box, cntVec (unkey k8) (unkey k0) (unkey kY) L8 L0 LY (Xc TR LR κ) := by
-    rw [sumN_eq, sum_box]
+    rw [GmsPath.sumN_eq, sum_box]
     refine Finset.sum_congr rfl fun a ha => ?_
     rw [← hk a (Finset.mem_range.1 ha), chunkK_eq, ho 0 (by norm_num), ho 1 (by norm_num),
       ho 2 (by norm_num), ho 3 (by norm_num), ho 4 (by norm_num)]

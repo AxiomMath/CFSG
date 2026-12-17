@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.S56Coord
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56J
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Coprime
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Frat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem Hyp.s56_X_le_normalizer_Q0 (hd : d.Hyp) :
   hd.s56_X_le_M.trans (s56_M_le_normalizer_Q0 d)
 
 theorem Hyp.s56_Q_le_Q0 (hd : d.Hyp) : d.s56Q ≤ d.s56Q0 :=
-  S56.commutator_zpowers_le (hd.s56_X_le_normalizer_Q0 (mem_zpowers _))
+  commutator_zpowers_le_of_mem_normalizer (hd.s56_X_le_normalizer_Q0 (mem_zpowers _))
 
 theorem Hyp.s56_M_le_normalizer_Q (h49 : d.Thm49Statement) (hd : d.Hyp) :
     d.M ≤ normalizer (d.s56Q : Set G) := by
@@ -110,7 +111,7 @@ theorem Hyp.s56_J_eq_comm (hd : d.Hyp) : ⁅d.s56J, zpowers d.x₅⁆ = d.s56J :
       k ∈ zpowers d.z := fun k hk =>
     hd.s56_J_cent_x5 (mem_inf.1 hk).1
       (mem_centralizer_iff.1 (mem_inf.1 hk).2 d.x₅ (mem_zpowers _)).symm
-  have hKJ : ⁅d.s56J, zpowers d.x₅⁆ ≤ d.s56J := S56.commutator_zpowers_le hd.s56_x5_normalizes_J
+  have hKJ : ⁅d.s56J, zpowers d.x₅⁆ ≤ d.s56J := commutator_zpowers_le_of_mem_normalizer hd.s56_x5_normalizes_J
   set K := ⁅d.s56J, zpowers d.x₅⁆ with hKdef
   have hJM : d.s56J ≤ d.M := hd.s56_J_le_M
   have hzK : d.z ∈ K := by

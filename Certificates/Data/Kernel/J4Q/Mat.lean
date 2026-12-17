@@ -147,3 +147,85 @@ open CFSG.KC.Loop CFSG.Sporadic.J4.Native
 end CFSG.KC.J4Q
 
 end
+
+namespace CFSG.KC.J4Row
+open CFSG.KC.J4Q
+
+public theorem neN_ne {a b : Nat} (h : neN a b = true) : a ≠ b := by
+  rintro rfl
+  unfold neN notB at h
+  rw [Nat.beq_refl] at h
+  exact Bool.false_ne_true h
+
+end CFSG.KC.J4Row
+
+namespace CertificateChecks.KernelJ4PK
+open CFSG.KC.J4Q
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KC.J4NPV.vj_andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> decide
+
+end CertificateChecks.KernelJ4PK
+
+namespace CFSG.KS.J4Loc
+open CFSG.KC.J4Q
+
+public theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
+  revert h
+  cases a <;> cases b <;> decide
+
+end CFSG.KS.J4Loc
+
+namespace CFSG.KC.J4NP
+open CFSG.KC.J4Q
+
+public theorem notB_true {b : Bool} (h : notB b = true) : b = false := by
+  cases b
+  · rfl
+  · exact absurd h (by decide)
+
+end CFSG.KC.J4NP
+
+namespace CFSG.KC.J4Q
+
+public theorem notB_eq (b : Bool) : notB b = !b := by cases b <;> rfl
+
+end CFSG.KC.J4Q
+
+namespace CFSG.KC.J4Q
+
+public theorem _root_.CFSG.KC.J4NPV.vj_strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.J4Q
+
+namespace CFSG.KC.J4Q
+
+public theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
+
+end CFSG.KC.J4Q
+
+namespace CertificateChecks.KernelCo1M
+open CFSG.KC.J4Q
+set_option maxRecDepth 400000
+
+public theorem cm72_andB {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
+  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact (Bool.false_ne_true h).elim
+
+end CertificateChecks.KernelCo1M
+
+namespace CFSG.KS.J4NP7850
+open CFSG.KC.J4Q
+
+public theorem _root_.CertificateChecks.KernelJ4Q.orB_eq'' (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
+
+end CFSG.KS.J4NP7850
+
+namespace CertificateChecks.KernelJ4M2
+open CFSG.KC.J4Q
+set_option maxRecDepth 400000
+
+public theorem orB_false (b : Bool) : orB false b = b := rfl
+
+end CertificateChecks.KernelJ4M2

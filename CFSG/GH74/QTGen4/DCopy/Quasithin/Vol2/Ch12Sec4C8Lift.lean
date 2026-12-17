@@ -88,7 +88,7 @@ theorem comp1248Lift_of_F4
   have hKO : K ≤ Subgroup.centralizer
       (oddCoreIn (Subgroup.centralizer (U₀ : Set G)) : Set G) := by
     refine le_centralizer_of_inverts hF.z_sq hKz ?_ h115₀.inverts_oddCoreIn
-    exact (hK.1.trans (Subgroup.centralizer_le hU₀U)).trans (le_normalizer_oddCoreIn _)
+    exact (hK.1.trans (Subgroup.centralizer_le hU₀U)).trans (E3.le_normalizer_oddCoreIn _)
 
   have hq := qtkeCore_of_cat hyp.nonabelian hyp.qtke
   have hSQ : CFSG.SectionRank.IsSQTKCat ↥(Subgroup.centralizer (U₀ : Set G)) :=
@@ -100,7 +100,7 @@ theorem comp1248Lift_of_F4
   have hK2 : Id2519.IsTwoComponentIn K
       (Subgroup.centralizer (U₀ : Set G) ⊓ Subgroup.centralizer (U : Set G)) := by
     rw [inf_eq_right.2 (Subgroup.centralizer_le hU₀U)]
-    exact Id2519.isTwoComponentIn_of_isComponentIn hK (E6.two_dvd_card_of_isQuasisimple hKq)
+    exact Id2519.isTwoComponentIn_of_isComponentIn hK (E6.E68Proof.two_dvd_card_of_quasisimple hKq)
   obtain ⟨K₁, hK₁, hKK₁⟩ := hI31 G (Subgroup.centralizer (U₀ : Set G)) U K hSQ hUH₀
     (hT2.to_le hS.le) hK2 hKO
 
@@ -108,7 +108,7 @@ theorem comp1248Lift_of_F4
   have hVZ : V ≤ Subgroup.centralizer (Q : Set G) :=
     Subgroup.le_centralizer_iff.1 inf_le_right
   have hUN : ∀ u ∈ U, CFSG.conjugate K₁ u = K₁ := fun u hu =>
-    QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.2
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2
       (E6.mem_normalizer_of_mem_center_sylow hQ₀ hK₁ (hVQ (hS.le hu)) (hVZ (hS.le hu)))
   have hKK₁' : K ≤ K₁ := hKK₁.trans (iSup₂_le fun u hu => (hUN u hu).le)
 
@@ -116,7 +116,7 @@ theorem comp1248Lift_of_F4
   have hQK : Q ≤ Subgroup.normalizer (K : Set G) := by
     intro g hg
     have hKg := Unc25G2.isComponentIn_conjugate hK (hQU.1 hg)
-    exact QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.1
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1
       (huniq hWU hXNU hXU _ _ hKg hK)
 
   have hS₁ : IsSylowTwoOf (Q ⊓ K₁) K₁ := E6.isSylowTwoOf_inf_of_subnormal' hQ₀ hK₁.1 hK₁.2.2

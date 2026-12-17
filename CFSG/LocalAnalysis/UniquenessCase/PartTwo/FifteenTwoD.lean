@@ -88,29 +88,6 @@ private theorem s15_TwoD_conj_fixV_lStar (D : Data G) {V₀ V L : Subgroup G}
         (s15_T7_kappa_act V₀ (v1Sub D.M V₀ V hV L) V hV h01 hg0 g.2 x).symm
     _ = s15T7Kappa V₀ (v1Sub D.M V₀ V hV L) V hV h01 x := by rw [hxfix]
 
-private theorem s15_TwoD_mem_fixV_zpowers {W : Type*} [CommGroup W] {φ : MulAut W} {v : W} :
-    v ∈ fixV (Subgroup.zpowers φ) ↔ φ v = v := by
-  constructor
-  · intro h
-    exact mem_fixV.mp h φ (Subgroup.mem_zpowers φ)
-  · intro h
-    rw [mem_fixV]
-    intro x hx
-    let H : Subgroup (MulAut W) :=
-      { carrier := {x | x v = v}
-        one_mem' := rfl
-        mul_mem' := by
-          intro a b ha hb
-          show (a * b) v = v
-          rw [MulAut.mul_apply, hb, ha]
-        inv_mem' := by
-          intro a ha
-          show a.symm v = v
-          have := congrArg (fun w => a.symm w) ha
-          simpa using this.symm }
-    have hH : Subgroup.zpowers φ ≤ H := Subgroup.zpowers_le.mpr h
-    exact hH hx
-
 private theorem s15_TwoD_lStar_centSub_wStar (D : Data G) (h1217 : R1217 D)
     {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
     (hL : barSub V₀ V hV L ≠ ⊥) :
@@ -141,10 +118,10 @@ private theorem s15_TwoD_lStar_centSub_wStar (D : Data G) (h1217 : R1217 D)
         rw [hWm]; rfl
       rw [hUeq]
       intro u hu
-      rw [s15_TwoD_mem_fixV_zpowers]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       exact mem_centSub.1 hφfix u hu
     · intro u hu
-      rw [s15_TwoD_mem_fixV_zpowers]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       exact mem_fixV.mp (s15_TwoD_conj_fixV_lStar D h hV hm hu) φ hφL
   have hφ1 : φ = 1 := by
     refine MulEquiv.ext fun v => ?_
@@ -187,7 +164,7 @@ private theorem s15_TwoD_card_lBar_eq_lStar (D : Data G) (h1217 : R1217 D)
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hLs : L ≤ stabTil V₀ V := h.le.trans hMs
-  have hLs₁ : L ≤ stabTil (v1Sub D.M V₀ V hV L) V := h.le.trans (s15_T7_le_stabTil_v1Sub h)
+  have hLs₁ : L ≤ stabTil (v1Sub D.M V₀ V hV L) V := h.le.trans (s15_Three_M_le_stabTil_star h)
   let ψ₀ : ↥L →* MulAut (Vtil V₀ V hV) := (actTil V₀ V hV).comp (Subgroup.inclusion hLs)
   let ψ₁ : ↥L →* MulAut (Vtil (v1Sub D.M V₀ V hV L) V hV) :=
     (actTil (v1Sub D.M V₀ V hV L) V hV).comp (Subgroup.inclusion hLs₁)

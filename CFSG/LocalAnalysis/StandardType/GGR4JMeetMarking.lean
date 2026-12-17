@@ -4,36 +4,14 @@ public import CFSG.LocalAnalysis.StandardType.GGR4JMeetKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGTCJDatum
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67AltRed
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-private theorem mkr_commutatorElement_central {L : Type} [Group L] {z : L}
-    (hz : z ∈ Subgroup.center L) (x y : L) :
-    (x * z) * y * (x * z)⁻¹ * y⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  let : Bracket L L := commutatorElement
-  show ⁅x * z, y⁆ = ⁅x, y⁆
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have hz1 : ⁅z, y⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp hz y).symm
-  rw [hz1, mul_one]
-  group
-
-private theorem mkr_commutatorElement_central_right {L : Type} [Group L] {z : L}
-    (hz : z ∈ Subgroup.center L) (x y : L) :
-    x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  let : Bracket L L := commutatorElement
-  show ⁅x, y * z⁆ = ⁅x, y⁆
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have hz1 : ⁅x, z⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact Subgroup.mem_center_iff.mp hz x
-  rw [hz1, mul_one]
-  group
 
 private theorem mkr_commutatorElement_out {L : Type} [Group L] (a b : L) :
     (Quotient.out (QuotientGroup.mk a : L ⧸ Subgroup.center L) : L) *
@@ -157,7 +135,7 @@ private theorem mkr_inner_of_marking {G : Type} [Group G] {Bs L : Subgroup G} {R
     rw [heq]
     exact hconj
   have hα1 : MulAut.conj (k⁻¹) * σ = 1 :=
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.eq_one_of_forall_mem_center
+    eq_one_of_forall_mem_center
       (Group.isPerfect_def.mpr hperf) _ hαmod
   refine ⟨k, k.2, fun l => ?_⟩
   have h := congrArg (fun f : MulAut ↥L => (f l : ↥L)) hα1
@@ -202,7 +180,7 @@ private theorem mkr_twE6_witness {n : ℕ} {Q : LargeEvenRawCont}
   obtain ⟨K, _, hfin, hK, hq⟩ := h
   let := hfin
   have : CharP K 2 :=
-    CFSG.StandardType.TCJ.tcjDatum_charP_two_of_card (by rw [hK, pow_mul])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, pow_mul])
   have : Finite (LargeEvenCenterQuot
       (LargeEvenTwistedH (LargeEvenCartanE 6) K LargeEvenRhoE6 n)) :=
     CFSG.StandardType.TCJ.tcjDatum_finite_twistedH

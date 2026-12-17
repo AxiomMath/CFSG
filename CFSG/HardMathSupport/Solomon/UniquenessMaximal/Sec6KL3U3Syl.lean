@@ -44,7 +44,7 @@ theorem factorization_card_GL_three (hK : Nat.card K % 3 = 1) :
     Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul h1 h2, Nat.factorization_mul h1 h4, Nat.factorization_pow]
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply, smul_eq_mul]
   rw [Nat.factorization_eq_zero_of_not_dvd h3q, Nat.factorization_eq_zero_of_not_dvd h3q1,
     factorization_sq_add_add_one Nat.prime_three (by omega) hd,
     Nat.Prime.factorization_self Nat.prime_three]

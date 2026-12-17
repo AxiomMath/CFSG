@@ -5,6 +5,8 @@ public import Mathlib.Algebra.Module.ZMod
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -82,17 +84,6 @@ theorem conjClass_mono {M M' : Subgroup G} (h : M ≤ M') (z : G) :
   rintro _ ⟨m, hm, rfl⟩
   exact ⟨m, h hm, rfl⟩
 
-theorem map_conj_eq {P : Subgroup G} {g : G} (hg : g ∈ normalizer (P : Set G)) :
-    P.map (MulAut.conj g : G →* G) = P := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.1 hg y).1 hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (mem_normalizer_iff.1 hg _).2 (by simpa [mul_assoc] using hx), ?_⟩
-    change g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
 @[expose] def restrictAut (α : MulAut G) (P : Subgroup G) (hP : P.map (α : G →* G) = P) :
     MulAut P :=
   (α.subgroupMap P).trans (MulEquiv.subgroupCongr hP)
@@ -138,21 +129,6 @@ theorem eq_one_of_pow_seven_of_modEq {P : Type*} [Group P] [Finite P] (β : MulA
   have hx : x ∈ fixedPoints (zpowers β) P := huniv ▸ Set.mem_univ x
   exact hx ⟨β, mem_zpowers β⟩
 
-theorem eq_top_of_forall_sylow_le {J : Type*} [Group J] [Finite J] (F : Subgroup J)
-    (h : ∀ p : ℕ, p.Prime → ∃ P : Sylow p J, (P : Subgroup J) ≤ F) : F = ⊤ := by
-  apply Subgroup.eq_top_of_card_eq
-  apply Nat.dvd_antisymm (card_subgroup_dvd_card F)
-  rw [← Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.le_def]
-  intro p
-  by_cases hp : p.Prime
-  · have := Fact.mk hp
-    obtain ⟨P, hP⟩ := h p hp
-    have h1 : p ^ (Nat.card J).factorization p ∣ Nat.card F := by
-      rw [← P.card_eq_multiplicity]
-      exact card_dvd_of_le hP
-    exact (hp.pow_dvd_iff_le_factorization Nat.card_pos.ne').1 h1
-  · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
-
 theorem eq_one_of_pow_seven_eq_one {J : Type*} [Group J] [Finite J]
     (h7 : ¬ 7 ∣ Nat.card J)
     (hprop : ∀ m, m ∣ Nat.card J → m ≠ Nat.card J → ∀ d, d ∣ m → d ≡ m [MOD 7] → d = m)
@@ -169,7 +145,7 @@ theorem eq_one_of_pow_seven_eq_one {J : Type*} [Group J] [Finite J]
     have h1 := eq_one_of_pow_seven_of_modEq _ hβ (hprop _ (card_subgroup_dvd_card P) hne)
     exact congrArg (fun γ : MulAut P => (γ ⟨x, hx⟩ : J)) h1
   have htop : MonoidHom.eqLocus (α : J →* J) (MonoidHom.id J) = ⊤ := by
-    refine eq_top_of_forall_sylow_le _ fun p hp => ?_
+    refine eq_top_of_forall_prime_sylow_le _ fun p hp => ?_
     have := Fact.mk hp
     have h7n : ¬ 7 ∣ Nat.card (Sylow p J) := fun h => h7 (h.trans
       ((Classical.arbitrary (Sylow p J)).card_dvd_index.trans (index_dvd_card _)))
@@ -518,7 +494,7 @@ theorem eq_or_eq_of_maximal [Finite G] {z : G} {R N₀ M : Subgroup G} (hRN₀ :
     rw [← hJM', card_conjClass, ← inf_relIndex_right, inf_comm, hJz]
     rfl
   have hgR : g ∈ normalizer (R : Set G) := hMR (hN₀M hg)
-  set c := restrictAut (MulAut.conj g) J (map_conj_eq (hN₀J hg)) with hc
+  set c := restrictAut (MulAut.conj g) J (seven_eight_core_grp_map_conj_eq_self (hN₀J hg)) with hc
   have hcR : (R.subgroupOf J).map (c : J →* J) = R.subgroupOf J := by
     ext x
     constructor

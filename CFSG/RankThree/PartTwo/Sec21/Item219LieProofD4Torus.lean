@@ -91,7 +91,7 @@ theorem mem_graphFixedRootTorus_of_commute {ζ : (trialityFixedField K σ.toRing
       exact hx
   obtain ⟨h, hh, w, hw, rfl⟩ := exists_eq_mul_canonicalRep_of_mem_normalizer σ
     (Sec4.Res417Eight.rootCharKernel_outer_inter_middle_three hζ) hVT
-    (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)) hg hgV
+    (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)) hg hgV
   have hhT : h ∈ torusGroup TwistTag.D4.tag K :=
     (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hh).1).1
   have hfix : ∀ d ∈ torusGroup TwistTag.D4.tag K,
@@ -124,26 +124,6 @@ theorem rotT_mem : rotT K ∈ graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
   pow_mem (mul_mem (trialityMiddleRep_mem_graphFixedRootGroup _)
     (trialityOuterRep_mem_graphFixedRootGroup _)) 2
 
-theorem trialityTorusHom_one_right (a : Kˣ) :
-    trialityTorusHom σ (a, 1) = trialityOuterTorus K σ a := by
-  change trialityOuterTorus K σ a * trialityMiddleTorus K σ 1 = _
-  rw [trialityMiddleTorus, map_one, torusElt_one, mul_one]
-
-theorem trialityTorusHom_one_left (b : (trialityFixedField K σ.toRingHom)ˣ) :
-    trialityTorusHom σ (1, b) = trialityMiddleTorus K σ b := by
-  change trialityOuterTorus K σ 1 * trialityMiddleTorus K σ b = _
-  rw [trialityOuterTorus_eq]
-  simp only [map_one, torusElt_one, one_mul]
-
-theorem trialityNorm_fixedUnit (hσ3 : σ ^ 3 = 1) (b : (trialityFixedField K σ.toRingHom)ˣ) :
-    trialityNorm σ hσ3 (trialityFixedUnit K σ b) = b ^ 3 := by
-  have hinj : Function.Injective (trialityFixedUnit K σ) :=
-    Units.map_injective (f := (trialityFixedField K σ.toRingHom).subtype.toMonoidHom)
-      Subtype.val_injective
-  apply hinj
-  rw [trialityFixedUnit_norm, units_map_trialityFixedUnit, units_map_trialityFixedUnit, map_pow,
-    pow_succ, pow_two]
-
 theorem reps_conj_trialityTorusHom (hσ3 : σ ^ 3 = 1) (a : Kˣ)
     (b : (trialityFixedField K σ.toRingHom)ˣ) :
     trialityOuterRep K * trialityTorusHom σ (a, b) * (trialityOuterRep K)⁻¹ =
@@ -158,11 +138,11 @@ theorem reps_conj_trialityTorusHom (hσ3 : σ ^ 3 = 1) (a : Kˣ)
   have hconj : ∀ (n u v : ModGL TwistTag.D4.tag K), n * (u * v) * n⁻¹ =
       (n * u * n⁻¹) * (n * v * n⁻¹) := fun n u v => by group
   constructor
-  · rw [hsplit, hconj, hoo, hom, ← trialityTorusHom_one_right, ← trialityTorusHom_one_right,
+  · rw [hsplit, hconj, hoo, hom, ← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst, ← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst,
       ← trialityTorusHom_one_left, ← map_mul, ← map_mul]
     congr 1
     simp only [Prod.mk_mul_mk, one_mul, mul_one]
-  · rw [hsplit, hconj, hmo, hmm, ← trialityTorusHom_one_right, ← trialityTorusHom_one_left,
+  · rw [hsplit, hconj, hmo, hmm, ← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst, ← trialityTorusHom_one_left,
       ← trialityTorusHom_one_left, ← map_mul, ← map_mul]
     congr 1
     simp only [Prod.mk_mul_mk, one_mul, mul_one]

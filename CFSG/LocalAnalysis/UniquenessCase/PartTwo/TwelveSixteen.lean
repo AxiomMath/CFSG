@@ -39,7 +39,7 @@ theorem le_rankThreeGamma {p : ℕ} (hp : p.Prime) {X : Subgroup G} (hXp : IsPGr
   have h1 : 1 ≤ CFSG.Open.pRank p X :=
     CFSG.SectionRank.le_pRank hp.one_lt ((Subgroup.zpowers_le).2 x.2) hE hcard
   exact Subgroup.le_normalizer.trans
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore le_rfl h1)
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' le_rfl h1)
 
 theorem mem_calP (D : Data G) {W : Subgroup G} (hW : InCalV D.M W) (hTI : IsTI W) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup G} (hXp : IsPGroup p X)
@@ -63,12 +63,12 @@ theorem inf_centralizer_cClos_eq_bot (D : Data G) {W : Subgroup G} (hW : InCalV 
     exact TwelveShort.isSylowIn_of_le D D.sylowM.le
   have hWnorm : (W.subgroupOf (normalizer (W : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
-  have hWp : IsPGroup 2 W := B2F.isPGroup_of_isElemAbelian hW.2.2.2
+  have hWp : IsPGroup 2 W := G92.isPGroup_two_of_elem hW.2.2.2
   have hWT : W ≤ D.T := hsyl.le_of_normal Subgroup.le_normalizer hWnorm hWp
   have hrk := TwelveSeven.two_lt_rk_of_card hW.2.2.2 h8
   have hWW : W ≤ E3.wClos W 1 D.T := E3.le_wClos_of_mQuot_le_self hW.2.2.2 hWT le_rfl
     (k := 1) (by rw [E3.mQuot_self]; norm_num) (by omega)
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 h1
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.1 h1
   have hW1g : conjSubgroup (E3.wClos W 1 D.T) g = E3.wClos W 1 D.T :=
     conjSubgroup_eq_iff_mem_normalizer.2 hgN
   have hW1T : E3.wClos W 1 D.T ≤ D.T := E3.wClos_le 1 D.T

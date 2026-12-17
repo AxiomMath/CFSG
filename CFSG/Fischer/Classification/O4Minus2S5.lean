@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.SymmetricFiveTranspositions
 public import CFSG.Timmesfeld.Transvection.QTwoThin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -16,14 +18,14 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   QuadraticMap.ofPolar (fun x => x 0 + x 0 * x 1 + x 1 + x 2 * x 3)
     (by
       intro a x
-      rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one a with rfl | rfl <;> simp)
+      rcases zmod2_cases a with rfl | rfl <;> simp)
     (by
       intro x y z
       simp only [QuadraticMap.polar, Pi.add_apply]
       ring)
     (by
       intro a x y
-      rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one a with rfl | rfl <;>
+      rcases zmod2_cases a with rfl | rfl <;>
         simp [QuadraticMap.polar, Pi.add_apply])
 
 @[simp]
@@ -128,24 +130,6 @@ theorem GL_mulVec_mul (A B : GL (Fin 4) (ZMod 2)) (x : Fin 4 → ZMod 2) :
         ((B : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) := by
   rw [Units.val_mul, Matrix.mulVec_mulVec]
 
-theorem GL_mulVec_inv_mul (A : GL (Fin 4) (ZMod 2)) (x : Fin 4 → ZMod 2) :
-    (((A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
-      ((A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x)) = x := by
-  rw [Matrix.mulVec_mulVec]
-  change (((A⁻¹ * A : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) = x
-  have h : ((A⁻¹ * A : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) = 1 := by
-    rw [show A⁻¹ * A = (1 : GL (Fin 4) (ZMod 2)) from inv_mul_cancel A, Units.val_one]
-  rw [h, Matrix.one_mulVec]
-
-theorem GL_mulVec_mul_inv (A : GL (Fin 4) (ZMod 2)) (x : Fin 4 → ZMod 2) :
-    ((A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
-      (((A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x)) = x := by
-  rw [Matrix.mulVec_mulVec]
-  change (((A * A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) = x
-  have h : ((A * A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) = 1 := by
-    rw [show A * A⁻¹ = (1 : GL (Fin 4) (ZMod 2)) from mul_inv_cancel A, Units.val_one]
-  rw [h, Matrix.one_mulVec]
-
 theorem O4m_isometry (A : O4m) :
     ∀ x, stdQ (((A : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) =
       stdQ x :=
@@ -162,7 +146,7 @@ noncomputable def actIndex (A : O4m) (i : Fin 5) : Fin 5 :=
       have h0 : isoVec i = 0 := by
         have := congrArg (fun y =>
           (((A : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2))⁻¹) *ᵥ y) h
-        simpa [GL_mulVec_inv_mul] using this
+        simpa [CFSG.GL_inv_mulVec] using this
       exact isoVec_ne_zero i h0))
 
 theorem actIndex_spec (A : O4m) (i : Fin 5) :
@@ -175,7 +159,7 @@ theorem actIndex_spec (A : O4m) (i : Fin 5) :
       have h0 : isoVec i = 0 := by
         have := congrArg (fun y =>
           (((A : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2))⁻¹) *ᵥ y) h
-        simpa [GL_mulVec_inv_mul] using this
+        simpa [CFSG.GL_inv_mulVec] using this
       exact isoVec_ne_zero i h0))).symm
 
 theorem actIndex_injective (A : O4m) : Function.Injective (actIndex A) := by
@@ -188,7 +172,7 @@ theorem actIndex_injective (A : O4m) : Function.Injective (actIndex A) := by
     rw [hi, hj, hij]
   have := congrArg (fun y =>
     (((A : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2))⁻¹) *ᵥ y) h
-  simpa [GL_mulVec_inv_mul] using this
+  simpa [CFSG.GL_inv_mulVec] using this
 
 noncomputable def actO4m : O4m →* Equiv.Perm (Fin 5) where
   toFun A := Equiv.ofBijective (actIndex A) (actIndex_injective A).bijective_of_finite
@@ -259,7 +243,7 @@ theorem actO4m_transvection_apply_eq_iff {v : Fin 4 → ZMod 2} (hv : stdQ v = 1
         rw [add_zero]
         exact hspec
       exact add_left_cancel h1
-    rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one
+    rcases zmod2_cases
       (polar stdQ (isoVec i) v) with h0 | h1
     · exact h0
     · rw [h1, one_smul] at hB
@@ -282,15 +266,15 @@ theorem card_isoVec_orthogonal (v : Fin 4 → ZMod 2) (hv : stdQ v = 1) :
   decide +kernel
 
 theorem support_actO4m_transvection {v : Fin 4 → ZMod 2} (hv : stdQ v = 1) :
-    (actO4m ⟨orthTransvectionGL stdQ v, orthTransvectionGL_mem_O4m hv⟩).support =
+    (actO4m ⟨orthTransvectionGL stdQ v, orthTransvectionGL_mem_O4m hv⟩).supportFinset =
       Finset.univ \ Finset.univ.filter (fun i : Fin 5 => polar stdQ (isoVec i) v = 0) := by
   ext i
-  rw [Equiv.Perm.mem_support]
+  rw [Equiv.Perm.mem_supportFinset_iff]
   rw [ne_eq, actO4m_transvection_apply_eq_iff hv i]
   simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_filter]
 
 theorem card_support_actO4m_transvection {v : Fin 4 → ZMod 2} (hv : stdQ v = 1) :
-    (actO4m ⟨orthTransvectionGL stdQ v, orthTransvectionGL_mem_O4m hv⟩).support.card = 2 := by
+    (actO4m ⟨orthTransvectionGL stdQ v, orthTransvectionGL_mem_O4m hv⟩).supportFinset.card = 2 := by
   rw [support_actO4m_transvection hv,
     Finset.card_sdiff_of_subset (Finset.filter_subset _ _),
     card_isoVec_orthogonal v hv]
@@ -298,7 +282,7 @@ theorem card_support_actO4m_transvection {v : Fin 4 → ZMod 2} (hv : stdQ v = 1
 
 theorem isSwap_actO4m_transvection {v : Fin 4 → ZMod 2} (hv : stdQ v = 1) :
     (actO4m ⟨orthTransvectionGL stdQ v, orthTransvectionGL_mem_O4m hv⟩).IsSwap := by
-  rw [← Equiv.Perm.card_support_eq_two]
+  rw [← Equiv.Perm.card_supportFinset_eq_two]
   exact card_support_actO4m_transvection hv
 
 theorem card_stdQ_one : Fintype.card {v : Fin 4 → ZMod 2 // stdQ v = 1} = 10 := by
@@ -394,13 +378,13 @@ theorem conj_orthTransvectionGL {A : GL (Fin 4) (ZMod 2)}
     rw [GL_mulVec_mul, GL_mulVec_mul]
     rw [orthTransvectionGL_mulVec hv]
     rw [Matrix.mulVec_add, Matrix.mulVec_smul]
-    rw [GL_mulVec_mul_inv]
+    rw [GL_mulVec_inv]
     have hpolar : polar Q (((A⁻¹ : GL (Fin 4) (ZMod 2)) :
         Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) v =
         polar stdQ x ((A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v) := by
       rw [← polar_of_isometry hA (((A⁻¹ : GL (Fin 4) (ZMod 2)) :
         Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) v]
-      rw [GL_mulVec_mul_inv]
+      rw [GL_mulVec_inv]
     congr 2
   have hR : (((orthTransvectionGL stdQ ((A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v) :
         GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) =
@@ -454,7 +438,7 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
     by_contra h
     push Not at h
     have hzero : ∀ x, Q x = 0 := fun x => by
-      rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one (Q x) with h0 | h1
+      rcases zmod2_cases (Q x) with h0 | h1
       · exact h0
       · exact absurd h1 (h x)
     have hBzero : ∀ x y, B x y = 0 := by
@@ -496,7 +480,7 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
     intro h
     rw [Submodule.mem_span_singleton] at h
     obtain ⟨a, ha⟩ := h
-    rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [zero_smul] at ha
       exact he2_ne ha.symm
     · rw [one_smul] at ha
@@ -506,10 +490,10 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
   have hli12 : LinearIndependent (ZMod 2) ![e1, e2] := by
     rw [LinearIndependent.pair_iff]
     intro a b hab
-    rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one b with hb | hb
+    rcases zmod2_cases b with hb | hb
     · subst hb
       have ha : a = 0 := by
-        rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one a with ha | ha
+        rcases zmod2_cases a with ha | ha
         · exact ha
         · subst ha
           rw [one_smul, zero_smul, add_zero] at hab
@@ -522,9 +506,9 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
         refine ⟨a, ?_⟩
         have h' : e2 + a • e1 = 0 := by
           have := congrArg (fun x => x + a • e1) hab
-          simpa [add_assoc, CFSG.Timmesfeld.Transvection.QTwo.add_self_zmod_two] using this
+          simpa [add_assoc, add_self_pi] using this
         have h'' := congrArg (fun x => x + a • e1) h'
-        simpa [add_assoc, CFSG.Timmesfeld.Transvection.QTwo.add_self_zmod_two] using h''.symm
+        simpa [add_assoc, add_self_pi] using h''.symm
       exact absurd he2span he2_not_mem
   obtain ⟨e3', he3'⟩ :=
     CFSG.Timmesfeld.Transvection.QTwo.exists_pairings_of_nondeg
@@ -540,7 +524,7 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
     by_cases h : Q e3' = 0
     · simp [e3, h]
     · have h1 : Q e3' = 1 := by
-        rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one (Q e3') with h0 | h1
+        rcases zmod2_cases (Q e3') with h0 | h1
         · exact absurd h0 h
         · exact h1
       simp only [e3, ite_eq_right h]
@@ -596,7 +580,7 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
     have hc0 : c 0 = 0 := by
       have h : c 0 • e1 = 0 := by
         simpa [Fin.sum_univ_three, hc1, hc2] using hc
-      rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one (c 0) with h0 | h0
+      rcases zmod2_cases (c 0) with h0 | h0
       · exact h0
       · rw [h0, one_smul] at h
         exact absurd h he1_ne
@@ -616,7 +600,7 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
   have he0_e2polar : polar Q e0 e2 = 0 := by
     simpa [B, QuadraticMap.polarBilin_apply_apply] using he0_e2' 
   have he0_Q : Q e0 = 1 := by
-    rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one (Q e0) with h0 | h1
+    rcases zmod2_cases (Q e0) with h0 | h1
     · exfalso
       have he0e2_Q : Q (e0 + e2) = 0 := by
         rw [QuadraticMap.map_add Q, h0, he2_Q, he0_e2polar]
@@ -631,8 +615,8 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
           decide
         have hpair := congrArg (fun x => B x e1) hab
         simp only [map_add, map_smul, map_zero] at hpair
-        rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one a with ha | ha <;>
-          rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one b with hb | hb
+        rcases zmod2_cases a with ha | ha <;>
+          rcases zmod2_cases b with hb | hb
         · exact ⟨ha, hb⟩
         · exfalso
           have h : e0 + e2 = 0 := by simpa [ha, hb] using hab
@@ -646,7 +630,7 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
           exact one_ne_zero this
         · exfalso
           rw [ha, hb, one_smul, one_smul] at hab
-          rw [← add_assoc, CFSG.Timmesfeld.Transvection.QTwo.add_self_zmod_two,
+          rw [← add_assoc, add_self_pi,
             zero_add] at hab
           exact he2_ne hab
       let W' : Submodule (ZMod 2) (Fin 4 → ZMod 2) :=
@@ -666,14 +650,14 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
         rw [Submodule.mem_span_pair] at hw
         obtain ⟨a, b, hst⟩ := hw
         rw [← hst]
-        rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one a with ha | ha <;>
-          rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one b with hb | hb <;>
+        rcases zmod2_cases a with ha | ha <;>
+          rcases zmod2_cases b with hb | hb <;>
           subst ha <;> subst hb
         · simp
         · simpa using he0e2_Q
         · simpa using h0
         · simpa only [one_smul, ← add_assoc,
-            CFSG.Timmesfeld.Transvection.QTwo.add_self_zmod_two, zero_add] using he2_Q
+            add_self_pi, zero_add] using he2_Q
       exact hno ⟨W', hW'dim, hW'Q⟩
     · exact h1
   have he1e0 : B e1 e0 = 1 := by rw [hsymm, he0_e1']
@@ -734,10 +718,10 @@ theorem exists_isometry_stdQ {Q : QuadraticForm (ZMod 2) (Fin 4 → ZMod 2)}
       simp [Fin.sum_univ_four, v]
     rw [hsum, hQfour]
     have hy0 : y 0 * y 0 = y 0 := by
-      rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one (y 0) with h | h <;>
+      rcases zmod2_cases (y 0) with h | h <;>
         simp [h]
     have hy1 : y 1 * y 1 = y 1 := by
-      rcases CFSG.Timmesfeld.Transvection.QTwo.zmod_two_eq_zero_or_one (y 1) with h | h <;>
+      rcases zmod2_cases (y 1) with h | h <;>
         simp [h]
     have hBpolar : ∀ x y, polar Q x y = B x y := fun x y =>
       (QuadraticMap.polarBilin_apply_apply Q x y).symm
@@ -769,7 +753,7 @@ theorem map_conj_isomGroup {A : GL (Fin 4) (ZMod 2)}
     change stdQ (((MulAut.conj A h : GL (Fin 4) (ZMod 2)) :
       Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x) = stdQ x
     rw [conj_apply_mulVec]
-    rw [hA, hh', ← hA, GL_mulVec_mul_inv]
+    rw [hA, hh', ← hA, GL_mulVec_inv]
   · intro hg
     have hg' : ∀ y, stdQ ((g : GL (Fin 4) (ZMod 2)) *ᵥ y) = stdQ y :=
       (mem_fischerMatrixGroup_isometry_iff stdQ (g : GL (Fin 4) (ZMod 2))).mp hg
@@ -789,7 +773,7 @@ theorem map_conj_isomGroup {A : GL (Fin 4) (ZMod 2)}
         Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
           ((g : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
             ((A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ y)))]
-      rw [GL_mulVec_mul_inv, hg', hA]
+      rw [GL_mulVec_inv, hg', hA]
     · exact MulEquiv.apply_symm_apply _ _
 
 noncomputable def conjIsom {A : GL (Fin 4) (ZMod 2)}
@@ -833,7 +817,7 @@ theorem image_conj_transvectionSet {A : GL (Fin 4) (ZMod 2)}
     have hAv : (A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ v = w := by
       show (A : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ
         (((A⁻¹ : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ w) = w
-      rw [GL_mulVec_mul_inv]
+      rw [GL_mulVec_inv]
     have hv : Q v = 1 := by
       rw [← hA v, hAv, hw]
     refine ⟨⟨orthTransvectionGL Q v, orthTransvectionGL_mem_isomGroup hv⟩,

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.FixedCollection
 public import CFSG.LieType.Chevalley.TwistUnipotent
 public import CFSG.LieType.Chevalley.RelativeWeylTwist
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem wordRoots_val : ∀ ω : List (Fin τ.rank),
   | [] => rfl
   | i :: ω => by
     rw [wordRoots, List.map_cons, wordRootVecs, wordRoots_val ω, coe_smul_root,
-      ← CoxeterSystem.wordProd_reverse, wordProd_smul]
+      ← CoxeterSystem.wordProd_reverse, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     rfl
 
 theorem wordRoots_spec : ∀ ω : List (Fin τ.rank), (coxeterSystem τ).IsReduced ω →
@@ -49,15 +50,6 @@ theorem wordRoots_spec : ∀ ω : List (Fin τ.rank), (coxeterSystem τ).IsReduc
       refine ⟨hpos, ?_⟩
       rw [CoxeterSystem.wordProd_cons]
       exact height_simple_mul_smul_neg hlen' hpos hneg
-
-theorem exists_mem_of_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ a ∈ l₁, ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, ha => absurd ha List.not_mem_nil
-  | _, _, .cons hab h, a, ha => by
-    rcases List.mem_cons.1 ha with rfl | ha
-    · exact ⟨_, List.mem_cons_self .., hab⟩
-    · obtain ⟨b, hb, h'⟩ := exists_mem_of_forall₂ h a ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, h'⟩
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -83,7 +75,7 @@ theorem eq_of_reverse_prod_eq : ∀ ω : List (Fin τ.rank), (coxeterSystem τ).
       intro zs hzs
       refine list_prod_mem fun g hg => ?_
       rw [List.mem_reverse] at hg
-      obtain ⟨β, hβ, hgβ⟩ := exists_mem_of_forall₂ hzs g hg
+      obtain ⟨β, hβ, hgβ⟩ := forall₂_mem_left hzs g hg
       obtain ⟨hpos, hneg⟩ := wordRoots_spec ω hω β hβ
       exact mem_Uminus_of_mem_X hpos hneg hgβ
     set m : monomialGroup τ K :=

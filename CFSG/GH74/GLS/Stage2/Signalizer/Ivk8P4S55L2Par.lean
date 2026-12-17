@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.GorensteinWalter CFSG.LocalAnalysis.ComponentInitial
 
 section Basic
-
-theorem charP_of_card_eq_pow {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (h : Nat.card F = p ^ f) : CharP F p := by
-  have hℓ : (ringChar F).Prime := CharP.prime_ringChar F
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F (ringChar F)
-  have hdvd : p ∣ (ringChar F) ^ (n : ℕ) := by
-    rw [← hn, ← Nat.card_eq_fintype_card, h]
-    exact dvd_pow_self p (by omega)
-  have hpℓ : p = ringChar F :=
-    (Nat.prime_dvd_prime_iff_eq hp hℓ).1 (hp.dvd_of_dvd_pow hdvd)
-  rw [hpℓ]
-  exact ringChar.charP F
 
 end Basic
 
@@ -35,7 +24,7 @@ theorem l2_borelTitsConcl (hp : p.Prime) (h : Blueprint.LieModel Y .PSL 2 p f) :
   obtain ⟨-, hf, -, -, F, _, _, hcard, ⟨e⟩⟩ :=
     ComponentClassification.AutL2Facts.lieModel_psl2_data h
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := charP_of_card_eq_pow hp hf hcard
+  have : CharP F p := ASVolI.burnsideTA11_charP_of_card hp hf hcard
   have hX : LieType.BorelTits.Holds (PSL2 F) p :=
     LieType.BorelTits.holds_projectiveSpecialLinearGroup 2 F p
   have hY : LieType.BorelTits.Holds Y p := hX.of_mulEquiv e.symm
@@ -49,7 +38,7 @@ theorem l2_evenParabolics (hp : p.Prime) (hp2 : p ≠ 2) (h : Blueprint.LieModel
   obtain ⟨-, hf, -, -, -⟩ := ComponentClassification.AutL2Facts.lieModel_psl2_data h
   obtain ⟨K, _, hKfin, hcard, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := charP_of_card_eq_pow hp hf hcard
+  have : CharP K p := ASVolI.burnsideTA11_charP_of_card hp hf hcard
   have : Finite Y := Finite.of_equiv _ e.symm.toEquiv
   intro S M hSM hMtop
   let φ : Y →* LinearFlag.projectiveSL 2 K := e.toMonoidHom

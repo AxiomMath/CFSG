@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1F4
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1G2Traces
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 

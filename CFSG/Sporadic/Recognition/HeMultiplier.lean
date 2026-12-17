@@ -3,23 +3,13 @@ module
 public import CFSG.Sporadic.Recognition.HeMultiplierTables
 public import CFSG.Certificates.CosetTableCompactColumns
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Sporadic.Recognition.CoverTransferWords
 
 public section
 
 namespace CFSG.Sporadic.Recognition.HeMultiplier
 
 open CFSG.CosetTable CFSG.LieType.Multipliers CFSG.Open CFSG.Sporadic.He Subgroup
-
-theorem card_le_of_shortCheck_nil {m : ℕ} (ws : List (List (Fin m × Bool))) {k cap n : ℕ}
-    (h : subsetCheckShortCC ws [] k cap n = true) :
-    Finite (PG m ws) ∧ Nat.card (PG m ws) ≤ n := by
-  have hS : subsetOf m [] = [] := by simp [subsetOf]
-  have : Finite (PG (subsetOf m []).length (restrictWords (subsetOf m []) ws)) := by
-    rw [hS]; exact (inferInstance : Finite (PG 0 _))
-  have hc : Nat.card (PG (subsetOf m []).length (restrictWords (subsetOf m []) ws)) = 1 := by
-    rw [hS]; exact card_PG_zero _
-  have := card_le_of_subsetCheckShortCC ws [] h
-  rwa [hc, mul_one] at this
 
 theorem card_presentedGroup_le {c₃ c₂ c₁ : ℕ}
     (h₃ : subsetCheckCC heRels [0, 1, 2] c₃ 4116 = true)
@@ -45,7 +35,7 @@ theorem card_presentedCover_le {k c₃ c₂ c₁ : ℕ}
     Nat.card (PresentedGroup (coverRelators (wordSet heRels)
       fun i => FreeGroup.mk (heCommWord i))) ≤ 4030387200
   rw [coverRelators_wordSet]
-  obtain ⟨f1, c1⟩ := card_le_of_shortCheck_nil _ h₁
+  obtain ⟨f1, c1⟩ := CoverTransfer.card_PG_le_of_subsetCheckShortCC_nil _ h₁
   obtain ⟨f2, c2⟩ := card_le_of_subsetCheckShortCC heCover3 [0, 1] h₂
   obtain ⟨f3, c3⟩ := card_le_of_subsetCheckShortCC heCover [0, 1, 2] h₃
   refine ⟨f3, ?_⟩
@@ -112,23 +102,6 @@ theorem card_griessHopfMultiplier_He (hTab : heTabCheck = true)
     Nat.card (griessHopfMultiplier CFSG.Blueprint.NativeSporadic.He) = 1 :=
   card_griessHopfMultiplier_of_mulEquiv heEquivJ hTab h₃ h₂ h₁ g₃ g₂ g₁
 
-theorem card_center_dvd_griess {S Q : Type} [Group S] [Group Q] (hQ : Group.IsPerfect Q)
-    (e : Q ⧸ Subgroup.center Q ≃* S) :
-    Nat.card (Subgroup.center Q) ∣ Nat.card (griessHopfMultiplier S) := by
-  have := hQ
-  let q : Q →* S := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center Q))
-  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : q.ker = Subgroup.center Q := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change e (QuotientGroup.mk' (Subgroup.center Q) x) = 1 ↔ _
-    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  have hmap := CFSG.RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hq hker.le
-  rw [Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess S).toEquiv, ← hker,
-    ← hmap]
-  exact Subgroup.card_map_dvd (H := CFSG.RankThree.PerfectCover.hopfMultiplier S)
-    (CFSG.RankThree.PerfectCover.hopfLift q hq hker.le)
-
 theorem heldTrivialMultiplier_holds (hTab : heTabCheck = true)
     (h₃ : subsetCheckCC heRels [0, 1, 2] 3000000 4116 = true)
     (h₂ : subsetCheckCC heRels3 [0, 1] 100000 240 = true)
@@ -141,7 +114,7 @@ theorem heldTrivialMultiplier_holds (hTab : heTabCheck = true)
   obtain ⟨e⟩ := he
   have e' : Q ⧸ Subgroup.center Q ≃* J := e.trans heEquivJ
   have hdvd : Nat.card (Subgroup.center Q) ∣ Nat.card (griessHopfMultiplier J) :=
-    card_center_dvd_griess (S := J) hq.1 e'
+    AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := J) hq.1 e'
   rw [card_griessHopfMultiplier_J hTab h₃ h₂ h₁ g₃ g₂ g₁, Nat.dvd_one] at hdvd
   exact Subgroup.eq_bot_of_card_eq _ hdvd
 

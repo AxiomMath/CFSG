@@ -74,11 +74,6 @@ theorem cosetNormalizerPerm_ker_map_eq_entire_centralizer (Delta : Set G) :
   rw [cosetNormalizerPerm_ker_eq_entire_centralizer]
   exact Subgroup.map_subgroupOf_eq_of_le (Subgroup.centralizer_le_normalizer Delta)
 
-@[expose] instance cosetNormalizerCentralizerNormal (Delta : Set G) :
-    ((Subgroup.centralizer Delta).subgroupOf (Subgroup.normalizer Delta)).Normal := by
-  rw [← cosetNormalizerPerm_ker_eq_entire_centralizer]
-  infer_instance
-
 @[expose] def cosetNormalizerQuotientEquivPermRange (Delta : Set G) :
     Subgroup.normalizer Delta ⧸
         (Subgroup.centralizer Delta).subgroupOf (Subgroup.normalizer Delta) ≃*

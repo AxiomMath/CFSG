@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentDS81OddIsom
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBCentralizer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem hasCompOrSolv_sesqCentralizer {p f : ℕ} {E : Type} [Field E] (h : Unit
   obtain ⟨hsig2, hsig1, -⟩ :=
     CatalogueBUnitaryTwo.unitaryFieldConjugation_data p f h.card_eq_sq
   have hsig := CatalogueBUnitaryTwo.unitaryFieldConjugation_apply p f h.card_eq_sq
-  have hq3 : 3 ≤ p ^ f := CatLeafProof.OddInner.three_le_pow h.prime hp h.one_le
+  have hq3 : 3 ≤ p ^ f := three_le_prime_pow h.prime hp h.one_le
   have hfix := CatLeafProof.OddInner.card_fixedSubfield hsig2 hsig1 h.card_eq_sq
   have hq2 : Nat.card (CatalogueBLinearTwoDescent.fixedSubfield E
       (CatalogueBUnitaryTwo.unitaryFieldConjugation p f h.card_eq_sq)) ≠ 2 := by

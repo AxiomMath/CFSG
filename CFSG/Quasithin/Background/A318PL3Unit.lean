@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A318PL3Lin
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUOrderThree
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -222,7 +223,7 @@ theorem three_dvd_card_sub_one_of_unitary (h : UnitaryFieldData p f K) (h3 : 3 �
     exact ⟨psuConj h H, ⟨H, rfl⟩, σ, hσ, rfl⟩
   nine := fun c hc => by
     have := h.finite
-    obtain ⟨ω, hω, hω1⟩ := exists_cube_root_of_unity (K := K)
+    obtain ⟨ω, hω, hω1⟩ := rcfa_cube_root (K' := K)
       (three_dvd_card_sub_one_of_unitary h h3 hq)
     have hσ3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
     obtain ⟨E, hE9, hEc, hE3, hEfix⟩ :=

@@ -57,14 +57,14 @@ private theorem orthDerived_quasisimple_or_split {K : Type} [Field K] [Finite K]
             hidx, hnorm, hodd⟩ :=
             CFSG.RankThree.PartOne.even_minus_four_actual_derived_extraction R hR (by omega) hts
           have := hsimple
-          have hq : CFSG.IsQuasisimple ↥ρ.range := isQuasisimple_of_simple_nonabelian hnonab
+          have hq : CFSG.IsQuasisimple ↥ρ.range := HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab
           rw [show orthDerived R = ρ.range from hcomm]
           exact hq
         · obtain ⟨E, _, _, D, ψ, ρ, hψ, hρψ, hinj, hmem, hcomm, hsimple, hperf, hnonab, hcard,
             hidx, hnorm, hodd⟩ :=
             CFSG.RankThree.PartOne.even_minus_six_actual_derived_extraction R hR (by omega) hts
           have := hsimple
-          have hq : CFSG.IsQuasisimple ↥ρ.range := isQuasisimple_of_simple_nonabelian hnonab
+          have hq : CFSG.IsQuasisimple ↥ρ.range := HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab
           rw [show orthDerived R = ρ.range from hcomm]
           exact hq
 

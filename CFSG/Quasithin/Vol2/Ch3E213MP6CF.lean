@@ -12,30 +12,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 
 variable {k : Type} [Field k]
 
-theorem natAct_add (g : antiSp k) (u v : Fin 4 → k) :
-    natAct g (u + v) = natAct g u + natAct g v :=
-  Matrix.mulVec_add _ _ _
-
-theorem natAct_smul (g : antiSp k) (r : k) (v : Fin 4 → k) :
-    natAct g (r • v) = r • natAct g v :=
-  Matrix.mulVec_smul _ _ _
-
-theorem natAct_sub (g : antiSp k) (u v : Fin 4 → k) :
-    natAct g (u - v) = natAct g u - natAct g v :=
-  Matrix.mulVec_sub _ _ _
-
-theorem natAct_single_apply (g : antiSp k) (i j : Fin 4) :
-    natAct g (Pi.single j 1) i = glMat (g : GL (Fin 4) k) i j := by
-  simp [natAct]
-
-theorem spBil_natAct (g : antiSp k) (x y : Fin 4 → k) :
-    spBil (natAct g x) (natAct g y) = spBil x y := by
-  have hJ : (glMat (g : GL (Fin 4) k)).transpose * minorJ k * glMat (g : GL (Fin 4) k) =
-      minorJ k := mem_antiSp.mp g.2
-  simp only [spBil, natAct, Matrix.toBilin'_apply']
-  rw [← Matrix.vecMul_transpose _ x, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-    Matrix.mulVec_mulVec, hJ]
-
 theorem natAct_subAntiSp (F₀ : Subfield k) (g : antiSp ↥F₀) (v : Fin 4 → ↥F₀) :
     natAct (subAntiSp F₀ g) (fun i => (v i : k)) =
       fun i => ((natAct (k := ↥F₀) g v i : ↥F₀) : k) := by
@@ -44,7 +20,7 @@ theorem natAct_subAntiSp (F₀ : Subfield k) (g : antiSp ↥F₀) (v : Fin 4 →
 
 theorem spBil_coe (F₀ : Subfield k) (x y : Fin 4 → ↥F₀) :
     ((spBil x y : ↥F₀) : k) = spBil (fun i => (x i : k)) (fun i => (y i : k)) := by
-  rw [spBil_apply, spBil_apply]
+  rw [G41.bil_apply, G41.bil_apply]
   simp
 
 theorem map_conj_eq_of_mem {X : Subgroup (antiSp k)} {z : antiSp k} (hz : z ∈ X) :
@@ -89,7 +65,7 @@ theorem exists_isUpper_conj {F₀ : Subfield k} {c : antiSp k} {a b : k} (ha : a
   change c * y * c⁻¹ = uElt 0 b 0 0 at hye
   obtain ⟨j, hj⟩ := exists_three_ne_zero c
   set u := natAct c (Pi.single j 1) with hu
-  have hu3 : u 3 ≠ 0 := by rw [hu, natAct_single_apply]; exact hj
+  have hu3 : u 3 ≠ 0 := by rw [hu, G41.act_single_apply]; exact hj
   set w := natAct x (Pi.single j 1) - Pi.single j 1 with hw
   set w' := natAct y (Pi.single j 1) - Pi.single j 1 with hw'
   have hcx : c * x = uElt 0 0 a 0 * c := by rw [← hxe]; group
@@ -104,10 +80,10 @@ theorem exists_isUpper_conj {F₀ : Subfield k} {c : antiSp k} {a b : k} (ha : a
     split_ifs
     exacts [F₀.one_mem, F₀.zero_mem]
   have hwF : ∀ i, w i ∈ F₀ := fun i => by
-    rw [hw, Pi.sub_apply, natAct_single_apply]
+    rw [hw, Pi.sub_apply, G41.act_single_apply]
     exact F₀.sub_mem (hx i j) (hsF i)
   have hwF' : ∀ i, w' i ∈ F₀ := fun i => by
-    rw [hw', Pi.sub_apply, natAct_single_apply]
+    rw [hw', Pi.sub_apply, G41.act_single_apply]
     exact F₀.sub_mem (hy i j) (hsF i)
   set w₀ : Fin 4 → ↥F₀ := fun i => ⟨w i, hwF i⟩ with hw₀
   set w₀' : Fin 4 → ↥F₀ := fun i => ⟨w' i, hwF' i⟩ with hw₀'
@@ -119,7 +95,7 @@ theorem exists_isUpper_conj {F₀ : Subfield k} {c : antiSp k} {a b : k} (ha : a
       have h1 := congrArg Subtype.val (congrFun hpq i)
       simpa [hw₀, hw₀'] using h1
     have hc := congrArg (natAct c) hk
-    rw [natAct_add, natAct_smul, natAct_smul, hcw, hcw',
+    rw [G41.act_add, G41.act_smul, G41.act_smul, hcw, hcw',
       show natAct c 0 = 0 from Matrix.mulVec_zero _] at hc
     have e0 := congrFun hc 0
     have e1 := congrFun hc 1
@@ -132,7 +108,7 @@ theorem exists_isUpper_conj {F₀ : Subfield k} {c : antiSp k} {a b : k} (ha : a
     apply Subtype.val_injective
     rw [spBil_coe]
     change spBil w w' = 0
-    rw [← spBil_natAct c, hcw, hcw', spBil_apply]
+    rw [← G41.bil_act c, hcw, hcw', G41.bil_apply]
     simp
   obtain ⟨z₀, hz0, hz1⟩ := exists_antiSp_flag hli hww
   have hzmem : subAntiSp F₀ z₀ ∈ subfieldSp F₀ := range_subAntiSp F₀ ▸ ⟨z₀, rfl⟩
@@ -145,7 +121,7 @@ theorem exists_isUpper_conj {F₀ : Subfield k} {c : antiSp k} {a b : k} (ha : a
     rw [hze, hz1]
   have hcol : ∀ (i m : Fin 4), glMat ((c * subAntiSp F₀ z₀ : antiSp k) : GL (Fin 4) k) i m =
       natAct c (natAct (subAntiSp F₀ z₀) (Pi.single m 1)) i := fun i m => by
-    rw [← natAct_single_apply, natAct_mul]
+    rw [← G41.act_single_apply, natAct_mul]
   refine ⟨c * subAntiSp F₀ z₀, ?_, ?_⟩
   · refine isUpper_of_flag ?_ ?_ ?_ ?_ ?_ <;>
       (rw [hcol]; simp [hze0, hze1, hcw, hcw'])

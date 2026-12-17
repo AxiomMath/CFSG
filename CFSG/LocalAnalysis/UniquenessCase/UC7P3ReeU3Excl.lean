@@ -88,7 +88,7 @@ theorem not_isoLie_reeG2_of_isStronglyPEmbedded (hG3 : Gls3StronglyThreeEmbedded
       centralizer ({(J : X)} : Set X)) := by
     intro hcyc
     have hcyc' := Subgroup.isCyclic_of_le hW
-    refine CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22n_not_isCyclic_of_card Nat.prime_three
+    refine PartTwo.s16k_not_isCyclic_of_elemAbelian Nat.prime_three
       hJel ?_ ((Subgroup.equivMapOfInjective _ _
         (CFSG.generalizedFitting X).subtype_injective).isCyclic.mpr hcyc')
     rw [hJcard]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53B
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5GH74
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -28,7 +30,7 @@ theorem not_isConj_of_center {S P : Subgroup G} (hS : IsPGroup 2 S) {x y : G}
       _ = x * (c⁻¹ * s * c) := by group
   have h1 : Nat.card (conjugate S c) ≤ twoPart (centralizer ({x} : Set G)) :=
     card_le_twoPart (hS.map _) hle
-  rw [card_conjugate_eq_card] at h1
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h1
   have h2 : Nat.card P = twoPart (centralizer ({x} : Set G)) := hP.card_eq
   omega
 
@@ -47,7 +49,7 @@ theorem conj_mem_Q_of_conj_mem_Q {a v v' : G} (hvQ : v ∈ Q) (hv'Q : v' ∈ Q)
     (hv2 : orderOf v = 2) (hvv' : v * v' = v' * v) (hu : a⁻¹ * v * a ∈ Q)
     (hy : a⁻¹ * v' * a ∈ S) : a⁻¹ * v' * a ∈ Q := by
   have hu2 : orderOf (a⁻¹ * v * a) = 2 := by
-    rw [show a⁻¹ * v * a = a⁻¹ * v * a⁻¹⁻¹ by rw [inv_inv], orderOf_conj', hv2]
+    rw [show a⁻¹ * v * a = a⁻¹ * v * a⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hv2]
   obtain ⟨hfix, -, -, -, -, -⟩ := h.footeF_data hu hu2
   have hyC : a⁻¹ * v' * a ∈ coreActionKernel (footeF L₀ (a⁻¹ * v * a)) := by
     rw [footeF_conj h.sec4.huniq]
@@ -108,11 +110,11 @@ theorem exists_a {w : G} (hwQ : w ∈ Q) (hw2 : orderOf w = 2) (hng : ¬ Good53 
     · exact hwQ
     · exact h.zQ
     · exact one_mem _)
-  obtain ⟨k, hkw, hk⟩ := exists_conj_le_of_isSylowOf hS₀ hWc (hW2.map _)
+  obtain ⟨k, hkw, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS₀ hWc (hW2.map _)
   set a := c * k with ha
   have hWa : ∀ e ∈ W, a⁻¹ * e * a ∈ S ⊓ centralizer ({w} : Set G) := by
     intro e he
-    have h1 := hk _ (conj_mem_conjugate he c)
+    have h1 := hk _ (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc he c)
     rwa [show k⁻¹ * (c⁻¹ * e * c) * k = a⁻¹ * e * a by rw [ha]; group] at h1
   have hwa := hWa w ((hWmem w).mpr (Or.inr (Or.inl rfl)))
   have hza := hWa z ((hWmem z).mpr (Or.inr (Or.inr (Or.inl rfl))))

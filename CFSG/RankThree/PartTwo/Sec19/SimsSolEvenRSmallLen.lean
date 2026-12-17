@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmallBase
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmallPerm
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +23,7 @@ private theorem lenBarPt_injective (hn : 3 ≤ n) :
   intro a b hab
   by_contra hne
   obtain ⟨c, hca, hcb⟩ :=
-    CFSG.HardMathSupport.RichardWeiss.Proving.exists_ne_pair_heart hn a b
+    exists_ne_ne hn a b
   rcases (mem_zmultiples_allOnes_iff _).1 (QuotientAddGroup.eq.1 hab) with h0 | h1
   · have := congrFun h0 a
     simp [hne] at this
@@ -28,7 +32,7 @@ private theorem lenBarPt_injective (hn : 3 ≤ n) :
 
 private theorem lenBarPt_ne_zero (hn : 3 ≤ n) (a : Fin n) : barPt a ≠ 0 := by
   intro h
-  obtain ⟨c, hca, -⟩ := CFSG.HardMathSupport.RichardWeiss.Proving.exists_ne_pair_heart hn a a
+  obtain ⟨c, hca, -⟩ := exists_ne_ne hn a a
   rcases (mem_zmultiples_allOnes_iff _).1 ((QuotientAddGroup.eq_zero_iff _).1 h) with h0 | h1
   · have := congrFun h0 a
     simp at this
@@ -61,7 +65,7 @@ theorem normalizer_le_of_W_le (C : Cfg G M X n) {P : Subgroup G} (hWP : blockU X
     have hc : ⁅p, x⁆ ∈ blockU X := C.comm_mem_W ⟨p, Q_le_K C (hPQ hp)⟩ hx
     have : x * p * x⁻¹ = (⁅p, x⁆)⁻¹ * p := by
       rw [commutator_inv' p x]
-      exact conj_eq_commutator_mul x p
+      exact OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul x p
     rw [this]
     exact P.mul_mem (P.inv_mem (hWP hc)) hp
   have hXN : X ≤ Subgroup.normalizer (P : Set G) := by
@@ -73,7 +77,7 @@ theorem normalizer_le_of_W_le (C : Cfg G M X n) {P : Subgroup G} (hWP : blockU X
     simpa [mul_assoc] using this
   have hWne : blockU X ≠ ⊥ := (bot_le.trans_lt C.S.block.1.blockZ_lt_blockU).ne'
   have hPne : P ≠ ⊥ := fun hbot => hWne (le_bot_iff.1 (hbot ▸ hWP))
-  exact local_le_of_unique C.S.uniq ⟨P, hPne, isPGroup_of_le (isPGroup_pCoreOf' M) hPQ, rfl⟩ hXN
+  exact local_le_of_unique C.S.uniq ⟨P, hPne, S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hPQ, rfl⟩ hXN
 
 theorem pCoreOf_centralizer_le_Q (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
     (hKQ : C.K ≤ CFSG.Open.pCoreOf 2 M) {e : G} (he : e ∈ CFSG.Open.pCoreOf 2 M) {a : Fin n}
@@ -91,7 +95,7 @@ theorem pCoreOf_centralizer_le_Q (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
   let N : Subgroup (Perm (Fin n)) :=
     ((CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer ({e} : Set G))).comap M.subtype).map C.θ
   have hN2 : IsPGroup 2 N :=
-    ((isPGroup_pCoreOf' (M ⊓ Subgroup.centralizer ({e} : Set G))).comap_subtype).map C.θ
+    ((LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (M ⊓ Subgroup.centralizer ({e} : Set G))).comap_subtype).map C.θ
   have hNfix : ∀ σ ∈ N, σ a = a := by
     intro σ hσ
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hσ
@@ -143,7 +147,7 @@ theorem centralizer_le_of_length_one (C : Cfg G M X n) (D : C.PiData) (hn : 6 �
   have hWQ : blockU X ≤ CFSG.Open.pCoreOf 2 M := C.S.W_le_Q
   have hWQ1 : blockU X ≤ CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer ({e} : Set G)) :=
     le_pCoreOf_of_normalized (fun w hw => ⟨pCoreOf_le_self M (hWQ hw), hWK hw⟩)
-      (fun h hh w hw => C.S.W_normalized hh.1 hw) (isPGroup_of_le (isPGroup_pCoreOf' M) hWQ)
+      (fun h hh w hw => C.S.W_normalized hh.1 hw) (S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hWQ)
   have hN1 : Subgroup.normalizer
       ((CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer ({e} : Set G)) : Subgroup G) : Set G) ≤ M :=
     normalizer_le_of_W_le C hWQ1 hQ1Q
@@ -155,7 +159,7 @@ theorem centralizer_le_of_length_one (C : Cfg G M X n) (D : C.PiData) (hn : 6 �
     rw [hπ] at h0
     exact lenBarPt_ne_zero (by omega) a h0
   have hB2 : IsPGroup 2 (Subgroup.zpowers e) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 he)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 he)
   have hcz : Subgroup.centralizer ((Subgroup.zpowers e : Subgroup G) : Set G) =
       Subgroup.centralizer ({e} : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
@@ -169,8 +173,8 @@ theorem centralizer_le_of_length_one (C : Cfg G M X n) (D : C.PiData) (hn : 6 �
   set P : Subgroup G := CFSG.Open.pCoreOf 2 Kc
   have hQ1K1 : Q1 ≤ K1 := pCoreOf_le_self K1
   have hK1Kc : K1 ≤ Kc := inf_le_right
-  have hP2 : IsPGroup 2 P := isPGroup_pCoreOf' Kc
-  have hQ12 : IsPGroup 2 Q1 := isPGroup_pCoreOf' K1
+  have hP2 : IsPGroup 2 P := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf Kc
+  have hQ12 : IsPGroup 2 Q1 := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf K1
   have hPnorm : ∀ k ∈ Kc, ∀ p ∈ P, k * p * k⁻¹ ∈ P := fun k hk p hp => pCoreOf_normalized Kc hk hp
   have hQ1norm : ∀ k ∈ K1, ∀ q ∈ Q1, k * q * k⁻¹ ∈ Q1 := fun k hk q hq =>
     pCoreOf_normalized K1 hk hq
@@ -197,7 +201,7 @@ theorem centralizer_le_of_length_one (C : Cfg G M X n) (D : C.PiData) (hn : 6 �
     intro g hg
     have hle : (P ⊔ Q1) ⊓ M ≤ Q1 := by
       refine le_pCoreOf_of_normalized (fun t ht => ⟨ht.2, hTKc ht.1⟩) (fun k hk z hz => ?_)
-        (isPGroup_of_le hT2 inf_le_left)
+        (S36_isPGroup_mono hT2 inf_le_left)
       exact Subgroup.mem_inf.2 ⟨hTnorm k hk z hz.1,
         M.mul_mem (M.mul_mem hk.1 hz.2) (M.inv_mem hk.1)⟩
     exact hle ⟨hg.1, hN1 hg.2⟩
@@ -208,7 +212,7 @@ theorem centralizer_le_of_length_one (C : Cfg G M X n) (D : C.PiData) (hn : 6 �
       apply hnot
       rw [heq]
       exact le_sup_left
-    obtain ⟨t, htT, htQ, htN⟩ := exists_mem_normalizer_of_lt hT2 le_sup_right hne
+    obtain ⟨t, htT, htQ, htN⟩ := sec11_exists_normalizing_of_lt hT2 le_sup_right hne
     exact htQ (hNQ1 ⟨htT, htN⟩)
   have hPQ : P ≤ Q := hPQ1.trans hQ1Q
   have hWP : blockU X ≤ P := fun w hw =>

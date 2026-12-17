@@ -44,7 +44,7 @@ private theorem CFSG.section12_lemma_12_17_coprime_action
   have hHloc_map : Hloc.map M.subtype = section10Msigma M := by
     simpa [Hloc, section12Msigma_subgroupOf_eq (G := G) (M := M)] using
       (Subgroup.map_subgroupOf_eq_of_le (G := G) (H := section10Msigma M)
-        (K := M) (section12_Msigma_le (G := G) M))
+        (K := M) (CFSG.section11_msigma_le (G := G) M))
   have hKloc_map : Kloc.map M.subtype = E := by
     simpa [Kloc] using
       (Subgroup.map_subgroupOf_eq_of_le (G := G) (H := E) (K := M) hE.1.2.1)
@@ -77,7 +77,7 @@ private theorem CFSG.section12_lemma_12_17_coprime_action
   · intro x hx
     have hxσ : x ∈ section10Msigma M := hx.1
     have hxCentE : x ∈ Subgroup.centralizer (E : Set G) := hx.2
-    have hxM : x ∈ M := section12_Msigma_le (G := G) M hxσ
+    have hxM : x ∈ M := CFSG.section11_msigma_le (G := G) M hxσ
     let xM : M := ⟨x, hxM⟩
     have hxHloc : xM ∈ Hloc := by
       have hxSub : xM ∈ (section10Msigma M).subgroupOf M := by
@@ -113,7 +113,7 @@ private theorem CFSG.section12_lemma_12_17_not_centralizer_le
   classical
   have : Fact p.val.Prime := ⟨p.property⟩
   have hXσ : X ≤ section10Msigma M := hXI.trans inf_le_left
-  have hXM : X ≤ M := hXσ.trans (section12_Msigma_le (G := G) M)
+  have hXM : X ≤ M := hXσ.trans (CFSG.section11_msigma_le (G := G) M)
   have hXMg : X ≤ M.conjBy g := hXI.trans inf_le_right
   have hpσ : p ∈ section10SigmaPrimes M := by
     have hXsub_ne : X.subgroupOf (section10Msigma M) ≠ ⊥ := by
@@ -165,7 +165,7 @@ private theorem CFSG.section12_lemma_12_17_prime_order_exclusions
     exact ⟨hXI.1 hx, hXI.2 hx⟩
   have hXσ : X ≤ section10Msigma M := hXI.1
   have hXM : X ∈ section10PrimeOrderSubgroupsIn p M :=
-    ⟨hXσ.trans (section12_Msigma_le (G := G) M), hXcard⟩
+    ⟨hXσ.trans (CFSG.section11_msigma_le (G := G) M), hXcard⟩
   have hpMsigma : p ∈ subgroupPrimeSet (section10Msigma M) := by
     have hpX : p ∈ subgroupPrimeSet X := by
       change p.val ∣ Nat.card X
@@ -223,9 +223,9 @@ private theorem CFSG.section12_lemma_12_17_primeRank_le_one
     have : IsElementaryAbelian p.val A := hElem
     exact IsElementaryAbelian.isPGroup p.val A
   have hAnoncyc : ¬ IsCyclic A :=
-    section12_rankTwo_noncyclic (G := G) (H := section10Msigma M ⊓ M.conjBy g) hA
+    CFSG.section12_rankTwo_not_isCyclic_pre (G := G) (M := section10Msigma M ⊓ M.conjBy g) hA
   have hAσ : A ≤ section10Msigma M := hA_le_I.trans inf_le_left
-  have hAM : A ≤ M := hAσ.trans (section12_Msigma_le (G := G) M)
+  have hAM : A ≤ M := hAσ.trans (CFSG.section11_msigma_le (G := G) M)
   have hpσ : p ∈ section10SigmaPrimes M := by
     have hpI : p ∈ subgroupPrimeSet (section10Msigma M ⊓ M.conjBy g) :=
       section12_rankTwo_prime_mem hA
@@ -249,7 +249,7 @@ private theorem CFSG.section12_lemma_12_17_beta_compl
   classical
   intro p hpI
   obtain ⟨z, _hzI, _hzne, hZp⟩ :=
-    section12_exists_primeOrder_zpowers_of_prime_dvd_card
+    CFSG.section12_exists_primeOrder_zpowers_of_prime_dvd_card_pre
       (G := G) (B := section10Msigma M ⊓ M.conjBy g) (q := p) hpI
   have hp_not_beta :
       p ∉ section10BetaPrimes M :=
@@ -282,7 +282,7 @@ private theorem CFSG.section12_lemma_12_17_disjoint_derived
   obtain ⟨q0, hq0prime, hq0dvd⟩ := Nat.exists_prime_and_dvd hJcard_ne_one
   let q : Nat.Primes := ⟨q0, hq0prime⟩
   obtain ⟨z, _hzJ, _hzne, hZq⟩ :=
-    section12_exists_primeOrder_zpowers_of_prime_dvd_card
+    CFSG.section12_exists_primeOrder_zpowers_of_prime_dvd_card_pre
       (G := G) (B := J) (q := q) hq0dvd
   have hZ_I :
       Subgroup.zpowers z ∈ section10PrimeOrderSubgroupsIn q I := by

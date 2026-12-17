@@ -78,9 +78,9 @@ private theorem fg_two_le_pRank_of_map {Q : Subgroup L} (hQ : IsPGroup 2 Q)
     · intro hy
       obtain ⟨q, hq, rfl⟩ := hEbQ hy
       exact ⟨q, ⟨hq, hy⟩, rfl⟩
-  have hEbab := CoreAux.isElemAbelian_iff.mp hEb
+  have hEbab := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEb
   refine fg_two_le_pRank_iff.2 ⟨Q ⊓ Eb.comap (QuotientGroup.mk' N), hEQ, ?_, ?_⟩
-  · rw [CoreAux.isElemAbelian_iff]
+  · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
     · have h1 : (QuotientGroup.mk' N) (x * y * x⁻¹ * y⁻¹) = 1 := by
         have := hEbab.1 _ hx.2 _ hy.2
@@ -170,7 +170,7 @@ private theorem fg_le_gamma {P E : Subgroup L} (hEP : E ≤ P) (hE : Open.IsElem
   have hgen := le_iSup_inf_centralizer_of_hyperplane hE (by omega) hEN hN
   refine hgen.trans (iSup_le fun B => iSup_le fun hBE => iSup_le fun hBcard => ?_)
   refine inf_le_right.trans ((Subgroup.centralizer_le_normalizer (B : Set L)).trans ?_)
-  have hB : Open.IsElemAbelian 2 B := CoreAux.isElemAbelian_mono hBE hE
+  have hB : Open.IsElemAbelian 2 B := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hBE hE
   have hB4 : 4 ≤ Nat.card B := by omega
   obtain ⟨H, hHB, hH, hH4⟩ := exists_fourSub_of_le_card hB hB4
   exact AhatData.normalizer_le_gamma (hBE.trans hEP) (fg_two_le_pRank_iff.2 ⟨H, hHB, hH, hH4⟩)
@@ -228,16 +228,6 @@ section Component
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X}
   {S : Sylow 2 ↥(normalizer ((zpowers z : Subgroup X) : Set X))}
 
-private theorem fg_odd_card_core (A : Subgroup X) : Odd (Nat.card (pPrimeCore 2 ↥A)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
-omit [Finite X] in
-private theorem fg_isElemAbelian_subgroupOf {K U : Subgroup X} (hU : Open.IsElemAbelian 2 U) :
-    Open.IsElemAbelian 2 (U.subgroupOf K) := by
-  rw [CoreAux.isElemAbelian_iff] at hU ⊢
-  exact ⟨fun x hx y hy => Subtype.ext (hU.1 x hx y hy), fun x hx => Subtype.ext (hU.2 x hx)⟩
-
 theorem exists_isSylowTwoIn (A : Subgroup X) : ∃ P : Subgroup X, IsSylowTwoIn A P := by
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 A
   exact ⟨P, isSylowOf_iff.1 hP⟩
@@ -291,7 +281,7 @@ private theorem fg_exists_E8_sub (h : Sec5Data X n z (zpowers z) S) {A P : Subgr
     (hR : FourInE8 P) :
     ∃ E : Subgroup ↥A, E ≤ P.subgroupOf A ∧ Open.IsElemAbelian 2 E ∧ 8 ≤ Nat.card E := by
   obtain ⟨E, hEP, hE, hE8⟩ := fg_exists_E8 h hA hP hR
-  refine ⟨E.subgroupOf A, Subgroup.comap_mono hEP, fg_isElemAbelian_subgroupOf hE, ?_⟩
+  refine ⟨E.subgroupOf A, Subgroup.comap_mono hEP, RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hE, ?_⟩
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hEP.trans hP.1)).toEquiv]
   exact hE8
 
@@ -303,13 +293,13 @@ private theorem fg_gamma_eq_comap_comp (h : Sec5Data X n z (zpowers z) S) {A P :
         ((P.subgroupOf A).map (QuotientGroup.mk' (pPrimeCore 2 ↥A))) 2).comap
         (QuotientGroup.mk' (pPrimeCore 2 ↥A)) := by
   obtain ⟨E, hEP, hE, hE8⟩ := fg_exists_E8_sub h hA hP hR
-  exact fg_gamma_eq_comap hP.2.1.comap_subtype hEP hE hE8 (fg_odd_card_core A)
+  exact fg_gamma_eq_comap hP.2.1.comap_subtype hEP hE hE8 (GH74.Uniqueness.SU.SU7.Bar.odd_pPrimeCore A)
 
 private theorem fg_oddCore_le_gam (h : Sec5Data X n z (zpowers z) S) {A P : Subgroup X}
     (hA : Sec5Comp X n (centralizer ({z} : Set X)) A) (hP : IsSylowTwoIn A P)
     (hR : FourInE8 P) : oddCoreOf A ≤ FGam A P := by
   obtain ⟨E, hEP, hE, hE8⟩ := fg_exists_E8_sub h hA hP hR
-  exact Subgroup.map_mono (fg_le_gamma (N := pPrimeCore 2 ↥A) hEP hE hE8 (fg_odd_card_core A))
+  exact Subgroup.map_mono (fg_le_gamma (N := pPrimeCore 2 ↥A) hEP hE hE8 (GH74.Uniqueness.SU.SU7.Bar.odd_pPrimeCore A))
 
 private theorem fg_le_gam (h : Sec5Data X n z (zpowers z) S) {A P : Subgroup X}
     (hA : Sec5Comp X n (centralizer ({z} : Set X)) A) (hP : IsSylowTwoIn A P)
@@ -324,7 +314,7 @@ private theorem fg_le_gam (h : Sec5Data X n z (zpowers z) S) {A P : Subgroup X}
   exact ⟨⟨x, hP.1 hx⟩, h1 hx, rfl⟩
 
 omit [Finite X] in
-private theorem fg_map_conj_oddCore_cen (g b : X) :
+public theorem fg_map_conj_oddCore_cen (g b : X) :
     (oddCoreOf (cen b)).map (MulAut.conj g).toMonoidHom = oddCoreOf (cen (g * b * g⁻¹)) := by
   rw [CoreAux.cen_conj, CoreAux.oddCoreOf_map_equiv (MulAut.conj g) (cen b)]
 
@@ -401,7 +391,7 @@ private theorem fg_cen_nine
   have hzA : z ∈ A := z_mem_comp h hA
   let M : AhatModel X 9 A := AhatModel.ofCover hA.2
   let C : AhatData.CoverSetup 9 (↥A ⧸ pPrimeCore 2 ↥A) := M.C
-  obtain ⟨i, hΓi, -⟩ := gamma_two_nine C T
+  obtain ⟨i, hΓi, -⟩ := AhatData.exists_point_gamma_eq_stabilizer C T
   have hΓ' : Open.properTwoGenCoreGamma
       ((P.subgroupOf A).map (QuotientGroup.mk' (pPrimeCore 2 ↥A))) 2 =
         (MulAction.stabilizer (Equiv.Perm (Fin 9)) i).comap C.ρ := by
@@ -457,19 +447,19 @@ private theorem fg_cen_nine
       mem_oddCoreOf_iff.2 ⟨A.mul_mem (A.inv_mem heA) hzA, h2⟩
     exact hez (eq_of_inv_mul_mem_oddCoreOf (comm_z_of_mem_comp hA heA) (k := 1)
       (by rw [pow_one, pow_two]; exact he1) (by rw [pow_one, pow_two]; exact hz2) h3)
-  have hdvd : 8 ∣ τ.support.card := by
+  have hdvd : 8 ∣ τ.supportFinset.card := by
     have h1 := (C.sq_eq_one_iff_dvd hn8
       (x := QuotientGroup.mk' (pPrimeCore 2 ↥A) (⟨e, heA⟩ : ↥A))
       (by rw [← map_mul, hxx, map_one])).1 hxx
     rw [hτ]
     exact h1
-  have hcard : τ.support.card = 8 := by
-    have h9 : τ.support.card ≤ 9 := by simpa using Finset.card_le_univ τ.support
-    have h0 : τ.support.card ≠ 0 := fun h0 =>
-      hτne (Equiv.Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 h0))
+  have hcard : τ.supportFinset.card = 8 := by
+    have h9 : τ.supportFinset.card ≤ 9 := by simpa using Finset.card_le_univ τ.supportFinset
+    have h0 : τ.supportFinset.card ≠ 0 := fun h0 =>
+      hτne (Equiv.Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 h0))
     omega
   have hfc : fixCount τ = 1 := by
-    have := fixCount_add_support τ
+    have := KC.Sol5Q.fix_add_supp τ
     omega
   have huniq : ∀ j : Fin 9, τ j = j → j = i := by
     intro j hj
@@ -596,7 +586,7 @@ private theorem fg_exists_conj_gen (h : Sec5Data X n z (zpowers z) S) {A₁ A₂
   obtain ⟨Q, hQ, hQb⟩ := exists_sylow_le_of_covers (A := FGam A₂ P₂) (O := oddCoreOf A₂)
     (Xs := centralizer ({b} : Set X)) (hG₂A.trans (le_normalizer_oddCoreOf A₂))
     (odd_card_oddCoreOf A₂) (hOG.trans Subgroup.le_normalizer) hcov
-  obtain ⟨k, hkG, hk⟩ := exists_conj_le_sylow' hQ (hEP.trans hPG) (isPGroup_two_of_sq hE.2)
+  obtain ⟨k, hkG, hk⟩ := ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hQ (hEP.trans hPG) (isPGroup_two_of_sq hE.2)
   refine ⟨k, hkG, ?_⟩
   have hE'Q : E.map (MulAut.conj k).toMonoidHom ≤ Q := by
     rintro _ ⟨x, hx, rfl⟩
@@ -649,7 +639,7 @@ theorem oddCore_le_normalizer_Wgamma
   obtain ⟨k, hkG, hgen⟩ := fg_exists_conj_gen h hA₁ hA₂ h12 hEP hE hE8 hPG
     (fg_oddCore_le_gam h hA₂ hP₂ hR) hb hb2
   refine hgen.trans (iSup_le fun u => iSup_le fun huE => iSup_le fun hu1 => iSup_le fun huz => ?_)
-  have hu2 : orderOf u = 2 := CoreAux.orderOf_eq_two_of_isElemAbelian hE huE hu1
+  have hu2 : orderOf u = 2 := Sec6SigOdd.orderOf_eq_two_of_mem hE huE hu1
   have hxG : k * u * k⁻¹ ∈ FGam A₂ P₂ :=
     (FGam A₂ P₂).mul_mem ((FGam A₂ P₂).mul_mem hkG (hPG (hEP huE))) ((FGam A₂ P₂).inv_mem hkG)
   have hx2 : orderOf (k * u * k⁻¹) = 2 := by
@@ -704,14 +694,14 @@ theorem normalizer_Wgamma_ne_top
     apply hb₀bad
     refine hgen.trans (iSup_le fun u => iSup_le fun huE => iSup_le fun hu1 =>
       iSup_le fun huz => ?_)
-    have hu2 : orderOf u = 2 := CoreAux.orderOf_eq_two_of_isElemAbelian hE huE hu1
+    have hu2 : orderOf u = 2 := Sec6SigOdd.orderOf_eq_two_of_mem hE huE hu1
     have hkC : k ∈ centralizer ({z} : Set X) := comp_le hA₂ (fg_gam_le A₂ P₂ hkG)
     rintro _ ⟨w, hw, rfl⟩
     have hwz : w ∈ centralizer ({z} : Set X) := huC u (hEP huE) hu2 huz hw
     exact (centralizer ({z} : Set X)).mul_mem ((centralizer ({z} : Set X)).mul_mem hkC hwz)
       ((centralizer ({z} : Set X)).inv_mem hkC)
   have hvN : ∀ v ∈ P₂, v ∈ normalizer (A₁ : Set X) := fun v hv =>
-    K0_le_normalizer_comp hA₁ (comp_le_K0 hA₂ (hP₂.1 hv))
+    K0_le_normalizer_comp hA₁ (sca_le_K0 hA₂ (hP₂.1 hv))
   have hcovT : ∀ a ∈ A₁, ∃ x ∈ centralizer (P₂ : Set X), ∃ o ∈ oddCoreOf A₁, a = x * o := by
     intro a ha
     have hy : ∀ v ∈ P₂, a⁻¹ * (v * a * v⁻¹) ∈ oddCoreOf A₁ := by
@@ -734,7 +724,7 @@ theorem normalizer_Wgamma_ne_top
   obtain ⟨E₁, hE₁T, hE₁, hE₁4⟩ := exists_four_le_sylow hn8 hA₁ hT
   obtain ⟨v, hvE₁, hv1, hvz⟩ := fg_exists_ne h.orderOf_z (B := E₁) (by omega)
   have hvA₁ : v ∈ A₁ := hT.le (hE₁T hvE₁)
-  have hv2' : v * v = 1 := AhatData.sq_of_isElemAbelian hE₁ v hvE₁
+  have hv2' : v * v = 1 := Quasithin.elemAbelian_sq hE₁ v hvE₁
   have hcommzv : Commute z v := (comm_z_of_mem_comp hA₁ hvA₁).symm
   obtain ⟨V, hV, hV4, hVA, hzV, hPV⟩ : ∃ V : Subgroup X, Open.IsElemAbelian 2 V ∧
       Nat.card V = 4 ∧ V ≤ A₁ ∧ z ∈ V ∧ P₂ ≤ centralizer (V : Set X) := by
@@ -789,7 +779,7 @@ theorem normalizer_Wgamma_ne_top
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
 omit [Finite X] in
-private theorem fg_map_conj_W1_le {A : Subgroup X} {y : X} (hy : y ∈ normalizer (A : Set X)) :
+public theorem fg_map_conj_W1_le {A : Subgroup X} {y : X} (hy : y ∈ normalizer (A : Set X)) :
     (W1 A).map (MulAut.conj y).toMonoidHom ≤ W1 A := by
   unfold W1
   rw [Subgroup.map_iSup]
@@ -807,7 +797,7 @@ private theorem fg_map_conj_W1_le {A : Subgroup X} {y : X} (hy : y ∈ normalize
   exact le_iSup_of_le (y * b * y⁻¹) (le_iSup_of_le hyb (le_iSup_of_le hyb2 le_rfl))
 
 omit [Finite X] in
-private theorem fg_normalizer_le_W1 (A : Subgroup X) :
+public theorem fg_normalizer_le_W1 (A : Subgroup X) :
     normalizer (A : Set X) ≤ normalizer ((W1 A : Subgroup X) : Set X) := by
   intro y hy
   rw [Subgroup.mem_normalizer_iff]
@@ -858,7 +848,7 @@ theorem comp_le_normalizer_W1 {A₁ A : Subgroup X}
     (hA₁ : Sec5Comp X n (centralizer ({z} : Set X)) A₁)
     (hA : Sec5Comp X n (centralizer ({z} : Set X)) A) :
     A ≤ normalizer ((W1 A₁ : Subgroup X) : Set X) :=
-  (comp_le_K0 hA).trans ((K0_le_normalizer_comp hA₁).trans (fg_normalizer_le_W1 A₁))
+  (sca_le_K0 hA).trans ((K0_le_normalizer_comp hA₁).trans (fg_normalizer_le_W1 A₁))
 
 end Component
 

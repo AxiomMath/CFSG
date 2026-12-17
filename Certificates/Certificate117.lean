@@ -24,12 +24,12 @@ variable {τ : Tag} (D : AdjData τ)
 
 end AdjData
 
-private theorem f4Data_checkTables : f4Data.checkTables = true := by decide +kernel
-private theorem f4Data_checkSimple : f4Data.checkSimple = true := by decide +kernel
-private theorem f4Data_checkWeyl : f4Data.checkWeyl = true := by decide +kernel
-private theorem f4Data_checkPairs : f4Data.checkPairs = true := by decide +kernel
-private theorem e8Data_checkTables : e8Data.checkTables = true := by decide +kernel
-private theorem e8Data_checkSimple : e8Data.checkSimple = true := by decide +kernel
+public theorem f4Data_checkTables : f4Data.checkTables = true := by decide +kernel
+public theorem f4Data_checkSimple : f4Data.checkSimple = true := by decide +kernel
+public theorem f4Data_checkWeyl : f4Data.checkWeyl = true := by decide +kernel
+public theorem f4Data_checkPairs : f4Data.checkPairs = true := by decide +kernel
+public theorem e8Data_checkTables : e8Data.checkTables = true := by decide +kernel
+public theorem e8Data_checkSimple : e8Data.checkSimple = true := by decide +kernel
 end CertificateChecks.Batch117
 
 namespace Certificates

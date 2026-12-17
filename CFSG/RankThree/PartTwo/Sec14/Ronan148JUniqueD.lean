@@ -37,7 +37,7 @@ theorem zpowers_eq_of_isLBConfig_conj
   have hLb : Lb ∈ lA A b := hc.2.2.1 ▸ Set.mem_singleton Lb
   have hLbw : Lb.map (MulAut.conj w).toMonoidHom ∈ lA A (w * b * w⁻¹) :=
     (map_conj_mem_lA_iff hw).mpr hLb
-  rw [← lA_eq_of_zpowers_eq hbw, hc'.2.2.1, Set.mem_singleton_iff] at hLbw
+  rw [← Sec13.lA_congr hbw, hc'.2.2.1, Set.mem_singleton_iff] at hLbw
   have hcent : IsThreeCentralIn Lb d := hc.2.2.2.2
   have hcent' := Item148PtRes.isThreeCentralIn_map_conj hcent w
   rw [hLbw] at hcent'
@@ -301,7 +301,7 @@ theorem zpowers_eq_of_isLBConfig
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=

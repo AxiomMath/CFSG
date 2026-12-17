@@ -65,7 +65,7 @@ theorem k108big_exists_image_dc_gen (h : IsBNPair B N S) (φ : G ≃* G)
     have h1 : φ n ∈ P := (hmemP _).2 (Or.inr (hv ▸ ⟨n, hn ▸ coe_mem_dc n, rfl⟩))
     rw [hPJ, hJe, parabolic_empty] at h1
     exact h.ne_one hs (hn ▸ mk_eq_one_iff.2 ((hφ _).1 h1))
-  · obtain ⟨j, hj⟩ := Set.nonempty_iff_ne_empty.2 hJe
+  · obtain ⟨j, hj⟩ := Set.ne_empty_iff_nonempty.1 hJe
     obtain ⟨nj, hnj⟩ := QuotientGroup.mk_surjective j
     have hmem : (nj : G) ∈ P := by
       rw [hPJ]

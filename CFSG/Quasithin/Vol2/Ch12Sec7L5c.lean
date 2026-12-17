@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5b
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12Stmt
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.Quasithin.H13.S127.L5
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_eq_self {Q : Subgroup G} (h : Group.IsPerfect ↥Q) : ⁅Q, Q⁆ = Q := by
-  have h1 := Group.isPerfect_def.mp h
-  rw [commutator_def] at h1
-  calc ⁅Q, Q⁆ = (⁅(⊤ : Subgroup ↥Q), (⊤ : Subgroup ↥Q)⁆ : Subgroup ↥Q).map Q.subtype := by
-        rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    _ = (⊤ : Subgroup ↥Q).map Q.subtype := by rw [h1]
-    _ = Q := by rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem le_of_relIndex_eq_two {H M L : Subgroup G} (hMH : M ≤ H) (hθ : L = thetaOf M)
     (hM : M = H ⊓ Subgroup.normalizer (L : Set G)) (h2 : M.relIndex H = 2) : H ≤ M := by
@@ -79,9 +71,9 @@ theorem hypC28 (h12212 : Stmt12_2_12) (hTV : T ≤ Subgroup.normalizer (V : Set 
       have := d.perfect
       have := Group.IsPerfect.ofSurjective hs
       rwa [hr] at this
-    exact (perfectCore_eq_self_of_perfect (commutator_eq_self hp)).symm
+    exact (perfectCore_eq_self_of_perfect (commutator_eq_self_of_perfect hp)).symm
   have h := h2 hperf d.comm_eq
-  rwa [perfectCore_eq_self_of_perfect (commutator_eq_self d.perfect)] at h
+  rwa [perfectCore_eq_self_of_perfect (commutator_eq_self_of_perfect d.perfect)] at h
 
 end D127
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5SU2Cell
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

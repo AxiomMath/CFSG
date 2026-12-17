@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.LinearAlgebra.BinaryReflectionNormalizer
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -77,7 +78,7 @@ theorem nq_two_natural_three_space_stabilizers {V : Type*} [AddCommGroup V] [Mod
   have htvsq : ∀ w, tv w * tv w = 1 := fun w => by
     rw [htvmul, show w + w = 0 from by
       ext
-      exact (zmod2_vec_add_self (w : V)), htv0]
+      exact (f2_add_self (w : V)), htv0]
   let φ : Multiplicative W →* LinearMap.GeneralLinearGroup (ZMod 2) V :=
     { toFun := fun w => ⟨tv w.toAdd, tv w.toAdd, htvsq _, htvsq _⟩
       map_one' := Units.ext htv0
@@ -115,7 +116,7 @@ theorem nq_two_natural_three_space_stabilizers {V : Type*} [AddCommGroup V] [Mod
       change Multiplicative.ofAdd (Multiplicative.toAdd w + Multiplicative.toAdd w) = 1
       rw [show Multiplicative.toAdd w + Multiplicative.toAdd w = 0 from by
         ext
-        exact zmod2_vec_add_self _]
+        exact f2_add_self _]
       rfl
     rw [this, map_one]
   · have : Finite V := Module.finite_of_finite (ZMod 2)

@@ -4,6 +4,8 @@ public import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.Goldschmidt.Basic
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.LocalAnalysis.SignalizerFunctor.Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,11 +26,8 @@ theorem sq_eq_one_of_mem_omega1 {A : Subgroup X} (hA : IsMulCommutative A) {x : 
   | one => exact ⟨A.one_mem, one_pow 2⟩
   | mul y z _ _ hy hz =>
     refine ⟨A.mul_mem hy.1 hz.1, ?_⟩
-    rw [(Commute.mul_pow (mul_comm_of_isMulCommutative hA hy.1 hz.1) 2), hy.2, hz.2, one_mul]
+    rw [(Commute.mul_pow (szb_comm_of_isMulComm hA hy.1 hz.1) 2), hy.2, hz.2, one_mul]
   | inv y _ hy => exact ⟨A.inv_mem hy.1, by rw [inv_pow, hy.2, inv_one]⟩
-
-theorem mem_omega1 {A : Subgroup X} {x : X} (hx : x ∈ A) (hx2 : x ^ 2 = 1) : x ∈ Omega1 A :=
-  Subgroup.subset_closure ⟨hx, hx2⟩
 
 theorem mem_of_sq_mem_of_odd_index {K N : Subgroup X} (hKN : (K.subgroupOf N).Normal)
     (hodd : Odd (K.subgroupOf N).index) {x : X} (hxN : x ∈ N) (hx2 : x ^ 2 ∈ K) : x ∈ K := by
@@ -119,7 +118,7 @@ theorem eq_top_of_normalizer_le_centralizer_omega1 (A : Sylow 2 X)
   have hAC : (A : Subgroup X) ≤ C := Subgroup.le_centralizer_iff_isMulCommutative.mpr hA
   have hnormal : (C.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCN).mpr
-      (normalizer_le_normalizer_centralizer' _)
+      (normalizer_le_centralizer_normalizer _)
   have hodd : Odd (C.subgroupOf N).index := odd_index_of_sylow_le A hAC hCN
   set m := (C.subgroupOf N).index with hmdef
   have hNC : N ≤ C := by
@@ -142,7 +141,7 @@ theorem eq_top_of_normalizer_le_centralizer_omega1 (A : Sylow 2 X)
         have hz : z ∈ (A : Subgroup X) := (A : Subgroup X).mul_mem ((A : Subgroup X).inv_mem ha) hxa
         have hz2 : z ^ 2 = 1 := by
           have hc : Commute a⁻¹ (x⁻¹ * a * x) :=
-            mul_comm_of_isMulCommutative hA ((A : Subgroup X).inv_mem ha) hxa
+            szb_comm_of_isMulComm hA ((A : Subgroup X).inv_mem ha) hxa
           rw [hzdef, hc.mul_pow, inv_pow]
           have : (x⁻¹ * a * x) ^ 2 = x⁻¹ * a ^ 2 * x := by rw [sq, sq]; group
           rw [this, h2, inv_mul_cancel]

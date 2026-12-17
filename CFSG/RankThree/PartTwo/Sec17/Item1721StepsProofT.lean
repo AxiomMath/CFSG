@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Lift
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.Sporadic.Mathieu.M22
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -55,7 +58,7 @@ theorem mem_normalizer_oTwoCY0 {t a : G} (htY : t ∈ Y₀) (ha : a ∈ A)
   have h3 : tb ∈ Subgroup.normalizer
       ((imgY0 A Y₀ Y₀ ⊓ Subgroup.centralizer ({x} : Set (↥(A ⊔ Y₀) ⧸ kerAO2 A Y₀)) :
         Subgroup _) : Set _) :=
-    Late.le_normalizer_inf (Subgroup.zpowers_le.mpr h1) (Subgroup.zpowers_le.mpr h2)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr h1) (Subgroup.zpowers_le.mpr h2)
       (Subgroup.mem_zpowers tb)
   exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ h3
 
@@ -99,17 +102,6 @@ theorem not_dvd_card_quot {L : Subgroup G} (h27 : ¬ 27 ∣ Nat.card L) :
     ¬ 27 ∣ Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) := fun h => h27 (h.trans
     (Dvd.intro _ (Subgroup.card_eq_card_quotient_mul_card_subgroup
       (aschbacherSolvableCore 3 ↥L)).symm))
-
-theorem not_dvd_card_L_of_quot {L : Subgroup G}
-    (h27 : ¬ 27 ∣ Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L)) : ¬ 27 ∣ Nat.card L := by
-  intro h
-  apply h27
-  have hcop : Nat.Coprime 27 (Nat.card (aschbacherSolvableCore 3 ↥L)) := by
-    rw [show (27 : ℕ) = 3 ^ 3 by norm_num]
-    exact Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.1)
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥L)] at h
-  exact hcop.dvd_of_dvd_mul_right h
 
 theorem exists_inverting_of_quot (hK : KS1721Invert) {L : Subgroup G}
     (htype : IsLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) ∨
@@ -171,8 +163,8 @@ theorem mem_normalizer_A_of_mem_L (h : Sec17Std G A c L Y₀)
     (htE : t ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G)) :
     t ∈ Subgroup.normalizer (A : Set G) := by
   rw [eq_zpowers_sup_inf h h9]
-  exact mem_normalizer_sup
-    (Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer (h.le_centralizer_c htL)) htE
+  exact mem_normalizer_sup_of_mem
+    (mem_normalizer_zpowers_uc6b (h.le_centralizer_c htL)) htE
 
 end Decomp
 
@@ -189,11 +181,11 @@ theorem not_dvd_card_L (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
     ¬ 27 ∣ Nat.card L := by
   rcases htype with hL3 | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
   · exact hSyl G A c L Y₀ Y₁ S p P h hL3
-  · refine not_dvd_card_L_of_quot ?_
+  · refine Steps165.not_dvd_card_of_quot ?_
     rw [Nat.card_congr φ.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     decide
-  · refine not_dvd_card_L_of_quot ?_
+  · refine Steps165.not_dvd_card_of_quot ?_
     rw [Nat.card_congr φ.toEquiv, CFSG.Sporadic.Mathieu.card_M22]
     decide
 

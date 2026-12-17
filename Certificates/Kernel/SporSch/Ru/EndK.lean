@@ -35,23 +35,12 @@ theorem ext4060 {x y : Equiv.Perm (Fin 4060)}
     (h : ∀ p : Fin 4060, ((x p : Fin 4060) : ℕ) = y p) : x = y :=
   Equiv.ext fun p => Fin.ext (h p)
 
-theorem beq_eq {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem ne_spec {a b : Nat} (h : ne a b = true) : a ≠ b := by
   intro e
   subst e
   unfold ne at h
   rw [Nat.beq_refl] at h
   exact Bool.false_ne_true h
-
-theorem imageList_of_rep {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (h : Rep n t g) : CFSG.Monster.B.Mathieu.imageList g = t.toList := by
-  apply List.ext_getElem
-  · simp [CFSG.Monster.B.Mathieu.imageList, ht]
-  · intro i h1 h2
-    have hi : i < n := by simpa [CFSG.Monster.B.Mathieu.imageList] using h1
-    simp only [CFSG.Monster.B.Mathieu.imageList, List.getElem_ofFn, Array.getElem_toList]
-    rw [← h.apply hi, getElem!_pos t i (by omega)]
 
 section Generic
 
@@ -61,13 +50,13 @@ theorem sq_of (hx : PRep 4060 12 P x) (h : ∀ p : Fin 4060, Nat.beq (fv P (fv P
     x * x = 1 :=
   ext4060 fun p => by
     simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, ap hx]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem comm_of (hx : PRep 4060 12 P x) (hy : PRep 4060 12 Q y)
     (h : ∀ p : Fin 4060, Nat.beq (fv P (fv Q p)) (fv Q (fv P p)) = true) : x * y = y * x :=
   ext4060 fun p => by
     simp only [Equiv.Perm.mul_apply, ap hx, ap hy]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem fpf_of (hx : PRep 4060 12 P x) (h : ∀ p : Fin 4060, ne (fv P p) p = true) (p : Fin 4060) :
     x p ≠ p := fun e => by
@@ -88,7 +77,7 @@ theorem conjComm_of (hb : PRep 4060 12 B b) (hbi : PRep 4060 12 BI b⁻¹) (he :
     e * (b⁻¹ * e' * b) = b⁻¹ * e' * b * e :=
   ext4060 fun p => by
     simp only [Equiv.Perm.mul_apply, ap hb, ap hbi, ap he, ap he']
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem cC_eq (hb : PRep 4060 12 B b) (hbi : PRep 4060 12 BI b⁻¹) (he : PRep 4060 12 A0 e)
     (p : Fin 4060) : (((b⁻¹ * e * b) p : Fin 4060) : ℕ) = cC p := by
@@ -110,7 +99,7 @@ theorem comm_eq {C : Nat} {c : Equiv.Perm (Fin 4060)} (hx : PRep 4060 12 P x)
   ext4060 fun p => by
     rw [commutatorElement_def]
     simp only [Equiv.Perm.mul_apply, ap hx, ap hy, ap hxi, ap hyi, ap hc]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem top_eq (hx : PRep 4060 12 P x) (hxi : PRep 4060 12 PI x⁻¹) (hy : PRep 4060 12 Q y)
     (hyi : PRep 4060 12 QI y⁻¹) (hb : PRep 4060 12 B b) (hbi : PRep 4060 12 BI b⁻¹)
@@ -120,13 +109,13 @@ theorem top_eq (hx : PRep 4060 12 P x) (hxi : PRep 4060 12 PI x⁻¹) (hy : PRep
   ext4060 fun p => by
     rw [commutatorElement_def, Equiv.Perm.mul_apply e, ap he, cC_eq hb hbi he]
     simp only [Equiv.Perm.mul_apply, ap hx, ap hy, ap hxi, ap hyi]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem lab_of {L : Nat} {l : Equiv.Perm (Fin 4060)} (hl : PRep 4060 12 L l) {i : Nat}
     (h : ∀ p : Fin 4060, Nat.beq (fv LAB (fv L p)) (sigK i (fv LAB p)) = true) (p : Fin 4060) :
     fv LAB ((l p : Fin 4060) : ℕ) = sigK i (fv LAB p) := by
   rw [ap hl]
-  exact beq_eq (h p)
+  exact Nat.eq_of_beq_eq_true (h p)
 
 theorem fix_of {Z : Nat} {z : Equiv.Perm (Fin 4060)} (hZ : PRep 4060 12 Z z)
     (h : anyN 4060 (fun p => bIf(Nat.beq (fv Z (fv Z p)) p,
@@ -145,7 +134,7 @@ theorem fix_of {Z : Nat} {z : Equiv.Perm (Fin 4060)} (hZ : PRep 4060 12 Z z)
     rw [this, Nat.beq_refl]
   rw [e2, e3] at hw
   rw [ap hZ]
-  exact beq_eq hw
+  exact Nat.eq_of_beq_eq_true hw
 
 end Generic
 
@@ -160,25 +149,17 @@ theorem pFacts : permOK 4060 12 (mask 12) (4060 * 12) A0 A0I = true ∧
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   exact ⟨h1, h2, h3, CFSG.KS.allN_spec h4, CFSG.KS.allN_spec h5⟩
 
-theorem field_get3 {j : Nat} (hj : j < 18) : (ruField4060 3)[j]! = ruArr4060 (15 + j) := by
-  rw [ruField4060, getElem!_pos _ j (by simpa [ruLines4060] using hj), Array.getElem_ofFn]
-  rfl
-
-theorem field_get5 {j : Nat} (hj : j < 6) : (ruField4060 5)[j]! = ruArr4060 (39 + j) := by
-  rw [ruField4060, getElem!_pos _ j (by simpa [ruLines4060] using hj), Array.getElem_ofFn]
-  rfl
-
 theorem bindsJ : Binds 4060 12 RuJS.S 18 4 RuJS.BP (ruField4060 3) (ruBaseArr 4060 ruJoinBase) :=
   ⟨by norm_num, by norm_num, by norm_num, by simp [ruField4060, ruLines4060],
     fun j hj => by
-      have e : RuJS.S j = RuT4060.L (15 + j) := Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec sJ j hj)
+      have e : RuJS.S j = RuT4060.L (15 + j) := Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec RuJ.sOKJ j hj)
       rw [field_get3 hj, e]
       exact RuLines.row4060 (by omega),
     by simp [ruBaseArr, ruJoinBase], fun t ht => Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec bJ t ht)⟩
 
 theorem inPA_of {P PI : Nat} (hp : permOK 4060 12 (mask 12) (4060 * 12) P PI = true)
     (hs : siftP P = true) : ruInPA (unpack 4060 12 P) :=
-  ⟨RuLines.isInv_of rfl hp, siftK_sound bindsJ permJ RuJS.hl rfl (range_of_permOK hp) hs⟩
+  ⟨KernelSpor.Fi22E2067.isInv_of rfl hp, siftK_sound bindsJ permJ RuJS.hl rfl (range_of_permOK hp) hs⟩
 
 theorem e0_eq : ruE0[0]! = unpack 4060 12 A0 := by
   have : ruE0[0]! = ruA0A := rfl
@@ -331,7 +312,7 @@ theorem chainS : ChainK 4060 12 gensS noDerivs (#v[0] : Vector (Fin 4060) 1) RuE
   have hj5 : j < 5 := by simpa [gensS] using hj
   rw [List.getD_eq_getElem _ _ hj]
   simp only [gensS, List.getElem_map, List.getElem_range]
-  exact imageList_of_rep (by simp [unpack]) (rep_permOfArr (isInvA_unpack (pS hj5))).1
+  exact KernelLQT.He4148.imageList_of_rep (by simp [unpack]) (rep_permOfArr (isInvA_unpack (pS hj5))).1
 
 theorem hbsS : (#v[0] : Vector (Fin 4060) 1).toList.Nodup := by decide
 
@@ -354,7 +335,7 @@ theorem closure_arrS : Subgroup.closure (permsA 4060 arrS) =
 
 theorem ordS : ordK RuES.LR 1 = 256 := by
   have e : ordK RuES.LR 1 = rcnt (RuES.LR 0) * 1 := rfl
-  rw [e, beq_eq cntK]
+  rw [e, Nat.eq_of_beq_eq_true cntK]
 
 theorem sylow_facts (hel : ∀ j < 256, elemOK j = true) : ∃ lab : Fin 4060 → ℕ, (∀ p, lab p < 5) ∧
     (∀ i < 3, ∀ p, lab (ruLStrong i p) = ruEndSig i (lab p)) ∧

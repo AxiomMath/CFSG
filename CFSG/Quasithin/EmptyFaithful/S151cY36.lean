@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151cShape
 public import CFSG.Quasithin.EmptyFaithful.S151cGrp
 public import CFSG.Quasithin.EmptyFaithful.S151cOm4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -41,14 +44,6 @@ theorem y36_orderOf_eq_two {G : Type*} [Group G] {g : G} {k : ℕ} (hg : g ^ 2 ^
   rw [this]
   norm_num
 
-theorem y36_even_dvd_six {n : ℕ} (h6 : n ∣ 6) (h2 : 2 ∣ n) : n = 2 ∨ n = 6 := by
-  have hle : n ≤ 6 := Nat.le_of_dvd (by norm_num) h6
-  interval_cases n <;> omega
-
-theorem y36_card_eq_six {G : Type*} [Group G] {L : Subgroup G} (e : ↥L ≃* DihedralGroup 3) :
-    Nat.card L = 6 := by
-  rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
-
 theorem y36_decomp {G : Type*} [Group G] {L Y : Subgroup G} (e : ↥L ≃* DihedralGroup 3)
     (hLY : L ≤ Y) (hYn : Y ≤ Subgroup.normalizer (L : Set G)) {y : G} (hy : y ∈ Y) :
     ∃ l ∈ L, ∃ d ∈ Y ⊓ Subgroup.centralizer (L : Set G), y = l * d := by
@@ -72,8 +67,8 @@ theorem y36_card_eq {G : Type*} [Group G] {L Y : Subgroup G} (e : ↥L ≃* Dihe
     have h1 : x ∈ L ⊓ Subgroup.centralizer (L : Set G) := ⟨hx.1, hx.2.2⟩
     rw [inf_centralizer_eq_bot_D3 e] at h1
     exact Subgroup.mem_bot.mp h1
-  have h := card_sup_of_commute hcomm hinf
-  rw [← y36_eq_sup e hLY hYn, y36_card_eq_six e] at h
+  have h := card_sup_of_comm hcomm hinf
+  rw [← y36_eq_sup e hLY hYn, nat_card_of_equiv e] at h
   exact h
 
 theorem y36_card_dvd_four {G : Type*} [Group G] [Finite G] {P Y : Subgroup G}
@@ -131,7 +126,7 @@ theorem Y_eq_of_not_genTop {U : Type} [CommGroup U] [Finite U]
     Y = L ⊔ Subgroup.centralizer (L : Set (MulAut U)) ∧ Nat.card H = 4 ∧ IsOmegaFourPlus Y := by
   set C : Subgroup (MulAut U) := Subgroup.centralizer (L : Set (MulAut U)) with hC
   set Y' : Subgroup (MulAut U) := Y ⊓ C
-  have hLcard : Nat.card L = 6 := y36_card_eq_six e
+  have hLcard : Nat.card L = 6 := nat_card_of_equiv e
   have hCcard : Nat.card C = 6 := S3mod_card_centralizer_of_equiv hU hcard e hfix
   have hYeq : Y = L ⊔ Y' := y36_eq_sup e hLY hYn
   have hYcard : Nat.card Y = 6 * Nat.card Y' := y36_card_eq e hLY hYn
@@ -213,7 +208,7 @@ theorem Y_eq_of_not_genTop {U : Type} [CommGroup U] [Finite U]
         _ = l * d * b := (mul_assoc _ _ _).symm
     have hY'2 : IsPGroup 2 Y' := IsPGroup.of_card (n := 1) (by rw [h2]; norm_num)
     have hsup2 : IsPGroup 2 ↥(H ⊔ Y') :=
-      isPGroup_sup_of_commute151c hH2 hY'2 fun a ha b hb => (hcen b hb a (hHY ha)).symm
+      GH74.GLS.IVK.isPGroup_sup_of_commute hH2 hY'2 fun a ha b hb => (hcen b hb a (hHY ha)).symm
     have hsupY : H ⊔ Y' ≤ Y := sup_le hHY inf_le_left
     have hsupdvd : Nat.card ↥(H ⊔ Y') ∣ 4 := y36_card_dvd_four hsup2 hsupY hY36
     have hHeq : H = H ⊔ Y' :=

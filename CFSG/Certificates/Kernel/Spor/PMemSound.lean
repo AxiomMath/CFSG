@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.PMem
 public import CFSG.Certificates.Kernel.Spor.PRecSound
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -24,7 +25,7 @@ theorem listed_of_atK {cnt : ℕ} {T POS : ℕ → ℕ} {i Q : ℕ} {x : ℕ →
   obtain ⟨hlt, he⟩ := atK_spec h
   have h1 := hx _ hlt
   rw [he] at h1
-  exact ⟨_, hlt, CFSG.KC.OrbGroup.prep_eq h1 hg⟩
+  exact ⟨_, hlt, Suz27216.suzPrep_eq h1 hg⟩
 
 theorem mem_of_atK {cnt : ℕ} {T POS : ℕ → ℕ} {i Q : ℕ} {x : ℕ → Equiv.Perm (Fin n)}
     {H : Subgroup (Equiv.Perm (Fin n))} (hx : ∀ q < cnt, PRep n w (T q) (x q))
@@ -81,7 +82,7 @@ theorem centOneK_spec (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {cnt k : ℕ} {T 
   rw [commAllK_of_comm (by omega) (CFSG.KS.PF.w_pos hw) (hx q hq) hg hc] at h1
   have h2 := hx q hq
   rw [Nat.eq_of_beq_eq_true h1] at h2
-  exact CFSG.KC.OrbGroup.prep_eq h2 (prep_pidn hn hw)
+  exact Suz27216.suzPrep_eq h2 (prep_pidn hn hw)
 
 theorem filtInK_spec (hn : n < 2 ^ 32) (hw : 0 < w) {cnt k cnt' : ℕ} {T G T' POS : ℕ → ℕ}
     {x x' g : ℕ → Equiv.Perm (Fin n)} (hx : ∀ q < cnt, PRep n w (T q) (x q))
@@ -105,7 +106,7 @@ theorem commToK_spec (hn : n < 2 ^ 32) {cnt cnt' Z : ℕ} {T POS T' POS' : ℕ �
   have hq' := Nat.blt_eq.mp hq
   have h1 := prep_pcomp hn (hx _ hp') (hx' _ hq')
   rw [Nat.eq_of_beq_eq_true he] at h1
-  exact ⟨_, hp', _, hq', CFSG.KC.OrbGroup.prep_eq h1
+  exact ⟨_, hp', _, hq', Suz27216.suzPrep_eq h1
     (prep_pcomp hn (prep_pcomp hn hz (hx' _ hq')) (hx _ hp'))⟩
 
 theorem notCentK_spec (hn : n < 2 ^ 32) (hw : 0 < w) {cnt Z k : ℕ} {T POS G : ℕ → ℕ}

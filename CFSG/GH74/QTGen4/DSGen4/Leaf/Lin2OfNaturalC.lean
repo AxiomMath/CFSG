@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.Lin2OfNaturalB
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyModel
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -18,15 +19,9 @@ section Pre
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_pCore_iff_pCoreOf {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := by
-  unfold pCoreOf
-  exact (Subgroup.mem_map_iff_mem L.subtype_injective).symm
-
-omit [Finite G] in
 theorem le_normalizer_pCore {L : Subgroup G} :
     L ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-  (Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf L)
+  (Subgroup.le_normalizer).trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
 
 omit [Finite G] in
 theorem a5Pre_self {L : Subgroup G} (hq : IsL2Quot 2 (oTwoQuot ↥L)) (hc : CharTwo L)
@@ -76,7 +71,7 @@ theorem a5Pre_self {L : Subgroup G} (hq : IsL2Quot 2 (oTwoQuot ↥L)) (hc : Char
     have htop : CFSG.Open.pCore 2 ↥L = ⊤ := by
       rw [eq_top_iff]
       intro x _
-      exact (mem_pCore_iff_pCoreOf x).mpr (hLQ x.2)
+      exact (Quasithin.szN4_mem_pCore_iff x).mpr (hLQ x.2)
     have h1 : Nat.card (oTwoQuot ↥L) = 1 := by
       show Nat.card (↥L ⧸ CFSG.Open.pCore 2 ↥L) = 1
       rw [htop]
@@ -123,9 +118,6 @@ theorem y0_ne_one : y0 ≠ 1 := by
   decide +kernel
 
 theorem aN_mul_self : aN * aN = 1 := by
-  decide
-
-theorem bN_cube : bN * bN * bN = 1 := by
   decide
 
 theorem aN_det_ne : aN.det ≠ 0 := by

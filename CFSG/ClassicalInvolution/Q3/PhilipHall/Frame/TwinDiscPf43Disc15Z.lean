@@ -12,7 +12,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscCX9Y
 public import CFSG.ClassicalInvolution.Asc77.AscS24BHEnd
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZB3
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZC7
-public import CFSG.ClassicalInvolution.Balance.WeakFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimTool
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Sq
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUMuRest
@@ -61,7 +60,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7W21N04
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21Res
 public import CFSG.ClassicalInvolution.Q3.Q3T8B01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26Top
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL3T73C
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverH
@@ -84,7 +82,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
@@ -95,6 +92,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import Certificates.Certificate55111
+public import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 
@@ -374,7 +372,7 @@ theorem exists_conj_centralizes_wv {K K' R₁ W' : Subgroup G} (hR₁2 : IsPGrou
   have hHK' : K ⊔ K' ≤ Subgroup.normalizer (K' : Set G) := sup_le hKK' Subgroup.le_normalizer
   have hR₁H : R₁ ≤ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) := by
     intro r hr
-    rw [mem_normalizer_iff_conjSub_eq, T7A.conjSub_sup_eq,
+    rw [mem_normalizer_iff_conjSub_eq, Sec7.conjSub_sup_eq,
       mem_normalizer_iff_conjSub_eq.mp (hR₁K hr), mem_normalizer_iff_conjSub_eq.mp (hR₁K' hr)]
   obtain ⟨S, hS, hSinv⟩ := T3.exists_sylow_normalized hR₁2 hR₁H
   have hT2 : IsPGroup 2 ↥(W' ⊓ (K ⊔ K')) := hW2.to_inf_left
@@ -431,7 +429,7 @@ theorem involution_eq_of_layer (hP : Q3CL.PartIHypG Ω) (hf : TwinFrameData Ω K
   have hz : IsUniqueInvolution K z := hf.hz
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hf.hK'
   obtain ⟨hJ₁Ω, hJ₁K, R₁, hR₁, hR₁J₁, hR₁N⟩ := hJ₁
-  have hR₁S : IsSylow2In R₁ J₁ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ₁Ω hR₁ hR₁J₁
+  have hR₁S : IsSylow2In R₁ J₁ := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ₁Ω hR₁ hR₁J₁
   have hR₁2 : IsPGroup 2 R₁ := hR₁S.2.1
   have h8₁ : 8 ≤ Nat.card R₁ := Sec6Gen.eight_le_of_mem_RSet hΩ hR₁
   have hR₁z : R₁ ≤ Subgroup.centralizer ({z} : Set Y) := fun x hx => by

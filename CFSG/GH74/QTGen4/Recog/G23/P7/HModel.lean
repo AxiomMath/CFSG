@@ -26,7 +26,7 @@ theorem exists_mulEquiv_Hc [Finite G] {H H₁ H₂ : Subgroup G} {e : Fin 6 → 
       ((φ ⟨e i.castSucc, hL.mem_castSucc i⟩ : Hc) : Equiv.Perm (Fin 32)) =
         f5 (Fin.cast len5.symm i) := by
   obtain ⟨ψ, hψ⟩ := exists_iso_PG_Hc
-  have hfin : Finite (PG (subsetOf 6 [0, 1, 2, 3, 4]).length g23H5) := g23H5_card_le.1
+  have hfin : Finite (PG (subsetOf 6 [0, 1, 2, 3, 4]).length g23H5) := Certificates.certificate320008.1
   let f : Fin (subsetOf 6 [0, 1, 2, 3, 4]).length → H :=
     fun i => ⟨e (Fin.cast len5 i).castSucc, hL.mem_castSucc _⟩
   have hrel : ∀ r ∈ {r : FreeGroup (Fin (subsetOf 6 [0, 1, 2, 3, 4]).length) |
@@ -55,7 +55,7 @@ theorem exists_mulEquiv_Hc [Finite G] {H H₁ H₂ : Subgroup G} {e : Fin 6 → 
     exact ⟨x, Subtype.ext (hx ▸ hy')⟩
   have hHcard : Nat.card H = 576 := card_H_of_G23One hH
   have hG : Nat.card (PG (subsetOf 6 [0, 1, 2, 3, 4]).length g23H5) ≤ Nat.card H := by
-    rw [hHcard]; exact g23H5_card_le.2
+    rw [hHcard]; exact Certificates.certificate320008.2
   have hbij : Function.Bijective χ := hsurj.bijective_of_nat_card_le hG
   refine ⟨(MulEquiv.ofBijective χ hbij).symm.trans ψ, fun i => ?_⟩
   have hi : (⟨e i.castSucc, hL.mem_castSucc i⟩ : H) =

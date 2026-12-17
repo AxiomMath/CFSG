@@ -119,7 +119,7 @@ theorem ffToMatrix_mono (fr : NFrame Q (Fin 6) 1) (σ : Equiv.Perm (Fin 6))
         (((fr.permOrth σ * fr.signChange K : OGroup Q) : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) =
       ffMat σ K := by
   ext i j
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, ffMono_basis fr σ K j]
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, NFrame.permOrth_mul_signChange_basis fr σ K j]
   by_cases hi : i = σ j <;> by_cases hj : j ∈ K <;>
     simp [ffMat, hi, hj, Module.Basis.repr_self]
 

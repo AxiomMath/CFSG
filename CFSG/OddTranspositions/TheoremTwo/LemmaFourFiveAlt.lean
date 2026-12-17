@@ -45,27 +45,6 @@ private theorem natCard_le_sq_of_fixed {X : Type*} [Group X] [Finite X] {Z F : S
   rw [← Subgroup.card_ker_mul_card_range ψ, pow_two, ← hcardF]
   exact Nat.mul_le_mul (Subgroup.card_le_of_le hker) (Subgroup.card_le_of_le hrange)
 
-private theorem natCard_le_two_of_unique {X : Type*} [Group X] {F : Subgroup X}
-    (h : ∀ y ∈ F, ∀ y' ∈ F, y ≠ 1 → y' ≠ 1 → y = y') : Nat.card F ≤ 2 := by
-  classical
-  by_cases hex : ∃ y₀ ∈ F, y₀ ≠ 1
-  · obtain ⟨y₀, hy₀, hy₀1⟩ := hex
-    have hsub : (F : Set X) ⊆ {1, y₀} := by
-      intro y hy
-      by_cases hy1 : y = 1
-      · exact Or.inl hy1
-      · exact Or.inr (h y hy y₀ hy₀ hy1 hy₀1)
-    rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
-    refine (Set.ncard_le_ncard hsub (Set.toFinite _)).trans ?_
-    refine (Set.ncard_insert_le 1 {y₀}).trans ?_
-    rw [Set.ncard_singleton]
-  · have hex' : ∀ y ∈ F, y = 1 := fun y hy => by
-      by_contra h1
-      exact hex ⟨y, hy, h1⟩
-    have : F = ⊥ := (Subgroup.eq_bot_iff_forall F).mpr hex'
-    rw [this, Subgroup.card_bot]
-    norm_num
-
 variable {G : Type} [Group G]
 
 private noncomputable def conjInv {K₁ : Subgroup G} {a : G} (ha2 : a * a = 1)

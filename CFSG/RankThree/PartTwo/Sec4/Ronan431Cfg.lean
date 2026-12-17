@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgIso
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowTools
 public import CFSG.RankThree.PartTwo.Sec8.Hering611RInspectA6
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -179,19 +181,10 @@ theorem coverHom_ker (e : K ⧸ CFSG.pCore 2 K ≃* alternatingGroup (Fin 6)) :
   rw [MonoidHom.mem_ker, coverHom, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
-theorem not_three_dvd_card_pCore_two : ¬ 3 ∣ Nat.card (CFSG.pCore 2 K) := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 K)).exists_card_eq
-  rw [hn] at h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h)
-  omega
-
 theorem not_three_dvd_card_ker_coverHom (e : K ⧸ CFSG.pCore 2 K ≃* alternatingGroup (Fin 6)) :
     ¬ 3 ∣ Nat.card (coverHom e).ker := by
   rw [coverHom_ker]
-  exact not_three_dvd_card_pCore_two
+  exact LocalAnalysis.GLTheoremB.MovingAround.Prop126b.not_three_dvd_pCore_two
 
 omit [Finite K] in
 theorem card_eq_of_isType431 (h : IsType431 (K ⧸ CFSG.pCore 2 K)) :
@@ -231,7 +224,7 @@ omit [Finite K] in
 theorem center_quot_eq_bot_of_isType431 (h : IsType431 (K ⧸ CFSG.pCore 2 K)) :
     Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ := by
   obtain ⟨e⟩ := h
-  refine RonanK429.center_eq_bot_of_mulEquiv e ?_
+  refine GorensteinWalter.center_eq_bot_of_mulEquiv e ?_
   exact alternatingGroup.center_eq_bot (by simp)
 
 end Cover

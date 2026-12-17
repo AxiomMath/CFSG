@@ -75,24 +75,6 @@ theorem pPrimeCore_two_H_eq_bot (S : Setting z E F) : CFSG.pPrimeCore 2 ↥(H z)
   exact Subgroup.mem_bot.mpr (Subtype.ext hx1)
 
 
-omit [Finite G] in
-private theorem map_centralizer_conj_singleton (g z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * z * g⁻¹} : Set G) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  change g⁻¹ * x * g * z = z * (g⁻¹ * x * g) ↔ x * (g * z * g⁻¹) = (g * z * g⁻¹) * x
-  constructor
-  · intro hx
-    calc x * (g * z * g⁻¹) = g * (g⁻¹ * x * g * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [hx]
-      _ = g * z * g⁻¹ * x := by group
-  · intro hx
-    calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * x) * g := by rw [hx]
-      _ = z * (g⁻¹ * x * g) := by group
-
 theorem eq_of_mem_ZQ_of_isConj_of_card_ZQ_eq_four (S : Setting z E F) {a : G} {w : ℕ}
     (h : Sec3Hyp S a w) (hZ : Nat.card ↥(ZQ z) = 4) {t : G} (htZ : t ∈ ZQ z)
     (htc : IsConj z t) : t = z := by
@@ -130,7 +112,7 @@ theorem eq_of_mem_ZQ_of_isConj_of_card_ZQ_eq_four (S : Setting z E F) {a : G} {w
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       have hc : Commute t x := hx t (Set.mem_singleton t)
       exact (hc.zpow_left k).eq
-  have hmap := map_centralizer_conj_singleton g z
+  have hmap := map_centralizer_conj g z
   rw [hg] at hmap
   let f : ↥(H z) ≃* ↥(Subgroup.centralizer ({t} : Set G)) :=
     (MulEquiv.subgroupMap (MulAut.conj g) (H z)).trans (MulEquiv.subgroupCongr hmap)
@@ -239,7 +221,7 @@ theorem odd_index_map_subtype_of_card_ZQ_eq_four (S : Setting z E F) {a : G} {w 
       have : (⟨x, hx⟩ : ↥(T : Subgroup G)) ∈ P'.subgroupOf (T : Subgroup G) := by rw [htop]; trivial
       exact Subgroup.mem_subgroupOf.mp this
     have : Group.IsNilpotent ↥(T : Subgroup G) := T.isPGroup.isNilpotent
-    obtain ⟨x, hxN, hxP⟩ := _root_.IsConcreteLE.exists_of_lt
+    obtain ⟨x, hxN, hxP⟩ := _root_.exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hxNG : (x : G) ∈ Subgroup.normalizer (P' : Set G) := by
       rw [Subgroup.mem_normalizer_iff]

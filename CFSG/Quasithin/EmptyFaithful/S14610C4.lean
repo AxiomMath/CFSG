@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1469CaseA0
 public import CFSG.Quasithin.EmptyFaithful.S1469Eight
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.EmptyFaithful.T1531Cat
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -32,22 +33,6 @@ private theorem mem_pCore_of_mem_pPrimeCore {D : Type} [Group D] [Finite D]
   have h3 : orderOf (ρ x) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
   exact (QuotientGroup.eq_one_iff x).mp (orderOf_eq_one_iff.mp h3)
 
-omit [Finite G] in
-private theorem pCoreOf_subgroupOf_map {I X : Subgroup G} (hXI : X ≤ I) :
-    (pCoreOf 2 (X.subgroupOf I)).map I.subtype = pCoreOf 2 X := by
-  have h := map_pCore_mulEquiv 2 (Subgroup.subgroupOfEquivOfLe hXI)
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← h, Subgroup.map_map]
-  rfl
-
-omit [Finite G] in
-private theorem isElemAbelian_two_subgroupOf {I U : Subgroup G} (h : IsElemAbelian 2 U) :
-    IsElemAbelian 2 (U.subgroupOf I) := CFSG.Open.IsElemAbelian.subgroupOf h I
-
-private theorem isElemAbelian_two_map' {D E : Type*} [Group D] [Group E] {A : Subgroup D}
-    (h : IsElemAbelian 2 A) (f : D →* E) : IsElemAbelian 2 (A.map f) :=
-  CFSG.Open.IsElemAbelian.map h _
-
 private theorem Setting146.left_14610 (S : Setting146 G T M) (hF618 : F6.TheoremF618Cat)
     {H : Subgroup G} {u : G} {I I₂ : Subgroup G} (c : Hyp14610 T M H u I I₂)
     (hsyl : IsSylowTwoOf (T ⊓ I) I)
@@ -71,7 +56,7 @@ private theorem Setting146.left_14610 (S : Setting146 G T M) (hF618 : F6.Theorem
     apply hc2
     have hI₁ : i1Of1469 T M I ≤ I := i1Of1469_le T M I
     have hI₂ : I₂ ≤ I := c.gen ▸ le_sup_right
-    rw [← pCoreOf_subgroupOf_map hI₁, ← pCoreOf_subgroupOf_map hI₂, h₁, h₂]
+    rw [← F6.map_pCoreOf_subgroupOf hI₁, ← F6.map_pCoreOf_subgroupOf hI₂, h₁, h₂]
 
 theorem Setting146.f618Cat_14610 (S : Setting146 G T M) (hF618 : F6.TheoremF618Cat)
     {H : Subgroup G} {u : G} {I I₂ : Subgroup G} (c : Hyp14610 T M H u I I₂)
@@ -163,7 +148,7 @@ theorem Setting146.facts14610_c4 (hF618 : F6.TheoremF618Cat) (i10 : Input14610Fo
   ·
     exact Subgroup.map_mono fun x hx => hUI₂ hx
   ·
-    exact isElemAbelian_two_map' (isElemAbelian_two_subgroupOf hUab) π
+    exact ComponentClassification.RankTwoSporadic.isElemAbelian_map (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hUab) π
   ·
     have h1 : I₂.subgroupOf I ≤ Subgroup.normalizer ((U.subgroupOf I : Subgroup ↥I) : Set ↥I) := by
       intro y hy

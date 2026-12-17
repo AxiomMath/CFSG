@@ -9,6 +9,7 @@ import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LieType.Chevalley.PerfectSimpleRoot
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeRoots
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem gtwo_exists_cover
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨eL⟩ := nonempty_sl2_mulEquiv_rankOne_g2 (F := GaloisField 2 f) i
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    sl2_isSimpleGroup h4
+    Quasithin.H.Om4.sl2_isSimple h4
   have : IsSimpleGroup ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i) := eL.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i), a * b ≠ b * a :=
     ⟨eL (sl2Upper 1 * sl2Lower 1), eL (sl2Upper 1), fun h =>

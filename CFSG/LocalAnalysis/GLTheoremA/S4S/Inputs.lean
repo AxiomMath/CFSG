@@ -157,3 +157,75 @@ variable {G : Type} [Group G] [Finite G]
       GLAPPrimeCoreOf 3 J₁ ≤ GLAPPrimeCoreOf 3 L
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S8.L83
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem imageMod_mono {p : ℕ} {K I J : Subgroup G} (h : I ≤ J) : imageMod p K I ≤ imageMod p K J := by
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨x, h hx, rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.S8.L83
+
+namespace CFSG.LocalAnalysis.GLTheoremA.LevelLieU4E
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open scoped commutatorElement
+
+public theorem pSimple_equiv_of_simple {G : Type} [Group G] [Finite G] (K : Subgroup G) [IsSimpleGroup K]
+    (hnc : ¬ IsMulCommutative K) (h3 : 3 ∣ Nat.card K) : Nonempty (PSimple 3 K ≃* K) := by
+  have hO : GLAPPrimeCore 3 K = ⊥ :=
+    CFSG.HardMathSupport.Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup
+      Nat.prime_three h3
+  let pq0 : PQuot 3 K ≃* K :=
+    (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
+  have hZK : Subgroup.center K = ⊥ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
+    · exact h
+    · exfalso
+      apply hnc
+      refine ⟨⟨fun a b => ?_⟩⟩
+      have ha : a ∈ Subgroup.center K := by
+        rw [h]
+        exact Subgroup.mem_top a
+      exact (Subgroup.mem_center_iff.1 ha b).symm
+  have hZP : Subgroup.center (PQuot 3 K) = ⊥ := by
+    have h1 := Subgroup.map_center_eq pq0
+    rw [hZK] at h1
+    exact (Subgroup.map_eq_bot_iff_of_injective _ pq0.injective).1 h1
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZP).trans (QuotientGroup.quotientBot.trans pq0)⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.LevelLieU4E
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem kd91_g2_of_catalog {T : Type} [Group T] (h : catalogIs T (onLie isG2Big)) :
+    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid),
+      2 < q.card ∧ ¬ 3 ∣ q.card ∧
+        Nonempty (T ≃* TauCeti.ValidLieTypeIndex.Group ⟨.G2 q, hv⟩) := by
+  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex h
+  cases d with
+  | G2 q =>
+    obtain ⟨h1, h2⟩ := hP
+    exact ⟨q, hv, h1, h2, ⟨e⟩⟩
+  | _ => exact hP.elim
+
+end CFSG.LocalAnalysis.GLTheoremA

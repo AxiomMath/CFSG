@@ -19,7 +19,7 @@ theorem stmt5_1_13_bc_hat_of_F4 (h5171 : A5.Stmt5_1_7_one_F4) (h51 : AsB51) : St
   obtain ⟨e, pk⟩ := m.exists_a7Pack_F4 h5171 h51 hc5 hX hnZ hA7
   have hT2 : IsPGroup 2 T := m.hyp.toHyp5_0_1.sylow.1
   exact BCHat.card_le_of_block hT2 rfl hc5.1 pk
-    (BCHat.inf_centralizer_eq_bot hT2 pk.T_le_K hZK) hKb
+    (A5.inf_centralizer_eq_bot_of hT2 pk.T_le_K hZK) hKb
 
 theorem stmt5_1_13_four_block_bc_of_inputs_F4 (h5171 : A5.Stmt5_1_7_one_F4) (h51 : AsB51)
     (h510 : Stmt5_1_10_F4) : Stmt5_1_13_four_block_bc_F4 :=

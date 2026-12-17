@@ -6,7 +6,11 @@ public import CFSG.Sporadic.HNSchreier.FullAut
 public import CFSG.Sporadic.HNSchreier.Intrinsic
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.Parity
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt73
-public import Certificates.Certificate431002
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,7 +37,7 @@ theorem HNData.of_iso {Y Q : Type} [Group Y] [Group Q] (e : Y ≃* Q) {s₁ s₃
   obtain ⟨hψ, hψr, hcls, hc3, hC1, hinf, hLs, hcom, hs1⟩ := h
   have hC : ∀ q : Q, Subgroup.centralizer ({e.symm q} : Set Y) =
       (Subgroup.centralizer ({q} : Set Q)).map e.symm.toMonoidHom := fun q =>
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.centralizer_map_equiv e.symm q
+    centralizer_map e.symm q
   refine ⟨e.symm.injective.comp hψ, by rw [MonoidHom.range_comp, hψr], fun d hd => ?_, ?_, ?_, ?_,
     ?_, ?_, ?_⟩
   · have hd' : orderOf (e d) = 3 := by rw [MulEquiv.orderOf_eq]; exact hd
@@ -92,28 +96,6 @@ theorem exists_inner_of_pow_three {Y : Type} [Group Y] [Finite Y] (hZ : Subgroup
   rw [hZ, Subgroup.mem_bot] at hc
   exact hc
 
-theorem fixSubgroup_conj {Y : Type} [Group Y] (k : Y) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj k) =
-      Subgroup.centralizer ({k} : Set Y) := by
-  ext x
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * k = k * x * k⁻¹ * k := by rw [h]
-      _ = k * x := by group
-  · intro h
-    rw [← h]
-    group
-
-
-theorem simple_of_equiv {Y Q : Type} [Group Y] [Group Q] (e : Y ≃* Q) (h : IsSimpleGroup Q) :
-    IsSimpleGroup Y := (MulEquiv.isSimpleGroup_congr e).2 h
-
-theorem card_outer_of_equiv {Y Q : Type} [Group Y] [Group Q] (e : Y ≃* Q) :
-    Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Y) =
-      Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Q) :=
-  CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e
 
 
 theorem bar_core {Y : Type} [Group Y] [Finite Y] (hc : A9.A9Fact) {s₁ s₃ : Y}
@@ -136,7 +118,7 @@ theorem bar_core {Y : Type} [Group Y] [Finite Y] (hc : A9.A9Fact) {s₁ s₃ : Y
     have hcinj : Function.Injective c := (MulAut.conj g⁻¹).injective
     have hcomk : ⁅Subgroup.centralizer ({k} : Set Y), Subgroup.centralizer ({k} : Set Y)⁆ =
         L.map (MulAut.conj g).toMonoidHom := by
-      rw [← hg, centralizer_conj, ← Subgroup.map_commutator, hD.2.2.2.2.2.2.2.1]
+      rw [← hg, centralizer_conj_eq, ← Subgroup.map_commutator, hD.2.2.2.2.2.2.2.1]
     have hJbL : Jb ≤ L.map (MulAut.conj g).toMonoidHom := by
       rw [← glaPComponent_perfect hJb, ← hcomk]
       exact Subgroup.commutator_mono hJb.1 hJb.1
@@ -198,7 +180,7 @@ theorem bar_core {Y : Type} [Group Y] [Finite Y] (hc : A9.A9Fact) {s₁ s₃ : Y
     exact this
   · obtain ⟨g, hg⟩ := isConj_iff.1 h3B
     have hCk : Nat.card (Subgroup.centralizer ({k} : Set Y)) = 29160 := by
-      rw [← hg, centralizer_conj, Subgroup.card_map_of_injective (MulAut.conj g).injective,
+      rw [← hg, centralizer_conj_eq, Subgroup.card_map_of_injective (MulAut.conj g).injective,
         hD.2.2.2.1]
     have := (hcJb.trans (Subgroup.card_dvd_of_le hJb.1))
     rw [hCk] at this
@@ -228,15 +210,6 @@ theorem hnData_JH : HNData JH (sJ 0) (sJ 2) L1J psiJ := by
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem subgroupOf_le_normalizer {H A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf H ≤ Subgroup.normalizer ((B.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.1 (hA ha) x
-
 theorem card_pQuot_of_comp_top {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (h3 : 3 ∣ Nat.card Y) {J : Subgroup Y} (hJ : GLAPComponent 3 ⊤ J) :
     J = ⊥ ∨ Nat.card (PQuot 3 J) = Nat.card Y := by
@@ -260,7 +233,7 @@ set_option maxRecDepth 20000 in
 theorem facts_of_equiv_JH {Y : Type} [Group Y] [Finite Y] (e : Y ≃* JH) :
     Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Y) = 2 ∧
       Nat.card Y = 273030912000000 ∧ IsSimpleGroup Y := by
-  exact ⟨(@card_outer_of_equiv Y JH _ inferInstance e).trans card_outer,
+  exact ⟨(@StandardType.ggCard_outer_congr Y JH _ inferInstance e).trans card_outer,
     (Nat.card_congr e.toEquiv).trans card_JH, @simple_of_equiv Y JH _ inferInstance e jh_simple⟩
 
 set_option maxRecDepth 20000 in
@@ -283,9 +256,9 @@ theorem i2014_bar (hc : A9.A9Fact) {X K J I S : Subgroup G} {d : G}
     have : (⟨d, hdN⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ 3 = 1 := Subtype.ext hd3
     rw [hαdef, ← map_pow, this, map_one]
   obtain ⟨k, hαk, hk3⟩ := exists_inner_of_pow_three hZ hOut α hα
-  have hdp : IsPGroup 3 (Subgroup.zpowers d) := isPGroup_zpowers_of_pow_eq_one hd3
+  have hdp : IsPGroup 3 (Subgroup.zpowers d) := ggIsPGroup_zpowers hd3
   have hJb := glaPComponent_map_pQuotHom hp3 hdN hdp hJ
-  rw [← hαdef, hαk, fixSubgroup_conj] at hJb
+  rw [← hαdef, hαk, u42_fix_conj] at hJb
   set Jb : Subgroup (PQuot 3 K) := (J.subgroupOf K).map (pQuotHom 3 K) with hJbdef
   set Ib : Subgroup (PQuot 3 K) := imageMod 3 K I with hIbdef
   set Sb : Subgroup (PQuot 3 K) := imageMod 3 K S with hSbdef
@@ -303,7 +276,7 @@ theorem i2014_bar (hc : A9.A9Fact) {X K J I S : Subgroup G} {d : G}
     simpa [Subgroup.index] using this
   have hk1 : k ≠ 1 := by
     intro h1
-    rw [h1, Subgroup.centralizer_singleton_one] at hJb
+    rw [h1, centralizer_one_eq_top] at hJb
     rcases card_pQuot_of_comp_top (by rw [hcY]; norm_num) hJb with h | h
     · have : Nat.card Jb = 1 := by rw [h, Subgroup.card_bot]
       rw [this] at hcJb
@@ -315,9 +288,9 @@ theorem i2014_bar (hc : A9.A9Fact) {X K J I S : Subgroup G} {d : G}
   have hSb : IsPGroup 2 Sb :=
     (hS.comap_of_injective K.subtype K.subtype_injective).map _
   have hIbN : Ib ≤ Subgroup.normalizer (Sb : Set (PQuot 3 K)) :=
-    (Subgroup.map_mono (subgroupOf_le_normalizer hIS)).trans (Subgroup.le_normalizer_map _)
+    (Subgroup.map_mono (le_normalizer_subgroupOf hIS)).trans (Subgroup.le_normalizer_map _)
   have hkN : k ∈ Subgroup.normalizer (Sb : Set (PQuot 3 K)) := by
-    refine mem_normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨s', hs', rfl⟩ := hx
     have h1 : k * QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) s' * k⁻¹ =
         α (QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) s') := by rw [hαk]; rfl
@@ -332,7 +305,7 @@ theorem i2014_bar (hc : A9.A9Fact) {X K J I S : Subgroup G} {d : G}
 theorem i2014UsedAt_holds (G : Type) [Group G] [Finite G] :
     S8.L83.I2014UsedAt G := by
   intro X K J I S d hK hcat hdN hd3 hJ hJt hIJ hIt hSK hS hIS hdS
-  have hbar := i2014_bar Certificates.certificate431002 hK hcat hdN hd3 hJ hJt hIJ hIt hSK hS hIS hdS
+  have hbar := i2014_bar CFSG.LocalAnalysis.GLTheoremA.S8.A9.a9_fact hK hcat hdN hd3 hJ hJt hIJ hIt hSK hS hIS hdS
   have hIK : I ≤ K := hIJ.trans (hJ.1.trans inf_le_left)
   rw [Subgroup.commutator_le]
   intro s hs i hi
@@ -360,6 +333,6 @@ theorem catalogIs_sporIs_of_isSporType {G : Type} [Group G] {K : Subgroup G}
 theorem i2014At_holds (G : Type) [Group G] [Finite G] :
     I2014At G := by
   intro X K J I R y _ hK hsp hyN hy3 _ hJ hJt hIJ hIt hRK hR hIR hyR
-  exact i2014_bar Certificates.certificate431002 hK (catalogIs_sporIs_of_isSporType hsp) hyN hy3 hJ hJt hIJ hIt hRK hR hIR hyR
+  exact i2014_bar CFSG.LocalAnalysis.GLTheoremA.S8.A9.a9_fact hK (catalogIs_sporIs_of_isSporType hsp) hyN hy3 hJ hJt hIJ hIt hRK hR hIR hyR
 
 end CFSG.LocalAnalysis.GLTheoremA.S8.HNRows

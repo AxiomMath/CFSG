@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.Sylow
 
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -12,16 +14,6 @@ namespace CFSG.Quasithin.J4M2
 open scoped commutatorElement
 
 namespace CoverSylow3
-
-theorem card_sup_mul_card_inf {M : Type*} [Group M] (H K : Subgroup M) [K.Normal] :
-    Nat.card (H ⊔ K : Subgroup M) * Nat.card (H ⊓ K : Subgroup M) =
-      Nat.card H * Nat.card K := by
-  have h1 := Subgroup.relIndex_mul_card K (H ⊔ K)
-  have h2 := Subgroup.relIndex_mul_card K H
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left le_sup_right] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem commutator_mem_of_comm_quotient {P : Type*} [Group P] (N : Subgroup P) [N.Normal]
     (h : ∀ a b : P ⧸ N, a * b = b * a) (x y : P) : ⁅x, y⁆ ∈ N := by
@@ -47,7 +39,7 @@ theorem three_dvd_card_inf {M : Type*} [Group M] [Finite M] (K Y : Subgroup M) [
   have hcop9 : Nat.Coprime 9 k := by
     have : Nat.Coprime 3 k := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hk
     simpa using this.pow_left 2
-  have hprodYK := CoverSylow3.card_sup_mul_card_inf Y K
+  have hprodYK := card_sup_mul_card_inf_of_normal' Y K
   rw [hYK, Subgroup.card_top, hM, hK] at hprodYK
   have h9 : 9 ∣ Nat.card Y := by
     refine hcop9.dvd_of_dvd_mul_right ⟨m * Nat.card (Y ⊓ K : Subgroup M), ?_⟩
@@ -60,7 +52,7 @@ theorem three_dvd_card_inf {M : Type*} [Group M] [Finite M] (K Y : Subgroup M) [
   obtain ⟨P, hSP⟩ := (IsPGroup.of_card hS₀card).exists_le_sylow
   have hfac : (Nat.card M).factorization 3 = 3 := by
     rw [hM, Nat.factorization_mul (by norm_num) (by rintro rfl; exact hm (dvd_zero 3)),
-      Finsupp.add_apply, CoverSylow3.factorization_twentySeven,
+      add_apply, CoverSylow3.factorization_twentySeven,
       Nat.factorization_eq_zero_of_not_dvd hm]
   have hPcard : Nat.card P = 27 := by
     rw [P.card_eq_multiplicity, hfac]; norm_num
@@ -76,7 +68,7 @@ theorem three_dvd_card_inf {M : Type*} [Group M] [Finite M] (K Y : Subgroup M) [
   obtain ⟨P', hP'card, hS₀P', hP'nab⟩ :
       ∃ P' : Subgroup M, Nat.card P' = 27 ∧ S₀ ≤ P' ∧ ∃ x y : P', x * y ≠ y * x :=
     ⟨P, hPcard, hSP, hPnab⟩
-  have hprodPK := CoverSylow3.card_sup_mul_card_inf P' K
+  have hprodPK := card_sup_mul_card_inf_of_normal' P' K
   have hdvdPK : Nat.card ↥(P' ⊔ K) ∣ 27 * m := hM ▸ Subgroup.card_subgroup_dvd_card _
   rw [hP'card, hK] at hprodPK
   have ht_dvd27 : Nat.card ↥(P' ⊓ K) ∣ 27 := hP'card ▸ Subgroup.card_dvd_of_le inf_le_left

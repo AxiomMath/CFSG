@@ -13,67 +13,6 @@ section Quasi
 
 variable {X : Type*} [Group X]
 
-theorem exists_not_comm (hX : IsQuasisimple X) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have h1 := hX.2
-  have : Nontrivial (X ⧸ Subgroup.center X) := h1.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (X ⧸ Subgroup.center X)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [QuotientGroup.eq]
-  exact Subgroup.mem_center_iff.2 fun g => hcon g _
-
-theorem normal_le_center (hX : IsQuasisimple X) (N : Subgroup X) [N.Normal] (hN : N ≠ ⊤) :
-    N ≤ Subgroup.center X := by
-  obtain ⟨hperf, hsimple⟩ := hX
-  have := hsimple
-  have hn : (N.map (QuotientGroup.mk' (Subgroup.center X))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center X))) with h | h
-  · intro x hx
-    have : (QuotientGroup.mk' (Subgroup.center X)) x ∈ N.map (QuotientGroup.mk' (Subgroup.center X)) :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [h, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff _).1 this
-  · exfalso
-    apply hN
-    have hdec : ∀ x : X, ∃ n ∈ N, ∃ z ∈ Subgroup.center X, x = n * z := by
-      intro x
-      have hx : (QuotientGroup.mk' (Subgroup.center X)) x ∈
-          N.map (QuotientGroup.mk' (Subgroup.center X)) := by rw [h]; trivial
-      obtain ⟨n, hn', hnx⟩ := hx
-      refine ⟨n, hn', n⁻¹ * x, ?_, by group⟩
-      exact QuotientGroup.eq.1 hnx
-    have hle : commutator X ≤ N := by
-      show ⁅(⊤ : Subgroup X), ⊤⁆ ≤ N
-      refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-      obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := hdec a
-      obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hdec b
-      have e : ⁅n₁ * z₁, n₂ * z₂⁆ = ⁅n₁, n₂⁆ := by
-        have h1 : z₁ * n₂ = n₂ * z₁ := (Subgroup.mem_center_iff.1 hz₁ n₂).symm
-        have h2 : z₂ * n₁ = n₁ * z₂ := (Subgroup.mem_center_iff.1 hz₂ n₁).symm
-        have hz12 : z₁ * z₂ = z₂ * z₁ := (Subgroup.mem_center_iff.1 hz₁ z₂).symm
-        simp only [commutatorElement_def, mul_inv_rev]
-        calc n₁ * z₁ * (n₂ * z₂) * (z₁⁻¹ * n₁⁻¹) * (z₂⁻¹ * n₂⁻¹)
-            = n₁ * (z₁ * n₂) * z₂ * z₁⁻¹ * n₁⁻¹ * z₂⁻¹ * n₂⁻¹ := by group
-          _ = n₁ * n₂ * (z₁ * z₂ * z₁⁻¹) * n₁⁻¹ * z₂⁻¹ * n₂⁻¹ := by rw [h1]; group
-          _ = n₁ * n₂ * z₂ * n₁⁻¹ * z₂⁻¹ * n₂⁻¹ := by rw [hz12]; group
-          _ = n₁ * n₂ * n₁⁻¹ * n₂⁻¹ := by
-            have h3 : z₂ * n₁⁻¹ = n₁⁻¹ * z₂ := by
-              have := (Subgroup.mem_center_iff.1 hz₂ n₁⁻¹).symm
-              exact this
-            calc n₁ * n₂ * z₂ * n₁⁻¹ * z₂⁻¹ * n₂⁻¹ = n₁ * n₂ * (z₂ * n₁⁻¹) * z₂⁻¹ * n₂⁻¹ := by
-                  group
-              _ = n₁ * n₂ * (n₁⁻¹ * z₂) * z₂⁻¹ * n₂⁻¹ := by rw [h3]
-              _ = n₁ * n₂ * n₁⁻¹ * n₂⁻¹ := by group
-      rw [e, commutatorElement_def]
-      exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
-    rw [eq_top_iff, ← hperf]
-    exact hle
-
 end Quasi
 
 section Conj
@@ -141,12 +80,12 @@ theorem mem_centralizer_of_comm_conj [X.Normal] (hX : IsQuasisimple ↥X) {b : M
     exact hNconj g g.2 n hn'
   have hN₀top : N.subgroupOf X ≠ ⊤ := by
     intro htop
-    obtain ⟨a, c, hac⟩ := exists_not_comm hX
+    obtain ⟨a, c, hac⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hX
     apply hac
     have ha : (a : M) ∈ N := Subgroup.mem_subgroupOf.1 (htop ▸ Subgroup.mem_top a)
     have hc : (c : M) ∈ N := Subgroup.mem_subgroupOf.1 (htop ▸ Subgroup.mem_top c)
     exact Subtype.ext (hBcomm _ (hNB ha) _ (hNB hc))
-  have hN₀c : N.subgroupOf X ≤ Subgroup.center ↥X := normal_le_center hX _ hN₀top
+  have hN₀c : N.subgroupOf X ≤ Subgroup.center ↥X := ComponentClassification.Quasisimple.normal_le_center_of_ne_top hX _ hN₀top
   have hNcent : N ≤ Subgroup.centralizer (X : Set M) := by
     intro n hn
     rw [Subgroup.mem_centralizer_iff]
@@ -181,7 +120,7 @@ theorem inf_centralizer_eq_bot_of_not_le [X.Normal] (hX : IsQuasisimple ↥X) {P
       ∀ y₁ ∈ P, ∀ y₂ ∈ P, (g * y₁ * g⁻¹) * y₂ = y₂ * (g * y₁ * g⁻¹))
     (hnot : ¬ P ≤ Subgroup.centralizer (X : Set M)) :
     P ⊓ Subgroup.centralizer (X : Set M) = ⊥ := by
-  obtain ⟨b, hbP, hbC⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbP, hbC⟩ := not_le_iff_exists_mem_notMem.1 hnot
   rw [eq_bot_iff]
   rintro y ⟨hyP, hyC⟩
   by_contra hy1

@@ -30,7 +30,6 @@ public import CFSG.Quasithin.EmptyFaithful.E22QMain
 public import CFSG.Quasithin.EmptyFaithful.Gap6R0H
 public import CFSG.Quasithin.EmptyFaithful.Gold14610Holds
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxAll
-public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCert4194
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtZPInvMain
 public import CFSG.Quasithin.EmptyFaithful.Insp7Final4Cards
 public import CFSG.Quasithin.EmptyFaithful.Insp9Final
@@ -64,6 +63,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsTwoF4Main
 public import CFSG.Quasithin.Vol2.GoldschmidtSp4C2WireE213
 public import CFSG.Quasithin.Vol2.GoldschmidtSp4C2WireE215
 public import CFSG.Quasithin.Vol2.GoldschmidtSp4C2WireE217
+public import Certificates.Certificate4194
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -197,13 +199,13 @@ theorem qtfe_frontier21_partA_F4
   have xcentMaxSimple : Input15120CentMaxSimple := input15120CentMaxSimple_of_rest xcentMaxRest
   have xmlDHardB : Input15120MLDHardB := input15120MLDHardB_proved hA3.2.1 sporadicSixNotA38_holds
     (input15120CentLocB_of_simple xautFixSimple xcentMaxSimple)
-      S151S9T.threeDChecks_cert
+      Certificates.certificate4194
   have hB113 : Bridge.AsB113With CFSG.SectionRank.IsKGroupCat := Bridge.asB113_of_timmesfeld B15P4.asB15Part4
   have hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statement G := fun G _ _ =>
     H13.VolI.asc129Statement_of_minParabolicBlocks (Setup.Top.minParabolicBlocks_final Setup.X1.sporadicExclusion_J4_proved) hB113 G
   have hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Finite4 G], ASC27Statement_F4 G :=
     asc27Statement_of_residue_of_inputs_F4 hC129
-      (FFC.b51IrrInputs_of_ffc hB42 asI16Cover_of FFC.asB51NonsplitOffSp4_holds) asA21SQTKSection hcover hB51
+      (FFC.b51IrrInputs_of_ffc hB42 H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds) asA21SQTKSection hcover hB51
       (SmithC27.asc27Residue_of_c132_F4 hC132)
   have hF618 : F6.TheoremF618Cat :=
     F6.theoremF618Cat_of_residualRest (F6.f618ResidualRest_of_remaining (F6.f618ResidualRemaining_of_goldschmidt
@@ -228,7 +230,7 @@ theorem qtfe_frontier21_partA_F4
   have hB15P4 : AsB15Part4 := B15P4.asB15Part4
   have hDeep69 : B69.AsB69DeepInputsFour := B69.asB69DeepInputsFour_holds hE22C.toNoN
   have hComp69 : AsB69Component := B69.asB69Component_of_deep_inputs_fourNoN hB42 asA21SQTKSection hE22C.toNoN hDeep69
-  have hI16 : AsI16Cover := asI16Cover_of
+  have hI16 : AsI16Cover := H13.VolI.asI16Cover_holds
   have hA8 : AsI16CoverA8 := asI16CoverA8_of
   have hI1 : InspectListF618 := Insp9.inspectListF618
   have hLast : FFC.B59Last := SmithB57.b59Last_holds hB51 hB42 asA21SQTKSection
@@ -250,10 +252,10 @@ theorem qtfe_frontier21_partA_F4
   have hD36T : D36QhatGluedTight := d36QhatGluedTight_holds
   have hD36c : D36c := d36c_of_named_inputs_tight hD35 hD36T d36A38_holds (d3L38_of_a38 d3A38_holds)
   have hD36 : D36 := show D36c ∧ D36B48q from ⟨hD36c, d36B48q_of_narrow hD36c (d36B48qN_proved hD35 d36A38_holds (d3L38_of_a38 d3A38_holds))⟩
-  have hD38 : D38Top := H13.d38Top_of_asB45 C129Native.a38ForSQTKCat_proved hD35 hD36c hD37 hB45
+  have hD38 : D38Top := H13.d38Top_of_asB45 H13.A7.a38ForSQTKCat_holds hD35 hD36c hD37 hB45
     Vol2.Ch10.SecA.facts10_1_holds
   have hD310U : D310Unfaith := d310Unfaith_holds
-  have hD321 : D321 := d321_proved (d3L38_of_a38 d3A38_holds) C129Native.a38ForSQTKCat_proved hD36c
+  have hD321 : D321 := d321_proved (d3L38_of_a38 d3A38_holds) H13.A7.a38ForSQTKCat_holds hD36c
     (d310Deep_of_unfaithfulD hD391D hD310U) (d392_of_d38 hD38) hB42 hB45 h56 asA21SQTKSection
     Vol2.Ch10.SecA.facts10_1_holds insp5aNonShape_holds
   have hD310 : D310 := d310_of_unfaithful hD35 hD391 hD310U
@@ -269,13 +271,13 @@ theorem qtfe_frontier21_partA_F4
 
   have hI47J3 : I47J3 := CFSG.Quasithin.Kleidman.i47J3_holds
   have i20F1 : A38c12.FieldOne146 :=
-    fieldOne146_of_leaves_R1PlusLoc C129Native.a38ForSQTKCat_proved h11 h113 (theorem311_of_theoremC58 hC58)
+    fieldOne146_of_leaves_R1PlusLoc H13.A7.a38ForSQTKCat_holds h11 h113 (theorem311_of_theoremC58 hC58)
       hA3.1 hA3.2.1 hA3.2.2 H13.VolI.a36ForSQTK_holds n32h312 hF318
       (asc129StatementUsed_of_native hB113) a312SL2Fact h56 hcover hG2c asA21SQTKSection hB42 hB45
       hD310 hRigid (i47_of_i47J3 hI47J3) hR1
 
   have i1427F : A38c18.StageTheorem1427Field :=
-    SzPS8.stageTheorem1427Field_of_leaves_R1PlusLoc C129Native.a38ForSQTKCat_proved h11 h113
+    SzPS8.stageTheorem1427Field_of_leaves_R1PlusLoc H13.A7.a38ForSQTKCat_holds h11 h113
       (theorem311_of_theoremC58 hC58) hA3.1 hA3.2.1 hA3.2.2 H13.VolI.a36ForSQTK_holds n32h312 hF318
       (asc129StatementUsed_of_native hB113) a312SL2Fact h56 hcover hG2c asA21SQTKSection hB42 hB45
       hD310 hRigid (i47_of_i47J3 hI47J3) hR1

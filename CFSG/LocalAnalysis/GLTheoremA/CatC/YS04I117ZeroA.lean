@@ -140,7 +140,7 @@ theorem finrank_eig_le_four (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
     rwa [hfix, sup_bot_eq] at hsup
   have := two_mul_finrank_le_movSp h3 hg3 hg (nondegenerate_polarBilin_quadPlus 4 K)
     (S := eigSp g c) (by rw [hmov]; exact le_top) (eig_singular hg h2 hc)
-  rw [hfix, finrank_bot, finrank_V8] at this
+  rw [hfix, finrank_bot, ClassicalInvolution.Q3.TL4.finrank_d4] at this
   omega
 
 include hg in
@@ -154,7 +154,7 @@ theorem finrank_eig_eq_four (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
   have h1 := finrank_eig_le_four hg h2 h3 hg3 hd hω2
   have h2' := finrank_eig_le_four hg h2 h3 hg3 hd hω2'
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq (eigSp g ω) (eigSp g (-1 - ω))
-  rw [eig_sup h2 h3 hsum hω, eig_inf h2 h3 hω, finrank_top, finrank_bot, finrank_V8] at hsup
+  rw [eig_sup h2 h3 hsum hω, eig_inf h2 h3 hω, finrank_top, finrank_bot, ClassicalInvolution.Q3.TL4.finrank_d4] at hsup
   omega
 
 omit [Finite K] in
@@ -355,7 +355,7 @@ theorem exists_planes_family (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
       finrank K M ≤ 4 := fun M hM => by
     have := two_mul_finrank_le_movSp h3 hg3 hg (nondegenerate_polarBilin_quadPlus 4 K)
       (S := M) (by rw [hmov]; exact le_top) hM
-    rw [hfix, finrank_bot, finrank_V8] at this
+    rw [hfix, finrank_bot, ClassicalInvolution.Q3.TL4.finrank_d4] at this
     omega
   let b : Module.Basis (Fin 4) K W := Module.finBasisOfFinrankEq K W hdW
   let P : (Fin 4 → K) → Submodule K (Fin 4 ⊕ Fin 4 → K) := fun c =>
@@ -387,8 +387,8 @@ theorem exists_planes_family (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
       (LinearMap.BilinForm.orthogonal (polarBilin (quadPlus 4 K)) (P c))
     have h2' := LinearMap.BilinForm.finrank_orthogonal (nondegenerate_polarBilin_quadPlus 4 K) (P c)
     have h3' := Submodule.finrank_le (W' ⊔ LinearMap.BilinForm.orthogonal (polarBilin (quadPlus 4 K)) (P c))
-    rw [finrank_V8, hPr] at h2'
-    rw [finrank_V8] at h3'
+    rw [ClassicalInvolution.Q3.TL4.finrank_d4, hPr] at h2'
+    rw [ClassicalInvolution.Q3.TL4.finrank_d4] at h3'
     simp only [A]
     omega
   have hAW' : ∀ c, A c ≤ W' := fun c => inf_le_left

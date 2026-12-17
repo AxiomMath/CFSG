@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovM12
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovHS
 public import CFSG.LocalAnalysis.SteinbergCCHSMultiplier
 public import CFSG.Sporadic.Recognition.HeMultiplier
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_cover_data {X : Type} [Group X] (e : ZStarBar h.K ≃* X)
   · refine CovHS.smallQ_of_equiv (CovHS.quotCenterEquiv
       ((((M₀.equivMapOfInjective _ eL.injective).symm.trans eM)))).symm ?_
     rcases hJ with ⟨p, f, hp, hp2, hf, hq, hm⟩ | ⟨⟨e7⟩⟩
-    · exact Or.inl ⟨p, f, hp, hp2, hf, hq, OddQuot.lieModel_of_equiv eJ.symm hm⟩
+    · exact Or.inl ⟨p, f, hp, hp2, hf, hq, Blueprint.LieModel.of_mulEquiv eJ.symm hm⟩
     · exact Or.inr ⟨eJ.trans e7⟩
 
 theorem exists_zpowers_of_card_two {G : Type*} [Group G] {Z : Subgroup G} [Finite Z]
@@ -95,7 +97,7 @@ theorem twist_center_of {t : OddBar h.K} (ht : orderOf t = 2)
     exact h0
   intro c hc
   rw [hZ] at hc
-  rcases eq_one_or_eq_of_mem_zpowers ht2 hc with rfl | rfl
+  rcases mem_zpowers_involution ht2 hc with rfl | rfl
   · exact ⟨1, by rw [map_one, inv_one, one_mul]⟩
   · obtain ⟨k, hk⟩ := htw
     refine ⟨k, ?_⟩
@@ -106,7 +108,7 @@ theorem twist_center_of {t : OddBar h.K} (ht : orderOf t = 2)
 theorem card_center_le_two_of_hs
     {Q : Type} [Group Q] (hQ : Group.IsPerfect Q)
     (e : Q ⧸ center Q ≃* Blueprint.NativeSporadic.HS) : Nat.card (center Q) ≤ 2 := by
-  have h1 := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess
+  have h1 := AGLEmbedding.KlingenSpFour.card_center_dvd_griess
     (S := Blueprint.NativeSporadic.HS) hQ e
   have h2 : Nat.card (CFSG.Open.griessHopfMultiplier Blueprint.NativeSporadic.HS) = 2 :=
     (Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess
@@ -118,7 +120,7 @@ theorem card_center_le_two_of_hs
 theorem card_center_eq_two (hZK : center (OddBar h.K) ≠ ⊥)
     (hle : Nat.card (center (OddBar h.K)) ≤ 2) : Nat.card (center (OddBar h.K)) = 2 := by
   have hZ2 : IsPGroup 2 (center (OddBar h.K)) :=
-    isPGroup_two_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   obtain ⟨n, hn⟩ := hZ2.exists_card_eq
   rcases n with _ | n
   · exfalso
@@ -176,7 +178,7 @@ theorem concl_of_j2
   have hLq : CFSG.Assembly.IsQuasisimple (OddBar h.K) :=
     (AssemblyBPredicates.isQuasisimple_iff_native _).2 h.isQuasisimple_K
   have hZ2 : IsPGroup 2 (center (OddBar h.K)) :=
-    isPGroup_two_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   have hle : Nat.card (center (OddBar h.K)) ≤ 2 :=
     StandardRecognition.m12J2CentralTwoGroupOrderBound (OddBar h.K) hLq hZ2
       (Or.inr ⟨eZ.trans e⟩)
@@ -204,7 +206,7 @@ theorem concl_of_m12
   have hLq : CFSG.Assembly.IsQuasisimple (OddBar h.K) :=
     (AssemblyBPredicates.isQuasisimple_iff_native _).2 h.isQuasisimple_K
   have hZ2 : IsPGroup 2 (center (OddBar h.K)) :=
-    isPGroup_two_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   have hle : Nat.card (center (OddBar h.K)) ≤ 2 :=
     StandardRecognition.m12J2CentralTwoGroupOrderBound (OddBar h.K) hLq hZ2
       (Or.inl ⟨eZ.trans e⟩)

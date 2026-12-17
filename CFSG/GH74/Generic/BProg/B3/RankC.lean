@@ -241,7 +241,7 @@ theorem ree_aut_inner_of_two_power {T : Type} [Group T] [Finite T] (h : QShape4 
     {k : ℕ} (hφ : φ ^ (2 ^ k) = 1) : φ ∈ (MulAut.conj : T →* MulAut T).range := by
   obtain ⟨f, hf⟩ := h
   have hout := (CFSG.LieType.Ree.SuzukiReeOuterTwoPart.small_Ree_case
-    (B1.PilotS4.reeTitsModel_of_lieModel hf)).1
+    (ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf)).1
   have : Finite (MulAut T) := MulEquiv.finite_left
   have hpos : 0 < Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer T) :=
     Nat.card_pos
@@ -281,9 +281,9 @@ theorem e8Data_of_qShape5 {L : Type} [Group L] [Finite L]
     (hq : IsQuasisimple L) (h : QShape5 L) : E8Data L := by
   obtain ⟨e0⟩ := h
   let e : L ≃* walterJ1 := e0.trans walterJ1EquivNative.symm
-  have hJ : IsSimpleGroup walterJ1 := J1_simple
+  have hJ : IsSimpleGroup walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
   have hsimple : IsSimpleGroup L := e.isSimpleGroup
-  have hbot : center L = ⊥ := B1.center_eq_bot_of_simple_of_quasisimple hsimple hq
+  have hbot : center L = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsimple hq
   refine E8Data.of_hasE8Sylow (B2.FixFourS45.shape5_data (T := L) ⟨e0⟩).1 (fun z hz => ?_)
     (fun φ _ _ => ?_)
   · have hzc : z ∈ center L := Subgroup.mem_center_iff.mpr hz
@@ -315,7 +315,7 @@ theorem Ctx21.sylow_cx_abelian_of_gen4 (hc : Ctx21 G x K A a D J)
   have hd : RankC.E8Data ↥(imgBar x K) := by
     rcases hP with h4 | h5
     · obtain ⟨f, hf⟩ := h4
-      exact RankC.e8Data_of_qShape4 ⟨f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eMK' hf⟩
+      exact RankC.e8Data_of_qShape4 ⟨f, LieModel.of_mulEquiv eMK' hf⟩
     · obtain ⟨e'⟩ := h5
       exact RankC.e8Data_of_qShape5 hLc.1 ⟨eMK'.symm.trans e'⟩
   have hab : ∀ R : Subgroup (CentralizerBar x), IsPGroup 2 ↥R → IsMulCommutative ↥R :=

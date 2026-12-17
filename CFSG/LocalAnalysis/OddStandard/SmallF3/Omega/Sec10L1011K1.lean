@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011Gen
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -27,22 +29,6 @@ structure Sec1011A1 (B : Subgroup A) (t : A) (K : Subgroup (MulAut A))
   trans : sec1011_orb K t = {a | ∃ b ∈ B, a = t * b}
   iso : Nonempty (↥(K ⊓ MulAction.stabilizer (MulAut A) t) ≃* ↥(alternatingGroup (Fin 5))) ∨
     Nonempty (↥(K ⊓ MulAction.stabilizer (MulAut A) t) ≃* Equiv.Perm (Fin 5))
-
-private instance instDecidableIsEvenVec5' (v : Fin 5 → ZMod 2) : Decidable (IsEvenVec v) := by
-  unfold IsEvenVec
-  infer_instance
-
-theorem sec1011_wfour_ne_zero' (i : Fin 5) : sec1011_wfour i ≠ 0 := by
-  intro h
-  have hw := sec1011_wfour_weight i
-  rw [h] at hw
-  simp [vecWeight] at hw
-
-theorem sec1011_card_orbit_mul_card_stabilizer {G α : Type} [Group G] [MulAction G α]
-    (b : α) : Nat.card (MulAction.orbit G b) * Nat.card (MulAction.stabilizer G b) =
-      Nat.card G := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup G b)
 
 omit [Finite A] in
 theorem Sec1011A1.card_K (h : Sec1011A1 B t K φ) :
@@ -104,7 +90,7 @@ theorem Sec1011A1.card_K_cases (h : Sec1011A1 B t K φ) :
   · right
     obtain ⟨e⟩ := hp
     have hcard : Nat.card ↥(K ⊓ MulAction.stabilizer (MulAut A) t) = 120 := by
-      rw [Nat.card_congr e.toEquiv, sec1011_card_perm_five]
+      rw [Nat.card_congr e.toEquiv, card_perm_five]
     rw [hK, hcard]
 
 omit [Finite A] in
@@ -122,7 +108,7 @@ theorem Sec1011A1.exists_three (h : Sec1011A1 B t K φ) {v0 : Fin 5 → ZMod 2}
     | succ k ih =>
         intro v hv
         rw [pow_succ', MulAut.mul_apply, ih v hv,
-          hn _ (isEvenVec_permVec (σ ^ k) hv), ← permVec_mul, pow_succ']
+          hn _ (permVec_even (σ ^ k) hv), ← sec4F_permVec_mul, pow_succ']
   have ht3 : (n ^ 3) t = t := by
     have htn : ∀ k : ℕ, (n ^ k) t = t := by
       intro k
@@ -144,6 +130,6 @@ theorem Sec1011A1.exists_three (h : Sec1011A1 B t K φ) {v0 : Fin 5 → ZMod 2}
   have hφv : φ (permVec σ v) = φ v := by
     rw [← hn v hv, hn1]
     rfl
-  exact h.core.inj _ _ (isEvenVec_permVec σ hv) hv hφv
+  exact h.core.inj _ _ (permVec_even σ hv) hv hφv
 
 end CFSG.OddStandard.SmallF3.Omega

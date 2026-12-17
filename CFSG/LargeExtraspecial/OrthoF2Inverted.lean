@@ -64,7 +64,7 @@ theorem eq_one_of_conj_eq_inv_of_apply_eq {ρ β : V ≃ₗ[ZMod 2] V}
     rw [LinearEquiv.apply_symm_apply, hβfix w hw]
   have hρW : ∀ w ∈ commSpace ρ, ρ w ∈ commSpace ρ := by
     intro w hw
-    exact AS35QCo.apply_mem_commSpace (g := ρ) (k := ρ) rfl hw
+    exact DW.apply_mem_commSpace_of_commute (c := ρ) (g := ρ) rfl hw
   have hρsq : ∀ w ∈ commSpace ρ, ρ (ρ w) = w := by
     intro w hw
     have hinvW : ρ⁻¹ w = ρ w := by

@@ -4,20 +4,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Orbits
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma pow_two_eq_one_of_isConj {G : Type} [Group G] {a x : G} (ha : orderOf a = 2)
-    (hx : IsConj a x) : x ^ 2 = 1 := by
-  have ho : orderOf x = 2 := by
-    obtain ⟨c, hc⟩ := isConj_iff.1 hx
-    rw [← hc, ← MulAut.conj_apply c a, MulEquiv.orderOf_eq, ha]
-  rw [← ho]
-  exact pow_orderOf_eq_one x
 
 private lemma conj_pow_of_odd_order {G : Type} [Group G] {a x : G} (ha2 : a ^ 2 = 1)
     (hx2 : x ^ 2 = 1) {m : ℕ} (hm : (a * x) ^ (2 * m + 1) = 1) :

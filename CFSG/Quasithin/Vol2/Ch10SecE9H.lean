@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecE9G
 public import CFSG.Quasithin.Vol2.Ch10SecE9D
 public import CFSG.Quasithin.Vol2.Ch10SecE9E
 public import CFSG.Quasithin.Vol2.Ch10SecE9F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -14,12 +18,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {H K₁ K₂ : Subgroup G}
   {φ : ↥(K₁ ⊔ K₂) →* (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) × (↥K₂ ⧸ CFSG.pCore 2 ↥K₂)}
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_centralizer {Q : Type} [Group Q] [Finite Q] {Y : Subgroup Q}
-    {a : Q} (ha : a ∈ Subgroup.centralizer (Y : Set Q)) : a ∈ Subgroup.normalizer (Y : Set Q) :=
-  C10P34.mem_normalizer_of_forall_conj_mem fun y hy => by
-    rw [← Subgroup.mem_centralizer_iff.mp ha y hy, mul_inv_cancel_right]; exact hy
 
 theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
     (hc : C10P34.PairCtx H K₁ K₂ φ) {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
@@ -69,7 +67,7 @@ theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
   have hSY₂ := C10P34.map_le_normalizer_map ((MonoidHom.snd _ _).comp φ) hSX hXK
   have hRS : T₁ ⊓ (K₁ ⊔ K₂) ≤ T ⊓ (K₁ ⊔ K₂) := inf_le_inf_right _ hT₁T
   have hnR : ∀ r ∈ T₁ ⊓ (K₁ ⊔ K₂), n * r * n⁻¹ ∈ T₁ ⊓ (K₁ ⊔ K₂) := fun r hr =>
-    ⟨(Subgroup.mem_normalizer_iff.mp hnT₁ r).mp hr.1, conj_mem_of_mem_normalizer hnK hr.2⟩
+    ⟨(Subgroup.mem_normalizer_iff.mp hnT₁ r).mp hr.1, conj_mem_of_mem_normalizer' hnK hr.2⟩
   have hZS₁ : (((T₁ ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map φ).comap (MonoidHom.inl _ _) ≤
       ((T ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map ((MonoidHom.fst _ _).comp φ) := by
     rintro u ⟨w, hw, hwu⟩
@@ -87,9 +85,9 @@ theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
     intro u hu
     have hu' := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (inf_le_left.trans le_sup_right)
-      (sup_le (fun y hy => C10P34.mem_normalizer_of_forall_conj_mem fun v hv => by
+      (sup_le (fun y hy => mem_normalizer_of_forall fun v hv => by
           rw [Subgroup.mem_centralizer_iff.mp hv.2 y hy, mul_inv_cancel_right]; exact hv)
-        (fun t ht => C10P34.mem_normalizer_of_forall_conj_mem fun v hv => by
+        (fun t ht => mem_normalizer_of_forall fun v hv => by
           have hc' := congrArg Subtype.val (isMulCommutative_iff.mp hab₁ ⟨t, ht⟩ ⟨v, hv.1⟩)
           simp only [Subgroup.coe_mul] at hc'
           rw [hc', mul_inv_cancel_right]; exact hv))
@@ -103,9 +101,9 @@ theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
     intro u hu
     have hu' := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (inf_le_left.trans le_sup_right)
-      (sup_le (fun y hy => C10P34.mem_normalizer_of_forall_conj_mem fun v hv => by
+      (sup_le (fun y hy => mem_normalizer_of_forall fun v hv => by
           rw [Subgroup.mem_centralizer_iff.mp hv.2 y hy, mul_inv_cancel_right]; exact hv)
-        (fun t ht => C10P34.mem_normalizer_of_forall_conj_mem fun v hv => by
+        (fun t ht => mem_normalizer_of_forall fun v hv => by
           have hc' := congrArg Subtype.val (isMulCommutative_iff.mp hab₂ ⟨t, ht⟩ ⟨v, hv.1⟩)
           simp only [Subgroup.coe_mul] at hc'
           rw [hc', mul_inv_cancel_right]; exact hv))
@@ -116,7 +114,7 @@ theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
       a₁ * u * a₁⁻¹ ∈ (((T₁ ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map φ).comap
         (MonoidHom.inl _ _) := by
     rintro u ⟨⟨w, hwK⟩, hw, hwu⟩
-    have hw' := conj_mem_of_mem_normalizer hnK hwK
+    have hw' := conj_mem_of_mem_normalizer' hnK hwK
     refine ⟨⟨n * w * n⁻¹, hw'⟩, hnR w hw, ?_⟩
     rw [hconj w hwK hw', hwu]
     simp
@@ -124,7 +122,7 @@ theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
       a₂ * u * a₂⁻¹ ∈ (((T₁ ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map φ).comap
         (MonoidHom.inr _ _) := by
     rintro u ⟨⟨w, hwK⟩, hw, hwu⟩
-    have hw' := conj_mem_of_mem_normalizer hnK hwK
+    have hw' := conj_mem_of_mem_normalizer' hnK hwK
     refine ⟨⟨n * w * n⁻¹, hw'⟩, hnR w hw, ?_⟩
     rw [hconj w hwK hw', hwu]
     simp
@@ -135,7 +133,7 @@ theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
     · exact h2
   have hsR : ∀ r ∈ T₁ ⊓ (K₁ ⊔ K₂), s * r * s⁻¹ ∈ T₁ ⊓ (K₁ ⊔ K₂) := fun r hr =>
     ⟨(Subgroup.mem_normalizer_iff.mp (hTT₁ hs) r).mp hr.1,
-      conj_mem_of_mem_normalizer (hc.normal hsH) hr.2⟩
+      conj_mem_of_mem_normalizer' (hc.normal hsH) hr.2⟩
   have hcard :
       Nat.card (((T ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map ((MonoidHom.fst _ _).comp φ)) =
       Nat.card (((T ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map ((MonoidHom.snd _ _).comp φ)) := by
@@ -166,8 +164,8 @@ theorem mem_normalizer_or_witness {X T T₁ : Subgroup G}
       rw [e]
       exact T₁.mul_mem (T₁.mul_mem (Subgroup.mem_subgroupOf.mp hw₁).1
         (Subgroup.mem_subgroupOf.mp hw₂).1) (hOT₁ hq)
-    have ha₁S := C10P34.mem_normalizer_of_forall_conj_mem fun u hu => hZS₁ (haZ₁ u (hβ hu))
-    have ha₂S := C10P34.mem_normalizer_of_forall_conj_mem fun u hu => hZS₂ (haZ₂ u (hβ₂ hu))
+    have ha₁S := mem_normalizer_of_forall fun u hu => hZS₁ (haZ₁ u (hβ hu))
+    have ha₂S := mem_normalizer_of_forall fun u hu => hZS₂ (haZ₂ u (hβ₂ hu))
     by_cases htriv : a₁ = 1 ∧ a₂ = 1
     · left
       obtain ⟨rfl, rfl⟩ := htriv

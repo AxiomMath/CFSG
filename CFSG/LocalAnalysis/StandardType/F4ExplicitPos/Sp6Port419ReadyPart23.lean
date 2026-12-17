@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart22
+import CFSG.Mathlib.Data.Int.Init
 
 @[expose] public section
 
@@ -14,18 +15,6 @@ variable {τ : Tag}
 
 namespace RootOperatorFamily'
 variable {D : AdjData τ}
-
-theorem eltOr_of_isRoot_without117
-    (F : RootOperatorFamily τ) (R : Type) [CommRing R] {γ : Fin τ.rank → ℤ}
-    (h : IsRoot τ γ) (c : R) : eltOr F R γ c = F.elt R ⟨γ, h⟩ c := by
-  classical
-  exact dite_eq_left h
-
-theorem eltOr_of_not_isRoot_without117
-    (F : RootOperatorFamily τ) (R : Type) [CommRing R] {γ : Fin τ.rank → ℤ}
-    (h : ¬IsRoot τ γ) (c : R) : eltOr F R γ c = 1 := by
-  classical
-  exact dite_eq_right h
 
 open _root_.Classical in
 def coeff11_without117
@@ -47,67 +36,7 @@ def coeff21_without117
     bracketCoeff_without117 F hD α β * bracketCoeff_without117 F hD α ⟨_, h⟩ / 2
   else 0
 
-theorem D_one_pow_without117
-    (F : RootOperatorFamily τ) (α : Root τ) {R : Type} [CommRing R] (k : ℕ) :
-    F.D R α 1 ^ k = (k ! : R) • F.D R α k := by
-  obtain ⟨v, hv⟩ := α
-  induction hv with
-  | basis j =>
-    rw [show (⟨Pi.single j 1, IsRoot.basis j⟩ : Root τ) = simpleRoot τ j from rfl, F.D_simple,
-      F.D_simple, xCoeff_one, infE_pow]
-  | @reflect i v hv ih =>
-    have hs : (⟨reflect τ i v, IsRoot.reflect i hv⟩ : Root τ) = simple τ i • ⟨v, hv⟩ :=
-      (simple_smul_eq_sRoot_without117 i ⟨v, hv⟩).symm
-    rw [hs, F.D_simple_smul, F.D_simple_smul, pow_one, smul_pow, ← weylElt_inv, Units.conj_pow,
-      ih, mul_smul_comm, smul_mul_assoc, smul_comm (k ! : R)]
-    push_cast
-    rfl
-
-theorem exists_D_eq_word_without117
-    (F : RootOperatorFamily τ) (α : Root τ) :
-    ∃ (j : Fin τ.rank) (ε : ℤ) (w : List (Fin τ.rank)), (ε = 1 ∨ ε = -1) ∧
-      ∀ (R : Type) [CommRing R] (k : ℕ), F.D R α k = ((ε ^ k : ℤ) : R) •
-        ((((w.map fun i => weylElt τ R i 1).prod : (Module.End R (RootModule τ R))ˣ) :
-            Module.End R (RootModule τ R)) * xCoeff τ R j k *
-          (((w.map fun i => weylElt τ R i 1).prod⁻¹ : (Module.End R (RootModule τ R))ˣ) :
-            Module.End R (RootModule τ R))) := by
-  obtain ⟨v, hv⟩ := α
-  induction hv with
-  | basis j =>
-    refine ⟨j, 1, [], Or.inl rfl, fun R _ k => ?_⟩
-    rw [show (⟨Pi.single j 1, IsRoot.basis j⟩ : Root τ) = simpleRoot τ j from rfl, F.D_simple]
-    simp
-  | @reflect i v hv ih =>
-    obtain ⟨j, ε, w, hε, h⟩ := ih
-    refine ⟨j, F.sign i ⟨v, hv⟩ * ε, i :: w,
-        CFSG.LieType.Steinberg.SpinOdd.sign_mul_sign_eq (F.sign_eq i _) hε,
-      fun R _ k => ?_⟩
-    have hs : (⟨reflect τ i v, IsRoot.reflect i hv⟩ : Root τ) = simple τ i • ⟨v, hv⟩ :=
-      (simple_smul_eq_sRoot_without117 i ⟨v, hv⟩).symm
-    rw [hs, F.D_simple_smul, h R k, mul_smul_comm, smul_mul_assoc, smul_smul, ← weylElt_inv,
-      List.map_cons, List.prod_cons, mul_inv_rev, mul_pow, Int.cast_mul]
-    simp only [Units.val_mul, mul_assoc]
-
-theorem elt_eq_exp_without117
-    (F : RootOperatorFamily τ) {R : Type} [CommRing R] [Algebra ℚ R] (α : Root τ) (c : R) :
-    F.elt R α c = IsNilpotent.exp (c • F.D R α 1) := by
-  have h4 : (c • F.D R α 1) ^ 4 = 0 := by
-    rw [smul_pow, D_one_pow_without117 F α 4, F.D_eq_zero R α 4 le_rfl, smul_zero, smul_zero]
-  rw [IsNilpotent.exp_eq_sum h4, RootOperatorFamily.elt]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [smul_pow, D_one_pow_without117 F α k, smul_smul,
-    ← algebraMap_smul R ((k ! : ℚ)⁻¹) ((c ^ k * (k ! : R)) • F.D R α k), smul_smul]
-  congr 1
-  rw [mul_comm (c ^ k), ← mul_assoc, show (k ! : R) = algebraMap ℚ R (k ! : ℚ) by simp,
-    ← map_mul, inv_mul_cancel₀ (by positivity), map_one, one_mul]
-
 end RootOperatorFamily'
-
-theorem mapRange_smul'_without117 {τ : Tag} {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
-    (r : R) (x : RootModule τ R) :
-    Finsupp.mapRange f f.map_zero (r • x) = f r • Finsupp.mapRange f f.map_zero x := by
-  ext a
-  simp
 
 namespace BaseChange
 
@@ -122,8 +51,8 @@ theorem apply_without117 {A : Module.End R (RootModule τ R)} {B : Module.End S 
     rw [map_add, Finsupp.mapRange_add (map_add f), hx, hy, Finsupp.mapRange_add (map_add f),
         map_add]
   | single b r =>
-    rw [← Finsupp.smul_single_one, map_smul, mapRange_smul'_without117, h b,
-      mapRange_smul'_without117, map_smul]
+    rw [← Finsupp.smul_single_one, map_smul, mapRange_smul', h b,
+      mapRange_smul', map_smul]
     simp
 
 theorem unique_without117 {A : Module.End R (RootModule τ R)}
@@ -156,7 +85,7 @@ theorem add_without117 {A A' : Module.End R (RootModule τ R)}
 
 theorem smul_without117 {A : Module.End R (RootModule τ R)} {B : Module.End S (RootModule τ S)}
     (h : BaseChange f A B) (r : R) : BaseChange f (r • A) (f r • B) := fun b => by
-  rw [LinearMap.smul_apply, mapRange_smul'_without117, h b, LinearMap.smul_apply]
+  rw [LinearMap.smul_apply, mapRange_smul', h b, LinearMap.smul_apply]
 
 theorem intCast_smul_without117 {A : Module.End R (RootModule τ R)}
     {B : Module.End S (RootModule τ S)} (h : BaseChange f A B) (n : ℤ) :
@@ -255,7 +184,7 @@ theorem prod_weylElt_without117
 theorem D_without117
     (F : RootOperatorFamily τ) (α : Root τ) (k : ℕ) :
     BaseChange f (F.D R α k) (F.D S α k) := by
-  obtain ⟨j, ε, w, -, h⟩ := RootOperatorFamily'.exists_D_eq_word_without117 F α
+  obtain ⟨j, ε, w, -, h⟩ := RootOperatorFamily'.exists_D_eq_word F α
   rw [h R k, h S k]
   exact intCast_smul_without117
     (mul_without117 (mul_without117 (prod_weylElt_without117 w) (xCoeff_without117 j k))
@@ -275,11 +204,6 @@ namespace RootOperatorFamily'
 
 variable {D : AdjData τ}
 
-theorem isNilpotent_smul_D_without117
-    (F : RootOperatorFamily τ) {R : Type} [CommRing R] (α : Root τ) (x : R) :
-    IsNilpotent (x • F.D R α 1) :=
-  ⟨4, by rw [smul_pow, D_one_pow_without117 F α 4, F.D_eq_zero R α 4 le_rfl, smul_zero, smul_zero]⟩
-
 theorem bracket_smul_without117
     (F : RootOperatorFamily τ) (hD : D.Valid)
     {R : Type} [CommRing R] {β γ : Root τ} (hγ : γ.1 ≠ -β.1)
@@ -298,16 +222,6 @@ theorem commute_smul_without117
       sub_eq_zero.1 (bracket_eq_zero_without117 F hD hγ h R)
   exact (hc.smul_left x).smul_right y
 
-theorem D_congr_without117
-    (F : RootOperatorFamily τ) {R : Type} [CommRing R] {γ δ : Root τ} (h : γ.1 = δ.1) (k : ℕ) :
-    F.D R γ k = F.D R δ k := by
-  rw [Subtype.ext h]
-
-theorem two_inv_smul_two_mul_smul_without117 {R : Type} [CommRing R] [Algebra ℚ R] (y : R)
-    (X : Module.End R (RootModule τ R)) : (2 : ℚ)⁻¹ • ((2 * y) • X) = y • X := by
-  rw [← algebraMap_smul R ((2 : ℚ)⁻¹) ((2 * y) • X), smul_smul, ← mul_assoc,
-    ← map_ofNat (algebraMap ℚ R) 2, ← map_mul, inv_mul_cancel₀ two_ne_zero, map_one, one_mul]
-
 theorem comm_rat_of_not_isRoot_add_without117
     (F : RootOperatorFamily τ) (hD : D.Valid)
     {R : Type} [CommRing R] [Algebra ℚ R] {α β : Root τ}
@@ -315,10 +229,10 @@ theorem comm_rat_of_not_isRoot_add_without117
     F.elt R α c * F.elt R β d * F.elt R α (-c) * F.elt R β (-d) = 1 := by
   have hβα : β.1 ≠ -α.1 := fun h' => hne' (by rw [h', neg_neg])
   have hc := commute_smul_without117 F hD hβα h c d
-  rw [elt_eq_exp_without117 F, elt_eq_exp_without117 F, elt_eq_exp_without117 F,
-      elt_eq_exp_without117 F, neg_smul, neg_smul,
-    commutator_exp (z := 0) (w := 0) (isNilpotent_smul_D_without117 F α c)
-        (isNilpotent_smul_D_without117 F β d)
+  rw [elt_eq_exp F, elt_eq_exp F, elt_eq_exp F,
+      elt_eq_exp F, neg_smul, neg_smul,
+    commutator_exp (z := 0) (w := 0) (isNilpotent_smul_D F α c)
+        (isNilpotent_smul_D F β d)
       IsNilpotent.zero IsNilpotent.zero (by rw [hc.eq, sub_self]) (by simp)
       (Commute.zero_right _) (Commute.zero_right _) (Commute.zero_right _) (Commute.zero_right _),
     smul_zero, exp_zero, mul_one]

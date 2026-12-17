@@ -102,7 +102,7 @@ theorem nq_natural_central_extension_transvection_stabilizers {k : Type*} [Field
     rw [← two_smul k, show (2 : k) = 0 from CharTwo.two_eq_zero, zero_smul]
   set A := MonoidHom.range (G := Multiplicative (Ann k c)) (transvHom (k := k) c) with hA
   have hEA : IsElementaryAbelian 2 A :=
-    EvenSp.isElementaryAbelian_range (G := Multiplicative (Ann k c)) _
+    Quasithin.H13.NQCat.isElementaryAbelian_range_of_comm (G := Multiplicative (Ann k c)) _
       (fun x y => mul_comm x y) fun x => by
       rw [sq, hsq]
   have hcard : Nat.card A = Nat.card k ^ (n - 1) := by

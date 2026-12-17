@@ -4,6 +4,7 @@ public import CFSG.Walter.J1Props.Extra
 public import CFSG.Walter.Final
 public import CFSG.Walter.J1Props.Aut
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +41,7 @@ noncomputable def jankoHyp₀OfJRGroup
   iso := hL.iso.trans (Classical.choice (nonempty_psl_mulEquiv_A5 hL.p_ne_two hL.f_pos hq))
 
 theorem j1Prop_walterJ1 : J1Prop walterJ1 :=
-  ⟨J1_simple, J1_card, fun _ _ hx hy => J1_isConj_involutions hx hy⟩
+  ⟨CFSG.Walter.J1Props.isSimpleGroup_walterJ1, J1_card, fun _ _ hx hy => J1_isConj_involutions hx hy⟩
 
 theorem card_sylow_of_seven {p : ℕ} [Fact p.Prime] (hp : p = 7 ∨ p = 11 ∨ p = 19)
     (P : Sylow p walterJ1) : Nat.card (P : Subgroup walterJ1) = p := by
@@ -89,19 +90,6 @@ section Transport
 
 variable {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
 
-theorem map_centralizer_equiv (P : Subgroup G) :
-    (Subgroup.centralizer (P : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ((P.map e.toMonoidHom : Subgroup G') : Set G') := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro hy _ ⟨z, hz, rfl⟩
-    have := congrArg e (hy z hz)
-    simpa using this
-  · intro hy z hz
-    have := congrArg e.symm (hy (e z) ⟨z, hz, rfl⟩)
-    simpa using this
-
 theorem card_normQuot_map_equiv [Finite G] (P : Subgroup G) :
     Nat.card (normQuot (P.map e.toMonoidHom)) = Nat.card (normQuot P) := by
   have hN : Nat.card (Subgroup.normalizer ((P.map e.toMonoidHom : Subgroup G') : Set G')) =
@@ -109,7 +97,7 @@ theorem card_normQuot_map_equiv [Finite G] (P : Subgroup G) :
     rw [← Subgroup.map_equiv_normalizer_eq, Subgroup.card_map_of_injective e.injective]
   have hC : Nat.card (Subgroup.centralizer ((P.map e.toMonoidHom : Subgroup G') : Set G')) =
       Nat.card (Subgroup.centralizer (P : Set G)) := by
-    rw [← map_centralizer_equiv, Subgroup.card_map_of_injective e.injective]
+    rw [← map_centralizer_of_equiv, Subgroup.card_map_of_injective e.injective]
   have h2 := card_normalizer_eq_mul (P.map e.toMonoidHom)
   rw [hN, hC, card_normalizer_eq_mul P] at h2
   have hpos : 0 < Nat.card (Subgroup.centralizer (P : Set G)) := Nat.card_pos
@@ -131,7 +119,7 @@ end Transport
 theorem jFacts_of_mulEquiv (e : L ≃* walterJ1) :
     J1Prop L ∧ J2Prop L ∧ J2Extra L ∧ J3Prop L ∧ OutCyclic L := by
   have hJ1 : J1Prop L := by
-    have : IsSimpleGroup walterJ1 := J1_simple
+    have : IsSimpleGroup walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
     refine ⟨e.isSimpleGroup, by rw [Nat.card_congr e.toEquiv, J1_card], fun x y hx hy => ?_⟩
     have hc := J1_isConj_involutions (x := e x) (y := e y) (by rw [MulEquiv.orderOf_eq, hx])
       (by rw [MulEquiv.orderOf_eq, hy])
@@ -184,7 +172,7 @@ theorem jFacts_of_mulEquiv (e : L ≃* walterJ1) :
   ·
     intro p _ hp P
     apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-    rw [map_centralizer_equiv, ← coe_sylowMap]
+    rw [map_centralizer_of_equiv, ← coe_sylowMap]
     exact centralizer_sylow_eq hp _
   ·
     intro x hx1 hodd

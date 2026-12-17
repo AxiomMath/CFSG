@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42L2Base
 public import CFSG.Quasithin.Background.C1PackSL2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -26,7 +29,7 @@ theorem burnsideC121_p4_psl_equiv {G : Type} [Group G] {n : ℕ} (h : IsPSL 2 2 
   have : CharP K 2 := charP_of_card_eq_prime_pow hc
   exact ⟨hn2, K, hK, inferInstance, hc,
     ⟨e.trans ((projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
-      ((QuotientGroup.quotientMulEquivOfEq B42L2.center_sl2_eq_bot).trans
+      ((QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans
         QuotientGroup.quotientBot))⟩⟩
 
 theorem burnsideC121_p4_perm3_gen : ∀ σ τ : Equiv.Perm (Fin 3), σ ≠ 1 → τ ^ 3 = 1 →
@@ -44,10 +47,6 @@ theorem burnsideC121_p4_cube_of_odd {G : Type*} [Group G] [Finite G] (h6 : Nat.c
 theorem burnsideC121_p4_sl2F2_cube {x : C1Pack.SL2F2} (hx : Odd (orderOf x)) : x ^ 3 = 1 :=
   burnsideC121_p4_cube_of_odd C1Pack.card_sl2F2 hx
 
-theorem burnsideC121_p4_card_perm3 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem burnsideC121_p4_s3_normal {G : Type} [Group G] (e : G ≃* Equiv.Perm (Fin 3))
     (N : Subgroup G) (hN : N.Normal) : N = ⊥ ∨ ∀ τ : G, Odd (orderOf τ) → τ ∈ N := by
   by_cases hb : N = ⊥
@@ -62,7 +61,7 @@ theorem burnsideC121_p4_s3_normal {G : Type} [Group G] (e : G ≃* Equiv.Perm (F
   have hfin : Finite (Equiv.Perm (Fin 3)) := inferInstance
   have hτ3 : (e τ) ^ 3 = 1 := by
     have hoe : orderOf (e τ) = orderOf τ := MulEquiv.orderOf_eq e τ
-    exact burnsideC121_p4_cube_of_odd burnsideC121_p4_card_perm3 (hoe ▸ hτ)
+    exact burnsideC121_p4_cube_of_odd card_perm_three (hoe ▸ hτ)
   obtain ⟨g, h, hgh⟩ := burnsideC121_p4_perm3_gen (e σ) (e τ) hσ1' hτ3
   have hconj : ∀ k : Equiv.Perm (Fin 3), e.symm k * σ * (e.symm k)⁻¹ ∈ N :=
     fun k => hN.conj_mem σ hσN (e.symm k)

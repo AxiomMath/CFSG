@@ -123,53 +123,6 @@ section Centralizer
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_prime_order_centOverO2_inf_centralizer
-    {M L E : Subgroup G} (hLM : L ≤ M) (hML : M ≤ normalizer (L : Set G))
-    {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : r.Prime) (hr2 : r ≠ 2)
-    (hEL : E ≤ L) (hEr : IsPGroup r E)
-    (hCp : p ∣ Nat.card (F08.CentOverO2 M L)) :
-    ∃ z ∈ F08.CentOverO2 M L, orderOf z = p ∧ z ∈ centralizer (E : Set G) := by
-  classical
-  let C := F08.CentOverO2 M L
-  have hMC : M ≤ normalizer (C : Set G) := by
-    rw [show C = F08.CentOverO2 M L from rfl, centOverO2_eq_ker_map hML]
-    exact CFSG.GroupTheory.FT63ChII.le_normalizer_map_subtype
-      (R := M) ((rhoL L).comp (Subgroup.inclusion hML)).ker
-  have hO2C : pCoreOf 2 L ≤ C := by
-    intro x hx
-    refine mem_centOverO2_iff.mpr
-      ⟨hLM ((CFSG.LieType.BorelTits.pCoreOf_le 2 L) hx), ?_⟩
-    intro l hl
-    have hNl : l ∈ normalizer (pCoreOf 2 L : Set G) :=
-      (le_normalizer.trans (normalizer_le_normalizer_pCoreOf L)) hl
-    have hconj : l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-      (Subgroup.mem_normalizer_iff.mp hNl x⁻¹).mp ((pCoreOf 2 L).inv_mem hx)
-    simpa only [mul_assoc] using (pCoreOf 2 L).mul_mem hx hconj
-  have hEC : E ≤ normalizer (C : Set G) := hEL.trans (hLM.trans hMC)
-  have hEO : E ≤ normalizer (pCoreOf 2 L : Set G) :=
-    hEL.trans (le_normalizer.trans (normalizer_le_normalizer_pCoreOf L))
-  have hcomm : ⁅C, E⁆ ≤ pCoreOf 2 L := by
-    rw [Subgroup.commutator_le]
-    intro c hc e he
-    rw [commutatorElement_def]
-    exact (mem_centOverO2_iff.mp hc).2 e (hEL he)
-  have hOr : ¬ r ∣ Nat.card (pCoreOf 2 L) :=
-    CFSG.GroupTheory.not_dvd_card_of_isPGroup (isPGroup_pCoreOf L) hr hr2
-  have hOp : ¬ p ∣ Nat.card (pCoreOf 2 L) :=
-    CFSG.GroupTheory.not_dvd_card_of_isPGroup (isPGroup_pCoreOf L) hp hp2
-  have : Fact r.Prime := ⟨hr⟩
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P, hP, hPC⟩ :=
-    CFSG.GroupTheory.exists_isSylowOf_le_centralizer_of_commutator_le
-      (p := r) (q := p) (X := C) (N := pCoreOf 2 L) (R := E)
-      hO2C hEC hEO hEr hOr hcomm hOp
-  have hPp : p ∣ Nat.card P := by
-    rw [hP.card_eq]
-    exact dvd_pow_self p
-      (hp.factorization_pos_of_dvd Nat.card_pos.ne' hCp).ne'
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := P) p hPp
-  exact ⟨z, hP.le z.2, (Subgroup.orderOf_coe z).trans hz, hPC z.2⟩
-
 end Centralizer
 
 section Symplectic
@@ -324,11 +277,11 @@ theorem exists_elemAbelian_plane_centralizer_of_lieModel_psl_four
       ∃ y : X, orderOf y = p ∧ y ∈ centralizer (E : Set X) := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ :=
     hX.statedClassicalModel (by decide)
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   let eSL : X ≃* SpecialLinearGroup (Fin 4) F := e.trans
     ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 F).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.RankThree.PartOne.center_SL4_eq_bot (F := F))).trans QuotientGroup.quotientBot))
+        (RankThree.PartOne.K159.Klein.center_sl4_eq_bot (K := F))).trans QuotientGroup.quotientBot))
   obtain ⟨E, hEe, hEc, y, hy, hyE⟩ :=
     exists_elemAbelian_plane_centralizer_sl_four hp (by rwa [hF]) hr (by rwa [hF])
   refine ⟨E.map eSL.symm.toMonoidHom, hEe.map _, ?_, eSL.symm y, ?_, ?_⟩
@@ -398,7 +351,7 @@ theorem exists_elemAbelian_plane_centralizer_of_lieModel_omegaMinus_four
     ∃ E : Subgroup X, IsElemAbelian r E ∧ Nat.card E = r ^ 2 ∧
       ∃ y : X, orderOf y = p ∧ y ∈ centralizer (E : Set X) := by
   obtain ⟨F, _, _, hF, b, c, -, φ, hφ, hker⟩ := exists_cover_omegaMinus8 hX
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hinj : Function.Injective φ :=
     (MonoidHom.ker_eq_bot_iff φ).mp (le_bot_iff.mp (hker.trans_eq hZ))
   let e := MulEquiv.ofBijective φ ⟨hinj, hφ⟩
@@ -467,8 +420,8 @@ theorem two_le_pRank_plane_centralizer_of_section_element
     hLM hML hp hp2 hr hr2 hEtL hEt.isPGroup hCp
   refine ⟨Etilde, hEtL, hEt, hEtc, ?_⟩
   exact two_le_pRank_of_centralizing_mod_pCore hp hp2 hZ (inf_le_left.trans hML)
-    ⟨hLM yL.2, hyGC⟩ ⟨(mem_centOverO2_iff.mp hzC).1, hzEt⟩ yL.2
-    ((Subgroup.orderOf_coe yL).trans hk) hzord (mem_centOverO2_iff.mp hzC).2
+    ⟨hLM yL.2, hyGC⟩ ⟨(Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzC).1, hzEt⟩ yL.2
+    ((Subgroup.orderOf_coe yL).trans hk) hzord (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzC).2
 
 end SectionLift
 
@@ -579,7 +532,7 @@ theorem pRank_le_add_centOverO2_of_rank_three_model
         hp hnice)
     simpa only [hquot] using pRank_le_add_pRank_centOverO2 hLM hML hp hOut hOp
   · have hmodel : LieModel (Bar2 L) .PSp 3 2 f :=
-      LieModel.of_quotient_center hZ (LieModel.of_mulEquiv e hX)
+      GH74.E2.lieModel_of_center_bot hZ (LieModel.of_mulEquiv e hX)
     obtain ⟨F, _, _, _, -, ⟨eSp⟩⟩ :=
       CFSG.SeitzReduction.SymplecticPilot.exists_mulEquiv_statedSp_of_lieModel hmodel
     have hOut : IsCyclic (Outer (Bar2 L)) :=

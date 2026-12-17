@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQBlockOriginalTwoCore
 public import CFSG.Quasithin.H13.NQBlockTIWeakClosure
 public import CFSG.Quasithin.H13.NQBlockCommonResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -14,30 +16,16 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pCoreOf_ne_bot_of_faithfulLocal {T L : Subgroup G} (h : quasithinIsFaithfulLocal T L) :
-    pCoreOf 2 L ≠ ⊥ := by
-  intro h0
-  apply h.2.2.2
-  unfold quasithinV2
-  rw [h0]
-  have h1 : closure {z : G | z ∈ (⊥ : Subgroup G) ⊓ centralizer ((⊥ : Subgroup G) : Set G) ∧
-      z ^ 2 = 1} = ⊥ := by
-    rw [closure_eq_bot_iff]
-    rintro z ⟨hz, -⟩
-    exact mem_bot.mp (mem_inf.mp hz).1
-  rw [h1, commutator_bot_left]
-
 theorem isStronglyQuasithin_L_of_qtnq {T L M : Subgroup G} (h : QTNQ T L M) :
     CFSG.IsStronglyQuasithin L :=
   QuasithinUnique.isStronglyQuasithin_of_pCoreOf_ne_bot_of_evenRank h.qtke.2.2
-    (pCoreOf_ne_bot_of_faithfulLocal h.faithful_local)
+    (Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful h.faithful_local)
 
 omit [Finite G] in
 theorem map_inf_normalizer_subgroupOf {B X R : Subgroup G} (hXB : X ≤ B) {R' : Subgroup ↥B}
     (hR' : R'.map B.subtype = R) :
     (X.subgroupOf B ⊓ normalizer (R' : Set ↥B)).map B.subtype = X ⊓ normalizer (R : Set G) := by
-  rw [map_inf_eq _ _ _ B.subtype_injective, map_subtype_normalizer_eq, hR',
+  rw [map_inf_eq _ _ _ B.subtype_injective, subgroup_normalizer_map, hR',
     map_subgroupOf_eq_of_le hXB, ← inf_assoc, inf_eq_left.mpr hXB]
 
 theorem original_common_residual
@@ -66,7 +54,7 @@ theorem original_common_residual
     hT' ▸ original_subgroupOf_sup_eq_top T L
   let eL : L.subgroupOf (L ⊔ T) ≃* L := subgroupOfEquivOfLe hLB
   have hSQT : CFSG.IsStronglyQuasithin (L.subgroupOf (L ⊔ T)) := fun r hr hr2 => by
-    rw [CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv eL r]
+    rw [pRank_congr_of_mulEquiv eL r]
     exact isStronglyQuasithin_L_of_qtnq h r hr hr2
   have hLC : CFSG.IsCComponent (⊤ : Subgroup (L.subgroupOf (L ⊔ T))) := by
     have hLc' : L.subgroupOf (L ⊔ T) ∈ cComp (⊤ : Subgroup ↥(L ⊔ T)) :=
@@ -76,7 +64,7 @@ theorem original_common_residual
     exact mem_cComp_top_iff_isCComponent.mp h1
   let qO : (L.subgroupOf (L ⊔ T) ⧸ CFSG.pCore 2 (L.subgroupOf (L ⊔ T))) ≃*
       (L ⧸ CFSG.pCore 2 L) :=
-    QuotientGroup.congr _ _ eL (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eL)
+    QuotientGroup.congr _ _ eL (pCore_map_iso 2 eL)
   have hq : ¬ CFSG.IsQuasisimple (L.subgroupOf (L ⊔ T) ⧸ CFSG.pCore 2 (L.subgroupOf (L ⊔ T))) :=
     fun hq' => h.not_quasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv qO hq')
   obtain ⟨C', hC'⟩ := exists_quotientCentralizer (L.subgroupOf (L ⊔ T))
@@ -103,7 +91,7 @@ theorem original_common_residual
     (K'.equivMapOfInjective _ (L ⊔ T).subtype_injective).trans (MulEquiv.subgroupCongr hKmap)
   have heK : ∀ x : K', ((eK x : nqOriginalK T L) : G) = ((x : ↥(L ⊔ T)) : G) := fun _ => rfl
   let qK : (K' ⧸ CFSG.pCore 2 K') ≃* (nqOriginalK T L ⧸ CFSG.pCore 2 (nqOriginalK T L)) :=
-    QuotientGroup.congr _ _ eK (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eK)
+    QuotientGroup.congr _ _ eK (pCore_map_iso 2 eK)
   let qL : (L.subgroupOf (L ⊔ T) ⧸ CFSG.solvableRadical (L.subgroupOf (L ⊔ T))) ≃*
       (L ⧸ CFSG.solvableRadical L) :=
     QuotientGroup.congr _ _ eL (CFSG.LieType.SteinbergBR.solvableRadical_map_equiv eL)
@@ -151,7 +139,7 @@ theorem commutator_qtnqVc_eq_of_sup {T L M L₁ : Subgroup G} (h : QTNQ T L M) (
     ⁅qtnqVc M, L₁⁆ = qtnqU L M := by
   have hchar := (CFSG.QuasithinUnique.Setup.Offender.solvableRadical_characterization L).1
   have hLN : L ≤ normalizer (((CFSG.solvableRadical L).map L.subtype : Subgroup G) : Set G) :=
-    le_normalizer.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   refine le_antisymm (commutator_mono le_rfl hL₁L) ?_
   rw [commutator_le]
   intro v hv l hl

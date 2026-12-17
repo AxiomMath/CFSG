@@ -3,21 +3,13 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointTypes
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC
 
 open CFSG.Open CFSG.AGLEmbedding Subgroup
-
-theorem card_le_of_isCyclic_of_pow_eq_one {H : Type*} [Group H] [Finite H] [IsCyclic H] {p : ℕ}
-    (hp : 0 < p) (h : ∀ x : H, x ^ p = 1) : Nat.card H ≤ p := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
-  exact Nat.le_of_dvd hp (orderOf_dvd_of_pow_eq_one (h g))
-
-theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {A B : Subgroup G}
-    (hA : IsElemAbelian p A) (h : B ≤ A) : IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono hA h
 
 theorem exists_plane_of_mem {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {B : Subgroup G} (hB : IsElemAbelian p B) (hcard : p ^ 2 ≤ Nat.card B) {b : G} (hb : b ∈ B) :
@@ -55,7 +47,7 @@ theorem exists_plane_of_mem {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     exact (Commute.zpow_left (show Commute b₁ b₂ from
       congrArg Subtype.val (hB.1.is_comm.comm ⟨b₁, hb₁⟩ ⟨b₂, hb₂⟩)) k).eq
   have hle : zpowers b₁ ⊔ zpowers b₂ ≤ B := sup_le (zpowers_le.mpr hb₁) (zpowers_le.mpr hb₂)
-  refine ⟨zpowers b₁ ⊔ zpowers b₂, hle, isElemAbelian_of_le hB hle, ?_, ?_⟩
+  refine ⟨zpowers b₁ ⊔ zpowers b₂, hle, IsElemAbelian.mono hB hle, ?_, ?_⟩
   · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp (zpowers b₁) hb₂p hb₂z hcomm, hzcard]
     ring
   · exact (le_sup_left : zpowers b₁ ≤ zpowers b₁ ⊔ zpowers b₂) hbb₁
@@ -111,7 +103,7 @@ theorem commute_of_coprime_of_card {X : Type} [Group X] [Finite X] {p : ℕ} [Fa
       intro x y hxy
       exact Subtype.ext (Subtype.ext (congrArg (Subtype.val : D → X) hxy))
     have : IsCyclic ψ.ker := isCyclic_of_injective κ hκ
-    exact card_le_of_isCyclic_of_pow_eq_one hp.pos fun x => Subtype.ext (Subtype.ext (hE.2 _ x.1.2))
+    exact card_le_of_isCyclic hp.pos fun x => Subtype.ext (Subtype.ext (hE.2 _ x.1.2))
   have hBcard : p ^ 2 ≤ Nat.card ψ.range := by
     have h := Subgroup.card_ker_mul_card_range ψ
     by_contra hlt

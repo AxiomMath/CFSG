@@ -83,11 +83,6 @@ section Ranks
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-private theorem relIndex_le_of_cover_fin {G : Type*} [Group G] {H K : Subgroup G} {n : ℕ}
-    (r : Fin n → G) (hr : ∀ m, r m ∈ K) (h : ∀ g ∈ K, ∃ m, (r m)⁻¹ * g ∈ H) :
-    H.relIndex K ≤ n :=
-  CFSG.Quasithin.SummandSwap.relIndex_le_of_cover r hr h
-
 private theorem rk_le_rk_stab_add_one (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup (MulAut V)}
     {v w : V} (hw : ∀ h ∈ H, h w = w) (hv : ∀ h ∈ H, h v = v ∨ h v = v * w) :
     rk H ≤ rk ↥(H ⊓ MulAction.stabilizer (MulAut V) v) + 1 := by
@@ -103,7 +98,7 @@ private theorem rk_le_rk_stab_add_one (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup 
     · push Not at hall
       obtain ⟨h0, hh0, hh0v⟩ := hall
       have hh0v' : h0 v = v * w := (hv h0 hh0).resolve_left hh0v
-      refine relIndex_le_of_cover_fin ![1, h0] (fun m => ?_) (fun g hg => ?_)
+      refine SummandSwap.relIndex_le_of_cover ![1, h0] (fun m => ?_) (fun g hg => ?_)
       · fin_cases m
         · exact H.one_mem
         · exact hh0

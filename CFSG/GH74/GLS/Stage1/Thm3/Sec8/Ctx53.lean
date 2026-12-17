@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx50
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx46
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -68,7 +71,7 @@ theorem cent_Y_w (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproci
       have h1 := key d⁻¹ (inv_mem hd) _ hy
       have e : d⁻¹ * (d * y * d⁻¹) * d⁻¹⁻¹ = y := by group
       rwa [e] at h1
-  have hcard := Basic.card_sup_mul_card_inf' (A := A) (B := Nh S h) hDN
+  have hcard := M.card_sup_mul_card_inf (A := A) (B := Nh S h) hDN
   have hinf : A ⊓ Nh S h = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -88,7 +91,7 @@ theorem cent_Y_w (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproci
     omega
   have hU4 := hs.U_four.2
   have hrel : U.relIndex A ≤ 2 := by
-    have h1 := Basic.card_mul_relIndex_of_le hUC
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hUC
     have hpos : 0 < Nat.card ↥U := Nat.card_pos
     by_contra hcon
     have : Nat.card ↥U * 3 ≤ Nat.card ↥U * U.relIndex A := Nat.mul_le_mul_left _ (by omega)
@@ -100,7 +103,7 @@ theorem cent_Y_w (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproci
     have hne : U.relIndex A ≠ 1 := by
       intro h1
       exact hyU (Subgroup.relIndex_eq_one.1 h1 hyA)
-    have hpos : U.relIndex A ≠ 0 := Basic.relIndex_ne_zero' _ _
+    have hpos : U.relIndex A ≠ 0 := relIndex_ne_zero_of_finite' _ _
     omega
   have hyh : h⁻¹ * y * h ∈ A := by
     refine Subgroup.mem_inf.2 ⟨hY.conj_h y hyA.1, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
@@ -124,7 +127,7 @@ theorem cent_Y_w (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproci
       ((Subgroup.mem_normalizer_iff.1 hs.h_norm) _).1 hmem
     have e : h * (h⁻¹ * y * h) * h⁻¹ = y := by group
     rwa [e] at h1
-  have h3 := Basic.mul_inv_mem_of_relIndex_two hrel2 hyh hyA hyhU hyU
+  have h3 := mul_inv_mem_of_relIndex_eq_two hrel2 hyh hyA hyhU hyU
   exact hyU (hs.fpf_mod_U hII hq hrec hk hY hcentral hyA.1 h3)
 
 end Setup8

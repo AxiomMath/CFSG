@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34b
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,10 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem p34_rankThreePrimeCore_le (J : Subgroup G) : rankThreePrimeCore 3 J ≤ J :=
-  sSup_le fun _ hN => hN.1
-
 theorem p34_isSimpleGroup {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : IsM11Normal M x J) :
     IsSimpleGroup ↥(r1sBar x J) := by
   have hJC := hJ.le_centralizer
@@ -23,7 +20,7 @@ theorem p34_isSimpleGroup {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : IsM11N
   have hsurj : Function.Surjective φ := r1sHom_surjective x hJC
   have hker : φ.ker = (rankThreePrimeCore 3 J).subgroupOf J := ker_r1sHom hJ
   have : Nontrivial ↥(r1sBar x J) := by
-    obtain ⟨j, hjJ, hjO⟩ := IsConcreteLE.exists_of_lt hJ.lt_core
+    obtain ⟨j, hjJ, hjO⟩ := exists_mem_notMem_of_lt hJ.lt_core
     refine ⟨⟨φ ⟨j, hjJ⟩, 1, fun h => ?_⟩⟩
     have : (⟨j, hjJ⟩ : ↥J) ∈ φ.ker := h
     rw [hker] at this
@@ -105,7 +102,7 @@ theorem p34c_comm (hO : Nat.Coprime 3 (Nat.card O)) {L : Subgroup (C ⧸ O)}
     hSbar ▸ Subgroup.mem_map_of_mem _ ha
   have h2 : QuotientGroup.mk' O b ∈ (Sbar : Subgroup (C ⧸ O)) :=
     hSbar ▸ Subgroup.mem_map_of_mem _ hb
-  have h3 := p34_comm_of_isMulCommutative hcomm h1 h2
+  have h3 := szb_comm_of_isMulComm hcomm h1 h2
   refine p34_mk_inj hO T.isPGroup (T.mul_mem ha hb) (T.mul_mem hb ha) ?_
   rw [map_mul, map_mul]
   exact h3

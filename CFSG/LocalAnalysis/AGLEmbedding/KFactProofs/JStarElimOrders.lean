@@ -13,6 +13,7 @@ import CFSG.Timmesfeld.Orders.Exceptional
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -41,25 +42,9 @@ theorem card_catGroup_twistedA {d : TauCeti.ValidLieTypeIndex} {r : ℕ} {q : Ta
   · have := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2 hm).2.1 rfl
     rwa [Nat.add_sub_cancel] at this
 
-theorem prod_toNat_icc_two_three (q : ℕ) (hq : 1 ≤ q) :
-    ∏ i ∈ Finset.Icc 2 3, (((q : ℕ) : ℤ) ^ i - (-1) ^ i).toNat = (q ^ 2 - 1) * (q ^ 3 + 1) := by
-  have h2 : Finset.Icc 2 3 = {2, 3} := by decide
-  have h₂ : (((q : ℕ) : ℤ) ^ 2 - (-1) ^ 2).toNat = q ^ 2 - 1 := by
-    have : ((q : ℤ) ^ 2 - (-1) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-      push_cast [Nat.cast_sub this]
-      ring
-    rw [this, Int.toNat_natCast]
-  have h₃ : (((q : ℕ) : ℤ) ^ 3 - (-1) ^ 3).toNat = q ^ 3 + 1 := by
-    have : ((q : ℤ) ^ 3 - (-1) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) := by
-      push_cast
-      ring
-    rw [this, Int.toNat_natCast]
-  rw [h2, Finset.prod_pair (by norm_num), h₂, h₃]
-
 theorem pow_dvd_ordTwistedA_two (q : ℕ) (hq : 1 ≤ q) : q ^ 3 ∣ ordTwistedA 2 q := by
   unfold ordTwistedA
-  rw [show 2 * (2 + 1) / 2 = 3 by norm_num, prod_toNat_icc_two_three q hq]
+  rw [show 2 * (2 + 1) / 2 = 3 by norm_num, prod_toNat_icc q hq]
   have hg : Nat.gcd (2 + 1) (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
     refine (Nat.gcd_dvd_right _ _).trans ?_
     refine Dvd.dvd.mul_right ?_ _

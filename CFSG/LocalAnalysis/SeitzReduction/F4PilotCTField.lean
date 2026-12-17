@@ -123,7 +123,7 @@ theorem exists_injective_fieldRow (hX : FieldNeighbourIso σ e .X) (hY : FieldNe
     have hu0 : (u : adjointGroup .F4 (fixSubfield σ)) ∈
         CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum (fixSubfield σ)).rootGroup {0} := by
       rw [CFSG.LieType.CurtisTits.levi_singleton]
-      exact mem_sup_left u.2
+      exact Subgroup.mem_sup_left u.2
     obtain ⟨y, hy⟩ := exists_levi_baseChangeGL (K := K) (fixSubfield σ).subtype hu0
     refine ⟨⟨{0}, hcard 0⟩, y, fun h => hu ?_⟩
     have h1 : φ ⟨{0}, hcard 0⟩ y = 1 := congrArg Subtype.val h

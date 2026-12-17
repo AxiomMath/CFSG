@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm11_1RowM
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Ctx
 import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeSmall
 import CFSG.GH74.E2.ComponentsShape
+import CFSG.Mathlib.Data.Nat.Prime.Defs.BurnsideA35NotSqDvd
 
 public section
 
@@ -18,25 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise
 
-private theorem w135_not_sq_dvd_443520 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) :
-    ¬ r ^ 2 ∣ 443520 := by
-  intro h
-  have hcop : Nat.Coprime (r ^ 2) (2 ^ 7 * 3 ^ 2) := by
-    refine Nat.Coprime.pow_left 2 (Nat.Coprime.mul_right ?_ ?_)
-    · exact Nat.Coprime.pow_right _ ((Nat.coprime_primes hr Nat.prime_two).2 hr2)
-    · exact Nat.Coprime.pow_right _ ((Nat.coprime_primes hr Nat.prime_three).2 hr3)
-  have h385 : r ^ 2 ∣ 385 := by
-    apply hcop.dvd_of_dvd_mul_left
-    rwa [show (2 : ℕ) ^ 7 * 3 ^ 2 * 385 = 443520 by norm_num]
-  have hr20 : r < 20 := by
-    have hle : r ^ 2 ≤ 385 := Nat.le_of_dvd (by norm_num) h385
-    by_contra hge
-    have h20 : 20 ≤ r := not_lt.1 hge
-    have hsq : 20 ^ 2 ≤ r ^ 2 := Nat.pow_le_pow_left h20 2
-    omega
-  interval_cases r <;> norm_num at h385
-  norm_num at hr
-
 theorem w135_isSpor_of_center_bot {X : Type} [Group X] {s : TauCeti.SporadicName}
     (hz : Subgroup.center X = ⊥) (h : IsSpor (X ⧸ Subgroup.center X) s) : IsSpor X s :=
   CFSG.GH74.E2.isSporadic_of_center_bot hz h
@@ -47,7 +29,7 @@ theorem w135_card_center_eq_three_of_m22 {X : Type} [Group X] [Finite X]
     Nat.card (Subgroup.center X) = 3 := by
   obtain ⟨e⟩ := h
   have hcard : Nat.card (X ⧸ Subgroup.center X) = 443520 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.RankThree.PartTwo.Sec4.Census.card_m22_eq
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M22
   have : Group.IsPerfect X := hq.1
   have hprime : ∀ {r : ℕ}, r.Prime → r ∣ Nat.card (Subgroup.center X) → r = 3 := by
     intro r hr hrZ
@@ -56,7 +38,7 @@ theorem w135_card_center_eq_three_of_m22 {X : Type} [Group X] [Finite X]
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hrZ)
     have : Fact r.Prime := ⟨hr⟩
-    have hnotsq : ¬ r ^ 2 ∣ 443520 := w135_not_sq_dvd_443520 hr hr2 hr3
+    have hnotsq : ¬ r ^ 2 ∣ 443520 := burnsideA35_not_sq_dvd hr hr2 hr3
     let f : X →* X ⧸ Subgroup.center X := QuotientGroup.mk' _
     have hsurj : Function.Surjective f := QuotientGroup.mk'_surjective _
     have hker : f.ker = Subgroup.center X := QuotientGroup.ker_mk' _
@@ -110,7 +92,7 @@ theorem w135_spor_case
     · have hM : IsSpor ↥L .M22 := w135_isSpor_of_center_bot hz hs
       rcases h115 W hW Y L hLY hnorm hF hq hO2 hM hirr with h8 | hrk
       · omega
-      · exact W4Lem13_5Concl.of_m22 ⟨hM, by rw [w135_card_eq_two_pow_rk hW, hrk]⟩
+      · exact W4Lem13_5Concl.of_m22 ⟨hM, by rw [SmithD37.natCard_eq_two_pow_rk hW, hrk]⟩
     · have hcard : Nat.card (Subgroup.center ↥L) = 3 :=
         w135_card_center_eq_three_of_m22 hq (w135_odd_card_center hctx') hz hs
       have h4 := h116 W hW Y L hLY hnorm hF hq hO2 hcard hs hirr

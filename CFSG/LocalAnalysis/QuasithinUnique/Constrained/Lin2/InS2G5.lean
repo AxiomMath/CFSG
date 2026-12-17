@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeFive
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLem125
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2G3
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,15 +19,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x₀ : G} {q : ℕ} {W : Subgroup G}
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers {p : ℕ} {g : G} (hg : g ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers g) := CFSG.Open.isElemAbelian_zpowers hg
-
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute_p {p : ℕ} {E Z : Subgroup G} (hE : IsElemAbelian p E)
-    (hZ : IsElemAbelian p Z) (h : ∀ a ∈ E, ∀ b ∈ Z, a * b = b * a) : IsElemAbelian p (E ⊔ Z) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute hE hZ h
 
 namespace S2Ok
 
@@ -46,7 +40,7 @@ theorem false_of_M₀_eq_T
   have hperf₂ : ⁅conjR L t, conjR L t⁆ = conjR L t := perfect_of_mem_cComp hL₂c
   have hne₂ : conjR L t ≠ ⊥ := ne_bot_of_mem_cComp hL₂c
   have hKY : K₂ ≤ Subgroup.centralizer (pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) : Set G) :=
-    Vol2Native.le_centralizer_of_mem_cComp hK₂ hLK hne₂ hperf₂ (X_le_normalizer_Y' _)
+    Vol2Native.le_centralizer_of_mem_cComp hK₂ hLK hne₂ hperf₂ (AGLEmbeddingD2.le_normalizer_twoCore _)
       (O.L₂_le_centralizer_Y hT)
   have hKX : K₂ ≤ conjR L t ⊔ s2S₁ M₀ S L := le_of_mem_cComp hK₂
   have hOK : pCoreOf 2 K₂ ≤ pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) :=
@@ -72,7 +66,7 @@ theorem false_of_M₀_eq_T
     · have := A3.subnormal_comap (conjR L t ⊔ s2S₁ M₀ S L).subtype (subnormal_of_mem_cComp hK₂)
       rw [show (conjR L t ⊔ s2S₁ M₀ S L).comap (conjR L t ⊔ s2S₁ M₀ S L).subtype = ⊤ from
         Subgroup.subgroupOf_self _] at this
-      exact A3.subnormal_top_iff.mp this
+      exact IsSubnormal.top_iff.mp this
   have hX0 : IsGamma0 M (conjR L t ⊔ s2S₁ M₀ S L) := O.isGamma0_X hT
   have hSXM := O.S₁_sylow_X_inf_M hT
   obtain ⟨T', z, hT', hST', hz, hz1, hz2⟩ := hX0.exists_central_involution hB.cs.setting hSXM
@@ -106,18 +100,18 @@ theorem false_of_M₀_eq_T
     have hbK := O.D₁_le_centralizer_K hbD
     exact (Subgroup.mem_centralizer_iff.1 hbK a (hK₂K (hE₂K ha)))
   have hAel : IsElemAbelian p (E₂ ⊔ Subgroup.zpowers (d : G)) :=
-    isElemAbelian_sup_of_commute_p hE₂ (isElemAbelian_zpowers hdp) hcomm
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hE₂ (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hdp) hcomm
   have hinf : E₂ ⊓ Subgroup.zpowers (d : G) = ⊥ := by
     rw [eq_bot_iff, ← O.D₁_inf_K]
     exact fun x hx => ⟨hZd hx.2, hK₂K (hE₂K hx.1)⟩
   have hAcard : Nat.card ↥(E₂ ⊔ Subgroup.zpowers (d : G)) = p ^ (CFSG.Open.pRank p K₂ + 1) := by
     have hN : Subgroup.zpowers (d : G) ≤ Subgroup.normalizer (E₂ : Set G) :=
-      le_normalizer_of_commute fun a ha b hb => hcomm a ha b hb
-    have h := card_sup_mul_card_inf hN
+      le_normalizer_of_elementwise_commute fun a ha b hb => hcomm a ha b hb
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
     rw [inf_comm, hinf, Subgroup.card_bot, mul_one, sup_comm, Nat.card_zpowers, Subgroup.orderOf_coe, hd, hE₂c] at h
     rw [h, pow_succ, mul_comm]
   have hD₁N : D₁ ≤ Subgroup.normalizer ((thompsonJ S ⊓ L : Subgroup G) : Set G) := by
-    refine CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+    refine SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       (fun d hd => hB.D_le_normalizer_R (O.hD ▸ Subgroup.mem_sup_left hd)) ?_
     exact (O.hT₁.le_borel.trans inf_le_left).trans Subgroup.le_normalizer
   have hAN : E₂ ⊔ Subgroup.zpowers (d : G) ≤

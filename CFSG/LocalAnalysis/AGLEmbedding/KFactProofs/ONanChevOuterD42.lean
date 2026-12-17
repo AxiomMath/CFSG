@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD42Spec
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeData
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
@@ -21,6 +20,13 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -33,16 +39,6 @@ namespace CFSG.AGLEmbedding.ChevOuter
 
 local notation "Inn" =>
   CFSG.ComponentClassification.OuterAutomorphisms.inner lineGroup
-
-theorem map_conj_eq_of_normal {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (g : G) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  apply le_antisymm
-  · rintro _ ⟨n, hn, rfl⟩
-    exact Subgroup.Normal.conj_mem n hn g
-  · intro n hn
-    refine ⟨g⁻¹ * n * g, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem n hn g⁻¹
-    · simp [MulAut.conj_apply, mul_assoc]
 
 set_option linter.unusedSectionVars false
 
@@ -68,7 +64,7 @@ theorem inn_le_weakCore_sylow (hZ : Subgroup.center lineGroup = ⊥)
   rw [← hPQ] at h2
   have h3 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
   have := CFSG.ComponentClassification.OuterAutomorphisms.inner_normal lineGroup
-  rw [map_conj_eq_of_normal Inn g] at h3
+  rw [QuasiDihedralFusion.map_conj_eq_of_normal Inn g] at h3
   exact h3.trans h2
 
 theorem chevOuterGenAt_d42 (d : TauCeti.ValidLieTypeIndex)
@@ -126,7 +122,7 @@ theorem chevOuterGenAt_d42 (d : TauCeti.ValidLieTypeIndex)
     have : Group.IsPerfect (K ⧸ Subgroup.center K) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center K))
         (QuotientGroup.mk'_surjective _)
-    exact Item434SmallTwoIII.center_eq_bot_of_simple_perfect
+    exact center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hZT : Subgroup.center lineGroup = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -175,7 +171,7 @@ theorem chevOuterGenAt_d42 (d : TauCeti.ValidLieTypeIndex)
   have hinnCard : Nat.card Inn = Nat.card lineGroup := by
     show Nat.card (MulAut.conj : lineGroup →* MulAut lineGroup).range = _
     rw [← Nat.card_congr (MonoidHom.ofInjective
-      (Item434Kit.conj_injective_of_center_eq_bot hZT)).toEquiv]
+      (conj_injective_of_center_bot hZT)).toEquiv]
   have hAutCard : Nat.card (MulAut lineGroup) = 3 * Nat.card lineGroup := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Inn, hinnCard]
     exact congrArg (· * Nat.card lineGroup) hOut

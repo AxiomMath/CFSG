@@ -12,20 +12,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Q3.AE
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
-theorem e64_ker_le_threeClosure {X : Type} [Group X]
-    [Finite X] (φ : X →* AE.AEQ 7) (hφ : φ.range = AE.e64Sub)
-    (hker : φ.ker ≤ Subgroup.center X) (hker2 : IsPGroup 2 φ.ker)
-    (Q : Set (Subgroup X)) (hgen : pSpan Q = ⊤)
-    (hconj : ∀ L ∈ Q, ∀ x : X, conjSub x L ∈ Q) (hord : ∀ L ∈ Q, Nat.card L = 8)
-    (hlab : ∀ L ∈ Q, ∃ α ∈ AE.e64Sets, ∃ (h : α.card = 4) (b : Bool),
-      L.map φ = AE.memBar α h b)
-    (hsurj : ∀ α ∈ AE.e64Sets, ∀ (h : α.card = 4) (b : Bool), ∃ L ∈ Q,
-      L.map φ = AE.memBar α h b)
-    (hinj : ∀ L ∈ Q, ∀ L' ∈ Q, L.map φ = L'.map φ → L = L')
-    {K : Subgroup X} (hK : K ∈ Q) {z : X} (hz : IsUniqueInvolution K z) :
-    φ.ker ≤ Subgroup.closure {w : X | w * z = z * w ∧ ∃ a : ℕ, w ^ 3 ^ a = 1} :=
-  E64Ker.e64_ker_le_threeClosure' φ hφ hker hker2 Q hgen hconj hord hlab hsurj hinj hK hz
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem AEIdentOn.ker_le_threeClosure_e64 {P : Set (Subgroup G)}
@@ -39,7 +25,7 @@ theorem AEIdentOn.ker_le_threeClosure_e64 {P : Set (Subgroup G)}
       (TwinThinPf.threeGens P (⟨z, le_pSpan hK hz.mem⟩ : ↥(pSpan P))) := by
   have hLX : ∀ L ∈ P, L ≤ pSpan P := fun L hL => le_pSpan hL
   have hk2 : IsPGroup 2 I.φ.ker := I.toLabel.isPGroup_ker hO
-  refine e64_ker_le_threeClosure (X := ↥(pSpan P)) I.φ I.range_eq I.ker_le hk2
+  refine E64Ker.e64_ker_le_threeClosure' (X := ↥(pSpan P)) I.φ I.range_eq I.ker_le hk2
     (restrictFamily P (pSpan P)) (pSpan_restrictFamily_eq_top P) ?_ ?_ ?_ ?_ ?_
     (K := K.subgroupOf (pSpan P)) ⟨K, hK, hLX K hK, rfl⟩
     (z := (⟨z, le_pSpan hK hz.mem⟩ : ↥(pSpan P))) (isUniqueInvolution_subgroupOf hz (hLX K hK))

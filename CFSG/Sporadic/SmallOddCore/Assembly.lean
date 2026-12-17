@@ -179,7 +179,7 @@ theorem oddCore_centralizer_eq_bot {P R : Subgroup M} [Finite M] (h : AutModel P
   set N := (CFSG.oddCore C).map C.subtype
   have hNodd : Odd (Nat.card N) := by
     rw [Subgroup.card_map_of_injective C.subtype_injective]
-    exact CFSG.ComponentClassification.SmallLocal.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hNS : N ≤ S := odd_card_map_le_of_index_le_two S hX hNodd
   have hNC : N ≤ C := map_subtype_le _
   let N' : Subgroup ↥(S ⊓ C) := N.subgroupOf (S ⊓ C)
@@ -195,18 +195,12 @@ theorem oddCore_centralizer_eq_bot {P R : Subgroup M} [Finite M] (h : AutModel P
   have hN'card : Nat.card N' = Nat.card N := by
     rw [Nat.card_congr (subgroupOfEquivOfLe (le_inf hNS hNC)).toEquiv]
   have hN'bot : N' = ⊥ := by
-    have := CFSG.ComponentClassification.SmallLocal.le_oddCore_of_normal_odd hN'n
+    have := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN'n
       (hN'card ▸ hNodd)
     rw [hCS, le_bot_iff] at this
     exact this
   have hNbot : N = ⊥ := by
     rw [← Subgroup.card_eq_one, ← hN'card, hN'bot, Subgroup.card_bot]
   exact (Subgroup.map_eq_bot_iff_of_injective _ C.subtype_injective).mp hNbot
-
-theorem centralizer_generalizedFitting_eq_bot {X : Type*} [Group X] [Finite X]
-    (hF : IsSimpleGroup (CFSG.generalizedFitting X))
-    (hnab : ∃ a b : CFSG.generalizedFitting X, a * b ≠ b * a) :
-    centralizer (CFSG.generalizedFitting X : Set X) = ⊥ :=
-  CFSG.Adapters.centralizer_generalizedFitting_eq_bot_of_isSimpleGroup X hF hnab
 
 end CFSG.Sporadic.SmallOddCore

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CoverPocket
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5PocketOmega
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Inputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,30 +23,13 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {hQ : Q.Nondegenerate} {φ : ↥L →* omegaGroup hQ}
 
-theorem t5_mul_self_eq_one_of_orderOf_eq_two {A : Type*} [Group A] {a : A}
-    (h : orderOf a = 2) : a * a = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
-theorem t5_map_center_le_center {A P : Type*} [Group A] [Group P] (f : A →* P)
-    (hf : Function.Surjective f) :
-    (Subgroup.center A).map f ≤ Subgroup.center P := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨m, rfl⟩ := hf y
-  have hx' : x ∈ Subgroup.center A := hx
-  have hxm : m * x = x * m := Subgroup.mem_center_iff.mp hx' m
-  calc f m * f x = f (m * x) := (map_mul f m x).symm
-    _ = f (x * m) := by rw [hxm]
-    _ = f x * f m := map_mul f x m
-
 theorem t5_phi_pocket_invType (h : IsCoverMap L φ) (hL : IsOm6Z2 L) {z : G}
     (hz : IsI4PlusIn L z) (hzL : z ∈ L) :
     invType (((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q)) = (4, 1) := by
   have hO : OddCentralCover φ := h.oddCentralCover hL
   have hz2 : orderOf z = 2 := hz.1
   have hz'sq : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
   have hphisq : ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) *
       ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) = 1 := by
     rw [← Subgroup.coe_mul, ← map_mul, hz'sq, map_one]
@@ -91,9 +76,9 @@ theorem asc82Tab5_pocket_kind_of (hS : Asc82SchurU43) :
     apply Subtype.ext
     exact Subgroup.mem_centralizer_iff.mp hzC (m : G) m.2
   have hphi_cent : φ ⟨z, hzL⟩ ∈ Subgroup.center (omegaGroup hQ) :=
-    t5_map_center_le_center φ h.surjective (Subgroup.mem_map_of_mem φ hz_center)
+    map_center_le_center_of_surjective φ h.surjective (Subgroup.mem_map_of_mem φ hz_center)
   have hz'sq : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
   have hphine : φ ⟨z, hzL⟩ ≠ 1 := by
     intro h1
     have hz'1 : (⟨z, hzL⟩ : ↥L) = 1 :=
@@ -128,9 +113,9 @@ theorem asc82Tab5_tz_not_pocket_of (hS : Asc82SchurU43) :
   have htz2 : orderOf (t * z) = 2 := htz.1
   have htzL : t * z ∈ L := mul_mem htL hzL
   have hz'sq : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
   have htz'sq : (⟨t * z, htzL⟩ : ↥L) * ⟨t * z, htzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, htz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, htz2])
   have hzphi_sq : ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) *
       ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) = 1 := by
     rw [← Subgroup.coe_mul, ← map_mul, hz'sq, map_one]

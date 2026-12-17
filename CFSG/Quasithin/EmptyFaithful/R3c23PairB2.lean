@@ -16,24 +16,6 @@ section Invariance
 
 variable {V : Type} [CommGroup V]
 
-private theorem pairB_apply_mem_commV_of_mem {A : Subgroup (MulAut V)} {a : MulAut V}
-    (ha : a ∈ A) {u : V} (hu : u ∈ commV A) : a u ∈ commV A :=
-  CFSG.Quasithin.commV_apply_mem_of_mem ha hu
-
-private theorem pairB_apply_mem_commV_of_comm {A : Subgroup (MulAut V)} {b : MulAut V}
-    (hbc : ∀ a ∈ A, a * b = b * a) {u : V} (hu : u ∈ commV A) : b u ∈ commV A := by
-  induction hu using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨x, hx, v, rfl⟩ := hw
-    have h1 : x (b v) = b (x v) := by
-      have := congrArg (fun f : MulAut V => f v) (hbc x hx)
-      simpa using this
-    rw [map_mul, map_inv, ← h1]
-    exact Subgroup.subset_closure ⟨x, hx, b v, rfl⟩
-  | one => rw [map_one]; exact one_mem _
-  | mul y z _ _ hy hz => rw [map_mul]; exact mul_mem hy hz
-  | inv y _ hy => rw [map_inv]; exact inv_mem hy
-
 private theorem pairB_apply_mem_sup {A : Subgroup (MulAut V)} {C : Subgroup V} {a : MulAut V}
     (hinv : ∀ u ∈ commV A, a u ∈ commV A) (hfix : ∀ c ∈ C, a c = c) {w : V}
     (hw : w ∈ commV A ⊔ C) : a w ∈ commV A ⊔ C := by
@@ -114,10 +96,10 @@ theorem pairOutput_of_twoB56Gen (h₁ : SL2PieceFacts) (h₂ : Sym5PieceFacts)
     f₁.natCount, f₂.natCount, hJ.le, hL₁, hL₂, f₁.ne, f₁.free⟩
   · intro a ha w hw
     rw [f₁.eq_comm] at hw ⊢
-    exact pairB_apply_mem_sup (fun u hu => pairB_apply_mem_commV_of_mem ha hu) (hfix₁ a ha) hw
+    exact pairB_apply_mem_sup (fun u hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem ha hu) (hfix₁ a ha) hw
   · intro b hb w hw
     rw [f₂.eq_comm] at hw ⊢
-    exact pairB_apply_mem_sup (fun u hu => pairB_apply_mem_commV_of_mem hb hu) (hfix₂ b hb) hw
+    exact pairB_apply_mem_sup (fun u hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hb hu) (hfix₂ b hb) hw
   · exact pairB_triv_of_gen hcomm hfix₁ hfix₂ f₁.eq_comm f₂.eq_comm hWinf hL₁ f₁.gen
   · exact pairB_triv_of_gen (fun a ha b hb => (hcomm b hb a ha).symm) hfix₂ hfix₁ f₂.eq_comm
       f₁.eq_comm (by rw [inf_comm]; exact hWinf) hL₂ f₂.gen

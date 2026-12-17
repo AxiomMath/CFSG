@@ -74,7 +74,7 @@ theorem perfect_linear_two_basics_module (hV : Module.finrank k V = 2)
     have hc' : c • v = (g : V →ₗ[k] V) v := congrArg Subtype.val hc
     apply hg' c
     rw [MulEquiv.coe_toMonoidHom, glEquivOfBasis_val, LinearMap.toMatrix_mulVec_repr, ← hc',
-      map_smul, Finsupp.coe_smul]
+      map_smul, FunLike.coe_smul]
   · rw [hcenJ, hcen, heJ, glEquivOfBasis_val]
     constructor
     · rintro ⟨c, hc⟩

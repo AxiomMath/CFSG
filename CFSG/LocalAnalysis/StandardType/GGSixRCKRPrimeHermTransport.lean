@@ -31,14 +31,6 @@ private lemma rckRPht_antidiag_map {F L : Type*} [Field F] [Field L]
   ext i j
   by_cases h : j = Fin.rev i <;> simp [Unitary.antidiag, h]
 
-private lemma rckRPht_conjTr_map {F L : Type*} [Field F] [Field L]
-    {σF : F ≃+* F} {σL : L ≃+* L} (τ : F ≃+* L)
-    (hτ : ∀ c, τ (σF c) = σL (τ c)) {m : ℕ} (M : Matrix (Fin m) (Fin m) F) :
-    Unitary.conjTr σL (M.map τ) = (Unitary.conjTr σF M).map τ := by
-  ext i j
-  simp only [Unitary.conjTr, Matrix.transpose_apply, Matrix.map_apply]
-  exact (hτ (M j i)).symm
-
 private lemma rckRPht_conjTr_map_symm {F L : Type*} [Field F] [Field L]
     {σF : F ≃+* F} {σL : L ≃+* L} (τ : F ≃+* L)
     (hτ : ∀ c, τ (σF c) = σL (τ c)) {m : ℕ} (M : Matrix (Fin m) (Fin m) L) :
@@ -72,7 +64,7 @@ private lemma rckRPht_det_coords {K : Type*} [Field K] {m : ℕ}
       (A : Matrix (Fin m) (Fin m) K).det := by
   change LinearMap.det (Matrix.toLin' (A : Matrix (Fin m) (Fin m) K)) =
     (A : Matrix (Fin m) (Fin m) K).det
-  rw [LinearMap.det_toLin']
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 private lemma rckRPht_toLE_apply {K : Type*} [Field K] {m : ℕ}
     (A : GL (Fin m) K) (v : Fin m → K) :

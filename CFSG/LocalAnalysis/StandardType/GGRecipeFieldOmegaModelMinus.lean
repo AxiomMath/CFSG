@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaModel
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -105,9 +106,9 @@ theorem frobPair_pow_left_val (hn : 1 ≤ n) {b c : K} (hb : b ≠ 0) (k : ℕ) 
   have hgr : g.right = frobeniusEquiv K 2 ^ k := frobPair_pow_right hn hb k
   have hσ : ∀ x : K, (g.right.symm x) ^ 2 ^ k = x := fun x => by
     rw [← frobeniusEquiv_pow_apply, ← hgr, RingEquiv.apply_symm_apply]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun w => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   have hL : Matrix.mulVec g.left.val w =
       coordinateSemilinearMap g (fun i => g.right.symm (w i)) := by
     rw [coordinateSemilinearMap_apply]
@@ -169,7 +170,7 @@ theorem frobAut_pow_mk_eq_iff (hn4 : 4 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2
   rw [Subtype.ext_iff, frobAut_pow_apply_val, minusEquiv_mk_val, minusEquiv_mk_val,
     mul_inv_eq_iff_eq_mul, ← (reindexMatrixEquiv e).symm.injective.eq_iff, map_mul, map_mul,
     glFieldAut_reindex, MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply, Units.ext_iff,
-    Units.val_mul, Units.val_mul, hL, glFieldAut_apply_val, hσ, eq_comm]
+    Units.val_mul, Units.val_mul, hL, AGLEmbedding.ParabAutIrr.glFieldAut_val, hσ, eq_comm]
 
 theorem graphAut_frobAut_pow (hn4 : 4 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (k : ℕ) :

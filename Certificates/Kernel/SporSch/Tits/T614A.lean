@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.SporSch.Tits.T614D
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import Certificates.Kernel.SporSch.Tits.Central2263
 
 public section
 
@@ -18,14 +20,12 @@ open CertificateChecks.KernelSpor.Tits2268 CertificateChecks.KernelMisc
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.TitsCommon
 open CertificateChecks.KernelSporSch.TitsHelp CertificateChecks.KernelSporSch.TitsAbel
 
-theorem id_eq : idA 1755 = unpack 1755 11 (pidn 1755 11) := (idK_sound idOK).symm
-
 theorem fix_check_k : allLt 1755 (fun x => decide (x < 3) ||
     !(allLt 3 fun j => (titsRArrs[j]!)[x]! == x)) = true := by
-  rw [allLt_eq_allN (g := fun x => decide (x < 3) ||
+  rw [KernelU6.Sec3.allLt_congrN (g := fun x => decide (x < 3) ||
       !(allN 3 fun j => pg 11 (mask 11) (TitsR.S j) x == x)) fun x hx => by
-    rw [allLt_eq_allN (g := fun j => pg 11 (mask 11) (TitsR.S j) x == x) fun j hj => by
-      rw [r_get (by omega), unpack_get hx]]]
+    rw [KernelU6.Sec3.allLt_congrN (g := fun j => pg 11 (mask 11) (TitsR.S j) x == x) fun j hj => by
+      rw [r_get (by omega), SporSch.unpack_getT hx]]]
   quickRfl
 
 theorem pW : wordEqK 1755 11 (mask 11) (pidn 1755 11) TitsH.S TitsH.SI 9 pWord T614P = true := by
@@ -47,7 +47,7 @@ theorem p_check_k : lettersOK 3 pWord = true ∧ eqA 1755 (pow5Arr pArr) (idA 17
   refine ⟨by decide, ?_⟩
   unfold pow5Arr
   rw [p_eq, cu cP cP, cu cP (cc cP cP), cu cP (cc cP (cc cP cP)),
-    cu cP (cc cP (cc cP (cc cP cP))), id_eq,
+    cu cP (cc cP (cc cP (cc cP cP))), TitsCentral.id_eq,
     eqA_unpack (cc cP (cc cP (cc cP (cc cP cP)))) canId]
   quickRfl
 
@@ -119,7 +119,7 @@ theorem fold_eq (v : Nat) : ∀ (l : List Nat), (∀ i ∈ l, i < 5) → ∀ a, 
 
 theorem epK_eq (v : Nat) : eProdArr v = unpack 1755 11 (epK v) ∧ C (epK v) := by
   unfold eProdArr epK
-  rw [id_eq]
+  rw [TitsCentral.id_eq]
   exact fold_eq v _ (fun i hi => List.mem_range.1 hi) _ canId
 
 theorem el_eq : T614EL = (List.range 32).map epK := by decide +kernel
@@ -129,8 +129,6 @@ theorem eArrs_eq : eArrs = T614EL.map (unpack 1755 11) := by
   rw [el_eq, List.map_map]
   exact List.map_congr_left fun v _ => (epK_eq v).1
 
-theorem strictB_eq614 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem permOK_self614 {c : Nat} (hc : C c) (h2 : pc c c = pidn 1755 11) :
     permOK 1755 11 (mask 11) (1755 * 11) c c = true := by
   obtain ⟨hn, hw, h0, hr⟩ := PF.canon_facts hc
@@ -139,7 +137,7 @@ theorem permOK_self614 {c : Nat} (hc : C c) (h2 : pc c c = pidn 1755 11) :
   unfold permOK
   rw [bAnd_iff, bAnd_iff, h0']
   refine ⟨rfl, rfl, allN_of_forall fun i hi => ?_⟩
-  rw [strictB_eq614, bAnd_iff]
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff]
   refine ⟨by simpa [Nat.blt_eq] using hr i hi, ?_⟩
   have e : pg 11 (mask 11) (pc c c) i = pg 11 (mask 11) (pidn 1755 11) i := by rw [h2]
   unfold pc at e
@@ -208,8 +206,6 @@ theorem elMem {u : Nat} (hu : u < 32) : T614EL.getD u 0 ∈ T614EL := by
   rw [el_getD hu, el_eq]
   exact List.mem_map.2 ⟨u, List.mem_range.2 hu, rfl⟩
 
-theorem xorLt614 : ∀ a < 32, ∀ b < 32, a ^^^ b < 32 := by decide +kernel
-
 theorem dropBit32 : ∀ w < 32, w ≠ 0 → ∃ i < 5, w ^^^ 2 ^ i < w := by decide +kernel
 
 theorem mulEL : ∀ w, w < 32 → ∀ v, v < 32 →
@@ -230,7 +226,7 @@ theorem mulEL : ∀ w, w < 32 → ∀ v, v < 32 →
         rw [e1] at this
         exact this
       rw [← hg, ← pc_assoc_t614 _ (cEp hv) (cEG hi), ih _ hlt hw' v hv]
-      have := Nat.eq_of_beq_eq_true (allN_spec (allN_spec kE4X _ (xorLt614 v hv _ hw')) i hi)
+      have := Nat.eq_of_beq_eq_true (allN_spec (allN_spec kE4X _ (CFSG.chkXlt v hv _ hw')) i hi)
       rw [this, Nat.xor_assoc, e1]
 
 theorem kE4 : allN 32 (fun v => allN 32 (fun w =>
@@ -239,7 +235,7 @@ theorem kE4 : allN 32 (fun v => allN 32 (fun w =>
     = true := by
   refine allN_of_forall fun v hv => allN_of_forall fun w hw => ?_
   rw [mulEL w hw v hv, mulEL v hv w hw, Nat.xor_comm w v, Nat.beq_refl, Bool.and_true]
-  exact List.any_eq_true.2 ⟨_, elMem (xorLt614 v hv w hw), Nat.beq_refl _⟩
+  exact List.any_eq_true.2 ⟨_, elMem (CFSG.chkXlt v hv w hw), Nat.beq_refl _⟩
 
 theorem kE5 : allN 32 (fun v => Nat.beq (pc (T614EL.getD v 0) (T614EL.getD v 0)) (pidn 1755 11)) =
     true := by
@@ -270,12 +266,12 @@ theorem eck_1 : (∀ i < 5, lettersOK 4 (eXWord i) = true ∧ lettersOK 4 (eYWor
 
 theorem eck_2 :
     eqA 1755 (eProdArr 0) (idA 1755) = true := by
-  rw [ep_eq (by norm_num), id_eq, eqA_unpack (cEp (by norm_num)) canId]
+  rw [ep_eq (by norm_num), TitsCentral.id_eq, eqA_unpack (cEp (by norm_num)) canId]
   quickRfl
 
 theorem eck_3 :
     (allLt 5 fun i => inE (eGenArr i)) = true := by
-  rw [allLt_eq_allN (g := fun i => T614EL.any (Nat.beq (T614EG.getD i 0))) fun i hi => by
+  rw [KernelU6.Sec3.allLt_congrN (g := fun i => T614EL.any (Nat.beq (T614EG.getD i 0))) fun i hi => by
     rw [eg_eq hi, inE_eq (cEG hi)]]
   exact kE3
 
@@ -283,20 +279,20 @@ theorem eck_4 :
     (allLt 32 fun v => allLt 32 fun w => inE (compA 1755 (eProdArr v) (eProdArr w)) &&
       eqA 1755 (compA 1755 (eProdArr v) (eProdArr w))
         (compA 1755 (eProdArr w) (eProdArr v))) = true := by
-  rw [allLt_eq_allN (g := fun v => allN 32 (fun w =>
+  rw [KernelU6.Sec3.allLt_congrN (g := fun v => allN 32 (fun w =>
     T614EL.any (Nat.beq (pc (T614EL.getD v 0) (T614EL.getD w 0))) &&
       Nat.beq (pc (T614EL.getD v 0) (T614EL.getD w 0)) (pc (T614EL.getD w 0) (T614EL.getD v 0))))
     fun v hv => by
-      rw [allLt_eq_allN fun w hw => by
+      rw [KernelU6.Sec3.allLt_congrN fun w hw => by
         rw [ep_eq hv, ep_eq hw, cu (cEp hv) (cEp hw), cu (cEp hw) (cEp hv),
           inE_eq (cc (cEp hv) (cEp hw)), eqA_unpack (cc (cEp hv) (cEp hw)) (cc (cEp hw) (cEp hv))]]]
   exact kE4
 
 theorem eck_5 :
     (allLt 32 fun v => eqA 1755 (compA 1755 (eProdArr v) (eProdArr v)) (idA 1755)) = true := by
-  rw [allLt_eq_allN (g := fun v => Nat.beq (pc (T614EL.getD v 0) (T614EL.getD v 0))
+  rw [KernelU6.Sec3.allLt_congrN (g := fun v => Nat.beq (pc (T614EL.getD v 0) (T614EL.getD v 0))
     (pidn 1755 11)) fun v hv => by
-      rw [ep_eq hv, cu (cEp hv) (cEp hv), id_eq, eqA_unpack (cc (cEp hv) (cEp hv)) canId]]
+      rw [ep_eq hv, cu (cEp hv) (cEp hv), TitsCentral.id_eq, eqA_unpack (cc (cEp hv) (cEp hv)) canId]]
   exact kE5
 
 theorem eck_6 :
@@ -319,13 +315,13 @@ theorem eck_7 :
 
 theorem eck_8 :
     (allLt 32 fun v => inJ (eProdArr v) && inK (eProdArr v)) = true := by
-  rw [allLt_eq_allN (g := fun v => sfJ (T614EL.getD v 0) && sfK (T614EL.getD v 0)) fun v hv => by
+  rw [KernelU6.Sec3.allLt_congrN (g := fun v => sfJ (T614EL.getD v 0) && sfK (T614EL.getD v 0)) fun v hv => by
     rw [ep_eq hv, inJ_eq (cEp hv), inK_eq (cEp hv)]]
   exact kE8
 
 theorem eck_9 :
     (allLt 5 fun i => inE (conjArr pArr (eGenArr i))) = true := by
-  rw [allLt_eq_allN (g := fun i =>
+  rw [KernelU6.Sec3.allLt_congrN (g := fun i =>
     T614EL.any (Nat.beq (pc (pc T614P (T614EG.getD i 0)) (pinv T614P)))) fun i hi => by
       unfold conjArr
       rw [eg_eq hi, pI_eq, p_eq, cu cP (cEG hi), cu (cc cP (cEG hi)) cPI,

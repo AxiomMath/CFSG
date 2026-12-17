@@ -23,7 +23,7 @@ private theorem l28m_no_order_nine {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     have h2 : n ≤ 7 := by
       have := Equiv.Perm.sum_cycleType σ
       have h3 : n ≤ σ.cycleType.sum := Multiset.le_sum_of_mem hn
-      have h4 : σ.support.card ≤ Fintype.card Ω := Finset.card_le_univ _
+      have h4 : σ.supportFinset.card ≤ Fintype.card Ω := Finset.card_le_univ _
       omega
     have h5 : n ∈ ({1, 3, 9} : Finset ℕ) := by
       have : Nat.divisors 9 = {1, 3, 9} := by decide

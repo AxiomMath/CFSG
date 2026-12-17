@@ -75,7 +75,7 @@ theorem sl2_two_subgroups (h4 : 4 ≤ Nat.card F) {U U' : Subgroup SL(2, F)}
     rw [hsup] at hle
     have h1 : Nat.card (⊤ : Subgroup SL(2, F)) ≤ Nat.card (conjSubgroup c (utri F)) :=
       Subgroup.card_le_of_le hle
-    rw [Subgroup.card_top, card_sl2, card_conjSubgroup, card_utri] at h1
+    rw [Subgroup.card_top, card_sl2, natCard_conjSubgroup, card_utri] at h1
     have h5 : 3 ≤ Nat.card F ^ 2 - 1 := by
       have : 16 ≤ Nat.card F ^ 2 := by nlinarith
       omega
@@ -104,7 +104,7 @@ theorem sl2_two_subgroups (h4 : 4 ≤ Nat.card F) {U U' : Subgroup SL(2, F)}
     calc y = c' * (c'⁻¹ * y * c') * c'⁻¹ := by group
       _ = 1 := by rw [h3]; group
   · have := Subgroup.card_le_of_le hN
-    rwa [card_conjSubgroup, card_borel] at this
+    rwa [natCard_conjSubgroup, card_borel] at this
 
 end SL2Fin
 

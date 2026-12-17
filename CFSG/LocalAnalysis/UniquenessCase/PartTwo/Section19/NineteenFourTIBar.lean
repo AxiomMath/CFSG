@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourOrestLK
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22sh
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
 
 public section
 
@@ -323,7 +324,7 @@ theorem pCoreOf_le_pCoreOf_LKT_19 {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
     · exact le_sup_left.trans le_sup_left
     · exact le_sup_right.trans le_sup_left
   exact (le_inf ((CFSG.LieType.BorelTits.pCoreOf_le 2 F).trans hFX)
-    (UC22.P22s.pCoreOf_le_of_isSubnormal hFc.1)).trans
+    (H13.A5.pCoreOf_two_le_of_subnormal hFc.1)).trans
     (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hXM)
 
 theorem five_dvd_card_of_normal_LKT_19 {D : Data G} {V₀ V : Subgroup G} {p : ℕ}

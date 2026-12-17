@@ -131,7 +131,7 @@ theorem yt_sum (h : JBase τ lev z ν A D C E Dh) {t₁ : G} (ht₁ : t₁ ∈ D
 
 theorem yt_add_self (y : Fin 3 → 𝕊) : y + y = 0 := by
   funext i
-  exact sym_add_self (y i)
+  exact symThree_add_self (y i)
 
 theorem good_all (h : JBase τ lev z ν A D C E Dh) {t : G} (ht : t ∈ Dh) :
     t ∈ Dh ⊓ centralizer (E : Set G) ∨ t * z ∈ Dh ⊓ centralizer (E : Set G) := by
@@ -177,10 +177,10 @@ theorem J_sup_z (h : JBase τ lev z ν A D C E Dh) :
   · exact sup_le inf_le_left (zpowers_le.2 h.z_Dh)
   · intro t ht
     rcases h.good_all ht with h1 | h1
-    · exact mem_sup_left h1
+    · exact Subgroup.mem_sup_left h1
     · have e : t = t * z * z⁻¹ := by group
       rw [e]
-      exact mul_mem (mem_sup_left h1) (mem_sup_right (inv_mem (mem_zpowers z)))
+      exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (inv_mem (mem_zpowers z)))
 
 theorem relIndex_J (h : JBase τ lev z ν A D C E Dh) :
     (Dh ⊓ centralizer (E : Set G)).relIndex Dh = 2 := by

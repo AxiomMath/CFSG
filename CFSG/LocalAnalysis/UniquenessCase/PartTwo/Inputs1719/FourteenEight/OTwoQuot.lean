@@ -9,7 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFiftyFive
 import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.LocalOfData
 import CFSG.Quasithin.Background.F1Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight.Shape
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 

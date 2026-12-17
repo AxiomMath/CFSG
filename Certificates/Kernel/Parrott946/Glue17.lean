@@ -4,6 +4,7 @@ public import Certificates.Kernel.Parrott946.Glue
 public import Certificates.Kernel.Parrott946.Alg
 public import Certificates.Kernel.Parrott946.Checks17
 public import Certificates.Data.ParrottPSp43L1
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -48,21 +49,21 @@ theorem prep_b5 : PRep 45 6 (wE 10) b5 := by
   rw [Nat.eq_of_beq_eq_true c17_els.2]
   exact prep_cOf _
 
-theorem b5_eq : b5 = wv17 10 := prep_eq prep_b5 (prep_wE (by norm_num)).1
+theorem b5_eq : b5 = wv17 10 := Suz27216.suzPrep_eq prep_b5 (prep_wE (by norm_num)).1
 
 theorem b5_memA : b5 ∈ A := by
   rw [b5_eq]
   exact (prep_wE (by norm_num)).2
 
 theorem prep_pc {P Q : ℕ} {g h : P45} (hP : PRep 45 6 P g) (hQ : PRep 45 6 Q h) :
-    PRep 45 6 (pc P Q) (g * h) := prep_pcomp hn45 hP hQ
+    PRep 45 6 (pc P Q) (g * h) := prep_pcomp CFSG.KC.Pk442010.hn45' hP hQ
 
 theorem comm_of_cmm {P Q : ℕ} {g h : P45} (hP : PRep 45 6 P g) (hQ : PRep 45 6 Q h)
     (hc : cmm P Q = true) : g * h = h * g := comm_of_eq22 hP hQ hc
 
 theorem inv_iff_isInvK {P : ℕ} {g : P45} (hP : PRep 45 6 P g) :
     isInvK 45 6 P = true ↔ g * g = 1 ∧ g ≠ 1 := by
-  rw [isInvK_iff hn45 hP, orderOf_eq_prime_iff, sq]
+  rw [isInvK_iff CFSG.KC.Pk442010.hn45' hP, orderOf_eq_prime_iff, sq]
 
 end CertificateChecks.Parrott946
 

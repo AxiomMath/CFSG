@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcField
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousG2
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.ThreeRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.TauCetiBridge CFSG.RankThree.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic)
 
-theorem three_dvd_sq_sub_one_of_not_dvd {n : ℕ} (h : ¬ 3 ∣ n) : 3 ∣ n ^ 2 - 1 := by
-  have h1 : n ^ 2 % 3 = 1 := by
-    rcases (by omega : n % 3 = 1 ∨ n % 3 = 2) with h' | h' <;> simp [Nat.pow_mod, h']
-  have h2 : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero fun h0 => h (h0 ▸ dvd_zero 3))
-  omega
-
-theorem not_three_dvd_pow {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ3 : ℓ ≠ 3) (k : ℕ) : ¬ 3 ∣ ℓ ^ k :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1
-    (Nat.Coprime.pow_right k ((Nat.coprime_primes Nat.prime_three hℓ).2 hℓ3.symm))
-
 section Adjoint
 
 
@@ -30,7 +22,7 @@ theorem isLocallyBalancedAbs_adjointG2_three_odd {ℓ f : ℕ} (hℓ : ℓ.Prime
     (hℓ3 : ℓ ≠ 3) (hf : 1 ≤ f) (K : Type) [Field K] (hK : Nat.card K = ℓ ^ f) :
     IsLocallyBalancedAbs 3 3 (adjointGroup Tag.G2 K) := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact (pow_pos hℓ.pos f).ne')
-  have hK3 : ¬ 3 ∣ Nat.card K := by rw [hK]; exact not_three_dvd_pow hℓ hℓ3 f
+  have hK3 : ¬ 3 ∣ Nat.card K := by rw [hK]; exact not_three_dvd_prime_pow hℓ hℓ3 f
   refine isLocallyBalancedAbs_adjoint_of_fieldCore K Nat.prime_three
     (CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.rankLE2_three_adjointGroup_G2 K hK3)
     fun x hxp hxo => ?_
@@ -39,9 +31,9 @@ theorem isLocallyBalancedAbs_adjointG2_three_odd {ℓ f : ℕ} (hℓ : ℓ.Prime
       (Or.inr ⟨rfl, hℓ3⟩)).1
   refine fieldCoreAt_of_oddInnerField hℓ hℓ2 hf K hK hNF Nat.prime_three (fun σ _ => ?_) hxp hxo
   refine not_coprime_card_adjointG2 (fixSubfield σ) Nat.prime_three
-    (three_dvd_sq_sub_one_of_not_dvd ?_)
+    (rest_three_dvd_sq_sub_one ?_)
   rw [(SteinbergBT.card_fixSubfield hℓ hf hK σ).2]
-  exact not_three_dvd_pow hℓ hℓ3 _
+  exact not_three_dvd_prime_pow hℓ hℓ3 _
 
 end Adjoint
 
@@ -52,7 +44,7 @@ theorem isLocallyBalancedAbs_adjointG2_three_even {f : ℕ} (hf : 2 ≤ f) (hf3 
     (K : Type) [Field K] (hK : Nat.card K = 2 ^ f) :
     IsLocallyBalancedAbs 3 3 (adjointGroup Tag.G2 K) := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  have hK3 : ¬ 3 ∣ Nat.card K := by rw [hK]; exact not_three_dvd_pow Nat.prime_two (by norm_num) f
+  have hK3 : ¬ 3 ∣ Nat.card K := by rw [hK]; exact not_three_dvd_prime_pow Nat.prime_two (by norm_num) f
   refine isLocallyBalancedAbs_adjoint_of_fieldCore K Nat.prime_three
     (CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.rankLE2_three_adjointGroup_G2 K hK3)
     fun x hxp hxo => ?_
@@ -65,9 +57,9 @@ theorem isLocallyBalancedAbs_adjointG2_three_even {f : ℕ} (hf : 2 ≤ f) (hf3 
     calc 3 ≤ 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (3 * k / 3) := Nat.pow_le_pow_right (by norm_num) hk
   · refine not_coprime_card_adjointG2 (fixSubfield σ) Nat.prime_three
-      (three_dvd_sq_sub_one_of_not_dvd ?_)
+      (rest_three_dvd_sq_sub_one ?_)
     rw [(SteinbergBT.card_fixSubfield Nat.prime_two (by omega) hK σ).2]
-    exact not_three_dvd_pow Nat.prime_two (by norm_num) _
+    exact not_three_dvd_prime_pow Nat.prime_two (by norm_num) _
 
 end AdjointEven
 
@@ -82,7 +74,7 @@ theorem regimeG2Field_or_three_of_not_vac {idx : TauCeti.ValidLieTypeIndex}
       exact h (Or.inl ⟨q, hq, hnd⟩)
     · by_contra hf
       exact h (Or.inr ⟨q, hq, h5, hf⟩)
-  · exact Or.inr ⟨q, hq, (eq_three_or_five_le hp hp2).resolve_right h5⟩
+  · exact Or.inr ⟨q, hq, (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_right h5⟩
 
 section Family
 

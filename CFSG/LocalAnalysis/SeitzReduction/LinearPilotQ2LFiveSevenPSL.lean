@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveListPSL
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -166,7 +167,7 @@ theorem eq_of_sevenL3_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {f : �
         mul_inv_cancel_right]
   obtain ⟨L, hL, hLm⟩ := h'.1
   obtain ⟨N, hN, ⟨eN⟩⟩ := RankOne.FiveList.exists_component_glSubgroup ψ hinv _ hmap hL
-  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv eN hLm
+  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieModel.of_mulEquiv eN hLm
   have hodd : Odd (Nat.card K) := by
     rw [hK]
     exact Odd.pow (by decide)
@@ -177,12 +178,12 @@ theorem eq_of_sevenL3_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {f : �
         hsquare
     have hN' := LocalCores.isComponent_map_mulEquiv e hN
     have hN'm : LieModel ((N.map e.toMonoidHom) ⧸ center (N.map e.toMonoidHom)) .PSL 3 2 1 :=
-      RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      lieModel_quotient_center_congr
         (N.equivMapOfInjective _ e.injective) hNm
     rcases RankOne.FiveList.exists_component_factor hN' with ⟨M, hM, ⟨eM⟩⟩ | ⟨M, hM, ⟨eM⟩⟩
     · obtain ⟨hadmr, hmodr⟩ := RankOne.FiveList.lieModel_of_isComponent_GL hp hf hK hr hM
       obtain ⟨-, hr2, h7⟩ := eq_seven_of_lieModel_PSL_three_two
-        (RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv eM hN'm) hp2 hadmr hmodr
+        (lieModel_quotient_center_congr eM hN'm) hp2 hadmr hmodr
       have hf1 := SevenList.eq_one_of_seven_pow_eq_seven h7
       have hK7 : Nat.card K = 7 := by rw [hK, hf1, pow_one]
       refine ⟨?_, hf1⟩
@@ -191,7 +192,7 @@ theorem eq_of_sevenL3_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {f : �
         A e hinv hmap)
     · obtain ⟨hadms, hmods⟩ := RankOne.FiveList.lieModel_of_isComponent_GL hp hf hK hs hM
       obtain ⟨-, hs2, h7⟩ := eq_seven_of_lieModel_PSL_three_two
-        (RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv eM hN'm) hp2 hadms hmods
+        (lieModel_quotient_center_congr eM hN'm) hp2 hadms hmods
       have hf1 := SevenList.eq_one_of_seven_pow_eq_seven h7
       have hK7 : Nat.card K = 7 := by rw [hK, hf1, pow_one]
       refine ⟨?_, hf1⟩
@@ -206,9 +207,9 @@ theorem eq_of_sevenL3_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {f : �
     let eQ := CatalogueBProjectiveQuadratic.matrixCentralizerQuadraticEquiv A c hc
     have hN' := LocalCores.isComponent_map_mulEquiv eQ hN
     obtain ⟨hadmE, hmodE⟩ := RankOne.FiveList.lieModel_of_isComponent_GL hp (j := 2 * f)
-      (by omega) (by rw [CatLeafProof.OddInner.card_extension, hK, ← pow_mul, mul_comm]) hm hN'
+      (by omega) (by rw [HarrisLit.T1.P51Q.card_quadExt, hK, ← pow_mul, mul_comm]) hm hN'
     obtain ⟨-, -, h7⟩ := eq_seven_of_lieModel_PSL_three_two
-      (RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      (lieModel_quotient_center_congr
         (N.equivMapOfInjective _ eQ.injective) hNm) hp2 hadmE hmodE
     have := SevenList.eq_one_of_seven_pow_eq_seven h7
     omega
@@ -244,7 +245,7 @@ theorem eq_of_sevenL3_field_psl {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [F
     (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc)).symm.trans
       (CatLeafProof.fixedSubgroupCongrEquiv _ _).symm
   obtain ⟨L, hL, hLm⟩ := (h.of_mulEquiv Ψ').1
-  have hL2 := CatLeafProof.isPComponent_two_of_isComponent hL
+  have hL2 := GH74.E2.isPComponent_two_of_component hL
   obtain ⟨hcard, -, hsmall, hiso⟩ :=
     CatalogueBHigherLinearField.linear_field_involution_fixed_p_components n hn K σ hσ2 hσ
   have hcardk : Nat.card (CatalogueBHigherLinearField.fixedField K σ) = 7 ^ (f / 2) := by
@@ -299,9 +300,9 @@ theorem false_of_sevenL3_graphField_psl {n : ℕ} (hn : 3 ≤ n) {K : Type} [Fie
   let Ψt : fixedSubgroup (CatalogueBGraphField.graphFieldAction n K A σ) ≃*
       CatalogueBGraphField.twistedFixedPSL n K A σ := MulEquiv.refl _
   have hL' : IsComponent (L.map Ψt.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψt hL
-  have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hL'm := lieModel_quotient_center_congr
     (L.equivMapOfInjective Ψt.toMonoidHom Ψt.injective) hLm
-  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (CatLeafProof.isPComponent_two_of_isComponent hL')
+  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (GH74.E2.isPComponent_two_of_component hL')
   obtain ⟨eQ⟩ := CatLeafProof.nonempty_projectiveSpecialUnitary_equiv_statedProj (n := n)
     hunitary
   have hadm : StatedLieAdmissible .PSU n 7 (f / 2) := by
@@ -449,7 +450,7 @@ theorem lFiveSevenPSLGraphInput_of_orth (hO : SevenOrthComponentInput)
   have h' := h.of_eq heq
   obtain ⟨L, hL, hLm⟩ := h'.1
   obtain ⟨N, hN, ⟨eN⟩⟩ := RankOne.FiveList.exists_component_glSubgroup ψ hinv _ hmap hL
-  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv eN hLm
+  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieModel.of_mulEquiv eN hLm
   rcases hform with hsymm | ⟨halt, -⟩
   · have hR := transpose_inv_of_transpose_eq A hsymm
     let Φ : CatalogueBGraphForm.isometryGroup n K A⁻¹ ≃*
@@ -457,7 +458,7 @@ theorem lFiveSevenPSLGraphInput_of_orth (hO : SevenOrthComponentInput)
       (isometryGroupEquiv A⁻¹).symm.trans
         (MulEquiv.subgroupCongr (orthogonalGroup_matrixQuadraticForm hodd A⁻¹ hR).symm)
     have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-    have hN'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := lieModel_quotient_center_congr
       (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
     obtain ⟨hf1, hn34⟩ := hO K (Fin n → K) f hf hK (matrixQuadraticForm A⁻¹)
       (polarBilin_matrixQuadraticForm_nondegenerate hodd A⁻¹ hR)
@@ -478,7 +479,7 @@ theorem lFiveSevenPSLGraphInput_of_orth (hO : SevenOrthComponentInput)
     rw [Module.finrank_fin_fun] at hdm
     let Φ := (isometryGroupEquiv A⁻¹).symm.trans eS
     have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-    have hN'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := lieModel_quotient_center_congr
       (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
     obtain ⟨hadmS, hmodS⟩ :=
       RankOne.FiveList.lieModel_of_isComponent_statedSp hp (by norm_num) hf hK

@@ -74,9 +74,9 @@ theorem K0Setting.eq_of_three_dvd (h45 : Sec4.Item4_5) (h : K0Setting G A B X M 
   have hB₂ : B ≤ Sec4.thetaQuotCentralizer K₂ := h.le_thetaQuotCentralizer h45 hK₂
   have hc12 : ∀ x ∈ imM M K₁, ∀ y ∈ imM M K₂, x * y = y * x := imM_commute_of_ne hK₁ hK₂ hne
   have hcB₁ : ∀ x ∈ imM M B, ∀ y ∈ imM M K₁, x * y = y * x :=
-    imM_commute_of_le_thetaQuotCentralizer hK₁ hBM hB₁
+    quot_commute_imM_of_le hK₁ hBM hB₁
   have hcB₂ : ∀ x ∈ imM M B, ∀ y ∈ imM M K₂, x * y = y * x :=
-    imM_commute_of_le_thetaQuotCentralizer hK₂ hBM hB₂
+    quot_commute_imM_of_le hK₂ hBM hB₂
   obtain ⟨e₁, he₁, he₁3, g₁, hg₁, hg₁e⟩ := exists_three_noncentral hK₁ h₁
   obtain ⟨e₂, he₂, he₂3, g₂, hg₂, hg₂e⟩ := exists_three_noncentral hK₂ h₂
   have he₁B : e₁ ∉ imM M B := fun hmem => hg₁e (hcB₁ e₁ hmem g₁ hg₁).symm

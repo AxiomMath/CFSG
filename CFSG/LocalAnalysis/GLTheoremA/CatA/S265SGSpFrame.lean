@@ -12,15 +12,10 @@ open CFSG.StandardType.WitSpNs (planeMat planeMat_apply planeMat_injective plane
   planeMat_one exists_symplecticPlaneFrame)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 
-private theorem frameM_pow_three {F : Type} [Field F]
-    {M : Matrix (Fin 2) (Fin 2) F} (hM : M * M + M + 1 = 0) : M ^ 3 = 1 := by
-  have : M ^ 3 - 1 = (M - 1) * (M * M + M + 1) := by noncomm_ring
-  rwa [hM, mul_zero, sub_eq_zero] at this
-
 private theorem frameM_natCast_eq_of_pow_eq {F : Type} [Field F] [CharP F 2]
     {M : Matrix (Fin 2) (Fin 2) F} (hM : M * M + M + 1 = 0) {a b : ℕ} (h : M ^ a = M ^ b) :
     (a : ZMod 3) = b := by
-  have hM3 := frameM_pow_three hM
+  have hM3 := pow_three_eq_one_of_sq_add_self_add_one hM
   let u : (Matrix (Fin 2) (Fin 2) F)ˣ :=
     ⟨M, M ^ 2, by rw [← pow_succ', hM3], by rw [← pow_succ, hM3]⟩
   have hu1 : u ≠ 1 := fun h1 => by
@@ -40,7 +35,7 @@ private theorem exists_planeChar {F : Type} [Field F] [CharP F 2] {ℓ : ℕ}
     ∃ k : Fin ℓ → ↥E →* Multiplicative (ZMod 3), ∀ g : ↥E,
       mat ℓ F (A₀⁻¹ * g * A₀) = planeMat fun j => M ^ (Multiplicative.toAdd (k j g)).val := by
   choose e he using he
-  have hM3 := frameM_pow_three hM
+  have hM3 := pow_three_eq_one_of_sq_add_self_add_one hM
   have hmod : ∀ a : ℕ, M ^ a = M ^ (a % 3) := fun a => by
     conv_lhs => rw [← Nat.div_add_mod a 3, pow_add, pow_mul, hM3, one_pow, one_mul]
   refine ⟨fun j => {
@@ -118,14 +113,14 @@ private theorem exists_frame_split {F : Type} [Field F] [Finite F] [CharP F 2] {
         fun _ h => h.2
     refine ⟨e, ?_⟩
     have hu' : ((g : StatedSp ℓ F) : GL (Fin ℓ ⊕ Fin ℓ) F) * P =
-        P * TauCeti.diagGL (CFSG.StandardType.TableBSymp.pairedUnits fun i => u i g') := hu g'
+        P * Matrix.GeneralLinearGroup.diagonal (CFSG.StandardType.TableBSymp.pairedUnits fun i => u i g') := hu g'
     have hPg : P⁻¹ * ((g : StatedSp ℓ F) : GL (Fin ℓ ⊕ Fin ℓ) F) * P =
-        TauCeti.diagGL (CFSG.StandardType.TableBSymp.pairedUnits fun i => u i g') := by
+        Matrix.GeneralLinearGroup.diagonal (CFSG.StandardType.TableBSymp.pairedUnits fun i => u i g') := by
       rw [mul_assoc, hu', inv_mul_cancel_left]
     have hmat : mat ℓ F ((⟨P, hP⟩ : StatedSp ℓ F)⁻¹ * g * ⟨P, hP⟩) =
         ((P⁻¹ * ((g : StatedSp ℓ F) : GL (Fin ℓ ⊕ Fin ℓ) F) * P : GL (Fin ℓ ⊕ Fin ℓ) F) :
           Matrix (Fin ℓ ⊕ Fin ℓ) (Fin ℓ ⊕ Fin ℓ) F) := rfl
-    rw [hmat, hPg, TauCeti.diagGL_coe]
+    rw [hmat, hPg, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     rw [show (fun a => ((CFSG.StandardType.TableBSymp.pairedUnits (fun i => u i g') a : Fˣ) : F))
         = Sum.elim (fun i => (ζ : F) ^ e i) (fun i => (ζ : F)⁻¹ ^ e i) by
       funext a

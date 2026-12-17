@@ -16,7 +16,7 @@ section Cohom3
 theorem sl3F2_hom_eq_zero {M : Type*} [AddCommGroup M] {φ : SL3F2 → M}
     (h : ∀ g k, φ (g * k) = φ g + φ k) : ∀ g, φ g = 0 := by
   have hp : Group.IsPerfect SL3F2 :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2) (n := 3) (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) (n := 3) (le_refl 3)
   let ψ : SL3F2 →* Multiplicative M :=
     { toFun := fun g => Multiplicative.ofAdd (φ g)
       map_one' := by
@@ -38,9 +38,9 @@ theorem Z1A_three_cases
     {f : SL3F2 → Fin 3 → ZMod 2} (hf : f ∈ Z1A (muF2 3)) :
     f ∈ B1A (muF2 3) ∨ f - cocycle3 ∈ B1A (muF2 3) := by
   have hrel := rels_constraint (gens := gens3) (rels := rels3)
-    (by rw [gens3_coe]; exact rels3_spec) hf
+    (by rw [gens3_coe]; exact CertificateChecks.Batch17001.rels3_spec_19) hf
   rw [gens3_coe] at hrel
-  rcases sol3 _ _ hrel with ⟨v, hv₀, hv₁⟩ | ⟨v, hv₀, hv₁⟩
+  rcases CertificateChecks.Batch17001.sol3_17 _ _ hrel with ⟨v, hv₀, hv₁⟩ | ⟨v, hv₀, hv₁⟩
   · left
     exact ⟨v, (eq_of_agree closure_gens3 hf (B1A_le_Z1A _ ⟨v, rfl⟩) hv₀ hv₁).symm⟩
   · right
@@ -152,7 +152,7 @@ theorem exists_natQuot3 {H : Subgroup (MulAut V)} {U Z : Subgroup V} (h : Binary
     Nonempty (NatQuot3 H U Z) := by
   obtain ⟨π, hπ⟩ := BinaryNaturalSL.exists_zmod h
   obtain ⟨f, hfs, hfk, hfe⟩ := exists_natMap hπ
-  have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   exact ⟨{ ρ := π.comp (specialLinearGroupEquivStatedSL 3 (ZMod 2)).toMonoidHom
            surj := hπ.1.comp (specialLinearGroupEquivStatedSL 3 (ZMod 2)).surjective
            inj := hinj.comp (specialLinearGroupEquivStatedSL 3 (ZMod 2)).injective
@@ -245,7 +245,7 @@ theorem natural_h1_vanish {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.ca
         rw [map_mul]
         rfl }
   have : Fintype K := Fintype.ofFinite K
-  have hCharP : CharP K 2 := charP_two_of_card_pow hK
+  have hCharP : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hF : Fintype.card K = 2 ^ a := by rw [← Nat.card_eq_fintype_card]; exact hK
   let ρ : SL3 K →* ↥L := π.comp (specialLinearGroupEquivStatedSL 3 K).toMonoidHom
   have hρ : Function.Surjective ρ := hπ.1.comp (specialLinearGroupEquivStatedSL 3 K).surjective

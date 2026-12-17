@@ -45,7 +45,7 @@ theorem exists_R (c : AutCtx G M₁ M₂ z) :
       c.iso.imgG That ⊓ cenOf (c.iso.toG fhB) ≤ R := by
   have hT : IsSylowTwoOf (c.iso.imgG That) (M₁ ⊓ M₂) := isSylowTwoOf_imgG_That c.iso
   have hTp : IsPGroup 2 ↥(c.iso.imgG That ⊓ cenOf (c.iso.toG fhB)) := hT.2.1.to_le inf_le_left
-  exact A4.exists_isSylowTwoOf_ge (inf_le_right : c.iso.imgG That ⊓ cenOf (c.iso.toG fhB) ≤ _) hTp
+  exact Loc442Q.exists_sylowTwo_ge (inf_le_right : c.iso.imgG That ⊓ cenOf (c.iso.toG fhB) ≤ _) hTp
 
 theorem exists_rhoData (c : AutCtx G M₁ M₂ z) :
     ∃ d : RhoData G, Nat.card ↥d.H = 576 ∧ d.ι.range ⊔ d.H = ⊤ ∧ d.ι.range = M₁ ⊔ M₂ ∧

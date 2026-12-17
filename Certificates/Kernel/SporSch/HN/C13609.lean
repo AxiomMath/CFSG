@@ -49,6 +49,8 @@ theorem c3J_eq {j : ℕ} (_hj : j < 7) : HNPt2109.C3J j = c3J j := by
   · simp only [HNPt2109.G3J, g3J, HNPt2085.seedWordJ_eq,
       HNPt2085.wJ_sL _ HNPt2109.letters_ok.2.2.2.1]
 
+set_option shiftLeft.threshold 131072 in
+set_option maxRecDepth 100000 in
 theorem G3_eq {l : ℕ} (hl : l < 7) : G3 l = HNPt2109.C3W l := by
   interval_cases l <;> rfl
 

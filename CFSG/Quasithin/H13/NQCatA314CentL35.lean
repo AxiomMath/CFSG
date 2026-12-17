@@ -23,10 +23,10 @@ theorem isConj_tSL {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
     have := congrArg (fun x : SpecialLinearGroup (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K)) hg2
     simpa using this
   have haa : ∀ y, a (a y) = y := fun y => by
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hAA,
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hAA,
       Matrix.one_mulVec]
   have hdet : LinearMap.det a = 1 := by
-    rw [ha, LinearMap.det_toLin']
+    rw [ha, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact g.2
   have hne : ∃ y, a y ≠ y := by
     by_contra hcon
@@ -75,7 +75,7 @@ theorem isConj_tSL {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
         (e.symm : (Fin 3 → K) →ₗ[K] (Vp × Vm)) := by
     refine LinearMap.ext fun x => ?_
     obtain ⟨y, rfl⟩ := e.surjective x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, LinearMap.prodMap_apply, LinearMap.id_apply,
       LinearMap.neg_apply, LinearMap.id_apply, he, Submodule.coe_prodEquivOfIsCompl',
       Submodule.coe_prodEquivOfIsCompl', map_add, (hmemVp _).mp y.1.2, (hmemVm _).mp y.2.2]
@@ -139,7 +139,7 @@ theorem isConj_tSL {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
   have hd0 : u.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det u).mp huU).ne_zero
   have hav : ∀ k, A *ᵥ v k = (![-1, -1, 1] : Fin 3 → K) k • v k := by
     intro k
-    rw [← Matrix.toLin'_apply, ← ha]
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', ← ha]
     fin_cases k
     · simpa [hv] using (hmemVm _).mp (bm 0).2
     · simpa [hv] using (hmemVm _).mp (bm 1).2

@@ -65,7 +65,7 @@ theorem coe_bcAd_of_eq_rootDiagUnit {h : ↥(adjointGroup Tag.D4 L)} {a : Fin Ta
     (ha : (h : ModGL Tag.D4 L) = rootDiagUnit Tag.D4 a) :
     ((bcAd f h : ↥(adjointGroup Tag.D4 L')) : ModGL Tag.D4 L') =
       rootDiagUnit Tag.D4 (fun j => Units.map f.toMonoidHom (a j)) := by
-  rw [coe_bcAd, ha, baseChangeGL_rootDiagUnit]
+  rw [coe_bcAd, ha, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
 
 theorem bcAd_gammaP (B : SL2 L) (h : ↥(adjointGroup Tag.D4 L)) :
     bcAd f (gammaP L B h) = gammaP L' (Matrix.SpecialLinearGroup.map f B) (bcAd f h) := by

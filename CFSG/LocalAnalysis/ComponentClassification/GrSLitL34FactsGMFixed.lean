@@ -22,14 +22,14 @@ theorem index_ne_of_quasisimple (hCT : L34ProperFixedCenterTrivial)
     (hP : IsPComponent 2 (P.subgroupOf (fixedSubgroup σ))) (hPne : P ≠ ⊤)
     (htype : IsL34Type (P ⧸ Open.fusionZStar P)) : (pPrimeCore 2 ↥P).index ≠ 322560 := by
   intro hidx
-  have hperf : ⁅P, P⁆ = P := UnbalancedCorr.commutator_eq_of_isPComponent hPF hP
+  have hperf : ⁅P, P⁆ = P := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hPF hP
   have hrank : 2 ≤ pRank 2 ↥(Open.fusionZStar ↥P) := two_le_pRank_of_index hperf htype hidx
   have hZ1 := hCT Q hQ hZ hcat σ hσ P hPF hP hPne htype hrank
-  have : IsSimpleGroup Q := UnbalancedCorr.isSimpleGroup_of_isQuasisimple_of_center_eq_bot hQ hZ1
+  have : IsSimpleGroup Q := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hQ hZ1
   have eQ : Q ⧸ center Q ≃* Q :=
     (QuotientGroup.quotientMulEquivOfEq hZ1).trans QuotientGroup.quotientBot
   have hcatQ : Blueprint.Catalog Q := SectionRank.catalog_of_mulEquiv eQ.symm hcat
-  rcases hPFS Q inferInstance (UnbalancedCorr.exists_ne_of_isQuasisimple hQ) hcatQ σ hσ P hPF hP
+  rcases hPFS Q inferInstance (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hQ) hcatQ σ hσ P hPF hP
     hPne htype with hH | hle
   · obtain ⟨eH⟩ := hH
     have h : CatLeaf.ProperFixedComponent σ P := ⟨hσ, hPF, hP, hPne⟩
@@ -55,7 +55,7 @@ theorem false_of_proper_fixed_index (hCT : L34ProperFixedCenterTrivial)
   have haN : a ∈ normalizer (M : Set G) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMa]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMa]
   set c : MulAut M := M.normalizerMonoidHom ⟨a, haN⟩ with hcdef
   have hcapp : ∀ x : M, ((c x : M) : G) = a * x * a⁻¹ := fun x => rfl
   have hc2 : ∀ x, c (c x) = x := by
@@ -66,7 +66,7 @@ theorem false_of_proper_fixed_index (hCT : L34ProperFixedCenterTrivial)
       _ = x := by rw [haa]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({a} : Set G)).subgroupOf M := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx
@@ -111,14 +111,14 @@ theorem false_of_proper_fixed_index (hCT : L34ProperFixedCenterTrivial)
     exact fun h2 => hfk (h2.trans (Subgroup.card_dvd_of_injective g hg))
   obtain ⟨eTP⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective F hF hFk
   have htypeP : IsL34Type (P ⧸ Open.fusionZStar P) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTP htype
+    Blueprint.LieModel.of_mulEquiv eTP htype
   obtain ⟨eO⟩ := GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective F hF hFk
   have hidxP : (pPrimeCore 2 ↥P).index = 322560 := by
     rw [index_eq_card, ← Nat.card_congr eO.toEquiv, ← index_eq_card, hidx]
   obtain ⟨eS⟩ := nonempty_quotient_center_equiv_fusionZStar M
   have hcat : Blueprint.Catalog ((M ⧸ pPrimeCore 2 M) ⧸ center (M ⧸ pPrimeCore 2 M)) :=
     SectionRank.catalog_of_mulEquiv eS (catalog_fusionZStar_of_isPComponent hK hbtop hMb hMp)
-  exact index_ne_of_quasisimple hCT hPFS hMq (HeK.isPGroup_center_quotient M) hcat hσ hPF hP hPne
+  exact index_ne_of_quasisimple hCT hPFS hMq (FooteLit.isPGroup_center_quotient_pPrimeCore M) hcat hσ hPF hP hPne
     htypeP hidxP
 
 end CFSG.ComponentClassification.GrSLit.L34GM

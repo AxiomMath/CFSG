@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutCard
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4F2Abs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -13,14 +14,6 @@ open SymplecticHigher SymplecticFlag Subgroup
 section Inner
 
 variable {G : Type*} [Group G]
-
-theorem inn_normal : ((MulAut.conj : G →* MulAut G).range).Normal := by
-  refine ⟨fun x hx φ => ?_⟩
-  obtain ⟨g, rfl⟩ := hx
-  refine ⟨φ g, ?_⟩
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply,
-    MulAut.inv_apply]
 
 theorem conj_injective_of_center {g h : G} (hc : ∀ z : G, z ∈ center G → z = 1)
     (hgh : MulAut.conj g = MulAut.conj h) : g = h := by
@@ -66,10 +59,10 @@ theorem map_conj_fixOf (hc : ∀ z : G, z ∈ center G → z = 1) (α : MulAut G
 theorem relIndex_sup_zpowers {I : Subgroup G} [I.Normal] {a : G} (ha2 : a * a = 1)
     (haI : a ∉ I) : I.relIndex (I ⊔ zpowers a) = 2 := by
   rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
-  refine ⟨⟨a, mem_sup_right (mem_zpowers a)⟩, fun b => ?_⟩
+  refine ⟨⟨a, Subgroup.mem_sup_right (mem_zpowers a)⟩, fun b => ?_⟩
   rw [mem_subgroupOf, mem_subgroupOf]
   simp only [Subgroup.coe_mul]
-  rcases mem_or_mul_mem_of_mem_sup ha2 b.2 with hb | hb
+  rcases mem_sup_zpowers_or ha2 b.2 with hb | hb
   · refine Or.inr ⟨hb, fun h => haI ?_⟩
     have := mul_mem (inv_mem hb) h
     rwa [inv_mul_cancel_left] at this
@@ -116,7 +109,7 @@ theorem f2_main {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp : p.Pri
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.lieModel_psp_data hK₀
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
   have hqodd : Odd (p ^ f) := hK ▸ hodd
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hs : IsSimpleGroup (StatedProj (StatedSp 2 K)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 2 (by norm_num)
@@ -159,7 +152,7 @@ theorem f2_main {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp : p.Pri
     rw [← hfix, ← hcard]
     exact card_fixOf_dvd h2 (conjSp 2 K A) hθα
   set I := (MulAut.conj : K₀ →* MulAut K₀).range with hI
-  have : I.Normal := inn_normal
+  have : I.Normal := mulAut_conj_range_normal
   set N := I ⊔ zpowers α with hN
   set C := N ⊓ centralizer ({α} : Set (MulAut K₀)) with hC
   have hrel := relIndex_sup_zpowers hα2 hout

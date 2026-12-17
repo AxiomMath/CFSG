@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFixRMod1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.Quasithin.FixR
 open CFSG.Quasithin
 
 variable {W : Type} [CommGroup W]
-
-theorem inv_eq_self_of_sq (hW : ∀ w : W, w ^ 2 = 1) (w : W) : w⁻¹ = w :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hW w)
 
 @[expose] def phiHom (a : MulAut W) : W →* W where
   toFun w := w * a w
@@ -25,7 +23,7 @@ theorem mem_ker_phiHom (hW : ∀ w : W, w ^ 2 = 1) (a : MulAut W) {w : W} :
   rw [MonoidHom.mem_ker, phiHom_apply]
   constructor
   · intro h
-    rw [eq_inv_of_mul_eq_one_right h, inv_eq_self_of_sq hW]
+    rw [eq_inv_of_mul_eq_one_right h, inv_eq_self_of_exp hW]
   · intro h
     rw [h, ← sq]
     exact hW w
@@ -136,7 +134,7 @@ theorem hilbert_ninety (hW : ∀ w : W, w ^ 2 = 1) (a q : MulAut W) (hq5 : q ^ 5
       rw [← h]
       ac_rfl
     have hc' : q y * (q ^ 2) y * (q ^ 3) y * (q ^ 4) y = y := by
-      rw [eq_inv_of_mul_eq_one_right hc, inv_eq_self_of_sq hW]
+      rw [eq_inv_of_mul_eq_one_right hc, inv_eq_self_of_exp hW]
     rw [map_mul, k1, k2]
     calc q y * (q ^ 2) y * ((q ^ 4) y * (q ^ 3) y)
         = q y * (q ^ 2) y * (q ^ 3) y * (q ^ 4) y := by ac_rfl

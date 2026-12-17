@@ -10,15 +10,7 @@ noncomputable section
 
 open Matrix
 
-private theorem xvec_apply (i j : Fin 6) : xvec i j = if j = i then 1 else 0 := by
-  simp [xvec, Pi.single_apply]
-
-private theorem bil_coord (u v : V6) : bil u v =
-    2 * (u 0 * v 0 + u 1 * v 1 + u 2 * v 2 + u 3 * v 3 + u 4 * v 4) - 2 * (u 5 * v 5) := by
-  simp only [bil, qV, Pi.add_apply]
-  ring
-
-private theorem bil_sub_left (u v w : V6) : bil (u - v) w = bil u w - bil v w := by
+public theorem bil_sub_left (u v w : V6) : bil (u - v) w = bil u w - bil v w := by
   simp only [bil_coord, Pi.sub_apply]; ring
 
 private theorem bil_neg_right (u v : V6) : bil u (-v) = -bil u v := by
@@ -37,30 +29,14 @@ private theorem bil_xvec_eq_zero_iff (u : V6) (j : Fin 6) : bil u (xvec j) = 0 �
   revert u j
   decide +kernel
 
-private theorem qV_mulVec_of_mem {g : GL6} (hg : g ∈ OVq) (v : V6) :
-    qV ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) = qV v :=
-  qV_smul_of_mem_isometryCore hg v
-
-private theorem bil_mulVec_of_mem {g : GL6} (hg : g ∈ OVq) (u v : V6) :
-    bil ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ u) ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) =
-      bil u v := by
-  unfold bil
-  rw [← Matrix.mulVec_add, qV_mulVec_of_mem hg, qV_mulVec_of_mem hg, qV_mulVec_of_mem hg]
-
-private theorem mulVec_mulVec_of_sq {g : GL6} (hgg : g * g = 1) (v : V6) :
+public theorem mulVec_mulVec_of_sq {g : GL6} (hgg : g * g = 1) (v : V6) :
     (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) = v := by
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, hgg, Units.val_one, Matrix.one_mulVec]
 
-private theorem eq_of_mulVec_xvec {A B : Matrix (Fin 6) (Fin 6) (ZMod 3)}
-    (h : ∀ i, A *ᵥ xvec i = B *ᵥ xvec i) : A = B := by
-  ext i j
-  have := congrFun (h j) i
-  simpa [xvec, Matrix.mulVec_single_one] using this
-
 private theorem eq_of_smul_xvec {g h : GL6} (H : ∀ i, g • xvec i = h • xvec i) : g = h :=
-  Units.ext (eq_of_mulVec_xvec H)
+  Units.ext (mono_mat_ext H)
 
-private theorem mem_commSp_iff (g : GL6) (w : V6) :
+public theorem mem_commSp_iff (g : GL6) (w : V6) :
     w ∈ commSp g ↔ ∃ v : V6, (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v - v = w := by
   simp only [commSp, LinearMap.mem_range, Matrix.mulVecLin_apply, Matrix.sub_mulVec,
     Matrix.one_mulVec]
@@ -99,16 +75,8 @@ private theorem mem_spn_xvec_iff (J : Finset (Fin 6)) (w : V6) :
 private theorem eJd_of_mem {J : Finset (Fin 6)} {i : Fin 6} (h : i ∈ J) : eJd J i = -1 := by
   unfold eJd; rw [ite_eq_left h]
 
-private theorem eJd_of_not_mem {J : Finset (Fin 6)} {i : Fin 6} (h : i ∉ J) : eJd J i = 1 := by
-  unfold eJd; rw [ite_eq_right h]
-
 private theorem eJd_sq (J : Finset (Fin 6)) (i : Fin 6) : eJd J i * eJd J i = 1 := by
   unfold eJd; split_ifs <;> decide
-
-private theorem eJ_mulVec (J : Finset (Fin 6)) (v : V6) :
-    ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v = fun i => eJd J i * v i := by
-  funext i
-  exact Matrix.mulVec_diagonal _ _ i
 
 private theorem eJ_mulVec_xvec_of_mem {J : Finset (Fin 6)} {i : Fin 6} (hi : i ∈ J) :
     ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ xvec i = -xvec i := by
@@ -151,9 +119,6 @@ theorem eJ_mem_OVq (J : Finset (Fin 6)) : eJ J ∈ OVq := by
   have h : ∀ i, (eJd J i * v i) ^ 2 = v i ^ 2 := fun i => by
     rw [mul_pow, sq (eJd J i), eJd_sq, one_mul]
   simp only [qV, h]
-
-theorem eJ_mul_self (J : Finset (Fin 6)) : eJ J * eJ J = 1 :=
-  Units.ext (eJ_mat_sq J)
 
 theorem commSp_eJ (J : Finset (Fin 6)) : commSp (eJ J) = spn {w | ∃ j ∈ J, w = xvec j} := by
   ext w
@@ -241,7 +206,7 @@ theorem eq_eJ_of_commSp (J : Finset (Fin 6)) :
     have hdj : ∀ j ∈ J, ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ xvec i - xvec i) j = 0 := by
       intro j hj
       have hij : i ≠ j := fun h => hi (h ▸ hj)
-      have e1 := bil_mulVec_of_mem hg (xvec i) (xvec j)
+      have e1 := bil_mulVec_of_mem_OVq hg (xvec i) (xvec j)
       rw [hxj j hj, bil_neg_right, bil_xvec_xvec_of_ne i j hij] at e1
       have h1 : bil ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ xvec i) (xvec j) = 0 :=
         neg_eq_zero.mp e1
@@ -263,8 +228,6 @@ private theorem fMat_mulVec (v : V6) :
     fMat *ᵥ v = ![v 1, v 0, v 2, v 3, v 4, -v 5] := by
   ext i
   fin_cases i <;> simp [fMat, Matrix.mulVec, dotProduct, Fin.sum_univ_six]
-
-theorem fDot_mul_self : fDot * fDot = 1 := Units.ext fMat_sq
 
 theorem fDot_smul_x3 : fDot • x3 = x3 := by decide
 
@@ -356,37 +319,6 @@ private theorem mem_V4minus_iff (w : V6) : w ∈ V4minus ↔ w 1 = w 0 ∧ w 5 =
       (Submodule.smul_mem _ _ (Submodule.subset_span (by simp))))
       (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
 
-private theorem mem_V4plus_iff (w : V6) : w ∈ V4plus ↔ w 4 = 0 ∧ w 5 = 0 := by
-  constructor
-  · intro hw
-    unfold V4plus spn at hw
-    induction hw using Submodule.span_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl | rfl | rfl
-      · decide
-      · decide
-      · decide
-      · decide
-    | zero => decide
-    | add x y _ _ hx hy =>
-      refine ⟨?_, ?_⟩
-      · rw [Pi.add_apply, hx.1, hy.1]; exact add_zero _
-      · rw [Pi.add_apply, hx.2, hy.2]; exact add_zero _
-    | smul c x _ hx =>
-      refine ⟨?_, ?_⟩
-      · rw [Pi.smul_apply, hx.1]; exact mul_zero _
-      · rw [Pi.smul_apply, hx.2]; exact mul_zero _
-  · rintro ⟨h4, h5⟩
-    have key : ∀ w : V6, w 4 = 0 → w 5 = 0 →
-        w = w 0 • x1 + w 1 • x2 + w 2 • x3 + w 3 • x4 := by decide +kernel
-    rw [key w h4 h5]
-    unfold V4plus spn
-    exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp))))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp))))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-
 private theorem bvec_mem (j : Fin 4) : bvec j ∈ V4minus :=
   (mem_V4minus_iff _).2 ((by decide : ∀ j : Fin 4, bvec j 1 = bvec j 0 ∧ bvec j 5 = 0) j)
 
@@ -418,7 +350,7 @@ theorem fixSp_fDot : fixSp fDot = V4minus := by
   rw [fMat_mulVec']
   exact (by decide +kernel : ∀ v : V6, fv v = v ↔ (v 1 = v 0 ∧ v 5 = 0)) v
 
-private theorem linearIndependent_of_dual {n : ℕ} (v : Fin n → V6) (p : Fin n → Fin 6)
+public theorem linearIndependent_of_dual {n : ℕ} (v : Fin n → V6) (p : Fin n → Fin 6)
     (h : ∀ i j, v j (p i) = if i = j then 1 else 0) : LinearIndependent (ZMod 3) v := by
   refine LinearIndependent.of_comp (LinearMap.pi fun i => LinearMap.proj (R := ZMod 3)
     (φ := fun _ : Fin 6 => ZMod 3) (p i)) ?_
@@ -430,7 +362,7 @@ private theorem linearIndependent_of_dual {n : ℕ} (v : Fin n → V6) (p : Fin 
   rw [this]
   exact (Pi.basisFun (ZMod 3) (Fin n)).linearIndependent
 
-private theorem range_vec2 (a b : V6) : Set.range ![a, b] = {a, b} := by
+public theorem range_vec2 (a b : V6) : Set.range ![a, b] = {a, b} := by
   ext w
   simp [eq_comm]
   tauto
@@ -652,10 +584,10 @@ theorem preserves_V4minus (g : GL6) (hg : g ∈ OVq) (hg6 : g • x6 = x6)
   have hg6' : (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ x6 = x6 := hg6
   have hg12' : (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ (x1 - x2) = x1 - x2 := hg12
   refine ⟨?_, ?_⟩
-  · have := bil_mulVec_of_mem hg w x6
+  · have := bil_mulVec_of_mem_OVq hg w x6
     rw [hg6'] at this
     exact this.trans h6
-  · have := bil_mulVec_of_mem hg w (x1 - x2)
+  · have := bil_mulVec_of_mem_OVq hg w (x1 - x2)
     rw [hg12'] at this
     exact this.trans h12
 

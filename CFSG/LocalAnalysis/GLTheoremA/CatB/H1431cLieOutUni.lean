@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOutCharTwo
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutUni
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -59,7 +61,7 @@ theorem typeLayer_fieldAut_psu (hD : LieSOutType T tm tf tN) (h : UnitaryFieldDa
     have hcard72 := card_primeFormP_three_two h₀ hq2
     have : Group.IsSolvable (primeFormP h₀ ((1 : GL (Fin 3) (fixSubfield σ)) :
         Matrix (Fin 3) (Fin 3) (fixSubfield σ))) :=
-      CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg.isSolvable_of_card_dvd_seventy_two
+      AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo
         (by rw [hcard72])
     have : Group.IsSolvable ↥j.range :=
       Group.isSolvable_of_isSolvable_injective (f := eJ.symm.toMonoidHom) eJ.symm.injective

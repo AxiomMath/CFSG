@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigInputs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphScaled
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -20,14 +21,9 @@ private theorem ggQ2s08b1a_A_two_iff (n : ℕ) (i j : Fin n) :
   simp only [CoxeterMatrix.A, Matrix.of_apply, ggQ2s08b1a_AdjA]
   split_ifs <;> omega
 
-private theorem ggQ2s08b1a_B_eq_A (n : ℕ) (i j : Fin n) :
-    CoxeterMatrix.B n i j = 2 ↔ CoxeterMatrix.A n i j = 2 := by
-  simp only [CoxeterMatrix.A, CoxeterMatrix.B, Matrix.of_apply]
-  split_ifs <;> omega
-
 private theorem ggQ2s08b1a_B_two_iff (n : ℕ) (i j : Fin n) :
     CoxeterMatrix.B n i j = 2 ↔ ¬ ggQ2s08b1a_AdjA n i j :=
-  (ggQ2s08b1a_B_eq_A n i j).trans (ggQ2s08b1a_A_two_iff n i j)
+  (B_eq_two_iff_A_eq_two n i j).trans (ggQ2s08b1a_A_two_iff n i j)
 
 private theorem ggQ2s08b1a_A_le_four (n : ℕ) (i j : Fin n) :
     CoxeterMatrix.A n i j ≤ 4 := by
@@ -281,15 +277,17 @@ private theorem ggQ2s08b1a_D_card_le {n : ℕ} (hn : 6 ≤ n) {C : Matrix (Fin n
   intro π hπ
   have hone := ggAtMostOneMultipleEdge_D n
   rcases hC.eq_or_eq_transpose (ggIntCartan_D n) hone with hD | hD
-  · have hscaled : ∀ i j, (1 : ZMod 3) * (CartanMatrix.D n i j : ZMod 3) =
-        1 * (CartanMatrix.D n (π i) (π j) : ZMod 3) := by
+  · have hscaled : ∀ i j,
+        (1 : ZMod 3) * ((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ZMod 3) =
+          1 * ((CartanMatrix.D n).submatrix Fin.rev Fin.rev (π i) (π j) : ZMod 3) := by
       intro i j
       have h := hπ i j
       rw [hD] at h
       simpa using h.symm
     exact (ggQ2g_scaledD n hn π (fun _ => 1) (fun _ => by decide) hscaled).2
-  · have hscaled : ∀ i j, (1 : ZMod 3) * (CartanMatrix.D n i j : ZMod 3) =
-        1 * (CartanMatrix.D n (π i) (π j) : ZMod 3) := by
+  · have hscaled : ∀ i j,
+        (1 : ZMod 3) * ((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ZMod 3) =
+          1 * ((CartanMatrix.D n).submatrix Fin.rev Fin.rev (π i) (π j) : ZMod 3) := by
       intro i j
       have h := hπ j i
       rw [hD] at h

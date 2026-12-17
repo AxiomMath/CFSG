@@ -422,3 +422,50 @@ end HasStrothType
 end Group
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77
+
+public theorem k_one_eq_n_lift (τ : StrothTypeIndex) : τ.k 1 = τ.n := by
+  have h := congrFun τ.k_eq 1
+  simpa using h
+
+end CFSG.CGT.Stroth77
+
+namespace CFSG.CGT.Stroth77
+
+public theorem k_zero_eq_m_lift (τ : StrothTypeIndex) : τ.k 0 = τ.m := by
+  have h := congrFun τ.k_eq 0
+  simpa using h
+
+end CFSG.CGT.Stroth77
+
+namespace CFSG.CGT.Stroth77
+variable (s : ℕ)
+
+public theorem rho_gens_t101 (x y z : ℤ) :
+    (StrothTypeIndex.t101 s).action.φρ
+        (x • gen (StrothTypeIndex.t101 s).k 0 + y • gen _ 1 + z • gen _ 2) =
+      (x - 2 * z) • gen (StrothTypeIndex.t101 s).k 0 + (-z) • gen _ 1 + (y - z) • gen _ 2 := by
+  have h0 : (StrothTypeIndex.t101 s).action.φρ (gen _ 0) =
+      (1 : ℤ) • gen (StrothTypeIndex.t101 s).k 0 := Type101.rho_c s
+  have h1 : (StrothTypeIndex.t101 s).action.φρ (gen _ 1) =
+      (1 : ℤ) • gen (StrothTypeIndex.t101 s).k 2 := Type101.rho_a s
+  have h2 : (StrothTypeIndex.t101 s).action.φρ (gen _ 2) =
+      (-2 : ℤ) • gen (StrothTypeIndex.t101 s).k 0 + (-1 : ℤ) • gen _ 1 + (-1 : ℤ) • gen _ 2 :=
+    Type101.rho_b s
+  rw [map_add, map_add, map_zsmul, map_zsmul, map_zsmul, h0, h1, h2]
+  module
+
+end CFSG.CGT.Stroth77
+
+namespace CFSG.CGT.Stroth77.StrothWeakTypeData
+variable {m : ℕ}
+
+public theorem t100_φu_c : (StrothTypeIndex.t100 m).action.φu Torus.c = Torus.c := by
+  have h := Type100.u_c m
+  rw [one_smul] at h
+  exact h
+
+end CFSG.CGT.Stroth77.StrothWeakTypeData

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2M23Match
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23Beta4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23MX
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23Zeta
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

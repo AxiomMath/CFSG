@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ExtraspecialTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,15 +36,6 @@ private lemma r891_Opp_mono {p : ℕ} {X Y : Subgroup Y} (h : X ≤ Y) : Opp p X
   rintro x ⟨hxX, k, hk⟩
   exact Subgroup.subset_closure ⟨h hxX, k, hk⟩
 
-private lemma r891_R_normal_in_F {F R : Subgroup Y} (hRF : R ≤ F)
-    (hc : ∀ a ∈ F, ∀ b ∈ F, a * b * a⁻¹ * b⁻¹ ∈ R) :
-    ∀ f ∈ F, ∀ r ∈ R, f * r * f⁻¹ ∈ R := by
-  intro f hf r hr
-  have hc' := hc f hf r (hRF hr)
-  have : f * r * f⁻¹ = (f * r * f⁻¹ * r⁻¹) * r := by group
-  rw [this]
-  exact R.mul_mem hc' hr
-
 private lemma r891_odd_mem_R_of_pow_mem_R [Finite Y] {R : Subgroup Y}
     {o : Y} (hodd : Odd (orderOf o))
     (hpow : ∃ k : ℕ, o ^ (2 ^ k) ∈ R) : o ∈ R := by
@@ -65,13 +57,6 @@ private lemma r891_odd_mem_R_of_pow_mem_R [Finite Y] {R : Subgroup Y}
     rw [h_eq]
     exact R.pow_mem hk s
 
-private lemma r891_subgroupOf_normal {F R : Subgroup Y}
-    (hR_norm : ∀ f ∈ F, ∀ r ∈ R, f * r * f⁻¹ ∈ R) :
-    (R.subgroupOf F).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf]
-  exact hR_norm (g : Y) g.2 (n : Y) hn
-
 private def r891OddCore_T {F R : Subgroup Y} (hRF : R ≤ F)
     (hc : ∀ a ∈ F, ∀ b ∈ F, a * b * a⁻¹ * b⁻¹ ∈ R) : Subgroup Y :=
   { carrier := {o : Y | o ∈ F ∧ ∃ k : ℕ, o ^ (2 ^ k) ∈ R}
@@ -81,7 +66,7 @@ private def r891OddCore_T {F R : Subgroup Y} (hRF : R ≤ F)
       obtain ⟨hbF, l, hl⟩ := hb
       refine ⟨F.mul_mem haF hbF, k + l, ?_⟩
       have hR_normal : (R.subgroupOf F).Normal :=
-        r891_subgroupOf_normal (r891_R_normal_in_F hRF hc)
+        normal_subgroupOf_of_conj (r891_R_normal_in_F hRF hc)
       let π : ↥F →* ↥F ⧸ R.subgroupOf F := QuotientGroup.mk' (R.subgroupOf F)
       have hπa : π ⟨a, haF⟩ ^ (2 ^ k) = 1 := by
         rw [← map_pow]
@@ -416,16 +401,6 @@ theorem nonempty_derInf8_mulEquiv {Y₀ : Type} [Group Y₀] {F : Subgroup Y} {P
   have P_iso : ↥D_P ≃* ↥(DerInf8 P) :=
     Subgroup.equivMapOfInjective D_P P.subtype P.subtype_injective
   exact ⟨F_iso.symm.trans (e_iso.trans P_iso)⟩
-
-theorem commutator_derInf8_self [Finite Y] (F : Subgroup Y) :
-    ⁅DerInf8 F, DerInf8 F⁆ = DerInf8 F := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥F n) : Subgroup ↥F) :=
-    CFSG.perfect_residual_characterization.2.2.1
-  have := hperf
-  have h : Group.IsPerfect ↥(DerInf8 F) := by
-    unfold DerInf8
-    exact Group.IsPerfect.map F.subtype
-  exact Subgroup.isPerfect_iff.mp h
 
 theorem R891SU32.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : R891SU32 A) :
     R891SU32 B := by

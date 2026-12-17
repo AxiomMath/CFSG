@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Sp6Spin.CaseAB
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_odd_orderOf_fixedPointFree :
     change (diagHom 3 K t) ^ Nat.card Kˣ = 1
     rw [← map_pow, htN, map_one]
   have hdvd : orderOf g ∣ Nat.card Kˣ := orderOf_dvd_of_pow_eq_one hgN
-  refine ⟨g, Odd.of_dvd_nat odd_natCard_units hdvd, ?_⟩
+  refine ⟨g, Odd.of_dvd_nat CGT.PushingUpLit.A78Sp4.odd_card_units hdvd, ?_⟩
   intro v hv
   have hfixed := wtProj_eq_zero_of_fixed S (t := t) (t₀ := t₀) rfl ht₀ord hx hpat hv
   calc v = ∑ a, wtProj (diagHom 3 K) S.ρ a v := (sum_wtProj (diagHom 3 K) S.ρ v).symm

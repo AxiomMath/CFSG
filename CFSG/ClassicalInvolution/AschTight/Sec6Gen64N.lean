@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64M
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -52,7 +54,7 @@ theorem centralizes_of_mem_X {n : G} (hnX : n ∈ 𝕏(K, J))
   have hUVN : UV ≤ Subgroup.normalizer ((oddCoreOf X : Subgroup G) : Set G) := fun w hw =>
     mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hUVX hw))
   have hn : n ∈ oddCoreOf X ⊔ UV := hXe ▸ hnX
-  obtain ⟨o, ho, w₀, hw₀, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hUVN hn
+  obtain ⟨o, ho, w₀, hw₀, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hUVN hn
   have hoN : o ∈ Subgroup.normalizer (UV : Set G) := by
     have := (Subgroup.normalizer _).mul_mem hnN
       ((Subgroup.normalizer _).inv_mem (Subgroup.le_normalizer hw₀))

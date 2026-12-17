@@ -10,6 +10,8 @@ public import CFSG.LieType.Chevalley.C2E6BruhatBuilding
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -68,7 +70,7 @@ theorem le_fixSub_of_noNormalPPrime [Finite K] {p : ℕ} (hp : p.Prime)
     change MulAut.conj (g x * x⁻¹) ∈ O
     have h1 : MulAut.conj (g x * x⁻¹) =
         g * (MulAut.conj x * g⁻¹ * (MulAut.conj x)⁻¹) := by
-      rw [map_mul, map_inv, ← mul_conj_mul_inv]
+      rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
       group
     rw [h1]
     exact O.mul_mem hg (gLAPPrimeCoreOf_conj_mem' _ (hLC x hx) _ (O.inv_mem hg))
@@ -86,3 +88,51 @@ theorem mem_centralizerOf {e : MulAut K} {x : K} :
 end Criterion
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.AQ2
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+public theorem noNormalPPrime_map_iff {G G' : Type*} [Group G] [Group G'] (f : G →* G')
+    (hf : Function.Injective f) (L : Subgroup G) {p : ℕ} :
+    NoNormalPPrime p (L.map f) ↔ NoNormalPPrime p L := by
+  constructor
+  · intro h N hNL hNn hcop
+    have hmap : N.map f = ⊥ := by
+      refine h (N.map f) (Subgroup.map_mono hNL) ?_ ?_
+      · rintro _ ⟨y, hy, rfl⟩ _ ⟨x, hx, rfl⟩
+        exact ⟨y * x * y⁻¹, hNn y hy x hx, by simp⟩
+      · rwa [Subgroup.card_map_of_injective hf]
+    exact (Subgroup.map_eq_bot_iff_of_injective N hf).1 hmap
+  · intro h M hML hMn hcop
+    set N : Subgroup G := M.comap f ⊓ L
+    have hNM : N.map f = M := by
+      ext y
+      constructor
+      · rintro ⟨x, hx, rfl⟩
+        exact hx.1
+      · intro hy
+        obtain ⟨x, hxL, rfl⟩ := hML hy
+        exact ⟨x, ⟨hy, hxL⟩, rfl⟩
+    have hNbot : N = ⊥ := by
+      refine h N inf_le_right ?_ ?_
+      · intro y hy x hx
+        refine ⟨?_, L.mul_mem (L.mul_mem hy hx.2) (L.inv_mem hy)⟩
+        have : f y * f x * (f y)⁻¹ ∈ M := hMn (f y) (Subgroup.mem_map_of_mem f hy) (f x) hx.1
+        simpa using this
+      · rwa [← Subgroup.card_map_of_injective hf, hNM]
+    rw [← hNM, hNbot, Subgroup.map_bot]
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.AQ2
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.AQ2
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+public theorem core_eq_bot_of_noNormalPPrime {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
+    {L : Subgroup K} (h : NoNormalPPrime p L) : CFSG.Open.GLAPPrimeCoreOf p L = ⊥ :=
+  h _ (CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_le_self' L)
+    (fun g hg x hx => CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_conj_mem' g hg x hx)
+    (CFSG.HardMathSupport.Timmesfeld.Balance.coprime_card_gLAPPrimeCoreOf' hp L)
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.AQ2

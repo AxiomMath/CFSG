@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGL45TALinRecipe
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldUnitary
 public import CFSG.RankThree.PartOne.Q1327C.BU5Diag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,9 +21,6 @@ private theorem pow_pow_eq_self_of_pow_eq {Q : ℕ} {y : K} (hy : y ^ Q = y) (k 
   | zero => rw [pow_zero, pow_one]
   | succ k ih => rw [pow_succ, pow_mul, ih, hy]
 
-private theorem two_pow_sq_sub_one (n : ℕ) : (2 ^ n) ^ 2 - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by
-  rw [← Nat.sq_sub_sq, one_pow]
-
 private theorem pow_two_pow_add_one_of_pElt [Finite K] (h : UnitaryFieldData 2 n K) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1) {u : Kˣ} (hu : GGL45IsPElt p u) :
     u ^ (2 ^ n + 1) = 1 := by
@@ -30,7 +28,7 @@ private theorem pow_two_pow_add_one_of_pElt [Finite K] (h : UnitaryFieldData 2 n
   have h1 : orderOf u ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk
   have h2 : orderOf u ∣ (2 ^ n + 1) * (2 ^ n - 1) := by
     have := orderOf_dvd_natCard u
-    rwa [Nat.card_units, h.card, mul_comm 2 n, pow_mul, two_pow_sq_sub_one] at this
+    rwa [Nat.card_units, h.card, mul_comm 2 n, pow_mul, two_pow_sq_sub_one_eq] at this
   have hndvd : ¬ p ∣ 2 ^ n - 1 := by
     intro hd
     have h3 : p ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub hpq hd
@@ -173,7 +171,7 @@ theorem exists_unitary_frame [Finite K] (h : UnitaryFieldData 2 n K) {p : ℕ} (
     | inv x hx ih => rw [inv_pow, ih, inv_one]
   have : Finite k₀ := h₀.finite
   obtain ⟨ζ₀, hζ₀⟩ := TypeA.exists_isPrimitiveRoot (K := k₀) hp (by
-    rw [hk₀card, mul_comm, pow_mul, two_pow_sq_sub_one]
+    rw [hk₀card, mul_comm, pow_mul, two_pow_sq_sub_one_eq]
     exact Dvd.dvd.mul_right hmq _)
   obtain ⟨P₀, hP₀⟩ := RankThree.PartOne.Q1327C.exists_unitary_conj_diag_m h₀ hζ₀ hmq G hGcomm
     hGpow
@@ -267,7 +265,7 @@ theorem false_of_card_E_le [Finite K] (h : UnitaryFieldData 2 n K) {p : ℕ} (hp
   have h3e : 3 * e ≤ p * e := Nat.mul_le_mul_right e hp3
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 4 := ⟨d - 4, by omega⟩
   have hpK : p ∣ Nat.card Kˣ := by
-    rw [Nat.card_units, h.card, mul_comm 2 n, pow_mul, two_pow_sq_sub_one]
+    rw [Nat.card_units, h.card, mul_comm 2 n, pow_mul, two_pow_sq_sub_one_eq]
     exact Dvd.dvd.mul_right hpq' _
   obtain ⟨ζ, hζo⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p hpK
   have hζ : IsPrimitiveRoot ζ p := IsPrimitiveRoot.iff_orderOf.mpr hζo
@@ -528,7 +526,7 @@ theorem false_of_card_E_le [Finite K] (h : UnitaryFieldData 2 n K) {p : ℕ} (hp
         ClassicalGroups.Unitary.isPerfect_statedSU (p := 2) (f := n) h.card_eq_sq (by omega)
           (fun hq => absurd (congrArg Prod.fst hq) (by simp))
       have hkerC : π.ker ≤ Subgroup.center (LargeEvenSUGroup (Fin (m + 4)) K (2 ^ n)) :=
-        fun g hg => FQ.scalars_subgroupOf_le_center _ (hker g hg)
+        fun g hg => Open.StatedAPI.statedScalars_subgroupOf_le_center _ (hker g hg)
       have hconj := RankThree.PartOne.S15K.eq_of_perfect_of_map_eq π hkerC hperf
         (MulAut.conj y).toMonoidHom (MonoidHom.id _) (fun u => by
           rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.id_apply, map_mul, map_mul,
@@ -543,7 +541,7 @@ theorem false_of_card_E_le [Finite K] (h : UnitaryFieldData 2 n K) {p : ℕ} (hp
       obtain ⟨c, hc⟩ := TableBUE.mem_scalars_of_commute h hp hpq' hycomm
       have hcd : c ^ (m + 4) = 1 := by
         have hdet := ((hSU _).mp y.2).1
-        rw [← hc, InndiagSU.det_coe_scalar] at hdet
+        rw [← hc, det_coe_scalar] at hdet
         exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
       have hce : (c ^ e) ^ p = 1 := by rw [← pow_mul, mul_comm, ← hde, hcd]
       obtain ⟨j, -, hj⟩ := hζ.eq_pow_of_mem_rootsOfUnity ((mem_rootsOfUnity p (c ^ e)).mpr hce)

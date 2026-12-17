@@ -37,21 +37,11 @@ theorem f4a_omega : f4a F4.ω = 0 := by decide +kernel
 
 theorem f4b_omega : f4b F4.ω = 1 := by decide +kernel
 
-theorem omega_ne_zero : F4.ω ≠ 0 := fun h => by
-  have := congrArg f4b h
-  rw [f4b_omega, f4b_zero] at this
-  exact absurd this (by decide)
-
-theorem omega_ne_one : F4.ω ≠ 1 := fun h => by
-  have := congrArg f4b h
-  rw [f4b_omega, f4b_one] at this
-  exact absurd this (by decide)
-
 theorem omega_pow_eq_one {n : ℕ} (h : F4.ω ^ n = 1) : 3 ∣ n := by
   have h3 : F4.ω ^ 3 = 1 := by
-    have := FiniteField.pow_card_sub_one_eq_one F4.ω omega_ne_zero
+    have := FiniteField.pow_card_sub_one_eq_one F4.ω LinearGroups.F4_ω_ne_zero
     rwa [F4.card] at this
-  have : orderOf F4.ω = 3 := orderOf_eq_prime h3 omega_ne_one
+  have : orderOf F4.ω = 3 := orderOf_eq_prime h3 LocalAnalysis.GLTheoremA.KU6Cent.F4_omega_ne_one
   rw [← this]
   exact orderOf_dvd_of_pow_eq_one h
 

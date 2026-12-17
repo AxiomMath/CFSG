@@ -36,6 +36,7 @@ public import CFSG.RankThree.PartOne.KF4.B2Frame
 public import CFSG.RankThree.PartOne.KF4.EvenDescent
 public import CFSG.RankThree.PartOne.KLR.StarRad
 public import CFSG.RankThree.PartOne.TCX.LayerEngineG
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -53,7 +54,7 @@ theorem localTwoBalanceSporadicGtFive_of_open_rows
     (hFi7 : SporadicTwoPairHolds .Fi24Prime 7)
     (hB7 : OPrimeCoreLeTwoAt 7 (NativeSporadic.Carrier .B))
     (hM13 : SporadicTwoPairHolds .M 13) : LocalTwoBalanceSporadicGtFive := by
-  have hB : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hB : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo := Proving.sporadicOuterLeTwo_holds
   have hBM : SporadicBMData := sporadicBMData_holds
   refine localTwoBalanceSporadicGtFive_of_rest hB hOut (sporadicTwoPair_of_sq_dvd hBM)

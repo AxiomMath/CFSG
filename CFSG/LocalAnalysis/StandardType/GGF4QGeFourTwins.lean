@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGF4QGeFourSystems
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -139,9 +142,6 @@ inductive GGF4QGeFourRow
       GGCoxeterPres p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) CoxeterMatrix.F₄ e →
     ∀ f, 2 ≤ f → p ∣ 2 ^ f - 1 → GGF4QGeFourRowHyp row f L K → ggG0 p B x L D J = L ⊔ K
 
-private theorem ggIsWeylMatrix_F₄ : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
-
 private theorem f4_label_far : ∀ i j : Fin 4, i.val + 1 < j.val → CoxeterMatrix.F₄ i j = 2 := by
   intro i j h
   fin_cases i <;> fin_cases j <;> first | decide | (exfalso; revert h; decide)
@@ -155,15 +155,6 @@ private theorem f4_label_rev : ∀ i j : Fin 4, CoxeterMatrix.F₄ (Fin.rev i) (
     CoxeterMatrix.F₄ i j := by
   intro i j
   fin_cases i <;> fin_cases j <;> decide
-
-private theorem ggPres_conj_inv {G : Type} [Group G] {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)}
-    {ι : Type} {M : CoxeterMatrix ι} (e : M.Group ≃* ↥A) (w t : M.Group) :
-    (↑(e w⁻¹) : MulAut ↥Bs) * ↑(e (w * t * w⁻¹)) * (↑(e w⁻¹))⁻¹ = (↑(e t) : MulAut ↥Bs) := by
-  rw [← Subgroup.coe_inv, ← Subgroup.coe_mul, ← Subgroup.coe_mul]
-  congr 1
-  rw [← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  group
 
 private theorem exists_conj_ggRankOnePerf {G : Type} [Group G] [Finite G] {Bs H : Subgroup G}
     {A : Subgroup (MulAut ↥Bs)} (hA : A ≤ ggAutomizer H Bs) {ι : Type} {M : CoxeterMatrix ι}
@@ -363,7 +354,7 @@ private theorem ggF4QGeFour_isTE6Chain_of
   obtain ⟨hc1, hc2⟩ := unitaryB2BlockStandardPair_card hW
   have hc1' : Nat.card ↥(S (σ 1)) =
       Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) := by
-    rw [hc1, ggSL2_card, ggSL2_card,
+    rw [hc1, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two,
       CFSG.ClassicalInvolution.WeakCT.card_fixedField_frobQ 2 f hf1,
       GaloisField.card 2 f (by omega)]
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -396,7 +387,7 @@ theorem ggF4QGeFourSysF4Input_of_twins
     intro i
     obtain ⟨F, _, _, hc, hF⟩ :=
       (ggF4QGeFour_node hL1 hRk1 hOrb hcfg hRC e hpres hf hp hrow i).2.1
-    rw [hc, ggSL2_card, ggSL2_card, hF rfl, GaloisField.card 2 f (by omega)]
+    rw [hc, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hF rfl, GaloisField.card 2 f (by omega)]
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   rcases hbond with hb | hb
   · obtain ⟨h1, h2, h3⟩ := ggF4QGeFour_sysF4_of f S id (fun _ _ => rfl) hcomm hlin hcard hb

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.ThreeLocalB
+import Certificates.Kernel.Sporadic.OddCore.Suz2295
+import Certificates.Kernel.Sporadic.OddCore.Suz2308
 
 public noncomputable section
 
@@ -9,12 +11,6 @@ namespace CFSG.Sporadic.SuzOddCore
 open CFSG.Certificates CFSG.Certificates.RawSchreierDatum CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
   CFSG.Certificates.Native
-
-theorem fullExtArrList_size : ∀ k, (fullExtArrList k).size = 8 + k
-  | 0 => by simp [fullExtArrList, localStrongIdx]
-  | k + 1 => by
-    simp only [fullExtArrList, Array.size_push, fullExtArrList_size k]
-    omega
 
 theorem fullExtList_length : ∀ k, (fullExtList k).length = 8 + k
   | 0 => by simp [fullExtList, localStrongIdx]
@@ -28,7 +24,7 @@ theorem fullExtArrList_prefix {j : ℕ} : ∀ k d, j < 8 + k →
   | k, d + 1, hj => by
     rw [← fullExtArrList_prefix k d hj, show k + (d + 1) = (k + d) + 1 by omega]
     simp only [fullExtArrList]
-    have hlt : j < (fullExtArrList (k + d)).size := by rw [fullExtArrList_size]; omega
+    have hlt : j < (fullExtArrList (k + d)).size := by rw [CertificateChecks.KernelSpor.OddCore.S2308.fe_size]; omega
     rw [getElem!_pos _ j (by rw [Array.size_push]; omega), Array.getElem_push_lt hlt,
       ← getElem!_pos _ j hlt]
 
@@ -54,24 +50,15 @@ theorem fullExt_get {k j : ℕ} (hk : k ≤ 6) (hj : j < 8 + k) :
 
 theorem localDerivs_letters {k : ℕ} (hk : k < 6) :
     lettersOK (8 + k) (localDerivs.getD (8 + k) []) = true := by
-  have h := graphArrays_check.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelSpor.OddCore.facts2295.2.2.2.2.2.2.1
   simp only [derivsOK] at h
-  have hs : 8 + k < localDerivs.size := by rw [graphArrays_check.2.2.2.2.2.2.2.1]; omega
+  have hs : 8 + k < localDerivs.size := by rw [CertificateChecks.KernelSpor.OddCore.facts2295.2.2.2.2.2.2.2.1]; omega
   have := allLt_spec h hs
   simp only [show ¬ 8 + k < 8 by omega, decide_false, Bool.false_or] at this
   rwa [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hs, Option.getD_some,
     ← getElem!_pos localDerivs _ hs]
 
 theorem localStrongIdx_eq : localStrongIdx = certStabIdx := rfl
-
-theorem fullExtArrList_push (k : ℕ) :
-    (fullExtArrList (k + 1))[8 + k]! =
-      wordA 22880 (fullExtArrList k) ((fullExtArrList k).map (invCand 22880))
-        (localDerivs.getD (8 + k) []) := by
-  have hsz := fullExtArrList_size k
-  simp only [fullExtArrList]
-  rw [getElem!_pos _ (8 + k) (by rw [Array.size_push, hsz]; omega), Array.getElem_push]
-  simp [hsz]
 
 theorem fullExtList_push (k : ℕ) :
     (fullExtList (k + 1)).getD (8 + k) 1 =
@@ -103,9 +90,9 @@ theorem rep_fullExtArrList :
       exact ih j hjk
     · have hjeq : j = 8 + k := by omega
       subst hjeq
-      rw [fullExtArrList_push, fullExtList_push]
+      rw [CertificateChecks.KernelSpor.OddCore.S2308.fe_top, fullExtList_push]
       refine rep_wordA (fun h hh => ih h hh) (fun h hh => ?_) _ (localDerivs_letters (by omega))
-      have hlt : h < (fullExtArrList k).size := by rw [fullExtArrList_size]; omega
+      have hlt : h < (fullExtArrList k).size := by rw [CertificateChecks.KernelSpor.OddCore.S2308.fe_size]; omega
       rw [getElem!_pos _ h (by simpa using hlt), Array.getElem_map, ← getElem!_pos _ h hlt]
       have hinv := (localChecks_facts.2.2.2.1 h (by omega)).1
       rw [← fullExtArrs_get (by omega : k ≤ 6) (by omega : h < 8 + k)] at hinv
@@ -145,9 +132,6 @@ theorem suzRho_fullExt
   rw [(localChecks_facts.2.2.2.1 j hj).2] at h2
   exact Rep.unique (n := 280) h2 (localChain_arrays.strong ⟨j, hj'⟩)
 
-theorem tFullOf_size : (tFullOf fullExtArrs).size = 5 := by
-  rw [tFullOf, Array.size_ofFn]
-
 theorem tFullOf_get {i : ℕ} (hi : i < 5) :
     (tFullOf fullExtArrs)[i]! =
       wordA 22880 fullExtArrs (fullExtArrs.map (invCand 22880)) (sylowQuotWords.getD i []) := by
@@ -158,7 +142,7 @@ theorem sylowQuotWords_letters
   rw [List.getD_eq_getElem?_getD]
   cases hh : sylowQuotWords[i]? with
   | none => rfl
-  | some w => exact graphArrays_check.2.2.2.2.2.2.2.2.2.1 w (List.mem_of_getElem? hh)
+  | some w => exact CertificateChecks.KernelSpor.OddCore.facts2295.2.2.2.2.2.2.2.2.2.1 w (List.mem_of_getElem? hh)
 
 theorem rep_suzSylowT
     {i : ℕ} (hi : i < 5) :
@@ -275,15 +259,15 @@ theorem compact_enumerates :
     Enumerates (Subgroup.closure sylowTBar) (compactEnum (tFullOf fullExtArrs)).tabs.toList := by
   refine enumerates_closure ?_ ?_ sylowCenterChecks_facts.1
   · rintro _ ⟨i, hi, rfl⟩
-    refine ⟨i, by simpa [tCompOf, tFullOf_size] using hi, ?_⟩
-    rw [tCompOf, getElem!_pos _ i (by rw [Array.size_map, tFullOf_size]; exact hi),
-      Array.getElem_map, ← getElem!_pos _ i (by rw [tFullOf_size]; exact hi)]
+    refine ⟨i, by simpa [tCompOf, CertificateChecks.KernelSpor.OddCore.S2308.T_size] using hi, ?_⟩
+    rw [tCompOf, getElem!_pos _ i (by rw [Array.size_map, CertificateChecks.KernelSpor.OddCore.S2308.T_size]; exact hi),
+      Array.getElem_map, ← getElem!_pos _ i (by rw [CertificateChecks.KernelSpor.OddCore.S2308.T_size]; exact hi)]
     exact tabRep_suzRho _ (rep_suzSylowT hi)
   · intro i hi
-    have hi5 : i < 5 := by simpa [tCompOf, tFullOf_size] using hi
+    have hi5 : i < 5 := by simpa [tCompOf, CertificateChecks.KernelSpor.OddCore.S2308.T_size] using hi
     refine ⟨_, ⟨i, hi5, rfl⟩, ?_⟩
-    rw [tCompOf, getElem!_pos _ i (by rw [Array.size_map, tFullOf_size]; exact hi5),
-      Array.getElem_map, ← getElem!_pos _ i (by rw [tFullOf_size]; exact hi5)]
+    rw [tCompOf, getElem!_pos _ i (by rw [Array.size_map, CertificateChecks.KernelSpor.OddCore.S2308.T_size]; exact hi5),
+      Array.getElem_map, ← getElem!_pos _ i (by rw [CertificateChecks.KernelSpor.OddCore.S2308.T_size]; exact hi5)]
     exact tabRep_suzRho _ (rep_suzSylowT hi5)
 
 theorem card_compact :
@@ -318,7 +302,7 @@ theorem card_suzS3 :
 theorem suzP_card_factorization :
     (Nat.card suzP).factorization 3 = 7 := by
   rw [suzP_card, show (448345497600 : ℕ) = 3 ^ 7 * 205004800 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -337,14 +321,11 @@ theorem centerFullPerm_three :
   (eqA_iff (rep_centerFull (by norm_num)) (rep_suzSylowT (by norm_num))).1
     sylowCenterChecks_facts.2.2.2.2.2.2.2.2.2.1
 
-theorem rep_powArr' {n : ℕ} {t : Array ℕ} {T : Equiv.Perm (Fin n)} (ht : Rep n t T) (k : ℕ) :
-    Rep n (powArr n t k) (T ^ k) := rep_powArr ht k
-
 theorem centerFullPerm_eq
     {r : ℕ} (hr : r < 9) :
     centerFullPerm r = centerFullPerm 3 ^ (r / 3) * suzZ ^ (r % 3) :=
-  (eqA_iff (rep_centerFull hr) (rep_compA (rep_powArr' (rep_centerFull (by norm_num)) _)
-    (rep_powArr' rep_zArr _))).1 (sylowCenterChecks_facts.2.2.2.1 r hr).2
+  (eqA_iff (rep_centerFull hr) (rep_compA (CFSG.Sporadic.SuzOddCore.rep_powArr (rep_centerFull (by norm_num)) _)
+    (CFSG.Sporadic.SuzOddCore.rep_powArr rep_zArr _))).1 (sylowCenterChecks_facts.2.2.2.1 r hr).2
 
 theorem centerFullPerm_three_mem :
     centerFullPerm 3 ∈ suzS3 := by
@@ -403,7 +384,7 @@ theorem centerFullPerm_central
 
 theorem centerFullPerm_three_pow :
     centerFullPerm 3 ^ 3 = 1 :=
-  (eqA_iff (rep_powArr' (rep_centerFull (by norm_num)) 3) rep_idA).1
+  (eqA_iff (CFSG.Sporadic.SuzOddCore.rep_powArr (rep_centerFull (by norm_num)) 3) rep_idA).1
     sylowCenterChecks_facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 @[expose] def cH0 :
@@ -443,8 +424,8 @@ theorem mem_center_records
     rw [allLt_iff]
     intro a ha
     have hta : TabRep (tCompOf (tFullOf fullExtArrs))[a]! (suzRho (sylowTH0 a)) := by
-      rw [tCompOf, getElem!_pos _ a (by rw [Array.size_map, tFullOf_size]; exact ha),
-        Array.getElem_map, ← getElem!_pos _ a (by rw [tFullOf_size]; exact ha)]
+      rw [tCompOf, getElem!_pos _ a (by rw [Array.size_map, CertificateChecks.KernelSpor.OddCore.S2308.T_size]; exact ha),
+        Array.getElem_map, ← getElem!_pos _ a (by rw [CertificateChecks.KernelSpor.OddCore.S2308.T_size]; exact ha)]
       exact tabRep_suzRho _ (rep_suzSylowT ha)
     rw [(hta.comp hrep).beq_iff (hrep.comp hta), ← map_mul, ← map_mul]
     congr 1

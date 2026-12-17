@@ -191,16 +191,6 @@ section HPlane
 
 variable {P : Submodule K (Fin 2 ⊕ Fin 2 → K)}
 
-theorem act_mem_of_mem_HP {h : StatedSp 2 K} (hh : h ∈ HP P) {p : Fin 2 ⊕ Fin 2 → K} (hp : p ∈ P) :
-    act h p ∈ P := by
-  rw [← orth_orth P, mem_orth]
-  intro q hq
-  have h1 : spForm 2 K q (act h p) = spForm 2 K q p := by
-    calc spForm 2 K q (act h p) = spForm 2 K (act h q) (act h p) := by rw [mem_HP.mp hh q hq]
-      _ = spForm 2 K q p := spForm_act h q p
-  rw [h1]
-  exact spForm_isRefl _ _ ((mem_orth.mp hq) p hp)
-
 theorem act_mem_orth_of_fix {x : StatedSp 2 K} (hx : ∀ p ∈ P, act x p = p)
     {q : Fin 2 ⊕ Fin 2 → K} (hq : q ∈ orth P) : act x q ∈ orth P := by
   rw [mem_orth]
@@ -218,7 +208,7 @@ theorem commute_of_fix_HP (hPo : P ⊓ orth P = ⊥) {x h : StatedSp 2 K} (hx : 
   have hv : v ∈ P ⊔ orth P := by rw [sup_orth_eq_top hPo]; exact Submodule.mem_top
   obtain ⟨p, hp, q, hq, rfl⟩ := Submodule.mem_sup.mp hv
   have hxq : act x q ∈ orth P := act_mem_orth_of_fix hx hq
-  have hhp : act h p ∈ P := act_mem_of_mem_HP hh hp
+  have hhp : act h p ∈ P := HPSL2.act_mem_HP hh hp
   have e1 : act (h * x) (p + q) = act h p + act x q := by
     rw [act_mul, act_add, hx p hp, act_add, mem_HP.mp hh _ hxq]
   have e2 : act (x * h) (p + q) = act h p + act x q := by

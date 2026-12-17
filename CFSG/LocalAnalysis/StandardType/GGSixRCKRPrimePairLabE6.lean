@@ -7,7 +7,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
@@ -37,9 +36,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -57,6 +54,8 @@ public import Certificates.Certificate8
 public import Certificates.Certificate8117
 public import Certificates.Certificate9
 public import Certificates.Kernel.SporSch.Th.Plane2320
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -187,25 +186,16 @@ theorem rckLab_rootsOfFam_range {τ : Tag} {ι : Type} [Fintype ι] (β : ι →
     · exact Or.inl (h.trans key.symm)
     · exact Or.inr (by rw [h, key])
 
-theorem rckLab_iform_add_left {τ : Tag} (x x' y : Fin τ.rank → ℤ) :
-    iform (x + x') y = iform x y + iform x' y := by
-  simp only [iform, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-theorem rckLab_iform_add_right
-    {τ : Tag} (x y y' : Fin τ.rank → ℤ) :
-    iform x (y + y') = iform x y + iform x y' := by
-  rw [iform_comm x (y + y'), rckLab_iform_add_left, iform_comm y x, iform_comm y' x]
-
 theorem rckLab_iform_edge
     {τ : Tag} (hτ : SimplyLacedTag τ) {L : Type} [Field L] {ρ : SL(3, L) →* ModGL τ L}
     {σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ}
     (hF : CFSG.RankThree.PartOne.KF4.IsA2Frame ρ σ) : iform (σ 0 1) (σ 1 2) = -1 := by
   have h2 : ∀ i j : Fin 3, i ≠ j → iform (σ i j) (σ i j) = 2 := fun i j hij =>
-    iform_self_eq_two hτ (hF.isRoot i j hij)
+    HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ (hF.isRoot i j hij)
   have h02 := h2 0 2 (by decide)
   have e1 : iform (σ 0 1 + σ 1 2) (σ 0 1 + σ 1 2) = iform (σ 0 1) (σ 0 1) +
       iform (σ 0 1) (σ 1 2) + (iform (σ 1 2) (σ 0 1) + iform (σ 1 2) (σ 1 2)) := by
-    rw [rckLab_iform_add_left, rckLab_iform_add_right, rckLab_iform_add_right, add_assoc]
+    rw [CFSG.LieType.Steinberg.Adjoint.iform_add_left, CFSG.LieType.Steinberg.Adjoint.iform_add_right, CFSG.LieType.Steinberg.Adjoint.iform_add_right, add_assoc]
   rw [hF.add 0 1 2, h02, iform_comm (σ 1 2) (σ 0 1), h2 0 1 (by decide),
     h2 1 2 (by decide)] at e1
   omega

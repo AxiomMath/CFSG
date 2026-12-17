@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSL
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -345,7 +346,7 @@ theorem map_blockSL_le_range [∀ i, Finite (D i)] [∀ i, CharP (D i) 2]
     (blockSL D d b).map θ ≤
       (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin (m + 1)) F →* _).range := by
   have hperf : ⁅blockSL D d b, blockSL D d b⁆ = blockSL D d b :=
-    CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect (isPerfect_blockSL b hb.1 hb.2)
+    RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (isPerfect_blockSL b hb.1 hb.2)
   rw [← hperf, Subgroup.map_commutator]
   refine (Subgroup.commutator_mono le_top le_top).trans ?_
   rw [← _root_.commutator_def, SpecialLinearGroup.range_toGL_eq_ker_det]
@@ -385,18 +386,6 @@ theorem commutator_range_mulSingle_le (j : Fin r) :
   obtain ⟨s, rfl⟩ := hg'
   exact ⟨s, rfl⟩
 
-theorem eq_bot_of_commutator_eq {X : Type*} [Group X] [Group.IsSolvable X] {H : Subgroup X}
-    (hH : ⁅H, H⁆ = H) : H = ⊥ := by
-  obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := X)
-  have h : ∀ i, H ≤ Subgroup.derivedSeries X i := by
-    intro i
-    induction i with
-    | zero => exact le_top
-    | succ i ih =>
-      rw [Subgroup.derivedSeries_succ, ← hH]
-      exact Subgroup.commutator_mono ih ih
-  exact le_bot_iff.mp (hk ▸ h k)
-
 end Core
 
 theorem isComponentOf_map_of_le {L : Type*} [Group L] {G : Type*} [Group G] (ψ : L →* G)
@@ -407,7 +396,7 @@ theorem isComponentOf_map_of_le {L : Type*} [Group L] {G : Type*} [Group G] (ψ 
   have hKq : CFSG.Assembly.IsQuasisimple (S.map ψ) := by
     refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
       (CFSG.LocalCores.isQuasisimple_map hSq ψ fun hle => ?_)
-    obtain ⟨a, a', haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hSq
+    obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hSq
     exact haa (Subtype.ext (Subgroup.mem_center_iff.mp (hker (hle a.2)) a').symm)
   have hnormal : ((S.map ψ).subgroupOf (C₀.map ψ)).Normal := by
     constructor

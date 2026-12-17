@@ -59,7 +59,7 @@ theorem ggBstarBoundInnR_of_cyclic (hp : p.Prime) (hZ : Subgroup.center R = ⊥)
   exfalso
   have : Finite (MulAut R) :=
     Finite.of_injective (fun α : MulAut R => (α : R → R)) fun a b h => MulEquiv.ext (congrFun h)
-  have hinj := OrthRest.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   set Inn := (MulAut.conj : R →* MulAut R).range with hInn
   have h1 := card_le_mul_inf_of_cyclic (N := Inn) c hc hp hEh
   have h2 : Nat.card (Eh ⊓ Inn : Subgroup (MulAut R)) ≤ p ^ r := by

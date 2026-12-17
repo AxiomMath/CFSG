@@ -56,7 +56,7 @@ private theorem lieModel_psl_of_lieModel_pCore_quotient
   have h' : LieModel (K ⧸ Subgroup.center K) .PSL 3 3 1 :=
     h.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   exact (CFSG.GH74.Generic.BProg.B2.l3_three_cover_center
-    (CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F.isQuasisimple_of_open' hKq) h').2
+    (Quasithin.B1Red.isQuasisimple_of_open hKq) h').2
 
 
 private theorem lieModel_psu_three_of_lieModel_quotient_center
@@ -80,7 +80,7 @@ private theorem lieModel_psu_three_of_lieModel_quotient_center
   have hZK : Subgroup.center K = ⊥ := by
     rw [← CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel ψ hψs hψk,
       hZU, Subgroup.map_bot]
-  exact ⟨hZK, LieModel.of_quotient_center hZK h⟩
+  exact ⟨hZK, GH74.E2.lieModel_of_center_bot hZK h⟩
 
 private theorem lieModel_psu_of_lieModel_pCore_quotient
     {K : Type} [Group K] [Finite K] (hKq : CFSG.Open.IsQuasisimple K)
@@ -94,7 +94,7 @@ private theorem lieModel_psu_of_lieModel_pCore_quotient
       (CFSG.GroupTheory.isQuasisimple_quotient_pCoreOf_center hKq)
   have hZbar : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ :=
     (CFSG.Quasithin.H13.Lem1227Eq.card_center_of_lieModel_psu
-      (CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F.isQuasisimple_of_open' hqsbar) h).2
+      (Quasithin.B1Red.isQuasisimple_of_open hqsbar) h).2
   have hZ : Subgroup.center K = CFSG.pCore 2 K :=
     center_eq_pCore_of_center_quotient_eq_bot hKq hZbar
   have h' : LieModel (K ⧸ Subgroup.center K) .PSU 3 3 1 :=
@@ -118,9 +118,9 @@ private theorem gf3_permutability_odd_core (hFC : K_FunCommuteThree)
   have hXq : CFSG.Open.IsQuasisimple X :=
     CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_quotient_center hKq
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.KOB.center_quotient_eq_bot hKq
+    GLTheoremA.Y10F.center_centerQuot_eq_bot hKq
   have hKqC : CFSG.IsQuasisimple ↥K :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F.isQuasisimple_of_open' hKq
+    Quasithin.B1Red.isQuasisimple_of_open hKq
   have hL3X : ¬ IsL3EpsOdd17 X 3 := by
     rintro (hPSL | hPSU)
     · exact hL3.1 (CFSG.GH74.Generic.BProg.B2.l3_three_cover_center hKqC hPSL).2

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.L32NSet14
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -17,46 +19,10 @@ namespace L32NSet14
 
 variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} [IsMulCommutative ↥V]
 
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem pow_mul_inv_mem {X : Subgroup G} {y q : G} (hy : y ∈ X)
-    (hq : q ∈ Subgroup.normalizer (X : Set G)) (n : ℕ) : (y * q) ^ n * (q ^ n)⁻¹ ∈ X := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hqn : q ^ n ∈ Subgroup.normalizer (X : Set G) := (Subgroup.normalizer _).pow_mem hq n
-    have h1 : q ^ n * y * (q ^ n)⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hqn y).mp hy
-    have e : (y * q) ^ (n + 1) * (q ^ (n + 1))⁻¹ =
-        ((y * q) ^ n * (q ^ n)⁻¹) * (q ^ n * y * (q ^ n)⁻¹) := by
-      rw [pow_succ, pow_succ']
-      group
-    rw [e]
-    exact X.mul_mem ih h1
-
 namespace Setting
 
 variable (S : Setting G T L V V₂)
 include S
-
-theorem fix_V {z a b c : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) (ha : a ∈ V₂)
-    (ha1 : a ∉ fsuV1 T V) (hb : b ∈ V) (hbV : b ∉ V₂) (hcz : c * z * c⁻¹ = z)
-    (hca : c * a * c⁻¹ = a) (hcb : c * b * c⁻¹ = b) {v : G} (hv : v ∈ V) : c * v * c⁻¹ = v := by
-  have h1 : ∀ w ∈ fsuV1 T V, c * w * c⁻¹ = w := by
-    intro w hw
-    rcases S.eq_of_mem_V1 hz hz1 hw with rfl | rfl
-    · group
-    · exact hcz
-  have h2 : ∀ w ∈ V₂, c * w * c⁻¹ = w := by
-    intro w hw
-    rcases S.mem_V2 ha ha1 hw with h | h
-    · exact h1 w h
-    · rw [show w = a⁻¹ * (a * w) by group,
-        show c * (a⁻¹ * (a * w)) * c⁻¹ = (c * a * c⁻¹)⁻¹ * (c * (a * w) * c⁻¹) by group, hca,
-        h1 _ h]
-  rcases S.mem_V hb hbV hv with h | h
-  · exact h2 v h
-  · rw [show v = b⁻¹ * (b * v) by group,
-      show c * (b⁻¹ * (b * v)) * c⁻¹ = (c * b * c⁻¹)⁻¹ * (c * (b * v) * c⁻¹) by group, hcb,
-      h2 _ h]
 
 theorem isSimple_autOn : IsSimpleGroup ↥(autOn L V) := by
   have hLV := S.LV
@@ -79,7 +45,7 @@ theorem isSimple_autOn : IsSimpleGroup ↥(autOn L V) := by
       exact h1.2
   obtain ⟨e⟩ := S.h1281.quot
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    Vol2Native.A312L.Seven.slThree_isSimple
+    ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   exact ((QuotientGroup.quotientKerEquivOfSurjective _ hsurj).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hker).trans e)).isSimpleGroup
 
@@ -113,7 +79,7 @@ theorem eq_of_autOn_eq {X : Subgroup G} (hXL : X ≤ L)
     obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨_, hyq⟩
     have hk' : (y⁻¹ * l) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     refine ⟨k, ?_⟩
-    have := pow_mul_inv_mem hyX (hXn hyq) (2 ^ k)
+    have := mul_pow_mul_inv_mem hyX (hXn hyq) (2 ^ k)
     rwa [hk', inv_one, mul_one, mul_inv_cancel_left] at this
 
 theorem autOn_eq_of_normal {X : Subgroup G} (hXL : X ≤ L)
@@ -227,7 +193,7 @@ theorem dvd_84 {X : Subgroup G} {α ι₁ ι₂ ω : MulAut ↥V} (hα : α ∈ 
       interval_cases k
       · exact hι₂1 (by rw [← hkι, pow_zero])
       · exact hι (by rw [← hkι, pow_one])
-  have hcard4 := L32NSet14.card_sup_mul_card_inf hnorm
+  have hcard4 := L32A.TJ1.card_sup_mul_card_inf hnorm
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, ho₁, ho₂] at hcard4
   have h4 : 4 ∣ Nat.card ↥(autOn X V) := by
     have := Subgroup.card_dvd_of_le (sup_le ((Subgroup.zpowers_le).mpr hι₁)

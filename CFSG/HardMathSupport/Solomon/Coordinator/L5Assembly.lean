@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L5UniFix
 public import CFSG.HardMathSupport.Solomon.Coordinator.L5Count
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 

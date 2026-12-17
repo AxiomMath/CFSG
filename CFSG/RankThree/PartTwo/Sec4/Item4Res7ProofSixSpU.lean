@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofU4
 import CFSG.RankThree.PartOne.KF.SymCtxMatrix
 import CFSG.RankThree.PartOne.KF.SUSylow
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -50,8 +56,8 @@ theorem census424_of_sp4_even {n : ℕ} (hn1 : 1 ≤ n) (hev : Even n)
     mem_of_commute h hx3 hxD
   set F := GaloisField 2 n with hFdef
   have hF : Nat.card F = 2 ^ n := GaloisField.card 2 n (by omega)
-  have hdvd : 3 ∣ Nat.card F - 1 := by rw [hF]; exact Res417Six.three_dvd_two_pow_sub_one hev
-  have hζ := Res417Six.exists_primitiveRoot_three hdvd
+  have hdvd : 3 ∣ Nat.card F - 1 := by rw [hF]; exact three_dvd_two_pow_sub_one_of_even hev
+  have hζ := exists_primitiveRoot_three hdvd
   let e₀ : X ≃* spRev F := (eX.trans (Res417Six.projSpEquivSp F)).trans (spRevEquiv F)
   set T : Subgroup (spRev F) := (d8Tor 3 F 4).subgroupOf (spRev F) with hTdef
   have hTexp : ∀ t ∈ T, t ^ 3 = 1 := by
@@ -98,10 +104,10 @@ theorem census424_of_u4_even {n : ℕ} (hn1 : 1 ≤ n) (hev : Even n)
   have hmax : ∀ x : X, x ^ 3 = 1 → (∀ y ∈ D, x * y = y * x) → x ∈ D := fun x hx3 hxD =>
     mem_of_commute h hx3 hxD
   set F := GaloisField 2 (2 * n) with hFdef
-  have hF : Nat.card F = (2 ^ n) ^ 2 := Res417Six.card_galoisField_two_mul hn1
+  have hF : Nat.card F = (2 ^ n) ^ 2 := card_galoisField_two_mul' hn1
   set σ : F ≃+* F := unitaryInvolution F 2 n with hσdef
   have hσ : ∀ c : F, σ c = c ^ 2 ^ n := fun c => unitaryInvolution_apply F 2 n c
-  have hpq : 3 ∣ 2 ^ n - 1 := Res417Six.three_dvd_two_pow_sub_one hev
+  have hpq : 3 ∣ 2 ^ n - 1 := three_dvd_two_pow_sub_one_of_even hev
   let e₀ : X ≃* SU σ 4 := eX.trans (Res417Six.projSUEquivSU hn1)
   set T : Subgroup (SU σ 4) := (d8Tor 3 F 4).subgroupOf (SU σ 4) with hTdef
   have hTexp : ∀ t ∈ T, t ^ 3 = 1 := by
@@ -140,7 +146,7 @@ theorem census424_of_u4_even {n : ℕ} (hn1 : 1 ≤ n) (hev : Even n)
       rw [this]
       exact dvd_mul_right _ _
     exact hpq.trans h1
-  have hζ := Res417Six.exists_primitiveRoot_three hdvd
+  have hζ := exists_primitiveRoot_three hdvd
   have hσfix : ∀ u : rootsOfUnity 3 F, σ ((u : Fˣ) : F) = (u : Fˣ) := by
     intro u
     have h1 : (u : Fˣ) ^ 3 = 1 := (mem_rootsOfUnity 3 _).mp u.2
@@ -169,9 +175,9 @@ theorem census424_of_u4_odd {n : ℕ} (hn : Odd n) (eX : X ≃* projSU 4 2 n) : 
     mem_of_commute h hx3 hxD
   have hn1 : 1 ≤ n := hn.pos
   set F := GaloisField 2 (2 * n) with hFdef
-  have hF : Nat.card F = (2 ^ n) ^ 2 := Res417Six.card_galoisField_two_mul hn1
+  have hF : Nat.card F = (2 ^ n) ^ 2 := card_galoisField_two_mul' hn1
   have hU : UnitaryFieldData 2 n F := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   have hDexp : ∀ x ∈ D, x ^ 3 = 1 := hDe.2
   have hDcomm : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -206,7 +212,7 @@ theorem census424_of_u4_odd {n : ℕ} (hn : Odd n) (eX : X ≃* projSU 4 2 n) : 
       rw [this]
       exact dvd_mul_left _ _
     exact h3.trans h1
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   have hζ3 : ζ ^ 3 = 1 := hζ.pow_eq_one
   have hζ2 : ζ ^ 2 ≠ 1 := fun h => by
     have := hζ.dvd_of_pow_eq_one 2 h
@@ -215,7 +221,7 @@ theorem census424_of_u4_odd {n : ℕ} (hn : Odd n) (eX : X ≃* projSU 4 2 n) : 
     fun i j hij => torusSU_char_distinct hζ3 hζ2 hij
   obtain ⟨SM⟩ := SymCtx.ofMatrixGroup (unitarySU 2 n F 4) (torusSU_le_unitarySU hU h3)
     (fun σ => permGL_mem_unitarySU hU σ) hdist
-  have hcard := Res417Six.card_eq_of_map_eq _ hmap
+  have hcard := card_eq_of_map_eq _ hmap
   rw [SM.card_F (m := 3) rfl (by norm_num) ⟨ζ, hζ⟩, h.card_eq] at hcard
   norm_num at hcard
 

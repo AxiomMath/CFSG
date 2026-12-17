@@ -5,7 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivGold
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltHypII
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicActionHom
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,7 +68,7 @@ theorem card_inf_centralizer_le_of_mem_normalizer {x : G}
   obtain ⟨w, hw, hwxR⟩ := exists_mul_mem_normalizer_R h11 hE16 hF hL hodd hyA hyE hyU hy3 hxE
   have hwN : w ∈ normalizer (W : Set G) := le_normalizer hw
   have hx'N : w * x ∈ normalizer (W : Set G) := mul_mem hwN hxN
-  have hx'2 := exists_pow_mul_eq_one (isPGroup_two_of_isElemAbelian hW) hxN
+  have hx'2 := exists_pow_mul_eq_one (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hW) hxN
     ⟨1, by rwa [pow_one]⟩ hw
   have hx'W : w * x ∉ W := fun h => hxW (by
     have : x = w⁻¹ * (w * x) := by group
@@ -102,7 +107,7 @@ theorem false_of_nbar_normal (hn : (nbar (sec2W A E y) (sec2L A E)).Normal) : Fa
   set W := sec2W A E y with hWdef
   set M := nbar W (sec2L A E) with hMdef
   obtain ⟨-, hUW, hWP, -, -, hPW, -⟩ := sec2W_facts h11 hE16 hF hL hodd hyA hyE hyU hy3
-  have hW2 : IsPGroup 2 W := isPGroup_two_of_isElemAbelian hW
+  have hW2 : IsPGroup 2 W := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hW
   have hW256 := card_sec2W h11 hE16 hF hL hodd hyA hyE hyU hy3
   have hLN := sec2L_le_normalizer_sec2W h11 hE16 hF hL hodd hyA hyE hyU hy3 hW
   have hRP : R ≤ sec2P E := hF.R_le_E.trans (isElemQuot_sec2P h11 hE16 hF hL hodd).1
@@ -113,7 +118,7 @@ theorem false_of_nbar_normal (hn : (nbar (sec2W A E y) (sec2L A E)).Normal) : Fa
     Sec2.normalizer_le_normalizer_sec2P E (mem_normalizer_of_mem_normalizer_inf hF
       ((sec2L_le A E) (hFL hf)).1 ((sec2L_le A E) (hFL hf)).2)
   have hF2 : IsPGroup 2 (F ⊓ A : Subgroup G) :=
-    isPGroup_two_of_isElemAbelian (AS76b.IsElemAbelian.mono hF.elemF inf_le_left)
+    LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian (IsElemAbelian.mono hF.elemF inf_le_left)
   have hP'2 : IsPGroup 2 (sec2P E ⊔ F ⊓ A : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' (Sec2.isPGroup_sec2P E) hF2 hFP
   obtain ⟨T₁, hT₁, hP'T⟩ := AschbacherTheorem3.exists_isSylowOf_le hP'2
@@ -127,7 +132,7 @@ theorem false_of_nbar_normal (hn : (nbar (sec2W A E y) (sec2L A E)).Normal) : Fa
     (normalizer (W : Set G)))) with hCb
   have hCn : ∀ q, q ∈ normalizer (Cb : Set (↥(normalizer (W : Set G)) ⧸ W.subgroupOf
       (normalizer (W : Set G)))) := fun q =>
-    normalizer_le_normalizer_centralizer M (normalizer_eq_top_iff.mpr hn ▸ mem_top q)
+    normalizer_le_normalizer_CE M (normalizer_eq_top_iff.mpr hn ▸ mem_top q)
   have hRsyl := isSylowOf_nbar_R h11 hE16 hF hL hodd hyA hyE hyU hy3 hW
   have hR4 := card_nbar_R h11 hE16 hF hL hodd hyA hyE hyU hy3 hW
   set Tb := nbar W T₁ with hTb
@@ -153,7 +158,7 @@ theorem false_of_nbar_normal (hn : (nbar (sec2W A E y) (sec2L A E)).Normal) : Fa
     have hTM : Tb ≤ normalizer (M : Set (↥(normalizer (W : Set G)) ⧸
         W.subgroupOf (normalizer (W : Set G)))) := fun q _ =>
       normalizer_eq_top_iff.mpr hn ▸ mem_top q
-    have hcount := card_map_mul_card_inf_ker ψ T'
+    have hcount := l2cr_su5t_card_map_mul_card_inf_ker ψ T'
     have hker : T' ⊓ ψ.ker = (nbar W R).subgroupOf (normalizer (M : Set
         (↥(normalizer (W : Set G)) ⧸ W.subgroupOf (normalizer (W : Set G))))) := by
       ext q

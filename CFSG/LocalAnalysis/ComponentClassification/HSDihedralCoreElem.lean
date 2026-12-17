@@ -4,21 +4,16 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitElem
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HSDihedral
 
 open CFSG Subgroup
-open CFSG.ComponentClassification.HSFLit (ElemAbelianTwo eq_one_or_eq_of_mem_zpowers)
+open CFSG.ComponentClassification.HSFLit (ElemAbelianTwo)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem elem_sup_zpowers {V : Subgroup G} (hV : ElemAbelianTwo V) {g : G} (hg2 : g ^ 2 = 1)
-    (hgc : ∀ a ∈ V, g * a = a * g) : ElemAbelianTwo (V ⊔ zpowers g) := by
-  by_cases hgV : g ∈ V
-  · rwa [sup_eq_left.mpr (zpowers_le.mpr hgV)]
-  · exact (hV.sup_zpowers hg2 hgV hgc).1
 
 theorem elem_zpowers {a : G} (ha : a ^ 2 = 1) : ElemAbelianTwo (zpowers a) := by
   have := elem_sup_zpowers (ElemAbelianTwo.bot (G := G)) ha
@@ -36,7 +31,7 @@ theorem commute_of_mem_sup {g a b : G} (ha : g * a = a * g) (hb : g * b = b * g)
 theorem elem_E4 {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = b * a) :
     ElemAbelianTwo (zpowers a ⊔ zpowers b) :=
   elem_sup_zpowers (elem_zpowers ha) hb fun x hx => by
-    rcases eq_one_or_eq_of_mem_zpowers ha hx with rfl | rfl
+    rcases mem_zpowers_of_sq ha hx with rfl | rfl
     · rw [one_mul, mul_one]
     · exact hab.symm
 
@@ -49,18 +44,18 @@ theorem mem_E4_cases {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = 
     {x : G} (hx : x ∈ zpowers a ⊔ zpowers b) : x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
   by_cases hba : b ∈ zpowers a
   · rw [sup_eq_left.mpr (zpowers_le.mpr hba)] at hx
-    rcases eq_one_or_eq_of_mem_zpowers ha hx with rfl | rfl
+    rcases mem_zpowers_of_sq ha hx with rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
   · have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← pow_two, hb])
     rcases ((elem_zpowers ha).sup_zpowers hb hba fun y hy => by
-        rcases eq_one_or_eq_of_mem_zpowers ha hy with rfl | rfl
+        rcases mem_zpowers_of_sq ha hy with rfl | rfl
         · rw [one_mul, mul_one]
         · exact hab.symm).2.1 x hx with h | h
-    · rcases eq_one_or_eq_of_mem_zpowers ha h with rfl | rfl
+    · rcases mem_zpowers_of_sq ha h with rfl | rfl
       · exact Or.inl rfl
       · exact Or.inr (Or.inl rfl)
-    · rcases eq_one_or_eq_of_mem_zpowers ha h with h' | h'
+    · rcases mem_zpowers_of_sq ha h with h' | h'
       · right; right; left
         rw [← hbinv]
         exact eq_inv_of_mul_eq_one_left h'
@@ -76,9 +71,9 @@ theorem card_E8 {a b c : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c ^ 2 = 1)
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime ha ha1
   have hbn : b ∉ zpowers a := fun h =>
-    (eq_one_or_eq_of_mem_zpowers ha h).elim hb1 hba
+    (mem_zpowers_of_sq ha h).elim hb1 hba
   have h2 := ((elem_zpowers ha).sup_zpowers hb hbn fun y hy => by
-    rcases eq_one_or_eq_of_mem_zpowers ha hy with rfl | rfl
+    rcases mem_zpowers_of_sq ha hy with rfl | rfl
     · rw [one_mul, mul_one]
     · exact hab.symm).2.2
   have hcn : c ∉ zpowers a ⊔ zpowers b := fun h => by
@@ -97,24 +92,24 @@ theorem card_E4 {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = b * a
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime ha ha1
   have hbn : b ∉ zpowers a := fun h =>
-    (eq_one_or_eq_of_mem_zpowers ha h).elim hb1 hba
+    (mem_zpowers_of_sq ha h).elim hb1 hba
   have h2 := ((elem_zpowers ha).sup_zpowers hb hbn fun y hy => by
-    rcases eq_one_or_eq_of_mem_zpowers ha hy with rfl | rfl
+    rcases mem_zpowers_of_sq ha hy with rfl | rfl
     · rw [one_mul, mul_one]
     · exact hab.symm).2.2
   rw [h2, h1]
 
 omit [Finite G] in
 theorem mem_E8_left {a b c : G} : a ∈ zpowers a ⊔ zpowers b ⊔ zpowers c :=
-  mem_sup_left (mem_sup_left (mem_zpowers a))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a))
 
 omit [Finite G] in
 theorem mem_E8_mid {a b c : G} : b ∈ zpowers a ⊔ zpowers b ⊔ zpowers c :=
-  mem_sup_left (mem_sup_right (mem_zpowers b))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers b))
 
 omit [Finite G] in
 theorem mem_E8_right {a b c : G} : c ∈ zpowers a ⊔ zpowers b ⊔ zpowers c :=
-  mem_sup_right (mem_zpowers c)
+  Subgroup.mem_sup_right (mem_zpowers c)
 
 omit [Finite G] in
 theorem E8_le {a b c : G} {H : Subgroup G} (ha : a ∈ H) (hb : b ∈ H) (hc : c ∈ H) :

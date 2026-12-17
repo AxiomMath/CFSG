@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3OTCplx
 public import CFSG.ClassicalInvolution.Q3.Q3NMOrth
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerBlocks
 public import CFSG.ClassicalInvolution.Q3.Q3OTDict
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

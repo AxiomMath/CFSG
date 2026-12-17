@@ -76,7 +76,7 @@ private theorem gkb3_comp_transport {Q Q' : Type} [Group Q] [Finite Q] [Group Q'
     ∃ J' : Subgroup Q', GLAPComponent 3 (Subgroup.centralizer ({e s} : Set Q')) J' := by
   obtain ⟨J, hJ⟩ := h
   refine ⟨J.map e.toMonoidHom, ?_⟩
-  rw [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e s]
+  rw [← Walter.map_centralizer_singleton_mulEquiv e s]
   exact glaPComponent_map_equiv Nat.prime_three e hJ
 
 private theorem gkb3_comp_Shat

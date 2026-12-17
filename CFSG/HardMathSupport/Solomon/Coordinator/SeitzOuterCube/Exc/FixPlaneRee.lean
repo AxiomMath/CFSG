@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S11c.Sec66F4ReeK1
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.RankThree.PartOne.RF4.Descent
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -55,7 +56,7 @@ theorem reeF4_stdDescent_odd {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Fini
 theorem conj_injective_cat_reeF4 {b : ℕ} (hv : (LieTypeIndex.reeF4 b).Valid) :
     Function.Injective (MulAut.conj : Cat ⟨.reeF4 b, hv⟩ →* MulAut (Cat ⟨.reeF4 b, hv⟩)) := by
   obtain ⟨X, _, _, _, hm1, hX, hsimple, ⟨e⟩⟩ := exists_reeGamma_equiv_cat hv
-  exact conj_injective_of_mulEquiv e (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+  exact conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
     (large_Ree_fixed_group_center_trivial b X hX))
 
 theorem not_sq_dvd_ree_two {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) : ¬ p ^ 2 ∣ 35942400 := by

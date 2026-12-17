@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF418.Type418
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,11 +18,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.AGLEmbeddingD2.Wilson.Coordinator.KF418
 open CFSG.Open (IsElemAbelian)
 
-
-theorem card_center_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center Y) := by
-  rw [← map_center_eq e]
-  exact (Subgroup.card_map_of_injective e.injective).symm
 
 theorem odd_of_three_dvd_two_pow {n : ℕ} (h : 3 ∣ 2 ^ (3 * n) + 1) : Odd n := by
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
@@ -67,7 +65,7 @@ theorem Cfg.e27_of_isType418 (c : Cfg L K a b) {n : ℕ} (hn : 1 ≤ n)
       obtain ⟨F', hF'f, hF'fin, hF', ⟨ψ'⟩⟩ :=
         KFacts.isoSUThree_barCentralizer_of_inducesStdKind hodd hSU' c.ha3 hKa
       have h3n : 3 ∣ 2 ^ n + 1 := by
-        have := Sec4.HeringUnitary.two_pow_mod_three_of_odd hodd
+        have := two_pow_mod_three_odd hodd
         omega
       obtain ⟨Esu, hEsu, hEsu9⟩ := exists_elemAbelian_nine_statedSU hF' h3n
       replace hEsu : IsElemAbelian 3 Esu := hEsu
@@ -109,7 +107,7 @@ theorem kF418ModelOn_of_bound {P : ∀ (X : Type) [Group X], Prop}
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa
   exfalso
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   obtain ⟨N, hinn, h3, hN⟩ := hbound _ hl
   exact c.false_of_bound hn hKq htype hKa hinn (h3 _ c.alpha_pow_three) (h3 _ c.beta_pow_three) hN
 

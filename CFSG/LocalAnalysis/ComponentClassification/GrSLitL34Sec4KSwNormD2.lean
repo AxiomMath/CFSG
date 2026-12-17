@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End43H
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNConn
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
 
 public section
 
@@ -59,18 +63,18 @@ theorem false_of_diag
   set R : Subgroup G := T₂ ⊓ coreActionKernel K ⊓ coreActionKernel K' with hR
   have hT₂T : T₂ ≤ T := sup_le (inf_le_left.trans inf_le_left) (zpowers_le.mpr haT)
   have hRT₂ : R ≤ T₂ := inf_le_left.trans inf_le_left
-  have haT₂ : a ∈ T₂ := mem_sup_right (mem_zpowers a)
+  have haT₂ : a ∈ T₂ := Subgroup.mem_sup_right (mem_zpowers a)
   have hT₂n : T₂ ≤ normalizer (R : Set G) := by
     refine sup_le (fun g hg => ?_) (zpowers_le.mpr ?_)
-    · refine GrS4.mem_normalizer_of_map_le_self ?_
+    · refine mem_normalizer_of_map_le ?_
       rintro _ ⟨y, hy, rfl⟩
       obtain ⟨⟨hyT₂, hyK⟩, hyK'⟩ := And.intro (mem_inf.mp (mem_inf.mp hy).1) (mem_inf.mp hy).2
-      have hgT₂ : g ∈ T₂ := mem_sup_left hg
+      have hgT₂ : g ∈ T₂ := Subgroup.mem_sup_left hg
       obtain ⟨⟨-, hgK⟩, hgK'⟩ := And.intro (mem_inf.mp (mem_inf.mp hg).1) (mem_inf.mp hg).2
       exact mem_inf.mpr ⟨mem_inf.mpr ⟨mul_mem (mul_mem hgT₂ hyT₂) (inv_mem hgT₂),
         UnbalancedLayer.conj_mem_coreActionKernel hgK hyK⟩,
         UnbalancedLayer.conj_mem_coreActionKernel hgK' hyK'⟩
-    · refine GrS4.mem_normalizer_of_map_le_self ?_
+    · refine mem_normalizer_of_map_le ?_
       rintro _ ⟨y, hy, rfl⟩
       obtain ⟨⟨hyT₂, hyK⟩, hyK'⟩ := And.intro (mem_inf.mp (mem_inf.mp hy).1) (mem_inf.mp hy).2
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -82,7 +86,7 @@ theorem false_of_diag
   have hRbot : R = ⊥ := by
     by_contra hRne
     obtain ⟨s, hsR, hs2, hsc⟩ :=
-      GrS4.exists_center_involution_of_normal (hT2.to_le hT₂T) hRT₂ hT₂n hRne
+      exists_involution_center (hT2.to_le hT₂T) hRT₂ hT₂n hRne
     exact false_of_diag_kernel hMax hS hbase hgs hL34 hNJ hKM hKc hKa hJKK hs2 (hsc a haT₂)
       (mem_inf.mp (mem_inf.mp hsR).1).2 (mem_inf.mp hsR).2
   have hr2 : ∀ m ∈ M, conjugate K m = K ∨ conjugate K m = K' := by
@@ -100,7 +104,7 @@ theorem false_of_diag
       (GrS5.commutator_le_of_ne hKM hK₃M hKc hK₃c (Ne.symm hne1)).2 hyK₃
     have hyK' : y ∈ normalizer (K' : Set G) :=
       (GrS5.commutator_le_of_ne hK'M hK₃M hK'c hK₃c (Ne.symm hne2)).2 hyK₃
-    exact mem_inf.mpr ⟨mem_inf.mpr ⟨mem_sup_left (mem_inf.mpr ⟨mem_inf.mpr ⟨hyT, hyK⟩, hyK'⟩),
+    exact mem_inf.mpr ⟨mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨mem_inf.mpr ⟨hyT, hyK⟩, hyK'⟩),
       HeSN.le_coreActionKernel_of_ne hKM hK₃M hKc hK₃c (Ne.symm hne1) hyK₃⟩,
       HeSN.le_coreActionKernel_of_ne hK'M hK₃M hK'c hK₃c (Ne.symm hne2) hyK₃⟩
   have hTZ : T ⊓ zStarIn K = ⊥ := by
@@ -108,7 +112,7 @@ theorem false_of_diag
     intro y hy
     obtain ⟨hyT, hyZ⟩ := mem_inf.mp hy
     have hyK : y ∈ K := map_subtype_le _ hyZ
-    exact mem_inf.mpr ⟨mem_inf.mpr ⟨mem_sup_left (mem_inf.mpr ⟨mem_inf.mpr ⟨hyT,
+    exact mem_inf.mpr ⟨mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨mem_inf.mpr ⟨hyT,
       le_normalizer hyK⟩, hKK' hyK⟩), GrS5.zStarIn_le_coreActionKernel K hyZ⟩,
       HeSN.le_coreActionKernel_of_ne hK'M hKM hK'c hKc hne.symm hyK⟩
   have hH1 : ∀ e ∈ T, ∀ e' ∈ T, conjugate K e = K ∨ conjugate K e' = K ∨
@@ -161,6 +165,6 @@ theorem false_of_diag
     apply haM₀
     have h1 := hconj m hmM _ (mem_inf.mp hgU).2
     rwa [hm, show m * (m⁻¹ * a * m) * m⁻¹ = a by group] at h1
-  · exact hres (HeSN.mem_twoResidualOf_top' hnab a)
+  · exact hres (TBLit.L34FU.mem_twoResidualOf_top hnab a)
 
 end CFSG.ComponentClassification.GrSLit.KSw

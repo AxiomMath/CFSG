@@ -26,11 +26,6 @@ theorem ncard_fin (P : ℕ → Prop) [DecidablePred P] :
   · simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hn
     exact ⟨⟨n, hn.1⟩, hn.2, rfl⟩
 
-theorem dist0 (c : Fin 1755) : octGraph.dist (Sum.inl 0) (Sum.inl c) = layAt LAY0 c := by
-  have := (lay_at lay0).1.dist_eq (Sum.inl c)
-  rw [ofCode_zero] at this
-  exact this
-
 theorem distL {b LAY PAR : ℕ} (h : layK lpD PL b 1024 LAY PAR = true) (c : Fin 1755) :
     octGraph.dist (ofCode b) (Sum.inl c) = layAt LAY c :=
   (lay_at h).1.dist_eq (Sum.inl c)
@@ -62,31 +57,15 @@ theorem ncard_nb (x : Vtx) : (octGraph.neighborSet x).ncard = degK (vCode x) := 
   rw [vCode_ofCode (hlt i hi'), vCode_ofCode (hlt j hj')] at e'
   exact hnb.2 _ ha i hi' j hj' e'
 
-theorem deg : (∀ p : Fin 1755, (octGraph.neighborSet (Sum.inl p)).ncard = 5) ∧
-    ∀ v : Fin 2925, (octGraph.neighborSet (Sum.inr v)).ncard = 3 := by
-  refine ⟨fun p => ?_, fun v => ?_⟩
-  · rw [ncard_nb, degK_eq]
-    simp [vCode]
-  · rw [ncard_nb, degK_eq]
-    simp [vCode]
-
 theorem cnt_eq {d n : ℕ} (h : Nat.beq (layCnt LAY0 d) n = true) :
     {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = d}.ncard = n := by
   have e : {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = d} =
       {p : Fin 1755 | layAt LAY0 p.val = d} := by
     ext p
-    simp only [Set.mem_ofPred_eq, dist0]
+    simp only [Set.mem_ofPred_eq, KernelTitsN12.dist_inl]
   rw [e]
   refine (ncard_fin (fun x => layAt LAY0 x = d)).trans ?_
   rw [← layCnt_eq, Nat.eq_of_beq_eq_true h]
-
-theorem facts7340 : (∀ p : Fin 1755, (octGraph.neighborSet (Sum.inl p)).ncard = 5) ∧
-    (∀ v : Fin 2925, (octGraph.neighborSet (Sum.inr v)).ncard = 3) ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 2}.ncard = 10 ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 4}.ncard = 80 ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 6}.ncard = 640 ∧
-    {p : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl p) = 8}.ncard = 1024 :=
-  ⟨deg.1, deg.2, cnt_eq cnt2, cnt_eq cnt4, cnt_eq cnt6, cnt_eq cnt8⟩
 
 theorem dist_g (g : ↥TA) (u v : Vtx) : octGraph.dist (g • u) (g • v) = octGraph.dist u v :=
   GPath.dist_smul poly.connected g u v
@@ -157,7 +136,7 @@ theorem codesX : CodesOK wX := by
 theorem aX_ev {j : ℕ} (_hj : j < 6) {y : ℕ} (hy : y < 1755) : gp (FX j) y = ev (aX j).1 y := by
   obtain ⟨hl5, -, hc1, -, -, -⟩ := dWords
   unfold FX aX
-  rw [nIf_d, blt_d]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec]
   by_cases h5 : j < 5
   · simp only [h5, decide_true, ite_true]
     have hj' : j < fwPt.length := by rw [hl5]; exact h5
@@ -175,10 +154,10 @@ theorem aX_smul {j : ℕ} (hj : j < 6) {y : ℕ} (hy : y < 1755) :
 theorem aX_fix {j : ℕ} (hj : j < 6) : aX j • (Sum.inl 0 : Vtx) = Sum.inl 0 := by
   have h0 : gp (FX j) 0 = 0 := by
     unfold FX
-    rw [nIf_d, blt_d]
+    rw [CFSG.KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec]
     by_cases h5 : j < 5
     · simp only [h5, decide_true, ite_true]
-      have := (fixV_sound (allN_iff'.1 fix0 j h5)).1
+      have := (fixV_sound (Raw.Orb.allN_iff.1 fix0 j h5)).1
       rw [actV_pt (by norm_num)] at this
       exact this.2
     · simp only [h5, decide_false, Bool.false_eq_true, ite_false]
@@ -207,7 +186,7 @@ theorem lam_root {b PAR LAYJ : ℕ} (hl : layK lpD PL b 1024 LAYJ PAR = true) :
         0 < octGraph.dist (ofCode b) (Sum.inl c) ∧ octGraph.dist (ofCode b) (Sum.inl c) < 8} =
       {c : Fin 1755 | layAt LAY0 c.val = 8 ∧ 0 < layAt LAYJ c.val ∧ layAt LAYJ c.val < 8} := by
     ext c
-    simp only [Set.mem_ofPred_eq, dist0, distL hl]
+    simp only [Set.mem_ofPred_eq, KernelTitsN12.dist_inl, distL hl]
   rw [e, lamCnt_eq]
   exact ncard_fin (fun x => layAt LAY0 x = 8 ∧ 0 < layAt LAYJ x ∧ layAt LAYJ x < 8)
 
@@ -218,26 +197,10 @@ theorem lam_of {root cnt l ORD PR LB PS LAYJ PAR : ℕ}
     {c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
         0 < octGraph.dist (Sum.inl j) (Sum.inl c) ∧ octGraph.dist (Sum.inl j) (Sum.inl c) < 8}.ncard =
       lamCnt LAY0 LAYJ := by
-  rw [dist0] at hj
+  rw [KernelTitsN12.dist_inl] at hj
   obtain ⟨g, hg0, hgr⟩ := reach hr j hj
   rw [← hgr, ncard_lam_g hg0]
   exact lam_root hl
-
-theorem q12 (j : Fin 1755) (hj : octGraph.dist (Sum.inl 0) (Sum.inl j) = 2 ∨
-      octGraph.dist (Sum.inl 0) (Sum.inl j) = 4 ∨ octGraph.dist (Sum.inl 0) (Sum.inl j) = 6) :
-    {c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
-        0 < octGraph.dist (Sum.inl j) (Sum.inl c) ∧ octGraph.dist (Sum.inl j) (Sum.inl c) < 8}.ncard
-      ≤ 2 ^ 9 ∧
-    ({c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
-        0 < octGraph.dist (Sum.inl j) (Sum.inl c) ∧ octGraph.dist (Sum.inl j) (Sum.inl c) < 8}.ncard
-      = 2 ^ 9 ↔ octGraph.dist (Sum.inl 0) (Sum.inl j) = 2) := by
-  rcases hj with h | h | h
-  · rw [lam_of recA layA j h, Nat.eq_of_beq_eq_true lamA, h]
-    norm_num
-  · rw [lam_of recC layC j h, Nat.eq_of_beq_eq_true lamC, h]
-    norm_num
-  · rw [lam_of recD layD j h, Nat.eq_of_beq_eq_true lamD, h]
-    norm_num
 
 theorem pt012 (w : Vtx) (h0 : octGraph.Adj (Sum.inl 0) w) (h1 : octGraph.Adj (ofCode 1) w)
     (p : Fin 1755) (hp : octGraph.Adj (Sum.inl p) w) : p.val = 0 ∨ p.val = 1 ∨ p.val = 2 := by
@@ -249,21 +212,21 @@ theorem pt012 (w : Vtx) (h0 : octGraph.Adj (Sum.inl 0) w) (h1 : octGraph.Adj (of
   obtain ⟨k, hk, e⟩ := (hnb.1 0 (by norm_num) (vCode w)).1 h0
   rw [degK_eq, ite_eq_left (by norm_num)] at hk
   rw [nbK_pt (by norm_num)] at e
-  have hl := allN_iff'.1 line12 k hk
-  rw [strictB_eq', bIf_d] at hl
+  have hl := Raw.Orb.allN_iff.1 line12 k hk
+  rw [CFSG.KS.PF.strictB_eqP, Raw.Orb.bIf_eq] at hl
   obtain ⟨-, -, ⟨-, -, h1'⟩ | ⟨h', -⟩⟩ := adjK_iff.1 h1
   · obtain ⟨-, -, ⟨-, -, hp'⟩ | ⟨h'', -⟩⟩ := adjK_iff.1 hp
     · have hv : vCode w - 1755 = plK PL 0 k := by omega
       rw [hv] at h1' hp'
-      rw [ite_eq_left h1', allN_iff'] at hl
+      rw [ite_eq_left h1', Raw.Orb.allN_iff] at hl
       obtain ⟨m, hm, em⟩ := onLine_iff.1 hp'
       have := hl m hm
-      simp only [strictB_eq', Nat.add_eq, Nat.mul_eq] at this
-      rw [em, bIf_d, bIf_d] at this
+      simp only [CFSG.KS.PF.strictB_eqP, Nat.add_eq, Nat.mul_eq] at this
+      rw [em, Raw.Orb.bIf_eq, Raw.Orb.bIf_eq] at this
       rcases Nat.lt_or_ge (p : ℕ) 3 with h3 | h3
       · omega
       · exfalso
-        simp [beq_d, show (p : ℕ) ≠ 0 by omega, show (p : ℕ) ≠ 1 by omega,
+        simp [CFSG.KS.Raw.Orb.beq_dec, show (p : ℕ) ≠ 0 by omega, show (p : ℕ) ≠ 1 by omega,
           show (p : ℕ) ≠ 2 by omega] at this
     · have := p.2
       omega
@@ -275,7 +238,7 @@ theorem setB :
       {c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
         ¬ (0 < octGraph.dist (ofCode 1) (Sum.inl c) ∧ octGraph.dist (ofCode 1) (Sum.inl c) < 8)} := by
   ext c
-  simp only [Set.mem_ofPred_eq, dist0, distL layA, distL layB]
+  simp only [Set.mem_ofPred_eq, KernelTitsN12.dist_inl, distL layA, distL layB]
   have := cmpK_sound cmpAB c c.2
   simp only [Bool.eq_false_iff, ne_eq, midL_iff] at this
   exact ⟨fun ⟨h8, hb⟩ => ⟨h8, (this h8).1 hb⟩, fun ⟨h8, ha⟩ => ⟨h8, (this h8).2 ha⟩⟩
@@ -314,7 +277,7 @@ theorem q7_one (y : Fin 1755) (hy : octGraph.dist (Sum.inl 0) (Sum.inl y) = 2) :
   constructor
   · intro hset
     by_contra hne
-    rw [dist0] at hy
+    rw [KernelTitsN12.dist_inl] at hy
     obtain ⟨P, hP, hh⟩ := starts_sound startW y y.2 hy hne
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hP
     have hwk : walkK lpD LAY0 LAYA W[k] = true := (allL_iff W 0).1 walks k hk
@@ -330,7 +293,7 @@ theorem q7_one (y : Fin 1755) (hy : octGraph.dist (Sum.inl 0) (Sum.inl y) = 2) :
     have hmem : (⟨W[k].getLastD 0, hc⟩ : Fin 1755) ∈ {c : Fin 1755 |
         octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧ 0 < octGraph.dist (Sum.inl y) (Sum.inl c) ∧
           octGraph.dist (Sum.inl y) (Sum.inl c) < 8} := by
-      rw [Set.mem_ofPred_eq, dist0]
+      rw [Set.mem_ofPred_eq, KernelTitsN12.dist_inl]
       exact ⟨h8, (poly.connected.preconnected _ _).pos_dist_of_ne hne', by omega⟩
     rw [hset, Set.mem_ofPred_eq, distL layA] at hmem
     exact hmem.2 (midL_iff.1 hm)
@@ -351,7 +314,7 @@ theorem q7 (x y x' : Fin 1755) (l : Fin 2925)
       {c : Fin 1755 | octGraph.dist (Sum.inl 0) (Sum.inl c) = 8 ∧
         ¬ (0 < octGraph.dist (Sum.inl x) (Sum.inl c) ∧ octGraph.dist (Sum.inl x) (Sum.inl c) < 8)} ↔
       y = x') := by
-  rw [dist0] at hx
+  rw [KernelTitsN12.dist_inl] at hx
   obtain ⟨g, hg0, hg1⟩ := reach recA x hx
   obtain ⟨x₁, hx₁g⟩ : ∃ x₁ : Fin 1755, g • (Sum.inl x₁ : Vtx) = Sum.inl x' :=
     ⟨(g⁻¹).1 x', by rw [← smul_inl, smul_inv_smul]⟩

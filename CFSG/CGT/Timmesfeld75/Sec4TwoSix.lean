@@ -18,21 +18,6 @@ section Card
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_le_of_le_normalizer {H K : Subgroup G} [Finite H] [Finite K]
-    (h : H ≤ Subgroup.normalizer (K : Set G)) : Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right H K h
-  let f : H × K → ↥(H ⊔ K) := fun p => ⟨(p.1 : G) * p.2,
-    Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨z, hz⟩
-    have hz' : z ∈ (H : Set G) * (K : Set G) := by
-      rw [← hmul]
-      exact hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := hz'
-    exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective f hf
-  rwa [Nat.card_prod] at this
-
 end Card
 
 section Main
@@ -43,9 +28,9 @@ theorem Sec4Hyp.card_sec4N_le (h : Sec4Hyp T T₁ a T₂) :
     Nat.card (sec4N T T₁ T₂) ≤ Nat.card (normIn T T₁) ^ 3 := by
   have hab := h.isElemAbelian_sec4N
   have h1 : Nat.card (cfgM T T₁) ≤ Nat.card (normIn T T₁) * Nat.card (normIn T₁ T) :=
-    card_sup_le_of_le_normalizer h.sec3.cfg.normIn_le_normalizer
+    Quasithin.MS93.S4A.L441.card_sup_le_mul h.sec3.cfg.normIn_le_normalizer
   have h2 : Nat.card (sec4N T T₁ T₂) ≤ Nat.card (cfgM T T₁) * Nat.card (normIn T₂ T) :=
-    card_sup_le_of_le_normalizer fun x hx => Subgroup.centralizer_le_normalizer _
+    Quasithin.MS93.S4A.L441.card_sup_le_mul fun x hx => Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.2 fun y hy =>
         elemAbelian_mul_comm hab (normIn_le_sec4N_right hy) (cfgM_le_sec4N hx))
   rw [h.card_normIn₁] at h1
@@ -129,7 +114,7 @@ theorem Sec4Hyp.false_of_card_sixteen
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe sec4N_le_sec4Y).toEquiv, hm]
   have hcen := normal_le_center_of_perfect_quotient
     ((sec4N T T₁ T₂).subgroupOf (sec4Y T T₁ T₂)) hNab hNcard hm6 hr hperf hBsimple hrB
-  obtain ⟨x, hxT, hxL⟩ := IsConcreteLE.exists_of_lt (h.sec3.cfg.normIn_lt h.pair.conj)
+  obtain ⟨x, hxT, hxL⟩ := exists_mem_notMem_of_lt (h.sec3.cfg.normIn_lt h.pair.conj)
   have hxN : x ∉ sec4N T T₁ T₂ := fun hx => hxL (h.inf_sec4N_eq ▸ ⟨hxT, hx⟩)
   have hxM : x ∉ cfgM T T₁ := fun hx => hxN (cfgM_le_sec4N hx)
   obtain ⟨⟨l, hl⟩, hl1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 h.sec3.cfg.ne₁

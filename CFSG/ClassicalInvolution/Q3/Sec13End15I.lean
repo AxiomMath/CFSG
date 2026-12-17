@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.Q3.Sec13EndSp4Fin
 import CFSG.ClassicalInvolution.Q3.Sec13EndS3E8
 import CFSG.ClassicalInvolution.Q3.Sec13RecogQ8
 import CFSG.ClassicalInvolution.Q3.Sec13PerpPair
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -275,15 +278,6 @@ theorem dihedral_relations_of_relations {G : Type*} [Group G] {u r v d z : G}
 
 
 omit [Finite G] in
-private theorem e15i_central {K : Subgroup G} {z x : G} (hz : IsUniqueInvolution K z)
-    (hx : x ∈ K) : x * z = z * x := by
-  have hc := hz.conj x
-  rw [mem_normalizer_iff_conjSub_eq.mp (Subgroup.le_normalizer hx)] at hc
-  have h1 : x * z * x⁻¹ = z := hc.eq hz
-  calc x * z = (x * z * x⁻¹) * x := by group
-    _ = z * x := by rw [h1]
-
-omit [Finite G] in
 private theorem e15i_sq4 (x : G) : x * x * (x * x) = x ^ 4 := by
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -495,7 +489,7 @@ theorem exists_swap_vector (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' 
   have hJΩ : J ∈ Ω := hJ.1
   have hJK : J ≠ K := hJ.2.1
   have hvJ : v ∈ J := (Subgroup.mem_inf.mp hv).1
-  have hD : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hcomm : ∀ a ∈ zGroup Ω, ∀ b ∈ zGroup Ω, a * b = b * a := h.zGroup_comm h9
   have hJt : J ∉ twinSet Ω K := by
     rintro ⟨-, z', hzK, hzJ⟩
@@ -708,7 +702,7 @@ theorem sup_dihedral_eq_sup_pair (h : EndHyp Ω) (_h9 : Perp9 Ω) (s : TwinSit �
     (hr : r ∈ K) (hrU : r ∉ Subgroup.normalizer (J : Set G)) (hd : d ∈ zGroup Ω) :
     zGroup Ω ⊔ Subgroup.closure {v * d, u * (d * r * d⁻¹)} =
       zGroup Ω ⊔ (K ⊔ J ⊓ Subgroup.normalizer (K : Set G)) := by
-  have hDN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hDN : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hK8 : Nat.card K = 8 := h.card_eq_eight s.mem
   have hps := pair_structure h s.mem hJ hJn
   obtain ⟨hvu, hvr⟩ := e15i_pair_rel h s hJ hJn hu hu4 hv hv4 hr hrU
@@ -844,7 +838,7 @@ theorem exists_complement_zGroup (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω
     (h13 : zGroup Ω ≠ eGroup Ω K) (hE : eGroup Ω K ≤ K ⊔ K')
     (_hD16 : Nat.card (zGroup Ω) = 16) (hQ : pCore 2 G = zGroup Ω) :
     ∃ H : Subgroup G, (zGroup Ω).IsComplement' H := by
-  have hDN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hDN : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hK8 : Nat.card K = 8 := h.card_eq_eight s.mem
   obtain ⟨-, -, -, -, J, -, -, hJom, hJtw, -⟩ := exists_choice h h9 s
   have hJn : J ∉ omegaNbr Ω K := notMem_omegaNbr_of_notMem_twinSet h h9 s.mem hJtw
@@ -913,51 +907,7 @@ private theorem e15i_zmod2 : ∀ p q r : ZMod 2, p + (q + r) = 0 → q + r = p :
 
 private theorem e15i_zmod2' : ∀ p q r : ZMod 2, p + (q + r) = 1 → q + r = p + 1 := by decide
 
-private theorem e15i_zmod_two_add_self : ∀ t : ZMod 2, t + t = 0 := by decide
-
-private theorem e15i_zmod_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
-
-private theorem e15i_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
-
-private theorem e15i_zero_ne_one : (0 : ZMod 2) ≠ 1 := by decide
-
 section E15I
-
-private theorem e15i_exists_embed {n : ℕ} {ι : Fin 4 ↪ Fin n} {w : AE.Wr n}
-    (hw : AE.SupportedOn w (Set.range ι)) : ∃ w0 : AE.Wr 4, AE.embed ι w0 = w := by
-  classical
-  have hmap : ∀ i : Fin 4, ∃ j : Fin 4, w.perm (ι i) = ι j := by
-    intro i
-    by_cases hi : w.perm (ι i) ∈ Set.range ι
-    · obtain ⟨j, hj⟩ := hi
-      exact ⟨j, hj.symm⟩
-    · exfalso
-      have h1 : w.perm (w.perm (ι i)) = w.perm (ι i) := (hw _ hi).2
-      exact hi ⟨i, (w.perm.injective h1).symm⟩
-  choose p0 hp0 using hmap
-  have hinj : Function.Injective p0 := by
-    intro i i' hii
-    apply ι.injective
-    apply w.perm.injective
-    rw [hp0, hp0, hii]
-  let e0 : Equiv.Perm (Fin 4) := Equiv.ofBijective p0 (Function.Injective.bijective_of_finite hinj)
-  refine ⟨⟨fun k => w.vec (ι k), e0⟩, ?_⟩
-  refine AE.Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
-  · by_cases hx : x ∈ Set.range ι
-    · obtain ⟨k, rfl⟩ := hx
-      rw [AE.embed_vec, AE.embedVec_apply]
-    · rw [AE.embed_vec, AE.embedVec_of_not_mem ι _ hx]
-      exact ((hw x hx).1).symm
-  · by_cases hx : x ∈ Set.range ι
-    · obtain ⟨k, rfl⟩ := hx
-      rw [AE.embed_perm, AE.embedPerm_apply]
-      exact (hp0 k).symm
-    · rw [AE.embed_perm, AE.embedPerm_of_not_mem ι _ hx]
-      exact ((hw x hx).2).symm
-
-private theorem e15i_cand_mem : ∀ w0 : AE.Wr 4, w0.perm * w0.perm = 1 →
-    (∀ k, w0.vec k + w0.vec (w0.perm.symm k) = 1) → w0 ∈ AE.kList ∨ w0 ∈ AE.kStarList := by
-  decide +kernel
 
 private theorem e15i_sim_of_beta_eq {G' : Type*} [Group G'] (β : Multiplicative (Fin 6 → ZMod 2) →* G')
     (hker : ∀ f : Multiplicative (Fin 6 → ZMod 2), ∑ i, f.toAdd i = 0 →
@@ -983,16 +933,6 @@ private theorem e15i_sim_of_beta_eq {G' : Type*} [Group G'] (β : Multiplicative
     simp only [toAdd_mul, toAdd_inv, toAdd_ofAdd, Pi.add_apply, Pi.neg_apply] at hk
     simp only [Pi.add_apply, Sp4.ones]
     linear_combination hk
-
-private theorem e15i_zpowers_of_sq {G' : Type*} [Group G'] {z x : G'} (hz : z * z = 1)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hz2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hz2, one_zpow, one_mul]
 
 end E15I
 
@@ -1070,7 +1010,7 @@ theorem map_eq_memBar_six (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z
     have hmem : g ∈ K ⊓ Subgroup.centralizer (zGroup Ω : Set G) :=
       ⟨hg, (hsp.ker g).mp h1⟩
     rw [inf_centralizer_zGroup_eq_zpowers h h9 s h13] at hmem
-    exact e15i_zpowers_of_sq hK.sq hmem
+    exact mem_zpowers_involution hK.sq hmem
   have hsi2 : σ i * σ i = 1 := hσ_sq i hQ8.sq_i
   have hsj2 : σ j * σ j = 1 := hσ_sq j hQ8.sq_j
   have hsi1 : σ i ≠ 1 := by
@@ -1177,7 +1117,7 @@ theorem map_eq_memBar_six (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z
       ⟨hu_D, hu_C⟩
     rw [hDK] at hu1
     unfold Sp4.Sim
-    rcases e15i_zpowers_of_sq hK.sq hu1 with h1 | h1
+    rcases mem_zpowers_involution hK.sq hu1 with h1 | h1
     · left
       rcases (hsp.eq_one_iff _ hxev).mp h1 with h2 | h2
       · exact Or.inl h2
@@ -1220,8 +1160,8 @@ theorem map_eq_memBar_six (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z
           exact hx (by rw [hrange]; exact (hαmem x).mpr hc')
         rw [ite_eq_right hx]
         rcases hxab with h | h
-        · rw [h, hdA, e15i_one_add_one]
-        · rw [h, hdB, e15i_one_add_one]
+        · rw [h, hdA, one_add_one_zmod_two]
+        · rw [h, hdB, one_add_one_zmod_two]
     · simp [AE.zOf_perm, AE.Wr.mul_perm, AE.Wr.ofVec, AE.Wr.allOnes]
   have hφz' : φ z = AE.zBar α hαcard := by
     rw [hφz, AE.zBar, hzOf, map_mul, hmkQ_one _ (AE.mem_piSub.mpr (Or.inr rfl)), mul_one]
@@ -1280,24 +1220,24 @@ theorem map_eq_memBar_six (h : EndHyp Ω) (h9 : Perp9 Ω) (s : TwinSit Ω K K' z
         have h2 := congrFun h1 a
         have e1 : (f.toAdd + Sp4.permVec (σ g) f.toAdd) a = 0 := by
           simp only [Pi.add_apply, Sp4.permVec, hpsa]
-          exact e15i_zmod_two_add_self _
+          exact two_add_self _
         rw [e1, hdA] at h2
-        exact absurd h2 e15i_zero_ne_one
+        exact absurd h2 zmod2_zero_ne_one
       · have h2 := congrFun h1 k
         simp only [Pi.add_apply, Sp4.permVec, Sp4.ones, hdK k hka hkb, zero_add] at h2
         simp only [Pi.add_apply]
-        linear_combination h2 + e15i_zmod_two_add_self c
+        linear_combination h2 + two_add_self c
     have hF'a : (f.toAdd + fun _ : Fin 6 => c) a = 0 := by
       simp only [Pi.add_apply]
       rw [← hc]
-      exact e15i_zmod_two_add_self c
+      exact two_add_self c
     have hF'b : (f.toAdd + fun _ : Fin 6 => c) b = 0 := by
       simp only [Pi.add_apply]
       rw [← hfa, ← hc]
-      exact e15i_zmod_two_add_self c
+      exact two_add_self c
     have hcpi : ∀ t : ZMod 2, (⟨fun _ => t, 1⟩ : AE.Wr 6) ∈ AE.piSub 6 := by
       intro t
-      rcases e15i_zmod_cases t with h0 | h0
+      rcases zmod2_cases t with h0 | h0
       · rw [h0]
         exact AE.mem_piSub.mpr (Or.inl rfl)
       · rw [h0]

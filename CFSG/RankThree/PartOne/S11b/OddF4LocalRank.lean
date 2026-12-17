@@ -16,7 +16,7 @@ theorem oddF4ActualCoverLocalRankFour : OddF4ActualCoverLocalRankFour := by
   obtain ⟨K, _, _, hK, φ, hφ, hker⟩ :=
     CFSG.RankThree.Chevalley.exists_surj_adjointGroup_of_model hmod.2
   have : Fact p.Prime := ⟨hp⟩
-  have hchar : ringChar K = p := CFSG.RankThree.Chevalley.ringChar_eq_of_card hp hf hK
+  have hchar : ringChar K = p := ComponentClassification.CatLeafProof.ringChar_eq_of_card hp hf hK
   have : CharP K p := ringChar.eq_iff.mp hchar
   have h2 : (2 : K) ≠ 0 := by
     intro h

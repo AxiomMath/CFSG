@@ -18,9 +18,9 @@ theorem k1911_eq_bot_of_bender {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     (hBR : B ≤ normalizer (R : Set Y)) (hsR : s ∈ normalizer (R : Set Y)) : R = ⊥ := by
   have hK : CFSG.BenderSuzuki.IsBenderGroup Y := by
     rcases hY with hL2 | hSz | hU3
-    · exact CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup (uc22p2214_bor_bender_L2 hL2)
-    · exact CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup (uc22p2214_bor_bender_Sz hSz)
-    · exact CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup (uc22p2214_bor_bender_U3 hU3)
+    · exact Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup (uc22p2214_bor_bender_L2 hL2)
+    · exact Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup (uc22p2214_bor_bender_Sz hSz)
+    · exact Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup (uc22p2214_bor_bender_U3 hU3)
   exact CFSG.GroupTheory.eq_bot_of_isStronglyEmbeddedOrder
     (fun S => CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isStronglyEmbeddedOrder_normalizer hK S)
     hB hBodd hs hinv hR hBR hsR

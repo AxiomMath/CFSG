@@ -116,7 +116,7 @@ theorem step1523ZPickY4_of_ks (hKS : KS1523NormTwo) : Step1523ZPickY4 := by
     (inf_le_left.trans (hUX.trans hXY))
     (inf_le_right.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbB))),
     hU2.to_le inf_le_left,
-    Late.le_normalizer_inf hAU (hAB.trans Subgroup.le_normalizer), fun hle => hUB ?_⟩
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAU (hAB.trans Subgroup.le_normalizer), fun hle => hUB ?_⟩
   rw [eq_bot_iff]
   intro x hx
   have h1 : x ∈ X ⊓ Q := ⟨hUX hx.1, hle hx⟩

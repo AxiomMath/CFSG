@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K1214.OmegaAlg
 public import CFSG.RankThree.PartOne.K1214.CycAlg
 public import CFSG.RankThree.PartOne.K1214.CycPi
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -171,7 +172,7 @@ theorem Rp_comm_E : ∀ y ∈ h.Rp, ∀ e ∈ E, y * e = e * y := by
       _ = y * c := by rw [this]
   have hyq : Commute y q := by
     rw [h.Q_eq] at hq
-    obtain ⟨z, hz, r, hr, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute h.ZR hq
+    obtain ⟨z, hz, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.ZR hq
     exact Commute.mul_right (h.ZR z hz y hy.1).symm (h.R_ab y hy.1 r hr)
   exact (Commute.mul_right (hcy.pow_left j).symm hyq).eq
 
@@ -225,7 +226,7 @@ theorem E_eq {r e : ℕ} (he : 1 ≤ e) (φ : ↥R ≃* (Fin r → Multiplicativ
     rw [disjoint_iff, eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
     rw [Subgroup.mem_bot]
-    obtain ⟨k, hk, y, hy, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcRp hx1
+    obtain ⟨k, hk, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcRp hx1
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hx2
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     have hbZ : b ^ j ∈ Z := Subgroup.zpow_mem _ h.b_Z j
@@ -282,8 +283,8 @@ theorem E_inf_Z {r e : ℕ} (he : 1 ≤ e) (φ : ↥R ≃* (Fin r → Multiplica
           exact (h.ZR b h.b_Z x hx.1).symm
       exact Subgroup.mem_centralizer_singleton_iff.1 (this hk)
     exact (hkb.zpow_right j).eq
-  obtain ⟨w, hw, bk, hbk, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hbcomm hyE
-  obtain ⟨k, hk, y', hy', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcRp hw
+  obtain ⟨w, hw, bk, hbk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hbcomm hyE
+  obtain ⟨k, hk, y', hy', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcRp hw
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hbk
   have hbZ : b ^ j ∈ Z := Subgroup.zpow_mem _ h.b_Z j

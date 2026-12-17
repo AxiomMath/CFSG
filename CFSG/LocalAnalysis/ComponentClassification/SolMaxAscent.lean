@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxMoved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -21,28 +26,6 @@ variable {G : Type} [Group G]
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem centralizer_sup_zpowers (A : Subgroup G) (s : G) :
-    centralizer ((A ⊔ zpowers s : Subgroup G) : Set G) =
-      centralizer (A : Set G) ⊓ centralizer ({s} : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    refine mem_inf.mpr ⟨centralizer_le (le_sup_left : A ≤ A ⊔ zpowers s) hx, ?_⟩
-    rw [mem_centralizer_singleton_iff]
-    exact ((mem_centralizer_iff.mp hx) s (mem_sup_right (mem_zpowers s))).symm
-  · intro hx
-    obtain ⟨hxA, hxs⟩ := mem_inf.mp hx
-    have hle : A ⊔ zpowers s ≤ centralizer ({x} : Set G) := by
-      refine sup_le (fun a ha => ?_) (zpowers_le.mpr ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_iff.mp hxA) a ha
-      · rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.mp hxs).symm
-    rw [mem_centralizer_iff]
-    intro b hb
-    exact mem_centralizer_singleton_iff.mp (hle hb)
-
 theorem layerAt_facts {K A : Subgroup G} (hKq : IsQuasisimple (↥K ⧸ pPrimeCore 2 ↥K))
     (hA2 : IsPGroup 2 A) (hAQ : A ≤ coreActionKernel K) :
     ⁅twoLayerIn (K ⊓ centralizer (A : Set G)), twoLayerIn (K ⊓ centralizer (A : Set G))⁆ =
@@ -58,7 +41,7 @@ theorem layerAt_facts {K A : Subgroup G} (hKq : IsQuasisimple (↥K ⧸ pPrimeCo
   obtain ⟨hJc, hLB, -, ⟨eJ⟩⟩ := Sol76.cover_facts hKq inf_le_left
     (Sol76.inf_centralizer_sup_oddCoreIn_eq hA2 hAQ)
   rw [hLB]
-  refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hJc.1 hJc.2,
+  refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJc.1 hJc.2,
     LocalCores.isQuasisimple_of_mulEquiv eJ.symm hKq,
     Nat.card_congr (Sol78.fusionZStarQuotOfCore eJ).toEquiv, ⟨Sol78.fusionZStarQuotOfCore eJ⟩⟩
 
@@ -77,7 +60,7 @@ theorem twoLayerIn_centralizer_mono {A B : Subgroup G} (hB2 : IsPGroup 2 B) (hAB
     (hBA : B ≤ normalizer (A : Set G)) :
     twoLayerIn (centralizer (B : Set G)) ≤ twoLayerIn (centralizer (A : Set G)) := by
   have h := GrSLit.pLayer_inf_centralizer_le_of_normalizes hB2
-    (Sol76.le_normalizer_centralizer hBA)
+    (le_normalizer_centralizer_of_le hBA)
   rw [inf_eq_right.mpr (centralizer_le hAB)] at h
   exact h
 
@@ -98,7 +81,7 @@ theorem good_sup_zpowers {K A : Subgroup G} {s : G}
     rwa [sup_comm] at this
   have hBQ : B ≤ coreActionKernel K := sup_le hAQ (zpowers_le.mpr hsQ)
   have hBA : B ≤ normalizer (A : Set G) := sup_le le_normalizer hzA
-  have hzCA : zpowers s ≤ normalizer (CA : Set G) := Sol76.le_normalizer_centralizer hzA
+  have hzCA : zpowers s ≤ normalizer (CA : Set G) := le_normalizer_centralizer_of_le hzA
   have hCB : centralizer (B : Set G) = CA ⊓ Cs := centralizer_sup_zpowers A s
   obtain ⟨hJp, hJq, hJZ, -⟩ := layerAt_facts hKq hB2 hBQ
   set J := twoLayerIn (K ⊓ centralizer (B : Set G)) with hJ
@@ -125,7 +108,7 @@ theorem good_sup_zpowers {K A : Subgroup G} {s : G}
       ⟨hMCA, CatalogueBPrimeJoin.pComponent_subgroupOf_of_le hMCA hCAX hMX.2⟩
     rw [hJZ]
     exact hinv M hMc fun h => hmove (hJLA.trans h)
-  have hsX : s ∈ Xs := mem_sup_right (mem_zpowers s)
+  have hsX : s ∈ Xs := Subgroup.mem_sup_right (mem_zpowers s)
   have hs2X : ∀ x ∈ Xs, s ^ 2 * x = x * s ^ 2 := by
     have hle : Xs ≤ centralizer ({s ^ 2} : Set G) := by
       refine sup_le (fun c hc => ?_) (zpowers_le.mpr ?_)
@@ -144,22 +127,22 @@ theorem good_sup_zpowers {K A : Subgroup G} {s : G}
     have hYQ : Xs ⊓ Cs ≤ (CA ⊓ Cs) ⊔ zpowers s := by
       intro y hy
       obtain ⟨hyX, hys⟩ := mem_inf.mp hy
-      obtain ⟨c, hc, t, ht, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hzCA hyX
+      obtain ⟨c, hc, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hzCA hyX
       have htC : t ∈ Cs := zpowers_le.mpr hsCs ht
       have hcC : c ∈ Cs := by
         have : c = c * t * t⁻¹ := by group
         rw [this]
         exact mul_mem hys (inv_mem htC)
-      exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hc, hcC⟩)) (mem_sup_right ht)
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hc, hcC⟩)) (Subgroup.mem_sup_right ht)
     have hzQ : zpowers s ≤ normalizer ((CA ⊓ Cs : Subgroup G) : Set G) := by
       rw [zpowers_le]
-      exact Sol76.mem_normalizer_inf (hzCA (mem_zpowers s)) (le_normalizer hsCs)
+      exact mem_normalizer_inf_of_mem (hzCA (mem_zpowers s)) (le_normalizer hsCs)
     exact GrSLit.pLayer_map_le_of_le_sup hQY hYQ hs hzQ
   refine ⟨hstarB, fun M hM hmove => ?_⟩
   have hge := (card_fusionZStar_quot_le hstarB hJp hJq hM hmove).1
   have hBCA : twoLayerIn (centralizer (B : Set G)) ≤ twoLayerIn CA :=
     twoLayerIn_centralizer_mono hB2 le_sup_left hBA
-  have hMp : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hM.1 hM.2
+  have hMp : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hM.1 hM.2
   have hMq : IsQuasisimple (↥M ⧸ pPrimeCore 2 ↥M) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M _ hM.1).mp hM.2).2.2
   have hMCA : M ≤ twoLayerIn CA := (le_twoLayerIn_of_isTwoComponentIn hM).trans hBCA

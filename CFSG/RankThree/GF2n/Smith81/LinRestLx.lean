@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.LinTLOfConj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,16 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
   {M Q Z B X : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
 
-omit [Finite G] in
-private theorem LinSetup.facts_card (hS : LinSetup M Q Z B n V₁ V₂) :
-    Z ≤ V₁ ∧ V₁ ≤ Q ∧ Z ≤ V₂ ∧ V₂ ≤ Q ∧ V₁ ⊓ V₂ = Z ∧
-      Lgen M (LB M Q B) ≤ Subgroup.normalizer (V₁ : Set G) ∧
-      Lgen M (LB M Q B) ≤ Subgroup.normalizer (V₂ : Set G) := by
-  obtain ⟨K, _, _, -, φ, -, -, hZV₁, hV₁Q, hZV₂, hV₂Q, hint, -, hs₁, hs₂, -, -⟩ := hS
-  obtain ⟨hN₁, -⟩ := hs₁
-  obtain ⟨hN₂, -⟩ := hs₂
-  exact ⟨hZV₁, hV₁Q, hZV₂, hV₂Q, hint, hN₁, hN₂⟩
-
 theorem card_comm_sup_le_of_transv (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂)
     {y : G} (hy2 : y * y = 1) (hy₁ : y ∈ Subgroup.normalizer (V₁ : Set G))
     (hy₂ : y ∈ Subgroup.normalizer (V₂ : Set G))
@@ -33,15 +26,15 @@ theorem card_comm_sup_le_of_transv (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V
   have hQ := LinSetup.exists_mul H hS
   set P₁ : Subgroup G := ⁅V₁, Subgroup.zpowers y⁆ ⊔ Z with hP₁
   set P₂ : Subgroup G := ⁅V₂, Subgroup.zpowers y⁆ ⊔ Z with hP₂
-  have hP₁V : P₁ ≤ V₁ := sup_le (commutator_zpowers_le hy₁) hZ₁
-  have hP₂V : P₂ ≤ V₂ := sup_le (commutator_zpowers_le hy₂) hZ₂
+  have hP₁V : P₁ ≤ V₁ := sup_le (commutator_zpowers_le_self hy₁) hZ₁
+  have hP₂V : P₂ ≤ V₂ := sup_le (commutator_zpowers_le_self hy₂) hZ₂
   have hZP₁ : Z ≤ P₁ := le_sup_right
   have hZP₂ : Z ≤ P₂ := le_sup_right
   have hP₁₂ : P₁ ⊓ P₂ = Z :=
     le_antisymm ((inf_le_inf hP₁V hP₂V).trans hint.le) (le_inf hZP₁ hZP₂)
   have hnorm : P₂ ≤ Subgroup.normalizer (P₁ : Set G) :=
     (hP₂V.trans hV₂Q).trans (Q_le_normalizer_of_Z_le H hZP₁ (hP₁V.trans hV₁Q))
-  have hprod := card_sup_mul_card_inf_of_normalizer hnorm
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   rw [hP₁₂] at hprod
   have hc₁ : Nat.card P₁ = Nat.card Z ^ 2 := h1
   have hc₂ : Nat.card P₂ = Nat.card Z ^ 2 := h2
@@ -131,7 +124,7 @@ theorem card_Lx_ge (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂) (hn : 
   have h12 := smith_1_12 hs
   obtain ⟨g, hg, hQB, -⟩ := hs.QB_eq
   obtain ⟨z₀, hz₀, hz₀1⟩ : ∃ z ∈ Z, z ≠ 1 := by
-    obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Z_ne_bot H)
+    obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Stroth80.Z_ne_bot H)
     exact ⟨z, hz, fun h => hz1 (Subtype.ext h)⟩
   have hzN : z₀ ∈ Subgroup.normalizer (conjSubgroup g Z : Set G) := by
     rw [← hg]; exact Z_le_normalizer_X h12 hz₀
@@ -195,7 +188,7 @@ theorem card_Lx_ge (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂) (hn : 
   calc Nat.card Z ^ (2 * n - 2)
       ≤ Nat.card ↥(Q ⊓ Subgroup.centralizer ({g⁻¹ * z₀ * g} : Set G)) := hC
     _ = Nat.card ↥(conjSubgroup g (Q ⊓ Subgroup.centralizer ({g⁻¹ * z₀ * g} : Set G))) :=
-        (card_conjSubgroup g _).symm
+        (Stroth80.natCard_conjSubgroup g _).symm
     _ ≤ Nat.card ↥(Lx M X) := Subgroup.card_le_of_le hconj
 
 end CFSG.RankThree.GF2n.Smith81

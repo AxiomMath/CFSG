@@ -44,7 +44,7 @@ theorem facts_psp {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp : p.P
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.lieModel_psp_data hK₀
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨-, u, w, huw⟩ := cfSec8Simple K₀ p f hp hp2 hf (Or.inl hK₀)
   have hc : ∀ z : K₀, z ∈ center K₀ → z = 1 := by
     intro z hz
@@ -83,7 +83,7 @@ theorem facts_psp {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp : p.P
   obtain ⟨hQ, hcard⟩ := fixOf_conjSp_nonsquare hp hp2 hf hK A hd0 hdsq hAA hμ
   have hθα : ∀ g, MulAut.congr e α (proj 2 K g) = proj 2 K (conjSp 2 K A g) := fun g => by
     rw [hA, conjAut_proj]
-  have heq := L0Psp.commutator_fixOf_eq (conjSp 2 K A) hθα hQ.1
+  have heq := Cat7E6.commutator_fix_eq_map (conjSp 2 K A) hθα hQ.1
   have hL0 : Cat8.L0 K₀ α = (⁅fixOf α, fixOf α⁆).map (MulAut.conj : K₀ →* MulAut K₀) := by
     show ⁅Cat8.Inn K₀ ⊓ centralizer ({α} : Set (MulAut K₀)),
       Cat8.Inn K₀ ⊓ centralizer ({α} : Set (MulAut K₀))⁆ = _

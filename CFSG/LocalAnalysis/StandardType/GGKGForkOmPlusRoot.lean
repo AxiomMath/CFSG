@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenWeyl
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenComp
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenConj
 public import CFSG.LocalAnalysis.StandardType.GGKGForkOmPlusRoot2
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -71,7 +72,7 @@ theorem ggKGRootDatumAt_omPlusTorus
       (ggKGOmR_isSimple (K := K) (m := m) hm)
       (ggKGOmR_nonabelian (K := K) (m := m) hm)
       (ggKGOmR_isChevSimple (K := K) (m := m) hm) hp hp2 ?_ hJperf hJa
-    rw [← map_pow, ReflInner.pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_of_fin, map_one]
 
 theorem ggKGRootDatum_statedOmegaPlus
     {K : Type} [Field K] [Finite K] [CharP K 2] {m p : ℕ} (hm : 4 ≤ m)

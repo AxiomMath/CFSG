@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDefs
 import CFSG.LocalAnalysis.StandardType.GGTypeAReflOverLin
 import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +56,7 @@ private theorem coord_simple_pow {k : ℕ} (a b : Fin k) :
     simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   have hsym : cartanD k b a = cartanD k a b := by
     rw [cartanD_eq]
-    exact (CartanMatrix.D_isSymm k).apply a b
+    exact (CartanMatrix.D_isSymm k).apply a.rev b.rev
   rw [CoxeterMatrix.toCoxeterSystem_simple, hM, hsym] at h
   refine ⟨fun h0 => ?_, fun h1 => ?_⟩
   · rwa [h0, zero_mul, TauCeti.coxeterOrder_zero] at h
@@ -71,7 +72,7 @@ theorem ggDk_exists_cartanPairing {G : Type} [Group G] {p : ℕ} [Fact p.Prime] 
         v - f a v • x a) ∧ ∀ a b, f a (x b) = (cartanD k a b : ZMod p) := by
   classical
   choose x f hfx hlin using fun a => exists_of_ggIsReflection ι (hrefl a)
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   have hR := fun a => ggLin_eq_reflection (p := p) ι (hfx a) (hlin a)
   have hne : ∀ a b, a ≠ b → Module.reflection (hfx a) ≠ Module.reflection (hfx b) :=
     fun a b hab h => hab ((coxeterMatrix (isFiniteType_cartanD k)).toCoxeterSystem.simple_injective

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.T1531In47
 public import CFSG.Quasithin.Background.C1PackS15348
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.F9Eighteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,7 +57,7 @@ theorem isQuasisimple_quot_pCoreOf {K : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple (↥K ⧸ CFSG.Open.pCore 2 ↥K)) :
     CFSG.IsQuasisimple (↥K ⧸ (pCoreOf 2 K).subgroupOf K) := by
   have e : (pCoreOf 2 K).subgroupOf K = CFSG.Open.pCore 2 ↥K := by
-    rw [pCoreOf, map_subtype_subgroupOf']
+    rw [pCoreOf, map_subtype_subgroupOf_eq]
   have key : ∀ (N₁ N₂ : Subgroup ↥K) [N₁.Normal] [N₂.Normal], N₁ = N₂ →
       CFSG.Open.IsQuasisimple (↥K ⧸ N₂) → CFSG.Open.IsQuasisimple (↥K ⧸ N₁) := by
     intro N₁ N₂ _ _ h

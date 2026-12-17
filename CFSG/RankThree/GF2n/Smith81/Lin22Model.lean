@@ -88,7 +88,7 @@ private theorem exists_line_of_isA2 (hc : Ctx M Q Z B) {K : Type} [Field K] [Fin
       M₀.img (⁅Q, Subgroup.zpowers a⁆ ⊔ Z) ≤
         (Submodule.span K {v₀}).toAddSubgroup := by
   obtain ⟨haN, haQ, ha2, -, hel⟩ := hA2
-  have haS : a ∈ Lgen M (LB M Q B) := le_Lgen_self M (LB M Q B) haL
+  have haS : a ∈ Lgen M (LB M Q B) := le_Lgen_aux M (LB M Q B) haL
   let t : ↥(Lgen M (LB M Q B)) := ⟨a, haS⟩
   have hQ : Z ≤ Q := hc.hyp.Z_normal.1
   have hSQ : ⁅Q, Subgroup.zpowers a⁆ ≤ Q :=

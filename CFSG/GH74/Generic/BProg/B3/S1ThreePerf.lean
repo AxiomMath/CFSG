@@ -7,6 +7,8 @@ public import CFSG.GH74.Generic.S1.Exo.Glue
 public import CFSG.GH74.Generic.S1.Exo.Q3Perf
 public import CFSG.Milestones.OO_odd_order_solvable
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -78,7 +80,7 @@ theorem resCent_xa_eq_bot {x : G} {K A : Subgroup G} {a : G} {D J : Subgroup G}
     · exact hxbK
   obtain ⟨e₁⟩ := hS.equiv₁
   obtain ⟨e₂⟩ := hS.equiv₂
-  have hsl : Group.IsSolvable SL(2, F) := B1.PilotS1.isSolvable_sl2_three hF3
+  have hsl : Group.IsSolvable SL(2, F) := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three hF3
   have hJ₁s : Group.IsSolvable ↥Jb₁ :=
     Group.isSolvable_of_isSolvable_injective (f := e₁.toMonoidHom) e₁.injective
   have hJ₂s : Group.IsSolvable ↥Jb₂ :=

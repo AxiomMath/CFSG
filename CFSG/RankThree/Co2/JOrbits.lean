@@ -1,7 +1,9 @@
 module
 
 public import CFSG.RankThree.Co2.JClasses
-public import CFSG.RankThree.Co2.JOrbitsCert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public meta import CFSG.RankThree.Co2.JFusion
+public import Certificates.Certificate8105
 
 public noncomputable section
 
@@ -16,22 +18,22 @@ open CFSG.Monster CFSG.Monster.B.Co2 CFSG.Monster.B.Short CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Census CFSG.Monster.B.TwoA.Co2Inv
 
 theorem card_J_class_one : Nat.card {j : subW jWords // IsConj (rep 1) (j : Cr)} = 30 := by
-  rw [card_J_crConj (by norm_num), jOrbitFacts_cert.one]
+  rw [card_J_crConj (by norm_num), Certificates.certificate8105.one]
 
 theorem card_J_class_three : Nat.card {j : subW jWords // IsConj (rep 3) (j : Cr)} = 60 := by
-  rw [card_J_crConj (by norm_num), jOrbitFacts_cert.three]
+  rw [card_J_crConj (by norm_num), Certificates.certificate8105.three]
 
 theorem card_J_class_four : Nat.card {j : subW jWords // IsConj (rep 4) (j : Cr)} = 360 := by
-  rw [card_J_crConj (by norm_num), jOrbitFacts_cert.four]
+  rw [card_J_crConj (by norm_num), Certificates.certificate8105.four]
 
 theorem card_J_class_five : Nat.card {j : subW jWords // IsConj (rep 5) (j : Cr)} = 240 := by
-  rw [card_J_crConj (by norm_num), jOrbitFacts_cert.five]
+  rw [card_J_crConj (by norm_num), Certificates.certificate8105.five]
 
 theorem card_J_class_six : Nat.card {j : subW jWords // IsConj (rep 6) (j : Cr)} = 240 := by
-  rw [card_J_crConj (by norm_num), jOrbitFacts_cert.six]
+  rw [card_J_crConj (by norm_num), Certificates.certificate8105.six]
 
 theorem card_J_class_eight : Nat.card {j : subW jWords // IsConj (rep 8) (j : Cr)} = 16 := by
-  rw [card_J_crConj (by norm_num), jOrbitFacts_cert.eight]
+  rw [card_J_crConj (by norm_num), Certificates.certificate8105.eight]
 
 @[expose] def InOmega (y : Cr) : Prop := y = rCr ∨ IsConj (rep 2) y ∨ IsConj (rep 7) y
 
@@ -55,7 +57,7 @@ theorem card_Omega :
     (p := fun y : subW jWords => InOmega (y : Cr))
     (q := fun y : subW jWords => ClsA (crMat (y : Cr)))
     fun y => inOmega_iff_clsA (y : Cr))
-  exact (e.trans (card_subW_crMat jWords_lt42 ClsA)).trans jOrbitFacts_cert.card_A
+  exact (e.trans (card_subW_crMat CFSG.RankThree.Co2.JM.jWords_letters ClsA)).trans Certificates.certificate8105.card_A
 
 theorem card_pairs (y : subW jWords) :
     Nat.card {t : subW jWords // InOmega (t : Cr) ∧ InOmega ((t : Cr) * y)} = nA (crMat y) := by
@@ -63,24 +65,24 @@ theorem card_pairs (y : subW jWords) :
     (p := fun t : subW jWords => InOmega (t : Cr) ∧ InOmega ((t : Cr) * y))
     (q := fun t : subW jWords => ClsA (crMat (t : Cr)) ∧ ClsA (crMat (t : Cr) * crMat (y : Cr)))
     fun t => by rw [inOmega_iff_clsA, inOmega_iff_clsA, map_mul])
-  exact e.trans (card_subW_crMat jWords_lt42 fun x => ClsA x ∧ ClsA (x * crMat (y : Cr)))
+  exact e.trans (card_subW_crMat CFSG.RankThree.Co2.JM.jWords_letters fun x => ClsA x ∧ ClsA (x * crMat (y : Cr)))
 
 theorem card_pairs_omega (y : subW jWords) (hy : InOmega (y : Cr)) :
     Nat.card {t : subW jWords // InOmega (t : Cr) ∧ InOmega ((t : Cr) * y)} = 0 := by
   rw [card_pairs]
-  exact jOrbitFacts_cert.nA_A _ (mem_J_iff_crMat.1 y.2) ((inOmega_iff_clsA _).1 hy)
+  exact Certificates.certificate8105.nA_A _ (JM.mem_J_iff.1 y.2) ((inOmega_iff_clsA _).1 hy)
 
 theorem card_pairs_one_three_five (y : subW jWords)
     (hy : IsConj (rep 1) (y : Cr) ∨ IsConj (rep 3) (y : Cr) ∨ IsConj (rep 5) (y : Cr)) :
     Nat.card {t : subW jWords // InOmega (t : Cr) ∧ InOmega ((t : Cr) * y)} = 14 := by
   rw [card_pairs]
-  exact jOrbitFacts_cert.nA_B _ (mem_J_iff_crMat.1 y.2) ((clsB_iff _).2 hy)
+  exact Certificates.certificate8105.nA_B _ (JM.mem_J_iff.1 y.2) ((clsB_iff _).2 hy)
 
 theorem card_pairs_four_six_eight (y : subW jWords)
     (hy : IsConj (rep 4) (y : Cr) ∨ IsConj (rep 6) (y : Cr) ∨ IsConj (rep 8) (y : Cr)) :
     Nat.card {t : subW jWords // InOmega (t : Cr) ∧ InOmega ((t : Cr) * y)} = 2 := by
   rw [card_pairs]
-  exact jOrbitFacts_cert.nA_C _ (mem_J_iff_crMat.1 y.2) ((clsC_iff _).2 hy)
+  exact Certificates.certificate8105.nA_C _ (JM.mem_J_iff.1 y.2) ((clsC_iff _).2 hy)
 
 theorem exists_normalizer_conj_of_mem_J {x y : Cr} (hx : x ∈ subW jWords)
     (hy : y ∈ subW jWords) (hxy : IsConj x y) :
@@ -133,15 +135,15 @@ theorem exists_normalizer_conj_of_mem_J {x y : Cr} (hx : x ∈ subW jWords)
     have hmem := hcJ₂ (g * j * g⁻¹) ⟨j, hj, rfl⟩
     have := hRT _ (hR hmem)
     simpa [MulAut.conj_apply, mul_assoc] using this
-  refine ⟨c * g, mem_normalizer_of_map_eq ?_, ?_⟩
+  refine ⟨c * g, mem_normalizer_of_map_conj_eq' ?_, ?_⟩
   · have e1 : (c : Cr) * g = k⁻¹ * (k * c * g) := by group
     have e2 : (subW jWords).map (MulAut.conj ((c : Cr) * g)).toMonoidHom =
         ((subW jWords).map (MulAut.conj (k * c * g)).toMonoidHom).map
           (MulAut.conj k⁻¹).toMonoidHom := by
-      rw [map_conj_mul, ← e1]
+      rw [szz_map_conj_mul, ← e1]
     have e3 : ((subW jWords).map (MulAut.conj k).toMonoidHom).map
         (MulAut.conj k⁻¹).toMonoidHom = subW jWords := by
-      rw [map_conj_mul, inv_mul_cancel]
+      rw [szz_map_conj_mul, inv_mul_cancel]
       ext w
       simp
     rw [e2, h2]

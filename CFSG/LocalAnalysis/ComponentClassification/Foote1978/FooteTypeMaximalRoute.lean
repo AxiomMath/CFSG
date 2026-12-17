@@ -135,13 +135,9 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitTypeStep
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitPointed
 import CFSG.Blueprint.NativeSporadic
-import Certificates.Certificate2111
-import Certificates.Certificate2112
 import Certificates.Certificate2114
-import Certificates.Certificate2116
 import Certificates.Certificate2117
 import Certificates.Certificate2329
-import Certificates.Certificate3168
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalTools
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitComponentLayer
 import CFSG.GroupTheory.InvolutionPair
@@ -212,8 +208,6 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCDiagCover
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCDiagUniq
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB516PumpTools
 import CFSG.GroupTheory.ElementaryAbelianTransport
-import Certificates.Certificate2021
-import Certificates.Certificate2022
 import CFSG.GH74.GLS.IVK.Defs
 import CFSG.GH74.GLS.IVK.L2.Transport
 import CFSG.GH74.GLS.IVK.L2.Lemma13
@@ -319,8 +313,6 @@ import CFSG.GroupTheory.ABGDGroups.LinearSignalizers
 import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
-import Certificates.Certificate1
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate5
@@ -443,7 +435,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporTh
 public import CFSG.RankThree.Native.Fi22FiveCheckInputs
 public import CFSG.RankThree.PartOne.KLR.Final
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.RankThree.PartTwo.Sec8.Steps
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660

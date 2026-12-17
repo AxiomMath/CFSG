@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpLabelOrbit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Smith
 import CFSG.LieType.Steinberg.CurtisDatum.TorusSums
 import CFSG.Quasithin.Background.SmithB45U3Class
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,9 +29,6 @@ private theorem spLB_corootChar_one {K : Type} [Field K] [Finite K] [CharP K 2] 
     χ (corootSp i 1) = 1 := by
   rw [map_one]
   exact ht.chi_one
-
-private theorem spLB_card_units (K : Type) [Field K] [Finite K] : Nat.card Kˣ = Nat.card K - 1 :=
-  Nat.card_units K
 
 private theorem spLB_two_le_card (K : Type) [Field K] [Finite K] [CharP K 2] :
     2 ≤ Nat.card K :=
@@ -122,7 +120,7 @@ private theorem spLB_label_nontrivial {K : Type} [Field K] [Finite K] [CharP K 2
   have he0 : e ≠ 0 := by
     intro h0
     exact hu₀ (by rw [he_val u₀, h0, pow_zero])
-  rw [spLB_card_units K] at he_lt
+  rw [natCard_units_eq K] at he_lt
   have hK2 : 2 ≤ Nat.card K := spLB_two_le_card K
   refine ⟨e, by omega, ?_, ?_, he_val⟩
   · constructor

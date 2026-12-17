@@ -42,7 +42,7 @@ theorem zStar_of_connected {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
   set Y := exactLayer Ω a with hY
   have hzH : z ∈ H := exactLayer_le_centralizer Ω a hzY
   have hBN : ∀ b ∈ H, b ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun b hb =>
-    T7L.mem_normalizer_oddCoreOf
+    mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (conjSub_exactLayer hΩ.conjInvariant hb))
   have hOY : oddCoreOf Y ≤ oddCoreOf H :=
     Balance.le_oddCoreIn_of_normalizes

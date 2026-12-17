@@ -6,6 +6,7 @@ import Certificates.Kernel.PermCent.KG5120A
 import Certificates.Kernel.PermCent.KG5120B
 import Certificates.Kernel.PermCent.KG5120C
 import Certificates.Kernel.PermCent.KG5120D
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -14,14 +15,14 @@ open CFSG.GH74.KGroups CFSG.GH74.KGroups.L33 CFSG.Certificates.Kernel.PkCV
 
 namespace Certificates
 
-private theorem e27_5120 : e27free (elemsT QA) = true := by
+public theorem e27_5120 : e27free (elemsT QA) = true := by
   rw [elemsT_eq_elemsC, e27free_C, e27freeF_eq]
   have hb : ∀ j < 8, L33A.e27B j = true := by
     intro j hj
     interval_cases j
     exacts [L33A.e27B0, L33A.e27B1, L33A.e27B2, L33A.e27B3, L33A.e27B4, L33A.e27B5, L33A.e27B6,
       L33A.e27B7]
-  exact all_of_chunks _ _ 1404 8 L33A.kLen hb
+  exact CFSG.all_of_keyChunks _ _ 1404 8 L33A.kLen hb
 
 open CFSG in
 open CFSG.GH74 in
@@ -48,7 +49,7 @@ theorem certificate5120 : (QP13.check = true ∧ QP13.orderCertificate = 5616)
     ?_, ?_, ?_, ?_, e27_5120, ?_, ?_, ?_, K5120.kBlk, ?_⟩
   · rw [← ev_cOf PA, ← ev_cOf PB, orderIs_C, orderIs_C, pairInvB_C]
     exact K5120.kOrd
-  · rw [← map_cOf_ev QA.original.toList, ← ev_cOf PA, ← ev_cOf PB, norm_C]
+  · rw [← Gs03.map_ev_cOf QA.original.toList, ← ev_cOf PA, ← ev_cOf PB, norm_C]
     exact K5120.kNorm
   · rw [elemsT_eq_elemsC, ← ev_cOf PA, ← ev_cOf PB, centTriv_C]
     exact K5120.kCent

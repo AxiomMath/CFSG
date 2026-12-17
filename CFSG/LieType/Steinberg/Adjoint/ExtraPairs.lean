@@ -18,11 +18,11 @@ theorem f4Data_checkPairNorm : f4Data.checkPairNorm = true := by decide +kernel
 theorem e8Data_checkPairNorm : e8Data.checkPairNorm = true := by decide +kernel
 
 theorem f4Data_valid : f4Data.Valid :=
-  ⟨f4Data_checkTables, f4Data_checkSimple, f4Data_checkWeyl, f4Data_checkPairs,
+  ⟨CertificateChecks.Batch117.f4Data_checkTables, CertificateChecks.Batch117.f4Data_checkSimple, CertificateChecks.Batch117.f4Data_checkWeyl, CertificateChecks.Batch117.f4Data_checkPairs,
     f4Data_checkPairNorm⟩
 
 theorem e8Data_valid : e8Data.Valid :=
-  ⟨e8Data_checkTables, e8Data_checkSimple, e8Data_checkWeyl, e8Data_checkPairs,
+  ⟨CertificateChecks.Batch117.e8Data_checkTables, CertificateChecks.Batch117.e8Data_checkSimple, e8Data_checkWeyl, e8Data_checkPairs,
     e8Data_checkPairNorm⟩
 
 end CFSG.LieType.Steinberg.Adjoint

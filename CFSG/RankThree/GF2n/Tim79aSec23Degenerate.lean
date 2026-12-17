@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Tim79aSec23Linear
 public import CFSG.RankThree.GF2n.Tim79aSec23Alt6
 public import CFSG.RankThree.GF2n.Tim79aSec23Inputs
 public import CFSG.CGT.T75E.Nondegenerate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem lemma26_psl_or_a6 {K : Type} [Group K] [Finite K] [IsSimpleGroup K] {T :
       Nonempty (K ≃* alternatingGroup (Fin 6)) := by
   rcases arsHyp_or_exc_of_hyp (hyp_of_lemma26Hyp hyp hnd) with hars | hA | hJ
   · obtain ⟨A, hA⟩ := rootGroupsIn_nonempty hyp
-    obtain ⟨n, f, hn, hf, hL⟩ := lieModel_psl_of_isTI hars (isTI_rootGroupsIn hyp hars) hA
+    obtain ⟨n, f, hn, hf, hL⟩ := Timmesfeld.ARS.lieModel_PSL_of_isTI hars (isTI_rootGroupsIn hyp hars) hA
     exact Or.inl ⟨n, f, hn, hf, statedClassicalModel_of_lieModel_psl hL⟩
   · exact Or.inr hA
   · exact (j2_excl K T hyp hnd hJ).elim
@@ -84,7 +85,7 @@ theorem degenerate_of_inputs (h : Tim75aTINotWCRoot) (hd : Sec23Data V H) :
   · obtain ⟨hsimple, hstr⟩ := hc.wc_structure hd hnd h4' hwc
     rcases hstr with ⟨n, f, hn, hf, hM⟩ | hA6
     · obtain ⟨-, F, hFfield, hFfin, hF, ⟨e'⟩⟩ := hM
-      have : CharP F 2 := charP_two_of_card hF
+      have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       obtain ⟨-, hV, -⟩ := lin_wc hn e' hwc (hc.Vtilde_ne_bot hd)
       exact hc.false_of_linear hd hn e' hV
     · obtain ⟨e'⟩ := hA6

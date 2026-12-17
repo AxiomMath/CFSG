@@ -15,7 +15,7 @@ theorem injective_map_conj_pow_of_forall_lt {G : Type*} [Group G] {L : Subgroup 
     apply hmove (j - i) (by omega) (by omega)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hj : t ^ j = t ^ i * t ^ (j - i) := by rw [← pow_add]; congr 1; omega
-    rw [hj, map_conj_mul_eq] at he
+    rw [hj, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at he
     exact (Subgroup.map_injective (MulAut.conj (t ^ i)).injective he).symm
   intro i j hij
   by_contra hne

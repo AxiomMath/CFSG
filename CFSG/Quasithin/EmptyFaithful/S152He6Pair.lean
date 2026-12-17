@@ -299,26 +299,26 @@ theorem caseI_data {a a' : MulAut W} (ha : a ∈ P.A) (ha' : a' ∈ P.A') (ha1 :
     apply ha'1
     have hle : fixV P.A ⊔ fixV P.A' ≤ fixV (Subgroup.zpowers a') := by
       refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-      · rw [CFSG.QuasithinUnique.Setup.X1.mem_fixV_zpowers]
+      · rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
         exact h1 u hu
-      · rw [CFSG.QuasithinUnique.Setup.X1.mem_fixV_zpowers]
+      · rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
         exact ha'D' u hu
     rw [hsup] at hle
     refine MulEquiv.ext fun w => ?_
-    exact (CFSG.QuasithinUnique.Setup.X1.mem_fixV_zpowers).1 (hle (Subgroup.mem_top w))
+    exact (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 (hle (Subgroup.mem_top w))
   have hQne : cmt a (fixV P.A') ≠ ⊥ := by
     intro h
     have h1 := cmt_eq_bot_iff.1 h
     apply ha1
     have hle : fixV P.A ⊔ fixV P.A' ≤ fixV (Subgroup.zpowers a) := by
       refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-      · rw [CFSG.QuasithinUnique.Setup.X1.mem_fixV_zpowers]
+      · rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
         exact haD u hu
-      · rw [CFSG.QuasithinUnique.Setup.X1.mem_fixV_zpowers]
+      · rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
         exact h1 u hu
     rw [hsup] at hle
     refine MulEquiv.ext fun w => ?_
-    exact (CFSG.QuasithinUnique.Setup.X1.mem_fixV_zpowers).1 (hle (Subgroup.mem_top w))
+    exact (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 (hle (Subgroup.mem_top w))
   refine ⟨fixV P.A, fixV P.A', fun g hg u hu => P.fixA'_inv hg hu,
     fun g hg u hu => P.fixA_inv hg hu, hPne, hQne, ?_, ?_, ?_⟩
   · intro v hv

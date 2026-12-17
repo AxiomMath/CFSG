@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight103FourKey
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight103FourKeyU4Syl3
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102U45KeyU4Out
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102U45KeyU4Torus
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -23,7 +24,7 @@ private lemma exists_rootsOfUnity_orderOf_eq_prime (h : UnitaryFieldData 2 f K) 
   have hK : Nat.card K = (2 ^ f) ^ 2 := by
     rw [h.card, show 2 * f = f * 2 by ring, pow_mul]
   have hcard : Nat.card (rootsOfUnity (2 ^ f + 1) K) = 2 ^ f + 1 := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, hK]
+    rw [natCard_rootsOfUnity_eq_gcd, hK]
     refine Nat.gcd_eq_right ?_
     refine ⟨2 ^ f - 1, ?_⟩
     have h := sq_tsub_sq (2 ^ f) 1

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofA7Z3
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofOneTwoLinAlg
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -86,15 +88,6 @@ section Lift
 variable {X : Type} [Group X] [Finite X] {T : Type*} [Group T] (ψ : X →* T) {O : Subgroup X}
 
 omit [Finite X] in
-theorem isPGroup_zpowers_of_pow {p : ℕ} {b : X} (hb : b ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers b) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [pow_one, Subgroup.coe_pow, ← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hb, one_zpow, OneMemClass.coe_one]
-
-omit [Finite X] in
 theorem eq_one_of_three_pow {x : X} {r : ℕ} (hx : x ^ 3 ^ r = 1) (hxO : x ∈ O)
     (hO3 : ¬ 3 ∣ Nat.card O) : x = 1 := by
   have h1 : orderOf x ∣ 3 ^ r := orderOf_dvd_of_pow_eq_one hx
@@ -126,7 +119,7 @@ theorem exists_lift_commute (hker : ∀ x, ψ x = 1 ↔ x ∈ O) (hO3 : ¬ 3 ∣
     refine ⟨fun n hn g => ?_⟩
     rw [← hker] at hn ⊢
     rw [map_mul, map_mul, hn, mul_one, map_inv, mul_inv_cancel]
-  have hU := isPGroup_zpowers_of_pow hb
+  have hU := ggIsPGroup_zpowers hb
   have hNtop : Subgroup.normalizer (O : Set X) = ⊤ := Subgroup.normalizer_eq_top_iff.mpr hON
   obtain ⟨v, hv, hfix⟩ := PartOne.Sec159.exists_fixed_in_coset hU hO3
     (fun u _ => hNtop ▸ Subgroup.mem_top u) (hNtop ▸ Subgroup.mem_top l)
@@ -224,7 +217,7 @@ theorem false_of_alt7_local {G : Type} [Group G] [Finite G] {L : Subgroup G} {p 
       rw [hdg]
       group
   set O := CFSG.oddCore L with hOdef
-  have hOodd : Odd (Nat.card O) := CFSG.ABGDGroups.odd_card_oddCore L
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
   set ρ : L →* Module.End (ZMod p) (Additive (Dg ⧸ frattini Dg)) :=
     (frattiniLinN p Dg).comp (Subgroup.inclusion hLN) with hρ
   have hρconj : ∀ (k x : L) (μ : ZMod p),
@@ -324,17 +317,17 @@ theorem false_of_alt7_local {G : Type} [Group G] [Finite G] {L : Subgroup G} {p 
       · rw [map_mul, map_mul, map_inv] at hxk
         have := hconj' _ hxk
         rwa [show (ψL ω)⁻¹ * (ψL ω * ψL x * (ψL ω)⁻¹) * ψL ω = ψL x by group] at this
-  have hUω : IsPGroup 3 (Subgroup.zpowers ω) := isPGroup_zpowers_of_pow hω3
+  have hUω : IsPGroup 3 (Subgroup.zpowers ω) := ggIsPGroup_zpowers hω3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨SP, hSP⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 2
+  obtain ⟨SP, hSP⟩ := exists_invariant 3 2
     hUω hP3 (P.normalizerMonoidHom.comp (Subgroup.inclusion
       ((Subgroup.zpowers_le).mpr hωP)))
   set S : Subgroup L := (SP : Subgroup P).map P.subtype with hS
   have hS2 : IsPGroup 2 S := SP.isPGroup.map _
   have hSP' : S ≤ P := Subgroup.map_subtype_le _
   have hSO : ∀ x ∈ S, x ∈ O → x = 1 := fun x hxS hxO =>
-    eq_one_of_two_of_odd hS2 hOodd hxS hxO
+    eq_one_of_two_odd hS2 hOodd hxS hxO
   have hinjS : ∀ x ∈ S, ∀ y ∈ S, ψL x = ψL y → x = y := by
     intro x hx y hy hxy
     have h1 : x⁻¹ * y = 1 := hSO _ (mul_mem (inv_mem hx) hy)

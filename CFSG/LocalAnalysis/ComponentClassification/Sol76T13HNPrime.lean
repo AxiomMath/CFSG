@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13HPerm
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -10,18 +12,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.ComponentClassific
   CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G] {𝒜 : Thm13Ambient}
-
-theorem mem_kStarComponents_normalizer {N K : Subgroup G} (hK : K ∈ kStarComponents N) :
-    K ∈ kStarComponents (normalizer (solomonKStarOf N : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKD : K ≤ solomonKStarOf N := le_iSup₂_of_le K hK le_rfl
-  have hKDc := isTwoComponentIn_of_le hK.1 hKD (solomonKStarOf_le N)
-  have hDn : ((solomonKStarOf N).subgroupOf
-      (normalizer ((solomonKStarOf N : Subgroup G) : Set G))).Normal :=
-    Subgroup.normal_in_normalizer
-  refine ⟨⟨hKD.trans le_normalizer, ?_⟩, hK.2⟩
-  exact (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hKD le_normalizer
-    hDn.isSubnormal).mpr hKDc.2
 
 theorem lemma313NarrowInputFor_of_nPrime_twoPart (hq : QuasisimpleTwoPartInput)
     (h𝒜 : ∀ (G : Type) [Group G] [Finite G], 𝒜 G → KStarKProper G)
@@ -73,7 +63,7 @@ theorem fusionZStar_map_le_coreActionKernel (L : Subgroup G) :
   refine ⟨le_normalizer u'.2, fun j hj => ?_⟩
   have hzc : QuotientGroup.mk' (pPrimeCore 2 ↥L) u' ∈ center (↥L ⧸ pPrimeCore 2 ↥L) := by
     have hu'Z' : u' ∈ Open.fusionZStar ↥L := hu'Z
-    rw [Sol78.fusionZStar_eq_comap, mem_comap] at hu'Z'
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hu'Z'
     exact hu'Z'
   have hc := mem_center_iff.mp hzc (QuotientGroup.mk' (pPrimeCore 2 ↥L) ⟨j, hj⟩)
   have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥L) ((⟨j, hj⟩ : ↥L)⁻¹ * u'⁻¹ * ⟨j, hj⟩ * u') = 1 := by
@@ -129,7 +119,7 @@ theorem inf_le_fusionZStar_of_not_le {K C : Subgroup G}
   · intro x hx
     have hxN : (⟨x, hx.1⟩ : ↥K) ∈ N := hx.2
     have hxZ : (⟨x, hx.1⟩ : ↥K) ∈ Open.fusionZStar ↥K := by
-      rw [Sol78.fusionZStar_eq_comap, mem_comap]
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap]
       exact hcen (mem_map_of_mem _ hxN)
     exact ⟨_, hxZ, rfl⟩
 
@@ -149,8 +139,8 @@ theorem le_sup_coreActionKernel_of_inner {K L : Subgroup G}
   have hlt : K ⊔ C < L ⊔ C := lt_of_le_of_ne (sup_le hin le_sup_right) fun h =>
     hLK (by rw [h]; exact le_sup_left)
   have hcardlt := Subgroup.card_lt_of_lt hlt
-  have h1 := Sol78.card_sup_mul_card_inf' hKC
-  have h2 := Sol78.card_sup_mul_card_inf' hLC
+  have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hKC
+  have h2 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hLC
   have h3 : Nat.card (K ⊓ C : Subgroup G) ≤ Nat.card (L ⊓ C : Subgroup G) :=
     calc Nat.card (K ⊓ C : Subgroup G) ≤ Nat.card ((Open.fusionZStar ↥K).map K.subtype) :=
           Subgroup.card_le_of_le (inf_le_fusionZStar_of_not_le hKq hKres hKC hnt)
@@ -199,14 +189,14 @@ theorem le_sup_coreActionKernel_of_outer_solvable {K L : Subgroup G}
         coe_inclusion]
       group
     have hkN : k⁻¹ ∈ normalizer (((pPrimeCore 2 ↥L).map L.subtype : Subgroup G) : Set G) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L)
+      normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L)
         (inv_mem (hKL hk))
     have h3 := (mem_normalizer_iff.mp hkN _).mp h2
     rw [show j⁻¹ * ((ℓ : G)⁻¹ * k)⁻¹ * j * ((ℓ : G)⁻¹ * k) =
       k⁻¹ * ((k : G) * j⁻¹ * k⁻¹ * ((ℓ : G) * j * (ℓ : G)⁻¹)) * k⁻¹⁻¹ by group]
     exact h3
   rw [show k = (ℓ : G) * ((ℓ : G)⁻¹ * k) by group]
-  exact mul_mem (mem_sup_left ℓ.2) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left ℓ.2) (Subgroup.mem_sup_right hc)
 
 theorem le_sup_coreActionKernel_of_schreier
     (hS : CFSG.LocalAnalysis.ComponentInitial.SchreierFor Blueprint.Catalog)
@@ -236,7 +226,7 @@ theorem lemma313NarrowNPrimeInputFor_of_schreier
   have hLc : IsTwoComponentIn (conjugate K g) (conjugate N g) :=
     Sol76.isTwoComponentIn_map (MulAut.conj g⁻¹) hK.1
   have hLs : conjugate K g ∈ solomonKStar G := Sol76.conjugate_mem_solomonKStar hK.2 g
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   have hinner := le_sup_coreActionKernel_of_schreier hS (h𝒜 G hG) hLc hLs hKperf hKN'
   have hKq := isQuasisimple_quotient_of_isPComponent hK.1.1 hK.1.2
   have hKres := oddResidualIn_eq_self_of_isPComponent hK.1.1 hK.1.2

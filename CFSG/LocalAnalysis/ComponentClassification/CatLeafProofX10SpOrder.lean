@@ -3,19 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpArith
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.CatLeafProof.X10Sp
-
-theorem mul_eq_mul_of_card_eq {N D₁ D₂ R M₁ M₂ : ℕ} (hR : 0 < R) (h1 : N * D₁ = R * M₁)
-    (h2 : N * D₂ = R * M₂) : M₁ * D₂ = M₂ * D₁ := by
-  apply Nat.eq_of_mul_eq_mul_left hR
-  calc R * (M₁ * D₂) = (R * M₁) * D₂ := by ring
-    _ = N * D₁ * D₂ := by rw [h1]
-    _ = N * D₂ * D₁ := by ring
-    _ = R * M₂ * D₁ := by rw [h2]
-    _ = R * (M₂ * D₁) := by ring
 
 theorem pow_pow_eq_of_mul_eq {p f₁ f₂ e₁ e₂ : ℕ} (h : e₁ * f₁ = e₂ * f₂) :
     (p ^ f₁) ^ e₁ = (p ^ f₂) ^ e₂ := by
@@ -27,10 +20,6 @@ theorem three_le_and_gcd {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ 
     (show 3 ≤ p by have := hp.two_le; omega).trans (Nat.le_self_pow (by omega) p)
   obtain ⟨t, ht⟩ : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   refine ⟨h3, Nat.gcd_eq_left ⟨t, by omega⟩⟩
-
-theorem prod_Icc_one_two (q : ℕ) :
-    ∏ i ∈ Finset.Icc 1 2, (q ^ (2 * i) - 1) = (q ^ 2 - 1) * (q ^ 4 - 1) := by
-  rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
 
 theorem false_of_card_psl_psp4 {p f f' n N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hf' : 1 ≤ f') (hn : 3 ≤ n) (hn4 : n ≠ 4)
@@ -45,8 +34,8 @@ theorem false_of_card_psl_psp4 {p f f' n N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set q' := p ^ f' with hq'def
   have hR : q' ^ (n * (n - 1) / 2) = q ^ (2 ^ 2) := pow_pow_eq_of_mul_eq hv
   rw [hR] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (by positivity) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (by positivity) h1 h2
   set g := Nat.gcd n (q' - 1)
   have hg1 : 1 ≤ g := Nat.gcd_pos_of_pos_left _ (by omega)
   rcases (show n = 3 ∨ 5 ≤ n by omega) with rfl | h5
@@ -165,8 +154,8 @@ theorem false_of_card_psu_psp4 {p f f' n N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set q' := p ^ f' with hq'def
   have hR : q' ^ (n * (n - 1) / 2) = q ^ (2 ^ 2) := pow_pow_eq_of_mul_eq hv
   rw [hR] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (by positivity) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (by positivity) h1 h2
   set g := Nat.gcd n (q' + 1)
   have hg1 : 1 ≤ g := Nat.gcd_pos_of_pos_left _ (by omega)
   rcases (show n = 3 ∨ 5 ≤ n by omega) with rfl | h5
@@ -244,10 +233,10 @@ theorem false_of_card_psp_psp4 {p f f' m N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set r := p ^ f'
   have hR : r ^ (m ^ 2) = q ^ (2 ^ 2) := pow_pow_eq_of_mul_eq hv
   rw [hR, hg'] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (by positivity) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (by positivity) h1 h2
   have hM' : ∏ i ∈ Finset.Icc 1 m, (r ^ (2 * i) - 1) = (q ^ 2 - 1) * (q ^ 4 - 1) := by omega
-  have hP := prod_Icc_pow_two_mul_sub_one_le r m
+  have hP := prod_two_mul_le r m
   rw [hM'] at hP
   have hlow := psp4_sq_lower hq3
   have h12 : q ^ 12 = r ^ (3 * m ^ 2) := by

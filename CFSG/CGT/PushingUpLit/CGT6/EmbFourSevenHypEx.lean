@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenHyp
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -177,18 +178,6 @@ theorem prod_prod_eq_cyc_cyc (p : ℕ) [NeZero p] {a b : MulAut V} (hab : a * b 
 end Cyc
 
 section Exists
-
-theorem mem_fixV_sup_zpowers {H : Subgroup (MulAut V)} {g : MulAut V} {u : V}
-    (hH : u ∈ fixV H) (hg : g u = u) : u ∈ fixV (H ⊔ Subgroup.zpowers g) := by
-  have hle : H ⊔ Subgroup.zpowers g ≤ MulAction.stabilizer (MulAut V) u := by
-    refine sup_le (fun h hh => ?_) (Subgroup.zpowers_le.mpr ?_)
-    · simpa [MulAction.mem_stabilizer_iff] using hH h hh
-    · simpa [MulAction.mem_stabilizer_iff] using hg
-  intro x hx
-  simpa [MulAction.mem_stabilizer_iff] using hle hx
-
-theorem fixV_bot : fixV (⊥ : Subgroup (MulAut V)) = ⊤ :=
-  eq_top_iff.mpr fun v _ x hx => by rw [Subgroup.mem_bot.mp hx]; rfl
 
 theorem ker_normK_ne_bot (hV : ∀ v : V, v ^ 2 = 1) (E : Subgroup (MulAut V)) [Fintype ↥E]
     (hoddE : Odd (Fintype.card ↥E)) (hE : E ≠ ⊥) : (normK E).ker ≠ ⊥ := by

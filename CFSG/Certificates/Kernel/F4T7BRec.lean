@@ -5,6 +5,9 @@ import all CFSG.Fischer.F4
 import all CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Checks
 public import CFSG.Certificates.Kernel.F4M3BSound
 public import Certificates.Data.Kernel.F4T7B
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -90,22 +93,6 @@ theorem mulOf_vb (w : V3) (u : Pt) (hu : PtOK u) :
   simp only [NZL, List.any_cons, List.any_nil, Bool.or_false, Bool.or_assoc]
   rfl
 
-theorem all_congr' {γ : Type} {l : List γ} {p q : γ → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
-theorem any_congr' {γ : Type} {l : List γ} {p q : γ → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.any_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
 theorem andL_bool (l : List Bool) : andL boolOps l = l.all id := by
   induction l with
   | nil => rfl
@@ -125,11 +112,11 @@ theorem orL_bool (l : List Bool) : orL boolOps l = l.any id := by
 theorem stabT_bits (A : M3) (om : List Pt) (hom : ∀ u ∈ om, PtOK u) :
     stabT boolOps (mtab boolOps (bits A) om) = stabOf (om.map ptOf) ((om.map ptOf).map (mulV A)) := by
   simp only [stabT, mtab, stabOf, andL_bool, List.all_map, List.any_map, List.map_map]
-  apply all_congr'
+  apply all_eq_of
   intro u hu
   simp only [Function.comp]
   rw [orL_bool, List.any_map]
-  apply any_congr'
+  apply KTabPack.any_congr_mem
   intro v hv
   simp only [Function.comp, id]
   rw [img_bits A u (hom u hu), mulOf_vb _ v (hom v hv)]

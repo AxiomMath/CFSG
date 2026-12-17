@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.P4InspOrthA8
 public import CFSG.Quasithin.Background.P4InspOrthMinus6
 public import CFSG.Quasithin.Background.P4InspOrthPlus4
 public import CFSG.Quasithin.Background.P4InspOrthSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -37,7 +39,7 @@ theorem big_cases [Finite U] {f : LinearMap.BilinForm (ZMod 2) U} {M K Q : Subgr
     have hdim : 2 < Module.finrank (ZMod 2) U := hD.dim
     have : FiniteDimensional (ZMod 2) U := Module.Finite.of_finite
     have heven : Even (Module.finrank (ZMod 2) U) :=
-      CFSG.ComponentClassification.CatalogueBAlternatingIsometry.even_finrank f hsymp.1
+      even_finrank_of_alt_nondegenerate f hsymp.1
         (p4inspsp_nondeg hsymp)
     have hcases : Module.finrank (ZMod 2) U = 4 ∨ 6 ≤ Module.finrank (ZMod 2) U := by
       obtain ⟨k, hk⟩ := heven
@@ -50,7 +52,7 @@ theorem big_cases [Finite U] {f : LinearMap.BilinForm (ZMod 2) U} {M K Q : Subgr
       exact hns (isStronglyQuasithin_of_alt (n := 6) (Or.inr (Or.inl rfl)) φ)
     · left
       have : IsSimpleGroup ↥(spSub f) := p4inspsp_isSimpleGroup_spSub hsymp h6
-      have hKeq : K = spSub f := p4inspsp_eq_of_normalized hD.K_le hD.K_norm
+      have hKeq : K = spSub f := eq_of_normalized_of_simple hD.K_le hD.K_norm
         (p4inspsp_ne_bot hD.K_irr (by omega))
       exact ⟨rfl, hKeq, h6⟩
   ·
@@ -65,7 +67,7 @@ theorem big_cases [Finite U] {f : LinearMap.BilinForm (ZMod 2) U} {M K Q : Subgr
       have hJΩ := p4insporth_comm_le_omega hf h4 hq
       have hMO : M ≤ orthSub q ∧ ⁅orthSub q, orthSub q⁆ ≤ M := by
         rcases hM with rfl | rfl
-        · exact ⟨le_rfl, p4insporth_comm_le_self _⟩
+        · exact ⟨le_rfl, Subgroup.commutator_le_self _⟩
         · exact ⟨g12o_omegaSub_le_orthSub hq hf, hJΩ⟩
       have hK0 : K ≠ ⊥ := p4insporth_ne_bot hD.K_irr (by omega)
       have key : IsSimpleGroup ↥⁅orthSub q, orthSub q⁆ → K = ⁅orthSub q, orthSub q⁆ := fun hs =>

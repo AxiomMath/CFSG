@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.EmptyFaithful.S152N2Lin
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -159,14 +160,9 @@ section Cyclic
 
 variable {V : Type*} [CommGroup V]
 
-theorem inv_eq_self_of_exp_two (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v := by
-  have := hV v
-  rw [pow_two, mul_eq_one_iff_eq_inv] at this
-  exact this.symm
-
 theorem commHom_commHom (hV : ∀ v : V, v ^ 2 = 1) (c : MulAut V) (v : V) :
     commHom c (commHom c v) = commHom (c * c) v := by
-  simp only [commHom_apply, MulAut.mul_apply, map_mul, inv_eq_self_of_exp_two hV]
+  simp only [commHom_apply, MulAut.mul_apply, map_mul, inv_eq_self_of hV]
   have h1 : c v * c v = 1 := by rw [← pow_two]; exact hV _
   calc c (c v) * c v * (c v * v) = c (c v) * (c v * c v) * v := by ac_rfl
     _ = c (c v) * v := by rw [h1]; simp
@@ -187,13 +183,13 @@ theorem not_centralizes_fixV_sq [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hcard : 
   have hker : (commHom c).ker = fixV (Subgroup.zpowers (c ^ 2)) := by
     rw [ker_commHom]
     ext v
-    rw [mem_fixV_zpowers_iff, mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply]
     constructor
     · intro h
       have : (c ^ 2) v = c (c v) := by rw [pow_two, MulAut.mul_apply]
       rw [this, h, h]
     · intro h
-      exact hcen v ((mem_fixV_zpowers_iff).mpr h)
+      exact hcen v ((mem_fixV_zpowers_iff_apply).mpr h)
   have hkc : Nat.card (commHom c).ker = 4 := by rw [hker]; exact hW
   have hrc : Nat.card (commHom c).range = 4 := by
     have := Subgroup.card_ker_mul_card_range (commHom c)

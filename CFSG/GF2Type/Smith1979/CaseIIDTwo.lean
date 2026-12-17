@@ -27,7 +27,7 @@ theorem orbit_Rbar_eq : (MulAction.orbit (Rbar S g t) (S.cl (g * S.z * g⁻¹)) 
   · rintro ⟨x, rfl⟩
     refine ⟨apply_mem_Vt_of_mem_Rbar D.H.conj_mem x.2 (cl_a_mem_Vt D.ht), ?_⟩
     intro h
-    exact cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne ((LinearEquiv.map_eq_zero_iff _).mp h)
+    exact Setting.cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne ((LinearEquiv.map_eq_zero_iff _).mp h)
   · rintro ⟨hv, hv0⟩
     obtain ⟨x, hx, hvx⟩ := D.hL.mem_orbit ⟨v, hv⟩ (fun h => hv0 (congrArg Subtype.val h))
     exact ⟨⟨x, hx⟩, hvx.symm⟩

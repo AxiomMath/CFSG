@@ -32,12 +32,6 @@ theorem isSylowTwoOf_map {Δ : Type*} [Group Δ] {B L : Subgroup Γ} (hB : IsSyl
   exact fun hd => hB.2.2 (hd.trans h1)
 
 omit [Finite Γ] in
-theorem isSylowTwoOf_of_le {P T L : Subgroup Γ} (hP : IsSylowTwoOf P L) (hPT : P ≤ T) (hTL : T ≤ L)
-    (hT : IsPGroup 2 T) : IsSylowTwoOf T L := by
-  refine ⟨hTL, hT, fun hd => hP.2.2 (hd.trans ?_)⟩
-  exact Subgroup.index_dvd_of_le (fun x hx => hPT hx)
-
-omit [Finite Γ] in
 theorem isSylowTwoOf_sup_of_commute {A B PA PB : Subgroup Γ} (hA : IsSylowTwoOf PA A)
     (hB : IsSylowTwoOf PB B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     IsSylowTwoOf (PA ⊔ PB) (A ⊔ B) := by
@@ -117,7 +111,7 @@ theorem isSylowTwoOf_inf_iSup {T : Subgroup Γ} (hT : IsPGroup 2 T) (𝒪 : Fins
     have hca : ∀ x ∈ a, ∀ y ∈ ⨆ A ∈ s, A, x * y = y * x := fun x hx y hy =>
       Subgroup.mem_centralizer_iff.mp (hle hy) x hx
     have h2 := isSylowTwoOf_sup_of_commute (hsyl a (Finset.mem_insert_self a s)) ih' hca
-    exact isSylowTwoOf_of_le h2
+    exact H13.F431.TwoF4.sylowTwoOf_of_le h2
       (sup_le (inf_le_inf_left T le_sup_left) (inf_le_inf_left T le_sup_right)) inf_le_right
       (hT.to_le inf_le_left)
 
@@ -143,14 +137,6 @@ theorem charTwo_of_le {X S H : Subgroup G} (hyp : Asc81bHyp X S) (hQH : pCoreOf 
   rintro g ⟨hgH, hgC⟩
   exact hQle (hyp.charTwo ⟨hHX hgH,
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hQle) hgC⟩)
-
-theorem isSylowTwoOf_subgroupOf {A B X : Subgroup G} (h : IsSylowTwoOf A B) (hBX : B ≤ X) :
-    IsSylowTwoOf (A.subgroupOf X) (B.subgroupOf X) := by
-  refine ⟨fun x hx => h.1 hx, h.2.1.comap_subtype, ?_⟩
-  have : ((A.subgroupOf X).subgroupOf (B.subgroupOf X)).index = (A.subgroupOf B).index :=
-    Subgroup.relIndex_subgroupOf hBX
-  rw [this]
-  exact h.2.2
 
 end Generic
 
@@ -207,7 +193,7 @@ theorem isSylowTwoOf_barM_inf (hyp : Asc81bHyp X S) (hL : IsTwoPrimeComponent X 
     (hsyl : IsSylowTwoOf (S ⊓ L) L) : IsSylowTwoOf (barM X S ⊓ barM X L) (barM X L) := by
   have h1 := isSylowTwoOf_map (isSylowTwoOf_subgroupOf hsyl hL.le)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥X))
-  refine isSylowTwoOf_of_le h1 ?_ inf_le_right
+  refine H13.F431.TwoF4.sylowTwoOf_of_le h1 ?_ inf_le_right
     ((AscEightFour.barM_isPGroup hyp.twoRadical.isPGroup).to_le inf_le_left)
   exact le_inf (Subgroup.map_mono fun x hx => hx.1) (Subgroup.map_mono fun x hx => hx.2)
 
@@ -216,7 +202,7 @@ theorem isSylowTwoOf_of_mem_orbitFS (hyp : Asc81bHyp X S) (hL : IsTwoPrimeCompon
     (hA : A ∈ orbitFS X S L) : IsSylowTwoOf (barM X S ⊓ A) A := by
   obtain ⟨t, ht, rfl⟩ := mem_orbitFS.mp hA
   have h1 := isSylowTwoOf_map (isSylowTwoOf_barM_inf hyp hL hsyl) (MulAut.conj t).toMonoidHom
-  refine isSylowTwoOf_of_le h1 ?_ inf_le_right
+  refine H13.F431.TwoF4.sylowTwoOf_of_le h1 ?_ inf_le_right
     ((AscEightFour.barM_isPGroup hyp.twoRadical.isPGroup).to_le inf_le_left)
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨?_, ⟨x, hx.2, rfl⟩⟩
@@ -241,7 +227,7 @@ theorem barM_le_normalizer_dBar :
   refine iSup_le fun hA => ?_
   obtain ⟨t, ht, rfl⟩ := mem_orbitFS.mp hA
   refine le_dBar_of_mem (mem_orbitFS.mpr ⟨g * t, (barM X S).mul_mem hg ht, ?_⟩)
-  rw [map_conj_mul_eq]
+  rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
 
 @[expose] noncomputable def hBar (X S L : Subgroup G) : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X) :=
   dBar X S L ⊔ barM X S

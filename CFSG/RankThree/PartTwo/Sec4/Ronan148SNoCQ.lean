@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCrit
 public import CFSG.RankThree.PartTwo.Sec13.Item131bProofHeis
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_surjective_A6 {X : Type} [Group X] [Finite X] (hX : IsType425 X)
     have hcard : Nat.card X = Nat.card N * Nat.card (X ⧸ N) :=
       (Subgroup.card_eq_card_quotient_mul_card_subgroup N).trans (mul_comm _ _)
     rw [Nat.card_congr eN.toEquiv, Nat.card_congr eQ.toEquiv, hZ3, h] at hcard
-  · rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at hcard
+  · rw [card_altGroup (by norm_num)] at hcard
     norm_num [Nat.factorial] at hcard
   · rw [KFacts.KS14.card_nativeM22] at hcard
     norm_num at hcard
@@ -100,7 +101,7 @@ theorem NoCQAt.of_mulEquiv (e : S ≃* T) {s : S} (h : NoCQAt (e s)) : NoCQAt s 
   have eK : K ≃* K.map (e : S →* T) := K.equivMapOfInjective _ e.injective
   refine h (K.map (e : S →* T)) ⟨s, hsK, rfl⟩ ?_ (CFSG.LocalCores.isQuasisimple_of_mulEquiv eK hKq)
     (isType425_theta_congr eK hT)
-  rw [← map_centralizer_singleton_equiv e s]
+  rw [← t1428_map_centralizer e s]
   exact Subgroup.map_mono hKs
 
 omit [Finite T] in

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79aSec22Ti
 public import CFSG.RankThree.GF2n.Tim79aSec23Defs
 public import CFSG.RankThree.GF2n.Tim79aSec2Root
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -146,7 +147,7 @@ theorem eq_one_of_mul_central_mem {X : Type*} [Group X] [Finite X] {D : Set X}
   have he : e ∈ D := hconj d hd g
   have he2 := inv2 e he
   have not2 : ∀ n : ℕ, (d * e) ^ 2 ^ n ≠ 1 := fun n h =>
-    hg (RankThree.GF2n.Tim78.isPGroup_closure_pair_involutions hd2 he2 h)
+    hg (isPGroup_closure_pair_involutions hd2 he2 h)
   rcases hroot.2.1 d hd e he with h2 | h4 | hodd
   · exact not2 1 (by rw [pow_one, ← h2]; exact pow_orderOf_eq_one _)
   · exact not2 2 (by rw [show (2:ℕ) ^ 2 = 4 by norm_num, ← h4]; exact pow_orderOf_eq_one _)

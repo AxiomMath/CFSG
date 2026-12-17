@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import CFSG.LocalAnalysis.ComponentClassification.ElementaryAbelianModule
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,7 +28,7 @@ theorem mulAut_eq_top_of_transvection_mem {E : Type*} [Group E] [Finite E]
     refine hH _ (Additive.toMul v) fun x => ?_
     change x⁻¹ * Additive.toMul (LinearEquiv.transvection hfv (Additive.ofMul x)) ∈ _
     rw [LinearEquiv.transvection.apply, toMul_add, toMul_ofMul, inv_mul_cancel_left]
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one (f (Additive.ofMul x))
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (f (Additive.ofMul x))
       with h | h
     · rw [h, zero_smul, toMul_zero]
       exact one_mem _

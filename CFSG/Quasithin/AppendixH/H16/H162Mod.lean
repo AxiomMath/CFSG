@@ -13,23 +13,7 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H CFSG.Open
 
 variable {V W : Type*} [CommGroup V] [CommGroup W]
 
-private theorem congrHom_apply_apply' (e : V ≃* W) (h : MulAut V) (c : V) :
-    congrHom e h (e c) = e (h c) := by simp
-
-private theorem congrHom_mul_inv' (e : V ≃* W) (g : MulAut V) (y : V) :
-    congrHom e g (e y) * (e y)⁻¹ = e.toMonoidHom (g y * y⁻¹) := by
-  simp
-
 private theorem coe_toMonoidHom (e : V ≃* W) (v : V) : e.toMonoidHom v = e v := rfl
-
-private theorem congrHom_conj' (e : V ≃* W) (h g : MulAut V) :
-    congrHom e (h * g * h⁻¹) = congrHom e h * congrHom e g * (congrHom e h)⁻¹ := by
-  simp only [map_mul, map_inv]
-
-private theorem mulAut_congr_apply_apply (φ : V ≃* W) (f : MulAut V) (v : V) :
-    (MulAut.congr φ) f (φ v) = φ (f v) := by
-  change φ (f (φ.symm (φ v))) = φ (f v)
-  rw [MulEquiv.symm_apply_apply]
 
 theorem fullTranspCenter_map (e : V ≃* W) (G X : Subgroup (MulAut V)) (A V₁ : Subgroup V) :
     FullTranspCenter (G.map (congrHom e)) (X.map (congrHom e)) (A.map e.toMonoidHom)
@@ -43,7 +27,7 @@ theorem fullTranspCenter_map (e : V ≃* W) (G X : Subgroup (MulAut V)) (A V₁ 
     · intro g hg x hx
       have h1 := h.1 (congrHom e g) (Subgroup.mem_map.mpr ⟨g, hg, rfl⟩) (e x)
         (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
-      rwa [congrHom_mul_inv' e g x,
+      rwa [congrHom_mul_inv e g x,
         Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective] at h1
     · intro τ hτ
       let τ' : MulAut ↥(A.map e.toMonoidHom) := (MulAut.congr φ) τ
@@ -54,30 +38,30 @@ theorem fullTranspCenter_map (e : V ≃* W) (G X : Subgroup (MulAut V)) (A V₁ 
         obtain ⟨y, rfl⟩ := φ.surjective x
         have hthis : (τ' (φ y) : W) = e ((τ y : ↥A) : V) := by
           show ((MulAut.congr φ) τ (φ y) : W) = e ((τ y : ↥A) : V)
-          rw [mulAut_congr_apply_apply]
+          rw [AppendixH.H12.Trans.congr_apply_mulAut]
           exact hφ (τ y)
         rw [hthis, hφ y, ← map_inv, ← map_mul]
         exact Subgroup.mem_map.mpr ⟨_, hτ y, rfl⟩
       obtain ⟨g', hg', hg'v⟩ := h.2.1 τ' hτ'
       obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hg'
       refine ⟨g, hg, fun x => e.injective ?_⟩
-      calc e (g (x : V)) = congrHom e g (e (x : V)) := (congrHom_apply_apply' e g (x:V)).symm
+      calc e (g (x : V)) = congrHom e g (e (x : V)) := (H156.congrHom_apply_eg e g (x:V)).symm
         _ = congrHom e g (φ x) := by rw [hφ x]
         _ = (τ' (φ x) : W) := hg'v (φ x)
         _ = (φ (τ x) : W) := by
               show ((MulAut.congr φ) τ (φ x) : W) = (φ (τ x) : W)
-              rw [mulAut_congr_apply_apply]
+              rw [AppendixH.H12.Trans.congr_apply_mulAut]
         _ = e ((τ x : ↥A) : V) := hφ (τ x)
     · intro g hg hgtriv
       have hg1 : congrHom e g = 1 := h.2.2.1 (congrHom e g)
         (Subgroup.mem_map.mpr ⟨g, hg, rfl⟩) fun x hx => by
           obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-          rw [coe_toMonoidHom, congrHom_apply_apply' e g y, hgtriv y hy]
+          rw [coe_toMonoidHom, H156.congrHom_apply_eg e g y, hgtriv y hy]
       exact congrHom_injective e (by rw [hg1, map_one])
     · intro h₀ hh₀ g₀ hg₀
       have h1 := h.2.2.2 (congrHom e h₀) (Subgroup.mem_map.mpr ⟨h₀, hh₀, rfl⟩)
         (congrHom e g₀) (Subgroup.mem_map.mpr ⟨g₀, hg₀, rfl⟩)
-      rw [← congrHom_conj' e h₀ g₀] at h1
+      rw [← congrHom_conj e h₀ g₀] at h1
       obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp h1
       rwa [congrHom_injective e hyeq] at hy
   · intro h
@@ -86,7 +70,7 @@ theorem fullTranspCenter_map (e : V ≃* W) (G X : Subgroup (MulAut V)) (A V₁ 
       obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hg'
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hx'
       change congrHom e g (e x) * (e x)⁻¹ ∈ V₁.map e.toMonoidHom
-      rw [congrHom_mul_inv' e g x]
+      rw [congrHom_mul_inv e g x]
       exact Subgroup.mem_map.mpr ⟨g x * x⁻¹, h.1 g hg x hx, rfl⟩
     · intro τ' hτ'
       let τ : MulAut ↥A := (MulAut.congr φ).symm τ'
@@ -98,29 +82,29 @@ theorem fullTranspCenter_map (e : V ≃* W) (G X : Subgroup (MulAut V)) (A V₁ 
         have h1 := hτ' (φ y)
         rwa [← show (MulAut.congr φ) τ = τ' from MulEquiv.apply_symm_apply (MulAut.congr φ) τ',
           show ((MulAut.congr φ) τ (φ y) : W) = (φ (τ y) : W) by
-            rw [mulAut_congr_apply_apply]] at h1
+            rw [AppendixH.H12.Trans.congr_apply_mulAut]] at h1
       obtain ⟨g, hg, hgv⟩ := h.2.1 τ hτ
       refine ⟨congrHom e g, Subgroup.mem_map.mpr ⟨g, hg, rfl⟩, fun x => ?_⟩
       obtain ⟨y, rfl⟩ := φ.surjective x
       calc congrHom e g (φ y) = congrHom e g (e (y : V)) := by rw [hφ y]
-        _ = e (g (y : V)) := congrHom_apply_apply' e g (y:V)
+        _ = e (g (y : V)) := H156.congrHom_apply_eg e g (y:V)
         _ = e ((τ y : ↥A) : V) := by rw [hgv y]
         _ = (φ (τ y) : W) := (hφ (τ y)).symm
         _ = ((MulAut.congr φ) τ (φ y) : W) := by
               show (φ (τ y) : W) = ((MulAut.congr φ) τ (φ y) : W)
-              rw [mulAut_congr_apply_apply]
+              rw [AppendixH.H12.Trans.congr_apply_mulAut]
         _ = (τ' (φ y) : W) := by
               rw [show (MulAut.congr φ) τ = τ' from MulEquiv.apply_symm_apply (MulAut.congr φ) τ']
     · intro g' hg' hgtriv
       obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hg'
       have hg1 : g = 1 := h.2.2.1 g hg fun x hx => e.injective (by
         have hh := hgtriv (e x) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
-        rwa [congrHom_apply_apply' e g x] at hh)
+        rwa [H156.congrHom_apply_eg e g x] at hh)
       rw [hg1, map_one]
     · intro h' hh' g' hg'
       obtain ⟨h₀, hh₀, rfl⟩ := Subgroup.mem_map.mp hh'
       obtain ⟨g₀, hg₀, rfl⟩ := Subgroup.mem_map.mp hg'
-      rw [← congrHom_conj' e h₀ g₀]
+      rw [← congrHom_conj e h₀ g₀]
       exact Subgroup.mem_map.mpr ⟨h₀ * g₀ * h₀⁻¹, h.2.2.2 h₀ hh₀ g₀ hg₀, rfl⟩
 
 theorem inducesOnVia_top_map (e : V ≃* W) (G : Subgroup (MulAut V)) (Z : Subgroup V) {A : Type*}
@@ -141,7 +125,7 @@ theorem inducesOnVia_top_map (e : V ≃* W) (G : Subgroup (MulAut V)) (Z : Subgr
     · intro g hg z hz
       have h1 := hGZ (congrHom e g) (Subgroup.mem_map.mpr ⟨g, hg, rfl⟩) (e z)
         (Subgroup.mem_map.mpr ⟨z, hz, rfl⟩)
-      rw [congrHom_apply_apply' e g z] at h1
+      rw [H156.congrHom_apply_eg e g z] at h1
       exact (Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective).mp (by
         rw [coe_toMonoidHom]; exact h1)
     · intro a
@@ -159,7 +143,7 @@ theorem inducesOnVia_top_map (e : V ≃* W) (G : Subgroup (MulAut V)) (Z : Subgr
       obtain ⟨γ, hγ, hγv⟩ := hfwd (congrHom e g) (Subgroup.mem_map.mpr ⟨g, hg, rfl⟩)
       refine ⟨γ, hγ, fun u u' hu => ?_⟩
       have huu : e (u' : V) = congrHom e g (e (u : V)) := by
-        rw [hu, congrHom_apply_apply' e g (u:V)]
+        rw [hu, H156.congrHom_apply_eg e g (u:V)]
       change β' (e (u' : V)) = γ (β' (e (u : V)))
       exact hγv ⟨e (u : V), trivial⟩ ⟨e (u' : V), trivial⟩ huu
     · intro γ hγ
@@ -167,7 +151,7 @@ theorem inducesOnVia_top_map (e : V ≃* W) (G : Subgroup (MulAut V)) (Z : Subgr
       obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hg'
       refine ⟨g, hg, fun u u' hu => ?_⟩
       have huu : e (u' : V) = congrHom e g (e (u : V)) := by
-        rw [hu, congrHom_apply_apply' e g (u:V)]
+        rw [hu, H156.congrHom_apply_eg e g (u:V)]
       change β' (e (u' : V)) = γ (β' (e (u : V)))
       exact hγv ⟨e (u : V), trivial⟩ ⟨e (u' : V), trivial⟩ huu
   · intro h
@@ -204,7 +188,7 @@ theorem inducesOnVia_top_map (e : V ≃* W) (G : Subgroup (MulAut V)) (Z : Subgr
       have huu : (u' : V) = g u := by
         apply e.injective
         change e (e.symm (w' : W)) = e (g (e.symm (w : W)))
-        rw [e.apply_symm_apply, ← congrHom_apply_apply' e g (e.symm (w : W)), e.apply_symm_apply]
+        rw [e.apply_symm_apply, ← H156.congrHom_apply_eg e g (e.symm (w : W)), e.apply_symm_apply]
         exact hw
       have hres := hγv u u' huu
       change β' (w' : W) = γ (β' (w : W))
@@ -219,7 +203,7 @@ theorem inducesOnVia_top_map (e : V ≃* W) (G : Subgroup (MulAut V)) (Z : Subgr
       have huu : (u' : V) = g u := by
         apply e.injective
         change e (e.symm (w' : W)) = e (g (e.symm (w : W)))
-        rw [e.apply_symm_apply, ← congrHom_apply_apply' e g (e.symm (w : W)), e.apply_symm_apply]
+        rw [e.apply_symm_apply, ← H156.congrHom_apply_eg e g (e.symm (w : W)), e.apply_symm_apply]
         exact hw
       have hres := hγv u u' huu
       change β' (w' : W) = γ (β' (w : W))
@@ -294,7 +278,7 @@ theorem isDualOfConj_of_twist (ρ : ↥M24g →* MulAut V) (ρ' : ↥M24g →* M
     have hkey := hpr6 (τ⁻¹ * g * τ) hg' (e x) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
       ((τ : S24)⁻¹ * k * (τ : S24)) hk'
     have hee : e (ρ g x) = ρ' (τ⁻¹ * g * τ) (e x) := by
-      rw [← congrHom_apply_apply' e (ρ g) x, hcongr g]
+      rw [← H156.congrHom_apply_eg e (ρ g) x, hcongr g]
     have hconj : ((τ⁻¹ * g * τ : ↥M24g) : S24) * ((τ : S24)⁻¹ * k * (τ : S24)) *
         (((τ⁻¹ * g * τ : ↥M24g) : S24))⁻¹
         = (τ : S24)⁻¹ * ((g : S24) * k * (g : S24)⁻¹) * (τ : S24) := by

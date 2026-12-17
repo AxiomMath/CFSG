@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec16.Item166Res6ProofFix
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.RankThree.PartTwo.Sec16.Item166Res6ProofNT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,10 +22,6 @@ variable {K : Type*} [Field K]
 
 local notation "SL3" => Matrix.SpecialLinearGroup (Fin 3) K
 
-theorem sl_ext {A B : SL3} (h : (A : Matrix (Fin 3) (Fin 3) K) = (B : Matrix (Fin 3) (Fin 3) K)) :
-    A = B :=
-  Matrix.SpecialLinearGroup.ext A B fun i j => by rw [h]
-
 @[expose] def diagVec (u : Kˣ × Kˣ) : Fin 3 → K :=
   ![(u.1 : K), (u.2 : K), ((u.1 * u.2)⁻¹ : Kˣ)]
 
@@ -33,14 +34,14 @@ theorem det_diagVec (u : Kˣ × Kˣ) : (diagonal (diagVec u)).det = 1 := by
 @[expose] noncomputable def diagSL : Kˣ × Kˣ →* SL3 where
   toFun u := ⟨diagonal (diagVec u), det_diagVec u⟩
   map_one' := by
-    apply sl_ext
+    apply Sec11.Item1118Res2Proof.sl_ext
     change diagonal (diagVec 1) = 1
     rw [← diagonal_one]
     congr 1
     funext i
     fin_cases i <;> simp [diagVec]
   map_mul' u v := by
-    apply sl_ext
+    apply Sec11.Item1118Res2Proof.sl_ext
     change diagonal (diagVec (u * v)) = diagonal (diagVec u) * diagonal (diagVec v)
     rw [diagonal_mul_diagonal]
     congr 1
@@ -62,14 +63,14 @@ theorem coe_permSL : ((permSL : SL3) : Matrix (Fin 3) (Fin 3) K) = !![0, 0, 1; 1
 
 theorem permSL_mul_diagSL (u : Kˣ × Kˣ) :
     permSL * diagSL u = diagSL ((u.1 * u.2)⁻¹, u.1) * (permSL : SL3) := by
-  apply sl_ext
+  apply Sec11.Item1118Res2Proof.sl_ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_permSL,
     coe_diagSL, coe_diagSL]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [diagVec, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem permSL_pow_three : (permSL : SL3) ^ 3 = 1 := by
-  apply sl_ext
+  apply Sec11.Item1118Res2Proof.sl_ext
   rw [Matrix.SpecialLinearGroup.coe_pow, coe_permSL, Matrix.SpecialLinearGroup.coe_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
@@ -101,27 +102,11 @@ theorem card_diagSub (P : Subgroup Kˣ) : Nat.card (diagSub P) = Nat.card P ^ 2 
   rw [diagSub, Subgroup.card_map_of_injective diagSL_injective,
     Nat.card_congr (Subgroup.prodEquiv P P).toEquiv, Nat.card_prod, sq]
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {x : G}
-    (h : ∀ g ∈ H, x * g * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨h g, fun hg => ?_⟩
-  let f : H → H := fun k => ⟨x * k * x⁻¹, h k k.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨k, hk⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hg⟩
-  have hkg : (k : G) = g := by
-    have := congrArg Subtype.val hk
-    simpa [f] using this
-  exact hkg ▸ k.2
-
 variable [Finite K]
 
 theorem permSL_mem_normalizer_diagSub (P : Subgroup Kˣ) :
     (permSL : SL3) ∈ Subgroup.normalizer (diagSub P : Set SL3) := by
-  refine mem_normalizer_of_conj_mem ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
   rintro _ ⟨u, hu, rfl⟩
   rw [permSL_conj_diagSL]
   exact ⟨((u.1 * u.2)⁻¹, u.1), ⟨P.inv_mem (P.mul_mem hu.1 hu.2), hu.1⟩, rfl⟩
@@ -133,7 +118,7 @@ theorem diagSL_commute (u v : Kˣ × Kˣ) : diagSL u * diagSL v = diagSL v * (di
 theorem diagSub_le_normalizer (P Q : Subgroup Kˣ) :
     diagSub P ≤ Subgroup.normalizer (diagSub Q : Set SL3) := by
   rintro _ ⟨u, -, rfl⟩
-  refine mem_normalizer_of_conj_mem ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
   rintro _ ⟨v, hv, rfl⟩
   rw [diagSL_commute u v, mul_inv_cancel_right]
   exact ⟨v, hv, rfl⟩
@@ -172,18 +157,6 @@ theorem fourPSL_ne_bot (h2 : (2 : K) ≠ 0) : fourPSL (K := K) ≠ ⊥ := by
   linear_combination -h0
 
 omit [Finite K] in
-theorem map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj x : G →* G) = H := by
-  ext y
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hx g).mp hg
-  · intro hy
-    refine ⟨x⁻¹ * y * x, (Subgroup.mem_normalizer_iff.mp hx _).mpr ?_, ?_⟩
-    · simpa [mul_assoc] using hy
-    · simp [mul_assoc]
-
-omit [Finite K] in
 theorem map_conj_fourPSL {x : SL3} (hx : x ∈ Subgroup.normalizer (fourSL (K := K) : Set SL3)) :
     (fourPSL (K := K)).map (MulAut.conj (proj 3 K x) : projectiveSL 3 K →* projectiveSL 3 K) =
       fourPSL := by
@@ -191,7 +164,7 @@ theorem map_conj_fourPSL {x : SL3} (hx : x ∈ Subgroup.normalizer (fourSL (K :=
       (proj 3 K) = (proj 3 K).comp (MulAut.conj x : SL3 →* SL3) := by
     ext g
     simp [MulAut.conj_apply]
-  rw [fourPSL, Subgroup.map_map, hcomp, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer hx]
+  rw [fourPSL, Subgroup.map_map, hcomp, ← Subgroup.map_map, seven_eight_core_grp_map_conj_eq_self hx]
 
 @[expose] noncomputable def stabSL (P : Subgroup Kˣ) : Subgroup SL3 :=
   Subgroup.normalizer (fourSL (K := K) : Set SL3) ⊓ Subgroup.normalizer (diagSub P : Set SL3)
@@ -241,12 +214,6 @@ theorem not_three_dvd_index_stabSL (hq : Nat.card K % 3 = 1) (P : Sylow 3 Kˣ) :
   exact fun h => hc3 (hck ▸ Dvd.dvd.mul_left h k)
 
 omit [Finite K] in
-theorem map_mul_aut {G : Type*} [Group G] (α β : MulAut G) (H : Subgroup G) :
-    H.map ((α * β : MulAut G) : G →* G) = (H.map (β : G →* G)).map (α : G →* G) := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite K] in
 theorem map_eq_self_of_forall {G : Type*} [Group G] {H : Subgroup G} {f : G →* G}
     (h : ∀ x ∈ H, f x = x) : H.map f = H := by
   ext y
@@ -284,7 +251,7 @@ theorem map_dualAut_fourPSL :
   have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right (mul_self_of_mem_fourSL hg)
   rw [hinv]
   obtain ⟨u, -, rfl⟩ := hg
-  apply sl_ext
+  apply Sec11.Item1118Res2Proof.sl_ext
   rw [Matrix.SpecialLinearGroup.coe_transpose, coe_diagSL, diagonal_transpose]
 
 omit [Finite K] in
@@ -296,7 +263,7 @@ theorem map_fieldAut_fourPSL (σ : K ≃+* K) :
   rw [fieldAut_proj]
   congr 1
   obtain ⟨u, hu, rfl⟩ := hg
-  apply sl_ext
+  apply Sec11.Item1118Res2Proof.sl_ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_diagSL, diagonal_map (map_zero _)]
   congr 1
   funext i
@@ -306,17 +273,6 @@ theorem map_fieldAut_fourPSL (σ : K ≃+* K) :
   · exact ringEquiv_apply_of_sq_eq_one σ hu.1
   · exact ringEquiv_apply_of_sq_eq_one σ hu.2
   · exact ringEquiv_apply_of_sq_eq_one σ hw
-
-omit [Finite K] in
-theorem conjAut_toGL (X : SL3) :
-    conjAut 3 K (Matrix.SpecialLinearGroup.toGL X) = MulAut.conj (proj 3 K X) := by
-  ext y
-  obtain ⟨Y, rfl⟩ := proj_surjective 3 K y
-  rw [conjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, map_mul,
-    map_mul, map_inv]
 
 @[expose] noncomputable def diagFirst (d : Kˣ) : GL (Fin 3) K :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (diagonal ![(d : K), 1, 1])
@@ -368,7 +324,7 @@ theorem map_conjAut_fourPSL (A : GL (Fin 3) K) :
   have hA : A = Matrix.SpecialLinearGroup.toGL X * diagFirst d := by
     rw [hXB, hB, inv_mul_cancel_right]
   refine ⟨X, ?_⟩
-  rw [hA, map_mul, conjAut_toGL, map_mul_aut, map_conjAut_diagFirst_fourPSL]
+  rw [hA, map_mul, Quasithin.H13.L829NK.L3OutA.conjAut_toGL, map_coe_mulAut_mul, map_conjAut_diagFirst_fourPSL]
 
 theorem map_aut_fourPSL (α : MulAut (projectiveSL 3 K)) :
     (fourPSL (K := K)).map (α : projectiveSL 3 K →* projectiveSL 3 K) ∈
@@ -380,7 +336,7 @@ theorem map_aut_fourPSL (α : MulAut (projectiveSL 3 K)) :
     · exact map_eq_self_of_forall fun x _ => rfl
     · rw [pow_one]
       exact map_dualAut_fourPSL
-  rw [map_mul_aut, map_mul_aut, hδ, map_fieldAut_fourPSL]
+  rw [map_coe_mulAut_mul, map_coe_mulAut_mul, hδ, map_fieldAut_fourPSL]
   exact map_conjAut_fourPSL A
 
 theorem exists_fixed_fourGroup_projectiveSL (h2 : (2 : K) ≠ 0) (hq : Nat.card K % 3 = 1)

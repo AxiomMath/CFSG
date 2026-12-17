@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFRho
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFAlg
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBKRF
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -13,18 +16,6 @@ open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Quasithin.H13.Ch4 CFSG.Quasithin.Cose
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup G} {m k n j : ℕ}
-
-private theorem mat_add_self_nsbfd (A : Matrix (Fin n) (Fin n) (ZMod 2)) : A + A = 0 := by
-  ext a b
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  have h : ∀ c : ZMod 2, c + c = 0 := by decide
-  exact h _
-
-private theorem mat_neg_self_nsbfd (A : Matrix (Fin n) (Fin n) (ZMod 2)) : -A = A := by
-  ext a b
-  simp only [Matrix.neg_apply]
-  have h : ∀ c : ZMod 2, -c = c := by decide
-  exact h _
 
 section Comm
 
@@ -104,9 +95,9 @@ theorem Pfun_add (hj : 0 < j) (hρ : IsRho D ρ) {g : G}
   have h3 : a * b + 1 = a + b := by
     have h4 : (a * b + 1) + (a + b) = 0 := by rw [← h0]; abel
     have := eq_neg_of_add_eq_zero_left h4
-    rw [this, mat_neg_self_nsbfd]
+    rw [this, StandardType.FF81.RootFusionLin.mat_neg_eq]
   rw [h3]
-  have h11 : (1 : Matrix (Fin n) (Fin n) (ZMod 2)) + 1 = 0 := mat_add_self_nsbfd 1
+  have h11 : (1 : Matrix (Fin n) (Fin n) (ZMod 2)) + 1 = 0 := mat_add_self 1
   calc a + b = (a + b) + 0 := (add_zero _).symm
     _ = (a + b) + (1 + 1) := by rw [h11]
     _ = (a + 1) + (b + 1) := by abel
@@ -217,7 +208,7 @@ theorem exists_flipHyp (hn : 0 < n) (hj : 0 < j) (hIH : I ≤ H)
     rw [hPapp, zEn_coG D hu] at h0
     have h1' : ρ (g⁻¹ * u * g) = 1 := by
       have := eq_neg_of_add_eq_zero_left h0
-      rw [this, mat_neg_self_nsbfd]
+      rw [this, StandardType.FF81.RootFusionLin.mat_neg_eq]
     exact (rho_eq_one_iff_nsbfr hj hρ (h1 u hu)).mp h1' z hz
   · intro Y Y'
     obtain ⟨c₀, hc₀, hgc₀, hcc₀, -⟩ := hcd Y Y'

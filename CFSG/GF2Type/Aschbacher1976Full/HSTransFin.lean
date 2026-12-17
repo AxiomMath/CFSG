@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Aschbacher1976Full.HSTransInterfaces
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransFinClass
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransFinGroup
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransFinTop
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,7 +45,7 @@ theorem finStmt_holds : FinStmt := by
   obtain ⟨q, hq⟩ := hsurj' g
   have hqq : q * q = 1 := hι' (by rw [map_mul, hq, hg2, map_one])
   have haq : (a * q) ^ 4 = 1 := hι' (by rw [map_pow, map_mul, hq, hι'apply, hg4, map_one])
-  refine ⟨Subgroup.closure {a, q}, isPGroup_closure_pair (hYsq a haY) hqq haq,
+  refine ⟨Subgroup.closure {a, q}, isPGroup_closure_dihedral (hYsq a haY) hqq haq,
     Subgroup.subset_closure (by simp), fun hle => ?_⟩
   have hqP : q ∈ Subgroup.closure {a, q} := Subgroup.subset_closure (by simp)
   have hqN := Subgroup.mem_normalizer_iff.1 (hle hqP)

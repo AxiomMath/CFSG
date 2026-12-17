@@ -53,12 +53,6 @@ theorem false_of_centralProd_gn_aux2 {G H : Type} [Group G] [Group H] (e : G ≃
   · exact (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e
       (Subgroup.map_center_eq e)).symm.trans f
 
-theorem false_of_centralProd_gn_aux3 {S : Type} [Group S] [Finite S] (h : IsAltSixCoverThree S) :
-    Nat.card S = 1080 := by
-  obtain ⟨-, hZ, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center S),
-    Nat.card_congr e.toEquiv, card_alternatingGroup_six, hZ]
-
 theorem false_of_centralProd_gn_aux4 {Y : Type} [Group Y] {Js : Subgroup Y} {K K' : Subgroup ↥Js}
     (hsup : K ⊔ K' = ⊤) (hc : K ≤ Subgroup.centralizer (K' : Set ↥Js)) : K.Normal := by
   have hconj : ∀ y ∈ K', ∀ a ∈ K, y * a * y⁻¹ = a := by
@@ -101,7 +95,7 @@ theorem false_of_centralProd_gn_aux5 {Y : Type} [Group Y] [Finite Y] {Ls Js : Su
     CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) hqs
   have hcomp : IsComponentOf (Ls.subgroupOf Js) ⊤ := ⟨le_top, hK, hqs'⟩
   have hmap : (Ls.subgroupOf Js).map Js.subtype = Ls := Subgroup.map_subgroupOf_eq_of_le hle
-  have hLsc : Nat.card ↥Ls = 1080 := false_of_centralProd_gn_aux3 h3
+  have hLsc : Nat.card ↥Ls = 1080 := false_of_centralProd_aux_card h3
   have hcard : Nat.card ↥(Ls.subgroupOf Js) = 1080 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     exact hLsc
@@ -109,7 +103,7 @@ theorem false_of_centralProd_gn_aux5 {Y : Type} [Group Y] [Finite Y] {Ls Js : Su
       K.map Js.subtype = Ls := by
     intro K hK3 hleK
     have hEq : Ls.subgroupOf Js = K :=
-      Subgroup.eq_of_le_of_card_ge hleK (by rw [hcard, false_of_centralProd_gn_aux3 hK3])
+      Subgroup.eq_of_le_of_card_ge hleK (by rw [hcard, false_of_centralProd_aux_card hK3])
     rw [← hEq]
     exact hmap
   rcases kComp_holds.2 ↥Js (Ls.subgroupOf Js) K₁ hn1 hcomp with hl1 | hcm1

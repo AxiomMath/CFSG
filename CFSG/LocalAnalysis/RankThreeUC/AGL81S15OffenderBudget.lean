@@ -18,7 +18,7 @@ theorem two_pow_mul_card_le [Finite G] [Finite V] {B : Subgroup G} {U : Submodul
   have hDc : Nat.card D ≤ Nat.card (cenOn ρ B U) := Subgroup.card_le_of_le hD
   have hfu : finrank (ZMod 2) (fixOn ρ B U) ≤ finrank (ZMod 2) U :=
     Submodule.finrank_mono fixOn_le_left
-  rw [card_eq_two_pow_finrank, card_eq_two_pow_finrank] at hoff
+  rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule] at hoff
   have h2 : 2 ^ (finrank (ZMod 2) U - finrank (ZMod 2) (fixOn ρ B U)) *
       2 ^ finrank (ZMod 2) (fixOn ρ B U) = 2 ^ finrank (ZMod 2) U := by
     rw [← pow_add]

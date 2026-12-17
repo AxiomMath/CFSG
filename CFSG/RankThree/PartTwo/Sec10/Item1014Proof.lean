@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 public import CFSG.RankThree.PartTwo.Sec11.Theorem1134
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.RankThree.PartTwo.Sec10.Item102Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,7 +43,7 @@ theorem isElemAbelian_of_isPGroup_of_le {Y S : Subgroup G}
   have hker : ∀ x ∈ S', π x = 1 → x = 1 := by
     intro x hx hx1
     obtain ⟨k, hk⟩ := hS'3 ⟨x, hx⟩
-    exact Sec11.eq_one_of_mem_theta_of_pow_eq_one ((QuotientGroup.eq_one_iff x).mp hx1) (k := k)
+    exact Sec11.eq_one_of_mem_theta_of_pow_eq_one ((QuotientGroup.eq_one_iff x).mp hx1) (e := k)
       (by simpa using congrArg Subtype.val hk)
   have hinj : Function.Injective (π.comp S'.subtype) := by
     rw [← MonoidHom.ker_eq_bot_iff, Subgroup.eq_bot_iff_forall]
@@ -128,23 +131,9 @@ theorem card_dvd_card_inf_centralizer {L P : Subgroup G} (hP : IsPGroup 3 P)
   refine (Subgroup.card_dvd_of_le hle).trans ((Subgroup.card_map_dvd _ _).trans ?_)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : Q ≤ L)).toEquiv]
 
-theorem conj_injective_of_center_eq_bot {Q : Type*} [Group Q] (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  intro x y hxy
-  have hz : x⁻¹ * y ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := DFunLike.congr_fun hxy g
-    simp only [MulAut.conj_apply] at h
-    calc g * (x⁻¹ * y) = x⁻¹ * (x * g * x⁻¹) * y := by group
-      _ = x⁻¹ * (y * g * y⁻¹) * y := by rw [h]
-      _ = x⁻¹ * y * g := by group
-  rw [hZ, Subgroup.mem_bot] at hz
-  exact inv_mul_eq_one.mp hz
-
 theorem center_eq_bot_of_mulEquiv {Q : Type*} [Group Q]
     (e : Q ≃* GorensteinWalter.PSL2 (GaloisField 3 3)) : Subgroup.center Q = ⊥ :=
-  KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e (GorensteinWalter.psl2_center_eq_bot _)
+  GorensteinWalter.center_eq_bot_of_mulEquiv e (GorensteinWalter.psl2_center_eq_bot _)
 
 theorem exists_eqLocus_mulEquiv_of_mulEquiv_psl2 {Q : Type*} [Group Q] {K : Type} [Field K]
     [Finite K] (e : Q ≃* GorensteinWalter.PSL2 K) {α : MulAut Q} (hα3 : α ^ 3 = 1)
@@ -180,7 +169,7 @@ theorem exists_two_subgroup_invariant {Q : Type*} [Group Q]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hσ3 := hPe σ hσP
-  have hcinj := conj_injective_of_center_eq_bot (center_eq_bot_of_mulEquiv e)
+  have hcinj := conj_injective_of_center_bot (center_eq_bot_of_mulEquiv e)
   obtain ⟨s, hs3, ⟨ι⟩⟩ := exists_eqLocus_mulEquiv_of_mulEquiv_psl2 e hσ3 hσ
   set C := σ.toMonoidHom.eqLocus (MonoidHom.id Q) with hC
   set F := GH74.GLS.IVK.fixedField s with hFdef
@@ -257,28 +246,9 @@ theorem exists_two_subgroup_invariant {Q : Type*} [Group Q]
     change (w : Q) = (σ ^ i)⁻¹ (p * (ι.symm v₀ : Q) * p⁻¹)
     rw [← hw', hwfix']
 
-theorem pow_three_of_mem_autThetaQuot {E L : Subgroup G} (hE : ∀ x ∈ E, x ^ 3 = 1)
-    {τ : MulAut (L ⧸ aschbacherSolvableCore 3 L)} (hτ : τ ∈ Sec4.autThetaQuot E L) :
-    τ ^ 3 = 1 := by
-  obtain ⟨z, hzN, hzE, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ
-  have h1 : (⟨z, hzN⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
-    Subtype.ext (by simpa using hE z hzE)
-  rw [← map_pow, ← map_pow, h1, map_one, map_one]
-
-theorem commute_of_mem_autThetaQuot {E L : Subgroup G} (hE : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    {τ τ' : MulAut (L ⧸ aschbacherSolvableCore 3 L)} (hτ : τ ∈ Sec4.autThetaQuot E L)
-    (hτ' : τ' ∈ Sec4.autThetaQuot E L) : τ * τ' = τ' * τ := by
-  obtain ⟨z, hzN, hzE, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ
-  obtain ⟨z', hz'N, hz'E, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ'
-  set φ := (Sec4.thetaQuotMulAut L).comp L.normalizerMonoidHom with hφ
-  have h1 : (⟨z, hzN⟩ : Subgroup.normalizer (L : Set G)) * ⟨z', hz'N⟩ =
-      ⟨z', hz'N⟩ * ⟨z, hzN⟩ := Subtype.ext (hE z hzE z' hz'E)
-  change φ ⟨z, hzN⟩ * φ ⟨z', hz'N⟩ = φ ⟨z', hz'N⟩ * φ ⟨z, hzN⟩
-  rw [← map_mul, h1, map_mul]
-
 theorem isPGroup_autThetaQuot {E L : Subgroup G} (hE : ∀ x ∈ E, x ^ 3 = 1) :
     IsPGroup 3 (Sec4.autThetaQuot E L) := fun τ =>
-  ⟨1, Subtype.ext (by simpa using pow_three_of_mem_autThetaQuot hE τ.2)⟩
+  ⟨1, Subtype.ext (by simpa using Sec13.autThetaQuot_pow_three hE τ.2)⟩
 
 theorem ne_one_of_inducesOuterTheta {y : G} {L : Subgroup G} (hy : Sec4.InducesOuterTheta y L) :
     y ≠ 1 := by
@@ -300,17 +270,10 @@ theorem mem_thetaQuotCentralizer_of_le_centralizer {d : G} {X : Subgroup G}
   rw [hcomm l hl, inv_mul_cancel]
   exact Subgroup.one_mem _
 
-theorem eq_one_of_mem_thetaQuotCentralizer {X : Subgroup G}
-    (hZ : Subgroup.center (X ⧸ aschbacherSolvableCore 3 X) = ⊥) {u : G} (huX : u ∈ X)
-    (huC : u ∈ Sec4.thetaQuotCentralizer X) (hu3 : u ^ 3 = 1) : u = 1 := by
-  have hθ := Sec11.mem_theta_of_mem_thetaQuotCentralizer hZ huX huC
-  have := Sec11.eq_one_of_mem_theta_of_pow_eq_one hθ (k := 1) (Subtype.ext (by simpa using hu3))
-  exact congrArg Subtype.val this
-
 theorem not_mem_of_le_centralizer {X : Subgroup G}
     (hZ : Subgroup.center (X ⧸ aschbacherSolvableCore 3 X) = ⊥) {d : G}
     (hXd : X ≤ Subgroup.centralizer ({d} : Set G)) (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1) : d ∉ X :=
-  fun hdX => hd1 (eq_one_of_mem_thetaQuotCentralizer hZ hdX
+  fun hdX => hd1 (Sec4.Step462UAlphaProof.eq_one_of_mem_of_mem_thetaQuotCentralizer hZ hdX
     (mem_thetaQuotCentralizer_of_le_centralizer hXd) hd3)
 
 omit [Finite G] in
@@ -345,8 +308,8 @@ theorem invTwoBarNontrivial_of_inducesOuterTheta {A X : Subgroup G}
     (hyA : y ∈ A) (hy : Sec4.InducesOuterTheta y X) : Sec8.InvTwoBarNontrivial A X := by
   obtain ⟨hyN, hyout⟩ := hy
   obtain ⟨V, hV1, hV2, hV⟩ := exists_two_subgroup_invariant eX (isPGroup_autThetaQuot hAe)
-    (fun τ hτ τ' hτ' => commute_of_mem_autThetaQuot hAc hτ hτ')
-    (fun τ hτ => pow_three_of_mem_autThetaQuot hAe hτ)
+    (fun τ hτ τ' hτ' => Sec13.autThetaQuot_commute hAc hτ hτ')
+    (fun τ hτ => Sec13.autThetaQuot_pow_three hAe hτ)
     (σ := Sec4.thetaQuotMulAut X (Sec4.compAction X ⟨y, hyN⟩))
     (Sec4.mem_autThetaQuot_iff.mpr ⟨y, hyN, hyA, rfl⟩) hyout
   exact ⟨V, hV1, hV2, hV⟩
@@ -425,8 +388,8 @@ theorem inf_thetaQuotCentralizer_eq (h : Sec10Std G A c L a R) {d : G} (hdA : d 
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
         exact (Commute.zpow_left hde k).eq)
     rw [hB, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-      (disjoint_zpowers_of_pow_three he3 hed), Nat.card_zpowers, Nat.card_zpowers, hdo, heo]
-  have hxB : x ∉ B := fun hxB => hx1 (eq_one_of_mem_thetaQuotCentralizer hZ hxX (hBC hxB) hx3)
+      (CFSG.disjoint_zpowers_of_not_mem he3 hed), Nat.card_zpowers, Nat.card_zpowers, hdo, heo]
+  have hxB : x ∉ B := fun hxB => hx1 (Sec4.Step462UAlphaProof.eq_one_of_mem_of_mem_thetaQuotCentralizer hZ hxX (hBC hxB) hx3)
   set E := B ⊔ Subgroup.zpowers x with hE
   have hBx : ∀ b ∈ B, b * x = x * b := by
     have hle : B ≤ Subgroup.centralizer ({x} : Set G) := by
@@ -441,12 +404,12 @@ theorem inf_thetaQuotCentralizer_eq (h : Sec10Std G A c L a R) {d : G} (hdA : d 
       rw [Subgroup.zpowers_le]
       exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr hBx)
     rw [hE, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-      (disjoint_zpowers_of_pow_three hx3 hxB), hBcard, Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
+      (CFSG.disjoint_zpowers_of_not_mem hx3 hxB), hBcard, Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
   have hBe : CFSG.Assembly.IsElemAbelian 3 B :=
-    Sec15.isElemAbelian_sup_zpowers (isElemAbelian_zpowers_of_pow_three hd3) he3 fun y hy => by
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hd3) he3 fun y hy => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (Commute.zpow_left hde k).eq
-  have hEe : CFSG.Assembly.IsElemAbelian 3 E := Sec15.isElemAbelian_sup_zpowers hBe hx3 hBx
+  have hEe : CFSG.Assembly.IsElemAbelian 3 E := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hBe hx3 hBx
   set xb : X ⧸ aschbacherSolvableCore 3 X :=
     QuotientGroup.mk' (aschbacherSolvableCore 3 X) ⟨x, hxX⟩ with hxb
   have hxb3 : xb ^ 3 = 1 := by
@@ -457,7 +420,7 @@ theorem inf_thetaQuotCentralizer_eq (h : Sec10Std G A c L a R) {d : G} (hdA : d 
     intro h1
     apply hx1
     have hθ : (⟨x, hxX⟩ : X) ∈ aschbacherSolvableCore 3 X := (QuotientGroup.eq_one_iff _).mp h1
-    have := Sec11.eq_one_of_mem_theta_of_pow_eq_one hθ (k := 1)
+    have := Sec11.eq_one_of_mem_theta_of_pow_eq_one hθ (e := 1)
       (Subtype.ext (by simpa using hx3))
     exact congrArg Subtype.val this
   obtain ⟨Vb, hVb1, hVb2, hVbN⟩ := KFacts.exists_two_subgroup_of_card_eq_three eX
@@ -473,9 +436,9 @@ theorem inf_thetaQuotCentralizer_eq (h : Sec10Std G A c L a R) {d : G} (hdA : d 
   have hEmem : E ∈ partTwoE G := ⟨hEe, hEcard, T, hT1, hT2, hET⟩
   rw [h.partTwoE_eq h.card_eq] at hEmem
   have hSee : CFSG.Assembly.IsElemAbelian 3 (S ⊔ Subgroup.zpowers e) :=
-    Sec15.isElemAbelian_sup_zpowers hSe he3 hSe'
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hSe he3 hSe'
   have hF : CFSG.Assembly.IsElemAbelian 3 (S ⊔ Subgroup.zpowers e ⊔ Subgroup.zpowers d) :=
-    Sec15.isElemAbelian_sup_zpowers hSee hd3 fun y hy => by
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hSee hd3 fun y hy => by
       have hle : S ⊔ Subgroup.zpowers e ≤ Subgroup.centralizer ({d} : Set G) := by
         refine sup_le (hSX.trans hXd) ?_
         rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
@@ -508,7 +471,7 @@ theorem exists_inducesOuterTheta (h : Sec10Std G A c L a R) {d : G} (hdA : d ∈
     obtain ⟨z, hzN, hzA, rfl⟩ := Sec4.mem_autThetaQuot_iff.mp hτ
     by_contra hz
     exact hall z hzA ⟨hzN, hz⟩
-  have hcinj := conj_injective_of_center_eq_bot (center_eq_bot_of_mulEquiv eX)
+  have hcinj := conj_injective_of_center_bot (center_eq_bot_of_mulEquiv eX)
   set T := P.comap (MulAut.conj : X ⧸ aschbacherSolvableCore 3 X →* MulAut _) with hT
   have hT3 : IsPGroup 3 T :=
     (isPGroup_autThetaQuot fun x hx => h.pow_three hx).comap_of_injective _ hcinj

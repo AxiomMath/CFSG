@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructTags
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerSUBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,15 +16,6 @@ open CFSG.Assembly
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem ggRCST_eq_one_of_pow {H : Type*} [Group H] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : H}
-    {k : ℕ} (h2 : x ^ 2 ^ k = 1) (hpx : x ^ p = 1) : x = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) p :=
-    Nat.Coprime.pow_left k ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have h1 : orderOf x ∣ Nat.gcd (2 ^ k) p :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one hpx)
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
 
 theorem ggRCST_le_normalizer_map_ker {H : Subgroup G} {M : Type*} [MulOneClass M] (f : H →* M) :
     H ≤ Subgroup.normalizer ((f.ker.map H.subtype : Subgroup G) : Set G) := by
@@ -37,17 +32,10 @@ theorem ggRCST_le_normalizer_map_ker {H : Subgroup G} {M : Type*} [MulOneClass M
   have := key c⁻¹ (H.inv_mem hc) (c * x * c⁻¹) h
   rwa [inv_inv, show c⁻¹ * (c * x * c⁻¹) * c = x by group] at this
 
-theorem ggRCST_exists_of_mem_sup {A Y : Subgroup G} (hA : A ≤ Subgroup.normalizer (Y : Set G))
-    {y : G} (hy : y ∈ A ⊔ Y) : ∃ a ∈ A, ∃ w ∈ Y, y = a * w := by
-  have hy' : y ∈ (↑(A ⊔ Y) : Set G) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A Y hA] at hy'
-  obtain ⟨a, ha, w, hw, rfl⟩ := hy'
-  exact ⟨a, ha, w, hw, rfl⟩
-
 theorem ggRCST_mem_of_mem_sup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A Y : Subgroup G}
     (hA2 : IsPGroup 2 A) (hA : A ≤ Subgroup.normalizer (Y : Set G)) {y : G} (hy : y ∈ A ⊔ Y)
     (hyp : y ^ p = 1) : y ∈ Y := by
-  obtain ⟨a, ha, w, hw, rfl⟩ := ggRCST_exists_of_mem_sup hA hy
+  obtain ⟨a, ha, w, hw, rfl⟩ := CFSG.mem_sup_decomp hA hy
   have hYN : Y ≤ A ⊔ Y := le_sup_right
   have hAN : A ≤ A ⊔ Y := le_sup_left
   have hYn : (Y.subgroupOf (A ⊔ Y)).Normal := by
@@ -80,7 +68,7 @@ theorem ggRCST_mem_of_mem_sup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A Y 
 theorem ggRCST_mem_of_mem_sup_coprime [Finite G] {p : ℕ} (hp : p.Prime) {A Y : Subgroup G}
     (hpA : ¬ p ∣ Nat.card A) (hA : A ≤ Subgroup.normalizer (Y : Set G)) {y : G}
     (hy : y ∈ A ⊔ Y) (hyp : y ^ p = 1) : y ∈ Y := by
-  obtain ⟨a, ha, w, hw, rfl⟩ := ggRCST_exists_of_mem_sup hA hy
+  obtain ⟨a, ha, w, hw, rfl⟩ := CFSG.mem_sup_decomp hA hy
   have hYN : Y ≤ A ⊔ Y := le_sup_right
   have hAN : A ≤ A ⊔ Y := le_sup_left
   have hYn : (Y.subgroupOf (A ⊔ Y)).Normal := by
@@ -115,12 +103,6 @@ theorem ggRCST_mem_of_mem_sup_coprime [Finite G] {p : ℕ} (hp : p.Prime) {A Y :
     Subgroup.mem_subgroupOf] at h3
   exact h3
 
-theorem ggRCST_mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem ggRCST_pCoreOf_eq {X Q M : Subgroup G} (hX : X = Q ⊔ M) (hQ2 : IsPGroup 2 Q)
     (hMQ : M ≤ Subgroup.normalizer (Q : Set G))
     (hM : ∀ N : Subgroup G, N ≤ M → IsPGroup 2 N → M ≤ Subgroup.normalizer (N : Set G) → N = ⊥) :
@@ -140,12 +122,12 @@ theorem ggRCST_pCoreOf_eq {X Q M : Subgroup G} (hX : X = Q ⊔ M) (hQ2 : IsPGrou
     exact ⟨⟨q, hQX hq⟩, h1 (Subgroup.mem_subgroupOf.mpr hq), rfl⟩
   refine le_antisymm (fun x hx => ?_) hQP
   have hxX : x ∈ Q ⊔ M := hX ▸ (Subgroup.map_subtype_le _ hx)
-  obtain ⟨m, hm, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hMQ (by rwa [sup_comm] at hxX)
+  obtain ⟨m, hm, q, hq, rfl⟩ := CFSG.mem_sup_decomp hMQ (by rwa [sup_comm] at hxX)
   have hmP : m ∈ CFSG.Assembly.pCoreOf 2 X := by
     have := (CFSG.Assembly.pCoreOf 2 X).mul_mem hx ((CFSG.Assembly.pCoreOf 2 X).inv_mem (hQP hq))
     simpa using this
   have hN := hM (CFSG.Assembly.pCoreOf 2 X ⊓ M) inf_le_right
-    ((ggIsPGroup_pCoreOf 2 X).to_le inf_le_left)
+    ((RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 X).to_le inf_le_left)
     (le_trans (le_inf (hMX.trans hXP) Subgroup.le_normalizer)
       Subgroup.inf_normalizer_le_normalizer_inf)
   have hm1 : m = 1 := by
@@ -169,7 +151,7 @@ theorem ggRCST_not_dvd_card_sup [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     intro z
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective _ z
     have hx' : x ∈ L ⊔ Q := by rwa [sup_comm] at hx
-    obtain ⟨l, hl, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hL hx'
+    obtain ⟨l, hl, q, hq, rfl⟩ := CFSG.mem_sup_decomp hL hx'
     refine ⟨⟨l, hl⟩, ?_⟩
     rw [hf, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -198,7 +180,7 @@ theorem ggRCST_isQuasisimple_quot [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p �
     have hy' : y ∈ L ⊔ Q := by
       have := hY hy
       rwa [sup_comm] at this
-    obtain ⟨l, hl, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hLQ hy'
+    obtain ⟨l, hl, q, hq, rfl⟩ := CFSG.mem_sup_decomp hLQ hy'
     have hqY : q ∈ Y := by
       have := Y.mul_mem (Y.inv_mem (hLY hl)) hy
       simpa using this
@@ -405,11 +387,11 @@ theorem ggRCSLayer_of_two_summands {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G�
       · exact le_sup_left.trans Subgroup.le_normalizer
       · exact le_sup_right.trans Subgroup.le_normalizer
       · intro g hg
-        exact ggRCST_mem_normalizer_sup (hL'Q hg)
+        exact mem_normalizer_sup_of_mem (hL'Q hg)
           (Subgroup.centralizer_le_normalizer _ (hL'L hg))
     have hperfL : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hLq.1
     refine Or.inl ⟨Q, hYX.trans hXV, ?_, ?_, ?_, le_sup_left, hQ2, hVQ, ?_⟩
-    · exact ggIsSubnormal_trans
+    · exact IsSubnormal.trans
         (ggIsSubnormal_of_normal hYX ((Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hXN))
         hXsn
     · refine le_antisymm (CFSG.Quasithin.A3.commutator_self_le _) (sup_le hQL ?_)
@@ -430,9 +412,9 @@ theorem ggRCSLayer_of_two_summands {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G�
     have hmem₂ : p ∣ Nat.card L₂ → Q ⊔ L₂ ≤ sSup {Y | (Y = Q ⊔ L₁ ∧ p ∣ Nat.card L₁) ∨
         (Y = Q ⊔ L₂ ∧ p ∣ Nat.card L₂)} := fun h => le_sSup (Or.inr ⟨rfl, h⟩)
     have hN₁ : L₂ ≤ Subgroup.normalizer ((Q ⊔ L₁ : Subgroup G) : Set G) := fun g hg =>
-      ggRCST_mem_normalizer_sup (hL₂Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm' hg))
+      mem_normalizer_sup_of_mem (hL₂Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm' hg))
     have hN₂ : L₁ ≤ Subgroup.normalizer ((Q ⊔ L₂ : Subgroup G) : Set G) := fun g hg =>
-      ggRCST_mem_normalizer_sup (hL₁Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm hg))
+      mem_normalizer_sup_of_mem (hL₁Q hg) (Subgroup.centralizer_le_normalizer _ (hcomm hg))
     have hy₁ : y ∈ L₂ ⊔ (Q ⊔ L₁) := by rw [sup_comm]; exact hX₁ hy
     have hy₂ : y ∈ L₁ ⊔ (Q ⊔ L₂) := by rw [sup_comm]; exact hX₂ hy
     by_cases hp1 : p ∣ Nat.card L₁ <;> by_cases hp2' : p ∣ Nat.card L₂
@@ -465,7 +447,7 @@ theorem ggRootCentDerivedAt_of_sThree {p : ℕ} {G₀ : Subgroup G} {r : G} {Q :
     have hx' : x ∈ φ.range ⊔ Q := by
       have := hX hx
       rwa [sup_comm] at this
-    obtain ⟨_, ⟨m, rfl⟩, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup (hφX.trans hXQ) hx'
+    obtain ⟨_, ⟨m, rfl⟩, q, hq, rfl⟩ := CFSG.mem_sup_decomp (hφX.trans hXQ) hx'
     refine ⟨m, ?_⟩
     rw [hf, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq, Subgroup.mem_subgroupOf]

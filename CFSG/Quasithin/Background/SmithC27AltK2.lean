@@ -23,13 +23,6 @@ theorem apply_eq_of_pow_three {W : Type*} [CommGroup W] (hW : ∀ w : W, w ^ 2 =
   rw [h2] at h3
   exact h3
 
-theorem coreMod_inv_eq {n : ℕ} (x : ↥(G6.coreMod n)) : x⁻¹ = x := by
-  apply Subtype.ext
-  apply Multiplicative.toAdd.injective
-  funext i
-  show -(Multiplicative.toAdd (x : G6.PermMod n) i) = Multiplicative.toAdd (x : G6.PermMod n) i
-  exact ZMod.neg_eq_self_mod_two _
-
 section K2
 
 variable {G : Type} [Group G] [Finite G] {H R M K : Subgroup G} {n k : ℕ} [NeZero n]
@@ -74,7 +67,7 @@ theorem fix_of_cycle {P : Subgroup (MulAut (Wc R K))} (hPX : P ≤ starOf R K (K
   have hcomm : ∀ v : Wc R K, τ v * v⁻¹ ∈ commV (starOf R K K) := fun v =>
     Subgroup.subset_closure ⟨τ, hτK, v, rfl⟩
   have hcommU : ∀ v ∈ commV (starOf R K K), τ v ∈ commV (starOf R K K) := fun v hv =>
-    apply_mem_commV (Subgroup.le_normalizer hτK) hv
+    commV_apply_mem_of_mem_normalizer (Subgroup.le_normalizer hτK) hv
   have hstep : ∀ v ∈ fixV P, τ (τ v * v⁻¹) = τ v * v⁻¹ := by
     intro v hvP
     set u := τ v * v⁻¹ with hu
@@ -202,7 +195,7 @@ theorem MK_ne_kJ (C : AltCtx H R M K n 2) :
       obtain ⟨r, hrR, rfl⟩ := (mem_autI _).1 hpR
       apply IntMod.val_injective
       rw [convI_apply_val]
-      have hzc : z ∈ centerOf R := C1GN.omegaOneCenterOf_le_centerOf R hz
+      have hzc : z ∈ centerOf R := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R hz
       have := (Subgroup.mem_centralizer_iff.1 hzc.2 (r : G) hrR)
       show (r : G) * z * (r : G)⁻¹ = z
       rw [this, mul_inv_cancel_right]
@@ -212,7 +205,7 @@ theorem MK_ne_kJ (C : AltCtx H R M K n 2) :
       convI_apply_val] at h2
     exact h2
   have hyM : y ∈ M := by
-    have hO1R : omegaOneCenterOf R ≤ R := (C1GN.omegaOneCenterOf_le_centerOf R).trans inf_le_left
+    have hO1R : omegaOneCenterOf R ≤ R := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R).trans inf_le_left
     have hne : omegaOneCenterOf R ≠ ⊥ :=
       Setup.omegaOneCenterOf_ne_bot C.hyp.isPGroup C.hyp.R_ne_bot
     have hchar := Setup.characteristic_omegaOneCenterOf R
@@ -267,13 +260,6 @@ theorem three_of_k2_five (C : AltCtx H R M K 5 2) (hchi : IsChiBlock2 H K)
     exact isBorelIn_quadStab_five
   exact Or.inl ⟨hchi, Or.inr (Or.inl ⟨htype, hS, ⟨MulEquiv.ofBijective C.ι C.bij⟩, hB⟩)⟩
 
-omit [Finite G] in
-theorem card_quot_of_isAltType {K : Subgroup G} {m : ℕ} (h : IsAltType K m) :
-    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = Nat.card (alternatingGroup (Fin m)) := by
-  obtain ⟨α, hα, hker, -⟩ := h
-  exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
-
 theorem centralizer_z2_le_stabilizer_quad :
     Subgroup.centralizer {z2 7} ≤
       MulAction.stabilizer (Perm (Fin 7)) ((quad 7 : Finset (Fin 7)) : Set (Fin 7)) := by
@@ -298,7 +284,7 @@ theorem three_of_k2_seven (hC129 : ASC129Statement G) (C : AltCtx H R M K 7 2)
     (hchi : IsChiBlock2 H K) (htype : IsAltType K 7) : C27Three H R M K (Vc R K) := by
   have hM := C.MK_eq_quadStab
   have hcard : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 2520 := by
-    rw [card_quot_of_isAltType htype, Nat.card_eq_fintype_card, card_alternatingGroup,
+    rw [ASVolI.shultE67_altcard htype, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin]
     decide
   have hns : ¬ IsSylowTwoOf R (K ⊔ R) :=

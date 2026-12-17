@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7F25M2
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Ctx
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Bsub
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Out
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -188,7 +189,7 @@ theorem ht'R' : conjSub t' R' = R := by
   exact this
 theorem ht'inv : t'⁻¹ = t' := inv_eq_of_mul_eq_one_right h.ht'2
 theorem card_R_eq : Nat.card R = Nat.card R' := by
-  rw [← h.ht'R, AscL62.natCard_conjSub]
+  rw [← h.ht'R, NDB.NDBG.card_conjSub]
 theorem conj_R'_of_mem_N {n : G} (hn : n ∈ Nsub S R) : conjSub n R' = R' := by
   obtain ⟨hnS, hnR⟩ := mem_Nsub.mp hn
   rcases h.perm_R' hnS with h1 | h1
@@ -219,9 +220,9 @@ theorem N_conj {n : G} (hn : n ∈ Nsub S R) : t' * n * t'⁻¹ ∈ Nsub S R := 
     ((S : Subgroup G).inv_mem h.ht'S), ?_⟩
   rw [conjSub_mul, conjSub_mul, h.ht'inv, h.ht'R, h.conj_R'_of_mem_N hn, h.ht'R']
 theorem C_le_N : Csub S R ≤ Nsub S R := fun _ hx =>
-  mem_Nsub.mpr ⟨(mem_Csub.mp hx).1, conjSub_eq_of_centralizes (mem_Csub.mp hx).2⟩
+  mem_Nsub.mpr ⟨(mem_Csub.mp hx).1, Asc77.conjSub_eq_of_forall_commute (mem_Csub.mp hx).2⟩
 theorem C'_le_N : Csub S R' ≤ Nsub S R := fun _ hx =>
-  h.mem_N_of_conj_R' (mem_Csub.mp hx).1 (conjSub_eq_of_centralizes (mem_Csub.mp hx).2)
+  h.mem_N_of_conj_R' (mem_Csub.mp hx).1 (Asc77.conjSub_eq_of_forall_commute (mem_Csub.mp hx).2)
 theorem R_le_N : R ≤ Nsub S R := fun _ hr =>
   mem_Nsub.mpr ⟨h.hRS hr, conjSub_eq_self_of_mem hr⟩
 theorem R'_le_N : R' ≤ Nsub S R := fun _ hr =>
@@ -236,7 +237,7 @@ theorem conj_C' : conjSub t' (Csub S R') = Csub S R := by
 @[expose] def Psub (S : Sylow 2 G) (R : Subgroup G) : Subgroup G := R ⊔ Csub S R
 theorem conj_P' : conjSub t' (Psub S R') = Psub S R := by
   unfold Psub
-  rw [conjSub_sup', h.ht'R', h.conj_C']
+  rw [AschTight.Sec7.conjSub_sup_eq, h.ht'R', h.conj_C']
 theorem P_le_N : Psub S R ≤ Nsub S R := sup_le h.R_le_N h.C_le_N
 theorem P'_le_N : Psub S R' ≤ Nsub S R := sup_le h.R'_le_N h.C'_le_N
 theorem swap_P {n : G} : t' * n * t'⁻¹ ∈ Psub S R ↔ n ∈ Psub S R' := by
@@ -273,7 +274,7 @@ theorem inf_R_R' : Nat.card ↥(R ⊓ R') = 2 := by
     rwa [Nat.card_zpowers, hz2] at this
 theorem card_RR : Nat.card ↥(R ⊔ R') * 2 = Nat.card R * Nat.card R' := by
   have hRN : R' ≤ Subgroup.normalizer (R : Set G) := T7A.le_normalizer_of_commutes h.hcomm
-  have := T7A.card_sup_mul_card_inf hRN
+  have := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hRN
   rw [h.inf_R_R', sup_comm] at this
   exact this
 variable (h11 : (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G) =
@@ -295,7 +296,7 @@ theorem Csub_inf_Csub_le : Csub S R ⊓ Csub S R' ≤ Subgroup.zpowers z := by
   rw [← this]
   exact ⟨hxS, hcent⟩
 theorem mem_R'_of_mem_RR_of_mem_C {x : G} (hx : x ∈ R ⊔ R') (hxC : x ∈ Csub S R) : x ∈ R' := by
-  obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute h.hcomm hx
+  obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hx
   obtain ⟨hxS, hxR⟩ := mem_Csub.mp hxC
   have hρS : ρ ∈ (S : Subgroup G) := h.hRS hρ
   have hρC : ρ ∈ Csub S R := by
@@ -313,7 +314,7 @@ theorem mem_R'_of_mem_RR_of_mem_C {x : G} (hx : x ∈ R ⊔ R') (hxC : x ∈ Csu
   have hzR' : Subgroup.zpowers z ≤ R' := Subgroup.zpowers_le.mpr h.hzR'.mem
   exact R'.mul_mem (hzR' hz) hρ'
 theorem mem_R_of_mem_RR_of_mem_C' {x : G} (hx : x ∈ R ⊔ R') (hxC : x ∈ Csub S R') : x ∈ R := by
-  obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute h.hcomm hx
+  obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hx
   obtain ⟨hxS, hxR⟩ := mem_Csub.mp hxC
   have hρ'S : ρ' ∈ (S : Subgroup G) := h.hR'S hρ'
   have hρ'C : ρ' ∈ Csub S R' := by
@@ -333,9 +334,9 @@ theorem mem_R_of_mem_RR_of_mem_C' {x : G} (hx : x ∈ R ⊔ R') (hxC : x ∈ Csu
 theorem P_inf_P' : Psub S R ⊓ Psub S R' ≤ R ⊔ R' := by
   rintro x ⟨hxP, hxP'⟩
   unfold Psub at hxP hxP'
-  obtain ⟨ρ, hρ, m, hm, rfl⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+  obtain ⟨ρ, hρ, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hxP
-  obtain ⟨ρ', hρ', m', hm', hxe⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+  obtain ⟨ρ', hρ', m', hm', hxe⟩ := exists_mul_of_mem_sup_of_comm
     (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hxP'
   obtain ⟨hmS, hmR⟩ := mem_Csub.mp hm
   obtain ⟨hm'S, hmR'⟩ := mem_Csub.mp hm'
@@ -408,8 +409,8 @@ theorem z_mem_C' : z ∈ Csub S R' :=
 theorem card_P' : Nat.card ↥(Psub S R') * 2 = Nat.card R' * Nat.card ↥(Csub S R') := by
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact h.hz.sq) h.hz.ne_one
   have hC : Csub S R' ≤ Subgroup.normalizer (R' : Set G) := fun x hx =>
-    mem_normalizer_iff_conjSub_eq.mpr (conjSub_eq_of_centralizes (mem_Csub.mp hx).2)
-  have hprod := T7A.card_sup_mul_card_inf hC
+    mem_normalizer_iff_conjSub_eq.mpr (Asc77.conjSub_eq_of_forall_commute (mem_Csub.mp hx).2)
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hC
   have heq : R' ⊓ Csub S R' = Subgroup.zpowers z :=
     le_antisymm (h.R'_inf_C'_le h11)
       (le_inf (Subgroup.zpowers_le.mpr h.hzR'.mem) (Subgroup.zpowers_le.mpr h.z_mem_C'))
@@ -450,7 +451,7 @@ theorem relIndex_R'_C_le (h16 : ∀ a ∈ (S : Subgroup G), ¬ IsFAut R' a) : R'
 omit h11 in
 
 theorem card_C_eq : Nat.card ↥(Csub S R) = Nat.card ↥(Csub S R') := by
-  rw [← h.conj_C', AscL62.natCard_conjSub]
+  rw [← h.conj_C', NDB.NDBG.card_conjSub]
 theorem card_C_le (h16 : ∀ a ∈ (S : Subgroup G), ¬ IsFAut R' a) : Nat.card ↥(Csub S R') ≤ 2 *
     Nat.card R' := by
   have h1 := h.relIndex_R'_C_le h11 h16
@@ -524,7 +525,7 @@ theorem relIndex_P_eq (h16 : ∀ a ∈ (S : Subgroup G), ¬ IsFAut R' a)
   have h2 := Subgroup.relIndex_mul_card (Psub S R) (Nsub S R)
   rw [inf_eq_left.mpr h.P_le_N] at h2
   have hcard : Nat.card ↥(Psub S R) = Nat.card ↥(Psub S R') := by
-    rw [← h.conj_P', AscL62.natCard_conjSub]
+    rw [← h.conj_P', NDB.NDBG.card_conjSub]
   rw [hcard] at h2
   rw [hP'] at hn
   have hq : 0 < Nat.card ↥(Psub S R') := Nat.card_pos
@@ -614,7 +615,7 @@ theorem conj_mem_R_or_R' {J : Subgroup G} (hJ : J = K ∨ J = K') {v : G} (hvJ :
     exact h.S_inf_K' ▸ ⟨hvS, hy⟩
 theorem eq_z_of_conj_mem_RR {x : G} (hu : x⁻¹ * z * x ∈ R ⊔ R') : x⁻¹ * z * x = z := by
   by_contra hne
-  obtain ⟨r, hr, r', hr', hur⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute h.hcomm hu
+  obtain ⟨r, hr, r', hr', hur⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hu
   have hu2 : (x⁻¹ * z * x) * (x⁻¹ * z * x) = 1 := by
     calc (x⁻¹ * z * x) * (x⁻¹ * z * x) = x⁻¹ * (z * z) * x := by group
       _ = 1 := by rw [h.hz.sq]; group
@@ -767,7 +768,7 @@ theorem z_conj_mem_B {a : G} (d : BData (S : Subgroup G) (Nsub S R) (Psub S R) (
     exfalso
     have hnot : ¬ (x⁻¹ * z * x ∈ Psub S R ↔ x⁻¹ * z * x ∈ Psub S R') := fun hi => hD ⟨hN, hi⟩
     by_cases hP : x⁻¹ * z * x ∈ Psub S R
-    · obtain ⟨r, hr, m, hm, hrm⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+    · obtain ⟨r, hr, m, hm, hrm⟩ := exists_mul_of_mem_sup_of_comm
         (A := R) (B := Csub S R) (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hP
       obtain ⟨ρ, hρ, hρ4, hρr⟩ := AscE186.exists_orderOf_four_commute_of_isQuatSub h.hqR hr
       have hρm : ρ * m = m * ρ := (mem_Csub.mp hm).2 ρ hρ
@@ -781,7 +782,7 @@ theorem z_conj_mem_B {a : G} (d : BData (S : Subgroup G) (Nsub S R) (Psub S R) (
     · have hP' : x⁻¹ * z * x ∈ Psub S R' := by
         by_contra hP'
         exact hnot ⟨fun hh => absurd hh hP, fun hh => absurd hh hP'⟩
-      obtain ⟨r, hr, m, hm, hrm⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+      obtain ⟨r, hr, m, hm, hrm⟩ := exists_mul_of_mem_sup_of_comm
         (A := R') (B := Csub S R') (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hP'
       obtain ⟨ρ, hρ, hρ4, hρr⟩ := AscE186.exists_orderOf_four_commute_of_isQuatSub h.hqR' hr
       have hρm : ρ * m = m * ρ := (mem_Csub.mp hm).2 ρ hρ

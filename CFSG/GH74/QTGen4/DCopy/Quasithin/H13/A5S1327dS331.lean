@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327bS331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Basic
 public import CFSG.Quasithin.H13.A5S1327d
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 namespace CFSG.Quasithin.H13.A5
@@ -118,7 +120,7 @@ theorem false_of_P_le_R1_F4 (h331 : Stmt3_3_1_F4)
   have hcover : ∀ Y : Subgroup G, Y ≤ LH → ¬ Y ≤ Subgroup.centralizer (U : Set G) →
       LH ≤ Y ⊔ (H ⊓ Subgroup.centralizer (U : Set G)) := by
     intro Y hYL hYU
-    obtain ⟨y, hyY, hyU⟩ := IsConcreteLE.not_le_iff_exists.1 hYU
+    obtain ⟨y, hyY, hyU⟩ := not_le_iff_exists_mem_notMem.1 hYU
     have hyL : y ∈ LH := hYL hyY
     have hy1 : F ⟨y, hLHH hyL⟩ ≠ 1 := fun h => hyU ((hF1 _).1 h)
     intro k hk

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2G1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreQ8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreL3U3
 public import CFSG.Sporadic.FischerOddCore.CentralExt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -27,7 +28,7 @@ theorem oddCore_centralizer_quaternion_of_isTwoU43 {Y : Type} [Group Y] [Finite 
 theorem asc82OddCoreCentralizerQ8_holds : Asc82OddCoreCentralizerQ8 := by
   intro Y _ _ hY f hf
   have hord : orderOf (f (QuaternionGroup.a 2)) = 2 :=
-    (orderOf_injective f hf _).trans orderOf_quaternion_a_two_eq_two
+    (orderOf_injective f hf _).trans orderOf_quat_a_two
   rcases hY with h | h | h | h | h
   · exact oddCore_centralizer_quaternion_of_smallF3OmegaQuotient h f
   · exact oddCore_centralizer_quaternion_of_isTwoU43 h f

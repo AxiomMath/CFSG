@@ -6,8 +6,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesEmbed
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFieldNormalize
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.LieType.CurtisTits.SpecialLinear
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactPiece
 public import CFSG.Open.QuasithinDefs
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
@@ -30,24 +28,23 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactFour
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M24
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import CFSG.Walter.JRFacts
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -502,15 +499,6 @@ private theorem caBeta_orderOf_betaTwo : orderOf betaTwo = 3 := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   exact orderOf_eq_prime (by decide) (by decide)
 
-private theorem caBeta_mem_zpowers_of_commute (y M : GL (Fin 2) (ZMod 2)) (hy3 : y ^ 3 = 1)
-    (hy1 : y ≠ 1) (hM : M * y = y * M) : M ∈ Subgroup.zpowers y := by
-  have h : ∀ y : GL (Fin 2) (ZMod 2), y ^ 3 = 1 → y ≠ 1 →
-      ∀ M : GL (Fin 2) (ZMod 2), M * y = y * M → M = 1 ∨ M = y ∨ M = y ^ 2 := by decide
-  rcases h y hy3 hy1 M hM with rfl | rfl | rfl
-  · exact Subgroup.one_mem _
-  · exact Subgroup.mem_zpowers _
-  · exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 2
-
 theorem centralizer_pairGL {κ : Type*} [Fintype κ] [DecidableEq κ] {p q : κ} (hpq : p ≠ q)
     {M : GL (Fin 2) (ZMod 2)} (hM : orderOf M = 3) :
     Subgroup.centralizer ({pairGL hpq M} : Set (GL κ (ZMod 2))) =
@@ -588,7 +576,7 @@ theorem centralizer_pairGL {κ : Type*} [Fintype κ] [DecidableEq κ] {p q : κ}
       rw [h1, h2] at h
       exact h
     have hMGL_zp : MGL ∈ Subgroup.zpowers M :=
-      caBeta_mem_zpowers_of_commute M MGL hM3 hM1 hMGLcomm
+      GL2_zmod2_centralizer_mem_zpowers M MGL hM3 hM1 hMGLcomm
     have hP'zp : pairGL hpq MGL ∈ Subgroup.zpowers (pairGL hpq M) := by
       rw [Subgroup.mem_zpowers_iff] at hMGL_zp ⊢
       obtain ⟨k, hk⟩ := hMGL_zp

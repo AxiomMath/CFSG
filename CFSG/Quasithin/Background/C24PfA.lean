@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +23,7 @@ theorem inf_le_blockQ {L D : Subgroup G} (hL : IsShort2 L)
     D ⊓ L ≤ blockQ L := by
   set Q := blockQ L with hQ
   have hQ2 : IsPGroup 2 ↥Q := C1.blockQ_isPGroup L
-  have hQL : Q ≤ L := C1.blockQ_le L
+  have hQL : Q ≤ L := Setup.Campbell.blockQ_le_self L
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := C1.le_normalizer_blockQ L
   have hDLn : Q ≤ Subgroup.normalizer ((D ⊓ L : Subgroup G) : Set G) := fun q hq =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hLD (hQL hq), Subgroup.le_normalizer (hQL hq)⟩
@@ -30,21 +33,21 @@ theorem inf_le_blockQ {L D : Subgroup G} (hL : IsShort2 L)
     exact ⟨k, C1.inf_centralizer_blockU_le hL ⟨L.pow_mem hd.2 _, hk⟩⟩
   have hN2 : IsPGroup 2 ↥((D ⊓ L) ⊔ Q : Subgroup G) := by
     rintro ⟨g, hg⟩
-    obtain ⟨k, hk⟩ := C1.exists_pow_mem_of_mem_sup hQ2 hDLn hg
+    obtain ⟨k, hk⟩ := exists_pow_mem hQ2 hDLn hg
     obtain ⟨j, hj⟩ := hpow _ hk
-    obtain ⟨m, hm⟩ := C1.exists_pow_eq_one_of_isPGroup hQ2 hj
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hQ2 hj
     refine ⟨k + j + m, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, OneMemClass.coe_one]
     rw [pow_add, pow_add, pow_mul, pow_mul, hm]
   have hNL : (D ⊓ L) ⊔ Q ≤ L := sup_le inf_le_right hQL
   have hLN : L ≤ Subgroup.normalizer (((D ⊓ L) ⊔ Q : Subgroup G) : Set G) := fun l hl =>
-    C1.mem_normalizer_sup (Subgroup.inf_normalizer_le_normalizer_inf
+    mem_normalizer_sup' (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨hLD hl, Subgroup.le_normalizer hl⟩) (hLQ hl)
   exact le_sup_left.trans (C1.le_pCoreOf_of_normalized hNL hLN hN2)
 
 theorem isTwoReducedIn_blockU {L X : Subgroup G} (hL : IsShort2 L) (hLX : L ≤ X)
     (hXN : X ≤ Subgroup.normalizer (L : Set G)) : IsTwoReducedIn X (blockU L) := by
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
   refine ⟨hUL.trans hLX, fun x hx => C1.mem_normalizer_blockU (hXN hx),
     C5.isElemAbelian_two_iff.2 (C1.elemAb2_blockU hL), fun D hDX hXD hD => ?_⟩
   have hDL : D ⊓ L ≤ blockQ L :=
@@ -84,22 +87,6 @@ theorem isTwoReducedIn_blockU {L X : Subgroup G} (hL : IsShort2 L) (hLX : L ≤ 
     rw [h1, h2, ← zpow_add, ← hgcd, zpow_one]
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ hk _) (Subgroup.zpow_mem _ hyC _)
-
-theorem isSylowTwoOf_sup {L T : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) (h : IsSylowTwoOf (T ⊓ L) L) :
-    IsSylowTwoOf T (L ⊔ T) := by
-  rw [A4.isSylowTwoOf_iff_maximal]
-  refine ⟨le_sup_right, hT, fun P hPH hP hTP => ?_⟩
-  intro t ht
-  have htH : t ∈ T ⊔ L := by rw [sup_comm]; exact hPH ht
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right T L hTL] at htH
-  obtain ⟨r, hr, k, hk, rfl⟩ := htH
-  have hkP : k ∈ P := by
-    have := P.mul_mem (P.inv_mem (hTP hr)) ht
-    simpa using this
-  have hmax := ((A4.isSylowTwoOf_iff_maximal).mp h).2.2 (P ⊓ L) inf_le_right hP.to_inf_left
-    (le_inf (inf_le_left.trans hTP) inf_le_right)
-  exact T.mul_mem hr (hmax ⟨hkP, hk⟩).1
 
 theorem exists_isFFOffender {L T : Subgroup G} (hL : IsShort2 L) (hT : IsPGroup 2 ↥T)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hsyl : IsSylowTwoOf (T ⊓ L) L)

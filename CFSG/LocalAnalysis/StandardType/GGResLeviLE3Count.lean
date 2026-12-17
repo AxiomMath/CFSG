@@ -62,7 +62,7 @@ private theorem ggLE3_kill {G : Type} [Group G] {p : ℕ} [Fact p.Prime] (hp2 : 
     simpa [smul_eq_mul] using h3
   rcases mul_eq_zero.mp h4 with hzero | htwo
   · exact hzero
-  · exact absurd htwo (zmod_two_ne_zero hp2)
+  · exact absurd htwo (two_ne_zero_of_ne_two hp2)
 
 private theorem ggNatCard_eq_pow_finrank {p : ℕ} [Fact p.Prime]
     {G : Type} [Group G] [Finite G] {Bs : Subgroup G}

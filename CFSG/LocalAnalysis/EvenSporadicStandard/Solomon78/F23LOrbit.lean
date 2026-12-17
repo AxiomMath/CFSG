@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LCentral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LHW
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,9 +15,6 @@ open Subgroup CFSG.Open
 section Orbit
 
 variable {G : Type} [Group G] {L WL : Subgroup G} {t u : G}
-
-theorem comm_of_isElemAbelian {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm h ha hb
 
 @[expose] def conjSetIn (L WL : Subgroup G) (u : G) : Set G :=
   {x | x ∈ WL ∧ ∃ l ∈ L, x = l * u * l⁻¹}
@@ -29,14 +28,14 @@ theorem orbit_eq (hs : Setting612 G L t) (hW : WSupHyp L WL t) (hab : IsElemAbel
     {x : G | ∃ n ∈ normalizer ((WL ⊔ zpowers t : Subgroup G) : Set G), x = n * t * n⁻¹} =
       {t} ∪ (fun p => t * p) '' conjSetIn L WL u := by
   set W : Subgroup G := WL ⊔ zpowers t with hWdef
-  have htW : t ∈ W := mem_sup_right (mem_zpowers t)
+  have htW : t ∈ W := Subgroup.mem_sup_right (mem_zpowers t)
   have hWab : IsElemAbelian 2 W := hW.isElemAbelian hab
   ext x
   constructor
   · rintro ⟨n, hn, rfl⟩
     have hxW : n * t * n⁻¹ ∈ W := (mem_normalizer_iff.1 hn t).1 htW
     have hxc : n * t * n⁻¹ ∈ centralizer ({t} : Set G) :=
-      mem_centralizer_singleton_iff.2 (comm_of_isElemAbelian hWab hxW htW)
+      mem_centralizer_singleton_iff.2 (LocalAnalysis.RankThreeUC.S15.tiPair_comm hWab hxW htW)
     obtain ⟨a, ha, hxa⟩ := hs.exists_eq_mul hxc
     rcases hxa with hxa | hxa
     · exact absurd (hxa ▸ ha) (hs.conj_not_mem n)
@@ -109,7 +108,7 @@ theorem ncard_orbit [Finite G] (hs : Setting612 G L t) (hW : WSupHyp L WL t)
       calc u = l⁻¹ * (l * u * l⁻¹) * l := by group
         _ = l⁻¹ * 1 * l := by rw [← hp]
         _ = 1 := by group
-    exact ne_one_of_orderOf_eq_two hu2 hu1
+    exact OddStandard.Solomon75.sca_ne_one hu2 hu1
   rw [Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _), Set.ncard_singleton,
     Set.ncard_image_of_injective _ (mul_right_injective t), hP]
 

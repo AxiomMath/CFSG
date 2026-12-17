@@ -20,10 +20,6 @@ theorem zero_orth_E6 : (0 : Fin (Tag.rank .E6)) ≠ 1 ∧ (0 : Fin (Tag.rank .E6
 theorem two_orth_E6 : (2 : Fin (Tag.rank .E6)) ≠ 1 ∧ (2 : Fin (Tag.rank .E6)) ≠ 3 := by
   decide
 
-theorem rhoPerm_rhoPerm_E6 (i : Fin (Tag.rank .E6)) : rhoPerm (rhoPerm i) = i := by
-  revert i
-  decide
-
 theorem rhoPerm_zero_E6 : rhoPerm (0 : Fin (Tag.rank .E6)) = 5 := by
   decide
 
@@ -60,7 +56,7 @@ theorem commute_rho_of_commute {ΦA : e6ScLevi K e6A5Nodes →* G}
     rwa [e6RhoPerm_one] at h
   have hb' : sigma K (RingHom.id K) b ∈ e6ScLevi K {j} := by
     have h := sigma_mem_e6ScLevi_singleton b.2
-    rwa [rhoPerm_rhoPerm_E6] at h
+    rwa [TwistedE6.rhoPerm_apply_rhoPerm] at h
   have hσσ : ∀ g : e6Data_valid.minGroup K, sigma K (RingHom.id K) (sigma K (RingHom.id K) g) = g :=
     CFSG.LieType.Steinberg.TwistedE6.sigma_sigma (RingHom.id K) (fun _ => rfl)
   have h1 : t * scLeviRestrict ΦB one_subset_e6TwoA2Nodes ⟨_, ha'⟩ * t⁻¹ =

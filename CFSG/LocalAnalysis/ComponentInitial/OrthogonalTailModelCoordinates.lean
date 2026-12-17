@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRootData
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalAnisotropicPlaneRegular
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -106,7 +107,7 @@ theorem anisotropic_oddTailForm : (oddTailForm K).Anisotropic := fun a ha => by
 
 theorem nondegenerate_oddTailForm (h2 : (2 : K) ≠ 0) :
     (polarBilin (oddTailForm K)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun a ha => funext fun u => ?_
+  refine nondegenerate_polarBilin fun a ha => funext fun u => ?_
   have h := ha fun _ => 1
   rw [polar_oddTailForm, mul_one] at h
   exact (mul_eq_zero.1 h).resolve_left h2
@@ -170,3 +171,75 @@ theorem nondegenerate_minusTailForm [Finite K] {b c : K}
 end Minus
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.OmegaMinus6Tail
+open scoped Pointwise commutatorElement Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+open QuadraticMap
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {b : K} {c : K}
+
+omit [CharP K 2] in
+public theorem t2q_regular (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
+    (polarBilin (minusTailForm K b c)).Nondegenerate :=
+  nondegenerate_minusTailForm hirr
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.OmegaMinus6Tail
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.OmegaMinus6Tail
+open scoped Pointwise commutatorElement Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem t2q_finrank : Module.finrank K (Fin 2 → K) = 2 := finrank_fin_two_fun
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.OmegaMinus6Tail
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.OmegaMinus6Tail
+open scoped Pointwise commutatorElement Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+open QuadraticMap
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {b : K} {c : K}
+
+omit [Finite K] [CharP K 2] in
+public theorem t2q_anisotropic (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
+    (minusTailForm K b c).Anisotropic :=
+  anisotropic_minusTailForm hirr
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.OmegaMinus6Tail
+
+namespace CFSG.AGLEmbedding.LeviBlock
+open QuadraticMap
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+open CFSG.LieType.Universal.Spin
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {b : K} {c : K}
+
+omit [Finite K] [CharP K 2] in
+public theorem minusTail_zero_apply (v : (Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K)) :
+    quadTail 0 (minusTailForm K b c) v = minusTailForm K b c v.2 := by
+  rw [quadTail_apply, quadPlus_apply]
+  simp
+
+end CFSG.AGLEmbedding.LeviBlock
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.NatBorelIrr
+open CFSG.LieType.Universal.Spin
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+open scoped Pointwise
+variable {K : Type} [Field K] {b : K} {c : K}
+
+public theorem minusTailIsometry_hypVec_inl (k : ℕ) (i : Fin (k + 2)) :
+    (minusTailIsometry (k + 3) K b c) (hypVec K (Fin 2 → K) (Sum.inl i)) =
+      (Pi.single (Sum.inl i) 1 : Fin (k + 2) ⊕ Fin (k + 2) ⊕ Fin 2 → K) := by
+  change tailModelEquiv (k + 2) K (Fin 2) (hypVec K (Fin 2 → K) (Sum.inl i)) =
+    (Pi.single (Sum.inl i) 1 : Fin (k + 2) ⊕ Fin (k + 2) ⊕ Fin 2 → K)
+  exact tailModelEquiv_hypVec_inl i
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.NatBorelIrr

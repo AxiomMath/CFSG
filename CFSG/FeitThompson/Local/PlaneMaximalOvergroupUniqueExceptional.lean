@@ -16,6 +16,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -30,9 +31,6 @@ open Subgroup Pointwise
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem conjBy_eq_conjSubgroup (Y : Subgroup G) (g : G) :
-    conjBy Y g = Prep08.conjSubgroup Y g := (rfl)
 
 theorem conjBy_eq_self_of_mem {M : Subgroup G} {g : G} (hg : g ∈ M) : conjBy M g = M :=
   Subgroup.conj_smul_eq_self_of_mem (inv_mem hg)

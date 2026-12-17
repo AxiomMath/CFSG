@@ -12,7 +12,7 @@ variable {n : ℕ}
 
 theorem commPt_iff {x g : Tab} {X G : Equiv.Perm (Fin n)} (hx : TabRep x X) (hg : TabRep g G) :
     commPt n x g = true ↔ X * G = G * X := by
-  simp only [commPt, allBelow_eq_true, beq_iff_eq]
+  simp only [commPt, KS.BfsReplay.allBelow_iff, beq_iff_eq]
   constructor
   · intro h
     ext i
@@ -28,7 +28,7 @@ theorem commPt_iff {x g : Tab} {X G : Equiv.Perm (Fin n)} (hx : TabRep x X) (hg 
 theorem commPt2_iff {w x g : Tab} {W X G : Equiv.Perm (Fin n)} (hw : TabRep w W)
     (hx : TabRep x X) (hg : TabRep g G) :
     commPt2 n w x g = true ↔ (W * X) * G = G * (W * X) := by
-  simp only [commPt2, allBelow_eq_true, beq_iff_eq]
+  simp only [commPt2, KS.BfsReplay.allBelow_iff, beq_iff_eq]
   constructor
   · intro h
     ext i
@@ -45,7 +45,7 @@ theorem commPt2_iff {w x g : Tab} {W X G : Equiv.Perm (Fin n)} (hw : TabRep w W)
 
 theorem sqPt_iff {x : Tab} {X : Equiv.Perm (Fin n)} (hx : TabRep x X) :
     sqPt n x = true ↔ X * X = 1 := by
-  simp only [sqPt, allBelow_eq_true, beq_iff_eq]
+  simp only [sqPt, KS.BfsReplay.allBelow_iff, beq_iff_eq]
   constructor
   · intro h
     ext i
@@ -60,7 +60,7 @@ theorem sqPt_iff {x : Tab} {X : Equiv.Perm (Fin n)} (hx : TabRep x X) :
 
 theorem sqPt2_iff {w x : Tab} {W X : Equiv.Perm (Fin n)} (hw : TabRep w W) (hx : TabRep x X) :
     sqPt2 n w x = true ↔ (W * X) * (W * X) = 1 := by
-  simp only [sqPt2, allBelow_eq_true, beq_iff_eq]
+  simp only [sqPt2, KS.BfsReplay.allBelow_iff, beq_iff_eq]
   constructor
   · intro h
     ext i

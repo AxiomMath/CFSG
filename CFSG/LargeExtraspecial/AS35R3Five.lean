@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Orthogonal3.Model
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,7 +67,7 @@ theorem toOrth_reflElt (hf : IsF3Form f) {v : Fin m → ZMod 3} (hv : f v v = 1)
     CFSG.ClassicalGroups.Orthogonal.reflect_apply hq, toOrth_apply, coe_reflElt, F3.act_refl hv,
     LinearMap.BilinMap.polar_toQuadraticMap, LinearMap.BilinMap.toQuadraticMap_apply, hv,
     div_one, hf.symm v x]
-  linear_combination (norm := module) F3.three_eq_zero • (f x v • v)
+  linear_combination (norm := module) three_eq_zero • (f x v • v)
 
 theorem detSpinorNorm_toOrth_reflElt (hf : IsF3Form f)
     (hQ : (LinearMap.BilinMap.toQuadraticMap f).Nondegenerate) {v : Fin m → ZMod 3}
@@ -156,7 +157,7 @@ theorem card_R3_dvd_of_isSimpleGroup {f : LinearMap.BilinForm (ZMod 3) (Fin 5 �
       ⟨⟨_, hsuw⟩, by simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, map_mul, hθw,
         hθr u hu, mul_one]⟩
     have hord : orderOf (⟨_, hmem⟩ : (θ.comp δ.ker.subtype).range) = 2 :=
-      orderOf_eq_prime (Subtype.ext (by simpa using hν2))
+      orderOf_eq_prime (Subtype.ext (by simp))
         (fun h => hν1 (by simpa using congrArg Subtype.val h))
     rw [← hord]
     exact orderOf_dvd_natCard _

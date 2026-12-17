@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.OrderReductions.LinearOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
 
 public noncomputable section
 
@@ -35,20 +37,6 @@ theorem card_stated_psl_two_of_odd (G : Type) [Group G] (p f : ℕ)
     Nat.card G = p ^ f * ((p ^ f) ^ 2 - 1) / 2 := by
   rw [card_stated_psl_two G p f hmodel]
   rw [Nat.gcd_eq_left ((hpodd.pow.tsub_odd odd_one).two_dvd)]
-
-theorem cubic_strictMonoOn :
-    StrictMonoOn (fun q : ℕ => q * (q ^ 2 - 1)) (Set.Ici 1) := by
-  intro x hx y hy hxy
-  have hx1 : 1 ≤ x := hx
-  have hy1 : 1 ≤ y := hy
-  have hx2 : 1 ≤ x ^ 2 := by nlinarith
-  have hy2 : 1 ≤ y ^ 2 := by nlinarith
-  have hsx := Nat.sub_add_cancel hx2
-  have hsy := Nat.sub_add_cancel hy2
-  nlinarith [sq_nonneg ((y : ℤ) - x)]
-
-theorem numerator_even_of_odd {q : ℕ} (hq : Odd q) : 2 ∣ q * (q ^ 2 - 1) := by
-  exact dvd_mul_of_dvd_right ((hq.pow.tsub_odd odd_one).two_dvd) q
 
 theorem odd_cubic_quotient_injective {q q' : ℕ} (hq1 : 1 ≤ q) (hq'1 : 1 ≤ q')
     (hqodd : Odd q) (hq'odd : Odd q')

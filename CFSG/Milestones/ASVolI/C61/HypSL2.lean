@@ -4,6 +4,11 @@ public import CFSG.Milestones.ASVolI.C61.HypBase
 public import CFSG.GH74.GLS.IVK.Lifted.SL2KGroup
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
 public import CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.Arithmetic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -29,26 +34,9 @@ theorem burnsideC56_sl2_of_isPSL {Y : Type} [Group Y] {n : ℕ} (h : IsPSL 2 2 n
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm).trans
       CFSG.Walter.psl2MulEquivSL2OfCharTwo⟩⟩
 
-theorem burnsideC56_sl2_nonabelian (K : Type) [Field K] : ∃ a b : SL(2, K), a * b ≠ b * a := by
-  refine ⟨burnsideC5h_p1_utri 1, burnsideC5h_p1_ltri 1, fun h => ?_⟩
-  have h1 := congrArg (fun g : SL(2, K) => (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp [Matrix.SpecialLinearGroup.coe_mul, burnsideC5h_p1_coe_utri, burnsideC5h_p1_coe_ltri,
-    Matrix.mul_apply, Fin.sum_univ_two] at h1
-
-theorem burnsideC56_sl2_isSimple {K : Type} [Field K] [Fintype K] {n : ℕ} (hn : 2 ≤ n)
-    (hK : Fintype.card K = 2 ^ n) : IsSimpleGroup SL(2, K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_of_card_eq_prime_pow hK
-  have h4 : 4 ≤ Nat.card K := by
-    rw [Nat.card_eq_fintype_card, hK]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have : IsSimpleGroup PSL(2, K) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  exact (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).symm.isSimpleGroup
-
 theorem burnsideC56_sl2_card {K : Type} [Field K] [Fintype K] {n : ℕ} (hn : 2 ≤ n)
     (hK : Fintype.card K = 2 ^ n) : 60 ≤ Nat.card SL(2, K) ∧ 2 ∣ Nat.card SL(2, K) := by
-  rw [burnsideC5h_p1_sl2_card K, hK]
+  rw [card_sl_two_of_fintype K, hK]
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -62,13 +50,13 @@ theorem burnsideC56_sl2_card {K : Type} [Field K] [Fintype K] {n : ℕ} (hn : 2 
 theorem burnsideC56_isPSL_simple {Y : Type} [Group Y] {n : ℕ} (h : IsPSL 2 2 n Y) :
     IsSimpleGroup Y := by
   obtain ⟨hn, K, _, _, hK, ⟨e⟩⟩ := burnsideC56_sl2_of_isPSL h
-  have := burnsideC56_sl2_isSimple hn hK
+  have := AppE.sl2_isSimpleGroup hn hK
   exact e.isSimpleGroup
 
 theorem burnsideC56_isPSL_nonabelian {Y : Type} [Group Y] {n : ℕ} (h : IsPSL 2 2 n Y) :
     ∃ a b : Y, a * b ≠ b * a := by
   obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := burnsideC56_sl2_of_isPSL h
-  obtain ⟨a, b, hab⟩ := burnsideC56_sl2_nonabelian K
+  obtain ⟨a, b, hab⟩ := sl2_noncomm K
   refine ⟨e.symm a, e.symm b, fun h' => hab ?_⟩
   have := congrArg e h'
   simpa using this
@@ -97,11 +85,11 @@ theorem burnsideC56_catalog_of_quotient_psl2_even {m : ℕ} (hm : m ≠ 0) {S : 
   by_cases h1 : m = 1
   · exfalso
     subst h1
-    apply not_isSolvable_of_simple_nonabelian hab
+    apply mcl_not_solvable_of_simple hab
     have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 2 ^ 1 * 3 ^ 1 := by
       rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hcard]
       norm_num
-    have hsl := isSolvable_of_card_two_three hc
+    have hsl := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hc
     have hpsl : Group.IsSolvable (PSL(2, GaloisField 2 1)) :=
       Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective
         (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1))))
@@ -111,7 +99,7 @@ theorem burnsideC56_catalog_of_quotient_psl2_even {m : ℕ} (hm : m ≠ 0) {S : 
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
     have hsimple : IsSimpleGroup (PSL(2, GaloisField 2 m)) :=
       Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [hcard]; exact h4)
-    have hinj := injective_of_surjective_simple σ hσ
+    have hinj := injective_of_simple σ hσ
     let e : PSL(2, GaloisField 2 m) ≃* S := MulEquiv.ofBijective σ ⟨hinj, hσ⟩
     have hLie : CFSG.Blueprint.LieModel S .PSL 2 2 m :=
       Or.inl ⟨by decide, statedClassicalModel_psl_two_lifted 2 m h4 e.symm⟩
@@ -127,11 +115,11 @@ theorem burnsideC56_catalog_of_psl2_subgroup_quotient_even {F : Type} [Field F] 
     rw [h0] at hm
     exact zero_dvd_iff.1 hm)
   rcases psl2_subgroup_dichotomy hF Hb with hsolv | hA5 | ⟨m, hm, hPSL⟩ | ⟨m, hm, hPGL⟩
-  · exact absurd (Group.isSolvable_of_surjective hρ) (not_isSolvable_of_simple_nonabelian hab)
+  · exact absurd (Group.isSolvable_of_surjective hρ) (mcl_not_solvable_of_simple hab)
   · obtain ⟨e⟩ := hA5
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hs : Function.Surjective (ρ.comp e.symm.toMonoidHom) := hρ.comp e.symm.surjective
-    have hinj := injective_of_surjective_simple (ρ.comp e.symm.toMonoidHom) hs
+    have hinj := injective_of_simple (ρ.comp e.symm.toMonoidHom) hs
     exact Or.inr (Or.inl ⟨5, le_rfl,
       ⟨(MulEquiv.ofBijective (ρ.comp e.symm.toMonoidHom) ⟨hinj, hs⟩).symm⟩⟩)
   · obtain ⟨e⟩ := hPSL
@@ -163,10 +151,6 @@ theorem burnsideC56_sl2_isKGroupCat {F : Type} [Field F] [Finite F] {f : ℕ} (h
     have hρ : Function.Surjective ρ := (QuotientGroup.mk'_surjective N).comp ι.symm.surjective
     exact burnsideC56_catalog_of_psl2_subgroup_quotient_even hf hF _ hab ρ hρ
 
-theorem burnsideC56_card_alt_four : Nat.card ↥(alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem burnsideC56_sl2_rankLeTwo {F : Type} [Field F] [Finite F] {f : ℕ}
     (hF : Nat.card F = 2 ^ f) : CFSG.Quasithin.H13.U3.GC137.SQ.RankLeTwo SL(2, F) := by
   classical
@@ -178,7 +162,7 @@ theorem burnsideC56_sl2_rankLeTwo {F : Type} [Field F] [Finite F] {f : ℕ}
   let ε : SL(2, F) ≃* PSL(2, F) := (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := F)).symm
   set Eb : Subgroup PSL(2, F) := E.map ε.toMonoidHom with hEb
   have hcard : Nat.card Eb = Nat.card E := Subgroup.card_map_of_injective ε.injective
-  have hEp : IsPGroup p E := CFSG.Quasithin.H13.U3.GC137.SQ.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p E := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   obtain ⟨k, hk⟩ := hEp.exists_card_eq
   have hodd : ¬ 2 ∣ Nat.card E := by
     rw [hk]
@@ -208,11 +192,11 @@ theorem burnsideC56_sl2_rankLeTwo {F : Type} [Field F] [Finite F] {f : ℕ}
     calc Nat.card E ≤ p := Nat.le_of_dvd hpos hexp
       _ ≤ p ^ 2 := Nat.le_self_pow (by norm_num) p
   · exact (hev _ (by rw [DihedralGroup.nat_card]; exact dvd_mul_right 2 z) he).elim
-  · exact (hev _ (by rw [burnsideC56_card_alt_four]; norm_num) he).elim
+  · exact (hev _ (by rw [card_alternatingGroup_four]; norm_num) he).elim
   · refine (hev _ ?_ he).elim
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     decide
-  · exact (hev _ (by rw [burnsideC56_card_alt_five]; norm_num) he).elim
+  · exact (hev _ (by rw [card_alternatingGroup_fin_five]; norm_num) he).elim
   · exfalso
     apply hodd
     rw [← hcard]
@@ -220,10 +204,10 @@ theorem burnsideC56_sl2_rankLeTwo {F : Type} [Field F] [Finite F] {f : ℕ}
       rw [hE'card]
       exact dvd_pow_self 2 (by omega)
     exact h1.trans (Subgroup.card_subgroup_dvd_card E')
-  · exact (hev _ (CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.two_dvd_natCard_psl2 _) he).elim
+  · exact (hev _ (two_dvd_card_PSL2 _) he).elim
   · refine (hev _ ?_ he).elim
     rw [CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.card_pgl2_eq_mul]
-    exact Dvd.dvd.mul_right (CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.two_dvd_natCard_psl2 _) _
+    exact Dvd.dvd.mul_right (two_dvd_card_PSL2 _) _
 
 theorem burnsideC56_isPSL_isKGroupCat {Y : Type} [Group Y] {n : ℕ} (h : IsPSL 2 2 n Y) :
     CFSG.SectionRank.IsKGroupCat Y := by

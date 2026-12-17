@@ -65,7 +65,7 @@ theorem sym_comm_le_of_block (S : SymSetting G T V n φ ψ T') (h4 : 4 ≤ n) {F
     (hF : IsBTBlock G T F) (hFn : ¬ F ≤ cStarIn G T) :
     ⁅F, omegaOneCenterOf (baum T)⁆ ≤ V := by
   classical
-  have hVQ : V ≤ pCoreOf 2 G := S.vQ.trans (C1GN.omegaOneCenterOf_le_self _)
+  have hVQ : V ≤ pCoreOf 2 G := S.vQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hEV : F ≤ Subgroup.normalizer (V : Set Γ) := hF.le.trans S.data.normal
   have hC : G ⊓ Subgroup.centralizer (V : Set Γ) ≤ cStarIn G T :=
     (inf_le_inf_left G (Subgroup.centralizer_le fun x hx => S.vT hx)).trans
@@ -86,7 +86,7 @@ theorem sym_comm_le_of_block (S : SymSetting G T V n φ ψ T') (h4 : 4 ≤ n) {F
   intro f hf z hz
   have hzK : z ∈ kerG G φ := sym_omegaOneCenter_baum_le_ker S h4 hz
   obtain ⟨hzG, hz1⟩ := mem_kerG.1 hzK
-  have hzB : z ∈ baum T := C1GN.omegaOneCenterOf_le_self _ hz
+  have hzB : z ∈ baum T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hz
   have hfG : f ∈ G := hF.le hf
   have hzN : z ∈ Subgroup.normalizer (F : Set Γ) := baum_le_normalizer_of_isBTBlock hF hzB
   have hc1 : ⁅f, z⁆ ∈ F := by

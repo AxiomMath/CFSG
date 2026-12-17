@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item145Bot
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem isLBConfig_d_ne_one_of_omegaA_singleton {A B : Subgroup G} {c b₀ d₀ 
     d₀ ≠ 1 := by
   rintro rfl
   have hBz : B = Subgroup.zpowers b₀ := by
-    rw [hc₀.1, Sec14.closure_pair_eq_sup, Subgroup.zpowers_one_eq_bot]
+    rw [hc₀.1, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, Subgroup.zpowers_one_eq_bot]
     simp
   have hzbc : Subgroup.zpowers b₀ = Subgroup.zpowers c := by
     have hmem := hc₀.2.1
@@ -138,7 +139,7 @@ theorem isLBConfig_eq_of_omegaA_singleton {A B : Subgroup G} {c : G}
     have h2 := hc₀.2.1
     rw [hΩ] at h1 h2
     rw [Set.mem_singleton_iff.mp h1, Set.mem_singleton_iff.mp h2]
-  have hla := lA_eq_of_zpowers_eq (A := A) hz
+  have hla := Sec13.lA_congr (A := A) hz
   have hsingle : ({L'} : Set (Subgroup G)) = {L₀} := by
     rw [← hc'.2.2.1, hla, hc₀.2.2.1]
   exact Set.singleton_injective hsingle

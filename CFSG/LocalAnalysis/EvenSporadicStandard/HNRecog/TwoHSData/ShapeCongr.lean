@@ -92,29 +92,6 @@ theorem isComplement'_map_mulEquiv (e : X ≃* X') {A B : Subgroup X} (h : A.IsC
       show (y2 : X') = e ↑b
       rw [← h2, e.apply_symm_apply]
 
-private theorem isElemAbelian_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) [h : CFSG.IsElementaryAbelian p A] : CFSG.IsElementaryAbelian p B where
-  toIsMulCommutative := ⟨⟨fun a b => by
-    have := congrArg e (mul_comm' (e.symm a) (e.symm b))
-    simpa using this⟩⟩
-  exponent_dvd_p := by
-    rw [← Monoid.exponent_eq_of_mulEquiv e]
-    exact CFSG.IsElementaryAbelian.exponent_dvd_p p A
-
-theorem isExtraspecial_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsExtraspecial p A) : CFSG.IsExtraspecial p B where
-  center_order_p := by
-    rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact h.center_order_p
-  quotient_elementary_abelian := by
-    have := h.quotient_elementary_abelian
-    exact isElemAbelian_of_mulEquiv
-      (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (Subgroup.map_center_eq e))
-  quotient_nontrivial := by
-    have := h.quotient_nontrivial
-    exact (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-      (Subgroup.map_center_eq e)).symm.toEquiv.nontrivial
-
 end TwoHSData
 
 open TwoHSData
@@ -176,7 +153,7 @@ theorem IsShapeCentralizerFiveA.of_mulEquiv (e : X ≃* X') (h : IsShapeCentrali
   obtain ⟨N, S, hN, hExt, hcard, hexp, hisoS, hcompl⟩ := h
   refine ⟨N.map e.toMonoidHom, S.map e.toMonoidHom,
     Subgroup.Normal.map hN e.toMonoidHom e.surjective, ?_, ?_, ?_, ?_, ?_⟩
-  · exact isExtraspecial_of_mulEquiv (mapMulEquiv e N) hExt
+  · exact ASVolI.a1b4_isExtraspecial_of_mulEquiv (mapMulEquiv e N) hExt
   · rw [← Nat.card_congr (mapMulEquiv e N).toEquiv]
     exact hcard
   · intro x
@@ -200,5 +177,24 @@ theorem IsShapeCentralizerSeven.of_mulEquiv (e : X ≃* X') (h : IsShapeCentrali
 theorem IsShapeCentralizerEleven.of_mulEquiv (e : X ≃* X') (h : IsShapeCentralizerEleven X) :
     IsShapeCentralizerEleven X' :=
   ⟨e.symm.trans h.some⟩
+
+end CFSG.EvenSporadicStandard.HNRecog
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog
+
+public theorem IsPlusExtraspecial.map_mulEquiv {m : ℕ} {Γ Γ' : Type*} [Group Γ] [Group Γ'] (e : Γ ≃* Γ')
+    {D : Subgroup Γ} (h : IsPlusExtraspecial m D) :
+    IsPlusExtraspecial m (D.map e.toMonoidHom) := by
+  obtain ⟨hExt, hcard, E, hED, hEel, hEcard⟩ := h
+  refine ⟨ASVolI.a1b4_isExtraspecial_of_mulEquiv (TwoHSData.mapMulEquiv e D) hExt, ?_,
+    E.map e.toMonoidHom, Subgroup.map_mono hED, ?_, ?_⟩
+  · rw [Subgroup.card_map_of_injective e.injective, hcard]
+  · have : IsMulCommutative ↥E := hEel.1
+    exact ⟨inferInstance, fun x hx => by
+      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
+      rw [← map_pow, hEel.2 y hy, map_one]⟩
+  · rw [Subgroup.card_map_of_injective e.injective, hEcard]
 
 end CFSG.EvenSporadicStandard.HNRecog

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDK2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -18,7 +22,7 @@ theorem fix_le {a : G} (ha : a ∈ baum S) (ha1 : a ∉ Subgroup.centralizer (bl
     (ha2 : a ∉ Subgroup.centralizer (blockU2 L s : Set G)) {x : G}
     (hx : x ∈ blockU L ⊔ blockU2 L s) (hxa : x * a = a * x) :
     x ∈ Subgroup.zpowers sp.z₁ ⊔ Subgroup.zpowers sp.z₂ := by
-  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := C5.mem_sup_of_commute sp.kp.comm hx
+  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm sp.kp.comm hx
   have hv₁ : a * u₁ * a⁻¹ ∈ blockU L := (Subgroup.mem_normalizer_iff.1 (B_le_N_U₁ h ha) u₁).1 hu₁
   have hv₂ : a * u₂ * a⁻¹ ∈ blockU2 L s :=
     (Subgroup.mem_normalizer_iff.1 (B_le_N_U₂ h ha) u₂).1 hu₂
@@ -52,7 +56,7 @@ theorem card_zpowers_sup : Nat.card ↥(Subgroup.zpowers sp.z₁ ⊔ Subgroup.zp
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((Commute.zpow_zpow (sp.kp.comm _ sp.kp.hz₁ _ sp.kp.hz₂) m n)).eq
-  have h := B2F.card_sup_mul_card_inf_of_commute hc
+  have h := card_sup_mul_card_inf_of_comm hc
   have hinf : Subgroup.zpowers sp.z₁ ⊓ Subgroup.zpowers sp.z₂ = ⊥ := by
     refine eq_bot_iff.2 fun y hy => ?_
     have h1 : y ∈ blockU L := (Subgroup.zpowers_le.2 sp.kp.hz₁) hy.1
@@ -76,14 +80,14 @@ theorem exists_max_not_le_cent₁ :
 
 include h in
 theorem U_le_S : blockU L ⊔ blockU2 L s ≤ S :=
-  sup_le ((U₁_le_B h).trans (baum_le_S' S)) ((U₂_le_B h).trans (baum_le_S' S))
+  sup_le ((U₁_le_B h).trans (YG.AppD.baum_le_S' S)) ((U₂_le_B h).trans (YG.AppD.baum_le_S' S))
 
 include sp in
 theorem Q_ne : baum S ⊓ Subgroup.centralizer (blockU L : Set G) ≠
     baum S ⊓ Subgroup.centralizer (blockU2 L s : Set G) := by
   intro hQ
   obtain ⟨A, hA, hAc⟩ := exists_max_not_le_cent₁ (h := h)
-  have hAB : A ≤ baum S := (GammaExtra.le_thompsonJ hA).trans (C5.thompsonJ_le_baum' S)
+  have hAB : A ≤ baum S := (B6.le_thompsonJ hA).trans (C5.thompsonJ_le_baum' S)
   obtain ⟨a, haA, hac⟩ : ∃ a ∈ A, a ∉ Subgroup.centralizer (blockU L : Set G) := by
     by_contra hcon
     push Not at hcon
@@ -103,7 +107,7 @@ theorem Q_ne : baum S ⊓ Subgroup.centralizer (blockU L : Set G) ≠
       exact ⟨Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) hxC, hxA⟩
     · rintro ⟨hxC, hxA⟩
       refine ⟨hxA, Subgroup.mem_centralizer_iff.2 fun u hu => ?_⟩
-      obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := C5.mem_sup_of_commute sp.kp.comm hu
+      obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm sp.kp.comm hu
       have hxB : x ∈ baum S := hAB hxA
       have hxC2 : x ∈ Subgroup.centralizer (blockU2 L s : Set G) := by
         have : x ∈ baum S ⊓ Subgroup.centralizer (blockU L : Set G) := ⟨hxB, hxC⟩
@@ -136,20 +140,20 @@ theorem Q_ne : baum S ⊓ Subgroup.centralizer (blockU L : Set G) ≠
     have := Subgroup.relIndex_mul_card (H := Subgroup.centralizer (blockU L : Set G)) (K := A)
     rw [hrel, ← hK₀eq] at this
     exact this.symm
-  have hK₀e : IsElemAbelian 2 K₀ := B2F.isElemAbelian_mono inf_le_left hA.2.1
+  have hK₀e : IsElemAbelian 2 K₀ := Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hcomm : ∀ k ∈ K₀, ∀ u ∈ U, k * u = u * k := fun k hk u hu =>
     (Subgroup.mem_centralizer_iff.1 hk.2 u hu).symm
   have hAU : IsElemAbelian 2 (K₀ ⊔ U) :=
     B2F.isElemAbelian_sup_of_commute hK₀e sp.kp.elemAbelian_sup hcomm
   have hAUS : K₀ ⊔ U ≤ S := sup_le (inf_le_left.trans hA.1) (U_le_S (h := h))
   have hle : Nat.card ↥(K₀ ⊔ U) ≤ Nat.card A := hA.2.2 _ hAUS hAU
-  have hprod := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hprod := card_sup_mul_card_inf_of_comm hcomm
   rw [sp.kp.card_sup] at hprod
   have hinf : Nat.card ↥(K₀ ⊓ U) ≤ 4 := by
     rw [← card_zpowers_sup sp]
     refine Subgroup.card_le_of_le fun x hx => ?_
     exact fix_le sp haB hac hac2 hx.2
-      (B2F.isElemAbelian_comm hA.2.1 hx.1.1 haA)
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hx.1.1 haA)
   have hKpos : 0 < Nat.card ↥K₀ := Nat.card_pos
   have h5 := Nat.mul_le_mul hle hinf
   nlinarith

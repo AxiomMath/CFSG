@@ -56,11 +56,11 @@ theorem stroth53Odd_holds (h34 : Stroth34Statement) (hRoot : Stroth310RootStatem
   have hNnorm : r ∈ Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) :=
     Subgroup.mem_normalizer_fintype fun x hx => hc.CN_conj_mem hs.mem hr hx
   have hconj : LB M Q (conjSubgroup r B) ⊓ hc.CN t = conjSubgroup r (LB M Q B ⊓ hc.CN t) := by
-    rw [conjSubgroup_inf, ← hc.LB_conj hrM, conjSubgroup_eq_self_iff.mpr hNnorm]
+    rw [conjSubgroup_inf, ← hc.LB_conj hrM, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hNnorm]
   have hcard2 : Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ hc.CN t) =
       Nat.card ↥(LB M Q B ⊓ hc.CN t) := by
     rw [hconj]
-    exact card_conjSubgroup r _
+    exact natCard_conjSubgroup r _
   have hcard3 := card_inf_mul_card_map hLeR φ hker
   rw [hL, card_LspGL hu0, hK] at hcard3
   have hL35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.2.1

@@ -15,27 +15,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_commutator {H K : Subgroup G} {y : G}
-    (hH : y ∈ normalizer (H : Set G)) (hK : y ∈ normalizer (K : Set G)) :
-    y ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ z : G, z ∈ normalizer (H : Set G) → z ∈ normalizer (K : Set G) →
-      ∀ c ∈ ⁅H, K⁆, z * c * z⁻¹ ∈ ⁅H, K⁆ := by
-    intro z hzH hzK c hc
-    have hle : ⁅H, K⁆ ≤ ⁅H, K⁆.comap (MulAut.conj z).toMonoidHom := by
-      rw [commutator_le]
-      intro a ha b hb
-      rw [mem_comap]
-      change z * ⁅a, b⁆ * z⁻¹ ∈ ⁅H, K⁆
-      rw [conjugate_commutatorElement]
-      exact commutator_mem_commutator ((mem_normalizer_iff.mp hzH a).mp ha)
-        ((mem_normalizer_iff.mp hzK b).mp hb)
-    exact hle hc
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key y hH hK c, fun hc => ?_⟩
-  have h := key y⁻¹ (inv_mem hH) (inv_mem hK) _ hc
-  simpa [mul_assoc] using h
-
 theorem commutator_subgroupOf_of_le {H K L : Subgroup G} (hH : H ≤ L) (hK : K ≤ L) :
     ⁅H, K⁆.subgroupOf L = ⁅H.subgroupOf L, K.subgroupOf L⁆ := by
   apply Subgroup.map_injective L.subtype_injective
@@ -91,17 +70,6 @@ theorem commutator_sup_le_of_le_centralizer {X A C : Subgroup G}
           group
   rw [h]
   exact commutator_mem_commutator hx ha
-
-theorem commutator_top_eq_top {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆) with
-    h | h
-  · obtain ⟨a, b, hab⟩ := hQ
-    exfalso
-    apply hab
-    have hm := commutator_mem_commutator (mem_top a) (mem_top b)
-    rwa [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-  · exact h
 
 theorem map_subgroupOf_normal {Q : Type*} [Group Q] {L K X : Subgroup G} (φ : ↥L →* Q)
     (hX : (X.subgroupOf L).map φ = ⊤) (hXK : X ≤ normalizer (K : Set G)) :

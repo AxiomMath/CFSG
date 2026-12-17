@@ -64,9 +64,9 @@ theorem lc95_of_M1 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have hzM : z ∈ M := hz.mem
   have hzBZ := HS9.mem_normalizer_BZ95 h34 hs hzM hz.normL
   have hzLi : conjSubgroup z⁻¹ (LB M Q B) = LB M Q B := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact (Subgroup.normalizer ((LB M Q B : Subgroup G) : Set G)).inv_mem
-      (conjSubgroup_eq_self_iff.mp hz.normL)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hz.normL)
   have hzi : z⁻¹ ∈ M := M.inv_mem hzM
   obtain ⟨K, fK, finK, chK, γ, M₀, hglob⟩ := stroth_globalModelData hc.hyp
   obtain ⟨φ, hφπ, hφQ, hφQf⟩ := exists_actionHom_H0 hc.hyp hglob
@@ -116,12 +116,12 @@ theorem lc95_of_M1 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     rwa [hc.conj_Q_eq hzi] at h1
   have hV's : ⁅Q, Subgroup.zpowers s₂⁆ ⊔ Z = V' := by
     have h4 := congrArg (conjSubgroup z⁻¹) hsV
-    rw [conjSubgroup_sup', HS9.conj_comm_zpowers, hc.conj_Q_eq hzi, hc.conj_Z_eq hzi] at h4
+    rw [Tim77.conjSubgroup_sup_t77, HS9.conj_comm_zpowers, hc.conj_Q_eq hzi, hc.conj_Z_eq hzi] at h4
     simpa using h4
   have hV'x : ⁅V', Subgroup.zpowers x₀⁆ ⊔ Z = V' ⊓ Vt M (LB M Q B) B Z t := by
     have h5x := h5.2.2.2.2 x hxz hxN
     have h4 := congrArg (conjSubgroup z⁻¹) h5x
-    rw [conjSubgroup_sup', HS9.conj_comm_zpowers, hc.conj_Z_eq hzi, conjSubgroup_inf,
+    rw [Tim77.conjSubgroup_sup_t77, HS9.conj_comm_zpowers, hc.conj_Z_eq hzi, conjSubgroup_inf,
       ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one] at h4
     simpa using h4
   have hBV' : B ≤ V' ⊓ Vt M (LB M Q B) B Z t := by
@@ -143,7 +143,7 @@ theorem lc95_of_M1 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have huQ : u ∈ Q := (hc.conj_of_mem hρM).le huC
   have hu₀V : z⁻¹ * u * z ∈ V' ⊓ Vt M (LB M Q B) B Z t := by
     refine Subgroup.mem_inf.mpr ⟨?_, mem_conjSubgroup.mp (Subgroup.mem_inf.mp huV).2⟩
-    have h6 := HS9.conj_mem95 z⁻¹ (Subgroup.mem_inf.mp huV).1
+    have h6 := Tim78.mul_mul_inv_mem_conjSubgroup z⁻¹ (Subgroup.mem_inf.mp huV).1
     simpa using h6
   have hu₀Q : z⁻¹ * u * z ∈ Q := by
     have h6 := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hzi) u).mp huQ
@@ -211,7 +211,7 @@ theorem lc95_of_M1 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       HS9.Z0_le_LB_conj95 cfg.hZ0 cfg.centre hρM hcR hEq hsZ0
     rw [hc.LB_conj hρM, mem_conjSubgroup] at hsL
     rw [hc.LB_conj hrM, mem_conjSubgroup]
-    have h6 := HS9.conj_mem95 z⁻¹ hsL
+    have h6 := Tim78.mul_mul_inv_mem_conjSubgroup z⁻¹ hsL
     rw [hzLi] at h6
     have e : r⁻¹ * s₂ * r = z⁻¹ * (ρ⁻¹ * s * ρ) * z⁻¹⁻¹ := by
       simp only [hrdef, hs₂def]
@@ -221,10 +221,10 @@ theorem lc95_of_M1 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   obtain ⟨d, hdN1, hdL, e₂, he₂, hde⟩ :=
     S.core hq4 h34 hs hKgrp hs₂N1 hx₀N1 hrR hs₂r hp'B hp'0 hb hc₀ hne
   have hdH : d ∈ H0 M Z := hc.Rt_le_H0 t (sec9_CN_le_Rt hc t (Subgroup.mem_inf.mp hdN1).2)
-  refine ⟨ρ, hρz, hρV, hρBZ, z * d * z⁻¹, Subgroup.mem_inf.mpr ⟨HS9.conj_mem95 z hdN1, ?_⟩, ?_⟩
+  refine ⟨ρ, hρz, hρV, hρBZ, z * d * z⁻¹, Subgroup.mem_inf.mpr ⟨Tim78.mul_mul_inv_mem_conjSubgroup z hdN1, ?_⟩, ?_⟩
   · rw [hc.LB_conj hρM, mem_conjSubgroup]
     rw [hc.LB_conj hrM, mem_conjSubgroup] at hdL
-    have h6 := HS9.conj_mem95 z hdL
+    have h6 := Tim78.mul_mul_inv_mem_conjSubgroup z hdL
     rw [hz.normL] at h6
     have e : ρ⁻¹ * (z * d * z⁻¹) * ρ = z * (r⁻¹ * d * r) * z⁻¹ := by
       simp only [hrdef]

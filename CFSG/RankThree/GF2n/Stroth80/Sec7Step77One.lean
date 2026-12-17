@@ -25,7 +25,7 @@ theorem step77One_of_notNorm (hN : Step77OneNotNormStatement)
   by_cases hV : conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t
   · exfalso
     have hmV : g ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-      conjSubgroup_eq_self_iff.mp hV
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hV
     have hgt : g * t * g⁻¹ ∈ Z0 := hB G M Q Z B hc n t hs hno hom Z0 hZ0 g hgM hmV
     apply hs3
     have hQZ0 : Q ≤ Z0 := hc.Q_le_centre (hs.toSec5.mem) hZ0

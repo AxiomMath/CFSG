@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.BfsKWStep
 public import CFSG.Certificates.Kernel.G2Three.Tables
+import CFSG.Init.Prelude
 
 public section
 
@@ -9,30 +10,9 @@ namespace CFSG.KC.BfsKW
 
 open CFSG.KD.BfsK CFSG.KD.BfsKW CFSG.KC.Loop
 
-theorem recAnd_ofW (f : ℕ → Bool) : ∀ n, (∀ i < n, f i = true) →
-    Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i)) n = true
-  | 0, _ => rfl
-  | n + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i)) n) (f n) = true
-    rw [h n (by omega)]
-    exact recAnd_ofW f n fun i hi => h i (by omega)
-
-theorem allBelow_ofW {m hi : ℕ} {f : ℕ → Bool} (h : ∀ i < m, f i = true) :
-    allBelow m hi f = true := by
-  unfold allBelow
-  refine recAnd_ofW _ hi fun h' _ => recAnd_ofW (fun l => (fun i =>
-    bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h' 6) l)) 64 fun l _ => ?_
-  dsimp only
-  by_cases hb : Nat.blt (Nat.add (Nat.shiftLeft h' 6) l) m = true
-  · rw [hb]
-    exact h _ (Nat.blt_eq.mp hb)
-  · rw [Bool.eq_false_iff.2 hb]
-
 theorem stepRecW_at {R : ℕ → ℕ} {st : ℕ → ℕ → ℕ} {o n k h : ℕ}
     (hr : stepRecW R st o n k h = true) : ∀ s < k, stepHW R st o n k h s = true :=
-  CFSG.KC.G2Three.recAnd_g2 (fun s => stepHW R st o n k h s) k hr
+  recAnd (fun s => stepHW R st o n k h s) k hr
 
 theorem stepSlW_at {R : ℕ → ℕ} {st : ℕ → ℕ → ℕ} {o n k S : ℕ} (hS : n ≤ 1024 * S)
     (h : ∀ j < S, stepSlW R st o n k j = true) : ∀ t < n, stepRecW R st o n k t = true := by

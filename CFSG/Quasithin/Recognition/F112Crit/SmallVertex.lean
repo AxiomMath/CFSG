@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112SliceTypes
 public import CFSG.Quasithin.EmptyFaithful.S152N2Frob
 public import CFSG.Quasithin.MS93.ASGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 open CFSG.Quasithin.MS93 (oddGen)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem two_pow_mul_odd_inj {a b i j : ℕ} (hi : Odd i) (hj : Odd j)
-    (h : 2 ^ a * i = 2 ^ b * j) : a = b ∧ i = j := by
-  have key : ∀ {a b i j : ℕ}, Odd j → 2 ^ a * i = 2 ^ b * j → a ≤ b := by
-    intro a b i j hj h
-    have hdvd : 2 ^ a ∣ 2 ^ b * j := h ▸ dvd_mul_right _ _
-    have hcop : Nat.Coprime (2 ^ a) j := Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hj)
-    exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp (hcop.dvd_of_dvd_mul_right hdvd)
-  have hab : a = b := le_antisymm (key hj h) (key hi h.symm)
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
 private theorem exists_two_pow_mul_prime {n : ℕ} (hn : n = 6 ∨ n = 10 ∨ n = 20) :
     ∃ e p : ℕ, p.Prime ∧ p ≠ 2 ∧ 2 ^ e < p ∧ n = 2 ^ e * p := by
@@ -45,7 +35,7 @@ theorem relIndex_card_of_isSylowTwoOf {T H : Subgroup G} (hT : IsSylowTwoOf T H)
   rw [inf_eq_left.mpr hT.1, hj, hH, mul_comm] at hmul
   have hodd : Odd (T.relIndex H) :=
     Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (F7.isSylowTwoOf_odd_relIndex hT))
-  obtain ⟨hja, hrm⟩ := two_pow_mul_odd_inj hodd hm hmul
+  obtain ⟨hja, hrm⟩ := two_pow_mul_odd_eq hodd hm hmul
   exact ⟨hrm, hj.trans (by rw [hja])⟩
 
 theorem isCyclic_of_isPGroup_of_card_eq_two_mul {Q : Type*} [Group Q] [Finite Q] {m : ℕ}
@@ -121,12 +111,6 @@ theorem isCyclic_of_isFrob20 {X : Type} [Group X] (hX : S152N2.IsFrob20 X) (Y : 
     Y hY
 
 omit [Finite G] in
-theorem card_oTwoQuot_of_vS3 {L : Subgroup G} (h : VS3 L) : Nat.card (oTwoQuot ↥L) = 6 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_perm]
-  simp [Nat.factorial]
-
-omit [Finite G] in
 theorem card_oTwoQuot_of_vFD {L : Subgroup G} (h : VFD L) :
     Nat.card (oTwoQuot ↥L) = 10 ∨ Nat.card (oTwoQuot ↥L) = 20 := by
   rcases h with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
@@ -134,7 +118,7 @@ theorem card_oTwoQuot_of_vFD {L : Subgroup G} (h : VFD L) :
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
   · right
     rw [Nat.card_congr e.toEquiv]
-    exact card_sz_zero_eq_twenty
+    exact CFSG.Quasithin.card_sz_zero
 
 theorem isCyclic_of_vS3 {L : Subgroup G} (h : VS3 L) :
     ∀ X : Subgroup (oTwoQuot ↥L), IsPGroup 2 ↥X → IsCyclic ↥X :=
@@ -145,9 +129,9 @@ theorem isCyclic_of_vFD {L : Subgroup G} (h : VFD L) :
   rcases h with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact isCyclic_of_isPGroup_of_card_eq_two_mul (m := 5) (by decide)
       (by rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card])
-  · have : Finite ↥(Sz 0) := Nat.finite_of_card_ne_zero (by rw [card_sz_zero_eq_twenty]; norm_num)
+  · have : Finite ↥(Sz 0) := Nat.finite_of_card_ne_zero (by rw [CFSG.Quasithin.card_sz_zero]; norm_num)
     exact forall_isCyclic_of_mulEquiv e fun Y hY => isCyclic_of_isFrob20
-      (S152N2.isFrob20_of_pCore card_sz_zero_eq_twenty pCore_two_sz_zero_eq_bot) Y hY
+      (S152N2.isFrob20_of_pCore CFSG.Quasithin.card_sz_zero pCore_two_sz_zero_eq_bot) Y hY
 
 variable {L₁ L₂ S : Subgroup G}
 

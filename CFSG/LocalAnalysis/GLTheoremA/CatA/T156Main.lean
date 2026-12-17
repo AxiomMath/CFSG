@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156Facts
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsSetup
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156Layer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,8 +46,8 @@ theorem map_centralizer_omega {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {A : 
     (hE : IsPGroup p (Subgroup.zpowers b)) (hEM : Subgroup.zpowers b ≤ Subgroup.normalizer (M : Set A)) :
     (M ⊓ Subgroup.centralizer ({b} : Set A)).map π =
       M.map π ⊓ Subgroup.centralizer ({π b} : Set Ω) := by
-  rw [← centralizer_zpowers_eq b, map_inf_centralizer hp π hN hE hEM, MonoidHom.map_zpowers,
-    centralizer_zpowers_eq]
+  rw [← centralizer_zpowers' b, map_inf_centralizer hp π hN hE hEM, MonoidHom.map_zpowers,
+    centralizer_zpowers']
 
 end Identities
 
@@ -171,8 +172,8 @@ theorem concl_of_H {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hΩ : T156FactOmega
   set bH : ↥H := ⟨b, hBH hb⟩ with hbHdef
   set bΩ : ↥H ⧸ N0 := π bH with hbΩdef
   have hbHB : bH ∈ BH := Subgroup.mem_subgroupOf.2 hb
-  have hBHel : IsElemAbelian p BH := isElemAbelian_subgroupOf hel H
-  have hBHp : IsPGroup p BH := isPGroup_of_isElemAbelian hBHel
+  have hBHel : IsElemAbelian p BH := IsElemAbelian.subgroupOf hel H
+  have hBHp : IsPGroup p BH := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBHel
   have hBHN : BH ≤ Subgroup.normalizer ((K₀ : Subgroup ↥H) : Set ↥H) := fun c _ => hHnorm c
   have hbp : bH ^ p = 1 := Subtype.ext (by simpa using hel.2 b hb)
   have hcomm : ∀ c : ↥H, c ∈ BH → c * bH = bH * c := by
@@ -183,7 +184,7 @@ theorem concl_of_H {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hΩ : T156FactOmega
   set JH : Subgroup ↥H := GLAPLayer p (K₀ ⊓ Subgroup.centralizer ({bH} : Set ↥H)) with hJHdef
   have hYG : (K₀ ⊓ Subgroup.centralizer ({bH} : Set ↥H)).map H.subtype = L ⊓ Subgroup.centralizer ({b} : Set G) :=
     map_centralizer_subgroupOf hLH (hBH hb)
-  have hEp : IsPGroup p (Subgroup.zpowers bH) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hEp : IsPGroup p (Subgroup.zpowers bH) := ggIsPGroup_zpowers hbp
   have hEM : Subgroup.zpowers bH ≤ Subgroup.normalizer (K₀ : Set ↥H) := Subgroup.zpowers_le.2 (hHnorm bH)
   have hYΩ : (K₀ ⊓ Subgroup.centralizer ({bH} : Set ↥H)).map π = S ⊓ Subgroup.centralizer ({bΩ} : Set (↥H ⧸ N0)) :=
     map_centralizer_omega π hN hp hEp hEM
@@ -202,7 +203,7 @@ theorem concl_of_H {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hΩ : T156FactOmega
     exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).1 h3
   have eS : PQuot p S ≃* ↥S := (QuotientGroup.quotientMulEquivOfEq hSp).trans QuotientGroup.quotientBot
   have hqS : CFSG.Open.IsQuasisimple ↥S := hqPS.of_mulEquiv eS.symm
-  have hChS : IsChevSimple 2 (PSimple p S) := isChevSimple_congr (psimpleIso eL) hCh
+  have hChS : IsChevSimple 2 (PSimple p S) := I141F.isChevSimple_congr' (psimpleIso eL) hCh
   have hSn : S.Normal := hKH.map π (QuotientGroup.mk'_surjective N0)
   have hNS : A ≤ Subgroup.normalizer (S : Set (↥H ⧸ N0)) := by
     intro a ha
@@ -279,7 +280,7 @@ theorem concl_of_H {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hΩ : T156FactOmega
     have hJne : JH ≠ ⊥ := hne2.1 hI
     have hcN : ∀ c : ↥H, c ∈ BH → c ∈ Subgroup.normalizer ((JH : Subgroup ↥H) : Set ↥H) := by
       intro c hc
-      exact normalizes_glaPLayer (normalizes_inf_centralizer_singleton (hHnorm c) (hcomm c hc))
+      exact HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (fiveCard_normalizer_inf (hHnorm c) (hcomm c hc))
     have hBnorm : B ≤ Subgroup.normalizer ((Ipart p L b : Subgroup G) : Set G) := by
       intro c hc
       have hcH : (⟨c, hBH hc⟩ : ↥H) ∈ BH := Subgroup.mem_subgroupOf.2 hc

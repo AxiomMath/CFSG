@@ -5,7 +5,6 @@ import Certificates.Kernel.ASVolI.K43Checks7277
 import Certificates.Kernel.HMathieu.T24Glue
 import Certificates.Certificate7074
 import CFSG.Certificates.Kernel.ASVolI.K43Sound7277
-import CFSG.Quasithin.Background.HMathieuSyl24
 import CFSG.Certificates.Kernel.Common.ForallTree
 public import Certificates.Data.Kernel.ASVolI.K43K7277
 import CFSG.Certificates.Kernel.LocalCompTits.Span
@@ -18,7 +17,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -31,7 +29,6 @@ import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.A3Structure37Base
 import CFSG.Quasithin.Background.A3Structure37Comm
 import CFSG.Quasithin.Background.A3Structure37Frattini
-import CFSG.Quasithin.Background.A3Structure37KeyBase
 import CFSG.Quasithin.Background.A3Structure37Schur
 import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
@@ -45,8 +42,6 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import CFSG.Quasithin.Vol2.Ch1Local
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 

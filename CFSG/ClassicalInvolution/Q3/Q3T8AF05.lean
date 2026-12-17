@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8AF04
 public import CFSG.ClassicalInvolution.Q3.Q3T8AFZ
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -111,7 +112,7 @@ theorem exactLayer3_le_normalizer_alpha [IsSimpleGroup G] {K₀ : Subgroup G}
   have hodd : Odd (Nat.card (oddCoreOf Y)) := oddCoreOf_odd_natCard Y
   have hOY : oddCoreOf Y ≤ Y := oddCoreOf_le_self Y
   have hYn : ∀ y ∈ Y, ∀ o ∈ oddCoreOf Y, y * o * y⁻¹ ∈ oddCoreOf Y := fun y hy o ho =>
-    T7R.conj_mem_oddCoreOf hy ho
+    PhilipHall.Frame.conj_mem_oddCoreOf hy ho
   have hABc : tA * tB = tB * tA := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ htA hAB htB
   have hzA : z * tA = tA * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hA htA
   have hzB : z * tB = tB * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hB htB
@@ -248,7 +249,7 @@ theorem pureLinkConst3_of_zFacts (hZ : ZLinkFacts3) : PureLinkConst3 := by
   have hVab : IsElemAbelian2 (Subgroup.closure ({z, tA} : Set G)) 2 :=
     T7A.isElemAbelian2_closure_pair hz.sq htA.sq hz.ne_one htA.ne_one (Ne.symm htAz) hzA
   have hV2 : IsPGroup 2 ↥(Subgroup.closure ({z, tA} : Set G)) :=
-    isPGroup_two_of_sq_eq_one hVab.2
+    isPGroup_two_of_sq hVab.2
   have hVcomm : ⁅Subgroup.closure ({z, tA} : Set G), B⁆ ≤ oddCoreOf B :=
     Subgroup.commutator_le.mpr fun a ha x hx => (hVtq ha).2 x hx
   obtain ⟨R, hR, hRc⟩ := AscE184Sect.exists_isSylow2In_centralizer hV2 hVcomm

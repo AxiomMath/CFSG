@@ -13,6 +13,8 @@ public import TauCeti.LinearAlgebra.RootSystem.FiniteType.TripleEdge
 public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
 public import CFSG.LocalAnalysis.StandardType.GGForkCells
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -107,9 +109,6 @@ private lemma ggQ2xXLk2_zmod3_neg_one_ne_zero : ((-1 : ℤ) : ZMod 3) ≠ 0 := b
 private lemma ggQ2xXLk2_zmod3_neg_two_ne_zero : ((-2 : ℤ) : ZMod 3) ≠ 0 := by
   decide +kernel
 
-lemma ggQ2_zmod3_eq_one_or_neg_one : ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = -1 := by
-  decide +kernel
-
 private lemma ggQ2xXLk2_cast_ne_zero (D : GGQ2Lin 3) (hcard : 3 ≤ Fintype.card D.ι)
     {i j : D.ι} (hij : i ≠ j) (h : D.cartan i j ≠ 0) :
     (D.cartan i j : ZMod 3) ≠ 0 := by
@@ -187,13 +186,6 @@ lemma GGQ2Lin.eq_zero_of_smul_coroot_mem_span {p : ℕ} [Fact p.Prime] (hp : p =
     rw [smul_smul, inv_mul_cancel₀ hne, one_smul]
   rw [h1]
   exact Submodule.smul_mem _ _ h
-
-private lemma ggQ2xXLk_reflTransGen_eq {α R : Type*} (r : α → α → Prop) (g : α → R)
-    (hstep : ∀ a b, r a b → g a = g b) {a b : α} (h : Relation.ReflTransGen r a b) :
-    g a = g b := by
-  induction h with
-  | refl => rfl
-  | tail hab hbc ih => exact ih.trans (hstep _ _ hbc)
 
 theorem GGQ2Lin.exists_scalar_of_commute {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin p)
     (xV : D.V)
@@ -279,7 +271,7 @@ theorem GGQ2Lin.exists_scalar_of_commute {p : ℕ} [Fact p.Prime] (hp : p = 3) (
   let j0 : {k // k ≠ D.a} := ⟨D.b, D.a_ne_b.symm⟩
   have hcommon : ∀ j : {k // k ≠ D.a}, Cj j = Cj j0 := by
     intro j
-    refine ggQ2xXLk_reflTransGen_eq
+    refine ggQ2wd_reflTransGen_eq
       (fun i l : {k // k ≠ D.a} => i ≠ l ∧ (D.cartan i l : ZMod p) ≠ 0) Cj ?_
       (hconn j j0)
     intro i l hil
@@ -313,10 +305,6 @@ theorem GGQ2Lin.exists_scalar_of_commute {p : ℕ} [Fact p.Prime] (hp : p = 3) (
 @[expose] def ggQ2xKDt_U0 (D : GGQ2Lin 3) : Submodule (ZMod 3) D.V :=
   Submodule.span (ZMod 3) (Set.range fun i : {k // k ≠ D.a} => D.coroot i)
 
-theorem ggQ2xKDt_simpleRefl_apply (D : GGQ2Lin 3) (k : D.ι) (v : D.V) :
-    D.simpleRefl k v = v - D.root k v • D.coroot k := by
-  rw [show D.simpleRefl k = Module.reflection (D.root_coroot_self k) from rfl]
-  exact Module.reflection_apply v (D.root_coroot_self k)
 end CFSG.StandardType
 
 end

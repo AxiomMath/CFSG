@@ -6,6 +6,9 @@ public import CFSG.Quasithin.H13.Sp4SemilinearPower
 public import CFSG.Quasithin.SteinbergBQReducibleTwoNormalizers
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,7 +43,7 @@ theorem eq_top_of_unitriangular_le_of_monomialGL {Y : Subgroup (SpecialLinearGro
   obtain ⟨c, hc⟩ := hA
   have hup : ∀ {i j : Fin 3} (hij : i < j) (t : F),
       SpecialLinearGroup.transvection hij.ne t ∈ Y := fun hij t =>
-    hU (transvection_mem_unitriangular (K := F) hij t)
+    hU (QuasithinUnique.K1.transvection_mem_unitriangular (K := F) hij t)
   have hlow : ∀ {a b : Fin 3} (hab : a < b) (t : F),
       SpecialLinearGroup.transvection (w.injective.ne hab.ne) t ∈ Y := by
     intro a b hab t
@@ -49,13 +52,13 @@ theorem eq_top_of_unitriangular_le_of_monomialGL {Y : Subgroup (SpecialLinearGro
       field_simp
     rw [hcoef] at h1
     rw [← h1]
-    exact hAY _ (transvection_mem_unitriangular (K := F) hab _)
+    exact hAY _ (QuasithinUnique.K1.transvection_mem_unitriangular (K := F) hab _)
   have hcomm : ∀ {i j k : Fin 3} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k),
       (∀ s, SpecialLinearGroup.transvection hij s ∈ Y) →
       (∀ t, SpecialLinearGroup.transvection hjk t ∈ Y) →
       ∀ t, SpecialLinearGroup.transvection hik t ∈ Y := by
     intro i j k hij hjk hik h1 h2 t
-    rw [← one_mul t, ← transvection_commutator hij hjk hik]
+    rw [← one_mul t, ← T_comm hij hjk hik]
     exact mul_mem (mul_mem (mul_mem (h1 1) (h2 t)) (inv_mem (h1 1))) (inv_mem (h2 t))
   have hall : ∀ (i j : Fin 3) (hij : i ≠ j) (t : F), SpecialLinearGroup.transvection hij t ∈ Y := by
     rcases eq_finRotate_or_of_pow_three w hw1 hw3 with rfl | rfl
@@ -128,12 +131,6 @@ theorem conjAut_proj_planeElem_of_monomial {p : ℕ} [NeZero p] {ζ : F} (hζ : 
   rw [diagPow, conj_diagonal_of_monomial hAA w t ht hA, diagPow, coe_permPlane]
 
 
-theorem coe_smul_sylow {G : Type*} [Group G] {q : ℕ} (g : G) (P : Sylow q G) :
-    ((g • P : Sylow q G) : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
-
 theorem exists_monomial_sylow_of_permutable [Finite F] [CharP F 2] {p : ℕ} [Fact p.Prime]
     [NeZero p] (hp5 : 5 ≤ p) {ζ : F} (hζ : IsPrimitiveRoot ζ p) (U : Sylow 2 (projectiveSL 3 F))
     (hPU : (((diagPlane p ζ hζ.pow_eq_one).map (proj 3 F) : Subgroup (projectiveSL 3 F)) :
@@ -152,7 +149,7 @@ theorem exists_monomial_sylow_of_permutable [Finite F] [CharP F 2] {p : ℕ} [Fa
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq (projectiveSL 3 F) Q₀ U
   have hU : (U : Subgroup (projectiveSL 3 F)) =
       (projUnitriangular 3 F).map (MulAut.conj x).toMonoidHom := by
-    rw [← hx, coe_smul_sylow, hQ₀]
+    rw [← hx, Glauberman.sylow_smul_subgroup_eq_map_conj, hQ₀]
   obtain ⟨X, rfl⟩ := proj_surjective 3 F x
   set c : MulAut (projectiveSL 3 F) := MulAut.conj (proj 3 F X)⁻¹ with hc
   set Pd' := Pd.map c.toMonoidHom with hPd'
@@ -224,7 +221,7 @@ theorem exists_monomial_sylow_of_permutable [Finite F] [CharP F 2] {p : ℕ} [Fa
   · rintro ⟨v, hv, rfl⟩
     refine ⟨proj 3 F u⁻¹ * v * (proj 3 F u⁻¹)⁻¹, ?_, ?_⟩
     · obtain ⟨v', hv', rfl⟩ := hv
-      refine ⟨u⁻¹ * v' * u⁻¹⁻¹, conj_mem_unitriangular (unitriangular_le_upperTriangular 3 F
+      refine ⟨u⁻¹ * v' * u⁻¹⁻¹, conj_mem_unitriangular_ch615 (unitriangular_le_upperTriangular 3 F
         (inv_mem huU)) hv', ?_⟩
       simp only [map_mul, map_inv]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_inv]
@@ -232,7 +229,7 @@ theorem exists_monomial_sylow_of_permutable [Finite F] [CharP F 2] {p : ℕ} [Fa
   · rintro ⟨v, hv, rfl⟩
     refine ⟨proj 3 F u * v * (proj 3 F u)⁻¹, ?_, ?_⟩
     · obtain ⟨v', hv', rfl⟩ := hv
-      refine ⟨u * v' * u⁻¹, conj_mem_unitriangular (unitriangular_le_upperTriangular 3 F huU)
+      refine ⟨u * v' * u⁻¹, conj_mem_unitriangular_ch615 (unitriangular_le_upperTriangular 3 F huU)
         hv', ?_⟩
       simp only [map_mul, map_inv]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -340,7 +337,7 @@ theorem false_of_oddOrder_diagPlane [Finite F] [CharP F 2] {p : ℕ} [Fact p.Pri
     rw [pow_mul, sq] at h3
     exact (Subgroup.mul_mem_cancel_left _ (pow_mem hsq j)).mp h3
   obtain ⟨A, σ, rfl⟩ := mem_semilinearAutGroup_iff.mp hαE
-  obtain ⟨i, hi⟩ := Sp4.exists_ringEquiv_eq_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   obtain ⟨w, t, ht0, hA⟩ := exists_monomial_of_normalizes_diagPlane hp5 hζ A σ hi hαP
   have hact : ∀ v : sumZeroPlane p, (conjAut 3 F A * fieldAut 3 F σ)
       (proj 3 F (planeElem ζ hζ.pow_eq_one v)) =

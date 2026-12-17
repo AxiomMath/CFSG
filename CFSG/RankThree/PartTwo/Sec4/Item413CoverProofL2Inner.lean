@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +46,7 @@ theorem exists_mem_inf_of_inner {L A : Subgroup G} {c : G}
       (∀ x ∈ L, l₁ * x * l₁⁻¹ = l₂ * x * l₂⁻¹) → l₁ = l₂ := by
     intro l₁ h₁ l₂ h₂ h13 h23 h
     have hzL : l₂⁻¹ * l₁ ∈ L := L.mul_mem (L.inv_mem h₂) h₁
-    have hzc := mem_center_of_conj_eq hzL fun x hx => by
+    have hzc := mem_center_of_forall hzL fun x hx => by
       have := h x hx
       calc l₂⁻¹ * l₁ * x * (l₂⁻¹ * l₁)⁻¹ = l₂⁻¹ * (l₁ * x * l₁⁻¹) * l₂ := by group
         _ = l₂⁻¹ * (l₂ * x * l₂⁻¹) * l₂ := by rw [this]
@@ -67,8 +71,8 @@ theorem exists_mem_inf_of_inner {L A : Subgroup G} {c : G}
   have ha3 : a ^ 3 = 1 := hA.2 a ha
   have hl₀3L : l₀ ^ 3 ∈ L := L.pow_mem hl₀ 3
   have hl₀3Z : (⟨l₀ ^ 3, hl₀3L⟩ : L) ∈ Subgroup.center L := by
-    refine mem_center_of_conj_eq hl₀3L fun x hx => ?_
-    rw [← conj_pow_eq hl₀ hal₀ 3 x hx, ha3, one_mul, inv_one, mul_one]
+    refine mem_center_of_forall hl₀3L fun x hx => ?_
+    rw [← conj_pow_eq_of_forall hl₀ hal₀ 3 x hx, ha3, one_mul, inv_one, mul_one]
   have hl₀n : (l₀ ^ 3) ^ n = 1 := by
     have := pow_card_eq_one' (G := Subgroup.center L) (x := ⟨_, hl₀3Z⟩)
     exact congrArg Subtype.val (congrArg Subtype.val this)
@@ -80,7 +84,7 @@ theorem exists_mem_inf_of_inner {L A : Subgroup G} {c : G}
     rw [← Nat.div_add_mod (n ^ 2) 3, hk3, pow_add, pow_mul, ha3, one_pow, one_mul, pow_one]
   have hal : ∀ x ∈ L, a * x * a⁻¹ = l * x * l⁻¹ := by
     intro x hx
-    have := conj_pow_eq hl₀ hal₀ (n ^ 2) x hx
+    have := conj_pow_eq_of_forall hl₀ hal₀ (n ^ 2) x hx
     rw [hapow] at this
     exact this
   have hlA : ∀ b ∈ A, b * l = l * b := by
@@ -179,7 +183,7 @@ theorem false_of_inner_E (hG : SectionFourHyp G) {L A E : Subgroup G} {c : G}
   have hcC : c ∈ Subgroup.centralizer (L : Set G) := hcAC.2
   have hzC : Subgroup.zpowers c ≤ Subgroup.centralizer (L : Set G) := Subgroup.zpowers_le.mpr hcC
   set B := A ⊓ L with hBdef
-  have hB : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le hA inf_le_left
+  have hB : CFSG.Assembly.IsElemAbelian 3 B := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA inf_le_left
   have hcop : Nat.Coprime 3 (Nat.card T) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hT2
     rw [hn]
@@ -361,7 +365,7 @@ theorem false_of_inner_E (hG : SectionFourHyp G) {L A E : Subgroup G} {c : G}
       have h4 : t = u ^ 3 * t := by simpa using h3
       have := congrArg (· * t⁻¹) h4
       simpa using this.symm
-    have hu1 : u = 1 := eq_one_of_isPGroup_two hR2 huR hu3
+    have hu1 : u = 1 := S4Free.eq_one_of_pow_three hR2 huR hu3
     have : e * t * e⁻¹ = t := by rw [het, hu1, one_mul]
     calc e * t = e * t * e⁻¹ * e := by group
       _ = t * e := by rw [this]
@@ -406,7 +410,7 @@ theorem false_of_inner_E (hG : SectionFourHyp G) {L A E : Subgroup G} {c : G}
     Res417Five.card_sup_zpowers_eq_three_mul hc3 hcB fun a ha b hb =>
       hcomm a ha.1 b ((Subgroup.zpowers_le.mpr hcA) hb)
   have hDe : CFSG.Assembly.IsElemAbelian 3 (B ⊔ Subgroup.zpowers c) :=
-    isElemAbelian_of_le hA (sup_le inf_le_left (Subgroup.zpowers_le.mpr hcA))
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA (sup_le inf_le_left (Subgroup.zpowers_le.mpr hcA))
   have hBR : B ≤ Subgroup.normalizer (R : Set G) := by
     intro x hx
     refine Subgroup.centralizer_le_normalizer _ ?_

@@ -10,6 +10,7 @@ public import Certificates.Kernel.Co1B.C2041
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Monster.B.TwoA.Par3.Main
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -24,7 +25,7 @@ open CFSG.KC.Co1BBoundN CFSG.KC.Co1BBound CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1.TwoBNative
   CFSG.Sporadic.Co1.InvNative
 open CertificateChecks.KernelCo1B.Bound17591 (XB)
-open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel not_of_notB mul_unpackW')
+open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel not_of_notB)
 open CFSG.KS.SporSch.M24 (unpackR_eq_unpack dagWK_sound gtBFS_of_bfsK bfsTree gensArr bfsK
   gtStepK idM)
 
@@ -63,7 +64,7 @@ theorem x2_eq : nd (kDag ext5) 95 = unpackR 24 X2K := nd_eq (by decide) (by deci
 
 theorem comm_unpack {A B : Nat} (h : eqK (mulWK A B) (mulWK B A) = true) :
     (mul (unpackR 24 A) (unpackR 24 B) == mul (unpackR 24 B) (unpackR 24 A)) = true := by
-  rw [mul_unpackW', mul_unpackW', beq_unpack]
+  rw [mul_unpackWK, mul_unpackWK, beq_unpack]
   exact h
 
 theorem side_parts {t f₁ f₂ f₃ nfix : Nat} (h : sideK t f₁ f₂ f₃ nfix = true) :
@@ -80,7 +81,7 @@ theorem side_parts {t f₁ f₂ f₃ nfix : Nat} (h : sideK t f₁ f₂ f₃ nfi
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   refine ⟨?_, validRows_unpackR _, ?_, ?_, comm_unpack h4, comm_unpack h5, comm_unpack h6,
     comm_unpack h7, comm_unpack h8⟩
-  · rw [mul_unpackW', CFSG.KC.Co1B.one_eq, beq_unpack]
+  · rw [mul_unpackWK, CFSG.KC.Co1B.one_eq, beq_unpack]
     exact h1
   · rw [CFSG.KC.Co1B.one_eq, bne, beq_unpack]
     exact not_of_notB h2
@@ -115,35 +116,35 @@ theorem FAG_eq : [unpackR 24 KK, unpackR 24 DK].toArray = gensArr 2 FAM := by
   apply Array.ext (by simp [gensArr])
   intro i h1 h2
   have hi : i < 2 := by simpa using h1
-  interval_cases i <;> simp [gensArr, FAM, getL_eq, unpackR_eq_unpack]
+  interval_cases i <;> simp [gensArr, FAM, CFSG.Sporadic.Co1.Module.Odd.getL73, unpackR_eq_unpack]
 
 theorem EAG_eq : [unpackR 24 KK, unpackR 24 DK, unpackR 24 CK].toArray = gensArr 3 EAM := by
   apply Array.ext (by simp [gensArr])
   intro i h1 h2
   have hi : i < 3 := by simpa using h1
-  interval_cases i <;> simp [gensArr, EAM, getL_eq, unpackR_eq_unpack]
+  interval_cases i <;> simp [gensArr, EAM, CFSG.Sporadic.Co1.Module.Odd.getL73, unpackR_eq_unpack]
 
 theorem FBG_eq : [unpackR 24 KK, unpackR 24 CK].toArray = gensArr 2 FBM := by
   apply Array.ext (by simp [gensArr])
   intro i h1 h2
   have hi : i < 2 := by simpa using h1
-  interval_cases i <;> simp [gensArr, FBM, getL_eq, unpackR_eq_unpack]
+  interval_cases i <;> simp [gensArr, FBM, CFSG.Sporadic.Co1.Module.Odd.getL73, unpackR_eq_unpack]
 
 theorem EBG_eq : [unpackR 24 KK, unpackR 24 CK, unpackR 24 C2K].toArray = gensArr 3 EBM := by
   apply Array.ext (by simp [gensArr])
   intro i h1 h2
   have hi : i < 3 := by simpa using h1
-  interval_cases i <;> simp [gensArr, EBM, getL_eq, unpackR_eq_unpack]
+  interval_cases i <;> simp [gensArr, EBM, CFSG.Sporadic.Co1.Module.Odd.getL73, unpackR_eq_unpack]
 
 theorem kTA' : KF.TA.length = 25 ∧ ∀ i < 25, eqK (getL 0 KF.TA i) (trK 24 (betaK KK DK i)) = true := by
   have h := kTA
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem kTB' : KF.TB.length = 25 ∧ ∀ i < 25, eqK (getL 0 KF.TB i) (trK 24 (betaK KK CK i)) = true := by
   have h := kTB
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs_of {F₁ F₂ : Nat} {TL : List Nat} (hl : TL.length = 25)
     (hall : ∀ i < 25, eqK (getL 0 TL i) (trK 24 (betaK F₁ F₂ i)) = true) :
@@ -156,14 +157,14 @@ theorem cs_of {F₁ F₂ : Nat} {TL : List Nat} (hl : TL.length = 25)
   have e := beq_of_eqK (hall i hi)
   rw [CFSG.KC.Co1B.getL_eq, List.getElem?_eq_getElem (by rw [hl]; exact hi), Option.getD_some] at e
   rw [List.getElem_map, List.getElem_map, List.getElem_range, Function.comp_apply, pow_unpack',
-    pow_unpack', mul_unpackW', CFSG.KC.F2W.transposeRows_unpackR, e]
+    pow_unpack', mul_unpackWK, CFSG.KC.F2W.transposeRows_unpackR, e]
   rfl
 
 theorem kNFA {i : Nat} (hi : i < 3) : memK XB (baseA.getD i 0) = true ∧
     (KF.CNsA.getD i []).length = 9 ∧ (KF.CNsA.getD i []).sum ≤ cntsA.getD i 0 := by
   have h := kNsA
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -171,7 +172,7 @@ theorem kNFB {i : Nat} (hi : i < 3) : memK XB (baseB.getD i 0) = true ∧
     (KF.CNsB.getD i []).length = 9 ∧ (KF.CNsB.getD i []).sum ≤ cntsB.getD i 0 := by
   have h := kNsB
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 

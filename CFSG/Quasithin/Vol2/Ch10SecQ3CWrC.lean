@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrB
 public import CFSG.Quasithin.Vol2.Ch10StatementsB
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -122,7 +123,7 @@ theorem nonempty_mulEquiv_symFiveWrTwo {P : Type*} [Group P] [Finite P] {Y₁ Y�
     (hinf : Y₁ ⊓ Y₂ = ⊥) [(Y₁ ⊔ Y₂).Normal]
     (hC : Subgroup.centralizer ((Y₁ ⊔ Y₂ : Subgroup P) : Set P) = ⊥)
     (hcard : 28800 ≤ Nat.card P) : Nonempty (P ≃* SymFiveWrTwo) :=
-  nonempty_mulEquiv_wr e₁ e₂ hcomm hinf hC hcard natCard_qTwo
+  nonempty_mulEquiv_wr e₁ e₂ hcomm hinf hC hcard card_multiplicative_zmod_two
 
 end C11AmS
 

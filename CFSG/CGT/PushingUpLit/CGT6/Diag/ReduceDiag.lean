@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ReduceComp
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,16 +11,6 @@ open CFSG CFSG.LocalCores
 open scoped commutatorElement
 
 variable {M : Type} [Group M]
-
-theorem not_commutative_of_quasisimple {Y : Subgroup M} (hYq : IsQuasisimple Y)
-    (h : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a) : False := by
-  obtain ⟨-, -, a, b, hab⟩ := hYq
-  apply hab
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext (h a' a'.2 b' b'.2)
 
 @[expose] def diagHom (K : Subgroup M) (t : M) (hc : ∀ a ∈ K, ∀ b ∈ cj t K, a * b = b * a) :
     ↥K →* M where
@@ -73,7 +64,7 @@ theorem diag_eq {K Y H : Subgroup M} {t : M} (hKq : IsQuasisimple K) (ht2 : t * 
     exact mul_inv_eq_iff_eq_mul.mp h2
   have hhc : ∀ z ∈ K ⊓ cj t K, ∀ d ∈ K ⊔ cj t K, z * d = d * z := by
     intro z hz d hd
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Nine7.mem_sup_iff_of_comm hc).1 hd
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commutator_eq_bot hc).1 hd
     have h1 : z * a = a * z := (hc' a ha z hz.2).symm
     have h2 : z * b = b * z := hc' z hz.1 b hb
     calc z * (a * b) = (z * a) * b := by group
@@ -84,7 +75,7 @@ theorem diag_eq {K Y H : Subgroup M} {t : M} (hKq : IsQuasisimple K) (ht2 : t * 
     refine Nine7.perfect_le_of_le_mul (D := K ⊔ cj t K) (Zc := K ⊓ cj t K) hYq.1 hYKK'
       (inf_le_left.trans le_sup_left) hhc ?_
     intro y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Nine7.mem_sup_iff_of_comm hc).1 (hYKK' hy)
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commutator_eq_bot hc).1 (hYKK' hy)
     have hfix : t * (a * b) * t⁻¹ = a * b := by
       have := Subgroup.mem_centralizer_iff.mp (hYt hy) t (Set.mem_singleton t)
       rw [mul_inv_eq_iff_eq_mul]
@@ -134,7 +125,7 @@ theorem diag_eq {K Y H : Subgroup M} {t : M} (hKq : IsQuasisimple K) (ht2 : t * 
     · exfalso
       have hcen : (Y.subgroupOf D).comap δ.rangeRestrict ≤ Subgroup.center ↥K :=
         Subgroup.commutator_top_left_eq_bot_iff_le_center.mp hcomm
-      apply not_commutative_of_quasisimple hYq
+      apply Quasithin.not_commute_of_isQuasisimple1527d hYq
       intro a ha b hb
       obtain ⟨k₁, hk₁⟩ := hδ's ⟨a, hYD ha⟩
       obtain ⟨k₂, hk₂⟩ := hδ's ⟨b, hYD hb⟩

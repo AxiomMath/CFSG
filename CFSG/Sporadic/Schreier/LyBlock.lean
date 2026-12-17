@@ -35,7 +35,7 @@ theorem commuting_block_ly_overgroup_exclusion
   obtain ⟨hCq, -, ⟨eA⟩⟩ := involution_centralizers_quasisimple ⟨e⟩ _ hπt
   have hB := (isComponentOf_iff_isComponent_subgroupOf hcompK.1).1 hcompK
   have hBC : centerQuotientImage L K₁ = C := by
-    rcases quasisimple_subnormal_subgroups hCq hB.2 with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hCq hB.2 with h | h
     · exact le_antisymm hcompK.1 fun x hx => by
         have : (⟨x, hx⟩ : C) ∈ (centerQuotientImage L K₁).subgroupOf C := h ▸ mem_top _
         exact this
@@ -58,7 +58,7 @@ theorem commuting_block_ly_overgroup_exclusion
   have hsq := card_quotient_center_sq_dvd (hcomm K₁ hK₁ K₂ hK₂ hne).2
     (bot_le : (⊥ : Subgroup (L ⧸ center L)) ≤ center (L ⧸ center L)) hS₂.symm
   rw [hS, Nat.card_congr QuotientGroup.quotientBot.toEquiv, Nat.card_congr e.toEquiv,
-    Sporadic.Ly.card_Ly] at hsq
+    CFSG.Sporadic.Ly.card_Ly'] at hsq
   norm_num at hsq
 
 end CFSG.Sporadic.LySchreier

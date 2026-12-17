@@ -112,11 +112,6 @@ theorem plane_diag_or_antidiag_of_isometry {M : Matrix (Fin m ⊕ Fin m) (Fin m 
       exact zero_ne_one hαδ
     exact ⟨(mul_eq_zero.1 h2).resolve_right hδ, hγ⟩
 
-theorem diagSpEntry_mulSingle_of_planeOf_ne (c : Kˣ) {a : Fin m ⊕ Fin m} (ha : planeOf a ≠ j) :
-    diagSpEntry (Pi.mulSingle j c) a = 1 :=
-  SymplecticPilot.diagSpEntry_mulSingle_of_not_mem j c
-    (fun h => ha (SymplecticPilot.planeOf_eq_of_mem_coords h))
-
 theorem commute_diagOmega_mulSingle_of_plane {x : GL (Fin m ⊕ Fin m) K}
     (hblk : ∀ a b, planeOf a = j → planeOf b ≠ j →
       (x : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) a b = 0 ∧

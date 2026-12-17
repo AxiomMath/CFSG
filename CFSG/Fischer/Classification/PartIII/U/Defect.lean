@@ -100,9 +100,6 @@ theorem omega_mul_omega : ω * ω = ω + 1 := by
 
 theorem frobenius_omega : (frobenius K 2) ω = ω + 1 := frob_omega
 
-theorem add_self_vec (x : Fin n → K) : x + x = 0 := by
-  rw [← two_smul K, two_eq_zero, zero_smul]
-
 include h1 h2 in
 theorem map_add_eq (i : Fin 5 ↪ Fin n) :
     γ (ee (i 0) + ee (i 1) + (ee (i 2) + ee (i 3))) =
@@ -131,7 +128,7 @@ theorem map_add_eq (i : Fin 5 ↪ Fin n) :
     have hh : herm frob (ee (i 3) + ω • ee (i 4)) (ee (i 2) + ee (i 3)) = 1 := by
       simp [herm_single_left]
     rw [tvv, hh, one_smul, show ee (i 2) + ee (i 3) + (ee (i 3) + ω • ee (i 4)) =
-      ee (i 2) + (ee (i 3) + ee (i 3)) + ω • ee (i 4) by abel, add_self_vec, add_zero]
+      ee (i 2) + (ee (i 3) + ee (i 3)) + ω • ee (i 4) by abel, O2Mod.vadd_self, add_zero]
   rw [t1a, t1b] at c1 g1
   have c2 := defect_tvv γ h2 hy₂0 hy₂ g1
   have g2 := g1.tvv hy₂
@@ -155,12 +152,12 @@ theorem map_add_eq (i : Fin 5 ↪ Fin n) :
     have hh : herm frob (ee (i 1) + ee (i 2)) (ee (i 0) + ee (i 1)) = 1 := by
       simp [herm_single_left]
     rw [tvv, hh, one_smul, show ee (i 0) + ee (i 1) + (ee (i 1) + ee (i 2)) =
-      ee (i 0) + (ee (i 1) + ee (i 1)) + ee (i 2) by abel, add_self_vec, add_zero]
+      ee (i 0) + (ee (i 1) + ee (i 1)) + ee (i 2) by abel, O2Mod.vadd_self, add_zero]
   have t3b : tvv (ee (i 1) + ee (i 2)) (ee (i 2) + ω • ee (i 3)) = ee (i 1) + ω • ee (i 3) := by
     have hh : herm frob (ee (i 1) + ee (i 2)) (ee (i 2) + ω • ee (i 3)) = 1 := by
       simp [herm_single_left]
     rw [tvv, hh, one_smul, show ee (i 2) + ω • ee (i 3) + (ee (i 1) + ee (i 2)) =
-      ee (i 1) + (ee (i 2) + ee (i 2)) + ω • ee (i 3) by abel, add_self_vec, add_zero]
+      ee (i 1) + (ee (i 2) + ee (i 2)) + ω • ee (i 3) by abel, O2Mod.vadd_self, add_zero]
   rw [t3a, t3b] at c3 g3
   have c4 := defect_tvv γ h2 hy₄0 hy₄ g3
   have g4 := g3.tvv hy₄
@@ -184,7 +181,7 @@ theorem map_add_eq (i : Fin 5 ↪ Fin n) :
     have hh : herm frob (ee (i 1) + ω • ee (i 2)) (ee (i 1) + ω • ee (i 3)) = 1 := by
       simp [herm_single_left]
     rw [tvv, hh, one_smul, show ee (i 1) + ω • ee (i 3) + (ee (i 1) + ω • ee (i 2)) =
-      (ee (i 1) + ee (i 1)) + ω • ee (i 2) + ω • ee (i 3) by abel, add_self_vec, zero_add]
+      (ee (i 1) + ee (i 1)) + ω • ee (i 2) + ω • ee (i 3) by abel, O2Mod.vadd_self, zero_add]
   rw [t4a, t4b] at c4 g4
   have c5 := defect_tvv γ h2 hy₅0 hy₅ g4
   have t5a : tvv (ee (i 0) + ω • ee (i 1)) (ee (i 0) + (ω + 1) • ee (i 1)) =

@@ -18,53 +18,11 @@ section Normalizer
 
 variable {G : Type} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext z
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  have := Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * z * g)
-  rw [show g * (g⁻¹ * z * g) * g⁻¹ = z by group] at this
-  exact this
-
-theorem mem_normalizer_of_map_conj_eq {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have : g * z * g⁻¹ ∈ A.map (MulAut.conj g).toMonoidHom ↔ z ∈ A := by
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-    rw [show g⁻¹ * (g * z * g⁻¹) * g = z by group]
-  rw [h] at this
-  exact this.symm
-
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
-
 end Normalizer
 
 section Normalizer2
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_commute {A W : Subgroup G} (hcomm : ∀ a ∈ A, ∀ w ∈ W, a * w = w * a) :
-    A ≤ Subgroup.normalizer (W : Set G) := fun a ha => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  have hc : ∀ w' ∈ W, a * w' * a⁻¹ = w' := fun w' hw' => by rw [hcomm a ha w' hw']; group
-  have hc' : ∀ w' ∈ W, a⁻¹ * w' * a = w' := fun w' hw' => by
-    rw [hcomm a⁻¹ (A.inv_mem ha) w' hw']
-    group
-  constructor
-  · intro hw
-    rw [hc w hw]
-    exact hw
-  · intro hw
-    have := hc' _ hw
-    rw [show a⁻¹ * (a * w * a⁻¹) * a = w by group] at this
-    rw [this]
-    exact hw
 
 end Normalizer2
 

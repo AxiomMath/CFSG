@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S3.LxySplit
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -26,8 +27,8 @@ theorem l3_center_eq_bot {X : Type} [Group X] {t : StatedLieTag} {p f : ℕ}
   obtain ⟨hpos, hdvd⟩ := l3_card_facts ht hp hp2 hf h5 hmodel
   have hs : IsSimpleGroup X := by
     rcases ht with rfl | rfl
-    · exact isSimpleGroup_of_lieModel_L3' (Or.inl hmodel)
-    · exact isSimpleGroup_of_lieModel_L3' (Or.inr hmodel)
+    · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inl hmodel)
+    · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inr hmodel)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with hb | htop
   · exact hb
   · exfalso
@@ -59,11 +60,11 @@ theorem l3_fRank_of_bound
   have hv : FValue t 3 p f = (p ^ f) ^ 4 * 6 := by
     rcases ht with rfl | rfl <;> simp [FValue, lieRankSq, lieTypeRank]
   have hmem : (p ^ f) ^ 4 * 6 ∈ {v : ℕ | HasFValue X v} :=
-    ⟨t, 3, p, f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel, hv.symm⟩
+    ⟨t, 3, p, f, LieModel.of_mulEquiv e hmodel, hv.symm⟩
   have hub : (p ^ f) ^ 4 * 6 ∈ upperBounds {v : ℕ | HasFValue X v} := by
     rintro v ⟨t', n', p', f', hq, rfl⟩
     exact hB X t p f ht hp hp2 h5 hG hmodel t' n' p' f'
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hq)
+      (LieModel.of_mulEquiv e.symm hq)
   exact IsGreatest.csSup_eq ⟨hmem, hub⟩
 
 end CFSG.GH74.Generic.S3

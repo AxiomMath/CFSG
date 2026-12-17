@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328Pre
 public import CFSG.Quasithin.Vol2.Ch3Sec3Sec
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 namespace CFSG.Quasithin.H13
@@ -30,7 +31,7 @@ theorem stmt3_3_28G2_of_F4 (h25 : Stmt3_3_25_F4) (hTC : Stmt3_3_28G2TC_F4) : Stm
   · exact hV.symm
   · exfalso
     obtain ⟨-, α, hαs, hαk, -⟩ := hA6
-    have h1 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := F420.card_of_u33 hG2.2.1
+    have h1 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := StatedAPI.card_of_statedClassicalModel_psu_three_three hG2.2.1
     have h2 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 360 := by
       rw [← hαk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv,
         nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]

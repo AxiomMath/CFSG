@@ -34,7 +34,7 @@ theorem false_of_psl_two_three
   have h32 : 32 ∣ Nat.card (↥Y ⧸ center ↥Y) :=
     thirtyTwo_dvd_card_of_lieModel_psl_two_three he h8dvd
   have hppc : CFSG.pPrimeCore 2 ↥Y = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two ↥Y]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two ↥Y]
     exact oddCore_eq_bot_of_isComponentIn (hY.setting.balanced x hY.ox) hY.comp
   have hcardQ : Nat.card (↥Y ⧸ CFSG.pPrimeCore 2 ↥Y) = Nat.card (↥Y ⧸ center ↥Y) := by
     rw [hppc, hZ]
@@ -96,9 +96,9 @@ theorem false_of_psl_two_three
   · exact hY.setting.notCat
       (CFSG.ComponentClassification.HarrisLit.catalog_of_oddLieType hodd)
   · rcases hspor with h | h | h | h
-    · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
-    · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
-    · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
-    · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
+    · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
+    · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
+    · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
+    · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
 
 end CFSG.OddStandard.SmallF3.HypA2

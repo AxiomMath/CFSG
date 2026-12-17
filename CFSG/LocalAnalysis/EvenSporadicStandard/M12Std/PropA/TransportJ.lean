@@ -20,7 +20,7 @@ theorem IsEmb.L_le (hE : IsEmb L t x K D t₀ x₀ ι) : L ≤ centralizer ({t} 
 theorem IsEmb.x_mem_C (hE : IsEmb L t x K D t₀ x₀ ι) : x ∈ centralizer ({t} : Set G) :=
   hE.L_le hE.x_mem
 
-private theorem push_inf_centralizer (hE : IsEmb L t x K D t₀ x₀ ι) :
+public theorem push_inf_centralizer (hE : IsEmb L t x K D t₀ x₀ ι) :
     push ι (centralizer ({x} : Set G) ⊓ centralizer ({t} : Set G)) =
       K ⊓ centralizer ({x₀} : Set P) := by
   rw [push_inf hE.inj (centralizer ({x} : Set G)) (centralizer ({t} : Set G)),

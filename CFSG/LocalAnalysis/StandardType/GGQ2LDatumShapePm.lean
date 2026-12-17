@@ -43,17 +43,6 @@ theorem GGQ2LDatum.not_linearIndependent_of_finrank_succ {p : ℕ} [Fact p.Prime
     finrank_span_eq_card hLI
   omega
 
-theorem GGQ2LDatum.exists_cartan_ker_of_xV_mem {G : Type} [Group G] {Bs X : Subgroup G} {u : G}
-    (M : GGQ2LDatum 3 Bs X u) (hx0 : M.xV ≠ 0) (hmem : M.xV ∈ M.coSpan) :
-    ∃ κ : M.Λ → ZMod 3, κ ≠ 0 ∧ ∀ i, ∑ j, (M.cartan i j : ZMod 3) * κ j = 0 := by
-  rw [GGQ2LDatum.coSpan] at hmem
-  obtain ⟨c, hc⟩ :=
-    (Submodule.mem_span_range_iff_exists_fun (R := ZMod 3) (v := M.coroot)).mp hmem
-  refine ⟨c, ?_, fun i => M.cartan_ker_of_root_comb c (fun i => ?_) i⟩
-  · intro h0
-    exact hx0 (by rw [← hc, h0]; simp)
-  · rw [hc, GGQ2LDatum.root_xV]
-
 theorem GGQ2LDatum.pmW_of_shape {G : Type} [Group G] {Bs X : Subgroup G} {u : G}
     (M : GGQ2LDatum 3 Bs X u) (hsh : M.Shape) (hx0 : M.xV ≠ 0)
     (hinner : M.ShapeFull → ((M.cartan.det : ℤ) : ZMod 3) ≠ 0 →
@@ -128,7 +117,8 @@ theorem ggQ2_weylInner_of_odd {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : Cox
   · have hcard : Fintype.card Λ = n := by
       rw [Fintype.card_congr e.symm, Fintype.card_fin]
     have hoddn : Odd n := by rw [← hcard]; exact hodd
-    exact ⟨n, CartanMatrix.D n, e, hD, ggQ2WeylInner_D_odd (by omega) hoddn⟩
+    exact ⟨n, (CartanMatrix.D n).submatrix Fin.rev Fin.rev, e, hD,
+      ggQ2WeylInner_D_odd (by omega) hoddn⟩
   · have hcard : Fintype.card Λ = 6 := by
       rw [Fintype.card_congr e.symm, Fintype.card_fin]
     rw [hcard] at hodd

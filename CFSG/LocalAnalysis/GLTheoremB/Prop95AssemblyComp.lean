@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Parts
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Tools
+import CFSG.Shared.Open.Defs_5
 
 public section
 
@@ -56,12 +57,6 @@ theorem commutator_gammaD_eq {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
   by_contra hne
   exact hL.2.2.2 _ (lt_of_le_of_ne hKL hne) hsub hbar
 
-omit [Finite G] in
-theorem tl_commutator {M A B : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) :
-    tl M ⁅A, B⁆ = ⁅tl M A, tl M B⁆ := by
-  unfold tl
-  rw [subgroupOf_commutator hA hB, Subgroup.map_commutator]
-
 theorem tl_commutator_gammaD {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
     (hD : Prop95Hyp p M D) (hL : GLAPComponent p M L)
     (hn : barX p M (gammaD D) ≤ Subgroup.normalizer
@@ -69,7 +64,7 @@ theorem tl_commutator_gammaD {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
     (hnc : ¬ barX p M (gammaD D) ≤ Subgroup.centralizer
       ((barX p M L : Subgroup (↥M ⧸ GLAPPrimeCore p ↥M)) : Set (↥M ⧸ GLAPPrimeCore p ↥M))) :
     ⁅tl M (gammaD D), tl M L⁆ = tl M L := by
-  rw [← tl_commutator (gammaD_le hD) hL.1, commutator_gammaD_eq hp hD hL hn hnc]
+  rw [← L97.tl_commutator (gammaD_le hD) hL.1, commutator_gammaD_eq hp hD hL hn hnc]
 
 omit [Finite G] in
 theorem tl_pCoreOf_eq_bot (M : Subgroup G) : tl M (pCoreOf 2 M) = ⊥ := by
@@ -82,10 +77,6 @@ theorem tl_pCoreOf_eq_bot (M : Subgroup G) : tl M (pCoreOf 2 M) = ⊥ := by
     exact this ▸ hn
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hm'
-
-omit [Finite G] in
-theorem tl_mono' {M X Y : Subgroup G} (h : X ≤ Y) : tl M X ≤ tl M Y :=
-  Subgroup.map_mono fun _x hx => Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx))
 
 omit [Finite G] in
 theorem tl_glaPPrimeCoreOf_normal (p : ℕ) (M : Subgroup G) :
@@ -101,8 +92,8 @@ theorem commutator_tl_gammaD_glaPPrimeCore_eq_bot {p : ℕ} {M D : Subgroup G}
     (hD : Prop95Hyp p M D) (hQ : ⁅gammaD D, GLAPPrimeCoreOf p M⁆ ≤ pCoreOf 2 M) :
     ⁅tl M (gammaD D), tl M (GLAPPrimeCoreOf p M)⁆ = ⊥ := by
   have hQM : GLAPPrimeCoreOf p M ≤ M := Subgroup.map_subtype_le _
-  rw [← tl_commutator (gammaD_le hD) hQM, eq_bot_iff]
-  calc tl M ⁅gammaD D, GLAPPrimeCoreOf p M⁆ ≤ tl M (pCoreOf 2 M) := tl_mono' hQ
+  rw [← L97.tl_commutator (gammaD_le hD) hQM, eq_bot_iff]
+  calc tl M ⁅gammaD D, GLAPPrimeCoreOf p M⁆ ≤ tl M (pCoreOf 2 M) := L97.tl_mono hQ
     _ = ⊥ := tl_pCoreOf_eq_bot M
 
 theorem commutator_tl_L_glaPPrimeCore_eq_bot {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}

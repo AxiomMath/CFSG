@@ -285,12 +285,12 @@ theorem fixes_primaryComponent (q : QuadraticForm (ZMod 2) V) {p : ℕ} {x : V �
     (by
       obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp hS0
       refine (Submodule.ne_bot_iff _).mpr ⟨ι.symm v, ?_, fun h0 => hv0 ?_⟩
-      · rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      · rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
         exact hv
       · rw [← ι.apply_symm_apply v, h0, map_zero])
   intro φ hφ v hv
   have h1 := (Submodule.eq_top_iff'.mp htop) (ι.symm ⟨v, hv⟩)
-  rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h1
+  rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at h1
   exact mem_fixedSub.mp h1 φ hφ
 
 end Two

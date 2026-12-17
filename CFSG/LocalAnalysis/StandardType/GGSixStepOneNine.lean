@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSignalizer
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,38 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section General
 
 variable {G : Type} [Group G]
-
-theorem commutator_self_eq_of_commutator_eq_top {H : Subgroup G} (h : commutator ↥H = ⊤) :
-    ⁅H, H⁆ = H := by
-  rw [← Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem commutator_map_conj_self {H : Subgroup G} (h : ⁅H, H⁆ = H) (g : G) :
-    ⁅H.map (MulAut.conj g).toMonoidHom, H.map (MulAut.conj g).toMonoidHom⁆ =
-      H.map (MulAut.conj g).toMonoidHom := by
-  rw [← Subgroup.map_commutator, h]
-
-theorem mem_normalizer_map_conj_inv_of_conj_mem {H : Subgroup G} {y δ : G}
-    (h : y * δ * y⁻¹ ∈ Subgroup.normalizer (H : Set G)) :
-    δ ∈ Subgroup.normalizer ((H.map (MulAut.conj y⁻¹).toMonoidHom : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj] at h ⊢
-  calc (H.map (MulAut.conj y⁻¹).toMonoidHom).map (MulAut.conj δ).toMonoidHom
-      = (H.map (MulAut.conj (y * δ * y⁻¹)).toMonoidHom).map (MulAut.conj y⁻¹).toMonoidHom := by
-        rw [map_conj_map_conj, map_conj_map_conj]
-        congr 2
-        group
-    _ = H.map (MulAut.conj y⁻¹).toMonoidHom := by rw [h]
-
-theorem map_conj_le_centralizer {D J : Subgroup G} (hDJ : D ≤ Subgroup.centralizer (J : Set G))
-    (h : G) : D.map (MulAut.conj h).toMonoidHom ≤
-      Subgroup.centralizer ((J.map (MulAut.conj h).toMonoidHom : Subgroup G) : Set G) := by
-  rintro _ ⟨δ, hδ, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨j, hj, rfl⟩
-  have hc := Subgroup.mem_centralizer_iff.mp (hDJ hδ) j hj
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  calc h * j * h⁻¹ * (h * δ * h⁻¹) = h * (j * δ) * h⁻¹ := by group
-    _ = h * (δ * j) * h⁻¹ := by rw [hc]
-    _ = h * δ * h⁻¹ * (h * j * h⁻¹) := by group
 
 variable [Finite G]
 
@@ -108,7 +78,7 @@ theorem mem_normalizer_of_conj_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G₀
     exact absurd hot (by norm_num)
   have hTp : IsPGroup 2 T :=
     IsPGroup.of_card (n := 1) (by rw [hTdef, Nat.card_zpowers, hot, pow_one])
-  have hEC : E ≤ Subgroup.centralizer (K : Set G) := map_conj_le_centralizer hDJ h
+  have hEC : E ≤ Subgroup.centralizer (K : Set G) := ComponentClassification.Sol76.Sig.map_conj_le_centralizer_aux hDJ h
   have hET : E ≤ Subgroup.normalizer (T : Set G) := fun e he =>
     Subgroup.centralizer_le_normalizer (T : Set G) (Subgroup.centralizer_le hTK (hEC he))
   obtain ⟨Q₁, Q₂, -, -, hQ₁p, hQ₂p, hEQ₁, hEQ₂, hQ⟩ :=
@@ -129,7 +99,7 @@ theorem mem_normalizer_of_conj_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G₀
   have heq : G₀.map (MulAut.conj h⁻¹).toMonoidHom = G₀ :=
     Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective).ge
-  have hinv : h⁻¹ ∈ Subgroup.normalizer (G₀ : Set G) := mem_normalizer_iff_map_conj.mpr heq
+  have hinv : h⁻¹ ∈ Subgroup.normalizer (G₀ : Set G) := sz32b_mem_normalizer_iff_map.mpr heq
   simpa using Subgroup.inv_mem _ hinv
 
 omit [Finite G] in
@@ -186,7 +156,7 @@ theorem centralizer_le_of_conj_le {M D J K : Subgroup G} {d : G}
     refine (hmemV _).mpr ⟨C.mul_mem (C.mul_mem hc hvC) (C.inv_mem hc), fun K' hK' => ?_⟩
     have hK'' : IsComponentOf (K'.map (MulAut.conj c⁻¹).toMonoidHom) C := by
       have := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hK' c⁻¹
-      rwa [map_conj_eq_of_mem (C.inv_mem hc)] at this
+      rwa [ggRCS_map_conj_eq_of_mem (C.inv_mem hc)] at this
     exact conj_mem_normalizer_of_mem_normalizer_map (hvN _ hK'')
   intro c hc
   exact h69 c ((Subgroup.map_mono hJV).trans ((hconjV c hc).trans hVM))
@@ -259,8 +229,8 @@ theorem GGSixCtxV2.mem_of_conj_le (hS : GGSchreierPerfectInput) (hT : GGTwoSigna
   have hDp : IsPGroup p D := fun e => ⟨1, Subtype.ext (by simpa using h.d_elem.2 e e.2)⟩
   exact mem_normalizer_of_conj_le h.prime h.ne_two (hS G t n f ψ _ h.presents hodd)
     (hT G t n f ψ _ h.presents p h.prime h.ne_two) hsig
-    (commutator_self_eq_of_commutator_eq_top h.perfect)
-    (commutator_self_eq_of_commutator_eq_top h.j_comp.2.2.1) h.two_dvd_card_j hDp
+    (commutator_self_eq_of_perfect h.perfect)
+    (commutator_self_eq_of_perfect h.j_comp.2.2.1) h.two_dvd_card_j hDp
     h.le_centralizer_J hJg hDg
 
 end CtxU

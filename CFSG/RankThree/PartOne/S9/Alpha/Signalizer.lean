@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.S9.Alpha.Setup
 public import CFSG.RankThree.PartOne.S9.Alpha.FixedGeneration
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeProductFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,13 +16,6 @@ open CFSG CFSG.RankThree.GroupTheory CFSG.RankThreeEvenClassification.Helpers Su
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem not_dvd_card_of_isPGroup_two [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {S : Subgroup G} (hS : IsPGroup 2 S) : ¬ p ∣ Nat.card S := by
-  intro hdvd
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hS
-  rw [hn] at hdvd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
 
 @[expose] def MixedBound (A : Subgroup G) : Prop :=
   ∀ a ∈ A, a ≠ 1 → ∀ b ∈ A, b ≠ 1 → ⁅coreTwo a ⊓ centralizer ({b} : Set G), A⁆ ≤ coreTwo b
@@ -55,11 +52,11 @@ theorem fixed_J_le_U (hBcard : Nat.card B = p ^ 2) (hmix : MixedBound A) {d : G}
     normalizer_commutator_ge_right _ B
   have hJid : ⁅⁅coreTwo d, B⁆, B⁆ = ⁅coreTwo d, B⁆ :=
     coprime_commutator_idempotent p h.prime B (coreTwo d) h.isPGroup_B
-      (not_dvd_card_of_isPGroup_two h.prime h.odd (isPGroup_coreTwo d))
+      (ggNot_dvd_card_of_isPGroup_two h.prime h.odd (isPGroup_coreTwo d))
       (AlphaTheory.le_normalizer_coreTwo hBd)
   have hJnil : Group.IsNilpotent (⁅coreTwo d, B⁆ : Subgroup G) := hJ2.isNilpotent
   rw [nilpotent_fixed_generation_ambient h.prime h.isElementaryAbelian_B hBcard hJB hJnil
-    (not_dvd_card_of_isPGroup_two h.prime h.odd hJ2) hJid]
+    (ggNot_dvd_card_of_isPGroup_two h.prime h.odd hJ2) hJid]
   refine iSup₂_le fun b hb => iSup_le fun hb1 => ?_
   have hle1 : ⁅⁅coreTwo d, B⁆ ⊓ centralizer ({b} : Set G), B⁆ ≤ coreTwo b :=
     (Subgroup.commutator_mono (inf_le_inf_right _ (commutator_coreTwo_le hBd)) h.le).trans
@@ -75,7 +72,7 @@ theorem gammaB_fixed_le_U (hBcard : Nat.card B = p ^ 2) (hmix : MixedBound A) {d
     ⁅coreTwo d, B⁆ (centralizerCoreTwo B ⊓ centralizer ({d} : Set G)) h.isPGroup_B
     (normalizer_commutator_ge_right _ B) ((h.le).trans (h.le_normalizer_T hd))
     (T_le_normalizer_J B d)
-    (not_dvd_card_of_isPGroup_two h.prime h.odd ((isPGroup_J hBd).to_le inf_le_left))
+    (ggNot_dvd_card_of_isPGroup_two h.prime h.odd ((isPGroup_J hBd).to_le inf_le_left))
   change (⁅coreTwo d, B⁆ ⊔ (centralizerCoreTwo B ⊓ centralizer ({d} : Set G))) ⊓ _ ≤ _
   rw [hprod]
   exact sup_le (h.fixed_J_le_U hBcard hmix hd hd1) (inf_le_left.trans inf_le_left)
@@ -86,7 +83,7 @@ theorem gammaB_balance (hBcard : Nat.card B = p ^ 2) (hmix : MixedBound A) {c d 
   have hBd := h.B_le_centralizer_singleton hd
   have hBc := h.B_le_centralizer_singleton hc
   have hcop2 := fun {S : Subgroup G} (hS : IsPGroup 2 S) =>
-    not_dvd_card_of_isPGroup_two h.prime h.odd hS
+    ggNot_dvd_card_of_isPGroup_two h.prime h.odd hS
   have hY : gammaB B d ⊓ centralizer ({c} : Set G) =
       ⁅coreTwo d, B⁆ ⊓ centralizer ({c} : Set G) ⊔
         (centralizerCoreTwo B ⊓ centralizer ({d} : Set G)) ⊓ centralizer ({c} : Set G) := by
@@ -94,11 +91,11 @@ theorem gammaB_balance (hBcard : Nat.card B = p ^ 2) (hmix : MixedBound A) {c d 
       ⁅coreTwo d, B⁆ (centralizerCoreTwo B ⊓ centralizer ({d} : Set G)) (h.isPGroup_zpowers hc)
       (zpowers_le.mpr (h.le_normalizer_J hd hc)) (zpowers_le.mpr (h.le_normalizer_T hd hc))
       (T_le_normalizer_J B d) (hcop2 ((isPGroup_J hBd).to_le inf_le_left))
-    rwa [← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at this
+    rwa [← centralizer_singleton_eq_centralizer_zpowers] at this
   have hF2 : IsPGroup 2 (⁅coreTwo d, B⁆ ⊓ centralizer ({c} : Set G) : Subgroup G) :=
     (isPGroup_J hBd).to_le inf_le_left
   have hBF : B ≤ normalizer ((⁅coreTwo d, B⁆ ⊓ centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-    fun x hx => SteinbergBY.mem_normalizer_inf (normalizer_commutator_ge_right _ B hx)
+    fun x hx => mem_normalizer_inf_of_mem (normalizer_commutator_ge_right _ B hx)
       (Subgroup.le_normalizer (hBc hx))
   have hFB : ⁅⁅coreTwo d, B⁆ ⊓ centralizer ({c} : Set G), B⁆ ≤ ⁅coreTwo c, B⁆ := by
     have hFc : ⁅⁅coreTwo d, B⁆ ⊓ centralizer ({c} : Set G), B⁆ ≤ coreTwo c :=
@@ -110,7 +107,7 @@ theorem gammaB_balance (hBcard : Nat.card B = p ^ 2) (hmix : MixedBound A) {c d 
       _ ≤ ⁅coreTwo c, B⁆ := Subgroup.commutator_mono hFc le_rfl
   have hSF : (centralizerCoreTwo B ⊓ centralizer ({d} : Set G)) ⊓ centralizer ({c} : Set G) ≤
       normalizer ((⁅coreTwo d, B⁆ ⊓ centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-    fun s hs => SteinbergBY.mem_normalizer_inf (T_le_normalizer_J B d hs.1)
+    fun s hs => mem_normalizer_inf_of_mem (T_le_normalizer_J B d hs.1)
       (Subgroup.le_normalizer hs.2)
   have hSB : (centralizerCoreTwo B ⊓ centralizer ({d} : Set G)) ⊓ centralizer ({c} : Set G) ≤
       centralizer (B : Set G) := fun s hs => centralizerCoreTwo_le_centralizer B hs.1.1
@@ -131,7 +128,7 @@ theorem gammaB_balance (hBcard : Nat.card B = p ^ 2) (hmix : MixedBound A) {c d 
     rw [hcomm]
     exact hFB (Subgroup.commutator_mem_commutator hf hx)
   have hBY : B ≤ normalizer ((gammaB B d ⊓ centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-    fun x hx => SteinbergBY.mem_normalizer_inf (h.le_normalizer_gammaB hd (h.le hx))
+    fun x hx => mem_normalizer_inf_of_mem (h.le_normalizer_gammaB hd (h.le hx))
       (Subgroup.le_normalizer (hBc hx))
   have hY2 : IsPGroup 2 (gammaB B d ⊓ centralizer ({c} : Set G) : Subgroup G) :=
     (isPGroup_gammaB hBd).to_le inf_le_left
@@ -149,10 +146,10 @@ theorem gammaB_isSolvableSignalizerFunctor (hBcard : Nat.card B = p ^ 2) (hmix :
     CFSG.Open.IsSolvableSignalizerFunctor p A (gammaB B) where
   le_centralizer a ha _ := gammaB_le_centralizer (h.B_le_centralizer_singleton ha)
   coprime a ha _ := (Nat.Prime.coprime_iff_not_dvd h.prime).mpr
-    (not_dvd_card_of_isPGroup_two h.prime h.odd
+    (ggNot_dvd_card_of_isPGroup_two h.prime h.odd
       (isPGroup_gammaB (h.B_le_centralizer_singleton ha)))
   invariant a ha _ x hx :=
-    SteinbergBY.map_conj_eq_of_mem_normalizer (h.le_normalizer_gammaB ha hx)
+    map_conj_eq_of_mem_normalizer' (h.le_normalizer_gammaB ha hx)
   balance a ha ha1 b hb hb1 := h.gammaB_balance hBcard hmix hb hb1 ha ha1
   solvable a ha _ := by
     have := (isPGroup_gammaB (h.B_le_centralizer_singleton ha)).isNilpotent

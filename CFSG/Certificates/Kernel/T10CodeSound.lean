@@ -8,6 +8,9 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Bool.Basic
+import Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -25,10 +28,6 @@ theorem b2z_and (a b : Bool) : b2z (a && b) = b2z a * b2z b := by
 
 theorem b2z_inj {a b : Bool} : b2z a = b2z b ↔ a = b := by
   cases a <;> cases b <;> decide
-
-theorem zmod2_neg (z : ZMod 2) : -z = z := by
-  revert z
-  decide
 
 theorem xor_nd (a b : Bool) : (a ^^ b) = !decide (a = b) := by
   cases a <;> cases b <;> rfl
@@ -49,7 +48,7 @@ theorem atW_mulW (p q : W10) (j : Nat) : atW (mulW p q) j = atW p j * atW q j :=
 theorem atW_invW (p : W10) (j : Nat) : atW (invW p) j = (atW p j)⁻¹ := by
   ext <;> simp only [atW, invW, Nat.xor_eq, Nat.land_eq, Nat.testBit_xor, Nat.testBit_and,
     b2z_xor, b2z_and, inv_x0, inv_x1, inv_x2, inv_x3, inv_x4, inv_x5, inv_s, inv_a, inv_b,
-    inv_c, sub_eq_add_neg, neg_add, zmod2_neg]
+    inv_c, sub_eq_add_neg, neg_add, ZMod.neg_eq_self_mod_two]
 
 theorem atW_ZW (j : Nat) : atW ZW j = 1 := by
   ext <;> simp [atW, ZW, b2z]
@@ -63,11 +62,6 @@ theorem tb_eq (n i : Nat) : tb n i = n.testBit i := by
   rw [tb, Nat.testBit_eq_decide_div_mod_eq, ← Nat.shiftRight_eq_div_pow]
   rcases Nat.mod_two_eq_zero_or_one (n >>> i) with h | h <;>
     simp [Nat.land_eq, Nat.and_one_is_mod, h]; rfl
-
-theorem bitv (x k : Nat) : Nat.land (Nat.shiftRight x k) 1 = if x.testBit k then 1 else 0 := by
-  rw [Nat.testBit_eq_decide_div_mod_eq, ← Nat.shiftRight_eq_div_pow, Nat.land_eq,
-    Nat.shiftRight_eq', Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> k) with h | h <;> simp [h]
 
 theorem testBit_ite_shift (c : Bool) (n j : Nat) :
     (Nat.shiftLeft (if c then 1 else 0) n).testBit j = (c && decide (n = j)) := by
@@ -83,7 +77,7 @@ theorem testBit_planeN (k n j : Nat) : (planeN k n).testBit j = (decide (j < n) 
   | zero => simp [planeN]
   | succ n ih =>
     change (Nat.lor (planeN k n) (Nat.shiftLeft (Nat.land (Nat.shiftRight n k) 1) n)).testBit j = _
-    rw [Nat.lor_eq, Nat.testBit_or, ih, bitv, testBit_ite_shift]
+    rw [Nat.lor_eq, Nat.testBit_or, ih, ExcExtK.land_one_bit, testBit_ite_shift]
     rcases Nat.lt_trichotomy j n with h | rfl | h
     · simp [h, Nat.lt_succ_of_lt h, show n ≠ j by omega]
     · simp
@@ -97,7 +91,7 @@ theorem testBit_ALL (j : Nat) : ALL.testBit j = decide (j < 1024) := by
     Nat.testBit_two_pow_sub_one]
 
 theorem testBit_bc (x k j : Nat) : (bc x k).testBit j = (decide (j < 1024) && x.testBit k) := by
-  rw [bc, bitv, Nat.mul_eq]
+  rw [bc, ExcExtK.land_one_bit, Nat.mul_eq]
   cases x.testBit k <;> simp [testBit_ALL]
 
 theorem b2z_testBit (j k : Nat) : b2z (j.testBit k) = ((j / 2 ^ k % 2 : ℕ) : ZMod 2) := by

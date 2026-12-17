@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.Quasithin.Background.D2Fitting
 
 public section
 
@@ -32,7 +35,7 @@ theorem syl (B : OneBlock151c X Tb Xc J r) : Tb ∈ sylow2Of X := B.setting.syl
 theorem tb_le (B : OneBlock151c X Tb Xc J r) : Tb ≤ X := B.setting.syl.1
 
 theorem commV_top (B : OneBlock151c X Tb Xc J r) : commV J = ⊤ := by
-  have h1 : commV (fittingOf J) ≤ commV J := commV_mono216 (fittingOf_le J)
+  have h1 : commV (fittingOf J) ≤ commV J := H13.Mat.commV_mono_mat (fittingOf_le J)
   rw [eq_top_iff]
   exact (B.hyp.comm_fitting ▸ h1 : (⊤ : Subgroup V) ≤ commV J)
 
@@ -72,7 +75,7 @@ theorem oneBlock_of_single (h : Setting151c X Tb Xc) (hr : qhatOf X = (r : WithT
     rwa [hC0, sup_bot_eq] at this
   have hsolv := isSolvable_Jhat h.solv
   refine ⟨h, rfl, hr, hr2, ⟨(Jhat_compat hr hr2).1, hr2, ((Jhat_compat hr hr2).2).symm, hcomm, ?_,
-    centralizer_fittingOf_le_of_solvable hsolv, pCoreOf_Jhat_eq_bot h.o2,
+    RankThree.S4Free.Stell.inf_centralizer_fittingOf_le hsolv, pCoreOf_Jhat_eq_bot h.o2,
     isQuotientOfSQTK_of_le (Jhat_le X) h.sqtk⟩, hLn, hfix⟩
   have := hI.indec L hL
   rwa [← hJL] at this
@@ -105,7 +108,7 @@ theorem oneBlock_not_shape6 (B : OneBlock151c X Tb Xc J r) (h6 : Shape6 J r) : F
     have h2 : x ^ 2 = 1 := hA'2.2 x hx.2
     calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
       _ = 1 := by rw [h3, h2]; group
-  have hcard := card_sup_of_normalizes hnorm hinf
+  have hcard := inv_card_sup hnorm hinf
   rw [← hXeq, hF27, hA'4] at hcard
   have hA'mem : A' ∈ QhatStar J := by
     rw [hsyl]

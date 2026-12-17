@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisFrobenius
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain CFSG.QuasithinUnique
 section Field
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [CharP K 2] in
-theorem pow_four_eq (hK : Nat.card K = 4) (x : K) : x ^ 4 = x := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, hK] at h
 
 theorem exists_add_sq_eq (hK : Nat.card K = 4) {t : K} (ht : t ^ 2 = t) :
     ∃ s : K, s + s ^ 2 = t := by
@@ -34,7 +30,7 @@ theorem exists_add_sq_eq (hK : Nat.card K = 4) {t : K} (ht : t ^ 2 = t) :
     have hall : ∀ s : K, s = 0 ∨ s = 1 := by
       intro s
       have hsq : (s + s ^ 2) ^ 2 = s + s ^ 2 := by
-        have h4 := pow_four_eq hK s
+        have h4 := pow_four_eq_self hK s
         linear_combination (s ^ 3) * h2 + h4
       have : (s + s ^ 2) * (s + s ^ 2 - 1) = 0 := by linear_combination hsq
       rcases mul_eq_zero.1 this with h | h
@@ -68,9 +64,9 @@ theorem h90_solve (hK : Nat.card K = 4) {a b c d : K} (h1 : a + a ^ 2 = 0) (h2 :
   obtain ⟨β, hβ⟩ := exists_add_sq_eq hK hb'
   have hc2 : c ^ 2 = c := by
     linear_combination h4 - c * h2' - a * h3 - (a * d ^ 2 + b) * ha2
-  have hα4 := pow_four_eq hK α
-  have hβ4 := pow_four_eq hK β
-  have hδ4 := pow_four_eq hK δ
+  have hα4 := pow_four_eq_self hK α
+  have hβ4 := pow_four_eq_self hK β
+  have hδ4 := pow_four_eq_self hK δ
   set Y : K := α * β ^ 2 + α * α ^ 2 * δ ^ 2 + (β + α * δ) * α ^ 2 with hY
   have ht : (c + Y) ^ 2 = c + Y := by
     rw [hY]
@@ -93,7 +89,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 theorem antiUnipotent_h90 (hK : Nat.card K = 4) {u : antiSp K} (hu : u ∈ antiUnipotent K)
     (hc : u * frobAut K u = 1) : ∃ v ∈ antiUnipotent K, u = v⁻¹ * frobAut K v := by
   obtain ⟨a, b, c, d, rfl⟩ := hu
-  rw [frobAut_uElt, uElt_mul, ← uElt_zero_eq_one] at hc
+  rw [frobAut_uElt, uElt_mul, ← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at hc
   obtain ⟨e1, e2, e3, e4⟩ := uElt_inj hc
   obtain ⟨α, β, γ, δ, hα, hδ, hb, hcc⟩ := h90_solve hK e1 e4 e2 e3
   refine ⟨uElt α β γ δ, uElt_mem_antiUnipotent _ _ _ _, ?_⟩

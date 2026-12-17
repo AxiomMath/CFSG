@@ -72,7 +72,7 @@ theorem linear_K_inputs (h : d.Hyp) (hK : d.KLinear) :
     have hFnorm : d.F ≤ normalizer (d.M : Set G) := by
       intro f hf
       have hfS : f ∈ d.S := F_le_S hf
-      have hfD : f ∈ normalizer (d.D₁ : Set G) := h.R_le_normalizer_D₁ (mem_sup_left hfS)
+      have hfD : f ∈ normalizer (d.D₁ : Set G) := h.R_le_normalizer_D₁ (Subgroup.mem_sup_left hfS)
       have hfe : d.e₂ * f = f * d.e₂ := e₂_comm_F hf
       have hfe' : f⁻¹ * d.e₂ = d.e₂ * f⁻¹ := by
         calc f⁻¹ * d.e₂ = f⁻¹ * (d.e₂ * f) * f⁻¹ := by group
@@ -127,10 +127,10 @@ theorem linear_K_inputs (h : d.Hyp) (hK : d.KLinear) :
       refine ⟨p, ⟨?_, hpP⟩, q, ⟨?_, YK_le_PK hqY⟩, ?_⟩
       · show χ p ∈ d.F ⊔ d.M
         rw [hpa]
-        exact mem_sup_right haM
+        exact Subgroup.mem_sup_right haM
       · show χ q ∈ d.F ⊔ d.M
         rw [hqf]
-        exact mem_sup_left ⟨ξ, hξF, rfl⟩
+        exact Subgroup.mem_sup_left ⟨ξ, hξF, rfl⟩
       · intro hZ
         have hL : d.ι (x₂SU c) * d.ι ξ * (d.ι (x₂SU c))⁻¹ * (d.ι ξ)⁻¹ =
             d.ι (x₂SU c * ξ * (x₂SU c)⁻¹ * ξ⁻¹) := by
@@ -148,7 +148,7 @@ theorem linear_K_inputs (h : d.Hyp) (hK : d.KLinear) :
     have hle := le_PK_of_pGroup hT2 hC hnc
     intro m hm
     obtain ⟨x, hx⟩ := hχK m (hMK hm)
-    exact ⟨x, hle (by show χ x ∈ d.F ⊔ d.M; rw [hx]; exact mem_sup_right hm), hx⟩
+    exact ⟨x, hle (by show χ x ∈ d.F ⊔ d.M; rw [hx]; exact Subgroup.mem_sup_right hm), hx⟩
   have hKY : ∀ m ∈ d.M, m ∈ normalizer (d.Y : Set G) := fun m hm =>
     mem_normalizer_fintype fun y hy => by
       rw [hY] at hy ⊢

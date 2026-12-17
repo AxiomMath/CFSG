@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42LnL5Inv
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Gen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -30,9 +32,6 @@ theorem toMat_injective_of_reduced {A B : BM} (hA : Reduced A) (hB : Reduced B)
 theorem reduced_upB (e : ℕ) : Reduced (upB e) := by
   intro i
   fin_cases i <;> simp only [upB] <;> simp <;> omega
-
-theorem lt_32_ite (c : Bool) {x : ℕ} (hx : x < 32) : (if c = true then x else 0) < 32 := by
-  split <;> omega
 
 theorem reduced_bmul {A B : BM} (hB : Reduced B) : Reduced (bmul A B) := by
   intro i
@@ -118,7 +117,7 @@ theorem card_lt_of_le_Ugrp {E : Subgroup G5} (hEU : E ≤ Ugrp)
 theorem card_le_of_elemAbelian {E : Subgroup G5} (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
     (h2 : ∀ a ∈ E, a * a = 1) : Nat.card E ≤ 64 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 E := CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq E h2
+  have hp : IsPGroup 2 E := isPGroup_two_of_forall_sq E h2
   obtain ⟨h, hh⟩ := exists_conj_le_Ugrp hp
   set E' : Subgroup G5 := E.map (MulAut.conj h).toMonoidHom with hE'
   have hcard : Nat.card E' = Nat.card E :=

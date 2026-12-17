@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81CCases
 public import CFSG.RankThree.GF2n.Stroth80.Sec1111NotTI
 import CFSG.Adapters.StatedClassicalOrders
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 

@@ -20,6 +20,8 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -89,7 +91,7 @@ theorem ne_l2_order_mul_three {n a : ℕ} (hn : 1 ≤ n) (ha : 1 ≤ a) :
       _ = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := h.symm
       _ = 2 ^ (n * 3) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
             rw [← pow_mul]
-  obtain ⟨ha3, hodd⟩ := knl_two_pow_mul_odd_inj h3odd (o2.mul o3) h2
+  obtain ⟨ha3, hodd⟩ := two_pow_mul_odd_eq h3odd (o2.mul o3) h2
   subst ha3
   rw [pow_mul] at hodd
   have hfac : ((2 ^ n) ^ 3) ^ 2 - 1 =
@@ -116,44 +118,6 @@ theorem ne_l2_order_mul_three {n a : ℕ} (hn : 1 ≤ n) (ha : 1 ≤ a) :
     have h2 : (2 ^ n) ^ 3 < 3 * ((2 ^ n) ^ 3 + 1) := by nlinarith
     omega
   omega
-
-theorem prime_dvd_and_two_pow_le {p e M : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e)
-    (h : p * (p ^ 2 - 1) = 2 ^ (e + 1) * M) : p ∣ M ∧ 2 ^ e ≤ p + 1 := by
-  have hpodd : Odd p := hp.odd_of_ne_two hp2
-  have hp3 : 3 ≤ p := by
-    have := hp.two_le
-    omega
-  have hcop : Nat.Coprime p (2 ^ (e + 1)) :=
-    Nat.Coprime.pow_right _ ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
-  refine ⟨?_, ?_⟩
-  · have h1 : p ∣ 2 ^ (e + 1) * M := h ▸ dvd_mul_right p _
-    exact hcop.dvd_of_dvd_mul_left h1
-  · have h2 : 2 ^ (e + 1) ∣ p * (p ^ 2 - 1) := ⟨M, h⟩
-    have h3 : 2 ^ (e + 1) ∣ p ^ 2 - 1 := hcop.symm.dvd_of_dvd_mul_left h2
-    obtain ⟨u, hu⟩ := hpodd
-    obtain ⟨f, rfl⟩ : ∃ f, e = f + 1 := ⟨e - 1, by omega⟩
-    have h4 : p ^ 2 - 1 = 4 * (u * (u + 1)) := by
-      have : p ^ 2 = 4 * (u * (u + 1)) + 1 := by rw [hu]; ring
-      omega
-    have h5 : 2 ^ (f + 1 + 1) = 4 * 2 ^ f := by ring
-    rw [h4, h5] at h3
-    have h6 : 2 ^ f ∣ u * (u + 1) := Nat.dvd_of_mul_dvd_mul_left (by norm_num) h3
-    have key : 2 ^ f ∣ u ∨ 2 ^ f ∣ u + 1 := by
-      by_cases hu2 : 2 ∣ u
-      · left
-        have hc : Nat.Coprime (2 ^ f) (u + 1) :=
-          Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr ⟨u / 2, by omega⟩)
-        exact hc.dvd_of_dvd_mul_right h6
-      · right
-        have hc : Nat.Coprime (2 ^ f) u :=
-          Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr ⟨u / 2, by omega⟩)
-        exact hc.dvd_of_dvd_mul_left h6
-    have h7 : 2 ^ (f + 1) = 2 * 2 ^ f := by ring
-    rcases key with hk | hk
-    · have := Nat.le_of_dvd (by omega) hk
-      omega
-    · have := Nat.le_of_dvd (by omega) hk
-      omega
 
 theorem prime_lt_pow_sub_one {x p k : ℕ} (hx : 3 ≤ x) (hk : 2 ≤ k) (hp : p.Prime)
     (hd : p ∣ x ^ k - 1) : p < x ^ k - 1 := by

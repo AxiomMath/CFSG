@@ -8,6 +8,9 @@ public import CFSG.Quasithin.SteinbergBQThompsonSeedBaumannCentralizer
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalBridge
 import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,35 +40,6 @@ theorem mem_shortU_iff (e : L ≃* L') (x : L) : e x ∈ shortU L' ↔ x ∈ sho
 theorem mem_shortC_iff (e : L ≃* L') (x : L) : e x ∈ shortC L' ↔ x ∈ shortC L := by
   rw [← map_shortC_mulEquiv e]
   exact Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective
-
-theorem map_generalizedFitting_mulEquiv (e : L ≃* L') :
-    (generalizedFitting L).map e.toMonoidHom = generalizedFitting L' :=
-  CFSG.WholeGroup.generalizedFitting_map_mulEquiv e
-
-theorem map_center_subtype_mulEquiv (e : L ≃* L') {P : Subgroup L} {P' : Subgroup L'}
-    (hP : P.map e.toMonoidHom = P') :
-    ((Subgroup.center ↥P).map P.subtype).map e.toMonoidHom =
-      (Subgroup.center ↥P').map P'.subtype := by
-  let eP : ↥P ≃* ↥P' := (e.subgroupMap P).trans (MulEquiv.subgroupCongr hP)
-  have hcomp : e.toMonoidHom.comp P.subtype = P'.subtype.comp eP.toMonoidHom := by
-    ext x
-    rfl
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map]
-  congr 1
-  exact Subgroup.map_center_eq eP
-
-theorem oResidualTwo_eq_top_of_mulEquiv (e : L ≃* L') (h : oResidualTwo L = ⊤) :
-    oResidualTwo L' = ⊤ := by
-  unfold oResidualTwo at h ⊢
-  rw [sInf_eq_top] at h ⊢
-  rintro N' ⟨hN', hq'⟩
-  have hN : (N'.comap e.toMonoidHom).Normal := hN'.comap _
-  have hmc : (N'.comap e.toMonoidHom).map e.toMonoidHom = N' :=
-    Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective N'
-  let q : L ⧸ N'.comap e.toMonoidHom ≃* L' ⧸ N' := QuotientGroup.congr _ _ e hmc
-  have hq : IsPGroup 2 (L ⧸ N'.comap e.toMonoidHom) := hq'.of_equiv q.symm
-  have h1 := h _ ⟨hN, hq⟩
-  rw [← hmc, h1, Subgroup.map_top_of_surjective _ e.surjective]
 
 @[expose] def quotPCoreEquiv (e : L ≃* L') : (L ⧸ pCore 2 L) ≃* (L' ⧸ pCore 2 L') :=
   QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e)
@@ -153,7 +127,7 @@ variable [Finite L] [Finite L']
 theorem IsShortGroup.of_mulEquiv (e : L ≃* L') (h : IsShortGroup L) : IsShortGroup L' where
   fitting_eq := by
     have := congrArg (Subgroup.map e.toMonoidHom) h.fitting_eq
-    rwa [map_generalizedFitting_mulEquiv, CFSG.pCore_map_iso] at this
+    rwa [WholeGroup.generalizedFitting_map_mulEquiv, CFSG.pCore_map_iso] at this
   residual_eq := oResidualTwo_eq_top_of_mulEquiv e h.residual_eq
   quotient_type := by
     rcases h.quotient_type with hq | hp
@@ -238,14 +212,6 @@ theorem map_omegaOneCenterIn_subgroupOf (hAK : A ≤ K) :
   rw [Sec9B.map_omegaOne K.subtype_injective, hZ]
 
 omit [Finite G] in
-theorem coe_mem_centralizer_map {X : Subgroup ↥K} {x : ↥K}
-    (hx : x ∈ Subgroup.centralizer (X : Set ↥K)) :
-    (x : G) ∈ Subgroup.centralizer ((X.map K.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨y, hy, rfl⟩
-  exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx y hy)
-
-omit [Finite G] in
 theorem map_subtype_centralizer (X : Subgroup ↥K) :
     (Subgroup.centralizer (X : Set ↥K)).map K.subtype =
       Subgroup.centralizer ((X.map K.subtype : Subgroup G) : Set G) ⊓ K := by
@@ -257,15 +223,6 @@ theorem map_subtype_centralizer (X : Subgroup ↥K) :
     obtain ⟨hgc, hgK⟩ := Subgroup.mem_inf.1 hg
     refine ⟨⟨g, hgK⟩, Subgroup.mem_centralizer_iff.2 fun y hy => ?_, rfl⟩
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hgc (y : G) ⟨y, hy, rfl⟩)
-
-omit [Finite G] in
-theorem coe_mem_normalizer_map {X : Subgroup ↥K} {x : ↥K}
-    (hx : x ∈ Subgroup.normalizer (X : Set ↥K)) :
-    (x : G) ∈ Subgroup.normalizer ((X.map K.subtype : Subgroup G) : Set G) := by
-  have h1 : Subgroup.zpowers x ≤ Subgroup.normalizer (X : Set ↥K) :=
-    Subgroup.zpowers_le.mpr hx
-  exact (Sec9B.map_le_normalizer_map_iff K.subtype_injective).mpr h1
-    ⟨x, Subgroup.mem_zpowers x, rfl⟩
 
 theorem map_pushingUpS_subgroupOf (hAK : A ≤ K) :
     (pushingUpS (A.subgroupOf K)).map K.subtype = pushingUpS A := by
@@ -281,9 +238,9 @@ theorem map_pushingUpS_subgroupOf (hAK : A ≤ K) :
 
 theorem characteristic_map_mulEquiv_iff {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     {N : Subgroup X} : (N.map e.toMonoidHom).Characteristic ↔ N.Characteristic := by
-  refine ⟨fun h => ?_, Sec9B.characteristic_map_mulEquiv e⟩
-  have h' := Sec9B.characteristic_map_mulEquiv e.symm h
-  rwa [CFSG.LocalCores.map_map_symm e N] at h'
+  refine ⟨fun h => ?_, characteristic_map_equiv e⟩
+  have h' := characteristic_map_equiv e.symm h
+  rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e N] at h'
 
 theorem characteristic_pushingUpS_subgroupOf_iff (hAK : A ≤ K) {B : Subgroup G}
     (_hB : B ≤ pushingUpS A) :
@@ -315,7 +272,7 @@ theorem map_centralizerModCore_subgroupOf (hAK : A ≤ K) :
   · rintro ⟨k, hk, rfl⟩
     obtain ⟨hkN, hk'⟩ := mem_centralizerModCore_iff.1 hk
     refine Subgroup.mem_inf.2 ⟨mem_centralizerModCore_iff.2 ⟨?_, ?_⟩, k.2⟩
-    · have := coe_mem_normalizer_map hkN
+    · have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hkN
       rwa [hA] at this
     · intro a ha
       rw [← hA] at ha
@@ -394,7 +351,7 @@ theorem AschbacherLocalFactorization.relative (h : AschbacherLocalFactorization)
         exact hB'c
       have hB0 : B'.map H.subtype ≠ ⊥ := fun hb =>
         hB'0 ((Subgroup.map_eq_bot_iff_of_injective B' H.subtype_injective).mp hb)
-      exact hN _ hB0 hBS hBc (Subgroup.mem_inf.2 ⟨coe_mem_normalizer_map hx, x.2⟩)
+      exact hN _ hB0 hBS hBc (Subgroup.mem_inf.2 ⟨Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hx, x.2⟩)
   obtain ⟨Y', hY', hYM⟩ := h.exists_not_le hK hH T hcore hM'
   have hsub : (Y'.map H.subtype).subgroupOf H = Y' :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective Y'

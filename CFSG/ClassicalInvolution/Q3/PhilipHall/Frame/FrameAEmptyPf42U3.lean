@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf41U3
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -38,35 +39,14 @@ theorem odd_card_classicalInvolutionOddCore (G : Type*) [Group G] [Finite G] :
     Odd (Nat.card (classicalInvolutionOddCore G)) :=
   CFSG.ComponentClassification.OddCore.odd_card G
 
-theorem odd_orderOf_of_mem_classicalInvolutionOddCore {G : Type*} [Group G] [Finite G] {x : G}
-    (hx : x ∈ classicalInvolutionOddCore G) : Odd (orderOf x) :=
-  (odd_card_classicalInvolutionOddCore G).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
-
 theorem eq_one_of_mem_classicalInvolutionOddCore_of_mul_self {G : Type*} [Group G] [Finite G]
     {x : G} (hx : x ∈ classicalInvolutionOddCore G) (h2 : x * x = 1) : x = 1 := by
-  have hodd := odd_orderOf_of_mem_classicalInvolutionOddCore hx
+  have hodd := odd_orderOf_of_mem_oddCore_fin hx
   have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
   rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
   · exact orderOf_eq_one_iff.mp h
   · rw [h] at hodd
     exact absurd hodd (by decide)
-
-theorem map_classicalInvolutionOddCore_equiv {A B : Type*} [Group A] [Group B] [Finite A]
-    [Finite B] (e : A ≃* B) :
-    (classicalInvolutionOddCore A).map e.toMonoidHom = classicalInvolutionOddCore B := by
-  apply le_antisymm
-  · exact CFSG.ComponentClassification.OddCore.maximal B _
-      ((inferInstance : (classicalInvolutionOddCore A).Normal).map _ e.surjective)
-      (by rw [Subgroup.card_map_of_injective e.injective];
-          exact odd_card_classicalInvolutionOddCore A)
-  · have hle : (classicalInvolutionOddCore B).map e.symm.toMonoidHom ≤
-        classicalInvolutionOddCore A :=
-      CFSG.ComponentClassification.OddCore.maximal A _
-        ((inferInstance : (classicalInvolutionOddCore B).Normal).map _ e.symm.surjective)
-        (by rw [Subgroup.card_map_of_injective e.symm.injective];
-            exact odd_card_classicalInvolutionOddCore B)
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
 
 end OddCore
 
@@ -121,15 +101,6 @@ private theorem preimg_le_sup {N : Subgroup (G ⧸ classicalInvolutionOddCore G)
 private theorem preimg_eq {N : Subgroup (G ⧸ classicalInvolutionOddCore G)} (h : N.index = 2)
     (hN : ⁅N, N⁆ = N) : preimg N = commutator G ⊔ classicalInvolutionOddCore G :=
   le_antisymm (preimg_le_sup hN) (sup_le (commutator_le_preimg h) (oddCore_le_preimg N))
-
-private theorem commutator_subgroup_self_of_simple {M : Type} [Group M] (N : Subgroup M)
-    [IsSimpleGroup ↥N] (hnab : ∃ a b : ↥N, a * b ≠ b * a) : ⁅N, N⁆ = N := by
-  have hp : commutator ↥N = ⊤ :=
-    Group.isPerfect_def.mp (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).1.1
-  have h1 : (commutator ↥N).map N.subtype = ⁅N, N⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  rw [← h1, hp, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 private theorem exists_lift_preimg {N : Subgroup (G ⧸ classicalInvolutionOddCore G)} (n : ↥N) :
     ∃ g ∈ preimg N, (g : G ⧸ classicalInvolutionOddCore G) = n := by
@@ -226,7 +197,7 @@ private theorem conj_preimg
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, huy, ← QuotientGroup.mk_mul, hy2]
     rfl
   obtain ⟨k, hk⟩ := exists_pow_conj_eq_of_odd_orderOf hu2 hy2
-    (odd_orderOf_of_mem_classicalInvolutionOddCore hc)
+    (odd_orderOf_of_mem_oddCore_fin hc)
   refine ⟨((h₀ * x * h₀⁻¹) * y) ^ k * h₀, ?_, ?_⟩
   · exact Subgroup.mul_mem _ (oddCore_le_preimg N (Subgroup.pow_mem _ hc k)) hh₀
   · calc ((h₀ * x * h₀⁻¹) * y) ^ k * h₀ * x * (((h₀ * x * h₀⁻¹) * y) ^ k * h₀)⁻¹
@@ -249,7 +220,7 @@ private theorem sqrt_preimg
     have h1 := congrArg Subtype.val hn4
     simpa using h1
   obtain ⟨s, hs_def⟩ : ∃ s, s = orderOf (k₀ ^ 4) := ⟨_, rfl⟩
-  have hs : Odd s := hs_def ▸ odd_orderOf_of_mem_classicalInvolutionOddCore h4
+  have hs : Odd s := hs_def ▸ odd_orderOf_of_mem_oddCore_fin h4
   have hk₁ : k₀ ^ s ∈ preimg N := Subgroup.pow_mem _ hk₀ s
   have hk₁4 : (k₀ ^ s) ^ 4 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hs_def]
@@ -268,7 +239,7 @@ private theorem sqrt_preimg
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, hπu, ← QuotientGroup.mk_mul, hx2]
     rfl
   obtain ⟨k, hk⟩ := exists_pow_conj_eq_of_odd_orderOf hx2 hu2
-    (odd_orderOf_of_mem_classicalInvolutionOddCore hc)
+    (odd_orderOf_of_mem_oddCore_fin hc)
   have hgO : (x * (k₀ ^ s * k₀ ^ s)) ^ k ∈ classicalInvolutionOddCore G :=
     Subgroup.pow_mem _ hc k
   refine ⟨((x * (k₀ ^ s * k₀ ^ s)) ^ k)⁻¹ * k₀ ^ s * (x * (k₀ ^ s * k₀ ^ s)) ^ k, ?_, ?_, ?_⟩
@@ -311,14 +282,14 @@ theorem u3LayerFacts_of_equiv {T : Type} [Group T] [Finite T] {H : Subgroup T} {
       rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, hrange]
     have hodd : (classicalInvolutionOddCore G).map f =
         (classicalInvolutionOddCore ↥H).map H.subtype := by
-      rw [← map_classicalInvolutionOddCore_equiv e, Subgroup.map_map]
+      rw [← TwinPerpV3.classicalInvolutionOddCore_map_equiv e, Subgroup.map_map]
     rw [hΛ, Subgroup.map_sup, hcomm, hodd]
     rfl
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [hL]
     exact (CFSG.IsQuasisimple.congr (QuotientGroup.congr (classicalInvolutionOddCore ↥Λ)
       (classicalInvolutionOddCore ↥(Λ.map f)) (Subgroup.equivMapOfInjective Λ f hf)
-      (map_classicalInvolutionOddCore_equiv _))).mp hq
+      (TwinPerpV3.classicalInvolutionOddCore_map_equiv _))).mp hq
   · intro x hx
     rw [hL]
     obtain ⟨g, rfl⟩ : x ∈ f.range := by rw [hrange]; exact hx
@@ -347,7 +318,7 @@ theorem u3LayerFacts_of_equiv {T : Type} [Group T] [Finite T] {H : Subgroup T} {
     rw [hL]
     exact ⟨(QuotientGroup.congr (classicalInvolutionOddCore ↥Λ)
       (classicalInvolutionOddCore ↥(Λ.map f)) (Subgroup.equivMapOfInjective Λ f hf)
-      (map_classicalInvolutionOddCore_equiv _)).symm.trans eN⟩
+      (TwinPerpV3.classicalInvolutionOddCore_map_equiv _)).symm.trans eN⟩
 
 theorem frameC201U3Section_of_model
     (hconj : ∀ (N : Type) [Group N], CFSG.Blueprint.LieModel N .PSU 3 3 1 →
@@ -366,7 +337,7 @@ theorem frameC201U3Section_of_model
     rw [← hidx, Subgroup.index_mul_card]
     exact Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
   exact u3LayerFacts_of_equiv Subgroup.topEquiv (preimg N)
-    (preimg_eq hidx (commutator_subgroup_self_of_simple N hNab))
+    (preimg_eq hidx (mcltf_commutator_eq_self N hNab))
     (isQuasisimple_preimg_quot N hNs hNab) (mul_self_mem_preimg hidx)
     (conj_preimg (hconj ↥N hmodel)) (sqrt_preimg (hsq ↥N hmodel))
     ⟨↥N, inferInstance, hmodel, ⟨preimgQuotEquiv N⟩, hcard⟩

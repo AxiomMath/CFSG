@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AC32h
 public import CFSG.Quasithin.H13.L32AC32g
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -36,7 +38,7 @@ theorem n_le_two_of_swap (hA37 : A37ForSQTK) (h29 : Thm14_7_29) (h1222 : Stmt12_
   have hhK : (h' : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ modO2Image H K := h'.2
   have hhS : (h' : ↥H ⧸ CFSG.pCore 2 ↥H) ∈
       Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have hsQ : (⟨s, hs.2⟩ : ↥(modO2Image H K)) ∈ (szS1 T H K).subgroupOf (modO2Image H K) := hs
     exact (Subgroup.mem_normalizer_iff.mp hh'N _).mp hsQ
   have hho : orderOf (h' : ↥H ⧸ CFSG.pCore 2 ↥H) = 2 ^ n - 1 := by
@@ -51,7 +53,7 @@ theorem n_le_two_of_swap (hA37 : A37ForSQTK) (h29 : Thm14_7_29) (h1222 : Stmt12_
     have e : (⟨(hh : G) ^ 6, pow_mem hhX 6⟩ : ↥(L32NSet14.nX T V)) = ⟨(hh : G), hhX⟩ ^ 6 := rfl
     refine (hψ ⟨(hh : G) ^ 6, pow_mem hhX 6⟩).mp ?_
     rw [e, map_pow]
-    exact L32NSet14.sl2_pow_six _
+    exact sl2_pow_six _
   obtain ⟨m, hm⟩ := comm_pow_two S14 htL (S14.T_le_X htT) (pow_mem hhL 6) hw
   have htH : t ∈ H := C.hTH htT
   set tb := QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨t, htH⟩ with htb
@@ -180,7 +182,7 @@ theorem false_of_not_swap (hA37 : A37ForSQTK) (h29 : Thm14_7_29) (h1222 : Stmt12
     rw [← map_pow]
     have h1 : (q : G) ^ 3 ∈ pCoreOf 2 H := by
       have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (q ^ 3) = 1 := by rw [map_pow, hqk, hk3]
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
         Subgroup.mem_subgroupOf] at h2
       simpa using h2
     have h2 : (⟨q, hqX⟩ : ↥(L32NSet14.nX T V)) ^ 3 = ⟨(q : G) ^ 3, pow_mem hqX 3⟩ := rfl
@@ -228,7 +230,7 @@ theorem n_eq_two (hA37 : A37ForSQTK) (h29 : Thm14_7_29) (h1222 : Stmt12_2_2)
     (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) : n = 2 := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf C.S.hyp hMod h1222 h1332 h1334
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _

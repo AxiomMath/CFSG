@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcPlumbBasic
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcLang
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -26,9 +28,9 @@ theorem l3u3Plumb_exists_component {S : Type} [Group S] [Finite S] {β : MulAut 
       ∀ z ∈ Subgroup.center ↥I, z ^ 3 = 1 → z = 1 := by
   have hle : I ≤ GLALayer (fixSubgroup β) := hβ I hI.1 (glaPComponent_perfect hI)
   obtain ⟨hcomp, -⟩ := glaPComponent_isComponent_of_le_layer hI hle
-  have hq : CFSG.IsQuasisimple ↥I := Up34Chev2.isQuasisimple_of_open_c2 hcomp.2.2
+  have hq : CFSG.IsQuasisimple ↥I := Quasithin.E2.isQuasisimple_of_open hcomp.2.2
   have hbq : CFSG.Open.IsQuasisimple (PQuot 3 I) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hI
+    HardMathSupport.Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hI
   have hZ : Subgroup.center (PQuot 3 I) = ⊥ := l3u3Plumb_center_eq_bot hT hbq
   set N : Subgroup ↥I := GLAPPrimeCore 3 ↥I with hN
   have hNn : N.Normal := GLAPPrimeCore.normal 3 ↥I

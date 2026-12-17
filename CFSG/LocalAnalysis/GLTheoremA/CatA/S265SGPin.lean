@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.InnRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.KRank
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Arith2
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem rk2_inn_bound_on_pin {S : GLALabel → Prop} (hInn : Rk2InnRankOn S) {p 
   obtain ⟨R, _, I, F, hs, -, θ, ⟨hN, hind⟩, htab⟩ := rk2_rawDatum_exists hraw
   refine ⟨lab, hLab, hlab, fun hS => ?_⟩
   choose! φ hφI hφ using hind
-  have hBc : ∀ x y : ↥B, (x : G) * y = y * x := fun x y => isElemAbelian_commute hB x.2 y.2
+  have hBc : ∀ x y : ↥B, (x : G) * y = y * x := fun x y => RankThreeUC.S15.tiPair_comm hB x.2 y.2
   have hmem : ∀ (b : G), b ∈ B → ∀ l : ↥K, b⁻¹ * (l : G) * b ∈ K := by
     intro b hb l
     have := (Subgroup.mem_normalizer_iff.1 (inv_mem (hN hb)) l).1 l.2
@@ -71,7 +72,7 @@ theorem rk2_inn_bound_on_pin {S : GLALabel → Prop} (hInn : Rk2InnRankOn S) {p 
     rw [MulAut.mul_apply, e1, e2, hl']
   let ψ : ↥B →* MulAut R := MonoidHom.mk' f hf_mul
   have hψ : ∀ x : ↥B, ψ x = φ x.1 := fun x => rfl
-  have hK2 : ⁅K, K⁆ = K := rk2_commutator_eq_self hKperf
+  have hK2 : ⁅K, K⁆ = K := commutator_self_eq_of_perfect hKperf
   have hclaim : ∀ z ∈ ψ.ker, ∀ l : ↥K,
       (l : G)⁻¹ * (z : G)⁻¹ * l * z ∈ K ⊓ Subgroup.centralizer (K : Set G) := by
     intro z hz l
@@ -97,7 +98,7 @@ theorem rk2_inn_bound_on_pin {S : GLALabel → Prop} (hInn : Rk2InnRankOn S) {p 
       have hzi : z ^ (-i) ∈ ψ.ker := Subgroup.zpow_mem _ hz _
       have := hclaim (z ^ (-i)) hzi ⟨l⁻¹, inv_mem hl⟩
       simpa [commutatorElement_def, mul_assoc] using this
-    exact centMod_iff.1 (centMod_of_mem_centralizer hcent)
+    exact centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hcent)
   have hcard := Subgroup.card_ker_mul_card_range ψ
   have hker_le : Nat.card ψ.ker ≤ Nat.card ↥(B ⊓ centModSubgroup p K) := by
     refine Nat.card_le_card_of_injective (fun z => ⟨(z.1 : G), z.1.2, hker z.1 z.2⟩) ?_

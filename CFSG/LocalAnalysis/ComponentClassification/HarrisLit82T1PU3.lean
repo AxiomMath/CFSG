@@ -10,14 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1
 open CFSG Subgroup
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 
-theorem onCenterQuotient_conj {G : Type*} [Group G] (g : G) :
-    PerfectAutomorphisms.onCenterQuotient (MulAut.conj g) =
-      MulAut.conj (QuotientGroup.mk' (center G) g) := by
-  ext x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (center G) x
-  rw [PerfectAutomorphisms.onCenterQuotient_apply_mk, MulAut.conj_apply, MulAut.conj_apply,
-    map_mul, map_mul, map_inv]
-
 theorem harris82Lemma411U3_holds : Harris82Lemma411U3 := by
   intro X _ _ p f hp hp2 _ hX α β
   obtain ⟨hq, -, hL⟩ := hX
@@ -37,7 +29,7 @@ theorem harris82Lemma411U3_holds : Harris82Lemma411U3 := by
     simp only [map_mul, map_inv]
     rw [← hy]
     change MulAut.conj y = MulAut.congr e' (PerfectAutomorphisms.onCenterQuotient (MulAut.conj x))
-    rw [onCenterQuotient_conj, OuterAutomorphisms.congr_conj, hx, MulEquiv.apply_symm_apply]
+    rw [GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj, hx, MulEquiv.apply_symm_apply]
   all_goals omega
 
 end CFSG.ComponentClassification.HarrisLit.T1

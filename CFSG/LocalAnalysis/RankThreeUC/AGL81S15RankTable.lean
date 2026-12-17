@@ -69,3 +69,72 @@ structure LieOddRankTable : Prop where
   small : LieOddRankSmall
 
 end CFSG.LocalAnalysis.RankThreeUC.S15
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.RankThreeUC.S15
+
+public lemma _root_.CFSG.LocalAnalysis.RankThreeUC.S15.rank_eq_two_of_in1512_aux_rkLin_true (m Q r z : ℕ) :
+    rkLin m true Q r z = (if eP Q r = 1 then
+      m - 1 - (if ¬ r ∣ z ∧ r ∣ m ∧ 4 ≤ m ∧
+        padicValNat r (Q - 1) ≤ padicValNat r m then 1 else 0)
+      else m / eP Q r) := by
+  simp [rkLin]
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.RankThreeUC.S15
+
+public lemma _root_.CFSG.LocalAnalysis.RankThreeUC.S15.rank_eq_two_of_in1512_aux_rkLin_false (m Q r z : ℕ) :
+    rkLin m false Q r z = (if eM Q r = 1 then
+      m - 1 - (if ¬ r ∣ z ∧ r ∣ m ∧ 4 ≤ m ∧
+        padicValNat r (Q + 1) ≤ padicValNat r m then 1 else 0)
+      else m / eM Q r) := by
+  simp [rkLin]
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+
+public theorem eS_two_pow_three (n : ℕ) : eS (2 ^ n) 3 = 1 := by
+  have hc : ((2 ^ n : ℕ) : ZMod 3) = (2 : ZMod 3) ^ n := by norm_num
+  unfold eS
+  rw [orderOf_eq_one_iff, hc, ← pow_mul, mul_comm, pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide,
+    one_pow]
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+
+public theorem eM_two_pow_three (n : ℕ) : eM (2 ^ n) 3 = if Even n then 2 else 1 := by
+  have hc : ((2 ^ n : ℕ) : ZMod 3) = (2 : ZMod 3) ^ n := by norm_num
+  have hev : ∀ k : ℕ, (2 : ZMod 3) ^ (2 * k) = 1 := fun k => by
+    rw [pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide, one_pow]
+  unfold eM
+  rw [hc]
+  rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
+  · rw [ite_eq_left (even_two_mul k), hev k]
+    exact orderOf_eq_prime (by decide) (by decide)
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr (odd_two_mul_add_one k)), pow_succ, hev k,
+      one_mul]
+    exact orderOf_eq_one_iff.mpr (by decide)
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+
+public theorem eP_two_pow_three (n : ℕ) : eP (2 ^ n) 3 = if Even n then 1 else 2 := by
+  have hc : ((2 ^ n : ℕ) : ZMod 3) = (2 : ZMod 3) ^ n := by norm_num
+  have hev : ∀ k : ℕ, (2 : ZMod 3) ^ (2 * k) = 1 := fun k => by
+    rw [pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide, one_pow]
+  unfold eP
+  rw [hc]
+  rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
+  · rw [ite_eq_left (even_two_mul k), hev k, orderOf_one]
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr (odd_two_mul_add_one k)), pow_succ, hev k,
+      one_mul]
+    exact orderOf_eq_prime (by decide) (by decide)
+
+end CFSG.LocalAnalysis.RankThreeUC.S15

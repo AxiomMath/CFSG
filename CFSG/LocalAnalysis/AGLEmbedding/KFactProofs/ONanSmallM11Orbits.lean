@@ -14,7 +14,7 @@ section Local
 
 theorem orbitTrans_m11T0 {T : Sylow 3 ↥NativeSporadic.M11}
     (hT : (T : Subgroup ↥NativeSporadic.M11) = m11T0) : OrbitTrans 3 ↥NativeSporadic.M11 T := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, htrans, -⟩ := m11_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, htrans, -⟩ := Certificates.certificate9623
   intro x hx hx1 y hy hy1
   rw [hT] at hx hy ⊢
   obtain ⟨n, hn, hnst, hnxy⟩ := htrans (x : Equiv.Perm (Fin 11))

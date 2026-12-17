@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Leaves
 public import CFSG.LocalAnalysis.GLTheoremB.A7Centralizer
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 public import CFSG.LocalAnalysis.LargeEvenClassification.ProperSections
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barAut barAut_mk map_gLAPPrimeCore barOf)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (mem_gLAPPrimeCoreOf_iff barXEquiv barXHom
-  barXHom_surjective barXHom_ker isSubnormal_le' inf_gLAPPrimeCoreOf_eq gLAPPrimeCoreOf_le)
+  barXHom_surjective barXHom_ker inf_gLAPPrimeCoreOf_eq)
 open scoped MatrixGroups
 
 @[expose] def fixSub {K : Type} [Group K] (σ : MulAut K) : Subgroup K where
@@ -98,12 +99,6 @@ theorem exists_fixed_mem_coset {G : Type} [Group G] [Finite G] (d : G) (hd : d ^
   calc d * (x * q) * d⁻¹ = x * (x⁻¹ * (d * (x * q) * d⁻¹)) := by group
     _ = x * q := by rw [h1]
 
-
-theorem barX_mono_of_le {G : Type} [Group G] (p : ℕ) {M X Y : Subgroup G} (h : X ≤ Y) :
-    barX p M X ≤ barX p M Y := by
-  intro y hy
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-  exact Subgroup.mem_map.2 ⟨x, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)), rfl⟩
 
 theorem mem_barX_iff {G : Type} [Group G] (p : ℕ) {M X : Subgroup G}
     (y : ↥M ⧸ GLAPPrimeCore p ↥M) :
@@ -226,7 +221,7 @@ theorem exists_mk_pCore_of_fixed {G : Type} [Group G] [Finite G] {L : Subgroup G
     rw [e] at h3
     exact h3
   obtain ⟨q, hqQ, hq⟩ := exists_fixed_mem_coset d hd3 Q hcop hQn (x : G) hx
-  have hqL : q ∈ L := gLAPPrimeCoreOf_le 3 L hqQ
+  have hqL : q ∈ L := ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 L hqQ
   have hxq : (x : G) * q ∈ L := L.mul_mem x.2 hqL
   let y0 : ↥L := ⟨(x : G) * q, hxq⟩
   have hcen : (x : G) * q ∈ Subgroup.centralizer ({d} : Set G) := by
@@ -255,7 +250,7 @@ theorem exists_mk_pCore_of_fixed {G : Type} [Group G] [Finite G] {L : Subgroup G
 
 theorem eq_bot_of_normal_two {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 7))
     (N : Subgroup X) [N.Normal] (hN : IsPGroup 2 ↥N) : N = ⊥ := by
-  have := S7.isSimple_Alt7
+  have := alt7_simple
   have hN' : (N.map e.toMonoidHom).Normal := inferInstance
   have hN2 : IsPGroup 2 ↥(N.map e.toMonoidHom) :=
     hN.of_equiv (Subgroup.equivMapOfInjective N e.toMonoidHom e.injective)
@@ -266,7 +261,7 @@ theorem eq_bot_of_normal_two {X : Type} [Group X] (e : X ≃* alternatingGroup (
     rw [hbot, Subgroup.mem_bot] at hmem
     exact e.injective (by rw [hmem, map_one])
   · exfalso
-    apply S7.not_isPGroup_two_Alt7
+    apply alt7_not_pgroup
     have htop2 : IsPGroup 2 ↥(⊤ : Subgroup (alternatingGroup (Fin 7))) := htop ▸ hN2
     exact htop2.of_equiv Subgroup.topEquiv
 
@@ -476,3 +471,41 @@ theorem lemma137_i_of_bstar (hB : BStar137Statement) : Lemma137_iStatement := by
   exact h.choiceB (GLBConj y B) ⟨y, hyM, rfl⟩ hpg hnorm
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma136
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
+
+public theorem l136_gamma (hP95 : Prop95) (h111 : Prop111Statement)
+    (h121 : Prop121_of_cexStatement) (hcomp : Sec13_compStatement)
+    {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A D T L : Subgroup G}
+    (h : Cex134 G m p B M E A D T L) : Prop95Gamma p M D L := by
+  have hS : GLStanding G m p := h.standing
+  have : Fact p.Prime := ⟨hS.prime⟩
+  have hp2 : p ≠ 2 := hS.ne_two
+  have hD : IsEkIn p 2 A D := h.hD
+  have hDA : D ≤ A := hD.1
+  have hAM : A ≤ M := h.pair.1.2.1.1.1.1
+  have hDM : D ≤ M := hDA.trans hAM
+  have hyp : Prop95Hyp p M D :=
+    { twoLocal := h.pre.1.1
+      le := hDM
+      plane := ⟨hD.2.1, hD.2.2⟩
+      clause_a := fun d hd hd1 =>
+        (pCoreOf_two_le_glaPPrimeCoreOf hS.prime hp2 _).trans (h111 h.toSec11 (hDA hd) hd1)
+      clause_b := fun d hd hd1 => by
+        by_contra hc
+        exact h121 (⟨h.toSec11, ⟨hDA hd, hd1⟩, hc⟩ : Cex121 G m p B M E A d)
+      clause_c := h.hT1.trans (h.hT2.trans (gammaStar_le_gammaD p D)) }
+  have hP := hP95 G m p hS M D hyp
+  obtain ⟨hLc, hnc⟩ := hcomp h.toSec13 h.hL
+  rcases (hP.2.2 L hLc).2 with hc | ⟨-, ha | hb | hg⟩
+  · exact absurd ((barX_mono_of_le p (gammaStar_le_gammaD p D)).trans hc) hnc
+  · exact absurd ha (fun ha => h.notAB (Or.inl ha))
+  · exact absurd hb (fun hb => h.notAB (Or.inr hb))
+  · exact hg
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma136

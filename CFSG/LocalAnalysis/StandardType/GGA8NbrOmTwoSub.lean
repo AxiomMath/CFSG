@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 public import CFSG.LieType.SeitzGeneration.OrthEvenSingular
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -20,88 +23,8 @@ open CFSG.RankThree.Classical2 (orthDerived)
 
 namespace A8Coord
 
-private theorem om9_singular_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) {u : V}
-    {ν : K} (hTu : T u = ν • u) (hν : ν ^ 2 ≠ 1) : Q u = 0 := by
-  have h := hT u
-  rw [hTu, QuadraticMap.map_smul, smul_eq_mul, ← sq] at h
-  have : (ν ^ 2 - 1) * Q u = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hν)
-
-private theorem om9_polar_isometry {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) (x y : V) :
-    QuadraticMap.polar Q (T x) (T y) = QuadraticMap.polar Q x y := by
-  simp only [QuadraticMap.polar, ← map_add, hT]
-
-private theorem om9_polar_eq_zero_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) {x y : V}
-    {l n : K} (hx : T x = l • x) (hy : T y = n • y) (hln : l * n ≠ 1) :
-    QuadraticMap.polar Q x y = 0 := by
-  have h := om9_polar_isometry hT x y
-  rw [hx, hy, QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right, smul_eq_mul,
-    smul_eq_mul, ← mul_assoc] at h
-  have : (l * n - 1) * QuadraticMap.polar Q x y = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hln)
-
-private theorem om9_eigen_of_mem_primaryComponent {K : Type} [Field K] {V : Type}
-    [AddCommGroup V] [Module K V] {x : V ≃ₗ[K] V} {l : K} {v : V}
-    (hv : v ∈ primaryComponent x.toLinearMap (X - C l)) : x v = l • v := by
-  rw [mem_primaryComponent] at hv
-  simpa [sub_eq_zero] using hv
-
-private theorem om9_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {T : V ≃ₗ[K] V} {u : V} {ν : K} (h : T u = ν • u) (n : ℕ) :
-    (T ^ n) u = ν ^ n • u := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
-
 section Eigen
 
-
-private theorem om9_exists_eigen {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module
-    K V] [FiniteDimensional K V] (hK : Nat.card K = 8) {g : V ≃ₗ[K] V} (hg : g ^ 7 = 1)
-    {Y : Submodule K V} (hY : Y ≠ ⊥) (hYg : ∀ y ∈ Y, g y ∈ Y) :
-    ∃ y ∈ Y, y ≠ 0 ∧ ∃ c : K, g y = c • y := by
-  classical
-  set f : Module.End K Y := g.toLinearMap.restrict hYg with hf
-  have hpow : ∀ n : ℕ, ∀ y : Y, ((f ^ n) y : V) = (g ^ n) y := by
-    intro n
-    induction n with
-    | zero => intro y; rfl
-    | succ n ih =>
-      intro y
-      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
-      rfl
-  have hf8 : aeval f (X ^ 8 - X : K[X]) = 0 := by
-    rw [map_sub, map_pow, aeval_X]
-    refine LinearMap.ext fun y => Subtype.ext ?_
-    rw [LinearMap.sub_apply, Submodule.coe_sub, hpow 8, LinearMap.zero_apply,
-      Submodule.coe_zero, pow_succ, hg, one_mul]
-    exact sub_self _
-  have hspl : (X ^ 8 - X : K[X]).Splits := by
-    have := Polynomial.splits_X_pow_nat_card_sub_X (K := K)
-    rwa [hK] at this
-  have hne : (X ^ 8 - X : K[X]) ≠ 0 := by
-    intro h
-    have := congrArg (Polynomial.natDegree) h
-    rw [natDegree_sub_eq_left_of_natDegree_lt (by simp), natDegree_X_pow] at this
-    simp at this
-  have hdvd : minpoly K f ∣ X ^ 8 - X := minpoly.dvd K f hf8
-  have hms : (minpoly K f).Splits := hspl.of_dvd hne hdvd
-  have : Nontrivial Y := Submodule.nontrivial_iff_ne_bot.mpr hY
-  have hdeg : (minpoly K f).degree ≠ 0 := by
-    have := minpoly.natDegree_pos (Algebra.IsIntegral.isIntegral (R := K) f)
-    intro h
-    rw [Polynomial.natDegree_eq_of_degree_eq_some h] at this
-    exact lt_irrefl 0 this
-  obtain ⟨c, hc⟩ := hms.exists_eval_eq_zero hdeg
-  have hev : f.HasEigenvalue c := Module.End.hasEigenvalue_of_isRoot hc
-  obtain ⟨y, hy⟩ := hev.exists_hasEigenvector
-  refine ⟨y, y.2, fun h0 => hy.2 (Subtype.ext h0), c, ?_⟩
-  have := congrArg Subtype.val hy.apply_eq_smul
-  simpa [hf] using this
 
 private theorem om9_exists_common_eigen {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] (hK : Nat.card K = 8) (S : Finset (V ≃ₗ[K] V)) :
@@ -148,15 +71,6 @@ section Root
 open CFSG.ClassicalGroups.Orthogonal
 
 
-private theorem om9_isPGroup_rootGroup {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} (e : V) : IsPGroup 2 (rootGroup Q e) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨w, hw, rfl⟩ := mem_rootGroup.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  have hww : w + w = 0 := by rw [← two_smul K w, CharTwo.two_eq_zero, zero_smul]
-  rw [pow_one, Subgroup.coe_pow, sq, eichler_mul hw hw, hww, eichler_zero_right]
-  rfl
-
 private theorem om9_exists_twoSubgroup_of_eichler {K : Type} [Field K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {A J : Subgroup (V ≃ₗ[K] V)} {e w : V}
     (hJA : ∀ g ∈ A, ∀ x ∈ J, g * x * g⁻¹ ∈ J)
@@ -164,7 +78,7 @@ private theorem om9_exists_twoSubgroup_of_eichler {K : Type} [Field K] [CharP K 
     (hw : QuadraticMap.polar Q e w = 0) (hEJ : eichler Q e w ∈ J) (hE1 : eichler Q e w ≠ 1) :
     ∃ T : Subgroup (V ≃ₗ[K] V), T ≠ ⊥ ∧ IsPGroup 2 T ∧ T ≤ J ∧
       A ≤ Subgroup.normalizer (T : Set (V ≃ₗ[K] V)) := by
-  refine ⟨J ⊓ rootGroup Q e, ?_, (om9_isPGroup_rootGroup e).to_le inf_le_right, inf_le_left, ?_⟩
+  refine ⟨J ⊓ rootGroup Q e, ?_, (GGQ2Frame.ExcPlacement.rootGroup_isPGroup_two e).to_le inf_le_right, inf_le_left, ?_⟩
   · intro hbot
     have : eichler Q e w ∈ J ⊓ rootGroup Q e := ⟨hEJ, eichler_mem_rootGroup hw⟩
     rw [hbot] at this
@@ -203,23 +117,6 @@ private theorem om9_exists_mem_ne_zero_polar_eq_zero {K : Type} [Field K] {V : T
   rw [Module.finrank_self] at this
   omega
 
-private theorem om9_exists_mem_ne_zero_polar_eq_zero₂ {K : Type} [Field K] {V : Type} [AddCommGroup
-    V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {Y : Submodule K V} (hY : 3 ≤
-    finrank K Y) (x x' : V) :
-    ∃ y ∈ Y, y ≠ 0 ∧ QuadraticMap.polar Q x y = 0 ∧ QuadraticMap.polar Q x' y = 0 := by
-  by_contra H
-  push Not at H
-  let f : Y →ₗ[K] K × K := LinearMap.prod ((QuadraticMap.polarBilin Q x).domRestrict Y)
-    ((QuadraticMap.polarBilin Q x').domRestrict Y)
-  have hinj : Function.Injective f := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro y hy
-    by_contra hy0
-    exact H y y.2 (fun h => hy0 (Subtype.ext h)) (congrArg Prod.fst hy) (congrArg Prod.snd hy)
-  have := LinearMap.finrank_le_finrank_of_injective hinj
-  rw [Module.finrank_prod, Module.finrank_self] at this
-  omega
-
 private theorem om9_finrank_le_of_perp {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} {P R : Submodule K V}
     (hperf : ∀ u ∈ P, (∀ v ∈ R, QuadraticMap.polar Q u v = 0) → u = 0) :
@@ -254,15 +151,6 @@ end Linear
 section Class
 
 
-
-private theorem om9_exists_zeta {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8) : ∃ ζ : Kˣ,
-    orderOf ζ = 7 := by
-  classical
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have := Fintype.ofFinite K
-  have hc : Nat.card Kˣ = 7 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  exact exists_prime_orderOf_dvd_card' 7 (by rw [hc])
 
 private theorem om9_mem_pc_iff {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {a : V
     ≃ₗ[K] V} {l : K} {v : V} :
@@ -310,7 +198,7 @@ private theorem om9_class_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
     (primaryComponent_ne_bot hx.squarefree_minpoly hh)
     (fun g hg y hy => om9_mem_pc_of_comm (haA g ((hSm g).mp hg)) hy)
   have he : a e = μ • e := om9_mem_pc_iff.mp heY
-  have hQe : Q e = 0 := om9_singular_of_eigen hT he hμ2
+  have hQe : Q e = 0 := om6_singular_of_eigen hT he hμ2
   have hrec := hx.reciprocalPolynomial_mem hh
   rw [omf_reciprocalPolynomial_X_sub_C hμ0] at hrec
   have : Fact (Irreducible (X - C μ)) := ⟨irreducible_X_sub_C μ⟩
@@ -327,7 +215,7 @@ private theorem om9_class_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
       rwa [omf_reciprocalPolynomial_X_sub_C hμ0]
   obtain ⟨w, hwY, hw0, hew⟩ := om9_exists_mem_ne_zero_polar_eq_zero (Q := Q) hdim e
   have hw : a w = μ⁻¹ • w := om9_mem_pc_iff.mp hwY
-  have hQw : Q w = 0 := om9_singular_of_eigen hT hw hμi2
+  have hQw : Q w = 0 := om6_singular_of_eigen hT hw hμi2
   refine ⟨e, w, fun g hg => heA g ((hSm g).mpr hg), hew, ?_, ?_⟩
   ·
     set E := eichler Q e w with hE
@@ -346,13 +234,13 @@ private theorem om9_class_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
       rw [fixes_othersSpace_iff]
       intro l hl hlh hlh' v hv
       obtain ⟨m, -, rfl⟩ := omf_exists_eq_X_sub_C hx (by norm_num) hζ hl
-      have hv' := om9_eigen_of_mem_primaryComponent hv
+      have hv' := om6_eigen_of_mem_primaryComponent hv
       rw [omf_reciprocalPolynomial_X_sub_C hμ0] at hlh'
       have hl1 : (ζ : K) ^ m ≠ μ := fun h => hlh (by rw [h])
       have hl2 : (ζ : K) ^ m ≠ μ⁻¹ := fun h => hlh' (by rw [h])
       refine eichler_apply_of_polar_eq_zero ?_ ?_
-      · exact om9_polar_eq_zero_of_eigen hT hv' he fun h => hl2 (eq_inv_of_mul_eq_one_left h)
-      · exact om9_polar_eq_zero_of_eigen hT hv' hw fun h =>
+      · exact om6_polar_eq_zero_of_eigen hT hv' he fun h => hl2 (eq_inv_of_mul_eq_one_left h)
+      · exact om6_polar_eq_zero_of_eigen hT hv' hw fun h =>
           hl1 (by rw [← mul_inv_eq_one₀ hμ0]; exact h)
     refine mem_specialBlock.mpr ⟨hS', ?_⟩
     set d := blockDet Q a (X - C μ) ⟨E, hS'⟩ with hd
@@ -455,10 +343,6 @@ section NotSplit
 
 
 
-private theorem om9_seven_eq_one {K : Type} [Field K] [CharP K 2] : (7 : K) = 1 := by
-  have := CharTwo.two_eq_zero (R := K)
-  linear_combination 3 * this
-
 private theorem om9_eq_zero_of_mem_fixed_perp {K : Type} [Field K] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {a : V ≃ₗ[K] V} (hx :
     OddOrderIsometry Q 7 a) {v : V} (hv : v ∈ fixedSpace a)
@@ -471,7 +355,7 @@ private theorem om9_eigen_pow_seven {K : Type} [Field K] {V : Type} [AddCommGrou
     [FiniteDimensional K V] {Q : QuadraticForm K V} {a : V ≃ₗ[K] V} (hx : OddOrderIsometry Q 7 a) {z
     : V} {c : K} (hz : a z = c • z)
     (hz0 : z ≠ 0) : c ^ 7 = 1 := by
-  have h : (a ^ 7) z = c ^ 7 • z := om9_pow_apply_of_eigen hz 7
+  have h : (a ^ 7) z = c ^ 7 • z := omf_pow_apply_of_eigen hz 7
   rw [hx.pow_eq_one] at h
   change z = _ at h
   have : (c ^ 7 - 1) • z = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
@@ -486,7 +370,7 @@ private theorem om9_singular_of_eigen_ne_one {K : Type} [Field K] {V : Type} [Ad
   have hc2 : c ^ 2 ≠ 1 := fun h2 => hc1 (by
     have : c ^ Nat.gcd 2 7 = 1 := pow_gcd_eq_one.mpr ⟨h2, hc7⟩
     simpa using this)
-  exact om9_singular_of_eigen hT hz hc2
+  exact om6_singular_of_eigen hT hz hc2
 
 private theorem om9_not_splitFour {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {a : V ≃ₗ[K] V}
@@ -696,7 +580,7 @@ private theorem om9_fixed_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
         ((L.subgroupOf F).equivMapOfInjective ρ hρinj)) hLq
   have hTs : CFSG.Assembly.IsSubnormal T OW := by
     have h1 : CFSG.Assembly.IsSubnormal L F :=
-      ggSubnormal_mono hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
+      ggIsSubnormal_of_le_of_le hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
     have h2 := ggSubnormal_comap F.subtype h1
     rw [show F.comap F.subtype = ⊤ from Subgroup.subgroupOf_self F] at h2
     have h3 := ggSubnormal_map ρ h2
@@ -756,12 +640,12 @@ private theorem om9_fixed_eichler {K : Type} [Field K] [Finite K] [CharP K 2] {V
       rw [fixes_othersSpace_iff]
       intro l hl hlh _ v hv
       obtain ⟨m, -, rfl⟩ := omf_exists_eq_X_sub_C hx (by norm_num) hζ hl
-      have hv' := om9_eigen_of_mem_primaryComponent hv
+      have hv' := om6_eigen_of_mem_primaryComponent hv
       have hl1 : (ζ : K) ^ m ≠ 1 := fun h => hlh (by rw [h, C_1])
       refine eichler_apply_of_polar_eq_zero ?_ ?_
-      · exact om9_polar_eq_zero_of_eigen hT hv' (show a e = (1 : K) • e by rw [one_smul, hae])
+      · exact om6_polar_eq_zero_of_eigen hT hv' (show a e = (1 : K) • e by rw [one_smul, hae])
           (by rw [mul_one]; exact hl1)
-      · exact om9_polar_eq_zero_of_eigen hT hv' (show a w = (1 : K) • w by rw [one_smul, haw])
+      · exact om6_polar_eq_zero_of_eigen hT hv' (show a w = (1 : K) • w by rw [one_smul, haw])
           (by rw [mul_one]; exact hl1)
     have hρE : ρ ⟨E, hEF⟩ = eichler R ⟨e, heW⟩ ⟨w, hwW⟩ := by
       have hRe : R ⟨e, heW⟩ = 0 := hQe
@@ -843,7 +727,7 @@ private theorem om9_twoSubgroup_frame {K : Type} [Field K] [Finite K] [CharP K 2
         exact Module.finrank_pos
       have h1 := hx.specialBlock_eq_bot_of_finrank_eq_one hh (by omega)
       rw [← hJeq] at h1
-      obtain ⟨u, u', huu⟩ := exists_mul_ne_of_isQuasisimple hLq
+      obtain ⟨u, u', huu⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLq
       have hu : u = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 ▸ u.2))
       have hu' : u' = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 ▸ u'.2))
       exact huu (by rw [hu, hu'])

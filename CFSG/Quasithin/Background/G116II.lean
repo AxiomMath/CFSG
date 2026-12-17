@@ -131,9 +131,6 @@ theorem g116_II_of_inputs (hG93 : G93StmtDimensionOnly)
     obtain ⟨n, ⟨hn, hd, hm4, -⟩, -⟩ := h17
     omega
 
-theorem g116_II (hG93 : G93StmtDimensionOnly) (hSL34 : OuterSL34Input) : G116IIStmt :=
-  g116_II_of_inputs hG93 hSL34
-
 end G11
 
 end CFSG.Quasithin

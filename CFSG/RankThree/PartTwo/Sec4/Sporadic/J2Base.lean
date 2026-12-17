@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.NativeSchreierEnum
 public import CFSG.RankThree.Native.PermEnumeration
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
+import Certificates.Kernel.J2Cover.AutChain
 
 public section
 
@@ -31,7 +32,7 @@ theorem autLevels_eq : autLevels = rawLevels 315 autStrong jBase := by
 
 theorem lev_sizes : (lev 315 autStrong jBase 0).pts.size = 315 ∧
     (lev 315 autStrong jBase 1).pts.size = 160 ∧ (lev 315 autStrong jBase 2).pts.size = 12 := by
-  have h := autChain_check.2
+  have h := CertificateChecks.KernelJ2Cover.autChain.2
   rw [rawOrbitSizes, ← jBase_eq] at h
   have hsz : (rawLevels 315 autStrong jBase).size = 3 := by
     have := congrArg List.length h
@@ -121,3 +122,22 @@ theorem exists_rep_subOf {gs : Array (Array ℕ)} {ps : List ℕ} {c : CFSG.Mons
   enumOK_exists_rep hps henum (mem_subOf.1 hg)
 
 end CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Wilson.Coordinator.KS155
+open Subgroup
+open CFSG.ComponentClassification.J2Cover
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem ne_of_eqA_false {t u : Array ℕ} {g h : GJ} (ht : Rep 315 t g.1) (hu : Rep 315 u h.1)
+    (he : eqA 315 t u = false) : g ≠ h := fun hgh => by
+  have := (eqA_iff ht hu).2 (congrArg Subtype.val hgh)
+  rw [he] at this
+  exact Bool.false_ne_true this
+
+end CFSG.AGLEmbeddingD2.Wilson.Coordinator.KS155

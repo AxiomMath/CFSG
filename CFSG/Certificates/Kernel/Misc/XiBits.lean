@@ -46,6 +46,8 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -55,17 +57,6 @@ namespace CFSG.KC.Misc.Xi
 
 open CFSG.F4.Native CFSG.Sporadic.Th.Native CFSG.Fischer.Native CFSG.KC.Misc.T46 CFSG.KC.Misc.Lines
   CFSG.KS.PK CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.O73
-
-theorem allIn_iff' {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i h1 h2
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' h1] using this
-  · intro h ⟨k, hk⟩ _
-    simpa using h (lo + k) (by omega) (by omega)
 
 theorem testBit_fold_or (c : Nat → Bool) (f : Nat → Nat) (n j : Nat) :
     (Nat.rec (motive := fun _ => Nat) 0
@@ -113,36 +104,6 @@ theorem testBit_fold_or_skip (d : Nat → Bool) (f : Nat → Nat) (n j : Nat) :
   rw [e]
   exact this
 
-theorem or_two_pow_of_testBit_true {x p : Nat} (h : x.testBit p = true) : x ||| 2 ^ p = x := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_or, Nat.testBit_two_pow]
-  by_cases hi : p = i
-  · subst hi
-    simp [h]
-  · simp [hi]
-
-theorem or_two_pow_of_testBit_false {x p : Nat} (h : x.testBit p = false) :
-    x ||| 2 ^ p = x + 2 ^ p := by
-  obtain ⟨q, r, hrlt, rfl⟩ : ∃ q r, r < 2 ^ (p + 1) ∧ x = 2 ^ (p + 1) * q + r :=
-    ⟨x / 2 ^ (p + 1), x % 2 ^ (p + 1), Nat.mod_lt _ (Nat.two_pow_pos _),
-      (Nat.div_add_mod _ _).symm⟩
-  rw [Nat.testBit_two_pow_mul_add q hrlt p, ite_eq_left (Nat.lt_succ_self p)] at h
-  have hr : r < 2 ^ p := by
-    rcases Nat.lt_or_ge r (2 ^ p) with hlt | hge
-    · exact hlt
-    · exact absurd (Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt hge hrlt)
-        (by rw [h]; decide)
-  have hlt1 : r + 2 ^ p < 2 ^ (p + 1) := by
-    rw [Nat.pow_succ]
-    omega
-  calc (2 ^ (p + 1) * q + r) ||| 2 ^ p
-      = ((2 ^ (p + 1) * q) ||| r) ||| 2 ^ p := by rw [← Nat.two_pow_add_eq_or_of_lt hrlt]
-    _ = (2 ^ (p + 1) * q) ||| (r ||| 2 ^ p) := Nat.or_assoc _ _ _
-    _ = (2 ^ (p + 1) * q) ||| (r + 2 ^ p) := by rw [Nat.or_two_pow_eq_add_of_lt hr]
-    _ = 2 ^ (p + 1) * q + (r + 2 ^ p) := (Nat.two_pow_add_eq_or_of_lt hlt1 q).symm
-    _ = (2 ^ (p + 1) * q + r) + 2 ^ p := by omega
-
 @[expose] def lorS (d : Nat → Bool) (g : Nat → Nat) (n : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) 0
     (fun i acc => if d i = true then acc else Nat.lor acc (Nat.shiftLeft 1 (g i))) n
@@ -182,7 +143,7 @@ theorem lorS_le_addS (d : Nat → Bool) (g : Nat → Nat) (n : Nat) :
       rw [hl, ha, ite_eq_right hd, ite_eq_right hd]
       have hpos : 0 < 2 ^ g n := Nat.two_pow_pos _
       cases hb : (lorS d g n).testBit (g n)
-      · rw [or_two_pow_of_testBit_false hb]
+      · rw [T46Pk.or_two_pow_of_testBit_false hb]
         refine ⟨by omega, fun heq i hi i' hi' hdi hdi' hg => ?_⟩
         have heq' : lorS d g n = addS d g n := by omega
         have hdist := ih2 heq'
@@ -203,18 +164,6 @@ theorem lorS_le_addS (d : Nat → Bool) (g : Nat → Nat) (n : Nat) :
       · rw [or_two_pow_of_testBit_true hb]
         refine ⟨by omega, fun heq => ?_⟩
         omega
-
-theorem land_shiftRight_one_eq (S i : Nat) :
-    Nat.land (Nat.shiftRight S i) 1 = if S.testBit i = true then 1 else 0 := by
-  have e : Nat.land (Nat.shiftRight S i) 1 = S / 2 ^ i % 2 := by
-    rw [show Nat.land (Nat.shiftRight S i) 1 = (S >>> i) &&& 1 from rfl, Nat.and_one_is_mod,
-      Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  have : S / 2 ^ i % 2 < 2 := Nat.mod_lt _ (by omega)
-  by_cases h : S / 2 ^ i % 2 = 1
-  · simp [h]
-  · have h0 : S / 2 ^ i % 2 = 0 := by omega
-    simp [h0]
 
 @[expose] def cnt (f : Nat → Bool) (n : Nat) : Nat := ((List.range n).filter f).length
 
@@ -237,7 +186,7 @@ theorem rec_pop (S n : Nat) : (Nat.rec (motive := fun _ => Nat) 0
     show Nat.add (Nat.rec (motive := fun _ => Nat) 0
       (fun i acc => Nat.add acc (Nat.land (Nat.shiftRight S i) 1)) n)
         (Nat.land (Nat.shiftRight S n) 1) = _
-    rw [ih, land_shiftRight_one_eq, cnt_succ]
+    rw [ih, ExcExtK.land_one_bit, cnt_succ]
     rfl
 
 theorem popK_eq (S : Nat) : popK S = cnt (fun i => S.testBit i) 693 := by
@@ -355,14 +304,6 @@ theorem flags_eq {F : Flags} {S : Nat} (hs : F.size = 693) (h : ∀ p < 693, F[p
       exact (getElem!_pos F i h1).symm
   rw [e]
   exact ofFn_congr' (fun p => h p p.isLt)
-
-theorem push_getElem!_lt {α : Type} [Inhabited α] (a : Array α) (x : α) {i : Nat}
-    (hi : i < a.size) : (a.push x)[i]! = a[i]! := by
-  simp [getElem!_def, Array.getElem?_push, hi, Nat.ne_of_lt hi]
-
-theorem push_getElem!_size {α : Type} [Inhabited α] (a : Array α) (x : α) :
-    (a.push x)[a.size]! = x := by
-  simp
 
 theorem filterRange_eq (p : Nat → Bool) (n : Nat) (acc : List Nat) :
     filterRange p n acc = (List.range n).filter p ++ acc := by

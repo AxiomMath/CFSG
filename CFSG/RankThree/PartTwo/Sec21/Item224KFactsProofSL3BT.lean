@@ -3,6 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3Mat
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,12 +98,6 @@ instance mulActionVec (U : Subgroup (SpecialLinearGroup (Fin 3) K)) :
         (((w : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v)
     rw [mulVec_mulVec, Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
 
-theorem two_dvd_card [Finite K] [CharP K 2] : 2 ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.ne_zero
-
 theorem eq_bot_of_isPGroup_normalized [Finite K] [CharP K 2] {d c : Fin 3 → K}
     (hd : Function.Injective d) (hc : ∀ i, c i ≠ 0) {x y : SpecialLinearGroup (Fin 3) K}
     (hxd : (x : Matrix (Fin 3) (Fin 3) K) = diagonal d)
@@ -155,26 +156,6 @@ theorem eq_bot_of_isPGroup_normalized [Finite K] [CharP K 2] {d c : Fin 3 → K}
   have h := (htop ▸ Submodule.mem_top : Pi.single i (1 : K) ∈ fixSpace U) u hu
   rw [h, one_mulVec]
 
-theorem exists_pow_two_pow_eq_one {G : Type*} [Group G] {H : Subgroup G} (hH : IsPGroup 2 H)
-    {g : G} (hg : g ∈ H) : ∃ m : ℕ, g ^ 2 ^ m = 1 := by
-  obtain ⟨m, hm⟩ := hH ⟨g, hg⟩
-  exact ⟨m, by simpa using congrArg Subtype.val hm⟩
-
-theorem eq_one_of_pow_three_of_pow_two_pow {G : Type*} [Group G] {g : G} (h3 : g ^ 3 = 1)
-    {m : ℕ} (h2 : g ^ 2 ^ m = 1) : g = 1 := by
-  have hcop : Nat.Coprime 3 (2 ^ m) := Nat.Coprime.pow_right m (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h3)
-    (orderOf_dvd_of_pow_eq_one h2))
-
-theorem mem_center_of_conj_eq_one {G : Type*} [Group G] {u : G} (h : MulAut.conj u = 1) :
-    u ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun σ : MulAut G => σ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc g * u = u * g * u⁻¹ * u := by rw [this]
-    _ = u * g := by group
-
 theorem mem_center_of_conj_mem [Finite K] [CharP K 2] {d c : Fin 3 → K}
     (hd : Function.Injective d) (hc : ∀ i, c i ≠ 0) {x y : SpecialLinearGroup (Fin 3) K}
     (hxd : (x : Matrix (Fin 3) (Fin 3) K) = diagonal d)
@@ -225,10 +206,10 @@ theorem mem_center_of_conj_mem [Finite K] [CharP K 2] {d c : Fin 3 → K}
       exact inv_mem (pow_mem hsSX _)
     have hzm1 : z ^ 2 ^ m = 1 := by
       obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hSX2 hzm
-      have h3 : (z ^ 2 ^ m) ^ 3 = 1 := SL3Mat.pow_three_of_mem_center (pow_mem hz _)
-      exact eq_one_of_pow_three_of_pow_two_pow h3 hk
+      have h3 : (z ^ 2 ^ m) ^ 3 = 1 := sl3_center_pow_three (pow_mem hz _)
+      exact eq_one_of_pow_three_of_pow_two h3 hk
     have hz1 : z = 1 :=
-      eq_one_of_pow_three_of_pow_two_pow (SL3Mat.pow_three_of_mem_center hz) hzm1
+      eq_one_of_pow_three_of_pow_two (sl3_center_pow_three hz) hzm1
     rw [hv, hz1, mul_one]
     exact hsSX
   have hnorm : ∀ g : SpecialLinearGroup (Fin 3) K,

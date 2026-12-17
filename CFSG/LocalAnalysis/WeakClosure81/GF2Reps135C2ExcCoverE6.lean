@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2ExcFrame
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Copies
 import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.TopRank
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -165,7 +166,7 @@ theorem e6_le_finrank_range_frame_sub_one_cover [Module.Finite k V]
     simpa only [hσ'] using hinj
   have h := e6_le_finrank_range_sub_one_of_monomial_cover hρ ht hv (ĝ * z * ĝ⁻¹) hz'
     w hinj'
-  rwa [CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one
+  rwa [finrank_range_rep_conj_sub_one
     ρ ĝ z] at h
 
 end CFSG.LocalAnalysis.WeakClosure81

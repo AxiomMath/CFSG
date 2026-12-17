@@ -56,7 +56,7 @@ theorem canonical_perfect_preimage_subnormal
   let preimageGroup := Subgroup.comap homomorphism imageGroup
   let : (perfectResidual preimageGroup).Characteristic := perfectResidual_characteristic
   have hpreimageSubnormal : IsSubnormal preimageGroup ⊤ := by
-    simpa only [Subgroup.comap_top] using cfsg_isSubnormal_comap homomorphism hsubnormal
+    simpa only [Subgroup.comap_top] using IsSubnormal.comap homomorphism hsubnormal
   exact IsSubnormal.step (Subgroup.map_subtype_le _)
     (mapped_internal_normal_subgroup_normal_subgroupOf
       preimageGroup (perfectResidual preimageGroup) inferInstance) hpreimageSubnormal

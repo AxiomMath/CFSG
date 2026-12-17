@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimProofStatements
 import CFSG.RankThree.PartTwo.Sec12.Item122
 import CFSG.RankThree.PartTwo.Sec4.Item426RestSetup
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -165,7 +166,7 @@ theorem step1012ClaimK_of (hM3 : Step1012ClaimKM3) (hKd : Step1012ClaimKd) :
       (hkB d (Subgroup.subset_closure (by simp))).symm
   have hZK : Nat.card (Subgroup.center (K ⧸ aschbacherSolvableCore 3 K)) = 3 := by
     rcases htype with h4 | h6
-    · exact Sec12.card_center_eq_three_of_isSLThreePi ⟨4, h4⟩
+    · exact Sec13.card_center_of_isSLThreePi ⟨4, h4⟩
     · exact h6.1
   rw [pCore_center_eq_zpowers hKd' hdK hd3 hZK]
   refine ⟨fun hb => hd1 ?_, ?_⟩

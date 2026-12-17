@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.SzG11TwoCommon
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -48,7 +51,7 @@ theorem no_E_line_in_W [Finite V] {E : Type} [Field E] [Module E V]
     rw [Submodule.mem_span_singleton] at h
     obtain ⟨c, hc⟩ := h
     have hc' := congrArg Subtype.val hc
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · apply hnot 0
       simpa using hc'.symm
     · apply hnot 1
@@ -60,7 +63,7 @@ theorem no_E_line_in_W [Finite V] {E : Type} [Field E] [Module E V]
     rw [hf2, Submodule.mem_bot] at this
     exact this
   have hfu : f ⟨u, hu⟩ = 1 := by
-    rcases zmod_two_cases (f ⟨u, hu⟩) with h | h
+    rcases zmod2_cases (f ⟨u, hu⟩) with h | h
     · exact absurd h hf1
     · exact h
   obtain ⟨x, hxX, hx⟩ := hyp.transvection_full f hf0
@@ -73,7 +76,7 @@ theorem no_E_line_in_W [Finite V] {E : Type} [Field E] [Module E V]
     rw [e2, e1, smul_add] at e3
     have e4 : (f ⟨κ • u, hκu⟩) • v₁ = κ • v₁ := add_left_cancel e3
     have e5 : κ • v₁ = 0 ∨ κ • v₁ = v₁ := by
-      rcases zmod_two_cases (f ⟨κ • u, hκu⟩) with h | h
+      rcases zmod2_cases (f ⟨κ • u, hκu⟩) with h | h
       · left; rw [← e4, h, zero_smul]
       · right; rw [← e4, h, one_smul]
     rcases eq_zero_or_one_of_smul_eq hyp.point e5 with h | h
@@ -88,7 +91,7 @@ theorem no_E_line_in_W [Finite V] {E : Type} [Field E] [Module E V]
       · exact hκ0 h'
       · exact hκ1 (sub_eq_zero.1 h')
     have hu' : ∃ a : E, (κ ^ 2 - κ) • u = a • v₁ := by
-      rcases zmod_two_cases (f ⟨κ • u, hκu⟩) with h | h
+      rcases zmod2_cases (f ⟨κ • u, hκu⟩) with h | h
       · rw [h, zero_smul, add_zero] at e3
         refine ⟨-κ ^ 2, ?_⟩
         rw [sub_smul, e3, neg_smul]
@@ -114,12 +117,6 @@ theorem mem_Ysp {E : Type} [Field E] [Module E V] {v : V} :
 theorem Ysp_le_perp {E : Type} [Field E] [Module E V] {v : V} (hv : v ∈ Ysp E B v₁) :
     B v₁ v = 0 := by
   simpa using hv 1
-
-theorem pow_four_eq {E : Type} [Field E] [Finite E] (hE : Nat.card E = 4) (κ : E) :
-    κ ^ 4 = κ := by
-  have : Fintype E := Fintype.ofFinite E
-  have h := FiniteField.pow_card κ
-  rwa [← Nat.card_eq_fintype_card, hE] at h
 
 theorem card_eq_four_mul_Ysp [Finite V] {E : Type} [Field E] [Finite E] [Module E V]
     (hE : Nat.card E = 4) (hnd : ∀ v, (∀ w, B v w = 0) → v = 0) (hv₁ : v₁ ≠ 0) :
@@ -234,7 +231,7 @@ theorem lin_trivial_on_Y [Finite V] {E : Type} [Field E] [Finite E] [Module E V]
     rw [this]
     exact hyp.commutator_le z hz _ (Ysp_le_perp ((Ysp E B v₁).smul_mem κ hy))
   have hcard : 2 < Nat.card E := by omega
-  obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_one hcard
+  obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_ne_one' hcard
   exact no_E_line_in_W hyp hdich hs (fun c => hcon c) hκ0 hκ1 (hsκ κ)
 
 abbrev linOf {E : Type} [Field E] [Module E V] (c : GLV V)
@@ -382,7 +379,7 @@ theorem exists_xbar_commuting [Finite V] (hyp : G111Hyp B Γ v₁ W X X₀) {H :
     intro y hy κ
     have h1 : κ • x₀ y = x₀ ((κ ^ 2) • y) := by
       rw [hx₀fr (κ ^ 2) y, ← pow_mul]
-      have : κ ^ (2 * 2) = κ := pow_four_eq hE κ
+      have : κ ^ (2 * 2) = κ := pow_four_eq_self hE κ
       rw [this]
     rw [h1]
     have := hyp.isometry x₀ (hyp.X_le hx₀X) v₁ ((κ ^ 2) • y)

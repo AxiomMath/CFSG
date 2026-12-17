@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13bSyl
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -34,15 +35,6 @@ theorem exists_normal_complement_of_central {H : Type} [Group H] [Finite H] (P :
     exact MonoidHom.mem_ker.mpr (orderOf_eq_one_iff.mp h4)
 
 
-theorem pRank_three_le_card {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    CFSG.Open.pRank 3 H ≤ Nat.card G := by
-  unfold CFSG.Open.pRank
-  refine csSup_le ⟨0, ⊥, bot_le, CFSG.Open.isElemAbelian_bot 3, by simp⟩ ?_
-  rintro k ⟨E, -, -, hk⟩
-  have h1 : k < 3 ^ k := Nat.lt_pow_self (by norm_num)
-  have h2 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-  omega
-
 theorem four_le_localRank {G : Type} [Group G] [Finite G] {S A : Subgroup G} (hS : S ≠ ⊥)
     (hS2 : IsPGroup 2 S) (hA : IsElemAb 3 4 A) (hAS : A ≤ Subgroup.normalizer (S : Set G)) :
     4 ≤ localRank 3 G := by
@@ -57,7 +49,7 @@ theorem four_le_localRank {G : Type} [Group G] [Finite G] {S A : Subgroup G} (hS
   unfold localRank CFSG.Open.twoLocalPrimeRank
   refine h1.trans (le_csSup ⟨Nat.card G, ?_⟩ ⟨_, ⟨S, hS, hS2, rfl⟩, rfl⟩)
   rintro k ⟨H, -, rfl⟩
-  exact pRank_three_le_card H
+  exact ff79_pRank_le_card H
 
 
 open L13b in
@@ -73,8 +65,8 @@ theorem odd_card_cenS_of_rank {G : Type} [Group G] [Finite G] {b : G} {B A : Sub
       rw [Set.mem_singleton_iff] at hy; subst hy
       exact Subgroup.mem_centralizer_iff.mp hx _ hbB
   have hBsyl : IsSylowOf 3 B H := by
-    refine isSylowOf_of_card hBH ?_
-    have h1 := isSylowOf_card hB
+    refine L14.isSylowOf_of_card hBH ?_
+    have h1 := TLn.sylowOf_card hB
     have h2 : (Nat.card H).factorization 3 ≤ (Nat.card (Cen b)).factorization 3 :=
       (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr
         (Subgroup.card_dvd_of_le hHb) 3
@@ -120,7 +112,7 @@ theorem odd_card_cenS_of_rank {G : Type} [Group G] [Finite G] {b : G} {B A : Sub
       exact Nat.Coprime.coprime_dvd_left h2
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3X).symm
     exact ⟨_, hX _ hord, rfl⟩
-  have hAXg : A ≤ Subgroup.normalizer (Xg : Set G) := fun a ha => mem_nor_of_forall (hconj a ha)
+  have hAXg : A ≤ Subgroup.normalizer (Xg : Set G) := fun a ha => StandardType.GGFF.mem_nor_of_conj_mem (hconj a ha)
   have h2X : ¬ 2 ∣ Nat.card X := by
     intro h2
     have h2' : 2 ∣ Nat.card Xg := by rw [hcardXg]; exact h2
@@ -131,7 +123,7 @@ theorem odd_card_cenS_of_rank {G : Type} [Group G] [Finite G] {b : G} {B A : Sub
       Nat.prime_three Nat.prime_two (A := A) (M := Xg) (Q := ⊥) hA3 h3Xg hAXg bot_le
       (IsPGroup.of_card (n := 0) (by simp))
       (show A ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) from
-        fun a _ => mem_nor_of_forall (fun y hy => by
+        fun a _ => StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => by
           rw [(Subgroup.mem_bot).mp hy]; simp))
     have hSne : S ≠ ⊥ := by
       intro hSb

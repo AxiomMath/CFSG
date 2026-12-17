@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4O83Conj
 public import CFSG.Goldschmidt.Steps.AxB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,7 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.W4O83
 
 open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4 CFSG.Open
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 

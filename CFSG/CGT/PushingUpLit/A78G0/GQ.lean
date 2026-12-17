@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.A78.Sp4Local
 public import CFSG.CGT.PushingUpLit.A78G0.Basic
 import CFSG.CGT.PushingUpLit.A78G0.Fibers
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 

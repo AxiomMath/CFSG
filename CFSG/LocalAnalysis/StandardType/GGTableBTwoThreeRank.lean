@@ -5,6 +5,9 @@ public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.NoncommRing
 public import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -59,12 +62,6 @@ theorem sum_apply_eq_zero {x : Module.End K V} (hx3 : x ^ 3 = 1) {U : Submodule 
   have h3 : x * (1 + x + x ^ 2) = (1 + x + x ^ 2) + (x ^ 3 - 1) := by noncomm_ring
   rw [hx3, sub_self, add_zero] at h3
   rw [← mul_apply_eq_comp, h3]
-
-theorem finite_units_end [Finite K] [FiniteDimensional K V] : Finite (Module.End K V)ˣ := by
-  have : Finite V := Module.finite_of_finite K
-  have : Finite (Module.End K V) :=
-    Finite.of_injective (fun f : Module.End K V => (f : V → V)) DFunLike.coe_injective
-  exact Finite.of_injective (fun u : (Module.End K V)ˣ => (u : Module.End K V)) Units.val_injective
 
 theorem val_pow_apply (x : (Module.End K V)ˣ) (k : ℕ) (v : V) :
     ((x ^ k : (Module.End K V)ˣ) : Module.End K V) v = ((x : Module.End K V) ^ k) v := by
@@ -123,19 +120,6 @@ theorem exists_fixed_of_commute {x y : Module.End K V} (hc : x * y = y * x) (hx3
   rw [LinearMap.sub_apply, mul_apply_eq_comp, sq, mul_apply_eq_comp]
   exact U.sub_mem (hxU _ (hyU u hu)) (hyU _ (hyU u hu))
 
-theorem two_pow_odd_mod (k : ℕ) : 2 ^ (2 * k + 1) % 3 = 2 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring, pow_add, Nat.mul_mod, ih]
-    norm_num
-
-theorem even_of_two_pow_mod {u : ℕ} (h : 2 ^ u % 3 = 1) : Even u := by
-  rcases Nat.even_or_odd u with he | ⟨k, rfl⟩
-  · exact he
-  · rw [two_pow_odd_mod k] at h
-    exact absurd h (by norm_num)
-
 theorem even_finrank_of_fpf [Finite K] (hK : Nat.card K = 2) [FiniteDimensional K V]
     {x : Module.End K V} (hx3 : x ^ 3 = 1) {U : Submodule K V} (hxU : ∀ u ∈ U, x u ∈ U)
     (hfp : ∀ u ∈ U, x u = u → u = 0) : Even (finrank K U) := by
@@ -171,7 +155,7 @@ theorem even_finrank_of_fpf [Finite K] (hK : Nat.card K = 2) [FiniteDimensional 
   have hcardU : Fintype.card U = 2 ^ finrank K U := by
     rw [Module.card_eq_pow_finrank (K := K), ← Nat.card_eq_fintype_card (α := K), hK]
   rw [hfix, hcardU] at hmod
-  exact even_of_two_pow_mod hmod
+  exact even_of_two_pow_mod_three_eq_one hmod
 
 end Basic
 
@@ -237,7 +221,7 @@ theorem card_sq_le (n : ℕ) : ∀ (U : Submodule K V), finrank K U = n →
     ∀ X : Subgroup (Module.End K V)ˣ, (∀ x ∈ X, ∀ y ∈ X, x * y = y * x) →
       (∀ x ∈ X, x ^ 3 = 1) → (∀ x ∈ X, ∀ u ∈ U, (x : Module.End K V) u ∈ U) →
       Nat.card X ^ 2 ≤ 3 ^ n * Nat.card (X ⊓ fixG U : Subgroup (Module.End K V)ˣ) ^ 2 := by
-  have := finite_units_end (K := K) (V := V)
+  have := finite_endUnits (k := K) (S := V)
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro U hUn X hcomm hexp hinv
@@ -368,7 +352,7 @@ theorem exists_end_node (X : Subgroup (Module.End K V)ˣ)
       ∀ x ∈ X, (∀ w, (g : Module.End K V) w = w → (x : Module.End K V) w = w) →
         x ∈ Subgroup.zpowers g := by
   classical
-  have := finite_units_end (K := K) (V := V)
+  have := finite_endUnits (k := K) (S := V)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hval3 : ∀ x ∈ X, (x : Module.End K V) ^ 3 = 1 := fun x hx => by
     rw [← Units.val_pow_eq_pow_val, hexp x hx, Units.val_one]

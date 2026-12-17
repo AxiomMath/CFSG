@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.OddOrderBasics.Schur
 public import CFSG.CharacterTheory.SmallDefect.Basic
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralPrincipalInducedFamily
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.CuspidalInduction
+import CFSG.Shared.CharacterTheory.Blocks.NormTwo
 
 public section
 
@@ -139,10 +140,10 @@ theorem blocksInnerProduct_theta_one {α β : H → ℂ} (hα : α ∈ BlocksIrr
   have e11 : BlocksInnerProduct (1 : H → ℂ) 1 = 1 :=
     DirectProduct.blocksInnerProduct_self_of_mem h1
   have eα1 : BlocksInnerProduct α (1 : H → ℂ) = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem hα h1, ite_eq_right hα1]
+    rw [SmallDefect.blocksInnerProduct_irr hα h1, ite_eq_right hα1]
   have eβ1 : BlocksInnerProduct β (1 : H → ℂ) = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem hβ h1, ite_eq_right hβ1]
-  rw [SmallDefect.blocksInnerProduct_add_left, SmallDefect.blocksInnerProduct_sub_left, e11, eα1,
+    rw [SmallDefect.blocksInnerProduct_irr hβ h1, ite_eq_right hβ1]
+  rw [Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.GL2OddKernel.ip_sub_left, e11, eα1,
     eβ1]
   norm_num
 
@@ -155,19 +156,19 @@ theorem blocksInnerProduct_theta_self {α β : H → ℂ} (hα : α ∈ BlocksIr
   have eαα : BlocksInnerProduct α α = 1 := DirectProduct.blocksInnerProduct_self_of_mem hα
   have eββ : BlocksInnerProduct β β = 1 := DirectProduct.blocksInnerProduct_self_of_mem hβ
   have e1α : BlocksInnerProduct (1 : H → ℂ) α = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem h1 hα, ite_eq_right hα1.symm]
+    rw [SmallDefect.blocksInnerProduct_irr h1 hα, ite_eq_right hα1.symm]
   have e1β : BlocksInnerProduct (1 : H → ℂ) β = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem h1 hβ, ite_eq_right hβ1.symm]
+    rw [SmallDefect.blocksInnerProduct_irr h1 hβ, ite_eq_right hβ1.symm]
   have eα1 : BlocksInnerProduct α (1 : H → ℂ) = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem hα h1, ite_eq_right hα1]
+    rw [SmallDefect.blocksInnerProduct_irr hα h1, ite_eq_right hα1]
   have eβ1 : BlocksInnerProduct β (1 : H → ℂ) = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem hβ h1, ite_eq_right hβ1]
+    rw [SmallDefect.blocksInnerProduct_irr hβ h1, ite_eq_right hβ1]
   have eαβ : BlocksInnerProduct α β = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem hα hβ, ite_eq_right hαβ]
+    rw [SmallDefect.blocksInnerProduct_irr hα hβ, ite_eq_right hαβ]
   have eβα : BlocksInnerProduct β α = 0 := by
-    rw [DirectProduct.blocksInnerProduct_of_mem hβ hα, ite_eq_right hαβ.symm]
-  simp only [SmallDefect.blocksInnerProduct_add_left, SmallDefect.blocksInnerProduct_sub_left,
-    SmallDefect.blocksInnerProduct_add_right, SmallDefect.blocksInnerProduct_sub_right, e11, eαα,
+    rw [SmallDefect.blocksInnerProduct_irr hβ hα, ite_eq_right hαβ.symm]
+  simp only [Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.GL2OddKernel.ip_sub_left,
+    Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, e11, eαα,
     eββ, e1α, e1β, eα1, eβ1, eαβ, eβα]
   norm_num
 
@@ -223,9 +224,9 @@ theorem theta_data_of_irr {A B : Type} [Group A] [Group B] [Fintype A] [Fintype 
   obtain ⟨β, hβf, hβv, hββ, -, -, -, hβ1⟩ := exists_descent_vchar f hf hβ' hβc
   rw [hα81] at hα1
   rw [hβ80] at hβ1
-  have hαirr : α ∈ BlocksIrr B := Wreathed.CentralSL2.mem_blocksIrr_of_virtual_norm_one hαv
+  have hαirr : α ∈ BlocksIrr B := PSL2Table.mem_blocksIrr_of_norm_one hαv
     (hαα.trans hαn) (by rw [hα1]; norm_num)
-  have hβirr : β ∈ BlocksIrr B := Wreathed.CentralSL2.mem_blocksIrr_of_virtual_norm_one hβv
+  have hβirr : β ∈ BlocksIrr B := PSL2Table.mem_blocksIrr_of_norm_one hβv
     (hββ.trans hβn) (by rw [hβ1]; norm_num)
   obtain ⟨hθv, hθθ, hθ1, hθ0⟩ := theta_data_of_degrees hαirr hβirr hα1 hβ1
   refine ⟨α, β, hαf, hβf, hαirr, hβirr, hθv, hθθ, hθ1, hθ0, hα1, hβ1, ?_⟩

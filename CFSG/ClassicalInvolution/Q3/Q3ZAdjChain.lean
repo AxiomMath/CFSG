@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3ZMat
 public import CFSG.ClassicalInvolution.Q3.Q3ZAut
 public import CFSG.ClassicalInvolution.Phan.Blocks
 public import CFSG.LieType.CurtisTits.SpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -13,20 +14,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3Z
 open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Models.SymplecticPairs
 open CFSG.ClassicalInvolution.WeakCT (blockSL)
 open scoped MatrixGroups
-
-theorem exists_mulEquiv_of_range_eq {H G : Type*} [Group H] [Group G] {f g : H →* G}
-    (hf : Function.Injective f) (hg : Function.Injective g) (h : f.range = g.range) :
-    ∃ α : H ≃* H, ∀ a, f (α a) = g a := by
-  have hmem : ∀ a, g a ∈ f.range := fun a => h ▸ ⟨a, rfl⟩
-  choose φ hφ using hmem
-  have hφinj : Function.Injective φ := fun a b hab => hg (by rw [← hφ, ← hφ, hab])
-  have hmul : ∀ a b, φ (a * b) = φ a * φ b := fun a b =>
-    hf (by rw [map_mul, hφ, hφ, hφ, map_mul])
-  have hsurj : Function.Surjective φ := by
-    intro b
-    obtain ⟨a, ha⟩ : f b ∈ g.range := h ▸ ⟨b, rfl⟩
-    exact ⟨a, hf (by rw [hφ, ha])⟩
-  exact ⟨MulEquiv.ofBijective (MonoidHom.mk' φ hmul) ⟨hφinj, hsurj⟩, hφ⟩
 
 theorem mem_map_range {H G' G : Type*} [Group H] [Group G'] [Group G] (θ : G' →* G)
     (f : H →* G') (a : H) : θ (f a) ∈ f.range.map θ :=

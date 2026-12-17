@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34SqAbs
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34SqComm
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaL34Esc
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -170,40 +171,6 @@ theorem D1OneSmallData.d1LiftX_le_of_czElt_mem (hOrb : KFactSmallOrbits)
   rw [← hnt]
   exact (Subgroup.mem_normalizer_iff.mp (hMC hnM) t₀).mp ht₀C
 
-omit [Finite G] in
-theorem L34Squeeze.mem_normalizer_inf_centralizer {A Y : Subgroup G} {m : G}
-    (hmA : m ∈ Subgroup.normalizer (A : Set G)) (hmY : m ∈ Subgroup.normalizer (Y : Set G)) :
-    m ∈ Subgroup.normalizer ((A ⊓ Subgroup.centralizer (Y : Set G) : Subgroup G) : Set G) := by
-  have hY := Subgroup.mem_normalizer_iff.mp hmY
-  have hA := Subgroup.mem_normalizer_iff.mp hmA
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨hhA, hhC⟩ := Subgroup.mem_inf.mp hh
-    refine Subgroup.mem_inf.mpr ⟨(hA h).mp hhA, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hhC ⊢
-    intro y hy
-    have hy' : m⁻¹ * y * m ∈ Y := by
-      have := (hY (m⁻¹ * y * m)).mpr (by simpa [mul_assoc] using hy)
-      exact this
-    have := hhC _ hy'
-    calc y * (m * h * m⁻¹) = m * ((m⁻¹ * y * m) * h) * m⁻¹ := by group
-      _ = m * (h * (m⁻¹ * y * m)) * m⁻¹ := by rw [this]
-      _ = m * h * m⁻¹ * y := by group
-  · intro hh
-    obtain ⟨hhA, hhC⟩ := Subgroup.mem_inf.mp hh
-    refine Subgroup.mem_inf.mpr ⟨(hA h).mpr hhA, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hhC ⊢
-    intro y hy
-    have hy' : m * y * m⁻¹ ∈ Y := (hY y).mp hy
-    have := hhC _ hy'
-    have e : m * (y * h) * m⁻¹ = m * (h * y) * m⁻¹ := by
-      calc m * (y * h) * m⁻¹ = m * y * m⁻¹ * (m * h * m⁻¹) := by group
-        _ = m * h * m⁻¹ * (m * y * m⁻¹) := this
-        _ = m * (h * y) * m⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel e)
-
 theorem D1OneSmallData.false_of_fixed_normal_core (hUE : KFactUPrimeExc)
     (hOrb : KFactSmallOrbits) (hExp : KFactSmallSylowExp) (hOut : KFactSmallOutPPrime)
     (hSh3 : KFactSmallSylowShapeThree) (hO : KFactSmallThreeOrders)
@@ -249,7 +216,7 @@ theorem D1OneSmallData.false_of_fixed_normal_core (hUE : KFactUPrimeExc)
   have hHMU : H ⊓ M ≤ Subgroup.normalizer (U : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M)
   have hMC : M ≤ Subgroup.normalizer (C₀ : Set G) := fun m hm =>
-    L34Squeeze.mem_normalizer_inf_centralizer (Subgroup.le_normalizer hm) (hYM hm)
+    mem_N_CLE (Subgroup.le_normalizer hm) (hYM hm)
   have hNU : M ⊓ Subgroup.normalizer (U : Set G) ≤ H := by rw [hNM]; exact inf_le_left
   have hTC : d1LiftX 3 H R K ≤ C₀ := by
     rcases hsyl with hsyl | hzC
@@ -281,7 +248,7 @@ theorem D1OneSmallData.false_of_fixed_normal_core (hUE : KFactUPrimeExc)
       exact (Subgroup.mem_centralizer_iff.mp htC a haY).symm
   set X := H ⊓ Subgroup.centralizer (A : Set G) with hXdef
   have hXn : H ≤ Subgroup.normalizer (X : Set G) := fun h hh =>
-    L34Squeeze.mem_normalizer_inf_centralizer (Subgroup.le_normalizer hh) (hHA hh)
+    mem_N_CLE (Subgroup.le_normalizer hh) (hHA hh)
   have hTX : d1LiftX 3 H R K ≤ X := fun t ht =>
     Subgroup.mem_inf.mpr ⟨d1LiftX_le_H 3 H R K ht,
       Subgroup.mem_centralizer_iff.mpr fun a ha => (hTA t ht a ha).symm⟩
@@ -309,7 +276,7 @@ theorem D1OneSmallData.false_of_fixed_normal_core (hUE : KFactUPrimeExc)
       rw [← this, h2]
       exact ha
   have hHMY : H ⊓ M ≤ Subgroup.normalizer (Y : Set G) := fun x hx =>
-    L34Squeeze.mem_normalizer_inf_centralizer (hHA hx.1) (hHMU hx)
+    mem_N_CLE (hHA hx.1) (hHMU hx)
   have hHYn : H ≤ Subgroup.normalizer (Y : Set G) := hHY.trans (sup_le hXY hHMY)
   obtain ⟨a, haA, ha1, hac⟩ := L34Squeeze.exists_ne_one_commute hU2 hA2
     (fun u hu => hHA (hUHM hu).1) hA1

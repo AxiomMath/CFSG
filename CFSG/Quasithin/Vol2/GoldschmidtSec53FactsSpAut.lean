@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsSpMod
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2X
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,13 +79,13 @@ theorem isSolvable_of_stabRad (hn : 2 ≤ n) (hK : Nat.card F = 2 ^ n)
     intro a
     constructor
     · rintro ⟨g, hg, rfl⟩
-      rw [mulAut_conj_conj]
+      rw [mul_conj_mul_inv]
       exact ⟨frobAut F g, (frob_pow_mem_bor_iff 1 g).mpr hg, rfl⟩
     · rintro ⟨g, hg, hga⟩
       have hae : a = (frobAut F)⁻¹ * MulAut.conj g * (frobAut F)⁻¹⁻¹ := by
         rw [hga]
         group
-      rw [hae, mulAut_conj_conj]
+      rw [hae, mul_conj_mul_inv]
       refine ⟨(frobAut F)⁻¹ g, ?_, rfl⟩
       have := (frob_pow_mem_bor_iff 1 ((frobAut F)⁻¹ g)).mp
       rw [pow_one, MulAut.apply_inv_self] at this
@@ -92,7 +93,7 @@ theorem isSolvable_of_stabRad (hn : 2 ≤ n) (hK : Nat.card F = 2 ^ n)
   have hzp : Subgroup.zpowers (frobAut F) ≤ Subgroup.normalizer (inn : Set (MulAut (antiSp F))) :=
     Subgroup.zpowers_le.mpr hFr
   have hW : Group.IsSolvable ↥(inn ⊔ Subgroup.zpowers (frobAut F)) :=
-    A3.isSolvable_sup_of_le_normalizer hzp
+    B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hzp
   have hle : N ≤ inn ⊔ Subgroup.zpowers (frobAut F) := by
     intro α hα
     obtain ⟨g, hg, k, hαk⟩ := aut_form_both hn hK (h1 α hα)
@@ -110,7 +111,7 @@ theorem comm_conj_aut (φ : MulAut (antiSp F)) (g h : antiSp F) :
       MulAut.conj h * MulAut.conj g * (φ * (MulAut.conj h)⁻¹ * φ⁻¹) * (MulAut.conj g)⁻¹ := by
     group
   have e2 : φ * (MulAut.conj h)⁻¹ * φ⁻¹ = MulAut.conj (φ h)⁻¹ := by
-    rw [← map_inv, mulAut_conj_conj, map_inv]
+    rw [← map_inv, mul_conj_mul_inv, map_inv]
   rw [e1, e2]
   simp only [map_mul, map_inv]
 

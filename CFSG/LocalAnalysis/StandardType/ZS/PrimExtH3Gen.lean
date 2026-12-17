@@ -134,23 +134,6 @@ theorem splitSupport_closure_insert_of_fix {K : Subgroup (U ≃ₗ[ZMod p] U)} {
   exact hK.2.2 X hbot hXle fun k hk x hx =>
     hXinv k (Subgroup.subset_closure (Or.inr hk)) x hx
 
-private theorem reflGen_closure_insert_of_isRefl {K : Subgroup (U ≃ₗ[ZMod p] U)}
-    (hK : ReflGen p K) {x : U ≃ₗ[ZMod p] U} (hx : IsRefl p x) :
-    ReflGen p (Subgroup.closure (insert x (K : Set (U ≃ₗ[ZMod p] U)))) := by
-  rw [ReflGen]
-  refine le_antisymm ?_ ((Subgroup.closure_le _).mpr fun t ht => ht.1)
-  rw [Subgroup.closure_le]
-  rintro t (rfl | htK)
-  · exact Subgroup.subset_closure ⟨Subgroup.subset_closure (Or.inl rfl), hx⟩
-  · have hKY : K ≤ Subgroup.closure
-        {t | t ∈ Subgroup.closure (insert x (K : Set (U ≃ₗ[ZMod p] U))) ∧ IsRefl p t} := by
-      calc K = Subgroup.closure {t | t ∈ K ∧ IsRefl p t} := hK
-        _ ≤ Subgroup.closure
-              {t | t ∈ Subgroup.closure (insert x (K : Set (U ≃ₗ[ZMod p] U))) ∧
-                IsRefl p t} := Subgroup.closure_mono fun _ ht =>
-            ⟨Subgroup.subset_closure (Or.inr ht.1), ht.2⟩
-    exact hKY htK
-
 private theorem closure_pair_d_pow_mul_a {a b : U ≃ₗ[ZMod p] U}
     (ha : a * a = 1) (hb : b * b = 1) :
     ∀ n : ℤ, (a * b) ^ n * a = a * (a * b) ^ (-n) := by
@@ -254,7 +237,7 @@ private theorem isUnit_diagSignMat_det :
     simp [diagSignMat, Matrix.det_diagonal]]
   exact isUnit_neg_one
 
-private theorem isUnit_det_diagSignMat {n : ℕ} (i : Fin n) :
+public theorem isUnit_det_diagSignMat {n : ℕ} (i : Fin n) :
     IsUnit (diagSignMat i : Matrix (Fin n) (Fin n) (ZMod p)).det := by
   rw [show (diagSignMat i : Matrix (Fin n) (Fin n) (ZMod p)).det = -1 by
     rw [show (diagSignMat i : Matrix (Fin n) (Fin n) (ZMod p)) =
@@ -276,53 +259,6 @@ private theorem isUnit_blockSucc_h3BlockMat_det (hp2 : p ≠ 2) {α : ZMod p}
     rw [hα]
     ring]
   exact isUnit_neg_one
-
-theorem eq_reflection_of_toMatrix {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
-    {t : U ≃ₗ[ZMod p] U} {v w : Fin n → ZMod p}
-    (ht : LinearMap.toMatrix f f t.toLinearMap = 1 - Matrix.vecMulVec v w)
-    (hwv : ∑ i, w i * v i = 2) :
-    ∃ h : (∑ i, w i • f.coord i) (∑ i, v i • f i) = 2, t = Module.reflection h := by
-  have hrepr : (fun i => f.repr (∑ j, v j • f j) i) = v := by
-    funext i
-    rw [show f.repr (∑ j, v j • f j) = ∑ j, v j • Finsupp.single j (1 : ZMod p) by
-      rw [map_sum]; simp [Module.Basis.repr_self]]
-    rw [_root_.Finsupp.finsetSum_apply]
-    rw [Finset.sum_eq_single i]
-    · rw [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
-    · intro j _ hji
-      rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne (Ne.symm hji), smul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  have hcoord : (fun i => (∑ j, w j • f.coord j) (f i)) = w := by
-    funext i
-    rw [LinearMap.sum_apply]
-    simp only [LinearMap.smul_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
-      smul_eq_mul]
-    rw [Finset.sum_eq_single i]
-    · rw [Finsupp.single_eq_same, mul_one]
-    · intro j _ hji
-      rw [Finsupp.single_eq_of_ne hji, mul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  have hφa_eq : (∑ i, w i • f.coord i) (∑ i, v i • f i) = ∑ i, w i * v i := by
-    rw [LinearMap.sum_apply]
-    simp only [LinearMap.smul_apply, Module.Basis.coord_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl (fun i _ => by rw [congrFun hrepr i])
-  have hφa : (∑ i, w i • f.coord i) (∑ i, v i • f i) = 2 := by rw [hφa_eq, hwv]
-  refine ⟨hφa, ?_⟩
-  apply LinearEquiv.toLinearMap_injective
-  apply (LinearMap.toMatrixAlgEquiv f).injective
-  show LinearMap.toMatrix f f (t : U →ₗ[ZMod p] U) =
-    LinearMap.toMatrix f f (Module.reflection hφa : U →ₗ[ZMod p] U)
-  rw [ht, toMatrix_reflection f hφa]
-  congr 1
-  rw [hrepr, hcoord]
-
-theorem isRefl_of_toMatrix (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
-    {t : U ≃ₗ[ZMod p] U} {v w : Fin n → ZMod p}
-    (ht : LinearMap.toMatrix f f t.toLinearMap = 1 - Matrix.vecMulVec v w)
-    (hwv : ∑ i, w i * v i = 2) : IsRefl p t := by
-  have : Module.Finite (ZMod p) U := Module.Finite.of_basis f
-  obtain ⟨h, rfl⟩ := eq_reflection_of_toMatrix f ht hwv
-  exact (isRefl_iff hp _).mpr ⟨_, _, h, rfl⟩
 
 private theorem closure_pair_d_pow_eq_one_of_commute {a b c : U ≃ₗ[ZMod p] U} {i : ℤ}
     (ha2 : a * a = 1) (hb2 : b * b = 1) (hca : c * a = a * c)
@@ -526,7 +462,7 @@ private theorem isRefl_blockSucc_h3BlockMat (hp2 : p ≠ 2) {α : ZMod p} (hα :
     simp
     field_simp [h2]
     ring_nf
-  exact isRefl_of_toMatrix hp2 f (by rw [ha, hbs]) hsum
+  exact FFourCoord.isRefl_of_toMatrix hp2 f (by rw [ha, hbs]) hsum
 
 private theorem isRefl_diagSignMat (hp2 : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U)
     {h₁ : U ≃ₗ[ZMod p] U}
@@ -539,7 +475,7 @@ private theorem isRefl_diagSignMat (hp2 : p ≠ 2) (f : Module.Basis (Fin 4) (ZM
   have hsum : ∑ i : Fin 4, (Pi.single (0 : Fin 4) (2 : ZMod p)) i *
       (Pi.single (0 : Fin 4) (1 : ZMod p)) i = (2 : ZMod p) := by
     simp [Fin.sum_univ_four, Pi.single_eq_same, Pi.single_eq_of_ne]
-  exact isRefl_of_toMatrix (hp := hp2) (f := f)
+  exact FFourCoord.isRefl_of_toMatrix (hp := hp2) (f := f)
     (v := Pi.single (0 : Fin 4) (1 : ZMod p)) (w := Pi.single (0 : Fin 4) (2 : ZMod p))
     (ht := by rw [hh₁]; exact hbs) (hwv := hsum)
 
@@ -620,7 +556,7 @@ theorem mem_fixReflSubgroup_of_commute (hp5 : p ≠ 5) [Module.Finite (ZMod p) U
       rintro t (rfl | htF)
       · exact hx
       · exact hXG (fixReflSubgroup_le _ _ htF)
-    · exact reflGen_closure_insert_of_isRefl
+    · exact reflGen_closure_insert
         (reflGen_fixReflSubgroup (basisClosure f (h4BlockMats α)) (f 0)) hxr
     · have h3 : Module.finrank (ZMod p) U - 1 = 3 := by omega
       rw [h3]; exact hYsplit

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviResidualLat
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTits
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenSmallU33
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTwoAssembly
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -62,9 +63,9 @@ theorem twoParSolv_u33 :
       · exact Or.inr (CertU33.overgroups _ Y CertU33.isSylow_D hY h))
   have h96 : (96 : ℕ) = 2 ^ 5 * 3 ^ 1 := by norm_num
   refine ⟨_, _, _, ⟨hlat.toTwoPar, ?_, ?_⟩⟩
-  · exact isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 5) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 5) (b := 1) Nat.prime_two
       Nat.prime_three (by norm_num) (hc1.trans h96)
-  · exact isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 5) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 5) (b := 1) Nat.prime_two
       Nat.prime_three (by norm_num) (hc2.trans h96)
 
 
@@ -77,9 +78,9 @@ open CFSG.Sporadic.Schreier.Tits CFSG.QuasithinUnique.Setup.X6 CFSG.QuasithinUni
 theorem twoParSolv_tits :
     ∃ T P₁ P₂ : Subgroup ↥titsD, TwoParSolv ↥titsD T P₁ P₂ := by
   refine ⟨_, _, _, ⟨(twoParLat_tits).toTwoPar, ?_, ?_⟩⟩
-  · exact isSolvable_of_natCard_eq (p := 2) (q := 5) (a := 11) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 11) (b := 1) Nat.prime_two
       (by norm_num) (by norm_num) (card_titsPointStab.trans (by norm_num))
-  · exact isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 11) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 11) (b := 1) Nat.prime_two
       Nat.prime_three (by norm_num) (card_titsLineStab.trans (by norm_num))
 
 end Tits

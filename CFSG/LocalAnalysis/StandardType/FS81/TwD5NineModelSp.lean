@@ -30,6 +30,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmegaUnitary
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowUnitaryCover
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -56,7 +59,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
   set t : TauCeti.QuadraticMap.orthogonalGroup Q :=
     ⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ with htdef
   have ht : ∀ x : W, (t : W ≃ₗ[ZMod 2] W) x = x + polar Q x v • v :=
-    fun x => reflect_apply_of_map_eq_one hv x
+    fun x => LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv x
   set H : Subgroup (W ≃ₗ[ZMod 2] W) :=
     orthDerived Q ⊓ Subgroup.centralizer ({reflect Q v} : Set (W ≃ₗ[ZMod 2] W)) with hH
   have hΩO : orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
@@ -98,7 +101,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
       Module.nontrivial_of_finrank_pos (R := ZMod 2) (by omega)
     exact exists_ne 0
   have hS : IsSimpleGroup
-      (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
+      (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))) :=
     isSimpleGroup_isometryGroup _ hAlt₀ hndW hdim₀ (by omega)
   let tC : Subgroup.centralizer ({t} : Set (TauCeti.QuadraticMap.orthogonalGroup Q)) :=
     ⟨⟨(t : W ≃ₗ[ZMod 2] W), t.2⟩,
@@ -131,7 +134,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
     Subtype.ext (congrArg
       (fun z : Subgroup.centralizer ({t} : Set (TauCeti.QuadraticMap.orthogonalGroup Q)) =>
         ((z : TauCeti.QuadraticMap.orthogonalGroup Q) : W ≃ₗ[ZMod 2] W)) hab)
-  let Φ : H →* LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+  let Φ : H →* LinearMap.isometryGroup ((bil Q).restrict (perp Q v y)) :=
     (rho hnd hv hyv t ht).comp ψ
   have hΦsurj : Function.Surjective Φ := by
     intro σ
@@ -201,7 +204,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
         simpa [hψval] using (a * b⁻¹).2.1
       rw [hval] at hmemΩ
       exact htNotMem hmemΩ
-  let e : H ≃* LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+  let e : H ≃* LinearMap.isometryGroup ((bil Q).restrict (perp Q v y)) :=
     MulEquiv.ofBijective Φ ⟨hΦinj, hΦsurj⟩
   have hHsimple : IsSimpleGroup H := by
     exact @MulEquiv.isSimpleGroup _ _ _ _ hS e
@@ -210,7 +213,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
     intro g hg
     rw [Subgroup.mem_bot]
     have hmap : e g ∈ Subgroup.center
-        (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+        (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))) := by
       rw [Subgroup.mem_center_iff] at hg ⊢
       intro s
       obtain ⟨s', rfl⟩ := e.surjective s
@@ -262,8 +265,8 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
         polar Q z b • b + (polar Q z a + polar Q z b * polar Q b a) • a = 0 := by
       intro a b ha hb hav hbv hab
       have hzab := hz _ (hpair a b ha hb hav hbv hab)
-      rw [mul_apply_eq_comp, reflect_apply_of_map_eq_one hb,
-        reflect_apply_of_map_eq_one ha] at hzab
+      rw [mul_apply_eq_comp, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hb,
+        LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha] at hzab
       have hcoef : polar Q (z + polar Q z b • b) a =
           polar Q z a + polar Q z b * polar Q b a := by
         rw [polar_add_left, polar_smul_left, smul_eq_mul]
@@ -279,8 +282,8 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
         intro s t hst
         have ha0 : a ≠ 0 := ne_zero_of_map_eq_one ha
         have hb0 : b ≠ 0 := ne_zero_of_map_eq_one hb
-        rcases zmod_two_eq_zero_or_eq_one s with hs | hs <;>
-          rcases zmod_two_eq_zero_or_eq_one t with ht | ht
+        rcases zmod2_cases s with hs | hs <;>
+          rcases zmod2_cases t with ht | ht
         · rw [hs, ht]
           exact ⟨rfl, rfl⟩
         · rw [hs, ht, zero_smul, zero_add, one_smul] at hst
@@ -298,7 +301,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
       rw [hzb0, zero_mul, add_zero] at hc0
       exact hc0
     have hzv : polar Q z v = 0 :=
-      (hcoeff u v huQ hv huv (polar_self_zmod_two v) hu_ne_v).2
+      (hcoeff u v huQ hv huv (polar_self_YR v) hu_ne_v).2
     have hmain : ∀ p : W, polar Q v p = 0 → polar Q z p = 0 := by
       intro p hvp
       have hpv : polar Q p v = 0 := by rwa [polar_comm]
@@ -306,9 +309,9 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
       · by_cases hpv_eq : p = v
         · rw [hpv_eq]
           exact hzv
-        · exact (hcoeff p v hpQ hv hpv (polar_self_zmod_two v) hpv_eq).1
+        · exact (hcoeff p v hpQ hv hpv (polar_self_YR v) hpv_eq).1
       · have hpQ0 : Q p = 0 := by
-          rcases zmod_two_eq_zero_or_eq_one (Q p) with h | h
+          rcases zmod2_cases (Q p) with h | h
           · exact h
           · exact absurd h hpQ
         by_cases hp0 : p = 0
@@ -318,14 +321,14 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
             rw [QuadraticMap.map_add (⇑Q) p v, hpQ0, hv, hpv]
             norm_num
           have hpvperp : polar Q (p + v) v = 0 := by
-            rw [polar_add_left, hpv, polar_self_zmod_two, add_zero]
+            rw [polar_add_left, hpv, polar_self_YR, add_zero]
           have hpv_ne : p + v ≠ v := by
             intro h
             exact hp0 (by
               have := congrArg (fun q => q - v) h
               simpa using this)
           have h1 : polar Q z (p + v) = 0 :=
-            (hcoeff (p + v) v hpvQ hv hpvperp (polar_self_zmod_two v) hpv_ne).1
+            (hcoeff (p + v) v hpvQ hv hpvperp (polar_self_YR v) hpv_ne).1
           rw [polar_add_right, hzv, add_zero] at h1
           exact h1
     have hzorth : z ∈ LinearMap.BilinForm.orthogonal (polarBilin Q)
@@ -360,7 +363,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
       have hhv : (h : W ≃ₗ[ZMod 2] W) v = v :=
         apply_eq_self_of_commute hnd hv
           (t := reflect Q v) (g := (h : W ≃ₗ[ZMod 2] W))
-          (fun x => reflect_apply_of_map_eq_one hv x)
+          (fun x => LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv x)
           (Subgroup.mem_centralizer_singleton_iff.mp hh.2)
       calc (h : W ≃ₗ[ZMod 2] W) ((g : W ≃ₗ[ZMod 2] W) v)
           = ((h : W ≃ₗ[ZMod 2] W) * (g : W ≃ₗ[ZMod 2] W)) v := rfl
@@ -371,7 +374,7 @@ theorem orthDerived_inf_centralizer_reflect {W : Type} [AddCommGroup W] [Module 
     have hgQ : Q ((g : W ≃ₗ[ZMod 2] W) v) = 1 := by
       rw [map_of_mem hgO, hv]
     have hc1 : c = 1 := by
-      rcases zmod_two_eq_zero_or_eq_one c with h | h
+      rcases zmod2_cases c with h | h
       · exfalso
         rw [h, zero_smul] at hc
         rw [← hc, QuadraticMap.map_zero] at hgQ

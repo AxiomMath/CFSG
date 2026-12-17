@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecSI
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanL
 public import CFSG.Quasithin.Vol2.Ch11SecSK0c
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,7 +26,7 @@ theorem cartan_inf_L₁_eq_bot (hN : NatFacts) (h1102 : Stmt11_0_2)
   have hN₂ : R ⊓ LOf L V₂ ≤ pCoreOf 2 (LOf L V₂) :=
     le_pCoreOf_of_solvable le_rfl hF e inf_le_right
       (fun l hl => Subgroup.inf_normalizer_le_normalizer_inf ⟨hRn hl, Subgroup.le_normalizer hl⟩)
-      (isSolvable_of_le inf_le_left hRs)
+      (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le inf_le_left hRs)
   have hle : X ⊓ LOf L V₁ ≤ sectionCentralizer (LOf L V₂) (pCoreOf 2 (LOf L V₂)) := by
     intro x hx
     have hxN := hXN hx.1

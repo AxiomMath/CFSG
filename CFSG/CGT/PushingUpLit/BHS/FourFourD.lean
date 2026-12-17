@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.BHS.FourFourC
 public import CFSG.CGT.PushingUpLit.BHS.FourOne
 public import CFSG.CGT.PushingUpLit.BHS.FourOneD
 public import CFSG.Quasithin.Background.B1MoreQuot
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -38,8 +39,8 @@ theorem IsSLNatSection.commV_sup_fixV {L : Subgroup (MulAut V)} {n : ℕ}
   have h1 := (h.fixV_inf_sup_sylow hn hG hS hS' hne.symm).2
   rw [h.fixV_sylow_eq hn hG hS, h.fixV_sylow_eq hn hG hS'] at h1
   rw [eq_top_iff, ← h1]
-  exact sup_le (sup_le (le_sup_of_le_left (B19.commV_mono hS.1)) le_sup_right)
-    (sup_le (le_sup_of_le_left (B19.commV_mono hS'.1)) le_sup_right)
+  exact sup_le (sup_le (le_sup_of_le_left (H13.Mat.commV_mono_mat hS.1)) le_sup_right)
+    (sup_le (le_sup_of_le_left (H13.Mat.commV_mono_mat hS'.1)) le_sup_right)
 
 omit [Finite V] in
 theorem IsSLNatSection.of_sup_eq_top {L : Subgroup (MulAut V)} {n : ℕ}
@@ -97,7 +98,7 @@ theorem card_commV_sup_conj {g : MulAut V} {Z : Subgroup V} (hg : ∀ z ∈ Z, g
 theorem card_sup_le_of_card_eq {H₁ H₂ Z : Subgroup V} {c : ℕ} (h₁ : Nat.card H₁ = c * Nat.card Z)
     (h₂ : Nat.card H₂ = c * Nat.card Z) (hZ₁ : Z ≤ H₁) (hZ₂ : Z ≤ H₂) :
     Nat.card ↥(H₁ ⊔ H₂) ≤ c ^ 2 * Nat.card Z := by
-  have hinf := card_sup_mul_card_inf' (X := H₁) (Y := H₂) fun a _ b _ => mul_comm a b
+  have hinf := card_sup_mul_card_inf_of_forall_commute (H := H₁) (K := H₂) fun a _ b _ => mul_comm a b
   have hle : Nat.card Z ≤ Nat.card ↥(H₁ ⊓ H₂) := Subgroup.card_le_of_le (le_inf hZ₁ hZ₂)
   rw [h₁, h₂] at hinf
   have hpos : 0 < Nat.card Z := Nat.card_pos
@@ -149,7 +150,7 @@ theorem exists_conj (d : Hyp413Comm P D M L A B n) :
   obtain ⟨A', hA'S, hne⟩ := d.sl.exists_sylow_ne d.one_le d.sylowA
   have hA'D : A' ∈ D := ((d.lam.2.2.1 A').2 hA'S).1
   have hsup : A ⊔ A' = L := d.sl.sylow_sup_eq d.one_le d.sylowA hA'S hne.symm
-  obtain ⟨x, hx, hA'x⟩ := IsSLNatSection.sylow_conj d.sylowA hA'S
+  obtain ⟨x, hx, hA'x⟩ := NatSL2.sylow_conj_aux d.sylowA hA'S
   have hnc : ¬ ∀ a ∈ A', ∀ b ∈ B, a * b = b * a := by
     intro hc
     obtain ⟨l, hl, b, hb, hlb⟩ := d.noncomm
@@ -169,7 +170,7 @@ theorem exists_conj (d : Hyp413Comm P D M L A B n) :
 
 theorem card_B (d : Hyp413Comm P D M L A B n) : Nat.card B = 2 ^ n := by
   obtain ⟨A', -, -, g, -, hA'S, -, -, hBg⟩ := d.exists_conj
-  rw [hBg, card_conjSub]
+  rw [hBg, BHS7.OMS.card_conjSub_eq]
   exact d.sl.sylow_card d.one_le hA'S
 
 theorem card_fixV_AB (d : Hyp413Comm P D M L A B n) :
@@ -185,7 +186,7 @@ theorem card_fixV_AB (d : Hyp413Comm P D M L A B n) :
 omit [Finite V] in
 theorem fixV_AB_inf (d : Hyp413Comm P D M L A B n) :
     fixV (A ⊔ B) ⊓ fixV L = fixV (L ⊔ B) := by
-  rw [fixV_sup, fixV_sup]
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   apply le_antisymm
   · rintro v ⟨⟨_, hvB⟩, hvL⟩
     exact ⟨hvL, hvB⟩
@@ -193,11 +194,11 @@ theorem fixV_AB_inf (d : Hyp413Comm P D M L A B n) :
     exact ⟨⟨fixV_anti d.leA hvL, hvB⟩, hvL⟩
 
 theorem commV_A_le (d : Hyp413Comm P D M L A B n) : commV A ≤ fixV (A ⊔ B) :=
-  (B19.commV_mono le_sup_left).trans
+  (H13.Mat.commV_mono_mat le_sup_left).trans
     (four_six d.hyp d.memA d.memB d.ne d.comm).2
 
 theorem commV_B_le (d : Hyp413Comm P D M L A B n) : commV B ≤ fixV (A ⊔ B) :=
-  (B19.commV_mono le_sup_right).trans
+  (H13.Mat.commV_mono_mat le_sup_right).trans
     (four_six d.hyp d.memA d.memB d.ne d.comm).2
 
 theorem commV_sup_eq (d : Hyp413Comm P D M L A B n) :
@@ -244,8 +245,8 @@ theorem card_fixV (d : Hyp413Comm P D M L A B n) :
       rw [← MonoidHom.mem_ker, hker]
       exact hv₂
     rw [map_mul, map_mul, hu1, hv2, one_mul, mul_one]
-  have hcard := B1More.card_map_mul_card_inf_ker (fixV L) φ
-  rw [hmap, hrange, hker, ← fixV_sup] at hcard
+  have hcard := S143.card_map_mul_card_inf_ker_of_hom (fixV L) φ
+  rw [hmap, hrange, hker, ← RankThree.S4Free.Stell.fixV_sup_eq_inf] at hcard
   exact hcard.symm
 
 theorem card_commV_sup (d : Hyp413Comm P D M L A B n) :
@@ -281,14 +282,14 @@ theorem commV_sup_LB (d : Hyp413Comm P D M L A B n) :
     refine sup_le (sup_le le_sup_left ?_) le_sup_right
     calc commV B ≤ fixV (A ⊔ B) := d.commV_B_le
       _ = commV A ⊔ fixV (L ⊔ B) := d.commV_sup_eq.symm
-      _ ≤ commV L ⊔ fixV (L ⊔ B) := sup_le_sup_right (B19.commV_mono d.leA) _
-  · exact sup_le_sup_right (B19.commV_mono le_sup_left) _
+      _ ≤ commV L ⊔ fixV (L ⊔ B) := sup_le_sup_right (H13.Mat.commV_mono_mat d.leA) _
+  · exact sup_le_sup_right (H13.Mat.commV_mono_mat le_sup_left) _
 
 theorem invariant (d : Hyp413Comm P D M L A B n) :
     ∀ g ∈ L ⊔ B, ∀ w ∈ commV L ⊔ fixV (L ⊔ B), g w ∈ commV L ⊔ fixV (L ⊔ B) := by
   have hXW : fixV (A ⊔ B) ≤ commV L ⊔ fixV (L ⊔ B) := by
     rw [← d.commV_sup_eq]
-    exact sup_le_sup_right (B19.commV_mono d.leA) _
+    exact sup_le_sup_right (H13.Mat.commV_mono_mat d.leA) _
   have hL' : ∀ x ∈ L, ∀ w ∈ commV L ⊔ fixV (L ⊔ B), x w ∈ commV L ⊔ fixV (L ⊔ B) := by
     intro x hx w hw
     obtain ⟨u, hu, f, hf, rfl⟩ := Subgroup.mem_sup.1 hw
@@ -346,7 +347,7 @@ theorem sup_fixV_eq_top (d : Hyp413Comm P D M L A B n) :
 theorem inf_fixV_eq (d : Hyp413Comm P D M L A B n) :
     (commV L ⊔ fixV (L ⊔ B)) ⊓ fixV L = fixV (L ⊔ B) := by
   have hFs : fixV (L ⊔ B) ≤ fixV L := fixV_anti le_sup_left
-  have hmul := card_sup_mul_card_inf' (X := commV L ⊔ fixV (L ⊔ B)) (Y := fixV L)
+  have hmul := card_sup_mul_card_inf_of_forall_commute (H := commV L ⊔ fixV (L ⊔ B)) (K := fixV L)
     fun a _ b _ => mul_comm a b
   rw [d.sup_fixV_eq_top, Subgroup.card_top, d.card_V] at hmul
   have h4 : (4 : ℕ) ^ n = (2 ^ n) ^ 2 := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem A312Out.of_mulEquiv {Y X : Type} [Group Y] [Group X] (e : Y ≃* X) (h :
   rcases h with h | ⟨n, hn, h⟩ | ⟨f, h⟩ | ⟨p, hp, hp2, h⟩ | h | h
   · exact Or.inl (hc ▸ h)
   · exact Or.inr (Or.inl ⟨n, hn, CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, CFSG.SectionRank.suzukiModel_of_mulEquiv e h⟩))
+  · exact Or.inr (Or.inr (Or.inl ⟨f, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e h⟩))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, hp, hp2, hc ▸ h⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (hc ▸ h)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (hc ▸ h)))))
@@ -53,7 +55,7 @@ theorem a312Out_of_alt {X : Type} [Group X] [Finite X] (f : K →* X)
     (hf : Function.Surjective f) {n : ℕ} (hn : 5 ≤ n) (hn8 : n ≤ 8)
     (e : X ≃* alternatingGroup (Fin n)) : A312Out Y := by
   have hc : Nat.card X = n.factorial / 2 := by
-    rw [Nat.card_congr e.toEquiv, card_alt (by omega)]
+    rw [Nat.card_congr e.toEquiv, card_altGroup (by omega)]
   refine a312Out_of_card_le hY hN hQ ψ hψ f hf ?_ ?_ <;> rw [hc]
   · interval_cases n <;> decide
   · interval_cases n <;> decide

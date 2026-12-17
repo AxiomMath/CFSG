@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3Defs
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPDMinus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPCPlusFrame
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

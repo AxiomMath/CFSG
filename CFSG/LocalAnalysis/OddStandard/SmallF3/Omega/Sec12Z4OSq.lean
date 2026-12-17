@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Pow
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Prod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -78,6 +79,6 @@ theorem z4o_card_sup_zpowers [Finite G] {H : Subgroup G} {x : G} (hx : orderOf x
         rw [← zpow_mod_orderOf, hx]
         simp [h]
       rwa [this] at hyH
-  rw [sec124_card_sup hcomm hbot, Nat.card_zpowers, hx]
+  rw [card_sup_eq_mul hcomm hbot, Nat.card_zpowers, hx]
 
 end CFSG.OddStandard.SmallF3.Omega

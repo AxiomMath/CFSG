@@ -22,13 +22,6 @@ variable {K : Type} [Field K] {m : ℕ}
 @[expose] def SmuOffFix (S : Finset (Fin m)) (j : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) : Prop :=
   ∀ x ∉ S, ∀ y : Fin m, blk j y x = if y = x then 1 else 0
 
-theorem smu_coord_side_plane (s : Fin m ⊕ Fin m) :
-    WitSpNs.coord (WitSpNs.side s) (WitSpNs.plane s) = s :=
-  WitSpNs.eq_of_plane_side (by simp) (by simp)
-
-theorem smu_plane_par (r : Fin m ⊕ Fin m) : WitSpNs.plane (par r) = WitSpNs.plane r := by
-  rcases r with i | i <;> rfl
-
 theorem smu_suppIn_single {S : Finset (Fin m)} {r : Fin m ⊕ Fin m} (hr : WitSpNs.plane r ∈ S) :
     SmuSuppIn S (Pi.single r (1 : K) : Fin m ⊕ Fin m → K) := by
   intro r' hr'
@@ -102,7 +95,7 @@ theorem SmuOffFix.suppIn_mulVec {S : Finset (Fin m)}
       CFSG.ClassicalInvolution.Models.SymplecticPairs.gram K m)
     (hj : SmuOffFix S j) {v : Fin m ⊕ Fin m → K} (hv : SmuSuppIn S v) : SmuSuppIn S (j *ᵥ v) := by
   intro r hr
-  have hr' : WitSpNs.plane (par r) ∉ S := by rwa [smu_plane_par]
+  have hr' : WitSpNs.plane (par r) ∉ S := by rwa [WitSpNs.plane_par]
   have hfix : j *ᵥ (Pi.single (par r) (1 : K) : Fin m ⊕ Fin m → K) = Pi.single (par r) 1 :=
     hj.mulVec_single (par r) hr'
   have key : (j *ᵥ v) ⬝ᵥ (gram K m *ᵥ Pi.single (par r) (1 : K)) =

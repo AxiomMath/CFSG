@@ -27,7 +27,7 @@ private theorem rowsB : rowsOf 253 Native.seedB = unlane 253 LB := by
   rw [SeedB.eq]
   exact rowsOf_seedRows (by norm_num) seedB_ok
 
-private theorem rows_B_cube :
+public theorem rows_B_cube :
     eqM 253 (powM 253 (rowsOf 253 Native.seedB) 3) (idM 253) = true := by
   have hd : 0 < 253 := by norm_num
   simp only [rowsB, powM_unlane hd idM_eq]

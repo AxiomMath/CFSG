@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma69S
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -8,15 +9,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open scoped Pointwise
-
-theorem card_inf_mul_relIndex {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card ↥(H ⊓ K) * H.relIndex K = Nat.card K := by
-  have h1 := Subgroup.card_mul_index (H.subgroupOf K)
-  have h2 : Nat.card ↥(H.subgroupOf K) = Nat.card ↥(H ⊓ K) := by
-    rw [← Subgroup.inf_subgroupOf_right H K]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : H ⊓ K ≤ K)).toEquiv
-  rw [h2] at h1
-  exact h1
 
 namespace Hyp69
 

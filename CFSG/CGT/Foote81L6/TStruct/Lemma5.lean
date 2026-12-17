@@ -3,6 +3,10 @@ module
 public import CFSG.CGT.Foote81L6.TStruct.DihProd
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.CGT.Foote81L6.TStruct.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -12,7 +16,7 @@ open Subgroup TStruct DihedralGroup
 
 theorem IsE64.map_conj_of_le {G : Type*} [Group G] {T E : Subgroup G} (hE : IsE64 T E) {g : G}
     (hg : E.map (MulAut.conj g).toMonoidHom ≤ T) : IsE64 T (E.map (MulAut.conj g).toMonoidHom) :=
-  ⟨hg, isElemAbelian_two_iff.2 (mul_self_map_conj hE.mul_self g), by rw [card_map_conj, hE.2.2]⟩
+  ⟨hg, KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 (mul_self_map_conj hE.mul_self g), by rw [card_map_conj, hE.2.2]⟩
 
 theorem TStruct.exists_sylow_subgroupOf_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] (T : Sylow p G) {E : Subgroup G} (hET : E ≤ T)
@@ -40,7 +44,7 @@ theorem TStruct.exists_sylow_subgroupOf_normalizer {G : Type*} [Group G] [Finite
   obtain ⟨h, hh, e⟩ := hfus x⁻¹ hEx
   have hw : x * h ∈ NE := by
     apply mem_normalizer_of_map_conj_eq
-    rw [← map_conj_map_conj, ← e, map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [← map_conj_map_conj, ← e, map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   have hle : ((P : Subgroup NE).map NE.subtype).map (MulAut.conj (x * h)⁻¹).toMonoidHom ≤
       (T : Subgroup G) ⊓ NE := by
     rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
@@ -87,7 +91,7 @@ theorem mem_normalizer_E64_of_odd (hab : ¬ IsConj D.a D.b₀) {Q : Subgroup G} 
     have h := hFkQ k
     rw [hFk] at h ⊢
     exact hF.map_conj_of_le (h.trans hQT)
-  have hF0 : Fk 0 = F := by rw [hFk, pow_zero, map_conj_one]
+  have hF0 : Fk 0 = F := by rw [hFk, pow_zero, LieType.Steinberg.map_conj_one]
   obtain ⟨XA, hXA⟩ : ∃ X : Subgroup G, X = ⨆ k, Fk k ⊓ D.A := ⟨_, rfl⟩
   obtain ⟨X0, hX0⟩ : ∃ X : Subgroup G, X = ⨆ k, Fk k ⊓ D.B₀ := ⟨_, rfl⟩
   obtain ⟨X1, hX1⟩ : ∃ X : Subgroup G, X = ⨆ k, Fk k ⊓ D.B₁ := ⟨_, rfl⟩
@@ -129,9 +133,9 @@ theorem mem_normalizer_E64_of_odd (hab : ¬ IsConj D.a D.b₀) {Q : Subgroup G} 
   obtain ⟨k₁, -, ⟨φ₁⟩⟩ := exists_dihedral_of_four D.B₀_iso.some hX0_le hF04 hF0'
   obtain ⟨k₂, -, ⟨φ₂⟩⟩ := exists_dihedral_of_four D.B₁_iso.some hX1_le hF14 hF1'
   have h01 : ∀ x ∈ XA, ∀ z ∈ X0, x * z = z * x := fun x hx z hz =>
-    D.A_comm_B₀B₁ x (hXA_le hx) z (mem_sup_left (hX0_le hz))
+    D.A_comm_B₀B₁ x (hXA_le hx) z (Subgroup.mem_sup_left (hX0_le hz))
   have h02 : ∀ x ∈ XA, ∀ z ∈ X1, x * z = z * x := fun x hx z hz =>
-    D.A_comm_B₀B₁ x (hXA_le hx) z (mem_sup_right (hX1_le hz))
+    D.A_comm_B₀B₁ x (hXA_le hx) z (Subgroup.mem_sup_right (hX1_le hz))
   have h12 : ∀ x ∈ X0, ∀ z ∈ X1, x * z = z * x := fun x hx z hz =>
     D.B₀_comm_B₁ x (hX0_le hx) z (hX1_le hz)
   have hi0 : XA ⊓ (X0 ⊔ X1) = ⊥ :=
@@ -142,7 +146,7 @@ theorem mem_normalizer_E64_of_odd (hab : ¬ IsConj D.a D.b₀) {Q : Subgroup G} 
   ·
     have hFX : F ≤ XA ⊔ (X0 ⊔ X1) := hdec.le.trans (sup_le_sup hFA (sup_le_sup hF0' hF1'))
     have := hF.finite
-    refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_
     have hyv : y * v * y⁻¹ ∈ T := hQT ((mem_normalizer_iff.1 hyQ v).1 (hFQ hv))
     have hc : v⁻¹ * (y * v * y⁻¹) ∈ T ⊓ centralizer (F : Set G) :=
       mem_inf.2 ⟨mul_mem (inv_mem (hF.1 hv)) hyv,
@@ -184,7 +188,7 @@ theorem exists_conj_eq_of_coprime_index [Finite G] (hab : ¬ IsConj D.a D.b₀) 
       map_conj_le hF'Q fun q hq => (mem_normalizer_iff.1 (inv_mem hs) q).1 hq
     have hx' := hxF _ (hF'.map_conj_of_le (hle.trans hQT)) hle
     exact conj_mem_normalizer_of_map_conj_eq
-      (by rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]) hx'
+      (by rw [map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]) hx'
   have hodd : ∀ x ∈ NQ, ∀ {M : ℕ}, Odd M → x ^ M = 1 → x ∈ K := fun x hx M hM hxM =>
     (hmemK x).2 ⟨hx, fun F' hF' hF'Q => D.mem_normalizer_E64_of_odd hab hQT hx hM hxM hF' hF'Q⟩
   have : (K.subgroupOf NQ).Normal :=
@@ -207,21 +211,21 @@ theorem exists_conj_eq_of_coprime_index [Finite G] (hab : ¬ IsConj D.a D.b₀) 
       have := hKn s⁻¹ (inv_mem (mem_inf.1 hs).2) _ hx
       rwa [show s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x by group] at this⟩
   have h1 : ((K ⊔ S).subgroupOf NQ).index ∣ (S.subgroupOf NQ).index :=
-    index_dvd_of_le fun x hx => mem_subgroupOf.2 (mem_sup_right (mem_subgroupOf.1 hx))
+    index_dvd_of_le fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_subgroupOf.1 hx))
   have h2 : ((K ⊔ S).subgroupOf NQ).index ∣ 2 ^ k := by
     rw [← hKidx]
-    exact index_dvd_of_le fun x hx => mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 hx))
+    exact index_dvd_of_le fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hx))
   have hidx1 : ((K ⊔ S).subgroupOf NQ).index = 1 :=
     Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k (Nat.Coprime.coprime_dvd_right h1 hidx).symm)
       h2
   have hgL : g ∈ K ⊔ S := subgroupOf_eq_top.1 (index_eq_one.1 hidx1) hg
-  obtain ⟨k', hk', s, hs, rfl⟩ := (mem_sup_iff_of_le_normalizer hSK).1 hgL
+  obtain ⟨k', hk', s, hs, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hSK).1 hgL
   refine ⟨s, (mem_inf.1 hs).1, ?_⟩
   have hFs : IsE64 T (F.map (MulAut.conj s).toMonoidHom) := hF.map_conj (mem_inf.1 hs).1
   have hFsQ : F.map (MulAut.conj s).toMonoidHom ≤ Q :=
     map_conj_le hFQ fun q hq => (mem_normalizer_iff.1 (mem_inf.1 hs).2 q).1 hq
   rw [← map_conj_map_conj]
-  exact map_conj_eq_self_of_mem_normalizer (((hmemK k').1 hk').2 _ hFs hFsQ)
+  exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (((hmemK k').1 hk').2 _ hFs hFsQ)
 
 end Local
 

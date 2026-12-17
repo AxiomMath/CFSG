@@ -54,12 +54,6 @@ structure Nodes (c : ACtx p f m Ω K z) where
   pair : ∀ a, a + 1 < m →
     ∃ W : Subgroup G, LinearBlockStandardPair (GaloisField p f) W (j a) (j (a + 1))
 
-omit [Finite G] in
-theorem mul_self_of_isClassicalMember {L : Subgroup G} {w : G} (h : IsClassicalMember p f L w) :
-    w * w = 1 := by
-  have := pow_orderOf_eq_one w
-  rwa [h.orderOf_eq_two, pow_two] at this
-
 theorem nodePair_disjoint {m a b : ℕ} (ha : a < m) (hb : b < m) (h : a + 2 ≤ b) :
     Disjoint (nodePair m a ha).1 (nodePair m b hb).1 := by
   rw [Finset.disjoint_left]

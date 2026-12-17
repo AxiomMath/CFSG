@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeneratedPairGrowthPair
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeneratedPairGrowthCanonical
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -36,7 +37,7 @@ theorem pairConfinement_theta_order (p : ℕ) (hp : p.Prime) (D : Subgroup G) :
 theorem pairConfinement_theta_normalizer (p : ℕ) (D : Subgroup G) :
     Subgroup.normalizer (D : Set G) ≤
       Subgroup.normalizer (minimalLocalFailurePairConfinementTheta p D : Set G) := by
-  apply generatedPairGrowth_normalizer_le_characteristic_image
+  apply normalizer_le_normalizer_characteristic_map
   rw [← generatedPairGrowth_literal_core_eq_canonical]
   exact prime_set_core_characteristic _
 
@@ -105,7 +106,7 @@ theorem pairConfinement_theta_maximizing_conjugate
           Nat.card (minimalLocalFailurePairConfinementTheta p (H ⊓ rightConjugate H s)) := by
   let T : Set G := conjugacyWithin N z \ (H : Set G)
   have hT : T.Nonempty := by
-    obtain ⟨n, hn, hnH⟩ := IsConcreteLE.not_le_iff_exists.mp hescape
+    obtain ⟨n, hn, hnH⟩ := not_le_iff_exists_mem_notMem.mp hescape
     refine ⟨rightConjugateElem z n, ⟨⟨⟨n, hn⟩, rfl⟩, ?_⟩⟩
     exact fun hmem => hnH ((pointClass_conjugate_mem_iff h n).mp hmem)
   obtain ⟨s, hs, hmax⟩ := Set.exists_max_image T

@@ -8,7 +8,6 @@ import CFSG.ClassicalInvolution.RouteD.TWYPlane
 public import CFSG.LieType.SeitzGeneration.OrthNonsplitTools
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniVanish
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.SeitzGeneration.HyperLinear
 public import CFSG.LieType.SeitzGeneration.OrthCubeBlocks

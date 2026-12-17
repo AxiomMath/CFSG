@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514E
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -9,52 +11,6 @@ namespace CFSG.ComponentClassification.Sol78.F514
 open CFSG Subgroup CFSG.Quasithin
 
 variable {G : Type} [Group G]
-
-theorem isPGroup_closure_pair {z w : G} (hz : z * z = 1) (hw : w * w = 1)
-    (hzw : (z * w) ^ 4 = 1) : IsPGroup 2 (closure ({z, w} : Set G)) := by
-  set u := z * w with hu
-  have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have hzu : ∀ k : ℤ, z * u ^ k = u ^ (-k) * z := fun k => by
-    have h1 : z * u * z⁻¹ = u⁻¹ := by
-      rw [hu, hzinv, mul_inv_rev, inv_eq_of_mul_eq_one_right hw, hzinv,
-        show z * (z * w) * z = (z * z) * w * z by group, hz, one_mul]
-    have h2 : z * u ^ k * z⁻¹ = u ^ (-k) := by
-      rw [← conj_zpow, h1, inv_zpow, zpow_neg]
-    calc z * u ^ k = (z * u ^ k * z⁻¹) * z := by group
-      _ = u ^ (-k) * z := by rw [h2]
-  let M : Subgroup G :=
-    { carrier := {x | ∃ k : ℤ, x = u ^ k ∨ x = u ^ k * z}
-      one_mem' := ⟨0, Or.inl (by simp)⟩
-      mul_mem' := by
-        rintro x y ⟨a, rfl | rfl⟩ ⟨b, rfl | rfl⟩
-        · exact ⟨a + b, Or.inl (by rw [zpow_add])⟩
-        · exact ⟨a + b, Or.inr (by rw [zpow_add]; group)⟩
-        · exact ⟨a - b, Or.inr (by rw [mul_assoc, hzu, ← mul_assoc, ← zpow_add, sub_eq_add_neg])⟩
-        · refine ⟨a - b, Or.inl ?_⟩
-          rw [show u ^ a * z * (u ^ b * z) = u ^ a * (z * u ^ b) * z by group, hzu,
-            show u ^ a * (u ^ (-b) * z) * z = u ^ a * u ^ (-b) * (z * z) by group, hz, mul_one,
-            ← zpow_add, sub_eq_add_neg]
-      inv_mem' := by
-        rintro x ⟨a, rfl | rfl⟩
-        · exact ⟨-a, Or.inl (by rw [zpow_neg])⟩
-        · refine ⟨a, Or.inr ?_⟩
-          rw [mul_inv_rev, hzinv, ← zpow_neg, hzu, neg_neg] }
-  have hle : closure ({z, w} : Set G) ≤ M := by
-    rw [closure_le]
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact ⟨0, Or.inr (by simp)⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [← hzu, zpow_one, hu, ← mul_assoc, hz, one_mul]
-  intro x
-  obtain ⟨k, hk | hk⟩ := hle x.2
-  · refine ⟨2, Subtype.ext ?_⟩
-    rw [Subgroup.coe_pow, hk, Subgroup.coe_one, show 2 ^ 2 = 4 by norm_num, ← zpow_natCast,
-      ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hzw, one_zpow]
-  · refine ⟨1, Subtype.ext ?_⟩
-    rw [Subgroup.coe_pow, hk, Subgroup.coe_one, pow_one, sq, show u ^ k * z * (u ^ k * z) =
-      u ^ k * (z * u ^ k) * z by group, hzu, show u ^ k * (u ^ (-k) * z) * z =
-      (u ^ k * u ^ (-k)) * (z * z) by group, hz, ← zpow_add, add_neg_cancel, zpow_zero, mul_one]
 
 omit [Group G] in
 theorem two_mul_half_succ_of_odd {o : ℕ} (ho : Odd o) : 2 * ((o + 1) / 2) = o + 1 := by
@@ -135,7 +91,7 @@ theorem isSolvable_of_isolated_pair [Finite G] {z t : G} (hz : z * z = 1) (ht : 
       _ = z * (z * t) * t := by rw [hzt]
       _ = 1 := by rw [← mul_assoc, hz, one_mul, ht])
   have hmemD : ∀ x : X, x ∈ D → x = 1 ∨ x = d' := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers_two hd'2 hx
+    eq_one_or_eq_of_mem_zpowers_of_mul_self hd'2 hx
   have hπeq : ∀ a b : X, π a = π b ↔ a⁻¹ * b ∈ D := fun a b => QuotientGroup.eq
   have hzb1 : zb ≠ 1 := by
     intro h1
@@ -180,14 +136,14 @@ theorem isSolvable_of_isolated_pair [Finite G] {z t : G} (hz : z * z = 1) (ht : 
       rcases hzw2 with h | h
       · rw [h4e, h, one_mul]
       · rw [h4e, h, hdd]
-    have hcp := isPGroup_closure_pair hz hw2 h4
+    have hcp := isPGroup_two_closure_dihedral hz hw2 h4
     have hcX : closure ({z, w} : Set G) ≤ X := by
       rw [closure_le]
       intro x hx
       rcases hx with rfl | rfl
       · exact hzX
       · exact hwX
-    obtain ⟨k, hkX, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hP hcX hcp
+    obtain ⟨k, hkX, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP hcX hcp
     have hkz := hcl k hkX (hk z (subset_closure (by simp)))
     have hkw : (g'⁻¹ * ⟨k, hkX⟩ : X)⁻¹ * z * ((g'⁻¹ * ⟨k, hkX⟩ : X) : G) ∈ P := by
       have := hk w (subset_closure (by simp))
@@ -305,7 +261,7 @@ theorem isSolvable_of_isolated_pair [Finite G] {z t : G} (hz : z * z = 1) (ht : 
       have hle : M ≤ Kx ⊔ zpowers g₀ := by
         intro g hg
         by_cases hgK : g ∈ Kx
-        · exact mem_sup_left hgK
+        · exact Subgroup.mem_sup_left hgK
         · have hzg : g⁻¹ * z' * g = z' * d' := by
             rcases hmemM g hg with h | h
             · exfalso; apply hgK
@@ -334,13 +290,13 @@ theorem isSolvable_of_isolated_pair [Finite G] {z t : G} (hz : z * z = 1) (ht : 
               _ = z' * (g * g₀⁻¹) := by group
           have : g = (g * g₀⁻¹) * g₀ := by group
           rw [this]
-          exact mul_mem (mem_sup_left hgg) (mem_sup_right (mem_zpowers g₀))
+          exact mul_mem (Subgroup.mem_sup_left hgg) (Subgroup.mem_sup_right (mem_zpowers g₀))
       have hzp : Group.IsSolvable (zpowers g₀) := Group.isSolvable_of_comm fun a b => by
         obtain ⟨_, i, rfl⟩ := a
         obtain ⟨_, j, rfl⟩ := b
         exact Subtype.ext (Commute.zpow_zpow_self g₀ i j).eq
       have hsup : Group.IsSolvable ↥(Kx ⊔ zpowers g₀) :=
-        A3.isSolvable_sup_of_le_normalizer ((zpowers_le_of_mem (hMn hg₀M)))
+        B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer ((zpowers_le_of_mem (hMn hg₀M)))
       exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
         (Subgroup.inclusion_injective hle)
   have hCsolv : Group.IsSolvable (centralizer ({zb} : Set (X ⧸ D))) := by
@@ -355,13 +311,13 @@ theorem isSolvable_of_isolated_pair [Finite G] {z t : G} (hz : z * z = 1) (ht : 
         have := hNn.conj_mem _ hh g⁻¹
         rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this⟩
   have hsup : Group.IsSolvable ↥(N ⊔ centralizer ({zb} : Set (X ⧸ D))) :=
-    A3.isSolvable_sup_of_le_normalizer hNnorm
+    B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hNnorm
   have htop : N ⊔ centralizer ({zb} : Set (X ⧸ D)) = ⊤ := by
     rw [eq_top_iff]
     intro g _
     obtain ⟨k, hkN, hkC⟩ := hcover g
     rw [show g = k * (k⁻¹ * g) by group]
-    exact mul_mem (mem_sup_left hkN) (mem_sup_right hkC)
+    exact mul_mem (Subgroup.mem_sup_left hkN) (Subgroup.mem_sup_right hkC)
   have hXb : Group.IsSolvable (X ⧸ D) := by
     rw [htop] at hsup
     exact Group.isSolvable_of_surjective (f := (Subgroup.topEquiv (G := X ⧸ D)).toMonoidHom)

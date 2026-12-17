@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiPartnerClass
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiPartnerM1
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,7 +78,7 @@ theorem exists_xiCaseLModel_E6 {f : ℕ} (hf : 2 ≤ f) {K' : Type} [Field K'] [
     ∃ (J : Subgroup (ModGL TwistTag.E6.tag K')) (eJ : J ≃* adjointGroup .F4 K'),
       XiCaseLModel (adjointGroup TwistTag.E6.tag K') J η eJ ⊤ ⟨_, hx⟩ := by
   have hf1 : 1 ≤ f := by omega
-  have := charP_two_of_natCard_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   have h2 : (2 : K') = 0 := CharP.cast_eq_zero K' 2
   have hM' : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
     rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
@@ -165,8 +168,8 @@ theorem exists_xiCaseLModel_twistedE6 {f : ℕ} (hf : 2 ≤ f) {K₂ : Type} [Fi
   have := TwistedE6Pilot.charP_two_of_card hf1 hK₂
   have h2 : (2 : K₂) = 0 := CharP.cast_eq_zero K₂ 2
   have hk : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
-  have := charP_two_of_natCard_eq_two_pow hk
-  have : Finite (GaloisField 2 f) := finite_of_natCard_eq_two_pow hk
+  have := charTwo_of_natCard_eq_two_pow hk
+  have : Finite (GaloisField 2 f) := finite_of_card_eq_two_pow hk
   have h2k : (2 : GaloisField 2 f) = 0 := CharP.cast_eq_zero _ 2
   obtain ⟨ι⟩ := E6GraphFullCoset.nonempty_ringHom_of_card hf1 hk hK₂
   let _ : Algebra (GaloisField 2 f) K₂ := ι.toAlgebra
@@ -211,7 +214,7 @@ theorem exists_xiCaseLModel_twistedE6 {f : ℕ} (hf : 2 ≤ f) {K₂ : Type} [Fi
         (Units.map (algebraMap (GaloisField 2 f) K₂).toMonoidHom c₀)) =
         baseChangeGL (algebraMap (GaloisField 2 f) K₂)
           (rootDiagUnit TwistTag.E6.tag (corootTuple δ c₀)) := by
-      refine Eq.trans ?_ (baseChangeGL_rootDiagUnit (algebraMap (GaloisField 2 f) K₂)
+      refine Eq.trans ?_ (baseChangeGL_rootDiagUnit_eq_map (algebraMap (GaloisField 2 f) K₂)
         (τ := TwistTag.E6.tag) (corootTuple δ c₀)).symm
       congr 1
       funext i

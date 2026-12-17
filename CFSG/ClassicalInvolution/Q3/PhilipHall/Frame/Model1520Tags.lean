@@ -5,6 +5,7 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinates
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataSemilinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointReindexCovarianceBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -36,10 +37,5 @@ variable {K : Type} [Field K] [Finite K]
       ProjOrthDerived (coordinateQuadMinus n K hn b c) :=
   (statedProjectiveReindexEquiv (minusIndexEquiv n hn) (quadMinus n K b c)
     (coe_quadMinus n K b c)).trans (coordBridge (coordinateQuadMinus n K hn b c) hd)
-
-theorem ringChar_ne_two_of_card_eq_three (hK3 : Nat.card K = 3) : ringChar K ≠ 2 := by
-  intro h
-  have h3 : ((2 : ℕ) : K) = 0 := (ringChar.spec K 2).mpr (by rw [h])
-  exact two_ne_zero_of_card_eq_three hK3 (by simpa using h3)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux

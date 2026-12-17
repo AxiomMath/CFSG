@@ -6,6 +6,8 @@ import CFSG.GroupTheory.OddCentralQuotient
 import CFSG.GroupTheory.CardMapInfKer
 import CFSG.GroupTheory.InvariantSubgroup
 import CFSG.RankThree.GF2n.Tim79aSec22Adapter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -24,7 +26,7 @@ theorem RootSetup.isPGroup (h : RootSetup X Δ f) {A : Subgroup K} (hA : A ∈ �
 omit [Finite K] in
 private theorem RootSetup.four_le_pow (h : RootSetup X Δ f) : 4 ≤ 2 ^ f :=
   calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := pow_le_pow_right' (by norm_num) h.two_le
+    _ ≤ 2 ^ f := pow_le_pow_right (by norm_num) h.two_le
 
 omit [Finite K] in
 theorem RootSetup.isPerfect (h : RootSetup X Δ f) : Group.IsPerfect ↥X := by
@@ -187,7 +189,7 @@ theorem RootSetup.conj_mem_quotDelta (h : RootSetup X Δ f) :
   rintro A' ⟨A, hA, rfl⟩ y
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥X) y
   refine ⟨conjSubgroup (x : K) A, h.conj_mem A hA (x : K) x.2, ?_⟩
-  rw [quotSub, Tim79a.subgroupOf_conjSubgroup, ← CFSG.GroupTheory.map_conjSubgroup]
+  rw [quotSub, Tim79a.subgroupOf_conjSubgroup, ← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75]
 
 theorem RootSetup.quot_pair (h : RootSetup X Δ f) : ∀ A' ∈ quotDelta X Δ,
     ∀ B' ∈ quotDelta X Δ, A' ≠ B' → ⁅A', B'⁆ = ⊥ ∨ IsL2Gen A' B' := by
@@ -211,7 +213,7 @@ private theorem RootSetup.isRootClass_quot (h : RootSetup X Δ f) :
         show (conjSubgroup x A₀).subgroupOf X =
           conjSubgroup ⟨x, hx⟩ (A₀.subgroupOf X) from
           Tim79a.subgroupOf_conjSubgroup X A₀ ⟨x, hx⟩]
-      exact CFSG.GroupTheory.map_conjSubgroup (quotMap X) (A₀.subgroupOf X) ⟨x, hx⟩
+      exact LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 (quotMap X) (A₀.subgroupOf X) ⟨x, hx⟩
     · rintro ⟨y, rfl⟩
       exact h.conj_mem_quotDelta (quotSub X A₀) ⟨A₀, hA₀, rfl⟩ y
   · rintro A' ⟨A, hA, rfl⟩

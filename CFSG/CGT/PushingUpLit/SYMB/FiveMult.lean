@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SYMB.FiveCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,7 +23,7 @@ theorem multB_le (σ : H ≃* H) (x : H) : multB (σ x) ≤ multB x := by
   · rintro A ⟨hA, hx⟩
     refine ⟨?_, ?_⟩
     · have := (isMaxElemAbelian_map_mulEquiv σ.symm (H := ⊤) (A := A)).2 hA
-      rwa [C1GN.map_top_mulEquiv] at this
+      rwa [map_top_mulEquiv] at this
     · rw [Subgroup.mem_map_equiv]
       simpa using hx
   · intro A₁ _ A₂ _ h
@@ -50,10 +51,6 @@ end Mult
 section Bridge
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {T : Subgroup Γ}
-
-omit [Finite Γ] in
-theorem le_baum_of_member {A : Subgroup Γ} (hA : IsMaxElemAbelian T A) : A ≤ baum T :=
-  (B6.le_thompsonJ hA).trans (B6.thompsonJ_le_baum T)
 
 omit [Finite Γ] in
 theorem isMax_baum_of_isMax {A : Subgroup Γ} (hA : IsMaxElemAbelian T A) :

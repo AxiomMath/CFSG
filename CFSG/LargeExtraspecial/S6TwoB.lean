@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S6TwoA
 public import CFSG.LargeExtraspecial.S6Five
 public import CFSG.LargeExtraspecial.S6OneC
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -30,10 +31,10 @@ include H C ht ht1 hVQ hA
 
 theorem card_spPointRadical_eq_two_mul_a6 :
     Nat.card (spPointRadical (beta H C ht ht1 hVQ) (aV ht)) = 2 * Nat.card (LmodN S g t) := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have hle := LmodN_le_spPointRadical H C ht ht1 hVQ
   have hlt : LmodN S g t < spPointRadical (beta H C ht ht1 hVQ) (aV ht) :=
-    lt_of_le_of_ne hle fun h => hA.tau_not_mem (h ▸ spTransvection_mem_U _ _)
+    lt_of_le_of_ne hle fun h => hA.tau_not_mem (h ▸ spTransvection_mem_spPointRadical _ _)
   have h1 := card_spPointRadical_le_two_mul H C ht ht1 hVQ
   obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hle
   have h2 := Subgroup.card_lt_of_lt hlt
@@ -72,7 +73,7 @@ theorem LhmodN_props_a6 :
   set e := resV H.conj_mem t ⟨S.ρ h, hh⟩ with he
   have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
   have hea : e (aV ht) = bV hth := resV_aV H.conj_mem ht hh hth
-  have heI : e ∈ LinearMap.BilinForm.isometryGroup β := RmodN_le_isometryGroup H C ht ht1 hVQ heR
+  have heI : e ∈ LinearMap.isometryGroup β := RmodN_le_isometryGroup H C ht ht1 hVQ heR
   have heb : e⁻¹ (bV hth) = aV ht := by
     rw [← hea]
     exact e.symm_apply_apply _
@@ -97,7 +98,7 @@ theorem LhmodN_props_a6 :
     rw [hL]
     rintro ⟨w, hw, hwe⟩
     have hd' : β (e⁻¹ (bV hth)) (e⁻¹ d) = 0 :=
-      (LinearMap.BilinForm.mem_isometryGroup_iff.mp (inv_mem heI) (bV hth) d).trans hd
+      (LinearMap.mem_isometryGroup_iff.mp (inv_mem heI) (bV hth) d).trans hd
     have hd'' : β (aV ht) (e⁻¹ d) = 0 := by rwa [heb] at hd'
     have h1 : w = e⁻¹ * spRho hβa hd 0 * e⁻¹⁻¹ := by
       rw [← hwe]

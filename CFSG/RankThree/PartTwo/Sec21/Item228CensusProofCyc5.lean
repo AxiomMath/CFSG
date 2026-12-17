@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofSeven
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem cyc5_apply_of_fixed {c : Module.End K V} {v : V} (hv : c v = v) :
 theorem cyc5_apply_of_eigen {c : Module.End K V} {v : V} {t : K} (hv : c v = t • v) :
     (cyc5 c) v = cyc5 t • v := by
   rw [cyc5, LinearMap.sum_apply, cyc5, sum_smul]
-  exact sum_congr rfl fun k _ => pow_apply_of_eigen hv k
+  exact sum_congr rfl fun k _ => pow_apply_of_eigen' hv k
 
 theorem cyc5_apply_of_quadratic {c : Module.End K V} {v : V} {a b : K}
     (hv : c (c v) = -a • c v - b • v) :

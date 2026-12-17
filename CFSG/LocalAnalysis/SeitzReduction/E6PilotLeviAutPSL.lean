@@ -39,9 +39,9 @@ theorem blockSpecialLinear_pair_eq_sup {n : ℕ} {K : Type*} [Field K] {a b : Fi
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
     rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
     · exact absurd rfl hij
-    · exact mem_sup_left ⟨Multiplicative.ofAdd c, by
+    · exact Subgroup.mem_sup_left ⟨Multiplicative.ofAdd c, by
         rw [Matrix.SpecialLinearGroup.transvectionHom_apply]; rfl⟩
-    · exact mem_sup_right ⟨Multiplicative.ofAdd c, by
+    · exact Subgroup.mem_sup_right ⟨Multiplicative.ofAdd c, by
         rw [Matrix.SpecialLinearGroup.transvectionHom_apply]; rfl⟩
     · exact absurd rfl hij
   · refine sup_le ?_ ?_
@@ -99,7 +99,7 @@ theorem range_xLeviHom :
     (xLeviHom K).range = EPilot.rootPerpLevi .E6 K (Pi.single (0 : Fin 6) 1) := by
   apply Subgroup.map_injective (adjointGroup .E6 K).subtype_injective
   rw [EPilot.rootPerpLevi, subgroupOf_map_subtype,
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _),
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _),
     ← map_conj_e6RepConj_zero_rootSpan_perpRoots,
     ← a5LeviRoots_eq_perpRoots, ← map_subtype_a5Levi, ← range_slToAdjointE6, xLeviHom,
     MonoidHom.range_comp, Subgroup.map_map, Subgroup.map_map]

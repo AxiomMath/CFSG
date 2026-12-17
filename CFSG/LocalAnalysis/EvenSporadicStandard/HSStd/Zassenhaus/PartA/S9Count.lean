@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFullness
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -184,7 +186,7 @@ theorem ncard_conjCommSet_le_of_twist (hL : IsSporadic ↥L .HS)
         (y ∉ L ∧ t * y ∈ L ∧ orderOf (t * y) = 2 ∧
           Nat.card ↥(L ⊓ centralizer ({t * y} : Set G)) = 2880)) := by
     rintro y ⟨hxy, hyt⟩
-    have hy2 : orderOf y = 2 := (orderOf_eq_of_isConj' hxy).symm.trans hx2
+    have hy2 : orderOf y = 2 := (HNRecog.Section3.orderOf_eq_of_isConj_five hxy).symm.trans hx2
     refine ⟨hy2, ?_⟩
     have hy1 : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two_fullness hy2
     have hyC : y ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 hyt.eq

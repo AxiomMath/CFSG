@@ -6,6 +6,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.Defs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AS3Rec
 import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -66,17 +68,6 @@ theorem IsSym3Free.eq_one_of_inv {X : Type*} [Group X] [Finite X] (hX : IsSym3Fr
     (orderOf_eq_prime hy hy1) (by rwa [← pow_two]) hay
   exact (isSym3Free_iff X).1 hX _ e.toMonoidHom e.surjective
 
-theorem isPGroup_oTwo (X : Type*) [Group X] [Finite X] : IsPGroup 2 (oTwo X) :=
-  CFSG.isPGroup_of_isPiSubgroup_singleton (CFSG.LocalCores.piCore_isPiSubgroup _)
-
-private theorem eq_one_of_pow_three {G : Type*} [Group G] {P : Subgroup G} (hP : IsPGroup 2 P)
-    {x : G} (hx : x ∈ P) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have : x ^ Nat.gcd (2 ^ k) 3 = 1 := pow_gcd_eq_one.2 ⟨hk', hx3⟩
-  rwa [hcop.gcd_eq_one, pow_one] at this
-
 private theorem eq_bot_of_normal_of_isPGroup_two {M : Subgroup (Equiv.Perm (Fin 3))}
     (hM : M.Normal) (h2 : IsPGroup 2 M) : M = ⊥ := by
   have key : ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 ≠ 1 → ∃ τ : Equiv.Perm (Fin 3),
@@ -96,11 +87,11 @@ theorem IsAdmissibleHost.restrict {S : Type*} [Group S] {X : Type*} [Group X] {�
   have := h.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := h.sylow
-  have hQK : oTwo X ≤ K := ((isPGroup_oTwo X).le_sylow_of_normal P).trans (hP.le.trans hK)
+  have hQK : oTwo X ≤ K := ((Stell.oTwo_isPGroup X).le_sylow_of_normal P).trans (hP.le.trans hK)
   have hle : (oTwo X).subgroupOf K ≤ oTwo K :=
     CFSG.LocalCores.le_piCore_of_normal inferInstance
       (CFSG.isPiSubgroup_singleton_of_isPGroup (q := ⟨2, Nat.prime_two⟩)
-        ((isPGroup_oTwo X).comap_subtype (K := K)))
+        ((Stell.oTwo_isPGroup X).comap_subtype (K := K)))
   refine ⟨inferInstance, h.sym4Free.subgroup K,
     fun a b hab => h.injective (congrArg Subtype.val hab),
     ⟨P.subtype (hP.le.trans hK), ?_⟩, ?_⟩
@@ -114,22 +105,6 @@ theorem IsAdmissibleHost.restrict {S : Type*} [Group S] {X : Type*} [Group X] {�
       simpa using congrArg Subtype.val this
     exact hle (by simpa [mem_subgroupOf] using h.centralizer_le hkX)
 
-private theorem isPGroup_zpowers {G : Type*} [Group G] {p k : ℕ} {g : G} (hg : g ^ p ^ k = 1) :
-    IsPGroup p (zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
-private theorem two_dvd_card {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
-    (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥) : 2 ∣ Nat.card Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).2 hQ1
-  obtain ⟨n, hn, hcard⟩ := hQ.nontrivial_iff_card.1 this
-  rw [hcard]
-  exact dvd_pow_self 2 hn.ne'
-
 private theorem exists_ne_one_conj_eq {X : Type*} [Group X] [Finite X] {Q : Subgroup X}
     [Q.Normal] (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥) {g : X} {k : ℕ} (hg : g ^ 2 ^ k = 1) :
     ∃ q ∈ Q, q ≠ 1 ∧ g * q * g⁻¹ = q := by
@@ -138,8 +113,8 @@ private theorem exists_ne_one_conj_eq {X : Type*} [Group X] [Finite X] {Q : Subg
     MulAction.compHom Q ((MulAut.conjNormal (H := Q)).comp (zpowers g).subtype)
   have hfix : (1 : Q) ∈ MulAction.fixedPoints (zpowers g) Q := fun h =>
     show MulAut.conjNormal (h : X) (1 : Q) = 1 from map_one _
-  obtain ⟨b, hb, hne⟩ := (isPGroup_zpowers hg).exists_fixed_point_of_prime_dvd_card_of_fixed_point
-    Q (two_dvd_card hQ hQ1) hfix
+  obtain ⟨b, hb, hne⟩ := (ClassicalInvolution.Q3.isPGroup_zpowers hg).exists_fixed_point_of_prime_dvd_card_of_fixed_point
+    Q (two_dvd_card_of_ne_bot hQ hQ1) hfix
   refine ⟨b, b.2, fun h => hne (Subtype.ext h.symm), ?_⟩
   have h1 : MulAut.conjNormal g b = b := hb ⟨g, mem_zpowers g⟩
   rw [← MulAut.conjNormal_apply, h1]
@@ -327,7 +302,7 @@ private theorem exists_inverted_of_surjective {A : Type*} [Group A] [Finite A]
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two Nat.prime_three).1
       (Nat.prime_two.dvd_of_dvd_pow h2)
     omega
-  obtain ⟨x, hx⟩ := (isPGroup_zpowers hσord).nonempty_fixed_point_of_prime_not_dvd_card Ω hΩ
+  obtain ⟨x, hx⟩ := (ClassicalInvolution.Q3.isPGroup_zpowers hσord).nonempty_fixed_point_of_prime_not_dvd_card Ω hΩ
   have hσx : σ x = x := hx ⟨σ, mem_zpowers σ⟩
   have htx : t * x.1 * t⁻¹ = x.1⁻¹ := by
     have h1 : (t * x.1 * t⁻¹)⁻¹ = x.1 := congrArg Subtype.val hσx
@@ -440,7 +415,7 @@ private theorem commute_of_isSym4Free (n : ℕ) : ∀ (X : Type u) [Group X] [Fi
         _ = 1 := by rw [hq.2, mul_one, mul_inv_cancel]⟩⟩
     rcases hmin E hEn (fun q hq => hq.1) with h | h
     · exfalso
-      obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (two_dvd_card hQ hQ1)
+      obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (two_dvd_card_of_ne_bot hQ hQ1)
       have hxE : (x : X) ∈ E := ⟨x.2, by
         have := pow_orderOf_eq_one x
         rw [hx, pow_two] at this
@@ -746,12 +721,12 @@ theorem isSym3Free_of_isSym4Free {X : Type u} [Group X] [Finite X] (h4 : IsSym4F
   rw [isSym3Free_iff]
   intro A φ hφ
   obtain ⟨y, t, hy1, hy3, ⟨k, hk⟩, hty⟩ := exists_inverted_of_surjective φ hφ
-  have hcomm := commute_of_isSym4Free _ X (oTwo X) rfl h4 (isPGroup_oTwo X) (y : X) (t : X)
+  have hcomm := commute_of_isSym4Free _ X (oTwo X) rfl h4 (Stell.oTwo_isPGroup X) (y : X) (t : X)
     (by simpa using congrArg Subtype.val hy3) ⟨k, by simpa using congrArg Subtype.val hk⟩
     (by simpa using congrArg Subtype.val hty)
   have hyC : (y : X) ∈ centralizer (oTwo X : Set X) :=
     mem_centralizer_iff.2 fun q hq => (hcomm q hq).symm
-  exact hy1 (Subtype.ext (eq_one_of_pow_three (isPGroup_oTwo X) (hC hyC)
+  exact hy1 (Subtype.ext (eq_one_of_pow_three (Stell.oTwo_isPGroup X) (hC hyC)
     (by simpa using congrArg Subtype.val hy3)))
 
 universe u in

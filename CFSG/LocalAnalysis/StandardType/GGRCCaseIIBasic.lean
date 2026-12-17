@@ -143,3 +143,25 @@ theorem ggRC_small_of_card_II
     _ < p ^ (Fintype.card Λ * (Fintype.card Λ - 1) / 2) := harith
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggTT_nt_sup {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
+    (hH : GGResHyp p B Bs x L D J y K) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
+    (ι : Additive ↥Bs ≃+ V) {ψ : MulAut ↥Bs}
+    (hψ : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs) :
+    ¬ (Module.finrank (ZMod p) (ggLinMove (ggLin (p := p) ι ψ)) = 1 ∧
+      ∀ w, ggLin (p := p) ι ψ (ggLin (p := p) ι ψ w - w) = ggLin (p := p) ι ψ w - w) := by
+  intro hcond
+  have hψind : ψ ∈ ggInduced ⊤ Bs := by
+    have hle_top : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs :=
+      sup_le (ggAutomizer_mono Bs (le_top)) (ggAutomizer_mono Bs (le_top))
+    have hmem := hle_top hψ
+    rw [ggAutomizer_eq] at hmem
+    exact hmem
+  exact hH.2.2.2.1 ψ hψind (ggRC_isTransvection_of_lin ι ψ hcond)
+
+end CFSG.StandardType

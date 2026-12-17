@@ -8,9 +8,7 @@ public import CFSG.Quasithin.EmptyFaithful.ModHRho
 public import CFSG.Quasithin.EmptyFaithful.ModHInn
 public import CFSG.Quasithin.EmptyFaithful.ModHSolv
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2204
 public import Certificates.Certificate4075
 public import Certificates.Certificate7118
 public import Certificates.Certificate7123
@@ -22,21 +20,6 @@ namespace CFSG.Quasithin.ModH.M23c
 open CFSG.Open CFSG.Quasithin CFSG.Blueprint CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat
 open CFSG.Quasithin.ModH CFSG.Quasithin.ModH.M23b CFSG.Quasithin.E2P.SporB
 open CFSG.Sporadic.Schreier CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem exists_equiv_map_eq {Γ X : Type} [Group Γ] [Finite Γ] [Group X] [Finite X]
-    {S : Subgroup Γ} (hS : IsSylowTwoOf S ⊤) (e : X ≃* Γ) {T : Subgroup X}
-    (hT : IsSylowTwoOf T ⊤) : ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
-  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
-  obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
-  have hST : S = (T.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-    have := congrArg (fun T : Sylow 2 Γ => (T : Subgroup Γ)) hg
-    exact this.symm
-  refine ⟨e.trans (MulAut.conj g), ?_⟩
-  rw [hST, Subgroup.map_map]
-  rfl
 
 theorem not_configData
     (hns : ¬ Group.IsSolvable G23)
@@ -63,7 +46,7 @@ theorem not_configData_of_equiv
     {Q : Type} [Group Q] [Finite Q]
     (e : Q ≃* G23) (hns : ¬ Group.IsSolvable Q) {Sb Yb : Subgroup Q} (hd : ConfigData Q Sb Yb) :
     False := by
-  obtain ⟨ψ, hψ⟩ := exists_equiv_map_eq (m23_S_sylow) e hd.sylow
+  obtain ⟨ψ, hψ⟩ := S151S9U.exists_equiv_map_eq_sylow (m23_S_sylow) e hd.sylow
   have hd' := hd.of_equiv ψ
   rw [hψ] at hd'
   refine not_configData (fun hsolv => hns ?_) hd'

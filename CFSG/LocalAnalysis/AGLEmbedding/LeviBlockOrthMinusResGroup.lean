@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFourExtract
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusSixExtract
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockThreeFivesGroup
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -19,24 +21,6 @@ section Transport
 
 variable {K : Type*} [Field K] {V₁ V₂ : Type*} [AddCommGroup V₁] [Module K V₁] [AddCommGroup V₂]
   [Module K V₂] {Q₁ : QuadraticForm K V₁} {Q₂ : QuadraticForm K V₂}
-
-theorem orthMinus_map_autCongr_orthogonalGroup (e : Q₁.IsometryEquiv Q₂) :
-    (TauCeti.QuadraticMap.orthogonalGroup Q₁).map
-      (LinearEquiv.autCongr e.toLinearEquiv).toMonoidHom =
-        TauCeti.QuadraticMap.orthogonalGroup Q₂ := by
-  ext g
-  constructor
-  · rintro ⟨f, hf, rfl⟩
-    refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.2 fun m => ?_
-    rw [MulEquiv.coe_toMonoidHom, LinearEquiv.autCongr_apply_apply]
-    erw [e.map_app, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hf, ← e.map_app,
-      e.apply_symm_apply]
-  · intro hg
-    refine ⟨(LinearEquiv.autCongr e.toLinearEquiv).symm g,
-      TauCeti.QuadraticMap.mem_orthogonalGroup_iff.2 fun m => ?_, MulEquiv.apply_symm_apply _ _⟩
-    rw [LinearEquiv.autCongr_symm_apply_apply]
-    erw [← e.map_app, e.apply_symm_apply, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hg,
-      e.map_app]
 
 theorem orthMinus_map_autCongr_commutator (e : Q₁.IsometryEquiv Q₂) :
     ⁅TauCeti.QuadraticMap.orthogonalGroup Q₁, TauCeti.QuadraticMap.orthogonalGroup Q₁⁆.map
@@ -73,12 +57,6 @@ noncomputable abbrev orthResDer (m : ℕ) :
     Subgroup (((Fin m ⊕ Fin m → K) × (Fin 2 → K)) ≃ₗ[K] ((Fin m ⊕ Fin m → K) × (Fin 2 → K))) :=
   ⁅TauCeti.QuadraticMap.orthogonalGroup (quadTail m (minusTailForm K b c)),
     TauCeti.QuadraticMap.orthogonalGroup (quadTail m (minusTailForm K b c))⁆
-
-omit [Finite K] [CharP K 2] in
-theorem minusTail_zero_apply (v : (Fin 0 ⊕ Fin 0 → K) × (Fin 2 → K)) :
-    quadTail 0 (minusTailForm K b c) v = minusTailForm K b c v.2 := by
-  rw [quadTail_apply, quadPlus_apply]
-  simp
 
 @[expose] noncomputable def minusTailZeroIsometry :
     (quadTail 0 (minusTailForm K b c)).IsometryEquiv (minusTailForm K b c) :=
@@ -168,7 +146,7 @@ theorem orthResDer_two_facts (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
 theorem orthMinus_ordTwistedD_two {f : ℕ} (hf : 1 ≤ f) :
     CFSG.Open.ordTwistedD 2 (2 ^ f) = (2 ^ f) ^ 2 * ((2 ^ f) ^ 4 - 1) := by
   have hg := CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one
-    (CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hf (n := 2) (by norm_num))
+    (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (j := 2) (by norm_num))
   rw [CFSG.Open.ordTwistedD, hg, Nat.div_one, show Finset.Icc 1 (2 - 1) = {1} from rfl,
     Finset.prod_singleton]
   have h1 : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
@@ -180,7 +158,7 @@ theorem orthMinus_ordTwistedD_three {f : ℕ} (hf : 1 ≤ f) :
     CFSG.Open.ordTwistedD 3 (2 ^ f) =
       (2 ^ f) ^ 6 * ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1) * ((2 ^ f) ^ 4 - 1) := by
   have hg := CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one
-    (CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hf (n := 3) (by norm_num))
+    (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (j := 3) (by norm_num))
   rw [CFSG.Open.ordTwistedD, hg, Nat.div_one, show Finset.Icc 1 (3 - 1) = {1, 2} from rfl,
     Finset.prod_pair (by norm_num)]
   ring
@@ -203,7 +181,7 @@ theorem orthResDer_facts {f m : ℕ} (hK : Nat.card K = 2 ^ f) (hm : 1 ≤ m)
   · obtain ⟨hs, hc⟩ := orthResDer_facts_of_three_le hK h3 hirr
     refine ⟨hs, CFSG.AGLEmbedding.ThreeFives.exists_noncomm_of_simple hs ?_, hc⟩
     rw [hc, CFSG.Open.ordTwistedD, CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one
-      (CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hf (by omega)), Nat.div_one]
+      (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (by omega)), Nat.div_one]
     refine Dvd.dvd.mul_right (Dvd.dvd.mul_right ?_ _) _
     rw [← pow_mul, Nat.add_sub_cancel]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num

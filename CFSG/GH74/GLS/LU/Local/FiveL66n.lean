@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL66m
 public import CFSG.GH74.GLS.LU.Local.FiveS4
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,21 +16,10 @@ section TwoGroups
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_zpowers_of_pow_eq_one {g : G} {k : ℕ} (h : g ^ (2 ^ k) = 1) :
-    IsPGroup 2 ↥(zpowers g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem isPGroup_zpowers_of_mem {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q) {n : G} (hn : n ∈ Q) :
     IsPGroup 2 ↥(zpowers n) := by
   obtain ⟨k, hk⟩ := hQ ⟨n, hn⟩
-  exact isPGroup_zpowers_of_pow_eq_one (k := k) (by simpa using congrArg Subtype.val hk)
-
-theorem z4z4_card : Nat.card Z4Z4 = 16 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
+  exact ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := k) (by simpa using congrArg Subtype.val hk)
 
 end TwoGroups
 
@@ -83,7 +74,7 @@ theorem ModelPic.N_quot (c : FiveCtx G p f z S K₁ K₂ t u)
   have hNcard : Nat.card ↥(NN z u) = 384 := by
     rw [card_NN_eq_six_mul_card_PP hz2 hu2 hzu hz1 hu1 huz hwz b66.w₁_u hxz hxu, pic.card_PP]
   have hHcard : Nat.card ↥H = 16 := by
-    rw [Nat.card_congr b66.H_iso.some.toEquiv, z4z4_card]
+    rw [Nat.card_congr b66.H_iso.some.toEquiv, FiveStdRep.card_z4z4]
   have hHncard : Nat.card ↥(H.subgroupOf (NN z u)) = 16 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHN).toEquiv, hHcard]
   have hMcard : Nat.card (↥(NN z u) ⧸ H.subgroupOf (NN z u)) = 24 := by
@@ -168,7 +159,7 @@ theorem ModelPic.N_ord (c : FiveCtx G p f z S K₁ K₂ t u)
   have hPtwo : IsPGroup 2 ↥(PP z u) :=
     IsPGroup.of_card (n := 6) (by rw [pic.card_PP]; norm_num)
   have hHcard : Nat.card ↥H = 16 := by
-    rw [Nat.card_congr b66.H_iso.some.toEquiv, z4z4_card]
+    rw [Nat.card_congr b66.H_iso.some.toEquiv, FiveStdRep.card_z4z4]
   have hH2 : IsPGroup 2 ↥H := IsPGroup.of_card (n := 4) (by rw [hHcard]; norm_num)
   intro n hn
   by_cases hnP : n ∈ PP z u
@@ -180,7 +171,7 @@ theorem ModelPic.N_ord (c : FiveCtx G p f z S K₁ K₂ t u)
     have h1 : (⟨n, hn⟩ : ↥(NN z u)) ∈ (rhoUSharp z u).ker := h
     rw [hker] at h1
     exact h1
-  rcases perm4_pow_three_or_four (φ (QuotientGroup.mk ⟨n, hn⟩)) with h3 | h4
+  rcases perm_four_pow (φ (QuotientGroup.mk ⟨n, hn⟩)) with h3 | h4
   ·
     have hn3H : n ^ 3 ∈ H := by
       have h1 : (QuotientGroup.mk (⟨n, hn⟩ ^ 3 : ↥(NN z u)) : ↥(NN z u) ⧸ H.subgroupOf (NN z u)) =
@@ -249,7 +240,7 @@ theorem ModelPic.N_ord (c : FiveCtx G p f z S K₁ K₂ t u)
       have h2 := (QuotientGroup.eq_one_iff (N := H.subgroupOf (NN z u)) (⟨n, hn⟩ ^ 4)).mp h1
       exact h2
     obtain ⟨k, hk⟩ := hH2 ⟨n ^ 4, hn4H⟩
-    refine isPGroup_zpowers_of_pow_eq_one (k := k + 2) ?_
+    refine ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := k + 2) ?_
     have hk' : (n ^ 4) ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
     calc n ^ (2 ^ (k + 2)) = (n ^ 4) ^ (2 ^ k) := by
           rw [← pow_mul]

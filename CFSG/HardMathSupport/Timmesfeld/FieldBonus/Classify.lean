@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.Assembly
 public import CFSG.Quasithin.H13.KGFactLieOutAbL
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27G
+import CFSG.Shared.Models.Blueprint
 
 public section
 

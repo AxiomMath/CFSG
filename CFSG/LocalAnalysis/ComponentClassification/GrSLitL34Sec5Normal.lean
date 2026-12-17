@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78PSp4
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Core
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -137,6 +138,6 @@ theorem centralizer_le_normalizer_of_setting
   have hceq : conjugate L c = L := by
     apply eq_of_le_of_card_ge hsub
     rw [conjugate, card_map_of_injective (MulAut.conj c⁻¹).injective]
-  exact mem_normalizer_of_conjugate_eq hceq
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hceq
 
 end CFSG.ComponentClassification.GrSLit.GrS5

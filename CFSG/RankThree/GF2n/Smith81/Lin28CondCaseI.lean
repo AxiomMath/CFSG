@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Lin28CondAlg
 public import CFSG.RankThree.GF2n.Smith81.Lin28CondTheta
 public import CFSG.RankThree.GF2n.Stroth80.Sec12TransvGL
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -332,7 +335,7 @@ theorem lin28Cond_caseI (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
         group
       rw [hb']
       exact (inZClass_conj_iff (g * q⁻¹)).mpr hxcl
-    have hQb : b ∈ Q := commutator_zpowers_le (H.Q_normal.2 hs.memM) hbJ.1
+    have hQb : b ∈ Q := commutator_zpowers_le_self (H.Q_normal.2 hs.memM) hbJ.1
     have hbD : b ∈ Q ⊓ QB X := ⟨hQb, hbJ.2⟩
     have hbZ : b ∉ Z := by
       intro hbz

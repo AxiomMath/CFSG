@@ -132,7 +132,7 @@ theorem comm_Zv_of_comm_Cb (hS : Sit H M S) (hδ : vtype δ = false) (hRk : S35.
     {g x : G} (hg : g ∈ stab δ) (hx : x ∈ Vn δ) (h : g * x * g⁻¹ * x⁻¹ ∈ Cb δ) :
     g * x * g⁻¹ * x⁻¹ ∈ Zv δ := by
   have hZV : Vn δ ≤ Subgroup.normalizer (Zv δ : Set G) :=
-    ((Std.Vn_le_Qv_self hS δ).trans (S35.Ch.Qv_le_stab' δ)).trans
+    ((Std.Vn_le_Qv_self hS δ).trans (S29.S29Step5.Qv_le_stab_self δ)).trans
       (stab_le_normalizer_Zv hS.glob.amalg δ)
   have hgZ : g ∈ Subgroup.normalizer (Zv δ : Set G) := stab_le_normalizer_Zv hS.glob.amalg δ hg
   have hVC : Vn δ ≤ Subgroup.normalizer (Cb δ : Set G) := c.Vn_le_normalizer_Cb

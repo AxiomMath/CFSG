@@ -31,12 +31,12 @@ theorem eq_one_of_odd_of_coprime_three {S : Type*} [Group S] [Finite S]
   have : Fact p.Prime := ⟨hp⟩
   have hσ : (MulAut.toPerm S ψ) ^ p ^ 1 = 1 := by
     rw [pow_one, ← map_pow, ← hψ, pow_orderOf_eq_one, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
   let F : Subgroup S := MonoidHom.eqLocus (ψ : S →* S) (MonoidHom.id S)
-  have hFcard : Nat.card F = (MulAut.toPerm S ψ).supportᶜ.card := by
+  have hFcard : Nat.card F = (MulAut.toPerm S ψ).supportFinsetᶜ.card := by
     rw [← Nat.card_eq_finsetCard]
     refine Nat.card_congr (Equiv.subtypeEquivRight (fun x => ?_))
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     exact Iff.rfl
   rw [hFcard.symm, ← Nat.card_eq_fintype_card] at hmod
   have hS3 : IsPGroup 3 S := fun x => ⟨1, by simpa using hS x⟩

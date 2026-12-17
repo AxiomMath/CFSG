@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import CFSG.GroupTheory.MulAutCongr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_le_normalizer_of_odd_ncard
       (P₀.map (MulAut.conjNormal q).toMonoidHom).map e.toMonoidHom =
           (P₀.map e.toMonoidHom).map
             (MulAut.congr e (MulAut.conjNormal q)).toMonoidHom :=
-        (CFSG.map_mulAut_congr e (MulAut.conjNormal q) P₀).symm
+        (burnsideF411a_map_map_congr e (MulAut.conjNormal q) P₀).symm
       _ = P := by rw [hP₀map, hfixed]
       _ = P₀.map e.toMonoidHom := hP₀map.symm
   refine ⟨P, hP, fun q hq => ?_⟩

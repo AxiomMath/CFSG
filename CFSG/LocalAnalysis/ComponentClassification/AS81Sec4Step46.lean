@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaModel
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowQE
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cz
 public import CFSG.RankThree.Literature.FSmithForm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS81Sec4Cz
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,20 +30,9 @@ section OUpper
 
 variable {G : Type} [Group G]
 
-theorem oUpper_le' (K : Subgroup G) : AS76b.oUpperTwoPrime K ≤ K :=
-  (closure_le _).mpr fun _ hx => hx.1
-
-theorem mem_oUpper' {K : Subgroup G} {x : G} (hx : x ∈ K) {n : ℕ} (hn : x ^ 2 ^ n = 1) :
-    x ∈ AS76b.oUpperTwoPrime K :=
-  subset_closure ⟨hx, n, hn⟩
-
-theorem oUpper_mono' {K K' : Subgroup G} (h : K ≤ K') :
-    AS76b.oUpperTwoPrime K ≤ AS76b.oUpperTwoPrime K' :=
-  closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem le_oUpper_of_card {K P : Subgroup G} (hPK : P ≤ K) {n : ℕ} (hP : Nat.card P = 2 ^ n) :
     P ≤ AS76b.oUpperTwoPrime K := fun x hx => by
-  refine mem_oUpper' (hPK hx) (n := n) ?_
+  refine AS76b.mem_oUpperTwoPrime (hPK hx) (n := n) ?_
   have h := pow_card_eq_one' (G := P) (x := ⟨x, hx⟩)
   rw [hP] at h
   simpa using congrArg Subtype.val h
@@ -159,7 +151,7 @@ theorem NXDatum.image_Q (hd : NXDatum X L ι ψ) (hQ : Sec4Q G A R g E F S₁ Q 
       simp only at this
       calc (x : G) * y = y * x * y⁻¹ * y := by rw [this]
         _ = y * x := by group
-    rcases eq_one_or_eq_of_mem_zpowers hQ.order_z (hcent x (hXS x.2) hxc) with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z (hcent x (hXS x.2) hxc) with h | h
     · left
       rw [show x = 1 from Subtype.ext h, map_one]
     · right
@@ -200,7 +192,7 @@ theorem NXDatum.iX_eq (hd : NXDatum X L ι ψ) (hF : HexaFacts)
   have hLN : AS76b.oUpperTwoPrime (normalizer (X : Set G)) ≤ normalizer (X : Set G) :=
     oUpper_le' _
   have hX2 : X ≤ iX z X := le_oUpper_of_card (le_inf hXC le_normalizer) hX64
-  refine ⟨hX2, le_antisymm (le_inf (oUpper_mono' inf_le_right)
+  refine ⟨hX2, le_antisymm (le_inf (Asc75T4.oUpperTwoPrime_mono inf_le_right)
     ((oUpper_le' _).trans inf_le_left)) ?_⟩
   have hC0M : hexaC0 ≤ hexaM := hF.cent ▸ inf_le_left
   have hgen : hexaC0 ≤ ((iX z X).subgroupOf _).map ψ := by
@@ -220,7 +212,7 @@ theorem NXDatum.iX_eq (hd : NXDatum X L ι ψ) (hF : HexaFacts)
       simp only [SubgroupClass.coe_pow, OneMemClass.coe_one] at h'
       rw [show 2 ^ 8 = 4 * 2 ^ 6 by norm_num, pow_mul]
       exact h'
-    exact ⟨ℓ, mem_subgroupOf.mpr (mem_oUpper' ⟨hℓC, hLN ℓ.2⟩ h2), hℓ⟩
+    exact ⟨ℓ, mem_subgroupOf.mpr (AS76b.mem_oUpperTwoPrime ⟨hℓC, hLN ℓ.2⟩ h2), hℓ⟩
   rintro y ⟨hyL, hyC⟩
   have hψy : ψ ⟨y, hyL⟩ ∈ hexaC0 := (hd.psi_mem_C0_iff hF hLN hzX hz0 ⟨y, hyL⟩).2 hyC
   obtain ⟨k, hk, hke⟩ := hgen hψy
@@ -255,18 +247,9 @@ theorem z_mem_of_card (hQ : Sec4Q G A R g E F S₁ Q z) {X : Subgroup G}
     refine mem_centerIn.mpr ⟨(y : Q).2, mem_centralizer_iff.mpr fun w hw => ?_⟩
     exact congrArg Subtype.val ((mem_center_iff.mp (mem_inf.mp y.2).2) ⟨w, hw⟩)
   rw [hQ.center_Q] at hyZ
-  rcases eq_one_or_eq_of_mem_zpowers hQ.order_z hyZ with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z hyZ with h | h
   · exact absurd (Subtype.ext (Subtype.ext h)) hy1
   · rwa [← h]
-
-theorem sq_mem_zpowers_of_sec4Q (hQ : Sec4Q G A R g E F S₁ Q z) {q : G} (hq : q ∈ Q) :
-    q ^ 2 ∈ zpowers z := by
-  have h1 := CFSG.RankThree.Literature.FSmith.sq_mem_center hQ.extraspecial ⟨q, hq⟩
-  have h2 : q ^ 2 ∈ centerIn Q := by
-    refine mem_centerIn.mpr ⟨Q.pow_mem hq 2, mem_centralizer_iff.mpr fun w hw => ?_⟩
-    have := congrArg Subtype.val ((mem_center_iff.mp h1) ⟨w, hw⟩)
-    simpa using this
-  rwa [hQ.center_Q] at h2
 
 omit [Finite G] in
 theorem conj_mem_zpowers {z ℓ w : G} (hℓ : ℓ ∈ centralizer ({z} : Set G)) (hw : w ∈ zpowers z) :
@@ -401,7 +384,7 @@ theorem step46_X
       rintro _ ⟨q, hq, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [conj_pow]
-      exact conj_mem_zpowers hℓC (sq_mem_zpowers_of_sec4Q hQ hq)) (by
+      exact conj_mem_zpowers hℓC (Sec4Q.sq_mem hQ hq)) (by
       rintro _ ⟨q, hq, rfl⟩ _ ⟨v, hv, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       have h := conj_mem_zpowers hℓC (hQ.commutator_mem hq hv)

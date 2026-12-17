@@ -17,24 +17,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.OmegaCentre
 
 variable {X : Type} [Group X] [Finite X] {W K S : Subgroup X} [W.Normal]
 
-theorem centre_odd (h : Setup28 W K S) : Odd (Nat.card ↥(Subgroup.center ↥(bar W K))) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card ↥(Subgroup.center ↥(bar W K)) :=
-    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev))
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  set c : ↥(bar W K) := (x : ↥(bar W K)) with hc
-  have hcc : c ∈ Subgroup.center ↥(bar W K) := x.2
-  have hco : orderOf c = 2 := by rw [hc, Subgroup.orderOf_coe]; exact hx
-  have hnorm : (Subgroup.zpowers c).Normal :=
-    Subgroup.normal_of_le_center (by rw [Subgroup.zpowers_le]; exact hcc)
-  have hp : IsPGroup 2 ↥(Subgroup.zpowers c) := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hco]; norm_num)
-  have hle : Subgroup.zpowers c ≤ CFSG.pCore 2 ↥(bar W K) := le_sSup ⟨hnorm, hp⟩
-  rw [h.hO] at hle
-  have : c = 1 := Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers _))
-  rw [this, orderOf_one] at hco
-  exact absurd hco (by norm_num)
-
 theorem centre_trivial_of_cover (hM : OmegaNoOddCover) (h : Setup28 W K S) (hR : Red28 W K S)
     {a : X} {U₁ U₂ : Subgroup X} {n : ℕ} (hn : 2 ≤ n) (hΩ : OmegaAny W K a U₁ U₂ n) :
     Subgroup.center ↥(bar W K) = ⊥ := by

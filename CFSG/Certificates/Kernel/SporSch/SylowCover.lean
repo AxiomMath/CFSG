@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.SylowCount
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +80,7 @@ theorem card_order_classes (m : ℕ) (R : List G) (hR : ∀ r ∈ R, orderOf r =
     refine Finset.filter_congr fun y _ => ⟨hcov y, ?_⟩
     rintro ⟨r, hr, hc⟩
     obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-    rw [orderOf_conj']
+    rw [Monster.GMS.orderOf_conj_aux]
     exact hR r hr
   rw [he]
   clear he hcov hR

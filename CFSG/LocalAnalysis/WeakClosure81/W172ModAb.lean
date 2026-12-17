@@ -60,7 +60,7 @@ private lemma w172_card_hyp_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hYne : Y ≠ ⊥ := by
     rw [← Subgroup.one_lt_card_iff_ne_bot]
     rw [hcard]
-    exact one_lt_pow' hp.one_lt (by omega : a ≠ 0)
+    exact one_lt_pow hp.one_lt (by omega : a ≠ 0)
   obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hYne
   have hz1' : z.1 ≠ 1 := fun h => hz1 (Subtype.ext h)
   obtain ⟨K0, hK0, _hzK0, hX0⟩ := w172_exists_hyp hp hp2 hcomm hexp z.2 hz1'
@@ -181,14 +181,14 @@ theorem w172_ab_exists_moving {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact hK12 (Subtype.ext (le_antisymm (Subgroup.relIndex_eq_one.mp h2) hle))
     have hex1 : ∃ x : LGL 2 W, x ∈ K1.1 ∧ x ∉ K2.1 := by
       have h1 : ¬ ∀ x : LGL 2 W, x ∈ K1.1 → x ∈ K2.1 :=
-        fun h => hnotle1 (IsConcreteLE.le_iff.mpr h)
+        fun h => hnotle1 (IsMemLE.le_iff_mem_imp_mem.mpr h)
       rw [not_forall] at h1
       obtain ⟨x, hx⟩ := h1
       rw [not_imp] at hx
       exact ⟨x, hx.1, hx.2⟩
     have hex2 : ∃ x : LGL 2 W, x ∈ K2.1 ∧ x ∉ K1.1 := by
       have h1 : ¬ ∀ x : LGL 2 W, x ∈ K2.1 → x ∈ K1.1 :=
-        fun h => hnotle2 (IsConcreteLE.le_iff.mpr h)
+        fun h => hnotle2 (IsMemLE.le_iff_mem_imp_mem.mpr h)
       rw [not_forall] at h1
       obtain ⟨x, hx⟩ := h1
       rw [not_imp] at hx

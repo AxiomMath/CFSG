@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.J3InSitu
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideOneAux
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -33,7 +35,7 @@ theorem D1ReeF4Data.exists_three_element (h : D1ReeF4Data P M H R X) (hB3 : Stmt
       mk ⟨l, hL2.le hl⟩, Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hl), ?_⟩
     · obtain ⟨k, hk⟩ := hy3 ⟨y, Subgroup.mem_zpowers y⟩
       have hk' : y ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      refine isPGroup_zpowers_of_pow_prime_pow_eq_one (n := k) ?_
+      refine isPGroup_zpowers_of_pow_eq_one (k := k) ?_
       have : (⟨y, hyM⟩ : M) ^ 3 ^ k = 1 := Subtype.ext (by simpa using hk')
       rw [← map_pow, this, map_one]
     · intro hc
@@ -51,7 +53,7 @@ theorem D1ReeF4Data.exists_three_element (h : D1ReeF4Data P M H R X) (hB3 : Stmt
     have hLN := h.perfect_le L hLK hL2.perfect
     have h5L : ¬ 5 ∣ Nat.card (barM M L) := by
       have hcop : Nat.Coprime 5 (Nat.card (barM M L)) :=
-        Nat.Coprime.coprime_dvd_right ((card_barM_dvd hL2.le).trans
+        Nat.Coprime.coprime_dvd_right ((LocalAnalysis.RankThreeTheoremC.card_barM_dvd hL2.le).trans
           (Subgroup.card_dvd_of_le hLN)) (glbPrimeCore_coprime 5 H)
       intro hd
       exact absurd (Nat.Coprime.eq_one_of_dvd hcop hd) (by norm_num)

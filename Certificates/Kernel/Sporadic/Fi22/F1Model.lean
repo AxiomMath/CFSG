@@ -10,6 +10,9 @@ public import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OrderCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -20,15 +23,6 @@ namespace CertificateChecks.KernelSpor.Fi22F1M
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 open CFSG.Monster.B.Fischer CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22X
-
-theorem bool_false {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem ne_of_beq_false {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
 
 theorem idA_eq' : idA 3510 = unpack 3510 12 (pidn 3510 12) := idA_eq (by decide +kernel)
 
@@ -55,12 +49,12 @@ theorem facts3154 : eqA 3510 fi22GraphOuterArr (idA 3510) = false ∧
       (compA 3510 fi22GraphOuterArr (compA 3510 fi22OrigArrs[k]! fi22GraphOuterArr)) = true) ∧
     (∀ p < 3510, p ≠ 0 → ∃ k < 3, ((fi22OuterStrong3510 3)[k]!)[p]! ≠ p) := by
   refine ⟨?_, ?_, ?_, fun k hk => ?_, fun p hp hp0 => ?_⟩
-  · rw [go_eq, idA_eq', eqA_unpack cnG cnId]
-    exact bool_false neId
+  · rw [go_eq, idA_eq', eqA_unpack cnG Fi22E16.e16cnI]
+    exact MaxD2.bnot_e neId
   · rw [go_eq, comp_eq cnG cnG, idA_eq']
-    exact eqA_of (cn_c cnG cnG) cnId sqId
+    exact eqA_of (cn_c cnG cnG) Fi22E16.e16cnI sqId
   · rw [go_eq, sift_eq cnG]
-    exact bool_false sGO
+    exact MaxD2.bnot_e sGO
   · have ca := allN_spec cnA k hk
     rw [go_eq, orig_eq hk, comp_eq ca cnG, comp_eq cnG (cn_c ca cnG), sift_eq (cn_c cnG (cn_c ca cnG))]
     exact allN_spec sConj k hk
@@ -68,16 +62,16 @@ theorem facts3154 : eqA 3510 fi22GraphOuterArr (idA 3510) = false ∧
     have hb : Nat.beq p 0 = false := Bool.eq_false_iff.2 fun e => hp0 (Nat.eq_of_beq_eq_true e)
     rw [hb] at h
     have e : ∀ k < 3, ((fi22OuterStrong3510 3)[k]!)[p]! = pg 12 (mask 12) (Fi22M3.MS k) p :=
-      fun k hk => by rw [Fi22C3150.outM_eq (by omega), Orb.unpack_get hp]
+      fun k hk => by rw [Fi22C3150.outM_eq (by omega), SporSch.unpack_getT hp]
     cases h0 : Nat.beq (pg 12 (mask 12) (Fi22M3.MS 0) p) p
-    · exact ⟨0, by norm_num, by rw [e 0 (by norm_num)]; exact ne_of_beq_false h0⟩
+    · exact ⟨0, by norm_num, by rw [e 0 (by norm_num)]; exact CFSG.nbeq_ne h0⟩
     rw [h0] at h
     cases h1 : Nat.beq (pg 12 (mask 12) (Fi22M3.MS 1) p) p
-    · exact ⟨1, by norm_num, by rw [e 1 (by norm_num)]; exact ne_of_beq_false h1⟩
+    · exact ⟨1, by norm_num, by rw [e 1 (by norm_num)]; exact CFSG.nbeq_ne h1⟩
     rw [h1] at h
     refine ⟨2, by norm_num, ?_⟩
     rw [e 2 (by norm_num)]
-    exact ne_of_beq_false (by simpa using h)
+    exact CFSG.nbeq_ne (by simpa using h)
 
 end CertificateChecks.KernelSpor.Fi22F1M
 

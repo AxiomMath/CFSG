@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcReeLayer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcReeArith
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcReeData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
 
 public section
 
@@ -197,7 +199,7 @@ theorem l154_false_of_ree_innDiag_ge5 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {
   have hp2 : p ≠ 2 := by omega
   obtain ⟨a, K, _, _, _, θ, s, φ, ha, hK, hs, hφp, hφout, -, hindx, hindy⟩ :=
     l154_ree_setup hp hp2 hSn hqS hSp hc hQ hxp hyp hxy hInn hF hcm
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   have hJS : J ≤ S := hJ.1.trans inf_le_left
   have hTc := l154_JImage_glaPComponent hp hxp hxN hJ θ (MulAut.conj s) hindx
   obtain ⟨hqT, hZT, hdvd, hty⟩ := l154_ree_layer ha hK hp (by omega) hs hTc

@@ -163,9 +163,6 @@ theorem UnitCtx.mem_map_ggAutomizer_heart_iff [Finite G] (hAct : AutomizerActEq)
     rw [ctx.fr.rho_apply, ctx.fr.rho_apply]
     exact hyb.symm
 
-private theorem una_map_top_subtype : (⊤ : Subgroup ↥H).map H.subtype = H := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 private theorem una_map_top_pi (fr : UnitFrame H E hEN K N ζ) :
     (⊤ : Subgroup ↥H).map fr.π = ⊤ := by
   rw [← MonoidHom.range_eq_map]
@@ -191,7 +188,7 @@ theorem unitNormalizerEqsFull_of_pieces [Finite G] [Finite K] (hAct : AutomizerA
     exact hk.trans (Set.ext_iff.mp (hComp ζ N ctx.hK ctx.hζ ctx.hN S hS.2) ψ)
   · ext ψ
     have hk := ctx.mem_map_ggAutomizer_full_iff hAct h ⊤ (fun _ _ _ => Subgroup.mem_top _) ψ
-    rw [una_map_top_subtype, una_map_top_pi] at hk
+    rw [e2_top_map_subtype, una_map_top_pi] at hk
     exact hk.trans (Set.ext_iff.mp (hAmb ζ N ctx.hK ctx.hζ ctx.hN) ψ)
 
 theorem unitNormalizerEqsHeart_of_pieces [Finite G] [Finite K] (hAct : AutomizerActEq)
@@ -208,7 +205,7 @@ theorem unitNormalizerEqsHeart_of_pieces [Finite G] [Finite K] (hAct : Automizer
     exact hk.trans (Set.ext_iff.mp (hCompH ζ N ctx.hK ctx.hζ ctx.hN h3 S hS.2.2) ψ)
   · ext ψ
     have hk := ctx.mem_map_ggAutomizer_heart_iff hAct h ⊤ (fun _ _ _ => Subgroup.mem_top _) ψ
-    rw [una_map_top_subtype, una_map_top_pi] at hk
+    rw [e2_top_map_subtype, una_map_top_pi] at hk
     exact hk.trans (Set.ext_iff.mp (hAmbH ζ N ctx.hK ctx.hζ ctx.hN h3) ψ)
 
 theorem unitPlacement_of_pieces (hD : UnitInnerDiagData) (hF : ExistsUnitFrame)

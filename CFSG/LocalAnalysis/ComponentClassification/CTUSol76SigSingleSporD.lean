@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMathieu
 public import CFSG.Quasithin.Vol2.KGFact3312J1
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGJ3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem not_card_dvd_prime_pow_mul_prime_pow {K : Type*} [Group K] [Finite K]
   obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow hq).1 hd₁
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow hr).1 hd₂
   have := Fintype.ofFinite K
-  exact sig_not_isSolvable_of_isQuasisimple hK
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hK
     (CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hq hr hqr
       (by rw [← Nat.card_eq_fintype_card, ← hd]))
 
@@ -90,7 +91,7 @@ theorem singleComponentCleanAt_M12 :
   · obtain ⟨e⟩ := hP
     rw [Nat.card_congr e.toEquiv]
     change ¬ 5 ^ (2 * 1) ∣ Nat.card Blueprint.NativeSporadic.M12
-    rw [Sporadic.Schreier.m12_card]
+    rw [CFSG.Sporadic.Mathieu.card_M12]
     norm_num
 
 theorem singleComponentCleanAt_M22 :
@@ -150,7 +151,7 @@ theorem singleComponentCleanAt_J1 :
   · obtain ⟨e⟩ := hP
     have e' : T ≃* Blueprint.NativeSporadic.J1 := e
     have hC : Nat.card ↥(centralizer ({y} : Set T)) = 120 := by
-      rw [GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv e' y]
+      rw [card_centralizer_congr e' y]
       exact Quasithin.H13.KG3312.j1_card_centralizer (e' y) (by rw [MulEquiv.orderOf_eq, hy2])
     have hKc : Nat.card K ∣ 120 := hC ▸ Subgroup.card_dvd_of_le hK.1
     rw [pow_one]

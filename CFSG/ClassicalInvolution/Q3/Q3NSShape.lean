@@ -156,8 +156,8 @@ theorem eq_involution_of_twin (hB : NTNoCommImages3) (h : NTHyps3 K z) {j k : ι
   have hzc := locElt_self_central (Ω := conjClass3 K) (z := z) hz
   have hne : locElt (conjClass3 K) z m (mem_locLayer_of_member hM hm) ≠
       locElt (conjClass3 K) z z hz := fun e =>
-    hmz (eq_of_locElt_eq (mem_locLayer_of_member hM hm) hz (mul_self_eq_one_of_member hm)
-      (mul_self_eq_one_of_member h.common.cls) (mul_comm_of_member hM hm) e)
+    hmz (eq_of_locElt_eq (mem_locLayer_of_member hM hm) hz (Q3W.mul_self_eq_one_of_isClassicalMember3 hm)
+      (Q3W.mul_self_eq_one_of_isClassicalMember3 h.common.cls) (mul_comm_of_member hM hm) e)
   obtain ⟨N, R, hc⟩ := exists_corr_of_meets D j
   obtain ⟨n, hn⟩ := hΩ.classical N hc.1.1
   have h1 := indep_images_of_nonA1 D hMFZ hjk hj hc hn hM hMk hm hzc
@@ -172,12 +172,12 @@ theorem false_of_connected (hB : NTNoCommImages3) (h : NTHyps3 K z) {j : ι}
   have hMFZ := RouteD.Gaps.fundNoncentral 3
   have hΩ := h.common.inClass
   have hz := h.common.mem_locLayer
-  have hsc := singleClass_of_eq_model hk hfund hadm hG2 hD4
+  have hsc := Q3W.EX.singleClass_of_kind hk hfund hadm hG2 hD4
   have hconn' := commFamilyConnected_of_eq_model hk hconn
   obtain ⟨M₀, R₀, hc₀⟩ := exists_corr_of_meets D j
   have hzc := locElt_self_central (Ω := conjClass3 K) (z := z) hz
   obtain ⟨R, hR, S, hS, hRS, key⟩ := exists_pair_indep_images hk hfund hadm hG2 hD4
-    (not_psl_two_of_admissible hadm) hconn' hc₀.2.1 (D.hom j) (D.ker_le_center j)
+    (CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm) hconn' hc₀.2.1 (D.hom j) (D.ker_le_center j)
     (zb := locElt (conjClass3 K) z z hz) (fun y => hzc (D.hom j y))
   obtain ⟨N₁, hc₁⟩ := Q3W.exists_corr_right3 hΩ D hsc hR
   obtain ⟨N₂, hc₂⟩ := Q3W.exists_corr_right3 hΩ D hsc hS
@@ -187,10 +187,10 @@ theorem false_of_connected (hB : NTNoCommImages3) (h : NTHyps3 K z) {j : ι}
   obtain ⟨s, hsS, hs⟩ := exists_hom_elt_of_corr D hc₂ hn₂.mem
   have hsq₁ : D.hom j r * D.hom j r = 1 := by
     rw [hr]
-    exact locElt_mul_self _ (mul_self_eq_one_of_member hn₁)
+    exact locElt_mul_self _ (Q3W.mul_self_eq_one_of_isClassicalMember3 hn₁)
   have hsq₂ : D.hom j s * D.hom j s = 1 := by
     rw [hs]
-    exact locElt_mul_self _ (mul_self_eq_one_of_member hn₂)
+    exact locElt_mul_self _ (Q3W.mul_self_eq_one_of_isClassicalMember3 hn₂)
   have hne₁ : D.hom j r ≠ 1 := by
     rw [hr]
     intro e
@@ -208,7 +208,7 @@ theorem false_of_connected (hB : NTNoCommImages3) (h : NTHyps3 K z) {j : ι}
   have ha := locElt_ne_central_of_nonA1 D hMFZ hj hc₁ hn₁ hzc
   have hb := locElt_ne_central_of_nonA1 D hMFZ hj hc₂ hn₂ hzc
   have hcomm : Commutes (locImg (conjClass3 K) z N₁) (locImg (conjClass3 K) z N₂) := by
-    have h3 := commutes_map_of_commutes (D.hom j) hRS
+    have h3 := RouteD.commutes_map_hom (D.hom j) hRS
     rw [← hc₁.2.2, ← hc₂.2.2] at h3
     exact h3
   exact hB G K z h N₁ N₂ n₁ n₂ ⟨hc₁.1, hc₂.1, hn₁, hn₂, hcomm,
@@ -266,7 +266,7 @@ theorem ntShape3_of_residuals (res : NTResiduals3) (h : NTHyps3 K z) : NTShape3 
   · exact (res.noG2D4 G K z h (Nat.card ι - 1) (D.kind j) ⟨t, n, hg, hk⟩ hshape).elim
   push Not at hg
   obtain ⟨hG2, hD4⟩ := hg
-  have hnA1 := not_psl_two_of_admissible hadm
+  have hnA1 := CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
   rcases tag_cases3 hfund hadm hG2 hD4 hnA1 with hconn | hm3 | htw
   · exact (false_of_connected D res.commImages h hj hk hfund hadm hG2 hD4 hconn).elim
   · have ha : Nat.card ι - 1 < 2 := by

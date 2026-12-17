@@ -16,18 +16,6 @@ section Bar
 
 variable {H C : Subgroup G} {Q : Type} [Group Q] {φ : ↥H →* Q}
 
-omit [Finite G] in
-private theorem wc813pbar_barPre_mono {A B : Subgroup Q} (hAB : A ≤ B) :
-    barPre H φ A ≤ barPre H φ B := fun _ hg =>
-  let ⟨hgH, hgA⟩ := mem_barPre.mp hg
-  mem_barPre.mpr ⟨hgH, hAB hgA⟩
-
-omit [Finite G] in
-private theorem wc813pbar_barSub_mono {A B : Subgroup G} (hAB : A ≤ B) :
-    barSub H φ A ≤ barSub H φ B := fun _ hx =>
-  let ⟨a, haA, hax⟩ := mem_barSub.mp hx
-  mem_barSub.mpr ⟨a, hAB haA, hax⟩
-
 private def wc813pbar_proj (H : Subgroup G) {Q : Type} [Group Q] (φ : ↥H →* Q)
     (Xb : Subgroup Q) : ↥(barPre H φ Xb) →* ↥Xb :=
   (φ.comp (Subgroup.inclusion (barPre_le H φ Xb))).codRestrict Xb fun g => by
@@ -64,12 +52,6 @@ private theorem wc813pbar_subgroupOf_barPre_eq_comap_proj {Ab Bb : Subgroup Q}
   ext g
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap, Subgroup.mem_subgroupOf]
   exact (wc813pbar_mem_barPre_iff_proj g).symm
-
-omit [Finite G] in
-theorem barPre_top : barPre H φ (⊤ : Subgroup Q) = H := by
-  ext g
-  rw [mem_barPre]
-  exact ⟨fun h => h.1, fun h => ⟨h, trivial⟩⟩
 
 omit [Finite G] in
 theorem barPre_bot (hφ : IsBarMap H C φ) (hCH : C ≤ H) : barPre H φ (⊥ : Subgroup Q) = C := by
@@ -112,7 +94,7 @@ theorem isSubnormal_barPre {Lb Mb : Subgroup Q} (h : IsSubnormal Lb Mb) :
     (motive := fun A B _ => CFSG.Open.IsSubnormal (barPre H φ A) (barPre H φ B))
     (fun _ => CFSG.Open.IsSubnormal.refl _)
     (fun hAM hn _ ih => CFSG.Open.IsSubnormal.step
-      (wc813pbar_barPre_mono (φ := φ) hAM)
+      (wc813pbd_barPre_mono (φ := φ) hAM)
       (by
         rw [wc813pbar_subgroupOf_barPre_eq_comap_proj (φ := φ) hAM]
         exact hn.comap _) ih)
@@ -132,25 +114,6 @@ theorem isComponentModN_barPre (hφ : IsBarMap H C φ) (hCH : C ≤ H) {Lb : Sub
     rwa [barPre_top] at h'
   · have h' := hasQuotShape_barPre hφ hshape
     rwa [barPre_bot hφ hCH] at h'
-
-omit [Finite G] in
-private theorem wc813pbar_barPre_barSub (hφ : IsBarMap H C φ) {Y : Subgroup G}
-    (hCY : C ≤ Y) (hYH : Y ≤ H) : barPre H φ (barSub H φ Y) = Y := by
-  ext g
-  simp only [mem_barPre, mem_barSub]
-  constructor
-  · rintro ⟨hg, y, hyY, hyφ⟩
-    have hker : ((⟨g, hg⟩ : ↥H) * y⁻¹) ∈ φ.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hyφ]
-      group
-    have hC : g * (y : G)⁻¹ ∈ C := by
-      have h' := (hφ.ker_iff ((⟨g, hg⟩ : ↥H) * y⁻¹)).mp hker
-      simpa using h'
-    have hg' : g = (g * (y : G)⁻¹) * (y : G) := by group
-    rw [hg']
-    exact Y.mul_mem (hCY hC) hyY
-  · intro hgY
-    exact ⟨hYH hgY, ⟨⟨g, hYH hgY⟩, hgY, rfl⟩⟩
 
 omit [Finite G] in
 private theorem wc813pbar_comap_barSub (hφ : IsBarMap H C φ) (_hCH : C ≤ H) {Y : Subgroup G}
@@ -210,7 +173,7 @@ private theorem wc813pbar_barSub_mem_twoSet (hφ : IsBarMap H C φ) (_hCH : C �
     barSub H φ W ∈ wc813pbar_twoSet (⊥ : Subgroup Q) Kb := by
   obtain ⟨hCW, hWK, hWnorm, hWpow⟩ := hW
   have hbarWK : barSub H φ W ≤ Kb := by
-    have h' := wc813pbar_barSub_mono (φ := φ) (H := H) hWK
+    have h' := wc813pbd_barSub_mono (φ := φ) (H := H) hWK
     rwa [barSub_barPre hφ Kb] at h'
   refine ⟨bot_le, hbarWK, ?_, ?_⟩
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hbarWK]
@@ -231,7 +194,7 @@ private theorem wc813pbar_barPre_mem_twoSet (hφ : IsBarMap H C φ) (hCH : C ≤
     (hWb : Wb ∈ wc813pbar_twoSet (⊥ : Subgroup Q) Kb) :
     barPre H φ Wb ∈ wc813pbar_twoSet C (barPre H φ Kb) := by
   obtain ⟨-, hWbK, hWbnorm, hWbpow⟩ := hWb
-  have hle : barPre H φ Wb ≤ barPre H φ Kb := wc813pbar_barPre_mono hWbK
+  have hle : barPre H φ Wb ≤ barPre H φ Kb := wc813pbd_barPre_mono hWbK
   refine ⟨le_barPre hCH hφ Wb, hle, ?_, ?_⟩
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
     have hKbnorm : Kb ≤ Subgroup.normalizer (Wb : Set Q) :=
@@ -338,7 +301,7 @@ private theorem wc813pbar_barSub_mem_oddSet (hφ : IsBarMap H C φ) (hCH : C ≤
     barSub H φ Y ∈ wc813pbar_oddSet (⊥ : Subgroup Q) Pb := by
   obtain ⟨hCY, hYP, hYnorm, hYodd⟩ := hY
   have hbarYP : barSub H φ Y ≤ Pb := by
-    have h' := wc813pbar_barSub_mono (φ := φ) (H := H) hYP
+    have h' := wc813pbd_barSub_mono (φ := φ) (H := H) hYP
     rwa [barSub_barPre hφ Pb] at h'
   refine ⟨bot_le, hbarYP, ?_, ?_⟩
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hbarYP]
@@ -354,7 +317,7 @@ private theorem wc813pbar_barPre_mem_oddSet (hφ : IsBarMap H C φ) (hCH : C ≤
     {Pb : Subgroup Q} {Yb : Subgroup Q} (hYb : Yb ∈ wc813pbar_oddSet (⊥ : Subgroup Q) Pb) :
     barPre H φ Yb ∈ wc813pbar_oddSet C (barPre H φ Pb) := by
   obtain ⟨-, hYbP, hYbnorm, hYbodd⟩ := hYb
-  have hle : barPre H φ Yb ≤ barPre H φ Pb := wc813pbar_barPre_mono hYbP
+  have hle : barPre H φ Yb ≤ barPre H φ Pb := wc813pbd_barPre_mono hYbP
   refine ⟨le_barPre hCH hφ Yb, hle, ?_, ?_⟩
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
     have hPnorm : Pb ≤ Subgroup.normalizer (Yb : Set Q) :=
@@ -416,11 +379,11 @@ private theorem wc813pbar_barPre_lt (hφ : IsBarMap H C φ) {Xb Yb : Subgroup Q}
   constructor
   · intro h
     have hle : Xb ≤ Yb := by
-      have h' := wc813pbar_barSub_mono (φ := φ) (H := H) h.le
+      have h' := wc813pbd_barSub_mono (φ := φ) (H := H) h.le
       rwa [barSub_barPre hφ Xb, barSub_barPre hφ Yb] at h'
     exact lt_of_le_of_ne hle fun heq => h.ne (by rw [heq])
   · intro h
-    exact lt_of_le_of_ne (wc813pbar_barPre_mono h.le) fun heq => h.ne (by
+    exact lt_of_le_of_ne (wc813pbd_barPre_mono h.le) fun heq => h.ne (by
       have h' := congrArg (barSub H φ) heq
       rwa [barSub_barPre hφ Xb, barSub_barPre hφ Yb] at h')
 
@@ -434,11 +397,11 @@ theorem isMaxParabolicMod_barPre (hφ : IsBarMap H C φ) (hCH : C ≤ H) {Lb Pb 
     have hCY : C ≤ Y := (le_barPre hCH hφ Pb).trans hYlt.le
     have hYH : Y ≤ H := hYLE.trans (barPre_le H φ Lb)
     have hYb_le : barSub H φ Y ≤ Lb := by
-      have h' := wc813pbar_barSub_mono (φ := φ) (H := H) hYLE
+      have h' := wc813pbd_barSub_mono (φ := φ) (H := H) hYLE
       rwa [barSub_barPre hφ Lb] at h'
     have hPb_lt_Yb : Pb < barSub H φ Y := by
       have hle : Pb ≤ barSub H φ Y := by
-        have h' := wc813pbar_barSub_mono (φ := φ) (H := H) hYlt.le
+        have h' := wc813pbd_barSub_mono (φ := φ) (H := H) hYlt.le
         rwa [barSub_barPre hφ Pb] at h'
       refine lt_of_le_of_ne hle ?_
       intro heq
@@ -446,7 +409,7 @@ theorem isMaxParabolicMod_barPre (hφ : IsBarMap H C φ) (hCH : C ≤ H) {Lb Pb 
       rw [← wc813pbar_barPre_barSub hφ hCY hYH, heq]
     have hEq := hmax (barSub H φ Y) hPb_lt_Yb hYb_le
     rw [← wc813pbar_barPre_barSub hφ hCY hYH, hEq]
-  · refine ⟨barPre H φ S, le_barPre hCH hφ S, wc813pbar_barPre_mono hSL, ?_, ?_, ?_⟩
+  · refine ⟨barPre H φ S, le_barPre hCH hφ S, wc813pbd_barPre_mono hSL, ?_, ?_, ?_⟩
     · intro s hs
       obtain ⟨hsH, hsS⟩ := mem_barPre.mp hs
       obtain ⟨k, hk⟩ := hSpow (φ ⟨s, hsH⟩) hsS
@@ -455,7 +418,7 @@ theorem isMaxParabolicMod_barPre (hφ : IsBarMap H C φ) (hCH : C ≤ H) {Lb Pb 
         rw [map_pow, Subgroup.mem_bot.mp hk]
       have h' := (hφ.ker_iff ((⟨s, hsH⟩ : ↥H) ^ 2 ^ k)).mp hker
       simpa using h'
-    · rw [wc813pbar_relIndex_barPre hφ hCH (le_barPre hCH hφ S) (wc813pbar_barPre_mono hSL),
+    · rw [wc813pbar_relIndex_barPre hφ hCH (le_barPre hCH hφ S) (wc813pbd_barPre_mono hSL),
           barSub_barPre hφ S]
       exact hSodd
     · let Z := barPre H φ Lb ⊓
@@ -465,11 +428,11 @@ theorem isMaxParabolicMod_barPre (hφ : IsBarMap H C φ) (hCH : C ≤ H) {Lb Pb 
       have hYH : Z ≤ H := inf_le_left.trans (barPre_le H φ Lb)
       have hbarY : barSub H φ Z ≤ Pb := by
         have h1 : barSub H φ Z ≤ Lb := by
-          have h' := wc813pbar_barSub_mono (φ := φ) (H := H)
+          have h' := wc813pbd_barSub_mono (φ := φ) (H := H)
             (inf_le_left : Z ≤ barPre H φ Lb)
           rwa [barSub_barPre hφ Lb] at h'
         have h2 : barSub H φ Z ≤ Subgroup.normalizer ((S : Subgroup Q) : Set Q) := by
-          have h2a := wc813pbar_barSub_mono (φ := φ) (H := H)
+          have h2a := wc813pbd_barSub_mono (φ := φ) (H := H)
             (inf_le_right : Z ≤ Subgroup.normalizer ((barPre H φ S : Subgroup G) : Set G))
           have h2b := wc813pbar_barSub_normalizer_le (φ := φ) (H := H)
             (S' := barPre H φ S) (barPre_le H φ S)
@@ -478,7 +441,7 @@ theorem isMaxParabolicMod_barPre (hφ : IsBarMap H C φ) (hCH : C ≤ H) {Lb Pb 
         exact (le_inf h1 h2).trans hSnorm
       change Z ≤ barPre H φ Pb
       rw [← wc813pbar_barPre_barSub hφ hCY hYH]
-      exact wc813pbar_barPre_mono hbarY
+      exact wc813pbd_barPre_mono hbarY
 
 end Bar
 

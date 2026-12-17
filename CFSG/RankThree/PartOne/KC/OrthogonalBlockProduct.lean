@@ -141,3 +141,83 @@ theorem blockProduct_mem {Rep : Finset K[X]} (hx : OddOrderIsometry Q p x)
 end Product
 
 end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.RankThree.PartOne.KCOrthComm
+open Polynomial
+open Module
+open CFSG
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne.KCOrthogonal
+open scoped commutatorElement
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {xe : V ≃ₗ[K] V}
+
+public theorem _root_.CFSG.RankThree.PartOne.KCOrthogonal.OddOrderIsometry.exists_orbitRepresentatives_mem (hx : OddOrderIsometry Q p xe) {h₀ : K[X]}
+    (hh₀ : h₀ ∈ primaryFactors xe.toLinearMap) :
+    ∃ Rep : Finset K[X], IsOrbitRepresentatives xe Rep ∧ h₀ ∈ Rep := by
+  classical
+  obtain ⟨Rep, hRep⟩ := hx.exists_orbitRepresentatives
+  by_cases hmem : h₀ ∈ Rep
+  · exact ⟨Rep, hRep, hmem⟩
+  set h₁ := reciprocalPolynomial h₀ with hh₁
+  have hh₁pf : h₁ ∈ primaryFactors xe.toLinearMap := hx.reciprocalPolynomial_mem hh₀
+  have hrr : reciprocalPolynomial h₁ = h₀ := hx.reciprocal_reciprocal_eq hh₀
+  obtain ⟨r₀, ⟨hr₀R, hr₀⟩, -⟩ := hRep.2 h₀ hh₀
+  have hr₀h₁ : r₀ = h₁ := by
+    rcases hr₀ with h | h
+    · exact absurd (h ▸ hr₀R) hmem
+    · rw [hh₁, h, hx.reciprocal_reciprocal_eq (hRep.1 hr₀R)]
+  have hh₁R : h₁ ∈ Rep := hr₀h₁ ▸ hr₀R
+  have hne : h₁ ≠ h₀ := fun h => hmem (h ▸ hh₁R)
+  let τ : K[X] → K[X] := fun a => if a = h₁ then h₀ else if a = h₀ then h₁ else a
+  have hτh₁ : τ h₁ = h₀ := by simp [τ]
+  have hτh₀ : τ h₀ = h₁ := by simp [τ, hne.symm]
+  have hτother : ∀ a, a ≠ h₁ → a ≠ h₀ → τ a = a := fun a h1 h2 => by simp [τ, h1, h2]
+  have hττ : ∀ a, τ (τ a) = a := by
+    intro a
+    by_cases h1 : a = h₁
+    · rw [h1, hτh₁, hτh₀]
+    by_cases h2 : a = h₀
+    · rw [h2, hτh₀, hτh₁]
+    rw [hτother a h1 h2, hτother a h1 h2]
+  have hτpf : ∀ a ∈ primaryFactors xe.toLinearMap, τ a ∈ primaryFactors xe.toLinearMap := by
+    intro a ha
+    by_cases h1 : a = h₁
+    · rw [h1, hτh₁]; exact hh₀
+    by_cases h2 : a = h₀
+    · rw [h2, hτh₀]; exact hh₁pf
+    rw [hτother a h1 h2]; exact ha
+  have hτrec : ∀ a ∈ primaryFactors xe.toLinearMap,
+      τ (reciprocalPolynomial a) = reciprocalPolynomial (τ a) := by
+    intro a ha
+    by_cases h1 : a = h₁
+    · rw [h1, hτh₁, hrr, hτh₀]
+    by_cases h2 : a = h₀
+    · rw [h2, hτh₀, ← hh₁, hτh₁, hrr]
+    have h3 : reciprocalPolynomial a ≠ h₁ := fun h => h2 (by
+      rw [← hx.reciprocal_reciprocal_eq ha, h, hrr])
+    have h4 : reciprocalPolynomial a ≠ h₀ := fun h => h1 (by
+      rw [← hx.reciprocal_reciprocal_eq ha, h])
+    rw [hτother _ h3 h4, hτother a h1 h2]
+  refine ⟨Rep.image τ, ⟨fun r hr => ?_, fun k hk => ?_⟩, Finset.mem_image.mpr ⟨h₁, hh₁R, hτh₁⟩⟩
+  · obtain ⟨ρ, hρ, rfl⟩ := Finset.mem_image.mp hr
+    exact hτpf ρ (hRep.1 hρ)
+  · obtain ⟨ρ, ⟨hρR, hρ⟩, huniq⟩ := hRep.2 (τ k) (hτpf k hk)
+    refine ⟨τ ρ, ⟨Finset.mem_image_of_mem τ hρR, ?_⟩, ?_⟩
+    · rcases hρ with h | h
+      · left
+        rw [← h, hττ]
+      · right
+        rw [← hτrec ρ (hRep.1 hρR), ← h, hττ]
+    · rintro r ⟨hr, hkr⟩
+      obtain ⟨ρ', hρ'R, rfl⟩ := Finset.mem_image.mp hr
+      have := huniq ρ' ⟨hρ'R, by
+        rcases hkr with h | h
+        · left
+          rw [h, hττ]
+        · right
+          rw [h, hτrec (τ ρ') (hτpf ρ' (hRep.1 hρ'R)), hττ]⟩
+      rw [this]
+
+end CFSG.RankThree.PartOne.KCOrthComm

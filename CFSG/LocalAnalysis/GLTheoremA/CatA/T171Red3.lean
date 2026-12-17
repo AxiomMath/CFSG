@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Trans2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Facts
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -23,14 +24,14 @@ theorem i171_of_facts (G : Type) [Group G] [Finite G] (hType : T171SmallTypeFact
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hTL.trans Subgroup.le_normalizer
   have hBx : B ≤ Subgroup.centralizer ({x} : Set G) := fun b hb => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hS.1.1 hb hS.2.1
+    exact RankThreeUC.S15.tiPair_comm hS.1.1 hb hS.2.1
   have hLX : L ≤ (L ⊔ B) ⊔ T := le_sup_left.trans le_sup_left
   have hBX : B ≤ (L ⊔ B) ⊔ T := le_sup_right.trans le_sup_left
   have hTX : T ≤ (L ⊔ B) ⊔ T := le_sup_right
   have hxX : x ∈ (L ⊔ B) ⊔ T := hBX hS.2.1
   have hXC : (L ⊔ B) ⊔ T ≤ Subgroup.centralizer ({x} : Set G) := sup_le (sup_le hLx hBx) hTC
   have hXN : (L ⊔ B) ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
-    sup_le (sup_le Subgroup.le_normalizer (normalizer_of_innerDiagMarking hid)) hTN
+    sup_le (sup_le Subgroup.le_normalizer (S11.le_normalizer_of_innerDiag hid)) hTN
   have hKX : CFSG.Open.IsKGroup ↥((L ⊔ B) ⊔ T) := CFSG.Open.IsKGroup.of_le hKG hXC
   have hLn : (L.subgroupOf ((L ⊔ B) ⊔ T)).Normal := normal_subgroupOf_of_le_normalizer _ hLX hXN
   have hcfgX := cfg_subgroupOf _ hBX hLX hxX hcfg

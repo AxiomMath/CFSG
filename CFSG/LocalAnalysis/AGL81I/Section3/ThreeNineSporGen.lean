@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentSporB7
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MonsterTargets
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017MRankFive
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -557,12 +558,12 @@ theorem sporadicGen24_12Five_of_inputs
   have hMout : Nat.card
       (CFSG.ComponentClassification.OuterAutomorphisms.Outer (NativeSporadic.Carrier .M)) ≤ 2 :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds _ hMfacts.2.1 hMfacts.2.2.2 .M
-      (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M)
+      (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M)
   have hfacts : ∀ s, CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.CarrierFacts s :=
     fun s => if hs : s = .M then hs ▸ hMfacts else
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.carrierFacts_of_ne_M s hs
   refine sporadicGen24_12Five_of_parts CFSG.AGLEmbedding.sporProvedRows
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group card_carrier_eq_d2SporadicOrder hMcard
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group card_carrier_eq_d2SporadicOrder hMcard
     (fun s => if hs : s = .M then hs ▸ hMout else card_outer_carrier_le_two_of_ne_M s hs)
     (fun s => (hfacts s).2.1) (fun s => (hfacts s).2.2.2)
     CFSG.AGLEmbedding.sporGammaOneAt_B_seven CFSG.AGLEmbedding.Norton.sporGammaOneAt_M_eleven_holds

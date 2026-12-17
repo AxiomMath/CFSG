@@ -45,7 +45,7 @@ theorem stroth73aOm4_of_base (hZt : Sec7ZtStatement) (hZc : Sec7CentreMpStatemen
     have h := key _ hy
     rwa [show m * (m⁻¹ * y * m) * m⁻¹ = y by group] at h
   have heq : conjSubgroup m Z0 = Z0 :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
-  exact conjSubgroup_eq_self_iff.mp heq
+    Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq
 
 end CFSG.RankThree.GF2n.Stroth80

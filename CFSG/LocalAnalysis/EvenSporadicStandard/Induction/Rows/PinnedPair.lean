@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,10 +26,10 @@ theorem exists_perfect_lift {X : Type} [Group X] (hodd : Odd (Nat.card (center X
   have hMK : M = K ⊔ center X := by
     rw [hM, ← hKmap, comap_map_q]
   have hperf : ⁅K, K⁆ = K := by
-    refine le_antisymm (commutator_self_le K) ?_
+    refine le_antisymm (sd_commutator_self_le K) ?_
     calc K = ⁅M, M⁆ := rfl
       _ = ⁅K ⊔ center X, K ⊔ center X⁆ := by rw [← hMK]
-      _ ≤ ⁅K, K⁆ := commutator_sup_center_le K
+      _ ≤ ⁅K, K⁆ := ComponentClassification.HarrisLit.L35.commutator_sup_center_le K
   obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (center X) ut
   obtain ⟨u, -, hu2, hu⟩ := exists_involution_lift hodd (K := ⊤) (kt := ut)
     (Subgroup.mem_map.2 ⟨x, Subgroup.mem_top _, hx⟩) hut
@@ -58,7 +60,7 @@ theorem exists_pair_of_pinned_pair {H : Type} [Group H] {L : Subgroup H}
     (by rw [← Subgroup.map_commutator, hK])
   have hperf : Group.IsPerfect ↥K' := isPerfect_iff.mpr hK'
   refine ⟨K'.map L.subtype, (u' : H), u'.2, ?_, Subgroup.map_subtype_le K', ?_, ?_, ?_⟩
-  · refine orderOf_eq_two_of_mul_self ?_ ?_
+  · refine OddStandard.Solomon75.sca_orderOf_two ?_ ?_
     · exact congrArg Subtype.val hu'
     · intro h
       exact hu'1 (Subtype.ext h)
@@ -96,10 +98,10 @@ theorem exists_odd_card_map_q {H : Type} [Group H] {L K : Subgroup H} [Finite �
       (congrArg (fun z : ↥(center ↥L) => ((z : ↥L) : H)) h))
     exact Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_injective κ hκ)
   have hle : ψ.ker ≤ CFSG.oddCore ↥K :=
-    RuStd.S2.Glue.le_oddCore ψ.normal_ker hkerodd
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal ψ.normal_ker hkerodd
   obtain ⟨r, hr⟩ := Subgroup.card_dvd_of_le hle
   have hrodd : Odd r := by
-    have := RuStd.S2.Glue.odd_card_oddCore ↥K
+    have := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K
     rw [hr] at this
     exact (Nat.odd_mul.1 this).2
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K)

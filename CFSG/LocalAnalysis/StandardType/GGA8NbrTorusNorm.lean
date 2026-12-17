@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSL9TwoModel
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrCoordDefs
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
 namespace CFSG.StandardType.A8Coord
 
 open Matrix Multiplicative
-
-private theorem a8tn_zeta_pow_eq_mod (m : ℕ) :
-    ggSL9Zeta ^ m = ggSL9Zeta ^ (m % 7) := by
-  conv_lhs => rw [← pow_mod_orderOf]
-  rw [orderOf_ggSL9Zeta]
-
-private theorem a8tn_zmod_two_pow_val (e : ZMod 3) :
-    ((2 : ZMod 7) ^ e.val).val = 2 ^ e.val := by
-  fin_cases e <;> decide
 
 private theorem a8tn_zeta_pow_two (x : ZMod 7) (e : ZMod 3) :
     (((ggSL9Zeta ^ x.val : (GaloisField 2 3)ˣ) : GaloisField 2 3)) ^ (2 ^ e.val) =
@@ -31,24 +23,6 @@ private theorem a8tn_zeta_pow_val_mul (a b : ZMod 7) :
     ggSL9Zeta ^ (a * b).val = (ggSL9Zeta ^ a.val) ^ b.val := by
   rw [← pow_mul, ZMod.val_mul]
   conv_rhs => rw [a8tn_zeta_pow_eq_mod]
-
-private theorem a8tn_pow_two_cancel (x : GaloisField 2 3) (a : ZMod 3) :
-    (x ^ 2 ^ a.val) ^ 2 ^ (-a).val = x := by
-  rw [← pow_mul]
-  have h : 2 ^ a.val * 2 ^ (-a).val = 1 ∨ 2 ^ a.val * 2 ^ (-a).val = 8 := by
-    fin_cases a <;> decide
-  rcases h with h | h
-  · rw [h, pow_one]
-  · rw [h, ggSL9_pow_eight]
-
-private theorem a8tn_pow_two_cancel' (x : GaloisField 2 3) (a : ZMod 3) :
-    (x ^ 2 ^ (-a).val) ^ 2 ^ a.val = x := by
-  rw [← pow_mul]
-  have h : 2 ^ (-a).val * 2 ^ a.val = 1 ∨ 2 ^ (-a).val * 2 ^ a.val = 8 := by
-    fin_cases a <;> decide
-  rcases h with h | h
-  · rw [h, pow_one]
-  · rw [h, ggSL9_pow_eight]
 
 private noncomputable def a8tn_monFun (π : Equiv.Perm (Fin 3)) (k : Fin 3 → ZMod 3)
     (v : GGSL9V) : GGSL9V :=
@@ -183,10 +157,8 @@ private theorem a8tn_add_eq_zero_iff (x y : GaloisField 2 3) : x + y = 0 ↔ x =
   · intro h
     rw [h, CharTwo.add_self_eq_zero]
 
-private theorem a8tn_val_one : (1 : ZMod 7).val = 1 := by decide
-
 private theorem a8tn_zeta_one : ggSL9Zeta ^ (1 : ZMod 7).val = ggSL9Zeta := by
-  rw [a8tn_val_one, pow_one]
+  rw [val_one_seven, pow_one]
 
 private theorem a8tn_zeta_pow_ne_one {m : ℕ} (hm : 0 < m) (hlt : m < 7) :
     ggSL9Zeta ^ m ≠ 1 := by
@@ -285,7 +257,7 @@ private theorem a8tn_fix_H (i : Fin 3) : a8tn_fix (a8tn_H i) = a8tn_W i := by
     have hcoord := congrFun hfix j
     have hf₀j : (Pi.single j (1 : ZMod 7) : Fin 3 → ZMod 7) j = 1 := by
       rw [Pi.single_eq_same]
-    rw [ggSL9TorusCoord_apply, hf₀j, a8tn_val_one, pow_one] at hcoord
+    rw [ggSL9TorusCoord_apply, hf₀j, val_one_seven, pow_one] at hcoord
     have h' : ((ggSL9Zeta : GaloisField 2 3) - 1) * v j = 0 := by
       rw [sub_mul, one_mul, hcoord, sub_self]
     rcases mul_eq_zero.mp h' with hζ | hvj

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 public import CFSG.LocalAnalysis.ComponentClassification.AlternatingUnbalancedDegree
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 

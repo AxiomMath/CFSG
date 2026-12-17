@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeDefs
 import CFSG.Quasithin.Recognition.RuTypeSL3
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -81,7 +84,7 @@ instance : MulAction.IsPretransitive SL(3, ZMod 2) Flag where
 theorem card_stabilizer : Nat.card (MulAction.stabilizer SL(3, ZMod 2) x₀) = 8 := by
   have hF : Nat.card Flag = 21 := by rw [Nat.card_eq_fintype_card, card_flag]
   have h1 := Subgroup.card_mul_index (MulAction.stabilizer SL(3, ZMod 2) x₀)
-  rw [MulAction.index_stabilizer_of_transitive, SL3.card_SL3, hF] at h1
+  rw [MulAction.index_stabilizer_of_transitive, E9P2.FinL3.card_sl3, hF] at h1
   omega
 
 abbrev FlagMod : Type := Flag → ZMod 2
@@ -223,7 +226,7 @@ theorem mem_slSub {A : Matrix (Fin 3) (Fin 3) (ZMod 2)} : A ∈ slSub ↔ A.trac
 
 theorem card_slSub : Nat.card slSub = 2 ^ 8 := by
   rw [Nat.card_congr (Equiv.subtypeEquivRight fun A => mem_slSub), Nat.card_eq_fintype_card,
-    SL3.card_traceZero]
+    CFSG.card_sl3]
   norm_num
 
 theorem stAct_mem_slSub (g : SL(3, ZMod 2)) {A : Matrix (Fin 3) (Fin 3) (ZMod 2)}

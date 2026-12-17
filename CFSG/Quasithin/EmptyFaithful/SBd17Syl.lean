@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14Mid
 public import CFSG.Quasithin.EmptyFaithful.SBd16Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -150,11 +152,6 @@ theorem exists_sylow_le_of_not_isSylowTwoOf {T S Hv : Subgroup G}
   exact hne ⟨hP.2.1.toSylow hPidx, by rw [IsPGroup.toSylow_coe]; exact hP.1⟩
 
 omit [Finite G] in
-theorem orderOf_eq_two_of_involution {v : G} (hv1 : v ≠ 1) (hv2 : v * v = 1) : orderOf v = 2 := by
-  have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact hv2) hv1
-
-omit [Finite G] in
 theorem eq_one_or_self_of_mem_zpowers_involution {v : G} (hv1 : v ≠ 1) (hv2 : v * v = 1) {x : G}
     (hx : x ∈ Subgroup.zpowers v) : x = 1 ∨ x = v := by
   have ho := orderOf_eq_two_of_involution hv1 hv2
@@ -224,14 +221,14 @@ theorem centralizer_pCore_le_of_inf_le {Hv : Subgroup G}
     (h : Hv ⊓ Subgroup.centralizer (pCoreOf 2 Hv : Set G) ≤ pCoreOf 2 Hv) :
     Subgroup.centralizer (CFSG.pCore 2 ↥Hv : Set ↥Hv) ≤ CFSG.pCore 2 ↥Hv := by
   intro x hx
-  rw [S153D.mem_pCore_iff]
+  rw [szN4_mem_pCore_iff]
   refine h (Subgroup.mem_inf.mpr ⟨x.2, ?_⟩)
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   obtain ⟨y', hy'⟩ : ∃ y' : ↥Hv, (y' : G) = y :=
     ⟨⟨y, CFSG.LieType.BorelTits.pCoreOf_le 2 Hv hy⟩, rfl⟩
   subst hy'
-  have hy'' : y' ∈ CFSG.pCore 2 ↥Hv := (S153D.mem_pCore_iff y').mpr hy
+  have hy'' : y' ∈ CFSG.pCore 2 ↥Hv := (szN4_mem_pCore_iff y').mpr hy
   have := Subgroup.mem_centralizer_iff.mp hx y' hy''
   exact congrArg Subtype.val this
 
@@ -252,7 +249,7 @@ theorem conj_mem_of_commutator_mem_zpowers {V : Subgroup G} {v u g : G} (hV4 : N
       _ = g⁻¹ * (g * v) := by rw [hgv]
       _ = v := by group
   intro x hx
-  rcases SBd16.mem_klein_four hV4 hsq hv hu hv1 hu1 hvu x hx with h | h | h | h
+  rcases mem_klein_four hV4 hsq hv hu hv1 hu1 hvu x hx with h | h | h | h
   · rw [h]
     simp
   · rw [h, hgvg]

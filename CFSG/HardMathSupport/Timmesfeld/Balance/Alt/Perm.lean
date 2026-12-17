@@ -91,7 +91,7 @@ theorem fixes_supp_of_mem
     have := (Subgroup.mem_centralizer_iff.mp (hNle hz).2) d (Set.mem_singleton d)
     exact this.symm
   set c := d.cycleOf x with hcdef
-  have hcsupp : x ∈ d.support := Equiv.Perm.mem_support.mpr hx
+  have hcsupp : x ∈ d.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hx
   have hdc : d * c = c * d := by
     have := conj_cycleOf_of_commute d d rfl x
     have h2 : d.cycleOf (d x) = d.cycleOf x :=
@@ -124,7 +124,7 @@ theorem fixes_supp_of_mem
     rw [this]; exact N.mul_mem hz hcz
   have hcomm : Commute (d.cycleOf (z x)) c := by
     apply Equiv.Perm.cycleFactorsFinset_mem_commute'
-    · exact Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hdzx)
+    · exact Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_supportFinset_iff.mpr hdzx)
     · exact Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr hcsupp
   have hwp : ((d.cycleOf (z x)) * c⁻¹) ^ p = 1 := by
     rw [(hcomm.inv_right).mul_pow, cycleOf_pow_eq_one hd, inv_pow, cycleOf_pow_eq_one hd]
@@ -132,8 +132,8 @@ theorem fixes_supp_of_mem
   have hw1 := eq_one_of_pow_eq_one_of_mem N hNcop hw hwp
   have hceq : d.cycleOf (z x) = c := mul_inv_eq_one.mp hw1
   have hsc : d.SameCycle x (z x) :=
-    (Equiv.Perm.sameCycle_iff_cycleOf_eq_of_mem_support hcsupp
-      (Equiv.Perm.mem_support.mpr hdzx)).mpr hceq.symm
+    (Equiv.Perm.sameCycle_iff_cycleOf_eq_of_mem_supportFinset hcsupp
+      (Equiv.Perm.mem_supportFinset_iff.mpr hdzx)).mpr hceq.symm
   obtain ⟨i, hi⟩ := hsc
   have hcomm0 : Commute z d := hzc
   have hpowz : ∀ k : ℕ, (z ^ k) x = (d ^ (i * (k : ℤ))) x := by
@@ -335,8 +335,8 @@ theorem fixed_subset_of_card
     rw [pow_one]
     ext y
     simp [σ, hbp]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  set T := σ.supportᶜ with hT
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  set T := σ.supportFinsetᶜ with hT
   have hTc : T.card ≤ Fintype.card {x // a x = x} := by
     rw [← Finset.card_univ]; exact Finset.card_le_univ T
   have h2T : 2 ≤ T.card := by

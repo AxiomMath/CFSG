@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151CLPhi
 public import CFSG.Quasithin.EmptyFaithful.S151CLA7Alt
 public import CFSG.Quasithin.EmptyFaithful.S152VL2
 public import CFSG.Quasithin.EmptyFaithful.A38cA7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -66,11 +67,11 @@ theorem false_of_mulEquiv_alt_seven
   have hyp := hc.h18.six z hzZ hz1
   have hLin : IsComponentIn L (g1_1516 Z₁) := DoubleA3.isComponentIn_iff_open.mpr hcomp
   obtain ⟨-, hcomm, -, hchar⟩ := hyp.component_action hLin
-  have hZ : Subgroup.center ↥L = ⊥ := CLA7.center_eq_bot_of_mulEquiv_alt_seven e
+  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_mulEquiv_alt_seven e
   have hL1 : L ≠ ⊥ := by
     intro hL
     have h := Nat.card_congr e.toEquiv
-    rw [CFSG.Quasithin.R3c9.card_a7, hL, Subgroup.card_bot] at h
+    rw [card_alt7, hL, Subgroup.card_bot] at h
     omega
   obtain ⟨l', hl', hl'1, hl'l', hl'z⟩ := S152V.inner_involution_data hZ
     (sq_eq_one_of_mem_omegaOneCenter T hzZ) hcomm hL1 ⟨l, hlL, hlz⟩

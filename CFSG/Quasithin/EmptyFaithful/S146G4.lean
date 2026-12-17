@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S14113Stage
 public import CFSG.Quasithin.EmptyFaithful.S146Lem2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.Quasithin.EmptyFaithful.S146A1
+import CFSG.Shared.Quasithin.EmptyFaithful.S14113Stage
 
 public section
 
@@ -23,31 +24,6 @@ theorem le_normalizer_oTwoFstarIn (H : Subgroup G) :
     simp only [CFSG.generalizedFitting.eq_sup]
     infer_instance
   exact normalizer_preimH (N := CFSG.generalizedFitting (OTwoQuot H))
-
-theorem le_pCoreOf_of_oTwoFstarIn_le {H : Subgroup G} (h : oTwoFstarIn H ≤ pCoreOf 2 H) :
-    H ≤ pCoreOf 2 H := by
-  have hF : CFSG.generalizedFitting (OTwoQuot H) = ⊥ := by
-    rw [← imageOTwoQuot_O2Fstar H, map_O2Fstar_eq_oTwoFstarIn]
-    refine eq_bot_iff.mpr ?_
-    rintro _ ⟨⟨y, hyH⟩, hy, rfl⟩
-    have hyQ : y ∈ pCoreOf 2 H := h (Subgroup.mem_subgroupOf.mp hy)
-    obtain ⟨z, hz, hzy⟩ := hyQ
-    have : z = ⟨y, hyH⟩ := Subtype.ext hzy
-    rw [Subgroup.mem_bot]
-    exact (QuotientGroup.eq_one_iff _).mpr (this ▸ hz)
-  have hc := CFSG.centralizer_generalizedFitting_le (OTwoQuot H)
-  rw [hF] at hc
-  intro x hx
-  have h1 : (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H) ⟨x, hx⟩ : OTwoQuot H) ∈
-      (⊥ : Subgroup (OTwoQuot H)) := by
-    refine hc ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_bot] at hz
-    rw [hz]
-    simp
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact ⟨_, h1, rfl⟩
 
 theorem stage1461Six_of (h2 : Stage1461Two) (h3 : Stage1461Three) (h5 : Stage1461Five) :
     Stage1461Six := by
@@ -82,25 +58,25 @@ theorem stage1461Six_of (h2 : Stage1461Two) (h3 : Stage1461Three) (h5 : Stage146
   have hTN : T ≤ Subgroup.normalizer (Z₁ : Set G) :=
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hT₁T).mp hT₁n).trans hN
   set Y := oTwoFstarIn H with hY
-  have hYH : Y ≤ H := oTwoFstarIn_le H
+  have hYH : Y ≤ H := C2ThirteenStep.oTwoFstarIn_le H
   have hYn : H ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_oTwoFstarIn H
   set X := oTwoUpper Y with hX
   have hXY : X ≤ Y := oTwoUpper_le Y
   have hXH : X ≤ H := hXY.trans hYH
-  have hXO : oTwoUpper X = X := S146A.oTwoUpper_idem Y
+  have hXO : oTwoUpper X = X := S15221.oTwoUpper_idem_eq Y
   have hXn : (X.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr
       (hYn.trans (normalizer_le_normalizer_oTwoUpper Y))
   have hXne : X ≠ ⊥ := by
     intro hbot
     have hY2 : IsPGroup 2 Y := by
-      refine isPGroup_two_of_forall fun y hy => ?_
+      refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun y hy => ?_
       obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper Y hy
       rw [← hX, hbot, Subgroup.mem_bot] at hk
       exact ⟨k, hk⟩
     have hYQ : Y ≤ Q := le_pCoreOf_of_le_normalizer 2 hYH hYn hY2
     have hHQ : H ≤ Q := le_pCoreOf_of_oTwoFstarIn_le hYQ
-    have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf
+    have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow
       (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH)
     exact hH.2 (hHQ.trans (hQT.trans hTM))
   have hXT : IsHTM T M (X ⊔ T) := stage1461Four_of h2 h3 G T M S H hH X hXne hXO hXH hXn
@@ -109,7 +85,7 @@ theorem stage1461Six_of (h2 : Stage1461Two) (h3 : Stage1461Three) (h5 : Stage146
   have hZ₁ne : Z₁ ≠ ⊥ := CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot hT₁2 hT₁ne
   have hZ₁2 : IsPGroup 2 Z₁ := hT₁2.to_le hZ₁T₁
   have hloc : IsTwoLocal (Subgroup.normalizer (Z₁ : Set G)) := ⟨Z₁, hZ₁ne, hZ₁2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq : M' = mcOf T :=
     (S.isUniqueM_mcOf hXT).2 M' ⟨hM', (sup_le hXZ hTN).trans hle⟩
   rw [← hM'eq]

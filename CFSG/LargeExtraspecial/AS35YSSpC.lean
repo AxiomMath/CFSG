@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35YRSet
 public import CFSG.LargeExtraspecial.AS35YSIrr
 public import CFSG.LargeExtraspecial.AS35YSSpA
 public import CFSG.LargeExtraspecial.AS35YSSpB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +56,7 @@ theorem radSing_of_sp6_YS (hS : S.SixHyp)
   have : Module.Finite (ZMod 2) S.Qt := Module.Finite.of_finite
   intro v hvW hvperp
   by_contra hqv
-  have hqv1 : S.q v = 1 := (AS35YR.Frame.zmod2_cases_YR _).resolve_left hqv
+  have hqv1 : S.q v = 1 := (zmod2_cases _).resolve_left hqv
   have hv0 : v ≠ 0 := fun h => by rw [h, QuadraticMap.map_zero] at hqv1; exact zero_ne_one hqv1
   have hvU : v ∈ commU_YS S := mem_commU_YS.mpr hvperp
   have hc := center_LbarAsc_eq_bot_YL hS hst hnd
@@ -70,7 +71,7 @@ theorem radSing_of_sp6_YS (hS : S.SixHyp)
     push Not at hlt
     have h1 : Nat.card S.LbarAsc ≤ Nat.card (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := by
       have : Finite (V0_YS S) := Module.finite_of_finite (ZMod 2)
-      have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := AS35YR.finite_linearEquiv_YR
+      have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := O62.finite_linearEquiv
       exact Nat.card_le_card_of_injective _ (actL_YS_injective hst)
     have h2 := card_linearEquiv_le (V := V0_YS S)
     have hk4 : finrank (ZMod 2) (V0_YS S) ≤ 4 := by omega

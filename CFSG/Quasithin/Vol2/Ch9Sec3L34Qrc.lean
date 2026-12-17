@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3L34Chain
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Cube
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Max
 public import CFSG.Quasithin.Vol2.Ch3xThm316
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -22,7 +24,7 @@ theorem L34.not_isSolvable_of_le {K H : Subgroup G} (hKH : K ≤ H)
   have : Group.IsSolvable (O2Q K) := inferInstance
   have hS : IsSimpleGroup (O2Q K) := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 hKL).2
   obtain ⟨a, b, hab⟩ : ∃ a b : O2Q K, a * b ≠ b * a :=
-    Vol2Native.A312L.Seven.nonabelian_of_card_not_prime (by
+    exists_noncomm_of_simple_not_prime (by
       rw [Ch1Four.card_of_isPSL_three_four hKL]; norm_num)
   exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance a b)
 
@@ -81,7 +83,7 @@ theorem false_of_le_pCoreOf_l34 (hC58 : TheoremC58) (hD15 : D15AsPrintedSQTK)
     have hUT : conjClosure (fsuV T I) H ≤ T :=
       (conjClosure_le fun g hg v hv =>
         (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hg) v).mp (hVH hv)).trans
-        (B6.pCoreOf_two_le_of_isSylowTwoOf hD.sylow₂)
+        (pCoreOf_le_of_isSylowTwoOf hD.sylow₂)
     have hUe := D15Proof.isElemAbelian_conjClosure hD hnff hVH
     exact L34.false_of_chain_cube hD hnff hVH hq
       (fun L' N' hstep hnc A hAT hAe hquadN =>

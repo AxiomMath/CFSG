@@ -238,43 +238,10 @@ theorem section_dichotomy {L Y Z : Subgroup G} [Finite G] [SecOK Y Z]
     rw [e1]
     exact h16
 
-theorem pCoreOf_le_self (p : ℕ) {G : Type} [Group G] (H : Subgroup G) : pCoreOf p H ≤ H := by
-  intro x hx
-  obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.mp hx
-  exact y.2
-
-theorem pCoreOf_le_of_normalizes {G : Type} [Group G] [Finite G] {L P : Subgroup G}
-    (hLP : L ≤ P) (hPL : P ≤ Subgroup.normalizer (L : Set G)) : pCoreOf 2 L ≤ pCoreOf 2 P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar := Subgroup.characteristic_iff_map_le.mp (CFSG.pCore_characteristic (p := 2) (G := ↥L))
-  have hsub : ∀ p ∈ P, ∀ h ∈ pCoreOf 2 L, p * h * p⁻¹ ∈ pCoreOf 2 L := by
-    intro p hp h hh
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hh
-    have hx' : conjSub L p (hPL hp) x ∈ pCore 2 ↥L :=
-      hchar (conjSub L p (hPL hp)) (Subgroup.mem_map_of_mem (conjSub L p (hPL hp)).toMonoidHom hx)
-    have hy := Subgroup.mem_map_of_mem L.subtype hx'
-    have e : L.subtype (conjSub L p (hPL hp) x) = p * (x : G) * p⁻¹ := rfl
-    rw [e] at hy
-    exact hy
-  have hNP : pCoreOf 2 L ≤ P := (pCoreOf_le_self 2 L).trans hLP
-  have hPN : P ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := by
-    intro p hp
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      exact hsub p hp h hh
-    · intro hh
-      have h' := hsub p⁻¹ (P.inv_mem hp) _ hh
-      have e : p⁻¹ * (p * h * p⁻¹) * p⁻¹⁻¹ = h := by group
-      rwa [e] at h'
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNP hPN
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-
 theorem coe_mem_pCoreOf_of_mem_pCore {G : Type} [Group G] [Finite G] {L P : Subgroup G}
     (hLP : L ≤ P) (hPL : P ≤ Subgroup.normalizer (L : Set G)) {q : ↥L}
     (hq : q ∈ pCore 2 ↥L) : (q : G) ∈ pCoreOf 2 P :=
-  pCoreOf_le_of_normalizes hLP hPL (Subgroup.mem_map_of_mem L.subtype hq)
+  S1549D.pCoreOf_le_pCoreOf_of_normalizes hLP hPL (Subgroup.mem_map_of_mem L.subtype hq)
 
 theorem comm_of_fixes {M : Type*} [AddCommGroup M] (W : Set M) (A B : M → M)
     (hA : ∀ x y, A (x + y) = A x + A y) (hB : ∀ x y, B (x + y) = B x + B y)

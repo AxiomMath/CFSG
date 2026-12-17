@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma12k
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma14h
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma14e
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -131,7 +132,7 @@ theorem pPrimeCoreOf_fieldInvolution_eq_bot
   set x : MulAut K := fieldAutHom e σ' with hx
   set C : Subgroup (MulAut K) := H ⊓ centralizer ({x} : Set (MulAut K)) with hC
   set W : Subgroup (MulAut K) := pPrimeCoreOf 2 C with hW
-  have hWodd : Odd (Nat.card ↥W) := TwoThin.card_pPrimeCoreOf_odd C
+  have hWodd : Odd (Nat.card ↥W) := Stage2.Signalizer.L52Two.odd_card_O C
   have hWnorm : ∀ c ∈ C, ∀ w ∈ W, c * w * c⁻¹ ∈ W := fun c hc w hw =>
     TwoThin.pPrimeCoreOf_normalized C hc hw
   have hxo : orderOf x = 2 := by

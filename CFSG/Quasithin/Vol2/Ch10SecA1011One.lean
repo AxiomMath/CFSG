@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch10SecABasicAut
 public import CFSG.Quasithin.Vol2.Ch10SecABasicV
 public import CFSG.Quasithin.Vol2.Ch10SecAShape
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,14 +19,6 @@ open scoped IsMulCommutative
   ∃ n : ℕ, CFSG.Blueprint.SuzukiModel (↥L ⧸ CFSG.pCore 2 ↥L) 2 n ∧
     ∃ _ : IsMulCommutative ↥(fsuUL T L I),
       BinaryNaturalSz (V := ↥(fsuUL T L I)) (autOn L (fsuUL T L I)) ⊤ (Ch10.cV1 T L I) n
-
-theorem sec_sq_eq_one {V : Type} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1) (W C : Subgroup V) :
-    ∀ v : Sec W C, v ^ 2 = 1 := by
-  intro v
-  induction v using QuotientGroup.induction_on with
-  | H w =>
-    rw [← QuotientGroup.mk_pow, show w ^ 2 = 1 from Subtype.ext (by simpa using hV w),
-      QuotientGroup.mk_one]
 
 theorem equiv_SL_three_of_card
     {X : Type} [Group X] (hsh : IsShapeGroup X)
@@ -43,7 +37,7 @@ theorem equiv_SL_three_of_card
   · exfalso
     subst hf
     rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK] at hc
-    exact three_not_dvd_card_suzuki a (hc ▸ (by norm_num : 3 ∣ 168))
+    exact not_three_dvd_suzuki_order a (hc ▸ (by norm_num : 3 ∣ 168))
   · exact he
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
@@ -74,7 +68,7 @@ theorem fixV_autOn_fsuUL (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38F
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   rw [cV1_eq h37 h38 hyp]
   ext v
   rw [mem_fixV_autOn hLU v, Subgroup.mem_subgroupOf]

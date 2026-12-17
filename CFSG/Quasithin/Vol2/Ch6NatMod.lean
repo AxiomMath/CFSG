@@ -13,14 +13,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem mem_autOn_iff {L V : Subgroup G} {φ : MulAut ↥V} :
-    φ ∈ autOn L V ↔ ∃ g : Subgroup.normalizer (V : Set G), (g : G) ∈ L ∧ conjAct V g = φ :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff
-
-theorem conjAct_apply_coe {V : Subgroup G} (g : Subgroup.normalizer (V : Set G)) (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = (g : G) * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
-
 section Transitive
 
 variable {K : Type} [Field K]
@@ -74,10 +66,10 @@ theorem IsNatModCh5.exists_conj_eq (h : IsNatModCh5 L V n) {v w : G} (hv : v ∈
   rw [slToStated_coe, hA] at hγ
   have hEq : (((π (slToStated A) : ↥(autOn L V)) : MulAut ↥V) ⟨v, hv⟩) = ⟨w, hw⟩ :=
     E.injective (Multiplicative.toAdd.injective hγ)
-  obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp (π (slToStated A)).2
+  obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (π (slToStated A)).2
   refine ⟨g, hgL, ?_⟩
   have := congrArg Subtype.val hEq
-  rw [← hg, conjAct_apply_coe] at this
+  rw [← hg, Ch4.G2Ru.conjAct_apply_coe] at this
   exact this
 
 theorem IsNatModCh5.irreducible (h : IsNatModCh5 L V n) (W : Subgroup G) (hWV : W ≤ V)

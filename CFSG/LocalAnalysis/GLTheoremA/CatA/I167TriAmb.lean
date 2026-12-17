@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167TriAmbInputs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167TriK
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Compl123
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10F (centerQuotAut centerQuotAut_mk)
 
 set_option linter.unusedSectionVars false
 
-
-private theorem tri_isPGroup_zpowers {Ω : Type} [Group Ω] {x : Ω} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  show (g : Ω) ^ 3 ^ 1 = 1
-  rw [← hm, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 private theorem tri_chevAut_eq {Ω : Type} [Group Ω] [Finite Ω] (X : Subgroup Ω) {a : Ω}
     (ha : a ∈ Subgroup.normalizer (X : Set Ω)) :
@@ -70,9 +63,9 @@ theorem false_of_triality_amb {Ω : Type} [Group Ω] [Finite Ω] {X J : Subgroup
       exact propext (FP.indRel_iff_barAut hxN a b)
     rw [hrel]
     exact h
-  have hap : IsPGroup 3 (Subgroup.zpowers x⁻¹) := tri_isPGroup_zpowers (by rw [inv_pow, hx3, inv_one])
+  have hap : IsPGroup 3 (Subgroup.zpowers x⁻¹) := isPGroup_three_zpowers (by rw [inv_pow, hx3, inv_one])
   have hJ' : GLAPComponent 3 (X ⊓ Subgroup.centralizer ({x⁻¹} : Set Ω)) J := by
-    rw [K144.centralizer_inv_eq]
+    rw [centralizer_inv_eq]
     exact hJ
   have hT := glaPComponent_chevTransfer Nat.prime_three hxi hap hJ'
   rw [tri_chevAut_eq] at hT

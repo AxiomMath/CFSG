@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDXI3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -71,7 +73,7 @@ theorem exists_mul_conj_mem_kOf
   have hS := SecA.isSylowTwoOf_inf h.fsu.maximal.1
   have hLN : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) := L_le_normalizer_V1
   have hP8 : Nat.card (autOn (T ⊓ L) (fsuUL T L I)) = 8 :=
-    D.card_sylow (isSylowTwoOf_autOn hS hLN)
+    D.card_sylow (EmptyFaithfulMultiple.L15420.isSylowTwoOf_autOn hS hLN)
   set P' := (autOn (T ⊓ L) (fsuUL T L I)).comap D.rho with hP'
   have hrange : autOn (T ⊓ L) (fsuUL T L I) ≤ D.rho.range := fun σ hσ => by
     obtain ⟨γ, hγ⟩ := D.exists_rho (A4.autOn_mono hS.1 hσ)

@@ -8,25 +8,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup
 
-theorem card_comap_mk_eq_mul {H : Type*} [Group H] (J : Subgroup H) [J.Normal]
-    (O : Subgroup (H ⧸ J)) :
-    Nat.card (O.comap (QuotientGroup.mk' J)) = Nat.card J * Nat.card O := by
-  set π := QuotientGroup.mk' J with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective J
-  have hJF : J ≤ O.comap π := fun x hx => by
-    have h1 : (x : H ⧸ J) = 1 := (QuotientGroup.eq_one_iff x).mpr hx
-    show (x : H ⧸ J) ∈ O
-    rw [h1]
-    exact one_mem _
-  have h := card_ker_mul_card_range (π.comp (O.comap π).subtype)
-  have hker : (π.comp (O.comap π).subtype).ker = J.subgroupOf (O.comap π) := by
-    ext x
-    simp [hπ, QuotientGroup.eq_one_iff, mem_subgroupOf]
-  have hrange : (π.comp (O.comap π).subtype).range = O := by
-    rw [MonoidHom.range_comp, range_subtype, map_comap_eq_self_of_surjective hπs]
-  rw [hker, hrange, Nat.card_congr (subgroupOfEquivOfLe hJF).toEquiv] at h
-  exact h.symm
-
 variable {G : Type*} [Group G] [Finite G]
 
 theorem false_of_conj_of_card_le {W P : Subgroup G} (hW2 : ∀ w ∈ W, w * w = 1) {t x g : G}

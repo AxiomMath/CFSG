@@ -190,10 +190,6 @@ theorem tvSL_actPerm (A : SL(6, ZMod 2)) (k : Fin 1953) :
   unfold tvMatrix
   rw [conj_transvec _ _ (coe_mul_inv A), tvVec_actPerm, tvForm_actPerm]
 
-theorem dec6_ite_xor (c : Bool) (x w : ℕ) :
-    dec6 (if c then x ^^^ w else x) = dec6 x + bit c • dec6 w := by
-  cases c <;> simp [dec6_xor, bit]
-
 theorem tvVec_tvImg {j a : Fin 1953} :
     tvVec (tvImg j a) = tvVec a + (tvForm j ⬝ᵥ tvVec a) • tvVec j := by
   have h := tvPair_tvImg j.2 a.2
@@ -201,7 +197,7 @@ theorem tvVec_tvImg {j a : Fin 1953} :
   rw [h]
   show dec6 (if form (tvPair j).2 (tvPair a).1 then (tvPair a).1 ^^^ (tvPair j).1
     else (tvPair a).1) = _
-  rw [dec6_ite_xor, bit_form]
+  rw [K.dec6_ite, bit_form]
 
 theorem tvForm_tvImg {j a : Fin 1953} :
     tvForm (tvImg j a) = tvForm a + (tvForm a ⬝ᵥ tvVec j) • tvForm j := by
@@ -210,11 +206,11 @@ theorem tvForm_tvImg {j a : Fin 1953} :
   rw [h]
   show dec6 (if form (tvPair a).2 (tvPair j).1 then (tvPair a).2 ^^^ (tvPair j).2
     else (tvPair a).2) = _
-  rw [dec6_ite_xor, bit_form]
+  rw [K.dec6_ite, bit_form]
 
 theorem actPerm_tvSL_apply (j a : Fin 1953) :
     ((actPerm (tvSL j) a : Fin 1953) : ℕ) = tvImg j a := by
-  have hlt := tvImg_lt j.2 a.2
+  have hlt := K.tvImg_lt j.2 a.2
   suffices h : actPerm (tvSL j) a = ⟨tvImg j a, hlt⟩ from congrArg Fin.val h
   apply tvToSet_injective
   apply Subtype.ext

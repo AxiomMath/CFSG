@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3JBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -10,18 +16,11 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 open scoped commutatorElement
 
-theorem card_le_card_sylow {G : Type*} [Group G] [Finite G] {A : Subgroup G} (hA : IsPGroup 2 A)
-    (P : Sylow 2 G) : Nat.card A ≤ Nat.card P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P', hP'⟩ := hA.exists_le_sylow
-  rw [show Nat.card P = Nat.card P' by rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]]
-  exact card_le_of_le hP'
-
 theorem card_le_of_sylow_subgroupOf {G : Type*} [Group G] [Finite G] {S Y A : Subgroup G}
     (hS : ∃ P : Sylow 2 ↥Y, (P : Subgroup Y) = S.subgroupOf Y) (hAY : A ≤ Y)
     (hA : IsPGroup 2 A) : Nat.card A ≤ Nat.card S := by
   obtain ⟨c, -, hc⟩ := exists_conjugate_le_of_sylow hS hAY hA
-  rw [← Eight.card_conjugate_eq A c]
+  rw [← LocalAnalysis.GorensteinLyons.card_conjugate_wc A c]
   exact card_le_of_le hc
 
 theorem sylow_of_card_ge {G : Type*} [Group G] [Finite G] {Y P : Subgroup G} (hPY : P ≤ Y)
@@ -44,7 +43,7 @@ theorem exists_isPGroup_le_centralizer {G₁ G₂ : Type*} [Group G₁] [Group G
     ∃ A : Subgroup G₁, A ≤ centralizer ({u} : Set G₁) ∧ IsPGroup 2 A ∧ A.map φ = T := by
   set L : Subgroup G₁ := centralizer ({u} : Set G₁)
   have hLmap : L.map φ = φ.range ⊓ centralizer ({φ u} : Set G₂) := by
-    have := Eight.map_centralizer_eq hφ (isPGroup_zpowers_of_mul_self hu)
+    have := Eight.map_centralizer_eq hφ (isPGroup_two_zpowers_of_mul_self hu)
     rwa [centralizer_zpowers_eq, MonoidHom.map_zpowers, centralizer_zpowers_eq] at this
   let φ' : L →* G₂ := φ.domRestrict L
   have hφ' : ¬ 2 ∣ Nat.card φ'.ker := OddQuot.not_two_dvd_card_ker_domRestrict φ hφ L
@@ -91,7 +90,7 @@ theorem conjugate_le_centralizer {G : Type*} [Group G] {A : Subgroup G} {u w : G
     (hA : A ≤ centralizer ({w⁻¹ * u * w} : Set G)) :
     conjugate A w⁻¹ ≤ centralizer ({u} : Set G) := by
   intro y hy
-  rw [mem_conjugate_iff, inv_inv] at hy
+  rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hy
   have hc := mem_centralizer_singleton_iff.mp (hA hy)
   rw [mem_centralizer_singleton_iff]
   calc y * u = w * ((w⁻¹ * y * w) * (w⁻¹ * u * w)) * w⁻¹ := by group
@@ -184,7 +183,7 @@ theorem card_sup_B (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {A : Su
   have hdisj : Disjoint A h.B := by
     rw [disjoint_iff]
     refine eq_bot_iff.mpr fun y hy => ?_
-    rcases mem_zpowers_two d.b_ord (d.B_eq ▸ hy.2) with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements d.b_ord (d.B_eq ▸ hy.2) with h1 | h1
     · rw [h1]
       exact one_mem _
     · exact absurd (h1 ▸ hAM hy.1) (d.b_not_mem_M3 hCF1 hCF2)
@@ -207,7 +206,7 @@ theorem eq_z_of_central (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerC
     (hwc : ∀ e ∈ h.D, w * e = e * w) : w = d.z := by
   have hC2 := (hSC _ hq.2 h.Dbar (d.card_Dbar hq hCF1 hCF2 hL0)).2
   have hD2 : IsPGroup 2 (h.D.subgroupOf h.J) :=
-    ((Six.isPGroup_S h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((isPGroup_S_aux h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   set wbar : h.J ⧸ pPrimeCore 2 h.J := ((⟨w, h.sec8_D_le_J hw⟩ : h.J) : h.J ⧸ pPrimeCore 2 h.J)
   have hwC : wbar ∈ centralizer (h.Dbar : Set (h.J ⧸ pPrimeCore 2 h.J)) := by
     rw [mem_centralizer_iff]
@@ -221,7 +220,7 @@ theorem eq_z_of_central (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerC
     have := OddQuot.injOn_of_isPGroup hD2 (show (⟨w, h.sec8_D_le_J hw⟩ : h.J) ∈ h.D.subgroupOf h.J
       from hw) (one_mem _) (h1.trans (QuotientGroup.mk_one _).symm)
     exact hw1 (congrArg Subtype.val this)
-  have h1 := eq_of_card_eq_two hC2 hwC d.zbar_mem_centralizer hw1' d.zbar_ne_one
+  have h1 := LieType.Multipliers.L34Upper.eq_of_card_two hC2 hwC d.zbar_mem_centralizer hw1' d.zbar_ne_one
   have := OddQuot.injOn_of_isPGroup hD2 (show (⟨w, h.sec8_D_le_J hw⟩ : h.J) ∈ h.D.subgroupOf h.J
     from hw) (show (⟨d.z, h.sec8_D_le_J d.z_D⟩ : h.J) ∈ h.D.subgroupOf h.J from d.z_D) h1
   exact congrArg Subtype.val this
@@ -261,7 +260,7 @@ theorem tau_x_cases (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentr
   have hzx := d.z_x hq hCF1 hCF2 hL0 hSC
   have hxi := H.x_inv
   have hp' : h.x⁻¹ * p * h.x ∈ h.P := by
-    have := Six.conj_mem_P h (inv_mem h.x_mem) hp
+    have := conj_mem_P_aux h (inv_mem h.x_mem) hp
     rwa [inv_inv] at this
   have hzQ : d.z ∈ h.Q := h.sec8_D_le_Q d.z_D
   have key1 : ∀ t : X, h.x⁻¹ * (h.x⁻¹ * t * h.x) * h.x = t := by
@@ -363,7 +362,7 @@ theorem exists_A_tz (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentr
         exact (mem_centralizer_singleton_iff.mp (hA'C hy)))) (by rw [huu]; exact one_mem _)
     have hwu' : w = u := Eight.injOn_of_isPGroup hker hu2
       ((le_sup_left : A' ≤ A' ⊔ zpowers u) (commutator_le_self A' hw))
-      (mem_sup_right (mem_zpowers u)) hwu
+      (Subgroup.mem_sup_right (mem_zpowers u)) hwu
     rw [← map_commutator]
     exact ⟨w, hw, by rw [hwu']; rfl⟩
 
@@ -389,7 +388,7 @@ theorem a_not_conj_tz (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
     exact IsPGroup.of_card (n := 8) (by rw [hc]; norm_num)
   have h4 : IsPGroup 2 ↥(conjugate (A ⊔ h.B) w⁻¹) := h2.map _
   have h3 := d.card_le_of_le_centralizer_a hCF1 hCF2 h4 (conjugate_le_centralizer hAB)
-  rw [Eight.card_conjugate_eq, hc] at h3
+  rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hc] at h3
   norm_num at h3
 
 theorem a_not_conj_b (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (w : X) :
@@ -398,13 +397,13 @@ theorem a_not_conj_b (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (w : 
   have hR : d.R ≤ centralizer ({w⁻¹ * h.a * w} : Set X) := hw ▸ d.R_le_centralizer_b
   have h4 : IsPGroup 2 ↥(conjugate d.R w⁻¹) := (d.isPGroup_R hCF1 hCF2).map _
   have h3 := d.card_le_of_le_centralizer_a hCF1 hCF2 h4 (conjugate_le_centralizer hR)
-  rw [Eight.card_conjugate_eq, d.card_R hCF1 hCF2] at h3
+  rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, d.card_R hCF1 hCF2] at h3
   norm_num at h3
 
 theorem conjugate_R_le (w : X) :
     conjugate d.R w ≤ centralizer ({w⁻¹ * d.b * w} : Set X) := by
   intro y hy
-  rw [mem_conjugate_iff] at hy
+  rw [SolAltLit.mem_conjugate_iff_conj] at hy
   have hc := mem_centralizer_singleton_iff.mp (d.R_le_centralizer_b hy)
   rw [mem_centralizer_singleton_iff]
   calc y * (w⁻¹ * d.b * w) = w⁻¹ * ((w * y * w⁻¹) * d.b) * w := by group
@@ -426,7 +425,7 @@ theorem b_not_conj_tz (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
   have hbound : ∀ P' : Subgroup X, P' ≤ centralizer ({d.tau * d.z} : Set X) →
       IsPGroup 2 P' → Nat.card P' ≤ Nat.card E' := by
     intro P' hP' hP'2
-    rw [hcE, ← Eight.card_conjugate_eq P' w⁻¹]
+    rw [hcE, ← LocalAnalysis.GorensteinLyons.card_conjugate_wc P' w⁻¹]
     rw [← hw] at hP'
     exact d.card_le_of_le_centralizer_b (hP'2.map _) (conjugate_le_centralizer hP')
   obtain ⟨T, hT⟩ := sylow_of_card_ge hE'C hE'2 hbound
@@ -436,13 +435,13 @@ theorem b_not_conj_tz (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
     ((d.isPGroup_R hCF1 hCF2).map _)
   have hceq : conjugate (conjugate d.R w) c = E' := by
     refine eq_of_le_of_card_ge hcle ?_
-    rw [hcE, Eight.card_conjugate_eq, Eight.card_conjugate_eq, d.card_R hCF1 hCF2]
+    rw [hcE, LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc, d.card_R hCF1 hCF2]
   have h1 : d.tau * d.z ∈ ⁅E', E'⁆ := commutator_mono le_sup_left le_sup_left hτA
-  rw [← hceq, conjugate_conjugate] at h1
+  rw [← hceq, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at h1
   have h2 : d.tau * d.z ∈ conjugate ⁅d.R, d.R⁆ (w * c) := by
     unfold conjugate at h1 ⊢
     rwa [map_commutator]
-  rw [mem_conjugate_iff] at h2
+  rw [SolAltLit.mem_conjugate_iff_conj] at h2
   have hcz : c * (d.tau * d.z) * c⁻¹ = d.tau * d.z := by
     rw [mem_centralizer_singleton_iff.mp hc, mul_inv_cancel_right]
   have h3 : w * c * (d.tau * d.z) * (w * c)⁻¹ = d.b := by
@@ -489,8 +488,8 @@ theorem z_conj_tau (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentra
   have ht2 : t' * t' = 1 := Subtype.ext d.tau_sq
   have hrel : H.rho t' = (H.rho k₁)⁻¹ * H.rho z' * H.rho k₁ := by
     rw [d.rho_tau, ← hkz, d.c_z]
-  obtain ⟨c, hc, hct⟩ := Eight.exists_conj_eq_of_map hker (isPGroup_zpowers_of_mul_self hz2)
-    (isPGroup_zpowers_of_mul_self ht2) k₁ hrel
+  obtain ⟨c, hc, hct⟩ := Eight.exists_conj_eq_of_map hker (isPGroup_two_zpowers_of_mul_self hz2)
+    (isPGroup_two_zpowers_of_mul_self ht2) k₁ hrel
   refine ⟨c, (H.mem_K_iff hCF1 hCF2 c).mpr (hc ▸ hkInn), ?_⟩
   exact (congrArg Subtype.val hct).symm
 

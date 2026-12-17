@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PkL3
 public import CFSG.Quasithin.EmptyFaithful.T1531In68b
 public import CFSG.Sporadic.Co1Patterson.GenerationCount
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem gl23_exists_sylow_two_card_sixteen : ∃ S : Sylow 2 G23, Nat.card S = 1
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card G23).factorization 2 = 4 := by
     rw [card_G23, show (48 : ℕ) = 2 ^ 4 * 3 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 G23))
@@ -103,7 +104,7 @@ theorem centralizer_bar2_three {L : Subgroup Q} (hL : LieModel ↥L .PSL 3 3 1) 
   set X : Subgroup Q := L ⊓ Subgroup.centralizer ({z} : Set Q) with hXdef
   have hXY : X = Y.map L.subtype := by
     rw [hXdef, hYdef]
-    exact (CFSG.Sporadic.Co1Patterson.map_centralizer_subtype L ⟨z, hzL⟩).symm
+    exact (map_subtype_centralizer L ⟨z, hzL⟩).symm
   have hzY : orderOf (⟨z, hzL⟩ : ↥L) = 2 := (Subgroup.orderOf_mk z hzL).trans hz2
   obtain ⟨e₀⟩ :=
     CFSG.OddStandard.SmallF3.Omega.nonempty_centralizer_equiv_gl2_of_lieModel_psl33 hL hzY

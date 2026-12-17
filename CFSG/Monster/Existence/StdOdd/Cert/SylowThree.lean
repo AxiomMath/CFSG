@@ -10,8 +10,6 @@ public meta import CFSG.Monster.Existence.StdOdd.Cert.SylowThreeData
 public meta import CFSG.Monster.B.Classical.E6AdjointTable
 public meta import CFSG.Monster.Existence.StdOdd.P5
 public import CFSG.Monster.Existence.StdOdd.Cert.SylowThreeInputs
-public import Certificates.Certificate6038
-public import Certificates.Certificate6039
 public import Certificates.Certificate45
 public import Certificates.Certificate46
 public import Certificates.Certificate47
@@ -52,6 +50,9 @@ public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
 public import CFSG.Monster.B.Geometry.CoxeterWords
+import Certificates.Kernel.MonsterExist.P5.Table
+import Certificates.Kernel.StdOdd.SylowThree
+import Certificates.Kernel.StdOdd.SylowThreeTorus
 
 public section
 
@@ -63,18 +64,10 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley.C2E6Overlap CFSG.LieType.Ch
 open CFSG.Monster.Existence.StdOdd.P5 (E5 GL5 M5 rk refl reflGL genA genB Pbar IsExt)
 open CFSG.LieType.Chevalley.C2E6Std (card_stdGroup)
 
-theorem fixed_r_ok :
-    CertNative.fixedOK bracketCodes formBits gamTable
-    ((List.range 6).map rWord) = true :=
-  Certificates.certificate6038.1
-
-theorem rWord_lt : ∀ i < 6, ∀ l ∈ rWord i, l.1 < 72 :=
-  Certificates.certificate6038.2.1
-
 theorem rWord_mem_std
     (i : Fin 6) : wordElt (rWord i) ∈ stdGroup := by
-  refine wordElt_mem_stdGroup _ (rWord_lt i i.2) ?_
-  have h := fixed_r_ok
+  refine wordElt_mem_stdGroup _ (KD.StdOdd.SylowThree.rWord_lt i i.2) ?_
+  have h := KD.StdOdd.SylowThree.fixed_r_ok
   simp only [CertNative.fixedOK, List.all_eq_true] at h
   exact h (rWord i) (List.mem_map.2 ⟨i, List.mem_range.2 i.2, rfl⟩)
 
@@ -84,23 +77,12 @@ theorem rWord_mem_std
 theorem glR_rR
     (i : Fin 6) :
     glR (rR i) = toMat (CertNative.wordMat bracketCodes formBits (rWord i)) :=
-  glMat_wordElt _ (rWord_lt i i.2)
+  glMat_wordElt _ (KD.StdOdd.SylowThree.rWord_lt i i.2)
 
 theorem glR_eR
     (j : Fin 5) :
     glR (eR j) = toMat (CertNative.wordMat bracketCodes formBits (eWord j)) :=
-  glMat_wordElt _ (eWord_lt j j.2)
-
-theorem conj_ok :
-    CertNative.conjOK bracketCodes formBits ((List.range 6).map rWord)
-    ((List.range 5).map eWord) colsData = true :=
-  Certificates.certificate6038.2.2.1
-
-theorem colsData_eq :
-    ∀ (i : Fin 6) (j : Fin 5), colsData.getD (5 * i + j) [] =
-    [(colVec i j 0).val, (colVec i j 1).val, (colVec i j 2).val, (colVec i j 3).val,
-      (colVec i j 4).val] :=
-  Certificates.certificate6038.2.2.2.1
+  glMat_wordElt _ (KD.StdOdd.SylowThreeTorus.eWord_lt j j.2)
 
 theorem getD_map_range {α : Type*} (f : ℕ → α) (n i : ℕ) (hi : i < n) (d : α) :
     ((List.range n).map f).getD i d = f i := by
@@ -125,7 +107,7 @@ theorem toMat_psiMat
 theorem rR_conj_mat
     (i : Fin 6) (j : Fin 5) :
     glR (rR i) * glR (eR j) = glR (psiFun (colVec i j)) * glR (rR i) := by
-  have h := conj_ok
+  have h := KD.StdOdd.SylowThree.conj_ok
   simp only [CertNative.conjOK, List.all_eq_true, List.mem_range] at h
   have h := h i i.2 j j.2
   have hR : (((List.range 6).map rWord).map (CertNative.wordMat bracketCodes formBits)).getD i
@@ -134,7 +116,7 @@ theorem rR_conj_mat
   have hE : (((List.range 5).map eWord).map (CertNative.wordMat bracketCodes formBits)).getD j
       Native.one = CertNative.wordMat bracketCodes formBits (eWord j) := by
     simp [List.getD_eq_getElem?_getD, j.2]
-  rw [hR, hE, colsData_eq i j] at h
+  rw [hR, hE, KD.StdOdd.SylowThree.colsData_getD i j] at h
   have h := toMat_eq_of_eqM h
   rw [toMat_mul, toMat_mul, toMat_psiMat (colVec i j), ← glR_rR, ← glR_eR] at h
   exact h
@@ -166,14 +148,6 @@ theorem conjAmb_sylowTB :
     ConjAmb psi sylowTB genB :=
   (((((((conjAmb_rR 2).mul (conjAmb_rR 3)).mul (conjAmb_rR 4)).mul (conjAmb_rR 5)).mul
     (conjAmb_rR 0)).mul (conjAmb_rR 2)).mul (conjAmb_rR 3)).mul (conjAmb_rR 4)
-
-theorem sylow_split :
-    CertNative.splitOK bracketCodes formBits ((List.range 6).map rWord)
-    tAidx tBidx pwData raData rbData = true :=
-  Certificates.certificate6038.2.2.2.2.1
-
-theorem pw_zero : P5.pw 0 = [] :=
-  Certificates.certificate6038.2.2.2.2.2
 
 theorem glR_Wd
     (x y : Rgrp) (w : List (Fin 2)) :
@@ -264,7 +238,7 @@ theorem sylow_split_facts :
         Wd sylowTA sylowTB (P5.pw (P5.ra j))) ∧
       (∀ j : Fin 81, Wd sylowTA sylowTB (P5.pw j) * sylowTB =
         Wd sylowTA sylowTB (P5.pw (P5.rb j))) := by
-  have h := sylow_split
+  have h := KD.StdOdd.SylowThree.sylow_split
   unfold CertNative.splitOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   obtain ⟨⟨hA3, hB3⟩, hW⟩ := h
@@ -289,7 +263,7 @@ theorem exists_isExt_stdGroup_fixDim :
         (∀ e : E, fixDim (((e : T) : Rgrp)) = 6 + rk (P5.ivec E ι e)) := by
   obtain ⟨hA3, hB3, htA, htB⟩ := sylow_split_facts
   obtain ⟨T, E, ι, ρ, hρ, hι⟩ := exists_isExt_of_split psi psi_injective sylowTA sylowTB
-    conjAmb_sylowTA conjAmb_sylowTB hA3 hB3 htA htB (by rw [pw_zero]; rfl)
+    conjAmb_sylowTA conjAmb_sylowTB hA3 hB3 htA htB (by rw [CertificateChecks.MonsterExist.P5.pw_zero]; rfl)
   have h1 : ∀ x : E5, fixDim (((ι.symm (Multiplicative.ofAdd x) : E) : T) : Rgrp) = 6 + rk x :=
     fun x => by rw [hι]; exact fixDim_psi x
   refine ⟨T, E, ι, ρ, hρ, h1, fun e => ?_⟩
@@ -300,7 +274,7 @@ theorem sylowThree_card_factorization :
     (Nat.card Rgrp).factorization 3 = 9 := by
   have hfac : (76532479683774853939200 : ℕ) = 3 ^ 9 * 3888252790924902400 := by norm_num
   rw [card_stdGroup, hfac, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+    Nat.Prime.factorization_pow Nat.prime_three, add_apply, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by decide), add_zero]
 
 theorem exists_sylow_isExt_fixDim :

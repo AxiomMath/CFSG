@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDOmega
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSocle
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrders
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 

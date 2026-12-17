@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.FactsAtlas
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -56,7 +57,7 @@ theorem fi22_equiv_of_inner {Y : Type} [Group Y] [Finite Y] {N' P : Subgroup Y}
     · rw [Subgroup.index_eq_one.1 h1]
       infer_instance
     · exact Subgroup.normal_of_index_eq_two h2
-  have hCQ : (⊤ : Subgroup ↥C) ≤ Q := Hyp.le_of_perfect_of_index_le_two hidx inferInstance
+  have hCQ : (⊤ : Subgroup ↥C) ≤ Q := le_of_perfect_of_index_le_two hidx inferInstance
   have hCP : C ≤ P := fun c hc => by
     have h := hCQ (Subgroup.mem_top (⟨c, hc⟩ : ↥C))
     rw [hQ, Subgroup.mem_subgroupOf] at h

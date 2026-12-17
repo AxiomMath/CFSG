@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolForward
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +94,7 @@ theorem isSolomonMember_of_isTwoComponentAt {a : G} {J : Subgroup G} (ha : order
     have h1 : a = 1 := zpowers_eq_bot.mp h
     rw [h1, orderOf_one] at ha
     exact absurd ha (by norm_num)
-  exact isSolomonMember_of_isTwoComponentIn hne (isPGroup_zpowers_of_orderOf ha)
+  exact isSolomonMember_of_isTwoComponentIn hne (isPGroup_zpowers_of_two ha)
     (isTwoComponentIn_zpowers_iff.mpr hJ)
 
 theorem mirrorGood_self {a : G} {J : Subgroup G} (ha : orderOf a = 2)

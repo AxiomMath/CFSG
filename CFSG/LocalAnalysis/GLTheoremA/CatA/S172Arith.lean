@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172V2
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -247,7 +248,7 @@ theorem not_small_of_type172 (hb : CatDistinct.OrderBridge) {p : ℕ} {L K J K�
     omega
   · obtain ⟨e⟩ := hA
     have hc : Nat.card ↥K₁ = 2 ^ 3 * 45 := by
-      rw [card_of_equiv_alt (n := 6) (by norm_num) e]; norm_num [Nat.factorial]
+      rw [card_of_alt (m := 6) (by norm_num) e]; norm_num [Nat.factorial]
     rw [v2_of_odd_mul (by decide : Odd 45) hc] at hv
     omega
 

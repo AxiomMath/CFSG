@@ -7,16 +7,6 @@ public section
 
 namespace CFSG.StandardType.QTwo
 
-theorem qTwoGlobBnd_ainf_le_induced
-    {G : Type} [Group G] [Finite G] (B Bs L D J : Subgroup G) (x : G) :
-    ggAInf 3 B Bs x L D J ≤ ggInducedSubgroup ⊤ Bs := by
-  rw [← ggAutomizer_eq ⊤ Bs]
-  simp only [ggAInf]
-  refine sup_le ?_ ?_
-  · exact ggAutomizer_mono Bs le_top
-  · refine iSup_le fun y => iSup_le fun K => iSup_le fun _ => ?_
-    exact ggAutomizer_mono Bs le_top
-
 theorem qTwoGlobBnd_vx_ne_zero
     {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G} {m : ℕ}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι : Additive ↥Bs ≃+ V}
@@ -85,7 +75,7 @@ theorem qTwoGlobBnd_actionCard_le
       Nat.card {a : MulAut ↥Bs // a ∈ ggInduced ⊤ Bs ∧ a b0 = b0} := by
     let f : MulAction.stabilizer A b0 →
         {a : MulAut ↥Bs // a ∈ ggInduced ⊤ Bs ∧ a b0 = b0} := fun s =>
-      ⟨(s.1 : MulAut ↥Bs), qTwoGlobBnd_ainf_le_induced B Bs L D J x s.1.2, s.2⟩
+      ⟨(s.1 : MulAut ↥Bs), qTwoGBA_ainf_le_induced B Bs L D J x s.1.2, s.2⟩
     refine Nat.card_le_card_of_injective f ?_
     intro s t h
     have h1 : (s.1 : MulAut ↥Bs) = (t.1 : MulAut ↥Bs) :=
@@ -134,7 +124,7 @@ theorem qTwoGlobBnd_stab_le
   let f : {g : ↥Abar // ((g : ↥U ≃ₗ[ZMod 3] ↥U)) u = u} →
       {a : MulAut ↥Bs // a ∈ ggInduced ⊤ Bs ∧ a b0 = b0} := fun g =>
     ⟨((ρ.symm g.1 : ↥(ggAInf 3 B Bs x L D J)) : MulAut ↥Bs),
-      qTwoGlobBnd_ainf_le_induced B Bs L D J x (ρ.symm g.1).2, hfix g⟩
+      qTwoGBA_ainf_le_induced B Bs L D J x (ρ.symm g.1).2, hfix g⟩
   have hstab : Nat.card {g : ↥Abar // ((g : ↥U ≃ₗ[ZMod 3] ↥U)) u = u} ≤
       Nat.card {a : MulAut ↥Bs // a ∈ ggInduced ⊤ Bs ∧ a b0 = b0} := by
     refine Nat.card_le_card_of_injective f ?_

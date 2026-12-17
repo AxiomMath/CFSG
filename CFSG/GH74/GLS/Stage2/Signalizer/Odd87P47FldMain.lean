@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47FldLift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47FldComp
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecClosure
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47FldSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,24 +19,6 @@ namespace P47Fld
 section Aux
 
 variable {Y : Type} [Group Y]
-
-theorem mem_normalizer_map_subtype {K : Subgroup Y} {J : Subgroup ↥K} {k : ↥K}
-    (hk : k ∈ normalizer (J : Set ↥K)) :
-    (k : Y) ∈ normalizer ((J.map K.subtype : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at hk ⊢
-  intro y
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact ⟨k * j * k⁻¹, (hk j).1 hj, by simp⟩
-  · rintro ⟨j, hj, hjy⟩
-    refine ⟨k⁻¹ * j * k, (hk (k⁻¹ * j * k)).2 ?_, ?_⟩
-    · have e1 : k * (k⁻¹ * j * k) * k⁻¹ = j := by group
-      rw [e1]
-      exact hj
-    have : (k : Y) * y * (k : Y)⁻¹ = (j : Y) := hjy.symm
-    simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [← this]
-    group
 
 end Aux
 
@@ -100,7 +83,7 @@ theorem p47FieldCase_thm : P47FieldCase := by
     ⟨Subgroup.mem_centralizer_iff.2 fun h hh => by
       rw [Set.mem_singleton_iff] at hh
       rw [hh]
-      exact hbe, mem_normalizer_map_subtype hbJ⟩
+      exact hbe, Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hbJ⟩
   have hJB : JY ≤ B' := fun x hx =>
     ⟨Subgroup.mem_centralizer_iff.2 fun h hh => by
       rw [Set.mem_singleton_iff] at hh

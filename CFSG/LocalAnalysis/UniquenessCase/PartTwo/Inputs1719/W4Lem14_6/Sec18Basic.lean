@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.G2LieModelFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_3.Assembly
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -37,76 +39,22 @@ private theorem isDirSumOver_autQuot_bot_of_commV {W : Type} [CommGroup W]
     rw [hsup', hsup,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective (⊥ : Subgroup W))]
 
-theorem le_commV_of_mem_irrSet {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
-    {J : Subgroup W} (hJ : J ∈ irrSet L) : J ≤ commV L := by
-  rw [commV_eq_commSub]
-  calc J = commSub J L := hJ.1.symm
-    _ ≤ commSub ⊤ L := commSub_mono le_top le_rfl
-
-theorem inf_fixV_eq_bot_of_mem_irrSet {W : Type} [CommGroup W]
-    {L : Subgroup (MulAut W)} (hinf : commV L ⊓ fixV L = ⊥) {J : Subgroup W}
-    (hJ : J ∈ irrSet L) : J ⊓ fixV L = ⊥ := by
-  rw [eq_bot_iff, ← hinf]
-  exact inf_le_inf_right _ (le_commV_of_mem_irrSet hJ)
-
-private theorem commV_inf_fixV_eq_bot_of_basic {W : Type} [CommGroup W] [Finite W]
-    {Y L : Subgroup (MulAut W)} (hL : IsComponentOf L Y)
-    (hfix : fixV (⨆ X ∈ conjSet L Y, X) = ⊥)
-    (hsum : IsDirSumOver (conjSet L Y) commV) : commV L ⊓ fixV L = ⊥ :=
-  commV_inf_fixV_eq_bot_of_isDirSumOver hL hfix (isDirSumOver_autQuot_bot_of_commV hsum)
-
 private theorem irrSpanTrans_of_basic {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (MulAut W)} (hO2 : O2Trivial Y)
     (hB : IsBasicModule Y) (hL : IsComponentOf L Y)
     (hH : H = ⨆ g ∈ Y, L.map (MulAut.conj g).toMonoidHom) :
     IrrSpanTrans Y H ∧ (⨆ I ∈ irrSet L, I) ⊔ fixV L = ⊤ := by
   have hHc : H = ⨆ X ∈ conjSet L Y, X := by
-    rw [hH, iSup_conjSet_eq_biSup_conj]
+    rw [hH, Thm14_5.iSup_conjSet_eq]
   obtain ⟨h1, -, hHY, -, hnorm, hne⟩ := h_facts hL hHc
   exact (w4Lem12_5_holds W hW Y hO2 hB H hne hHY hnorm).2 L hL h1
-
-theorem mem_irrSet_of_eq_biSup_conj {W : Type} [CommGroup W] [Finite W]
-    {Y L H : Subgroup (MulAut W)} (hL : IsComponentOf L Y)
-    (hfix : fixV (⨆ X ∈ conjSet L Y, X) = ⊥)
-    (hsum : IsDirSumOver (conjSet L Y) commV)
-    (hH : H = ⨆ g ∈ Y, L.map (MulAut.conj g).toMonoidHom) {I : Subgroup W}
-    (hI : I ∈ irrSet L) : I ∈ irrSet H := by
-  have hsum' := isDirSumOver_autQuot_bot_of_commV hsum
-  have hLH : L ≤ H := le_of_eq_biSup_conj hH
-  have hLmem : L ∈ conjSet L Y := ⟨1, Y.one_mem, by ext x; simp⟩
-  have hIc : I ≤ commV L := le_commV_of_mem_irrSet hI
-  have hHI : H ≤ stabSub I := by
-    rw [hH]
-    refine iSup₂_le fun φ hφ => B1.le_stabSub_of_invariant fun x hx u hu => ?_
-    by_cases hX : L.map (MulAut.conj φ).toMonoidHom = L
-    · rw [hX] at hx
-      exact stableUnder_of_mem_irrSet hI x hx u hu
-    · rw [fix_commV_of_mem_conjSet_of_ne hL hsum' ⟨φ, hφ, rfl⟩ hLmem hX x hx u (hIc hu)]
-      exact hu
-  have hstab : StableUnder H I := fun h hh u hu => (mem_stabSub.mp (hHI hh) u).2 hu
-  have hIL : I ⊓ fixV L = ⊥ :=
-    inf_fixV_eq_bot_of_mem_irrSet (commV_inf_fixV_eq_bot_of_basic hL hfix hsum) hI
-  have hIH : I ⊓ fixV H = ⊥ := by
-    rw [eq_bot_iff, ← hIL]
-    exact inf_le_inf_left I fun v hv x hx => hv x (hLH hx)
-  refine ⟨le_antisymm ((Subgroup.closure_le _).mpr ?_)
-    (hI.1.symm.le.trans (commSub_mono le_rfl hLH)), ?_⟩
-  · rintro _ ⟨h, hh, u, hu, rfl⟩
-    exact I.mul_mem (hstab h hh u hu) (I.inv_mem hu)
-  · rw [hIH]
-    refine ⟨bot_lt_iff_ne_bot.mpr (ne_bot_of_mem_irrSet hI), hstab, fun h _ u hu => ?_,
-      fun J hJ _ hJI => ?_⟩
-    · rw [Subgroup.mem_bot] at hu ⊢
-      rw [hu, map_one]
-    · have h := hI.2.2.2.2 J (fun x hx => hJ x (hLH hx)) (by rw [hIL]; exact bot_le) hJI
-      rwa [hIL] at h
 
 theorem commV_sup_fixV_eq_top_of_basic {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulAut W)} (hO2 : O2Trivial Y)
     (hB : IsBasicModule Y) (hL : IsComponentOf L Y) :
     commV L ⊔ fixV L = ⊤ := by
   have hspan : (⨆ I ∈ irrSet L, I) ≤ commV L :=
-    iSup₂_le fun I hI => le_commV_of_mem_irrSet (W := W) hI
+    iSup₂_le fun I hI => Thm14_5.le_commV_of_mem_irrSet (W := W) hI
   have htop : (⨆ I ∈ irrSet L, I) ⊔ fixV L = ⊤ :=
     (irrSpanTrans_of_basic hW hO2 hB hL
       (H := ⨆ g ∈ Y, L.map (MulAut.conj g).toMonoidHom) rfl).2
@@ -122,7 +70,7 @@ theorem commV_eq_top_of_basic {W : Type} [CommGroup W] [Finite W]
     (hX : X = ⨆ g ∈ Y, L.map (MulAut.conj g).toMonoidHom) :
     commV X = ⊤ := by
   have hHc : X = ⨆ X' ∈ conjSet L Y, X' := by
-    rw [hX, iSup_conjSet_eq_biSup_conj]
+    rw [hX, Thm14_5.iSup_conjSet_eq]
   exact commV_eq_top (W := W) hW hO2 hB hL hHc
 
 theorem commV_eq_iSup_irrSet_of_basic {W : Type} [CommGroup W] [Finite W]
@@ -134,8 +82,8 @@ theorem commV_eq_iSup_irrSet_of_basic {W : Type} [CommGroup W] [Finite W]
   have htop : (⨆ I ∈ irrSet L, I) ⊔ fixV L = ⊤ :=
     (irrSpanTrans_of_basic hW hO2 hB hL
       (H := ⨆ g ∈ Y, L.map (MulAut.conj g).toMonoidHom) rfl).2
-  have hinf := commV_inf_fixV_eq_bot_of_basic hL hfix hsum
-  have hle : (⨆ J ∈ irrSet L, J) ≤ commV L := iSup₂_le fun J hJ => le_commV_of_mem_irrSet hJ
+  have hinf := Thm14_5.commV_inf_fixV_eq_bot hL hfix hsum
+  have hle : (⨆ J ∈ irrSet L, J) ≤ commV L := iSup₂_le fun J hJ => Thm14_5.le_commV_of_mem_irrSet hJ
   refine le_antisymm (fun u hu => ?_) hle
   obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp (htop ▸ Subgroup.mem_top u)
   have hbc : b ∈ commV L := by
@@ -154,7 +102,7 @@ theorem exists_sSupIndep_irrSet_of_basic {W : Type} [CommGroup W] [Finite W]
     (hsum : IsDirSumOver (CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y) commV)
     {I : Subgroup W} (hI : I ∈ irrSet L) :
     ∃ s : Set (Subgroup W), I ∈ s ∧ s ⊆ irrSet L ∧ sSupIndep s ∧ sSup s = commV L := by
-  have hinf := commV_inf_fixV_eq_bot_of_basic hL hfix hsum
+  have hinf := Thm14_5.commV_inf_fixV_eq_bot hL hfix hsum
   have : Finite (Subgroup W) :=
     Finite.of_injective (fun K : Subgroup W => (K : Set W)) SetLike.coe_injective
   obtain ⟨s, hs⟩ := (Set.toFinite
@@ -162,7 +110,7 @@ theorem exists_sSupIndep_irrSet_of_basic {W : Type} [CommGroup W] [Finite W]
     ⟨{I}, Set.mem_singleton I, Set.singleton_subset_iff.mpr hI, sSupIndep_singleton I⟩
   obtain ⟨hIs, hsL, hsind⟩ := hs.prop
   refine ⟨s, hIs, hsL, hsind,
-    le_antisymm (sSup_le fun J hJ => le_commV_of_mem_irrSet (hsL hJ)) ?_⟩
+    le_antisymm (sSup_le fun J hJ => Thm14_5.le_commV_of_mem_irrSet (hsL hJ)) ?_⟩
   rw [commV_eq_iSup_irrSet_of_basic hW hO2 hB hL hfix hsum]
   refine iSup₂_le fun J hJ => ?_
   by_contra hJs
@@ -170,7 +118,7 @@ theorem exists_sSupIndep_irrSet_of_basic {W : Type} [CommGroup W] [Finite W]
     rw [sSup_eq_iSup]
     exact stableUnder_iSup fun K => stableUnder_iSup fun hK =>
       stableUnder_of_mem_irrSet (hsL hK)
-  have hJinf : J ⊓ fixV L = ⊥ := inf_fixV_eq_bot_of_mem_irrSet hinf hJ
+  have hJinf : J ⊓ fixV L = ⊥ := Thm14_5.inf_fixV_eq_bot_of_mem_irrSet hinf hJ
   rcases hJ.2.2.2.2 (J ⊓ sSup s)
       (stableUnder_inf (stableUnder_of_mem_irrSet hJ) hstab)
       (by rw [hJinf]; exact bot_le) inf_le_left with h | h
@@ -192,12 +140,12 @@ theorem exists_secIsoOn_of_mem_irrSet_of_basic {W : Type} [CommGroup W] [Finite 
   obtain ⟨H, hH⟩ : ∃ H : Subgroup (MulAut W), H = ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom :=
     ⟨_, rfl⟩
   have hfixH : fixV H = ⊥ := by
-    rw [hH, ← iSup_conjSet_eq_biSup_conj]
+    rw [hH, ← Thm14_5.iSup_conjSet_eq]
     exact hfix
   have hLH : L ≤ H := le_of_eq_biSup_conj hH
   obtain ⟨g, hg, hsec⟩ := (irrSpanTrans_of_basic hW hO2 hB hL hH).1.2 I
-    (mem_irrSet_of_eq_biSup_conj hL hfix hsum hH hI) J
-    (mem_irrSet_of_eq_biSup_conj hL hfix hsum hH hJ)
+    (Thm14_5.mem_irrSet_of_eq_biSup_conj hL hfix hsum hH hI) J
+    (Thm14_5.mem_irrSet_of_eq_biSup_conj hL hfix hsum hH hJ)
   rw [hfixH, sup_bot_eq, sup_bot_eq] at hsec
   obtain ⟨h1, h2, h3, h4, h5, h6, β, hβ1, hβ2, hβ3, hβ4⟩ := hsec
   exact ⟨g, hg, h1, h2, fun x hx => h3 x (hLH hx), fun x hx => h4 x (hLH hx),
@@ -236,7 +184,7 @@ theorem not_isL2_of_shape {L : Type} [Group L] {n e : ℕ}
   intro hL2
   rcases h with hSz | hSp4 | hG2 | hU4 | hU5
   · exact (CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hSz)
-      (CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.three_dvd_card_of_isL2Even hL2)
+      (UC22.three_dvd_card_of_isL2 hL2)
   · have hcard : Nat.card L = CFSG.RankThree.PartOne.S12K.charTwoOrder .PSp 2 n := by
       rw [hSp4.card_eq_lieOrd (by norm_num : (2 : ℕ) ≠ 0)]
       rfl

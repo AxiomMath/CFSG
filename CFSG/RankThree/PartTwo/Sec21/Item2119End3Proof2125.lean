@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2119EndProof2125
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,8 +87,8 @@ theorem exists_lOf2125
   have haB : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
     exact not_mem_sup_of_config2119End hE
-  have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
-  obtain ⟨k₁, hk₁, hk₁e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
+  have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
+  obtain ⟨k₁, hk₁, hk₁e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
   have hwa : w * a * w⁻¹ = a * d ^ k₁ := by
     rw [← hk₁e]
     group
@@ -95,7 +97,7 @@ theorem exists_lOf2125
     rw [pow_zero, mul_one] at hwa
     obtain ⟨y, hyA, hy⟩ := hwmove
     exact hy (conj_eq_of_fix_basis hcomm h3 h27 hcA hdA haA hB9 haB hwa hwd hwc y hyA)
-  obtain ⟨k₂, hk₂, hk₂e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
+  obtain ⟨k₂, hk₂, hk₂e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
   have hw'c : w' * c * w'⁻¹ = c * d ^ k₂ := by
     rw [← hk₂e]
     group

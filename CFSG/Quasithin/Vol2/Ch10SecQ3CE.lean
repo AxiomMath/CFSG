@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -31,9 +32,6 @@ theorem zpowZMod_injective {ζ : M} (hζo : orderOf ζ = p) (hζ : ζ ^ p = 1) :
 
 end ZModPow
 
-theorem zmod_pow_eq_one {p : ℕ} (z : Multiplicative (ZMod p)) : z ^ p = 1 := by
-  rw [← ofAdd_toAdd z, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, ofAdd_zero]
-
 theorem exists_elemAbelian_of_injective {G : Type*} [Group G] {L : Subgroup G} {p : ℕ}
     [NeZero p] (f : Multiplicative (ZMod p) × Multiplicative (ZMod p) →* ↥L)
     (hf : Function.Injective f) :
@@ -49,8 +47,8 @@ theorem exists_elemAbelian_of_injective {G : Type*} [Group G] {L : Subgroup G} {
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hya, ← hyb, ← map_mul, ← map_mul, mul_comm ya yb]
   · obtain ⟨y, rfl⟩ := hx
     rw [← map_pow]
-    have hy : y ^ p = 1 := Prod.ext (by rw [Prod.pow_fst]; exact zmod_pow_eq_one _)
-      (by rw [Prod.pow_snd]; exact zmod_pow_eq_one _)
+    have hy : y ^ p = 1 := Prod.ext (by rw [Prod.pow_fst]; exact ggTor_pow_m _)
+      (by rw [Prod.pow_snd]; exact ggTor_pow_m _)
     rw [hy, map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective hginj).toEquiv, Nat.card_prod,
       Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod p) ≃ ZMod p), Nat.card_zmod, sq]
@@ -146,7 +144,7 @@ theorem diagZModProj_injective {p : ℕ} [NeZero p] (hp : p.Prime) (hp3 : p ≠ 
         rw [← this]
         group
   have hup : u ^ p = 1 := by
-    rw [← h0, ← map_pow, zmod_pow_eq_one, map_one]
+    rw [← h0, ← map_pow, ggTor_pow_m, map_one]
   have hcop : Nat.Coprime 3 p := (Nat.coprime_primes (by norm_num) hp).mpr (Ne.symm hp3)
   have hu1 : u = 1 := by
     have hd : orderOf u ∣ Nat.gcd 3 p :=
@@ -156,12 +154,6 @@ theorem diagZModProj_injective {p : ℕ} [NeZero p] (hp : p.Prime) (hp3 : p ≠ 
   have hx1 : x.1 = 1 := zpowZMod_injective hζo hζ (by rw [h0, hu1, map_one])
   have hx2 : x.2 = 1 := zpowZMod_injective hζo hζ (by rw [h1, hu1, map_one])
   exact Prod.ext hx1 hx2
-
-theorem exists_unit_orderOf [Finite K] {p : ℕ} (hp : p.Prime) (hpq : p ∣ Nat.card K - 1) :
-    ∃ ζ : Kˣ, orderOf ζ = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← Nat.card_units] at hpq
-  exact exists_prime_orderOf_dvd_card' p hpq
 
 end C11AmS
 

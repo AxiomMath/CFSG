@@ -9,19 +9,14 @@ public import CFSG.RankThree.PartTwo.Census.Spin.ExcludeDEven
 public import CFSG.RankThree.PartTwo.Census.Spin.ExcludeTD
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessBThree
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessDTheta
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.RankThree.PartOne.Census3.Interface
 
 public section
 
 namespace CFSG.RankThree.PartOne.CTP
 
 open CFSG.RankThree.PartTwo.Census CFSG.RankThree.PartTwo.Census.Spin CFSG.Assembly TauCeti
-
-theorem four_le_twoLocalOddRank_of_hasWitness {d : ValidLieTypeIndex} {p k : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hk : 4 ≤ k) (h : HasWitness d.Group p k) [Finite (CFSGIndex.lie d).Group] :
-    4 ≤ CFSG.twoLocalOddRank (CFSGIndex.lie d).Group := by
-  have hfin : Finite d.Group := inferInstanceAs (Finite (CFSGIndex.lie d).Group)
-  exact Census3.four_le_twoLocalOddRank_of_localRank hp hp2
-    (hk.trans (le_localRank_of_hasWitness hp h))
 
 section Families
 
@@ -31,20 +26,20 @@ theorem rankFour_B_of_four (hv : (LieTypeIndex.B r q).Valid) (hp : p.Prime) (hp2
     (hk : 4 ≤ k) (h : HasWitness (TypeBLieIndex.Group ⟨⟨.B r q, hv⟩, trivial⟩) p k)
     [Finite (CFSGIndex.lie ⟨.B r q, hv⟩).Group] :
     4 ≤ CFSG.twoLocalOddRank (CFSGIndex.lie ⟨.B r q, hv⟩).Group :=
-  four_le_twoLocalOddRank_of_hasWitness hp hp2 hk h
+  Spin.four_le_e_of_hasWitness hp hp2 hk h
 
 theorem rankFour_D_of_four (hv : (LieTypeIndex.D r q).Valid) (hp : p.Prime) (hp2 : p ≠ 2)
     (hk : 4 ≤ k) (h : HasWitness (TypeDLieIndex.Group ⟨⟨.D r q, hv⟩, by simp⟩) p k)
     [Finite (CFSGIndex.lie ⟨.D r q, hv⟩).Group] :
     4 ≤ CFSG.twoLocalOddRank (CFSGIndex.lie ⟨.D r q, hv⟩).Group :=
-  four_le_twoLocalOddRank_of_hasWitness hp hp2 hk h
+  Spin.four_le_e_of_hasWitness hp hp2 hk h
 
 theorem rankFour_twistedD_of_four (hv : (LieTypeIndex.twistedD r q).Valid) (hp : p.Prime)
     (hp2 : p ≠ 2) (hk : 4 ≤ k)
     (h : HasWitness (TypeTwistedDLieIndex.Group ⟨⟨.twistedD r q, hv⟩, by simp⟩) p k)
     [Finite (CFSGIndex.lie ⟨.twistedD r q, hv⟩).Group] :
     4 ≤ CFSG.twoLocalOddRank (CFSGIndex.lie ⟨.twistedD r q, hv⟩).Group :=
-  four_le_twoLocalOddRank_of_hasWitness hp hp2 hk h
+  Spin.four_le_e_of_hasWitness hp hp2 hk h
 
 end Families
 

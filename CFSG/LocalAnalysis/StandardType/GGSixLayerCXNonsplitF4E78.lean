@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KE.CTCasesE7CoxNine
 public import CFSG.RankThree.PartOne.KE.CTCasesE7CoxEighteen
 public import CFSG.RankThree.PartOne.KE.CTCasesE8Coxeter
 public import CFSG.RankThree.PartOne.KE.CTCasesE8Explicit
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -36,7 +37,7 @@ theorem ggNonsplitCoreAt_of_neOne {C : Type} [Group C] [Finite C] (hQ : CFSG.IsQ
     have hQt : CFSG.IsQuasisimple ↥(⊤ : Subgroup C) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ
     have hc : ⁅(⊤ : Subgroup C), ⊤⁆ = ⊤ :=
-      CFSG.RankThree.Chevalley.commutator_eq_self_of_isPerfect hQt.1
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hQt.1
     have hQ' : CFSG.IsQuasisimple ↥(⁅(⊤ : Subgroup C), ⊤⁆ : Subgroup C) := by
       rw [hc]
       exact hQt

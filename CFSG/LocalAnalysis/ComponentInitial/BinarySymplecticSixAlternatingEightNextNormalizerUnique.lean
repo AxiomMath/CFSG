@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightNextNormalizerLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -33,20 +37,20 @@ theorem le_or_le_of_isElementaryAbelian {G : Type*} [Group G] {z : G} (hz : orde
     have hxD : x ∈ (D : Set G) := hE hx
     rw [← hD] at hxD
     obtain ⟨t, ht, c, hc, rfl⟩ := Set.mem_mul.1 hxD
-    rcases eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
     · exact absurd (by rwa [one_mul]) hxC
     · refine ⟨c, (hCz c hc).1 ?_, rfl⟩
-      have hx2 : t * c * (t * c) = 1 := mul_self_of_isElementaryAbelian hEe hx
-      have hc2 : c * c = 1 := mul_self_of_isElementaryAbelian hCe hc
+      have hx2 : t * c * (t * c) = 1 := Sporadic.LySchreier.ea_sq hEe hx
+      have hc2 : c * c = 1 := Sporadic.LySchreier.ea_sq hCe hc
       calc c * t = c * t * (t * c * (t * c)) := by rw [hx2, mul_one]
         _ = c * (t * t) * c * t * c := by group
         _ = t * c := by rw [hz2, mul_one, hc2, one_mul]
-  obtain ⟨x, hx, hxC⟩ := IsConcreteLE.not_le_iff_exists.1 hEC
+  obtain ⟨x, hx, hxC⟩ := not_le_iff_exists_mem_notMem.1 hEC
   obtain ⟨c, hcA, rfl⟩ := hout x hx hxC
   intro y hy
   by_cases hyC : y ∈ C
-  · have h1 : y * (z * c) = z * c * y := mul_comm_of_isElementaryAbelian hEe hy hx
-    have h2 : y * c = c * y := mul_comm_of_isElementaryAbelian hCe hyC (hAC hcA)
+  · have h1 : y * (z * c) = z * c * y := Sporadic.LySchreier.ea_comm hEe hy hx
+    have h2 : y * c = c * y := Sporadic.LySchreier.ea_comm hCe hyC (hAC hcA)
     have h3 : y * z = z * y := by
       have h4 : y * z * c = z * y * c := by
         calc y * z * c = y * (z * c) := by group
@@ -54,9 +58,9 @@ theorem le_or_le_of_isElementaryAbelian {G : Type*} [Group G] {z : G} (hz : orde
           _ = z * (y * c) := by rw [h2]; group
           _ = z * y * c := by group
       exact mul_right_cancel h4
-    exact mem_sup_left ((hCz y hyC).1 h3)
+    exact Subgroup.mem_sup_left ((hCz y hyC).1 h3)
   · obtain ⟨c', hc'A, rfl⟩ := hout y hy hyC
-    exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left hc'A)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left hc'A)
 
 section Setting
 
@@ -276,14 +280,14 @@ theorem eq_C₂_of_isElementaryAbelian {C₂ : Subgroup G} (hC₂D : C₂ ≤ �
       rw [hFc, hRc] at h2
       norm_num at h2
   exfalso
-  obtain ⟨f, hfF, hfD⟩ := IsConcreteLE.not_le_iff_exists.1 hFD
+  obtain ⟨f, hfF, hfD⟩ := not_le_iff_exists_mem_notMem.1 hFD
   set μF : F →* GL (Fin 3) (ZMod 2) := μ.comp (inclusion hFN) with hμF
   have h1 := μF.ker.card_mul_index
   rw [Subgroup.index_ker] at h1
   have hrange : Nat.card μF.range ≤ 4 := by
     refine card_le_four_of_mul_self _ ?_
     rintro _ ⟨x, rfl⟩
-    rw [← map_mul, show x * x = 1 from Subtype.ext (mul_self_of_isElementaryAbelian hFe x.2),
+    rw [← map_mul, show x * x = 1 from Subtype.ext (Sporadic.LySchreier.ea_sq hFe x.2),
       map_one]
   have hkerD : μF.ker = (𝒟).subgroupOf F := by
     ext x
@@ -294,10 +298,10 @@ theorem eq_C₂_of_isElementaryAbelian {C₂ : Subgroup G} (hC₂D : C₂ ≤ �
     rw [hkerD, ← Subgroup.card_map_of_injective F.subtype_injective, subgroupOf_map_subtype,
       inf_comm]
   have hFDe : IsElementaryAbelian 2 (F ⊓ 𝒟 : Subgroup G) :=
-    isElementaryAbelian_of_forall (fun x hx y hy => mul_comm_of_isElementaryAbelian hFe hx.1 hy.1)
-      fun x hx => mul_self_of_isElementaryAbelian hFe hx.1
+    IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => Sporadic.LySchreier.ea_comm hFe hx.1 hy.1)
+      fun x hx => Sporadic.LySchreier.ea_sq hFe hx.1
   have hcen : F ⊓ 𝒟 ≤ centralizer ({f} : Set G) := fun x hx =>
-    mem_centralizer_singleton_iff.2 (mul_comm_of_isElementaryAbelian hFe hx.1 hfF)
+    mem_centralizer_singleton_iff.2 (Sporadic.LySchreier.ea_comm hFe hx.1 hfF)
   have hbound : Nat.card (F ⊓ 𝒟 : Subgroup G) ≤ 64 := by
     rcases hdich _ inf_le_right hFDe with h | h
     · exact le_trans (Subgroup.card_le_of_le (le_inf h hcen))

@@ -42,9 +42,9 @@ theorem comm_N_of_vanish (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatem
   have hkM : k ∈ M := hc.Rt_le_M t hkR
   have hQn : ∀ m ∈ M, m ∈ Subgroup.normalizer (Q : Set G) := fun m hm => hc.hyp.Q_normal.2 hm
   have hyR : conjSubgroup y (Rt M (LB M Q B) t) = Rt M (LB M Q B) t := endg_F0_Rt hc hyM hyt
-  have hyN : y ∈ Subgroup.normalizer (Rt M (LB M Q B) t : Set G) := conjSubgroup_eq_self_iff.mp hyR
+  have hyN : y ∈ Subgroup.normalizer (Rt M (LB M Q B) t : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hyR
   have hyVn : y ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hyM hyt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hyM hyt)
   have hkVn : k ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
     hc.Rt_normalizes_Vt ht hkR
   have hkcR : ⁅k, y⁆ ∈ Rt M (LB M Q B) t := by
@@ -66,7 +66,7 @@ theorem comm_N_of_vanish (h34 : Stroth34Statement) (h310chi : Stroth310ChiStatem
     simpa using this
   obtain ⟨hkW, hkW'⟩ := hWc (hQn k hkM) hkVn
   obtain ⟨hyW1, hyW'⟩ := hWc (hQn y hyM) hyVn
-  exact commutator_comm_mem_Z (hQn) hS.conj sec39_Z_le_Vt hVW hWQ hkM hyM hkW hkW' hyW1 hyW'
+  exact commutator_comm_mem_Z (hQn) hS.conj aux_Z_le_Vt hVW hWQ hkM hyM hkW hkW' hyW1 hyW'
     hkV hyV (sec7_N_comm_W_le_V h52a hA hc hs k hk) hyW
 
 theorem sec7Centre_of_mp_mpr (hMp : Sec7CentreMpStatement) (hMpr : Sec7CentreMprStatement) :

@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossT
 public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.SumTwoSquares
 
 public section
 
@@ -25,60 +27,12 @@ section PSUCross
 
 variable {L : Type} [Field L] [Finite L] {ℓ f n p : ℕ}
 
-private theorem psuField (hL : Nat.card L = (ℓ ^ f) ^ 2) :
-    ∃ f', ℓ ^ f = ringChar L ^ f' ∧ UnitaryFieldData (ringChar L) f' L := by
-  have := Fintype.ofFinite L
-  exact exists_unitaryFieldData L (by rw [Fintype.card_eq_nat_card]; exact hL)
-
-omit [Finite L] in
-private theorem mem_statedSU_iff' (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n)
-    (A : GL (Fin n) L) :
-    A ∈ StatedSU n (ℓ ^ f) L ↔ (A : Matrix (Fin n) (Fin n) L).det = 1 ∧
-      ((A : Matrix (Fin n) (Fin n) L).map (· ^ ℓ ^ f))ᵀ * (A : Matrix (Fin n) (Fin n) L) = 1 :=
-  Set.ext_iff.1 (CFSG.LinearGroups.unitary_scalar_kernel hℓ hL hn).1 A
-
-private theorem psu_exp_pos (hp : p.Prime) {q : ℕ} (hq2 : 2 ≤ q) (hpq : ¬ p ∣ q) :
-    1 ≤ padicValInt p ((-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hne0 : (-(q : ZMod p)) ≠ 0 :=
-    neg_ne_zero.2 (fun h => hpq ((ZMod.natCast_eq_zero_iff q p).1 h))
-  have hepos : 0 < orderOf (-(q : ZMod p)) := by
-    rw [orderOf_pos_iff]
-    exact isOfFinOrder_iff_pow_eq_one.2
-      ⟨p - 1, by have := hp.two_le; omega, ZMod.pow_card_sub_one_eq_one hne0⟩
-  have hdvd : (p : ℤ) ∣ (-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    have hx : (-(q : ZMod p)) ^ orderOf (-(q : ZMod p)) = 1 := pow_orderOf_eq_one _
-    push_cast
-    exact sub_eq_zero.2 hx
-  have hne : (-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1 ≠ 0 := by
-    intro h
-    have h1 : (-(q : ℤ)) ^ orderOf (-(q : ZMod p)) = 1 := sub_eq_zero.1 h
-    have h2 := congrArg Int.natAbs h1
-    rw [Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_natCast, Int.natAbs_one] at h2
-    have h3 : q = 1 := (Nat.pow_eq_one.1 h2).resolve_right (by omega)
-    omega
-  rcases (padicValInt_dvd_iff 1 ((-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1)).1
-      (by simpa using hdvd) with h | h
-  · exact absurd h hne
-  · exact h
-
-private theorem psu_two_le (hL : Nat.card L = (ℓ ^ f) ^ 2) : 2 ≤ ℓ ^ f := by
-  have h1 : 1 < Nat.card L := Finite.one_lt_card
-  rw [hL] at h1
-  by_contra h
-  have h2 : ℓ ^ f ≤ 1 := by omega
-  have h3 : (ℓ ^ f) ^ 2 ≤ 1 := by
-    calc (ℓ ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-      _ = 1 := by norm_num
-  omega
-
 private theorem psu_dich_GU (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card L = (ℓ ^ f) ^ 2)
     (hpq : ¬ p ∣ ℓ ^ f) (hn : 1 ≤ n) : SylowDichotomyAt ↥(StatedGU n (ℓ ^ f) L) p := by
   have : Fact p.Prime := ⟨hp⟩
   have := Fintype.ofFinite L
   have hLc : Fintype.card L = (ℓ ^ f) ^ 2 := by rw [Fintype.card_eq_nat_card]; exact hL
-  exact SylowDichotomyAt.of_sylow_sigmaModel hp h5 (psu_exp_pos hp (psu_two_le hL) hpq)
+  exact SylowDichotomyAt.of_sylow_sigmaModel hp h5 (qsPSU_exp_pos hp (psu_two_le hL) hpq)
     (fun P => sylow_GU (hp.odd_of_ne_two (by omega)) L hLc hpq hn P)
 
 private noncomputable def psuDet (n q : ℕ) (L : Type) [Field L] : ↥(StatedGU n q L) →* Lˣ :=
@@ -91,19 +45,19 @@ private theorem psuDet_val {q : ℕ} (g : ↥(StatedGU n q L)) :
 private theorem psu_subgroupOf_eq_ker (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2)
     (hn : 1 ≤ n) :
     (StatedSU n (ℓ ^ f) L).subgroupOf (StatedGU n (ℓ ^ f) L) = (psuDet n (ℓ ^ f) L).ker := by
-  obtain ⟨f', hq, h⟩ := psuField hL
+  obtain ⟨f', hq, h⟩ := KFactProofs.famU_field hL
   ext g
   rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
   constructor
   · intro hg
-    exact Units.ext (by rw [psuDet_val]; exact ((mem_statedSU_iff' hℓ hL hn _).1 hg).1)
+    exact Units.ext (by rw [psuDet_val]; exact ((UniquenessCase.UCK.qsPSU_mem_statedSU_iff hℓ hL hn _).1 hg).1)
   · intro hg
     exact mem_statedSU_of_mem_statedGU h hq g.2 (by rw [← psuDet_val, hg]; rfl)
 
 private theorem psu_not_dvd_index (hp : p.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2)
     (hpq1 : ¬ p ∣ ℓ ^ f + 1) : ¬ p ∣ (psuDet n (ℓ ^ f) L).ker.index := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨f', hq, h⟩ := psuField hL
+  obtain ⟨f', hq, h⟩ := KFactProofs.famU_field hL
   intro hdvd
   rw [Subgroup.index_ker] at hdvd
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := (psuDet n (ℓ ^ f) L).range) p hdvd
@@ -155,63 +109,6 @@ private theorem psu_dich_PSU_of_not_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hℓ : �
     (psuProj_surjective _ _) (psu_not_dvd_ker hℓ hL hn hpq1)
     (psu_dich_SU_of_not_dvd hp h5 hℓ hL hpq hn hpq1)
 
-private theorem psu_exists_zeta (hp : p.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2)
-    (hpq1 : p ∣ ℓ ^ f + 1) : ∃ ζ : Lˣ, orderOf ζ = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine exists_prime_orderOf_dvd_card' p ?_
-  rw [Nat.card_units, hL]
-  refine hpq1.trans ⟨ℓ ^ f - 1, ?_⟩
-  have h2 := psu_two_le hL
-  obtain ⟨m, hm⟩ : ∃ m, ℓ ^ f = m + 1 := ⟨ℓ ^ f - 1, by omega⟩
-  rw [hm]
-  apply Nat.sub_eq_of_eq_add
-  simp only [Nat.add_sub_cancel]
-  ring
-
-omit [Finite L] in
-private theorem psu_zeta_pow (hpq1 : p ∣ ℓ ^ f + 1) {ζ : Lˣ} (hζ : orderOf ζ = p) :
-    ∀ x ∈ Subgroup.zpowers ζ, x ^ (ℓ ^ f + 1) = 1 := fun x hx => by
-  rw [← orderOf_dvd_iff_pow_eq_one]
-  exact (orderOf_dvd_of_mem_zpowers hx).trans (by rw [hζ]; exact hpq1)
-
-omit [Finite L] in
-private theorem diagGL_mem_statedSU {q : ℕ} (hq : q ≠ 0) (u : Fin n → Lˣ)
-    (hu : ∀ i, (u i) ^ (q + 1) = 1) (hprod : ∏ i, u i = 1) :
-    diagGL n u ∈ StatedSU n q L := by
-  have hdet : ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
-    rw [det_diagGL, ← Units.coe_prod, hprod, Units.val_one]
-  have hunit : (((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
-      ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
-    rw [coe_diagGL, Matrix.diagonal_map (f := fun x : L => x ^ q) (zero_pow hq),
-      Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-    congr 1
-    funext i
-    have := congrArg Units.val (hu i)
-    rw [Units.val_pow_eq_pow_val, Units.val_one] at this
-    rw [← pow_succ]
-    exact this
-  unfold StatedSU
-  exact Subgroup.subset_closure ⟨hdet, hunit⟩
-
-omit [Finite L] in
-private theorem permGL_mem_statedSU {q : ℕ} (hq : q ≠ 0) (σ : Equiv.Perm (Fin n))
-    (hσ : Equiv.Perm.sign σ = 1) : permGL n σ ∈ StatedSU n q L := by
-  have hdet : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
-    rw [det_permGL, hσ]; simp
-  have hmap : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q) =
-      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) := by
-    rw [coe_permGL]
-    ext i j
-    simp only [Matrix.map_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply,
-      Equiv.toPEquiv_apply]
-    split_ifs <;> simp [hq]
-  have hunit : (((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
-      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
-    rw [hmap, coe_permGL, Matrix.transpose_permMatrix, inv_inv, ← Matrix.permMatrix_mul,
-      inv_mul_cancel, Matrix.permMatrix_one]
-  unfold StatedSU
-  exact Subgroup.subset_closure ⟨hdet, hunit⟩
-
 private theorem psu_dich_PSU_of_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card L = (ℓ ^ f) ^ 2)
     (hpq : ¬ p ∣ ℓ ^ f) (hn : 1 ≤ n) (hpq1 : p ∣ ℓ ^ f + 1) :
     SylowDichotomyAt (StatedProj (StatedSU n (ℓ ^ f) L)) p := by
@@ -244,10 +141,10 @@ private theorem psu_dich_PSU_of_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card
       (sylow_comm_of_surjective (psuProj n (ℓ ^ f) L) (psuProj_surjective _ _) hSU)
   · push Not at hnp5
     obtain ⟨ζ, hζ⟩ := psu_exists_zeta hp hL hpq1
-    have hzp := psu_zeta_pow hpq1 hζ
+    have hzp := qsPSU_zeta_pow hpq1 hζ
     have hdiag : ∀ u : Fin n → Lˣ, (∀ i, u i ∈ Subgroup.zpowers ζ) → ∏ i, u i = 1 →
         diagGL n u ∈ StatedSU n (ℓ ^ f) L := fun u hu hprod =>
-      diagGL_mem_statedSU hq0 u (fun i => hzp _ (hu i)) hprod
+      WeakClosureThree.PSUThree.diagGL_mem hq0 u (fun i => hzp _ (hu i)) hprod
     by_cases hnp : 6 ≤ n ∨ ¬ p ∣ n
     · obtain ⟨E, hE, hEc⟩ := exists_elemAbelian_four_projDiag hp hnp5 hnp hζ
         (StatedSU n (ℓ ^ f) L) (fun u hu _ hprod => hdiag u hu hprod)
@@ -269,7 +166,7 @@ private theorem psu_dich_PSU_of_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card
           · exact Subgroup.one_mem _
         · simp [Fin.prod_univ_five]
       have hc : permGL 5 (finRotate 5) ∈ StatedSU 5 (ℓ ^ f) L :=
-        permGL_mem_statedSU hq0 _ (by rw [sign_finRotate]; decide)
+        WeakClosureThree.PSUThree.permGL_mem hq0 _ (by rw [sign_finRotate]; decide)
       obtain ⟨U, hU, hUd⟩ := exists_not_cyclic_derived_projFive hζ (StatedSU 5 (ℓ ^ f) L) hd hc
       exact SylowDichotomyAt.of_not_cyclic_derived hU hUd
 

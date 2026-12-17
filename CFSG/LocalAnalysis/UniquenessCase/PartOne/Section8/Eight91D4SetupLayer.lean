@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91D4Bridge
 import CFSG.LocalAnalysis.GLTheoremA.CatA.K148InnerCentA
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -20,15 +21,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Opp)
 open CFSG.LocalAnalysis.GLTheoremA.S10 (twoPart)
 open CFSG.LocalAnalysis.GLTheoremA.K148Inner
   (twoPart_mul_odd twoPart_two_pow k148InnerCentFact_holds)
-
-private lemma r891_conj_mem_of_commutator_mem {X : Type} [Group X] {C R : Subgroup X}
-    (hRC : R ≤ C) (hc : ∀ a ∈ C, ∀ b ∈ C, a * b * a⁻¹ * b⁻¹ ∈ R) :
-    ∀ c ∈ C, ∀ r ∈ R, c * r * c⁻¹ ∈ R := by
-  intro c hcC r hr
-  have h := hc c hcC r (hRC hr)
-  have heq : c * r * c⁻¹ = (c * r * c⁻¹ * r⁻¹) * r := by group
-  rw [heq]
-  exact R.mul_mem h hr
 
 private theorem r891_opp_eq_of_su32_model {X : Type} [Group X] [Finite X] {z : X}
     {R : Subgroup X} {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
@@ -49,7 +41,7 @@ private theorem r891_opp_eq_of_su32_model {X : Type} [Group X] [Finite X] {z : X
       twoPart_mul_odd (m := 8) (n := 27) (by norm_num) (by norm_num),
       show (8 : ℕ) = 2 ^ 3 by norm_num, twoPart_two_pow]
   have hRnormal : ∀ c ∈ C, ∀ r ∈ R, c * r * c⁻¹ ∈ R :=
-    r891_conj_mem_of_commutator_mem hRC hcomm
+    r891_R_normal_in_F hRC hcomm
   have hOppR : Opp 2 R = R := by
     obtain ⟨E, hcore, -⟩ := exists_oddCore_statedSU_two (F := F) hF
     have h := R891OddCore.comap_map (F := R) (e := e)
@@ -118,7 +110,7 @@ theorem exists_r891D4Layer_d4ShortSL2 {K : Type} [Field K] [Finite K] {n : ℕ} 
     have hn2 : 2 ≤ n := by
       obtain ⟨k, hk⟩ := hev
       omega
-    have hqmod : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even hev
+    have hqmod : 2 ^ n % 3 = 1 := two_pow_mod_three_even hev
     have hSL : R891SL3Two ↥R n :=
       Or.inr (Or.inl ⟨hn2, hev, threeCover_psl3_of_mulEquiv hn2 hev hFcard hq eR⟩)
     have hPi : Sec4.IsSLThreePiAt ↥R (2 ^ n) :=
@@ -156,7 +148,7 @@ theorem exists_r891D4Layer_d4ShortSL2 {K : Type} [Field K] [Finite K] {n : ℕ} 
       have hn2 : 2 ≤ n := by
         obtain ⟨k, hk⟩ := hod
         omega
-      have hqmod : 2 ^ n % 3 = 2 := CFSG.two_pow_mod_three_of_odd hod
+      have hqmod : 2 ^ n % 3 = 2 := GLTheoremA.T123C.two_pow_mod_three hod
       obtain ⟨F, hFfield', hFfin', hFcard', ⟨eUS⟩⟩ :=
         CFSG.OddStandard.GH71.S55.nonempty_statedSU_mulEquiv (Ω := Ω) (ℓ := 2) (f := n) hn hU
       let : Field F := hFfield'

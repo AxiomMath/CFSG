@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.P3Sp44K
 public import CFSG.Quasithin.Background.P3Sp44Comm
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -27,9 +31,9 @@ theorem sp44_descent_surj [Finite K] (hK : Nat.card K = 4)
     (hinv : ∀ v, a' (a' v) = v) (hsq : ∀ (t : K) (w : Fin 2 ⊕ Fin 2 → K), a' (t • w) = t ^ 2 • a' w)
     {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (v : Fin 2 ⊕ Fin 2 → K) :
     ∃ x y, x ∈ sp44Fix a' ∧ y ∈ sp44Fix a' ∧ v = x + ω • y := by
-  have hc : CharP K 2 := sp44_charTwo hK
+  have hc : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hω4 : (ω ^ 2) ^ 2 = ω := by rw [← pow_mul]; exact sp44_pow_four hK ω
+  have hω4 : (ω ^ 2) ^ 2 = ω := by rw [← pow_mul]; exact pow_four_eq_self hK ω
   set t : Fin 2 ⊕ Fin 2 → K := v + a' v with ht
   set s : Fin 2 ⊕ Fin 2 → K := ω • v + ω ^ 2 • a' v with hs
   have hta : a' t = t := by
@@ -53,7 +57,7 @@ theorem sp44_descent_inj [Finite K] (hK : Nat.card K = 4)
     (hsq : ∀ (t : K) (w : Fin 2 ⊕ Fin 2 → K), a' (t • w) = t ^ 2 • a' w)
     {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (x y : Fin 2 ⊕ Fin 2 → K) (hx : x ∈ sp44Fix a')
     (hy : y ∈ sp44Fix a') (h : x + ω • y = 0) : x = 0 ∧ y = 0 := by
-  have hc : CharP K 2 := sp44_charTwo hK
+  have hc : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hx' : a' x = x := hx
   have hy' : a' y = y := hy
@@ -142,8 +146,8 @@ theorem sp44_embed (hK : Nat.card K = 4)
       (∀ (t : K) v, c (t • v) = t • c v) ∧
       c * c = 1 ∧ (∀ v, c (a' v) = a' (c v)) ∧ (∀ v w, sp44ω (c v) (c w) = sp44ω v w)) :
     ∃ φ : C →* sympFour, Function.Injective φ := by
-  have hchar : CharP K 2 := sp44_charTwo hK
-  obtain ⟨w₀, -, -, hw₀⟩ := sp44_exists_omega hK
+  have hchar : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
+  obtain ⟨w₀, -, -, hw₀⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16nt_su_exists_omega hK
   have h2V : ∀ x : Fin 2 ⊕ Fin 2 → K, (2 : ℕ) • x = 0 := by
     intro x
     ext i

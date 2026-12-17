@@ -333,3 +333,40 @@ theorem Q_ne_bot (hU : IsSylowTwoOf D.U ⊤) (i : Bool) : Q D i ≠ ⊥ := by
 end SylowNormalizers
 
 end CFSG.Quasithin.H13.F431.BN
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.GH74.BNPair
+open CFSG.Quasithin.H13.F431.BN
+
+public theorem burnsideF4h_ree_P_eq_sup {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n) (i : Bool)
+    {m : X} (hm : m ∈ D.N)
+    (hw : ((⟨m, hm⟩ : D.N) : WeylGroup D.B D.N) = gen D.w₁ D.w₂ i) :
+    P D i = D.B ⊔ Subgroup.zpowers m := by
+  apply le_antisymm
+  · intro x hx
+    rcases (mem_P_iff D).1 hx with hB | hd
+    · exact Subgroup.mem_sup_left hB
+    · obtain ⟨b, hb, b', hb', rfl⟩ := (mem_dc_of_lift hw).1 hd
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left hb)
+        (Subgroup.mem_sup_right (Subgroup.mem_zpowers m))) (Subgroup.mem_sup_left hb')
+  · refine sup_le (B_le_P D i) ?_
+    rw [Subgroup.zpowers_le]
+    exact (mem_P_iff D).2 (Or.inr ((mem_dc_of_lift hw).2
+      ⟨1, D.B.one_mem, 1, D.B.one_mem, by simp⟩))
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.H13.F431.BN
+open CFSG.GH74.BNPair
+open CFSG.Quasithin
+variable {X : Type*} [Group X] {n : ℕ} (D : RankTwoSystem X n)
+
+public theorem mi_not_mem_P_not (i : Bool) : mi D i ∉ P D (!i) := by
+  intro h
+  rcases (mem_P_iff D).1 h with hB | hd
+  · exact D.rank2.not_mem_B_of_mem_dc (D.rank2.gen_mem i) (mi_mem_dc D i) hB
+  · exact D.rank2.gen_ne i (D.isTits.dc_injective (dc_eq_of_mem (mi_mem_dc D i) hd))
+
+end CFSG.Quasithin.H13.F431.BN

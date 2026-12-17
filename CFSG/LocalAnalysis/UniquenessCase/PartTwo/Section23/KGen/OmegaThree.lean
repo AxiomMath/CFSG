@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.MinusSplitTorus
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOm.PlaneIsometry
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -118,23 +119,6 @@ private theorem commute_flipGL_planeGL (X : GL (Fin 2) K) :
       mulVec_planeGL_inrr X v c,
       mulVec_planeGL_inrr X (v ∘ ⇑(minusFlip 1 (0 : Fin 1))) c]
     simp only [Function.comp_apply, minusFlip_apply_inr_inr]
-
-private theorem three_dvd_sub_one_or_add_one [Finite K] [CharP K 2] :
-    3 ∣ Nat.card K - 1 ∨ 3 ∣ Nat.card K + 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, -, hcard⟩ := FiniteField.card K 2
-  have hq : Nat.card K = 2 ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
-  have h3q : ¬ 3 ∣ Nat.card K := by
-    rw [hq]
-    intro h
-    have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-    norm_num at h32
-  have hq2 : 2 ≤ Nat.card K := by
-    rw [hq]
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (m : ℕ) := Nat.pow_le_pow_right (by norm_num) m.pos
-  have hmod : Nat.card K % 3 ≠ 0 := fun h => h3q (Nat.dvd_iff_mod_eq_zero.mpr h)
-  omega
 
 private theorem permGL_minusFlip_mul_diagGL_mul_inv {m : ℕ} (i : Fin m)
     (e : Fin m ⊕ Fin m ⊕ Fin 2 → Kˣ)
@@ -283,7 +267,7 @@ theorem exists_orderThree_flip [Finite K] [CharP K 2] {b c : K}
     ∃ g ∈ StatedOmega (StatedQuadMinus 2 K b c), orderOf g = 3 ∧
       permGL (minusFlip (2 - 1) ⟨0, by norm_num⟩) * g *
           (permGL (minusFlip (2 - 1) ⟨0, by norm_num⟩))⁻¹ ∈ Subgroup.zpowers g := by
-  rcases three_dvd_sub_one_or_add_one (K := K) with h3 | h3
+  rcases three_dvd_card_sub_or_add (K := K) with h3 | h3
   · exact exists_orderThree_flip_of_dvd_sub_one (b := b) (c := c) h3
   · exact exists_orderThree_flip_of_dvd_add_one (b := b) (c := c) hirr h3
 

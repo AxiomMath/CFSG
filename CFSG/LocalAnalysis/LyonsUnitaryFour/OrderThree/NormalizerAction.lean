@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThree.SylowCharacterTable
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.NormalComplementPrincipal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -58,10 +60,6 @@ section Conjugate
 theorem conj_mem_of_mem_normalizer {S : Subgroup G} {n : G}
     (hn : n ∈ Subgroup.normalizer (S : Set G)) {x : G} (hx : x ∈ S) : n⁻¹ * x * n ∈ S :=
   (Subgroup.mem_normalizer_iff''.mp hn x).mp hx
-
-theorem conj_mem_of_mem_normalizer' {S : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (S : Set G)) {x : G} (hx : x ∈ S) : n * x * n⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp hn x).mp hx
 
 @[expose] noncomputable def conjugateCharacter (S : Subgroup G) (n : G) (θ : S → ℂ) : S → ℂ :=
   fun x => if h : n⁻¹ * (x : G) * n ∈ S then θ ⟨n⁻¹ * x * n, h⟩ else 0
@@ -123,7 +121,7 @@ theorem conjugateCharacter_mem_blocksIrr {S : Subgroup G} {n : G}
       map_mul' := by intro x y; ext; simp only [Subgroup.coe_mul]; group }
   have hφ : Function.Surjective φ := by
     intro y
-    refine ⟨⟨n * y * n⁻¹, conj_mem_of_mem_normalizer' hn y.property⟩, ?_⟩
+    refine ⟨⟨n * y * n⁻¹, conj_mem_of_normalizer hn y.property⟩, ?_⟩
     ext
     change n⁻¹ * (n * y * n⁻¹) * n = y
     group
@@ -135,7 +133,7 @@ theorem conjugateCharacter_mem_blocksIrr {S : Subgroup G} {n : G}
 @[expose] def normalizerConj (S : Subgroup G) {m : G} (hm : m ∈ Subgroup.normalizer (S : Set G)) :
     S ≃* S where
   toFun x := ⟨m⁻¹ * x * m, conj_mem_of_mem_normalizer hm x.property⟩
-  invFun x := ⟨m * x * m⁻¹, conj_mem_of_mem_normalizer' hm x.property⟩
+  invFun x := ⟨m * x * m⁻¹, conj_mem_of_normalizer hm x.property⟩
   left_inv x := by ext; change m * (m⁻¹ * x * m) * m⁻¹ = x; group
   right_inv x := by ext; change m⁻¹ * (m * x * m⁻¹) * m = x; group
   map_mul' x y := by ext; change m⁻¹ * (x * y) * m = m⁻¹ * x * m * (m⁻¹ * y * m); group
@@ -182,7 +180,7 @@ theorem conj_mem_map_center_of_mem_normalizer {S : Subgroup G} {g : G}
   rw [mem_map_center_iff] at hz ⊢
   obtain ⟨hzS, hzc⟩ := hz
   refine ⟨conj_mem_of_mem_normalizer hg hzS, fun s hs => ?_⟩
-  have h := hzc (g * s * g⁻¹) (conj_mem_of_mem_normalizer' hg hs)
+  have h := hzc (g * s * g⁻¹) (conj_mem_of_normalizer hg hs)
   calc s * (g⁻¹ * z * g) = g⁻¹ * ((g * s * g⁻¹) * z) * g := by group
     _ = g⁻¹ * (z * (g * s * g⁻¹)) * g := by rw [h]
     _ = g⁻¹ * z * g * s := by group
@@ -380,7 +378,7 @@ theorem conj_pow_ne_conj_pow {n : G} (hn : n ∈ Subgroup.normalizer (S : Set G)
     calc n ^ d * z * (n ^ d)⁻¹ = n ^ d * ((n ^ d)⁻¹ * z * (n ^ d)⁻¹⁻¹) * (n ^ d)⁻¹ := by
           rw [h]
       _ = z := by group
-  have hs' : n ^ i * s * (n ^ i)⁻¹ ∈ S := conj_mem_of_mem_normalizer' (Subgroup.pow_mem _ hn i) hs
+  have hs' : n ^ i * s * (n ^ i)⁻¹ ∈ S := conj_mem_of_normalizer (Subgroup.pow_mem _ hn i) hs
   apply conj_ne_conj_of_fixedPointFree hsq hsqmem hcomm hfix' hx hx1 hs'
   calc (n ^ d)⁻¹ * x * (n ^ d)⁻¹⁻¹ = n ^ i * ((n ^ j)⁻¹ * x * n ^ j) * (n ^ i)⁻¹ := by
         rw [hjd, pow_add]; group
@@ -434,13 +432,6 @@ theorem UnitaryFourSylowShape.eq_one_of_fixed (h : UnitaryFourSylowShape S) (φ 
     (hφ : ∀ z ∈ Subgroup.center S, φ z = z → z = 1) {x : S} (hx : φ x = x) : x = 1 := by
   have hmem : φ x * x⁻¹ ∈ Subgroup.center S := by rw [hx, mul_inv_cancel]; exact one_mem _
   exact hφ x (h.mem_center_of_mul_inv_mem φ hφ hmem) hx
-
-theorem mulEquiv_mem_center {A : Type*} [Group A] (φ : A ≃* A) {z : A}
-    (hz : z ∈ Subgroup.center A) : φ z ∈ Subgroup.center A := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨g, rfl⟩ := φ.surjective g
-  rw [← map_mul, ← map_mul, hz g]
 
 variable [Finite S]
 

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Str
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,9 +59,9 @@ theorem GoldHyp.sup_conjSub_inf_eq_left (h : GoldHyp A B) {c : D} (hcA : c ∈ A
       Subgroup.relIndex_eq_one.mp (by omega)
     have hcn : conjSub c (A ⊓ B) ≤ A ⊓ B := le_sup_right.trans hle
     have heq : conjSub c (A ⊓ B) = A ⊓ B :=
-      Subgroup.eq_of_le_of_card_ge hcn (by rw [card_conjSub])
+      Subgroup.eq_of_le_of_card_ge hcn (by rw [Loc442Q.card_conjSub_eq])
     have hcN : c ∈ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) :=
-      mem_normalizer_of_conjSub_eq heq
+      SBc13.mem_normalizer_of_conjSub_eq_self heq
     have hTM : A ⊓ B ≤ A ⊓ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) :=
       le_inf hTA Subgroup.le_normalizer
     have hmul2 := Subgroup.relIndex_mul_relIndex _ _ _ hTM
@@ -77,22 +81,6 @@ end GoldAmL
 namespace GoldAmL3
 
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-omit [Finite D] in
-theorem mul_inv_mem_of_relIndex_eq_two {H K : Subgroup D} (h2 : H.relIndex K = 2) {x y : D}
-    (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) : x * y⁻¹ ∈ H := by
-  obtain ⟨a, -, ha⟩ := Subgroup.relIndex_eq_two_iff.mp h2
-  have hxa : x * a ∈ H := by
-    rcases ha x hx with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 hxH
-  have hya : y * a ∈ H := by
-    rcases ha y hy with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 hyH
-  have e : x * y⁻¹ = (x * a) * (y * a)⁻¹ := by group
-  rw [e]
-  exact H.mul_mem hxa (H.inv_mem hya)
 
 namespace GoldHyp3
 
@@ -164,7 +152,7 @@ theorem exists_conj_of_mem_V {c : D} (hc : c ∈ V) (hc1 : c ≠ 1) :
   have hzV := h.natural.z_mem_V
   have hz1 : a * z * a⁻¹ ≠ z := fun hconj => haT
     (inf_normalizer_zpowers_le h.gold h.natural
-      ⟨haA, mem_normalizer_zpowers_of_mul_comm (mul_inv_eq_iff_eq_mul.mp hconj)⟩)
+      ⟨haA, normalizer_zpowers_of_commute (mul_inv_eq_iff_eq_mul.mp hconj)⟩)
   have hz₁V : a * z * a⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hNV haA) z).mp hzV
   have hz₂V : a * (a * z * a⁻¹) * a⁻¹ ∈ V :=
     (Subgroup.mem_normalizer_iff.mp (hNV haA) _).mp hz₁V
@@ -216,7 +204,7 @@ theorem exists_conj_of_mem_V {c : D} (hc : c ∈ V) (hc1 : c ≠ 1) :
 omit [Finite D] in
 theorem normalizes_zpowers : B ≤ Subgroup.normalizer (Subgroup.zpowers z : Set D) := fun y hy =>
   Subgroup.centralizer_le_normalizer _
-    (mem_centralizer_zpowers_of_mul_comm (GoldAmL.mul_eq_of_conj_eq (h.central y hy)))
+    (mem_centralizer_zpowers_of_mul_comm (CFSG.commute_of_conj_eq (h.central y hy)))
 
 theorem not_le_normalizer_conjClosure :
     ¬ A ≤ Subgroup.normalizer (conjClosure V B : Set D) := fun hA =>

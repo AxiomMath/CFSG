@@ -86,10 +86,6 @@ section Small
 
 variable {K : Type} [Field K]
 
-theorem center_subsystemGroup_one_two [CharP K 2] :
-    Subgroup.center (subsystemGroup Tag.F4 K {1, 2}) = ⊥ :=
-  center_subsystemGroup_F4_eq_bot (Or.inl val_image_f4B2Pair)
-
 theorem isSimpleGroup_subsystemGroup_one_two [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
     IsSimpleGroup (subsystemGroup Tag.F4 K {1, 2}) ∧
       Group.IsPerfect (subsystemGroup Tag.F4 K {1, 2}) ∧
@@ -166,12 +162,6 @@ theorem mem_commutator_iff_of_mulEquiv (e : P ≃* S) (x : P) :
   · intro hx
     exact ⟨e x, hx, by simp⟩
 
-theorem nonempty_commutator_mulEquiv (e : P ≃* S) :
-    Nonempty (↥(⁅P, P⁆ : Subgroup G) ≃* commutator S) := by
-  rw [commutator_eq_map_of_mulEquiv e]
-  exact ⟨((commutator S).equivMapOfInjective _ (P.subtype_injective.comp
-    e.symm.injective)).symm⟩
-
 theorem eq_one_of_commute_commutator_of_mulEquiv (e : P ≃* S)
     (hC : Subgroup.centralizer (commutator S : Set S) = ⊥) {x : G} (hx : x ∈ P)
     (hc : ∀ r ∈ ⁅P, P⁆, r * x = x * r) : x = 1 := by
@@ -191,11 +181,6 @@ end Transfer
 section FixedLevi
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_of_self (P : Subgroup G) : ⁅P, P⁆ ≤ P :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem levi_fixed_group_theory {Z₀ P D R : Subgroup G}
     (hZab : ∀ a ∈ Z₀, ∀ b ∈ Z₀, a * b = b * a) (hcomm : ∀ z ∈ Z₀, ∀ x ∈ P, z * x = x * z)
@@ -236,7 +221,7 @@ theorem levi_fixed_group_theory {Z₀ P D R : Subgroup G}
       calc z' * x * z = z' * (x * z) := mul_assoc _ _ _
         _ = z * (z' * x) := by rw [← h2, ← mul_assoc, h1, mul_assoc]
   · rw [hRP]
-    exact inf_centralizer_eq_of_abelian_mul hcomm hprod hZD (commutator_le_of_self P) hCR
+    exact inf_centralizer_eq_of_abelian_mul hcomm hprod hZD (Subgroup.commutator_le_self P) hCR
 
 theorem simple_factor_facts {S : Type*} [Group S] [IsSimpleGroup S] (hperf : Group.IsPerfect S)
     (hnab : ∃ a b : S, a * b ≠ b * a) {P : Subgroup G} (e : P ≃* S) :

@@ -5,6 +5,13 @@ public import CFSG.Quasithin.Background.A1bReduced
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -63,7 +70,7 @@ theorem mem_V_cases [Finite G] (h : A114Hyp V v₁ v₂) {x : G} (hx : x ∈ V) 
     Subtype.ext (h.comm_eq a.2 b.2)
   have hpow : ∀ a : V, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using h.sq_eq_one a.2)
   have hcard : Nat.card V = 2 ^ 2 := by rw [h.card_eq]; norm_num
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hcard
   have key : ∀ a b c : Fin 2 → ZMod 2, a ≠ 0 → b ≠ 0 → a ≠ b →
       c = 0 ∨ c = a ∨ c = b ∨ c = a + b := by
     have key' : ∀ a b : Fin 2 → ZMod 2, a ≠ 0 → b ≠ 0 → a ≠ b →
@@ -133,14 +140,6 @@ end A114Hyp
 
 namespace A1b
 
-theorem mem_normalizer_of_conj_mem [Finite G] {V : Subgroup G} {q : G}
-    (hq : ∀ y ∈ V, q * y * q⁻¹ ∈ V) : q ∈ Subgroup.normalizer (V : Set G) := by
-  rw [← conjSub_eq_iff_mem_normalizer]
-  refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) ?_
-  · obtain ⟨y, hy, rfl⟩ := hx
-    simpa [MulAut.conj_apply] using hq y hy
-  · exact (Subgroup.card_map_of_injective (MulAut.conj q).injective).ge
-
 theorem conjSub_twoCoreCentralizer (g v : G) :
     conjSub g (twoCoreCentralizer v) = twoCoreCentralizer (g * v * g⁻¹) := by
   have hcent : conjSub g (Subgroup.centralizer ({v} : Set G)) =
@@ -170,7 +169,7 @@ variable {V : Subgroup G} {v₁ v₂ : G}
 theorem twoCoreCentralizer_le_normalizer [Finite G] (h : A114Hyp V v₁ v₂) :
     twoCoreCentralizer v₁ ≤ Subgroup.normalizer (V : Set G) := by
   intro q hq
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   rcases h.conj_cases hq hy with h1 | h1
   · rw [h1]
     exact hy
@@ -379,33 +378,6 @@ end A1b
 
 namespace A1b
 
-theorem conjugate_mul (g x y : G) : g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by
-  group
-
-theorem inv_conjugate_eq {g x y : G} (h : g * x * g⁻¹ = y) : g⁻¹ * y * g = x := by
-  rw [← h]; group
-
-theorem conjSub_sup (g : G) (H K : Subgroup G) :
-    conjSub g (H ⊔ K) = conjSub g H ⊔ conjSub g K := Subgroup.map_sup _ _ _
-
-theorem mem_normalizer_sup' {g : G} {H K : Subgroup G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [← conjSub_eq_iff_mem_normalizer] at hH hK ⊢
-  rw [conjSub_sup, hH, hK]
-
-theorem mem_normalizer_inf' {g : G} {H K : Subgroup G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact (hH x).and (hK x)
-
-theorem conjAct_coe (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (x : V) :
-    ((conjAct V g x : V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
 theorem conjAct_eq_one_iff {V : Subgroup G} {g : Subgroup.normalizer (V : Set G)} :
     conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
   CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
@@ -488,7 +460,7 @@ theorem comm_mem_inf [Finite G] (h : A114Hyp V v₁ v₂) {q c : G} (hq : q ∈ 
     have := (twoCoreCentralizer v₁).mul_mem hq h1
     simpa [mul_assoc] using this
   · exact (Subgroup.centralizer (V : Set G)).mul_mem
-      (A1b.conj_mem_centralizer_of_mem_normalizer hqN hc)
+      (conj_mem_centralizer_of_mem_normalizer hqN hc)
       ((Subgroup.centralizer (V : Set G)).inv_mem hc)
 
 theorem inf_le_pCoreOf_centralizer [Finite G] (h : A114Hyp V v₁ v₂) :
@@ -497,7 +469,7 @@ theorem inf_le_pCoreOf_centralizer [Finite G] (h : A114Hyp V v₁ v₂) :
   refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
     ((pCoreOf_isPGroup 2 _).to_le inf_le_left)
   intro c hc
-  exact A1b.mem_normalizer_inf' (h.centralizer_le_normalizer_core hc) (Subgroup.le_normalizer hc)
+  exact i183_mem_normalizer_inf (h.centralizer_le_normalizer_core hc) (Subgroup.le_normalizer hc)
 
 theorem a114P_isPGroup [Finite G] (h : A114Hyp V v₁ v₂) : IsPGroup 2 (a114P V v₁ v₂) :=
   (pCoreOf_isPGroup 2 (Subgroup.centralizer (V : Set G))).to_le
@@ -506,14 +478,14 @@ theorem a114P_isPGroup [Finite G] (h : A114Hyp V v₁ v₂) : IsPGroup 2 (a114P 
 theorem centralizer_le_normalizer_a114P (h : A114Hyp V v₁ v₂) :
     Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (a114P V v₁ v₂ : Set G) := by
   intro c hc
-  exact A1b.mem_normalizer_sup'
-    (A1b.mem_normalizer_inf' (h.centralizer_le_normalizer_core hc) (Subgroup.le_normalizer hc))
-    (A1b.mem_normalizer_inf' (h.symm.centralizer_le_normalizer_core hc) (Subgroup.le_normalizer hc))
+  exact i183_mem_normalizer_sup
+    (i183_mem_normalizer_inf (h.centralizer_le_normalizer_core hc) (Subgroup.le_normalizer hc))
+    (i183_mem_normalizer_inf (h.symm.centralizer_le_normalizer_core hc) (Subgroup.le_normalizer hc))
 
 theorem twoCoreCentralizer_le_normalizer_a114P [Finite G] (h : A114Hyp V v₁ v₂) :
     twoCoreCentralizer v₁ ≤ Subgroup.normalizer (a114P V v₁ v₂ : Set G) := by
   intro q hq
-  refine A1b.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have h1 := h.comm_mem_inf hq (a114P_le_centralizer V v₁ v₂ hx)
   have h2 : q * x * q⁻¹ * x⁻¹ ∈ a114P V v₁ v₂ := inf_le_a114P_left V v₁ v₂ h1
   have := (a114P V v₁ v₂).mul_mem h2 hx
@@ -552,17 +524,17 @@ theorem mul_inv_mem_inf [Finite G] (h : A114Hyp V v₁ v₂) {u w : G}
   rw [h.mem_centralizer_iff_fixes]
   constructor
   · calc u * w⁻¹ * v₁ * (u * w⁻¹)⁻¹ = u * (w⁻¹ * v₁ * w) * u⁻¹ := by group
-      _ = u * v₁ * u⁻¹ := by rw [A1b.inv_conjugate_eq hw1]
+      _ = u * v₁ * u⁻¹ := by rw [inv_conj_of_conj hw1]
       _ = v₁ := hu1
   · have hw3 : w⁻¹ * v₂ * w = v₂ * v₁ := by
-      have h3 := A1b.inv_conjugate_eq hw2
+      have h3 := inv_conj_of_conj hw2
       have h4 : w⁻¹ * (v₂ * v₁) * w = (w⁻¹ * v₂ * w) * (w⁻¹ * v₁ * w) := by group
-      rw [h4, A1b.inv_conjugate_eq hw1] at h3
+      rw [h4, inv_conj_of_conj hw1] at h3
       have h5 := eq_mul_inv_of_mul_eq h3
       rw [h5, inv_eq_of_mul_eq_one_right h.v₁_mul_self]
     calc u * w⁻¹ * v₂ * (u * w⁻¹)⁻¹ = u * (w⁻¹ * v₂ * w) * u⁻¹ := by group
       _ = u * (v₂ * v₁) * u⁻¹ := by rw [hw3]
-      _ = u * v₂ * u⁻¹ * (u * v₁ * u⁻¹) := A1b.conjugate_mul u v₂ v₁
+      _ = u * v₂ * u⁻¹ * (u * v₁ * u⁻¹) := aux_conj_mul u v₂ v₁
       _ = v₂ := by rw [hu2, hu1, h.v_alg₃]
 
 theorem mem_inf_or_inv_mul_mem [Finite G] (h : A114Hyp V v₁ v₂) {a x : G}
@@ -591,7 +563,7 @@ theorem card_mulAut [Finite G] (h : A114Hyp V v₁ v₂) : Nat.card (MulAut V) =
   have hcomm : ∀ a b : V, a * b = b * a := fun a b => Subtype.ext (h.comm_eq a.2 b.2)
   have hpow : ∀ a : V, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using h.sq_eq_one a.2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow
     (n := 2) (by rw [h.card_eq]; norm_num)
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   simp [Fin.prod_univ_succ]
@@ -606,7 +578,7 @@ theorem a₁_sq_mem_centralizer [Finite G] (h : A114Hyp V v₁ v₂) {a₁ : G}
       _ = v₁ := by rw [hf, hf]
   · calc a₁ * a₁ * v₂ * (a₁ * a₁)⁻¹ = a₁ * (a₁ * v₂ * a₁⁻¹) * a₁⁻¹ := by group
       _ = a₁ * (v₂ * v₁) * a₁⁻¹ := by rw [h₁]
-      _ = a₁ * v₂ * a₁⁻¹ * (a₁ * v₁ * a₁⁻¹) := A1b.conjugate_mul a₁ v₂ v₁
+      _ = a₁ * v₂ * a₁⁻¹ * (a₁ * v₁ * a₁⁻¹) := aux_conj_mul a₁ v₂ v₁
       _ = v₂ := by rw [h₁, hf, h.v_alg₃]
 
 theorem y_act₁ [Finite G] (h : A114Hyp V v₁ v₂) {a₁ a₂ : G} (ha₁ : a₁ ∈ twoCoreCentralizer v₁)
@@ -614,7 +586,7 @@ theorem y_act₁ [Finite G] (h : A114Hyp V v₁ v₂) {a₁ a₂ : G} (ha₁ : a
     a₁ * a₂ * v₁ * (a₁ * a₂)⁻¹ = v₂ := by
   calc a₁ * a₂ * v₁ * (a₁ * a₂)⁻¹ = a₁ * (a₂ * v₁ * a₂⁻¹) * a₁⁻¹ := by group
     _ = a₁ * (v₁ * v₂) * a₁⁻¹ := by rw [h₂]
-    _ = a₁ * v₁ * a₁⁻¹ * (a₁ * v₂ * a₁⁻¹) := A1b.conjugate_mul _ _ _
+    _ = a₁ * v₁ * a₁⁻¹ * (a₁ * v₂ * a₁⁻¹) := aux_conj_mul _ _ _
     _ = v₂ := by rw [conj_self a₁ ha₁, h₁, h.v_alg₁]
 
 theorem y_act₂ [Finite G] (h : A114Hyp V v₁ v₂) {a₁ a₂ : G} (ha₂ : a₂ ∈ twoCoreCentralizer v₂)
@@ -632,7 +604,7 @@ theorem y_cube_mem_centralizer [Finite G] (h : A114Hyp V v₁ v₂) {a₁ a₂ :
   have e1 : a₁ * a₂ * v₁ * (a₁ * a₂)⁻¹ = v₂ := h.y_act₁ ha₁ h₁ h₂
   have e2 : a₁ * a₂ * v₂ * (a₁ * a₂)⁻¹ = v₁ * v₂ := h.y_act₂ ha₂ h₁
   have e3 : a₁ * a₂ * (v₁ * v₂) * (a₁ * a₂)⁻¹ = v₁ := by
-    rw [A1b.conjugate_mul, e1, e2, h.v_alg₂]
+    rw [aux_conj_mul, e1, e2, h.v_alg₂]
   rw [h.mem_centralizer_iff_fixes]
   constructor
   · calc a₁ * a₂ * (a₁ * a₂) * (a₁ * a₂) * v₁ * (a₁ * a₂ * (a₁ * a₂) * (a₁ * a₂))⁻¹
@@ -728,7 +700,7 @@ theorem conj_mem_a114P [Finite G] (h : A114Hyp V v₁ v₂) {a₁ a₂ : G}
   have hnC : a₁ * a₂ * a₁ * (a₁ * a₂)⁻¹ ∉ Subgroup.centralizer (V : Set G) := by
     intro hC
     have hinvN : (a₁ * a₂)⁻¹ ∈ Subgroup.normalizer (V : Set G) := Subgroup.inv_mem _ hN
-    have := A1b.conj_mem_centralizer_of_mem_normalizer hinvN hC
+    have := conj_mem_centralizer_of_mem_normalizer hinvN hC
     have e : (a₁ * a₂)⁻¹ * (a₁ * a₂ * a₁ * (a₁ * a₂)⁻¹) * (a₁ * a₂)⁻¹⁻¹ = a₁ := by group
     rw [e] at this
     exact h.not_mem_centralizer_of_moves h₁ this
@@ -963,7 +935,7 @@ theorem a114_three [Finite G] {V : Subgroup G} {v₁ v₂ : G} (h : A114Hyp V v�
         (Subgroup.mem_normalizer_iff.1 (hNY hcN) y⁻¹).1 ((a114Y v₁ v₂).inv_mem hy)
       have := (a114Y v₁ v₂).mul_mem hy h1
       simpa [commutatorElement_def, mul_assoc] using this
-    · have h2 := A1b.conj_mem_centralizer_of_mem_normalizer (hYN hy) hc
+    · have h2 := conj_mem_centralizer_of_mem_normalizer (hYN hy) hc
       have := (Subgroup.centralizer (V : Set G)).mul_mem h2
         ((Subgroup.centralizer (V : Set G)).inv_mem hc)
       simpa [commutatorElement_def] using this
@@ -983,16 +955,6 @@ theorem eq_one_of_mem_pGroups {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime
     have := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
     rwa [hc.gcd_eq_one] at this
   exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-
-theorem pRank_le_evenRank [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Subgroup G}
-    (hH : IsTwoLocal H) : pRank p H ≤ evenRank G := by
-  refine le_csSup ?_ ⟨p, H, hp, hp2, hH, rfl⟩
-  refine ⟨Nat.card G, ?_⟩
-  rintro k ⟨q, K, hq, -, -, rfl⟩
-  obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_pRank hq.one_lt K
-  have h1 : q ^ pRank q K ≤ Nat.card G :=
-    hE ▸ Nat.le_of_dvd Nat.card_pos (Subgroup.card_subgroup_dvd_card E)
-  exact (Nat.lt_pow_self hq.one_lt).le.trans h1
 
 end A1b
 
@@ -1039,7 +1001,7 @@ theorem a114_four [Finite G] {V : Subgroup G} {v₁ v₂ : G} (h : A114Hyp V v�
         have := (a114Y v₁ v₂).mul_mem hyY h1
         simpa [mul_assoc] using this
       · exact (Subgroup.centralizer (V : Set G)).mul_mem
-          (A1b.conj_mem_centralizer_of_mem_normalizer (hYN hyY) heC)
+          (conj_mem_centralizer_of_mem_normalizer (hYN hyY) heC)
           ((Subgroup.centralizer (V : Set G)).inv_mem heC)
     have h2 : (y' : G) * e * (y' : G)⁻¹ * e⁻¹ ∈ S :=
       S.mul_mem (S.mul_mem (S.mul_mem hyS (hES he)) (S.inv_mem hyS)) (S.inv_mem (hES he))
@@ -1060,7 +1022,7 @@ theorem a114_four [Finite G] {V : Subgroup G} {v₁ v₂ : G} (h : A114Hyp V v�
     sup_le (hEC.trans hCN) ((Subgroup.zpowers_le).2 (hYN hyY))
   have hrank : pRank 3 (Subgroup.centralizer (V : Set G)) + 1 ≤
       pRank 3 (Subgroup.normalizer (V : Set G)) :=
-    le_pRank Nat.prime_three hAN hA (by rw [hAcard, hEcard, pow_succ])
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hAN hA (by rw [hAcard, hEcard, pow_succ])
   have hV2 : IsPGroup 2 V := fun g => ⟨1, Subtype.ext (by simpa using h.isElemAbelian.2 g g.2)⟩
   have hVbot : V ≠ ⊥ := by
     intro hV
@@ -1068,7 +1030,7 @@ theorem a114_four [Finite G] {V : Subgroup G} {v₁ v₂ : G} (h : A114Hyp V v�
     rw [hV, Subgroup.mem_bot] at hmem
     exact h.ne_one₁ hmem
   have hloc : IsTwoLocal (Subgroup.normalizer (V : Set G)) := ⟨V, hVbot, hV2, rfl⟩
-  have hle := A1b.pRank_le_evenRank Nat.prime_three (by norm_num) hloc
+  have hle := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) hloc
   omega
 
 end CFSG.Quasithin

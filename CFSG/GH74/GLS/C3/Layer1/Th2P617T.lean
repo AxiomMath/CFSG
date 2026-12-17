@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617S
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617L
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,36 +17,6 @@ open Equiv Equiv.Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74 CFSG.GH74.GLS C
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K T S : Subgroup G}
-
-theorem isS_of_rank_four (hG : C3Hyp G) {X A : Subgroup G} (hAX : A ≤ X)
-    (hAel : CFSG.IsElementaryAbelian 2 ↥A) (hA4 : 4 ≤ pRank 2 ↥A) : IsS X A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hAc, hAs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hAel
-  refine ⟨hAX, hAel, le_antisymm ?_ ?_⟩
-  · exact Th2.le_omega1_of_isElementaryAbelian hAel (le_inf hAX (fun a ha => by
-      rw [Subgroup.mem_centralizer_iff]
-      intro b hb
-      exact hAc b hb a ha))
-  · refine (Subgroup.closure_le A).2 ?_
-    rintro u ⟨⟨huX, huC⟩, hu2⟩
-    by_contra huA
-    have hucomm : ∀ a ∈ A, a * u = u * a := fun a ha =>
-      Subgroup.mem_centralizer_iff.1 huC a ha
-    have hu1 : u ≠ 1 := fun h => huA (h ▸ A.one_mem)
-    have hu2' : orderOf u = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1
-    have hzel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hu2'
-    have hcd : CommDisj A (zpowers u) := by
-      refine ⟨fun a ha z hz => ?_, eq_bot_iff.2 fun z hz => ?_⟩
-      · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hz
-        exact (Commute.zpow_right (hucomm a ha) m).eq
-      · rcases mem_zpowers_two hu2' hz.2 with h0 | h0
-        · simp [h0]
-        · exact absurd (h0 ▸ hz.1) huA
-    have hrk := hcd.pRank_sup hAel hzel le_rfl le_rfl
-    rw [Th2.pRank_zpowers_of_orderOf_two hu2'] at hrk
-    have h4 := pRank_le_top' (A ⊔ zpowers u)
-    have h5 := hG.pRank_eq_four
-    omega
 
 theorem exists_adapted (hL34 : B_gen4_noL34_elem) (hG : C3Hyp G) (hs : Th2Std x y K T S)
     (h7 : Nonempty (kBar K ≃* alternatingGroup (Fin 7))) {B : Subgroup G}
@@ -68,7 +42,7 @@ theorem exists_adapted (hL34 : B_gen4_noL34_elem) (hG : C3Hyp G) (hs : Th2Std x 
   have hUP : U ≤ T ⊓ K := hU.1
   have hUB : U ≤ B := hBdef ▸ le_sup_left
   have hEB : E ≤ B := hBdef ▸ le_sup_right
-  obtain ⟨u, hu, e, he, hbue⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨u, hu, e, he, hbue⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu q hq => hBc u (hUB hu) q (hEB hq)) (hBdef ▸ hobs.mem : b ∈ U ⊔ E)
   have hQ2' : 2 ≤ pRank 2 ↥(CxK x K) :=
     hE2.trans (C3.Layer1.Back.pRank_mono' (hEQ.trans inf_le_right))
@@ -106,7 +80,7 @@ theorem exists_adapted (hL34 : B_gen4_noL34_elem) (hG : C3Hyp G) (hs : Th2Std x 
   rw [← hTpeq] at hs'
   have hcK : cj k K = K := by
     have hkN : k ∈ normalizer (K : Set G) :=
-      C3.Layer1.P34.mem_normalizer_of_conj_le (fun a ha => by
+      uc611_fus_mem_normalizer_of_conj_le (fun a ha => by
         have := hKN k⁻¹ ((centralizer ({x} : Set G)).inv_mem hk) a ha
         simpa using this)
     exact cj_eq_of_mem_normalizer hkN
@@ -130,13 +104,13 @@ theorem exists_adapted (hL34 : B_gen4_noL34_elem) (hG : C3Hyp G) (hs : Th2Std x 
         have h1 := actOn_even_of_mem_R hcd hs eK hTN (hBR hβ) (hBT hβ)
         exact h1
       exact mem_R_of_actOn_even hs' hcd' ⟨eK⟩ eK hTpN (hBTp hβ) hev
-    exact ⟨isS_of_rank_four hG hBR' hBel hE4.2.2, hE4.2.2⟩
+    exact ⟨P812.isS_of_isE_rank hG hBR' hBel hE4.2.2, hE4.2.2⟩
   ·
     have hP'8 : Nat.card ↥(Tp ⊓ K) = 8 := Th2.card_sylow_A7 hs'.sylow_P ⟨eK⟩
     have hDN : D ≤ normalizer ((D ⊓ K : Subgroup G) : Set G) := by
       intro d hd
       have hdx := hDx hd
-      refine mem_normalizer_of_conj_mem' (fun n hn => ⟨?_, ?_⟩) (fun n hn => ⟨?_, ?_⟩)
+      refine mem_normalizer_of_conj' (fun n hn => ⟨?_, ?_⟩) (fun n hn => ⟨?_, ?_⟩)
       · exact D.mul_mem (D.mul_mem hd hn.1) (D.inv_mem hd)
       · exact hKN d hdx n hn.2
       · exact D.mul_mem (D.mul_mem (D.inv_mem hd) hn.1) hd

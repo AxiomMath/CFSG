@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiNotSylowBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS28Elem
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,9 +46,9 @@ theorem inf_zpowers_eq_bot (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxT, hxt⟩ := mem_inf.mp hx
-  rcases mem_zpowers_involution_eq_one_or_eq hS.t_sq hxt with rfl | rfl
+  rcases mem_zpowers_of_sq hS.t_sq hxt with rfl | rfl
   · exact one_mem _
-  · exact absurd (mem_sup_left hxT) h.t_not_mem_sup
+  · exact absurd (Subgroup.mem_sup_left hxT) h.t_not_mem_sup
 
 theorem card_sup_zpowers (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u v φ γ c) :
     Nat.card (T₁ ⊔ zpowers t : Subgroup G) = Nat.card T₁ * 2 :=
@@ -139,7 +142,7 @@ theorem mem_normalizer_szA₁_of_conj (hS : SzR2 T₁ R₂ t d)
         _ = k * b * k⁻¹ * p := by group
     rw [SzRootCoords.inf_centralizer_sup_eq ht] at hbZ
     obtain ⟨b', hb', z, hz, hbz⟩ := exists_mul_eq_of_mem_sup_zpowers htA hbZ
-    rcases mem_zpowers_involution_eq_one_or_eq hS.t_sq hz with hz1 | hz1
+    rcases mem_zpowers_of_sq hS.t_sq hz with hz1 | hz1
     · rw [← hbz, hz1, mul_one]
       exact hb'
     · rw [hz1] at hbz
@@ -169,7 +172,7 @@ theorem conj_t_not_mem_sup_of_isSylowOf (hS : SzR2 T₁ R₂ t d)
   rw [hkt] at hnt
   have e : n⁻¹ * t * n = g⁻¹ * t * g * ((g⁻¹ * t * g)⁻¹ * (n⁻¹ * t * n)) := by group
   rw [e]
-  exact mul_mem hxH (mem_sup_left (szA₁_le T₁ hnt))
+  exact mul_mem hxH (Subgroup.mem_sup_left (szA₁_le T₁ hnt))
 
 end SzRCoords2
 
@@ -179,13 +182,6 @@ theorem isSylowOf_top_of_sylow_eq {R : Subgroup G} {S : Sylow 2 G} (hS : (S : Su
   refine isSylowOf_iff.mpr ⟨le_top, hS ▸ S.isPGroup, ?_⟩
   rw [relIndex_top_right, ← hS]
   exact S.not_dvd_index
-
-theorem exists_sylow_eq_of_isSylowOf_top {R : Subgroup G} (hR : IsSylowOf 2 R ⊤) :
-    ∃ S : Sylow 2 G, (S : Subgroup G) = R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hR2, hRidx⟩ := isSylowOf_iff.mp hR
-  rw [relIndex_top_right] at hRidx
-  exact ⟨hR2.toSylow hRidx, IsPGroup.toSylow_coe hR2 hRidx⟩
 
 namespace SzR2
 
@@ -200,7 +196,7 @@ theorem not_isSylow (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2) (hS :
   have htW := h.t_not_mem_sup
   have htt : t * t = 1 := by rw [← sq, hS.t_sq]
   have htN : t ∈ normalizer ((T₁ ⊔ R₂ : Subgroup G) : Set G) :=
-    mem_normalizer_sup (centralizer_le_normalizer _ (mem_centralizer_iff.mpr hS.t_comm))
+    mem_normalizer_sup' (centralizer_le_normalizer _ (mem_centralizer_iff.mpr hS.t_comm))
       hS.t_mem_normalizer_R₂
   have hidx : (T₁ ⊔ R₂).relIndex (szR T₁ R₂ t) = 2 :=
     Endings.relIndex_sup_zpowers_eq_two htW htN htt
@@ -221,13 +217,13 @@ theorem not_isSylowOf_normalizer (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.ind
   intro hRN
   obtain ⟨φ, γ, c, h⟩ := hS.exists_coords hc ha hK hμ
   apply hS.not_isSylow hG hc ha hK hμ hCt
-  refine exists_sylow_eq_of_isSylowOf_top (by_contra fun hnot => ?_)
+  refine LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe (by_contra fun hnot => ?_)
   obtain ⟨P, hRP, z, hzP, hzN, hzR⟩ :=
-    GMS28.exists_mem_normalizer_of_not_isSylowOf (h.isPGroup_szR hc ha hK) hnot
+    ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf (h.isPGroup_szR hc ha hK) hnot
   have hle : szR T₁ R₂ t ⊔ zpowers z ≤ normalizer (szR T₁ R₂ t : Set G) :=
     sup_le (le_normalizer) (zpowers_le.mpr hzN)
   have heq := hRN.eq_of_le le_sup_left hle (P.isPGroup.to_le (sup_le hRP (zpowers_le.mpr hzP)))
-  exact hzR (heq ▸ mem_sup_right (mem_zpowers z))
+  exact hzR (heq ▸ Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem exists_mem_normalizer_not_mem (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2)
     (hS : SzR2 T₁ R₂ t d) (hc : SzRootCoords T₁ a d u v κ) (ha : 1 ≤ a)
@@ -238,9 +234,9 @@ theorem exists_mem_normalizer_not_mem (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ 
       IsPGroup 2 (szR T₁ R₂ t ⊔ zpowers z : Subgroup G) := by
   obtain ⟨φ, γ, c, h⟩ := hS.exists_coords hc ha hK hμ
   have hnot : ¬ IsSylowOf 2 (szR T₁ R₂ t) ⊤ := fun hR =>
-    hS.not_isSylow hG hc ha hK hμ hCt (exists_sylow_eq_of_isSylowOf_top hR)
+    hS.not_isSylow hG hc ha hK hμ hCt (LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hR)
   obtain ⟨P, hRP, z, hzP, hzN, hzR⟩ :=
-    GMS28.exists_mem_normalizer_of_not_isSylowOf (h.isPGroup_szR hc ha hK) hnot
+    ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf (h.isPGroup_szR hc ha hK) hnot
   exact ⟨z, hzN, hzR, P.isPGroup.to_le (sup_le hRP (zpowers_le.mpr hzP))⟩
 
 end SzR2

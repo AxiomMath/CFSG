@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2SzRep
 public import CFSG.Quasithin.Recognition.Stroth.Str86ChiefModBot
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem sectionAction_bot_apply
       ⟨(h : G) * (w : G) * (h : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hHW h.2) (w : G)).mp w.2⟩
   rw [chiefModBotMulEquiv_apply, chiefModBotMulEquiv_apply]
-  exact Ch3z.chiefPsi_iota hHbot hHW (D14.le_normalizer_bot W) h w _
+  exact Ch3z.chiefPsi_iota hHbot hHW (le_normalizer_bot_subgroup W) h w _
 
 omit [Finite G] in
 theorem mem_fixSub_sectionRep_bot_iff
@@ -43,7 +45,7 @@ theorem mem_fixSub_sectionRep_bot_iff
     letI : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
     letI : Module (ZMod 2) (Additive (Ch3z.chiefMod ⊥ W)) := l2ChiefSectionModule hE
     Additive.ofMul (chiefModBotMulEquiv W w) ∈ CFSG.RankThree.FFModules.fixSub
-        (sectionRep hHbot hHW (D14.le_normalizer_bot W) hE hO e)
+        (sectionRep hHbot hHW (le_normalizer_bot_subgroup W) hE hO e)
         ((P.map (QuotientGroup.mk' (pCore 2 ↥H))).map e.toMonoidHom) ↔
       (w : G) ∈ Subgroup.centralizer ((P.map H.subtype : Subgroup G) : Set G) := by
   let : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
@@ -82,7 +84,7 @@ theorem mem_fixSub_sectionRep_bot_iff
     have h2 : (⟨(h : G) * (w : G) * (h : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hHW h.2) (w : G)).mp w.2⟩ : ↥W) = w :=
       Subtype.ext h3
-    change ((sectionRep hHbot hHW (D14.le_normalizer_bot W) hE hO e)
+    change ((sectionRep hHbot hHW (le_normalizer_bot_subgroup W) hE hO e)
       (e ((QuotientGroup.mk' (pCore 2 ↥H)) h)))
         (Additive.ofMul (chiefModBotMulEquiv W w)) =
         Additive.ofMul (chiefModBotMulEquiv W w)
@@ -99,14 +101,14 @@ theorem card_fixSub_sectionRep_bot
     letI : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
     letI : Module (ZMod 2) (Additive (Ch3z.chiefMod ⊥ W)) := l2ChiefSectionModule hE
     Nat.card (CFSG.RankThree.FFModules.fixSub
-      (sectionRep hHbot hHW (D14.le_normalizer_bot W) hE hO e)
+      (sectionRep hHbot hHW (le_normalizer_bot_subgroup W) hE hO e)
       ((P.map (QuotientGroup.mk' (pCore 2 ↥H))).map e.toMonoidHom)) =
     Nat.card ↥(W ⊓ Subgroup.centralizer ((P.map H.subtype : Subgroup G) : Set G)) := by
   let : CommGroup (Ch3z.chiefMod ⊥ W) := l2ChiefSectionCommGroup hE
   let : Module (ZMod 2) (Additive (Ch3z.chiefMod ⊥ W)) := l2ChiefSectionModule hE
   let C : Subgroup G := Subgroup.centralizer ((P.map H.subtype : Subgroup G) : Set G)
   let A : Subgroup X := (P.map (QuotientGroup.mk' (pCore 2 ↥H))).map e.toMonoidHom
-  let ρ := sectionRep hHbot hHW (D14.le_normalizer_bot W) hE hO e
+  let ρ := sectionRep hHbot hHW (le_normalizer_bot_subgroup W) hE hO e
   have key : ∀ w : ↥W,
       Additive.ofMul (chiefModBotMulEquiv W w) ∈ CFSG.RankThree.FFModules.fixSub ρ A ↔
         (w : G) ∈ C := by

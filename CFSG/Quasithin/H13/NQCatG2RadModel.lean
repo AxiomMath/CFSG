@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQCatG2RadCoord
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,33 +15,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_centralizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hh x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).1 hx
-      simpa using this
-    have := hh _ hx'
-    calc x * (g * h * g⁻¹) = g * ((g⁻¹ * x * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * x * g)) * g⁻¹ := by rw [this]
-      _ = g * h * g⁻¹ * x := by group
-  · intro hh x hx
-    have hx' : g * x * g⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.1 hg x).1 hx
-    have := hh _ hx'
-    calc x * h = g⁻¹ * ((g * x * g⁻¹) * (g * h * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * h * g⁻¹) * (g * x * g⁻¹)) * g := by rw [this]
-      _ = h * x := by group
-
-theorem mem_normalizer_centerOf {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (centerOf X : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hg, mem_normalizer_centralizer hg⟩
 
 theorem pCoreOf_perfectCore_eq [Finite G] {P Q : Subgroup G} (hQP : Q ≤ P)
     (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) (hQ2 : IsPGroup 2 Q)
@@ -201,7 +175,7 @@ theorem perfectCore_le_centralizer
   set C := P ⊓ Subgroup.centralizer (N1 (K := K) : Set (ModGL Tag.G2 K)) with hCdef
   have hCN : P ≤ Subgroup.normalizer (C : Set (ModGL Tag.G2 K)) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx, mem_normalizer_centralizer (hPN hx)⟩
+      ⟨Subgroup.le_normalizer hx, mem_normalizer_centralizer_of_mem (hPN hx)⟩
   have hC : (C.subgroupOf P).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 hCN
   have hcent : ∀ g : ModGL Tag.G2 K, (∀ d : K, Commute g (gX rC d)) →

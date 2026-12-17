@@ -131,3 +131,110 @@ theorem isQuasisimple_map {K : Subgroup P} (hK : IsQuasisimple K) (f : P →* Q)
   · exact h
 
 end CFSG.LocalCores
+
+end
+
+namespace CFSG.Quasithin.E2.E22N
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem plumb_eq_one_of_central {J : Subgroup G} (hs : IsSimpleGroup ↥J)
+    (hnc : ∃ a b : ↥J, a * b ≠ b * a) {a : G} (ha : a ∈ J) (hc : ∀ x ∈ J, a * x = x * a) :
+    a = 1 := by
+  have hZ : Subgroup.center ↥J = ⊥ := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
+  have hmem : (⟨a, ha⟩ : ↥J) ∈ Subgroup.center ↥J := by
+    rw [Subgroup.mem_center_iff]
+    intro y
+    exact Subtype.ext (hc y y.2).symm
+  rw [hZ, Subgroup.mem_bot] at hmem
+  exact congrArg Subtype.val hmem
+
+end CFSG.Quasithin.E2.E22N
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I141F
+
+public theorem nonempty_centerQuot_map {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
+    (hker : π.ker ≤ Subgroup.center K) {J : Subgroup K} (hJ : Group.IsPerfect ↥J) :
+    Nonempty (↥J ⧸ Subgroup.center ↥J ≃* ↥(J.map π) ⧸ Subgroup.center ↥(J.map π)) := by
+  let f : ↥J →* ↥(J.map π) := π.subgroupMap J
+  have hf : Function.Surjective f := π.subgroupMap_surjective J
+  have hfker : f.ker ≤ Subgroup.center ↥J := by
+    intro j hj
+    rw [Subgroup.mem_center_iff]
+    intro g
+    have hj' : (j : K) ∈ π.ker :=
+      MonoidHom.mem_ker.2 (congrArg Subtype.val (MonoidHom.mem_ker.1 hj))
+    exact Subtype.ext (Subgroup.mem_center_iff.1 (hker hj') g)
+  have hc := CFSG.LocalCores.comap_center_eq_of_perfect hJ f hf hfker
+  have hc' : Subgroup.center ↥J =
+      ((QuotientGroup.mk' (Subgroup.center ↥(J.map π))).comp f).ker := by
+    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
+    exact hc.symm
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc').trans
+    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.I141F
+
+namespace CFSG.Quasithin.H13.Ch9.KGFF
+
+public theorem _root_.CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv {P Q : Type*} [Group P] [Group Q] (hP : Group.IsPerfect P)
+    (f : P →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center P) :
+    Nonempty (P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q) := by
+  have hc : Subgroup.center P = ((QuotientGroup.mk' (Subgroup.center Q)).comp f).ker := by
+    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
+    exact (CFSG.LocalCores.comap_center_eq_of_perfect hP f hf hker).symm
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
+    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
+
+end CFSG.Quasithin.H13.Ch9.KGFF
+
+namespace CFSG.StandardType
+
+public theorem ggE0_centerQuot_equiv {G H : Type*} [Group G] [Group H]
+    (hG : commutator G = ⊤) (ψ : G →* H) (hψ : Function.Surjective ψ)
+    (hker : ψ.ker ≤ Subgroup.center G) :
+    ∃ e : G ⧸ Subgroup.center G ≃* H ⧸ Subgroup.center H,
+      ∀ g : G, e (QuotientGroup.mk g) = QuotientGroup.mk (ψ g) := by
+  let χ : G →* H ⧸ Subgroup.center H :=
+    (QuotientGroup.mk' (Subgroup.center H)).comp ψ
+  have hχ : Function.Surjective χ := (QuotientGroup.mk'_surjective _).comp hψ
+  have hkerχ : χ.ker = Subgroup.center G := by
+    have h1 : χ.ker = (Subgroup.center H).comap ψ := by
+      change ((QuotientGroup.mk' (Subgroup.center H)).comp ψ).ker = _
+      rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
+    rw [h1]
+    exact CFSG.LocalCores.comap_center_eq_of_perfect ⟨hG⟩ ψ hψ hker
+  refine ⟨QuotientGroup.liftEquiv (N := Subgroup.center G) hχ hkerχ.symm, ?_⟩
+  intro g
+  exact QuotientGroup.liftEquiv_mk (N := Subgroup.center G) hχ hkerχ.symm g
+
+end CFSG.StandardType
+
+namespace CFSG.RankThree.OddKernel
+open Subgroup
+open CFSG.LocalCores
+variable {X : Type*} {Y : Type*} [Group X] [Group Y]
+
+public theorem isComponent_map_of_ker_le_center (π : X →* Y) (hπ : Function.Surjective π)
+    (hker : π.ker ≤ center X) {J : Subgroup X} (hJ : IsComponent J) : IsComponent (J.map π) :=
+  ⟨isQuasisimple_map hJ.1 π fun h => PartOne.not_le_center_of_isQuasisimple' hJ.1 (h.trans hker),
+    hJ.2.map hπ⟩
+
+end CFSG.RankThree.OddKernel
+
+namespace CFSG.ClassicalInvolution.Balance.LocalBalance
+open CFSG
+open CFSG.LocalCores
+variable {X : Type*} [Group X] [Finite X]
+
+public theorem commute_of_isComponent_of_ne {K K' : Subgroup X} (hK : IsComponent K)
+    (hK' : IsComponent K') (hne : K ≠ K') : ∀ x ∈ K, ∀ y ∈ K', x * y = y * x := fun _ hx y hy =>
+  (Subgroup.mem_centralizer_iff.mp
+    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
+      ((distinct_components_commute hK hK').resolve_left hne) hx) y hy).symm
+
+end CFSG.ClassicalInvolution.Balance.LocalBalance
+
+namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
+
+end CFSG.ComponentClassification.GrSLit.L34Sec5S

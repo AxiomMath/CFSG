@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsShape
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ theorem isSolvable_centralizer_of_equiv {G H : Type*} [Group G] [Group H] (e : G
     (h : Group.IsSolvable (centralizer ({e g} : Set H))) :
     Group.IsSolvable (centralizer ({g} : Set G)) := by
   have hmap : (centralizer ({g} : Set G)).map e.toMonoidHom = centralizer {e g} :=
-    map_centralizer_singleton e g
+    map_centralizer_singleton_eq e g
   let φ : centralizer ({g} : Set G) ≃* centralizer ({e g} : Set H) :=
     ((centralizer ({g} : Set G)).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hmap)
@@ -29,7 +31,7 @@ theorem a7_involution_cycleType (x : alternatingGroup (Fin 7)) (hx2 : x ^ 2 = 1)
   have htypes : ∀ n, n ∈ Equiv.Perm.cycleType g → n = 2 :=
     Equiv.Perm.pow_prime_eq_one_iff.mp hgpow
   rw [← Multiset.eq_replicate_card] at htypes
-  have hsupport := g.support.card_le_univ
+  have hsupport := g.supportFinset.card_le_univ
   rw [← Equiv.Perm.sum_cycleType, htypes, Multiset.sum_replicate, smul_eq_mul] at hsupport
   norm_num at hsupport
   have hcard : Multiset.card g.cycleType ≤ 3 := by omega
@@ -107,11 +109,11 @@ theorem footeInvolutionSolvable :
     rcases Nat.even_or_odd m with ⟨k, hk⟩ | ⟨k, hk⟩
     · obtain ⟨-, ⟨φ⟩⟩ := h1 (by omega)
       have : NeZero ((p ^ f - 1) / 2) := ⟨by omega⟩
-      have := CFSG.LinearGroups.isSolvable_dihedralGroup ((p ^ f - 1) / 2)
+      have := isSolvable_dihedralGroup ((p ^ f - 1) / 2)
       exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
     · obtain ⟨-, ⟨φ⟩⟩ := h3' (by omega)
       have : NeZero ((p ^ f + 1) / 2) := ⟨by omega⟩
-      have := CFSG.LinearGroups.isSolvable_dihedralGroup ((p ^ f + 1) / 2)
+      have := isSolvable_dihedralGroup ((p ^ f + 1) / 2)
       exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
 
 end CFSG.ComponentClassification.AutL2Facts

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofXAutCount
 public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofLCentral
 import CFSG.Quasithin.EmptyFaithful.SBc8Transfer
 public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofLNormal
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -74,11 +77,11 @@ theorem exists_vstab_coords {K V P D : Subgroup G} {Z : Set G}
         b v := by
     intro k' v w hw
     simp only [hbdef, hβ k' v w hw]
-    rw [Res2.mulVec_mul_mul, Res2.mulVec_inv_mulVec]
+    rw [Res2.mulVec_mul_mul, Quasithin.Vol2.KGNat.g_ginv_mulVec]
   have hb_inj : Function.Injective b := by
     intro v w hvw
     have h := congrArg (fun x => (g : Matrix (Fin 3) (Fin 3) F) *ᵥ x) hvw
-    simp only [hbdef, Res2.mulVec_inv_mulVec] at h
+    simp only [hbdef, Quasithin.Vol2.KGNat.g_ginv_mulVec] at h
     exact β.injective (Multiplicative.toAdd.injective h)
   have hmline : b ⟨m z, hmV z hz⟩ 1 = 0 ∧ b ⟨m z, hmV z hz⟩ 2 = 0 := by
     apply coords_eq_zero_of_unitriangular_fixed
@@ -144,7 +147,7 @@ theorem urad_le_of_normal {F : Type} [Field F] [CharP F 2]
   have hcu := not_mem_urad_of_pow_three hc3 hc1
   have hR : Y ⊓ urad F = urad F := by
     refine eq_urad_of_le inf_le_right (fun k hk => ?_) ?_
-    · exact Sec20.mem_normalizer_inf_of_mem (hY hk) (Subgroup.mem_normalizer_iff.mpr fun u => by
+    · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hY hk) (Subgroup.mem_normalizer_iff.mpr fun u => by
         constructor
         · exact fun hu => conj_mem_urad (vstab_le_lstab hk) hu
         · intro hu
@@ -162,19 +165,12 @@ theorem urad_le_of_normal {F : Type} [Field F] [CharP F 2]
   rw [← hR]
   exact inf_le_left
 
-omit [Finite G] in
-theorem mem_normalizer_commutator_self {Q : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅Q, Q⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  rw [Subgroup.map_commutator, hg]
-
 theorem mem_normalizer_commutator_sup_zQ {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G)) :
     g ∈ Subgroup.normalizer
       ((⁅CFSG.Open.pCoreOf 2 X, CFSG.Open.pCoreOf 2 X⁆ ⊔ zQ X : Subgroup G) : Set G) :=
   Subgroup.inf_normalizer_le_normalizer_sup _ _
-    ⟨mem_normalizer_commutator_self hg, normalizer_le_normalizer_zQ hg⟩
+    ⟨elemMod_normalizer_comm hg, normalizer_le_normalizer_zQ hg⟩
 
 theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     (hT : Ctx20 G A M L N c T) (hN : N = Subgroup.normalizer (L : Set G))
@@ -196,7 +192,7 @@ theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have : CharP F 2 := charP_of_card_eq_prime_pow hF
   have hq3 : Nat.card F % 3 = 2 := by
     rw [Nat.card_eq_fintype_card, hF]
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   have hKM : K ≤ M := kTwenty_le_of_hyp201 hT.toHyp201
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := le_normalizer_normalClosureIn M c
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := by
@@ -206,7 +202,7 @@ theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hV2 : IsPGroup 2 V := hVO ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (kTwenty M c)
   have hVT : V ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hVK.trans hKM) hMV hV2).trans
-      (pCoreOf_le_of_isSylowOf hT.sylow)
+      (CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow)
   have hVN : V ≤ N := hVT.trans hTN
   have hcA : c ∈ A := mem_of_hyp201 hT.toHyp201
   have hc3 : c ^ 3 = 1 := hT.mem_partTwoE.1.2 c hcA
@@ -238,8 +234,8 @@ theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   let Lg : (Fin 3 → F) ≃+ (Fin 3 → F) :=
     { toFun := fun x => ((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x
       invFun := fun x => (g : Matrix (Fin 3) (Fin 3) F) *ᵥ x
-      left_inv := fun x => Res2.mulVec_inv_mulVec g x
-      right_inv := fun x => Res2.inv_mulVec_mulVec g x
+      left_inv := fun x => Quasithin.Vol2.KGNat.g_ginv_mulVec g x
+      right_inv := fun x => Quasithin.Vol2.KGNat.ginv_g_mulVec g x
       map_add' := fun x y => mulVec_add _ x y }
   let d : NatData G K V F :=
     { α := α'
@@ -263,7 +259,7 @@ theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
           ((α' k : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
             (((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
               Multiplicative.toAdd (β v))
-        rw [hβ k v w hw, hα'_apply, Res2.mulVec_mul_mul, Res2.mulVec_inv_mulVec] }
+        rw [hβ k v w hw, hα'_apply, Res2.mulVec_mul_mul, Quasithin.Vol2.KGNat.g_ginv_mulVec] }
   have hdα : ∀ k, d.α k = g⁻¹ * α k * g := hα'_apply
   have hK0 : ∀ k : ↥K, d.α k ∈ vstab F → (k : G) ∈ N := by
     intro k hk
@@ -294,7 +290,7 @@ theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     rw [hk1] at hk
     have h2 := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 3) F =>
       (B : Matrix (Fin 3) (Fin 3) F) 0 1) hk
-    simp [Matrix.SpecialLinearGroup.transvection_coe] at h2
+    simp at h2
   have hc3' : d.α ⟨c, hcK⟩ ^ 3 = 1 := by
     rw [← map_pow]
     have : (⟨c, hcK⟩ : ↥K) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
@@ -314,7 +310,7 @@ theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
         h ∈ Subgroup.normalizer (R : Set (SpecialLinearGroup (Fin 3) F)) := by
       intro h
       obtain ⟨k, rfl⟩ := d.surj h
-      apply Sec20.mem_normalizer_of_map_conj_le
+      apply Sec21.Item2113Proof.mem_normalizer_of_map_le
       rintro _ ⟨_, ⟨r, hr, rfl⟩, rfl⟩
       refine ⟨k * r * k⁻¹, ?_, by simp⟩
       have hr' : (r : G) ∈ Q := Subgroup.mem_subgroupOf.mp hr
@@ -381,7 +377,7 @@ theorem step209XAut_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     intro h hh
     obtain ⟨k, hk, rfl⟩ := hvI hh
     have hkKN : (k : G) ∈ K ⊓ N := Subgroup.mem_subgroupOf.mp hk
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     refine ⟨k * x * k⁻¹, ?_, by simp⟩
     have hx' : (x : G) ∈ X := Subgroup.mem_subgroupOf.mp hx

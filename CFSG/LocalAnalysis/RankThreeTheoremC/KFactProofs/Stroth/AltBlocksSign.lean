@@ -61,9 +61,9 @@ theorem exists_sign_scale_eq_neg_one [NeZero p] (hp : p.Prime) (hp2 : p ≠ 2) (
       obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hg (Units.mk0 y hy0))
       refine ⟨n, ?_⟩
       rw [hpow, hn, Units.val_mk0, mul_one]
-  have hsupp : (Units.mulLeft g).support = Finset.univ.erase 0 := by
+  have hsupp : (Units.mulLeft g).supportFinset = Finset.univ.erase 0 := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_erase, Finset.mem_univ, and_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_erase, Finset.mem_univ, and_true]
     constructor
     · rintro h rfl
       apply h
@@ -75,7 +75,7 @@ theorem exists_sign_scale_eq_neg_one [NeZero p] (hp : p.Prime) (hp2 : p ≠ 2) (
         rw [one_mul]
         exact h
       exact mul_right_cancel₀ hx h'
-  have hcard : (Units.mulLeft g).support.card = p - 1 := by
+  have hcard : (Units.mulLeft g).supportFinset.card = p - 1 := by
     rw [hsupp, Finset.card_erase_of_mem (Finset.mem_univ (0 : ZMod p)), Finset.card_univ,
       ZMod.card]
   refine ⟨g, ?_⟩

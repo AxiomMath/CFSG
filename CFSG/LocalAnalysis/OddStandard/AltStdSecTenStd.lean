@@ -47,11 +47,9 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.ClassicalInvolution.Asc77.HypOmegaBasic
 public import CFSG.ClassicalInvolution.Asc77.Lemma310
 public import CFSG.ClassicalInvolution.Asc77.ThmEStatement
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Ly
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.GH74.Generic.Front.Final
 public import CFSG.GH74.Generic.FrontEnd
 public import CFSG.GH74.Generic.S1.LinFull
@@ -64,7 +62,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OrdU2
@@ -77,7 +74,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitSporadic
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -97,22 +93,33 @@ public import CFSG.LocalAnalysis.OddStandard.RankTwoHeFlat
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveEnd
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate8171
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import Certificates.Certificate9310
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_4
 
 public section
 
@@ -129,51 +136,6 @@ open scoped commutatorElement
 section CentralExt
 
 variable {C X : Type*} [Group C] [Group X]
-
-theorem commutatorElement_mul_center_left {c : C} (hc : c ∈ center C) (g h : C) :
-    ⁅g * c, h⁆ = ⁅g, h⁆ := by
-  have hch : h * c = c * h := mem_center_iff.1 hc h
-  simp only [commutatorElement_def]
-  calc g * c * h * (g * c)⁻¹ * h⁻¹ = g * (c * h) * c⁻¹ * g⁻¹ * h⁻¹ := by group
-    _ = g * (h * c) * c⁻¹ * g⁻¹ * h⁻¹ := by rw [hch]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem commutatorElement_mul_center_right {d : C} (hd : d ∈ center C) (g h : C) :
-    ⁅g, h * d⁆ = ⁅g, h⁆ := by
-  have hdg : g⁻¹ * d = d * g⁻¹ := mem_center_iff.1 hd g⁻¹
-  simp only [commutatorElement_def]
-  calc g * (h * d) * g⁻¹ * (h * d)⁻¹ = g * h * (d * g⁻¹) * d⁻¹ * h⁻¹ := by group
-    _ = g * h * (g⁻¹ * d) * d⁻¹ * h⁻¹ := by rw [hdg]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem commutatorElement_eq_of_ker_le_center (q : C →* X) (hk : q.ker ≤ center C)
-    {a a' b b' : C} (ha : q a = q a') (hb : q b = q b') : ⁅a, b⁆ = ⁅a', b'⁆ := by
-  have hc : a'⁻¹ * a ∈ q.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, ha, inv_mul_cancel]
-  have hd : b'⁻¹ * b ∈ q.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hb, inv_mul_cancel]
-  calc ⁅a, b⁆ = ⁅a' * (a'⁻¹ * a), b' * (b'⁻¹ * b)⁆ := by
-        rw [mul_inv_cancel_left, mul_inv_cancel_left]
-    _ = ⁅a', b'⁆ := by
-      rw [commutatorElement_mul_center_left (hk hc), commutatorElement_mul_center_right (hk hd)]
-
-theorem map_commutator_comap (q : C →* X) (hq : Function.Surjective q) {W : Subgroup X}
-    (hW : ⁅W, W⁆ = W) : (⁅W.comap q, W.comap q⁆).map q = W := by
-  rw [map_commutator, map_comap_eq_self_of_surjective hq, hW]
-
-theorem commutator_commutator_comap (q : C →* X) (hq : Function.Surjective q)
-    (hk : q.ker ≤ center C) {W : Subgroup X} (hW : ⁅W, W⁆ = W) :
-    ⁅⁅W.comap q, W.comap q⁆, ⁅W.comap q, W.comap q⁆⁆ = ⁅W.comap q, W.comap q⁆ := by
-  refine le_antisymm (Subgroup.commutator_le_self _) ?_
-  have hmap := map_commutator_comap q hq hW
-  rw [commutator_le]
-  intro a ha b hb
-  have ha' : q a ∈ (⁅W.comap q, W.comap q⁆).map q := by rw [hmap]; exact ha
-  have hb' : q b ∈ (⁅W.comap q, W.comap q⁆).map q := by rw [hmap]; exact hb
-  obtain ⟨a₀, ha₀, hqa⟩ := Subgroup.mem_map.1 ha'
-  obtain ⟨b₀, hb₀, hqb⟩ := Subgroup.mem_map.1 hb'
-  rw [commutatorElement_eq_of_ker_le_center q hk hqa.symm hqb.symm]
-  exact commutator_mem_commutator ha₀ hb₀
 
 theorem commutator_top_eq_top_and_center_eq_bot {W : Type*} [Group W] [Finite W]
     [IsSimpleGroup W] (hp : ¬ (Nat.card W).Prime) :
@@ -231,7 +193,7 @@ theorem exists_stdHyp_of_twoSec_cent (h : Setting G L n) {x : G} (hx : orderOf x
       W.range_subtype]
   set K₀ : Subgroup C := ⁅W.comap q, W.comap q⁆ with hK₀
   have hK₀map : K₀.map q = W := map_commutator_comap q hqs hWW
-  have hK₀perf : ⁅K₀, K₀⁆ = K₀ := commutator_commutator_comap q hqs hker hWW
+  have hK₀perf : ⁅K₀, K₀⁆ = K₀ := Quasithin.HSRuLoc.Lift.commutator_commutator_comap q hqs hker hWW
   have : (W.comap q).Normal := hWN.comap q
   have hK₀N : K₀.Normal := Subgroup.commutator_normal _ _
   set K : Subgroup G := K₀.map C.subtype with hK

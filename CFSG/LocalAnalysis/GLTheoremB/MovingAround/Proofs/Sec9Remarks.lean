@@ -74,34 +74,24 @@ theorem sec9_exists_isPPlane_le {G : Type} [Group G] [Finite G] {p : ℕ} {Q : S
     Nat.card E = p ^ k} with hS
   have hbdd : BddAbove S := by
     by_contra hb
-    rw [csSup_of_not_bddAbove hb, csSup_empty] at hQ
+    rw [csSup_of_not_bddAbove hb, sSup_empty] at hQ
     simp at hQ
   have hne : S.Nonempty := by
     by_contra hne
     rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [hne, csSup_empty] at hQ
+    rw [hne, sSup_empty] at hQ
     simp at hQ
   obtain ⟨E, hEQ, hEa, hEc⟩ := Nat.sSup_mem hne hbdd
   have hdvd : p ^ 2 ∣ Nat.card E := by
     rw [hEc]
     exact pow_dvd_pow p hQ
   obtain ⟨K, hK⟩ := sec9_exists_subgroup_card_eq_of_dvd_comm (Nat.card E) E
-    (fun x y => Subtype.ext (elemAbelian_comm hEa x.2 y.2)) (p ^ 2) rfl hdvd
+    (fun x y => Subtype.ext (StandardType.a8nr_comm_of_mem hEa x.2 y.2)) (p ^ 2) rfl hdvd
   refine ⟨K.map E.subtype, (Subgroup.map_subtype_le K).trans hEQ, ?_⟩
   unfold IsPPlane
   refine ⟨?_, ?_⟩
-  · exact isElemAbelian_mono hEa (Subgroup.map_subtype_le K)
+  · exact RankFourTheoremC.crossRank_isElemAbelian_of_le hEa (Subgroup.map_subtype_le K)
   · rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
-
-theorem sec9_gLBConj_commutator {G : Type*} [Group G] (g : G) (X Y : Subgroup G) :
-    GLBConj g ⁅X, Y⁆ = ⁅GLBConj g X, GLBConj g Y⁆ := by
-  unfold GLBConj
-  rw [Subgroup.map_commutator]
-
-theorem sec9_gLBConj_inf {G : Type*} [Group G] (g : G) (X Y : Subgroup G) :
-    GLBConj g (X ⊓ Y) = GLBConj g X ⊓ GLBConj g Y := by
-  ext z
-  simp only [mem_gLBConj, Subgroup.mem_inf]
 
 theorem sec9_gLBConj_le_of_mem {G : Type*} [Group G] {N X : Subgroup G} {y : G} (hy : y ∈ N)
     (hX : X ≤ N) : GLBConj y X ≤ N := by
@@ -121,10 +111,6 @@ theorem sec9_isElemAbelian_gLBConj {G : Type*} [Group G] {p : ℕ} (g : G) {E : 
     (hE : CFSG.Open.IsElemAbelian p E) : CFSG.Open.IsElemAbelian p (GLBConj g E) :=
   CFSG.SectionRank.isElemAbelian_map hE (MulAut.conj g⁻¹).toMonoidHom
 
-theorem sec9_card_gLBConj {G : Type*} [Group G] (g : G) (E : Subgroup G) :
-    Nat.card (GLBConj g E) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem sec9_pRank_gLBConj {G : Type} [Group G] [Finite G] (p : ℕ) (g : G) (H : Subgroup G) :
     CFSG.Open.pRank p (GLBConj g H) = CFSG.Open.pRank p H := by
   have key : ∀ (g : G) (H : Subgroup G),
@@ -136,7 +122,7 @@ theorem sec9_pRank_gLBConj {G : Type} [Group G] [Finite G] (p : ℕ) (g : G) (H 
     refine ⟨GLBConj g⁻¹ E, ?_, sec9_isElemAbelian_gLBConj g⁻¹ hEa, ?_⟩
     · have := gLBConj_mono g⁻¹ hE
       rwa [gLBConj_inv_gLBConj] at this
-    · rw [sec9_card_gLBConj]
+    · rw [Input223.gLBConj_card]
       exact hEc
   unfold CFSG.Open.pRank
   refine congrArg sSup (Set.Subset.antisymm (key g H) ?_)
@@ -182,7 +168,7 @@ theorem sec9_isTwoPrimeComp_gLBConj {G : Type*} [Group G] (g : G) {X J : Subgrou
   unfold IsTwoPrimeComp at h ⊢
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨gLBConj_mono g h1, isSubnormal_gLBConj h2 g, ?_, ?_⟩
-  · rw [← sec9_gLBConj_commutator, h3]
+  · rw [← HardMathSupport.Solomon.LocalBalance.Lemma25Ns.conj_gLBConj_commutator, h3]
   · have hc := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (sec9QuotPCore g X) h4
     have htop : (⊤ : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X)).map
         (sec9QuotPCore g X : (↥X ⧸ CFSG.pCore 2 ↥X) →*
@@ -190,29 +176,6 @@ theorem sec9_isTwoPrimeComp_gLBConj {G : Type*} [Group G] (g : G) {X J : Subgrou
       Subgroup.map_top_of_surjective _ (sec9QuotPCore g X).surjective
     rw [htop, sec9_map_quot_pCore] at hc
     exact hc
-
-theorem sec9_isLThreeFour_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsLThreeFour X) : IsLThreeFour Y := by
-  obtain ⟨K, hK, hf, hcard, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hf, hcard, ⟨e.symm.trans f⟩⟩
-
-theorem sec9_isSLThreeFour_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSLThreeFour X) : IsSLThreeFour Y := by
-  obtain ⟨K, hK, hf, hcard, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hf, hcard, ⟨e.symm.trans f⟩⟩
-
-theorem sec9_isHatSeven_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsHatSeven X) : IsHatSeven Y := by
-  obtain ⟨hc, hcard, ⟨f⟩⟩ := h
-  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ?_, ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩⟩
-  · have h1 := congrArg (Subgroup.map e.toMonoidHom) hc
-    rw [commutator, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h1
-    rw [commutator]
-    exact h1
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hcard]
 
 theorem sec9_alphaOf_gLBConj_le {G : Type*} [Group G] (p : ℕ) (g : G) (M : Subgroup G) :
     alphaOf p (GLBConj g M) ≤ GLBConj g (alphaOf p M) := by
@@ -236,11 +199,11 @@ theorem sec9_alphaOf_gLBConj_le {G : Type*} [Group G] (p : ℕ) (g : G) (M : Sub
         rwa [gLBConj_inv_gLBConj] at this
       · have := isSubnormal_gLBConj hJs g⁻¹
         rwa [gLBConj_inv_gLBConj] at this
-      · rw [← sec9_gLBConj_commutator, hJc]
+      · rw [← HardMathSupport.Solomon.LocalBalance.Lemma25Ns.conj_gLBConj_commutator, hJc]
       · have Φ : (↥J ⧸ CFSG.pCore 2 ↥J) ≃* (↥(GLBConj g⁻¹ J) ⧸ CFSG.pCore 2 ↥(GLBConj g⁻¹ J)) :=
           QuotientGroup.congr _ _ (conjEquiv g⁻¹ J)
             (CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (conjEquiv g⁻¹ J))
-        exact sec9_isHatSeven_of_mulEquiv Φ hJh
+        exact IsHatSeven.of_mulEquiv Φ hJh
     have := gLBConj_mono g hJ'le
     rwa [gLBConj_gLBConj_inv] at this
 
@@ -324,7 +287,7 @@ theorem isUniquenessTwoLocal_conj_holds : IsUniquenessTwoLocal_conjStatement := 
     obtain ⟨a₀, ha₀, ha₀1, rfl⟩ := hdecomp a ha ha1
     have e2 : alphaOf p N ⊓ Subgroup.centralizer ({y⁻¹ * a₀ * y} : Set G) =
         GLBConj y (alphaOf p N ⊓ Subgroup.centralizer ({a₀} : Set G)) := by
-      rw [centralizer_singleton_gLBConj, sec9_gLBConj_inf, hα]
+      rw [centralizer_singleton_gLBConj, gLBConj_inf, hα]
     rw [e2, centralizer_singleton_gLBConj, pCoreOf_gLBConj, pCoreOf_gLBConj]
     exact gLBConj_mono y (h.clause_b a₀ ha₀ ha₀1)
   · intro D hDA hDP
@@ -380,7 +343,7 @@ theorem isUniquenessTwoLocal_conj_holds : IsUniquenessTwoLocal_conjStatement := 
     have hLt' : IsLThreeFour (↥(GLBConj y⁻¹ L) ⧸ GLAPPrimeCore 3 ↥(GLBConj y⁻¹ L)) ∨
         IsSLThreeFour (↥(GLBConj y⁻¹ L) ⧸ GLAPPrimeCore 3 ↥(GLBConj y⁻¹ L)) := by
       rcases hLt with h1 | h1
-      · exact Or.inl (sec9_isLThreeFour_of_mulEquiv (conjQuotEquiv 3 y⁻¹ L) h1)
+      · exact Or.inl (HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv (conjQuotEquiv 3 y⁻¹ L) h1)
       · exact Or.inr (sec9_isSLThreeFour_of_mulEquiv (conjQuotEquiv 3 y⁻¹ L) h1)
     have hLN := h.clause_e hp3 a₀ ha₀ ha₀1 (GLBConj y⁻¹ L) hL' hLt'
     have e : GLBConj y (GLBConj y⁻¹ L) = L := gLBConj_gLBConj_inv y L
@@ -390,7 +353,7 @@ theorem isUniquenessTwoLocal_conj_holds : IsUniquenessTwoLocal_conjStatement := 
     obtain ⟨a₀, ha₀, ha₀1, rfl⟩ := hdecomp a ha ha1
     have e2 : alphaOf p N ⊓ Subgroup.centralizer ({y⁻¹ * a₀ * y} : Set G) =
         GLBConj y (alphaOf p N ⊓ Subgroup.centralizer ({a₀} : Set G)) := by
-      rw [centralizer_singleton_gLBConj, sec9_gLBConj_inf, hα]
+      rw [centralizer_singleton_gLBConj, gLBConj_inf, hα]
     rw [e2] at hJ
     rw [centralizer_singleton_gLBConj]
     have hJ' := sec9_isTwoPrimeComp_gLBConj y⁻¹ hJ

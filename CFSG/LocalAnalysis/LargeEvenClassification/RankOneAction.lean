@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -95,11 +96,6 @@ theorem nontrivial_odd_action_two_rank_two {Acting Ambient : Type groupUniverse}
   · omega
   · omega
   · exact hnotSeven hseven
-
-theorem binary_GL_two_card_dvd {dimension : ℕ} (hdimension : dimension ≤ 2) :
-    Nat.card (GL (Fin dimension) (ZMod 2)) ∣ 6 := by
-  rw [Matrix.card_GL_field]
-  interval_cases dimension <;> norm_num [Fin.prod_univ_succ]
 
 theorem two_group_two_generator_aut_prime_support {Ambient : Type groupUniverse} [Group Ambient]
     [Finite Ambient] (hpgroup : IsPGroup 2 Ambient) (hrank : pGeneratorRank 2 Ambient ≤ 2)

@@ -398,12 +398,12 @@ theorem eich_local {hc0 : Ctx M Q Z B} {n : ℕ} (hB : Stroth34CaseBHyp M Q Z B 
   obtain ⟨f₂, hf₂⟩ : ∃ f₂ : M₀.E, M₀.B f₂ x = 1 :=
     ⟨(M₀.B f₁ x)⁻¹ • f₁, by rw [map_smul, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hf₁]⟩
   refine ⟨(M₀.B f₂).comp ((T : M₀.E →ₗ[K] M₀.E) - LinearMap.id), ?_, ?_⟩
-  · simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_coe,
+  · simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_coe,
       id_eq]
     rw [show T x = x from hTx, sub_self, map_zero]
   · intro my hmy y hy0 hy hxy hfy
     obtain ⟨c, hc⟩ := hr y (by rw [Tim79.QuadModel.B_comm, hxy, neg_zero])
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_coe,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_coe,
       id_eq] at hfy
     have hc0 : c = 0 := by
       have h1 : M₀.B f₂ (T y - y) = c := by

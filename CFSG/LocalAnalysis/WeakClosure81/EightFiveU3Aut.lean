@@ -23,7 +23,7 @@ theorem card_elemAbelian_two_aut_PSU3
     exact hadm.2.2.2 rfl
   have hcl : StatedClassicalModel Y .PSU 3 2 n :=
     LieModel.statedClassicalModel hY (by decide)
-  obtain ⟨e⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hn hcl
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn hcl
   have hB : CFSG.GH74.Uniqueness.Bender.BenderType Y n 3
       ((2 ^ n + 1) / Nat.gcd 3 (2 ^ n + 1)) :=
     CFSG.GH74.Uniqueness.Bender.BenderType.unitary n hn

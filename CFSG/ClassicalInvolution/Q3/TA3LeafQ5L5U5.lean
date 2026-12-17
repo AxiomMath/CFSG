@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Out
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL5U5Uni
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -18,22 +20,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped MatrixGroups
 
 namespace Q5L5U5
-
-theorem odd_of_pow_mod_four_eq_three {p f : ℕ} (h : p ^ f % 4 = 3) : Odd f := by
-  rcases Nat.even_or_odd f with ⟨k, rfl⟩ | hf
-  · exfalso
-    rw [pow_add, Nat.mul_mod] at h
-    have hr : p ^ k % 4 < 4 := Nat.mod_lt _ (by norm_num)
-    interval_cases hr' : p ^ k % 4 <;> omega
-  · exact hf
-
-theorem statedClassicalModel_of_lieModel_psl {F : Type} [Group F] {n p f : ℕ}
-    (h : LieModel F .PSL n p f) : Assembly.LowTwoRank.StatedClassicalModel F .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem statedClassicalModel_of_lieModel_psu {F : Type} [Group F] {n p f : ℕ}
-    (h : LieModel F .PSU n p f) : Assembly.LowTwoRank.StatedClassicalModel F .PSU n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
 
 theorem five_le {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h3 : p ^ f ≠ 3) :
     Odd (p ^ f) ∧ 5 ≤ p ^ f := by
@@ -49,7 +35,7 @@ theorem outTwoCyclic_PSL5 {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Pr
     (h4 : p ^ f % 4 = 3) (hm : LieModel X .PSL 5 p f) : Nobq.OutTwoCyclic X := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hm
   have : Finite (LinearFlag.projectiveSL 5 K) := Finite.of_equiv X e.toEquiv
-  have hfo : Odd f := Q5L5U5.odd_of_pow_mod_four_eq_three h4
+  have hfo : Odd f := odd_of_pow_mod_four_eq_three h4
   have hg : Odd (Nat.gcd 5 (p ^ f - 1)) :=
     (by decide : Odd 5).of_dvd_nat (Nat.gcd_dvd_left 5 _)
   refine Nobq.OutTwoCyclic.of_mulEquiv e (outTwoCyclic_of_card_dvd (hfo.mul hg) ?_)
@@ -98,7 +84,7 @@ theorem noQ8Datum_l5Ne3 : ∀ (F : Type) [Group F], SmallL5Ne3 F → NoQ8Datum F
   have : Finite F := Finite.of_equiv N eN.toEquiv
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC
     (Nobq.OutTwoCyclic.of_mulEquiv eN (outTwoCyclic_PSL5 hp hf h4 hm))
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   obtain ⟨hodd, h5⟩ := Q5L5U5.five_le hp hp2 hf h3
   have hoddK : Odd (Nat.card K) := by rw [hK]; exact hodd
   have ht : orderOf (⟨t, htN⟩ : N) = 2 := by rw [Subgroup.orderOf_mk]; exact hD.order
@@ -113,7 +99,7 @@ theorem noQ8Datum_u5 : ∀ (F : Type) [Group F], SmallU5 F → NoQ8Datum F := by
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h4, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC hgen R S t hD _
-  have hsm := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  have hsm := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have hg : Odd (Nat.gcd 5 (p ^ f + 1)) :=
     (by decide : Odd 5).of_dvd_nat (Nat.gcd_dvd_left 5 _)
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC

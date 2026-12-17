@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even18A
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even18C
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenModSec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,25 +27,19 @@ theorem Zv_le_Wcomm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have hZn := stab_le_normalizer_Zv hA α
   have hV : ⁅Zv α, stab α⁆ ≤ Zv α := D.commutator_le le_rfl
   have hVn : stab α ≤ Subgroup.normalizer ((⁅Zv α, stab α⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hZn Subgroup.le_normalizer
+    le_normalizer_commutator_of hZn Subgroup.le_normalizer
   rcases D.eq_bot_or_eq_of_invariant_oTwoRes hV (fun l hl v hv =>
       (Subgroup.mem_normalizer_iff.mp (hVn (oTwoRes_le _ hl)) v).mp hv) with h | h
   · exfalso
     have hβv := Sit43.vtype_true_of_adj hs.vα hβ'
-    have h8 := hs.card_comm_Qv hA h26 hβv (nbrs_symm hβ')
+    have h8 := hs.card_comm_Qv hA h26 hβv (S42B1.nbrs_symm hβ')
     have hle : ⁅Zv α, Qv β⁆ ≤ ⁅Zv α, stab α⁆ :=
-      Subgroup.commutator_mono le_rfl (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ'))
+      Subgroup.commutator_mono le_rfl (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ'))
     rw [h, le_bot_iff] at hle
     rw [hle, Subgroup.card_bot] at h8
     omega
   · calc Zv α = ⁅Zv α, stab α⁆ := h.symm
       _ ≤ Wcomm α := Subgroup.commutator_mono (hs.Zv_le_Wn hA h26) le_rfl
-
-theorem isSec_Wn (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
-    (hb : 4 ≤ bMin H M) : IsSec (stab α) (Zv α) (Wn α) := by
-  have hW := hs.w17Hyp hA h26 hb
-  exact ⟨hs.Zv_le_Wn hA h26, stab_le_normalizer_Wn α, stab_le_normalizer_Zv hA α,
-    fun _ hx _ hy => hW.comm_le (Subgroup.commutator_mem_commutator hx hy), hW.sq_mem⟩
 
 theorem split18 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hb : 4 ≤ bMin H M) (hWQ : ⁅Wn α, Qv α⁆ ≤ Zv α) {x : G} (hx : x ∈ stab α)

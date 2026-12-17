@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.UnitaryPlane
 public import CFSG.LieType.SeitzGeneration.UnitaryToralNine
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem toP_surjective (h : UnitaryFieldData ℓ f K) : Function.Surjective (toP
 theorem mul_scalarGL_mul_comm {n : ℕ} (c : Kˣ) (a b : GL (Fin n) K) :
     a * (Matrix.GeneralLinearGroup.scalar (Fin n) c * b) =
       Matrix.GeneralLinearGroup.scalar (Fin n) c * (a * b) := by
-  rw [← mul_assoc, ← (commute_scalarGL c a).eq, mul_assoc]
+  rw [← mul_assoc, ← (scalar_commute_n c a).eq, mul_assoc]
 
 theorem conj_scalar_aux {a b : GL (Fin 3) K} {u : Kˣ}
     (h : b * a = Matrix.GeneralLinearGroup.scalar (Fin 3) u * (a * b)) :

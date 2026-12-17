@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec14.Item143Proof
 import CFSG.RankThree.PartTwo.Sec15.Item1513StepsProofList
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsPtProofTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -102,10 +106,10 @@ theorem nonempty_quot_pCore_two_equiv_of_surjective {A B : Type*} [Group A] [Gro
       simp [g, QuotientGroup.eq_one_iff]
     rw [hk]
     refine le_antisymm ?_ ?_
-    · exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (CFSG.pCore_normal.comap f)
+    · exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (CFSG.pCore_normal.comap f)
         (CFSG.pCore_isPGroup.comap_of_ker_isPGroup f hker)
     · intro a ha
-      exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (CFSG.pCore_normal.map f hf)
+      exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (CFSG.pCore_normal.map f hf)
         (CFSG.pCore_isPGroup.map f) (Subgroup.mem_map_of_mem f ha)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hK.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective g hgs)⟩
@@ -180,10 +184,10 @@ theorem mem_zpowers_and_card_dvd_of_eq_inf_sup
   have hLθ : L ≤ Subgroup.normalizer (((aschbacherSolvableCore 3 ↥L).map L.subtype : Subgroup G) :
       Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hAθ : A ≤ Subgroup.normalizer (((aschbacherSolvableCore 3 ↥L).map L.subtype : Subgroup G) :
       Set G) :=
-    hLA.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hLA.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hO2θ : CFSG.Open.pCoreOf 2 L ≤ (aschbacherSolvableCore 3 ↥L).map L.subtype :=
     Subgroup.map_mono (hθr 2 Nat.prime_two (by norm_num))
   have hLle : L ≤ (L ⊓ X) ⊔ (aschbacherSolvableCore 3 ↥L).map L.subtype :=
@@ -300,15 +304,15 @@ theorem case154_of_isLThreeEpsAt_two (hKa : KL3a) (hKc : KL3c) {A L Y X R : Subg
   have hsQ : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
     Main148.isSimpleGroup_of_isLThreeEpsAt148 hf hεY
   have hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ :=
-    center_eq_bot_of_isQuasisimple_of_isSimple hq hsQ
-  have hinj := conj_injective_of_center_eq_bot hZ
+    GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hsQ
+  have hinj := conj_injective_of_center_bot hZ
   have hXbp : Group.IsPerfect ↥(imgX X Y) := isPerfect_imgX hXY hXp
   obtain ⟨φX⟩ := nonempty_quot_pCore_imgX_equiv hXY
   have hεXb : IsLThreeEpsAt (↥(imgX X Y) ⧸ CFSG.pCore 2 ↥(imgX X Y)) 2 k :=
-    IsLThreeEpsAt.of_mulEquiv φX hεX
+    Main148.isLThreeEpsAt_congr148 φX hεX
   obtain ⟨hO2b, hnormb⟩ := hKa _ f hf hεY (imgX X Y) hXbp k hk hεXb
   have hεXb' : IsLThreeEpsAt ↥(imgX X Y) 2 k :=
-    IsLThreeEpsAt.of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hO2b).trans
+    Main148.isLThreeEpsAt_congr148 ((QuotientGroup.quotientMulEquivOfEq hO2b).trans
       QuotientGroup.quotientBot) hεXb
   rcases trichotomy154 hRm.1 hXY hXR with h1 | h2 | ⟨hne1, hinf, hcomm⟩
   · exact Or.inl h1
@@ -365,7 +369,7 @@ theorem case154_of_isLThreeEpsAt_two (hKa : KL3a) (hKc : KL3c) {A L Y X R : Subg
       have hc := hcomm τ hτ (x : G) hxX
       rw [Sec17.Proof17Res6.actQ_of_mem] at hc
       apply hinj
-      rw [← mul_conj_mul_inv_eq τ, hc, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv τ, hc, mul_inv_cancel_right]
     obtain ⟨⟨φS⟩, hdiv⟩ := hKc _ f k hf hk hεY (imgX X Y) hεXb' τ hτout hτ2 hfix
     obtain ⟨m, hm⟩ := hdiv
     have hm1 : 1 ≤ m := by
@@ -391,9 +395,9 @@ theorem item154L3Point_two (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
   have heqY : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
     Proof1515.pPrimeCore_three_eq_pCore_two_of hq hne fun W _ hWc hcop ⟨φ⟩ =>
       Proof1511Steps.eq_bot_of_isLThreeEpsAt _ W hperf hWc hcop hf
-        (IsLThreeEpsAt.of_mulEquiv φ.symm hεY3)
+        (Main148.isLThreeEpsAt_congr148 φ.symm hεY3)
   have hεY : IsLThreeEpsAt (↥Y ⧸ CFSG.pCore 2 ↥Y) 2 f :=
-    IsLThreeEpsAt.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heqY) hεY3
+    Main148.isLThreeEpsAt_congr148 (QuotientGroup.quotientMulEquivOfEq heqY) hεY3
   have hdvd := card_quot_dvd hXY
   have hle := two_mul_card_quot_le hXY hYX
   have hq3 := card_quot_pPrimeCore_dvd (Z := ↥X)
@@ -447,12 +451,12 @@ theorem item154L3Point_two (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
     ·
       exfalso
       have := hlt e he
-        (Sec14.isLThreeEpsAt_of_isoLThreePi148 (Proof1515.isoLThreePi_congr ψ.symm hπ))
+        (Sec14.isLThreeEpsAt_of_isoLThreePi148 (isoLThreePi_of_mulEquiv' ψ.symm hπ))
       omega
     ·
       exfalso
       rcases hL3 with ⟨⟨φM⟩⟩ | ⟨_, ⟨φL⟩⟩ | ⟨_, ⟨φU⟩⟩
-      · exact KFacts.KS14.not_isoLThreePi_M22 2 e (Proof1515.isoLThreePi_congr φM hπ)
+      · exact KFacts.KS14.not_isoLThreePi_M22 2 e (isoLThreePi_of_mulEquiv' φM hπ)
       · have := (Sec14.Ronan148A.isoLThreePi_unique he (by norm_num) hπ
           (Or.inl ⟨by norm_num, ⟨φL⟩⟩)).1
         omega
@@ -466,9 +470,9 @@ theorem item154L3Point_two (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
       have heqX : CFSG.pPrimeCore 3 ↥X = CFSG.pCore 2 ↥X :=
         Proof1515.pPrimeCore_three_eq_pCore_two_of hqX hneX fun W _ hWc hcop ⟨φ⟩ =>
           Proof1511Steps.eq_bot_of_isLThreeEpsAt _ W hqX.1 hWc hcop hn
-            (IsLThreeEpsAt.of_mulEquiv φ.symm hεX)
+            (Main148.isLThreeEpsAt_congr148 φ.symm hεX)
       have hεX2 : IsLThreeEpsAt (↥X ⧸ CFSG.pCore 2 ↥X) 2 n :=
-        IsLThreeEpsAt.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heqX) hεX
+        Main148.isLThreeEpsAt_congr148 (QuotientGroup.quotientMulEquivOfEq heqX) hεX
       have hLcl : L ≠ (L ⊓ X) ⊔ CFSG.Open.pCoreOf 2 L := by
         intro heq
         obtain ⟨hcc, hcard⟩ := mem_zpowers_and_card_dvd_of_eq_inf_sup hR hX.1.2 hc'A htrivX heq
@@ -495,7 +499,7 @@ theorem item154L3Point_two (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
     obtain ⟨φ10⟩ := Proof1515.nonempty_quot_pCore_two_equiv_of_multFree hX ⟨ψ⟩
       Proof1515.multFree_alternatingGroup_ten
     have hZX : Subgroup.center (↥X ⧸ CFSG.pCore 2 ↥X) = ⊥ :=
-      CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating (by norm_num) φ10
+      center_eq_bot_of_mulEquiv_alt (by norm_num) φ10
     have heqX := pPrimeCore_eq_pCore_of_center_eq_bot hX hZX
     have hOX := Proof1515.pPrimeCoreOf_eq_pCoreOf_two heqX
     obtain ⟨E, hE, hE27⟩ := exists_E27_of_A10 φ10

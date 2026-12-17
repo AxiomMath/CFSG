@@ -16,7 +16,7 @@ theorem mem_TL_of_mem_sup (h1102 : Stmt11_0_2) (hyp : Hyp11 G T L I n) {t : G} (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLV := L_le_normalizer_fsuV hyp
   have hCn : L ≤ Subgroup.normalizer (Subgroup.centralizer (fsuV T I : Set G) : Set G) :=
-    B2F.le_normalizer_centralizer hLV
+    B6.le_normalizer_centralizer hLV
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right L _ hCn] at htL
   obtain ⟨l, hl, c, hc, rfl⟩ := Set.mem_mul.mp htL
   have hcLT : c ∈ (L ⊔ T) ⊓ Subgroup.centralizer (fsuV T I : Set G) := by
@@ -28,8 +28,8 @@ theorem mem_TL_of_mem_sup (h1102 : Stmt11_0_2) (hyp : Hyp11 G T L I n) {t : G} (
     isPGroup_sup_inf_centralizer h1102 hyp
   have hYn : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (fsuV T I : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer
-      (B2F.le_normalizer_centralizer (sup_le hLV (T_le_normalizer_fsuV T I)))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (B6.le_normalizer_centralizer (sup_le hLV (T_le_normalizer_fsuV T I)))
   have hcO : c ∈ pCoreOf 2 (L ⊔ T) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hYn hY2 hcLT
   exact ⟨ht, (L ⊔ pCoreOf 2 (L ⊔ T)).mul_mem (Subgroup.mem_sup_left hl)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 import CFSG.Quasithin.Background.P3OrthoOm4
 import TauCeti.FieldTheory.Finite.Four
 import CFSG.RankThree.GF2n.Smith81.Lin31TwoAlg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -117,28 +119,6 @@ private theorem s16n9b_exists_sl2_eigen {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
 
 
 
-private theorem s16n9b_sl2_std : ∃ t : Matrix.SpecialLinearGroup (Fin 2) K, t ^ 3 = 1 ∧ t ≠ 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hdet : (!![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-    rw [Matrix.det_fin_two]
-    norm_num
-    linear_combination (-1 : K) * h2
-  let t : Matrix.SpecialLinearGroup (Fin 2) K := ⟨!![0, 1; 1, 1], hdet⟩
-  have ht3 : t ^ 3 = 1 := by
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one]
-    change (!![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) K) ^ 3 = 1
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two] <;>
-      linear_combination h2
-  have ht1 : t ≠ 1 := by
-    intro h
-    have h01 := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
-      (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
-    exact (one_ne_zero : (1 : K) ≠ 0) (by simp [t] at h01)
-  exact ⟨t, ht3, ht1⟩
-
 private theorem s16n9b_sl2_pair_fix {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     {X : Matrix (Fin 2) (Fin 2) K} (hX : X ≠ 0) :
     ∃ z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K,
@@ -147,7 +127,7 @@ private theorem s16n9b_sl2_pair_fix {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_cases hdet : X.det = 0
   · obtain ⟨a, b, ha, hb, hXab⟩ :=
-      CFSG.RankThree.GF2n.Smith81.exists_vecMulVec_of_det_eq_zero hX hdet
+      ClassicalInvolution.RouteD.Exotic.exists_vecMulVec_of_det_eq_zero hX hdet
     obtain ⟨E, hE3, hE1, hEeig⟩ := s16n9b_exists_sl2_eigen hω ha
     obtain ⟨F, hF3, hF1, hFeig⟩ := s16n9b_exists_sl2_eigen hω hb
     let Q := Matrix.SpecialLinearGroup.transpose F
@@ -196,7 +176,7 @@ private theorem s16n9b_sl2_pair_fix {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     have hunitX : IsUnit X := (isUnit_iff_isUnit_det X).mpr hunit
     let Xu : Matrix.GeneralLinearGroup (Fin 2) K := hunitX.unit
     have hXu : (Xu : Matrix (Fin 2) (Fin 2) K) = X := hunitX.unit_spec
-    obtain ⟨t, ht3, ht1⟩ := s16n9b_sl2_std (K := K)
+    obtain ⟨t, ht3, ht1⟩ := exists_SL2_pow_three (F := K)
     let g : Matrix.GeneralLinearGroup (Fin 2) K :=
       Xu⁻¹ * Matrix.SpecialLinearGroup.toGL t * Xu
     have htGL3 : (Matrix.SpecialLinearGroup.toGL t) ^ 3 = 1 := by

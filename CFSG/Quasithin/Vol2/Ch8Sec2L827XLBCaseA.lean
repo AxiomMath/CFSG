@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XDihedral
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XLBHeis
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -99,17 +100,6 @@ private theorem ker_invariant {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   simp only [mul_apply_eq_comp] at h
   rw [hx, map_zero] at h
   exact h.symm
-
-private theorem commute_aeval_of_commute {S : Type*} [Semiring S] [Algebra (ZMod 2) S]
-    {a b : S} (h : Commute a b) (g : (ZMod 2)[X]) : Commute a (aeval b g) := by
-  induction g using Polynomial.induction_on' with
-  | add p q hp hq =>
-    rw [map_add]
-    exact hp.add_right hq
-  | monomial n c =>
-    rw [aeval_monomial]
-    have hc : Commute a (algebraMap (ZMod 2) S c) := (Algebra.commutes c a).symm
-    exact hc.mul_right (h.pow_right n)
 
 private theorem restrict_pow_coe {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
     (A : Module.End K W) (M : Submodule K W) (hA : ∀ x ∈ M, A x ∈ M) (n : ℕ) :
@@ -329,9 +319,9 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   have hcAZ : Commute A Z := hZA.symm
   have hcBZ : Commute B Z := hZB.symm
   have hcZZ : Commute Z Z := Commute.refl Z
-  have hAf : Commute A (aeval Z f) := commute_aeval_of_commute hcAZ f
-  have hBf : Commute B (aeval Z f) := commute_aeval_of_commute hcBZ f
-  have hZf : Commute Z (aeval Z f) := commute_aeval_of_commute hcZZ f
+  have hAf : Commute A (aeval Z f) := commute_aeval_poly hcAZ f
+  have hBf : Commute B (aeval Z f) := commute_aeval_poly hcBZ f
+  have hZf : Commute Z (aeval Z f) := commute_aeval_poly hcZZ f
   have hAM := ker_invariant hAf
   have hBM := ker_invariant hBf
   have hZM := ker_invariant hZf
@@ -397,7 +387,7 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     induction α using AdjoinRoot.induction_on with
     | ih g =>
       have h := congrArg (fun T : Module.End (ZMod 2) ↥M => T m)
-        (commute_aeval_of_commute hArZr g).eq
+        (commute_aeval_poly hArZr g).eq
       simp only [mul_apply_eq_comp] at h
       rw [hsmul, hsmul]
       exact h
@@ -407,7 +397,7 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     induction α using AdjoinRoot.induction_on with
     | ih g =>
       have h := congrArg (fun T : Module.End (ZMod 2) ↥M => T m)
-        (commute_aeval_of_commute hBrZr g).eq
+        (commute_aeval_poly hBrZr g).eq
       simp only [mul_apply_eq_comp] at h
       rw [hsmul, hsmul]
       exact h
@@ -448,40 +438,6 @@ private theorem key_bound {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   have hk1 : 1 ≤ f.natDegree := hfirr.natDegree_pos
   have harith := sixteen_le_mul hp hp5 hk1 hkF
   exact le_trans harith (le_trans hG hG2)
-
-private theorem dihedral_general {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    [FiniteDimensional (ZMod 2) W] {n : ℕ} (hn : Odd n) (y t : Module.End (ZMod 2) W)
-    (hy : y ^ n = 1) (ht : t * t = 1) (hty : t * y * t = y ^ (n - 1)) :
-    Module.finrank (ZMod 2) (LinearMap.range (y - 1)) ≤
-      2 * Module.finrank (ZMod 2) (LinearMap.range (t - 1)) := by
-  obtain ⟨d, ⟨e⟩⟩ : ∃ d : ℕ, Nonempty (W ≃ₗ[ZMod 2] (Fin d → ZMod 2)) :=
-    ⟨_, ⟨(Module.finBasis (ZMod 2) W).equivFun⟩⟩
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : Module.End (ZMod 2) W ≃+* Module.End (ZMod 2) (Fin d → ZMod 2),
-      ∀ g, Φ g = e.conj g := ⟨e.conjRingEquiv, fun g => rfl⟩
-  have hrange : ∀ g : Module.End (ZMod 2) W,
-      Module.finrank (ZMod 2) (LinearMap.range (Φ g)) =
-        Module.finrank (ZMod 2) (LinearMap.range g) := by
-    intro g
-    have hmap : LinearMap.range (Φ g) =
-        Submodule.map (e : W →ₗ[ZMod 2] (Fin d → ZMod 2)) (LinearMap.range g) := by
-      ext x
-      constructor
-      · rintro ⟨v, rfl⟩
-        refine ⟨g (e.symm v), ⟨e.symm v, rfl⟩, ?_⟩
-        simp [hΦ]
-      · rintro ⟨u, ⟨w, rfl⟩, rfl⟩
-        refine ⟨e w, ?_⟩
-        simp [hΦ]
-    rw [hmap, LinearEquiv.finrank_map_eq]
-  have hy' : (Φ y) ^ n = 1 := by rw [← map_pow, hy, map_one]
-  have ht' : Φ t * Φ t = 1 := by rw [← map_mul, ht, map_one]
-  have hty' : Φ t * Φ y * Φ t = (Φ y) ^ (n - 1) := by
-    rw [← map_mul, ← map_mul, hty, map_pow]
-  have hdih := CFSG.Quasithin.H13.L827X.dihedral_rank_count hn (Φ y) (Φ t) hy' ht' hty'
-  have e1 : Φ y - 1 = Φ (y - 1) := by rw [map_sub, map_one]
-  have e2 : Φ t - 1 = Φ (t - 1) := by rw [map_sub, map_one]
-  rw [e1, e2, hrange, hrange] at hdih
-  exact hdih
 
 end Helpers
 

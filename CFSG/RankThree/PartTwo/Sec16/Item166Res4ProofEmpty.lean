@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item168StepsProofEmpty
 import CFSG.RankThree.PartTwo.Sec16.Item166Res4ProofHost
 import CFSG.RankThree.PartTwo.Sec16.Item16TailMore
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem item168_of_one168 (h : Empty168 G A c L) (h146 : Item146 A (lB A)) (hOne
       CFSG.Goldschmidt.G310.lt_inf_normalizer hS'2 hSS' hne
     have hAX : A ≤ Subgroup.normalizer ((S' ⊓ Subgroup.normalizer (S : Set G) :
         Subgroup G) : Set G) :=
-      le_normalizer_inf hS'.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS'.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer)
     have hXQ : S' ⊓ Subgroup.normalizer (S : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hS'.1.1 inf_le_left hAX
     have hX3 : S' ⊓ Subgroup.normalizer (S : Set G) ∈ scriptY3 A (lB A) := by
@@ -122,7 +123,7 @@ theorem item168_of_one168 (h : Empty168 G A c L) (h146 : Item146 A (lB A)) (hOne
     obtain ⟨hwA, hwS⟩ := Subgroup.mem_inf.mp hw
     set Nw := N.map (MulAut.conj w).toMonoidHom with hNw
     have hNw1 : Nw ∈ scriptY1Star A (lB A) := HeadProof.map_conj_mem_scriptY1Star hwA hN
-    have hSw : S.map (MulAut.conj w).toMonoidHom = S := Late.map_conj_eq_of_mem_normalizer hwS
+    have hSw : S.map (MulAut.conj w).toMonoidHom = S := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwS
     have hSNw : S ≤ Nw := by
       rw [← hSw]
       exact Subgroup.map_mono hSsyl.1
@@ -130,7 +131,7 @@ theorem item168_of_one168 (h : Empty168 G A c L) (h146 : Item146 A (lB A)) (hOne
     have hcard : Nat.card Nw = Nat.card N :=
       Subgroup.card_map_of_injective (MulAut.conj w).injective
     have heq : Nw = N := Subgroup.eq_of_le_of_card_ge hNwN hcard.ge
-    exact mem_normalizer_of_map_conj_eq heq
+    exact mem_normalizer_of_map_conj_eq_self heq
 
 theorem uniq_of_zero (h : Empty168 G A c L) (hst : StellmacherKP)
     (h146 : Item146 A (lB A)) (h167 : Item167 A (lB A) c L) (hZ : OneZero168 A) (n : ℕ) :
@@ -201,7 +202,7 @@ theorem uniq_of_zero (h : Empty168 G A c L) (hst : StellmacherKP)
       have hJI : J ≤ I := inf_le_left
       have hJC : J ≤ Subgroup.normalizer (C : Set G) := inf_le_right.trans hNC
       have hAJ : A ≤ Subgroup.normalizer (J : Set G) :=
-        le_normalizer_inf hAI (hAT.trans Subgroup.le_normalizer)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAI (hAT.trans Subgroup.le_normalizer)
       have hJQ : J ∈ scriptQ A (lB A) := mem_scriptQ_of_le hIQ hJI hAJ
       have hJD : J ≤ D := le_delta hJQ hJC
       have hCJ : C ≤ J := le_inf (hCT.trans (hT.1.trans hYI)) (hCT.trans Subgroup.le_normalizer)
@@ -217,7 +218,7 @@ theorem uniq_of_zero (h : Empty168 G A c L) (hst : StellmacherKP)
       have hNTI : TI ⊓ Subgroup.normalizer (T : Set G) ≤ J := inf_le_inf_right _ hTI.1
       have hANTI : A ≤ Subgroup.normalizer ((TI ⊓ Subgroup.normalizer (T : Set G) :
           Subgroup G) : Set G) :=
-        le_normalizer_inf hATI (hAT.trans Subgroup.le_normalizer)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hATI (hAT.trans Subgroup.le_normalizer)
       obtain ⟨TJ, hTJ, hNTJ, hATJ⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
         Nat.prime_three Nat.prime_two hA.isPGroup hJ3' hAJ hNTI (hTI2.to_le inf_le_left) hANTI
       have hcardlt : Nat.card T < Nat.card TJ :=

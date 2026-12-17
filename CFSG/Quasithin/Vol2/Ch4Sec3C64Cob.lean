@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.VolIC113
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.C2Blocks
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,8 +20,8 @@ variable {G : Type} [Group G] [Finite G] {L TH : Subgroup G}
 theorem pCoreOf_le_centralizer_blockU (hL : IsShort2 L) (hTH : IsPGroup 2 TH)
     (hTN : TH ≤ Subgroup.normalizer (L : Set G)) :
     pCoreOf 2 (L ⊔ TH) ≤ Subgroup.centralizer (blockU L : Set G) := by
-  have h := C1.inf_centralizer_blockU_eq hL le_sup_left (VolI.sup_le_normalizer hTN)
-    fun _ hg => C1.exists_pow_mem_of_mem_sup hTH hTN hg
+  have h := C1.inf_centralizer_blockU_eq hL le_sup_left (sup_le_normalizer_L hTN)
+    fun _ hg => exists_pow_mem hTH hTN hg
   rw [← h]
   exact inf_le_right
 

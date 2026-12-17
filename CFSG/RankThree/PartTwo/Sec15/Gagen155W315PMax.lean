@@ -33,7 +33,7 @@ theorem pCoreOf_sup_le_of_scriptQ {A X K Y M T P : Subgroup G} (hA : Late.IsE27 
   have hPW : P ≤ Subgroup.normalizer (W : Set G) := by simpa [hW] using hf.p_le_normalizer_w
   have hPR : P ≤ Subgroup.normalizer (R : Set G) := by simpa [hR] using hf.p_le_normalizer_r
   have hPWR : P ≤ Subgroup.normalizer ((W ⊔ R : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hPW hPR
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hPW hPR
   have hPV : P ≤ Subgroup.normalizer (V : Set G) := by
     rw [hV]
     exact hPWR.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
@@ -42,10 +42,10 @@ theorem pCoreOf_sup_le_of_scriptQ {A X K Y M T P : Subgroup G} (hA : Late.IsE27 
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := hf.mem_x4.1.2
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := by
     rw [hR, hE.eq_rq]
-    exact (Sec14.le_normalizer_sup hAP hAX).trans
+    exact (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAP hAX).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hAWR : A ≤ Subgroup.normalizer ((W ⊔ R : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hAW hAR
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAW hAR
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := by
     rw [hV]
     exact hAWR.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
@@ -59,16 +59,16 @@ theorem pCoreOf_sup_le_of_scriptQ {A X K Y M T P : Subgroup G} (hA : Late.IsE27 
     rw [hQ0]
     exact hVP2.to_le inf_le_left
   have hAVP : A ≤ Subgroup.normalizer ((V ⊔ P : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hAV hAP
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAV hAP
   have hAQ0 : A ≤ Subgroup.normalizer (Q₀ : Set G) := by
     rw [hQ0]
-    exact Late.le_normalizer_inf hAVP hAW
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAVP hAW
   have hQ0𝓠 : Q₀ ∈ scriptQ A (lB A) := hQ2 Q₀ hQ0W hQ02 hAQ0
   have hPVP : P ≤ Subgroup.normalizer ((V ⊔ P : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hPV Subgroup.le_normalizer
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hPV Subgroup.le_normalizer
   have hPQ0 : P ≤ Subgroup.normalizer (Q₀ : Set G) := by
     rw [hQ0]
-    exact Late.le_normalizer_inf hPVP hPW
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hPVP hPW
   have hVPQ : P ⊔ Q₀ = V ⊔ P := by
     have hVWP : V ≤ W ⊔ P :=
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (W ⊔ R)).trans (sup_le_sup_left hRP W)

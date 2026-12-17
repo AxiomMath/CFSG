@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Glue2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Glue1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -33,7 +39,7 @@ theorem step1_std (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_uni
     have h8 := R1.card_ge_of_quat hnQ
     have : Nat.card ↥(S ⊓ cSec K) = 2 := by
       rw [hQz, Nat.card_zpowers]
-      exact R1.orderOf_two_of_sq_one hz2 hz1
+      exact OddStandard.Solomon75.sca_orderOf_two hz2 hz1
     omega
   obtain ⟨U, hUR, hU4, hUn⟩ := hcfg.rn4 hQne
   have hUS : U ≤ S := hUR.trans (sup_le hcfg.P_le hcfg.Q_le)
@@ -46,7 +52,7 @@ theorem step1_std (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_uni
       by_cases he1 : e = 1
       · exact Or.inl he1
       · exact Or.inr (hcon e he he1)
-    have h1 := B.card_subgroup_le_finset U _ hsub
+    have h1 := card_subgroup_le_finset U _ hsub
     have h2 : ({1, z} : Finset G).card ≤ 2 := Finset.card_le_two
     have h3 := hU4.2
     omega
@@ -60,8 +66,8 @@ theorem step1_std (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_uni
   · obtain ⟨t, hzt, htPX, htz⟩ := hPX
     obtain ⟨hXc, -⟩ := hqc G (S ⊓ cSec K) z u₂ nQ hnQ hzQ hz2 hz1 hu₂Q hu₂sq
       (fun q hq => hnorm₂ q hq.1)
-    obtain ⟨p, hp, x, hx, htpx⟩ := M.mem_sup_of_commute (A := S ⊓ K)
-      (B := (S ⊓ cSec K) ⊓ centralizer ({u₂} : Set G))
+    obtain ⟨p, hp, x, hx, htpx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := S ⊓ K)
+      (R := (S ⊓ cSec K) ⊓ centralizer ({u₂} : Set G))
       (fun a ha b hb => hcfg.PQ_comm a ha b hb.1) htPX
     have hxQ : x ∈ S ⊓ cSec K := hx.1
     obtain ⟨hzt2, hzt1⟩ : t * t = 1 ∧ t ≠ 1 := by
@@ -81,7 +87,7 @@ theorem step1_std (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_uni
         ⟨hu₂Q, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
       have hzX : z ∈ (S ⊓ cSec K) ⊓ centralizer ({u₂} : Set G) :=
         ⟨hzQ, Subgroup.mem_centralizer_singleton_iff.2 (h.z_cent hu₂Q.1)⟩
-      have hcomm : x * u₂ = u₂ * x := R1.comm_of_cyclic hXc hx hu₂X
+      have hcomm : x * u₂ = u₂ * x := mul_comm_of_isCyclic hXc hx hu₂X
       have hwX : x * u₂⁻¹ ∈ (S ⊓ cSec K) ⊓ centralizer ({u₂} : Set G) :=
         mul_mem hx (inv_mem hu₂X)
       have hu₂inv : u₂⁻¹ = u₂ * z := hcfg.toCfg1.inv_eq_mul_z hu₂sq
@@ -104,7 +110,7 @@ theorem step1_std (hII : II4_4_4_center) (hq : II4_4_quat) (hdiag : IVK_diag_uni
         calc x = (x * u₂⁻¹) * u₂ := by group
           _ = u₂ := by rw [hw1, one_mul]
       · right
-        have := B.cyclic_invol_unique hXc hwX hzX hw2 hz2 hw1 hz1
+        have := cyc_inv_unique hXc hwX hzX hw2 hz2 hw1 hz1
         calc x = (x * u₂⁻¹) * u₂ := by group
           _ = z * u₂ := by rw [this]
           _ = u₂ * z := h.z_cent hu₂Q.1

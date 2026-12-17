@@ -11,7 +11,6 @@ open Matrix Subgroup CFSG CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClas
   CFSG.ComponentClassification.Burgoyne.PSL CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.GH74.KGroups.L3Eps CFSG.GH74.Generic.BProg.B2.PumpupTableOutL3
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-open CFSG.GH74.Generic.BProg.B2.PumpupTableOmega3 (omega3_equiv_psl2)
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic
   CFSG.GH74.Generic.BProg.B2 CFSG.GH74.Generic.BProg.B2.PumpupTableBasic
   CFSG.GH74.Generic.BProg.B2.PumpupTableL2 CFSG.GH74.Generic.BProg.B2.PumpupTableOmega3
@@ -25,7 +24,7 @@ theorem q3Out_l3 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (
     have := hs.inv
     rw [← pow_two]
     exact orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq this)
-  have hst := stated_of_lieModel (Or.inl rfl) hH
+  have hst := HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hH
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hst
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hFodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow

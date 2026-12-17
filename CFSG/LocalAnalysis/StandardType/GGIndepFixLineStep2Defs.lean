@@ -66,3 +66,12 @@ lemma ggLinStab_map {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma l6f2_restrict_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T)) (v : ↥T) :
+    (((ggLinRestrictHom T g) v : ↥T) : V) = (g : V ≃ₗ[ZMod p] V) (v : V) := by
+  simp [ggLinRestrictHom, LinearEquiv.ofSubmodules_apply]
+
+end CFSG.StandardType

@@ -12,19 +12,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
 open scoped Pointwise
 
-theorem isSylowOf_map {G G' : Type*} [Group G] [Group G'] [Finite G] {p : ℕ} [Fact p.Prime]
-    (φ : G →* G') {P K : Subgroup G} (h : IsSylowOf p P K) :
-    IsSylowOf p (P.map φ) (K.map φ) := by
-  obtain ⟨Q, rfl⟩ := h
-  let ψ : K →* K.map φ :=
-    (φ.comp K.subtype).codRestrict (K.map φ) (fun x => ⟨x, x.2, rfl⟩)
-  have hψ : Function.Surjective ψ := by
-    rintro ⟨_, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-  refine ⟨Q.mapSurjective hψ, ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem isSylowOf_map_range {G G' : Type*} [Group G] [Group G'] [Finite G] {p : ℕ}
     [Fact p.Prime] (φ : G →* G') (Q : Sylow p G) : IsSylowOf p ((Q : Subgroup G).map φ) φ.range :=
   ⟨Q.mapSurjective φ.rangeRestrict_surjective, by
@@ -193,7 +180,7 @@ theorem isSylowOf_rho_inf [Finite X] (h : Standing t L p f) {S : Subgroup X}
       inf_of_le_left h.config.le_centralizer]
     exact h.isSylowOf_inf hS
   rw [← h.map_rho_eq_innAut]
-  exact isSylowOf_map h.rho hD
+  exact LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map h.rho hD
 
 theorem map_rho_inf_innAut [Finite X] (h : Standing t L p f) {S : Subgroup X}
     (hS : IsSylowOf 2 S (centralizer ({t} : Set X))) :

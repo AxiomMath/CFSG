@@ -3,6 +3,10 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourLTwo
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourStd
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourTen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -79,11 +83,11 @@ theorem eight_sl_ident {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : EightC
     std_of_simpleCase hS h215 hL hTK hKtop hO2K h4
   have hcardTh : Nat.card ((Jb.subgroupOf K).map (QuotientGroup.mk' (Subgroup.center ↥K))) =
       2 ^ n := by
-    rw [card_map_central_odd_eq hTK.1 (Subgroup.center ↥K) hZodd, hcardT']
+    rw [RankThree.GF2n.Stroth80.Tim37.card_map_mk_of_odd hTK.1 (Subgroup.center ↥K) hZodd, hcardT']
   have hnat' := hnat
   obtain ⟨φ, -⟩ := hnat'
   have hOY : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   have hYK : ∀ y ∈ Y, π y ∈ K := fun y hy => (eight_sl_Y_le h hn hnat K hJbK) hy
   let ρ : ↥Y →* ↥K := (π.comp Y.subtype).codRestrict K (fun y => hYK y y.2)
   have hρval : ∀ z : ↥Y, ((ρ z : ↥K) : G ⧸ R) = π z := fun z => rfl
@@ -131,7 +135,7 @@ theorem eight_sl_card_dvd {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Eig
   have hnat' := hnat
   obtain ⟨φ, -⟩ := hnat'
   have hcardQ : Nat.card (↥Y ⧸ pCore 2 ↥Y) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr φ.toEquiv, card_SL2_eq, GaloisField.card 2 n (by omega)]
+    rw [Nat.card_congr φ.toEquiv, card_specialLinearGroup_two, GaloisField.card 2 n (by omega)]
   rw [← hcardQ]
   exact Subgroup.card_dvd_of_injective ι' hinj
 
@@ -158,7 +162,7 @@ theorem eight_sl_normal_of_psl2 {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h
   have hnat' := hnat
   obtain ⟨φ, -⟩ := hnat'
   have hcardQ : Nat.card (↥Y ⧸ pCore 2 ↥Y) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr φ.toEquiv, card_SL2_eq, GaloisField.card 2 n (by omega)]
+    rw [Nat.card_congr φ.toEquiv, card_specialLinearGroup_two, GaloisField.card 2 n (by omega)]
   have hι'bij : Function.Bijective ι' :=
     hι'inj.bijective_of_nat_card_le (hcardΛ.le.trans hcardQ.ge)
   have hdec : ∀ k : ↥K, ∃ y : ↥Y, ∃ z ∈ Subgroup.center ↥K, k = z * ρ y := by
@@ -178,7 +182,7 @@ theorem eight_sl_normal_of_psl2 {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h
       intro k₁ _ k₂ _
       obtain ⟨y₁, z₁, hz₁, rfl⟩ := hdec k₁
       obtain ⟨y₂, z₂, hz₂, rfl⟩ := hdec k₂
-      rw [commutatorElement_central_mul hz₁ hz₂, ← map_commutatorElement]
+      rw [commutatorElement_mul_central' hz₁ hz₂, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     rw [hperf] at hle
     intro k

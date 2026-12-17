@@ -197,8 +197,8 @@ theorem normalizer_fact_v₂
 
 theorem conj_inv_mem {c h : Co1} (hh : h ∈ co1Stab (co1Act c v₂)) : c⁻¹ * h * c ∈ co1Stab v₂ := by
   show co1Act (c⁻¹ * h * c) v₂ = v₂
-  rw [CoTwoModule.co1Act_mul_apply, CoTwoModule.co1Act_mul_apply, show co1Act h (co1Act c v₂) =
-    co1Act c v₂ from hh, CoTwoModule.co1Act_inv_apply]
+  rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply, show co1Act h (co1Act c v₂) =
+    co1Act c v₂ from hh, Tri.co1Act_inv_co1Act]
 
 theorem conj_mem {c h : Co1} (hh : h ∈ co1Stab v₂) : c * h * c⁻¹ ∈ co1Stab (co1Act c v₂) :=
   CoTwoModule.conj_mem_co1Stab hh c
@@ -209,7 +209,7 @@ theorem co2NormalizerFact :
     Co2NormalizerFact := by
   intro v hv f hadd hperp hinj hfv hf1 hf2
   obtain ⟨c, rfl⟩ := CoTwoModule.exists_co1Act_eq_v₂ hv
-  have hinv : ∀ w, co1Act c⁻¹ (co1Act c w) = w := CoTwoModule.co1Act_inv_apply c
+  have hinv : ∀ w, co1Act c⁻¹ (co1Act c w) = w := Tri.co1Act_inv_co1Act c
   have happ : ∀ w, co1Act c (co1Act c⁻¹ w) = w := CoTwoModule.co1Act_apply_inv c
   have hbil : ∀ a b, bil₀ (co1Act c a) (co1Act c b) = bil₀ a b := Leech.bil₀_co1Act c
   have hbil' : ∀ a b, bil₀ (co1Act c⁻¹ a) (co1Act c⁻¹ b) = bil₀ a b := Leech.bil₀_co1Act c⁻¹
@@ -240,20 +240,20 @@ theorem co2NormalizerFact :
       obtain ⟨h', hh', hh'e⟩ := hf1 (c * g * c⁻¹) (CoTwoAutNorm.conj_mem hg)
       refine ⟨c⁻¹ * h' * c, CoTwoAutNorm.conj_inv_mem hh', fun w hw => ?_⟩
       have e1 : co1Act (c * g * c⁻¹) (co1Act c w) = co1Act c (co1Act g w) := by
-        rw [CoTwoModule.co1Act_mul_apply, CoTwoModule.co1Act_mul_apply, hinv]
+        rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply, hinv]
       show co1Act c⁻¹ (f (co1Act c (co1Act g w))) =
         co1Act (c⁻¹ * h' * c) (co1Act c⁻¹ (f (co1Act c w)))
-      rw [← e1, hh'e _ (hP w hw), CoTwoModule.co1Act_mul_apply, CoTwoModule.co1Act_mul_apply,
+      rw [← e1, hh'e _ (hP w hw), EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply,
         happ])
     (fun h hh => by
       obtain ⟨g', hg', hg'e⟩ := hf2 (c * h * c⁻¹) (CoTwoAutNorm.conj_mem hh)
       refine ⟨c⁻¹ * g' * c, CoTwoAutNorm.conj_inv_mem hg', fun w hw => ?_⟩
       have e1 : co1Act (c⁻¹ * g' * c) w = co1Act c⁻¹ (co1Act g' (co1Act c w)) := by
-        rw [CoTwoModule.co1Act_mul_apply, CoTwoModule.co1Act_mul_apply]
+        rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply]
       show co1Act c⁻¹ (f (co1Act c (co1Act (c⁻¹ * g' * c) w))) =
         co1Act h (co1Act c⁻¹ (f (co1Act c w)))
-      rw [e1, happ, hg'e _ (hP w hw), CoTwoModule.co1Act_mul_apply,
-        CoTwoModule.co1Act_mul_apply, hinv])
+      rw [e1, happ, hg'e _ (hP w hw), EdgeSq.co1Act_mul_apply,
+        EdgeSq.co1Act_mul_apply, hinv])
   refine ⟨c * h₂ * c⁻¹, CoTwoAutNorm.conj_mem hh₂, fun w' hw' => ?_⟩
   have hw : bil₀ (co1Act c⁻¹ w') v₂ = 0 := by
     have h := hbil' w' (co1Act c v₂)
@@ -263,7 +263,7 @@ theorem co2NormalizerFact :
   have e1 : f w' = co1Act c (f₂ (co1Act c⁻¹ w')) := by
     rw [← hf₂c, happ]
   have e2 : co1Act (c * h₂ * c⁻¹) w' = co1Act c (co1Act h₂ (co1Act c⁻¹ w')) := by
-    rw [CoTwoModule.co1Act_mul_apply, CoTwoModule.co1Act_mul_apply]
+    rw [EdgeSq.co1Act_mul_apply, EdgeSq.co1Act_mul_apply]
   rw [e1, e2, ← map_add]
   rcases hh₂w _ hw with h | h
   · left

@@ -15,14 +15,6 @@ open CFSG.LieType.Steinberg.TwistedE6 (sigma fixedGroup mem_fixedGroup sigma_xm_
   sigma_xm_neg_single rhoPerm)
 open scoped Matrix MatrixGroups
 
-open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.TwistedE6 in
-open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Minuscule in
-theorem certificate123_of_kernel : (checkPerm = true)
-    ∧ (checkRho = true)
-    ∧ (checkTranspose = true)
-    ∧ (checkSimple = true) :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
-
 theorem rhoPerm_eq_rho6 (k : Fin Tag.E6.rank) : rhoPerm k = rho6 k := by
   revert k
   decide +kernel

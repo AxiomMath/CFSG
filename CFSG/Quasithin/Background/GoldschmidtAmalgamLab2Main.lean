@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab2Card
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLarge
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem card_T_ge_of_moves [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D
       rw [Subgroup.mem_centralizer_iff]
       intro u hu
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-      have hcm : Commute g z' := mul_eq_of_conj_eq (hcon g hg)
+      have hcm : Commute g z' := CFSG.commute_of_conj_eq (hcon g hg)
       exact (hcm.zpow_right k).symm.eq
     rcases critDist_dichotomy h.symm hn₂ hV'A with hb₂ | ⟨-, hU₂⟩
     · exfalso
@@ -129,7 +130,7 @@ theorem exists_move_of_natural {H T : Subgroup D} {z : D} {V : Subgroup D}
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have hcm : Commute g z := mul_eq_of_conj_eq (hcon g hg)
+  have hcm : Commute g z := CFSG.commute_of_conj_eq (hcon g hg)
   exact (hcm.zpow_right k).symm.eq
 
 @[expose] def B3MovedCardBound : Prop :=

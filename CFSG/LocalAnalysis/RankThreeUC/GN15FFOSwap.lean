@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderBasic
 import Mathlib.GroupTheory.PGroup
 import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.RepresentationTheory.Irreducible
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,23 +16,17 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO
 
-private theorem zmod2_add_self {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (w : W) :
-    w + w = 0 := by
-  rw [← two_smul (ZMod 2) w]
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [this, zero_smul]
-
 private theorem zmod2_two_nsmul {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (w : W) :
     (2 : ℕ) • w = 0 := by
-  rw [two_nsmul]; exact zmod2_add_self w
+  rw [two_nsmul]; exact Quasithin.JonesParshall.Curtis.add_self_zmod2 w
 
 private theorem zmod2_two_zsmul {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (w : W) :
     (2 : ℤ) • w = 0 := by
-  rw [two_zsmul]; exact zmod2_add_self w
+  rw [two_zsmul]; exact Quasithin.JonesParshall.Curtis.add_self_zmod2 w
 
 private theorem zmod2_two_smul {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (w : W) :
     (2 : ZMod 2) • w = 0 := by
-  rw [two_smul]; exact zmod2_add_self w
+  rw [two_smul]; exact Quasithin.JonesParshall.Curtis.add_self_zmod2 w
 
 local macro "zmod2_norm" : tactic =>
   `(tactic| (module_nf; simp [zmod2_two_nsmul, zmod2_two_zsmul, zmod2_two_smul]))
@@ -177,9 +172,6 @@ section Swap
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {τ : W →ₗ[ZMod 2] W}
   {I : Submodule (ZMod 2) W}
 
-private theorem eq_of_add_eq_zero_zmod2 {x y : W} (h : x + y = 0) : x = y := by
-  linear_combination (norm := zmod2_norm) h
-
 private theorem mem_map_swap (hτ : ∀ w, τ (τ w) = w) {w : W} : w ∈ I.map τ ↔ τ w ∈ I := by
   constructor
   · rintro ⟨u, hu, rfl⟩
@@ -200,7 +192,7 @@ private theorem exists_eq_add_swap (hτ : ∀ w, τ (τ w) = w) (hdisj : Disjoin
     rw [map_add]
     linear_combination (norm := zmod2_norm) h1
   have h3 : x + z = 0 := eq_zero_of_swap_fixed hτ hdisj (I.add_mem hx hz) h2
-  have h4 : z = x := (eq_of_add_eq_zero_zmod2 h3).symm
+  have h4 : z = x := (eq_of_add_eq_zero_V h3).symm
   exact ⟨x, hx, by rw [h4]⟩
 
 end Swap
@@ -214,7 +206,7 @@ private theorem eq_of_swap_fixed {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
   have h1 : τ (β x + x) = β x + x := by
     rw [map_add]
     linear_combination (norm := zmod2_norm) hβ
-  exact eq_of_add_eq_zero_zmod2 (eq_zero_of_swap_fixed hτ hdisj he h1)
+  exact eq_of_add_eq_zero_V (eq_zero_of_swap_fixed hτ hdisj he h1)
 
 set_option linter.unusedVariables false in
 open CFSG.RankThree.FFModules in

@@ -84,7 +84,7 @@ theorem fixesKleinFour_of_pow_three_eq_cube (h : UnitaryFieldData p f F) (hp2 : 
   have hcN : h.norm ((μ⁻¹ : Fˣ) : F) = 1 := by
     rw [Units.val_inv_eq_inv_val, norm_inv_eq h, hμ, inv_one]
   let S : unitaryIsom3 h :=
-    ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (μ⁻¹), scalar_mem_unitaryIsom3 h hcN⟩ * B
+    ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (μ⁻¹), ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hcN⟩ * B
   have hS3 : S ^ 3 = 1 := by
     apply Subtype.ext
     change ((Matrix.GeneralLinearGroup.scalar (Fin 3) (μ⁻¹) : GL (Fin 3) F) *
@@ -96,7 +96,7 @@ theorem fixesKleinFour_of_pow_three_eq_cube (h : UnitaryFieldData p f F) (hp2 : 
       inv_mul_cancel, MonoidHom.map_one]
   have hBS : suConj h B = suConj h S := by
     rw [show S = ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) (μ⁻¹),
-      scalar_mem_unitaryIsom3 h hcN⟩ * B from rfl, map_mul, suConj_scalar h hcN, one_mul]
+      ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hcN⟩ * B from rfl, map_mul, suConj_scalar h hcN, one_mul]
   rw [hBS]
   exact fixesKleinFour_suConj_of_pow_three_eq_one h h2 h3 hS3
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Balance.Bender.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -8,11 +10,6 @@ namespace CFSG.GH74.GLS.Balance
 
 open Subgroup CFSG CFSG.GH74.GLS
 open scoped commutatorElement
-
-theorem l55_le_normalizer_of_normal {G : Type*} [Group G] (N P : Subgroup G) [N.Normal] :
-    P ≤ normalizer (N : Set G) := by
-  rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-  exact le_top
 
 theorem l55_exists_minimal_normal {G : Type*} [Group G] [Finite G] {X : Subgroup G} [X.Normal]
     (hX : X ≠ ⊥) :
@@ -116,34 +113,6 @@ theorem l55_central_of_pgroup {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Fin
   have hnc : n ∈ center G := hzle (hzeq ▸ hn)
   exact Subgroup.mem_center_iff.mp hnc q
 
-theorem l55_normalizer_inf {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
-
-theorem l55_mem_normalizer_centralizer {G : Type*} [Group G] {Q : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (Q : Set G)) :
-    g ∈ normalizer ((centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ normalizer (Q : Set G) → ∀ c ∈ centralizer (Q : Set G),
-      g * c * g⁻¹ ∈ centralizer (Q : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff]
-    intro q hq
-    have hq' : g⁻¹ * q * g ∈ Q := by
-      have := (mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) q).mp hq
-      simpa using this
-    have h1 := mem_centralizer_iff.mp hc _ hq'
-    calc q * (g * c * g⁻¹) = g * ((g⁻¹ * q * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * q * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * q := by group
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key hg c, fun hc => ?_⟩
-  have := key (Subgroup.inv_mem _ hg) _ hc
-  simpa [mul_assoc] using this
-
 theorem l55_sylow_ne_bot {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Q N : Subgroup G}
     (hQ : IsSylowIn p Q N) (hdvd : p ∣ Nat.card N) : Q ≠ ⊥ := by
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥N) p hdvd
@@ -177,6 +146,6 @@ theorem l55_exists_invariant_sylow {p : ℕ} [Fact p.Prime] {G : Type} [Group G]
   · rw [← hQ']
     exact isSylowIn_of_sylow p Q'
   · intro g hg
-    exact l55_normalizer_inf (Subgroup.le_normalizer (hPS hg)) (l55_le_normalizer_of_normal N P hg)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hPS hg)) (l55_le_normalizer_of_normal N P hg)
 
 end CFSG.GH74.GLS.Balance

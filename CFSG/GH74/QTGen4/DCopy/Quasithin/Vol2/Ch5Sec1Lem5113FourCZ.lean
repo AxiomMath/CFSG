@@ -57,7 +57,7 @@ theorem Main513.exists_a7Pack_F4 {T M L V H B D K₁ X Kh₁ : Subgroup G} {n : 
   obtain ⟨hdec, hCU, hirr, hcardU⟩ := factA7FF_of h51 G (conjClosure Kh₁ T) T _ hKhperf ⟨e⟩ hTY
     hTKh (InternalSec.sqtkGroup_of_localSQTK hloc hmax.1.2.2.2) hW hKhW hJW
   have hWT : conjClosure (quasithinOmegaOneCenter T) (conjClosure Kh₁ T ⊔ T) ≤ T :=
-    (MinParabolic.le_pCoreOf_of_isTwoReduced hW).trans (F7.isSylowTwoOf_pCoreOf_le hTY)
+    (A4.le_pCoreOf_of_isTwoReducedIn hW).trans (F7.isSylowTwoOf_pCoreOf_le hTY)
 
   have hKKh : oTwoUpper H ≤ conjClosure Kh₁ T := m.lt.le
   have hTK : T ≤ Subgroup.normalizer (oTwoUpper H : Set G) := by

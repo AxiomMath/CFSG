@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bAction
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma512c
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankProjectiveAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +65,7 @@ theorem mem_normalizer_layerIn {G : Type*} [Group G] [Finite G] {Y : Subgroup G}
     intro c hc x hx
     obtain ⟨x', hx', rfl⟩ := mem_map.mp hx
     exact ⟨⟨c, hc⟩ * x' * ⟨c, hc⟩⁻¹, hN.conj_mem _ hx' _, rfl⟩
-  apply mem_normalizer_of_conj_mem (key y hy)
+  apply mem_normalizer_of_both (key y hy)
   intro x hx
   have := key y⁻¹ (inv_mem hy) x hx
   rwa [inv_inv] at this
@@ -80,13 +82,13 @@ theorem x_mem_normalizer_T : h.x ∈ normalizer (h.T : Set H) := by
       intro c hcS hcQ y hy
       obtain ⟨hyQ, hyP⟩ := mem_inf.mp hy
       exact mem_inf.mpr ⟨(mem_normalizer_iff.mp hcQ y).mp hyQ, h.toHyp52.conj_mem_P hcS hyP⟩
-    apply mem_normalizer_of_conj_mem (key _ h.x_mem hxQ)
+    apply mem_normalizer_of_both (key _ h.x_mem hxQ)
     intro y hy
     have := key _ (inv_mem h.x_mem) (inv_mem hxQ) y hy
     rwa [inv_inv] at this
   · have hTP : h.T = h.P := le_antisymm inf_le_right (fun y hy => mem_inf.mpr ⟨hPQ hy, hy⟩)
     rw [hTP]
-    apply mem_normalizer_of_conj_mem (fun y hy => h.toHyp52.conj_mem_P h.x_mem hy)
+    apply mem_normalizer_of_both (fun y hy => h.toHyp52.conj_mem_P h.x_mem hy)
     intro y hy
     have := h.toHyp52.conj_mem_P (inv_mem h.x_mem) hy
     rwa [inv_inv] at this
@@ -113,7 +115,7 @@ theorem conj_x_b {b : H} (hBb : h.B = zpowers b) (hb : orderOf b = 2)
     rw [← this]; exact hbB
   · exfalso; apply hb1
     have hbx : b ∈ conjugate h.B h.x := by
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       have : h.x * b * h.x⁻¹ = b := by
         calc h.x * b * h.x⁻¹ = h.x * (h.x⁻¹ * b * h.x) * h.x⁻¹ := by rw [h1]
           _ = b := by group
@@ -126,7 +128,7 @@ theorem centralizer_b_le {b : H} (hBb : h.B = zpowers b) (hb : orderOf b = 2)
   have hWC : normalizer (h.B : Set H) = centralizer ({b} : Set H) := by
     ext y
     rw [hBb, mem_centralizer_singleton_iff]
-    exact ⟨comm_of_mem_normalizer_zpowers hb, mem_normalizer_zpowers_of_comm⟩
+    exact ⟨comm_of_mem_normalizer_zpowers hb, Quasithin.F6.mem_normalizer_zpowers_of_commute⟩
   have hK : h.K = layerIn (centralizer ({b} : Set H)) := by
     rw [← h.toHyp52.V_eq_K hKa]
     show layerIn (normalizer (h.B : Set H)) = _
@@ -207,7 +209,7 @@ theorem card_center_oddBar_K (hB6 : SylowKernelStatement) (hKa : conjugate h.K h
     have hodd : ¬ 2 ∣ Nat.card (pPrimeCore 2 h.K) := fun h2 =>
       absurd (Nat.Coprime.coprime_dvd_right h2 (CFSG.pPrimeCore_coprime_card (p := 2)))
         (by norm_num)
-    rw [Nat.factorization_mul (by positivity) hk0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) hk0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   set R' : Subgroup H := ((R : Subgroup Zs).map Zs.subtype).map h.K.subtype with hR'

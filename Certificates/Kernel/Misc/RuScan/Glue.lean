@@ -23,28 +23,23 @@ public import CFSG.Certificates.Kernel.Misc.RuScanSound
 public import CFSG.Quasithin.Vol2.KGFactC31RuBaseBase
 public import CFSG.Quasithin.Vol2.KGFactC31RuScanData
 public import CFSG.Sporadic.Schreier.RuCheckChains
-public import CFSG.Sporadic.Schreier.RuCheckL
 public import CFSG.Sporadic.Schreier.RuChainSpec
 public import CFSG.Sporadic.Schreier.RuLocalFacts
 import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB2Inputs
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefKBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuLGroup
 public import CFSG.Sporadic.Schreier.RuPair
@@ -52,6 +47,11 @@ public import CFSG.Sporadic.Schreier.RuSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import Certificates.Kernel.SporSch.Ru.I2250F
+import Certificates.Kernel.SporSch.Ru.LWit
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -103,18 +103,13 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.Prim CFSG.KC.Misc.
     (((y ^ V (64 + 32 * l + 28) * τ * (y ^ V (64 + 32 * l + 28))⁻¹) ⟨b, by omega⟩ : Fin 4060) :
       Nat) = (τ ⟨b, by omega⟩ : Nat)
 
-theorem prep_of' {a : Array Nat} {P : Nat} {g : Equiv.Perm (Fin 4060)}
-    (ha : a = unpack 4060 12 P) (h : Rep 4060 a g) : PRep 4060 12 P g := by
-  subst ha
-  exact prep_of_rep h
-
 section Prep
 
-theorem prep_A0 : PRep 4060 12 (RuT4060.L 0) ruA0 := prep_of' RuG.a0_eq rep_ruA0
+theorem prep_A0 : PRep 4060 12 (RuT4060.L 0) ruA0 := RuI.prep_of RuG.a0_eq rep_ruA0
 
 theorem prep_Z : PRep 4060 12 (HP 0) ruZ := by
   rw [Nat.eq_of_beq_eq_true ch7230hz]
-  exact prep_of' RuG.z_eq rep_ruZ
+  exact RuI.prep_of RuG.z_eq rep_ruZ
 
 theorem prep_H {i : Nat} (hi : i < 9) :
     PRep 4060 12 (HP (i + 1)) (abG (cosetWords.getD i [])) := by
@@ -124,7 +119,7 @@ theorem prep_H {i : Nat} (hi : i < 9) :
   have ea : abA (cosetWords.getD i []) = unpack 4060 12 (HP (i + 1)) := by
     rw [abA, RuG.invs2]
     exact e
-  exact prep_of' ea (rep_abA hl)
+  exact RuI.prep_of ea (rep_abA hl)
 
 end Prep
 
@@ -168,7 +163,7 @@ theorem hints_lt {Kh : Nat → Nat} {M N p : Nat} (hK : ∀ i < M, Kh i < 4060) 
 
 theorem vb_all {V : Nat → Nat} {n m : Nat} (h : allN n (fun q => Nat.ble (V (Nat.succ q)) m) = true) :
     ∀ q < n, V (q + 1) ≤ m :=
-  fun q hq => Nat.le_of_ble_eq_true (CFSG.KC.Misc.RuBase.allN_iff.1 h q hq)
+  fun q hq => Nat.le_of_ble_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 h q hq)
 
 section CScan
 
@@ -186,9 +181,9 @@ theorem scanC {W Kh V : Nat → Nat} {H M : Nat} {h : Equiv.Perm (Fin 4060)}
     {c : Equiv.Perm (Fin 4060)} (hc : c ∈ ruC) :
     NoBad (h * c) ruZ ∨ ∃ l, LeafAt V l (h * c) ruZ := by
   have hA : ChainArrays ruChainC ((ruField4060 1).extract 0 2) (ruField4060 1)
-      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays ruChainC_check.1
+      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays RuCNF.factsC.1
   have hcC : c ∈ ruChainC.originalSubgroup := by rw [ruChainC_sub]; exact hc
-  have hm := mem_products_of_mem hA (by norm_num) ruChainC_check.1 hcC
+  have hm := mem_products_of_mem hA (by norm_num) RuCNF.factsC.1 hcC
   rw [show ruChainC.baseCount = 3 from rfl] at hm
   obtain ⟨i, hi, g₀, g₁, g₂, P0, P1, P2, rfl⟩ := enum3 RuCNF.bindsC RuCNF.pC RuCS.hl hm
   rw [cC_prod] at hi
@@ -246,9 +241,9 @@ theorem enumL {c : Equiv.Perm (Fin 4060)} (hc : c ∈ ruL) :
       c = g₀ * g₁ := by
   have hA : ChainArrays ruChainL ((ruField4060 5).extract 0 3) (ruField4060 5)
       (ruBaseArr 4060 ruLChainBase) (ruWordsArr 3 6 ruLChainDerivations) :=
-    ruChain_arrays ruL_check.1
+    ruChain_arrays RuLW.facts.1
   have hcL : c ∈ ruChainL.originalSubgroup := by rw [ruChainL_sub]; exact hc
-  have hm := mem_products_of_mem hA (by norm_num) ruL_check.1 hcL
+  have hm := mem_products_of_mem hA (by norm_num) RuLW.facts.1 hcL
   rw [show ruChainL.baseCount = 2 from rfl] at hm
   obtain ⟨i, hi, g₀, g₁, P0, P1, rfl⟩ := enum2 RuL.binds RuL.perm RuLS.hl hm
   rw [cL_prod] at hi
@@ -302,8 +297,8 @@ theorem rep_of_eqA' {t u : Array Nat} {g : Equiv.Perm (Fin 4060)} (hu : Rep 4060
 
 theorem prep_LGen {l : Nat} (hl : l < 3) :
     PRep 4060 12 (RuT4060.L (Nat.add 39 l)) (ruLGens.getD l 1) := by
-  refine prep_of' ((RuL.field_get (by omega)).trans (row4060 (by omega))) ?_
-  exact rep_of_eqA' (rep_ruLGens l hl) (ruL_check.2.2.1 l hl)
+  refine RuI.prep_of ((RuEnd.field_get5 (by omega)).trans (row4060 (by omega))) ?_
+  exact rep_of_eqA' (rep_ruLGens l hl) (RuLW.facts.2.2.1 l hl)
 
 theorem closure_LGen :
     Subgroup.closure {g | ∃ l < 3, ruLGens.getD l 1 = g} = ruL := by

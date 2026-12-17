@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Kantor79.CommutingLongRoot
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -58,7 +60,7 @@ theorem IsLongRootElement.apply_eq_self_of_mem_movedSpace {s : V ≃ₗ[K] V}
   obtain ⟨y, rfl⟩ := mem_movedSpace_iff.mp hx
   have h := congrArg (fun f : V →ₗ[K] V => f y) hs.sub_one_mul_self
   simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
-    LinearEquiv.coe_coe, LinearMap.zero_apply] at h
+    LinearEquiv.coe_toLinearMap, LinearMap.zero_apply] at h
   exact sub_eq_zero.mp h
 
 theorem IsLongRootElement.finrank_movedSpace
@@ -90,9 +92,6 @@ theorem mem_orthogonal_iff_polar {A : Submodule K V} {y : V} :
   rw [LinearMap.BilinForm.mem_orthogonal_iff]
   simp only [polarBilin_apply_apply]
 
-theorem polar_self_eq_zero (x : V) : polar Qf x x = 0 := by
-  rw [polar_self, CharTwo.two_nsmul]
-
 omit [CharP K 2] in
 theorem polar_apply_apply_of_isometry {f : V →ₗ[K] V} (hf : ∀ v, Qf (f v) = Qf v) (x y : V) :
     polar Qf (f x) (f y) = polar Qf x y := by
@@ -101,21 +100,9 @@ theorem polar_apply_apply_of_isometry {f : V →ₗ[K] V} (hf : ∀ v, Qf (f v) 
   exact (add_left_cancel h).symm
 
 omit [CharP K 2] in
-theorem polar_eq_zero_of_totallySingular {A : Submodule K V} (hA : ∀ w ∈ A, Qf w = 0)
-    {x y : V} (hx : x ∈ A) (hy : y ∈ A) : polar Qf x y = 0 := by
-  have h := QuadraticMap.map_add Qf x y
-  rw [hA _ (A.add_mem hx hy), hA x hx, hA y hy, zero_add, zero_add] at h
-  exact h.symm
-
-omit [CharP K 2] in
 theorem le_orthogonal_of_totallySingular {A : Submodule K V} (hA : ∀ w ∈ A, Qf w = 0) :
     A ≤ LinearMap.BilinForm.orthogonal (polarBilin Qf) A := fun _ hy =>
-  mem_orthogonal_iff_polar.mpr fun _ hx => polar_eq_zero_of_totallySingular hA hx hy
-
-omit [CharP K 2] in
-theorem nondegenerate_polarBilin (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0) :
-    (polarBilin Qf).Nondegenerate :=
-  ⟨fun x hx => hnd x fun y => hx y, fun y hy => hnd y fun x => by rw [polar_comm]; exact hy x⟩
+  mem_orthogonal_iff_polar.mpr fun _ hx => polar_eq_zero_of_totally_singular hA hx hy
 
 omit [CharP K 2] in
 theorem finrank_orthogonal_polar [FiniteDimensional K V]
@@ -172,7 +159,7 @@ theorem ker_sub_one_eq_orthogonal_movedSpace
     polar_apply_apply_of_isometry (f := (s : V →ₗ[K] V)) hs
   ext z
   rw [LinearMap.mem_ker, mem_orthogonal_iff_polar]
-  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, sub_eq_zero]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, sub_eq_zero]
   constructor
   · intro hz y hy
     obtain ⟨x, rfl⟩ := mem_movedSpace_iff.mp hy
@@ -284,7 +271,7 @@ theorem isLongRootElement_of_totallySingular_movedSpace
   obtain ⟨a₁, a₂, ha₁, ha₂, hli, hspan⟩ := exists_basis_of_finrank_eq_two hfin
   have h₁ : Qf a₁ = 0 := hsing a₁ ha₁
   have h₂ : Qf a₂ = 0 := hsing a₂ ha₂
-  have h₁₂ : polarBilin Qf a₁ a₂ = 0 := polar_eq_zero_of_totallySingular hsing ha₁ ha₂
+  have h₁₂ : polarBilin Qf a₁ a₂ = 0 := polar_eq_zero_of_totally_singular hsing ha₁ ha₂
   obtain ⟨c, hc0, hceq⟩ := exists_eq_siegelEquiv hnd hs hli hspan hsing h₁ h₂ h₁₂
   rw [hceq]
   exact (isLongRootElement_siegelEquiv Qf a₁ a₂ h₁ h₂ h₁₂ hnd hli hc0).1
@@ -383,5 +370,25 @@ theorem eq_one_of_movedSpace_le_span_singular
   apply LinearEquiv.ext
   intro u
   exact key u Submodule.mem_top
+
+end CFSG.ClassicalGroups.Orthogonal.SiegelRT1
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.SiegelRT1
+open CFSG.HardMathSupport.Kantor79
+open Module
+variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
+
+public theorem movedSpace_mul_mul_inv (g s : V ≃ₗ[K] V) :
+    movedSpace (g * s * g⁻¹) = (movedSpace s).map (g : V →ₗ[K] V) := by
+  ext w
+  rw [mem_movedSpace_iff, Submodule.mem_map]
+  constructor
+  · rintro ⟨x, rfl⟩
+    exact ⟨s (g⁻¹ x) - g⁻¹ x, mem_movedSpace_iff.mpr ⟨_, rfl⟩, by simp [mul_apply_eq_comp]⟩
+  · rintro ⟨v, hv, rfl⟩
+    obtain ⟨y, rfl⟩ := mem_movedSpace_iff.mp hv
+    exact ⟨g y, by simp [mul_apply_eq_comp]⟩
 
 end CFSG.ClassicalGroups.Orthogonal.SiegelRT1

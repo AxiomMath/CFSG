@@ -42,7 +42,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.TwoCo1 in
-theorem certificate24532 : eighthCheck = true := CertificateChecks.Batch24532.eighthCheck_true
-
 end Certificates

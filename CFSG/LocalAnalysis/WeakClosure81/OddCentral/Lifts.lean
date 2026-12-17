@@ -2,6 +2,12 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Members
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.LiftData
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoHall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenFour
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
@@ -80,40 +86,6 @@ theorem mem_centralizer_of_rho {I : Subgroup G} {k : G} (hk : k ∈ normalizer (
     mul_comm := fun a b => h.is_comm.comm a b }
 
 end Action
-
-theorem isPGroup_sup_zpowers {X : Type} [Group X] {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : IsPGroup 2 ↥(zpowers a ⊔ zpowers b) := by
-  have hN : zpowers a ≤ normalizer (zpowers b : Set X) := by
-    rw [zpowers_le, mem_normalizer_iff]
-    intro y
-    have hc : ∀ y ∈ zpowers b, a * y * a⁻¹ = y := fun y hy => by
-      obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
-      rw [((Commute.zpow_right hab n)).eq]; group
-    constructor
-    · intro hy; rw [hc y hy]; exact hy
-    · intro hy
-      have := hc _ hy
-      have e : y = a * y * a⁻¹ := by
-        have h2 : a⁻¹ * (a * y * a⁻¹) * a = a⁻¹ * (a * y * a⁻¹) * a := rfl
-        calc y = a⁻¹ * (a * y * a⁻¹) * a := by group
-          _ = a⁻¹ * (a * (a * y * a⁻¹) * a⁻¹) * a := by rw [this]
-          _ = a * y * a⁻¹ := by group
-      rw [e]; exact hy
-  rintro ⟨x, hx⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  have hx' : x ∈ ((zpowers a : Set X) * (zpowers b : Set X)) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN]; exact hx
-  obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hy
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hz
-  have ha2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  have hb2 : b ^ (2 : ℤ) = 1 := by rw [zpow_two, hb]
-  have hc : Commute (a ^ m) (b ^ n) := (Commute.zpow_zpow hab m n)
-  rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  show (a ^ m * b ^ n) ^ (2 ^ 1) = 1
-  rw [pow_one, hc.mul_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm m,
-    mul_comm n, zpow_mul, zpow_mul]
-  simp [ha2, hb2]
 
 section Main
 variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G} {X : Type} [Group X]
@@ -242,17 +214,6 @@ theorem isNilpotent_of_comm_central {P : Subgroup Y}
 
 end Main
 
-theorem mul_self_of_mem_card_two {X : Type} [Group X] {S : Subgroup X} (hS : Nat.card S = 2)
-    {a : X} (ha : a ∈ S) : a * a = 1 := by
-  have hdvd : orderOf a ∣ 2 := hS ▸ Subgroup.orderOf_dvd_natCard S ha
-  rw [← pow_two]; exact orderOf_dvd_iff_pow_eq_one.mp hdvd
-
-theorem ne_one_of_isConj {Y : Type} [Group Y] {s e : Y} (hs1 : s ≠ 1) (h : IsConj s e) : e ≠ 1 := by
-  rintro rfl
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  exact hs1 (by calc s = c⁻¹ * (c * s * c⁻¹) * c := by group
-    _ = 1 := by rw [hc]; group)
-
 section Lift
 variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G} {X : Type} [Group X]
   {φ : ↥(kSub V H E) →* X} {Y : Type} [Group Y] [Finite Y] {ι : Y →* X}
@@ -310,11 +271,11 @@ theorem over_of_mem_member (h : Hyp711 V H E) (hι : Function.Injective ι)
   have hmem : ι e ∈ barSub (kSub V H E) φ U := mem_barSub.mpr ⟨⟨u, huK⟩, huU, hu⟩
   have hne : ι e ≠ 1 := fun h1 => he1 (hι (h1.trans ι.map_one.symm))
   have hz := eq_zpowers_of_card_two hcard hmem hne
-  have hsq := mul_self_of_mem_card_two hcard hmem
+  have hsq := sq_of_card_two hcard hmem
   refine ⟨hz, hsq, fun x hx => ?_⟩
   have hx' : φ ⟨x, le_kSub hU hx⟩ ∈ barSub (kSub V H E) φ U := mem_barSub.mpr ⟨_, hx, rfl⟩
   rw [hz] at hx'
-  rcases eq_one_or_eq_of_mem_zpowers hsq hx' with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq hx' with h1 | h1
   · exact Or.inl ⟨_, h1.trans ι.map_one.symm⟩
   · exact Or.inr ⟨_, h1⟩
 
@@ -359,7 +320,7 @@ theorem hyp76_member (h : Hyp711 V H E) (hφ : IsBarMap (kSub V H E) (pCoreOf 2 
     Hyp76 V H E (pCoreOf 2 (kSub V H E)) U (preSub φ ι P) := by
   obtain ⟨-, -, hov⟩ := over_of_mem_member h hι hS hU huU hue he1
   refine hyp76_of h hφ hι hPodd hPnil ?_ ?_ ?_
-    (CFSG.Open.IsElemAbelian.isPGroup (isElemAbelian_of_mem_omegaSet h.elemAbelian hU))
+    (CFSG.Open.IsElemAbelian.isPGroup (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU))
   · intro x hx
     rcases hov x hx with h1 | h1
     · exact mem_normalizer_preSub h1
@@ -459,7 +420,7 @@ theorem exists_liftRel (h : Hyp711 V H E)
     rw [CFSG.Quasithin.conjSubgroup]
     exact Subgroup.mem_map.mpr ⟨v, hvV, by simp [MulAut.conj_apply]⟩
   have hue := over_conj hvo hk
-  have he1 := ne_one_of_isConj hs1 hse
+  have he1 := conj_ne_one hs1 hse
   have h76 := hyp76_member h hφ hι hS hU huU hue he1 (hmove _ hse) (hPodd := hPodd)
     (hPnil := hPnil)
   have huJ : k * v * k⁻¹ ∉ pCoreOf 2 (kSub V H E) := fun hJ =>
@@ -498,7 +459,7 @@ theorem eq_one_of_theta (h : Hyp711 V H E) (hφ : IsBarMap (kSub V H E) (pCoreOf
   rw [theta_eq h hφ hι (preSub_le_kSub P) hY hq hqx] at hfix
   have hqC := mem_centralizer_of_rho (hall_le_normalizer_iSub h hY hq) hfix
   have hqK : q ∈ kSub V H E := preSub_le_kSub P (hY.le_X hq)
-  have hqJ := kSub_inf_centralizer_iSub_le_pCoreOf h ⟨hqK, hqC⟩
+  have hqJ := centralizer_iSub_le_pCoreOf h ⟨hqK, hqC⟩
   exact over_unique hι hqx ((over_one_iff hφ hι hqK).mpr hqJ)
 
 omit [Finite Y] in
@@ -542,10 +503,10 @@ theorem commute_of_liftRel (h : Hyp711 V H E)
     (hw' : LiftRel φ ι s Ptil w' e') (hee : e * e' = e' * e) : w * w' = w' * w := by
   obtain ⟨U, hU, u, huU, hse, hue, -, rfl⟩ := hw
   obtain ⟨U', hU', u', hu'U, hse', hu'e, -, rfl⟩ := hw'
-  obtain ⟨hz, hsq, -⟩ := over_of_mem_member h hι hS hU huU hue (ne_one_of_isConj hs1 hse)
-  obtain ⟨hz', hsq', -⟩ := over_of_mem_member h hι hS hU' hu'U hu'e (ne_one_of_isConj hs1 hse')
+  obtain ⟨hz, hsq, -⟩ := over_of_mem_member h hι hS hU huU hue (conj_ne_one hs1 hse)
+  obtain ⟨hz', hsq', -⟩ := over_of_mem_member h hι hS hU' hu'U hu'e (conj_ne_one hs1 hse')
   have hc := commute_of_isPGroup h hφ hU hU'
-    (by rw [hz, hz']; exact isPGroup_sup_zpowers hsq hsq' (by rw [← map_mul, hee, map_mul]))
+    (by rw [hz, hz']; exact isPGroup_two_zpowers_sup hsq hsq' (by rw [← map_mul, hee, map_mul]))
     u huU u' hu'U
   have hN : ∀ {x : G}, x ∈ kSub V H E → x ∈ normalizer (iSub V H E : Set G) :=
     fun hx => H_le_normalizer_iSub h (kSub_le_H h hx)
@@ -568,9 +529,9 @@ theorem ti_of_liftRel (h : Hyp711 V H E) (hι : Function.Injective ι)
   have h2 := commutator_mem_inf h hU' hu'U b.2
   have hUU : U ≠ U' := by
     rintro rfl
-    obtain ⟨-, -, hov⟩ := over_of_mem_member h hι hS hU huU hue (ne_one_of_isConj hs1 hse)
+    obtain ⟨-, -, hov⟩ := over_of_mem_member h hι hS hU huU hue (conj_ne_one hs1 hse)
     rcases hov u' hu'U with h' | h'
-    · exact ne_one_of_isConj hs1 hse' (over_unique hι hu'e h')
+    · exact conj_ne_one hs1 hse' (over_unique hι hu'e h')
     · exact hne (over_unique hι hu'e h').symm
   have hmem : u * a * u⁻¹ * (a : G)⁻¹ ∈ U ⊓ U' := ⟨h1.1, hab' ▸ h2.1⟩
   rw [inf_eq_bot_of_ne h hU hU' hUU] at hmem

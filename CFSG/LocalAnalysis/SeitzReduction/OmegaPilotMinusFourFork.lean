@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFourMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -12,38 +17,10 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_eq_of_mem_sup_centralProd {A B : Subgroup G}
-    (hAB : A ≤ centralizer (B : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hcomm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    (mem_centralizer_iff.1 (hAB a.2) b b.2).symm
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
-  rw [← hrange] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
-theorem mul_eq_mul_cancel_of_inf_eq_bot {A B : Subgroup G} (hAB1 : A ⊓ B = ⊥)
-    {a a' b b' : G} (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ A ⊓ B :=
-    Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha') ha, h1 ▸ mul_mem hb' (inv_mem hb)⟩
-  rw [hAB1, mem_bot] at h2
-  have haa : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  refine ⟨haa, ?_⟩
-  rw [haa] at h
-  exact mul_left_cancel h
-
 theorem conj_mem_of_mem_sup_of_le_centralizer {A B : Subgroup G}
     (hAB : A ≤ centralizer (B : Set G)) {m : G} (hm : m ∈ A ⊔ B) {a : G} (ha : a ∈ A) :
     m * a * m⁻¹ ∈ A := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_eq_of_mem_sup_centralProd hAB hm
+  obtain ⟨x, hx, y, hy, rfl⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hAB hm
   have hya : y * a = a * y := mem_centralizer_iff.1 (hAB ha) y hy
   have h1 : x * y * a * (x * y)⁻¹ = x * a * x⁻¹ := by
     calc x * y * a * (x * y)⁻¹ = x * (y * a) * y⁻¹ * x⁻¹ := by group
@@ -81,7 +58,7 @@ theorem map_conj_eq_or_eq_of_mem_normalizer_sup [Finite G] {A B : Subgroup G}
   have hVle : V ≤ A ⊔ B := by
     intro v hv
     rw [hmemV] at hv
-    have h1 := (mem_normalizer_iff.1 ht _).1 (mem_sup_left hv)
+    have h1 := (mem_normalizer_iff.1 ht _).1 (Subgroup.mem_sup_left hv)
     simpa [mul_assoc] using h1
   have hAn : ∀ m ∈ A ⊔ B, ∀ a ∈ A, m * a * m⁻¹ ∈ A := fun m hm a ha =>
     conj_mem_of_mem_sup_of_le_centralizer hAB hm ha
@@ -128,7 +105,7 @@ theorem map_conj_eq_or_eq_of_mem_normalizer_sup [Finite G] {A B : Subgroup G}
       have hvB := hcomm_of_bot B hBn le_sup_right hB
       have hcentral : ∀ v ∈ V, ∀ m ∈ A ⊔ B, v * m = m * v := by
         intro v hv m hm
-        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_centralProd hAB hm
+        obtain ⟨a, ha, b, hb, rfl⟩ := GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hAB hm
         rw [← mul_assoc, hvA v hv a ha, mul_assoc, hvB v hv b hb, mul_assoc]
       have hx' : t * x * t⁻¹ ∈ V := ⟨x, hx, rfl⟩
       have hy' : t * y * t⁻¹ ∈ V := ⟨y, hy, rfl⟩
@@ -151,7 +128,7 @@ theorem le_centralizer_of_diag [Finite G] {A B R : Subgroup G}
     (hcard : Nat.card A ≤ Nat.card R) :
     A ≤ centralizer ({t} : Set G) := by
   have hdec : ∀ r : R, ∃ a ∈ A, ∃ b ∈ B, a * b = (r : G) := fun r =>
-    exists_mul_eq_of_mem_sup_centralProd hAB (hRM r.2)
+    GroupTheory.exists_mul_of_mem_sup_of_le_centralizer hAB (hRM r.2)
   choose p hpA q hqB hpq using hdec
   set φ : R → A := fun r => ⟨p r, hpA r⟩ with hφ
   have hinj : Function.Injective φ := by
@@ -180,23 +157,11 @@ theorem le_centralizer_of_diag [Finite G] {A B R : Subgroup G}
       _ = t * r * t⁻¹ := by rw [hpq r]
       _ = r := htr
       _ = p r * q r := (hpq r).symm
-  obtain ⟨h1, -⟩ := mul_eq_mul_cancel_of_inf_eq_bot hAB1 (hconjA _ (hpA r)) (hpA r)
+  obtain ⟨h1, -⟩ := eq_of_mul_eq_mul hAB1 (hconjA _ (hpA r)) (hpA r)
     (hconjB _ (hqB r)) (hqB r) hdecomp
   rw [mem_centralizer_singleton_iff, ← hra]
   exact (calc t * p r = t * p r * t⁻¹ * t := by group
     _ = p r * t := by rw [h1]).symm
-
-theorem card_sup_centralProd [Finite G] {A B : Subgroup G}
-    (hAB : A ≤ centralizer (B : Set G)) (hAB1 : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have hcomm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    (mem_centralizer_iff.1 (hAB a.2) b b.2).symm
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hcomm) :=
-    (MonoidHom.noncommCoprod_injective _ _ _).2 ⟨A.subtype_injective, B.subtype_injective,
-      by rw [range_subtype, range_subtype, disjoint_iff]; exact hAB1⟩
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
 
 end Abstract
 
@@ -249,7 +214,7 @@ theorem forkSwap_of_diag (hset : SeitzSetting G L) {f : ℕ} (hKc : Nat.card K =
     {Fin.last 2}
   rw [← h2eq] at ψ₂
   rw [← h3eq] at ψ₃
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := F) hF4
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := F) hF4
   have : IsSimpleGroup U₂ := ψ₂.symm.isSimpleGroup
   have : IsSimpleGroup U₃ := ψ₃.symm.isSimpleGroup
   have hcardSL : Nat.card (SL(2, F)) = Nat.card R := by
@@ -402,7 +367,7 @@ theorem omegaMinusFourForkSwapInput_of_diag (hdiag : OmegaMinusFourForkDiagInput
     OmegaMinusFourForkSwapInput := by
   intro G _ _ L hset f K _ _ _ b c hirr hKc hf2 e t ht hKt hrow F _ _ _ ι σ hσ hfix C₀
   have hq : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hFK : Nat.card F = Nat.card K ^ 2 := by
     rw [SymplecticPilot.natCard_eq_two_pow_two_mul_of_fix ι hKc hσ hfix, hKc, ← pow_mul,
       mul_comm]

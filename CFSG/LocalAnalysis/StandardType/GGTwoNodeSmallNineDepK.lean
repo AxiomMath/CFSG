@@ -7,20 +7,17 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
 namespace CFSG.TwoNodeSmall
 
-private theorem pk1_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) then -1 else 0 :=
-  rfl
-
 private theorem pk1_A8_mod (i j : Fin 8) (hij : i ≠ j) :
     ((CartanMatrix.A 8 i j : ℤ) : ZMod 3) =
       (if (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) then (2 : ZMod 3) else 0) := by
-  rw [pk1_cartanA_entry]
+  rw [pks_cartanA_entry]
   simp only [hij, ite_false]
   split_ifs <;> decide
 
@@ -64,10 +61,6 @@ private theorem pk1_B7_no6 (i j : Fin 7) : (CoxeterMatrix.B 7) i j ≠ 6 := by
 private theorem pk1_D7_ne (i j : Fin 7) :
     (CFSG.StandardType.ggCoxeterMatrixD 7) i j ≠ 4 ∧
       (CFSG.StandardType.ggCoxeterMatrixD 7) i j ≠ 6 := by
-  constructor <;> fin_cases i <;> fin_cases j <;> decide
-
-private theorem pk1_E7_ne (i j : Fin 7) :
-    (CoxeterMatrix.E₇) i j ≠ 4 ∧ (CoxeterMatrix.E₇) i j ≠ 6 := by
   constructor <;> fin_cases i <;> fin_cases j <;> decide
 
 private theorem pk1_B7_deg (x : Fin 7) :

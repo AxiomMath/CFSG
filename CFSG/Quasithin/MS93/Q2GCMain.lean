@@ -6,6 +6,10 @@ public import CFSG.Quasithin.MS93.S5Q2UC
 public import CFSG.Quasithin.MS93.S512NFF
 public import CFSG.Quasithin.MS93.S5A55X
 public import CFSG.Quasithin.MS93.S5A56
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,36 +24,6 @@ open scoped Matrix commutatorElement
 section Group
 
 variable {Γ : Type*} [Group Γ]
-
-theorem commutator_sup_le_of {R K₁ K₂ N : Subgroup Γ}
-    (hK₁ : K₁ ≤ Subgroup.normalizer (N : Set Γ)) (hK₂ : K₂ ≤ Subgroup.normalizer (N : Set Γ))
-    (h₁ : ⁅R, K₁⁆ ≤ N) (h₂ : ⁅R, K₂⁆ ≤ N) : ⁅R, K₁ ⊔ K₂⁆ ≤ N := by
-  let S : Subgroup Γ :=
-    { carrier := {g | g ∈ Subgroup.normalizer (N : Set Γ) ∧ ∀ r ∈ R, ⁅r, g⁆ ∈ N}
-      one_mem' := ⟨Subgroup.one_mem _, fun r _ => by simp [N.one_mem]⟩
-      mul_mem' := by
-        rintro g k ⟨hg, hg'⟩ ⟨hk, hk'⟩
-        refine ⟨Subgroup.mul_mem _ hg hk, fun r hr => ?_⟩
-        have e : ⁅r, g * k⁆ = ⁅r, g⁆ * (g * ⁅r, k⁆ * g⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e]
-        exact N.mul_mem (hg' r hr) ((Subgroup.mem_normalizer_iff.mp hg _).mp (hk' r hr))
-      inv_mem' := by
-        rintro g ⟨hg, hg'⟩
-        refine ⟨Subgroup.inv_mem _ hg, fun r hr => ?_⟩
-        have e : ⁅r, g⁻¹⁆ = g⁻¹ * ⁅r, g⁆⁻¹ * g⁻¹⁻¹ := by
-          simp only [commutatorElement_def]
-          group
-        rw [e]
-        exact (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) _).mp
-          (N.inv_mem (hg' r hr)) }
-  have hle : K₁ ⊔ K₂ ≤ S := sup_le
-    (fun k hk => ⟨hK₁ hk, fun r hr => h₁ (Subgroup.commutator_mem_commutator hr hk)⟩)
-    (fun k hk => ⟨hK₂ hk, fun r hr => h₂ (Subgroup.commutator_mem_commutator hr hk)⟩)
-  rw [Subgroup.commutator_le]
-  intro r hr x hx
-  exact (hle hx).2 r hr
 
 end Group
 
@@ -78,7 +52,7 @@ theorem le_of_imSp_le_of {E₁ E₂ : Subgroup G} (hE₁ : E₁ ≤ T) (hE₂ : 
 
 theorem imSp_sup_pCore_of {E : Subgroup G} (hEM : E ≤ M) :
     S5.imSp a (E ⊔ pCoreOf 2 M) = S5.imSp a E := by
-  rw [S5.imSp, S5.imSp, Subgroup.subgroupOf_sup hEM (pCoreOf_le' M), Subgroup.map_sup]
+  rw [S5.imSp, S5.imSp, Subgroup.subgroupOf_sup hEM (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), Subgroup.map_sup]
   have hb : ((pCoreOf 2 M).subgroupOf M).map a = ⊥ := by
     refine eq_bot_iff.2 ?_
     rintro _ ⟨m, hm, rfl⟩
@@ -197,7 +171,7 @@ theorem sup_qv_eq_crit (hC : ¬ Zq M L ≤ Subgroup.centralizer (M : Set G))
   have e : ∀ {F₀ : Subgroup G}, F₀ ≤ T →
       imM h.le F₀ ⊔ Qv (puAmalgam h.le) (baseA _) = imM h.le (F₀ ⊔ pCoreOf 2 M) := by
     intro F₀ hF₀T
-    rw [S5.qv_baseA_eq h, imM_sup h.le (hF₀T.trans h.le) (pCoreOf_le' M)]
+    rw [S5.qv_baseA_eq h, S33.imM_sup h.le (hF₀T.trans h.le) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)]
   have hle : ∀ {E₁ E₂ : Subgroup G}, E₁ ≤ T → E₂ ≤ T → S5.imSp a E₁ = S5.imSp a E₂ →
       E₁ ⊔ pCoreOf 2 M ≤ E₂ ⊔ pCoreOf 2 M := by
     intro E₁ E₂ h₁ h₂ heq
@@ -267,7 +241,7 @@ theorem exists_conj_crit (h : PUHyp M T L) {γ γ' : Vtx (puAmalgam h.le)} (hc :
       g • baseB (puAmalgam h.le) = geo _ γ' γ 1 ∧ IsCritical _ (g⁻¹ • γ) (baseA _) ∧
       geo _ (baseA _) (g⁻¹ • γ) 1 = baseB _ := by
   have hc' := ms22_iii _ h.hyp20 h.critDist_pos h.centHyp hc
-  obtain ⟨g, hg1, hg2⟩ := exists_smul_edge_of_isMVtx _ (isMVtx_baseA _) (adj_baseA_baseB _)
+  obtain ⟨g, hg1, hg2⟩ := exists_smul_edge_of_isMVtx _ (PU.isMVtx_baseA _) (adj_baseA_baseB _)
     hc'.1 (adj_geo_one_of_isCritical _ h.critDist_pos hc')
   refine ⟨g, hg1, hg2, ?_, ?_⟩
   · rw [← isCritical_smul _ g, smul_inv_smul, hg1]
@@ -291,14 +265,14 @@ theorem comm_le_crit_all (hC : ¬ Zq M L ≤ Subgroup.centralizer (M : Set G))
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨g, hg1, hg2, hc₀, hgeo₀⟩ := exists_conj_crit h hc
   set Y' := Y.map (MulAut.conj g⁻¹).toMonoidHom with hY'def
-  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv Y g).symm
+  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj Y g).symm
   have hY' : Y' ≤ Qv _ (baseB _) := by
     rw [← hg2, qv_smul] at hY
     rw [hY'def, map_conj_le_iff, inv_inv]
     exact hY
   have hY'c : Y' ≤ Subgroup.centralizer (XM (puAmalgam h.le) (g⁻¹ • γ) :
       Set (puAmalgam h.le).Universal) := by
-    rw [xm_smul, ← centralizer_map_mulEquiv]
+    rw [xm_smul, ← map_centralizer_mulAut]
     exact Subgroup.map_mono hYc
   have key := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom)
     (comm_le_crit h hd hC hl₀ hTl hc₀ hgeo₀ hY' hY'c)
@@ -311,7 +285,7 @@ theorem critUniq_of (hC : ¬ Zq M L ≤ Subgroup.centralizer (M : Set G))
     CritUniq (puAmalgam h.le) := by
   intro γ γ' δ' hc hcd hgeo
   have hb0 := h.critDist_pos
-  obtain ⟨g, hg1, hg2⟩ := exists_smul_edge_of_isMVtx _ (isMVtx_baseA _) (adj_baseA_baseB _)
+  obtain ⟨g, hg1, hg2⟩ := exists_smul_edge_of_isMVtx _ (PU.isMVtx_baseA _) (adj_baseA_baseB _)
     hc.1 (adj_geo_one_of_isCritical _ hb0 hc)
   have hcr : ∀ {δ : Vtx (puAmalgam h.le)}, IsCritical _ γ δ → IsCritical _ (baseA _) (g⁻¹ • δ) :=
     fun {δ} hδ => by
@@ -335,7 +309,7 @@ theorem zc23At_base (hC : ¬ Zq M L ≤ Subgroup.centralizer (M : Set G))
     Zc23At _ γ₀ (baseA _) (S5.uSub h.le L (baseA _)) := by
   have hK : Nat.card F = 2 := by rw [hd.nat_card_eq, pow_one]
   have hUX : S5.uSub h.le L (baseA _) ≤ XM (puAmalgam h.le) (baseA _) := by
-    rw [S5.uSub_baseA h, S5B.xm_baseA_eq h]
+    rw [S5.uSub_baseA h, S5.xm_baseA_eq h]
     exact imM_mono h.le h.Uq_le_Xq
   refine ⟨hUX, fun hle => ?_, fun Y hY hYe => ?_⟩
   ·
@@ -399,14 +373,14 @@ theorem commutator_le_centralizer_vv (h52 : S52) (hmin : PUMin M T L)
       Subgroup.centralizer (Vv (puAmalgam h.le) (baseA _) : Set (puAmalgam h.le).Universal) := by
   have h20 := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hα' : IsMVtx _ α' := hc.isMVtx_right _ h20
   have hd4 : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 4 := hc.2.1.trans hb
   have hVQ : Vv (puAmalgam h.le) (baseA _) ≤ Qv _ (baseA _) := S38E.vv_le_qv _ (by omega) hα
   set N := Subgroup.centralizer (Vv (puAmalgam h.le) (baseA _) : Set (puAmalgam h.le).Universal)
   set R := Vv (puAmalgam h.le) (baseA _) ⊓ Qv _ (geo _ (baseA _) α' 2)
   have hstN : stab (puAmalgam h.le) (baseA _) ≤ Subgroup.normalizer (N : Set _) :=
-    le_normalizer_centralizer (stab_le_normalizer_of_smul _ (F := fun ρ => Vi _ ρ 2)
+    le_normalizer_centralizer_of_le_normalizer (stab_le_normalizer_of_smul _ (F := fun ρ => Vi _ ρ 2)
       (fun g ρ => vi_smul _ g ρ 2) (baseA _))
   have hUst : S5.uSub h.le L α' ≤ stab (puAmalgam h.le) (baseA _) := by
     have hUZ : S5.uSub h.le L α' ≤ ZM _ α' :=
@@ -441,7 +415,7 @@ theorem commutator_le_centralizer_vv (h52 : S52) (hmin : PUMin M T L)
     have h3 := (h52 G M T L h hmin (by omega) 1 F _ _ a hd α' hc).2.1
     exact (Subgroup.commutator_mono inf_le_left le_rfl).trans (h3.trans inf_le_right)
   exact (Subgroup.commutator_mono le_rfl hX).trans
-    (commutator_sup_le_of (hUst.trans hstN) ((qv_le_stab _ _).trans hstN) h₁ h₂)
+    (commutator_sup_right_le (hUst.trans hstN) ((qv_le_stab _ _).trans hstN) h₁ h₂)
 
 end All
 

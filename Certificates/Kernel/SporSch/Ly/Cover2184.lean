@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.TabWords
 public import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
+import CFSG.Certificates.Kernel.SporSch.LyRunB
 
 public section
 
@@ -153,9 +154,9 @@ theorem facts : coverCertificate () = true := by
     exact c0A
   · rw [cf1, matA_eq, mulE vA v1, mulE v1 vA, beqE (mulV vA v1) (mulV v1 vA)]
     exact c1A
-  · rw [cf0, idE, diffMod5_eq consts (hv v0) (hv vOne)]
+  · rw [cf0, idE, SporSch.LyRB.diffMod5_eqL consts (hv v0) (hv vOne)]
     exact c0n1
-  · rw [cf0, matA_eq, diffMod5_eq consts (hv v0) (hv vA)]
+  · rw [cf0, matA_eq, SporSch.LyRB.diffMod5_eqL consts (hv v0) (hv vA)]
     exact c0nA
 
 end CertificateChecks.KernelSporSch.LyCvF

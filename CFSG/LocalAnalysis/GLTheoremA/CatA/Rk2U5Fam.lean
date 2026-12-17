@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2I164
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2TwAModel
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinHighCover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -48,9 +51,9 @@ theorem rk2_twoLocal_SU_five {F : Type} [Field F] [Finite F] {n r : ℕ} (hFD : 
   have hn1 : 1 ≤ n := hFD.one_le
   have hq1 : 1 ≤ 2 ^ n := Nat.one_le_pow _ _ (by norm_num)
   have hrK : r ∣ Nat.card F - 1 := by
-    rw [hFD.card, show 2 * n = n * 2 from mul_comm 2 n, pow_mul, sq_sub_one_eq hq1]
+    rw [hFD.card, show 2 * n = n * 2 from mul_comm 2 n, pow_mul, sq_sub_one_eq_3a hq1]
     exact Dvd.dvd.mul_right hrQ _
-  obtain ⟨ζ, hζr⟩ := exists_zeta (K := F) (r := r) hrK
+  obtain ⟨ζ, hζr⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := F) (p := r) hrK
   have hζ : ζ ^ r = 1 := by rw [← hζr]; exact pow_orderOf_eq_one ζ
   have hζu : ζ ^ (2 ^ n + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hζr ▸ hrQ)
   have hv : ∀ u, ∑ i, rk2V r u i = 0 := by
@@ -72,7 +75,7 @@ theorem rk2_twoLocal_SU_five {F : Type} [Field F] [Finite F] {n r : ℕ} (hFD : 
     exact this
   set E : Subgroup (StatedSU 5 (2 ^ n) F) := φ'.range with hE
   have hEel : IsElemAbelian r E :=
-    isElemAbelian_range (fun a => multiplicative_zmod_pow_eq_one a) φ'
+    AGLEmbedding.P1Lie.isElemAbelian_range (fun a => pow_eq_one_zmod a) φ'
   have hEcard : Nat.card E = r ^ 3 :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm.trans (card_multiplicative_zmod 3)
   have hn2 : 2 ≤ 5 := by norm_num
@@ -98,14 +101,6 @@ theorem rk2_twoLocal_SU_five {F : Type} [Field F] [Finite F] {n r : ℕ} (hFD : 
       fin_cases l <;> simp [rk2V] at hl ⊢
     rw [key i hi, key j hj]
   exact le_localRank_of_commute_involution hr (orderOf_eq_prime ht2 ht1) hEel hEcard hEt
-
-theorem rk2_pRank_bot {Y : Type} [Group Y] [Finite Y] {q : ℕ} (hq : q.Prime) :
-    CFSG.Open.pRank q (⊥ : Subgroup Y) = 0 := by
-  have := CFSG.SectionRank.pRank_le hq.one_lt (H := (⊥ : Subgroup Y)) (k := 0) (fun E hE _ => by
-    have : E = ⊥ := le_bot_iff.1 hE
-    subst this
-    simp)
-  omega
 
 theorem rk2_pRank_le_of_card_le {Y : Type} [Group Y] [Finite Y] {q k : ℕ} (hq : q.Prime)
     {H : Subgroup Y} (hH : Nat.card H ≤ q ^ k) : CFSG.Open.pRank q H ≤ k :=
@@ -142,7 +137,7 @@ theorem rk2_twA4_family {K₀ : Type} [Group K₀] [Finite K₀] {q n : ℕ} (hq
     have hbot : Subgroup.center K₀ = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
     let e' : K₀ ≃* StatedProj H :=
       ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot).symm.trans e
-    have hz : CFSG.Open.pRank q (Subgroup.center K₀) = 0 := by rw [hbot]; exact rk2_pRank_bot hq
+    have hz : CFSG.Open.pRank q (Subgroup.center K₀) = 0 := by rw [hbot]; exact RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hq
     have hmq : 3 ≤ CFSG.Open.pRank q (⊤ : Subgroup K₀) := by
       have := (hTor D le_rfl).1
       rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hq.one_lt e']
@@ -159,7 +154,7 @@ theorem rk2_twA4_family {K₀ : Type} [Group K₀] [Finite K₀] {q n : ℕ} (hq
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     have hadm : StatedLieAdmissible .PSU 5 2 n := hM'.admissible
     have hmm : CFSG.Models.LieModel (StatedProj H) .PSU 5 2 n :=
-      CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+      Quasithin.B69K.OddCovers.lieModel_of_stated
         ⟨hadm, F, inferInstance, inferInstance, hcard, ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hfin, hcardM⟩ := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf
       CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hmm

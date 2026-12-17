@@ -52,7 +52,7 @@ theorem t6psph_hsqProp_orbit (hO : CFSG.ComponentClassification.CatLeaf.LieOrder
       rw [hP.card_field]
       omega
     exact t6psph_hsqProp_of_equiv _ φ
-      (t6psph_sqOK_generalLinear hO (exists_finset_card_four_of_card hcard) hq)
+      (t6psph_sqOK_generalLinear hO (exists_finset_card_four_of_le hcard) hq)
 
 theorem t6psph_data_psp (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)
     {r : ℕ} {K : Type} [Field K] [Finite K] (hr : 1 ≤ r) (hpK : (3 : K) ≠ 0) {q : ℕ}

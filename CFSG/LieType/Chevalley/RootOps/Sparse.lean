@@ -39,7 +39,7 @@ theorem posLabel_injective {p q : ℕ} (hp : p < dim τ) (hq : q < dim τ)
     simp only [posLabel, h₁, h₂, dite_true, dite_false, Sum.inl.injEq, Sum.inr.injEq,
       Fin.mk.injEq, Subtype.mk.injEq, reduceCtorEq] at h
   · exact h
-  · have := rootCertificate_root_injOn (by omega) (by omega) h
+  · have := Steinberg.Minuscule.MinData.root_injOn (by omega) (by omega) h
     omega
 
 theorem posLabel_surjective (b : Label τ) : ∃ p, ∃ hp : p < dim τ, posLabel p hp = b := by
@@ -57,15 +57,15 @@ theorem ext_posVec {f g : Module.End R (RootModule τ R)}
 
 variable (τ R) in
 @[expose] noncomputable def posCoord (p : ℕ) : RootModule τ R →ₗ[R] R :=
-  if hp : p < dim τ then Finsupp.lapply (posLabel p hp) else 0
+  if hp : p < dim τ then FunLike.evalLinearMap R (RootModule τ R) (posLabel p hp) else 0
 
 theorem posCoord_posVec {p q : ℕ} (hq : q < dim τ) :
     posCoord τ R p (posVec τ R q) = if p = q then 1 else 0 := by
   unfold posCoord
   split_ifs with hp hpq hpq
   · subst hpq
-    rw [posVec_eq_single hq, Finsupp.lapply_apply, Finsupp.single_eq_same]
-  · rw [posVec_eq_single hq, Finsupp.lapply_apply, Finsupp.single_eq_of_ne]
+    rw [posVec_eq_single hq, FunLike.evalLinearMap_apply, Finsupp.single_eq_same]
+  · rw [posVec_eq_single hq, FunLike.evalLinearMap_apply, Finsupp.single_eq_of_ne]
     exact fun h => hpq (posLabel_injective hp hq h)
   · exact absurd (hpq ▸ hq) hp
   · rfl
@@ -252,3 +252,15 @@ theorem vecOf_eq_of_normalize_eq {v w : List (ℕ × ℤ)} (h : normalize v = no
         decodeEntries fuel (code / 2 ^ 20)
 
 end CFSG.LieType.Chevalley.RootOps
+
+end
+
+namespace CFSG.StandardType.F4ExplicitPos.CenterCheckFast
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.RootOps
+
+public theorem dim_F4 : dim Tag.F4 = 52 :=
+  rfl
+
+end CFSG.StandardType.F4ExplicitPos.CenterCheckFast

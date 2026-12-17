@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.GroupCentralQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBLocalB
 public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingBlockQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,8 +20,8 @@ theorem isComponentOf_subgroupOf_centralizer {H J : Subgroup G} (hJH : J ≤ H) 
     (hJ : CFSG.Assembly.IsComponentOf J (centralizer ({(a : G)} : Set G))) :
     CFSG.Assembly.IsComponentOf (J.subgroupOf H) (centralizer ({a} : Set H)) := by
   rw [← isComponentOf_map_iff H.subtype_injective, map_subgroupOf_eq_of_le hJH,
-    map_subtype_centralizer_singleton]
-  exact isComponentOf_of_le hJ (le_inf hJH hJ.1) inf_le_right
+    map_subtype_centralizer]
+  exact Assembly.IsComponentOf.of_le_of_le hJ (le_inf hJH hJ.1) inf_le_right
 
 theorem isComponentOf_map_subtype_top {H : Subgroup G} {L : Subgroup H}
     (hL : CFSG.Assembly.IsComponentOf L ⊤) : CFSG.Assembly.IsComponentOf (L.map H.subtype) H := by
@@ -121,9 +123,9 @@ theorem known_four_group_eliminates_diagonal_pump {C : CFSG.Assembly.GroupProp}
     have hJv := isComponentOf_subgroupOf_centralizer hJH v (hJU (v : G) hvU hv1G)
     have hLv : L ≤ centralizer ({v} : Set H) := fun x hx => by
       rw [mem_centralizer_singleton_iff]
-      exact mem_centralizer_iff.1 (mem_inf.1 hv).2 x (mem_sup_left hx)
+      exact mem_centralizer_iff.1 (mem_inf.1 hv).2 x (Subgroup.mem_sup_left hx)
     have hLv' : CFSG.Assembly.IsComponentOf L (centralizer ({v} : Set H)) :=
-      isComponentOf_of_le hLtop hLv le_top
+      Assembly.IsComponentOf.of_le_of_le hLtop hLv le_top
     rcases isComponentOf_eq_or_commute hJv hLv' with heq | hcomm
     ·
       apply hLa

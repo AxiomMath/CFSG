@@ -8,6 +8,8 @@ public import CFSG.Monster.B.Recog.GenericGoldschmidtApp
 public import CFSG.Goldschmidt.Final
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3GoldCore
 public import CFSG.Goldschmidt.Steps.G3aComp
+import CFSG.Adapters.WholeGroupLayer
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -49,21 +51,21 @@ theorem ki4_core
     have hS₀eq : (S₀ : Subgroup K.1) = (S' : Subgroup Y).subgroupOf K.1 := by
       ext x; exact hS₀ x
     obtain ⟨Ω, hΩ⟩ := goldschmidt_component_data K.2.1
-      (hcomp K.1 (isComponentOf_top_of_isComponent K.2)) S₀
+      (hcomp K.1 (LocalAnalysis.UniquenessCase.PartOne.Section8.g211_isComponentOf_top_of_isComponent K.2)) S₀
     rw [hS₀eq] at hΩ
     exact ⟨f, Ω, hf1, hf2, hΩ⟩
   choose f Ω hf1 hf2 hΩsq hΩT hΩT' hΩc hΩ4 hΩtr using hex
   have hQn : (CFSG.Open.pCore 2 Y).Normal := by
     have := CFSG.Monster.B.Recog.GoldschmidtApp.openPCore_characteristic Y
     infer_instance
-  have hQS : CFSG.Open.pCore 2 Y ≤ (S' : Subgroup Y) := CFSG.Goldschmidt.G3a.pCore_le_sylow S'
+  have hQS : CFSG.Open.pCore 2 Y ≤ (S' : Subgroup Y) := QuasithinUnique.Setup.Campbell.core_le_sylow S'
   have hQC : ∀ K : {K : Subgroup Y // CFSG.IsComponent K}, CFSG.Open.pCore 2 Y ≤
       Subgroup.centralizer (K.1 : Set Y) := by
     intro K q hq
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
     refine (h.pCore_comm hq ?_).symm
-    rw [CFSG.ComponentClassification.AschbacherTheorem3.goldschmidtLayer_eq_layer]
+    rw [Adapters.goldschmidtLayer_eq_foundations]
     exact CFSG.LocalCores.component_le_layer K.2 hk
   have hdec : ∀ x ∈ X, ∃ w ∈ (S' : Subgroup Y), w ∈ goldschmidtLayer Y ∧ w * w = 1 ∧
       ∃ q ∈ CFSG.Open.pCore 2 Y, x = w * q := by
@@ -127,7 +129,7 @@ theorem ki4_core
       apply h.center_layer_le hwE
       intro e he
       have hE : goldschmidtLayer Y ≤ Subgroup.centralizer ({w} : Set Y) := by
-        rw [CFSG.ComponentClassification.AschbacherTheorem3.goldschmidtLayer_eq_layer]
+        rw [Adapters.goldschmidtLayer_eq_foundations]
         refine sSup_le fun K hK k hk => ?_
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact Subgroup.mem_centralizer_iff.mp (hwC ⟨K, hK⟩) k hk
@@ -165,7 +167,7 @@ theorem ki4_core
     apply (hf2 L _).mpr
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    exact components_commute L.2 K.2 (fun h' => hKL (Subtype.ext h'.symm)) k hk m m.2
+    exact RankThree.GF2n.Stroth80.comm_of_ne_component L.2 K.2 (fun h' => hKL (Subtype.ext h'.symm)) k hk m m.2
   have hinv : ∀ K : {K : Subgroup Y // CFSG.IsComponent K}, ∀ n ∈ N K, ∀ x ∈ X,
       n * x * n⁻¹ ∈ X := by
     intro K n hn x hx

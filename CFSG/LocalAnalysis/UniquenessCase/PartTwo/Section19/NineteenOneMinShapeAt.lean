@@ -36,7 +36,7 @@ theorem invFixAt_of_minShapeAt (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L K
     R19_8_2At D V₀ V p L K h → R19_8_4At D V₀ V p L K h →
       s16n9bInvFix (Mbar D.M V₀ V h.hyp.isElemAbelian) 5 7 := by
   intro h82 h84
-  exact invFix_of_shape_min (s15_Infra_vtil_sq_eq_one V₀ V h.hyp.isElemAbelian) (hsh h82 h84)
+  exact invFix_of_shape_min (s15_LP_vtil_sq_eq_one V₀ V h.hyp.isElemAbelian) (hsh h82 h84)
 
 end Context
 
@@ -262,7 +262,7 @@ theorem not_isU3_of_ctx19_1
       TwelveTwentyThree.barSub_pCoreOf_eq_bot_of_isSubnormal hV h.hK.1 h2M
     have hq := TwelveTwentyThree.isQuasisimple_barSub hV hKS h.hK.2.2 h2K hK1
     have hP : Group.IsPerfect ↥(barSub V₀ V hV K) := Group.isPerfect_def.mpr hq.1
-    have htriv := B69.trivial_of_perfect_commute (s15_Infra_vtil_sq_eq_one V₀ V hV) hirrK hP
+    have htriv := B69.trivial_of_perfect_commute (s15_LP_vtil_sq_eq_one V₀ V hV) hirrK hP
       (fun k hk l hl => (commute_barSub_of_ctx19_1 D h l hl k hk).symm)
       (fun _ _ _ _ => Subgroup.mem_top _)
     apply hK1
@@ -346,7 +346,7 @@ theorem exists_fpf_five_of_ctx19_1 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} 
   have hfix : fixV (Subgroup.zpowers g) = ⊥ := by
     have hstab : StableUnder (Mbar D.M V₀ V hV) (fixV (Subgroup.zpowers g)) := by
       intro φ hφ w hw
-      rw [CFSG.Quasithin.GE23.mem_fixV_zpowers_iff']
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
         (hgn φ⁻¹ ((Mbar D.M V₀ V hV).inv_mem hφ))
       have hgk : (g ^ k) w = w := hw (g ^ k) (Subgroup.zpow_mem_zpowers g k)
@@ -359,7 +359,7 @@ theorem exists_fpf_five_of_ctx19_1 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} 
       apply hg1
       refine MulEquiv.ext fun w => ?_
       have hw : w ∈ fixV (Subgroup.zpowers g) := by rw [h1]; exact Subgroup.mem_top w
-      rw [CFSG.Quasithin.GE23.mem_fixV_zpowers_iff'] at hw
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hw
       simpa using hw
   obtain ⟨hL1, hK1⟩ := barSub_ne_bot_of_R19_8_4At D h h84
   have hperf : ∀ {J : Subgroup G}, J ∈ calC D.M → barSub V₀ V hV J ≠ ⊥ →

@@ -104,7 +104,7 @@ theorem twinMFCommutantOn3_odd {n : ℕ} (hn : 4 ≤ n) :
     TwinMFCommutantOn .POmegaOdd (modelUniv .POmegaOdd n 3 1 Nat.prime_three) := by
   have hn3 : 3 ≤ n := by omega
   have hadm : StatedLieAdmissible .POmegaOdd n 3 1 := ⟨Nat.prime_three, le_rfl, hn3, by norm_num⟩
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin n ⊕ Fin n ⊕ Unit → GaloisField 3 1) =
       2 * n + 1 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
@@ -112,11 +112,11 @@ theorem twinMFCommutantOn3_odd {n : ℕ} (hn : 4 ≤ n) :
     ring
   have hY := Q3W.yData3_odd hn3 hadm
   exact twinMFCommutantOn3_of_ctx (tY := .POmegaOdd) (nY := n)
-    (D := oddDatum n (GaloisField 3 1)) rfl Q3W.odd_gf3
+    (D := oddDatum n (GaloisField 3 1)) rfl Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadOdd n _ h2) (range_spinAction_quadOdd h2 hn3)
     (isPerfect_spinGroup_quadOdd h2 hn3) (centerScalar_quadOdd h2 hn3) (by omega)
     (fun F₁ F₂ h => by
-      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Q3W.odd_gf3 F₁ F₂ h
+      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
       omega)
     (Q3TWY.centralQuot3_odd hn3) hY.central
 
@@ -131,13 +131,13 @@ theorem twinMFCommutantOn3_minus {n : ℕ} (hn : 5 ≤ n) :
     omega
   have hY := Q3W.yData3_minus hn4 hadm
   exact twinMFCommutantOn3_of_ctx (tY := .POmegaMinus) (nY := n)
-    (D := Twisted.minusDatum n (minusCoeffs_irr 3 1)) rfl Q3W.odd_gf3
+    (D := Twisted.minusDatum n (minusCoeffs_irr 3 1)) rfl Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadMinus_of_finite n _ (minusCoeffs_irr 3 1))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr 3 1))
     (isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr 3 1))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr 3 1)) (by omega)
     (fun F₁ F₂ h => by
-      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Q3W.odd_gf3 F₁ F₂ h
+      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
       omega)
     (Q3TY.centralQuot3_minus hadm) hY.central
 
@@ -157,11 +157,11 @@ theorem twinMFCommutantOn3_plus {n : ℕ} (hn : 5 ≤ n) :
     rw [e] at this
     exact this
   exact twinMFCommutantOn3_of_ctx (tY := .POmegaPlus) (nY := n)
-    (D := plusDatum n (GaloisField 3 1) hn3) e Q3W.odd_gf3
+    (D := plusDatum n (GaloisField 3 1) hn3) e Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadPlus n _) (range_spinAction_quadPlus hn3)
     (isPerfect_spinGroup_quadPlus hn3) (centerScalar_quadPlus hn3) (by omega)
     (fun F₁ F₂ h => by
-      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Q3W.odd_gf3 F₁ F₂ h
+      have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
       omega)
     (Q3TY.centralQuot3_plus hn4) hnc
 

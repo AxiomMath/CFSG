@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSixAut
 public import CFSG.RankThree.PartTwo.KFacts.KS12ClassOut
+import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSix
 
 public section
 
@@ -10,19 +11,11 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan1422S
 open Equiv Equiv.Perm Subgroup
 open CFSG.RankThree.PartTwo.Sec4.Item434AltPerm
 
-theorem factorization_card_alt6_three :
-    (Nat.card (alternatingGroup (Fin 6))).factorization 3 = 2 := by
-  have h : Nat.card (alternatingGroup (Fin 6)) = 3 ^ 2 * 40 := by
-    rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-    decide
-  rw [h]
-  exact factorization_three_pow_mul 2 (by norm_num)
-
 theorem exists_eq_map_conj_F06 {B : Subgroup (alternatingGroup (Fin 6))} (hB : Nat.card B = 9) :
     ∃ g : alternatingGroup (Fin 6), B = F06.map (MulAut.conj g).toMonoidHom := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hF : Nat.card F06 = 3 ^ (Nat.card (alternatingGroup (Fin 6))).factorization 3 := by
-    rw [factorization_card_alt6_three, card_F06]
+    rw [Sec4.Item434Alt.factorization_alternating_six, card_F06]
     norm_num
   have hB3 : IsPGroup 3 B := IsPGroup.of_card (n := 2) (by rw [hB]; norm_num)
   obtain ⟨g, hg⟩ := exists_le_map_conj_of_card hF hB3

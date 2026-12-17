@@ -23,7 +23,7 @@ theorem Setting.centralizer_eq_of_finkelstein_B (h : Setting G L t)
   obtain ⟨E, hE1, hE2⟩ := exists_isElemAbelian_eight_B
   have hI' : HypothesisOne (↥L ⧸ center ↥L) :=
     CFSG.EvenSmallLie.hypothesisOne_of_mulEquiv e.symm hI
-  have hE' := isElemAbelian_map_mulEquiv e.symm hE1
+  have hE' := Quasithin.H13.LocDbl.isElemAbelian_map_mulEquiv e.symm hE1
   have hcard : Nat.card (E.map e.symm.toMonoidHom) = 8 := by
     rw [Subgroup.card_map_of_injective e.symm.injective, hE2]
   have hrank : 3 ≤ CFSG.Open.twoRank (↥L ⧸ center ↥L) :=

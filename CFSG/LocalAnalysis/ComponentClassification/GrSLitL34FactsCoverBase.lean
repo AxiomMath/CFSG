@@ -4,6 +4,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverCertInputs
 import all CFSG.LieType.Multipliers.L34
 public import CFSG.LieType.Multipliers.L34
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -118,7 +122,7 @@ theorem eq_of_mem_commutator_of_central {F : Type*} [Group F] (q : E →* Q)
     rw [map_commutatorElement, map_commutatorElement]
     have ha : φ' a = φ a * ((φ a)⁻¹ * φ' a) := by group
     have hb : φ' b = φ b * ((φ b)⁻¹ * φ' b) := by group
-    rw [ha, hb, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hc a) (hc b)]
+    rw [ha, hb, comm_mul_central _ _ (hc a) (hc b)]
   exact hle hx
 
 theorem hom_ext_of_central {F : Type*} [Group F] (hF : commutator F = ⊤) (q : E →* Q)
@@ -182,19 +186,6 @@ theorem zHom_apply (d : Multiplicative (ZMod 4) ×
     Multiplicative (ZMod 4) × Multiplicative (ZMod 3)) :
     zHom d = z₁ ^ d.1.toAdd.val * (z₂ ^ d.2.1.toAdd.val * z₃ ^ d.2.2.toAdd.val) := rfl
 
-private theorem m3_sq : ∀ a : Multiplicative (ZMod 3), a * a = 1 → a = 1 := by decide
-
-private theorem m4_cube : ∀ b : Multiplicative (ZMod 4), b * b * b = 1 → b = 1 := by decide
-
-private theorem m3_ne_one : ∀ a : Multiplicative (ZMod 3), a ≠ 1 →
-    a = Multiplicative.ofAdd 1 ∨ a = Multiplicative.ofAdd 2 := by
-  decide
-
-private theorem m4m4_sq : ∀ b c : Multiplicative (ZMod 4), ¬(b = 1 ∧ c = 1) → b * b = 1 →
-    c * c = 1 → b = Multiplicative.ofAdd 2 ∧ c = 1 ∨ b = 1 ∧ c = Multiplicative.ofAdd 2 ∨
-      b = Multiplicative.ofAdd 2 ∧ c = Multiplicative.ofAdd 2 := by
-  decide
-
 private theorem z443_prime (d : Z443) (hd : d ≠ 1) (h : d * d = 1 ∨ d * d * d = 1) :
     d = (Multiplicative.ofAdd 2, 1, 1) ∨ d = (1, Multiplicative.ofAdd 2, 1) ∨
       d = (Multiplicative.ofAdd 2, Multiplicative.ofAdd 2, 1) ∨
@@ -255,3 +246,31 @@ theorem cv_zword (p q r : ℕ) : cv (zword p q r) = z₁ ^ p * z₂ ^ q * z₃ ^
 end Specs
 
 end CFSG.ComponentClassification.GrSLit.L34Facts
+
+end
+
+namespace CertificateChecks.KernelL34Cov
+open CFSG.LieType.Multipliers
+open CFSG.LieType.Multipliers.L34
+open CFSG.ComponentClassification.GrSLit.L34Facts
+
+public theorem zw_eq_zHom (a b c : ℕ) :
+    z₁ ^ a * z₂ ^ b * z₃ ^ c = zHom (Multiplicative.ofAdd (a : ZMod 4),
+      Multiplicative.ofAdd (b : ZMod 4), Multiplicative.ofAdd (c : ZMod 3)) := by
+  rw [zHom_apply, mul_assoc]
+  simp only [toAdd_ofAdd, ZMod.val_natCast]
+  rw [← pow_eq_pow_mod a z₁_pow, ← pow_eq_pow_mod b z₂_pow, ← pow_eq_pow_mod c z₃_pow]
+
+end CertificateChecks.KernelL34Cov
+
+namespace CFSG.Certificates.L34Cov
+open CFSG.LieType.Multipliers
+open CFSG.LieType.Multipliers.L34
+open CFSG.CosetTable
+open CFSG.ComponentClassification.GrSLit.L34Facts
+
+public theorem lift_cv_getD (hs : List (List (Fin 2 × Bool))) (w : List (Fin 2 × Bool)) :
+    FreeGroup.lift (fun j : Fin 2 => cv (hs.getD j [])) (FreeGroup.mk w) = cv (substWord hs w) :=
+  lift_substWord hs w
+
+end CFSG.Certificates.L34Cov

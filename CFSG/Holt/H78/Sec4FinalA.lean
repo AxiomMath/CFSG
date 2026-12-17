@@ -4,6 +4,9 @@ public import CFSG.Holt.H78.Sec4Toolkit
 public import CFSG.Holt.H78.Conjugacy
 public import CFSG.Holt.H78.DataSocle
 public import CFSG.Holt.H78.Sec4SEAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -238,16 +241,6 @@ section K
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω]
   {α β : Ω} {v : G} (C : FinConfig G Ω α β v)
 
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] in
-theorem eq_one_of_pow_eq_one_of_odd {K : Subgroup G} (hK : Odd (Nat.card K)) {g : G}
-    (hgK : g ∈ K) {k : ℕ} (hg : g ^ 2 ^ k = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hg
-  have h2 : Odd (orderOf g) := hK.of_dvd_nat (Subgroup.orderOf_dvd_natCard K hgK)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · rwa [pow_zero, orderOf_eq_one_iff] at hj
-  · exact absurd (hj ▸ h2) (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, by omega⟩))
-
 theorem eq_one_of_psi_eq_one (hS : Sec4Setting G Ω) {g : G} {k : ℕ} (hg2 : g ^ 2 ^ k = 1)
     (hg : g ∈ stabilizer G α ⊓ stabilizer G β)
     (hψ : C.psi ⟨g, stabilizer_inf_le_stabilizer_pair α β hg⟩ = 1)
@@ -262,7 +255,7 @@ theorem eq_one_of_psi_eq_one (hS : Sec4Setting G Ω) {g : G} {k : ℕ} (hg2 : g 
     rw [Subgroup.coe_pow, hĝ, ← map_pow]
     exact (congrArg (twoPointHom G Ω α β) (Subtype.ext hg2 :
       (⟨g, hgp⟩ : stabilizer G ({α, β} : Set Ω)) ^ 2 ^ k = 1)).trans (map_one _))
-  have hP : IsPGroup 2 (Subgroup.zpowers ĝ) := isPGroup_zpowers_of_pow_eq_one hĝ2
+  have hP : IsPGroup 2 (Subgroup.zpowers ĝ) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hĝ2
   have horb : ∀ δ : holtDelta G Ω α β, ĝ • δ ∈ orbit O δ := (C.psi_eq_one_iff _).mp hψ
   have hγF : C.γ ∈ fixSet (holtDelta G Ω α β) (Subgroup.zpowers ĝ) := by
     rw [fixSet_zpowers, mem_fixedBy]
@@ -292,7 +285,7 @@ theorem eq_one_of_psi_eq_one (hS : Sec4Setting G Ω) {g : G} {k : ℕ} (hg2 : g 
     refine mem_twoPointKernel.mpr ⟨(Subgroup.mem_inf.mp hg).1, (Subgroup.mem_inf.mp hg).2,
       fun δ hδ => ?_⟩
     exact congrArg Subtype.val (hfix ⟨δ, hδ⟩)
-  exact eq_one_of_pow_eq_one_of_odd C.odd_twoPointKernel hK hg2
+  exact eq_one_of_mem_odd_of_pow C.odd_twoPointKernel hK hg2
 
 end K
 
@@ -307,7 +300,7 @@ abbrev b : fixSet Ω (Subgroup.zpowers v) := ⟨β, C.mem_fixSet⟩
 
 include C in
 theorem isPGroup_zpowers : IsPGroup 2 (Subgroup.zpowers v) :=
-  isPGroup_zpowers_of_orderOf_eq_two C.isTypeL.orderOf_eq_two
+  isPGroup_zpowers_of_orderOf_two C.isTypeL.orderOf_eq_two
 
 include C in
 theorem zpowers_le_stabilizer_inf :
@@ -574,12 +567,12 @@ theorem eq_one_of_psi_eq_one' (hS : Sec4Setting G Ω) {g : G} {k : ℕ} (hg2 : g
     rw [Subgroup.coe_pow, ← map_pow]
     exact (congrArg (twoPointHom G Ω α β) (Subtype.ext hg2 :
       (⟨g, hgp⟩ : stabilizer G ({α, β} : Set Ω)) ^ 2 ^ k = 1)).trans (map_one _))
-  have hĝ1 := eq_one_of_pow_eq_one_of_odd odd_card_jOddCore hO hĝ2
+  have hĝ1 := eq_one_of_mem_odd_of_pow odd_card_jOddCore hO hĝ2
   have hgβ : g • β = β := by
     rcases smul_pair_of_mem_stabilizer_pair hgp with ⟨-, h⟩ | ⟨h, -⟩
     · exact h
     · exact absurd (hgα.symm.trans h) C.ne
-  refine eq_one_of_pow_eq_one_of_odd C.odd_twoPointKernel (mem_twoPointKernel.mpr
+  refine eq_one_of_mem_odd_of_pow C.odd_twoPointKernel (mem_twoPointKernel.mpr
     ⟨hgα, hgβ, fun δ hδ => ?_⟩) hg2
   have h := congrArg (fun π : twoPointSection G Ω α β =>
     (((π : Equiv.Perm (holtDelta G Ω α β)) ⟨δ, hδ⟩ : holtDelta G Ω α β) : Ω)) hĝ1

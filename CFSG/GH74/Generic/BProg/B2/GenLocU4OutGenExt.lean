@@ -101,15 +101,6 @@ theorem xi_sq : (xi : Matrix (Fin 4) (Fin 4) K) * xi = -1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [xi, Matrix.mul_apply, Fin.sum_univ_four]
 
-theorem xi_map_pow (hq : Odd (p ^ f)) : (xi : Matrix (Fin 4) (Fin 4) K).map (· ^ (p ^ f)) = xi := by
-  have hq0 : p ^ f ≠ 0 := hq.pos.ne'
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [xi, zero_pow hq0, Odd.neg_pow hq]
-
-theorem xi_transpose' : (xi : Matrix (Fin 4) (Fin 4) K)ᵀ = -xi := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [xi]
-
 theorem xi'_facts (h : UnitaryFieldData p f K) (hq : Odd (p ^ f)) {U : Matrix (Fin 4) (Fin 4) K}
     (hU : IsUnitaryU (p ^ f) U) :
     IsUnitaryU (p ^ f) ((U.map (· ^ (p ^ f)))ᵀ * xi * U) ∧
@@ -129,7 +120,7 @@ theorem xi'_facts (h : UnitaryFieldData p f K) (hq : Odd (p ^ f)) {U : Matrix (F
     rw [← Matrix.mul_assoc xi xi, xi_sq, Matrix.neg_mul, Matrix.one_mul, Matrix.mul_neg, hUs]
   refine ⟨?_, hsq, hmap⟩
   unfold IsUnitaryU
-  rw [hmap, Matrix.transpose_mul, Matrix.transpose_mul, xi_transpose', Matrix.transpose_transpose]
+  rw [hmap, Matrix.transpose_mul, Matrix.transpose_mul, xi_transpose, Matrix.transpose_transpose]
   simp only [Matrix.mul_assoc, Matrix.neg_mul, Matrix.mul_neg, k3]
   rw [← Matrix.mul_assoc xi xi, xi_sq, Matrix.neg_mul, Matrix.one_mul, Matrix.mul_neg, hUs, neg_neg]
 

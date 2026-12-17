@@ -4,6 +4,11 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.A1bBasic
 import CFSG.GroupTheory.Fitting.SelfCentralizingComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -13,48 +18,6 @@ open CFSG.Open
 
 variable {X : Type} [Group X]
 
-theorem center_eq_bot_of_nonabelian' [IsSimpleGroup X] (hX : ∃ a b : X, a * b ≠ b * a) :
-    Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hX
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-
-theorem mul_conj_mul_inv (φ : MulAut X) (g : X) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
-theorem normal_range_conj (X : Type) [Group X] : (MulAut.conj : X →* MulAut X).range.Normal :=
-  ⟨by
-    rintro _ ⟨g, rfl⟩ φ
-    exact ⟨φ g, (mul_conj_mul_inv φ g).symm⟩⟩
-
-theorem conj_injective (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : x * y * x⁻¹ = y := by
-    have := congrArg (fun φ : MulAut X => φ y) hx
-    simpa [MulAut.conj_apply] using this
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
-
-theorem centralizer_range_conj_eq_bot (hZ : Subgroup.center X = ⊥) :
-    Subgroup.centralizer ((MulAut.conj : X →* MulAut X).range : Set (MulAut X)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro φ hφ
-  rw [Subgroup.mem_bot]
-  ext g
-  have h1 := Subgroup.mem_centralizer_iff.mp hφ (MulAut.conj g) ⟨g, rfl⟩
-  have h2 : MulAut.conj (φ g) = MulAut.conj g := by
-    rw [← mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
-  exact congrArg (fun y => y) (conj_injective hZ h2)
-
 theorem generalizedFitting_eq_of_component {G : Type} [Group G] [Finite G] (Q : Subgroup G)
     (hQ : CFSG.IsComponent Q) (hC : Subgroup.centralizer (Q : Set G) = ⊥) :
     CFSG.generalizedFitting G = Q :=
@@ -62,12 +25,12 @@ theorem generalizedFitting_eq_of_component {G : Type} [Group G] [Finite G] (Q : 
 
 noncomputable def rangeConjEquiv (hZ : Subgroup.center X = ⊥) :
     X ≃* ↥(MulAut.conj : X →* MulAut X).range :=
-  MonoidHom.ofInjective (conj_injective hZ)
+  MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
 
 theorem pow_mem_of_mem_sup {B : Subgroup (MulAut X)} (hB : IsPGroup 2 B) :
     ∀ y ∈ (MulAut.conj : X →* MulAut X).range ⊔ B, ∃ e : ℕ,
       y ^ 2 ^ e ∈ (MulAut.conj : X →* MulAut X).range := by
-  have := normal_range_conj X
+  have := ggInn_normal X
   intro y hy
   obtain ⟨i, hi, b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hy
   obtain ⟨e, he⟩ := hB ⟨b, hb⟩
@@ -84,8 +47,8 @@ theorem generalizedFitting_sup (hnab : ∃ a b : X, a * b ≠ b * a) (B : Subgro
       (MulAut.conj : X →* MulAut X).range.subgroupOf ((MulAut.conj : X →* MulAut X).range ⊔ B) := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
   set Z := I ⊔ B with hZdef
-  have hZ := center_eq_bot_of_nonabelian' hnab
-  have hIn : I.Normal := normal_range_conj X
+  have hZ := center_eq_bot_of_nonabelian hnab
+  have hIn : I.Normal := ggInn_normal X
   set Q : Subgroup ↥Z := I.subgroupOf Z with hQ
   have hQn : Q.Normal := by rw [hQ]; infer_instance
   let e : X ≃* ↥Q := (rangeConjEquiv hZ).trans (Subgroup.subgroupOfEquivOfLe le_sup_left).symm
@@ -105,7 +68,7 @@ theorem generalizedFitting_sup (hnab : ∃ a b : X, a * b ≠ b * a) (B : Subgro
     have := Subgroup.mem_centralizer_iff.mp hz ⟨i, Subgroup.mem_sup_left hi⟩
       (by rw [hQ, SetLike.mem_coe, Subgroup.mem_subgroupOf]; exact hi)
     exact congrArg Subtype.val this
-  rw [centralizer_range_conj_eq_bot hZ, Subgroup.mem_bot] at h1
+  rw [LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ, Subgroup.mem_bot] at h1
   exact Subtype.ext h1
 
 omit [Finite X] [IsSimpleGroup X] in
@@ -114,7 +77,7 @@ theorem isSylowTwo_sup [Finite X] {B : Subgroup (MulAut X)} (hB : IsPGroup 2 B)
       (MulAut.conj : X →* MulAut X).range) :
     quasithinIsSylowTwo (B.subgroupOf ((MulAut.conj : X →* MulAut X).range ⊔ B)) := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
-  have hIn : I.Normal := normal_range_conj X
+  have hIn : I.Normal := ggInn_normal X
   refine ⟨hB.of_equiv (Subgroup.subgroupOfEquivOfLe le_sup_right).symm, ?_⟩
   have h1 : (B ⊓ I).relIndex I = B.relIndex (B ⊔ I) :=
     B6.relIndex_inf_eq_relIndex_sup (by rw [Subgroup.normalizer_eq_top]; exact le_top)
@@ -135,6 +98,6 @@ noncomputable def generalizedFittingEquiv (hnab : ∃ a b : X, a * b ≠ b * a)
     ↥(CFSG.generalizedFitting ↥((MulAut.conj : X →* MulAut X).range ⊔ B)) ≃* X :=
   (MulEquiv.subgroupCongr (generalizedFitting_sup hnab B)).trans
     ((Subgroup.subgroupOfEquivOfLe le_sup_left).trans
-      (rangeConjEquiv (center_eq_bot_of_nonabelian' hnab)).symm)
+      (rangeConjEquiv (center_eq_bot_of_nonabelian hnab)).symm)
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

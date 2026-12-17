@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.TSModel1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,16 +10,6 @@ namespace CFSG.Quasithin.A94.L52
 
 open Matrix CFSG.CGT.M24S
 open scoped Pointwise
-
-private theorem suppIn_mul_eq_zero_two {S T : Fin 5 → Fin 5 → Prop}
-    (hST : ∀ i k j, S i k → T k j → False) {A B : Mt} (hA : SuppIn S A) (hB : SuppIn T B) :
-    A * B = 0 := by
-  ext i j
-  rw [Matrix.mul_apply, Matrix.zero_apply]
-  refine Finset.sum_eq_zero fun k _ => ?_
-  by_cases h : S i k
-  · rw [hB k j (fun h' => hST i k j h h'), mul_zero]
-  · rw [hA i k h, zero_mul]
 
 private theorem hSA_S1 : ∀ i k j, SA i k → S1 k j → False := by
   intro i k j h1 h2
@@ -38,8 +30,6 @@ private theorem A1_rows {a : Hc} (ha : a ∈ A1) :
 private theorem fin5_SA_notS1 : ∀ i j : Fin 5, SA i j → ¬ S1 i j → i = 1 := by decide
 
 private theorem fin5_row0_one : ∀ j : Fin 5, ¬ SA 0 j → j ≠ 0 → j = 1 := by decide
-
-private theorem zmod2_eq_one_of_ne_zero : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
 
 private theorem zmod2_mul_ne_zero : ∀ a b : ZMod 2, a ≠ 0 → b ≠ 0 → a * b ≠ 0 := by decide
 
@@ -141,7 +131,7 @@ private theorem inv_mem_A1_or_U1 {x : Hc} (hx : x ∈ (A1 : Set Hc) * (U1 : Set 
       · exact supp_of_mem_U1 hu i j hS
     exact A1.mul_mem ha huA
   · right
-    have hu1 : cm u 0 1 = 1 := zmod2_eq_one_of_ne_zero _ hu01
+    have hu1 : cm u 0 1 = 1 := zmod2_eq_one _ hu01
     have hP00 : (cm u - 1) 0 0 = 0 := by simp [cm_00]
     have hP01 : (cm u - 1) 0 1 = 1 := by
       rw [Matrix.sub_apply, Matrix.one_apply_ne (show (0 : Fin 5) ≠ 1 by decide)]
@@ -179,8 +169,8 @@ theorem elemAbelian_le_A1_or_U1 {E : Subgroup Hc} (hE : CFSG.Open.IsElemAbelian 
   by_contra hcon
   have hA : ¬ E ≤ A1 := fun h => hcon (Or.inl h)
   have hU : ¬ E ≤ U1 := fun h => hcon (Or.inr h)
-  obtain ⟨x, hxE, hxA⟩ := IsConcreteLE.not_le_iff_exists.1 hA
-  obtain ⟨y, hyE, hyU⟩ := IsConcreteLE.not_le_iff_exists.1 hU
+  obtain ⟨x, hxE, hxA⟩ := not_le_iff_exists_mem_notMem.1 hA
+  obtain ⟨y, hyE, hyU⟩ := not_le_iff_exists_mem_notMem.1 hU
   have hxB : x ∈ (A1 : Set Hc) * (U1 : Set Hc) := by
     rw [← centralizer_B_eq]
     exact hEC hxE

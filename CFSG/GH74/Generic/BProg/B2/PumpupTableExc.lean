@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.PumpupTableL3
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -57,12 +58,12 @@ theorem isComponent_eq_I (S : Shape Y F₁ F₂)
       have hp : Group.IsPerfect ↥B := hB.1.1
       have hn : Nontrivial ↥B := CFSG.LocalCores.isQuasisimple_nontrivial hB.1
       exact Group.IsPerfect.not_isSolvable ↥B hsB
-  have := normal_I₁ S
-  have := normal_I₂ S
-  rcases CFSG.LocalCores.component_normal_subgroup hB (normal_I₁ S) with h1 | h1
-  · exact Or.inl (le_antisymm h1 (aux _ (normal_I₁ S) h₁ h1))
-  rcases CFSG.LocalCores.component_normal_subgroup hB (normal_I₂ S) with h2 | h2
-  · exact Or.inr (le_antisymm h2 (aux _ (normal_I₂ S) h₂ h2))
+  have := Shape.normal₁ S
+  have := Shape.normal₂ S
+  rcases CFSG.LocalCores.component_normal_subgroup hB (Shape.normal₁ S) with h1 | h1
+  · exact Or.inl (le_antisymm h1 (aux _ (Shape.normal₁ S) h₁ h1))
+  rcases CFSG.LocalCores.component_normal_subgroup hB (Shape.normal₂ S) with h2 | h2
+  · exact Or.inr (le_antisymm h2 (aux _ (Shape.normal₂ S) h₂ h2))
   exfalso
   have hBJ : B ≤ S.I₁ ⊔ S.I₂ := by
     have hJ : (S.I₁ ⊔ S.I₂).Normal := inferInstance
@@ -93,7 +94,7 @@ theorem eq_of_involutions_of_component (S : Shape Y F₁ F₂) [Finite F₁] [Fi
     have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hk
     have hsq : ∀ x : ↥I, (x : Y) * x = 1 → (x : Y) ≠ 1 → ((e x : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1 := by
       intro x hx2 hx1
-      refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (e x) ?_ ?_
+      refine SL2_coe_eq_neg_one_of_sq h2 (e x) ?_ ?_
       · rw [← map_pow, pow_two]
         have : x * x = 1 := Subtype.ext hx2
         rw [this, map_one]
@@ -113,11 +114,6 @@ theorem eq_of_involutions_of_component (S : Shape Y F₁ F₂) [Finite F₁] [Fi
 end ShapeComponents
 
 section Leaves
-
-theorem three_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have := hp.two_le
-  calc 3 ≤ p := by omega
-    _ ≤ p ^ f := Nat.le_self_pow (by omega) p
 
 
 theorem false_of_shape_centralizer {N : Type} [Group N] [Finite N] {H L : Subgroup N} {t : N}
@@ -162,7 +158,7 @@ theorem pumpupIn_g2 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
   have ht2 : orderOf (⟨t, htH⟩ : ↥H) = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hs.inv
   obtain ⟨F, _, _, S, hcard, -⟩ := exists_shape_G2 hp hp2 hH _ ht2
-  have h3 : 3 ≤ Nat.card F := by rw [hcard]; exact three_le_pow hp hp2 hf
+  have h3 : 3 ≤ Nat.card F := by rw [hcard]; exact three_le_prime_pow hp hp2 hf
   have hk : ringChar F ≠ 2 := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hcard
   exact false_of_shape_centralizer hs.comp htH (hasTwoInvolutions_of_shapeInCent hs) S h3 h3 hk hk
 
@@ -173,7 +169,7 @@ theorem pumpupIn_d4
   have ht2 : orderOf (⟨t, htH⟩ : ↥H) = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hs.inv
   obtain ⟨F₁, F₂, _, _, _, _, S, hc₁, hc₂, -⟩ := exists_shape_D4 hp hp2 hH _ ht2
-  have h3 : 3 ≤ p ^ f := three_le_pow hp hp2 hf
+  have h3 : 3 ≤ p ^ f := three_le_prime_pow hp hp2 hf
   have h₁ : 3 ≤ Nat.card F₁ := by
     rw [hc₁]
     calc 3 ≤ p ^ f := h3

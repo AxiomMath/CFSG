@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S46I469Grp
 public import CFSG.Quasithin.MS93.S45Cen
 public import CFSG.Quasithin.MS93.S45Phi3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +40,7 @@ theorem commutator_eq_bot_of_dual_layers {K Z W W' H : Subgroup 𝔾}
   rw [Subgroup.mem_bot]
   by_cases hvZ : v ∈ Z
   · rw [commutatorElement_eq_one_iff_mul_comm]
-    exact commute_of_commutator_eq_bot hZW' hvZ hw
+    exact comm_of_commutator_eq_bot hZW' hvZ hw
   have hc : N.coord v ≠ 0 := by rwa [Ne, N.coord_eq_zero_iff hv]
   have hinv : ∀ w ∈ W', ⁅v, w⁻¹⁆ = ⁅v, w⁆⁻¹ := by
     intro w hw
@@ -53,7 +57,7 @@ theorem commutator_eq_bot_of_dual_layers {K Z W W' H : Subgroup 𝔾}
     intro z hz
     refine ⟨hW'.2.1 hz, ?_⟩
     rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (commute_of_commutator_eq_bot hZW hz hv).symm
+    exact (comm_of_commutator_eq_bot hZW hz hv).symm
   have himg : N'.img P = ⊤ := by
     refine eq_top_of_forall_dualStab hc _ fun g hg y => ?_
     obtain ⟨k, rfl⟩ := toSL3_surjective hsurj g
@@ -69,9 +73,9 @@ theorem commutator_eq_bot_of_dual_layers {K Z W W' H : Subgroup 𝔾}
       have hz : z ∈ Z := N.inv_mul_mem_of_coord_eq hv (N.conj_mem k hv) hkv.symm
       have hkve : (k : 𝔾) * v * (k : 𝔾)⁻¹ = v * z := by rw [hzdef, mul_inv_cancel_left]
       have hzw : z * ((k : 𝔾) * w * (k : 𝔾)⁻¹) = ((k : 𝔾) * w * (k : 𝔾)⁻¹) * z :=
-        commute_of_commutator_eq_bot hZW' hz hkw
+        comm_of_commutator_eq_bot hZW' hz hkw
       have e1 : ⁅v, (k : 𝔾) * w * (k : 𝔾)⁻¹⁆ = (k : 𝔾) * ⁅v, w⁆ * (k : 𝔾)⁻¹ := by
-        rw [ML3.conj_commutatorElement, hkve]
+        rw [conj_comm_eq, hkve]
         simp only [commutatorElement_def]
         calc v * ((k : 𝔾) * w * (k : 𝔾)⁻¹) * v⁻¹ * ((k : 𝔾) * w * (k : 𝔾)⁻¹)⁻¹
             = v * (z * ((k : 𝔾) * w * (k : 𝔾)⁻¹)) * z⁻¹ * v⁻¹ *
@@ -233,7 +237,7 @@ theorem mem_of_commutator_mem_of_dual_layers {K Z W₁ W₂ H : Subgroup 𝔾}
     have hzv : z * v = v * z := hZW z hb'w v ((le_sup_left : W₁ ≤ W) hv)
     have hzb : z * b' = b' * z := hZW z hb'w b' ((le_sup_right : W₂ ≤ W) hb'W)
     have hva : v * a' = a' * v :=
-      commute_of_commutator_eq_bot hab hv ha'
+      comm_of_commutator_eq_bot hab hv ha'
     have hc := hab'.2 v ((le_sup_left : W₁ ≤ W) hv)
     have e1 : ⁅v, w⁆ = a'⁻¹ * ⁅a' * b', v⁆⁻¹ * a' := by
       rw [hwe]
@@ -340,7 +344,7 @@ theorem mem_frattiniIn_of_commutator_mem (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : 
   have hKQ : K ≤ Subgroup.normalizer (Qα : Set _) := stab_le_normalizer_qv _ _
   have hLs : Lt ≤ K := ltil_le_stab h _
   have hKV : K ≤ Subgroup.normalizer (V : Set _) :=
-    le_normalizer_commutator hKQ (stab_le_normalizer_ltil h _)
+    CFSG.le_normalizer_commutator_of hKQ (stab_le_normalizer_ltil h _)
   have hVQ : V ≤ Qα := Subgroup.le_normalizer_iff_commutator_le_left.mp (hLs.trans hKQ)
   have hVK : V ≤ K := hVQ.trans hQs
   have hKZ : K ≤ Subgroup.normalizer (Z : Set _) := stab_le_normalizer_zm _ _
@@ -377,7 +381,7 @@ theorem mem_frattiniIn_of_commutator_mem (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : 
     rw [hsup2] at hw
     have hwmem : w ∈ ((V ⊓ Wh ⊔ Vh : Subgroup _) : Set _) := hF9.ge hw
     rw [Subgroup.coe_mul_of_left_le_normalizer_right (V ⊓ Wh) Vh
-      (inf_le_left.trans (hVK.trans (le_normalizer_sup hKVc hKZ)))] at hwmem
+      (inf_le_left.trans (hVK.trans (A1a.le_normalizer_sup hKVc hKZ)))] at hwmem
     obtain ⟨v, hv, u, hu, rfl⟩ := hwmem
     have hyu : y * u = u * y := (Subgroup.mem_centralizer_iff.mp (hWhC hyW) u hu).symm
     have e : ⁅y, v * u⁆ = ⁅y, v⁆ := by
@@ -432,13 +436,13 @@ theorem mem_frattiniIn_of_commutator_mem (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : 
       have hn : ∀ K : Subgroup (puAmalgam h.le).Universal,
           K ≤ Subgroup.normalizer ((⊥ : Subgroup (puAmalgam h.le).Universal) : Set _) :=
         fun K g _ => Subgroup.mem_normalizer_iff.mpr fun x => by simp
-      refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+      refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
       · rw [Subgroup.commutator_comm]
-        refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+        refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
         · rw [hab₁]
         · rw [Subgroup.commutator_comm, h0]
       · rw [Subgroup.commutator_comm]
-        refine commutator_sup_left_le (hn _) (hn _) ?_ ?_
+        refine CFSG.commutator_sup_le_of (hn _) (hn _) ?_ ?_
         · rw [h0]
         · rw [hab₂]
     exact le_bot_iff.mp ((Subgroup.commutator_mono hZ₄W hZ₁W).trans hWab.le)
@@ -465,10 +469,10 @@ theorem mem_frattiniIn_of_commutator_mem (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : 
   have hVZ : Z ⊓ V ≤ Uloc h.le L (p a) ⊔ Hloc h.le L (p a) := by
     have e := zm_eq_uloc_sup_zloc h c.full hα
     calc Z ⊓ V = (Uloc h.le L (p a) ⊔ Zloc h.le L (p a)) ⊓ V := by rw [hZ, e]
-      _ = Uloc h.le L (p a) ⊔ (Zloc h.le L (p a) ⊓ V) := sup_inf_eq_of_le hUV hUn
+      _ = Uloc h.le L (p a) ⊔ (Zloc h.le L (p a) ⊓ V) := CFSG.sup_inf_eq_of_le' hUV hUn
       _ ≤ Uloc h.le L (p a) ⊔ Hloc h.le L (p a) := sup_le_sup_left hC1 _
   have hVVh : (Vc ⊔ Z) ⊓ V ≤ Vc := by
-    rw [sup_inf_eq_of_le hVcV (hVcV.trans (hVQ.trans (hQs.trans hKZ)))]
+    rw [CFSG.sup_inf_eq_of_le' hVcV (hVcV.trans (hVQ.trans (hQs.trans hKZ)))]
     exact sup_le le_rfl (hVZ.trans (sup_le hUVc hHVc))
   rw [hΦ]
   exact hVVh ⟨hyVh, hyV⟩

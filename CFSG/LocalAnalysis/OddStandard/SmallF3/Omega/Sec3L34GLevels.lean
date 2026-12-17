@@ -60,6 +60,6 @@ theorem l34g_levels23 [Finite G] (hKB : Asc82FactPocketLift) (hLB : AschLBalance
     refine l34g_level3 hKB hLB hA2 hA hdat₂ hv hvv₂ hne₂ hww (hw₁ u₂ hdat₂.mem) ?_
     intro l hl
     refine hw₂ l ?_
-    rwa [l34g_conjugate_conjugate, hxv, ← l34g_conjugate_conjugate] at hl
+    rwa [GF2Type.CenterFour.cj_conj_conj, hxv, ← GF2Type.CenterFour.cj_conj_conj] at hl
 
 end CFSG.OddStandard.SmallF3.Omega

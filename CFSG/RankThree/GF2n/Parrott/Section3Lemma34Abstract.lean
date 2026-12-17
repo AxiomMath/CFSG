@@ -5,6 +5,7 @@ import CFSG.RankThree.GF2n.Parrott.Section3Lemma34IndexTwo
 import CFSG.RankThree.GF2n.Parrott.Section3Lemma34Config
 import CFSG.GroupTheory.SmallFixedTwoGroup.PropBTransfer
 import CFSG.Quasithin.Recognition.L34CIT.Count
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -117,7 +118,7 @@ theorem lemma34_abstract {Y : Type} [Group Y] [Finite Y] (M D : Subgroup Y)
   obtain ⟨π, hs, hk⟩ := hπ
   refine ⟨K, hKn, hK2, hDK, hMK, eq_inf_of_relIndex_two hs hk hDK hrel, C.card_eq, ?_⟩
   intro L hLK hL2
-  exact CFSG.GroupTheory.SmallFixedTwoGroup.index_ne_two_of_commutator_eq_top
+  exact index_ne_two_of_commutator_eq_top
     (C.commutator_eq_top C.card_eq) (L.subgroupOf K) hL2
 
 end CFSG.RankThree.GF2n.Parrott

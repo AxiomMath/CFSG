@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsGeneric
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -46,8 +48,8 @@ theorem perm_pow_four_of_commute_swap {p : Equiv.Perm (Fin 8)} {a b : Fin 8} (ha
   rw [← Equiv.Perm.lcm_cycleType, Multiset.lcm_dvd]
   intro n hn
   have hn2 : 2 ≤ n := Equiv.Perm.two_le_of_mem_cycleType hn
-  have hn8 : n ≤ 8 := (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
-    (by simpa using Finset.card_le_univ p.support)
+  have hn8 : n ≤ 8 := (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hn).trans
+    (by simpa using Finset.card_le_univ p.supportFinset)
   have hndvd : n ∣ 2 ^ m :=
     (Equiv.Perm.dvd_of_mem_cycleType hn).trans (orderOf_dvd_of_pow_eq_one hp)
   obtain ⟨k, hk, hnk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hndvd
@@ -62,21 +64,21 @@ theorem perm_pow_four_of_commute_swap {p : Equiv.Perm (Fin 8)} {a b : Fin 8} (ha
   · exfalso
     rw [hnk] at hn
     obtain ⟨c, σ, hpc, hdisj, hcyc, hcard⟩ := Equiv.Perm.mem_cycleType_iff.mp hn
-    have hsupp : c.support = Finset.univ := by
+    have hsupp : c.supportFinset = Finset.univ := by
       apply Finset.eq_univ_of_card
       rw [hcard]; simp
     have hσ : σ = 1 := by
-      rw [← Equiv.Perm.support_eq_empty_iff]
+      rw [← Equiv.Perm.supportFinset_eq_empty_iff]
       rw [Finset.eq_empty_iff_forall_notMem]
       intro x hx
-      have := Equiv.Perm.disjoint_iff_disjoint_support.mp hdisj
+      have := Equiv.Perm.disjoint_iff_disjoint_supportFinset.mp hdisj
       rw [Finset.disjoint_left] at this
       exact this (by rw [hsupp]; exact Finset.mem_univ x) hx
     rw [hσ, mul_one] at hpc
     subst hpc
     have hpa : p a ≠ a := by
-      have : a ∈ p.support := by rw [hsupp]; exact Finset.mem_univ a
-      exact Equiv.Perm.mem_support.mp this
+      have : a ∈ p.supportFinset := by rw [hsupp]; exact Finset.mem_univ a
+      exact Equiv.Perm.mem_supportFinset_iff.mp this
     have hpb : p b = Equiv.swap a b (p a) := by
       have := congrArg (fun f => f a) hc
       simpa using this
@@ -111,19 +113,6 @@ theorem mem_B1_iff {σ : Equiv.Perm (Fin 8)} : σ ∈ B1 ↔ σ * zeta8 = zeta8 
   -- `mem_centralizer_singleton_iff` now yields `Commute σ zeta8`, defeq to the stated equation
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact Iff.rfl
-
-theorem fin8_forall {P : Fin 8 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4)
-    (h5 : P 5) (h6 : P 6) (h7 : P 7) : ∀ k, P k := by
-  intro k
-  fin_cases k
-  · exact h0
-  · exact h1
-  · exact h2
-  · exact h3
-  · exact h4
-  · exact h5
-  · exact h6
-  · exact h7
 
 @[expose] def E8 : Subgroup (Equiv.Perm (Fin 8)) where
   carrier := {σ | ∀ k, σ k = k ∨ σ k = zeta8 k}
@@ -215,7 +204,7 @@ theorem centralizer_E8_le {σ : Equiv.Perm (Fin 8)}
   have z5 : zeta8 5 = 4 := by decide
   have z6 : zeta8 6 = 7 := by decide
   have z7 : zeta8 7 = 6 := by decide
-  exact fin8_forall (by rw [z0]; exact a01.1) (by rw [z1]; exact Or.symm a01.2)
+  exact fin8_cases (by rw [z0]; exact a01.1) (by rw [z1]; exact Or.symm a01.2)
     (by rw [z2]; exact a23.1) (by rw [z3]; exact Or.symm a23.2)
     (by rw [z4]; exact a45.1) (by rw [z5]; exact Or.symm a45.2)
     (by rw [z6]; exact a67.1) (by rw [z7]; exact Or.symm a67.2)
@@ -260,10 +249,6 @@ theorem P8_le_B1 : P8 ≤ B1 := by
 
 theorem swap01_mem_B1 : (Equiv.swap 0 1 : Equiv.Perm (Fin 8)) ∈ B1 :=
   mem_B1_iff.mpr (by decide)
-
-theorem card_perm_fin8 : Nat.card (Equiv.Perm (Fin 8)) = 40320 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  simp [Nat.factorial]
 
 theorem exists_perm_conj_swap {c d : Fin 8} (hcd : c ≠ d) :
     ∃ ρ : Equiv.Perm (Fin 8), ρ * Equiv.swap 0 1 * ρ⁻¹ = Equiv.swap c d := by
@@ -317,29 +302,12 @@ theorem V8_sq {x : Equiv.Perm (Fin 8)} (hx : x ∈ V8) : x * x = 1 := by
   rw [codeN_mul, codeN_one]
   exact h _ (mem_V8_iff.mp hx)
 
-theorem mem_normalizer_of_forall_conj {H : Type*} [Group H] [Finite H] {E : Subgroup H} {g : H}
-    (h : ∀ y ∈ E, g * y * g⁻¹ ∈ E) : g ∈ Subgroup.normalizer (E : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  let φ : ↥E → ↥E := fun z => ⟨g * z * g⁻¹, h z z.2⟩
-  have hinj : Function.Injective φ := by
-    intro a b hab
-    have h1 : g * (a : H) * g⁻¹ = g * (b : H) * g⁻¹ := congrArg Subtype.val hab
-    apply Subtype.ext
-    simpa using h1
-  obtain ⟨z, hz⟩ := Finite.injective_iff_surjective.mp hinj ⟨g * y * g⁻¹, hy⟩
-  have h1 : g * (z : H) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hz
-  have : (z : H) = y := by simpa using h1
-  rw [← this]
-  exact z.2
-
 @[expose] def B2 : Subgroup (Equiv.Perm (Fin 8)) := Subgroup.normalizer (V8 : Set (Equiv.Perm (Fin 8)))
 
 theorem mem_B2_of_codes {g : Equiv.Perm (Fin 8)}
     (h : ∀ c ∈ v8Codes, ∃ c' ∈ v8Codes, Core.cmul (codeN 8 g) c = Core.cmul c' (codeN 8 g)) :
     g ∈ B2 := by
-  apply mem_normalizer_of_forall_conj
+  apply mem_normalizer_of_forall
   intro y hy
   obtain ⟨c', hc', hcc⟩ := h _ (mem_V8_iff.mp hy)
   obtain ⟨y', hy', rfl⟩ := exists_V8_of_code hc'

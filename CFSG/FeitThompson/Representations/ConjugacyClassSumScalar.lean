@@ -3,6 +3,7 @@ module
 public import Mathlib.RepresentationTheory.Character
 public import CFSG.FeitThompson.Representations.CommutingOperatorFiniteScalarField
 public import CFSG.FeitThompson.Representations.SchurLemmaAlgebraicallyClosed
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -84,7 +85,7 @@ theorem trace_asAlgebraHom_conjClassSum [FiniteDimensional k V] (ρ : Representa
 omit [Finite G] in
 theorem character_one_ne_zero [CharZero k] [FiniteDimensional k V] (ρ : Representation k G V)
     [ρ.IsIrreducible] : ρ.character 1 ≠ 0 := by
-  have : Nontrivial V := nontrivial_of_isIrreducible ρ
+  have : Nontrivial V := irreducible_module_nontrivial ρ
   rw [Representation.char_one]
   exact Nat.cast_ne_zero.2 (Module.finrank_pos (R := k) (M := V)).ne'
 

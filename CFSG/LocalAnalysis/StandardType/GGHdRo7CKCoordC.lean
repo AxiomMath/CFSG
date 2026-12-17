@@ -1,20 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CCoordDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7CKCoordAux_zmod3_eq_one_or_neg_one (z : ZMod 3) (hz : z ≠ 0) :
-    z = 1 ∨ z = -1 := by
-  have h : ∀ z : ZMod 3, z = 0 ∨ z = 1 ∨ z = -1 := by decide
-  rcases h z with h | h | h
-  · exact absurd h hz
-  · exact Or.inl h
-  · exact Or.inr h
 
 private lemma hdRo7CKCoordAux_sign3 {p : ℕ} {a b c : ZMod p}
     (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) (hc : c = 1 ∨ c = -1) :
@@ -216,9 +210,9 @@ theorem hdRo7CKCoordAux_normalize {G : Type} [Group G] (p : ℕ) (hp3 : p = 3) (
     have := (hsupp j hj).mpr (Or.inr rfl)
     simpa [u] using this
   have hui1 : Multiplicative.toAdd (u i) = 1 ∨ Multiplicative.toAdd (u i) = -1 :=
-    hdRo7CKCoordAux_zmod3_eq_one_or_neg_one _ hui
+    omm_sign_eq _ hui
   have huj1 : Multiplicative.toAdd (u j) = 1 ∨ Multiplicative.toAdd (u j) = -1 :=
-    hdRo7CKCoordAux_zmod3_eq_one_or_neg_one _ huj
+    omm_sign_eq _ huj
   have hne_a_s : a ≠ Equiv.swap i a j := by
     intro h
     have hji : j = i := (Equiv.swap_apply_eq_iff.mp h.symm).trans (Equiv.swap_apply_right i a)

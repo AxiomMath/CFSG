@@ -12,21 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 omit [Finite G] in
-private theorem actsAs_pow' {g : G} {α : MulAut (L ⧸ center L)} (h : ActsAs L g α) (n : ℕ) :
-    ActsAs L (g ^ n) (α ^ n) := by
-  induction n with
-  | zero => simpa using actsAs_one L
-  | succ n ih => rw [pow_succ, pow_succ]; exact actsAs_mul L ih h
-
-private theorem actsAs_zpow' {g : G} {α : MulAut (L ⧸ center L)} (h : ActsAs L g α) (k : ℤ) :
-    ActsAs L (g ^ k) (α ^ k) := by
-  rcases lt_or_ge k 0 with hk | hk
-  · obtain ⟨n, rfl⟩ := Int.eq_negSucc_of_lt_zero hk
-    simpa [zpow_negSucc] using actsAs_inv L (actsAs_pow' h (n + 1))
-  · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hk
-    simpa [zpow_natCast] using actsAs_pow' h n
-
-omit [Finite G] in
 private theorem eq_one_of_pow_eq_one_of_odd {x : G} (h2 : IsPGroup 2 ↥(zpowers x)) {M : ℕ}
     (hM : Odd M) (hxM : x ^ M = 1) : x = 1 := by
   obtain ⟨k, hk⟩ := isPGroup_iff_pow_pow_eq_one.mp h2 ⟨x, Subgroup.mem_zpowers x⟩
@@ -84,7 +69,7 @@ theorem actsTransitively_of_jSub [Group.IsPerfect ↥L] (hZ : Odd (Nat.card ↥(
   have hx2 : IsPGroup 2 ↥(zpowers (v⁻¹ * (k ^ n * u * (k ^ n)⁻¹))) :=
     hV2.to_le (Subgroup.zpowers_le.mpr hxV)
   have hxacts : ActsAs L (v⁻¹ * (k ^ n * u * (k ^ n)⁻¹)) (αv⁻¹ * (κ * αu * κ⁻¹)) := by
-    have h1 : ActsAs L (k ^ n) (α ^ n) := actsAs_zpow' hkα n
+    have h1 : ActsAs L (k ^ n) (α ^ n) := actsAs_zpow hkα n
     rw [hn] at h1
     exact actsAs_mul L (actsAs_inv L hvα)
       (actsAs_mul L (actsAs_mul L h1 huα) (actsAs_inv L h1))

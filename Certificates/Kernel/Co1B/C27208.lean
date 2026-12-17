@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Co1B.C27207
 public import Certificates.Kernel.Co1B.Chk27208
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -43,7 +45,7 @@ theorem cx_eq {x : Nat} (hx : x < 64) : cx x = unpackR 24 (gK x) := by
     rw [(spinK_ATK kSpin).1, List.length_map, (spinK_ATK kSpin).2.2]
   have h := mx_unpack rfl hC hW A_eq (spinK_ATK kSpin).2.1 hl x
   rw [cx, h]
-  exact (beq_of_eqK (allN_true' kc.1 x hx)).symm
+  exact (beq_of_eqK (CFSG.KC.Co1F2.ctAllN_spec kc.1 x hx)).symm
 
 theorem gd_lt : ∀ x ∈ gdX, x < 64 := by decide
 
@@ -64,14 +66,12 @@ theorem aR_eq' : aR = unpackR 24 K.A1 := by
   rw [CertificateChecks.KernelSporSch.Co1Packed.aR_u, CFSG.KC.Co1T.unpack_eq_unpackR]
   rfl
 
-theorem orB_eq' (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem act_eq (M v : Nat) : act (unpackR 24 M) v = vmF 24 (trK 24 M) v := act_unpackR rfl v
 
 theorem tri_eq (T : Nat) : triTrivial (unpackR 24 T) = triK T twoBTris := by
   unfold triTrivial triK
   refine congrArg (List.all twoBTris) (funext fun p => ?_)
-  rw [strictB_eq', vecMulN_unpackR, orB_eq', orB_eq']
+  rw [CFSG.KC.SurjK.Pf.strictB_m, vecMulN_unpackR, CFSG.KC.HeAutK.oB_eq, CFSG.KC.HeAutK.oB_eq]
   apply Bool.eq_iff_iff.2
   simp only [Bool.or_eq_true, beq_iff_eq, Nat.beq_eq, or_assoc]
   exact Iff.rfl
@@ -88,8 +88,6 @@ theorem exclOK_eq {x : Nat} (hx : x < 64) (e u : Nat) :
     transposeRows_unpackR, tri_eq]
   simp only [act_eq]
   rfl
-
-theorem mul_eq (A B : Nat) : mul (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulWK A B) := mul_unpackW A B
 
 open Certificates in
 open CFSG.EvenSporadicStandard.Co1Cent in
@@ -111,26 +109,26 @@ theorem c27208 : classOK = true := by
   · rw [gdRows_eq, List.all_map, List.all_eq_true]
     intro x hx
     simp only [Function.comp_apply]
-    rw [mul_eq, mul_eq, one_eq, beq_unpack, beq_unpack]
+    rw [mul_unpackWK, mul_unpackWK, one_eq, beq_unpack, beq_unpack]
     exact List.all_eq_true.1 k3 x hx
   · rw [gdRows_eq, List.all_map, List.all_eq_true]
     intro x hx
     simp only [Function.comp_apply, List.all_map, List.all_eq_true]
     intro y hy
-    rw [mul_eq, mul_eq, mul_eq, mul_eq, one_eq, beq_unpack, beq_unpack, beq_unpack]
+    rw [mul_unpackWK, mul_unpackWK, mul_unpackWK, mul_unpackWK, one_eq, beq_unpack, beq_unpack, beq_unpack]
     exact List.all_eq_true.1 (List.all_eq_true.1 k4 x hx) y hy
   · rw [gdRows_eq, List.filter_map, List.length_map]
     have e : List.filter ((fun G => mul G G == one) ∘ fun x => unpackR 24 (gK x)) gdX =
         List.filter (fun x => eqK (mulWK (gK x) (gK x)) oneK) gdX := by
       refine List.filter_congr fun x _ => ?_
-      rw [Function.comp_apply, mul_eq, one_eq, beq_unpack]
+      rw [Function.comp_apply, mul_unpackWK, one_eq, beq_unpack]
     rw [e]
     exact k5
   · rw [gdRows_eq, List.all_map, List.all_eq_true]
     intro x hx
     simp only [Function.comp_apply, List.all_map, List.all_eq_true]
     intro y hy
-    rw [inv_eq hx, inv_eq hy, mul_eq, mul_eq, mul_eq, mul_eq, one_eq, beq_unpack]
+    rw [inv_eq hx, inv_eq hy, mul_unpackWK, mul_unpackWK, mul_unpackWK, mul_unpackWK, one_eq, beq_unpack]
     exact List.all_eq_true.1 (List.all_eq_true.1 k6 x hx) y hy
   · rw [List.all_eq_true]
     intro x hx

@@ -10,12 +10,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
 public import CFSG.LocalAnalysis.LargeEvenClassification.CommutingElementaryProduct
 public import CFSG.GH74.KGroups.L34Tables
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GH74.Generic.S3.LeavesFine
 public import CFSG.GH74.Generic.S3.Lem37
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -30,56 +31,6 @@ namespace S3Rk2Basic
 section Sup
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup_of_le_normalizer {N H : Subgroup G} (hH : H ≤ normalizer (N : Set G))
-    {g : G} (hg : g ∈ N ⊔ H) : ∃ n ∈ N, ∃ h ∈ H, g = n * h := by
-  have hconj : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N := fun h hh n hn =>
-    (Subgroup.mem_normalizer_iff.1 (hH hh) n).1 hn
-  let S : Subgroup G :=
-    { carrier := {g | ∃ n ∈ N, ∃ h ∈ H, g = n * h}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨n₁, hn₁, h₁, hh₁, rfl⟩ ⟨n₂, hn₂, h₂, hh₂, rfl⟩
-        refine ⟨n₁ * (h₁ * n₂ * h₁⁻¹), mul_mem hn₁ (hconj h₁ hh₁ n₂ hn₂), h₁ * h₂, mul_mem hh₁ hh₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨n, hn, h, hh, rfl⟩
-        refine ⟨h⁻¹ * n⁻¹ * h⁻¹⁻¹, ?_, h⁻¹, inv_mem hh, ?_⟩
-        · exact hconj h⁻¹ (inv_mem hh) n⁻¹ (inv_mem hn)
-        · group }
-  have hle : N ⊔ H ≤ S := sup_le (fun n hn => ⟨n, hn, 1, one_mem _, by simp⟩)
-    (fun h hh => ⟨1, one_mem _, h, hh, by simp⟩)
-  exact hle hg
-
-theorem isElementaryAbelian_sup {H K : Subgroup G}
-    (hH : CFSG.IsElementaryAbelian 2 ↥H)
-    (hK : CFSG.IsElementaryAbelian 2 ↥K) (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    CFSG.IsElementaryAbelian 2 ↥(H ⊔ K) := by
-  have hHc : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥H) ⟨b, hb⟩)
-  have hKc : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥K) ⟨b, hb⟩)
-  have hHs : ∀ a ∈ H, a * a = 1 := fun a ha => by
-    rw [← sq]; exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := H) a ha
-  have hKs : ∀ a ∈ K, a * a = 1 := fun a ha => by
-    rw [← sq]; exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := K) a ha
-  refine C3.Layer1.Back.isElementaryAbelian_of_forall ?_ ?_
-  · intro u hu v hv
-    obtain ⟨h, hh, k, hk, rfl⟩ := S3Rk1Basic.exists_mul_of_mem_sup hc hu
-    obtain ⟨h', hh', k', hk', rfl⟩ := S3Rk1Basic.exists_mul_of_mem_sup hc hv
-    calc h * k * (h' * k') = h * (k * h') * k' := by group
-      _ = h * (h' * k) * k' := by rw [← hc h' hh' k hk]
-      _ = h * h' * (k * k') := by group
-      _ = h' * h * (k' * k) := by rw [hHc h hh h' hh', hKc k hk k' hk']
-      _ = h' * (h * k') * k := by group
-      _ = h' * (k' * h) * k := by rw [hc h hh k' hk']
-      _ = h' * k' * (h * k) := by group
-  · intro u hu
-    obtain ⟨h, hh, k, hk, rfl⟩ := S3Rk1Basic.exists_mul_of_mem_sup hc hu
-    calc h * k * (h * k) = h * (k * h) * k := by group
-      _ = h * (h * k) * k := by rw [← hc h hh k hk]
-      _ = (h * h) * (k * k) := by group
-      _ = 1 := by rw [hHs h hh, hKs k hk, one_mul]
 
 end Sup
 
@@ -104,9 +55,6 @@ theorem x_mem_cxk (d : KCData x K) : x ∈ CxK x K := by
   exact C3.Layer1.Back.mem_centralizerSection_of_centralizes
     (fun k hk => (Subgroup.mem_centralizer_singleton_iff.1 (d.le_centralizer hk)).symm)
     Th2Sig6.pPrimeCoreOf_le
-
-omit [Finite G] in
-theorem cxk_le_centralizer : CxK x K ≤ centralizer ({x} : Set G) := inf_le_left
 
 omit [Finite G] in
 theorem cxk_le_normalizer : CxK x K ≤ normalizer (K : Set G) := fun _ hc =>
@@ -146,21 +94,21 @@ theorem invol_cxk (d : KCData x K) {u : G} (hu : u ∈ CxK x K) (hu2 : u * u = 1
   have hu2' : orderOf u = 2 := by
     refine orderOf_eq_prime (by rw [sq]; exact hu2) hu1
   have hcomm : u * x = x * u := Subgroup.mem_centralizer_singleton_iff.1
-    (cxk_le_centralizer (x := x) (K := K) hu)
+    (IsAConfigW.CxK_le_C (x := x) (K := K) hu)
   have hx2 := d.ord
   obtain ⟨V, -, hV, hVcard⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute
       (x := (⟨u, hu⟩ : ↥(CxK x K))) (y := ⟨x, hxC⟩) (by rw [Subgroup.orderOf_mk]; exact hu2')
       (by rw [Subgroup.orderOf_mk]; exact hx2) (Subtype.ext hcomm)
       (fun h => hux (congrArg Subtype.val h))
-  have := CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two V hV (k := 2) (by rw [hVcard]; norm_num)
+  have := RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two V hV (k := 2) (by rw [hVcard]; norm_num)
   have h1 := d.rank1
   omega
 
 theorem decomp_cxk (d : KCData x K) {c : G} (hc : c ∈ CxK x K) (hc2 : c * c ∈ pPrimeCoreOf 2 K) :
     ∃ o ∈ pPrimeCoreOf 2 K, c = o ∨ c = o * x := by
   classical
-  have hodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := TwoThin.card_pPrimeCoreOf_odd K
+  have hodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := Stage2.Signalizer.L52Two.odd_card_O K
   obtain ⟨j, hj⟩ := hodd
   have hpow : (c * c) ^ Nat.card (pPrimeCoreOf 2 K) = 1 := by
     have h := pow_card_eq_one' (G := ↥(pPrimeCoreOf 2 K)) (x := ⟨c * c, hc2⟩)
@@ -185,7 +133,7 @@ theorem decomp_cxk (d : KCData x K) {c : G} (hc : c ∈ CxK x K) (hc2 : c * c �
 
 theorem invol_mem_sup (d : KCData x K) {b : G} (hb : b ∈ K ⊔ CxK x K) (hb2 : b * b = 1) :
     b ∈ K ∨ ∃ k ∈ K, b = k * x := by
-  obtain ⟨k, hk, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨k, hk, c, hc, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
     (N := K) (H := CxK x K) cxk_le_normalizer hb
   have hcN : c ∈ normalizer (K : Set G) := cxk_le_normalizer hc
   have hc2K : c * c ∈ K := by
@@ -224,7 +172,7 @@ theorem elemAb_le_sup (d : KCData x K) {B : Subgroup G} (hBM : B ≤ K ⊔ CxK x
   have hKx : ∀ k ∈ K, k * x = x * k := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.1 (d.le_centralizer hk)
   set F : Subgroup G := B ⊓ K with hF
-  have hFel : CFSG.IsElementaryAbelian 2 ↥F := Th2Sig6.isElementaryAbelian_of_le hBel inf_le_left
+  have hFel : CFSG.IsElementaryAbelian 2 ↥F := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel inf_le_left
   have hF4le : Nat.card ↥F ≤ 4 := S3Rk2Rank.card_le_four_of_le d.shape inf_le_right hFel
   have hdec : ∀ b ∈ B, b ∈ K ∨ ∃ k ∈ K, b = k * x := fun b hb =>
     invol_mem_sup d (hBM hb) (hBs b hb)
@@ -286,7 +234,7 @@ theorem elemAb_le_sup (d : KCData x K) {B : Subgroup G} (hBM : B ≤ K ⊔ CxK x
         _ = f * k₀ * x := by group
     exact (mul_right_cancel h2).symm
   have hsup : CFSG.IsElementaryAbelian 2 ↥(F ⊔ zpowers k₀) :=
-    isElementaryAbelian_sup hFel
+    C3.Layer1.Bk.isElementaryAbelian_sup_of_commute hFel
       (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact hk₀sq))
       (fun f hf k hk => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk

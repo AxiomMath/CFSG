@@ -153,8 +153,8 @@ theorem exists_pi_normalizer (hL : IsShort2 L) (h5 : IsAltType L 5)
   obtain ⟨β, hβ⟩ := exists_beta hL h5 α hα hαk
   set N := Subgroup.normalizer (L : Set G) with hN
   have hLN : L ≤ N := Subgroup.le_normalizer
-  have hQL : blockQ L ≤ N := (C1.blockQ_le L).trans hLN
-  have hUL : blockU L ≤ N := (C1.blockU_le_blockQ hL).trans hQL
+  have hQL : blockQ L ≤ N := (Setup.Campbell.blockQ_le_self L).trans hLN
+  have hUL : blockU L ≤ N := (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans hQL
   have hNQ : N ≤ Subgroup.normalizer (blockQ L : Set G) := fun g hg => C1.mem_normalizer_blockQ hg
   have hNU : N ≤ Subgroup.normalizer (blockU L : Set G) := fun g hg => C1.mem_normalizer_blockU hg
   have hLn : (L.subgroupOf N).Normal :=
@@ -171,7 +171,7 @@ theorem exists_pi_normalizer (hL : IsShort2 L) (h5 : IsAltType L 5)
   have hker' : ∀ ℓ : ↥(L.subgroupOf N), α' ℓ = 1 ↔ (ℓ : ↥N) ∈ (blockQ L).subgroupOf N := by
     intro ℓ
     show α (e1 ℓ) = 1 ↔ _
-    rw [← MonoidHom.mem_ker, hαk, mem_pCore_iff_mem_blockQ, Subgroup.mem_subgroupOf]
+    rw [← MonoidHom.mem_ker, hαk, ModA5.mem_pCore_iff_mem_blockQ', Subgroup.mem_subgroupOf]
     rfl
   have hβ' : ∀ (ℓ : ↥(L.subgroupOf N)) (u u' : ↥((blockU L).subgroupOf N)),
       (u' : ↥N) = (ℓ : ↥N) * (u : ↥N) * (ℓ : ↥N)⁻¹ →

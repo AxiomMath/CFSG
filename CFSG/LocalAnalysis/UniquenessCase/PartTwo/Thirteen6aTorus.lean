@@ -101,7 +101,7 @@ theorem s136a_exists_permutes_of_isL2 {D : Data G} {K : Subgroup G}
       ((CFSG.Blueprint.LieModel.classical_iff (t := .PSL) (n := 2) (p := 2) (f := a)
         (by decide)).mp hshape)
   obtain ⟨-, -, hcardB, -, hcommB, -, -⟩ := CFSG.Quasithin.H13.P31X.l2BorelFacts_holds a
-    (s13_two_le_of_isL2 hshape) (Bar2 K) ⊤ _ hPSL (s136a_isSylowTwoOf_bar hKM hKn)
+    (UC22.two_le_of_isL2 hshape) (Bar2 K) ⊤ _ hPSL (s136a_isSylowTwoOf_bar hKM hKn)
   rw [top_inf_eq] at hcardB
   refine s136a_exists_permutes_of_borel hKM hKn rfl hr hr2 ?_
     fun x y hx hy => hcommB x ⟨mem_top x, hx⟩ y ⟨mem_top y, hy⟩

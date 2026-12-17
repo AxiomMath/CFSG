@@ -52,7 +52,7 @@ theorem exists_pt_not_mem (H : Hyp4 S g) (hirr : ¬ S.IsReducible)
     rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
     refine ⟨m * c, ?_⟩
     have hcQ := conj_mem_QG' S c.2 H.conj_mem
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [ρ_cl_conj_z S m hcQ, Subgroup.coe_mul]
     group
   have hPne : P ≠ ⊥ := by
@@ -60,7 +60,7 @@ theorem exists_pt_not_mem (H : Hyp4 S g) (hirr : ¬ S.IsReducible)
     have : S.cl (((1 : S.M) : G) * g * S.z * (((1 : S.M) : G) * g)⁻¹) ∈ P :=
       Submodule.subset_span ⟨1, rfl⟩
     rw [h0, Submodule.mem_bot] at this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne (by simpa using this)
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne (by simpa using this)
   by_cases hPt : P = ⊤
   · exact hU (top_le_iff.mp (hPt ▸ hPU))
   · exact hirr ⟨P, hPne, hPt, hPinv⟩

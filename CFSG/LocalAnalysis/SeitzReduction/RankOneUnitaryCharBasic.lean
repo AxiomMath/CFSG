@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryRTwoData
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryRegularCoords
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -156,24 +158,6 @@ theorem exists_comm_of_mem (hc : U3RootCoords T₁ σ u v) {A₁ : Subgroup G} (
 
 end U3RootCoords
 
-theorem comm_sup_of_comm {G : Type*} [Group G] {B R : Subgroup G}
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hR : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x)
-    (hBR : ∀ b ∈ B, ∀ r ∈ R, b * r = r * b) : ∀ x ∈ B ⊔ R, ∀ y ∈ B ⊔ R, x * y = y * x := by
-  have hle : B ≤ normalizer (R : Set G) :=
-    le_trans (fun b hb => mem_centralizer_iff.mpr fun r hr => (hBR b hb r hr).symm)
-      (centralizer_le_normalizer _)
-  intro x hx y hy
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right B R hle] at hx hy
-  obtain ⟨b, hb, r, hr, rfl⟩ := hx
-  obtain ⟨b', hb', r', hr', rfl⟩ := hy
-  calc b * r * (b' * r') = b * (r * b') * r' := by group
-    _ = b * (b' * r) * r' := by rw [hBR b' hb' r hr]
-    _ = (b * b') * (r * r') := by group
-    _ = (b' * b) * (r' * r) := by rw [hB b hb b' hb', hR r hr r' hr']
-    _ = b' * (b * r') * r := by group
-    _ = b' * (r' * b) * r := by rw [hBR b hb r' hr']
-    _ = b' * r' * (b * r) := by group
-
 namespace U3R2
 
 variable {G : Type} [Group G] [Finite G] {L T₁ R₂ : Subgroup G} {t : G} {f : ℕ}
@@ -209,7 +193,7 @@ theorem center_sup_eq (hR : U3R2 G L T₁ R₂ t f) :
     obtain ⟨y, hy, r, hr, rfl⟩ := hR.mem_sup_iff.mp hx
     have hyA : y ∈ szA₁ T₁ := by
       refine mem_szA₁.mpr ⟨hy, mem_centralizer_iff.mpr fun z hz => ?_⟩
-      have h1 := mem_centralizer_iff.mp hxc z (mem_sup_left hz)
+      have h1 := mem_centralizer_iff.mp hxc z (Subgroup.mem_sup_left hz)
       have h2 : z * r = r * z := hR.commT₁ z hz r hr
       calc z * y = z * (y * r) * r⁻¹ := by group
         _ = y * r * z * r⁻¹ := by rw [h1]
@@ -237,7 +221,7 @@ theorem t_mem_normalizer_sup (hR : U3R2 G L T₁ R₂ t f) :
         _ = (y * t) * r * t⁻¹ := by rw [hyt]
         _ = y * (t * r * t⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hy) (mem_sup_right (hR.tN r hr))
+    exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (hR.tN r hr))
   refine mem_normalizer_iff.mpr fun x => ⟨key x, fun hx => ?_⟩
   have h1 := key _ hx
   rwa [hR.t_inv, show t * (t * x * t) * t = (t * t) * x * (t * t) by group, ← sq, hR.t_sq,
@@ -283,9 +267,9 @@ theorem card_sup_le_of_comm (hR : U3R2 G L T₁ R₂ t f)
     have hx' : x ∈ T₁ ⊔ R₂ := (sup_le hB le_sup_right) hx
     obtain ⟨y, hy, r, hr, rfl⟩ := hR.mem_sup_iff.mp hx'
     have hyB : y ∈ B ⊔ R₂ := by
-      have := mul_mem hx (inv_mem (mem_sup_right hr : r ∈ B ⊔ R₂))
+      have := mul_mem hx (inv_mem (Subgroup.mem_sup_right hr : r ∈ B ⊔ R₂))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hyB, hy⟩)) (mem_sup_right hr)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hyB, hy⟩)) (Subgroup.mem_sup_right hr)
   have hA : szA₁ T₁ ≤ B'' ⊓ R₂ := le_inf (le_inf (hR.le.trans le_sup_right) (szA₁_le T₁)) hR.le
   have hprod := CFSG.QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer
     ((inf_le_right : B'' ≤ T₁).trans hR.T₁_le_normalizer)
@@ -323,7 +307,7 @@ theorem card_le_of_comm (hR : U3R2 G L T₁ R₂ t f)
     obtain ⟨h, hh, z, hz, hhz'⟩ := hb'
     have hhz : h * z = b := hhz'
     have hzt : z = t := by
-      rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with rfl | rfl
+      rcases mem_zpowers_of_sq hR.t_sq hz with rfl | rfl
       · exact absurd (by rw [← hhz, mul_one]; exact hh) hbH
       · rfl
     rw [hzt] at hhz
@@ -387,7 +371,7 @@ theorem exists_comm_of_mem_sup (hR : U3R2 G L T₁ R₂ t f)
   obtain ⟨By, hByT, hByc, hyB, hAB, hBcard⟩ := hex y hy
   refine ⟨By ⊔ R₂, sup_le_sup_right hByT _,
     comm_sup_of_comm hByc hR.comm fun b hb r' hr' => hR.commT₁ b (hByT hb) r' hr',
-    mul_mem (mem_sup_left hyB) (mem_sup_right hr), ?_⟩
+    mul_mem (Subgroup.mem_sup_left hyB) (Subgroup.mem_sup_right hr), ?_⟩
   have hprod := CFSG.QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer
     (hByT.trans hR.T₁_le_normalizer)
   have hinf : By ⊓ R₂ = szA₁ T₁ := by
@@ -435,7 +419,7 @@ theorem normalizer_le (hR : U3R2 G L T₁ R₂ t f)
   have keyR : ∀ n ∈ normalizer (szR T₁ R₂ t : Set G), ∀ r ∈ R₂, n * r * n⁻¹ ∈ R₂ := by
     intro n hn r hr
     rw [← hR.center_sup_eq]
-    refine ⟨(mem_normalizer_iff.mp (hTR n hn) r).mp (mem_sup_right hr),
+    refine ⟨(mem_normalizer_iff.mp (hTR n hn) r).mp (Subgroup.mem_sup_right hr),
       mem_centralizer_iff.mpr fun y hy => ?_⟩
     have hy' : n⁻¹ * y * n ∈ T₁ ⊔ R₂ := by
       have := (mem_normalizer_iff.mp (hTR n⁻¹ (inv_mem hn)) y).mp hy

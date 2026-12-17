@@ -183,7 +183,7 @@ theorem a6_excl_witness {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) 
   have hval : (u * perm6 w * u * perm6 w2 * u * perm6 (Equiv.swap i j) *
       (u * perm6 w * u * perm6 w2 * u)⁻¹) (e6 k) = e6 (τ k) := by
     rw [hτ]
-    exact perm6_e6 τ k
+    exact a6_perm6_e6 τ k
   exact hnot (τ k) hval
 
 theorem a6_pattern (c a : V6) (hac : a ⬝ᵥ c = 2) (hsym : ∀ i j, a i = a j ↔ c i = c j)
@@ -414,7 +414,7 @@ theorem a6_excl {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {c a : V
         decide +kernel)
 
 
-private theorem a6s1_eq_of_basis {f g : V6 ≃ₗ[ZMod 3] V6} (h : ∀ i, f (e6 i) = g (e6 i)) :
+public theorem a6s1_eq_of_basis {f g : V6 ≃ₗ[ZMod 3] V6} (h : ∀ i, f (e6 i) = g (e6 i)) :
     f = g := by
   apply LinearEquiv.ext
   have h' : (f : V6 →ₗ[ZMod 3] V6) = (g : V6 →ₗ[ZMod 3] V6) := by

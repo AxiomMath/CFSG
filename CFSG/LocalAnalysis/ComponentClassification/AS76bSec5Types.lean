@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec5Coord
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -123,9 +124,6 @@ theorem add_eq_add_swap (two : ∀ v : V, v + v = 0) {a b c d : V} (h : a + b = 
     _ = c - a + (d + d) := by abel
     _ = a + c := by rw [two d, add_zero, sub_eq_add_neg, hneg, add_comm]
 
-theorem eq_of_add_eq_zero (two : ∀ v : V, v + v = 0) {a b : V} (h : a + b = 0) : a = b := by
-  rw [eq_neg_of_add_eq_zero_left h, neg_eq_of_add_eq_zero_left (two b)]
-
 theorem card_eq_two_pow [Finite V] (two : ∀ v : V, v + v = 0) (H : AddSubgroup V) :
     ∃ k : ℕ, Nat.card H = 2 ^ k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -243,7 +241,7 @@ theorem le_UW {T : AddSubgroup V} (hT : T ∈ members X R) (hTU : T ⊓ (R ⊔ U
     T ≤ U ⊔ W := by
   set hd := h.decomp
   by_contra hle
-  obtain ⟨s, hs, hsUW⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨s, hs, hsUW⟩ := not_le_iff_exists_mem_notMem.1 hle
   have hs0 : s ≠ 0 := fun h0 => hsUW (h0 ▸ zero_mem _)
   have hst : s + t ∈ T := T.add_mem hs ht
   have hst0 : s + t ≠ 0 := fun h0 => hsUW (h.eq_of_add_eq_zero' h0 ▸ htUW)

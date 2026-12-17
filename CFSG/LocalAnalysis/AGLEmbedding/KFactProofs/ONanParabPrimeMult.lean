@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,10 +31,6 @@ theorem card_center_dvd_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) {Y 
     exact Nat.card_congr (((CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess X).symm.trans
       eq).toEquiv)
   rwa [h2] at h1
-
-theorem card_multiplicative_zmod (a : ℕ) : Nat.card (Multiplicative (ZMod a)) = a := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod a) ≃ ZMod a)]
-  exact Nat.card_zmod a
 
 theorem sub_one_dvd_and_add_one_dvd (q : ℕ) (hq : 1 ≤ q) :
     q - 1 ∣ q ^ 2 - 1 ∧ q + 1 ∣ q ^ 2 - 1 := by

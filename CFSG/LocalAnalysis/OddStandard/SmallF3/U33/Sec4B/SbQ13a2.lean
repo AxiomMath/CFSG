@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP12f
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13a0
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -214,7 +215,7 @@ theorem q13a_tauQ (h : Q13Om t L S x₁ x₂ lam rho tau om) :
 
 theorem q13a_card_A (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     Nat.card (q13A t tau x₁ x₂ rho) = 2 ^ 4 := by
-  have horb := card_eq_ncard_conjIn_mul (ctxQ t tau x₁ x₂ rho) tau
+  have horb := L34Z.card_eq_ncard_conjIn_mul (ctxQ t tau x₁ x₂ rho) tau
   rw [q13a_tauQ h, l12_card_Q h.c11] at horb
   have hncard : (tau • (fourGrp x₁ x₂ : Set G)).ncard = 4 := by
     rw [Set.ncard_smul_set, ← Nat.card_coe_set_eq]

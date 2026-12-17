@@ -61,8 +61,8 @@ theorem false_of_d4_many {C : XCtx p f (𝒞 K) z}
     obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hle
     exact ⟨e, e.injective⟩
   obtain ⟨-, h0cl, -⟩ := hN (idx 0)
-  have hmsq : m * m = 1 := (isCentralInvolution_of_isClassicalMember h0cl).sq
-  have hm1 : m ≠ 1 := (isCentralInvolution_of_isClassicalMember h0cl).ne_one
+  have hmsq : m * m = 1 := (IsClassicalMember.isCentralInvolution h0cl).sq
+  have hm1 : m ≠ 1 := (IsClassicalMember.isCentralInvolution h0cl).ne_one
   obtain ⟨-, -, -, -, -, -, -, hm0, -⟩ := hN (idx 0)
   have hex : ∀ i, ∃ R ∈ fundamentalSubgroups (C.D.tag b) (compModel C.D b).D,
       modOdd z (exactCore z (N (idx i))) = R.map (C.psi b) ∧

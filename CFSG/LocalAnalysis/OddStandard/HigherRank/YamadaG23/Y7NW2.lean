@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7NW1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,35 +12,12 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 variable {G : Type} [Group G] [Finite G] {t g : G} {P U S F : Subgroup G}
 
 omit [Finite G] in
-private lemma inv_mul_inv_comm {a b : G} (h : a * b = b * a) : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-  rw [← mul_inv_rev, ← mul_inv_rev, h]
-
-omit [Finite G] in
-private lemma mul_inv_comm {a b : G} (h : a * b = b * a) : b * a⁻¹ = a⁻¹ * b := by
-  have hinv : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := inv_mul_inv_comm h
-  calc b * a⁻¹ = (a⁻¹ * (a * b)) * a⁻¹ := by group
-    _ = (a⁻¹ * (b * a)) * a⁻¹ := by rw [h]
-    _ = a⁻¹ * b := by group
-
-omit [Finite G] in
 private lemma conj_conjSub_eq {t g v : G} (htg : t * g = g * t) :
     g * (t * v * t⁻¹) * g⁻¹ = t * (g * v * g⁻¹) * t⁻¹ := by
   calc g * (t * v * t⁻¹) * g⁻¹ = (g * t) * v * (t⁻¹ * g⁻¹) := by group
     _ = (t * g) * v * (t⁻¹ * g⁻¹) := by rw [← htg]
     _ = (t * g) * v * (g⁻¹ * t⁻¹) := by rw [inv_mul_inv_comm htg]
     _ = t * (g * v * g⁻¹) * t⁻¹ := by group
-
-omit [Finite G] in
-private lemma conj_comm_zpowers {t g v : G} (htg : t * g = g * t) (hgv : g * v = v * g) :
-    g * (t * v * t⁻¹) = (t * v * t⁻¹) * g := by
-  have hgtinv : g * t⁻¹ = t⁻¹ * g := mul_inv_comm htg
-  calc g * (t * v * t⁻¹) = (g * t) * v * t⁻¹ := by group
-    _ = (t * g) * v * t⁻¹ := by rw [← htg]
-    _ = t * (g * v) * t⁻¹ := by group
-    _ = t * (v * g) * t⁻¹ := by rw [hgv]
-    _ = t * v * (g * t⁻¹) := by group
-    _ = t * v * (t⁻¹ * g) := by rw [hgtinv]
-    _ = (t * v * t⁻¹) * g := by group
 
 omit [Finite G] in
 private lemma Wr7.conj_mem_of_normalizes (h : Wr7 t P U) {g : G} (htg : t * g = g * t)
@@ -129,7 +107,7 @@ theorem y7n_coset_cover (h : Wr7 t P U) (hS : centEl P t = S) (hF : SgFacts S F 
       exact hABg_mem ha
     exact (Subgroup.mem_centralizer_iff.mp haC z hz).symm
   have hABZ : IsElemAbelian 2 ((FU ⊔ conjSub t FU) ⊔ zpowers g) :=
-    hAB.sup_of_commute (isElemAbelian_zpowers hF.g_sq) hcommZ
+    hAB.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hF.g_sq) hcommZ
   have hdisj : Disjoint FU (conjSub t FU) := by
     rw [disjoint_iff]
     apply le_antisymm _ bot_le

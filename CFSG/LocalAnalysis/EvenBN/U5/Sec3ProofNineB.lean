@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedParts
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B6Four
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -56,9 +58,9 @@ theorem sec39b_mem_D_or (hd : d.Hyp) (hB₆ : d.B₆ = d.D ⊔ zpowers d.t) {x :
   have hle : zpowers d.t ≤ normalizer (d.D : Set G) := by
     rw [zpowers_le]
     exact hd.t_mem_normalizer_D
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hle hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hle hx
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
-  rcases zpow_eq_one_or_eq_of_mul_self hd.t_mul_t k with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hd.t_mul_t k with h1 | h1
   · left
     rw [h1, mul_one]
     exact ha
@@ -68,7 +70,7 @@ theorem sec39b_mem_D_or (hd : d.Hyp) (hB₆ : d.B₆ = d.D ⊔ zpowers d.t) {x :
 theorem sec39b_F_le_D (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (hB₆ : d.B₆ = d.D ⊔ zpowers d.t) (hFc : d.F ≤ centralizer (d.D : Set G)) : d.F ≤ d.D := by
   intro x hx
-  have hxB : x ∈ d.B₆ := hd.FB₃_le_B₆ hGMS (mem_sup_left hx)
+  have hxB : x ∈ d.B₆ := hd.FB₃_le_B₆ hGMS (Subgroup.mem_sup_left hx)
   rcases sec39b_mem_D_or hd hB₆ hxB with h1 | ⟨a, ha, hxa⟩
   · exact h1
   · exfalso
@@ -84,21 +86,6 @@ theorem sec39b_F_le_D (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp
       _ = a⁻¹ * (y * x) := by group
       _ = a⁻¹ * (x * y) := by rw [hFab y hy x hx]
       _ = (a⁻¹ * x) * y := by group
-
-theorem sec39b_A₃_le_D (hd : d.Hyp) {S : Subgroup G} (hP : d.P ≤ S) (ha : d.Sec39a S)
-    (hFD : d.F ≤ d.D) : d.A₃ ≤ d.D := by
-  obtain ⟨_, _, _, _, _, _, _, hA₃, _, _, _, _⟩ := d.sec2_1_two hd.two_le
-  have h2 : d.P ⊓ centralizer (d.I₂ : Set G) ≤ d.D := fun x hx => by
-    have : x ∈ S ⊓ centralizer (d.I₂ : Set G) := ⟨hP hx.1, hx.2⟩
-    rw [← ha.cD₂] at this
-    exact this.1
-  have h5 : d.P ⊓ centralizer (d.I₅ : Set G) ≤ d.D := fun x hx => by
-    have : x ∈ S ⊓ centralizer (d.I₅ : Set G) := ⟨hP hx.1, hx.2⟩
-    rw [← ha.cD₅] at this
-    exact this.1
-  intro x hx
-  rw [hA₃] at hx
-  exact (sup_le (sup_le (hd.A₁_le_F.trans hFD) h2) h5) hx
 
 theorem sec39b_mem_A₁_of_comm (hd : d.Hyp) {y a : G} (hy : y ∈ d.F) (ha : a ∈ d.A₃)
     (h : ∀ b ∈ d.A₃, b * (y * a) = (y * a) * b) : a ∈ d.A₁ := by
@@ -119,7 +106,7 @@ theorem sec39b_centralizer_A₃_le_F (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
     {w : G} (hwD : w ∈ d.D) (hw : ∀ b ∈ d.A₃, b * w = w * b) : w ∈ d.F := by
   have hwB : w ∈ d.B₆ := by
     rw [hB₆]
-    exact mem_sup_left hwD
+    exact Subgroup.mem_sup_left hwD
   have hcr := hd.cr_mem_FA₃ hGMS (d.B₆_le_normalizer hwB)
   obtain ⟨c, hc⟩ : ∃ c, c = w⁻¹ * d.t * w * d.t := ⟨_, rfl⟩
   rw [← hc] at hcr
@@ -130,7 +117,7 @@ theorem sec39b_centralizer_A₃_le_F (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
     rw [hc]
     exact ((((hbw.inv_right.mul_right hbt).mul_right hbw).mul_right hbt)).eq
   obtain ⟨y, hy, a, ha, hya⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer (hd.A₃_le_normalizer_F hGMS) hcr
+    ABGTheoremB.exists_mul_of_mem_sup (hd.A₃_le_normalizer_F hGMS) hcr
   have haZ : a ∈ d.A₁ :=
     sec39b_mem_A₁_of_comm hd hy ha fun b hb => hya ▸ hct b hb
   have hcF : c ∈ d.F := hya ▸ mul_mem hy (hd.A₁_le_F haZ)
@@ -159,8 +146,8 @@ theorem sec39b_sq_comm_A₃ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
   intro b hb
   have hsB : s ∈ d.B₆ := by
     rw [hB₆]
-    exact mem_sup_left hsD
-  have hf := hd.commutator_B₆_FA₃_mem_F hGMS hsB (mem_sup_right hb)
+    exact Subgroup.mem_sup_left hsD
+  have hf := hd.commutator_B₆_FA₃_mem_F hGMS hsB (Subgroup.mem_sup_right hb)
   obtain ⟨f₁, hf₁⟩ : ∃ f₁, f₁ = s * b * s⁻¹ * b⁻¹ := ⟨_, rfl⟩
   rw [← hf₁] at hf
   have := hd.isElementaryAbelian_F hGMS

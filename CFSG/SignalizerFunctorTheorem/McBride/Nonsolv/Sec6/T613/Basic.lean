@@ -45,23 +45,6 @@ theorem inf_centralizer_eq
   exact Subgroup.le_centralizer_iff.mp
     ((lcal_le hL).trans (h.isFunctor.thetaOf_le_centralizer hF.1))
 
-theorem kDown_eq_bot
-    (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
-    kDown (θ a) A = ⊥ :=
-  h.theorem_6_6_b (h.apply_mem_msig ha ha1) (thetaOf_le_apply ha ha1)
-
-theorem sol_eq_bot
-    (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
-    sol (θ a) = ⊥ :=
-  sol_eq_bot_of_kDown_eq_bot (kDown_eq_bot h ha ha1)
-
-theorem lcal_nonempty
-    (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
-    (lcal (θ a)).Nonempty := by
-  have hE := h.zpowers_mem_E1 ha ha1
-  have := h.lcal_thetaOf_nonempty hE.1 (h.ne_bot_of_mem_E1 hE)
-  rwa [h.isFunctor.thetaOf_zpowers ha ha1] at this
-
 theorem exists_conj_eq
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1)
     {J J' : Subgroup G} (hJ : J ∈ lcal (θ a)) (hJ' : J' ∈ lcal (θ a)) :

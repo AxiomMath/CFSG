@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch5Sec1BorelTorus
 public import CFSG.Quasithin.Vol2.Ch6S5Parab
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -25,23 +27,6 @@ open scoped IsMulCommutative
       E ⊓ pCoreOf 2 L1 = ⊥) ∧
     (∃ E : Subgroup G, E ≤ S ⊓ L2 ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ f ∧
       E ⊓ pCoreOf 2 L2 = ⊥)
-
-theorem eq_two_of_isL2Quot_sixty {m : ℕ} (hm : 1 ≤ m) {X : Type*} [Group X] (h : IsL2Quot m X)
-    (hX : Nat.card X = 60) : m = 2 := by
-  have hc := h.card hm
-  rw [hX] at hc
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · interval_cases m
-    norm_num at hc
-  · have h8 : 8 ≤ 2 ^ m := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hgt
-    have h64 : 64 ≤ 4 ^ m := by
-      calc 64 = 4 ^ 3 := by norm_num
-        _ ≤ 4 ^ m := Nat.pow_le_pow_right (by norm_num) hgt
-    have : 8 * 63 ≤ 2 ^ m * (4 ^ m - 1) := Nat.mul_le_mul h8 (by omega)
-    omega
 
 theorem normalizer_ne_top_of_two_perm5 {U : Subgroup (Equiv.Perm (Fin 5))} (hU : IsPGroup 2 U)
     (hU1 : U ≠ ⊥) : Subgroup.normalizer (U : Set (Equiv.Perm (Fin 5))) ≠ ⊤ := by
@@ -68,7 +53,7 @@ theorem mem_centralizer_ZS_of_mem_L (h : Hyp611Nat G T M L V n) {t : G} (htL : t
     have hEz : Multiplicative.toAdd (h.data.E z) = v := by simp [hzdef]
     have hz : (z : G) ∈ ch6ZS T L V := (h.mem_ZS_iff_line hv hle z).mpr ⟨1, by rw [hEz, one_smul]⟩
     have hz' : ((conjAct V m z : ↥V) : G) ∈ ch6ZS T L V := by
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact (Subgroup.mem_normalizer_iff.mp htZ z).mp hz
     obtain ⟨μ, hμ⟩ := (h.mem_ZS_iff_line hv hle (conjAct V m z)).mp hz'
     refine ⟨μ, ?_⟩
@@ -101,7 +86,7 @@ theorem mem_centralizer_ZS_of_mem_L (h : Hyp611Nat G T M L V n) {t : G} (htL : t
     rw [hc, hlin, hμ, hμ1, one_smul]
   rw [h.data.conj_apply] at h1
   have h2 := congrArg Subtype.val (h.data.E.injective (Multiplicative.toAdd.injective h1))
-  rw [conjAct_apply_coe] at h2
+  rw [Ch4.G2Ru.conjAct_apply_coe] at h2
   have h3 : t * z * t⁻¹ = z := h2
   calc z * t = (t * z * t⁻¹) * t := by rw [h3]
     _ = t * z := by group
@@ -145,8 +130,8 @@ theorem hyp111R_of_s5 (h432 : Stmt4_3_2) (hR1 : L2RankOneSylowFact)
     refine ⟨hD'B, by rw [hcD']; decide, ?_⟩
     obtain ⟨m, hm⟩ := hD''.2.2
     refine ⟨m, ?_⟩
-    have h1 := card_mul_relIndex_of_le hD''.1
-    have h2 := card_mul_relIndex_of_le hD'B
+    have h1 := card_mul_relIndex' hD''.1
+    have h2 := card_mul_relIndex' hD'B
     rw [hcD'', hm] at h1
     rw [hcD'] at h2
     omega
@@ -169,7 +154,7 @@ theorem hyp111R_of_s5 (h432 : Stmt4_3_2) (hR1 : L2RankOneSylowFact)
       le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le_of_isSylowTwoOf hsylM).trans hTX)
         (hXM.trans (le_normalizer_pCoreOf 2 M)) (pCoreOf_isPGroup 2 M)
     rw [h0, le_bot_iff] at hO
-    exact pCoreOf_ne_bot_of_isTwoLocal hT'.maxTwoLocal.1 hO
+    exact NQCore.pCoreOf_ne_bot_of_isTwoLocal hT'.maxTwoLocal.1 hO
   have hX2 : CharTwo (A ⊔ T' ⊔ borelOf L T') := by
     have hXZ : A ⊔ T' ⊔ borelOf L T' ≤ Subgroup.normalizer (ch6ZS T L V : Set G) :=
       sup_le (sup_le (hAI.trans (Subgroup.centralizer_le_normalizer _)) hT'Z) hBLZ
@@ -177,7 +162,7 @@ theorem hyp111R_of_s5 (h432 : Stmt4_3_2) (hR1 : L2RankOneSylowFact)
     refine charTwo_of_inH' h.qtke hT'syl ⟨hTX, fun h0 => ?_⟩
     have hZ : ch6ZS T L V ≤ pCoreOf 2 (A ⊔ T' ⊔ borelOf L T') :=
       le_pCoreOf_of_le_normalizer 2 (hZT.trans hTX) hXZ
-        ((B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le h.ZS_le)
+        ((G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le h.ZS_le)
     rw [h0, le_bot_iff] at hZ
     exact h.ZS_ne_bot hZ
   have hlistL : IsRankOneListed (oTwoQuot ↥L) := Or.inl ⟨2, by norm_num, h.isL2Quot_L⟩
@@ -193,17 +178,5 @@ theorem hyp111R_of_s5 (h432 : Stmt4_3_2) (hR1 : L2RankOneSylowFact)
     exact hAM (hM'eq ▸ (le_sup_right.trans (le_sup_left.trans hM'.2)))
   exact ⟨⟨h1, h2, ho2⟩, hT'.toHyp5_0_1.rankOneAt hR1,
     F1.rankOneAt_of_isRankOneSylow hsylA hrankA⟩
-
-theorem not_isSolvable_alt5_ch6 : ¬ Group.IsSolvable ↥(alternatingGroup (Fin 5)) := by
-  intro hs
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hc := (IsSimpleGroup.comm_iff_isSolvable (G := ↥(alternatingGroup (Fin 5)))).mpr hs
-  have h1 : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 5) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide
-  have h2 : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 3) ∈ alternatingGroup (Fin 5) := by
-    rw [Equiv.Perm.mem_alternatingGroup]; decide
-  have hne : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) * (Equiv.swap 0 1 * Equiv.swap 1 3) ≠
-      (Equiv.swap 0 1 * Equiv.swap 1 3) * (Equiv.swap 0 1 * Equiv.swap 1 2) := by decide
-  exact hne (congrArg Subtype.val (hc ⟨_, h1⟩ ⟨_, h2⟩))
 
 end CFSG.Quasithin.H13

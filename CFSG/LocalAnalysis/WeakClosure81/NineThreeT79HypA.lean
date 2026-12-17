@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.StronglyClosedTI.OddCore
 public import CFSG.GroupTheory.TIQuotientOdd
 public import CFSG.GroupTheory.PCore.InfPCoreOf
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -16,21 +18,9 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-private theorem nine3_fusionOddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    fusionOddCore X = CFSG.pPrimeCore 2 X := by
-  unfold fusionOddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  simp [Nat.coprime_two_left]
-
-private theorem nine3_odd_card_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  rw [nine3_fusionOddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem nine3_odd_card_fusionOddCoreOf (H : Subgroup G) : Odd (Nat.card (fusionOddCoreOf H)) := by
   rw [fusionOddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
-  exact nine3_odd_card_fusionOddCore ↥H
+  exact CGT.Timmesfeld75.odd_card_fusionOddCore ↥H
 
 theorem nine3_fusionOddCore_le_center (h : Nine3T79Setup V T A K S X p g x) :
     fusionOddCore ↥(nineH0 V K g) ≤ Subgroup.center ↥(nineH0 V K g) := by
@@ -49,7 +39,7 @@ theorem nine3_dcal_inf_fusionOddCore_eq_bot (h : Nine3T79Setup V T A K S X p g x
     D ⊓ fusionOddCoreOf (nineH0 V K g) = ⊥ := by
   obtain ⟨k, hk, rfl⟩ := hD
   have hD2 : IsPGroup 2 (conjSubgroup V k) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
+    G92.isPGroup_two_of_elem
       (E3.isElemAbelian_conjSubgroup h.hc.core.hyp7.1 k)
   refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
   obtain ⟨n, hn⟩ := hD2.exists_card_eq
@@ -112,7 +102,7 @@ theorem nine3_dcal_map_mem_omegaSet (h : Nine3T79Setup V T A K S X p g x)
   have hDH : D ≤ nineH0 V K g := nine3_dcal_le_H0 h.hc hD
   have hD2 : IsPGroup 2 D := by
     obtain ⟨k, hk, rfl⟩ := hD
-    exact CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
+    exact G92.isPGroup_two_of_elem
       (E3.isElemAbelian_conjSubgroup h.hc.core.hyp7.1 k)
   obtain ⟨k, hk, hkD⟩ := hD
   rw [mem_omegaSet]
@@ -189,7 +179,7 @@ private theorem nine3_isTI_subgroupOf {A H : Subgroup G} (hAH : A ≤ H) (hTI : 
       A ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup (y : G) A := by
     rw [Subgroup.map_inf _ _ _ H.subtype_injective,
       Subgroup.map_subgroupOf_eq_of_le hAH,
-      ← CFSG.GroupTheory.map_conjSubgroup H.subtype (A.subgroupOf H) y,
+      ← TimTI.timti_map_conj75 H.subtype (A.subgroupOf H) y,
       Subgroup.map_subgroupOf_eq_of_le hAH]
     rfl
   rcases h with hbot | htop
@@ -238,7 +228,7 @@ theorem nine3_normal_barE (h : Nine3T79Setup V T A K S X p g x) :
 theorem nine3_isTI_barV (h : Nine3T79Setup V T A K S X p g x) :
     IsTI (nine3BarV V K g) := by
   have hVsub2 : IsPGroup 2 (V.subgroupOf (nineH0 V K g)) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
+    G92.isPGroup_two_of_elem
       (IsElemAbelian.comap h.hc.core.hyp7.1 (f := (nineH0 V K g).subtype)
         (nineH0 V K g).subtype_injective)
   have hVsubTI : IsTI (V.subgroupOf (nineH0 V K g)) :=
@@ -251,7 +241,7 @@ theorem nine3_isTI_barV (h : Nine3T79Setup V T A K S X p g x) :
     intro q hq
     exact (Subgroup.mem_center_iff.mp (hZcenter hq) v).symm
   exact CFSG.GroupTheory.isTI_map_mk'_of_odd hVsub2 hVsubTI
-    (nine3_odd_card_fusionOddCore ↥(nineH0 V K g)) hTZ
+    (CGT.Timmesfeld75.odd_card_fusionOddCore ↥(nineH0 V K g)) hTZ
 
 theorem nine3_iSub_le_pCoreOf_kSub_barV (_h : Nine3T79Setup V T A K S X p g x) :
     iSub (nine3BarV V K g) (⊤ : Subgroup (nine3G1 V K g)) (nine3BarE V K g) ≤
@@ -279,12 +269,12 @@ theorem nine3_fusionOddCore_quotient_eq_bot (_h : Nine3T79Setup V T A K S X p g 
   have hcop : Nat.Coprime 2
       (Nat.card (QuotientGroup.mk' (fusionOddCore ↥(nineH0 V K g))).ker) := by
     rw [QuotientGroup.ker_mk']
-    exact Nat.coprime_two_left.mpr (nine3_odd_card_fusionOddCore ↥(nineH0 V K g))
+    exact Nat.coprime_two_left.mpr (CGT.Timmesfeld75.odd_card_fusionOddCore ↥(nineH0 V K g))
   have hmap := CFSG.Semidihedral.Local.pPrimeCore_map_eq_of_coprime_ker 2
     (QuotientGroup.mk' (fusionOddCore ↥(nineH0 V K g)))
     (QuotientGroup.mk'_surjective _) hcop
-  rw [← nine3_fusionOddCore_eq_pPrimeCore ↥(nineH0 V K g),
-    ← nine3_fusionOddCore_eq_pPrimeCore (nine3G1 V K g)] at hmap
+  rw [← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥(nineH0 V K g),
+    ← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore (nine3G1 V K g)] at hmap
   rw [← hmap, QuotientGroup.map_mk'_self]
 
 end CFSG.LocalAnalysis.WeakClosure81

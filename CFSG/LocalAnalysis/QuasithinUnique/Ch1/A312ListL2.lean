@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFamilies
 public import CFSG.Quasithin.Background.DicksonPerfectPSL2
 public import CFSG.RankThree.SubgroupLists.SL2Perfect
 public import CFSG.Adapters.LinearFieldTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,14 +24,6 @@ theorem equiv_psl2_zmod_of_model {S : Type} [Group S] {p : ℕ} [Fact p.Prime] (
   exact ⟨e.trans ((projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
     (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv φ (Fin 2)))⟩
 
-theorem card_sl2_zmod' (p : ℕ) [hp : Fact p.Prime] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) = p * (p ^ 2 - 1) := by
-  have hq : 1 < p := hp.out.one_lt
-  have := Fintype.ofFinite (ZMod p)
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    ZMod.card, show p ^ 2 - p = p * (p - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem two_mul_card_psl2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) :
     Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) * 2 = p * (p ^ 2 - 1) := by
   have h2 : (2 : ZMod p) ≠ 0 := by
@@ -38,14 +32,7 @@ theorem two_mul_card_psl2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) :
     have := Nat.le_of_dvd (by norm_num) this
     have := hp.out.two_le
     omega
-  rw [← card_sl2_zmod' p, CFSG.RankThree.SubgroupLists.natCard_sl2_eq h2]
-
-theorem sixteen_dvd_of_mod_eight' {p : ℕ} (h : p % 8 = 1 ∨ p % 8 = 7) : 16 ∣ p * (p ^ 2 - 1) := by
-  have h16 : p % 16 = 1 ∨ p % 16 = 7 ∨ p % 16 = 9 ∨ p % 16 = 15 := by omega
-  have hsq : p ^ 2 % 16 = 1 := by
-    rcases h16 with h | h | h | h <;> simp [Nat.pow_mod, h]
-  have hle : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
-  exact Dvd.dvd.mul_left (by omega) p
+  rw [← card_sl2_zmod p, CFSG.RankThree.SubgroupLists.natCard_sl2_eq h2]
 
 theorem l2p_psl2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (hq : CFSG.IsQuasisimple (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)))
@@ -54,7 +41,7 @@ theorem l2p_psl2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2
     (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p))))
-  have hTsyl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hTsyl := H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p))) = T at hTsyl
   refine A312For.of_sylow T hTsyl fun B hB hBtop => ?_
   have hB' : B ∈ cComp (B ⊔ T) := hB
@@ -97,7 +84,7 @@ theorem l2p_psl2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
       · exact absurd h hp2
       · exact h
     have h18 : p % 8 = 1 ∨ p % 8 = 7 := by omega
-    have h16 := sixteen_dvd_of_mod_eight' h18
+    have h16 := sixteen_dvd_of_mod_eight h18
     rw [← hG2] at h16
     have h8G : 8 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) := by omega
     obtain ⟨k, hk⟩ := hTsyl.2.1.exists_card_eq

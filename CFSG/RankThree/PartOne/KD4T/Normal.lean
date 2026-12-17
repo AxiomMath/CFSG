@@ -40,30 +40,6 @@ section Scalars
 
 variable {Ω : Type} [Field Ω]
 
-theorem torusRootChar_list_prod_D4'
-    (t : Fin Tag.D4.rank → Ωˣ) (k : Fin Tag.D4.rank) :
-    torusRootChar (((List.finRange Tag.D4.rank).map fun j => torusElt Tag.D4 Ω j (t j)).prod)
-      (Pi.single k 1) = ((t 0 ^ Tag.D4.cartan 0 k * t 1 ^ Tag.D4.cartan 1 k *
-        t 2 ^ Tag.D4.cartan 2 k * t 3 ^ Tag.D4.cartan 3 k : Ωˣ) : Ω) := by
-  have hd : ∀ (i : Fin Tag.D4.rank) (u : Ωˣ), torusElt Tag.D4 Ω i u ∈ diagonalGroup :=
-    fun i u => torusGroup_le_diagonalGroup (torusElt_mem_torusGroup i u)
-  have hl : ((List.finRange Tag.D4.rank).map fun j => torusElt Tag.D4 Ω j (t j)).prod =
-      torusElt Tag.D4 Ω 0 (t 0) * (torusElt Tag.D4 Ω 1 (t 1) *
-        (torusElt Tag.D4 Ω 2 (t 2) * torusElt Tag.D4 Ω 3 (t 3))) := by
-    have hf : List.finRange Tag.D4.rank = [0, 1, 2, 3] := by decide
-    rw [hf]
-    simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  have hs : ∀ (i : Fin Tag.D4.rank) (u : Ωˣ), torusRootChar (torusElt Tag.D4 Ω i u)
-      (Pi.single k 1) = ((u ^ Tag.D4.cartan i k : Ωˣ) : Ω) := fun i u => by
-    rw [torusRootChar_torusElt i u (isRoot_single _ k)]
-    congr 2
-    rw [Finset.sum_eq_single k (fun j _ hj => by rw [Pi.single_eq_of_ne hj, mul_zero])
-      (fun h => absurd (Finset.mem_univ k) h), Pi.single_eq_same, mul_one]
-  rw [hl, torusRootChar_mul (hd _ _) (mul_mem (hd _ _) (mul_mem (hd _ _) (hd _ _))),
-    torusRootChar_mul (hd _ _) (mul_mem (hd _ _) (hd _ _)), torusRootChar_mul (hd _ _) (hd _ _),
-    hs, hs, hs, hs]
-  simp only [Units.val_mul, mul_assoc]
-
 theorem exists_d4Params
     [IsAlgClosed Ω] (s : Fin Tag.D4.rank → Ωˣ) :
     ∃ t : Fin Tag.D4.rank → Ωˣ, ∀ k : Fin Tag.D4.rank,
@@ -71,7 +47,7 @@ theorem exists_d4Params
         t 3 ^ Tag.D4.cartan 3 k : Ωˣ) : Ω) = s k := by
   obtain ⟨-, t, ht⟩ := exceptional_Lang_adjoint_diagonal_lift Tag.D4 Ω s
   refine ⟨t, fun k => ?_⟩
-  rw [← torusRootChar_list_prod_D4', ← ht]
+  rw [← Chevalley.torusRootChar_list_prod_D4, ← ht]
   refine torusRootChar_eq_of_apply (isRoot_single _ k) ?_
   change rootDiag s (rootVec Tag.D4 Ω (Pi.single k 1)) = _
   rw [rootDiag_rootVec s (isRoot_single _ k)]
@@ -115,11 +91,6 @@ theorem torusRootChar_d4TorusWord (t : Fin Tag.D4.rank → Lˣ) {α : Fin τ.ran
     torusRootChar_torusElt _ _ hα]
   simp only [Units.val_mul]
 
-omit hτ in
-theorem pair_single_eq (a l : Fin τ.rank) :
-    (∑ j, τ.cartan a j * (Pi.single l 1 : Fin τ.rank → ℤ) j) = τ.cartan a l := by
-  simp [Pi.single_apply]
-
 theorem exists_d4TorusWord_scalars [IsAlgClosed L] (s : Fin Tag.D4.rank → Lˣ) :
     ∃ t : Fin Tag.D4.rank → Lˣ, ∀ (k : Fin Tag.D4.rank) (c : L),
       d4TorusWord t * xUnit τ L (d4Id k) c * (d4TorusWord t : ModGL τ L)⁻¹ =
@@ -131,7 +102,7 @@ theorem exists_d4TorusWord_scalars [IsAlgClosed L] (s : Fin Tag.D4.rank → Lˣ)
   refine ⟨t, fun k c => ⟨?_, ?_⟩⟩
   · rw [← pinnedX_single, ← pinnedX_single, conj_pinnedX_of_mem_torusGroup hT (isRoot_single _ _),
       torusRootChar_d4TorusWord t (isRoot_single _ _)]
-    simp only [pair_single_eq, cartan_d4Id]
+    simp only [LieType.Chevalley.sum_cartan_mul_pi_single, cartan_d4Id]
     exact congrArg _ (congrArg (· * c) (hkey k))
   · rw [← pinnedX_neg_single, ← pinnedX_neg_single,
       conj_pinnedX_of_mem_torusGroup hT (isRoot_neg_single _ _),
@@ -152,12 +123,6 @@ end Torus
 section Normal
 
 variable {τ : Tag} [hτ : E6Sub τ] {L : Type} [Field L]
-
-omit hτ in
-theorem rootSL2_single_apply' (i : Fin τ.rank) (A : SL2 L) :
-    rootSL2 τ L (Pi.single i 1) A = simpleRootSL2 τ L i A := by
-  rw [rootSL2_apply, pinnedData_single]
-  simp [pinnedWeyl, pinnedData_single]
 
 omit hτ in
 theorem exists_scalars_of_mapsRootLines {a : ModGL τ L} (ha : a ∈ monomialSubgroup τ L)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L74i
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -40,7 +42,7 @@ theorem eq_one_of_cube_of_mem_M_F4 (h1337 : Stmt13_3_7_F4)
   have h45 : S.frame.ρ dn ^ 45 = 1 := by
     rw [show (45 : ℕ) = 3 * 15 by norm_num, pow_mul, hρ3, one_pow]
   obtain ⟨h4, h5⟩ := fix45_of_odd _ hfix h45
-  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (A6L19.sign_eq_one_of_cube hρ3) h4 h5 hρ3
+  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (sign_of_pow_three hρ3) h4 h5 hρ3
 
   have hy : ((x⁻¹ * dn : ↥(Subgroup.normalizer (V : Set G))) : G) ∈
       Subgroup.centralizer (V : Set G) :=
@@ -61,7 +63,7 @@ theorem eq_one_of_cube_of_mem_M_F4 (h1337 : Stmt13_3_7_F4)
   have hyH : (x : G)⁻¹ * d ∈ H := H.mul_mem (H.inv_mem hxH) hdH
   have hxm : (x : G) ^ m ∈ K ⊔ pCoreOf 2 H := by
     have e : (x : G) = d * ((x : G)⁻¹ * d)⁻¹ := by group
-    obtain ⟨l', hl', he⟩ := U3.pow_mem_mul_of_normalizes' (Subgroup.mem_sup_left hdK :
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul (Subgroup.mem_sup_left hdK :
       d ∈ K ⊔ pCoreOf 2 H) (hHN (H.inv_mem hyH)) m
     rw [inv_pow, hym, inv_one, mul_one] at he
     rw [e, he]

@@ -5,7 +5,6 @@ public import CFSG.Quasithin.H13.StatementsL5
 public import CFSG.Quasithin.Background.E2Two
 public import CFSG.Quasithin.Background.InternalSecISec
 public import CFSG.Quasithin.Background.A4Defs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -18,13 +17,14 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -48,14 +48,6 @@ theorem rho_conj (hKV : K ≤ Subgroup.normalizer (V : Set G))
     Setup.rho_apply_coe, Setup.rho_apply_coe]
   simp only [InvMemClass.coe_inv]
   group
-
-theorem mem_normalizer_of_conj' {H : Subgroup G} {g : G} (h₁ : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h₂ : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h₁ x, fun hx => ?_⟩
-  have := h₂ _ hx
-  simpa [mul_assoc] using this
 
 variable {F : Type} [Field F]
 
@@ -154,8 +146,8 @@ theorem exists_maxParabolic_of_noGraph (hKV : K ≤ Subgroup.normalizer (V : Set
     have hdet : ∀ g : GL (Fin 3) F, g ∈ StatedSL 3 F →
         A * Matrix.GeneralLinearGroup.map σ.toRingHom g * A⁻¹ ∈ StatedSL 3 F := by
       intro g hg
-      rw [mem_statedSL]
-      have h1 := mem_statedSL.mp (map_mem_statedSL σ hg)
+      rw [H.SL3Pair.mem_statedSL_iff]
+      have h1 := H.SL3Pair.mem_statedSL_iff.mp (map_mem_statedSL σ hg)
       rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, h1, mul_one,
         ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
     have hAu : ∀ (u : GL (Fin 3) F) (hu : u ∈ StatedSL 3 F),
@@ -296,8 +288,8 @@ theorem not_isDiagramNontrivial_of_noGraph [Finite G] [Finite F] {m : ℕ} (hm :
       Matrix.GeneralLinearGroup.map σ.toRingHom (g₀ : GL (Fin 3) F), σ, fun g h => ?_⟩
     have hmem : A * Matrix.GeneralLinearGroup.map σ.toRingHom
         ((g₀ * g * g₀⁻¹ : ↥(StatedSL 3 F)) : GL (Fin 3) F) * A⁻¹ ∈ StatedSL 3 F := by
-      rw [mem_statedSL]
-      have h1 := mem_statedSL.mp (map_mem_statedSL σ (g₀ * g * g₀⁻¹).2)
+      rw [H.SL3Pair.mem_statedSL_iff]
+      have h1 := H.SL3Pair.mem_statedSL_iff.mp (map_mem_statedSL σ (g₀ * g * g₀⁻¹).2)
       rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, h1, mul_one,
         ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
     have e : (MulAut.conj g₀) ⟨_, h⟩ = (⟨_, hmem⟩ : ↥(StatedSL 3 F)) := by

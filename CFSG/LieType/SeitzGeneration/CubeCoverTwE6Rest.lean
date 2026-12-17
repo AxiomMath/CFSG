@@ -10,12 +10,12 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCaseIProof
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCaseIRankOne
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCaseIRankTwo
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCaseITau
-import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3CaseI
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCaseII
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoCycNonA2
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoRankTwo
-import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6Order3Pairs
 public import CFSG.LieType.SeitzGeneration.CubeCoverE6Rest
+import Certificates.Kernel.E6Syl3.AssemblyC
+import Certificates.Kernel.E6Syl3.AssemblyP
 
 public section
 
@@ -39,10 +39,10 @@ theorem twE6InnerNRTwo_holds : E6ThreeInner.TwE6InnerNRTwo :=
   twE6InnerNRTwo_of_cases
     (twE6ToralNegTwo_of_regularLangNeg twE6RegularLangNeg_of_cert)
     (twE6InnerA2CaseTwo_of_frameH0 twE6SylowMonoTwoAt_holds (twE6CaseIFrameH0_of_inputs
-        CFSG.LieType.SeitzGeneration.ExcWideThree.e6CaseITable_holds twE6CaseI_tau
+        KD.E6Syl3.e6CaseITable twE6CaseI_tau
         twE6CaseI_rankOne_kind3A2 twE6CaseI_rankOne_kind2A2 twE6CaseI_rankTwo))
     (twE6InnerNoA2Two_of_cycNonA2_rankTwo twE6CaseIICycNonA2_holds
-        (twE6CaseIIRankTwo_of_pairs e6Order3Pairs_holds))
+        (twE6CaseIIRankTwo_of_pairs KD.E6Syl3.e6Order3Pairs))
 
 end TwE6NRTwo
 
@@ -212,7 +212,7 @@ theorem coverTwE6Cubes_of (hN : CoverTwE6NegDatum) (hD : CoverTwE6DiagNotAll24) 
   have hq2 : q.card ≠ 2 := by
     intro h2
     have hexc : ExcIndex 3 (.twistedE6 q) :=
-      Or.inr ⟨rfl, Or.inr (Or.inr (Or.inl (isTwoPow_of_card_eq' (by rw [h2]; norm_num))))⟩
+      Or.inr ⟨rfl, Or.inr (Or.inr (Or.inl (OuterHigh.isTwoPow_of_card_eq (by rw [h2]; norm_num))))⟩
     have hnotsix : ¬ IsSixIndex (.twistedE6 q) := by
       rintro (h | h | h)
       · exact absurd h (by simp [IsF4EightIndex])
@@ -226,7 +226,7 @@ theorem coverTwE6Cubes_of (hN : CoverTwE6NegDatum) (hD : CoverTwE6DiagNotAll24) 
   have h8 : q.card = 8 → coverImage (e.trans φ) E ≤ twistedE6Inn k σ := by
     intro h8c
     have hsix : IsSixIndex (.twistedE6 q) :=
-      Or.inr (Or.inr (isTwoPow_of_card_eq' (by rw [h8c]; norm_num)))
+      Or.inr (Or.inr (OuterHigh.isTwoPow_of_card_eq (by rw [h8c]; norm_num)))
     have hexc : ExcIndex 3 (.twistedE6 q) :=
       Or.inr ⟨rfl, Or.inr (Or.inr (Or.inr (Or.inr hsix)))⟩
     rcases hex with h | ⟨-, hEi⟩

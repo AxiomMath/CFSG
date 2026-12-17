@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCTFieldInputs
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotEnd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -61,13 +63,6 @@ theorem exists_surjective_iSup_range_of_isCompatible_adj
 
 end CT
 
-theorem mem_normalizer_sup_2E6 {M : Type*} [Group M] {A B : Subgroup M} {t : M}
-    (hA : t ∈ normalizer (A : Set M)) (hB : t ∈ normalizer (B : Set M)) :
-    t ∈ normalizer ((A ⊔ B : Subgroup M) : Set M) := by
-  have h := F4Pilot.mem_normalizer_iSup (H := fun b : Bool => cond b A B) (t := t)
-    (fun b => by cases b <;> assumption)
-  rwa [iSup_bool_eq] at h
-
 section Adjacent
 
 variable
@@ -121,7 +116,7 @@ theorem exists_fieldRowModel_2E6 (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
       (omegaMinusLevi σ)) :
     ∃ G₀ : Subgroup G, FieldRowModel2E6 e t (Units.map (algebraMap k K).toMonoidHom).range G₀ := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have := finite_of_card hK
   have : CharP K 2 := charP_two_of_card hf hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
@@ -266,22 +261,22 @@ theorem exists_fieldRowModel_2E6 (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
               neighbourCore e (Units.map (algebraMap k K).toMonoidHom).range .Y := by
           refine sup_le ?_ ?_
           · rintro _ ⟨a, rfl⟩
-            exact mem_sup_right (hΦY _)
+            exact Subgroup.mem_sup_right (hΦY _)
           · rintro _ ⟨b, rfl⟩
-            exact mem_sup_left (hΦX _)
+            exact Subgroup.mem_sup_left (hΦX _)
         exact hs hmem
       · change fieldFamily2E6 h2 hX.Φ ΦY hc J x ∈ _
         rw [fieldFamily2E6_of_Y h1 hm]
-        exact mem_sup_right (hΦY _)
+        exact Subgroup.mem_sup_right (hΦY _)
     · change fieldFamily2E6 h2 hX.Φ ΦY hc J x ∈ _
       rw [fieldFamily2E6_of_not_mem h1]
-      exact mem_sup_left (hΦX _)
+      exact Subgroup.mem_sup_left (hΦX _)
   have hG₀eq : G₀ = neighbourCore e (Units.map (algebraMap k K).toMonoidHom).range .X ⊔
       neighbourCore e (Units.map (algebraMap k K).toMonoidHom).range .Y :=
     le_antisymm hG₀le (sup_le hEX hEY)
   have htN : t ∈ normalizer (G₀ : Set G) := by
     rw [hG₀eq]
-    exact mem_normalizer_sup_2E6 (le_normalizer_neighbourCore e _ htL .X)
+    exact mem_normalizer_sup' (le_normalizer_neighbourCore e _ htL .X)
       (le_normalizer_neighbourCore e _ htL .Y)
   let Ψ : adjointGroup .E6 K ≃* G₀ ⧸ center G₀ :=
     (E6Pilot.centerQuotientIsogenyEquiv (K := K)).symm.trans
@@ -370,7 +365,7 @@ theorem exists_fieldRowModel_2E6 (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
     have h := hC0 (e ⟨g, hg⟩)
     rwa [MulEquiv.symm_apply_apply] at h
   have hCA : graphFixedRootGroup TwistTag.E6 K σ ≤ adjointGroup .E6 K :=
-    graphFixedRootGroup_le_adjointGroup' σ
+    F4Pilot.graphFixedRootGroup_E6_le_adjointGroup σ
   have hQ1 : ∀ y : graphFixedRootGroup TwistTag.E6 K σ,
       Ψ ⟨(y : ModGL TwistTag.E6.tag K), hCA y.2⟩ = QuotientGroup.mk ⟨_, hC0 y⟩ := by
     let f₁ : graphFixedRootGroup TwistTag.E6 K σ →* G₀ ⧸ center G₀ :=

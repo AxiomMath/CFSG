@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSUSmallB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Tables
 public import CFSG.LieType.Multipliers.U43
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Witness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.Unitary.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -12,13 +18,6 @@ namespace CFSG.ComponentClassification.CatFC
 open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem psu_isSimpleGroup_X₀ : IsSimpleGroup CFSG.LieType.Multipliers.U43.X₀ := by
-  have h := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU
-    CFSG.LieType.Multipliers.U43.F9 3 1
-    (by rw [Nat.card_eq_fintype_card, CFSG.LieType.Multipliers.U43.F9.card_eq]; norm_num) 4
-    (by norm_num) (by simp)
-  rwa [pow_one] at h
-
 theorem psu_small_four_one
     {X : Type} [Group X] [Finite X]
     (hm : LieModel X .PSU 4 3 1) (σ : MulAut X) (hσ : orderOf σ = 2)
@@ -26,12 +25,12 @@ theorem psu_small_four_one
   obtain ⟨e₀⟩ := CFSG.LieType.Multipliers.U43.nonempty_mulEquiv_X₀ hm
   have : IsSimpleGroup CFSG.LieType.Multipliers.U43.X₀ := psu_isSimpleGroup_X₀
   have : IsSimpleGroup X := e₀.isSimpleGroup
-  have hc : Subgroup.center X = ⊥ := psu_center_bot_of_simple_of_nonab hA.psu_not_comm
-  have : ((MulAut.conj : X →* MulAut X).range).Normal := psu_conj_range_normal
+  have hc : Subgroup.center X = ⊥ := center_eq_bot_of_nonabelian hA.psu_not_comm
+  have : ((MulAut.conj : X →* MulAut X).range).Normal := conj_range_normal
   let θ : (MulAut.conj : X →* MulAut X).range ≃* ↥CFSG.EvenSporadicStandard.M24Std.CU43.P :=
-    (MonoidHom.ofInjective (psu_conj_injective hc)).symm.trans
+    (MonoidHom.ofInjective (conj_inj_of_center_bot hc)).symm.trans
       (e₀.trans CFSG.EvenSporadicStandard.M24Std.CU43.psiEquiv)
-  have hC := psu_centralizer_conj_range hc
+  have hC := LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hc
   have hcard := psu_card_fixed_eq_card_inf hc σ
   have h2 : σ * σ = 1 := by rw [← pow_two, ← hσ, pow_orderOf_eq_one]
   have h1 : σ ≠ 1 := fun h1 => by

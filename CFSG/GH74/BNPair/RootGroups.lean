@@ -260,3 +260,74 @@ theorem eq30_3 : Eq30_3.{u} :=
   fun _ _ _ D => D.xplus_normal
 
 end CFSG.GH74.BNPair
+
+end
+
+namespace CFSG.GH74.Tits83
+universe u
+open CFSG.GH74.BNPair
+open scoped commutatorElement Pointwise
+
+public theorem _root_.CFSG.GH74.BNPair.intList_prod_pad {X : Type u} [Group X] {l a b r : ℤ}
+    (hl : l ≤ a) (ha : a ≤ b) (hb : b ≤ r) (f : ℤ → X) :
+    ((intList l r).map (fun k => if a ≤ k ∧ k ≤ b then f k else 1)).prod =
+      ((intList a b).map f).prod := by
+  classical
+  have happ : ∀ {x y z : ℤ}, x ≤ y + 1 → y ≤ z →
+      intList x z = intList x y ++ intList (y + 1) z := by
+    intro x y z h1 h2
+    apply List.ext_getElem
+    · simp only [intList, List.length_append, List.length_map, List.length_range]
+      omega
+    · intro t ht1 ht2
+      simp only [intList, List.length_map, List.length_range] at ht1 ht2 ⊢
+      by_cases ht : t < (y + 1 - x).toNat
+      · rw [List.getElem_append_left (by simpa using ht)]
+        simp
+      · rw [List.getElem_append_right (by simp; omega)]
+        simp only [List.getElem_map, List.getElem_range, List.length_map, List.length_range]
+        omega
+  have e1 : intList l r = intList l (a - 1) ++ (intList a b ++ intList (b + 1) r) := by
+    have h1 := happ (x := l) (y := a - 1) (z := r) (by omega) (by omega)
+    have h2 := happ (x := a) (y := b) (z := r) (by omega) hb
+    rw [show a - 1 + 1 = a by ring, h2] at h1
+    exact h1
+  rw [e1, List.map_append, List.map_append, List.prod_append, List.prod_append]
+  have hA : ((intList l (a - 1)).map
+      (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X))).prod = 1 := by
+    apply List.prod_eq_one
+    intro x hx
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
+    have := mem_intList_iff.1 hk
+    have hk' : ¬(a ≤ k ∧ k ≤ b) := by omega
+    simp [hk']
+  have hC : ((intList (b + 1) r).map
+      (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X))).prod = 1 := by
+    apply List.prod_eq_one
+    intro x hx
+    obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
+    have := mem_intList_iff.1 hk
+    have hk' : ¬(a ≤ k ∧ k ≤ b) := by omega
+    simp [hk']
+  have hB : (intList a b).map (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X)) =
+      (intList a b).map f := by
+    apply List.map_congr_left
+    intro k hk
+    have := mem_intList_iff.1 hk
+    simp [this]
+  rw [hA, hC, hB, one_mul, mul_one]
+
+end CFSG.GH74.Tits83
+
+namespace CFSG.GH74.GLS.Stage4
+open Subgroup
+open CFSG.GH74.BNPair
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem iff_of_conjBy {m : G} {A B : Subgroup G} (h : conjBy m⁻¹ A = B) (x : G) :
+    x ∈ A ↔ m * x * m⁻¹ ∈ B := by
+  rw [← h, mem_conjBy_iff]
+  simp [mul_assoc]
+
+end CFSG.GH74.GLS.Stage4

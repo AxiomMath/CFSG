@@ -54,7 +54,7 @@ theorem modelHom_apply_mk (K : Subgroup G) {a : G} (ha : a ∈ normalizer (K : S
         K ⧸ pPrimeCore 2 K) := rfl
 
 theorem modelHom_of_mem_K (K : Subgroup G) {a : G} (ha : a ∈ normalizer (K : Set G)) (l : K) :
-    modelHom K ha ⟨l, mem_sup_left l.2⟩ = MulAut.conj ((l : K) : K ⧸ pPrimeCore 2 K) := by
+    modelHom K ha ⟨l, Subgroup.mem_sup_left l.2⟩ = MulAut.conj ((l : K) : K ⧸ pPrimeCore 2 K) := by
   ext y
   obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective y
   rw [modelHom_apply_mk, MulAut.conj_apply]
@@ -95,39 +95,39 @@ theorem range_modelHom (K : Subgroup G) {a : G} (ha : a ∈ normalizer (K : Set 
     (haa : a * a = 1) :
     (modelHom K ha).range =
       (MulAut.conj : (K ⧸ pPrimeCore 2 K) →* MulAut (K ⧸ pPrimeCore 2 K)).range ⊔
-        zpowers (modelHom K ha ⟨a, mem_sup_right (mem_zpowers a)⟩) := by
-  have haM : a ∈ K ⊔ zpowers a := mem_sup_right (mem_zpowers a)
+        zpowers (modelHom K ha ⟨a, Subgroup.mem_sup_right (mem_zpowers a)⟩) := by
+  have haM : a ∈ K ⊔ zpowers a := Subgroup.mem_sup_right (mem_zpowers a)
   apply le_antisymm
   · rintro _ ⟨⟨m, hm⟩, rfl⟩
     obtain ⟨k, hk, hmk⟩ := mem_sup_zpowers_cases ha haa hm
     rcases hmk with hmk | hmk
-    · rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) = ⟨(⟨k, hk⟩ : K), mem_sup_left hk⟩ from
+    · rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) = ⟨(⟨k, hk⟩ : K), Subgroup.mem_sup_left hk⟩ from
         Subtype.ext hmk, modelHom_of_mem_K]
-      exact mem_sup_left ⟨_, rfl⟩
+      exact Subgroup.mem_sup_left ⟨_, rfl⟩
     · rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) =
-          ⟨(⟨k, hk⟩ : K), mem_sup_left hk⟩ * ⟨a, haM⟩ from Subtype.ext hmk, map_mul,
+          ⟨(⟨k, hk⟩ : K), Subgroup.mem_sup_left hk⟩ * ⟨a, haM⟩ from Subtype.ext hmk, map_mul,
         modelHom_of_mem_K]
-      exact mul_mem (mem_sup_left ⟨_, rfl⟩) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left ⟨_, rfl⟩) (Subgroup.mem_sup_right (mem_zpowers _))
   · refine sup_le ?_ ?_
     · rintro _ ⟨y, rfl⟩
       obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective y
-      exact ⟨⟨l, mem_sup_left l.2⟩, modelHom_of_mem_K K ha l⟩
+      exact ⟨⟨l, Subgroup.mem_sup_left l.2⟩, modelHom_of_mem_K K ha l⟩
     · rw [zpowers_le]
       exact ⟨_, rfl⟩
 
 theorem ker_modelHom (K : Subgroup G) {a : G} (ha : a ∈ normalizer (K : Set G))
     (haa : a * a = 1) (hZ : center (K ⧸ pPrimeCore 2 K) = ⊥)
-    (hout : modelHom K ha ⟨a, mem_sup_right (mem_zpowers a)⟩ ∉
+    (hout : modelHom K ha ⟨a, Subgroup.mem_sup_right (mem_zpowers a)⟩ ∉
       (MulAut.conj : (K ⧸ pPrimeCore 2 K) →* MulAut (K ⧸ pPrimeCore 2 K)).range) :
     (modelHom K ha).ker = (oddCoreIn K).subgroupOf (K ⊔ zpowers a) := by
-  have haM : a ∈ K ⊔ zpowers a := mem_sup_right (mem_zpowers a)
+  have haM : a ∈ K ⊔ zpowers a := Subgroup.mem_sup_right (mem_zpowers a)
   ext ⟨m, hm⟩
   rw [MonoidHom.mem_ker, mem_subgroupOf]
   constructor
   · intro h1
     obtain ⟨k, hk, hmk⟩ := mem_sup_zpowers_cases ha haa hm
     rcases hmk with hmk | hmk
-    · rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) = ⟨(⟨k, hk⟩ : K), mem_sup_left hk⟩ from
+    · rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) = ⟨(⟨k, hk⟩ : K), Subgroup.mem_sup_left hk⟩ from
         Subtype.ext hmk, modelHom_of_mem_K] at h1
       have hc : (((⟨k, hk⟩ : K) : K ⧸ pPrimeCore 2 K)) ∈ center (K ⧸ pPrimeCore 2 K) := by
         rw [Subgroup.mem_center_iff]
@@ -145,7 +145,7 @@ theorem ker_modelHom (K : Subgroup G) {a : G} (ha : a ∈ normalizer (K : Set G)
       exact ⟨⟨k, hk⟩, hc, rfl⟩
     · exfalso
       rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) =
-          ⟨(⟨k, hk⟩ : K), mem_sup_left hk⟩ * ⟨a, haM⟩ from Subtype.ext hmk, map_mul,
+          ⟨(⟨k, hk⟩ : K), Subgroup.mem_sup_left hk⟩ * ⟨a, haM⟩ from Subtype.ext hmk, map_mul,
         modelHom_of_mem_K] at h1
       apply hout
       refine ⟨(((⟨k, hk⟩ : K) : K ⧸ pPrimeCore 2 K))⁻¹, ?_⟩
@@ -155,14 +155,14 @@ theorem ker_modelHom (K : Subgroup G) {a : G} (ha : a ∈ normalizer (K : Set G)
     obtain ⟨⟨k, hk⟩, hkO, hkm⟩ := mem_map.mp h1
     change (k : G) = m at hkm
     have hkK : (k : G) ∈ K := hk
-    rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) = ⟨(⟨k, hk⟩ : K), mem_sup_left hk⟩ from
+    rw [show (⟨m, hm⟩ : ↥(K ⊔ zpowers a)) = ⟨(⟨k, hk⟩ : K), Subgroup.mem_sup_left hk⟩ from
       Subtype.ext hkm.symm, modelHom_of_mem_K]
     rw [(QuotientGroup.eq_one_iff (N := pPrimeCore 2 K) ⟨k, hk⟩).mpr hkO, map_one]
 
 theorem not_two_dvd_card_ker_modelHom [Finite G] (K : Subgroup G) {a : G}
     (ha : a ∈ normalizer (K : Set G)) (haa : a * a = 1)
     (hZ : center (K ⧸ pPrimeCore 2 K) = ⊥)
-    (hout : modelHom K ha ⟨a, mem_sup_right (mem_zpowers a)⟩ ∉
+    (hout : modelHom K ha ⟨a, Subgroup.mem_sup_right (mem_zpowers a)⟩ ∉
       (MulAut.conj : (K ⧸ pPrimeCore 2 K) →* MulAut (K ⧸ pPrimeCore 2 K)).range) :
     ¬ 2 ∣ Nat.card (modelHom K ha).ker := by
   rw [ker_modelHom K ha haa hZ hout]

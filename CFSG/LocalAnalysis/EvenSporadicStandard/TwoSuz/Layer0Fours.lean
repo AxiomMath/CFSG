@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Layer0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,8 +27,8 @@ theorem exists_layer0_of_fours (h : StdHyp G L) (h2 : Nat.card (center L) = 2)
   have hS : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2 := fun S =>
     h.card_sylow_eq_two_of_fours hrow.hypothesisOne hFG S
   have hzZ : z ∈ (center L).map L.subtype := hZz ▸ mem_zpowers z
-  have hzC : z ∈ centralizer (L : Set G) := ((map_center_eq_inf_centralizer L) ▸ hzZ).2
-  have hzL : z ∈ L := ((map_center_eq_inf_centralizer L) ▸ hzZ).1
+  have hzC : z ∈ centralizer (L : Set G) := ((center_map_subtype_eq_inf_centralizer L) ▸ hzZ).2
+  have hzL : z ∈ L := ((center_map_subtype_eq_inf_centralizer L) ▸ hzZ).1
   have hCz := (h.centralizer_eq_zpowers_of_mem_center hS hz2 hzZ).1
   refine ⟨z, hz2, hZz, hCz, fun l hl => ?_, h.centralizer_le_normalizer hzC hz2, ?_⟩
   · exact mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hzC l hl)

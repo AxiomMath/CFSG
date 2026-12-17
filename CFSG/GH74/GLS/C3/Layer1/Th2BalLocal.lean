@@ -116,7 +116,7 @@ noncomputable def coupled_action_data {L : Subgroup X} (_hL : IsComponent L) [Gr
       subgroupOf_involutionOddCore_le m
         ((Subgroup.mem_subgroupOf).mpr (hDF (m : X) hmF hm1 ((Subgroup.mem_subgroupOf).mp hu)))
     exact (Subgroup.map_mono hDm).trans
-      (map_involutionOddCore_le φ hφ (isPGroup_zpowers_of_mul_self_eq_one
+      (map_involutionOddCore_le φ hφ (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq
         (Subtype.ext (hF2 (m : X) hmF) : m * m = 1)))
   refine
     { hker := hker

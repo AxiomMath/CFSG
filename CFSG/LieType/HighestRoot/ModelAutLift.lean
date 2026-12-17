@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModelDefs
 public import CFSG.ClassicalInvolution.ModelFacts.CentralLiftE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
 public import CFSG.ClassicalInvolution.ModelFacts.Models
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,88 +16,6 @@ namespace CFSG.ComponentClassification.RankTwoOddLie
 open Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.Generic (modelUniv IsFundTag)
 open scoped commutatorElement
-
-theorem eq_of_inv_mul_mem_center_of_isPerfect {Y H : Type*} [Group Y] [Group H]
-    [Group.IsPerfect Y] (a b : Y →* H) (hab : ∀ y, (a y)⁻¹ * b y ∈ center H) : a = b := by
-  let χ : Y →* center H :=
-    { toFun := fun y => ⟨(a y)⁻¹ * b y, hab y⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun y y' => by
-        apply Subtype.ext
-        have hc : (a y')⁻¹ * ((a y)⁻¹ * b y) = ((a y)⁻¹ * b y) * (a y')⁻¹ :=
-          Subgroup.mem_center_iff.1 (hab y) ((a y')⁻¹)
-        change (a (y * y'))⁻¹ * b (y * y') = (a y)⁻¹ * b y * ((a y')⁻¹ * b y')
-        rw [map_mul, map_mul, _root_.mul_inv_rev]
-        calc (a y')⁻¹ * (a y)⁻¹ * (b y * b y') = ((a y')⁻¹ * ((a y)⁻¹ * b y)) * b y' := by
-              simp only [mul_assoc]
-          _ = ((a y)⁻¹ * b y) * (a y')⁻¹ * b y' := by rw [hc]
-          _ = (a y)⁻¹ * b y * ((a y')⁻¹ * b y') := by simp only [mul_assoc] }
-  have hker : _root_.commutator Y ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
-  have htop : _root_.commutator Y = ⊤ := Group.IsPerfect.commutator_eq_top
-  refine MonoidHom.ext fun y => ?_
-  have hy : y ∈ χ.ker := hker (htop ▸ Subgroup.mem_top y)
-  exact inv_mul_eq_one.1 (congrArg Subtype.val (MonoidHom.mem_ker.1 hy))
-
-theorem mem_center_of_commutator_mem_center {K : Type*} [Group K]
-    (hK : CFSG.Open.IsQuasisimple K) {x : K} (hx : ∀ k : K, x * k * x⁻¹ * k⁻¹ ∈ center K) :
-    x ∈ center K := by
-  have : IsSimpleGroup (K ⧸ center K) := hK.2
-  have : Group.IsPerfect K := ⟨hK.1⟩
-  have hperf : Group.IsPerfect (K ⧸ center K) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (center K))
-  have hZ : center (K ⧸ center K) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (K ⧸ center K)) with h | h
-    · exact h
-    · exfalso
-      have hab : _root_.commutator (K ⧸ center K) = ⊥ := by
-        rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer, ← h]
-        intro y _
-        exact Subgroup.mem_centralizer_iff.mpr fun g hg => (Subgroup.mem_center_iff.mp hg y).symm
-      rw [hperf.commutator_eq_top] at hab
-      exact (bot_ne_top hab.symm)
-  have hxZ : (QuotientGroup.mk x : K ⧸ center K) ∈ center (K ⧸ center K) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective y
-    have h1 := hx k
-    rw [← QuotientGroup.eq_one_iff] at h1
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
-    exact h1.symm
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hxZ
-  exact hxZ
-
-theorem mulEquiv_mem_center_iff {G H : Type*} [Group G] [Group H] (τ : G ≃* H) {g : G} :
-    τ g ∈ center H ↔ g ∈ center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h k
-    apply τ.injective
-    rw [map_mul, map_mul, h]
-  · intro h k
-    obtain ⟨k, rfl⟩ := τ.surjective k
-    rw [← map_mul, ← map_mul, h]
-
-theorem map_mem_center_of_surjective {K X : Type*} [Group K] [Group X] {f : K →* X}
-    (hf : Function.Surjective f) {x : K} (hx : x ∈ center K) : f x ∈ center X := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨k, rfl⟩ := hf y
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx k]
-
-theorem commutatorElement_mul_mem_center {Y : Type*} [Group Y] {a b z w : Y}
-    (hz : z ∈ center Y) (hw : w ∈ center Y) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  have hzw : z * w * z⁻¹ = w := by rw [← hz' w]; group
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-      a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [← hz' b]
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by rw [hzw]; group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [← hw' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem modelAutLift :
     ModelAutLift := by
@@ -122,7 +44,7 @@ theorem modelAutLift :
     refine ⟨fun hy => ?_, fun hy => map_mem_center_of_surjective hψ hy⟩
     obtain ⟨x, rfl⟩ := hψ₀ y
     exact map_mem_center_of_surjective hψ₀ (hP2 x hy)
-  have hτZ : ∀ g : G, τ g ∈ center G ↔ g ∈ center G := fun g => mulEquiv_mem_center_iff τ
+  have hτZ : ∀ g : G, τ g ∈ center G ↔ g ∈ center G := fun g => GH74.GLS.LU.Local.mem_center_equiv_iff τ
   set q := QuotientGroup.mk' (center G) with hq
   set π : X →* G ⧸ center G := q.comp ψ with hπ
   set φ : (modelUniv t n p e hp).K →* G ⧸ center G :=
@@ -220,12 +142,12 @@ theorem modelAutLift :
       obtain ⟨k₂, hk₂⟩ := hXZ y₂
       have e1 : y₁ = lam k₁ * ((lam k₁)⁻¹ * y₁) := by group
       have e2 : y₂ = lam k₂ * ((lam k₂)⁻¹ * y₂) := by group
-      rw [e1, e2, commutatorElement_mul_mem_center hk₁ hk₂, ← map_commutatorElement]
+      rw [e1, e2, commutatorElement_mul_center hk₁ hk₂, ← map_commutatorElement]
       exact ⟨_, hlam'k _⟩
     exact MonoidHom.range_eq_top.mp hrange
   have hinj : Function.Injective lam' := Finite.injective_iff_surjective.mpr hsurj
   refine ⟨MulEquiv.ofBijective lam' ⟨hinj, hsurj⟩, fun x => ?_⟩
-  have hagree := eq_of_inv_mul_mem_center_of_isPerfect (τ.toMonoidHom.comp ψ) (ψ.comp lam')
+  have hagree := eq_of_inv_mul_mem_center (τ.toMonoidHom.comp ψ) (ψ.comp lam')
     (fun y => by
       obtain ⟨k, rfl⟩ := hψ₀ y
       rw [← QuotientGroup.eq_one_iff (N := center G)]

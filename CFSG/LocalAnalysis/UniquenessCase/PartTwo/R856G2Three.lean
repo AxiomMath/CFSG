@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight67Cases23
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight5xAChoiceY
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCNoncyc
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight56SpineChainChoiceY
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_normal_g2_of_outer_prime_dataOfSetup
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc := hX.cex
-  have hZ := center_eq_bot_of_lieModel_g2 hmodel
+  have hZ := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 hmodel
   have hPNL : P ≤ normalizer (L : Set G) := hc.sylowP.le.trans hML
   have hQeq : Q = P ⊓ L :=
     (hc.sylowQ.eq_of_le (le_inf hc.le hc.sylowQ.le) inf_le_right
@@ -108,7 +109,7 @@ theorem false_of_normal_g2_of_field_degree_dataOfSetup
   have hq : 3 ≤ Nat.card K := hKcard ▸ hc.1.2.2.2
   have hOut : ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer (Bar2 L)) := by
     have hbound := card_outer_adjointGroup_G2_dvd hc.1.1 hc.1.2.1 hKcard hq
-    rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+    rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
     exact fun h => (Nat.prime_three.not_dvd_mul (by norm_num) hf3) (h.trans hbound)
   exact false_of_normal_g2_of_outer_prime_dataOfSetup hS hUC hC S hX hML hp3 hmodel hOut
 

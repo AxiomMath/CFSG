@@ -9,6 +9,8 @@ public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.RingTheory.IntegralDomain
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 
 namespace CFSG
 end CFSG
@@ -515,45 +517,7 @@ private theorem xi26_tau_inverse
         rw [hThetaApply, hthetaX]
         rfl
 
-private theorem xi26_gl2_scalar_smul_onePoint
-    (K : Type*) [Field K] [DecidableEq K]
-    (a : Kˣ) (x : OnePoint K) :
-    Matrix.GeneralLinearGroup.scalar (Fin 2) a • x = x := by
-  cases x with
-  | infty =>
-      rw [OnePoint.smul_infty_eq_self_iff]
-      simp
-  | coe x =>
-      rw [OnePoint.smul_some_eq_ite]
-      simp [Units.ne_zero]
-
-private theorem xi26_gl2_mem_center_of_onePoint_trivial
-    (K : Type*) [Field K] [DecidableEq K]
-    (g : GL (Fin 2) K) (hfix : ∀ x : OnePoint K, g • x = x) :
-    g ∈ Subgroup.center (GL (Fin 2) K) := by
-  have h10 : g 1 0 = 0 :=
-    OnePoint.smul_infty_eq_self_iff.mp (hfix (OnePoint.infty : OnePoint K))
-  have hzero := hfix (↑(0 : K) : OnePoint K)
-  rw [OnePoint.smul_some_eq_ite] at hzero
-  have h11 : g 1 1 ≠ 0 := by
-    intro h
-    simp [h10, h] at hzero
-  have h01 : g 0 1 = 0 := by
-    simp [h10, h11] at hzero
-    exact hzero
-  have hone := hfix (↑(1 : K) : OnePoint K)
-  rw [OnePoint.smul_some_eq_ite] at hone
-  have hdiag : g 0 0 = g 1 1 := by
-    simp [h10, h01, h11] at hone
-    exact (div_eq_one_iff_eq h11).mp hone
-  apply Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr
-  refine ⟨g 0 0, ?_⟩
-  symm
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.scalar_apply, h10, h01, hdiag]
-
-private theorem xi26_gl2_onePointPermHom_ker
+public theorem xi26_gl2_onePointPermHom_ker
     (K : Type*) [Field K] [DecidableEq K] :
     (MulAction.toPermHom (GL (Fin 2) K) (OnePoint K)).ker =
       Subgroup.center (GL (Fin 2) K) := by
@@ -609,61 +573,6 @@ private theorem xi26_pgl2_onePointPermHom_injective
   change MulAction.toPermHom (GL (Fin 2) K) (OnePoint K) (g1⁻¹ * g2) = 1
   rw [map_mul, map_inv, hperm]
   simp
-
-private theorem xi26_card_pgl2
-    {K : Type u} [Field K] [Finite K] :
-    Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) =
-      Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  let GL2 := GL (Fin 2) K
-  let PGL2 := Matrix.ProjGenLinGroup (Fin 2) K
-  let centerGL := Subgroup.center GL2
-  have hscalar_inj : Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin 2) : Kˣ → GL2) := by
-    intro x y hxy
-    apply Units.ext
-    have h := congrArg (fun A : GL2 =>
-      ((A : Matrix (Fin 2) (Fin 2) K) 0 0)) hxy
-    simpa [Matrix.GeneralLinearGroup.scalar] using h
-  have hcenter : Nat.card centerGL = Nat.card K - 1 := by
-    dsimp [centerGL, GL2]
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    calc
-      Nat.card (Matrix.GeneralLinearGroup.scalar (Fin 2)).range = Nat.card Kˣ :=
-        (Nat.card_congr (Equiv.ofInjective
-          (Matrix.GeneralLinearGroup.scalar (Fin 2)) hscalar_inj)).symm
-      _ = Nat.card K - 1 := by
-        simpa [Nat.card_eq_fintype_card] using (Fintype.card_units (α := K))
-  have hGL : Nat.card GL2 =
-      (Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K) := by
-    simpa [GL2, Fin.prod_univ_two] using (Matrix.card_GL_field (𝔽 := K) 2)
-  let mkPGL : GL2 →* PGL2 := Matrix.ProjGenLinGroup.mk
-  have hrange : mkPGL.range = ⊤ :=
-    MonoidHom.range_eq_top.mpr Matrix.ProjGenLinGroup.mk_surjective
-  have hindex : centerGL.index = Nat.card PGL2 := by
-    calc
-      centerGL.index = mkPGL.ker.index := by rw [Matrix.ProjGenLinGroup.ker_mk]
-      _ = Nat.card mkPGL.range := Subgroup.index_ker mkPGL
-      _ = Nat.card PGL2 := by rw [hrange]; simp
-  have hmul := centerGL.index_mul_card
-  rw [hindex, hcenter, hGL] at hmul
-  have hdiff : Nat.card K ^ 2 - Nat.card K =
-      Nat.card K * (Nat.card K - 1) := by
-    rw [pow_two]
-    calc
-      Nat.card K * Nat.card K - Nat.card K =
-          Nat.card K * Nat.card K - Nat.card K * 1 := by simp
-      _ = Nat.card K * (Nat.card K - 1) :=
-        (Nat.mul_sub_left_distrib _ _ _).symm
-  rw [hdiff] at hmul
-  apply Nat.eq_of_mul_eq_mul_left
-    (Nat.sub_pos_iff_lt.mpr (Finite.one_lt_card (α := K)))
-  calc
-    (Nat.card K - 1) * Nat.card PGL2 =
-        Nat.card PGL2 * (Nat.card K - 1) := by ac_rfl
-    _ = (Nat.card K ^ 2 - 1) * (Nat.card K * (Nat.card K - 1)) := hmul
-    _ = (Nat.card K - 1) * (Nat.card K * (Nat.card K ^ 2 - 1)) := by ring
 
 /-- The final projective-linear recognition endpoint in XI.2.6.  The affine
 point stabilizer and the normalized inversion generate the standard faithful
@@ -777,7 +686,7 @@ public theorem xi26_pglRange_of_tau
       (Equiv.ofInjective pglPerm (xi26_pgl2_onePointPermHom_injective K))).symm
   have hRangeEq : rho.range = J := by
     apply Subgroup.eq_of_le_of_card_ge hRange_le_J
-    rw [hJcard, xi26_card_pgl2, hRangeCard]
+    rw [hJcard, huppertXI13_card_pgl2, hRangeCard]
   let pglToJ : Matrix.ProjGenLinGroup (Fin 2) K →* J :=
     pglPerm.codRestrict J (fun x => ⟨x, rfl⟩)
   have hpglToJ : Function.Bijective pglToJ := by

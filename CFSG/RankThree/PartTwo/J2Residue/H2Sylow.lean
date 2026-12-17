@@ -3,6 +3,9 @@ module
 public import Certificates.Data.J2H2Sylow
 public import CFSG.RankThree.PartTwo.J2Residue.C4725Module
 public import CFSG.RankThree.PartTwo.J2Residue.H2Transfer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.J2Cover.ModelsBind
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -137,7 +140,7 @@ theorem isNormCoc_of_gen {f : ↥S → ↥S → V} (h1 : ∀ t, f 1 t = 0)
       · subst hx0
         simp [defect, elt_zero, h1]
       · rw [elt_cons hx0 hx, defect_mul, ih _ (par_lt hx0) ((par_lt hx0).trans hx),
-          hgen _ (gen_lt x), hgen _ (gen_lt x), hgen _ (gen_lt x), map_zero]
+          hgen _ (CertificateChecks.KernelJ2Cover.gen_lt x), hgen _ (CertificateChecks.KernelJ2Cover.gen_lt x), hgen _ (CertificateChecks.KernelJ2Cover.gen_lt x), map_zero]
         abel
   refine ⟨h1, h2, fun g h k => ?_⟩
   obtain ⟨x, hx, rfl⟩ := elt_surjective g
@@ -155,8 +158,8 @@ theorem eq_zero_of_gen {f : ↥S → ↥S → V} (hf : IsNormCoc σ f)
         rw [elt_zero]
         exact hf.1 t
       · have e := hf.2.2 (yS (gen x)) (elt (par x)) t
-        rw [ih _ (par_lt hx0) ((par_lt hx0).trans hx), map_zero, hgen _ (gen_lt x),
-          hgen _ (gen_lt x), zero_sub, add_zero, sub_zero, neg_eq_zero, ← elt_cons hx0 hx] at e
+        rw [ih _ (par_lt hx0) ((par_lt hx0).trans hx), map_zero, hgen _ (CertificateChecks.KernelJ2Cover.gen_lt x),
+          hgen _ (CertificateChecks.KernelJ2Cover.gen_lt x), zero_sub, add_zero, sub_zero, neg_eq_zero, ← elt_cons hx0 hx] at e
         exact e
   obtain ⟨x, hx, rfl⟩ := elt_surjective s
   exact key x hx t
@@ -167,7 +170,7 @@ theorem eq_of_gen {f f' : ↥S → ↥S → V} (hf : IsNormCoc σ f) (hf' : IsNo
     have := hf.add (hf'.smul (-1 : ZMod 2))
     convert this using 1
     funext s t
-    simp [sub_eq_add_neg, neg_eq_self_zmod2]
+    simp [sub_eq_add_neg, neg_eq_self']
   funext s t
   have := eq_zero_of_gen σ hd (fun k hk t => by simp [hgen k hk t]) s t
   rwa [Pi.sub_apply, Pi.sub_apply, sub_eq_zero] at this
@@ -190,7 +193,7 @@ theorem exists_treeNormal {f : ↥S → ↥S → V} (hf : IsNormCoc σ f) :
   · show treeB σ f (idx 1) = 0
     rw [← elt_zero, idx_elt (by norm_num), treeB]
   · have hp : par x < 128 := (par_lt hx0).trans hx
-    have hk := gen_lt x
+    have hk := CertificateChecks.KernelJ2Cover.gen_lt x
     have hy : idx (yS (gen x)) = gen x + 1 := by
       rw [← elt_succ hk, idx_elt (by omega)]
     have hyz : treeB σ f (gen x + 1) = 0 := by

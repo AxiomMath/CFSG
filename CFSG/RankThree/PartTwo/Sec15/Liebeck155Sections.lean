@@ -14,6 +14,7 @@ import CFSG.RankThree.SteinbergR3ELargeEvenLinearTwoCover
 import CFSG.GH74.Uniqueness.Bender.Dickson
 import CFSG.Quasithin.EmptyFaithful.S152He9A5
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,29 +77,6 @@ private theorem outer_solvable_of_inList {e : ℕ} {K : Type} [Group K] (h : InL
           ⟨Nat.prime_two, hf, by norm_num, fun h => ?_⟩ φ)).2
       have h2 : 2 ^ f = 2 := by simpa using congrArg Prod.snd h
       omega
-
-private theorem eq_one_of_finrank_eq_one {F : Type*} [Field F] {E : Type*} [AddCommGroup E]
-    [Module F E] (hE : Module.finrank F E = 1) {Y : Type*} [Group Y] [Group.IsPerfect Y]
-    (χ : Y →* (Module.End F E)ˣ) (y : Y) : χ y = 1 := by
-  have hcomm : ∀ a b : (Module.End F E)ˣ, a * b = b * a := by
-    intro a b
-    apply Units.ext
-    obtain ⟨c, hc, -⟩ :=
-      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hE (a : Module.End F E)
-    obtain ⟨d, hd, -⟩ :=
-      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hE (b : Module.End F E)
-    rw [Units.val_mul, Units.val_mul, hc, hd]
-    ext v
-    simp [smul_smul, mul_comm]
-  have hle : commutator Y ≤ χ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm _ _
-  have hy : y ∈ commutator Y := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    exact Subgroup.mem_top y
-  exact (MonoidHom.mem_ker).mp (hle hy)
 
 private theorem statedClassicalModel_of_sl2_perfect {F : Type}
     [Field F] [Finite F] [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) {S : Type}
@@ -166,7 +144,7 @@ private theorem reducible_case {F : Type} [Field F] [Finite F]
     (hW : ∀ g ∈ D, ∀ v ∈ W, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ W) (hW0 : W ≠ ⊥)
     (hWt : W ≠ ⊤) : IsSimpleGroup Q ∧ ∃ j : ℕ, 2 ≤ j ∧ StatedClassicalModel Q .PSL 2 2 j := by
   have hinv : ∀ g ∈ D, ∀ v ∈ W, Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F) v ∈ W :=
-    fun g hg v hv => by rw [Matrix.toLin'_apply]; exact hW g hg v hv
+    fun g hg v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hW g hg v hv
   let baseW : D →* Module.End F W :=
     { toFun := fun g => (Matrix.toLin' ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)).restrict
         (hinv g g.2)
@@ -206,11 +184,11 @@ private theorem reducible_case {F : Type} [Field F] [Finite F]
       simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h3
       change W.mkQ (Matrix.toLin' gm v) = W.mkQ v at h3
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
-        Matrix.toLin'_apply] at h3
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h3
       exact h3
     apply Subtype.ext
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro v
     have h1 := hfixW _ (hfixQ v)
@@ -220,8 +198,8 @@ private theorem reducible_case {F : Type} [Field F] [Finite F]
       rw [sub_eq_iff_eq_add] at h1
       rw [h1, two_smul]
       abel
-    change Matrix.toLin' (gm * gm) v = Matrix.toLin' (1 : Matrix (Fin 3) (Fin 3) F) v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, h3, h2, zero_smul,
+    change Matrix.mulVecLin (gm * gm) v = Matrix.mulVecLin (1 : Matrix (Fin 3) (Fin 3) F) v
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, h3, h2, zero_smul,
       zero_sub, Matrix.one_mulVec]
     funext i
     exact CharTwo.neg_eq _
@@ -265,19 +243,19 @@ private theorem reducible_case {F : Type} [Field F] [Finite F]
     have : Nontrivial (D ⧸ ρ'.ker) := hθ'.nontrivial
     obtain ⟨j, hj, hM⟩ := statedClassicalModel_of_sl2_perfect hF hn φ
     have hSs : IsSimpleGroup (D ⧸ ρ'.ker) :=
-      CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hM
+      OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hM
     have hinj : Function.Injective θ' :=
-      CFSG.GH74.GLS.IVK.Lifted.injective_of_surjective_simple θ' hθ'
+      injective_of_simple θ' hθ'
     let ε : D ⧸ ρ'.ker ≃* Q := MulEquiv.ofBijective θ' ⟨hinj, hθ'⟩
     exact ⟨MulEquiv.isSimpleGroup ε.symm, j, hj,
       CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ε hM⟩
   rcases (by omega : Module.finrank F W = 1 ∨ Module.finrank F W = 2) with h1 | h2
   ·
-    have hWt : ∀ g : D, baseW.toHomUnits g = 1 := eq_one_of_finrank_eq_one h1 _
+    have hWt : ∀ g : D, baseW.toHomUnits g = 1 := Ronan148T.eq_one_of_finrank_eq_one h1 _
     exact hrep _ (by omega) baseQ.toHomUnits fun g hg => ⟨hWt g, hg⟩
   ·
     have hQt : ∀ g : D, baseQ.toHomUnits g = 1 :=
-      eq_one_of_finrank_eq_one (by omega) _
+      Ronan148T.eq_one_of_finrank_eq_one (by omega) _
     exact hrep _ h2 baseW.toHomUnits fun g hg => ⟨hg, hQt g⟩
 
 private theorem exists_lift {F : Type} [Field F] [Finite F] {Hm : Subgroup (GL (Fin 3) F)}
@@ -410,7 +388,7 @@ private theorem irreducible_case {F : Type} [Field F] [Finite F] {Hm : Subgroup 
     obtain ⟨g, rfl⟩ := hθ q
     exact ⟨QuotientGroup.mk g, rfl⟩
   have hinj : Function.Injective θ' :=
-    CFSG.GH74.GLS.IVK.Lifted.injective_of_surjective_simple θ' hθ'
+    injective_of_simple θ' hθ'
   let ε : ↥L ⧸ Subgroup.center ↥L ≃* Q := MulEquiv.ofBijective θ' ⟨hinj, hθ'⟩
   exact ⟨MulEquiv.isSimpleGroup ε.symm, InList.of_mulEquiv (eR.symm.trans ε) hlist⟩
 
@@ -431,7 +409,7 @@ theorem evenPerfectSection_of (hS : Sec14.Ronan148T.EvenSimpleList) :
   obtain ⟨eQ⟩ := hQe
   obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Ronan148T.exists_slPi_quotient he hiso
   have := hF.finite
-  have := Ronan148T.charP_of_piField hF
+  have := Sec4.PiField.charP hF
   obtain ⟨n, hn1, hnF⟩ : ∃ n : ℕ, 1 ≤ n ∧ Nat.card F = 2 ^ n := by
     cases π
     · refine ⟨2 * e, by omega, ?_⟩

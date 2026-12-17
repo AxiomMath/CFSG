@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31HSRef
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.KGC31HS.Facts7220
 
 public section
 
@@ -42,7 +44,7 @@ theorem forall₂_cand {k : ℕ}
       ((cand k : G₀) : Equiv.Perm (Fin 100)) * ((v i : G₀) : Equiv.Perm (Fin 100)) *
         ((cand k : G₀) : Equiv.Perm (Fin 100))⁻¹) := by
   have hc : Rep 100 (candT k) ((cand k : G₀) : Equiv.Perm (Fin 100)) := rep_elt _
-  have h := c_candInv
+  have h := CertificateChecks.KernelKGC31HS.candInv
   rw [List.all_eq_true] at h
   have hci := Rep.inv_of_invOK hc (h k (List.mem_range.mpr hk))
   exact forall₂_conjTab hbs hc hci
@@ -117,14 +119,6 @@ theorem exists_line
   rw [hlines] at hmem
   obtain ⟨j, hj⟩ := hmem
   exact ⟨j, hj.symm⟩
-
-theorem map_conj_map_conj {X : Type*} [Group X] (H : Subgroup X) (a b : X) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem line_pow_five
     (j : Fin 31) :
@@ -211,7 +205,7 @@ theorem orbSub_cases5
       rw [cands5, hcandG, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
       refine List.forall₂_same.2 fun k hk => ?_
       exact forall₂_cand (by have := List.mem_range.mp hk; omega) forall₂_u16
-    obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn100 c_orb5 hcands (List.mem_singleton_self _)
+    obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn100 CertificateChecks.KernelKGC31HS.orb5 hcands (List.mem_singleton_self _)
       hTt hrep0 hrepT (by norm_num) (line_pow_five 0).2 hmove₂ hcomm₂'
     rw [hcandG, List.mem_map] at hcg
     obtain ⟨k, -, rfl⟩ := hcg
@@ -229,9 +223,9 @@ theorem orbSub_cases5
     have h3 : orbSub (hs100FiveLine j) (t₁ : Equiv.Perm (Fin 100)) =
         (orbSub (hs100FiveLine 0) (t₂ : Equiv.Perm (Fin 100))).map
           (MulAut.conj T).toMonoidHom := by
-      rw [horb₂, map_conj_map_conj, mul_inv_cancel]
+      rw [horb₂, Subgroup.map_conj_map_conj, mul_inv_cancel]
       ext x; simp
-    rw [h3, hcl, map_conj_map_conj, map_conj_map_conj, hs, mul_assoc]
+    rw [h3, hcl, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, hs, mul_assoc]
   ·
     exfalso
     have hr2 : r = 2 := Fin.ext h2
@@ -239,7 +233,7 @@ theorem orbSub_cases5
     have hrep2 : Rep 100 (lineT 2) (hs100FiveLine 2) := by
       have := rep_lineT 2
       rwa [linePerm_eq (Or.inr (Or.inl rfl))] at this
-    exact false_of_actCheck hn100 c_act5b hTt (List.mem_singleton_self _) hrep2 hrepT hmove₂ hcomm₂'
+    exact false_of_actCheck hn100 CertificateChecks.KernelKGC31HS.act5b hTt (List.mem_singleton_self _) hrep2 hrepT hmove₂ hcomm₂'
   ·
     exfalso
     have hr23 : r = 23 := Fin.ext h23
@@ -247,7 +241,7 @@ theorem orbSub_cases5
     have hrep23 : Rep 100 (lineT 23) (hs100FiveLine 23) := by
       have := rep_lineT 23
       rwa [linePerm_eq (Or.inr (Or.inr rfl))] at this
-    exact false_of_actCheck hn100 c_act5a hTt (List.mem_singleton_self _) hrep23 hrepT hmove₂
+    exact false_of_actCheck hn100 CertificateChecks.KernelKGC31HS.act5a hTt (List.mem_singleton_self _) hrep23 hrepT hmove₂
       hcomm₂'
 
 @[expose] noncomputable def x7 : G₀ := elt w7
@@ -290,7 +284,7 @@ theorem exists_conj_bad {x : G₀}
     intro h
     apply hmove₁
     rw [h]; group
-  have hxy := mem_zpowers_of_prime hp.out hx hg hy1
+  have hxy := mem_zpowers_of_ne_one' hp.out hx hg hy1
   obtain ⟨hmoveX, hcommX⟩ := bad_of_zpowers hg hxy hmove₁ hcomm₁
   refine ⟨g, g⁻¹ * t * g, ?_, hmoveX, hcommX, ?_⟩
   · rw [show g⁻¹ * t * g = MulAut.conj g⁻¹ t by simp, MulEquiv.orderOf_eq, ht]
@@ -317,7 +311,7 @@ theorem orbSub_cases7
       .nil)
   have hx7 : ((x7 : G₀) : Equiv.Perm (Fin 100)) ^ 7 = 1 := by
     rw [← Subgroup.coe_pow, ← orderOf_x7, pow_orderOf_eq_one, Subgroup.coe_one]
-  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn100 c_orb7 hcands (List.mem_singleton_self _)
+  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn100 CertificateChecks.KernelKGC31HS.orb7 hcands (List.mem_singleton_self _)
     hTt (rep_elt w7) hrepT (by norm_num) hx7 hmove' fun j _ => hcomm' j
   rw [hcandG, List.mem_map] at hcg
   obtain ⟨k, -, rfl⟩ := hcg
@@ -332,7 +326,7 @@ theorem orbSub_cases7
     ext x; simp [MulAut.conj_apply]
   rw [e, ← Subgroup.map_map, orbSub_map]
   change (orbSub ((elt w7 : G₀) : Equiv.Perm (Fin 100)) (t₁ : Equiv.Perm (Fin 100))).map _ = _
-  rw [hcl, map_conj_map_conj]
+  rw [hcl, Subgroup.map_conj_map_conj]
 
 theorem not_bad11
     {y t : G₀} (hy : ∃ k : ℕ, y ^ 11 ^ k = 1)
@@ -343,7 +337,7 @@ theorem not_bad11
     exists_conj_bad orderOf_x11 (by norm_num) hy ht hmove hcomm
   obtain ⟨Tt, hTt, hrepT⟩ := exists_invTab ht₁
   obtain ⟨hmove', hcomm'⟩ := perm_facts hmove₁ hcomm₁
-  exact false_of_actCheck hn100 c_act11 hTt (List.mem_singleton_self _) (rep_elt w11) hrepT hmove'
+  exact false_of_actCheck hn100 CertificateChecks.KernelKGC31HS.act11 hTt (List.mem_singleton_self _) (rep_elt w11) hrepT hmove'
     fun j _ => hcomm' j
 
 end CFSG.Quasithin.KGC31.HS

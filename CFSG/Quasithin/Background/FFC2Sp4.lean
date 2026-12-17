@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.B4L3Coord
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -244,15 +246,6 @@ theorem glLin_apply (A : GL (Fin 2 ⊕ Fin 2) K) (x : Fin 2 ⊕ Fin 2 → K) :
     glLin A x = (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K).mulVec x := rfl
 
 
-theorem eq_zero_or_one_of_card_two' (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  let c := ringEquivZMod2 hK
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h (c x) with h0 | h1
-  · left
-    exact c.injective (by rw [h0, map_zero])
-  · right
-    exact c.injective (by rw [h1, map_one])
-
 theorem le_of_binaryNaturalSp4_one {G H : Subgroup (MulAut V)}
     (hHn : ∀ g ∈ G, ∀ h ∈ H, g * h * g⁻¹ ∈ H) (h : BinaryNaturalSp4 H ⊤ ⊥ 1) : G ≤ H := by
   obtain ⟨K, hKf, hKfin, hKc, π, hπ⟩ := h
@@ -306,7 +299,7 @@ theorem le_of_binaryNaturalSp4_one {G H : Subgroup (MulAut V)}
     rfl
   have hlin : ∀ (c : K) (x : Fin 2 ⊕ Fin 2 → K), ê (c • x) = c • ê x := by
     intro c x
-    rcases eq_zero_or_one_of_card_two' hK c with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK c with rfl | rfl
     · simp
     · simp
   let ĝ : (Fin 2 ⊕ Fin 2 → K) ≃ₗ[K] (Fin 2 ⊕ Fin 2 → K) := ê.toLinearEquiv hlin

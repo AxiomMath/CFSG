@@ -43,17 +43,13 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.Sporadic.Co1.Module.Involutions
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import Certificates.Certificate10025
-public import Certificates.Certificate8026Base
 
 public section
 

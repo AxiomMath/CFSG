@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs245c
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanWeakGenG23
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanWeakGenO73
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.Fi24Cp.Glue
+import Certificates.Kernel.TcGen.F3Glue
 
 public section
 
@@ -32,8 +34,8 @@ theorem coverX0_McL
   exact coverX0_of_mulEquiv b.symm (coverX0_of_coverPointDatumA (Y := NativeSporadic.McL)
     Nat.prime_three (by norm_num)
     (coverPointDatumA_of_check (spec3 21) (D := cpSpec) Nat.prime_three
-      (by show (3 : ℕ) ≠ 2; norm_num) Certificates.certificate9417.2.1
-      Certificates.certificate9417.2.2 (by decide +kernel)))
+      (by show (3 : ℕ) ≠ 2; norm_num) CertificateChecks.KernelTc.cert9417.2.1
+      CertificateChecks.KernelTc.cert9417.2.2 (by decide +kernel)))
 
 end McL
 
@@ -80,7 +82,7 @@ theorem coverX0_Fi24 :
   exact coverX0_of_mulEquiv b (coverX0_of_coverPointDatumA (Y := NativeSporadic.Fi24prime)
     Nat.prime_three (by norm_num)
     (coverPointDatumA_of_check (CFSG.RankThree.Asc83Table.matOpsSpec 3 781) (D := cpSpec)
-      Nat.prime_three (by show (3 : ℕ) ≠ 2; norm_num) cpCheck_Fi24 noFun_Fi24
+      Nat.prime_three (by show (3 : ℕ) ≠ 2; norm_num) cpCheck_Fi24 KD.Fi24Cp.nofun_ok
       (by decide +kernel)))
 
 end Fi24

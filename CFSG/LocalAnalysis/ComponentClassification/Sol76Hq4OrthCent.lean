@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4OrthLin
 public import CFSG.GH74.Filter.Orthogonal.OddReflections
 public import CFSG.LieType.Universal.SpinOmega.Reflections
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem reflect_apply_frame {ι : Type*} [DecidableEq ι] {x : ι → V} (hx : I
     (m l : ι) : reflect Q (x m) (x l) = (if m = l then -1 else 1 : K) • x l := by
   by_cases h : m = l
   · subst h
-    simp [reflect_apply_self (hx.1 m)]
+    simp [HarrisLit.Hin.reflect_self_eq (hx.1 m)]
   · simp [h, reflect_apply_of_polar_eq_zero (hx.2 m l h)]
 
 theorem reflect_comm_frame {ι : Type*} {x : ι → V} (hx : IsOrthFamily Q x) (m l : ι) :

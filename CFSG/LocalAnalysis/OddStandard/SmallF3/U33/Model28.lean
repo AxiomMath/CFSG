@@ -32,7 +32,7 @@ theorem centA_trivial :
   intro σ hσ hc
   obtain ⟨-, -, -, ⟨hu, hv, -, -⟩, -, -, -, -, -, -, -, -, -, -, hcent, -⟩ :=
     Certificates.certificate5133
-  rw [QA_closure] at hσ
+  rw [CFSG.GH74.KGroups.U33.QA_closure] at hσ
   rw [QP_closure] at hc
   exact hcent σ hσ (hc pu hu) (hc pv hv)
 
@@ -69,7 +69,7 @@ theorem Model28.ε_apply (φ : MulAut K) (x : K) :
 
 theorem Model28.ι_conj (k : K) : m.ι (MulAut.conj k) = m.ε k := by
   have hσA : m.ι (MulAut.conj k) ∈ QA.originalSubgroup := m.ι_mem _
-  have hkA : m.ε k ∈ QA.originalSubgroup := P_le_A (m.ε_mem k)
+  have hkA : m.ε k ∈ QA.originalSubgroup := GH74.AS16.E2.u33_le (m.ε_mem k)
   have hcA : (m.ε k)⁻¹ * m.ι (MulAut.conj k) ∈ QA.originalSubgroup :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hkA) hσA
   have hcomm : ∀ x ∈ QP.originalSubgroup,
@@ -102,10 +102,10 @@ theorem Model28.ι_conj (k : K) : m.ι (MulAut.conj k) = m.ε k := by
   exact h2
 
 theorem Model28.card_K : Nat.card K = 6048 := by
-  rw [Nat.card_congr m.e.toEquiv, card_P]
+  rw [Nat.card_congr m.e.toEquiv, LargeExtraspecial.AS35YR.card_QP]
 
 theorem Model28.card_aut : Nat.card (MulAut K) = 12096 := by
-  rw [Nat.card_congr m.Φ.toEquiv, card_A]
+  rw [Nat.card_congr m.Φ.toEquiv, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.card_u33A]
 
 end Model
 

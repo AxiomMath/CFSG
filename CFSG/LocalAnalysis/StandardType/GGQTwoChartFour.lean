@@ -14,6 +14,7 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.IsComponentOfMap
 public import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -240,24 +241,6 @@ open CFSG.ClassicalInvolution.Phan CFSG.LieType.BorelTits CFSG.ClassicalInvoluti
 open scoped MatrixGroups
 
 variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2]
-
-omit [CharP F0 2] in
-theorem qTwoFour_exists_cube_root (hF0 : Nat.card F0 = 4) :
-    ∃ ω : F0, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ ω ≠ 0 := by
-  have hcard : Nat.card F0ˣ = 3 := by
-    have h := Nat.card_units F0
-    omega
-  obtain ⟨ζ, hζ⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := F0ˣ)
-  rw [hcard] at hζ
-  refine ⟨(ζ : F0), ?_, ?_, ?_⟩
-  · have hζ3 : ζ ^ 3 = 1 := by rw [← hζ]; exact pow_orderOf_eq_one ζ
-    rw [← Units.val_pow_eq_pow_val, hζ3, Units.val_one]
-  · intro h
-    have hζ1 : ζ = 1 := Units.ext h
-    rw [hζ1] at hζ
-    have : (1 : ℕ) = 3 := by simp at hζ
-    omega
-  · exact ζ.ne_zero
 
 theorem qTwoFour_exists_separating_diagonal (hF0 : Nat.card F0 = 4) {m : ℕ} (_hm : 5 ≤ m) {I : Finset (Fin m)} (hI : I.card = 4)
     {j : Fin m} (hj : j ∉ I) {ω : F0} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) (hω0 : ω ≠ 0) :
@@ -1120,44 +1103,6 @@ variable {G : Type} [Group G] [Finite G]
 variable {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
   {𝒦 : Finset (Subgroup G)} {m n : ℕ}
 
-omit [Finite G] in
-theorem qTwoFour_mem_fixI_iff
-    (ρA : Equiv.Perm (Fin (n + 1)) ≃* ↥(ggAutomizerJoin L Bs 𝒦))
-    (I : Finset (Fin (n + 1))) (b : Bs) :
-    (b : G) ∈ qTwoFixI ρA I ↔
-      ∀ σ : Equiv.Perm (Fin (n + 1)), (∀ y, y ∉ I → σ y = y) →
-        ((ρA σ : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut Bs) b = b := by
-  classical
-  let act : Equiv.Perm (Fin (n + 1)) →* MulAut Bs :=
-    (ggAutomizerJoin L Bs 𝒦).subtype.comp ρA.toMonoidHom
-  constructor
-  · intro hb σ hσ
-    obtain ⟨b', hb', heq⟩ := Subgroup.mem_map.mp hb
-    have hbb : b' = b := Subtype.ext heq
-    subst b'
-    have hs : act σ ∈ qTwoSymI ρA I :=
-      Subgroup.mem_map.mpr ⟨σ, Subgroup.subset_closure hσ, rfl⟩
-    have h := (Subgroup.mem_iInf.mp hb') ⟨act σ, hs⟩
-    exact h
-  · intro hb
-    have hclosure : ∀ σ ∈ Subgroup.closure
-        {σ : Equiv.Perm (Fin (n + 1)) | ∀ y, y ∉ I → σ y = y}, act σ b = b := by
-      intro σ hσ
-      refine Subgroup.closure_induction (p := fun σ _ => act σ b = b)
-        (fun σ hσ => hb σ hσ) ?_ ?_ ?_ hσ
-      · simp
-      · intro σ τ _ _ hσ hτ
-        rw [map_mul, MulAut.mul_apply, hτ, hσ]
-      · intro σ _ hσ
-        apply (act σ).injective
-        rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply, hσ]
-    refine Subgroup.mem_map.mpr ⟨b, Subgroup.mem_iInf.mpr ?_, rfl⟩
-    intro s
-    obtain ⟨σ, hσ, heq⟩ := Subgroup.mem_map.mp s.2
-    change (s : MulAut Bs) b = b
-    rw [← heq]
-    exact hclosure σ hσ
-
 theorem qTwoFour_supported_conj (I : Finset (Fin (n + 1)))
     (π σ : Equiv.Perm (Fin (n + 1)))
     (hσ : ∀ y, y ∉ I → σ y = y) :
@@ -1561,7 +1506,7 @@ theorem qTwoChart_fourBlock_component
       (S := S) hF0 S.hm hI4 hj hψ hε0 hle
     rwa [qTwoFour_frameSet_one, ← hbase] at h
   have hcomp := qTwoChart_baseBlock_component S hF0 ψ hψ ε0 hε0 hI4 hUle hUnormal
-  have hconj := CFSG.isComponentOf_map_mulEquiv (MulAut.conj g) hcomp
+  have hconj := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (MulAut.conj g) hcomp
   have hblock : (qTwoBlockOf ψ 1 I).map (MulAut.conj g).toMonoidHom =
       qTwoBlockOf ψ g I := by
     rw [hbase, Subgroup.map_map]

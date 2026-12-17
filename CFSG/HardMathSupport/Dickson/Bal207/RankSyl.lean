@@ -133,7 +133,7 @@ theorem bal207RankSyl_holds : Bal207RankSyl := by
     · obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ :=
         CFSG.SectionRank.Tits_sylow5_square_witness (K := K) hK
       exact rankSylAux_of_exists e
-        ⟨_, CFSG.SectionRank.isElemAbelian_closure_pair hx hy hxy, hcard⟩
+        ⟨_, AGLEmbedding.CoreD2.isElemAbelian_closure_pair hx hy hxy, hcard⟩
   | suzuki m => exact (hsz ⟨hd.1, hd.2⟩).elim
   | reeF4 m =>
     obtain ⟨rfl, rfl⟩ := hd

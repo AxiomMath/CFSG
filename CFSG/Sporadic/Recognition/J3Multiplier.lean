@@ -4,6 +4,7 @@ public import CFSG.Monster.Schur.CentralEps
 public import CFSG.Sporadic.Bridge.J3Surj
 public import CFSG.Sporadic.Recognition.CoverRecipe
 public import CFSG.Sporadic.Recognition.J3MultiplierWords
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -181,9 +182,6 @@ theorem lift_gen_T (h : j3RelCheck j3Data natWords = true) (i : Fin 2) :
   fin_cases i
   · exact lift_gen_eq_one h (by simp [checkWords, T])
   · exact lift_gen_eq_one h (by simp [checkWords, T])
-
-theorem card_J : Nat.card (J j3Data) = 50232960 := by
-  rw [← Nat.card_congr CFSG.Sporadic.Bridge.J3.nativeEquiv.toEquiv, CFSG.Sporadic.J3.card_J3]
 
 end Tables
 

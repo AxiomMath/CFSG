@@ -8,6 +8,9 @@ import CFSG.FeitThompson.Local.PrimeChiefFactorsCoprimeQuotient
 import CFSG.FeitThompson.Local.PiCoreQuotientPiCore
 import CFSG.FeitThompson.Local.NormalComplementDerivedIntersection
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 open Pointwise Subgroup
 
@@ -20,12 +23,6 @@ set_option maxSynthPendingDepth 3
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ} {P : Subgroup X}
 
-theorem factorization_natCard_of_not_dvd_index {T : Subgroup X} (h : ¬ p ∣ T.index) :
-    (Nat.card T).factorization p = (Nat.card X).factorization p := by
-  have h1 : Nat.card T * T.index = Nat.card X := Subgroup.card_mul_index T
-  rw [← h1, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h, add_zero]
-
 theorem factorization_natCard_quotient_pComplCore (hp : p.Prime) (X : Type*) [Group X]
     [Finite X] :
     (Nat.card (X ⧸ pComplCore p X)).factorization p = (Nat.card X).factorization p := by
@@ -34,7 +31,7 @@ theorem factorization_natCard_quotient_pComplCore (hp : p.Prime) (X : Type*) [Gr
   have h2 : (Nat.card X).factorization p
       = (Nat.card (pComplCore p X)).factorization p
         + (Nat.card (X ⧸ pComplCore p X)).factorization p := by
-    rw [← hmul, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+    rw [← hmul, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
   rw [h2, Nat.factorization_eq_zero_of_not_dvd (not_dvd_natCard_pComplCore hp X), zero_add]
 
 variable [Fact p.Prime]
@@ -64,9 +61,9 @@ theorem natCard_pCore_quotient_pComplCore (hT : ¬ p ∣ (pComplPCore p X).index
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_pCore hp (X ⧸ pComplCore p X))
   have hcard : Nat.card (pComplPCore p X)
       = Nat.card (pComplCore p X) * Nat.card (pCore p (X ⧸ pComplCore p X)) := by
-    rw [pComplPCore_eq_comap]; exact natCard_comap_mk' _ _
+    rw [pComplPCore_eq_comap]; exact card_comap_mk_eq_mul _ _
   have hfac := factorization_natCard_of_not_dvd_index hT
-  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_natCard_pComplCore hp X), zero_add, hk,
     hp.factorization_pow, Finsupp.single_eq_same] at hfac
   rw [hk, hfac]

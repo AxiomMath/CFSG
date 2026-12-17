@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeEmbedding
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNative
 public import CFSG.Quasithin.Background.ONanE68Setting
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
 
 public section
 
@@ -24,7 +25,7 @@ theorem pCoreOf_centralizer_ne_bot (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) 
     pCoreOf 2 (Subgroup.centralizer (U : Set G)) ≠ ⊥ := fun h0 => hU.2.1 (le_bot_iff.1 (h0 ▸
   C1.le_pCoreOf_of_normalized
     (fun _ hu => Subgroup.mem_centralizer_iff.2 fun _ hu' =>
-      B2F.isElemAbelian_comm h.isElemAbelian (hU.1 hu') (hU.1 hu))
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian (hU.1 hu') (hU.1 hu))
     (Subgroup.centralizer_le_normalizer _) (h.isPGroup_V.to_le hU.1)))
 
 theorem le_normalizer_of_not_is121List (h121 : Id2519.Prop121Three) (h : HypE61 T M V)
@@ -33,19 +34,10 @@ theorem le_normalizer_of_not_is121List (h121 : Id2519.Prop121Three) (h : HypE61 
     Subgroup.centralizer (U : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   have := h.simple
   rcases h121 G h.simple h.nonabelian (qtkeCore_of_cat h.nonabelian h.qtke) _
-      (pCoreOf_centralizer_ne_bot h hU) L (Vol2Native.mem_cComp_of_isComponentIn hL) with
+      (pCoreOf_centralizer_ne_bot h hU) L (H13.Sec1216Lv.cComp_of_isComponentIn hL) with
     hN | ⟨-, hlist⟩
   · exact hN
   · exact absurd hlist hn
-
-omit [Finite G] in
-theorem isNormalListedType_of_pair {R : Subgroup G} (h : IsParabolicPairType L R) :
-    IsNormalListedType L := by
-  rcases h with h | h | h | ⟨h, -⟩
-  · exact Or.inl h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
 
 theorem false_of_pairs (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statement G)
     (hpairs : L239ParabolicPairs) (hnot : L239NotRankOne) (h121 : Id2519.Prop121Three)

@@ -5,7 +5,6 @@ public import Certificates.Kernel.LocalQT.Base.C4133W
 public import Certificates.Kernel.LocalQT.Base.C4133B
 public import Certificates.Kernel.LocalQT.Base.C4133S
 public import Certificates.Kernel.LocalQT.Base.C4133N
-public import CFSG.Certificates.Kernel.LocalQTX1HSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
@@ -24,7 +23,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -33,7 +31,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+public import CFSG.Certificates.Kernel.LocalQTX1HProved
 
 set_option maxRecDepth 100000
 
@@ -68,7 +66,7 @@ theorem cert : (slpValidAux hsProg2 2 = true)
     ∧ (notNormOK hsZ1 hsNT2[hsHn]! hsNT2[hsHin]! = true)
     ∧ (hsWNT[hsAn]! = hsTa')
     ∧ (hsWNT[hsBn]! = hsTb') := by
-  have hs := x1H_sound (hw := by norm_num) (h := hd) (hb := B.all) (hs := S.all)
+  have hs := CFSG.KC.LQT.XH.x1H_sound_proved (hw := by norm_num) (h := hd) (hb := B.all) (hs := S.all)
     (hcov := by norm_num) (hN := nd) (hW := wd)
   unfold hsZ1 hsQc hsRl hsEnum2 hsGens2 hsGensI2 hsWNT hsNT2
   rw [C4140.n_eq, ta'_eq, tb'_eq]

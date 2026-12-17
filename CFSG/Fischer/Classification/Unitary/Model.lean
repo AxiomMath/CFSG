@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Unitary.Basic
 public import CFSG.Fischer.Pairs
 public import CFSG.Fischer.Classification.Skeleton
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -154,10 +156,6 @@ theorem DG_eq_isConj (hm : 3 ≤ m) {v₀ : Fin m → K} (hv₀0 : v₀ ≠ 0)
     rw [conj_tq g hv₀]
     exact ⟨g • v₀, (smul_ne_zero_iff_ne g).2 hv₀0, by rw [herm_smul_smul, hv₀], rfl⟩
 
-theorem mul_sq_eq_one_of_commute {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (h : x * y = y * x) : (x * y) ^ 2 = 1 := by
-  rw [sq, mul_assoc, ← mul_assoc y, ← h, mul_assoc, hy, mul_one, hx]
-
 theorem orderOf_tq (hm : 3 ≤ m) {v : Fin m → K} (hv0 : v ≠ 0) (hv : herm frob v v = 0) :
     orderOf (tq v) = 2 :=
   orderOf_eq_prime (by rw [sq, tq_mul_self hv]) (tq_ne_one hm hv0 hv)
@@ -165,7 +163,7 @@ theorem orderOf_tq (hm : 3 ≤ m) {v : Fin m → K} (hv0 : v ≠ 0) (hv : herm f
 theorem orderOf_tq_mul_tq_mem {a b : Fin m → K} (ha : herm frob a a = 0)
     (hb : herm frob b b = 0) : orderOf (tq a * tq b) ∈ ({1, 2, 3} : Set ℕ) := by
   by_cases hab : herm frob a b = 0
-  · have h2 : (tq a * tq b) ^ 2 = 1 := mul_sq_eq_one_of_commute (tq_mul_self ha)
+  · have h2 : (tq a * tq b) ^ 2 = 1 := sq_of_comm (tq_mul_self ha)
       (tq_mul_self hb) (by rw [← QuotientGroup.mk_mul, tvU_commute ha hb hab,
         QuotientGroup.mk_mul])
     rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h2) with h | h <;>

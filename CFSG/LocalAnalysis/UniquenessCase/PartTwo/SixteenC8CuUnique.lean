@@ -60,7 +60,7 @@ theorem cu_binModel {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w ^ 2
     rw [hΨ]
     simp [hc]
   have hWnt : Nontrivial V := by
-    obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hirr.1
     exact ⟨⟨c x, 0, fun h => hx ((Subgroup.mem_bot).mpr ((hc_one x).mp h))⟩⟩
   have hFin : Finite V := inferInstance
   let ρ : Representation (ZMod 2) S V :=

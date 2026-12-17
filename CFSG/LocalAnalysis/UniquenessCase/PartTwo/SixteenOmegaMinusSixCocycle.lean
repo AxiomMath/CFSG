@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Smith81.OrthRootBack
 public import CFSG.CGT.PushingUpLit.CGT6X.ExtCocycle
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Nat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOmegaBigCocycle
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -443,18 +444,13 @@ private theorem six_card_units_odd' (hK : 2 < Nat.card K) : Odd (Nat.card Kˣ) :
   rw [Nat.card_units K]
   exact six_card_units_odd hK
 
-omit [CharP K 2] [Finite K] in
-private theorem six_pow_card_units (a : Kˣ) : a ^ (Nat.card K - 1) = 1 := by
-  rw [← Nat.card_units K]
-  exact pow_card_eq_one'
-
 private noncomputable def sixDiag (b d : K) (hK : 2 < Nat.card K) (a : Kˣ) :
     StatedOmega (StatedQuadMinus 3 K b d) :=
   minusDiagGL (n := 3) (b := b) (c := d) (r := Nat.card K - 1)
     (six_card_units_odd hK) (Pi.mulSingle (0 : Fin (3 - 1)) a) (by
       intro j
       fin_cases j
-      · simpa [Pi.mulSingle] using six_pow_card_units a
+      · simpa [Pi.mulSingle] using units_pow_card_sub_one a
       · simp [Pi.mulSingle])
 
 private noncomputable def sixDiagHom (b d : K) (hK : 2 < Nat.card K) :

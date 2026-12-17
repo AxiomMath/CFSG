@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,27 +61,12 @@ theorem comm_of_map_comm {V : Subgroup M} (hV : V ⊓ N = ⊥) {a b : M} (ha : a
   rw [hV, Subgroup.mem_bot] at h3
   exact commutatorElement_eq_one_iff_mul_comm.mp h3
 
-theorem card_map_of_inf_eq_bot {V : Subgroup M} (hV : V ⊓ N = ⊥) :
-    Nat.card ↥(V.map (QuotientGroup.mk' N)) = Nat.card ↥V := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective ((QuotientGroup.mk' N).subgroupMap V)
-    ⟨?_, (QuotientGroup.mk' N).subgroupMap_surjective V⟩)
-  intro a b hab
-  have h1 : QuotientGroup.mk' N (a : M) = QuotientGroup.mk' N (b : M) :=
-    congrArg Subtype.val hab
-  exact Subtype.ext (mk_inj_of_inf_eq_bot N hV a.2 b.2 h1)
-
 theorem nonempty_equiv_map_of_inf_eq_bot {V : Subgroup M} (hV : V ⊓ N = ⊥) :
     Nonempty (↥V ≃* ↥(V.map (QuotientGroup.mk' N))) :=
   ⟨MulEquiv.ofBijective ((QuotientGroup.mk' N).subgroupMap V)
     ⟨fun a b hab => Subtype.ext
       (mk_inj_of_inf_eq_bot N hV a.2 b.2 (congrArg Subtype.val hab)),
       (QuotientGroup.mk' N).subgroupMap_surjective V⟩⟩
-
-theorem commutator_self_le (V : Subgroup M) : ⁅V, V⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact V.mul_mem (V.mul_mem (V.mul_mem ha hb) (V.inv_mem ha)) (V.inv_mem hb)
 
 theorem map_inf_centralizer_eq {V Y : Subgroup M} (hV : V ⊓ N = ⊥)
     (hY : Y ≤ normalizer (V : Set M)) :
@@ -216,10 +203,10 @@ theorem exists_lift_l34 [Finite M] (hN : Odd (Nat.card N)) {p : ℕ} [Fact p.Pri
   refine ⟨W', X', U', hW'2, hX'p, hW'map, hX'map, hU'map, hW'N, hX'N, hcomm', hU'W', hUcent, hXcent,
     hsq, ?_, ?_, ?_⟩
   · rw [← hU'map]
-    exact (card_map_of_inf_eq_bot N
+    exact (card_map_mk_of_inf_eq_bot N
       (eq_bot_iff.mpr ((inf_le_inf_right N hU'W').trans hW'N.le))).symm
   · exact eq_of_map_eq N hW'N inf_le_left inf_le_left (by rw [hTc, hTx]; exact hZfix)
-  · exact eq_of_map_eq N hW'N inf_le_left (commutator_self_le W')
+  · exact eq_of_map_eq N hW'N inf_le_left (sd_commutator_self_le W')
       (by rw [hTc, Subgroup.map_commutator, hW'map]; exact hZder)
 
 end Lift

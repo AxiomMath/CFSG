@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundB
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.C1GNA7
 public import CFSG.Quasithin.Background.C1PackBasic
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -48,17 +49,6 @@ private theorem w1369_stableUnder_commSub_self (R : Subgroup (MulAut W)) :
   · intro a _ ha
     rw [map_inv]
     exact (Subgroup.closure _).inv_mem ha
-
-omit [Finite W] in
-private theorem w1369_stableUnder_iff_le_stabSub {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : StableUnder X U) : X ≤ stabSub U := by
-  intro x hx
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by
-    have h1 := h x⁻¹ (X.inv_mem hx) (x u) hu
-    rwa [MulAut.inv_apply_self] at h1,
-    fun hu => h x hx u hu⟩
 
 private theorem w1369_lemmaB_swap (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n)
     {K : Subgroup (MulAut W)} {d : MulAut W} (hK : IsComponentOf K G) (hd : d ∈ D)
@@ -142,11 +132,11 @@ theorem Std139.moved_normalized (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s
       let Ked : Subgroup (MulAut W) := Ke.map (MulAut.conj d).toMonoidHom
       let Ye : Subgroup (MulAut W) := Ke ⊔ Ked
       have hKe_comp : IsComponentOf Ke G :=
-        CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK heG
+        CGT.Foote82.BranchAAux.isComponentOf_conj hK heG
       have hKd_comp : IsComponentOf Kd G :=
-        CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK hdG
+        CGT.Foote82.BranchAAux.isComponentOf_conj hK hdG
       have hKed_comp : IsComponentOf Ked G :=
-        CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hKe_comp hdG
+        CGT.Foote82.BranchAAux.isComponentOf_conj hKe_comp hdG
       have hY'eq : Y' = K ⊔ Kd := rfl
       have hYeeq : conjBy e Y' = Ye := by
         rw [show Y' = K ⊔ Kd from rfl, w1369_conjBy_sup]
@@ -302,12 +292,12 @@ theorem Std139.moved_faithful (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y
   have hY'stab : StableUnder (swapPair K d) Y := by
     intro y hy w hw
     rw [← hYfix] at hw ⊢
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hw ⊢
     calc e (y w) = (e * y) w := rfl
       _ = (y * e) w := by rw [hcent y hy]
       _ = y (e w) := rfl
       _ = y w := by rw [hw]
-  have hY'le : swapPair K d ≤ stabSub Y := w1369_stableUnder_iff_le_stabSub hY'stab
+  have hY'le : swapPair K d ≤ stabSub Y := Thm14_5.le_stabSub_of_stableUnder hY'stab
   let ρ : ↥(swapPair K d) →* MulAut (W ⧸ Y) :=
     (quotHom Y).comp (Subgroup.inclusion hY'le)
   have hQp : IsPGroup 2 (W ⧸ Y) := (isPGroup_two_of_sq_eq_one hw2).to_quotient Y

@@ -8,7 +8,6 @@ public section
 namespace CFSG.ClassicalInvolution.RouteD.ETCtx
 
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT CFSG.Assembly.LowTwoRank
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {z : G}
@@ -45,8 +44,8 @@ theorem exists_distinguisher (c : ETCtx p f .POmegaPlus 6 Ω K z)
     cx.modelAdj_of_adj hKx hβx hRK hRβ hKR hβR c.hz ht hKne hnKβ hzt hnormK
   obtain ⟨RN, hRN, ⟨W₂, hW₂⟩, hcN⟩ := Gaps.adjPerp_plus (p := p) (f := f) (m := 6) c.hp2
     (by norm_num) c.hq RK hRK Rβ hRβ hadj Ra hRa
-    ((cx.commutes_iff_fund hax hKx hRa haR hKR).mp (commutes_symm hKa))
-    ((cx.commutes_iff_fund hax hβx hRa haR hβR).mp (commutes_symm hβa))
+    ((cx.commutes_iff_fund hax hKx hRa haR hKR).mp (Commutes.symm hKa))
+    ((cx.commutes_iff_fund hax hβx hRa haR hβR).mp (Commutes.symm hβa))
   obtain ⟨N, hNx, hNd, hNR⟩ := cx.exists_member_of_fund hRN
   have hNK : Commutes N K := (cx.commutes_iff_fund hNx hKx hRN hNR hKR).mpr hcN
   exact ⟨N, mem_centralizingMembers_of_commutes hNx.1 c.hz.mem hNK,

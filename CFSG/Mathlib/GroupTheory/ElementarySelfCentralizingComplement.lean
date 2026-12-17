@@ -12,10 +12,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.Walter.Bender1970.S2.Subnormal
 public import CFSG.Walter.Bender1970.S2.TwoSubgroup
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate43
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -98,8 +98,8 @@ theorem hasNormalPComplement_of_elementary_selfcentralizing
         simpa using congrArg (fun z : C => (((z : P0) : H))) hφpow)
     exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mpr hφE)
   have hnormC_le : Subgroup.normalizer (C : Set P0) ≤ C := by
-    have hcharMove := CFSG.Walter.normalizer_le_normalizer_map_of_characteristic
-      (A := C) (D := EP.subgroupOf C)
+    have hcharMove := fit3_normalizer_le_of_characteristic
+      (Q := C) (K := EP.subgroupOf C)
     have hmap : (EP.subgroupOf C).map C.subtype = EP :=
       Subgroup.map_subgroupOf_eq_of_le hEPleC
     rw [hmap] at hcharMove

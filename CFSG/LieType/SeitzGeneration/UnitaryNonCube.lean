@@ -2,7 +2,6 @@ module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryAbelianGen
 public import CFSG.LieType.SeitzGeneration.UnitaryNonCubeMixing
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeUnitary
 public import CFSG.LieType.SeitzGeneration.UnitaryToral
@@ -63,7 +62,7 @@ theorem eq_top_of_noncube_pair (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f ≠ 
   have hyU : ∀ u w, herm σ₀ (ym *ᵥ u) (ym *ᵥ w) = herm σ₀ u w := fun u w => by
     have := hyB u w
     rw [hBdef, Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   set xT : Module.End K (Fin n → K) := Matrix.toLin' xm with hxT
   set yT : Module.End K (Fin n → K) := Matrix.toLin' ym with hyT
   have hxT3 : xT ^ 3 = algebraMap K (Module.End K (Fin n → K)) α := by
@@ -81,7 +80,7 @@ theorem eq_top_of_noncube_pair (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f ≠ 
   have hcomm : xT * yT = yT * xT := by
     have h1 : Matrix.toLin' (xm * ym) = Matrix.toLin' (ym * xm) := by
       rw [hxm, hym, ← Units.val_mul, ← Units.val_mul, hxy]
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul] at h1
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul] at h1
     exact h1
   let lam : Fin 3 → K := fun j => ν * ζ ^ (j : ℕ)
   let V : Fin 3 → Submodule K (Fin n → K) := fun j => Module.End.eigenspace yT (lam j)
@@ -187,7 +186,7 @@ theorem eq_top_of_noncube_pair (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f ≠ 
     apply hy1 (lam j₀)
     refine Matrix.ext_of_mulVec_single fun i => ?_
     have := hall (Pi.single i 1)
-    rw [hyT, Matrix.toLin'_apply] at this
+    rw [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     rw [Matrix.smul_mulVec, Matrix.one_mulVec]
     exact this
   obtain ⟨i₀, j₀, hij₀, hi₀, hj₀⟩ := hfour
@@ -196,7 +195,7 @@ theorem eq_top_of_noncube_pair (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f ≠ 
     intro j v hv hvi
     have hyv : ym *ᵥ v = lam j • v := by
       have := (hmemV j v).mp hv
-      rwa [hyT, Matrix.toLin'_apply] at this
+      rwa [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     have hl : σ₀ (lam j) * lam j = 1 := by rw [hσb]; exact hnorm j
     exact isCenter_of_eigen_matrix hσ.invol hHy hyU hvi hl hyv
   have hWorth : ∀ i j : {j : Fin 3 // V j ≠ ⊥}, i ≠ j → ∀ u ∈ W i, ∀ v ∈ W j,
@@ -213,7 +212,7 @@ theorem eq_top_of_noncube_pair (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f ≠ 
     · exact le_iSup_of_le ⟨j, hj⟩ le_rfl
   have hstab' : ∀ j, ∀ s ∈ V j, xm *ᵥ s ∈ V j := fun j s hs => by
     have := hstab j s hs
-    rwa [hxT, Matrix.toLin'_apply] at this
+    rwa [hxT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   have hmix : ∀ i j : {j : Fin 3 // V j ≠ ⊥}, i ≠ j → ∃ w₁ ∈ W i, ∃ w₂ ∈ W j, w₁ ≠ 0 ∧ w₂ ≠ 0 ∧
       Centers.IsCenter H (w₁ + w₂) := by
     intro i j hij

@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Simplicity.Suzuki
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Quasithin.Vol2.Ch11SecBNPE114
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,7 +20,7 @@ theorem TypeLie.of_mulEquiv {n : ℕ} {Y Y' : Type} [Group Y] [Group Y'] (e : Y 
     (h : TypeLie n Y') : TypeLie n Y := by
   rcases h with h | h | h | h | h | ⟨hn, h⟩
   · exact Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (CFSG.SectionRank.suzukiModel_of_mulEquiv e h))
+  · exact Or.inr (Or.inl (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e h))
   · exact Or.inr (Or.inr (Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
@@ -46,9 +48,9 @@ theorem nParam_sup_eq_of_typeLie (h1114 : ASInputs.AS_E_1_14) {n : ℕ} (hn : 1 
     E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) = n := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
   set Z := I ⊔ B with hZdef
-  have hIn : I.Normal := normal_range_conj X
+  have hIn : I.Normal := ggInn_normal X
   have hSQI : SQTKGroup ↥I :=
-    sqtkGroup_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian' hnab)).symm hSQ
+    B5.sqtk_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian hnab)).symm hSQ
   have hSQZ : SQTKGroup ↥Z := InternalSec.sqtkGroup_of_two_pow le_sup_left
     (fun y _ k hk => hIn.conj_mem k hk y) (pow_mem_of_mem_sup hB) hSQI
   set e := generalizedFittingEquiv hnab B with he

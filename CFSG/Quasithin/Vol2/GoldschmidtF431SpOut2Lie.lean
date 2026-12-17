@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Data
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpModelLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -36,11 +37,6 @@ section Gen
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-theorem innNormal {G : Type} [Group G] : (MulAut.conj : G →* MulAut G).range.Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨d, rfl⟩ := hn
-  exact ⟨g d, (mulAut_conj_conj g d).symm⟩
-
 theorem exists_gen_frob {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ n)
     (Kp : Subgroup (MulAut (antiSp F))) (hInn : ∀ g : antiSp F, MulAut.conj g ∈ Kp)
     (hKL : Kp ≤ (MulAut.conj : antiSp F →* MulAut (antiSp F)).range ⊔
@@ -48,8 +44,8 @@ theorem exists_gen_frob {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ n)
     ∃ k₀ : ℕ, 0 < k₀ ∧ frobAut F ^ k₀ ∈ Kp ∧ ∀ α ∈ Kp,
       ∃ (g : antiSp F) (s : ℕ), α = MulAut.conj g * (frobAut F ^ k₀) ^ s := by
   classical
-  have : Finite (MulAut (antiSp F)) := finite_mulAut_of_finite
-  have : (MulAut.conj : antiSp F →* MulAut (antiSp F)).range.Normal := innNormal
+  have : Finite (MulAut (antiSp F)) := ggIE_finite_mulAut
+  have : (MulAut.conj : antiSp F →* MulAut (antiSp F)).range.Normal := conj_range_normal
   have hex : ∃ k, 0 < k ∧ frobAut F ^ k ∈ Kp :=
     ⟨n, by omega, by rw [frobAut_pow_card hF]; exact Kp.one_mem⟩
   refine ⟨Nat.find hex, (Nat.find_spec hex).1, (Nat.find_spec hex).2, ?_⟩
@@ -130,7 +126,7 @@ theorem exists_outCtx {D : Type} [Group D] {f : ℕ} (hD : LieModel D .PSp 2 2 f
     spAmalgam_data_out hD A
   have hfinD : Finite D := Finite.of_injective E E.injective
   have hfinX : Finite (antiSp F) := Finite.of_equiv D E.toEquiv
-  have hfinAut : Finite (MulAut D) := finite_mulAut_of_finite
+  have hfinAut : Finite (MulAut D) := ggIE_finite_mulAut
   have hgen := f431Generation_psp f D hD A
   have hK : ∀ d : D, (MulAut.conj d : MulAut D) ∈ A.K := fun d => hgen ⟨d, rfl⟩
   have hcen := (f431ModelFacts_psp f D hD).2
@@ -167,7 +163,7 @@ theorem exists_outCtx {D : Type} [Group D] {f : ℕ} (hD : LieModel D .PSp 2 2 f
       ext g
       simp
     have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S := by
-      rw [← hnS, pCoreOf_map_of_injective E.symm.toMonoidHom E.symm.injective, hcore]
+      rw [← hnS, ASVolI.burnsideB46_pCoreOf_map E.symm.toMonoidHom E.symm.injective, hcore]
     have hrS : r.map Φ = S.map ΦD := by
       rw [hS, Subgroup.map_map]
     ext x
@@ -303,7 +299,7 @@ open SpOut2 in
 theorem f431SpOutLieProp {f : ℕ} (hf : 3 ≤ f) : F431SpOutLieProp f := by
   intro D _ hD A hev
   have : Finite D := finite_of_lieModel_psp hD
-  have : Finite (MulAut D) := finite_mulAut_of_finite
+  have : Finite (MulAut D) := ggIE_finite_mulAut
   have : Finite ↥A.K := inferInstance
   obtain ⟨m, F, hFf, hFfin, hFchar, Φ, ψ, k₀, R, i, hm, C, hevψ, hRi⟩ := exists_outCtx hD A hev
   have hm2 : 2 ≤ m := by omega

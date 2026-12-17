@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YBFlag
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankClass
 public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeOrthModel
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphD4ProofOut
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -88,7 +90,7 @@ theorem fixDim_two_or_four (hcls : GGD4TrialityClassInput) (α : MulAut (Om8 K))
     intro e he
     have h2 : (MulAut.conj γ * (theta ^ k * φ)) ^ 2 =
         MulAut.conj (γ * (theta ^ k * φ : MulAut (Om8 K)) γ) * (theta ^ (k + k) * (φ * φ)) := by
-      rw [conj_mul_sq, sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
+      rw [SymplecticFourStandard.FieldInvolution.conj_mul_sq, sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
         ← (Commute.pow_left (theta_fieldAutP σ : Commute theta φ) k).eq, mul_assoc,
         ← mul_assoc (theta ^ k), ← pow_add]
     have hα2 : ((MulAut.conj γ * (theta ^ k * φ) : MulAut (Om8 K)) ^ 2) e = e := by
@@ -122,17 +124,6 @@ theorem fixDim_two_or_four (hcls : GGD4TrialityClassInput) (α : MulAut (Om8 K))
       rcases h with h | h <;> omega
   omega
 
-omit [Finite K] [CharP K 2] in
-theorem subsingleton_ringEquiv_of_card_two' (hK : Nat.card K = 2) : Subsingleton (K ≃+* K) := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  have hx : ∀ x : K, x = 0 ∨ x = 1 := by
-    intro x
-    by_cases hx0 : x = 0
-    · exact Or.inl hx0
-    · exact Or.inr ((hy x hx0).trans (hy 1 one_ne_zero).symm)
-  refine ⟨fun f g => RingEquiv.ext fun x => ?_⟩
-  rcases hx x with rfl | rfl <;> simp
-
 omit [CharP K 2] in
 theorem card_singular_coordinate (hK : Nat.card K = 2) :
     Nat.card {v : Fin (2 * 4) → K // coordinateQuadPlus 4 K v = 0} = 136 := by
@@ -150,7 +141,7 @@ theorem core (hK : Nat.card K = 2) {α : MulAut (Om8 K)} (hα3 : α ^ 3 = 1)
     (hfix : ∀ e ∈ E, α e = e) (hcard : 9 ≤ Nat.card E) {R : Subgroup (Om8 K)}
     (hR2 : IsPGroup 2 R) (hR : R ≠ ⊥) (hER : E ≤ Subgroup.normalizer (R : Set (Om8 K))) :
     False := by
-  have := subsingleton_ringEquiv_of_card_two' hK
+  have := subsingleton_ringEquiv_of_card_two hK
   have hns := not_conjAct_of_not_inner hα3 hα
   have hd := fixDim_two_or_four ggD4TrialityClassInput_holds α hα3 hns E hE hfix
   obtain ⟨Z, hZne, hZs, hZE⟩ := exists_totallySingular R hR2 hR
@@ -167,10 +158,6 @@ theorem core (hK : Nat.card K = 2) {α : MulAut (Om8 K)} (hα3 : α ^ 3 = 1)
     hZs)
   exact omRep_Q (K := K) x v
 
-omit [Finite K] in
-theorem conj_injective_om8 : Function.Injective (MulAut.conj : Om8 K →* MulAut (Om8 K)) :=
-  CFSG.StandardType.NbrGraphD4.conj_injective
-
 theorem main_om8 (hK : Nat.card K = 2)
     (hOut : Nat.card (MulAut (Om8 K) ⧸ inner (Om8 K)) ≤ 6)
     {P S : Subgroup (MulAut (Om8 K))} (hP : CFSG.Open.IsElemAbelian 3 P)
@@ -184,7 +171,7 @@ theorem main_om8 (hK : Nat.card K = 2)
     congrArg Subtype.val (hP.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   set E : Subgroup (Om8 K) := P.comap (MulAut.conj : Om8 K →* MulAut (Om8 K)) with hEdef
   have hE : CFSG.Assembly.IsElemAbelian 3 E := by
-    refine ⟨⟨⟨fun u v => Subtype.ext (conj_injective_om8 ?_)⟩⟩, fun γ hγ => conj_injective_om8 ?_⟩
+    refine ⟨⟨⟨fun u v => Subtype.ext (NbrGraphD4.conj_injective ?_)⟩⟩, fun γ hγ => NbrGraphD4.conj_injective ?_⟩
     · change MulAut.conj ((u : Om8 K) * v) = MulAut.conj ((v : Om8 K) * u)
       rw [map_mul, map_mul]
       exact hcomm _ u.2 _ v.2
@@ -192,9 +179,9 @@ theorem main_om8 (hK : Nat.card K = 2)
       exact hP.2 _ hγ
   have hfix : ∀ γ ∈ E, α γ = γ := by
     intro γ hγ
-    apply conj_injective_om8
+    apply NbrGraphD4.conj_injective
     have h2 := hcomm α hαP _ hγ
-    rw [D4Rank.mulAut_mul_conj α γ] at h2
+    rw [aut_mul_conj α γ] at h2
     exact mul_right_cancel h2
   have hmap : E.map MulAut.conj = P ⊓ inner (Om8 K) := by
     ext a
@@ -204,7 +191,7 @@ theorem main_om8 (hK : Nat.card K = 2)
     · rintro ⟨haP, γ, rfl⟩
       exact ⟨γ, haP, rfl⟩
   have hEcard : Nat.card E = Nat.card ↥(P ⊓ inner (Om8 K)) := by
-    rw [← hmap, Subgroup.card_map_of_injective conj_injective_om8]
+    rw [← hmap, Subgroup.card_map_of_injective NbrGraphD4.conj_injective]
   have hrel := Subgroup.relIndex_mul_card (H := inner (Om8 K)) (K := P)
   have hrel_le : (inner (Om8 K)).relIndex P ≤ 6 := by
     have h1 : (inner (Om8 K)).relIndex P = Nat.card (P.map (QuotientGroup.mk' (inner (Om8 K)))) := by
@@ -223,7 +210,7 @@ theorem main_om8 (hK : Nat.card K = 2)
     rw [hrel3, hcard] at hrel
     omega
   set R : Subgroup (Om8 K) := S.comap (MulAut.conj : Om8 K →* MulAut (Om8 K)) with hRdef
-  have hR2 : IsPGroup 2 R := hS2.comap_of_injective _ conj_injective_om8
+  have hR2 : IsPGroup 2 R := hS2.comap_of_injective _ NbrGraphD4.conj_injective
   have hR : R ≠ ⊥ := by
     intro hbot
     apply hS1

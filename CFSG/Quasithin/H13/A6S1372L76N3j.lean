@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L76N3i
 public import CFSG.Quasithin.H13.A6S1372L76N3f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -112,7 +114,7 @@ theorem C3Hom.ker_two (hH : H ∈ S.Hz) {x : G} (hx : x ∈ K ⊔ T)
   obtain ⟨k, hk, t, ht, rfl⟩ := hx'
   obtain ⟨a, ha⟩ := S.h13.sylow.1 ⟨t, ht⟩
   have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨k', hk', he⟩ := U3.pow_mem_mul_of_normalizes' hk (hTK ht) (2 ^ a)
+  obtain ⟨k', hk', he⟩ := exists_pow_eq_mul hk (hTK ht) (2 ^ a)
   rw [hta, mul_one] at he
   have hk'Φ : D.Φ ⟨k', D.KT_le hH (Subgroup.mem_sup_left hk')⟩ = 1 := by
     have e : (⟨k', D.KT_le hH (Subgroup.mem_sup_left hk')⟩ :
@@ -194,12 +196,12 @@ theorem C3Hom.exists_c2 (h13314 : Stmt13_3_14)
   by_contra hcon
   push Not at hcon
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hg1 : g1 T V = S.G1 := S.normalizer_V1
   have hTG1 : T ≤ g1 T V := hg1 ▸ hTH.trans hH.2.1
   have h9 := (S.lemma13_5_4 h13314 h13315 (L₁Of L S.V2) (fun h => absurd h hhat)
     (fun _ => rfl)).2.2.2.2.2.2.2.2
-  obtain ⟨q₀, hq₀G, hq₀C⟩ := IsConcreteLE.not_le_iff_exists.1 h9
+  obtain ⟨q₀, hq₀G, hq₀C⟩ := not_le_iff_exists_mem_notMem.1 h9
   have hq₀T : q₀ ∈ T := pCoreOf_le_of_sylow S.h13.sylow hTG1 hq₀G
   have hq₀Q : q₀ ∈ pCoreOf 2 H := by
     rw [hg1] at hq₀G
@@ -253,7 +255,7 @@ theorem C3Hom.exists_c2 (h13314 : Stmt13_3_14)
     rintro _ ⟨t, ht, rfl⟩
     have ht' : (t : G) ∈ T ⊓ K := ht
     exact hTR t ht'.1
-  have hsyl := S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hK) hTs
+  have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTs
   have hdvd := (Subgroup.index_dvd_of_le hle).trans
     (Subgroup.index_map_dvd ((T ⊓ K).subgroupOf K) hφK)
   rw [A6L76N3.index_R] at hdvd

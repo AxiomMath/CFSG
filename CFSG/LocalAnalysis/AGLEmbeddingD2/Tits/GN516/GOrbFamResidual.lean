@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTwoMap
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.RankThree.PartOne.K133X.F4
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -29,7 +30,7 @@ theorem residualGraph_of_minParResidual
     obtain ⟨dd, hv⟩ := d
     simp only at hdq
     subst hdq
-    obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
     have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
     rw [hp, hf] at hm
     obtain ⟨e'⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, hm⟩)

@@ -52,7 +52,7 @@ theorem caseTwoG2_of_uniqueTwoLocalKy (hL3 : L3Overgroup)
       exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 c.S.M
     have hOzNorm : (t.Oz.subgroupOf t.Xz).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer t.Oz_le_Xz).mpr
-        (CFSG.ABGLocalTools.le_normalizer_map_subtype t.Xz (CFSG.pPrimeCore 3 ↥t.Xz))
+        (le_normalizer_map_subtype' t.Xz (CFSG.pPrimeCore 3 ↥t.Xz))
     have hNOz2 : IsPGroup 2 ↥(t.d.N ⊓ t.Oz) := hN2.to_le inf_le_left
     have hNOzNorm : ((t.d.N ⊓ t.Oz).subgroupOf t.Oz).Normal := by
       refine Subgroup.Normal.mk fun x hx g => ?_

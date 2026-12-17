@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.A5Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobBalance
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 

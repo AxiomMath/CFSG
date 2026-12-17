@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Models.UnitaryFrames.Frame
 public import CFSG.ClassicalInvolution.RouteD.TypeABridge
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem psu_model_equiv_P (hadm : StatedLieAdmissible .PSU 4 3 1) :
   · intro hR
     obtain ⟨g, rfl⟩ := hs R0 hR0f R hR
     show (R0.map (MulAut.conj g).toMonoidHom).map (Unitary.conjEquiv P hP).toMonoidHom ∈ _
-    rw [map_map_conj]
+    rw [map_map_conj_comm]
     exact longRootSetU_conjInvariant hn2 _ _ hR0L
   · intro hL
     obtain ⟨i, hi⟩ := hL
@@ -87,7 +88,7 @@ theorem psu_model_equiv_P (hadm : StatedLieAdmissible .PSU 4 3 1) :
         (Unitary.conjEquiv P hP).injective
       rw [hc]
       show _ = (R0.map (MulAut.conj ((Unitary.conjEquiv P hP).symm c)).toMonoidHom).map _
-      rw [map_map_conj]
+      rw [map_map_conj_comm]
       simp only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
     rw [hRR]
     obtain ⟨g, γ', hγ', rfl⟩ := hR0f

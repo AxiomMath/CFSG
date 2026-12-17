@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzDefs
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzInputs
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzConj
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -170,7 +171,7 @@ theorem gzNotLeM_of (h71 : Setup1271) (h74 : Lemma12_7_4) (h125 : Lemma12_7_5)
       (Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer ((U ⊓ V : Subgroup G) : Set G)) ≤
       (Subgroup.centralizer ({z₀} : Set G)).relIndex
         (Subgroup.normalizer (U : Set G) ⊓ Subgroup.normalizer (V : Set G)) :=
-    Subgroup.relIndex_le_of_le_right hsubB (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_right hsubB (relIndex_ne_zero_of_finite' _ _)
   have hz₀9' : 9 ≤ (Subgroup.centralizer ({z₀} : Set G)).relIndex
       (Subgroup.normalizer (U : Set G) ⊓ Subgroup.normalizer (V : Set G)) :=
     le_trans hz₀9 hmono

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KLR.FrameTorus
 public import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -22,42 +25,12 @@ theorem expTuple_mul (ξ₁ ξ₂ η₁ η₂ : Lˣ) (U : Fin 2 → Fin ReeTag.F
   simp only [expTuple, Pi.mul_apply, mul_zpow]
   exact mul_mul_mul_comm _ _ _ _
 
-theorem prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 theorem rootChar_expTuple (ξ₁ ξ₂ : Lˣ) (U : Fin 2 → Fin ReeTag.F4.tag.rank → ℤ)
     (v : Fin ReeTag.F4.tag.rank → ℤ) :
     rootChar (expTuple ξ₁ ξ₂ U) v =
       ξ₁ ^ (∑ i, U 0 i * v i) * ξ₂ ^ (∑ i, U 1 i * v i) := by
   simp only [rootChar, expTuple, mul_zpow, Finset.prod_mul_distrib, ← zpow_mul]
-  rw [prod_zpow_eq_zpow_sum, prod_zpow_eq_zpow_sum]
-
-omit [Field L] in
-theorem zpow_eq_zpow_of_modEq {G : Type*} [Group G] {ξ : G} {m : ℕ} (hξ : ξ ^ m = 1) {x y : ℤ}
-    (h : x ≡ y [ZMOD m]) : ξ ^ x = ξ ^ y := by
-  obtain ⟨k, hk⟩ := (Int.modEq_iff_dvd.1 h)
-  have : y = x + m * k := by omega
-  rw [this, zpow_add, zpow_mul, zpow_natCast, hξ, one_zpow, mul_one]
-
-theorem rootChar_smul_eq_of_forall_single {τ : Tag} {a b : Fin τ.rank → Lˣ} {w : WeylGroup τ}
-    (h : ∀ k, rootChar a (w • (Pi.single k 1 : Fin τ.rank → ℤ)) =
-      rootChar b (Pi.single k 1 : Fin τ.rank → ℤ)) (v : Fin τ.rank → ℤ) :
-    rootChar a (w • v) = rootChar b v := by
-  have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  have hw : w • v = ∑ i, v i • (w • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
-    conv_lhs => rw [hv]
-    rw [Finset.smul_sum]
-    exact Finset.sum_congr rfl fun i _ => smul_comm w (v i) _
-  rw [hw, rootChar_sum]
-  conv_rhs => rw [hv, rootChar_sum]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, h i]
+  rw [prodZpowSum, prodZpowSum]
 
 omit [Field L] in
 theorem zpow_minor_eq_one {G : Type*} [CommGroup G] {x y : G} {p q p' q' : ℤ}
@@ -73,14 +46,6 @@ theorem zpow_minor_eq_one {G : Type*} [CommGroup G] {x y : G} {p q p' q' : ℤ}
     exact this
   have h3 : x ^ (p * q') = x ^ (p' * q) := mul_right_cancel (h1.trans h2.symm)
   rw [zpow_sub, h3, mul_inv_cancel]
-
-omit [Field L] in
-theorem zpow_eq_one_of_coprime {G : Type*} [Group G] {x : G} {m : ℕ} {δ : ℤ} (hx : x ^ m = 1)
-    (hδ : x ^ δ = 1) (hc : IsCoprime δ (m : ℤ)) : x = 1 := by
-  obtain ⟨u, v, huv⟩ := hc
-  have : x = x ^ (u * δ + v * (m : ℤ)) := by rw [huv, zpow_one]
-  rw [this, zpow_add, mul_comm u δ, zpow_mul, hδ, one_zpow, one_mul, mul_comm v, zpow_mul,
-    zpow_natCast, hx, one_zpow]
 
 variable [CharP L 2] [IsAlgClosed L] {a : ℕ} {F : MulAut (adjointGroup ReeTag.F4.tag L)}
 
@@ -213,3 +178,47 @@ theorem exists_twisted_subgroup (hF : IsReeFrob a F) (w : WeylGroup ReeTag.F4.ta
   exact h
 
 end CFSG.RankThree.PartOne.KLR
+
+end
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem e6_rootChar_eq_pow_sum {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
+    (ω : Kˣ) (e : Fin τ.rank → ℕ) (ha : ∀ i, a i = ω ^ e i) (γ : Fin τ.rank → ℤ) :
+    rootChar a γ = ω ^ (∑ i, (e i : ℤ) * γ i) := by
+  simp only [rootChar]
+  calc ∏ i, a i ^ γ i
+      = ∏ i, (ω ^ (e i : ℤ)) ^ γ i := by
+        apply Finset.prod_congr rfl
+        intro i _
+        rw [ha i, zpow_natCast]
+    _ = ∏ i, ω ^ ((e i : ℤ) * γ i) := by
+        apply Finset.prod_congr rfl
+        intro i _
+        rw [zpow_mul]
+    _ = ω ^ (∑ i, (e i : ℤ) * γ i) := by
+        simpa using e6TwoLangComp_prod_zpow_eq_zpow_sum Finset.univ (fun i => (e i : ℤ) * γ i) ω
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.RankThree.PartOne.KLR
+open scoped commutatorElement Matrix
+
+public theorem relationExponent_eq_two_pow_mul (a : ℕ) (j : Fin ReeTag.F4.tag.rank) :
+    ((ReeTag.F4.relationExponent a j : ℕ) : ℤ) = 2 ^ a * ((ReeTag.F4.relationExponent 0 j : ℕ) : ℤ) := by
+  by_cases hj : j ∈ ReeTag.F4.longSet
+  · rw [relExp_long a j hj, relExp_long 0 j hj]
+    push_cast
+    ring
+  · rw [relExp_short a j hj, relExp_short 0 j hj]
+    push_cast
+    ring
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross

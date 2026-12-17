@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116
 public import CFSG.RankThree.PartTwo.Sec10.Item10Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -25,8 +27,8 @@ theorem Sec11Std.normalizer_le_normalizer_L (h45 : Sec4.Item4_5) {A : Subgroup G
       have h1 := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
       rw [MonoidHom.map_zpowers] at h1
       exact h1
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-      GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hz]
+    rw [centralizer_singleton_eq_centralizer_zpowers,
+      centralizer_singleton_eq_centralizer_zpowers, hz]
   have hLnc : Ln ∈ thetaComponentsAt 3 c := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt
     rw [thetaComponentsAt_eq_thetaComponentsIn, hcn] at h1
@@ -64,10 +66,10 @@ theorem Sec11Std.isSylowOf_inf_L {A : Subgroup G} {c : G} {L : Subgroup G} {a : 
     {R Y : Subgroup G} (h : Sec11Std G A c L a R Y) : IsSylowOf 3 (R ⊓ L) L := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc3 : orderOf c = 3 := orderOf_eq_prime (h.mem_partTwoF.1.2 c h.mem_A) h.ne_one
-  have hRc := le_centralizer_of_le_normalizer_zpowers hc3 h.isSylowOf.isPGroup h.isSylowOf.le
+  have hRc := Sec12.le_centralizer_of_isPGroup hc3 h.isSylowOf.isPGroup h.isSylowOf.le
   set C := Subgroup.centralizer ({c} : Set G) with hC
   have hCH : C ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    rw [hC, GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [hC, centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   have hRC : IsSylowOf 3 R C := h.isSylowOf.of_le hRc hCH
   obtain ⟨hLC, hL'⟩ := mem_thetaComponentsIn_iff.mp h.mem_thetaComponentsAt
@@ -75,7 +77,7 @@ theorem Sec11Std.isSylowOf_inf_L {A : Subgroup G} {c : G} {L : Subgroup G} {a : 
     rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff C, Subgroup.subgroupOf_map_subtype,
       inf_of_le_left hRc, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     exact hRC
-  have h1 := Sec10.IsSylowOf.inf_of_isSubnormal hR' hL'.2.1
+  have h1 := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal hR' hL'.2.1
   rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff C,
     Subgroup.map_inf _ _ _ C.subtype_injective, Subgroup.subgroupOf_map_subtype,
     Subgroup.subgroupOf_map_subtype, inf_of_le_left hRc, inf_of_le_left hLC] at h1
@@ -133,7 +135,7 @@ theorem Sec11Data.inf_innerPreimage_eq {A : Subgroup G} {c : G} {L : Subgroup G}
       rw [this] at hs'1
       exact ⟨1, by rw [map_one]; exact (MonoidHom.mem_ker.mp hs'1).symm⟩
     · exact ⟨hx.1, mem_innerPreimage_iff.mpr ⟨Subgroup.le_normalizer hx.2,
-        ⟨_, (thetaQuotMulAut_compAction_of_mem L hx.2).symm⟩⟩⟩
+        ⟨_, (AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hx.2).symm⟩⟩⟩
   rintro y ⟨hyR, hyI⟩
   obtain ⟨hyN, ⟨l, hl0⟩⟩ := mem_innerPreimage_iff.mp hyI
   have hl : MulAut.conj l = ρ ⟨y, hyN⟩ := hl0
@@ -202,7 +204,7 @@ theorem Sec11Data.inf_innerPreimage_eq {A : Subgroup G} {c : G} {L : Subgroup G}
       MonoidHom.mem_ker.mpr ?_, rfl⟩
     change ρ (⟨y, hyN⟩ * (⟨(q₀ : G), hq₀N⟩ : Subgroup.normalizer (L : Set G))⁻¹) = 1
     have hq : ρ ⟨(q₀ : G), hq₀N⟩ = MulAut.conj ((q₀ : L) : L ⧸ aschbacherSolvableCore 3 L) :=
-      thetaQuotMulAut_compAction_of_mem L q₀.2
+      AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L q₀.2
     rw [map_mul, map_inv, hq, ← hl, QuotientGroup.mk'_apply, mul_inv_cancel]
   rw [h.inf_centralizer_eq] at hu
   have e : y = (y * (q₀ : G)⁻¹) * (q₀ : G) := by group

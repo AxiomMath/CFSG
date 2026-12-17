@@ -6,6 +6,11 @@ public import CFSG.Certificates.Kernel.SporSch.HashSearch
 public import CFSG.Certificates.Kernel.SporSch.SetTreeSound
 public import CFSG.Certificates.Kernel.Spor.NKeyBfs
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -128,13 +133,6 @@ theorem runC_tree {f : Nat → Nat → Nat → Nat} {k c M H fl B : Nat} {C : Na
 @[expose] noncomputable def posR (W : Nat → Nat) (h l : Nat) : Nat :=
   fld(W h, Nat.mul (nat_lit 20) l, nat_lit 1048575)
 
-theorem nIf_v (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bAnd_v (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem stepRKF_eq (w s : Nat) (X W KT : Nat → Nat) (c bound h l cur t : Nat) :
     stepRKF w s X W KT c bound h l cur t =
       if cur = bound then cur else if h < cur then
@@ -143,7 +141,7 @@ theorem stepRKF_eq (w s : Nat) (X W KT : Nat → Nat) (c bound h l cur t : Nat) 
           parX w s (X (posR W h l)) = h ∧ labX w s (X (posR W h l)) = l then cur + 1 else failC)
       else if cur = c then cur else failC := by
   unfold stepRKF posR
-  simp only [strictN_eq', strictB_eq', nIf_v, bAnd_v, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq]
+  simp only [QMdlK.strictN_q, CFSG.KC.Pack.strictB_eq, KC.SlpM.chk_nIf, Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq]
 
 theorem stepRKF_up {w s c bound h l cur t : Nat} {X W KT : Nat → Nat} (hc : failC ≤ cur) :
     failC ≤ stepRKF w s X W KT c bound h l cur t := by
@@ -181,7 +179,7 @@ theorem stepFK_eq (w s L ML : Nat) (X W KT : Nat → Nat) (kg c bound h F k cur 
           stepRKF w s X W KT c bound h k cur fld(F, Nat.mul k L, ML) else failC)
       else stepRKF w s X W KT c bound h k cur fld(F, Nat.mul k L, ML) := by
   unfold stepFK
-  simp only [nIf_v, bAnd_v, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq]
+  simp only [KC.SlpM.chk_nIf, Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq]
 
 theorem stepFK_up {w s L ML kg c bound h F k cur : Nat} {X W KT : Nat → Nat}
     (hc : failC ≤ cur) : failC ≤ stepFK w s L ML X W KT kg c bound h F k cur := by
@@ -216,15 +214,7 @@ theorem runFromF_eq (n w s : Nat) (G X W KT : Nat → Nat) (kg c bound : Nat) :
     change strictN (headRF n w s G X W KT kg c bound h cur) (fun c' =>
       strictN (Nat.succ h) (fun h' => runFromF n w s G X W KT kg c bound len h' c')) = _
     unfold headRF
-    simp only [strictN_eq', Nat.succ_eq_add_one]
-
-theorem one_shl (k : Nat) : Nat.shiftLeft (nat_lit 1) k = 2 ^ k := by
-  change 1 <<< k = _
-  rw [Nat.one_shiftLeft]
-
-theorem lorT_eq (x y : Nat) : Nat.lor x y = x ||| y := rfl
-
-theorem xorT_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
+    simp only [QMdlK.strictN_q, Nat.succ_eq_add_one]
 
 theorem salt_lt (t : Nat) :
     Nat.land (Nat.mul (Nat.succ t) (nat_lit 11400714819323198485)) (nat_lit 18446744073709551615) <
@@ -234,13 +224,13 @@ theorem salt_lt (t : Nat) :
 
 theorem ptBitsT_bit (t b : Nat) : (ptBitsT t).testBit (64 + b) = decide (b = t) := by
   unfold ptBitsT
-  rw [lorT_eq, one_shl, Nat.testBit_or, Nat.testBit_two_pow, tag_bit (salt_lt t), Bool.or_false]
+  rw [raw_lor, bmS_shl, Nat.testBit_or, Nat.testBit_two_pow, tag_bit (salt_lt t), Bool.or_false]
   exact decide_eq_decide.2 ⟨fun e => by change 64 + t = 64 + b at e; omega,
     fun e => by change 64 + t = 64 + b; omega⟩
 
 theorem ptBitsT_lt {t n : Nat} (h : t < n) : ptBitsT t < 2 ^ (64 + n) := by
   unfold ptBitsT
-  rw [lorT_eq, one_shl]
+  rw [raw_lor, bmS_shl]
   refine Nat.or_lt_two_pow (Nat.pow_lt_pow_right (by norm_num) (by change 64 + t < 64 + n; omega))
     (lt_of_lt_of_le (salt_lt t) (Nat.pow_le_pow_right (by norm_num) (by omega)))
 
@@ -251,7 +241,7 @@ theorem testBit_foldrX (g : Nat → Nat) (b : Nat) :
   | [], a, _, ha => by simpa using ha
   | q :: l, a, hnd, ha => by
     rw [List.map_cons, List.nodup_cons] at hnd
-    rw [List.foldr_cons, xorT_eq, Nat.testBit_xor, testBit_foldrX g b l a hnd.2 ha, ptBitsT_bit,
+    rw [List.foldr_cons, raw_xor, Nat.testBit_xor, testBit_foldrX g b l a hnd.2 ha, ptBitsT_bit,
       List.map_cons]
     by_cases h : b = g q
     · subst h
@@ -263,13 +253,13 @@ theorem zero_tb (b : Nat) : Nat.testBit (nat_lit 0) (64 + b) = false := Nat.zero
 theorem keyK1_bit {w s x : Nat} (hnd : (ptsOf w s x).Nodup) (b : Nat) :
     (keyK1 w s x).testBit (64 + b) = decide (b ∈ ptsOf w s x) := by
   unfold keyK1
-  simp only [strictN_eq', CFSG.KC.Pack.foldN_eq]
+  simp only [QMdlK.strictN_q, CFSG.KC.Pack.foldN_eq]
   exact testBit_foldrX (pg w (mask w) x) b _ _ hnd (zero_tb b)
 
 theorem imgK1_bit {w s G x : Nat} (hnd : ((ptsOf w s x).map (pg w (mask w) G)).Nodup) (b : Nat) :
     (imgK1 w s G x).testBit (64 + b) = decide (b ∈ (ptsOf w s x).map (pg w (mask w) G)) := by
   unfold imgK1
-  simp only [strictN_eq', CFSG.KC.Pack.foldN_eq]
+  simp only [QMdlK.strictN_q, CFSG.KC.Pack.foldN_eq]
   unfold ptsOf at hnd ⊢
   rw [List.map_map] at hnd ⊢
   exact testBit_foldrX (fun q => pg w (mask w) G (pg w (mask w) x q)) b _ _ hnd (zero_tb b)
@@ -289,7 +279,7 @@ theorem keyK1_congr {w s x y : Nat} (h : ptsOf w s x = ptsOf w s y) :
     have := congrArg (fun l => l[q]?) h
     simpa [ptsOf, hq] using this
   unfold keyK1
-  simp only [strictN_eq', CFSG.KC.Pack.foldN_eq]
+  simp only [QMdlK.strictN_q, CFSG.KC.Pack.foldN_eq]
   refine foldr_congr2 _ (fun q hq' acc => ?_) rfl
   rw [hq q (List.mem_range.1 hq')]
 
@@ -297,9 +287,9 @@ theorem permA_of_permOK {n w P Q : Nat} (h : permOK n w (mask w) (n * w) P Q = t
     PermA n (unpack n w P) := by
   obtain ⟨-, -, h3⟩ := CFSG.KS.Raw.Orb.permOK_facts h
   refine ⟨fun x hx => ?_, fun x hx y hy e => ?_⟩
-  · rw [CFSG.KC.Misc.PairCount.unpack_get hx]
+  · rw [unpack_getT hx]
     exact (h3 x hx).1
-  · rw [CFSG.KC.Misc.PairCount.unpack_get hx, CFSG.KC.Misc.PairCount.unpack_get hy] at e
+  · rw [unpack_getT hx, unpack_getT hy] at e
     rw [← (h3 x hx).2, ← (h3 y hy).2, e]
 
 theorem pts_of_key1 {n w s kg : Nat} {G : Nat → Nat} {gens : Array (Array Nat)}
@@ -310,7 +300,7 @@ theorem pts_of_key1 {n w s kg : Nat} {G : Nat → Nat} {gens : Array (Array Nat)
   refine eq_of_mem_iff hx (imgSorted_good (hperm k hk) hy) fun q => ?_
   have hmap : (ptsOf w s y).map (pg w (mask w) (G k)) = (ptsOf w s y).map fun r => (gens[k]!)[r]! :=
     List.map_congr_left fun r hr => by
-      rw [hg k hk, CFSG.KC.Misc.PairCount.unpack_get (hy.2 r hr)]
+      rw [hg k hk, unpack_getT (hy.2 r hr)]
   have hndy : ((ptsOf w s y).map (pg w (mask w) (G k))).Nodup := by
     rw [hmap]
     exact List.Nodup.map_on (fun a ha b hb e => (hperm k hk).2 a (hy.2 a ha) b (hy.2 b hb) e)
@@ -333,7 +323,7 @@ theorem foldr_fail {ok : Nat → Bool} {f : Nat → Nat} {m : Nat}
   | q :: l, a, h => by
     rw [List.foldr_cons] at h
     by_cases hq : ok q = true
-    · rw [ite_eq_left hq, xorT_eq] at h
+    · rw [ite_eq_left hq, raw_xor] at h
       have hr := Nat.xor_lt_two_pow h (hf q hq)
       rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at hr
       obtain ⟨h1, h2⟩ := foldr_fail hf l a hr
@@ -342,7 +332,7 @@ theorem foldr_fail {ok : Nat → Bool} {f : Nat → Nat} {m : Nat}
         · exact hq
         · exact h1 r hr
       · rw [List.foldr_cons, List.foldr_cons, ite_eq_left hq, h2]
-    · rw [ite_eq_right hq, lorT_eq] at h
+    · rw [ite_eq_right hq, raw_lor] at h
       exact absurd (lt_of_le_of_lt Nat.right_le_or h) (lt_irrefl _)
 
 theorem good_of_pts {n w s x : Nat}
@@ -412,9 +402,6 @@ theorem foldr_xor_proj {π : Nat → Nat} (h0 : π 0 = 0) (hx : ∀ a b, π (a ^
     rw [← foldr_xor_proj h0 hx g l]
     exact hx _ _
 
-theorem shrF_xor (a b o : Nat) : (a ^^^ b) >>> o = (a >>> o) ^^^ (b >>> o) :=
-  Nat.eq_of_testBit_eq fun i => by simp only [Nat.testBit_shiftRight, Nat.testBit_xor]
-
 theorem fldF_xor (L o a b : Nat) :
     ((a ^^^ b) >>> o) % 2 ^ L = ((a >>> o) % 2 ^ L) ^^^ ((b >>> o) % 2 ^ L) :=
   Nat.eq_of_testBit_eq fun i => by
@@ -422,7 +409,7 @@ theorem fldF_xor (L o a b : Nat) :
     by_cases hi : i < L <;> simp [hi]
 
 theorem fldF_eq (F o L : Nat) : (F >>> o) % 2 ^ L = Nat.land (Nat.shiftRight F o) (mask L) := by
-  rw [CFSG.KC.Pack.mask_eq]
+  rw [KC.L34Syl.SB.mask_eq]
   change _ = (F >>> o) &&& (2 ^ L - 1)
   rw [Nat.and_two_pow_sub_one_eq_mod]
 
@@ -439,7 +426,7 @@ theorem fusedK_spec {n w s kg : Nat} {G : Nat → Nat} {x : Nat}
   have hX := ltF_of_shr h
   unfold fusedK at hX ⊢
   unfold keyK1 imgK1
-  simp only [strictN_eq', CFSG.KC.Pack.foldN_eq, nIf_v, one_shl] at hX ⊢
+  simp only [QMdlK.strictN_q, CFSG.KC.Pack.foldN_eq, KC.SlpM.chk_nIf, bmS_shl] at hX ⊢
   have hf : ∀ q, Bool.rec (motive := fun _ => Bool) false
       (Bool.rec (motive := fun _ => Bool)
         (Nat.blt (pg w (mask w) x (Nat.sub q (nat_lit 1))) (pg w (mask w) x q)) true
@@ -462,7 +449,7 @@ theorem fusedK_spec {n w s kg : Nat} {G : Nat → Nat} {x : Nat}
   refine ⟨good_of_pts fun q hq => ?_, ?_, fun k hk => ?_⟩
   rotate_left
   · refine (foldr_xor_proj (π := fun a => a >>> (kg * (64 + n))) (Nat.zero_shiftRight _)
-      (fun a b => shrF_xor a b _) _ _).trans (foldr_congr2 _ (fun q hq acc => ?_) rfl)
+      (fun a b => xor_shiftRight a b _) _ _).trans (foldr_congr2 _ (fun q hq acc => ?_) rfl)
     exact congrArg (Nat.xor acc) (packF_spec (L := 64 + n) (b := 64 + n)
       (v := fun k => ptBitsT (pg w (mask w) (G k) (pg w (mask w) x q))) kg _
       (fun k hk => ptBitsT_lt (hG k hk _ (hpt q hq)))).1
@@ -483,7 +470,7 @@ theorem fusedK_spec {n w s kg : Nat} {G : Nat → Nat} {x : Nat}
 theorem rowGet_lt {T : Nat → Nat} {rw m : Nat} (e : rw = m) (i : Nat) : rowGet T rw i < 2 ^ m := by
   subst e
   unfold rowGet
-  rw [CFSG.KC.Pack.mask_eq]
+  rw [KC.L34Syl.SB.mask_eq]
   change (T (Nat.shiftRight i 6) >>> (rw * (i &&& 63))) &&& (2 ^ rw - 1) < 2 ^ rw
   rw [Nat.and_two_pow_sub_one_eq_mod]
   exact Nat.mod_lt _ (Nat.two_pow_pos rw)
@@ -497,7 +484,7 @@ theorem sortAtKT_spec {c i : Nat} {KT SO SOI : Nat → Nat} (hi : i < c)
   rw [hb] at h
   change sortKT KT SO SOI c i = true at h
   unfold sortKT at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KC.Pack.strictB_eq] at h
   obtain ⟨a, b⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, b⟩ := (bAnd_iff _ _).1 b
   refine ⟨by rwa [Nat.blt_eq] at a, fun hi1 => ?_⟩
@@ -551,7 +538,7 @@ theorem replay_facts {n w s kg c bound nS H nB B R : Nat} {G GI X W KT SO SOI C 
       (fldF_eq (fusedK n w s kg (64 + n) G (X i)) (l * (64 + n)) (64 + n)).symm.trans (g3 l hl)⟩
   have hgood : ∀ i < c, Good n (ptsOf w s (X i)) := fun i hi => (helt' i hi).1
   have hsrt' := fun i hi => sortAtKT_spec hi (NKey.all_of_blocks hcB hsrt i hi)
-  have hinjK := CFSG.KC.Co2InvS.sorted_inj (f := KT)
+  have hinjK := sorted_inj (f := KT)
     (fun i hi => (hsrt' i hi).1) (fun i hi => (hsrt' i (by omega)).2 hi)
   refine ⟨hc0, hcb, fun k hk => hpA k (hgs ▸ hk), hgood, startK_spec hst, fun i hi0 hic => ?_,
     fun a ha b hb e => hinjK a ha b hb (by rw [(helt' a ha).2.1, (helt' b hb).2.1, keyK1_congr e]),

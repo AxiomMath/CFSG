@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.A38c5FmDefs
 public import CFSG.Quasithin.Background.A3Structure316
 public import CFSG.Quasithin.Background.D2Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_3
+import CFSG.Shared.Quasithin.Background.A3Structure316
 
 public section
 
@@ -122,13 +124,6 @@ private theorem rank_conj_closure {B : Finset (Fin 8)} {g : P8} (hg : g ∈ PSta
     rw [h]
     exact inv_mem ih
 
-private theorem rank_residual_le {B : Finset (Fin 8)} :
-    oPrimeResidualOf 3 (alternatingGroup (Fin 8) ⊓ PStab B) ≤ PStab B := by
-  unfold oPrimeResidualOf
-  rw [Subgroup.closure_le]
-  intro y hy
-  exact hy.1.2
-
 private theorem rank_mem_core {B : Finset (Fin 8)} {T₁ : Subgroup P8} (hT : T₁ ≤ PStab B)
     (hD : D8 ≤ T₁) (cl : Fin 6 → P8)
     (hCl : ∀ u v w z, RankValid4 B u v w z → ∃ i, swap u v * swap w z = cl i)
@@ -169,19 +164,6 @@ private theorem rank_mem_core {B : Finset (Fin 8)} {T₁ : Subgroup P8} (hT : T�
   have hxV : x ∈ V := Subgroup.subset_closure hxC
   have hxH : x ∈ H := Subgroup.mem_sup_right (hD hxD)
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hnorm hQp ⟨hxV, hxH⟩
-
-private theorem rank_pgroup_cube {N : Subgroup P8} (hN : IsPGroup 2 ↥N) {y : P8} (hy : y ∈ N)
-    (h3 : y ^ 3 = 1) : y = 1 := by
-  obtain ⟨k, hk⟩ := hN ⟨y, hy⟩
-  have hk' : y ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa [Subgroup.coe_pow] using this
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have h4 : orderOf y ∣ Nat.gcd (2 ^ k) 3 := Nat.dvd_gcd h1 h2
-  rw [hcop.gcd_eq_one] at h4
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h4)
 
 private def RankGoodR (B : Finset (Fin 8)) (r : P8) : Prop :=
   Equiv.Perm.sign r = 1 ∧ (∀ x, r x ∈ B ↔ x ∈ B) ∧ r ^ 3 = 1 ∧ r ≠ 1

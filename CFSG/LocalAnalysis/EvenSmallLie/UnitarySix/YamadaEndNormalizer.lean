@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndCentralizer
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndDefs
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,22 +24,8 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem map_center_eq (e : X ≃* Y) : (center X).map e.toMonoidHom = center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (MulEquivClass.apply_mem_center_iff e).2 hx
-  · intro hy
-    refine ⟨e.symm y, (MulEquivClass.apply_mem_center_iff e).1 ?_, e.apply_symm_apply y⟩
-    rw [e.apply_symm_apply]
-    exact hy
-
 noncomputable def quotientCenterEquiv (e : X ≃* Y) : X ⧸ center X ≃* Y ⧸ center Y :=
-  QuotientGroup.congr (center X) (center Y) e (map_center_eq e)
-
-theorem isQuasisimple_of_mulEquiv (e : X ≃* Y) (h : CFSG.Open.IsQuasisimple X) :
-    CFSG.Open.IsQuasisimple Y :=
-  h.of_mulEquiv e.symm
+  QuotientGroup.congr (center X) (center Y) e (center_map_mulEquiv e)
 
 end Transport
 
@@ -65,99 +60,6 @@ theorem normalizer_le_normalizer_centerSub (R : Subgroup G) :
   have := hCi _ h2
   simpa [mul_assoc] using this
 
-theorem le_normalizer_of_conj_mem {V R : Subgroup G}
-    (h : ∀ v ∈ V, ∀ r ∈ R, v * r * v⁻¹ ∈ R) : V ≤ normalizer (R : Set G) := by
-  intro v hv
-  rw [mem_normalizer_iff]
-  intro r
-  refine ⟨fun hr => h v hv r hr, fun hr => ?_⟩
-  have := h v⁻¹ (inv_mem hv) _ hr
-  simpa [mul_assoc] using this
-
-theorem mul_comm_of_sq {V : Subgroup G} (hV : ∀ v ∈ V, v * v = 1) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hV a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hV b hb)
-  calc a * b = (b * a)⁻¹ := by rw [mul_inv_rev, ha', hb']
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_right (show b * a * (b * a) = 1 by
-          have := hV _ (mul_mem hb ha); exact this)]
-
-theorem mem_normalizer_inf {A B : Subgroup G} {a : G} (hA : a ∈ normalizer (A : Set G))
-    (hB : a ∈ normalizer (B : Set G)) : a ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact ⟨fun ⟨h1, h2⟩ => ⟨(hA x).mp h1, (hB x).mp h2⟩,
-    fun ⟨h1, h2⟩ => ⟨(hA x).mpr h1, (hB x).mpr h2⟩⟩
-
-theorem commutator_eq_self_of_isPerfect {X : Subgroup G} (h : Group.IsPerfect X) :
-    ⁅X, X⁆ = X := by
-  have h' := congrArg (map X.subtype) (Group.isPerfect_def.1 h)
-  rwa [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h'
-
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup G} {t : G}
-    (ht : t ∈ normalizer (K : Set G)) : K.map (MulAut.conj t).toMonoidHom = K := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp ht y).mp hy
-  · intro hx
-    refine ⟨t⁻¹ * x * t, ?_, by simp [mul_assoc]⟩
-    have := (mem_normalizer_iff.mp (inv_mem ht) x).mp hx
-    simpa using this
-
-theorem mem_normalizer_of_map_conj_eq {Q : Subgroup G} {x : G}
-    (hx : Q.map (MulAut.conj x).toMonoidHom = Q) : x ∈ normalizer (Q : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hx]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← hx] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hzy
-    have : z = y := by
-      have := congrArg (fun w => x⁻¹ * w * x) hzy
-      simpa [mul_assoc] using this
-    rwa [← this]
-
-theorem le_normalizer_centralizer (K : Subgroup G) :
-    K ≤ normalizer (centralizer (K : Set G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun k hk c hc => ?_
-  rw [mem_centralizer_iff] at hc ⊢
-  intro y hy
-  calc y * (k * c * k⁻¹) = y * k * c * k⁻¹ := by group
-    _ = k * c * k⁻¹ * y := by
-      have h3 := hc (k⁻¹ * y * k) (mul_mem (mul_mem (inv_mem hk) hy) hk)
-      calc y * k * c * k⁻¹ = k * ((k⁻¹ * y * k) * c) * k⁻¹ := by group
-        _ = k * (c * (k⁻¹ * y * k)) * k⁻¹ := by rw [h3]
-        _ = k * c * k⁻¹ * y := by group
-
-theorem centralizer_map_conj (X : Subgroup G) (g : G) :
-    centralizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (X : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    rw [mem_centralizer_iff] at hy
-    intro x hx
-    have := hy (g * x * g⁻¹) ⟨x, hx, rfl⟩
-    calc x * (g⁻¹ * y * g) = g⁻¹ * ((g * x * g⁻¹) * y) * g := by group
-      _ = g⁻¹ * (y * (g * x * g⁻¹)) * g := by rw [this]
-      _ = g⁻¹ * y * g * x := by group
-  · rintro ⟨c, hc, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff] at hc
-    rw [mem_centralizer_iff]
-    rintro _ ⟨x, hx, rfl⟩
-    have := hc x hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * x * g⁻¹ * (g * c * g⁻¹) = g * (x * c) * g⁻¹ := by group
-      _ = g * (c * x) * g⁻¹ := by rw [this]
-      _ = g * c * g⁻¹ * (g * x * g⁻¹) := by group
-
 theorem conj_component_eq {Q₁ Q₂ : Subgroup G} {x : G} (h₁ : CFSG.Open.IsQuasisimple Q₁)
     (h₂ : CFSG.Open.IsQuasisimple Q₂) (hc : ⁅Q₁, Q₂⁆ = ⊥)
     (hx : x ∈ normalizer ((Q₁ ⊔ Q₂ : Subgroup G) : Set G)) :
@@ -168,12 +70,12 @@ theorem conj_component_eq {Q₁ Q₂ : Subgroup G} {x : G} (h₁ : CFSG.Open.IsQ
   have hKN : K ≤ normalizer (Q₁ : Set G) :=
     sup_le le_normalizer (h21.trans (centralizer_le_normalizer _))
   have hq : CFSG.Open.IsQuasisimple (Q₁.map (MulAut.conj x).toMonoidHom) :=
-    isQuasisimple_of_mulEquiv (Q₁.equivMapOfInjective _ (MulAut.conj x).injective) h₁
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Q₁.equivMapOfInjective _ (MulAut.conj x).injective) h₁
   refine eq_or_eq_of_quasisimple_of_le_sup h₁ h₂ hq hc ?_ ?_
   · calc Q₁.map (MulAut.conj x).toMonoidHom ≤ K.map (MulAut.conj x).toMonoidHom :=
           map_mono le_sup_left
-      _ = K := map_conj_eq_of_mem_normalizer hx
-  · refine le_normalizer_of_conj_mem fun k hk q hq' => ?_
+      _ = K := map_conj_eq_self hx
+  · refine le_normalizer_of_conj fun k hk q hq' => ?_
     obtain ⟨q₁, hq₁, rfl⟩ := hq'
     have hk' : x⁻¹ * k * x ∈ K := by
       have := (mem_normalizer_iff.mp (inv_mem hx) k).mp hk
@@ -183,17 +85,6 @@ theorem conj_component_eq {Q₁ Q₂ : Subgroup G} {x : G} (h₁ : CFSG.Open.IsQ
     refine ⟨_, hq₂, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
-
-theorem eq_one_of_sq_of_odd {A : Subgroup G} (hA : Odd (Nat.card A)) {x : G} (hx : x ∈ A)
-    (hsq : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hsq)
-  have h2 : orderOf (⟨x, hx⟩ : A) ∣ Nat.card A := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h2
-  have h3 : orderOf x ∣ Nat.gcd 2 (Nat.card A) := Nat.dvd_gcd h1 h2
-  have h4 : Nat.gcd 2 (Nat.card A) = 1 :=
-    Nat.Coprime.symm (Nat.coprime_two_right.2 hA) |>.gcd_eq_one
-  rw [h4, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
 
 theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] [Finite G] {Q K : Subgroup G} (hQK : Q ≤ K)
     (hQ : IsPGroup p Q) : ∃ P, IsSylowOf p P K ∧ Q ≤ P := by
@@ -219,7 +110,7 @@ theorem mem_of_mem_normalizer_of_isSylowOf {p : ℕ} [Fact p.Prime] [Finite G] {
   have hpg := IsPGroup.to_sup_of_normal_left' hS.isPGroup hx hle
   have heq := hS.eq_of_le le_sup_left (sup_le hS.le (by rw [zpowers_le]; exact hxL)) hpg
   rw [← heq]
-  exact mem_sup_right (mem_zpowers x)
+  exact Subgroup.mem_sup_right (mem_zpowers x)
 
 variable [Finite G] {F : Type} [Field F] [Finite F] {L : Subgroup G} {t : G}
   {S A₁ V₁ G₀ : Subgroup G}
@@ -263,7 +154,7 @@ theorem t_mem_normalizer_V₁ (h : YamadaG0 F L t S A₁ V₁ G₀) :
     t ∈ normalizer (V₁ : Set G) := by
   apply h.V₁_normal
   apply normalizer_le_normalizer_centerSub
-  exact le_normalizer (mem_sup_right (mem_zpowers t))
+  exact le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem V₁_le_normalizer_R (h : YamadaG0 F L t S A₁ V₁ G₀) :
     V₁ ≤ normalizer ((S ⊔ zpowers t : Subgroup G) : Set G) := by
@@ -282,15 +173,15 @@ theorem V₁_le_normalizer_R (h : YamadaG0 F L t S A₁ V₁ G₀) :
       rw [hu, hw, hti]
       simp only [mul_assoc, ht2, mul_one]
     have e2 : t * u = v * t * v := by
-      rw [hu, mul_comm_of_sq h.V₁_sq hv hwV, hw, hti]
+      rw [hu, four_comm h.V₁_sq hv hwV, hw, hti]
       simp only [← mul_assoc, ht2, one_mul]
     have hut : u ∈ centralizer ({t} : Set G) := by
       rw [mem_centralizer_singleton_iff, commute_iff_eq, e1, e2]
     have huS : u ∈ S := h.V₁_fix ⟨huV, hut⟩
     have : v * t * v⁻¹ = u * t := by rw [e1, hvi]
     rw [this]
-    exact mul_mem (mem_sup_left huS) (mem_sup_right (mem_zpowers t))
-  refine le_normalizer_of_conj_mem fun v hv r hr => ?_
+    exact mul_mem (Subgroup.mem_sup_left huS) (Subgroup.mem_sup_right (mem_zpowers t))
+  refine le_normalizer_of_conj fun v hv r hr => ?_
   have hmap : (S ⊔ zpowers t).map (MulAut.conj v).toMonoidHom ≤ S ⊔ zpowers t := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
@@ -300,7 +191,7 @@ theorem V₁_le_normalizer_R (h : YamadaG0 F L t S A₁ V₁ G₀) :
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [← hc, mul_inv_cancel_right]
       rw [this]
-      exact mem_sup_left hs
+      exact Subgroup.mem_sup_left hs
     · rw [MonoidHom.map_zpowers, zpowers_le]
       exact hconj v hv
   exact hmap (mem_map_of_mem _ hr)
@@ -326,9 +217,9 @@ theorem normalizer_R_le (h : YamadaG0 F L t S A₁ V₁ G₀) :
   have haL : a ∈ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard h.setting.standard h.t_mem h.order_t ha.2
   have haS : a ∈ normalizer (S : Set G) := by
-    have := mem_normalizer_inf haR haL
+    have := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haR haL
     rwa [sup_zpowers_inf_L h] at this
-  exact mul_mem (mem_sup_left ⟨haS, ha.2⟩) (mem_sup_right hv)
+  exact mul_mem (Subgroup.mem_sup_left ⟨haS, ha.2⟩) (Subgroup.mem_sup_right hv)
 
 theorem mem_normalizer_of_le_sup
     (h : YamadaG0 F L t S A₁ V₁ G₀) {g : G}
@@ -383,7 +274,7 @@ theorem yamada_5_5_linear
     le_of_perfect h.setting.standard h.center_eq h.lie h.order_t h.t_mem h.kernel inf_le_right
       hCperf
   have hcardL : Nat.card L = orderPSU62 := by
-    rw [card_eq_card_quotient_mul_card_subgroup (center L), card_of_lieModel_PSU h.lie,
+    rw [card_eq_card_quotient_mul_card_subgroup (center L), Fischer.Classification.Recognition.card_of_lieModel_PSU_six h.lie,
       h.center_eq, card_bot, mul_one, orderPSU62]
   have hCle := card_le_of_le hCL
   have hCeq : K ⊓ centralizer ({t} : Set G) = L := by
@@ -403,7 +294,7 @@ theorem yamada_5_5_linear
   obtain ⟨P₀, hP₀, hSP₀⟩ := exists_isSylowOf_ge (hSC.le.trans inf_le_left) hSC.isPGroup
   have hKeq := hgen hCne S P₀ hSC hP₀ hSP₀
   have hKperf : ⁅K, K⁆ = K := by
-    have h0 : ⁅G₀, G₀⁆ = G₀ := commutator_eq_self_of_isPerfect hqs.1
+    have h0 : ⁅G₀, G₀⁆ = G₀ := commutator_eq_self_of_perfect hqs.1
     rw [hKdef, ← map_commutator, h0]
   refine mem_normalizer_of_le_sup h hKperf ?_
   change K ≤ _
@@ -461,7 +352,7 @@ theorem false_of_normalizes_components (h : YamadaG0 F L t S A₁ V₁ G₀) (hU
       mem_centralizer_sup (fun q hq => (mem_centralizer_iff.mp
           (h12 hq) x (hE₂ hxE₂).1).symm)
         (fun q hq => mem_centralizer_iff.mp (h12 (hE₁ hxE₁).1) q hq)
-    have hx1 := eq_one_of_sq_of_odd hodd hxC (hsq₁ x hxE₁)
+    have hx1 := eq_one_of_mul_self_of_odd hodd hxC (hsq₁ x hxE₁)
     have ha : a = a' := Subtype.ext (by
       have := hx1
       rw [hx, inv_mul_eq_one] at this
@@ -514,14 +405,14 @@ theorem le_sup_of_swap
     intro v
     exact Subtype.ext (mem_centralizer_iff.mp (h12 v.2) _ huQ₂).symm
   have hcardL : Nat.card L = 9196830720 := by
-    rw [card_eq_card_quotient_mul_card_subgroup (center L), card_of_lieModel_PSU h.lie,
+    rw [card_eq_card_quotient_mul_card_subgroup (center L), Fischer.Classification.Recognition.card_of_lieModel_PSU_six h.lie,
       h.center_eq, card_bot, mul_one]
   have hJcard : Nat.card L ≤ Nat.card J := by
     have h1 : Nat.card Q₁ = Nat.card J * Nat.card φ.ker := by
       rw [card_eq_card_quotient_mul_card_subgroup φ.ker,
         Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
     have h2 : Nat.card Q₁ = 9196830720 * Nat.card (center Q₁) := by
-      rw [card_eq_card_quotient_mul_card_subgroup (center Q₁), card_of_lieModel_PSU hl₁]
+      rw [card_eq_card_quotient_mul_card_subgroup (center Q₁), Fischer.Classification.Recognition.card_of_lieModel_PSU_six hl₁]
     have h3 : Nat.card φ.ker ≤ Nat.card (center Q₁) := card_le_of_le hkerZ
     have h4 : 0 < Nat.card φ.ker := Nat.card_pos
     rw [hcardL]
@@ -536,7 +427,7 @@ theorem le_sup_of_swap
   have hJK : J ≤ K := by
     rintro _ ⟨u, rfl⟩
     rw [hφ, diagHom_apply]
-    exact mul_mem (mem_sup_left u.2) (mem_sup_right ⟨u, u.2, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left u.2) (Subgroup.mem_sup_right ⟨u, u.2, rfl⟩)
   have hLK : L ≤ K := hJeq ▸ hJK
   set R := S ⊔ zpowers t with hR
   have hSL := h.sylow.le
@@ -571,7 +462,7 @@ theorem le_sup_of_swap
       have : (⟨x, hx⟩ : T) ∈ R.subgroupOf T := htop ▸ mem_top _
       exact this
     obtain ⟨z, hzN, hzR⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     refine ⟨z, z.2, ?_, hzR⟩
     rw [mem_normalizer_iff]
     intro w
@@ -590,7 +481,7 @@ theorem le_sup_of_swap
   obtain ⟨x, hxK, z, hz, hxz⟩ := hy'
   simp only at hxz
   subst hxz
-  have hzR : z ∈ R := mem_sup_right hz
+  have hzR : z ∈ R := Subgroup.mem_sup_right hz
   have hxT : x ∈ T := by
     have := T.mul_mem hyT (T.inv_mem (hRT hzR))
     simpa using this
@@ -605,7 +496,7 @@ theorem le_sup_of_swap
     rw [hJeq] at hx
     have hmul : (↑(L ⊔ centralizer (K : Set G)) : Set G) =
         (L : Set G) * (centralizer (K : Set G) : Set G) :=
-      coe_mul_of_left_le_normalizer_right L _ (hLK.trans (le_normalizer_centralizer K))
+      coe_mul_of_left_le_normalizer_right L _ (hLK.trans (le_normalizer_cent K))
     have hx' : x ∈ (L : Set G) * (centralizer (K : Set G) : Set G) := hmul ▸ hx
     obtain ⟨l, hl, c, hc', hlc⟩ := hx'
     simp only at hlc
@@ -614,9 +505,9 @@ theorem le_sup_of_swap
     have hxL : l * c ∈ L := mem_of_mul_central_odd hodd hl hc' hcomm hk'
     have hxNL : l * c ∈ normalizer (L : Set G) := le_normalizer hxL
     have hxNS : l * c ∈ normalizer (S : Set G) := by
-      have := mem_normalizer_inf hxN hxNL
+      have := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxN hxNL
       rwa [sup_zpowers_inf_L h] at this
-    exact hxR (mem_sup_left (mem_of_mem_normalizer_of_isSylowOf h.sylow hxL hxNS hk'))
+    exact hxR (Subgroup.mem_sup_left (mem_of_mem_normalizer_of_isSylowOf h.sylow hxL hxNS hk'))
   have hgen := le_closure_sup_diag hcd hq₂ hxK hxJ
   refine hgen.trans (sup_le ?_ ?_)
   · rw [closure_le, Set.singleton_subset_iff]
@@ -638,19 +529,19 @@ theorem yamada_5_5_unitary
   have eG₂ : G₁ ≃* G₂ := G₁.equivMapOfInjective _ (MulAut.conj t).injective
   have eQ₁ : G₁ ≃* Q₁ := G₁.equivMapOfInjective _ (MulAut.conj g).injective
   have eQ₂ : G₂ ≃* Q₂ := G₂.equivMapOfInjective _ (MulAut.conj g).injective
-  have hq₁ := isQuasisimple_of_mulEquiv eQ₁ hq
-  have hq₂ := isQuasisimple_of_mulEquiv eQ₂ (isQuasisimple_of_mulEquiv eG₂ hq)
+  have hq₁ := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eQ₁ hq
+  have hq₂ := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eQ₂ (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eG₂ hq)
   have hl₁ : LieModel (Q₁ ⧸ center Q₁) .PSU 6 2 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (quotientCenterEquiv eQ₁) hlie
+    LieModel.of_mulEquiv (quotientCenterEquiv eQ₁) hlie
   have hl₂ : LieModel (Q₂ ⧸ center Q₂) .PSU 6 2 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (quotientCenterEquiv (eG₂.trans eQ₂)) hlie
+    LieModel.of_mulEquiv (quotientCenterEquiv (eG₂.trans eQ₂)) hlie
   have ho : Odd (Nat.card (center G₁)) := Odd.of_dvd_nat (by decide) hZ3
   have ho₁ : Odd (Nat.card (center Q₁)) := by
     rwa [← Nat.card_congr (Subgroup.centerCongr eQ₁).toEquiv]
   have ho₂ : Odd (Nat.card (center Q₂)) := by
     rwa [← Nat.card_congr (Subgroup.centerCongr (eG₂.trans eQ₂)).toEquiv]
   have hoddK : Odd (Nat.card (centralizer (K : Set G))) := by
-    rw [hKdef, centralizer_map_conj, card_map_of_injective (MulAut.conj g).injective]
+    rw [hKdef, centralizer_map_conj_eq, card_map_of_injective (MulAut.conj g).injective]
     exact h.odd_centralizer
   have hPK : ∃ P : Subgroup G, P ≤ K ∧ IsPGroup 2 P ∧ 2 ^ 30 ≤ Nat.card P := by
     obtain ⟨P, hP, hP2, hPc⟩ := h.two_subgroup
@@ -660,20 +551,20 @@ theorem yamada_5_5_unitary
   have hKperf : ⁅K, K⁆ = K := by
     rw [hK]
     refine le_antisymm (commutator_le_self _) (sup_le ?_ ?_)
-    · calc Q₁ = ⁅Q₁, Q₁⁆ := (commutator_eq_self_of_quasisimple hq₁).symm
+    · calc Q₁ = ⁅Q₁, Q₁⁆ := (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq₁).symm
         _ ≤ _ := commutator_mono le_sup_left le_sup_left
-    · calc Q₂ = ⁅Q₂, Q₂⁆ := (commutator_eq_self_of_quasisimple hq₂).symm
+    · calc Q₂ = ⁅Q₂, Q₂⁆ := (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq₂).symm
         _ ≤ _ := commutator_mono le_sup_right le_sup_right
   refine mem_normalizer_of_le_sup h hKperf ?_
   change K ≤ _
   rcases conj_component_eq hq₁ hq₂ hcQ htK with hT | hT
   · exfalso
-    have ht₁ := mem_normalizer_of_map_conj_eq hT
+    have ht₁ := mem_normalizer_of_map_conj_eq_self hT
     have htK' : t ∈ normalizer ((Q₂ ⊔ Q₁ : Subgroup G) : Set G) := by rwa [sup_comm]
     have hcQ' : ⁅Q₂, Q₁⁆ = ⊥ := by rw [commutator_comm]; exact hcQ
     rcases conj_component_eq hq₂ hq₁ hcQ' htK' with hT₂ | hT₂
     · exact false_of_normalizes_components h hU hq₁ hq₂ hl₁ hl₂ ho₁ ho₂ hcQ (hK ▸ hoddK) ht₁
-        (mem_normalizer_of_map_conj_eq hT₂)
+        (mem_normalizer_of_map_conj_eq_self hT₂)
     · have h21 : Q₂ = Q₁ := map_injective (MulAut.conj t).injective (hT₂.trans hT.symm)
       exact hne (map_injective (MulAut.conj g).injective h21)
   · rw [← hT] at hq₂ hcQ hK htK

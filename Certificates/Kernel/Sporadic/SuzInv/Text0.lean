@@ -32,3 +32,12 @@ theorem run_eq0 {k : Nat} (hk : k < 82) : invRun 0 k = unpack 1782 11 (SuzInvT0.
 end CertificateChecks.KernelSpor.SuzInv
 
 end
+
+namespace CertificateChecks.KernelSpor.SuzTwCF
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Prim
+
+public theorem canP : canonK 1782 11 (mask 11) (1782 * 11) (pidn 1782 11) = true := by quickRfl
+
+end CertificateChecks.KernelSpor.SuzTwCF

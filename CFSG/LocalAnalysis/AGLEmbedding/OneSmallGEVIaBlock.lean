@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalCount
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeKFacts
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem D1PhaseThree.blockFacts_u33 (h : D1PhaseThree p P M H R) (hp : p.Prime) 
   have hKeq := h.inf_eq_inf_normalizer_twoCore
   have hperf' : ∀ Y : Subgroup G, Y ≤ M ⊓ Subgroup.normalizer (pCoreOf 2 H : Set G) →
       ⁅Y, Y⁆ = Y → Nat.Coprime 3 (Nat.card Y) := fun Y hY hYp => hperf Y (hKeq ▸ hY) hYp
-  have hzN := mem_normalizer_barM hzM
+  have hzN := LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM
     (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hz hz3 hCz hL)
   have hzC := h.not_mem_centralizer_block hp hp2 hzM hz hCz hL
   have hfix := fun l hl hl' => h.fixed_le_barM_normalizer_inf hp hp2 hzM hz hCz (L := L) l hl hl'
@@ -99,18 +101,6 @@ theorem map_conj_pow_two_eq {X : Type*} [Group X] (A : Subgroup X) (g : X) :
   congr 1
   ext x
   simp [pow_two, mul_assoc]
-
-omit [Finite G] in
-theorem mem_of_sq_mem_of_pow_three {X : Type*} [Group X] {N : Subgroup X} {x : X} {k : ℕ}
-    (hx : x ^ 3 ^ k = 1) (hx2 : x ^ 2 ∈ N) : x ∈ N := by
-  obtain ⟨m, hm⟩ : ∃ m, 3 ^ k + 1 = 2 * m := by
-    have : Odd (3 ^ k) := Odd.pow (by decide)
-    obtain ⟨m, hm⟩ := this
-    exact ⟨m + 1, by omega⟩
-  have h1 : x = (x ^ 2) ^ m := by
-    rw [← pow_mul, ← hm, pow_succ, hx, one_mul]
-  rw [h1]
-  exact N.pow_mem hx2 m
 
 theorem D1PhaseThree.card_le_of_two_blocks (h : D1PhaseThree p P M H R) (hp3 : p = 3)
     (h84 : Asc81bEightFour) (h85 : Asc81bEightFive) (h86 : Asc81bEightSix)

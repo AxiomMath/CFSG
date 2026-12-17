@@ -241,7 +241,7 @@ theorem natImage_statedSU_exists_normalizer_mod_fix {k : ℕ}
         2 ^ rkIdx (fixV (Subgroup.zpowers u)) := B1.index_eq_two_pow hV2 _
     calc (2 ^ k) ^ 2 = 2 ^ (2 * k) := by rw [← pow_mul, mul_comm k 2]
       _ ≤ 2 ^ rkIdx (fixV (Subgroup.zpowers u)) :=
-        pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hcodim
+        pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hcodim
       _ = (fixV (Subgroup.zpowers u)).index := hidx.symm
   · intro w₁ w₂ hu1w1 hu1w2
     let X1 : H.StdMod (Fin 3) K := c⁻¹ (g⁻¹ w₁)

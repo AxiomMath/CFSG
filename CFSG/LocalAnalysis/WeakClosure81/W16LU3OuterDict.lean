@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16LRootBase
 public import CFSG.GroupTheory.OddKernelImage
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

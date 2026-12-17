@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515dF
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.T1515cE
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

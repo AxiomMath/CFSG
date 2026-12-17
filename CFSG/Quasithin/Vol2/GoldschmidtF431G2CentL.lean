@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.HighestRoot.CentTrialityThree
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2CentC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -38,7 +39,7 @@ theorem xna_mem_cent_xv (s : K) : xna s ∈ Subgroup.centralizer ({xv 1} : Set (
       ⟨weylElt Tag.G2 K i0 1, weylElt_mem_adjointGroup i0 1⟩⁻¹ := by
     refine Subtype.ext ?_
     show gX rNA s = weylElt Tag.G2 K i0 1 * gX rA s * (weylElt Tag.G2 K i0 1)⁻¹
-    rw [weylElt_conj_gX i0 hrA s, reflect_a_a]
+    rw [NQCat.G2Rad.weyl_conj i0 hrA s, reflect_a_a]
   rw [h]
   exact mul_mem (mul_mem nA_mem_centralizer_xv
     (Subgroup.mem_centralizer_singleton_iff.2 (cc_av s 1).eq)) (inv_mem nA_mem_centralizer_xv)
@@ -85,7 +86,7 @@ variable [Finite K]
 theorem isQuasisimple_La (hK4 : 4 ≤ Nat.card K) : CFSG.IsQuasisimple (La K) := by
   obtain ⟨e⟩ := exists_mulEquiv_La (K := K)
   exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2
-    (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le hK4)
+    (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hK4)
 
 theorem not_isSolvable_La (hK4 : 4 ≤ Nat.card K) : ¬ Group.IsSolvable (La K) := by
   have hperf : Group.IsPerfect (La K) := (isQuasisimple_La hK4).1
@@ -93,27 +94,13 @@ theorem not_isSolvable_La (hK4 : 4 ≤ Nat.card K) : ¬ Group.IsSolvable (La K) 
     ⟨⟨⟨xa 1, xa_mem_La 1⟩, 1, fun h => one_ne_zero (xa_eq_one_iff.1 (congrArg Subtype.val h))⟩⟩
   exact Group.IsPerfect.not_isSolvable (La K)
 
-theorem normal_centralizer_subgroupOf {G : Type*} [Group G] {X V : Subgroup G}
-    (hVn : ∀ x ∈ X, ∀ v ∈ V, x * v * x⁻¹ ∈ V) :
-    ((Subgroup.centralizer (V : Set G)).subgroupOf X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at hn ⊢
-  intro v hv
-  have hv' : (g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹ ∈ V := hVn _ (X.inv_mem g.2) v hv
-  have h := hn _ hv'
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  calc v * ((g : G) * (n : G) * (g : G)⁻¹)
-      = (g : G) * (((g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹) * (n : G)) * (g : G)⁻¹ := by group
-    _ = (g : G) * ((n : G) * ((g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹)) * (g : G)⁻¹ := by rw [h]
-    _ = (g : G) * (n : G) * (g : G)⁻¹ * v := by group
-
 theorem isSolvable_La_inf_cent_V (hK4 : 4 ≤ Nat.card K) :
     Group.IsSolvable ↥(La K ⊓ Subgroup.centralizer (V K : Set (C K))) := by
   have hq := isQuasisimple_La hK4
   have : ((Subgroup.centralizer (V K : Set (C K))).subgroupOf (La K)).Normal :=
-    normal_centralizer_subgroupOf fun x hx v hv =>
+    centralizer_subgroupOf_normal fun x hx v hv =>
       (Subgroup.mem_normalizer_iff.1 (La_le_normalizer_V hx) v).1 hv
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       ((Subgroup.centralizer (V K : Set (C K))).subgroupOf (La K)) with hc | htop
   · refine Group.isSolvable_of_comm (fun a b => ?_)
     have ha : (⟨a.1, a.2.1⟩ : La K) ∈ (Subgroup.centralizer (V K : Set (C K))).subgroupOf (La K) :=

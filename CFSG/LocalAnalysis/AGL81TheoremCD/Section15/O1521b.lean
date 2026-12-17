@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.OraclesGen
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KQuotFix
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9End2
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.QuotientCentralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,10 +34,10 @@ private theorem kSub_le_of_mem_quotientCentralizer {M E H : Subgroup G}
     (Subgroup.map_subtype_le (CFSG.pPrimeCore 3 ↥(kSub 3 M H))).trans (kSub_le 3 M H)
   have hHO : H ≤ Subgroup.normalizer (O : Set G) :=
     (hK 3 E H h).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (K := CFSG.pPrimeCore 3 ↥(kSub 3 M H)))
   have hcop : Nat.Coprime q (Nat.card O) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.gen49e_coprime_card_two hq hq2 hOp
+    coprime_card_of_isPGroup_two hq hq2 hOp
   have hw1 : w ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hword

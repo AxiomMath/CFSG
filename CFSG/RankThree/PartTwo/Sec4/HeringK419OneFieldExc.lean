@@ -75,7 +75,7 @@ theorem card_le_nine_of_adjointG2 {F : Type} [Field F] [Finite F] (hF3 : ringCha
     obtain ⟨-, K', _, _, _, -, ⟨e'⟩⟩ :=
       CFSG.Quasithin.B42G2Id.exists_cayleyGroup_of_chevalleyExceptionalModel hmod
     have h9 := CFSG.RankThree.PartTwo.Sec21.Item223RankResProof.cayleyGroup_card_le_nine
-      (E.map e'.toMonoidHom) (isElemAbelian_map e'.toMonoidHom hE)
+      (E.map e'.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map e'.toMonoidHom hE)
     rwa [Subgroup.card_map_of_injective e'.injective] at h9
   · have h3 : (3 : F) ≠ 0 := by
       intro h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo2Census
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ omit [NeZero n] in
 theorem card_centralizer_subtype (x : ↥W) :
     Nat.card ↥(centralizer ({x} : Set ↥W)) =
       Nat.card ↥(W ⊓ centralizer ({(x : Equiv.Perm (Fin n))} : Set (Equiv.Perm (Fin n)))) := by
-  rw [← card_map_of_injective W.subtype_injective, map_centralizer_singleton W.subtype
+  rw [← card_map_of_injective W.subtype_injective, map_centralizer_single W.subtype
     W.subtype_injective, range_subtype]
   rfl
 

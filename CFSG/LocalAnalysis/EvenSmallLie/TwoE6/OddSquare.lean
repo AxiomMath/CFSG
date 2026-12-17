@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth21Root
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.InvolutionsN1
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.OddSquareCert
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,20 +131,6 @@ theorem pow_eq_one_of_hasImgs
   ∃ h₁ h₂ : Sbp, h₁ * c = c * h₁ ∧ h₂ * c = c * h₂ ∧ h₁ * y = y * h₁ ∧ h₂ * y = y * h₂ ∧
     Odd (orderOf h₁) ∧ Odd (orderOf h₂) ∧ h₁ * h₂ * (h₁ * h₂) = y
 
-theorem conj_inv_comm {M : Type*} [Group M] {a b : M} (g : M) (h : a * b = b * a) :
-    g⁻¹ * a * g * (g⁻¹ * b * g) = g⁻¹ * b * g * (g⁻¹ * a * g) := by
-  calc g⁻¹ * a * g * (g⁻¹ * b * g) = g⁻¹ * (a * b) * g := by group
-    _ = g⁻¹ * (b * a) * g := by rw [h]
-    _ = g⁻¹ * b * g * (g⁻¹ * a * g) := by group
-
-theorem orderOf_inv_mul_mul_eq {M : Type*} [Group M] (g a : M) :
-    orderOf (g⁻¹ * a * g) = orderOf a := by
-  rw [show g⁻¹ * a * g = MulAut.conj g⁻¹ a by simp, MulEquiv.orderOf_eq]
-
-theorem orderOf_mul_mul_inv_eq {M : Type*} [Group M] (g a : M) :
-    orderOf (g * a * g⁻¹) = orderOf a := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 theorem OddAt.of_conj
     {c y c₀ y₀ g : Sbp} (h : OddAt c₀ y₀) (hc : g * c * g⁻¹ = c₀)
     (hy : g * y * g⁻¹ = y₀) : OddAt c y := by
@@ -149,8 +138,8 @@ theorem OddAt.of_conj
   obtain rfl : c = g⁻¹ * c₀ * g := by rw [← hc]; group
   obtain rfl : y = g⁻¹ * y₀ * g := by rw [← hy]; group
   refine ⟨g⁻¹ * h₁ * g, g⁻¹ * h₂ * g, conj_inv_comm g h1c, conj_inv_comm g h2c,
-    conj_inv_comm g h1y, conj_inv_comm g h2y, by rwa [orderOf_inv_mul_mul_eq],
-    by rwa [orderOf_inv_mul_mul_eq], ?_⟩
+    conj_inv_comm g h1y, conj_inv_comm g h2y, by rwa [orderOf_conj_inv],
+    by rwa [orderOf_conj_inv], ?_⟩
   rw [← hs]
   group
 
@@ -212,8 +201,8 @@ theorem oddAt_of_oddWitOK
   have c1Y : Commute h₁ (qS y) := (caY.mul_left cbY).mul_left caY.inv_left
   have c2C : Commute h₂ (qS c) := (cnC.mul_left caC).mul_left cnC.inv_left
   have c2Y : Commute h₂ (qS y) := (cnY.mul_left caY).mul_left cnY.inv_left
-  have o1 : Odd (orderOf h₁) := by rw [hh₁, orderOf_mul_mul_inv_eq]; exact hbo
-  have o2 : Odd (orderOf h₂) := by rw [hh₂, orderOf_mul_mul_inv_eq]; exact hao
+  have o1 : Odd (orderOf h₁) := by rw [hh₁, Monster.GMS.orderOf_conj_aux]; exact hbo
+  have o2 : Odd (orderOf h₂) := by rw [hh₂, Monster.GMS.orderOf_conj_aux]; exact hao
   have hs : HasImgs (h₁ * h₂ * (h₁ * h₂)) (innerImgs y) := by
     have e : h₁ * h₂ = a * b * a⁻¹ * qS n * a * qS (qinv n) := by
       rw [hh₁, hh₂, qS_qinv]; group
@@ -285,7 +274,7 @@ theorem oddAt_of_Y2
   · rw [hr'] at h1
     exact absurd h1 (by decide)
   · have hcy : qS 6 * qS 1 = qS 1 * qS 6 := by rw [qS_six_mul_qS_one, qS_one_mul_qS_six]
-    rcases frame_two_B isConj_qS_one_labelS qS_six_mul_self rank_qS_six hcy with
+    rcases frame_two_B CFSG.Monster.B.CTIB.isConj_qS_one_labelS qS_six_mul_self rank_qS_six hcy with
       ⟨h1, -⟩ | ⟨g', hgc', hgw'⟩
     · rw [qS_one_mul_qS_six, rank_qS_seven] at h1
       exact absurd h1 (by decide)
@@ -295,7 +284,7 @@ theorem oddAt_of_cY2
     {s : Sbp} (hs2 : s * s = 1) (hsc : s * labelS = labelS * s)
     (hr : ((βr s) - 1).rank = 2168) (hr' : ((βr (labelS * s)) - 1).rank = 2048) :
     OddAt labelS s := by
-  have hw2 : labelS * s * (labelS * s) = 1 := mul_self_mul_of_comm labelS_mul_self hs2 hsc
+  have hw2 : labelS * s * (labelS * s) = 1 := klein_ab_sq labelS_mul_self hs2 hsc
   have hwc : labelS * s * labelS = labelS * (labelS * s) := by rw [mul_assoc, hsc]
   have hls : labelS * (labelS * s) = s := by rw [← mul_assoc, labelS_mul_self, one_mul]
   rcases frame_two_B (IsConj.refl labelS) hw2 hr' hwc with ⟨h1, -⟩ | ⟨g, hgc, hgw⟩
@@ -305,8 +294,8 @@ theorem oddAt_of_cY2
     have hwr' : ((βr (qS 1 * qS 7)) - 1).rank = 2048 := by rw [qS_one_mul_qS_seven, rank_qS_six]
     have hcw : qS 1 * qS 7 * qS 1 = qS 1 * (qS 1 * qS 7) := by
       rw [mul_assoc, qS_seven_mul_qS_one, qS_one_mul_qS_seven]
-    have hy : qS 1 * (qS 1 * qS 7) = qS 7 := by rw [← mul_assoc, qS_one_mul_self, one_mul]
-    rcases frame_two_B isConj_qS_one_labelS hw2' hwr' hcw with ⟨h1, -⟩ | ⟨g', hgc', hgw'⟩
+    have hy : qS 1 * (qS 1 * qS 7) = qS 7 := by rw [← mul_assoc, CFSG.Monster.B.CTIB.qS_one_mul_self, one_mul]
+    rcases frame_two_B CFSG.Monster.B.CTIB.isConj_qS_one_labelS hw2' hwr' hcw with ⟨h1, -⟩ | ⟨g', hgc', hgw'⟩
     · rw [hy, rank_qS_seven] at h1
       exact absurd h1 (by decide)
     · have ec := conj_comp hgc hgc'
@@ -332,15 +321,15 @@ theorem oddAt_of_Y3
     refine ⟨?_, conj_mem_jClass hg labelS_mem_jClass, ?_, ?_⟩
     · have h := conj_mem_Qs (g := g⁻¹) (Jbar.op.inv_mem hg) labelS_mem
       rwa [inv_inv] at h
-    · rw [← e7, conj_mul_conj', conj_mul_conj', hsc]
-    · rw [← e7, conj_mul_conj', rank_conj_inv, hr']
+    · rw [← e7, conj_mul_conj_inv, conj_mul_conj_inv, hsc]
+    · rw [← e7, conj_mul_conj_inv, rank_conj_inv, hr']
   exact (oddAt_of_mem_aSet hc').of_conj rfl e7
 
 theorem isConj_cV0_mul_lamW0H_of_RB
     {s : Sbp} (hs2 : s * s = 1) (hsc : s * labelS = labelS * s)
     (hr : ((βr s) - 1).rank = 2048) (hr' : ((βr (labelS * s)) - 1).rank = 1860) :
     IsConj (cV0 * lamW0H) ⟨sEquiv s, sEquiv_mem_vStab hsc⟩ := by
-  have hxc : xs * labelS = labelS * xs := xs_comm labelS_mem_Qs
+  have hxc : xs * labelS = labelS * xs := xs_comm CFSG.Monster.B.CTIB.labelS_mem
   rcases frame_two_B (IsConj.refl labelS) hs2 hr hsc with ⟨-, g, hgc, hgw⟩ | ⟨g, hgc, hgw⟩
   · rcases frame_two_B (IsConj.refl labelS) xs_mul_self rank_xs hxc with
       ⟨-, g', hgc', hgw'⟩ | ⟨g', hgc', hgw'⟩
@@ -361,13 +350,13 @@ theorem isConj_cV0_mul_lamW0H_of_RB
     · exfalso
       have e := conj_mul_of hgc' hgw'
       have h1 : ((βr (labelS * xs)) - 1).rank = ((βr (rs 6 * xs)) - 1).rank := by
-        rw [← e, rank_conj']
+        rw [← e, CFSG.Monster.B.GSide.rank_conj_inv]
       rw [rank_labelS_mul_xs, rank_rs6_mul_xs] at h1
       exact absurd h1 (by decide)
   · exfalso
     have e := conj_mul_of hgc hgw
     have h1 : ((βr (labelS * s)) - 1).rank = ((βr (rs 6 * xs)) - 1).rank := by
-      rw [← e, rank_conj']
+      rw [← e, CFSG.Monster.B.GSide.rank_conj_inv]
     rw [hr', rank_rs6_mul_xs] at h1
     exact absurd h1 (by decide)
 
@@ -416,7 +405,7 @@ theorem oddAt_of_mem_centQ
     (hs2 : s * s = 1) (hs1 : s ≠ 1) (hsl : s ≠ labelS)
     (hx : ¬ IsConj (cV0 * lamW0H) ⟨sEquiv s, sEquiv_mem_vStab hsc⟩)
     (hcx : ¬ IsConj lamW0H ⟨sEquiv s, sEquiv_mem_vStab hsc⟩) : OddAt labelS s := by
-  have hr := (native_inner_involution_census labelS_mem_Qs (IsConj.refl labelS)).2.1
+  have hr := (native_inner_involution_census CFSG.Monster.B.CTIB.labelS_mem (IsConj.refl labelS)).2.1
   rcases hr s hsQ hsc hs2 hs1 hsl with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact absurd (isConj_cV0_mul_lamW0H_of_RB hs2 hsc h1 h2) hx
   · exact absurd (isConj_lamW0H_of_RA hs2 hsc h1 h2) hcx

@@ -30,7 +30,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Transitive
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Inputs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneTransvection
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -51,6 +50,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

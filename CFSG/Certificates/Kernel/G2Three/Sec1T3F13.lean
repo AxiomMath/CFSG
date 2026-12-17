@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3LSound
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.Words3
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.Codes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.OddStandard.HigherRank.G2Three.Sec1Proof (sGen sGen_zero sGen_one sGen
   sGen_four sGen_five)
 
 variable {Γ : Type} [Group Γ] {elt : ℕ → Γ} {P C V Q : ℕ}
-
-theorem f13_orderOf_eq_two_iff {x : Γ} : orderOf x = 2 ↔ x ≠ 1 ∧ x * x = 1 := by
-  rw [orderOf_eq_prime_iff, pow_two]
-  exact and_comm
 
 theorem f13_coe_sup {A Y : Subgroup Γ}
     (h : {g | ∃ a ∈ (A : Set Γ), ∃ y ∈ (Y : Set Γ), a * y = g} =
@@ -47,21 +44,7 @@ theorem f13_coe_sup {A Y : Subgroup Γ}
         (fun y hy => ⟨1, A.one_mem, y, hy, one_mul y⟩)
     exact fun x hx => hle hx
   · rintro _ ⟨a, ha, y, hy, rfl⟩
-    exact (A ⊔ Y).mul_mem (mem_sup_left ha) (mem_sup_right hy)
-
-theorem f13_conjClass_eq_of_mem {T : Subgroup Γ} {x y : Γ} (hy : y ∈ conjClass T x) :
-    conjClass T y = conjClass T x := by
-  obtain ⟨t, ht, hty⟩ := hy
-  ext w
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    refine ⟨s * t, T.mul_mem hs ht, ?_⟩
-    rw [hty]
-    group
-  · rintro ⟨s, hs, rfl⟩
-    refine ⟨s * t⁻¹, T.mul_mem hs (T.inv_mem ht), ?_⟩
-    rw [hty]
-    group
+    exact (A ⊔ Y).mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hy)
 
 omit [Group Γ] in
 theorem f13_setOf_eq_map (l : List ℕ) :
@@ -110,7 +93,7 @@ theorem f13_involM {X : ℕ} {T : Subgroup Γ} (hX : mset elt X = (T : Set Γ)) 
     mset elt (involM Q X) = invols T := by
   rw [involM_mset hR X, hX]
   ext x
-  simp only [invols, Set.mem_ofPred_eq, SetLike.mem_coe, f13_orderOf_eq_two_iff]
+  simp only [invols, Set.mem_ofPred_eq, SetLike.mem_coe, burnsideF4ja_orderOf_eq_two_iff]
 
 theorem f13_clsE {X : ℕ} {T : Subgroup Γ} (hX : mset elt X = (T : Set Γ)) {y : ℕ}
     (hy : y < 128) : mset elt (clsE P C V X y) = conjClass T (elt y) := by
@@ -130,7 +113,7 @@ theorem f13_supCK {S Ss : ℕ} {TS TSs : Subgroup Γ} (hS : mset elt S = (TS : S
     (hSs : mset elt Ss = (TSs : Set Γ)) {y : ℕ} (hy : y < 128) {gs : List ℕ}
     (hgs : ∀ g ∈ gs, g < 128) {R : ℕ} (h : supCK P C S Ss y gs R = true) :
     centEl TSs (elt y) = centEl TS (elt y) ⊔ closure {x | ∃ g ∈ gs, elt g = x} := by
-  simp only [supCK, bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [supCK, C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hc, hp, he⟩ := h
   have hp' := permB_spec hR hp
   rw [f13_cenE hR hS hy, closK_closure hR hgs hc] at hp'
@@ -187,7 +170,7 @@ theorem f13_coset (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = sGen f
     {y : Γ | ∃ c ∈ centEl fr.S fr.σ, y = c * fr.σ} = conjClass fr.S fr.σ := by
   obtain ⟨-, -, -, -, -, e6⟩ := f13_gens hg
   obtain ⟨hz, h13, h24, -, -, -, -⟩ := f13_prods hR hg
-  simp only [f13CosetK, bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [f13CosetK, C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hF, h1, h2, h3⟩ := h
   have h6 : (6 : ℕ) < 128 := by norm_num
   have hcs := f13_cenE hR hS h6
@@ -210,7 +193,7 @@ theorem f13_coset (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = sGen f
         {y : Γ | (∃ s ∈ fr.S, y = s * fr.σ) ∧ orderOf y = 2} := by
       rw [hL]
       ext y
-      simp only [Set.mem_ofPred_eq, SetLike.mem_coe, f13_orderOf_eq_two_iff]
+      simp only [Set.mem_ofPred_eq, SetLike.mem_coe, burnsideF4ja_orderOf_eq_two_iff]
     exact hL'.symm.trans ((congrArg (mset elt) h2).trans hcg)
   · have hcl := f13_clsE hR (V := V) hS h6
     rw [e6] at hcl
@@ -262,7 +245,7 @@ theorem f13_classes (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = sGen
       rw [← hI] at hy
       obtain ⟨r, hr, x, hx, hxy⟩ := hcov y hy
       obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hr
-      refine ⟨i, (f13_conjClass_eq_of_mem ?_).symm⟩
+      refine ⟨i, (OddStandard.HigherRank.YamadaG23.conjClass_eq_of_mem ?_).symm⟩
       rw [hSs] at hx
       exact ⟨x, hx, by rw [← hxy, f13_rep_elt hR hg i]⟩
     · rintro ⟨i, rfl⟩
@@ -292,7 +275,7 @@ theorem f13_cent (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = sGen fr
     centEl fr.Sσ fr.σ = centEl fr.S fr.σ ⊔ closure {fr.σ} := by
   obtain ⟨-, -, -, -, e5, e6⟩ := f13_gens hg
   obtain ⟨hz, h13, h24, h14, h123, h56, h26⟩ := f13_prods hR hg
-  simp only [f13CentK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [f13CentK, C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨c1, c2, c3, c4, c5, c6, c7⟩ := h
   have one : ∀ {g : ℕ}, g < 128 → ∀ x ∈ [g], x < 128 := by
     intro g hg x hx
@@ -325,7 +308,7 @@ theorem fact13_of_twin {fr : Frame Γ} {elt : ℕ → Γ} {P C V Q R : ℕ}
     (hg : ∀ s < 6, elt (s + 1) = sGen fr s)
     (h : f13K P C V Q 1 2 3 4 5 6 R = true) : fr.Fact13 := by
   obtain ⟨e1, e2, e3, e4, e5, e6⟩ := f13_gens hg
-  simp only [f13K, bAnd_eq, strictB_eq, Bool.and_eq_true] at h
+  simp only [f13K, C690.gcBA, strictB_eq, Bool.and_eq_true] at h
   obtain ⟨hc5, hc6, hco, hcl, hce⟩ := h
   have hS : mset elt (closK C [1, 2, 3, 4, 5] R) = (fr.S : Set Γ) := by
     rw [closK_closure hR (by decide) hc5, f13_setOf_eq_map]

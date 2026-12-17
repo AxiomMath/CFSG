@@ -55,7 +55,8 @@ theorem patternLemma_std {t : DynkinType} (ht : t.Valid) : PatternLemma (stdCart
     exact patternLemma_C n
   | D n =>
     rw [stdCartan_D_eq, CartanMatrix.D_transpose]
-    exact patternLemma_D (by simpa using ht)
+    exact PatternLemma.of_equiv Fin.revPerm (fun a b => by simp)
+      (patternLemma_D (by simpa using ht))
   | E6 =>
     rw [stdCartan_E6_eq]
     exact patternLemma_E6

@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.TwoThin.Orbit
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -74,8 +75,8 @@ theorem commutator_fixed_sup_le {X Y B : Subgroup G} (hXY : ⁅X, Y⁆ = ⊥)
     exact (mul_inv_eq_iff_eq_mul.mp (hw b hb))
   have hyx : ∀ {x₀ y₀ : G}, x₀ ∈ X → y₀ ∈ Y → y₀ * x₀ = x₀ * y₀ := fun h1 h2 =>
     (hcomm h1 h2).eq.symm
-  refine mul_mem (mem_sup_left (mem_inf.mpr ⟨?_, hcm fun b hb => ?_⟩))
-    (mem_sup_right (mem_inf.mpr ⟨?_, hcm fun b hb => ?_⟩))
+  refine mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨?_, hcm fun b hb => ?_⟩))
+    (Subgroup.mem_sup_right (mem_inf.mpr ⟨?_, hcm fun b hb => ?_⟩))
   · rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hx hx') (inv_mem hx)) (inv_mem hx')
   · exact conj_commutator_eq_of_fixed hXY (hX hb) (hY hb) hx hy hx' hy' (hfix hu2 b hb)
@@ -117,7 +118,7 @@ theorem le_or_le_of_isPComponent_centralizer [Finite G] {X Y E P : Subgroup G}
   have hAn : (A.subgroupOf D).Normal := normal_subgroupOf_of_le_normalizer hnormA
   have hBn : (B.subgroupOf D).Normal := normal_subgroupOf_of_le_normalizer hnormB
   have hsubn : ∀ N : Subgroup ↥D, N.Normal → CFSG.Open.IsSubnormal N ⊤ := fun N hN =>
-    Components.chain_of_mathlib_subnormal
+    Open.IsSubnormal.of_mathlib
       (Subgroup.IsSubnormal.step N ⊤ le_top Subgroup.IsSubnormal.top inferInstance)
   have hle : ∀ N : Subgroup G, P.subgroupOf D ≤ N.subgroupOf D → P ≤ N := fun N h j hj =>
     Subgroup.mem_subgroupOf.1

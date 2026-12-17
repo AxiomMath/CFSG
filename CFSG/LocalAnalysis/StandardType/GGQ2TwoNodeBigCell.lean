@@ -23,6 +23,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoAjSetting
 import CFSG.LocalAnalysis.StandardType.GGQ2MixedCentreRefl
 import CFSG.LocalAnalysis.StandardType.GGQ2P3Hyp
 import CFSG.LocalAnalysis.StandardType.GGQTwoK1OfI1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,19 +32,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem ggQ2tnBig_zpowers_subtype_iff {G : Type} [Group G] {Bs : Subgroup G} {x : G}
-    (hx : x ∈ Bs) (b : ↥Bs) :
-    (b : G) ∈ Subgroup.zpowers x ↔ b ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 private theorem ggQ2tnBig_zpow_mem_span {p : ℕ} [Fact p.Prime] {G : Type} [Group G]
     {Bs : Subgroup G} {x : G} (hx : x ∈ Bs) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -256,7 +244,7 @@ theorem ggQ2_tnBig_core (hK : GGReflClassOmegaLarge) {G : Type} [Group G] [Finit
   have hsA : ∀ i : Fin r, s i ∈ A := fun i =>
     Subgroup.mem_map_of_mem (ggLin (p := 3) M.model) (GGQ2LDatum.simple_mem_top M (e i))
   have hxfix : ∀ i : Fin r, α i M.xV = 0 := fun i => GGQ2LDatum.root_xV M (e i)
-  have hTF : TransvectionFree A := ggQ2P3P_transvectionFree M.model hNT
+  have hTF : TransvectionFree A := ggWAutP_transvectionFree M.model hNT
   have hRx : ¬ ∀ r' ∈ reflGp A, r' M.xV ∈ Submodule.span (ZMod 3) {M.xV} := by
     intro hforall
     obtain ⟨φ, hφA, hφrefl, hφmove⟩ := hmove
@@ -268,7 +256,7 @@ theorem ggQ2_tnBig_core (hK : GGReflClassOmegaLarge) {G : Type} [Group G] [Finit
         Submodule.span (ZMod 3) {M.xV} := hforall _ hφlin
     obtain ⟨b, hbzp, hbmove⟩ := hφmove
     have hbsub : b ∈ Subgroup.zpowers (⟨u, M.hx⟩ : ↥Bs) :=
-      (ggQ2tnBig_zpowers_subtype_iff M.hx b).mp hbzp
+      (gg2ldml_zpowers_subtype_iff M.hx b).mp hbzp
     have hbvec : M.model (Additive.ofMul b) ∈ Submodule.span (ZMod 3) {M.xV} := by
       simpa only [GGQ2LDatum.xV] using ggQ2tnBig_zpow_mem_span M.hx M.model hbsub
     have hφbvec : M.model (Additive.ofMul (φ b)) ∈
@@ -280,7 +268,7 @@ theorem ggQ2_tnBig_core (hK : GGReflClassOmegaLarge) {G : Type} [Group G] [Finit
     have hφbsub : φ b ∈ Subgroup.zpowers (⟨u, M.hx⟩ : ↥Bs) := by
       refine (ggQ2tnBig_model_span_iff M M.hx (φ b)).mp ?_
       simpa only [GGQ2LDatum.xV] using hφbvec
-    exact hbmove ((ggQ2tnBig_zpowers_subtype_iff M.hx (φ b)).mpr hφbsub)
+    exact hbmove ((gg2ldml_zpowers_subtype_iff M.hx (φ b)).mpr hφbsub)
   have hStab : ∀ g ∈ A, g M.xV = M.xV → ∃ w ∈ Subgroup.closure (Set.range s),
       ∃ ε : ZMod 3, ∀ h ∈ Submodule.span (ZMod 3) (Set.range c), g h = ε • w h :=
     ggQ2_heartA_stab M (by omega) e hC hB hnorm
@@ -328,26 +316,6 @@ theorem ggQ2_tnBig_false (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (fun ψ hψA hψx => ggQ2_lineStab_normalizes_L hLB hP hS.1 (ggQ2_ajOfSetting hP h5 hS) M.hx
       hψA hψx)
     ⟨φ, hWG hφW, hφrefl, hφmove⟩
-
-private theorem ggQ2tnBig_nbr_not_mem_zpowers {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hcfg : GGConfig p B Bs x L D J) (hnbr : GGNbr p B x D J y K) : y ∉ Subgroup.zpowers x := by
-  have hp : p.Prime := hcfg.1.2.2.2.2.2.1.1
-  have hxD : x ∈ D := hcfg.2.2.1.2.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hcfg.2.2.1.2.2.1
-  have hDab : IsElemAbelian p D := hcfg.2.2.1.2.1
-  intro hy
-  have hD_le : D ≤ Subgroup.zpowers x := by
-    rw [hnbr.2.1, Subgroup.closure_le]
-    rintro z (rfl | rfl)
-    · exact Subgroup.mem_zpowers _
-    · exact hy
-  have hD_eq : D = Subgroup.zpowers x := le_antisymm hD_le (Subgroup.zpowers_le.mpr hxD)
-  have hdvd : orderOf x ∣ p := orderOf_dvd_of_pow_eq_one (hDab.2 x hxD)
-  have horder : orderOf x = p ^ 2 := by
-    rw [← Nat.card_zpowers, ← hD_eq, hDcard]
-  have hp2le : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos (horder ▸ hdvd)
-  nlinarith [hp.two_le]
 
 theorem ggQ2_tnBigK_false (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h5 : GGQTwoCentralizerInput) (hK : GGReflClassOmegaInput) (hdLab : GGCoxeterLabelInput)

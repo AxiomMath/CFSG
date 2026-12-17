@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148PointProofPGL
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -47,19 +48,6 @@ variable {G : Type} [Group G] [Finite G]
 section Quot
 
 variable {A Y : Subgroup G} [(ker148 A Y).Normal]
-
-omit [Finite G] in
-theorem img148_commutator {X X' : Subgroup G} (hX : X ≤ Y ⊔ A) (hX' : X' ≤ Y ⊔ A) :
-    img148 A Y ⁅X, X'⁆ = ⁅img148 A Y X, img148 A Y X'⁆ := by
-  unfold img148
-  have key : ⁅X, X'⁆.subgroupOf (Y ⊔ A) =
-      ⁅X.subgroupOf (Y ⊔ A), X'.subgroupOf (Y ⊔ A)⁆ := by
-    have h1 : ⁅X, X'⁆ = (⁅X.subgroupOf (Y ⊔ A), X'.subgroupOf (Y ⊔ A)⁆).map (Y ⊔ A).subtype := by
-      rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hX,
-        Subgroup.map_subgroupOf_eq_of_le hX']
-    rw [h1]
-    exact Subgroup.comap_map_eq_self_of_injective (Y ⊔ A).subtype_injective _
-  rw [key, Subgroup.map_commutator]
 
 omit [Finite G] in
 theorem not_three_dvd_card_img148 {X : Subgroup G} (hX : ¬ 3 ∣ Nat.card X) :
@@ -144,7 +132,7 @@ theorem step148PGLSplit_of (hN : Step148PGLNorm) (hK : KF148PGLInnerV) : Step148
     have hJX : img148 A Y J ≤ img148 A Y (deltaZero A (lB A) Y) := by
       have hKY : K ≤ Y := (le_of_mem_thetaComponentsIn hP.2.2.2.2.2.1).trans inf_le_left
       have hKX : K ≤ deltaZero A (lB A) Y :=
-        hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono148 hKY)
+        hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono hKY)
       have hEq : img148 A Y K = img148 A Y J := halt
       rw [← hEq]
       exact img148_mono hKX

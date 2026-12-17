@@ -167,9 +167,6 @@ theorem card_stabFamily (F : List (Finset (Fin 8))) :
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_stabFamily_iff)
 
-theorem card_agl32 : Nat.card AE.agl32 = 1344 :=
-  (card_stabFamily _).trans par_agl.1.1.2
-
 theorem card_parAgl2 : Nat.card parAgl2 = 1344 :=
   (card_stabFamily _).trans par_agl.1.2
 
@@ -312,10 +309,6 @@ theorem exists_plane_perm2 {δ : Finset (Fin 8)} (hδ : δ ∈ planes2) :
     ∃ ρ ∈ parAgl2, d0.map ρ.toEmbedding = δ := by
   obtain ⟨e, -, -, he1, he2⟩ := par_planes.2 δ hδ
   exact ⟨swapsPerm e.2, mem_stabFamily_iff.mpr he1, he2⟩
-
-theorem card_inter_of_symmDiff {α β : Finset (Fin 8)} (hα : α.card = 4) (hβ : β.card = 4)
-    (h : (symmDiff α β).card = 4) : (α ∩ β).card = 2 :=
-  par_sym.2 α (mem_fours hα) β (mem_fours hβ) h
 
 theorem exists_perm_d0_b0 {α β : Finset (Fin 8)} (hα : α.card = 4) (hβ : β.card = 4)
     (hαβ : (α ∩ β).card = 2) :

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.StarBasic
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Z0Inv
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6bMod
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6bPair
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,20 +24,6 @@ variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 theorem z_mem_V (h49 : d.Thm49Statement) (hd : d.Hyp) : d.z ∈ d.s56V :=
   hd.s56_E_le_V h49 hd.s56_z_mem_E
 
-theorem Z_le_V (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) : Zz d z₀ ≤ d.s56V :=
-  sup_le (zpowers_le.2 (z_mem_V h49 hd)) (zpowers_le.2 hz.mem_V)
-
-
-theorem z_sq (hd : d.Hyp) : d.z * d.z = 1 := by
-  have := hd.s56_orderOf_z
-  rw [← pow_two]
-  exact orderOf_dvd_iff_pow_eq_one.1 (by rw [this])
-
-theorem z_ne_one (hd : d.Hyp) : d.z ≠ 1 := by
-  intro h
-  have := hd.s56_orderOf_z
-  rw [h, orderOf_one] at this
-  omega
 
 theorem eps_z (hd : d.Hyp) : d.s56Eps d.z = 1 := by
   have hc : d.z * d.t = d.t * d.z := hd.L_comm_t (d.lift_mem _)
@@ -48,13 +35,13 @@ theorem z0_ne_one (hd : d.Hyp) (hz : d.S56Z0 z₀) : z₀ ≠ 1 := by
   intro h
   have h1 := hz.eps
   rw [h, hd.s56_eps_one] at h1
-  exact z_ne_one hd h1.symm
+  exact Data.Hyp.s56_z_ne_one hd h1.symm
 
 theorem z0_ne_z (hd : d.Hyp) (hz : d.S56Z0 z₀) : z₀ ≠ d.z := by
   intro h
   have h1 := hz.eps
   rw [h, eps_z hd] at h1
-  exact z_ne_one hd h1.symm
+  exact Data.Hyp.s56_z_ne_one hd h1.symm
 
 
 theorem z_comm_z0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) :
@@ -68,18 +55,18 @@ theorem mem_Z_iff (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (hin
   have hc := z_comm_z0 h49 hd hz
   constructor
   · intro hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute (zpowers d.z) (zpowers z₀)
+    obtain ⟨a, ha, b, hb, rfl⟩ := hj_exists_mul_of_mem_sup (zpowers d.z) (zpowers z₀)
       (fun a ha b hb => by
         obtain ⟨m, rfl⟩ := ha
         obtain ⟨n, rfl⟩ := hb
         exact ((Commute.zpow_zpow (show Commute d.z z₀ from hc) m n)).eq) hg
-    rcases (Model.mem_zpowers_of_orderOf_two hz2).1 ha with rfl | rfl <;>
-      rcases (Model.mem_zpowers_of_orderOf_two hz02).1 hb with rfl | rfl <;> simp
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hz2).1 ha with rfl | rfl <;>
+      rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hz02).1 hb with rfl | rfl <;> simp
   · rintro (rfl | rfl | rfl | rfl)
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 
 theorem card_Z (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (hinv : d.S56Z0Inv) :
@@ -88,15 +75,15 @@ theorem card_Z (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (hinv :
     ext g
     simp only [SetLike.mem_coe, Set.mem_insert_iff, Set.mem_singleton_iff]
     exact mem_Z_iff h49 hd hz hinv
-  have h1 : (1 : G) ≠ d.z := (z_ne_one hd).symm
+  have h1 : (1 : G) ≠ d.z := (Data.Hyp.s56_z_ne_one hd).symm
   have h2 : (1 : G) ≠ z₀ := (z0_ne_one hd hz).symm
   have h3 : (1 : G) ≠ d.z * z₀ := fun h => z0_ne_z hd hz (by
     have h' : z₀ = d.z⁻¹ := eq_inv_of_mul_eq_one_right h.symm
-    exact h'.trans (inv_eq_of_mul_eq_one_right (z_sq hd)))
+    exact h'.trans (inv_eq_of_mul_eq_one_right (Data.Hyp.s56_z_sq hd)))
   have h4 : d.z ≠ z₀ := (z0_ne_z hd hz).symm
   have h5 : d.z ≠ d.z * z₀ := fun h => z0_ne_one hd hz (mul_left_cancel (a := d.z) (by
     rw [mul_one]; exact h.symm))
-  have h6 : z₀ ≠ d.z * z₀ := fun h => z_ne_one hd (mul_right_cancel (b := z₀) (by
+  have h6 : z₀ ≠ d.z * z₀ := fun h => Data.Hyp.s56_z_ne_one hd (mul_right_cancel (b := z₀) (by
     rw [one_mul]; exact h.symm))
   have h0 : Nat.card (Zz d z₀) = (Zz d z₀ : Set G).ncard := Nat.card_coe_set_eq (Zz d z₀ : Set G)
   rw [h0, hset]
@@ -140,7 +127,7 @@ theorem inv_subgroups_Z (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀
           _ = d.z * (d.z * z₀) := by
             rw [htz, show d.t * d.z * d.t⁻¹ = d.z by rw [t_comm_z hd]; group]
           _ = z₀ := by
-            rw [← mul_assoc, z_sq hd, one_mul]
+            rw [← mul_assoc, Data.Hyp.s56_z_sq hd, one_mul]
       rcases hbig with h | h
       · exact ⟨h, htz ▸ hUH _ (t_mem_H h49 hd) _ h⟩
       · exact ⟨htzz ▸ hUH _ (t_mem_H h49 hd) _ h, h⟩
@@ -164,7 +151,7 @@ theorem inv_subgroups_Z (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀
       exact le_antisymm hsub (zpowers_le.2 hzU)
     · left
       refine le_antisymm (fun u hu => ?_) bot_le
-      rcases (Model.mem_zpowers_of_orderOf_two hz2).1 (hsub hu) with rfl | rfl
+      rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hz2).1 (hsub hu) with rfl | rfl
       · exact one_mem _
       · exact absurd hu hzU
 

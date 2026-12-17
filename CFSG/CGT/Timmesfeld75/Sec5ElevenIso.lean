@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec5Nine
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,23 +48,6 @@ theorem isoHBar_mk [(T.subgroupOf (hSub T L₁)).Normal]
     (hL₁ : L₁ ≤ Subgroup.normalizer (T : Set G)) (h : ↥(hSub T L₁)) :
     isoHBar hL₁ (QuotientGroup.mk h) = hToHBar hL₁ h := rfl
 
-theorem map_center_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have ha' := Subgroup.mem_center_iff.1 ha
-    refine Subgroup.mem_center_iff.2 fun g => ?_
-    obtain ⟨g', rfl⟩ := e.surjective g
-    show e g' * e a = e a * e g'
-    rw [← map_mul, ← map_mul, ha' g']
-  · intro hb
-    have hb' := Subgroup.mem_center_iff.1 hb
-    refine ⟨e.symm b, Subgroup.mem_center_iff.2 fun g => ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hb' (e g)
-
 theorem naturalSL_of (hL₁ : L₁ ≤ Subgroup.normalizer (T : Set G))
     (hTc : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) {n m : ℕ}
     (e : ↥(hBar T L₁) ≃* SL(n, GaloisField 2 m))
@@ -89,7 +73,7 @@ theorem isHatA_of (hL₁ : L₁ ≤ Subgroup.normalizer (T : Set G)) {k : ℕ}
   have := normal_subgroupOf_hSub hL₁
   set ι := isoHBar hL₁ with hι
   have hmap : (Subgroup.center (↥(hSub T L₁) ⧸ T.subgroupOf (hSub T L₁))).map ι.toMonoidHom =
-      Subgroup.center ↥(hBar T L₁) := map_center_mulEquiv ι
+      Subgroup.center ↥(hBar T L₁) := center_map_mulEquiv ι
   refine ⟨?_, Subgroup.center _, le_rfl, ?_, inferInstance, ?_⟩
   · apply Subgroup.map_injective (f := ι.toMonoidHom) ι.injective
     rw [show commutator (↥(hSub T L₁) ⧸ T.subgroupOf (hSub T L₁)) =

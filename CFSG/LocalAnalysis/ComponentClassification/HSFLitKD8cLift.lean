@@ -15,10 +15,6 @@ open KD7 KD8ab Sec8
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
 
-theorem MC_hom_ext {Y : Type*} [Group Y] {f g : MC →* Y} (h : ∀ x ∈ MC.gens, f x = g x)
-    (x : MC) : f x = g x := by
-  rw [MC.nf_spec x, map_nfProd, map_nfProd, List.map_congr_left h]
-
 namespace Conf
 
 variable (K : Conf S T₁)

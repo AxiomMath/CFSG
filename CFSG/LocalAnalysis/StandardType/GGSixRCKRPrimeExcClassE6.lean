@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeExcEigenTw
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeExcE6Shape
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeExcRelOneAt
 public import CFSG.RankThree.PartOne.KE.CTLang
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -42,7 +45,7 @@ theorem rckExc_even_of_cast_eq_one_three {f : ℕ} (h : ((2 ^ f : ℕ) : ZMod 3)
   rcases Nat.even_or_odd f with he | ho
   · exact he
   · exfalso
-    have h3 := rckExc_three_dvd_two_pow_succ_of_odd ho
+    have h3 := three_dvd_two_pow_add_one ho
     have h1 : ((2 ^ f + 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h3
     rw [Nat.cast_succ, h] at h1
     exact absurd h1 (by decide)
@@ -50,20 +53,13 @@ theorem rckExc_even_of_cast_eq_one_three {f : ℕ} (h : ((2 ^ f : ℕ) : ZMod 3)
 theorem rckExc_odd_of_cast_eq_neg_one_three {f : ℕ} (h : ((2 ^ f : ℕ) : ZMod 3) = -1) : Odd f := by
   rcases Nat.even_or_odd f with he | ho
   · exfalso
-    have h3 := rckExc_three_dvd_two_pow_pred_of_even he
+    have h3 := three_dvd_two_pow_sub_one_of_even he
     have h1 : ((2 ^ f : ℕ) : ZMod 3) = 1 := by
       have := (Nat.modEq_iff_dvd' Nat.one_le_two_pow).2 h3
       simpa using ((ZMod.natCast_eq_natCast_iff _ _ _).2 this).symm
     rw [h1] at h
     exact absurd h (by decide)
   · exact ho
-
-theorem rckExc_five_le_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 5 ≤ p := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    exact absurd hp (by norm_num)
-  omega
 
 theorem rckExc_E6_floor_of_cast_one
     {X : Type} [Group X] [Finite X] {n f : ℕ} {ψ : (ggU .E6 n f).K →* X} {p : ℕ}
@@ -77,7 +73,7 @@ theorem rckExc_E6_floor_of_cast_one
   by_cases hp3 : p = 3
   · subst hp3
     exact rckExc_E6_floor h rfl (rckExc_even_of_cast_eq_one_three hc)
-  · exact rckExc_E6_floor_pf h (rckExc_five_le_of_ne hpp.1 hpp.2 hp3)
+  · exact rckExc_E6_floor_pf h (Nat.Prime.five_le_of_ne_two_of_ne_three hpp.1 hpp.2 hp3)
       (rckExc_dvd_pred_of_cast_eq_one hc)
 
 theorem rckExc_twE6_three_floor_of_toral
@@ -98,7 +94,7 @@ theorem rckExc_twE6_three_floor_of_toral
   have hlt5 : ¬ 3 ^ 5 ≤ Nat.card A' := by
     rw [hfr.2.2.2.2.1]
     exact hlt
-  have h3 : 3 ∣ 2 ^ f + 1 := rckExc_three_dvd_two_pow_succ_of_odd hodd
+  have h3 : 3 ∣ 2 ^ f + 1 := three_dvd_two_pow_add_one hodd
   by_cases h9 : 9 ∣ 2 ^ f + 1
   · exact hlt5 (h9f rfl h9)
   by_cases hR : A' ≤ ⁅ggFixGp .twistedE6 f, ggFixGp .twistedE6 f⁆
@@ -123,7 +119,7 @@ theorem rckExc_twE6_floor_of_cast_neg_one
   by_cases hp3 : p = 3
   · subst hp3
     exact rckExc_twE6_three_floor_of_toral hFl h (rckExc_odd_of_cast_eq_neg_one_three hc) hfr hT
-  · exact rckExc_twE6_floor_pf h (rckExc_five_le_of_ne hpp.1 hpp.2 hp3)
+  · exact rckExc_twE6_floor_pf h (Nat.Prime.five_le_of_ne_two_of_ne_three hpp.1 hpp.2 hp3)
       (rckExc_dvd_succ_of_cast_eq_neg_one hc)
 
 theorem rckExc_E6_rho_sq

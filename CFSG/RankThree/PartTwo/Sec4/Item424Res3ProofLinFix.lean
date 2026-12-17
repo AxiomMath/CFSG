@@ -74,23 +74,6 @@ theorem mem_center_of_slMap_mem_center (σ : F ≃+* F)
 
 end Fixed
 
-theorem center_sl_three_eq_bot {K : Type} [Field K] (hK : Nat.card K % 3 = 2) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    simp at hr
-  have h1 := KFacts.units_eq_one_of_pow_three_eq_one (K := K) hK (c := Units.mk0 r hr0)
-    (Units.ext (by simpa using hr))
-  have hr1 : r = 1 := by simpa using congrArg Units.val h1
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hrA, hr1]
-  simp
-
 theorem exists_two_pow_of_hasType424_of_hom {F₀ : Type} [Field F₀] [Finite F₀] {n : ℕ}
     (hn : 3 ≤ n) {Γ : Type} [Group Γ] [Finite Γ]
     (ρ : Matrix.SpecialLinearGroup (Fin n) F₀ →* Γ)

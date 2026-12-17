@@ -38,7 +38,7 @@ private theorem l10lF1_parabolic_shape
     (hcard : C.card = r) (hn : kacCount Tag.F4 kacF4.θ C = n) :
     compRank (parabolicRoots Tag.F4 J) = r ∧ (parabolicRoots Tag.F4 J).ncard = n := by
   have hroots : kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 J :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 hnone hCJ
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 hnone hCJ
   constructor
   · rw [← hroots, compRank_rootsOf kacF4 facts_F4 ⟨none, hnone⟩, hcard]
   · rw [← hroots, ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩, hn]
@@ -51,8 +51,8 @@ theorem ggLieF4Plane_shape_six
     GGLieF4PlaneShape (componentRoots (jointChar a₁ a₂) i) ∨
       (compRank (componentRoots (jointChar a₁ a₂) i) = 3 ∧
         (componentRoots (jointChar a₁ a₂) i).ncard = 18) := by
-  have ha : ∀ j, a₁ j ^ 3 = 1 := pow_eq_one_of_rootDiagUnit_pow (a := a₁) h.pow₁
-  have hd : ∀ j, a₂ j ^ 3 = 1 := pow_eq_one_of_rootDiagUnit_pow (a := a₂) h.pow₂
+  have ha : ∀ j, a₁ j ^ 3 = 1 := LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) h.pow₁
+  have hd : ∀ j, a₂ j ^ 3 = 1 := LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) h.pow₂
   have hne : rootDiagUnit Tag.F4 a₁ ≠ 1 ∨ rootDiagUnit Tag.F4 a₂ ≠ 1 := by
     by_contra hc
     have hb₁ : rootDiagUnit Tag.F4 a₁ = 1 := by

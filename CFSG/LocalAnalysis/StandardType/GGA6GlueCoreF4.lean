@@ -8,20 +8,12 @@ public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3DictPhi
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 
 import CFSG.LocalAnalysis.StandardType.GGA6GlueTransport
 
@@ -88,12 +80,12 @@ theorem a6core_toral_F4
           Set (ModGL (langTag .F4) GGL)) := by
     rw [Subgroup.map_inf (⁅ggFixGp .F4 f, ggFixGp .F4 f⁆)
       (Subgroup.centralizer (A : Set (ModGL (langTag .F4) GGL))) c (MulAut.conj g⁻¹).injective]
-    rw [hΓmap, a6glue_map_centralizer (MulAut.conj g⁻¹) A, hmap]
+    rw [hΓmap, map_centralizer_mulAut (MulAut.conj g⁻¹) A, hmap]
   have hK' : IsComponentOf (K.map c)
       (D.Γ ⊓ Subgroup.centralizer
         (Subgroup.closure {rootDiagUnit (langTag .F4) a₁, rootDiagUnit (langTag .F4) a₂} :
           Set (ModGL (langTag .F4) GGL))) := by
-    have h := a6glue_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hK
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hK
     rwa [hXmap] at h
   obtain ⟨S, hSD, _hSρ⟩ := exists_langSetup_of_datum D ρ hρ hfinD hf hDq
   have hT_fam : ∀ u : Fin 2, rootDiagUnit (langTag .F4)
@@ -105,8 +97,8 @@ theorem a6core_toral_F4
   have hap_fam : ∀ u j, ((![a₁, a₂] : Fin 2 → Fin (langTag .F4).rank → GGLˣ) u) j ^ p = 1 := by
     intro u
     fin_cases u
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₁) (by simpa using hp1)
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₂) (by simpa using hp2T)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) (by simpa using hp1)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) (by simpa using hp2T)
   have hrange : Set.range (fun u : Fin 2 => rootDiagUnit (langTag .F4)
       ((![a₁, a₂] : Fin 2 → Fin (langTag .F4).rank → GGLˣ) u)) =
       ({rootDiagUnit (langTag .F4) a₁, rootDiagUnit (langTag .F4) a₂} :
@@ -147,7 +139,7 @@ theorem a6core_toral_F4
               (![a₁, a₂] : Fin 2 → Fin (langTag .F4).rank → GGLˣ)) i)) := by
         rw [show S.D.q = 2 ^ f by rw [hSD, hDq], pow_mul]
       rw [← hQ]
-      exact a6glue_ggCompFieldAt_congr hfd
+      exact NTPlane.rcf_ggCompFieldAt_congr hfd
         (Subgroup.equivMapOfInjective K c (MulAut.conj g⁻¹).injective).symm
     · right
       refine ⟨?_, hs1, ?_, ?_⟩

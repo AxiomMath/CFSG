@@ -5,7 +5,6 @@ public import Certificates.Kernel.Sporadic.Fi22.X2069P
 public import Certificates.Kernel.Sporadic.Fi22.X2069T
 public import Certificates.Kernel.Sporadic.Fi22.X2069S
 public import CFSG.Certificates.Kernel.Spor.SiftEq
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Misc.PairCountSound
 public import CFSG.Certificates.Kernel.Spor.CBfsKSound
 public import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
@@ -70,9 +69,6 @@ theorem t8 : allN 9 (fun k => siftT (c (inv (EX 0)) (c (EX 1) (c (EX (Nat.add 2 
 theorem d9 : allN 10 (fun k => allN 256 (fun i => bAnd(Nat.blt (pg 9 (mask 9) (R256 k) i) 256,
     Nat.beq (pg 12 (mask 12) DP (pg 9 (mask 9) (R256 k) i))
       (pg 12 (mask 12) (EX (Nat.add 11 k)) (pg 12 (mask 12) DP i))))) = true := by quickRfl
-theorem dLt : allN 256 (fun i => Nat.blt (pg 12 (mask 12) DP i) 3510) = true := by quickRfl
-theorem dDist : allN 256 (fun i => allN i (fun j =>
-    Bool.not (Nat.beq (pg 12 (mask 12) DP j) (pg 12 (mask 12) DP i)))) = true := by quickRfl
 
 theorem hi_of {G : Nat} (h : cn G = true) : Nat.shiftRight G (3510 * 12) = 0 := by
   have h' : bAnd(Nat.beq (Nat.shiftRight G (3510 * 12)) (nat_lit 0),
@@ -113,7 +109,7 @@ theorem posArr_get {i : Nat} (hi : i < 256) : fi22ExtPosArr[fi22ExtDArr[i]!]! = 
     exact Nat.blt_eq ▸ allN_spec dLt i hi
   have hd : ∀ i < 256, ∀ j < i, fi22ExtDArr[j]! ≠ fi22ExtDArr[i]! := fun i hi j hj e => by
     rw [dArr_get hi, dArr_get (by omega)] at e
-    have h := allN_spec (allN_spec dDist i hi) j hj
+    have h := allN_spec (allN_spec Fi22E2067.dInj i hi) j hj
     rw [e, Nat.beq_refl] at h
     exact absurd h (by decide)
   have heq : fi22ExtPosArr = (List.range' 0 256).foldl (fun p i => p.set! fi22ExtDArr[i]! i)
@@ -190,7 +186,7 @@ theorem facts : fi22InP (fi22ExtArr 0) = true ∧ fi22InP (fi22ExtArr 1) = false
     have hD : fi22ExtDArr[i]! < 3510 := by
       rw [dArr_get hi]
       exact Nat.blt_eq ▸ allN_spec dLt i hi
-    rw [ext256_eq (by omega), unpack_get hi, dArr_get hx, ext_eq (by omega), unpack_get hD,
+    rw [ext256_eq (by omega), SporSch.unpack_getT hi, dArr_get hx, ext_eq (by omega), SporSch.unpack_getT hD,
       dArr_get hi]
     exact ⟨hx, Nat.eq_of_beq_eq_true h2⟩
   · have hw : fi22WordsArr 10 18 fi22ExtSmallDerivations =
@@ -203,3 +199,13 @@ theorem facts : fi22InP (fi22ExtArr 0) = true ∧ fi22InP (fi22ExtArr 1) = false
 end CertificateChecks.KernelSpor.Fi22X
 
 end
+
+namespace CertificateChecks.KernelSpor.Fi22F1M
+open CFSG.KC.Enum
+open CertificateChecks.KernelSpor
+open CertificateChecks.KernelSpor.Fi22X
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSpor.Fi22E16.e16cnI : cn (pidn 3510 12) = true := by quickRfl
+
+end CertificateChecks.KernelSpor.Fi22F1M

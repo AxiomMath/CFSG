@@ -63,7 +63,7 @@ private lemma B_le_normalizer_K [Finite Ω] {p : ℕ} {N D K : Subgroup Ω} {x :
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   have hcommD : ∀ d ∈ D, b * d * b⁻¹ = d := by
     intro d hd
-    rw [isElemAbelian_commute hcfg.elem hb (hcfg.std.1 hd), mul_assoc, mul_inv_cancel, mul_one]
+    rw [RankThreeUC.S15.tiPair_comm hcfg.elem hb (hcfg.std.1 hd), mul_assoc, mul_inv_cancel, mul_one]
   have hSmap : S.map (MulAut.conj b).toMonoidHom = S := by
     have : S.Normal := hcfg.normal
     exact Subgroup.mem_normalizer_iff_map_conj_eq.1
@@ -398,7 +398,7 @@ private lemma mem_B_of_pElement_commutes [Finite Ω] {p : ℕ} {N D K : Subgroup
   have hkelem : (k : Ω) ∈ (B ⊔ Subgroup.zpowers (k : Ω) : Subgroup Ω) :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers (k : Ω))
   have hBelem : IsElemAbelian p (B ⊔ Subgroup.zpowers (k : Ω)) := by
-    refine IsElemAbelian.sup_of_commute hcfg.elem (isElemAbelian_zpowers hkp) ?_
+    refine IsElemAbelian.sup_of_commute hcfg.elem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hkp) ?_
     intro a ha z hz
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact (show Commute a (k : Ω) from hcommB a ha).zpow_right n
@@ -408,7 +408,7 @@ private lemma mem_B_of_pElement_commutes [Finite Ω] {p : ℕ} {N D K : Subgroup
     apply hTne
     rw [hT]
     simp
-  have hKle : K ≤ closureIn K N := le_closureIn_self K N
+  have hKle : K ≤ closureIn K N := T173S.le_closureIn_self K N
   have hEnorm : B ⊔ Subgroup.zpowers (k : Ω) ≤ Subgroup.normalizer (T : Set Ω) := by
     refine sup_le ((le_sup_right : B ≤ closureIn K N ⊔ B).trans hTnorm) ?_
     refine Subgroup.zpowers_le.2 ?_
@@ -550,7 +550,7 @@ theorem S172DModel.exists_twoGroup_le_of_two_dvd_card_piImg [Finite Ω] {p : ℕ
   refine ⟨Subgroup.zpowers u, Subgroup.zpowers_le.2 (K.pow_mem hsK m), ?_, ?_⟩
   · intro hbot
     exact hu1 (by simpa [hbot] using Subgroup.mem_zpowers u)
-  · exact (isElemAbelian_zpowers huΩ).isPGroup
+  · exact (Quasithin.isElemAbelian_zpowers_of_pow_eq_one huΩ).isPGroup
 
 
 end CFSG.LocalAnalysis.GLTheoremA.T173O

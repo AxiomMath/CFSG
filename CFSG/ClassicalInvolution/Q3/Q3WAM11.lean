@@ -38,7 +38,7 @@ section Kinds
 
 theorem compData_m11_ne_sl23 : CompData.m11 ≠ CompData.sl23 := by
   intro hA
-  have h1 : Nat.card CompData.m11.G = 7920 := card_m11_kernel
+  have h1 : Nat.card CompData.m11.G = 7920 := CFSG.Sporadic.Mathieu.card_M11
   have h2 : Nat.card CompData.sl23.G = 24 := natCard_sl2Three
   rw [hA] at h1
   omega
@@ -95,7 +95,7 @@ theorem false_of_m11_two_a1_3 [IsSimpleGroup G]
   obtain ⟨hex, hP1⟩ := h.setup
   obtain ⟨ι, hι, D, hcard, i₁, hk, hrest⟩ := hshape
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, isSubnormal_le h.cls.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, Open.IsSubnormal.le h.cls.subnormal⟩
   have := Fintype.ofFinite ι
   have hc3 : 2 < Fintype.card ι := by
     rw [← Nat.card_eq_fintype_card, hcard]

@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.CentralQuotient
 import CFSG.GH74.Generic.GKFCover
 import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,60 +20,6 @@ open CFSG.GH74.GLS.IVK (fixedField fixedField_card_pow mem_fixedField_iff)
 section Helpers
 
 variable {n : ℕ} {k : Type} [Field k]
-
-open Matrix in
-private theorem injective_map_subtype (k₀ : Subfield k) :
-    Function.Injective (SpecialLinearGroup.map k₀.subtype :
-      SpecialLinearGroup (Fin n) k₀ →* SpecialLinearGroup (Fin n) k) := by
-  intro g g' hgg'
-  refine Subtype.ext (Matrix.ext fun a b => Subtype.val_injective ?_)
-  have h1 := congrArg (fun x : SpecialLinearGroup (Fin n) k =>
-    (x : Matrix (Fin n) (Fin n) k) a b) hgg'
-  simpa [SpecialLinearGroup.map_apply_coe] using h1
-
-open Matrix in
-private theorem fixSubgroup_slFieldAut_eq_range {k₀ : Subfield k} {σ : k ≃+* k}
-    (hk : ∀ x, x ∈ k₀ ↔ σ x = x) :
-    fixSubgroup (CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut
-        (Fin n) k σ) =
-      (SpecialLinearGroup.map k₀.subtype :
-        SpecialLinearGroup (Fin n) k₀ →* SpecialLinearGroup (Fin n) k).range := by
-  ext g
-  rw [mem_fixSubgroup]
-  constructor
-  · intro hg
-    have hent : ∀ a b, σ ((g : Matrix (Fin n) (Fin n) k) a b) =
-        (g : Matrix (Fin n) (Fin n) k) a b := fun a b =>
-      congrArg (fun x : SpecialLinearGroup (Fin n) k => (x : Matrix (Fin n) (Fin n) k) a b) hg
-    let g₀ : Matrix (Fin n) (Fin n) k₀ := Matrix.of fun a b => ⟨_, (hk _).2 (hent a b)⟩
-    have hg₀ : g₀.map k₀.subtype = g := Matrix.ext fun _ _ => rfl
-    have hdet : g₀.det = 1 := Subtype.val_injective (by
-      change k₀.subtype g₀.det = k₀.subtype 1
-      rw [RingHom.map_det, map_one]
-      change (g₀.map k₀.subtype).det = 1
-      rw [hg₀]
-      exact g.2)
-    exact ⟨⟨g₀, hdet⟩, Subtype.ext hg₀⟩
-  · rintro ⟨g₀, rfl⟩
-    refine Subtype.ext (Matrix.ext fun a b => ?_)
-    exact (hk _).1 ((g₀ : Matrix (Fin n) (Fin n) k₀) a b).2
-
-private theorem exists_surjective_ker_le_center_map_proj {G : Type*} [Group G]
-    {S : Subgroup (Matrix.SpecialLinearGroup (Fin n) k)} (e : G ≃* S) :
-    ∃ f : G →* ↥(S.map (LinearFlag.proj n k)), Function.Surjective f ∧
-      f.ker ≤ Subgroup.center G := by
-  refine ⟨((LinearFlag.proj n k).subgroupMap S).comp e.toMonoidHom,
-    (MonoidHom.subgroupMap_surjective _ S).comp e.surjective, fun g hg => ?_⟩
-  have h1 : LinearFlag.proj n k (e g : Matrix.SpecialLinearGroup (Fin n) k) = 1 :=
-    congrArg Subtype.val hg
-  have h2 : (e g : Matrix.SpecialLinearGroup (Fin n) k) ∈
-      Subgroup.center (Matrix.SpecialLinearGroup (Fin n) k) :=
-    LinearFlag.scalars_le_center n k (LinearFlag.proj_eq_one_iff.1 h1)
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact Subtype.ext (Subgroup.mem_center_iff.1 h2 (e y))
 
 end Helpers
 
@@ -97,9 +44,9 @@ theorem linearFieldAut_components {n : ℕ} (hn : 2 ≤ n) {k : Type} [Field k] 
         Function.Surjective f ∧ f.ker ≤ Subgroup.center _ := by
   have hk : ∀ x, x ∈ fixedField σ ↔ σ x = x := mem_fixedField_iff σ
   set α := CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin n) k σ
-  have hC := fixSubgroup_slFieldAut_eq_range (n := n) hk
+  have hC := LocalAnalysis.GLTheoremB.MovingAround.Inputs141c.fixSubgroup_slFieldAut_eq_range' (n := n) hk
   let e : Matrix.SpecialLinearGroup (Fin n) (fixedField σ) ≃* ↥(fixSubgroup α) :=
-    (MonoidHom.ofInjective (injective_map_subtype (fixedField σ))).trans
+    (MonoidHom.ofInjective (injective_map_subtype' (fixedField σ))).trans
       (MulEquiv.subgroupCongr hC.symm)
   have hαβ : ∀ x, LinearFlag.proj n k (α x) =
       LinearFlag.fieldAut n k σ (LinearFlag.proj n k x) :=
@@ -120,7 +67,7 @@ theorem linearFieldAut_components {n : ℕ} (hn : 2 ≤ n) {k : Type} [Field k] 
         ((fixSubgroup α).inv_mem hc))
       (fun _ => hq) (1 : ↥(fixSubgroup α) →* Unit)
       (fun x _ => Subgroup.mem_iSup_of_mem (ι := Unit) () x.2) K hK
-    obtain ⟨f, hf, hfk⟩ := exists_surjective_ker_le_center_map_proj (n := n) (k := k) e
+    obtain ⟨f, hf, hfk⟩ := LocalAnalysis.GLTheoremB.MovingAround.Inputs256d.exists_surjective_map_proj (n := n) (k := k) e
     rw [hKi]
     exact ⟨f, hf, hfk⟩
   · exfalso

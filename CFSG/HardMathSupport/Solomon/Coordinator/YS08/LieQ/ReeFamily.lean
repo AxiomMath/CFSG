@@ -44,7 +44,7 @@ theorem radRigid_tits_of_LI {S : Type} [Group S] (h : ReeTitsModel S .Tits 2 1)
       ((reeFixed ReeTag.F4 K 0).equivMapOfInjective _ Subtype.val_injective).symm))
   let e1 : S ≃* ↥(commutator ↥(reeFixed ReeTag.F4 K 0)) :=
     e'.trans ((QuotientGroup.quotientMulEquivOfEq
-      (CFSG.Sporadic.Schreier.Tits.center_commutator_reeFixed hK2)).trans
+      (LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK2)).trans
       QuotientGroup.quotientBot)
   have hΓ : RadRigidInner 2 ↥(reeFixed ReeTag.F4 K 0) :=
     RadRigidInner.of_mulEquiv (reeFixedEquivReeGamma K 0).symm
@@ -67,7 +67,7 @@ theorem radRigid_tits_of_LI {S : Type} [Group S] (h : ReeTitsModel S .Tits 2 1)
     ext x
     simp [MulAut.congr_apply]
   exact RadRigid.of_mulEquiv e1.symm
-    (radRigid_two_of_inner (CFSG.Sporadic.Schreier.Tits.center_commutator_reeFixed hK2) hinner hT)
+    (radRigid_two_of_inner (LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK2) hinner hT)
 
 end Fam
 

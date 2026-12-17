@@ -33,12 +33,12 @@ private theorem neg_eq_self_E (v : M₀.E) : -v = v := by
 omit [Finite G] [CharP K 2] in
 theorem mem_Cs {Tx : XAct M₀ x} {e : M₀.E} : e ∈ Cs Tx ↔ Tx.T e = e := by
   simp only [Cs, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
-    LinearEquiv.coe_coe, sub_eq_zero]
+    LinearEquiv.coe_toLinearMap, sub_eq_zero]
 
 omit [Finite G] [CharP K 2] in
 theorem mem_Rs {Tx : XAct M₀ x} {r : M₀.E} : r ∈ Rs Tx ↔ ∃ e, Tx.T e - e = r := by
   simp only [Rs, LinearMap.mem_range, LinearMap.sub_apply, one_apply_eq_self,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
 
 omit [CharP K 2] in
 theorem T_T (hs : Sit M Q Z X x) (Tx : XAct M₀ x) (e : M₀.E) : Tx.T (Tx.T e) = e :=

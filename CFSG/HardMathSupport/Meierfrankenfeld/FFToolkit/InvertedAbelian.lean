@@ -30,16 +30,12 @@ theorem coe_resC_pow (a : MulAut W) (ha : ∀ c ∈ C, a c ∈ C) (n : ℕ) (c :
   | succ n ih =>
     rw [pow_succ', pow_succ' a, MulAut.mul_apply, MulAut.mul_apply, coe_resC, ih]
 
-theorem mem_fixV_zpowers_iff {V : Type} [CommGroup V] {g : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem index_fixV_resC (a : MulAut W) (ha : ∀ c ∈ C, a c ∈ C) :
     (fixV (Subgroup.zpowers (resC C a ha))).index =
       (fixV (Subgroup.zpowers a) ⊓ C).relIndex C := by
   have : fixV (Subgroup.zpowers (resC C a ha)) = (fixV (Subgroup.zpowers a) ⊓ C).subgroupOf C := by
     ext c
-    rw [mem_fixV_zpowers_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_fixV_zpowers_iff]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, Subgroup.mem_subgroupOf, Subgroup.mem_inf, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     constructor
     · intro h
       exact ⟨congrArg Subtype.val h, c.2⟩
@@ -102,9 +98,9 @@ theorem card_fixV_inf_eq_prod (e : (∀ i, ↥(C i)) ≃* ↥K)
     intro i
     refine Nat.card_congr
       { toFun := fun c => ⟨⟨c.1, (Subgroup.mem_inf.1 c.2).2⟩,
-          mem_fixV_zpowers_iff.1 (Subgroup.mem_inf.1 c.2).1⟩
+          Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 (Subgroup.mem_inf.1 c.2).1⟩
         invFun := fun c => ⟨c.1.1, Subgroup.mem_inf.2
-          ⟨mem_fixV_zpowers_iff.2 c.2, c.1.2⟩⟩
+          ⟨Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 c.2, c.1.2⟩⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
   simp_rw [h1]
@@ -116,7 +112,7 @@ theorem card_fixV_inf_eq_prod (e : (∀ i, ↥(C i)) ≃* ↥K)
     map_prod t _ _
   refine Nat.card_congr (Equiv.ofBijective
     (fun f : {f : (∀ i, ↥(C i)) // ∀ i, t (f i : W) = f i} =>
-      (⟨(e f.1 : W), Subgroup.mem_inf.2 ⟨mem_fixV_zpowers_iff.2 ?_, (e f.1).2⟩⟩ :
+      (⟨(e f.1 : W), Subgroup.mem_inf.2 ⟨Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_, (e f.1).2⟩⟩ :
         ↥(fixV (Subgroup.zpowers t) ⊓ K))) ⟨?_, ?_⟩).symm
   · rw [he, htprod]
     exact Finset.prod_congr rfl fun i _ => f.2 i
@@ -126,7 +122,7 @@ theorem card_fixV_inf_eq_prod (e : (∀ i, ↥(C i)) ≃* ↥K)
     exact Subtype.ext (congrArg (fun z : ↥(fixV (Subgroup.zpowers t) ⊓ K) => (z : W)) h)
   · rintro ⟨w, hw⟩
     obtain ⟨hwt, hwK⟩ := Subgroup.mem_inf.1 hw
-    have hwt' := mem_fixV_zpowers_iff.1 hwt
+    have hwt' := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hwt
     set f := e.symm ⟨w, hwK⟩ with hf
     have hef : ((e f : ↥K) : W) = w := by rw [hf, MulEquiv.apply_symm_apply]
     have hprod : ∏ i, (f i : W) = w := by rw [← he, hef]
@@ -210,16 +206,6 @@ section HyperplaneFactor
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem mem_fixV_sup_zpowers {D : Subgroup (MulAut W)} {x : MulAut W} {v : W} (hD : v ∈ fixV D)
-    (hx : x v = v) : v ∈ fixV (D ⊔ Subgroup.zpowers x) := by
-  have : D ⊔ Subgroup.zpowers x ≤ MulAction.stabilizer (MulAut W) v :=
-    sup_le (fun d hd => by rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]; exact hD d hd)
-      (Subgroup.zpowers_le.2 (by rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]; exact hx))
-  intro g hg
-  have := this hg
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
-omit [Finite W] in
 theorem map_mem_fixV_inf_of_inverts {X D : Subgroup (MulAut W)} {K : Subgroup W} {t : MulAut W}
     (ht : t * t = 1) (htK : ∀ k ∈ K, t k ∈ K) (htX : ∀ x ∈ X, t * x * t⁻¹ = x⁻¹)
     (hDX : D ≤ X) {c : W} (hc : c ∈ fixV D ⊓ K) : t c ∈ fixV D ⊓ K := by
@@ -265,8 +251,8 @@ theorem card_le_relIndex_sq_of_hyperplane (hW : ∀ w : W, w * w = 1) {p : ℕ} 
     intro v hv
     obtain ⟨hv1, hv2⟩ := Subgroup.mem_inf.1 hv
     obtain ⟨hv2D, hv2K⟩ := Subgroup.mem_inf.1 hv2
-    have hvx := mem_fixV_zpowers_iff.1 hv1
-    have hvX : v ∈ fixV (D ⊔ Subgroup.zpowers x) := mem_fixV_sup_zpowers hv2D hvx
+    have hvx := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hv1
+    have hvX : v ∈ fixV (D ⊔ Subgroup.zpowers x) := CGT.PushingUpLit.CGT6.mem_fixV_sup_zpowers hv2D hvx
     rw [sup_zpowers_eq_of_relIndex_eq_prime hDX hD hxX hxD] at hvX
     have : v ∈ fixV X ⊓ K := Subgroup.mem_inf.2 ⟨hvX, hv2K⟩
     rwa [hfix] at this

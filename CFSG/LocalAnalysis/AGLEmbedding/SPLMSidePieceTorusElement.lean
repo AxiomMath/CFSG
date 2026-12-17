@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.SPLMSidePieces
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSidePieceTorusLift
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_rElement_torusLift {T : Subgroup G} (hp : p.Prime) (hTp : IsPGrou
   have hgN : π g ∈ Subgroup.normalizer
       (((T.subgroupOf C).map π : Subgroup (D1CzQuot p z)) : Set (D1CzQuot p z)) := by
     rw [hTmap]
-    exact mem_normalizer_of_conj_into hcT
+    exact mem_normalizer_of_forall hcT
   have hgsup := comap_normalizer_map_le_sup hp O' (primeComplementCore_coprime p) hTp'
     (Subgroup.mem_comap.mpr hgN)
   obtain ⟨o, ho, n, hn, hon⟩ := Subgroup.mem_sup_of_normal_left.mp hgsup

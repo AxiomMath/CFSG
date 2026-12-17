@@ -27,6 +27,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineElevenGen
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineSixStarEGen
 import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTenOneIGen
 import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTenLayerGen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -57,12 +58,6 @@ variable {G : Type} [Group G] [Finite G] {M Q H E : Subgroup G} {p : ℕ}
       Function.Surjective φ →
       p = 3 ∧ Nonempty (((↥L ⧸ CFSG.pPrimeCore p ↥L) ⧸ center (↥L ⧸ CFSG.pPrimeCore p ↥L)) ≃*
         alternatingGroup (Fin 6))
-
-private lemma isElemAbelian_range_gen {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    {D : Subgroup X} (hD : CFSG.Open.IsElemAbelian p D) (ψ : ↥D →* Y) :
-    CFSG.Open.IsElemAbelian p ψ.range := by
-  have h := (hD.subgroupOf D).map ψ
-  simpa [Subgroup.subgroupOf_self, Subgroup.map_top] using h
 
 private lemma injective_comp_inclusion_gen {X : Type*} [Group X] {C D Γ : Subgroup X}
     (hC : Group.IsPerfect ↥C) (hDN : D ≤ normalizer (C : Set X))
@@ -138,8 +133,8 @@ private theorem iSup_centralizer_starImgE_le_gen (h : NineSettingGen G M p Q H E
     rw [Nat.card_zpowers, orderOf_eq_prime hep he1, pow_one]
   have hrank : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers e) :=
     CFSG.SectionRank.le_pRank (p := p) h.prime.one_lt le_rfl
-      (CFSG.Open.isElemAbelian_zpowers hep) hcard
-  have hN := CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep) hcard
+  have hN := GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
     (p := p) (k := 1) (Subgroup.zpowers_le.mpr he) hrank
   have hcent : Subgroup.centralizer ({e} : Set (StarGroup p H)) =
       Subgroup.centralizer (Subgroup.zpowers e : Set (StarGroup p H)) := by

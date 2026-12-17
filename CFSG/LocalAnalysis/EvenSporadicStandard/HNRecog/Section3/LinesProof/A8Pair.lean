@@ -1,26 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Perm
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
-
-private lemma linesA8_mem_alt_four_swaps (a b c d e f g h : Fin 8)
-    (hab : a ≠ b) (hcd : c ≠ d) (hef : e ≠ f) (hgh : g ≠ h) :
-    Equiv.swap a b * Equiv.swap c d * Equiv.swap e f * Equiv.swap g h ∈
-      alternatingGroup (Fin 8) := by
-  simp only [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd, Equiv.Perm.sign_swap hef, Equiv.Perm.sign_swap hgh]
-  decide
-
-private lemma linesA8_cycleType_two_swaps (a b c d : Fin 8) (hab : a ≠ b) (hcd : c ≠ d)
-    (h : Equiv.Perm.Disjoint (Equiv.swap a b) (Equiv.swap c d)) :
-    (Equiv.swap a b * Equiv.swap c d).cycleType = {2, 2} := by
-  rw [Equiv.Perm.Disjoint.cycleType_mul h, (Equiv.Perm.isCycle_swap hab).cycleType,
-    (Equiv.Perm.isCycle_swap hcd).cycleType, Equiv.Perm.card_support_swap hab,
-    Equiv.Perm.card_support_swap hcd]
-  norm_num [Multiset.replicate_succ]
 
 private lemma linesA8_cycleType_four_swaps (a b c d e f g h : Fin 8)
     (hab : a ≠ b) (hcd : c ≠ d) (hef : e ≠ f) (hgh : g ≠ h)
@@ -33,18 +19,18 @@ private lemma linesA8_cycleType_four_swaps (a b c d e f g h : Fin 8)
   rw [Equiv.Perm.Disjoint.cycleType_mul h3, Equiv.Perm.Disjoint.cycleType_mul h2,
     Equiv.Perm.Disjoint.cycleType_mul h1, (Equiv.Perm.isCycle_swap hab).cycleType,
     (Equiv.Perm.isCycle_swap hcd).cycleType, (Equiv.Perm.isCycle_swap hef).cycleType,
-    (Equiv.Perm.isCycle_swap hgh).cycleType, Equiv.Perm.card_support_swap hab,
-    Equiv.Perm.card_support_swap hcd, Equiv.Perm.card_support_swap hef,
-    Equiv.Perm.card_support_swap hgh]
+    (Equiv.Perm.isCycle_swap hgh).cycleType, Equiv.Perm.card_supportFinset_swap hab,
+    Equiv.Perm.card_supportFinset_swap hcd, Equiv.Perm.card_supportFinset_swap hef,
+    Equiv.Perm.card_supportFinset_swap hgh]
   norm_num [Multiset.replicate_succ]
 
 private def linesA8_s0 : alternatingGroup (Fin 8) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5 * Equiv.swap 6 7,
-    linesA8_mem_alt_four_swaps 0 1 2 3 4 5 6 7 (by decide) (by decide) (by decide) (by decide)⟩
+    mem_alt_mul_swap_four 0 1 2 3 4 5 6 7 (by decide) (by decide) (by decide) (by decide)⟩
 
 private def linesA8_s0' : alternatingGroup (Fin 8) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 6 * Equiv.swap 5 7,
-    linesA8_mem_alt_four_swaps 0 1 2 3 4 6 5 7 (by decide) (by decide) (by decide) (by decide)⟩
+    mem_alt_mul_swap_four 0 1 2 3 4 6 5 7 (by decide) (by decide) (by decide) (by decide)⟩
 
 private lemma linesA8_cycleType_s0 :
     (linesA8_s0 : Equiv.Perm (Fin 8)).cycleType = {2, 2, 2, 2} := by
@@ -78,7 +64,7 @@ private lemma linesA8_cycleType_s0_mul_s0' :
   have hcoe : ((linesA8_s0 * linesA8_s0' : alternatingGroup (Fin 8)) :
       Equiv.Perm (Fin 8)) = Equiv.swap 4 7 * Equiv.swap 5 6 := by decide +kernel
   rw [hcoe]
-  exact linesA8_cycleType_two_swaps 4 7 5 6 (by decide) (by decide)
+  exact cycleType_mul_swap_swap 4 7 5 6 (by decide) (by decide)
     (Equiv.Perm.disjoint_swap_swap (by decide))
 
 theorem linesA8_exists_partner {σ : alternatingGroup (Fin 8)}

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZB1
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZL9
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -78,7 +81,7 @@ theorem exists_sylow_nf {n : ℕ} (hK : Nat.card K = 3 ^ n) {t : MulAut (D4Model
     intro w; rw [hα'app]; group
   obtain ⟨g, a, σ, ε, hε3, hα'eq, hgB⟩ := exists_normal_form_borel α' hα'3 hUα'
   have ht₂eq : MulAut.congr ψ α' = (MulAut.conj (ψ x))⁻¹ * t * MulAut.conj (ψ x) := by
-    rw [hα'def, map_mul, map_mul, map_inv, d3f_congr_conj, hαdef, congr_congr_symm]
+    rw [hα'def, map_mul, map_mul, map_inv, congr_conj_eq, hαdef, congr_congr_symm]
   have ht₂3 : (MulAut.congr ψ α') ^ 3 = 1 := by rw [← map_pow, hα'3, map_one]
   have ht₂E : MulAut.congr ψ α' ∉ D4Img K := by
     intro h

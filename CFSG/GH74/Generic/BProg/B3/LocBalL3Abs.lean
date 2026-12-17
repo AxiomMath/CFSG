@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.Obs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -115,37 +116,6 @@ theorem comm_twist {G : Type*} [Group G] (u₁ u₂ w₁ w₂ : G) (h11 : w₁ *
   rw [← h11, comm_mul_right _ _ _ hb, ← h22, comm_mul_left _ _ _ h21]
 
 
-theorem conj_injective (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro t ht
-  apply hZ t
-  intro g
-  have h2 := congrArg (fun f : MulAut X => f g) ht
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-  rw [mul_inv_eq_iff_eq_mul] at h2
-  exact h2.symm
-
-theorem aut_mul_conj_mul_inv (σ : MulAut X) (w : X) :
-    σ * MulAut.conj w * σ⁻¹ = MulAut.conj (σ w) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-
-theorem oddCore_props {G : Type*} [Group G] [Finite G] (b : G) :
-    involutionOddCore b ≤ centralizer ({b} : Set G) ∧
-    (∀ g ∈ centralizer ({b} : Set G), ∀ n ∈ involutionOddCore b,
-      g * n * g⁻¹ ∈ involutionOddCore b) ∧
-    Odd (Nat.card ↥(involutionOddCore b)) := by
-  refine ⟨involutionOddCore_le_centralizer b, ?_, ?_⟩
-  · intro g hg n hn
-    obtain ⟨n₀, hn₀, rfl⟩ := hn
-    refine ⟨⟨g, hg⟩ * n₀ * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-    exact Subgroup.Normal.conj_mem n₀ hn₀ ⟨g, hg⟩
-  · unfold involutionOddCore
-    rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), oddCore_eq_pPrimeCore]
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
 
 
 section Embedding
@@ -160,7 +130,7 @@ theorem coe_phi (hH : (MulAut.conj : X →* MulAut X).range ≤ H) (x : X) :
 
 theorem phi_injective (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
     (hH : (MulAut.conj : X →* MulAut X).range ≤ H) : Function.Injective (phi hH) :=
-  fun _ _ h => conj_injective hZ (congrArg Subtype.val h)
+  fun _ _ h => conj_injective_of_center_trivial hZ (congrArg Subtype.val h)
 
 end Embedding
 
@@ -184,8 +154,8 @@ theorem Layer.twist (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
     rw [mul_inv_eq_iff_eq_mul]
     exact this
   have hfix : ĉ t = t := by
-    apply conj_injective hZ
-    rw [← aut_mul_conj_mul_inv, hct']
+    apply conj_injective_of_center_trivial hZ
+    rw [← mul_conj_mul_inv, hct']
   let Q₀ : Subgroup X := (involutionOddCore (phi hH t)).comap (phi hH)
   have hphiC : ∀ w ∈ centralizer ({t} : Set X), phi hH w ∈ centralizer ({phi hH t} : Set ↥H) := by
     intro w hw
@@ -215,7 +185,7 @@ theorem Layer.twist (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1)
     have h1 : phi hH (ĉ w * w⁻¹) = c * (phi hH w * c⁻¹ * (phi hH w)⁻¹) := by
       apply Subtype.ext
       simp only [coe_phi, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
-      rw [← aut_mul_conj_mul_inv ĉ w, hĉ]
+      rw [← mul_conj_mul_inv ĉ w, hĉ]
       group
     show phi hH (ĉ w * w⁻¹) ∈ involutionOddCore (phi hH t)
     rw [h1]
@@ -303,7 +273,7 @@ theorem locBal32_of_layers (hZ : ∀ z : X, (∀ g : X, g * z = z * g) → z = 1
     rw [hb'phi, commutatorElement_eq_one_iff_mul_comm]
     apply Subtype.ext
     simp only [Subgroup.coe_mul, coe_phi]
-    have := aut_mul_conj_mul_inv (c : MulAut X) t'
+    have := mul_conj_mul_inv (c : MulAut X) t'
     rw [hfix, mul_inv_eq_iff_eq_mul] at this
     exact this
   · intro D hD hcard hsq
@@ -550,10 +520,6 @@ theorem exists_four_group {A : Type} [Group A] {a b : A} (ha2 : a * a = 1) (hb2 
     show Nat.card ↥(E : Set A) = 4
     rw [Nat.card_coe_set_eq, hset, Set.ncard_insert_of_notMem (by simp [h1, h2, h3]),
       Set.ncard_insert_of_notMem (by simp [hne, h5]), Set.ncard_pair h6]
-
-theorem range_perfect {G H : Type*} [Group G] [Group H] (φ : G →* H) (hG : commutator G = ⊤) :
-    ⁅φ.range, φ.range⁆ = φ.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def, hG]
 
 end Transport
 

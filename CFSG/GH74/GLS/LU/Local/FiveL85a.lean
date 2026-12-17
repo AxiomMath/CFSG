@@ -5,6 +5,12 @@ public import CFSG.GH74.GLS.LU.Local.FiveZstar
 public import CFSG.GH74.GLS.LU.Local.CStruct2
 public import CFSG.GH74.GLS.LU.Local.FiveGen2
 public import CFSG.GH74.GLS.LU.Local.FiveGen3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,7 +28,7 @@ theorem Cfg2.invol_in_CC (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {y : G}
     (hy : y ∈ centralizer ((XB t X₁ : Subgroup G) : Set G) ⊓ centralizer ({z} : Set G))
     (hy2 : y * y = 1) : y = 1 ∨ y = z := by
   rw [c.b82.CC_X2] at hy
-  obtain ⟨x, hx, k, hk, rfl⟩ := (mem_sup_of_commute (A := XB t X₁) (B := K₁)
+  obtain ⟨x, hx, k, hk, rfl⟩ := (mem_sup_of_forall_commute (A := XB t X₁) (C := K₁)
     (fun a ha b hb => (c.hc.comm b hb a (c.X2_le_K2 ha)).symm)).mp hy
   have hxk : Commute x k := (c.hc.comm k hk x (c.X2_le_K2 hx)).symm
   have hsq : x ^ 2 * k ^ 2 = 1 := by
@@ -43,7 +49,7 @@ theorem Cfg2.invol_in_CC (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {y : G}
   have hz : k ∈ zpowers z := by
     have hodd : Odd (p ^ f) := (c.ctx.prime.odd_of_ne_two c.ctx.odd).pow
     exact involution_mem_zpowers₁ c.hc hodd hk hk2
-  rcases mem_zpowers_of_sq_eq_one c.hs.z_sq hz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.hs.z_sq hz with h | h
   · left; rw [h]; simp
   · right; rw [h]; simp
 
@@ -107,7 +113,7 @@ theorem Cfg2.N_X2_sub (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
   set O : Subgroup G := (CFSG.oddCore ↥M₀).map M₀.subtype with hO
   have hOodd : Odd (Nat.card ↥O) := by
     rw [hO, Nat.card_congr (Subgroup.equivMapOfInjective _ _ M₀.subtype_injective).toEquiv.symm]
-    exact odd_card_oddCore' _
+    exact OddStandard.SmallF3.Omega.ff_odd_card_oddCore _
   have hMnorm : M₀ ≤ normalizer (O : Set G) := by
     intro x hx
     rw [Subgroup.mem_normalizer_iff]
@@ -145,7 +151,7 @@ theorem Cfg2.five_normal_in_K1 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {N
   obtain ⟨e⟩ := exists_mulEquiv_SL2 c.hc.sl₁ (ZMod 5) hcardq
   have hnN : K₁ ≤ normalizer (N : Set G) := by
     intro k hk
-    apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     exact fun n hn => hnorm k hk n hn
   have : (N.subgroupOf K₁).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hN).mpr hnN
   have hcardeq : Nat.card ↥(N.subgroupOf K₁) = Nat.card ↥N :=
@@ -171,7 +177,7 @@ theorem Cfg2.five_normal_in_K1 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {N
 
 theorem Cfg2.K1_le_normalizer_X2 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
     K₁ ≤ normalizer ((XB t X₁ : Subgroup G) : Set G) :=
-  le_normalizer_of_commute (fun a ha b hb => c.hc.comm a ha b (c.X2_le_K2 hb))
+  q_normalizes_of_comm (fun a ha b hb => c.hc.comm a ha b (c.X2_le_K2 hb))
 
 theorem Cfg2.K1_le_normalizer_RR (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
     K₁ ≤ normalizer ((RR t X₁ : Subgroup G) : Set G) :=
@@ -190,7 +196,7 @@ theorem Cfg2.RR_inf_Cz (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
     intro a ha
     have haCC := hAC a ha
     rw [c.b82.CC_X2] at haCC
-    obtain ⟨x, hx, k, hk, rfl⟩ := (mem_sup_of_commute (A := XB t X₁) (B := K₁)
+    obtain ⟨x, hx, k, hk, rfl⟩ := (mem_sup_of_forall_commute (A := XB t X₁) (C := K₁)
       (fun a ha b hb => (c.hc.comm b hb a (c.X2_le_K2 ha)).symm)).mp haCC
     have hKA : ∀ k' ∈ K₁, ∀ b ∈ A, k' * b * k'⁻¹ ∈ A := by
       intro k' hk' b hb
@@ -250,7 +256,7 @@ theorem Cfg2.RR_inf_Cz (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
       rw [← c.hc.cen₁]
       exact Subgroup.mem_map.mpr ⟨_, hmem, rfl⟩
     have hk1 : k = 1 := by
-      rcases mem_zpowers_of_sq_eq_one c.hs.z_sq hkz with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.hs.z_sq hkz with h | h
       · exact h
       · exfalso
         obtain ⟨n, hn⟩ := RR_pGroup t X₁ ⟨x * k, ha.1⟩

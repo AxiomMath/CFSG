@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.GH74.M12Q2
 public import Certificates.Kernel.GH74.Glue
+import CFSG.Shared.Certificates.Kernel.Common.Harness
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore.Native
 open CFSG.GH74.Generic.S45.EvSpor Certificates.IvkCent CertificateChecks.KernelGH74
 
-theorem bIf_true_right (c t : Bool) : bIf(c, t, true) = (!c || t) := by cases c <;> rfl
-
-theorem bIf_true_mid (c e : Bool) : bIf(c, true, e) = (c || e) := by cases c <;> rfl
-
 theorem base : szOK 24 5 = true ∧ cK idK = true ∧ CFSG.KS.Prim.idK 24 5 (mask 5) = true ∧
     (∀ j < 5, cK (Q2.GI j) = true) ∧ (∀ j < 5, cK (Q2I j) = true) ∧ (∀ j < 3, cK (M12X j) = true) ∧
     (∀ j < 5, invEqK 24 5 (mask 5) (24 * 5) (Q2.GI j) (Q2I j) = true) ∧
@@ -26,11 +23,6 @@ theorem base : szOK 24 5 = true ∧ cK idK = true ∧ CFSG.KS.Prim.idK 24 5 (mas
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10⟩ := h
   exact ⟨a1, a2, a3, allN_spec a4, allN_spec a5, allN_spec a6, allN_spec a7,
     fun j hj => Nat.eq_of_beq_eq_true (allN_spec a8 j hj), Nat.eq_of_beq_eq_true a9, a10⟩
-
-theorem hidc : canonK 24 5 (mask 5) (24 * 5) (pidn 24 5) = true := base.2.1
-
-theorem hid : idT 24 = tabT (unpack 24 5 (pidn 24 5)) := by
-  rw [idT_tabT, idK_sound base.2.2.1]
 
 theorem x_tab {j : Nat} (_hj : j < 3) {x : Table}
     (hx : natArr x = unpack 24 5 (M12X j)) : x = tabT (unpack 24 5 (M12X j)) := by
@@ -86,8 +78,8 @@ theorem m12CentKa_ok : m12CentKaOK = true := by
   have hT := T_canon i hi
   have h := allN_spec q2_cent i hi
   unfold centAt at h
-  simp only [bIf_true_right, bIf_true_mid] at h
-  rw [xa, xz, xs, hid, CFSG.KS.MulH.commTT_unpack hT c0, tblEq_unpack hT hidc,
+  simp only [CFSG.KC.B3M.tmBImp, CFSG.KC.B3M.mmBOr] at h
+  rw [xa, xz, xs, CertificateChecks.KernelSpor.M12Syl.hid, CFSG.KS.MulH.commTT_unpack hT c0, tblEq_unpack hT KernelLC.M12End.kPid,
     tblEq_unpack hT c1, tblEq_unpack hT c2, compT_unpack c2 c1,
     tblEq_unpack hT (CFSG.KC.BfsPin.canonK_pcomp c2 c1)]
   simp only [Bool.or_assoc]

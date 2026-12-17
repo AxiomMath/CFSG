@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoCoordinateQuotients
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -59,11 +60,6 @@ theorem det_scalar_two (c : Kˣ) :
     Fin.prod_univ_two, Units.val_pow_eq_pow_val, sq]
 
 variable [CharP K 2]
-
-theorem eq_one_of_sq_eq_one {c : K} (hc : c ^ 2 = 1) : c = 1 := by
-  rcases (mul_self_eq_one_iff (a := c)).mp (by rw [← sq]; exact hc) with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
 
 theorem sl_eq_of_coordinateGLAction_eq [Finite K] {A B : SpecialLinearGroup (Fin 2) K}
     (h : coordinateGLAction K (SpecialLinearGroup.toGL A) =

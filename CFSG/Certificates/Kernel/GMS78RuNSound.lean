@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.GMS78RuN
 public import CFSG.Certificates.Kernel.GMS78RuGen
 import CFSG.Certificates.Kernel.GMS78RuNGlue
+import CFSG.Init.Data.Fin.Basic
 
 namespace CFSG.KC.GMS
 
@@ -17,7 +18,7 @@ theorem nTau_val {nbt ntw : List (List (Fin 8))} {nc nb : List Nat} {INV d : Nat
       nTauK d (gamTab (fget DC d 9) (adK (fget DC d 9) (fget INV (fget DC d 9) 9))) m := by
   have hR : fget DC d 9 < 512 := NG.fget_lt DC d 9
   obtain ⟨-, -, -, hIdx⟩ := NG.glK_facts _ hgl hR
-  simp only [Gen.nTau, Gen.nQuad, Gen.nCo, NG.fxor_val, NG.xs8_val, NG.fite_val]
+  simp only [Gen.nTau, Gen.nQuad, Gen.nCo, fin8_xor_val, NG.xs8_val, NG.fite_val]
   rw [NG.maskApply_eq_maskAppK hNC]
   change _ = (xs8K (maskAppK NCOLS m) fun j => fget TWD (8 * d + j) 3) ^^^
     (xs8K (maskAppK NCOLS m) fun j => xs8K (maskAppK NCOLS m) fun i =>
@@ -36,7 +37,7 @@ theorem nTau_val {nbt ntw : List (List (Fin 8))} {nc nb : List Nat} {INV d : Nat
     rw [NG.gamTab_fget _ _ hi hj]
     by_cases hij : i < j
     · rw [ite_eq_left hij, ite_eq_left hij]
-      simp only [Gen.nGam, NG.fxor_val, NG.nBeta_val hNBT hNC, NG.linApply_val, NG.packV_unV hR, Gen.nB,
+      simp only [Gen.nGam, fin8_xor_val, NG.nBeta_val hNBT hNC, NG.linApply_val, NG.packV_unV hR, Gen.nB,
         hNB i hi, hNB j hj, NG.nAd_eq hI hgl hR]
     · rw [ite_eq_right hij, ite_eq_right hij]
 

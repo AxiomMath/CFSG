@@ -101,7 +101,7 @@ private theorem mem_stabSub_commSub_of_commute {W : Type} [CommGroup W] {t y : M
     exact congrArg Subgroup.zpowers hconj
   have hEq : commSub (⊤ : Subgroup W) (Subgroup.zpowers t) =
       (commSub (⊤ : Subgroup W) (Subgroup.zpowers t)).map y.toMonoidHom := by
-    rw [← CFSG.Quasithin.Asc81c.commSub_map_conj (Subgroup.zpowers t) y, hYmap]
+    rw [← s15_Infra_commSub_top_map_conj (Subgroup.zpowers t) y, hYmap]
   rw [mem_stabSub]
   intro u
   constructor

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenAltTenOuter
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Reduce
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_mem_parabolic_conj_eq {A : Type} [Group A] [Finite A] {Y P R : Su
         simpa [mul_assoc] using h1
       exact (Subgroup.mem_normalizer_iff.mp (hRP hr) w).mpr (by rwa [← hconj w hwY] at hw)
   have hlP : (l : A) ∈ P :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen.mem_of_mem_normalizer_of_isParabolicTwo
+    HardMathSupport.Curtis.UnitaryLevi.mem_of_mem_normalizer_of_isParabolicTwo_d
       hP l.2 hlN
   exact ⟨l, hlP, hconj⟩
 
@@ -89,7 +90,7 @@ theorem mk_mem_centralizer_wSup_of_wCent {A : Type} [Group A] [Finite A] {Y P : 
     have h := hW (p : A) hpP (by simpa [q, QuotientGroup.mk'_apply] using hw)
     rwa [hconj (p : A) (hPY hpP)] at h
   have hzP : (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P) ∈ CFSG.pCore 2 ↥P := by
-    rw [← CFSG.mem_openPCoreOf_iff (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P)]
+    rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P)]
     simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hz
   have h1 : ŷ * q p * ŷ⁻¹ * (q p)⁻¹ = 1 := by
     have h := (QuotientGroup.eq_one_iff
@@ -121,7 +122,7 @@ theorem centralizes_of_perfect_of_conj_mem {A : Type} [Group A] {Y R : Subgroup 
     simp only [ψ, f, MonoidHom.comp_apply, Subgroup.normalizerMonoidHom_apply_apply_coe,
       Subgroup.coe_inclusion]
     exact (hconj w w.2).symm
-  have hf1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+  have hf1 := hom_eq_one
     (f.codRestrict ψ.range hfψ)
   intro r hr w hw
   have h1 : f ⟨r, hr⟩ = 1 := by

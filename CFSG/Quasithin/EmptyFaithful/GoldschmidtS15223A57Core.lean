@@ -31,13 +31,6 @@ structure Core57 (I S K H Mc : Subgroup G) : Prop where
   P1 : ∀ Y : Subgroup G, GenByOrderThree Y → Y ≤ I →
     I ≤ Subgroup.normalizer (Y : Set G) → Y ≤ Mc → ¬ Y ≤ K → quasithinV2 Y = ⊥
 
-omit [Finite G] in
-theorem blockU_ne_bot_of_isShort2 {X : Subgroup G} (hX : IsShort2 X) : blockU X ≠ ⊥ := by
-  intro h
-  have := hX.2.2.2.2.1
-  rw [h] at this
-  exact (not_lt_of_ge bot_le) this
-
 namespace Core57
 
 variable {I S K H Mc : Subgroup G} (c : Core57 I S K H Mc)
@@ -69,7 +62,7 @@ theorem exists_isMaxElemAbelian {X : Subgroup G} (hX : IsBlock2 I X) (h3 : 3 ∣
   have hQ₁Q : Q₁ ≤ Q := cfg.pCoreOf_sup_inf_le
   have hQ2 : IsPGroup 2 Q := pCoreOf_isPGroup 2 _
   have hQ0 : Q ≠ ⊥ := fun h =>
-    blockU_ne_bot_of_isShort2 hX.1 (le_bot_iff.mp ((hUQ.trans hQ₁Q).trans h.le))
+    C56.blockU_ne_bot hX.1 (le_bot_iff.mp ((hUQ.trans hQ₁Q).trans h.le))
   have hO : pCoreOf 2 (X ⊔ Q₁) ≤ Q := cfg.pCoreOf_sup_le_pCoreOf_sup_inf.trans hQ₁Q
   obtain ⟨A, hAQ, hA⟩ :=
     exists_isMaxElemAbelian_not_le_pCoreOf c.unique hQ2 hQ0 c.H_norm hO hXMc

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.M12AmalCheck2
 public import CFSG.Quasithin.Recognition.CertTwoLocal
 public import CFSG.Quasithin.Recognition.M12AmalCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,18 +77,6 @@ theorem genG_orders : genG 0 ^ 4 = 1 ∧ genG 1 ^ 4 = 1 ∧ genG 2 ^ 2 = 1 ∧ g
   · rw [Subgroup.coe_pow, genG_coe 4 (by norm_num)]
     exact h4
 
-theorem wordProd_mem_letters {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G} {P : ℕ → Prop}
-    (hx : ∀ i, P i → x i ∈ K) {w : List (ℕ × Bool)} (hw : ∀ l ∈ w, P l.1) :
-    wordProd x w ∈ K := by
-  induction w with
-  | nil => exact K.one_mem
-  | cons l w ih =>
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    refine K.mul_mem ?_ (ih fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
-    split
-    · exact hx _ (hw l List.mem_cons_self)
-    · exact K.inv_mem (hx _ (hw l List.mem_cons_self))
-
 theorem gen4_mem (d : M12G) (i : ℕ) :
     gen4 d i ∈ Subgroup.closure ({genG 0, genG 1, genG 2, d} : Set M12G) := by
   apply Subgroup.subset_closure
@@ -110,9 +100,9 @@ theorem xy_mem_closure_D (j : ℕ) (hj3 : 3 ≤ j) (hj : j < 44) :
     exact eq_of_reprG r1 (reprG_gen 4 (by norm_num))
   refine ⟨?_, ?_⟩
   · rw [← h1]
-    exact wordProd_mem_letters (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl1
+    exact wordProd_mem_pred (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl1
   · rw [← h2]
-    exact wordProd_mem_letters (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl2
+    exact wordProd_mem_pred (P := fun k => k < 4) (fun i _ => gen4_mem _ i) hl2
 
 theorem dec_xA (j i : ℕ) (hj : j < 2) (hi : i < 64) :
     ∃ (k : Fin 44) (i₁ i₂ : Fin 64), k.1 < 2 ∧
@@ -221,20 +211,6 @@ theorem m12_card_T : Nat.card m12Data.T = 64 := by
 theorem isPGroup_T : IsPGroup 2 m12Data.T :=
   IsPGroup.of_card (n := 6) (by rw [m12_card_T]; norm_num)
 
-theorem false_of_isPGroup_two_of_pow_three {G : Type*} [Group G] {H : Subgroup G}
-    (h : IsPGroup 2 H) {x : G} (hx : x ∈ H) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) : False := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 h ⟨x, hx⟩
-  have hk' : orderOf x = 2 ^ k := by rwa [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h1 | h1
-  · exact hx1 (orderOf_eq_one_iff.1 h1)
-  · rw [h1] at hk'
-    rcases k with _ | _ | k
-    · simp at hk'
-    · simp at hk'
-    · have : 4 ∣ 2 ^ (k + 2) := ⟨2 ^ k, by ring⟩
-      omega
-
 theorem m12_syl : IsPGroup 2 m12Data.T ∧ ¬ 2 ∣ m12Data.T.index := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨isPGroup_T, ?_⟩
@@ -264,18 +240,6 @@ theorem mem_normalizer_closure_of_conj {G : Type*} [Group G] (U : Set G) (g : G)
   have h3 := h2 _ hh
   have e : g⁻¹ * (g * h * g⁻¹) * g = h := by group
   rwa [e] at h3
-
-theorem closure_le_normalizer_zpowers {G : Type*} [Group G] (S : Set G) (z : G)
-    (h : ∀ s ∈ S, s * z = z * s) :
-    Subgroup.closure S ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine (Subgroup.closure_le _).2 fun s hs => ?_
-  have hc : Commute s z := h s hs
-  have hs' : s ∈ Subgroup.centralizer (Subgroup.zpowers z : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    exact ((hc.symm).zpow_left n).eq
-  exact Subgroup.centralizer_le_normalizer _ hs'
 
 theorem telG_ne_one {i : ℕ} (hi : i < 64) (h : tl i ≠ idl) : telG i ≠ 1 :=
   ne_of_reprG (reprG_tel i hi) reprG_one h
@@ -392,3 +356,37 @@ theorem U_conj (k j : ℕ) (hk : k ∈ [0, 1, 2, 4]) (hj : j ∈ [4, 8, 29]) :
     · exact hU 4 (by simp)
 
 end CFSG.Quasithin.M12Amal
+
+end
+
+namespace CFSG.Quasithin.F6.G22SylowIso
+open scoped Pointwise
+open CFSG.Open
+open CFSG.Quasithin.M12Amal
+
+public theorem _root_.CFSG.Quasithin.eq_of_compL_eq {i j l : ℕ} (hi : i < 64) (hj : j < 64) (hl : l < 64)
+    (h : compL (tl i) (tl j) = tl l) : telG i * telG j = telG l :=
+  eq_of_reprG (reprG_mul (reprG_tel i hi) (reprG_tel j hj))
+    (show ReprG (compL (tl i) (tl j)) (telG l) by rw [h]; exact reprG_tel l hl)
+
+end CFSG.Quasithin.F6.G22SylowIso
+
+namespace CFSG.Quasithin.M12AmalE8
+open Equiv
+open CFSG.Open
+open CFSG.Quasithin.M12Amal
+
+public theorem _root_.CFSG.Quasithin.F6.M12Sylow.tel64_mem_T {i : ℕ} (hi : i < 64) : telG i ∈ m12Data.T :=
+  m12Data.Tel_mem_T (⟨i, hi⟩ : Fin 64)
+
+end CFSG.Quasithin.M12AmalE8
+
+namespace CFSG.Quasithin.M12AmalE8
+open Equiv
+open CFSG.Open
+open CFSG.Quasithin.M12Amal
+
+public theorem _root_.CFSG.Quasithin.F6.M12Sylow.tel64_inj {i j : ℕ} (hi : i < 64) (hj : j < 64) (h : telG i = telG j) : i = j :=
+  tl_inj_chk i hi j hj (repL_unique (reprG_tel i hi) (h ▸ reprG_tel j hj))
+
+end CFSG.Quasithin.M12AmalE8

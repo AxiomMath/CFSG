@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldDataOne
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldCTRecog
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldDataMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldDataNodes
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -28,10 +29,6 @@ open scoped MatrixGroups
 section Model
 
 variable {F : Type} [Field F] {m : ℕ}
-
-theorem permMatrix_swap_apply (a b i j : Fin m) :
-    (Equiv.swap a b).permMatrix F i j = if Equiv.swap a b i = j then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
 
 theorem inclMat_swap (a b : Fin m) :
     inclMat (Equiv.swap a b : Fin m → Fin m) = (Equiv.swap a b).permMatrix F := by

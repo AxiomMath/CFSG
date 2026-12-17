@@ -13,25 +13,6 @@ open CFSG.ONSchreier CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassific
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open UnbalancedCatalog.EvenCatalog (oddCore_eq_bot_of_mulEquiv)
 
-theorem oddCore_eq_pPrimeCore (G : Type*) [Group G] : CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, CFSG.pPrimeCore_eq_piCore]
-
-theorem fixedSubgroup_map_congr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
-    (β : MulAut G) : (fixedSubgroup β).map φ.toMonoidHom = fixedSubgroup (MulAut.congr φ β) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : β x = x := hx
-    show MulAut.congr φ β (φ x) = φ x
-    simp [MulAut.congr_apply, hx']
-  · intro hy
-    have hy' : φ (β (φ.symm y)) = y := hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    show β (φ.symm y) = φ.symm y
-    calc β (φ.symm y) = φ.symm (φ (β (φ.symm y))) := (φ.symm_apply_apply _).symm
-      _ = φ.symm y := by rw [hy']
-
 @[expose] def fixedCongr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (β : MulAut G) :
     fixedSubgroup β ≃* fixedSubgroup (MulAut.congr φ β) :=
   (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).trans
@@ -170,7 +151,7 @@ theorem oddCore_fixed_M
     exact hcompat a (resL γM a) ((resL_val γM a).trans (resM_val γ hz _))
   have hcoreS : CFSG.pPrimeCore 2
       (fixedSubgroup (QuotientGroup.congr QL QL (resL γM) hβZ)) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     refine oddCore_eq_bot_of_mulEquiv (fixedCongr quotLS _).symm ?_
     rw [hcongr]
     exact hS
@@ -189,10 +170,10 @@ theorem oddCore_fixed_M
   have key := (normal_prime_power_index_prime_complement_core 2 hidx).1 (fixedSubgroup γM)
   have e := fixedLEquiv γM
   have hML : CFSG.pPrimeCore 2 ↥(fixedSubgroup γM ⊓ LM) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore] at hL ⊢
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two] at hL ⊢
     exact oddCore_eq_bot_of_mulEquiv e hL
   rw [hML, Subgroup.map_bot] at key
-  rw [oddCore_eq_pPrimeCore]
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).1 key
 
 theorem oddCore_M :

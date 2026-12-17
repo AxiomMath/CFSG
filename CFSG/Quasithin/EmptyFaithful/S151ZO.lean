@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZD
 public import CFSG.Quasithin.EmptyFaithful.A38cBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -119,7 +122,7 @@ theorem not_C126Third_of_parBig [Finite G] {L S P : Subgroup G} (hS2 : IsPGroup 
   have hXsolv : Group.IsSolvable ↥X := by
     have hnil : Group.IsNilpotent ↥X := hXp.isNilpotent
     infer_instance
-  have e1 : ⁅⁅X, Px⁆, Px⁆ = ⁅X, Px⁆ := zb_commutator_double_eq_self Px X hPxN hcop hXsolv
+  have e1 : ⁅⁅X, Px⁆, Px⁆ = ⁅X, Px⁆ := F53.Stellmacher.S35.K6b.comm_comm_eq_of_coprime Px X hPxN hcop hXsolv
   have hW : ⁅⁅⁅X, Px⁆, Px⁆, Px⁆ = ⁅X, Px⁆ := by rw [e1, e1]
   rw [hW] at hcard hdisj
   set QL : Subgroup G := pCoreOf 2 L with hQLdef
@@ -131,7 +134,7 @@ theorem not_C126Third_of_parBig [Finite G] {L S P : Subgroup G} (hS2 : IsPGroup 
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQLP hPQL hQLp
   have hPxQL : Px ≤ Subgroup.normalizer (QL : Set G) := (hPxK.trans hKP).trans hPQL
   set Y : Subgroup G := ⁅QL, Px⁆ with hYdef
-  have hYQL : Y ≤ QL := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hPxQL
+  have hYQL : Y ≤ QL := comm_le_of_le_normalizer hPxQL
   have hYX : Y ≤ ⁅X, Px⁆ := Subgroup.commutator_mono hQLX le_rfl
   have hYp : IsPGroup 2 ↥Y := hQLp.to_le hYQL
   have hxL : x ∈ L := hPL hxP
@@ -143,9 +146,9 @@ theorem not_C126Third_of_parBig [Finite G] {L S P : Subgroup G} (hS2 : IsPGroup 
       have h1 : ⁅q, x⁆ ∈ Y := Subgroup.commutator_mem_commutator hq (Subgroup.mem_zpowers x)
       rw [hY] at h1
       exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp h1)
-    exact zb_not_mem_of_orderOf_three hQLp (hL ⟨hxL, hxC⟩) hx3
+    exact false_of_orderOf_three_mem hQLp (hL ⟨hxL, hxC⟩) hx3
   have hYx : x ∈ Subgroup.normalizer (Y : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hPxQL (Subgroup.mem_zpowers x)
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPxQL (Subgroup.mem_zpowers x)
   have hYC : Y ⊓ Subgroup.centralizer (Px : Set G) = ⊥ :=
     le_bot_iff.mp ((inf_le_inf_right _ hYX).trans hdisj.le)
   have hY4 : 4 ≤ Nat.card ↥Y := zb_card_ge_four hYp hYx hY0 hYC

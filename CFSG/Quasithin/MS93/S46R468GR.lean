@@ -99,7 +99,7 @@ theorem critR_eq_of_comm_le (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp
     rw [Usup, zv_of_isMVtx _ hα']
     exact Subgroup.commutator_mono le_rfl hZαβ'
   have hR : ⁅ZM (puAmalgam c.pu.le) α, ZM _ α'⁆ ≤ Usup _ γ β ⊓ Usup _ γ β' := by
-    rw [← uloc_inf_sup_zloc c hγ (inf_le_left.trans (usup_le_uloc' c.pu hfull hγ hβγ.symm)),
+    rw [← uloc_inf_sup_zloc c hγ (inf_le_left.trans (S46.usup_le_uloc c.pu hfull hγ hβγ.symm)),
       ← zh_inf_zh_eq h464 h465 c hγ hβγ.symm hγβ']
     exact le_inf (le_inf hRβ hRβ') hRV
   have hpγ : IsPtOn (puAmalgam c.pu.le) γ β (Usup _ γ β ⊓ Usup _ γ β') :=

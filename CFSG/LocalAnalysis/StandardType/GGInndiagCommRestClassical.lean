@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrGraphFieldLinear
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphFieldSymplectic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggOutComm_linearTwo {K : Type} [Field K] [Finite K] (hK : (Nat.card Kˣ)
     c.symm.toMonoidHom.comp (psl2FieldAut K) with hg
   refine ggOutComm_of_forall_inner_mul (Set.range g) ?_ fun φ => ?_
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
-    rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite σ τ]
+    rw [← map_mul, ← map_mul, ComponentClassification.UnbalancedCatalog.ringAut_commute σ τ]
   obtain ⟨x, hx⟩ := semilinearAction_surjective K (c φ)
   obtain ⟨A, hA⟩ := Matrix.ProjGenLinGroup.mk_surjective x.left
   set u := pglAction K (Matrix.ProjGenLinGroup.mk A) with hu
@@ -105,7 +106,7 @@ theorem ggOutComm_omegaPlus {m : ℕ} (hm5 : 5 ≤ m) :
   have hm : 1 ≤ m := by omega
   have hφ : ∀ σ τ : K ≃+* K, AutOm.fieldAutP m σ * AutOm.fieldAutP m τ =
       AutOm.fieldAutP m τ * AutOm.fieldAutP m σ := fun σ τ => by
-    rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite σ τ]
+    rw [← map_mul, ← map_mul, ComponentClassification.UnbalancedCatalog.ringAut_commute σ τ]
   have hyφ : ∀ y ∈ ({1, AutOm.plusRefl hm} :
       Set (MulAut (matrixDerived (coordinateQuadPlus m K)))), ∀ σ : K ≃+* K,
       y * AutOm.fieldAutP m σ = AutOm.fieldAutP m σ * y := by
@@ -151,9 +152,9 @@ theorem largeEvenLabelAll_inndiagComm_linearTwo {lab : LargeEvenLabel}
   intro Q hQ
   rcases h with ⟨ht, hl⟩ | ⟨ht, hl⟩ <;> dsimp only at ht hl hn <;> subst ht hl
   · dsimp only [LargeEvenRawDatum] at hQ ⊢
-    exact recipeLinearTwo_inndiagComm (ggOdd_two_pow_sub_one hn) hQ
+    exact recipeLinearTwo_inndiagComm (odd_two_pow_sub_one' hn) hQ
   · simp only [LargeEvenRawDatum, ↓reduceIte] at hQ ⊢
-    exact recipeLinearTwo_inndiagComm (by rw [← pow_mul]; exact ggOdd_two_pow_sub_one (by omega))
+    exact recipeLinearTwo_inndiagComm (by rw [← pow_mul]; exact odd_two_pow_sub_one' (by omega))
       hQ
 
 theorem largeEvenLabelAll_inndiagComm_symplecticTwo {lab : LargeEvenLabel}

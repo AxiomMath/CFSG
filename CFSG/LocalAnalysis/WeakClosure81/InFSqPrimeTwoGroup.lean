@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5EF
 public import CFSG.Quasithin.EmptyFaithful.S1422Local
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Permutable
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -15,25 +16,6 @@ open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem inEP_top_of_inE {Q : Type} [Group Q] [Finite Q] [Group.IsSolvable Q]
-    (h : CFSG.Quasithin.E1.InE 1 (⊤ : Subgroup Q)) :
-    CFSG.LocalAnalysis.UniquenessCase.UC22.F12.InEP 1 (⊤ : Subgroup Q) := by
-  classical
-  intro T hT
-  have hTs : CFSG.Quasithin.IsSylowIn 2 T ⊤ :=
-    (CFSG.ABGLocalTools.isSylowOf_iff (p := 2) (P := T) (K := ⊤)).mp hT
-  have hFor := h T hTs
-  intro Ω hΩ hne hnt
-  have hgen := hFor Ω hΩ
-  have hle : CFSG.Quasithin.E1.eGen 1 (⊤ : Subgroup Q) T Ω ≤
-      CFSG.LocalAnalysis.UniquenessCase.UC22.F12.eGenP 1 (⊤ : Subgroup Q) T Ω := by
-    refine iSup₂_le fun A hA => iSup_le fun hAT => iSup₂_le fun K hK => ?_
-    have : Group.IsSolvable ↥K := inferInstance
-    exact le_iSup₂_of_le A hA (le_iSup_of_le hAT
-      (le_iSup₂_of_le K ⟨hK.1, hK.2.1, hK.2.2.1,
-        Or.inl (CFSG.Quasithin.E1.isE_eOne_of_isSolvable hK inferInstance)⟩ le_rfl))
-  exact top_le_iff.mp (hgen.symm.trans_le (sup_le_sup hle le_rfl))
 
 private theorem exists_uniqueMaxOver_of_prime_index {Q : Type} [Group Q] [Finite Q] {q k : ℕ}
     (hq : q.Prime) (hO2 : CFSG.pCore 2 Q = ⊥) (hdvd : Nat.card Q ∣ q * 2 ^ k)

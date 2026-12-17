@@ -144,13 +144,13 @@ private theorem rootLift_isNormalSet (hC : HypothesisC D)
     exact rootLift_closure_conj_mem hC hS₀ hinv hgk hxk
 
 omit [Finite G] in
-private theorem rootLift_pCore_normal (hC : HypothesisC D)
+public theorem rootLift_pCore_normal (hC : HypothesisC D)
     (S₀ : Set (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))) :
     ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)).Normal :=
   (CFSG.pCore_normal (G := Halpha D hC.alpha) (p := 2)).subgroupOf (rootLiftSubgroup hC S₀)
 
 omit [Finite G] in
-private theorem rootLift_pCore_isPGroup (hC : HypothesisC D)
+public theorem rootLift_pCore_isPGroup (hC : HypothesisC D)
     (S₀ : Set (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))) :
     IsPGroup 2 ((CFSG.pCore 2 (Halpha D hC.alpha)).subgroupOf (rootLiftSubgroup hC S₀)) :=
   (CFSG.pCore_isPGroup (G := Halpha D hC.alpha) (p := 2)).comap_subtype

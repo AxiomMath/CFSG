@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A4cDef
 public import CFSG.LocalAnalysis.StandardType.PhanELocalSel
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.ClassicalInvolution.Phan.PhanE
 open CFSG.Monster.B.Geometry Module
 
 variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-private lemma plh_inf_eq_bot_iff_not_le {a Y : Submodule K (Fin 4 → K)}
-    (ha : finrank K a = 1) : a ⊓ Y = ⊥ ↔ ¬ a ≤ Y := by
-  constructor
-  · intro h hle
-    have hbot : a = ⊥ := by rw [← inf_eq_left.mpr hle]; exact h
-    have h0 : finrank K a = 0 := by rw [hbot, finrank_bot]
-    omega
-  · intro h
-    by_contra hne
-    have h0 : finrank K ↥(a ⊓ Y) ≠ 0 := fun h0 => hne (Submodule.finrank_eq_zero.mp h0)
-    have hle1 : finrank K ↥(a ⊓ Y) ≤ 1 := ha ▸ Submodule.finrank_mono inf_le_left
-    have h1 : finrank K ↥(a ⊓ Y) = 1 := by omega
-    have heq : a ⊓ Y = a :=
-      Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h1, ha])
-    exact h (heq ▸ inf_le_right)
 
 private lemma plh_le_sgS_iff (hK : Nat.card K = (2 ^ f) ^ 2)
     (a U : Submodule K (Fin 4 → K)) :
@@ -40,12 +24,12 @@ private lemma plh_le_sgS_iff (hK : Nat.card K = (2 ^ f) ^ 2)
     rwa [sgS_sgS hK a] at hmono
 
 omit [Finite K] [CharP K 2] in
-private lemma plh_finrank_sup_point_of_not_le {L a : Submodule K (Fin 4 → K)}
+public lemma plh_finrank_sup_point_of_not_le {L a : Submodule K (Fin 4 → K)}
     (hL : finrank K L = 2) (ha : finrank K a = 1) (h : ¬ a ≤ L) :
     finrank K ↥(L ⊔ a) = 3 := by
   have hinf : L ⊓ a = ⊥ := by
     rw [inf_comm]
-    exact (plh_inf_eq_bot_iff_not_le ha).mpr h
+    exact (plh_inf_eq_bot_iff ha).mpr h
   have hsum := Submodule.finrank_sup_add_finrank_inf_eq L a
   rw [hinf, finrank_bot, add_zero, hL, ha] at hsum
   exact hsum
@@ -68,11 +52,11 @@ theorem adm4c_iff_of_flag (hK : Nat.card K = (2 ^ f) ^ 2) {a L H : Submodule K (
     Adm4c f a L H ↔ ¬ sgS K f 4 a ≤ H ∧ L ⊓ sgS K f 4 L = ⊥ := by
   have hσa1 : finrank K (sgS K f 4 a) = 1 := by rw [finrank_sgS hK]; exact hf.p1
   have h1 : a ⊓ sgS K f 4 H = ⊥ ↔ ¬ sgS K f 4 a ≤ H := by
-    rw [plh_inf_eq_bot_iff_not_le hf.p1]
+    rw [plh_inf_eq_bot_iff hf.p1]
     exact not_congr (plh_le_sgS_iff (f := f) hK a H)
   have h3 : H ⊓ sgS K f 4 a = ⊥ ↔ ¬ sgS K f 4 a ≤ H := by
     rw [inf_comm]
-    exact plh_inf_eq_bot_iff_not_le hσa1
+    exact plh_inf_eq_bot_iff hσa1
   unfold Adm4c
   rw [h1, h3]
   exact ⟨fun ⟨h, hL, _⟩ => ⟨h, hL⟩, fun ⟨h, hL⟩ => ⟨h, hL, h⟩⟩
@@ -199,7 +183,7 @@ theorem adm4c_adj_iff (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f)
     have hspan1 : finrank K ↥(Submodule.span K {w}) = 1 := finrank_span_singleton hw0
     have hdisj : L ⊓ Submodule.span K {w} = ⊥ := by
       rw [inf_comm]
-      exact (plh_inf_eq_bot_iff_not_le hspan1).mpr (by
+      exact (plh_inf_eq_bot_iff hspan1).mpr (by
         rw [Submodule.span_singleton_le_iff_mem]; exact hwL)
     let H : Submodule K (Fin 4 → K) := L ⊔ Submodule.span K {w}
     have hH3 : finrank K H = 3 := by

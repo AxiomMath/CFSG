@@ -45,7 +45,7 @@ theorem card_le_of_mulAut_rank {Ω : Type} [Group Ω] [Finite Ω] {B K D : Subgr
   have hrange_el : IsElemAbelian 3 α.range := by
     rw [MonoidHom.range_eq_map]
     exact hBtop.map α
-  obtain ⟨k, hk⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_card_eq_pow_of_isElemAbelian
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow
     (p := 3) Nat.prime_three hrange_el
   have hk3 : k ≤ m := by
     have h := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) le_top hrange_el hk

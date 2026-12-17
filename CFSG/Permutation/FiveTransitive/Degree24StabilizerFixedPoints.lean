@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree24FiveCodeTwoDoubleCount
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

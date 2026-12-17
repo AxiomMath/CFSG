@@ -63,23 +63,6 @@ theorem conjSub_conjSub_inv {G : Type*} [Group G] (g : G) (A : Subgroup G) :
     conjSub g (conjSub g⁻¹ A) = A := by
   rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
 
-theorem mem_normalizer_of_forall_mul_eq {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (h : ∀ x ∈ A, g * x = x * g) : g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor <;> intro hx
-  · have : g * x * g⁻¹ = x := by rw [h x hx]; group
-    rw [this]
-    exact hx
-  · have hy := h (g * x * g⁻¹) hx
-    have hx' : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    have hy' : g⁻¹ * (g * x * g⁻¹) * g = g * x * g⁻¹ := by
-      calc g⁻¹ * (g * x * g⁻¹) * g = g⁻¹ * (g * x * g⁻¹ * g) := by group
-        _ = g⁻¹ * (g * (g * x * g⁻¹)) := by rw [← hy]
-        _ = g * x * g⁻¹ := by group
-    rw [hx', hy']
-    exact hx
-
 
 theorem mem_normalizer_of_conjSub_eq {G : Type*} [Group G] {A : Subgroup G} {g : G}
     (h : conjSub g A = A) : g ∈ Subgroup.normalizer (A : Set G) := by
@@ -147,3 +130,36 @@ end Groups
   iform β β = iform (highRoot τ) (highRoot τ)
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+public theorem conjSub_eq_of_mem_normalizer {G : Type*} [Group G] {A : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.normalizer (A : Set G)) : conjSub g A = A := by
+  ext x
+  rw [mem_conjSub_iff]
+  have h := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).symm
+  simpa using h
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+public theorem conjSub_inv_conjSub {G : Type*} [Group G] (g : G) (A : Subgroup G) :
+    conjSub g⁻¹ (conjSub g A) = A := by
+  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.EqTopAux
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+
+public theorem conjSub_le_of_mem_of_le' {G : Type*} [Group G] {A H : Subgroup G} {g : G} (hg : g ∈ H)
+    (hA : A ≤ H) : conjSub g A ≤ H := by
+  rintro _ ⟨a, ha, rfl⟩
+  exact mul_mem (mul_mem hg (hA ha)) (inv_mem hg)
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.EqTopAux

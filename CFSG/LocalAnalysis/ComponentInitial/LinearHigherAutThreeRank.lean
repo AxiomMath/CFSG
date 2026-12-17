@@ -20,7 +20,7 @@ theorem pRank_linearAutGroup_le [Finite K] {n : ℕ} (hn : 3 ≤ n) {p : ℕ} (h
   have hker : (conjAut n K).ker = Subgroup.center (GL (Fin n) K) := by
     ext A
     rw [MonoidHom.mem_ker,
-      CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff hn,
+      GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn,
       CFSG.HardMathSupport.Timmesfeld.LinearRank.mem_center_iff]
   let e : CFSG.HardMathSupport.Timmesfeld.LinearRank.PGL n K ≃* linearAutGroup n K :=
     (QuotientGroup.quotientMulEquivOfEq hker).symm.trans

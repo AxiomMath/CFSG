@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.HypSoundLine
 public import Certificates.Data.Kernel.Misc.Hyp
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -48,8 +50,8 @@ private theorem cnt5_line3 (UP PP : Nat) (R x y : Nat) :
       (if R.testBit (lnP2 UP PP x y) = true then 1 else 0) +
       (if R.testBit (lnP3 UP PP x y) = true then 1 else 0) := by
   unfold rootLK.cnt5
-  rw [land_shiftRight_one_eq, land_shiftRight_one_eq, land_shiftRight_one_eq,
-    land_shiftRight_one_eq, land_shiftRight_one_eq, line3_a, line3_b, line3_c]
+  rw [ExcExtK.land_one_bit, ExcExtK.land_one_bit, ExcExtK.land_one_bit,
+    ExcExtK.land_one_bit, ExcExtK.land_one_bit, line3_a, line3_b, line3_c]
   simp only [Nat.add_eq]
   ac_rfl
 
@@ -97,21 +99,6 @@ private theorem rootCK_img {TP HS ML : Nat → Nat} (hrC : rootCK TP HS ML = tru
   simp only [letB_eq, allN_lqt_iff, Nat.beq_eq, at'_eq] at h1
   exact h1 i hi
 
-private theorem genK_of_tabK {UP : Nat} {TP : Nat → Nat}
-    (htab : ∀ k < 21, tabK UP TP (33 * k) 33 = true) {f : Nat} (hf : f < 693) :
-    genK UP (at' 12 UP f) (TP f) = true := by
-  have h1 := htab (f / 33) (by omega)
-  unfold tabK at h1
-  simp only [letB_eq] at h1
-  rw [allN_lqt_iff] at h1
-  have h2 := h1 (f % 33) (by omega)
-  have e : 33 * (f / 33) + f % 33 = f := by omega
-  have hb : Nat.blt f 693 = true := Nat.blt_eq.mpr hf
-  simp only [Nat.add_eq, impB_eq] at h2
-  rw [e] at h2
-  rw [hb, Bool.not_true, Bool.false_or] at h2
-  exact h2
-
 private theorem rootOKG_of {UL : List Nat} {UP PP : Nat} {PB TP HS ML : Nat → Nat}
     {PL : Nat → List Nat} (hp : ptsK UL UP = true) (hpos : posK UL UP PP = true)
     (hperp : ∀ k < 21, perpK UP PB (33 * k) 33 = true) (hpl : plK PB PL = true)
@@ -130,9 +117,9 @@ private theorem rootOKG_of {UL : List Nat} {UP PP : Nat} {PB TP HS ML : Nat → 
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [beq_iff_eq]
     exact fl_size (HS off)
-  · rw [allIn_iff']
+  · rw [KS.PK.mth_allIn_iff]
     intro x _ hx
-    rw [allIn_iff']
+    rw [KS.PK.mth_allIn_iff]
     intro y _ hy
     by_cases hxy : x < y
     · have hd : decide (x < y) = true := decide_eq_true hxy
@@ -164,7 +151,7 @@ private theorem rootOKG_of {UL : List Nat} {UP PP : Nat} {PB TP HS ML : Nat → 
       have h := rootCK_img hrC hoff hi
       rwa [hxi] at h
     have hperm : IsPermN 693 (fd 10 (TP x)) :=
-      (genK_spec (genK_of_tabK htab hxlt)).2.1
+      (genK_spec (genK_of_htab htab hxlt)).2.1
     have hgtest : ∀ q, (HS off).testBit q = true ↔
         ∃ j < 126, fd 10 (TP x) (fd 10 (ML off) j) = q := by
       intro q
@@ -180,7 +167,7 @@ private theorem rootOKG_of {UL : List Nat} {UP PP : Nat} {PB TP HS ML : Nat → 
         exact ⟨j, hj, hperm.2 (fd 10 (ML off) j) hfj q hq hgj⟩
       · rintro ⟨j, hj, hfj⟩
         exact ⟨j, hj, by rw [hfj]⟩
-    rw [allIn_iff']
+    rw [KS.PK.mth_allIn_iff]
     intro q _ hq
     have hap : ap ((tvTabsG UL.toArray)[x]!) q = fd 10 (TP x) q :=
       ((tvTabs_TR H htab hxlt).2 q hq).1

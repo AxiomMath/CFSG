@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbApiConj
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltOT
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,20 +63,6 @@ theorem orderOf_tG : orderOf c.tG = 2 := by
     exact c.ht1 (congrArg Subtype.val h)
 
 end OneCfg
-
-theorem cbo_inv_conj_mem {A : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : ∀ a ∈ A, g⁻¹ * a * g ∈ A := by
-  let φ : ↥A → ↥A := fun x => ⟨g * x * g⁻¹, hg x x.2⟩
-  have hφ : Function.Injective φ := by
-    intro x y hxy
-    have h : g * (x : MulAut V) * g⁻¹ = g * (y : MulAut V) * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h)
-  intro y hy
-  obtain ⟨x, hx⟩ := Finite.surjective_of_injective hφ ⟨y, hy⟩
-  have h : g * (x : MulAut V) * g⁻¹ = y := congrArg Subtype.val hx
-  have h' : g⁻¹ * y * g = x := by rw [← h]; group
-  rw [h']
-  exact x.2
 
 theorem cbo_map_conj_eq {A : Subgroup (MulAut V)} {g : MulAut V}
     (hg : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : A.map (MulAut.conj g).toMonoidHom = A := by

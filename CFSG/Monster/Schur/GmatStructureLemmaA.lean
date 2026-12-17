@@ -17,9 +17,6 @@ open CFSG.Monster CFSG.Monster.Generated CFSG.Monster.Visible CFSG.Monster.VisQu
   CFSG.Monster.Griess CFSG.Monster.B Subgroup
 open scoped IsMulCommutative commutatorElement
 
-theorem finrank_L2 : Module.finrank (ZMod 2) L2 = 24 :=
-  visModLat.finrank_eq.symm.trans finrank_visMod
-
 section
 
 variable {E : Type} [Group E] (π : E →* SpaceB ≃ₗ[ℚ] SpaceB)
@@ -237,7 +234,7 @@ theorem lemmaAConclusion_Gmat :
   have := perfect_Hvis
   have hQ := exists_unique_invariant_complement (E := Chat π) (Γ := Hvis) (V := L2) (Phat π)
     (pChat π) (pChat_surjective π hrange) (ker_pChat π) hvisRep
-    (by rw [finrank_L2]; norm_num) ⟨n, hnC⟩ ⟨zh, hzhC⟩
+    (by rw [CFSG.Monster.VisCert.finrank_L2]; norm_num) ⟨n, hnC⟩ ⟨zh, hzhC⟩
     (Subgroup.mem_center_iff.2 fun g => Subtype.ext (hπ.comm_n g))
     (Subtype.ext hπ.mul_self) (fun h => hπ.ne_one (congrArg Subtype.val h)) hnP hzhP
     (fun h => by

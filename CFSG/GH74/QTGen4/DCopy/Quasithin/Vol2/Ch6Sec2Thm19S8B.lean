@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Thm19S8B
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem18B
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,7 +52,7 @@ theorem g111_ch619_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt5_
     have : a ∈ V ⊓ centerOf (uCh611 T L V) := ⟨haS.1, haZU⟩
     rw [h.inf_centerOf_eq_ch616_F4 h331 h432 h512 h614 h615 h626 h6210 h6211 h6212 hlt] at this
     exact haZ this
-  have key := twelve_three_of_eq_ch619 S hg hU (realHat_ch618 hR)
+  have key := L128A.g111_of_eq S hg hU (realHat_ch618 hR)
     (h.four_lt_ch618_F4 h331 h432 h512 h614 h615 h626 h6210 h6211 h6212 hlt) haS haZ
   have hW' : uCh611 T L V ⊓ Subgroup.centralizer (ch6ZS T L V : Set G) =
       L128A.wA (ch6ZS T L V) (zCh611 T) := (h.wA_eq_ch617_F4 h331 h432 h512 h614 h615).symm
@@ -209,7 +210,7 @@ theorem exists_comm_eq_ch619_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h51
       calc (γ a₁ - a₁) + (γ b₁ - b₁) = (γ a₁ + γ b₁) - (a₁ + b₁) := by abel
         _ = 0 := by rw [h4]; exact sub_self _
     exact (eq_neg_of_add_eq_zero_left huw).trans
-      (neg_eq_of_add_eq_zero_right (SzN28.add_self_zmod_two _))
+      (neg_eq_of_add_eq_zero_right (f2_add_self _))
   obtain ⟨w, hw⟩ := hR.1 (Multiplicative.ofAdd x)
   have hwx : Multiplicative.toAdd (β w) = x := by rw [hw, toAdd_ofAdd]
 

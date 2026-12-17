@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Smith81.OrthSL2Cube
 public import CFSG.RankThree.GF2n.Smith81.OrthE2MinusTwo
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClOmegaPlusFour
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatScalarsPlusTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,7 +34,7 @@ theorem orth_natural_card (hc : Ctx M Q Z B) {t : G}
   rw [hφr, hφk, hNtCN] at h1
   have h2 : Nat.card ↥((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)) =
       Nat.card ↥(Nt M (LB M Q B) t) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (orth_Nt_le_Rt M (LB M Q B) t)).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (SubCfg.Nt_le_Rt M (LB M Q B) t)).toEquiv
   rw [h2] at h1
   rw [h1, mul_comm]
 
@@ -150,7 +153,7 @@ theorem orth_notQB_plus_two (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {t : G}
     (hs : Sec5Hyp hc 4 t) (hnat : OmegaPlusNat hc t 2) : ¬ Vt M (LB M Q B) B Z t ≤ QB B := by
   have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := Stroth80.aux_Z_le_Vt
   have hBV := hc.B_le_Vt hs.mem
   have hVQ := hc.Vt_le_Q t
   obtain ⟨K, _, _, hK, φ, hφr, -, hsec⟩ := hnat
@@ -282,7 +285,7 @@ theorem orth_tensor_glue_cube [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : 
     obtain ⟨n', hn', y, hy, hxny⟩ := hRX x hx
     obtain ⟨b, rfl⟩ := hy
     have h1 : (ρ x).toAdd v = (ρ n').toAdd ((ρ (ψ₀ (1, b))).toAdd v) := by
-      rw [hxny]; exact act_mul_apply ρ n' _ v
+      rw [hxny]; exact Stroth80.toAdd_mul_apply ρ n' _ v
     have h2 : (ρ (ψ₀ (1, b))).toAdd v ∈ S := hSinv (ΦX b) ⟨b, rfl⟩ v hv
     rw [h1, hc.act_CN hS ht n' hn' _ (hSle h2)]
     exact h2
@@ -419,14 +422,14 @@ theorem orth_tensor_glue_cube [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : 
       rw [← map_mul, ← hab]; simp
     rw [hconj, hsab]
     have e1 : (ρ (ψ₀ (a, 1) * ψ₀ (1, b))).toAdd (M₀.π x) = ΦA a (ΦX b (M₀.π x)) := by
-      rw [act_mul_apply]; rfl
+      rw [Stroth80.toAdd_mul_apply]; rfl
     rw [e1, hgA (ΦX b (M₀.π x)), hoX (M₀.π x)]
     rfl
   · intro g hg
     obtain ⟨_, ⟨a, rfl⟩, hga⟩ := hφA2 g hg
     have hmem : ψ₀ (a, 1) ∈ bar M Q (Lgen M (LB M Q B)) := by
       rw [← hψ₀r]; exact ⟨(a, 1), rfl⟩
-    obtain ⟨s, hsL, hsa⟩ := orth_exists_mk_of_mem_bar hmem
+    obtain ⟨s, hsL, hsa⟩ := S714.exists_of_mem_bar hmem
     refine ⟨(s : G), hsL, fun x hx => ?_⟩
     have hconj := hS.conj s x hx
     rw [hconj, hsa]
@@ -443,7 +446,7 @@ theorem orth_tensor_glue_cube [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : 
     obtain ⟨_, ⟨b, rfl⟩, hxb⟩ := hφX2 _ hoΩ
     have hmem : ψ₀ (1, b) ∈ bar M Q (Lgen M (LB M Q B)) := by
       rw [← hψ₀r]; exact ⟨(1, b), rfl⟩
-    obtain ⟨s, hsL, hsa⟩ := orth_exists_mk_of_mem_bar hmem
+    obtain ⟨s, hsL, hsa⟩ := S714.exists_of_mem_bar hmem
     refine ⟨(s : G), hsL, fun x hx => ?_⟩
     have hconj := hS.conj s x hx
     rw [hconj, hsa]
@@ -487,22 +490,6 @@ end Glue
 section Plus
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-theorem orth_exists_ne_zero_one (K : Type) [Field K] [Finite K] (h : 4 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective (fun c : K => (if c = 0 then (0 : Fin 2) else 1)) := by
-    intro a b hab
-    by_cases ha : a = 0 <;> by_cases hb : b = 0
-    · rw [ha, hb]
-    · simp [ha, hb] at hab
-    · simp [ha, hb] at hab
-    · rw [hcon a ha, hcon b hb]
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
-  omega
 
 omit [Finite G] in
 theorem orth_exists_psi [(Q.subgroupOf M).Normal]

@@ -5,6 +5,10 @@ public import Certificates.Data.CFSGNative.SectionRank.F2
 public import Certificates.Data.CFSGNative.SectionRank.Local
 import CFSG.Certificates.Kernel.Co1BMulSound
 import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
 
 public noncomputable section
 
@@ -63,23 +67,6 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
     conjK d H Z (powK d Z D.μ) &&
     allDistinct ((List.range (D.r ^ 3)).map fun n => appBaseK d D.r [X, Y, Z] n u)
 
-private theorem nIf_eq (c : Bool) (t e : Nat) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem unpackR_idF (d : Nat) : unpackR d (idF d) = idRows d := by
-  unfold unpackR idRows
-  congr 1
-  funext i
-  rw [← rowF_eq]
-  have hf : ∀ j < d, pw2 j < 2 ^ d := fun j hj => by
-    rw [show pw2 j = 2 ^ j from Nat.one_shiftLeft j]
-    exact Nat.pow_lt_pow_right (by omega) hj
-  exact rowF_orN d (f := pw2) hf i.isLt
-
-private theorem rowsMatrix_unpackR_idF (d : Nat) :
-    rowsMatrix d (unpackR d (idF d)) = 1 := by
-  rw [unpackR_idF, rowsMatrix_idRows]
-
 private theorem rowsMatrix_unpackR_mulF (d A B : Nat) :
     rowsMatrix d (unpackR d (mulF d A B)) =
       rowsMatrix d (unpackR d A) * rowsMatrix d (unpackR d B) := by
@@ -124,7 +111,7 @@ private theorem rowsMatrix_powFR (d X e N : Nat) :
     ∀ k, k ≤ N → rowsMatrix d (unpackR d (powFR d X e N k)) =
       rowsMatrix d (unpackR d X) ^ ((e / 2 ^ (N - k)) % 2 ^ k)
   | 0, _ => by
-    simp only [powFR, Nat.rec_zero, rowsMatrix_unpackR_idF, Nat.sub_zero, pow_zero,
+    simp only [powFR, Nat.rec_zero, F2AlgRank.unpackR_mat_idF, Nat.sub_zero, pow_zero,
       Nat.mod_one, pow_zero]
   | k + 1, hk => by
     rw [powFR_succ]
@@ -223,7 +210,7 @@ private theorem unpackR_lt {d M i : Nat} (hi : i < d) : (unpackR d M)[i]! < 2 ^ 
   exact Nat.mod_lt _ (Nat.two_pow_pos d)
 
 private theorem idRows_lt {d i : Nat} (hi : i < d) : (idRows d)[i]! < 2 ^ d := by
-  rw [← unpackR_idF d]
+  rw [← SurjSeed.unpackR_idF_gen d]
   exact unpackR_lt hi
 
 private theorem vecMulN_lt {d : Nat} {R : Array Nat} (hRsize : R.size = d)
@@ -394,7 +381,7 @@ private theorem map_initK (d A B n : Nat) :
     · simp [h0]
     · by_cases h1 : i = 1
       · simp [h1]
-      · simp [h0, h1, unpackR_idF]
+      · simp [h0, h1, SurjSeed.unpackR_idF_gen]
 
 private theorem appK_eq (d X : Nat) : ∀ (n v : Nat),
     (ops2 d).app (unpackR d X) n v = appK d X n v
@@ -453,17 +440,6 @@ private theorem vne_eq (d u w : Nat) :
       exact hc ⟨j, List.mem_range.2 hj, by simp [hne]⟩
     · simp [hj]
 
-private theorem nat_beq_false {a b : Nat} : Nat.beq a b = false ↔ a ≠ b := by
-  constructor
-  · intro h e
-    subst e
-    rw [Nat.beq_refl] at h
-    exact Bool.noConfusion h
-  · intro h
-    cases hb : Nat.beq a b
-    · rfl
-    · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 private theorem allDistinct_iff_nodup : ∀ L : List Nat, allDistinct L = true ↔ L.Nodup
   | [] => by simp [allDistinct]
   | x :: xs => by
@@ -473,12 +449,12 @@ private theorem allDistinct_iff_nodup : ∀ L : List Nat, allDistinct L = true �
     · rintro ⟨h1, h2⟩
       refine List.nodup_cons.2 ⟨fun hx => ?_, h2⟩
       have := h1 x hx
-      rw [Bool.not_eq_true', nat_beq_false] at this
+      rw [Bool.not_eq_true', beqF_iff] at this
       exact this rfl
     · intro h
       obtain ⟨hx, h2⟩ := List.nodup_cons.1 h
       refine ⟨fun y hy => ?_, h2⟩
-      rw [Bool.not_eq_true', nat_beq_false]
+      rw [Bool.not_eq_true', beqF_iff]
       exact fun e => hx (e ▸ hy)
 
 private theorem allDistinct_map_range {N : Nat} {f : Nat → Nat}
@@ -526,17 +502,11 @@ private theorem normalFormOK_of_allDistinct {d r t X Y Z : Nat} (ht : t < d)
       rw [show (ops2 d).unit t = pw2 t from rfl])
   rw [hvi, hvj, vne_eq, Nat.mod_eq_of_lt (appBaseK_lt d r [X, Y, Z] i (pw2 t) hu),
     Nat.mod_eq_of_lt (appBaseK_lt d r [X, Y, Z] j (pw2 t) hu),
-    nat_beq_false.mpr hpair]
+    beqF_iff.mpr hpair]
   rfl
 
-private theorem ops2_eq_unpackR {d A B : Nat} (h : Nat.beq A B = true) :
-    (ops2 d).eq (unpackR d A) (unpackR d B) = true := by
-  rw [Nat.eq_of_beq_eq_true h]
-  change (unpackR d B == unpackR d B) = true
-  exact beq_self_eq_true _
-
 private theorem ops2_one_eq {d : Nat} : (ops2 d).one = unpackR d (idF d) :=
-  (unpackR_idF d).symm
+  (SurjSeed.unpackR_idF_gen d).symm
 
 private theorem ops2_eq_self {d : Nat} (X : Array Nat) : (ops2 d).eq X X = true := by
   change (X == X) = true
@@ -848,7 +818,7 @@ private theorem cubicMoveData_of_K {d A B : Nat} {D : CubData} (F : cubicKData d
     rwa [PD.hZp] at h
   have hZXA : (ops2 d).eq ((ops2 d).mul ((ops2 d).commM D.r RD.Xa RD.Ya) RD.Xa)
       ((ops2 d).mul RD.Xa ((ops2 d).commM D.r RD.Xa RD.Ya)) = true := by
-    have h := ops2_eq_unpackR (d := d) F.hZX
+    have h := Ops2.eq_unpack (d := d) F.hZX
     rw [show (ops2 d).mul ((ops2 d).commM D.r RD.Xa RD.Ya) RD.Xa =
         unpackR d (mulF d F.Zp F.Xp) from by
       rw [← PD.hZp, ← RD.hX]
@@ -860,7 +830,7 @@ private theorem cubicMoveData_of_K {d A B : Nat} {D : CubData} (F : cubicKData d
     exact h
   have hZYA : (ops2 d).eq ((ops2 d).mul ((ops2 d).commM D.r RD.Xa RD.Ya) RD.Ya)
       ((ops2 d).mul RD.Ya ((ops2 d).commM D.r RD.Xa RD.Ya)) = true := by
-    have h := ops2_eq_unpackR (d := d) F.hZY
+    have h := Ops2.eq_unpack (d := d) F.hZY
     rw [show (ops2 d).mul ((ops2 d).commM D.r RD.Xa RD.Ya) RD.Ya =
         unpackR d (mulF d F.Zp F.Yp) from by
       rw [← PD.hZp, ← RD.hY]

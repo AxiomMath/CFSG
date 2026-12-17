@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.Z4Q8Struct
 public import CFSG.GF2Type.Aschbacher1976Full.Z4Q8Wreath
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,22 +17,6 @@ theorem int_dvd_of_odd_mul {α b : ℤ} (hα : Odd α) (h : (4 : ℤ) ∣ α * b
   obtain ⟨m, rfl⟩ := hα
   obtain ⟨q, hq⟩ := h
   exact ⟨(2 * m + 1) * q - b * (m ^ 2 + m), by linear_combination (2 * m + 1) * hq⟩
-
-omit [Finite G] in
-theorem comm_sup_of {K Y : Subgroup G}
-    (hK : ∀ c ∈ K, ∀ c' ∈ K, c * c' = c' * c) (hY : ∀ d ∈ Y, ∀ d' ∈ Y, d * d' = d' * d)
-    (hKY : ∀ c ∈ K, ∀ d ∈ Y, c * d = d * c) :
-    ∀ a ∈ K ⊔ Y, ∀ b ∈ K ⊔ Y, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨c, hc, d, hd, rfl⟩ := (mem_sup_iff' hKY).mp ha
-  obtain ⟨c', hc', d', hd', rfl⟩ := (mem_sup_iff' hKY).mp hb
-  calc c * d * (c' * d') = c * (d * c') * d' := by group
-    _ = c * (c' * d) * d' := by rw [hKY c' hc' d hd]
-    _ = (c * c') * (d * d') := by group
-    _ = (c' * c) * (d' * d) := by rw [hK c hc c' hc', hY d hd d' hd']
-    _ = c' * (c * d') * d := by group
-    _ = c' * (d' * c) * d := by rw [hKY c hc d' hd']
-    _ = c' * d' * (c * d) := by group
 
 omit [Finite G] in
 theorem indep_k_y {k y : G} (hk4 : orderOf k = 4) (hy4 : orderOf y = 4)
@@ -115,7 +100,7 @@ theorem coords_indep {z k y v : G} (hky : k * y = y * k) (hk4 : orderOf k = 4)
     obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.mp hd
     exact hcomm a b
-  obtain ⟨c, hc, d, hd, rfl⟩ := (mem_sup_iff' hcomm').mp hvK
+  obtain ⟨c, hc, d, hd, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm').mp hvK
   obtain ⟨α, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
   obtain ⟨β, rfl⟩ := Subgroup.mem_zpowers_iff.mp hd
   have hsq : (k ^ α * y ^ β) ^ 2 = k ^ (2 * α) * y ^ (2 * β) := by
@@ -226,7 +211,7 @@ theorem wdata_exists {z : G} {k y s : G} {T : Subgroup G} (hky : k * y = y * k)
   have hs2' : s ^ 2 ∈ Subgroup.zpowers y ⊔ Subgroup.zpowers v := by
     rw [hAeq]
     exact hs2A
-  obtain ⟨c, hc, d, hd, hcd⟩ := (mem_sup_iff' hYV_comm).mp hs2'
+  obtain ⟨c, hc, d, hd, hcd⟩ := (mem_sup_iff_mul_of_commute hYV_comm).mp hs2'
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hd
   have hs2y : s ^ 2 * y = y * s ^ 2 := hcommA (s ^ 2) hs2A y hyA

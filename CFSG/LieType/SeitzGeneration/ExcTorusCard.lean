@@ -109,7 +109,7 @@ theorem rootChar_eq_charHom_of_single (χ : Multiplicative (Fin τ.rank → ℤ)
   conv_rhs => rw [hv]
   rw [rootChar_sum, ofAdd_sum, map_prod]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_single, ofAdd_zsmul, map_zpow]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_single, ofAdd_zsmul, map_zpow]
 
 theorem natCard_fixedCharTuples [IsAlgClosed L] (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ)
     (Fr : L →+* L) {q ℓ : ℕ} [CharP L ℓ] (hFr : ∀ c, Fr c = c ^ q)
@@ -125,7 +125,7 @@ theorem natCard_fixedCharTuples [IsAlgClosed L] (M : Matrix (Fin τ.rank) (Fin �
     rw [mem_fixedCharTuples_iff]
     refine forall_congr' fun u => ?_
     show _ ↔ rootChar a (B *ᵥ u) = 1
-    rw [hBu, rootChar_sub, rootChar_zsmul, zpow_natCast, mul_inv_eq_one, map_units_eq_pow hFr]
+    rw [hBu, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast, mul_inv_eq_one, map_units_eq_pow hFr]
   rw [← natCard_charKer B hB hcop (L := L)]
   refine Nat.card_congr (Equiv.ofBijective (fun a => ⟨charHom a.1, (hmem a.1).1 a.2⟩) ⟨?_, ?_⟩)
   · intro a b h

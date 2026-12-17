@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecC9Ctx
 public import CFSG.Quasithin.Vol2.Ch10SecKRSa
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G17
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H24
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -12,32 +16,32 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.KRS
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique C10P4F
 
 theorem add_split (a b c : Fin 5 → ZMod 2) : a + c = (a + b) + (b + c) := by
-  rw [add_assoc, ← add_assoc b b c, add_self_vec, zero_add]
+  rw [add_assoc, ← add_assoc b b c, inv_add_self_fin, zero_add]
 
 @[expose] def radE (m : ℕ) : Subgroup SL5 where
   carrier := {g | (∀ v, g • v + v ∈ stdE 5 m) ∧ ∀ v ∈ stdE 5 m, g • v = v}
-  one_mem' := ⟨fun v => by rw [one_smul, add_self_vec]; exact zero_mem _,
+  one_mem' := ⟨fun v => by rw [one_smul, inv_add_self_fin]; exact zero_mem _,
     fun v _ => one_smul _ v⟩
   mul_mem' := fun {g h} hg hh => ⟨fun v => by
       rw [mul_smul, add_split (g • h • v) (h • v) v]
       exact add_mem (hg.1 _) (hh.1 v),
     fun v hv => by rw [mul_smul, hh.2 v hv, hg.2 v hv]⟩
-  inv_mem' := fun {x} hx => inv_mem_of_mul_closed
+  inv_mem' := fun {x} hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed
     (S := {g : SL5 | (∀ v, g • v + v ∈ stdE 5 m) ∧ ∀ v ∈ stdE 5 m, g • v = v})
-    ⟨fun v => by rw [one_smul, add_self_vec]; exact zero_mem _, fun v _ => one_smul _ v⟩
+    ⟨fun v => by rw [one_smul, inv_add_self_fin]; exact zero_mem _, fun v _ => one_smul _ v⟩
     (fun g h hg hh => ⟨fun v => by
       rw [mul_smul, add_split (g • h • v) (h • v) v]
       exact add_mem (hg.1 _) (hh.1 v),
     fun v hv => by rw [mul_smul, hh.2 v hv, hg.2 v hv]⟩) hx
 
 theorem smul_eq_add (g : SL5) (v : Fin 5 → ZMod 2) : g • v = (g • v + v) + v := by
-  rw [add_assoc, add_self_vec, add_zero]
+  rw [add_assoc, inv_add_self_fin, add_zero]
 
 theorem mul_self_of_mem_radE {m : ℕ} {g : SL5} (hg : g ∈ radE m) : g * g = 1 := by
   refine ext_mulVec fun v => ?_
   rw [Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec, Matrix.SpecialLinearGroup.coe_mul,
     ← Matrix.mulVec_mulVec, ← smul_eq_mulVec', ← smul_eq_mulVec']
-  rw [smul_eq_add g v, smul_add, hg.2 _ (hg.1 v), add_comm (g • v + v), ← add_assoc, add_self_vec,
+  rw [smul_eq_add g v, smul_add, hg.2 _ (hg.1 v), add_comm (g • v + v), ← add_assoc, inv_add_self_fin,
     zero_add]
 
 theorem conj_mem_radE {m : ℕ} {X : Subgroup SL5} (hX : InvStd X m) {x g : SL5} (hx : x ∈ X)
@@ -53,7 +57,7 @@ theorem conj_mem_radE {m : ℕ} {X : Subgroup SL5} (hX : InvStd X m) {x g : SL5}
 theorem trvE_mem_radE {m : ℕ} {a b : Fin 5} (hab : a ≠ b) (ha : (a : ℕ) < m) (hb : m ≤ (b : ℕ)) :
     trvE a b hab ∈ radE m := by
   refine ⟨fun v => ?_, fun v hv => ?_⟩
-  · rw [trvE_mulVec, add_comm v, add_assoc, add_self_vec, add_zero]
+  · rw [trvE_mulVec, add_comm v, add_assoc, inv_add_self_fin, add_zero]
     rcases zmod2_cases (v b) with h | h
     · rw [h, zero_smul]
       exact zero_mem _
@@ -66,8 +70,8 @@ theorem trvE_mem_radE {m : ℕ} {a b : Fin 5} (hab : a ≠ b) (ha : (a : ℕ) < 
     ∀ v ∈ stdE 5 1, g • v = v
 
 theorem P14_one : P14 1 :=
-  ⟨fun v => by rw [one_smul, add_self_vec]; exact zero_mem _,
-    fun v _ => by rw [one_smul, add_self_vec]; exact zero_mem _, fun v _ => one_smul _ v⟩
+  ⟨fun v => by rw [one_smul, inv_add_self_fin]; exact zero_mem _,
+    fun v _ => by rw [one_smul, inv_add_self_fin]; exact zero_mem _, fun v _ => one_smul _ v⟩
 
 theorem P14_mul {g h : SL5} (hg : P14 g) (hh : P14 h) : P14 (g * h) := by
   refine ⟨fun v => ?_, fun v hv => ?_, fun v hv => ?_⟩
@@ -84,25 +88,25 @@ theorem P14_mul {g h : SL5} (hg : P14 g) (hh : P14 h) : P14 (g * h) := by
   carrier := {g | P14 g}
   one_mem' := P14_one
   mul_mem' := P14_mul
-  inv_mem' := fun hx => inv_mem_of_mul_closed (S := {g | P14 g}) P14_one
+  inv_mem' := fun hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed (S := {g | P14 g}) P14_one
     (fun _ _ => P14_mul) hx
 
 theorem pow_four_of_mem_rad14 {g : SL5} (hg : g ∈ rad14) : g ^ 4 = 1 := by
   refine ext_mulVec fun v => ?_
   obtain ⟨b, hbdef⟩ : ∃ b, g • v + v = b := ⟨_, rfl⟩
   have hbm : b ∈ stdE 5 4 := hbdef ▸ hg.1 v
-  have hgv : g • v = b + v := by rw [← hbdef, add_assoc, add_self_vec, add_zero]
+  have hgv : g • v = b + v := by rw [← hbdef, add_assoc, inv_add_self_fin, add_zero]
   obtain ⟨c, hcdef⟩ : ∃ c, g • b + b = c := ⟨_, rfl⟩
   have hcm : c ∈ stdE 5 1 := hcdef ▸ hg.2.1 b hbm
-  have hgb : g • b = c + b := by rw [← hcdef, add_assoc, add_self_vec, add_zero]
+  have hgb : g • b = c + b := by rw [← hcdef, add_assoc, inv_add_self_fin, add_zero]
   have hgc : g • c = c := hg.2.2 c hcm
   have h2 : g • g • v = c + v := by
-    rw [hgv, smul_add, hgb, hgv, add_assoc, ← add_assoc b b v, add_self_vec, zero_add]
+    rw [hgv, smul_add, hgb, hgv, add_assoc, ← add_assoc b b v, inv_add_self_fin, zero_add]
   have h3 : g • g • g • v = c + b + v := by
     rw [h2, smul_add, hgc, hgv, add_assoc]
   have h4 : g • g • g • g • v = v := by
-    rw [h3, smul_add, smul_add, hgc, hgb, hgv, ← add_assoc c c b, add_self_vec, zero_add,
-      ← add_assoc, add_self_vec, zero_add]
+    rw [h3, smul_add, smul_add, hgc, hgb, hgv, ← add_assoc c c b, inv_add_self_fin, zero_add,
+      ← add_assoc, inv_add_self_fin, zero_add]
   rw [Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec, ← smul_eq_mulVec',
     show g ^ 4 = g * (g * (g * g)) by simp only [pow_succ, pow_zero, one_mul, mul_assoc],
     mul_smul, mul_smul, mul_smul, h4]
@@ -122,7 +126,7 @@ theorem conj_mem_rad14 {X : Subgroup SL5} (hX1 : InvStd X 1) (hX4 : InvStd X 4) 
 
 theorem trvE_mem_rad14_left {b : Fin 5} (hb : (0 : Fin 5) ≠ b) : trvE 0 b hb ∈ rad14 := by
   have hs : ∀ v : Fin 5 → ZMod 2, trvE 0 b hb • v + v ∈ stdE 5 1 := fun v => by
-    rw [trvE_mulVec, add_comm v, add_assoc, add_self_vec, add_zero]
+    rw [trvE_mulVec, add_comm v, add_assoc, inv_add_self_fin, add_zero]
     rcases zmod2_cases (v b) with h | h
     · rw [h, zero_smul]
       exact zero_mem _
@@ -141,13 +145,13 @@ theorem trvE_mem_rad14_right {a : Fin 5} (ha : a ≠ 4) : trvE a 4 ha ∈ rad14 
     have : (a : ℕ) ≠ 4 := fun h => ha (Fin.ext h)
     omega
   refine ⟨fun v => ?_, fun v hv => ?_, fun v hv => ?_⟩
-  · rw [trvE_mulVec, add_comm v, add_assoc, add_self_vec, add_zero]
+  · rw [trvE_mulVec, add_comm v, add_assoc, inv_add_self_fin, add_zero]
     rcases zmod2_cases (v 4) with h | h
     · rw [h, zero_smul]
       exact zero_mem _
     · rw [h, one_smul]
       exact single_mem_stdE ha4
-  · rw [trvE_mulVec, hv 4 (by simp), zero_smul, add_zero, add_self_vec]
+  · rw [trvE_mulVec, hv 4 (by simp), zero_smul, add_zero, inv_add_self_fin]
     exact zero_mem _
   · rw [trvE_mulVec, hv 4 (by simp), zero_smul, add_zero]
 
@@ -165,7 +169,7 @@ theorem Conf.exists_lift_of_rad (c : Conf T L I t w J) (h1011 : Stmt10_1_1)
   have hk : IsPGroup 2 (piL ρ c.le).rangeRestrict.ker := by
     rw [MonoidHom.ker_rangeRestrict]
     exact isPGroup_ker_piL ρ c.le hker
-  have hcomap := comap_pCore_eq' _ hf hk
+  have hcomap := L1297.comap_pCore_eq_of_isPGroup_ker _ hf hk
   obtain ⟨l, hl⟩ := hf x
   have hlO : l ∈ CFSG.pCore 2 ↥L := by
     rw [← hcomap]

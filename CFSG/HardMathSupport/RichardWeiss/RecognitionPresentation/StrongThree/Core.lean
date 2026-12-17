@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Coprime
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -37,7 +38,7 @@ theorem isSimpleGroup_of_minimal (D : CoreFree M E) {K : Subgroup X} [hKn : K.No
     {P : Sylow 3 X} (hPM : (P : Subgroup X) ≤ M) : IsSimpleGroup ↥K := by
   have h3K : 3 ∣ Nat.card K := D.three_dvd_of_normal hK0
   have : Nontrivial ↥K := (Subgroup.nontrivial_iff_ne_bot K).mpr hK0
-  obtain ⟨S, hSn, hS0, hSmin⟩ := exists_minimal_normal (G := ↥K)
+  obtain ⟨S, hSn, hS0, hSmin⟩ := exists_minimal_normal_ne_bot (X := ↥K)
   let σ : X →* MulAut ↥K := MulAut.conjNormal
   let T : X → Subgroup ↥K := fun x => S.map (σ x).toMonoidHom
   have hTn : ∀ x, (T x).Normal := fun x => hSn.map (σ x).toMonoidHom (σ x).surjective
@@ -224,7 +225,7 @@ theorem exists_simple_normal (D : CoreFree M E) :
     by_contra hall
     exact D.strong.1 (eq_top_iff.mpr fun x _ => by_contra fun hx => hall ⟨x, hx⟩)
   have : Nontrivial X := ⟨⟨g, 1, fun h => hg (h ▸ M.one_mem)⟩⟩
-  obtain ⟨K, hKn, hK0, hKmin⟩ := exists_minimal_normal (G := X)
+  obtain ⟨K, hKn, hK0, hKmin⟩ := exists_minimal_normal_ne_bot (X := X)
   obtain ⟨P, hPM⟩ := exists_sylow_le D.strong
   have hsimple := D.isSimpleGroup_of_minimal hK0 hKmin hPM
   exact ⟨K, hKn, hsimple, D.nonabelian_of_simple hK0 hsimple, D.centralizer_eq_bot hK0 hPM⟩

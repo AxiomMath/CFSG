@@ -9,6 +9,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Induction
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.SimpleCriteria
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Unbundled
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CharacterValues
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -83,13 +86,6 @@ public theorem inducedCF_eq_representation_character_pf15
   rw [Theory.Representation.induced_character_formula S rho g]
   rfl
 
-public theorem inducedCF_eq_representation_character
-    {G : Type*} [Group G] [Finite G]
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (S : Subgroup G) [Finite S] (rho : Representation ℂ S V) :
-    inducedCF S rho.character = (Representation.ind S.subtype rho).character :=
-  inducedCF_eq_representation_character_pf15 S rho
-
 @[expose] public def conjugateOnNormal {G : Type*} [Group G] (H : Subgroup G) [hH : H.Normal]
     (theta : ClassFunction H) (g : G) : ClassFunction H :=
   fun h => theta ⟨g * h.1 * g⁻¹, hH.conj_mem h.1 h.2 g⟩
@@ -117,11 +113,6 @@ public theorem inducedCF_eq_representation_character
     simpa [conjugateOnNormal, mul_assoc] using ha'.symm
 
 /-! ## Honest helper lemmas used in the proof pattern of Proposition (1.5) -/
-
-private lemma scalarProduct_zero_left
-    {G : Type*} [Finite G] (phi : ClassFunction G) :
-    scalarProduct G 0 phi = 0 := by
-  simp [scalarProduct]
 
 
 public lemma scalarProduct_add_left
@@ -506,7 +497,7 @@ lemma conjugateOrbit_hfiber
       conjugateOrbitConj H theta (conjugateOrbitFiber H theta x) := by
   rfl
 
-private lemma conjugateOrbit_base_eq_theta
+public lemma conjugateOrbit_base_eq_theta
     {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
     (theta : ClassFunction H) :
     conjugateOrbitConj H theta (conjugateOrbitFiber H theta 1) = theta := by
@@ -539,7 +530,7 @@ private lemma degree_conjugateOnNormal
   unfold degree conjugateOnNormal
   exact congrArg theta (Subtype.ext (by simp))
 
-lemma degree_conjugateOrbitConj
+public lemma degree_conjugateOrbitConj
     {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
     (theta : ClassFunction H) (i : conjugateOrbitIndex H theta) :
     degree (conjugateOrbitConj H theta i) = degree theta := by
@@ -572,7 +563,7 @@ public lemma conjugateOrbitConj_representationCharacter
   rw [representationCharacter_conjugateRepresentation H ρ g, ← hout]
   rfl
 
-lemma conjugateOrbitRepresentation_irreducible
+public lemma conjugateOrbitRepresentation_irreducible
     {G V : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (H : Subgroup G) [Finite H] [H.Normal]
@@ -594,19 +585,7 @@ lemma orthogonal_iff
     orthogonal G phi psi ↔ scalarProduct G phi psi = 0 := by
   rfl
 
-private lemma mem_subgroup_iff_conj_mem
-    {G : Type*} [Group G] (H : Subgroup G) [hH : H.Normal]
-    (x g : G) :
-    x * g * x⁻¹ ∈ H ↔ g ∈ H := by
-  constructor
-  · intro hx
-    have hx' : x⁻¹ * (x * g * x⁻¹) * x ∈ H := by
-      simpa [mul_assoc] using hH.conj_mem (x * g * x⁻¹) hx x⁻¹
-    simpa [mul_assoc] using hx'
-  · intro hg
-    simpa using hH.conj_mem g hg x
-
-private lemma inducedClassFunction_formula_on_subgroup
+public lemma inducedClassFunction_formula_on_subgroup
     {G : Type*} [Group G] [Finite G]
     (H : Subgroup G) [Finite H] [hH : H.Normal]
     (theta : ClassFunction H) (h : H) :
@@ -621,7 +600,7 @@ private lemma inducedClassFunction_formula_on_subgroup
   have hxtrue : x * h.1 * x⁻¹ ∈ H := hH.conj_mem h.1 h.2 x
   simp [hxtrue]
 
-private lemma inducedClassFunction_eq_zero_of_not_mem
+public lemma inducedClassFunction_eq_zero_of_not_mem
     {G : Type*} [Group G] [Finite G]
     (H : Subgroup G) [Finite H] [hH : H.Normal]
     (theta : ClassFunction H) {g : G} (hg : g ∉ H) :
@@ -637,21 +616,6 @@ private lemma inducedClassFunction_eq_zero_of_not_mem
     simp [hxfalse]
   rw [hsum]
   simp
-
-private lemma inducedClassFunction_supportedOnSubgroup
-    {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [hH : H.Normal]
-    (theta : ClassFunction H) :
-    supportedOnSubgroup (inducedClassFunction H theta) H := by
-  intro g hg
-  exact inducedClassFunction_eq_zero_of_not_mem H theta hg
-
-public lemma inducedClassFunction_eq_zero_of_not_mem_of_normal
-    {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [hH : H.Normal]
-    (theta : ClassFunction H) {g : G} (hg : g ∉ H) :
-    inducedClassFunction H theta g = 0 :=
-  inducedClassFunction_eq_zero_of_not_mem H theta hg
 
 
 lemma inducedClassFunction_conjugateOnNormal
@@ -722,7 +686,7 @@ lemma inducedClassFunction_conjugateOnNormal
             0) := by
           rfl
 
-lemma inducedCF_conjugateOnNormal
+public lemma inducedCF_conjugateOnNormal
     {G : Type*} [Group G] [Finite G]
     (H : Subgroup G) [Finite H] [hH : H.Normal]
     (theta : ClassFunction H) (g : G) :
@@ -1305,7 +1269,7 @@ lemma proposition_1_5_part_c_conjugate_induced_of_fiber
     exact hgfiber.symm
   exact proposition_1_5_part_c_conjugate_induced_of_eq H phi theta g hconj
 
-lemma proposition_1_5_part_c_conjugate_induced_of_exists
+public lemma proposition_1_5_part_c_conjugate_induced_of_exists
     {G ι : Type*} [Group G] [Finite G] [Fintype ι]
     [DecidableEq ι] (H : Subgroup G) [Finite H] [H.Normal]
     (theta phi : ClassFunction H) (conjs : ι → ClassFunction H) (fiber : G → ι)
@@ -1333,7 +1297,7 @@ lemma fiber_exists_of_count
   let g0 : {x // fiber x = i} := Classical.choice inferInstance
   exact ⟨g0.1, g0.2⟩
 
-lemma proposition_1_5_part_c_nonconjugate_induced
+public lemma proposition_1_5_part_c_nonconjugate_induced
     {G ι : Type*} [Group G] [Finite G] [Fintype ι]
     [DecidableEq ι] (H : Subgroup G) [Finite H] [H.Normal]
     (phi theta : ClassFunction H) (conjs : ι → ClassFunction H)
@@ -1382,7 +1346,7 @@ lemma proposition_1_5_part_c_exists_of_nonzero'
     exact hne <| proposition_1_5_part_c_nonconjugate_induced
       H phi theta conjs fiber r hfiber hcount hnotConj horthDistinct
 
-lemma conjugateOnNormal_mul
+public lemma conjugateOnNormal_mul
     {G : Type*} [Group G]
     (H : Subgroup G) [H.Normal]
     (theta : ClassFunction H) (a b : G) :
@@ -1556,12 +1520,6 @@ lemma proposition_1_5_part_e_induced
       hfiber hcount hr hodd hi
   · exact hexclude
 
-lemma odd_natCard_subgroup_of_odd
-    {G : Type*} [Group G] [Finite G] (H : Subgroup G)
-    (hodd : Odd (Nat.card G)) :
-    Odd (Nat.card H) :=
-  Odd.of_dvd_nat hodd H.card_subgroup_dvd_card
-
 open scoped Classical in
 public lemma scalarProduct_representation_char_eq_orthonormal
     {G V W : Type*} [Group G] [Finite G]
@@ -1614,22 +1572,6 @@ public lemma scalarProduct_representation_char_self
     ⟨Representation.Equiv.refl ρ⟩
   simpa [hnonempty] using horth
 
-/-- Two pairs are conjugate exactly when their respective components are
-conjugate. -/
-public theorem isConj_prod_iff
-    {G H : Type*} [Group G] [Group H] (x y : G × H) :
-    IsConj x y ↔ IsConj x.1 y.1 ∧ IsConj x.2 y.2 := by
-  constructor
-  · intro hxy
-    rcases (isConj_iff.mp hxy) with ⟨z, hz⟩
-    constructor
-    · exact isConj_iff.mpr ⟨z.1, congrArg Prod.fst hz⟩
-    · exact isConj_iff.mpr ⟨z.2, congrArg Prod.snd hz⟩
-  · rintro ⟨hx, hy⟩
-    rcases (isConj_iff.mp hx) with ⟨z, hz⟩
-    rcases (isConj_iff.mp hy) with ⟨w, hw⟩
-    exact isConj_iff.mpr ⟨(z, w), Prod.ext hz hw⟩
-
 /-- Conjugacy classes of a direct product are pairs of conjugacy classes. -/
 public def conjClassesProdEquiv
     (G H : Type*) [Group G] [Group H] :
@@ -1655,23 +1597,6 @@ public lemma conjugateCharacter_representationCharacter_eq_dual
           (representation_character_inv_eq_star_character ρ g).symm
     _ = ρ.dual.character g := by
           rw [Representation.char_dual]
-
-public theorem isIrreducibleCharacterOnGroup_conjugateCharacter
-    {G : Type u} [Group G] [Finite G]
-    {χ : ClassFunction G}
-    (hχ : IsIrreducibleCharacterOnGroup χ) :
-    IsIrreducibleCharacterOnGroup (conjugateCharacter χ) := by
-  rcases hχ with ⟨n, ρ, hρirr, hχchar⟩
-  refine ⟨Module.finrank ℂ (Module.Dual ℂ (Fin n → ℂ)),
-    standardizeRepresentation ρ.dual, ?_, ?_⟩
-  · exact standardizeRepresentation_irreducible ρ.dual
-      (representation_dual_irreducible_of ρ hρirr)
-  · calc
-      conjugateCharacter χ = conjugateCharacter ρ.character := by rw [hχchar]
-      _ = ρ.dual.character := conjugateCharacter_representationCharacter_eq_dual ρ
-      _ = (standardizeRepresentation ρ.dual).character := by
-            ext g
-            exact (standardizeRepresentation_character ρ.dual g).symm
 
 public theorem conjugateCharacter_principalCharacter
     {G : Type u} [Group G] :
@@ -1856,32 +1781,6 @@ theorem proposition_1_5_d_rep
     (inducedCF H theta) (subgroupRestriction H (inducedCF H theta))
     base hbase hdeg hchi1 hparta hpartb hr
 
-theorem proposition_1_5_c_conjugate
-    {G ι : Type*} [Group G] [Finite G] [Fintype ι]
-    [DecidableEq ι] (H : Subgroup G) [Finite H] [H.Normal]
-    (theta phi : ClassFunction H) (conjs : ι → ClassFunction H) (fiber : G → ι)
-    (i : ι)
-    (hfiber : ∀ x : G, conjugateOnNormal H theta x = conjs (fiber x))
-    (hphi : phi = conjs i)
-    (hexists : ∃ g : G, fiber g = i) :
-    inducedCF H phi = inducedCF H theta :=
-  proposition_1_5_part_c_conjugate_induced_of_exists
-    H theta phi conjs fiber i hfiber hphi hexists
-
-
-theorem proposition_1_5_c_nonconjugate
-    {G ι : Type*} [Group G] [Finite G] [Fintype ι]
-    [DecidableEq ι] (H : Subgroup G) [Finite H] [H.Normal]
-    (phi theta : ClassFunction H) (conjs : ι → ClassFunction H)
-    (fiber : G → ι) (r : ℕ)
-    (hfiber : ∀ x : G, conjugateOnNormal H theta x = conjs (fiber x))
-    (hcount : ∀ i : ι, Nat.card {x // fiber x = i} = Nat.card H * r)
-    (hnotConj : ∀ i : ι, phi ≠ conjs i)
-    (horthDistinct :
-      ∀ i : ι, phi ≠ conjs i → scalarProduct H phi (conjs i) = 0) :
-    scalarProduct G (inducedCF H phi) (inducedCF H theta) = 0 :=
-  proposition_1_5_part_c_nonconjugate_induced
-    H phi theta conjs fiber r hfiber hcount hnotConj horthDistinct
 
 theorem proposition_1_5_c_nonconjugate_rep
     {G ι V W : Type*} [Group G] [Finite G] [Fintype ι]
@@ -1906,7 +1805,7 @@ theorem proposition_1_5_c_nonconjugate_rep
     exact scalarProduct_irreducible_representationCharacter_eq_zero_of_ne
       phi (conjs i) phiRep (conjRep i)
       hphi (hconjs i) hphi_irreducible (hconj_irreducible i) hne
-  exact proposition_1_5_c_nonconjugate
+  exact proposition_1_5_part_c_nonconjugate_induced
     H phi theta conjs fiber r hfiber hcount hnotConj horthDistinct
 
 theorem proposition_1_5_e
@@ -1944,7 +1843,7 @@ theorem proposition_1_5_e_rep
     (hρ_irreducible : Representation.IsIrreducible ρ)
     (hne_principal : ρ.character ≠ principalCharacter H) :
     orthogonal G (inducedCF H theta) (conjugateCharacter (inducedCF H theta)) := by
-  have hoddH : Odd (Nat.card H) := odd_natCard_subgroup_of_odd H hodd
+  have hoddH : Odd (Nat.card H) := section13_odd_card_subgroup_of_odd_group H hodd
   have hexclude : theta ≠ conjugateCharacter theta := by
     rw [htheta]
     exact proposition_1_1 hoddH ρ hρ_irreducible hne_principal
@@ -2062,7 +1961,7 @@ public lemma conjugateOrbit_fiber_count_of_inertia_card
   rw [conjugateOrbit_fiber_card_eq_inertia H theta a, hcardI]
 
 
-lemma subgroup_le_inertia_of_isClassFunction
+public lemma subgroup_le_inertia_of_isClassFunction
     {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
     (theta : ClassFunction H) (hclass : IsClassFunction theta) :
     H ≤ inertiaSubgroup H theta := by
@@ -2112,7 +2011,7 @@ lemma conjugateOrbit_fiber_count_of_relIndex
     (H.relIndex (inertiaSubgroup H theta))
     (inertia_card_eq_card_mul_relIndex_of_isClassFunction H theta hclass)
 
-private lemma relIndex_inertia_ne_zero
+public lemma relIndex_inertia_ne_zero
     {G : Type*} [Group G] [Finite G]
     (H : Subgroup G) [H.Normal] (theta : ClassFunction H) :
     H.relIndex (inertiaSubgroup H theta) ≠ 0 :=
@@ -2170,7 +2069,7 @@ theorem proposition_1_5_c_conjugate_orbit
     (hphi : phi = conjugateOrbitConj H theta i) :
     inducedCF H phi = inducedCF H theta := by
   classical
-  exact proposition_1_5_c_conjugate H theta phi
+  exact proposition_1_5_part_c_conjugate_induced_of_exists H theta phi
     (conjugateOrbitConj H theta) (conjugateOrbitFiber H theta) i
     (conjugateOrbit_hfiber H theta) hphi
     (conjugateOrbit_exists_fiber H theta i)
@@ -2570,3 +2469,130 @@ public theorem proposition_1_5_e_rep_dual_orbit_relIndex_canonical
     hne_principal
 
 end CFSG.Section1
+
+end
+
+namespace CFSG.Section9
+universe u
+
+public theorem conjugateCharacter_inducedCF_sec9
+    {G : Type u} [Group G] [Finite G]
+    (H : Subgroup G) [Finite H]
+    (theta : Section1.ClassFunction H) :
+    Section1.conjugateCharacter (Section1.inducedCF H theta) =
+      Section1.inducedCF H (Section1.conjugateCharacter theta) := by
+  classical
+  let := Fintype.ofFinite G
+  funext g
+  unfold Section1.conjugateCharacter Section1.inducedCF Section1.inducedClassFunction
+  calc
+    star ((Nat.card H : ℂ)⁻¹ *
+        ∑ x : G, (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0)) =
+      (Nat.card H : ℂ)⁻¹ *
+        star (∑ x : G,
+          (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0)) := by
+          simp
+    _ = (Nat.card H : ℂ)⁻¹ *
+        ∑ x : G, star
+          (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0) := by
+          rw [star_sum]
+    _ = (Nat.card H : ℂ)⁻¹ *
+        ∑ x : G,
+          (if hx : x * g * x⁻¹ ∈ H then
+            (Section1.conjugateCharacter theta) ⟨x * g * x⁻¹, hx⟩ else 0) := by
+          congr 1
+          refine Finset.sum_congr rfl ?_
+          intro x _hx
+          by_cases hmem : x * g * x⁻¹ ∈ H
+          · simp [hmem]
+            rfl
+          · simp [hmem]
+
+end CFSG.Section9
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+
+public theorem step7_card_conjClass_one
+    {G : Type u} [Group G] [Finite G] :
+    Nat.card (ConjClasses.mk (1 : G)).carrier = 1 := by
+  classical
+  let c : ConjClasses G := ConjClasses.mk (1 : G)
+  have : Unique c.carrier :=
+    { default := ⟨1, (ConjClasses.mem_carrier_iff_mk_eq).2 rfl⟩
+      uniq := by
+        intro x
+        apply Subtype.ext
+        exact step7_conjClass_one_eq_one (x := x) }
+  rw [Nat.card_eq_fintype_card]
+  exact Fintype.card_unique
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.Section9
+universe u w
+
+public theorem conjugateOnNormal_mul_left_of_mem_sec9
+    {G : Type u} [Group G] {H : Subgroup G} [H.Normal]
+    (θ : Section1.ClassFunction H)
+    (hθ : Section1.IsClassFunction θ)
+    {k w : G} (hk : k ∈ H) :
+    Section1.conjugateOnNormal H θ (k * w) =
+      Section1.conjugateOnNormal H θ w := by
+  ext h
+  let y : H := ⟨w * (h : G) * w⁻¹, (inferInstance : H.Normal).conj_mem h h.property w⟩
+  let z : H := ⟨(k * w) * (h : G) * (k * w)⁻¹,
+    (inferInstance : H.Normal).conj_mem h h.property (k * w)⟩
+  have hz : z = ⟨k, hk⟩ * y * (⟨k, hk⟩ : H)⁻¹ := by
+    apply Subtype.ext
+    simp [z, y, mul_assoc]
+  have hclass := hθ ⟨k, hk⟩ y
+  change θ z = θ y
+  rw [hz]
+  exact hclass
+
+end CFSG.Section9
+
+namespace CFSG.Section7
+universe u
+
+public theorem theorem_7_8_b_conjugateOrbitConj_injective
+    {G : Type u} [Group G]
+    (H : Subgroup G) [H.Normal]
+    (θ : Section1.ClassFunction H) :
+    Function.Injective (Section1.conjugateOrbitConj H θ) := by
+  intro i j hij
+  revert hij
+  refine Quotient.inductionOn₂ i j ?_
+  intro x y hxy
+  apply Quotient.sound
+  change Section1.conjugateOnNormal H θ x = Section1.conjugateOnNormal H θ y
+  simpa [Section1.conjugateOrbitConj] using hxy
+
+end CFSG.Section7
+
+namespace CFSG.Section5
+
+public theorem _root_.CFSG.Section5.scalarProduct_sub_left_pf53
+    {G : Type*} [Finite G]
+    (φ₁ φ₂ ψ : Section1.ClassFunction G) :
+    Section1.scalarProduct G (φ₁ - φ₂) ψ =
+      Section1.scalarProduct G φ₁ ψ - Section1.scalarProduct G φ₂ ψ := by
+  rw [sub_eq_add_neg, Section1.scalarProduct_add_left]
+  rw [show -φ₂ = (-1 : ℂ) • φ₂ by ext g; simp]
+  rw [Section1.scalarProduct_smul_left]
+  ring
+
+end CFSG.Section5
+
+namespace CFSG.Section5
+
+public theorem scalarProduct_zero_smul_both_pf53
+    {G : Type*} [Finite G]
+    {φ ψ : Section1.ClassFunction G} {z w : ℂ}
+    (h : Section1.scalarProduct G φ ψ = 0) :
+    Section1.scalarProduct G (z • φ) (w • ψ) = 0 := by
+  rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right, h]
+  simp
+
+end CFSG.Section5

@@ -33,3 +33,29 @@ open CFSG.KC.Ord CFSG.KC.LQT.L
 end CFSG.KC.LQT.NP
 
 end
+
+namespace CFSG.KC.LQT.NP
+
+public theorem letO_eq (y : Nat) (k : Nat → Option (List Nat)) : letO y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.LQT.NP
+
+namespace CFSG.KC.LQT.NP
+
+public theorem revN_eq (l : List Nat) : revN l = l.reverse := by
+  suffices h : ∀ acc, List.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
+      (fun x _ ih acc => ih (List.cons x acc)) l acc = l.reverse ++ acc by
+    have e := h []
+    rw [List.append_nil] at e
+    exact e
+  induction l with
+  | nil => intro acc; rfl
+  | cons x l ih =>
+    intro acc
+    change List.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
+      (fun x _ ih acc => ih (List.cons x acc)) l (x :: acc) = _
+    rw [ih]
+    simp
+
+end CFSG.KC.LQT.NP

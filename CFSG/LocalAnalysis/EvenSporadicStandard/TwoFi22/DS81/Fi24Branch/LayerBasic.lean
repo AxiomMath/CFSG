@@ -13,22 +13,6 @@ open Subgroup
 
 variable {B : Type} [Group B] [Finite B]
 
-theorem centralizer_layer_eq_bot (hodd : CFSG.pPrimeCore 2 B = ⊥) (h2 : CFSG.pCore 2 B = ⊥) :
-    centralizer (CFSG.layer B : Set B) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [eq_bot_iff]
-  intro c hc
-  rw [← h2]
-  refine CFSG.EvenSporadicStandard.TwoB.Layer54.mem_pCore_of_centralizes_layer hodd ?_ ?_
-  · intro c' hc' y
-    rw [h2] at hc'
-    rw [Subgroup.mem_bot.mp hc']
-    simp
-  · intro x hx
-    exact ((Subgroup.mem_centralizer_iff.mp hc) x (by
-      rw [CFSG.layer_eq_componentClassification B]
-      exact hx)).symm
-
 theorem center_component_eq_bot (hodd : CFSG.pPrimeCore 2 B = ⊥) (h2 : CFSG.pCore 2 B = ⊥)
     {K : Subgroup B} (hK : CFSG.IsComponent K) : center ↥K = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

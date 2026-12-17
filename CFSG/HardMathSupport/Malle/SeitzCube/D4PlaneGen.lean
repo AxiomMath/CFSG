@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.PhiRows
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.TwistedThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +23,7 @@ open CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator (PhiPlaneGenAt)
 theorem planeGen_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {p : ℕ}
     [Fact p.Prime] (h : PlaneGen Y' p) : PlaneGen Y p := by
   intro E hE hcard
-  refine closure_centralizers_transfer e E (h _ ?_ ?_)
+  refine closure_eq_top_of_mulEquiv e E (h _ ?_ ?_)
   · have : CFSG.IsElementaryAbelian p E := hE
     refine { toIsMulCommutative := ⟨⟨?_⟩⟩, exponent_dvd_p := ?_ }
     · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
@@ -37,22 +39,6 @@ theorem planeGen_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') 
       rw [← map_pow, elemPow_eq_one_of_isElementaryAbelian (p := p) (A := E) y hy, map_one]
   · rw [Subgroup.card_map_of_injective e.injective]
     exact hcard
-
-theorem isElementaryAbelian_map {X Z : Type*} [Group X] [Group Z] {p : ℕ} (f : X →* Z)
-    {E : Subgroup X} (hE : CFSG.IsElementaryAbelian p E) :
-    CFSG.IsElementaryAbelian p (E.map f) := by
-  refine { toIsMulCommutative := ⟨⟨?_⟩⟩, exponent_dvd_p := ?_ }
-  · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
-    have := congrArg (fun z : E => f (z : X))
-      (IsMulCommutative.is_comm.comm (⟨a, ha⟩ : E) ⟨b, hb⟩)
-    refine Subtype.ext ?_
-    change f a * f b = f b * f a
-    simpa using this
-  · refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-    rintro ⟨_, y, hy, rfl⟩
-    refine Subtype.ext ?_
-    change f y ^ p = 1
-    rw [← map_pow, elemPow_eq_one_of_isElementaryAbelian (p := p) (A := E) y hy, map_one]
 
 theorem planeGen_graphFixed
     {ℓ f p : ℕ} (hphi : PhiPlaneGenAt 1 p) (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
@@ -84,7 +70,7 @@ theorem planeGen_even {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y] {q : Pri
       nlinarith [hp5]
   have hinj := conj_injective_of_simple hnab
   let Ea : Subgroup (MulAut Y) := E.map (MulAut.conj : Y →* MulAut Y)
-  have hEa : CFSG.IsElementaryAbelian p Ea := isElementaryAbelian_map _ hE
+  have hEa : CFSG.IsElementaryAbelian p Ea := RankThree.PartOne.SRC.isElementaryAbelian_map' _ hE
   have hEacard : Nat.card Ea = p ^ 2 := by
     rw [Subgroup.card_map_of_injective hinj]; exact hcard
   have hinner : ∀ φ ∈ Ea, ∃ g : Y, φ = MulAut.conj g := by

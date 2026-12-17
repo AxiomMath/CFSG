@@ -161,9 +161,6 @@ theorem semi_inv_mem {A : GL (Fin n) K} (hA : A ∈ primeFormUnitary h (idGram K
   simp only [map_mul, map_inv, inv_inv]
 
 
-theorem glAut_glAut_inv (σ : K ≃+* K) (X : GL (Fin n) K) : glAut σ (glAut σ⁻¹ X) = X := by
-  rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
 theorem SemiActs.mem_normalizer {g : G} {A : GL (Fin n) K} {σ : K ≃+* K}
     (hg : SemiActs h φ g A σ) : g ∈ Subgroup.normalizer (φ.range : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -245,10 +242,6 @@ theorem eq_one_of_semiActs_of_mem_suPairs {g : G} {A B : GL (Fin n) K} {σ : K �
     (hB : (g, B) ∈ SUTorus.suPairs φ) : σ = 1 :=
   eq_of_semiActs hn hq hker hC hA (semiActs_one_iff.mpr ⟨hBU, hB⟩)
 
-theorem glAut_eq_map (σ : K ≃+* K) (X : GL (Fin n) K) :
-    glAut σ X = GeneralLinearGroup.map (σ : K →+* K) X :=
-  Units.ext rfl
-
 theorem SemiActs.pow {m : ℕ} {φ : ↥(unitarySU 2 f K (m + 1)) →* G} {g : G}
     {A : GL (Fin (m + 1)) K} {σ : K ≃+* K} (hg : SemiActs h φ g A σ) :
     ∀ k : ℕ, SemiActs h φ (g ^ k) (LinModel.twistNorm A σ k) (σ ^ k)
@@ -256,7 +249,7 @@ theorem SemiActs.pow {m : ℕ} {φ : ↥(unitarySU 2 f K (m + 1)) →* G} {g : G
     rw [pow_zero, pow_zero, LinModel.twistNorm_zero]
     exact semiActs_one φ
   | k + 1 => by
-    rw [pow_succ', pow_succ', LinModel.twistNorm_succ, ← glAut_eq_map]
+    rw [pow_succ', pow_succ', LinModel.twistNorm_succ, ← RankThree.PartTwo.Sec4.WitnessU4.glAut_eq_map]
     exact hg.mul (hg.pow k)
 
 end SUModel

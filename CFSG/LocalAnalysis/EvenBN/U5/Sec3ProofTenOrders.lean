@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Six
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelThree
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineA
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TenCoprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -26,13 +30,13 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
 theorem s4o_sc {X H : Subgroup G} (hX : IsPGroup 2 X) (hH : Odd (Nat.card H)) :
     Group.IsSolvable X ∧ (Nat.card H).Coprime (Nat.card X) := by
   have : Group.IsNilpotent X := hX.isNilpotent
-  exact ⟨inferInstance, Data.coprime_card_of_odd hH hX⟩
+  exact ⟨inferInstance, coprime_card_of_odd hH hX⟩
 
 theorem s4o_I_le_normalizer_U₁ (hd : d.Hyp) : d.I ≤ normalizer (d.U₁ : Set G) := by
   rw [d.U₁_eq hd.two_le]
   intro i hi
-  refine mem_normalizer_inf (d.I_le_normalizer_P hi)
-    (Prelim.normalizer_le_normalizer_centralizer d.I₁ ?_)
+  refine mem_normalizer_inf_of_mem (d.I_le_normalizer_P hi)
+    (normalizer_le_centralizer_normalizer d.I₁ ?_)
   exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun j hj =>
     d.I_comm (d.I₁_le_I hj) hi)
 
@@ -214,7 +218,7 @@ theorem Hyp.s4o_cFB₃ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hy
   exact s4o_card_mul_card_of_equivariant (X := d.F) (N := d.A₁) (A := d.F ⊔ d.B₃) (B := d.B₃)
     (H := H) hA₁F le_sup_right (hH.trans (hd.I_le_normalizer_F hGMS))
     (hH.trans d.I_le_normalizer_A₁)
-    (fun i hi => Common.mem_normalizer_sup (hd.I_le_normalizer_F hGMS (hH hi))
+    (fun i hi => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hd.I_le_normalizer_F hGMS (hH hi))
       (hd.s2a2_I_le_B₃ (hH hi)))
     (hH.trans hd.s2a2_I_le_B₃) hFs hFBs hFc hFBc ψ hψs hψk hequ
 
@@ -229,7 +233,7 @@ theorem Hyp.s4o_cB₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp
   obtain ⟨hAs, hAc⟩ := s4o_sc (s2a2_isPGroup_A₃ d) hodd
   have ha := s4o_card_mul_card_of_equivariant (X := d.B₆) (N := d.F ⊔ d.B₃) (A := d.A₃)
     (B := d.A₁) (H := H) hFB₃B₆ d.A₁_le_A₃ (hH.trans (hd.s2a2_I_le_B₆ hGMS))
-    (fun i hi => Common.mem_normalizer_sup (hd.I_le_normalizer_F hGMS (hH hi))
+    (fun i hi => BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hd.I_le_normalizer_F hGMS (hH hi))
       (hd.s2a2_I_le_B₃ (hH hi)))
     (hH.trans (fun i hi => hd.normalizer_B₁_inf_le_normalizer_A₃ (hd.I_le_normalizer_B₁ hi)))
     (hH.trans d.I_le_normalizer_A₁) hBs hAs hBc hAc ψ hψs hψk
@@ -333,14 +337,14 @@ theorem Hyp.s4o_card_C₃₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
   obtain ⟨-, -, -, ⟨h4, h4b⟩, -⟩ := d.sec2_1_two hd.two_le
   obtain ⟨-, -, -, -, -, -, hFB3, hFel, -, -⟩ := hd.sec3_4 hGMS
   have hA₁F : d.A₁ ≤ d.F := hFB3 ▸ inf_le_left
-  have : CFSG.IsElementaryAbelian 2 d.A₁ := isElementaryAbelian_of_le' hFel hA₁F
+  have : CFSG.IsElementaryAbelian 2 d.A₁ := GH74.GLS.isElementaryAbelian_le hFel hA₁F
   have hle : d.P ⊓ centralizer ((d.I₃ ⊓ d.I₆ : Subgroup G) : Set G) ≤
       normalizer ((d.P ⊓ centralizer (d.I₄ : Set G) : Subgroup G) : Set G) := by
     refine s2a2_le_normalizer_of_comm fun x hx n hn => ?_
     have hx' : x ∈ d.A₁ := h4 ▸ Subgroup.mem_sup_right hx
     have hn' : n ∈ d.A₁ := h4 ▸ Subgroup.mem_sup_left hn
     exact s4o_comm_of_mem hx' hn'
-  have key := Common.card_sup_mul_card_inf_eq hle
+  have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hle
   rw [← h4, h4b, Subgroup.card_bot, hd.card_C₄, d.card_A₁] at key
   have hq : 0 < (2 ^ f) ^ 2 := by positivity
   apply Nat.eq_of_mul_eq_mul_left hq
@@ -425,7 +429,7 @@ theorem sec3101Orders_of_hyp (hp : d.CaseHyp) (k : d.Know93) : d.Sec3101OrdersAl
       (hd.s4o_A₃_inf_I₂).2]
     ring
   have hcardS : Nat.card S = (2 ^ f) ^ 20 := by
-    have key := Common.card_sup_mul_card_inf_eq (A := d.E) (B := S ⊓ centralizer (d.I₂ : Set G))
+    have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.E) (B := S ⊓ centralizer (d.I₂ : Set G))
       (inf_le_left.trans hSE)
     rw [← sa.S_eq₂, sa.E_inf₂, Subgroup.card_bot, hd.card_E hGMS, hcI₂, mul_one] at key
     rw [key]
@@ -433,7 +437,7 @@ theorem sec3101Orders_of_hyp (hp : d.CaseHyp) (k : d.Know93) : d.Sec3101OrdersAl
   have hSDV : S = d.D ⊔ d.V₁ := by
     have hle : d.D ⊔ d.V₁ ≤ S := sup_le hDS hV₁S
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    have key := Common.card_sup_mul_card_inf_eq (A := d.D) (B := d.V₁) hV₁D
+    have key := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.D) (B := d.V₁) hV₁D
     rw [hDV, Subgroup.card_bot, se.card_D, hd.card_V₁ hGMS, mul_one] at key
     rw [hcardS, key]
     ring_nf
@@ -449,7 +453,7 @@ theorem sec3101Orders_of_hyp (hp : d.CaseHyp) (k : d.Know93) : d.Sec3101OrdersAl
     ring
   · rw [hO4 _ d.I₅_le_I, hd.card_C₅]
     ring
-  · rw [hO4 _ (s2a2_I₆_le_I d), hd.s4o_P_inf_I₆, d.card_CPI₆]
+  · rw [hO4 _ (n1_I₆_le_I d), hd.s4o_P_inf_I₆, d.card_CPI₆]
   · rw [hO4 _ (inf_le_left.trans d.I₃_le_I), hd.s4o_card_C₃₆ hGMS]
     ring
   · rw [hd.s4o_cF hGMS d.I₅_le_I, hd.s4o_card_A₁_inf_C₅]

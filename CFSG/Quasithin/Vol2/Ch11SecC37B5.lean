@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecC37B4
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,23 +13,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isHallTwoPrimeOf_conj {U X : Subgroup G}
-    (hU : QuasithinUnique.Lin2.IsHallTwoPrimeOf U X) {y : G} (hy : y ∈ X) :
-    QuasithinUnique.Lin2.IsHallTwoPrimeOf (U.map (MulAut.conj y).toMonoidHom) X := by
-  obtain ⟨hUX, hodd, k, hk⟩ := hU
-  have hc : Nat.card (U.map (MulAut.conj y).toMonoidHom) = Nat.card U :=
-    Subgroup.card_map_of_injective (MulAut.conj y).injective
-  have hle : U.map (MulAut.conj y).toMonoidHom ≤ X := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact X.mul_mem (X.mul_mem hy (hUX hu)) (X.inv_mem hy)
-  refine ⟨hle, hc ▸ hodd, k, ?_⟩
-  have h1 := Subgroup.relIndex_mul_card (U.map (MulAut.conj y).toMonoidHom) X
-  have h2 := Subgroup.relIndex_mul_card U X
-  rw [inf_eq_left.mpr hle, hc] at h1
-  rw [inf_eq_left.mpr hUX, hk] at h2
-  rw [← h2] at h1
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
 
 namespace Set37
 
@@ -55,9 +40,9 @@ theorem VZ_inf_centralizer_K (i : Inp37) (hJ : L = ⁅L, thompsonJ T⁆) {D : Su
     inf_le_left.trans s.VZ_le_T
   have hTC : T ≤ Subgroup.normalizer
       ((VZ T H ⊓ Subgroup.centralizer (oTwoUpper H : Set G) : Subgroup G) : Set G) :=
-    fun t ht => F7.mem_normalizer_inf (le_normalizer_VZ T H (s.T_le ht))
-      (le_normalizer_centralizer (s.T_le.trans (le_normalizer_oTwoUpper H)) ht)
-  have h1 := SecB.inf_centralizer_ne_bot s.hyp.fsu.sylow.1 hCT hTC hne
+    fun t ht => ABGLocalTools.mem_normalizer_inf (le_normalizer_VZ T H (s.T_le ht))
+      (le_normalizer_centralizer_of_le (s.T_le.trans (le_normalizer_oTwoUpper H)) ht)
+  have h1 := inf_centralizer_ne_bot_of_le s.hyp.fsu.sylow.1 hCT hTC hne
   obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h1
   have huZ : u ∈ quasithinOmegaOneCenter T :=
     Subgroup.subset_closure ⟨⟨hCT hu.1, hu.2⟩, s.isElemAbelian_VZ.2 u hu.1.1⟩
@@ -74,7 +59,7 @@ theorem card_fix_V_le (i : Inp37) (hVL : fsuV T I ⊓ Subgroup.centralizer (L : 
     Nat.card ↥(fsuV T I ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G)) ≤ 2 ^ n := by
   obtain ⟨hc, -, -, -, hk⟩ := i.h1102 G T L I n s.hyp
   have hLV : L ≤ Subgroup.normalizer (fsuV T I : Set G) := SecA.L_le_normalizer_fsuV s.hyp
-  have hS := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn s.sylow_TL hLV
+  have hS := AutOn.isSylowTwoOf_autOn s.sylow_TL hLV
   have hV2 : ∀ w : ↥(fsuV T I), w ^ 2 = 1 := fun w =>
     Subtype.ext (by simpa using (SecA.isElemAbelian_fsuV s.hyp).2 w w.2)
   have hZ1 : Nat.card ↥((Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I)) = 1 := by
@@ -90,7 +75,7 @@ theorem card_fix_V_le (i : Inp37) (hVL : fsuV T I ⊓ Subgroup.centralizer (L : 
     refine Nat.card_le_card_of_injective (fun x => ⟨⟨x, x.2.1⟩, ?_⟩) ?_
     · rintro σ ⟨z, hz, rfl⟩
       have h1 : conjAct (fsuV T I) z ⟨x, x.2.1⟩ = ⟨x, x.2.1⟩ :=
-        Subtype.ext ((conjAct_apply_coe _ z _).trans (by
+        Subtype.ext ((M22F.conjAct_apply_m22f _ z _).trans (by
           show (z : G) * x * (z : G)⁻¹ = x
           rw [Subgroup.mem_centralizer_iff.mp x.2.2 z (Subgroup.mem_subgroupOf.mp hz),
             mul_inv_cancel_right]))

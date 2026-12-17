@@ -25,7 +25,7 @@ private noncomputable def latD {τ : Tag} (Δ : Finset (Fin τ.rank → ℤ)) :
 private lemma cLin_apply {τ : Tag} (Δ : Finset (Fin τ.rank → ℤ)) (x : Δ → ℤ) :
     cLin Δ x = ∑ β : Δ, x β • corootVec (β : Fin τ.rank → ℤ) := by
   ext i
-  simp [cLin, corootMat, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, mul_comm]
+  simp [cLin, corootMat, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, mul_comm]
 
 private lemma cLin_injective {τ : Tag} {Δ : Finset (Fin τ.rank → ℤ)}
     (hind : LinearIndependent ℤ fun β : Δ => corootVec (β : Fin τ.rank → ℤ)) :
@@ -208,7 +208,7 @@ private lemma gram_det_ne_zero {τ : Tag} {Δ : Finset (Fin τ.rank → ℤ)}
     (gram Δ).det ≠ 0 := by
   intro hdet
   obtain ⟨z, hz_ne, hz⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-  have hC : cLin Δ z = (corootMat Δ).mulVec z := by rw [cLin, Matrix.toLin'_apply]
+  have hC : cLin Δ z = (corootMat Δ).mulVec z := by rw [cLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hquad : dotProduct ((corootMat Δ).mulVec z) ((corootMat Δ).mulVec z) = 0 := by
     calc
       dotProduct ((corootMat Δ).mulVec z) ((corootMat Δ).mulVec z)

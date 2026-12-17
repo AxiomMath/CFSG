@@ -176,3 +176,348 @@ theorem glaPLayer_fixSubgroup_sup_eq_top_of_perfect (hK : ⁅(⊤ : Subgroup K),
 end Join
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Bal207
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+
+public theorem excRee_map_fixSubgroup_of_commute {S : Type} [Group S] (β ω : MulAut S)
+    (hω : ω * β = β * ω) : (fixSubgroup β).map ω.toMonoidHom = fixSubgroup β := by
+  have hcomm : ∀ x, ω (β x) = β (ω x) := fun x => congrArg (fun φ : MulAut S => φ x) hω
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    have hx' : β x = x := hx
+    show β (ω x) = ω x
+    rw [← hcomm, hx']
+  · intro hy
+    have hy' : β y = y := hy
+    refine ⟨ω.symm y, ?_, ω.apply_symm_apply y⟩
+    show β (ω.symm y) = ω.symm y
+    apply ω.injective
+    rw [hcomm, ω.apply_symm_apply]
+    exact hy'
+
+end CFSG.HardMathSupport.Dickson.Bal207
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256e
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
+open scoped commutatorElement
+variable {S : Type} {T : Type} [Group S] [Group T]
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr (e : S ≃* T) (β : MulAut S) :
+    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* T) := by
+  ext x
+  rw [mem_fixSubgroup]
+  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
+  rw [mem_fixSubgroup]
+  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
+  exact e.eq_symm_apply.symm
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256e
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I142N
+
+public theorem fixSubgroup_map_of_comm {S : Type} [Group S] {z e : MulAut S} (he : e * z = z * e) :
+    (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup z).map e.toMonoidHom =
+      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup z := by
+  have key : ∀ u : S, e (z u) = z (e u) := fun u => by
+    have := congrArg (fun f : MulAut S => f u) he
+    simpa [MulAut.mul_apply] using this
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    have hy' : z y = y := hy
+    show z (e y) = e y
+    rw [← key, hy']
+  · intro hx
+    have hx' : z x = x := hx
+    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
+    show z (e.symm x) = e.symm x
+    apply e.injective
+    rw [key, e.apply_symm_apply]
+    exact hx'
+
+end CFSG.LocalAnalysis.GLTheoremA.I142N
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem _root_.CFSG.StandardType.ggTBJ_fixSubgroup_conj {Q : Type*} [Group Q] (t : Q) :
+    fixSubgroup (MulAut.conj t) = Subgroup.centralizer ({t} : Set Q) := by
+  ext y
+  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
+  constructor
+  · intro h
+    calc y * t = (t * y * t⁻¹) * t := by rw [h]
+      _ = t * y := by group
+  · intro h
+    rw [← h]; group
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.StandardType
+
+public theorem tptd_map_fixSubgroup_eq {G H : Type*} [Group G] [Group H] (e : G ≃* H)
+    (α : MulAut G) (β : MulAut H) (h : MulAut.congr e α = β) :
+    (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map e.toMonoidHom =
+      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := by
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    change α x = x at hx
+    change β (e x) = e x
+    rw [← h]
+    change e (α (e.symm (e x))) = e x
+    rw [MulEquiv.symm_apply_apply, hx]
+  · intro hy
+    change β y = y at hy
+    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
+    change α (e.symm y) = e.symm y
+    apply e.injective
+    rw [MulEquiv.apply_symm_apply]
+    change (MulAut.congr e α) y = y
+    rw [h, hy]
+
+end CFSG.StandardType
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding {S G : Type*} [Group S] [Group G] (ι : S →* G)
+    (hι : Function.Injective ι) (β : MulAut S) (y : G) (hy : ∀ s, ι (β s) = y * ι s * y⁻¹) :
+    (fixSubgroup β).map ι = ι.range ⊓ Subgroup.centralizer {y} := by
+  apply le_antisymm
+  · rintro _ ⟨s, hs, rfl⟩
+    have hβs : β s = s := mem_fixSubgroup.1 hs
+    have h1 : ι s = y * ι s * y⁻¹ := by rw [← hy s, hβs]
+    have hcomm : ι s * y = y * ι s := by
+      calc ι s * y = (y * ι s * y⁻¹) * y := by rw [← h1]
+        _ = y * ι s := inv_mul_cancel_right _ _
+    exact Subgroup.mem_inf.2
+      ⟨MonoidHom.mem_range.2 ⟨s, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 hcomm⟩
+  · intro x hx
+    obtain ⟨hr, hc⟩ := Subgroup.mem_inf.1 hx
+    obtain ⟨s, rfl⟩ := MonoidHom.mem_range.1 hr
+    have hcomm : ι s * y = y * ι s := Subgroup.mem_centralizer_singleton_iff.1 hc
+    refine Subgroup.mem_map.2 ⟨s, ?_, rfl⟩
+    rw [mem_fixSubgroup]
+    apply hι
+    rw [hy s, ← hcomm, mul_inv_cancel_right]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10F
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem fixSubgroup_map_congr {S R : Type} [Group S] [Group R] (e : S ≃* R) (β : MulAut S) :
+    (fixSubgroup β).map e.toMonoidHom = fixSubgroup (MulAut.congr e β) := by
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    have hy' : β y = y := hy
+    show MulAut.congr e β (e y) = e y
+    simp [MulAut.congr, hy']
+  · intro hx
+    have hx' : e (β (e.symm x)) = x := hx
+    refine ⟨e.symm x, ?_, by simp⟩
+    show β (e.symm x) = e.symm x
+    apply e.injective
+    rw [hx', MulEquiv.apply_symm_apply]
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10F
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthD4
+open CFSG.HardMathSupport.Solomon.Coordinator
+variable {S : Type} [Group S]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.I1431C2.fixSubgroup_inv_eq' (β : MulAut S) : fixSubgroup β⁻¹ = fixSubgroup β := by
+  ext x
+  show β⁻¹ x = x ↔ β x = x
+  constructor
+  · intro h
+    calc β x = β (β⁻¹ x) := by rw [h]
+      _ = x := MulAut.apply_inv_self _ β x
+  · intro h
+    calc β⁻¹ x = β⁻¹ (β x) := by rw [h]
+      _ = x := MulAut.inv_apply_self _ β x
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthD4
+
+namespace CFSG.LocalAnalysis.GLTheoremA.LevelLieG2E
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
+
+public theorem fixSubgroup_sq {S : Type*} [Group S] (α : MulAut S) (h : α ^ 3 = 1) :
+    fixSubgroup (α ^ 2) = fixSubgroup α := by
+  ext x
+  rw [mem_fixSubgroup, mem_fixSubgroup]
+  constructor
+  · intro hx
+    have h1 : (α ^ 2) x = x := hx
+    have h2 : α = (α ^ 2) ^ 2 := by
+      rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_add, h, one_mul, pow_one]
+    rw [h2, pow_two, MulAut.mul_apply, h1, h1]
+  · intro hx
+    have h1 : α x = x := hx
+    show (α ^ 2) x = x
+    rw [pow_two, MulAut.mul_apply, h1, h1]
+
+end CFSG.LocalAnalysis.GLTheoremA.LevelLieG2E
+
+namespace CFSG.LocalAnalysis.GLTheoremA.F151
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.u42_fix_conj {R : Type} [Group R] (x : R) :
+    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) := by
+  ext z
+  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
+  constructor
+  · intro hz
+    calc z * x = (x * z * x⁻¹) * x := by rw [hz]
+      _ = x * z := by group
+  · intro hz
+    calc x * z * x⁻¹ = (z * x) * x⁻¹ := by rw [hz]
+      _ = z := by group
+
+end CFSG.LocalAnalysis.GLTheoremA.F151
+
+namespace CFSG.HardMathSupport.Dickson.I271.Amb
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (α : MulAut S) :
+    fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map e.toMonoidHom := by
+  ext y
+  rw [Subgroup.mem_map]
+  constructor
+  · intro hy
+    rw [mem_fixSubgroup] at hy
+    have h2 : e (α (e.symm y)) = y := hy
+    refine ⟨e.symm y, ?_, by simp⟩
+    rw [mem_fixSubgroup]
+    have h3 := congrArg e.symm h2
+    simpa using h3
+  · rintro ⟨x, hx, rfl⟩
+    rw [mem_fixSubgroup] at hx
+    rw [mem_fixSubgroup]
+    show e (α (e.symm (e x))) = e x
+    rw [MulEquiv.symm_apply_apply, hx]
+
+end CFSG.HardMathSupport.Dickson.I271.Amb
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSF4SU3
+
+public theorem alpha_eq_one_of_beta_eq_one {K Q : Type*} [Group K] [Group Q] (π : K →* Q)
+    (hker : π.ker ≤ Subgroup.center K) (α : MulAut K) (β : MulAut Q)
+    (hαβ : ∀ k, π (α k) = β (π k)) (hperf : commutator K = ⊤) (hβ : β = 1) : α = 1 := by
+  have hfix : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ ≤ fixSubgroup α := by
+    rw [Subgroup.commutator_le]
+    intro k₁ _ k₂ _
+    exact comm_mem_fixSubgroup π hker α β hαβ (by rw [mem_fixSubgroup, hβ]; rfl)
+      (by rw [mem_fixSubgroup, hβ]; rfl)
+  rw [← _root_.commutator_def, hperf] at hfix
+  refine MulEquiv.ext fun k => ?_
+  exact mem_fixSubgroup.1 (hfix (Subgroup.mem_top k))
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSF4SU3
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.U38
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+variable {Q : Type*} [Group Q]
+
+public theorem fixSubgroup_inv (β : MulAut Q) : fixSubgroup β⁻¹ = fixSubgroup β := by
+  ext y
+  rw [mem_fixSubgroup, mem_fixSubgroup]
+  constructor
+  · intro h
+    calc β y = β (β⁻¹ y) := by rw [h]
+      _ = y := MulAut.apply_inv_self _ β y
+  · intro h
+    calc β⁻¹ y = β⁻¹ (β y) := by rw [h]
+      _ = y := MulAut.inv_apply_self _ β y
+
+end CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.U38
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.U38
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+variable {Q : Type*} [Group Q]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.LevelLieG2E.fixSubgroup_conj_map (κ β : MulAut Q) :
+    fixSubgroup (κ * β * κ⁻¹) = (fixSubgroup β).map κ.toMonoidHom := by
+  ext y
+  rw [mem_fixSubgroup, Subgroup.mem_map]
+  constructor
+  · intro h
+    refine ⟨κ⁻¹ y, ?_, MulAut.apply_inv_self _ κ y⟩
+    rw [mem_fixSubgroup]
+    have h1 : κ (β (κ⁻¹ y)) = y := h
+    calc β (κ⁻¹ y) = κ⁻¹ (κ (β (κ⁻¹ y))) := (MulAut.inv_apply_self _ κ _).symm
+      _ = κ⁻¹ y := by rw [h1]
+  · rintro ⟨z, hz, rfl⟩
+    rw [mem_fixSubgroup] at hz
+    change κ (β (κ⁻¹ (κ z))) = κ z
+    rw [MulAut.inv_apply_self, hz]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.U38
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k {S G : Type*} [Group S] [Group G] (e : S ≃* G) (β : MulAut S) :
+    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* G) := by
+  ext x
+  rw [mem_fixSubgroup]
+  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
+  rw [mem_fixSubgroup]
+  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
+  exact e.eq_symm_apply.symm
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
+
+public theorem kdc_fixSubgroup_one {K : Type} [Group K] :
+    fixSubgroup (1 : MulAut K) = ⊤ := by
+  ext x
+  rw [mem_fixSubgroup]
+  simp
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
+
+public theorem rtd_fixSubgroup_one {K : Type*} [Group K] : fixSubgroup (1 : MulAut K) = ⊤ := by
+  ext x
+  rw [mem_fixSubgroup]
+  simp
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256d
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
+
+public theorem fixSubgroup_congr {S T : Type*} [Group S] [Group T] (e : S ≃* T) (β : MulAut S) :
+    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map e.toMonoidHom := by
+  ext x
+  rw [mem_fixSubgroup, Subgroup.mem_map_equiv, mem_fixSubgroup]
+  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
+  exact e.eq_symm_apply.symm
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256d
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTwistedE6
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+variable {S : Type} [Group S]
+
+public theorem fixSubgroup_le_pow (α : MulAut S) (n : ℕ) : fixSubgroup α ≤ fixSubgroup (α ^ n) := by
+  intro x hx
+  rw [mem_fixSubgroup] at hx ⊢
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [pow_succ, MulAut.mul_apply, hx]; exact ih
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTwistedE6

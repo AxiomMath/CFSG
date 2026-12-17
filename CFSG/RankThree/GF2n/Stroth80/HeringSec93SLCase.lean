@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec311Stmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec312SLData
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Nt
 public import CFSG.RankThree.GF2n.Stroth80.Sec57B
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -69,17 +70,17 @@ theorem slPair_quotSat (h34 : Stroth34Statement)
     hSL
   have hs : Sec5Hyp hc n t := ⟨hw, hn, hno, hgen, ht, htQ⟩
   subst hL₁ hL₂
-  have hLR₁ : conjSubgroup m₁ (LB M Q B) ≤ Rt M (LB M Q B) t := conjSubgroup_le_Rt hm₁ ht₁
-  have hLR₂ : conjSubgroup m₂ (LB M Q B) ≤ Rt M (LB M Q B) t := conjSubgroup_le_Rt hm₂ ht₂
+  have hLR₁ : conjSubgroup m₁ (LB M Q B) ≤ Rt M (LB M Q B) t := aux_le_Rt hm₁ ht₁
+  have hLR₂ : conjSubgroup m₂ (LB M Q B) ≤ Rt M (LB M Q B) t := aux_le_Rt hm₂ ht₂
   have hXR : conjSubgroup m₁ (LB M Q B) ⊔ conjSubgroup m₂ (LB M Q B) ≤ Rt M (LB M Q B) t :=
     sup_le hLR₁ hLR₂
   have hR : Rt M (LB M Q B) t ≠ LB M Q B := by
     intro hRL
     apply h12
     have c₁ : Nat.card (conjSubgroup m₁ (LB M Q B)) = Nat.card (LB M Q B) :=
-      card_conjSubgroup _ _
+      natCard_conjSubgroup _ _
     have c₂ : Nat.card (conjSubgroup m₂ (LB M Q B)) = Nat.card (LB M Q B) :=
-      card_conjSubgroup _ _
+      natCard_conjSubgroup _ _
     have e₁ : conjSubgroup m₁ (LB M Q B) = LB M Q B :=
       Subgroup.eq_of_le_of_card_ge (hLR₁.trans hRL.le) c₁.ge
     have e₂ : conjSubgroup m₂ (LB M Q B) = LB M Q B :=

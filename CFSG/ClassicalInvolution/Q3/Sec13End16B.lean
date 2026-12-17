@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4AECover
 public import CFSG.ClassicalInvolution.Q3.Sec13End16F
 import CFSG.ClassicalInvolution.Q3.Sec13AECoverEven
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPfMembers
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Models
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -32,7 +35,7 @@ namespace Sit16
 
 variable {Ω : Set (Subgroup G)} {K K' W : Subgroup G} {z u e g : G}
 
-private theorem e16b_comm_normalizer (c : Sit16 Ω K K' W z u e g) {x : G}
+public theorem e16b_comm_normalizer (c : Sit16 Ω K K' W z u e g) {x : G}
     (hx : x ∈ Subgroup.normalizer (W : Set G)) : x * e = e * x := by
   have he : e ∈ W ⊓ Asc77.centerIn (Subgroup.normalizer (W : Set G)) := by
     rw [← c.data.he]
@@ -43,7 +46,7 @@ private theorem e16b_comm_normalizer (c : Sit16 Ω K K' W z u e g) {x : G}
   rw [show (y : G) = e from hye] at h1
   exact h1
 
-private theorem e16b_le_centralizer (c : Sit16 Ω K K' W z u e g) {L : Subgroup G}
+public theorem e16b_le_centralizer (c : Sit16 Ω K K' W z u e g) {L : Subgroup G}
     (hL : L ≤ Subgroup.normalizer (W : Set G)) : L ≤ Subgroup.centralizer ({e} : Set G) :=
   fun _ hx => Subgroup.mem_centralizer_singleton_iff.mpr (e16b_comm_normalizer c (hL hx))
 
@@ -132,53 +135,6 @@ theorem centMembers_oneClass (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (h9 :
   refine ⟨b * a⁻¹, Subgroup.mul_mem _ hb (Subgroup.inv_mem _ ha), ?_⟩
   rw [conjSub_mul, ← haL, conjSub_inv_conjSub, hbL]
 
-theorem exists_member_le_centralizer_not_le_normalizer (c : Sit16 Ω K K' W z u e g)
-    (h : EndHyp Ω) (h9 : Perp9 Ω) (h13 : zGroup Ω ≠ eGroup Ω K) :
-    ∃ R ∈ Ω, R ≤ Subgroup.centralizer ({e} : Set G) ∧ ¬ R ≤ Subgroup.normalizer (W : Set G) :=
-  exists_member_centralizer_not_normalizer c h h9 h13
-
-private theorem e16b6_comm_normalizer (c : Sit16 Ω K K' W z u e g) {x : G}
-    (hx : x ∈ Subgroup.normalizer (W : Set G)) : x * e = e * x := by
-  have he : e ∈ W ⊓ Asc77.centerIn (Subgroup.normalizer (W : Set G)) := by
-    rw [← c.data.he]
-    exact Subgroup.subset_closure rfl
-  obtain ⟨y, hy, hye⟩ := Subgroup.mem_map.mp he.2
-  have hyc := Subgroup.mem_center_iff.mp hy ⟨x, hx⟩
-  have h1 : x * (y : G) = (y : G) * x := congrArg Subtype.val hyc
-  rw [show (y : G) = e from hye] at h1
-  exact h1
-
-private theorem e16b6_le_centralizer (c : Sit16 Ω K K' W z u e g) {L : Subgroup G}
-    (hL : L ≤ Subgroup.normalizer (W : Set G)) : L ≤ Subgroup.centralizer ({e} : Set G) :=
-  fun _ hx => Subgroup.mem_centralizer_singleton_iff.mpr (e16b6_comm_normalizer c (hL hx))
-
-omit [Finite G] in
-private theorem e16b6_mem_sup {K K' : Subgroup G} (hc : Commutes K K') {x : G}
-    (hx : x ∈ K ⊔ K') : ∃ k ∈ K, ∃ k' ∈ K', x = k * k' := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ k' ∈ K', x = k * k'}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, k₁', hk₁', rfl⟩ ⟨k₂, hk₂, k₂', hk₂', rfl⟩
-        refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₁' * k₂', K'.mul_mem hk₁' hk₂', ?_⟩
-        have e := hc k₂ hk₂ k₁' hk₁'
-        calc k₁ * k₁' * (k₂ * k₂') = k₁ * (k₁' * k₂) * k₂' := by group
-          _ = k₁ * (k₂ * k₁') * k₂' := by rw [← e]
-          _ = k₁ * k₂ * (k₁' * k₂') := by group
-      one_mem' := ⟨1, K.one_mem, 1, K'.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, k', hk', rfl⟩
-        refine ⟨k⁻¹, K.inv_mem hk, k'⁻¹, K'.inv_mem hk', ?_⟩
-        have e := hc k hk k' hk'
-        calc (k * k')⁻¹ = k'⁻¹ * k⁻¹ := by group
-          _ = k⁻¹ * k'⁻¹ := by
-            have e' : (k' * k)⁻¹ = (k * k')⁻¹ := by rw [e]
-            rw [mul_inv_rev, mul_inv_rev] at e'
-            exact e'.symm }
-  have hle : K ⊔ K' ≤ P := by
-    refine sup_le (fun k hk => ⟨k, hk, 1, K'.one_mem, by simp⟩)
-      (fun k' hk' => ⟨1, K.one_mem, k', hk', by simp⟩)
-  exact hle hx
-
 private theorem e16b6_memb (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) :
     K ∈ centMembers Ω e ∧ K' ∈ centMembers Ω e ∧ conjSub g K ∈ centMembers Ω e := by
   have hle : (⨆ R ∈ DSet Ω W, R) ≤ Subgroup.normalizer (W : Set G) :=
@@ -194,10 +150,10 @@ private theorem e16b6_memb (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) :
     have hy' := Subgroup.mul_mem _ (Subgroup.mul_mem _ hgN (hKN hy)) (Subgroup.inv_mem _ hgN)
     have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
     rwa [e] at hy'
-  refine ⟨Generic.mem_centMembers.mpr ⟨c.twin.mem, e16b6_le_centralizer c hKN⟩,
-    Generic.mem_centMembers.mpr ⟨c.twin.mem_twin.1, e16b6_le_centralizer c hK'N⟩,
+  refine ⟨Generic.mem_centMembers.mpr ⟨c.twin.mem, e16b_le_centralizer c hKN⟩,
+    Generic.mem_centMembers.mpr ⟨c.twin.mem_twin.1, e16b_le_centralizer c hK'N⟩,
     Generic.mem_centMembers.mpr ⟨h.thmD.hyp.conjInvariant g K c.twin.mem,
-      e16b6_le_centralizer c hJN⟩⟩
+      e16b_le_centralizer c hJN⟩⟩
 
 private theorem e16b6_e_mem (c : Sit16 Ω K K' W z u e g)
     (hKP : K ∈ centMembers Ω e) (hK'P : K' ∈ centMembers Ω e)
@@ -271,7 +227,7 @@ private theorem e16b6_false_of_odd (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω)
       rw [← map_mul, h2, map_one]
     calc φ ⟨u, hu⟩ = (φ ⟨u * e, hte⟩)⁻¹ := eq_inv_of_mul_eq_one_left h1.symm
       _ = φ ⟨u * e, hte⟩ := inv_eq_of_mul_eq_one_right hsq
-  obtain ⟨k, hkK, k', hk'K', hkk⟩ := e16b6_mem_sup hcomm c.data.hu
+  obtain ⟨k, hkK, k', hk'K', hkk⟩ := Asc77.exists_mul_of_mem_sup_of_commutes hcomm c.data.hu
   have hkX : k ∈ pSpan (centMembers Ω e) := hKX hkK
   have hk'X : k' ∈ pSpan (centMembers Ω e) := hK'X hk'K'
   have hk_mem : φ ⟨k, hkX⟩ ∈ (AE.memAt α hα b).map (AE.mkQ n) := by
@@ -460,12 +416,6 @@ private theorem e16b6_range (n : ℕ) :
 
 
 omit [Finite G] in
-private theorem e16b6_ne_of_inv {A B : Subgroup G} {a b : G} (hA : IsUniqueInvolution A a)
-    (hB : IsUniqueInvolution B b) (hab : a ≠ b) : A ≠ B := by
-  rintro rfl
-  exact hab (hA.eq hB)
-
-omit [Finite G] in
 private theorem e16b6_central (x : G) (hx : x ∈ pSpan (centMembers Ω e)) : x * e = e * x :=
   Subgroup.mem_centralizer_singleton_iff.mp ((pSpan_le (fun _L hL => hL.2) : pSpan (centMembers Ω e) ≤
       Subgroup.centralizer ({e} : Set G)) hx)
@@ -545,18 +495,18 @@ private theorem e16b6_false_of_uniqueW (c : Sit16 Ω K K' W z u e g) (h : EndHyp
   have hKK' : K ≠ K' := c.twin.ne
   have hcKK' : conjSub g K ≠ conjSub g K' := fun hh => c.twin.ne (conjSub_injective g hh)
   have hII' : I ≠ I' := Ne.symm hI'ne
-  have n1 : K ≠ conjSub g K := e16b6_ne_of_inv hzK hJinv hu_ne_ue
-  have n2 : K ≠ conjSub g K' := e16b6_ne_of_inv hzK hJ'inv hu_ne_ue
-  have n3 : K ≠ I := e16b6_ne_of_inv hzK hIinv (fun hh => hzt_ne_z (by rw [← hh]))
-  have n4 : K ≠ I' := e16b6_ne_of_inv hzK hI'inv (fun hh => hzt_ne_z (by rw [← hh]))
-  have n5 : K' ≠ conjSub g K := e16b6_ne_of_inv hzK' hJinv hu_ne_ue
-  have n6 : K' ≠ conjSub g K' := e16b6_ne_of_inv hzK' hJ'inv hu_ne_ue
-  have n7 : K' ≠ I := e16b6_ne_of_inv hzK' hIinv (fun hh => hzt_ne_z (by rw [← hh]))
-  have n8 : K' ≠ I' := e16b6_ne_of_inv hzK' hI'inv (fun hh => hzt_ne_z (by rw [← hh]))
-  have n9 : conjSub g K ≠ I := e16b6_ne_of_inv hJinv hIinv hue_ne_zt
-  have n10 : conjSub g K ≠ I' := e16b6_ne_of_inv hJinv hI'inv hue_ne_zt
-  have n11 : conjSub g K' ≠ I := e16b6_ne_of_inv hJ'inv hIinv hue_ne_zt
-  have n12 : conjSub g K' ≠ I' := e16b6_ne_of_inv hJ'inv hI'inv hue_ne_zt
+  have n1 : K ≠ conjSub g K := Asc77.ne_of_involution_ne hzK hJinv hu_ne_ue
+  have n2 : K ≠ conjSub g K' := Asc77.ne_of_involution_ne hzK hJ'inv hu_ne_ue
+  have n3 : K ≠ I := Asc77.ne_of_involution_ne hzK hIinv (fun hh => hzt_ne_z (by rw [← hh]))
+  have n4 : K ≠ I' := Asc77.ne_of_involution_ne hzK hI'inv (fun hh => hzt_ne_z (by rw [← hh]))
+  have n5 : K' ≠ conjSub g K := Asc77.ne_of_involution_ne hzK' hJinv hu_ne_ue
+  have n6 : K' ≠ conjSub g K' := Asc77.ne_of_involution_ne hzK' hJ'inv hu_ne_ue
+  have n7 : K' ≠ I := Asc77.ne_of_involution_ne hzK' hIinv (fun hh => hzt_ne_z (by rw [← hh]))
+  have n8 : K' ≠ I' := Asc77.ne_of_involution_ne hzK' hI'inv (fun hh => hzt_ne_z (by rw [← hh]))
+  have n9 : conjSub g K ≠ I := Asc77.ne_of_involution_ne hJinv hIinv hue_ne_zt
+  have n10 : conjSub g K ≠ I' := Asc77.ne_of_involution_ne hJinv hI'inv hue_ne_zt
+  have n11 : conjSub g K' ≠ I := Asc77.ne_of_involution_ne hJ'inv hIinv hue_ne_zt
+  have n12 : conjSub g K' ≠ I' := Asc77.ne_of_involution_ne hJ'inv hI'inv hue_ne_zt
   have m1 : I ∉ ({I'} : Set (Subgroup G)) := by
     rw [Set.mem_singleton_iff]
     exact hII'
@@ -632,63 +582,6 @@ private theorem e16b6_vec_closure (f : Fin 6 → ZMod 2) (hf : ∑ i, f i = 0) :
   · exact zero_mem _
   · exact AddSubgroup.subset_closure ⟨j, rfl⟩
 
-private theorem e16b6_ofVec_add {n : ℕ} (f f' : Fin n → ZMod 2) :
-    AE.Wr.ofVec (f + f') = AE.Wr.ofVec f * AE.Wr.ofVec f' := by
-  refine AE.Wr.ext ?_ ?_
-  · funext i
-    simp [AE.Wr.mul_vec, AE.Wr.ofVec, Equiv.Perm.one_def]
-  · simp [AE.Wr.mul_perm, AE.Wr.ofVec]
-
-private theorem e16b6_ofVec_zero {n : ℕ} : AE.Wr.ofVec (0 : Fin n → ZMod 2) = 1 := by
-  refine AE.Wr.ext ?_ ?_
-  · funext i
-    simp [AE.Wr.ofVec, AE.Wr.one_vec]
-  · simp [AE.Wr.ofVec, AE.Wr.one_perm]
-
-private theorem e16b6_not_pgroup_A6 :
-    ¬ IsPGroup 2 ↥(⊤ : Subgroup (alternatingGroup (Fin 6))) := by
-  intro hP
-  have hc3A : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    norm_num
-  obtain ⟨k, hk⟩ := hP ⟨⟨_, hc3A⟩, Subgroup.mem_top _⟩
-  have hk' : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) ^ 2 ^ k = 1 := by
-    have := congrArg (fun y : ↥(⊤ : Subgroup (alternatingGroup (Fin 6))) =>
-      ((y : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6))) hk
-    simpa using this
-  have h3 : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) ^ 3 = 1 := by decide
-  have hne1 : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 ≠ 1 := by decide
-  have hord : orderOf (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) = 3 :=
-    orderOf_eq_prime h3 hne1
-  have hdvd := orderOf_dvd_of_pow_eq_one hk'
-  rw [hord] at hdvd
-  have h32 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
-  norm_num at h32
-
-private theorem e16b6_perm_one_of_normal (N : Subgroup ↥(AE.aeSub 6)) [N.Normal]
-    (hN : IsPGroup 2 ↥N) : ∀ w ∈ N, (w : AE.Wr 6).perm = 1 := by
-  let pm : ↥(AE.aeSub 6) →* ↥(alternatingGroup (Fin 6)) :=
-    MonoidHom.codRestrict ((AE.permHom 6).comp (AE.aeSub 6).subtype) _
-      (fun w => Equiv.Perm.mem_alternatingGroup.mpr ((AE.mem_aeSub).mp w.2).2)
-  have hsurj : Function.Surjective pm := by
-    intro σ
-    have hσ : (σ : Equiv.Perm (Fin 6)) ∈ alternatingGroup (Fin 6) := σ.2
-    refine ⟨⟨AE.Wr.ofPerm (σ : Equiv.Perm (Fin 6)), ?_⟩, ?_⟩
-    · exact AE.mem_aeSub.mpr ⟨by simp [AE.Wr.wsum, AE.Wr.ofPerm],
-        Equiv.Perm.mem_alternatingGroup.mp hσ⟩
-    · exact Subtype.ext rfl
-  have : (N.map pm).Normal := Subgroup.Normal.map inferInstance pm hsurj
-  have hP : IsPGroup 2 ↥(N.map pm) := hN.map pm
-  have hsimp : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map pm) with hbot | htop
-  · intro w hw
-    have hpw : pm w ∈ N.map pm := Subgroup.mem_map_of_mem pm hw
-    rw [hbot, Subgroup.mem_bot] at hpw
-    exact congrArg (fun y : ↥(alternatingGroup (Fin 6)) => (y : Equiv.Perm (Fin 6))) hpw
-  · exact absurd (htop ▸ hP) e16b6_not_pgroup_A6
-
 
 omit [Finite G] in
 private theorem e16b6_psi_e (I : AEIdent (centMembers Ω e) 6)
@@ -717,7 +610,7 @@ private theorem e16b6_D_iff (h : EndHyp Ω) (I : AEIdent (centMembers Ω e) 6)
           AE.memAt α hα b)
     (x : ↥(pSpan (centMembers Ω e))) :
     (x : G) ∈ zGroup Ω ↔ (ψ x : AE.Wr 6).perm = 1 := by
-  have hZN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hZN : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hz2 : IsPGroup 2 ↥(zGroup Ω) := CFSG.pCore_isPGroup.to_le h.zGroup_le_pCore
   have hN2 : IsPGroup 2 ↥((zGroup Ω).subgroupOf (pSpan (centMembers Ω e))) := hz2.comap_subtype
   have : ((zGroup Ω).subgroupOf (pSpan (centMembers Ω e))).Normal :=
@@ -797,15 +690,15 @@ private theorem e16b6_D_iff (h : EndHyp Ω) (I : AEIdent (centMembers Ω e) 6)
       | mem f hf =>
         obtain ⟨j, rfl⟩ := hf
         exact hgv j
-      | zero => exact ⟨1, H0.one_mem, by rw [e16b6_ofVec_zero]; rfl⟩
+      | zero => exact ⟨1, H0.one_mem, by rw [TL4.AECov.ofVec_zero]; rfl⟩
       | add a b _ _ ha hb =>
         obtain ⟨w1, hw1, e1⟩ := ha
         obtain ⟨w2, hw2, e2⟩ := hb
-        exact ⟨w1 * w2, H0.mul_mem hw1 hw2, by rw [Subgroup.coe_mul, e1, e2, e16b6_ofVec_add]⟩
+        exact ⟨w1 * w2, H0.mul_mem hw1 hw2, by rw [Subgroup.coe_mul, e1, e2, TL4.Mdl117.ofVec_add]⟩
       | neg a _ ha =>
         obtain ⟨w, hw, e⟩ := ha
         have hmul : AE.Wr.ofVec a * AE.Wr.ofVec (-a) = 1 := by
-          rw [← e16b6_ofVec_add, add_neg_cancel, e16b6_ofVec_zero]
+          rw [← TL4.Mdl117.ofVec_add, add_neg_cancel, TL4.AECov.ofVec_zero]
         refine ⟨w⁻¹, H0.inv_mem hw, ?_⟩
         rw [Subgroup.coe_inv, e, inv_eq_of_mul_eq_one_right hmul]
     have hw : ∑ i, (ψ x : AE.Wr 6).vec i = 0 := ((AE.mem_aeSub).mp (ψ x).2).1
@@ -859,8 +752,8 @@ theorem exists_equiv_X (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω)
     exfalso
     rw [hpair] at hJP
     rcases Set.mem_insert_iff.mp hJP with h1 | h1
-    · exact (e16b6_ne_of_inv c.twin.isInv hJinv (e16b6_z_ne_ue c)) h1.symm
-    · exact (e16b6_ne_of_inv c.twin.mem_twin.2 hJinv (e16b6_z_ne_ue c))
+    · exact (Asc77.ne_of_involution_ne c.twin.isInv hJinv (e16b6_z_ne_ue c)) h1.symm
+    · exact (Asc77.ne_of_involution_ne c.twin.mem_twin.2 hJinv (e16b6_z_ne_ue c))
         (Set.mem_singleton_iff.mp h1).symm
   · rcases hout with hW₀ | hn | hI
     · obtain ⟨W₀, hW₀⟩ := hW₀

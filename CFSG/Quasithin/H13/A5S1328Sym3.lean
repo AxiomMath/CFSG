@@ -5,6 +5,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.H13.A5S1517
 public import CFSG.Quasithin.H13.NParamLiftS5
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,9 +25,6 @@ theorem InK4_iff_mem_v0list : ∀ σ : Perm (Fin 5), InK4 σ ↔ σ ∈ E1.LiftS
 theorem InK4_commutator_of_fix4 : ∀ σ τ : Perm (Fin 5), σ.sign = 1 → τ.sign = 1 → σ 4 = 4 →
     τ 4 = 4 → InK4 (σ * τ * σ⁻¹ * τ⁻¹) := by
   decide +kernel
-
-theorem card_alt_five : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]; rfl
 
 namespace Setting
 
@@ -75,7 +74,7 @@ theorem rankOneAt_L : RankOneAt L (T ⊓ L) := by
     rcases E1.LiftS5.le_normalizer_or_alt_le E1.LiftS5.V0_le_alternatingGroup
       E1.LiftS5.card_V0 hVP with hN | hA
     · intro m hm
-      refine E1.LiftS5.mem_normalizer_of_conj_le fun t ht => ?_
+      refine mem_normalizer_of_forall fun t ht => ?_
       have hmL : m ∈ L := hML hm
       have hρm : ρL ⟨m, hmL⟩ ∈ Subgroup.normalizer (E1.LiftS5.V0 : Set (Perm (Fin 5))) :=
         hN ⟨⟨m, hmL⟩, hm, rfl⟩
@@ -123,7 +122,7 @@ theorem isRankOneListed_L : IsRankOneListed (oTwoQuot ↥L) := by
   obtain ⟨e⟩ := (quasithinO2QuotientIso_iff L _).1 S.a5
   have hc : CFSG.pCore 2 ↥L = CFSG.Open.pCore 2 ↥L := CFSG.pCore_eq_open (↥L) 2
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨e'⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 card_alt_five
+  obtain ⟨e'⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 card_alternatingGroup_fin_five
   refine Or.inl ⟨2, by norm_num, ⟨?_⟩⟩
   exact ((QuotientGroup.quotientMulEquivOfEq hc.symm).trans e).trans e'
 

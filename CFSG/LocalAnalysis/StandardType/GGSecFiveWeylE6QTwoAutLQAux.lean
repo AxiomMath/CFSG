@@ -29,7 +29,7 @@ theorem piOf_surjective
   θ.surjective.comp (QuotientGroup.mk'_surjective _)
 
 omit [Finite G] [Finite K] in
-private theorem piOf_ker
+public theorem piOf_ker
     (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :
     (piOf (K := K) θ).ker = Subgroup.center L := by
   ext y
@@ -336,10 +336,6 @@ theorem permX_swap_deltaS_inv (i : Fin 5) :
   change delta i ((Equiv.swap i.castSucc 5).symm k) = - delta i k
   fin_cases i <;> fin_cases k <;>
     simp [delta, delta0, delta1, delta2, delta3, delta4, Equiv.swap_apply_def]
-
-theorem eq_one_of_inv_eq_self {a : Multiplicative (ZMod 3)} (h : a⁻¹ = a) : a = 1 := by
-  revert a
-  decide
 
 private theorem threeAArg_not_mem_constSubgroup : threeAArg ∉ TorHomKernel.constSubgroup := by
   intro h

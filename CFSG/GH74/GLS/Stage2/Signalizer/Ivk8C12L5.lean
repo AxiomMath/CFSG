@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Sec
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL5
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -67,7 +69,7 @@ theorem cellAbs_L5 : CellAbs FL5 := by
   have hK2 : ringChar F ≠ 2 := by rwa [ringChar.eq F p0]
   have hFodd : Odd (Nat.card F) := by rw [hcard, Nat.odd_iff]; omega
   have h3 : 3 ≤ Nat.card F := by rw [hcard]; omega
-  have := isSimpleGroup_projectiveSL3 F
+  have := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F
   have := isPerfect_projectiveSL3 F
   have : Nontrivial (projectiveSL 3 F) := IsSimpleGroup.toNontrivial
   have hns : ¬ Group.IsSolvable (projectiveSL 3 F) := Group.IsPerfect.not_isSolvable _

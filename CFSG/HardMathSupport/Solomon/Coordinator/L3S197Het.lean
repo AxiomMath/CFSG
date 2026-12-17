@@ -14,11 +14,6 @@ section Het
 
 variable {π : Bool} {p f : ℕ} {F : Type} [Field F]
 
-theorem congr_conj_eq {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x : A) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 @[expose] noncomputable def psiG (_hF : PiField π p f F) {M : Type*} [Group M]
     (η : (↥(slPi π 3 (p ^ f) F) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) F)) ≃* M) :
     MulAut ↥(slPi π 3 (p ^ f) F) →* MulAut M :=

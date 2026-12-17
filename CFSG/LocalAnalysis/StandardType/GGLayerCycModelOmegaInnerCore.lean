@@ -34,14 +34,14 @@ theorem IsSubCycCoreFamily.mono {H₀ H₁ : Subgroup G} {β : Type} {S : β →
     (h : IsSubCycCoreFamily H₁ S) (h₀ : H₀ ≤ H₁) (hS : ∀ c, S c ≤ H₀) :
     IsSubCycCoreFamily H₀ S := by
   obtain ⟨-, hn, hq, ⟨k, hk⟩, hz⟩ := h
-  exact ⟨hS, fun c => ggSubnormal_mono (hn c) (hS c) h₀, hq,
+  exact ⟨hS, fun c => ggIsSubnormal_of_le_of_le (hn c) (hS c) h₀, hq,
     ⟨k, (LayerFacts.ggDer_mono h₀ k).trans hk⟩, hz⟩
 
 theorem IsSubCycCoreFamily.inf_of_commutator_le {H N : Subgroup G} {β : Type}
     {S : β → Subgroup G} (h : IsSubCycCoreFamily H S) (hN : ⁅H, H⁆ ≤ N) :
     IsSubCycCoreFamily (H ⊓ N) S := by
   refine h.mono inf_le_left fun c => le_inf (h.1 c) ?_
-  rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (h.2.2.1 c)]
+  rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (h.2.2.1 c)]
   exact (Subgroup.commutator_mono (h.1 c) (h.1 c)).trans hN
 
 variable {G' : Type*} [Group G']
@@ -107,8 +107,8 @@ theorem IsSubCycCoreFamily.prod {H₁ : Subgroup G₁} {H₂ : Subgroup G₂} {�
     · exact Subgroup.mem_prod.mpr ⟨hle₁ c hx, Subgroup.one_mem _⟩
     · exact Subgroup.mem_prod.mpr ⟨Subgroup.one_mem _, hle₂ c hx⟩
   · rintro (c | c)
-    · exact ggSubnormal_trans (ggSubnormal_map _ (hn₁ c)) hn1
-    · exact ggSubnormal_trans (ggSubnormal_map _ (hn₂ c)) hn2
+    · exact IsSubnormal.trans (ggSubnormal_map _ (hn₁ c)) hn1
+    · exact IsSubnormal.trans (ggSubnormal_map _ (hn₂ c)) hn2
   · rintro (c | c)
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv ((S₁ c).equivMapOfInjective _ hinl) (hq₁ c)
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv ((S₂ c).equivMapOfInjective _ hinr) (hq₂ c)
@@ -133,7 +133,7 @@ theorem le_or_commute_of_isSubnormal {S E : Subgroup G} (h : IsSubnormal S E)
   | @step H M K hHM hn hMK ih =>
     intro hE
     rcases ih hE with hKM | hc
-    · have hMK' : M = K := le_antisymm (ggSubnormal_le hMK) hKM
+    · have hMK' : M = K := le_antisymm (IsSubnormal.le hMK) hKM
       subst hMK'
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hE hn with h | h
       · left
@@ -154,9 +154,9 @@ theorem isCyclic_of_isSubCycCoreFamily {C : Subgroup G} {β : Type} {S : β → 
     (hTC : T ≤ Subgroup.centralizer (LargeEvenLayer C : Set G)) : IsCyclic T := by
   obtain ⟨hle, hsn, hq, ⟨k, hk⟩, hcyc⟩ := hS
   set E := LargeEvenLayer C with hEdef
-  have hEq : CFSG.IsQuasisimple E := (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hSE : ∀ c, S c ≤ E := fun c =>
-    le_sSup ⟨hle c, hsn c, (TableBSymp.isQuasisimple_iff _).mpr (hq c)⟩
+    le_sSup ⟨hle c, hsn c, (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr (hq c)⟩
   have hEle : E ≤ ⨆ c, S c := by
     have hEp : ⁅E, E⁆ = E := LayerCC.commutator_largeEvenLayer C
     calc E = LayerFacts.ggDer E k := (LayerFacts.ggDer_of_perfect hEp k).symm
@@ -166,7 +166,7 @@ theorem isCyclic_of_isSubCycCoreFamily {C : Subgroup G} {β : Type} {S : β → 
     by_contra hemp
     rw [not_nonempty_iff] at hemp
     have hbot : (⨆ c, S c) = ⊥ := iSup_of_empty _
-    obtain ⟨x, hx1⟩ := LayerCC.exists_ne_one_of_isQuasisimple hEq
+    obtain ⟨x, hx1⟩ := GH74.E2.Box.exists_ne_one_of_quasisimple hEq
     apply hx1
     have hx : (x : G) ∈ (⊥ : Subgroup G) := by
       rw [← hbot]
@@ -174,10 +174,10 @@ theorem isCyclic_of_isSubCycCoreFamily {C : Subgroup G} {β : Type} {S : β → 
     exact Subtype.ext (Subgroup.mem_bot.mp hx)
   have hES : E ≤ S c := by
     rcases le_or_commute_of_isSubnormal
-        (ggSubnormal_mono (hsn c) (hSE c) (LayerCC.largeEvenLayer_le C)) hEq with h | h
+        (ggIsSubnormal_of_le_of_le (hsn c) (hSE c) (LayerCC.largeEvenLayer_le C)) hEq with h | h
     · exact h
     · exfalso
-      obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple (hq c)
+      obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hq c)
       exact hab (Subtype.ext (h a ha b (hSE c hb)))
   have hTS : T ≤ S c := hTE.trans hES
   have hcen : ∀ t : T, Subgroup.inclusion hTS t ∈ Subgroup.center (S c) := by

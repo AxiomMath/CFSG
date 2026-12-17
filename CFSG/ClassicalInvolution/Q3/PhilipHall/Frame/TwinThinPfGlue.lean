@@ -2,17 +2,16 @@ module
 
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.Tactic.Group
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_of_normalizer {X : Subgroup G} {y : G} (hy : y ∈ Subgroup.normalizer (X : Set G)) {x : G}
-    (hx : x ∈ X) : y * x * y⁻¹ ∈ X :=
-  (Subgroup.mem_normalizer_iff.mp hy x).mp hx
 
 @[expose] def conjOn (X : Subgroup G) (y : G) (hy : y ∈ Subgroup.normalizer (X : Set G)) : ↥X →* ↥X where
   toFun x := ⟨y * x * y⁻¹, conj_mem_of_normalizer hy x.2⟩

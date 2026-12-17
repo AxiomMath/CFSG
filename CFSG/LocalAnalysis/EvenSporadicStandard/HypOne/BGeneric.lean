@@ -260,26 +260,6 @@ theorem noNormalFour_of_invariant_subgroups {G : Type*} [Group G] [Finite G] (J 
   intro N hN
   exact ⟨key _ fourType_z4 N hN, key _ fourType_z2z4 N hN⟩
 
-theorem noNormalFour_of_mulEquiv {A A' : Type*} [Group A] [Group A'] (e : A ≃* A')
-    (h : NoNormalFour A) : NoNormalFour A' := by
-  intro N hN
-  have hN' : (N.comap e.toMonoidHom).Normal := hN.comap _
-  have eN : N.comap e.toMonoidHom ≃* N :=
-    (e.subgroupMap _).trans
-      (MulEquiv.subgroupCongr (map_comap_eq_self_of_surjective e.surjective N))
-  obtain ⟨h1, h2⟩ := h _ hN'
-  exact ⟨⟨fun f => h1.false (eN.trans f)⟩, ⟨fun f => h2.false (eN.trans f)⟩⟩
-
-theorem noNormalFour_centralizer_of_isConj {Y : Type*} [Group Y] {y y' : Y} (h : IsConj y y')
-    (hy : NoNormalFour (centralizer ({y} : Set Y))) :
-    NoNormalFour (centralizer ({y'} : Set Y)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have e := centralizerEquiv (MulAut.conj c) y
-  have hcy : (MulAut.conj c) y = y' := by
-    rw [MulAut.conj_apply, hc]
-  rw [hcy] at e
-  exact noNormalFour_of_mulEquiv e hy
-
 theorem noNormalFour_centralizer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     {x : X} {y : Y} (hxy : e x = y) (hx : NoNormalFour (centralizer ({x} : Set X))) :
     NoNormalFour (centralizer ({y} : Set Y)) := by

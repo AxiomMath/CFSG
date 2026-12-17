@@ -7,20 +7,13 @@ public import CFSG.GH74.KGroups.PermCheck
 public meta import CFSG.Sporadic.HeldB.InnerRestrict
 public meta import CFSG.Sporadic.HeldB.OuterCentRestrict
 public meta import CFSG.GH74.KGroups.PermCheck
-public import Certificates.Certificate2110
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
 public import Certificates.Certificate2114
-public import Certificates.Certificate2116
-public import Certificates.Certificate2223
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2115
 public import Certificates.Certificate2117
-public import Certificates.Certificate2118
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallHeModelInputs
-public import Certificates.Certificate2010
-public import Certificates.Certificate3168
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.Census.CatFacts.C2010
+import CFSG.Shared.Sporadic.HeldB.InnerClass
 
 public section
 
@@ -30,10 +23,10 @@ open CFSG.GH74.KGroups CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.He
 open CFSG.ComponentClassification.FixedCommutingProduct
 
 theorem QY0_valid : QY0.check = true ∧ QY0.orderCertificate = 40320 :=
-  Certificates.certificate2010.1
+  CertificateChecks.KernelCatFacts.facts2010.1
 
 theorem y0_orders : orderIs y00 5 = true ∧ orderIs y01 5 = true :=
-  Certificates.certificate2010.2.1
+  CertificateChecks.KernelCatFacts.facts2010.2.1
 
 theorem QY0_eq : QY0.originalSubgroup = closure {y00, y01} := by
   rw [QY0, certificate_originalSubgroup]
@@ -69,11 +62,6 @@ theorem heX0_good5 : Good5 heX0.originalSubgroup := by
   · rw [card_closure_pair, ← QY0_eq, ← QY0.orderCertificate_eq_card QY0_valid.1, QY0_valid.2]
     norm_num
 
-theorem heInnerGrp0_eq : heInnerGrp0 = centralizerIn heP (heGenPerm 0) :=
-  (oddCore_eq_bot_of_restrict heInnerGrp0_le heA0_mem_grp0 heA0_ne_one
-    heDelta0_injective heInnerGrp0_stab heA0_fix heInnerRes0_range (v := 8)
-    (by rw [card_heX0]; norm_num) oddWitness_heX0 (by rw [card_heP_cent0, card_heX0])).1
-
 theorem good5_C0 : Good5 (centralizerIn heP (heGenPerm 0)) := by
   rw [← heInnerGrp0_eq]
   set ρ := restrictHom heDelta0_injective heInnerGrp0 heInnerGrp0_stab
@@ -93,10 +81,10 @@ theorem good5_C1 : Good5 (centralizerIn heP heT1P) :=
   good5_of_not_dvd (by rw [card_heP_cent1]; norm_num)
 
 theorem QYu_valid : QYu.check = true ∧ QYu.orderCertificate = 1080 :=
-  Certificates.certificate2010.2.2.1
+  CertificateChecks.KernelCatFacts.facts2010.2.2.1
 
 theorem yu_orders : orderIs yu0 5 = true ∧ orderIs yu1 5 = true :=
-  Certificates.certificate2010.2.2.2
+  CertificateChecks.KernelCatFacts.facts2010.2.2.2
 
 theorem QYu_eq : QYu.originalSubgroup = closure {yu0, yu1} := by
   rw [QYu, certificate_originalSubgroup]
@@ -137,13 +125,13 @@ theorem good5_Cu : Good5 (heP ⊓ centralizer {heAutU} : Subgroup (Equiv.Perm (F
 theorem good5_fixedSubgroup {S : Type*} [Group S] (θ : S ≃* heP) (α : MulAut S)
     (hα : orderOf α = 2) : Good5 (fixedSubgroup α) := by
   have : Finite S := Finite.of_equiv _ θ.symm.toEquiv
-  have hβ : orderOf (MulAut.congr θ α) = 2 := by rw [orderOf_congr, hα]
+  have hβ : orderOf (MulAut.congr θ α) = 2 := by rw [gdf_orderOf_congr, hα]
   by_cases hinn : MulAut.congr θ α ∈ (MulAut.conj : heP →* MulAut heP).range
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center heP_center_eq_bot) t, ht, hβ]
+      rw [← orderOf_injective _ (conj_injective_of_center_bot heP_center_eq_bot) t, ht, hβ]
     let f : fixedSubgroup α ≃* centralizer ({t} : Set heP) :=
-      (fixedSubgroupCongr θ α).trans (MulEquiv.subgroupCongr (by rw [← ht, fixedSubgroup_conj]))
+      (fixedSubgroupCongr θ α).trans (MulEquiv.subgroupCongr (by rw [← ht, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))
     refine good5_of_mulEquiv (f.trans (heCentralizerEquiv t)) ?_
     rcases involution_conj_cases t.2 (by rw [Subgroup.orderOf_coe]; exact ht2) with
       ⟨c, hc, hct⟩ | ⟨c, hc, hct⟩

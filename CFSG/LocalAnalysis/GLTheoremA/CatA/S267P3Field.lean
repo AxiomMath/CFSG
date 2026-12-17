@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3Outer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Omega268
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
+import CFSG.Quasithin.Vol2.KGFactC31Orb
 
 public section
 
@@ -54,7 +55,7 @@ theorem ModelB.congr (e : X ≃* Y) {ψ : MulAut X} (hM : ModelB X ψ) :
   · rw [Subgroup.card_map_of_injective hf, hA₁c]
   · have hc : (Subgroup.centralizer (A₁ : Set X)).map f =
         Subgroup.centralizer ((A₁.map f : Subgroup Y) : Set Y) := by
-      rw [map_centralizer_eq f hf A₁, MonoidHom.range_eq_top.2 e.surjective, top_inf_eq]
+      rw [Quasithin.KGC31.map_centralizer_eq f hf A₁, MonoidHom.range_eq_top.2 e.surjective, top_inf_eq]
     rw [← hc]
     refine glaPComponent_map Nat.prime_three f ?_ hJ
     rw [(MonoidHom.ker_eq_bot_iff f).2 hf, inf_bot_eq, Subgroup.card_bot]

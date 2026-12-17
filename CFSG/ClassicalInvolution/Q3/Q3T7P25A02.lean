@@ -160,7 +160,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 theorem ctx_of_stand {K : Subgroup G} (hs : AscStand Ω K) (hW : W ∈ WSet Ω) :
     Q3CL.Thompson.Ctx Ω W :=
   ⟨hs.hyp, hW,
-    Q3CL.thompsonKey ⟨hs.hyp, hs.cls, hs.aEmpty⟩ W hW, hs.aEmpty⟩
+    Q3CL.Sec7.l7_1Key ⟨hs.hyp, hs.cls, hs.aEmpty⟩ W hW, hs.aEmpty⟩
 
 theorem exists_rep (hΩ : HypOmegaMod Ω) (hW : W ∈ WSet Ω)
     {K R : Subgroup G} (hK : K ∈ Ω) (hRK : IsSylow2In R K) (hRD : R ∈ DSet Ω W) :

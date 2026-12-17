@@ -6,6 +6,16 @@ import CFSG.RankThree.GroupTheory.SteinbergBMCrossPrimeLocalCore
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.GH74.EvenRank
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,12 +37,6 @@ theorem not_dvd_card_of_isPGroup {p s : ℕ} (hp : p.Prime) (hs : s.Prime) (hps 
   intro hdvd
   exact hps ((Nat.prime_dvd_prime_iff_eq hp hs).mp (hp.dvd_of_dvd_pow hdvd))
 
-theorem isPGroup_zpowers_of_pow_eq_one {c : G} {p : ℕ} (hc : c ^ p = 1) :
-    IsPGroup p ↥(Subgroup.zpowers c) :=
-  isPGroup_of_forall_pow_eq_one fun x hx => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
-
 theorem le_centralizer_of_normal_pGroup {p s : ℕ} (hp : p.Prime) (hs : s.Prime) (hsp : s ≠ p)
     {c : G} (hc : c ^ p = 1) {Y : Subgroup G} (hY : IsPGroup s ↥Y)
     (hYN : Y ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G))
@@ -46,7 +50,7 @@ theorem le_centralizer_of_normal_pGroup {p s : ℕ} (hp : p.Prime) (hs : s.Prime
     have e : x * c * x⁻¹ * c⁻¹ = x * (c * x⁻¹ * c⁻¹) := by group
     rw [e]
     exact Y.mul_mem hx (by simpa using this)
-  have h3 := eq_one_of_mem_isPGroup_of_ne hs hp hsp hY (isPGroup_zpowers_of_pow_eq_one hc) h2 h1
+  have h3 := eq_one_of_mem_isPGroup_of_ne hs hp hsp hY (LocalAnalysis.RankFourTheoremC.PEmpty.KF2025.isPGroup_zpowers_of_pow_eq_one hc) h2 h1
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc x * c = (x * c * x⁻¹ * c⁻¹) * (c * x) := by group
     _ = c * x := by rw [h3, one_mul]
@@ -62,17 +66,17 @@ theorem trivialGlobalTwoCoreAction_of (hIcrA : InitialCriticalAction)
   have hp2 : p ≠ 2 := by omega
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := (isElementaryAbelian_iff_forall.mp hA).1
   have hApg : IsPGroup p ↥A := (isElementaryAbelian_iff_forall.mp hA).2 |> fun h =>
-    isPGroup_of_forall_pow_eq_one h
+    HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one h
   have hcp : c ^ p = 1 := (isElementaryAbelian_iff_forall.mp hA).2 c hcA
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
   set J := inSubgroup (pCore 2) H with hJdef
-  have hAH : A ≤ H := fun x hx => mem_normalizer_zpowers_of_commute (hcomm x hx c hcA)
+  have hAH : A ≤ H := fun x hx => normalizer_zpowers_of_commute (hcomm x hx c hcA)
   have hTθ : T ≤ inSubgroup (aschbacherSolvableCore p) H := hT.1
   have hTH : T ≤ H := hTθ.trans (Subgroup.map_subtype_le _)
   have hT2 : IsPGroup 2 ↥T := hT.2.1
-  have hJ2 : IsPGroup 2 ↥J := SteinbergBY.isPGroup_inSubgroup_pCore 2 H
-  have hHJ : H ≤ Subgroup.normalizer (J : Set G) := SteinbergBY.le_normalizer_inSubgroup_pCore 2 H
-  have hCH : Subgroup.centralizer ({c} : Set G) ≤ H := Sec9A.centralizer_le_normalizer_zpowers c
+  have hJ2 : IsPGroup 2 ↥J := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 H
+  have hHJ : H ≤ Subgroup.normalizer (J : Set G) := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H
+  have hCH : Subgroup.centralizer ({c} : Set G) ≤ H := ggSix_centralizer_le_normalizer_zpowers c
   have hcH : c ∈ H := Subgroup.le_normalizer (Subgroup.mem_zpowers c)
   have hJC : J ≤ Subgroup.centralizer ({c} : Set G) :=
     le_centralizer_of_normal_pGroup hp Nat.prime_two hp2.symm hcp hJ2
@@ -103,10 +107,10 @@ theorem trivialGlobalTwoCoreAction_of (hIcrA : InitialCriticalAction)
   have hDH : D ≤ H := hcrit.D_le_Q.trans hQH
   have hR1 : R ≠ ⊥ := fun h => hcrit.not_le_J (h ▸ bot_le)
   have hND : ∀ g ∈ Subgroup.normalizer (Q : Set G), g ∈ Subgroup.normalizer (D : Set G) :=
-    fun g hg => mem_normalizer_of_characteristic hcrit.D_le_Q hcrit.D_char hg
+    fun g hg => ABGTheoremB.mem_normalizer_of_characteristic hcrit.D_le_Q hcrit.D_char hg
   have hRD : R ≤ Subgroup.normalizer (D : Set G) := fun r hr => hND r (hcrit.R_normalizes_Q hr)
   have hAD : A ≤ Subgroup.normalizer (D : Set G) := fun a ha => hND a (hcrit.A_normalizes_Q ha)
-  have hDq : IsPGroup q ↥D := isPGroup_of_forall_pow_eq_one hcrit.D_exp
+  have hDq : IsPGroup q ↥D := HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hcrit.D_exp
   have hmin0 : ∀ U : Subgroup G, U < R → A ≤ Subgroup.normalizer (U : Set G) → ⁅U, A⁆ = U →
       U = ⊥ := by
     intro U hU hAU hUA
@@ -132,9 +136,9 @@ theorem trivialGlobalTwoCoreAction_of (hIcrA : InitialCriticalAction)
   have hER : ⁅E, R⁆ = E := RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 2
     Nat.prime_two R D hR2 hDcop hRD
   have hRE : R ≤ Subgroup.normalizer (E : Set G) := fun r hr =>
-    SteinbergBY.mem_normalizer_commutator (hRD hr) (Subgroup.le_normalizer hr)
+    mem_normalizer_commutator' (hRD hr) (Subgroup.le_normalizer hr)
   have hAE : A ≤ Subgroup.normalizer (E : Set G) := fun a ha =>
-    SteinbergBY.mem_normalizer_commutator (hAD ha) (hcrit.A_normalizes ha)
+    mem_normalizer_commutator' (hAD ha) (hcrit.A_normalizes ha)
   have hDD : ⁅⁅D, D⁆, D⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact (Subgroup.commutator_mono le_rfl hcrit.D_le_Q).trans (hcrit.comm_D_Q.trans inf_le_right)
@@ -159,13 +163,13 @@ theorem trivialGlobalTwoCoreAction_of (hIcrA : InitialCriticalAction)
       hcB hc1 hRθ q hq hq2 hqp E hEO (sup_le hRE hAE) hEexp hEcl hRE1 hminE
   set B := A ⊓ Subgroup.centralizer (R : Set G) with hB
   have hBA : B ≤ A := inf_le_left
-  have hBel : IsElementaryAbelian p ↥B := SteinbergBM.isElementaryAbelian_of_le hA hBA
+  have hBel : IsElementaryAbelian p ↥B := IsElementaryAbelian.of_le hA hBA
   have hRB : R ≤ Subgroup.centralizer (B : Set G) := fun r hr =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => (Subgroup.mem_centralizer_iff.mp hy.2 r hr).symm
   have hrank : 2 ≤ CFSG.pRank 2 ↥(Subgroup.centralizer (B : Set G)) :=
     (two_le_pRank_of_acts hp hp3 hApg hR2 hcrit.A_normalizes hcrit.comm_eq hR1).trans
       (pRank_two_le_of_le hRB)
-  have hchar : IsCharacteristicPType G 2 := CFSG.GH74.isCharTwoType_iff.mp hG.charTwo
+  have hchar : IsCharacteristicPType G 2 := Assembly.isCharTwoType_iff_isCharacteristicPType.mp hG.charTwo
   have hcross := SteinbergBM.cross_prime_local_core_intersection hp Nat.prime_two hp2 hchar hBel
     (by rw [hcrit.card_B]) hrank
   obtain ⟨b, hbB, hb1, hEb⟩ : ∃ b ∈ B, b ≠ 1 ∧
@@ -175,7 +179,7 @@ theorem trivialGlobalTwoCoreAction_of (hIcrA : InitialCriticalAction)
     exact hEne (le_bot_iff.mp (hcross ▸ le_iInf fun e => le_iInf fun he => le_iInf fun he1 =>
       hcon e he he1))
   have hbA : b ∈ A := hBA hbB
-  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_simple hG.simple hG.nonabelian
+  have hZ : Subgroup.center G = ⊥ := sd_center_eq_bot_of_simple hG.simple hG.nonabelian
   have hRb : R ≤ inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({b} : Set G)) :=
     (hRTST G hZ hG.kProper hG.evenRank_eq.le p hp hp3 A hA hAcard c hcA hc1 R hRθ hR2
       hcrit.A_normalizes hcrit.comm_eq hcrit.card_B hcR).1 b hbB hb1
@@ -191,19 +195,19 @@ theorem trivialGlobalTwoCoreAction_of (hIcrA : InitialCriticalAction)
         have e1 : ⁅e, r⁆ = (e * r * e⁻¹) * r⁻¹ := by simp only [commutatorElement_def]
         rw [e1]
         exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ (hRb hr))
-  have hOq2 : IsPGroup q ↥(inSubgroup (pCore q) H) := SteinbergBY.isPGroup_inSubgroup_pCore q H
+  have hOq2 : IsPGroup q ↥(inSubgroup (pCore q) H) := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore q H
   have hOqC : inSubgroup (pCore q) H ≤ Subgroup.centralizer ({c} : Set G) :=
     le_centralizer_of_normal_pGroup hp hq hqp hcp hOq2 (SteinbergBY.inSubgroup_pCore_le q H)
-      (SteinbergBY.le_normalizer_inSubgroup_pCore q H hcH)
+      (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore q H hcH)
   have hEOc : E ≤ inSubgroup (pPrimeCore 2) (Subgroup.centralizer ({c} : Set G)) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine hEO.trans (le_inSubgroup_pPrimeCore ?_ hOqC
-      (hCH.trans (SteinbergBY.le_normalizer_inSubgroup_pCore q H)))
+      (hCH.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore q H)))
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
       (not_dvd_card_of_isPGroup Nat.prime_two hq hq2.symm hOq2)
   have hRθb : R ≤ inSubgroup (aschbacherSolvableCore p)
       (Subgroup.normalizer (Subgroup.zpowers b : Set G)) :=
-    hRb.trans (inSubgroup_theta_mono_of_normal hp (Sec9A.centralizer_le_normalizer_zpowers b)
+    hRb.trans (inSubgroup_theta_mono_of_normal hp (ggSix_centralizer_le_normalizer_zpowers b)
       (normalizer_zpowers_le_normalizer_centralizer b))
   exact Endgame.contradiction
     { prime := hp

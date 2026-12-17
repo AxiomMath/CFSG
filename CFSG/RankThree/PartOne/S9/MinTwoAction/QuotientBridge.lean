@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifti
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.GroupTheory.SteinbergBYMinimalCoprimeAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -149,16 +150,6 @@ section Lift
 
 variable {G : Type*} [Group G] (X : Subgroup G)
 
-theorem le_normalizer_of_conj_mem {H M : Subgroup G}
-    (h : ∀ c ∈ H, ∀ x ∈ M, c * x * c⁻¹ ∈ M) : H ≤ Subgroup.normalizer (M : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h c hc x, fun hx => ?_⟩
-  have h1 := h c⁻¹ (H.inv_mem hc) _ hx
-  have h2 : c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x := by group
-  rwa [h2] at h1
-
 @[expose] def liftSub (T : Subgroup (↥X ⧸ frattini ↥X)) : Subgroup G :=
   (T.comap (QuotientGroup.mk' (frattini ↥X))).map X.subtype
 
@@ -224,7 +215,7 @@ theorem le_normalizer_liftSub {H : Subgroup G} (hHX : H ≤ Subgroup.normalizer 
     (hT : ∀ h : ↥H, ∀ x : ↥X, (x : ↥X ⧸ frattini ↥X) ∈ T →
       ((conjHom hHX h x : ↥X) : ↥X ⧸ frattini ↥X) ∈ T) :
     H ≤ Subgroup.normalizer (liftSub X T : Set G) := by
-  refine le_normalizer_of_conj_mem fun c hc g hg => ?_
+  refine le_normalizer_of_forall_conj fun c hc g hg => ?_
   obtain ⟨hgX, hgT⟩ := mem_liftSub.mp hg
   have hcg : c * g * c⁻¹ ∈ X := by
     have := (Subgroup.mem_normalizer_iff.mp (hHX hc) g).mp hgX
@@ -248,25 +239,10 @@ theorem isElementaryAbelian_two_quotient {R : Type*} [Group R] (N : Subgroup R) 
   rw [← QuotientGroup.mk_pow]
   exact (QuotientGroup.eq_one_iff _).mpr (hsq r)
 
-theorem pRank_congr_mulEquiv {q : ℕ} (hq : 1 < q) {H H' : Type*} [Group H] [Group H']
-    [Finite H] [Finite H'] (e : H ≃* H') : CFSG.pRank q H = CFSG.pRank q H' := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv hq e
-
-theorem pRank_le_of_injective' {q : ℕ} (hq : 1 < q) {H H' : Type*} [Group H] [Group H']
-    [Finite H] [Finite H'] (f : H →* H') (hf : Function.Injective f) :
-    CFSG.pRank q H ≤ CFSG.pRank q H' := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.SectionRank.pRank_top_le_of_injective hq f hf
-
 theorem pRank_map_subtype {G : Type*} [Group G] [Finite G] {q : ℕ} (hq : 1 < q)
     {X : Subgroup G} (Y : Subgroup ↥X) :
     CFSG.pRank q ↥(Y.map X.subtype) = CFSG.pRank q ↥Y :=
   (pRank_congr_mulEquiv hq (Y.equivMapOfInjective X.subtype X.subtype_injective)).symm
-
-theorem pRank_mono_subgroup {G : Type*} [Group G] [Finite G] {q : ℕ} (hq : 1 < q)
-    {Y Z : Subgroup G} (h : Y ≤ Z) : CFSG.pRank q ↥Y ≤ CFSG.pRank q ↥Z :=
-  pRank_le_of_injective' hq (Subgroup.inclusion h) (Subgroup.inclusion_injective h)
 
 end Misc
 

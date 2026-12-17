@@ -651,7 +651,7 @@ theorem as_G_10_7 : G_10_7 := by
   have hl : ∃ l ∈ L, l ≠ 1 := by
     obtain ⟨x, -, l, hlL, h⟩ := hnc
     exact ⟨l, hlL, fun h1 => h (by rw [h1, mul_one, one_mul])⟩
-  have hHΓ : normalClosure Γ L ≤ Γ := normalClosure_le hcomp.1
+  have hHΓ : normalClosure Γ L ≤ Γ := CGT.Foote82.BridgeG.normalClosure_le hcomp.1
   have hHiso : ∀ k ∈ normalClosure Γ L, ∀ v w, B (k v) (k w) = B v w :=
     fun k hk => hG.isometry k (hHΓ hk)
   have hfix := g107_fixed hirr hl
@@ -691,23 +691,10 @@ theorem as_G_10_7 : G_10_7 := by
           IsSylowTwoOf T Γ ∧ ⁅X, T ⊓ normalClosure Γ L⁆ ≤ X ⊓ normalClosure Γ L ∧
             IsElemAbelian 2 ⁅X, T ⊓ normalClosure Γ L⁆
 
-private theorem as_G10_normalClosure_conj_mem {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    (Γ L : Subgroup (GLV V)) (γ : GLV V) (hγ : γ ∈ Γ) (k : GLV V) (hk : k ∈ normalClosure Γ L) :
-    γ * k * γ⁻¹ ∈ normalClosure Γ L := by
-  have hle : normalClosure Γ L ≤ (normalClosure Γ L).comap (MulAut.conj γ).toMonoidHom := by
-    unfold normalClosure
-    rw [Subgroup.closure_le]
-    rintro x ⟨γ', hγ', l, hl, rfl⟩
-    show γ * (γ' * l * γ'⁻¹) * γ⁻¹ ∈ Subgroup.closure _
-    apply Subgroup.subset_closure
-    simp only [Set.mem_ofPred_eq]
-    exact ⟨γ * γ', Γ.mul_mem hγ hγ', l, hl, by group⟩
-  exact hle hk
-
 theorem as_G_10_9 : G_10_9 := by
   intro V _ _ _ B Γ v₁ W X X₀ L h T hT hXT hTn
   obtain ⟨hTΓ, hgen⟩ := h.toG101Hyp.g10_9 (H := normalClosure Γ L) hT ⟨hXT, hTn⟩
-    (fun γ hγ k hk => as_G10_normalClosure_conj_mem Γ L γ hγ k hk)
+    (fun γ hγ k hk => G11.normalClosure_normal Γ L γ hγ k hk)
   have hcomm : ⁅X, T ⊓ normalClosure Γ L⁆ ≤ X ⊓ normalClosure Γ L := by
     rw [Subgroup.commutator_le]
     intro x hx t ht

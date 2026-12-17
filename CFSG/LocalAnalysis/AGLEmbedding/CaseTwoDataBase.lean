@@ -50,7 +50,7 @@ theorem D1CaseTwoDataBase.inf_X0_facts (hAut : KFactCycAut) (hS : KFactSeitzCyc)
     hd.cfg.red.isSimpleGroup_of_isCyclic hd.cfg.catalog hL (hd.cyclic L hL)
   obtain ⟨hUP, -, hloc⟩ := hKL p L hiso
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨t, ht, htp, -⟩ :=
     exists_mem_sylow_inf_component hp hd.cfg.red.ne_two hd.cfg.red.core_eq_bot Rbar hL

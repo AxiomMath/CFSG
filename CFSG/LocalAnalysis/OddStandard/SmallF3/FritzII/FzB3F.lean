@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzB3E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzB3D
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,16 +24,6 @@ omit [Finite G] in
 private lemma fzbs_3f_A_inv {a : G} :
     q⁻¹ * (a⁻¹ * q * a) = a⁻¹ * (q⁻¹ * (a * q * a⁻¹))⁻¹ * a := by
   group
-
-omit [Finite G] in
-private lemma fzbs_3f_comm_mul (s a b : G) :
-    ⁅s, a * b⁆ = ⁅s, a⁆ * (a * ⁅s, b⁆ * a⁻¹) := by
-  rw [commutatorElement_def]; group
-
-omit [Finite G] in
-private lemma fzbs_3f_comm_inv (s a : G) :
-    ⁅s, a⁻¹⁆ = a⁻¹ * ⁅s, a⁆⁻¹ * a := by
-  rw [commutatorElement_def]; group
 
 omit [Finite G] in
 private lemma fzbs_3f_sq_mul (hS : FzbsStr t q tau lam rho u Z E X W R T) {a b : G}
@@ -153,12 +144,12 @@ theorem fzbs_P_tau (hS : FzbsStr t q tau lam rho u Z E X W R T) {p : G}
       mul_mem' := by
         rintro a b ⟨haR, haE⟩ ⟨hbR, hbE⟩
         refine ⟨R.mul_mem haR hbR, ?_⟩
-        rw [fzbs_3f_comm_mul]
+        rw [cmE_mul_right]
         exact E.mul_mem haE (fzbs_R_E hS haR hbE)
       inv_mem' := by
         rintro a ⟨haR, haE⟩
         refine ⟨R.inv_mem haR, ?_⟩
-        rw [fzbs_3f_comm_inv]
+        rw [comm_inv_right_eq]
         simpa using fzbs_R_E hS (R.inv_mem haR) (E.inv_mem haE) }
   have hPM : ⁅R, zpowers rho⁆ ≤ M := by
     rw [Subgroup.commutator_le]
@@ -176,13 +167,13 @@ theorem fzbs_P_tau (hS : FzbsStr t q tau lam rho u Z E X W R T) {p : G}
       group
     have hCh : ⁅tau, g₂ * g₁⁻¹ * g₂⁻¹⁆ = g₂ * ⁅tau, g₁⁻¹⁆ * g₂⁻¹ := by
       have e : g₂ * g₁⁻¹ * g₂⁻¹ = g₂ * (g₁⁻¹ * g₂⁻¹) := by group
-      rw [e, fzbs_3f_comm_mul, fzbs_3f_comm_mul, hC2, hC2inv]
+      rw [e, cmE_mul_right, cmE_mul_right, hC2, hC2inv]
       group
     have hC : ⁅tau, ⁅g₁, g₂⁆⁆
         = ⁅tau, g₁⁆ * (g₁ * (g₂ * (g₁⁻¹ * ⁅tau, g₁⁆⁻¹ * g₁) * g₂⁻¹) * g₁⁻¹) := by
       have e : ⁅g₁, g₂⁆ = g₁ * (g₂ * g₁⁻¹ * g₂⁻¹) := by
         rw [commutatorElement_def]; group
-      rw [e, fzbs_3f_comm_mul, hCh, fzbs_3f_comm_inv]
+      rw [e, cmE_mul_right, hCh, comm_inv_right_eq]
     rw [hC]
     exact fzbs_3f_conj_mem_E hS hg₁ hg₂ (fzbs_tau_comm_X hS hg₁)
   exact (hPM hp).2

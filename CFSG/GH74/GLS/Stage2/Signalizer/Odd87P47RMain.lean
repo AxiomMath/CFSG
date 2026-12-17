@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47Rank4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cNorm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop41
 public import CFSG.GH74.GLS.Stage2.Signalizer.Kinds
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem prop47R_of_leaves (h41c : Prop4_1c) (h29 : Lemma29First) : Prop47R := by
       obtain ⟨t, ht, rfl⟩ := hE'T hg
       exact mk_mem_normalizer_xBar p (hTX ht)
     have hE'V : E' ≤ normalizer ((⁅R, X'⁆ : Subgroup (Sec H N)) : Set (Sec H N)) := fun g hg =>
-      CoreA.mem_normalizer_commutator (hRtop g) (hE'N hg)
+      mem_normalizer_commutator_of_mem (hRtop g) (hE'N hg)
     have hE2 : ∀ g ∈ E', g * g = 1 := fun g hg => by
       have := hE'ab.2 g hg
       rwa [pow_two] at this

@@ -13,7 +13,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.GH74.Uniqueness.Bender.UnitaryDiag
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7Levi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne
@@ -34,7 +33,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutFacts
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldFinal
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2FamilyMain
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2Final
-public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphRange
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveFldData
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveKOdd
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveTThree
@@ -68,12 +66,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
@@ -81,11 +76,7 @@ public import CFSG.RankThree.PartOne.CTP.EdgeGeneric
 public import CFSG.RankThree.PartOne.CTP.SpNode
 public import CFSG.RankThree.PartOne.CTP.SpPos
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import Certificates.Certificate10025
 public import Certificates.Certificate16005
@@ -102,8 +93,13 @@ public import Certificates.Certificate9124
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -134,7 +130,7 @@ theorem trialityD4LargeCenterlessExclusion_holds :
   obtain ⟨d⟩ := nonempty_trialityD4Data_of_lieModel (by omega) hm
   exact h.false_of_layerHyp_of_fieldCase d hf
     (h.layerHyp_of_cat d hf (SeitzReduction.slmCatalogueClausesAt_three_of_gls3
-      CFSG.ComponentClassification.GrSLit.gls3OddLieAutComponentsInput_holds))
+      SeitzReduction.gls3OddLieAutComponentsInput))
     trialityD4FieldAutomorphismCase_holds
 
 end CFSG.LocalAnalysis.EvenBN.TrialityD4

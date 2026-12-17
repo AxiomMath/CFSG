@@ -14,6 +14,7 @@ import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Spor.RawSlSound
 import Mathlib.Tactic.IntervalCases
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -104,9 +105,6 @@ theorem movesK_spec : ∀ (L : List Nat) (x : Nat), movesK L x = true → ∃ k 
       obtain ⟨k', hk', hne⟩ := movesK_spec L x h
       exact ⟨k', List.mem_cons_of_mem k hk', hne⟩
 
-theorem strong_get {j : Nat} (hj : j < 10) : certStrongArrs[j]! = certArr (j + 2) := by
-  interval_cases j <;> simp [certStrongArrs]
-
 theorem strong_rows {j : Nat} (hj : j < 10) :
     certStrongArrs[j]! = rowArr 22880 15 SuzCertT.F (ocs j) := by
   rw [strong_get hj, certArr_eq (by omega)]
@@ -186,10 +184,10 @@ theorem facts2304 :
   refine ⟨?_, ?_, hl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [eqA_iff]
     intro i hi
-    rw [compA_get hi, outer_get hi, outer_get (outer_lt hi), idA_get hi]
+    rw [compA_get hi, outer_get hi, outer_get (outer_lt hi), PK.idA_get' hi]
     exact Nat.eq_of_beq_eq_true (allN_spec k_oo i hi)
   · refine eqA_false (i := 0) (by omega) ?_
-    rw [outer_get (by omega), idA_get (by omega)]
+    rw [outer_get (by omega), PK.idA_get' (by omega)]
     intro h
     rw [h] at p0
     exact absurd p0 (by decide)

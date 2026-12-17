@@ -6,6 +6,7 @@ import CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.Arithmetic
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Arithmetic
 import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.Open.SignalizerFunctorDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -22,11 +23,6 @@ theorem odd_of_coprime (hp : p.Prime)
     (hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p))) : Odd p :=
   odd_of_coprime_natCard_psl2 _ hp hcop
 
-theorem three_le_of_odd (hp : p.Prime) (hodd : Odd p) : 3 ≤ p := by
-  have := hp.two_le
-  obtain ⟨k, hk⟩ := hodd
-  omega
-
 theorem isSimpleGroup_of_prime (hp : p.Prime) : IsSimpleGroup PSL(2, GaloisField 3 p) := by
   refine Matrix.ProjectiveSpecialLinearGroup.rank_two_simple ?_
   rw [GaloisField.card 3 p hp.ne_zero]
@@ -42,7 +38,7 @@ theorem card_psl2 (hp : p.Prime) :
 theorem card_sylow_two (hp : p.Prime) (hodd : Odd p) (P : Sylow 2 PSL(2, GaloisField 3 p)) :
     Nat.card P = 4 :=
   CFSG.Walter.psl2_sylow_two_card_eq_four _ (GaloisField.card 3 p hp.ne_zero) (by decide) hp.pos
-    (Or.inl (three_pow_mod_eight hodd)) P
+    (Or.inl (three_pow_mod_eight_of_odd hodd)) P
 
 theorem isA4_fixed (hp : p.Prime) (hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)))
     (f : MulAut PSL(2, GaloisField 3 p)) (hf : orderOf f = p) :

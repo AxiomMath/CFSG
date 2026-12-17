@@ -1,22 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Toolkit.RawCode
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Toolkit.Raw
 
 @[expose] def codeMask (l : List ℕ) : ℕ := l.foldl (fun m c => m ||| 1 <<< c) 0
-
-theorem testBit_foldl_mask (l : List ℕ) (m c : ℕ) :
-    (l.foldl (fun m c => m ||| 1 <<< c) m).testBit c = true ↔ m.testBit c = true ∨ c ∈ l := by
-  induction l generalizing m with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_lor, Nat.one_shiftLeft, Nat.testBit_two_pow,
-      List.mem_cons]
-    simp only [Bool.or_eq_true, decide_eq_true_eq]
-    tauto
 
 theorem testBit_codeMask {l : List ℕ} {c : ℕ} : (codeMask l).testBit c = true ↔ c ∈ l := by
   rw [codeMask, testBit_foldl_mask]

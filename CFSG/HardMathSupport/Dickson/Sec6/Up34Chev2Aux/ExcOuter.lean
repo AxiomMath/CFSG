@@ -57,7 +57,7 @@ theorem noL34Layer_entrywise {τ : Tag} {K : Type} [Field K] [Finite K] (σ : K 
     simpa [commutatorElement_def] using h1
   · obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
-  · exact fun h => hL34 (IsLThreeFour.of_mulEquiv e h)
+  · exact fun h => hL34 (I28_8.isLThreeFour_of_equiv e h)
 
 theorem not_isLThreeFour_of_lieModel_two
     {X : Type} [Group X]
@@ -81,7 +81,7 @@ theorem Up34Chev2.noL34Layer_entrywise_exc {τ : Tag} {t : StatedLieTag} (ht : t
     (hs : IsSimpleGroup ↥(adjointGroup τ (fixSubfield σ)))
     (hZ : Subgroup.center ↥(adjointGroup τ (fixSubfield σ)) = ⊥) :
     NoL34Layer (entrywiseAdjointAut τ σ) :=
-  noL34Layer_entrywise σ hs (I923.exists_noncomm_of_center_bot hZ)
+  noL34Layer_entrywise σ hs (exists_ne_comm_of_center_eq_bot hZ)
     fun h => not_isLThreeFour_of_lieModel_two hX ht h
 
 theorem up34C2Out_g2 : Up34Chev2Out FamG2 := by
@@ -101,7 +101,7 @@ theorem up34C2Out_g2 : Up34Chev2Out FamG2 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(adjointGroup Tag.G2 F) := fun hin =>
       hα ((I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
@@ -149,7 +149,7 @@ theorem up34C2Out_f4 : Up34Chev2Out FamF4 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥(adjointGroup Tag.F4 F) := fun hin =>
@@ -186,7 +186,7 @@ theorem up34C2Out_e7 : Up34Chev2Out FamE7 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥(adjointGroup Tag.E7 F) := fun hin =>
@@ -227,7 +227,7 @@ theorem up34C2Out_e8 : Up34Chev2Out FamE8 := by
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβinn : MulAut.congr θ α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
         ↥(adjointGroup Tag.E8 F) := fun hin =>

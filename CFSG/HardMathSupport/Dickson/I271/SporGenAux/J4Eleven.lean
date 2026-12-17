@@ -52,7 +52,7 @@ theorem center_J4T : Subgroup.center ↥J4T = ⊥ := by
     have h := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, mem_J4T g⟩)
     rw [Subgroup.coe_mul, Subgroup.coe_mul] at h
     exact h
-  rw [center_J, Subgroup.mem_bot] at this
+  rw [Quasithin.H13.KGT3J4.center_J_eq_bot, Subgroup.mem_bot] at this
   exact Subtype.ext this
 
 theorem j4_autModel_J4T (hAut : ∀ α : MulAut ↥J, ∃ g : ↥J, α = MulAut.conj g) :

@@ -13,7 +13,7 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender
 
 theorem isBenderGroup_of_model {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 ≤ f)
     (hD : StatedClassicalModel D .PSU 3 2 f) : IsBenderGroup D := by
-  obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hf hD
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hf hD
   exact .isPSU3 f hf
     (e.trans (MulEquiv.subgroupCongr (show CFSG.Open.PSU3 2 f = PSU3Model f from rfl)))
 
@@ -56,7 +56,7 @@ theorem mem_root_of_involution {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2
 
 theorem center_eq_bot_of_model {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 ≤ f)
     (hD : StatedClassicalModel D .PSU 3 2 f) : Subgroup.center D = ⊥ := by
-  obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hf hD
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hf hD
   have : IsSimpleGroup (CFSG.Open.PSU3 2 f) :=
     CFSG.ShultStronglyClosedTI.unitaryCover_native_simple f hf
   have : IsSimpleGroup D := e.isSimpleGroup

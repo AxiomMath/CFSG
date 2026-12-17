@@ -57,17 +57,15 @@ public import CFSG.RankThree.PartOne.SEITZ2.D4Outer
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -321,7 +319,7 @@ theorem hasNoncommPair_three_G2_of_dvd_add (hLie : LieOrderFormulasInput) (k : T
   let ι : ↥(adjointGroup .G2 k) →* ↥(adjointGroup .G2 k₂) :=
     ((CFSG.LieType.Chevalley.baseChangeGL (τ := .G2) (algebraMap k k₂)).comp
       (adjointGroup .G2 k).subtype).codRestrict _
-      (fun g => CFSG.HardMathSupport.Lang.AnisoE6.baseChangeGL_mem_adjointGroup_of_mem _ g.2)
+      (fun g => Quasithin.R3c18.baseChangeGL_mem_adj _ g.2)
   have hι : Function.Injective ι := fun a b h => Subtype.ext
     (CFSG.LieType.Chevalley.baseChangeGL_injective (τ := .G2) (algebraMap k k₂)
       (congrArg Subtype.val h))
@@ -402,7 +400,7 @@ private theorem hasNoncommPair_graphFixedD4 (hLie : LieOrderFormulasInput) {L : 
     (CFSG.GH74.GLS.Stage2.Bender.Thm1.d4_trialityFieldImage_self_le Fr))
     (Subgroup.inclusion_injective _)
 
-private theorem factorization_three_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 3 ^ k ∣ n)
+public theorem factorization_three_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 3 ^ k ∣ n)
     (h2 : ¬ 3 ^ (k + 1) ∣ n) : n.factorization 3 = k := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def n Nat.prime_three]

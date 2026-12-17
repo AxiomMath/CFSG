@@ -61,11 +61,11 @@ theorem mem_normalizer_of_fixed_component [Finite X] {J Je : Subgroup X} {n : �
     (hJeC : Je ≤ centralizer ({c} : Set X))
     (hres : CatalogueBPrimeJoin.primeResidual 2 ↥Je = ⊤)
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ τ.supportᶜ → x ∈ Je)
-    (hsubP : ∀ x ∈ Je, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ τ.supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ τ.supportFinsetᶜ → x ∈ Je)
+    (hsubP : ∀ x ∈ Je, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ τ.supportFinsetᶜ)
     {g : X} (hgN : g ∈ normalizer (J : Set X)) (hgc : g * c = c * g)
-    (hgs : ∀ (x : X) (hx : x ∈ J), (coreImage θ hx).support ⊆ τ.supportᶜ →
-      (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).support ⊆ τ.supportᶜ) :
+    (hgs : ∀ (x : X) (hx : x ∈ J), (coreImage θ hx).supportFinset ⊆ τ.supportFinsetᶜ →
+      (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).supportFinset ⊆ τ.supportFinsetᶜ) :
     g ∈ normalizer (Je : Set X) := by
   classical
   have hconj : ∀ z ∈ Je, g * z * g⁻¹ ∈ Je := by

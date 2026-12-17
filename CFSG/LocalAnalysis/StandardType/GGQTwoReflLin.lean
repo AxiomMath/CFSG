@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Reflection
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -18,12 +19,6 @@ namespace CFSG.StandardType.QTwoLin
 @[expose] def TransvectionFree {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
     (A : Subgroup (V ≃ₗ[K] V)) : Prop :=
   ∀ g ∈ A, ¬ IsTransvectionLin g
-
-theorem two_ne_zero_of_charP_three {K : Type*} [Field K] [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h2
-  have h3 : ((3 : ℕ) : K) = 0 := CharP.cast_eq_zero K 3
-  push_cast at h3
-  exact one_ne_zero (by linear_combination h3 - h2 : (1 : K) = 0)
 
 theorem transvection_of_same_centre {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [CharP K 3] {c : V} {φ φ' : Dual K V}
@@ -78,7 +73,7 @@ theorem reflection_fixes_of_negated_root {K V : Type*} [Field K] [AddCommGroup V
     ext v
     change v - ψ v • c = z (z.symm v - φ (z.symm v) • c)
     rw [map_sub, map_smul, LinearEquiv.apply_symm_apply, hzc]
-    simp only [ψ, LinearMap.neg_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [ψ, LinearMap.neg_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     module
   have hψmem : reflection hψ ∈ A := by
     rw [hconj]
@@ -231,3 +226,46 @@ theorem reflection_form_fixed_of_root_stabilizer
   simpa [ψ] using h
 
 end CFSG.StandardType.QTwoLin
+
+end
+
+namespace CFSG.StandardType.ZS
+variable {K : Type*} [Field K] {U : Type*} [AddCommGroup U] [Module K U]
+
+public theorem eq_one_of_fixes_line {G : Subgroup (U ≃ₗ[K] U)}
+    (hG : QTwoLin.TransvectionFree G) {W : Submodule K U} (hW : Module.finrank K W = 1)
+    {g : U ≃ₗ[K] U} (hg : g ∈ G) (hfix : ∀ w ∈ W, g w = w) (hquot : ∀ v, g v - v ∈ W) :
+    g = 1 := by
+  have hWne : W ≠ ⊥ := by
+    intro hbot
+    rw [hbot, finrank_bot] at hW
+    exact Nat.zero_ne_one hW
+  obtain ⟨w₀, hw₀mem, hw₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWne
+  have hspan : W = Submodule.span K {w₀} :=
+    eq_span_singleton_of_mem_of_finrank_eq_one hW hw₀mem hw₀ne
+  let Φ : U →ₗ[K] (Submodule.span K {w₀}) :=
+    LinearMap.codRestrict (Submodule.span K {w₀}) ((g : U →ₗ[K] U) - 1) fun v => by
+      rw [← hspan]; simpa using hquot v
+  let ψ : U →ₗ[K] K :=
+    (LinearEquiv.toSpanNonzeroSingleton K U w₀ hw₀ne).symm.toLinearMap.comp Φ
+  have hψ : ∀ v, ψ v • w₀ = g v - v := by
+    intro v
+    have h := LinearEquiv.toSpanNonzeroSingleton_symm_apply_smul (R := K) (M := U) w₀ hw₀ne (Φ v)
+    simp only [ψ, LinearEquiv.coe_toLinearMap, LinearMap.comp_apply] at h ⊢
+    rw [h]
+    rfl
+  have hψ0 : ψ w₀ = 0 := by
+    have h := hψ w₀
+    rw [hfix w₀ hw₀mem, sub_self] at h
+    exact (smul_eq_zero.mp h).resolve_right hw₀ne
+  by_contra hgne
+  have hψne : ψ ≠ 0 := by
+    intro hzero
+    apply hgne
+    ext v
+    have h := hψ v
+    rw [hzero, LinearMap.zero_apply, zero_smul] at h
+    exact sub_eq_zero.mp h.symm
+  exact hG g hg ⟨w₀, ψ, hw₀ne, hψne, hψ0, fun v => by rw [hψ v]; abel⟩
+
+end CFSG.StandardType.ZS

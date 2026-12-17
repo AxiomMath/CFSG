@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,15 +29,6 @@ structure PairFacts (T K K₁ : Subgroup G) : Prop where
 
 theorem omegaOne_le (T K : Subgroup G) : omegaOneOf (T ⊓ K) ≤ T ⊓ K :=
   (Subgroup.closure_le _).2 fun _ hx => hx.1
-
-theorem conj_mem_of_mem_normalizer {K : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hx : x ∈ K) : g * x * g⁻¹ ∈ K :=
-  (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
-theorem conj_inv_mem_of_mem_normalizer {K : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hx : x ∈ K) : g⁻¹ * x * g ∈ K := by
-  have := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hg) hx
-  rwa [inv_inv] at this
 
 namespace CompFacts
 
@@ -93,7 +85,7 @@ theorem exists_inner_mem (h : CompFacts T K) [Finite G] (hT : IsPGroup 2 T) {s :
     constructor
     · intro hx
       rw [← hk x hx.2]
-      exact ⟨T.mul_mem (T.mul_mem hs hx.1) (T.inv_mem hs), conj_mem_of_mem_normalizer hsN hx.2⟩
+      exact ⟨T.mul_mem (T.mul_mem hs hx.1) (T.inv_mem hs), conj_mem_of_mem_normalizer' hsN hx.2⟩
     · intro hx
       have hxK : k * x * k⁻¹ ∈ K := hx.2
       have e := hk' _ hxK
@@ -110,7 +102,7 @@ theorem exists_inner_mem (h : CompFacts T K) [Finite G] (hT : IsPGroup 2 T) {s :
       intro x hx
       calc s ^ (j + 1) * x * (s ^ (j + 1))⁻¹ = s ^ j * (s * x * s⁻¹) * (s ^ j)⁻¹ := by
             rw [pow_succ]; group
-        _ = k ^ j * (s * x * s⁻¹) * (k ^ j)⁻¹ := ih _ (conj_mem_of_mem_normalizer hsN hx)
+        _ = k ^ j * (s * x * s⁻¹) * (k ^ j)⁻¹ := ih _ (conj_mem_of_mem_normalizer' hsN hx)
         _ = k ^ j * (k * x * k⁻¹) * (k ^ j)⁻¹ := by rw [hk x hx]
         _ = k ^ (j + 1) * x * (k ^ (j + 1))⁻¹ := by rw [pow_succ]; group
   have hk2 : k ^ 2 ^ m = 1 := by
@@ -147,7 +139,7 @@ theorem exists_inner_omegaOne (h : CompFacts T K) [Finite G] (hT : IsPGroup 2 T)
   refine ⟨k, Subgroup.subset_closure ⟨hk, ?_⟩, hkK⟩
   refine h.center _ (K.pow_mem hk.2 2) fun y hy => ?_
   have h1 := hkK y hy
-  have h2 := hkK _ (conj_mem_of_mem_normalizer hsN hy)
+  have h2 := hkK _ (conj_mem_of_mem_normalizer' hsN hy)
   have h3 : s * (s * y * s⁻¹) * s⁻¹ = y := by
     calc s * (s * y * s⁻¹) * s⁻¹ = s ^ 2 * y * (s ^ 2)⁻¹ := by rw [pow_two]; group
       _ = y := by rw [hs2]; group
@@ -465,7 +457,7 @@ theorem conj_mem_omegaOne {P : Subgroup G} {g u : G} (hg : g ∈ Subgroup.normal
     (hu : u ∈ omegaOneOf P) : g * u * g⁻¹ ∈ omegaOneOf P := by
   induction hu using Subgroup.closure_induction with
   | mem x hx =>
-    refine Subgroup.subset_closure ⟨conj_mem_of_mem_normalizer hg hx.1, ?_⟩
+    refine Subgroup.subset_closure ⟨conj_mem_of_mem_normalizer' hg hx.1, ?_⟩
     rw [show (g * x * g⁻¹) ^ 2 = g * x ^ 2 * g⁻¹ by rw [pow_two, pow_two]; group, hx.2]
     group
   | one => simp
@@ -526,7 +518,7 @@ theorem conj_mem_centralizer_vZero (h : PairFacts T K K₁) (hK : CompFacts T K)
       _ = (b * k * b⁻¹) * k₁ * d := by rw [e1, e2]
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · rw [hceq]
-    have hbk : b * k * b⁻¹ ∈ T ⊓ K := conj_mem_of_mem_normalizer hbN hk
+    have hbk : b * k * b⁻¹ ∈ T ⊓ K := conj_mem_of_mem_normalizer' hbN hk
     have hdT : d ∈ T := by
       rw [hd]
       exact T.mul_mem (T.inv_mem (T.mul_mem hk.1 hk₁.1)) hcT

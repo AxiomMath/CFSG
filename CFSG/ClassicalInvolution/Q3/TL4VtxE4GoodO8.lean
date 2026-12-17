@@ -2,7 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Good
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
-public import Certificates.Certificate55116
+import Certificates.Kernel.OmegaEight.E4O8CentGlue
 
 public section
 
@@ -39,7 +39,7 @@ theorem noGood_model {sc : Equiv.Perm (Fin 360)} (hsc : IsUniqueInvolution K0 sc
     obtain ⟨c, -, hc⟩ := hact
     exact hc (by rw [one_mul, mul_one])
   obtain ⟨y, hy, hy3, hyu, hyv, hxy⟩ :=
-    Certificates.certificate55116 x hx hxx ⟨k, hx3⟩ hx1
+    CertificateChecks.KernelO8.E4C.e4c_noGood x hx hxx ⟨k, hx3⟩ hx1
   exact ⟨y, hy, hy3, fun c hc => commute_of_gens hyu hyv hc, hxy⟩
 
 theorem e4QuatNoGood_POmegaPlus {M : Type} [Group M] [Finite M]

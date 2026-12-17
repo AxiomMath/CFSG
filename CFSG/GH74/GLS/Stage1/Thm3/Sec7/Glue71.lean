@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.TypeArg
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,25 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm3.Sec6
   CFSG.GH74.GLS.Stage1.Thm2.Recip
 open scoped commutatorElement
-
-theorem card_statedSL_two7 (F : Type) [Field F] [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-theorem q_eq_of_card {q₁ q₂ : ℕ} (h5₁ : 5 ≤ q₁) (h5₂ : 5 ≤ q₂)
-    (h : q₁ * (q₁ ^ 2 - 1) = q₂ * (q₂ ^ 2 - 1)) : q₁ = q₂ := by
-  have hq1 : 1 ≤ q₁ ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have hq2 : 1 ≤ q₂ ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [hq1, hq2] at h
-  have h1 : ((q₁ : ℤ) - q₂) * ((q₁ : ℤ) ^ 2 + q₁ * q₂ + (q₂ : ℤ) ^ 2 - 1) = 0 := by
-    linear_combination h
-  have h2 : (0 : ℤ) < (q₁ : ℤ) ^ 2 + q₁ * q₂ + (q₂ : ℤ) ^ 2 - 1 := by
-    have : (5 : ℤ) ≤ q₁ := by exact_mod_cast h5₁
-    have : (5 : ℤ) ≤ q₂ := by exact_mod_cast h5₂
-    nlinarith
-  rcases mul_eq_zero.1 h1 with h3 | h3
-  · exact_mod_cast sub_eq_zero.1 h3
-  · exact absurd h3 h2.ne'
 
 theorem card_hat_eq_of_cmap {G : Type} [Group G] [Finite G] {K₁ K₂ : Subgroup G} {c : G}
     (h : cmap c K₁ = K₂) : Nat.card (HatT K₁) = Nat.card (HatT K₂) := by
@@ -72,7 +54,7 @@ theorem prop_7_1 (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) (h66 : P
   have hM := m4_of_std hII hstd
   have hzP : z ∈ Pz S z := ⟨hM.z_mem_S, by
     rw [hstd.rigidProduct_eq]
-    exact mem_sup_left (hM.z_mem_comp (Or.inl rfl))⟩
+    exact Subgroup.mem_sup_left (hM.z_mem_comp (Or.inl rfl))⟩
   have hA : Hyp4A S z := by
     intro x hx hxc
     apply hnf x _ hxc
@@ -96,7 +78,7 @@ theorem prop_7_1 (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) (h66 : P
     rw [cmap_eq_cj, inv_inv]
     exact ((interchanges_iff t).1 htint).1
   have hcard : Nat.card F₁ * (Nat.card F₁ ^ 2 - 1) = Nat.card F₂ * (Nat.card F₂ ^ 2 - 1) := by
-    rw [← card_statedSL_two7 F₁, ← card_statedSL_two7 F₂, ← Nat.card_congr e₁.toEquiv,
+    rw [← Open.StatedAPI.card_statedSL_two F₁, ← Open.StatedAPI.card_statedSL_two F₂, ← Nat.card_congr e₁.toEquiv,
       ← Nat.card_congr e₂.toEquiv]
     exact card_hat_eq_of_cmap hcm
   have hq : Nat.card F₁ = Nat.card F₂ := q_eq_of_card h5₁ h5₂ hcard

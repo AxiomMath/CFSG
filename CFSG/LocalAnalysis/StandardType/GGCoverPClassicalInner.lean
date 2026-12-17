@@ -162,7 +162,7 @@ theorem forall_inner_unitaryFour {n p : ℕ} {K : Type} [Field K] [Finite K]
   obtain ⟨k, hk⟩ := ha
   have : Fintype K := Fintype.ofFinite K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let h := CFSG.StandardType.unitaryFieldData_of_card hn hK
+  let h := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   obtain ⟨Θ, -, hker, -⟩ :=
     RecipeFieldSU.exists_fieldFactor (d := 4) h (by norm_num) (by omega)
   have h1 : Θ a ^ p ^ k = 1 := by rw [← map_pow, hk, map_one]

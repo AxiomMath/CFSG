@@ -5,6 +5,9 @@ public import CFSG.LargeExtraspecial.OrthoF2PairsCases
 public import CFSG.LargeExtraspecial.S12Defs
 public import CFSG.LargeExtraspecial.S14W4LocDefs
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -17,29 +20,6 @@ open Subgroup Module CFSG.RankThree.OrthogonalInvolutions
 open scoped commutatorElement
 
 namespace AS35V
-
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {Γ : Type*} [Group Γ] {a x : Γ} (ha : a ^ 3 = 1)
-    (hx : x ∈ zpowers a) : x = 1 ∨ x = a ∨ x = a⁻¹ := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have h3 : a ^ (3 : ℤ) = 1 := by exact_mod_cast ha
-  have hk : a ^ k = a ^ (k % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 3]
-    rw [zpow_add, zpow_mul, h3, one_zpow, one_mul]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h1 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  rw [hk]
-  set r := k % 3
-  interval_cases r
-  · exact Or.inl (zpow_zero a)
-  · exact Or.inr (Or.inl (zpow_one a))
-  · refine Or.inr (Or.inr ?_)
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, ha])
-
-theorem orderOf_eq_three_of_pow {Γ : Type*} [Group Γ] {a : Γ} (ha : a ^ 3 = 1) (ha1 : a ≠ 1) :
-    orderOf a = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  exact orderOf_eq_prime ha ha1
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -173,7 +153,7 @@ theorem eq_one_of_commute (h : PbarFacts S τ P) {i : S.O} (hi3 : i ^ 3 = 1) (hi
     simpa [hT, hI] using e'
   have hord : orderOf (T * (I * T * I⁻¹)) = 3 := by
     rw [hτs, hI, Subgroup.orderOf_coe]
-    exact orderOf_eq_three_of_pow hi3 hi1
+    exact orderOf_eq_three hi3 hi1
   obtain ⟨-, hcomm, -, -, hfix⟩ :=
     commSpace_mul_of_orderOf_eq_three S.q_nondegenerate h.typeA hsA hord
   rw [hτs] at hcomm hfix
@@ -212,7 +192,7 @@ theorem eq_one_of_commute (h : PbarFacts S τ P) {i : S.O} (hi3 : i ^ 3 = 1) (hi
   have htop : fixSpace Pl = ⊤ := by
     rw [eq_top_iff, ← hsup]
     exact sup_le hfI hcI
-  refine Subtype.ext (OrthoF2.eq_one_of_forall_apply_eq fun v => ?_)
+  refine Subtype.ext (eq_one_of_forall_apply_eq fun v => ?_)
   have hv : v ∈ fixSpace Pl := htop ▸ Submodule.mem_top
   exact mem_fixSpace.mp hv
 

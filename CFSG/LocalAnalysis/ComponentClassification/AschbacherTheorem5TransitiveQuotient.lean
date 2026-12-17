@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3State
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitOddQuotient
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -49,13 +52,9 @@ theorem bar_inf_of_core_le {Y Z : Subgroup G} (hO : aschbacherThm5Core D ≤ Z) 
 theorem isPGroup_bar {P : Subgroup G} (hP : IsPGroup 2 P) : IsPGroup 2 (bar D P) :=
   hP.comap_subtype.map _
 
-theorem card_subgroupOf {X : Type*} [Group X] (Y K : Subgroup X) :
-    Nat.card (Y.subgroupOf K) = Nat.card (Y ⊓ K : Subgroup X) := by
-  rw [← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective K.subtype_injective]
-
 theorem card_bar_dvd [Finite G] (Y : Subgroup G) : Nat.card (bar D Y) ∣ Nat.card Y := by
   refine (Subgroup.card_map_dvd _ _).trans ?_
-  rw [card_subgroupOf]
+  rw [Monster.B.TwoA.Fischer.natCard_subgroupOf]
   exact Subgroup.card_dvd_of_le inf_le_left
 
 theorem card_bar_of_isPGroup [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P)
@@ -66,7 +65,7 @@ theorem card_bar_of_isPGroup [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P)
       Nat.card (P.subgroupOf (Subgroup.normalizer (D : Set G))) := by
     rw [bar, ← SetLike.coe_sort_coe, Subgroup.coe_map, Nat.card_image_of_injOn hinj]
     rfl
-  rw [h1, card_subgroupOf, inf_eq_left.mpr hPH]
+  rw [h1, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hPH]
 
 theorem bar_eq_bot_iff_of_isPGroup [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P)
     (hPH : P ≤ Subgroup.normalizer (D : Set G)) : bar D P = ⊥ ↔ P = ⊥ := by
@@ -106,24 +105,9 @@ theorem subgroupOf_rightConjugate {X : Type*} [Group X] {P K : Subgroup X} (y : 
     Subgroup.mem_subgroupOf]
   rfl
 
-theorem map_rightConjugate' {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (P : Subgroup X)
-    (g : X) : (rightConjugate P g).map f = rightConjugate (P.map f) (f g) := by
-  ext y
-  rw [Subgroup.mem_map, mem_rightConjugate_iff, Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_rightConjugate_iff] at hx
-    exact ⟨g * x * g⁻¹, hx, by rw [map_mul, map_mul, map_inv]⟩
-  · rintro ⟨x, hx, hxy⟩
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · rw [mem_rightConjugate_iff]
-      simpa [mul_assoc] using hx
-    · rw [map_mul, map_mul, map_inv, hxy]
-      group
-
 theorem bar_rightConjugate (P : Subgroup G) (y : Subgroup.normalizer (D : Set G)) :
     bar D (rightConjugate P y) = rightConjugate (bar D P) (toBar D y) := by
-  rw [bar, subgroupOf_rightConjugate, map_rightConjugate']
+  rw [bar, subgroupOf_rightConjugate, AschbacherTightEmbedding.right_conjugate_map]
   rfl
 
 theorem bar_D_eq_range (D : Subgroup G) : bar D D = (quotientEmbedding D).range := by
@@ -169,19 +153,13 @@ theorem oddCore_bar_eq_bot [Finite G] {Q : Subgroup G} (hQD : Q ≤ D)
   have hle : N.subgroupOf (bar D D) ≤ CFSG.oddCore (bar D D) := by
     apply OddCore.maximal
     · exact (Subgroup.normal_subgroupOf_iff_le_normalizer (hNQ.trans hQDbar)).mpr hnorm
-    · rwa [card_subgroupOf, inf_eq_left.mpr (hNQ.trans hQDbar)]
+    · rwa [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr (hNQ.trans hQDbar)]
   rw [oddCore_bar_D, le_bot_iff] at hle
   have hNbot : N = ⊥ := by
     have hmap := congrArg (Subgroup.map (bar D D).subtype) hle
     rwa [Subgroup.subgroupOf_map_subtype, Subgroup.map_bot,
       inf_eq_left.mpr (hNQ.trans hQDbar)] at hmap
   exact (Subgroup.map_eq_bot_iff_of_injective _ (bar D Q).subtype_injective).mp hNbot
-
-theorem tightlyEmbedded_subgroupOf_iff {X : Type*} [Group X] {R L : Subgroup X} (hRL : R ≤ L) :
-    TightlyEmbedded (R.subgroupOf L) ↔ Even (Nat.card R) ∧ ∀ g ∈ L,
-      g ∉ Subgroup.normalizer (R : Set X) →
-        Odd (Nat.card (R ⊓ rightConjugate R g : Subgroup X)) :=
-  StandardSubgroupAPI.tightlyEmbedded_subgroupOf_iff hRL
 
 theorem le_rightConjugate_of_le_sup_core [Finite G] {M R : Subgroup G}
     (hMH : M ≤ Subgroup.normalizer (D : Set G)) (hR : IsPGroup 2 R)
@@ -196,7 +174,7 @@ theorem le_rightConjugate_of_le_sup_core [Finite G] {M R : Subgroup G}
     have h1 := Subgroup.relIndex_mul_card M (M ⊔ O)
     rw [inf_eq_left.mpr le_sup_left] at h1
     have h2 := Subgroup.relIndex_mul_card O (O ⊔ M)
-    rw [inf_eq_left.mpr le_sup_left, AschbacherTheorem3.relIndex_sup_of_le_normalizer hMO] at h2
+    rw [inf_eq_left.mpr le_sup_left, zb_relIndex_sup hMO] at h2
     have h3 := Subgroup.relIndex_mul_card O M
     rw [sup_comm] at h2
     rw [← h2, ← h3, mul_comm (O.relIndex M)] at h1
@@ -261,7 +239,7 @@ theorem tightlyEmbedded_bar [Finite G] {P K : Subgroup G} (hPK : P ≤ K)
     TightlyEmbedded ((bar D P).subgroupOf (bar D K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPH : P ≤ Subgroup.normalizer (D : Set G) := hPK.trans hKH
-  rw [tightlyEmbedded_subgroupOf_iff (bar_mono D hPK)]
+  rw [StandardSubgroupAPI.tightlyEmbedded_subgroupOf_iff (bar_mono D hPK)]
   refine ⟨?_, ?_⟩
   · obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp heven)
     have hZ2 : IsPGroup 2 (Subgroup.zpowers (t : G)) :=

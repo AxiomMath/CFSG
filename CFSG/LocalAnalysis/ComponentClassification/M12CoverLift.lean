@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLiftClasses
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverSylowSplit
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasASplit
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBComplementLifting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,7 +19,7 @@ private theorem eq_or_eq_mul_of_map_eq {M : Type*} [Group M] {π : L →* M} (ht
     (hker : π.ker = Subgroup.zpowers t) {v w : L} (h : π w = π v) : w = v ∨ w = v * t := by
   have hmem : v⁻¹ * w ∈ Subgroup.zpowers t := by
     rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
   · left
     rw [inv_mul_eq_one] at h1
     exact h1.symm
@@ -32,9 +34,6 @@ private theorem exists_conj_of_map_eq_conj {M : Type*} [Group M] {π : L →* M}
   refine ⟨k, k⁻¹ * v * k, ?_, by group⟩
   rw [map_mul, map_mul, map_inv, ← hv]
   group
-
-private theorem orderOf_conj_eq (k u : L) : orderOf (k * u * k⁻¹) = orderOf u := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
 
 private theorem orderOf_eq_four_of_sq (ht : orderOf t = 2) {w : L} (hw : w ^ 2 = t) :
     orderOf w = 4 := by
@@ -73,7 +72,7 @@ theorem orderOf_lift_of_fixedCount_four [Finite L] (ht : orderOf t = 2)
     (hv4 : fixedCount (π v) = 4) : orderOf v = 2 := by
   obtain ⟨g, hg⟩ := conj_elemR_of_fixedCount_four (π v) hv2 hv4
   obtain ⟨k, u, hu, rfl⟩ := exists_conj_of_map_eq_conj hπ hg
-  rw [orderOf_conj_eq]
+  rw [Monster.GMS.orderOf_conj_aux]
   exact orderOf_lift_elemR ht htZ π hπ hker hu
 
 theorem exists_isComplement'_of_forall_lift [Finite L] (ht : orderOf t = 2)
@@ -102,13 +101,13 @@ theorem exists_isComplement'_of_forall_lift [Finite L] (ht : orderOf t = 2)
     · intro he
       have hπe : (e : L) ∈ π.ker := MonoidHom.mem_ker.2 (congrArg Subtype.val he)
       rw [hker] at hπe
-      rcases eq_one_or_eq_of_mem_zpowers ht hπe with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers ht hπe with h | h
       · rw [show e = 1 from Subtype.ext h]
         exact one_mem _
       · rw [show e = tE from Subtype.ext h]
         exact Subgroup.mem_zpowers tE
     · intro he
-      rcases eq_one_or_eq_of_mem_zpowers htE2 he with rfl | rfl
+      rcases GH72.eq_one_or_eq_of_mem_zpowers htE2 he with rfl | rfl
       · exact map_one ρ
       · exact Subtype.ext hπt
   have hinv : ∀ e : E, orderOf (ρ e) = 2 → orderOf e = 2 := by
@@ -179,16 +178,16 @@ theorem sq_lift_elemZ [Finite L] (hL : commutator L = ⊤) (ht : orderOf t = 2)
     exact absurd this (by norm_num)
   have hmem : v ^ 2 ∈ Subgroup.zpowers t := by
     rw [← hker, MonoidHom.mem_ker, map_pow, hv, hz2]
-  rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
   · exfalso
     have ht2 : t ^ 2 = 1 := by rw [← ht, pow_orderOf_eq_one]
     obtain ⟨B, hB⟩ := exists_isComplement'_of_forall_lift ht htZ π hπ hker fun e he => by
       rcases m12_involution_conj_elemR_or_elemZ (π e) he with ⟨g, hg⟩ | ⟨g, hg⟩
       · obtain ⟨k, u, hu, rfl⟩ := exists_conj_of_map_eq_conj hπ hg
-        rw [orderOf_conj_eq]
+        rw [Monster.GMS.orderOf_conj_aux]
         exact orderOf_lift_elemR ht htZ π hπ hker hu
       · obtain ⟨k, u, hu, rfl⟩ := exists_conj_of_map_eq_conj hπ hg
-        rw [orderOf_conj_eq]
+        rw [Monster.GMS.orderOf_conj_aux]
         have hu2 : u ^ 2 = 1 := by
           rcases eq_or_eq_mul_of_map_eq ht hker (hu.trans hv.symm) with rfl | rfl
           · exact h1

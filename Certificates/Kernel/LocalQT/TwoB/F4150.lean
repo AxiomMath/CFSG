@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporH
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
 public import CFSG.Sporadic.SmallOddCore.LocalSpec
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -115,9 +116,6 @@ theorem hid : idT 3850 = tabT (unpack 3850 12 (pidn 3850 12)) := by
   rw [idT_tabT, idK_sound base.2.2.1]
 
 theorem cnt_eq : Y.cnt = 360 := Nat.eq_of_beq_eq_true base.2.2.2.2.2.2.2.2.2.2.2
-
-theorem cent_tab {k : Nat} (hk : k < 43) : hsCentTbl k = tabT (unpack 3850 12 (HC.F k)) := by
-  rw [← hsCentTbl_eq hk, tabT_natArr]
 
 theorem c_inv : ∀ j < 4, invEqK 3850 12 (mask 12) (3850 * 12) (cC j) (cCI j) = true ∧
     canonK 3850 12 (mask 12) (3850 * 12) (cCI j) = true :=

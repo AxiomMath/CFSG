@@ -106,7 +106,7 @@ theorem specialLinearGroup_sylow_quaternion (F : Type*) [Field F] [Finite F]
     (hF : ringChar F ≠ 2) (P : Sylow 2 SL(2, F)) :
     ∃ k : ℕ, 1 ≤ k ∧ Nonempty ((P : Subgroup SL(2, F)) ≃* QuaternionGroup (2 ^ k)) := by
   obtain ⟨n, hn, ⟨e⟩⟩ := CFSG.Semidihedral.OddFieldSL2.sylow_two_quaternion F
-    (QuaternionStructure.odd_natCard_of_ringChar_ne_two F hF) P
+    (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF) P
   exact ⟨n - 2, by omega, ⟨e⟩⟩
 
 theorem specialLinearGroup_unique_involution (F : Type*) [Field F] [Finite F]
@@ -114,7 +114,7 @@ theorem specialLinearGroup_unique_involution (F : Type*) [Field F] [Finite F]
     (-1 : SL(2, F)) ∈ Subgroup.center SL(2, F) ∧ orderOf (-1 : SL(2, F)) = 2 ∧
       ∀ x : SL(2, F), orderOf x = 2 ↔ x = -1 := by
   obtain ⟨hc, ho, hu, -⟩ := CFSG.Semidihedral.OddFieldSL2.odd_field_involution_structure F
-    (QuaternionStructure.odd_natCard_of_ringChar_ne_two F hF)
+    (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF)
   exact ⟨hc, ho, hu⟩
 
 end CFSG.ClassicalInvolution

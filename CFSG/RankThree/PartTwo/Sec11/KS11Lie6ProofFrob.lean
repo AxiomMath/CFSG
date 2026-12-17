@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofExt
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSetup
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropNineGW
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -16,18 +23,18 @@ variable {G : Type} [Group G] {z : G} (fr : JankoFrame G z)
 theorem eq_z_of_mem_E_sup (hz : orderOf z = 2) {x : G} (hx : x ∈ fr.E ⊔ zpowers z)
     (hx2 : orderOf x = 2) : x = z := by
   have hEz : fr.E ≤ normalizer ((zpowers z : Subgroup G) : Set G) := fun e he =>
-    centralizer_le_normalizer _ (by rw [centralizer_zpowers_eq_centralizer]; exact fr.E_le he)
+    centralizer_le_normalizer _ (by rw [centralizer_zpowers']; exact fr.E_le he)
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _ hEz] at hx
   obtain ⟨e, he, w, hw, rfl⟩ := Set.mem_mul.mp hx
   have he3 := fr.E_pow_three e he
   have hc : Commute e z := mem_centralizer_singleton_iff.mp (fr.E_le he)
-  rcases eq_one_or_eq_of_mem_zpowers hz hw with h | h <;> rw [h] at hx2 ⊢
+  rcases eq_one_or_eq_of_mem_zpowers_two hz hw with h | h <;> rw [h] at hx2 ⊢
   · rw [mul_one] at hx2
-    exact absurd (eq_one_of_pow_three_of_sq he3 (hx2 ▸ pow_orderOf_eq_one e))
-      (ne_one_of_orderOf_eq_two hx2)
+    exact absurd (eq_one_of_cube_of_sq he3 (hx2 ▸ pow_orderOf_eq_one e))
+      (OddStandard.Solomon75.sca_ne_one hx2)
   · have h2 : (e * z) ^ 2 = 1 := hx2 ▸ pow_orderOf_eq_one _
     rw [hc.mul_pow, ← hz, pow_orderOf_eq_one, mul_one, hz] at h2
-    rw [eq_one_of_pow_three_of_sq he3 h2, one_mul]
+    rw [eq_one_of_cube_of_sq he3 h2, one_mul]
 
 theorem centralizer_E_eq (hC1 : centralizer (fr.P₁ : Set G) ≤ centralizer ({z} : Set G)) :
     centralizer (fr.E : Set G) = fr.E ⊔ zpowers z := by
@@ -41,10 +48,10 @@ theorem normalizer_E_le (hz : orderOf z = 2)
   intro n hn
   have hzE : z ∈ centralizer (fr.E : Set G) := by
     rw [fr.centralizer_E_eq hC1]
-    exact mem_sup_right (mem_zpowers z)
-  have hw := (mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer fr.E hn) z).mp hzE
+    exact Subgroup.mem_sup_right (mem_zpowers z)
+  have hw := (mem_normalizer_iff.mp (normalizer_le_normalizer_CE fr.E hn) z).mp hzE
   rw [fr.centralizer_E_eq hC1] at hw
-  have h1 := fr.eq_z_of_mem_E_sup hz hw (by rw [orderOf_conj_eq, hz])
+  have h1 := fr.eq_z_of_mem_E_sup hz hw (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hz])
   rw [mem_centralizer_singleton_iff]
   calc n * z = n * z * n⁻¹ * n := by group
     _ = z * n := by rw [h1]
@@ -101,7 +108,7 @@ theorem exists_conj_eq_z (hz : orderOf z = 2)
       _ = k * (u * x) * k⁻¹ := by rw [hxu]
       _ = k * u * k⁻¹ * (k * x * k⁻¹) := by group
   rw [fr.centralizer_E_eq hC1] at hkE
-  exact ⟨k, hkC, fr.eq_z_of_mem_E_sup hz hkE (by rw [orderOf_conj_eq, hu])⟩
+  exact ⟨k, hkC, fr.eq_z_of_mem_E_sup hz hkE (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hu])⟩
 
 omit [Finite G] in
 theorem orderOf_z_mul_t (hz : orderOf z = 2) : orderOf (z * fr.t) = 2 := by
@@ -138,17 +145,17 @@ theorem oddCoreOf_centralizer_P₂ (hset : JankoSetting G z) (p7 : JankoProp7 fr
     (fr.card_centralizer_P₂_z_mul_t hset p7)
   have h1 : Nat.card (W ⊓ centralizer ({fr.t} : Set G) : Subgroup G) =
       Nat.card (W ⊓ centralizer ({z} : Set G) : Subgroup G) := by
-    have h := card_inf_centralizer_conj (hCW hc₁C) fr.t
+    have h := card_inf_centralizer_conj_of_mem_normalizer (hCW hc₁C) fr.t
     rw [hc₁] at h
     exact h.symm
   have h2 : Nat.card (W ⊓ centralizer ({z * fr.t} : Set G) : Subgroup G) =
       Nat.card (W ⊓ centralizer ({z} : Set G) : Subgroup G) := by
-    have h := card_inf_centralizer_conj (hCW hc₂C) (z * fr.t)
+    have h := card_inf_centralizer_conj_of_mem_normalizer (hCW hc₂C) (z * fr.t)
     rw [hc₂] at h
     exact h.symm
   have hBW := CFSG.Walter.J1.card_mul_card_sq_eq_mul (mul_self_eq_one_of_orderOf_eq_two hz)
-    (mul_self_eq_one_of_orderOf_eq_two fr.orderOf_t) (ne_one_of_orderOf_eq_two hz)
-    (ne_one_of_orderOf_eq_two fr.orderOf_t) (Ne.symm fr.t_ne) fr.t_mul_z.symm W
+    (mul_self_eq_one_of_orderOf_eq_two fr.orderOf_t) (OddStandard.Solomon75.sca_ne_one hz)
+    (OddStandard.Solomon75.sca_ne_one fr.orderOf_t) (Ne.symm fr.t_ne) fr.t_mul_z.symm W
     (hCW fr.z_mem_centralizer_P₂) (hCW fr.t_mem_centralizer_P₂) hWodd
   rw [h1, h2] at hBW
   have hdvd27 : Nat.card (W ⊓ centralizer ({z} : Set G) : Subgroup G) ∣ 27 := by
@@ -265,7 +272,7 @@ theorem jankoStep9
       rw [← map_pow, show e ^ 3 = 1 from Subtype.ext (fr.E_pow_three _ e.2), map_one]
     have hz1 : f ⟨z, hzC⟩ ≠ 1 := fun h => by
       have hzP := (hf _).mp h
-      exact ne_one_of_orderOf_eq_two hz (eq_one_of_pow_three_of_sq
+      exact OddStandard.Solomon75.sca_ne_one hz (eq_one_of_cube_of_sq
         (fr.E_pow_three z (fr.P₂_le_E hzP)) (hz ▸ pow_orderOf_eq_one z))
     have hcard := card_le_three_mul_card_ker hK hLi ψ (by rw [← map_pow, hz2, map_one]) hz1 g
       hgL hgz hg3
@@ -280,7 +287,7 @@ theorem jankoStep9
   ·
     have h8 : 8 ∣ Nat.card L := by
       rw [Nat.card_congr ψ.toEquiv]
-      exact eight_dvd_card_pgl2 (odd_of_isOddPrimePower hK)
+      exact eight_dvd_card_pgl2 (GH74.GLS.IVK.odd_of_isOddPrimePower hK)
     exact fr.not_eight_dvd_card hz ((h8.trans (Subgroup.card_subgroup_dvd_card L)).trans
       (Subgroup.card_quotient_dvd_card _))
 

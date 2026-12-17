@@ -15,7 +15,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.RestrictedStd.Spor (CompsSatisfy transportAut)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-open CFSG.ComponentClassification.SolMax (fixedSubgroup_conj_eq)
 
 @[expose] def CompNotHN (Y : Type) [Group Y] : Prop :=
   Nat.card (Y ⧸ center Y) ≠ 273030912000000
@@ -50,14 +49,14 @@ theorem not_isHNType_of_comps
   · obtain ⟨ht2, -, -, -⟩ := h.inner hna ht
     have hfix : fixedSubgroup σ = centralizer ({t} : Set S) := by
       rw [ht]
-      exact fixedSubgroup_conj_eq t
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
     let φ := MulEquiv.subgroupCongr hfix
-    exact key φ (hin t ht2 _ (isComponent_map_mulEquiv φ hcomp))
+    exact key φ (hin t ht2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp))
   · have hfix : Sporadic.Schreier.fixSub σ = fixedSubgroup σ := by
       ext x
       exact Iff.rfl
     let φ := MulEquiv.subgroupCongr hfix.symm
-    exact key φ (hout σ hσσ hout' _ (isComponent_map_mulEquiv φ hcomp))
+    exact key φ (hout σ hσσ hout' _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp))
 
 theorem outer_compNotHN_of_forall_inner {s : TauCeti.SporadicName}
     (hinner : ∀ α : MulAut (NativeSporadic.Carrier s), α ∈ inner (NativeSporadic.Carrier s))

@@ -74,7 +74,7 @@ private theorem mem_normalizer_of_mem_stab {v : f112Gamma L1 L2 S}
   obtain ⟨hxG, hxv⟩ := CosetGeom.mem_stab.mp hx
   have h := hH ⟨x, hxG⟩ v
   rw [hxv] at h
-  exact CosetGeom.mem_normalizer_of_conjSub_eq h.symm
+  exact SBc13.mem_normalizer_of_conjSub_eq_self h.symm
 
 theorem caseA_stab_le_normalizer_Qy (v : f112Gamma L1 L2 S) :
     CosetGeom.stab v ≤ Subgroup.normalizer (CosetGeom.Qy v : Set (f112Amalgam L1 L2 S).Ghat) :=

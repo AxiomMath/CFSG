@@ -12,23 +12,23 @@ namespace CFSG.Monster.GMS
 
 theorem leechPairStatement :
     LeechPairStatement :=
-  leechPairStatement_of co1ModuleUniqueness co1PairFacts
+  leechPairStatement_of CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness co1PairFacts
 
 theorem leechStatement :
     LeechStatement :=
-  leechStatement_of co1ModuleUniqueness co1PairFacts co1InvolutionFacts
+  leechStatement_of CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness co1PairFacts co1InvolutionFacts
 
 theorem leechCosetStatement :
     LeechCosetStatement :=
-  leechCosetStatement_of co1ModuleUniqueness co1InvolutionFacts
+  leechCosetStatement_of CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness co1InvolutionFacts
 
 theorem leechInvolutionStatement :
     LeechInvolutionStatement :=
-  leechInvolutionStatement_of co1ModuleUniqueness co1InvolutionFacts
+  leechInvolutionStatement_of CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness co1InvolutionFacts
 
 theorem leechOddPairStatement :
     LeechOddPairStatement :=
-  leechOddPairStatement_of co1ModuleUniqueness co1InvolutionFacts
+  leechOddPairStatement_of CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness co1InvolutionFacts
     CFSG.Sporadic.Co1.Module.Odd.co1OddPairFacts
 
 end CFSG.Monster.GMS

@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecA02Recog
 public import CFSG.Quasithin.Vol2.Ch11SecA11Arith
 public import CFSG.Quasithin.Vol2.Ch11SecA11Bar
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -33,7 +35,7 @@ theorem eq_of_card_eq {a b n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f)
   have h1 := Ch11.SecA.odd_oSL2 hn
   have h2 := Ch11.SecA.odd_oSL2 hf
   refine ⟨Ch11.SecA.eq_of_two_pow_mul_odd h1 h2 h, ?_⟩
-  have h3 := Ch11.SecA.eq_of_two_pow_mul_eq h1 h2 h
+  have h3 := eq_of_two_pow_mul h1 h2 h
   unfold oSL2 at h3
   have h4 : 2 ^ (2 * n) = 2 ^ (2 * f) := by
     have := Nat.one_le_two_pow (n := 2 * n)
@@ -68,7 +70,7 @@ theorem false_of_le_L32 {B : Subgroup Y} {n a : ℕ} (hn : 2 ≤ n)
     (hY : IsPSL 3 2 1 Y ∨ IsSL3 (2 ^ 1) Y) (hB : Nat.card ↥B = 2 ^ a * oSL2 n) : False := by
   have h168 : Nat.card Y = 168 := by
     rcases hY with hY | ⟨K, _, _, hK, ⟨e⟩⟩
-    · rw [Ch11.SecA.card_of_isPSL (by norm_num) hY]
+    · rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) hY]
       decide
     · have := Fintype.ofFinite K
       rw [Nat.card_congr (e.trans

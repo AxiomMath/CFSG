@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanF13Hall
 public import CFSG.Quasithin.Background.RonanF13Transfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,42 +14,6 @@ universe u
 open CFSG.QuasithinUnique CFSG.Quasithin
 
 variable {G : Type u} [Group G]
-
-theorem commute_of_sup {A B : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hBA : B ≤ Subgroup.normalizer (A : Set G) := by
-    intro b hb
-    rw [Subgroup.mem_normalizer_iff]
-    intro a
-    constructor
-    · intro ha
-      have h1 := hAB a ha b hb
-      have : b * a * b⁻¹ = a := by rw [← h1]; group
-      rw [this]
-      exact ha
-    · intro hba
-      have h1 := hAB _ hba b⁻¹ (B.inv_mem hb)
-      have h2 : a = b * a * b⁻¹ := by
-        calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-          _ = (b * a * b⁻¹) * b⁻¹ * b := by rw [← h1]
-          _ = b * a * b⁻¹ := by group
-      rw [h2]
-      exact hba
-  intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hBA).mp hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hBA).mp hy
-  have e1 := hA a ha a' ha'
-  have e2 := hB b hb b' hb'
-  have e3 := hAB a' ha' b hb
-  have e4 := hAB a ha b' hb'
-  calc a * b * (a' * b') = a * (b * a') * b' := by group
-    _ = a * (a' * b) * b' := by rw [e3]
-    _ = (a * a') * (b * b') := by group
-    _ = (a' * a) * (b' * b) := by rw [e1, e2]
-    _ = a' * (a * b') * b := by group
-    _ = a' * (b' * a) * b := by rw [e4]
-    _ = a' * b' * (a * b) := by group
 
 theorem mem_normalizer_inf {D N : Subgroup G} {g : G} (hgD : g ∈ D)
     (hgN : g ∈ Subgroup.normalizer (N : Set G)) :
@@ -133,7 +99,7 @@ theorem core5 {L1 L2 S : Subgroup G} (h : F13Setup L1 L2 S)
   refine ⟨D ⊓ borelOf L1 S, D ⊓ borelOf L2 S, hD1, hD2, hE1, hE2, hcomm, hBE, ?_, ?_⟩
   · rw [← hDE]
     exact hD
-  · exact commute_of_sup hab1 hab2 hcomm
+  · exact comm_sup_of_comm hab1 hab2 hcomm
 
 
 end CFSG.Quasithin.RonanF13

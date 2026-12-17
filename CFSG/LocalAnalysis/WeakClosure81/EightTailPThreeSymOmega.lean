@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPBar
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -13,21 +15,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 variable {G : Type} [Group G] [Finite G] {V H T : Subgroup G}
   {X : Type} [Group X] {φ : ↥(kGenIn V H) →* X}
 
-omit [Finite G] in
-private theorem wc85om_exists_mul_eq_of_mem_sup_of_le_normalizer {S N : Subgroup G}
-    (hN : S ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ S ⊔ N) :
-    ∃ s ∈ S, ∃ n ∈ N, s * n = x := by
-  have hx' : x ∈ (↑(S ⊔ N) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right S N hN, Set.mem_mul] at hx'
-  exact hx'
-
-private theorem wc85om_conjSubgroup_zpowers (t g : X) :
-    conjSubgroup (Subgroup.zpowers t) g = Subgroup.zpowers (g⁻¹ * t * g) := by
-  change (Subgroup.zpowers t).map (MulAut.conj g⁻¹).toMonoidHom = _
-  rw [MonoidHom.map_zpowers]
-  congr 1
-  simp
-
 theorem exists_conjSubgroup_eq_of_mem_omegaHIn (s : TailSetup V H T φ) {U : Subgroup G}
     (hU : U ∈ omegaHIn V H) : ∃ k : ↥(kGenIn V H), U = conjSubgroup V (k : G) := by
   rw [omegaHIn] at hU
@@ -38,7 +25,7 @@ theorem exists_conjSubgroup_eq_of_mem_omegaHIn (s : TailSetup V H T φ) {U : Sub
     rw [sup_comm, ← s.eq_sup]
     exact hhH
   obtain ⟨t₀, ht₀T, k, hkK, htk⟩ :=
-    wc85om_exists_mul_eq_of_mem_sup_of_le_normalizer hTN hh
+    mem_sup_prod hTN hh
   have hconj : conjSubgroup V h = conjSubgroup V k := by
     rw [htk.symm, ← conjSubgroup_conjSubgroup V t₀ k,
       conjSubgroup_eq_iff_mem_normalizer.mpr (s.hyp83.T_le_normalizer ht₀T)]
@@ -59,8 +46,8 @@ theorem conjSubgroup_le_T_iff_mem_symT (s : TailSetup V H T φ) {t : X}
     (hP : (P : Subgroup X) = barSub (kGenIn V H) φ T) (k : ↥(kGenIn V H)) :
     conjSubgroup V (k : G) ≤ T ↔ (φ k)⁻¹ * t * φ k ∈ symT t (P : Subgroup X) := by
   rw [conjSubgroup_le_iff_barSub_le s (kGenIn_le_H s.hyp83.le_H k.2)]
-  rw [barSub_conjSubgroup φ V k, ht, ← hP, symT, Set.mem_inter_iff, Set.mem_ofPred_eq,
-    wc85om_conjSubgroup_zpowers, Subgroup.zpowers_le]
+  rw [DichCfg.w16q_barSub_conjSubgroup φ V k, ht, ← hP, symT, Set.mem_inter_iff, Set.mem_ofPred_eq,
+    conjSubgroup_zpowers, Subgroup.zpowers_le]
   constructor
   · intro hmem
     exact ⟨isConj_iff.mpr ⟨(φ k)⁻¹, by rw [inv_inv]⟩, hmem⟩

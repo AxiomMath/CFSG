@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -21,11 +24,6 @@ theorem mem_fixSub {f : MulAut V} {v : V} : v ∈ fixSub f ↔ f v = v := Iff.rf
 
 theorem smul_eq_apply {H : Subgroup (MulAut V)} (h : H) (v : V) : h • v = (h : MulAut V) v :=
   rfl
-
-theorem pow_apply_of_apply_eq {f : MulAut V} {v : V} (hv : f v = v) (n : ℕ) : (f ^ n) v = v := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hv, ih]
 
 variable [Finite V]
 
@@ -268,6 +266,6 @@ namespace CFSG.Quasithin.H13
 theorem l32NoIrrFour_holds : L32NoIrrFour := by
   intro V _ _ hV2 hV H ⟨e⟩
   exact L32NoIrrFourProof.exists_invariant_of_card_eq_168 hV2 hV H
-    ((Nat.card_congr e.toEquiv).trans card_sl_three_zmod_two)
+    ((Nat.card_congr e.toEquiv).trans E9P2.FinL3.card_sl3)
 
 end CFSG.Quasithin.H13

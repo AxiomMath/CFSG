@@ -79,7 +79,7 @@ theorem le_of_paired_torus {A : Type*} [Group A] [Finite A] {Ka Kb : Subgroup A}
   have hUN : Ua.map Ka.subtype ≤ Subgroup.normalizer (Ub : Set A) := by
     rintro _ ⟨u, hu, rfl⟩
     have hcu : ∀ w ∈ Ub, (u : A) * w = w * (u : A) := fun w hw => hc u u.2 w (hUb hw)
-    refine B6.mem_normalizer_of_forall_mem (fun w hw => ?_) (fun w hw => ?_)
+    refine r5e_mem_normalizer_of_conj (fun w hw => ?_) (fun w hw => ?_)
     · show (u : A) * w * (u : A)⁻¹ ∈ Ub
       rw [hcu w hw]
       simpa using hw

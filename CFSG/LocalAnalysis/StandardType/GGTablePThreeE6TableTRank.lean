@@ -39,13 +39,13 @@ private theorem mem_co_classSet {l : List Vec} {v : Vec} (hv : v ∈ l) (hlen : 
     rw [ofFn_zro v hlen]; exact hv
   · rw [co_eq_qv_ofFn, ofFn_zro v hlen]
 
-private theorem mem_span_range_of_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem mem_span_range_of_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     {b : ι → (Fin Tag.E6.rank → ℚ)} {x : Fin Tag.E6.rank → ℚ} {c : ι → ℚ}
     (h : x = ∑ j, c j • b j) : x ∈ Submodule.span ℚ (Set.range b) := by
   rw [h]
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
 
-private theorem forall_mem_of_all_decide {l : List Vec} {P : Vec → Prop} [DecidablePred P]
+public theorem forall_mem_of_all_decide {l : List Vec} {P : Vec → Prop} [DecidablePred P]
     (h : (l.all fun v => decide (P v)) = true) : ∀ v ∈ l, P v :=
   fun v hv => of_decide_eq_true ((List.all_eq_true.1 h) v hv)
 
@@ -55,7 +55,7 @@ private def coordProj {ι : Type*} (σ : ι → Fin Tag.E6.rank) :
   map_add' x y := by funext i; rfl
   map_smul' a x := by funext i; rfl
 
-private theorem linearIndependent_of_submatrix {n : ℕ} (b : Fin n → (Fin Tag.E6.rank → ℚ))
+public theorem linearIndependent_of_submatrix {n : ℕ} (b : Fin n → (Fin Tag.E6.rank → ℚ))
     (σ : Fin n → Fin Tag.E6.rank)
     (hdet : Matrix.det (fun i j => b i (σ j) : Matrix (Fin n) (Fin n) ℚ) ≠ 0) :
     LinearIndependent ℚ b :=
@@ -217,15 +217,6 @@ private theorem ncard_classSet_le (l : List Vec) : (classSet l).ncard ≤ l.leng
           Set.ncard_le_ncard himg (Finset.finite_toSet _)
     _ = l.toFinset.card := Set.ncard_coe_finset l.toFinset
     _ ≤ l.length := List.toFinset_card_le l
-
-private theorem finite_classSet (l : List Vec) : (classSet l).Finite := by
-  have hrange : {v : Vec | v ∈ l} = Set.range (fun i : Fin l.length => l.get i) := by
-    ext v
-    constructor
-    · intro hv; obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hv; exact ⟨i, rfl⟩
-    · rintro ⟨i, rfl⟩; exact List.get_mem ..
-  have hfin : ({v : Vec | v ∈ l}).Finite := by rw [hrange]; exact Set.finite_range _
-  exact Set.Finite.preimage List.ofFn_injective.injOn hfin
 
 private def lC0 : List Vec :=
   [[1,0,0,0,0,0],[0,0,1,0,0,0],[-1,0,0,0,0,0],[1,0,1,0,0,0],[0,0,-1,0,0,0],[-1,0,-1,0,0,0]]

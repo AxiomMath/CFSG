@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.B45M12Sound
 public import Certificates.Data.Kernel.B45M22.Defs
 public import Certificates.Data.SmithB45MatM22Nor
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -284,10 +285,6 @@ theorem untab_mulT_of_subF4K {m d : ℕ} {K : Vector (Vector FieldFour m) m}
   obtain ⟨hKl, hT, -⟩ := hKT' _ _ hKT
   rw [hT]
   exact untab_mulT_mulT_F4 hK hB hP hKl hPl
-
-theorem frob_ofPrime (x : ZMod 2) : FieldFour.frob (FieldFour.ofPrime x) = FieldFour.ofPrime x := by
-  rw [← RingHom.comp_apply, RingHom.ext_zmod (FieldFour.frob.comp FieldFour.ofPrime)
-    FieldFour.ofPrime]
 
 theorem map_frob_tab340 (g : M22.G22) :
     (untab (M22.tab340 g)).map FieldFour.frob = untab (M22.tab340 g) := by

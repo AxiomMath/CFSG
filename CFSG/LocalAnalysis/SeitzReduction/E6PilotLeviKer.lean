@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviHom
 public import CFSG.LieType.Chevalley.RankOneCentralImage
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,14 +25,6 @@ theorem a5Root_succ_castSucc_check :
     ∀ k : Fin 5, a5Root k.succ k.castSucc = -Pi.single (chainNode k) 1 := by
   decide +kernel
 
-theorem a5Root_castSucc_succ (k : Fin 5) :
-    a5Root k.castSucc k.succ = Pi.single (chainNode k) 1 :=
-  a5Root_castSucc_succ_check k
-
-theorem a5Root_succ_castSucc (k : Fin 5) :
-    a5Root k.succ k.castSucc = -Pi.single (chainNode k) 1 :=
-  a5Root_succ_castSucc_check k
-
 theorem chain_exponent (v : Fin (Tag.rank .E6) → ℤ) :
     (∑ j, Tag.cartan .E6 (chainNode 0) j * v j) +
         2 * (∑ j, Tag.cartan .E6 (chainNode 1) j * v j) +
@@ -47,11 +40,6 @@ theorem chain_exponent (v : Fin (Tag.rank .E6) → ℤ) :
       3 * (2 * v (chainNode 4) - v (highNode .E6))
   simp [Fin.sum_univ_six, Tag.cartan, Tag.cartanE, chainNode, highNode]
   ring
-
-theorem zpow_eq_one_of_three_dvd {G : Type*} [Group G] {u : G} (hu : u ^ 3 = 1) {e : ℤ}
-    (he : (3 : ℤ) ∣ e) : u ^ e = 1 := by
-  obtain ⟨k, rfl⟩ := he
-  rw [zpow_mul, zpow_ofNat, hu, one_zpow]
 
 section Torus
 
@@ -154,14 +142,14 @@ theorem coe_slToAdjointE6_blockHom_HSL (k : Fin 5) (t : Kˣ) :
       change ((slToAdjointE6 K (SL.blockHom K k (uSL c)) : adjointGroup .E6 K) : ModGL .E6 K) =
         ρ (uSL c)
       rw [hu, show uSL c = CFSG.LocalAnalysis.ComponentInitial.sl2Upper K c from rfl, hb,
-        coe_slToAdjointE6_transvection, a5Root_castSucc_succ, pinnedX_single]
+        coe_slToAdjointE6_transvection, CFSG.SeitzReduction.E6Pilot.a5Root_castSucc_succ_check, pinnedX_single]
     · have hb : SL.blockHom K k (CFSG.LocalAnalysis.ComponentInitial.sl2Lower K c) =
           Matrix.SpecialLinearGroup.transvection hne.symm c :=
         Subtype.ext (SL.blockMat_transvection_lower k c)
       change ((slToAdjointE6 K (SL.blockHom K k (vSL c)) : adjointGroup .E6 K) : ModGL .E6 K) =
         ρ (vSL c)
       rw [hv, show vSL c = CFSG.LocalAnalysis.ComponentInitial.sl2Lower K c from rfl, hb,
-        coe_slToAdjointE6_transvection, a5Root_succ_castSucc, pinnedX_neg_single]
+        coe_slToAdjointE6_transvection, CFSG.SeitzReduction.E6Pilot.a5Root_succ_castSucc_check, pinnedX_neg_single]
   rw [← hH t, ← hext]
   rfl
 

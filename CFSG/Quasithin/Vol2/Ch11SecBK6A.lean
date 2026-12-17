@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK2J
 public import CFSG.Quasithin.Vol2.Ch11SecBK7G
 public import CFSG.Quasithin.Vol2.Ch11SecA14Delta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,26 +34,12 @@ theorem isPGroup_cLT (hfl : Flag24 L V X T V₁ V₂ n) :
   simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
   rw [pow_add, pow_mul, hj']
 
-omit [Finite G] in
-theorem conj_mem_centralizer {h y : G} (hh : h ∈ Subgroup.normalizer (V : Set G))
-    (hy : y ∈ Subgroup.centralizer (V : Set G)) :
-    h * y * h⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro v hv
-  have h1 : h⁻¹ * v * h ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hh) v).mp hv
-    rwa [inv_inv] at this
-  have h2 := hy _ h1
-  calc v * (h * y * h⁻¹) = h * ((h⁻¹ * v * h) * y) * h⁻¹ := by group
-    _ = h * (y * (h⁻¹ * v * h)) * h⁻¹ := by rw [h2]
-    _ = h * y * h⁻¹ * v := by group
-
 theorem cLT_le_r2 (hfl : Flag24 L V X T V₁ V₂ n) :
     (LOf L V₂ ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (LOf L V₂ ⊔ T) := by
   have key : ∀ h ∈ LOf L V₂ ⊔ T, ∀ y ∈ (LOf L V₂ ⊔ T) ⊓ Subgroup.centralizer (V : Set G),
       h * y * h⁻¹ ∈ (LOf L V₂ ⊔ T) ⊓ Subgroup.centralizer (V : Set G) := fun h hh y hy =>
     ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hh hy.1) (Subgroup.inv_mem _ hh),
-      conj_mem_centralizer ((K7.lOf_sup_le hfl) hh).1.1.1 hy.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ((K7.lOf_sup_le hfl) hh).1.1.1 hy.2⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (fun h hh => ?_)
     (isPGroup_cLT hfl)
   rw [Subgroup.mem_normalizer_iff]
@@ -95,25 +82,17 @@ theorem mem_r2_of_conjV (hfl : Flag24 L V X T V₁ V₂ n) {a : G} (ha : a ∈ L
   have := Subgroup.mul_mem _ (pCoreOf_lOf_le_r2 hfl hl) hmem
   rwa [mul_inv_cancel_left] at this
 
-omit [Finite G] in
-theorem autOn_mono {Y Y' : Subgroup G} (h : Y ≤ Y') : autOn Y V ≤ autOn Y' V :=
-  CFSG.Quasithin.AutOn.autOn_mono h
-
-omit [Finite G] in
-theorem isPGroup_autOn {Y : Subgroup G} (hY : IsPGroup 2 ↥Y) : IsPGroup 2 ↥(autOn Y V) :=
-  CFSG.Quasithin.AutOn.isPGroup_autOn hY
-
 theorem autOn_le_sylow (hfl : Flag24 L V X T V₁ V₂ n) {A : Subgroup G} (hAT : A ≤ T)
     (hAL : autOn A V ≤ autOn L V) : autOn A V ≤ autOn (T ⊓ L) V := by
   have hTL' : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal hfl.sylow le_sup_left (sup_le Subgroup.le_normalizer hfl.T_le_L)
   have hP := SecA.isSylowTwoOf_autOn hfl.le_normalizer hTL'
   have hQ2 : IsPGroup 2 ↥(autOn T V ⊓ autOn L V) :=
-    (isPGroup_autOn hfl.sylow.2.1).to_le inf_le_left
+    (SmithC27.isPGroup_autOn hfl.sylow.2.1).to_le inf_le_left
   have hQ := QuasithinUnique.IsSylowTwoOf.eq_of_le hP
-    (le_inf (autOn_mono inf_le_left) (autOn_mono inf_le_right)) inf_le_right hQ2
+    (le_inf (SmithC27.autOn_mono' inf_le_left) (SmithC27.autOn_mono' inf_le_right)) inf_le_right hQ2
   rw [← hQ]
-  exact le_inf (autOn_mono hAT) hAL
+  exact le_inf (SmithC27.autOn_mono' hAT) hAL
 
 theorem aSet_two_of {W : Type*} [CommGroup W] {Y A : Subgroup (MulAut W)} (hn : 2 ≤ n)
     (h : A ∈ E3.aSet n Y) : A ∈ E3.aSet 2 Y :=

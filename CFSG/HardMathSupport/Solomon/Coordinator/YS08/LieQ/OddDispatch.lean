@@ -51,10 +51,6 @@ theorem isChevIndexOfChar_odd {q : ℕ} (hq2 : q ≠ 2) (d : TauCeti.LieTypeInde
   | reeF4 m => left; simpa [IsChevIndexOfChar, lieIndexChar] using h
   | tits => left; simpa [IsChevIndexOfChar, lieIndexChar] using h
 
-theorem lieIndexChar_eq_characteristic (d : TauCeti.LieTypeIndex) :
-    lieIndexChar d = d.characteristic := by
-  cases d <;> simp [lieIndexChar]
-
 structure OddFamiliesFor (q : ℕ) (Rig : ∀ (S : Type) [Group S], Prop) : Prop where
   classical : ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →
     ∀ (t : StatedLieTag) (n f : ℕ),

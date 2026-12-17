@@ -75,7 +75,7 @@ theorem e623A6Detour_of_over (h311 : Theorem311Stmt) (hI31 : AS_I_3_1_three)
   have := h.simple
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have h15 : HypE615 hV M := Or.inr hm
   have h6 : 6 ≤ E3.mQuot V ⊥ := (e6_17 h311 hV h h15 hr1).2
   have hgN : g ∈ Subgroup.normalizer (V : Set G) := hg.2
@@ -84,7 +84,7 @@ theorem e623A6Detour_of_over (h311 : Theorem311Stmt) (hI31 : AS_I_3_1_three)
   have hU₁V : U₁ ≤ V := inf_le_left.trans hU₀V
   have hU₁1 : U₁ ≠ ⊥ := by
     intro h0
-    have h1 := mQuot_inf_le (U := U₀) (U' := CFSG.conjugate U g) hV2
+    have h1 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U₀) (U' := CFSG.conjugate U g) hV2
     rw [← hU₁def, h0, mQuot_conjugate hgN] at h1
     omega
   set H₀ := Subgroup.centralizer (U₀ : Set G) with hH₀def
@@ -95,7 +95,7 @@ theorem e623A6Detour_of_over (h311 : Theorem311Stmt) (hI31 : AS_I_3_1_three)
   have hXH₁ : X ≤ H₁ := hXH₀.trans hH₀H₁
   have hr3 : CFSG.Open.pRank 3 H₁ ≤ 2 :=
     (CFSG.SectionRank.pRank_mono (by norm_num) (Subgroup.centralizer_le_normalizer _)).trans
-      ((A1b.pRank_le_evenRank Nat.prime_three (by norm_num)
+      ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num)
         ⟨U₁, hU₁1, hV2.to_le hU₁V, rfl⟩).trans h.qtke.2.2)
   have hm3 : CFSG.Open.pRank 3 X = 2 := by
     refine le_antisymm ((CFSG.SectionRank.pRank_mono (by norm_num) hXH₁).trans hr3) ?_
@@ -113,7 +113,7 @@ theorem e623A6Detour_of_over (h311 : Theorem311Stmt) (hI31 : AS_I_3_1_three)
   have hK1 : CFSG.SectionRank.IsSQTKCat ↥H₁ := hq.1 H₁ hpc
   have hX2 : Id2519.IsTwoComponentIn X (H₁ ⊓ Subgroup.centralizer (U₀ : Set G)) := by
     rw [inf_eq_right.2 hH₀H₁]
-    exact Id2519.isTwoComponentIn_of_isComponentIn hX (two_dvd_card_of_isQuasisimple hXq)
+    exact Id2519.isTwoComponentIn_of_isComponentIn hX (E68Proof.two_dvd_card_of_quasisimple hXq)
   obtain ⟨Y, hY2, hXY, hYn, -, hYq⟩ := hI31 G H₁ U₀ X hK1 hU₀H₁ (hV2.to_le hU₀V) hX2 hm3
   have hYc : IsComponentIn Y H₁ := Id2519.isComponentIn_of_mem_cComp hY2.1 hYq
   have hYN : H₁ ≤ Subgroup.normalizer (Y : Set G) :=

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporCov.BaseReg
 public import CFSG.Certificates.Kernel.SporCov.PClM
 public import CFSG.Certificates.Kernel.SporCov.CenL
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -56,13 +57,6 @@ theorem sep_bs (g : J) (h : ∀ j ∈ F.bs, idx 275 g (lg j) = lg j) : g = 1 := 
   rw [hQ]
   exact e
 
-theorem factorization_three : (898128000 : ℕ).factorization 3 = 6 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Nat.factorization_def _ Nat.prime_three]
-  have e : (898128000 : ℕ) = 3 ^ 6 * 1232000 := by norm_num
-  rw [e, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 1232000), add_zero]
-
 theorem sporKRestCover_three_J : SporKRestCover 3 ↥J := by
   obtain ⟨E, K, f, hk, hM, hc, hK, hf⟩ := kitB_sound hA hAi hB hBi sep_bs Ck.ok
   unfold chk at hk
@@ -103,7 +97,7 @@ theorem sporKRestCover_three_J : SporKRestCover 3 ↥J := by
     · exact hM.generating_of_pclMOK Nat.prime_three hS₀ oH h0 htop
     · exact hM.generating_of_pclMOK Nat.prime_three hS₀ oH h1 htop
   refine hM.cover_of_cen (k := 6) (H := F.H) (R := F.R) (Rp := F.Rp) (Gs := F.Gs) (T := F.T)
-    (P := F.P) Nat.prime_three (by rw [CFSG.Sporadic.McL.card_J, factorization_three]) hc K hK
+    (P := F.P) Nat.prime_three (by rw [CFSG.Sporadic.McL.card_J, factorization_three_mcl]) hc K hK
     hR' hH hI (fun n hn => cenOK_of_cenE (cenAll_spec hT n (by rw [hlen']; exact hn))) ?_
   intro r hr y hy
   obtain ⟨i, hi, rfl⟩ := exists_nthW F.Rp r hr

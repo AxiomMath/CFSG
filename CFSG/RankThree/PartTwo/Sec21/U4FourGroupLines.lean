@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Star22
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,10 +28,9 @@ open Matrix
 open CFSG.LieType.Universal.Unitary (SU mem_SU conjTr antidiag)
 open CFSG.LieType.BorelTits (unitaryInvolution)
 open CFSG.RankThree.PartOne.KFU (D8Mod d8Tor d8Comb_four exists_conj_into_d8Tor_su)
-open U4Lines (torusD coe_torusD line_cases card_rootsOfUnity_three
-  unitaryInvolution_rootsOfUnity eq_one_or_eq_or_eq_inv antidiag_four mapL embedOf mapL_le
-  mapL_mono card_mapL mapL_conj card_galoisField_two_mul nonempty_projSU_mulEquiv_SU
-  embedOf_injective mapLEquiv)
+open U4Lines (torusD coe_torusD line_cases card_rootsOfUnity_three unitaryInvolution_rootsOfUnity
+  eq_one_or_eq_or_eq_inv mapL embedOf mapL_le mapL_mono card_mapL mapL_conj card_galoisField_two_mul
+  nonempty_projSU_mulEquiv_SU embedOf_injective mapLEquiv)
 
 section Root
 
@@ -160,12 +164,6 @@ section Torus
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem sq_eq_add_one {a : F} (h3 : a ^ 3 = 1) (h1 : a ≠ 1) : a ^ 2 = a + 1 := by
-  have h : (a - 1) * (a ^ 2 + a + 1) = 0 := by linear_combination h3
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) h1
-  · linear_combination h - (a + 1) * (CharTwo.two_eq_zero : (2 : F) = 0)
-
 theorem exists_mul_fourAdd {a : F} (h3 : a ^ 3 = 1) (h1 : a ≠ 1) {μ : F}
     (hμ : μ = 1 ∨ μ = a ∨ μ = a⁻¹) (p : ZMod 2 × ZMod 2) :
     ∃ q, μ * fourAdd a p = fourAdd a q := by
@@ -185,7 +183,7 @@ theorem torus_le_normalizer_rootFour {N : Matrix (Fin 4) (Fin 4) F} (hN : N * N 
   have ha3 : ((ω : Fˣ) : F) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity 3 _).mp ω.2, Units.val_one]
   have ha1 : ((ω : Fˣ) : F) ≠ 1 := fun h => hω (Subtype.ext (Units.ext h))
-  refine le_normalizer_of_forall_mul_mem fun x hx y hy => ?_
+  refine le_normalizer_of_conj fun x hx y hy => ?_
   obtain ⟨v, rfl⟩ := hx
   obtain ⟨p, rfl⟩ := mem_rootFour.mp hy
   change torusD v * _ * (torusD v)⁻¹ ∈ _
@@ -352,7 +350,7 @@ variable [CharP F 2] (σ : F ≃+* F)
 theorem rootHom_nL_mem_SU (t : F) (ht : σ t = t) :
     rootHom nL nL_mul_self (Multiplicative.ofAdd t) ∈ SU σ 4 := by
   refine mem_SU.mpr ⟨det_rootHom _ _ _, ?_⟩
-  rw [coe_rootHom, antidiag_four]
+  rw [coe_rootHom, CGT.PushingUpLit.A78.antidiag_four]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [nL, conjTr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply, ht,
@@ -361,7 +359,7 @@ theorem rootHom_nL_mem_SU (t : F) (ht : σ t = t) :
 theorem rootHom_nL'_mem_SU (t : F) (ht : σ t = t) :
     rootHom nL' nL'_mul_self (Multiplicative.ofAdd t) ∈ SU σ 4 := by
   refine mem_SU.mpr ⟨det_rootHom _ _ _, ?_⟩
-  rw [coe_rootHom, antidiag_four]
+  rw [coe_rootHom, CGT.PushingUpLit.A78.antidiag_four]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [nL', conjTr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply, ht,
@@ -370,7 +368,7 @@ theorem rootHom_nL'_mem_SU (t : F) (ht : σ t = t) :
 theorem rootHom_nS_mem_SU (t : F) (ht : σ t = t) :
     rootHom nS nS_mul_self (Multiplicative.ofAdd t) ∈ SU σ 4 := by
   refine mem_SU.mpr ⟨det_rootHom _ _ _, ?_⟩
-  rw [coe_rootHom, antidiag_four]
+  rw [coe_rootHom, CGT.PushingUpLit.A78.antidiag_four]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [nS, conjTr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply, ht,
@@ -379,7 +377,7 @@ theorem rootHom_nS_mem_SU (t : F) (ht : σ t = t) :
 theorem rootHom_nS'_mem_SU (t : F) (ht : σ t = t) :
     rootHom nS' nS'_mul_self (Multiplicative.ofAdd t) ∈ SU σ 4 := by
   refine mem_SU.mpr ⟨det_rootHom _ _ _, ?_⟩
-  rw [coe_rootHom, antidiag_four]
+  rw [coe_rootHom, CGT.PushingUpLit.A78.antidiag_four]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [nS', conjTr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply, ht,
@@ -509,7 +507,7 @@ theorem fourGroupFor_of_mapL [Finite G] [Finite G'] {F ℓ : Subgroup G} (hFY : 
   refine ⟨mapL e.symm U', mapL_le e.symm U',
     isElemAbelian_of_mulEquiv (mapLEquiv e.symm hU'Y) hU'e,
     by rw [card_mapL e.symm hU'Y, hU'4], ?_, ?_⟩
-  · refine le_normalizer_of_forall_mul_mem fun x hx u hu => ?_
+  · refine le_normalizer_of_conj fun x hx u hu => ?_
     obtain ⟨z, hz, rfl⟩ := hu
     have hxF : embedOf e ⟨x, hFY hx⟩ ∈ mapL e F := (embedOf_mem_mapL_iff e _).mpr hx
     have hconj := (Subgroup.mem_normalizer_iff.mp (hFN hxF) (z : G')).mp hz
@@ -554,7 +552,7 @@ theorem fourGroupFor_SU (hb : 0 < b) (hbe : Even b)
       x ^ 3 = 1 := fun x hx =>
     Subtype.ext (by rw [Subgroup.coe_pow]; exact hF3 _ hx)
   obtain ⟨g, hg⟩ := exists_conj_into_d8Tor_su (n := 4) (Or.inl rfl) d8Comb_four hF
-    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one hbe) _ hX
+    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one_of_even hbe) _ hX
   have hT : ∀ Z ≤ F, mapL (MulAut.conj g) Z ≤ d8Tor 3 (GaloisField 2 (2 * b)) 4 := by
     intro Z hZ
     rw [mapL_conj g (hZ.trans hFY)]

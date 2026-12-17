@@ -27,7 +27,7 @@ theorem gffa2_rank_unitary {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
     (A : Subgroup (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin 3) K (2 ^ n)))))
     (hA : IsElemAbelian 3 A) : Nat.card A ≤ 3 ^ 3 := by
   have hn1 : 1 ≤ n := by omega
-  have h : UnitaryFieldData 2 n K := unitaryFieldData_of_card hn1 hK
+  have h : UnitaryFieldData 2 n K := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hK
   have hK' : Nat.card K = 2 ^ (2 * n) := by
     rw [hK, mul_comm 2 n, pow_mul]
   have h3 : (3 : K) ≠ 0 := three_ne_zero_of_card Nat.prime_two (by norm_num) hK'

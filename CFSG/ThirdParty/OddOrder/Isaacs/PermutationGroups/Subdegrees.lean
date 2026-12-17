@@ -9,6 +9,8 @@ public import CFSG.ThirdParty.OddOrder.Isaacs.PermutationGroups.OrbitalGraph
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 /-!
 # Isaacs, Finite Group Theory — Ch. 8: subdegrees (Thm 8.37, 8.38, Lem 8.39)
@@ -70,17 +72,6 @@ end ReachIn
 section Theorem837
 
 variable [Finite Ω]
-
-omit [Finite Ω] in
-/-- The suborbit of `α` at `α` itself is `{α}`. -/
-lemma orbit_stabilizer_self (α : Ω) :
-    orbit (stabilizer G α) α = {α} := by
-  ext γ
-  constructor
-  · rintro ⟨⟨h, hh⟩, rfl⟩
-    exact mem_stabilizer_iff.mp hh
-  · rintro rfl
-    exact mem_orbit_self _
 
 omit [Finite Ω] in
 /-- All orbital functions of one orbital have equal size (transitivity). -/

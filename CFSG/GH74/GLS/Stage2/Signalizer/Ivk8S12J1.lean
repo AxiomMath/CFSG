@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Ord
 public import CFSG.Sporadic.Schreier.J1Outer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -23,7 +24,7 @@ theorem AFrame.false_of_J1
   have hZ : center (↥J ⧸ center ↥J) = ⊥ := center_eq_bot_of_not_solvable hns
   have hOut : Nat.card (OuterAutomorphisms.Outer NativeSporadic.J1) = 1 :=
     (CFSG.Sporadic.Schreier.at_j1_schreier).1
-  have hle := card_mulAut_le_of_outer (G := NativeSporadic.J1) hOut.le
+  have hle := EvenSporadicStandard.HSStd.Zassenhaus.ONan.card_mulAut_le_of_card_outer_le (G := NativeSporadic.J1) hOut.le
   have hY : Nat.card (MulAut (↥J ⧸ center ↥J)) ≤ 1 * 175560 := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv]
     rw [CFSG.Sporadic.J1.card_J1] at hle

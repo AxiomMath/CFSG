@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.Syl3W.Check
 public import CFSG.Certificates.Kernel.Syl3WSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
 
 public section
 
@@ -10,11 +13,6 @@ open CFSG.KC.BalanceSC (getL notB)
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1310u
 
 namespace CFSG.KD.Syl3W
-
-theorem nb (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · exact (decide_eq_false (Nat.ne_of_beq_eq_false h)).symm
-  · exact (decide_eq_true (Nat.eq_of_beq_eq_true h)).symm
 
 theorem tabulate_getD {α : Type} {n : ℕ} (f : Fin n → α) (i : Fin n) (d : α) :
     (syl3Tabulate f).getD i.val d = f i := by
@@ -91,20 +89,20 @@ theorem mul_eq : ∀ (j i : Fin 81),
   induction j using Nat.strong_induction_on with
   | _ j ih =>
     intro i
-    have hmt := allN_true (allN_true mt i.2) hj
+    have hmt := KC.Gen6125.Sound.allN_true (KC.Gen6125.Sound.allN_true mt i.2) hj
     by_cases h0 : j = 0
     · subst h0
       change Nat.beq (ln7 MT (Nat.mul 81 i.val)) i.val = true at hmt
       have hw : syl3GenWordArr.getD 0 [] = [] := by rw [word_eq ⟨0, by norm_num⟩]; rfl
       simp only [syl3MulIdxW, hw, List.foldl_nil]
       exact (Nat.eq_of_beq_eq_true hmt).symm
-    · have hb : Nat.beq j 0 = false := by rw [nb]; simp [h0]
+    · have hb : Nat.beq j 0 = false := by rw [cen_beq]; simp [h0]
       rw [hb] at hmt
       change bAnd(Nat.blt (getL 0 WP j) j, bAnd(Nat.blt (getL 0 WL j) 4,
         Nat.beq (ln7 MT (Nat.add (Nat.mul 81 i.val) j))
           (ln7 TB (Nat.add (Nat.mul 4 (ln7 MT (Nat.add (Nat.mul 81 i.val) (getL 0 WP j))))
             (getL 0 WL j))))) = true at hmt
-      simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hmt
+      simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hmt
       obtain ⟨hp, hl, hv⟩ := hmt
       have hv := Nat.eq_of_beq_eq_true hv
       have hw := word_succ hj h0 hl
@@ -121,7 +119,7 @@ theorem mul_eq : ∀ (j i : Fin 81),
 
 theorem pow_eq (i : Fin 81) (a : Fin 3) :
     (syl3PowIdxW syl3TabArr syl3GenWordArr i a).val = powK MT i.val a.val := by
-  fin_cases a <;> simp [syl3PowIdxW, powK, nb, mul_eq]
+  fin_cases a <;> simp [syl3PowIdxW, powK, cen_beq, mul_eq]
 
 theorem deq {a b : Fin 81} {x y : ℕ} (h : a.val = x) (h' : b.val = y) :
     decide (a = b) = decide (x = y) :=
@@ -134,23 +132,23 @@ theorem dne {a b : Fin 81} {x y : ℕ} (h : a.val = x) (h' : b.val = y) :
 
 theorem ord3_eq (i : Fin 81) : syl3Ord3W syl3TabArr syl3GenWordArr i = ord3K MT i.val := by
   unfold syl3Ord3W ord3K
-  rw [bAnd_eq, notB_eq, nb, nb, dne rfl rfl, deq (by rw [mul_eq, mul_eq]) rfl]
+  rw [KS.Raw.Orb.bAnd_eq, KC.BalanceSC.SylowEq.notB_eq, cen_beq, cen_beq, dne rfl rfl, deq (by rw [mul_eq, mul_eq]) rfl]
   rfl
 
 theorem comm_eq (i j : Fin 81) : syl3CommW syl3TabArr syl3GenWordArr i j = commK MT i.val j.val := by
-  simp [syl3CommW, commK, nb, Fin.ext_iff, mul_eq]
+  simp [syl3CommW, commK, cen_beq, Fin.ext_iff, mul_eq]
 
 theorem indep_eq (i j : Fin 81) :
     syl3IndepW syl3TabArr syl3GenWordArr i j = indepK MT i.val j.val := by
   unfold syl3IndepW indepK
-  rw [bAnd_eq, bAnd_eq, notB_eq, notB_eq, notB_eq, nb, nb, nb, Bool.and_assoc, dne rfl rfl,
+  rw [KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KC.BalanceSC.SylowEq.notB_eq, KC.BalanceSC.SylowEq.notB_eq, KC.BalanceSC.SylowEq.notB_eq, cen_beq, cen_beq, cen_beq, Bool.and_assoc, dne rfl rfl,
     dne rfl rfl, dne rfl (mul_eq i i)]
   rfl
 
 theorem out_eq (i j k : Fin 81) :
     syl3OutW syl3TabArr syl3GenWordArr i j k = outK MT i.val j.val k.val := by
   apply Bool.eq_iff_iff.2
-  simp only [syl3OutW, outK, List.all_eq_true, List.mem_finRange, true_implies, notB_eq, nb,
+  simp only [syl3OutW, outK, List.all_eq_true, List.mem_finRange, true_implies, KC.BalanceSC.SylowEq.notB_eq, cen_beq,
     decide_eq_true_eq, CFSG.KC.Misc.ArrEnum.allNP_iff, Bool.not_eq_true', decide_eq_false_iff_not,
     ne_eq, Fin.ext_iff, mul_eq, pow_eq]
   constructor
@@ -161,14 +159,14 @@ theorem out_eq (i j k : Fin 81) :
 
 theorem fm_spec {i n : ℕ} (hi : i < 81) (hn : n < 729) :
     fixP (slot MP i) n = (getL 0 FM i).testBit n := by
-  have h := allN_true fm hi
-  rw [strictB_eq, strictB_eq] at h
-  have h2 := allN_true (allN_true h (by omega : n / 27 < 27)) (by omega : n % 27 < 27)
-  rw [strictB_eq] at h2
+  have h := KC.Gen6125.Sound.allN_true fm hi
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  have h2 := KC.Gen6125.Sound.allN_true (KC.Gen6125.Sound.allN_true h (by omega : n / 27 < 27)) (by omega : n % 27 < 27)
+  rw [CFSG.KS.PF.strictB_eqP] at h2
   have hn' : Nat.add (Nat.mul 27 (n / 27)) (n % 27) = n := Nat.div_add_mod n 27
-  rw [hn', beq_land_one] at h2
+  rw [hn', beq_bit] at h2
   cases hb : (getL 0 FM i).testBit n <;> cases hf : fixP (slot MP i) n <;>
-    simp_all [notB_eq]
+    simp_all [KC.BalanceSC.SylowEq.notB_eq]
 
 theorem fixArr_mats (j : Fin 81) {n : ℕ} (hn : n < 729) :
     syl3FixArr (syl3MatsArr.getD j.val #[]) (syl3VecArr n) = (getL 0 FM j).testBit n := by
@@ -217,13 +215,13 @@ theorem p12_facts {i j : ℕ} (hi : i < 81) (hj : j < 81) (h1 : ord3K MT i = tru
       ∀ k < 81, ord3K MT k = true → commK MT i k = true → commK MT j k = true →
         outK MT i j k = true →
           cntK (Nat.land (Nat.land (getL 0 FM i) (getL 0 FM j)) (getL 0 FM k)) 729 ≤ 3 := by
-  have h := allN_true p12 hi
-  simp only [bIf_eq_true', h1, strictB_eq] at h
-  have h' := allN_true h hj
-  simp only [bAnd_eq, h2, h3, h4, Bool.not_true, Bool.false_or,
+  have h := KC.Gen6125.Sound.allN_true p12 hi
+  simp only [KC.B3M.tmBImp, h1, CFSG.KS.PF.strictB_eqP] at h
+  have h' := KC.Gen6125.Sound.allN_true h hj
+  simp only [KS.Raw.Orb.bAnd_eq, h2, h3, h4, Bool.not_true, Bool.false_or,
     Bool.and_eq_true, Nat.ble_eq] at h'
   refine ⟨h'.1, fun k hk g1 g2 g3 g4 => ?_⟩
-  have h'' := allN_true h'.2 hk
+  have h'' := KC.Gen6125.Sound.allN_true h'.2 hk
   simp only [g1, g2, g3, g4, Bool.and_true, Bool.not_true, Bool.false_or,
     Nat.ble_eq] at h''
   exact h''
@@ -233,8 +231,8 @@ theorem gen_true : syl3CheckGen syl3GenArr = true := by
   intro k _
   refine decide_eq_true ?_
   rw [gens_eq]
-  have h := allN_true gen k.2
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  have h := KC.Gen6125.Sound.allN_true gen k.2
+  rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   have hc := decM_of_chainK _ _ h.2
   rw [Nat.eq_of_beq_eq_true h.1] at hc
   have hsw : getL [] SW k.val = (syl3SimpleWord k).map Fin.val := by
@@ -252,8 +250,8 @@ theorem elt_true :
   intro i _
   refine decide_eq_true ?_
   rw [mats_eq, word_eq]
-  have h := allN_true elt i.2
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  have h := KC.Gen6125.Sound.allN_true elt i.2
+  rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   have hc := decM_of_chainK _ _ h.2
   rw [Nat.eq_of_beq_eq_true h.1] at hc
   have hw : getL [] (syl3GenWordData.map (List.map Fin.val)) i.val =
@@ -274,10 +272,10 @@ theorem tab_true : syl3CheckTab syl3GenArr syl3MatsArr syl3TabArr = true := by
   rw [List.all_eq_true]
   intro k _
   rw [decide_eq_true_iff, mats_eq, gens_eq, mats_eq]
-  have h := allN_true tab i.2
-  rw [strictB_eq] at h
-  have h2 := allN_true h k.2
-  rw [strictB_eq, bAnd_eq, Bool.and_eq_true] at h2
+  have h := KC.Gen6125.Sound.allN_true tab i.2
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  have h2 := KC.Gen6125.Sound.allN_true h k.2
+  rw [CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h2
   have ht : (syl3TabW syl3TabArr i k).val = ln7 TB (Nat.add (Nat.mul 4 i.val) k.val) := by
     rw [syl3TabW]
     exact tab_eq (by omega)
@@ -286,7 +284,7 @@ theorem tab_true : syl3CheckTab syl3GenArr syl3MatsArr syl3TabArr = true := by
 
 theorem inv_true : syl3CheckInv syl3GenArr = true := by
   have h := inv
-  simp only [invK, bAnd_eq, Bool.and_eq_true] at h
+  simp only [invK, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2, h3⟩ := h
   rw [syl3CheckInv, List.all_eq_true]
   intro k _
@@ -306,15 +304,15 @@ theorem dist_true : syl3CheckDistinct syl3MatsArr = true := by
   by_cases hij : i = j
   · exact Or.inl (decide_eq_true hij)
   · right
-    have h := allN_true dist i.2
-    rw [strictB_eq] at h
-    have h2 := allN_true h j.2
+    have h := KC.Gen6125.Sound.allN_true dist i.2
+    rw [CFSG.KS.PF.strictB_eqP] at h
+    have h2 := KC.Gen6125.Sound.allN_true h j.2
     have hb : Nat.beq i.val j.val = false := by
-      rw [nb]
+      rw [cen_beq]
       simpa [Fin.ext_iff] using hij
-    rw [hb, strictB_eq] at h2
-    obtain ⟨e, he, hne⟩ := anyN_true h2
-    rw [notB_eq, Bool.not_eq_true', nb, decide_eq_false_iff_not] at hne
+    rw [hb, CFSG.KS.PF.strictB_eqP] at h2
+    obtain ⟨e, he, hne⟩ := CertificateChecks.KernelRonan148.WM24Inv.anyN_ex h2
+    rw [KC.BalanceSC.SylowEq.notB_eq, Bool.not_eq_true', cen_beq, decide_eq_false_iff_not] at hne
     rw [List.any_eq_true]
     refine ⟨e, List.mem_range.2 he, decide_eq_true ?_⟩
     rw [mats_eq, mats_eq, getD_decM he, getD_decM he]

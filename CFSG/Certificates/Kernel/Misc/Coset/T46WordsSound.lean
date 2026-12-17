@@ -8,34 +8,25 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Basic.IsEmpty.Defs_2
 
 namespace CFSG.KC.MiscCoset.T46W.Aux
 
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.O73 CFSG.KC.Misc.T46 CFSG.F4.Native
   CFSG.Sporadic.Th.Native
 
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
-
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
-theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
 theorem ble_iff {a b : ℕ} : Nat.ble a b = true ↔ a ≤ b := by rw [Nat.ble_eq]
-
-theorem nbeq_eq (a b : ℕ) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 (by rw [beq_iff, beq_iff_eq])
 
 theorem allN_iff {n : ℕ} {f : ℕ → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ n ih =>
     change andB (f n) (allN n f) = true ↔ _
-    rw [andB_iff, ih]
+    rw [KS.SlpPc.slw_and, ih]
     constructor
     · rintro ⟨h1, h2⟩ l hl
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
@@ -43,16 +34,6 @@ theorem allN_iff {n : ℕ} {f : ℕ → Bool} : allN n f = true ↔ ∀ i < n, f
       · exact h ▸ h1
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun l hl => h l (Nat.lt_succ_of_lt hl)⟩
-
-theorem listAnd_iff {α : Type} (g : α → Bool) (l : List α) :
-    List.rec (motive := fun _ => Bool) true (fun w _ ih => andB (g w) ih) l = true ↔
-      ∀ w ∈ l, g w = true := by
-  induction l with
-  | nil => simp
-  | cons w l ih =>
-    change andB (g w) (List.rec (motive := fun _ => Bool) true (fun w _ ih => andB (g w) ih) l) =
-      true ↔ _
-    rw [andB_iff, ih, List.forall_mem_cons]
 
 theorem lenN_eq (l : List ℕ) : lenN l = l.length := by
   induction l with
@@ -62,17 +43,6 @@ theorem lenN_eq (l : List ℕ) : lenN l = l.length := by
     rw [ih]
     rfl
 
-theorem nthN_eq (l : List ℕ) (i : ℕ) : wordM7.nthN l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      show wordM7.nthN l i = _
-      rw [ih]
-      rfl
-
 theorem at'_eq (w P i : ℕ) : at' w P i = P >>> (w * i) % 2 ^ w := by
   change (P >>> (w * i)) &&& (1 <<< w - 1) = _
   rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
@@ -80,11 +50,6 @@ theorem at'_eq (w P i : ℕ) : at' w P i = P >>> (w * i) % 2 ^ w := by
 theorem at'_lt (w P i : ℕ) : at' w P i < 2 ^ w := by
   rw [at'_eq]
   exact Nat.mod_lt _ (Nat.two_pow_pos w)
-
-theorem getElem_of_ofFn {n : ℕ} {f : Fin n → ℕ} {L : List ℕ} (hL : L = List.ofFn f) (i : ℕ)
-    (h : i < L.length) (hn : i < n) : L[i] = f ⟨i, hn⟩ := by
-  subst hL
-  simp
 
 theorem allIn_iff {n : ℕ} {p : ℕ → Bool} : allIn 0 n p = true ↔ ∀ i < n, p i = true := by
   unfold allIn
@@ -95,12 +60,6 @@ theorem allIn_iff {n : ℕ} {p : ℕ → Bool} : allIn 0 n p = true ↔ ∀ i < 
     simpa using this
   · intro h k _
     simpa using h k.val (by have := k.isLt; omega)
-
-theorem arr_get (a : Array ℕ) (i : ℕ) : a[i]! = a.toList.getD i 0 := by
-  by_cases h : i < a.size
-  · rw [getElem!_pos a i h, List.getD_eq_getElem _ _ (by simpa using h), Array.getElem_toList]
-  · rw [getElem!_neg a i h, List.getD_eq_default _ _ (by simpa using h)]
-    rfl
 
 theorem recFold (g : ℕ → ℕ → ℕ) : ∀ n,
     Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => g acc i) n = (List.range n).foldl g 0
@@ -113,7 +72,7 @@ theorem hermK_eq (c d : ℕ) : hermK c d = hermC c d := by
   have : hermK c d = Nat.rec (motive := fun _ => ℕ) 0
       (fun i acc => acc ^^^ f4mul (coord c i) (f4mul (coord d i) (coord d i))) 6 := by
     unfold hermK
-    simp only [letN_eq]
+    simp only [KS.PK.letN_val]
     rfl
   rw [this]
   exact recFold (fun acc i => acc ^^^ f4mul (coord c i) (f4mul (coord d i) (coord d i))) 6
@@ -143,11 +102,11 @@ theorem leadK_eq (c : ℕ) : leadK c = leadC c := by
       else if (coord c 2 != 0) = true then coord c 2 else if (coord c 3 != 0) = true then coord c 3
       else if (coord c 4 != 0) = true then coord c 4 else if (coord c 5 != 0) = true then coord c 5
       else 0)
-  simp only [letN_eq, sel, sel2]
+  simp only [KS.PK.letN_val, sel, sel2]
 
 theorem normK_eq (c : ℕ) : normK c = normC c := by
   unfold normK
-  simp only [letN_eq, scaleK_eq, leadK_eq]
+  simp only [KS.PK.letN_val, scaleK_eq, leadK_eq]
   rfl
 
 theorem tvK_eq (v x : ℕ) : tvK v x = tvC v x := by
@@ -188,11 +147,6 @@ theorem ap_idT {n i : ℕ} (hi : i < n) (hn : n < 2 ^ 32) : ap (idT n) i = i := 
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
   exact UInt32.toNat_ofNat_of_lt' (show i < 2 ^ 32 by omega)
 
-theorem ap_compT {n : ℕ} (P Q : Table) {i : ℕ} (hi : i < n) :
-    ap (compT n P Q) i = ap P (ap Q i) := by
-  unfold ap compT
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem size_wordT (n : ℕ) (gens : ℤ → Table) : ∀ w, (wordT n gens w).size = n
   | [] => by simp [wordT, idT]
   | z :: w => by
@@ -228,11 +182,11 @@ theorem pointK_sound {U : Array Nat} {UL : List Nat} {UP : Nat} {GP : List Nat}
   open Aux CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.O73 in
   subst hU
   unfold ptsK at hp
-  rw [andB_iff, andB_iff, andB_iff, andB_iff, beq_iff, allN_iff, allN_iff] at hp
+  rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, KS.SlpPc.slw_and, KS.SlpPc.slw_and, GL62.beq_gl, allN_iff, allN_iff] at hp
   obtain ⟨hlen, -, hat, hinc, -⟩ := hp
   rw [lenN_eq] at hlen
   have hat' : ∀ i (hi : i < 693), at' 12 UP i = UL[i]'(by omega) := fun i hi => by
-    rw [beq_iff.1 (hat i hi), nthN_eq, List.getD_eq_getElem _ _ (by omega)]
+    rw [GL62.beq_gl.1 (hat i hi), KS.PK.nthN_eq, List.getD_eq_getElem _ _ (by omega)]
   have hnd : UL.Nodup := by
     obtain ⟨M, hM⟩ : ∃ M, M = List.ofFn (fun i : Fin 693 => at' 12 UP i.val) := ⟨_, rfl⟩
     have hUM : UL = M := by
@@ -243,9 +197,9 @@ theorem pointK_sound {U : Array Nat} {UL : List Nat} {UP : Nat} {GP : List Nat}
     rw [hUM, hM]
     apply List.SortedLT.nodup
     rw [List.sortedLT_ofFn_iff]
-    exact Fin.strictMono_iff_lt_succ.2 fun i => blt_iff.1 (hinc i.val i.isLt)
+    exact Fin.strictMono_iff_lt_succ.2 fun i => blt_eq_true.1 (hinc i.val i.isLt)
   have hux : ∀ x < 693, (UL.toArray)[x]! = at' 12 UP x := fun x hx => by
-    rw [arr_get, List.toList_toArray, ← nthN_eq, beq_iff.1 (hat x hx)]
+    rw [LQT.BW.Pf.arr_getN, List.toList_toArray, ← KS.PK.nthN_eq, GL62.beq_gl.1 (hat x hx)]
   have htv : (CFSG.KC.Misc.T46.tvGensG UL.toArray).toList = gensK UL := by
     rw [CFSG.KC.Misc.T46.tvGensG, Array.toList_push, Array.toList_filter, List.toList_toArray,
       gensK_eq]
@@ -257,32 +211,32 @@ theorem pointK_sound {U : Array Nat} {UL : List Nat} {UP : Nat} {GP : List Nat}
     intro x hx
     have hx' := h x hx
     unfold pointK at hx'
-    rw [andB_iff, andB_iff, andB_iff, andB_iff, allN_iff, allN_iff, beq_iff, beq_iff,
-      listAnd_iff] at hx'
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, KS.SlpPc.slw_and, KS.SlpPc.slw_and, allN_iff, allN_iff, GL62.beq_gl, GL62.beq_gl,
+      Aux.listAnd_iff] at hx'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hx'
-    exact ⟨fun k hk => beq_iff.1 (h1 k hk), fun w hw => beq_iff.1 (h2 w hw), h3, h4,
-      fun k hk => beq_iff.1 (h5 k hk)⟩
+    exact ⟨fun k hk => GL62.beq_gl.1 (h1 k hk), fun w hw => GL62.beq_gl.1 (h2 w hw), h3, h4,
+      fun k hk => GL62.beq_gl.1 (h5 k hk)⟩
   have hGen : ∀ k < 46, ∀ x < 693,
       ap (tvTableG UL.toArray (CFSG.KC.Misc.T46.tvGensG UL.toArray)[k]!) x =
         at' 10 (wordM7.nthN GP k) x ∧ at' 10 (wordM7.nthN GP k) x < 693 := by
     intro k hk x hx
     have hk' := hg k hk
     unfold gensOK at hk'
-    rw [andB_iff, andB_iff, beq_iff, beq_iff, allN_iff] at hk'
+    rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, GL62.beq_gl, GL62.beq_gl, allN_iff] at hk'
     obtain ⟨hg46, -, hk'⟩ := hk'
     have h0 := hk' 0 (by norm_num)
-    simp only [letB_eq] at h0
-    rw [show Nat.add k 0 = k from rfl, blt_iff.2 hk] at h0
+    simp only [Misc.E6Std.letB_eq'] at h0
+    rw [show Nat.add k 0 = k from rfl, blt_eq_true.2 hk] at h0
     change genK UP (wordM7.nthN (gensK UL) k) (wordM7.nthN GP k) = true at h0
     unfold genK at h0
-    rw [letB_eq, andB_iff, allN_iff] at h0
+    rw [Misc.E6Std.letB_eq', KS.SlpPc.slw_and, allN_iff] at h0
     have hx0 := h0.2 x hx
-    simp only [letB_eq] at hx0
-    rw [andB_iff, blt_iff, beq_iff] at hx0
+    simp only [Misc.E6Std.letB_eq'] at hx0
+    rw [KS.SlpPc.slw_and, blt_eq_true, GL62.beq_gl] at hx0
     obtain ⟨hj, hjx⟩ := hx0
     rw [lenN_eq] at hg46
     have hv : (CFSG.KC.Misc.T46.tvGensG UL.toArray)[k]! = wordM7.nthN (gensK UL) k := by
-      rw [arr_get, htv, nthN_eq]
+      rw [LQT.BW.Pf.arr_getN, htv, KS.PK.nthN_eq]
     refine ⟨?_, hj⟩
     unfold ap CFSG.KC.Misc.T46.tvTableG
     rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
@@ -305,7 +259,7 @@ theorem pointK_sound {U : Array Nat} {UL : List Nat} {UP : Nat} {GP : List Nat}
     | cons z w ih =>
       intro hw x hx
       change andB (andB (Nat.ble 1 z.natAbs) (Nat.ble z.natAbs 46)) (lettersOK 46 w) = true at hw
-      rw [andB_iff, andB_iff, ble_iff, ble_iff] at hw
+      rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, ble_iff, ble_iff] at hw
       obtain ⟨⟨hz1, hz2⟩, hw⟩ := hw
       obtain ⟨e, b⟩ := ih hw x hx
       have hk : z.natAbs - 1 < 46 := by omega
@@ -315,7 +269,7 @@ theorem pointK_sound {U : Array Nat} {UL : List Nat} {UP : Nat} {GP : List Nat}
       rw [ap_wordT_cons _ _ _ _ hx, e, hwalk, hA]
       exact ⟨e2, b2⟩
   unfold CFSG.KC.MiscCoset.T46W.lettersK at hl
-  rw [andB_iff, andB_iff, andB_iff, andB_iff, listAnd_iff] at hl
+  rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, KS.SlpPc.slw_and, KS.SlpPc.slw_and, Aux.listAnd_iff] at hl
   obtain ⟨hr, ⟨hxw, hxp⟩, hyw, hyp⟩ := hl
   unfold wordsG t46FixAll t46TblEq
   simp only [Bool.and_eq_true, List.all_eq_true, allIn_iff, beq_iff_eq]
@@ -328,7 +282,7 @@ theorem pointK_sound {U : Array Nat} {UL : List Nat} {UP : Nat} {GP : List Nat}
     have hp3 : powT 693 3 (wordT 693 (genG UL.toArray) xp) =
         compT 693 (wordT 693 (genG UL.toArray) xp) (compT 693 (wordT 693 (genG UL.toArray) xp)
           (compT 693 (wordT 693 (genG UL.toArray) xp) (idT 693))) := rfl
-    rw [hp3, ap_compT _ _ hi, ap_compT _ _ hi, ap_compT _ _ hi, ap_idT hi (by norm_num), e1, e2, e3,
+    rw [hp3, KS.Fi23Tr.ap_compT_lt _ _ hi, KS.Fi23Tr.ap_compT_lt _ _ hi, KS.Fi23Tr.ap_compT_lt _ _ hi, ap_idT hi (by norm_num), e1, e2, e3,
       (W xw hxw i hi).1]
     exact (hpt i hi).2.2.1
   · obtain ⟨e1, b1⟩ := W yp hyp i hi
@@ -336,13 +290,13 @@ theorem pointK_sound {U : Array Nat} {UL : List Nat} {UP : Nat} {GP : List Nat}
     have hp2 : powT 693 2 (wordT 693 (genG UL.toArray) yp) =
         compT 693 (wordT 693 (genG UL.toArray) yp)
           (compT 693 (wordT 693 (genG UL.toArray) yp) (idT 693)) := rfl
-    rw [hp2, ap_compT _ _ hi, ap_compT _ _ hi, ap_idT hi (by norm_num), e1, e2, (W yw hyw i hi).1]
+    rw [hp2, KS.Fi23Tr.ap_compT_lt _ _ hi, KS.Fi23Tr.ap_compT_lt _ _ hi, ap_idT hi (by norm_num), e1, e2, (W yw hyw i hi).1]
     exact (hpt i hi).2.2.2.1
   · have e : ((k : ℤ) + 1).natAbs - 1 = k := by omega
     change ap (compT 693 (tvTableG UL.toArray (CFSG.KC.Misc.T46.tvGensG UL.toArray)[((k : ℤ) +
       1).natAbs - 1]!) (tvTableG UL.toArray (CFSG.KC.Misc.T46.tvGensG UL.toArray)[((k : ℤ) +
       1).natAbs - 1]!)) i = i
-    rw [e, ap_compT _ _ hi]
+    rw [e, KS.Fi23Tr.ap_compT_lt _ _ hi]
     obtain ⟨e1, b1⟩ := hGen k hk i hi
     have h5 := (hpt i hi).2.2.2.2 k hk
     rw [(hpt i hi).1 k hk, (hpt _ b1).1 k hk] at h5

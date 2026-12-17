@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddLinear
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryUniversalPairExclusion
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem range_toSesqUnitary_normal : (toSesqUnitary h n).range.Normal where
       have := (mem_unitarySU_iff_isometry h).1 A.2
       exact this.1
     have hdet : (M : Matrix (Fin n) (Fin n) k).det = 1 := by
-      rw [← LinearMap.det_toLin', Matrix.toLin'_apply']
+      rw [← Matrix.det_mulVecLin]
       have hMl : (M : Matrix (Fin n) (Fin n) k).mulVecLin =
           ((g : LinearMap.GeneralLinearGroup k (Fin n → k)) : (Fin n → k) →ₗ[k] Fin n → k) :=
         LinearMap.ext hMv
@@ -56,7 +57,7 @@ theorem range_toSesqUnitary_normal : (toSesqUnitary h n).range.Normal where
         Units.val_mul, map_mul, map_mul]
       have hA' : LinearMap.det (((toSesqUnitary h n A : sesqUnitaryGroup (stdHermForm h n)) :
           LinearMap.GeneralLinearGroup k (Fin n → k)) : (Fin n → k) →ₗ[k] Fin n → k) = 1 := by
-        rw [← hdetA, ← LinearMap.det_toLin', Matrix.toLin'_apply']
+        rw [← hdetA, ← Matrix.det_mulVecLin]
         rfl
       rw [hA', mul_one, ← map_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, map_one]
     have hMmem : M ∈ unitarySU p f k n := by
@@ -75,8 +76,9 @@ theorem toProj_range_normal : (toProj h n).range.Normal := by
 
 theorem eq_smul_one_of_mulVecLin {A : Matrix (Fin n) (Fin n) k} {c : k}
     (hA : A.mulVecLin = c • (1 : Module.End k (Fin n → k))) : A = c • 1 := by
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_apply', hA, map_smul, Matrix.toLin'_one]
+  apply Matrix.mulVecLin_injective
+  rw [hA]
+  simp
   rfl
 
 theorem ker_toProj (hn : 1 ≤ n) :
@@ -106,7 +108,8 @@ theorem ker_toProj (hn : 1 ≤ n) :
       rw [UnitaryFieldData.norm, mul_comm]
       exact h1
     · show ((A : GL (Fin n) k) : Matrix (Fin n) (Fin n) k).mulVecLin = (c : k) • 1
-      rw [hAc, ← Matrix.toLin'_apply', map_smul, Matrix.toLin'_one]
+      rw [hAc]
+      simp
       rfl
 
 @[expose] def projEmbed (hn : 1 ≤ n) :

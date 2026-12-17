@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L66In
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBOm6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +54,7 @@ theorem sec66_outer_u [Finite G] (h82 : Asc82Lemma82) (hM : Asc82Tab6M) (hO : As
     ∃ u : G, orderOf u = 2 ∧ u ∈ CFSG.conjugate L g ∧
       (g⁻¹ * t * g) * u ∈ conjClassIn L (g⁻¹ * t * g) := by
   have hLM : IsOm6M L := ⟨hS.component.isQuasisimple, hL6⟩
-  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [orderOf_conjugate_eq]; exact hS.involution
+  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq']; exact hS.involution
   obtain ⟨u, hu, hu2, hsu⟩ := hM.ex_u_outer G L hLM (g⁻¹ * t * g) hs2 hsN hout
   obtain ⟨X, hX, hXeq⟩ := sec66_exists_X hM hLM hs2 hsN hout
   have huX : u ∈ XOut L (g⁻¹ * t * g) := mem_twoPrimeRes_of_orderOf_two hu hu2
@@ -72,7 +73,7 @@ theorem sec66_outer_case [Finite G] (h82 : Asc82Lemma82) (hM : Asc82Tab6M)
   obtain ⟨u, hu2, huJ, hsu⟩ := sec66_outer_u h82 hM hO hS hL6 hsC hst hsN hout
   have hu'L : g * u * g⁻¹ ∈ L := (mem_conjugate_iff L g u).mp huJ
   have hu'2 : orderOf (g * u * g⁻¹) = 2 := by
-    rw [show g * u * g⁻¹ = (g⁻¹)⁻¹ * u * g⁻¹ by rw [inv_inv], orderOf_conjugate_eq, hu2]
+    rw [show g * u * g⁻¹ = (g⁻¹)⁻¹ * u * g⁻¹ by rw [inv_inv], GF2Type.CenterFour.orderOf_conj_eq', hu2]
   obtain ⟨k, hk, hzk⟩ :=
     hM.inv_one_class G L hLM (g * u * g⁻¹) z hu'L hzL hu'2 hz2
   obtain ⟨l, _, hsl⟩ := hsu
@@ -98,9 +99,9 @@ theorem asc82Lemma66_of (h34c : Asc82Lemma34c) (h36 : Asc82Lemma36) (h82 : Asc82
     (hM : Asc82Tab6M) (hF : Asc82AutFacts) (hO : Asc82Outside) : Asc82Lemma66 := by
   intro G _ _ t L hS hL6 z hz2 hzL
   obtain ⟨g, hsC, hst⟩ := sec66_exists_conj hS
-  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [orderOf_conjugate_eq]; exact hS.involution
+  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq']; exact hS.involution
   have hsN : g⁻¹ * t * g ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS (g⁻¹ * t * g) hsC)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS (g⁻¹ * t * g) hsC)
   by_cases hin : InnerOn L (g⁻¹ * t * g)
   · exact sec66_inner_case h34c h36 h82 hM hF hS hL6 hsC hst hin hz2 hzL
   · exact sec66_outer_case h82 hM hO hS hL6 hsC hst hsN hin hz2 hzL

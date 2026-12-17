@@ -10,28 +10,6 @@ namespace CFSG.StandardType
 
 open Line63 (exists_lift_fixed pow_two_pow_card)
 
-private theorem eq_of_forall_inv_mul_mem_of_perfect {L' : Type} [Group L'] {Z : Subgroup L'}
-    (hZ : Z ≤ Subgroup.center L') (hperf : commutator L' = ⊤) {φ₁ φ₂ : MulAut L'}
-    (h : ∀ l, (φ₁ l)⁻¹ * φ₂ l ∈ Z) : φ₁ = φ₂ := by
-  have hcen : ∀ y ∈ Z, ∀ g : L', g * y = y * g := fun y hy g =>
-    Subgroup.mem_center_iff.mp (hZ hy) g
-  let : CommGroup Z :=
-    { (inferInstance : Group Z) with mul_comm := fun x y => Subtype.ext (hcen y y.2 x) }
-  let f : L' →* Z :=
-    { toFun := fun l => ⟨(φ₁ l)⁻¹ * φ₂ l, h l⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun l m => Subtype.ext (by
-        show (φ₁ (l * m))⁻¹ * φ₂ (l * m) = (φ₁ l)⁻¹ * φ₂ l * ((φ₁ m)⁻¹ * φ₂ m)
-        have hc := hcen _ (h l) (φ₁ m)⁻¹
-        calc (φ₁ (l * m))⁻¹ * φ₂ (l * m) = (φ₁ m)⁻¹ * ((φ₁ l)⁻¹ * φ₂ l) * φ₂ m := by
-              rw [map_mul, map_mul]; group
-          _ = (φ₁ l)⁻¹ * φ₂ l * (φ₁ m)⁻¹ * φ₂ m := by rw [hc]
-          _ = (φ₁ l)⁻¹ * φ₂ l * ((φ₁ m)⁻¹ * φ₂ m) := by group) }
-  have hf : ∀ l, f l = 1 := fun l =>
-    Group.Abelianization.commutator_le_ker f (by rw [hperf]; exact Subgroup.mem_top l)
-  ext l
-  exact inv_mul_eq_one.mp (congrArg Subtype.val (hf l))
-
 theorem ggTorusReflGenW_three_of_oddKernel {r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (H : ∀ (L₁ : Type) [Group L₁] [Finite L₁] (ψ₁ : L₁ →* R) (A₁ : Subgroup (MulAut L₁)),
       GGTorusTBGroup 3 r R I L₁ ψ₁ A₁ → Odd (Nat.card ψ₁.ker) →

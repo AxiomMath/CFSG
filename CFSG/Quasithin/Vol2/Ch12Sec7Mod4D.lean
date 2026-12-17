@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod4C
 public import CFSG.Quasithin.Vol2.Ch12Sec7L22a
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModP
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -16,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative 
 omit [IsMulCommutative ↥V] in
 theorem K_le_normalizer (h : Hyp1271 G T L V) (t : G) :
     L ⊓ Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (V : Set G) :=
-  inf_le_left.trans (L_le_normalizer h)
+  inf_le_left.trans (L5.le_normalizer_V h)
 
 omit [Finite G] in
 theorem mem_autOn_K_iff {C : Coding ↥V} (hC : IdentL C (autOn L V)) {t : G} (ht : t ∈ V)
@@ -58,7 +61,7 @@ theorem commutator_le_V (h : Hyp1271 G T L V) (K : Subgroup G) (hK : K ≤ L) :
     ⁅V, K⁆ ≤ V := by
   rw [Subgroup.commutator_le]
   intro v hv x hx
-  have hm := (Subgroup.mem_normalizer_iff.1 (L_le_normalizer h (hK hx)) v⁻¹).1 (V.inv_mem hv)
+  have hm := (Subgroup.mem_normalizer_iff.1 (L5.le_normalizer_V h (hK hx)) v⁻¹).1 (V.inv_mem hv)
   rw [commutatorElement_def, mul_assoc, mul_assoc]
   exact V.mul_mem hv (by simpa [mul_assoc] using hm)
 
@@ -75,7 +78,7 @@ theorem V_eq_commutator
     have e : (C.dc c * (conjAct V ⟨x, hx⟩ (C.dc c))⁻¹ : ↥V) = C.dc (c ^^^ g.app c) := by
       apply C.cd_injective
       rw [cd_commutator, C.cd_dc c hc, hxg,
-        C.cd_dc _ (xor_lt_64' hc (B6.app_lt (gm6_valid g (stab1_sub hg).1) c))]
+        C.cd_dc _ (Certificates.Kernel.RouteCK.xor_lt64 hc (B6.app_lt (KP.C7215.gm6_valid g (stab1_sub hg).1) c))]
     rw [e] at hmem
     exact hmem
   · exact commutator_le_V h _ ((oTwoUpper_le' _).trans inf_le_left)
@@ -87,7 +90,7 @@ theorem V_le_Lt
   have hVK : V ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({t} : Set G) : Subgroup G) :
       Set G) := by
     intro v hv
-    apply normalizer_of_maps
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     obtain ⟨hxL, hxt⟩ := Subgroup.mem_inf.1 hx
     have hvL : v ∈ Subgroup.normalizer (L : Set G) :=

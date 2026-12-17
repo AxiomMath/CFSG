@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.DataLemmas
 public import CFSG.Sporadic.ThSchreier.BFS
-public import Certificates.Certificate24201
+import Certificates.Kernel.ThBfs.OrbGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.OrbitData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -142,7 +144,7 @@ theorem orbitList_def : orbitList = bfsList [mapX, mapY] rootY3 22680 := rfl
 
 
 theorem card_orbit_rootY3 : Nat.card (MulAction.orbit ↥M rootY3) = 22680 := by
-  have hlen := Certificates.certificate24201
+  have hlen := CertificateChecks.KernelThBfs.orbitList_length
   rw [card_orbit_of_bfsList closure_gx_gy mapX mapY smul_gx_Y3 smul_gy_Y3 rootY3 orbitList_def
     hlen.le, hlen]
 

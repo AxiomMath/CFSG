@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZ2d
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZs
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPL7
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,15 +31,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G}
 
-theorem z2d2_card_Q_wPZ2d2 (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    Nat.card ↥(P ⊓ c.L) = 3 ^ 5 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hPL : CFSG.ABGLocalTools.IsSylowOf 3 (P ⊓ c.L) c.L :=
-    hP.inf_of_le_normalizer c.hyp81.1 c.le_normalizer_L
-  rw [hPL.card_eq, pl7_factorization_card_L_wPL7 c hON]
-
 theorem z2d2_card_center_Q_wPZ2d2
     (c : Ctx82E3 D)
     (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
@@ -45,55 +39,8 @@ theorem z2d2_card_center_Q_wPZ2d2
   have hcardmap : Nat.card (Subgroup.center ↥(P ⊓ c.L)) =
       Nat.card ↥((Subgroup.center ↥(P ⊓ c.L)).map (P ⊓ c.L).subtype) :=
     (Subgroup.card_map_of_injective (P ⊓ c.L).subtype_injective).symm
-  rw [hcardmap, pl7_center_map_eq_wPL7]
+  rw [hcardmap, map_center]
   simpa [zSub] using c.card_inf_centralizer_of_onan hON hP
-
-theorem z2d2_exp_Q_wPZ2d2
-    (c : Ctx82E3 D) (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    ∀ x ∈ P ⊓ c.L, x ^ 3 = 1 :=
-  c.pow_three_eq_one_of_mem_inf_L_of_onan hON hP
-
-theorem z2d2_commutator_Q_wPZ2d2
-    (c : Ctx82E3 D) (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    ⁅P ⊓ c.L, P ⊓ c.L⁆ ≤ zSub P c.L := by
-  classical
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let O : Subgroup ↥c.L := CFSG.Open.pCore 2 ↥c.L
-  let π : ↥c.L →* c.Lbar := QuotientGroup.mk' O
-  let QL : Subgroup ↥c.L := (P ⊓ c.L).subgroupOf c.L
-  have hQ3 : IsPGroup 3 (P ⊓ c.L : Subgroup G) := hP.isPGroup.to_le inf_le_left
-  have hQL3 : IsPGroup 3 QL := hQ3.comap_subtype
-  have hQbar3 : IsPGroup 3 (QL.map π) := hQL3.map π
-  obtain ⟨S, hSle⟩ := IsPGroup.exists_le_sylow hQbar3
-  have hHat : CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar :=
-    isHatON_lbar_of_onan_wPH2 c hON
-  have hcommS := (CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds
-    c.Lbar hHat S).2.2.1
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have hxL : x ∈ c.L := hx.2
-  have hyL : y ∈ c.L := hy.2
-  have hxQL : (⟨x, hxL⟩ : ↥c.L) ∈ QL :=
-    Subgroup.mem_subgroupOf.mpr hx
-  have hyQL : (⟨y, hyL⟩ : ↥c.L) ∈ QL :=
-    Subgroup.mem_subgroupOf.mpr hy
-  have hxS : π ⟨x, hxL⟩ ∈ (S : Subgroup c.Lbar) :=
-    hSle (Subgroup.mem_map_of_mem π hxQL)
-  have hyS : π ⟨y, hyL⟩ ∈ (S : Subgroup c.Lbar) :=
-    hSle (Subgroup.mem_map_of_mem π hyQL)
-  have hcommSub : (⁅(⟨x, hxL⟩ : ↥c.L), (⟨y, hyL⟩ : ↥c.L)⁆) ∈
-      (Subgroup.center c.Lbar).comap π := by
-    rw [Subgroup.mem_comap, map_commutatorElement]
-    exact hcommS _ hxS _ hyS
-  have hmemCP : ⁅x, y⁆ ∈ centerPreimage_of_onan c := by
-    refine Subgroup.mem_map.mpr ⟨⁅(⟨x, hxL⟩ : ↥c.L), (⟨y, hyL⟩ : ↥c.L)⁆, hcommSub, ?_⟩
-    simp [commutatorElement_def]
-  have hxyP : ⁅x, y⁆ ∈ P := by
-    rw [commutatorElement_def]
-    exact P.mul_mem (P.mul_mem (P.mul_mem hx.1 hy.1) (P.inv_mem hx.1)) (P.inv_mem hy.1)
-  exact inf_centerPreimage_sylow_le_zSub_of_onan c hON hP ⟨hmemCP, hxyP⟩
 
 theorem z2d2_e_not_center_Q_wPZ2d2 (c : Ctx82E3 D)
     {P : Subgroup G} {e : G} (he : e ∈ P ⊓ c.L) (heZ : e ∉ zSub P c.L) :
@@ -101,7 +48,7 @@ theorem z2d2_e_not_center_Q_wPZ2d2 (c : Ctx82E3 D)
   intro hcenter
   have hmem : e ∈ (Subgroup.center ↥(P ⊓ c.L)).map (P ⊓ c.L).subtype :=
     Subgroup.mem_map.mpr ⟨⟨e, he⟩, hcenter, rfl⟩
-  rw [pl7_center_map_eq_wPL7] at hmem
+  rw [map_center] at hmem
   exact heZ (by simpa [zSub] using hmem)
 
 theorem z2d2_card_centralizer_Q_wPZ2d2
@@ -114,15 +61,15 @@ theorem z2d2_card_centralizer_Q_wPZ2d2
   have hcomm : ∀ a b : ↥Q, ⁅a, b⁆ ∈ Subgroup.center ↥Q := by
     intro a b
     have hamb : ⁅(a : G), (b : G)⁆ ∈ zSub P c.L :=
-      z2d2_commutator_Q_wPZ2d2 c hON hP (Subgroup.commutator_mem_commutator a.2 b.2)
+      frame_commutator_le_Zs_wPH7 c hON hP (Subgroup.commutator_mem_commutator a.2 b.2)
     rw [show zSub P c.L = (Subgroup.center ↥Q).map Q.subtype from
-      (pl7_center_map_eq_wPL7 Q).symm] at hamb
+      (map_center Q).symm] at hamb
     obtain ⟨z, hz, hzeq⟩ := Subgroup.mem_map.mp hamb
     have hEq : ⁅a, b⁆ = z := by
       apply Subtype.ext
       simpa [commutatorElement_def] using hzeq.symm
     rwa [hEq]
-  have hcard : Nat.card ↥Q = 3 ^ 5 := z2d2_card_Q_wPZ2d2 c hON hP
+  have hcard : Nat.card ↥Q = 3 ^ 5 := card_inf_L_of_onan_wPH7 c hON hP
   have hZ : Nat.card (Subgroup.center ↥Q) = 3 := z2d2_card_center_Q_wPZ2d2 c hON hP
   have hg : (⟨e, he⟩ : ↥Q) ∉ Subgroup.center ↥Q := z2d2_e_not_center_Q_wPZ2d2 c he heZ
   have hcent := pl7_card_centralizer_of_card_three_pow_five_wPL7 hcard hZ hcomm hg
@@ -155,12 +102,12 @@ theorem exists_E27_through (c : Ctx82E3 D)
   let Z : Subgroup G := zSub P c.L
   let B : Subgroup G := Subgroup.zpowers e ⊔ Z
   let C : Subgroup G := Q ⊓ Subgroup.centralizer ({e} : Set G)
-  have hQcard : Nat.card ↥Q = 3 ^ 5 := z2d2_card_Q_wPZ2d2 c hON hP
+  have hQcard : Nat.card ↥Q = 3 ^ 5 := card_inf_L_of_onan_wPH7 c hON hP
   have hCcard : Nat.card ↥C = 81 := z2d2_card_centralizer_Q_wPZ2d2 c hON hP he heZ
   have heQ : e ∈ Q := he
   have hZleQ : Z ≤ Q := fun z hz => hz.1
   have hZcard : Nat.card Z = 3 := c.card_inf_centralizer_of_onan hON hP
-  have hepow : e ^ 3 = 1 := z2d2_exp_Q_wPZ2d2 c hON hP e he
+  have hepow : e ^ 3 = 1 := frame_pow_three_of_mem_inf_L c hON hP e he
   have he1 : e ≠ 1 := by
     intro h
     exact heZ (by rw [h]; exact (zSub P c.L).one_mem)
@@ -217,7 +164,7 @@ theorem exists_E27_through (c : Ctx82E3 D)
     omega
   obtain ⟨f, hfC, hfB⟩ := hex
   have hfQ : f ∈ Q := hfC.1
-  have hfpow : f ^ 3 = 1 := z2d2_exp_Q_wPZ2d2 c hON hP f hfQ
+  have hfpow : f ^ 3 = 1 := frame_pow_three_of_mem_inf_L c hON hP f hfQ
   have hf1 : f ≠ 1 := by
     intro h
     apply hfB
@@ -282,7 +229,7 @@ theorem exists_E27_through (c : Ctx82E3 D)
     have hcomm : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := by
       intro a ha b hb
       exact (Subgroup.mem_centralizer_iff.mp ha.2 b hb.1).symm
-    have hexp : ∀ a ∈ Z, a ^ 3 = 1 := fun a ha => z2d2_exp_Q_wPZ2d2 c hON hP a ha.1
+    have hexp : ∀ a ∈ Z, a ^ 3 = 1 := fun a ha => frame_pow_three_of_mem_inf_L c hON hP a ha.1
     have h := CFSG.Open.IsElemAbelian.closure_of_commute (p := 3) (s := (Z : Set G)) hcomm hexp
     simpa [Subgroup.closure_eq] using h
   have hFea : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers f) := by
@@ -422,11 +369,11 @@ theorem j2_excluded''
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 :=
     CFSG.Sporadic.J2.fam_j2_simplicity.2.2
   have hZJ2 : Subgroup.center CFSG.Blueprint.NativeSporadic.J2 = ⊥ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.center_eq_bot_of_simple_of_not_prime
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (by rw [CFSG.Sporadic.J2.card_J2]; norm_num)
   have hconjJ2 : Function.Injective
       (MulAut.conj : CFSG.Blueprint.NativeSporadic.J2 →* MulAut _) :=
-    CFSG.LieType.Automorphisms.conj_injective_of_center_eq_bot hZJ2
+    conj_injective_of_center_bot hZJ2
   have hconjJ0 : Function.Injective (MulAut.conj : J0 J →* MulAut (J0 J)) :=
     conj_injective_J0 e hconjJ2
   obtain ⟨t, ht⟩ := hinner

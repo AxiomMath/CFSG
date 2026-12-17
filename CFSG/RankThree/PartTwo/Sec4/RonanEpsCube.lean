@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThre
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCfg
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgForward
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -112,14 +114,14 @@ theorem card_le_three_of_isCyclic_sylow {X : Type*} [Group X] [Finite X]
   have : IsCyclic (E.subgroupOf (Q : Subgroup X)) := Subgroup.isCyclic _
   have heq : E.subgroupOf (Q : Subgroup X) ≃* E := Subgroup.subgroupOfEquivOfLe hQ
   have : IsCyclic E := isCyclic_of_surjective heq.toMonoidHom heq.surjective
-  exact CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.card_le_three_of_isCyclic
+  exact Quasithin.card_le_three_OrbI151c
     fun w => Subtype.ext (by simpa using hE3 _ w.2)
 
 theorem card_le_three_of_le_inn {X : Type} [Group X] [Finite X]
     (hcyc : ∀ Q : Sylow 3 X, IsCyclic Q) (hZ : Subgroup.center X = ⊥) {E : Subgroup (MulAut X)}
     (hE : E ≤ (MulAut.conj : X →* MulAut X).range) (hE3 : ∀ a ∈ E, a ^ 3 = 1) :
     Nat.card E ≤ 3 := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set E' := E.comap (MulAut.conj : X →* MulAut X) with hE'
   have hmap : E'.map (MulAut.conj : X →* MulAut X) = E := by
     rw [hE', Subgroup.map_comap_eq, inf_eq_right.mpr hE]
@@ -209,7 +211,7 @@ theorem three_dvd_of_elemAbelian_linear {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f
   have hcyc : ∀ Q : Sylow 3 (projectiveSL 3 (GaloisField p f)), IsCyclic Q :=
     isCyclic_sylow_three_of_mulEquiv_projSL (by rw [hFcard]; exact hq) φ.symm
   have := card_le_three_of_le_inn hcyc
-    (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot le_rfl) hlin hE3
+    (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' le_rfl) hlin hE3
   omega
 
 theorem three_dvd_of_elemAbelian_unitary {p f : ℕ} [Fact p.Prime]
@@ -233,10 +235,6 @@ theorem three_dvd_of_elemAbelian_unitary {p f : ℕ} [Fact p.Prime]
   have := card_le_three_of_le_inn hcyc (center_unitaryPSU_three_eq_bot h hq2) hinn hE3
   omega
 
-theorem card_map_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (E : Subgroup (MulAut X)) :
-    Nat.card (E.map (MulAut.congr e).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.congr e).injective
-
 end Field
 
 @[expose] def IsTypeEpsCube (X : Type) [Group X] : Prop :=
@@ -255,7 +253,7 @@ theorem isTypeEpsCube_of_cfgSEps {S : Type} [Group S] [Finite S] {A : Subgroup (
     set e := ψ.trans φ with he
     have h3f : 3 ∣ f := by
       refine three_dvd_of_elemAbelian_linear hf hq (E := ρ.range.map (MulAut.congr e).toMonoidHom)
-        ?_ (by rw [card_map_congr]; exact h9)
+        ?_ (by rw [LieType.SeitzGeneration.card_map_congr]; exact h9)
       rintro _ ⟨α, hα, rfl⟩
       rw [MulEquiv.coe_toMonoidHom, ← map_pow, h3 α hα, map_one]
     exact ⟨p, f, hp, hp3, hf, h3f, Or.inl ⟨hq, ⟨ψ⟩⟩⟩
@@ -265,7 +263,7 @@ theorem isTypeEpsCube_of_cfgSEps {S : Type} [Group S] [Finite S] {A : Subgroup (
     set e := ψ.trans φ.symm with he
     have h3f : 3 ∣ f := by
       refine three_dvd_of_elemAbelian_unitary hK hq hq2
-        (E := ρ.range.map (MulAut.congr e).toMonoidHom) ?_ (by rw [card_map_congr]; exact h9)
+        (E := ρ.range.map (MulAut.congr e).toMonoidHom) ?_ (by rw [LieType.SeitzGeneration.card_map_congr]; exact h9)
       rintro _ ⟨α, hα, rfl⟩
       rw [MulEquiv.coe_toMonoidHom, ← map_pow, h3 α hα, map_one]
     exact ⟨p, f, hp, hp3, hf, h3f, Or.inr ⟨hq, hq2, ⟨ψ⟩⟩⟩

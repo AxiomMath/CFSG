@@ -93,7 +93,7 @@ theorem exponent_sup_zpowers {G : Type*} [Group G] {p : ℕ}
   refine Nat.dvd_antisymm (Monoid.exponent_dvd_of_forall_pow_eq_one fun x => ?_) ?_
   · exact Subtype.ext (key x.1 x.2)
   · have := Monoid.order_dvd_exponent
-      (⟨ζ, mem_sup_right (mem_zpowers ζ)⟩ : ↥(A ⊔ zpowers ζ))
+      (⟨ζ, Subgroup.mem_sup_right (mem_zpowers ζ)⟩ : ↥(A ⊔ zpowers ζ))
     rwa [Subgroup.orderOf_mk] at this
 
 end CFSG.RankThree.PartOne

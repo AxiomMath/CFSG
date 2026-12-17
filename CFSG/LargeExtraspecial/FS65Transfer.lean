@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35CS64Basic
 public import CFSG.RankThree.Literature.FSmithInvolution
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -48,7 +50,7 @@ theorem exists_smith_subgroup_of_involution {z₀ : H} (hz₀ : ∀ g : H, g * z
     mem_inf.mpr ⟨y.2, mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hy)⟩
   set F : Subgroup H := D ⊔ zpowers a with hFdef
   have hDF : D ≤ F := le_sup_left
-  have haF : a ∈ F := mem_sup_right (mem_zpowers a)
+  have haF : a ∈ F := Subgroup.mem_sup_right (mem_zpowers a)
   have hz₀F : z₀ ∈ F :=
     hDF (mem_inf.mpr ⟨hz₀Q, mem_centralizer_singleton_iff.mpr (hz₀ d).symm⟩)
   refine ⟨F, haF, hz₀F, ?_, ?_, ?_, ?_, ?_⟩
@@ -110,7 +112,7 @@ theorem exists_smith_subgroup_of_involution {z₀ : H} (hz₀ : ∀ g : H, g * z
       rw [ha] at hfixq
       have hpol : polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of
           (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d)) = 0 := by
-        rcases zmod2_eq_zero_or_eq_one (polar (extraspecialQuadForm hQ) (Additive.ofMul
+        rcases zmod2_cases (polar (extraspecialQuadForm hQ) (Additive.ofMul
           (Group.Abelianization.of (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d))) with h | h
         · exact h
         · exfalso

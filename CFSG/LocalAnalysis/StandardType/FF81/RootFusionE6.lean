@@ -15,7 +15,6 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -80,7 +79,7 @@ theorem rootFusionE6_holds
   intro G _ _ _ _ _ n b L hA K t hup hYd h5 hlab hcent g hg
   obtain ⟨F, _, _, hF2, ⟨φ⟩⟩ := exists_mulEquiv_adjointGroup_of_ggHasLabel_E6 hlab
   have : CharP F 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hF2]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hF2]; norm_num)
   obtain ⟨S, hS, htS, ht2, hcS⟩ := hYd.syl
   have htY : t ∈ ⨆ i : Fin (n + 2), K (i : ℕ) := hS.1 htS
   obtain ⟨c, hc⟩ := exists_conj_eq_pinnedElt_of_isSylow2In φ hS htY ht2 hcS

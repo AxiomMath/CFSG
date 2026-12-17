@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KFR4.Defs
 public import CFSG.ClassicalGroups.Orthogonal.RootCenters
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -88,20 +91,7 @@ theorem resAut_mem_omega [CharP K 2] [FiniteDimensional K V] {hQ : (polarBilin Q
     resAut g hg ∈ omegaGroup (Q.restrict S) hS :=
   ⟨resAut_mem_orth hgΩ.1 hg, by rw [finrank_commSpace_resAut hS hg hfix]; exact hgΩ.2⟩
 
-theorem coe_eichler_restrict {u w : V} (hu : Q u = 0) (hw : polar Q u w = 0) (huS : u ∈ S)
-    (hwS : w ∈ S) (x : S) :
-    ((eichler (Q.restrict S) ⟨u, huS⟩ ⟨w, hwS⟩ x : S) : V) = eichler Q u w x := by
-  have hu' : (Q.restrict S) ⟨u, huS⟩ = 0 := hu
-  have hw' : polar (Q.restrict S) ⟨u, huS⟩ ⟨w, hwS⟩ = 0 := by rw [polar_restrict]; exact hw
-  rw [eichler_apply (Q := Q.restrict S) hu' hw', eichler_apply hu hw]
-  simp [polar_restrict]
-
 end Regular
-
-theorem commutator_mem {G : Type*} [Group G] {H : Subgroup G} {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 section Coord
 
@@ -308,7 +298,7 @@ theorem isRootCenter_H {i j : Fin 3} (hij : i ≠ j) {h : Vs K E} (hh1 : h.1 = 0
     · rcases hwij with hwi | hwj
       · exact Subgroup.mem_sup_left (eichler_mem_supp_inf_Om hhi hwi)
       · exact Subgroup.mem_sup_right (eichler_mem_supp_inf_Om hhj hwj)
-    · exact (coe_eichler_restrict hhQ (by rwa [polar_restrict] at hw) hhW w.2 x).symm
+    · exact (K159H.coe_eichler_restrict hhQ (by rwa [polar_restrict] at hw) hhW w.2 x).symm
   · rintro ⟨w, hwW⟩ hw
     have hwk : ∀ l, l ≠ i → l ≠ j → w.1 l = 0 := fun l hli hlj => hwW l (by simp [hli, hlj])
     have haW : ((Pi.single i (w.1 i) : Fin 3 → E), w.2) ∈ Ufix K E {i, j} := by
@@ -544,7 +534,7 @@ theorem supp_commutator_mem (A : AddSubgroup (Fin 3 → ZMod p)) (hA : A ≠ ⊥
       rw [hi]
       exact Finset.mem_singleton_self i
     rw [hi] at h₁ h₂
-    exact short_le_iSup S.D A hiF (commutator_mem h₁ h₂)
+    exact short_le_iSup S.D A hiF (commutatorElement_mem h₁ h₂)
   · obtain ⟨i, j, hij, hF⟩ := Finset.card_eq_two.1 h2
     have hiF : i ∈ fixedSet A := by
       rw [hF]
@@ -554,7 +544,7 @@ theorem supp_commutator_mem (A : AddSubgroup (Fin 3 → ZMod p)) (hA : A ≠ ⊥
       simp
     rw [hF] at h₁ h₂
     exact sup_le (short_le_iSup S.D A hiF) (short_le_iSup S.D A hjF)
-      (commutator_mem (supp_pair_le S.D hij h₁) (supp_pair_le S.D hij h₂))
+      (commutatorElement_mem (supp_pair_le S.D hij h₁) (supp_pair_le S.D hij h₂))
 
 end Std
 

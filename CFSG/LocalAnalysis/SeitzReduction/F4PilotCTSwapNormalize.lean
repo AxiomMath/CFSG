@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -71,7 +72,7 @@ theorem range_swapDiagHom (hcomm : A.map (MulAut.conj t).toMonoidHom ≤ central
   ext g
   constructor
   · rintro ⟨a, rfl⟩
-    refine mem_inf.2 ⟨mul_mem (mem_sup_left a.2) (mem_sup_right ⟨a, a.2, rfl⟩), ?_⟩
+    refine mem_inf.2 ⟨mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right ⟨a, a.2, rfl⟩), ?_⟩
     rw [mem_centralizer_singleton_iff, swapDiagHom_apply]
     have hc : (a : G) * (t * a * t⁻¹) = t * a * t⁻¹ * a :=
       commute_of_map_conj_le_centralizer hcomm a a.2 _ ⟨a, a.2, rfl⟩

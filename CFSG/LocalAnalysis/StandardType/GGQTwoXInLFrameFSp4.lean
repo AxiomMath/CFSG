@@ -30,9 +30,7 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -69,6 +67,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -161,7 +160,7 @@ theorem QTwoSpFrame.no_fixed_coordinate {K : Type} [Field K] [Finite K] [CharP K
         exact Subgroup.commutator_le_self _ hxL
       obtain ⟨j, hcj⟩ := hx_ne_one_coord
       have hcj_sq : c j ^ 2 + c j + 1 = 0 :=
-        QTwoFrameTorus.frame_sq_add_add_one_eq_zero (hc3 j) hcj
+        kds_quad (hc3 j) hcj
       set v := F.Φ (Pi.single j (1 : AdjoinRoot F.g), 0) with hvdef
       have hxv : CFSG.RankThree.Classical.spEnd x v = F.Φ (Pi.single j (c j), 0) := by
         rw [hvdef, hxk]

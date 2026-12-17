@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidXt
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidIso
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,8 +65,8 @@ theorem oXt_perfect (hSL : commutator SL(2, K) = ⊤) (hperf₂ : commutator (St
     obtain ⟨A, u', e, -, h⟩ := exists_qE_eq_commutator hQ ht0 ht1 u c
     show qEGL oe Q₂ u c ∈ _
     rw [h, ← qEGL_zero oe Q₂]
-    refine mul_mem (commutator_mem_commutator (mem_sup_right (mem_sup_left ⟨A, rfl⟩))
-      (mem_sup_left (qEGL_mem_oQE oe Q₂ u' 0))) ?_
+    refine mul_mem (commutator_mem_commutator (Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨A, rfl⟩))
+      (Subgroup.mem_sup_left (qEGL_mem_oQE oe Q₂ u' 0))) ?_
     exact commutator_mono le_sup_left le_sup_left (qEGL_zero_mem_commutator hnd e)
   · rw [← commutator_oL₀ hSL hperf₂]
     exact commutator_mono le_sup_right le_sup_right
@@ -114,8 +115,8 @@ theorem perfectCore_le_oXt :
   obtain ⟨A, u, c, -, hdec⟩ := eq_levi_mul_qE hQ hgC (quad_mulVec_of_mem_statedOmega hgΩ)
   have hY := uBlkHom_mem_statedOmega hQ hgC hg
   rw [hdec]
-  refine mul_mem (mul_mem (mem_sup_right (mem_sup_right ⟨_, hY, rfl⟩))
-    (mem_sup_right (mem_sup_left ⟨A, rfl⟩))) (mem_sup_left (qEGL_mem_oQE oe Q₂ u c))
+  refine mul_mem (mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨_, hY, rfl⟩))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨A, rfl⟩))) (Subgroup.mem_sup_left (qEGL_mem_oQE oe Q₂ u c))
 
 theorem perfectCore_eq_oXt (hSL : commutator SL(2, K) = ⊤)
     (hperf₂ : commutator (StatedOmega ⇑Q₂) = ⊤) [Nonempty ι₂]

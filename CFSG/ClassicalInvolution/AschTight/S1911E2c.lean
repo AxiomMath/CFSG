@@ -18,7 +18,7 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] [IsSimpleGro
 theorem innerDiagonalTwo_of_c19_16F (h16F : C19_16FTmp p f) (hd : Sec19Data p f K z S W) :
     InnerDiagonalTwo p f K := by
   intro e hFcard hF h3 x hx
-  have hNC := normalizer_eq_centralizer_of_tight hd.tight.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq hd.tight.toTightBranch
   set H : Subgroup (Subgroup.normalizer (K : Set G)) :=
     ((SemidirectProduct.inl : PGL2 (GaloisField p f) →* PGammaL2 (GaloisField p f)).range).comap
       (normalizerToPGammaL2Mod e hFcard hF h3) with hH

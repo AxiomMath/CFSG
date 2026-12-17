@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Skeleton
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitProd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -134,14 +135,14 @@ theorem exists_equiv_R : ∃ eR : S.data.R ≃* DihedralGroup 4,
     rw [hf, dihedralLift_sr, ZMod.val_zero, pow_zero, mul_one]
 
 theorem exists_equiv_tk : ∃ eK : (zpowers S.t ⊔ zpowers S.k : Subgroup X) ≃* DihedralGroup 2,
-    eK ⟨S.t, mem_sup_left (mem_zpowers _)⟩ = r 1 ∧
-      eK ⟨S.k, mem_sup_right (mem_zpowers _)⟩ = sr 0 := by
+    eK ⟨S.t, Subgroup.mem_sup_left (mem_zpowers _)⟩ = r 1 ∧
+      eK ⟨S.k, Subgroup.mem_sup_right (mem_zpowers _)⟩ = sr 0 := by
   have ht2 : S.t ^ 2 = 1 := S.t_sq
   have hk2 : S.k * S.k = 1 := by rw [← pow_two, S.k_sq]
   have hot : orderOf S.t = 2 := S.data.orderOf_t
   have hkt : S.k ∉ zpowers S.t := by
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers ht2 h with h1 | h1
+    rcases mem_zpowers_of_sq ht2 h with h1 | h1
     · exact S.k_ne_one h1
     · exact S.k_ne_t h1
   set f := dihedralLift 2 S.t S.k ht2 hk2 S.k_t_k with hf
@@ -183,8 +184,8 @@ theorem R_inf_tk : S.data.R ⊓ (zpowers S.t ⊔ zpowers S.k : Subgroup X) = ⊥
     exact hgK
   obtain ⟨a, ha, b, hb, rfl⟩ := hg'
   have hk2 : S.k ^ 2 = 1 := S.k_sq
-  rcases eq_one_or_eq_of_mem_zpowers S.t_sq ha with rfl | rfl <;>
-    rcases eq_one_or_eq_of_mem_zpowers hk2 hb with rfl | rfl
+  rcases mem_zpowers_of_sq S.t_sq ha with rfl | rfl <;>
+    rcases mem_zpowers_of_sq hk2 hb with rfl | rfl
   · exact mul_one 1
   · exact absurd (by simpa using hgR) S.k_not_mem_R
   · exact absurd (by simpa using hgR.2) S.data.t_not_mem_L
@@ -238,13 +239,13 @@ theorem exists_coords : ∃ φ : S.data.T ≃* DihedralGroup 4 × DihedralGroup 
     rw [← heRy]
     rfl
   · rw [show (⟨S.t, S.data.t_mem_T⟩ : S.data.T) = ((⟨⟨S.t, S.data.t_mem_T⟩,
-      mem_sup_left (mem_zpowers _)⟩ : (zpowers S.t ⊔ zpowers S.k : Subgroup X).subgroupOf
+      Subgroup.mem_sup_left (mem_zpowers _)⟩ : (zpowers S.t ⊔ zpowers S.k : Subgroup X).subgroupOf
         S.data.T) : S.data.T) from rfl, hφB]
     simp only [MulEquiv.trans_apply]
     rw [← heKt]
     rfl
   · rw [show (⟨S.k, S.k_mem⟩ : S.data.T) = ((⟨⟨S.k, S.k_mem⟩,
-      mem_sup_right (mem_zpowers _)⟩ : (zpowers S.t ⊔ zpowers S.k : Subgroup X).subgroupOf
+      Subgroup.mem_sup_right (mem_zpowers _)⟩ : (zpowers S.t ⊔ zpowers S.k : Subgroup X).subgroupOf
         S.data.T) : S.data.T) from rfl, hφB]
     simp only [MulEquiv.trans_apply]
     rw [← heKk]

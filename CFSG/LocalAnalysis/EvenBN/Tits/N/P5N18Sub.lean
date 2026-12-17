@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5N18D
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5S25
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoJEq
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -41,14 +42,6 @@ private theorem e6rc_xr_mem_add
     group
   rwa [heq] at hcomm
 
-private theorem e6rc_f2_cases (a : F2) : a = 0 ∨ a = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    simpa using GaloisField.card 2 1 (by omega)
-  by_cases hz : a = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq a hz).trans (huniq 1 one_ne_zero).symm)
-
 private theorem e6rc_xr_mem_rootSpan_subgroupOf
     {S : Set V} {β : V} (hβ : β ∈ S) :
     xr β ∈ (rootSpan .E6 F2 S).subgroupOf (adjointGroup .E6 F2) := by
@@ -70,7 +63,7 @@ private theorem e6rc_eq_top_of_forall_xr
     rw [rootSubgroup]
     rw [Subgroup.closure_le]
     rintro g ⟨c, rfl⟩
-    rcases e6rc_f2_cases c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · rw [pinnedX_zero]
       exact Subgroup.one_mem _
     · exact Subgroup.mem_map_of_mem f (h α hα)
@@ -326,23 +319,15 @@ private theorem e6rc_ne_02 : (0 : Fin 6) ≠ 2 := by decide
 
 private theorem e6rc_ne_13 : (1 : Fin 6) ≠ 3 := by decide
 
-private theorem e6rc_ne_24 : (2 : Fin 6) ≠ 4 := by decide
-
 private theorem e6rc_ne_35 : (3 : Fin 6) ≠ 5 := by decide
-
-private theorem e6rc_iota_T
-    (a b : Fin 6) (hab : a ≠ b) :
-    E6Pilot.slToAdjointE6 F2 (Matrix.SpecialLinearGroup.transvection hab (1 : F2)) =
-      xr (a5Root a b) := by
-  simpa [xr] using E6Pilot.slToAdjointE6_transvection hab (1 : F2)
 
 private theorem e6rc_rOne_eq_iota
     (k l : Fin 3) (h0 : blk k 0 ≠ blk l 0) (h1 : blk k 1 ≠ blk l 1) :
     rOne k l = E6Pilot.slToAdjointE6 F2
       (Matrix.SpecialLinearGroup.transvection h0 (1 : F2) *
        Matrix.SpecialLinearGroup.transvection h1 (1 : F2)) := by
-  rw [rOne, ← e6rc_iota_T (blk k 0) (blk l 0) h0,
-    ← e6rc_iota_T (blk k 1) (blk l 1) h1, ← map_mul]
+  rw [rOne, ← slToAdjointE6_transvection_one (blk k 0) (blk l 0) h0,
+    ← slToAdjointE6_transvection_one (blk k 1) (blk l 1) h1, ← map_mul]
 
 private def e6rc_sigma : Equiv.Perm (Fin 6) :=
   Equiv.swap 0 2 * Equiv.swap 1 3 * Equiv.swap 2 4 * Equiv.swap 3 5
@@ -424,7 +409,7 @@ private theorem e6rc_pi_conj
       xr (a5Root (e6rc_sigma i) (e6rc_sigma j)) := by
   have hT : xr (a5Root i j) =
       E6Pilot.slToAdjointE6 F2 (Matrix.SpecialLinearGroup.transvection hij (1 : F2)) :=
-    (e6rc_iota_T i j hij).symm
+    (slToAdjointE6_transvection_one i j hij).symm
   have hconj := CFSG.LieType.Universal.SpecialLinear.conj_transvection_of_coe_eq_signedPerm (g := slPerm gf2_two e6rc_sigma)
     (π := e6rc_sigma) (ε := fun _ => (1 : F2)) (coe_slPerm gf2_two e6rc_sigma)
     (fun s => by simp) hij (1 : F2)
@@ -445,7 +430,7 @@ private theorem e6rc_pi_conj
     _ = E6Pilot.slToAdjointE6 F2
           (Matrix.SpecialLinearGroup.transvection (e6rc_sigma.injective.ne hij) (1 : F2)) := by
           rw [hmat]
-    _ = xr (a5Root (e6rc_sigma i) (e6rc_sigma j)) := e6rc_iota_T _ _ _
+    _ = xr (a5Root (e6rc_sigma i) (e6rc_sigma j)) := slToAdjointE6_transvection_one _ _ _
 
 private theorem e6rc_pi_conj_mem
     {H : Subgroup EC} (hpi : e6rc_pi ∈ H) {i j : Fin 6} (hij : i ≠ j)

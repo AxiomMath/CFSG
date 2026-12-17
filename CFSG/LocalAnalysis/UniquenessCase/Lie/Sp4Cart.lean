@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Sp4Act
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,13 +19,6 @@ theorem uc22pwI2_prime_dvd_prod_iff (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime)
     rwa [(Nat.prime_dvd_prime_iff_eq hp (hS q hq)).mp hpq]
   · intro h
     exact Finset.dvd_prod_of_mem _ h
-
-theorem uc22pwI2_card_rootsOfUnity_le [Finite K] {p : ℕ} (hp : 0 < p) :
-    Nat.card {u : Kˣ // u ^ p = 1} ≤ p := by
-  classical
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  exact IsCyclic.card_pow_eq_one_le hp
 
 theorem uc22pwI2_card_le_of_exp [Finite K] {H : Type} [Group H] (φ : H →* (Fin 2 → Kˣ))
     (hφ : Function.Injective φ) {p : ℕ} (hp : 0 < p) (Q : Subgroup H) (hQ : ∀ x ∈ Q, x ^ p = 1) :

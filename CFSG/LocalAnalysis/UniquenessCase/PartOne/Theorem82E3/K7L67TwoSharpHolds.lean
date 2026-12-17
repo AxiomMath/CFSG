@@ -5,6 +5,7 @@ import CFSG.GH74.Orders.LieType
 import CFSG.GroupTheory.PRankBound
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CentreTransfer
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

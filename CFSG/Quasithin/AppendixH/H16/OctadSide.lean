@@ -39,6 +39,7 @@ private theorem koTen_conj :
     cArr (cArr flagInv (koArr 10)) flagArr = wArr ((List.range 6).map ks6Arr) [0, 1, 2, 3, 4, 5] := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 private theorem fix_koFour_koTen : ∀ m < 2 ^ 11,
     actC11 (koArr 4) m = m → actC11 (koArr 10) m = m → m ∈ combos flag4Basis := by
   decide +kernel
@@ -94,7 +95,7 @@ theorem koPerm_four_mem_KY_flagSextet :
     hasArr_mul (hasArr_mul (hasArr_permOfArr_inv flag_ok) (hasArr_permOfArr (koArr_ok 4).1))
       hasArr_flagPerm
   rw [koFour_conj] at h1
-  rw [perm_eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList [2])]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList [2])]
   exact wPerm_ksList_mem [2]
 
 theorem koPerm_ten_mem_KY_flagSextet :
@@ -105,7 +106,7 @@ theorem koPerm_ten_mem_KY_flagSextet :
     hasArr_mul (hasArr_mul (hasArr_permOfArr_inv flag_ok) (hasArr_permOfArr (koArr_ok 10).1))
       hasArr_flagPerm
   rw [koTen_conj] at h1
-  rw [perm_eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList [0, 1, 2, 3, 4, 5])]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList [0, 1, 2, 3, 4, 5])]
   exact wPerm_ksList_mem [0, 1, 2, 3, 4, 5]
 
 theorem fixV_imgCd_KY_octad0_inf_flagSextet :
@@ -136,7 +137,7 @@ theorem fixV_imgCd_KY_octad0_inf_flagSextet :
       toW_inj (actC11_lt (koArr 10) m) hm
         ((rhoCd_toW (koPerm_mem_mog22 10).1.1 (hasArr_permOfArr (koArr_ok 10).1) m).symm.trans
           ((mem_fixV.1 hx) _ h10img))
-    exact (toW_mem_maskSub_iff_of_lt flag4Basis_lt hm).2 (fix_koFour_koTen m hm h4 h10)
+    exact (H153.toW_mem_maskSub_iff flag4Basis_lt hm).2 (fix_koFour_koTen m hm h4 h10)
   · rw [← fixV_imgCd_KY_flagSextet]
     have himg : imgCd (KY M24g octad0 ⊓ KY M24g flagSextet) ≤ imgCd (KY M24g flagSextet) :=
       imgCd_mono inf_le_right

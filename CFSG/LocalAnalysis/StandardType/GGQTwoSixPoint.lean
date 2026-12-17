@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoSUOrder
 public import CFSG.Certificates.CosetTablePresented
 public import CFSG.Certificates.PerfectCoverBound
 public import Certificates.Certificate1649001
+import CFSG.LocalAnalysis.StandardType.GGQTwoSixPointGenAux2
 
 public section
 
@@ -77,7 +78,7 @@ theorem card_ker_ev (hK : Nat.card K = 4) : Nat.card (ev hK).ker = 4 := by
     funext i
     simp [ev, PresentedGroup.toGroup.of]
   have hG5ge : 13685760 ≤ Nat.card G5 := by
-    refine (card_closure_chart5 hK).trans ?_
+    refine (qTwoSixGen_chart5_lower hK).trans ?_
     rw [← hmap]
     apply Nat.card_le_card_of_surjective
       (fun x : G5 => (⟨ev hK x, Subgroup.mem_map_of_mem _ x.2⟩ : G5.map (ev hK)))

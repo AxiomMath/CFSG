@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2Borel
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.GH74.GLS.Stage4.T2CentSL
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -71,7 +72,7 @@ theorem t6_torus_inv_u {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
       · rw [ha, zero_pow two_ne_zero, zero_mul, sl2U_zero]
         exact Y.one_mem
       · have := hT (sl2D (Units.mk0 a ha)) (sl2D_mem_tSub _) _ hc
-        rwa [t2A_conj_U] at this
+        rwa [SP.Local.sl2D_conj_sl2U] at this
     refine le_antisymm hY (fun y hy => ?_)
     obtain ⟨d, rfl⟩ := mem_uSub.1 hy
     obtain ⟨a, b, hab⟩ := CFSG.Semidihedral.OddFieldSL2.sum_two_squares F hodd (d / c)
@@ -147,7 +148,7 @@ theorem t6_pSub_torus {F : Type} [Field F] [Finite F] {p m : ℕ} (hp : p.Prime)
     have hfac : (Nat.card F).factorization p = m := by
       rw [hF, Nat.Prime.factorization_pow hp]
       simp
-    rw [Q.card_eq_multiplicity, t2C_card_sl2, Nat.factorization_mul hne2 hne1, Finsupp.add_apply,
+    rw [Q.card_eq_multiplicity, t2C_card_sl2, Nat.factorization_mul hne2 hne1, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero, hfac]
     exact hF.symm
   have hcardF : Nat.card F = p ^ m := hF
@@ -218,3 +219,82 @@ theorem t6_pSub_torus {F : Type} [Field F] [Finite F] {p m : ℕ} (hp : p.Prime)
     · exact Or.inl h
 
 end CFSG.GH74.GLS.Stage4.Rest.T2
+
+end
+
+namespace CFSG.GH74.GLS.Stage4.Rest.T6
+open Subgroup
+open CFSG.GH74.GLS.Stage4.Hex
+open CFSG.GH74.GLS.Stage4.Rest.T2
+variable {G : Type} [Group G] {F : Type} [Field F] [Finite F]
+
+public theorem t6_cent_torus {φ : SL2 F →* G} (hφ : Function.Injective φ) (h5 : 5 ≤ Nat.card F) {k : G}
+    (hk : k ∈ φ.range) (hc : ∀ t ∈ tSub F, k * φ t = φ t * k) : k ∈ (tSub F).map φ := by
+  obtain ⟨g, rfl⟩ := hk
+  refine ⟨g, t6_cent_tSub h5 g (fun t ht => ?_), rfl⟩
+  apply hφ
+  have := hc t ht
+  simpa [map_mul] using this.symm
+
+end CFSG.GH74.GLS.Stage4.Rest.T6
+
+namespace CFSG.GH74.GLS.Stage4.Rest.T6
+open Subgroup
+open CFSG.GH74.GLS.Stage4.Hex
+open CFSG.GH74.GLS.Stage4.Rest.T2
+variable {G : Type} [Group G] {F : Type} [Field F] [Finite F]
+
+public theorem t6_irr_u {φ : SL2 F →* G} (hφ : Function.Injective φ) (hodd : Odd (Nat.card F))
+    {Y : Subgroup G} (hY : Y ≤ (uSub F).map φ)
+    (hT : ∀ t ∈ tSub F, ∀ y ∈ Y, φ t * y * (φ t)⁻¹ ∈ Y) : Y = ⊥ ∨ Y = (uSub F).map φ := by
+  have hYr : Y ≤ φ.range := hY.trans (Subgroup.map_le_range φ _)
+  have hY' : Y.comap φ ≤ uSub F := by
+    intro y hy
+    obtain ⟨x, hx, hxy⟩ := hY hy
+    have : x = y := hφ hxy
+    rwa [this] at hx
+  have hT' : ∀ t ∈ tSub F, ∀ y ∈ Y.comap φ, t * y * t⁻¹ ∈ Y.comap φ := by
+    intro t ht y hy
+    have := hT t ht (φ y) hy
+    simpa [Subgroup.mem_comap] using this
+  rcases t6_torus_inv_u hodd _ hY' hT' with h | h
+  · left
+    rw [← t6_map_comap hYr, h]; simp
+  · right
+    rw [← t6_map_comap hYr, h]
+
+end CFSG.GH74.GLS.Stage4.Rest.T6
+
+namespace CFSG.GH74.GLS.Stage4.Rest.T6
+open Subgroup
+open CFSG.GH74.GLS.Stage4.Hex
+open CFSG.GH74.GLS.Stage4.Rest.T2
+variable {G : Type} [Group G] {F : Type} [Field F] [Finite F]
+
+public theorem t6_pSub_inv {φ : SL2 F →* G} (hφ : Function.Injective φ) {p m : ℕ} (hp : p.Prime)
+    (hF : Nat.card F = p ^ m) (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) {B : Subgroup G}
+    (hBr : B ≤ φ.range) (hB : IsPGroup p ↥B) (hT : ∀ t ∈ tSub F, ∀ b ∈ B, φ t * b * (φ t)⁻¹ ∈ B) :
+    B = ⊥ ∨ B = (uSub F).map φ ∨ B = (lSub F).map φ := by
+  have hB' : IsPGroup p ↥(B.comap φ) := by
+    have : IsPGroup p ↥(B.comap φ) := by
+      intro x
+      obtain ⟨k, hk⟩ := hB ⟨φ x, x.2⟩
+      refine ⟨k, ?_⟩
+      apply Subtype.ext
+      apply hφ
+      have := congrArg Subtype.val hk
+      simpa using this
+    exact this
+  have hT' : ∀ t ∈ tSub F, ∀ y ∈ B.comap φ, t * y * t⁻¹ ∈ B.comap φ := by
+    intro t ht y hy
+    have := hT t ht (φ y) hy
+    simpa [Subgroup.mem_comap] using this
+  rcases t6_pSub_torus hp hF hodd h5 _ hB' hT' with h | h | h
+  · left
+    rw [← t6_map_comap hBr, h]; simp
+  · right; left
+    rw [← t6_map_comap hBr, h]
+  · right; right
+    rw [← t6_map_comap hBr, h]
+
+end CFSG.GH74.GLS.Stage4.Rest.T6

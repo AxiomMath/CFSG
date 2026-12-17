@@ -4,6 +4,7 @@ public import Certificates.Kernel.SmithL6K.ChecksOp
 public import Certificates.Kernel.SmithL6K.GlueT
 public import Certificates.Kernel.SmithL6K.GlueW
 public import CFSG.Certificates.Kernel.SmithL6KOpSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -16,12 +17,9 @@ theorem prStd_holds : prChkStd = true := chkStd_of hC op_std_ok
 
 theorem prOrd4_holds : prChkOrd4 = true := chkOrd4_of hC op_ord4_ok
 
-theorem tcl_toArray {k : Nat} (hk : k < 1953) : (tcl.getD k []).toArray = tvCols k := by
-  rw [← tvCols_eq hk, Array.toArray_toList]
-
 theorem prIdxK_eq (k : Nat) : prIdxK wtP (wedge3 1 2 (tvPair k).1) = prIdx k := by
   unfold prIdxK prIdx prW
-  rw [find?_congr (q := fun i => wt i == wedge3 1 2 (tvPair k).1)
+  rw [CFSG.find?_congr' (q := fun i => wt i == wedge3 1 2 (tvPair k).1)
     fun i hi => by rw [wtP_eq (List.mem_range.mp hi)]]
 
 theorem prF3_holds : prChkF3 = true := by
@@ -32,7 +30,7 @@ theorem prF3_holds : prChkF3 = true := by
   intro k hk
   have hk' := h k hk
   rw [tvImgP_tvImg (a := 0) hk (by decide), tvImgP_tvImg (a := 31) hk (by decide),
-    tcl_toArray hk, tcl_toArray (k := 0) (by decide), tcl_toArray (k := 31) (by decide),
+    tcl_arr hk, tcl_arr (k := 0) (by decide), tcl_arr (k := 31) (by decide),
     pairK_eq hC hk, prIdxK_eq] at hk'
   by_cases hg : (tvImg k 0 == 0 && tvImg k 31 == 31) = true
   · rw [hg] at hk' ⊢

@@ -16,10 +16,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElementaryAbelian_of_le {p : ℕ} {E B : Subgroup G} (hE : IsElementaryAbelian p E)
-    (hBE : B ≤ E) : IsElementaryAbelian p B := CFSG.IsElementaryAbelian.of_le hE hBE
-
 theorem exists_zeroStar_above_E (hS : SchreierFor InCatalog) {p : ℕ} {A : Subgroup G} {c : G}
     {L E : Subgroup G} (h : Sec12Hyp G p A c L E) {I : Subgroup G} (hI : I ∈ thetaCompE p E)
     (hB : ∀ b ∈ E, b ≠ 1 → ∀ J ∈ thetaComponentsAt p b, sectionTenRel p I J →
@@ -45,7 +41,7 @@ theorem exists_zeroStar_above_E (hS : SchreierFor InCatalog) {p : ℕ} {A : Subg
   obtain ⟨b, hbB', hb1, hJb⟩ := mem_thetaComponentFamily_iff.1 hJB'
   obtain ⟨B, hBE, hBcard, hbB, hIB⟩ := hB b (hB'adm.1 hbB') hb1 J hJb hIJ
   have hJB : J ∈ thetaComponentFamily p B := mem_thetaComponentFamily_iff.2 ⟨b, hbB, hb1, hJb⟩
-  have hBel : IsElementaryAbelian p B := isElementaryAbelian_of_le h.E_elem hBE
+  have hBel : IsElementaryAbelian p B := AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem hBE
   have hJ0 : J ∈ sectionTenZero p B :=
     section_ten_moving_two_stratum_upward_closure G (sectionTenSetup_evenRank_eq h.setup).le p hp
       hp3 (sectionTenSetup_vanishing h.setup) B hBel hBcard I hIB.1 J hJB hIJ hIB

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Odd
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Defs
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1412Levels
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,7 +29,7 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 theorem noL34Inn_three_of_kdCharP (h : KDCharP 3) : NoL34Inn 3 := by
   intro d hd _ u hu A hA _
   exfalso
-  rw [fixSubgroup_conj_eq_centralizer] at hA
+  rw [StandardType.ggTBJ_fixSubgroup_conj] at hA
   have hle : A ≤ GLAPLayer 3
       (Subgroup.centralizer ({u} : Set (TauCeti.CFSGIndex.lie d).Group)) := le_sSup hA
   rw [h d hd u hu, le_bot_iff] at hle
@@ -44,7 +46,7 @@ theorem up34OddLeaf_of_noL34 (hInn : ∀ r : ℕ, r.Prime → r ≠ 2 → NoL34I
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul]; exact h'))⟩
   have hZ : Subgroup.center (TauCeti.CFSGIndex.lie d).Group = ⊥ :=
-    up34_center_eq_bot_of_simple hnabG
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabG
   let ψ : MulAut (TauCeti.CFSGIndex.lie d).Group := MulAut.congr e α
   have hψ3 : ψ ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hψ1 : ψ ≠ 1 := by

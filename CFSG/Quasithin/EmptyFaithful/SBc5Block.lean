@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZ
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -23,17 +25,6 @@ section Block
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem zel_mul (s l l' : X) :
-    s * (l * l') * s⁻¹ * (l * l')⁻¹ = (s * l * s⁻¹ * l⁻¹) * (l * (s * l' * s⁻¹ * l'⁻¹) * l⁻¹) := by
-  group
-
-omit [Finite X] in
-theorem xm_injective {F : Type} [Field F] : Function.Injective (xm (F := F)) := by
-  intro s t h
-  have := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simpa [xm] using this
-
 theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2 L)
     (hlin : IsLin2Type L m)
     (hB : ∃ P : Subgroup X, IsSylowTwoOf P L ∧ B = L ⊓ Subgroup.normalizer (P : Set X))
@@ -43,14 +34,14 @@ theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2
   obtain ⟨F, hFfield, hFfin, hFcard, α, hαs, hαk, β, hβs, hβk, hβe⟩ := hlin
   have hFfinite : Finite F := Finite.of_fintype F
   have hcardF : Nat.card F = 2 ^ m := by rw [Nat.card_eq_fintype_card, hFcard]
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hcardF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcardF
   obtain ⟨P, hP, hBP⟩ := hB
   have hBL : B ≤ L := hBP ▸ inf_le_left
   have hPL : P ≤ L := hP.1
   have hQP : pCoreOf 2 L ≤ P := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hP
   have hker : ∀ x : ↥L, x ∈ α.ker ↔ (x : X) ∈ pCoreOf 2 L := fun x => by
     rw [hαk]
-    exact AppC.mem_pCore_iff_mem_blockQ x
+    exact ModA5.mem_pCore_iff_mem_blockQ' x
   have hperf : commutator ↥L = ⊤ := by
     have hq3 := hS.2.2.2.1
     have hcard4 : 4 ≤ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
@@ -76,7 +67,7 @@ theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2
     rw [hmap, Subgroup.comap_top, QuotientGroup.ker_mk'] at h
     exact h.symm
   set P' : Subgroup ↥L := P.subgroupOf L with hP'def
-  have hP' : IsSylowTwoOf P' (⊤ : Subgroup ↥L) := isSylowTwoOf_subgroupOf_top hP
+  have hP' : IsSylowTwoOf P' (⊤ : Subgroup ↥L) := isSylowTwoOf_top_subgroupOf hP
   have hkerP' : α.ker ≤ P' := fun x hx => hQP ((hker x).1 hx)
   have hPbar : IsSylowTwoOf (P'.map α) (⊤ : Subgroup (SL2 F)) :=
     isSylowTwoOf_map_surjective α hαs hP'
@@ -113,7 +104,7 @@ theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2
       rw [hc_apply]
       group
   have hα₁B : (Subgroup.normalizer (P' : Set ↥L)).map α₁ = Tplus F := by
-    have := map_normalizer_eq_of_ker_le α₁ hα₁s (hα₁k ▸ hkerP')
+    have := normalizer_map_of_ker_le α₁ hα₁s (hα₁k ▸ hkerP')
     rw [this, hα₁P, normalizer_Uplus]
   set Bn : Subgroup ↥L := Subgroup.normalizer (P' : Set ↥L) with hBn
   set Y' : Subgroup ↥L := oPrimeResidualOf 3 Bn with hY'
@@ -126,7 +117,7 @@ theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2
     rw [← h1]
     exact Subgroup.map_subgroupOf_eq_of_le hBL
   have hYmap : Y'.map L.subtype = oPrimeResidualOf 3 B := by
-    rw [hY', SBd3T.map_oPrimeResidualOf L.subtype 3 Nat.prime_three Bn, hBn_map]
+    rw [hY', A38c5.map_oPrimeResidualOf L.subtype 3 Nat.prime_three Bn, hBn_map]
   have hYmem : ∀ y : ↥L, y ∈ Y' → (y : X) ∈ oPrimeResidualOf 3 B := fun y hy => by
     rw [← hYmap]
     exact ⟨y, hy, rfl⟩
@@ -137,13 +128,13 @@ theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2
     rw [← this]
     exact hy'
   have hYα : Y'.map α₁ = oPrimeResidualOf 3 (Tplus F) := by
-    rw [hY', SBd3T.map_oPrimeResidualOf α₁ 3 Nat.prime_three Bn, hα₁B]
+    rw [hY', A38c5.map_oPrimeResidualOf α₁ 3 Nat.prime_three Bn, hα₁B]
   obtain ⟨y₀, hy₀Y, hy₀Q⟩ : ∃ y : ↥L, y ∈ Y' ∧ y ∉ α.ker := by
     by_contra hno
     push Not at hno
     apply hY
     intro x hx
-    have hxL : x ∈ L := hBL (oPrimeResidualOf_le 3 B hx)
+    have hxL : x ∈ L := hBL (oPrimeResidualOf_le1516 3 B hx)
     exact (hker ⟨x, hxL⟩).1 (hno ⟨x, hxL⟩ (hYmem' ⟨x, hxL⟩ hx))
   have hne : oPrimeResidualOf 3 (Tplus F) ≠ ⊥ := by
     intro hbot
@@ -210,7 +201,7 @@ theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2
   let ζ : ↥L → (Fin 2 → F) := fun l => Multiplicative.toAdd (β (zU l))
   have hzUmul : ∀ l l' : ↥L, zU (l * l') = zU l * cj l (zU l') := fun l l' => Subtype.ext (by
     show s * ((l : X) * (l' : X)) * s⁻¹ * ((l : X) * (l' : X))⁻¹ = _
-    exact zel_mul s l l')
+    exact comm_mul_eq s l l')
   have hζ : ∀ l l' : ↥L, ζ (l * l') = ζ l + (α l : Matrix (Fin 2) (Fin 2) F).mulVec (ζ l') := by
     intro l l'
     show Multiplicative.toAdd (β (zU (l * l'))) = _
@@ -306,12 +297,12 @@ theorem autCent_of_lin2 {L B : Subgroup X} {m : ℕ} (hm : 1 < m) (hS : IsShort2
       map_one' := Subtype.ext (by simp)
       map_mul' := fun l l' => Subtype.ext (by
         show s * ((l : X) * (l' : X)) * s⁻¹ * ((l : X) * (l' : X))⁻¹ = _
-        rw [zel_mul, hcent l l', mul_inv_cancel_right]
+        rw [comm_mul_eq, hcent l l', mul_inv_cancel_right]
         rfl) }
   have hZcomm : ∀ u v : ↥(blockZ L), u * v = v * u := fun u v => Subtype.ext (by
     have hu : (u : X) ∈ blockU L := (inf_le_left : blockZ L ≤ blockU L) u.2
     have hv : (v : X) ∈ blockQ L :=
-      C1.blockU_le_blockQ hS ((inf_le_left : blockZ L ≤ blockU L) v.2)
+      H13.Ch4.G2Ru.blockU_le_blockQ hS ((inf_le_left : blockZ L ≤ blockU L) v.2)
     exact C1.blockU_comm hS _ hu _ hv)
   have hωker : commutator ↥L ≤ ω.ker := by
     rw [commutator_def, Subgroup.commutator_le]

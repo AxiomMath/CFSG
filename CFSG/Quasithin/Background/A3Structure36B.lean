@@ -26,6 +26,6 @@ theorem a36_caseB (hF : A36CaseBFacts) : A36CaseBStatement := by
     · have e : X ⧸ ⁅CFSG.solvableRadical X, CFSG.solvableRadical X⁆ ≃*
           X ⧸ CFSG.fittingSubgroup X :=
         QuotientGroup.quotientMulEquivOfEq (A36B.commutator_radical_eq_fitting hF h hK)
-      exact A36B.isQuasisimple_of_mulEquiv e.symm (A36B.quotient_fitting_isQuasisimple h hK)
+      exact LocalCores.isQuasisimple_of_mulEquiv e.symm (A36B.quotient_fitting_isQuasisimple h hK)
 
 end CFSG.Quasithin

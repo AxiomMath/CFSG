@@ -143,7 +143,7 @@ theorem ggSixRootFusionWitOmPlusRest_holds : GGSixRootFusionWitOmPlusRest := by
   obtain ⟨rfl, hpq, hpq'⟩ := hP
   by_cases hn : 3 ≤ n
   · revert ψ
-    rw [ggU_POmegaPlus_eq hn]
+    rw [ggU_pOmegaPlus hn]
     intro ψ hctx s1 _ E r _ _ _ s hs hs2
     exact WitOmBlk.witnessAlt_plus_rest hn hctx s1 hpq hpq' E r hs hs2
   · intro hctx

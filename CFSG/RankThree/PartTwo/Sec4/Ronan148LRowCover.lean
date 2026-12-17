@@ -12,21 +12,6 @@ open CFSG.Assembly.RankThreeEven (projSU)
 
 section Lift
 
-theorem isElemAbelian_of_mulEquiv {A B : Type*} [Group A] [Group B] {H : Subgroup A}
-    {K : Subgroup B} (e : H ≃* K) (hK : CFSG.Assembly.IsElemAbelian 3 K) :
-    CFSG.Assembly.IsElemAbelian 3 H := by
-  refine ⟨⟨⟨fun a b => e.injective ?_⟩⟩, fun x hx => ?_⟩
-  · rw [map_mul, map_mul]
-    exact hK.1.is_comm.comm (e a) (e b)
-  · have h := hK.2 _ (e ⟨x, hx⟩).2
-    have h' : e (⟨x, hx⟩ ^ 3) = 1 := by
-      rw [map_pow]
-      apply Subtype.ext
-      rw [Subgroup.coe_pow, Subgroup.coe_one]
-      exact h
-    rw [map_eq_one_iff e e.injective] at h'
-    exact congrArg Subtype.val h'
-
 variable {S : Type*} [Group S] [Finite S]
 
 theorem exists_ne_one_pow_three_of_card {E : Subgroup S} (hE3 : ∀ a ∈ E, a ^ 3 = 1)
@@ -46,7 +31,7 @@ theorem exists_e9_of_cover {Y : Subgroup S} {m : ℕ} (hmo : Odd m) (hm1 : 1 < m
   have hp3 : IsPGroup 3 E₀ := IsPGroup.of_card (n := 2) (by rw [hE₀9]; norm_num)
   obtain ⟨T, -, ⟨eT⟩⟩ := CFSG.RankThreeCoreUniqueness.Helpers.coprime_kernel_lifts_pSubgroup 3
     Nat.prime_three π hπ (Nat.Coprime.symm hker) E₀ hp3
-  have hTab : CFSG.Assembly.IsElemAbelian 3 T := isElemAbelian_of_mulEquiv eT hE₀
+  have hTab : CFSG.Assembly.IsElemAbelian 3 T := Late.item1923Two_isElemAbelian_of_mulEquiv eT hE₀
   have hT9 : Nat.card T = 9 := by rw [Nat.card_congr eT.toEquiv, hE₀9]
   refine ⟨T.map Y.subtype, Subgroup.map_subtype_le T, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -124,27 +109,6 @@ end Orders
 
 section G2
 
-
-theorem isSimpleGroup_adjointGroup_of_isPerfect (τ : Tag) (k : Type) [Field k] [Finite k]
-    (hperf : Group.IsPerfect (adjointGroup τ k)) : IsSimpleGroup (adjointGroup τ k) := by
-  have hnc := (opposite_simple_root_noncommutativity τ k).2.2.1
-  have : Nontrivial (adjointGroup τ k) := by
-    obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨⟨a * b, b * a, hab⟩⟩
-  have hZ : Subgroup.center (adjointGroup τ k) = ⊥ := center_adjointGroup_eq_bot
-  refine IsSimpleGroup.mk fun M hM => ?_
-  by_cases hbot : M = ⊥
-  · exact Or.inl hbot
-  · right
-    have hnot : ¬ M ≤ Subgroup.center (adjointGroup τ k) := by
-      rw [hZ]
-      exact fun h => hbot (le_bot_iff.1 h)
-    have hsolv := (noncentral_normal_solvable_quotient τ k M hnot).2.1
-    by_contra htop
-    have : Nontrivial (adjointGroup τ k ⧸ M) := by
-      rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
-      exact htop
-    exact Group.IsPerfect.not_isSolvable _ hsolv
 
 theorem false_of_g2_cover {k : Type} [Field k] [Finite k] {n : ℕ} (hk : Nat.card k = 2 ^ n)
     (hn : 1 ≤ n) {G : Type*} [Group G] {C Y : Subgroup G} (eC : C ≃* adjointGroup Tag.G2 k)

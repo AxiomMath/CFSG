@@ -54,7 +54,7 @@ theorem primeComplementCore_le_subgroupOf_of_twelveCtx (h : TwelveCtx G M p Q H)
   have hrel : CFSG.Open.relPPrimeCore p H ≤ M := relPPrimeCore_le_M_of_twelveCtx h
   have hmapO : (primeComplementCore (G := ↥H) p).map H.subtype ≤ M ⊓ H := by
     refine le_inf ?_ (Subgroup.map_subtype_le _)
-    rw [← CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+    rw [← RankThreeUC.AGL81C.relPPrimeCore_eq_map_self
       h.p_prime H]
     exact hrel
   rw [← Subgroup.map_subtype_le_map_subtype (G' := H)]
@@ -181,7 +181,7 @@ theorem normalizer_sup_le_of_isSylowOf [Fact p.Prime] {B R N : Subgroup ↥H}
   have hNorm : k⁻¹ * g ∈ Subgroup.normalizer (R : Set ↥H) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have h := congrArg (Subgroup.map (MulAut.conj k⁻¹).toMonoidHom) hReq
-    rw [CFSG.Walter.Bender37.map_conj_map_conj, CFSG.Walter.Bender37.map_conj_map_conj] at h
+    rw [a6vi_map_conj_mul, a6vi_map_conj_mul] at h
     rw [inv_mul_cancel] at h
     rw [show MulAut.conj (1 : ↥H) = 1 from map_one _] at h
     have h1 : MulEquiv.toMonoidHom (1 : MulAut ↥H) = MonoidHom.id ↥H := by

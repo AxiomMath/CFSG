@@ -18,11 +18,6 @@ theorem TwoLocal.map {E : Subgroup G₀} (h : TwoLocal E) (f : G₀ →* G₁)
   exact ⟨P.map f, hP2.map f, fun hbot => hP1 ((Subgroup.map_eq_bot_iff_of_injective P hf).mp hbot),
     (Subgroup.map_mono hEN).trans (Subgroup.le_normalizer_map f)⟩
 
-private theorem centralizer_singleton_mulEquiv (e : G₀ ≃* G₁) (y : G₀) :
-    Subgroup.centralizer ({e y} : Set G₁) =
-      (Subgroup.centralizer ({y} : Set G₀)).map e.toMonoidHom := by
-  rw [← Set.image_singleton, CFSG.OrderReductions.NormalizerAuxiliary.centralizer_image_eq]
-
 private theorem ker_le_center (e : G₀ ≃* G₁) :
     ∀ g : G₀, e.toMonoidHom g = 1 → g ∈ Subgroup.center G₀ := fun g hg => by
   rw [(map_eq_one_iff _ e.injective).1 hg]
@@ -31,7 +26,7 @@ private theorem ker_le_center (e : G₀ ≃* G₁) :
 theorem glaLayer_centralizer_mulEquiv (e : G₀ ≃* G₁) (y : G₀) :
     GLALayer (Subgroup.centralizer ({e y} : Set G₁)) =
       (GLALayer (Subgroup.centralizer ({y} : Set G₀))).map e.toMonoidHom := by
-  rw [centralizer_singleton_mulEquiv]
+  rw [centralizer_map]
   exact S172X.glaLayer_map_eq e.toMonoidHom (ker_le_center e) _
 
 theorem stdAt_map_iff (e : G₀ ≃* G₁) (Bb : Subgroup G₀) (y : G₀) :
@@ -42,7 +37,7 @@ theorem stdAt_map_iff (e : G₀ ≃* G₁) (Bb : Subgroup G₀) (y : G₀) :
       (Subgroup.centralizer ({e y} : Set G₁)) ↔
       IsComponentOf (GLALayer (Subgroup.centralizer ({y} : Set G₀)))
         (Subgroup.centralizer ({y} : Set G₀)) := by
-    rw [centralizer_singleton_mulEquiv]
+    rw [centralizer_map]
     exact S172X.isComponentOf_glaLayer_map_iff e.toMonoidHom (ker_le_center e) _
   have hcent : Bb.map e.toMonoidHom ⊓
       Subgroup.centralizer (GLALayer (Subgroup.centralizer ({e y} : Set G₁)) : Set G₁) =

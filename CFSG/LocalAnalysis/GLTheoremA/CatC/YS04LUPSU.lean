@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,7 +16,8 @@ open CFSG.Open
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.Classical
-open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (isCyclic_unitaryD_quotient exists_ne_one_inf_of_cyclic succ_dvd_sq_sub_one)
+open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (isCyclic_unitaryD_quotient
+  exists_ne_one_inf_of_cyclic)
 open Matrix
 
 section Adjoint

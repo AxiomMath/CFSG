@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoIn
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThreeLift
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThreePerm
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTypes
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,10 +18,6 @@ open Equiv Subgroup
 namespace JankoPTwoThree
 
 open Janko JankoInvolution
-
-theorem card_alternatingGroup_nine : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card (α := Fin 9), Fintype.card_fin]
-  decide
 
 theorem exists_ne_comm_of_card_eq {B : Subgroup (alternatingGroup (Fin 9))}
     (hB : Nat.card B = 81) : ∃ a ∈ B, ∃ b ∈ B, a * b ≠ b * a := by
@@ -32,7 +31,7 @@ theorem exists_ne_comm_of_card_eq {B : Subgroup (alternatingGroup (Fin 9))}
       (IsPGroup.of_card (n := 4) (by rw [hX]; norm_num))
     refine ⟨S, (eq_of_le_of_card_ge hS ?_).symm⟩
     rw [hX, JankoPerm.card_sylow_eq S (k := 4) (m := 2240)
-      (by rw [card_alternatingGroup_nine]; norm_num) (by rw [card_alternatingGroup_nine]; norm_num)
+      (by rw [card_alt9]; norm_num) (by rw [card_alt9]; norm_num)
       (by norm_num)]
     norm_num
   obtain ⟨S₁, hS₁⟩ := hsyl B hB
@@ -71,9 +70,9 @@ private theorem exists_conj_proj_eq_sbar₃ (e : J ⧸ center J ≃* alternating
   refine ⟨hx1, ?_⟩
   rcases isConj_sbar_of_pow_three_eq_one hx3' hx1' with h | h | h <;>
     obtain ⟨c, hc⟩ := isConj_iff.mp h
-  · rw [← hc, card_centralizer_conj_eq, card_centralizer_sbar₁] at hc81
+  · rw [← hc, natCard_centralizer_conj, card_centralizer_sbar₁] at hc81
     norm_num at hc81
-  · rw [← hc, card_centralizer_conj_eq, card_centralizer_sbar₂] at hc81
+  · rw [← hc, natCard_centralizer_conj, card_centralizer_sbar₂] at hc81
     norm_num at hc81
   · exact ⟨c⁻¹, by rw [← hc]; group⟩
 
@@ -97,7 +96,7 @@ theorem card_centralizer_inf_eq_six {x b : J} (hx3 : x ^ 3 = 1)
       _ = (c * proj e x * c⁻¹)⁻¹ := by rw [h]; group
   have h3 : Nat.card (centralizer {proj e x} ⊓ centralizer {proj e b} :
       Subgroup (alternatingGroup (Fin 9))) = 3 := by
-    rw [← card_centralizer_inf_conj_eq c, hc]
+    rw [← Monster.GMS.card_centralizer_inf_conj c, hc]
     exact card_centralizer_sbar₃_inf hb2 hbs
   have hY : Odd (Nat.card (centralizer {proj e x} ⊓ centralizer {proj e b} :
       Subgroup (alternatingGroup (Fin 9)))) := by

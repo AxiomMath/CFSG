@@ -3,32 +3,14 @@ module
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6.Diag.S2
 
 open Subgroup
-
-open IsMulCommutative in
-theorem central_eq_one_of_abelian_index {E : Type*} [Group E] [Finite E]
-    (hE : commutator E = ⊤) {P : Subgroup E} [IsMulCommutative P] {z : E}
-    (hzc : z ∈ center E) (hcop : Nat.Coprime (orderOf z) P.index) : z = 1 := by
-  set T : E →* P := (MonoidHom.id P).transfer with hT
-  have hT1 : ∀ g, T g = 1 := fun g => by
-    have h1 : g ∈ commutator E := hE ▸ mem_top g
-    exact Group.Abelianization.commutator_le_ker T h1
-  have hkey : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ _
-    have hzk : z ^ k ∈ center E := pow_mem hzc k
-    rw [mul_assoc, ← (mem_center_iff.mp hzk g₀), inv_mul_cancel_left]
-  have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id P) z hkey
-  rw [hT1] at h1
-  have h2 : z ^ P.index = 1 := by
-    have := congrArg Subtype.val h1
-    simpa using this.symm
-  have h3 := Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one h2)
-  exact orderOf_eq_one_iff.mp h3
 
 theorem ker_eq_bot_of_odd_central {E S : Type*} [Group E] [Finite E] [Group S] [Finite S]
     (hE : commutator E = ⊤) (ρ : E →* S) (hc : ρ.ker ≤ center E)
@@ -73,19 +55,10 @@ theorem ker_eq_bot_of_odd_central {E S : Type*} [Group E] [Finite E] [Group S] [
   rw [h1, orderOf_one] at hzo
   exact hp.one_lt.ne hzo
 
-theorem card_sl2_four : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2)) = 60 := by
-  have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
-  have hK : Fintype.card (GaloisField 2 2) = 4 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  classical
-  rw [Matrix.card_SL_field, hK]
-  decide
-
 theorem not_odd_prime_sq_dvd_sl2_four : ∀ p : ℕ, p.Prime → Odd p →
     ¬ p ^ 2 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2)) := by
   intro p hp hpo hdvd
-  rw [card_sl2_four] at hdvd
+  rw [card_sl2_gf4] at hdvd
   have hp2 : p ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
   have hp7 : p ≤ 7 := by nlinarith
   have hp3 : 3 ≤ p := by

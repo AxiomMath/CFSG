@@ -26,6 +26,7 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.StronglyEmbedded
 public import Certificates.Certificate43
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.Helpers
 
 public noncomputable section
 
@@ -148,7 +149,7 @@ theorem minimalLocalFailure_local_theta_and_ZJ_normalizer
       h.local_datum S2 hzS2 hzcenter Y hzY hescape beta hbeta)
   have hKrank : 2 ≤ CFSG.Open.pRank 2 K := by
     rw [← CFSG.ComponentClassification.TwoRankTransport.subgroup K]
-    exact numeric_rank_two_of_four hfour
+    exact ComponentClassification.AschbacherTheorem5.FusionTwo.two_le_twoRank_of_four hfour
   have hSylowTwo : ∀ S : Sylow 2 K, IsElementaryAbelian 2 (S : Subgroup K) :=
     fun S => htwo _ S.isPGroup
   have hClassEq : {v : G | v ∈ K ∧ IsInvolution v} = conjugacyWithin T z := by

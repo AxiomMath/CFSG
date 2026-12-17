@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Tools
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -12,23 +15,6 @@ open CFSG.ComponentClassification.AschbacherTheorem5
 open CFSG.ComponentClassification.AschbacherTheorem5.SectionSix
 open CFSG.Open (aschbacherThm5Core aschbacherThm5OddCore)
 open scoped MatrixGroups
-
-theorem nonempty_mulEquiv_fin_zmod_two {E : Type*} [Group E] [Finite E]
-    (hcomm : ∀ a b : E, a * b = b * a) (hE : ∀ x : E, x ^ 2 = 1) {n : ℕ}
-    (hcard : Nat.card E = 2 ^ n) : Nonempty (E ≃* Multiplicative (Fin n → ZMod 2)) := by
-  let _ : CommGroup E := { (inferInstance : Group E) with mul_comm := hcomm }
-  have hA : ∀ x : Additive E, (2 : ℕ) • x = 0 := fun x => by
-    apply Additive.toMul.injective
-    rw [toMul_nsmul, hE]
-    rfl
-  let _ : Module (ZMod 2) (Additive E) := AddCommGroup.zmodModule hA
-  let _ : Fintype (Additive E) := Fintype.ofFinite _
-  have hfin : Module.finrank (ZMod 2) (Additive E) = n := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := Additive E)
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, ← Nat.card_congr Additive.ofMul, hcard] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  exact ⟨AddEquiv.toMultiplicativeRight
-    (Module.finBasisOfFinrankEq (ZMod 2) (Additive E) hfin).equivFun.toAddEquiv⟩
 
 noncomputable def mulEquivOfCommute {Y : Type*} [Group Y] {A B C : Subgroup Y} (hAC : A ≤ C)
     (hBC : B ≤ C) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥)
@@ -87,9 +73,9 @@ theorem card_eq_of_thm3Alt3 {Qb Tb : Subgroup X} (hTbN : Tb ≤ normalizer (Qb :
     (commutator_eq_bot_iff_le_centralizer.mp hcomm).trans (centralizer_le_normalizer _)
   have hTU : Tb ≤ AschbacherTheorem3.oTwoPrime (Qb ⊔ Tb) := fun x hx => by
     obtain ⟨k, hk⟩ := hT2 ⟨x, hx⟩
-    exact subset_closure ⟨mem_sup_right hx, k, by simpa using congrArg Subtype.val hk⟩
+    exact subset_closure ⟨Subgroup.mem_sup_right hx, k, by simpa using congrArg Subtype.val hk⟩
   have hLU : Lq ≤ AschbacherTheorem3.oTwoPrime (Qb ⊔ Tb) :=
-    closure_mono fun x hx => ⟨mem_sup_left hx.1, hx.2⟩
+    closure_mono fun x hx => ⟨Subgroup.mem_sup_left hx.1, hx.2⟩
   have hLpos : 0 < Nat.card Lq := Nat.card_pos
   have h2 : Nat.card Tb ≤ Nat.card O2 := by
     have hc1 := AschbacherTheorem3.card_sup_of_le_normalizer hLqN hLqT
@@ -107,7 +93,7 @@ theorem card_eq_of_thm3Alt3 {Qb Tb : Subgroup X} (hTbN : Tb ≤ normalizer (Qb :
   have hodd := odd_card_quotient_of_oUpperTwoPrime_le (X := Qb) (N := Lq) le_rfl
   have hQcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Lq.subgroupOf Qb)
   rw [Nat.card_congr (subgroupOfEquivOfLe hLqQ).toEquiv, Nat.card_congr eL.toEquiv,
-    CFSG.Walter.psl2_even_card (by omega)] at hQcard
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)] at hQcard
   refine ⟨Nat.card (Qb ⧸ Lq.subgroupOf Qb) * ((2 ^ n) ^ 2 - 1), hodd.mul ?_, ?_⟩
   · have : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
     rw [Nat.odd_sub this]
@@ -247,7 +233,7 @@ theorem thm4Case3_of_thm3Alt3 {Q : Subgroup G} (htight : TightlyEmbedded Q) {g :
   have hTQ : T ⊓ Q = ⊥ := two_subgroup_inf_conjugate_eq_bot Q T htight hT2 g hg hTQg
   have hTbN : bar Q T ≤ normalizer (bar Q Q : Set (Bar Q)) := bar_le_normalizer hTH le_normalizer
   have hQT : bar Q Q ⊓ bar Q T = ⊥ := by
-    have h1 := bar_inf_of_core_le (D := Q) (Y := T) (Z := Q) (core_le Q)
+    have h1 := bar_inf_of_core_le (D := Q) (Y := T) (Z := Q) (Lemma22Full.core_le Q)
     rw [hTQ] at h1
     rw [inf_comm, ← h1, bar, bot_subgroupOf, Subgroup.map_bot]
   obtain ⟨hTb, m, hm, hQb⟩ :=

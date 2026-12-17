@@ -160,11 +160,6 @@ section Inputs
 
 end Inputs
 
-private theorem twE6CI_rootChar_single {L : Type} [Field L] (a : Fin TwistTag.E6.tag.rank → Lˣ)
-    (j : Fin TwistTag.E6.tag.rank) : rootChar a (Pi.single j 1) = a j := by
-  have h := rootChar_nsmul_single a j 1
-  rwa [one_smul, pow_one] at h
-
 private theorem twE6CI_zpow_eq_one_iff {M : Type*} [Group M] {ζ : M} (h3 : ζ ^ 3 = 1)
     (h1 : ζ ≠ 1) (m : ℤ) : ζ ^ m = 1 ↔ (3 : ℤ) ∣ m := by
   rw [← orderOf_dvd_iff_zpow_eq_one, orderOf_eq_prime h3 h1, Nat.cast_ofNat]

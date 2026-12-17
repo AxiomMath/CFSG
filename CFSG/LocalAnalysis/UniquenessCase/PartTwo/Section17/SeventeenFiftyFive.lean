@@ -164,7 +164,7 @@ theorem perfectCore_of_isL2_or_isSz_1755 {D : Data G} {L : Subgroup G} {n : ℕ}
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKL, hKp]
   have hKsubTop : CFSG.Open.IsSubnormal (K.subgroupOf L) ⊤ := by
     simpa [Subgroup.subgroupOf_self] using
-      CFSG.ClassicalInvolution.isSubnormal_subgroupOf hKsubL L
+      ComponentClassification.LBalance.subnormal_subgroupOf hKsubL L
   have hpc : CFSG.Quasithin.perfectCore (K.subgroupOf L ⊔ pCore 2 ↥L) = K.subgroupOf L :=
     CFSG.LocalAnalysis.UniquenessCase.UC6S846.perfectCore_sup_eq
       (A := K.subgroupOf L) (Q := pCore 2 ↥L) CFSG.pCore_isPGroup hKsubTop hKperfTop
@@ -250,7 +250,7 @@ theorem mem_uniqueSet_of_conjSetOf_eq (D : Data G) {V₀ V : Subgroup G}
     have hs1 : 1 ≤ s := by
       obtain ⟨k, rfl⟩ := hso
       omega
-    exact CFSG.StandardType.ne_two_of_dvd_two_pow_sub_one hs1 hrdvd
+    exact ne_two_of_dvd_two_pow_sub_one hs1 hrdvd
   have hrodd : Odd r := hr.odd_of_ne_two hr2
   have hXK : X ≤ CFSG.Quasithin.perfectCore L :=
     le_perfectCore_of_map_eq_top hPmap rfl hrodd hXL hXcard

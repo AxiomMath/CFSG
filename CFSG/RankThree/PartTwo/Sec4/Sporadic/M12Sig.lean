@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartTwo.Toolkit.M12Facts
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
 public import Certificates.Certificate5950
 public import CFSG.Certificates.Kernel.M12SigCoset
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Certificates.Kernel.M12LocSound
+import CFSG.Certificates.Kernel.M12SigSound
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,21 +21,9 @@ open CFSG CFSG.GH74.M12.Hyp CFSG.RankThree.PartTwo.Toolkit.M12 CFSG.RankThree.Pa
   CFSG.RankThree.Asc83Table
 open scoped commutatorElement
 
-theorem of_or_not {a b : Bool} (h : (!a || b) = true) (ha : a = true) : b = true := by
-  revert h ha; cases a <;> cases b <;> decide
-
 theorem isInvT_eq_true {u : G12} (h2 : u ^ 2 = 1) (h1 : u ≠ 1) : isInvT (tbl u.1) = true := by
   rw [isInvT, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ← tblG_mul, ← sq, h2]
   exact ⟨tblG_one, fun h => h1 (eq_iff_tbl.mpr (h.trans tblG_one.symm))⟩
-
-theorem tbl_pow_two_pow (g : G12) (n : ℕ) : tbl (g ^ 2 ^ n).1 = tsqIter n (tbl g.1) := by
-  induction n generalizing g with
-  | zero => rw [pow_zero, pow_one]; rfl
-  | succ n ih => rw [pow_succ', pow_mul, ih, tsqIter, tsq, ← tblG_mul, sq]
-
-theorem isTwo_eq_true {g : G12} (h : g ^ 2 ^ 7 = 1) : isTwo (tbl g.1) = true := by
-  rw [isTwo, ← tbl_pow_two_pow, h, tblG_one]
-  exact beq_self_eq_true _
 
 theorem commT_eq_true {g h : G12} (hc : Commute g h) : commT (tbl g.1) (tbl h.1) = true := by
   rw [commT, ← tblG_mul, ← tblG_mul, hc.eq]
@@ -73,7 +66,7 @@ theorem twoConjAll_eq_true {S : List (List ℕ)} {B Y : Subgroup G12}
   intro s hs
   obtain ⟨e, he, rfl⟩ := hS s hs
   rw [← tblG_conj, ← tblG_mul]
-  exact isTwo_eq_true (hY _ (Y.mul_mem hy ((mem_normalizer_iff.mp (hB he) y).mp hy)))
+  exact KC.M12Sig.sig_isTwo_of_pow (hY _ (Y.mul_mem hy ((mem_normalizer_iff.mp (hB he) y).mp hy)))
 
 theorem pow_two_pow_seven_eq_one {G : Type*} [Group G] [Finite G] (h : ¬ 2 ^ 8 ∣ Nat.card G)
     {Y : Subgroup G} (hY : IsPGroup 2 Y) {y : G} (hy : y ∈ Y) : y ^ 2 ^ 7 = 1 := by
@@ -143,12 +136,6 @@ theorem eq_bot_of_mem_invariant {B : Subgroup G12} {S : List (List ℕ)}
   rw [hno u (isInvT_eq_true h2 h1)] at hc
   exact Bool.noConfusion hc
 
-theorem invariant_E : invariantPiSubgroups ⊤ basisE.sub (piOf 2) = {⊥} :=
-  sig_invariant_E
-
-theorem invariant_F : invariantPiSubgroups ⊤ basisF.sub (piOf 2) = {⊥} :=
-  sig_invariant_F
-
 theorem gam_facts : (∀ p ∈ gamA ++ gamB, predP (if p.1 then zT else aT) (prodT p.2) = true) ∧
     gamProd gamA = tA ∧ gamProd gamB = tB := by
   have h := sig_small.2.2.1
@@ -166,8 +153,6 @@ theorem tbl_prod_elt (L : List (Bool × Idx)) :
   | cons p L ih => rw [List.map_cons, List.prod_cons, tblG_mul, ih, tbl_elt]; rfl
 
 theorem z_mem_A : ⁅x, y⁆ ∈ basisA.sub := subset_closure (Or.inl rfl)
-
-theorem z_cube : ⁅x, y⁆ ^ 3 = 1 := cube_of_mem_P0 z_mem_P0
 
 theorem zpowers_le_gamma {u : G12} (hu : u ∈ basisA.sub) (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1) :
     normalizer ((zpowers u : Subgroup G12) : Set G12) ≤ gamma 1 basisA.sub := by
@@ -188,8 +173,8 @@ theorem elt_mem_gamma {p : Bool × Idx} (hp : p ∈ gamA ++ gamB) :
     rw [mem_normalizer_zpowers_iff tbl_a a_cube a_ne_one, tbl_elt]
     simpa [predP] using h
   · rw [hb] at h
-    refine zpowers_le_gamma z_mem_A z_cube z_ne_one ?_
-    rw [mem_normalizer_zpowers_iff tbl_z z_cube z_ne_one, tbl_elt]
+    refine zpowers_le_gamma z_mem_A KC.M12Loc.zc_cube z_ne_one ?_
+    rw [mem_normalizer_zpowers_iff tbl_z KC.M12Loc.zc_cube z_ne_one, tbl_elt]
     simpa [predP] using h
 
 theorem prod_mem_gamma {L : List (Bool × Idx)} (hL : ∀ p ∈ L, p ∈ gamA ++ gamB) :
@@ -265,7 +250,7 @@ theorem card_V (i : Fin 3) : Nat.card (V i) = 4 := by
     rintro ⟨t, ht⟩
     obtain ⟨g, hg⟩ := exists_of_mem_VT ht
     exact ⟨⟨g, by rw [mem_V, hg]; exact ht⟩, Subtype.ext hg⟩
-  rw [Nat.card_congr (Equiv.ofBijective e ⟨hinj, hsurj⟩), card_mem_list _ (vstruct i).2.2.2.1,
+  rw [Nat.card_congr (Equiv.ofBijective e ⟨hinj, hsurj⟩), nat_card_mem_list _ (vstruct i).2.2.2.1,
     (vstruct i).2.2.2.2.1]
 
 theorem isPGroup_V (i : Fin 3) : IsPGroup 2 (V i) := by
@@ -319,7 +304,7 @@ theorem card_C (i : Fin 3) :
   have hlen : ((idxC i).map prodT).length = 36 := by
     rw [List.length_map]
     fin_cases i <;> rfl
-  rw [← hlen, ← card_mem_list _ hL.2]
+  rw [← hlen, ← nat_card_mem_list _ hL.2]
   let e : centralizer ({ai i} : Set G12) → {t // t ∈ (idxC i).map prodT} := fun g =>
     ⟨tbl g.1.1, by
       obtain ⟨k, hk, he⟩ := exists_idxC g.2
@@ -392,9 +377,6 @@ theorem beta_beta (g : G12) : beta (beta g) = g := by
   have := congrArg (fun α : MulAut G12 => α g) beta_mul_self
   simpa using this
 
-theorem tbl_m12bp : tbl CFSG.Sporadic.Schreier.m12bp = tBp :=
-  Certificates.certificate5950
-
 @[expose] def wL (l : Int) : G12 := ⟨letterP l, letterP_mem l⟩
 
 theorem tbl_beta_wL
@@ -421,11 +403,11 @@ theorem tbl_beta_wL
         have : (⟨letterP 2, letterP_mem 2⟩ : G12) = CFSG.Sporadic.Mathieu.m12b := by
           apply Subtype.ext; simp [letterP]
         rw [this, beta_m12b, ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl]
-        exact tbl_m12bp
+        exact Certificates.certificate5950
       · have : (⟨letterP l, letterP_mem l⟩ : G12) = CFSG.Sporadic.Mathieu.m12b⁻¹ := by
           apply Subtype.ext; simp [letterP, h1, h2, h3]
         rw [this, map_inv, tblG_inv, beta_m12b, ite_eq_right h1, ite_eq_right h2,
-          ite_eq_right h3, tbl_m12bp]
+          ite_eq_right h3, Certificates.certificate5950]
 
 theorem wE_nil : wE [] = 1 := rfl
 
@@ -548,17 +530,11 @@ theorem maxInvariant_A :
     obtain rfl := V_ne i j heq
     exact le_antisymm hj hle
 
-theorem centralizer_singleton_inv (a : G12) :
-    centralizer ({a⁻¹} : Set G12) = centralizer ({a} : Set G12) := by
-  ext g
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
-
 theorem exists_pCore_eq
     {a : G12} (ha : a ∈ basisA.sub)
     (hZ : a ∉ P0 ⊓ centralizer (P0 : Set G12)) :
     ∃ i : Fin 3, inSubgroup (CFSG.pCore 2) (centralizer ({a} : Set G12)) = V i := by
-  rw [inf_centralizer_eq_map_center, center_P0] at hZ
+  rw [inf_centralizer_self_eq, center_P0] at hZ
   obtain ⟨i, j, hi, hj, rfl⟩ := basisA.exists_pow_mul_pow ha
   have hAa : basisA.a = ⁅x, y⁆ := rfl
   rw [hAa, basisA_b] at hZ ⊢
@@ -578,9 +554,9 @@ theorem exists_pCore_eq
       have hai : (⁅x, y⁆ ^ i * (x * y) ^ 2)⁻¹ = ai ⟨i', hi'⟩ := by
         rw [eq_iff_tbl, tblG_inv, tbl_f, h', tbl_ai]
         rfl
-      rw [← centralizer_singleton_inv, hai]
+      rw [← KC.M12Sig.sig_centralizer_inv, hai]
       exact pCore_centralizer ⟨i', hi'⟩
-    obtain ⟨-, -, h0, h1, h2⟩ := conj_tables
+    obtain ⟨-, -, h0, h1, h2⟩ := CertificateChecks.Batch9950.conj_tables
     interval_cases i
     · exact ⟨_, key 0 (by norm_num) h0⟩
     · exact ⟨_, key 2 (by norm_num) h1⟩

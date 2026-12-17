@@ -64,13 +64,6 @@ variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
       exact map_comap_eq_self_of_surjective
         (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K).surjective _))
 
-theorem commutator_eq_top_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : commutator H = ⊤) : commutator G = ⊤ := by
-  have h2 : commutator G = (commutator H).map e.symm.toMonoidHom := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.symm.surjective]
-  rw [h2, h, Subgroup.map_top_of_surjective _ e.symm.surjective]
-
 theorem isQuasisimple_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
     (hna : ¬ ∀ x y : G, x * y = y * x) : CFSG.IsQuasisimple G ∧ center G = ⊥ := by
   have hZ : center G = ⊥ := by
@@ -120,7 +113,7 @@ theorem isSimpleGroup_statedOmega_quadMinus_small {n : ℕ} (hn : n = 2 ∨ n = 
     (exists_ne_zero_of_finrank_eq_quadMinus (by omega) hirr)
   set e := statedOmegaEquivCommutator (quadMinus n K b c) (coe_quadMinus n K b c)
   have := hs
-  refine ⟨e.isSimpleGroup, commutator_eq_top_of_mulEquiv e hp.commutator_eq_top,
+  refine ⟨e.isSimpleGroup, commutator_eq_top_of_mulEquiv' e hp.commutator_eq_top,
     fun h => hna fun x y => e.symm.injective ?_⟩
   rw [map_mul, map_mul, h]
 

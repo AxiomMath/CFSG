@@ -182,7 +182,7 @@ private theorem ggHalfGraphClosure_conj_refl (g r : GGE6Root) (hg : IsRoot .E6 g
     exact ggHalfGraphClosure_nm_conj_one i (ggE6Refl g' (reflect .E6 i r))
       (ggHalfGraphClosure_isRoot_refl g' (reflect .E6 i r) hg' (hr.reflect i))
 
-private theorem ggHalfGraphClosure_slE_eq (c d : Fin 6) (hcd : c ≠ d) :
+public theorem ggHalfGraphClosure_slE_eq (c d : Fin 6) (hcd : c ≠ d) :
     slE c d = SpecialLinearGroup.transvection hcd (1 : F2) := by
   rw [slE, dite_eq_right hcd]
 
@@ -197,9 +197,6 @@ private theorem ggHalfGraphClosure_slPerm_conj_slE (π : Equiv.Perm (Fin 6)) (a 
   have h := conj_transvection_of_coe_eq_signedPerm (g := slPerm gf2_two π)
     (coe_slPerm gf2_two π) (fun s => by simp) hab (1 : F2)
   simpa using h
-
-private theorem ggHalfGraphClosure_lab_self (b : GGHalfBlk) (c : Fin 6) : b.Lab (b.lab c) := by
-  cases b <;> simp only [GGHalfBlk.Lab, GGHalfBlk.lab, GGHalfBlk.off] <;> omega
 
 private theorem ggHalfGraphClosure_lab_inj (b : GGHalfBlk) : Function.Injective (b.lab) := by
   intro c d h
@@ -252,7 +249,7 @@ private theorem ggHalfGraphClosure_hvec_self (m : GGHalfE6Model) (b : GGHalfBlk)
     (x : J6) (hx : x ≠ 0) : ggE6ip (ggHalfGraphClosure_hvec m b x) (ggHalfGraphClosure_hvec m b x) = 2 := by
   rw [show ggHalfGraphClosure_hvec m b x = m.frame b (b.lab x) (b.lab 0) by simp [ggHalfGraphClosure_hvec, hx]]
   exact ggHalfGraphClosure_ip_self_root _ ((mem_rootFinset (τ := .E6)).1 (hm.1 (b.lab x) (b.lab 0)
-    (ggHalfGraphClosure_lab_self b x) (ggHalfGraphClosure_lab_self b 0) (fun h => hx (ggHalfGraphClosure_lab_inj b h))))
+    (ggHalfGraphTheta_lab_mem b x) (ggHalfGraphTheta_lab_mem b 0) (fun h => hx (ggHalfGraphClosure_lab_inj b h))))
 
 private theorem ggHalfGraphClosure_hvec_zero_left (m : GGHalfE6Model) (b : GGHalfBlk) (v : GGE6Root) :
     ggE6ip (ggHalfGraphClosure_hvec m b 0) v = 0 := by
@@ -267,7 +264,7 @@ private theorem ggHalfGraphClosure_frame_eq_hvec (m : GGHalfE6Model) (b : GGHalf
     rw [ggHalfGraphClosure_hvec_zero,
       show ggHalfGraphClosure_hvec m b a' = m.frame b (b.lab a') (b.lab 0) by simp [ggHalfGraphClosure_hvec, ha'],
       zero_sub]
-    exact hm.2.1 (b.lab a') (b.lab 0) (ggHalfGraphClosure_lab_self b a') (ggHalfGraphClosure_lab_self b 0)
+    exact hm.2.1 (b.lab a') (b.lab 0) (ggHalfGraphTheta_lab_mem b a') (ggHalfGraphTheta_lab_mem b 0)
       (fun h => ha' (ggHalfGraphClosure_lab_inj b h))
   · by_cases ha' : a' = 0
     · subst ha'
@@ -275,11 +272,11 @@ private theorem ggHalfGraphClosure_frame_eq_hvec (m : GGHalfE6Model) (b : GGHalf
         ggHalfGraphClosure_hvec_zero, sub_zero]
     · rw [show ggHalfGraphClosure_hvec m b a = m.frame b (b.lab a) (b.lab 0) by simp [ggHalfGraphClosure_hvec, ha],
         show ggHalfGraphClosure_hvec m b a' = m.frame b (b.lab a') (b.lab 0) by simp [ggHalfGraphClosure_hvec, ha']]
-      have h := hm.2.2.1 (b.lab a) (b.lab 0) (b.lab a') (ggHalfGraphClosure_lab_self b a)
-        (ggHalfGraphClosure_lab_self b 0) (ggHalfGraphClosure_lab_self b a')
+      have h := hm.2.2.1 (b.lab a) (b.lab 0) (b.lab a') (ggHalfGraphTheta_lab_mem b a)
+        (ggHalfGraphTheta_lab_mem b 0) (ggHalfGraphTheta_lab_mem b a')
         (fun h => ha (ggHalfGraphClosure_lab_inj b h)) (fun h => ha' (ggHalfGraphClosure_lab_inj b h.symm))
         (fun h => haa (ggHalfGraphClosure_lab_inj b h))
-      have hneg := hm.2.1 (b.lab a') (b.lab 0) (ggHalfGraphClosure_lab_self b a') (ggHalfGraphClosure_lab_self b 0)
+      have hneg := hm.2.1 (b.lab a') (b.lab 0) (ggHalfGraphTheta_lab_mem b a') (ggHalfGraphTheta_lab_mem b 0)
         (fun h => ha' (ggHalfGraphClosure_lab_inj b h))
       rw [hneg] at h
       rw [← h]
@@ -294,7 +291,7 @@ private theorem ggHalfGraphClosure_ip_hvec_of_ne (m : GGHalfE6Model) (b : GGHalf
     rw [← ggHalfGraphClosure_frame_eq_hvec m b hm x y hxy]
   have hroot : ggE6ip (m.frame b (b.lab x) (b.lab y)) (m.frame b (b.lab x) (b.lab y)) = 2 :=
     ggHalfGraphClosure_ip_self_root _ ((mem_rootFinset (τ := .E6)).1 (hm.1 (b.lab x) (b.lab y)
-      (ggHalfGraphClosure_lab_self b x) (ggHalfGraphClosure_lab_self b y) (fun h => hxy (ggHalfGraphClosure_lab_inj b h))))
+      (ggHalfGraphTheta_lab_mem b x) (ggHalfGraphTheta_lab_mem b y) (fun h => hxy (ggHalfGraphClosure_lab_inj b h))))
   rw [← hdiff] at hroot
   rw [ggHalfGraphClosure_ip_sub_left, ggHalfGraphClosure_ip_sub_right, ggHalfGraphClosure_ip_sub_right, hxr, hyr,
     ggHalfGraphClosure_ggE6ip_symm (ggHalfGraphClosure_hvec m b y) (ggHalfGraphClosure_hvec m b x)] at hroot
@@ -343,10 +340,10 @@ private theorem ggHalfGraphClosure_wg_wg (m : GGHalfE6Model) (hm : m.FrameOK .L)
 private theorem ggHalfGraphClosure_frame_neg (m : GGHalfE6Model) (b : GGHalfBlk)
     (hm : m.FrameOK b) (c d : Fin 6) (hcd : c ≠ d) :
     m.frame b (b.lab d) (b.lab c) = -m.frame b (b.lab c) (b.lab d) :=
-  hm.2.1 (b.lab c) (b.lab d) (ggHalfGraphClosure_lab_self b c) (ggHalfGraphClosure_lab_self b d)
+  hm.2.1 (b.lab c) (b.lab d) (ggHalfGraphTheta_lab_mem b c) (ggHalfGraphTheta_lab_mem b d)
     (fun h => hcd (ggHalfGraphClosure_lab_inj b h))
 
-private theorem ggHalfGraphClosure_mem_labels {m : GGHalfE6Model} {b : GGHalfBlk}
+public theorem ggHalfGraphClosure_mem_labels {m : GGHalfE6Model} {b : GGHalfBlk}
     {r : GGE6Root} (hr : r ∈ m.Y b) :
     ∃ c d : Fin 6, c ≠ d ∧ m.frame b (b.lab c) (b.lab d) = r := by
   obtain ⟨a, a', ha, ha', hne, hfr⟩ := hr
@@ -372,7 +369,7 @@ private theorem ggHalfGraphClosure_der_isRoot (m : GGHalfE6Model)
   obtain ⟨c, d, hcd, hfr⟩ := ggHalfGraphClosure_mem_labels (ggHalfGraphClosure_der_mem hd)
   rw [← hfr]
   exact (mem_rootFinset (τ := .E6)).1 (hm b |>.1 (b.lab c) (b.lab d)
-    (ggHalfGraphClosure_lab_self b c) (ggHalfGraphClosure_lab_self b d)
+    (ggHalfGraphTheta_lab_mem b c) (ggHalfGraphTheta_lab_mem b d)
     (fun hh => hcd (ggHalfGraphClosure_lab_inj b hh)))
 
 private theorem ggHalfGraphClosure_ip_K_62_73 (m : GGHalfE6Model) (hm : m.FrameOK .K) :
@@ -517,8 +514,8 @@ private theorem ggHalfGraphClosure_key_refl
 private theorem ggHalfGraphClosure_isRoot_frame
     (m : GGHalfE6Model) (b : GGHalfBlk) (hm : m.FrameOK b) (c d : Fin 6) (hcd : c ≠ d) :
     IsRoot .E6 (m.frame b (b.lab c) (b.lab d)) :=
-  (mem_rootFinset (τ := .E6)).1 (hm.1 (b.lab c) (b.lab d) (ggHalfGraphClosure_lab_self b c)
-    (ggHalfGraphClosure_lab_self b d) (fun h => hcd (ggHalfGraphClosure_lab_inj b h)))
+  (mem_rootFinset (τ := .E6)).1 (hm.1 (b.lab c) (b.lab d) (ggHalfGraphTheta_lab_mem b c)
+    (ggHalfGraphTheta_lab_mem b d) (fun h => hcd (ggHalfGraphClosure_lab_inj b h)))
 
 private theorem ggHalfGraphClosure_conj_wg
     (m : GGHalfE6Model) (hm : m.FrameOK .L) (r : GGE6Root) (hr : IsRoot .E6 r) :
@@ -589,8 +586,8 @@ private theorem ggHalfGraphClosure_key_transportG
         = ggHalfBlockHom φ₁ φ₂ .L (slE i j) := by
     intro i j hij
     have hmem : m.frame .L (GGHalfBlk.L.lab i) (GGHalfBlk.L.lab j) ∈ m.Y .L :=
-      ⟨GGHalfBlk.L.lab i, GGHalfBlk.L.lab j, ggHalfGraphClosure_lab_self .L i,
-        ggHalfGraphClosure_lab_self .L j, (fun hh => hij (ggHalfGraphClosure_lab_inj .L hh)), rfl⟩
+      ⟨GGHalfBlk.L.lab i, GGHalfBlk.L.lab j, ggHalfGraphTheta_lab_mem .L i,
+        ggHalfGraphTheta_lab_mem .L j, (fun hh => hij (ggHalfGraphClosure_lab_inj .L hh)), rfl⟩
     obtain ⟨ci, dj, hcd, hfr', hval'⟩ := ihL _ hmem
     exact hval'.trans (frames_agree h hg m hm .L .L i j ci dj hij hcd hfr'.symm).symm
   have hnL : φ (ggE6x (m.frame .L 0 2) * ggE6x (-(m.frame .L 0 2)) * ggE6x (m.frame .L 0 2) *
@@ -674,8 +671,8 @@ private theorem ggHalfGraphClosure_key_transportH
         = ggHalfBlockHom φ₁ φ₂ .K (slE i j) := by
     intro i j hij
     have hmem : m.frame .K (GGHalfBlk.K.lab i) (GGHalfBlk.K.lab j) ∈ m.Y .K :=
-      ⟨GGHalfBlk.K.lab i, GGHalfBlk.K.lab j, ggHalfGraphClosure_lab_self .K i,
-        ggHalfGraphClosure_lab_self .K j, (fun hh => hij (ggHalfGraphClosure_lab_inj .K hh)), rfl⟩
+      ⟨GGHalfBlk.K.lab i, GGHalfBlk.K.lab j, ggHalfGraphTheta_lab_mem .K i,
+        ggHalfGraphTheta_lab_mem .K j, (fun hh => hij (ggHalfGraphClosure_lab_inj .K hh)), rfl⟩
     obtain ⟨ci, dj, hcd, hfr', hval'⟩ := ihK _ hmem
     exact hval'.trans (frames_agree h hg m hm .K .K i j ci dj hij hcd hfr'.symm).symm
   have hnH : φ (ggE6x (m.frame .K 6 2) * ggE6x (-(m.frame .K 6 2)) * ggE6x (m.frame .K 6 2) *
@@ -800,7 +797,7 @@ theorem closure_sound
         exact ggHalfGraphClosure_key_transportH h hg m hm φ hmFrameOK hmWeyl ihK hb ih hbc
   intro b c d hcd
   have hrY : m.frame b (b.lab c) (b.lab d) ∈ m.Y b :=
-    ⟨b.lab c, b.lab d, ggHalfGraphClosure_lab_self b c, ggHalfGraphClosure_lab_self b d,
+    ⟨b.lab c, b.lab d, ggHalfGraphTheta_lab_mem b c, ggHalfGraphTheta_lab_mem b d,
       (fun hh => hcd (ggHalfGraphClosure_lab_inj b hh)), rfl⟩
   obtain ⟨c', d', hc'd', hframe, hval⟩ := key b _ (hmDer b _ hrY)
   rw [hval]

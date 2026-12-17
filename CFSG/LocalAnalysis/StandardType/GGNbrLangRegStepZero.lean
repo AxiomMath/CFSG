@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLang
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseNoBL5Aut
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiag
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -59,24 +60,6 @@ theorem exists_index_prime_of_raw_aut {G : Type} [Group G] [Finite G] {p : ℕ} 
     χ₀.rangeRestrict hb₀ (fun h => hb₀I ((hker _).1 h))
   exact ⟨B₀, hB₀, hcard, hb₀', fun b hb => (hmem b hb).trans (hker ⟨b, hb⟩)⟩
 
-private theorem isCyclic_quotient_of_gen {M : Type*} [Group M] {J S : Subgroup M}
-    (hN : (J.subgroupOf S).Normal) (hcyc : ∃ g ∈ S, ∀ s ∈ S, ∃ k : ℤ, g ^ k * s ∈ J) :
-    IsCyclic (S ⧸ J.subgroupOf S) := by
-  have := hN
-  obtain ⟨g₀, hg₀, hgen⟩ := hcyc
-  refine ⟨⟨(QuotientGroup.mk (⟨g₀, hg₀⟩ : S) : S ⧸ J.subgroupOf S), fun x => ?_⟩⟩
-  induction x using QuotientGroup.induction_on with
-  | H s =>
-    obtain ⟨k, hk⟩ := hgen s s.2
-    have h1 : (QuotientGroup.mk ((⟨g₀, hg₀⟩ : S) ^ k * s) : S ⧸ J.subgroupOf S) = 1 := by
-      rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using hk
-    rw [QuotientGroup.mk_mul, QuotientGroup.mk_zpow] at h1
-    refine ⟨-k, ?_⟩
-    change (QuotientGroup.mk (⟨g₀, hg₀⟩ : S) : S ⧸ J.subgroupOf S) ^ (-k) = _
-    rw [zpow_neg]
-    exact inv_eq_of_mul_eq_one_right h1
-
 theorem exists_index_prime_of_raw_pcyclic {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {Bs : Subgroup G} (hBs : IsElemAbelian p Bs) {R : Type} [Group R] {I F : Set (MulAut R)}
     (hsimple : IsSimpleGroup R) (hna : ∃ a b : R, a * b ≠ b * a)
@@ -86,7 +69,7 @@ theorem exists_index_prime_of_raw_pcyclic {G : Type} [Group G] [Finite G] {p : �
       ∀ (b : G) (hb : b ∈ Bs), b ∈ B₀ ↔ ρ ⟨b, hb⟩ ∈ I := by
   obtain ⟨J, S, hJI, -, hN, hcyc, hpow⟩ := hPC hsimple hna
   have := hN
-  have : IsCyclic (S ⧸ J.subgroupOf S) := isCyclic_quotient_of_gen hN hcyc
+  have : IsCyclic (S ⧸ J.subgroupOf S) := isCyclic_quotient hN hcyc
   have hmemJ : ∀ a : MulAut R, a ∈ J ↔ a ∈ I := fun a => by rw [← hJI]; rfl
   have hρS : ∀ b : ↥Bs, ρ b ∈ S := fun b => hpow (ρ b) ⟨1, by
     have hb : b ^ p = 1 := Subtype.ext (hBs.2 b b.2)

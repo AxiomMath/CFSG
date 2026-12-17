@@ -49,7 +49,7 @@ open CFSG.KD.Fi24Kit.Split
 
 theorem gn0 : CFSG.KD.Fi24ThreeO.gn (nat_lit 0) = true := by
   unfold CFSG.KD.Fi24ThreeO.gn CFSG.KC.Fi24ThreeO.gensOK CFSG.KC.Fi24ThreeO.fixC
-  rw [GF0.eq, letB_eq]
+  rw [GF0.eq, KS.Fi24Net.letB_eq']
   rw [show CFSG.KD.Fi24ThreeO.gp (nat_lit 0) = [(CFSG.KD.Fi24ThreeO.gp (nat_lit 0)).getD 0 ([], []), (CFSG.KD.Fi24ThreeO.gp (nat_lit 0)).getD 1 ([], [])] from rfl]
   dsimp only
   rw [offS_eq, offS_eq, GE0_0.eq, GE0_1.eq, GW0.eq, GV0.eq]
@@ -57,7 +57,7 @@ theorem gn0 : CFSG.KD.Fi24ThreeO.gn (nat_lit 0) = true := by
 
 theorem gn1 : CFSG.KD.Fi24ThreeO.gn (nat_lit 1) = true := by
   unfold CFSG.KD.Fi24ThreeO.gn CFSG.KC.Fi24ThreeO.gensOK CFSG.KC.Fi24ThreeO.fixC
-  rw [GF1.eq, letB_eq]
+  rw [GF1.eq, KS.Fi24Net.letB_eq']
   rw [show CFSG.KD.Fi24ThreeO.gp (nat_lit 1) = [(CFSG.KD.Fi24ThreeO.gp (nat_lit 1)).getD 0 ([], []), (CFSG.KD.Fi24ThreeO.gp (nat_lit 1)).getD 1 ([], [])] from rfl]
   dsimp only
   rw [offS_eq, offS_eq, GE1_0.eq, GE1_1.eq, GW1.eq, GV1.eq]
@@ -65,7 +65,7 @@ theorem gn1 : CFSG.KD.Fi24ThreeO.gn (nat_lit 1) = true := by
 
 theorem gn2 : CFSG.KD.Fi24ThreeO.gn (nat_lit 2) = true := by
   unfold CFSG.KD.Fi24ThreeO.gn CFSG.KC.Fi24ThreeO.gensOK CFSG.KC.Fi24ThreeO.fixC
-  rw [GF2.eq, letB_eq]
+  rw [GF2.eq, KS.Fi24Net.letB_eq']
   rw [show CFSG.KD.Fi24ThreeO.gp (nat_lit 2) = [(CFSG.KD.Fi24ThreeO.gp (nat_lit 2)).getD 0 ([], []), (CFSG.KD.Fi24ThreeO.gp (nat_lit 2)).getD 1 ([], [])] from rfl]
   dsimp only
   rw [offS_eq, offS_eq, GE2_0.eq, GE2_1.eq, GW2.eq, GV2.eq]
@@ -73,7 +73,7 @@ theorem gn2 : CFSG.KD.Fi24ThreeO.gn (nat_lit 2) = true := by
 
 theorem gn3 : CFSG.KD.Fi24ThreeO.gn (nat_lit 3) = true := by
   unfold CFSG.KD.Fi24ThreeO.gn CFSG.KC.Fi24ThreeO.gensOK CFSG.KC.Fi24ThreeO.fixC
-  rw [GF3.eq, letB_eq]
+  rw [GF3.eq, KS.Fi24Net.letB_eq']
   rw [show CFSG.KD.Fi24ThreeO.gp (nat_lit 3) = [(CFSG.KD.Fi24ThreeO.gp (nat_lit 3)).getD 0 ([], []), (CFSG.KD.Fi24ThreeO.gp (nat_lit 3)).getD 1 ([], [])] from rfl]
   dsimp only
   rw [offS_eq, offS_eq, GE3_0.eq, GE3_1.eq, GW3.eq, GV3.eq]

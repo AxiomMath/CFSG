@@ -3,21 +3,14 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.LieChar
 import CFSG.Adapters.LinearCatalog
 import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_4
 
 public section
 
 namespace CFSG.AGLEmbeddingD2
 
 open CFSG.Open CFSG.PreuniquenessRankFour.Helpers
-
-theorem map_glbCore_le {K L : Type*} [Group K] [Finite K] [Group L] [Finite L] {p : ℕ}
-    (hp : p.Prime) (k : ℕ) (φ : K ≃* L) (P : Subgroup K) :
-    (GLBCore p k P).map φ.toMonoidHom ≤ GLBCore p k (P.map φ.toMonoidHom) := by
-  rw [Subgroup.map_le_iff_le_comap, fullCore_le_iff]
-  intro Q hQP hQk
-  rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_equiv_normalizer_eq]
-  exact normalizer_le_glbCore p k (Subgroup.map_mono hQP)
-    (by rwa [pRank_map_of_injective p hp φ.toMonoidHom φ.injective Q])
 
 theorem glbCore_eq_top_of_pGroup {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p.Prime) (k : ℕ)
     {P : Subgroup K} (hP : IsPGroup p P) (hcore : GLBCore p k P = ⊤) (T : Sylow p K) :
@@ -27,7 +20,7 @@ theorem glbCore_eq_top_of_pGroup {K : Type*} [Group K] [Finite K] {p : ℕ} (hp 
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq K S T
   have hS : GLBCore p k (S : Subgroup K) = ⊤ :=
     top_le_iff.mp (hcore ▸ glbCore_mono p k hPS)
-  have h := map_glbCore_le hp k (MulAut.conj g) (S : Subgroup K)
+  have h := AGLEmbedding.KFactProofs.Fi22Five.glbCore_map_le hp k (MulAut.conj g) (S : Subgroup K)
   rw [hS, Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective, top_le_iff] at h
   rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
   exact h
@@ -151,14 +144,6 @@ theorem eq_one_of_psi2_mem_center {y : Multiplicative (F × F)}
   subst h02 h12
   rfl
 
-theorem mem_normalizer_of_conj {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  simpa [mul_assoc] using h2 _ hx
-
 theorem transvection_mem_normalizer_range {H : Type*} [Group H] (ψ : H →* SL(3, F))
     {i j : Fin 3} (hij : i ≠ j)
     (hconj : ∀ (c : F) (y : H), ∃ y' : H, SpecialLinearGroup.transvection hij c * ψ y =
@@ -169,7 +154,7 @@ theorem transvection_mem_normalizer_range {H : Type*} [Group H] (ψ : H →* SL(
     rintro c' _ ⟨y, rfl⟩
     obtain ⟨y', hy'⟩ := hconj c' y
     exact ⟨y', by rw [hy', mul_inv_cancel_right]⟩
-  refine mem_normalizer_of_conj (key c) fun x hx => ?_
+  refine mem_normalizer_of_both (key c) fun x hx => ?_
   have := key (-c) x hx
   rwa [← SpecialLinearGroup.transvection_inv, inv_inv] at this
 

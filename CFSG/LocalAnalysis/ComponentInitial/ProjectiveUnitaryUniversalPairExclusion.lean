@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryLocalComponent
 public import CFSG.LocalAnalysis.ComponentInitial.OddProjectivePairExclusion
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupOddUnitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -148,10 +150,10 @@ theorem odd_projective_unitary_commuting_universal_pair_exclusion (h : UnitaryFi
         (centralizer ({s} : Set (sesqProjUnitary h B)))) := by
   rintro ⟨B₁, B₂, hq₁, hq₂, hcomm, ⟨V₁, hV₁, hV₁e, hV₁c⟩, ⟨V₂, hV₂, hV₂e, hV₂c⟩, h₁, h₂⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htwo := two_ne_zero_of_odd h hp
+  have htwo := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   set π := QuotientGroup.mk' (sesqNormOneScalars h B) with hπ
-  have hB₁p := commutator_eq_self_of_isQuasisimple hq₁
-  have hB₂p := commutator_eq_self_of_isQuasisimple hq₂
+  have hB₁p := StandardType.commutator_self_eq_of_isQuasisimple hq₁
+  have hB₂p := StandardType.commutator_self_eq_of_isQuasisimple hq₂
   have hB₁ne := ne_bot_of_card_eq_four hV₁ hV₁c
   have hB₂ne := ne_bot_of_card_eq_four hV₂ hV₂c
   have hB₁B₂ : B₁ ≤ centralizer (B₂ : Set (sesqProjUnitary h B)) :=
@@ -160,7 +162,7 @@ theorem odd_projective_unitary_commuting_universal_pair_exclusion (h : UnitaryFi
     commutator_eq_bot_iff_le_centralizer.1 (by rw [commutator_comm]; exact hcomm)
   set B₁hat := ⁅B₁.comap π, B₁.comap π⁆ with hB₁hat
   have hmk₁ : ∀ g ∈ B₁hat, π g ∈ B₁ := fun g hg => commutator_le_self (B₁.comap π) hg
-  obtain ⟨t, htV, -, -, ht1, -, -⟩ := exists_ne_one_ne_one_ne hV₂c
+  obtain ⟨t, htV, -, -, ht1, -, -⟩ := exists_two_nonid hV₂c
   have ht2 : t ^ 2 = 1 := by
     have := hV₂e
     exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := V₂) t htV
@@ -199,7 +201,7 @@ theorem odd_projective_unitary_commuting_universal_pair_exclusion (h : UnitaryFi
     exact hg
   have hr2 : finrank E A ≠ 2 := by
     intro hr
-    obtain ⟨v, hv, v', hv', hv1, hv'1, hvv'⟩ := exists_ne_one_ne_one_ne hV₁c
+    obtain ⟨v, hv, v', hv', hv1, hv'1, hvv'⟩ := exists_two_nonid hV₁c
     have hsq : ∀ w ∈ V₁, w * w = 1 := fun w hw => by
       have := hV₁e
       rw [← sq]

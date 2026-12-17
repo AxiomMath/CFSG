@@ -237,7 +237,7 @@ private theorem l04fHE2_ref_automizer
   rw [hkey]
   rw [Subgroup.card_map_of_injective (MulAut.congr e).injective]
   rw [Nat.card_congr (MonoidHom.ofInjective hTorInj).toEquiv.symm]
-  exact CFSG.RankThree.PartOne.K133H.card_weylGroup_F4
+  exact Monster.B.Geometry.card_f4WeylGroup
 
 private theorem l04fHE2_conj
     {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 2 ^ f + 1)

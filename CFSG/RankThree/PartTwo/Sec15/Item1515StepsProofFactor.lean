@@ -58,12 +58,12 @@ theorem deltaZero_le_sup_of_item142 {A L : Subgroup G} {c : G} (h : Sec15R G A c
     · exact hK
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec16.normalizer_zpowers_le_normalizer_L h h3L
   have hHN : H ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_sup hHL (le_normalizer_pPrimeCoreOf 3 H)
-  have hAH : A ≤ H := h.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hHL (le_normalizer_pPrimeCoreOf 3 H)
+  have hAH : A ≤ H := h.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   have hCH : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤ H :=
     (pPrimeCoreOf_le 3 _).trans ((Subgroup.centralizer_le (by
       rw [Set.singleton_subset_iff]
-      exact h.mem_A)).trans (centralizer_singleton_le_normalizer_zpowers c))
+      exact h.mem_A)).trans (ggCentralizer_le_normalizer_zpowers c))
   have hcomm : ⁅k142 A (lB A) c, A⁆ ≤ N :=
     commutator_le_of_le_sup hK.le (pPrimeCoreOf_le 3 _) (hAH.trans hHN) (hCH.trans hHN)
   refine sSup_le fun Q hQ => ?_
@@ -86,7 +86,7 @@ theorem eq_inf_sup_pPrimeCoreOf_of_item142 {A L : Subgroup G} {c : G} (h : Sec15
   have hMH : M ≤ H := (deltaZero_le _).trans inf_le_right
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec16.normalizer_zpowers_le_normalizer_L h h3L
   have hLH : L ≤ H := (le_centralizer_of_mem_thetaComponentsAt h.mem_lA.1).trans
-    (centralizer_singleton_le_normalizer_zpowers c)
+    (ggCentralizer_le_normalizer_zpowers c)
   have hO' : ¬ 3 ∣ Nat.card (pPrimeCoreOf 3 H) := (Nat.Prime.coprime_iff_not_dvd
     Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 H)
   exact eq_inf_sup_of_le_sup hY4.2.1 (pPrimeCoreOf_le 3 Y) (le_normalizer_pPrimeCoreOf 3 Y)

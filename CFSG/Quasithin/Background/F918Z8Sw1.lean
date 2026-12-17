@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 public import CFSG.Quasithin.Background.F918L1
 public import CFSG.Quasithin.Background.F918L2
 public import CFSG.Quasithin.Background.F918Z8i
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -86,14 +87,14 @@ theorem suzs_a38_two_conj {Q : Type} [Group Q] [Finite Q]
     exact congrArg Subtype.val hxZ
   refine ⟨hKtype, φ that, hcomm, hinf, ?_⟩
   have hKtc : Kq.map (MulAut.conj (φ that)).toMonoidHom ∈ cComp (⊤ : Subgroup Q) :=
-    C2A3Orbits.conj_mem_cComp_top hKq _
+    C22Pf.map_conj_mem_cComp hKq _
   have hKts : IsSimpleGroup ↥(Kq.map (MulAut.conj (φ that)).toMonoidHom) :=
     (A38.conjEquiv (φ that) Kq).symm.isSimpleGroup
   intro g
   by_contra hcon
   push Not at hcon
   obtain ⟨hne1, hne2⟩ := hcon
-  have hKgc := C2A3Orbits.conj_mem_cComp_top hKq g
+  have hKgc := C22Pf.map_conj_mem_cComp hKq g
   have hKgs : IsSimpleGroup ↥(Kq.map (MulAut.conj g).toMonoidHom) :=
     (A38.conjEquiv g Kq).symm.isSimpleGroup
   have h1 : ⁅Kq, Kq.map (MulAut.conj g).toMonoidHom⁆ = ⊥ :=
@@ -128,12 +129,6 @@ section Translate
 variable {Y : Type} [CommGroup Y] [Finite Y]
 
 omit [Finite Y] in
-theorem suzs_subgroupOf_inj {Γ H H' : Subgroup (MulAut Y)} (hH : H ≤ Γ) (hH' : H' ≤ Γ)
-    (h : H.subgroupOf Γ = H'.subgroupOf Γ) : H = H' := by
-  have := congrArg (Subgroup.map Γ.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hH, Subgroup.map_subgroupOf_eq_of_le hH'] at this
-
-omit [Finite Y] in
 theorem suzs_subgroupOf_conj {Γ K : Subgroup (MulAut Y)} (hKΓ : K ≤ Γ) (g : ↥Γ) :
     (K.subgroupOf Γ).map (MulAut.conj g).toMonoidHom =
       (conjAutSub (g : MulAut Y) K).subgroupOf Γ := by
@@ -161,7 +156,7 @@ theorem suzs_swap_struct (h38 : A38ForSQTKCat)
     refine CFSG.QuasithinUnique.Id2519.mem_cComp_of_isComponentIn ⟨hKΓ, ?_, ?_⟩
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hKΓ).symm hKq'
-    · exact CFSG.QuasithinUnique.Id2519.subgroupOf_isSubnormal_of_open d.hKc.2.1
+    · exact ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary d.hKc.2.1
   have hKq : K.subgroupOf Γ ∈ cComp (⊤ : Subgroup ↥Γ) := subgroupOf_mem_cComp hKcΓ
   obtain ⟨r, hr, hr2, ⟨⟨hA2, hAr⟩, hA3⟩, -⟩ := QhatStar_spec d.hA
   have hAΓ : A ≤ Γ := hA2.1
@@ -231,7 +226,7 @@ theorem suzs_swap_struct (h38 : A38ForSQTKCat)
       · rw [h]
         exact le_sup_right
     · refine sup_le ?_ ?_
-      · have h1 : conjAutSub (1 : MulAut Y) K = K := Z4d.map_conj_one K
+      · have h1 : conjAutSub (1 : MulAut Y) K = K := s16h_sl24_map_conj_one K
         rw [d.hXK]
         exact le_iSup₂_of_le 1 A.one_mem h1.ge
       · rw [d.hXK]
@@ -385,10 +380,10 @@ theorem suzs_card_dvd_sub_one {R : Subgroup Y} {g : MulAut Y} {p : ℕ} [hp : Fa
   let σ : Equiv.Perm ↥R := MulAut.toPerm _ τ
   have hσ : σ ^ p ^ 1 = 1 := by
     rw [pow_one, ← map_pow, hτ, map_one]
-  have h := Equiv.Perm.card_compl_support_modEq hσ
-  have hcompl : σ.supportᶜ = {1} := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hcompl : σ.supportFinsetᶜ = {1} := by
     ext v
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hv
       have : g (v : Y) = v := congrArg Subtype.val hv
@@ -472,7 +467,7 @@ theorem suzs_two_rk_le {u a : MulAut Y} {ℓ : ℕ} (hℓ2 : Odd ℓ) (hu : u ^ 
       rk ↥(commSub M (Subgroup.zpowers u)) := by
   set R := commSub M (Subgroup.zpowers u) with hR
   have huR : u ∈ stabSub R :=
-    mem_stabSub_commSub huM (Subgroup.le_normalizer (Subgroup.mem_zpowers u))
+    d321h_stab_commSub huM (Subgroup.le_normalizer (Subgroup.mem_zpowers u))
   obtain ⟨h, hh⟩ := hℓ2
   have hℓpos : 0 < ℓ := by omega
   let δ : ↥R →* ↥R :=
@@ -486,7 +481,7 @@ theorem suzs_two_rk_le {u a : MulAut Y} {ℓ : ℕ} (hℓ2 : Odd ℓ) (hu : u ^ 
   let C' : Subgroup ↥R := (R ⊓ fixV (Subgroup.zpowers a)).subgroupOf R
   have hC'ker : C' ≤ δ.ker := by
     intro r hr
-    have : a (r : Y) = r := Z4d.mem_fixV_zpowers_iff.1 (Subgroup.mem_subgroupOf.1 hr).2
+    have : a (r : Y) = r := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 (Subgroup.mem_subgroupOf.1 hr).2
     rw [MonoidHom.mem_ker]
     ext
     show a (r : Y) * (r : Y)⁻¹ = 1
@@ -494,7 +489,7 @@ theorem suzs_two_rk_le {u a : MulAut Y} {ℓ : ℕ} (hℓ2 : Odd ℓ) (hu : u ^ 
   have hC'range : C' ≤ δ.range := by
     intro c hc
     have hcR : (c : Y) ∈ R := c.2
-    have hac : a (c : Y) = c := Z4d.mem_fixV_zpowers_iff.1 (Subgroup.mem_subgroupOf.1 hc).2
+    have hac : a (c : Y) = c := Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 (Subgroup.mem_subgroupOf.1 hc).2
     set f : ℕ → Y := fun j => (u ^ j) (c : Y) with hf
     have hfR : ∀ j, f j ∈ R := fun j => (((stabSub R).pow_mem huR j) (c : Y)).2 hcR
     have hnorm : ∏ j ∈ Finset.range ℓ, f j = 1 := suzs_norm_commSub hℓpos hu M c hcR
@@ -687,15 +682,15 @@ theorem suzs_rank_lower (hexp : ∀ y : Y, y ^ 2 = 1)
     have := hA.2 a₀ ha₀
     rwa [pow_two] at this
   have huR : u ∈ stabSub R :=
-    mem_stabSub_commSub huM (Subgroup.le_normalizer (Subgroup.mem_zpowers u))
-  have htR : t ∈ stabSub R := mem_stabSub_commSub htM (suzs_mem_normalizer_comm htu)
-  have haR : a₀ ∈ stabSub R := mem_stabSub_commSub (hAM ha₀) (suzs_mem_normalizer_inv ha2 hinv)
+    d321h_stab_commSub huM (Subgroup.le_normalizer (Subgroup.mem_zpowers u))
+  have htR : t ∈ stabSub R := d321h_stab_commSub htM (suzs_mem_normalizer_comm htu)
+  have haR : a₀ ∈ stabSub R := d321h_stab_commSub (hAM ha₀) (suzs_mem_normalizer_inv ha2 hinv)
   have hfreeU : ∀ v ∈ R, u v = v → v = 1 := fun v hv huv =>
     suzs_fixed_eq_one hℓpos hℓodd hu hexp M hv huv
   have hfreeT : ∀ k : ℕ, ¬ (2 ^ n - 1 ∣ k) → ∀ v ∈ R, (t ^ k) v = v → v = 1 := by
     intro k hk v hv htv
     have h1 : v ∈ M ⊓ fixV (Subgroup.zpowers (t ^ k)) :=
-      ⟨hRM hv, Z4d.mem_fixV_zpowers_iff.2 htv⟩
+      ⟨hRM hv, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 htv⟩
     rw [hfree k hk] at h1
     exact Subgroup.mem_bot.1 h1
   have hn6 : n ≠ 6 := by
@@ -716,7 +711,7 @@ theorem suzs_rank_lower (hexp : ∀ y : Y, y ^ 2 = 1)
   have hinv2 : 2 * rk ↥(R ⊓ fixV (Subgroup.zpowers a₀)) ≤ rk ↥R :=
     suzs_two_rk_le hℓodd hu hexp huM hinv haR
   have hfixle : fixV A ≤ fixV (Subgroup.zpowers a₀) := fun v hv =>
-    Z4d.mem_fixV_zpowers_iff.2 (hv a₀ ha₀)
+    Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 (hv a₀ ha₀)
   have h1 : rk ↥(M ⊓ fixV A) ≤ rk ↥(M ⊓ fixV (Subgroup.zpowers a₀)) :=
     rk_mono (inf_le_inf_left _ hfixle)
   have h2 := rk_sup_add_rk_inf R (M ⊓ fixV (Subgroup.zpowers a₀))
@@ -886,7 +881,7 @@ theorem suzSingle_proved
     exact (Subgroup.mem_centralizer_iff.1 (sup_le hX' hA' hξ) x hx).symm
   have hΞW : X ⊔ A ≤ stabSub W := sup_le d.hWX d.hWA
   have hΞM : X ⊔ A ≤ stabSub (W ⊓ fixV P) :=
-    quarter_stable (fun ξ hξ x hx => hcommΛ ξ hξ x (hPΛ hx)) hΞW
+    chief_quarter_stable (fun ξ hξ x hx => hcommΛ ξ hξ x (hPΛ hx)) hΞW
   have hAM : A ≤ stabSub (W ⊓ fixV P) := le_sup_right.trans hΞM
   have hXM : X ≤ stabSub (W ⊓ fixV P) := le_sup_left.trans hΞM
   have hW4 : Nat.card ↥W = Nat.card ↥(W ⊓ fixV P) ^ 4 := (hfix W d.hWΛ).1
@@ -903,9 +898,9 @@ theorem suzSingle_proved
     rwa [inf_right_comm] at this
   have hker : A ⊓ centSub (W ⊓ fixV P) = A ⊓ centSub W := by
     refine le_antisymm (fun a ha => ⟨ha.1, ?_⟩) (fun a ha => ⟨ha.1, fun u hu => ha.2 u hu.1⟩)
-    exact trivial_of_trivial_quarter (fun U hU => (hfix U hU).1) d.hWΛ
+    exact chief_trivial_of_quarter (fun U hU => (hfix U hU).1) d.hWΛ
       (fun l hl => d.hAc a ha.1 l hl) (fun u hu => ha.2 u hu)
-  have h4 := rAV_quarter d.hWA hAM hW4 hC hker
+  have h4 := rAV_quarter_proved d.hWA hAM hW4 hC hker
   have hrat : rAV (autSub A (W ⊓ fixV P)) ≤ ((1 / 2 : ℚ)) := by
     have := d.hrAU
     linarith
@@ -992,7 +987,7 @@ theorem suzSingle_proved
       rw [MulAut.mul_apply, MulAut.mul_apply, hcon k hk _ h1]
       simp
     have hXc : X ≤ centSub (W ⊓ fixV P) := by rw [hXeq]; exact sup_le hKc hK'c
-    exact trivial_of_trivial_quarter (fun U hU => (hfix U hU).1) d.hWΛ
+    exact chief_trivial_of_quarter (fun U hU => (hfix U hU).1) d.hWΛ
       (fun l hl => d.hXc x0 hx0 l hl) (fun u hu => hXc hx0 u hu) w hw
   have hunt : ∃ w ∈ W ⊓ fixV P, u w ≠ w :=
     suzs_u_nontrivial hKs hKnab rfl hcomm hKM hK'M hKnt hxK hx1
@@ -1000,7 +995,7 @@ theorem suzSingle_proved
   have huM : u ∈ stabSub (W ⊓ fixV P) := hXM huX
   have htM : t ∈ stabSub (W ⊓ fixV P) := by
     have : Λ ⊓ Subgroup.normalizer (P : Set (MulAut Y)) ≤ stabSub (W ⊓ fixV P) := by
-      refine le_stabSub_of_forall_mem fun ξ hξ w hw => ⟨d.hWΛ ξ hξ.1 w hw.1, fun p hp => ?_⟩
+      refine RonanD34.leStab_of_inv fun ξ hξ w hw => ⟨d.hWΛ ξ hξ.1 w hw.1, fun p hp => ?_⟩
       have hmem : ξ⁻¹ * p * ξ ∈ P := by
         have := (Subgroup.mem_normalizer_iff.1
           ((Subgroup.normalizer (P : Set (MulAut Y))).inv_mem hξ.2) p).1 hp

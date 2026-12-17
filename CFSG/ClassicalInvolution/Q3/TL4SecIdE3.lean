@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdRed
 public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2
 public import CFSG.ClassicalInvolution.Q3.TL3CentStep
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -40,7 +42,7 @@ theorem center_eq_bot_of_muZ2 (hB3 : GoldschmidtB3Tmp) (hm : EdgelessMember3 R S
   have hdisj : Disjoint S₀ (Subgroup.zpowers c) := by
     rw [Subgroup.disjoint_def]
     intro x hxS hxc
-    rcases mem_zpowers_of_orderOf_two hc hxc with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hc hxc with h | h
     · exact h
     · subst h
       rcases hut.unique x (hS₀K hxS) hcc with h' | h'
@@ -82,13 +84,13 @@ theorem center_eq_bot_of_muZ2 (hB3 : GoldschmidtB3Tmp) (hm : EdgelessMember3 R S
         ← Subgroup.mem_center_iff.mp hdZ s]
       group
     have hdd : d * d = 1 := by
-      rcases mem_zpowers_of_orderOf_two hc hdc with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_two hc hdc with h | h
       · rw [h, mul_one]
       · rw [h, hcc]
     rw [hsd, hgt2, hdd, mul_one] at h1
     exact h1.symm
   have hEdge := hm.edgeless
-  have hd' : d = 1 ∨ d = c := mem_zpowers_of_orderOf_two hc hdc
+  have hd' : d = 1 ∨ d = c := eq_one_or_eq_of_mem_zpowers_two hc hdc
   rcases hut.unique s (hS₀K hs) hss with hs1 | hs1 <;> rcases hd' with hd1 | hd1 <;>
     rw [hs1, hd1] at hsd
   ·
@@ -137,7 +139,7 @@ theorem secIdE3MuZ2_of (hB3 : GoldschmidtB3Tmp) (hT : MuZ2Table) : SecIdE3MuZ2 :
         · exact (hTL3 p f hl).1
         · exact (hTU3 p f hl).1
       have hi : (genFittingFStar Y).index ≤ 2 := by
-        have := genFittingFStar_normal Y
+        have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
         rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (genFittingFStar Y) with h | h
         · exact absurd h ((Subgroup.nontrivial_iff_ne_bot _).mp hFs.toNontrivial)
         · rw [h, Subgroup.index_top]

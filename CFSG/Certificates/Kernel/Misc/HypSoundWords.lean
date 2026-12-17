@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.HypNative
 public import Certificates.Data.Kernel.Misc.Hyp
+import CFSG.Init.GetElem
+import CFSG.Shared.Certificates.Data.Kernel.Misc.Hyp
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_4
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_6
 
 public section
 
@@ -22,73 +27,6 @@ private noncomputable def wseen (TP : Nat → Nat) (QB PW : Nat) (t : Nat) : Nat
 
 private noncomputable def wcnt (TP : Nat → Nat) (QB PW : Nat) (t : Nat) : Nat :=
   wst TP QB PW t / 2 ^ 693
-
-private theorem wordsK_notB_beq_zero (acc : Nat) (h0 : acc ≠ 0) : notB (acc.beq 0) = true := by
-  cases hb : acc.beq 0
-  · rfl
-  · rw [Nat.beq_eq] at hb
-    exact absurd hb h0
-
-private theorem wordsK_step_zero_left (TP : Nat → Nat) (QB PW h k acc : Nat) (h0 : acc = 0) :
-    wordsK.step TP QB PW h k acc = 0 := by
-  unfold wordsK.step
-  simp [letN_eq, h0]
-
-private theorem wordsK_step_zero_ge (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (hlt : ¬ h < Nat.shiftRight acc 693) :
-    wordsK.step TP QB PW h k acc = 0 := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hb : Nat.blt h (Nat.shiftRight acc 693) = false := by
-    cases hh : Nat.blt h (Nat.shiftRight acc 693)
-    · rfl
-    · rw [Nat.blt_eq] at hh
-      exact absurd hh hlt
-  simp only [andB_eq, hb, Bool.and_false]
-
-private theorem wordsK_step_eq_self (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (h0 : acc ≠ 0) (hlt : h < Nat.shiftRight acc 693)
-    (hseen : bitK (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-      (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)) = true) :
-    wordsK.step TP QB PW h k acc = acc := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hc0 := wordsK_notB_beq_zero acc h0
-  have hc1 : Nat.blt h (Nat.shiftRight acc 693) = true := by rw [Nat.blt_eq]; exact hlt
-  simp only [andB_eq, hc0, hc1, Bool.true_and, hseen]
-
-private theorem wordsK_step_eq_new (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (h0 : acc ≠ 0) (hlt : h < Nat.shiftRight acc 693)
-    (hns : bitK (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-      (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)) = false)
-    (hchk : (Bool.and (Nat.beq (at' 10 QB (Nat.shiftRight acc 693))
-          (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-        (Nat.beq (at' 20 PW (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-          (Nat.add (at' 10 QB h) (Nat.mul 1024 (Nat.mul 23 k))))) = true) :
-    wordsK.step TP QB PW h k acc =
-      Nat.add (Nat.lor (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-          (Nat.shiftLeft 1 (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h))))
-        (Nat.shiftLeft (Nat.succ (Nat.shiftRight acc 693)) 693) := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hc0 := wordsK_notB_beq_zero acc h0
-  have hc1 : Nat.blt h (Nat.shiftRight acc 693) = true := by rw [Nat.blt_eq]; exact hlt
-  simp only [andB_eq, hc0, hc1, Bool.true_and, hns, hchk]
-
-private theorem wordsK_step_eq_zero (TP : Nat → Nat) (QB PW h k acc : Nat)
-    (h0 : acc ≠ 0) (hlt : h < Nat.shiftRight acc 693)
-    (hns : bitK (Nat.land acc (Nat.sub (Nat.shiftLeft 1 693) 1))
-      (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)) = false)
-    (hchk : (Bool.and (Nat.beq (at' 10 QB (Nat.shiftRight acc 693))
-          (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-        (Nat.beq (at' 20 PW (at' 10 (TP (Nat.mul 23 k)) (at' 10 QB h)))
-          (Nat.add (at' 10 QB h) (Nat.mul 1024 (Nat.mul 23 k))))) = false) :
-    wordsK.step TP QB PW h k acc = 0 := by
-  unfold wordsK.step
-  simp only [letN_eq]
-  have hc0 := wordsK_notB_beq_zero acc h0
-  have hc1 : Nat.blt h (Nat.shiftRight acc 693) = true := by rw [Nat.blt_eq]; exact hlt
-  simp only [andB_eq, hc0, hc1, Bool.true_and, hns, hchk]
 
 private theorem wrec_inner (TP : Nat → Nat) (QB PW h : Nat) :
     ∀ m ≤ 31, ∀ acc, acc = wst TP QB PW (31 * h) →
@@ -156,14 +94,6 @@ private theorem shiftLeft_one (n : Nat) : Nat.shiftLeft 1 n = 2 ^ n := by
     rw [Nat.shiftLeft_eq]
   rwa [Nat.one_mul] at h
 
-private theorem shiftLeft_mul (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := by
-  change a <<< b = a * 2 ^ b
-  rw [Nat.shiftLeft_eq]
-
-private theorem shiftRight_div (a b : Nat) : Nat.shiftRight a b = a / 2 ^ b := by
-  change a >>> b = a / 2 ^ b
-  rw [Nat.shiftRight_eq_div_pow]
-
 private theorem land_mask (x : Nat) :
     Nat.land x (Nat.sub (Nat.shiftLeft 1 693) 1) = x % 2 ^ 693 := by
   rw [shiftLeft_one]
@@ -172,7 +102,7 @@ private theorem land_mask (x : Nat) :
 private theorem wcnt_shiftRight (TP : Nat → Nat) (QB PW t : Nat) :
     wcnt TP QB PW t = Nat.shiftRight (wst TP QB PW t) 693 := by
   unfold wcnt
-  exact (shiftRight_div (wst TP QB PW t) 693).symm
+  exact (GMS.SC.shr (wst TP QB PW t) 693).symm
 
 private theorem wseen_land (TP : Nat → Nat) (QB PW t : Nat) :
     wseen TP QB PW t = Nat.land (wst TP QB PW t) (Nat.sub (Nat.shiftLeft 1 693) 1) := by
@@ -251,7 +181,7 @@ private theorem wnew_cnt {st y : Nat}
         (Nat.shiftLeft (Nat.succ (Nat.shiftRight st 693)) 693)) / 2 ^ 693
       = Nat.succ (Nat.shiftRight st 693) := by
   rw [show Nat.shiftLeft (Nat.succ (Nat.shiftRight st 693)) 693
-      = (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693 from shiftLeft_mul _ _]
+      = (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693 from U38PG.shl_eq _ _]
   have hd : ((Nat.lor (Nat.land st (Nat.sub (Nat.shiftLeft 1 693) 1)) (Nat.shiftLeft 1 y))
       + (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693) / 2 ^ 693
       = Nat.succ (Nat.shiftRight st 693) := by
@@ -264,7 +194,7 @@ private theorem wnew_seen {st y : Nat}
         (Nat.shiftLeft (Nat.succ (Nat.shiftRight st 693)) 693)) % 2 ^ 693
       = Nat.lor (Nat.land st (Nat.sub (Nat.shiftLeft 1 693) 1)) (Nat.shiftLeft 1 y) := by
   rw [show Nat.shiftLeft (Nat.succ (Nat.shiftRight st 693)) 693
-      = (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693 from shiftLeft_mul _ _]
+      = (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693 from U38PG.shl_eq _ _]
   have hm : ((Nat.lor (Nat.land st (Nat.sub (Nat.shiftLeft 1 693) 1)) (Nat.shiftLeft 1 y))
       + (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693) % 2 ^ 693
       = Nat.lor (Nat.land st (Nat.sub (Nat.shiftLeft 1 693) 1)) (Nat.shiftLeft 1 y) := by
@@ -434,7 +364,7 @@ private theorem wcnt_final {TP : Nat → Nat} {QB PW : Nat}
       Nat.add (Nat.sub (Nat.shiftLeft 1 693) 1) (Nat.shiftLeft 693 693)) :
     wcnt TP QB PW (31 * 693) = 693 := by
   unfold wcnt
-  rw [h, show Nat.shiftLeft 693 693 = 693 * 2 ^ 693 from shiftLeft_mul _ _]
+  rw [h, show Nat.shiftLeft 693 693 = 693 * 2 ^ 693 from U38PG.shl_eq _ _]
   have hd : (((Nat.sub (Nat.shiftLeft 1 693) 1) + 693 * 2 ^ 693) / 2 ^ 693) = 693 := by
     have hsub : (2 ^ 693).sub 1 < 2 ^ 693 :=
       Nat.sub_lt (Nat.two_pow_pos 693) (by norm_num : 0 < 1)
@@ -448,7 +378,7 @@ private theorem wseen_final {TP : Nat → Nat} {QB PW : Nat}
       Nat.add (Nat.sub (Nat.shiftLeft 1 693) 1) (Nat.shiftLeft 693 693)) :
     wseen TP QB PW (31 * 693) = Nat.sub (Nat.shiftLeft 1 693) 1 := by
   unfold wseen
-  rw [h, show Nat.shiftLeft 693 693 = 693 * 2 ^ 693 from shiftLeft_mul _ _]
+  rw [h, show Nat.shiftLeft 693 693 = 693 * 2 ^ 693 from U38PG.shl_eq _ _]
   have hlt : Nat.sub (Nat.shiftLeft 1 693) 1 < 2 ^ 693 := by
     rw [shiftLeft_one]
     exact Nat.sub_lt (Nat.two_pow_pos 693) (by norm_num : 0 < 1)
@@ -538,10 +468,6 @@ private theorem fd_compP {A B : Nat} {i : Nat} (hi : i < 693) :
   rw [compP_eq]
   exact fd_enc (fun i _ => fd_lt 10 A (fd 10 B i)) hi
 
-private theorem fd_idP {i : Nat} (hi : i < 693) : fd 10 (idP 693 10) i = i := by
-  rw [idP_eq (by norm_num : (693 : Nat) ≤ 2 ^ 10)]
-  exact fd_enc (fun i hi => Nat.lt_of_lt_of_le hi (by norm_num : (693 : Nat) ≤ 2 ^ 10)) hi
-
 private theorem tvWordTabG_cons (U : Array Nat) (p : Nat) (l : List Nat) :
     tvWordTabG U (p :: l) = compT 693 (tvTabsG U)[p]! (tvWordTabG U l) := by
   unfold tvWordTabG
@@ -623,7 +549,7 @@ private theorem ninv_init {U : Array Nat} {TP WT : Nat → Nat} {QB PW : Nat}
       rw [hg, hq, getElem!_pos _ 0 (by simp), Array.getElem_replicate]
     rw [hw, hq, hWT]
     change TR 693 (idT 693) (fd 10 (idP 693 10))
-    exact TR_congr (fun i hi => (fd_idP hi).symm) (idT_TR (by norm_num : 693 < 2 ^ 32))
+    exact TR_congr (fun i hi => (KS.PK.t46_fd_idP hi).symm) (idT_TR (by norm_num : 693 < 2 ^ 32))
 
 private theorem wcnt_mono {TP : Nat → Nat} {QB PW t : Nat}
     (hpos : wst TP QB PW (t + 1) ≠ 0) :
@@ -666,7 +592,7 @@ private theorem wcnt_mono {TP : Nat → Nat} {QB PW t : Nat}
           + Nat.succ (Nat.shiftRight st 693) := by
       unfold wcnt
       rw [hst', show Nat.shiftLeft (Nat.succ (Nat.shiftRight st 693)) 693
-          = (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693 from shiftLeft_mul _ _]
+          = (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693 from U38PG.shl_eq _ _]
       have hd : ((Nat.lor (Nat.land st (Nat.sub (Nat.shiftLeft 1 693) 1)) (Nat.shiftLeft 1 y))
           + (Nat.succ (Nat.shiftRight st 693)) * 2 ^ 693) / 2 ^ 693
           = (Nat.lor (Nat.land st (Nat.sub (Nat.shiftLeft 1 693) 1)) (Nat.shiftLeft 1 y)) / 2 ^ 693
@@ -831,11 +757,11 @@ private theorem ninv_inner {U : Array Nat} {TP WT GI : Nat → Nat} {QB PW : Nat
     · intro c hc
       rw [hct'] at hc
       rcases Nat.lt_succ_iff_lt_or_eq.1 hc with hc | rfl
-      · rw [push_getElem!_lt _ _ (by rw [hN.qsize, hcnst]; exact hc)]
+      · rw [get!_push_lt _ _ (by rw [hN.qsize, hcnst]; exact hc)]
         exact hN.qget c (by rwa [hcnst])
       · have hsz : ns.2.2.size = Nat.shiftRight (K) 693 := by
           rw [hN.qsize, hcnst]
-        rw [← hsz, push_getElem!_size, hsz]
+        rw [← hsz, get!_push_eq, hsz]
         exact hcntpt.symm
     · intro z hz
       rw [hbits z hz]
@@ -937,7 +863,7 @@ theorem words_sound {U : Array Nat} {QB PW : Nat} {TP WT GI : Nat → Nat}
   have hfin : wst TP QB PW (31 * 693) ≠ 0 := by
     rw [hrep]
     have hsl : 0 < Nat.shiftLeft 693 693 := by
-      rw [shiftLeft_mul]; exact Nat.mul_pos (by norm_num) (Nat.two_pow_pos 693)
+      rw [U38PG.shl_eq]; exact Nat.mul_pos (by norm_num) (Nat.two_pow_pos 693)
     exact (Nat.lt_of_lt_of_le hsl (Nat.le_add_left _ _)).ne'
   have hI : WInv TP QB PW (31 * 693) := winv_all hTR hfin hq0 (31 * 693) (le_refl _)
   have hseen := wseen_final (TP := TP) (QB := QB) (PW := PW) hrep
@@ -964,7 +890,7 @@ theorem words_sound {U : Array Nat} {QB PW : Nat} {TP WT GI : Nat → Nat}
     have hfg : ∀ i < 693, fd 10 (WT x) (fd 10 (GI x) i) = i := by
       intro i hi
       have hi' := congrArg (fun z => fd 10 z i) hcomp
-      rw [fd_compP hi, fd_idP hi] at hi'
+      rw [fd_compP hi, KS.PK.t46_fd_idP hi] at hi'
       exact hi'
     have hgf : ∀ i < 693, fd 10 (GI x) (fd 10 (WT x) i) = i := by
       intro i hi
@@ -991,7 +917,7 @@ theorem words_sound {U : Array Nat} {QB PW : Nat} {TP WT GI : Nat → Nat}
       have hfg : ∀ i < 693, fd 10 (WT x) (fd 10 (GI x) i) = i := by
         intro i hi
         have hi' := congrArg (fun z => fd 10 z i) hcomp
-        rw [fd_compP hi, fd_idP hi] at hi'
+        rw [fd_compP hi, KS.PK.t46_fd_idP hi] at hi'
         exact hi'
       have hgf : ∀ i < 693, fd 10 (GI x) (fd 10 (WT x) i) = i := by
         have hperm := (permK_iff.mp (hbase.2 x hx).2.1).2

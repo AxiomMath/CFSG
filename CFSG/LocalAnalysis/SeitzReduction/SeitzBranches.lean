@@ -42,35 +42,24 @@ noncomputable def quotientCenterMulEquiv {H : Type*} [Group H] (hZ : Subgroup.ce
     H ⧸ Subgroup.center H ≃* H :=
   (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
 
-theorem statedClassicalModel_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {t : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
-    (h : Assembly.LowTwoRank.StatedClassicalModel X t n p f) :
-    Assembly.LowTwoRank.StatedClassicalModel Y t n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
-theorem lieModel_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {t : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (h : LieModel X t n p f) :
-    LieModel Y t n p f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
 theorem exactEvenStandardType_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : Recognition.Exact.EvenStandardType X) : Recognition.Exact.EvenStandardType Y := by
   rcases h with ⟨t, n, f, hadm, hm⟩ | ⟨s, ⟨e'⟩⟩
-  · exact Or.inl ⟨t, n, f, hadm, lieModel_of_mulEquiv e hm⟩
+  · exact Or.inl ⟨t, n, f, hadm, LieModel.of_mulEquiv e hm⟩
   · exact Or.inr ⟨s, ⟨e.symm.trans e'⟩⟩
 
 theorem exactEvenStandardException_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : Recognition.Exact.EvenStandardException X) :
     Recognition.Exact.EvenStandardException Y := by
   rcases h with h | h | h | ⟨K, hK, hKf, hcard, ⟨e'⟩⟩ | ⟨K, hK, hKf, hcard, ⟨e'⟩⟩ | h | h | h
-  · exact Or.inl (lieModel_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (lieModel_of_mulEquiv e h))
-  · exact Or.inr (Or.inr (Or.inl (lieModel_of_mulEquiv e h)))
+  · exact Or.inl (LieModel.of_mulEquiv e h)
+  · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
+  · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (lieModel_of_mulEquiv e h))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (lieModel_of_mulEquiv e h)))))))
+      (LieModel.of_mulEquiv e h)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (Nonempty.map (e.symm.trans ·) h)))))))
 

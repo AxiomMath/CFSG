@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeFullCentre1585RowTable
 public import CFSG.LocalAnalysis.StandardType.GGKacTableShapes
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -91,21 +92,6 @@ private theorem ltrv4d2_check_1_triD4 : ltrv4d2_check 1 1 .triD4 0 = true := by 
 
 private theorem ltrv4d2_check_2_triD4 : ltrv4d2_check 1 2 .triD4 0 = true := by decide
 
-private lemma ltrv4d2_not_dvd_neg {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : ¬ 3 ∣ 2 ^ n - 1 := by
-  intro h'
-  have hsub : 3 ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h h'
-  have heq : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
-    have : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    omega
-  rw [heq] at hsub
-  obtain ⟨c, hc⟩ := hsub
-  omega
-
-private lemma ltrv4d2_label_lab (fam : LargeEvenLieTag) (rank twv m : ℕ) (hm : m ≠ 1) :
-    (k0LabelOf fam rank twv m).lab =
-      ⟨(k0LabelOf fam rank twv 2).lab.tag, (k0LabelOf fam rank twv 2).lab.rank, m⟩ := by
-  cases fam <;> simp only [k0LabelOf] <;> split_ifs <;> simp_all
-
 private lemma ltrv4d2_label_transfer (fam : LargeEvenLieTag) (rank twv k n r0 : ℕ)
     (hn : 2 ≤ n) (t : LargeEvenLieTag) (r : ℕ) :
     (k0LabelOf fam rank twv (k * n)).lab = ⟨t, r, r0 * n⟩ ↔
@@ -116,8 +102,8 @@ private lemma ltrv4d2_label_transfer (fam : LargeEvenLieTag) (rank twv k n r0 : 
     have hdiv : n ∣ 1 := ⟨k, by rw [mul_comm]; exact h.symm⟩
     have hle : n ≤ 1 := Nat.le_of_dvd (by norm_num) hdiv
     omega
-  rw [ltrv4d2_label_lab fam rank twv (k * n) hn1,
-    ltrv4d2_label_lab fam rank twv (k * 2) h2]
+  rw [ltrv4d1_label_lab fam rank twv (k * n) hn1,
+    ltrv4d1_label_lab fam rank twv (k * 2) h2]
   constructor
   · intro h
     injection h with h1 h2' h3
@@ -259,7 +245,7 @@ theorem e6RowTableR3_holds : E6RowTableR3 := by
     simp only [ggKacTypeOfLabel, Option.some.injEq, Prod.mk.injEq] at hreq
     have hT : ρ.row.T = .E6 := hreq.1.symm
     have htwb : ρ.row.tw = true := hreq.2.symm
-    have hnot : ¬ 3 ∣ 2 ^ ln - 1 := ltrv4d2_not_dvd_neg h3
+    have hnot : ¬ 3 ∣ 2 ^ ln - 1 := not_three_dvd_two_pow_sub_one_of_add_one h3
     have hd : ρ.row.d = 2 := by rw [ρ.row.d_eq, ite_eq_right hnot]
     have hgood := ltrv4d2_good_of_row (r0 := 3) ρ j hT (Or.inr ⟨htwb, hd⟩) hlabJ hΛn
       ltrv4d2_check_1_twA2 ltrv4d2_check_2_twA2
@@ -294,7 +280,7 @@ theorem e6RowTableR16_holds : E6RowTableR16 := by
     simp only [ggKacTypeOfLabel, Option.some.injEq, Prod.mk.injEq] at hreq
     have hT : ρ.row.T = .E6 := hreq.1.symm
     have htwb : ρ.row.tw = true := hreq.2.symm
-    have hnot : ¬ 3 ∣ 2 ^ ln - 1 := ltrv4d2_not_dvd_neg h3
+    have hnot : ¬ 3 ∣ 2 ^ ln - 1 := not_three_dvd_two_pow_sub_one_of_add_one h3
     have hd : ρ.row.d = 2 := by rw [ρ.row.d_eq, ite_eq_right hnot]
     have hgood := ltrv4d2_good_of_row (r0 := 1) ρ j hT (Or.inr ⟨htwb, hd⟩)
       (by rw [one_mul]; exact hlabJ) hΛn

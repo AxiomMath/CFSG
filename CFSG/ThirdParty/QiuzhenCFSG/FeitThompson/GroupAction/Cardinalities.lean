@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.GroupTheory.QuotientGroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -13,31 +14,17 @@ open Subgroup
 
 section Oddness
 
-/-- If `m` is odd and `n ∣ m`, then `n` is odd. -/
-public theorem CFSG.odd_of_card_dvd {n m : ℕ} (hm : Odd m) (hdvd : n ∣ m) : Odd n :=
-  hm.of_dvd_nat hdvd
-
 end Oddness
 
 section StrictInequalities
 
 variable {G : Type*} [Group G] [Finite G]
 
-/-- If `H` is a non-trivial normal subgroup, then `|G/H| < |G|`. -/
-public lemma CFSG.natCard_quotient_lt_natCard_of_ne_bot (H : Subgroup G) [H.Normal] (hH : H ≠ ⊥) :
-    Nat.card (G ⧸ H) < Nat.card G := by
-  have hH_one_lt : 1 < Nat.card H := (Subgroup.one_lt_card_iff_ne_bot (H := H)).2 hH
-  have hcard_mul : Nat.card G = Nat.card (G ⧸ H) * Nat.card H := by
-    simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (α := G) (s := H))
-  have hlt : Nat.card (G ⧸ H) * 1 < Nat.card (G ⧸ H) * Nat.card H :=
-    Nat.mul_lt_mul_of_pos_left hH_one_lt (Nat.card_pos (α := G ⧸ H))
-  simpa [hcard_mul] using hlt
-
 /-- If `H < K` are subgroups of a finite group, then `|H| < |K|`. -/
 public lemma CFSG.natCard_lt_of_subgroup_lt {H K : Subgroup G} (hHK : H < K) :
     Nat.card H < Nat.card K := by
   let HK : Subgroup K := H.subgroupOf K
-  have hHK_card : Nat.card HK = Nat.card H := natCard_subgroupOf_eq H K hHK.1
+  have hHK_card : Nat.card HK = Nat.card H := CFSG.rankThree_card_subgroupOf_eq H K hHK.1
   have hHK_ne_top : HK ≠ ⊤ := by
     intro htop
     apply hHK.2
@@ -85,7 +72,7 @@ public lemma CFSG.natCard_map_mk'_lt_of_ne_bot (K N : Subgroup G) [N.Normal] (hN
   calc
     Nat.card (K.map (QuotientGroup.mk' N)) = Nat.card (K ⧸ N.subgroupOf K) :=
       natCard_map_mk'_eq K N
-    _ < Nat.card K := natCard_quotient_lt_natCard_of_ne_bot (N.subgroupOf K) hNsub_ne_bot
+    _ < Nat.card K := CFSG.normal_quotient_card_strict (N.subgroupOf K) hNsub_ne_bot
 
 omit [Finite G] in
 /-- If `K.IsComplement' R` and `N ≤ K`, then `|R.map (mk' N)| = |R|`. -/
@@ -136,9 +123,9 @@ omit [Finite G] in
 public theorem CFSG.coprime_card_subgroupOf_sup_of_le (H K R : Subgroup G) (hH_le_K : H ≤ K)
     (hcop : Nat.Coprime (Nat.card K) (Nat.card R)) :
     Nat.Coprime (Nat.card (H.subgroupOf (H ⊔ R))) (Nat.card (R.subgroupOf (H ⊔ R))) := by
-  rw [natCard_subgroupOf_eq H (H ⊔ R) le_sup_left, natCard_subgroupOf_eq R (H ⊔ R) le_sup_right]
+  rw [CFSG.rankThree_card_subgroupOf_eq H (H ⊔ R) le_sup_left, CFSG.rankThree_card_subgroupOf_eq R (H ⊔ R) le_sup_right]
   have hHdvd : Nat.card H ∣ Nat.card K := by
-    rw [← natCard_subgroupOf_eq H K hH_le_K]
+    rw [← CFSG.rankThree_card_subgroupOf_eq H K hH_le_K]
     exact Subgroup.card_subgroup_dvd_card (H.subgroupOf K)
   exact Nat.Coprime.of_dvd_left hHdvd hcop
 

@@ -186,7 +186,7 @@ theorem ks1411HJCoreL37 : KS1411HJCoreL37 := by
         have h1 := isPGLAtP_inv_mul_mem hK hq (isPGLAtP_of_mem_centralizer e hav) ha
         rw [inv_one, one_mul] at h1
         exact ha₁Z h1
-      obtain ⟨a₀, ha₀A, ha₀⟩ := IsConcreteLE.not_le_iff_exists.mp hin
+      obtain ⟨a₀, ha₀A, ha₀⟩ := not_le_iff_exists_mem_notMem.mp hin
       exact (false_of_not_inner hset hX (hvA a haA v hv hav) hv hv1 ⟨a₀, ha₀A, ha₀⟩ hS hT hST
         hsupp).elim
   ·
@@ -234,7 +234,7 @@ theorem ks1411HJCoreL37 : KS1411HJCoreL37 := by
         (fun a ha => hA3 a (Subgroup.mem_inf.mp ha).1) hE (hrange _ hy₁) (hrange _ hy₂) hζ1 hζ h1
       exact conj_of_hess Sec4.Ronan148L.kl3HessTori_holds hset hX hAX htr hS hT hST
     ·
-      obtain ⟨a₀, ha₀A, ha₀⟩ := IsConcreteLE.not_le_iff_exists.mp hin
+      obtain ⟨a₀, ha₀A, ha₀⟩ := not_le_iff_exists_mem_notMem.mp hin
       obtain ⟨y₀, hy₀⟩ := hpgl a₀ ha₀A
       have ha₀C : a₀ ∉ Subgroup.centralizer (Xbar : Set M) := fun h =>
         ha₀ (Subgroup.mem_sup_right h)

@@ -130,7 +130,7 @@ theorem closedIdentityComponent_hyperplane_centralizer_eq
           rw [Set.mem_singleton_iff] at hy
           subst y
           rw [hE]
-          exact mem_sup_right (Subgroup.mem_zpowers e))
+          exact Subgroup.mem_sup_right (Subgroup.mem_zpowers e))
     · intro x hx
       rw [Subgroup.mem_centralizer_iff]
       have hHX : H ≤ Subgroup.centralizer {x} := by

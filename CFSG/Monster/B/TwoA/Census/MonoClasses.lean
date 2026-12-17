@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Census.MonoFibre
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Monster.VisQuot.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem seedAut_zero : seedAut 0 = 1 :=
 theorem decode_centGenArrs_mem
     {j : ℕ} (hj : j < 3) {a : Array ℕ} (ha : a ∈ centGenArrs j) :
     decode a ∈ AutPerm :=
-  mem_AutPerm_of_arr (centGenArr_perm j hj a ha) (centGenArr_aut j hj a ha)
+  mem_AutPerm_of_arr (centGenArr_perm j hj a ha) (CertificateChecks.Batch3018.aut2 j hj a ha)
 
 theorem coe_centAut_eq
     {j k : ℕ} (hj : j < 3) (hk : k < (centGenArrs j).length) :
@@ -111,7 +112,7 @@ theorem decode_comm
       simp [seedArr]; omega) _)
     show decode a * decode (seedArr.getD j #[]) = decode (seedArr.getD j #[]) * decode a
     rw [← decode_amul hca hs, ← decode_amul hs hca,
-      centGenArr_comm j (by rcases hj' with rfl | rfl <;> simp) a ha]
+      CertificateChecks.Batch3018.comm j (by rcases hj' with rfl | rfl <;> simp) a ha]
 
 theorem seedHyp
     {j : ℕ} (hj : j < 3) : SeedHyp j where
@@ -164,11 +165,6 @@ theorem monoPt_mem_fibre
   exact (fibPt_mem_fibre_iff (seedHyp (monoSeed_lt i)) (mem_validList_of_validB hv)).2
     (eligB_of_validB hv)
 
-theorem conj_mul_self {G : Type*} [Group G] (g y : G) (hy : y * y = 1) :
-    g * y * g⁻¹ * (g * y * g⁻¹) = 1 := by
-  calc g * y * g⁻¹ * (g * y * g⁻¹) = g * (y * y) * g⁻¹ := by group
-    _ = 1 := by rw [hy]; group
-
 theorem conj_right (g y : MonoSD) : (g * y * g⁻¹).right = g.right * y.right * g.right⁻¹ := by
   simp
 
@@ -186,7 +182,7 @@ theorem conj_fibre_iff
     calc y.right * seedAut j = y.right * seedAut j * y.right⁻¹ * y.right := by group
       _ = seedAut j * y.right := by rw [this]
   · rintro hc x ⟨hxr, hxx⟩
-    refine ⟨?_, conj_mul_self y x hxx⟩
+    refine ⟨?_, conj_mul_self_of y x hxx⟩
     rw [conj_right, hxr, hc]
     group
 
@@ -265,7 +261,7 @@ theorem exists_conj_mem_fibre
     have key : ∀ j, j = 1 ∨ j = 2 → y.right.1 ∈ conjClass (seedPerm j) →
         ∃ g : MonoSD, g * y * g⁻¹ ∈ fibre (seedAut j) := by
       rintro j hj ⟨g, hg, hgy⟩
-      refine ⟨SemidirectProduct.inr (⟨g, hg⟩ : AutPerm)⁻¹, ?_, conj_mul_self _ y hy⟩
+      refine ⟨SemidirectProduct.inr (⟨g, hg⟩ : AutPerm)⁻¹, ?_, conj_mul_self_of _ y hy⟩
       rw [conj_right, SemidirectProduct.right_inr]
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul, inv_inv, Subgroup.coe_inv,
@@ -352,7 +348,7 @@ theorem monoPt_ne_one
   have hv := monoSign_valid hi
   have hC := bvec_mem_of_mem_validList (mem_validList_of_validB hv)
   have hlt : monoSign.getD i 0 < 2 ^ 24 :=
-    lt_trans (validList_spec.2.2 _ (mem_validList_of_validB hv)).1 (by norm_num)
+    lt_trans (Certificates.certificate3015.2.2 _ (mem_validList_of_validB hv)).1 (by norm_num)
   have hz : codeCls (monoSign.getD i 0) = 0 := by
     have := congrArg Multiplicative.toAdd hl
     simpa using this
@@ -400,7 +396,7 @@ theorem ncard_eligible
           simp only [validB, Bool.and_eq_true]
           exact ⟨by simpa using hb.1, hb.2⟩) e),
     show {n | n ∈ eligList j} = ((eligList j).toFinset : Set ℕ) by ext; simp,
-    Set.ncard_coe_finset, List.toFinset_card_of_nodup (eligList_nodup j), eligList_length j hj]
+    Set.ncard_coe_finset, List.toFinset_card_of_nodup (eligList_nodup j), CertificateChecks.Batch3016.kLen j hj]
 
 theorem monoWord_mem
     (i : ℕ) : monoWord i ∈ C := by

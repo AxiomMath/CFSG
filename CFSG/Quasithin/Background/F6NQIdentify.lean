@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.F6NQSetting
 public import CFSG.Quasithin.Background.F6CatRecogTools2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimePrimeCentralizer
 public import CFSG.Walter.J1Props.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,15 +15,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 namespace F6
-
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] [Finite G] {S : Subgroup G}
-    {g : G} (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  have hS : S.map (MulAut.conj g).toMonoidHom = S := by
-    refine Subgroup.eq_of_le_of_card_ge ?_
-      (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hS
 
 namespace F617Setting
 
@@ -220,7 +214,7 @@ theorem exists_psl2
   ·
     exfalso
     obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     obtain ⟨e, heQ, he1, hex⟩ := exists_ne_one_commute (x := π xK)
       (P := (Q : Subgroup (↥K ⧸ Subgroup.center ↥K)))
       ⟨hQab, fun z hz => by rw [pow_two]; exact hQsq z hz⟩ hQ4 hQn
@@ -237,13 +231,13 @@ theorem exists_psl2
       (by norm_num) heo hxo' hc
   ·
     obtain ⟨hadm, F, _, _, hF, ⟨eF⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     have : Fact p.Prime := ⟨hp⟩
     have hf2 := le_two_of_isStronglyQuasithin hS.sqt hp hp2 hF eF
     have hf1 : f = 1 := by
       interval_cases f
       · rfl
-      · have := odd_sq_mod_eight (hp.odd_of_ne_two hp2)
+      · have := sq_mod_eight_of_odd (hp.odd_of_ne_two hp2)
         omega
     subst hf1
     rw [pow_one] at hq5 h8
@@ -270,7 +264,7 @@ theorem exists_psl2
     obtain ⟨eJ⟩ := hJ
     let ε : ↥K ⧸ Subgroup.center ↥K ≃* CFSG.Open.walterJ1 :=
       eJ.trans CFSG.Walter.walterJ1EquivNative.symm
-    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv_of_mulEquiv ε Q
+    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv ε Q
     have hQ'8 := (CFSG.Walter.J1Props.jankoHyp.sylow_structure Q').1
     have hQcard : Nat.card ↥(Q : Subgroup (↥K ⧸ Subgroup.center ↥K)) = 8 := by
       rw [Nat.card_congr ι.toEquiv, hQ'8]
@@ -281,7 +275,7 @@ theorem exists_psl2
     let P₃ : Sylow 3 CFSG.Open.walterJ1 := Sylow.ofCard (Subgroup.zpowers y) (by
       rw [hY3, hJcard]
       have : (2 ^ 3 * 3 * 5 * 7 * 11 * 19 : ℕ) = 3 ^ 1 * 58520 := by norm_num
-      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num)
@@ -289,7 +283,7 @@ theorem exists_psl2
     have hle : (Q : Subgroup (↥K ⧸ Subgroup.center ↥K)).map ε.toMonoidHom ≤
         Subgroup.normalizer ((P₃ : Subgroup CFSG.Open.walterJ1) : Set CFSG.Open.walterJ1) := by
       rintro _ ⟨z, hz, rfl⟩
-      refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
+      refine mem_normalizer_of_forall fun w hw => ?_
       change w ∈ Subgroup.zpowers y at hw
       change ε z * w * (ε z)⁻¹ ∈ Subgroup.zpowers y
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw

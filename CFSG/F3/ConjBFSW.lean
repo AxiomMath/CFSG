@@ -3,6 +3,9 @@ module
 public import Certificates.Data.CFSGNative.Fi23.Wide
 public import CFSG.F3.ConjBFS
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.Control.Id
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -44,9 +47,6 @@ theorem getT_set {t : Table} {i v k : Nat} (h : i < t.size) (hv : v < 4294967295
     simp only [ofNat_ne_none32 hv, Bool.false_eq_true, ↓reduceIte]
     rw [UInt32.toNat_ofNat_of_lt' (by change v < 4294967296; omega)]
   · rw [ite_eq_right e, ite_eq_right e]
-
-theorem size_set' (t : Table) (i : Nat) (v : UInt32) : (t.set! i v).size = t.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
 
 theorem getT_lt {t : Table} {i v : Nat} (h : getT t i = some v) : i < t.size := by
   unfold getT at h
@@ -200,9 +200,9 @@ theorem kw_new {O : WOrbit} {n : Nat} {keys : Array (Array W)}
   refine ⟨by rw [Array.size_push, hs], fun i hi => ?_, fun i hi => ?_, fun Z i hZ => ?_,
     by rw [Array.size_push, hps], fun i hi => ?_, by rw [Array.size_push, hls], fun i hi => ?_⟩
   · rcases Nat.lt_or_ge i n with h1 | h1
-    · rw [get!_push_lt' _ _ (by rw [hs]; exact h1), hk i h1]
+    · rw [get!_push_lt _ _ (by rw [hs]; exact h1), hk i h1]
     · have e : i = keys.size := by rw [hs]; omega
-      rw [e, get!_push_eq', hs]
+      rw [e, get!_push_eq, hs]
   · rw [Std.HashMap.getElem?_insert]
     rcases Nat.lt_or_ge i n with h1 | h1
     · rw [hne i h1]
@@ -220,13 +220,13 @@ theorem kw_new {O : WOrbit} {n : Nat} {keys : Array (Array W)}
       have := hi2 Z i hZ
       exact ⟨by omega, this.2⟩
   · rcases Nat.lt_or_ge i n with h1 | h1
-    · rw [get!_push_lt' _ _ (by rw [hps]; exact h1), hpk i h1]
+    · rw [get!_push_lt _ _ (by rw [hps]; exact h1), hpk i h1]
     · have e : i = par.size := by rw [hps]; omega
-      rw [e, get!_push_eq', hps, hp]
+      rw [e, get!_push_eq, hps, hp]
   · rcases Nat.lt_or_ge i n with h1 | h1
-    · rw [get!_push_lt' _ _ (by rw [hls]; exact h1), hlk i h1]
+    · rw [get!_push_lt _ _ (by rw [hls]; exact h1), hlk i h1]
     · have e : i = lab.size := by rw [hls]; omega
-      rw [e, get!_push_eq', hls, hl]
+      rw [e, get!_push_eq, hls, hl]
 
 def SInv (O : WOrbit) (qa qb n : Nat) (al bi : Table) (keys : Array (Array W))
     (index : Std.HashMap (Array W) Nat) (alpha beta binv par lab : Table) : Prop :=
@@ -548,14 +548,6 @@ theorem imgB_some {bi binv : Table} {h : Nat} {X : Array W}
         cases h1
     simp only [h2, Bool.false_eq_true, ↓reduceIte]
 
-theorem getElem!_map_range {α : Type} [Inhabited α] {n i : Nat} (g : Nat → α) (h : i < n) :
-    ((Array.range n).map g)[i]! = g i := by
-  rw [getElem!_pos _ _ (by rw [Array.size_map, Array.size_range]; exact h), Array.getElem_map,
-    Array.getElem_range]
-
-theorem loop_bind {β γ : Type} {P : β → Prop} {R : γ → Prop} (x : Id β) (f : β → Id γ)
-    (hx : P x) (hf : ∀ b, P b → R (f b)) : R (x >>= f) := hf x hx
-
 theorem bfs_facts {fa fb fp fl : Nat → Nat} {N : Nat} (hbfs : bfsOrderOK fa fb fp fl N = true) :
     fp 0 = 0 ∧ fl 0 = 0 ∧ cnt fa fb fp fl N = N ∧ ∀ q < N, q < cnt fa fb fp fl q ∧
       ((fa q < cnt fa fb fp fl q ∧ bfsHit fp fl q 1 (fa q) (cnt fa fb fp fl q) =
@@ -568,7 +560,7 @@ theorem bfs_facts {fa fb fp fl : Nat → Nat} {N : Nat} (hbfs : bfsOrderOK fa fb
           fp (bfsHit fp fl q 1 (fa q) (cnt fa fb fp fl q)) = q ∧
           fl (bfsHit fp fl q 1 (fa q) (cnt fa fb fp fl q)) = 2 ∧
           cnt fa fb fp fl (q + 1) = bfsHit fp fl q 1 (fa q) (cnt fa fb fp fl q) + 1)) := by
-  simp only [bfsOrderOK, bAnd_eqP, Bool.and_eq_true, Nat.beq_eq] at hbfs
+  simp only [bfsOrderOK, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hbfs
   obtain ⟨hp0, hl0, hfold⟩ := hbfs
   have hCN : cnt fa fb fp fl N = N := by
     rw [foldUp_eqP] at hfold

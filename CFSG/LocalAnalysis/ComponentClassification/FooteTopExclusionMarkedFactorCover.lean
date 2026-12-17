@@ -45,7 +45,7 @@ theorem footeMarkedFactorCover_of_rankThree (hRL : FooteMarkedRelativeLift)
   have h3 := FooteMarked.three_le_pRank_centralizer_map_fixedShadowAt hKH (hEN.trans hNH) hEK hE
     hE8 (a := ⟨a, haH⟩) haE (LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hAa) hA.1)
   have hAc : IsComponent (relativeShadow H K a) := h71 G t L 𝓢 hset H hH _ _
-    (FooteMarked.orderOf_mk_eq_two ha) hAa hA hP hAT hZ h3
+    (Sol76.Sig.orderOf_mk_eq_two ha) hAa hA hP hAT hZ h3
   have hKA := FooteMarked.map_eq_map_fixedShadowAt hFam hK.2 hKH ha (hEK haE) hAc
   have hKJ : K ≤ FooteMarked.ambientCanonicalLift H (relativeShadow H K a) :=
     le_ambientCanonicalLift_of_isPerfect hK.2.1 hKH hKA.le

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57F
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 public noncomputable section
 
@@ -9,17 +12,6 @@ namespace CFSG.ComponentClassification.Foote5
 open CFSG Subgroup CFSG.ABGLocalTools
 
 variable {G : Type} [Group G]
-
-theorem mem_of_pow_odd_mem {H : Subgroup G} {g : G} {m e : ℕ} (hm : Odd m) (h1 : g ^ m ∈ H)
-    (h2 : g ^ 2 ^ e ∈ H) : g ∈ H := by
-  have hc : Nat.Coprime m (2 ^ e) := Nat.Coprime.pow_right e (Nat.coprime_two_right.mpr hm)
-  have hg := Nat.gcd_eq_gcd_ab m (2 ^ e)
-  rw [hc.gcd_eq_one, Nat.cast_one] at hg
-  have h3 : g = (g ^ m) ^ (Nat.gcdA m (2 ^ e)) * (g ^ 2 ^ e) ^ (Nat.gcdB m (2 ^ e)) := by
-    rw [← zpow_natCast g m, ← zpow_natCast g (2 ^ e), ← zpow_mul, ← zpow_mul, ← zpow_add, ← hg,
-      zpow_one]
-  rw [h3]
-  exact mul_mem (zpow_mem h1 _) (zpow_mem h2 _)
 
 theorem exists_odd_pow_eq_L512 (i r : ℕ) :
     ∃ s : ℕ, (2 * i + 1) ^ r = 1 + 2 * i * s ∧ s % 2 = r % 2 := by
@@ -100,7 +92,7 @@ theorem conj_mem_of_cyclic_mod {M U : Subgroup G} (hUn : ∀ k ∈ M, ∀ u ∈ 
             group
           rw [← h2]
           exact hm1
-        exact mem_of_pow_odd_mem ⟨c - 1, rfl⟩ (by simpa using inv_mem h1) he
+        exact mem_of_pow_odd ⟨c - 1, rfl⟩ (by simpa using inv_mem h1) he
     · right
       obtain ⟨s, hs, hs2⟩ := exists_odd_pow_eq_L512 i m
       rw [← hi] at hs
@@ -114,7 +106,7 @@ theorem conj_mem_of_cyclic_mod {M U : Subgroup G} (hUn : ∀ k ∈ M, ∀ u ∈ 
       have h2 : (p₀ ^ (2 * i)) ^ 2 ^ e ∈ U := by
         rw [← pow_mul, mul_comm, pow_mul]
         exact pow_mem he _
-      have h3 := mem_of_pow_odd_mem hsodd h1 h2
+      have h3 := mem_of_pow_odd hsodd h1 h2
       rw [hj, hi, pow_succ', show p₀⁻¹ * (p₀ * p₀ ^ (2 * i) * u₀) = p₀ ^ (2 * i) * u₀ by group]
       exact mul_mem h3 hu₀
   obtain ⟨i, u, hu, rfl⟩ := hcyc k hk
@@ -135,22 +127,6 @@ theorem conj_mem_of_cyclic_mod {M U : Subgroup G} (hUn : ∀ k ∈ M, ∀ u ∈ 
 section Finite
 
 variable [Finite G]
-
-theorem mem_normalizer_of_conj_mem_L512 {P : Subgroup G} {n : G}
-    (hn : ∀ q ∈ P, n * q * n⁻¹ ∈ P) : n ∈ normalizer (P : Set G) := by
-  have hle : P.map (MulAut.conj n).toMonoidHom ≤ P := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact hn q hq
-  have heq := eq_of_le_of_card_ge hle
-    (le_of_eq (card_map_of_injective (MulAut.conj n).injective).symm)
-  rw [mem_normalizer_iff]
-  intro q
-  refine ⟨hn q, fun hq => ?_⟩
-  have h1 : n * q * n⁻¹ ∈ P.map (MulAut.conj n).toMonoidHom := by rw [heq]; exact hq
-  obtain ⟨q', hq', h2⟩ := h1
-  have h3 : n * q' * n⁻¹ = n * q * n⁻¹ := h2
-  rw [mul_left_inj, mul_right_inj] at h3
-  rwa [← h3]
 
 theorem commute_of_normalizes_of_cyclic_mod {K P W : Subgroup G} (hP : IsSylowOf 2 P K)
     (hWP : W ≤ P) (hKW : ∀ k ∈ K, ∀ w ∈ W, k * w = w * k) {p₀ : G} (hp₀ : p₀ ∈ P)
@@ -177,16 +153,16 @@ theorem commute_of_normalizes_of_cyclic_mod {K P W : Subgroup G} (hP : IsSylowOf
       _ = p₀ ^ i' * p₀ ^ i * (w' * w) := by rw [pow_mul_comm p₀ i i', h3]
       _ = p₀ ^ i' * (p₀ ^ i * w') * w := by group
       _ = p₀ ^ i' * w' * (p₀ ^ i * w) := by rw [h2]; group
-  have hnN : n ∈ normalizer (P : Set G) := mem_normalizer_of_conj_mem_L512 hnP
-  obtain ⟨m, hm, k, hk⟩ := exists_odd_pow_two_element n
+  have hnN : n ∈ normalizer (P : Set G) := mem_normalizer_of_forall_conj_mem hnP
+  obtain ⟨m, hm, k, hk⟩ := exists_odd_pow_two_elt n
   have hn₂P : n ^ m ∈ P := by
-    have hz2 : IsPGroup 2 (zpowers (n ^ m)) := isPGroup_zpowers_of_pow_two hk
+    have hz2 : IsPGroup 2 (zpowers (n ^ m)) := HSFLit.Sec8.isPGroup_zpowers_of_pow hk
     have hzN : zpowers (n ^ m) ≤ normalizer (P : Set G) := zpowers_le.mpr (pow_mem hnN m)
     have hsup := IsPGroup.to_sup_of_normal_left' hP2 hz2 hzN
     have hle : P ⊔ zpowers (n ^ m) ≤ K := sup_le hPK (zpowers_le.mpr (pow_mem hnK m))
     have heq := hP.eq_of_le le_sup_left hle hsup
     rw [← heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   set n₁ := n ^ 2 ^ k with hn₁
   have hn₁m : n₁ ^ m = 1 := by rw [hn₁, ← pow_mul, mul_comm, pow_mul, hk]
   have hn₁N : n₁ ∈ normalizer (P : Set G) := pow_mem hnN _
@@ -219,14 +195,14 @@ theorem commute_of_normalizes_of_cyclic_mod {K P W : Subgroup G} (hP : IsSylowOf
       have h3 : q * δ ^ m = q * 1 := by rw [← h2, mul_one]
       exact mul_left_cancel h3
     obtain ⟨e', he'⟩ := hpow2 δ (hWP hδW)
-    have hδ1 : δ ∈ (⊥ : Subgroup G) := mem_of_pow_odd_mem hm (by rw [hδm]; exact one_mem _)
+    have hδ1 : δ ∈ (⊥ : Subgroup G) := mem_of_pow_odd hm (by rw [hδm]; exact one_mem _)
       (by rw [he']; exact one_mem _)
     rw [mem_bot] at hδ1
     rw [hδ1, mul_one] at hqδ
     calc n₁ * q = n₁ * q * n₁⁻¹ * n₁ := by group
       _ = q * n₁ := by rw [hqδ]
   have hC : n ∈ centralizer ({q} : Set G) := by
-    refine mem_of_pow_odd_mem (H := centralizer ({q} : Set G)) (e := k) hm ?_ ?_
+    refine mem_of_pow_odd (H := centralizer ({q} : Set G)) (e := k) hm ?_ ?_
     · exact mem_centralizer_singleton_iff.mpr (hPab _ hn₂P q hq)
     · exact mem_centralizer_singleton_iff.mpr hn₁q
   exact mem_centralizer_singleton_iff.mp hC
@@ -268,7 +244,7 @@ theorem exists_normal_two_complement {K P : Subgroup G} (hP : IsSylowOf 2 P K)
     have h3 : (⟨k, hk⟩ : K) ^ orderOf k ∈ N := by
       rw [show (⟨k, hk⟩ : K) ^ orderOf k = 1 from Subtype.ext (by simp [pow_orderOf_eq_one])]
       exact one_mem _
-    exact ⟨⟨k, hk⟩, mem_of_pow_odd_mem hko h3 h2, rfl⟩
+    exact ⟨⟨k, hk⟩, mem_of_pow_odd hko h3 h2, rfl⟩
   · intro k hk
     obtain ⟨⟨a, b⟩, hab⟩ := (hcomp.existsUnique ⟨k, hk⟩).exists
     refine ⟨((a : K) : G), ⟨a, a.2, rfl⟩, ((b : K) : G), (hmemQ b).mp b.2, ?_⟩

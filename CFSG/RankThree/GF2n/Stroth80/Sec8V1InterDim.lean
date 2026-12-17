@@ -39,7 +39,7 @@ theorem sec8V1InterDim_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
   have hxcz : ∀ z ∈ Z, (g * s * g⁻¹) * z * (g * s * g⁻¹)⁻¹ = z := fun z hz => by
     rw [← Subgroup.mem_centralizer_iff.mp hxH.2 z hz, mul_inv_cancel_right]
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVg : conjSubgroup g (Vt M (LB M Q B) B Z t) = Ut Q Z (g * s * g⁻¹) := by
     rw [Ut_conj_of_normalizes (hc.conj_Q_eq hg) (hc.conj_Z_eq hg) s, hV]
   have hVgQ : conjSubgroup g (Vt M (LB M Q B) B Z t) ≤ Q := by
@@ -90,7 +90,7 @@ theorem sec8V1InterDim_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
     M₀.card_eq hVgQ hZVg
   have hVcard : Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := hmsp.card_V
   have hcVg' : Nat.card ↥(conjSubgroup g (Vt M (LB M Q B) B Z t)) = Nat.card Z ^ (2 * m + 1) := by
-    rw [card_conjSubgroup, hVcard]
+    rw [natCard_conjSubgroup, hVcard]
   have hrankR : Module.finrank K ↥(LinearMap.range ψ) = 2 * m := by
     have h1 : Nat.card ↥(LinearMap.range ψ) =
         Nat.card ↥(M₀.img (conjSubgroup g (Vt M (LB M Q B) B Z t))) :=

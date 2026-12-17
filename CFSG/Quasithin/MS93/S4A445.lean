@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S4A443
 public import CFSG.Quasithin.MS93.S4A444
 public import CFSG.Quasithin.MS93.S4A44Good
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -233,7 +235,7 @@ theorem IsGoodPathB.commutator_uloc_vv_ne_usup (hC : CentHyp (puAmalgam h.le))
         (zm_le_qv_of_dist_lt _ hp0 (by rw [hd 0 4 (by omega) (by omega)]; omega))))
   apply hpe0
   rw [← hmir]
-  exact le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp hcen)
+  exact le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp hcen)
 
 theorem IsGoodPathB.card_commutator_uloc_vv (hC : CentHyp (puAmalgam h.le))
     (hb6 : 6 < critDist (puAmalgam h.le))
@@ -379,7 +381,7 @@ theorem IsGoodPathB.commutator_uloc_zm_eq_inf (hC : CentHyp (puAmalgam h.le))
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hα
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hE := S46.card_natImage_eq_relIndex h hφ hα hψ hVs
   have hcomm := S46.I464.card_commutator_eq_pow hψ hVs
   rw [hcard, Nat.card_eq_fintype_card] at hcomm
@@ -542,7 +544,7 @@ theorem IsGoodPathB.relIndex_qv_vv_le (hC : CentHyp (puAmalgam h.le))
       stab (puAmalgam h.le) (p (critDist (puAmalgam h.le) + 4)) :=
     (hReq.le.trans inf_le_left).trans ((uloc_le_zm h (isSL3Full_iff_exists_via.mpr
       ⟨F, _, _, φ, hφ⟩) hα).trans ((zm_le_qv_self _ hα hb0).trans (qv_le_stab _ _)))
-  have := finite_stab h hα
+  have := S310.finite_stab_of_isMVtx h hα
   have hfinR : Finite ↥⁅Uloc h.le L (p (critDist (puAmalgam h.le) + 4)),
       ZM (puAmalgam h.le) (p 4)⁆ := Finite.of_injective _ (Subgroup.inclusion_injective hRU)
   have hcR : Nat.card ↥⁅Uloc h.le L (p (critDist (puAmalgam h.le) + 4)),
@@ -689,7 +691,7 @@ theorem IsGoodPathB.commutator_zm_inf_le (hC : CentHyp (puAmalgam h.le))
   have hcen := vv_le_centralizer_zm _ h.hyp20 hp2 (by rw [hd 2 6 (by omega) (by omega)]; omega)
   apply hpe2
   rw [← hmir, ← hR1U']
-  exact le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp (hR1V.trans hcen))
+  exact le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp (hR1V.trans hcen))
 
 end Step3
 

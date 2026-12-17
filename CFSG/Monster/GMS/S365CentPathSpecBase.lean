@@ -10,10 +10,9 @@ public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import CFSG.Monster.GMS.S365CosetSpecBase
 public meta import Certificates.Data.CFSGNative.Co1.S365CentPath
-public meta import CFSG.Monster.GMS.S365Coset
-public import CFSG.Monster.GMS.S365Coset
 public meta import CFSG.Sporadic.Co1.Module.InvReps
 public import CFSG.Sporadic.Co1.Module.InvReps
+import Certificates.Kernel.Co1M.C10043
 
 @[expose] public section
 
@@ -40,7 +39,7 @@ theorem InK.smul_eq {x y κ : Fin 24 → ZMod 2} {g : Co1} (hx : g • x = x) (h
 theorem refPattern :
     FourPattern (toVecD 24 2) (toVecD 24 4) (toVecD 24 cosetBase) := by
   obtain ⟨hx, hy, hxy⟩ := refPair
-  have h := eightCheck_ok
+  have h := CertificateChecks.KernelCo1M.c10043_eight
   simp only [eightCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h40, h42, h44, h46⟩ := h
   refine ⟨hx, hy, hxy, mem_co1Orbit_two_of_lbl (w := 40) (by norm_num) h40, ?_, ?_, ?_⟩

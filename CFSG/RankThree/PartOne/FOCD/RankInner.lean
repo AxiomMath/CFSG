@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.FOCD.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -33,20 +35,9 @@ section Closure
 
 variable {T : Type} [Group T]
 
-theorem commute_of_mem_closure {S : Set T} (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ r ∈ Subgroup.closure S, ∀ s ∈ Subgroup.closure S, r * s = s * r := by
-  have h1 : S ⊆ (Subgroup.centralizer S : Set T) := fun a ha =>
-    Subgroup.mem_centralizer_iff.2 fun b hb => (h b hb a ha)
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer S :=
-    (Subgroup.closure_le _).2 h1
-  intro r hr s hs
-  have := h2 hr
-  rw [← Subgroup.centralizer_closure] at this
-  exact (Subgroup.mem_centralizer_iff.1 this s hs).symm
-
 theorem pow_eq_one_of_mem_closure {S : Set T} {n : ℕ} (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
     (hS : ∀ a ∈ S, a ^ n = 1) : ∀ r ∈ Subgroup.closure S, r ^ n = 1 := by
-  have hc := commute_of_mem_closure h
+  have hc := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm h
   intro r hr
   induction hr using Subgroup.closure_induction with
   | mem x hx => exact hS x hx
@@ -109,7 +100,7 @@ theorem innerCompN_of_rank' [IsSimpleGroup T] (hp : p.Prime) (hA : PRankLeTwo p 
   intro _ b y hbp hyp hby E hE hyN
   by_cases hb1 : b = 1
   · subst hb1
-    rw [centralizer_one_eq_top] at hE
+    rw [StandardType.ExcNonsplit.centralizer_one_eq_top] at hE
     have hs : IsSimpleGroup ↥(⊤ : Subgroup T) := Subgroup.topEquiv.isSimpleGroup
     have hEtop : E = ⊤ := @eq_of_isComponentOf_simple T _ ⊤ E hs hE
     rw [hEtop]
@@ -227,7 +218,7 @@ theorem innerCompN_of_rank' [IsSimpleGroup T] (hp : p.Prime) (hA : PRankLeTwo p 
     rwa [hcardA₁] at this
   have hA₂le : Nat.card A₂ ≤ p ^ 2 :=
     hA (A₂) (fun r hr => pow_eq_one_of_mem_closure hcomm₂ hpow₂ r hr)
-      (fun r hr s hs => commute_of_mem_closure hcomm₂ r hr s hs)
+      (fun r hr s hs => GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm₂ r hr s hs)
   have hA₂card : Nat.card A₂ = p ^ 2 := by nlinarith
   set N : Subgroup T := E ⊔ Subgroup.centralizer (E : Set T) with hN
   have hA₁N : A₁ ≤ A₂ ⊓ N := le_inf hA₁₂ ((Subgroup.zpowers_le.2 hbC).trans le_sup_right)
@@ -253,7 +244,7 @@ theorem innerCompN_of_rank' [IsSimpleGroup T] (hp : p.Prime) (hA : PRankLeTwo p 
   have h23 : p * Nat.card A₂ ≤ Nat.card A₃ := p_mul_card_le_of_not_mem hp hA₂₃ hP₃ hz'A₃ hz'A₂
   have hA₃le : Nat.card A₃ ≤ p ^ 2 :=
     hA A₃ (fun r hr => pow_eq_one_of_mem_closure hcomm₃ hpow₃ r hr)
-      (fun r hr s hs => commute_of_mem_closure hcomm₃ r hr s hs)
+      (fun r hr s hs => GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm₃ r hr s hs)
   rw [hA₂card] at h23
   have : p * p ^ 2 ≤ p ^ 2 := h23.trans hA₃le
   have hp2 : 2 ≤ p := hp.two_le

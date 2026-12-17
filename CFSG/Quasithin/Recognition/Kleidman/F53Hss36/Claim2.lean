@@ -24,10 +24,10 @@ include C
 
 theorem Wnn_le_Qv_of_Zv_le (hZ : Zv α' ≤ Vn β) {ℓ δ : Geo H M} (hℓ : ℓ ∈ nbrs α')
     (hδ : δ ∈ nbrs ℓ) (hne : δ ≠ α') (hd : dist β δ + 3 ≤ bMin H M) : Wnn β ≤ Qv ℓ := by
-  have hvℓ : vtype ℓ = true := vtype_true_of_mem_nbrs_false hℓ C.vtype_alpha'
-  have hvδ : vtype δ = false := vtype_false_of_mem_nbrs_true hδ hvℓ
-  have hℓδ : ℓ ∈ nbrs δ := mem_nbrs_comm hδ
-  have hα'ℓ : α' ∈ nbrs ℓ := mem_nbrs_comm hℓ
+  have hvℓ : vtype ℓ = true := Stellmacher.tabE_vtype_of_adj_false hℓ C.vtype_alpha'
+  have hvδ : vtype δ = false := F53B3.vtype_nbr_of_true hδ hvℓ
+  have hℓδ : ℓ ∈ nbrs δ := S42B1.nbrs_symm hδ
+  have hα'ℓ : α' ∈ nbrs ℓ := S42B1.nbrs_symm hℓ
   have hWδ : Wnn β ≤ stab δ := C.Wnn_le_stab_of_dist C.vtype_beta (by omega)
   have hWc : Wnn β ≤ Subgroup.centralizer (Zv α' : Set G) := by
     intro x hx

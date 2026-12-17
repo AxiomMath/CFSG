@@ -7,6 +7,7 @@ public import CFSG.Adapters.RankTwoModelTransports
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.DicksonNonLocal
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem rankOneSyl_top_of_isPSL_two_cs5 {G : Type} [Group G] [Finite G] {n : ℕ
   have hfin : Finite PSL(2, GaloisField 2 n) := Finite.of_equiv G e.toEquiv
   have hB : fusionBenderBorel G (2 ^ n) 1 :=
     (bender_psl2_borel_full n hn).map_mulEquiv e.symm
-  obtain ⟨P, hPS⟩ := exists_sylow_of_isSylowTwoOf_top_cs5 hS
+  obtain ⟨P, hPS⟩ := QA24.exists_sylow_two_of_top hS
   obtain ⟨hSE, -, hzexp, hZcard, hQcard⟩ := hB P
   subst hPS
   have hQcard' : Nat.card ↥(P : Subgroup G) = 2 ^ n := by simpa using hQcard
@@ -49,7 +50,7 @@ theorem rankOneSyl_top_of_isPSL_two_cs5 {G : Type} [Group G] [Finite G] {n : ℕ
       ⟨Subgroup.le_normalizer hxS, ⟨g⁻¹ * x * g, Subgroup.le_normalizer (B6.mem_conjSub.mp hxg),
         by simp [mul_assoc]⟩⟩
     have hd := Subgroup.orderOf_dvd_natCard _ hxM
-    obtain ⟨k, hk⟩ := exists_two_pow_eq_one_of_mem_cs5 hS.2.1 hxS
+    obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem hS.2.1 hxS
     have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
     have hodd' : Odd (orderOf x) := hodd.of_dvd_nat hd
     have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=

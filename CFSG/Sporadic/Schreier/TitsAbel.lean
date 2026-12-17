@@ -3,6 +3,11 @@ module
 public import CFSG.Sporadic.Schreier.TitsAbelCheck
 public import CFSG.Sporadic.Schreier.TitsStab
 public import Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Sporadic.Tits.Final2268
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -13,19 +18,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 section GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj {R : Subgroup G} [Finite R] {s : G}
-    (h : ∀ r ∈ R, s * r * s⁻¹ ∈ R) : s ∈ Subgroup.normalizer (R : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun r => ⟨h r, fun hr => ?_⟩
-  let f : R → R := fun x => ⟨s * x * s⁻¹, h x x.2⟩
-  have hf : Function.Injective f := fun a b e => by
-    have := congrArg Subtype.val e
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨r', hr'⟩ := Finite.injective_iff_surjective.1 hf ⟨_, hr⟩
-  have e := congrArg Subtype.val hr'
-  simp only [f, mul_left_inj, mul_right_inj] at e
-  exact e ▸ r'.2
 
 theorem commutator_le_of_gens {H N : Subgroup G} {X : Set G} (hHX : H = Subgroup.closure X)
     [hN : (N.subgroupOf H).Normal] (hcomm : ∀ x ∈ X, ∀ y ∈ X, tcomm x y ∈ N) :
@@ -58,21 +50,21 @@ end GroupTheory
 theorem titsR_chainArrays :
     ChainArrays titsQR (titsRArrs.extract 0 3) titsRArrs (baseArr 1755 titsRBase)
       (wordsArr 3 8 titsRDerivations) :=
-  chainArrays_ofArrays' titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  chainArrays_ofArrays' CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem mem_titsS_iff_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g) :
     inS a = true ↔ g ∈ titsS := by
   rw [← titsQS_facts.2.2.1]
-  exact siftA_iff_mem_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    (by norm_num : 0 < 4) titsLocalChains_check.2.1 ha
+  exact siftA_iff_mem_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (by norm_num : 0 < 4) CertificateChecks.KernelSpor.Tits2268.chains.2.1 ha
 
 theorem mem_titsR_iff_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g) :
     inR a = true ↔ g ∈ titsR := by
   rw [← titsQR_facts.2.2.1]
-  exact siftA_iff_mem_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    (by norm_num : 0 < 4) titsLocalChains_check.2.2.2.2.2.1 ha
+  exact siftA_iff_mem_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (by norm_num : 0 < 4) CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.2.2.1 ha
 
 @[expose] def titsSGen (i : ℕ) : Equiv.Perm (Fin 1755) := permOfArr 1755 titsSArrs[i]!
 
@@ -80,12 +72,12 @@ theorem mem_titsR_iff_sift
 
 theorem titsSGen_rep
     {i : ℕ} (hi : i < 3) : Rep 1755 titsSArrs[i]! (titsSGen i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsSArrs_size]; omega)
 
 theorem titsRGen_rep
     {i : ℕ} (hi : i < 3) : Rep 1755 titsRArrs[i]! (titsRGen i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsRArrs_size]; omega)
 
 theorem titsS_eq_closure :
@@ -118,14 +110,14 @@ theorem titsAbel_prov
   refine ⟨_, hu, _, hv, wordIn 13 titsT cw, (mem_titsS_iff_sift hrep).1 hsift, ?_⟩
   exact eq_of_eqA (titsRGen_rep hk) (rep_compA (rep_compA (rep_inv_of_isInvA hrep hinv)
     (rep_commArr (titsSGen_rep hu) (titsSGen_rep hv)
-      (isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
         (by rw [titsSArrs_size]; omega))
-      (isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
         (by rw [titsSArrs_size]; omega)))) hrep) heq
 
 theorem titsSGen_inv {a : ℕ} (ha : a < 3) :
     isInvA 1755 titsSArrs[a]! (invCand 1755 titsSArrs[a]!) = true :=
-  isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsSArrs_size]; omega)
 
 theorem titsSGen_conj_gen
@@ -154,7 +146,7 @@ theorem titsS_le_normalizer :
     titsS ≤ Subgroup.normalizer (titsR : Set (Equiv.Perm (Fin 1755))) := by
   rw [titsS_eq_closure, Subgroup.closure_le]
   rintro _ ⟨a, rfl⟩
-  exact mem_normalizer_of_conj (titsSGen_conj a.2)
+  exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (titsSGen_conj a.2)
 
 instance titsR_normal :
     (titsR.subgroupOf titsS).Normal :=
@@ -168,9 +160,9 @@ theorem titsS_commutator_le :
   have := commutator_le_of_gens (H := titsS) (N := titsR) titsS_eq_closure (by
     rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
     exact (mem_titsR_iff_sift (rep_commArr (titsSGen_rep a.2) (titsSGen_rep b.2)
-      (isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
         (by rw [titsSArrs_size]; omega))
-      (isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
         (by rw [titsSArrs_size]; omega)))).1 (titsAbel_check.2.2.2.2.2 a a.2 b b.2))
   exact this
 
@@ -214,11 +206,11 @@ theorem titsR_eq_commutator :
 
 theorem titsX_rep :
     Rep 1755 titsXArr titsX :=
-  rep_wordArr_titsT titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_wordArr_titsT CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsY_rep :
     Rep 1755 titsYArr titsY :=
-  rep_wordArr_titsT titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_wordArr_titsT CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsX_mem_titsS :
     titsX ∈ titsS :=
@@ -282,10 +274,6 @@ theorem titsYbar_sq :
   have := (mem_titsR_iff_sift (titsXY_rep 0 2)).1 titsAbel_check2.2.2.2.2.2.1
   simpa using inv_mem this
 
-theorem pow_mod_eq {G : Type*} [Monoid G] {x : G} {n : ℕ} (hx : x ^ n = 1) (m : ℕ) :
-    x ^ (m % n) = x ^ m := by
-  conv_rhs => rw [← Nat.mod_add_div m n, pow_add, pow_mul, hx, one_pow, mul_one]
-
 @[expose] def titsAbelMap :
 
     Multiplicative (ZMod 4) × Multiplicative (ZMod 2) →* TitsSR where
@@ -338,7 +326,7 @@ theorem card_TitsSR :
     Nat.card TitsSR = 8 := by
   rw [← Subgroup.index_eq_card]
   have h := Subgroup.card_mul_index (titsR.subgroupOf titsS)
-  rw [card_subgroupOf_eq titsR_le_titsS, titsQR_facts.2.2.2, titsQS_facts.2.2.2] at h
+  rw [natCard_subgroupOf titsR_le_titsS, titsQR_facts.2.2.2, titsQS_facts.2.2.2] at h
   omega
 
 theorem card_C4C2 : Nat.card (Multiplicative (ZMod 4) × Multiplicative (ZMod 2)) = 8 := by

@@ -5,6 +5,11 @@ public import CFSG.Quasithin.EmptyFaithful.S146zRL3Case
 public import CFSG.Quasithin.EmptyFaithful.S146zRL3B
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.Quasithin.Background.GoldschmidtS146PGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,19 +22,6 @@ open scoped Pointwise
 section Normalizers
 
 variable {X : Type*} [Group X]
-
-theorem q_mem_normalizer_inf {A B : Subgroup X} {z : X}
-    (hA : z ∈ Subgroup.normalizer (A : Set X)) (hB : z ∈ Subgroup.normalizer (B : Set X)) :
-    z ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA y, hB y]
-
-theorem q_mem_normalizer_sup {A B : Subgroup X} {z : X}
-    (hA : z ∈ Subgroup.normalizer (A : Set X)) (hB : z ∈ Subgroup.normalizer (B : Set X)) :
-    z ∈ Subgroup.normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 end Normalizers
 
@@ -70,7 +62,7 @@ theorem q_exists_odd_mem_inf (hF : CaseIFacts N₁ N₂ ŝ) {Kh : Subgroup X} (h
     have hb1 : b ≠ 1 := fun h => hk1 (by simp [h])
     have hbN : ŝ⁻¹ * b * ŝ ∈ N₁ := by
       have : b ∈ N₁.map (MulAut.conj ŝ).toMonoidHom := hF.conj ▸ hb
-      exact QWr.mem_map_conj.mp this
+      exact mem_conj_map.mp this
     have hbK : ŝ⁻¹ * b * ŝ ∈ Kh := by
       have hbK0 : b ∈ Kh := by simpa using hk
       have := (Subgroup.mem_normalizer_iff.mp hŝ b).mp hbK0
@@ -158,8 +150,8 @@ theorem q_inner_of_mem_hatT (h12 : Stage14612PartP) (S : Setting146 G T M)
   set That := imageOTwoQuot (mcOf T) T with hThat
   have hKhle : Kh ≤ N₁ ⊔ N₂ := by
     calc Kh ≤ imageOTwoQuot (mcOf T) (K₁ ⊔ conjSub s K₁) :=
-          q_image_mono (hKz ▸ le_conjClosure _ _)
-      _ = N₁ ⊔ N₂ := q_image_sup hK₁G hK₂G
+          imageOTwoQuot_mono (hKz ▸ le_conjClosure _ _)
+      _ = N₁ ⊔ N₂ := imageOTwoQuot_sup hK₁G hK₂G
   have hTK : ∀ z ∈ That, z ∈ Subgroup.normalizer (Kh : Set (OTwoQuot (mcOf T))) := fun z hz =>
     q_image_mem_normalizer (hred.isHTM.1.1.trans (le_normalizer_oTwoUpper H)) hz
   have key : ∀ z ∈ That, z ∈ Subgroup.normalizer (N₁ : Set (OTwoQuot (mcOf T))) →
@@ -168,7 +160,7 @@ theorem q_inner_of_mem_hatT (h12 : Stage14612PartP) (S : Setting146 G T M)
     intro z hz hzN
     have h2 := q_mem_normalizer_snd hF hbot hzN
     exact normalizer_le_normalizer_oTwoUpper _
-      (q_mem_normalizer_inf hzN (q_mem_normalizer_sup (hTK z hz) h2))
+      (mem_normalizer_inf_of_mem hzN (mem_normalizer_sup' (hTK z hz) h2))
   have hNnorm : (N₁ ⊔ N₂) ≤ Subgroup.normalizer ((N₁ ⊔ N₂ : Subgroup (OTwoQuot (mcOf T))) :
       Set (OTwoQuot (mcOf T))) := Subgroup.le_normalizer
   have hSyl0 : IsSylowTwoOf (That ⊓ (N₁ ⊔ N₂)) (N₁ ⊔ N₂) := by
@@ -206,7 +198,7 @@ theorem q_inner_of_mem_hatT (h12 : Stage14612PartP) (S : Setting146 G T M)
   refine l3_inner_of_normalizes_ambient (N₁ := N₁) (R := That ⊓ N₁)
     (Y := oTwoUpper (N₁ ⊓ (Kh ⊔ N₂))) ⟨hL'⟩ inf_le_right
     ((oTwoUpper_le _).trans inf_le_left) hSyl.2.1 hSyl.2.2
-    (fun r hr => key r hr.1 (Subgroup.le_normalizer hr.2)) (S146A.oTwoUpper_idem _) hYne h7 htN ?_
+    (fun r hr => key r hr.1 (Subgroup.le_normalizer hr.2)) (S15221.oTwoUpper_idem_eq _) hYne h7 htN ?_
   intro z hz
   exact (Subgroup.mem_normalizer_iff.mp (key t ht htN) z).mp hz
 

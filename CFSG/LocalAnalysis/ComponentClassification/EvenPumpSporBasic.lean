@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpSporBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -11,8 +12,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.RestrictedStd.Spor (CompsSatisfy IsoInvariant transportAut)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.SolMax (card_of_mulEquiv_alt dvd_card_of_alt
-  factorial_div_two_ne_of_lt exact_component_of_oddCore card_fixedSubgroup_congr
-  fixedSubgroup_conj_eq)
+  factorial_div_two_ne_of_lt exact_component_of_oddCore card_fixedSubgroup_congr)
 
 @[expose] def NoEvenAltBelow (N : ℕ) (Y : Type) [Group Y] : Prop :=
   ∀ m : ℕ, Even m → 10 ≤ m → m.factorial / 2 ≤ N → IsEmpty (Y ≃* alternatingGroup (Fin m))
@@ -53,7 +53,7 @@ theorem compsSatisfy_noEvenAltBelow_of_quasisimple {N : ℕ} {X : Type} [Group X
     (hX : IsQuasisimple X) (hZ : center X ≠ ⊥) : CompsSatisfy X (NoEvenAltBelow N) := by
   intro B hB m hm hm10 _
   refine ⟨fun f => hZ ?_⟩
-  have hBt := RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hX hB
+  have hBt := OddSelector.eq_top_of_isComponent_quasisimple hX hB
   let g : X ≃* alternatingGroup (Fin m) :=
     (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hBt.symm)).trans f
   have h1 := Subgroup.map_center_eq g
@@ -81,15 +81,15 @@ theorem false_of_noEvenAlt_comps {S : Type} [Group S] [Finite S] [IsSimpleGroup 
   · obtain ⟨ht2, -, -, -⟩ := h.inner hna ht
     have hfix : fixedSubgroup σ = centralizer ({t} : Set S) := by
       rw [ht]
-      exact fixedSubgroup_conj_eq t
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
     let φ := MulEquiv.subgroupCongr hfix
-    exact (hin t ht2 _ (isComponent_map_mulEquiv φ hcomp) m hm hm10 hmN).false
+    exact (hin t ht2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp) m hm hm10 hmN).false
       ((L.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans (eL.trans eP))
   · have hfix : Sporadic.Schreier.fixSub σ = fixedSubgroup σ := by
       ext x
       exact Iff.rfl
     let φ := MulEquiv.subgroupCongr hfix.symm
-    exact (hout σ hσσ hout' _ (isComponent_map_mulEquiv φ hcomp) m hm hm10 hmN).false
+    exact (hout σ hσσ hout' _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp) m hm hm10 hmN).false
       ((L.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans (eL.trans eP))
 
 theorem evenPumpSporClauseFor_of_comps {s : TauCeti.SporadicName}
@@ -104,7 +104,7 @@ theorem evenPumpSporClauseFor_of_comps {s : TauCeti.SporadicName}
   intro S _ _ _ hna ⟨e⟩ σ P h hex m hm hm10 ⟨eP⟩
   exact false_of_noEvenAlt_comps hna
     (fun σ hσ => oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ)
+      (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ)
     (hin S inferInstance hna ⟨e⟩) (hout S inferInstance hna ⟨e⟩) h hex hm hm10 eP
 
 theorem outer_noEvenAlt_of_forall_inner {s : TauCeti.SporadicName}

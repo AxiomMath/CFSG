@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGXInLUDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GUniMat
 public import CFSG.Monster.B.TwoA.Sp8.GenActionHom
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -16,19 +18,6 @@ open CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J : Subgroup G} {n : ℕ} {K : Type} [Field K] [Finite K]
-
-private theorem lup8u2b_charP_two (hK : Nat.card K = 4) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, hs, m, hsp, hm⟩ := FiniteField.card' (K := K)
-  have hm2 : s ^ (m : ℕ) = 2 ^ 2 := by
-    rw [← hm, ← Nat.card_eq_fintype_card, hK]
-    norm_num
-  have h1 : s ∣ 2 ^ 2 := by
-    rw [← hm2]
-    exact dvd_pow_self s m.ne_zero
-  have h2 : s ∣ 2 := hsp.dvd_of_dvd_pow h1
-  have hs2 : s = 2 := (Nat.prime_dvd_prime_iff_eq hsp Nat.prime_two).mp h2
-  rwa [hs2] at hs
 
 private theorem lup8u2b_witData {G : Type} [Group G] {Bs L : Subgroup G} {n : ℕ} {K : Type} [Field K]
     [Finite K] (M : lup8f_UnitaryMarking Bs L n K)
@@ -85,7 +74,7 @@ noncomputable def lup8f_frame0_of_eps (hperf : commutator ↥L = ⊤)
     (heps : lup8f_EpsOver M C.N eps) :
     lup8f_UFrame0 (lup8f_HT L Bs) C.N (lup8f_L' L Bs) (lup8f_E' L Bs) n K := by
   classical
-  haveI hchar : CharP K 2 := lup8u2b_charP_two M.card_K
+  haveI hchar : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card M.card_K
   let H := lup8f_HT L Bs
   let L' : Subgroup H := lup8f_L' L Bs
   let E' : Subgroup H := lup8f_E' L Bs

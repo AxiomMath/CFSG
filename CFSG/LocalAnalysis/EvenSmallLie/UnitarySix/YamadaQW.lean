@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQWData
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.LemmaQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -35,7 +38,7 @@ theorem mem_Q₁ {q : G} : q ∈ d.Q₁ ↔ ∃ x ∈ d.X₁, ∃ y ∈ d.D, q =
   · rintro ⟨x, hx, y, hy, rfl⟩; exact ⟨x, hx, y, hy, rfl⟩
 
 theorem mem_D_iff {y : G} : y ∈ d.D ↔ y ∈ d.D₄ ∨ y * d.t ∈ d.D₄ := by
-  rw [← h.withT_D₄, Data.withT, mem_sup_zpowers_of_normalizer h.t_mem_normalizer_D₄
+  rw [← h.withT_D₄, Data.withT, mem_sup_zpowers_of_sq_mem h.t_mem_normalizer_D₄
     (by rw [h.t_sq]; exact one_mem _), h.t_inv]
 
 omit [Finite G] h in
@@ -56,7 +59,7 @@ theorem X₁_comm {x y : G} (hx : x ∈ d.X₁) (hy : y ∈ d.X₁) : x * y = y 
     · exact h.u₁_comm_u₂
     · exact h.u₁_comm_u₂.symm
     · rfl
-  exact comm_of_mem_closure hS (h.X₁_le_closure hx) (h.X₁_le_closure hy)
+  exact closure_comm hS (h.X₁_le_closure hx) (h.X₁_le_closure hy)
 
 theorem Q₁_eq_closure : d.Q₁ = closure ((d.X₁ : Set G) ∪ d.D₄ ∪ {d.t}) := by
   refine le_antisymm (sup_le (fun x hx => subset_closure (Or.inl (Or.inl hx))) ?_)
@@ -115,7 +118,7 @@ omit hθ in
 theorem conj_mem_M₁ {g : G} {M : Matrix (Fin 8) (Fin 8) (ZMod 2)}
     (hg : ∀ v, g * h.kap hd₀ v * g⁻¹ = h.kap hd₀ (M.mulVec v))
     (hM : ∀ v, hiSum (M.mulVec v) = hiSum v) : g ∈ normalizer (h.M₁ hd₀ hB hV : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   rintro _ ⟨v, hv, rfl⟩
   exact ⟨M.mulVec v, by show hiSum (M.mulVec v) = 0; rw [hM, hv], (hg v).symm⟩
 
@@ -167,7 +170,7 @@ theorem commQ₁_le_M₁ : ⁅d.Q₁, d.Q₁⁆ ≤ h.M₁ hd₀ hB hV := by
 
 omit hd₀ hB hθ in
 theorem X₁_le_normalizer_V₂ : d.X₁ ≤ normalizer (d.V₂ : Set G) := fun x hx =>
-  mem_normalizer_of_conj_mem fun y hy => by
+  mem_normalizer_of_forall fun y hy => by
     have e : x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y := by group
     rw [e]
     exact mul_mem (d.V₁_le_V₂ (h.comm_X₁_V₂ hV hx hy)) hy
@@ -262,11 +265,11 @@ theorem mem_D₄_of_cent {q : G} (hq : q ∈ d.Q₁)
     apply h.kap_injective hd₀ hB hV hθ
     rw [← h.conj_Q₁_kap hd₀ hB hV hθ k v ε w, hc _ hw, mul_inv_cancel_right]
   have h₁ : h.kap hd₀ vw₁ ∈ d.Z₂S ⊔ d.V₁ :=
-    mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
+    Subgroup.mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
   have h₂ : h.kap hd₀ vw₂ ∈ d.Z₂S ⊔ d.V₁ :=
-    mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
+    Subgroup.mem_sup_left ((h.kap_mem_Z₂S_iff hd₀ hB hV hθ _).mpr (by decide))
   have h₃ : h.kap hd₀ vn ∈ d.Z₂S ⊔ d.V₁ :=
-    mem_sup_right ((h.kap_mem_V₁_iff hd₀ hB hV hθ _).mpr (by decide))
+    Subgroup.mem_sup_right ((h.kap_mem_V₁_iff hd₀ hB hV hθ _).mpr (by decide))
   rcases moved_test k ε hkε with hm | hm | hm
   · exact absurd (hfix _ h₁) hm
   · exact absurd (hfix _ h₂) hm

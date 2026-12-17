@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E6EvenInvolutionCommutant
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.Chevalley.E6GraphLeviRealization
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -86,19 +87,6 @@ theorem nMat2_sq : nMat2 k * nMat2 k = 0 := by
 theorem nMat3_sq : nMat3 k * nMat3 k = 0 := by
   simp only [nMat3, Matrix.add_mul, Matrix.mul_add, E_mul_E]
   simp
-
-theorem eq_zero_or_eq_one_of_card (hk : Nat.card k = 2) (c : k) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra hc
-  rw [not_or] at hc
-  have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; norm_num)
-  have : Fintype k := Fintype.ofFinite k
-  have h0c : (0 : k) ≠ c := fun h => hc.1 h.symm
-  have h3 : ({0, 1, c} : Finset k).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [h0c]), Finset.card_pair (Ne.symm hc.2)]
-  have h4 := Finset.card_le_univ ({0, 1, c} : Finset k)
-  rw [h3, ← Nat.card_eq_fintype_card, hk] at h4
-  omega
 
 theorem comm_of_comm_one_add {B s : SpecialLinearGroup (Fin 6) k}
     {M : Matrix (Fin 6) (Fin 6) k} (hs : (s : Matrix (Fin 6) (Fin 6) k) = 1 + M)

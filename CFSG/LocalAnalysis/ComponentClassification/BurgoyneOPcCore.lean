@@ -36,17 +36,11 @@ theorem blkDiag_smul (n : ℕ) (a : K) (W : Matrix (Fin 2) (Fin 2) K) :
   rw [Matrix.smul_apply, blkDiag_apply, blkDiag_apply]
   split_ifs <;> simp
 
-theorem blkDiag_one' (n : ℕ) : blkDiag n (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [blkDiag, diagonal_one, map_one]
-
 theorem eq_of_blkDiag_eq {n : ℕ} (hn : 0 < n) {W W' : Matrix (Fin 2) (Fin 2) K}
     (h : blkDiag n W = blkDiag n W') : W = W' := by
   ext a b
   have e := congrFun (congrFun h (pairEquiv n (⟨0, hn⟩, a))) (pairEquiv n (⟨0, hn⟩, b))
   simpa only [blkDiag_apply, eq_self_iff_true, ↓reduceIte] using e
-
-theorem blkDiag_transpose' (n : ℕ) (W : Matrix (Fin 2) (Fin 2) K) :
-    (blkDiag n W)ᵀ = blkDiag n Wᵀ := blkDiag_transpose n W
 
 theorem wMat_transpose (a b : K) : (wMat a b)ᵀ = wMat a b := diagonal_transpose _
 
@@ -84,7 +78,7 @@ theorem pc_core (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {c : K} (hc : c ≠ 0)
   have hRs : (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ = R := by
     rw [hR, blkDiag_transpose, wMat_transpose]
   have hA2 : (g.val.left : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * g.val.left = c • 1 := by
-    rw [hgA, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one']
+    rw [hgA, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one]
   have hmem : ∀ X : GL (Fin n) K, (X : Matrix (Fin n) (Fin n) K)ᵀ * X = 1 →
       kronGL K n X ∈ isoCent R g.val.left := fun X hX =>
     kronGL_mem_isoCent_blkDiag hR hgA hX
@@ -114,7 +108,7 @@ theorem pc_core (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {c : K} (hc : c ≠ 0)
     rw [← blkDiag_mul, ← blkDiag_mul, ← hblk, ← hgA]
     exact hDA
   refine ⟨hτ1, D₀ 0 0, D₀ 1 0, ?_⟩
-  rw [hblk, eq_of_commute_jMat hc hD₀j, blkDiag_add, blkDiag_smul, blkDiag_smul, blkDiag_one']
+  rw [hblk, eq_of_commute_jMat hc hD₀j, blkDiag_add, blkDiag_smul, blkDiag_smul, blkDiag_one]
   congr 2 <;> rw [← eq_of_commute_jMat hc hD₀j]
 
 theorem pc_oddCoreIn_eq_bot_three (hK : ringChar K ≠ 2) (hK3 : Nat.card K = 3) (hn : 3 ≤ n)
@@ -144,7 +138,7 @@ theorem pc_oddCoreIn_eq_bot_three (hK : ringChar K ≠ 2) (hK3 : Nat.card K = 3)
   obtain ⟨g', rfl⟩ := hsurj y hy
   obtain ⟨hτ1, x, z, hxz⟩ := pc_core hK hn hc hR hker hinj hB hg1 hgA hcd hy
   set A := blkDiag n (jMat c) with hA
-  have hA2 : A * A = c • 1 := by rw [hA, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one']
+  have hA2 : A * A = c • 1 := by rw [hA, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one]
   set D := (g'.val.left : Matrix (Fin (2 * n)) (Fin (2 * n)) K) with hD
   have hD2 : D * D = (x ^ 2 + c * z ^ 2) • 1 + (2 * x * z) • A := by
     rw [hxz]

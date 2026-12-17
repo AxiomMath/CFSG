@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAS3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -29,7 +33,7 @@ theorem conj_t (ht2 : t * t = 1) {h : X} (hh : h ∈ normalizer (E.T₃ : Set X)
     ∃ g ∈ E.T₃, h * t * h⁻¹ = g * t * g⁻¹ := by
   have hzh := E.h_z ht2 hh
   set y := h * t * h⁻¹ with hy
-  have hyT : y ∈ E.T₃ := Sec7.conj_mem_of_mem_normalizer hh (E.T₂_le_T₃ P.t_mem)
+  have hyT : y ∈ E.T₃ := conj_mem_of_normalizer hh (E.T₂_le_T₃ P.t_mem)
   have hy2 : y * y = 1 := by
     rw [hy, show h * t * h⁻¹ * (h * t * h⁻¹) = h * (t * t) * h⁻¹ by group, ht2]; group
   have hyw : y * P.w * y⁻¹ = P.z * P.w := by
@@ -88,7 +92,7 @@ theorem max_T₃ (ht2 : t * t = 1) {R : Subgroup X} (hR : IsPGroup 2 R) (hle : E
 
 include hw in
 theorem ts_mem_normalizer_U₁ : t * E.s ∈ normalizer (P.U₁ : Set X) := by
-  refine mul_mem P.t_mem_normalizer_U₁ (mem_normalizer_of_conj_le fun g hg => ?_)
+  refine mul_mem P.t_mem_normalizer_U₁ (od_mem_normalizer_of_conj_subset fun g hg => ?_)
   obtain ⟨hgT, hgw⟩ := P.mem_U₁.mp hg
   refine P.mem_U₁.mpr ⟨E.conj_mem hgT, ?_⟩
   have hwi : E.s⁻¹ * P.w * E.s = P.w := inv_fix hw
@@ -112,7 +116,7 @@ theorem ts_sq_mem_U₁ : t * E.s * (t * E.s) ∈ P.U₁ := by
       rw [show (t * E.s * (t * E.s)) * P.w * (t * E.s * (t * E.s))⁻¹ =
         (t * E.s) * ((t * E.s) * P.w * (t * E.s)⁻¹) * (t * E.s)⁻¹ by group, h1,
         P.flip_mul_z hz h1]
-    exact comm_of_conj h2
+    exact comm_of_conj' h2
 
 omit [Finite X] in
 theorem ts_not_mem_U₁ : t * E.s ∉ P.U₁ := fun h => E.hsT (by
@@ -128,7 +132,7 @@ theorem Ustar_le : E.Ustar ≤ E.T₃ :=
 
 include hw in
 theorem not_conjTo_Ustar (ht2 : t * t = 1) {m : X} (hm : m ∈ E.Ustar) : ¬ ConjTo t m := by
-  rcases Sec7.mem_or_of_mem_sup_zpowers (E.ts_mem_normalizer_U₁ hw)
+  rcases mem_or_of_mem_sup_zpowers (E.ts_mem_normalizer_U₁ hw)
     (by rw [pow_two]; exact E.ts_sq_mem_U₁ hw) hm with h | h
   · exact P.noconj m (P.mem_U₁.mp h).1 (P.mem_U₁.mp h).2
   · intro hc

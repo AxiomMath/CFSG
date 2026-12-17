@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubD4Fix
 import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4Field
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem noU42At_fieldType_D4 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
     rcases hσT with h | h
     · exact hσ1 h
     · exact hσ1 (by rw [h, one_pow])
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 3 ^ 2 := by norm_num
@@ -155,7 +156,7 @@ theorem i1429SubD4_holds : I1429SubLieAt SubIsD4 := by
   have hout' : MulAut.congr φ β ∉
       CFSG.HardMathSupport.Solomon.LocalBalance.innerAut
         (adjointGroup Tag.D4 (GaloisField q.p q.exponent)) := fun h =>
-    hout ((congr_mem_range_conj_iff φ β).1 h)
+    hout ((congr_mem_range_iff φ β).1 h)
   have key : NoU42At (MulAut.congr φ β) := by
     obtain ⟨g, a, σ, ε, hε, hαeq, hσ3, hcase⟩ :=
       outer_cube_normal_form_cases (MulAut.congr φ β) hβ' hout'
@@ -166,6 +167,6 @@ theorem i1429SubD4_holds : I1429SubLieAt SubIsD4 := by
     · subst hσ1
       exact noU42At_d4_graph g a ε (Nat.pos_of_ne_zero hε0) hε _ hαeq hβ'
   obtain ⟨hI', ⟨eI⟩⟩ := component_transport φ rfl hI
-  exact key _ hI' ((Nat.card_congr eI.toEquiv).symm.trans (I1431Z.card_eq_of_u4two hU))
+  exact key _ hI' ((Nat.card_congr eI.toEquiv).symm.trans (CatB.U48.card_of_isU4two hU))
 
 end CFSG.LocalAnalysis.GLTheoremA

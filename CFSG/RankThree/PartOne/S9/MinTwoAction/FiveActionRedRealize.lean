@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FiveActionRedSetup
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.LiftingModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -127,11 +129,11 @@ theorem exists_realization_of_atom (hq2 : q ≠ 2) {A D R : Subgroup G} [hDq : F
   have hmemX : ∀ x : ↥D, (x : G) ∈ X ↔ x ∈ X₀ := fun x =>
     ⟨fun ⟨y, hy, hyx⟩ => by rwa [← Subtype.ext hyx], fun hx => ⟨x, hx, rfl⟩⟩
   have hLX : L ≤ Subgroup.normalizer (X : Set G) := by
-    refine le_normalizer_of_conj_mem fun c hc g hg => ?_
+    refine le_normalizer_of_forall_conj fun c hc g hg => ?_
     obtain ⟨x, hx, rfl⟩ := hg
     exact ⟨(⟨c, hc⟩ : ↥L) • x, hX₀inv ⟨c, hc⟩ x hx, rfl⟩
   have hΦX : inSubgroup frattini X = (X₀ ⊓ frattini ↥D).map D.subtype := by
-    rw [inSubgroup_frattini_map' D.subtype D.subtype_injective X₀, hX₀frat]
+    rw [OddCore37.inSubgroup_frattini_map D.subtype D.subtype_injective X₀, hX₀frat]
     rfl
   have hXfrat : X ⊓ inSubgroup frattini D = inSubgroup frattini X := by
     rw [hΦX]

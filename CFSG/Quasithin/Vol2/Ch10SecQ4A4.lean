@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ4C1
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,24 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C1
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {K T : Subgroup G}
-
-omit [Finite G] in
-theorem map_center_eq_inf (K : Subgroup G) :
-    (Subgroup.center ↥K).map K.subtype = K ⊓ Subgroup.centralizer (K : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    refine ⟨k.2, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.mp hk ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxK, hxc⟩
-    refine ⟨⟨x, hxK⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hxc y y.2
-
-omit [Finite G] in
-theorem card_center_eq (K : Subgroup G) :
-    Nat.card (Subgroup.center ↥K) = Nat.card ↥(K ⊓ Subgroup.centralizer (K : Set G)) := by
-  rw [← map_center_eq_inf, Subgroup.card_map_of_injective K.subtype_injective]
 
 omit [Finite G] in
 theorem inf_centralizer_le_blockQ (hK : IsShort2 K) :
@@ -62,13 +48,6 @@ theorem mk_mem_center_of_mem_blockQ [hN : ((blockU K).subgroupOf K).Normal]
     Subgroup.commutator_mem_commutator ((blockQ K).inv_mem hq) (K.inv_mem k.2)
   rw [commutatorElement_def, inv_inv, inv_inv] at hmem
   simpa [mul_assoc] using hmem
-
-theorem card_center_sl2_five :
-    Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5))) = 2 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity).toEquiv,
-    show max (Fintype.card (Fin 2)) 1 = 2 by simp]
-  exact (IsPrimitiveRoot.neg_one 5 (by norm_num)).card_rootsOfUnity
 
 omit [Finite G] in
 theorem blockQ_le_blockU_of_center [((blockU K).subgroupOf K).Normal]
@@ -102,7 +81,7 @@ theorem blockQ_eq_sup_of_c113 (h113 : ASInputs.AS_C_1_13) (hT : IsSylowTwoOf T (
       rw [Subgroup.mem_bot]
       apply e.injective
       rw [map_one]
-      refine alt5_center _ fun h => ?_
+      refine alternatingGroup_five_center _ fun h => ?_
       have := (Subgroup.mem_center_iff.mp hy (e.symm h)).symm
       simpa using congrArg e this
     have hQU := blockQ_le_blockU_of_center hc
@@ -117,7 +96,7 @@ theorem blockQ_eq_sup_of_c113 (h113 : ASInputs.AS_C_1_13) (hT : IsSylowTwoOf T (
     obtain ⟨⟨z, hzc⟩, hz⟩ := z, hz1.1
     have hz0 : z ≠ 1 := fun h => hz (Subtype.ext h)
     have hzZ : (z : G) ∈ K ⊓ Subgroup.centralizer (K : Set G) := by
-      rw [← map_center_eq_inf]
+      rw [← map_center]
       exact ⟨z, hzc, rfl⟩
     have hzU : (z : G) ∉ blockU K := fun h => hz0 (Subtype.ext (hZU _ hzZ h))
     have hcK : Nat.card (Subgroup.center (↥K ⧸ (blockU K).subgroupOf K)) = 2 := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -83,9 +84,6 @@ theorem nf_inv (hzx : z * x = x * z) (hzy : z * y = y * z) (hyx : y * x = x * y 
     (nf_pow_mul (fun _ h => nf_x_mul hzx h) (4 * b)
       (nf_pow_mul (fun _ h => nf_z_mul h) (4 * a) nf_one))
 
-theorem pow_five_mod {u : X} (hu : u ^ 5 = 1) (m : ℕ) : u ^ m = u ^ (m % 5) := by
-  conv_lhs => rw [← Nat.div_add_mod m 5, pow_add, pow_mul, hu, one_pow, one_mul]
-
 @[expose] def nfk (z x y : X) (k : ℕ) : X := z ^ (k / 25) * x ^ (k / 5 % 5) * y ^ (k % 5)
 
 theorem exists_nf_of_mem (hzx : z * x = x * z) (hzy : z * y = y * z)
@@ -104,7 +102,7 @@ theorem exists_nf_of_mem (hzx : z * x = x * z) (hzy : z * y = y * z)
   have e1 : (25 * (a % 5) + 5 * (b % 5) + c % 5) / 25 = a % 5 := by omega
   have e2 : (25 * (a % 5) + 5 * (b % 5) + c % 5) / 5 % 5 = b % 5 := by omega
   have e3 : (25 * (a % 5) + 5 * (b % 5) + c % 5) % 5 = c % 5 := by omega
-  rw [e1, e2, e3, ← pow_five_mod hz, ← pow_five_mod hx, ← pow_five_mod hy]
+  rw [e1, e2, e3, ← pow_mod_five hz, ← pow_mod_five hx, ← pow_mod_five hy]
 
 theorem card_eq_of_nf (hzx : z * x = x * z) (hzy : z * y = y * z)
     (hyx : y * x = x * y * z ^ t) (hz : z ^ 5 = 1) (hx : x ^ 5 = 1) (hy : y ^ 5 = 1)

@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.Uniqueness.Section4Lemma45
 public import CFSG.GH74.Uniqueness.Section4Involutory
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +65,7 @@ theorem ZDData.toXData {Z : Set X} {M L : Subgroup X}
   · intro g hg d hd
     obtain ⟨d', hd', rfl⟩ := hd
     have h1 : (commutator ↥L).map (conjEquivOfMemNormalizer L g hg).toMonoidHom ≤ commutator ↥L := by
-      rw [map_commutator_of_surjective _ (conjEquivOfMemNormalizer L g hg).surjective]
+      rw [map_commutator_top _ (conjEquivOfMemNormalizer L g hg).surjective]
     refine ⟨conjEquivOfMemNormalizer L g hg d', h1 (Subgroup.mem_map_of_mem _ hd'), ?_⟩
     rfl
   · intro g hg o ho
@@ -68,7 +74,7 @@ theorem ZDData.toXData {Z : Set X} {M L : Subgroup X}
       pPrimeCore_map_le ↥L (conjEquivOfMemNormalizer L g hg) (Subgroup.mem_map_of_mem _ ho'), ?_⟩
     rfl
   · rw [hOdef, Subgroup.card_map_of_injective hinj]
-    exact odd_card_pPrimeCore ↥L
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥L
   · intro d hd
     obtain ⟨d', hd', rfl⟩ := hd
     have hmem : ⁅u, d'⁆ ∈ ⁅zpowers u, commutator ↥L⁆ :=
@@ -149,18 +155,18 @@ theorem ZDSetup.exists_involution_not_mem (S : ZDSetup X Z M) {H : Subgroup X} (
     have : (⟨l, hl⟩ : ↥L) ∈ B := htop ▸ Subgroup.mem_top _
     exact (Subgroup.mem_inf.mp this).1
   · have hzB : (⟨z, hzL⟩ : ↥L) ∈ B := Subgroup.mem_inf.mpr ⟨hzM, hzL⟩
-    refine Simple.even_card_of_mem_orderOf_eq_two hzB ?_
+    refine even_card_of_orderOf_eq_two hzB ?_
     rw [Subgroup.orderOf_mk]
     exact S.invariant.1 z hz
   · intro g hg
     by_contra hev
     have hev' : Even (Nat.card ↥(B ⊓ conjugate B g)) := Nat.not_odd_iff_even.mp hev
-    obtain ⟨t, ht, ht2⟩ := Simple.exists_mem_orderOf_eq_two_of_even_card hev'
+    obtain ⟨t, ht, ht2⟩ := exists_involution_of_even hev'
     obtain ⟨htB, htg⟩ := Subgroup.mem_inf.mp ht
     have htM : (t : X) ∈ M := (Subgroup.mem_inf.mp htB).1
     have ht2' : orderOf (t : X) = 2 := by rw [Subgroup.orderOf_coe]; exact ht2
     have htZ : (t : X) ∈ Z := hall (t : X) t.2 ht2'
-    have hgt : g * t * g⁻¹ ∈ B := mem_conjugate_iff.mp htg
+    have hgt : g * t * g⁻¹ ∈ B := Bender.mem_conjugate_iff_mul_inv.mp htg
     have hgtM : (g : X) * (t : X) * (g : X)⁻¹ ∈ M := (Subgroup.mem_inf.mp hgt).1
     have hginv : (g : X)⁻¹ ∈ M := by
       apply S.prodDisc.mem_of_conj_mem htZ htM
@@ -212,23 +218,17 @@ theorem centralizer_le_of_isStronglyEmbedded {G : Type} [Group G] [Finite G] {B 
   by_contra hgB
   have hodd := hB.2.2 g hgB
   have htg : t ∈ B ⊓ conjugate B g := by
-    refine Subgroup.mem_inf.mpr ⟨htB, mem_conjugate_iff.mpr ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨htB, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     have : g * t = t * g := Subgroup.mem_centralizer_singleton_iff.mp hg
     have e : g * t * g⁻¹ = t := by rw [this]; group
     rw [e]; exact htB
-  exact (Nat.not_even_iff_odd.mpr hodd) (Simple.even_card_of_mem_orderOf_eq_two htg ht2)
+  exact (Nat.not_even_iff_odd.mpr hodd) (even_card_of_orderOf_eq_two htg ht2)
 
 omit [Finite X] in
 theorem isStronglyEmbedded_subgroupOf_congr {L D : Subgroup X} (h : L = D) :
     IsStronglyEmbedded (M.subgroupOf D) → IsStronglyEmbedded (M.subgroupOf L) := by
   subst h
   exact id
-
-omit [Finite X] in
-theorem inf_subgroupOf_self (M L : Subgroup X) : (M ⊓ L).subgroupOf L = M.subgroupOf L := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  exact ⟨fun h => h.1, fun h => ⟨h, x.2⟩⟩
 
 theorem ZDSetup.exists_centralizer_bad (S : ZDSetup X Z M)
     (h45 : ∀ N : Subgroup X, N.Normal → Group.IsSolvable ↥N → N = ⊥)
@@ -310,7 +310,7 @@ theorem ZDSetup.exists_centralizer_bad (S : ZDSetup X Z M)
       · intro o ho hwo
         have : w = o := mul_left_cancel hwo
         subst this
-        exact hw1 (eq_one_of_mem_of_sq_eq_one hNodd ho hww)
+        exact hw1 (eq_one_of_mul_self_of_odd hNodd ho hww)
     have hab2 : a * b ∈ D := D.mul_mem haD hbD
     have habsq : (a * b) * (a * b) = 1 := by
       calc (a * b) * (a * b) = a * (b * a) * b := by group
@@ -478,7 +478,7 @@ theorem ZDSetup.false_of_centralizer_bad
     · intro o ho hdo
       have : d = o := mul_left_cancel hdo
       subst this
-      exact hd1 (eq_one_of_mem_of_sq_eq_one hNodd ho hdd)
+      exact hd1 (eq_one_of_mul_self_of_odd hNodd ho hdd)
   have hZd : ∀ y ∈ Z, y ∈ H → ∃ d ∈ D, y = u * d ∧ orderOf d = 2 := by
     intro y hy hyH
     obtain ⟨⟨d, hd, hyd⟩, -⟩ := hD.zset y hy (hZH y hy hyH)

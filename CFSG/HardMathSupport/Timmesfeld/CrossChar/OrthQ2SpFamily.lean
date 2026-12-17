@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SymplecticOrder
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SymplecticPlane
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SymplecticFamily
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_spInnerLift_eq (hK : Nat.card K = 2) (hr : 3 ≤ r)
   have hσ : σ = RingEquiv.refl K := ringEquiv_eq_refl_of_card_two hK σ
   have hμ : multiplier r K A = 1 := by
     have h0 : ((multiplier r K A : Kˣ) : K) ≠ 0 := Units.ne_zero _
-    rcases eq_zero_or_one_of_card hK ((multiplier r K A : Kˣ) : K) with h | h
+    rcases eq_zero_or_eq_one_of_card hK ((multiplier r K A : Kˣ) : K) with h | h
     · exact absurd h h0
     · exact Units.ext h
   have hAS : (A : GL (Fin r ⊕ Fin r) K) ∈ StatedSp r K := by
@@ -98,7 +100,7 @@ theorem spFixedLayer_facts {ℓ f p : ℕ} [Finite K] (hℓ : ℓ.Prime) (hf : 1
       simp only [hl, h42.1, h42.2, and_self, ↓reduceIte]
     rw [himg]
     exact spListed_facts hp hB hinj hcent
-      ((commutator_le_self _).trans (spFixedFactor_le_centralizer x))
+      ((Subgroup.commutator_le_self _).trans (spFixedFactor_le_centralizer x))
       (commutator_normalized (spFixedFactor_normalized x)) hq
   · have himg : spFixedLayerImage x = (spFixedFactor x).map (proj r K) := by
       unfold spFixedLayerImage
@@ -115,7 +117,7 @@ theorem proj_mem_spFixedLayerImage_of_commutator {x t : StatedSp r K} (hl : SpFi
   simp only [hl, ↓reduceIte]
   split_ifs
   · exact ht
-  · exact commutator_le_self _ ht
+  · exact Subgroup.commutator_le_self _ ht
 
 theorem spBlocks_three_two [Finite K] (hK : Nat.card K = 2) (hr : 3 ≤ r) {x : StatedSp r K}
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) : SpPrimaryBlocks 2 1 3 x (proj r K x) := by
@@ -312,7 +314,7 @@ theorem localDeltaIn_eq_bot_psp_three_two [Finite K] (hK : Nat.card K = 2) (hr :
     spEndHom.comp (Dh.subtype.comp e.symm.toMonoidHom)
   have hact : ∀ x : Z3, act ρ x = spEnd ((e.symm (Multiplicative.ofAdd x) : Dh) : StatedSp r K) :=
     fun x => rfl
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have hfaith : ∀ x, act ρ x = 1 → x = 0 := fun x hx => by
     rw [hact, spEnd_eq_one_iff] at hx
     have h1 : e.symm (Multiplicative.ofAdd x) = 1 := Subtype.ext hx
@@ -320,7 +322,7 @@ theorem localDeltaIn_eq_bot_psp_three_two [Finite K] (hK : Nat.card K = 2) (hr :
     exact h2
   have hiso : ∀ x u v, spForm r K (act ρ x u) (act ρ x v) = spForm r K u v := fun x u v => by
     rw [hact]
-    exact spForm_spEnd_spEnd' _ u v
+    exact CTP.spEnd_isometry _ u v
   have hpN : ∀ φ ∈ Rset, Even (finrank K (fixOf ρ {x | dot φ x = 0})) := fun φ hφ =>
     even_finrank_fixOf_N spForm_isAlt spForm_nondegenerate ρ hiso hφ
   have hp1 : ∀ x : Z3, x ≠ 0 → Even (finrank K (fixOf ρ {x})) := fun x hx =>

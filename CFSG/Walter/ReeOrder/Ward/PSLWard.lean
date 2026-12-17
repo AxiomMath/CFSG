@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.Ward.PSLData
+import CFSG.Mathlib.Basic.Complex.Basic
 
 public section
 
@@ -71,7 +72,7 @@ variable {L : Type} [Group L] [Fintype L] {q : ℕ} {e : ℤ} (D : PSLData L q e
 @[expose] noncomputable def J'E : D.E := ⟨D.J', D.J'_mem⟩
 
 theorem beta_J'_cases (β : D.E →* ℂˣ) : β D.J'E = 1 ∨ β D.J'E = -1 := by
-  apply units_sq_eq_one
+  apply units_eq_one_or_neg_one_of_sq
   rw [← map_pow]
   have : D.J'E ^ 2 = 1 := Subtype.ext (by
     change D.J' ^ 2 = 1

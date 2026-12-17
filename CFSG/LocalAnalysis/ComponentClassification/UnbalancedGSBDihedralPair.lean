@@ -3,6 +3,10 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -22,11 +26,6 @@ theorem zpow_val_eq_of_cast_eq (hr : orderOf r = 4) (a : ZMod 4) (k : ℤ)
   rw [zpow_eq_zpow_iff_modEq, hr, ← ZMod.intCast_eq_intCast_iff]
   push_cast
   rw [ZMod.natCast_zmod_val]
-  exact h
-
-theorem conj_zpow_of_rel (hrel : b * r * b⁻¹ = r⁻¹) (k : ℤ) : b * r ^ k * b⁻¹ = r ^ (-k) := by
-  have h := map_zpow (MulAut.conj b) r k
-  rw [MulAut.conj_apply, MulAut.conj_apply, hrel, inv_zpow'] at h
   exact h
 
 theorem zpow_mul_of_rel (hrel : b * r * b⁻¹ = r⁻¹) (k : ℤ) : r ^ k * b = b * r ^ (-k) := by
@@ -169,22 +168,6 @@ theorem r_two_sq : (DihedralGroup.r 2 : DihedralGroup 4) ^ 2 = 1 := by decide
 
 theorem r_two_inv : (DihedralGroup.r 2 : DihedralGroup 4)⁻¹ = DihedralGroup.r 2 := by decide
 
-theorem r_two_comm (g : DihedralGroup 4) : g * DihedralGroup.r 2 = DihedralGroup.r 2 * g := by
-  revert g
-  decide
-
-theorem r_two_ne_one : (DihedralGroup.r 2 : DihedralGroup 4) ≠ 1 := by decide
-
-theorem mem_zpowers_eq_one_or_eq {G : Type*} [Group G] {g x : G} (hg : orderOf g = 2)
-    (hx : x ∈ zpowers g) : x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hg]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
 variable {H : Type*} [Group H]
 
 structure Model (φ₀ φ₁ : DihedralGroup 4 →* H) (z τ : H) (μ : ℕ) : Prop where
@@ -324,7 +307,7 @@ theorem elem_eq_iff (hM : Model φ₀ φ₁ z τ μ) (m m' : PairCoord) :
     have hwmem : φ₀ (g'⁻¹ * g) ∈ zpowers z := by
       rw [← hM.inter]
       exact mem_inf.mpr ⟨⟨_, rfl⟩, hw ▸ ⟨_, rfl⟩⟩
-    rcases mem_zpowers_eq_one_or_eq hM.orderOf_z hwmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hM.orderOf_z hwmem with h1 | h1
     · left
       have hg : g'⁻¹ * g = 1 := hM.inj₀ (by rw [h1, map_one])
       have hh : h' * h⁻¹ = 1 := hM.inj₁ (by rw [← hw, h1, map_one])
@@ -453,7 +436,7 @@ theorem klein_closure {G : Type*} [Group G] {z u : G} (hz : orderOf z = 2)
     apply le_bot_iff.mp
     intro x hx
     obtain ⟨hxz, hxu⟩ := mem_inf.mp hx
-    rcases mem_zpowers_eq_one_or_eq hu hxu with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hu hxu with h | h
     · rw [h]
       exact one_mem _
     · exact absurd (h ▸ hxz) hne
@@ -620,7 +603,7 @@ theorem dihedral_pair_outer_centralizer_square_counts {P : Type*} [Group P] {r b
   have horderU : orderOf u = 2 := orderOf_eq_prime hu2 hu1
   have hune : u ∉ zpowers z := by
     intro h
-    rcases mem_zpowers_eq_one_or_eq hM.orderOf_z h with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hM.orderOf_z h with h1 | h1
     · exact hu1 h1
     · exact huz h1
   obtain ⟨hklein, hcard4⟩ := klein_closure hM.orderOf_z horderU (hzcomm u).symm hune

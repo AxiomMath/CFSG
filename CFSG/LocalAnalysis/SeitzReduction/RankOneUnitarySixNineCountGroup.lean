@@ -23,13 +23,6 @@ theorem exists_minimal_subgroup [Finite M] (P : Subgroup M → Prop) {H₀ : Sub
   have hmin := Nat.find_min' hex ⟨H', hle.trans hHH₀, hP', rfl⟩
   exact eq_of_le_of_card_ge hle (hcard ▸ hmin)
 
-theorem closure_comm {S : Set M} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ a ∈ closure S, ∀ b ∈ closure S, a * b = b * a := by
-  have h1 : closure S ≤ centralizer S :=
-    (closure_le _).mpr fun a ha => mem_centralizer_iff.mpr fun b hb => hS b hb a ha
-  intro a ha b hb
-  exact (mem_centralizer_iff.mp (closure_le_centralizer_centralizer S ha) b (h1 hb)).symm
-
 theorem abelian_exponent_of_minimal [Finite M] {S : Subgroup M} {H : Subgroup M}
     (hodd : Odd (Nat.card H)) (hne : H ≠ ⊥) (hconj : ∀ g ∈ S, ∀ h ∈ H, g * h * g⁻¹ ∈ H)
     (hmin : ∀ H' : Subgroup M, H' ≤ H → H' ≠ ⊥ → (∀ g ∈ S, ∀ h ∈ H', g * h * g⁻¹ ∈ H') →

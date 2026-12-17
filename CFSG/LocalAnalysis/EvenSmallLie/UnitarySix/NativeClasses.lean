@@ -92,7 +92,7 @@ theorem card_uS_subgroupOf :
 theorem index_uS :
     (uS.subgroupOf T46).index = 280665 := by
   have h := (uS.subgroupOf T46).card_mul_index
-  rw [card_uS_subgroupOf, card_T46_eq] at h
+  rw [card_uS_subgroupOf, CFSG.Fischer.card_T46] at h
   omega
 
 theorem uS_isPGroup :

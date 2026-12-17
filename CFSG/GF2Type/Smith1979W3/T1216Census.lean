@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1979W3.T1216
 public import CFSG.GF2Type.Smith1979W3.MbarModel
 public import CFSG.LargeExtraspecial.AS35LMain
 public import CFSG.LargeExtraspecial.S3cShult
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,34 +16,11 @@ namespace CFSG.GF2Type.Smith1979W3
 
 open CFSG CFSG.LargeExtraspecial CFSG.LargeExtraspecial.O62 CFSG.GroupTheory.WeirSylow
 
-private theorem finrank_V₀ : Module.finrank (ZMod 2) V₀ = 6 := by
-  rw [Module.finrank_fin_fun]
-
-private theorem card_V₀ : Nat.card V₀ = 64 := natCard_eq_sixtyFour (V := V₀) finrank_V₀
-
-private theorem ncard_zero_qPlus : {v : V₀ | qPlus v = 0}.ncard = 36 := by
-  have hc : {v : V₀ | qPlus v = 0} = {v : V₀ | qPlus v = 1}ᶜ := by
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-    rcases zmod2_eq_zero_or_eq_one (qPlus v) with h | h <;> simp [h]
-  have h1 := Set.ncard_add_ncard_compl {v : V₀ | qPlus v = 1}
-  rw [ncard_qPlus, ← hc, card_V₀] at h1
-  omega
-
-private theorem ncard_zero_qMinus : {v : V₀ | qMinus v = 0}.ncard = 28 := by
-  have hc : {v : V₀ | qMinus v = 0} = {v : V₀ | qMinus v = 1}ᶜ := by
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-    rcases zmod2_eq_zero_or_eq_one (qMinus v) with h | h <;> simp [h]
-  have h1 := Set.ncard_add_ncard_compl {v : V₀ | qMinus v = 1}
-  rw [ncard_qMinus, ← hc, card_V₀] at h1
-  omega
-
 private theorem card_orthogonalGroup_of_ncard_zero {Q : QuadraticForm (ZMod 2) V₀}
     (hQ : Q.polarBilin.Nondegenerate) (h : {v : V₀ | Q v = 0}.ncard = 36) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 40320 := by
   have h1 := S12DW.card_orthogonalGroup_mul_ncard_eq (V := V₀) (Q := Q) hQ (m := 3)
-    (by rw [finrank_V₀])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀])
   rw [h] at h1
   have h2 : 2 ^ (3 ^ 2) * ∏ j ∈ Finset.Icc 1 3, (2 ^ (2 * j) - 1) = 1451520 := by decide
   rw [h2] at h1
@@ -52,7 +30,7 @@ private theorem card_orthogonalGroup_of_ncard_zero' {Q : QuadraticForm (ZMod 2) 
     (hQ : Q.polarBilin.Nondegenerate) (h : {v : V₀ | Q v = 0}.ncard = 28) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 51840 := by
   have h1 := S12DW.card_orthogonalGroup_mul_ncard_eq (V := V₀) (Q := Q) hQ (m := 3)
-    (by rw [finrank_V₀])
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀])
   rw [h] at h1
   have h2 : 2 ^ (3 ^ 2) * ∏ j ∈ Finset.Icc 1 3, (2 ^ (2 * j) - 1) = 1451520 := by decide
   rw [h2] at h1
@@ -61,12 +39,12 @@ private theorem card_orthogonalGroup_of_ncard_zero' {Q : QuadraticForm (ZMod 2) 
 private theorem card_O₀_false : Nat.card (O₀ false) = 40320 := by
   refine card_orthogonalGroup_of_ncard_zero (Q := qModel false) (qModel_nondegenerate false) ?_
   rw [qModel_false]
-  exact ncard_zero_qPlus
+  exact Cert690.ncard_zero_qPlus
 
 private theorem card_O₀_true : Nat.card (O₀ true) = 51840 := by
   refine card_orthogonalGroup_of_ncard_zero' (Q := qModel true) (qModel_nondegenerate true) ?_
   rw [qModel_true]
-  exact ncard_zero_qMinus
+  exact Cert690.ncard_zero_qMinus
 
 private theorem card_Ω₀_false : Nat.card (Ω₀ false) = 20160 := by
   have h := S12DW.card_orthogonalGroup_eq (Q := qModel false) (qModel_nondegenerate false)
@@ -86,7 +64,7 @@ private theorem not_isPlusType_qMinus : ¬ IsPlusType qMinus := by
   intro hp
   have h1 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup qMinus) : ℤ) = 40320 := by
     have h := natCard_orthogonalGroup_of_type (K := ZMod 2) (V := V₀) (Q := qMinus)
-      qMinus_nondegenerate (m := 2) (by rw [finrank_V₀]) (ε := 1) (Or.inl ⟨rfl, hp⟩)
+      qMinus_nondegenerate (m := 2) (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀]) (ε := 1) (Or.inl ⟨rfl, hp⟩)
     rw [Nat.card_zmod] at h
     norm_num [Finset.prod_Icc_succ_top] at h ⊢
     exact h
@@ -99,7 +77,7 @@ private theorem isPlusType_of_qtPlusType {G : Type*} [Group G] [Finite G] (S : S
     (hp : QtPlusType S) : IsPlusType Q := by
   obtain ⟨W, hW, hWs⟩ := hp
   refine ⟨W.map (L : S.Qt →ₗ[ZMod 2] V₀), ?_, ?_⟩
-  · rw [LinearEquiv.finrank_map_eq, hW, hdim, finrank_V₀]
+  · rw [LinearEquiv.finrank_map_eq, hW, hdim, LocalAnalysis.UniquenessCase.PartTwo.s16c1_finrank_V₀]
   · rintro _ ⟨w, hw, rfl⟩
     simpa using (hL w).trans (hWs w hw)
 

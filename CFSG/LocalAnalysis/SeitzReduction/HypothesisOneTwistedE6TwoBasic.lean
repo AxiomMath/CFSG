@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6TwoRoots
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6InnerBasic
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -36,13 +37,6 @@ variable {K : Type} [Field K]
   pinnedX TwistTag.E6.tag K δ s * pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm δ) (σ s)
 
 
-theorem commute_pinnedX_of_not_isRoot_add_E6 {α β : Fin TwistTag.E6.tag.rank → ℤ}
-    (hα : IsRoot TwistTag.E6.tag α) (hβ : IsRoot TwistTag.E6.tag β) (hne : α ≠ β) (hne' : α ≠ -β)
-    (h : ¬IsRoot TwistTag.E6.tag (α + β)) (c d : K) :
-    Commute (pinnedX TwistTag.E6.tag K α c) (pinnedX TwistTag.E6.tag K β d) :=
-  (simply_laced_root_commutator_unit.{0} TwistTag.E6.tag (Or.inr (Or.inl rfl)) hα hβ hne
-    hne').2 h K _ (mem_rootSubgroup.2 ⟨c, rfl⟩) _ (mem_rootSubgroup.2 ⟨d, rfl⟩)
-
 theorem commutator_pinnedX_of_isRoot_add_E6 [CharP K 2] {α β : Fin TwistTag.E6.tag.rank → ℤ}
     (hα : IsRoot TwistTag.E6.tag α) (hβ : IsRoot TwistTag.E6.tag β) (hne : α ≠ β)
     (h : IsRoot TwistTag.E6.tag (α + β)) (c d : K) :
@@ -52,7 +46,7 @@ theorem commutator_pinnedX_of_isRoot_add_E6 [CharP K 2] {α β : Fin TwistTag.E6
   obtain ⟨hε, hcomm⟩ := (simply_laced_root_commutator_unit.{0} TwistTag.E6.tag
     (Or.inr (Or.inl rfl)) hα hβ hne hne').1 h
   have hε1 : (commConst TwistTag.E6.tag α β (1, 1) : K) = 1 := by
-    refine eq_one_of_mul_self_eq_one_of_two_eq_zero (CharP.cast_eq_zero K 2) ?_
+    refine eq_one_of_mul_self_eq_one_char_two (CharP.cast_eq_zero K 2) ?_
     rcases hε with h | h <;> simp [h]
   rw [hcomm K c d, hε1, one_mul]
 
@@ -66,10 +60,10 @@ theorem commute_pinnedX_permLattice_twistedE6 {δ : Fin TwistTag.E6.tag.rank →
   have hnr := TwistTag.E6.not_isRoot_nsmul_add_nsmul_of_mem_diagramOrbit hδ
     (TwistTag.E6.self_mem_diagramOrbit δ) hmem (le_refl 1) (le_refl 1)
   rw [one_smul, one_smul] at hnr
-  refine commute_pinnedX_of_not_isRoot_add_E6 hδ (hδ.permLattice TwistTag.E6.cartan_perm)
+  refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hδ (hδ.permLattice TwistTag.E6.cartan_perm)
     (Ne.symm h) (fun e => ?_) hnr c d
   have h1 := congrArg height e
-  rw [height_neg, height_permLattice] at h1
+  rw [height_neg, ToralSign.height_permLattice] at h1
   rcases CFSG.LieType.Chevalley.IsRoot.height_pos_or_neg hδ with h2 | h2 <;> omega
 
 theorem twistedE6PairX_mem_twistedFixedGroup [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x) = x)
@@ -80,7 +74,7 @@ theorem twistedE6PairX_mem_twistedFixedGroup [CharP K 2] {σ : K →+* K} (hσσ
     ⟨mul_mem (pinnedX_mem_adjointGroup _ _) (pinnedX_mem_adjointGroup _ _), ?_⟩
   rw [twistedE6PairX, map_mul, twistHom_pinnedX_eq_of_charTwo h2 σ hδ,
     twistHom_pinnedX_eq_of_charTwo h2 σ (hδ.permLattice TwistTag.E6.cartan_perm),
-    permLattice_twistedE6_perm_perm, hσσ]
+    HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, hσσ]
   exact (commute_pinnedX_permLattice_twistedE6 hδ s (σ s)).eq.symm
 
 theorem twistedE6PairX_mem_graphFixedRootGroup [CharP K 2] {σ : K →+* K}
@@ -94,13 +88,13 @@ theorem twistedE6PairX_mem_graphFixedRootGroup [CharP K 2] {σ : K →+* K}
     · exact Subgroup.mem_iSup_of_mem δ (Subgroup.mem_iSup_of_mem ⟨hδ, hp⟩
         (mem_rootSubgroup.2 ⟨s, rfl⟩))
     · exact Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem
-        ⟨hρδ, by rw [height_permLattice]; exact hp⟩ (mem_rootSubgroup.2 ⟨σ s, rfl⟩))
+        ⟨hρδ, by rw [ToralSign.height_permLattice]; exact hp⟩ (mem_rootSubgroup.2 ⟨σ s, rfl⟩))
   · refine graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _
       (Subgroup.mem_inf.2 ⟨mul_mem ?_ ?_, hΓ⟩)
     · exact Subgroup.mem_iSup_of_mem δ (Subgroup.mem_iSup_of_mem ⟨hδ, hn⟩
         (mem_rootSubgroup.2 ⟨s, rfl⟩))
     · exact Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem
-        ⟨hρδ, by rw [height_permLattice]; exact hn⟩ (mem_rootSubgroup.2 ⟨σ s, rfl⟩))
+        ⟨hρδ, by rw [ToralSign.height_permLattice]; exact hn⟩ (mem_rootSubgroup.2 ⟨σ s, rfl⟩))
 
 theorem commute_twistedE6PairX_e6HighestRoot (σ : K →+* K) {δ : Fin TwistTag.E6.tag.rank → ℤ}
     (hδ : IsRoot TwistTag.E6.tag δ) (hρδ : permLattice TwistTag.E6.perm δ ≠ δ)
@@ -111,14 +105,14 @@ theorem commute_twistedE6PairX_e6HighestRoot (σ : K →+* K) {δ : Fin TwistTag
       -permLattice TwistTag.E6.perm v := fun v => rfl
   have hδr' : δ ≠ e6HighestRoot := fun e => hρδ (by rw [e, hr])
   have hδr'' : δ ≠ -e6HighestRoot := fun e => hρδ (by rw [e, hρ, hr])
-  refine Commute.mul_left (commute_pinnedX_of_not_isRoot_add_E6 hδ isRoot_e6HighestRoot hδr'
-    hδr'' hδr s c) (commute_pinnedX_of_not_isRoot_add_E6
+  refine Commute.mul_left (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hδ isRoot_e6HighestRoot hδr'
+    hδr'' hδr s c) (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6
       (hδ.permLattice TwistTag.E6.cartan_perm) isRoot_e6HighestRoot (fun e => ?_) (fun e => ?_)
       (fun h => hδr ?_) (σ s) c)
   · apply hδr'
-    rw [← permLattice_twistedE6_perm_perm δ, e, hr]
+    rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm δ, e, hr]
   · apply hδr''
-    rw [← permLattice_twistedE6_perm_perm δ, e, hρ, hr]
+    rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm δ, e, hρ, hr]
   · rw [← isRoot_permLattice_twistedE6_iff]
     have e : permLattice TwistTag.E6.perm (δ + e6HighestRoot) =
         permLattice TwistTag.E6.perm δ + permLattice TwistTag.E6.perm e6HighestRoot := rfl
@@ -146,27 +140,27 @@ theorem commutator_twistedE6PairX [CharP K 2] (σ : K →+* K)
       pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm ε) (σ u)⁆ =
         pinnedX TwistTag.E6.tag K (δ + ε) (σ (s * u)) := by
     rw [commutator_pinnedX_of_isRoot_add_E6 hρδ hρε
-      (fun e => hne (permLattice_injective _ e)) (hsum ▸ hγ), hsum, map_mul]
-  have c1 := commute_pinnedX_of_not_isRoot_add_E6 (K := K) hδ hρε h3
+      (fun e => hne (ToralSign.permLattice_injective _ e)) (hsum ▸ hγ), hsum, map_mul]
+  have c1 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := K) hδ hρε h3
     (fun e => h2 (by rw [e, neg_add_cancel])) h1 s (σ u)
   have c2 : Commute (pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm δ) (σ s))
       (pinnedX TwistTag.E6.tag K ε u) := by
     have e : permLattice TwistTag.E6.perm δ + ε =
         permLattice TwistTag.E6.perm (δ + permLattice TwistTag.E6.perm ε) := by
-      rw [hadd, permLattice_twistedE6_perm_perm]
-    refine commute_pinnedX_of_not_isRoot_add_E6 hρδ hε (fun h => h3 ?_) (fun h => h2 ?_)
+      rw [hadd, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
+    refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hρδ hε (fun h => h3 ?_) (fun h => h2 ?_)
       (by rw [e, isRoot_permLattice_twistedE6_iff]; exact h1) _ _
-    · rw [← h, permLattice_twistedE6_perm_perm]
-    · apply permLattice_injective TwistTag.E6.perm
+    · rw [← h, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
+    · apply ToralSign.permLattice_injective TwistTag.E6.perm
       rw [← e, h, neg_add_cancel]
       rfl
   have c5 : ∀ c : K, Commute (pinnedX TwistTag.E6.tag K (δ + ε) c)
       (pinnedX TwistTag.E6.tag K δ s) := fun c =>
-    commute_pinnedX_of_not_isRoot_add_E6 hγ hδ
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hγ hδ
       (fun e => hε.ne_zero (by simpa using e)) h6 h4 c s
   have c6 : ∀ c : K, Commute (pinnedX TwistTag.E6.tag K (δ + ε) c)
       (pinnedX TwistTag.E6.tag K ε u) := fun c =>
-    commute_pinnedX_of_not_isRoot_add_E6 hγ hε
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hγ hε
       (fun e => hδ.ne_zero (by simpa using e)) h7 h5 c u
   have hza : Commute ⁅pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm δ) (σ s),
       pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm ε) (σ u)⁆

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.L2.Involutions
 public import CFSG.GH74.GLS.IVK.L2.Torus
 public import CFSG.GH74.GLS.IVK.L2.FixedCentralizer
 public import CFSG.GH74.GLS.IVK.L2.TorusGeneral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem ivk_1_3a : IVK_1_3a := by
     have ht2 : orderOf (toPSL e u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
     obtain ⟨m', hm', ⟨φ'⟩⟩ :=
       CFSG.ABGDGroups.psl2_centralizer_involution_dihedral hpp hε hε1 ht2
-    obtain ⟨ψ⟩ := DihedralAux.centralizer_equiv_of_mulEquiv (toPSL e) u
+    obtain ⟨ψ⟩ := centralizer_equiv (toPSL e) u
     exact ⟨m', by omega, by omega, ⟨ψ.trans φ'⟩⟩
   ·
     intro û hû

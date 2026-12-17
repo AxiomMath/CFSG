@@ -1,9 +1,9 @@
 module
+public import Certificates.Certificate2211
+public meta import Certificates.Certificate2211
+public import Certificates.Certificate2216
+public meta import Certificates.Certificate2216
 
-public import CFSG.Sporadic.Schreier.ONCheckAux
-public import CFSG.Sporadic.Schreier.ONCheckSmallAux
-public meta import CFSG.Sporadic.Schreier.ONCheckAux
-public meta import CFSG.Sporadic.Schreier.ONCheckSmallAux
 
 public section
 

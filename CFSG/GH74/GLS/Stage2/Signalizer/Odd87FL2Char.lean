@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Cross
 public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.GH74.GLS.IVK.Proofs2.Pgl2Three
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -26,7 +30,7 @@ theorem borel_not_fix_unip (h2 : (2 : F) ≠ 0) {g : PSL(2, F)} (hg : g ∈ bore
     rcases mul_eq_zero.mp this with h | h
     · linear_combination h
     · exact absurd h ht
-  have hdet := det_entries M
+  have hdet := det_two M
   rw [hM10, mul_zero, sub_zero] at hdet
   have ha : (M : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 ∨ (M : Matrix (Fin 2) (Fin 2) F) 0 0 = -1 :=
     eq_or_eq_neg_of_sq_eq_sq _ 1 (by rw [ha2, one_pow])
@@ -211,15 +215,6 @@ theorem exists_std_position (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime)
   simpa [MulEquiv.trans_apply, MulAut.conj_apply] using h1
 
 omit [Finite K] in
-theorem ringChar_ne_two_of_odd (hodd : Odd (Nat.card F)) : ringChar F ≠ 2 := by
-  intro h
-  have : Fintype F := Fintype.ofFinite F
-  have h1 := FiniteField.even_card_of_char_two h
-  rw [← Nat.card_eq_fintype_card] at h1
-  obtain ⟨k, hk⟩ := hodd
-  omega
-
-omit [Finite K] in
 theorem fl2_char_free (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.card F)
     (Y : Subgroup K) (hY : IsPGroup p ↥Y) (hY1 : Y ≠ ⊥) (C : Subgroup K)
     (hCN : ∀ c ∈ C, c ∈ normalizer (Y : Set K)) (hCp : ¬ p ∣ Nat.card ↥C)
@@ -227,7 +222,7 @@ theorem fl2_char_free (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime
     Nat.card ↥Y = Nat.card F ∧ Nat.card ↥C ≤ (Nat.card F - 1) / 2 ∧
       ∀ m ∈ normalizer (Y : Set K), ∃ y ∈ Y, ∃ c ∈ C, m = y * c := by
   obtain ⟨n, ψ, hn, hYU⟩ := exists_std_position e hp hpF Y hY
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd hF.1
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF.1
   have hY1' : Y.map ψ.toMonoidHom ≠ ⊥ := by
     intro h
     apply hY1
@@ -235,7 +230,7 @@ theorem fl2_char_free (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime
   have hCN' : ∀ c ∈ C.map ψ.toMonoidHom,
       c ∈ normalizer ((Y.map ψ.toMonoidHom : Subgroup PSL(2, F)) : Set PSL(2, F)) := by
     intro c hc
-    rw [L2Borel.normalizer_map_equiv]
+    rw [normalizer_map_equiv]
     obtain ⟨c', hc', rfl⟩ := hc
     exact ⟨c', hCN c' hc', rfl⟩
   have hcardC : Nat.card ↥(C.map ψ.toMonoidHom) = Nat.card ↥C :=
@@ -245,7 +240,7 @@ theorem fl2_char_free (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime
   refine ⟨by rwa [Subgroup.card_map_of_injective ψ.injective] at h1, by rwa [hcardC] at h2, ?_⟩
   intro m hm
   have hmψ : ψ m ∈ normalizer ((Y.map ψ.toMonoidHom : Subgroup PSL(2, F)) : Set PSL(2, F)) := by
-    rw [L2Borel.normalizer_map_equiv]
+    rw [normalizer_map_equiv]
     exact ⟨m, hm, rfl⟩
   obtain ⟨_, ⟨y, hy, rfl⟩, _, ⟨c, hc, rfl⟩, hyc⟩ := h3 _ hmψ
   exact ⟨y, hy, c, hc, ψ.injective (by rw [map_mul]; exact hyc)⟩
@@ -255,24 +250,6 @@ end CharK
 section BorelFacts
 
 variable {F : Type} [Field F]
-
-theorem borel_commutator_mem_unipotent {g h : PSL(2, F)} (hg : g ∈ borel F) (hh : h ∈ borel F) :
-    g * h * g⁻¹ * h⁻¹ ∈ unipotent F := by
-  obtain ⟨M, hM, rfl⟩ := hg
-  obtain ⟨N, hN, rfl⟩ := hh
-  have hM10 : (M : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := (mem_borelSL_iff M).mp hM
-  have hN10 : (N : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := (mem_borelSL_iff N).mp hN
-  have hc : mk M * mk N * (mk M)⁻¹ * (mk N)⁻¹ = mk (M * N * M⁻¹ * N⁻¹) := by
-    simp [map_mul, map_inv]
-  rw [hc, mk_mem_unipotent_iff]
-  have hMdet := det_entries M
-  have hNdet := det_entries N
-  rw [hM10, mul_zero, sub_zero] at hMdet
-  rw [hN10, mul_zero, sub_zero] at hNdet
-  simp only [mul_apply_SL, coe_inv_SL, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.empty_val', Matrix.cons_val_fin_one, hM10, hN10, Matrix.cons_val_one, neg_zero, mul_zero, zero_mul,
-    add_zero, zero_add]
-  exact ⟨trivial, by ring⟩
 
 theorem unipotent_involution_eq_one (h2 : (2 : F) ≠ 0) {a : PSL(2, F)} (ha : a ∈ unipotent F)
     (ha2 : a * a = 1) : a = 1 := by
@@ -287,7 +264,7 @@ theorem borel_involution_cases (h2 : (2 : F) ≠ 0) {M : SL(2, F)}
     (hM10 : (M : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (hM2 : mk M * mk M = 1) (hM1 : mk M ≠ 1) :
     (M : Matrix (Fin 2) (Fin 2) F) 0 0 * (M : Matrix (Fin 2) (Fin 2) F) 0 0 = -1 ∧
       (M : Matrix (Fin 2) (Fin 2) F) 1 1 = -(M : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-  have hdet := det_entries M
+  have hdet := det_two M
   rw [hM10, mul_zero, sub_zero] at hdet
   have hsq : M * M = 1 ∨ M * M = -1 := by
     rw [← map_mul] at hM2
@@ -296,7 +273,7 @@ theorem borel_involution_cases (h2 : (2 : F) ≠ 0) {M : SL(2, F)}
   · exfalso
     apply hM1
     have e00 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [mul_apply_SL, hM10, mul_zero, add_zero] at e00
+    simp only [sl_mul_apply, hM10, mul_zero, add_zero] at e00
     have e00' : (M : Matrix (Fin 2) (Fin 2) F) 0 0 * (M : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
       simpa using e00
     have hx0 : (M : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
@@ -306,7 +283,7 @@ theorem borel_involution_cases (h2 : (2 : F) ≠ 0) {M : SL(2, F)}
     have hin : mk M ∈ unipotent F := (mk_mem_unipotent_iff M).mpr ⟨hM10, hw⟩
     exact unipotent_involution_eq_one h2 hin hM2
   · have e00 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [mul_apply_SL, hM10, mul_zero, add_zero, neg_apply_SL] at e00
+    simp only [sl_mul_apply, hM10, mul_zero, add_zero, neg_apply_SL] at e00
     have e00' : (M : Matrix (Fin 2) (Fin 2) F) 0 0 * (M : Matrix (Fin 2) (Fin 2) F) 0 0 = -1 := by
       simpa using e00
     refine ⟨e00', ?_⟩
@@ -325,8 +302,8 @@ theorem borel_klein (h2 : (2 : F) ≠ 0) {a b : PSL(2, F)} (ha : a ∈ borel F) 
   have hN10 := (mem_borelSL_iff N).mp hN
   obtain ⟨hMx, hMw⟩ := borel_involution_cases h2 hM10 ha2 ha1
   obtain ⟨hNx, hNw⟩ := borel_involution_cases h2 hN10 hb2 hb1
-  have hdetM := det_entries M
-  have hdetN := det_entries N
+  have hdetM := det_two M
+  have hdetN := det_two N
   rw [hM10, mul_zero, sub_zero] at hdetM
   rw [hN10, mul_zero, sub_zero] at hdetN
   have hx0 : (M : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdetM
@@ -334,18 +311,18 @@ theorem borel_klein (h2 : (2 : F) ≠ 0) {a b : PSL(2, F)} (ha : a ∈ borel F) 
   rw [← map_mul, ← map_mul, mk_eq_mk_iff] at hab
   have hMN00 : ((M * N : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
       (M : Matrix (Fin 2) (Fin 2) F) 0 0 * (N : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-    simp [mul_apply_SL, hN10]
+    simp [sl_mul_apply, hN10]
   have hNM00 : ((N * M : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
       (N : Matrix (Fin 2) (Fin 2) F) 0 0 * (M : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-    simp [mul_apply_SL, hM10]
+    simp [sl_mul_apply, hM10]
   have hMN01 : ((M * N : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 1 =
       (M : Matrix (Fin 2) (Fin 2) F) 0 0 * (N : Matrix (Fin 2) (Fin 2) F) 0 1 +
         (M : Matrix (Fin 2) (Fin 2) F) 0 1 * (N : Matrix (Fin 2) (Fin 2) F) 1 1 := by
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
   have hNM01 : ((N * M : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 1 =
       (N : Matrix (Fin 2) (Fin 2) F) 0 0 * (M : Matrix (Fin 2) (Fin 2) F) 0 1 +
         (N : Matrix (Fin 2) (Fin 2) F) 0 1 * (M : Matrix (Fin 2) (Fin 2) F) 1 1 := by
-    simp [mul_apply_SL]
+    simp [sl_mul_apply]
   rcases hab with hab | hab
   ·
     have e01 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 1) hab
@@ -364,7 +341,7 @@ theorem borel_klein (h2 : (2 : F) ≠ 0) {a b : PSL(2, F)} (ha : a ∈ borel F) 
         apply mul_left_cancel₀ hx0
         rw [← hxy, hxx]
       have hNM : N = M := by
-        apply SL_ext
+        apply SL_ext_entries
         · exact hxx
         · exact hyy
         · rw [hM10, hN10]
@@ -377,7 +354,7 @@ theorem borel_klein (h2 : (2 : F) ≠ 0) {a b : PSL(2, F)} (ha : a ∈ borel F) 
           rw [hxx]; ring
         rw [mul_neg, ← hxy, this]
       have hNM : N = -M := by
-        apply SL_ext
+        apply SL_ext_entries
         · rw [neg_apply_SL]; exact hxx
         · rw [neg_apply_SL]; exact hyy
         · rw [neg_apply_SL, hM10, hN10, neg_zero]
@@ -459,14 +436,6 @@ theorem commutator_mem_of_index_le_two {G : Type} [Group G] [Finite G] (D : Subg
 
 section CharPGL
 
-theorem exists_sq_ne_one {F₀ : Type} [Field F₀] [Finite F₀] (h4 : 4 ≤ Nat.card F₀) :
-    ∃ a : F₀, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  obtain ⟨x, hx⟩ : IsCyclic F₀ˣ := by infer_instance
-  refine ⟨x, Units.ne_zero x, fun h ↦ ?_⟩
-  grw [Nat.card_eq_card_units_add_one F₀, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-    orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at h4
-  omega
-
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
 
 theorem fl2_char_pgl (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime)
@@ -476,7 +445,7 @@ theorem fl2_char_pgl (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime)
     (hCN : ∀ c ∈ C, c ∈ normalizer (Y : Set K)) : False := by
   classical
   obtain ⟨n, ψ, hn, hYU⟩ := exists_std_position e hp hpF Y hY
-  have hF2 := ringChar_ne_two_of_odd hF.1
+  have hF2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF.1
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF2
   have hY1' : Y.map ψ.toMonoidHom ≠ ⊥ := by
     intro h
@@ -485,7 +454,7 @@ theorem fl2_char_pgl (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime)
   have hCB : ∀ c ∈ C, ψ c ∈ borel F := by
     intro c hc
     apply mem_borel_of_mem_normalizer h2 hYU hY1'
-    rw [L2Borel.normalizer_map_equiv]
+    rw [normalizer_map_equiv]
     exact ⟨c, hCN c hc, rfl⟩
   have hD : (C.subgroupOf G).index ≤ 2 := hidx
   have hcomm : ∀ x ∈ commutator ↥G, (x : K) ∈ C := by
@@ -509,8 +478,8 @@ theorem fl2_char_pgl (hF : L2Field F) (e : K ≃* L2 F) {p : ℕ} (hp : p.Prime)
     let eR : Q ≃* PSL2 F₀ := eQ.symm.trans eP
     have hsimple : IsSimpleGroup (PSL2 F₀) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
     have hs : IsSimpleGroup ↥Q := eR.isSimpleGroup
-    have hF₀2 : (2 : F₀) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd hodd₀)
-    obtain ⟨g, h, hgh⟩ := psl2_not_comm hF₀2 (exists_sq_ne_one h4)
+    have hF₀2 : (2 : F₀) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd₀)
+    obtain ⟨g, h, hgh⟩ := psl2_not_comm hF₀2 (exists_ne_zero_sq_ne_one h4)
     refine borel_no_simple_nonabelian h2 hQB hs ⟨eR.symm g, eR.symm h, fun hc => hgh ?_⟩
     have := congrArg eR hc
     simpa using this

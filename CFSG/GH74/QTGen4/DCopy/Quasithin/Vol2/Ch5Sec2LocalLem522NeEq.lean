@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5112Loc
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeSteps
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalL2Lie
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqS331
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -59,10 +60,10 @@ theorem stmt5_2_2_ne_eq_of_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4) (hR :
         (Subgroup.mem_normalizer_iff.mp (hT₀N (T₀.inv_mem ht)) x).mp hx
       refine ⟨t⁻¹ * x * t, hL₂Lh (by simpa using hx'), ?_⟩
       simp [MulAut.conj_apply, mul_assoc]
-    exact A38.map_conj_eq_iff.mp (hhat.2.2 _ hKt hL₂t)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hhat.2.2 _ hKt hL₂t)
   have hXN : X₀ ≤ Subgroup.normalizer (Lh : Set G) := by
     have := Vol2Native.normal_conjClosure_of_pCoreOf_ne_bot hloc h37 h38 hOX hT₀syl hLh
-    rwa [Emb512.conjClosure_hat_eq hT₀Lh] at this
+    rwa [SBc2.conjClosure_eq_of_normalizes hT₀Lh] at this
   have hlt : L₂ < Lh := lt_of_le_of_ne hL₂Lh fun heq => hDp (by
     rw [heq]
     exact hDpX.trans hXN)
@@ -93,12 +94,12 @@ theorem stmt5_2_2_ne_eq_of_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4) (hR :
         infer_instance
       have hBs : Group.IsSolvable ↥(borelL T L) := by
         rw [← h.borelL_eq_sup hD, sup_comm]
-        exact A3.isSolvable_sup_of_le_normalizer (hD.1.trans inf_le_right)
+        exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (hD.1.trans inf_le_right)
       have hBTs : Group.IsSolvable ↥(borelL T L ⊔ T) := by
         have : Group.IsSolvable ↥T := by
           have := h.sylow.1.isNilpotent
           infer_instance
-        exact A3.isSolvable_sup_of_le_normalizer h.T_le_normalizer_borel
+        exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer h.T_le_normalizer_borel
       have hAs : Group.IsSolvable ↥((borelL T L ⊔ T) ⊓ X₀) :=
         Group.isSolvable_of_isSolvable_injective
           (f := Subgroup.inclusion (inf_le_left : (borelL T L ⊔ T) ⊓ X₀ ≤ _))
@@ -127,7 +128,7 @@ theorem stmt5_2_2_ne_eq_of_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4) (hR :
     have hDp3 : Nat.card ↥Dp = 3 := hyp.card_Dp.trans hp3
 
     have hBDp : B ≤ Subgroup.normalizer (Dp : Set G) := fun b hb =>
-      mem_normalizer_of_le_of_isCyclic hDcyc hyp.Dp_le (hyp.notation59.2.2 hb)
+      mem_normalizer_of_le_cyclic hDcyc hyp.Dp_le (hyp.notation59.2.2 hb)
     have hBM : B ≤ M := hyp.notation59.1.1.trans inf_le_left
     have hDpM : Dp ≤ M :=
       (hyp.Dp_le.trans (hyp.notation59.2.1.1.trans inf_le_left)).trans h.L_le

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCKQSCrossTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcF4
 public import CFSG.LocalAnalysis.UniquenessCase.UCKQSDispatch
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,38 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open
   CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneration CFSG.HardMathSupport.Timmesfeld.CrossChar
-
-theorem qsExc_seven_le_of_dvd_orderOf {p q d : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hpq : ¬ p ∣ q)
-    (hd : 3 ∣ d) (he : orderOf (q : ZMod p) = d) : 7 ≤ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hq0 : (q : ZMod p) ≠ 0 := fun h => hpq ((ZMod.natCast_eq_zero_iff q p).1 h)
-  have h1 : d ∣ p - 1 := he ▸ ZMod.orderOf_dvd_card_sub_one hq0
-  have h2 : 3 ∣ p - 1 := hd.trans h1
-  omega
-
-theorem qsExc_degCount_le_two_of {τ : Tag}
-    (hτ : τ = Tag.F4 ∨ τ = Tag.E6 ∨ τ = Tag.E7 ∨ τ = Tag.E8) {S : List ℕ}
-    (hS : ∀ e ≤ 30, e ∈ S ∨ degCount τ e ≤ 2) {e : ℕ} (he : e ∉ S) : degCount τ e ≤ 2 := by
-  by_cases h30 : e ≤ 30
-  · exact (hS e h30).resolve_left he
-  · have : ¬ 0 < degCount τ e := fun h => h30 (le_thirty_of_degCount_pos hτ h)
-    omega
-
-theorem qsExc_degCount_E6_eq_two {e : ℕ} (h : degCount Tag.E6 e = 2) : e = 4 ∨ e = 6 := by
-  have h30 := le_thirty_of_degCount_pos (τ := Tag.E6) (e := e) (by simp) (by omega)
-  have key : ∀ e ≤ 30, degCount Tag.E6 e = 2 → e = 4 ∨ e = 6 := by decide
-  exact key e h30 h
-
-theorem qsExc_degCount_E7_eq_two {e : ℕ} (h : degCount Tag.E7 e = 2) : e = 4 := by
-  have h30 := le_thirty_of_degCount_pos (τ := Tag.E7) (e := e) (by simp) (by omega)
-  have key : ∀ e ≤ 30, degCount Tag.E7 e = 2 → e = 4 := by decide
-  exact key e h30 h
-
-theorem qsExc_degCount_E8_eq_two {e : ℕ} (h : degCount Tag.E8 e = 2) :
-    e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by
-  have h30 := le_thirty_of_degCount_pos (τ := Tag.E8) (e := e) (by simp) (by omega)
-  have key : ∀ e ≤ 30, degCount Tag.E8 e = 2 → e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by decide
-  exact key e h30 h
 
 theorem qsExc_degCount_F4_le_one {e : ℕ} (he : e ∉ [1, 2, 3, 4, 6]) : degCount Tag.F4 e ≤ 1 := by
   by_cases h30 : e ≤ 30
@@ -79,12 +48,12 @@ theorem qsExc_pca_of_degCount_le_two {τ : Tag} (hτ : τ = Tag.E6 ∨ τ = Tag.
     · exact PCentralAbelianAt.of_rankLE1 hp2 (rankLE1_E8 K hp hpK h1)
   · have h2 : degCount τ e = 2 := by rw [← he]; omega
     rcases hτ with rfl | rfl | rfl
-    · rcases qsExc_degCount_E6_eq_two h2 with rfl | rfl
+    · rcases RankThreeTheoremC.WeakClosureHeis.degCount_E6_eq_two h2 with rfl | rfl
       · exact PCentralAbelianAt.of_sylowTorus (sylowTorus_E6_four K hp he)
       · exact PCentralAbelianAt.of_sylowTorus (sylowTorus_E6_six K hp he)
-    · obtain rfl := qsExc_degCount_E7_eq_two h2
+    · obtain rfl := RankThreeTheoremC.WeakClosureHeis.degCount_E7_eq_two h2
       exact PCentralAbelianAt.of_sylowTorus (sylowTorus_E7_four K hp he)
-    · rcases qsExc_degCount_E8_eq_two h2 with rfl | rfl | rfl | rfl
+    · rcases RankThreeTheoremC.WeakClosureHeis.degCount_E8_eq_two h2 with rfl | rfl | rfl | rfl
       · exact PCentralAbelianAt.of_sylowTorus (sylowTorus_E8_five K hp he)
       · exact PCentralAbelianAt.of_sylowTorus (sylowTorus_E8_eight K hp he)
       · exact PCentralAbelianAt.of_sylowTorus (sylowTorus_E8_ten K hp he)
@@ -105,13 +74,13 @@ theorem qsExc_pca_F4 (F : Type) [Field F] [Finite F] {p : ℕ} [Fact p.Prime] (h
     exact PCentralAbelianAt.of_elemAbelian hp hE hc le_rfl
   by_cases h3 : e = 3
   · subst h3
-    exact PCentralAbelianAt.of_sylowFrameM (F4.sylowFrameM_three hp hp3 (dvd_phi3_of_orderOf' hp he))
+    exact PCentralAbelianAt.of_sylowFrameM (F4.sylowFrameM_three hp hp3 (dvd_sq_add_add_one_of_orderOf hp he))
   by_cases h4 : e = 4
   · subst h4
-    exact PCentralAbelianAt.of_sylowFrameM (F4.sylowFrameM_four hp hp3 (dvd_phi4_of_orderOf' hp he))
+    exact PCentralAbelianAt.of_sylowFrameM (F4.sylowFrameM_four hp hp3 (dvd_sq_add_one_of_orderOf hp he))
   by_cases h6 : e = 6
   · subst h6
-    exact PCentralAbelianAt.of_sylowFrameM (F4.sylowFrameM_six hp hp3 (dvd_phi6_of_orderOf' hp he))
+    exact PCentralAbelianAt.of_sylowFrameM (F4.sylowFrameM_six hp hp3 (dvd_sq_sub_add_one_of_orderOf hp he))
   refine PCentralAbelianAt.of_rankLE1 (by omega) (rankLE1_F4 F hp hpF ?_)
   rw [he]
   exact qsExc_degCount_F4_le_one (by simp [h1, h2, h3, h4, h6])
@@ -135,7 +104,7 @@ theorem qsExc_pca_E6 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (h
     exact PCentralAbelianAt.of_sylowTorus hm
   exact qsExc_pca_of_degCount_le_two (Or.inl rfl) F hp h5 hpF (by
     rw [he]
-    exact qsExc_degCount_le_two_of (Or.inr (Or.inl rfl)) (S := [1, 2, 3]) (by decide)
+    exact RankThreeTheoremC.WeakClosureHeis.degCount_le_two_of (Or.inr (Or.inl rfl)) (S := [1, 2, 3]) (by decide)
       (by simp [h1, h2, h3]))
 
 theorem qsExc_pca_E7 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
@@ -164,7 +133,7 @@ theorem qsExc_pca_E7 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (h
     exact PCentralAbelianAt.of_sylowTorus hm
   exact qsExc_pca_of_degCount_le_two (Or.inr (Or.inl rfl)) F hp h5 hpF (by
     rw [he]
-    exact qsExc_degCount_le_two_of (Or.inr (Or.inr (Or.inl rfl))) (S := [1, 2, 3, 6]) (by decide)
+    exact RankThreeTheoremC.WeakClosureHeis.degCount_le_two_of (Or.inr (Or.inr (Or.inl rfl))) (S := [1, 2, 3, 6]) (by decide)
       (by simp [h1, h2, h3, h6]))
 
 theorem qsExc_pca_E8 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
@@ -193,7 +162,7 @@ theorem qsExc_pca_E8 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (h
     exact PCentralAbelianAt.of_elemAbelian hp hE hc le_rfl
   exact qsExc_pca_of_degCount_le_two (Or.inr (Or.inr rfl)) F hp h5 hpF (by
     rw [he]
-    exact qsExc_degCount_le_two_of (Or.inr (Or.inr (Or.inr rfl))) (S := [1, 2, 3, 4, 6]) (by decide)
+    exact RankThreeTheoremC.WeakClosureHeis.degCount_le_two_of (Or.inr (Or.inr (Or.inr rfl))) (S := [1, 2, 3, 4, 6]) (by decide)
       (by simp [h1, h2, h3, h4, h6]))
 
 theorem pcaLieCross_F4 : PCALieCrossAt .F4 := by

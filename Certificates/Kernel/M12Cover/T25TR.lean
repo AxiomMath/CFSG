@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -207,13 +208,9 @@ theorem fTRL_spec {h : ℕ} (hf : fTRL h = true) {k : ℕ} (hk : k < 64) :
   rw [t25Sum_lane h k hk] at h3
   exact beq_iff_eq.2 h3
 
-theorem tr_all_range {n : Nat} {f : Nat → Bool} :
-    (List.range n).all f = true ↔ ∀ i < n, f i = true := by
-  simp [List.all_eq_true, List.mem_range]
-
 theorem transC : transferCheck = true := by
   rw [transferCheck_eq, tp_eq, tih_eq]
-  refine tr_all_range.2 fun h hh => tr_all_range.2 fun k hk => ?_
+  refine CFSG.tr_all_range.2 fun h hh => CFSG.tr_all_range.2 fun k hk => ?_
   exact fTRL_spec (CFSG.KC.Co3Bfs.cover_of_blocks (by decide) (by decide) T25TRL.all h hh) hk
 
 end CertificateChecks.KernelM12T

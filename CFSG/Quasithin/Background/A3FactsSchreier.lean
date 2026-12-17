@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3Structure36AList
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeSchreier
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 

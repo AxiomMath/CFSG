@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588C1
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,19 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem pow_mul_eq_of_comm {x y c : G} (hc : y * x = c * x * y) (hcy : c * y = y * c) (n : ℕ) :
-    y ^ n * x = c ^ n * x * y ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hcy' : y * c ^ n = c ^ n * y := ((Commute.pow_left hcy n).eq).symm
-    calc y ^ (n + 1) * x = y * (y ^ n * x) := by rw [pow_succ', mul_assoc]
-      _ = y * (c ^ n * x * y ^ n) := by rw [ih]
-      _ = (y * c ^ n) * x * y ^ n := by group
-      _ = c ^ n * (y * x) * y ^ n := by rw [hcy']; group
-      _ = c ^ n * (c * x * y) * y ^ n := by rw [hc]
-      _ = c ^ (n + 1) * x * y ^ (n + 1) := by rw [pow_succ, pow_succ']; group
 
 theorem mul_pow_eq_of_comm {x y c : G} (hc : y * x = c * x * y) (hcx : c * x = x * c)
     (hcy : c * y = y * c) (n : ℕ) :
@@ -133,11 +123,11 @@ theorem exists_index_prime_le {q : ℕ} [hq : Fact q.Prime] {P : Subgroup G} (hP
 omit [Finite G] in
 theorem commutator_mem_fratOf {q : ℕ} {P : Subgroup G} {x y : G} (hx : x ∈ P) (hy : y ∈ P) :
     ⁅x, y⁆ ∈ fratOf q P :=
-  mem_sup_left (commutator_mem_commutator hx hy)
+  Subgroup.mem_sup_left (commutator_mem_commutator hx hy)
 
 omit [Finite G] in
 theorem pow_mem_fratOf {q : ℕ} {P : Subgroup G} {x : G} (hx : x ∈ P) : x ^ q ∈ fratOf q P :=
-  mem_sup_right (subset_closure ⟨x, hx, rfl⟩)
+  Subgroup.mem_sup_right (subset_closure ⟨x, hx, rfl⟩)
 
 omit [Finite G] in
 theorem fratOf_le {q : ℕ} {P N : Subgroup G} (hc : ∀ x ∈ P, ∀ y ∈ P, ⁅x, y⁆ ∈ N)
@@ -165,29 +155,6 @@ theorem mem_normalizer_fratOf {q : ℕ} {P : Subgroup G} {g : G}
       exact pow_mem_fratOf (hP x hx)
   exact hle hy
 
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {P L : Subgroup G} (hLP : L ≤ normalizer (P : Set G)) :
-    ⁅P, L⁆ ≤ P := by
-  rw [Subgroup.commutator_le]
-  intro p hp ℓ hℓ
-  have h1 : ℓ * p⁻¹ * ℓ⁻¹ ∈ P := (mem_normalizer_iff.1 (hLP hℓ) _).1 (P.inv_mem hp)
-  rw [commutatorElement_def, show p * ℓ * p⁻¹ * ℓ⁻¹ = p * (ℓ * p⁻¹ * ℓ⁻¹) by group]
-  exact P.mul_mem hp h1
-
-omit [Finite G] in
-theorem commutator_eq_bot_of_perfect {P L : Subgroup G} (hL : ⁅L, L⁆ = L)
-    (h : ⁅⁅P, L⁆, L⁆ = ⊥) : ⁅P, L⁆ = ⊥ := by
-  have h2 : ⁅⁅L, P⁆, L⁆ = ⊥ := by rw [Subgroup.commutator_comm L P]; exact h
-  have h3 : ⁅⁅L, L⁆, P⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h2 h
-  rw [hL, Subgroup.commutator_comm] at h3
-  exact h3
 
 omit [Finite G] in
 theorem mul_pow_of_fratOf_central {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {P : Subgroup G}
@@ -271,7 +238,7 @@ theorem card_le_pow_six {q : ℕ} [hq : Fact q.Prime] {P : Subgroup G} (hP : IsP
     have hcard := hAmax ⟨A ⊔ zpowers x, hBS⟩
     have hAB : A = A ⊔ zpowers x := Subgroup.eq_of_le_of_card_ge le_sup_left hcard
     rw [hAB]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 (hP.to_le hAP)
   have hael : CFSG.Open.IsElemAbelian q A :=
     ⟨⟨⟨fun x y => Subtype.ext (hAc x x.2 y y.2)⟩⟩, fun x hx => hexp x (hAP hx)⟩
@@ -406,10 +373,10 @@ theorem commutator_eq_bot_of_pRank_le_three {q : ℕ} [hq : Fact q.Prime] (hq2 :
   by_contra hne
   have hPL : ⁅P, L⁆ = P := by
     by_contra h1
-    have hlt : ⁅P, L⁆ < P := lt_of_le_of_ne (commutator_le_of_le_normalizer hLP) h1
+    have hlt : ⁅P, L⁆ < P := lt_of_le_of_ne (comm_le_of_le_normalizer hLP) h1
     have hLN : L ≤ normalizer ((⁅P, L⁆ : Subgroup G) : Set G) := fun ℓ hℓ =>
-      mem_normalizer_commutator (hLP hℓ) (Subgroup.le_normalizer hℓ)
-    exact hne (commutator_eq_bot_of_perfect hLperf (IH _ hlt hLN))
+      mem_normalizer_commutator' (hLP hℓ) (Subgroup.le_normalizer hℓ)
+    exact hne (commutator_eq_bot_of_commutator_commutator hLperf (IH _ hlt hLN))
   have hP1 : P ≠ ⊥ := by
     rintro rfl
     exact hne (Subgroup.commutator_bot_left L)
@@ -451,13 +418,13 @@ theorem commutator_eq_bot_of_pRank_le_three {q : ℕ} [hq : Fact q.Prime] (hq2 :
         ℓ hℓ
       refine conj_eq_of_coprime ?_ hωq hc
       rw [hfix]; group
-  have hcl : ∀ a ∈ ⁅P, P⁆, ∀ x ∈ P, a * x = x * a := fun a ha x hx => hΦc a (mem_sup_left ha) x hx
+  have hcl : ∀ a ∈ ⁅P, P⁆, ∀ x ∈ P, a * x = x * a := fun a ha x hx => hΦc a (Subgroup.mem_sup_left ha) x hx
   have hcard := card_le_pow_six hP hexp hcl hrank
   have hact := mem_commutator_of_forall_GL hLP hP hexp hcard hGL
   refine hne (hcrit fun ℓ hℓ hc x hx => ?_)
   have hlx : ℓ * x * ℓ⁻¹ ∈ P := (mem_normalizer_iff.1 (hLP hℓ) x).1 hx
   have hω := hact ℓ hℓ x hx
-  refine conj_eq_of_coprime (hΦl ℓ hℓ _ (mem_sup_left hω)) ?_ hc
+  refine conj_eq_of_coprime (hΦl ℓ hℓ _ (Subgroup.mem_sup_left hω)) ?_ hc
   exact hexp _ (P.mul_mem (P.inv_mem hx) hlx)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6.N588

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwPlaneStmt
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwPlanePair
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwPlaneLift
 public import CFSG.LieType.SeitzGeneration.UnitaryNonabToral
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 
 public section
@@ -38,7 +40,7 @@ theorem twToral_suConj_pow_mul_eq_one {γ₁ γ₂ : unitaryIsom3 h} {a b : ℕ}
   have hscal : ((γ₁ ^ a * γ₂ ^ b : unitaryIsom3 h) : GL (Fin 3) K) =
       GeneralLinearGroup.scalar (Fin 3) (Units.mk0 c hc0) := by
     apply Units.ext
-    rw [twPlane_coe_scalar]
+    rw [coe_scalar_smul]
     exact hc
   have e : suConj h (γ₁ ^ a * γ₂ ^ b) = suConj h γ₁ ^ a * suConj h γ₂ ^ b := by
     rw [map_mul, map_pow, map_pow]
@@ -78,11 +80,11 @@ theorem twToral_exists_cube_roots (hq3 : 3 ∣ ℓ ^ f + 1) {γ₁ γ₂ : unita
   have hx3 : (((γ₁ : GL (Fin 3) K) ^ 3 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       (α : K) • 1 := by
     have h1 : (γ₁ : GL (Fin 3) K) ^ 3 = GeneralLinearGroup.scalar (Fin 3) α := hα
-    rw [h1, twPlane_coe_scalar]
+    rw [h1, coe_scalar_smul]
   have hy3 : (((γ₂ : GL (Fin 3) K) ^ 3 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       (β : K) • 1 := by
     have h1 : (γ₂ : GL (Fin 3) K) ^ 3 = GeneralLinearGroup.scalar (Fin 3) β := hβ
-    rw [h1, twPlane_coe_scalar]
+    rw [h1, coe_scalar_smul]
   obtain ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ := exists_cube_roots_of_commute (twToral_three_dvd_card_sub_one h hq3)
     (CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot h Nat.prime_three hq3)
     (x := (γ₁ : GL (Fin 3) K)) (y := (γ₂ : GL (Fin 3) K)) (congrArg Subtype.val hc) α.ne_zero
@@ -126,7 +128,7 @@ theorem twToral_comm_of_mem_closure_pair {a b : Γ} (hab : Commute a b) (ha : a 
   obtain ⟨⟨k, l⟩, rfl⟩ := hy'
   show (a ^ (i : ℕ) * b ^ (j : ℕ)) * (a ^ (k : ℕ) * b ^ (l : ℕ)) =
     (a ^ (k : ℕ) * b ^ (l : ℕ)) * (a ^ (i : ℕ) * b ^ (j : ℕ))
-  rw [twPlane_pair_mul hab, twPlane_pair_mul hab, add_comm (i : ℕ), add_comm (j : ℕ)]
+  rw [pow_pair_mul hab, pow_pair_mul hab, add_comm (i : ℕ), add_comm (j : ℕ)]
 
 end Group
 

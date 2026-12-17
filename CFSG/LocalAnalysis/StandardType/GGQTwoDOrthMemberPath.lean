@@ -42,7 +42,7 @@ theorem qtwoOrth_adjA3 (hF : Nat.card Φ.F = 2)
   rcases omSigned_conj_path (Fact.out : p.Prime) (by omega : 4 ≤ Φ.r) hxz hne' hxy hyz with
     ⟨w, hw, hw0, hw1, hw2⟩ | ⟨w, hw, hw0, hw1, hw2⟩
   ·
-    obtain ⟨μ, hμ, hμw⟩ := qtwoOrth_realize Φ hF hw
+    obtain ⟨μ, hμ, hμw⟩ := OrthFrameCore.exists_realize Φ hF hw
     let n₀ : Fin Φ.r := ⟨0, by omega⟩
     let n₁ : Fin Φ.r := ⟨1, by omega⟩
     let n₂ : Fin Φ.r := ⟨2, by omega⟩
@@ -65,7 +65,7 @@ theorem qtwoOrth_adjA3 (hF : Nat.card Φ.F = 2)
     exact Φ.exists_hom_range_img (orthModelEquiv Φ χ μ) (Φ.rank2_le_orthDerived x y)
       (Φ.rank2_le_orthDerived y z) hR2a hR2b θ' hθ'
   ·
-    obtain ⟨μ, hμ, hμw⟩ := qtwoOrth_realize Φ hF hw
+    obtain ⟨μ, hμ, hμw⟩ := OrthFrameCore.exists_realize Φ hF hw
     let n₁ : Fin Φ.r := ⟨Φ.r - 2, by omega⟩
     let n₂ : Fin Φ.r := ⟨Φ.r - 3, by omega⟩
     let n₃ : Fin Φ.r := ⟨Φ.r - 1, by omega⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALangHerm
 public import CFSG.GH74.GLS.Stage4.T2F1LocH90
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 

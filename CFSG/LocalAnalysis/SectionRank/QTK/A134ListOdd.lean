@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 import CFSG.Quasithin.Background.A3FactsA134
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -43,7 +44,7 @@ theorem oddLocalWitness_psu_three_odd {p : ℕ} (hp2 : p ≠ 2)
 
 theorem oddLocalWitness_psl_two_nine (hm : StatedClassicalModel S .PSL 2 3 2) :
     OddLocalWitness S := by
-  obtain ⟨e⟩ := CFSG.QuasithinUnique.Setup.Family.alternating_six_of_model_nine hm
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine hm
   exact OddLocalWitness.of_mulEquiv e (oddLocalWitness_alternating (Or.inl rfl))
 
 theorem a134Types_or_oddLocalWitness_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

@@ -36,7 +36,7 @@ theorem not_isCharTwoType_of_twistedE6Model_odd {p f : ℕ} (hp : p.Prime) (hf :
   have hσeq : σ₀ = σ.toRingHom := RingHom.ext fun c => (hσ₀ c).trans (hσ c).symm
   subst hσeq
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (p ^ f) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hperf := finite_fixed_root_group_perfect TwistTag.E6 hp hf K hK σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective

@@ -2,6 +2,12 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I25_3U512
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -73,9 +79,9 @@ theorem s1_tilde (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStan
     Subgroup.centralizer ({π b'} : Set (↥Js ⧸ GLAPPrimeCore 3 ↥Js)) with hCY
   have hAπ : A_H.map π = CY := s1t_map_cent hb'3
   have hKJs : CFSG.Open.IsKGroup ↥Js := isKGroup_of_isKProper hS.kProper hJsne
-  have hKY : CFSG.Open.IsKGroup (↥Js ⧸ GLAPPrimeCore 3 ↥Js) := s1t_isKGroup_quotient hKJs _
+  have hKY : CFSG.Open.IsKGroup (↥Js ⧸ GLAPPrimeCore 3 ↥Js) := Open.IsKGroup.quotient hKJs _
   have hcoreY : GLAPPrimeCore 3 (↥Js ⧸ GLAPPrimeCore 3 ↥Js) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
-  have hcommY := i145 (↥Js ⧸ GLAPPrimeCore 3 ↥Js) (s1t_isKGroup_of_open hKY) hcoreY (π b') hbt3
+  have hcommY := i145 (↥Js ⧸ GLAPPrimeCore 3 ↥Js) (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKY) hcoreY (π b') hbt3
   have hc₁ : GLAPComponent 3 CY (J₁'.map π) :=
     hAπ ▸ glaPComponent_map hp π (s1t_ker_pi A_H) hJ₁'
   have hc₂ : GLAPComponent 3 CY (J₂'.map π) :=
@@ -143,7 +149,7 @@ theorem s1_tilde (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStan
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbt3, one_zpow]
   have hA'card : Nat.card ↥(Subgroup.zpowers (π b') ⊔ Subgroup.zpowers (π a')) = 9 := by
-    rw [card_sup_zpowers_of_pow_three_eq_one hat3 hat_not hcomm_zp, Nat.card_zpowers, hbtord]
+    rw [card_sup_zpowers_three hat3 hat_not hcomm_zp, Nat.card_zpowers, hbtord]
   have hA'ea : IsElemAbelian 3 (Subgroup.zpowers (π b') ⊔ Subgroup.zpowers (π a')) :=
     isElemAbelian_sup_zpowers hzea hat3 hcomm_zp
   have hA'norm : Subgroup.zpowers (π b') ⊔ Subgroup.zpowers (π a') ≤
@@ -161,11 +167,11 @@ theorem s1_tilde (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStan
   have hYq : CFSG.Open.IsQuasisimple (↥Js ⧸ GLAPPrimeCore 3 ↥Js) :=
     isQuasisimple_quotient_of_glaPComponent hJs
   have hKq : CFSG.IsQuasisimple ↥(⊤ : Subgroup (↥Js ⧸ GLAPPrimeCore 3 ↥Js)) :=
-    s1t_isQuasisimple_of_open
-      (CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    ClassicalInvolution.ModelFacts.native_isQuasisimple
+      (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         Subgroup.topEquiv.symm hYq)
   have hKk : CFSG.IsKGroup ↥(⊤ : Subgroup (↥Js ⧸ GLAPPrimeCore 3 ↥Js)) :=
-    s1t_isKGroup_of_open (s1t_isKGroup_of_subgroup hKY ⊤)
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (Open.IsKGroup.subgroup hKY ⊤)
   have hcomp₁' : IsComponentOf (J₁'.map π) (⊤ ⊓ Subgroup.centralizer ({π b'} :
       Set (↥Js ⧸ GLAPPrimeCore 3 ↥Js))) := by
     rw [top_inf_eq]; exact hcomp₁
@@ -183,7 +189,7 @@ theorem s1_tilde (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStan
     s1t_isSL3Eps_of_equiv e hε₁
   have hZ : Subgroup.center (↥(J₁'.map π) ⧸ GLAPPrimeCore 3 ↥(J₁'.map π)) =
       Subgroup.zpowers (QuotientGroup.mk (⟨π b', hbt_mem₁⟩ : ↥(J₁'.map π))) := by
-    rw [← s1t_center_map e, hZ₁, MonoidHom.map_zpowers]
+    rw [← center_map_mulEquiv e, hZ₁, MonoidHom.map_zpowers]
     congr 1
   have key := i253 (↥Js ⧸ GLAPPrimeCore 3 ↥Js) ⊤ (J₁'.map π)
     (Subgroup.zpowers (π b') ⊔ Subgroup.zpowers (π a')) (π b') hKq hKk (Subgroup.mem_top _)
@@ -224,7 +230,7 @@ theorem s1_tilde (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStan
     have hy₀J : y₀ ∈ J₂' :=
       J₂'.mul_mem (Subgroup.zpow_mem _ hb'₂ i) (Subgroup.zpow_mem _ ha'₂ j)
     have hy₀3 : y₀ ^ 3 = 1 := by
-      rw [hy₀, (hba'.zpow_zpow i j).mul_pow, s1t_zpow_three hb'3 i, s1t_zpow_three
+      rw [hy₀, (hba'.zpow_zpow i j).mul_pow, zpow_pow_three hb'3 i, zpow_pow_three
         (show a' ^ 3 = 1 from Subtype.ext (by
           simp only [Subgroup.coe_pow, Subgroup.coe_one]; rw [show (a' : G) = a from ha'a]; exact ha3)) j,
         one_mul]
@@ -279,173 +285,6 @@ theorem s1_tilde (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStan
 
 section S1Sec
 
-omit [Finite G] in
-private theorem s1_eps_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSL3Eps X) : IsSL3Eps Y := by
-  obtain ⟨hs, hc⟩ := h
-  refine ⟨?_, ?_⟩
-  · rcases hs with ⟨K, f, fin, ⟨φ⟩⟩ | ⟨K, f, fin, q, hq, ⟨φ⟩⟩
-    · exact Or.inl ⟨K, f, fin, ⟨e.symm.trans φ⟩⟩
-    · exact Or.inr ⟨K, f, fin, q, hq, ⟨e.symm.trans φ⟩⟩
-  · have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y :=
-      Subgroup.map_center_eq e
-    rw [← hcen, Subgroup.card_map_of_injective e.injective]
-    exact hc
-
-omit [Finite G] in
-private theorem s1_center_zpowers {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X)
-    (hZ : Subgroup.center Y = Subgroup.zpowers (e x)) :
-    Subgroup.center X = Subgroup.zpowers x := by
-  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y :=
-    Subgroup.map_center_eq e
-  have hz : Subgroup.zpowers (e x) = (Subgroup.zpowers x).map e.toMonoidHom :=
-    (MonoidHom.map_zpowers e.toMonoidHom x).symm
-  rw [hZ, hz] at hcen
-  exact Subgroup.map_injective e.injective hcen
-
-private theorem s1_E {C A : Subgroup G} (hAC : A ≤ C) :
-    ∃ E : (↥A ⧸ GLAPPrimeCore 3 ↥A) ≃*
-        (↥(barX 3 C A) ⧸ GLAPPrimeCore 3 ↥(barX 3 C A)),
-      ∀ g (hgA : g ∈ A) (hgC : g ∈ C),
-        E (QuotientGroup.mk ⟨g, hgA⟩) =
-          QuotientGroup.mk ⟨QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) ⟨g, hgC⟩,
-            ⟨⟨g, hgC⟩, Subgroup.mem_subgroupOf.2 hgA, rfl⟩⟩ := by
-  have hker : Nat.Coprime 3 (Nat.card ↥(A.subgroupOf C ⊓
-      (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C)).ker)) := by
-    refine (coprime_card_gLAPPrimeCore_aux 3 ↥C).coprime_dvd_right ?_
-    have : A.subgroupOf C ⊓ (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C)).ker ≤
-        GLAPPrimeCore 3 ↥C := by
-      rw [QuotientGroup.ker_mk']
-      exact inf_le_right
-    exact Subgroup.card_dvd_of_le this
-  let e1 := lcEquiv Nat.prime_three (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C)) (A.subgroupOf C) hker
-  let e0 := Subgroup.subgroupOfEquivOfLe hAC
-  let qA := QuotientGroup.congr (GLAPPrimeCore 3 ↥A) (GLAPPrimeCore 3 ↥(A.subgroupOf C)) e0.symm
-    (glaPPrimeCore_map_iso 3 e0.symm)
-  refine ⟨qA.trans e1, fun g hgA hgC => ?_⟩
-  rfl
-
-omit [Finite G] in
-private theorem s1_cast {H : Type*} [Group H] (S T : Subgroup H) (h : S = T) :
-    ∃ f : (↥S ⧸ GLAPPrimeCore 3 ↥S) ≃* (↥T ⧸ GLAPPrimeCore 3 ↥T),
-      ∀ s (hs : s ∈ S) (ht : s ∈ T), f (QuotientGroup.mk ⟨s, hs⟩) = QuotientGroup.mk ⟨s, ht⟩ := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ _ _ => rfl⟩
-
-omit [Finite G] in
-private theorem s1_barX_zpowers {C : Subgroup G} {b : G} (hbC : b ∈ C) (v : ↥C ⧸ GLAPPrimeCore 3 ↥C) :
-    v ∈ barX 3 C (Subgroup.zpowers b) ↔
-      v ∈ Subgroup.zpowers (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) ⟨b, hbC⟩) := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    obtain ⟨n, hn⟩ := Subgroup.mem_subgroupOf.1 hc
-    refine ⟨n, ?_⟩
-    have : (⟨b, hbC⟩ : ↥C) ^ n = c := Subtype.ext (by simpa using hn)
-    simp only
-    rw [← map_zpow, this]
-  · rintro ⟨n, rfl⟩
-    refine ⟨⟨b, hbC⟩ ^ n, Subgroup.mem_subgroupOf.2 ?_, by simp⟩
-    exact ⟨n, by simp⟩
-
-private theorem s1_center_barOf {C L : Subgroup G} {b : G} (hL : GLAPComponent 3 C L)
-    (hbC : b ∈ C) (hbL : b ∈ L)
-    (hF : FusData (barX 3 C L) (barX 3 C (Subgroup.zpowers b))) :
-    Subgroup.center (↥L ⧸ GLAPPrimeCore 3 ↥L) =
-      Subgroup.zpowers (QuotientGroup.mk (⟨b, hbL⟩ : ↥L)) := by
-  let φ := quotEquivBarX Nat.prime_three hL.1 hL.2.1
-  have hmem : QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) ⟨b, hbC⟩ ∈ barX 3 C L :=
-    ⟨⟨b, hbC⟩, Subgroup.mem_subgroupOf.2 hbL, rfl⟩
-  have hφ : φ (QuotientGroup.mk ⟨b, hbL⟩) =
-      ⟨QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) ⟨b, hbC⟩, hmem⟩ := rfl
-  refine s1_center_zpowers φ _ ?_
-  rw [hφ]
-  ext w
-  rw [Subgroup.mem_center_iff]
-  have h1 := hF.Zcenter (w : ↥C ⧸ GLAPPrimeCore 3 ↥C)
-  rw [s1_barX_zpowers hbC] at h1
-  have h2 : w ∈ Subgroup.zpowers
-      (⟨QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) ⟨b, hbC⟩, hmem⟩ : ↥(barX 3 C L)) ↔
-      (w : ↥C ⧸ GLAPPrimeCore 3 ↥C) ∈
-        Subgroup.zpowers (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) ⟨b, hbC⟩) := by
-    constructor
-    · rintro ⟨n, hn⟩
-      exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-    · rintro ⟨n, hn⟩
-      exact ⟨n, Subtype.ext (by simpa using hn)⟩
-  rw [h2, h1]
-  constructor
-  · intro h
-    refine ⟨w.2, fun q hq => ?_⟩
-    have := h ⟨q, hq⟩
-    exact congrArg Subtype.val this.symm
-  · rintro ⟨-, h⟩ g
-    exact Subtype.ext (h g g.2).symm
-
-private theorem s1_hn2 {C J L : Subgroup G} {b : G}
-    (hbar : barX 3 C J = barX 3 C L)
-    (hF : FusData (barX 3 C L) (barX 3 C (Subgroup.zpowers b))) :
-    ∃ a ∈ J, a ^ 3 = 1 ∧ a ∉ Subgroup.zpowers b := by
-  obtain ⟨a0, ha0Q, ha03, ha0Z⟩ := hF.exists_noncentral
-  rw [← hbar] at ha0Q
-  obtain ⟨c, hc, rfl⟩ := ha0Q
-  have hcJ : (c : G) ∈ J := Subgroup.mem_subgroupOf.1 hc
-  have hz : c ^ 3 ∈ GLAPPrimeCore 3 ↥C := by
-    rw [← QuotientGroup.eq_one_iff]
-    simpa using ha03
-  set m := orderOf (c ^ 3) with hm
-  have hmc : m ∣ Nat.card (GLAPPrimeCore 3 ↥C) := by
-    have := orderOf_dvd_natCard (⟨c ^ 3, hz⟩ : GLAPPrimeCore 3 ↥C)
-    simpa using this
-  have hm3 : m % 3 ≠ 0 := by
-    intro h0
-    have h3m : 3 ∣ m := Nat.dvd_of_mod_eq_zero h0
-    have := (coprime_card_gLAPPrimeCore_aux 3 ↥C).eq_one_of_dvd (h3m.trans hmc)
-    omega
-  have hmm : m * m % 3 = 1 := by
-    have : m % 3 = 1 ∨ m % 3 = 2 := by omega
-    rcases this with h | h <;> simp [Nat.mul_mod, h]
-  obtain ⟨k, hk⟩ : ∃ k, m * m = 3 * k + 1 := ⟨m * m / 3, by omega⟩
-  have ha3 : (c ^ (m * m)) ^ 3 = 1 := by
-    have h1 : (c ^ 3) ^ m = 1 := pow_orderOf_eq_one _
-    calc (c ^ (m * m)) ^ 3 = ((c ^ 3) ^ m) ^ m := by
-          simp only [← pow_mul]; congr 1; ring
-      _ = 1 := by rw [h1, one_pow]
-  have himg : QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) (c ^ (m * m)) =
-      QuotientGroup.mk' (GLAPPrimeCore 3 ↥C) c := by
-    rw [map_pow, hk, pow_succ, pow_mul, ha03, one_pow, one_mul]
-  refine ⟨((c ^ (m * m) : ↥C) : G), Subgroup.mem_subgroupOf.1 (pow_mem hc _), ?_, ?_⟩
-  · simpa using congrArg Subtype.val ha3
-  · intro hz'
-    apply ha0Z
-    rw [← himg]
-    exact ⟨c ^ (m * m), Subgroup.mem_subgroupOf.2 hz', rfl⟩
-
-omit [Finite G] in
-private theorem s1_layer_le {L X : Subgroup G} : GLAPLayer 3 (L ⊓ X) ≤ L ⊓ X :=
-  sSup_le fun _ hK => hK.1
-
-private theorem s1_b_mem {b : G} {L : Subgroup G} (hL : GLAPComponent 3 (Cb b) L)
-    (hF : FusData (barX 3 (Cb b) L) (barX 3 (Cb b) (Subgroup.zpowers b))) (hb3 : b ^ 3 = 1) :
-    b ∈ L := by
-  have hbC : b ∈ Cb b := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hmem : mkX (Cb b) b hbC ∈ barX 3 (Cb b) (Subgroup.zpowers b) :=
-    ⟨⟨b, hbC⟩, Subgroup.mem_subgroupOf.2 (Subgroup.mem_zpowers b), rfl⟩
-  exact q_mem_of_bar hL hbC (k := 1) (by simpa using hb3) (hF.Zle hmem)
-
-private theorem s1_equiv {C J L : Subgroup G} (hJC : J ≤ C) (hLC : L ≤ C)
-    (h : barX 3 C J = barX 3 C L) :
-    ∃ e : (↥J ⧸ GLAPPrimeCore 3 ↥J) ≃* (↥L ⧸ GLAPPrimeCore 3 ↥L),
-      ∀ g (hgJ : g ∈ J) (hgL : g ∈ L),
-        e (QuotientGroup.mk ⟨g, hgJ⟩) = QuotientGroup.mk ⟨g, hgL⟩ := by
-  obtain ⟨EJ, hEJ⟩ := s1_E hJC
-  obtain ⟨EL, hEL⟩ := s1_E hLC
-  obtain ⟨f, hf⟩ := s1_cast _ _ h
-  refine ⟨(EJ.trans f).trans EL.symm, fun g hgJ hgL => ?_⟩
-  have hgC : g ∈ C := hJC hgJ
-  rw [MulEquiv.trans_apply, MulEquiv.trans_apply, hEJ g hgJ hgC]
-  rw [MulEquiv.symm_apply_eq, hEL g hgL hgC]
-  exact hf _ _ _
-
 theorem s1_core (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStanding G m 3)
     {B : Subgroup G} {b : G} {L₁ L₂ L₃ : Subgroup G} (hR : RData B b L₁ L₂ L₃)
     (hY : Y2 b L₂ L₃) {x : G} (hx : x ∈ L₃) (hx3 : x ^ 3 = 1) (hxb : x ∉ Subgroup.zpowers b) :
@@ -481,11 +320,11 @@ theorem s1_core (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m
       apply hT.ne₁₂
       refine glaPComponent_uniqueAux hT.comp₁ hT.comp₂ ?_
       rw [← hbar1, ← hbar2, h]
-    have hJ1L : J₁ ≤ L₁ := s1_layer_le.trans inf_le_left
-    have hJ2L : J₂ ≤ L₂ := s1_layer_le.trans inf_le_left
-    have hJ2x : J₂ ≤ Cb x := s1_layer_le.trans inf_le_right
-    obtain ⟨e, he⟩ := s1_equiv (hJ1L.trans hT.comp₁.1) hT.comp₁.1 hbar1
-    have hε₁ : IsSL3Eps (barOf 3 J₁) := s1_eps_of_equiv e.symm hR.eps₁
+    have hJ1L : J₁ ≤ L₁ := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.s1_layer_le.trans inf_le_left
+    have hJ2L : J₂ ≤ L₂ := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.s1_layer_le.trans inf_le_left
+    have hJ2x : J₂ ≤ Cb x := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.s1_layer_le.trans inf_le_right
+    obtain ⟨e, he⟩ := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.s1_equiv (hJ1L.trans hT.comp₁.1) hT.comp₁.1 hbar1
+    have hε₁ : IsSL3Eps (barOf 3 J₁) := s1t_isSL3Eps_of_equiv e.symm hR.eps₁
     have hZ₁ : Subgroup.center (barOf 3 J₁) =
         Subgroup.zpowers (QuotientGroup.mk (⟨b, hbJ1⟩ : ↥J₁)) := by
       refine s1_center_zpowers e _ ?_
@@ -527,7 +366,7 @@ theorem s1_core (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m
           _ = y * (x * z) := by rw [h2]
           _ = (y * x) * z := by group
     rw [hW] at h1
-    have hsn := isSubnormal_inf hJs1.2.1 (Cb y)
+    have hsn := IsSubnormal.inf hJs1.2.1 (Cb y)
     have hbyC : b ∈ Cb y := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_singleton_iff.1 (hT.comp₂.1 hyL2)).symm
@@ -541,80 +380,6 @@ end S1Sec
 
 section RMSec
 
-omit [Finite G] in
-private theorem rm_cb_conj (c w : G) :
-    Cb (c * w * c⁻¹) = GLBConj c⁻¹ (Cb w) := by
-  ext y
-  rw [mem_gLBConj, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  simp only [inv_inv]
-  constructor
-  · intro h
-    calc c⁻¹ * y * c * w = c⁻¹ * (y * (c * w * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * w * c⁻¹) * y) * c := by rw [h]
-      _ = w * (c⁻¹ * y * c) := by group
-  · intro h
-    calc y * (c * w * c⁻¹) = c * ((c⁻¹ * y * c) * w) * c⁻¹ := by group
-      _ = c * (w * (c⁻¹ * y * c)) * c⁻¹ := by rw [h]
-      _ = c * w * c⁻¹ * y := by group
-
-private theorem rm_transport {b c w : G} (hc : c * b = b * c) (h : b ∈ oPrimePOf 3 (Cb w)) :
-    b ∈ oPrimePOf 3 (Cb (c * w * c⁻¹)) := by
-  rw [rm_cb_conj, oPrimePOf_gLBConj, mem_gLBConj]
-  have : c⁻¹ * b * c⁻¹⁻¹ = b := by
-    rw [inv_inv]; calc c⁻¹ * b * c = c⁻¹ * (b * c) := by group
-      _ = b := by rw [← hc]; group
-  rwa [this]
-
-omit [Finite G] in
-private theorem rm_commute_of_B {B : Subgroup G} (hB : IsElemAbelian 3 B) {x y : G} (hx : x ∈ B)
-    (hy : y ∈ B) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hB hx hy
-
-private theorem rm_step {b β : G} {A A' : Subgroup G} (hβ : β * b = b * β)
-    (hA : ∀ y, y ∈ A ↔ β * y * β⁻¹ ∈ A')
-    (h : ∀ x ∈ A', x ^ 3 = 1 → x ∉ Subgroup.zpowers b → b ∈ oPrimePOf 3 (Cb x)) :
-    ∀ x ∈ A, x ^ 3 = 1 → x ∉ Subgroup.zpowers b → b ∈ oPrimePOf 3 (Cb x) := by
-  intro x hx hx3 hxn
-  have hnz : ∀ x : G, β * x * β⁻¹ ∈ Subgroup.zpowers b → x ∈ Subgroup.zpowers b := by
-    rintro x ⟨k, hk⟩
-    have hcm : β * b ^ k = b ^ k * β := (Commute.zpow_right (show Commute β b from hβ) k).eq
-    refine ⟨k, ?_⟩
-    have hk' : β * x * β⁻¹ = b ^ k := hk.symm
-    calc b ^ k = β⁻¹ * (β * b ^ k) := by group
-      _ = β⁻¹ * (b ^ k * β) := by rw [hcm]
-      _ = β⁻¹ * (β * x * β⁻¹) * β := by rw [hk']; group
-      _ = x := by group
-  have hmain := h (β * x * β⁻¹) ((hA x).1 hx) (by rw [conj_pow, hx3]; group)
-    (fun h' => hxn (hnz x h'))
-  have := rm_transport (b := b) (c := β⁻¹) (w := β * x * β⁻¹)
-    (by simpa using (Commute.inv_left (show Commute β b from hβ)).eq) hmain
-  have e : β⁻¹ * (β * x * β⁻¹) * β⁻¹⁻¹ = x := by group
-  rwa [e] at this
-
-private theorem rm_zp {b x : G} (hb : orderOf b = 3) (hx : x ∈ Subgroup.zpowers b)
-    (hx3 : orderOf x = 3) : b ∈ oPrimePOf 3 (Cb x) := by
-  have hle : Subgroup.zpowers x ≤ Subgroup.zpowers b := Subgroup.zpowers_le.2 hx
-  have hEq : Subgroup.zpowers x = Subgroup.zpowers b := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, hb, hx3]
-  have hbx : b ∈ Subgroup.zpowers x := by rw [hEq]; exact Subgroup.mem_zpowers b
-  have hbc : b ∈ Cb x := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    obtain ⟨j, rfl⟩ := hbx
-    exact ((Commute.refl x).zpow_left j).eq
-  refine mem_oPrimePOf_of_forall_comm Nat.prime_three hbc fun y hy => ?_
-  have hyx : y * x = x * y := Subgroup.mem_centralizer_singleton_iff.1 hy
-  obtain ⟨j, hj⟩ := hbx
-  rw [← hj]
-  exact (((show Commute y x from hyx).zpow_right j).eq).symm
-
-private theorem rm_b_mem {b : G} {L : Subgroup G} (hL : GLAPComponent 3 (Cb b) L)
-    (hF : FusData (barX 3 (Cb b) L) (barX 3 (Cb b) (Subgroup.zpowers b))) (hb3 : b ^ 3 = 1) :
-    b ∈ L := by
-  have hbC : b ∈ Cb b := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hmem : mkX (Cb b) b hbC ∈ barX 3 (Cb b) (Subgroup.zpowers b) :=
-    ⟨⟨b, hbC⟩, Subgroup.mem_subgroupOf.2 (Subgroup.mem_zpowers b), rfl⟩
-  exact q_mem_of_bar hL hbC (k := 1) (by simpa using hb3) (hF.Zle hmem)
-
 theorem r_main (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m : ℕ} (hS : GLStanding G m 3)
     {B : Subgroup G} {b : G} {L₁ L₂ L₃ : Subgroup G} (hR : RData B b L₁ L₂ L₃)
     (hY : Y2 b L₁ L₂) {Li Lj : Subgroup G} (hi : Li = L₁ ∨ Li = L₂ ∨ Li = L₃)
@@ -626,7 +391,7 @@ theorem r_main (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m 
     orderOf_eq_prime hb3' hT.ne_one
   have hbC : b ∈ Cb b := Subgroup.mem_centralizer_singleton_iff.2 rfl
   obtain ⟨β, hβB, h21, h32, h13⟩ := hT.cyc
-  have hβb : β * b = b * β := rm_commute_of_B hT.elemB hβB hT.mem
+  have hβb : β * b = b * β := Prop95Iv.g7_comm_of_mem hT.elemB hβB hT.mem
   have hm : ∀ {X Y : Subgroup G}, X = GLBConj β Y → ∀ y, y ∈ X ↔ β * y * β⁻¹ ∈ Y := by
     intro X Y hXY y
     rw [hXY, mem_gLBConj]
@@ -638,9 +403,9 @@ theorem r_main (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m 
   have hP3 : ∀ x ∈ L₃, x ^ 3 = 1 → x ∉ Subgroup.zpowers b → b ∈ oPrimePOf 3 (Cb x) :=
     fun x hx hx3 hxb => s1_core i183 i145 i253 hS hR hY23 hx hx3 hxb
   have hP1 : ∀ x ∈ L₁, x ^ 3 = 1 → x ∉ Subgroup.zpowers b → b ∈ oPrimePOf 3 (Cb x) :=
-    rm_step hβb (hm h13) hP3
+    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.rm_step hβb (hm h13) hP3
   have hP2 : ∀ x ∈ L₂, x ^ 3 = 1 → x ∉ Subgroup.zpowers b → b ∈ oPrimePOf 3 (Cb x) :=
-    rm_step hβb (hm h21) hP1
+    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.rm_step hβb (hm h21) hP1
   have hF : ∀ {L : Subgroup G}, (L = L₁ ∨ L = L₂ ∨ L = L₃) →
       (∀ x ∈ L, x ^ 3 = 1 → x ∉ Subgroup.zpowers b → b ∈ oPrimePOf 3 (Cb x)) ∧
         GLAPComponent 3 (Cb b) L ∧
@@ -654,10 +419,10 @@ theorem r_main (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m 
       b ∈ oPrimePOf 3 (Cb y) := by
     intro L hL y hy hy3
     by_cases hz : y ∈ Subgroup.zpowers b
-    · exact rm_zp hbo hz hy3
+    · exact CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.rm_zp hbo hz hy3
     · exact (hF hL).1 y hy (by rw [← hy3]; exact pow_orderOf_eq_one y) hz
   have hbmem : ∀ {L : Subgroup G}, (L = L₁ ∨ L = L₂ ∨ L = L₃) → b ∈ L := fun hL =>
-    rm_b_mem (hF hL).2.1 (hF hL).2.2 hb3'
+    s1_b_mem (hF hL).2.1 (hF hL).2.2 hb3'
   by_cases hij : Li = Lj
   · subst hij
     rw [sup_idem] at hx
@@ -676,7 +441,7 @@ theorem r_main (i183 : Input18_3_4) (i145 : Input14_5) (i253 : Input25_3_27) {m 
     rw [← hcx, ← hx3]
     exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
   suffices h : b ∈ oPrimePOf 3 (Cb (u * v)) by
-    have h2 := rm_transport (b := b) (c := c⁻¹) (w := u * v)
+    have h2 := r1_transport (b := b) (c := c⁻¹) (w := u * v)
       (by simpa using (Commute.inv_left (show Commute c b from hcb)).eq) h
     rw [← hcx] at h2
     have e : c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x := by group
@@ -817,11 +582,11 @@ theorem lemma512_aux_no38 (h510 : Lemma510) (i183 : Input18_3) (i253 : Input25_3
   have hLle : L ≤ GLAPLayer 3 (Cen b) := le_sSup hL.1
   have hLayer_le : ∀ X : Subgroup G, GLAPLayer 3 X ≤ X := fun X => sSup_le fun K hK => hK.1
   have hLsn : CFSG.Open.IsSubnormal L (GLAPLayer 3 (Cen b)) :=
-    isSubnormal_of_le_of_le hL.1.2.1 hLle (hLayer_le _)
+    Quasithin.A3.subnormal_of_le_of_le hL.1.2.1 hLle (hLayer_le _)
   have hHsnM : CFSG.Open.IsSubnormal (L ⊓ Cen x) (GLAPLayer 3 (Cen b) ⊓ Cen x) :=
-    isSubnormal_inf hLsn (Cen x)
+    IsSubnormal.inf hLsn (Cen x)
   have hJ0snM : CFSG.Open.IsSubnormal J₀ (GLAPLayer 3 (Cen b) ⊓ Cen x) :=
-    isSubnormal_trans' hJ0c.2.1 hHsnM
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ0c.2.1 hHsnM
   have hJ0M : GLAPComponent 3 (GLAPLayer 3 (Cen b) ⊓ Cen x) J₀ :=
     glaPComponent_up Nat.prime_three hJ0c (inf_le_inf_right _ hLle) hJ0snM
   have hJ0Mle : J₀ ≤ GLAPLayer 3 (GLAPLayer 3 (Cen b) ⊓ Cen x) := le_sSup hJ0M
@@ -886,7 +651,7 @@ theorem lemma512_aux_no38 (h510 : Lemma510) (i183 : Input18_3) (i253 : Input25_3
     barX_le_normalizer hAnorm
   have hbA' : (QuotientGroup.mk' (GLAPPrimeCore 3 ↥(Cen x)) ⟨b, hbC⟩) ∈ barX 3 (Cen x) A :=
     ⟨⟨b, hbC⟩, Subgroup.mem_subgroupOf.2 hbA, rfl⟩
-  have hF0 : GLAPPrimeCore 3 ↥(barX 3 L J₀) = ⊥ := glaPPrimeCore_eq_bot_of_quasisimple hFq hZ
+  have hF0 : GLAPPrimeCore 3 ↥(barX 3 L J₀) = ⊥ := Lemma27Ns.j_core_bot hFq hZ
   obtain ⟨e, he1, he2⟩ := exists_equiv_barOf_barX hJ0L hJ0C hF0
   have hFt' : IsSLThreeEpsAny ↥(barX 3 L J₀) := hFt
   have ha' : IsSLThreeEpsAny (barOf 3 (barX 3 (Cen x) J₀)) := isSLThreeEpsAny_congr e.symm hFt'
@@ -918,7 +683,7 @@ theorem lemma512_aux_no38 (h510 : Lemma510) (i183 : Input18_3) (i253 : Input25_3
       have := he1 b hbJ0
       rw [h, map_one] at this
       exact hbL1 this.symm
-    exact center_eq_zpowers_of_card_three hcard hmem hne
+    exact eq_zpowers_of_card_three hcard hmem hne
   have hc' : ∀ a ∈ barX 3 (Cen x) A, a ≠ 1 → InducesFieldAut 3 (barX 3 (Cen x) J₀) a := by
     rintro _ ⟨⟨a, haC⟩, ha, rfl⟩ -
     have haA : a ∈ A := Subgroup.mem_subgroupOf.1 ha
@@ -958,10 +723,5 @@ theorem lemma512_aux_no38 (h510 : Lemma510) (i183 : Input18_3) (i253 : Input25_3
 
 
 end Lemma512Ns
-
-theorem lemma512_of_inputs_no38 (h510 : Lemma510) (i183 : Lemma512Ns.Input18_3)
-    (i253 : Input25_3_512) (iFix : Lemma512Ns.InputSL3FieldFixed)
-    (iRes : Lemma512Ns.InputSL3FieldRestrict) : Lemma512 :=
-  Lemma512Ns.lemma512_aux_no38 h510 i183 i253 iFix iRes
 
 end CFSG.HardMathSupport.Solomon.LocalBalance

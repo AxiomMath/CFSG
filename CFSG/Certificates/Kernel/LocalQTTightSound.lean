@@ -10,6 +10,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TightFinInputs
 
 public section
 
@@ -17,21 +20,12 @@ namespace CFSG.KC.LQT.T
 
 open CFSG.QuasithinUnique.Setup.X1.Tight CFSG.KC.LQT.P CFSG.KC.Ord
 
-private theorem andB_eq (a b : Bool) : CFSG.KC.Ord.andB a b = (a && b) := by cases a <;> rfl
-
-private theorem orB_eq (a b : Bool) : CFSG.KC.Ord.orB a b = (a || b) := by cases a <;> rfl
-
-private theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
-
-private theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 private theorem allN_iff {m : ℕ} {f : ℕ → Bool} : allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
   | zero => simp [allN]
   | succ m ih =>
     change CFSG.KC.Ord.andB (f m) (allN m f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih]
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -45,7 +39,7 @@ private theorem anyN_iff {m : ℕ} {f : ℕ → Bool} : anyN m f = true ↔ ∃ 
   | zero => simp [anyN]
   | succ m ih =>
     change CFSG.KC.Ord.orB (f m) (anyN m f) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih]
+    rw [L52I.orB_eq, Bool.or_eq_true, ih]
     constructor
     · rintro (h | ⟨i, hi, h⟩)
       · exact ⟨m, Nat.lt_succ_self m, h⟩
@@ -60,7 +54,7 @@ private theorem allL_iff {l : List ℕ} {f : ℕ → Bool} : allL l f = true ↔
   | nil => simp [allL]
   | cons a l ih =>
     change CFSG.KC.Ord.andB (f a) (allL l f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, ih, List.forall_mem_cons]
 
 private theorem bitB_eq (n k : ℕ) : bitB n k = n.testBit k := by
   have e : bitB n k = decide (0 < n &&& 2 ^ k) := by
@@ -118,16 +112,6 @@ private theorem app5K_eq (F n : ℕ) : app5K F n = app5 (col F) n := by
   rw [e]
   simp only [brec_eq, bitB_eq, Nat.zero_xor]
   rfl
-
-private theorem ite_lt (b : Bool) {a : ℕ} (h : a < 32) : (if b then a else 0) < 32 := by
-  cases b <;> simp [h]
-
-private theorem app5_lt {f : ℕ → ℕ} (hf : ∀ j < 5, f j < 32) (n : ℕ) : app5 f n < 32 := by
-  have x : ∀ {a b : ℕ}, a < 32 → b < 32 → a ^^^ b < 32 := fun ha hb =>
-    Nat.xor_lt_two_pow (n := 5) ha hb
-  unfold app5
-  exact x (x (x (x (ite_lt _ (hf 0 (by omega))) (ite_lt _ (hf 1 (by omega))))
-    (ite_lt _ (hf 2 (by omega)))) (ite_lt _ (hf 3 (by omega)))) (ite_lt _ (hf 4 (by omega)))
 
 private theorem app5_congr {f g : ℕ → ℕ} (h : ∀ j < 5, f j = g j) (n : ℕ) :
     app5 f n = app5 g n := by
@@ -237,7 +221,7 @@ private theorem imgK_eq (F : ℕ) : imgK F = imgCard (col F) := by
       · simp only [↓reduceIte]
         rw [Finset.card_insert_of_notMem (by simp)]
   unfold imgK
-  rw [strictN_eq, hcnt]
+  rw [KS.Ord.strictN_eqO, hcnt]
   unfold imgCard
   refine congrArg Finset.card ?_
   ext i
@@ -286,7 +270,7 @@ private theorem goodK_iff {x y : ℕ} (hx : x < 32) (hy : y < 32) :
     rw [hD]
     exact Bool.eq_iff_iff.2 (by simp only [Nat.ble_eq, decide_eq_true_eq])
   unfold goodK
-  rw [Bool.eq_iff_iff.2 hA, hB', hC', hD', andB_eq, andB_eq, andB_eq]
+  rw [Bool.eq_iff_iff.2 hA, hB', hC', hD', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq']
   unfold good
   rw [Bool.and_assoc, Bool.and_assoc]
 
@@ -318,7 +302,7 @@ theorem s4038b {N : ℕ} (hN : N ≤ 32) (h : c4038b N = true) :
     rw [col_pack5 (fun j _ => by rw [rotK_eq]; exact rotn_lt hw32) hj, rotK_eq]
     rfl
   have h1 := allN_iff.1 h w hw
-  rw [letB_eq] at h1
+  rw [Misc.E6Std.letB_eq'] at h1
   have hprem : allN 5 (fun k => Nat.beq (app5K (dwK w) (app5K (dwK w) (app5K (dwK w)
       (app5K (dwK w) (Nat.shiftLeft 1 k))))) (Nat.shiftLeft 1 k)) = true := by
     rw [allN_iff]
@@ -330,11 +314,11 @@ theorem s4038b {N : ℕ} (hN : N ≤ 32) (h : c4038b N = true) :
   have h2 : anyN 32 (fun x => CFSG.KC.Ord.andB (cycK x) (Nat.beq (app5K (dwK w) x) x)) = true := h1
   obtain ⟨x, hx, hxe⟩ := anyN_iff.1 h2
   change CFSG.KC.Ord.andB _ _ = true at hxe
-  rw [andB_eq, Bool.and_eq_true, Nat.beq_eq, hD] at hxe
+  rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.beq_eq, hD] at hxe
   refine ⟨x, hx, ?_, hxe.2⟩
   have hc := hxe.1
   unfold cycK at hc
-  rw [letB_eq, allN_iff] at hc
+  rw [Misc.E6Std.letB_eq', allN_iff] at hc
   have hF : ∀ e, app5K (pack5 fun k => rotK k x) e = app5 (fun k => rotn k x) e := by
     intro e
     rw [app5K_eq]

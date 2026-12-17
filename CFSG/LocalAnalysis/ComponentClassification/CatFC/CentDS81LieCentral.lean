@@ -10,13 +10,6 @@ namespace CFSG.ComponentClassification.CatFC.DS81
 open Subgroup CFSG
 open scoped commutatorElement
 
-theorem not_isQuasisimple_of_comm {Q : Type*} [Group Q] (h : ∀ a b : Q, a * b = b * a) :
-    ¬ IsQuasisimple Q := by
-  rintro ⟨-, -, a, b, hab⟩
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h a b])
-
 section Cover
 
 variable {H X : Type*} [Group H] [Group X] (π : H →* X)
@@ -170,7 +163,7 @@ theorem exists_isComponent_of_cover {M : Subgroup (centralizer ({h} : Set H))}
       rwa [MonoidHom.ker_rangeRestrict] at this)
     have hcomm : ∀ a b : M, a * b = b * a := fun a b =>
       Subtype.ext (Subgroup.mem_center_iff.1 (hle' a.2) b.1).symm
-    exact not_isQuasisimple_of_comm hcomm hM.1
+    exact LocalAnalysis.GLTheoremA.S2019.not_isQuasisimple_of_comm' hcomm hM.1
   have hq := LocalCores.isQuasisimple_map hM.1 ρ.rangeRestrict hnle
   have hsn : (M.map ρ.rangeRestrict).IsSubnormal := hM.2.map ρ.rangeRestrict_surjective
   exact ⟨(M.map ρ.rangeRestrict).map ρ.range.subtype,

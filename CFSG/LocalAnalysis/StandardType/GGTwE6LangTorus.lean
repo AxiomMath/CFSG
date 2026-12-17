@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.TwistedE6.Unipotent
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -10,16 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Minu
   CFSG.LieType.Steinberg.TwistedE6
 
 namespace TwE6Lang
-
-theorem prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (ζ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ζ ^ f i = ζ ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
-theorem cartan_E6_symm (a c : Fin (Tag.rank .E6)) : Tag.cartan .E6 a c = Tag.cartan .E6 c a := by
-  fin_cases a <;> fin_cases c <;> decide
 
 theorem twReflectHom_twReflectHom (i : Fin (Tag.rank .F4)) (v : Fin (Tag.rank .E6) → ℤ) :
     twReflectHom i (twReflectHom i v) = v := by
@@ -48,7 +40,7 @@ theorem chiHom_zpow (ζ : kˣ) (c : Fin (Tag.rank .E6)) (v : Fin (Tag.rank .E6) 
     chiHom c (fun a => ζ ^ v a) = ζ ^ (-∑ a, Tag.cartan .E6 a c * v a) := by
   rw [chiHom_apply]
   simp_rw [← zpow_mul]
-  rw [prod_zpow_eq_zpow_sum, ← Finset.sum_neg_distrib]
+  rw [prodZpowSum, ← Finset.sum_neg_distrib]
   congr 1
   refine Finset.sum_congr rfl fun a _ => ?_
   ring
@@ -64,7 +56,7 @@ theorem nm_conj_torusPow (ζ : kˣ) (c : Fin (Tag.rank .E6)) (v : Fin (Tag.rank 
     simp only [Pi.mul_apply, Pi.mulSingle_eq_same, reflect, Pi.sub_apply, Pi.smul_apply,
       Pi.single_eq_same, smul_eq_mul, mul_one, ← zpow_add]
     congr 1
-    simp_rw [cartan_E6_symm _ b]
+    simp_rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm _ b]
     ring
   · simp [Pi.mulSingle_eq_of_ne hb, reflect, Pi.single_eq_of_ne hb]
 

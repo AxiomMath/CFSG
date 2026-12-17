@@ -23,7 +23,7 @@ theorem le_gammaOneThree_of_normalized (hS : GLStanding G 4 3) {B : Subgroup G}
   refine (le_iSup_inf_centralizer_hyperplane hB.1.1 hBY hY).trans
     (iSup₂_le fun K hK => inf_le_right.trans ?_)
   have hKcard : Nat.card K = 3 ^ 3 := card_eq_of_index_eq Nat.prime_three hK.1 hK.2 hcard
-  exact le_iSup₂_of_le K ⟨hK.1, isElemAbelian_mono hB.1.1 hK.1, hKcard⟩ le_rfl
+  exact le_iSup₂_of_le K ⟨hK.1, LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 hK.1, hKcard⟩ le_rfl
 
 theorem gammaOneThree_le_glbCore (B : Subgroup G) : gammaOneThree B ≤ GLBCore 3 3 B := by
   refine iSup₂_le fun E hE => ?_
@@ -37,21 +37,16 @@ theorem le_glbCore_of_normalized (hS : GLStanding G 4 3) {B : Subgroup G}
   (le_gammaOneThree_of_normalized hS hB hBY hY).trans (gammaOneThree_le_glbCore B)
 
 omit [Finite G] in
-theorem le_centralizer_of_mem {B : Subgroup G} (hB : IsElemAbelian 3 B) {b : G} (hb : b ∈ B) :
-    B ≤ Subgroup.centralizer ({b} : Set G) := fun _ hb' =>
-  Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hB hb' hb)
-
-omit [Finite G] in
 theorem le_centralizer_self {B : Subgroup G} (hB : IsElemAbelian 3 B) :
     B ≤ Subgroup.centralizer (B : Set G) := fun _ hb' =>
-  Subgroup.mem_centralizer_iff.2 fun _ hc => elemAbelian_comm hB hc hb'
+  Subgroup.mem_centralizer_iff.2 fun _ hc => StandardType.a8nr_comm_of_mem hB hc hb'
 
 theorem lambdaStar_le_of_lambdaOf_le (hS : GLStanding G 4 3) {B : Subgroup G}
     (hB : IsBOneMax 3 B) {N : Subgroup G} (hN : GLBCore 3 3 B ≤ N) {x : G} (hx : x ∈ B)
     (h : lambdaOf 3 B x ≤ N) : lambdaStar 3 B x ≤ N := by
   refine sup_le (sup_le h ?_) ?_
   · exact (le_glbCore_of_normalized hS hB
-      ((le_centralizer_of_mem hB.1.1 hx).trans (le_normalizer_glaPPrimeCoreOf 3 _))
+      ((LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hB.1.1 hx).trans (le_normalizer_glaPPrimeCoreOf 3 _))
       (not_dvd_card_glaPPrimeCoreOf Nat.prime_three _)).trans hN
   · exact (le_glbCore_of_normalized hS hB
       ((le_centralizer_self hB.1.1).trans (le_normalizer_glaPPrimeCoreOf 3 _))
@@ -70,12 +65,8 @@ theorem exists_isHSet_of_no_preUniqueness (hS : GLStanding G 4 3) {B M₀ : Subg
   exact hH L (h67 x hx hx1 L hL.1 hL.2 fun h => hLM (h.trans h63.1))
 
 omit [Finite G] in
-theorem glaPLayer_le (p : ℕ) (X : Subgroup G) : GLAPLayer p X ≤ X :=
-  sSup_le fun _ hL => hL.1
-
-omit [Finite G] in
 theorem kZeroOf_le (B K : Subgroup G) : kZeroOf B K ≤ K :=
-  (glaPLayer_le 3 _).trans inf_le_left
+  (Proving.lbUp_layer_le_self 3 _).trans inf_le_left
 
 theorem le_gammaOneThree_self (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneMax 3 B) :
     B ≤ gammaOneThree B := by
@@ -84,13 +75,13 @@ theorem le_gammaOneThree_self (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsB
     (show 3 ^ 3 ∣ Nat.card B from hcard ▸ pow_dvd_pow 3 (by norm_num))
   have hE : IsEkIn 3 3 B (F.map B.subtype) := by
     refine ⟨Subgroup.map_subtype_le F, ?_, ?_⟩
-    · exact isElemAbelian_mono hB.1.1 (Subgroup.map_subtype_le F)
+    · exact LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1.1 (Subgroup.map_subtype_le F)
     · rw [Subgroup.card_map_of_injective B.subtype_injective, hF]
   refine le_iSup₂_of_le _ hE ?_
   intro b hb
   rw [Subgroup.mem_centralizer_iff]
   intro e he
-  exact elemAbelian_comm hB.1.1 (hE.1 he) hb
+  exact StandardType.a8nr_comm_of_mem hB.1.1 (hE.1 he) hb
 
 omit [Finite G] in
 theorem exists_ne_one_mem_inf {B E A : Subgroup G} (hBc : Nat.card B = 81) (hE : E ≤ B)
@@ -119,14 +110,6 @@ theorem exists_ne_one_mem_inf {B E A : Subgroup G} (hBc : Nat.card B = 81) (hE :
   rw [h5] at h3
   omega
 
-omit [Finite G] in
-theorem le_normalizer_glaPPrimeCoreOf_of_le' {p : ℕ} {X M : Subgroup G}
-    (h : M ≤ Subgroup.normalizer (X : Set G)) :
-    M ≤ Subgroup.normalizer (GLAPPrimeCoreOf p X : Set G) := by
-  intro g hg
-  have h1 := mem_normalizer_iff_gLBConj_eq.1 (h hg)
-  rw [mem_normalizer_iff_gLBConj_eq, ← glaPPrimeCoreOf_gLBConj, h1]
-
 theorem card_eq_81 (hS : GLStanding G 4 3) {B : Subgroup G} (hB : IsBOneMax 3 B) :
     Nat.card B = 81 := by
   have := hS.card_eq hB
@@ -154,12 +137,12 @@ theorem permutable_gammaOneThree (hS : GLStanding G 4 3) {B M₀ : Subgroup G}
     intro a ha ha1
     have hI := hfacts.ia a ha ha1
     have hBa : B ≤ Subgroup.centralizer ({a} : Set G) :=
-      le_centralizer_of_mem hB.1.1 (hfacts.aK.1 ha)
+      LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hB.1.1 (hfacts.aK.1 ha)
     have hBI : B ≤ Subgroup.normalizer (bClosureIa K a : Set G) := hBa.trans hI.normal
     have hO : GLAPPrimeCoreOf 3 (bClosureIa K a) ≤
         gammaOneThree B ⊓ Subgroup.centralizer ({a} : Set G) := by
       refine le_inf (le_gammaOneThree_of_normalized hS hB
-        (le_normalizer_glaPPrimeCoreOf_of_le' hBI) (not_dvd_card_glaPPrimeCoreOf Nat.prime_three _))
+        (le_normalizer_glaPPrimeCoreOf_of_le_normalizer hBI) (not_dvd_card_glaPPrimeCoreOf Nat.prime_three _))
         ((Subgroup.map_subtype_le _).trans hI.component.1)
 
     exact ⟨hO, permutable_of_normalizes hI.kZero_le hI.le_kZero_sup
@@ -177,7 +160,7 @@ theorem permutable_gammaOneThree (hS : GLStanding G 4 3) {B M₀ : Subgroup G}
   have hIx := hfacts.ia x hxA hx1
   have hIxK : bClosureIa K x = K :=
     hU x hxB hx1 _ K hIx.component hxK
-      ((le_centralizer_of_mem hB.1.1 hxB).trans hIx.normal) hfacts.normalizes
+      ((LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hB.1.1 hxB).trans hIx.normal) hfacts.normalizes
       hIx.lThreeFour hfacts.lThreeFour hfacts.fK
   have hOK : GLAPPrimeCoreOf 3 K ≤ Mstar := by
     have := (step1 x hxA hx1).1
@@ -214,7 +197,7 @@ theorem mem_centralizerQuot_of_le_centralizer {B K : Subgroup G} {x : G} (hxB : 
 theorem glaPPrimeCoreOf_le_gammaOneThree (hS : GLStanding G 4 3) {B : Subgroup G}
     (hB : IsBOneMax 3 B) {K : Subgroup G} (hBK : B ≤ Subgroup.normalizer (K : Set G)) :
     GLAPPrimeCoreOf 3 K ≤ gammaOneThree B :=
-  le_gammaOneThree_of_normalized hS hB (le_normalizer_glaPPrimeCoreOf_of_le' hBK)
+  le_gammaOneThree_of_normalized hS hB (le_normalizer_glaPPrimeCoreOf_of_le_normalizer hBK)
     (not_dvd_card_glaPPrimeCoreOf Nat.prime_three _)
 
 theorem le_kZeroOf_sup_of_isHSet {B : Subgroup G} (hBel : IsElemAbelian 3 B) (h68 : Prop68Out B)
@@ -226,7 +209,7 @@ theorem le_kZeroOf_sup_of_isHSet {B : Subgroup G} (hBel : IsElemAbelian 3 B) (h6
   have hIx := hf.ia x hxA hx1
   have hIxK : bClosureIa K x = K :=
     hU x hxB hx1 _ K hIx.component hxK
-      ((le_centralizer_of_mem hBel hxB).trans hIx.normal) hf.normalizes
+      ((LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hBel hxB).trans hIx.normal) hf.normalizes
       hIx.lThreeFour hf.lThreeFour hf.fK
   have := hIx.le_kZero_sup
   rwa [hIxK] at this
@@ -243,7 +226,7 @@ theorem le_sup_gammaOneThree_of_case1 (hS : GLStanding G 4 3) {B : Subgroup G}
   have hI := hf.ia x hxA hx1
   have hIK : bClosureIa K x = K₁ :=
     hU x hxB hx1 _ K₁ hI.component hxK
-      ((le_centralizer_of_mem hB.1.1 hxB).trans hI.normal) hf₁.normalizes
+      ((LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hB.1.1 hxB).trans hI.normal) hf₁.normalizes
       hI.lThreeFour hf₁.lThreeFour hf₁.fK
   have h1 : K₁ ≤ kZeroOf B K ⊔ GLAPPrimeCoreOf 3 K₁ := by
     have := hI.le_kZero_sup
@@ -265,11 +248,6 @@ theorem gLBConj_centralizer_singleton (g a : G) :
     calc g * w * g⁻¹ * a = g * (w * (g⁻¹ * a * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * a * g) * w) * g⁻¹ := by rw [h]
       _ = a * (g * w * g⁻¹) := by group
-
-theorem IsLThreeFour.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsLThreeFour X) : IsLThreeFour Y := by
-  obtain ⟨F, _, _, hc, ⟨f⟩⟩ := h
-  exact ⟨F, inferInstance, inferInstance, hc, ⟨e.symm.trans f⟩⟩
 
 theorem exists_elemAbelian_ge_of_le_pRank {Q : Subgroup G} {k : ℕ} (hk : 0 < k)
     (h : k ≤ CFSG.Open.pRank 3 Q) :
@@ -335,7 +313,7 @@ theorem permutable_glbCore_of_case1 (hS : GLStanding G 4 3) {B M₀ : Subgroup G
       have hcomp := glaPComponent_gLBConj hIa.component y
       rw [gLBConj_centralizer_singleton] at hcomp
       refine ⟨⟨_, hQB ha'Q, ha'1, hcomp⟩,
-        Or.inl (IsLThreeFour.of_mulEquiv (conjQuotEquiv 3 y (bClosureIa K a)) hIa.lThreeFour), ?_⟩
+        Or.inl (I28_8.isLThreeFour_of_equiv (conjQuotEquiv 3 y (bClosureIa K a)) hIa.lThreeFour), ?_⟩
       intro hle
       apply hIaM
       have h1 := gLBConj_mono y⁻¹ hle
@@ -412,7 +390,7 @@ theorem exists_preUniqueness_of_case1 (hS : GLStanding G 4 3) {B M₀ : Subgroup
     have h5 := h75 K hK (K ⊔ GLBCore 3 3 B) hne (hBM1.trans le_sup_right) hcov
     have hKl : GLAPLayer 3 (K ⊓ (K ⊔ GLBCore 3 3 B)) = K := by
       rw [inf_eq_left.2 le_sup_left]
-      exact le_antisymm (glaPLayer_le 3 K) (le_glaPLayer_self hxK)
+      exact le_antisymm (Proving.lbUp_layer_le_self 3 K) (le_glaPLayer_self hxK)
     rw [hKl] at h5
     obtain ⟨I, hI, hIbar⟩ := exists_glaPComponent_barX_eq (p := 3) (K ⊔ GLBCore 3 3 B) h5
     have h6 := h76 K hK (K ⊔ GLBCore 3 3 B) hne hKN I hI hIbar

@@ -30,13 +30,13 @@ theorem nu_conj {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) : nu (starRingEnd �
     rfl
   have h2 : starRingEnd ℂ (fsIndicator χ) = fsIndicator χ := by
     rcases (fsIndicator_spec hχ).1 with h | h | h <;> rw [h] <;> simp
-  have h3 := nu_spec (irr_conj hχ)
+  have h3 := nu_spec (DirectProduct.star_comp_mem_blocksIrr hχ)
   rw [h1, h2, ← nu_spec hχ] at h3
   exact_mod_cast h3
 
 theorem deg_conj {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) : deg (starRingEnd ℂ ∘ χ) = deg χ := by
   have h : ((deg (starRingEnd ℂ ∘ χ) : ℤ) : ℂ) = ((deg χ : ℤ) : ℂ) := by
-    rw [deg_eq (irr_conj hχ), deg_eq hχ, Function.comp_apply, conj_one hχ]
+    rw [deg_eq (DirectProduct.star_comp_mem_blocksIrr hχ), deg_eq hχ, Function.comp_apply, conj_one hχ]
   exact_mod_cast h
 
 theorem nu_pow {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) {k : ℕ} (hk : (Nat.card G).Coprime k) :
@@ -97,13 +97,13 @@ theorem conjΦ3 : starRingEnd ℂ ∘ S.W.Φ3 = if e = -1 then S.W.Φ2 else S.W.
       smul_eq_mul, map_mul, map_neg, map_add, map_intCast, h3, h4]
 
 theorem conj_d1 {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) : S.d1 (starRingEnd ℂ ∘ χ) = S.d1 χ := by
-  have h := S.inner_Φ1 (irr_conj hχ)
+  have h := S.inner_Φ1 (DirectProduct.star_comp_mem_blocksIrr hχ)
   rw [S.σ_conj, inner_conj_left, S.conjΦ1, S.inner_Φ1 hχ, map_intCast] at h
   exact_mod_cast h.symm
 
 theorem conj_d2 {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
     S.d2 (starRingEnd ℂ ∘ χ) = if e = -1 then S.d3 χ else S.d2 χ := by
-  have h := S.inner_Φ2 (irr_conj hχ)
+  have h := S.inner_Φ2 (DirectProduct.star_comp_mem_blocksIrr hχ)
   rw [S.σ_conj, inner_conj_left, S.conjΦ2] at h
   by_cases he : e = -1
   · rw [ite_eq_left he] at h ⊢
@@ -115,7 +115,7 @@ theorem conj_d2 {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
 
 theorem conj_d3 {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
     S.d3 (starRingEnd ℂ ∘ χ) = if e = -1 then S.d2 χ else S.d3 χ := by
-  have h := S.inner_Φ3 (irr_conj hχ)
+  have h := S.inner_Φ3 (DirectProduct.star_comp_mem_blocksIrr hχ)
   rw [S.σ_conj, inner_conj_left, S.conjΦ3] at h
   by_cases he : e = -1
   · rw [ite_eq_left he] at h ⊢

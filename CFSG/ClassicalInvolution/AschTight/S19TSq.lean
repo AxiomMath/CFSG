@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3Sym
 public import CFSG.ClassicalInvolution.AschTight.S1916CSR
 public import CFSG.ClassicalInvolution.AschTight.S19B93
 public import CFSG.ClassicalInvolution.AschTight.S19TF2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] [IsSimpleGroup G]
   {K : Subgroup G} {z : G} {S : Sylow 2 G} {W L : Subgroup G} {t : G} {V : Subgroup G}
-
-omit [Finite G] [Fact p.Prime] [IsSimpleGroup G] in
-theorem isPGroup_zpowers_of_orderOf_four {w : G} (hw4 : orderOf w = 4) :
-    IsPGroup 2 (Subgroup.zpowers w) := by
-  refine (isPGroup_zpowers_iff w).mpr ⟨2, ?_⟩
-  rw [show 2 ^ 2 = orderOf w by rw [hw4]; norm_num]
-  exact pow_orderOf_eq_one w
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem exists_conj_of_conj {c x s h' : G} (hcz : c * z = z * c)
@@ -55,7 +49,7 @@ theorem invol_eq_or_of_mem_USet (hd : Sec19DataT p f K z S W L t V) {U : Subgrou
   · obtain ⟨J₂, hJ₂, hRJ₂, -, -⟩ := mem_RSet_iff.mp h
     obtain ⟨j, hj⟩ := S1911.exists_isUniqueInvolution_member htb hJ₂
     obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := hΩ.exists_data_of_mem_USet ht.branch.odd hU
-    have huU : u ∈ U := S1911.mem_of_le_member hu hUJ (S.isPGroup.to_le hUS) (by omega)
+    have huU : u ∈ U := AscL62.mem_of_uniqueInvolution_of_pGroup hu hUJ (S.isPGroup.to_le hUS) (by omega)
     have hju : u = j := (hj.unique u (hRJ₂ (Subgroup.mem_sup_left huU)) hu.sq).resolve_left
       hu.ne_one
     exact S1911.invol_eq_or hd hη hinv hWη hV₀η hJ₂ (le_sup_right.trans hRJ₂) (hju ▸ hj)
@@ -104,7 +98,7 @@ theorem exists_conj_eq_of_comm (hd : Sec19DataT p f K z S W L t V) {x : G}
     calc 4 = Nat.card (Subgroup.zpowers w) := by rw [Nat.card_zpowers, hw4]
       _ ≤ Nat.card V₁ := Subgroup.card_le_of_le hwV₁
   have hsV₀ : s ∈ P ⊓ (J ⊓ Subgroup.centralizer ({z} : Set G)) :=
-    S1911.mem_of_le_member hJs (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
+    AscL62.mem_of_uniqueInvolution_of_pGroup hJs (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
   have htwin : J ∉ twinSet (CoreAssembly.conjClass K) K := by
     rintro ⟨-, u, hu₁, hu₂⟩
     have e1 := (hI.unique u hu₁.mem hu₁.sq).resolve_left hu₁.ne_one
@@ -132,7 +126,7 @@ theorem exists_conj_eq_of_comm (hd : Sec19DataT p f K z S W L t V) {x : G}
   have hcxS : c * x * c⁻¹ ∈ (S : Subgroup G) :=
     hcP (conj_mem_conjSub (hxP (Subgroup.mem_zpowers x)))
   have hx' := conj_mem_sec19BPrime hd hx hcz' hcxS
-  have hU' := S19B.conjSub_mem_USet hΩ.conjInvariant hV3 c
+  have hU' := USet.conj hΩ.conjInvariant hV3 c
   have hU'S : conjSub c (P ⊓ (J ⊓ Subgroup.centralizer ({z} : Set G))) ≤ (S : Subgroup G) :=
     (conjSub_mono inf_le_left).trans hcP
   have hU'J : conjSub c (P ⊓ (J ⊓ Subgroup.centralizer ({z} : Set G))) ≤ conjSub c J :=
@@ -206,7 +200,7 @@ theorem exists_comm_of_comm (hd : Sec19DataT p f K z S W L t V) {J : Subgroup G}
   have h4 : 4 ≤ Nat.card V₀ := by
     calc 4 = Nat.card (Subgroup.zpowers u) := by rw [Nat.card_zpowers, hu4]
       _ ≤ Nat.card V₀ := Subgroup.card_le_of_le huV₀
-  have hzV₀ : z ∈ V₀ := S1911.mem_of_le_member hI (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
+  have hzV₀ : z ∈ V₀ := AscL62.mem_of_uniqueInvolution_of_pGroup hI (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
   have htwin : K ∉ twinSet (CoreAssembly.conjClass K) J := by
     rintro ⟨-, v, hv₁, hv₂⟩
     have e1 := (hJs.unique v hv₁.mem hv₁.sq).resolve_left hv₁.ne_one

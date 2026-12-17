@@ -29,7 +29,7 @@ theorem sec9m_O_cent_B (hT : Asc82Tab9M) (h6 : Asc82Tab6M)
   have hNnorm : sec9mN t t₀ B ≤ normalizer (B : Set G) := fun x hx => hx.1
   have hKH : autIn L B ≤ autIn (sec9mN t t₀ B) B := sec9m_autIn_le hT h6 hctxC
   have hRH : autIn (sec9mO t t₀ B) B ≤ autIn (sec9mN t t₀ B) B :=
-    sec9m_autIn_mono hOleN
+    autIn_mono_left hOleN
   have hKiso : Nonempty (↥(autIn L B) ≃* alternatingGroup (Fin 6)) :=
     (sec9m_autL h6 hctxC).1
   have htrans : ∀ b b' : ↥B, b ≠ 1 → b' ≠ 1 →
@@ -56,7 +56,7 @@ theorem sec9m_O_cent_B (hT : Asc82Tab9M) (h6 : Asc82Tab6M)
     have h2 : 2 ∣ Nat.card ↥(sec9mO t t₀ B) := by
       have h2K : 2 ∣ Nat.card ↥(autIn L B) := by rw [hcardK]; norm_num
       exact dvd_trans (dvd_trans h2K hdvd1) hdvd2
-    exact (odd_card_oddCoreIn (sec9mN t t₀ B)).not_two_dvd_nat h2
+    exact (s888GT3_odd_card_oddCoreIn (sec9mN t t₀ B)).not_two_dvd_nat h2
   have hV : Nat.card ↥B = 16 := by
     have h16 := hctx.choice.B_e16.2
     norm_num at h16
@@ -126,7 +126,7 @@ theorem sec9m_M_cent_B (hT : Asc82Tab9M) (h6 : Asc82Tab6M)
   have hMleN : E1 ⊔ sec9mO t t₀ B ≤ sec9mN t t₀ B := sup_le hctx.le_N hOleN
   have hKH : autIn L B ≤ autIn (sec9mN t t₀ B) B := sec9m_autIn_le hT h6 hctxC
   have hRH : autIn (E1 ⊔ sec9mO t t₀ B) B ≤ autIn (sec9mN t t₀ B) B :=
-    sec9m_autIn_mono hMleN
+    autIn_mono_left hMleN
   have hKiso : Nonempty (↥(autIn L B) ≃* alternatingGroup (Fin 6)) :=
     (sec9m_autL h6 hctxC).1
   have htrans : ∀ b b' : ↥B, b ≠ 1 → b' ≠ 1 →

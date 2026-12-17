@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Blocks.VirtualCharacterCoefficients
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -13,15 +16,6 @@ open CFSG.TwoRankLowerBound.Helpers
 section Powers
 
 variable {G : Type*} [Monoid G] {M : ℕ} [NeZero M]
-
-theorem pow_val_add_of_pow_eq_one {c : G} (hc : c ^ M = 1) (x y : ZMod M) :
-    c ^ (x + y).val = c ^ x.val * c ^ y.val := by
-  rw [ZMod.val_add, ← pow_add]
-  exact pow_eq_pow_of_modEq (Nat.mod_modEq _ _) hc
-
-theorem pow_val_sub_mul_of_pow_eq_one {c : G} (hc : c ^ M = 1) (x y : ZMod M) :
-    c ^ (y - x).val * c ^ x.val = c ^ y.val := by
-  rw [← pow_val_add_of_pow_eq_one hc, sub_add_cancel]
 
 theorem pow_val_sub_of_mul_eq_one {G : Type*} [CommMonoid G] {c c' : G} (hc : c ^ M = 1)
     (hcc : c' * c = 1) (x y : ZMod M) : c ^ (y - x).val = c' ^ x.val * c ^ y.val := by
@@ -40,13 +34,6 @@ variable {S : Type*} [Group S]
   | .r j => r ^ j.val
   | .sr j => s * r ^ j.val
 
-theorem conj_pow_of_dihedral {r s : S} (hs : s * s = 1) (hrel : s * r * s = r⁻¹) (n : ℕ) :
-    s * r ^ n * s = (r ^ n)⁻¹ := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have h := conj_pow (a := s) (b := r) (i := n)
-  rw [hsinv, hrel, inv_pow] at h
-  exact h.symm
-
 @[expose] def dihedralWordHom (r s : S) (M : ℕ) [NeZero M] (hr : r ^ M = 1) (hs : s * s = 1)
     (hrel : s * r * s = r⁻¹) : DihedralGroup M →* S where
   toFun := dihedralWord r s M
@@ -56,7 +43,7 @@ theorem conj_pow_of_dihedral {r s : S} (hs : s * s = 1) (hrel : s * r * s = r⁻
   map_mul' := by
     have hcomm : ∀ n : ℕ, r ^ n * s = s * (r ^ n)⁻¹ := by
       intro n
-      rw [← conj_pow_of_dihedral hs hrel n, ← mul_assoc, ← mul_assoc, hs, one_mul]
+      rw [← dihedral_t_pow hs hrel n, ← mul_assoc, ← mul_assoc, hs, one_mul]
     have hsub : ∀ x y : ZMod M, r ^ (y - x).val = (r ^ x.val)⁻¹ * r ^ y.val := by
       intro x y
       rw [eq_inv_mul_iff_mul_eq, (Commute.pow_pow_self r _ _).eq,
@@ -75,7 +62,7 @@ theorem conj_pow_of_dihedral {r s : S} (hs : s * s = 1) (hrel : s * r * s = r⁻
       | sr y =>
         simp only [DihedralGroup.sr_mul_sr, dihedralWord, hsub]
         rw [show s * r ^ x.val * (s * r ^ y.val) = (s * r ^ x.val * s) * r ^ y.val by group,
-          conj_pow_of_dihedral hs hrel]
+          dihedral_t_pow hs hrel]
 
 theorem dihedralWordHom_bijective {r s : S} {M : ℕ} [NeZero M] [Finite S] (hM : 2 ≤ M)
     (hcard : Nat.card S = 2 * M) (hgen : Subgroup.closure {r, s} = ⊤)
@@ -240,7 +227,7 @@ theorem dihedralGroupRepresentation_apply (M : ℕ) [NeZero M] (k : ℤ) (d : Di
 theorem dihedralGroupRepresentation_character (M : ℕ) [NeZero M] (k : ℤ) :
     (dihedralGroupRepresentation M k).character = dihedralGroupRotationValue M k := by
   funext d
-  rw [Representation.character, dihedralGroupRepresentation_apply, Matrix.trace_toLin'_eq]
+  rw [Representation.character, dihedralGroupRepresentation_apply, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
   cases d with
   | r j => simp [dihedralGroupMatrix, dihedralGroupRotationValue]
   | sr j => simp [dihedralGroupMatrix, dihedralGroupRotationValue]
@@ -395,22 +382,6 @@ end Characters
 
 section Irreducible
 
-theorem representation_complex_line_isIrreducible {G : Type*} [Group G]
-    (R : Representation ℂ G ℂ) : R.IsIrreducible := by
-  change IsSimpleOrder (Subrepresentation R)
-  have hnontrivial : (⊥ : Subrepresentation R) ≠ ⊤ := by
-    intro hequal
-    have hmem : (1 : ℂ) ∈ (⊥ : Subrepresentation R) := by
-      rw [hequal]
-      trivial
-    exact one_ne_zero hmem
-  let : Nontrivial (Subrepresentation R) := ⟨⟨⊥, ⊤, hnontrivial⟩⟩
-  constructor
-  intro W
-  obtain hbot | htop := eq_bot_or_eq_top W.toSubmodule
-  · exact Or.inl (Subrepresentation.ext hbot)
-  · exact Or.inr (Subrepresentation.ext htop)
-
 theorem representation_swap_diagonal_isIrreducible {G : Type*} [Group G]
     (ρ : Representation ℂ G (Fin 2 → ℂ)) {r s : G} {c c' : ℂ} (hne : c ≠ c')
     (hr : ρ r = Matrix.toLin' (Matrix.diagonal ![c, c']))
@@ -427,12 +398,12 @@ theorem representation_swap_diagonal_isIrreducible {G : Type*} [Group G]
   let : Nontrivial (Subrepresentation ρ) := ⟨⟨⊥, ⊤, hnontrivial⟩⟩
   have hrv : ∀ v : Fin 2 → ℂ, ρ r v = ![c * v 0, c' * v 1] := by
     intro v
-    rw [hr, Matrix.toLin'_apply]
+    rw [hr, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     funext a
     fin_cases a <;> simp [Matrix.mulVec_diagonal]
   have hsv : ∀ v : Fin 2 → ℂ, ρ s v = ![v 1, v 0] := by
     intro v
-    rw [hs, Matrix.toLin'_apply]
+    rw [hs, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     funext a
     fin_cases a <;> simp [dihedralSwapMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   constructor
@@ -562,47 +533,6 @@ section InnerProduct
 
 variable {G : Type} [Group G] [Fintype G]
 
-private theorem innerProduct_add_left (f g h : G → ℂ) :
-    BlocksInnerProduct (f + g) h = BlocksInnerProduct f h + BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.add_apply, add_mul]
-
-private theorem innerProduct_sub_left (f g h : G → ℂ) :
-    BlocksInnerProduct (f - g) h = BlocksInnerProduct f h - BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.sub_apply, sub_mul]
-
-private theorem innerProduct_add_right (f g h : G → ℂ) :
-    BlocksInnerProduct f (g + h) = BlocksInnerProduct f g + BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.add_apply, map_add, mul_add]
-
-private theorem innerProduct_sub_right (f g h : G → ℂ) :
-    BlocksInnerProduct f (g - h) = BlocksInnerProduct f g - BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.sub_apply, map_sub, mul_sub]
-
-theorem blocksInnerProduct_of_mem_blocksIrr {f g : G → ℂ} (hf : f ∈ BlocksIrr G)
-    (hg : g ∈ BlocksIrr G) : BlocksInnerProduct f g = if f = g then 1 else 0 := by
-  have h := blocksInnerProduct_irreducible (⟨f, hf⟩ : BlocksIrr G) ⟨g, hg⟩
-  simpa only [Subtype.mk.injEq] using h
-
 end InnerProduct
 
 section Main
@@ -687,7 +617,7 @@ theorem dihedral_explicit_character_family (hM : 2 ≤ M) (hEven : Even M)
       R.IsIrreducible ∧ R.character = dihedralLinearCharacter r s M i := by
     intro i R hRr hRs
     obtain ⟨R₀, hR₀r, hR₀s, hR₀⟩ := exists_dihedral_linear_representation e he hcoord hEven i
-    refine ⟨representation_complex_line_isIrreducible R, ?_⟩
+    refine ⟨isIrreducible_of_complex_line R, ?_⟩
     rw [representation_eq_of_generators hgen (hRr.trans hR₀r.symm) (hRs.trans hR₀s.symm), hR₀]
   have hrot : ∀ k ∈ dihedralIndexSet M, ∀ ρ : Representation ℂ S (Fin 2 → ℂ),
       ρ r = Matrix.toLin' (dihedralRotationMatrix M k) →
@@ -702,7 +632,7 @@ theorem dihedral_explicit_character_family (hM : 2 ≤ M) (hEven : Even M)
     intro i
     obtain ⟨R₀, hR₀r, hR₀s, hR₀⟩ := exists_dihedral_linear_representation e he hcoord hEven i
     exact ⟨ℂ, inferInstance, inferInstance, inferInstance, R₀,
-      representation_complex_line_isIrreducible R₀, hR₀⟩
+      isIrreducible_of_complex_line R₀, hR₀⟩
   have hγirr : ∀ k ∈ dihedralIndexSet M, dihedralRotationCharacter r s M k ∈ BlocksIrr S := by
     intro k hk
     obtain ⟨ρ₀, hρ₀r, hρ₀s, hρ₀⟩ := exists_dihedral_rotation_representation e he hcoord k
@@ -733,23 +663,23 @@ theorem dihedral_explicit_character_family (hM : 2 ≤ M) (hEven : Even M)
   have hφφ : ∀ i j : Fin 4, BlocksInnerProduct (dihedralLinearCharacter r s M i)
       (dihedralLinearCharacter r s M j) = if i = j then 1 else 0 := by
     intro i j
-    rw [blocksInnerProduct_of_mem_blocksIrr (hφirr i) (hφirr j)]
+    rw [SmallDefect.blocksInnerProduct_irr (hφirr i) (hφirr j)]
     exact if_congr hφinj.eq_iff rfl rfl
   have hφγ' : ∀ i : Fin 4, ∀ k ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralLinearCharacter r s M i) (dihedralRotationCharacter r s M k) = 0 := by
     intro i k hk
-    rw [blocksInnerProduct_of_mem_blocksIrr (hφirr i) (hγirr k hk)]
+    rw [SmallDefect.blocksInnerProduct_irr (hφirr i) (hγirr k hk)]
     exact ite_eq_right_iff.mpr fun h => absurd h (hφγ i k hk)
   have hγφ : ∀ i : Fin 4, ∀ k ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralRotationCharacter r s M k) (dihedralLinearCharacter r s M i) = 0 := by
     intro i k hk
-    rw [blocksInnerProduct_of_mem_blocksIrr (hγirr k hk) (hφirr i)]
+    rw [SmallDefect.blocksInnerProduct_irr (hγirr k hk) (hφirr i)]
     exact ite_eq_right_iff.mpr fun h => absurd h.symm (hφγ i k hk)
   have hγγ : ∀ k ∈ dihedralIndexSet M, ∀ l ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralRotationCharacter r s M k) (dihedralRotationCharacter r s M l) =
         if k = l then 1 else 0 := by
     intro k hk l hl
-    rw [blocksInnerProduct_of_mem_blocksIrr (hγirr k hk) (hγirr l hl)]
+    rw [SmallDefect.blocksInnerProduct_irr (hγirr k hk) (hγirr l hl)]
     exact if_congr ⟨fun h => hγinj hk hl h, fun h => h ▸ rfl⟩ rfl rfl
   have hone : (1 : S → ℂ) = dihedralLinearCharacter r s M 0 :=
     (dihedralLinearCharacter_zero r s M).symm
@@ -782,23 +712,23 @@ theorem dihedral_explicit_character_family (hM : 2 ≤ M) (hEven : Even M)
     · simp only [dihedralEta, Pi.add_apply, Pi.sub_apply, hφs, hγs]
       simp only [dihedralRotationSign, dihedralReflectionSign]
       norm_num
-  · simp only [dihedralTheta, innerProduct_add_left, innerProduct_sub_left,
-      innerProduct_add_right, innerProduct_sub_right, hφφ]
+  · simp only [dihedralTheta, GL2OddKernel.ip_add_left, GL2OddKernel.ip_sub_left,
+      Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, hφφ]
     norm_num
   · rw [hone]
-    simp only [dihedralTheta, innerProduct_add_left, innerProduct_sub_left, hφφ]
+    simp only [dihedralTheta, GL2OddKernel.ip_add_left, GL2OddKernel.ip_sub_left, hφφ]
     norm_num
   · intro k hk
     rw [hone]
-    simp only [dihedralEta, innerProduct_add_left, innerProduct_sub_left, hφφ, hγφ 0 k hk]
+    simp only [dihedralEta, GL2OddKernel.ip_add_left, GL2OddKernel.ip_sub_left, hφφ, hγφ 0 k hk]
     norm_num
   · intro k hk
-    simp only [dihedralTheta, dihedralEta, innerProduct_add_left, innerProduct_sub_left,
-      innerProduct_add_right, innerProduct_sub_right, hφφ, hφγ' _ k hk]
+    simp only [dihedralTheta, dihedralEta, GL2OddKernel.ip_add_left, GL2OddKernel.ip_sub_left,
+      Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, hφφ, hφγ' _ k hk]
     norm_num
   · intro k hk l hl
-    simp only [dihedralEta, innerProduct_add_left, innerProduct_sub_left,
-      innerProduct_add_right, innerProduct_sub_right, hφφ, hφγ' _ l hl, hγφ _ k hk,
+    simp only [dihedralEta, GL2OddKernel.ip_add_left, GL2OddKernel.ip_sub_left,
+      Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, hφφ, hφγ' _ l hl, hγφ _ k hk,
       hγγ k hk l hl]
     norm_num
 

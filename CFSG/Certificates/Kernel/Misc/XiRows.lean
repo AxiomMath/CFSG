@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Misc.XiBits
 public import CFSG.Certificates.Kernel.J4Q.BfsOrder
 public import CFSG.Certificates.Kernel.Misc.LinesPerp
 public import Certificates.Data.CFSGNative.Fischer.Xi22
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -70,12 +72,6 @@ theorem distinct_chain (HS : Nat → Nat) (L : List Nat) : ∀ prev : Nat,
       · have := hrest k' hk'
         omega
 
-theorem testBit_pow_sub_one' (n j : Nat) :
-    (Nat.sub (Nat.shiftLeft 1 n) 1).testBit j = decide (j < n) := by
-  show ((1 <<< n) - 1).testBit j = _
-  rw [Nat.one_shiftLeft]
-  exact Nat.testBit_two_pow_sub_one n j
-
 theorem distinct_spec {HS : Nat → Nat} {SP : List Nat} (h : distinctK HS SP = true) :
     ∀ j < 4224, ∀ j' < 4224, HS j = HS j' → j = j' := by
   unfold distinctK at h
@@ -83,7 +79,7 @@ theorem distinct_spec {HS : Nat → Nat} {SP : List Nat} (h : distinctK HS SP = 
   obtain ⟨-, h2, h3⟩ := h
   have hmem : ∀ j < 4224, j ∈ SP := by
     intro j hj
-    rw [← list_or_testBit, h2, testBit_pow_sub_one']
+    rw [← list_or_testBit, h2, testBit_onesY]
     simpa using hj
   have hpw := (distinct_chain HS SP 0 h3).1
   have hnd : (SP.map HS).Nodup := hpw.nodup
@@ -177,7 +173,7 @@ theorem rowsK_spec {TP HS ML RW AB : Nat → Nat} (h : rowsK TP HS ML RW AB 0 1 
       have h6 : (Nat.blt (at' 11 (RW 0) f) 1408 && (notB (Nat.beq (at' 11 (RW 0) f) 0) &&
           Nat.beq (HS (at' 11 (RW 0) f)) (imgP (TP f) (ML 0)))) = true := h5
       simp only [Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', Nat.beq_eq, at'_eq,
-        nat_beq_eq_false_iff] at h6
+        beq_false_iff] at h6
       exact ⟨by simp, fun _ => h6⟩
     · rw [bitK_eq_testBit, hbf] at h5
       have h6 : Nat.beq (at' 11 (RW 0) f) 0 = true := h5
@@ -224,7 +220,7 @@ theorem rowsR_spec {HS RW AB : Nat → Nat} {X Y J PA : Nat}
               (Nat.beq (Nat.mod (at' 12 PA k) 2) 1)) f))) (Nat.mod (at' 12 PA k) 2))))) = true :=
         h7
       simp only [Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true', Nat.beq_eq, at'_eq,
-        nat_beq_eq_false_iff, nIf_eq] at h8
+        beq_false_iff, nIf_eq] at h8
       refine ⟨by simp, fun _ => ?_⟩
       exact ⟨h8.1, h8.2.1, h8.2.2⟩
     · rw [bitK_eq_testBit, hbf] at h7
@@ -304,12 +300,12 @@ theorem diamK_spec {AB : Nat → Nat} (h : ∀ k < 11, diamK AB (128 * k) 128 = 
     Bool.not_false, Bool.and_self, Bool.not_true, Bool.false_or, Bool.not_eq_true',
     allN_lqt_iff] at h2
   obtain ⟨h3, h4⟩ := h2
-  refine ⟨(nat_beq_eq_false_iff _ _).1 (by simpa using h3), fun w hw hw0 hw1 hw2 => ?_⟩
+  refine ⟨(beq_false_iff _ _).1 (by simpa using h3), fun w hw hw0 hw1 hw2 => ?_⟩
   have h5 := h4 w hw
   have hb3 : Nat.blt 0 w = true := Nat.blt_eq.mpr hw0
   simp only [hb3, hw1, hw2, Bool.not_true, Bool.not_false, Bool.and_self, Bool.false_or,
     Bool.not_eq_true'] at h5
-  exact (nat_beq_eq_false_iff _ _).1 h5
+  exact (beq_false_iff _ _).1 h5
 
 @[expose] noncomputable def seenS (B : Nat) (AB : Nat → Nat) (Mv : Nat) : Nat → Nat
   | 0 => B
@@ -334,7 +330,7 @@ theorem seen_rec_eq (B : Nat) (AB : Nat → Nat) (Mv m : Nat) :
           (notB (Nat.beq (Nat.land seen (AB (at' 11 Mv (Nat.succ i)))) 0))))) m) _ = _
     rw [ih, letN_eq]
     simp only [seenS, nIf_eq, andB_eq, orB_eq, notB_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true,
-      Bool.or_eq_true, Bool.not_eq_true', at'_eq, Nat.succ_eq_add_one, nat_beq_eq_false_iff]
+      Bool.or_eq_true, Bool.not_eq_true', at'_eq, Nat.succ_eq_add_one, beq_false_iff]
 
 theorem seenS_succ (B : Nat) (AB : Nat → Nat) (Mv i : Nat) :
     seenS B AB Mv (i + 1) = if 0 < seenS B AB Mv i ∧
@@ -423,7 +419,7 @@ theorem muK_spec {AB MT : Nat → Nat} (hAB : ∀ x < 1408, AB x < 2 ^ 1408)
   rw [seen_rec_eq, lorM_aux] at h2
   simp only [impB_eq, andB_eq, hb1, hb2, bitK_eq_testBit, hn, notB_eq, Bool.and_eq_true,
     Bool.not_false, Bool.and_self, Bool.not_true, Bool.false_or, Bool.not_eq_true', at'_eq,
-    nat_beq_eq_false_iff, Nat.beq_eq] at h2
+    beq_false_iff, Nat.beq_eq] at h2
   obtain ⟨hm, hlor, hseen⟩ := h2
   have hC : ∀ x, (Nat.land (AB 0) (AB v)).testBit x = true ↔
       ∃ i < fd 11 (MT v) 0, fd 11 (MT v) (i + 1) = x := by

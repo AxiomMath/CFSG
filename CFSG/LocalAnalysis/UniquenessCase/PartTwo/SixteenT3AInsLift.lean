@@ -52,7 +52,7 @@ theorem s16t_a_insp_of_stable_subgroup (D : Data G) {V : Subgroup G} (h : Hyp125
   · refine le_inf hXM ?_
     intro x hx
     have hxst : x ∈ stabTil ⊥ V := hMst (hXM hx)
-    refine s16c1G_mem_normalizer_of_forall_actTil_mem_imgTil hV (preTil_le ⊥ V hV Ut) hxst ?_
+    refine mem_normalizer_of_forall_actTil_mem_imgTil hV (preTil_le ⊥ V hV Ut) hxst ?_
     rw [imgTil_preTil]
     exact fun w hw => hstab _ (actTil_mem_barSub ⊥ V hV hx hxst) w hw
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Stroth31Cases
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -185,12 +186,6 @@ theorem strothConj_conj_commute {D : Subgroup G}
     _ = strothConj (g * r) x := h
     _ = strothConj r (strothConj g x) := strothConj_mul_eq g r x
 
-omit [Finite G] in
-theorem mul_comm_mem_of_isMulCommutative {D : Subgroup G} [IsMulCommutative D] {x y : G}
-    (hx : x ∈ D) (hy : y ∈ D) : x * y = y * x := by
-  have h := mul_comm' (⟨x, hx⟩ : D) ⟨y, hy⟩
-  simpa using congrArg (Subtype.val) h
-
 theorem mem_D_of_forall_strothConj_eq_self {X : StrothAmbient G} {Z : StrothDatum X}
     {r : G} (hrS : r ∈ (X.S : Subgroup G))
     (hfix : ∀ x ∈ Z.D, strothConj r x = x) : r ∈ Z.D := by
@@ -232,7 +227,7 @@ theorem case1_a_sq (dD : StrothWeakTypeData D (StrothTypeIndex.t100 m)) {r : G}
     (strothConj r (dD.a : G)) ^ 2 = (dD.a : G) ^ 2 := by
   have : IsMulCommutative D := dD.isMulCommutative
   have hDc : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x :=
-    fun _ hx _ hy => mul_comm_mem_of_isMulCommutative hx hy
+    fun _ hx _ hy => suzPlane_mul_comm_of_mem hx hy
   have hcomm := strothConj_conj_commute (D := D) hDc hrN ht dD.c.2
   rw [hc, conj_c_t dD, strothConj_mul, hc, strothConj_pow] at hcomm
   exact (mul_left_cancel hcomm).symm
@@ -243,7 +238,7 @@ theorem strothConj_conj_commute_t (dD : StrothWeakTypeData D (StrothTypeIndex.t1
     (ht : ∃ d ∈ D, strothConj r (dD.t : G) = d * (dD.t : G)) {x : G} (hx : x ∈ D) :
     strothConj (dD.t : G) (strothConj r x) = strothConj r (strothConj (dD.t : G) x) := by
   have : IsMulCommutative D := dD.isMulCommutative
-  exact strothConj_conj_commute (fun _ hx _ hy => mul_comm_mem_of_isMulCommutative hx hy) hrN ht hx
+  exact strothConj_conj_commute (fun _ hx _ hy => suzPlane_mul_comm_of_mem hx hy) hrN ht hx
 
 omit [Finite G] in
 theorem strothConj_conj (r g x : G) :
@@ -279,7 +274,7 @@ theorem case1_exists_involution (dD : StrothWeakTypeData D (StrothTypeIndex.t100
       strothConj r (dD.b : G) = (dD.b : G) * s := by
   have : IsMulCommutative D := dD.isMulCommutative
   have hDc : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x :=
-    fun _ hx _ hy => mul_comm_mem_of_isMulCommutative hx hy
+    fun _ hx _ hy => suzPlane_mul_comm_of_mem hx hy
   obtain ⟨du, hduD, hdu⟩ := hu
   have harD : strothConj r (dD.a : G) ∈ D :=
     (Subgroup.mem_normalizer_iff''.mp hrN (dD.a : G)).mp dD.a.2
@@ -291,7 +286,7 @@ theorem case1_exists_involution (dD : StrothWeakTypeData D (StrothTypeIndex.t100
   have hss : s * s = 1 := by
     have hcomm1 : strothConj r (dD.a : G) * (dD.a : G)⁻¹ =
         (dD.a : G)⁻¹ * strothConj r (dD.a : G) :=
-      mul_comm_mem_of_isMulCommutative harD (D.inv_mem dD.a.2)
+      suzPlane_mul_comm_of_mem harD (D.inv_mem dD.a.2)
     have hsq' : strothConj r (dD.a : G) * strothConj r (dD.a : G) =
         (dD.a : G) * (dD.a : G) := by
       simpa [pow_two] using hsq
@@ -317,7 +312,7 @@ theorem case1_exists_involution (dD : StrothWeakTypeData D (StrothTypeIndex.t100
       rw [strothAB_def, strothConj_mul, hsval, hbu] at hb
       exact hb
     have hcomm_sb : s * (dD.b : G) = (dD.b : G) * s :=
-      mul_comm_mem_of_isMulCommutative hsD dD.b.2
+      suzPlane_mul_comm_of_mem hsD dD.b.2
     have h2 : (dD.a : G) * (dD.b : G) * (s * strothConj (dD.u : G) s) =
         (dD.a : G) * (dD.b : G) := by
       calc (dD.a : G) * (dD.b : G) * (s * strothConj (dD.u : G) s)
@@ -345,7 +340,7 @@ theorem case1_exists_involution (dD : StrothWeakTypeData D (StrothTypeIndex.t100
       _ = (dD.a : G) * (s * (dD.a : G)⁻¹) := by rw [hinv]
       _ = s := by
           rw [show (dD.a : G) * (s * (dD.a : G)⁻¹) = ((dD.a : G) * s) * (dD.a : G)⁻¹ from by group]
-          rw [mul_comm_mem_of_isMulCommutative dD.a.2 hsD]
+          rw [suzPlane_mul_comm_of_mem dD.a.2 hsD]
           group
   exact ⟨s, hsD, hss, hsu, hst, hsval, by rw [hbu, hsu]⟩
 
@@ -430,17 +425,6 @@ theorem stroth31Case2 {X : StrothAmbient G} {m : ℕ} {Z : StrothDatum X}
 
 omit [Finite G] in
 theorem stroth31Case3 (dD : StrothWeakTypeData D (StrothTypeIndex.t100 m)) {r : G}
-    (hsplit : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ ∨
-      strothConj r (dD.c : G) = ((dD.c : G))⁻¹ * (strothAB dD) ^ (2 ^ m))
-    (hsub1 : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ → False)
-    (hsub2 : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ * (strothAB dD) ^ (2 ^ m) → False) :
-    False := by
-  rcases hsplit with h | h
-  · exact hsub1 h
-  · exact hsub2 h
-
-omit [Finite G] in
-theorem stroth31Case4 (dD : StrothWeakTypeData D (StrothTypeIndex.t100 m)) {r : G}
     (hsplit : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ ∨
       strothConj r (dD.c : G) = ((dD.c : G))⁻¹ * (strothAB dD) ^ (2 ^ m))
     (hsub1 : strothConj r (dD.c : G) = ((dD.c : G))⁻¹ → False)

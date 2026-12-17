@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModFacXa
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,14 +41,6 @@ theorem sec12S8Mod_facX_perm {V X : Subgroup G} (h : IsNatModA5 V ⊥ X) :
   · intro σ hσ
     obtain ⟨x, hx, hxv⟩ := h10 σ hσ
     exact ⟨x, hx, fun v hv => inv_mul_eq_one.mp (Subgroup.mem_bot.mp (hxv v hv))⟩
-
-theorem sec12S8Mod_facX_five (σ : Equiv.Perm (Fin 5)) (h5 : σ ^ 5 = 1) (h1 : σ ≠ 1)
-    (v : Fin 5 → ZMod 2) (hv : IsEvenVec v) (hfix : permVec σ v = v) : v = 0 :=
-  s8FacX_five σ h5 h1 v hv hfix
-
-theorem sec12S8Mod_facX_three (σ : Equiv.Perm (Fin 5)) (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) :
-    Nat.card {v : Fin 5 → ZMod 2 // IsEvenVec v ∧ permVec σ v = v} = 4 := by
-  exact s8FacX_three σ h3 h1
 
 theorem sec12S8Mod_facX_faithful {V X : Subgroup G}
     (hA5 : Nonempty (↥X ≃* ↥(alternatingGroup (Fin 5)))) (h : IsNatModA5 V ⊥ X) {x : G}
@@ -88,7 +81,7 @@ theorem sec12S8Mod_facX_faithful {V X : Subgroup G}
       have h2 := hx0act s8FacX_v0 s8FacX_isEvenVec_v0
       have heq : φ (permVec σ0 s8FacX_v0) = φ s8FacX_v0 := h2.symm.trans hfix
       exact hσ0move
-        (hφinj (s8FacX_isEvenVec_permVec σ0 s8FacX_v0 s8FacX_isEvenVec_v0) s8FacX_isEvenVec_v0 heq)
+        (hφinj (isEvenVec_permVec_five σ0 s8FacX_v0 s8FacX_isEvenVec_v0) s8FacX_isEvenVec_v0 heq)
     have : (⟨x0, hx0X⟩ : ↥X) ∈ K.subgroupOf X := by
       rw [htop]; exact Subgroup.mem_top _
     rw [Subgroup.mem_subgroupOf] at this
@@ -124,7 +117,7 @@ theorem sec12S8Mod_facX_one {V X : Subgroup G}
     intro y hy
     obtain ⟨w, hw, hwv⟩ := hφsurj y hy
     have h := hσact w hw
-    rw [hσ1, s8FacX_permVec_one] at h
+    rw [hσ1, s8_permVec_one] at h
     rw [← hwv]
     exact h
   constructor
@@ -132,31 +125,31 @@ theorem sec12S8Mod_facX_one {V X : Subgroup G}
     obtain ⟨σ, _, hσact⟩ := hact x hx
     have hxpow : x ^ 5 = 1 := by rw [← hxord]; exact pow_orderOf_eq_one x
     have hσ5 : σ ^ 5 = 1 := by
-      apply s8FacX_permVec_injective
+      apply permVec_injective_five
       intro w hw
       have h := s8FacX_conj_pow_phi hσact 5 w hw
       rw [hxpow, one_mul, inv_one, mul_one] at h
-      exact (hφinj hw (s8FacX_isEvenVec_permVec (σ ^ 5) w hw) h).symm
+      exact (hφinj hw (isEvenVec_permVec_five (σ ^ 5) w hw) h).symm
     have hσ1 : σ ≠ 1 := fun hs => hne x hx (Or.inl hxord) (hsigma_ne x hx σ hσact hs)
     obtain ⟨w, hw, hwv⟩ := hφsurj v hv
     have hwfix : permVec σ w = w := by
       have h := hσact w hw
       have h' : x * φ w * x⁻¹ = φ w := by rw [← hwv] at hfix; exact hfix
-      exact (hφinj hw (s8FacX_isEvenVec_permVec σ w hw) (h'.symm.trans h)).symm
-    rw [← hwv, sec12S8Mod_facX_five σ hσ5 hσ1 w hw hwfix, hφ0]
+      exact (hφinj hw (isEvenVec_permVec_five σ w hw) (h'.symm.trans h)).symm
+    rw [← hwv, s8FacX_five σ hσ5 hσ1 w hw hwfix, hφ0]
   · intro x hx hxord
     obtain ⟨σ, _, hσact⟩ := hact x hx
     have hxpow : x ^ 3 = 1 := by rw [← hxord]; exact pow_orderOf_eq_one x
     have hσ3 : σ ^ 3 = 1 := by
-      apply s8FacX_permVec_injective
+      apply permVec_injective_five
       intro w hw
       have h := s8FacX_conj_pow_phi hσact 3 w hw
       rw [hxpow, one_mul, inv_one, mul_one] at h
-      exact (hφinj hw (s8FacX_isEvenVec_permVec (σ ^ 3) w hw) h).symm
+      exact (hφinj hw (isEvenVec_permVec_five (σ ^ 3) w hw) h).symm
     have hσ1 : σ ≠ 1 := fun hs => hne x hx (Or.inr hxord) (hsigma_ne x hx σ hσact hs)
     let F : Type := {v : ↥V // x * (v : G) * x⁻¹ = v}
     let G3 : Type := {w : Fin 5 → ZMod 2 // IsEvenVec w ∧ permVec σ w = w}
-    have hcard3 : Nat.card G3 = 4 := sec12S8Mod_facX_three σ hσ3 hσ1
+    have hcard3 : Nat.card G3 = 4 := CFSG.OddStandard.SmallF3.Omega.s8FacX_three σ hσ3 hσ1
     let fwd : G3 → F := fun w =>
       ⟨⟨φ w.1, hφV w.1 w.2.1⟩, by
         have := hσact w.1 w.2.1
@@ -171,7 +164,7 @@ theorem sec12S8Mod_facX_one {V X : Subgroup G}
       have hwfix : permVec σ w = w := by
         have h := hσact w hw
         have hy : x * φ w * x⁻¹ = φ w := by simpa only [← hwv] using y.2
-        exact (hφinj hw (s8FacX_isEvenVec_permVec σ w hw) (hy.symm.trans h)).symm
+        exact (hφinj hw (isEvenVec_permVec_five σ w hw) (hy.symm.trans h)).symm
       refine ⟨⟨w, hw, hwfix⟩, ?_⟩
       apply Subtype.ext
       apply Subtype.ext

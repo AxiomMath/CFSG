@@ -82,7 +82,7 @@ theorem kyStar_cases
   have hπ's : Function.Surjective π' := hπ.comp e.symm.surjective
   have hne : π'.ker ≠ ⊤ := by
     intro htop
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hqA
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hqA
     obtain ⟨x, rfl⟩ := hπ's a
     obtain ⟨y, rfl⟩ := hπ's b
     have hx : x ∈ π'.ker := by rw [htop]; exact Subgroup.mem_top x

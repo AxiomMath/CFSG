@@ -15,14 +15,6 @@ section Transfer
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem not_three_dvd_card_of_isPGroup_two {K : Subgroup X} (hK : IsPGroup 2 K) :
-    ¬ 3 ∣ Nat.card K := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hK
-  rw [hk]
-  intro h
-  have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
-  omega
-
 theorem pRank_gnImg_le (T : Subgroup X) (hC : ¬ 3 ∣ Nat.card (gnC T)) (Y : Subgroup X) :
     Open.pRank 3 (gnImg T Y) ≤ Open.pRank 3 Y := by
   refine CFSG.RankThree.PartTwo.Sec4.pRank_map_le_of_not_dvd Nat.prime_three

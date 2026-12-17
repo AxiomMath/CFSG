@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Psi
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -75,25 +79,15 @@ theorem mem_secY_cases (ha2 : a * a = 1) (haM : a ∈ normalizer ((J ⊔ X : Sub
   have h1 : y ∈ (((J ⊔ X) ⊔ zpowers a : Subgroup A) : Set A) := hy
   rw [Subgroup.coe_mul_of_right_le_normalizer_left (J ⊔ X) (zpowers a) hle] at h1
   obtain ⟨m, hm, w, hw, rfl⟩ := h1
-  rcases mem_zpowers_involution ha2 hw with rfl | rfl
+  rcases zpowers_cases ha2 hw with rfl | rfl
   · exact ⟨m, hm, Or.inl (mul_one m)⟩
   · exact ⟨m, hm, Or.inr rfl⟩
 
-omit [Finite A] in
-theorem mem_of_sq_mem_of_odd {M : Subgroup A} {n : A} (hodd : Odd (orderOf n)) (h : n * n ∈ M) :
-    n ∈ M := by
-  obtain ⟨r, hr⟩ := hodd
-  have : n = (n * n) ^ (r + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (r + 1) = (2 * r + 1) + 1 by ring, pow_succ, ← hr,
-      pow_orderOf_eq_one, one_mul]
-  rw [this]
-  exact M.pow_mem h _
-
 theorem SubData.a_mem_normalizer_sup {c : E4Ctx G z A a p X} (d : SubData c J) :
     a ∈ normalizer ((J ⊔ X : Subgroup A) : Set A) := by
-  refine mem_normalizer_of_map_conj_eq' ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer d.zJ,
-    map_conj_eq_of_mem_normalizer c.a_mem_normalizer]
+  refine mem_normalizer_of_map_conj_eq_self ?_
+  rw [Subgroup.map_sup, map_conj_eq_self d.zJ,
+    map_conj_eq_self c.a_mem_normalizer]
 
 theorem pPrimeCore_secY_eq_bot {c : E4Ctx G z A a p X} (d : SubData c J) (hJn : J.Normal)
     (hker : (secPsi a X J).ker = ⊥) (hXC : X ⊓ centralizer (J : Set A) = ⊥)

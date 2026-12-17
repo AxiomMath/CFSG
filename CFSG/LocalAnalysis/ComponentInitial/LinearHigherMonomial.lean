@@ -145,3 +145,20 @@ theorem monomial_root_transport :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcHigh.TwFive
+open Matrix
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.cq1_isDiag_mul_comm {x y : Matrix (Fin n) (Fin n) K} (hx : x.IsDiag) (hy : y.IsDiag) :
+    x * y = y * x := by
+  obtain ⟨d, rfl⟩ : ∃ d, x = diagonal d := ⟨_, hx.diagonal_diag.symm⟩
+  obtain ⟨e, rfl⟩ : ∃ e, y = diagonal e := ⟨_, hy.diagonal_diag.symm⟩
+  rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
+  congr 1
+  funext i
+  exact mul_comm _ _
+
+end CFSG.LieType.SeitzGeneration.ExcHigh.TwFive

@@ -62,7 +62,7 @@ theorem isSubnormal_omegaGen_aStar (hΦ : TypeRHyp Φ) (hK : K ∈ Φ) (hA : ¬ 
   have hXn : (omegaGen (twinOrbit Φ K)).Normal := omegaGen_normal twinOrbit_conjInvariant
   exact IsSubnormal.step hPX ((Subgroup.normal_subgroupOf_iff_le_normalizer hPX).mpr
       (le_normalizer_omegaGen_aStar hΦ hK hA hin htw))
-    (isSubnormal_of_normal_subgroupOf le_top inferInstance)
+    (Quasithin.A3.subnormal_of_normal le_top inferInstance)
 
 theorem oddCore_omegaGen_aStar_eq_bot (hΦ : TypeRHyp Φ) (hK : K ∈ Φ) (hA : ¬ AEmpty Φ K)
     (hin : InnerIH Y Φ) (htw : ¬ TwinOrbits Φ K) (hO : classicalInvolutionOddCore Y = ⊥) :

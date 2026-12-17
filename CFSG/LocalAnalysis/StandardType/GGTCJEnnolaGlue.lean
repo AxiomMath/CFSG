@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTCJDatum
 public import CFSG.LocalAnalysis.StandardType.GGTCJEnnolaDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +55,7 @@ theorem ggTCJEnnolaKnown_of_simple
   have : Finite R := hqP.2.1
   have hRsimple : IsSimpleGroup R := (hqP.2.2 hna).1
   have hRinn : InnDiagKind R lab φ := (hqP.2.2 hna).2 φ hφI
-  have hRcenter : Subgroup.center R = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hRcenter : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hpow : ∀ n : ℕ, ∀ l : L', (φ ^ n) (ψ l) = ψ ((e ^ n) l) := by
     intro n
     induction n with
@@ -68,12 +70,12 @@ theorem ggTCJEnnolaKnown_of_simple
     rw [hpow p l, hev]
     rfl
   have hlabel : GGHasLabel labJ₀ ((J.map ψ) ⧸ Subgroup.center (J.map ψ)) :=
-    ggHasLabel_of_mulEquiv (ggTCJ_descent ψ hψ hker e φ hφind J hJ).2.some hhasJ₀
+    ggTP_hasLabel_of_mulEquiv (ggTCJ_descent ψ hψ hker e φ hφind J hJ).2.some hhasJ₀
   obtain ⟨labJ, hlabJ, hhas, hdvd, hnotD2⟩ :=
     h p hp hp2 R lab φ (J.map ψ) hlab hrow hRcenter hRinn hφp
       (ggTCJ_descent ψ hψ hker e φ hφind J hJ).1 labJ₀ hlabJ₀ hlabel
   exact ⟨labJ, hlabJ,
-    ggHasLabel_of_mulEquiv (ggTCJ_descent ψ hψ hker e φ hφind J hJ).2.some.symm hhas,
+    ggTP_hasLabel_of_mulEquiv (ggTCJ_descent ψ hψ hker e φ hφind J hJ).2.some.symm hhas,
     hdvd, hnotD2⟩
 
 end CFSG.StandardType.TCJ

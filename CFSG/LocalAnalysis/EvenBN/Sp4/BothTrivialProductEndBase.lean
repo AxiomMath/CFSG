@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.SwapUnique
 public import CFSG.LocalAnalysis.SteinbergSFCentralInvolutionFusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,83 +28,10 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem commutator_le_of_relIndex_eq_two {H K : Subgroup G} (h2 : H.relIndex K = 2) :
-    ⁅K, K⁆ ≤ H := by
-  have hsq : ∀ a ∈ K, a * a ∈ H := fun a ha =>
-    mem_subgroupOf.1 (Subgroup.mul_self_mem_of_index_two (H := H.subgroupOf K) h2 ⟨a, ha⟩)
-  rw [commutator_le]
-  intro a ha b hb
-  have e : ⁅a, b⁆ = (a * a) * ((a⁻¹ * b) * (a⁻¹ * b)) * (b⁻¹ * b⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem (mul_mem (hsq a ha) (hsq _ (mul_mem (inv_mem ha) hb))) (hsq _ (inv_mem hb))
-
-theorem mul_comm_of_inf_centralizer_eq_bot [Finite G] {A : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (A : Set G)) (hx2 : x * x = 1)
-    (hC : A ⊓ centralizer ({x} : Set G) = ⊥) : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have hconj : ∀ b ∈ A, x * b * x⁻¹ ∈ A := fun b hb => (mem_normalizer_iff.1 hx b).1 hb
-  let φ : A → A := fun b => ⟨(b : G)⁻¹ * (x * b * x⁻¹), mul_mem (inv_mem b.2) (hconj b b.2)⟩
-  have hinj : Function.Injective φ := by
-    intro b b' hbb
-    have e : (b : G)⁻¹ * (x * b * x⁻¹) = (b' : G)⁻¹ * (x * b' * x⁻¹) := congrArg Subtype.val hbb
-    have e1 : (b' : G) * (b : G)⁻¹ * x = x * ((b' : G) * (b : G)⁻¹) := by
-      calc (b' : G) * (b : G)⁻¹ * x = b' * ((b : G)⁻¹ * (x * b * x⁻¹)) * x * (b : G)⁻¹ := by
-            group
-        _ = b' * ((b' : G)⁻¹ * (x * b' * x⁻¹)) * x * (b : G)⁻¹ := by rw [e]
-        _ = x * ((b' : G) * (b : G)⁻¹) := by group
-    have hc : (b' : G) * (b : G)⁻¹ ∈ A ⊓ centralizer ({x} : Set G) :=
-      mem_inf.2 ⟨mul_mem b'.2 (inv_mem b.2), mem_centralizer_singleton_iff.2 e1⟩
-    rw [hC, mem_bot, mul_inv_eq_one] at hc
-    exact Subtype.ext hc.symm
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  have hinv : ∀ a ∈ A, x * a * x⁻¹ = a⁻¹ := by
-    intro a ha
-    obtain ⟨b, hb⟩ := hsurj ⟨a, ha⟩
-    have e : a = (b : G)⁻¹ * (x * b * x⁻¹) := (congrArg Subtype.val hb).symm
-    rw [e, hxinv]
-    calc x * ((b : G)⁻¹ * (x * b * x)) * x = x * (b : G)⁻¹ * x * b * (x * x) := by group
-      _ = x⁻¹ * (b : G)⁻¹ * x⁻¹ * b := by rw [hx2, mul_one, hxinv]
-      _ = ((b : G)⁻¹ * (x * b * x))⁻¹ := by group
-  intro a ha b hb
-  have h1 := hinv (a * b) (mul_mem ha hb)
-  rw [show x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) by group, hinv a ha, hinv b hb,
-    mul_inv_rev] at h1
-  calc a * b = (b⁻¹ * a⁻¹)⁻¹ := by group
-    _ = (a⁻¹ * b⁻¹)⁻¹ := by rw [h1]
-    _ = b * a := by group
-
-theorem commutatorElement_mul_mul_eq_of_commute {a b c d : G}
-    (hcb : c * b = b * c) (hcd : c * d = d * c) (hda : d * a = a * d) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hda' : d * a⁻¹ = a⁻¹ * d := (Commute.inv_right (hda : Commute d a)).eq
-  calc ⁅a * c, b * d⁆ = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (c * d) * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hcb]; group
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by rw [hcd]; group
-    _ = ⁅a, b⁆ := by rw [hda', commutatorElement_def]; group
-
-theorem comm_of_mul_self_eq_one {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) * (x * y) = 1) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hxy' : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  rw [mul_inv_rev, hx', hy'] at hxy'
-  exact hxy'.symm
-
-theorem zpow_eq_one_or_eq_self {t : G} (htt : t * t = 1) (k : ℤ) : t ^ k = 1 ∨ t ^ k = t := by
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, ht2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
 theorem exists_mul_centralizer_of_perfect {X M : Subgroup G} [Group.IsSolvable (Outer X)]
     (hM : ⁅M, M⁆ = M) (hMX : M ≤ normalizer (X : Set G)) {x : G} (hx : x ∈ M) :
     ∃ a ∈ X, ∃ c ∈ centralizer (X : Set G), x = a * c := by
-  have : Group.IsPerfect M := (Common.isPerfect_subgroup_iff_commutator_eq M).2 hM
+  have : Group.IsPerfect M := (isPerfect_iff_commutator_eq M).2 hM
   obtain ⟨a, ha⟩ := CFSG.ComponentClassification.OuterAutomorphisms.perfect_action_inner
     (X.normalizerMonoidHom.comp (inclusion hMX)) ⟨x, hx⟩
   refine ⟨a, a.2, (a : G)⁻¹ * x, mem_centralizer_iff.2 fun g hg => ?_, by group⟩
@@ -142,10 +76,10 @@ theorem card_le_of_sq_eq_one {n : ℕ} (hn : 2 ≤ n)
   · rw [inf_eq_left.2 hin] at hJcard
     rw [hJcard]
     exact (elementary_abelian_card_le hK A₀ hA₀sq).1
-  · obtain ⟨θ, hθR, hθin⟩ := IsConcreteLE.not_le_iff_exists.mp hin
+  · obtain ⟨θ, hθR, hθin⟩ := not_le_iff_exists_mem_notMem.mp hin
     have hθθ : θ * θ = 1 := hR θ hθR
     have hcomm : ∀ r ∈ R, ∀ s ∈ R, r * s = s * r := fun r hr s hs =>
-      comm_of_mul_self_eq_one (hR r hr) (hR s hs) (hR _ (mul_mem hr hs))
+      comm_of_sq_eq_one (hR r hr) (hR s hs) (hR _ (mul_mem hr hs))
     have hfix : A₀ ≤ fixedSubgroup θ := by
       intro a ha
       rw [mem_fixedSubgroup]
@@ -162,7 +96,7 @@ theorem card_le_of_sq_eq_one {n : ℕ} (hn : 2 ≤ n)
     have hRle : R ≤ (R ⊓ Inn) ⊔ zpowers θ := by
       intro r hr
       by_cases hri : r ∈ Inn
-      · exact mem_sup_left ⟨hr, hri⟩
+      · exact Subgroup.mem_sup_left ⟨hr, hri⟩
       · have hr1 : (QuotientGroup.mk r : Outer (antiSp K)) ≠ 1 := fun h =>
           hri ((QuotientGroup.eq_one_iff r).mp h)
         have hθ1 : (QuotientGroup.mk θ : Outer (antiSp K)) ≠ 1 := fun h =>
@@ -171,14 +105,14 @@ theorem card_le_of_sq_eq_one {n : ℕ} (hn : 2 ≤ n)
           orderOf_eq_prime (by rw [sq, ← QuotientGroup.mk_mul, hR r hr, QuotientGroup.mk_one]) hr1
         have hθ2 : orderOf (QuotientGroup.mk θ : Outer (antiSp K)) = 2 :=
           orderOf_eq_prime (by rw [sq, ← QuotientGroup.mk_mul, hθθ, QuotientGroup.mk_one]) hθ1
-        have heq := eq_of_orderOf_eq_two_of_isCyclic hr2 hθ2
+        have heq := eq_of_orderOf_two_of_isCyclic hr2 hθ2
         have hrθ : r * θ ∈ Inn := by
           rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, heq, ← QuotientGroup.mk_mul, hθθ,
             QuotientGroup.mk_one]
         have e : r = (r * θ) * θ⁻¹ := by group
         rw [e]
-        exact mul_mem (mem_sup_left ⟨mul_mem hr hθR, hrθ⟩)
-          (mem_sup_right (inv_mem (mem_zpowers θ)))
+        exact mul_mem (Subgroup.mem_sup_left ⟨mul_mem hr hθR, hrθ⟩)
+          (Subgroup.mem_sup_right (inv_mem (mem_zpowers θ)))
     have hMθ : (R ⊓ Inn) ≤ centralizer ({θ} : Set (MulAut (antiSp K))) := fun m hm =>
       mem_centralizer_singleton_iff.2 (hcomm θ hθR m hm.1).symm
     have hθM : θ ∉ R ⊓ Inn := fun h => hθin h.2
@@ -261,7 +195,7 @@ theorem perfect_le_of_le_centralizer
     (hS : Setup L K n φ (zpowers t) t) {H : Subgroup G}
     (hH : H ≤ centralizer ({t} : Set G)) (hp : ⁅H, H⁆ = H) : H ≤ L := by
   have hcent : H ≤ normalizer (L : Set G) := hH.trans hS.cent_le
-  have : Group.IsPerfect H := (Common.isPerfect_subgroup_iff_commutator_eq H).2 hp
+  have : Group.IsPerfect H := (isPerfect_iff_commutator_eq H).2 hp
   have := Base.isSolvable_outer (K := K) hS.two_le hS.card_K
   have hLT : ∀ x ∈ H, x ∈ L ⊔ zpowers t := by
     intro x hx
@@ -275,7 +209,7 @@ theorem perfect_le_of_le_centralizer
       hS.mem_T h0 (mul_mem (inv_mem (hS.L_le (φ.symm s).2)) (hH hx))
     have e : x = ((φ.symm s : L) : G) * (((φ.symm s : L) : G)⁻¹ * x) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (φ.symm s).2) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left (φ.symm s).2) (Subgroup.mem_sup_right h1)
   calc H = ⁅H, H⁆ := hp.symm
     _ ≤ L := by
       rw [commutator_le]
@@ -337,7 +271,7 @@ theorem perfect_le_sup_of_le_normalizer
     have h2 := SeitzReduction.F4Pilot.relIndex_inf_normalizer_eq_two_of_swap htt rfl hne hperm
     rw [← SeitzReduction.F4Pilot.inf_normalizer_eq_of_swap htt rfl hne hperm]
     calc H = ⁅H, H⁆ := hp.symm
-      _ ≤ _ := (commutator_mono hH hH).trans (Base.commutator_le_of_relIndex_eq_two h2)
+      _ ≤ _ := (commutator_mono hH hH).trans (commutator_le_of_relIndex_eq_two h2)
   obtain ⟨ψ⟩ := Base.nonempty_mulEquiv_quotient_center φ htt h₁₂ hδ hsurj
   have : Group.IsPerfect G₀ := ⟨hq.1⟩
   have hsolvQ : Group.IsSolvable (Outer (G₀ ⧸ center G₀)) := by
@@ -351,7 +285,7 @@ theorem perfect_le_sup_of_le_normalizer
   have hLD : L ≤ G₀ ⊔ G₂ := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hsurj y hy
-    exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
   set C₀ : Subgroup G := centralizer (G₀ : Set G) ⊓ centralizer (G₂ : Set G) with hC₀
   have hmemG₂ : ∀ a ∈ G₀, t * a * t⁻¹ ∈ G₂ := fun a ha => ⟨a, ha, rfl⟩
   have hmemG₀ : ∀ b ∈ G₂, t⁻¹ * b * t ∈ G₀ := by
@@ -400,12 +334,12 @@ theorem perfect_le_sup_of_le_normalizer
       exact mem_centralizer_singleton_iff.1 (hle (hLD hl))
     have hk : c ∈ zpowers t := hS.mem_T hcL hct
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hk
-    rcases Base.zpow_eq_one_or_eq_self htt k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt k with h1 | h1
     · rw [h1]
       exact one_mem _
     · rw [h1] at hcC₀
       exact absurd (mem_inf.1 hcC₀).1 htG₀
-  have hab := Base.mul_comm_of_inf_centralizer_eq_bot htC₀ htt hC₀t
+  have hab := mul_comm_of_inf_centralizer_eq_bot htC₀ htt hC₀t
   have hdec : ∀ x ∈ H, ∃ g ∈ G₀ ⊔ G₂, ∃ c ∈ C₀, x = g * c := by
     intro x hx
     obtain ⟨a₁, ha₁, c₁, hc₁, e₁⟩ :=
@@ -413,7 +347,7 @@ theorem perfect_le_sup_of_le_normalizer
     obtain ⟨a₂, ha₂, c₂, hc₂, e₂⟩ :=
       Base.exists_mul_centralizer_of_perfect (X := G₂) hp (hHN.trans inf_le_right) hx
     have h12 : a₁ * a₂ = a₂ * a₁ := hcomm a₁ ha₁ a₂ ha₂
-    refine ⟨a₁ * a₂, mul_mem (mem_sup_left ha₁) (mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
+    refine ⟨a₁ * a₂, mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
       mem_inf.2 ⟨?_, ?_⟩, by group⟩
     · have e : (a₁ * a₂)⁻¹ * x = a₂⁻¹ * c₁ := by rw [e₁]; group
       rw [e]
@@ -433,7 +367,7 @@ theorem perfect_le_sup_of_le_normalizer
       intro x hx y hy
       obtain ⟨g, hg, c, hc, rfl⟩ := hdec x hx
       obtain ⟨g', hg', c', hc', rfl⟩ := hdec y hy
-      rw [Base.commutatorElement_mul_mul_eq_of_commute (hcen c hc g' hg') (hab c hc c' hc')
+      rw [commutatorElement_mul_mul_eq (hcen c hc g' hg') (hab c hc c' hc')
         (hcen c' hc' g hg), commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hg hg') (inv_mem hg)) (inv_mem hg')
 

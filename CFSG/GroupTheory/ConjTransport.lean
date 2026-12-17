@@ -1,15 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem conj_mul_conj (n c a : G) : n * c * a * (n * c)⁻¹ = n * (c * a * c⁻¹) * n⁻¹ := by
-  group
 
 theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
     (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
@@ -19,29 +17,6 @@ theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   exact Subgroup.eq_of_le_of_card_ge hle
     (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-
-theorem mem_normalizer_closure [Finite G] {s : Set G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  have hle : (Subgroup.closure s).map (MulAut.conj g).toMonoidHom ≤ Subgroup.closure s := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
-    intro x hx
-    exact h x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-
-theorem mem_normalizer_zpowers_iff [Finite G] {b g : G} :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) ↔ g * b * g⁻¹ ∈ Subgroup.zpowers b := by
-  constructor
-  · intro h
-    exact (Subgroup.mem_normalizer_iff.1 h b).1 (Subgroup.mem_zpowers b)
-  · intro h
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have : g * b ^ k * g⁻¹ = (g * b * g⁻¹) ^ k := conj_zpow.symm
-    rw [this]
-    exact Subgroup.zpow_mem _ h k
 
 theorem normalizer_map_conj (g : G) (H : Subgroup G) :
     Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
@@ -78,25 +53,6 @@ theorem card_centralizer_map_conj (g : G) (H : Subgroup G) :
       Nat.card (Subgroup.centralizer (H : Set G)) := by
   rw [centralizer_map_conj]
   exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem map_conj_map_conj (a b : G) (H : Subgroup G) :
-    (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_map_conj_inv (g : G) (H : Subgroup G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [map_conj_map_conj, inv_mul_cancel]
-  ext x
-  simp [Subgroup.mem_map]
-
-theorem map_conj_zpowers (g x : G) :
-    (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers (g * x * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 theorem exists_zpowers_eq_of_card_eq_prime [Finite G] {p : ℕ} (hp : p.Prime) {P : Subgroup G}
     (h : Nat.card P = p) : ∃ x : G, P = Subgroup.zpowers x ∧ orderOf x = p := by
@@ -177,28 +133,5 @@ theorem mem_zpowers_four_iff {b : G} (hb : orderOf b = 4) (y : G) :
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_zpowers _)
         (Subgroup.mem_zpowers _)) (Subgroup.mem_zpowers _)
 
-theorem centralizer_zpowers_eq (b : G) :
-    Subgroup.centralizer (Subgroup.zpowers b : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff,
-    forall_eq]
-  constructor
-  · intro h
-    exact h b (Subgroup.mem_zpowers b)
-  · intro h y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact ((Commute.zpow_left (show Commute b x from h) k)).eq
-
-
-theorem exists_map_conj_le_sylow [Finite G] {p : ℕ} [Fact p.Prime] (P₀ : Sylow p G)
-    {E : Subgroup G} (hE : IsPGroup p E) :
-    ∃ g : G, E.map (MulAut.conj g).toMonoidHom ≤ (P₀ : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P₀
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun R : Sylow p G => (R : Subgroup G)) hg
-  simp only [Sylow.coe_subgroup_smul] at h
-  rw [← h]
-  exact Subgroup.map_mono hQ
 
 end CFSG.GroupTheory

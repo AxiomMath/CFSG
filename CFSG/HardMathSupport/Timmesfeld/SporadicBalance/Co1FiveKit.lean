@@ -56,7 +56,4 @@ theorem card_closure_pair_conj (c x y : S) :
   rw [e, Subgroup.card_map_of_injective (MulAut.conj c : S ≃* S).injective]
 
 
-theorem orderOf_conj_eq (c s : S) : orderOf (c * s * c⁻¹) = orderOf s := by
-  simpa [MulAut.conj_apply] using (MulAut.conj c : S ≃* S).orderOf_eq s
-
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F

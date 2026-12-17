@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,9 +16,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G}
-
-theorem add_self_zmod2 {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] (v : U) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 variable (S) in
 @[expose] def flagGroup (X Y : Submodule (ZMod 2) S.Qt) : Subgroup S.O where
@@ -188,13 +186,13 @@ theorem pow_four_eq_one_of_mem_flagGroup {x : S.O} (hx : x ∈ flagGroup S X Y) 
           (x : S.Qt ≃ₗ[ZMod 2] S.Qt) u + p ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) u) := by
         simp only [hp]; abel
       rw [e, show (x : S.Qt ≃ₗ[ZMod 2] S.Qt) u = u + p u by simp only [hp]; abel, hpadd]
-      have := add_self_zmod2 (p u)
+      have := f2_add_self (p u)
       calc u + p u + (p u + p (p u)) = u + (p u + p u) + p (p u) := by abel
         _ = u + p (p u) := by rw [this, add_zero]
   refine Subtype.ext (LinearEquiv.ext fun u => ?_)
   change (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt)
     ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) u))) = u
-  rw [hx2, hx2, hpadd, hpadd, hppp, add_zero, add_assoc, add_self_zmod2, add_zero]
+  rw [hx2, hx2, hpadd, hpadd, hppp, add_zero, add_assoc, f2_add_self, add_zero]
 
 omit hXY in
 theorem isPGroup_of_le_flagGroup {E : Subgroup S.O} (hE : E ≤ flagGroup S X Y) :

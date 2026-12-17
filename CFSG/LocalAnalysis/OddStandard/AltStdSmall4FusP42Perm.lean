@@ -3,21 +3,14 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusP42Count
 public import Certificates.Certificate36404
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
 namespace CFSG.OddStandard.AltStdSmall4.Fus.P42
 
 open Equiv Subgroup
-
-theorem mem_normalizer_of_forall_conj {G : Type*} [Group G] {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 section Elements
 
@@ -38,12 +31,6 @@ theorem bEl_zero : bEl 0 = 1 :=
 theorem bEl_inv (k : Fin 16) : (bEl k)⁻¹ = bEl k := by
   apply inv_eq_of_mul_eq_one_right
   rw [bEl_mul, show bxor k k = 0 from Fin.ext (Nat.xor_self _), bEl_zero]
-
-private theorem bIdx_bEl : ∀ k : Fin 16, bIdx (bEl k) = k := by
-  decide
-
-theorem bEl_injective : Function.Injective bEl := fun k l h => by
-  rw [← bIdx_bEl k, ← bIdx_bEl l, h]
 
 theorem bEl_apply_eight : ∀ k : Fin 16, bEl k 8 = 8 := by
   decide
@@ -120,7 +107,7 @@ theorem bBar_le_alternatingGroup : bBar ≤ alternatingGroup (Fin 9) := by
 theorem bEl_mem_alternatingGroup (k : Fin 16) : bEl k ∈ alternatingGroup (Fin 9) :=
   bBar_le_alternatingGroup (bEl_mem_bBar k)
 
-theorem isO6_of_card_support : ∀ k : Fin 16, (bEl k).support.card = 4 → isO6 k = true := by
+theorem isO6_of_card_support : ∀ k : Fin 16, (bEl k).supportFinset.card = 4 → isO6 k = true := by
   decide
 
 theorem tr_one_eq_bEl : tr le89 1 = bEl 5 :=
@@ -178,7 +165,7 @@ theorem mem_normalizer_bBar_iff {σ : Perm (Fin 9)} :
     obtain ⟨l, hl⟩ := mem_bBar_iff.1 ((mem_normalizer_iff.1 h (bEl k)).1 (bEl_mem_bBar k))
     exact ⟨l, hl.symm⟩
   · intro h
-    apply mem_normalizer_of_forall_conj
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro b hb
     obtain ⟨k, rfl⟩ := mem_bBar_iff.1 hb
     obtain ⟨l, hl⟩ := h k
@@ -210,7 +197,7 @@ theorem fix_eight_of_mem_normalizer {σ : Perm (Fin 9)}
 
 private theorem conj_mem_of_gen {σ : Perm (Fin 9)} (h : ∀ j, σ * bGen j * σ⁻¹ ∈ bBar) :
     σ ∈ normalizer (bBar : Set (Perm (Fin 9))) := by
-  apply mem_normalizer_of_forall_conj
+  apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
   have hle : bBar ≤ bBar.comap (MulAut.conj σ).toMonoidHom := by
     show Subgroup.closure _ ≤ _
     rw [Subgroup.closure_le]
@@ -236,7 +223,7 @@ private theorem normB_iff {σ : Perm (Fin 9)} :
     refine ⟨⟨fix_eight_of_mem_normalizer hN, fun j => ?_⟩, hsign⟩
     obtain ⟨l, hl⟩ := mem_bBar_iff.1 ((mem_normalizer_iff.1 hN (bGen j)).1
       (by rw [bGen_eq]; exact bEl_mem_bBar _))
-    rw [← hl, bIdx_bEl]
+    rw [← hl, CertificateChecks.Batch36404.bIdx_bEl']
 
 private theorem centB_iff {σ : Perm (Fin 9)} :
     centB σ = true ↔ σ ∈ centralizer (bBar : Set (Perm (Fin 9))) ⊓
@@ -268,7 +255,7 @@ private theorem centB_iff {σ : Perm (Fin 9)} :
 theorem relIndex_centralizer_bBar :
     (centralizer (bBar : Set (Perm (Fin 9)))).relIndex
       (normalizer (bBar : Set (Perm (Fin 9))) ⊓ alternatingGroup (Fin 9)) = 36 := by
-  have hc := Certificates.certificate36404
+  have hc := CertificateChecks.Batch36404.p42Check_36404
   simp only [p42Check, Bool.and_eq_true, beq_iff_eq] at hc
   obtain ⟨hN, hC⟩ := hc
   have h1 : Nat.card (normalizer (bBar : Set (Perm (Fin 9))) ⊓ alternatingGroup (Fin 9) :

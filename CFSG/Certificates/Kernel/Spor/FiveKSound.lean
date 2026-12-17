@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Spor.HKeyBSound
 public import CFSG.Certificates.Kernel.Spor.HKeyUSound
 public import CFSG.Certificates.Kernel.Spor.FiveConj
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -15,12 +17,6 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOd
 
 theorem hkeyU_eq_hkeyB (n w : Nat) : hkeyU n w (mask w) = hkeyB n w (mask w) :=
   funext fun X => (hkeyU_eq n w X).trans (hkeyB_eq n w X).symm
-
-theorem bAnd_eqF (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eqF (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = cond c t e := by
-  cases c <;> rfl
 
 theorem keyMemK_cons (x a : Nat) (L : List Nat) :
     keyMemK x (a :: L) = (Nat.beq a x || keyMemK x L) := by
@@ -117,7 +113,7 @@ theorem kidsK_spec (k : Nat) (nx : List Nat → List Nat → List Nat → Bool) 
     change bAnd(bIf(keyMemK (hkeyU n w m c) kk, true, extK n w m G GI c k (nat_lit 0) cs0 ck0
         (fun cs' ck' => nx (appK kk [hkeyU n w m c]) cs' ck')),
       kidsK n w m G GI k nx kk cs0 ck0 cs (cs.map (hkeyU n w m))) = true at h
-    rw [bAnd_eqF, bIf_eqF, Bool.and_eq_true] at h
+    rw [Orb.bAnd_eq, bIf_eqF, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hc' with rfl | hc'
     · have hm : keyMemK (hkeyU n w m c') kk = false := by
         cases e : keyMemK (hkeyU n w m c') kk
@@ -157,7 +153,7 @@ theorem fiveK_sound (k : Nat) : ∀ f (Kn cs : List Nat),
     rw [FiveTree.eq_2]
     rw [bIf_eqF] at h
     cases hl : Nat.ble 5 (cntD (appK (Kn.map (hkeyU n w m)) (cs.map (hkeyU n w m))) [])
-    · rw [hl, Bool.cond_false, bAnd_eqF, Bool.and_eq_true] at h
+    · rw [hl, Bool.cond_false, Orb.bAnd_eq, Bool.and_eq_true] at h
       obtain ⟨ha, hk⟩ := h
       refine Or.inr ⟨?_, fun Y hY l hl hn => ?_⟩
       · obtain ⟨a, ha', hnew⟩ := anyNewK_spec _ _ ha

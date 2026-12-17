@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.D2Involutions
+import CFSG.Mathlib.Dynamics.BirkhoffSum.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,7 +15,7 @@ variable {V : Type*} [CommGroup V] [Finite V]
 omit [Finite V] in
 theorem mem_inf_fix {U : Subgroup V} {g : MulAut V} {v : V} :
     v ∈ U ⊓ fixV (Subgroup.zpowers g) ↔ v ∈ U ∧ g v = v := by
-  rw [Subgroup.mem_inf, mem_fixV_zpowers_iff]
+  rw [Subgroup.mem_inf, mem_fixV_zpowers_iff_apply]
 
 theorem rk_map_add_rk_inf (U : Subgroup V) (g : MulAut V) :
     rk (U.map (commHom g)) + rk (U ⊓ fixV (Subgroup.zpowers g) : Subgroup V) = rk U := by
@@ -73,7 +75,7 @@ theorem map_commHom_inf_fix_eq_bot (hV : ∀ v : V, v ^ 2 = 1) {g : MulAut V} {n
   rw [eq_bot_iff]
   rintro y ⟨⟨u, -, rfl⟩, hy⟩
   rw [Subgroup.mem_bot]
-  have hy' : g (commHom g u) = commHom g u := mem_fixV_zpowers_iff.mp hy
+  have hy' : g (commHom g u) = commHom g u := mem_fixV_zpowers_iff_apply.mp hy
   set y := commHom g u with hydef
   have hu : g u = y * u := by rw [hydef, commHom_apply]; group
   have h1 := pow_apply_of_comm hy' hu n
@@ -102,8 +104,8 @@ theorem map_commHom_le_inf_fix (hV : ∀ v : V, v ^ 2 = 1) {U : Subgroup V} {t :
   have htt : t (t u) = u := by
     have : (t ^ 2) u = u := by rw [ht2]; rfl
     simpa [pow_two] using this
-  rw [commHom_apply, map_mul, map_inv, htt, inv_eq_self_of_sq_eq_one hV u,
-    inv_eq_self_of_sq_eq_one hV (t u), mul_comm]
+  rw [commHom_apply, map_mul, map_inv, htt, inv_eq_self_of hV u,
+    inv_eq_self_of hV (t u), mul_comm]
 
 theorem rk_eq_two_mul_of_inverts (hV : ∀ v : V, v ^ 2 = 1) {U : Subgroup V} {g t : MulAut V}
     (hUg : ∀ u ∈ U, g u ∈ U) (hUt : ∀ u ∈ U, t u ∈ U)
@@ -145,7 +147,7 @@ theorem rk_eq_two_mul_of_inverts (hV : ∀ v : V, v ^ 2 = 1) {U : Subgroup V} {g
     have hmemU : (g⁻¹ (t u))⁻¹ ∈ U :=
       U.inv_mem (inv_mem_of_invariant hUg _ (hUt u hu))
     have h3 : u = (g⁻¹ (t u))⁻¹ := hinj u hu _ hmemU h1.symm
-    have h4 : u = g⁻¹ (t u) := by rwa [inv_eq_self_of_sq_eq_one hV] at h3
+    have h4 : u = g⁻¹ (t u) := by rwa [inv_eq_self_of hV] at h3
     have h5 : t u = g u := by
       calc t u = g (g⁻¹ (t u)) := by simp
         _ = g u := by rw [← h4]
@@ -177,7 +179,7 @@ theorem dvd_two_pow_rk_sub_one (hV : ∀ v : V, v ^ 2 = 1) {U : Subgroup V} {g :
   have hbot : fixV (Subgroup.zpowers gU) = ⊥ := by
     rw [eq_bot_iff]
     intro u hu
-    have hgu : gU u = u := mem_fixV_zpowers_iff.mp hu
+    have hgu : gU u = u := mem_fixV_zpowers_iff_apply.mp hu
     have hmem : (u : V) ∈ U ⊓ fixV (Subgroup.zpowers g) := by
       refine mem_inf_fix.mpr ⟨u.2, ?_⟩
       have := congrArg Subtype.val hgu
@@ -188,18 +190,6 @@ theorem dvd_two_pow_rk_sub_one (hV : ∀ v : V, v ^ 2 = 1) {U : Subgroup V} {g :
   have hcard : Nat.card U = 2 ^ rk U := card_eq_two_pow hV U
   rw [hcard] at hmod
   exact (Nat.modEq_iff_dvd' (Nat.one_le_two_pow)).mp hmod.symm
-
-omit [Finite V] in
-theorem prod_pow_apply_fixed {e : MulAut V} {n : ℕ} (he : e ^ n = 1) (u : V) :
-    e (∏ k ∈ Finset.range n, (e ^ k) u) = ∏ k ∈ Finset.range n, (e ^ k) u := by
-  rw [map_prod]
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    have h1 : ∀ k, e ((e ^ k) u) = (e ^ (k + 1)) u := fun k => by
-      rw [pow_succ', MulAut.mul_apply]
-    simp_rw [h1]
-    rw [Finset.prod_range_succ, Finset.prod_range_succ' (fun k => (e ^ k) u), he, pow_zero]
 
 omit [Finite V] in
 theorem prod_pow_apply_mem {U : Subgroup V} {e : MulAut V} (hU : ∀ u ∈ U, e u ∈ U) (n : ℕ)

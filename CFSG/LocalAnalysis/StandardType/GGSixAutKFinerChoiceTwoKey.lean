@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoComb
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpNs
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoCent
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -21,52 +23,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Perfect
 
 variable {G : Type*} [Group G]
-
-theorem commutator_sup_le' {N Y : Subgroup G} (hY : Y ≤ Subgroup.normalizer (N : Set G)) :
-    ⁅N ⊔ Y, N ⊔ Y⁆ ≤ N ⊔ ⁅Y, Y⁆ := by
-  have hdec : ∀ g ∈ N ⊔ Y, ∃ n ∈ N, ∃ y ∈ Y, g = n * y := by
-    intro g hg
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left N Y hY] at hg
-    obtain ⟨n, hn, y, hy, rfl⟩ := hg
-    exact ⟨n, hn, y, hy, rfl⟩
-  have hconj : ∀ y ∈ Y, ∀ n ∈ N, y * n * y⁻¹ ∈ N := fun y hy n hn =>
-    (Subgroup.mem_normalizer_iff.1 (hY hy) n).1 hn
-  rw [Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  obtain ⟨n₁, hn₁, y₁, hy₁, rfl⟩ := hdec g₁ h₁
-  obtain ⟨n₂, hn₂, y₂, hy₂, rfl⟩ := hdec g₂ h₂
-  have hc : ⁅y₁, y₂⁆ ∈ ⁅Y, Y⁆ := Subgroup.commutator_mem_commutator hy₁ hy₂
-  have hcY : ⁅y₁, y₂⁆ ∈ Y := Subgroup.commutator_le_self Y hc
-  have hm₁ : n₁ * (y₁ * n₂ * y₁⁻¹) ∈ N := mul_mem hn₁ (hconj y₁ hy₁ n₂ hn₂)
-  have hm₂ : n₂ * (y₂ * n₁ * y₂⁻¹) ∈ N := mul_mem hn₂ (hconj y₂ hy₂ n₁ hn₁)
-  have e : ⁅n₁ * y₁, n₂ * y₂⁆ = n₁ * (y₁ * n₂ * y₁⁻¹) *
-      (⁅y₁, y₂⁆ * (n₂ * (y₂ * n₁ * y₂⁻¹))⁻¹ * ⁅y₁, y₂⁆⁻¹) * ⁅y₁, y₂⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem (Subgroup.mem_sup_left (mul_mem hm₁ (hconj _ hcY _ (inv_mem hm₂))))
-    (Subgroup.mem_sup_right hc)
-
-theorem ggDer_le_self' (Y : Subgroup G) (k : ℕ) : LayerFacts.ggDer Y k ≤ Y := by
-  induction k with
-  | zero => exact le_rfl
-  | succ k ih =>
-    rw [LayerFacts.ggDer_succ]
-    exact (Subgroup.commutator_le_self _).trans ih
-
-theorem le_of_perfect_of_le_sup {N Y Q : Subgroup G} (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hYs : Group.IsSolvable Y) (hQ : ⁅Q, Q⁆ = Q) (hQle : Q ≤ N ⊔ Y) : Q ≤ N := by
-  have hder : ∀ k, LayerFacts.ggDer (N ⊔ Y) k ≤ N ⊔ LayerFacts.ggDer Y k := by
-    intro k
-    induction k with
-    | zero => exact le_rfl
-    | succ k ih =>
-      rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_succ]
-      exact (Subgroup.commutator_mono ih ih).trans
-        (commutator_sup_le' ((ggDer_le_self' Y k).trans hY))
-  obtain ⟨k, hk⟩ := LayerCores.exists_ggDer_eq_bot hYs
-  refine ClNonsplit.le_of_ggDer_le hQ hQle (k := k) ((hder k).trans ?_)
-  rw [hk, sup_bot_eq]
 
 end Perfect
 
@@ -231,7 +187,7 @@ theorem le_spFixedFactor (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
   set x := F.tor c with hxdef
   have blocks := F.blocks_tor hK hζo hc
   have hx3 : x ^ 3 = 1 := F.tor_pow_three hζo.pow_eq_one c
-  have hT3 : spEnd x ^ 3 = 1 := by rw [← spEnd_pow, hx3, spEnd_one]
+  have hT3 : spEnd x ^ 3 = 1 := by rw [← WitSpNs.spEnd_pow, hx3, spEnd_one]
   have hsupp : 0 < (F.suppSet c).card := by
     rw [Finset.card_pos]
     by_contra h0
@@ -262,7 +218,7 @@ theorem le_spFixedFactor (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
     · exact le_sup_right
   have hnorm : F₂ ≤ Subgroup.normalizer (spFixedFactor x : Set (StatedSp n K)) := by
     intro y hy
-    have hyc := SevSpNs.spSupported_le_centralizer x _ hy
+    have hyc := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.spSupported_le_centralizer x _ hy
     have hyc' := Subgroup.inv_mem _ hyc
     refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨fun hg =>
       spFixedFactor_normalized x y hyc g hg, fun hg => ?_⟩
@@ -295,7 +251,7 @@ theorem le_spFixedFactor (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
         exact (KCUnitary.End_commute_of_finrank_le_one (Nat.lt_succ_iff.mp (not_le.mp hm2)) _ _).eq
       let _ : CommGroup (spSupported x {phi3 K}) := { mul_comm := hcomm }
       infer_instance
-  exact le_of_perfect_of_le_sup hnorm hsolv hQ hle
+  exact SeitzReduction.perfect_le_of_le_sup hnorm hsolv hQ hle
 
 end SpFrame
 

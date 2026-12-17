@@ -4,6 +4,8 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OCUa
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OILd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OIUf
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -67,9 +69,9 @@ theorem eq_one_or_neg_one_of_rowOHom_scalar (hodd : Odd (Nat.card k)) {δ : kˣ}
       Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (extension (δ : k))) := by
     intro x hx
     rw [MonoidHom.ker_rangeRestrict, MonoidHom.mem_ker, hone] at hx
-    rw [mem_center_sl_two_iff]
+    rw [mem_center_SL_iff]
     exact hx
-  exact (mem_center_sl_two_iff g).mp (mem_center_of_map_mem_center _ hkerc hcen)
+  exact (mem_center_SL_iff g).mp (mem_center_of_map_mem_center _ hkerc hcen)
 
 end Kernel
 
@@ -78,18 +80,20 @@ section Coords
 variable {k : Type} [Field k] (δ : kˣ) (h2 : (2 : k) ≠ 0)
 
 theorem Umat_uE_one : (Umat δ h2 (OIL.uE (δ : k) 1) : Matrix (Fin 4) (Fin 4) k) = OIL.mU1 :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Umat_mulVec, OIL.coord_uE_one, OIL.mU1_mulVec])
+  Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Umat_mulVec, OIL.coord_uE_one,
+      OIL.mU1_mulVec])
 
 theorem Umat_uE_omega :
     (Umat δ h2 (OIL.uE (δ : k) ⟨0, 1⟩) : Matrix (Fin 4) (Fin 4) k) = OIL.mUw (δ : k) :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Umat_mulVec, OIL.coord_uE_omega,
+  Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Umat_mulVec, OIL.coord_uE_omega,
       OIL.mUw_mulVec])
 
 theorem Umat_lE_one : (Umat δ h2 (OIL.lE (δ : k) 1) : Matrix (Fin 4) (Fin 4) k) = OIL.mL1 :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Umat_mulVec, OIL.coord_lE_one, OIL.mL1_mulVec])
+  Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Umat_mulVec, OIL.coord_lE_one,
+      OIL.mL1_mulVec])
 
 end Coords
 
@@ -121,7 +125,7 @@ theorem eq_smul_one_of_comm_y (hp2 : p ≠ 2) {δ : h.fixedFieldˣ} (h2 : (2 : h
     (hM : ∀ g ∈ ({OIL.uE (δ : h.fixedField) 1, OIL.uE (δ : h.fixedField) ⟨0, 1⟩,
       OIL.lE (δ : h.fixedField) 1} : Set _), M * (y g : GL (Fin 4) K) = (y g : GL (Fin 4) K) * M) :
     ∃ c : K, (M : Matrix (Fin 4) (Fin 4) K) = c • 1 := by
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set N : Matrix (Fin 4) (Fin 4) K := ((P⁻¹ * M * P : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)
     with hN
   have key : ∀ g, M * (y g : GL (Fin 4) K) = (y g : GL (Fin 4) K) * M →

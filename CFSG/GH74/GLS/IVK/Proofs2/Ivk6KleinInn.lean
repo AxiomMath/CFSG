@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6SmallB
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Big
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6SmallA
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6SmallC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,8 +27,8 @@ theorem gammaAut_eq_top_of_inner_outer (hF : L2Field F)
   have hw1 : w ≠ 1 := fun h => hwI (by rw [h]; exact one_mem _)
   have htop := sup_fixed_eq_top_of_inner_outer hF hq e hz hz1 hz2 hw hwI hw2 hcomm
   rw [eq_top_iff, ← htop]
-  exact sup_le (fixedSubgroup_le_gammaAut hzW (orderOf_eq_two_of_sq hz2 hz1))
-    (fixedSubgroup_le_gammaAut hwW (orderOf_eq_two_of_sq hw2 hw1))
+  exact sup_le (fixedSubgroup_le_gammaAut hzW (centerEq_orderOf_two hz2 hz1))
+    (fixedSubgroup_le_gammaAut hwW (centerEq_orderOf_two hw2 hw1))
 
 theorem gammaAut_eq_top_of_outer_outer (hF : L2Field F)
     (hq : Nat.card F = 5 ∨ Nat.card F = 7 ∨ Nat.card F = 9) (e : K ≃* L2 F) (N : L2Notation e)
@@ -38,8 +40,8 @@ theorem gammaAut_eq_top_of_outer_outer (hF : L2Field F)
   have hf2 : f₂ ≠ 1 := fun h => hD2 (by rw [h]; exact one_mem _)
   have htop := sup_fixed_eq_top_of_outer_outer hF h9 e N h1 h2 hD1 hD2 hne hcomm
   rw [eq_top_iff, ← htop]
-  exact sup_le (fixedSubgroup_le_gammaAut h1W (orderOf_eq_two_of_sq h1 hf1))
-    (fixedSubgroup_le_gammaAut h2W (orderOf_eq_two_of_sq h2 hf2))
+  exact sup_le (fixedSubgroup_le_gammaAut h1W (centerEq_orderOf_two h1 hf1))
+    (fixedSubgroup_le_gammaAut h2W (centerEq_orderOf_two h2 hf2))
 
 theorem klein_le_innAut (hF : L2Field F)
     (hq : Nat.card F = 5 ∨ Nat.card F = 7 ∨ Nat.card F = 9) (e : K ≃* L2 F) (N : L2Notation e)
@@ -47,7 +49,7 @@ theorem klein_le_innAut (hF : L2Field F)
     (hΓ : CFSG.GH74.GLS.C3.Layer1.Bk.gammaAut K W ≠ ⊤) : E ≤ innAut K := by
   by_contra hnI
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    comm_of_sq_eq_one (hEsq a ha) (hEsq b hb) (hEsq _ (E.mul_mem ha hb))
+    EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul (hEsq a ha) (hEsq b hb) (hEsq _ (E.mul_mem ha hb))
   rcases exists_pair_of_klein_not_inn hF e hE4 hEsq hnI with
     ⟨z, hzE, w, hwE, hz1, hzI, hwD, hwI⟩ | ⟨f₁, hf₁E, f₂, hf₂E, hD1, hD2, hne⟩
   · exact hΓ (gammaAut_eq_top_of_inner_outer hF hq e (hEW hzE) (hEW hwE) hzI hz1 (hEsq z hzE) hwD hwI

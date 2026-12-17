@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenGen
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenAvoidKG
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNsFrame
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -141,7 +143,7 @@ theorem ggTorusRootGenAvoidKG_linearNs {K : Type} [Field K] {n d p : ℕ}
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ) := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have : CharP K 2 := charP_two_of_card hK
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one (by omega) hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one (by omega) hpq
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

@@ -11,32 +11,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
 
-omit [Finite G] in
-theorem fzc_pCoreOf_two_isPGroup (N : Subgroup G) :
-    IsPGroup 2 (CFSG.Open.pCoreOf 2 N) := by
-  rw [CFSG.Open.pCoreOf]
-  exact CFSG.pCore_isPGroup.map _
-
-omit [Finite G] in
-theorem fzc_pCoreOf_two_conj_mem {N : Subgroup G} {g : G} (hg : g ∈ N) {q : G}
-    (hq : q ∈ CFSG.Open.pCoreOf 2 N) : g * q * g⁻¹ ∈ CFSG.Open.pCoreOf 2 N := by
-  rw [CFSG.Open.pCoreOf] at hq ⊢
-  obtain ⟨o', ho', rfl⟩ := hq
-  exact ⟨⟨g, hg⟩ * o' * ⟨g, hg⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
-
-omit [Finite G] in
-theorem fzc_le_pCoreOf_two {N Q : Subgroup G} (hQN : Q ≤ N)
-    (hnorm : ∀ n ∈ N, ∀ q ∈ Q, n * q * n⁻¹ ∈ Q) (hQ : IsPGroup 2 Q) :
-    Q ≤ CFSG.Open.pCoreOf 2 N := by
-  have hnormal : (Q.subgroupOf N).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hnorm g g.2 x hx
-  have hp : IsPGroup 2 (Q.subgroupOf N) := hQ.comap_subtype
-  have hcore : Q.subgroupOf N ≤ CFSG.pCore 2 ↥N := le_sSup ⟨hnormal, hp⟩
-  rw [CFSG.Open.pCoreOf, ← Subgroup.map_subgroupOf_eq_of_le hQN]
-  exact Subgroup.map_mono hcore
-
 theorem fzc_comm_W (hs : FzCSteps t L S x₁ x₂ lam rho) :
     ∀ a ∈ ctxW t x₁ x₂, ∀ b ∈ ctxW t x₁ x₂, a * b = b * a := by
   have : IsMulCommutative (ctxW t x₁ x₂) := hs.ctx.abelian_W
@@ -119,8 +93,8 @@ theorem fzc_normalizer_O2 (_hs : FzCSteps t L S x₁ x₂ lam rho) {g : G}
     g ∈ normalizer ((l41O2 t x₁ x₂ : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro q
-  exact ⟨fun hq => fzc_pCoreOf_two_conj_mem hg hq, fun hq => by
-    have h2 := fzc_pCoreOf_two_conj_mem (Subgroup.inv_mem _ hg) hq
+  exact ⟨fun hq => Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hg hq, fun hq => by
+    have h2 := Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a (Subgroup.inv_mem _ hg) hq
     have e : g⁻¹ * (g * q * g⁻¹) * (g⁻¹)⁻¹ = q := by group
     rwa [e] at h2⟩
 

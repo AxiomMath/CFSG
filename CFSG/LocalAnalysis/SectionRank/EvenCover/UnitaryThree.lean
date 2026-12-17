@@ -10,6 +10,11 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +74,7 @@ theorem sylow_kernel_eq_bot_of_inf_ker_eq_bot [Group.IsPerfect E] (π : E →* S
       obtain ⟨c₂, hc₂, x₂, hx₂, h₂⟩ := hdecomp g₂ g₂.2
       rw [Subgroup.mem_subgroupOf]
       change ⁅(g₁ : E), (g₂ : E)⁆ ∈ R'
-      rw [h₁, h₂, CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hc₁ hc₂]
+      rw [h₁, h₂, commutatorElement_mul_central' hc₁ hc₂]
       rw [commutatorElement_def]
       exact R'.mul_mem (R'.mul_mem (R'.mul_mem hx₁ hx₂) (R'.inv_mem hx₁)) (R'.inv_mem hx₂)
     exact hle ha
@@ -209,7 +214,7 @@ theorem torus_lift_relations [IsCyclic M] (φ : E →* G) [Finite φ.ker]
     have hinv : u * c * u⁻¹ = c⁻¹ := by
       calc u * c * u⁻¹ = ⁅u * (w * x a * w⁻¹) * u⁻¹, u * (w⁻¹ * x a * w) * u⁻¹⁆ := hconj _ _ _
         _ = ⁅(w⁻¹ * x a * w)⁻¹, (w * x a * w⁻¹)⁻¹⁆ := by rw [huy, huz]
-        _ = ⁅w⁻¹ * x a * w, w * x a * w⁻¹⁆ := commutatorElement_inv_inv_of_mem_center hc'
+        _ = ⁅w⁻¹ * x a * w, w * x a * w⁻¹⁆ := comm_inv_inv_of_central hc'
         _ = c⁻¹ := by rw [hc, commutatorElement_inv]
     exact eq_one_of_sq_eq_one_of_odd (sq_eq_one_of_conj_eq_inv hcZ hinv)
       (odd_orderOf_of_mem hodd hck)
@@ -403,7 +408,7 @@ theorem suidTwo_existsUnique_lift
     (hcen : π.ker ≤ Subgroup.center E) (hodd : Odd (Nat.card π.ker)) (α : SUid σ₀ 2 →* G) :
     ∃! α' : SUid σ₀ 2 →* E, π.comp α' = α := by
   obtain ⟨Ψ⟩ := nonempty_sl2_mulEquiv_SUid_two hK
-  obtain ⟨β, hβ, huniq⟩ := sl2_existsUnique_lift (p := 2) hπ hcen (not_two_dvd_of_odd hodd)
+  obtain ⟨β, hβ, huniq⟩ := sl2_existsUnique_lift (p := 2) hπ hcen (Odd.not_two_dvd_nat hodd)
     (α.comp Ψ.toMonoidHom)
   refine ⟨β.comp Ψ.symm.toMonoidHom, ?_, fun γ hγ => ?_⟩
   · ext g
@@ -621,20 +626,12 @@ theorem exists_suTwo_lift_SU_three
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, ← Nat.card_congr Ψ.toEquiv,
       card_specialLinearGroup_fin_two, card_fixedSubfield hK]
 
-omit [Finite K] [CharP K 2] in
-theorem not_dvd_two_pow {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (n : ℕ) : ¬ r ∣ 2 ^ n := fun h =>
-  hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
-
 section Arith
 
 omit [Finite K] [CharP K 2]
 
 
 variable {q r : ℕ}
-
-theorem sq_sub_one_eq_mul (hq1 : 1 ≤ q) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  zify [hq1, Nat.one_le_pow 2 q hq1]
-  ring
 
 theorem pow_three_add_one_eq_mul : q ^ 3 + 1 = (q + 1) * (q ^ 2 - q + 1) := by
   have hqq : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) q
@@ -648,10 +645,10 @@ theorem factorization_SU_three_le_monomial (hr : r.Prime) (hr2 : r ≠ 2) (hrq :
     (by have := Nat.dvd_sub hr1 h; rwa [show q + 1 - (q - 1) = 2 by omega] at this))
   have hq0 : q ≠ 0 := by omega
   have hqq : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) q
-  rw [sq_sub_one_eq_mul (by omega), pow_three_add_one_eq_mul,
+  rw [sq_sub_one_eq_3a (by omega), pow_three_add_one_eq_mul,
     factorization_order_eq hr hr2 hq0 (by omega) (by omega) (by omega) hrq hre'
       (factorization_sq_sub_add_one hr hr1), show (6 : ℕ) = 2 * 3 by norm_num, mul_assoc,
-    Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => hr2
       ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 h)), zero_add]
 
@@ -673,8 +670,8 @@ theorem factorization_SU_three_le_SU_two (hr : r.Prime) (hr2 : r ≠ 2) (hrq : �
     omega
   rw [Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) h21,
-    Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hr3,
+    Nat.factorization_mul (by positivity) (by positivity), add_apply,
+    add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd hr3,
     Nat.factorization_eq_zero_of_not_dvd (fun h => hrq (hr.dvd_of_dvd_pow h)),
     Nat.factorization_eq_zero_of_not_dvd hrq]
   omega
@@ -726,7 +723,7 @@ theorem even_unitary_three_perfect_odd_extension_trivial
       (StatedSU 3 (2 ^ f) K).subtype_injective).symm.surjective
   have hKc : Fintype.card K = (2 ^ f) ^ 2 := by rw [← Nat.card_eq_fintype_card, hK]
   have hr12 : ¬ r ∣ (2 ^ f) ^ 2 - 1 := by
-    rw [sq_sub_one_eq_mul hq1]
+    rw [sq_sub_one_eq_3a hq1]
     intro h
     rcases (Nat.Prime.dvd_mul hr).1 h with h | h
     · exact hr1 h
@@ -848,3 +845,24 @@ theorem even_unitary_three_odd_cover_catalog_step
 end SUThree
 
 end CFSG.SectionRank.EvenCover
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open CFSG.ClassicalGroups.Orthogonal
+open scoped commutatorElement
+
+public theorem s16g_comm_statedOmega_of_card {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
+    [Field K] {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) {p k : ℕ}
+    (hp : p.Prime) (hk : k = 1 ∨ k = 2)
+    (hO : Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 2 * p ^ k) :
+    ∀ x ∈ StatedOmega Q₀, ∀ y ∈ StatedOmega Q₀, x * y = y * x := by
+  intro x hx y hy
+  rw [statedOmega_eq_comap hQ, Subgroup.mem_comap] at hx hy
+  have h := s16g_commutator_comm_of_card hp hk hO _ hx _ hy
+  exact (toLinEquiv ι K).injective (by
+    rw [map_mul, map_mul]
+    exact h)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

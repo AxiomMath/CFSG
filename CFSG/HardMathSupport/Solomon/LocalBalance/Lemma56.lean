@@ -10,6 +10,10 @@ public import CFSG.Quasithin.H13.NQRigidWMGroups
 public import CFSG.Sporadic.Bridge.M22
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.PartIInputs2
 
 public section
 
@@ -70,17 +74,6 @@ section Gen
 
 variable {G : Type*} [Group G]
 
-
-theorem mk_comm_of_mem {X : Subgroup G} {u v : G} (hu : u ∈ X) (hv : v ∈ X)
-    (h : u * v * u⁻¹ * v⁻¹ ∈ GLAPPrimeCoreOf 3 X) :
-    QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨u, hu⟩ * QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨v, hv⟩ =
-      QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨v, hv⟩ * QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) ⟨u, hu⟩ := by
-  obtain ⟨c, hc1, hc2⟩ := h
-  have hcc : c = ⟨u, hu⟩ * ⟨v, hv⟩ * ⟨u, hu⟩⁻¹ * ⟨v, hv⟩⁻¹ := Subtype.ext (by simpa using hc2)
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) c = 1 := (QuotientGroup.eq_one_iff _).2 hc1
-  rw [hcc, map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
-  exact h1
 
 variable [Finite G] in
 theorem mem_centralizerQuot_of_comm {X I : Subgroup G} (hI : GLAPComponent 3 X I) {y : G}
@@ -169,11 +162,11 @@ variable [Finite G]
 theorem isSubnormal_sSup_of_forall {X : Subgroup G} (S : Set (Subgroup G))
     (hS : ∀ K ∈ S, K ≤ X ∧ IsSubnormal K X) : IsSubnormal (sSup S) X := by
   have hle : sSup S ≤ X := sSup_le fun K hK => (hS K hK).1
-  rw [CFSG.Quasithin.isSubnormal_iff_subgroupOf hle]
+  rw [IsSubnormal.iff_subgroupOf hle]
   set 𝒮 : Set (Subgroup ↥X) := (fun K : Subgroup G => K.subgroupOf X) '' S with h𝒮
   have h1 : ∀ A ∈ 𝒮, A.IsSubnormal := by
     rintro _ ⟨K, hK, rfl⟩
-    exact (CFSG.Quasithin.isSubnormal_iff_subgroupOf (hS K hK).1).1 (hS K hK).2
+    exact (IsSubnormal.iff_subgroupOf (hS K hK).1).1 (hS K hK).2
   have h2 := (CFSG.GroupTheory.subnormal_subgroups_generated_join 𝒮 h1).1
   have h3 : (sSup S).subgroupOf X = Subgroup.closure (⋃ A ∈ 𝒮, (A : Set ↥X)) := by
     have hc : Subgroup.closure (⋃ A ∈ 𝒮, (A : Set ↥X)) = sSup 𝒮 := by
@@ -217,18 +210,6 @@ theorem mem_oPrimePOf_of_mem_cq {J : Subgroup G} {e : G} (he : e ∈ J) (hcq : e
   refine mem_oPrimePOf_of_forall_commutator_mem Nat.prime_three he (fun y hy => ?_)
   have := (GLAPPrimeCoreOf 3 J).inv_mem (hcq.2.2 y hy)
   simpa [mul_assoc] using this
-
-theorem exists_card_eq_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 3 E) :
-    ∃ k, Nat.card E = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 E := fun g => ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (hE.2 g g.2)⟩
-  exact hp.exists_card_eq
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {E F : Subgroup G} (hF : IsElemAbelian 3 F) (h : E ≤ F) :
-    IsElemAbelian 3 E := CFSG.Open.IsElemAbelian.mono hF h
 
 section Main
 
@@ -275,12 +256,6 @@ theorem glaPComponent_conj_of_mem {b : G} {B L : Subgroup G} (hBel : IsElemAbeli
   have := glaPComponent_gLBConj (p := 3) g hL
   rwa [gLBConj_centralizer_singleton_of_commute hc] at this
 
-theorem coprime_card_gLAPPrimeCoreOf (I : Subgroup G) :
-    Nat.Coprime 3 (Nat.card (GLAPPrimeCoreOf 3 I)) := by
-  unfold GLAPPrimeCoreOf
-  rw [Subgroup.card_map_of_injective I.subtype_injective]
-  exact coprime_card_gLAPPrimeCore_aux 3 ↥I
-
 theorem exists_fixed_in_coset {I : Subgroup G} {b : G} (hb3 : b ^ 3 = 1)
     (hbN : b ∈ Subgroup.normalizer (I : Set G))
     (hc : ∀ ℓ ∈ I, ℓ * b * ℓ⁻¹ * b⁻¹ ∈ GLAPPrimeCoreOf 3 I) {g : G} (hg : g ∈ I) :
@@ -321,7 +296,7 @@ theorem exists_fixed_in_coset {I : Subgroup G} {b : G} (hb3 : b ^ 3 = 1)
     have h0' : Fintype.card f.fixedPoints = 0 := by omega
     rw [h0', hcardS] at hmod
     have h3 : 3 ∣ Nat.card R := (Nat.modEq_zero_iff_dvd.1 hmod)
-    have := Nat.Coprime.eq_one_of_dvd (coprime_card_gLAPPrimeCoreOf I) h3
+    have := Nat.Coprime.eq_one_of_dvd (Lemma26Ns.wp5a_coprime_card_core I) h3
     omega
   obtain ⟨⟨t, ht⟩⟩ := Fintype.card_pos_iff.1 hne
   have htf : f t = t := ht
@@ -367,7 +342,7 @@ theorem cover_ne_bot {X I : Subgroup G} (hI : GLAPComponent 3 X I) {b : G} (hb3 
           exact hkerR x hx
         rw [← Subgroup.card_map_of_injective Y.subtype_injective]
         exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hle)
-          (coprime_card_gLAPPrimeCoreOf I)
+          (Lemma26Ns.wp5a_coprime_card_core I)
       exact le_sSup ⟨inferInstance, hcop⟩
     · have hN : ((GLAPPrimeCore 3 ↥Y).map φ).Normal := Subgroup.Normal.map inferInstance φ hφsurj
       have hcop : Nat.Coprime 3 (Nat.card ((GLAPPrimeCore 3 ↥Y).map φ)) :=
@@ -381,13 +356,13 @@ theorem cover_ne_bot {X I : Subgroup G} (hI : GLAPComponent 3 X I) {b : G} (hb3 
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφsurj)
   have hq : CFSG.Open.IsQuasisimple (barOf 3 I) :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.isQuasisimple_quotient_of_glaPComponent
+    isQuasisimple_quot_of_component
       Nat.prime_three hI
   have hq' : CFSG.Open.IsQuasisimple (↥Y ⧸ GLAPPrimeCore 3 ↥Y) :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.isQuasisimple_of_mulEquiv' e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have hcomp : IsComponentOf (⊤ : Subgroup (↥Y ⧸ GLAPPrimeCore 3 ↥Y)) ⊤ :=
     ⟨le_top, IsSubnormal.refl _,
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.isQuasisimple_of_mulEquiv'
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         Subgroup.topEquiv.symm hq'⟩
   obtain ⟨J, hJ, hJbar⟩ := exists_glaPComponent_barX_eq (p := 3) Y hcomp
   have hnt : Nontrivial (↥Y ⧸ GLAPPrimeCore 3 ↥Y) := by
@@ -450,9 +425,9 @@ theorem exc_false (h210 : Lemma210) (h52 : Lemma52) (h53 : Lemma53) (h54 : Lemma
     rwa [hC.2.1] at this
   have hrk4 : CFSG.Open.pRank 3 B' = 4 := pRank_eq_of_card Nat.prime_three hB'el hB'card
   have hrefl : IsBConjugate B L L := ⟨1, B.one_mem, (gLBConj_one L).symm⟩
-  obtain ⟨e₁, he₁, hn₁⟩ := IsConcreteLE.not_le_iff_exists.1 (hnot' L hrefl)
-  obtain ⟨e₂, he₂, hn₂⟩ := IsConcreteLE.not_le_iff_exists.1 (hnot' L₂ hc₂)
-  obtain ⟨e₃, he₃, hn₃⟩ := IsConcreteLE.not_le_iff_exists.1 (hnot' L₃ hc₃)
+  obtain ⟨e₁, he₁, hn₁⟩ := not_le_iff_exists_mem_notMem.1 (hnot' L hrefl)
+  obtain ⟨e₂, he₂, hn₂⟩ := not_le_iff_exists_mem_notMem.1 (hnot' L₂ hc₂)
+  obtain ⟨e₃, he₃, hn₃⟩ := not_le_iff_exists_mem_notMem.1 (hnot' L₃ hc₃)
   have h1B' : IsBOneMax 3 B' :=
     CFSG.HardMathSupport.Solomon.Proving.isBOneMax_of_isBZeroMax (le_refl 3) hB'max
   have hup_b : ∀ J, ¬ IsUpsilonComponent B' b J := by
@@ -485,8 +460,8 @@ theorem exc_false (h210 : Lemma210) (h52 : Lemma52) (h53 : Lemma53) (h54 : Lemma
       · rw [h]; exact le_cq_of_ne hJ hcomp₃ hJ3
   have hup0 : upsilonOf B' b = ⊥ :=
     le_bot_iff.1 (sSup_le fun K hK => absurd hK (hup_b K))
-  have hAel : IsElemAbelian 3 (B' ⊓ (L₂ ⊔ L₃)) := isElemAbelian_of_le hB'el inf_le_left
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hAel
+  have hAel : IsElemAbelian 3 (B' ⊓ (L₂ ⊔ L₃)) := RankThree.PartTwo.Sec4.Ronan148C.isElemAbelian_three_of_le hB'el inf_le_left
+  obtain ⟨k, hk⟩ := Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hAel
   have hk3 : k = 3 := by
     rw [pRank_eq_of_card Nat.prime_three hAel hk] at hrank
     exact hrank
@@ -526,18 +501,6 @@ open Matrix
 
 section Cards
 
-theorem natCard_statedSL_three {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 3 K) = Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1) :=
-  (CFSG.Open.StatedAPI.card_statedSL_three K).trans (mul_assoc _ _ _).symm
-
-theorem natCard_statedSU_three {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) :
-    Nat.card ↥(StatedSU 3 q K) = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) :=
-  CFSG.SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK
-
-theorem natCard_statedSL_two {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two K
-
 theorem natCard_hatSix {X : Type*} [Group X] (h : IsHatSix X) : Nat.card X = 1080 := by
   obtain ⟨-, hc, ⟨e⟩⟩ := h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hc,
@@ -550,19 +513,12 @@ theorem natCard_hatSeven {X : Type*} [Group X] (h : IsHatSeven X) : Nat.card X =
     Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
   simp [Nat.factorial]
 
-theorem natCard_m22 : Nat.card TauCeti.SporadicName.M22.Group = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
-  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
-  rw [Nat.card_congr e.toEquiv] at h2
-  omega
-
 theorem natCard_hatM22 {X : Type*} [Group X] (h : IsHatMTwentyTwo X) : Nat.card X = 1330560 := by
   obtain ⟨-, hc, ⟨e⟩⟩ := h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hc,
     Nat.card_congr e.toEquiv]
   have h22 : Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.M22).Group = 443520 :=
-    natCard_m22
+    LocalAnalysis.GLTheoremA.i112d_card_m22
   rw [h22]
 
 end Cards
@@ -620,21 +576,6 @@ theorem arith_hat {q c j t : ℕ} (hq : 2 ≤ q) (hc : c ∣ q ^ 2 - 1) (hj : 3 
         Nat.le_mul_of_pos_left _ hge
       omega
 
-theorem pow_two_mul_odd_inj {a b u v : ℕ} (hu : u % 2 = 1) (hv : v % 2 = 1)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b := by
-  wlog hab : a ≤ b generalizing a b u v
-  · exact (this hv hu h.symm (by omega)).symm
-  by_contra hne
-  have hlt : a < b := lt_of_le_of_ne hab hne
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hlt
-  have h2 : 2 ^ a * u = 2 ^ a * (2 ^ (k + 1) * v) := by
-    rw [h]; ring
-  have h3 : u = 2 ^ (k + 1) * v := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-  have : 2 ∣ u := by
-    rw [h3]
-    exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
-  omega
-
 theorem odd_pow_two_mul_sub {Q : ℕ} (hQ : Q % 2 = 0) (hQ2 : 2 ≤ Q) (k : ℕ) (hk : 1 ≤ k) :
     (Q ^ k - 1) % 2 = 1 ∧ (Q ^ k + 1) % 2 = 1 := by
   have h1 : Q ^ k % 2 = 0 := by
@@ -669,7 +610,7 @@ theorem arith_two_pow_core {c Q n m : ℕ} (hc : c % 2 = 1) (hQ : Q % 2 = 0) (hQ
     rw [← hQ3]
     calc 2 ^ n * (c * (4 ^ n - 1)) = c * (2 ^ n * (4 ^ n - 1)) := by ring
       _ = _ := by rw [h]; ring
-  have hn3 : n = 3 * f := pow_two_mul_odd_inj hu hv h'
+  have hn3 : n = 3 * f := pow_eq_of_mul_odd hu hv h'
   subst hn3
   have h4n : 4 ^ (3 * f) = Q ^ 6 := by
     rw [hQf, ← pow_mul]
@@ -806,10 +747,6 @@ theorem exists_orderOf_four (K : Type) [Field K] (h : (-1 : K) ≠ 1)
 
 
 
-theorem det_of_mem_statedSL {n : ℕ} {K : Type} [Field K] {A : GL (Fin n) K}
-    (h : A ∈ StatedSL n K) : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL h
-
 theorem mat_pow_four {F : Type} [Field F] [CharP F 2] (a b c d : F) (hdet : a * d - b * c = 1)
     (h : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) F) ^ 4 = 1) :
     (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) F) ^ 2 = 1 := by
@@ -835,7 +772,7 @@ theorem statedSL_two_orderOf_ne_four {F : Type} [Field F] [CharP F 2] (x : ↥(S
     orderOf x ≠ 4 := by
   intro h
   have h4 : x ^ 4 = 1 := h ▸ pow_orderOf_eq_one x
-  have hdet := det_of_mem_statedSL x.2
+  have hdet := StatedAPI.det_of_mem_statedSL x.2
   set M : Matrix (Fin 2) (Fin 2) F := ((x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) with hM
   have hM4 : M ^ 4 = 1 := by
     have := congrArg (fun y : ↥(StatedSL 2 F) => ((y : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) h4
@@ -881,17 +818,6 @@ theorem card_dichotomy (K : Type) [Field K] [Finite K] :
         have := (CharP.cast_eq_zero_iff K (ringChar K) 2).1 (by exact_mod_cast h2K)
         exact this
       exact h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hd)
-
-theorem charP_two_of_card {F : Type} [Field F] [Finite F] {n : ℕ}
-    (h : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have := Fintype.ofFinite F
-  obtain ⟨m, hp, hm⟩ := FiniteField.card F (ringChar F)
-  rw [← Nat.card_eq_fintype_card, h] at hm
-  have hd : ringChar F ∣ 2 ^ n := by
-    rw [hm]
-    exact dvd_pow_self _ (by have := m.pos; omega)
-  have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
-  exact (ringChar.eq_iff).1 this
 
 theorem exists_two_pow_of_sq {q k : ℕ} (hk : q ^ 2 = 2 ^ k) (hq : 2 ≤ q) :
     ∃ f, 1 ≤ f ∧ q = 2 ^ f := by
@@ -955,14 +881,14 @@ theorem sl3_su3_data {X : Type*} [Group X] (h : IsSLThree X ∨ IsSUThree X) :
         ((∃ f, 1 ≤ f ∧ q = 2 ^ f) ∨ ∃ x : X, orderOf x = 4) := by
   rcases h with ⟨K, _, _, ⟨e⟩⟩ | ⟨K, _, _, q, hK, ⟨e⟩⟩
   · refine ⟨Nat.card K, Finite.one_lt_card, Or.inl (by rw [Nat.card_congr e.toEquiv,
-      natCard_statedSL_three]), ?_⟩
+      SectionRank.OddCover.card_statedSL_three]), ?_⟩
     rcases card_dichotomy K with ⟨-, hm1⟩ | ⟨k, hk, hK⟩
     · right
       obtain ⟨x, hx⟩ := exists_orderOf_four K hm1 (rotGL_mem_statedSL K)
       exact ⟨e.symm x, by rw [MulEquiv.orderOf_eq]; exact hx⟩
     · exact Or.inl ⟨k, hk, hK⟩
   · have hq2 : 2 ≤ q := sq_pos_aux hK Finite.one_lt_card
-    refine ⟨q, hq2, Or.inr (by rw [Nat.card_congr e.toEquiv, natCard_statedSU_three hK]), ?_⟩
+    refine ⟨q, hq2, Or.inr (by rw [Nat.card_congr e.toEquiv, SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK]), ?_⟩
     rcases card_dichotomy K with ⟨hodd, hm1⟩ | ⟨k, hk, hk2⟩
     · right
       have hqodd : Odd q := by
@@ -980,9 +906,9 @@ theorem sl3_su3_data {X : Type*} [Group X] (h : IsSLThree X ∨ IsSUThree X) :
 theorem sl2_data {X : Type*} [Group X] (h : IsLTwoOddPow X) :
     ∃ n : ℕ, 1 ≤ n ∧ Nat.card X = 2 ^ n * (4 ^ n - 1) ∧ ∀ x : X, orderOf x ≠ 4 := by
   obtain ⟨F, _, _, n, -, hn1, hF, ⟨e⟩⟩ := h
-  have : CharP F 2 := charP_two_of_card hF
+  have : CharP F 2 := YS08.LieQ.charP_two_of_card_two_pow' hF
   refine ⟨n, by omega, ?_, ?_⟩
-  · rw [Nat.card_congr e.toEquiv, natCard_statedSL_two, hF]
+  · rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hF]
     congr 2
     rw [← pow_mul, mul_comm, pow_mul]; norm_num
   · intro x hx
@@ -1032,7 +958,7 @@ theorem proj_ext_data {Y : Type*} [Group Y] (h : IsExtremalType Y) :
   · obtain ⟨c, hc, hcard⟩ := proj_data (StatedSL 3 K) e
     have hq : 2 ≤ Nat.card K := Finite.one_lt_card
     refine ⟨Nat.card K, c, hq, hc.trans (sub_one_dvd_sq_sub_one hq),
-      Or.inl (by rw [hcard, natCard_statedSL_three]), ?_⟩
+      Or.inl (by rw [hcard, SectionRank.OddCover.card_statedSL_three]), ?_⟩
     rcases card_dichotomy K with ⟨-, hm1⟩ | ⟨k, hk, hK⟩
     · right
       obtain ⟨y, hy⟩ := exists_orderOf_four_proj K hm1 (rotGL_mem_statedSL K)
@@ -1045,7 +971,7 @@ theorem proj_ext_data {Y : Type*} [Group Y] (h : IsExtremalType Y) :
   · obtain ⟨c, hc, hcard⟩ := proj_data (StatedSU 3 q K) e
     have hq2 : 2 ≤ q := sq_pos_aux hK Finite.one_lt_card
     rw [hK] at hc
-    refine ⟨q, c, hq2, hc, Or.inr (by rw [hcard, natCard_statedSU_three hK]), ?_⟩
+    refine ⟨q, c, hq2, hc, Or.inr (by rw [hcard, SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK]), ?_⟩
     rcases card_dichotomy K with ⟨hodd, hm1⟩ | ⟨k, hk, hk2⟩
     · right
       have hqodd : Odd q := by
@@ -1070,12 +996,12 @@ theorem proj_ext_data {Y : Type*} [Group Y] (h : IsExtremalType Y) :
 
 theorem sl2_isSimple {X : Type*} [Group X] (hL : IsLTwoOddPow X) : IsSimpleGroup X := by
   obtain ⟨F, _, _, n', hodd, hn1, hF, ⟨e⟩⟩ := hL
-  have : CharP F 2 := charP_two_of_card hF
+  have : CharP F 2 := YS08.LieQ.charP_two_of_card_two_pow' hF
   have h4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n' := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo (F := F) h4
+  have := Quasithin.H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 (F := F) h4
   exact @MulEquiv.isSimpleGroup X _ _ _ this e
 
 theorem ts2a {X : Type*} [Group X] [Finite X]
@@ -1176,15 +1102,9 @@ theorem ts2 (hON : InputONNotIso) {X : Type*} [Group X] [Finite X]
 
 universe u v
 
-theorem isExtremalType_of_mulEquiv {Y : Type u} {Y' : Type v} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsExtremalType Y) : IsExtremalType Y' := by
-  rcases h with ⟨K, hK, hf, h3, ⟨f⟩⟩ | ⟨K, hK, hf, q, h1, h2, h3, ⟨f⟩⟩
-  · exact Or.inl ⟨K, hK, hf, h3, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨K, hK, hf, q, h1, h2, h3, ⟨e.symm.trans f⟩⟩
-
 theorem isExtremalType_congr {Y : Type u} {Y' : Type v} [Group Y] [Group Y'] (e : Y ≃* Y') :
     IsExtremalType Y ↔ IsExtremalType Y' :=
-  ⟨isExtremalType_of_mulEquiv e, isExtremalType_of_mulEquiv e.symm⟩
+  ⟨Lemma510Ns.isExtremalType_of_mulEquiv e, Lemma510Ns.isExtremalType_of_mulEquiv e.symm⟩
 
 theorem isExtremalType_barOf_iff {G : Type*} [Group G] (L : Subgroup G) :
     IsExtremalType (↥L ⧸ oPrimeP 3 ↥L) ↔
@@ -1219,7 +1139,7 @@ theorem not_normal_cases (h210 : Lemma210) (h52 : Lemma52) (h53 : Lemma53) (h54 
   have hBel : IsElemAbelian 3 B := hB.1.1
   have hB1 : IsBOneMax 3 B :=
     CFSG.HardMathSupport.Solomon.Proving.isBOneMax_of_isBZeroMax (le_refl 3) hB
-  have hBC : B ≤ Subgroup.centralizer ({b} : Set G) := le_centralizer_of_mem hBel hbB
+  have hBC : B ≤ Subgroup.centralizer ({b} : Set G) := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hbB
   have hrk : GLATwoLocalRank 3 ↥(Subgroup.centralizer ({b} : Set G)) ≤ CFSG.Open.pRank 3 B :=
     (glaTwoLocalRank_subgroup_le hp _).trans (hS.rank_eq.le.trans (hS.le_pRank' hB1))
   obtain ⟨-, hidx, -, -, hcases⟩ := h112 G m 3 hS _ B L hBel hBC hrk hL hnot
@@ -1258,3 +1178,38 @@ theorem lemma56_of_lemmas (h210 : Lemma210) (h52 : Lemma52) (h53 : Lemma53) (h54
     · exact h2.2 h
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims136
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSubnormal_sSup {X : Subgroup G} (S : Set (Subgroup G))
+    (hS : ∀ K ∈ S, K ≤ X ∧ IsSubnormal K X) : IsSubnormal (sSup S) X := by
+  have hle : sSup S ≤ X := sSup_le fun K hK => (hS K hK).1
+  rw [CFSG.Open.IsSubnormal.iff_subgroupOf hle]
+  set 𝒮 : Set (Subgroup ↥X) := (fun K : Subgroup G => K.subgroupOf X) '' S with h𝒮
+  have h1 : ∀ A ∈ 𝒮, A.IsSubnormal := by
+    rintro _ ⟨K, hK, rfl⟩
+    exact (CFSG.Open.IsSubnormal.iff_subgroupOf (hS K hK).1).1 (hS K hK).2
+  have h2 := (CFSG.GroupTheory.subnormal_subgroups_generated_join 𝒮 h1).1
+  have h3 : (sSup S).subgroupOf X = Subgroup.closure (⋃ A ∈ 𝒮, (A : Set ↥X)) := by
+    have hc : Subgroup.closure (⋃ A ∈ 𝒮, (A : Set ↥X)) = sSup 𝒮 := by
+      refine le_antisymm ((Subgroup.closure_le _).2 (Set.iUnion₂_subset fun A hA => ?_)) ?_
+      · exact (le_sSup hA : A ≤ sSup 𝒮)
+      · exact sSup_le fun A hA x hx => Subgroup.subset_closure (Set.mem_biUnion hA hx)
+    rw [hc]
+    refine le_antisymm ?_ (sSup_le ?_)
+    · have h4 : sSup S ≤ (sSup 𝒮).map X.subtype := by
+        refine sSup_le fun K hK => ?_
+        rw [← Subgroup.map_subgroupOf_eq_of_le (hS K hK).1]
+        exact Subgroup.map_mono (le_sSup ⟨K, hK, rfl⟩)
+      have := Subgroup.comap_mono (f := X.subtype) h4
+      rwa [Subgroup.comap_map_eq_self_of_injective X.subtype_injective] at this
+    · rintro _ ⟨K, hK, rfl⟩
+      exact Subgroup.comap_mono (le_sSup hK)
+  rwa [h3]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims136

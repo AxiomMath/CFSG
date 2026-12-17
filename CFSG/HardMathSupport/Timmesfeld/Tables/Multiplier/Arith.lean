@@ -132,14 +132,6 @@ theorem card_pow_prod {A B : Type*} [Group A] [Group B] (n : ℕ) :
   rw [Prod.ext_iff]
   simp
 
-theorem pow_eq_one_of_dvd_zmod {x N : ℕ} (h : x ∣ N) (y : Multiplicative (ZMod x)) :
-    y ^ N = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [pow_mul]
-  have : y ^ x = 1 := by
-    rw [← ofAdd_toAdd y, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, ofAdd_zero]
-  rw [this, one_pow]
-
 theorem card_pow_four_le {a b c d r : ℕ} (hr : r.Prime) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) :
     Nat.card {x : (Multiplicative (ZMod a) × Multiplicative (ZMod b)) ×

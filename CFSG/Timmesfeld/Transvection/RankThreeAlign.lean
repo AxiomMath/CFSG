@@ -1,12 +1,13 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.RankThreeA2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Timmesfeld.Transvection
 
-open CFSG.Timmesfeld.ARS RankThree
+open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.Transvection.RankThree
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {Δ : Set (Subgroup G)} {r : ℕ} {P Q : Fin r → Subgroup G}
@@ -85,13 +86,13 @@ theorem commute_mul_of_commute_mul (hoi : o ≠ i) (hoj : o ≠ j) (hij : i ≠ 
       _ = b * (a⁻¹ * ⁅y, x⁆ * a) * b⁻¹ := by
           rw [conj_eq_of_commute_mul (hac _ hz)]
       _ = a⁻¹ * ⁅y, x⁆ * a := by rw [(hbz _ hz').eq, mul_inv_cancel_right]
-      _ = ⁅a⁻¹ * y * a⁻¹⁻¹, a⁻¹ * x * a⁻¹⁻¹⁆ := by rw [← conj_commutatorElement, inv_inv]
+      _ = ⁅a⁻¹ * y * a⁻¹⁻¹, a⁻¹ * x * a⁻¹⁻¹⁆ := by rw [← conj_commutatorElement_eq, inv_inv]
       _ = ⁅y₀, x⁆ := by
           have hxa : a⁻¹ * x * a = x := by rw [mul_assoc, ← hax.eq, inv_mul_cancel_left]
           have hya : a⁻¹ * y * a = y₀ := by rw [hy_def]; group
           rw [inv_inv, hxa, hya]
   have hgx : ⁅y₀, b * c * x * (b * c)⁻¹⁆ = ⁅y₀, x⁆ := by
-    rw [← hgz, conj_commutatorElement, hgy]
+    rw [← hgz, conj_commutatorElement_eq, hgy]
   have hgxX : b * c * x * (b * c)⁻¹ ∈ shortRootGroup Δ (Q i) (P i) (P j) (Q j) := by
     have h1 : b * c * x * (b * c)⁻¹ = b * (c * x * c⁻¹) * b⁻¹ := by group
     rw [h1]

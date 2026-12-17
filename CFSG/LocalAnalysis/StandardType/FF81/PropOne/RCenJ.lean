@@ -5,26 +5,11 @@ public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.CenBOdd
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.JNormal
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.JSylow
 public import CFSG.Mathlib.GroupTheory.OddAutSylowCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 @[expose] public section
 
 namespace CFSG.StandardType.FF81.PropOne
-
-private theorem mulMap_injective {G : Type*} [Group G] {H K : Subgroup G} (hi : H ⊓ K = ⊥) :
-    Function.Injective (fun p : ↥H × ↥K => (p.1 : G) * p.2) := by
-  rintro ⟨x, y⟩ ⟨x', y'⟩ hxy
-  have h1 : (x : G) * y = x' * y' := hxy
-  have h2 : (x' : G)⁻¹ * x = y' * (y : G)⁻¹ := by
-    calc (x' : G)⁻¹ * x = (x' : G)⁻¹ * (x * y) * (y : G)⁻¹ := by group
-      _ = (x' : G)⁻¹ * (x' * y') * (y : G)⁻¹ := by rw [h1]
-      _ = y' * (y : G)⁻¹ := by group
-  have hmem : (x' : G)⁻¹ * x ∈ H ⊓ K :=
-    Subgroup.mem_inf.2 ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ x'.2) x.2,
-      h2 ▸ Subgroup.mul_mem _ y'.2 (Subgroup.inv_mem _ y.2)⟩
-  rw [hi, Subgroup.mem_bot] at hmem
-  have hx : (x : G) = x' := by rw [← mul_inv_cancel_left (x' : G) x, hmem, mul_one]
-  have hy : (y : G) = y' := by rw [hx] at h1; exact mul_left_cancel h1
-  exact Prod.ext (Subtype.ext hx) (Subtype.ext hy)
 
 theorem exists_rCenJ {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {J B₂ : Subgroup G}
@@ -98,7 +83,7 @@ theorem exists_rCenJ {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subg
     change (t * y⁻¹) * y = t
     group
   have hf_inj : Function.Injective f :=
-    fun p q hpq => mulMap_injective hRY_bot (congrArg Subtype.val hpq)
+    fun p q hpq => mul_injective_of_inf_eq_bot hRY_bot (congrArg Subtype.val hpq)
   have hcard : Nat.card R * Nat.card Y = Nat.card T := by
     rw [← Nat.card_prod]
     exact Nat.card_congr (Equiv.ofBijective f ⟨hf_inj, hf_surj⟩)
@@ -127,7 +112,7 @@ theorem exists_rCenJ {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subg
     let g : ↥R × ↥Y → ↥(bOne z) := fun p =>
       ⟨(p.1 : G) * p.2, Subgroup.mul_mem (bOne z) (hR_bOne p.1.2) (hYbOne p.2.2)⟩
     have hg_inj : Function.Injective g :=
-      fun p q hpq => mulMap_injective hRY_bot (congrArg Subtype.val hpq)
+      fun p q hpq => mul_injective_of_inf_eq_bot hRY_bot (congrArg Subtype.val hpq)
     have hle : Nat.card (↥R × ↥Y) ≤ Nat.card ↥(bOne z) :=
       Nat.card_le_card_of_injective g hg_inj
     rw [Nat.card_prod, hcardR, hY9'] at hle

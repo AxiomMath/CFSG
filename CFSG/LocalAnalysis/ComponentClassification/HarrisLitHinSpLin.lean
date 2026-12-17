@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSpLinear
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -95,7 +99,7 @@ theorem false_of_half {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he :
   ·
     have hWpos : 0 < finrank K W :=
       Nat.pos_of_ne_zero fun h => hW0 (Submodule.finrank_eq_zero.mp h)
-    obtain ⟨k, hk⟩ := even_finrank (B.domRestrict₁₂ W W) hWalt hWnd
+    obtain ⟨k, hk⟩ := even_finrank_of_alt_nondegenerate (B.domRestrict₁₂ W W) hWalt hWnd
     have h4' : 4 ≤ finrank K W' := by omega
     have hW'0 : W' ≠ ⊥ := by
       intro h
@@ -187,7 +191,7 @@ theorem sp_linear_false_of_noComm {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
     obtain ⟨hP, hM, hpos, hneg⟩ := hsplit l hl
     have hc : IsCompl (eigenPlus l (Agl : Module.End K V))
         (eigenMinus l (Agl : Module.End K V)) :=
-      isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 (by rw [hl]; exact hAA))
+      isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 (by rw [hl]; exact hAA))
     have hsum := Submodule.finrank_add_eq_of_isCompl hc
     rcases hε with h1 | h1
     ·
@@ -205,7 +209,7 @@ theorem sp_linear_false_of_noComm {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
             (g : isometryGroup B).val x := fun g x =>
         LinearMap.congr_fun (he' (centralizerSimilitudeEquiv B Agl g)).2 x
       rcases CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-          (isComponent_map_of_isComponent Φ hY₁) with h2' | h1'
+          (LocalCores.isComponent_map_mulEquiv Φ hY₁) with h2' | h1'
       ·
         exact false_of_half hℓ hℓ2 he hK haltP hndP haltM hndM hP (by omega) Φ hΦ1 hY'.1
           (fun x hx => h2' _ (mem_map_of_mem _ hx)) hY₁ σ hσk hs hU
@@ -226,7 +230,7 @@ theorem sp_linear_false_of_noComm {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
     have hEodd : Odd (Nat.card (scalarSquareField (Agl : Module.End K V))) := by
       rw [hcard]
       exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (Agl : Module.End K V)) V :=
       evaluationModule_finite (Agl : Module.End K V)
     rcases hε with h1 | h1
@@ -283,7 +287,7 @@ theorem sp_linear_false_of_noComm {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
         change (Agl : Module.End K V) * (Agl : Module.End K V) =
           algebraMap K (Module.End K V) (d : K)
         rw [hAA, Algebra.algebraMap_eq_smul_one]
-      obtain ⟨a0, b0, hab0⟩ := exists_sq_add_sq hodd (-(d : K)⁻¹)
+      obtain ⟨a0, b0, hab0⟩ := exists_sq_add_sq_of_odd hodd (-(d : K)⁻¹)
       have hab : ∃ a b : scalarSquareField (Agl : Module.End K V),
           sigma a = -a ∧ sigma b = -b ∧ a ^ 2 + b ^ 2 = -1 := by
         refine ⟨algebraMap K _ a0 * s0, algebraMap K _ b0 * s0, ?_, ?_, ?_⟩

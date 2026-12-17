@@ -55,21 +55,6 @@ theorem s16e_d3_eq_seven_or_eq_three_of_cube_dvd {q r : ℕ} (hq : q.Prime) (hq2
 variable {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (MulAut W)} {r : ℕ}
   {Δ : Fin (r + 1) → Subgroup W} {σ : ↥A →* Equiv.Perm (Fin (r + 1))}
 
-private theorem s16e_d3_isElemAbelian_of_rank {X : Type*} [Group X] {p n : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelianOfRank p n ↥E) : IsElemAbelian p E := by
-  obtain ⟨e⟩ := hE
-  refine ⟨IsMulCommutative.of_comm fun a b => ?_, fun a ha => ?_⟩
-  · have h1 : e a * e b = e b * e a := mul_comm _ _
-    rw [← map_mul, ← map_mul] at h1
-    exact e.injective h1
-  · have h1 : e (⟨a, ha⟩ ^ p) = 1 := by
-      rw [map_pow]
-      apply Multiplicative.toAdd.injective
-      rw [toAdd_pow, toAdd_one]
-      funext i
-      simp
-    exact congrArg Subtype.val (e.injective (h1.trans (map_one e).symm))
-
 private theorem s16e_d3_normal_subgroupOf {W : Type*} [CommGroup W]
     {A L : Subgroup (MulAut W)} (h : ∀ g ∈ A, L.map (MulAut.conj g).toMonoidHom = L) :
     (L.subgroupOf A).Normal := by
@@ -93,7 +78,7 @@ theorem s16e_d3_eq_of_three_le_pRank (h : s16e_d3_Ctx A L r Δ σ) {q : ℕ} (hq
 
 theorem s16e_d3_three_le_pRank_seven (h : s16e_d3_Ctx A L r Δ σ) (hr : 3 ≤ r) :
     3 ≤ CFSG.Open.pRank 7 A := by
-  have hE : IsElemAbelian 7 L := s16e_d3_isElemAbelian_of_rank h.elem
+  have hE : IsElemAbelian 7 L := s16e_core_isElemAbelian h.elem
   have hcard : Nat.card ↥L = 7 ^ r :=
     CFSG.Quasithin.A38.card_eq_of_isElemAbelianOfRank (by norm_num : Nat.Prime 7) h.elem
   have hle := CFSG.SectionRank.le_pRank (p := 7) (H := A) (E := L) (by norm_num) h.le hE hcard

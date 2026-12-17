@@ -10,43 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs
 
 open CFSG.Open CFSG.LocalAnalysis.RankFourTheoremC
 
-theorem heisAR_not_dvd_card_scalars {K : Type} [Field K] [Finite K] {n p : ℕ}
-    [hp : Fact p.Prime] (hn : 0 < n) (hg : ¬ p ∣ Nat.gcd n (Nat.card K - 1)) :
-    ¬ p ∣ Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) := by
-  intro hd
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hd
-  obtain ⟨c, hc⟩ : ((z : StatedSL n K) : GL (Fin n) K) ∈ StatedScalars (Fin n) K := z.2
-  have hdet : (Matrix.GeneralLinearGroup.det ((z : StatedSL n K) : GL (Fin n) K) : K) = 1 :=
-    CFSG.Open.StatedAPI.det_of_mem_statedSL (z : StatedSL n K).2
-  rw [← hc, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  have hcn : c ^ n = 1 := Units.ext (by simpa using hdet)
-  have hscal : Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin n) (R := K)) := by
-    intro a b hab
-    have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩) hab
-    exact Units.ext (by simpa [Matrix.GeneralLinearGroup.scalar] using this)
-  have hzp : z ^ p = 1 := hz ▸ pow_orderOf_eq_one z
-  have hcp : c ^ p = 1 := by
-    apply hscal
-    rw [map_pow, map_one, hc]
-    exact congrArg (fun w : (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) =>
-      ((w : StatedSL n K) : GL (Fin n) K)) hzp
-  have hc1 : c ≠ 1 := by
-    intro h
-    apply (hz ▸ (hp.out.one_lt.ne' : p ≠ 1) : orderOf z ≠ 1)
-    have : z = 1 := by
-      apply Subtype.ext
-      apply Subtype.ext
-      rw [← hc, h, map_one]
-      rfl
-    rw [this, orderOf_one]
-  have hord : orderOf c = p := orderOf_eq_prime hcp hc1
-  apply hg
-  refine Nat.dvd_gcd ?_ ?_
-  · rw [← hord]
-    exact orderOf_dvd_of_pow_eq_one hcn
-  · rw [← hord, ← Nat.card_units]
-    exact orderOf_dvd_natCard c
-
 theorem heisAR_four_le_pRank {K : Type} [Field K] [Finite K] {n p : ℕ} [hp : Fact p.Prime]
     (hpK : ¬ p ∣ Nat.card K) (hg : ¬ p ∣ Nat.gcd n (Nat.card K - 1)) {e : ℕ} (he : 0 < e)
     (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j) (h5 : 5 * e ≤ n) :

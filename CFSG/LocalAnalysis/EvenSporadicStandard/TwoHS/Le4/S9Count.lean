@@ -4,7 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Orbit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9HCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9HIndex
-public import Certificates.Certificate26753
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.TwoHSLe4.S9Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Lists
 
 public section
 
@@ -53,10 +55,10 @@ theorem normalizer_of_basis (hF : FourHyp G L f) (M : ModelData G L y) {x : G}
     x ∈ normalizer ((basisCoord M.hΛ hF M.ι).E : Set G) := by
   have hE : (basisCoord M.hΛ hF M.ι).E = closure (Set.range (bas M.ι f)) :=
     ECoord.ofBasis_E _ _ _ _
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   rw [hE] at hx ⊢
   intro g hg
-  refine conj_mem_of_closure (fun s hs => ?_) g hg
+  refine conj_closure (fun s hs => ?_) g hg
   obtain ⟨j, rfl⟩ := hs
   exact hx j
 
@@ -188,9 +190,9 @@ theorem normalizes_E1L (hF : FourHyp G L f) (M : ModelData G L y) {x : G} (hxL :
     (hxN : x ∈ normalizer ((basisCoord M.hΛ hF M.ι).E : Set G)) :
     M.ι ⟨x, hxL⟩ ∈ normalizer (E1L : Set HSCover) := by
   have := M.hΛ.finite
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro w hw
-  refine conj_mem_of_closure (S := ({bet 0, bet 1, bet 2, tL} : Set HSCover)) (fun s hs => ?_) w hw
+  refine conj_closure (U := ({bet 0, bet 1, bet 2, tL} : Set HSCover)) (fun s hs => ?_) w hw
   have hconj : ∀ g : L, (g : G) ∈ (basisCoord M.hΛ hF M.ι).E →
       M.ι ⟨x, hxL⟩ * M.ι g * (M.ι ⟨x, hxL⟩)⁻¹ ∈ E1L := by
     intro g hg
@@ -316,7 +318,7 @@ theorem real_q0 (hF : FourHyp G L f) (hyy : y * y = 1) (hyf : y * f * y⁻¹ = f
       x ∈ normalizer ((basisCoord M.hΛ hF M.ι).E : Set G) ∧
       (basisCoord M.hΛ hF M.ι).mat x = A := by
   set C := basisCoord M.hΛ hF M.ι
-  have hLF : ListFacts := Certificates.certificate26753
+  have hLF : ListFacts := CertificateChecks.KernelTwoHSLe4.S9.listFacts
   refine hLF.closure {A | ∃ x : G, x * f ^ 2 = f ^ 2 * x ∧ x ∈ normalizer (C.E : Set G) ∧
       C.mat x = A} ?_ ?_ ?_ ?_
   · rintro A ⟨x, hxt, hxN, rfl⟩ B ⟨x', hxt', hxN', rfl⟩
@@ -335,7 +337,7 @@ theorem count_core (hF : FourHyp G L f) (hyy : y * y = 1) (hyf : y * f * y⁻¹ 
       (basisCoord M.hΛ hF M.ι).mat x ∈ q0List) ∧
     (∀ x : G, x * f ^ 2 = f ^ 2 * x → (∀ e ∈ (basisCoord M.hΛ hF M.ι).E, x * e = e * x) →
       x ∈ (basisCoord M.hΛ hF M.ι).E) := by
-  have hLF : ListFacts := Certificates.certificate26753
+  have hLF : ListFacts := CertificateChecks.KernelTwoHSLe4.S9.listFacts
   have hb := card_NE_le hF hyy hyf hN M
   refine (basisCoord M.hΛ hF M.ι).count_normalizer (t := f ^ 2)
     (pow_mem (f_mem_E M.hΛ hF M.ι) 2) q0List hLF.q0_nodup (real_q0 hF hyy hyf hN M) ?_

@@ -134,7 +134,7 @@ theorem x_sq_mem_of_ne_one [Finite G] (h : Config S t x ρ k) (hS2 : IsPGroup 2 
   obtain ⟨⟨q, hq⟩, hq1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
   have hqW : (q : G) ∈ W := mem_subgroupOf.1 (mem_inf.1 hq).1
   have hqt : (q : G) * t = t * q := by
-    have := mem_center_iff.1 (mem_inf.1 hq).2 ⟨t, mem_sup_right (mem_zpowers t)⟩
+    have := mem_center_iff.1 (mem_inf.1 hq).2 ⟨t, Subgroup.mem_sup_right (mem_zpowers t)⟩
     exact (congrArg Subtype.val this).symm
   have hqx : (q : G) ∈ zpowers x := h.cent _ (mem_inf.1 hqW).1 hqt
   have hq1' : (q : G) ≠ 1 := fun h1 => hq1 (Subtype.ext (Subtype.ext h1))

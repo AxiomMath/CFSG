@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMax
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorLayer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -35,11 +36,6 @@ theorem isCompListIn_map (ψ : A ≃* A') {H : Subgroup A} {r : ℕ} {L : Fin r 
     obtain ⟨i, hi⟩ := h.complete (D.map ψ.symm.toMonoidHom)
       ((isComp_iff _ _).2 ((isComponentIn_map_iff ψ).1 hD'))
     exact ⟨i, by rw [hi, e1]⟩
-
-theorem not_isSolvable_map (ψ : A ≃* A') {H : Subgroup A} (h : ¬ Group.IsSolvable ↥H) :
-    ¬ Group.IsSolvable ↥(H.map ψ.toMonoidHom) := fun _hs =>
-  h (Group.isSolvable_of_isSolvable_injective (f := (mapEquiv ψ H).toMonoidHom)
-    (mapEquiv ψ H).injective)
 
 @[expose] noncomputable def quotientCenterMap (ψ : A ≃* A') (D : Subgroup A) :
     (↥(D.map ψ.toMonoidHom) ⧸ Subgroup.center ↥(D.map ψ.toMonoidHom)) ≃*

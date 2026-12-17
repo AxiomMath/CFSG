@@ -91,7 +91,7 @@ theorem ggForkJr_of_known (hKG : GGForkRootSL2KGInput) (hRig : GGLabelRigidInput
   have hmap := map_ggHypCent_eq hp hp2 hBs hBsN hn hgL hg htr.1 (hnφ ▸ hover)
   have hJc : IsComponentOf (J'.map L.subtype)
       (L ⊓ Subgroup.centralizer (ggFixG Bs (ggConjAut Bs hg) : Set G)) := by
-    exact hmap ▸ isComponentOf_map_of_injective L.subtype L.subtype_injective hcomp
+    exact hmap ▸ E6ThreeModel.isComponentOf_map_of_injective L.subtype L.subtype_injective hcomp
   have hJC : IsComponentOf (J'.map L.subtype)
       (Subgroup.centralizer (ggFixG Bs (ggConjAut Bs hg) : Set G)) :=
     ⟨hJc.1.trans inf_le_right, hJc.2.1.trans hsub, hJc.2.2⟩

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Radical
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceDefs
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LieType.HighestRoot.Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -18,8 +20,8 @@ theorem map_pCoreOf_normalizer_mulEquiv {G G' : Type} [Group G] [Group G'] (e : 
     (S : Subgroup G) :
     (pCoreOf 2 (Subgroup.normalizer (S : Set G))).map e.toMonoidHom =
       pCoreOf 2 (Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup G') : Set G')) := by
-  rw [GGRootNorm.normalizer_map_mulEquiv e S]
-  exact (GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (S : Set G))).symm
+  rw [normalizer_map_equiv e S]
+  exact (SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e (Subgroup.normalizer (S : Set G))).symm
 
 theorem coreOne_highest_of
     {K : Type} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}

@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsFifteenRank
 import CFSG.GroupTheory.SquarefreeOrder
 import CFSG.LocalAnalysis.UniquenessCase.UC1K462Basic
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -78,7 +80,7 @@ theorem Ctx215.odd_n (e : Ctx215 D Ch) (h1930 : H1930 D)
   by_contra hodd
   have hev : Even e.n := Nat.not_odd_iff_even.mp hodd
   have h3eta : 3 ∈ etaSet e.n :=
-    ⟨by norm_num, CFSG.LocalAnalysis.UniquenessCase.UCK.UC46.three_dvd_two_pow_sub_one hev⟩
+    ⟨by norm_num, three_dvd_two_pow_sub_one_of_even hev⟩
   have h3pi : 3 ∈ piSet e.B0 := by rw [e.hpi]; exact h3eta
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨b, hbo⟩ := exists_prime_orderOf_dvd_card' (G := ↥e.B0) 3 h3pi.2
@@ -100,15 +102,6 @@ theorem Ctx215.odd_n (e : Ctx215 D Ch) (h1930 : H1930 D)
     normalizer_le_of_mem_uniqueSet D.maxLocal hU
   let c₀ : Ctx21 D Ch := { e.toCtx21 with B := e.B0, hB := e.hB0, hle := le_rfl }
   exact (s21_2 D Ch h1930 c₀ A₃ hA3B) hNle
-
-theorem Ctx21.B0_le_normalizer (c : Ctx21 D Ch) (hodd : Odd c.n) :
-    c.B0 ≤ Subgroup.normalizer (D.T : Set G) := by
-  have hα := c.hα 0 c.n hodd (by simp)
-  have hle : c.B0 ≤ oPi (etaSet c.n) c.B0 := by
-    refine le_iSup₂_of_le c.B0 ⟨le_rfl, ?_, c.hpi.subset⟩ le_rfl
-    rw [Subgroup.subgroupOf_self]
-    exact Subgroup.normal_top
-  exact hle.trans (by simpa [etaSet] using hα)
 
 theorem Ctx215.a_mem_normalizer (e : Ctx215 D Ch) (hodd : Odd e.n) :
     e.a ∈ Subgroup.normalizer (D.T : Set G) :=

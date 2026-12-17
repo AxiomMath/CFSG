@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.NumberTheory.ClassNumber.Finite
 
 public section
 
@@ -43,39 +44,12 @@ namespace Burnside
 
 open scoped BigOperators
 
-private theorem Module.End.isIntegral_trace_of_pow_eq_one
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (f : Module.End ℂ V) {n : ℕ} (hn : 0 < n) (hpow : f ^ n = 1) :
-    IsIntegral ℤ (LinearMap.trace ℂ V f) := by
-  let s : Multiset ℂ := (LinearMap.charpoly f).roots
-  have hroot_pow : ∀ z ∈ s, z ^ n = 1 := by
-    intro z hz
-    have heig : f.HasEigenvalue z :=
-      (Module.End.hasEigenvalue_iff_isRoot_charpoly f z).2
-        (Polynomial.isRoot_of_mem_roots hz)
-    obtain ⟨v, hv⟩ := heig.exists_hasEigenvector
-    have hvpow := hv.pow_apply n
-    rw [hpow, one_apply_eq_self] at hvpow
-    have hzsmul : (z ^ n - 1) • v = 0 := by
-      rw [sub_smul, one_smul, ← hvpow, sub_self]
-    rcases smul_eq_zero.mp hzsmul with hz | hvzero
-    · exact sub_eq_zero.mp hz
-    · exact (hv.2 hvzero).elim
-  have hroot_integral : ∀ z ∈ s, IsIntegral ℤ z := by
-    intro z hz
-    apply IsIntegral.of_pow hn
-    rw [hroot_pow z hz]
-    exact isIntegral_one
-  rw [Module.End.trace_eq_sum_roots_charpoly_of_splits
-    (f := f) (IsAlgClosed.splits (LinearMap.charpoly f))]
-  exact IsIntegral.multiset_sum hroot_integral
-
 theorem Representation.isIntegral_character_of_isOfFinOrder
     {G V : Type*} [Monoid G] [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (ρ : Representation ℂ G V) (g : G) (hg : IsOfFinOrder g) :
     IsIntegral ℤ (ρ.character g) := by
   obtain ⟨n, hn, hgn⟩ := isOfFinOrder_iff_pow_eq_one.mp hg
-  apply Module.End.isIntegral_trace_of_pow_eq_one (ρ g) hn
+  apply finiteOrder_trace_integral (ρ g) hn
   rw [← map_pow, hgn, map_one]
 
 private theorem isIntegral_of_coprime_mul

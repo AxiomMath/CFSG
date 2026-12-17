@@ -40,12 +40,6 @@ theorem sec4_isSimpleGroup_quotient_oddCore [Finite G] {L : Subgroup G} (hL : Is
   exact (CFSG.LieType.Simplicity.fam_classical_converse (L ⧸ oddCore L)
     ⟨.POmegaOdd, 3, 3, 1, hmodel⟩).2.2
 
-private theorem sec4Struct_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem sec4_odd_orderOf_of_mem_centralizer [Finite G] {L : Subgroup G} (hL : IsOmega7Group L)
     {x : G} (hxL : x ∈ L) (hxc : x ∈ centralizer (L : Set G)) : Odd (orderOf x) := by
   have hs := sec4_isSimpleGroup_quotient_oddCore hL
@@ -59,7 +53,7 @@ theorem sec4_odd_orderOf_of_mem_centralizer [Finite G] {L : Subgroup G} (hL : Is
   have hdvd : orderOf (⟨x, hxL⟩ : ↥L) ∣ Nat.card (oddCore ↥L) :=
     (oddCore ↥L).orderOf_dvd_natCard hxO
   have hodd : Odd (orderOf (⟨x, hxL⟩ : ↥L)) :=
-    (sec4Struct_odd_card_oddCore ↥L).of_dvd_nat hdvd
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L).of_dvd_nat hdvd
   rwa [Subgroup.orderOf_mk x hxL] at hodd
 
 theorem sec4_not_mem_of_mem_centralizer [Finite G] {L : Subgroup G} (hL : IsOmega7Group L)
@@ -75,38 +69,7 @@ theorem sec4_t_not_mem [Finite G] {t : G} {L : Subgroup G} (h : Sec4Setting G t 
 
 theorem sec4_mem_normalizer [Finite G] (h36 : Asc82Lemma36) {t : G} {L : Subgroup G}
     (hS : Sec3SettingLB G t L) : ∀ c ∈ centralizer ({t} : Set G), c ∈ normalizer (L : Set G) :=
-  fun c hc => mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS c hc)
-
-theorem sec4_t_mem_S [Finite G] {t : G} {S : Subgroup G}
-    (hS : IsSylow2Of S (centralizer ({t} : Set G))) (ht : orderOf t = 2) : t ∈ S := by
-  let H : Subgroup G := centralizer ({t} : Set G)
-  have hS' : IsSylow2Of S H := hS
-  have htH : t ∈ H := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    rfl
-  let t' : ↥H := ⟨t, htH⟩
-  obtain ⟨P, hP⟩ := hS'.exists_sylow
-  have ht'center : t' ∈ Subgroup.center ↥H := by
-    rw [Subgroup.mem_center_iff]
-    intro a
-    apply Subtype.ext
-    show (a : G) * t = t * (a : G)
-    exact (Subgroup.mem_centralizer_iff.mp a.2 t (Set.mem_singleton t)).symm
-  have hnorm : (Subgroup.zpowers t').Normal :=
-    Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr ht'center)
-  have ht'ord : orderOf t' = 2 := by
-    change orderOf (⟨t, htH⟩ : ↥H) = 2
-    rw [Subgroup.orderOf_mk t htH, ht]
-  have hcard : Nat.card (Subgroup.zpowers t') = 2 := by
-    rw [Nat.card_zpowers, ht'ord]
-  have hp : IsPGroup 2 (Subgroup.zpowers t') :=
-    IsPGroup.of_card (n := 1) (by rw [hcard]; norm_num)
-  have ht'P : t' ∈ (P : Subgroup ↥H) := hp.le_sylow_of_normal P (Subgroup.mem_zpowers t')
-  have htmap : t ∈ (P : Subgroup ↥H).map H.subtype := ⟨t', ht'P, rfl⟩
-  rwa [hP] at htmap
+  fun c hc => CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS c hc)
 
 theorem sec4_isSylow2Of_inf [Finite G] {t : G} {L S : Subgroup G}
     (hL : L ≤ centralizer ({t} : Set G))

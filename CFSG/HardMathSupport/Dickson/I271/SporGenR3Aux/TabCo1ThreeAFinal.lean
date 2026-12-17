@@ -45,7 +45,7 @@ section Final
 theorem co1ThreeAShape_holds
     (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges) : Co1ThreeAShape := by
   intro x hx
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   obtain ⟨J, hJC, hJn, hq, hp3, hcard3, hcent, hqcard, ⟨eJ⟩⟩ := threeA_data (hBr .Suz) hx
   have : Finite ↥J := inferInstance
   have hGood : GoodSpor 3 [.Suz] (↥J ⧸ Subgroup.center ↥J) :=

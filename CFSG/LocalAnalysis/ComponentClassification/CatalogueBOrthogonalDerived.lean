@@ -77,7 +77,7 @@ theorem derived_quasisimple [FiniteDimensional K V]
     (hTQ : ∀ x ∈ T, Q x = 0) :
     CFSG.IsQuasisimple (commutator (TauCeti.QuadraticMap.orthogonalGroup Q)) :=
   CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (derivedEquivElementary Q h2 hQ hT hTQ)
+    (Open.IsQuasisimple.of_mulEquiv (derivedEquivElementary Q h2 hQ hT hTQ)
       (CatalogueBAlternating.quasisimple_iff_native.mp (elementary_quasisimple Q hQ hT hTQ)))
 
 end

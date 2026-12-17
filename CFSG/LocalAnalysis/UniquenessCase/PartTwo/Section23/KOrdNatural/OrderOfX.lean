@@ -30,7 +30,7 @@ theorem isOmegaMinus_four_one_le_and_card {X : Type} [Group X] {n : ℕ} (h : Is
   change Nonempty (X ≃* StatedProj (StatedOmega (StatedQuadMinus 2 K b c))) at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨e⟩ := hR
   have hn : 1 ≤ n := by
     by_contra hlt

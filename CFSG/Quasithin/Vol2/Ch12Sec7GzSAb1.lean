@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanD33
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,11 +80,11 @@ theorem no_index_three {H K O : Subgroup G} (hKH : K ≤ H) (hidx : K.relIndex H
     omega
   have hY1 : (N₀ ⊓ O) ≤ N₀ := inf_le_left
   have hYn : N₀ ≤ Subgroup.normalizer ((N₀ ⊓ O : Subgroup G) : Set G) :=
-    le_normalizer_of_forall_conj_mem fun s hs y hy => by
+    le_normalizer_of_forall_conj fun s hs y hy => by
       refine Subgroup.mem_inf.mpr ⟨N₀.mul_mem (N₀.mul_mem hs (Subgroup.mem_inf.mp hy).1)
         (N₀.inv_mem hs), hOn s (hN₀K hs) y (Subgroup.mem_inf.mp hy).2⟩
   have hYp : IsPGroup 2 ↥(N₀ ⊓ O) := hO2.to_le inf_le_right
-  have hY0 : N₀ ⊓ O ≤ pCoreOf 2 N₀ := le_pCoreOf_of_le_normalizer hY1 hYn hYp
+  have hY0 : N₀ ⊓ O ≤ pCoreOf 2 N₀ := QuasithinUnique.C1.le_pCoreOf_of_normalized hY1 hYn hYp
   have hYQ : N₀ ⊓ O ≤ pCoreOf 2 H := hY0.trans hpc
   have hcardY : Nat.card ↥(N₀ ⊓ O) ≤ Nat.card ↥(pCoreOf 2 H) := Subgroup.card_le_of_le hYQ
   have hOcard : N₀.relIndex O * Nat.card ↥(N₀ ⊓ O) = Nat.card ↥O :=

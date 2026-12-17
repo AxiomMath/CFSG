@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsLocalPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,20 +18,20 @@ theorem disjoint_x2p_x3p : Disjoint x2p x3p := by
   show ∀ x : Fin 11, x2p x = x ∨ x3p x = x
   decide
 
-theorem torus_two_cases (a b : ℤ) (h : (x1p ^ a * x2p ^ b).support.card = 3) :
+theorem torus_two_cases (a b : ℤ) (h : (x1p ^ a * x2p ^ b).supportFinset.card = 3) :
     x1p ^ a * x2p ^ b = x1p ∨ x1p ^ a * x2p ^ b = x1p⁻¹ ∨ x1p ^ a * x2p ^ b = x2p ∨
       x1p ^ a * x2p ^ b = x2p⁻¹ := by
-  rcases zpow_cases x1p_pow_three a with ha | ha | ha <;>
-    rcases zpow_cases x2p_pow_three b with hb | hb | hb <;>
+  rcases zpow_eq_of_pow_three x1p_pow_three a with ha | ha | ha <;>
+    rcases zpow_eq_of_pow_three x2p_pow_three b with hb | hb | hb <;>
     rw [ha, hb] at h ⊢ <;> revert h <;> decide
 
-theorem torus_three_cases (a b c : ℤ) (h : (x1p ^ a * x2p ^ b * x3p ^ c).support.card = 3) :
+theorem torus_three_cases (a b c : ℤ) (h : (x1p ^ a * x2p ^ b * x3p ^ c).supportFinset.card = 3) :
     x1p ^ a * x2p ^ b * x3p ^ c = x1p ∨ x1p ^ a * x2p ^ b * x3p ^ c = x1p⁻¹ ∨
       x1p ^ a * x2p ^ b * x3p ^ c = x2p ∨ x1p ^ a * x2p ^ b * x3p ^ c = x2p⁻¹ ∨
       x1p ^ a * x2p ^ b * x3p ^ c = x3p ∨ x1p ^ a * x2p ^ b * x3p ^ c = x3p⁻¹ := by
-  rcases zpow_cases x1p_pow_three a with ha | ha | ha <;>
-    rcases zpow_cases x2p_pow_three b with hb | hb | hb <;>
-    rcases zpow_cases x3p_pow_three c with hc | hc | hc <;>
+  rcases zpow_eq_of_pow_three x1p_pow_three a with ha | ha | ha <;>
+    rcases zpow_eq_of_pow_three x2p_pow_three b with hb | hb | hb <;>
+    rcases zpow_eq_of_pow_three x3p_pow_three c with hc | hc | hc <;>
     rw [ha, hb, hc] at h ⊢ <;> revert h <;> decide
 
 theorem torus_two_injective (i j i' j' : Fin 3)
@@ -88,21 +90,6 @@ theorem exists_zpow_mul_of_mem_closure_triple {x y z : K} (hxy : Commute x y) (h
     obtain ⟨a, b, c, rfl⟩ := hu
     exact ⟨-a, -b, -c, zpow_triple_inv hxy hxz hyz a b c⟩
 
-theorem exists_zpow_mul_of_mem_closure_pair {x y : K} (hxy : Commute x y) {u : K}
-    (hu : u ∈ closure ({x, y} : Set K)) : ∃ a b : ℤ, u = x ^ a * y ^ b := by
-  have hu' : u ∈ closure ({x, y, 1} : Set K) :=
-    closure_mono (fun v hv => by rcases hv with rfl | rfl <;> simp) hu
-  obtain ⟨a, b, c, rfl⟩ := exists_zpow_mul_of_mem_closure_triple hxy (Commute.one_right x)
-    (Commute.one_right y) hu'
-  exact ⟨a, b, by simp⟩
-
-theorem exists_fin_pow_of_pow_three {x : K} (hx : x ^ 3 = 1) (a : ℤ) :
-    ∃ i : Fin 3, x ^ a = x ^ (i : ℕ) := by
-  rcases zpow_cases hx a with h | h | h
-  · exact ⟨0, by simpa using h⟩
-  · exact ⟨1, by simpa using h⟩
-  · exact ⟨2, by simpa using h⟩
-
 end Generic
 
 section Torus
@@ -144,7 +131,7 @@ omit [Finite G] in
 theorem exists_zpow_of_mem_closure_two (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) {u : G}
     (hu : u ∈ Subgroup.closure ({(x₁ : G), (x₂ : G)} : Set G)) :
     ∃ a b : ℤ, u = (x₁ : G) ^ a * (x₂ : G) ^ b :=
-  exists_zpow_mul_of_mem_closure_pair (show Commute (x₁ : G) (x₂ : G) from (D.comm₂₁ S).symm) hu
+  StandardType.mem_closure_pair_zpow_mul (show Commute (x₁ : G) (x₂ : G) from (D.comm₂₁ S).symm) hu
 
 omit [Finite G] in
 theorem exists_zpow_of_mem_closure_three (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) {u : G}
@@ -214,7 +201,7 @@ theorem not_isConj_cycle3_cycle333 (D : LyData G t ρ) {u w : ↥(centralizer ({
 
 theorem card_support_rho_eq_three (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃)
     {w : ↥(centralizer ({t} : Set G))} (hw3 : w ^ 3 = 1) (hc : IsConj (x₁ : G) (w : G)) :
-    (ρ w).support.card = 3 := by
+    (ρ w).supportFinset.card = 3 := by
   have hρ3 : ρ w ^ 3 = 1 := by rw [← map_pow, hw3, map_one]
   have hu : (ρ x₁).cycleType = {3} := by rw [S.rho₁, cycleType_x1p]
   by_cases h1 : ρ w = 1
@@ -322,8 +309,8 @@ theorem card_closure_two (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
       rfl
     · rintro ⟨u, hu⟩
       obtain ⟨a, b, rfl⟩ := D.exists_zpow_of_mem_closure_two S hu
-      obtain ⟨i, hi⟩ := exists_fin_pow_of_pow_three hX₁ a
-      obtain ⟨j, hj⟩ := exists_fin_pow_of_pow_three hX₂ b
+      obtain ⟨i, hi⟩ := zpow_eq_pow_fin hX₁ a
+      obtain ⟨j, hj⟩ := zpow_eq_pow_fin hX₂ b
       exact ⟨(i, j), Subtype.ext (by simp [f, hi, hj])⟩
   rw [← Nat.card_eq_of_bijective f hf]
   simp
@@ -354,9 +341,9 @@ theorem card_closure_three (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
       rfl
     · rintro ⟨u, hu⟩
       obtain ⟨a, b, c, rfl⟩ := D.exists_zpow_of_mem_closure_three S hu
-      obtain ⟨i, hi⟩ := exists_fin_pow_of_pow_three hX₁ a
-      obtain ⟨j, hj⟩ := exists_fin_pow_of_pow_three hX₂ b
-      obtain ⟨k, hk⟩ := exists_fin_pow_of_pow_three hX₃ c
+      obtain ⟨i, hi⟩ := zpow_eq_pow_fin hX₁ a
+      obtain ⟨j, hj⟩ := zpow_eq_pow_fin hX₂ b
+      obtain ⟨k, hk⟩ := zpow_eq_pow_fin hX₃ c
       exact ⟨(i, j, k), Subtype.ext (by simp [f, hi, hj, hk])⟩
   rw [← Nat.card_eq_of_bijective f hf]
   simp

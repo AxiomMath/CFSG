@@ -185,7 +185,7 @@ theorem Rk1Block.exists_algebra_linearEquiv (hc : Rk1Block c p) {f : ℕ} (hf : 
   let : Algebra K K' := alg
   have he_alg : ∀ a : K, e (algebraMap K (AdjoinRoot m) a) = algebraMap K K' a :=
     fun _ => rfl
-  let eA : AdjoinRoot m ≃ₐ[K] K' := AlgEquiv.ofRingEquiv (f := e) he_alg
+  let eA : AdjoinRoot m ≃ₐ[K] K' := AlgEquiv.ofCommutes (e := e) he_alg
   let ζ : K' := e (AdjoinRoot.root m)
   let pb : PowerBasis K K' := pb₀.map eA
   have hpb_dim : pb.dim = 2 := by

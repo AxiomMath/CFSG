@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeHeisSL3
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 public section
 
@@ -221,39 +223,15 @@ end Centralizer
 
 section NormalClosure
 
-theorem normal_le_center_or_eq_top_of_isPerfect {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  have := hperf
-  have := hs
-  let quotient := QuotientGroup.mk' (Subgroup.center Q)
-  have hnormal : (N.map quotient).Normal :=
-    Subgroup.Normal.map inferInstance quotient (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hkernel : N ≤ quotient.ker := N.map_eq_bot_iff.mp hbot
-    change N ≤ (QuotientGroup.mk' (Subgroup.center Q)).ker at hkernel
-    simpa only [QuotientGroup.ker_mk'] using hkernel
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq quotient N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have : IsMulCommutative (Subgroup.center Q) := Subgroup.center.isMulCommutative Q
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    rw [Group.IsPerfect.commutator_eq_top] at hderived
-    exact top_unique hderived
-
 theorem normalClosure_singleton_eq_top {K : Type*} [Field K] {k : SpecialLinearGroup (Fin 3) K}
     (hk : k ∉ Subgroup.center (SpecialLinearGroup (Fin 3) K)) :
     Subgroup.normalClosure ({k} : Set (SpecialLinearGroup (Fin 3) K)) = ⊤ := by
   have hperf : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hsimple : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 3) K) :=
     (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := K) (by norm_num)
       (Or.inl le_rfl)).2.1
-  rcases normal_le_center_or_eq_top_of_isPerfect hperf hsimple
+  rcases normal_le_center_or_eq_top' hperf hsimple
     (Subgroup.normalClosure ({k} : Set (SpecialLinearGroup (Fin 3) K))) with h | h
   · exact absurd (h (Subgroup.subset_normalClosure (Set.mem_singleton k))) hk
   · exact h

@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate810302
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Model
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzA
 public import CFSG.Sporadic.SuzI301.SpecAux
@@ -78,9 +77,30 @@ theorem r0_facts :
     ∀ v < 64, v ≠ 0 → (mat64 (sD ()))[v]! = v → ∃ w < 64, (mat64 (sD ()))[w]! = w ∧
       (gammaBit v w + gammaBit w v) % 2 = 1 := SpecAux.r0_facts
 
-theorem r0_card : ((Finset.range 64).filter fun v => (mat64 (sD ()))[v]! = v).card = 16 :=
-  SpecAux.r0_card
-
 end Facts
+
+end CFSG.Sporadic.SuzI301
+
+end
+
+namespace CFSG.Sporadic.SuzI301
+open CFSG.Monster.B.Co2
+open CFSG.Sporadic.SuzOddCore
+open CFSG.ComponentClassification.AS81.SuzB0
+
+public theorem kappa_rho1_mem_closure (c : ↥(invE 1)) :
+    kappa (rho1 c) ∈ Subgroup.closure (Set.range fun j : Fin 10 => tabP matTabs[(j : ℕ)]!) := by
+  set S₀ : Set (Equiv.Perm (Fin 1782)) := {g | g ∈ (invInnerChain 1).original.toList} with hS₀
+  have htop : Subgroup.closure (((↑) : ↥(invE 1) → Equiv.Perm (Fin 1782)) ⁻¹' S₀) = ⊤ :=
+    Subgroup.closure_closure_coe_preimage
+  have hle : rho1.range.map kappa ≤
+      Subgroup.closure (Set.range fun j : Fin 10 => tabP matTabs[(j : ℕ)]!) := by
+    rw [MonoidHom.range_eq_map, ← htop, Subgroup.map_map, MonoidHom.map_closure,
+      Subgroup.closure_le]
+    rintro _ ⟨g, hg, rfl⟩
+    obtain ⟨k, hk, hrep⟩ := gen_rep hg
+    exact Subgroup.subset_closure ⟨⟨k, hk⟩,
+      CFSG.RankThree.Native.permOfArr_eq_of_rep (tabRep_gen hk g hrep).2⟩
+  exact hle ⟨rho1 c, ⟨c, rfl⟩, rfl⟩
 
 end CFSG.Sporadic.SuzI301

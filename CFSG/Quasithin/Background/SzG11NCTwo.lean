@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SzG11NCNatural
 public import CFSG.Quasithin.Background.SzG11NCKLin
 public import CFSG.Quasithin.Background.SzG11NCCore
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,8 +28,8 @@ theorem false_of_commutant_four [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
   have hchar : CharP (CommF H hirr) 2 := by
     refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    apply smul_left_inj_of_ne_zero hv
-    rw [two_smul, zmod_two_add_self, zero_smul]
+    apply coeff_eq_of_smul_eq hv
+    rw [two_smul, add_self_V, zero_smul]
   have hsl : ∀ x ∈ X, ∃ σ : CommF H hirr ≃+* CommF H hirr,
       ∀ (e : CommF H hirr) (v : V), x (e • v) = σ e • x v :=
     fun x hx => CommF.exists_semilinear Γ hnorm (hyp.X_le hx)
@@ -62,13 +65,6 @@ theorem false_of_commutant_four [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
       exact hlin x hx κ.val (by rw [endCommutant_eq_commutantOf]; exact CommF.val_mem κ) v
     have h6 := klin_dim_le_six (CommF H hirr) hE hyp.toG101Hyp hlinE
     omega
-
-theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
-theorem four_le_card_galoisField_two : 4 ≤ Nat.card (GaloisField 2 2) :=
-  card_galoisField_two_two.ge
 
 theorem eight_le_finrank_of_natural_two {ι : Type} [Fintype ι] [DecidableEq ι]
     (hι : 4 ≤ Fintype.card ι) {H : Subgroup (GLV V)}

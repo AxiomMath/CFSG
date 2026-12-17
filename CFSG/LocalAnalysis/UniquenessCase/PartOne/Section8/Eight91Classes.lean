@@ -18,15 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups (IsExtraspecialExpP)
 open CFSG.ABGLocalTools (IsSylowOf)
 
-private instance k891classesFactPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
-private theorem k891classes_isPGroup_R {G : Type} [Group G] {R : Subgroup G}
-    (hR : CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP 3 1 ↥R) :
-    IsPGroup 3 R := by
-  have hcard : Nat.card ↥R = 3 ^ (1 + 2 * 1) := hR.1
-  refine IsPGroup.of_card (n := 3) ?_
-  rw [hcard]
-
 private theorem k891classes_sup_pCore_eq_of_bar_eq {G : Type} [Group G] [Finite G]
     {L B C : Subgroup G} (hBL : B ≤ L) (hCL : C ≤ L)
     (hmap : (B.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) =
@@ -150,19 +141,6 @@ private theorem k891classes_barImage_map_conj {G : Type} [Group G] [Finite G]
     simp [MonoidHom.comp_apply, MulAut.conj_apply, map_mul, map_inv]
   rw [barImage, barImage, hKsub, Subgroup.map_map, hcomp, ← Subgroup.map_map]
 
-private theorem k891classes_conj_comp {G : Type} [Group G] (x y : G) :
-    (MulAut.conj (x * y)).toMonoidHom =
-      (MulAut.conj x).toMonoidHom.comp (MulAut.conj y).toMonoidHom := by
-  ext z
-  show (x * y) * z * (x * y)⁻¹ = x * (y * z * y⁻¹) * x⁻¹
-  group
-
-private theorem k891classes_map_conj_le {G : Type} [Group G] {L X : Subgroup G}
-    (hXL : X ≤ L) {l : G} (hl : l ∈ L) :
-    X.map (MulAut.conj l).toMonoidHom ≤ L := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact L.mul_mem (L.mul_mem hl (hXL hx)) (L.inv_mem hl)
-
 private theorem k891classes_barImage_centralizer_le {G : Type} [Group G] [Finite G]
     (L X : Subgroup G) (hXL : X ≤ L) (hX : IsPGroup 3 X) :
     barImage L (L ⊓ centralizer (X : Set G)) ≤
@@ -183,7 +161,7 @@ theorem s891_classes
   have hZp := hSp.to_le hZSp
   have hRcard : Nat.card ↥R = 3 ^ (1 + 2 * 1) := hR.rExtra.1
   have hRexp : Monoid.exponent ↥R = 3 := hR.rExtra.2.1
-  have hR3 : IsPGroup 3 R := k891classes_isPGroup_R hR.rExtra
+  have hR3 : IsPGroup 3 R := isPGroup_of_isExtraspecialExpP hR.rExtra
   have hZltR : Z < R := by
     refine lt_of_le_of_ne hZR ?_
     intro h
@@ -231,7 +209,7 @@ theorem s891_classes
   have hnotConj : ∀ l ∈ L, A.map (MulAut.conj l).toMonoidHom ≠ Z := by
     intro l hl hAl
     have hAlinv : Z.map (MulAut.conj l⁻¹).toMonoidHom = A := by
-      rw [← hAl, CFSG.GroupTheory.map_conj_map_conj_inv]
+      rw [← hAl, map_conj_inv_map_conj_eq]
     have hLM : L ≤ D.M := hset.mem.1.le
     have hle : Z.map (MulAut.conj l⁻¹).toMonoidHom ≤ R891X L Z n := by
       rw [hAlinv]
@@ -243,7 +221,7 @@ theorem s891_classes
       (barImage L A).map (MulAut.conj g).toMonoidHom ≠ ZOf P := by
     intro g hg
     obtain ⟨l, hl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) g
-    have hAconjL := k891classes_map_conj_le hAL l.2
+    have hAconjL := conj_le_s4c2 hAL l.2
     have hAconjp := hAg.map (MulAut.conj (l : G)).toMonoidHom
     have hmap : barImage L (A.map (MulAut.conj (l : G)).toMonoidHom) = barImage L Z := by
       rw [k891classes_barImage_map_conj L A hAL l.2, hl, hg, hZOfP]
@@ -253,7 +231,7 @@ theorem s891_classes
       obtain ⟨x, _, rfl⟩ := Subgroup.mem_map.mp hnnN
       exact x.2
     have hfinal : A.map (MulAut.conj (nn * (l : G))).toMonoidHom = Z := by
-      rw [← CFSG.GroupTheory.map_conj_map_conj, hnn]
+      rw [← ct2_map_map, hnn]
     exact hnotConj (nn * (l : G)) (L.mul_mem hnnL l.2) hfinal
   have hclasses : ∀ B : Subgroup G, B ≤ L → Nat.card B = 3 →
       (∃ l ∈ L, B = Z.map (MulAut.conj l).toMonoidHom) ∨
@@ -271,24 +249,24 @@ theorem s891_classes
       have hZC : barImage L (Z.map (MulAut.conj (l : G)).toMonoidHom) = barImage L B := by
         rw [k891classes_barImage_map_conj L Z hZL l.2, hl, hg, hZOfP]
       obtain ⟨nn, hnnN, hnn⟩ := k891classes_exists_conj_pCore L B
-        (Z.map (MulAut.conj (l : G)).toMonoidHom) hBL (k891classes_map_conj_le hZL l.2) hBp
+        (Z.map (MulAut.conj (l : G)).toMonoidHom) hBL (conj_le_s4c2 hZL l.2) hBp
         (hZp.map (MulAut.conj (l : G)).toMonoidHom) hZC.symm
       have hnnL : nn ∈ L := by
         obtain ⟨x, -, rfl⟩ := Subgroup.mem_map.mp hnnN
         exact x.2
       refine Or.inl ⟨nn * (l : G), L.mul_mem hnnL l.2, ?_⟩
-      rw [← hnn, Subgroup.map_map, ← k891classes_conj_comp]
+      rw [← hnn, Subgroup.map_map, ← fcc_conj_mul]
     · obtain ⟨l, hl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) g
       have hAC : barImage L (A.map (MulAut.conj (l : G)).toMonoidHom) = barImage L B := by
         rw [k891classes_barImage_map_conj L A hAL l.2, hl, hg]
       obtain ⟨nn, hnnN, hnn⟩ := k891classes_exists_conj_pCore L B
-        (A.map (MulAut.conj (l : G)).toMonoidHom) hBL (k891classes_map_conj_le hAL l.2) hBp
+        (A.map (MulAut.conj (l : G)).toMonoidHom) hBL (conj_le_s4c2 hAL l.2) hBp
         (hAg.map (MulAut.conj (l : G)).toMonoidHom) hAC.symm
       have hnnL : nn ∈ L := by
         obtain ⟨x, -, rfl⟩ := Subgroup.mem_map.mp hnnN
         exact x.2
       refine Or.inr ⟨nn * (l : G), L.mul_mem hnnL l.2, ?_⟩
-      rw [← hnn, Subgroup.map_map, ← k891classes_conj_comp]
+      rw [← hnn, Subgroup.map_map, ← fcc_conj_mul]
   exact ⟨A, hAR, hAL, hAcard, hnotConj, hclasses⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

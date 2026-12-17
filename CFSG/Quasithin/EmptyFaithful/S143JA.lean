@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.S143GD
 public import CFSG.Quasithin.EmptyFaithful.S143ID
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -166,7 +169,7 @@ theorem Counter.dOf_le_normalizer_kOf {r : G} (hrW : r ∈ Hyp1281Two.wOfU T M) 
   have hdL : d ∈ Subgroup.normalizer (yOfL22 T M : Set G) :=
     hTL (hQT (Subgroup.mem_inf.mp hd).1)
   have hd' : d⁻¹ ∈ dOf T M := (dOf T M).inv_mem hd
-  exact mem_normalizer_of_conj_mem (fun x hx => conj_mem_kOf_of_mem_inf (hmem d hd) hdL hx)
+  exact mem_normalizer_of_both (fun x hx => conj_mem_kOf_of_mem_inf (hmem d hd) hdL hx)
     (fun x hx => by
       have := conj_mem_kOf_of_mem_inf (hmem d⁻¹ hd') ((Subgroup.normalizer _).inv_mem hdL) hx
       simpa using this)
@@ -211,22 +214,22 @@ theorem Counter.normalizer_kOf_eq {A : Subgroup G} {t : G} (hb : Concl18b T M A 
     have hNH : oTwoUpper (mcOf T ⊓ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G)) ⊔
         (rOf T M ⊔ qOf T) = mcOf T ⊓ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) := by
       have := sup_twoResidual_eq hsyl
-      rw [F6.twoResidual_eq_oTwoUpper, sup_comm] at this
+      rw [H13.twoResidual_eq_oTwoUpper_bridge, sup_comm] at this
       exact this
     have hRQN : rOf T M ⊔ qOf T ≤ Subgroup.normalizer
         (oTwoUpper (mcOf T ⊓ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G)) : Set G) := fun x hx =>
       normalizer_le_normalizer_oTwoUpper _ (Subgroup.le_normalizer (hsyl.le hx))
     rw [← hNH] at hmNH
     obtain ⟨ω, hω, ρ, hρ, hωρ⟩ :=
-      (CFSG.QuasithinUnique.Lin2.mem_sup_iff_of_le_normalizer hRQN).1 hmNH
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hRQN).1 hmNH
     have hQR : qOf T ≤ Subgroup.normalizer (rOf T M : Set G) := fun x hx =>
       c.T_le_normalizer_rOf' (hRQT ((le_sup_right : qOf T ≤ rOf T M ⊔ qOf T) hx))
     obtain ⟨r', hr', q, hqQ, hρrq⟩ :=
-      (CFSG.QuasithinUnique.Lin2.mem_sup_iff_of_le_normalizer hQR).1 hρ
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hQR).1 hρ
     have hDN : dOf T M ≤ Subgroup.normalizer (uOfL22 T M : Set G) := fun x hx =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hx).2
     rw [hq.q_eq] at hqQ
-    obtain ⟨u, hu, d, hd, hqud⟩ := (CFSG.QuasithinUnique.Lin2.mem_sup_iff_of_le_normalizer hDN).1 hqQ
+    obtain ⟨u, hu, d, hd, hqud⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDN).1 hqQ
     have hωK : ω ∈ kOf T M (c.Ac hrW hrV hr2) := (le_sup_left : oTwoUpper _ ≤ _) hω
     have hn_eq : n = (k⁻¹ * (ω * r' * u)) * d := by
       have h1 : k * n = ω * (r' * (u * d)) := by rw [hωρ, hρrq, hqud]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.SporLatOmegaSound
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -11,18 +14,6 @@ open CFSG.QuasithinUnique.Ch1.SporLat
 section Run
 
 variable {Lab : Type} [DecidableEq Lab] [Hashable Lab] [Inhabited Lab]
-
-theorem push_get_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), getElem!_pos a i h, Array.getElem_push_lt h]
-
-theorem push_get_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
-
-theorem push_get_of_eq {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i = a.size) :
-    (a.push x)[i]! = x := by
-  subst h
-  exact push_get_eq
 
 theorem modify_get {α : Type} [Inhabited α] {a : Array α} {l j : Nat} {f : α → α} :
     (a.modify l f)[j]! = if j = l ∧ l < a.size then f a[l]! else a[j]! := by
@@ -127,7 +118,7 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
         have hpi : s.2.1[k]! < (s.2.2.2[s.2.2.1[k]!]!).size := by
           rw [e, hrl]
           omega
-        rw [push_get_lt hpi]
+        rw [k43_push_lt hpi]
         exact t5
       · rw [ite_eq_right (fun h => e h.1)]
         exact t5
@@ -138,11 +129,11 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
         refine ⟨by simp [hrl], fun k hk => ?_⟩
         rw [Array.size_push, hrl] at hk
         by_cases hk' : k < i
-        · rw [push_get_lt (by omega)]
+        · rw [k43_push_lt (by omega)]
           exact hrow0 k (by omega)
         · have : k = i := by omega
           subst this
-          rw [push_get_of_eq hrl.symm, hjx', hL]
+          rw [KS.SporSch.RuOrbKS.push_atR hrl.symm, hjx', hL]
           exact ⟨hjs, rfl⟩
       · rw [ite_eq_right (fun h => e h.1)]
         obtain ⟨r1, r2⟩ := hrow l hl'
@@ -157,7 +148,7 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
     have hM : actF l₀ L ∉ s.1.toList := idxL_none hj
     refine ⟨⟨by simp, ?_, by simp; omega, ?_, ?_, by simp [hpar], by simp [hvia], ?_,
       by simpa using hpn, fun l hl' => ?_⟩, ?_, by simp⟩
-    · rw [push_get_lt h0]
+    · rw [k43_push_lt h0]
       exact hΔ
     · rw [Array.toList_push]
       exact List.nodup_append.2 ⟨hnd, List.nodup_singleton _, by
@@ -174,8 +165,8 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
       rw [Array.size_push] at hk
       by_cases hks : k < s.1.size
       · obtain ⟨t1, t2, t3, t4, t5⟩ := htree k hks hk0
-        rw [push_get_lt (by omega : k < s.2.1.size), push_get_lt (by omega : k < s.2.2.1.size),
-          push_get_lt hks, push_get_lt (by omega : s.2.1[k]! < s.1.size)]
+        rw [k43_push_lt (by omega : k < s.2.1.size), k43_push_lt (by omega : k < s.2.2.1.size),
+          k43_push_lt hks, k43_push_lt (by omega : s.2.1[k]! < s.1.size)]
         refine ⟨t1, t2, t3, by omega, ?_⟩
         rw [modify_get]
         by_cases e : s.2.2.1[k]! = l₀
@@ -185,15 +176,15 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
             rcases t4 with t4 | t4
             · exact t4
             · omega
-          rw [push_get_lt hpi]
+          rw [k43_push_lt hpi]
           exact t5
         · rw [ite_eq_right (fun h => e h.1)]
           exact t5
       · have hk' : k = s.1.size := by omega
         subst hk'
-        rw [push_get_of_eq hpar.symm, push_get_of_eq hvia.symm, push_get_eq, push_get_lt hi, hL]
+        rw [KS.SporSch.RuOrbKS.push_atR hpar.symm, KS.SporSch.RuOrbKS.push_atR hvia.symm, KS.BfsReplay.push_eq, k43_push_lt hi, hL]
         refine ⟨hi, hl, rfl, Or.inr ⟨rfl, by omega⟩, ?_⟩
-        rw [modify_get, ite_eq_left ⟨rfl, by omega⟩, push_get_of_eq hrl.symm]
+        rw [modify_get, ite_eq_left ⟨rfl, by omega⟩, KS.SporSch.RuOrbKS.push_atR hrl.symm]
     · rw [modify_get]
       by_cases e : l = l₀
       · subst e
@@ -201,14 +192,14 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
         refine ⟨by simp [hrl], fun k hk => ?_⟩
         rw [Array.size_push, hrl] at hk
         by_cases hk' : k < i
-        · rw [push_get_lt (by omega)]
+        · rw [k43_push_lt (by omega)]
           obtain ⟨r1, r2⟩ := hrow0 k (by omega)
           refine ⟨by simp; omega, ?_⟩
-          rw [push_get_lt r1, push_get_lt (by omega)]
+          rw [k43_push_lt r1, k43_push_lt (by omega)]
           exact r2
         · have : k = i := by omega
           subst this
-          rw [push_get_of_eq hrl.symm, push_get_eq, push_get_lt hi, hL]
+          rw [KS.SporSch.RuOrbKS.push_atR hrl.symm, KS.BfsReplay.push_eq, k43_push_lt hi, hL]
           exact ⟨by simp, rfl⟩
       · rw [ite_eq_right (fun h => e h.1)]
         obtain ⟨r1, r2⟩ := hrow l hl'
@@ -222,9 +213,9 @@ theorem inv_step {s : St4 Lab} {i l₀ : Nat} {L : Lab} (h : Inv actF m Δ Lset 
             rw [r1] at hk
             split_ifs at hk <;> omega
           refine ⟨by simp; omega, ?_⟩
-          rw [push_get_lt q1, push_get_lt hki]
+          rw [k43_push_lt q1, k43_push_lt hki]
           exact q2
-    · rw [push_get_lt hi]
+    · rw [k43_push_lt hi]
       exact hL
 
 omit [Hashable Lab] in

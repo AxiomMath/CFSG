@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.F4Local
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,29 +12,6 @@ namespace CFSG.Quasithin.H13.F431.L3
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open
 
 variable {G : Type} [Group G]
-
-theorem centerOf_conjSub (g : G) (S : Subgroup G) :
-    centerOf (conjSub g S) = conjSub g (centerOf S) := by
-  unfold centerOf
-  rw [conjSub_inf, conjSub_centralizer]
-
-theorem card_conjSub (g : G) (K : Subgroup G) : Nat.card (conjSub g K) = Nat.card K :=
-  Nat.card_congr (Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).symm.toEquiv
-
-theorem conj_sq (g x : G) : (g⁻¹ * x * g) ^ 2 = g⁻¹ * x ^ 2 * g := by
-  simp only [pow_two]; group
-
-theorem conj_ne_one' {g x : G} (h : x ≠ 1) : g⁻¹ * x * g ≠ 1 := by
-  intro h1; apply h
-  have := congrArg (fun y => g * y * g⁻¹) h1
-  simpa [mul_assoc] using this
-
-theorem conj_commute {g x y : G} (h : x * y = y * x) :
-    (g⁻¹ * x * g) * (g⁻¹ * y * g) = (g⁻¹ * y * g) * (g⁻¹ * x * g) := by
-  have e1 : (g⁻¹ * x * g) * (g⁻¹ * y * g) = g⁻¹ * (x * y) * g := by group
-  have e2 : (g⁻¹ * y * g) * (g⁻¹ * x * g) = g⁻¹ * (y * x) * g := by group
-  rw [e1, e2, h]
 
 theorem isSylowTwoOf_top_of_centralizer_le [Finite G] {S M : Subgroup G} (hS : IsSylowTwoOf S M)
     (hw : ∃ w ∈ centerOf S, w ≠ 1)
@@ -48,7 +27,7 @@ theorem isSylowTwoOf_top_of_centralizer_le [Finite G] {S M : Subgroup G} (hS : I
     refine F7.isSylowTwoOf_of_relIndex le_top hSp ?_
     rw [Subgroup.relIndex_top_right, h]
     exact S'.not_dvd_index
-  obtain ⟨n, hnS', hnN, hnS⟩ := exists_mem_normalizer_not_mem_of_isPGroup S'.isPGroup hSS' hne
+  obtain ⟨n, hnS', hnN, hnS⟩ := exists_mem_normalizer_sub S'.isPGroup hSS' hne
   set N : Subgroup G := S ⊔ Subgroup.zpowers n with hN
   have hNS' : N ≤ S' := sup_le hSS' (Subgroup.zpowers_le.2 hnS')
   have hNp : IsPGroup 2 N := S'.isPGroup.to_le hNS'
@@ -99,31 +78,11 @@ theorem isSylowTwoOf_top_of_centralizer_le [Finite G] {S M : Subgroup G} (hS : I
     exact congrArg Subtype.val this
   have hNM : N ≤ M := fun x hx =>
     hZ _ haZ ha1 (by rw [Subgroup.mem_centralizer_singleton_iff]; exact hcent x hx)
-  have hNeq := eq_of_isSylowTwoOf_of_isPGroup hS hSN hNM hNp
+  have hNeq := BenC.eq_of_isSylowTwoOf hS hSN hNM hNp
   exact hnS (hNeq ▸ hnN')
 
 theorem conjSub_top (g : G) : conjSub g (⊤ : Subgroup G) = ⊤ := by
   ext x; simp [mem_conjSub]
-
-theorem conjSub_eq_of_mem_normalizer {g : G} {K : Subgroup G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : conjSub g K = K := by
-  ext x
-  rw [mem_conjSub]
-  have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (K : Set G)).inv_mem hg)) x
-  simpa using this.symm
-
-theorem mem_normalizer_of_conjSub_eq {g : G} {K : Subgroup G} (h : conjSub g K = K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ ∈ conjSub g K := mul_mem_conjSub hx
-    rwa [h] at this
-  · intro hx
-    have h' : g * x * g⁻¹ ∈ conjSub g K := by rw [h]; exact hx
-    have h2 := mem_conjSub.mp h'
-    rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h2
 
 theorem normal_sylow_fusion [Finite G] {T A B : Subgroup G} (hT : IsSylowTwoOf T ⊤)
     (hA : ∀ t ∈ T, ∀ a ∈ A, t * a * t⁻¹ ∈ A) (hB : ∀ t ∈ T, ∀ b ∈ B, t * b * t⁻¹ ∈ B) {x : G}
@@ -152,12 +111,12 @@ theorem normal_sylow_fusion [Finite G] {T A B : Subgroup G} (hT : IsSylowTwoOf T
     rwa [conjSub_top] at this
   obtain ⟨y, hyN, hy⟩ := F7.isSylowTwoOf_exists_conj_le hTsyl hPN hPsyl.2.1
   have hyeq : conjSub y T = conjSub x T :=
-    eq_of_isSylowTwoOf_of_isPGroup hPsyl hy le_top (F7.isPGroup_conjSub hT.2.1)
+    BenC.eq_of_isSylowTwoOf hPsyl hy le_top (F7.isPGroup_conjSub hT.2.1)
   refine ⟨y⁻¹ * x, ?_, ?_⟩
-  · apply mem_normalizer_of_conjSub_eq
+  · apply mem_normalizer_of_conjSub_eq152
     rw [conjSub_mul, ← hyeq, conjSub_conjSub_inv]
   · rw [conjSub_mul, hx,
-      conjSub_eq_of_mem_normalizer ((Subgroup.normalizer (B : Set G)).inv_mem hyN)]
+      conjSub_eq_self152 ((Subgroup.normalizer (B : Set G)).inv_mem hyN)]
 
 theorem exists_klein_four [Finite G] {Q : Subgroup G} (hQ : IsElemAbelian 2 Q)
     (h4 : 4 ≤ Nat.card Q) : ∃ E : Subgroup G, Nat.card E = 4 ∧ ∀ x ∈ E, x ^ 2 = 1 := by
@@ -183,28 +142,6 @@ theorem exists_klein_four [Finite G] {Q : Subgroup G} (hQ : IsElemAbelian 2 Q)
   · rw [Subgroup.card_map_of_injective Q.subtype_injective, hK]; norm_num
   · rintro _ ⟨y, -, rfl⟩
     exact F7.isElemAbelian_pow_eq_one hQ y.2
-
-theorem exists_involution_of_ne_bot [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    ∃ x ∈ P, x ≠ 1 ∧ x ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp hP
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    apply hne
-    rw [Subgroup.eq_bot_iff_card]
-    simpa using hm
-  have hdvd : 2 ∣ Nat.card P := by
-    rw [hm]; exact dvd_pow_self 2 hm0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := P) 2 hdvd
-  refine ⟨x, x.2, ?_, ?_⟩
-  · intro h
-    have : x = 1 := Subtype.ext h
-    rw [this, orderOf_one] at hx
-    omega
-  · have := pow_orderOf_eq_one x
-    rw [hx] at this
-    have h2 := congrArg Subtype.val this
-    simpa using h2
 
 theorem exists_mul_eq_of_card [Finite G] {N B H : Subgroup G} (hNH : N ≤ H) (hBH : B ≤ H)
     (hdisj : ∀ x ∈ N, x ∈ B → x = 1) (hcard : Nat.card H = Nat.card N * Nat.card B) :
@@ -234,34 +171,11 @@ theorem exists_mul_eq_of_card [Finite G] {N B H : Subgroup G} (hNH : N ≤ H) (h
   obtain ⟨⟨n, b⟩, hnb⟩ := hbij.2 ⟨h, hh⟩
   exact ⟨n.1, n.2, b.1, b.2, (congrArg Subtype.val hnb).symm⟩
 
-theorem eq_one_of_pgroup_of_odd [Finite G] {P Q : Subgroup G} (hP : IsPGroup 2 P)
-    (hQ : Odd (Nat.card Q)) {x : G} (hxP : x ∈ P) (hxQ : x ∈ Q) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hxP⟩
-  have h1 : orderOf x = 2 ^ k := by rw [← Subgroup.orderOf_mk x hxP]; exact hk
-  have h2 : orderOf x ∣ Nat.card Q := by
-    have := orderOf_dvd_natCard (⟨x, hxQ⟩ : Q)
-    rwa [Subgroup.orderOf_mk] at this
-  have hodd : Odd (orderOf x) := hQ.of_dvd_nat h2
-  have hk0 : k = 0 := by
-    by_contra hk0
-    have : Even (2 ^ k) := Nat.even_pow.mpr ⟨even_two, hk0⟩
-    rw [← h1] at this
-    exact (Nat.not_even_iff_odd.mpr hodd) this
-  rw [hk0, pow_zero] at h1
-  exact orderOf_eq_one_iff.mp h1
-
 theorem sq_of_conj_sq {g x : G} (h : (g⁻¹ * x * g) ^ 2 = 1) : x ^ 2 = 1 := by
-  have e := conj_sq g x
+  have e := CFSG.conj_sq g x
   rw [h] at e
   have : x ^ 2 = g * (g⁻¹ * x ^ 2 * g) * g⁻¹ := by group
   rw [this, ← e]; group
-
-theorem exists_pow_two_eq_one {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P) :
-    ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hx⟩
-  refine ⟨k, ?_⟩
-  have h1 : orderOf x = 2 ^ k := by rw [← Subgroup.orderOf_mk x hx]; exact hk
-  rw [← h1]; exact pow_orderOf_eq_one x
 
 theorem no_even_of_rot [Finite G] {r : G} {B : Subgroup G}
     (hrW : r ∈ Subgroup.normalizer (B : Set G))

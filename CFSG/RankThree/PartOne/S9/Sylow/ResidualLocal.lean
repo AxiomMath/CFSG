@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,11 +20,6 @@ theorem inf_inSubgroup_theta_le [Finite G] {p : ℕ} (hp : p.Prime) {L M : Subgr
   rw [inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp,
     inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp]
   exact RankThreeEvenClassification.Helpers.intersection_thetaCoreOf_le p hp L M hLM
-
-theorem centralizer_le_normalizer_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
-  exact Subgroup.centralizer_le_normalizer _
 
 theorem inSubgroup_theta_normalizer_le_centralizer [Finite G] {p : ℕ} (hp : p.Prime) {c : G}
     (hc : c ^ p = 1) :
@@ -65,7 +62,7 @@ theorem inSubgroup_theta_normalizer_le [Finite G] {p : ℕ} (hp : p.Prime) {c : 
     inSubgroup (aschbacherSolvableCore p) (Subgroup.normalizer (Subgroup.zpowers c : Set G)) ≤
       inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({c} : Set G)) :=
   (le_inf (inSubgroup_theta_normalizer_le_centralizer hp hc) le_rfl).trans
-    (inf_inSubgroup_theta_le hp (centralizer_le_normalizer_zpowers c))
+    (inf_inSubgroup_theta_le hp (ggSix_centralizer_le_normalizer_zpowers c))
 
 theorem commutator_sup_eq_of_le_centralizer {R B E : Subgroup G}
     (hBE : B ⊔ E ≤ Subgroup.normalizer (R : Set G))

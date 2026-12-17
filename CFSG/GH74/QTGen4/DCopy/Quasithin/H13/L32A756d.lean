@@ -244,7 +244,7 @@ theorem comm_mem_line_F4 (C : Ctx753 T L V K)
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hb₀; omega
   have hUeq : conjClosure V (hz T V) = fsuU T V := C.conjClosure_eq
   have hcomm : ∀ a ∈ conjClosure V (hz T V), ∀ c ∈ conjClosure V (hz T V), a * c = c * a :=
-    fun a ha c hc => F7.isElemAbelian_comm hF.F911_3 ha hc
+    fun a ha c hc => StandardType.a8nr_comm_of_mem hF.F911_3 ha hc
   have hsq : ∀ a ∈ conjClosure V (hz T V), a * a = 1 := fun a ha => by
     have := F7.isElemAbelian_pow_eq_one hF.F911_3 ha
     rwa [pow_two] at this
@@ -389,7 +389,7 @@ theorem comm_mem_line_F4 (C : Ctx753 T L V K)
   obtain ⟨c, hc, hcu⟩ := M755.exists_code (C.θG e u)
   have hθtc : C.θG e t = M755.ptQ (c ^^^ M755.actC b₀ c) := by
     rw [ht, hθt hb hu, ← hcu, hΦb, M755.g2QAct_sEltG_code hb64 hc,
-      show ∀ q : ModQ, q⁻¹ = q from fun q => inv_eq_of_mul_eq_one_right (M755.mul_self_Q q),
+      show ∀ q : ModQ, q⁻¹ = q from fun q => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self q),
       ← M755.ptQ_xor hc (M755.actC_mem _ (by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hb₀ ⊢; omega) c hc)]
   have hd₁ : (c ^^^ M755.actC b₀ c) ∈ M755.lineB b₀ := by

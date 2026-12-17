@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.KF.FratCore
 public import CFSG.RankThree.PartOne.KF.RowCore
 public import CFSG.RankThree.PartOne.S12.Sec12Three
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.RankThree.PartOne.S12.Hyp
 
 public section
 
@@ -13,30 +17,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
 open CFSG.RankThree.PartOne.KFU
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_zpowers_of_conj_mem [Finite G] {b y : G}
-    (h : y * b * y⁻¹ ∈ Subgroup.zpowers b) :
-    y ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  have hle : (Subgroup.zpowers b).map (MulAut.conj y).toMonoidHom ≤ Subgroup.zpowers b := by
-    rintro _ ⟨g, hg, rfl⟩
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h i
-  have heq : (Subgroup.zpowers b).map (MulAut.conj y).toMonoidHom = Subgroup.zpowers b :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj y).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have : y * g * y⁻¹ ∈ (Subgroup.zpowers b).map (MulAut.conj y).toMonoidHom := ⟨g, hg, rfl⟩
-    rwa [heq] at this
-  · intro hg
-    rw [← heq] at hg
-    obtain ⟨g', hg'b, hg'e⟩ := hg
-    have : g' = g := (MulAut.conj y).injective (by simpa using hg'e)
-    rwa [← this]
 
 section Core
 
@@ -63,11 +43,11 @@ theorem Fus12Ctx.table_core (ctx : Fus12Ctx G p A c L E) : Table123Core p L (A �
     quasisimple := hG.quasisimple
     center_pPrime := hG.center_pPrime
     A₀_le := inf_le_right
-    A₀_elem := Planes.isElementaryAbelian_of_le inf_le_left h.A_elem
+    A₀_elem := Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left h.A_elem
     A₀_card := Sec12Three.card_A_inf_L h hG (Sec12Three.c_not_mem_L h hG.center_pPrime)
     A₀_invariant := Sec12Three.invariant_A_inf_L h hG
     F_le := inf_le_right
-    F_elem := Planes.isElementaryAbelian_of_le inf_le_left h.E_elem
+    F_elem := Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left h.E_elem
     A₀_le_F := inf_le_inf_right L h.A_le_E
     F_le_centralizer := fun f hf a ha => by
       have hfE := (Subgroup.mem_inf.1 hf).1

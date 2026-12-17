@@ -12,7 +12,6 @@ public section
 namespace CFSG.CGT.PushingUpLit.SolKAb
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.ComponentClassification.AschbacherTightEmbedding
-open CFSG.RankThree.GF2n (conjSubgroup_eq_self_iff)
 open CFSG.Assembly (pCoreOf)
 
 structure STSetting (G : Type) [Group G] [Finite G] (K : Subgroup G) : Prop where
@@ -26,36 +25,11 @@ structure STSetting (G : Type) [Group G] [Finite G] (K : Subgroup G) : Prop wher
 
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
 
-omit [Finite G] in
-theorem pCoreOf_eq_inSubgroup_pCore (M : Subgroup G) :
-    pCoreOf 2 M = inSubgroup (CFSG.pCore 2) M :=
-  rfl
-
 theorem STSetting.isCharacteristicP (S : STSetting G K) :
     IsCharacteristicP 2 ↥(Subgroup.normalizer (K : Set G)) := by
   have h := S.fstar
-  rw [pCoreOf_eq_inSubgroup_pCore] at h
+  rw [RankThree.PartTwo.Sec6.pCoreOf_two_eq_inSubgroup] at h
   exact (CFSG.GH74.inf_centralizer_map_subtype_le_iff _ (CFSG.pCore 2 _)).mp h
-
-theorem pCore_two_eq_bot_of_simple_of_nonabelian [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : CFSG.pCore 2 G = ⊥ := by
-  have : (CFSG.pCore 2 G).Normal := CFSG.pCore_normal (p := 2)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 G) with h | h
-  · exact h
-  · exfalso
-    have hp : IsPGroup 2 G := by
-      have h1 := CFSG.pCore_isPGroup (p := 2) (G := G)
-      rw [h] at h1
-      exact h1.of_surjective (Subgroup.topEquiv (G := G)).toMonoidHom
-        (Subgroup.topEquiv (G := G)).surjective
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : Group.IsNilpotent G := hp.isNilpotent
-    have : IsCyclic G := inferInstance
-    obtain ⟨a, b, hab⟩ := hnonab
-    obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := G)
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (hg a)
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hg b)
-    exact hab (by rw [← hm, ← hn]; exact (zpow_mul_comm g m n).symm.symm)
 
 open CFSG.LieType.BorelTits CFSG.RankThree.GF2n.Tim78 in
 theorem STSetting.sylowImg_eq_pCoreOf (S : STSetting G K) (R : Sylow 2 K)
@@ -123,12 +97,12 @@ theorem STSetting.sylowImg_eq_pCoreOf (S : STSetting G K) (R : Sylow 2 K)
         have : q * u ^ orderOf a = q * 1 := by rw [mul_one]; exact h0.symm
         exact mul_left_cancel this
       have hou : Odd (orderOf u) := Odd.of_dvd_nat hao (orderOf_dvd_of_pow_eq_one hu1)
-      have hu' : u = 1 := eq_one_of_odd_of_isPGroup hQ2 huQ hou
+      have hu' : u = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 huQ hou
       have h2 : a⁻¹ * q * a = q := by rw [hw, hu', mul_one]
       calc q * a = a * (a⁻¹ * q * a) := by group
         _ = a * q := by rw [h2]
     have haQ : a ∈ pCoreOf 2 M := S.fstar ⟨hKM haK, Subgroup.mem_centralizer_iff.mpr hcommq⟩
-    exact eq_one_of_odd_of_isPGroup hQ2 haQ hao
+    exact Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 haQ hao
   set C := K ⊓ Subgroup.centralizer (pCoreOf 2 K : Set G) with hC
   have hC2 : IsPGroup 2 C := by
     intro c
@@ -206,13 +180,13 @@ theorem STSetting.eq_bot_of_normal_of_odd_card (S : STSetting G K) {N : Subgroup
     have h3 : n * q * n⁻¹ * q⁻¹ = 1 := by
       have hodd' : Odd (orderOf (n * q * n⁻¹ * q⁻¹)) :=
         Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard N h1)
-      exact eq_one_of_odd_of_isPGroup hQ2 h2 hodd'
+      exact Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 h2 hodd'
     calc n * q = n * q * n⁻¹ * q⁻¹ * (q * n) := by group
       _ = q * n := by rw [h3, one_mul]
   have hnQ : n ∈ pCoreOf 2 M :=
     S.fstar ⟨hN hn, Subgroup.mem_centralizer_iff.mpr fun q hq => (hcomm q hq).symm⟩
   have hodd' : Odd (orderOf n) := Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard N hn)
-  exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_isPGroup hQ2 hnQ hodd')
+  exact Subgroup.mem_bot.mpr (Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hnQ hodd')
 
 
 open CFSG.LieType.BorelTits in
@@ -237,7 +211,7 @@ theorem STSetting.isTI_sylowImg (S : STSetting G K) (R : Sylow 2 K)
   · right
     have hg' : g ∈ Subgroup.normalizer ((sylowImg R : Subgroup G) : Set G) := by
       rw [S.normalizer_sylowImg_eq R h]; exact hg
-    rw [conjSubgroup_eq_self_iff.mpr hg', inf_idem]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg', inf_idem]
   · left
     rw [eq_bot_iff]
     rintro x ⟨hxR, hxg⟩
@@ -249,7 +223,7 @@ theorem STSetting.isTI_sylowImg (S : STSetting G K) (R : Sylow 2 K)
     have hmem : x ∈ K ⊓ rightConjugate K g⁻¹ :=
       ⟨hxK, (mem_rightConjugate_iff K g⁻¹ x).mpr (by simpa using hgK)⟩
     have hox : Odd (orderOf x) := Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ hmem)
-    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_isPGroup (isPGroup_sylowImg R) hxR hox)
+    exact Subgroup.mem_bot.mpr (Quasithin.F53Push.eq_one_of_odd_of_mem (isPGroup_sylowImg R) hxR hox)
 
 
 theorem STSetting.eq_top_of_isCyclic_sylowImg (S : STSetting G K) (R : Sylow 2 K)

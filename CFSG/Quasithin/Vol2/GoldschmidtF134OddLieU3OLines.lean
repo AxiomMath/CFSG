@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,36 +22,12 @@ variable {X : Type*} [Group X] (p : ℕ)
 
 variable {p}
 
-theorem map_map_symm' {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (K : Subgroup X) :
-    (K.map φ.toMonoidHom).map φ.symm.toMonoidHom = K := by
-  ext x
-  simp
-
-theorem map_symm_map' {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (K : Subgroup Y) :
-    (K.map φ.symm.toMonoidHom).map φ.toMonoidHom = K := by
-  ext x
-  simp
-
-theorem map_map_conj {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (β : Y ≃* Y)
-    (K : Subgroup X) :
-    K.map (φ.trans (β.trans φ.symm)).toMonoidHom =
-      ((K.map φ.toMonoidHom).map β.toMonoidHom).map φ.symm.toMonoidHom := by
-  ext x
-  simp
-
-theorem map_map_symm_conj {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (β : Y ≃* Y)
-    (Q : Subgroup Y) :
-    (Q.map β.toMonoidHom).map φ.symm.toMonoidHom =
-      (Q.map φ.symm.toMonoidHom).map (φ.trans (β.trans φ.symm)).toMonoidHom := by
-  ext x
-  simp
-
 theorem OddLines.map {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) {P : Subgroup X}
     (h : OddLines p P) : OddLines p (P.map φ.toMonoidHom) := by
   obtain ⟨Φ, hΦ, hodd⟩ := h
   refine ⟨fun Q' => Φ (Q'.map φ.symm.toMonoidHom), fun α hα Q' hQ' => ?_, ?_⟩
   · have hβ : P.map (φ.trans (α.trans φ.symm)).toMonoidHom = P := by
-      rw [map_map_conj, hα, map_map_symm']
+      rw [map_map_conj, hα, map_symm_map_mulEquiv]
     have := hΦ (φ.trans (α.trans φ.symm)) hβ _ hQ'
     show Φ ((Q'.map α.toMonoidHom).map φ.symm.toMonoidHom)
     rw [map_map_symm_conj]
@@ -59,10 +37,10 @@ theorem OddLines.map {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) {P : Subg
       ext Q'
       constructor
       · rintro ⟨hle, hcard, hQ⟩
-        refine ⟨Q'.map φ.symm.toMonoidHom, ⟨?_, ?_, hQ⟩, map_symm_map' φ Q'⟩
+        refine ⟨Q'.map φ.symm.toMonoidHom, ⟨?_, ?_, hQ⟩, CFSG.map_symm_map' φ Q'⟩
         · calc Q'.map φ.symm.toMonoidHom ≤ (P.map φ.toMonoidHom).map φ.symm.toMonoidHom :=
                 Subgroup.map_mono hle
-            _ = P := map_map_symm' φ P
+            _ = P := map_symm_map_mulEquiv φ P
         · rw [← hcard]
           exact Nat.card_congr (Q'.equivMapOfInjective _ φ.symm.injective).toEquiv.symm
       · rintro ⟨Q, ⟨hle, hcard, hQ⟩, rfl⟩
@@ -70,7 +48,7 @@ theorem OddLines.map {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) {P : Subg
         · rw [← hcard]
           exact Nat.card_congr (Q.equivMapOfInjective _ φ.injective).toEquiv.symm
         · show Φ ((Q.map φ.toMonoidHom).map φ.symm.toMonoidHom)
-          rw [map_map_symm']
+          rw [map_symm_map_mulEquiv]
           exact hQ
     rw [hset, Set.ncard_image_of_injective _ (Subgroup.map_injective φ.injective)]
     exact hodd
@@ -78,7 +56,7 @@ theorem OddLines.map {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) {P : Subg
 theorem OddLines.of_map_eq {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) {P : Subgroup X}
     {P' : Subgroup Y} (hP : P.map φ.toMonoidHom = P') (h : OddLines p P') : OddLines p P := by
   have := h.map φ.symm
-  rwa [← hP, map_map_symm'] at this
+  rwa [← hP, map_symm_map_mulEquiv] at this
 
 @[expose] def PTorusProp (p : ℕ) (X : Type*) [Group X] : Prop :=
   ∀ P : Subgroup X, (∀ x ∈ P, x ^ p = 1) →

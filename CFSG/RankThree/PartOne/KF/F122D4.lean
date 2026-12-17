@@ -8,6 +8,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
 public import CFSG.RankThree.PartOne.KF.F122Sp
 public import CFSG.RankThree.PartOne.S11c.Sec66Exc
 public import CFSG.RankThree.PartOne.S11c.Sec66TModelsTw
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -16,7 +19,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley SteinbergBT
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.RankThree.PartOne.Sec66T
 open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.RankThree.PartTwo.Census (localRank_eq_of_mulEquiv)
@@ -30,7 +32,7 @@ theorem card_fixSubfield_cube_row {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 3 * f) hK3
   have hσfr : σ = fr ^ f := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr f c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr f c]
   have hσo : orderOf σ = 3 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 3 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
@@ -61,7 +63,7 @@ theorem two_le_localRank_graphFixedD4
         exact ⟨f⟩
   rw [localRank_eq_of_mulEquiv e₁ hp]
   have hσ₁3 : σ₁ ^ 3 = 1 := RingEquiv.ext fun c => by
-    rw [ringEquiv_pow_three_apply, hσ₁, hσ₁, hσ₁, ← pow_mul, ← pow_mul,
+    rw [iter_three, hσ₁, hσ₁, hσ₁, ← pow_mul, ← pow_mul,
       show 2 ^ d * (2 ^ d * 2 ^ d) = (2 ^ d) ^ 3 by ring, hq3]
     rfl
   obtain ⟨ι, η, hι, hη, hcomm⟩ :=
@@ -129,7 +131,7 @@ theorem kf122Row3_holds
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ 2 ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]

@@ -81,41 +81,16 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
 public import Certificates.Certificate7022
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8021
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate4103
 public import Certificates.Certificate7067
 public import Certificates.Certificate17000
 public import Certificates.Certificate17022
@@ -131,7 +106,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Walter.Defs
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -202,11 +178,11 @@ theorem stmt12_2_2_of_inputs
       have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := by
         have := le_normalizer_conjClosure (conjClosure V T) (Subgroup.normalizer (L : Set G))
         rwa [← h2, ← h1] at this
-      exact ⟨h1, hTV, fun m hm => Or.inl (conjugate_eq_self_of_mem_normalizer (hMV hm)),
+      exact ⟨h1, hTV, fun m hm => Or.inl (CFSG.Quasithin.SteinbergBS.conjugate_of_mem_normalizer (hMV hm)),
         Or.inl hMV⟩
     · refine ⟨h1, hTV, fun m hm => ?_, Or.inr hC⟩
       by_cases hmV : m ∈ Subgroup.normalizer (V : Set G)
-      · exact Or.inl (conjugate_eq_self_of_mem_normalizer hmV)
+      · exact Or.inl (CFSG.Quasithin.SteinbergBS.conjugate_of_mem_normalizer hmV)
       · exact Or.inr (hTI m hm hmV)
     · exfalso
       obtain ⟨hVM, hVsum, hVinf, hniso⟩ := hall t ht htN

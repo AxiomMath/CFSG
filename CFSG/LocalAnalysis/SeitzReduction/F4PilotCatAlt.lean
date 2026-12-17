@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatCovers
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -17,7 +19,7 @@ open scoped Nat
 theorem card_of_lieModel_PSp_three_two {D : Type} [Group D] {f : ℕ}
     (h : LieModel D .PSp 3 2 f) :
     Nat.card D = (2 ^ f) ^ 9 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 4 - 1) * ((2 ^ f) ^ 6 - 1)) := by
-  have hcl := statedClassicalModel_of_lieModel_psp h
+  have hcl := GH74.Generic.stated_of_lieModel_PSp h
   have hf : 1 ≤ f := hcl.1.2.1
   have hgcd : Nat.gcd 2 (2 ^ f - 1) = 1 := by
     apply Nat.coprime_two_left.mpr
@@ -43,7 +45,7 @@ theorem two_pow_lt_factorial {f : ℕ} (hf : 1 ≤ f) : 2 ^ (21 * f + 1) < (9 * 
 
 theorem two_pow_nine_le_card_of_lieModel_PSp_three_two {D : Type} [Group D] {f : ℕ}
     (h : LieModel D .PSp 3 2 f) : 2 ^ 9 ≤ Nat.card D := by
-  have hf : 1 ≤ f := (statedClassicalModel_of_lieModel_psp h).1.2.1
+  have hf : 1 ≤ f := (GH74.Generic.stated_of_lieModel_PSp h).1.2.1
   rw [card_of_lieModel_PSp_three_two h]
   have hq : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
@@ -63,7 +65,7 @@ theorem two_pow_nine_le_card_of_lieModel_PSp_three_two {D : Type} [Group D] {f :
 theorem card_of_lieModel_PSp_three_two_ne {D : Type} [Group D] {f : ℕ}
     (h : LieModel D .PSp 3 2 f) {m : ℕ} (hm : 2 ≤ m) : Nat.card D ≠ m ! / 2 := by
   intro hcard
-  have hf : 1 ≤ f := (statedClassicalModel_of_lieModel_psp h).1.2.1
+  have hf : 1 ≤ f := (GH74.Generic.stated_of_lieModel_PSp h).1.2.1
   have hD := card_of_lieModel_PSp_three_two h
   set q := 2 ^ f with hq
   set A := (q ^ 2 - 1) * (q ^ 4 - 1) * (q ^ 6 - 1) with hA
@@ -111,7 +113,7 @@ theorem catSp6Alternating : CatSp6Alternating := by
     rw [hσ1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have hPC : ProperFixedComponent σ P :=
-    ⟨hσσ, hPF, hPsub ▸ LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD, hPne⟩
+    ⟨hσσ, hPF, hPsub ▸ GH74.E2.isPComponent_two_of_component hD, hPne⟩
   have hcardP : Nat.card P = Nat.card D :=
     card_map_of_injective (fixedSubgroup σ).subtype_injective
   have hdvdS : Nat.card D ∣ Nat.card S := hcardP ▸ card_subgroup_dvd_card P
@@ -128,10 +130,10 @@ theorem catSp6Alternating : CatSp6Alternating := by
   ·
     set L := P.subgroupOf (fixedSubgroup σ) with hLdef
     let eLD : L ≃* D := MulEquiv.subgroupCongr hPsub
-    have hsD : IsSimpleGroup D := isSimpleGroup_of_lieModel_PSp hD6
+    have hsD : IsSimpleGroup D := ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hD6
     have hsL : IsSimpleGroup L := eLD.isSimpleGroup
     have hqL : IsQuasisimple L := (LocalAnalysis.ComponentInitial.isQuasisimple_congr eLD).2 hD.1
-    have hZL : center L = ⊥ := center_eq_bot_of_isQuasisimple hqL hsL
+    have hZL : center L = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hqL hsL
     obtain ⟨-, ⟨eZ⟩⟩ := hPC.fusionZStar_equiv_of_quasisimple hqL
     let eP : P ⧸ Open.fusionZStar P ≃* D :=
       (eZ.trans ((QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot)).trans

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A76S2c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,16 +30,6 @@ omit [Finite G] in
 theorem comm_mem_UH {u x : G} (hu : u ∈ H) (hx : x ∈ conjClosure V H) :
     u * x * u⁻¹ * x⁻¹ ∈ conjClosure V H :=
   Subgroup.mul_mem _ (conj_mem_UH hu hx) (Subgroup.inv_mem _ hx)
-
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {b x : M} (hb2 : b ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers b) : x = 1 ∨ x = b := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, show b ^ (2 : ℤ) = 1 by exact_mod_cast hb2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, show b ^ (2 : ℤ) = 1 by exact_mod_cast hb2, one_zpow, one_mul,
-      zpow_one]
 
 namespace Ctx
 
@@ -110,7 +101,7 @@ theorem comm_le_preimage [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosur
   rw [e, map_inv, show C.piU ⟨u * x * u⁻¹ * x⁻¹, comm_mem_UH hu' hx⟩ =
     commHom (FixR.rho C.h91 ⟨u, hu'⟩) (C.piU ⟨x, hx⟩) from h]
   refine Subgroup.inv_mem _ ?_
-  rcases eq_one_or_eq_of_mem_zpowers hb2 hρu with h | h
+  rcases mem_zpowers_of_sq hb2 hρu with h | h
   · rw [h, commHom_apply, MulAut.one_apply, mul_inv_cancel]
     exact Subgroup.one_mem _
   · rw [h]

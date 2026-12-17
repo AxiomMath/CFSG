@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Layer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,7 +19,7 @@ theorem sup_conj (hz : z * z = 1) {L₁ L₂ : Subgroup K}
     (hL₂ : L₂ = L₁.map (MulAut.conj z).toMonoidHom) :
     ∀ x ∈ L₁ ⊔ L₂, z * x * z⁻¹ ∈ L₁ ⊔ L₂ := by
   have hL₁ : L₂.map (MulAut.conj z).toMonoidHom = L₁ := by
-    rw [hL₂]; exact map_conj_conj hz L₁
+    rw [hL₂]; exact map_conj_map_conj_of_mul_self hz L₁
   have hle : L₁ ⊔ L₂ ≤ (L₁ ⊔ L₂).comap (MulAut.conj z).toMonoidHom := by
     refine sup_le ?_ ?_
     · rw [← Subgroup.map_le_iff_le_comap, ← hL₂]
@@ -32,7 +35,7 @@ theorem fixed_decomp {N R : Subgroup K} (hNR : N ⊓ R = ⊥) (hN : ∀ x ∈ N,
     (h : z * (n * r) = (n * r) * z) : z * n = n * z ∧ z * r = r * z := by
   have h1 : (z * n * z⁻¹) * (z * r * z⁻¹) = n * r := by
     calc (z * n * z⁻¹) * (z * r * z⁻¹) = z * (n * r) * z⁻¹ := by group
-      _ = n * r := conj_eq_self_iff.2 h
+      _ = n * r := conj_eq_iff_commute.2 h
   have h2 : n⁻¹ * (z * n * z⁻¹) = r * (z * r * z⁻¹)⁻¹ := by
     have : n⁻¹ * (z * n * z⁻¹) * (z * r * z⁻¹) = r := by
       calc n⁻¹ * (z * n * z⁻¹) * (z * r * z⁻¹) = n⁻¹ * ((z * n * z⁻¹) * (z * r * z⁻¹)) := by group
@@ -48,7 +51,7 @@ theorem fixed_decomp {N R : Subgroup K} (hNR : N ⊓ R = ⊥) (hN : ∀ x ∈ N,
   have h5 : z * r * z⁻¹ = r := by
     rw [h4] at h1
     exact mul_left_cancel h1
-  exact ⟨conj_eq_self_iff.1 h4, conj_eq_self_iff.1 h5⟩
+  exact ⟨conj_eq_iff_commute.1 h4, conj_eq_iff_commute.1 h5⟩
 
 theorem center_sup_eq_bot (hF : fittingSubgroup K = ⊥) {L₁ L₂ : Subgroup K}
     (h₁ : IsComponent L₁) (h₂ : IsComponent L₂) :
@@ -58,14 +61,14 @@ theorem center_sup_eq_bot (hF : fittingSubgroup K = ⊥) {L₁ L₂ : Subgroup K
   · subst hne
     rw [sup_idem] at hx hc
     exact eq_one_of_commute_of_simple (component_isSimple hF h₁) (component_nonab hF h₁) hx hc
-  · have hcom := component_commute h₁ h₂ hne
+  · have hcom := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h₁ h₂ hne
     have hle : L₂ ≤ centralizer (L₁ : Set K) := fun b hb =>
       mem_centralizer_iff.2 fun a ha => hcom a ha b hb
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hle hx
     have ha1 : a = 1 := by
       refine eq_one_of_commute_of_simple (component_isSimple hF h₁) (component_nonab hF h₁) ha
         fun y hy => ?_
-      have this := hc y (mem_sup_left hy)
+      have this := hc y (Subgroup.mem_sup_left hy)
       have hyb : y * b = b * y := (hcom y hy b hb)
       have h1 : (y * a) * b = (a * y) * b := by
         calc (y * a) * b = y * (a * b) := by rw [mul_assoc]
@@ -77,7 +80,7 @@ theorem center_sup_eq_bot (hF : fittingSubgroup K = ⊥) {L₁ L₂ : Subgroup K
     have hb1 : b = 1 := by
       refine eq_one_of_commute_of_simple (component_isSimple hF h₂) (component_nonab hF h₂) hb
         fun y hy => ?_
-      have this := hc y (mem_sup_right hy)
+      have this := hc y (Subgroup.mem_sup_right hy)
       have hay : a * y = y * a := hcom a ha y hy
       have h1 : a * (y * b) = a * (b * y) := by
         calc a * (y * b) = (a * y) * b := by rw [mul_assoc]

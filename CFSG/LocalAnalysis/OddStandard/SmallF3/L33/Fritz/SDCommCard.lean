@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDKern
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,32 +15,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} (ctx : SDCtx X
 
 @[expose] noncomputable def chat (k' : X) : Subgroup ↥(centralizer ({t} : Set X)) :=
   (Subgroup.centralizer ({ctx.actX k'} : Set (MulAut ↥L))).comap ctx.act
-
-private theorem card_comap_of_surjective {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (hf : Function.Surjective f) (D : Subgroup H) :
-    Nat.card ↥(D.comap f) = Nat.card ↥f.ker * Nat.card ↥D := by
-  have h := Subgroup.card_ker_mul_card_of_surjective (f.subgroupComap_surjective D hf)
-  have hker : (f.subgroupComap D).ker = f.ker.subgroupOf (D.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    exact Subtype.ext_iff
-  rw [hker, Nat.card_congr
-    (Subgroup.subgroupOfEquivOfLe (MonoidHom.ker_le_comap f D)).toEquiv] at h
-  exact h.symm
-
-private theorem card_centralizer_eq_of_isConj {G : Type*} [Group G] {a b : G}
-    (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer ({a} : Set G)) =
-      Nat.card (Subgroup.centralizer ({b} : Set G)) := by
-  have horbit : MulAction.orbitRel (ConjAct G) G a b := by
-    rw [ConjAct.orbitRel_conjAct]; exact h
-  calc Nat.card (Subgroup.centralizer ({a} : Set G))
-      = Nat.card (MulAction.stabilizer (ConjAct G) a) :=
-        Subgroup.nat_card_centralizer_nat_card_stabilizer a
-    _ = Nat.card (MulAction.stabilizer (ConjAct G) b) :=
-        Nat.card_congr (MulAction.stabilizerEquivStabilizerOfOrbitRel horbit).toEquiv
-    _ = Nat.card (Subgroup.centralizer ({b} : Set G)) :=
-        (Subgroup.nat_card_centralizer_nat_card_stabilizer b).symm
 
 omit [Finite X] in
 private theorem mulAut_conj_mul (φ : MulAut ↥L) (a : ↥L) :
@@ -111,21 +88,21 @@ private theorem card_centralizer_actX {k' : X}
   obtain ⟨h2, houter⟩ := actX_k'_isOuterInv ctx hk'
   have hconj : IsConj (ctx.actX k') ctx.M.F.k :=
     ctx.M.outer_involutions_conj h2 houter ctx.M.F.k_sq ctx.M.F.k_outer
-  rw [card_centralizer_eq_of_isConj hconj, ctx.M.F.card_centralizer_k]
+  rw [natCard_centralizer_eq_of_isConj hconj, ctx.M.F.card_centralizer_k]
 
 private theorem card_ker_act : Nat.card ↥ctx.act.ker = 2 := by
-  have hτker : (⟨t, SD.t_mem_C⟩ : ↥(centralizer ({t} : Set X))) ∈ ctx.act.ker := by
-    rw [MonoidHom.mem_ker, ← ctx.actX_of_mem SD.t_mem_C]
-    exact (ctx.actX_eq_one_iff SD.t_mem_C).mpr (Or.inr rfl)
+  have hτker : (⟨t, t_mem_C⟩ : ↥(centralizer ({t} : Set X))) ∈ ctx.act.ker := by
+    rw [MonoidHom.mem_ker, ← ctx.actX_of_mem t_mem_C]
+    exact (ctx.actX_eq_one_iff t_mem_C).mpr (Or.inr rfl)
   have hker_eq : ctx.act.ker =
-      Subgroup.zpowers (⟨t, SD.t_mem_C⟩ : ↥(centralizer ({t} : Set X))) := by
+      Subgroup.zpowers (⟨t, t_mem_C⟩ : ↥(centralizer ({t} : Set X))) := by
     refine le_antisymm ?_ (Subgroup.zpowers_le.mpr hτker)
     intro g hg
     rw [MonoidHom.mem_ker] at hg
     have hgX : ctx.actX (g : X) = 1 := by rw [ctx.actX_of_mem g.2]; exact hg
     rcases (ctx.actX_eq_one_iff g.2).mp hgX with h1 | ht
     · rw [show g = 1 from Subtype.ext h1]; exact Subgroup.one_mem _
-    · rw [show g = ⟨t, SD.t_mem_C⟩ from Subtype.ext ht]; exact Subgroup.mem_zpowers _
+    · rw [show g = ⟨t, t_mem_C⟩ from Subtype.ext ht]; exact Subgroup.mem_zpowers _
   rw [hker_eq, Nat.card_zpowers, Subgroup.orderOf_mk, ctx.A.orderOf_t]
 
 theorem card_chat {k' : X} (hk' : k' = ctx.C.k ∨ k' = ctx.S.z * ctx.C.k) :
@@ -134,7 +111,7 @@ theorem card_chat {k' : X} (hk' : k' = ctx.C.k ∨ k' = ctx.S.z * ctx.C.k) :
     intro φ
     obtain ⟨g, hg, hgφ⟩ := ctx.exists_actX_eq φ
     exact ⟨⟨g, hg⟩, by rw [← ctx.actX_of_mem hg]; exact hgφ⟩
-  have h := card_comap_of_surjective ctx.act hsurj
+  have h := Semidihedral.FixedFieldCentralizer.preimage_card ctx.act hsurj
     (Subgroup.centralizer ({ctx.actX k'} : Set (MulAut ↥L)))
   simp only [chat]
   rw [h, card_ker_act ctx, card_centralizer_actX ctx hk']
@@ -265,7 +242,7 @@ theorem card_T_inf_chat {k' : X} (hk' : k' = ctx.C.k ∨ k' = ctx.S.z * ctx.C.k)
         Set (Perm (ZMod 8)))).comap ctx.A.ψ) = Nat.card ↥ctx.A.ψ.ker *
       Nat.card ↥(Subgroup.centralizer ({ctx.A.ψ ⟨k', hk'T⟩} : Set (Perm (ZMod 8))) ⊓
         ctx.A.ψ.range) := by
-    have h := card_comap_of_surjective ctx.A.ψ.rangeRestrict
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card ctx.A.ψ.rangeRestrict
       ctx.A.ψ.rangeRestrict_surjective
       ((Subgroup.centralizer ({ctx.A.ψ ⟨k', hk'T⟩} : Set (Perm (ZMod 8))) ⊓
         ctx.A.ψ.range).subgroupOf ctx.A.ψ.range)

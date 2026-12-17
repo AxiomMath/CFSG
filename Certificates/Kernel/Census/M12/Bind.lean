@@ -35,9 +35,6 @@ theorem binds : Binds 24 5 M12C.S 12 5 M12C.BP m12S m12BaseArr := by
     decide +kernel
   exact ⟨by norm_num, by norm_num, by norm_num, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
-theorem hperm : allN 12 (fun j => permOK 24 5 (mask 5) (24 * 5) (M12C.S j) (M12C.SI j)) = true := by
-  quickRfl
-
 theorem kCanon : canonP 24 5 m12SG m12Nodes m12CS m12WCS = true := by quickRfl
 
 theorem kE0 : m12E0P.toList.all (canon1 24 5) = true := by quickRfl

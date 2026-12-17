@@ -10,10 +10,7 @@ public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Sporadic.Co2Schreier.TextCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.SylowCheck
 public meta import CFSG.Sporadic.Co2Schreier.CoreCheck
-public meta import CFSG.Sporadic.Co2Cert.FaithfulCheck
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
 
@@ -127,20 +124,5 @@ theorem card_cosetH_le :
       · exact le_rfl
       · exact card_cosetH_le f (j + 1) (by omega) _ _
           (rep_compA hp (rep_thT hj13 (Finset.mem_range.1 hk)))
-
-open scoped Classical in
-theorem card_locH3_le :
-    Nat.card locH3 ≤ 1474560 := by
-  have h := card_cosetH_le 13 0 rfl 1 (idA 2300) rep_idA
-  rw [beq_iff_eq.1 thirdFacts.dfs] at h
-  have he : cosetH 0 1 = Finset.univ.filter fun g => g ∈ locH3 := by
-    ext g
-    rw [mem_cosetH, inv_one, one_mul, stabB_zero, Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and]
-    exact ⟨fun h => h.1, fun h => ⟨h, (Subgroup.mem_inf.1 h).1⟩⟩
-  rw [he] at h
-  rw [show Nat.card locH3 = Nat.card (Finset.univ.filter fun g => g ∈ locH3) from
-    Nat.card_congr (Equiv.subtypeEquivRight fun g => by simp), Nat.card_eq_finsetCard]
-  exact h
 
 end CFSG.Sporadic.Co2Schreier

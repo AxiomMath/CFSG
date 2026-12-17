@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27HaradaLocal
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveEndBalanced
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitInputs
 public import CFSG.ClassicalInvolution.SmallCases.Rank3NormalEight
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_E8_two_part (c : Local27 N X t) :
   have hVinf : kleinIn e ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hy, hyt⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt hyt with rfl | rfl
+    rcases mem_zpowers_involution htt hyt with rfl | rfl
     · exact one_mem _
     · exact absurd (kleinIn_le e hy) c.t_not_mem_X
   have hcard : Nat.card ↥(kleinIn e ⊔ zpowers t) = 8 := by
@@ -46,7 +48,7 @@ theorem exists_E8_two_part (c : Local27 N X t) :
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hVt x).1 hx
     have hbb : b * b = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt hb with rfl | rfl
+      rcases mem_zpowers_involution htt hb with rfl | rfl
       · exact one_mul 1
       · exact htt
     have haa : a * a = 1 := mul_self_of_mem_kleinIn e ha
@@ -57,14 +59,14 @@ theorem exists_E8_two_part (c : Local27 N X t) :
     rw [pow_two]; exact hsq x hx⟩, hcard, ?_⟩
   intro g hg hg2
   have hgE : ∀ x ∈ kleinIn e ⊔ zpowers t, x * g = g * x := mem_centralizer_iff.1 hg
-  have htg : t * g = g * t := hgE t (mem_sup_right (mem_zpowers t))
+  have htg : t * g = g * t := hgE t (Subgroup.mem_sup_right (mem_zpowers t))
   have hgH : g ∈ centralizer ({t} : Set N) := mem_centralizer_singleton_iff.2 htg.symm
   let gM : normalizer (X : Set N) := ⟨g, c.centralizer_t_le_normalizer hgH⟩
   have hρ : ∀ w : alternatingGroup (Fin 5), (w : Perm (Fin 5)) ∈ kleinFive →
       rhoOf e gM * (w : Perm (Fin 5)) = (w : Perm (Fin 5)) * rhoOf e gM := by
     intro w hw
     have hv : altIncl e w ∈ kleinIn e := (mem_kleinIn_iff e).2 ⟨w, hw, rfl⟩
-    have hvg : altIncl e w * g = g * altIncl e w := hgE _ (mem_sup_left hv)
+    have hvg : altIncl e w * g = g * altIncl e w := hgE _ (Subgroup.mem_sup_left hv)
     let vM : normalizer (X : Set N) := ⟨altIncl e w, le_normalizer (altIncl_mem e w)⟩
     have h1 : vM * gM = gM * vM := Subtype.ext hvg
     have h2 := congrArg (rhoOf e) h1
@@ -90,7 +92,7 @@ theorem exists_E8_two_part (c : Local27 N X t) :
   have hv₀2 : IsPGroup 2 (zpowers (altIncl e w₀)) :=
     isPGroup_zpowers_of_mul_self (mul_self_of_mem_kleinIn e hv₀E)
   have hcom : g * (altIncl e w₀)⁻¹ = (altIncl e w₀)⁻¹ * g := by
-    have := hgE _ (mem_sup_left hv₀E)
+    have := hgE _ (Subgroup.mem_sup_left hv₀E)
     calc g * (altIncl e w₀)⁻¹ = (altIncl e w₀)⁻¹ * (altIncl e w₀ * g) * (altIncl e w₀)⁻¹ := by
           group
       _ = (altIncl e w₀)⁻¹ * g := by rw [this]; group
@@ -101,7 +103,7 @@ theorem exists_E8_two_part (c : Local27 N X t) :
   have hrt : g * (altIncl e w₀)⁻¹ ∈ zpowers t := c.mem_zpowers_of_isPGroup ⟨hrH, hrC⟩ hr2
   have : g = (g * (altIncl e w₀)⁻¹) * altIncl e w₀ := by group
   rw [this]
-  exact Subgroup.mul_mem _ (mem_sup_right hrt) (mem_sup_left hv₀E)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hrt) (Subgroup.mem_sup_left hv₀E)
 
 theorem harada27 (hHar : ComponentClassification.HSFLit.HaradaInput)
     (c : Local27 N X t) :

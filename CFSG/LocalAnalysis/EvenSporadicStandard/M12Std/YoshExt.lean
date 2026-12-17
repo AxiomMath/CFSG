@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshModelBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,9 +72,6 @@ theorem extHom_comm_tauP (σ : Equiv.Perm (Fin 12)) : extHom σ * tauP = tauP * 
     rw [tauP_apply_lt _ hlt]
   · rw [extHom_apply_ge σ i h, extHom_apply_ge σ _ (tauP_apply_ge i h)]
 
-theorem zmod_two_cases (v : ZMod 2) : v = 0 ∨ v = 1 := by
-  revert v; decide
-
 @[expose] noncomputable def tauPow (a : Multiplicative (ZMod 2)) : Equiv.Perm (Fin 14) :=
   tauP ^ (Multiplicative.toAdd a).val
 
@@ -96,7 +94,7 @@ theorem tauPow_apply_lt (a : Multiplicative (ZMod 2)) (i : Fin 14) (h : i.val < 
 theorem tauPow_apply_twelve (a : Multiplicative (ZMod 2)) :
     (tauPow a ⟨12, by omega⟩).val = 12 + (Multiplicative.toAdd a).val := by
   have hv : (Multiplicative.toAdd a).val = 0 ∨ (Multiplicative.toAdd a).val = 1 := by
-    rcases zmod_two_cases (Multiplicative.toAdd a) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd a) with h | h
     · left; rw [h]; rfl
     · right; rw [h]; rfl
   unfold tauPow
@@ -170,3 +168,25 @@ theorem rep_tauT : Rep 14 tauT tauP := by
       omega
 
 end CFSG.EvenSporadicStandard.M12Std.Yosh
+
+end
+
+namespace CFSG.KD.Yosh26900
+open CFSG.Sporadic.SmallOddCore
+open CFSG.EvenSporadicStandard.M12Std
+set_option maxRecDepth 400000
+
+public theorem tp_tbl14 (σ : Equiv.Perm (Fin 12)) : tp 14 (Yosh.tbl14 σ) = Yosh.extHom σ :=
+  CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep (co2Rep_natArr_iff.2 (Yosh.rep_tbl14 σ))
+
+end CFSG.KD.Yosh26900
+
+namespace CFSG.KD.Yosh26900
+open CFSG.Sporadic.SmallOddCore
+open CFSG.EvenSporadicStandard.M12Std
+set_option maxRecDepth 400000
+
+public theorem tp_tauT : tp 14 Yosh.tauT = Yosh.tauP :=
+  CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep (co2Rep_natArr_iff.2 Yosh.rep_tauT)
+
+end CFSG.KD.Yosh26900

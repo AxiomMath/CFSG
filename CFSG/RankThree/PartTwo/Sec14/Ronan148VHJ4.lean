@@ -13,11 +13,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open CFSG.RankThree.PartTwo.Sec4.Ronan148V (IsSec)
 open scoped commutatorElement
 
-theorem isSec_congr_left {S S' X : Type*} [Group S] [Group S'] [Group X] (e : S ≃* S')
-    (h : IsSec S X) : IsSec S' X := by
-  obtain ⟨H, f, hf⟩ := h
-  exact ⟨H, e.toMonoidHom.comp f, e.surjective.comp hf⟩
-
 section Certificates
 
 @[expose] def Step148HJHJCent4 : Prop :=

@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.U3Assembly
 public import CFSG.Quasithin.H13.U3FrameKernel
 public import CFSG.Quasithin.H13.StatementsL2
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -15,48 +18,21 @@ open scoped IsMulCommutative Pointwise
 
 variable {G : Type} [Group G]
 
-theorem mem_zornO0 {K : Type} [Field K] {x : Multiplicative (quasithinZorn K)} :
-    x ∈ zornO0 K ↔ (Multiplicative.toAdd x).1 + (Multiplicative.toAdd x).2.2.2 = 0 :=
-  Iff.rfl
-
-theorem mem_zornR {K : Type} [Field K] {x : Multiplicative (quasithinZorn K)} :
-    x ∈ zornR K ↔ ∃ c : K, Multiplicative.toAdd x = (c, 0, 0, c) :=
-  Iff.rfl
-
-theorem card_zornO0 (K : Type) [Field K] [Finite K] : Nat.card (zornO0 K) = Nat.card K ^ 7 := by
-  let e : ↥(zornO0 K) ≃ K × (Fin 3 → K) × (Fin 3 → K) :=
-    { toFun := fun x => ((Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).1,
-        (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).2.1,
-        (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).2.2.1)
-      invFun := fun y => ⟨Multiplicative.ofAdd (y.1, y.2.1, y.2.2, -y.1),
-        mem_zornO0.2 (add_neg_cancel y.1)⟩
-      left_inv := fun x => by
-        obtain ⟨x, hx⟩ := x
-        have hx' := neg_eq_of_add_eq_zero_right (mem_zornO0.1 hx)
-        apply Subtype.ext
-        apply Multiplicative.toAdd.injective
-        change ((Multiplicative.toAdd x).1, (Multiplicative.toAdd x).2.1,
-          (Multiplicative.toAdd x).2.2.1, -(Multiplicative.toAdd x).1) = Multiplicative.toAdd x
-        rw [hx']
-      right_inv := fun y => rfl }
-  rw [Nat.card_congr e, Nat.card_prod, Nat.card_prod, Nat.card_fun, Nat.card_fin]
-  ring
-
 theorem card_zornR_subgroupOf (K : Type) [Field K] [Finite K] (h2 : (2 : K) = 0) :
     Nat.card ((zornR K).subgroupOf (zornO0 K)) = Nat.card K := by
   have hle : zornR K ≤ zornO0 K := by
     intro x hx
-    obtain ⟨c, hc⟩ := mem_zornR.1 hx
-    rw [mem_zornO0, hc]
+    obtain ⟨c, hc⟩ := G64.mem_zornR.1 hx
+    rw [G64.mem_zornO0, hc]
     change c + c = 0
     rw [← two_mul, h2, zero_mul]
   let e : K ≃ ↥(zornR K) :=
-    { toFun := fun c => ⟨Multiplicative.ofAdd (c, 0, 0, c), mem_zornR.2 ⟨c, rfl⟩⟩
+    { toFun := fun c => ⟨Multiplicative.ofAdd (c, 0, 0, c), G64.mem_zornR.2 ⟨c, rfl⟩⟩
       invFun := fun x => (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).1
       left_inv := fun c => rfl
       right_inv := fun x => by
         obtain ⟨x, hx⟩ := x
-        obtain ⟨c, hc⟩ := mem_zornR.1 hx
+        obtain ⟨c, hc⟩ := G64.mem_zornR.1 hx
         apply Subtype.ext
         apply Multiplicative.toAdd.injective
         change ((Multiplicative.toAdd x).1, 0, 0, (Multiplicative.toAdd x).1) =
@@ -68,7 +44,7 @@ theorem card_zornQ_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K 
     Nat.card (↥(zornO0 K) ⧸ (zornR K).subgroupOf (zornO0 K)) = 64 := by
   have h2 : (2 : K) = 0 := by
     have := Fintype.ofFinite K
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, hK] at h
     exact_mod_cast h
   have h1 := card_eq_card_quotient_mul_card_subgroup ((zornR K).subgroupOf (zornO0 K))
@@ -162,51 +138,6 @@ theorem inf_centralizer_subgroupOf_eq_pCore {L V : Subgroup G}
       rwa [mul_inv_cancel_left] at this
     exact (mem_subgroupOf.1 h2).2
 
-theorem exists_pow_two_pow_mem_of_mem_sup {L T : Subgroup G} (hT : IsPGroup 2 T)
-    (hTL : T ≤ normalizer (L : Set G)) {c : G} (hc : c ∈ L ⊔ T) : ∃ k : ℕ, c ^ 2 ^ k ∈ L := by
-  have hc' : c ∈ (L : Set G) * (T : Set G) := by
-    rw [← coe_mul_of_right_le_normalizer_left L T hTL]
-    exact hc
-  obtain ⟨l, hl, t, ht, rfl⟩ := hc'
-  have key : ∀ n : ℕ, ∃ l' ∈ L, (l * t) ^ n = l' * t ^ n := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, one_mem _, by simp⟩
-    | succ n ih =>
-      obtain ⟨l', hl', h⟩ := ih
-      refine ⟨l' * (t ^ n * l * (t ^ n)⁻¹), mul_mem hl' ?_, ?_⟩
-      · exact (mem_normalizer_iff.1 (hTL (pow_mem ht n)) l).1 hl
-      · rw [pow_succ, h]
-        group
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have htk : t ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨l', hl', h⟩ := key (2 ^ k)
-  exact ⟨k, by rw [h, htk, mul_one]; exact hl'⟩
-
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    normalizer (V : Set G) ≤ normalizer (centralizer (V : Set G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hx v hv
-    have h1 : g⁻¹ * v * g ∈ V := by
-      have := (mem_normalizer_iff.1 (inv_mem hg) v).1 hv
-      rwa [inv_inv] at this
-    have h2 := hx _ h1
-    calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h2]
-      _ = g * x * g⁻¹ * v := by group
-  · intro hx v hv
-    have h1 : g * v * g⁻¹ ∈ V := (mem_normalizer_iff.1 hg v).1 hv
-    have h2 := hx _ h1
-    calc v * x = g⁻¹ * ((g * v * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * v * g⁻¹)) * g := by rw [h2]
-      _ = x * v := by group
-
 theorem inf_centralizer_eq_pCoreOf_sup [Finite G] {T L V : Subgroup G}
     (hT : IsSylowTwoOf T (L ⊔ T)) (hTL : T ≤ normalizer (L : Set G))
     (hLV : L ≤ normalizer (V : Set G)) (hTV : T ≤ normalizer (V : Set G))
@@ -217,7 +148,7 @@ theorem inf_centralizer_eq_pCoreOf_sup [Finite G] {T L V : Subgroup G}
     (le_centralizer_iff.1 hVO))
   have hC2 : IsPGroup 2 ↥((L ⊔ T) ⊓ centralizer (V : Set G)) := by
     intro c
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_mem_of_mem_sup hT.2.1 hTL c.2.1
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT.2.1 hTL c.2.1
     have hkC : (c : G) ^ 2 ^ k ∈ L ⊓ centralizer (V : Set G) := ⟨hk, pow_mem c.2.2 _⟩
     obtain ⟨m, hm⟩ := hCL ⟨_, hkC⟩
     have hm' : ((c : G) ^ 2 ^ k) ^ 2 ^ m = 1 := by
@@ -228,7 +159,7 @@ theorem inf_centralizer_eq_pCoreOf_sup [Finite G] {T L V : Subgroup G}
   have hEV : L ⊔ T ≤ normalizer (V : Set G) := sup_le hLV hTV
   have hCn : (((L ⊔ T) ⊓ centralizer (V : Set G)).subgroupOf (L ⊔ T)).Normal := by
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 ?_
-    exact (le_inf le_normalizer (hEV.trans (normalizer_le_normalizer_centralizer V))).trans
+    exact (le_inf le_normalizer (hEV.trans (normalizer_le_normalizer_CE V))).trans
       inf_normalizer_le_normalizer_inf
   have hCO : (L ⊔ T) ⊓ centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) :=
     LieType.BorelTits.le_pCoreOf 2 inf_le_left hCn hC2
@@ -324,7 +255,7 @@ theorem u3_internal_frame_producer
     (h1332 : Stmt13_3_2) : U3InternalFrameProducer := by
   intro G _ _ T L hH hU3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := isSimpleGroup_of_lieModel_PSU hU3
+  have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := OddStandard.SmallF3.Omega.l515S_simple_of_u33 hU3
   obtain ⟨-, ⟨hTL, -⟩, ⟨⟨V, hV⟩, hVall⟩, -⟩ := h1332 G T L hH L hH.faithful
   obtain ⟨hVT, hTV, -, hcomm, hmod⟩ := hVall V hV
   obtain ⟨hVR, hV1, hLV, -, hVlt, hirr, -⟩ := hV
@@ -335,7 +266,7 @@ theorem u3_internal_frame_producer
   have hVC : V ≤ centralizer (pCoreOf 2 (L ⊔ T) : Set G) :=
     fun v hv => mem_centralizer_iff.2 fun k hk => (hVf v hv).2.1 k hk
   have hV2 : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => (hVf v hv).2.2
-  have hVe : IsElementaryAbelian 2 V := BlueprintB2.isElementaryAbelian_iff.2
+  have hVe : IsElementaryAbelian 2 V := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2
     ⟨fun a ha b hb => ((hVf a ha).2.1 b (hVO hb)).symm, hV2⟩
   have hLC : ¬ L ≤ centralizer (V : Set G) := fun h =>
     (lt_irrefl _) (lt_of_lt_of_le hVlt (le_inf le_rfl (le_centralizer_iff.1 h)))
@@ -348,7 +279,7 @@ theorem u3_internal_frame_producer
     rw [Nat.card_congr (e1.trans e2.symm).toEquiv]
     exact card_u33G
   have haut : Nat.card (autOn L V) = 6048 := by
-    rw [card_autOn_eq_relIndex hLV, Subgroup.relIndex, hK1, index_eq_card, hcardL]
+    rw [AutOn.card_autOn_eq_relIndex hLV, Subgroup.relIndex, hK1, index_eq_card, hcardL]
   have hcase : G2NaturalDerived (V := ↥V) (autOn L V) ⊤ ⊥ 1 ∧
       V ⊓ centralizer (L : Set G) = ⊥ := by
     rcases hmod with ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, h⟩ | ⟨-, h, -⟩ | ⟨-, h, h'⟩
@@ -398,7 +329,7 @@ theorem u3_internal_frame_producer
     · exact Or.inl (h.trans hCL0)
     · exact Or.inr h
   have hnt : ∃ l ∈ L, ∃ v ∈ V, l * v * l⁻¹ ≠ v := by
-    obtain ⟨v, hv, hvn⟩ := IsConcreteLE.exists_of_lt hVlt
+    obtain ⟨v, hv, hvn⟩ := exists_mem_notMem_of_lt hVlt
     have hvC : v ∉ centralizer (L : Set G) := fun h => hvn ⟨hv, h⟩
     rw [mem_centralizer_iff] at hvC
     push Not at hvC

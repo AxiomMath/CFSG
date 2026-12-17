@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.KC.CentralizerOfInnerTrivial
 public import CFSG.RankThree.PartOne.S11.PlaneData
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs_2
 
 public section
 
@@ -24,17 +25,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.Open (IsQuasisimple)
 
-theorem mem_innerAut_of_not_dvd_card_outer {X : Type} [Group X] {p : ℕ} (hp : p.Prime)
-    (hnd : ¬ p ∣ Nat.card (Outer X)) {β : MulAut X} (hβ : β ^ p = 1) : β ∈ innerAut X := by
-  have h1 : (QuotientGroup.mk β : Outer X) ^ p = 1 := by
-    rw [← QuotientGroup.mk_pow, hβ, QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk β : Outer X) ∣ p := orderOf_dvd_of_pow_eq_one h1
-  rcases (Nat.dvd_prime hp).mp h2 with h | h
-  · have h3 : β ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner X :=
-      (QuotientGroup.eq_one_iff β).mp (orderOf_eq_one_iff.mp h)
-    exact h3
-  · exact absurd (h ▸ orderOf_dvd_natCard _) hnd
-
 theorem false_of_alternating {X : Type} [Group X] [Finite X] {m p : ℕ} (hm : 5 ≤ m)
     (hp : p.Prime) (hp5 : 5 ≤ p) (e : X ≃* alternatingGroup (Fin m)) {α : MulAut X}
     (hαp : α ^ p = 1) (hαinn : α ∉ innerAut X) : False := by
@@ -45,7 +35,7 @@ theorem false_of_alternating {X : Type} [Group X] [Finite X] {m p : ℕ} (hm : 5
   have hnd : ¬ p ∣ Nat.card (Outer X) := fun hd => by
     have := Nat.le_of_dvd Nat.card_pos hd
     omega
-  exact hαinn (mem_innerAut_of_not_dvd_card_outer hp hnd hαp)
+  exact hαinn (RankThree.PartOne.FOC.mem_innerAut_of_not_dvd_outer hp hnd hαp)
 
 theorem false_of_psl_seven {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (h : StatedClassicalModel X .PSL 2 7 1) {α : MulAut X} (hαp : α ^ p = 1)
@@ -58,7 +48,7 @@ theorem false_of_psl_seven {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Pri
   have hnd : ¬ p ∣ Nat.card (Outer X) := fun hd => by
     have := Nat.le_of_dvd (by norm_num) (hd.trans h2)
     omega
-  exact hαinn (mem_innerAut_of_not_dvd_card_outer hp hnd hαp)
+  exact hαinn (RankThree.PartOne.FOC.mem_innerAut_of_not_dvd_outer hp hnd hαp)
 
 section U33
 
@@ -84,14 +74,14 @@ theorem false_of_psu_three_three {X : Type} [Group X] [Finite X] {p : ℕ} (hp :
     (hp5 : 5 ≤ p) (hnab : ∃ a b : X, a * b ≠ b * a) [IsSimpleGroup X]
     (h : StatedClassicalModel X .PSU 3 3 1) {α : MulAut X} (hαp : α ^ p = 1)
     (hαinn : α ∉ innerAut X) : False := by
-  have hinj := CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot
-    (CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab)
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+    (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
   have hout := card_outer_le_two_of_psu_three_three hinj
     ((CFSG.RankThree.PartOne.Sec66T.lieModel_classical_iff (by decide)).mpr h)
   have hnd : ¬ p ∣ Nat.card (Outer X) := fun hd => by
     have := Nat.le_of_dvd Nat.card_pos hd
     omega
-  exact hαinn (mem_innerAut_of_not_dvd_card_outer hp hnd hαp)
+  exact hαinn (RankThree.PartOne.FOC.mem_innerAut_of_not_dvd_outer hp hnd hαp)
 
 end U33
 

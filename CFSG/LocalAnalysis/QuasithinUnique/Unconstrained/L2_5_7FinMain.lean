@@ -74,10 +74,4 @@ theorem torus257_of_models : RankTwoTorus257 := by
     · exact hpkg.data.symm
   exact torus_of_red hred hdata
 
-theorem geom257 : RankTwoGeom257 := geom257_of_models
-
-theorem torus257 : RankTwoTorus257 := torus257_of_models
-
-theorem autOdd257 : AutOdd257 := autOdd257_of_models
-
 end CFSG.QuasithinUnique.Fin257

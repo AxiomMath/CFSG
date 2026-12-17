@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.Ree.T2Interface
 public import CFSG.Walter.Ree.WardThompson
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -174,7 +176,7 @@ theorem eq_one_of_K_mul_mem
     apply mem_P_of_orderOf_dvd R.coprime_q
     rw [← orderOf_injective R.ι R.ι_injective m, ← hm]
     have : orderOf (R.K * R.ι p * R.K) = orderOf (R.ι p) := by
-      have := WardLocal.orderOf_conj' R.K (R.ι p)
+      have := orderOf_kconj R.K (R.ι p)
       rwa [R.K_inv_eq] at this
     rw [this, orderOf_injective R.ι R.ι_injective p]
     exact orderOf_dvd_of_mem_P hp

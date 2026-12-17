@@ -15,7 +15,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.RankThree.GF2n.Tim78S31
 import CFSG.Timmesfeld.Moufang.Three
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Special.TwoCore
 
 public section
@@ -63,7 +62,7 @@ include d
 set_option linter.unusedSectionVars false in
 theorem card_C1 : Nat.card ↥(sC1 B g x) = 16 := by
   show Nat.card ↥(conjSubgroup x (conjSubgroup g (omegaTwoSub B))) = 16
-  rw [card_conjSubgroup]
+  rw [Stroth80.natCard_conjSubgroup]
   exact Pair.card_conj_U h g
 
 set_option linter.unusedSectionVars false in
@@ -102,7 +101,7 @@ theorem card_F0 : Nat.card ↥(sF0 B g m x) = 4 := by
 
 theorem isElemAbelian_F0 : CFSG.Open.IsElemAbelian 2 (sF0 B g m x) := by
   rw [sF0_eq h g m x]
-  exact isElemAbelian_two
+  exact LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of
     (fun a ha b hb => Inner.dF0_comm d.data31 benderCenterInput unitaryTwoGenerationInput ha hb)
     (fun a ha => Inner.dF0_sq d.data31 benderCenterInput unitaryTwoGenerationInput ha)
 
@@ -151,7 +150,7 @@ theorem S_inf_F0 : sS B g m x ⊓ sF0 B g m x = ⊥ := by
 
 theorem isElemAbelian_S : CFSG.Open.IsElemAbelian 2 (sS B g m x) := by
   rw [sS_eq h g m x]
-  exact isElemAbelian_two
+  exact LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of
     (fun a ha b hb => Inner.S_comm d.data31 benderCenterInput unitaryTwoGenerationInput ha hb)
     (fun a ha => Inner.S_sq d.data31 benderCenterInput unitaryTwoGenerationInput ha)
 
@@ -182,7 +181,7 @@ theorem card_S2 : Nat.card ↥(sS2 B g x) = 64 := by
 
 theorem isElemAbelian_E : CFSG.Open.IsElemAbelian 2 (sE B g m x) := by
   rw [sE_eq h g m x]
-  exact isElemAbelian_two
+  exact LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of
     (fun a ha b hb => Inner.dE_comm d.data31 benderCenterInput unitaryTwoGenerationInput ha hb)
     (fun a ha => Inner.dE_sq d.data31 benderCenterInput unitaryTwoGenerationInput ha)
 

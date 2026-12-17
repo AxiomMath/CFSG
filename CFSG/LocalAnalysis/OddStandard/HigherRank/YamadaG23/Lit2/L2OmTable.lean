@@ -1,16 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Odd
+import CFSG.Mathlib.Algebra.Group.Equiv.TypeTags
 
 public section
 
 namespace CFSG.OddStandard.HigherRank.YamadaG23
-
-private theorem isCyclic_prod_of_subsingleton {A B : Type*} [Group A] [Group B] [IsCyclic A]
-    [Subsingleton B] : IsCyclic (A × B) := by
-  have : Unique B := ⟨⟨1⟩, fun b => Subsingleton.elim _ _⟩
-  exact isCyclic_of_surjective (MulEquiv.prodUnique (M := A) (N := B)).symm.toMonoidHom
-    (MulEquiv.prodUnique (M := A) (N := B)).symm.surjective
 
 private theorem gcd_four_pow_sub_one {q n : ℕ} (hq1 : 1 ≤ q) (hq : 4 ∣ q - 1) :
     Nat.gcd 4 (q ^ n - 1) = 4 := by

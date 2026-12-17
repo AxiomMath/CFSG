@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.ThreeTransposition.Section24Connected
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -16,10 +23,6 @@ variable {G : Type} [Group G]
 section Class
 
 variable {D : Set G}
-
-theorem conj_mem_of_class (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) :
-    ∀ g : G, ∀ x ∈ D, g * x * g⁻¹ ∈ D :=
-  fun g _ hx => Timmesfeld.conj_mem_of_isClass hclass g hx
 
 theorem exists_conj_of_class (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) {x y : G} (hx : x ∈ D)
     (hy : y ∈ D) : ∃ g : G, g * x * g⁻¹ = y :=
@@ -117,8 +120,8 @@ theorem component_isThreeTranspositionSet_of_orders (hclass : ∃ d₀ : G, D = 
   · obtain ⟨_, huD, hu'⟩ := hu
     obtain ⟨_, hwD, hw'⟩ := hw
     obtain ⟨p, hp, hpu, hpw⟩ := exists_commute_of_reachable hclass hd hii (hu'.symm.trans hw')
-    have hu2 := mul_self_of_orderOf (hD2 u huD)
-    have hw2 := mul_self_of_orderOf (hD2 w hwD)
+    have hu2 := mul_self_eq_one_of_orderOf_eq_two (hD2 u huD)
+    have hw2 := mul_self_eq_one_of_orderOf_eq_two (hD2 w hwD)
     by_cases huw : u * w = w * u
     · rcases (commute_iff_orderOf_mul hu2 hw2).1 huw with h | h <;> simp [h]
     · have hup : u ≠ p := fun h => huw (by rw [h]; exact hpw)
@@ -229,7 +232,7 @@ theorem commute_of_hyperplanes {Q A : Type} [Group Q] [Finite Q] [Group A] [Fini
       have h0 := congrArg Subtype.val (hn ⟨b, hbB⟩)
       rwa [Subgroup.smul_def, hsmul] at h0
     rw [Subgroup.mem_comap, Subgroup.coe_subtype, Subgroup.mem_centralizer_singleton_iff]
-    exact hb n n.2 (mul_eq_of_conj_eq h).symm
+    exact hb n n.2 (comm_of_conj' h).symm
   intro n hn
   have hmem : (⟨n, hn⟩ : N) ∈ ⨆ (B : Subgroup A) (_ : B.index = 2), fixedPointSubgroup B N := by
     rw [hgen]
@@ -261,11 +264,11 @@ theorem conj_eq_or_conj_eq_of_sq (hDinv : ∀ g : G, ∀ x ∈ D, g * x * g⁻¹
     (hsq : h * d * h⁻¹ * d * (h * d * h⁻¹ * d) = 1 ∨
       h * d * h⁻¹ * d * (h * d * h⁻¹ * d) = a * d) :
     h * d * h⁻¹ = d ∨ h * d * h⁻¹ = a := by
-  have ha2 := mul_self_of_orderOf (hD2 a ha)
-  have hd2 := mul_self_of_orderOf (hD2 d hd)
+  have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
+  have hd2 := mul_self_eq_one_of_orderOf_eq_two (hD2 d hd)
   have hd'D : h * d * h⁻¹ ∈ D := hDinv h d hd
-  have hd'2 : h * d * h⁻¹ * (h * d * h⁻¹) = 1 := mul_self_of_orderOf (hD2 _ hd'D)
-  have hy2 : a * d * (a * d) = 1 := mul_mul_self_of_commute ha2 hd2 hc
+  have hd'2 : h * d * h⁻¹ * (h * d * h⁻¹) = 1 := mul_self_eq_one_of_orderOf_eq_two (hD2 _ hd'D)
+  have hy2 : a * d * (a * d) = 1 := mul_self_of_commute ha2 hd2 hc
   have hdy : d * (a * d) = a * d * d := by rw [← mul_assoc, ← hc]
   have hhc : Commute h (a * d) := hh
   have hd'y : Commute (h * d * h⁻¹) (a * d) :=
@@ -273,7 +276,7 @@ theorem conj_eq_or_conj_eq_of_sq (hDinv : ∀ g : G, ∀ x ∈ D, g * x * g⁻¹
   rcases hsq with hsq | hsq
   ·
     have hd'd : h * d * h⁻¹ * d = d * (h * d * h⁻¹) :=
-      (Timmesfeld.commute_iff_mul_sq_eq_one hd'2 hd2).2 (by rw [pow_two]; exact hsq)
+      (commute_iff_sq_eq_one hd'2 hd2).2 (by rw [pow_two]; exact hsq)
     have hd'a : h * d * h⁻¹ * a = a * (h * d * h⁻¹) := by
       have h3 : Commute (h * d * h⁻¹) (a * d * d) := hd'y.mul_right hd'd
       rwa [mul_assoc a d d, hd2, mul_one] at h3
@@ -311,8 +314,8 @@ theorem conj_eq_or_conj_eq_of_sq (hDinv : ∀ g : G, ∀ x ∈ D, g * x * g⁻¹
       ⟨hSS (Subgroup.subset_closure (by simp)), hd⟩
     have h1 : a * d = 1 := by
       rw [← hsq]
-      exact mul_mul_self_of_commute hd'2 hd2 hcm
-    exact had (by rw [eq_inv_of_mul_eq_one_left h1, inv_of_orderOf (hD2 d hd)])
+      exact mul_self_of_commute hd'2 hd2 hcm
+    exact had (by rw [eq_inv_of_mul_eq_one_left h1, z_inv_eq (hD2 d hd)])
 
 theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g * x * g⁻¹ ∈ D)
     (hD2 : ∀ x ∈ D, orderOf x = 2)
@@ -326,10 +329,10 @@ theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g 
         a ≠ b → a' ≠ b' → a * b = a' * b' → (a = a' ∧ b = b') ∨ (a = b' ∧ b = a'))
     {a d : G} (ha : a ∈ D) (hd : d ∈ D) (had : a ≠ d) (hc : a * d = d * a) {e : G}
     (he : e ∈ D) (hey : e * (a * d) = a * d * e) : e * d = d * e := by
-  have ha2 := mul_self_of_orderOf (hD2 a ha)
-  have hd2 := mul_self_of_orderOf (hD2 d hd)
-  have hd1 : d ≠ 1 := ne_one_of_orderOf (hD2 d hd)
-  have hy2 : a * d * (a * d) = 1 := mul_mul_self_of_commute ha2 hd2 hc
+  have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
+  have hd2 := mul_self_eq_one_of_orderOf_eq_two (hD2 d hd)
+  have hd1 : d ≠ 1 := OddStandard.Solomon75.sca_ne_one (hD2 d hd)
+  have hy2 : a * d * (a * d) = 1 := mul_self_of_commute ha2 hd2 hc
   have hdy : d * (a * d) = a * d * d := by rw [← mul_assoc, ← hc]
   have hdad : d * (a * d) = a := by rw [← mul_assoc, ← hc, mul_assoc, hd2, mul_one]
   set H : Subgroup G := Subgroup.centralizer {a * d} with hH_def
@@ -377,7 +380,7 @@ theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g 
     rw [ht_def] at h
     rcases (hmk ⟨d, hdH⟩ 1).1 (h.trans (QuotientGroup.mk_one Y).symm) with h' | h'
     · exact hd1 h'.symm
-    · exact ne_one_of_orderOf (hD2 a ha) (hdad.symm.trans h'.symm)
+    · exact OddStandard.Solomon75.sca_ne_one (hD2 a ha) (hdad.symm.trans h'.symm)
   have ht2 : t * t = 1 := by
     rw [ht_def, ← QuotientGroup.mk_mul, show (⟨d, hdH⟩ : H) * ⟨d, hdH⟩ = 1 from Subtype.ext hd2,
       QuotientGroup.mk_one]
@@ -392,9 +395,9 @@ theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g 
     rw [ht_def, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at hg
     rcases (hmk _ _).1 hg with h | h <;>
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h
-    · exact Or.inl (mul_mul_self_of_commute (mul_self_of_orderOf (hD2 _ (hDinv x d hd))) hd2
+    · exact Or.inl (mul_self_of_commute (mul_self_eq_one_of_orderOf_eq_two (hD2 _ (hDinv x d hd))) hd2
         h.symm)
-    · exact Or.inr (mul_mul_self_eq_of_mul_eq hd2 (mul_self_of_orderOf (hD2 _ (hDinv x d hd)))
+    · exact Or.inr (mul_mul_self_eq_of_mul_eq hd2 (mul_self_eq_one_of_orderOf_eq_two (hD2 _ (hDinv x d hd)))
         hdy h)
   let _ : Fintype (H ⧸ Y) := Fintype.ofFinite _
   obtain ⟨N, hNn, hNodd, hNt⟩ := CFSG.ZStar.glauberman_zStar (H ⧸ Y) t ht1 ht2 hiso
@@ -416,7 +419,7 @@ theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g 
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g => Subtype.ext (by
         rw [Subgroup.coe_pow, Subgroup.coe_one, pow_two]
         exact mul_self_of_mem_closure_of_pairwise (hPC S)
-          (fun x hx => mul_self_of_orderOf (hD2 x hx.2)) g.2) }
+          (fun x hx => mul_self_eq_one_of_orderOf_eq_two (hD2 x hx.2)) g.2) }
   have : Nontrivial A :=
     ⟨⟨⟨d, Subgroup.subset_closure hdS⟩, 1, fun h => hd1 (congrArg Subtype.val h)⟩⟩
   have hB : ∀ B : Subgroup A, B.index = 2 →
@@ -445,7 +448,7 @@ theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g 
     have hx : (x : G) * (a * d) = a * d * x := (hmemH x).1 x.2
     have hbd : b * d = d * b := hPC S b hbΩ d hdS
     have hd'D : (x : G) * d * (x : G)⁻¹ ∈ D := hDinv x d hd
-    have hd'2 := mul_self_of_orderOf (hD2 _ hd'D)
+    have hd'2 := mul_self_eq_one_of_orderOf_eq_two (hD2 _ hd'D)
     have hxc : Commute (x : G) (a * d) := hx
     have hd'y : Commute ((x : G) * d * (x : G)⁻¹) (a * d) :=
       (hxc.mul_left (hdy : Commute d (a * d))).mul_left hxc.inv_left
@@ -484,8 +487,8 @@ theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g 
       have hD2b : ∀ y ∈ LocalClass D b, orderOf y = 2 := fun y hy => hD2 y hy.1
       exact hE.commute_of_commute_mul hD2b hdE ⟨haE, had, hc⟩
         ⟨hd'D, hd'b', hd'b⟩ (by rw [← hc]; exact hd'y)
-    have hq := hwc x (Or.inl (mul_mul_self_of_commute hd'2 hd2 hd'd))
-    refine mul_eq_of_conj_eq ?_
+    have hq := hwc x (Or.inl (mul_self_of_commute hd'2 hd2 hd'd))
+    refine comm_of_conj' ?_
     calc (QuotientGroup.mk x : H ⧸ Y) * t * (QuotientGroup.mk x)⁻¹ =
         QuotientGroup.mk (x * ⟨d, hdH⟩ * x⁻¹) := by
           rw [ht_def, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -497,16 +500,16 @@ theorem commute_of_commute_mul_of_sufficient (hDinv : ∀ g : G, ∀ x ∈ D, g 
   rw [ht_def, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at h5
   rcases (hmk _ _).1 h5 with h | h <;>
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h
-  · exact mul_eq_of_conj_eq h.symm
+  · exact comm_of_conj' h.symm
   ·
-    have he2 := mul_self_of_orderOf (hD2 e he)
+    have he2 := mul_self_eq_one_of_orderOf_eq_two (hD2 e he)
     have hede : e * d * e⁻¹ = a := by
       calc e * d * e⁻¹ = e * d * e⁻¹ * (a * d * (a * d)) := by rw [hy2, mul_one]
         _ = d * (a * d) := by rw [← mul_assoc, ← h]
         _ = a := hdad
     have hsq : e * d * (e * d) = a * d := by
       calc e * d * (e * d) = e * d * e⁻¹ * d := by
-            rw [inv_of_orderOf (hD2 e he)]
+            rw [z_inv_eq (hD2 e he)]
             simp only [mul_assoc]
         _ = a * d := by rw [hede]
     have h4 : (e * d) ^ 2 ^ 2 = 1 := by

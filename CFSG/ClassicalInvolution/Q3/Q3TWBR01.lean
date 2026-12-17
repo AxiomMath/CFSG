@@ -26,8 +26,8 @@ theorem fuzzyEdges3_of_hm {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)
   have hMN : M ∈ omegaNbr Ω N := Q3CL.T3.omegaNbr_symm Q3T8.Asc77.l6_2 hΩ hM hN.1 hN
   obtain ⟨hNΩ, -, T, hT, hTN, hTM⟩ := hN
   obtain ⟨-, -, R', hR', hR'M, hR'N⟩ := hMN
-  have hTsyl : IsSylow2In T N := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hNΩ hT hTN
-  have hR'syl : IsSylow2In R' M := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hM hR' hR'M
+  have hTsyl : IsSylow2In T N := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hNΩ hT hTN
+  have hR'syl : IsSylow2In R' M := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hM hR' hR'M
   have h8 : 8 ≤ Nat.card R' := hΩ.eight_le_of_mem_RSet hR'
   have haR' : a ∈ R' := T3.mem_of_isPGroup ha hR'M hR'syl.2.1 (by omega)
   have haN : a ∈ Subgroup.normalizer (N : Set G) := hR'N haR'

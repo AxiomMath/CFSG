@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.A318PQR2
 public import CFSG.RankThree.PartTwo.Sec12.KS128NotHJTools
 public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofKFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,36 +21,10 @@ noncomputable def quotCenterEquivOfEqBot {X : Type*} [Group X] (h : Subgroup.cen
     X ⧸ Subgroup.center X ≃* X :=
   (QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot
 
-theorem ker_conj_eq_center (X : Type*) [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext x
-  rw [MonoidHom.mem_ker]
-  constructor
-  · exact mem_center_of_conj_eq_one
-  · intro hx
-    ext y
-    rw [MulAut.conj_apply, MulAut.one_apply, (Subgroup.mem_center_iff.mp hx y).symm,
-      mul_inv_cancel_right]
-
 noncomputable def quotCenterEquivInn (X : Type*) [Group X] :
     X ⧸ Subgroup.center X ≃* (MulAut.conj : X →* MulAut X).range :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center X).symm).trans
+  (QuotientGroup.quotientMulEquivOfEq (conj_ker_eq_center X).symm).trans
     (QuotientGroup.quotientKerEquivRange _)
-
-theorem card_centralizer_subtype {M : Type*} [Group M] (H : Subgroup M) (y : H) :
-    Nat.card (Subgroup.centralizer ({y} : Set H)) =
-      Nat.card ↥(H ⊓ Subgroup.centralizer ({(y : M)} : Set M)) := by
-  have hmap : (Subgroup.centralizer ({y} : Set H)).map H.subtype =
-      H ⊓ Subgroup.centralizer ({(y : M)} : Set M) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨z.2, congrArg Subtype.val hz⟩
-    · rintro ⟨hxH, hx⟩
-      exact ⟨⟨x, hxH⟩, Subtype.ext hx, rfl⟩
-  rw [← hmap, Subgroup.card_map_of_injective H.subtype_injective]
 
 
 theorem mem_range_conj_of_list46FourFive {X : Type} [Group X] [Finite X] (hq : IsQuasisimple X)
@@ -58,7 +33,7 @@ theorem mem_range_conj_of_list46FourFive {X : Type} [Group X] [Finite X] (hq : I
   rcases hl with (⟨n, hn, ⟨φ⟩⟩ | hA6 | hA7) | (⟨s, hs, ⟨φ⟩⟩ | ⟨s, hs, hext⟩)
   · by_cases h4 : n ≤ 4
     · have hs := alternatingGroup.isSolvable (α := Fin n) (by rwa [Nat.card_fin])
-      exact (Sec4.false_of_isQuasisimple_of_isSolvable hq
+      exact (Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)).elim
     · have : IsSimpleGroup (alternatingGroup (Fin n)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)
@@ -93,7 +68,7 @@ theorem quotCenter_model_of_list46FourFive {X : Type} [Group X] [Finite X] (hq :
   rcases hl with (⟨n, hn, ⟨φ⟩⟩ | hA6 | hA7) | (⟨s, hs, ⟨φ⟩⟩ | ⟨s, hs, hext⟩)
   · by_cases h4 : n ≤ 4
     · have hs := alternatingGroup.isSolvable (α := Fin n) (by rwa [Nat.card_fin])
-      exact (Sec4.false_of_isQuasisimple_of_isSolvable hq
+      exact (Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)).elim
     · have : IsSimpleGroup (alternatingGroup (Fin n)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)

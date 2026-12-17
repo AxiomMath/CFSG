@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTPipeCosetBfs
 public import CFSG.Certificates.Kernel.LocalQTPipeCosetTab
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -10,7 +15,7 @@ namespace CFSG.KC.LQT.PPC
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.PPB
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem qpK_eq (TF : Nat → Nat) (qp : List (Nat × Nat)) : qpK TF qp = qp.map fun p => TF p.1 := by
   induction qp with
@@ -29,22 +34,22 @@ theorem repsAt_spec {N W : Nat} {RC : List Nat} {RPK RIK QPK QGK DPK : Nat} {REP
         (getK OML (imgW W RIK i)).testBit (imgW W QPK i) = true ∧
         imgW W DPK (imgW W QPK i) < imgW W DPK i)) := by
   unfold repsAt at h
-  simp only [letB_eq, andB_iff, blt_iff, beq_iff, bitK_eq] at h
+  simp only [Misc.E6Std.letB_eq', andB_iff, blt_eq_true, beq_eq_true, bitK_eq] at h
   obtain ⟨h1, h2, h3, _, h5⟩ := h
   refine ⟨h1, h2, h3, ?_⟩
   by_cases hir : i = imgW W RPK i
-  · have hb : Nat.beq i (imgW W RPK i) = true := beq_iff.2 hir
+  · have hb : Nat.beq i (imgW W RPK i) = true := beq_eq_true.2 hir
     rw [hb] at h5
     change Nat.beq (imgW W DPK i) 0 = true at h5
-    exact Or.inl ⟨hir, beq_iff.1 h5⟩
+    exact Or.inl ⟨hir, beq_eq_true.1 h5⟩
   · have hb : Nat.beq i (imgW W RPK i) = false :=
-      Bool.eq_false_iff.2 (fun h => hir (beq_iff.1 h))
+      Bool.eq_false_iff.2 (fun h => hir (beq_eq_true.1 h))
     rw [hb] at h5
     change andB ((imgW W QGK i).blt (lenA RC))
         (andB ((imgW W (getK RC (imgW W QGK i)) (imgW W QPK i)).beq i)
           (andB ((getK OML (imgW W RIK i)).testBit (imgW W QPK i))
             ((imgW W DPK (imgW W QPK i)).blt (imgW W DPK i)))) = true at h5
-    simp only [andB_iff, blt_iff, beq_iff, lenA_eq] at h5
+    simp only [andB_iff, blt_eq_true, beq_eq_true, lenA_eq] at h5
     obtain ⟨a1, a2, a3, a4⟩ := h5
     exact Or.inr ⟨hir, a1, a2, a3, a4⟩
 
@@ -54,15 +59,6 @@ theorem getK_testBit_lt {l : List Nat} {a j : Nat} (h : (getK l a).testBit j = t
   rw [getK_eq, List.getD_eq_default _ _ (by omega)] at h
   simp at h
 
-theorem mem_le_sum {l : List Nat} {x : Nat} (h : x ∈ l) : x ≤ l.sum := by
-  induction l with
-  | nil => simp at h
-  | cons y t ih =>
-    rw [List.sum_cons]
-    rcases List.mem_cons.1 h with rfl | h
-    · omega
-    · have := ih h; omega
-
 theorem reps_sound {N W : Nat} (_hN : 0 < N) {qp : List (Nat × Nat)} {TF : Nat → Nat}
     {tab : Nat → Array Nat} (hT : ∀ p ∈ qp, TabP N W (TF p.1) (tab p.1)) {repR : Array Nat}
     {RPK RIK QPK QGK DPK : Nat} {REPS OML : List Nat} (hRP : Rep N W RPK repR)
@@ -71,10 +67,10 @@ theorem reps_sound {N W : Nat} (_hN : 0 < N) {qp : List (Nat × Nat)} {TF : Nat 
     (∀ i < N, repR.getD i 0 ∈ REPS) ∧
       ∀ i < N, Reach (qp.map fun p => tab p.1) (repR.getD i 0) i := by
   unfold repsSumK at hrs
-  rw [andB_iff, andB_iff, beq_iff, beq_iff, sumL_eq, lenA_eq, lenA_eq] at hrs
+  rw [andB_iff, andB_iff, beq_eq_true, beq_eq_true, sumL_eq, lenA_eq, lenA_eq] at hrs
   obtain ⟨hsum0, hlen, _⟩ := hrs
   have hsum : OML.sum = 2 ^ N - 1 := by
-    rw [hsum0]; exact (by rw [show Nat.shiftLeft 1 N = 2 ^ N from shiftLeft_one N]; rfl)
+    rw [hsum0]; exact (by rw [show Nat.shiftLeft 1 N = 2 ^ N from shl_one N]; rfl)
   have hrd : ∀ i < N, imgW W RPK i = repR.getD i 0 := fun i hi => (hRP.2 i hi).2
   have hcover : ∀ i < N, ∃ m ∈ OML, m.testBit i = true := by
     intro i hi
@@ -95,7 +91,7 @@ theorem reps_sound {N W : Nat} (_hN : 0 < N) {qp : List (Nat × Nat)} {TF : Nat 
     have hlt : getK OML a < 2 ^ N := by
       have : 0 < 2 ^ N := Nat.two_pow_pos N
       omega
-    rw [testBit_lt hlt (by omega)] at h
+    rw [bit_hi hlt (by omega)] at h
     simp at h
   have same : ∀ a b j : Nat, (getK OML a).testBit j = true → (getK OML b).testBit j = true →
       a = b := by

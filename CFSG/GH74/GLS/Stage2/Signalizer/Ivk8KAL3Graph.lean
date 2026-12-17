@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Aut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KACover
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GraphOrth
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -37,7 +42,7 @@ theorem kaL3_graph_five (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) (B : G
       g ∈ normalizer ((omega3 R : Subgroup SL(3, F)) : Set SL(3, F)) := by
     intro g hg
     have hgI : SpecialLinearGroup.toGL g ∈ CatalogueBGraphForm.isometryGroup 3 F R := hg
-    have hN := ka_normalizer_commutator (Subgroup.le_normalizer hgI)
+    have hN := elemMod_normalizer_comm (Subgroup.le_normalizer hgI)
     rw [Subgroup.mem_normalizer_iff] at hN ⊢
     intro s
     show SpecialLinearGroup.toGL s ∈ ⁅CatalogueBGraphForm.isometryGroup 3 F R,
@@ -47,11 +52,11 @@ theorem kaL3_graph_five (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) (B : G
     rw [map_mul, map_mul, map_inv]
     exact hN _
   refine ka_all_of_normal_comm
-    (ka_conj_injective_of_center_bot center_projectiveSL_three_eq_bot)
+    (conj_inj_of_center_bot center_projectiveSL_three_eq_bot)
     ((omega3 R).map (proj 3 F)) ?_ ?_ ?_ ?_ ?_
   · rintro _ ⟨g, hg, rfl⟩
     exact hfixΩ g hg
-  · exact ka_cover_map_perfect (proj 3 F) (Subgroup.isPerfect_iff.mp hΩ.perfect)
+  · exact ka_orth_perfect_map (proj 3 F) (Subgroup.isPerfect_iff.mp hΩ.perfect)
   · intro x hx
     obtain ⟨g, rfl⟩ := proj_surjective 3 F x
     rw [mem_fixSub, hα, conjAut_mul_dualAut_proj] at hx
@@ -87,7 +92,7 @@ theorem kaL3_graph_three (hF3 : Nat.card F = 3) (B : GL (Fin 3) F)
   set R : GL (Fin 3) F := B⁻¹ with hR
   have hRs : (R : Matrix (Fin 3) (Fin 3) F)ᵀ = R := transpose_inv_of_symm B hB
   obtain ⟨ι, hiso, hirr, hcomm, hker⟩ := exists_ad_hom3 hodd R hRs
-  have hZ : scalars 3 F = ⊥ := fl3g_scalars_eq_bot_of_card_three hF3
+  have hZ : scalars 3 F = ⊥ := Quasithin.F420.scalars_three_eq_bot hF3
   have hΩiso : ι.range ≤ isometrySL 3 R := by
     rintro _ ⟨S, rfl⟩
     exact hiso S
@@ -109,7 +114,7 @@ theorem kaL3_graph_three (hF3 : Nat.card F = 3) (B : GL (Fin 3) F)
       (Nat.card_congr (ι.range.equivMapOfInjective (proj 3 F) hprojinj).toEquiv).symm
     rw [h1]
     exact fl3g_twelve_dvd_card_range hF3 ι hker
-  refine ka_all_of_X0_bot (ka_conj_injective_of_center_bot center_projectiveSL_three_eq_bot)
+  refine ka_all_of_X0_bot (conj_inj_of_center_bot center_projectiveSL_three_eq_bot)
     ((ι.range).map (proj 3 F)) ?_ ?_ ?_ ?_
   · rintro _ ⟨g, hg, rfl⟩
     exact hfixΩ g hg
@@ -177,7 +182,7 @@ theorem kaL3_graph_three (hF3 : Nat.card F = 3) (B : GL (Fin 3) F)
     have hβ : e ^ (p ^ m) = 1 := by rw [← hm]; exact pow_orderOf_eq_one e
     exact kaL3_aut_fixing_trivial (fun A σ h => semiSL_fix_of_center_bot A σ hZ h)
       (fun T hT => hcomm T fun S => hT (ι S) (MonoidHom.mem_range.2 ⟨S, rfl⟩))
-      (fun σ _ _ => fl3g_ringEquiv_eq_one_of_card_three hF3 σ) ((hp.odd_of_ne_two hp2).pow) hβ
+      (fun σ _ _ => ringEquiv_eq_one hF3 σ) ((hp.odd_of_ne_two hp2).pow) hβ
       (fun g hg => hfix _ ⟨g, hg, rfl⟩)
 
 end GraphThree

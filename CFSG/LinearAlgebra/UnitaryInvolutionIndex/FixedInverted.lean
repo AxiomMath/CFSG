@@ -2,16 +2,14 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_4
 
 public section
 
 namespace CFSG.UnitaryInvolutionIndex
 
 variable {M : Type*} [Group M] (A : Subgroup M) {t : M}
-
-theorem conj_mem_of_mem_normalizer (htA : t ∈ Subgroup.normalizer (A : Set M)) {x : M}
-    (hx : x ∈ A) : t * x * t⁻¹ ∈ A :=
-  (Subgroup.mem_normalizer_iff.mp htA x).mp hx
 
 @[expose] def commutatorHom (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (htA : t ∈ Subgroup.normalizer (A : Set M)) : A →* A where
@@ -58,16 +56,6 @@ theorem closure_commutator_le (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
   rw [← map_range_commutatorHom hA htA]
   exact Subgroup.map_subtype_le _
 
-omit A in
-theorem conj_commutator_eq_inv (ht : t ^ 2 = 1) (x : M) :
-    t * (x⁻¹ * (t * x * t⁻¹)) * t⁻¹ = (x⁻¹ * (t * x * t⁻¹))⁻¹ := by
-  have htt : t * t = 1 := by rw [← sq, ht]
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  calc t * (x⁻¹ * (t * x * t⁻¹)) * t⁻¹ = t * x⁻¹ * t * x * (t⁻¹ * t⁻¹) := by group
-    _ = t * x⁻¹ * t * x := by rw [htinv, htt, mul_one]
-    _ = t * x⁻¹ * t⁻¹ * x := by rw [htinv]
-    _ = (x⁻¹ * (t * x * t⁻¹))⁻¹ := by group
-
 variable (ht : t ^ 2 = 1) (htA : t ∈ Subgroup.normalizer (A : Set M))
   (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
 include ht htA hA
@@ -77,7 +65,7 @@ theorem conj_eq_inv_of_mem {b : M}
     t * b * t⁻¹ = b⁻¹ := by
   rw [← map_range_commutatorHom hA htA] at hb
   obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := hb
-  exact conj_commutator_eq_inv ht x
+  exact z3_inv_conj ht x
 
 theorem inf_eq_bot [Finite A] (hodd : Odd (Nat.card A)) :
     A ⊓ Subgroup.centralizer {t} ⊓ Subgroup.closure {y | ∃ x ∈ A, y = x⁻¹ * (t * x * t⁻¹)} =
@@ -117,7 +105,7 @@ theorem sup_eq [Finite A] (hodd : Odd (Nat.card A)) :
     refine Subgroup.mem_inf.mpr ⟨A.mul_mem hx (A.pow_mem huA _), ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hconj : t * u ^ (r + 1) * t⁻¹ = (u ^ (r + 1))⁻¹ := by
-      have := conj_commutator_eq_inv ht x
+      have := z3_inv_conj ht x
       rw [← hu] at this
       rw [show t * u ^ (r + 1) * t⁻¹ = (t * u * t⁻¹) ^ (r + 1) by
         rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply], this, inv_pow]

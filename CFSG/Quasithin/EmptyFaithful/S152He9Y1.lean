@@ -46,7 +46,7 @@ theorem no_three_elt {M V E : Subgroup G} {Y : Subgroup G}
       obtain ⟨k, hk⟩ := hNp ⟨_, h4⟩
       have hk' : (((a : ↥M)⁻¹ * (b : ↥M) : ↥M) : G) ^ 2 ^ k = 1 := by
         simpa using congrArg Subtype.val hk
-      exact WrH.eq_one_of_pow_two_three (a := k) (b := 1) hk' (by simpa using hEab.2 _ h5)
+      exact WrH.eq_one_of_pow_two_three (m := k) (k := 1) hk' (by simpa using hEab.2 _ h5)
     have h7 : (a : ↥M)⁻¹ * (b : ↥M) = 1 := Subtype.ext h6
     exact Subtype.ext (inv_mul_eq_one.1 h7)
   let A : Subgroup (↥M ⧸ N') := ψ.range
@@ -119,7 +119,7 @@ theorem exists_conjAct_ne_one_of_autOn_ne_bot {X V : Subgroup G} (hne : autOn X 
   push Not at hcon
   apply hne
   refine eq_bot_iff.mpr fun a ha => ?_
-  obtain ⟨x, hxN, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨x, hxN, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
   exact Subgroup.mem_bot.mpr (hcon x hxX hxN)
 
 theorem false_of_card_three {M V E Y : Subgroup G}
@@ -137,7 +137,7 @@ theorem false_of_card_three {M V E Y : Subgroup G}
   obtain ⟨y, hyY, hyN, hy1⟩ := exists_conjAct_ne_one_of_autOn_ne_bot hne
   have hyV : y ∉ Subgroup.centralizer (V : Set G) := fun h =>
     hy1 (A4.conjAct_eq_one_iff.mpr h)
-  have hb : conjAct V ⟨y, hyN⟩ ∈ autOn Y V := mem_autOn_iff_exists.mpr ⟨y, hyN, hyY, rfl⟩
+  have hb : conjAct V ⟨y, hyN⟩ ∈ autOn Y V := FLc.mem_autOn_iff.mpr ⟨y, hyN, hyY, rfl⟩
   have hb3 : (conjAct V ⟨y, hyN⟩) ^ 3 = 1 := by
     have h1 : (⟨conjAct V ⟨y, hyN⟩, hb⟩ : ↥(autOn Y V)) ^ Nat.card ↥(autOn Y V) = 1 :=
       pow_card_eq_one'

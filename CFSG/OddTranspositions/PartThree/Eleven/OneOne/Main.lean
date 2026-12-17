@@ -14,15 +14,6 @@ open CFSG.Timmesfeld.Bridge.Asc72 CFSG.Timmesfeld.Connectivity
 
 
 
-private theorem s11m_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-    unfold CFSG.oddCore CFSG.pPrimeCore
-    simp_rw [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem theorem11_1_holds (hW : WongPSp4Five) : Theorem11_1 := by
   intro G _ _ D hC hrad hZ hmod
   obtain ⟨π, hmod⟩ := hmod
@@ -108,7 +99,7 @@ theorem theorem11_1_holds (hW : WongPSp4Five) : Theorem11_1 := by
     have h2dvd : 2 ∣ Nat.card (CFSG.oddCore G) := by
       rw [← huv_order]
       exact hdvd
-    exact (Nat.not_even_iff_odd.mpr (s11m_odd_card_oddCore G)) (even_iff_two_dvd.mpr h2dvd)
+    exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G)) (even_iff_two_dvd.mpr h2dvd)
   obtain ⟨hL1e, hL2e⟩ := h.liftH_equiv hAB hMne
   have hinf : liftH hC A ⊓ liftH hC B = Subgroup.zpowers hC.d := hinfM.trans h.Malpha_eq
   rcases hW G hC.d (liftH hC A) (liftH hC B) hu hL1e hL2e hcommAB hinf hrel htop with

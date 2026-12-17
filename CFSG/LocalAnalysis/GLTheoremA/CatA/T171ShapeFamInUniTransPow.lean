@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenTypeOne
 public import CFSG.Assembly.OpenBridges
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniPComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniPieces
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_scalar_mul_mem_heldGU [Finite K] {τ : K ≃+* K} (hτ : ∀ x, �
   have hval : ((Matrix.GeneralLinearGroup.scalar (Fin d) (Units.mk0 c⁻¹ (inv_ne_zero hc0)) * A₀ :
       GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
       (c⁻¹ : K) • (A₀ : Matrix (Fin d) (Fin d) K) := by
-    rw [Units.val_mul, CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.val_scalar_gl', Matrix.smul_mul,
+    rw [Units.val_mul, T173A.coe_scalar_eq_smul_one, Matrix.smul_mul,
       Matrix.one_mul]
     rfl
   have hscal : (c⁻¹ : K) ^ 2 ^ n * c⁻¹ * μ = 1 := by
@@ -52,7 +54,7 @@ theorem commutatorElement_mem_heldGU {τ : K ≃+* K} (hτ : ∀ x, τ (τ x) = 
   obtain ⟨σB, hBσ⟩ := exists_scalar_mul_mem_heldGU (d := d) hτ hτq hK B hB
   have hcomm : ⁅Matrix.GeneralLinearGroup.scalar (Fin d) σD * D,
       Matrix.GeneralLinearGroup.scalar (Fin d) σB * B⁆ = ⁅D, B⁆ :=
-    CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center
+    commutatorElement_mul_central'
       (Subgroup.mem_center_iff.2 fun x =>
         (Matrix.GeneralLinearGroup.scalar_commute σD x).symm)
       (Subgroup.mem_center_iff.2 fun x =>
@@ -100,7 +102,7 @@ theorem commute_of_mem_heldGU (h : UnitaryFieldData 2 n K) [Finite K]
     rw [mem_heldGU] at hmem
     have hval : ((Matrix.GeneralLinearGroup.scalar (Fin d) c : GL (Fin d) K) :
         Matrix (Fin d) (Fin d) K) = (c : K) • (1 : Matrix (Fin d) (Fin d) K) :=
-      CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.val_scalar_gl' c
+      T173A.coe_scalar_eq_smul_one c
     have hmap2 : Matrix.transpose (((c : K) • (1 : Matrix (Fin d) (Fin d) K)).map τ) =
         (τ (c : K)) • (1 : Matrix (Fin d) (Fin d) K) := by
       ext i j

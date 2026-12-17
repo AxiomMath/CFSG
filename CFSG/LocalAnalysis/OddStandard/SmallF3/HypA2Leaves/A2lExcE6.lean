@@ -99,8 +99,8 @@ theorem a2l_e6_datum_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
   have hHX : H ≤ toralCentralizer .E6 K (bitsTuple e6BitsA5) := le_sup_left.trans hSX'
   have hQmap : (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
       rootGroup (rootOperatorFamily .E6) K (-hiE6)).map (adjointGroup .E6 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE6,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE6,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E6) K).rootGroup
       (e6A5Node k)) (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
         rootGroup (rootOperatorFamily .E6) K (-hiE6)) :=

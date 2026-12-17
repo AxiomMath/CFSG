@@ -25,8 +25,6 @@ open CertificateChecks.KernelLC.L34Cert CertificateChecks.KernelLC.L34Para
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.KLie.CT (andB orB notB)
 
-theorem sapp (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem hG : GensG L34R.G := fun j hj => ⟨bindR.2 j hj, cnG hj⟩
 
 theorem htgK (k : Nat) : Cn (tgK L34R.G k) ∧ wordTab (tg k) = unpack 42 6 (tgK L34R.G k) :=
@@ -51,11 +49,11 @@ theorem cent22211All : ∀ s < 180, cent22211 s = true := chunks fun j hj => by
 theorem h0_true : h0OK = true := by
   have hk := k22211h
   unfold h0K h0P at hk
-  rw [sapp] at hk
-  obtain ⟨h3, hall⟩ := andB_iff.1 hk
+  rw [CFSG.KS.PF.strictB_eqP] at hk
+  obtain ⟨h3, hall⟩ := CFSG.KC.SortTree.andB_true_iff.1 hk
   obtain ⟨ch, eh⟩ := wordK_eq hG h0w
   unfold h0OK
-  rw [eh, comp_unpack' ch ch, comp_unpack' (canonK_pcomp ch ch) ch, idTab42,
+  rw [eh, CFSG.KD.LQT.HO.comp_unp ch ch, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp ch ch) ch, idTab42,
     beq_unpack (canonK_pcomp (canonK_pcomp ch ch) ch) cn_pidn, h3, Bool.true_and]
   refine List.all_eq_true.2 fun k hk' => ?_
   have h := List.all_eq_true.1 hall k hk'
@@ -70,16 +68,16 @@ theorem h0_true : h0OK = true := by
 theorem z0_true : z0CommOK = true := by
   have hk := k22211z
   unfold z0K at hk
-  obtain ⟨h1, h2⟩ := andB_iff.1 hk
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 hk
   obtain ⟨c1, e1⟩ := htg 1
   obtain ⟨c4, e4⟩ := htg 4
   obtain ⟨c8, e8⟩ := htg 8
   obtain ⟨c16, e16⟩ := htg 16
   obtain ⟨c24, e24⟩ := htg 24
   unfold z0CommOK
-  rw [e1, e4, e8, e16, e24, comp_unpack' c1 c16, comp_unpack' c4 c16,
-    comp_unpack' (canonK_pcomp c4 c16) c1, comp_unpack' c1 c24, comp_unpack' c8 c24,
-    comp_unpack' (canonK_pcomp c8 c24) c1,
+  rw [e1, e4, e8, e16, e24, CFSG.KD.LQT.HO.comp_unp c1 c16, CFSG.KD.LQT.HO.comp_unp c4 c16,
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp c4 c16) c1, CFSG.KD.LQT.HO.comp_unp c1 c24, CFSG.KD.LQT.HO.comp_unp c8 c24,
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp c8 c24) c1,
     beq_unpack (canonK_pcomp c1 c16) (canonK_pcomp (canonK_pcomp c4 c16) c1),
     beq_unpack (canonK_pcomp c1 c24) (canonK_pcomp (canonK_pcomp c8 c24) c1), h1, h2]
   rfl
@@ -87,17 +85,17 @@ theorem z0_true : z0CommOK = true := by
 theorem unit_true : unitZ0OK = true := by
   have hk := k22211u
   unfold unitK at hk
-  rw [sapp] at hk
-  obtain ⟨a, hk⟩ := andB_iff.1 hk
-  obtain ⟨b, hk⟩ := andB_iff.1 hk
-  obtain ⟨c, d⟩ := andB_iff.1 hk
+  rw [CFSG.KS.PF.strictB_eqP] at hk
+  obtain ⟨a, hk⟩ := CFSG.KC.SortTree.andB_true_iff.1 hk
+  obtain ⟨b, hk⟩ := CFSG.KC.SortTree.andB_true_iff.1 hk
+  obtain ⟨c, d⟩ := CFSG.KC.SortTree.andB_true_iff.1 hk
   have cr : Cn (RP 3) := cnRP (by decide)
   obtain ⟨c4, e4⟩ := htg 4
   obtain ⟨c8, e8⟩ := htg 8
   obtain ⟨c12, e12⟩ := htg 12
   unfold unitZ0OK
   rw [r4_eq, e4, e8, e12, beq_iff_eq.2 ((commPt_iff cr c4).1 a), ncomm_of cr c8 b,
-    ncomm_of cr c12 c, comp_unpack' cr c8, comp_unpack' c8 c4, comp_unpack' (canonK_pcomp c8 c4) cr,
+    ncomm_of cr c12 c, CFSG.KD.LQT.HO.comp_unp cr c8, CFSG.KD.LQT.HO.comp_unp c8 c4, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp c8 c4) cr,
     beq_unpack (canonK_pcomp cr c8) (canonK_pcomp (canonK_pcomp c8 c4) cr), d]
   rfl
 
@@ -122,10 +120,10 @@ theorem gens_all {x : Nat} (hx : Cn x) :
 
 theorem tgT0 : L34PT.T 0 = tgK L34R.G 0 ∧ L34PT.T 5 = tgK L34R.G 4 ∧
     L34PT.T 60 = tgK L34R.G 8 ∧ L34PT.T 51 = tgK L34R.G 12 ∧ L34PT.T 1 = tgK L34R.G 17 := by
-  obtain ⟨a, h⟩ := andB_iff.1 kTg
-  obtain ⟨b, h⟩ := andB_iff.1 h
-  obtain ⟨c, h⟩ := andB_iff.1 h
-  obtain ⟨d, e⟩ := andB_iff.1 h
+  obtain ⟨a, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 kTg
+  obtain ⟨b, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨c, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨d, e⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨(Nat.eq_of_beq_eq_true a).symm, (Nat.eq_of_beq_eq_true b).symm,
     (Nat.eq_of_beq_eq_true c).symm, (Nat.eq_of_beq_eq_true d).symm, (Nat.eq_of_beq_eq_true e).symm⟩
 
@@ -139,25 +137,25 @@ theorem any_z {x z : Nat} (k : Nat) (hk : k ∈ [0, 4, 8, 12]) (hz : z = tgK L34
 theorem cent_true : centROK = true := by
   unfold centROK
   rw [hR.1]
-  refine pts_toList_all fun i hi => ?_
+  refine L34Graph.all_pts_toList fun i hi => ?_
   have hx := pinR.canon i hi
   have h := scanSl_spec (f := centPt (L34PT.T 0) (L34PT.T 5) (L34PT.T 60) (L34PT.T 51))
     (T := L34R.T) (L := 1344) (K := 180) (by decide) (by decide) (fun s hs => by
       have h1 := cent22211All s hs
       unfold cent22211 at h1
-      rwa [sapp, sapp, sapp, sapp] at h1) i hi
+      rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1) i hi
   unfold centPt at h
   rw [gens_all hx]
-  rcases orB_iff.1 h with h | h
-  · rw [notB_iff.1 h]
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
+  · rw [CFSG.KC.U45.notB45.1 h]
     rfl
   · rw [Bool.or_eq_true]
     right
-    rcases orB_iff.1 h with h | h
+    rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
     · exact any_z 0 (by simp) tgT0.1 h
-    · rcases orB_iff.1 h with h | h
+    · rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
       · exact any_z 4 (by simp) tgT0.2.1 h
-      · rcases orB_iff.1 h with h | h
+      · rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
         · exact any_z 8 (by simp) tgT0.2.2.1 h
         · exact any_z 12 (by simp) tgT0.2.2.2.1 h
 

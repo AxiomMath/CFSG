@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.PrincipalSectionKernel
 public import CFSG.CharacterTheory.TwoRankLowerBound.CentralInvolutionSectionMask
 public import CFSG.CharacterTheory.Semidihedral.Principal.GL2ColumnsSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.NormalKernelBlockInflation
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -104,7 +105,7 @@ theorem blockProjection_one_eq_zero (basis : FiniteIrreducibleCharacterBasis G)
     · exact hf g hg
     · rfl
   have h := coefficientBlock_section_mask_commute basis ideal 2 m {g : G | Odd (orderOf g)}
-    oddOrderElements_primeSectionUnion f
+    DefectFourOdd.odd_primeSectionUnion f
   rw [hmask, map_zero] at h
   have h1 := congrFun h 1
   simp only [characterFunctionMask, Pi.zero_apply, Set.mem_ofPred_eq, orderOf_one, odd_one,
@@ -148,9 +149,9 @@ theorem principal_section_formula (ideal : Ideal ComplexAlgebraicIntegers) [idea
       ∃ X Y : ℤ, F (-1) = X + 2 * Y ∧ F (-1 * p) = X - Y := by
   obtain ⟨basisC⟩ :=
     finiteIrreducibleCharacterBasis_exists (G := Subgroup.centralizer ({t} : Set G))
-  obtain ⟨principalC, hprincipalC⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisC
+  obtain ⟨principalC, hprincipalC⟩ := FiveKernel.exists_principal_label basisC
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := G23)
-  obtain ⟨principalH, hprincipalH⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisH
+  obtain ⟨principalH, hprincipalH⟩ := FiveKernel.exists_principal_label basisH
   have hiff := principal_block_centralizer_iff ideal π hπ hN ha hp hb hbz basisC principalC
     hprincipalC basisH principalH hprincipalH
   have : Nonempty basisH.index := ⟨principalH⟩
@@ -160,7 +161,7 @@ theorem principal_section_formula (ideal : Ideal ComplexAlgebraicIntegers) [idea
   let res : FiniteComplexRepresentation (Subgroup.centralizer ({t} : Set G)) :=
     inflatedFiniteComplexRepresentation (Subgroup.centralizer ({t} : Set G)).subtype
       (basis.representation j)
-  choose m hm using characterPairing_basis_natural basisC res
+  choose m hm using CyclicInversion.character_pairing_nat basisC res
   refine ⟨fun h => ∑ lab ∈ coefficientBlock basisC (localizedComplexIntegerRing ideal) principalC,
     (m lab : ℂ) * (basisH.representation (θ lab)).character h, ?_, ?_⟩
   · intro x hx
@@ -249,9 +250,9 @@ theorem principal_column_kernel (ideal : Ideal ComplexAlgebraicIntegers) [ideal.
       CFSG.Wreathed.conjugatorCount (π y) (π x) := by
   obtain ⟨basisC⟩ :=
     finiteIrreducibleCharacterBasis_exists (G := Subgroup.centralizer ({t} : Set G))
-  obtain ⟨principalC, hprincipalC⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisC
+  obtain ⟨principalC, hprincipalC⟩ := FiveKernel.exists_principal_label basisC
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := G23)
-  obtain ⟨principalH, hprincipalH⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisH
+  obtain ⟨principalH, hprincipalH⟩ := FiveKernel.exists_principal_label basisH
   have hiff := principal_block_centralizer_iff ideal π hπ hN ha hp hb hbz basisC principalC
     hprincipalC basisH principalH hprincipalH
   have : Nonempty basisH.index := ⟨principalH⟩
@@ -404,10 +405,10 @@ theorem odd_kernel_GL2_principal_character_columns_and_exhaustion {G : Type} [Gr
   have hcirr : ∀ k, c k ∈ CFSG.BlocksIrr G := by
     intro k
     fin_cases k
-    exacts [principal_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
+    exacts [DirectProduct.one_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
   have hcinj : Function.Injective c :=
     GL2Columns.injective_of_nodup hnd h1 h2 h3 h4 h5 h6 h7
-  choose l hl using fun k => GL2Columns.exists_label_of_mem_blocksIrr basis (hcirr k)
+  choose l hl using fun k => Walter.WardLocal.mem_range_basis basis (hcirr k)
   have hlinj : Function.Injective l := fun i j h => hcinj (by rw [← hl i, ← hl j, h])
   have hl0 : l 0 = principal := by
     apply basis.distinct

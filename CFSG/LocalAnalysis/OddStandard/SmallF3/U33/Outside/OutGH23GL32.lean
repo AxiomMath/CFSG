@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Clos
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutInvGL32
 public import Certificates.Data.GH23Data
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -76,7 +77,7 @@ private theorem gh23Sub_le_range : gh23Sub q2gens ≤ rho.range := by
 
 private theorem card_range : Nat.card rho.range = 168 := by
   have h := Nat.card_congr (MonoidHom.ofInjective rho_injective).toEquiv
-  rw [card_GL32] at h
+  rw [card_GL_three_two] at h
   exact h.symm
 
 private theorem gh23Sub_eq_range (hcard : Nat.card (gh23Sub q2gens) = 168) :

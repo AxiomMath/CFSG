@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.Assembly.QuasithinDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map_2
 
 public section
 
@@ -14,71 +17,12 @@ section Transport
 
 variable {G : Type*} [Group G]
 
-theorem charTwo_iff_internal {H : Subgroup G} :
-    CharTwo H ↔ Subgroup.centralizer (CFSG.Open.pCore 2 H : Set H) ≤ CFSG.Open.pCore 2 H := by
-  constructor
-  · intro h element helement
-    have hambient : element.val ∈ Subgroup.centralizer (pCoreOf 2 H : Set G) := by
-      apply Subgroup.mem_centralizer_iff.mpr
-      rintro other ⟨preimage, hpreimage, rfl⟩
-      exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp helement preimage hpreimage)
-    have hcore := h ⟨element.property, hambient⟩
-    have hinternal : element ∈ (pCoreOf 2 H).subgroupOf H := hcore
-    rwa [CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_subgroupOf] at hinternal
-  · intro h x hx
-    obtain ⟨hxH, hxC⟩ := hx
-    have hmem : (⟨x, hxH⟩ : H) ∈ Subgroup.centralizer (CFSG.Open.pCore 2 H : Set H) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      have hy' : (y : G) ∈ pCoreOf 2 H := ⟨y, hy, rfl⟩
-      apply Subtype.ext
-      simpa using (Subgroup.mem_centralizer_iff.mp hxC _ hy')
-    exact ⟨_, h hmem, rfl⟩
-
 theorem charTwo_map_subtype {K : Subgroup G} {L : Subgroup K}
     (h : Subgroup.centralizer (CFSG.Open.pCore 2 L : Set L) ≤ CFSG.Open.pCore 2 L) :
     CharTwo (L.map K.subtype) := by
-  rw [charTwo_iff_internal]
+  rw [Quasithin.F6.charTwo_iff_centralizer_le]
   exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
     (L.equivMapOfInjective K.subtype K.subtype_injective) h
-
-theorem map_subtype_normalizer {K X : Subgroup G} (hXK : X ≤ K) :
-    (Subgroup.normalizer ((X.subgroupOf K : Subgroup K) : Set K)).map K.subtype =
-      K ⊓ Subgroup.normalizer (X : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    refine ⟨k.2, Subgroup.mem_normalizer_iff.mpr ?_⟩
-    intro y
-    constructor
-    · intro hy
-      exact (Subgroup.mem_normalizer_iff.mp hk ⟨y, hXK hy⟩).mp hy
-    · intro hy
-      have hyK : y ∈ K := by
-        have := hXK hy
-        have h2 : (k : G)⁻¹ * (↑k * y * (↑k)⁻¹) * ↑k ∈ K :=
-          K.mul_mem (K.mul_mem (K.inv_mem k.2) this) k.2
-        simpa [mul_assoc] using h2
-      exact (Subgroup.mem_normalizer_iff.mp hk ⟨y, hyK⟩).mpr hy
-  · rintro ⟨hgK, hg⟩
-    refine ⟨⟨g, hgK⟩, Subgroup.mem_normalizer_iff.mpr ?_, rfl⟩
-    intro y
-    exact Subgroup.mem_normalizer_iff.mp hg y
-
-theorem map_subtype_centralizer {K X : Subgroup G} (hXK : X ≤ K) :
-    (Subgroup.centralizer ((X.subgroupOf K : Subgroup K) : Set K)).map K.subtype =
-      K ⊓ Subgroup.centralizer (X : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    refine ⟨k.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro y hy
-    have := Subgroup.mem_centralizer_iff.mp hk ⟨y, hXK hy⟩ hy
-    exact congrArg Subtype.val this
-  · rintro ⟨hgK, hg⟩
-    refine ⟨⟨g, hgK⟩, Subgroup.mem_centralizer_iff.mpr ?_, rfl⟩
-    intro y hy
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hg y hy)
 
 end Transport
 
@@ -86,7 +30,7 @@ variable {G : Type*} [Group G] [Finite G]
 
 theorem CharTwo.of_normal {H K : Subgroup G} (hK : CharTwo K) (hHK : H ≤ K)
     (hn : (H.subgroupOf K).Normal) : CharTwo H := by
-  rw [charTwo_iff_internal] at hK ⊢
+  rw [Quasithin.F6.charTwo_iff_centralizer_le] at hK ⊢
   exact CFSG.RankThreeCoreUniqueness.Helpers.normal_subgroupOf_self_centralizing_pCore 2
     Nat.prime_two H K hHK hn hK
 
@@ -95,14 +39,14 @@ theorem CharTwo.inf_normalizer {K X : Subgroup G} (hK : CharTwo K) (hXK : X ≤ 
   rw [← map_subtype_normalizer hXK]
   exact charTwo_map_subtype
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_normalizer 2 Nat.prime_two
-      (charTwo_iff_internal.mp hK) _ (hX.of_equiv (Subgroup.subgroupOfEquivOfLe hXK).symm))
+      (Quasithin.F6.charTwo_iff_centralizer_le.mp hK) _ (hX.of_equiv (Subgroup.subgroupOfEquivOfLe hXK).symm))
 
 theorem CharTwo.inf_centralizer {K X : Subgroup G} (hK : CharTwo K) (hXK : X ≤ K)
     (hX : IsPGroup 2 X) : CharTwo (K ⊓ Subgroup.centralizer (X : Set G)) := by
-  rw [← map_subtype_centralizer hXK]
+  rw [← map_subtype_centralizer_subgroupOf hXK]
   exact charTwo_map_subtype
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_centralizer 2 Nat.prime_two
-      (charTwo_iff_internal.mp hK) _ (hX.of_equiv (Subgroup.subgroupOfEquivOfLe hXK).symm))
+      (Quasithin.F6.charTwo_iff_centralizer_le.mp hK) _ (hX.of_equiv (Subgroup.subgroupOfEquivOfLe hXK).symm))
 
 private theorem charTwo_normalizer_of_normal {U V : Subgroup G} (hV : IsPGroup 2 V) (hUV : U ≤ V)
     (hVU : V ≤ Subgroup.normalizer (U : Set G))
@@ -124,7 +68,7 @@ private theorem charTwo_normalizer_of_normal {U V : Subgroup G} (hV : IsPGroup 2
       (Subgroup.centralizer_le_normalizer _))
   have hDAB : D ≤ A ⊓ B := le_inf hDA inf_le_left
   have hBnormD : B ≤ Subgroup.normalizer (D : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf B B _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le B B _
       Subgroup.le_normalizer
       ((CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 B).trans
         (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer _))
@@ -144,22 +88,6 @@ private theorem charTwo_normalizer_of_normal {U V : Subgroup G} (hV : IsPGroup 2
     hDC.trans (Subgroup.centralizer_le (by exact_mod_cast hO2D))
   exact (le_inf le_rfl hDcentral).trans (hCD.trans hO2D)
 
-private theorem exists_mem_inf_normalizer_not_mem {U V : Subgroup G} (hV : IsPGroup 2 V)
-    (hUV : U ≤ V) (hne : U ≠ V) :
-    ∃ x ∈ V ⊓ Subgroup.normalizer (U : Set G), x ∉ U := by
-  have : Group.IsNilpotent V := hV.isNilpotent
-  have hlt : U.subgroupOf V < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => hne ?_
-    refine le_antisymm hUV ?_
-    intro v hv
-    have : (⟨v, hv⟩ : V) ∈ U.subgroupOf V := htop ▸ Subgroup.mem_top _
-    exact this
-  have hnorm := Group.normalizerCondition_of_isNilpotent (G := V) _ hlt
-  obtain ⟨x, hx, hxn⟩ := Set.exists_of_ssubset hnorm
-  refine ⟨x, ?_, hxn⟩
-  rw [← map_subtype_normalizer hUV]
-  exact ⟨x, hx, rfl⟩
-
 theorem charTwo_normalizer_of_le {U V : Subgroup G} (hV : IsPGroup 2 V) (hUV : U ≤ V)
     (hU : CharTwo (Subgroup.normalizer (U : Set G))) :
     CharTwo (Subgroup.normalizer (V : Set G)) := by
@@ -172,7 +100,7 @@ theorem charTwo_normalizer_of_le {U V : Subgroup G} (hV : IsPGroup 2 V) (hUV : U
     intro U hUV hn hU
     by_cases hUeq : U = V
     · rwa [hUeq] at hU
-    · obtain ⟨x, hx, hxU⟩ := exists_mem_inf_normalizer_not_mem hV hUV hUeq
+    · obtain ⟨x, hx, hxU⟩ := Quasithin.A10.exists_mem_inf_normalizer_not_mem hV hUV hUeq
       set U' := V ⊓ Subgroup.normalizer (U : Set G) with hU'
       have hUU' : U ≤ U' := le_inf hUV Subgroup.le_normalizer
       have hlt : U < U' := lt_of_le_of_ne hUU' fun h => hxU (h ▸ hx)
@@ -209,3 +137,77 @@ theorem charTwo_normalizer_of_inf_center
   exact charTwo_normalizer_of_le hD hWD hCW
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.Quasithin.H13.U3.NLine
+open Subgroup
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+public theorem charTwo_of_isSubnormal_line {K X : Subgroup G} (h : IsSubnormal K X) (hX : CharTwo X) :
+    CharTwo K := by
+  induction h with
+  | refl => exact hX
+  | step hle hN _ ih => exact CharTwo.of_normal (ih hX) hle hN
+
+end CFSG.Quasithin.H13.U3.NLine
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15422
+open CFSG.QuasithinUnique
+variable {G : Type*} [Group G]
+
+public theorem charTwo_subgroupOf {X L : Subgroup G} (hXL : X ≤ L) (h : CharTwo X) :
+    CharTwo (X.subgroupOf L) := by
+  rw [F6.charTwo_iff_centralizer_le] at h ⊢
+  exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
+    (Subgroup.subgroupOfEquivOfLe hXL).symm h
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15422
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem charTwo_of_isSubnormal_of_charTwo {H K : Subgroup G} (hK : CharTwo K) (h : IsSubnormal H K) :
+    CharTwo H := by
+  induction h with
+  | refl => exact hK
+  | step hle hN _ ih => exact CharTwo.of_normal (ih hK) hle hN
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.SBd14.le_oddCoreIn_of_normalizer {H K : Subgroup G} (hKH : K ≤ H)
+    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) :
+    K ≤ oddCoreIn H := by
+  have hnormal : (K.subgroupOf H).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
+  have hodd' : Odd (Nat.card (K.subgroupOf H)) := by
+    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
+  have hle : K.subgroupOf H ≤ fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
+  intro k hk
+  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.C58
+open CFSG.QuasithinUnique
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] {H : Subgroup G}
+
+public theorem charTwo_top_of_charTwo (h : CharTwo H) : CharTwo (⊤ : Subgroup H) := by
+  have := EmptyFaithfulMultiple.L15422.charTwo_subgroupOf (le_refl H) h
+  rwa [Subgroup.subgroupOf_self] at this
+
+end CFSG.Quasithin.C58

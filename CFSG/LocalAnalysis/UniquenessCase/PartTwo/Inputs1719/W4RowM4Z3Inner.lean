@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4F4
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
 public import CFSG.Quasithin.Background.SmithB42Disp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,18 +20,11 @@ open scoped commutatorElement
       g * (s * (c * s * c⁻¹)) * g⁻¹ = (s * (c * s * c⁻¹)) ^ 2) ∨
     ∃ cs : List S, cs.length ≤ 6 ∧ Subgroup.closure {v : S | ∃ c ∈ cs, v = c * s * c⁻¹} = ⊤
 
-private lemma m4pow_card_eq_one {L : Type*} [Group L]
-    (hZ : Nat.card (Subgroup.center L) = 3) {y : L} (hy : y ∈ Subgroup.center L) :
-    y ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := ↥(Subgroup.center L)) (x := ⟨y, hy⟩)
-  rw [hZ] at h
-  simpa using congrArg Subtype.val h
-
 private lemma m4pow_mul_three_eq_one {L : Type*} [Group L]
     (hZ : Nat.card (Subgroup.center L) = 3) {y : L} {n : ℕ}
     (hy : y ^ n ∈ Subgroup.center L) : y ^ (n * 3) = 1 := by
   calc y ^ (n * 3) = (y ^ n) ^ 3 := pow_mul y n 3
-    _ = 1 := m4pow_card_eq_one hZ hy
+    _ = 1 := cover_cube_center hZ hy
 
 private lemma m4pow_mul_three_eq_one_of_map {L S : Type*} [Group L] [Group S]
     (φ : L →* S) (hker : φ.ker = Subgroup.center L)
@@ -36,37 +32,6 @@ private lemma m4pow_mul_three_eq_one_of_map {L S : Type*} [Group L] [Group S]
     (hy : (φ y) ^ n = 1) : y ^ (n * 3) = 1 := by
   refine m4pow_mul_three_eq_one hZ ?_
   rw [← hker, MonoidHom.mem_ker, map_pow, hy]
-
-private lemma m4commutator_mul_center {X : Type*} [Group X] {k₁ k₂ z₁ z₂ : X}
-    (hz₁ : z₁ ∈ Subgroup.center X) (hz₂ : z₂ ∈ Subgroup.center X) :
-    ⁅k₁ * z₁, k₂ * z₂⁆ = ⁅k₁, k₂⁆ := by
-  have hz₁c : ∀ x, Commute z₁ x := fun x => (Subgroup.mem_center_iff.1 hz₁ x).symm
-  have hz₂c : ∀ x, Commute x z₂ := fun x => Subgroup.mem_center_iff.1 hz₂ x
-  calc ⁅k₁ * z₁, k₂ * z₂⁆
-      = k₁ * ⁅z₁, k₂ * z₂⁆ * k₁⁻¹ * ⁅k₁, k₂ * z₂⁆ :=
-        commutatorElement_mul_left_eq_conj_mul k₁ z₁ (k₂ * z₂)
-    _ = k₁ * 1 * k₁⁻¹ * ⁅k₁, k₂ * z₂⁆ := by
-        rw [(hz₁c (k₂ * z₂)).commutator_eq]
-    _ = k₁ * 1 * k₁⁻¹ * (⁅k₁, k₂⁆ * k₂ * ⁅k₁, z₂⁆ * k₂⁻¹) := by
-        rw [commutatorElement_mul_right_eq_mul_conj]
-    _ = ⁅k₁, k₂⁆ := by
-        rw [(hz₂c k₁).commutator_eq]
-        group
-
-private lemma m4eq_top_of_mul_center {X : Type*} [Group X] (hperf : Group.IsPerfect X)
-    {K : Subgroup X} (h : ∀ x : X, ∃ k ∈ K, ∃ z ∈ Subgroup.center X, x = k * z) :
-    K = ⊤ := by
-  rw [eq_top_iff, ← hperf.commutator_eq_top, commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := h a
-  obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := h b
-  rw [m4commutator_mul_center hz₁ hz₂]
-  exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
-
-private theorem m4orderOf_two_zmod_thirteen : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 theorem two_pow_four_le_index_of_witness {U : Type} [CommGroup U] [Finite U]
     (hU : ∀ w : U, w * w = 1) {L S : Type} [Group L] [Finite L] [Group S] (φ : L →* S)
@@ -77,7 +42,7 @@ theorem two_pow_four_le_index_of_witness {U : Type} [CommGroup U] [Finite U]
     {t : L} (ht2 : t * t = 1) (hw : InvolutionWitness (φ t)) :
     2 ^ 4 ≤ (fixV (zpowers (ρ t))).index := by
   set d : ℕ := (fixV (Subgroup.zpowers (ρ t))).index with hd
-  have hζ3 : ζ ^ 3 = 1 := m4pow_card_eq_one hZ hζ
+  have hζ3 : ζ ^ 3 = 1 := cover_cube_center hZ hζ
   rcases hw with ⟨c, hc⟩ | ⟨c, g, hc, hg⟩ | ⟨cs, hlen, hcl⟩
   ·
     obtain ⟨h, hh⟩ := hφ c
@@ -139,7 +104,7 @@ theorem two_pow_four_le_index_of_witness {U : Type} [CommGroup U] [Finite U]
     have h12 : 2 ^ 12 ≤ (fixV (Subgroup.zpowers (ρ x))).index := by
       have h := CFSG.QuasithinUnique.Setup.X1.two_pow_orderOf_le_index_fixV hU
         (p := 13) (by norm_num) (g := ρ x) hxordA
-      rwa [m4orderOf_two_zmod_thirteen] at h
+      rwa [orderOf_two_zmod_thirteen] at h
     have hsq : (fixV (Subgroup.zpowers (ρ x))).index ≤ d ^ 2 :=
       index_fixV_le_sq_of_inverts (W := U) (p := 13) (by norm_num) hx13A ht2A htxA
     have h6 : 2 ^ 6 ≤ d := by
@@ -213,7 +178,7 @@ theorem two_pow_four_le_index_of_witness {U : Type} [CommGroup U] [Finite U]
       change φ ((g' * y * g'⁻¹) * (y ^ 2)⁻¹) = 1
       rw [map_mul, map_inv, map_pow, hconjφ, mul_inv_cancel]
     have hkcenter : k ∈ Subgroup.center L := by rw [← hker]; exact hkker
-    have hk3 : k ^ 3 = 1 := m4pow_card_eq_one hZ hkcenter
+    have hk3 : k ^ 3 = 1 := cover_cube_center hZ hkcenter
     have hgy : g' * y * g'⁻¹ = k * y ^ 2 := by
       change g' * y * g'⁻¹ = ((g' * y * g'⁻¹) * (y ^ 2)⁻¹) * y ^ 2
       group
@@ -273,7 +238,7 @@ theorem two_pow_four_le_index_of_witness {U : Type} [CommGroup U] [Finite U]
       change (Subgroup.closure {v : L | ∃ g ∈ gs, v = g * t * g⁻¹}).map φ = ⊤
       rw [MonoidHom.map_closure, himg, hcl]
     have hKtop : K = ⊤ := by
-      refine m4eq_top_of_mul_center hperf ?_
+      refine eq_top_of_forall_eq_mul_center hperf ?_
       intro a
       have ha : φ a ∈ K.map φ := by rw [hKmap]; trivial
       rw [Subgroup.mem_map] at ha

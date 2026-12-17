@@ -18,7 +18,7 @@ namespace CFSG.TwoRankLowerBound.Helpers
   toFun := fun value => ∑ element : subgroup, MonoidAlgebra.single element (value.coeff element.val)
   map_add' := by
     intro left right
-    simp only [MonoidAlgebra.coeff_add, Finsupp.add_apply, MonoidAlgebra.single_add, Finset.sum_add_distrib]
+    simp only [MonoidAlgebra.coeff_add, add_apply, MonoidAlgebra.single_add, Finset.sum_add_distrib]
   map_smul' := by
     intro scalar value
     simp only [MonoidAlgebra.coeff_smul_apply, ← MonoidAlgebra.smul_single, Finset.smul_sum,
@@ -29,15 +29,15 @@ theorem subgroupCoefficientProjection_coeff {ring group : Type*}
     (value : MonoidAlgebra ring group) (element : subgroup) :
     (subgroupCoefficientProjection subgroup value).coeff element = value.coeff element.val := by
   simp only [subgroupCoefficientProjection, LinearMap.coe_mk, AddHom.coe_mk, MonoidAlgebra.coeff_sum,
-    Finsupp.finsetSum_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    sum_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply,
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 theorem subgroupCoefficientProjection_one {ring group : Type*}
     [CommRing ring] [Group group] [Fintype group] (subgroup : Subgroup group) :
     subgroupCoefficientProjection subgroup (1 : MonoidAlgebra ring group) = 1 := by
   ext element
   rw [subgroupCoefficientProjection_coeff]
-  have hequal : (1 : group) = element.val ↔ (1 : subgroup) = element :=
+  have hequal : element.val = (1 : group) ↔ element = (1 : subgroup) :=
     ⟨fun hequal => Subtype.ext hequal, fun hequal => congrArg Subtype.val hequal⟩
   simp only [MonoidAlgebra.one_def, MonoidAlgebra.coeff_single, Finsupp.single_apply, hequal]
 

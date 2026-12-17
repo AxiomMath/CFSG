@@ -8,6 +8,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86AbOdd
 import CFSG.Quasithin.Recognition.F112Crit.Lemma65
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.Quasithin.Recognition.Stroth.F112Tree
+import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsSection
 
 public section
 
@@ -136,14 +137,6 @@ theorem Str86CritPath.reverse {L1 L2 S : Subgroup G} {k m : ℕ}
     rw [Nat.sub_zero, Nat.sub_self]
     exact (str86_critPath_e1 hE1 hI hP hb hb2).1
 
-theorem card_sup_of_inf_eq_bot {H K : Subgroup G} (hHK : H ≤ Subgroup.normalizer (K : Set G))
-    (hbot : H ⊓ K = ⊥) : Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  have h1 := (CFSG.GroupTheory.relIndex_sup_eq_relIndex_inf_of_le_normalizer hHK).2
-  rw [hbot, Subgroup.relIndex_bot_left] at h1
-  have h2 := Subgroup.relIndex_mul_card K (H ⊔ K)
-  rw [inf_eq_left.mpr (le_sup_right : K ≤ H ⊔ K), h1] at h2
-  exact h2.symm
-
 theorem str86_Vv_eq_sup_of_ne {L1 L2 S : Subgroup G} {k m : ℕ}
     {F : Type} [Field F] [Finite F] (hI : Str86AbHyp L1 L2 S k m F)
     (hZ2 : Nat.card (Z2 L1 L2 S) = (2 ^ m) ^ 2) (hZ1 : Nat.card (Z1 L1 L2 S) = 2 ^ m)
@@ -165,11 +158,11 @@ theorem str86_Vv_eq_sup_of_ne {L1 L2 S : Subgroup G} {k m : ℕ}
     intro γ hγ
     obtain ⟨g, rfl⟩ := CosetGeom.exists_smul_eq_γ₁ hγ
     rw [(str86_vertex_smul hI g _ (γ₀ (L1 ⊔ L2 ⊔ S) (P2 L1 L2 S) (P1 L1 L2 S))).2.1, h1,
-      CosetGeom.card_conjSub]
+      Loc442Q.card_conjSub_eq]
     exact hZ1
   have hcardδ : Nat.card (Vv (Z2 L1 L2 S) δ) = (2 ^ m) ^ 2 := by
     obtain ⟨g, rfl⟩ := CosetGeom.exists_smul_eq_γ₀ hδ
-    rw [CosetGeom.Vv_smul_γ₀ hc.normalizes, CosetGeom.card_conjSub]
+    rw [CosetGeom.Vv_smul_γ₀ hc.normalizes, Loc442Q.card_conjSub_eq]
     exact hZ2
   have hE : IsElemAbelian 2 (Vv (Z2 L1 L2 S) δ) := by
     rw [hD41 δ hδ]
@@ -184,7 +177,7 @@ theorem str86_Vv_eq_sup_of_ne {L1 L2 S : Subgroup G} {k m : ℕ}
   have hsup : omegaOneCenterOf (pCoreOf 2 (stab ε)) ⊔ omegaOneCenterOf (pCoreOf 2 (stab ε')) ≤
       Vv (Z2 L1 L2 S) δ := sup_le (hle ε hε hεt) (hle ε' hε' hε't)
   refine (Subgroup.eq_of_le_of_card_ge hsup ?_).symm
-  rw [card_sup_of_inf_eq_bot hN hbot, hcard1 ε hεt, hcard1 ε' hε't, hcardδ, pow_two]
+  rw [Wreathed.OriginalAllPrime.IVFacts.card_sup_eq_mul_of_le_normalizer hN hbot, hcard1 ε hεt, hcard1 ε' hε't, hcardδ, pow_two]
 
 theorem str86_critB_ne_four {L1 L2 S : Subgroup G} {k m : ℕ}
     {F : Type} [Field F] [Finite F] (hE1 : Str86E1) (hI : Str86AbHyp L1 L2 S k m F) :

@@ -56,7 +56,7 @@ theorem solomonFixedLayer_at_of_solomonMaximal (hCI : GSLit.ClassicalInvolutionI
   have hJgtc : FooteLit.IsTwoComponentIn (conjugate J g) (centralizer ({b} : Set G)) := by
     have h := Sol76.isTwoComponentIn_map (MulAut.conj g⁻¹) hJtc
     have h2 : (centralizer ({a} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =
-        centralizer ({b} : Set G) := conjugate_centralizer_eq a g
+        centralizer ({b} : Set G) := ASVolI.burnsideJ410_conj_centralizer a g
     rw [h2] at h
     exact h
   have hJgs : conjugate J g ∈ FooteLit.solomonKStar G := Sol76.conjugate_mem_solomonKStar hJs g

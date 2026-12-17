@@ -16,7 +16,7 @@ theorem delBaseProp : DelBaseProp := by
   have hVn : V.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hred.2.1)
   have hV2 : IsPGroup 2 ↥V := fun g => ⟨1, Subtype.ext (by simpa using hred.2.2.1.2 g g.2)⟩
   have hJS : thompsonJ (baum R) = thompsonJ R :=
-    B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum R) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' R) inf_le_left
   have hLSn : (oddOrderSubgroup (⊤ : Subgroup G) ⊔ baum R).Normal := hcore.normal
   have hQ0n : (pCoreOf 2 (⊤ : Subgroup G)).Normal :=
     Subgroup.normalizer_eq_top_iff.mp

@@ -13,6 +13,10 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWSmall
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -26,68 +30,11 @@ open CFSG.RankThree.PartTwo.Sec4.RonanK429F (Om8)
 open CFSG.RankThree.PartTwo.Sec4.RonanK429F.Om8
 open CFSG.Open (StatedOmega StatedQuadMinus StatedClassicalModel StatedLieAdmissible)
 
-private theorem commutator_map_conj {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : commutator ↥J = ⊤) (g : G) :
-    commutator ↥(J.map (MulAut.conj g).toMonoidHom) = ⊤ := by
-  let e : ↥J ≃* ↥(J.map (MulAut.conj g).toMonoidHom) :=
-    Subgroup.equivMapOfInjective J (MulAut.conj g).toMonoidHom (MulEquiv.injective _)
-  have hmap : Subgroup.map e.toMonoidHom (commutator ↥J) =
-      commutator ↥(J.map (MulAut.conj g).toMonoidHom) := by
-    simp only [commutator]
-    rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
-  rw [hJ, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at hmap
-  exact hmap.symm
-
-private theorem conj_normalizer_mem {G : Type*} [Group G] {g n a : G} {T : Subgroup G}
-    (hn : n ∈ Subgroup.normalizer ((Subgroup.zpowers a ⊔ T : Subgroup G) : Set G))
-    (hT : n * a * n⁻¹ ∈ T) (hne : n * a * n⁻¹ ≠ 1) :
-    g * n * g⁻¹ ∈ Subgroup.normalizer ((Subgroup.zpowers (g * a * g⁻¹) ⊔
-        T.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ∧
-      (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ ∈
-        T.map (MulAut.conj g).toMonoidHom ∧
-      (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ ≠ 1 := by
-  have hmap : ((Subgroup.zpowers a ⊔ T : Subgroup G).map (MulAut.conj g).toMonoidHom) =
-      (Subgroup.zpowers (g * a * g⁻¹) ⊔ T.map (MulAut.conj g).toMonoidHom :
-        Subgroup G) := by
-    rw [Subgroup.map_sup, MonoidHom.map_zpowers]
-    rfl
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← hmap]
-    exact Subgroup.le_normalizer_map (MulAut.conj g).toMonoidHom
-      (Subgroup.mem_map.mpr ⟨n, hn, rfl⟩)
-  · have heq : (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ =
-        (MulAut.conj g) (n * a * n⁻¹) := by
-      rw [MulAut.conj_apply]
-      group
-    rw [heq]
-    exact Subgroup.mem_map.mpr ⟨n * a * n⁻¹, hT, rfl⟩
-  · intro h
-    apply hne
-    have h' : g * (n * a * n⁻¹) * g⁻¹ = 1 := by
-      calc g * (n * a * n⁻¹) * g⁻¹ =
-          (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ := by group
-        _ = 1 := h
-    calc n * a * n⁻¹ = g⁻¹ * (g * (n * a * n⁻¹) * g⁻¹) * g := by group
-      _ = g⁻¹ * 1 * g := by rw [h']
-      _ = 1 := by group
-
-private theorem factorization_three_20160 : (20160 : ℕ).factorization 3 = 2 := by
-  rw [show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-theorem statedClassicalModel_of_hasLabel {X : Type} [Group X] (hX : GGHasLabel ⟨.twD, 4, 1⟩ X) :
-    StatedClassicalModel X .POmegaMinus 4 2 1 := by
-  obtain ⟨K, hF, hfin, hK, b, c, hbc, ⟨e⟩⟩ := hX
-  refine ⟨by simp only [StatedLieAdmissible]; norm_num, K, hF, hfin, hK, b, c, hbc,
-    ⟨e.trans (omegaMinusProjEquiv 4 b c)⟩⟩
-
 theorem exists_om8Lift {G : Type} [Group G] {K' : Subgroup G} (hZ : Subgroup.center ↥K' = ⊥)
     (hlab : GGHasLabel ⟨.twD, 4, 1⟩ (↥K' ⧸ Subgroup.center ↥K')) :
     ∃ φ : Om8 →* G, Function.Injective φ ∧ φ.range = K' := by
   obtain ⟨e⟩ := CFSG.HardMathSupport.Foote.E27.nonempty_mulEquiv_omegaMinus
-    (statedClassicalModel_of_hasLabel hlab)
+    (ggHalfKGCAssembly_twD_model hlab)
   let ψ : (↥K' ⧸ Subgroup.center ↥K') ≃* ↥K' :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   let φ : Om8 →* G := K'.subtype.comp (e.symm.trans ψ).toMonoidHom
@@ -111,10 +58,10 @@ theorem fusion_core {a : Om8} (ha : orderOf a = 3) {J T : Subgroup Om8} (hJ : co
       n' * a * n'⁻¹ ∈ T ∧ n' * a * n'⁻¹ ≠ 1 := by
   have hbc : ∀ s : GaloisField 2 1, s ^ 2 + 1 * s + 1 ≠ 0 := by
     intro s
-    rcases CFSG.RankThree.PartTwo.Sec4.RonanK429F.gf2_eq_zero_or_one s with rfl | rfl
+    rcases gf2_eq_zero_or_one s with rfl | rfl
     · simp
     · rw [one_pow, one_mul,
-        CFSG.RankThree.PartTwo.Sec4.RonanK429F.gf2_one_add_one, zero_add]
+        gf2_one_add_one, zero_add]
       exact one_ne_zero
   have hdvd : 7 ∣ Nat.card (Subgroup.centralizer ({a} : Set Om8)) :=
     h7.trans (Subgroup.card_dvd_of_le hJa)
@@ -170,10 +117,10 @@ theorem fusion_core {a : Om8} (ha : orderOf a = 3) {J T : Subgroup Om8} (hJ : co
       (MulEquiv.injective _), hTcard]
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hT0card' : Nat.card ↥T0 = 3 ^ (Nat.card ↥(psiD.range)).factorization 3 := by
-    rw [card_T0, card_D, factorization_three_20160]
+    rw [card_T0, card_D, factorization_20160_three]
     norm_num
   have hT1card' : Nat.card ↥T₁ = 3 ^ (Nat.card ↥(psiD.range)).factorization 3 := by
-    rw [hT₁card, card_D, factorization_three_20160]
+    rw [hT₁card, card_D, factorization_20160_three]
     norm_num
   obtain ⟨d, hdD, hdconj⟩ :=
     CFSG.GH74.GLS.IVK.Proofs2.SylowCommute.exists_conj_of_card_eq
@@ -252,7 +199,7 @@ theorem ggHalfFusionOmega8Input_holds : GGHalfFusionOmega8Input := by
     GGHalfJoin.card_eq_of_hasLabel_typeA (m := 3) (by norm_num) hZJ hlabJ
   have hcard : Nat.card ↥(J.comap φ) = 20160 := by
     rw [Nat.card_congr e.toEquiv, hcardJ]
-    exact CFSG.SeitzReduction.LinearPilot.card_specialLinearGroup_fin_four_eq_sixS
+    exact RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_four
       (K := GGHalf.F2) hF2card
   have h7 : 7 ∣ Nat.card ↥(J.comap φ) := by rw [hcard]; norm_num
   have hTrange : T ≤ φ.range := by rw [hφr]; exact hTJ.trans hJK'

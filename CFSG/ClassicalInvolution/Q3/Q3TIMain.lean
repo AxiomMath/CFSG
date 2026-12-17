@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TIDesc
 public import CFSG.ClassicalInvolution.Q3.Q3TIModel
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -40,7 +41,7 @@ theorem solvableMemberInnerTight_of_residuals (h1 : ModelOddAutRigid)
 
 theorem quasisimpleConnected3_of_residuals (h1 : ModelOddAutRigid) (h2 : AlmostSimpleOuter3) :
     QuasisimpleConnected3 :=
-  quasisimpleConnected3_of_tight m11Facts (solvableMemberInnerTight_of_residuals h1 h2)
+  quasisimpleConnected3_of_tight MilestoneAssembly.m11Facts (solvableMemberInnerTight_of_residuals h1 h2)
 
 end Assembly
 

@@ -42,3 +42,27 @@ structure BPair (Q : Type*) [Group Q] (a b : MulAut Q) : Prop where
   b_ne : fixSub b ⊔ frattini Q ≠ ⊤
 
 end CFSG.GH74.E2
+
+end
+
+namespace CFSG.GH74.E2
+open Subgroup
+open scoped commutatorElement
+variable {Q : Type*} [Group Q]
+
+public theorem cC_mem_sqsub {A : Subgroup Q} {u : Q} (hu : u ∈ A) : u * u ∈ sqsub A :=
+  Subgroup.subset_closure ⟨u, hu, rfl⟩
+
+end CFSG.GH74.E2
+
+namespace CFSG.GH74.E2
+open Subgroup
+open scoped commutatorElement
+variable {Q : Type*} [Group Q]
+
+public theorem cC_sqsub_le (A : Subgroup Q) : sqsub A ≤ A :=
+  (Subgroup.closure_le _).2 (fun w hw => by
+    obtain ⟨u, hu, rfl⟩ := hw
+    exact A.mul_mem hu hu)
+
+end CFSG.GH74.E2

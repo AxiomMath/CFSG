@@ -8,6 +8,8 @@ import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.MeasureTheory.Constructions.SimpleGraph
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -40,17 +42,13 @@ noncomputable def altL : (Fin 10 → ZMod 3) →ₗ[ZMod 3] Matrix (Fin 5) (Fin 
   map_add' := altMat_add
   map_smul' := altMat_smul
 
-theorem single_eq_smul {n : ℕ} (i : Fin n) (a : ZMod 3) :
-    Pi.single i a = a • (Pi.single i 1 : Fin n → ZMod 3) := by
-  rw [← Pi.single_smul, smul_eq_mul, mul_one]
-
 theorem altMat_eq_sum (c : Fin 10 → ZMod 3) :
     altMat c = ∑ i, c i • altMat (Pi.single i 1) := by
   conv_lhs => rw [← Finset.univ_sum_single c]
   change altL (∑ i, Pi.single i (c i)) = _
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [single_eq_smul, map_smul]
+  rw [CFSG.single_eq_smul, map_smul]
   rfl
 
 noncomputable abbrev B (k : Fin 2) (i : Fin 10) : Matrix (Fin 5) (Fin 5) (ZMod 3) :=
@@ -101,7 +99,7 @@ theorem vcond_eq_sum (k : Fin 2) (q : Fin 5 → ZMod 3) :
   rw [map_sum]
   have e : ∀ i, q i • V k i = (nMat k).mulVecLin (Pi.single i (q i)) - Pi.single i (q i) :=
     fun i => by
-      rw [single_eq_smul, map_smul, smul_sub]
+      rw [CFSG.single_eq_smul, map_smul, smul_sub]
       rfl
   simp only [e]
   rw [Finset.sum_sub_distrib]

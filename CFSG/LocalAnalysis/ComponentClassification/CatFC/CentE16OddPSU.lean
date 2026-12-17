@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentE16Core
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentE16ArithLU
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -139,10 +140,6 @@ theorem e16_psu3_odd_commuting {p f : ℕ} {F : Type} [Field F] (hU : UnitaryFie
     rw [← map_pow, e16DiagGL_pow hU ω hbar hωr, map_one]
   · rw [← map_mul, ← map_mul, e16DiagGL_commute hU ω hbar]
 
-theorem e16_orderOf_conj {G : Type*} [Group G] (c y : G) : orderOf (c⁻¹ * y * c) = orderOf y := by
-  have := orderOf_injective (MulAut.conj c⁻¹).toMonoidHom (MulAut.conj c⁻¹).injective y
-  simpa [MulAut.conj_apply] using this
-
 theorem e16_false_psu_three (hO : LieOrderFormulasInput) {K : Type} [Group K] [Finite K]
     (D : CatE16Data K) {f : ℕ} (hadm : StatedLieAdmissible .PSU 3 5 f)
     (hmod : LieModel K .PSU 3 5 f) : False := by
@@ -191,7 +188,7 @@ theorem e16_false_psu_three (hO : LieOrderFormulasInput) {K : Type} [Group K] [F
     rw [h1, h2]
     exact hy'comm
   have hzord : orderOf (φ.symm (c⁻¹ * y * c)) = r := by
-    rw [MulEquiv.orderOf_eq, e16_orderOf_conj, hy]
+    rw [MulEquiv.orderOf_eq, orderOf_conj_inv, hy]
   have hdvd : orderOf (⟨φ.symm (c⁻¹ * y * c), hzmem⟩ :
       Subgroup.centralizer ({D.κ} : Set K)) ∣ Nat.card (Subgroup.centralizer ({D.κ} : Set K)) :=
     orderOf_dvd_natCard _

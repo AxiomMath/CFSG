@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -263,10 +265,6 @@ theorem blk_apply_other (he : ∀ b k c l, e b k = e c l → b = c ∧ k = l) {b
   have h1 : e c k ≠ e b 1 := fun h' => h (he _ _ _ _ h').1
   simp [blk, Matrix.mul_apply, Fin.sum_univ_two, pairIncl, h0, h1]
 
-theorem mul_apply_of_row {A B : Matrix ι ι K} {i : ι} (h : ∀ j, A i j = (1 : Matrix ι ι K) i j)
-    (j : ι) : (A * B) i j = B i j := by
-  simp [Matrix.mul_apply, h, Matrix.one_apply]
-
 
 @[expose] def blkGL (he : ∀ b k c l, e b k = e c l → b = c ∧ k = l) (b : Fin 3)
     (M : Matrix (Fin 2) (Fin 2) K) (h3 : M ^ 3 = 1) : GL ι K :=
@@ -287,10 +285,6 @@ theorem blkGL_commute (he : ∀ b k c l, e b k = e c l → b = c ∧ k = l) {b c
     Commute (blkGL he b M h3 : GL ι K) (blkGL he c M h3) :=
   Units.ext (by
     simp only [Units.val_mul, coe_blkGL]; exact blk_comm he h M M)
-
-theorem scalar_apply_ne {u : Kˣ} {i j : ι} (h : i ≠ j) :
-    ((Matrix.GeneralLinearGroup.scalar ι u : GL ι K) : Matrix ι ι K) i j = 0 := by
-  simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, h]
 
 end Block
 

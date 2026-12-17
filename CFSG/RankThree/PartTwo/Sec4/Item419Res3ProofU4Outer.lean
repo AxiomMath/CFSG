@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofU4
 import CFSG.RankThree.PartOne.KF.UnitaryModel
 import CFSG.RankThree.PartOne.KF.ClsSUUpper
 import CFSG.RankThree.PartOne.KD4L.TriStd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem eq_top_of_isComponent_of_isSimpleGroup {Y : Type*} [Group Y] [Finite Y]
     refine ⟨x, y, fun hxy => hab ?_⟩
     have hxy' : x * y = y * x := Subtype.ext hxy
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hxy']
-  have hY := CFSG.RankThree.PartOne.KD4L.isQuasisimple_of_isSimpleGroup hs hnc
+  have hY := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   exact eq_of_isComponent_le hJ le_top
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hY)
 
@@ -244,7 +245,7 @@ theorem outer_case {n : ℕ} (hn : Odd n) {α : MulAut (projSU 4 2 n)} (hα3 : �
   have hYs : IsSimpleGroup Y :=
     (CFSG.RankThree.PartOne.KFU.projEquivOfBot
       (CFSG.RankThree.PartOne.KFU.scalars_subgroupOf_eq_bot hK₀ (by norm_num)
-        (Res417Six.gcd_four_two_pow_add_one hf₀))).symm.isSimpleGroup
+        (gcd_four_two_pow_add_one hf₀))).symm.isSimpleGroup
   set fφ := primeFormFieldHom hU hC φ
   set σS := primeFormFieldSU hU hC φ
   set cH := primeFormConjHom hU ((1 : GL (Fin 4) (GaloisField 2 (2 * n))) :

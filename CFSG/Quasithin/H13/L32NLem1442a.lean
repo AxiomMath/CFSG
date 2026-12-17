@@ -7,6 +7,7 @@ public import CFSG.Quasithin.H13.L32NLem14324m
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.Quasithin.Background.G10Three
 public import CFSG.Quasithin.Background.P4InspOrthBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_ctx (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12_
   obtain ⟨-, -, -, hV1, -⟩ := hV G T L V h.hyp h.fsu
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   obtain ⟨H, hconc⟩ := L14324.fixS_of h1222 h12213 hFixS B.s1282 hgP hgH haV₂ ha1 D
   have hdim : ∃ k : ℕ, Module.finrank (ZMod 2) D.V = 2 * k ∧ 3 ≤ k := by
     obtain ⟨k, hk⟩ := Q8Pow.card_eq_of_extraspecial hext
@@ -201,7 +202,7 @@ theorem mem_cmod_of_fix {h : G} (hh : h ∈ l32nH T V)
   obtain ⟨_, S⟩ := C.base.set14
   have haU := C.base.V2U C.aV₂
   have hc : (h * a * h⁻¹)⁻¹ * a ∈ fsuV1 T V := by
-    rw [D.ρ_π _ a haU, D.π_eq_iff _ (L128A.HatU.conj_mem (H_N hh) haU) a haU, C.base.zU] at hfix
+    rw [D.ρ_π _ a haU, D.π_eq_iff _ (conj_mem_of_mem_normalizer' (H_N hh) haU) a haU, C.base.zU] at hfix
     exact hfix
   refine ⟨hh, hh, fun v hv => ?_⟩
   rcases S.mem_V2 C.aV₂ C.a1 hv with hv1 | hv1

@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndexResidue
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.LineTransitive
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CentralProduct
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OneImageOdd
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -34,7 +35,7 @@ theorem isPGroup_three_sup_zpowers {Q : Type*} [Group Q] {a b : Q} (hab : Commut
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (hab.zpow_zpow k l).eq
-  obtain ⟨x, hx, y, hy, hg⟩ := exists_mul_of_mem_sup hcomm g.2
+  obtain ⟨x, hx, y, hy, hg⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm g.2
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   have hc : Commute (a ^ k) (b ^ l) := hab.zpow_zpow k l
@@ -66,10 +67,6 @@ theorem exists_conj_mem_of_sylow_set {X R : Subgroup G} (hR : IsPGroup 3 R)
   have := Subgroup.mem_subgroupOf.mp hmem
   simpa using this
 
-theorem mem_map_conj_iff' {Q : Type*} [Group Q] {K : Subgroup Q} {h z : Q} :
-    z ∈ K.map (MulAut.conj h).toMonoidHom ↔ h⁻¹ * z * h ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem card_eq_three_of_mem' {Q : Type*} [Group Q] [Finite Q] {R A : Subgroup Q}
     (hR9 : Nat.card R = 9) (hA : A ≤ R) {a b : Q} (ha : a ∈ A) (ha1 : a ≠ 1)
     (hb : b ∈ R) (hbA : b ∉ A) : Nat.card A = 3 := by
@@ -96,7 +93,7 @@ theorem transitive_map_conj' {Q : Type*} [Group Q] {N K : Subgroup Q} {h : Q}
     TransitiveOnNonidentity (N.map (MulAut.conj h).toMonoidHom)
       (K.map (MulAut.conj h).toMonoidHom) := by
   intro x hx y hy hx1 hy1
-  rw [mem_map_conj_iff'] at hx hy
+  rw [CGT.Foote81L6.TStruct.mem_map_conj] at hx hy
   have hx1' : h⁻¹ * x * h ≠ 1 := fun e => hx1 (by
     calc x = h * (h⁻¹ * x * h) * h⁻¹ := by group
       _ = 1 := by rw [e]; group)
@@ -137,11 +134,11 @@ theorem false_of_line_pair {Q : Type*} [Group Q] [Finite Q] {K N : Subgroup Q}
   have hKn : K.map (MulAut.conj n).toMonoidHom = K :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hNK hn)
   have key : ∀ x : Q, x ∈ K ↔ n⁻¹ * x * n ∈ K := fun x => by
-    rw [← mem_map_conj_iff', hKn]
+    rw [← CGT.Foote81L6.TStruct.mem_map_conj, hKn]
   have hmap : ∀ Λ : Subgroup Q, (K ⊓ Λ).map (MulAut.conj n).toMonoidHom =
       K ⊓ Λ.map (MulAut.conj n).toMonoidHom := fun Λ => by
     ext x
-    rw [mem_map_conj_iff', Subgroup.mem_inf, Subgroup.mem_inf, mem_map_conj_iff', ← key]
+    rw [CGT.Foote81L6.TStruct.mem_map_conj, Subgroup.mem_inf, Subgroup.mem_inf, CGT.Foote81L6.TStruct.mem_map_conj, ← key]
   rcases hperm n hn with h1 | h2
   · left
     rw [hmap, h1]
@@ -232,11 +229,11 @@ theorem PairStrongCtx.false_of_twoImages_of_transitive {G : Type} [Group G] [Fin
   have hyK : ∀ x ∈ (Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ :
       Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)),
       x ∈ (barM M R).map (MulAut.conj c).toMonoidHom := fun x hx =>
-    mem_map_conj_iff'.mpr (hconj x hx)
+    CGT.Foote81L6.TStruct.mem_map_conj.mpr (hconj x hx)
   have hy₁K := hyK y₁ (Subgroup.mem_sup_left (Subgroup.mem_zpowers y₁))
   have hy₂K := hyK y₂ (Subgroup.mem_sup_right (Subgroup.mem_zpowers y₂))
   have hK : IsElemAbelian 3 ((barM M R).map (MulAut.conj c).toMonoidHom) :=
-    isElemAbelian_map_conj' (CFSG.AGLEmbedding.isElemAbelian_barM hRel)
+    isElemAbelian_map_conj' (AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hRel)
   have hK9 : Nat.card ((barM M R).map (MulAut.conj c).toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
     exact (card_barM_of_isPGroup_three hpr.isPGroup_R hpr.le_M).trans hR9
@@ -254,7 +251,7 @@ theorem PairStrongCtx.false_of_twoImages_of_transitive {G : Type} [Group G] [Fin
         (barM M L₁).map (MulAut.conj n).toMonoidHom = barM M L₂ := by
     intro n hn
     have h1 : c⁻¹ * n * c ∈ barM M (H ⊓ M ⊓ Subgroup.normalizer (R : Set G)) :=
-      mem_map_conj_iff'.mp hn
+      CGT.Foote81L6.TStruct.mem_map_conj.mp hn
     have h2 : c⁻¹ * n * c ∈ barM M H := (barM_mono (M := M) hsub) h1
     have h3 : n ∈ barM M H := by
       have e : n = c * (c⁻¹ * n * c) * c⁻¹ := by group

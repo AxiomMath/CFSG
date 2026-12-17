@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Complement
 import CFSG.FeitThompson.Foundations.OrbitStabilizerIndex
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 open MulAction Subgroup Pointwise
 
@@ -40,7 +41,7 @@ theorem exists_mem_conj_eq_mul_of_inf_centralizer_eq_bot [H.Normal] [Finite H] {
     rw [hCe, Subgroup.mem_bot] at hx'
     exact Subtype.ext (by simpa using hx')
   have hcard : Nat.card (orbit (Hc : Type _) e) = Nat.card H := by
-    have h := natCard_orbit_mul_natCard_stabilizer (G := (Hc : Type _)) (X := L) e
+    have h := QuasithinUnique.Vol2Native.L239.card_orbit_mul_card_stabilizer (Γ := (Hc : Type _)) (Ω := L) e
     rw [hstab] at h
     simpa [hcardHc] using h
   have hsub : orbit (Hc : Type _) e ⊆ (fun k : L => k * e) '' (H : Set L) := by

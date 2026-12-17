@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.E27Spor.SlpRec
 public import CFSG.Certificates.Kernel.E27Spor.OrbRec
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -69,31 +70,31 @@ theorem slp_mem {base : List (List (List ℕ))} {nb : ℕ}
     intro hk
     have hc := h k hk
     unfold slpAt at hc
-    rw [bRec_eq] at hc
+    rw [ON.bIfE] at hc
     split_ifs at hc with h1
     ·
-      obtain ⟨hlen, hval, g, hg, e⟩ := hbase k (blt_of h1)
+      obtain ⟨hlen, hval, g, hg, e⟩ := hbase k (lt_of_blt h1)
       refine ⟨g, hg, ?_⟩
       rw [e]
       congr 1
       refine (ext_getD (by rw [rowsR_length, hlen]) fun r hr => ?_).symm
       have hr' : r < d := by rwa [rowsR_length] at hr
-      have e := beq_of (allN_spec hc r hr')
+      have e := Nat.eq_of_beq_eq_true (allN_spec hc r hr')
       change R (d * k + r) = lcode (nthR (nthM base k) r) at e
       rw [rowsR_getD R k hr', e, decD_lcode (hval r hr'), nthR_eq]
     ·
-      rw [bRec_eq] at hc
+      rw [ON.bIfE] at hc
       split_ifs at hc with h2
-      rw [bRec_eq] at hc
+      rw [ON.bIfE] at hc
       split_ifs at hc with h3
-      have hA := blt_of h2
-      have hB := blt_of h3
+      have hA := lt_of_blt h2
+      have hB := lt_of_blt h3
       obtain ⟨ga, hga, ea⟩ := ih (A k) hA (by omega)
       obtain ⟨gb, hgb, eb⟩ := ih (B k) hB (by omega)
       have hrows : rowsR d R k = lmulD d (rowsR d R (A k)) (rowsR d R (B k)) := by
         refine ext_getD (by rw [lmulD_length, rowsR_length, rowsR_length]) fun r hr => ?_
         have hr' : r < d := by rwa [rowsR_length] at hr
-        have e := beq_of (allN_spec hc r hr')
+        have e := Nat.eq_of_beq_eq_true (allN_spec hc r hr')
         change R (d * k + r) =
           lcode (lvecMul 3 d (decD d (R (d * A k + r))) (rowsR d R (B k))) at e
         rw [rowsR_getD R k hr', lmulD_getD _ _ (by rwa [rowsR_length]), rowsR_getD R (A k) hr',

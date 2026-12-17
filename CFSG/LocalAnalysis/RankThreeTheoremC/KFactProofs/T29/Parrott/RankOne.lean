@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I713.Linear
 public import CFSG.LocalAnalysis.GL83PartI.I713.Unitary
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res4ProofL3
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -195,7 +197,7 @@ section Aut
 theorem pRank_mulAut_le_two_of_outClause {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
     (hnab : ∃ a b : K, a * b ≠ b * a) (hK : CFSG.Open.pRank 3 (⊤ : Subgroup K) ≤ 1)
     (hO : GL83.I713.OutClauseFor K) : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut K)) ≤ 2 := by
-  have h1 := GL83.I713.pRank_mulAut_le Nat.prime_three (GL83.I713.center_eq_bot_of_simple hnab)
+  have h1 := GL83.I713.pRank_mulAut_le Nat.prime_three (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
   have h2 := hO 3 Nat.prime_three (by norm_num) hK
   omega
 

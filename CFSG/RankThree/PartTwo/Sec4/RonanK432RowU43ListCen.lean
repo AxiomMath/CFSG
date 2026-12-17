@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43Class
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -63,21 +64,12 @@ theorem addC_lt (a b : ℕ) : addC a b < 9 := by
 theorem arr_getD (l : List ℕ) (i d : ℕ) : l.toArray.getD i d = l.getD i d := by
   simp [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
 
-theorem mul4_getD (a b : List ℕ) {k : ℕ} (hk : k < 16) : (mul4 a b).getD k 0 =
-    addC (addC (addC (mulC (a.getD (4 * (k / 4)) 0) (b.getD (k % 4) 0))
-      (mulC (a.getD (4 * (k / 4) + 1) 0) (b.getD (4 + k % 4) 0)))
-      (mulC (a.getD (4 * (k / 4) + 2) 0) (b.getD (8 + k % 4) 0)))
-      (mulC (a.getD (4 * (k / 4) + 3) 0) (b.getD (12 + k % 4) 0)) := by
-  unfold mul4
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hk,
-    Option.map_some, Option.getD_some, arr_getD]
-
 theorem length_mul4 (a b : List ℕ) : (mul4 a b).length = 16 := by
   unfold mul4
   simp
 
 theorem good_mul4 (a b : List ℕ) : Good (mul4 a b) :=
-  ⟨length_mul4 a b, fun i hi => by rw [mul4_getD a b hi]; exact addC_lt _ _⟩
+  ⟨length_mul4 a b, fun i hi => by rw [KC.U43.getD_mul4 a b hi]; exact addC_lt _ _⟩
 
 theorem mulC_lt (a b : ℕ) : mulC a b < 9 := by
   unfold mulC
@@ -119,7 +111,7 @@ theorem mulP_pk {a b : List ℕ} (ha : Good a) (hb : Good b) :
   refine encF_congr fun k hk => ?_
   have h1 : k / 4 < 4 := by omega
   have h2 : k % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  rw [entK_eq (rd_pk_lt ha) (rd_pk_lt hb) hk, mul4_getD a b hk, rd_pk ha (by omega),
+  rw [entK_eq (rd_pk_lt ha) (rd_pk_lt hb) hk, KC.U43.getD_mul4 a b hk, rd_pk ha (by omega),
     rd_pk ha (by omega), rd_pk ha (by omega), rd_pk ha (by omega), rd_pk hb (by omega),
     rd_pk hb (by omega), rd_pk hb (by omega), rd_pk hb (by omega)]
 
@@ -284,8 +276,6 @@ theorem getD_append_eq (l : List (List ℕ)) (y d : List ℕ) : (l ++ [y]).getD 
 @[expose] def BuildInv (acc : Array (List ℕ)) (n E : ℕ) : Prop :=
   (∀ e ∈ acc.toList, Good e) ∧ n = acc.size ∧ E = encW (fun i => pk (acc.toList.getD i [])) acc.size
 
-theorem shl_eq (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
 theorem lookup_eq {acc : Array (List ℕ)} {st : ℕ × ℕ} (h : BuildInv acc st.1 st.2) (i : ℕ) :
     pk (acc.getD i one4) = if i < st.1 then rdW st.2 i else oneP := by
   obtain ⟨h1, h2, h3⟩ := h
@@ -333,7 +323,7 @@ theorem build_sim : ∀ (par : List (ℕ × ℕ)) (acc : Array (List ℕ)) (st :
         hy, h2]
       show st.2 + Nat.shiftLeft (mulP (if ps.1 < st.1 then rdW st.2 ps.1 else oneP)
         (gensP.getD ps.2 oneP)) (64 * st.1) = _
-      rw [h2, shl_eq, pow_mul]
+      rw [h2, k7_shl, pow_mul]
 
 theorem uElems_inv : BuildInv uElems elemsW.1 elemsW.2 := by
   unfold uElems CFSG.Quasithin.G2U.build elemsW

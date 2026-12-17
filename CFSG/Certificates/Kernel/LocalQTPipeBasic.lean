@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeNative
 public import CFSG.Certificates.Kernel.LocalQTBaseWProved
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -10,7 +12,7 @@ namespace CFSG.KC.LQT.PPB
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW.Pf
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem chunksK_eq (c : Array (Array Nat)) : chunksK c = (Array.flatten c).toList := by
   have e : ∀ l : List (Array Nat),
@@ -54,8 +56,8 @@ private theorem treeLoop_spec : ∀ (P G : List Nat) (i : Nat), treeLoop P G i =
         (andB (Nat.blt p i) (Nat.blt g 2))) (treeLoop P G (Nat.succ i)) := by
       have e0 : treeLoop (p :: P) (g :: G) i = letB i fun i' => andB (impB (Nat.blt 0 i')
           (andB (Nat.blt p i') (Nat.blt g 2))) (treeLoop P G (Nat.succ i')) := rfl
-      rw [e0, letB_eq]
-    rw [e, andB_iff, impB_iff, andB_iff, blt_iff, blt_iff, blt_iff] at h
+      rw [e0, Misc.E6Std.letB_eq']
+    rw [e, andB_iff, impB_iff, andB_iff, blt_eq_true, blt_eq_true, blt_eq_true] at h
     obtain ⟨h1, h2⟩ := h
     cases j with
     | zero =>
@@ -74,7 +76,7 @@ theorem tree_sound (N : Nat) (ps gs : Array (Array Nat))
     treeValid N (Array.flatten ps) (Array.flatten gs) := by
   have e : treeK N (chunksK ps) (chunksK gs) = andB (Nat.beq (lenA (chunksK ps)) N)
       (andB (Nat.beq (lenA (chunksK gs)) N) (treeLoop (chunksK ps) (chunksK gs) 0)) := rfl
-  rw [e, andB_iff, andB_iff, beq_iff, beq_iff, lenA_eq, lenA_eq, length_chunksK,
+  rw [e, andB_iff, andB_iff, beq_eq_true, beq_eq_true, lenA_eq, lenA_eq, length_chunksK,
     length_chunksK] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hs := treeLoop_spec _ _ 0 h3
@@ -111,7 +113,7 @@ theorem asz_sound (N : Nat) (a b : Array (Array Nat)) (h : aszK N (chunksK a) (c
 
 theorem xs_sound (N : Nat) (xs : Array (List Nat)) (h : xsK N xs.toList = true) : xsOK N xs := by
   unfold xsK at h
-  rw [andB_iff, andB_iff, blt_iff, lenA_eq] at h
+  rw [andB_iff, andB_iff, blt_eq_true, lenA_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   rw [allA_eq, List.all_eq_true] at h3
   have key : ∀ l ∈ xs.toList, ∀ x ∈ l, x < N := by

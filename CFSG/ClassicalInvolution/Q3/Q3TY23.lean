@@ -41,7 +41,7 @@ theorem exists_spin_pair3_frame (hQ : Q.Nondegenerate) {m : ℕ}
       R₁ = ((rootSL2 F₀ 1 2 (by omega) (by omega) (by omega) true false).map
         (MulAut.conj x).toMonoidHom) := by
   classical
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   let L : ℕ → Subgroup (V ≃ₗ[GaloisField 3 1]
@@ -237,7 +237,7 @@ theorem exists_bridge_spin_plus3
         Commutes T₁ R₀ ∧ Commutes T₁ R₁ ∧ Commutes T₂ R₀ ∧ Commutes T₂ R₁ ∧ T₁ ≠ T₂ ∧
         ¬ Commutes T₁ T₂ ∧ ∀ r, InvOf T₂ r → ∀ y ∈ T₁, r * y * r⁻¹ ∈ T₁ := by
   classical
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have cq := centralQuot3_plus (m := 6) (by norm_num)

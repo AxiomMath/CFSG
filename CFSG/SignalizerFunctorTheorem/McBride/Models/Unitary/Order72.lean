@@ -42,6 +42,7 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Tactic.Simproc.Factors
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -192,11 +193,6 @@ theorem eq_one_of_commute_involution (h : Order72 G) (P : Sylow 3 G) {x u : G} (
     rw [hord]
     exact dvd_pow_self 3 hi0
   exact h.not_three_dvd x u hu hc h3
-
-omit [Finite G] in
-theorem inv_eq_self_of_orderOf_eq_two {u : G} (hu : orderOf u = 2) : u⁻¹ = u := by
-  have hu2 : u * u = 1 := by rw [← pow_two, ← hu]; exact pow_orderOf_eq_one u
-  exact inv_eq_of_mul_eq_one_right hu2
 
 theorem conj_eq_inv_of_involution (h : Order72 G) (P : Sylow 3 G) {u : G} (hu : orderOf u = 2)
     {x : G} (hx : x ∈ P) : u * x * u⁻¹ = x⁻¹ := by
@@ -484,7 +480,7 @@ theorem exists_sq_ne_one (h : Order72 G) {T : Subgroup G} (hT : Nat.card T = 8) 
     have := Subgroup.card_le_of_le hle
     rw [Nat.card_zpowers, hxo, hT] at this
     omega
-  obtain ⟨y, hyT, hyz⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨y, hyT, hyz⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hy1 : y ≠ 1 := fun h1 => hyz (h1 ▸ Subgroup.one_mem _)
   have hyo : orderOf y = 2 := orderOf_eq_prime (hcon y hyT) hy1
   have hxinv : (x : G)⁻¹ = x := inv_eq_self_of_orderOf_eq_two hxo

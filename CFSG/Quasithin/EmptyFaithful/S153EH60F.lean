@@ -142,7 +142,7 @@ theorem lemma_60H (cx : Ctx15350 T Mc M V₁ V₂ t) {N₁ N₂ : Subgroup (MulA
     mem_oTwoUpper_of_odd haH (by rw [ha3]; exact ⟨1, by norm_num⟩)
   have hπ : Function.Bijective π :=
     Function.Surjective.bijective_of_nat_card_le (α := L32) hnat.1
-      (by rw [S153E59.card_statedSL_three_two, hKs])
+      (by rw [StatedAPI.card_statedSL_three_zmod_two, hKs])
   have hmap : D'.map ρ = Subgroup.zpowers a := by rw [hDz, MonoidHom.map_zpowers]
   have hcent := card_centralizer_eq ρ D' hD'p (isPGroup_ker_rho cx)
   have hU := card_ker_inf_centralizer cx hUQ hD'3

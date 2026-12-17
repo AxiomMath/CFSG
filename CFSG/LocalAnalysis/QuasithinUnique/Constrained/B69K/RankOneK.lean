@@ -27,9 +27,9 @@ theorem asB69RankOneSylowK : ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hAW := a_stab_irr hV hA hL.2.2 hLA hW
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hAU : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hact := exists_act_natural hL.2.2 hW he hnat hA.1 hAn hAW
   obtain ⟨hS, hge⟩ := natural_counts hV hA hL.2.2 hLA hW he hnat hact
   have hsup := (eq_sup_fixV_of_sec hV hA hL.2.2 hLA hW hS).1
@@ -51,7 +51,7 @@ theorem asB69RankOneBorelK : ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V
   obtain ⟨e, he, hnat⟩ := hex
   obtain ⟨-, hmp, hO2, -, -, hA, hL, hLA⟩ := hH
   have hTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal hL.2.1 hmp.isSylow
+    QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal' hL.2.1 hmp.isSylow
   apply le_antisymm
   · obtain ⟨K, hKf, hKfin, hK, π₀, hπ₀⟩ := hnat
     let π : ↥(StatedSL 2 K) →* ↥L := π₀

@@ -26,12 +26,6 @@ section Span
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
 
-omit [Finite K] in
-theorem iSup_pieces_eq_top {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
-    (Δ : TBJOmData Q p A r) (hfix : ∀ v : V, (∀ a ∈ A, a v = v) → v = 0) :
-    ⨆ j, Δ.F.U j = ⊤ :=
-  Δ.iSup_U_eq_top hfix
-
 end Span
 
 section Family
@@ -201,13 +195,6 @@ theorem TBJOmData.exists_normFamily {Q : QuadraticForm K V} {p : ℕ} [Fact p.Pr
   exact ⟨inst, φ, ζ, hQφ, horth, hrange_φ, hact, hσζ, hζne, hζpow⟩
 
 end Family
-
-theorem OrthFrameCore.p_eq_three {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs X : Subgroup G} (Φ : OrthFrameCore p Bs X) (hF : Nat.card Φ.F = 2) : p = 3 := by
-  have h : p ∣ 3 := by
-    have := Φ.hpq
-    rwa [hF] at this
-  exact (Nat.prime_dvd_prime_iff_eq (Fact.out) Nat.prime_three).mp h
 
 theorem OrthFrameCore.exists_normIso {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} (Φ : OrthFrameCore p Bs X) (hF : Nat.card Φ.F = 2) :

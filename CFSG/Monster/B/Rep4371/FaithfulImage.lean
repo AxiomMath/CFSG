@@ -41,12 +41,9 @@ theorem Jbar_le_of_lifts
   obtain ⟨k', ⟨g, hgG, rfl⟩, hk'⟩ := hk
   exact ⟨g, (Subgroup.mem_subgroupOf).1 hgG, Subtype.ext hk'⟩
 
-theorem gramPauli_mul_self : gramPauli * gramPauli = 1 :=
-  Certificates.certificate16021
-
 theorem linearIndependent_ePauli' :
     LinearIndependent (ZMod 2) fun k => Multiplicative.toAdd (psiBar ⟨ePauli' k, ePauli'_mem_Ebar k⟩) :=
-  linearIndependent_psi_of_gram ePauli' ePauli'_mem_Ebar gramPauli gramPauli gramPauli_mul_self
+  linearIndependent_psi_of_gram ePauli' ePauli'_mem_Ebar gramPauli gramPauli Certificates.certificate16021
     ePauli'_rel
 
 theorem Ebar_eq_closure_pauli :

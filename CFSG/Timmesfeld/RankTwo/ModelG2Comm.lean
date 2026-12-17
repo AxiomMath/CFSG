@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.RankTwo.ModelG2Words
 public import CFSG.LieType.Chevalley.RootOps.Cover
 public import CFSG.LieType.Steinberg.Adjoint.Group
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -126,17 +127,13 @@ theorem xPar_inv_eq {τ : Tag} (γ : Fin τ.rank → ℤ) (c : K) :
 theorem g2X_inv (i : Fin 6) (c : K) : (g2X i c)⁻¹ = g2X i c :=
   xPar_inv_eq _ c
 
-theorem charTwo_three : (3 : K) = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  linear_combination h2
-
 theorem g2X_comm02 (s t : K) : ⁅g2X 0 s, g2X 2 t⁆ = g2X 1 (s * t) := by
   rw [commutator_g2X (fs := [(1, 1, 3, 3)]) (by decide)]
-  simp [charTwo_three, g2X_eq, g2Pos]
+  simp [three_eq_one_of_charTwo, g2X_eq, g2Pos]
 
 theorem g2X_comm24 (s t : K) : ⁅g2X 2 s, g2X 4 t⁆ = g2X 3 (s * t) := by
   rw [commutator_g2X (fs := [(1, 1, 7, -3)]) (by decide)]
-  simp [charTwo_three, CharTwo.neg_eq, g2X_eq, g2Pos]
+  simp [three_eq_one_of_charTwo, CharTwo.neg_eq, g2X_eq, g2Pos]
 
 theorem g2X_comm15 (s t : K) : ⁅g2X 1 s, g2X 5 t⁆ = g2X 3 (s * t) := by
   rw [commutator_g2X (fs := [(1, 1, 7, -1)]) (by decide)]
@@ -145,7 +142,7 @@ theorem g2X_comm15 (s t : K) : ⁅g2X 1 s, g2X 5 t⁆ = g2X 3 (s * t) := by
 theorem g2X_comm04 (s t : K) :
     ⁅g2X 0 s, g2X 4 t⁆ = g2X 1 (s ^ 2 * t) * g2X 3 (s * t ^ 2) := by
   rw [commutator_g2X (fs := [(2, 1, 3, -3), (1, 1, 8, -2), (1, 2, 7, -3)]) (by decide)]
-  simp [charTwo_three, CharTwo.neg_eq, CharTwo.two_eq_zero, xPar_zero, g2X_eq, g2Pos]
+  simp [three_eq_one_of_charTwo, CharTwo.neg_eq, CharTwo.two_eq_zero, xPar_zero, g2X_eq, g2Pos]
 
 theorem g2X_comm05 (s t : K) : ⁅g2X 0 s, g2X 5 t⁆ =
     g2X 1 (t * s ^ 3) * g2X 2 (t * s ^ 2) * g2X 3 (t ^ 2 * s ^ 3) * g2X 4 (t * s) := by
@@ -165,3 +162,31 @@ theorem g2X_rels :
 end G2
 
 end CFSG.Timmesfeld.RankTwo
+
+end
+
+namespace CFSG.Timmesfeld.ARS.CaseH
+open scoped commutatorElement
+open CFSG.Timmesfeld.RankTwo
+open CFSG.Blueprint.Chevalley
+
+public theorem g2_root_cases {γ : Fin 2 → ℤ} (hγ : IsRoot .G2 γ) :
+    ∃ j, γ = hexRoot j ∨ γ = -hexRoot j := by
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγ
+  have hk' : k < 12 := hk
+  interval_cases k <;>
+    first
+    | (refine ⟨0, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨1, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨2, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨3, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨4, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨5, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨0, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨1, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨2, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨3, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨4, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
+    | (refine ⟨5, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
+
+end CFSG.Timmesfeld.ARS.CaseH

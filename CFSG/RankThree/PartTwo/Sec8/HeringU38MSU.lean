@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38MNF
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38MTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec8.HeringU38M
 
 open CFSG CFSG.RankThree.PartTwo.Sec8 CFSG.RankThree.PartTwo.KFacts
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
-
-theorem congr_eq_mul {M : Type*} [Group M] (ψ φ : MulAut M) :
-    MulAut.congr (ψ : M ≃* M) φ = ψ * φ * ψ⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 section SU
 
@@ -106,10 +102,10 @@ theorem su_syl {α β : MulAut (unitarySU 2 3 K 3)} (hyps : U38Hyps (unitarySU 2
   obtain ⟨G, D, σ, ι, l, m, hσ, hισ, hιs, hD, hα, hβ⟩ := su_nf h hyps
   set ψ : MulAut (unitarySU 2 3 K 3) := suConj h G with hψ
   have e1 : MulAut.congr (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) α = suField h σ := by
-    rw [congr_eq_mul, hα]
+    rw [mulAut_congr_eq, hα]
     group
   have e2 : MulAut.congr (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) β = suConj h D := by
-    rw [congr_eq_mul, hβ]
+    rw [mulAut_congr_eq, hβ]
     group
   apply syl_conclusion_congr (ψ⁻¹ : MulAut (unitarySU 2 3 K 3))
   rw [e1, e2]
@@ -125,14 +121,14 @@ theorem su_p3 {α β : MulAut (unitarySU 2 3 K 3)} (hyps : U38Hyps (unitarySU 2 
   have := h.finite
   set ψ : MulAut (unitarySU 2 3 K 3) := suConj h G with hψ
   have e1 : MulAut.congr (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) α = suField h σ := by
-    rw [congr_eq_mul, hα]
+    rw [mulAut_congr_eq, hα]
     group
   have e2 : MulAut.congr (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) β = suConj h D := by
-    rw [congr_eq_mul, hβ]
+    rw [mulAut_congr_eq, hβ]
     group
   have hαx' : suField h σ ((ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) x) =
       (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) x := by
-    have h1 := congr_apply_e (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) α x
+    have h1 := mulAut_congr_apply_apply (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) α x
     rw [e1, hαx] at h1
     exact h1
   have hxK' := (mem_perfectResidual_congr (ψ⁻¹ : MulAut (unitarySU 2 3 K 3)) β x).mpr hxK

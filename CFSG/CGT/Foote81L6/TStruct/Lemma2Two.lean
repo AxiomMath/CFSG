@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -10,7 +15,7 @@ open Subgroup TStruct
 
 theorem TStruct.eq_map_conj_inv_of_map_conj_eq {G : Type*} [Group G] {E F : Subgroup G} {k : G}
     (h : E.map (MulAut.conj k).toMonoidHom = F) : E = F.map (MulAut.conj k⁻¹).toMonoidHom := by
-  rw [← h, map_conj_inv_map_conj]
+  rw [← h, conj_conj_inv]
 
 namespace FooteCore
 
@@ -39,9 +44,9 @@ theorem mem_R_of_mem_normalizer {E : Subgroup G} (hE : IsE64 T E) {α w₀ w₁ 
   have := hA.finite
   have := hB₀.finite
   have := hB₁.finite
-  refine ⟨mem_inf.2 ⟨hα, mem_normalizer_of_forall_conj_mem fun v hv => ?_⟩,
-    mem_inf.2 ⟨hw₀, mem_normalizer_of_forall_conj_mem fun v hv => ?_⟩,
-    mem_inf.2 ⟨hw₁, mem_normalizer_of_forall_conj_mem fun v hv => ?_⟩⟩
+  refine ⟨mem_inf.2 ⟨hα, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_⟩,
+    mem_inf.2 ⟨hw₀, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_⟩,
+    mem_inf.2 ⟨hw₁, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_⟩⟩
   · have h := (mem_normalizer_iff.1 hN v).1 (mem_inf.1 hv).1
     rw [D.conj_mul_of_mem_A hw₀ hw₁ (mem_inf.1 hv).2] at h
     exact mem_inf.2 ⟨h, mul_mem (mul_mem hα (mem_inf.1 hv).2) (inv_mem hα)⟩
@@ -62,8 +67,8 @@ theorem normalizer_E64_inf_T₁ {E : Subgroup G} (hE : IsE64 T E) :
     obtain ⟨α, hα, w, hw, rfl⟩ := D.mem_T₁_iff.1 hx1
     obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := D.mem_B₀B₁_iff.1 hw
     obtain ⟨h1, h2, h3⟩ := D.mem_R_of_mem_normalizer hE hα hw₀ hw₁ hxN
-    exact mul_mem (mem_sup_left h1) (mul_mem (mem_sup_right (mem_sup_left h2))
-      (mem_sup_right (mem_sup_right h3)))
+    exact mul_mem (Subgroup.mem_sup_left h1) (mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left h2))
+      (Subgroup.mem_sup_right (Subgroup.mem_sup_right h3)))
   · refine sup_le (fun x hx => mem_inf.2 ⟨D.A_le_T₁ (mem_inf.1 hx).1,
       D.mem_normalizer_of_mem_R hE hx⟩) (sup_le (fun x hx => mem_inf.2
         ⟨D.B₀_le_T₁ (mem_inf.1 hx).1, D.mem_normalizer_of_mem_R₀ hE hx⟩)
@@ -77,7 +82,7 @@ theorem symm_of_mem_normalizer {E : Subgroup G} (hE : IsE64 T E) {x : G} (hx : x
       (E.map (MulAut.conj D.s).toMonoidHom).map (MulAut.conj (x * D.s)).toMonoidHom := by
     rw [map_conj_map_conj, mul_assoc, D.s_mul_s, mul_one]
   have h := D.typ_map_conj_T₁ h₀ h₁ hxs
-  rw [← e, map_conj_eq_self_of_mem_normalizer hxN, D.typ_map_conj_s] at h
+  rw [← e, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxN, D.typ_map_conj_s] at h
   generalize D.typ E = τ at h ⊢
   obtain ⟨a, b⟩ := τ
   exact (Prod.mk.injEq _ _ _ _ ▸ h).2.symm
@@ -94,10 +99,10 @@ theorem card_T₁_inf_normalizer_eq {E : Subgroup G} (hE : IsE64 T E) :
     fun x hx y hy => D.B₀_comm_B₁ x (hR₀ hx) y (hR₁ hy)
   have hle : (D.B₀ ⊓ normalizer ((E ⊓ D.B₀ : Subgroup G) : Set G)) ⊔
       (D.B₁ ⊓ normalizer ((E ⊓ D.B₁ : Subgroup G) : Set G)) ≤ D.B₀ ⊔ D.B₁ := sup_le_sup hR₀ hR₁
-  rw [card_sup_of_le_normalizer
-      (le_normalizer_of_comm fun x hx y hy => D.A_comm_B₀B₁ x (hR hx) y (hle hy))
+  rw [inv_card_sup
+      (le_normalizer_of_elementwise_commute fun x hx y hy => D.A_comm_B₀B₁ x (hR hx) y (hle hy))
       (eq_bot_iff.2 ((inf_le_inf hR hle).trans D.A_inf_B₀B₁.le)),
-    card_sup_of_le_normalizer (le_normalizer_of_comm hc₀₁)
+    inv_card_sup (le_normalizer_of_elementwise_commute hc₀₁)
       (eq_bot_iff.2 ((inf_le_inf hR₀ hR₁).trans D.B₀_inf_B₁.le)),
     D.card_R₀ hE, D.card_R₁ hE]
   norm_num
@@ -142,7 +147,7 @@ theorem exists_four_of_mem_A_sup {x : G} (hx : x ∈ D.A ⊔ (zpowers D.b₀ ⊔
       ∀ E : Subgroup G, U' ≤ E → D.b₀ ∈ E → D.b₁ ∈ E → x ∈ E := by
   have hZB : zpowers D.b₀ ⊔ zpowers D.b₁ ≤ D.B :=
     sup_le (zpowers_le.2 D.b₀_mem_B) (zpowers_le.2 D.b₁_mem_B)
-  obtain ⟨α, hα, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+  obtain ⟨α, hα, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
     fun u hu w hw => D.A_comm_B u hu w (hZB hw))).1 hx
   have hb₀b₁ : D.b₀ * D.b₁ = D.b₁ * D.b₀ := D.B₀_comm_B₁ _ D.b₀_mem _ D.b₁_mem
   have hz2 : z * z = 1 := mul_self_of_mem_zpowers_sup_zpowers D.b₀_mul_b₀ D.b₁_mul_b₁ hb₀b₁ hz

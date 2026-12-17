@@ -12,23 +12,15 @@ section Image
 
 variable {Γ Γ' : Type} [Group Γ] [Group Γ'] [Finite Γ]
 
-theorem isSylowTwoOf_map_top_of_surjective {f : Γ →* Γ'} (hf : Function.Surjective f)
-    {S : Subgroup Γ} (hS : IsSylowTwoOf S ⊤) : IsSylowTwoOf (S.map f) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite Γ' := Finite.of_surjective f hf
-  obtain ⟨P, rfl⟩ := exists_sylow_two_coe_eq hS
-  have h := sylow_two_isSylowTwoOf_top (Sylow.mapSurjective hf P)
-  rwa [Sylow.coe_mapSurjective] at h
-
 theorem exists_isSylowTwoOf_map_eq {f : Γ →* Γ'} (hf : Function.Surjective f) {S' : Subgroup Γ'}
     (hS' : IsSylowTwoOf S' ⊤) : ∃ S : Subgroup Γ, IsSylowTwoOf S ⊤ ∧ S.map f = S' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite Γ' := Finite.of_surjective f hf
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 2 Γ))
-  obtain ⟨g', hg'⟩ := exists_map_conj_eq_of_sylow
-    (isSylowTwoOf_map_top_of_surjective hf (sylow_two_isSylowTwoOf_top P)) hS'
+  obtain ⟨g', hg'⟩ := H13.L32A.C.SkPf.exists_map_conj_eq
+    (H13.A6.A6S20.isSylowTwoOf_map_top hf (H13.L32A.C.SkPf.isSylowTwoOf_sylow P)) hS'
   obtain ⟨g, rfl⟩ := hf g'
-  refine ⟨((g • P : Sylow 2 Γ) : Subgroup Γ), sylow_two_isSylowTwoOf_top _, ?_⟩
+  refine ⟨((g • P : Sylow 2 Γ) : Subgroup Γ), H13.L32A.C.SkPf.isSylowTwoOf_sylow _, ?_⟩
   rw [← hg', Sylow.coe_subgroup_smul]
   change ((P : Subgroup Γ).map (MulAut.conj g).toMonoidHom).map f = _
   rw [Subgroup.map_map, Subgroup.map_map]
@@ -107,7 +99,7 @@ theorem maxParabolicMaximal_top_of_quotient (hZ : Z ≤ Subgroup.center Γ)
   have hback : (P.map π).comap π = P := Subgroup.comap_map_eq_self hZP
   have hNS := map_normalizer_eq_of_central Z hZ hZo hS.2.1
   have hP' : IsParabolic2 ⊤ (P.map π) := by
-    refine ⟨le_top, S.map π, isSylowTwoOf_map_top_of_surjective hπ hS, ?_⟩
+    refine ⟨le_top, S.map π, H13.A6.A6S20.isSylowTwoOf_map_top hπ hS, ?_⟩
     rw [top_inf_eq, ← hNS]
     exact Subgroup.map_mono hSP
   have hPB' : ¬ IsBorelIn ⊤ (P.map π) := by

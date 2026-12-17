@@ -19,6 +19,7 @@ import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -39,11 +40,6 @@ theorem det_diagUnits_one (s t : Kˣ) : GeneralLinearGroup.det (diagUnits 1 s t)
   apply Units.ext
   rw [GeneralLinearGroup.val_det_apply, coe_diagUnits, det_diagonal, Fin.prod_univ_three]
   simp
-
-theorem det_scalar_three (ν : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ν) = ν ^ 3 := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, Sec4.det_scalar, Units.val_pow_eq_pow_val]
 
 theorem exists_cube_root_of_inner (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {g a s : GL (Fin 3) K} (hg : g ∈ glPi π 3 (p ^ f) K) (ha : a ∈ glPi π 3 (p ^ f) K)
@@ -72,7 +68,7 @@ theorem exists_cube_root_of_inner (hK : PiField π p f K) (hq : ModThree π (p ^
     rw [GeneralLinearGroup.val_det_apply, Units.val_one]
     exact ((Sec4.mem_slPi_iff hπ).mp hs).2
   have hda : GeneralLinearGroup.det a = l ^ 3 * (τ * τ) := by
-    rw [← Sec4.det_inv_conj g a, hal, map_mul, det_scalar_three, det_diagUnits_one]
+    rw [← det_inv_conj g a, hal, map_mul, det_scalar_three, det_diagUnits_one]
   have h1 : (l * ν) ^ 3 * τ ^ 2 = 1 := by
     have := congrArg GeneralLinearGroup.det hν
     rw [map_mul, hda, det_scalar_three, hds] at this

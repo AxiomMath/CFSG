@@ -3,24 +3,16 @@ module
 public import CFSG.Monster.B.CTIB.Action
 public import Certificates.Data.CFSGNative.CTIB.Coset
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3027
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -149,7 +141,7 @@ theorem isInvF_eq {k : ℕ} (hk : IsRank k) (n : ℕ) :
     · have hL : ∀ i < 22, Code.bvec 22 (liftRowsK k).toArray[i]! =
           Code.bvec 22 ((liftImgsK k).toArray.getD i 0) := by
         intro i _
-        rw [toArray_getElem!, ← hrows, liftImgsK_getD,
+        rw [getElem!_toArray_nat, ← hrows, liftImgsK_getD,
           show (0 : ℕ) = 0 % 2 ^ 22 from rfl, List.getD_map, bvec_mod, Nat.zero_mod]
       rw [Max2.Native.act22, Max2.bvec_actGo, Code.bvec_zero, zero_add, bvec_mod, ← ha, autApply,
         bvec_autApplyN]

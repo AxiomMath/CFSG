@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S9RBPData
 public import CFSG.LargeExtraspecial.S9RAAbs
 public import CFSG.LargeExtraspecial.S9RBPa
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -31,7 +32,7 @@ theorem fix_commSpace_of_commute
     ∀ v ∈ commSpace (σ : S.Qt ≃ₗ[ZMod 2] S.Qt), (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
   intro v hv
   have hfix := hσ.fix_Vt H C ht ht1 hVQ D.transitive hR
-  have h1 := D.N0bar_apply hk (commSpace_le_Wt_of_fix hfix hv)
+  have h1 := D.N0bar_apply hk (S8.commSpace_le_Wt_of_fix hfix hv)
   have h2 : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v ∈ commSpace (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
     have e : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) ((σ : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) =
@@ -114,7 +115,7 @@ theorem exists_conj_not_mem
     have := Subgroup.card_le_of_le hle
     have : 0 < Nat.card B := Nat.card_pos
     omega
-  obtain ⟨β, hβB, hβK⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨β, hβB, hβK⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hex : ∃ p ∈ commSpace (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) ⊓
       S.clSub (S.QG ⊓ S.Qa ((h : G) * g)), (β : S.Qt ≃ₗ[ZMod 2] S.Qt) p ≠ p := by
     by_contra hcon
@@ -134,8 +135,8 @@ theorem exists_conj_not_mem
     have := congrArg (α : S.Qt ≃ₗ[ZMod 2] S.Qt) hfixk
     rwa [coe_mul_apply, apply_inv_apply_O] at this
   have hpW : p ∈ Wt S g t :=
-    commSpace_le_Wt_of_fix (hσ.fix_Vt H C ht ht1 hVQ D.transitive hR) hp.1
-  rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' hbQ hp.2 hβB.1) with h0 | h0
+    S8.commSpace_le_Wt_of_fix (hσ.fix_Vt H C ht ht1 hVQ D.transitive hR) hp.1
+  rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' hbQ hp.2 hβB.1) with h0 | h0
   · exact hβp (sub_eq_zero.mp h0)
   · have h2 := apply_sub_mem_clSub_of_mem_Wt C (cl_a_mem_Vt ht) haQ hpW hα.1
     rw [← hβα, h0] at h2

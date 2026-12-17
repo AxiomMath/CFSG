@@ -35,7 +35,7 @@ theorem l32Step4_of
   have hcase := case3_or_case5 c.hyp h1011 h1027 ⟨eL⟩
   obtain ⟨hab, h⟩ := Conf.exists_altL5 c h37 h38 h1026 h1011 h1012 h1027 h322 hK8a hK8b h51 hch
     hVe hq e5 hCJ hcv
-  rcases coords_of_altL5 hJN (Conf.commutator_VI_eq c hV1W) h with
+  rcases coords_of_altL5 hJN (Conf.commutator_VI_J c hV1W) h with
     hN | hA | hsum | ⟨k, hk2, -, hds⟩
   · obtain ⟨C⟩ := hN
     exact Conf.false_of_multiCoord c h37 h38 h322 h1011 h318 h36' hE hK7L5 hVe hq e5 eJ eL hCJ

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,23 +40,6 @@ section Elements
 
 variable {L : Type*} [Group L]
 
-theorem pow_two_pow_mul_eq_one {x y : L} (hxy : Commute x y) {a b : ℕ} (hx : x ^ 2 ^ a = 1)
-    (hy : y ^ 2 ^ b = 1) : (x * y) ^ 2 ^ (a + b) = 1 := by
-  rw [hxy.mul_pow, pow_add, pow_mul, hx, one_pow, one_mul, mul_comm, pow_mul, hy, one_pow]
-
-theorem eq_one_of_pow_two_pow_eq_one [Finite L] {N : Subgroup L} (hN : Odd (Nat.card N)) {x : L}
-    (hx : x ∈ N) {k : ℕ} (h : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hx
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hN)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
-
-theorem exists_pow_two_pow_eq_one {P : Subgroup L} (hP : IsPGroup 2 P) {x : L}
-    (hx : x ∈ P) : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem exists_odd_pow [Finite L] (g : L) :
     ∃ k : ℕ, Odd (orderOf (g ^ k)) ∧ ∀ {M : Type*} [Group M] (φ : L →* M),
       Odd (orderOf (φ g)) → Subgroup.zpowers (φ (g ^ k)) = Subgroup.zpowers (φ g) := by
@@ -73,27 +59,6 @@ theorem exists_odd_pow [Finite L] (g : L) :
       have := Subgroup.pow_mem (Subgroup.zpowers (φ g ^ 2 ^ (orderOf g).factorization 2))
         (Subgroup.mem_zpowers (φ g ^ 2 ^ (orderOf g).factorization 2)) m
       rwa [hm] at this
-
-theorem mem_normalizer_of_conj_mem [Finite L] {H : Subgroup L} {g : L}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set L) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨w, hw, hwx⟩ := hx
-    have : w = x := by
-      have := hwx
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-      exact mul_left_cancel (mul_right_cancel this)
-    exact this ▸ hw
 
 end Elements
 
@@ -131,7 +96,7 @@ theorem mem_sylow_of_mk_mem (h : G36Hyp L A₀ T₀) {g : L} {k : ℕ} (hg : g ^
     group
   obtain ⟨a, ha⟩ := h.exists_pow_eq_one ht
   have hta : t⁻¹ ^ 2 ^ a = 1 := by rw [inv_pow, ha, inv_one]
-  have hzA : t⁻¹ * g ∈ A₀ := h.center_two _ hz _ (pow_two_pow_mul_eq_one htg hta hg)
+  have hzA : t⁻¹ * g ∈ A₀ := h.center_two _ hz _ (two_elt_mul htg hta hg)
   have : g = t * (t⁻¹ * g) := by group
   rw [this]
   exact (T₀ : Subgroup L).mul_mem ht (h.le hzA)

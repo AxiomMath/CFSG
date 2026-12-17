@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.RootGroupSL.ModelGenerate
 public import CFSG.LinearAlgebra.RootGroupSL.ModelPDecomp
+import CFSG.Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 public section
 
@@ -16,7 +17,7 @@ omit [Finite k] [CharP k 2] in
 private lemma blockSLk_transvecSL_apply {w : VJ} {f : VJ →ₗ[k] k} (hf : f w = 0)
     (v : VJ) (w' : V₀) :
     blockSLk k V₀ (transvecSL w f) (v, w') = (v + f v • w, w') := by
-  rw [blockSLk_apply, transvecSL_apply hf]
+  rw [blockSLk_apply_aux, transvecSL_apply hf]
 
 omit [Finite k] [Finite E] [CharP k 2] [Module.Finite k E] [Module.Finite E VJ] [Module.Finite k VJ] in
 private lemma trace_comp_restrictScalars_apply_eq_zero {l : VJ →ₗ[E] E} {w : VJ}

@@ -49,7 +49,7 @@ theorem fi22_qFree :
           fun Y _ => Nat.card (Y ⧸ center Y) ∈ ({174182400, 1451520} : Set ℕ) := by
     intro G _ _ hG hGs β hβ2 hβ B hB
     rcases fi22OuterComponentsInput_holds G hGs β
-        (Sporadic.mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+        (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
   refine qFree_of_card_quotient_center (fun _ _ _ _ hX => ⟨?_, ?_⟩) hin hout
   · exact SporadicBender.not_mem_singleton_of_ne
       (SporadicBender.ne_of_check_U3 hX (e := 15) (h := 280665) (by norm_num) (by decide)
@@ -97,7 +97,7 @@ theorem fi24prime_qFree :
           Nat.card (Y ⧸ center Y) ∈ ({4089470473293004800, 9196830720} : Set ℕ) := by
     intro G _ _ hG hGs β hβ2 hβ B hB
     rcases fi24primeOuterComponentsInput_holds G hGs β
-        (Sporadic.mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+        (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
   refine qFree_of_card_quotient_center (fun _ _ _ _ hX => ⟨?_, ?_⟩) hin hout
   · exact SporadicBender.not_mem_singleton_of_ne
       (SporadicBender.ne_of_check_U3 hX (e := 17) (h := 492567075) (by norm_num) (by decide)

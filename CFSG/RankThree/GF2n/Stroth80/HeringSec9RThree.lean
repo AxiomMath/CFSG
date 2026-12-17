@@ -393,7 +393,7 @@ theorem three_caseA (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     rw [show u⁻¹ * (u * e' * u⁻¹) * u = e' by group]
     exact he'
   have hFeq : conjSubgroup g (LB M Q B ⊓ X) = conjSubgroup u (LB M Q B ⊓ X) :=
-    Subgroup.eq_of_le_of_card_ge hFle (by rw [card_conjSubgroup, card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hFle (by rw [natCard_conjSubgroup, natCard_conjSubgroup])
   have hnormEY : (LB M Q B ⊓ X) ≤ Subgroup.normalizer ((LB M Q B ⊓ Y : Subgroup G) : Set G) :=
     normalizer_of_commutator_le (X := LB M Q B ⊓ Y) (Y := LB M Q B ⊓ X)
       (le_inf hQL hQY) fun a ha y hy => by
@@ -443,7 +443,7 @@ theorem three_caseA (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
         (Subgroup.map_mono (inf_le_left : LB M Q B ⊓ X ≤ LB M Q B)) hz
       rwa [hwc] at this
     exact ⟨hzL, mem_X_of_comm_mem_Q hc hsplit0 h4 hzL fun y' hy' => (hFC z hz).2 y' hy'⟩
-  exact Subgroup.eq_of_le_of_card_ge (hFeq ▸ hFE) (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge (hFeq ▸ hFE) (by rw [natCard_conjSubgroup])
 
 end HS9
 

@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProof1724
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaW
 public import CFSG.RankThree.PartTwo.Sec17.Item17Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -36,9 +40,9 @@ theorem para1724_at (h : Sec17W G A c L Y₀ Y₁ S p P w Q)
     obtain ⟨g, hgN, -, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
     obtain ⟨x, hx, hQx⟩ := htr Q hQ _ (map_conj_mem_qStarTop hgN hQ)
     have hxg : x⁻¹ * g ∈ Subgroup.normalizer (A : Set G) :=
-      mul_mem (inv_mem (xA_le_normalizer A hx)) hgN
+      mul_mem (inv_mem (Proof162.xA_le_normalizer A hx)) hgN
     refine Sec4.mem_autIn_iff.mpr ⟨x⁻¹ * g, hxg,
-      inv_mul_mem_normalizer_of_map_conj_eq hQx.symm, ?_⟩
+      inv_mul_mem_normalizer_of_map_conjHom_eq hQx.symm, ?_⟩
     exact normalizerMonoidHom_inv_mul_eq hgN (pPrimeCoreOf_le 3 _ hx) hxg
   ·
     have hw3 := h.w_pow_three
@@ -53,15 +57,15 @@ theorem para1724_at (h : Sec17W G A c L Y₀ Y₁ S p P w Q)
       change (((R : Subgroup G).map (MulAut.conj w).toMonoidHom).map
         (MulAut.conj w).toMonoidHom).map (MulAut.conj w).toMonoidHom = R
       rw [map_conj_map_conj, map_conj_map_conj, show w * w * w = 1 by
-        rw [← hw3, pow_three, mul_assoc], map_conj_one]
-    obtain ⟨R, hR⟩ := exists_fixed_of_cube_eq_id f hf (not_three_dvd_card_qStar htr hQ)
+        rw [← hw3, pow_three, mul_assoc], LieType.Steinberg.map_conj_one]
+    obtain ⟨R, hR⟩ := exists_fixed_of_three f hf (not_three_dvd_card_qStar htr hQ)
     have hRw : (R : Subgroup G).map (MulAut.conj w).toMonoidHom = R := congrArg Subtype.val hR
     obtain ⟨x, hx, hxR⟩ := htr Q hQ R R.2
     have hwN : w ∈ Subgroup.normalizer
         ((Q.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
       rw [← hxR]
       exact mem_normalizer_of_map_conj_eq' hRw
-    have hxA : x ∈ Subgroup.normalizer (A : Set G) := xA_le_normalizer A hx
+    have hxA : x ∈ Subgroup.normalizer (A : Set G) := Proof162.xA_le_normalizer A hx
     have hxc : x ∈ Subgroup.centralizer ({c} : Set G) := xA_le_centralizer_of_mem h.c_mem hx
     have hxL : x ∈ Subgroup.normalizer (L : Set G) :=
       Sec15R.centralizer_le_normalizer_L h.toSec15R
@@ -105,7 +109,7 @@ theorem para1726_at (h415 : Sec4.Item4_15) (h1715 : Item1715) (h1721 : Item1721)
   have hr₀c : r₀ * c * r₀⁻¹ = c := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp hr₀C, mul_inv_cancel_right]
   have hr₀H : r₀ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer hr₀C
+    mem_normalizer_zpowers_uc6b hr₀C
   have hAwQ : A ⊔ Subgroup.zpowers w ≤ Subgroup.normalizer (Q : Set G) :=
     sup_le h.le_normalizer_Q (Subgroup.zpowers_le.mpr h.w_normalizes_Q)
   have hAQr : A ≤ Subgroup.normalizer
@@ -113,7 +117,7 @@ theorem para1726_at (h415 : Sec4.Item4_15) (h1715 : Item1715) (h1721 : Item1721)
     rw [← Subgroup.map_equiv_normalizer_eq]
     calc A ≤ A ⊔ Subgroup.zpowers w := le_sup_left
       _ = (A ⊔ Subgroup.zpowers w).map (MulAut.conj r₀).toMonoidHom :=
-          (Late.map_conj_eq_of_mem_normalizer hr₀N).symm
+          (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hr₀N).symm
       _ ≤ _ := Subgroup.map_mono hAwQ
   have hQr : Q.map (MulAut.conj r₀).toMonoidHom ∈ invariantPiSubgroups ⊤ A (piCompl 3) :=
     ⟨le_top, isPiSubgroup_map_mulEquiv (MulAut.conj r₀) hQ.prop.1.1.1.2.1, hAQr⟩
@@ -134,7 +138,7 @@ theorem para1726_at (h415 : Sec4.Item4_15) (h1715 : Item1715) (h1721 : Item1721)
       d_mem := hdAL
       d_ne_one := hd1
       d_threeCentral := hd3c
-      r_normalizes_Q := inv_mul_mem_normalizer_of_map_conj_eq heq.symm
+      r_normalizes_Q := inv_mul_mem_normalizer_of_map_conjHom_eq heq.symm
       r_origin := ⟨x, hx, ?_, ?_⟩ }⟩
   · rw [mul_inv_cancel_left]
     exact hr₀

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.G13Theta
 public import CFSG.Quasithin.Background.G13Fam
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.G13Two
+import CFSG.Mathlib.Algebra.Module.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -224,7 +226,7 @@ private theorem g14_flag_basis {W : Fin (n + 1) → Submodule F (Fin n → F)} (
       rw [hEq] at h1
       simp only [Fin.val_castSucc, Fin.val_succ] at h1 h2
       omega
-    exact _root_.IsConcreteLE.exists_of_lt hlt
+    exact _root_.exists_mem_notMem_of_lt hlt
   choose b hb1 hb2 using hex
   have hsplit : ∀ k : Fin n, W k.succ = W k.castSucc ⊔ Submodule.span F {b k} := by
     intro k
@@ -540,14 +542,6 @@ private theorem g14_two_trans [CharP F 2] (hn : 2 ≤ n) {A₁ A₂ B₁ B₂ : 
   · rw [actSub_mul, actSub_inv_eq hA0, hB0]
   · rw [actSub_mul, actSub_inv_eq hA1, hB1]
 
-private theorem g14_single_smul (i : Fin n) (c : F) :
-    (Pi.single i c : Fin n → F) = c • (Pi.single i (1 : F) : Fin n → F) := by
-  funext k
-  by_cases hk : k = i
-  · subst hk
-    simp
-  · simp [hk]
-
 private theorem g14_hyperplane_ker {B : Submodule F (Fin n → F)} (hB : IsHyperplane B) :
     ∃ f : (Fin n → F) →ₗ[F] F, f ≠ 0 ∧ LinearMap.ker f = B := by
   unfold IsHyperplane at hB
@@ -604,7 +598,7 @@ private theorem g14_flag_transport [CharP F 2] (hn : 2 ≤ n) {A B : Submodule F
         apply hℓne
         apply LinearMap.pi_ext
         intro i x
-        rw [g14_single_smul, map_smul, hcon i, smul_zero, LinearMap.zero_apply]
+        rw [qTwoChartTwoThree_single_smul, map_smul, hcon i, smul_zero, LinearMap.zero_apply]
       obtain ⟨j, hj⟩ := hj
       have hj1 : j ≠ ⟨1, by omega⟩ := fun h => hj (by rw [h]; exact h1)
       refine ⟨Matrix.SpecialLinearGroup.transvection hj1 (ell (Pi.single j (1 : F)))⁻¹, ?_, 1,
@@ -641,7 +635,7 @@ private theorem g14_flag_transport [CharP F 2] (hn : 2 ≤ n) {A B : Submodule F
     calc ellT y = ellT (∑ k, Pi.single k (y k)) := by rw [Finset.univ_sum_single]
       _ = ∑ k, ellT (Pi.single k (y k)) := map_sum ellT _ _
       _ = ∑ k, y k * ellT (Pi.single k (1 : F)) := Finset.sum_congr rfl fun k _ => by
-          rw [g14_single_smul, map_smul, smul_eq_mul]
+          rw [qTwoChartTwoThree_single_smul, map_smul, smul_eq_mul]
   set u : Fin n → F := fun k => ellT (Pi.single k (1 : F)) -
     (if k = (⟨1, by omega⟩ : Fin n) then c else 0) with hu
   have hu1 : u ⟨1, by omega⟩ = 0 := by
@@ -765,7 +759,7 @@ private theorem g14_fixU_map_le {U : Type} [AddCommGroup U]
         rw [mul_smul, mul_smul, smul_inv_smul]
     _ = g • y := by rw [h1]
 
-private theorem g14_Vi_le_Vhat {i j : Fin n} (hij : i ≠ j) : Vi F n i ≤ Vhat F n j :=
+public theorem g14_Vi_le_Vhat {i j : Fin n} (hij : i ≠ j) : Vi F n i ≤ Vhat F n j :=
   le_iSup (fun m : {m : Fin n // m ≠ j} => Vi F n m.1) ⟨i, hij⟩
 
 private theorem g14_G13Hyp [CharP F 2] (hn : 2 ≤ n) (U : Type) [AddCommGroup U]
@@ -1062,11 +1056,6 @@ private theorem g15_rootGroup_map (g : Matrix.SpecialLinearGroup (Fin 2) F)
   · rintro ⟨s, hs, rfl⟩
     simpa [MulAut.conj_apply, mul_assoc] using hs
 
-private theorem g15_inv_lower_left (k : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (k⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 1 0 = -k.1 1 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-  simp
-
 private theorem g15_eq_one_of_fix_two {A B : Submodule F (Fin 2 → F)} (hA : IsPoint A)
     (hB : IsPoint B) (hAB : A ≠ B) {s : Matrix.SpecialLinearGroup (Fin 2) F}
     (hsA : ∀ v ∈ A, s • v = v) (hsB : ∀ v ∈ B, s • v = v) : s = 1 := by
@@ -1110,7 +1099,7 @@ private theorem g15_sup_eq_top [CharP F 2] {A B : Submodule F (Fin 2 → F)} (hA
       _ = B := g15_actSub_actSub_inv x B
   have hgen : Rg F ⊔ (Rg F).map (MulAut.conj y).toMonoidHom = ⊤ := by
     have hinv : (y⁻¹).1 1 0 ≠ 0 := by
-      rw [g15_inv_lower_left]
+      rw [inv_apply_10]
       exact neg_ne_zero.2 hy10
     have h := Rg_sup_conj_eq_top y⁻¹ hinv
     rwa [inv_inv] at h
@@ -2099,15 +2088,10 @@ open CFSG.Quasithin.SL2Model
 
 variable {F : Type} [Field F]
 
-private theorem g16_inv_lower_left (k : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (k⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 1 0 = -k.1 1 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-  simp
-
 private theorem g16_conj_mem_Rg [CharP F 2] {k t : Matrix.SpecialLinearGroup (Fin 2) F}
     (hk : k.1 1 0 = 0) (ht : t ∈ Rg F) : k * t * k⁻¹ ∈ Rg F := by
   obtain ⟨c, rfl⟩ := mem_Rg.1 ht
-  have hdet := det_eq_one' k
+  have hdet := entries_det k
   have hk' : (k : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := hk
   rw [hk', mul_zero, sub_zero] at hdet
   refine mem_Rg.2 ⟨(k : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * c, ?_⟩
@@ -2152,7 +2136,7 @@ private theorem g16_fix_lower [CharP F 2] {V : Type} [AddCommGroup V]
     (hy : y ∈ fixU (U := V) (Rg F)) : k • y ∈ fixU (U := V) (Rg F) := by
   intro t ht
   have hk' : (k⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 1 0 = 0 := by
-    rw [g16_inv_lower_left, hk, neg_zero]
+    rw [inv_apply_10, hk, neg_zero]
   have hc : k⁻¹ * t * k ∈ Rg F := by
     have h := g16_conj_mem_Rg hk' ht
     rwa [inv_inv] at h
@@ -2168,7 +2152,7 @@ private theorem g16_fix_top [CharP F 2] {V : Type} [AddCommGroup V]
     (h : u - x • u' ∈ fixU (U := V) (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F))) :
     u ∈ fixU (U := V) (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) := by
   have hx' : (x⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 1 0 ≠ 0 := by
-    rw [g16_inv_lower_left]; exact neg_ne_zero.2 hx
+    rw [inv_apply_10]; exact neg_ne_zero.2 hx
   have hTop := Rg_sup_conj_eq_top x⁻¹ hx'
   rw [inv_inv] at hTop
   have hvT : ∀ t ∈ Rg F, t • (x • u') = x • u' := by
@@ -2200,7 +2184,7 @@ private theorem g16_decomp [CharP F 2] {V : Type} [AddCommGroup V]
     {x : Matrix.SpecialLinearGroup (Fin 2) F} (hx : x.1 1 0 ≠ 0) (v : V) :
     ∃ a ∈ fixU (U := V) (Rg F), ∃ b ∈ fixU (U := V) (Rg F), v = a + x • b := by
   have hx' : (x⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F).1 1 0 ≠ 0 := by
-    rw [g16_inv_lower_left]; exact neg_ne_zero.2 hx
+    rw [inv_apply_10]; exact neg_ne_zero.2 hx
   set D : AddSubgroup V := fixU (U := V) (Rg F) ⊔ (fixU (U := V) (Rg F)).map (actU x) with hD
   have hD1 : ∀ t ∈ Rg F, ∀ d ∈ D, t • d ∈ D := by
     intro t ht d hd
@@ -2851,13 +2835,6 @@ private theorem asG12_iSupIndep {F U : Type} [Field F] [AddCommGroup U] {n s : �
   have hc : c = 0 := by simpa using congrFun h0 i0
   simp [hc]
 
-private theorem asG12_single_eq_smul {F : Type} [Field F] {n : ℕ} (i0 : Fin n) (x : F) :
-    (Pi.single i0 x : Fin n → F) = x • (Pi.single i0 1 : Fin n → F) := by
-  funext k
-  by_cases hk : k = i0
-  · subst hk; simp
-  · simp [hk]
-
 private theorem asG12_smul_psi {F U : Type} [Field F] [AddCommGroup U] {n s : ℕ}
     [DistribMulAction (Matrix.SpecialLinearGroup (Fin n) F) U]
     (Θ : (Fin s → Fin n → F) ≃+ U)
@@ -2872,9 +2849,9 @@ private theorem asG12_smul_psi {F U : Type} [Field F] [AddCommGroup U] {n s : �
   funext l
   by_cases hl : l = j
   · subst hl
-    rw [Pi.single_eq_same, Pi.single_eq_same, asG12_single_eq_smul i0 a,
+    rw [Pi.single_eq_same, Pi.single_eq_same, qTwoChartTwoThree_single_smul i0 a,
       smul_eq_mulVec', Matrix.mulVec_smul, ← smul_eq_mulVec', hg, smul_smul,
-      asG12_single_eq_smul i0 (a * c)]
+      qTwoChartTwoThree_single_smul i0 (a * c)]
   · rw [Pi.single_eq_of_ne hl, Pi.single_eq_of_ne hl, smul_zero]
 
 private theorem asG12_irred {F U : Type} [Field F] [AddCommGroup U] {n s : ℕ}
@@ -3062,10 +3039,6 @@ private theorem asG10_vi_zero {F : Type} [Field F] {n : ℕ} {i : Fin n} {v : Fi
   · subst hk
     exact h0
   · exact mem_Vi.1 h1 k hk
-
-private theorem asG10_Vi_le_Vhat {F : Type} [Field F] {n : ℕ} {j k : Fin n} (hjk : j ≠ k) :
-    Vi F n j ≤ Vhat F n k :=
-  le_iSup (fun m : {m : Fin n // m ≠ k} => Vi F n m.1) ⟨j, hjk⟩
 
 private theorem asG10_Vij_Vhatij {F : Type} [Field F] {n : ℕ} {i j : Fin n} {v : Fin n → F}
     (hij : i ≠ j) (h1 : v ∈ Vi F n i ⊔ Vi F n j) (h2 : v ∈ Vhat F n i ⊓ Vhat F n j) :
@@ -3294,7 +3267,7 @@ private theorem asG10_mem_Uhatij {F U : Type} [Field F] {n s : ℕ} [AddCommGrou
   show u ∈ ⨆ k : {k : Fin n // k ≠ i ∧ k ≠ j}, φ (Vi F n k.1) ↔ _
   refine asG10_mem_iSup Θ φ hmem (fun k => k ≠ i ∧ k ≠ j) (Vhatij F i j) ?_ ?_ u
   · intro m hm
-    exact le_inf (asG10_Vi_le_Vhat hm.1) (asG10_Vi_le_Vhat hm.2)
+    exact le_inf (g14_Vi_le_Vhat hm.1) (g14_Vi_le_Vhat hm.2)
   · intro v hv m hm
     simp only [not_and_or, not_not] at hm
     rcases hm with rfl | rfl
@@ -3310,7 +3283,7 @@ private theorem asG10_mem_Uhat {F U : Type} [Field F] {n s : ℕ} [AddCommGroup 
   show u ∈ ⨆ m : {m : Fin n // m ≠ k}, φ (Vi F n m.1) ↔ _
   refine asG10_mem_iSup Θ φ hmem (fun m => m ≠ k) (Vhat F n k) ?_ ?_ u
   · intro m hm
-    exact asG10_Vi_le_Vhat hm
+    exact g14_Vi_le_Vhat hm
   · intro v hv m hm
     have hmk : m = k := not_not.1 hm
     rw [hmk]
@@ -3410,7 +3383,7 @@ private theorem asG10_main {F U : Type} [Field F] {n s : ℕ} [AddCommGroup U]
       rw [asG10_mem_Uhat Θ φ hmem j]
       intro l
       rw [map_add, Pi.add_apply]
-      exact Submodule.add_mem _ (asG10_Vi_le_Vhat hij ((asG12_mem_coord Θ φ i hmem y).1 hy l))
+      exact Submodule.add_mem _ (g14_Vi_le_Vhat hij ((asG12_mem_coord Θ φ i hmem y).1 hy l))
         (Submodule.mem_inf.1 ((asG10_mem_Uhatij Θ φ hmem hij z).1 hz l)).2
   have hD3 : Uhat φ j = fixU (Rij F i j) := by
     ext u

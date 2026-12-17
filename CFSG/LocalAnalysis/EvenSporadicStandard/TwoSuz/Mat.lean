@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -22,14 +23,6 @@ abbrev Mt : Type := Array ℕ
   Array.ofFn (n := 144) fun p => if p.val / 12 = p.val % 12 then 1 else 0
 
 @[expose] def canonB (A : Mt) : Bool := A.size == 144 && A.all (· < 3)
-
-theorem foldl_range_add (f : ℕ → ℕ) (n : ℕ) :
-    (List.range n).foldl (fun s j => s + f j) 0 = ∑ j ∈ Finset.range n, f j := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]
-    rfl
 
 theorem ofMt_mulM (A B : Mt) : ofMt (mulM A B) = ofMt A * ofMt B := by
   ext i k
@@ -168,5 +161,15 @@ theorem ofMt_eval (G : GenSys) (h : G.valid = true) (w : List ℕ) :
   rw [eval, evalU, ofMt_foldl G h w oneM, ofMt_oneM, one_mul]
 
 end GenSys
+
+end CFSG.EvenSporadicStandard.TwoSuz
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoSuz
+
+public theorem GenSys.evalU_append (G : GenSys) (h : G.valid = true) (v w : List ℕ) :
+    G.evalU h (v ++ w) = G.evalU h v * G.evalU h w := by
+  simp [GenSys.evalU, List.map_append, List.prod_append]
 
 end CFSG.EvenSporadicStandard.TwoSuz

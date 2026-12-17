@@ -458,7 +458,7 @@ theorem not_dvd_card_outer_of_borel [Finite U] {p : ℕ} [hp : Fact p.Prime]
         htop ▸ Subgroup.mem_top _
       exact this
     exact (not_le_of_gt hlt) hle
-  obtain ⟨x, hxN, hxH⟩ := IsConcreteLE.exists_of_lt (hnc _ hHlt)
+  obtain ⟨x, hxN, hxH⟩ := exists_mem_notMem_of_lt (hnc _ hHlt)
   set β : MulAut U := (x : MulAut U) with hβdef
   have hβS : β ∈ (S : Subgroup (MulAut U)) := x.2
   have hβPI : β ∉ PI := hxH

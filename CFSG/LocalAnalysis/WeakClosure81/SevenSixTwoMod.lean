@@ -5,6 +5,9 @@ public import CFSG.Walter.W67.Section6.Util
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 public import CFSG.ClassicalInvolution.SubnormalCommutator
 public import CFSG.Quasithin.Background.E1Sec7
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,7 +57,7 @@ theorem s762M_exists_complement [Finite G] {I W : Subgroup G} (hI : IsElemAbelia
       exact hSodd.coprime_two_right
   refine ⟨S, hSW, hIS, hIsup, hcop', ?_⟩
   have hSI : S ≤ Subgroup.normalizer (I : Set G) := hSW.trans hWI
-  have hle : ⁅I, S⁆ ≤ I := CFSG.Quasithin.E1.commutator_le_of_le_normalizer hSI
+  have hle : ⁅I, S⁆ ≤ I := comm_le_of_le_normalizer hSI
   refine le_antisymm ?_ (Subgroup.commutator_mono le_rfl hSW)
   rw [← hIsup]
   refine Subgroup.commutator_le.mpr fun a ha w hw => ?_
@@ -64,7 +67,7 @@ theorem s762M_exists_complement [Finite G] {I W : Subgroup G} (hI : IsElemAbelia
   obtain ⟨i, hi, s, hs, rfl⟩ := Set.mem_mul.mp hw'
   have hai : a * i = i * a := habel a ha i hi
   have hx : ⁅a, i * s⁆ = i * ⁅a, s⁆ * i⁻¹ := by
-    rw [CFSG.Quasithin.E1.comm_mul_right]
+    rw [commutatorElement_mul_right']
     rw [commutatorElement_eq_one_iff_mul_comm.mpr hai]
     group
   rw [hx]
@@ -75,35 +78,6 @@ theorem s762M_exists_complement [Finite G] {I W : Subgroup G} (hI : IsElemAbelia
     group
   rw [hconj]
   exact hxmem
-
-theorem commutator_mem_centralizer_of_normalizes {F : Subgroup G} {y v : G}
-    (hy : y ∈ Subgroup.normalizer (F : Set G)) (hv : v ∈ Subgroup.centralizer (F : Set G)) :
-    ⁅y, v⁆ ∈ Subgroup.centralizer (F : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro f hf
-  have hfv : f * v = v * f := (Subgroup.mem_centralizer_iff.mp hv) f hf
-  have hf' : y⁻¹ * f * y ∈ F := by
-    have hy' : y⁻¹ ∈ Subgroup.normalizer (F : Set G) := Subgroup.inv_mem _ hy
-    simpa using ((Subgroup.mem_normalizer_iff.mp hy') f).mp hf
-  have hv_f' : v * (y⁻¹ * f * y) = (y⁻¹ * f * y) * v :=
-    ((Subgroup.mem_centralizer_iff.mp hv) _ hf').symm
-  have hconj : ⁅y, v⁆ * f * ⁅y, v⁆⁻¹ = f := by
-    have hv_inv_f : v⁻¹ * f * v = f := by
-      calc v⁻¹ * f * v = v⁻¹ * (f * v) := by group
-        _ = v⁻¹ * (v * f) := by rw [hfv]
-        _ = f := by group
-    have h1 : y⁻¹ * v⁻¹ * f * v * y = y⁻¹ * f * y := by
-      rw [show y⁻¹ * v⁻¹ * f * v * y = y⁻¹ * (v⁻¹ * f * v) * y from by group, hv_inv_f]
-    rw [commutatorElement_def]
-    calc y * v * y⁻¹ * v⁻¹ * f * (y * v * y⁻¹ * v⁻¹)⁻¹
-        = y * v * (y⁻¹ * v⁻¹ * f * v * y) * v⁻¹ * y⁻¹ := by group
-      _ = y * v * (y⁻¹ * f * y) * v⁻¹ * y⁻¹ := by rw [h1]
-      _ = y * (v * (y⁻¹ * f * y) * v⁻¹) * y⁻¹ := by group
-      _ = y * (y⁻¹ * f * y) * y⁻¹ := by rw [hv_f']; group
-      _ = f := by group
-  have hcomm : ⁅y, v⁆ * f = f * ⁅y, v⁆ :=
-    mul_inv_eq_iff_eq_mul.mp hconj
-  exact hcomm.symm
 
 theorem commutator_inf_centralizer_eq_bot_of_odd_relIndex [Finite G] {I W : Subgroup G}
     (hI : IsElemAbelian 2 I) (hIW : I ≤ W) (hWI : W ≤ Subgroup.normalizer (I : Set G))
@@ -149,12 +123,12 @@ theorem commutator_commutator_eq_of_odd_relIndex [Finite G] {I W : Subgroup G}
     s762M_exists_complement hI hIW hWI hodd
   have hSI : S ≤ Subgroup.normalizer (I : Set G) := hSW.trans hWI
   have hle : ⁅⁅I, W⁆, W⁆ ≤ ⁅I, W⁆ :=
-    CFSG.Quasithin.E1.commutator_le_of_le_normalizer (R := ⁅I, W⁆)
+    comm_le_of_le_normalizer (H := ⁅I, W⁆)
       (Subgroup.normalizer_commutator_ge_right I W)
   have hge : ⁅I, W⁆ ≤ ⁅⁅I, W⁆, W⁆ := by
     calc ⁅I, W⁆ = ⁅I, S⁆ := hcomm_eq
       _ ≤ ⁅⁅I, S⁆, S⁆ :=
-        CFSG.ClassicalInvolution.commutator_le_commutator_commutator_of_coprime I S hSI hcop
+        RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm I S hSI hcop
       _ ≤ ⁅⁅I, W⁆, W⁆ := Subgroup.commutator_mono (le_of_eq hcomm_eq.symm) hSW
   exact le_antisymm hle hge
 
@@ -174,7 +148,7 @@ theorem commutator_eq_bot_of_centralizes_commutator [Finite G] {I Y W : Subgroup
   have hWI : W ≤ Subgroup.normalizer (I : Set G) := hWY.trans hYI
   have hFI : F ≤ I := by
     rw [hF]
-    exact CFSG.Quasithin.E1.commutator_le_of_le_normalizer hWI
+    exact comm_le_of_le_normalizer hWI
   have hYF : Y ≤ Subgroup.normalizer (F : Set G) := by
     intro y hy
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -196,7 +170,7 @@ theorem commutator_eq_bot_of_centralizes_commutator [Finite G] {I Y W : Subgroup
       intro z hz
       have hzv : z ∈ Subgroup.normalizer (F : Set G) := Subgroup.zpowers_le.mpr hvF hz
       have hmemF : ⁅f, z⁆ ∈ F :=
-        CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hf hzv
+        commutator_mem_of_left hf hzv
       have hmemI : ⁅f, z⁆ ∈ I := hFI hmemF
       have hmemC : ⁅f, z⁆ ∈ Subgroup.centralizer (W : Set G) := by
         rw [Subgroup.mem_centralizer_iff]

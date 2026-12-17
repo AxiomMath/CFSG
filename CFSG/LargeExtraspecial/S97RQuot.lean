@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S97RBasic
 public import CFSG.CGT.Timmesfeld75.Main
 public import CFSG.LargeExtraspecial.S9SevenD
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,13 +13,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.S9
 
 open Subgroup Module CFSG.LargeExtraspecial.S4 CFSG.CGT.Timmesfeld75
-
-theorem exists_mul_of_mem_sup_normalizer {H : Type*} [Group H] {P N : Subgroup H}
-    (hPN : P ≤ normalizer (N : Set H)) {y : H} (hy : y ∈ P ⊔ N) :
-    ∃ a ∈ P, ∃ b ∈ N, a * b = y := by
-  have hy' : y ∈ ((P ⊔ N : Subgroup H) : Set H) := hy
-  rw [coe_mul_of_left_le_normalizer_right P N hPN] at hy'
-  exact Set.mem_mul.mp hy'
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G} {k : S.M} {O : Subgroup S.O}
 
@@ -78,10 +72,10 @@ theorem mk_mem_Tj97_iff {j : G} (hj : S.Lbar j ≤ X97 S g k) (x : X97 S g k) :
     have h1 := (X.mk_eq_mk_iff).mp hyx
     have e : (x : S.O) = (y : S.O) * ((y⁻¹ * x : X97 S g k) : S.O) := by simp
     rw [e]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mp hy)) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hy)) (Subgroup.mem_sup_right h1)
   · intro hx
     obtain ⟨a, ha, b, hb, hab⟩ :=
-      exists_mul_of_mem_sup_normalizer (hj.trans X.le_normalizer_O) hx
+      gmh_exists_mul_of_mem_sup (hj.trans X.le_normalizer_O) hx
     refine ⟨⟨a, hj ha⟩, mem_subgroupOf.mpr ha, (X.mk_eq_mk_iff).mpr ?_⟩
     have e : ((((⟨a, hj ha⟩ : X97 S g k))⁻¹ * x : X97 S g k) : S.O) = b := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]

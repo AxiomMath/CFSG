@@ -28,9 +28,6 @@ theorem orbFix_parts {o : ℕ} (ho : o < 5) :
       ptAct (gM ⟨fixL o, by omega⟩) (ptS (fixP o)) = ptS (fixP o) :=
   Certificates.certificate291441.2.2.2.1 o ho
 
-theorem gM_seven_eq : ((gM 7 : Mat45ˣ) : Mat45) = (2 : ZMod 7) • (1 : Mat45) :=
-  Certificates.certificate291441.2.2.2.2.1
-
 theorem pivots_ptMat_zero : Pivots (ptMat 0) (Fin.castLE (by norm_num)) :=
   Certificates.certificate291441.2.2.2.2.2.1
 

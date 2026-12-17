@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9Diag
 public import CFSG.Quasithin.Vol2.Ch10SecC9B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,7 +17,7 @@ omit [Finite G] in
 theorem le_of_inf_eq_bot (hc : ∀ a ∈ W, ∀ b ∈ W', a * b = b * a) (hYs : Y ≤ W ⊔ W')
     (hWY : W ≤ Y) (hYW' : Y ⊓ W' = ⊥) : Y ≤ W := by
   intro y hy
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup hc (hYs hy)
+  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup' hc (hYs hy)
   have h1 : w' ∈ Y ⊓ W' := ⟨by simpa using Y.mul_mem (Y.inv_mem (hWY hw)) hy, hw'⟩
   rw [hYW', Subgroup.mem_bot] at h1
   rw [h1, mul_one]
@@ -47,8 +49,8 @@ theorem le_of_case5 (hc : ∀ a ∈ W ⊔ W', ∀ b ∈ W ⊔ W', a * b = b * a)
     intro h
     rw [h, Subgroup.mem_bot] at huY
     exact hu1 huY
-  have hLYW := fun l (hl : l ∈ L) => mem_normalizer_inf' (hLY hl) (hLW hl)
-  have hLYW' := fun l (hl : l ∈ L) => mem_normalizer_inf' (hLY hl) (hLW' hl)
+  have hLYW := fun l (hl : l ∈ L) => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLY hl) (hLW hl)
+  have hLYW' := fun l (hl : l ∈ L) => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLY hl) (hLW' hl)
   rcases hirr.2 (Y ⊓ W) inf_le_right hLYW with hA | hA <;>
     rcases hirr'.2 (Y ⊓ W') inf_le_right hLYW' with hB | hB
   · exact absurd (hnd Y hYs hLY hA hB) hYne
@@ -86,13 +88,13 @@ theorem irrG_conjugate {s : G} (h : IrrG L W) (hs : s ∈ Subgroup.normalizer (L
     rw [this]
     simp [CFSG.conjugate]
   · have hX' : CFSG.conjugate X s⁻¹ ≤ W := by
-      have := SecA.conjugate_mono hX s⁻¹
+      have := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hX s⁻¹
       rwa [SecA.conjugate_conjugate, mul_inv_cancel, SecA.conjugate_one] at this
     have hLX' : L ≤ Subgroup.normalizer ((CFSG.conjugate X s⁻¹ : Subgroup G) : Set G) :=
       fun l hl => by
         rw [Subgroup.mem_normalizer_iff]
         intro x
-        rw [SecA.mem_conjugate_iff, SecA.mem_conjugate_iff, inv_inv]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
         have hl' : s⁻¹ * l * s ∈ L := by
           have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hs) l).mp hl
           rwa [inv_inv] at this

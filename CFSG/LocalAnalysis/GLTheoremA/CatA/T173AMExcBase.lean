@@ -10,14 +10,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 
 open scoped commutatorElement
 
-theorem uexc_commutator_self {Ω : Type*} [Group Ω] {S : Subgroup Ω} (h : commutator ↥S = ⊤) :
-    ⁅S, S⁆ = S := by
-  rw [← Subgroup.map_subtype_commutator, h, Subgroup.map_top, S.range_subtype]
-
 theorem uexc_pCore_two_le_center {G : Type*} [Group G] [Finite G]
     (hq : CFSG.Open.IsQuasisimple G) : CFSG.pCore 2 G ≤ Subgroup.center G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     (CFSG.pCore 2 G) with h | htop
   · exact h
   · exfalso
@@ -30,11 +26,6 @@ theorem uexc_pCore_two_le_center {G : Type*} [Group G] [Finite G]
     have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial G
     rw [hq.1] at hlt
     exact lt_irrefl _ hlt
-
-private theorem le_pCore_two {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
-    (h : IsPGroup 2 N) : N ≤ CFSG.pCore 2 G := by
-  rw [CFSG.pCore_eq_iSup]
-  exact le_iSup_of_le N (le_iSup_of_le hN (le_iSup_of_le h le_rfl))
 
 theorem uexc_odd_center_of_ker {G H : Type*} [Group G] [Finite G] [Group H]
     (hq : CFSG.Open.IsQuasisimple G) (f : G →* H) (hf : Function.Surjective f)
@@ -51,7 +42,7 @@ theorem uexc_odd_center_of_ker {G H : Type*} [Group G] [Finite G] [Group H]
     rw [hker]
     exact uexc_pCore_two_le_center hq
   have hgc : g ∈ Subgroup.center G := by
-    rw [← CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel f hf hcent]
+    rw [← comap_center_eq_center f hf hcent]
     show f g ∈ Subgroup.center H
     rw [hg]
     exact c.2
@@ -77,7 +68,7 @@ theorem uexc_odd_center_of_ker {G H : Type*} [Group G] [Finite G] [Group H]
       (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hgpow)
   have hgker : g ∈ f.ker := by
     rw [hker]
-    exact le_pCore_two hzn hzp (Subgroup.mem_zpowers g)
+    exact ASVolI.burnsideC4h_le_pCore_two hzn hzp (Subgroup.mem_zpowers g)
   have hc1 : (c : H) = 1 := by
     rw [← hg]
     exact hgker
@@ -104,10 +95,6 @@ theorem uexc_twoCore_normal {Ω : Type*} [Group Ω] {S : Subgroup Ω} (hS : S.No
   refine ⟨α x, hα, ?_⟩
   have := congrArg (fun φ : ↥S →* Ω => φ x) hcomp
   simpa [MulAut.conj_apply] using this
-
-theorem uexc_twoCore_isPGroup {Ω : Type*} [Group Ω] (S : Subgroup Ω) :
-    IsPGroup 2 ((CFSG.pCore 2 ↥S).map S.subtype) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥S)).map S.subtype
 
 theorem uexc_twoCore_le {Ω : Type*} [Group Ω] (S : Subgroup Ω) :
     (CFSG.pCore 2 ↥S).map S.subtype ≤ S := by
@@ -151,7 +138,7 @@ theorem uexc_theta_bar {Ω Ω' : Type*} [Group Ω] [Group Ω'] (π : Ω →* Ω'
     (QuotientGroup.mk' (Subgroup.center ↥(S.map π))).comp (π.subgroupMap S)
   have hgs : Function.Surjective g := (QuotientGroup.mk'_surjective _).comp hfs
   have hgker : g.ker = Subgroup.center ↥S := by
-    rw [← CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+    rw [← comap_center_eq_center
       (π.subgroupMap S) hfs hfker]
     ext x
     simp [g, MonoidHom.mem_ker, QuotientGroup.eq_one_iff]

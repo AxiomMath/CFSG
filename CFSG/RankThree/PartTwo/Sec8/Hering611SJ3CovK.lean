@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SJ3Cov
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3Sylow
+import Certificates.Kernel.J3Coset.Model
 
 public section
 
@@ -21,7 +22,7 @@ theorem kFactJ3Cover :
   have hsimple : IsSimpleGroup J := MulEquiv.isSimpleGroup (H := Blueprint.NativeSporadic.J3) f
   have hJcard : Nat.card J = 50232960 := by
     rw [Nat.card_congr f.toEquiv]; exact CFSG.Sporadic.J3.card_J3
-  obtain ⟨H, t₁, t₂, s, Z, w₁, w₂, hT, -, D⟩ := sylow_check J ⟨eJ⟩ hsimple hJcard T
+  obtain ⟨H, t₁, t₂, s, Z, w₁, w₂, hT, -, D⟩ := CertificateChecks.KernelJ3C.fact9435 J ⟨eJ⟩ hsimple hJcard T
   have hfacts := D.coverFacts
   rw [hT] at hfacts
   exact ⟨s, hfacts⟩

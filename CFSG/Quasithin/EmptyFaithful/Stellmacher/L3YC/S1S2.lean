@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.FiberConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_s1 {L S : Subgroup G} (hq : IsLnTwoQuot L 3) {F : Type} [Field F]
     (hry : r * y * r⁻¹ = y⁻¹) :
     ∃ s ∈ S, s * y * s⁻¹ = y⁻¹ ∧ s * x * s⁻¹ = x := by
   have hx₁L : r * x * r⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hSL hrS) x).mp hx
-  have hx₁3 : orderOf (r * x * r⁻¹) = 3 := by rw [orderOf_conj_eq, hx3]
+  have hx₁3 : orderOf (r * x * r⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hx3]
   have hx₁y : y * (r * x * r⁻¹) = (r * x * r⁻¹) * y := by
     have h1 : x * y⁻¹ = y⁻¹ * x := by
       calc x * y⁻¹ = y⁻¹ * (y * x) * y⁻¹ := by group
@@ -74,7 +76,7 @@ theorem exists_s2 {L S : Subgroup G} (hq : IsLnTwoQuot L 3) {F : Type} [Field F]
     (hmx : α ⟨m, hmL⟩ * α ⟨x, hx⟩ * (α ⟨m, hmL⟩)⁻¹ = (α ⟨x, hx⟩)⁻¹) :
     ∃ s ∈ S, s * y * s⁻¹ = y ∧ s * x * s⁻¹ = x⁻¹ := by
   have hx₁L : m * x * m⁻¹ ∈ L := L.mul_mem (L.mul_mem hmL hx) (L.inv_mem hmL)
-  have hx₁3 : orderOf (m * x * m⁻¹) = 3 := by rw [orderOf_conj_eq, hx3]
+  have hx₁3 : orderOf (m * x * m⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hx3]
   have hx₁y : y * (m * x * m⁻¹) = (m * x * m⁻¹) * y := by
     have hmy' : m⁻¹ * y = y * m⁻¹ := by
       calc m⁻¹ * y = m⁻¹ * y * m * m⁻¹ := by group

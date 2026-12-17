@@ -123,7 +123,7 @@ theorem ssOth_exists_cfg
   have hcardΔ : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨δ (β : Fin τ.rank → ℤ), hf.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := fun β γ h =>
@@ -188,16 +188,16 @@ theorem ssOth_exists_cfg
   · exact absurd hcard (by decide)
   · exact absurd hcard (by decide)
   · exact absurd h5 (by decide)
-  · exact key (a := ⟨3, by decide⟩) (b := ⟨4, by decide⟩) (k := ⟨1, by decide⟩)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
       (by decide) h1 (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
-  · exact key (a := ⟨4, by decide⟩) (b := ⟨5, by decide⟩) (k := ⟨2, by decide⟩)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
       (by decide) h2 (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
-  · exact key (a := ⟨5, by decide⟩) (b := ⟨6, by decide⟩) (k := ⟨3, by decide⟩)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
       (by decide) h3 (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
-  · exact key (a := ⟨6, by decide⟩) (b := ⟨7, by decide⟩) (k := ⟨4, by decide⟩)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
       (by decide) h4 (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
   · exact absurd hcard (by decide)
@@ -318,7 +318,7 @@ theorem ssOth_twoD_core (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) 
         rw [thetaOrbit_latticeRealExt hG hα, thetaOrbit_latticeRealExt hG (simpleRoots_subset hwα),
           Set.image_pair, smul_comm_of_mem_closure hG hΨ hiso hmaps hw]
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup r e hcT)
       map_rootSubgroup := fun α hα α' h => by
         have e' : α' = δ α := toReal_injective (h.symm.trans (hθv α))
@@ -475,7 +475,7 @@ theorem ssOth_twoD_high {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ
   have := hchar
   have hΨ : IsRootComponent (componentRoots (rootCharHom a) i) := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   obtain ⟨v, hv, hmaps, hpos, hG⟩ := S.exists_isGraphTwistT hT i hkind h5
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
@@ -502,7 +502,7 @@ theorem ssOth_twoD_high {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots (rootCharHom a) i,
       (rootSubgroup τ L γ).map (frobTwistGL τ L r e (y * Q)) =
@@ -514,7 +514,7 @@ theorem ssOth_twoD_high {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots (rootCharHom a) i), ∀ A : SL2 L,
@@ -565,7 +565,7 @@ theorem ssOth_twoD_high {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ
     S.rationalRoots_eq_of_five_leT hT i h5
   have hspan : (rootSpan τ L (componentRoots (rootCharHom a) i)).map φ =
       rootSpan τ L (componentRoots (rootCharHom a) i) :=
-    CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hzN)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hzN)
   have hRmap : (rationalComponent S.ρ S.Γ (rootCharHom a) i).map φ =
       ⁅rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ ⁅M', M'⁆,
         rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ ⁅M', M'⁆⁆ := by

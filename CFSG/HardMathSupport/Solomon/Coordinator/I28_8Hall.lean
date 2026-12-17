@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallExistence
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -129,64 +131,6 @@ theorem frattini_ker {X : Type} [Group X] [Finite X] {N : Subgroup X} [N.Normal]
     rw [Subgroup.map_subgroupOf_eq_of_le hPN]
   rw [← h, hmap]
 
-theorem relIndex_sup_of_le_normalizer {Y : Type} [Group Y] [Finite Y] {A L : Subgroup Y}
-    (hAL : A ≤ Subgroup.normalizer (L : Set Y)) :
-    A.relIndex (A ⊔ L) = (A ⊓ L).relIndex L := by
-  classical
-  set H : Subgroup Y := A ⊔ L with hH
-  have hle : H ≤ Subgroup.normalizer (L : Set Y) := sup_le hAL Subgroup.le_normalizer
-  have hnorm : (L.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).2 hle
-  set L' : Subgroup H := L.subgroupOf H with hL'
-  set A' : Subgroup H := A.subgroupOf H with hA'
-  have htop : A' ⊔ L' = ⊤ := by
-    rw [hA', hL', ← Subgroup.subgroupOf_sup le_sup_left le_sup_right]
-    exact Subgroup.subgroupOf_self (A ⊔ L)
-  have hidx : L'.index = L'.relIndex A' := by
-    have := Subgroup.relIndex_sup_right (H := A') (K := L')
-    rwa [htop, Subgroup.relIndex_top_right] at this
-  have h1 : Nat.card H = L'.index * Nat.card L' := (Subgroup.index_mul_card L').symm
-  have h2 : Nat.card H = Nat.card A' * A'.index := (Subgroup.card_mul_index A').symm
-  have h3 : Nat.card (L'.subgroupOf A') * L'.relIndex A' = Nat.card A' :=
-    Subgroup.card_mul_index (L'.subgroupOf A')
-  have hr0 : 0 < L'.relIndex A' := by
-    rw [← hidx]; exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have hL'c : Nat.card L' = Nat.card L :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h4 : Nat.card (L'.subgroupOf A') * A'.index = Nat.card L' := by
-    apply Nat.eq_of_mul_eq_mul_left hr0
-    calc L'.relIndex A' * (Nat.card (L'.subgroupOf A') * A'.index)
-        = (Nat.card (L'.subgroupOf A') * L'.relIndex A') * A'.index := by ring
-      _ = Nat.card H := by rw [h3, ← h2]
-      _ = L'.relIndex A' * Nat.card L' := by rw [h1, hidx]
-  have h5 : Nat.card (L'.subgroupOf A') = Nat.card (A ⊓ L : Subgroup Y) := by
-    calc Nat.card (L'.subgroupOf A')
-        = Nat.card ((L'.subgroupOf A').map A'.subtype) :=
-          (Subgroup.card_map_of_injective A'.subtype_injective).symm
-      _ = Nat.card (L' ⊓ A' : Subgroup H) := by rw [Subgroup.subgroupOf_map_subtype]
-      _ = Nat.card ((L' ⊓ A' : Subgroup H).map H.subtype) :=
-          (Subgroup.card_map_of_injective H.subtype_injective).symm
-      _ = Nat.card (A ⊓ L : Subgroup Y) := by
-          rw [Subgroup.map_inf _ _ H.subtype H.subtype_injective, hL', hA',
-            Subgroup.map_subgroupOf_eq_of_le le_sup_right,
-            Subgroup.map_subgroupOf_eq_of_le le_sup_left, inf_comm]
-  have h6 : Nat.card (A ⊓ L : Subgroup Y) * (A ⊓ L).relIndex L = Nat.card L := by
-    have := Subgroup.card_mul_index ((A ⊓ L).subgroupOf L)
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).toEquiv] at this
-  have hpos : 0 < Nat.card (A ⊓ L : Subgroup Y) := Nat.card_pos
-  show A'.index = _
-  apply Nat.eq_of_mul_eq_mul_left hpos
-  rw [h6, ← hL'c, ← h4, h5]
-
-theorem mem_normalizer_of_conj_mem' {X : Type*} [Group X] {Y : Subgroup X} {g : X}
-    (h1 : ∀ x ∈ Y, g * x * g⁻¹ ∈ Y) (h2 : ∀ x ∈ Y, g⁻¹ * x * g ∈ Y) :
-    g ∈ Subgroup.normalizer (Y : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
-
 theorem solvable_inf_normalizer {X : Type} [Group X] [Finite X] {N P : Subgroup X}
     (hPN : P ≤ N) (hP : IsPGroup 2 P) (hidx : ¬ 2 ∣ P.relIndex N) :
     Group.IsSolvable ↥(N ⊓ Subgroup.normalizer (P : Set X)) := by
@@ -211,21 +155,6 @@ theorem solvable_inf_normalizer {X : Type} [Group X] [Finite X] {N P : Subgroup 
   exact Group.isSolvable_of_ker_le_range (P.subgroupOf L).subtype
     (QuotientGroup.mk' (P.subgroupOf L)) (by simp [QuotientGroup.ker_mk'])
 
-theorem eq_one_of_mem_pgroup_odd {X : Type*} [Group X] {U N' : Subgroup X} (hU2 : IsPGroup 2 U)
-    (hodd : ¬ 2 ∣ Nat.card N') {c : X} (hcU : c ∈ U) (hcN : c ∈ N') : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := IsPGroup.iff_orderOf.mp hU2 ⟨c, hcU⟩
-  rw [Subgroup.orderOf_mk] at hj
-  have hdvd : orderOf c ∣ Nat.card N' := by
-    have := Subgroup.orderOf_dvd_natCard N' hcN
-    simpa using this
-  rcases Nat.eq_zero_or_pos j with rfl | hjpos
-  · simpa using hj
-  · exfalso
-    apply hodd
-    refine (dvd_pow_self 2 hjpos.ne').trans ?_
-    rw [← hj]; exact hdvd
-
 theorem two_cover_of_twoSeven (h : Th1FactorizationTwoSeven) {X : Type} [Group X] [Finite X]
     {N : Subgroup X} [hNn : N.Normal] {T U : Subgroup X} (hT2 : IsPGroup 2 T)
     (hPN : ¬ 2 ∣ (T ⊓ N).relIndex N) (hUn : U.Normal) (hU2 : IsPGroup 2 U) (hUT : U ≤ T)
@@ -249,7 +178,7 @@ theorem two_cover_of_twoSeven (h : Th1FactorizationTwoSeven) {X : Type} [Group X
     rw [hM, Subgroup.mem_comap, hker1 n hn]; exact one_mem _
   have hTM : T ≤ M := fun t ht => Subgroup.mem_comap.2 (Subgroup.mem_sup_left ⟨t, ht, rfl⟩)
   have hTnP : T ≤ Subgroup.normalizer (P : Set X) := fun t ht =>
-    mem_normalizer_of_conj_mem'
+    mem_normalizer_of_both
       (fun x hx => ⟨mul_mem (mul_mem ht hx.1) (T.inv_mem ht), hNn.conj_mem x hx.2 t⟩)
       (fun x hx => ⟨mul_mem (mul_mem (T.inv_mem ht) hx.1) ht, by
         simpa using hNn.conj_mem x hx.2 t⁻¹⟩)
@@ -289,7 +218,7 @@ theorem two_cover_of_twoSeven (h : Th1FactorizationTwoSeven) {X : Type} [Group X
     have hxN : (x : X) ∈ N := hker ▸ MonoidHom.mem_ker.2 hx1
     exact ⟨⟨x, ⟨hxN, x.2.2⟩⟩, rfl⟩
   have hTL : T ≤ Subgroup.normalizer (L : Set X) := fun t ht =>
-    mem_normalizer_of_conj_mem'
+    mem_normalizer_of_both
       (fun x hx => ⟨hNn.conj_mem x hx.1 t, by
         have := mul_mem (mul_mem (hTnP ht) hx.2) (Subgroup.inv_mem _ (hTnP ht))
         exact this⟩)
@@ -307,7 +236,7 @@ theorem two_cover_of_twoSeven (h : Th1FactorizationTwoSeven) {X : Type} [Group X
       Subgroup.relIndex_mul_relIndex P L N hPL inf_le_left
     exact fun h2 => hPN (h2.trans ⟨_, h1.symm⟩)
   have hodd1 : ¬ 2 ∣ T.relIndex (T ⊔ L) := by
-    rw [relIndex_sup_of_le_normalizer hTL, hTinfL]; exact hoddPL
+    rw [relIndex_sup_eq_relIndex_inf_of_normalizes hTL, hTinfL]; exact hoddPL
   have hsupeq : T ⊔ L = (T.map π).comap π ⊓ M₁ := by
     apply le_antisymm
     · refine sup_le (le_inf (fun t ht => Subgroup.mem_comap.2 ⟨t, ht, rfl⟩) hTM₁)

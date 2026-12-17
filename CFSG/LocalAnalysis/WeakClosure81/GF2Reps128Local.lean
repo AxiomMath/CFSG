@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Swap
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -58,7 +59,7 @@ theorem map_mk_inf_eq_bot {Y L H : Subgroup (MulAut W)} (hL : IsComponentOf L Y)
     (hIU : I ⊔ fixV H ≠ U ⊔ fixV H) :
     U.map (QuotientGroup.mk' (fixV H)) ⊓ I.map (QuotientGroup.mk' (fixV H)) = ⊥ := by
   obtain ⟨-, -, hHY, hn, -, -⟩ := h_facts hL hH
-  have hHstab : H ≤ stabSub (fixV H) := hHY.trans (le_stabSub_fixV hn)
+  have hHstab : H ≤ stabSub (fixV H) := hHY.trans (H13.NQRigid.le_stabSub_fixV hn)
   have hirrU := map_mk_stable_irr hHstab hU
   have hirrI := map_mk_stable_irr hHstab hI
   rcases hirrU.2 _ (stableUnder_inf hirrU.1 hirrI.1) inf_le_left with h | h
@@ -112,7 +113,7 @@ theorem rk_commSub_add_le_rkIdx {Y L H : Subgroup (MulAut W)} (hL : IsComponentO
       exact commSub_mono le_top le_rfl
   have h4 := rk_commV_add_rk_fixV τ
   have h5 := rk_add_rkIdx (fixV (Subgroup.zpowers τ))
-  have h6 := rkIdx_fixV_quotHom_le htC
+  have h6 := Inputs1719.Thm13_10.rkIdx_fixV_zpowers_quotHom_le htC
   rw [← hτ] at h6
   omega
 
@@ -126,7 +127,7 @@ theorem sup_fixV_eq_of_not_commSub_le (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2
     I ⊔ fixV H = U ⊔ fixV H := by
   by_contra hIU
   obtain ⟨-, -, -, hn, -, -⟩ := h_facts hL hH
-  have htC : t ∈ stabSub (fixV H) := le_stabSub_fixV hn ht
+  have htC : t ∈ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn ht
   obtain ⟨eU, hdU, hrkU⟩ :=
     exists_rk_commSub_eq hD hW hL hH ht ht2 hm hmove htC hU (hfix U hU) hLU
   obtain ⟨eI, hdI, hrkI⟩ :=
@@ -162,7 +163,7 @@ theorem local_cases (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Sub
   by_cases hLt : L.map (MulAut.conj t).toMonoidHom = L
   · left
     refine ⟨hLt, not_commute_of_not_commSub_le hW hL hH ht hm hU hUt htU
-      (self_mem_conjSet L Y) hLU, fun X hX hXU => ?_⟩
+      (UniquenessCase.PartTwo.s15_T7_mem_conjSet_self L Y) hLU, fun X hX hXU => ?_⟩
     rcases hun X hX hXU with h | h
     · exact h
     · exact h.trans hLt
@@ -172,7 +173,7 @@ theorem local_cases (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Sub
     refine ⟨e, ?_, hnat, hrk⟩
     rw [← hde]
     obtain ⟨h1, hLH, hHY, hn, hnorm, hne⟩ := h_facts hL hH
-    have hstab : Y ≤ stabSub (fixV H) := le_stabSub_fixV hn
+    have hstab : Y ≤ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn
     have hHstab : H ≤ stabSub (fixV H) := hHY.trans hstab
     have hLC : L ≤ stabSub (fixV H) := hLH.trans hHstab
     have hLS := fun l (hl : l ∈ L) => mem_secStab_of_mem hL hH hU (hLH hl) (hLC hl)

@@ -27,7 +27,7 @@ theorem tc_lieModel_of_labAt_suN {G : Type} [Group G] {X : Subgroup G} {τ : Tag
   rw [hLab] at hlab
   obtain ⟨-, -, -, R, _, hR, ⟨θ⟩⟩ := hlab
   have hR' : LieModel R .PSU (r + 1) 2 (e * f) := hR
-  exact lieModel_of_mulEquiv' θ.symm hR'
+  exact Blueprint.LieModel.of_mulEquiv θ.symm hR'
 
 theorem tc_lieModel_of_labAt_exc {G : Type} [Group G] {X : Subgroup G} {τ : Tag}
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)} {e f : ℕ}
@@ -42,7 +42,7 @@ theorem tc_lieModel_of_labAt_exc {G : Type} [Group G] {X : Subgroup G} {τ : Tag
   rw [hLab] at hlab
   obtain ⟨-, -, -, R, _, hR, ⟨θ⟩⟩ := hlab
   have hR' : LieModel R .trialityD4 0 2 (e * f) := hR
-  exact lieModel_of_mulEquiv' θ.symm hR'
+  exact Blueprint.LieModel.of_mulEquiv θ.symm hR'
 
 end LabelsTw
 

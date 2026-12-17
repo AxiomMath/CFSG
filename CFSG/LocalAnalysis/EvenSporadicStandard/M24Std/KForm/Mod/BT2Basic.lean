@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,27 +41,6 @@ theorem isCharacteristicP_two_of_isPGroup {X : Type*} [Group X] (h : IsPGroup 2 
     obtain ⟨k, hk⟩ := h (g : X)
     exact ⟨k, Subtype.ext (by simpa using hk)⟩
   exact isCharacteristicP_two_of_two_radical ⊤ hp fun x _ => h x
-
-theorem isCharacteristicP_two_centralizer_of_le {F : Type*} [Group F] {z : F} {Q : Subgroup F}
-    (hQC : Q ≤ centralizer ({z} : Set F)) (hQp : IsPGroup 2 Q)
-    (hnorm : ∀ c ∈ centralizer ({z} : Set F), ∀ q ∈ Q, c * q * c⁻¹ ∈ Q)
-    (hcen : ∀ c ∈ centralizer ({z} : Set F), (∀ q ∈ Q, c * q = q * c) → c ∈ Q) :
-    IsCharacteristicP 2 ↥(centralizer ({z} : Set F)) := by
-  set C := centralizer ({z} : Set F) with hC
-  set R : Subgroup C := Q.subgroupOf C with hR
-  have hRn : R.Normal := by
-    refine ⟨fun r hr g => ?_⟩
-    rw [hR, mem_subgroupOf] at hr ⊢
-    exact hnorm g g.2 r hr
-  have hRp : IsPGroup 2 R := hQp.comap_of_injective C.subtype C.subtype_injective
-  have hRle : R ≤ pCore 2 C := le_sSup ⟨hRn, hRp⟩
-  intro x hx
-  have hxQ : (x : F) ∈ Q := by
-    refine hcen x x.2 fun q hq => ?_
-    have hmem : (⟨q, hQC hq⟩ : C) ∈ R := by rw [hR, mem_subgroupOf]; exact hq
-    have h := mem_centralizer_iff.mp hx _ (hRle hmem)
-    exact (congrArg Subtype.val h).symm
-  exact hRle (by rw [hR, mem_subgroupOf]; exact hxQ)
 
 theorem isCharacteristicP_two_centralizer_of_two_radical {F M : Type*} [Group F] [Group M]
     (φ : F →* M) (hφ : Function.Injective φ) {z : F} (R : Subgroup M)
@@ -114,35 +94,6 @@ theorem isCharacteristicP_two_centralizer_of_two_radical {F M : Type*} [Group F]
 @[expose] def InvolutionCentralizersCharTwo (S : Type*) [Group S] : Prop :=
   ∀ t : S, orderOf t = 2 → IsCharacteristicP 2 ↥(centralizer ({t} : Set S))
 
-private theorem map_centralizer_singleton_eq {S T : Type*} [Group S] [Group T] (e : S ≃* T)
-    (t : S) : (centralizer ({t} : Set S)).map e.toMonoidHom = centralizer ({e t} : Set T) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : x * t = t * x := mem_centralizer_singleton_iff.mp hx
-    refine mem_centralizer_singleton_iff.mpr ?_
-    change e x * e t = e t * e x
-    rw [← map_mul, ← map_mul, hx']
-  · intro hy
-    have hy' : y * e t = e t * y := mem_centralizer_singleton_iff.mp hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    refine mem_centralizer_singleton_iff.mpr ?_
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy'
-
-theorem isCharacteristicP_two_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsCharacteristicP 2 A) : IsCharacteristicP 2 B := by
-  unfold IsCharacteristicP at h ⊢
-  intro b hb
-  rw [← pCore_map_iso 2 e] at hb ⊢
-  refine ⟨e.symm b, h ?_, by simp⟩
-  rw [mem_centralizer_iff] at hb ⊢
-  intro a ha
-  have h1 := hb (e a) ⟨a, ha, rfl⟩
-  apply e.injective
-  simpa using h1
-
 theorem InvolutionCentralizersCharTwo.of_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T)
     (h : InvolutionCentralizersCharTwo T) : InvolutionCentralizersCharTwo S := by
   intro t ht
@@ -150,6 +101,6 @@ theorem InvolutionCentralizersCharTwo.of_mulEquiv {S T : Type*} [Group S] [Group
     ((centralizer ({t} : Set S)).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e t))
   have hord : orderOf (e t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
-  exact isCharacteristicP_two_of_mulEquiv φ.symm (h (e t) hord)
+  exact ComponentClassification.GHarris.isCharacteristicP_two_congr φ.symm (h (e t) hord)
 
 end CFSG.EvenSporadicStandard.M24Std.KForm.Mod

@@ -21,7 +21,6 @@ public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.Vol2.Ch3Sec2Inputs
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
 
 public section
@@ -47,16 +46,6 @@ theorem eq_top_of_isPerfect {Γ : Type*} [Group Γ] [Finite Γ] [Group.IsPerfect
   by_contra hne
   have : Nontrivial (Γ ⧸ N) := QuotientGroup.nontrivial_iff.mpr hne
   exact Group.IsPerfect.not_isNilpotent (Γ ⧸ N) hnil
-
-theorem isPerfect_statedSp {F : Type} [Field F] (hF : 4 ≤ Nat.card F) :
-    Group.IsPerfect (StatedSp 2 F) := by
-  have : Group.IsPerfect (TauCeti.GLSymplecticFin 2 F) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_GLSymplecticFin F 2 (Or.inl (Or.inr hF))
-  let e : TauCeti.GLSymplecticFin 2 F ≃* StatedSp 2 F :=
-    (TauCeti.GLSymplecticFin.mulEquivGLSymplectic 2 F).trans
-      (MulEquiv.subgroupCongr (CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic
-        (n := 2) (K := F)).symm)
-  exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
 
 theorem mem_of_pow_three {Γ : Type*} [Group Γ] {N : Subgroup Γ} {x : Γ} (hx : x ^ 3 = 1)
     {e : ℕ} (he : x ^ 2 ^ e ∈ N) : x ∈ N := by

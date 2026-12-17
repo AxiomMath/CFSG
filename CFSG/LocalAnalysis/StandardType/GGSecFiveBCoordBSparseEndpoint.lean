@@ -269,13 +269,6 @@ theorem GGSecFiveRouteCfg.exists_eq_map_conj_of_sparse
     hR.exists_eq_map_conj_swap_of_sparse hB hn eta i0 hEta hLB hy hnb hj hyj hAK
   exact ⟨w, hw, hKw, hAKB⟩
 
-private theorem nonempty_quotCenter_mulEquiv_map_conj {G : Type} [Group G] (L : Subgroup G)
-    (w : G) : Nonempty ((↥L ⧸ Subgroup.center ↥L) ≃*
-      (↥(L.map (MulAut.conj w).toMonoidHom) ⧸
-        Subgroup.center ↥(L.map (MulAut.conj w).toMonoidHom))) :=
-  ⟨QuotientGroup.congr _ _ (L.equivMapOfInjective _ (MulAut.conj w).injective)
-    (Subgroup.map_center_eq _)⟩
-
 theorem ggSecFiveBCoordBSparseEndpointOn_holds (S : ℕ → ℕ → LargeEvenLabel → Prop) :
     GGSecFiveBCoordBSparseEndpointOn S := by
   intro G _ _ p B Bs x L D J 𝒦 hR n _ _ hn eta i0 hEta hLB _ hB _ y hy K j _ hnb hj hyj hAK
@@ -283,7 +276,7 @@ theorem ggSecFiveBCoordBSparseEndpointOn_holds (S : ℕ → ℕ → LargeEvenLab
     hR.exists_eq_map_conj_of_sparse hB (by omega) eta i0 hEta hLB hy hnb hj hyj hAK
   refine ⟨hAKB, ?_⟩
   subst hKw
-  exact nonempty_quotCenter_mulEquiv_map_conj L w
+  exact nonempty_quotientCenter_map_conj L w
 
 theorem ggSecFiveBCoordBSparseEndpointFourOn_holds (S : ℕ → ℕ → LargeEvenLabel → Prop) :
     GGSecFiveBCoordBSparseEndpointFourOn S := by
@@ -292,7 +285,7 @@ theorem ggSecFiveBCoordBSparseEndpointFourOn_holds (S : ℕ → ℕ → LargeEve
     hR.exists_eq_map_conj_of_sparse hB (by omega) eta i0 hEta hLB hy hnb hj hyj hAK
   refine ⟨hAKB, ?_⟩
   subst hKw
-  exact nonempty_quotCenter_mulEquiv_map_conj L w
+  exact nonempty_quotientCenter_map_conj L w
 
 theorem GGSecFiveRouteCfg.nbr_axis_of_bCoordSparse
     {G : Type} [Group G] [Finite G] {p n : ℕ}
@@ -385,7 +378,7 @@ theorem GGSecFiveRouteCfg.nbr_axis_of_bCoordSparse
       (Subgroup.mem_centralizer_iff.mp hyK κ hκ)
   have hfix : ∀ w ∈ (ggAutomizer K Bs).map (MulAut.congr eta).toMonoidHom,
       w (eta ⟨y, hy⟩) = eta ⟨y, hy⟩ :=
-    (forall_map_congr_fix_iff eta (ggAutomizer K Bs) ⟨y, hy⟩).2
+    (fixed_map_congr_iff eta (ggAutomizer K Bs) ⟨y, hy⟩).2
       (ggRC_automizer_fixes_y hy hKy)
   rcases hR.nbr_coordType hX hTCJ hRig hTPn hA8 hraw hiso hFC hB eta hEta hnb hKle with
     ⟨j, hj⟩ | ⟨δ, hδ, hS⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CG
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +64,7 @@ theorem mul_mem_centralizer [Finite G] {Y Q B : Subgroup G} (hR : IsPGroup 2 ↥
     rw [hz']
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left h3)
   have hodd : Odd (orderOf z) := Odd.of_dvd_nat hBo (Subgroup.orderOf_dvd_natCard B hzB)
-  have h1' := eq_one_of_mem_of_odd hP hzP hodd
+  have h1' := F53Push.eq_one_of_odd_of_mem hP hzP hodd
   rw [hz, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1'
   exact h1'.symm
 

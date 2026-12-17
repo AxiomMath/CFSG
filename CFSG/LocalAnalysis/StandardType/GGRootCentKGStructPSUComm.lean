@@ -27,7 +27,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKDefs
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKQuot
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
 import CFSG.Open.SplitBNPair
-import CFSG.Quasithin.Background.B1
 import CFSG.Quasithin.Background.C1GNC124
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C31Steps
@@ -55,7 +54,6 @@ import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
 import CFSG.Quasithin.H13.J4Classes
 import CFSG.Quasithin.H13.J4Core
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.CertTwoLocalPair
 import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
@@ -77,6 +75,7 @@ import CFSG.Quasithin.Vol2.KGFactC31Hat
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.Sporadic.Schreier.J4SNoCompCover
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Certificate7014
 
 public section
 
@@ -317,7 +316,7 @@ theorem kgPiecesD_of_isSolvable {U : Type} [Group U] {𝒟 : Subgroup (MulAut U)
   intro G _ _ ψ hψ E hE _
   have hC₀ : ψ.range ⊓ Subgroup.centralizer ({ψ z} : Set G) =
       (Subgroup.centralizer ({z} : Set U)).map ψ :=
-    RCSTSp.range_inf_centralizer_of_injective hψ z
+    ggRCQL_range_inf_centralizer hψ z
   have hC₀solv : Group.IsSolvable ↥(ψ.range ⊓ Subgroup.centralizer ({ψ z} : Set G)) := by
     rw [hC₀]
     have : Group.IsSolvable ↥(Subgroup.centralizer ({z} : Set U)) := hsol

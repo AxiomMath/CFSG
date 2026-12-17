@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S135
 public import CFSG.Quasithin.H13.A5S1514
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -52,7 +53,7 @@ theorem V_le_pCoreOf_of_le_M {X : Subgroup G} (hVX : V ≤ X)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : pCoreOf 2 (Subgroup.normalizer (L : Set G)) ⊓ X ≤ pCoreOf 2 X :=
     le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (B2F.le_normalizer_inf (hXM.trans (le_normalizer_pCoreOf 2 _)) Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hXM.trans (le_normalizer_pCoreOf 2 _)) Subgroup.le_normalizer)
       ((pCoreOf_isPGroup 2 _).to_le inf_le_left)
   exact fun v hv => h1 ⟨S.V_le_pCoreOf_M hv, hVX hv⟩
 
@@ -65,7 +66,7 @@ theorem oTwoRes_sup_le {A Q : Subgroup G} (hQ : IsPGroup 2 Q)
   rw [oTwoRes, Subgroup.closure_le]
   rintro y ⟨hy, m, hm, hym⟩
   obtain ⟨a, ha, q, hq, rfl⟩ : y ∈ (A : Set G) * (Q : Set G) := by rw [← hmul]; exact hy
-  obtain ⟨a', ha', he⟩ := pow_mem_mul_of_normalizes ha (hQA hq) m
+  obtain ⟨a', ha', he⟩ := exists_pow_eq_mul ha (hQA hq) m
   have hqm : q ^ m ∈ A := by
     have : a' * q ^ m = 1 := by rw [← he, hym]
     have e : q ^ m = a'⁻¹ := eq_inv_of_mul_eq_one_right this
@@ -97,7 +98,7 @@ theorem mem_normalizer_L1_of_mem_normalizer_sup {H : Subgroup G} (hH : H ∈ S.H
     (hx : x ∈ Subgroup.normalizer ((S.L1 ⊔ pCoreOf 2 H : Subgroup G) : Set G)) :
     x ∈ Subgroup.normalizer (S.L1 : Set G) := by
   have hQT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow (le_sup_right.trans hH.1.1))
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow (le_sup_right.trans hH.1.1))
   have := le_normalizer_oTwoRes_of_le_normalizer (Subgroup.zpowers_le.mpr hx)
     (Subgroup.mem_zpowers x)
   rwa [S.oTwoRes_L1_sup hQT] at this

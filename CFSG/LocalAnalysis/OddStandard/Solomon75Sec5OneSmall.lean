@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneJhat
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5CentMirror
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneSetup
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,19 +16,10 @@ open scoped commutatorElement
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))} {s : X}
 
-omit [Finite X] in
-theorem exists_support_card_of_mul_self {m : ℕ} {σ : Perm (Fin m)} (h : σ * σ = 1) :
-    ∃ k, σ.support.card = 2 * k := by
-  have hpow : σ ^ 2 = 1 := by rw [pow_two, h]
-  have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
-  have hsum := Equiv.Perm.sum_cycleType σ
-  rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-  exact ⟨σ.cycleType.card, by omega⟩
-
 theorem Sec5S.exists_k (hS : Sec5S X n z Z S s) {A : Subgroup X}
     (hA : Sec5Comp X n (normalizer (Z : Set X)) A) (M : AhatModel X n A) :
     M.perm s (hS.norm A hA) * M.perm s (hS.norm A hA) = 1 ∧
-      ∃ k, 4 ≤ k ∧ (M.perm s (hS.norm A hA)).support.card = 2 * k := by
+      ∃ k, 4 ≤ k ∧ (M.perm s (hS.norm A hA)).supportFinset.card = 2 * k := by
   have hn : 8 ≤ n := hS.data.maxdeg.1
   have hsA := hS.norm A hA
   have hsq : M.perm s hsA * M.perm s hsA = 1 := by
@@ -34,9 +27,9 @@ theorem Sec5S.exists_k (hS : Sec5S X n z Z S s) {A : Subgroup X}
     have h1 := congrArg (M.permHom hn) this
     rwa [map_mul, map_one] at h1
   refine ⟨hsq, ?_⟩
-  obtain ⟨k, hk⟩ := exists_support_card_of_mul_self hsq
+  obtain ⟨k, hk⟩ := involution_support_even hsq
   obtain ⟨hf, hk3⟩ := hS.frac A hA hsA M
-  have hadd := fixCount_add_support (M.perm s hsA)
+  have hadd := KC.Sol5Q.fix_add_supp (M.perm s hsA)
   have hk' : transCount (M.perm s hsA) = k := by
     unfold transCount; rw [hk]; omega
   rw [hk'] at hk3
@@ -107,7 +100,7 @@ theorem Sec5S.exists_two_group (hS : Sec5S X n z Z S s) {A : Subgroup X}
       rw [show (64 : ℕ) = 2 ^ 6 by norm_num, Nat.Prime.factorization_pow Nat.prime_two]
       simp
     rw [Sylow.card_eq_multiplicity, hcardU, Nat.factorization_mul hpos (by norm_num),
-      Finsupp.add_apply, h0, h64]
+      add_apply, h0, h64]
     norm_num
   have hPinj : Function.Injective (q'.comp (P : Subgroup ↥U).subtype) := by
     rw [injective_iff_map_eq_one]

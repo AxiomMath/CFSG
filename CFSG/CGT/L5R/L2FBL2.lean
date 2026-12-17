@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.L5R.L2FBL
 public import CFSG.CGT.L5R.L2FAL
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.M24L2.L5
 
 public section
 
@@ -106,7 +110,7 @@ theorem fb_mainL {P : Table} {p : N8} (hP : IsTab P p) (hPs : P.size = 16) (hp1 
     · exact B'.mul_mem hp hc'B
     · exact B'.mul_mem hcB hc'B
     · exact B'.mul_mem (B'.mul_mem hp hcB) hc'B
-  have hall := mem_of_nodup_card hLe hLeB (le_of_eq (by rw [hcardB]; rfl))
+  have hall := forall_mem_of_nodup hLe hLeB (le_of_eq (by rw [hcardB]; rfl))
   rcases hk with ⟨⟨hA, hBX⟩, hBY⟩ | ⟨y, ⟨hy, hyc⟩, hr⟩
   ·
     refine ⟨hA, fun z hz => ?_⟩
@@ -128,10 +132,10 @@ theorem fb_mainL {P : Table} {p : N8} (hP : IsTab P p) (hPs : P.size = 16) (hp1 
     exfalso
     have hL1 : ∀ Z ∈ eightT P ((mkCtx ()).tab j) ((mkCtx ()).tab j'), ∃ z ∈ B', IsTab Z z :=
       fun Z hZ => by
-        obtain ⟨z, hz, hZz⟩ := exists_of_forall₂' hF hZ
+        obtain ⟨z, hz, hZz⟩ := exists_of_forall₂ hF hZ
         exact ⟨z, hLeB z hz, hZz⟩
     have hL2 : ∀ z ∈ B', ∃ Z ∈ eightT P ((mkCtx ()).tab j) ((mkCtx ()).tab j'), IsTab Z z :=
-      fun z hz => exists_of_forall₂ hF (hall z hz)
+      fun z hz => exists_mem_of_forall₂ hF (hall z hz)
     have hY' := isTab_tab (mem_codes.1 hy).1
     have hyN : el y ∈ Subgroup.normalizer (B' : Set N8) :=
       hcent p hp hp1 _ ((hY'.commT_iff hcard hP).1 hyc)
@@ -148,7 +152,7 @@ theorem klein_eqL (B' : Subgroup N8) (hb : bL 0 ∈ B') (hexp : ∀ x ∈ B', x 
     (hcent : ∀ b ∈ B', b ≠ 1 → ∀ y : N8, y * b = b * y →
       y ∈ Subgroup.normalizer (B' : Set N8)) : B' = B8L := by
   obtain ⟨-, hle⟩ := fb_mainL hcard (isTab_betaT 0) (wTab_size _) bL_ne_one
-    (fun _ => bL_mem_B8L) Certificates.certificate21196.2.2.1 B' hb hexp hcardB hbot hcomm
+    (fun _ => bL_mem_B8L) CertificateChecks.KernelM24L2.l5_facts.2.2.1 B' hb hexp hcardB hbot hcomm
     hcent
   have hfin : Finite N8 := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_B8L hcard, hcardB])
@@ -159,7 +163,7 @@ theorem klein_noneL (B' : Subgroup N8) (hg : gL ∈ B') (hexp : ∀ x ∈ B', x 
     (hcent : ∀ b ∈ B', b ≠ 1 → ∀ y : N8, y * b = b * y →
       y ∈ Subgroup.normalizer (B' : Set N8)) : False := by
   have h := (fb_mainL hcard isTab_gamT (wTab_size _) (gL_ne_one hcard)
-    (fun h => absurd h (by decide)) Certificates.certificate21196.2.2.2.1 B' hg hexp hcardB
+    (fun h => absurd h (by decide)) CertificateChecks.KernelM24L2.l5_facts.2.2.2.1 B' hg hexp hcardB
     hbot hcomm hcent).1
   exact absurd h (by decide)
 

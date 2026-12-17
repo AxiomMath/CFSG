@@ -61,7 +61,7 @@ theorem false_of_inner_shape13_SD {N : Type} [Group N] [Finite N] {H : Subgroup 
     (h13 : ShapeS13 L) : False := by
   obtain ⟨p, f, hp, hp2, hf, hq3, ⟨h4, hL⟩ | ⟨h4, hU⟩⟩ := hSD
   · obtain ⟨hf1, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     have e' : ↥H ≃* PG (ModelData.lin F) := e
     have h5 : 5 ≤ Nat.card F := by rw [hF]; omega
     have h4' : Nat.card F % 4 = 3 := by rw [hF]; exact h4
@@ -76,7 +76,7 @@ theorem false_of_inner_shape13_SD {N : Type} [Group N] [Finite N] {H : Subgroup 
         HasSqLift.conj (ModelData.xK_mem_center _) (hasSqLift_wy _) hc
       have hnc := not_isCentralInvolution_of_sqLift hG hZ hSq
       have hnc' : ¬ CFSG.GH74.IsCentralInvolution (⟨t, htH⟩ : ↥H) := fun hcen =>
-        hnc (ModelBlock.isCentralInvolution_map e' hcen)
+        hnc (IVK.Proofs2.isCentralInvolution_map e' hcen)
       exact false_of_noncentral_shape13 hs htH (q := p ^ f) (Nat.odd_iff.mpr (by omega))
         (by omega) (Or.inl ⟨h4, Or.inl ⟨rfl, F, iF, fF, hF, ⟨e⟩⟩⟩) hnc' h13
   · obtain ⟨hf1, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psu_unpack hU
@@ -85,7 +85,7 @@ theorem false_of_inner_shape13_SD {N : Type} [Group N] [Finite N] {H : Subgroup 
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     have e' : ↥H ≃* PG (ModelData.uni hF) := e
     have h5 : 5 ≤ p ^ f := by omega
     have hG : GoodModel (ModelData.uni hF) := goodModel_uni hF hp2 h5
@@ -99,7 +99,7 @@ theorem false_of_inner_shape13_SD {N : Type} [Group N] [Finite N] {H : Subgroup 
         HasSqLift.conj (ModelData.xK_mem_center _) (hasSqLift_wy _) hc
       have hnc := not_isCentralInvolution_of_sqLift hG hZ hSq
       have hnc' : ¬ CFSG.GH74.IsCentralInvolution (⟨t, htH⟩ : ↥H) := fun hcen =>
-        hnc (ModelBlock.isCentralInvolution_map e' hcen)
+        hnc (IVK.Proofs2.isCentralInvolution_map e' hcen)
       exact false_of_noncentral_shape13 hs htH (q := p ^ f) (Nat.odd_iff.mpr (by omega))
         (by omega) (Or.inr ⟨h4, Or.inr ⟨rfl, F, iF, fF, hF, ⟨e⟩⟩⟩) hnc' h13
 

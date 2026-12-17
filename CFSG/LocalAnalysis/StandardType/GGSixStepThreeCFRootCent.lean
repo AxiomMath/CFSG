@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFComp
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -25,9 +26,9 @@ theorem ggLargeEvenPPrimeCore_eq (p : ℕ) (Y : Type) [Group Y] :
 
 theorem ggIsSubnormal_sup_normal {A R : Subgroup Y} (hA : IsSubnormal A ⊤) (hR : R.Normal) :
     IsSubnormal (A ⊔ R) ⊤ := by
-  have h1 := ggIsSubnormal_map (QuotientGroup.mk' R) hA
+  have h1 := LayerCores.ggSubnormal_map (QuotientGroup.mk' R) hA
   rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective R)] at h1
-  have h2 := ggIsSubnormal_comap (QuotientGroup.mk' R) h1
+  have h2 := LayerCores.ggSubnormal_comap (QuotientGroup.mk' R) h1
   rwa [Subgroup.comap_top, Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h2
 
 variable [Finite Y]
@@ -45,7 +46,7 @@ theorem ggExists_subnormal_of_pieces {p : ℕ} {V : Subgroup Y}
   set R₀ : Subgroup Y := sSup {R : Subgroup Y | R.Normal ∧ R ≤ V}
   have hR₀ : R₀.Normal := Subgroup.sSup_normal _ fun _ hR => hR.1
   have hX₁ : IsSubnormal (Xt.comap π) ⊤ := by
-    have h := ggIsSubnormal_comap π hXt
+    have h := LayerCores.ggSubnormal_comap π hXt
     rwa [Subgroup.comap_top] at h
   refine ⟨Xt.comap π ⊔ R₀, sup_le ?_ (sSup_le fun R hR => hR.2), ggIsSubnormal_sup_normal hX₁ hR₀,
     sSup_le fun S hS => ?_⟩
@@ -72,8 +73,8 @@ theorem ggBarE_elem_card {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {N E : Subgrou
       Nat.card ((E.subgroupOf N).map (QuotientGroup.mk' (CFSG.Assembly.pCore 2 ↥N))) =
         Nat.card E := by
   set π := QuotientGroup.mk' (CFSG.Assembly.pCore 2 ↥N)
-  refine ⟨ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hE N) π, ?_⟩
-  have h2 : IsPGroup 2 (pCoreOf 2 N) := ggIsPGroup_pCoreOf 2 N
+  refine ⟨ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hE N) π, ?_⟩
+  have h2 : IsPGroup 2 (pCoreOf 2 N) := RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 N
   have hinj : Function.Injective (π.comp (E.subgroupOf N).subtype) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro s hs

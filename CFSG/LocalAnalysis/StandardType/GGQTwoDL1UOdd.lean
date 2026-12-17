@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosTorus
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosBlockAux4
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -13,17 +14,6 @@ open CFSG.ClassicalInvolution.Phan Matrix
 open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma p9uUOdd_conjTr_diagonal {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-    (d : Fin n → K) :
-    conjTr (unitaryInvolution K 2 1) (Matrix.diagonal d) =
-      Matrix.diagonal (fun i => unitaryInvolution K 2 1 (d i)) := by
-  ext i j
-  by_cases h : i = j
-  · subst h
-    simp only [conjTr, Matrix.transpose_apply, Matrix.map_apply, Matrix.diagonal_apply_eq]
-  · simp only [conjTr, Matrix.transpose_apply, Matrix.map_apply,
-      Matrix.diagonal_apply_ne _ h, Matrix.diagonal_apply_ne _ (Ne.symm h), map_zero]
 
 private lemma p9uUOdd_diag_pow_three {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     {g : GL (Fin n) K} (hU : ggIsUnitaryMat (p := 2) (f := 1) g)
@@ -37,12 +27,6 @@ private lemma p9uUOdd_diag_pow_three {K : Type} [Field K] [Finite K] [CharP K 2]
   norm_num at hii
   rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ]
   exact hii
-
-private lemma p9uUOdd_ne_zero_of_pow_three {K : Type} [Field K] {x : K} (hx : x ^ 3 = 1) :
-    x ≠ 0 := by
-  intro h
-  rw [h] at hx
-  norm_num at hx
 
 private def p9uUOdd_actBy {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} {G : Type}
     [Group G] (ψ : Su K 2 1 n →* G) (b : G) (M : GL (Fin n) K) : Prop :=
@@ -240,8 +224,8 @@ theorem qtwoDL1_baseU_oddC {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs L : S
   have hedet : ∏ i, e i = 1 := by
     rw [show e = p9uUOdd_correct a b c l₀ d from rfl]
     exact p9uUOdd_correct_prod a b c l₀ d hab hac hbc (Ne.symm hl₀a) (Ne.symm hl₀b)
-      (Ne.symm hl₀c) (p9uUOdd_ne_zero_of_pow_three (hd3 a))
-      (p9uUOdd_ne_zero_of_pow_three (hd3 b)) (p9uUOdd_ne_zero_of_pow_three (hd3 c))
+      (Ne.symm hl₀c) (ω_ne_zero (hd3 a))
+      (ω_ne_zero (hd3 b)) (ω_ne_zero (hd3 c))
   have heunit : ∀ i, unitaryInvolution K 2 1 (e i) * e i = 1 := by
     intro i
     have h := he3 i
@@ -266,7 +250,7 @@ theorem qtwoDL1_baseU_oddC {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs L : S
     apply Matrix.inv_eq_right_inv
     rw [Matrix.diagonal_mul_diagonal]
     rw [show (fun i => e i * (e i)⁻¹) = (fun _ => 1) from
-      funext (fun i => mul_inv_cancel₀ (p9uUOdd_ne_zero_of_pow_three (he3 i))),
+      funext (fun i => mul_inv_cancel₀ (ω_ne_zero (he3 i))),
       Matrix.diagonal_one]
   have hMmat : (M : Matrix (Fin n) (Fin n) K) = Matrix.diagonal δf := by
     have h1 : (M : Matrix (Fin n) (Fin n) K) =
@@ -279,15 +263,15 @@ theorem qtwoDL1_baseU_oddC {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs L : S
   have hδa : δf a = 1 := by
     show d a * (e a)⁻¹ = 1
     rw [hea]
-    exact mul_inv_cancel₀ (p9uUOdd_ne_zero_of_pow_three (hd3 a))
+    exact mul_inv_cancel₀ (ω_ne_zero (hd3 a))
   have hδb : δf b = 1 := by
     show d b * (e b)⁻¹ = 1
     rw [heb]
-    exact mul_inv_cancel₀ (p9uUOdd_ne_zero_of_pow_three (hd3 b))
+    exact mul_inv_cancel₀ (ω_ne_zero (hd3 b))
   have hδc : δf c = 1 := by
     show d c * (e c)⁻¹ = 1
     rw [hec]
-    exact mul_inv_cancel₀ (p9uUOdd_ne_zero_of_pow_three (hd3 c))
+    exact mul_inv_cancel₀ (ω_ne_zero (hd3 c))
   have hactβ : p9uUOdd_actBy ψ (β : G) g := p9uUOdd_actBy_of_induces hindg
   have hactti : p9uUOdd_actBy ψ (ψ t)⁻¹ ((t : GL (Fin n) K)⁻¹) := p9uUOdd_actBy_inv_self t
   have hactβ' : p9uUOdd_actBy ψ β' M := p9uUOdd_actBy_mul hactβ hactti

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.CorollaryBBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,17 +11,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {X : Type*} [Group X] {t : X}
-
-theorem mem_center_of_forall_commute {G : Type*} [Group G] {S : Set G} (hS : closure S = ⊤)
-    {u : G} (hu : ∀ s ∈ S, Commute u s) : u ∈ center G := by
-  rw [mem_center_iff]
-  intro g
-  have hg : g ∈ closure S := hS ▸ mem_top g
-  induction hg using closure_induction with
-  | mem s hs => exact (hu s hs).symm.eq
-  | one => rw [one_mul, mul_one]
-  | mul x y _ _ hx hy => exact ((Commute.mul_left (a := x) (b := y) (c := u) hx hy))
-  | inv x _ hx => exact (Commute.inv_left (a := x) (b := u) hx).eq
 
 namespace Setup
 
@@ -36,7 +26,7 @@ theorem pow_four_eq_one_of_forall [Finite X]
   · have hc : Commute d e := by
       by_contra hc
       exact hno d hd e he hc hodd
-    have h2 := (commute_iff_mul_sq_eq_one (h.mul_self hd) (h.mul_self he)).mp hc
+    have h2 := (commute_iff_sq_eq_one (h.mul_self hd) (h.mul_self he)).mp hc
     rw [show 4 = 2 * 2 by norm_num, pow_mul, h2, one_pow]
 
 theorem isPGroup_normalClosure [Finite X]
@@ -80,7 +70,7 @@ theorem exists_opposite [Finite X] (h4 : ∃ d ∈ cls t, ∃ e ∈ cls t, order
   obtain ⟨d, hd, e, he, hde⟩ := h4
   have hnc : ¬ Commute d e := by
     intro hc
-    have h2 := (commute_iff_mul_sq_eq_one (h.mul_self hd) (h.mul_self he)).mp hc
+    have h2 := (commute_iff_sq_eq_one (h.mul_self hd) (h.mul_self he)).mp hc
     have := orderOf_dvd_of_pow_eq_one h2
     rw [hde] at this
     exact absurd this (by norm_num)
@@ -98,7 +88,7 @@ theorem exists_opposite [Finite X] (h4 : ∃ d ∈ cls t, ∃ e ∈ cls t, order
       rw [hsq v hv] at hc
       by_contra hnuv
       have hne : (u * v) ^ 2 ≠ 1 := fun h1 => hnuv
-        ((commute_iff_mul_sq_eq_one (Subtype.ext hu2) (Subtype.ext (h.mul_self hv))).mpr h1)
+        ((commute_iff_sq_eq_one (Subtype.ext hu2) (Subtype.ext (h.mul_self hv))).mpr h1)
       have h4' : ((u : X) * (v : X)) ^ 4 = 1 := h.pow_four_eq_one_of_forall hno hu hv
       have hord : orderOf ((u : X) * (v : X)) = 4 := by
         have hdvd := orderOf_dvd_of_pow_eq_one h4'
@@ -115,7 +105,7 @@ theorem exists_opposite [Finite X] (h4 : ∃ d ∈ cls t, ∃ e ∈ cls t, order
         push_cast
         exact h.isRootInvolutionSet.2.2 _ hu _ hv hord
       exact hmin (i + 1) (by omega) _ hmem hc
-    have hc := mem_center_of_forall_commute (closure_clsIn t) hcomm
+    have hc := mem_center_of_commute_gen (closure_clsIn t) hcomm
     rw [← Subgroup.upperCentralSeries_one] at hc
     exact hmin (i + 1) (by omega) u hu (Subgroup.upperCentralSeries_mono ↥U (by omega) hc)
 

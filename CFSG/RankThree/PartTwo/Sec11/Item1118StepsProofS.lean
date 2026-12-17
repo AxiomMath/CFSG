@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115NotFieldProof
 import CFSG.RankThree.PartTwo.Sec11.Item1116NoFifteen
 import CFSG.RankThree.PartTwo.Sec11.DataExistsAct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,24 +37,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-
-theorem mem_normalizer_closure_of_forall [Finite G] {S : Set G} {g : G}
-    (h : ∀ y ∈ S, g * y * g⁻¹ ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure S : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    exact h y hy
-  exact hle hz
-
-theorem commute_of_mem_closure {S : Set G} {g : G} (h : ∀ y ∈ S, g * y = y * g) {z : G}
-    (hz : z ∈ Subgroup.closure S) : g * z = z * g := by
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer ({g} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (h y hy).symm
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hz)).symm
 
 theorem exists_zpow_inv_mul_mem {u v w : G}
     (hu : u ∈ Subgroup.normalizer ((Subgroup.closure {v, w} : Subgroup G) : Set G)) {y : G}
@@ -130,7 +116,7 @@ theorem not_mem_closure (h : Sec11Data G A c L a R Y d x s r g) (hsa : s * a = a
       ((Subgroup.closure {x ^ 3, s ^ 3} : Subgroup G) : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ ?_
     refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-    refine (commute_of_mem_closure (S := {x ^ 3, s ^ 3}) ?_ hz).symm
+    refine (LocalAnalysis.EvenBN.Tits.I21.SixTwoC.commute_of_mem_closure (S := {x ^ 3, s ^ 3}) ?_ hz).symm
     rintro y (rfl | rfl)
     · have h1 : a * x ^ 3 = x ^ 3 * a := by
         calc a * x ^ 3 = a * x ^ 3 * a⁻¹ * a := by group
@@ -169,14 +155,14 @@ theorem not_mem_closure (h : Sec11Data G A c L a R Y d x s r g) (hsa : s * a = a
   have ha3 : a ^ 3 = 1 := h.mem_partTwoF.1.2 a h.a_mem
   by_cases h3 : (3 : ℤ) ∣ k
   ·
-    have hak1 : a ^ k = 1 := ActOnA.zpow_eq_one_of_dvd ha3 h3
+    have hak1 : a ^ k = 1 := zpow_eq_one_of_three_dvd ha3 h3
     have hsn : s ^ (1 - i * k) ∈ N := by
       have e : s ^ (1 - i * k) = n := by
         rw [hn, hak1, one_mul, zpow_sub, zpow_one]
         group
       rw [e]
       exact hk
-    obtain ⟨m₁, m₂, hm⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hc3.eq hsn
+    obtain ⟨m₁, m₂, hm⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hc3.eq hsn
     have hmem : s ^ (1 - i * k - 3 * m₂) ∈ Subgroup.zpowers s ⊓ Subgroup.zpowers x := by
       refine ⟨Subgroup.zpow_mem_zpowers s _, ?_⟩
       have e : s ^ (1 - i * k - 3 * m₂) = (x ^ 3) ^ m₁ := by
@@ -238,7 +224,7 @@ theorem commutator_le_closure (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y 
   have hxaT : x * a * x⁻¹ * a⁻¹ ∈ T := hdT (Item1119Proof.commutator_x_a_facts h45 h).1
   have haT : ∀ z ∈ T, a * z = z * a := by
     intro z hz
-    refine commute_of_mem_closure ?_ hz
+    refine LocalAnalysis.EvenBN.Tits.I21.SixTwoC.commute_of_mem_closure ?_ hz
     rintro y (rfl | rfl | rfl)
     · calc a * x ^ 3 = a * x ^ 3 * a⁻¹ * a := by group
         _ = x ^ 3 * a := by rw [hax]
@@ -248,7 +234,7 @@ theorem commutator_le_closure (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y 
     · exact (hsa'.symm.pow_right 3).eq
   have hsT : ∀ z ∈ T, s * z = z * s := by
     intro z hz
-    refine commute_of_mem_closure ?_ hz
+    refine LocalAnalysis.EvenBN.Tits.I21.SixTwoC.commute_of_mem_closure ?_ hz
     rintro y (rfl | rfl | rfl)
     · exact (hxsc.pow_right 3).eq
     · calc s * (a * s ^ i) = s * a * s ^ i := by group
@@ -264,7 +250,7 @@ theorem commutator_le_closure (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y 
     refine Subgroup.centralizer_le_normalizer _ ?_
     exact Subgroup.mem_centralizer_iff.mpr fun z hz => (hsT z hz).symm
   have hxN : x ∈ Subgroup.normalizer (T : Set G) := by
-    refine mem_normalizer_closure_of_forall ?_
+    refine mem_normalizer_closure ?_
     rintro y (rfl | rfl | rfl)
     · rw [show x * x ^ 3 * x⁻¹ = x ^ 3 by group]
       exact hx3T
@@ -292,7 +278,7 @@ theorem commutator_le_closure (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y 
   have hgs : g * s * g⁻¹ = v * s := by rw [hv]; group
   have hvs : Commute v s := (hsT v hvT).symm
   have hgN : g ∈ Subgroup.normalizer (T : Set G) := by
-    refine mem_normalizer_closure_of_forall ?_
+    refine mem_normalizer_closure ?_
     rintro y (rfl | rfl | rfl)
     · have e : g * x ^ 3 * g⁻¹ = w * (x * w * x⁻¹) * (x * (x * w * x⁻¹) * x⁻¹) * x ^ 3 := by
         rw [← conj_pow, hgx, pow_three]
@@ -334,7 +320,7 @@ theorem commutator_le_closure (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y 
       · exact hmem _ (by simp)
       · exact hgP
   rw [hPS]
-  refine commutator_closure_le ?_ ?_
+  refine commutator_le_of_gens ?_ ?_
   · rw [Subgroup.closure_le]
     rintro y (rfl | rfl | rfl | rfl)
     exacts [haN, hxN, hsN, hgN]

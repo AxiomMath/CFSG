@@ -14,19 +14,6 @@ namespace FiveTransitive.Degree43ElevenCentralizer
 
 open MulAction
 
-private theorem centralizes
-    {G : Type*} [Group G] [Finite G]
-    (Q : Subgroup G) (hQ : IsPGroup 11 Q) (hQcard : Nat.card Q ≤ 121)
-    (g : Subgroup.normalizer (Q : Set G)) (hg : g ^ 7 = 1) :
-    g.val ∈ Subgroup.centralizer (Q : Set G) := by
-  have ha : Q.normalizerMonoidHom g = 1 :=
-    ElevenGroupSmallSevenAutomorphism.eq_one hQ hQcard _ (by rw [← map_pow,hg,map_one])
-  apply Subgroup.mem_centralizer_iff.mpr
-  intro q hq
-  have hh := congrArg (fun f : MulAut Q => (f ⟨q,hq⟩).val) ha
-  rw [Q.normalizerMonoidHom_apply_apply_coe] at hh
-  exact ((mul_inv_eq_iff_eq_mul).mp hh).symm
-
 private theorem fixes_outside
     {G X : Type*} [Group G] [Finite G] [MulAction G X] [Finite X]
     (hX : Nat.card X = 43) (Q : Subgroup G) (hQ : IsPGroup 11 Q)
@@ -69,7 +56,7 @@ theorem excluded
     (Q : Subgroup P) (hQ : IsPGroup 11 Q) (hQcard : Nat.card Q ≤ 121)
     (hfixed : Nat.card (fixedPoints Q X) ≤ 21)
     (g : Subgroup.normalizer (Q : Set P)) (hg : orderOf g = 7) : False := by
-  have hc := centralizes Q hQ hQcard g (hg ▸ pow_orderOf_eq_one g)
+  have hc := Degree58LargePrimeElevenCentralizer.centralizes Q hQ hQcard g (hg ▸ pow_orderOf_eq_one g)
   have hsub : (fixedPoints Q X)ᶜ ⊆ Function.fixedPoints g.val.val := by
     intro x hx
     exact fixes_outside (by rwa [Nat.card_eq_fintype_card]) Q hQ hfixed g hg hc x hx

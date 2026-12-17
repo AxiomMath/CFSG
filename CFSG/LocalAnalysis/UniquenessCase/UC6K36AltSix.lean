@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoUnipotentCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,16 +19,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 open CFSG.Open Subgroup Equiv Equiv.Perm
 
 namespace Alt36
-
-theorem conj_injective {n : ℕ} (hn : 4 ≤ n) :
-    Function.Injective (MulAut.conj : alternatingGroup (Fin n) →* MulAut (alternatingGroup (Fin n))) := by
-  intro k k' hkk'
-  refine Subtype.ext (CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup n hn ?_)
-  refine MulEquiv.ext fun x => Subtype.ext ?_
-  rw [MulAut.conjNormal_apply, MulAut.conjNormal_apply]
-  have h := congrArg (fun α : MulAut (alternatingGroup (Fin n)) =>
-    ((α x : alternatingGroup (Fin n)) : Perm (Fin n))) hkk'
-  simpa only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] using h
 
 theorem exists_conj_eq_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (α : MulAut (alternatingGroup (Fin 6)))
     (hα : α ^ p = 1) : ∃ s : alternatingGroup (Fin 6), MulAut.conj s = α := by
@@ -42,39 +37,6 @@ theorem exists_conj_eq_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (α : MulAut
   obtain ⟨s, hs⟩ := h4
   exact ⟨s, hs⟩
 
-theorem mul_conj_mul_inv {K : Type*} [Group K] (r : MulAut K) (s : K) :
-    r * MulAut.conj s * r⁻¹ = MulAut.conj (r s) := by
-  refine MulEquiv.ext fun x => ?_
-  change r (s * r.symm x * s⁻¹) = r s * x * (r s)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-theorem eq_three_of_sq_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 360) : p = 3 := by
-  have h1 : p ^ 2 ≤ 360 := Nat.le_of_dvd (by norm_num) h
-  have h2 : p ≤ 18 := by nlinarith
-  interval_cases p
-  all_goals first
-    | rfl
-    | exact absurd rfl hp2
-    | (exfalso; revert hp; norm_num; done)
-    | (exfalso; revert h; norm_num)
-
-theorem card_map_of_faithful {G H : Type*} [Group G] [Group H] (f : G →* H) {E : Subgroup G}
-    (hf : ∀ e ∈ E, f e = 1 → e = 1) : Nat.card (E.map f) = Nat.card E := by
-  have hinj : Function.Injective (f.comp E.subtype) := by
-    intro a b hab
-    have h1 : f ((a : G) * (b : G)⁻¹) = 1 := by
-      rw [map_mul, map_inv]
-      exact mul_inv_eq_one.2 hab
-    exact Subtype.ext (mul_inv_eq_one.1 (hf _ (E.mul_mem a.2 (E.inv_mem b.2)) h1))
-  have hrange : E.map f = (f.comp E.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hrange]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 end Alt36
 
 namespace Hyp36
@@ -91,7 +53,7 @@ theorem false_of_alt_six (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : C
   have hLc : commutator ↥L = ⊤ := hL.1.1.commutator_eq_top
   have hLM : ¬ L ≤ M := fun hLM => CFSG.LocalAnalysis.UniquenessCase.UCK.Hyp36.false_of_component_le hL hne hLM
   set Ψ : G →* MulAut (alternatingGroup (Fin 6)) := psi L φ with hΨ
-  have hcj := conj_injective (n := 6) (by norm_num)
+  have hcj := WeakClosure81.mulAut_conj_injective_alternatingGroup (n := 6) (by norm_num)
   have hfaith : ∀ e ∈ E, Ψ e = 1 → e = 1 := by
     intro e he hΨe
     by_contra he1
@@ -199,7 +161,7 @@ theorem false_of_alt_six (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : C
       rw [hbot, Subgroup.mem_bot] at hmem
       exact hk1 (Subtype.ext hmem)
     have hfix2 := card_compl_support_of_normalized h.prime h.odd hσp hRD2 hRDσ hRDn hRD1
-    have hmod := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := (s₀ : Perm (Fin 6)))
+    have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := (s₀ : Perm (Fin 6)))
       (by rw [pow_one]; exact hσp)
     rw [Fintype.card_fin] at hmod
     have hp2 : p ∣ 2 ^ 2 := by
@@ -220,7 +182,7 @@ theorem false_of_alt_six (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : C
       have := Rb.mul_mem hr (hRbE e he r⁻¹ (Rb.inv_mem hr))
       simpa only [mul_assoc] using this
     have hc2 : r * Ψ e * r⁻¹ * (Ψ e)⁻¹ = MulAut.conj (r s * s⁻¹) := by
-      rw [← hs, mul_conj_mul_inv, map_mul, map_inv]
+      rw [← hs, Fischer.mul_conj_mul_inv, map_mul, map_inv]
     rw [hc2] at hc1
     have h3 : r s = s := mul_inv_eq_one.1 (hD _ hc1)
     calc r * Ψ e = r * Ψ e * r⁻¹ * (Ψ e)⁻¹ * Ψ e * r := by group
@@ -231,13 +193,13 @@ theorem false_of_alt_six (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : C
     rintro _ ⟨e, he, rfl⟩
     exact hinner e he
   have hcardE : Nat.card (E.map Ψ) = p ^ 2 := by
-    rw [card_map_of_faithful Ψ hfaith, h.card]
+    rw [card_map_of_ker Ψ hfaith, h.card]
   have hcardEt : Nat.card Et = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hcj, hEtmap, hcardE]
   have hp3 : p = 3 := by
     have h1 := Subgroup.card_subgroup_dvd_card Et
-    rw [hcardEt, card_alt_six] at h1
-    exact eq_three_of_sq_dvd h.prime h.odd h1
+    rw [hcardEt, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
+    exact eq_three_of_sq_dvd_360 h.prime h.odd h1
   subst hp3
   have hEt3 : IsPGroup 3 Et := IsPGroup.of_card hcardEt
   obtain ⟨P, hEtP⟩ := hEt3.exists_le_sylow
@@ -245,7 +207,7 @@ theorem false_of_alt_six (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : C
     refine (Subgroup.eq_of_le_of_card_ge hEtP ?_).symm
     obtain ⟨k, hk⟩ := P.isPGroup.exists_card_eq
     have hdvd := Subgroup.card_subgroup_dvd_card (P : Subgroup (alternatingGroup (Fin 6)))
-    rw [hk, card_alt_six] at hdvd
+    rw [hk, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
     have hk2 : k ≤ 2 := by
       by_contra hk2
       have h27 : 3 ^ 3 ∣ 360 := (pow_dvd_pow 3 (by omega : 3 ≤ k)).trans hdvd
@@ -258,7 +220,7 @@ theorem false_of_alt_six (h : Hyp36 G M p E) {L : Subgroup G} [L.Normal] (hL : C
     have h1 := hcent r hr e he
     rw [hes] at h1
     apply hcj
-    rw [← mul_conj_mul_inv, h1, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, h1, mul_inv_cancel_right]
   let : Fintype (GaloisField 3 2) := Fintype.ofFinite _
   have h9 : Fintype.card (GaloisField 3 2) = 9 := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card 3 2 (by norm_num)]

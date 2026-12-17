@@ -9,7 +9,6 @@ public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -36,7 +35,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -49,10 +47,8 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B216Quotient
@@ -63,9 +59,7 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -87,12 +81,13 @@ public import CFSG.Quasithin.EmptyFaithful.S143SD
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -104,13 +99,6 @@ namespace S143
 
 namespace InspW2
 
-theorem nonempty_mulEquiv_psu3 {G : Type} [Group G] {s : ℕ} (hs : 2 ≤ s)
-    (hG : StatedClassicalModel G .PSU 3 2 s) : Nonempty (G ≃* CFSG.Open.PSU3 2 s) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hG
-  have hcard : Nat.card K = 2 ^ (2 * s) := by rw [hK, ← pow_mul, mul_comm]
-  let e' : G ≃* CFSG.Open.GLAProj (CFSG.Open.GLASUGroup (Fin 3) K (2 ^ s)) := e
-  exact ⟨e'.trans (CFSG.ShultStronglyClosedTI.glaSU3EquivNative s hs hcard)⟩
-
 theorem noD8_of_psu3 {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 ≤ f)
     (hD : StatedClassicalModel D .PSU 3 2 f) : NoD8 D := by
   intro a b ha hb hab
@@ -118,7 +106,7 @@ theorem noD8_of_psu3 {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 ≤ f)
   · rw [ha1, one_mul, mul_one]
   by_cases hb1 : b = 1
   · rw [hb1, one_mul, mul_one]
-  obtain ⟨e⟩ := nonempty_mulEquiv_psu3 hf hD
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hf hD
   have hB : IsBenderGroup D :=
     .isPSU3 f hf (e.trans (MulEquiv.subgroupCongr (show CFSG.Open.PSU3 2 f = PSU3Model f from rfl)))
   obtain ⟨S, hS⟩ := (isPGroup_closure_dihedral ha hb hab).exists_le_sylow

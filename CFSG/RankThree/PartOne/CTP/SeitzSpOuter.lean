@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzSpIndex
 public import CFSG.RankThree.PartOne.CTP.SeitzField
 public import CFSG.RankThree.PartOne.KC.SymplecticNoninnerPlaneDescent
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatEvenSp
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -98,7 +99,7 @@ theorem even_sp_suzuki_five (hO : LieOrderFormulasInput)
     Or.inr (Or.inr (Or.inr ⟨rfl, rfl, rfl, m, hm, K, inferInstance, inferInstance, rfl, hK,
       ⟨MulEquiv.refl _⟩⟩))
   refine EvenFiveConc.of_simple Φ (fun ⟨e5⟩ => ?_) hM
-  exact absurd (lieModel_card_sixty_even hO hadm hlie (card_alt_five e5)).1 (by decide)
+  exact absurd (lieModel_card_sixty_even hO hadm hlie (Semidihedral.Principal.FiveKernel.card_eq_sixty e5)).1 (by decide)
 
 end EvenFivePSp
 
@@ -117,7 +118,7 @@ theorem evenFiveOuter_PSp (hO : LieOrderFormulasInput) :
   have hβ2 : MulAut.congr e α * MulAut.congr e α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr e α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   refine EvenFiveConc.of_mulEquiv (fixedSubgroupCongrEquiv e α) ?_ hP
   have hE : MulAut.congr e α ∈ spSemilinearAutGroup n K →

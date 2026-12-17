@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOL2
 public import CFSG.Quasithin.Vol2.Ch3E213MOS12
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -69,7 +70,7 @@ theorem false_of_ge5 (hA : KFactL3U3OuterInv)
   have hsimp : IsSimpleGroup ↥(E2.star M H K) := isSimpleGroup_of_L3U3 hp (by omega)
     (hK.imp (fun h => h.2) (fun h => h.2))
   have hnab := nonab_star hS
-  have hX := OS.asHyp_star hS hC2 hsimp (center_eq_bot_of_simple hnab) hnab
+  have hX := OS.asHyp_star hS hC2 hsimp (center_eq_bot_of_nonabelian hnab) hnab
   have hMH : M ≤ H := hS.hyp.minParabolic.maximal.1.le
   have hsq : ∀ x ∈ E2.star M H V, x * x = 1 :=
     OS.star_sq fun v hv => by rw [← pow_two]; exact hS.hyp.elem.2 v hv

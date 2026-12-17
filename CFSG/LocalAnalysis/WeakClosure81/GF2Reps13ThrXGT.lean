@@ -85,7 +85,7 @@ theorem w16t_card_span_edges {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ}
   have hfin : Module.finrank (ZMod p) S = M.rank := by
     have hS : S = Submodule.span (ZMod p) (Set.range M.row) :=
       (congrArg (Submodule.span (ZMod p)) hrow).symm
-    rw [hS, ← Matrix.rank_eq_finrank_span_row M]
+    rw [hS, Matrix.finrank_span_range_row M]
   have hker : Module.finrank (ZMod p) (LinearMap.ker M.mulVecLin) ≤ 1 := by
     let ψ : (LinearMap.ker M.mulVecLin) →ₗ[ZMod p] ZMod p :=
       (LinearMap.proj i₀).comp (Submodule.subtype (LinearMap.ker M.mulVecLin))
@@ -120,7 +120,7 @@ theorem w16t_card_span_edges {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ}
   have hrank : M.rank + Module.finrank (ZMod p) (LinearMap.ker M.mulVecLin)
       = Fintype.card ι := by
     have h := hrn
-    rw [hfun] at h
+    rw [hfun, Matrix.finrank_range_mulVecLin] at h
     exact h
   have hrank_ge : Fintype.card ι - 1 ≤ M.rank := by
     have hcard_le : Fintype.card ι ≤ M.rank + 1 := by

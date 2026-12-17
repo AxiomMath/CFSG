@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartOne.KF.SymTorus
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.KF.R9Perm
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -85,7 +87,7 @@ private theorem ggTwA_scalar_of_mem_center {K : Type} [Field K] [Finite K] {n d 
       rw [hdiag, CFSG.RankThree.PartOne.KFU.diagU_val]
     have hEq : Matrix.diagonal (fun k => (w k : K)) = Matrix.diagonal (fun _ => c) := by
       rw [← hdiagmat, hc]
-    obtain ⟨k, hki, hkj⟩ := LineU.exists_not_mem_two hd i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hd i j
     have hwk : w k = 1 := by
       rw [hw, Pi.mul_apply, Function.comp_apply]
       have hkk : σ.symm k = k := by
@@ -250,7 +252,7 @@ private theorem ggL48TwA_core {K : Type} [Field K] [Finite K] {n d p : ℕ}
   have hIact := hpos.2.2.2.1
   have hSC := hpos.2.2.2.2.2.1
   have hd3 : 3 ≤ d := by omega
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   set A : Subgroup (MulAut L') := (ggGamma L' hE).range with hAdef
   have hAab : IsElemAbelian p A :=
     isElemAbelian_range (fun a b => hEel.1.is_comm.comm a b)
@@ -365,7 +367,7 @@ private theorem ggL48TwA_core {K : Type} [Field K] [Finite K] {n d p : ℕ}
     have hCple : Nat.card C ≤ p := by
       rw [hCdef]; exact tableBPosition_card_inf_centralizer_le hp hpos
     have hCp : IsPGroup p C := by
-      rw [hCdef]; exact isPGroup_of_isElemAbelian (isElemAbelian_mono hEel inf_le_left)
+      rw [hCdef]; exact LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEel inf_le_left)
     have hCge : p ≤ Nat.card C := by
       obtain ⟨k, hk⟩ := hCp.exists_card_eq
       have hk1 : 1 ≤ k := by

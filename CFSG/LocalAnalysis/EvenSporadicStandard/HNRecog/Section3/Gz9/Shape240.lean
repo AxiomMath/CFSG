@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.A
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Elem2Rec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,36 +17,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 open Subgroup
 open scoped Classical
-
-private theorem shape240_natCard_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-private theorem shape240_natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [shape240_natCard_A5, h2]
-  norm_num
-
-private theorem shape240_card_centralizer_one_wr :
-    Nat.card ↥(Subgroup.centralizer ({(1 : A5WrTwo)} : Set A5WrTwo)) = 7200 := by
-  have htop : Subgroup.centralizer ({(1 : A5WrTwo)} : Set A5WrTwo) = ⊤ := by
-    rw [Subgroup.centralizer_eq_top_iff_subset, Set.singleton_subset_iff]
-    exact Subgroup.mem_center_iff.mpr (fun g => by simp)
-  rw [htop, Subgroup.card_top, shape240_natCard_A5WrTwo]
-
-private theorem shape240_card_centralizer_one_A5 :
-    Nat.card ↥(Subgroup.centralizer ({(1 : alternatingGroup (Fin 5))} : Set _)) = 60 := by
-  have htop : Subgroup.centralizer ({(1 : alternatingGroup (Fin 5))} : Set _) = ⊤ := by
-    rw [Subgroup.centralizer_eq_top_iff_subset, Set.singleton_subset_iff]
-    exact Subgroup.mem_center_iff.mpr (fun g => by simp)
-  rw [htop, Subgroup.card_top, shape240_natCard_A5]
-
-private theorem shape240_pow_four_eq_one :
-    ∀ y : alternatingGroup (Fin 5), y ^ 4 = 1 → y * y = 1 := by
-  decide +kernel
 
 private def shape240_a5CentralizerCard (x : alternatingGroup (Fin 5)) : ℕ :=
   ((Finset.univ : Finset (alternatingGroup (Fin 5))).filter fun y => y * x = x * y).card
@@ -91,13 +63,13 @@ private theorem shape240_baseEmb_fst (x : alternatingGroup (Fin 5)) (_hx2 : x ^ 
     IsShapeTwoTwoTimesA5
       ↥(Subgroup.centralizer ({A5WrTwo.baseEmb (x, 1)} : Set A5WrTwo)) := by
   have : Finite A5WrTwo :=
-    Nat.finite_of_card_ne_zero (by rw [shape240_natCard_A5WrTwo]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [card_A5WrTwo_eq]; norm_num)
   have hnotconj : ¬ IsConj x (1 : alternatingGroup (Fin 5)) :=
     fun h => hx1 (isConj_one_left.mp h)
   have hCbase : Nat.card ↥(Subgroup.centralizer
       ({A5WrTwo.baseEmb (x, 1)} : Set A5WrTwo)) = 240 := by
     rw [card_centralizer_baseEmb_of_not_isConj (x := x) (y := 1) hnotconj, hC4,
-      shape240_card_centralizer_one_A5]
+      cSideShape_card_centralizer_one_a5]
   have hsq : ∀ g : ↥(Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))),
       g * g = 1 := by
     intro g
@@ -106,7 +78,7 @@ private theorem shape240_baseEmb_fst (x : alternatingGroup (Fin 5)) (_hx2 : x ^ 
       rwa [hC4] at h
     have h4' : (g : alternatingGroup (Fin 5)) ^ 4 = 1 := by
       simpa using congrArg Subtype.val h4
-    exact Subtype.ext (shape240_pow_four_eq_one (g : alternatingGroup (Fin 5)) h4')
+    exact Subtype.ext (OddStandard.Seitz77.A5SylowAux.mul_self_eq_one_of_pow_four (g : alternatingGroup (Fin 5)) h4')
   obtain ⟨eV⟩ := TwoHSData.nonempty_mulEquiv_elem2 2 hsq (by rw [hC4]; norm_num)
   let Cx : Subgroup (alternatingGroup (Fin 5)) :=
     Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))
@@ -129,7 +101,7 @@ private theorem shape240_baseEmb_fst (x : alternatingGroup (Fin 5)) (_hx2 : x ^ 
     rw [Subgroup.card_map_of_injective A5WrTwo.baseEmb_injective,
       Nat.card_congr (Subgroup.prodEquiv Cx ⊤).toEquiv, Nat.card_prod]
     dsimp only [Cx]
-    rw [hC4, Subgroup.card_top, shape240_natCard_A5]
+    rw [hC4, Subgroup.card_top, card_alternatingGroup_fin_five]
   have hM : M = Subgroup.centralizer ({A5WrTwo.baseEmb (x, 1)} : Set A5WrTwo) :=
     Subgroup.eq_of_le_of_card_ge hle (by simp [hCbase, hMcard])
   refine ⟨(MulEquiv.subgroupCongr hM.symm).trans ?_⟩
@@ -142,7 +114,7 @@ theorem gz9_isShapeTwoTwoTimesA5_wr {u : A5WrTwo} (hu : u ∈ commutator A5WrTwo
     IsShapeTwoTwoTimesA5 ↥(Subgroup.centralizer ({u} : Set A5WrTwo)) := by
   have hu1 : u ≠ 1 := by
     rintro rfl
-    rw [shape240_card_centralizer_one_wr] at h240
+    rw [card_centralizer_one_A5WrTwo] at h240
     exact absurd h240 (by norm_num)
   rcases baseInvolution_cases hu hu2 hu1 with
       ⟨x, hx2, hx1, hux, _⟩ | ⟨_, _, _, _, _, _, _, h32⟩

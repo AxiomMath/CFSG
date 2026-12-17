@@ -96,7 +96,7 @@ theorem mem_Pc_iff_of_quotient
 include hadj hfeq hfB in
 theorem rho1_mem_parStar
     (p : Pc 0) : rho1 θ p ∈ parStar firstJ := by
-  rw [firstJ_eq]
+  rw [firstJ_eq_setOf]
   exact (mem_Pc_iff_of_quotient hadj hfeq hfB 0 ⟨p, Pc_le_Eam 0 p.2⟩).1 p.2
 
 include hadj hfeq hfB in
@@ -104,7 +104,7 @@ theorem exists_rho1_eq
     {γ : GStar} (hγ : γ ∈ parStar firstJ) : ∃ p : Pc 0, rho1 θ p = γ := by
   obtain ⟨q, hq⟩ := θ.surjective γ
   obtain ⟨e, rfl⟩ := QuotientGroup.mk_surjective q
-  rw [firstJ_eq, ← hq] at hγ
+  rw [firstJ_eq_setOf, ← hq] at hγ
   exact ⟨⟨e, (mem_Pc_iff_of_quotient hadj hfeq hfB 0 e).2 hγ⟩, hq⟩
 
 include hadj hfeq hfB in
@@ -146,7 +146,7 @@ theorem rho1_mem_radStar
   have hpM' : IsPGroup 2 (M'.subgroupOf (parStar firstJ)) := by
     let e : M'.subgroupOf (parStar firstJ) ≃* M' := Subgroup.subgroupOfEquivOfLe hM'P
     exact (hpM.map (rho1 θ)).of_equiv e.symm
-  have hle := le_pCore_of_normal hnormal hpM'
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hnormal hpM'
   rw [pCore_parStar] at hle
   have hmem : (⟨rho1 θ n, rho1_mem_parStar hadj hfeq hfB n⟩ : parStar firstJ) ∈
       M'.subgroupOf (parStar firstJ) :=
@@ -171,10 +171,6 @@ theorem rho1_injOn_q4P :
   have h2 := (mk_eq_mk_iff_P1 x y).2 h1
   exact injOn_mk_of_le hk0 hk le_rfl hx hy h2
 
-theorem natCard_radStar : Nat.card radStar = 2 ^ 21 := by
-  rw [← card_radStarP]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe radStar_le_parStar).toEquiv).symm
-
 variable {f : Chamber ≃ C2E6Std.stdChamber}
   (hadj : ∀ (i : Fin Tag.F4.rank) (x y : Chamber), chamberCS.adj i x y ↔
     stdDistanceF4 (f x) (f y) = 1 ∨ stdDistanceF4 (f x) (f y) = (coxeterSystem .F4).simple i)
@@ -188,7 +184,7 @@ theorem map_cNE_eq_radStar :
     rintro _ ⟨n, hn, rfl⟩
     exact rho1_mem_radStar hadj hfeq hfB (cNE_le_N1 hn)
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [natCard_radStar]
+  rw [CFSG.Monster.B.E6.StdF4.card_radStar]
   have hinj : Set.InjOn (rho1 θ) ((cNE k).subgroupOf (Pc 0)) := fun x hx y hy h =>
     rho1_injOn_q4P hk0 hk (θ := θ) (show (x : Dfull) ∈ Q4 k from cNE_le_Q4 hx)
       (show (y : Dfull) ∈ Q4 k from cNE_le_Q4 hy) h

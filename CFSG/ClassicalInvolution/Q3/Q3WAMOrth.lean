@@ -54,18 +54,12 @@ section Geometry
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-omit [Finite K] in
-theorem not_commutes_self_of_isFundamental3 {L : Subgroup (V ≃ₗ[K] V)} {i : V ≃ₗ[K] V}
-    (h : IsFundamental Q L i) : ¬ Commutes L L := by
-  obtain ⟨F, rfl, -⟩ := h
-  exact NonClassical.not_commutes_self_range F
-
 theorem fundSet_layer_eq_of_noOrth3 (hodd : Odd (Nat.card K))
     (hNo : ∀ F₀ F₁ : OFrame Q, F₁.span ≤ F₀.perp → False) :
     ∀ L ∈ Gaps.fundSet Q, ∀ L₁ ∈ Gaps.fundSet Q, ∀ L₂ ∈ Gaps.fundSet Q, Commutes L L₁ →
       Commutes L L₂ → L₁ = L₂ := by
   rintro L ⟨i, hL⟩ L₁ ⟨i₁, hL₁⟩ L₂ ⟨i₂, hL₂⟩ c1 c2
-  have hn0 := not_commutes_self_of_isFundamental3 hL
+  have hn0 := ModelFacts.E8D8.not_commutes_self_of_isFundamental hL
   obtain ⟨L', -, -, -, huniq⟩ := IsFundamental.exists_twin hodd hL
   have key : ∀ {M : Subgroup (V ≃ₗ[K] V)} {j : V ≃ₗ[K] V}, IsFundamental Q M j →
       Commutes L M → M = L' := by
@@ -75,7 +69,7 @@ theorem fundSet_layer_eq_of_noOrth3 (hodd : Odd (Nat.card K))
       obtain ⟨F₀, -, hi₀⟩ := hL
       obtain ⟨F₁, -, hj⟩ := hM
       rw [hi₀, hj] at horth
-      exact hNo F₀ F₁ (Exotic.span_le_perp_of_negSpace hodd horth)
+      exact hNo F₀ F₁ (Gaps.span_le_perp_of_orth hodd horth)
     · subst heq
       rcases huniq M hM with h | h
       · exact absurd (h ▸ hc) hn0
@@ -90,7 +84,7 @@ theorem fundSet_layer_eq_or_commutes_eight3 (hodd : Odd (Nat.card K))
       Commutes L L₂ → L₁ = L₂ ∨ Commutes L₁ L₂ := by
   rintro L ⟨i, hL⟩ L₁ ⟨i₁, hL₁⟩ L₂ ⟨i₂, hL₂⟩ h01 h02
   have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  have hn0 := not_commutes_self_of_isFundamental3 hL
+  have hn0 := ModelFacts.E8D8.not_commutes_self_of_isFundamental hL
   have hne01 : L ≠ L₁ := fun h => hn0 (h ▸ h01)
   have hne02 : L ≠ L₂ := fun h => hn0 (h ▸ h02)
   obtain ⟨F₀, rfl, rfl⟩ := hL
@@ -144,8 +138,8 @@ theorem orth_star_dichotomy3 (hodd : Odd (Nat.card K))
       ∃ L₃ : Subgroup (V ≃ₗ[K] V), (∃ j, IsFundamental Q L₃ j) ∧ Commutes L L₃ ∧
         ¬ Commutes L₁ L₃ ∧ ¬ Commutes L₂ L₃ := by
   have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  have hn0 := not_commutes_self_of_isFundamental3 hL
-  have hn1 := not_commutes_self_of_isFundamental3 hL₁
+  have hn0 := ModelFacts.E8D8.not_commutes_self_of_isFundamental hL
+  have hn1 := ModelFacts.E8D8.not_commutes_self_of_isFundamental hL₁
   have hne01 : L ≠ L₁ := fun h => hn0 (h ▸ h01)
   have hne02 : L ≠ L₂ := fun h => hn0 (h ▸ h02)
   have hne12 : L₁ ≠ L₂ := fun h => hn1 (h ▸ h12)
@@ -294,7 +288,7 @@ theorem modelLayer_pOmegaOdd3 :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaOdd 3 3 1 Fact.out = M at hM ⊢
   subst hM
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin 3 ⊕ Fin 3 ⊕ Unit → GaloisField 3 1) = 7 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
@@ -320,7 +314,7 @@ theorem modelLayer_pOmegaPlus3 :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaPlus 4 3 1 Fact.out = L at h ⊢
   subst h
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin 4 ⊕ Fin 4 → GaloisField 3 1) = 8 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
   have S := spinCtx3_mono (spinCtx3_pOmegaPlus (p := 3) (n := 4) (e := 1) hn (by norm_num))
@@ -338,7 +332,7 @@ theorem modelLayer_pOmegaMinus3 :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaMinus 4 3 1 Fact.out = M at hM ⊢
   subst hM
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have S := spinCtx3_mono (spinCtx3_pOmegaMinus hadm (by norm_num))
     (fundamentalSubgroups_subset_longest (t := .POmegaMinus) (by decide) (by decide) _)
   refine layer_of_ctx3 S (fun L hL L₁ hL₁ L₂ hL₂ c1 c2 => Or.inl
@@ -361,7 +355,7 @@ theorem modelStar_pOmegaPlus3 {n : ℕ} (hn : 4 ≤ n) :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaPlus n 3 1 Fact.out = L at h ⊢
   subst h
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have S := spinCtx3_mono (spinCtx3_pOmegaPlus (p := 3) (n := n) (e := 1) hn (by norm_num))
     (fundamentalSubgroups_subset_longest (t := .POmegaPlus) (by decide) (by decide) _)
   exact star_of_ctx3 S (fun L hL => Gaps.exists_map_eq h3 hodd hL) (fundSet_star3 hodd)
@@ -380,7 +374,7 @@ theorem modelStar_pOmegaOdd3 {n : ℕ} (hn : 3 ≤ n) :
   unfold ModelFund
   generalize Generic.modelUniv .POmegaOdd n 3 1 Fact.out = M at hM ⊢
   subst hM
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have S := spinCtx3_mono (spinCtx3_pOmegaOdd hadm (by norm_num))
     (fundamentalSubgroups_subset_longest (t := .POmegaOdd) (by decide) (by decide) _)
   exact star_of_ctx3 S (fun L hL => Gaps.exists_map_eq_odd hn hodd hL) (fundSet_star3 hodd)
@@ -400,7 +394,7 @@ theorem modelStar_pOmegaMinus3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinu
   unfold ModelFund
   generalize Generic.modelUniv .POmegaMinus n 3 1 Fact.out = M at hM ⊢
   subst hM
-  have hodd := odd_gf3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have S := spinCtx3_mono (spinCtx3_pOmegaMinus hadm (by norm_num))
     (fundamentalSubgroups_subset_longest (t := .POmegaMinus) (by decide) (by decide) _)
   exact star_of_ctx3 S hF.2 (fundSet_star3 hodd)

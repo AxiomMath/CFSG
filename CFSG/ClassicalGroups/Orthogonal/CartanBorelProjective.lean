@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.DiagTorusNormalizesUnipotent
 public import CFSG.RankThree.PartOne.KF.ClsOmega
 public import CFSG.GroupTheory.SteinbergBSPrimeCoreAbsorption
 public import CFSG.CGT.PushingUpLit.A78Sp4.Torus
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

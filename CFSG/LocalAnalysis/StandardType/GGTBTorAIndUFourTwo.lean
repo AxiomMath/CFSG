@@ -63,7 +63,7 @@ theorem ggTorusTorW_unitary_liftTwo_weak {K : Type} [Field K] [Finite K] {n p N 
       ∀ l : L', φ (ψ l) = ψ (a l))
     (hsc : GGTorusSelfCent p A) :
     GGTorusTorData (2 ^ n + 1) N (CartanMatrix.A N) (CoxeterMatrix.A N) L' A := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hpd : ¬ p ∣ N + 1 := fun h =>
     hp.one_lt.ne' (Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd h hpq))
   have hdq : (N + 1, 2 ^ n) ≠ (3, 2) := fun h => by

@@ -13,12 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem y6f4a_ctx_M_cent (c : Ctx5 G L) (hF : c.Facts5) (hRT : c.s.R ≠ c.s.T) :
-    ∀ m ∈ M3 c.s, c.g * m = m * c.g := by
-  intro m hm
-  have h := hF.2.2.2.1 hRT m hm
-  rwa [mul_inv_eq_iff_eq_mul] at h
-
 theorem y6f4a_ctx_M_inv (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5) :
     ∀ m ∈ M3 c.s, c.s.t * m * c.s.t⁻¹ = m⁻¹ := by
   rcases hF.2.2.2.2.2.2 with ⟨-, hE⟩ | ⟨-, -, -, hinv⟩

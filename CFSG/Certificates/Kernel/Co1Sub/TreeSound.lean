@@ -9,12 +9,6 @@ namespace CFSG.KC.Co1Sub
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KC.F2W
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem treeAt_spec {gens : List Nat} {x0 N : Nat} {C : List Nat} {k : Nat}
     (h : treeAt gens x0 N C k = true) :
     (Nat.succ k < N → ptT (recT C k) < ptT (recT C (Nat.succ k))) ∧
@@ -23,7 +17,7 @@ theorem treeAt_spec {gens : List Nat} {x0 N : Nat} {C : List Nat} {k : Nat}
       Nat.succ (depT (recT C (parT (recT C k)))) = depT (recT C k) ∧
       vmS (gens.getD (genT (recT C k)) 0) (ptT (recT C (parT (recT C k)))) = ptT (recT C k)) := by
   unfold treeAt at h
-  rw [strictB_eq, andB_eq, Bool.and_eq_true] at h
+  rw [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun hk => ?_, fun hd => ?_, fun hd => ?_⟩
   · have hc : Nat.blt (Nat.succ k) N = true := Nat.blt_eq.mpr hk
@@ -38,7 +32,7 @@ theorem treeAt_spec {gens : List Nat} {x0 N : Nat} {C : List Nat} {k : Nat}
       · exact absurd (Nat.eq_of_beq_eq_true h') hd
     rw [hc] at h2
     change strictB (parT (recT C k)) _ = true at h2
-    rw [strictB_eq, strictB_eq, andB_eq, andB_eq, andB_eq] at h2
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and] at h2
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, lenL_eq_length, getL_zero_eq] at h2
     exact h2
 

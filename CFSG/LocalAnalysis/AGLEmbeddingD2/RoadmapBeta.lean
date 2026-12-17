@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.AscEightSix
 public import CFSG.CGT.PushingUpLit.Glue.LocalFactorization
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34Only
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34NotOrthogonal
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -38,7 +39,7 @@ theorem d2_of_beta_leaves (hS : D2SeitzCross)
     (hPM : GLBCore p 2 (P : Subgroup G) ≤ M) (Q : Subgroup G) (hQ : IsPGroup p Q)
     (hQrank : Open.pRank p Q = 2) (hQM : GLBCore p 1 Q ≤ M) (H : Subgroup G)
     (hH : IsTwoLocal H) (hQH : Q ≤ H) : H ≤ M :=
-  d2_of_aligned_leaves hS (asc81bEightSix_of_bhs hBHS) h93
+  d2_of_aligned_leaves hS (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree hBHS) h93
       (CFSG.CGT.PushingUpLit.Glue.aschbacherLocalFactorization_of_bhs hBHS) hT1 hT2 hT25 hK2 hΛ hKin
       hKP hTPL hA7PL hKB hKS hS3 hJ4
       (d2L34BetaCase_of_residueU kFactL34Outer kFactL34Inner kFactL34NotOrthogonal

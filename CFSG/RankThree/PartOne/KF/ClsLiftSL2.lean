@@ -3,23 +3,13 @@ module
 public import CFSG.RankThree.PartOne.KF.ClsLift
 public import CFSG.RankThree.PartOne.KF.ClsCenter
 public import CFSG.RankThree.PartOne.KF.U4Model
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
 namespace CFSG.RankThree.PartOne.KFU
 
 open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.RankThree.PerfectCover Matrix Subgroup
-
-theorem isPerfect_sl2 {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
-    Group.IsPerfect (SpecialLinearGroup (Fin 2) K) := by
-  have : ∃ s : Finset K, s.card = 4 := by
-    have := Fintype.ofFinite K
-    have hle : 4 ≤ (Finset.univ : Finset K).card := by
-      rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-      exact h4
-    obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq hle
-    exact ⟨s, hs⟩
-  exact (CFSG.RankThree.Classical.isQuasisimple_SL2 this).1
 
 theorem exceptionalOrders_psl_two {f : ℕ} :
     Blueprint.Multiplier.exceptionalOrders .PSL 2 2 f = (2, 1) ∨
@@ -42,7 +32,7 @@ theorem card_hopfMultiplier_sl2_dvd_two
     (hGA : CFSG.Open.GriessAllModelsStatement)
     {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f) :
     Nat.card (hopfMultiplier (SpecialLinearGroup (Fin 2) K)) ∣ 2 := by
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e⟩ := nonempty_SL2_mulEquiv_statedProj (F := K)
   have h4 : 4 ≤ 2 ^ f := by
     calc 4 = 2 ^ 2 := by norm_num

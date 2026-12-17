@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.S143Aux
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,30 +13,6 @@ namespace S153Q
 namespace Q1
 
 open Equiv
-
-theorem eq_one_of_transfer {Q : Type*} [Group Q] [Finite Q] [Group.IsPerfect Q]
-    (P : Subgroup Q) (hP : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) {ζ : Q}
-    (hζc : ζ ∈ Subgroup.center Q) (hcop : Nat.Coprime P.index (orderOf ζ)) : ζ = 1 := by
-  classical
-  let _ : CommGroup ↥P :=
-    { (inferInstance : Group ↥P) with
-      mul_comm := fun a b => Subtype.ext (hP a a.2 b b.2) }
-  let τ : Q →* ↥P := MonoidHom.transfer (MonoidHom.id ↥P)
-  have h1 : τ ζ = 1 := by
-    have hk : commutator Q ≤ τ.ker := Group.Abelianization.commutator_le_ker τ
-    rw [Group.IsPerfect.commutator_eq_top] at hk
-    exact hk (Subgroup.mem_top ζ)
-  have h2 := MonoidHom.transfer_eq_pow (MonoidHom.id ↥P) ζ (fun k g₀ _ => by
-      have hc : ζ ^ k ∈ Subgroup.center Q := Subgroup.pow_mem _ hζc k
-      rw [Subgroup.mem_center_iff] at hc
-      rw [mul_assoc, ← hc g₀]; group)
-  have h3 : ζ ^ P.index = 1 := by
-    have := congrArg Subtype.val (h2.symm.trans h1)
-    simpa using this
-  have h4 : orderOf ζ ∣ Nat.gcd P.index (orderOf ζ) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) dvd_rfl
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at h4
-  exact h4
 
 @[expose] def c1 : Perm (Fin 6) := swap 0 1 * swap 1 2
 

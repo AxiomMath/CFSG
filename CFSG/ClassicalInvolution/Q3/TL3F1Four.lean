@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -46,23 +48,6 @@ namespace CFSG.ClassicalInvolution.Q3.TF1
 theorem q8_mul_mul_of_ne : ∀ p q : QuaternionGroup 2, p * p = QuaternionGroup.a 2 →
     q * q = QuaternionGroup.a 2 → q ≠ p → q ≠ p⁻¹ →
       (p * q) * (p * q) = QuaternionGroup.a 2 ∧ q * p = (p * q)⁻¹ := by
-  decide
-
-theorem q8_eq_of_mul_self_eq_one : ∀ p : QuaternionGroup 2, p * p = 1 →
-    p = 1 ∨ p = QuaternionGroup.a 2 := by
-  decide
-
-theorem q8_mul_self_eq : ∀ p : QuaternionGroup 2, p * p = 1 ∨ p * p = QuaternionGroup.a 2 := by
-  decide
-
-theorem q8_a_one_mul_self : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.a 1 =
-    QuaternionGroup.a 2 := by
-  decide
-
-theorem q8_a_two_ne_one : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by
-  decide
-
-theorem q8_a_two_mul_self : (QuaternionGroup.a 2 : QuaternionGroup 2) * QuaternionGroup.a 2 = 1 := by
   decide
 
 theorem q8_eq_of_comm : ∀ p c : QuaternionGroup 2, p * p = QuaternionGroup.a 2 →
@@ -102,7 +87,7 @@ include e
 
 theorem mul_self_eq {y : G} (hy : y ∈ Q) :
     y * y = 1 ∨ y * y = ((e.symm (QuaternionGroup.a 2) : ↥Q) : G) := by
-  rcases q8_mul_self_eq (e ⟨y, hy⟩) with h | h
+  rcases RankThree.PartTwo.Sec18.Item187Proof.q8_sq (e ⟨y, hy⟩) with h | h
   · left
     have h1 : (⟨y, hy⟩ : ↥Q) * ⟨y, hy⟩ = 1 := e.injective (by rw [map_mul, h, map_one])
     exact congrArg Subtype.val h1
@@ -117,7 +102,7 @@ theorem eq_of_mul_self_eq_one {y : G} (hy : y ∈ Q) (h : y * y = 1) :
     rw [← map_mul]
     have : (⟨y, hy⟩ : ↥Q) * ⟨y, hy⟩ = 1 := Subtype.ext h
     rw [this, map_one]
-  rcases q8_eq_of_mul_self_eq_one _ h1 with h2 | h2
+  rcases quat_mul_self _ h1 with h2 | h2
   · left
     have : (⟨y, hy⟩ : ↥Q) = 1 := e.injective (by rw [h2, map_one])
     exact congrArg Subtype.val this
@@ -130,17 +115,17 @@ theorem mem_inv : ((e.symm (QuaternionGroup.a 2) : ↥Q) : G) ∈ Q := (e.symm _
 
 theorem inv_mul_self : ((e.symm (QuaternionGroup.a 2) : ↥Q) : G) *
     ((e.symm (QuaternionGroup.a 2) : ↥Q) : G) = 1 := by
-  rw [← Subgroup.coe_mul, ← map_mul, q8_a_two_mul_self, map_one, Subgroup.coe_one]
+  rw [← Subgroup.coe_mul, ← map_mul, q8_a2_sq, map_one, Subgroup.coe_one]
 
 theorem inv_ne_one : ((e.symm (QuaternionGroup.a 2) : ↥Q) : G) ≠ 1 := by
   intro h
-  apply q8_a_two_ne_one
+  apply q8_ne
   have : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext h
   rw [← e.apply_symm_apply (QuaternionGroup.a 2), this, map_one]
 
 theorem exists_mul_self_eq : ∃ p ∈ Q, p * p = ((e.symm (QuaternionGroup.a 2) : ↥Q) : G) := by
   refine ⟨((e.symm (QuaternionGroup.a 1) : ↥Q) : G), (e.symm _).2, ?_⟩
-  rw [← Subgroup.coe_mul, ← map_mul, q8_a_one_mul_self]
+  rw [← Subgroup.coe_mul, ← map_mul, q8_a_one_sq]
 
 theorem anticomm {p q : G} (hp : p ∈ Q) (hq : q ∈ Q)
     (hp2 : p * p = ((e.symm (QuaternionGroup.a 2) : ↥Q) : G))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporQuotE
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporGood
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 

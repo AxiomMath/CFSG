@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Step148M24
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.SimpleSection
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,17 +78,6 @@ end Props
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_inf_of_le {A N J : Subgroup G} (hN : A ≤ Subgroup.normalizer (N : Set G))
-    (hJ : A ≤ Subgroup.normalizer (J : Set G)) : A ≤ Subgroup.normalizer ((N ⊓ J : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have h1 := (Subgroup.mem_normalizer_iff.mp (hN hx) h)
-  have h2 := (Subgroup.mem_normalizer_iff.mp (hJ hx) h)
-  simp only [Subgroup.mem_inf]
-  exact and_congr h1 h2
-
 theorem exists_mem_inf_centralizer_of_mem_sectionCentralizer {A Y J : Subgroup G}
     (hAY : A ≤ Subgroup.normalizer (Y : Set G)) (hAJ : A ≤ Subgroup.normalizer (J : Set G))
     (hJY : J ≤ Y) {a : G} (ha3 : a ^ 3 = 1)
@@ -98,7 +90,7 @@ theorem exists_mem_inf_centralizer_of_mem_sectionCentralizer {A Y J : Subgroup G
   have haS : a ∈ S := haC
   have hzS : Subgroup.zpowers a ≤ S := (Subgroup.zpowers_le).2 haS
   have hB3 : IsPGroup 3 (Subgroup.zpowers a) := by
-    refine isPGroup_three_of_pow148 fun b hb => ?_
+    refine isPGroup_three_of_pow_three fun b hb => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha3, one_zpow]
   have hN3 : Nat.Coprime 3 (Nat.card N) :=
@@ -106,7 +98,7 @@ theorem exists_mem_inf_centralizer_of_mem_sectionCentralizer {A Y J : Subgroup G
       (coprime_card_pPrimeCoreOf 3 Y)
   have haA : a ∈ A := haC.1
   have hBN : Subgroup.zpowers a ≤ Subgroup.normalizer (N : Set G) :=
-    (Subgroup.zpowers_le).2 (le_normalizer_inf_of_le hAN hAJ haA)
+    (Subgroup.zpowers_le).2 (le_normalizer_inf' hAN hAJ haA)
   have hgY : g ∈ Y := hJY hg
   obtain ⟨y, hy, hyfix⟩ := exists_commute_mem_coset148 (B := Subgroup.zpowers a) (N := N) hB3 hN3
     hBN (k := g) (fun b hb => by
@@ -202,26 +194,6 @@ theorem le_normalizer_inSubgroup_perfectResidual {A X : Subgroup G}
   · intro hh
     have := key x⁻¹ (A.inv_mem hx) _ hh
     simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem conj_mul_comm_iff {x a h : G} (hxa : x * a = a * x) :
-    (x * h * x⁻¹) * a = a * (x * h * x⁻¹) ↔ h * a = a * h := by
-  have hxi : x⁻¹ * a = a * x⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hxa, mul_assoc, mul_inv_cancel, mul_one]
-  have e1 : (x * h * x⁻¹) * a = x * (h * a) * x⁻¹ := by
-    calc (x * h * x⁻¹) * a = x * h * (x⁻¹ * a) := by group
-      _ = x * h * (a * x⁻¹) := by rw [hxi]
-      _ = x * (h * a) * x⁻¹ := by group
-  have e2 : a * (x * h * x⁻¹) = x * (a * h) * x⁻¹ := by
-    calc a * (x * h * x⁻¹) = (a * x) * h * x⁻¹ := by group
-      _ = (x * a) * h * x⁻¹ := by rw [hxa]
-      _ = x * (a * h) * x⁻¹ := by group
-  rw [e1, e2]
-  constructor
-  · intro h'
-    exact mul_left_cancel (mul_right_cancel h')
-  · intro hh
-    rw [hh]
 
 section Main
 

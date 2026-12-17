@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddDefs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddEigen
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem Shape919.of_isJ1 {X : Type} [Group X] [Finite X] (h : IsJ1 X) : Shape919
     norm_num
   · refine CFSG.QuasithinUnique.Id2519.pRank_le_one_of_not_sq_dvd hp ?_
     rw [hcard]
-    exact CFSG.QuasithinUnique.Id2519.not_sq_dvd_J1 hp hp2
+    exact not_sq_dvd_J1 hp hp2
   · have hsurj : Function.Surjective (MulAut.conj : X →* MulAut X) := fun θ => by
       obtain ⟨x, hx⟩ := hinn θ
       exact ⟨x, hx.symm⟩

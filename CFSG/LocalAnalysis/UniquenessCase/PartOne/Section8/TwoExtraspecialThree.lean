@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralProductE
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.L34SylowExtraspecial
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -126,7 +127,7 @@ theorem twoExtraThree_of_isSL3Four
     obtain ⟨g, hgM, hL'map⟩ := hL'conj
     rw [hL'map]
     exact CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map M (MulAut.conj g)
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.1
+      (sz32b_mem_normalizer_iff_map.1
         (Subgroup.le_normalizer hgM)) hL
   have hSL' : IsSL3Four (Bar2 L') := by
     obtain ⟨g, -, hL'map⟩ := hL'conj
@@ -294,7 +295,7 @@ theorem twoExtraThree_of_isSL3Four
       calc ER ⊓ ER' ≤ R ⊓ R' := inf_le_inf hERle hER'le
         _ = ⊥ := hbot
     have hE81card : Nat.card ↥(ER ⊔ ER') = 81 := by
-      have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+      have h := card_sup_mul_card_inf_of_comm
         (A := ER) (B := ER') hEcomm
       rw [hEinf, Subgroup.card_bot, hERcard, hER'card] at h
       omega

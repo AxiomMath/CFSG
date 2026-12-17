@@ -30,7 +30,7 @@ theorem rank_le_six {V G : Type*} [Fintype V] [DecidableEq V] [DecidableEq G]
     have hBle : 3 ^ a ≤ 3 ^ 5 := by rw [← hB, ← hV]; exact Finset.card_le_univ B
     have := (Nat.pow_le_pow_iff_right (by norm_num)).1 hBle
     omega
-  · obtain ⟨g0, hg0⟩ := Finset.nonempty_iff_ne_empty.mpr hSe
+  · obtain ⟨g0, hg0⟩ := Finset.ne_empty_iff_nonempty.mp hSe
     have h' : 3 ^ a ≤ 27 := hB ▸ (Finset.card_le_card (hfix g0 hg0)).trans (h2 g0 (hSO hg0))
     have ha3 : a ≤ 3 := by
       by_contra ha

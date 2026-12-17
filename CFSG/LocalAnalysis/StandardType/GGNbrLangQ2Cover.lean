@@ -25,55 +25,6 @@ open CFSG CFSG.Assembly
               α (QuotientGroup.mk j) = QuotientGroup.mk j') →
             Q2LinearLift M)
 
-private theorem l02qq2cv_ggInducedAut_mem {G : Type} [Group G] {Bs L : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {R : Type} [Group R]
-    (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {I : Set (MulAut R)}
-    (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
-      LargeEvenInduces θ (fun l l' : ↥L => (l' : G) = b⁻¹ * l * b) φ)
-    (b : ↥Bs) : ggInducedAut θ (ggGamma L hN b) ∈ I := by
-  obtain ⟨φ, hφI, hφ⟩ := hact ((b : G)⁻¹) (Bs.inv_mem b.2)
-  have hφ' : LargeEvenInduces θ (fun l l' : ↥L => l' = ggGamma L hN b l) φ := by
-    intro l l' hl
-    have h2 : (l' : G) = (((b : G)⁻¹))⁻¹ * (l : G) * ((b : G)⁻¹) := by
-      rw [hl, ggGamma_coe]
-      group
-    exact hφ l l' h2
-  have hEq : ggInducedAut θ (ggGamma L hN b) = φ := by
-    ext r
-    obtain ⟨z, rfl⟩ := θ.surjective r
-    obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective z
-    rw [ggInducedAut_apply]
-    exact (hφ' l (ggGamma L hN b l) rfl).symm
-  rw [hEq]
-  exact hφI
-
-private theorem l02qq2cv_isElemAbelian_range {G : Type} [Group G] {Bs : Subgroup G}
-    {p : ℕ} (hE : IsElemAbelian p Bs) {L : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) :
-    IsElemAbelian p (ggGamma L hN).range := by
-  have : IsMulCommutative ↥Bs := hE.1
-  exact isElemAbelian_range
-    (fun a b : ↥Bs => mul_comm' a b)
-    (fun a : ↥Bs => Subtype.ext (by simpa using hE.2 a a.2))
-    (ggGamma L hN)
-
-private theorem l02qq2cv_range_map_mem {G : Type} [Group G] {Bs L : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {R : Type} [Group R]
-    (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) {I : Set (MulAut R)}
-    (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
-      LargeEvenInduces θ (fun l l' : ↥L => (l' : G) = b⁻¹ * l * b) φ) :
-    ∀ a ∈ (ggGamma L hN).range.map (ggInducedAut θ), a ∈ I := by
-  intro a ha
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
-  obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp hx
-  rw [← hb]
-  exact l02qq2cv_ggInducedAut_mem hN θ hact b
-
-private theorem l02qq2cv_ggBsAut_apply_coe {G : Type} [Group G] {Bs J : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (J : Set G)) (b : ↥Bs) (j : ↥J) :
-    (((ggBsAut hN b) j : ↥J) : G) = (b : G) * (j : G) * (b : G)⁻¹ :=
-  rfl
-
 private theorem l02qq2cv_two_le_n {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 ≤ n)
     (hpq : p ∣ 2 ^ n - 1) : 2 ≤ n := by
   have hp3 : 3 ≤ p := by
@@ -216,8 +167,8 @@ theorem q2RowSolverInput_of_rLevel {kind : Q2RowKind} (h : Q2RLevel kind) : Q2Ro
     intro a x
     simpa [π, q2CoverMap] using (ggInducedAut_apply θL' a x).symm
   have hAb : IsElemAbelian p A' :=
-    (l02qq2cv_isElemAbelian_range hcfg.2.1.2.1 hNL').map (ggInducedAut θL')
-  have hAI : ∀ a ∈ A', a ∈ I' := l02qq2cv_range_map_mem hNL' θL' hact'
+    (l02qj14_isElemAbelian_range hcfg.2.1.2.1 hNL').map (ggInducedAut θL')
+  have hAI : ∀ a ∈ A', a ∈ I' := cuq2c_range_map_mem hNL' θL' hact'
   have hu_range : u ∈ (ggGamma L hNL').range := ⟨y, hyu⟩
   have hβmem : β ∈ A' := Subgroup.mem_map.mpr ⟨u, hu_range, rfl⟩
   have hβord : orderOf β = p := by
@@ -275,7 +226,7 @@ theorem q2RowSolverInput_of_rLevel {kind : Q2RowKind} (h : Q2RLevel kind) : Q2Ro
     have hxx : φ ⟨ggGamma L hNL' b x, hxJmem⟩ = (ggBsAut hN b) (φ xJ) := by
       dsimp only [φ]
       apply Subtype.ext
-      rw [Subgroup.subgroupOfEquivOfLe_apply_coe, l02qq2cv_ggBsAut_apply_coe,
+      rw [Subgroup.subgroupOfEquivOfLe_apply_coe, cuq2c_ggBsAut_apply_coe,
         Subgroup.subgroupOfEquivOfLe_apply_coe]
       simp only [ggGamma_coe]
       rfl

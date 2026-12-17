@@ -4,6 +4,11 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafL2Tools
 public import CFSG.ClassicalInvolution.Q3.TA3SmallCriteria
 public import CFSG.ClassicalInvolution.SmallCases.NobqSmall
 public import CFSG.ClassicalInvolution.Q3.TA3SmallDefs
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Model
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -11,7 +16,6 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.GorensteinWalter
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 open scoped commutatorElement
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
@@ -21,16 +25,6 @@ omit [Finite K] in
 theorem inl_injective_pGammaL2 :
     Function.Injective (SemidirectProduct.inl : PGL2 K →* PGammaL2 K) :=
   SemidirectProduct.inl_injective
-
-omit [Finite K] in
-theorem eq_inl_left_of_right_eq_one {z : PGammaL2 K} (hz : z.right = 1) :
-    z = SemidirectProduct.inl z.left := by
-  have h := SemidirectProduct.inl_left_mul_inr_right z
-  rw [hz, map_one, mul_one] at h
-  exact h.symm
-
-theorem finite_ringEquiv_self : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) fun _ _ h => RingEquiv.ext (congrFun h)
 
 theorem tight_right_eq_one_of_odd (hd : TightDatum R S t) (hgen : TightSelfGen R)
     (ι : Y →* PGammaL2 K) {y : Y} (hy : Odd (orderOf y)) : (ι y).right = 1 := by
@@ -59,7 +53,7 @@ theorem tight_right_eq_one_of_odd (hd : TightDatum R S t) (hgen : TightSelfGen R
 theorem right_eq_one_of_datum (hd : TightDatum R S t) (hc : TightCls Y R S t)
     (ι : Y →* PGammaL2 K) : (ι t).right = 1 := by
   have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
-  have : Finite (K ≃+* K) := finite_ringEquiv_self
+  have : Finite (K ≃+* K) := finite_ringAut
   obtain ⟨e⟩ := hc.1
   set S₀ : Subgroup Y := (S : Subgroup R).map R.subtype with hS₀
   let e₀ : S₀ ≃* QuaternionGroup 2 :=
@@ -76,7 +70,7 @@ theorem right_eq_one_of_datum (hd : TightDatum R S t) (hc : TightCls Y R S t)
 theorem left_involution_of_datum (hd : TightDatum R S t) (hc : TightCls Y R S t)
     (ι : Y →* PGammaL2 K) (hι : Function.Injective ι) :
     ι t = SemidirectProduct.inl (ι t).left ∧ (ι t).left * (ι t).left = 1 ∧ (ι t).left ≠ 1 := by
-  have hιt := eq_inl_left_of_right_eq_one (right_eq_one_of_datum hd hc ι)
+  have hιt := ComponentClassification.HSDihedral.Model.eq_inl_of_right (right_eq_one_of_datum hd hc ι)
   refine ⟨hιt, inl_injective_pGammaL2 ?_, fun h => ?_⟩
   · have ht2 : t * t = 1 := by rw [← pow_two, ← hd.order, pow_orderOf_eq_one]
     rw [map_mul, ← hιt, ← map_mul, ht2, map_one, map_one]
@@ -89,7 +83,7 @@ theorem tightEdgeless_of_embedding (hK : IsOddPrimePower (Nat.card K)) (hd : Tig
     (hc : TightCls Y R S t) (ι : Y →* PGammaL2 K) (hι : Function.Injective ι) :
     TightEdgeless R := by
   have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
-  have : Finite (K ≃+* K) := finite_ringEquiv_self
+  have : Finite (K ≃+* K) := finite_ringAut
   obtain ⟨hιt, ha, ha1⟩ := left_involution_of_datum hd hc ι hι
   refine TightDatum.edgeless_of_forall hd fun P hP hPC => ?_
   obtain ⟨k, hk, ⟨eP⟩⟩ :=
@@ -99,7 +93,7 @@ theorem tightEdgeless_of_embedding (hK : IsOddPrimePower (Nat.card K)) (hd : Tig
     (Nat.even_pow.mpr ⟨even_two, by omega⟩) eP (SemidirectProduct.rightHom.comp ι)
   have hwr : (ι w).right = 1 := by
     rwa [MonoidHom.comp_apply, SemidirectProduct.rightHom_eq_right] at hwρ
-  have hιw := eq_inl_left_of_right_eq_one hwr
+  have hιw := ComponentClassification.HSDihedral.Model.eq_inl_of_right hwr
   have hab : (ι t).left * (ι w).left = (ι w).left * (ι t).left := by
     have htw : w * t = t * w := Subgroup.mem_centralizer_singleton_iff.mp (hPC hwP)
     apply inl_injective_pGammaL2
@@ -124,7 +118,7 @@ theorem not_tightActs3_of_embedding (hd : TightDatum R S t) (hc : TightCls Y R S
         (ι c).left * (ι t).left = (ι t).left * (ι c).left := by
     intro c hco
     rw [← Subgroup.orderOf_coe] at hco
-    have hιc := eq_inl_left_of_right_eq_one (tight_right_eq_one_of_odd hd hc.2.1 ι hco)
+    have hιc := ComponentClassification.HSDihedral.Model.eq_inl_of_right (tight_right_eq_one_of_odd hd hc.2.1 ι hco)
     refine ⟨hιc, ?_, ?_⟩
     · rwa [← hinl, ← hιc, orderOf_injective ι hι]
     · have h : (c : Y) * t = t * c := Subgroup.mem_centralizer_singleton_iff.mp c.2
@@ -175,12 +169,12 @@ theorem smallSimpleLeaf_l2 : SmallSimpleLeaf SmallL2 := by
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have hpq : p ≤ p ^ f := Nat.le_self_pow (by omega) p
     omega
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   let e : genFittingFStar Y ≃* PSL2 K :=
     e₀.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
   have hsurj := pGammaL2ToMulAutPSL2_surjective K hcard hKodd hK3
   have hι := normalPSL2ToPGammaL2_injective (genFittingFStar Y) K hKodd hK3 e
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) hsurj
+    (centralizer_genFittingFStar_eq_bot hnab) hsurj
   exact Or.inl (Or.inr (Or.inl ⟨tightEdgeless_of_embedding hKodd hd hc _ hι,
     not_tightActs3_of_embedding hd hc _ hι⟩))
 

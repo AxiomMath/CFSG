@@ -188,7 +188,7 @@ theorem exists_lagrangian_pair {r : Matrix V₄ V₄ K}
     rw [mul_self_of_mem h2 huM, cliffB_self h2]
   have hAker : A ≤ LinearMap.ker (Matrix.toLin' r) := by
     rintro _ ⟨x, rfl⟩
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hrr0,
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hrr0,
       Matrix.zero_mulVec]
   have hdim4 : finrank K (V₄ → K) = 4 := by simp
   have hrk : finrank K A + finrank K (LinearMap.ker (Matrix.toLin' r)) = 4 := by
@@ -198,7 +198,8 @@ theorem exists_lagrangian_pair {r : Matrix V₄ V₄ K}
     omega
   have hBA : finrank K B ≤ finrank K A := by
     have : B = A.map (Matrix.toLin' u) := by
-      rw [hB, hA, Matrix.toLin'_mul, LinearMap.range_comp]
+      rw [hB, hA, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+        LinearMap.range_comp]
     rw [this]
     exact Submodule.finrank_map_le _ _
   have hsup : A ⊔ B = ⊤ := by
@@ -213,8 +214,8 @@ theorem exists_lagrangian_pair {r : Matrix V₄ V₄ K}
     rw [hv]
     refine Submodule.add_mem _ (Submodule.mem_sup_left (Submodule.smul_mem _ _ ?_))
       (Submodule.mem_sup_right (Submodule.smul_mem _ _ ?_))
-    · exact ⟨u *ᵥ v, by rw [Matrix.toLin'_apply]⟩
-    · exact ⟨v, by rw [Matrix.toLin'_apply]⟩
+    · exact ⟨u *ᵥ v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
+    · exact ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have hsum := Submodule.finrank_sup_add_finrank_inf_eq A B
   rw [hsup, finrank_top, hdim4] at hsum
   have hAeq : finrank K A = 2 := by omega
@@ -224,11 +225,11 @@ theorem exists_lagrangian_pair {r : Matrix V₄ V₄ K}
     omega
   refine ⟨B, hAeq, hBeq, ?_, ?_, hinf⟩
   · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     refine spForm_mulVec_eq_zero ?_ x y
     rw [hJr, Matrix.mul_assoc, hrr0, Matrix.mul_zero]
   · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     refine spForm_mulVec_eq_zero ?_ x y
     calc (u * r)ᵀ * spGram 2 K * (u * r) = rᵀ * (uᵀ * spGram 2 K) * u * r := by
           rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
@@ -252,7 +253,7 @@ theorem exists_conj_eq_smul_isoStd {r : Matrix V₄ V₄ K}
     intro i j
     have hmem : r *ᵥ ((h : Matrix V₄ V₄ K) *ᵥ Pi.single j 1) ∈ translate h lagInl := by
       rw [hhA]
-      exact ⟨_, by rw [Matrix.toLin'_apply]⟩
+      exact ⟨_, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     obtain ⟨w, hw, hwe⟩ := mem_translate.mp hmem
     have hRj : R *ᵥ Pi.single j 1 = w := by
       rw [hRdef, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hwe, Matrix.mulVec_mulVec,

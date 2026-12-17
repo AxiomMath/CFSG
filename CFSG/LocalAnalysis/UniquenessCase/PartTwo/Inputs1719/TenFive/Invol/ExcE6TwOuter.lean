@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.ExcE6TwGraph
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.ExcTwInner
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.AlgebraicGroups.E6RationalGraphCoset
 public import CFSG.LieType.Chevalley.TwistedE6OddNormalForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
 
 public section
 
@@ -84,7 +85,7 @@ theorem exists_inv_outer_E6tw
     hHG hgH
   have hbG := (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k := mul_mem hgG hbG
-  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := baseChangeGL_rootDiagUnit ι _
+  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι _
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 K) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : graphFixedRootGroup TwistTag.E6 K σ.toRingHom,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag K) * (x * P)⁻¹ =
@@ -143,7 +144,7 @@ theorem exists_inv_outer_E6tw
   obtain ⟨⟨y, hyR, hyA⟩, -⟩ := hnode x (hRF ▸ hxR) hx2
   rw [hRF] at hyR
   have hyN :=
-    CFSG.LieType.Chevalley.OddTwistedE6AllInvolution.mem_normalizer_of_subgroupOf_normal
+    mem_normalizer_of_normal_subgroupOf
       hHR hHN hyR
   have hRF' : fixedPointsIn (adjointGroup TwistTag.E6.tag k)
       (frobTwistGL TwistTag.E6.tag k p f (diagramMap TwistTag.E6 k)) =
@@ -159,7 +160,7 @@ theorem exists_inv_outer_E6tw
       (((graphFixedRootGroup TwistTag.E6 K σ.toRingHom).map (baseChangeGL ι) :
         Subgroup (ModGL TwistTag.E6.tag k)) : Set (ModGL TwistTag.E6.tag k)) :=
     fun r hr =>
-      CFSG.LieType.Chevalley.OddTwistedE6AllInvolution.mem_normalizer_of_subgroupOf_normal
+      mem_normalizer_of_normal_subgroupOf
         hHR hHN hr
   have hcop : Nat.Coprime
       (((graphFixedRootGroup TwistTag.E6 K σ.toRingHom).map (baseChangeGL ι)).subgroupOf

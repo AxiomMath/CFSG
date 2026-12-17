@@ -97,7 +97,7 @@ theorem pRank_X_le_two
     have hL'calC : L' ∈ calC S.M := by
       rw [hL'map]
       exact CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map S.M (MulAut.conj g)
-        (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.1
+        (sz32b_mem_normalizer_iff_map.1
           (Subgroup.le_normalizer hgM)) hL
     have hL'LM : L' ≤ S.M := hL'calC.1.le
     have hSL' : IsSL3Four (Bar2 L') := by

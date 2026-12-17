@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zNKlein
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -72,7 +73,7 @@ theorem CCtx.nontrivial_both (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
   · by_contra h
     push Not at h
     exact hnt (c.trivial_of_centralizes S haK haU haZ
-      (c.centralizes_of_trivial₁ haK haZ (mem_normalizer_of_conjSub_eq haU₁) h))
+      (c.centralizes_of_trivial₁ haK haZ (SBc13.mem_normalizer_of_conjSub_eq_self haU₁) h))
   · by_contra h
     push Not at h
     set a' := s⁻¹ * a * s with ha'
@@ -81,7 +82,7 @@ theorem CCtx.nontrivial_both (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
     have ha'Z : a' ∈ Subgroup.normalizer (Zz : Set G) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hsZ) haZ) hsZ
     have ha'U₁ := c.conjSub_s_inner S haK haU haZ haU₁
-    have hcent' := c.centralizes_of_trivial₁ ha'K ha'Z (mem_normalizer_of_conjSub_eq ha'U₁)
+    have hcent' := c.centralizes_of_trivial₁ ha'K ha'Z (SBc13.mem_normalizer_of_conjSub_eq_self ha'U₁)
       (c.comm_conj_s h)
     have hcent : ∀ k ∈ K, a * k * a⁻¹ * k⁻¹ ∈ pCoreOf 2 K := by
       intro k hk
@@ -103,7 +104,7 @@ theorem CCtx.swap_case (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X : 
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
   have hUKp : IsPGroup 2 ↥(U₁ ⊔ U₂) :=
-    (isPGroup_of_isElemAbelian hUab).to_le (sup_le c.hU₁U c.hU₂U)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab).to_le (sup_le c.hU₁U c.hU₂U)
   have haZ : a ∈ Subgroup.normalizer (Zz : Set G) := by rw [S.normalizer_Z]; exact hXH haX
   have ha2 : a * a = 1 := by simpa [pow_two] using isElemAbelian_pow_eq_one hXab haX
   have h8 := c.not_swap S haZ ha2 hsw
@@ -111,7 +112,7 @@ theorem CCtx.swap_case (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X : 
     centralizerMod_anti (Subgroup.zpowers_le.mpr haX)
   have hdvd := Subgroup.relIndex_dvd_of_le_left (U₁ ⊔ U₂) hle
   have hpos : 0 < (centralizerMod Zz (U₁ ⊔ U₂) X).relIndex (U₁ ⊔ U₂) :=
-    Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)
+    Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   have h8' := h8.trans (Nat.le_of_dvd hpos hdvd)
   rw [HypF98.relIndex_eq_two_pow_mIdx hUKp] at h8'
   by_contra hlt
@@ -128,7 +129,7 @@ theorem CCtx.inner_case (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X :
   classical
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (uOfL22 T M) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (uOfL22 T M) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hUKU : U₁ ⊔ U₂ ≤ uOfL22 T M := sup_le c.hU₁U c.hU₂U
   have hUKp : IsPGroup 2 ↥(U₁ ⊔ U₂) := hUp.to_le hUKU
   have hU₁p : IsPGroup 2 U₁ := hUp.to_le c.hU₁U
@@ -145,13 +146,13 @@ theorem CCtx.inner_case (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X :
   have hsum : mIdx U₁ (centralizerMod Zz U₁ X) + mIdx U₂ (centralizerMod Zz U₂ X) ≤
       mIdx (U₁ ⊔ U₂) (centralizerMod Zz (U₁ ⊔ U₂) X) :=
     mIdx_centralizerMod_sum_le hUKp
-      (fun x hx y hy => isElemAbelian_comm hUab (hUKU hx) (hUKU hy))
+      (fun x hx y hy => StandardType.a8nr_comm_of_mem hUab (hUKU hx) (hUKU hy))
       le_sup_left le_sup_right c.hSec.le c.hZU₂ c.inf_U₂_eq (hUKU.trans hUN)
       (fun e he z hz => (Subgroup.mem_normalizer_iff.mp (hXZ he) z).mp hz)
       (fun e he y hy =>
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_of_conjSub_eq (hin e he)) y).mp hy)
+        (Subgroup.mem_normalizer_iff.mp (SBc13.mem_normalizer_of_conjSub_eq_self (hin e he)) y).mp hy)
       (fun e he y hy =>
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_of_conjSub_eq (hin₂ e he)) y).mp hy)
+        (Subgroup.mem_normalizer_iff.mp (SBc13.mem_normalizer_of_conjSub_eq_self (hin₂ e he)) y).mp hy)
       (fun e he y hy => (Subgroup.mem_normalizer_iff.mp
         (c.mem_normalizer_sup (hXK he) (hXU he) (hXZ he)) y).mp hy)
   have hnt : ∀ a ∈ X, a ∉ X₀ → (∃ w ∈ U₁, a * w * a⁻¹ * w⁻¹ ∉ Zz) ∧
@@ -166,13 +167,13 @@ theorem CCtx.inner_case (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X :
     obtain ⟨⟨w₁, hw₁, hn₁⟩, ⟨w₂, hw₂, hn₂⟩⟩ := hnt a ha han
     exact ⟨one_le_mIdx_centralizerMod hU₁p ha hw₁ hn₁,
       one_le_mIdx_centralizerMod hU₂p ha hw₂ hn₂⟩
-  obtain ⟨x, hxX, hxX₀⟩ := IsConcreteLE.not_le_iff_exists.mp hn
+  obtain ⟨x, hxX, hxX₀⟩ := not_le_iff_exists_mem_notMem.mp hn
   obtain ⟨hf₁, hf₂⟩ := hf x hxX hxX₀
   by_cases hr : mIdx X X₀ ≤ 1
   · omega
   have hrel : X₀.relIndex X = 2 ^ mIdx X X₀ :=
-    HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian hXab)
-  have hXcomm : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := fun a ha b hb => isElemAbelian_comm hXab ha hb
+    HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab)
+  have hXcomm : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hXab ha hb
   obtain ⟨y, hyX, hyX₀, hxy⟩ : ∃ y ∈ X, y ∉ X₀ ∧ x⁻¹ * y ∉ X₀ := by
     by_contra hcon
     push Not at hcon

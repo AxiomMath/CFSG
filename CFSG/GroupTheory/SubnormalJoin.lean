@@ -30,10 +30,6 @@ theorem isSubnormal_iSup_of_pair {K : Type*} [Group K]
   have := Fintype.ofFinite ι
   simpa using isSubnormal_finset_iSup_of_pair hpair Finset.univ f fun i _ => hf i
 
-theorem isSubnormal_map_subtype {G : Type*} [Group G] {K : Subgroup G} {H : Subgroup K}
-    (hH : H.IsSubnormal) (hK : K.IsSubnormal) : (H.map K.subtype).IsSubnormal :=
-  hH.trans' hK
-
 theorem isSubnormal_sup_of_card (n : ℕ) : ∀ {G : Type u} [Group G] [Finite G],
     Nat.card G = n → ∀ A B : Subgroup G, A.IsSubnormal → B.IsSubnormal →
       (A ⊔ B).IsSubnormal := by
@@ -88,7 +84,7 @@ theorem isSubnormal_sup_of_card (n : ℕ) : ∀ {G : Type u} [Group G] [Finite G
     exact iSup_congr fun b => Subgroup.map_subgroupOf_eq_of_le (hconj_le b)
   have hLsn : L.IsSubnormal := by
     rw [← hLmap]
-    exact isSubnormal_map_subtype
+    exact IsSubnormal.trans'
       (isSubnormal_iSup_of_pair (hsub G₁ hG₁top.ne) _ hconj_sn) hG₁n.isSubnormal
   have hAL : A ≤ L := fun a ha =>
     Subgroup.mem_iSup_of_mem (1 : B) (by simpa using hconj_mem 1 a ha)
@@ -120,7 +116,7 @@ theorem isSubnormal_sup_of_card (n : ℕ) : ∀ {G : Type u} [Group G] [Finite G
   · apply hAB
     have hAle : A ≤ X ⊔ B := hAX.le.trans le_sup_left
     have hBle : B ≤ X ⊔ B := le_sup_right
-    have h := isSubnormal_map_subtype (hsub (X ⊔ B) hG₂top _ _ hA.subgroupOf hB.subgroupOf)
+    have h := IsSubnormal.trans' (hsub (X ⊔ B) hG₂top _ _ hA.subgroupOf hB.subgroupOf)
       hG₂
     rwa [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hAle,
       Subgroup.map_subgroupOf_eq_of_le hBle] at h

@@ -3,21 +3,13 @@ module
 public import CFSG.Sporadic.SmallOddCore.J2Local
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Data.Nat.PrimeFin
 
 public section
 
 namespace CFSG.Sporadic.SmallOddCore
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
-
-theorem card_primeFactors_twelve : (Nat.primeFactors 12).card ≤ 2 := by
-  refine (Finset.card_le_card fun r hr => ?_).trans (Finset.card_le_two (a := 2) (b := 3))
-  rw [Finset.mem_insert, Finset.mem_singleton]
-  have hr' := Nat.prime_of_mem_primeFactors hr
-  have hd := Nat.dvd_of_mem_primeFactors hr
-  have hle := Nat.le_of_dvd (by norm_num) hd
-  clear hr
-  interval_cases r <;> simp_all (config := { decide := true })
 
 theorem commuting_block_j2_overgroup_exclusion
     {G : Type*} [Group G] [Finite G]

@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.MulAutCongr
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res4ProofL34
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPC4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -51,7 +52,7 @@ theorem eq_Lz_of_card_autThetaQuot_eq_nine
     normalizer_pCoreOf_le hLNcL
   have hnorm : ((L ⊓ CFSG.Open.pCoreOf 2 c.L).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (CFSG.RankThree.PartOne.le_normalizer_inf_of_le_normalizer
+      (le_normalizer_inf_of_le
         Subgroup.le_normalizer hLNp)
   have hQ2 : IsPGroup 2 ↥(L ⊓ CFSG.Open.pCoreOf 2 c.L) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 c.L).to_le inf_le_right
@@ -214,7 +215,7 @@ theorem aschbacherSolvableCore_Lz
       normalizer_pCoreOf_le (hLscL.trans Subgroup.le_normalizer)
     have hnorm : (((Lz c x) ⊓ CFSG.Open.pCoreOf 2 c.L).subgroupOf (Lz c x)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-        (CFSG.RankThree.PartOne.le_normalizer_inf_of_le_normalizer
+        (le_normalizer_inf_of_le
           Subgroup.le_normalizer hNp)
     have h2 : IsPGroup 2 ↥(((Lz c x) ⊓ CFSG.Open.pCoreOf 2 c.L).subgroupOf (Lz c x)) := by
       have hP : IsPGroup 2 ↥((Lz c x) ⊓ CFSG.Open.pCoreOf 2 c.L) :=
@@ -354,7 +355,7 @@ theorem theta_centralizer_autThetaQuot_eq_bot_core''
       rw [show φ (MulAut.conj lam) = MulAut.congr eZ
           (centerQuotientHom (Lz c x ⧸ aschbacherSolvableCore 3 (Lz c x))
             (MulAut.conj lam)) from rfl, hcq lam]
-      exact (CFSG.mulAut_congr_conj eZ lam).symm
+      exact (congr_conj_eq eZ lam).symm
     rw [hstep]
     exact Subgroup.mem_map_of_mem φ (hInnΛ ⟨lam, rfl⟩)
   have hK4' := hK4 (c.Lbar ⧸ Subgroup.center c.Lbar) hON.2.2 H hInn
@@ -524,24 +525,6 @@ theorem theta_centralizer_autThetaQuot_eq_bot_core''
       (aschbacherSolvableCore 3 ↥(Subgroup.centralizer ({b} : Set ↥H0))).map
         (Subgroup.centralizer ({b} : Set ↥H0)).subtype from rfl, hKbot, Subgroup.map_bot]
 
-theorem theta_centralizer_autThetaQuot_eq_bot''''
-    (hK4 : K4) (c : Ctx82E3 D)
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P A : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M)
-    (hNZ : Subgroup.normalizer ((zSub P c.L : Subgroup G) : Set G) ≤ D.M)
-    (hA : CFSG.Open.IsElemAbelian 3 A) (hA27 : Nat.card A = 27) (hZA : zSub P c.L ≤ A)
-    (hAPL : A ≤ P ⊓ c.L) {x : G} (hx : x ∈ zSub P c.L) (hx1 : x ≠ 1)
-    (hC : Subgroup.centralizer ({x} : Set G) ≤ D.M)
-    {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 x)
-    (h9 : Nat.card (autThetaQuot A L) = 9)
-    {b : ↥(autThetaQuot (Subgroup.centralizer ({x} : Set G)) L)}
-    (hb : (b : MulAut (L ⧸ aschbacherSolvableCore 3 L)) ∈ autThetaQuot A L) (hb1 : b ≠ 1) :
-    inSubgroup (aschbacherSolvableCore 3)
-      (Subgroup.centralizer ({b} : Set
-        ↥(autThetaQuot (Subgroup.centralizer ({x} : Set G)) L))) = ⊥ :=
-  theta_centralizer_autThetaQuot_eq_bot_core'' hK4 c hON hP hNZ hA hA27 hZA hAPL hx hx1 hC
-    hL h9 hb hb1
-
 end
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
 
@@ -580,7 +563,7 @@ theorem thetaAlpha_center_eq_bot
       rw [hbot, Subgroup.card_bot]
     omega
   · intro b hb hb1
-    exact theta_centralizer_autThetaQuot_eq_bot'''' hK4 c hON hP hNZ hA hA27 hZA hAPL hx hx1 hC
+    exact theta_centralizer_autThetaQuot_eq_bot_core'' hK4 c hON hP hNZ hA hA27 hZA hAPL hx hx1 hC
       hL h9 (Subgroup.mem_subgroupOf.mp hb) hb1
 
 theorem k341_hyps_center'
@@ -596,7 +579,7 @@ theorem k341_hyps_center'
     (∀ L ∈ thetaComponentsAt 3 x, Nat.card (autThetaQuot A L) = 9 →
       thetaAlpha 3 ((autThetaQuot A L).subgroupOf
         (autThetaQuot (Subgroup.centralizer ({x} : Set G)) L)) = ⊥) := by
-  have hZcard : Nat.card (zSub P c.L) = 3 := card_zSub_of_onan' c hON hP
+  have hZcard : Nat.card (zSub P c.L) = 3 := frame_card_zSub c hON hP
   have hC : Subgroup.centralizer ({x} : Set G) ≤ D.M :=
     centralizer_le_M_of_mem_zSub c hZcard hNZ hA hZA hx hx1
   exact ⟨thetaComponentsAt_center_normalized''' c hON hP hNZ hA hA27 hZA hAPL hx hx1 hC,

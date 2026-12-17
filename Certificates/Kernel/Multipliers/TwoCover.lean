@@ -61,7 +61,7 @@ theorem two_dvd_orderOf_of_mono {N : ℕ} (R : List (List (Fin m × Bool)))
     (hp : CFSG.KC.Mono.paramsOK N 2 C R.length = true)
     (h : ∀ x < N, CFSG.KC.Mono.pointOK T m N 2 C Rc Wc x = true) {k : ℕ} (hk : k < R.length)
     (hC : C k = 1) : 2 ∣ orderOf (zk R w k) := by
-  obtain ⟨E, _, ψ, τ, hτ, hψ⟩ := CFSG.Certificates.Mono.mono_sound R w hR hW hp h
+  obtain ⟨E, _, ψ, τ, hτ, hψ⟩ := CFSG.Certificates.Mono.mono_sound_proved R w hR hW hp h
   have e : ψ (zk R w k) = τ (Multiplicative.ofAdd (1 : ZMod 2)) := by
     rw [zk, List.getD_eq_getElem _ _ hk, hψ k hk, hC, Nat.cast_one]
   have h1 : orderOf (ψ (zk R w k)) = 2 := by

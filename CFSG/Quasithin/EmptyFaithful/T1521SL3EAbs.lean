@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryComplements
 public import CFSG.Quasithin.EmptyFaithful.S153WJOff
 public import CFSG.Quasithin.EmptyFaithful.T1521SJ
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -30,7 +32,7 @@ structure RankBound1521 (S L V V' : Subgroup G) : Prop where
 theorem le_innerPart_of_le_sup {S L X A : Subgroup G} (hXL : X ≤ S ⊓ L) (hAS : A ≤ S)
     (h : A ≤ X ⊔ Subgroup.centralizer (L : Set G)) : A ≤ innerPart1521 S L := by
   have hXN : X ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_centralizer
+    B6.le_normalizer_centralizer
       ((hXL.trans inf_le_right).trans Subgroup.le_normalizer)
   intro a ha
   have h1 : a ∈ ((X ⊔ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := h ha
@@ -42,71 +44,6 @@ theorem le_innerPart_of_le_sup {S L X A : Subgroup G} (hXL : X ≤ S ⊓ L) (hAS
     simpa using this
   exact Subgroup.mul_mem_sup (hXL hx) ⟨hcS, hc⟩
 
-theorem exists_complement_of_isElemAbelian1521 {V Z : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hZV : Z ≤ V) : ∃ D : Subgroup G, D ≤ V ∧ Z ⊓ D = ⊥ ∧ Z ⊔ D = V := by
-  have : IsMulCommutative V := hV.1
-  let _ : CommGroup V := { (inferInstance : Group V) with mul_comm := mul_comm' }
-  obtain ⟨C', hC'⟩ := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isCompl_exists 2
-    Nat.prime_two V (fun x => Subtype.ext (by simpa using hV.2 x x.2)) (Z.subgroupOf V)
-  refine ⟨C'.map V.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
-  · rw [eq_bot_iff]
-    intro x hx
-    obtain ⟨hxF, c, hc, rfl⟩ := Subgroup.mem_inf.mp hx
-    have hcF : c ∈ Z.subgroupOf V := hxF
-    have : c ∈ Z.subgroupOf V ⊓ C' := Subgroup.mem_inf.mpr ⟨hcF, hc⟩
-    rw [hC'.disjoint.eq_bot, Subgroup.mem_bot] at this
-    simp [this]
-  · refine le_antisymm (sup_le hZV (Subgroup.map_subtype_le _)) fun a ha => ?_
-    have h1 : (⟨a, ha⟩ : V) ∈ Z.subgroupOf V ⊔ C' := by
-      rw [hC'.sup_eq_top]
-      trivial
-    obtain ⟨x, hx, y, hy, hxy⟩ := Subgroup.mem_sup.mp h1
-    have : a = (x : G) * (y : G) := by
-      have := congrArg Subtype.val hxy
-      exact this.symm
-    rw [this]
-    exact Subgroup.mul_mem_sup hx ⟨y, hy, rfl⟩
-
-theorem conjByElt_one_eq (K : Subgroup G) : conjByElt 1 K = K := by
-  ext x
-  rw [mem_conjByElt]
-  simp
-
-theorem conjByElt_mul_eq (s t : G) (K : Subgroup G) :
-    conjByElt (s * t) K = conjByElt s (conjByElt t K) := by
-  ext x
-  rw [mem_conjByElt, mem_conjByElt, mem_conjByElt]
-  rw [mul_inv_rev]
-  group
-
-theorem mem_normalizer_of_conjByElt_eq' {y : G} {L : Subgroup G} (h : conjByElt y L = L) :
-    y ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := mem_conjByElt (t := y) (x := y * x * y⁻¹) (K := L)
-  rw [h] at h1
-  have h2 : y⁻¹ * (y * x * y⁻¹) * y = x := by group
-  rw [h2] at h1
-  exact h1.symm
-
-theorem isElemAbelian_conjByElt' {V : Subgroup G} (hV : IsElemAbelian 2 V) (a : G) :
-    IsElemAbelian 2 (conjByElt a V) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨x, u, hu, rfl⟩ := x
-    obtain ⟨y, v, hv, rfl⟩ := y
-    apply Subtype.ext
-    have h := congrArg Subtype.val (hV.1.is_comm.comm (⟨u, hu⟩ : V) ⟨v, hv⟩)
-    change (a * u * a⁻¹) * (a * v * a⁻¹) = (a * v * a⁻¹) * (a * u * a⁻¹)
-    have h' : u * v = v * u := h
-    calc (a * u * a⁻¹) * (a * v * a⁻¹) = a * (u * v) * a⁻¹ := by group
-      _ = a * (v * u) * a⁻¹ := by rw [h']
-      _ = (a * v * a⁻¹) * (a * u * a⁻¹) := by group
-  · obtain ⟨u, hu, rfl⟩ := hx
-    have h := hV.2 u hu
-    change (a * u * a⁻¹) ^ 2 = 1
-    rw [conj_pow, h]
-    group
-
 variable [Finite G]
 
 theorem le_innerPart_of_isMaxElemAbelian {S L V V' A : Subgroup G} (hB : RankBound1521 S L V V')
@@ -114,15 +51,15 @@ theorem le_innerPart_of_isMaxElemAbelian {S L V V' A : Subgroup G} (hB : RankBou
     A ≤ innerPart1521 S L := by
   have hAS : A ≤ S := hA.1
   have hAP : A ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf (hAS.trans Subgroup.le_normalizer) hAN
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAS.trans Subgroup.le_normalizer) hAN
   have hcomm : ∀ x ∈ V, ∀ y ∈ A ⊓ Subgroup.centralizer (L : Set G), x * y = y * x :=
     fun x hx y hy => Subgroup.mem_centralizer_iff.mp hy.2 x (hB.le_inf hx).2
   have hWe : IsElemAbelian 2 (V ⊔ A ⊓ Subgroup.centralizer (L : Set G)) :=
     CFSG.Quasithin.B2F.isElemAbelian_sup_of_commute hB.elem
-      (CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left hA.2.1) hcomm
+      (Fan86.Sigma3.elem_mono inf_le_left hA.2.1) hcomm
   have hWS : V ⊔ A ⊓ Subgroup.centralizer (L : Set G) ≤ S :=
     sup_le ((hB.le_inf).trans inf_le_left) (inf_le_left.trans hAS)
-  have hWcard := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hWcard := card_sup_mul_card_inf_of_comm hcomm
   have hZle : Nat.card ↥(V ⊓ (A ⊓ Subgroup.centralizer (L : Set G))) ≤
       Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) :=
     Subgroup.card_le_of_le (inf_le_inf_left V inf_le_right)
@@ -162,7 +99,7 @@ theorem le_normalizer_of_wreath_aux {S L D : Subgroup G} (hDe : IsElemAbelian 2 
     have h1 : conjByElt y L ∈ conjSubgroupsBy S L := ⟨y, hy, rfl⟩
     rw [hset] at h1
     rcases h1 with h1 | h1
-    · exact absurd (mem_normalizer_of_conjByElt_eq' h1) hyn
+    · exact absurd (mem_normalizer_of_conjByElt_eq_aux h1) hyn
     · exact h1
   have hMa : conjByElt a L = conjByElt t L := hM a haS han
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
@@ -178,15 +115,15 @@ theorem le_normalizer_of_wreath_aux {S L D : Subgroup G} (hDe : IsElemAbelian 2 
     · right
       refine ⟨A.mul_mem (A.inv_mem haA) hx, ?_⟩
       have h1 : conjByElt x L = conjByElt a L := (hM x (hA.1 hx) hxn).trans hMa.symm
-      apply mem_normalizer_of_conjByElt_eq'
-      rw [conjByElt_mul_eq, h1, ← conjByElt_mul_eq, inv_mul_cancel, conjByElt_one_eq]
+      apply mem_normalizer_of_conjByElt_eq_aux
+      rw [GoldMLA.conjByElt_mul', h1, ← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
   have hindexA : Nat.card A ≤ 2 * Nat.card ↥(A ⊓ Subgroup.normalizer (L : Set G)) :=
     W153.card_le_two_mul_of_forall inf_le_left hAcomm haA ha2 hhalf
   have hA₀e : IsElemAbelian 2 (A ⊓ Subgroup.normalizer (L : Set G)) :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left hA.2.1
+    Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hA₀P : A ⊓ Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf (inf_le_left.trans (hA.1.trans Subgroup.le_normalizer))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans (hA.1.trans Subgroup.le_normalizer))
       inf_le_right
   have hA₀C : (A ⊓ Subgroup.normalizer (L : Set G)) ⊓ C = A ⊓ C := by
     ext x
@@ -207,7 +144,7 @@ theorem le_normalizer_of_wreath_aux {S L D : Subgroup G} (hDe : IsElemAbelian 2 
     exact (Subgroup.mem_centralizer_iff.1 (hle hx) y hy).symm
   have hcommVM : ∀ x ∈ D, ∀ y ∈ VM, x * y = y * x := fun x hx y hy =>
     hLM x (hDS hx).2 y (hVML hy)
-  have hVMe : IsElemAbelian 2 VM := isElemAbelian_conjByElt' hDe a
+  have hVMe : IsElemAbelian 2 VM := isElemAbelian_conjByElt_aux hDe a
   have hUe : IsElemAbelian 2 (D ⊔ VM) :=
     CFSG.Quasithin.B2F.isElemAbelian_sup_of_commute hDe hVMe hcommVM
   have hUS : D ⊔ VM ≤ S := sup_le (hDS.trans inf_le_left) hVMS
@@ -221,7 +158,7 @@ theorem le_normalizer_of_wreath_aux {S L D : Subgroup G} (hDe : IsElemAbelian 2 
   have hVMcard : Nat.card VM = Nat.card D :=
     Subgroup.card_map_of_injective (f := (MulAut.conj a).toMonoidHom) (MulAut.conj a).injective
   have hUcard : Nat.card ↥(D ⊔ VM) = Nat.card D * Nat.card D := by
-    have h := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hcommVM
+    have h := card_sup_mul_card_inf_of_comm hcommVM
     rw [hbot, Subgroup.card_bot, mul_one, hVMcard] at h
     exact h
   have hCcomm : ∀ z ∈ A ⊓ C, ∀ x ∈ D ⊔ VM, x * z = z * x := by
@@ -240,7 +177,7 @@ theorem le_normalizer_of_wreath_aux {S L D : Subgroup G} (hDe : IsElemAbelian 2 
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hzVM h hh
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
-  have hCe : IsElemAbelian 2 (A ⊓ C) := CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left hA.2.1
+  have hCe : IsElemAbelian 2 (A ⊓ C) := Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hWe : IsElemAbelian 2 ((D ⊔ VM) ⊔ A ⊓ C) :=
     CFSG.Quasithin.B2F.isElemAbelian_sup_of_commute hUe hCe fun x hx z hz => hCcomm z hz x hx
   have hWS : (D ⊔ VM) ⊔ A ⊓ C ≤ S := sup_le hUS (inf_le_left.trans hA.1)
@@ -284,7 +221,7 @@ theorem le_normalizer_of_wreath_aux {S L D : Subgroup G} (hDe : IsElemAbelian 2 
     simp
   have hWcard : Nat.card ↥((D ⊔ VM) ⊔ A ⊓ C) =
       Nat.card ↥(D ⊔ VM) * Nat.card ↥(A ⊓ C) := by
-    have h := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute
+    have h := card_sup_mul_card_inf_of_comm
       (fun x hx z hz => hCcomm z hz x hx)
     rw [hbot2, Subgroup.card_bot, mul_one] at h
     exact h
@@ -307,12 +244,12 @@ theorem le_normalizer_of_wreath_bound {S L V V' : Subgroup G} (hB : RankBound152
     {A : Subgroup G} (hA : IsMaxElemAbelian S A) : A ≤ Subgroup.normalizer (L : Set G) := by
   set C : Subgroup G := Subgroup.centralizer (L : Set G) with hCdef
   obtain ⟨D, hDV, hZD, hZDV⟩ :=
-    exists_complement_of_isElemAbelian1521 hB.elem (inf_le_left : V ⊓ C ≤ V)
-  have hDe : IsElemAbelian 2 D := CFSG.Quasithin.B2F.isElemAbelian_mono hDV hB.elem
+    E6.exists_compl_of_le hB.elem (inf_le_left : V ⊓ C ≤ V)
+  have hDe : IsElemAbelian 2 D := Fan86.Sigma3.elem_mono hDV hB.elem
   have hVcard : Nat.card ↥(V ⊓ C) * Nat.card D = Nat.card V := by
     have hc : ∀ a ∈ V ⊓ C, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
-      CFSG.Quasithin.B2F.isElemAbelian_comm hB.elem ha.1 (hDV hb)
-    have h := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hc
+      LocalAnalysis.RankThreeTheoremC.parity_comm hB.elem ha.1 (hDV hb)
+    have h := card_sup_mul_card_inf_of_comm hc
     rw [hZD, Subgroup.card_bot, mul_one, hZDV] at h
     exact h.symm
   have hZpos : 0 < Nat.card ↥(V ⊓ C) := Nat.card_pos

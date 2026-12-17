@@ -9,6 +9,7 @@ public import CFSG.Goldschmidt.Steps.IHConseq
 public import CFSG.Goldschmidt.Steps.Red2
 public import CFSG.Goldschmidt75.B1TypeII
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -55,7 +56,7 @@ theorem fix_component
   set Ψ : Λ →* MulAut (K ⧸ center K) := (quotCenterHom K).comp ρ with hΨ
   have : IsSimpleGroup (K ⧸ center K) := hK.2.2.2
   have hKperf : Group.IsPerfect K := ⟨hK.2.2.1⟩
-  have hZQ : center (K ⧸ center K) = ⊥ := center_eq_bot_of_simple
+  have hZQ : center (K ⧸ center K) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   have htypeQ : IsGoldTypeI (K ⧸ center K) ∨ IsTypeL2Odd (K ⧸ center K) ∨
       IsTypeJR (K ⧸ center K) := by
     rcases hgold with hI | ⟨-, hL | hJ⟩
@@ -63,7 +64,7 @@ theorem fix_component
     · exact Or.inr (Or.inl hL)
     · exact Or.inr (Or.inr hJ)
   obtain ⟨SL, hSL⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   set SLh : Sylow 2 (K ⧸ center K) := SL.mapSurjective (QuotientGroup.mk'_surjective _)
     with hSLh
@@ -106,7 +107,7 @@ theorem fix_component
     exact hle hz
   have hΨ1 := action_eq_one_of_type hZQ htypeQ SLh Ψ hfixΩ l
   have hρ1 : ρ l = 1 := by
-    apply CFSG.GorensteinWalter.perfect_central_automorphism_eq hKperf
+    apply perfect_central_automorphism_eq hKperf
     intro y
     have h := congrArg (fun β : MulAut (K ⧸ center K) => β (y : K ⧸ center K)) hΨ1
     change ((ρ l y : K) : K ⧸ center K) = (y : K ⧸ center K) at h

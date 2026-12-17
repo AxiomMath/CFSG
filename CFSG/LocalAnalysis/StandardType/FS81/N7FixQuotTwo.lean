@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.N7FixQuot
 import CFSG.LocalAnalysis.StandardType.FS81.N7FixQuotPerm
 import CFSG.LocalAnalysis.StandardType.FS81.N7FixQuotNormal
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -16,40 +17,6 @@ open Equiv
 
 variable {β : Type*} [Fintype β] [DecidableEq β]
 
-omit [Fintype β] in
-private lemma p9uN7QT_comap_normal {T : Finset β} {M : Subgroup (Perm β)}
-    (hnorm : ∀ g : Perm β, (∀ i, i ∉ T → g i = i) → ∀ m ∈ M, g * m * g⁻¹ ∈ M) :
-    (M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T)))).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_comap] at hn ⊢
-  rw [map_mul, map_mul, map_inv]
-  exact hnorm _ (fun i hi => Equiv.Perm.ofSubtype_apply_of_not_mem (p := (· ∈ T)) g hi) _ hn
-
-private lemma p9uN7QT_eq_bot_of_comap_eq_bot {T : Finset β} {M : Subgroup (Perm β)}
-    (hMT : ∀ m ∈ M, ∀ i, i ∉ T → m i = i)
-    (hbot : M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T))) = ⊥) : M = ⊥ := by
-  rw [eq_bot_iff]
-  intro m hm
-  rw [Subgroup.mem_bot]
-  have hsupp : (m.support : Set β) ⊆ (T : Set β) := by
-    intro i hi
-    by_contra hTi
-    have hi' : i ∈ m.support := hi
-    rw [Equiv.Perm.mem_support] at hi'
-    exact hi' (hMT m hm i hTi)
-  have hrange : m ∈ (Equiv.Perm.ofSubtype (p := (· ∈ T)) :
-      Perm {x // x ∈ T} →* Perm β).range :=
-    Equiv.Perm.mem_range_ofSubtype_iff.2 hsupp
-  obtain ⟨u, hu⟩ := hrange
-  have huM' : u ∈ M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T))) := by
-    rw [Subgroup.mem_comap]
-    rw [hu]
-    exact hm
-  have hu1 : u = 1 := by
-    rw [hbot, Subgroup.mem_bot] at huM'
-    exact huM'
-  rw [← hu, hu1, map_one]
-
 theorem perm_eq_bot_of_normal_of_two_power (T : Finset β) (hT : 5 ≤ T.card)
     {M : Subgroup (Perm β)} (hMT : ∀ m ∈ M, ∀ i, i ∉ T → m i = i)
     (hnorm : ∀ g : Perm β, (∀ i, i ∉ T → g i = i) → ∀ m ∈ M, g * m * g⁻¹ ∈ M)
@@ -58,7 +25,7 @@ theorem perm_eq_bot_of_normal_of_two_power (T : Finset β) (hT : 5 ≤ T.card)
   have hcard : 5 ≤ Fintype.card {x // x ∈ T} := by
     simpa only [Fintype.card_coe] using hT
   have hnormM' : (M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T)))).Normal :=
-    p9uN7QT_comap_normal hnorm
+    p9uN7QN_comap_normal hnorm
   have hbot : M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T))) = ⊥ := by
     by_contra hne
     have : (M.comap (Equiv.Perm.ofSubtype (p := (· ∈ T)))).Normal := hnormM'
@@ -86,7 +53,7 @@ theorem perm_eq_bot_of_normal_of_two_power (T : Finset β) (hT : 5 ≤ T.card)
     have hord : orderOf c3 = 3 := hc3cyc.orderOf
     rw [hord] at hdvd
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd) (by norm_num)
-  exact p9uN7QT_eq_bot_of_comap_eq_bot hMT hbot
+  exact p9uN7QN_eq_bot_of_comap_eq_bot hMT hbot
 
 end PermTwo
 

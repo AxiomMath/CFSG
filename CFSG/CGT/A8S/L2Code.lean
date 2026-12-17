@@ -134,7 +134,7 @@ theorem exists_avc_eq {c : ℕ} (hc : c ∈ allCodes) :
   have hcard : Nat.card allCodes.toFinset ≤ Nat.card (PG 5 relsN0A8) := by
     rw [card_pg_relsN0A8, Nat.card_eq_fintype_card, Fintype.card_coe,
       List.toFinset_card_of_nodup hnd, allCodes_length]
-  have := finite_pg_relsN0A8
+  have := CFSG.CGT.A8S.n0Model_finitePG
   obtain ⟨x, hx⟩ := (hf.bijective_of_nat_card_le hcard).2 ⟨c, List.mem_toFinset.2 hc⟩
   exact ⟨x, congrArg Subtype.val hx⟩
 

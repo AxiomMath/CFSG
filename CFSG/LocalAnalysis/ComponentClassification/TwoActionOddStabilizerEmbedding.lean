@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddIndexSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionPrescribedSylowEmbedding
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +46,7 @@ theorem embedding {G : Type*} [Group G] [Finite G]
     have hconjugate := (Subgroup.mem_normalizer_iff.mp (hstabilizerOpposite (hfixedStabilizer hmember)) actor⁻¹).mp
       (opposite.inv_mem (hacting hactor))
     simpa only [mul_assoc] using opposite.mul_mem (hacting hactor) hconjugate
-  have hcommutatorBot := TwoActionOddIntersection.two_in_odd_eq_bot ⁅acting, fixed⁆ (ambient ⊓ opposite)
+  have hcommutatorBot := two_in_odd_eq_bot ⁅acting, fixed⁆ (ambient ⊓ opposite)
     (hfixedTwo.to_le hcommutatorFixed) hoddIntersection
       (le_inf (hcommutatorFixed.trans hfixedAmbient) hcommutatorOpposite)
   have hcentralizes : acting ≤ Subgroup.centralizer (fixed : Set G) :=

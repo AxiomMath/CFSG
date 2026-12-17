@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2ActEvenModel
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2ActAssembly
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_l2Data_of_even (h : Config t L) (e : L ⧸ pPrimeCore 2 L ≃* PS
     intro g hg
     have h1 : Φ g = incl F (π ⟨g, hg.2⟩) := l2Act_of_mem e ⟨g, hg.2⟩ g.2
     have h2 : π ⟨g, hg.2⟩ ∈ (S' : Subgroup (PSL2 F)) := hS' ⟨⟨g, hg.2⟩, hg, rfl⟩
-    rw [← hc, mem_smul_sylow_iff, coe_stdSylow] at h2
+    rw [← hc, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow] at h2
     have h3' : Φ' g = (incl F c)⁻¹ * Φ g * incl F c := by
       rw [hΦ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     refine ⟨_, h2, ?_⟩

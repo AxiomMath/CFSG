@@ -233,7 +233,7 @@ theorem swapped_central_product_fixed_layer {X : Type*} [Group X] [Finite X] (A 
     apply le_antisymm
     · intro k hk
       obtain ⟨z, v, hzD, hzα, rfl⟩ := hCdec k hk
-      exact mul_mem (mem_sup_right ⟨hzD, (hC z).mpr hzα⟩) (mem_sup_left ⟨v, rfl⟩)
+      exact mul_mem (Subgroup.mem_sup_right ⟨hzD, (hC z).mpr hzα⟩) (Subgroup.mem_sup_left ⟨v, rfl⟩)
     · exact sup_le hΔC inf_le_right
   have hΔperf : ⁅δ.range, δ.range⁆ = δ.range := by
     have h := hΔ.1
@@ -457,3 +457,19 @@ theorem swapped_central_product_fixed_layer {X : Type*} [Group X] [Finite X] (A 
       rw [h, Subgroup.card_bot, mul_one]
 
 end CFSG.ComponentClassification.UnbalancedGS
+
+end
+
+namespace CFSG.ComponentClassification.FooteLit
+open CFSG
+open Subgroup
+
+public theorem isPGroup_center_quotient_pPrimeCore (X : Type*) [Group X] [Finite X] :
+    IsPGroup 2 (center (X ⧸ pPrimeCore 2 X)) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  intro x
+  obtain ⟨k, hk⟩ := UnbalancedGS.SwappedCentralProduct.pow_two_pow_eq_one_of_mem_center
+    (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := X) 2) x.2
+  exact ⟨k, Subtype.ext (by simpa using hk)⟩
+
+end CFSG.ComponentClassification.FooteLit

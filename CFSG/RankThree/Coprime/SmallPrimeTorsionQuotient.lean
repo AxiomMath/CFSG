@@ -33,12 +33,6 @@ theorem card_omega₁_eq_of_mulEquiv [Finite A] [Finite B] (e : A ≃* B) :
   le_antisymm (card_omega₁_le_of_injective e.toMonoidHom e.injective)
     (card_omega₁_le_of_injective e.symm.toMonoidHom e.symm.injective)
 
-omit [Group B] in
-theorem omega₁_eq_top_of_pow_eq_one (h : ∀ x : A, x ^ p = 1) : omega₁ A (p := p) = ⊤ := by
-  rw [eq_top_iff, omega₁, omega]
-  intro x _
-  exact subset_closure (by simpa using h x)
-
 end Omega
 
 theorem pow_eq_one_and_card_eq_of_minimal_torsion {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -51,7 +45,7 @@ theorem pow_eq_one_and_card_eq_of_minimal_torsion {p : ℕ} (hp : p.Prime) (hp3 
     intro V hV hcard
     by_contra hne
     have h1 := hsub V hne
-    rw [omega₁_eq_top_of_pow_eq_one (fun x : V => Subtype.ext (by simpa using hV x x.2)),
+    rw [omega₁_eq_top_of_forall_pow_eq_one (fun x : V => Subtype.ext (by simpa using hV x x.2)),
       Subgroup.card_top] at h1
     omega
   by_cases hrank : pRank p R ≤ 2

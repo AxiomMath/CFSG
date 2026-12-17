@@ -59,7 +59,7 @@ theorem false_of_chief_factor_prime {M Y U W A : Subgroup G} {r : ℕ} (hr : r.P
   obtain ⟨P, hPsyl, hAP⟩ :=
     CFSG.RankThree.PartOne.exists_isSylowOf_ge (K := U ⊔ A) le_sup_right hApg
   have hPM : P ≤ M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup
       hM hAu hAP hPsyl.isPGroup
   have hPU : IsSylowOf r (P ⊓ U) U :=
     hPsyl.inf_of_le_normalizer le_sup_left

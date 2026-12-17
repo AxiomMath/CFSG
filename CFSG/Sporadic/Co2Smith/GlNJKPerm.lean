@@ -5,6 +5,8 @@ public import CFSG.Sporadic.Co2Smith.GlNJAut
 public import CFSG.Sporadic.Co2Smith.GlWChart
 public import CFSG.Sporadic.Co2Smith.GlC0MarkFix
 public import CFSG.Sporadic.Co2Smith.GlNJPerm
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -131,7 +133,7 @@ theorem glNJWordP_lt {w : List ℕ} (hw : ∀ i ∈ w, i < 3) {j : ℕ} (hj : j 
     have hi := hw i List.mem_cons_self
     have ih' := ih fun l hl => hw l (List.mem_cons_of_mem _ hl)
     have e : Native.glNJWordP (i :: w) = compA 77 Native.glNJPerm[i]! (Native.glNJWordP w) := rfl
-    rw [e, compA_get hj]
+    rw [e, CertificateChecks.KernelSpor.OddCore.compA_get hj]
     exact ((glNJOm_spec.2.2.2.2.2.1 i hi).2 _ ih').1
 
 theorem qK_conj_omN {i : ℕ} (hi : i < 3) {j : ℕ} (hj : j < 77) :
@@ -158,7 +160,7 @@ theorem wordK_conj_omN {w : List ℕ} (hw : ∀ i ∈ w, i < 3) {j : ℕ} (hj : 
           rw [e]; group
       _ = qK i * jcElt Native.glNJOm[(Native.glNJWordP w)[j]!]! * (qK i)⁻¹ := by rw [ih hw']
       _ = jcElt Native.glNJOm[(Native.glNJWordP (i :: w))[j]!]! := by
-          rw [qK_conj_omN hi (glNJWordP_lt hw' hj), e2, compA_get hj]
+          rw [qK_conj_omN hi (glNJWordP_lt hw' hj), e2, CertificateChecks.KernelSpor.OddCore.compA_get hj]
 
 theorem omK_conj_z0 (k : Fin 77) :
     wordK Native.glNJConj[(k : ℕ)]! * z0 * (wordK Native.glNJConj[(k : ℕ)]!)⁻¹ = omK k := by

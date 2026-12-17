@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,35 +93,6 @@ theorem exists_stable [Finite G] {K W : Subgroup G} (hWK : W ≤ K) (hW : IsPGro
       ∀ M : Subgroup G, U ≤ M → M ≤ P → ¬ Group.IsSolvable ↥M →
         CFSG.Quasithin.perfectCore M = CFSG.Quasithin.perfectCore P''
 
-theorem normalizer_subgroupOf_eq' {K V : Subgroup G} (hVK : V ≤ K) :
-    Subgroup.normalizer ((V.subgroupOf K : Subgroup ↥K) : Set ↥K) =
-      (K ⊓ Subgroup.normalizer (V : Set G)).subgroupOf K := by
-  ext n
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff,
-    Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h
-    refine ⟨n.2, fun x => ?_⟩
-    constructor
-    · intro hx
-      have := (h ⟨x, hVK hx⟩).1 (Subgroup.mem_subgroupOf.2 hx)
-      exact Subgroup.mem_subgroupOf.1 (by simpa using this)
-    · intro hx
-      have hxK : x ∈ K := by
-        have h1 : (n : G)⁻¹ * ((n : G) * x * (n : G)⁻¹) * (n : G) ∈ K :=
-          K.mul_mem (K.mul_mem (K.inv_mem n.2) (hVK hx)) n.2
-        have e : (n : G)⁻¹ * ((n : G) * x * (n : G)⁻¹) * (n : G) = x := by group
-        rwa [e] at h1
-      have := (h ⟨x, hxK⟩).2 (Subgroup.mem_subgroupOf.2 (by simpa using hx))
-      exact Subgroup.mem_subgroupOf.1 this
-  · rintro ⟨-, h⟩ x
-    have hxK : (x : G) ∈ K := x.2
-    constructor
-    · intro hx
-      exact Subgroup.mem_subgroupOf.2 (by simpa using (h x).1 (Subgroup.mem_subgroupOf.1 hx))
-    · intro hx
-      exact Subgroup.mem_subgroupOf.2 ((h x).2 (by simpa using Subgroup.mem_subgroupOf.1 hx))
-
 theorem stable_parabolic [Finite G] {K W : Subgroup G} (hBT : BT2 K) (hWK : W ≤ K) (hW0 : W ≠ ⊥)
     (hW2 : IsPGroup 2 W) (hst : chainStep K W = W) :
     ∃ S : Subgroup G, IsSylowTwoOf S K ∧ S ≤ nKW K W ∧ nKW K W ≠ K ∧
@@ -149,8 +121,8 @@ theorem stable_parabolic [Finite G] {K W : Subgroup G} (hBT : BT2 K) (hWK : W �
       refine lt_top_iff_ne_top.2 fun h => hRW ?_
       exact Subgroup.subgroupOf_eq_top.1 h
     have hgrow := Group.normalizerCondition_of_isNilpotent (W.subgroupOf R) hlt
-    obtain ⟨x, hxN, hxH⟩ := IsConcreteLE.exists_of_lt hgrow
-    rw [normalizer_subgroupOf_eq' hWR] at hxN
+    obtain ⟨x, hxN, hxH⟩ := exists_mem_notMem_of_lt hgrow
+    rw [Quasithin.Stroth.normalizer_subgroupOf_eq hWR] at hxN
     have hxE : (x : G) ∈ E := Subgroup.mem_subgroupOf.1 hxN
     exact hxH (Subgroup.mem_subgroupOf.2 (hEW hxE))
   have hReq : R = W := le_antisymm hRW hWR

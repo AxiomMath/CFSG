@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CComponents
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123a
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndPhi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -34,11 +36,11 @@ open Equiv Equiv.Perm Subgroup
 open CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 
 theorem card_support_eq_nine_iff (i j k : Fin 3) :
-    (toP i j k).support.card = 9 ↔ i ≠ 0 ∧ j ≠ 0 ∧ k ≠ 0 := by
+    (toP i j k).supportFinset.card = 9 ↔ i ≠ 0 ∧ j ≠ 0 ∧ k ≠ 0 := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> decide +kernel
 
 theorem support_pow_mul_ne_three : ∀ (i j k : Fin 3), i ≠ 0 → j ≠ 0 → k ≠ 0 → ∀ a b : Fin 3,
-    (toP i j k ^ (a : ℕ) * toP i (j + j) 0 ^ (b : ℕ)).support.card ≠ 3 := by
+    (toP i j k ^ (a : ℕ) * toP i (j + j) 0 ^ (b : ℕ)).supportFinset.card ≠ 3 := by
   decide +kernel
 
 theorem pow_toP_ne : ∀ (i j k : Fin 3), i ≠ 0 → k ≠ 0 → ∀ m : Fin 3,
@@ -46,7 +48,7 @@ theorem pow_toP_ne : ∀ (i j k : Fin 3), i ≠ 0 → k ≠ 0 → ∀ m : Fin 3,
   decide +kernel
 
 theorem exists_mem_zpowers_sup : ∀ (i j k : Fin 3), i ≠ 0 → j ≠ 0 → k ≠ 0 → ∀ i' j' k' : Fin 3,
-    (∀ a b : Fin 3, (toP i j k ^ (a : ℕ) * toP i' j' k' ^ (b : ℕ)).support.card ≠ 3) →
+    (∀ a b : Fin 3, (toP i j k ^ (a : ℕ) * toP i' j' k' ^ (b : ℕ)).supportFinset.card ≠ 3) →
     ∃ c e : Fin 3, toP i' j' k' = toP i j k ^ (c : ℕ) * toP i (j + j) 0 ^ (e : ℕ) := by
   decide +kernel
 
@@ -150,7 +152,7 @@ theorem exists_fin_pow_of_mem_zpowers {x y : ↥atilde} (hx3 : x ^ 3 = 1)
 private theorem toP_ne_one (i j k : Fin 3) (hi : i ≠ 0) (hj : j ≠ 0) (hk : k ≠ 0) :
     toP i j k ≠ 1 := by
   intro h
-  have h9 : (toP i j k).support.card = 9 := (card_support_eq_nine_iff i j k).mpr ⟨hi, hj, hk⟩
+  have h9 : (toP i j k).supportFinset.card = 9 := (card_support_eq_nine_iff i j k).mpr ⟨hi, hj, hk⟩
   rw [h] at h9
   simp at h9
 
@@ -168,7 +170,7 @@ private theorem toP_notMem_zpowers (i j k : Fin 3) (hi : i ≠ 0) (hk : k ≠ 0)
   exact pow_toP_ne i j k hi hk m (by simpa using congrArg Subtype.val hm)
 
 theorem cycleType_eq_three_three_three_of_support_nine {σ : Perm (Fin 10)}
-    (h3 : σ ^ 3 = 1) (h9 : σ.support.card = 9) : σ.cycleType = {3, 3, 3} := by
+    (h3 : σ ^ 3 = 1) (h9 : σ.supportFinset.card = 9) : σ.cycleType = {3, 3, 3} := by
   obtain ⟨k, hk⟩ : ∃ k, σ.cycleType = Multiset.replicate k 3 :=
     ⟨_, Equiv.Perm.cycleType_of_pow_prime_eq_one h3⟩
   have hsum := Equiv.Perm.sum_cycleType σ
@@ -221,32 +223,11 @@ namespace Ctx82E3.A10Frame
 
 variable {c : Ctx82E3 D}
 
-private theorem inf_ker_phiA_eq_bot (F : A10Frame c) :
-    F.A.subgroupOf D.M ⊓ F.phiA.ker = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨hxA, hxK⟩ := Subgroup.mem_inf.mp hx
-  have hx3 : x ^ 3 = 1 := by
-    apply Subtype.ext
-    simpa [Subgroup.coe_pow] using F.elemAbelian.2 (x : G) (Subgroup.mem_subgroupOf.mp hxA)
-  have hord3 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have hordker : orderOf x ∣ Nat.card F.phiA.ker := Subgroup.orderOf_dvd_natCard _ hxK
-  have hone : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes F.coprime_card_ker_phiA hordker hord3
-  exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp hone)
-
-omit [Finite G] in
-private theorem exists_generator_of_card_three {B : Subgroup G} (hB3 : Nat.card B = 3) :
-    ∃ b ∈ B, b ≠ 1 := by
-  rcases Subgroup.bot_or_exists_ne_one B with h | h
-  · rw [h] at hB3
-    simp at hB3
-  · exact h
-
 private theorem cycleType_phiA_of_deg_nine (F : A10Frame c) {B : Subgroup G} {b : G}
     (hbB : b ∈ B) (hBA : B ≤ F.A) (hB9 : F.deg B = 9) (hBz : B = Subgroup.zpowers b) :
     (F.phiA ⟨b, F.A_le_M (hBA hbB)⟩).cycleType = {3, 3, 3} := by
   have hbL : b ∈ c.L := F.A_le.trans F.P_le_L (hBA hbB)
-  have hsupp : (F.phiA ⟨b, F.A_le_M (hBA hbB)⟩).support.card = 9 := by
+  have hsupp : (F.phiA ⟨b, F.A_le_M (hBA hbB)⟩).supportFinset.card = 9 := by
     rw [← F.deg_zpowers_eq hbL, ← hBz]
     exact hB9
   have hb3 : (F.phiA ⟨b, F.A_le_M (hBA hbB)⟩) ^ 3 = 1 := by
@@ -269,15 +250,6 @@ private theorem phiA_inj_of_mem (F : A10Frame c) {x y : ↥D.M}
   rw [inf_ker_phiA_eq_bot F] at h3
   exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp h3)
 
-private theorem exists_mem_A_phiA_eq (F : A10Frame c) {y : Perm (Fin 10)}
-    (hy : y ∈ A10Perm.atilde) : ∃ d : G, ∃ hd : d ∈ F.A,
-      F.phiA ⟨d, F.A_le_M hd⟩ = y := by
-  have hy' : y ∈ (F.A.subgroupOf D.M).map F.phiA := by
-    rw [F.map_A_phiA]
-    exact hy
-  obtain ⟨m, hm, hmy⟩ := Subgroup.mem_map.mp hy'
-  exact ⟨(m : G), Subgroup.mem_subgroupOf.mp hm, hmy⟩
-
 private theorem not_dvd_162 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 162 := by
   have h162 : (162 : ℕ) = 2 * 3 ^ 4 := by norm_num
   rw [h162]
@@ -289,15 +261,6 @@ private theorem not_dvd_162 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 
   · rcases (Nat.dvd_prime Nat.prime_three).mp (hp.dvd_of_dvd_pow h) with h1 | h1
     · exact hp.ne_one h1
     · omega
-
-private theorem A_le_centralizer (F : A10Frame c) {B : Subgroup G} (hBA : B ≤ F.A) :
-    F.A ≤ Subgroup.centralizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro b' hb'
-  have h := F.elemAbelian.1.is_comm.comm (⟨a, ha⟩ : F.A) ⟨b', hBA hb'⟩
-  have h' : a * b' = b' * a := by simpa using h
-  exact h'.symm
 
 private theorem A_le_normalizer_pCoreOf (F : A10Frame c) {p : ℕ} {B : Subgroup G}
     (hBA : B ≤ F.A) :
@@ -316,7 +279,7 @@ private theorem phiA_eq_one_of_mem_inf_pCoreOf (F : A10Frame c) {p : ℕ} (hp : 
   set X : Subgroup G := CFSG.Open.pCoreOf p H
   have hXH : X ≤ H := CFSG.ClassicalGroups.PCoreSection.pCoreOf_le p H
   have hXp : IsPGroup p X := CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf p H
-  obtain ⟨b, hbB, hb1⟩ := exists_generator_of_card_three hB3
+  obtain ⟨b, hbB, hb1⟩ := GLTheoremB.MovingAround.Lemma1112b.exists_ne_one_of_card_three hB3
   have hbD : b ∈ D.M := F.A_le_M (hBA hbB)
   have hBz : B = Subgroup.zpowers b := by
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hbB) ?_).symm
@@ -489,7 +452,7 @@ private theorem phiA_mem_sup_of_forall_deg_ne_three (F : A10Frame c) {B Z : Subg
     rwa [F.map_A_phiA] at h
   obtain ⟨i', j', k', hijk'⟩ := A10Perm.mem_atilde_iff.mp hz_at
   have hysupp : ∀ u v : Fin 3,
-      (toP i j k ^ (u : ℕ) * toP i' j' k' ^ (v : ℕ)).support.card ≠ 3 := by
+      (toP i j k ^ (u : ℕ) * toP i' j' k' ^ (v : ℕ)).supportFinset.card ≠ 3 := by
     intro u v
     have hzZ : b ^ (u : ℕ) * z ^ (v : ℕ) ∈ Z :=
       Z.mul_mem (Z.pow_mem (hBZ hbB) u) (Z.pow_mem hz v)
@@ -558,13 +521,13 @@ private theorem exists_generator_coordinates (F : A10Frame c) {B : Subgroup G} (
     ∃ (b : G) (i j k : Fin 3) (hb : b ∈ B),
       b ≠ 1 ∧ B = Subgroup.zpowers b ∧ i ≠ 0 ∧ j ≠ 0 ∧ k ≠ 0 ∧
         F.phiA ⟨b, F.A_le_M (hBA hb)⟩ = toP i j k := by
-  obtain ⟨b, hbB, hb1⟩ := exists_generator_of_card_three hB3
+  obtain ⟨b, hbB, hb1⟩ := GLTheoremB.MovingAround.Lemma1112b.exists_ne_one_of_card_three hB3
   have hbA : b ∈ F.A := hBA hbB
   have hbD : b ∈ D.M := F.A_le_M hbA
   have hBz : B = Subgroup.zpowers b := by
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hbB) ?_).symm
     rw [hB3, F.card_zpowers_of_mem_A hbA hb1]
-  have hbsupp : (F.phiA ⟨b, hbD⟩).support.card = 9 := by
+  have hbsupp : (F.phiA ⟨b, hbD⟩).supportFinset.card = 9 := by
     rw [← F.deg_zpowers_eq (F.A_le.trans F.P_le_L hbA), ← hBz]
     exact hB9
   obtain ⟨i, j, k, hijk⟩ : ∃ i j k : Fin 3, F.phiA ⟨b, hbD⟩ = toP i j k := by
@@ -574,7 +537,7 @@ private theorem exists_generator_coordinates (F : A10Frame c) {B : Subgroup G} (
       exact hbA
     have h := Subgroup.mem_map_of_mem F.phiA h1
     rwa [F.map_A_phiA] at h
-  have h9 : (toP i j k).support.card = 9 := by rw [← hijk]; exact hbsupp
+  have h9 : (toP i j k).supportFinset.card = 9 := by rw [← hijk]; exact hbsupp
   obtain ⟨hi, hj, hk⟩ := (A10Perm.card_support_eq_nine_iff i j k).mp h9
   exact ⟨b, i, j, k, hbB, hb1, hBz, hi, hj, hk, hijk⟩
 

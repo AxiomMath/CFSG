@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148LRowCover
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieD4
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp4
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,12 +27,6 @@ theorem padicValNat_ordSp4_two_pow {n : ℕ} (hn : 1 ≤ n) :
   rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hodd.pos.ne',
     multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
     Nat.multiplicity_prime_pow, mul_comm]
-
-theorem charP_fixedField_of_card {F : Type} [Field F] [Finite F] (φ : F ≃+* F) {m : ℕ}
-    (hm : Nat.card (fixedField φ) = 2 ^ m) (_hm1 : 1 ≤ m) : CharP (fixedField φ) 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite (fixedField φ)
-  exact charP_of_card_eq_prime_pow (p := 2) (f := m) (by rw [← Nat.card_eq_fintype_card, hm])
 
 theorem false_of_sp4_cover (k : Type) [Field k] [Finite k] [CharP k 2] {n : ℕ}
     (hk : Nat.card k = 2 ^ n) (hn : 1 ≤ n) {G : Type*} [Group G] {C Y : Subgroup G}
@@ -118,7 +113,7 @@ theorem rowU3_Sp4 {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨τ a, τ b, fun h => hab (τ.injective (by rw [map_mul, map_mul, h]))⟩
   have hsP : IsSimpleGroup (StatedProj (StatedSp 2 F)) := τ.symm.isSimpleGroup
-  have hZ := RonanK429Lie.center_trivial_of_isSimpleGroup hsP hnaP
+  have hZ := centerless_of_simple hsP hnaP
   have h3F : ¬ 3 ∣ Nat.card F := by
     rw [hFcard]
     intro h
@@ -145,12 +140,12 @@ theorem rowU3_Sp4 {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     have hm' : 1 ≤ m' := by omega
     have hcard : Nat.card (fixedField φ) = 2 ^ m' :=
       card_fixedField_of_orderOf_eq_three hφ (by rw [hFcard, ← pow_mul, mul_comm])
-    have := charP_fixedField_of_card φ hcard hm'
+    have := RonanK429Lie.charP_fixedField_two φ hcard hm'
     have hfixeq : Sec4.autFix (fieldAut 2 F φ) = ((proj 2 F).comp (spIncl φ)).range := by
       ext y
       rw [Sec4.mem_autFix, mem_range_proj_spIncl_iff φ y]
     have eSp : StatedSp 2 (fixedField φ) ≃* StatedProj (StatedSp 2 (fixedField φ)) :=
-      MulEquiv.ofBijective (proj 2 (fixedField φ)) ⟨proj_injective_of_charTwo, proj_surjective⟩
+      MulEquiv.ofBijective (proj 2 (fixedField φ)) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩
     have eα : Sec4.autFix α ≃* StatedProj (StatedSp 2 (fixedField φ)) := by
       rw [hαH]
       exact (((RonanK429Lie.autFixConjEquiv (conjAut 2 F H) (fieldAut 2 F φ)).trans

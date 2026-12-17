@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec13Restrict
 public import CFSG.Timmesfeld.ARS.SimplyLacedConfig
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,16 +28,16 @@ theorem isConfig_restrict {r : ℕ} {adj : Fin r → Fin r → Prop} {P Q : Fin 
   have hQ : ∀ k, Q k ≤ V := fun k => le_levi (hPQ k).2
   have hcomm : ∀ {X Y : Subgroup G}, X ≤ V → Y ≤ V → Commuting X Y →
       Commuting (X.subgroupOf V) (Y.subgroupOf V) := fun hX hY h =>
-    (commuting_subgroupOf_iff' hX hY).2 h
+    (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hX hY).2 h
   have hcomEq : ∀ {X Y Z : Subgroup G}, X ≤ V → Y ≤ V → ⁅X, Y⁆ = Z →
       ⁅X.subgroupOf V, Y.subgroupOf V⁆ = Z.subgroupOf V := fun hX hY h => by
-    rw [Restrict.commutator_subgroupOf hX hY, h]
+    rw [rcs_commutator_subgroupOf hX hY, h]
   refine ⟨fun k => (subgroupOf_mem_restrict_iff (hP k)).2 (hX.memA k),
     fun k => (subgroupOf_mem_restrict_iff (hQ k)).2 (hX.memB k),
     fun k => (opposite_subgroupOf_iff (hP k) (hQ k)).2 (hX.opp k), fun i j hij => ?_,
     fun i j hij h1 h2 => ?_⟩
   · obtain ⟨e1, e2, e3, e4, e5, e6⟩ := hX.edge i j hij
-    have hPij : ⁅P i, P j⁆ ≤ V := QD.commutator_le_of_le (hP i) (hP j)
+    have hPij : ⁅P i, P j⁆ ≤ V := commutator_le_of_le1424 (hP i) (hP j)
     refine ⟨(special_subgroupOf_iff (hP i) (hP j)).2 e1, hcomm (hQ i) (hP j) e2, ?_,
       hcomm (hP i) (hQ j) e4, ?_, (special_subgroupOf_iff (hQ i) (hQ j)).2 e6⟩
     · rw [hcomEq (hP i) (hP j) rfl, hcomEq (hQ i) hPij e3]

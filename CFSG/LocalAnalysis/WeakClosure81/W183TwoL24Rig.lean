@@ -47,7 +47,7 @@ theorem w183tp_borel_rigid {L Q : Subgroup G} (hsimple : IsSimpleGroup ↥L)
     intro x hx
     rw [Subgroup.mem_bot]
     have hz : (⟨x, hx.1⟩ : ↥L) ∈ Subgroup.center ↥L :=
-      CFSG.Quasithin.SBc2.mem_centerOf_iff_center.mp hx
+      C35Pf.mem_centerOf_iff.mp hx
     have hz1 : (⟨x, hx.1⟩ : ↥L) = 1 := by
       rw [← Subgroup.mem_bot, ← hcenterL]
       exact hz

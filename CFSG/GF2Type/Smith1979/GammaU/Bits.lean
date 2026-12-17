@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Smith1979.GammaU.Model
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -15,10 +16,6 @@ namespace CFSG.GF2Type.Smith1979.GammaU
   (x 0).val + 2 * (x 1).val + 4 * (x 2).val + 8 * (x 3).val + 16 * (x 4).val + 32 * (x 5).val +
     64 * (x 6).val + 128 * (x 7).val + 256 * (x 8).val + 512 * (x 9).val +
     1024 * (x 10).val + 2048 * (x 11).val
-
-theorem zmod2_val_le_one (a : ZMod 2) : a.val ≤ 1 := by
-  have := ZMod.val_lt a
-  omega
 
 theorem codeOf_lt (x : V12) : codeOf x < 4096 := by
   have h := fun j => zmod2_val_le_one (x j)

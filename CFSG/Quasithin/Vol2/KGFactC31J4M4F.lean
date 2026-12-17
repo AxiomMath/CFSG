@@ -274,7 +274,7 @@ theorem conj_fJ {w : ℕ} (hw : w < 2) (j : Fin 10) :
 
 theorem M4_le_eNorm : CFSG.Quasithin.KGJ4.M4 ≤ eNorm (fJ_basis hM hc) := by
   have hgen : ∀ w < 2, m4gen w ∈ eNorm (fJ_basis hM hc) := fun w hw =>
-    (mem_eNorm_iff (fJ_basis hM hc) _).mpr fun i => ⟨_, conj_fJ hM hc hw i⟩
+    (M22.mem_eNorm_iff (fJ_basis hM hc) _).mpr fun i => ⟨_, conj_fJ hM hc hw i⟩
   refine (Subgroup.closure_le _).mpr ?_
   rintro x (rfl | rfl)
   · exact hgen 0 (by norm_num)
@@ -285,3 +285,16 @@ end Chk
 end CFSG.Quasithin.KGC31.J4M4
 
 end
+
+namespace CFSG.ASVolI
+open CFSG.Sporadic.J4
+open Matrix
+open CFSG.Quasithin.KGC31
+open CFSG.Quasithin.KGC31.J4M4
+open scoped Pointwise
+
+public theorem burnsideJ4NP_M4_le_normalizer :
+    CFSG.Quasithin.KGJ4.M4 ≤ Subgroup.normalizer (F4 j4Facts.mat chkF_true : Set J) :=
+  M4_le_eNorm j4Facts.mat chkF_true
+
+end CFSG.ASVolI

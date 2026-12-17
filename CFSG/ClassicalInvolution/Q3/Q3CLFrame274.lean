@@ -5,6 +5,12 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8P1Seven
 import CFSG.ClassicalInvolution.Asc77.AscT8FourGen
 public import CFSG.ClassicalInvolution.Q3.Q3T8Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
 
 public section
 
@@ -68,7 +74,7 @@ theorem exists_orderFour_centralizes_mul_conj (hΩ : HypOmegaGen Ω) {M P : Subg
     (hb : IsUniqueInvolution L b)
     (hCb : Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (L : Set G)) :
     ∃ x ∈ L, orderOf x = 4 ∧ x * (m * (b * m * b⁻¹)) = (m * (b * m * b⁻¹)) * x := by
-  have hPsyl : IsSylow2In P M := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hM hP hPM
+  have hPsyl : IsSylow2In P M := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hM hP hPM
   have h8 : 8 ≤ Nat.card P := hΩ.eight_le_of_mem_RSet hP
   obtain ⟨r, hrP, hro⟩ := exists_orderOf_four_of_four_le hm hPM hPsyl.2.1 (by omega)
   have hPb : conjSub b P ∈ RSet Ω := RSet.conj hΩ.conjInvariant hP b
@@ -191,7 +197,7 @@ theorem mem_H274_of_conj_mem_sylow {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hJ.1
-  have hJc : J ∈ dComp Ω K := mem_dComp_of_mem_omegaNbr hJ
+  have hJc : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hJ
   have hntJ : ∀ J' ∈ twinSet Ω J, J' = J :=
     noTwins_of_mem hΩ.conjInvariant htrans hs.noTwins hJΩ
   have hSH : (S : Subgroup G) ≤ H274 Ω K z :=
@@ -215,8 +221,8 @@ theorem mem_H274_of_conj_mem_sylow {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
     noTwins_of_mem hΩ.conjInvariant htrans hs.noTwins hLΩ
   have hCb : Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hLΩ hntL hb
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have hzR : z ∈ R := T3.mem_of_isPGroup hz hRK hRsyl.2.1
     (by have := hΩ.eight_le_of_mem_RSet hRΩ; omega)
   have htT : t ∈ T := T3.mem_of_isPGroup ht hTJ hTsyl.2.1
@@ -375,7 +381,7 @@ theorem sylow_le_H274_of_good_four {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
     (S₂ : Subgroup G) ≤ H274 Ω K z := by
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S S₂
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S₂
   have hXR : conjSub g R ∈ RSet Ω := RSet.conj hΩ.conjInvariant hRΩ g
   have hXS : conjSub g R ≤ (S₂ : Subgroup G) := by
     have := conjSub_mono (n := g) hRS
@@ -390,7 +396,7 @@ theorem sylow_le_H274_of_good_four {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
     hu hv hu1 hv1 huv hu2 hv2 hc ⟨hXR, hXS⟩ ⟨x₀, hx₀, Or.inl hx₀1⟩
   have hγ : gamma1 (Subgroup.closure ({u, v} : Set G)) (S₂ : Subgroup G) ≤ H274 Ω K z := by
     refine iSup₂_le fun w hw => iSup_le fun hw1 => inf_le_right.trans ?_
-    rcases mem_closure_pair_involutions hu2 hv2 hc hw with h | h | h | h
+    rcases mem_closure_pair_of_comm hu2 hv2 hc hw with h | h | h | h
     · exact absurd h hw1
     · rw [h]; exact hgu
     · rw [h]; exact hgv
@@ -424,7 +430,7 @@ theorem le_centralizer_mul {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup 
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hRne : R ≠ T := by
     intro hRT
-    have hRsyl := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
+    have hRsyl := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
     have h8 := hΩ.eight_le_of_mem_RSet hRΩ
     have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
     have hzJ : z ∈ J := hTJ (hRT ▸ hzR)
@@ -439,7 +445,7 @@ theorem le_centralizer_mul {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup 
     calc r * z = (r * z * r⁻¹) * r := by group
       _ = z * r := by rw [this]
   have h2 : r * t = t * r := by
-    have hRsyl := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
+    have hRsyl := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
     have h8 := hΩ.eight_le_of_mem_RSet hTΩ
     have htT : t ∈ T := T3.mem_of_isPGroup hs.ht hTJ hRsyl.2.1 (by omega)
     exact l6_7_proved G Ω hΩ S R hRΩ T hTΩ hRS hTS hRne r hr t htT
@@ -561,7 +567,7 @@ theorem exists_normalized_conj {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgr
   have hd₀2 : (g⁻¹ * (z * t) * g) * (g⁻¹ * (z * t) * g) = 1 := by
     calc (g⁻¹ * (z * t) * g) * (g⁻¹ * (z * t) * g) = g⁻¹ * (z * t * (z * t)) * g := by group
       _ = 1 := by rw [ha2]; group
-  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S' hS'H hgH (isPGroup_zpowers_of_sq hd₀2)
+  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S' hS'H hgH (isPGroup_zpowers_of_mul_self hd₀2)
   obtain ⟨g₁, hg₁⟩ : ∃ g₁, g₁ = g * y⁻¹ := ⟨_, rfl⟩
   have hd₁ : g₁⁻¹ * (z * t) * g₁ = y * (g⁻¹ * (z * t) * g) * y⁻¹ := by rw [hg₁]; group
   have hd₁S : g₁⁻¹ * (z * t) * g₁ ∈ (S' : Subgroup G) := hd₁ ▸ hyS
@@ -627,7 +633,7 @@ theorem eight_le_card_RSet {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup 
   have hΩ : HypOmegaGen Ω := hs.hyp
   have hK : K ∈ Ω := hs.mem
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
   obtain ⟨d, hd⟩ : ∃ d, d = g⁻¹ * (z * t) * g := ⟨_, rfl⟩
   have hfree : conjSub d R ≠ R := by
     rw [hd]
@@ -732,7 +738,7 @@ theorem IsFrameInv.ne {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z
   have hNM : N ∈ twinSet Ω M := ⟨hN, x, hxM, hxy ▸ hyN⟩
   have hNM' : N = M := noTwins_of_mem hs.hyp.conjInvariant hs.trans hs.noTwins hM N hNM
   rw [hNM'] at hYN
-  exact hXY (eq_of_commutes_isSylow2In hXM hYN hc).symm
+  exact hXY (T8.eq_of_commutes_isSylow2InE hXM hYN hc).symm
 
 theorem exists_four_group {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
     (hs : Std8Frame Ω K J S R T W z t) (hcomp : dComp Ω K = dstarComp Ω K) {S' : Sylow 2 G}
@@ -747,7 +753,7 @@ theorem exists_four_group {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G
       (∀ Y ∈ RSet Ω, Y ≤ (S' : Subgroup G) → ∀ y ∈ Y, v * y = y * v) := by
   obtain ⟨hRΩ, hRK, -⟩ := hs.hR
   exact CFSG.ClassicalInvolution.Asc77.T8.exists_four_group_gen hs.hyp.conjInvariant hs.mem hs.hz
-    hRΩ (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hRΩ hRK) hRS'
+    hRΩ (Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hRΩ hRK) hRS'
     (fun hM => hs.hyp.exists_uniqueInvolution hM)
     (Q3CL.T8.mul_self_zt hs.hyp hs.hz hs.hJ hs.ht)
     (fun hXS hM hXM hXΩ hx => conjSub_ne_of_not_mem_H274 hs hcomp hS'H hg hXS hM hXM hXΩ hx)
@@ -767,7 +773,7 @@ theorem mem_H274_of_min {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} 
   by_contra hg
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
   have h8 := hΩ.eight_le_of_mem_RSet hRΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   obtain ⟨S', hRS', hS'a⟩ := exists_sylow_centralizer hs
@@ -833,10 +839,10 @@ theorem isConj_or_mem_omegaNbr {K : Subgroup G} {z : G} (hΩ : HypOmegaGen Ω) (
   rcases h62 with ⟨-, h1⟩ | ⟨hVb, -, R', hR'Ω, hR'K, hVR', hsd⟩ | ⟨hVU, hVN, -⟩ | ⟨hVR, -⟩
   · exact absurd (mem_normalizer_iff_conjSub_eq.mp (hCz hbC)) h1
   · left
-    have hR'syl : IsSylow2In R' K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hR'Ω hR'K
+    have hR'syl : IsSylow2In R' K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hR'Ω hR'K
     have h8 := hΩ.eight_le_of_mem_RSet hR'Ω
     have hzR' : z ∈ R' := T3.mem_of_isPGroup hz hR'K hR'syl.2.1 (by omega)
-    have hz' : IsUniqueInvolution R' z := uniqueInvolution_restrict hz hR'K hzR'
+    have hz' : IsUniqueInvolution R' z := AscL62.isUniqueInvolution_of_le hz hR'K hzR'
     have hbR' : b ∉ R' := by
       intro h
       rcases hz.unique b (hR'K h) hb.sq with h1 | h1

@@ -64,7 +64,7 @@ theorem incomplete_hall_product_joint_local_core_sylow (fixedActor selected : Su
       simp⟩
   obtain ⟨sylow, _, normalized, second_normalized⟩ := jointly_normalized_sylow_containing prime groupPrime sylowPrime
     datum.prime_prime datum.groupPrime_prime sylowPrime_prime actor localFactor localCore ⊥
-    (elementary_abelian_isPGroup prime actor datum.elementary) (datum.factor_pgroup.to_le inf_le_left)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor datum.elementary) (datum.factor_pgroup.to_le inf_le_left)
     factor_normalized core_solvable core_coprime core_second_coprime core_normalized factor_normalizes_core
     bot_le bottom_pgroup Subgroup.le_normalizer_of_normal Subgroup.le_normalizer_of_normal
   exact ⟨sylow, normalized, second_normalized⟩

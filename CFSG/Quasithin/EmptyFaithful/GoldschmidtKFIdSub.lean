@@ -77,7 +77,7 @@ theorem isSubnormal_map_fixedSub (u : MulAut K) {L : Subgroup K}
     IsSubnormal (L.map (QuotientGroup.mk' (Subgroup.center K)))
       (SBd18.fixedSub (PerfectAutomorphisms.centerQuotientHom K u)) := by
   have h1 : IsSubnormal L (fixedPre u) :=
-    A3.subnormal_trans hL
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hL
       (A3.subnormal_of_normal (fixedSub_le_fixedPre u) (normal_fixedSub_comap u))
   have h2 := A3.subnormal_map (QuotientGroup.mk' (Subgroup.center K)) h1
   rwa [map_fixedPre] at h2

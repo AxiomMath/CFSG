@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase9A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTrans
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -43,7 +44,7 @@ private theorem s16n9b_case9_mQuot_eq_rk_image [Finite T] (hT : ∀ t : T, t ^ 2
     exact Nat.pow_right_injective (le_refl 2) hh.symm
   omega
 
-private theorem s16n9b_case9_mQuot_le_rk_commSub [Finite T] (hT : ∀ t : T, t ^ 2 = 1)
+public theorem s16n9b_case9_mQuot_le_rk_commSub [Finite T] (hT : ∀ t : T, t ^ 2 = 1)
     (W : Subgroup T) (φ : MulAut T) :
     E3.mQuot W (W ⊓ fixV (Subgroup.zpowers φ)) ≤ rk ↥(commSub W (Subgroup.zpowers φ)) := by
   rw [s16n9b_case9_mQuot_eq_rk_image hT W φ]
@@ -95,23 +96,7 @@ private theorem s16n9b_case9_rk_commV_le [Finite T] (φ : MulAut T) :
     rw [← s16n9bCase9Com_ker, Subgroup.index_ker]
   omega
 
-private theorem s16n9b_case9_map_conj_map_conj (A : Subgroup (MulAut T)) (x y : MulAut T) :
-    (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      A.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-private theorem s16n9b_case9_map_conj_one (A : Subgroup (MulAut T)) :
-    A.map (MulAut.conj (1 : MulAut T)).toMonoidHom = A := by
-  ext z
-  simp [Subgroup.mem_map]
-
-private theorem s16n9b_case9_rk_map (e : MulAut T) (U : Subgroup T) :
-    rk ↥(U.map e.toMonoidHom) = rk ↥U := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective e.injective]
-
-private theorem s16n9b_case9_rk_le_commV [Finite T] (hT : ∀ t : T, t ^ 2 = 1)
+public theorem s16n9b_case9_rk_le_commV [Finite T] (hT : ∀ t : T, t ^ 2 = 1)
     {W : Subgroup T} {φ : MulAut T} (hinj : ∀ w ∈ W, φ w = w → w = 1) :
     rk ↥W ≤ rk ↥(commV (Subgroup.zpowers φ)) := by
   have hmem : ∀ w : W, s16n9bCase9Com φ (w : T) ∈ commV (Subgroup.zpowers φ) := fun w =>
@@ -145,21 +130,6 @@ theorem s16n9b_case9_commV_le_of_fix {W W' : Subgroup T} (hsup : W ⊔ W' = ⊤)
     rw [map_mul, h1, mul_inv, mul_mul_mul_comm, mul_inv_cancel, one_mul]
   rw [h3]
   exact W'.mul_mem h2 (W'.inv_mem hw')
-
-theorem s16n9b_case9_mem_stabSub_of_map_eq {W : Subgroup T} {φ : MulAut T}
-    (h : W.map φ.toMonoidHom = W) : φ ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'
-    exact hu'
 
 structure s16n9b_case9Two (M A : Subgroup (MulAut T)) (g : MulAut T) : Prop where
   le : A ≤ M
@@ -208,29 +178,29 @@ theorem s16n9b_case9_two_invFix [Finite T] (hT : ∀ t : T, t ^ 2 = 1) {M A : Su
     rw [← s15_Infra_commSub_top_map_conj A φ, hA]
   have hBφ : (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj φ).toMonoidHom =
       A.map (MulAut.conj g).toMonoidHom := by
-    rw [s16n9b_case9_map_conj_map_conj]
+    rw [burnsideK312_AS_map_conj_mul]
     rcases h.conj (φ * g) (M.mul_mem hφM h.mem) with h1 | h1
     · exfalso
       apply h.ne
       have h2 : A.map (MulAut.conj φ⁻¹).toMonoidHom = A := by
         have := congrArg (fun X : Subgroup (MulAut T) =>
           X.map (MulAut.conj φ⁻¹).toMonoidHom) hA
-        simp only [s16n9b_case9_map_conj_map_conj, inv_mul_cancel,
-          s16n9b_case9_map_conj_one] at this
+        simp only [burnsideK312_AS_map_conj_mul, inv_mul_cancel,
+          s16h_sl24_map_conj_one] at this
         exact this.symm
       calc A.map (MulAut.conj g).toMonoidHom
           = (A.map (MulAut.conj (φ * g)).toMonoidHom).map
               (MulAut.conj φ⁻¹).toMonoidHom := by
-            rw [s16n9b_case9_map_conj_map_conj, inv_mul_cancel_left]
+            rw [burnsideK312_AS_map_conj_mul, inv_mul_cancel_left]
         _ = A.map (MulAut.conj φ⁻¹).toMonoidHom := by rw [h1]
         _ = A := h2
     · exact h1
   have hW'φ : ((commSub ⊤ A).map g.toMonoidHom).map φ.toMonoidHom =
       (commSub ⊤ A).map g.toMonoidHom := by
     rw [← hgB, ← s15_Infra_commSub_top_map_conj _ φ, hBφ]
-  have hstW : φ ∈ stabSub (commSub ⊤ A) := s16n9b_case9_mem_stabSub_of_map_eq hWφ
+  have hstW : φ ∈ stabSub (commSub ⊤ A) := s16e_twoO_mem_stabSub hWφ
   have hstW' : φ ∈ stabSub ((commSub ⊤ A).map g.toMonoidHom) :=
-    s16n9b_case9_mem_stabSub_of_map_eq hW'φ
+    s16e_twoO_mem_stabSub hW'φ
   obtain ⟨φ', hφ'⟩ : ∃ φ' : MulAut T, φ' = g⁻¹ * φ * g := ⟨_, rfl⟩
   have hφ'M : φ' ∈ M := by
     rw [hφ']
@@ -248,9 +218,9 @@ theorem s16n9b_case9_two_invFix [Finite T] (hT : ∀ t : T, t ^ 2 = 1) {M A : Su
           (MulAut.conj g⁻¹).toMonoidHom := by
       rw [hφ']
       simp only [mul_assoc]
-      rw [← s16n9b_case9_map_conj_map_conj A (φ * g) g⁻¹,
-        ← s16n9b_case9_map_conj_map_conj A g φ]
-    rw [e1, hBφ, s16n9b_case9_map_conj_map_conj, inv_mul_cancel, s16n9b_case9_map_conj_one]
+      rw [← burnsideK312_AS_map_conj_mul A (φ * g) g⁻¹,
+        ← burnsideK312_AS_map_conj_mul A g φ]
+    rw [e1, hBφ, burnsideK312_AS_map_conj_mul, inv_mul_cancel, s16h_sl24_map_conj_one]
   have hφ'W : ∀ w ∈ commSub ⊤ A, φ (g w) = g (φ' w) := by
     intro w _
     rw [hφ']
@@ -284,7 +254,7 @@ theorem s16n9b_case9_two_invFix [Finite T] (hT : ∀ t : T, t ^ 2 = 1) {M A : Su
     have hrW_rk : r ≤ rk ↥(commSub (commSub ⊤ A) (Subgroup.zpowers φ)) := hrW
     have hrW'_rk : r ≤ rk ↥(commSub (commSub ⊤ A) (Subgroup.zpowers φ')) := hrW'
     have hrW'' : r ≤ rk ↥(commSub ((commSub ⊤ A).map g.toMonoidHom) (Subgroup.zpowers φ)) := by
-      have e1 := s15_Core_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers φ') g
+      have e1 := s15_Kbar_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers φ') g
       have e2 : (Subgroup.zpowers φ').map (MulAut.conj g).toMonoidHom = Subgroup.zpowers φ := by
         rw [MonoidHom.map_zpowers]
         refine congrArg Subgroup.zpowers ?_
@@ -292,7 +262,7 @@ theorem s16n9b_case9_two_invFix [Finite T] (hT : ∀ t : T, t ^ 2 = 1) {M A : Su
         rw [hφ']
         group
       rw [e2] at e1
-      rw [e1, s16n9b_case9_rk_map]
+      rw [e1, WeakClosure81.f4f_rk_map]
       exact hrW'_rk
     have hU1 : commSub (commSub ⊤ A) (Subgroup.zpowers φ) ≤ commSub ⊤ A :=
       commSub_le_of_invariant fun x hx w hw =>
@@ -319,23 +289,6 @@ end Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16n9b_case9_isPSL_of_isL3 {X : Type} [Group X] (h : IsL3 X 1) :
-    IsPSL 3 2 1 X := by
-  rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · exact h
-  all_goals exact absurd h0 (by norm_num)
-
-private theorem s16n9b_case9_eq_pair_of_ncard_two {α : Type*} {s : Set α} {a b : α}
-    (hs : s.ncard = 2) (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) : s = {a, b} := by
-  obtain ⟨Y₁, Y₂, -, hYset⟩ := Set.ncard_eq_two.1 hs
-  rw [hYset] at ha hb ⊢
-  rw [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-  rcases ha with ha | ha <;> rcases hb with hb | hb
-  · exact absurd (ha.trans hb.symm) hab
-  · rw [ha, ← hb]
-  · rw [← ha, ← hb, Set.pair_comm]
-  · exact absurd (ha.trans hb.symm) hab
-
 theorem s16n9b_case9_rank (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hc : Counterex16 D V₀ V L hV) (hV0 : V₀ ≠ ⊥)
     (h9 : Case168_9 D V₀ V hV L) :
@@ -343,9 +296,9 @@ theorem s16n9b_case9_rank (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   intro φ hφM hφ2 hφA
   obtain ⟨Z, hZcard, hZnorm, hZL, hZJ, hZf, -⟩ := s16n9b_case9_frame D h1217 hV hc hV0 h9
   obtain ⟨-, hL3, -, hsum, -⟩ := h9
-  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_case9_isPSL_of_isL3 hL3
+  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hJ : NatSum3 (lBar V₀ V hV L) (wTil V₀ V hV L) := s16c167_natSum3_of_sumOfNat hsum
-  have hWv : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hWv : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   obtain ⟨a, ha⟩ := hφ2
   have hφpow : φ ^ 2 ^ a = 1 := by rw [← ha]; exact pow_orderOf_eq_one φ
   have hφZ : Z.map (MulAut.conj φ).toMonoidHom = Z := hZnorm φ hφM
@@ -363,7 +316,7 @@ theorem s16n9b_case9_rank (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     have hfix : wTil V₀ V hV L ⊓ fixV (Subgroup.zpowers l) =
         wTil V₀ V hV L ⊓ fixV (Subgroup.zpowers φ) := by
       ext w
-      rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_fixV_zpowers l w, mem_fixV_zpowers φ w]
+      rw [Subgroup.mem_inf, Subgroup.mem_inf, ASVolI.ChH.mem_fixV_zpowers l w, ASVolI.ChH.mem_fixV_zpowers φ w]
       constructor
       · rintro ⟨hw, hlw⟩
         exact ⟨hw, (hxl w hw).trans hlw⟩
@@ -409,7 +362,7 @@ theorem s16n9b_case9_two (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     apply hg₂ne
     have h' := congrArg (fun X : Subgroup (MulAut (Vtil V₀ V hV)) =>
       X.map (MulAut.conj g₂).toMonoidHom) h
-    rw [s16n9b_case9_map_conj_map_conj, mul_inv_cancel, s16n9b_case9_map_conj_one] at h'
+    rw [burnsideK312_AS_map_conj_mul, mul_inv_cancel, s16h_sl24_map_conj_one] at h'
     exact h'.symm
   have hgM : g₂⁻¹ ∈ Mbar D.M V₀ V hV := (Mbar D.M V₀ V hV).inv_mem hg₂M
   have hconjinv : ((MulAut.conj g₂)⁻¹).toMonoidHom =
@@ -433,7 +386,7 @@ theorem s16n9b_case9_two (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   have hpair : {Y : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV, Y = (lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom} =
       {lBar V₀ V hV L, (lBar V₀ V hV L).map (MulAut.conj g₂⁻¹).toMonoidHom} :=
-    s16n9b_case9_eq_pair_of_ncard_two hcls
+    s1611e3_nine_eq_pair_of_ncard_two hcls
       ⟨1, (Mbar D.M V₀ V hV).one_mem, by ext y; simp⟩ ⟨g₂⁻¹, hgM, rfl⟩ hABne
   have hrk0 : rk ↥(wTil V₀ V hV L) = 9 :=
     s16c167_rk_natSum3 (s16c167_natSum3_of_sumOfNat hsum)
@@ -459,7 +412,7 @@ theorem s16n9b_case9_two (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     exact s16c167_normalizes_of_stab hcls hn2 (lBar V₀ V hV L) hmem g₂⁻¹ hgM hstab
   have hpairW : conjSubs (Mbar D.M V₀ V hV) (wTil V₀ V hV L) =
       {wTil V₀ V hV L, (wTil V₀ V hV L).map g₂⁻¹.toMonoidHom} :=
-    s16n9b_case9_eq_pair_of_ncard_two hn2 hWmem hW'mem hWne
+    s1611e3_nine_eq_pair_of_ncard_two hn2 hWmem hW'mem hWne
   have hdisj : wTil V₀ V hV L ⊓ (wTil V₀ V hV L).map g₂⁻¹.toMonoidHom = ⊥ :=
     disjoint_iff.mp ((sSupIndep_pair hWne).mp (hpairW ▸ hind))
   have hsup' : wTil V₀ V hV L ⊔ (wTil V₀ V hV L).map g₂⁻¹.toMonoidHom = ⊤ := by

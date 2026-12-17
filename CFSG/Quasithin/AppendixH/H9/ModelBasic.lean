@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H9.NaturalDualModel
 import CFSG.Quasithin.AppendixH.H9.F2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +18,7 @@ variable {n : ℕ}
 private theorem mult_mul_self_eq_one (x : Multiplicative (Fin n → ZMod 2)) : x * x = 1 := by
   apply Multiplicative.toAdd.injective
   rw [toAdd_mul, toAdd_one]
-  exact vec_add_self x.toAdd
+  exact inv_add_self_fin x.toAdd
 
 @[expose] def pairVec (a b : Fin n → ZMod 2) : PairN n :=
   (Multiplicative.ofAdd a, Multiplicative.ofAdd b)
@@ -44,7 +46,7 @@ theorem pairVec_inv (a b : Fin n → ZMod 2) : (pairVec a b)⁻¹ = pairVec a b 
   apply inv_eq_of_mul_eq_one_right
   calc pairVec a b * pairVec a b = pairVec (a + a) (b + b) := pairVec_mul a b a b
     _ = pairVec 0 0 := by
-      rw [show a + a = 0 from vec_add_self a, show b + b = 0 from vec_add_self b]
+      rw [show a + a = 0 from inv_add_self_fin a, show b + b = 0 from inv_add_self_fin b]
     _ = 1 := pairVec_one.symm
 
 theorem pairN_sq (x : PairN n) : x ^ 2 = 1 := by
@@ -386,3 +388,13 @@ theorem mem_perpN {S : Subgroup (PairN n)} {x : PairN n} :
     x ∈ perpN n S ↔ ∀ s ∈ S, polarN n x s = 0 := Iff.rfl
 
 end CFSG.ASVolI.ChH
+
+end
+
+namespace CFSG.ASVolI.ChH.AutPair
+
+public theorem swapN_pairVec_self {n : ℕ} (a : Fin n → ZMod 2) :
+    swapN n (pairVec a a) = pairVec a a := by
+  rw [swapN_pairVec]
+
+end CFSG.ASVolI.ChH.AutPair

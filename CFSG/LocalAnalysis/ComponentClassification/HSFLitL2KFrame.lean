@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KAct
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -23,7 +27,7 @@ theorem eq_one_of_lang {σ : F ≃+* F} (hσσ : ∀ x, σ (σ x) = x) (h2 : (2 
   have h1 := congrArg Matrix.ProjectiveSpecialLinearGroup.toPGL hxy
   rw [map_mul, map_inv, psl2FieldAut_toPGL, toPGL_psl2Sub,
     Matrix.ProjectiveSpecialLinearGroup.toPGL_mk, Matrix.ProjectiveSpecialLinearGroup.toPGL_mk,
-    h826_pglMap_mk, pgl2FieldAut_mk, mul_inv_eq_iff_eq_mul, ← map_mul] at h1
+    h826_pglMap_mk, Quasithin.H13.pgl2FieldAut_mk614, mul_inv_eq_iff_eq_mul, ← map_mul] at h1
   have hB := pgl_eq_one_of_lang hσσ h2 (Matrix.SpecialLinearGroup.toGL X)
     (Matrix.GeneralLinearGroup.map K₀.subtype (Matrix.SpecialLinearGroup.toGL W))
     (by rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix]; exact X.2)
@@ -94,10 +98,10 @@ theorem σσ (x : F) : Fr.σ (Fr.σ x) = x := by
   simpa using this
 
 include Fr in
-theorem two_ne_zero : (2 : F) ≠ 0 := two_ne_zero_of_isOddPrimePower Fr.odd
+theorem two_ne_zero : (2 : F) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card Fr.odd
 
 theorem K₀_odd : IsOddPrimePower (Nat.card Fr.K₀) := by
-  apply isOddPrimePower_of_odd_card
+  apply GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd
   have hFodd : Odd (Nat.card F) := by
     obtain ⟨p, n, -, hpodd, -, hc⟩ := Fr.odd
     rw [hc]
@@ -156,7 +160,7 @@ theorem factorization_card_psl2_K₀ : (Nat.card (PSL2 Fr.K₀)).factorization 2
     exact Subgroup.card_subgroup_dvd_card _
   have hpos : Nat.card (PSL2 Fr.K₀) ≠ 0 := Nat.card_pos.ne'
   have h := (Nat.factorization_le_iff_dvd (by positivity) Nat.card_pos.ne').mpr hdvd 2
-  rw [Nat.factorization_mul (by norm_num) hpos, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hpos, add_apply,
     Nat.Prime.factorization_self Nat.prime_two, factorization_card_psl2 (A := A) Fr.e] at h
   omega
 
@@ -170,8 +174,6 @@ theorem card_le_four {Q : Subgroup (PSL2 Fr.K₀)} (hQ : IsPGroup 2 Q) : Nat.car
   rw [hn]
   calc 2 ^ n ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hn2
     _ = 4 := by norm_num
-
-theorem sq_eq_one_dihedralTwo : ∀ g : DihedralGroup 2, g ^ 2 = 1 := by decide
 
 theorem orderOf_ne_four (w : PSL2 Fr.K₀) : orderOf w ≠ 4 := by
   intro hw
@@ -285,15 +287,15 @@ theorem V_eq (S : Gens A) : ∃ w : X, (w = S.y₀ ∨ w = S.x₀ * S.y₀) ∧ 
     exacts [y8_ne_z8 h'.symm, x8_mul_y8_ne_z8 h'.symm]
   have hzE : ElemAbelianTwo (zpowers S.z) := by
     refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-    · rcases eq_one_or_eq_of_mem_zpowers S.z_sq ha with rfl | rfl <;>
-        rcases eq_one_or_eq_of_mem_zpowers S.z_sq hb with rfl | rfl <;> simp
-    · rcases eq_one_or_eq_of_mem_zpowers S.z_sq ha with rfl | rfl
+    · rcases mem_zpowers_of_sq S.z_sq ha with rfl | rfl <;>
+        rcases mem_zpowers_of_sq S.z_sq hb with rfl | rfl <;> simp
+    · rcases mem_zpowers_of_sq S.z_sq ha with rfl | rfl
       · exact one_pow 2
       · exact S.z_sq
   have hwnot : w ∉ zpowers S.z := fun h =>
-    (eq_one_or_eq_of_mem_zpowers S.z_sq h).elim hw1 hwz
+    (mem_zpowers_of_sq S.z_sq h).elim hw1 hwz
   obtain ⟨-, hmem, hcard⟩ := hzE.sup_zpowers hw2 hwnot (fun a ha => by
-    rcases eq_one_or_eq_of_mem_zpowers S.z_sq ha with rfl | rfl
+    rcases mem_zpowers_of_sq S.z_sq ha with rfl | rfl
     · simp
     · exact (S.z_comm_R hwR).symm)
   rw [Nat.card_zpowers, orderOf_eq_prime S.z_sq S.z_ne_one] at hcard
@@ -306,10 +308,10 @@ theorem V_eq (S : Gens A) : ∃ w : X, (w = S.y₀ ∨ w = S.x₀ * S.y₀) ∧ 
   constructor
   · intro hv
     rcases hmem v hv with h | h
-    · rcases eq_one_or_eq_of_mem_zpowers S.z_sq h with rfl | rfl
+    · rcases mem_zpowers_of_sq S.z_sq h with rfl | rfl
       · exact Or.inl rfl
       · exact Or.inr (Or.inl rfl)
-    · rcases eq_one_or_eq_of_mem_zpowers S.z_sq h with h' | h'
+    · rcases mem_zpowers_of_sq S.z_sq h with h' | h'
       · refine Or.inr (Or.inr (Or.inl ?_))
         calc v = v * w * w⁻¹ := by group
           _ = w := by rw [h', one_mul, hwinv]
@@ -318,9 +320,9 @@ theorem V_eq (S : Gens A) : ∃ w : X, (w = S.y₀ ∨ w = S.x₀ * S.y₀) ∧ 
           _ = S.z * w := by rw [h', hwinv]
   · rintro (rfl | rfl | rfl | rfl)
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem eq_one_of_conj (C : A.CaseK) (S : Gens A) {n v : X}
     (hn : n ∈ centralizer ({t} : Set X)) (hv : v ∈ Fr.V) (c : ℕ)

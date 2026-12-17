@@ -46,6 +46,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 
 public noncomputable section
 
@@ -93,7 +94,7 @@ theorem wedgeCoord4_map (g : Matrix (Fin 4) (Fin 4) K) (x : ⋀[K]^2 (Fin 4 → 
       exteriorPower.map_apply_ιMulti, Matrix.mulVecLin_apply]
     rw [wedgeCoord4_ιMulti]
     simp only [mulVec, dotProduct, Fin.sum_univ_succ, Fin.sum_univ_zero, wedgeCoord4_ιMulti,
-      Function.comp_apply, Matrix.toLin'_apply]
+      Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     fin_cases k <;> simp [wedgeMat4, pr4] <;> ring
   exact LinearMap.congr_fun h x
 
@@ -114,10 +115,6 @@ theorem wedgeCoord4_surjective : Function.Surjective (wedgeCoord4 (K := K)) := b
   funext l
   simp [Finset.sum_apply, Pi.single_apply]
 
-theorem finrank_wedge4 : Module.finrank K (⋀[K]^2 (Fin 4 → K)) = 6 := by
-  rw [exteriorPower.finrank_eq, Module.finrank_fin_fun]
-  rfl
-
 theorem wedgeCoord4_bijective : Function.Bijective (wedgeCoord4 (K := K)) := by
   have h : Module.finrank K (⋀[K]^2 (Fin 4 → K)) = Module.finrank K (Fin 6 → K) := by
     rw [finrank_wedge4, Module.finrank_fin_fun]
@@ -134,3 +131,13 @@ theorem wedgeEquiv4_apply (x : ⋀[K]^2 (Fin 4 → K)) : wedgeEquiv4 K x = wedge
 end B5FinWedge
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.B513N
+
+public theorem card_wedge4 : Nat.card (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) = 2 ^ 6 := by
+  rw [Nat.card_congr (Multiplicative.toAdd.trans (Equiv.ofBijective _
+    (B5FinWedge.wedgeCoord4_bijective (K := ZMod 2)))), Nat.card_fun, Nat.card_fin, Nat.card_zmod]
+
+end CFSG.Quasithin.B513N

@@ -82,7 +82,7 @@ theorem exists_minBad {d e : G} (hd : d ∈ Tim78.classD V) (he : e ∈ Tim78.cl
     rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup,
       CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
   have hcard : Nat.card U = Nat.card ↥(conjSubgroup g V ⊔ C') := by
-    rw [hU, card_conjSubgroup]
+    rw [hU, Stroth80.natCard_conjSubgroup]
   refine ⟨U, B, α, β, hB, rfl, hα, hβ, hbad', ?_⟩
   intro Y hY
   rw [hcard, hXcard]

@@ -12,10 +12,6 @@ open W183K3
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-private theorem w183k3_kern2_finite_lgl : Finite (LGL 2 V) :=
-  Finite.of_injective (fun _e : LGL 2 V => fun v : V => _e v)
-    (fun _e _f h => LinearEquiv.ext (congrFun h))
-
 namespace Assumption131
 
 variable {G : Subgroup (LGL 2 V)} {Γ : Set (Subgroup (LGL 2 V))}
@@ -151,7 +147,7 @@ theorem false_of_two_kernels_quasi (h : Assumption131 G Γ VA i)
         exact (Subgroup.mem_normalizer_iff.mp (hL₂norm hy) k).mp hk.1
       · show y * k * y⁻¹ ∈ L₂
         exact L₂.mul_mem (L₂.mul_mem hy hk.2) (L₂.inv_mem hy)
-    have : Finite (LGL 2 V) := w183k3_kern2_finite_lgl
+    have : Finite (LGL 2 V) := w183_finite_lgl
     have : Finite ↥L₂ := Subtype.finite
     rcases quasi_normal_dichotomy (L := L₂) (K := A ⊓ L₂) hq₂ hKL₂ hKn with hcent | htop
     · have hAL₂bot : A ⊓ L₂ = ⊥ := by

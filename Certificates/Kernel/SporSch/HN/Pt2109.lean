@@ -12,6 +12,8 @@ public import CFSG.Certificates.Kernel.SporSch.HNXPtLSound
 public import CFSG.Certificates.Kernel.VecKTrees
 public import CFSG.Sporadic.HNSchreier.ThreeCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Certificates.Kernel.HNLocal.Mat
 
 public section
 
@@ -209,7 +211,7 @@ theorem subI_sound {W : ℕ} (hW : Canon 5 133 13 W) :
     unfold CFSG.KC.LL.HN.subI
     congr 1
   rw [e]
-  exact CFSG.KS.HNLocal.subOne_sound CFSG.KD.OrdHN.consts hW
+  exact HNLocal.MatPf.subOne_sound' CFSG.KD.OrdHN.consts hW
 
 theorem card_fix_of {g : JH} {W G N : ℕ} (hW : Canon 5 133 13 W)
     (hm : OM W = matJ g) (hG : trM (CFSG.KC.LL.HN.subI W) = G)
@@ -224,12 +226,6 @@ theorem card_fix_of {g : JH} {W G N : ℕ} (hW : Canon 5 133 13 W)
   rw [(subI_sound hW).2, hm, ← PK_eq hi', Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero,
     ← PK_gi g hi']
   exact ⟨fun h => by rw [h], fun h => PK_injective _ (gi_lt _ hi') _ hi' h⟩
-
-theorem countP_range (n : ℕ) (p : ℕ → Bool) :
-    (List.range n).countP p = ((Finset.range n).filter fun i => p i = true).card := by
-  rw [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card, List.countP_eq_length_filter]
-  simp
 
 theorem fixList_of {g : JH} {W : ℕ} {L : List ℕ}
     (hW : Canon 5 133 13 W) (hm : OM W = matJ g)
@@ -251,7 +247,7 @@ theorem fixList_of {g : JH} {W : ℕ} {L : List ℕ}
     rw [e] at hfx
     rw [arrJ_get _ (hlt _ (List.getElem_mem hk)), hfx]
     simp [hlt _ (List.getElem_mem hk)]
-  · rw [countP_range, ← hcard]
+  · rw [CFSG.countP_range, ← hcard]
     refine congrArg Finset.card (Finset.filter_congr fun i hi => ?_)
     rw [arrJ_get _ (Finset.mem_range.1 hi)]
     simp
@@ -720,16 +716,16 @@ theorem threeChecks_ok : threeChecks (hnsData.orbit ()) = true := by
   rw [pword_arrJ SJ_arrs _ (hl1 0 (by norm_num)), pword_arrJ SJ_arrs _ (hl1 2 (by norm_num))]
   simp only [Bool.and_eq_true, beq_iff_eq, and_assoc]
   refine ⟨trivial, strongOK_arrJ HNStrong.strong_parts.1 (by omega) words_lt, z1, z2, ?_, z3, z4, ?_,
-    ?_, plettersOK_iff.2 hl4, z5, ?_, by simp, by simp, all_size _, all_size _, T0.1.ok, T1.1.ok,
+    ?_, CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 hl4, z5, ?_, by simp, by simp, all_size _, all_size _, T0.1.ok, T1.1.ok,
     T2.1.ok, T3.1.ok, T0.2.1.trans p0, T1.2.1.trans p1, T2.2.1.trans p2, T3.2.trans p3, ?_⟩
   · refine CFSG.ONSchreier.allBelowN_iff.2 fun k hk => ?_
-    rw [pword_arrJ SJ_arrs _ (hl1 k hk), plettersOK_iff.2 (hl1 k hk), fix_S hk]
+    rw [pword_arrJ SJ_arrs _ (hl1 k hk), CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 (hl1 k hk), fix_S hk]
     rfl
   · refine CFSG.ONSchreier.allBelowN_iff.2 fun j hj => ?_
-    rw [plettersOK_iff.2 (hl2 j hj), ofFn_get8 (f := fun j => arrJ (C1J j)) hj, pcomp_arrJ,
+    rw [CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 (hl2 j hj), ofFn_get8 (f := fun j => arrJ (C1J j)) hj, pcomp_arrJ,
       pcomp_arrJ, comm1 hj, peq_refl]
     rfl
-  · exact CFSG.ONSchreier.allBelowN_iff.2 fun j hj => plettersOK_iff.2 (hl3 j hj)
+  · exact CFSG.ONSchreier.allBelowN_iff.2 fun j hj => CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.2 (hl3 j hj)
   · refine CFSG.ONSchreier.allBelowN_iff.2 fun j hj => ?_
     rw [ofFn_get7 (f := fun j => arrJ (C3J j)) hj, pcomp_arrJ, pcomp_arrJ, comm3 hj, peq_refl]
   · rw [List.all_eq_true]

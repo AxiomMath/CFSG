@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -26,30 +28,7 @@ theorem exists_involution_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G
   refine ⟨e.symm g, fun h1 => hg1 ?_, by rw [← map_pow, hg2, map_one]⟩
   rw [← e.apply_symm_apply g, h1, map_one]
 
-theorem exists_involution_PSL2 (F : Type*) [Field F] :
-    ∃ h : ProjectiveSpecialLinearGroup (Fin 2) F, h ≠ 1 ∧ h ^ 2 = 1 := by
-  let w : SpecialLinearGroup (Fin 2) F := ⟨!![0, 1; -1, 0], by simp [det_fin_two]⟩
-  refine ⟨QuotientGroup.mk w, ?_, ?_⟩
-  · rw [Ne, QuotientGroup.eq_one_iff, Matrix.SpecialLinearGroup.mem_center_iff]
-    rintro ⟨r, -, hr⟩
-    have h01 := congrFun (congrFun hr 0) 1
-    simp [w] at h01
-  · rw [sq, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff,
-      Matrix.SpecialLinearGroup.mem_center_iff]
-    refine ⟨-1, by rw [Fintype.card_fin, neg_one_sq], ?_⟩
-    rw [Matrix.SpecialLinearGroup.coe_mul]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [w, Matrix.mul_apply, Fin.sum_univ_two]
-
 variable {p : ℕ} [hp : Fact p.Prime]
-
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have := Nat.le_of_dvd (by norm_num) h'
-  have := hp.out.two_le
-  omega
 
 theorem neg_one_mem_of_involution (hp2 : p ≠ 2) {J : Subgroup (GL (Fin 2) (ZMod p))}
     {g : SpecialLinearGroup (Fin 2) (ZMod p)} (hg : Matrix.SpecialLinearGroup.toGL g ∈ J)
@@ -70,7 +49,7 @@ theorem neg_one_mem_of_involution (hp2 : p ≠ 2) {J : Subgroup (GL (Fin 2) (ZMo
     apply hg1
     rw [QuotientGroup.eq_one_iff, Matrix.SpecialLinearGroup.mem_center_iff]
     rw [show r = 1 by linear_combination h1, one_smul] at hsq
-    rcases eq_one_or_neg_one_of_sq_eq_one (two_ne_zero_zmod hp2) g.2 hsq with h | h
+    rcases eq_one_or_neg_one_of_sq_eq_one (two_ne_zero_of_ne_two hp2) g.2 hsq with h | h
     · exact ⟨1, one_pow _, by rw [h]; ext i j; simp [Matrix.scalar_apply]⟩
     · refine ⟨-1, by rw [Fintype.card_fin, neg_one_sq], ?_⟩
       rw [h]
@@ -160,9 +139,23 @@ theorem neg_one_mem_of_perfect
     have : Group.IsSolvable H := Group.isSolvable_of_ker_le_range N.subtype
       (QuotientGroup.mk' N) (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
     exact Group.IsPerfect.not_isSolvable H this
-  · exact exists_involution_of_mulEquiv ePSL (exists_involution_PSL2 _)
+  · exact exists_involution_of_mulEquiv ePSL (exists_involution_psl2 _)
   · exfalso
     have := Nat.le_of_dvd one_pos hm2
     omega
 
 end CFSG.SectionRank.Ccomm
+
+end
+
+namespace CFSG.Quasithin.A313
+open Matrix
+
+public theorem card_center_sl2 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
+    Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) (ZMod r))) = 2 := by
+  have := Fact.mk hr
+  have e := Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (i := (0 : Fin 2)) (R := ZMod r)
+  rw [Nat.card_congr e.toEquiv]
+  exact card_rootsOfUnity_two (two_ne_zero_of_ne_two hr2)
+
+end CFSG.Quasithin.A313

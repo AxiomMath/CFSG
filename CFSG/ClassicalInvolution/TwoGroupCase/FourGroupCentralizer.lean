@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,33 +43,6 @@ theorem orderOf_z (h : FourCentralizer S r z) : orderOf z = 2 :=
 section Basic
 
 variable {G : Type u} [Group G]
-
-theorem mem_zpowers_iff_of_mul_self_eq_one {z y : G} (hz : z * z = 1) (hz1 : z ≠ 1) :
-    y ∈ Subgroup.zpowers z ↔ y = 1 ∨ y = z := by
-  have hord : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz) hz1
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have h := zpow_mod_orderOf z k
-    rw [hord] at h
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [← h]
-      simp [h0]
-    · right
-      rw [← h]
-      simp [h1]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem normal_zpowers_of_central {z : G} (hz : ∀ s : G, s * z = z * s) :
-    (Subgroup.zpowers z).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  have hc : Commute g (z ^ k) := Commute.zpow_right (hz g) k
-  rw [show g * z ^ k * g⁻¹ = z ^ k from by rw [hc.eq]; group]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers z) k
 
 theorem mk_eq_mk_iff_of_zpowers {z : G} [(Subgroup.zpowers z).Normal] (hz : z * z = 1)
     (hz1 : z ≠ 1) {x y : G} :
@@ -365,7 +339,7 @@ theorem exists_cyclic_index_two :
     intro S _ _ r z h hcard
     classical
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hnorm : (Subgroup.zpowers z).Normal := normal_zpowers_of_central h.z_central
+    have hnorm : (Subgroup.zpowers z).Normal := zpowers_normal_of_central h.z_central
     obtain ⟨m', rfl⟩ : ∃ m', m = m' + 3 := ⟨m - 3, by omega⟩
     have hcardN : Nat.card (Subgroup.zpowers z) = 2 := by
       rw [Nat.card_zpowers, h.orderOf_z]

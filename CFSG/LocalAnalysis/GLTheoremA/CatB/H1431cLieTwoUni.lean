@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClUni
 public import CFSG.HardMathSupport.Dickson.Bal207.ExcU62
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoF4
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 
 public section
 
@@ -41,7 +43,7 @@ theorem lieSTwo_u62_card (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S]
     (hn : Nontrivial (PSimple 3 J)) :
     Nat.card (PSimple 3 J) = 25920 ∨ Nat.card (PSimple 3 J) = 13685760 ∨
       Nat.card (PSimple 3 J) = 504 := by
-  obtain ⟨hp, hf⟩ := I1431C2.cl_primePower_card_two hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hsh := lieSTwo_compShape_u62 hv hp hf e hα3 hα1
   have hlay := hsh.layer _ hJ.1 (glaPComponent_perfect hJ)
   have hJc := (glaPComponent_isComponent_of_le_layer hJ hlay).1
@@ -93,7 +95,7 @@ theorem lieSTwo_u62_noSp (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S]
       norm_num
     rcases lieSTwo_u62_card hLO hv hq e hα3 hα1 hJ inferInstance with h | h | h <;> omega
   · rintro ⟨J, hJ, hT⟩
-    have hc := lieSTwo_card_sp48 hLO hT
+    have hc := S8.L84.ClsRed.card_sp48 hLO hT
     have : Nontrivial (PSimple 3 J) := by
       rw [← Finite.one_lt_card_iff_nontrivial, hc]
       norm_num

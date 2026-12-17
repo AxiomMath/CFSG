@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.NQCatUnitaryThree
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -9,16 +14,6 @@ namespace CFSG.Quasithin.H13.NQCat
 
 open Subgroup Module CFSG.Quasithin
 open scoped Matrix
-
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  have : Nontrivial Q := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have : Subsingleton (Q ⧸ center Q) := (QuotientGroup.mk'_surjective (center Q)).subsingleton
-    exact hab (Subsingleton.elim _ _)
-  exact Group.IsPerfect.not_isSolvable Q
 
 theorem isQuasisimple_quotient_pCore_of_ker {L G' : Type*} [Group L] [Group G'] [Finite L]
     (ρ : L →* G') (hker : IsPGroup 2 ρ.ker) (hJ : CFSG.IsQuasisimple ρ.range) :
@@ -35,7 +30,7 @@ theorem isQuasisimple_quotient_pCore_of_ker {L G' : Type*} [Group L] [Group G'] 
   have hO'c : (CFSG.pCore 2 L).map ρ.rangeRestrict ≤ center ρ.range := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hJ hO'n with htop | hc
     · exfalso
-      apply not_isSolvable_of_isQuasisimple hJ
+      apply RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hJ
       have h2 : IsPGroup 2 (⊤ : Subgroup ρ.range) := htop ▸ hO'p
       have h3 : IsPGroup 2 ρ.range := h2.of_equiv Subgroup.topEquiv
       have := h3.isNilpotent
@@ -69,7 +64,7 @@ theorem isQuasisimple_quotient_pCore_of_mulEquiv {B L : Type*} [Group B] [Group 
   have : (CFSG.pCore 2 B).Normal := CFSG.pCore_normal
   have : (CFSG.pCore 2 L).Normal := CFSG.pCore_normal
   have e' : B ⧸ CFSG.pCore 2 B ≃* L ⧸ CFSG.pCore 2 L :=
-    QuotientGroup.congr _ _ e (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 e)
+    QuotientGroup.congr _ _ e (pCore_map_iso 2 e)
   exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e').2 h
 
 theorem mul_self_eq_one_of_flag {k V : Type*} [Field k] [CharP k 2] [AddCommGroup V]
@@ -86,21 +81,17 @@ theorem mul_self_eq_one_of_flag {k V : Type*} [Field k] [CharP k 2] [AddCommGrou
     _ = v + (((g : V →ₗ[k] V) v - v) + ((g : V →ₗ[k] V) v - v)) := by abel
     _ = v := by rw [← two_smul k, CharTwo.two_eq_zero, zero_smul, add_zero]
 
-theorem isPGroup_two_of_mul_self {G : Type*} [Group G] {K : Subgroup G}
-    (h : ∀ x ∈ K, x * x = 1) : IsPGroup 2 K := fun x =>
-  ⟨1, Subtype.ext (by rw [pow_one, sq, Subgroup.coe_mul, Subgroup.coe_one]; exact h x x.2)⟩
-
 theorem quasisimple_quotient_of_two_dim_rep {k : Type*} [Field k] [Finite k] [CharP k 2]
     {M : Type*} [Group M] [Finite M] {Q : Type*} [AddCommGroup Q] [Module k Q]
     [FiniteDimensional k Q] (hQ : finrank k Q = 2) (ρ : M →* LinearMap.GeneralLinearGroup k Q)
     (hker : IsPGroup 2 ρ.ker) (hM : (⊤ : Subgroup M) ∈ cComp (⊤ : Subgroup M)) :
     CFSG.IsQuasisimple (M ⧸ CFSG.pCore 2 M) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (LinearMap.GeneralLinearGroup k Q) := LocDbl.finite_GL
+  have : Finite (LinearMap.GeneralLinearGroup k Q) := finite_GL
   have hsolv : Group.IsSolvable ρ.ker := by
     have := hker.isNilpotent
     infer_instance
-  have hJ := LocDbl.map_mem_cComp_of_ker ρ hsolv hM
+  have hJ := NQTerm.map_mem_cComp_of_isSolvable_ker ρ hsolv hM
   rw [← MonoidHom.range_eq_map] at hJ
   have hq := (LocDbl.cComp_quasisimple_and_subsingleton_of_finrank_two (p := 2) hQ
     ρ.range).1 ρ.range hJ
@@ -115,7 +106,7 @@ theorem flag_conclusions {k V : Type*} [Field k] [Finite k] [CharP k 2] [AddComm
       (L ∈ cComp L → CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (LinearMap.GeneralLinearGroup k V) := LocDbl.finite_GL
+  have : Finite (LinearMap.GeneralLinearGroup k V) := finite_GL
   have hd1 : 1 ≤ finrank k W := Submodule.one_le_finrank_iff.mpr hW0
   have hd2 : finrank k W < 3 := hV ▸ Submodule.finrank_lt hWtop
   have hbot : ∀ g ∈ L, ∀ a ∈ (⊥ : Submodule k V), (g : V →ₗ[k] V) a ∈ (⊥ : Submodule k V) :=
@@ -152,7 +143,7 @@ theorem flag_conclusions {k V : Type*} [Field k] [Finite k] [CharP k 2] [AddComm
           h1] at h
         omega
       refine quasisimple_quotient_of_two_dim_rep hQ ρ
-        (isPGroup_two_of_mul_self fun x hx => ?_) (hcomp hL)
+        (isPGroup_of_mul_self fun x hx => ?_) (hcomp hL)
       have hx' : CFSG.LinearAlgebra.SteinbergBQ.segRep L (A := W) (B := ⊤)
           (fun _ _ _ _ => Submodule.mem_top) hLW x = 1 := by
         have := congrArg Units.val (MonoidHom.mem_ker.mp hx)
@@ -194,7 +185,7 @@ theorem flag_conclusions {k V : Type*} [Field k] [Finite k] [CharP k 2] [AddComm
           finrank_bot, h2] at h
         omega
       refine quasisimple_quotient_of_two_dim_rep hQ ρ
-        (isPGroup_two_of_mul_self fun x hx => ?_) (hcomp hL)
+        (isPGroup_of_mul_self fun x hx => ?_) (hcomp hL)
       have hx' : CFSG.LinearAlgebra.SteinbergBQ.segRep L (A := ⊥) (B := W) hLW hbot x = 1 := by
         have := congrArg Units.val (MonoidHom.mem_ker.mp hx)
         rwa [hρ, MonoidHom.coe_toHomUnits, Units.val_one] at this
@@ -223,7 +214,7 @@ theorem commutator_pCore_eq_bot_of_scalar_quotient {k : Type*} [Field k] [Finite
     rw [MonoidHom.range_eq_map]
     exact map_mono le_top
   have : (CFSG.pCore ℓ B).Normal := CFSG.pCore_normal
-  have hNn := map_subgroupOf_range_normal β (CFSG.pCore ℓ B)
+  have hNn := normal_image_in_range β (CFSG.pCore ℓ B)
   have hNp : IsPGroup ℓ ((CFSG.pCore ℓ B).map β) := CFSG.pCore_isPGroup.map β
   have hc := degree_three_scalar_quotient_normal_coprime_prime_subgroup_central D hD hB' hNB hNn
     hℓ hℓp hNp
@@ -288,7 +279,7 @@ theorem char_two_degree_three_scalar_quotient_Ccomponents_quasisimple_two_core_q
   have hθ : Function.Injective θ :=
     Matrix.GeneralLinearGroup.toLin.injective.comp Γ.subtype_injective
   have hV3 : finrank k (Fin 3 → k) = 3 := Module.finrank_fin_fun k
-  have : Finite (LinearMap.GeneralLinearGroup k (Fin 3 → k)) := LocDbl.finite_GL
+  have : Finite (LinearMap.GeneralLinearGroup k (Fin 3 → k)) := finite_GL
   have hQp : IsPGroup 2 (Q.map θ) := (P₀.isPGroup.map _).map θ
   have hQne : Q.map θ ≠ ⊥ := by
     have hN₂ne : (CFSG.pCore 2 ↥B).map β ≠ ⊥ := fun h =>
@@ -313,7 +304,7 @@ theorem char_two_degree_three_scalar_quotient_Ccomponents_quasisimple_two_core_q
     rw [Subgroup.isPerfect_iff] at h1
     rw [hL₀def, ← Subgroup.map_commutator, h1]
   have : (CFSG.pCore 2 ↥B).Normal := CFSG.pCore_normal
-  have hNn := map_subgroupOf_range_normal β (CFSG.pCore 2 ↥B)
+  have hNn := normal_image_in_range β (CFSG.pCore 2 ↥B)
   have hNB : (CFSG.pCore 2 ↥B).map β ≤ β.range := by
     rw [MonoidHom.range_eq_map]
     exact map_mono le_top
@@ -321,7 +312,7 @@ theorem char_two_degree_three_scalar_quotient_Ccomponents_quasisimple_two_core_q
       Set (Γ ⧸ D)) := (normal_subgroupOf_iff_le_normalizer hNB).mp hNn
   have hL₀Q : L₀ ≤ normalizer (Q : Set Γ) :=
     (map_subtype_le _).trans (((comap_mono hrangeN).trans (le_normalizer_comap π)).trans
-      (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _))
   have hLperf : ⁅L₀.map θ, L₀.map θ⁆ = L₀.map θ := by rw [← Subgroup.map_commutator, hL₀perf]
   have hLQ : L₀.map θ ≤ normalizer ((Q.map θ : Subgroup _) : Set _) :=
     (map_mono hL₀Q).trans (le_normalizer_map θ)

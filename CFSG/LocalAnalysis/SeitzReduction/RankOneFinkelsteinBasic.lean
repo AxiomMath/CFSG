@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78FinkelsteinBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -111,7 +112,7 @@ theorem fix_le_center [Finite U] : fixSubgroup t ≤ Subgroup.center U := by
   have := h.nontrivial
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnt := h.pgroup.center_nontrivial
-  refine h.fix_le_of_invariant (fun x hx => map_mem_center t hx) (fun x hx => map_mem_center y hx)
+  refine h.fix_le_of_invariant (fun x hx => aut_mem_center t hx) (fun x hx => aut_mem_center y hx)
     ?_
   exact (Subgroup.nontrivial_iff_ne_bot _).mp hnt
 

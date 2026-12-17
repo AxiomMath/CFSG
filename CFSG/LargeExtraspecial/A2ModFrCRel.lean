@@ -55,10 +55,10 @@ theorem mat_sumNeg (i j : Fin k) :
   rfl
 
 theorem sumPos_comm (i j : Fin k) : (sumPos i j : StatedSp k F) = sumPos j i :=
-  ext_mat (by rw [mat_sumPos, mat_sumPos, add_comm])
+  RankThree.GF2n.Tim79a.tim79a_spMat_inj (by rw [mat_sumPos, mat_sumPos, add_comm])
 
 theorem sumNeg_comm (i j : Fin k) : (sumNeg i j : StatedSp k F) = sumNeg j i :=
-  ext_mat (by rw [mat_sumNeg, mat_sumNeg, add_comm])
+  RankThree.GF2n.Tim79a.tim79a_spMat_inj (by rw [mat_sumNeg, mat_sumNeg, add_comm])
 
 theorem single_mul_single_ite {ι : Type*} [DecidableEq ι] [Fintype ι] (i j l m : ι) (a b : F) :
     single i j a * single l m b = if j = l then single i m (a * b) else 0 := by
@@ -86,7 +86,7 @@ theorem mat_longWeyl (m : Fin k) :
   unit_simp []
 
 theorem longWeyl_mul_self (m : Fin k) : (longWeyl m : StatedSp k F) * longWeyl m = 1 := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, mat_longWeyl, map_one, ← fromBlocks_one]
   unit_simp []
 
@@ -95,27 +95,27 @@ theorem longWeyl_inv (m : Fin k) : (longWeyl m : StatedSp k F)⁻¹ = longWeyl m
 
 theorem commute_longWeyl_levZ {i j m : Fin k} (hij : i ≠ j) (him : i ≠ m) (hjm : j ≠ m) :
     Commute (longWeyl m : StatedSp k F) (levZ (elemTv i j)) := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, mat_longWeyl, mat_levZ_elemTv hij]
   unit_simp [him, hjm, him.symm, hjm.symm]
 
 theorem longWeyl_conj_levZ_left {i m : Fin k} (him : i ≠ m) :
     longWeyl m * levZ (elemTv i m) * (longWeyl m)⁻¹ = (sumPos i m : StatedSp k F) := by
   rw [longWeyl_inv]
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, mat_longWeyl, mat_levZ_elemTv him, mat_sumPos]
   unit_simp [him, him.symm]
 
 theorem longWeyl_conj_levZ_right {i m : Fin k} (him : i ≠ m) :
     longWeyl m * levZ (elemTv m i) * (longWeyl m)⁻¹ = (sumNeg i m : StatedSp k F) := by
   rw [longWeyl_inv]
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, mat_longWeyl, mat_levZ_elemTv him.symm, mat_sumNeg]
   unit_simp [him, him.symm]
 
 theorem commute_longPos_levZ {i j m : Fin k} (hij : i ≠ j) (hjm : j ≠ m) :
     Commute (longPos m : StatedSp k F) (levZ (elemTv i j)) := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, mat_longPos, mat_levZ_elemTv hij]
   unit_simp [hjm, hjm.symm]
 
@@ -123,7 +123,7 @@ theorem longPos_conj_levZ {i m : Fin k} (him : i ≠ m) :
     longPos m * levZ (elemTv i m) * (longPos m)⁻¹ =
       (levZ (elemTv i m) * sumPos i m * longPos i : StatedSp k F) := by
   rw [longPos_inv]
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, map_mul, map_mul, mat_longPos, mat_levZ_elemTv him, mat_sumPos,
     mat_longPos]
   unit_simp [him, him.symm]
@@ -132,7 +132,7 @@ theorem longPos_conj_sumNeg {i m : Fin k} (him : i ≠ m) :
     longPos m * sumNeg i m * (longPos m)⁻¹ =
       (levZ (elemTv m i) * sumNeg i m * longNeg i : StatedSp k F) := by
   rw [longPos_inv]
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, map_mul, map_mul, mat_longPos, mat_sumNeg, mat_levZ_elemTv him.symm,
     mat_longNeg]
   unit_simp [him, him.symm]
@@ -140,7 +140,7 @@ theorem longPos_conj_sumNeg {i m : Fin k} (him : i ≠ m) :
 theorem commute_sumPos_levZ {i j p m : Fin k} (hij : i ≠ j) (hpm : p ≠ m)
     (h₁ : j = p → i = m) (h₂ : j = m → i = p) :
     Commute (sumPos p m : StatedSp k F) (levZ (elemTv i j)) := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, mat_sumPos, mat_levZ_elemTv hij]
   rcases eq_or_ne j p with rfl | hjp
   · obtain rfl := h₁ rfl
@@ -153,7 +153,7 @@ theorem commute_sumPos_levZ {i j p m : Fin k} (hij : i ≠ j) (hpm : p ≠ m)
 theorem commute_sumNeg_levZ {i j p m : Fin k} (hij : i ≠ j) (hpm : p ≠ m)
     (h₁ : i = p → j = m) (h₂ : i = m → j = p) :
     Commute (sumNeg p m : StatedSp k F) (levZ (elemTv i j)) := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, mat_sumNeg, mat_levZ_elemTv hij]
   rcases eq_or_ne i p with rfl | hip
   · obtain rfl := h₁ rfl

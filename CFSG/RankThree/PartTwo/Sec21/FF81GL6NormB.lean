@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81GL6Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -19,8 +20,6 @@ private theorem nb_ne_add3 : ∀ a : Fin 6, a.val < 3 → a ≠ a + 3 := by deci
 
 private theorem nb_disj : ∀ a b r : Fin 6, a.val < 3 → b.val < 3 → a ≠ b →
     (r = a ∨ r = a + 3) → r + 3 ≠ b ∧ r + 3 ≠ b + 3 := by decide
-
-private theorem nb_two_mul : ∀ u v : ZMod 2, u * v + v * u = 0 := by decide
 
 private theorem nb_final : ∀ p q r s : ZMod 2, ¬(p = 0 ∧ q = 0) → ¬(r = 0 ∧ s = 0) →
     ¬(p = r ∧ q = s) → p * s + q * r = 1 := by decide
@@ -107,7 +106,7 @@ private theorem nb_e_eq {a : Fin 6} (ha : a.val < 3) {x y : Fin 6 → ZMod 2} (h
     · rw [h2]
       simp only [Pi.single_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       rw [ite_eq_right hne.symm]
-      exact (nb_two_mul _ _).symm
+      exact (zmod_two_mul_add_mul _ _).symm
     · simp [h1, hx r h1 h2, hy r h1 h2]
 
 private theorem nb_f_eq {a : Fin 6} (ha : a.val < 3) {x y : Fin 6 → ZMod 2} (hx : OnPair a x)
@@ -123,7 +122,7 @@ private theorem nb_f_eq {a : Fin 6} (ha : a.val < 3) {x y : Fin 6 → ZMod 2} (h
     · rw [h2]
       simp only [Pi.single_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       rw [ite_eq_right hne]
-      exact (nb_two_mul _ _).symm
+      exact (zmod_two_mul_add_mul _ _).symm
     · simp [h1, hx r h2 h1, hy r h2 h1]
 
 theorem Bf_same {a : Fin 6} (ha : a.val < 3) {x y : Fin 6 → ZMod 2} (hx : OnPair a x)

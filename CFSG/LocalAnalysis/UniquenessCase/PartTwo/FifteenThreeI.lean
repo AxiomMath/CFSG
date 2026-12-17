@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeG
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeI1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeIE
 import CFSG.LocalAnalysis.WeakClosure81.FiveSixOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem s15_Three_card_alt_five {X : Type} [Group X] (h : UC22.IsAlt X 5) : Nat.card X = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem s15_Three_prime_dvd_168 {q : ℕ} (hq : q.Prime) (h : q ∣ 168) : q = 2 ∨ q = 3 ∨ q = 7 := by
-  have hle : q ≤ 168 := Nat.le_of_dvd (by norm_num) h
-  interval_cases q <;> first | omega | exact absurd hq (by norm_num)
-
-theorem s15_Three_prime_dvd_60 {q : ℕ} (hq : q.Prime) (h : q ∣ 60) : q = 2 ∨ q = 3 ∨ q = 5 := by
-  have hle : q ≤ 60 := Nat.le_of_dvd (by norm_num) h
-  interval_cases q <;> first | omega | exact absurd hq (by norm_num)
 
 section Big
 
@@ -150,7 +138,7 @@ theorem s15_Three_sig_big (hgapSig : S15ThreeSigSubPiGap D) (hgapRank : S15Three
       intro r hr
       have hd := hdvd r hr
       rw [WeakClosure81.card_eq_of_isL3 hL3'] at hd
-      rcases s15_Three_prime_dvd_168 (D.sig_prime r hr).1 hd with h | h | h
+      rcases prime_dvd_168 (D.sig_prime r hr).1 hd with h | h | h
       · exact absurd h (hq2 r hr)
       · exact absurd h (hq3 r hr)
       · exact h
@@ -163,7 +151,7 @@ theorem s15_Three_sig_big (hgapSig : S15ThreeSigSubPiGap D) (hgapRank : S15Three
       intro r hr
       have hd := hdvd r hr
       rw [s15_Three_card_alt_five hA5'] at hd
-      rcases s15_Three_prime_dvd_60 (D.sig_prime r hr).1 hd with h | h | h
+      rcases prime_dvd_sixty (D.sig_prime r hr).1 hd with h | h | h
       · exact absurd h (hq2 r hr)
       · exact absurd h (hq3 r hr)
       · exact h

@@ -35,17 +35,6 @@ theorem letterTab_TR {n : Nat} {α αi β βi : Table} {fa fai fb fbi : Nat → 
     · exact hb
     · exact hbi
 
-theorem compT_TR {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (hQ : TR n Q g) :
-    TR n (compT n P Q) fun x => f (g x) := by
-  refine ⟨by simp [compT], fun i hi => ?_⟩
-  obtain ⟨hg, hgl⟩ := hQ.2 i hi
-  obtain ⟨hf, hfl⟩ := hP.2 (g i) hgl
-  refine ⟨?_, hfl⟩
-  unfold ap compT
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-  unfold ap at hg hf
-  rw [hg, hf]
-
 theorem wordTab_TR {n : Nat} (hn : n < 2 ^ 32) {α αi β βi : Table} {F : Nat × Bool → Nat → Nat}
     (hL : ∀ l, TR n (letterTab α αi β βi l) (F l)) :
     ∀ v : List (Nat × Bool), TR n (wordTab n α αi β βi v) (wordF F v)

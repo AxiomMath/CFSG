@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Stroth77.Section223Step
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,20 +15,12 @@ namespace S223
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_of_mem_sup {K L H : Subgroup G} {g : G}
-    (hK : ∀ k ∈ K, g * k * g⁻¹ ∈ H) (hL : ∀ l ∈ L, g * l * g⁻¹ ∈ H) {y : G}
-    (hy : y ∈ K ⊔ L) : g * y * g⁻¹ ∈ H := by
-  have hle : K ⊔ L ≤ H.comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun k hk => by simpa [MulAut.conj_apply] using hK k hk)
-      (fun l hl => by simpa [MulAut.conj_apply] using hL l hl)
-  simpa [MulAut.conj_apply] using hle hy
-
 theorem mem_normalizer_mho_sup_omegaIn [Finite G] {D : Subgroup G}
     (hcomm : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x) (N i : ℕ) {g : G}
     (hg : g ∈ Subgroup.normalizer (D : Set G)) :
     g ∈ Subgroup.normalizer
       ((GroupTheory.HuppertProduct.mho D N ⊔ omegaIn i D : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup (fun k hk => ?_)
+  refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_sup (fun k hk => ?_)
     (fun l hl => ?_) hy
   · exact Subgroup.mem_sup_left
       (conj_mem_mho (fun s hs => (Subgroup.mem_normalizer_iff.mp hg s).mp hs) hk)

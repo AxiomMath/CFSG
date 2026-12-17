@@ -17,7 +17,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourCoreSL
 public import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux2
 public import CFSG.ClassicalGroups.UnitaryFlag.PointSylow
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.GF2Type.Smith1979.GammaU.Sigma
 public import CFSG.GH74.GLS.Balance.Bender.ExtSylow
@@ -104,11 +103,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Shape
 public import CFSG.LocalAnalysis.WeakClosure81.W19Min
 public import CFSG.Quasithin.Background.F918Fine4Pf
 public import CFSG.Quasithin.Background.F918R7
-public import CFSG.Quasithin.Background.F918V2C
 public import CFSG.Quasithin.Background.F918V2Main
 public import CFSG.Quasithin.Background.F918V3E2
 public import CFSG.Quasithin.Background.F918V3Main
-public import CFSG.Quasithin.Background.F918V3QC
 public import CFSG.Quasithin.Background.F918V3QD1
 public import CFSG.Quasithin.Background.F918V3SLA
 public import CFSG.Quasithin.Background.F918V3SLB
@@ -127,7 +124,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E58In
 public import CFSG.Quasithin.EmptyFaithful.S153EB6C
 public import CFSG.Quasithin.H13.A5S136abP
 public import CFSG.Quasithin.H13.NQCatBNExc
-public import CFSG.Quasithin.Vol2.Ch10SecB3GL4
 public import CFSG.Quasithin.Vol2.Ch10SecB3SixZ
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main12
 public import CFSG.Quasithin.Vol2.Ch10SecC9Entry
@@ -165,7 +161,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecBL2ODone
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UOver
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UPSU
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCaseS
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I

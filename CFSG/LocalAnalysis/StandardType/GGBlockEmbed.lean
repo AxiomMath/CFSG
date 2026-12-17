@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockDegreeParity
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Artinian.Ring
+import CFSG.Mathlib.Algebra.Ring.Hom.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -78,28 +80,6 @@ private lemma gbeAux_one_sub_mulVec_eq_zero_of_mem_Ve {n : ℕ} {K : Type} [Fiel
     rw [Matrix.sub_mul, Matrix.one_mul, he, sub_self]
   rw [h, Matrix.zero_mulVec]
 
-private lemma gbeAux_add_one_sub_mulVec {n : ℕ} {K : Type} [Field K]
-    (e : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
-    e *ᵥ v + (1 - e) *ᵥ v = v := by
-  rw [← Matrix.add_mulVec, add_sub_cancel, Matrix.one_mulVec]
-
-private lemma gbeAux_e_mulVec_one_sub {n : ℕ} {K : Type} [Field K]
-    {e : Matrix (Fin n) (Fin n) K} (he : e * e = e) (v : Fin n → K) :
-    e *ᵥ ((1 - e) *ᵥ v) = 0 := by
-  rw [Matrix.mulVec_mulVec]
-  have h : e * (1 - e) = 0 := by
-    rw [Matrix.mul_sub, Matrix.mul_one, he, sub_self]
-  rw [h, Matrix.zero_mulVec]
-
-private lemma gbeAux_one_sub_mulVec_one_sub {n : ℕ} {K : Type} [Field K]
-    {e : Matrix (Fin n) (Fin n) K} (he : e * e = e) (v : Fin n → K) :
-    (1 - e) *ᵥ ((1 - e) *ᵥ v) = (1 - e) *ᵥ v := by
-  rw [Matrix.mulVec_mulVec]
-  have h : (1 - e) * (1 - e) = 1 - e := by
-    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, he]
-    abel
-  rw [h]
-
 private lemma gbeAux_comm_of_mem_alg {n : ℕ} {K : Type} [Field K]
     (B : GL (Fin n) K) {e : Matrix (Fin n) (Fin n) K} (he : e ∈ gbeAux_alg B) :
     ∀ a ∈ gbeAux_alg B, e * a = a * e := by
@@ -113,13 +93,6 @@ private lemma gbeAux_comm_of_mem_alg {n : ℕ} {K : Type} [Field K]
   have h := congrArg Subtype.val
     (mul_comm' (⟨a, ha⟩ : gbeAux_alg B) (⟨e, he⟩ : gbeAux_alg B))
   simpa using h.symm
-
-private lemma gbeAux_factor {A B E : Type*} [Ring A] [Ring B] [Ring E]
-    (π : A →+* B) (hπ : Function.Surjective π) (ρ : A →+* E)
-    (hker : ∀ a, π a = 0 → ρ a = 0) :
-    ∃ φ : B →+* E, ∀ a, φ (π a) = ρ a :=
-  ⟨RingHom.liftOfSurjective π hπ ⟨ρ, fun a ha => hker a ha⟩,
-    fun a => RingHom.liftOfSurjective_comp_apply π hπ ⟨ρ, fun a ha => hker a ha⟩ a⟩
 
 private lemma gbeAux_module {n : ℕ} {K : Type} [Field K]
     {B : GL (Fin n) K} {e : Matrix (Fin n) (Fin n) K}
@@ -171,7 +144,7 @@ private lemma gbeAux_module {n : ℕ} {K : Type} [Field K]
     change (a : Matrix (Fin n) (Fin n) K) *ᵥ (e *ᵥ v) = 0
     rw [Matrix.mulVec_mulVec, hae, Matrix.zero_mulVec]
   have hker'' : ∀ a : gbeAux_alg B, π.toRingHom a = 0 → ρA a = 0 := fun a h => hker' a h
-  obtain ⟨φ, hφ⟩ := @gbeAux_factor (gbeAux_alg B) F (Module.End K (gbeAux_Ve e))
+  obtain ⟨φ, hφ⟩ := @tck_factor (gbeAux_alg B) F (Module.End K (gbeAux_Ve e))
     _ _ _ π.toRingHom hπ ρA hker''
   have hφ' : ∀ a : gbeAux_alg B, φ (π a) = ρA a := fun a => hφ a
   let : Module F (gbeAux_Ve e) := Module.compHom (gbeAux_Ve e) φ
@@ -422,7 +395,8 @@ private lemma gbeAux_ext_comm_e {n : ℕ} {K F : Type} [Field K] [Field F] [Alge
 
 private lemma gbeAux_rank_pos {n : ℕ} {K : Type} [Field K]
     (e : Matrix (Fin n) (Fin n) K) (he : e ≠ 0) : 0 < Matrix.rank e := by
-  have hrank : Matrix.rank e = Module.finrank K (gbeAux_Ve e) := rfl
+  have hrank : Matrix.rank e = Module.finrank K (gbeAux_Ve e) :=
+    (Matrix.finrank_range_mulVecLin e).symm
   rw [hrank]
   have hne : gbeAux_Ve e ≠ ⊥ := by
     intro h
@@ -518,7 +492,8 @@ theorem exists_blockEmbed {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2] 
     Module.Finite.of_restrictScalars_finite K F (gbeAux_Ve e)
   have : Module.Free F (gbeAux_Ve e) := Module.Free.of_divisionRing F (gbeAux_Ve e)
   have hrank : Matrix.rank e = Module.finrank K F * Module.finrank F (gbeAux_Ve e) := by
-    rw [show Matrix.rank e = Module.finrank K (gbeAux_Ve e) from rfl,
+    rw [show Matrix.rank e = Module.finrank K (gbeAux_Ve e) from
+      (Matrix.finrank_range_mulVecLin e).symm,
       ← Module.finrank_mul_finrank K F (gbeAux_Ve e)]
   have hpos : 0 < Module.finrank F (gbeAux_Ve e) := by
     refine Nat.pos_of_ne_zero fun h0 => ?_

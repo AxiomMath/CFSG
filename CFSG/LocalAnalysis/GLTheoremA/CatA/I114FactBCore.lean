@@ -178,8 +178,8 @@ private lemma three_lt_card_pglImage {f : ℕ} (hf : 1 ≤ f) (hk : Nat.card F =
 
 private def slAction : Matrix.SpecialLinearGroup (Fin 3) F →* Module.End F (Fin 3 → F) where
   toFun s := Matrix.toLin' (s : Matrix (Fin 3) (Fin 3) F)
-  map_one' := by rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one, Module.End.one_eq_id]
-  map_mul' a b := by simp [Matrix.toLin'_mul, Module.End.mul_eq_comp]
+  map_one' := by rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, Module.End.one_eq_id]
+  map_mul' a b := by simp [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
 
 private def fixedSpace (S : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F)) :
     Submodule F (Fin 3 → F) where
@@ -289,7 +289,7 @@ private lemma false_of_heisenberg {H : Subgroup (MulAut (Matrix.SpecialLinearGro
         Matrix.toLin' (y₁ : Matrix (Fin 3) (Fin 3) F)) := by
     apply LinearMap.ext
     intro v
-    simp only [LinearMap.comp_apply, LinearMap.smul_apply, Matrix.toLin'_apply]
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hmat, Matrix.smul_mulVec]
   have hW₁ : ∀ w ∈ fixedSpace S,
       Matrix.toLin' (y₁ : Matrix (Fin 3) (Fin 3) F) w ∈ fixedSpace S :=

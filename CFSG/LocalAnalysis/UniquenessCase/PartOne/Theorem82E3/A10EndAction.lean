@@ -10,6 +10,7 @@ import CFSG.GroupTheory.Frattini.PSubgroupLift
 import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.GroupTheory.CardMapInfKer
 import CFSG.RankThree.PartTwo.Sec15.ThmDA10Core
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -134,14 +135,14 @@ theorem map_inf_centralizer_of_coprime_ker {Γ Δ : Type*} [Group Γ] [Finite Γ
   have hcomp : X'.subtype.comp φ = f.comp X.subtype := by ext x; rfl
   have hA : (Subgroup.centralizer (BX : Set ↥X)).map X.subtype =
       X ⊓ Subgroup.centralizer (B : Set Γ) :=
-    CFSG.Walter.map_subtype_centralizer_subgroupOf hBX
+    map_subtype_centralizer_subgroupOf hBX
   have hEeq : (BX.map φ).map X'.subtype = B.map f := by
     rw [Subgroup.map_map, hcomp, ← Subgroup.map_map,
       Subgroup.map_subgroupOf_eq_of_le hBX]
   have hX'cent : (Subgroup.centralizer (BX.map φ : Set ↥X')).map X'.subtype =
       X' ⊓ Subgroup.centralizer ((B.map f : Subgroup Δ) : Set Δ) := by
-    have h := CFSG.Walter.map_subtype_centralizer_subgroupOf
-      (X := X') (U := (BX.map φ).map X'.subtype) (Subgroup.map_subtype_le _)
+    have h := map_subtype_centralizer_subgroupOf
+      (K := X') (X := (BX.map φ).map X'.subtype) (Subgroup.map_subtype_le _)
     rw [show (((BX.map φ).map X'.subtype).subgroupOf X') = BX.map φ from by
       rw [Subgroup.subgroupOf,
         Subgroup.comap_map_eq_self_of_injective X'.subtype_injective]] at h
@@ -185,11 +186,6 @@ theorem le_relPPrimeCore_of_map_le {Γ Δ : Type*} [Group Γ] [Finite Γ] [Group
   have hwEq : w = o * (o⁻¹ * w) := by group
   rw [hwEq]
   exact Subgroup.mul_mem _ ho hmem
-
-theorem map_le_normalizer_map {Γ Δ : Type*} [Group Γ] [Group Δ] (f : Γ →* Δ)
-    {A W : Subgroup Γ} (hA : A ≤ Subgroup.normalizer (W : Set Γ)) :
-    A.map f ≤ Subgroup.normalizer ((W.map f : Subgroup Δ) : Set Δ) :=
-  (Subgroup.map_mono hA).trans (Subgroup.le_normalizer_map f)
 
 end CoprimeImage
 
@@ -253,7 +249,7 @@ theorem a10Hom_apply_of_mem_L (c : Ctx82E3 D)
   apply permMulAutAlt.injective
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
   change MulAut.congr iso (conjCenterAction c ⟨m, hmM⟩) = permMulAutAlt (iso z0)
-  rw [conjCenterAction_apply_of_mem_L c hmM hmL, CFSG.mulAut_congr_conj]
+  rw [conjCenterAction_apply_of_mem_L c hmM hmL, congr_conj_eq]
   have hconjNormal : permMulAutAlt (iso z0) =
       MulAut.conjNormal (H := alternatingGroup (Fin 10))
         (((iso z0 : alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)) := rfl
@@ -311,7 +307,7 @@ private lemma not_dvd_card_comap_center (c : Ctx82E3 D)
   have hcard : Nat.card ((Subgroup.center c.Lbar).comap
         (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥c.L))) =
       Nat.card (CFSG.Open.pCore 2 ↥c.L) * Nat.card (Subgroup.center c.Lbar) := by
-    have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card
       (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥c.L))
       (QuotientGroup.mk'_surjective _) (Subgroup.center c.Lbar)
     rwa [QuotientGroup.ker_mk'] at h
@@ -374,12 +370,12 @@ theorem le_L_of_isSylowOf (F : A10Frame c) {P : Subgroup G}
     (k * x * k⁻¹)).mp hyL
 
 theorem deg_zpowers (F : A10Frame c) {b : G} (hb : b ∈ c.L) :
-    F.deg (Subgroup.zpowers b) = (c.a10Hom F.iso ⟨b, c.hyp81.1 hb⟩).support.card := by
+    F.deg (Subgroup.zpowers b) = (c.a10Hom F.iso ⟨b, c.hyp81.1 hb⟩).supportFinset.card := by
   classical
   let σ : Equiv.Perm (Fin 10) := c.a10Hom F.iso ⟨b, c.hyp81.1 hb⟩
   have hset : {i : Fin 10 | ∃ x : c.L, (x : G) ∈ Subgroup.zpowers b ∧
       (F.iso (QuotientGroup.mk (QuotientGroup.mk x : c.Lbar)) : Equiv.Perm (Fin 10)) i ≠ i}
-      = (σ.support : Set (Fin 10)) := by
+      = (σ.supportFinset : Set (Fin 10)) := by
     ext i
     constructor
     · rintro ⟨x, hx, hxi⟩
@@ -399,15 +395,15 @@ theorem deg_zpowers (F : A10Frame c) {b : G} (hb : b ∈ c.L) :
         rw [hxM']
         simp [σ]
       rw [hpow] at hxi
-      change i ∈ σ.support
-      rw [Equiv.Perm.mem_support]
+      change i ∈ σ.supportFinset
+      rw [Equiv.Perm.mem_supportFinset_iff]
       intro hfix
       exact hxi (Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self hfix n)
     · intro hi
       refine ⟨⟨b, hb⟩, Subgroup.mem_zpowers b, ?_⟩
       have hbM : b ∈ D.M := c.hyp81.1 hb
       rw [← c.a10Hom_apply_of_mem_L F.iso hbM hb]
-      simpa [σ] using (Equiv.Perm.mem_support.mp hi)
+      simpa [σ] using (Equiv.Perm.mem_supportFinset_iff.mp hi)
   simp only [A10Frame.deg, hset, Set.ncard_coe_finset]
   rfl
 

@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,19 +47,11 @@ namespace CFSG.Timmesfeld.Moufang
 
 variable {G : Type*} [Group G]
 
-theorem braid_of_mul_pow_three {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (h : (a * b) ^ 3 = 1) : a * b * a = b * a * b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h' : a * b * a * (b * a * b) = 1 := by
-    rw [← h]; simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  rw [eq_inv_of_mul_eq_one_left h', mul_inv_rev, mul_inv_rev, ha', hb', mul_assoc]
-
 theorem mul_mul_pow_four_eq_one_of_pow_three {u v c : G} (hu : u * u = 1) (hv : v * v = 1)
     (hc : c * c = 1) (huv : Commute u v) (h1 : (u * c) ^ 3 = 1) (h2 : (v * c) ^ 3 = 1) :
     (u * v * c) ^ 4 = 1 := by
-  have bu : c * u * c = u * c * u := (braid_of_mul_pow_three hu hc h1).symm
-  have bv : c * v * c = v * c * v := (braid_of_mul_pow_three hv hc h2).symm
+  have bu : c * u * c = u * c * u := (braid_of_pow_three hu hc h1).symm
+  have bv : c * v * c = v * c * v := (braid_of_pow_three hv hc h2).symm
   have huvu : u * v * u = v := by rw [huv.eq, mul_assoc, hu, mul_one]
   have hvuv : v * u * v = u := by rw [← huv.eq, mul_assoc, hv, mul_one]
   have e1 : u * v * (c * u * c) = c * v * c * (u * v) := by

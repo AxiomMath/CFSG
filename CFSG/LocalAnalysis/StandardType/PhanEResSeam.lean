@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.PhanEResSeamGen
 public import CFSG.LocalAnalysis.StandardType.PhanEResFrame
 public import CFSG.LocalAnalysis.StandardType.PhanEStdSetting
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -26,27 +27,6 @@ private theorem hmbSM_Vsub_eq_flagSpace (F : Type) [Field F] (n c : ℕ) :
   intro v
   rw [LinearFlag.mem_flagSpace]
   rfl
-
-private theorem hmbSM_glLin_mul {F : Type} [Field F] {n : ℕ} (g h : GL (Fin n) F) :
-    glLin (g * h) = (glLin h).trans (glLin g) := by
-  ext v
-  rw [glLin_apply, LinearEquiv.trans_apply, glLin_apply, glLin_apply]
-  rw [Matrix.GeneralLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
-private theorem hmbSM_glLin_one {F : Type} [Field F] {n : ℕ} :
-    glLin (1 : GL (Fin n) F) = LinearEquiv.refl F (Fin n → F) := by
-  ext v
-  rw [glLin_apply]
-  simp
-
-private theorem hmbSM_glLin_inv {F : Type} [Field F] {n : ℕ} (g : GL (Fin n) F) :
-    glLin g⁻¹ = (glLin g).symm := by
-  apply LinearEquiv.ext
-  intro v
-  apply (glLin g).injective
-  rw [LinearEquiv.apply_symm_apply, glLin_apply, glLin_apply, Matrix.mulVec_mulVec,
-    ← Matrix.GeneralLinearGroup.coe_mul, mul_inv_cancel,
-    Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec]
 
 private theorem hmbSM_map_Vsub_upper {F : Type} [Field F] {m : ℕ} (k : Fin m) (c : F)
     (c₀ : ℕ) :
@@ -107,7 +87,7 @@ private theorem hmbSM_map_Vsub_lower {F : Type} [Field F] {m : ℕ} (k : Fin m) 
       add_zero]
     exact hv j hj
 
-private theorem hmbSM_map_Vsub_diagonal {F : Type} [Field F] {n : ℕ} {D : GL (Fin n) F}
+public theorem hmbSM_map_Vsub_diagonal {F : Type} [Field F] {n : ℕ} {D : GL (Fin n) F}
     (hD : ∀ i j, i ≠ j → (D : Matrix (Fin n) (Fin n) F) i j = 0) (c : ℕ) :
     (Vsub n c).map (glLin D).toLinearMap = Vsub n c := by
   refine Submodule.eq_of_le_of_finrank_eq ?_ (LinearEquiv.finrank_map_eq (glLin D) (Vsub n c))
@@ -124,7 +104,7 @@ private theorem hmbSM_map_Vsub_diagonal {F : Type} [Field F] {n : ℕ} {D : GL (
   · rw [hk, hv j hj, mul_zero]
   · rw [hD j k (Ne.symm hk), zero_mul]
 
-private theorem hmbSM_map_Vsub_of_mem_blockSL {F : Type} [Field F] {m : ℕ}
+public theorem hmbSM_map_Vsub_of_mem_blockSL {F : Type} [Field F] {m : ℕ}
     (d : List ℕ) (A : SpecialLinearGroup (Fin (m + 1)) F) (hA : A ∈ blockSL F m d)
     (b : ℕ) (hb : b < d.length) :
     (Vsub (m + 1) (d.getD b 0)).map
@@ -140,7 +120,7 @@ private theorem hmbSM_map_Vsub_of_mem_blockSL {F : Type} [Field F] {m : ℕ}
         rw [map_one]
         show (Vsub (m + 1) (d.getD b 0)).map
           (glLin (1 : GL (Fin (m + 1)) F)).toLinearMap = Vsub (m + 1) (d.getD b 0)
-        rw [hmbSM_glLin_one]
+        rw [Flag.q2cFAc_glLin_one]
         change (Vsub (m + 1) (d.getD b 0)).map
           (LinearMap.id : (Fin (m + 1) → F) →ₗ[F] (Fin (m + 1) → F)) =
             Vsub (m + 1) (d.getD b 0)
@@ -149,7 +129,7 @@ private theorem hmbSM_map_Vsub_of_mem_blockSL {F : Type} [Field F] {m : ℕ}
         intro A B hA hB
         show (Vsub (m + 1) (d.getD b 0)).map
           (glLin (SpecialLinearGroup.toGL (A * B))).toLinearMap = Vsub (m + 1) (d.getD b 0)
-        rw [map_mul, hmbSM_glLin_mul]
+        rw [map_mul, Flag.q2cFAc_glLin_mul]
         change (Vsub (m + 1) (d.getD b 0)).map
           ((glLin (SpecialLinearGroup.toGL A)).toLinearMap.comp
             (glLin (SpecialLinearGroup.toGL B)).toLinearMap) = Vsub (m + 1) (d.getD b 0)
@@ -179,11 +159,11 @@ private theorem hmbSM_map_Vsub_of_mem_blockSL {F : Type} [Field F] {m : ℕ}
   | mul x y hx hy ihx ihy => exact P.mul_mem ihx ihy
   | inv x hx ih => exact P.inv_mem ih
 
-private theorem hmbSM_map_Vsub_mul {F : Type} [Field F] {n : ℕ} {A B : GL (Fin n) F} {c : ℕ}
+public theorem hmbSM_map_Vsub_mul {F : Type} [Field F] {n : ℕ} {A B : GL (Fin n) F} {c : ℕ}
     (hA : (Vsub n c).map (glLin A).toLinearMap = Vsub n c)
     (hB : (Vsub n c).map (glLin B).toLinearMap = Vsub n c) :
     (Vsub n c).map (glLin (A * B)).toLinearMap = Vsub n c := by
-  rw [hmbSM_glLin_mul]
+  rw [Flag.q2cFAc_glLin_mul]
   change (Vsub n c).map
     ((glLin A).toLinearMap.comp (glLin B).toLinearMap) = Vsub n c
   rw [Submodule.map_comp, hB, hA]
@@ -212,12 +192,12 @@ theorem map_blockSL (L : SLPath M m) (d : List ℕ) :
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro _ ⟨A, ⟨k, hk, c, h | h⟩, rfl⟩
-    · rw [h, L.tv_eq k.castSucc k.succ (hmbSM_castSucc_ne_succ k) c,
+    · rw [h, L.tv_eq k.castSucc k.succ (hmbSL_castSucc_ne_succ k) c,
         pathRoot_castSucc_succ]
       refine rankOne_le_leviM (i := L.e k) (I := L.e '' cutTypes m d) ⟨k, hk, rfl⟩ ?_
       exact Subgroup.mem_sup_left
         ((M.x_mem (Pi.single (L.e k) 1) (hpos (L.e k)) _).mpr ⟨c, rfl⟩)
-    · rw [h, L.tv_eq k.succ k.castSucc (hmbSM_castSucc_ne_succ k).symm c,
+    · rw [h, L.tv_eq k.succ k.castSucc (hmbSL_castSucc_ne_succ k).symm c,
         pathRoot_succ_castSucc]
       refine rankOne_le_leviM (i := L.e k) (I := L.e '' cutTypes m d) ⟨k, hk, rfl⟩ ?_
       exact Subgroup.mem_sup_right
@@ -231,11 +211,11 @@ theorem map_blockSL (L : SLPath M m) (d : List ℕ) :
     · rintro y hy
       obtain ⟨c, rfl⟩ := (M.x_mem (Pi.single (L.e k) 1) (hpos (L.e k)) y).mp hy
       refine Subgroup.subset_closure ⟨tv Fld k.castSucc k.succ c, ⟨k, hk, c, Or.inl rfl⟩, ?_⟩
-      rw [L.tv_eq k.castSucc k.succ (hmbSM_castSucc_ne_succ k) c, pathRoot_castSucc_succ]
+      rw [L.tv_eq k.castSucc k.succ (hmbSL_castSucc_ne_succ k) c, pathRoot_castSucc_succ]
     · rintro y hy
       obtain ⟨c, rfl⟩ := (M.x_mem (-Pi.single (L.e k) 1) (hneg (L.e k)) y).mp hy
       refine Subgroup.subset_closure ⟨tv Fld k.succ k.castSucc c, ⟨k, hk, c, Or.inr rfl⟩, ?_⟩
-      rw [L.tv_eq k.succ k.castSucc (hmbSM_castSucc_ne_succ k).symm c, pathRoot_succ_castSucc]
+      rw [L.tv_eq k.succ k.castSucc (hmbSL_castSucc_ne_succ k).symm c, pathRoot_succ_castSucc]
 
 variable (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
   (weylAction D.isFiniteType) D.roots D.rootGroup n H) (hext : SteinbergExtras D n H)

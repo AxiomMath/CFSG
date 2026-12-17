@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeBridge
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -15,7 +18,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail (quadTail minusTailForm minusTailIsometry
   tailProjEquiv)
-open CFSG.EvenSmallLie.OmegaEight (F2 card_F2 eq_zero_or_eq_one_of_card_eq_two one_add_one_eq_zero)
+open CFSG.EvenSmallLie.OmegaEight (F2 card_F2 one_add_one_eq_zero)
 
 theorem card_outer_le_two {T : Type} [Group T] (h : StatedClassicalModel T .POmegaMinus 4 2 1) :
     Nat.card (Outer T) ≤ 2 := by
@@ -66,7 +69,7 @@ theorem card_mulAut_le_two {T : Type} [Group T] [Finite T]
 
 theorem irr_F2 : ∀ s : F2, s ^ 2 + 1 * s + 1 ≠ 0 := by
   intro s
-  rcases eq_zero_or_eq_one_of_card_eq_two card_F2 s with rfl | rfl
+  rcases eq_zero_or_one_of_card_two card_F2 s with rfl | rfl
   · simp
   · rw [one_pow, one_mul, one_add_one_eq_zero card_F2, zero_add]
     exact one_ne_zero

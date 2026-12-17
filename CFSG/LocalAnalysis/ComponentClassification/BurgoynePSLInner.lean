@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLNonsplit
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem conj_embedding {X T : Type} [Group X] [Group T] {ψ : X →* MulAut T}
   obtain ⟨z, hz⟩ := hInn ⟨φ⁻¹ x, rfl⟩
   refine ⟨z, ?_⟩
   change φ * ψ z * φ⁻¹ = MulAut.conj x
-  rw [hz, mul_conj_mul_inv]
+  rw [hz, Fischer.mul_conj_mul_inv]
   simp
 
 theorem even_of_sq_eq_nonsquare {A : GL (Fin n) K} {l : Kˣ}

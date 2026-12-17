@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdCent
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvCob
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeAMono
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -140,7 +141,7 @@ theorem exists_heart (hM : Model φ) {p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ n
   have hpv : ∀ m : Fin d, TypeA.ggPairVec i j ζ m ^ p = 1 := fun m =>
     TypeA.pow_ggPairVec hζ.pow_eq_one m
   obtain ⟨D, hD⟩ := exists_diagSU hM.field hpq hpv (TypeA.prod_ggPairVec ζ hζ0)
-  exact ⟨MulAut.conj (φ D), conj_mem_of_selfCent hsc hdiag hD hpv, actsDiagU_conj hD⟩
+  exact ⟨MulAut.conj (φ D), conj_mem_of_selfCent hsc hdiag hD hpv, LineU.actsDiagU_conj hD⟩
 
 theorem dlog_ratU_heart (hM : Model φ) (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime) {ζ : K}
     (hζ : IsPrimitiveRoot ζ p) {h : MulAut L'} (i j : Fin d)
@@ -169,7 +170,7 @@ theorem exists_monomial [Finite K] (hM : Model φ) (hK : Nat.card K = (2 ^ n) ^ 
         diagonal (u ∘ π) * ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) := by
   classical
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hM.field hp hpq
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hpv : ∀ k l m : Fin d, TypeA.ggPairVec k l ζ m ^ p = 1 := fun k l m =>
     TypeA.pow_ggPairVec hζ.pow_eq_one m

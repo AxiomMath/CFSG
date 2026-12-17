@@ -4,17 +4,15 @@ public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeCensus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OrthogonalRank
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.Blueprint.Multiplier
-
-theorem card_multPair (a b : ℕ) :
-    Nat.card (Multiplicative (ZMod a) × Multiplicative (ZMod b)) = a * b := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_zmod, Nat.card_zmod]
 
 theorem exceptionalOrders_two_one_dvd (t : CFSG.Assembly.LowTwoRank.StatedLieTag) (n : ℕ) :
     (exceptionalOrders t n 2 1).1 * (exceptionalOrders t n 2 1).2 ∣ 4 := by
@@ -43,9 +41,9 @@ theorem card_multiplier_dvd_of_lieModel_two (hG : GriessAllModelsStatement) {Y :
   obtain ⟨-, ⟨e⟩⟩ := hG Y t n 2 1 hY
   rw [Nat.card_congr e.toEquiv, Nat.card_prod]
   have h1 : Nat.card (generic t n 2 1) =
-      (genericOrders t n 2 1).1 * (genericOrders t n 2 1).2 := card_multPair _ _
+      (genericOrders t n 2 1).1 * (genericOrders t n 2 1).2 := card_multiplicative_zmod_prod _ _
   have h2 : Nat.card (exceptional t n 2 1) =
-      (exceptionalOrders t n 2 1).1 * (exceptionalOrders t n 2 1).2 := card_multPair _ _
+      (exceptionalOrders t n 2 1).1 * (exceptionalOrders t n 2 1).2 := card_multiplicative_zmod_prod _ _
   rw [h1, h2]
   have := genericOrders_two_one_dvd (t := t) n ht
   have := exceptionalOrders_two_one_dvd t n
@@ -62,8 +60,8 @@ theorem not_nine_dvd_multiplier_of_classicalIndexTwo (hG : GriessAllModelsStatem
   cases d1 with
   | A r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp, hqe] at h
     have := card_multiplier_dvd_of_lieModel_two hG (t := .PSL) (n := r + 1) (Or.inl rfl)
       ⟨h.1, Or.inl h⟩
@@ -71,7 +69,7 @@ theorem not_nine_dvd_multiplier_of_classicalIndexTwo (hG : GriessAllModelsStatem
     omega
   | twistedA r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
     rw [hp, hqe] at h
     have := card_multiplier_dvd_of_lieModel_two hG (t := .PSU) (n := r + 1)
@@ -80,7 +78,7 @@ theorem not_nine_dvd_multiplier_of_classicalIndexTwo (hG : GriessAllModelsStatem
     omega
   | B r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have hr3 : 3 ≤ r := by
       have h2 := hrange.1
       have h3 : r ≠ 2 := fun h => hrange.2 ⟨h, hd⟩
@@ -93,7 +91,7 @@ theorem not_nine_dvd_multiplier_of_classicalIndexTwo (hG : GriessAllModelsStatem
     omega
   | D r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp e
     rw [hp, hqe] at h
     have := card_multiplier_dvd_of_lieModel_two hG (t := .POmegaPlus) (n := r)
@@ -102,7 +100,7 @@ theorem not_nine_dvd_multiplier_of_classicalIndexTwo (hG : GriessAllModelsStatem
     omega
   | twistedD r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hp e
     rw [hp, hqe] at h
     have := card_multiplier_dvd_of_lieModel_two hG (t := .POmegaMinus) (n := r)
@@ -114,5 +112,27 @@ theorem not_nine_dvd_multiplier_of_classicalIndexTwo (hG : GriessAllModelsStatem
     have := hrange
     omega
   | _ => exact hd.elim
+
+end CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+
+end
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+open CFSG.Open
+open CFSG.Blueprint.Multiplier
+
+public theorem card_multiplier_eq (hG : GriessAllModelsStatement) {Y : Type} [Group Y]
+    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
+    (hY : CFSG.Models.LieModel Y t n p f) :
+    Nat.card (griessHopfMultiplier Y) =
+      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
+        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
+  obtain ⟨-, ⟨e⟩⟩ := hG Y t n p f hY
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod]
+  have h1 : Nat.card (generic t n p f) =
+      (genericOrders t n p f).1 * (genericOrders t n p f).2 := card_multiplicative_zmod_prod _ _
+  have h2 : Nat.card (exceptional t n p f) =
+      (exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2 := card_multiplicative_zmod_prod _ _
+  rw [h1, h2]
 
 end CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData

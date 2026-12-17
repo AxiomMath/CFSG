@@ -54,11 +54,6 @@ private def tauA (F : Facts) : ↥(alternatingGroup (Fin 6)) :=
 private lemma rel_sigmaA_tauA (F : Facts) : Rel (sigmaA F) (tauA F) :=
   Rel.subtype (by simpa [sigmaA, tauA] using F.rel)
 
-private lemma sigma_ne_one : sigma ≠ 1 := by
-  intro h
-  have h0 : sigma 0 = (1 : Equiv.Perm (Fin 6)) 0 := by rw [h]
-  exact absurd h0 (by decide)
-
 private lemma closure_sigmaA_tauA_eq_top (F : Facts) :
     Subgroup.closure ({sigmaA F, tauA F} : Set ↥(alternatingGroup (Fin 6))) = ⊤ := by
   apply le_antisymm le_top

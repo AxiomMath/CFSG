@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOutCharTwo
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -19,8 +20,7 @@ open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.HardMathSupport.Dickson.Sec6.I923 CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross (card_projImage_glPi_three)
 open CFSG.HardMathSupport.Dickson.Sec6 (FamTriD4 blueprintLieModel_trialityD4)
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (catalogIs_of_mulEquiv
-  not_mem_range_conj_of_not_mem_innAutDerived)
+open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (not_mem_range_conj_of_not_mem_innAutDerived)
 
 variable {T Pc : TauCeti.CFSGIndex → Prop} {tm tf tN : ℕ}
 
@@ -31,7 +31,7 @@ theorem typeLayer_fieldActor_two_all (hD : LieSOutType T tm tf tN) {f : ℕ} (hf
     {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f)) :
     TypeLayer T (fieldActor (t := TwistTag.D4) σ σ) False := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     refine typeLayer_of_card_dvd hD.card_eq _ (M := 12096) ?_ hD.ord.not_dvd_12096
@@ -76,7 +76,7 @@ theorem typeLayer_of_equiv_projImage {p f : ℕ} {K : Type} [Field K] [Fact p.Pr
       have := congrArg eS h
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this)⟩
   exact typeLayer_of_equiv_normal_simple δ e S hsol hs hnab fun hT =>
-    hG (catalogIs_of_mulEquiv eS hT)
+    hG (ys03_catalogIs_of_mulEquiv eS hT)
 
 theorem lieSOut_not_catalogIs_projImage_slPi_true (hD : LieSOutType T tm tf tN) {f : ℕ}
     {K : Type} [Field K] (hK : PiField true 2 f K) :
@@ -145,7 +145,7 @@ theorem typeLayer_three_D4_outer_two (hD : LieSOutType T tm tf tN) {f : ℕ} (hf
     (hφ : φ ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range) :
     TypeLayer T φ False := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hG2 : TypeLayer T (fieldActor (t := TwistTag.D4) σ σ) False :=
     typeLayer_fieldActor_two_all hD hf hK σ hσ
   rcases Item8KFacts2Proof.isStdGraphFieldConj_or_nonempty_autFix_equiv hf hK hσ hφ3
@@ -178,9 +178,9 @@ theorem lieSOut_triD4 (hD : LieSOutType T tm tf tN) : TypeOuterAt T Pc FamTriD4 
       · exact hexc
       · exact absurd hree (by decide)
       · exact absurd h (by decide)
-    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := exists_graphFixed_of_chevalleyExceptional hexc
+    obtain ⟨K, _, _, σ, hK, hσ, ⟨e'⟩⟩ := Sec4.exists_mulEquiv_graphFixedRootGroup_D4 hexc
     rw [hq2] at hK hσ
-    have := finite_graphFixedRootGroup_D4 σ
+    have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
     have hβ3 : MulAut.congr e' α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     have hβ : MulAut.congr e' α ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
         MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range := by

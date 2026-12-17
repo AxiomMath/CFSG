@@ -104,51 +104,6 @@ theorem dcm_restrict_coe {E : Type} [Group E] (A : Subgroup E)
     ((dcm_restrict A e a : ↥A) : E) = (e : MulAut E) a := by
   simp [dcm_restrict]
 
-theorem dcm_map_conj_eq_iff {G : Type} [Group G] {H : Subgroup G} {g : G} :
-    Subgroup.map (MulAut.conj g).toMonoidHom H = H ↔ g ∈ Subgroup.normalizer (H : Set G) := by
-  constructor
-  · intro hmap
-    have hle : H ≤ Subgroup.comap (MulAut.conj g).toMonoidHom H := by
-      rw [← Subgroup.map_le_iff_le_comap]; exact le_of_eq hmap
-    have hmap' : Subgroup.map (MulAut.conj g⁻¹).toMonoidHom H = H := by
-      have h := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) hmap
-      rw [Subgroup.map_map] at h
-      have hfg : (MulEquiv.toMonoidHom (MulAut.conj g⁻¹)).comp
-          (MulEquiv.toMonoidHom (MulAut.conj g)) = MonoidHom.id G := by
-        ext y
-        change (MulAut.conj g⁻¹) ((MulAut.conj g) y) = y
-        rw [MulAut.conj_apply, MulAut.conj_apply]
-        group
-      rw [hfg, Subgroup.map_id] at h
-      exact h.symm
-    have hle' : H ≤ Subgroup.comap (MulAut.conj g⁻¹).toMonoidHom H := by
-      rw [← Subgroup.map_le_iff_le_comap]; exact le_of_eq hmap'
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    exact ⟨fun hh => hle hh, fun hh => by
-      have h2 := hle' hh
-      rw [Subgroup.mem_comap] at h2
-      change (MulAut.conj g⁻¹) (g * h * g⁻¹) ∈ H at h2
-      rw [MulAut.conj_apply] at h2
-      rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h from by group] at h2⟩
-  · intro hg
-    apply le_antisymm
-    · intro x hx
-      rw [Subgroup.mem_map] at hx
-      obtain ⟨y, hy, rfl⟩ := hx
-      exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-    · intro x hx
-      rw [Subgroup.mem_map]
-      refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff''.mp hg x).mp hx
-      · change (MulAut.conj g) (g⁻¹ * x * g) = x
-        rw [MulAut.conj_apply]; group
-
-theorem dcm_F4_mulVec_zero (d : Fin 4 → ZMod 3)
-    (h : ∀ i, ∑ k, ((CartanMatrix.F₄ i k : ℤ) : ZMod 3) * d k = 0) : d = 0 := by
-  revert h d
-  decide +kernel
-
 theorem dcm_F4t_mulVec_zero (d : Fin 4 → ZMod 3)
     (h : ∀ i, ∑ k, ((CartanMatrix.F₄ k i : ℤ) : ZMod 3) * d k = 0) : d = 0 := by
   revert h d

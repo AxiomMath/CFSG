@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Stroth35T300
 public import CFSG.CGT.Stroth77.Stroth3Transfer
+import CFSG.Shared.CGT.Stroth77.TorusMat
 
 public section
 

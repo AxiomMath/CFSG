@@ -37,14 +37,6 @@ theorem j4e_exists_cubeRoot
     Polynomial.eval_one] at hω
   exact hω
 
-theorem j4e_rootSL2_HSL_eq_rootDiagUnit {τ : Tag} {L : Type} [Field L]
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (t : Lˣ) :
-    rootSL2 τ L γ (HSL t) =
-      rootDiagUnit τ (fun j => t ^ corootPair γ (Pi.single j 1)) := by
-  change rootTorusSL2 τ L γ t = _
-  rw [CFSG.LieType.SeitzGeneration.ExcHighThree.rootTorusSL2_eq_rootDiagUnit_corootPair hγ t]
-  rfl
-
 theorem j4e_rootSL2_HSL_conj_pinnedX_self {τ : Tag} {L : Type} [Field L]
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (t : Lˣ) (c : L) :
     rootSL2 τ L γ (HSL t) * pinnedX τ L γ c * (rootSL2 τ L γ (HSL t))⁻¹ =
@@ -88,7 +80,7 @@ theorem j4e_step_rootSL2_HSL_swap
     (S : LangSetup τ L p₀) (hq : S.D.q = 2) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     (t : Lˣ) :
     S.D.step (rootSL2 τ L γ (HSL t)) = rootSL2 τ L (S.ρ γ) (HSL (t ^ 2)) := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow (f := 1) S (by rw [hq]; norm_num)
+  have : CharP L 2 := orbitTwo_charP_two (f := 1) S (by rw [hq]; norm_num)
   have hstep : ∀ {δ : Fin τ.rank → ℤ}, IsRoot τ δ → ∀ c : L,
       S.D.step (pinnedX τ L δ c) = pinnedX τ L (S.ρ δ) (c ^ 2) :=
     fun hδ c => j4e_step_pinnedX_of_q_two S hq hδ c
@@ -142,15 +134,15 @@ theorem j4e_pinnedX_mul_injective_of_linIndep
     calc n * (pinnedX τ L γ a * pinnedX τ L β b) * n⁻¹ =
         (n * pinnedX τ L γ a * n⁻¹) * (n * pinnedX τ L β b * n⁻¹) := by group
       _ = _ := by
-        rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ a,
-          canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ b]
+        rw [RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ a,
+          RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ b]
   have hright : n * (pinnedX τ L γ c * pinnedX τ L β d) * n⁻¹ =
       pinnedX τ L (w • γ) c * pinnedX τ L (w • β) d := by
     calc n * (pinnedX τ L γ c * pinnedX τ L β d) * n⁻¹ =
         (n * pinnedX τ L γ c * n⁻¹) * (n * pinnedX τ L β d * n⁻¹) := by group
       _ = _ := by
-        rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ c,
-          canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ d]
+        rw [RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hγ c,
+          RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ d]
   have hmain : pinnedX τ L (w • γ) a * pinnedX τ L (w • β) b =
       pinnedX τ L (w • γ) c * pinnedX τ L (w • β) d := by
     rw [← hleft, ← hright, h]
@@ -188,7 +180,7 @@ theorem j4e_pair_detects
     (hργ : S.ρ γ = β) (hρβ : S.ρ β = γ) (horth : iform γ β = 0) :
     rootChar b γ = 1 ∧ rootChar b β = 1 := by
   classical
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow (f := 1) S (by rw [hq]; norm_num)
+  have : CharP L 2 := orbitTwo_charP_two (f := 1) S (by rw [hq]; norm_num)
   have h2L : (2 : L) = 0 := CharP.cast_eq_zero L 2
   have hγr : IsRoot τ γ := hγcomp.1.1
   have hβr : IsRoot τ β := hβcomp.1.1

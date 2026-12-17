@@ -31,7 +31,7 @@ theorem noSmall_lie_tits (hv : TauCeti.LieTypeIndex.tits.Valid) :
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRT.isSolvable_fixSubgroup_of_congr e α
       (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_fixSubgroup_titsD
         CFSG.Sporadic.Schreier.Tits.titsD_center hγ3 hγ1)
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isComponentOf_of_isSolvable hsolv hI
+  exact HSubT.not_isComponentOf_of_solvable hsolv hI
 
 end CFSG.LocalAnalysis.GLTheoremA.T171S
 

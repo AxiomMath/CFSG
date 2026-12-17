@@ -6,6 +6,7 @@ public import CFSG.Sporadic.HNSchreier.StrongSpec
 public import CFSG.Sporadic.HNSchreier.MaskSpec
 public import CFSG.Sporadic.HN.Local.AltAbstract
 public import Certificates.Certificate2100
+import Certificates.Kernel.SporSch.HN.Local2100
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem label_parts :
         labMasks[k]!) ∧
       labMasks[LocalData.lperm2[k]!]! = canonMask (permMask (natArr LocalData.natGen2)
         labMasks[k]!)) := by
-  have h := label_cert
+  have h := CertificateChecks.KernelSporSch.HNLocal.label_ok
   unfold labelChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h

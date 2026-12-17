@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81E7Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -406,15 +407,6 @@ theorem nw_of_NWc {a b : Fin e7Data.d}
   have := List.all_eq_true.1 h _ (rrec_mem k)
   rw [h1, h2] at this
   exact this
-
-theorem eq_of_mem_of_length_le_one {α : Type*} {l : List α} (h : l.length ≤ 1) {y y' : α}
-    (hy : y ∈ l) (hy' : y' ∈ l) : y = y' := by
-  match l, h with
-  | [], _ => simp at hy
-  | [z], _ =>
-    rw [List.mem_singleton] at hy hy'
-    rw [hy, hy']
-  | _ :: _ :: _, h => simp at h
 
 @[expose] def keyUniq (x0 : ℕ × ℕ × ℕ) (filt : ℕ × ℕ × ℕ → Bool) : Bool :=
   wRecs.all fun x => !(filt x) || Nat.ble (rRecs.countP fun y => pOne x0 y && pOne x y) 1 ||

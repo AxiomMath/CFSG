@@ -4,21 +4,15 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverBase1
 
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylow
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheck
 public import CFSG.Sporadic.FischerOddCore.LabelSpec
 import Mathlib.Tactic.Group
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 public meta import Certificates.Data.CFSGNative.FischerOddCore.Checks
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheck
-public meta import CFSG.Monster.B.Fischer.Fi22CoverCheck
 public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
 public import CFSG.Monster.B.Fischer.PinnedChainInputs
@@ -26,8 +20,10 @@ public import CFSG.Monster.B.Fischer.Fi22OrderCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterArrays
 public import CFSG.Monster.B.Fischer.Fi22OrderCheck
 public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
-public import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Monster.B.Fischer.Fi22Cover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+public import Certificates.Certificate2068
 
 public noncomputable section
 
@@ -46,17 +42,17 @@ theorem fi22ExtLabel_facts :
       g * fi22ExtE fi22ExtRoots[j]! * g⁻¹ = x} = labCount fi22ExtLabels.lab 262144 j) := by
   have hroots : ∀ j < fi22ExtRoots.size, fi22ExtRoots[j]! < 262144 ∧
       fi22ExtLabels.lab[fi22ExtRoots[j]!]! = j := fun j hj =>
-    fi22ExtCover_check.2.1 j (by simpa [fi22ExtRoots, fi22ExtRootsRec] using hj)
+    Certificates.certificate2068.2.1 j (by simpa [fi22ExtRoots, fi22ExtRootsRec] using hj)
   exact labelOK_spec fi22ExtRes_injective (fun I hI => rep_fi22ExtResArr hI)
     (fun s hs => rep_fi22ExtSteps hs) closure_fi22ExtGen
-    (parLt_spec (by norm_num) fi22ExtCover_check.1) hroots fi22ExtE_surj
+    (parLt_spec (by norm_num) Certificates.certificate2068.1) hroots fi22ExtE_surj
     (fun I hI J hJ h => fi22ExtE_inj hI hJ h)
 
 theorem fi22ExtE_root
     {j : ℕ} (hj : j < 79) :
     (fi22ExtE fi22ExtRoots[j]! : Equiv.Perm (Fin 3510)) = fi22ExtSylowRep j :=
-  eq_of_eqA (rep_fi22ExtFullArr (fi22ExtCover_check.2.1 j hj).1)
-    (rep_fi22ExtPerm (L := 27 + j) (by omega)) (fi22ExtCover_check.2.2.2.1 j hj)
+  eq_of_eqA (rep_fi22ExtFullArr (Certificates.certificate2068.2.1 j hj).1)
+    (rep_fi22ExtPerm (L := 27 + j) (by omega)) (Certificates.certificate2068.2.2.2.1 j hj)
 
 theorem fi22ExtSylowRep_mem
     {j : ℕ} (hj : j < 79) : fi22ExtSylowRep j ∈ fi22ExtS := by
@@ -73,7 +69,7 @@ theorem fi22ExtConj_spec
     fi22ExtConj j ∈ fi22P ∧
       fi22ExtConj j * fi22ExtSylowRep j * (fi22ExtConj j)⁻¹ =
         fi22ExtRep (fi22ExtGlobalClass j) := by
-  obtain ⟨hP, heq⟩ := fi22ExtCover_check.2.2.2.2.2.1 j hj
+  obtain ⟨hP, heq⟩ := Certificates.certificate2068.2.2.2.2.2.1 j hj
   have hgc : fi22ExtGlobalClass j < 6 :=
     CTUC_Fi22_extension_involution_data.2.2.2.2.2.2.2.2.2.2.2.2.2.2 j hj
   refine ⟨(fi22InP_iff (rep_fi22ExtPerm (L := 106 + j) (by omega))).1 hP, ?_⟩
@@ -86,13 +82,13 @@ theorem fi22ExtConj_spec
 
 theorem orderOf_fi22ExtRep
     {k : ℕ} (hk : k < 6) : orderOf (fi22ExtRep k) = 2 := by
-  have h := (isInvArr_iff (rep_fi22ExtRep hk)).1 (fi22ExtCover_check.2.2.2.2.2.2.2.2.1 k hk)
+  have h := (isInvArr_iff (rep_fi22ExtRep hk)).1 (Certificates.certificate2068.2.2.2.2.2.2.2.2.1 k hk)
   exact (orderOf_eq_two_iff' _).2 h
 
 theorem fi22ExtRep_fixed :
     ((List.range 6).map fun k => (Finset.univ.filter fun p => fi22ExtRep k p = p).card) =
       [54, 182, 694, 72, 360, 64] := by
-  rw [← fi22ExtCover_check.2.2.2.2.2.2.2.2.2.1]
+  rw [← Certificates.certificate2068.2.2.2.2.2.2.2.2.2.1]
   apply List.map_congr_left
   intro k hk
   exact card_fixed_eq_fixCount (rep_fi22ExtRep (List.mem_range.1 hk))
@@ -155,20 +151,20 @@ theorem CTUC_Fi22_all_extension_involutions_covered :
   rw [fi22ExtRoots_size] at hcov hdisj hcount
   have hxrep : ∀ i < 3, fi22ExtRep i = fi22OuterXRep i := fun i hi =>
     eq_of_eqA (rep_fi22ExtRep (by omega)) (rep_fi22OuterXRep hi)
-      (fi22ExtCover_check.2.2.2.2.2.2.1 i hi)
+      (Certificates.certificate2068.2.2.2.2.2.2.1 i hi)
   refine ⟨fun k hk => (fi22InP_iff (rep_fi22ExtRep (by omega))).1
-      (fi22ExtCover_check.2.2.2.2.2.2.2.2.2.2.1 k hk), fun k hk => ?_,
+      (Certificates.certificate2068.2.2.2.2.2.2.2.2.2.2.1 k hk), fun k hk => ?_,
     fun k hk => orderOf_fi22ExtRep hk, fi22ExtRep_fixed, hxrep,
     (hxrep 2 (by norm_num)).trans fi22OuterXRep_two,
-    eq_of_eqA (rep_fi22ExtRep (by norm_num)) rep_fi22U fi22ExtCover_check.2.2.2.2.2.2.2.1,
+    eq_of_eqA (rep_fi22ExtRep (by norm_num)) rep_fi22U Certificates.certificate2068.2.2.2.2.2.2.2.1,
     ?_, fun j hj => fi22ExtSylowRep_mem hj, fun j hj j' hj' h => ?_, fun s hs ho => ?_,
     fun j hj => ?_, fun j hj => fi22ExtConj_spec hj, fun τ hτ ho => fi22R_involution_conj hτ ho⟩
-  · obtain ⟨h1, h2⟩ := fi22ExtCover_check.2.2.2.2.2.2.2.2.2.2.2.1 k hk
+  · obtain ⟨h1, h2⟩ := Certificates.certificate2068.2.2.2.2.2.2.2.2.2.2.2.1 k hk
     refine ⟨(mem_fi22R_iff _).2 (Or.inr ((fi22InP_iff (rep_compA rep_fi22U
       (rep_fi22ExtRep_outer hk))).1 h2)), fun hm => ?_⟩
     rw [(fi22InP_iff (rep_fi22ExtRep_outer hk)).2 hm] at h1
     exact Bool.noConfusion h1
-  · rw [← fi22ExtCover_check.2.2.2.2.2.2.2.2.2.2.2.2, labelledCount, ← card_fin_subtype_eq_countP]
+  · rw [← Certificates.certificate2068.2.2.2.2.2.2.2.2.2.2.2.2, labelledCount, ← card_fin_subtype_eq_countP']
     symm
     refine Nat.card_congr
       { toFun := fun I => ⟨fi22ExtE I, ?_⟩
@@ -176,11 +172,11 @@ theorem CTUC_Fi22_all_extension_involutions_covered :
         left_inv := fun I => ?_
         right_inv := fun x => ?_ }
     · have := (orderOf_eq_two_iff_lab_lt fi22ExtRes_injective (fun I hI => rep_fi22ExtResArr hI)
-        (parLt_spec (by norm_num) fi22ExtCover_check.1) I.1.2).2 (by
+        (parLt_spec (by norm_num) Certificates.certificate2068.1) I.1.2).2 (by
           rw [fi22ExtRoots_size]; simpa using I.2)
       exact this
     · have h := (orderOf_eq_two_iff_lab_lt fi22ExtRes_injective (fun I hI => rep_fi22ExtResArr hI)
-        (parLt_spec (by norm_num) fi22ExtCover_check.1) (fi22ExtE_surj x).choose_spec.1).1 (by
+        (parLt_spec (by norm_num) Certificates.certificate2068.1) (fi22ExtE_surj x).choose_spec.1).1 (by
           rw [(fi22ExtE_surj x).choose_spec.2]; exact x.2)
       rw [fi22ExtRoots_size] at h
       simpa using h
@@ -195,6 +191,6 @@ theorem CTUC_Fi22_all_extension_involutions_covered :
     obtain ⟨j, hj, g, hg⟩ := hcov _ ho'
     rw [fi22ExtE_root_eq hj] at hg
     exact ⟨j, hj, g, g.2, congrArg Subtype.val hg⟩
-  · rw [fi22ExtClassSize, ← fi22ExtCover_check.2.2.1 j hj, ← hcount j hj, fi22ExtE_root_eq hj]
+  · rw [fi22ExtClassSize, ← Certificates.certificate2068.2.2.1 j hj, ← hcount j hj, fi22ExtE_root_eq hj]
 
 end CFSG.Sporadic.FischerOddCore

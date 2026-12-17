@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS18OuterZ3
 import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeis
 import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Sec18.Item186a
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -40,23 +42,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 section Residual
 
 variable {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-
-theorem map_perfectResidual_eq {f : X →* Y} (hf : Function.Surjective f) :
-    (perfectResidual X).map f = perfectResidual Y := by
-  refine le_antisymm (map_perfectResidual_le f) ?_
-  have hXc := CFSG.perfect_residual_characterization (G := X)
-  have : (perfectResidual X).Characteristic := hXc.2.1
-  have hn : ((perfectResidual X).map f).Normal :=
-    (inferInstance : (perfectResidual X).Normal).map f hf
-  have hs : Group.IsSolvable (Y ⧸ (perfectResidual X).map f) := by
-    have := hXc.2.2.2.1
-    refine Group.isSolvable_of_surjective
-      (f := QuotientGroup.map _ _ f (Subgroup.le_comap_map f (perfectResidual X))) ?_
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨x, rfl⟩
-  exact ((CFSG.perfect_residual_characterization (G := Y)).2.2.2.2.1 _).mp hs
 
 theorem perfectResidual_eq_commutator {X : Subgroup Y} [X.Normal]
     (hs : Group.IsSolvable (Y ⧸ X)) (hp : ⁅⁅X, X⁆, ⁅X, X⁆⁆ = ⁅X, X⁆) :
@@ -168,22 +153,22 @@ theorem rank3II_18_4_1_of_not_SL
       have hO : CFSG.Open.pCoreOf 2 L ≤ R :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
           ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-          ((le_normalizer_inSubgroup_perfectResidual H).trans
+          ((Sec6.le_normalizer_residual H).trans
             (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
           (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-      exact hO ((mem_pCore_iff_mem_pCoreOf x).mp hx)
+      exact hO ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mp hx)
   have hLiso : L ⧸ CFSG.pCore 2 L ≃* Lb :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))
   rcases hX with he | ⟨U, V, hsup, hUV, hU, ⟨eV⟩, h3⟩
   ·
     obtain ⟨e⟩ := he
-    have hk : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+    have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
     set e' := e.trans (MulEquiv.prodCongr (MulEquiv.refl _)
       (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2))) with he'
     have hcomm := KFacts.KS18.commutator_eq_range e'
     have hperf : Group.IsPerfect (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3
-        (GaloisField 2 2)) := KFacts.KS18.isPerfect_projectiveSL _
+        (GaloisField 2 2)) := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 _
     have hrp : ⁅(KFacts.KS18.inrY e').range, (KFacts.KS18.inrY e').range⁆ =
         (KFacts.KS18.inrY e').range := by
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
@@ -278,7 +263,7 @@ theorem rank3II_18_4_1_of_not_SL
       have hO : CFSG.Open.pCoreOf 2 L ≤ R :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
           ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-          ((le_normalizer_inSubgroup_perfectResidual H).trans
+          ((Sec6.le_normalizer_residual H).trans
             (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
           (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
       constructor
@@ -305,7 +290,7 @@ theorem rank3II_18_4_1_of_not_SL
         refine hRL ⟨h3, ?_⟩
         have hxLG : (x' : G) ∈ L := ⟨x', hx', rfl⟩
         have haN : a ∈ Subgroup.normalizer (L : Set G) :=
-          le_normalizer_inSubgroup_perfectResidual H (hAH haA)
+          Sec6.le_normalizer_residual H (hAH haA)
         show a * (x' : G) * a⁻¹ * (x' : G)⁻¹ ∈ L
         exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp haN _).mp hxLG) (L.inv_mem hxLG)
     have hset : sectionCentralizer A L (CFSG.Open.pCoreOf 2 L) = (SG : Set G) := by

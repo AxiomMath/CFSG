@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E55C
 public import CFSG.Quasithin.EmptyFaithful.S153E61DB
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,16 +21,6 @@ namespace S153E61D
 section Klein
 
 variable {X : Type} [Group X]
-
-theorem exists_mul_of_comm {N₁ N₂ : Subgroup X} (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a)
-    {k : X} (hk : k ∈ N₁ ⊔ N₂) : ∃ a ∈ N₁, ∃ b ∈ N₂, a * b = k := by
-  have h1 : N₂ ⊔ N₁ ≤ Subgroup.normalizer (N₂ : Set X) :=
-    S153E55.sup_le_normalizer_left (fun a ha b hb => (hcomm b hb a ha).symm)
-  have h2 : N₁ ≤ Subgroup.normalizer (N₂ : Set X) := le_sup_right.trans h1
-  have e := Subgroup.coe_mul_of_left_le_normalizer_right N₁ N₂ h2
-  have hk' : k ∈ ((N₁ ⊔ N₂ : Subgroup X) : Set X) := hk
-  rw [e] at hk'
-  exact hk'
 
 theorem exists_two_ne_one {K : Subgroup X} (h : 2 < Nat.card K) :
     ∃ a ∈ K, ∃ b ∈ K, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
@@ -54,8 +46,8 @@ theorem exists_mem_of_klein {K N₁ N₂ : Subgroup X} (hK : IsKleinFour153 K) (
     rw [hinf, Subgroup.mem_bot] at this
     exact this
   obtain ⟨k₁, hk₁, k₂, hk₂, hk₁1, hk₂1, hk₁₂⟩ := exists_two_ne_one (K := K) (by rw [hK.1]; omega)
-  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_comm hcomm (hKle hk₁)
-  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_comm hcomm (hKle hk₂)
+  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup' hcomm (hKle hk₁)
+  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup' hcomm (hKle hk₂)
   have hc₁ : b₁ * a₁ = a₁ * b₁ := (hcomm a₁ ha₁ b₁ hb₁).symm
   have hc₂ : b₂ * a₂ = a₂ * b₂ := (hcomm a₂ ha₂ b₂ hb₂).symm
   have hsq : ∀ (a b : X), a ∈ N₁ → b ∈ N₂ → a * b ∈ K → a * a = 1 := by
@@ -94,7 +86,7 @@ theorem exists_mem_of_klein {K N₁ N₂ : Subgroup X} (hK : IsKleinFour153 K) (
       · rw [h2]
         exact N₂.mul_mem (N₂.mul_mem hb₂ hb₁) (N₂.inv_mem (N₂.mul_mem hb₁ hb₂))
     exact (inv_inj.1 (mul_eq_one_iff_eq_inv.1 h3)).symm
-  have hperm := perm3_commuting_involutions (e ⟨a₁, ha₁⟩) (e ⟨a₂, ha₂⟩)
+  have hperm := s3_comm_sq (e ⟨a₁, ha₁⟩) (e ⟨a₂, ha₂⟩)
     (by rw [← map_mul]; have : (⟨a₁, ha₁⟩ * ⟨a₁, ha₁⟩ : ↥N₁) = 1 := Subtype.ext hsq₁
         rw [this, map_one])
     (by rw [← map_mul]; have : (⟨a₂, ha₂⟩ * ⟨a₂, ha₂⟩ : ↥N₁) = 1 := Subtype.ext hsq₂

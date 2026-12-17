@@ -123,3 +123,20 @@ theorem locAut_fixed_iff [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass p f �
     exact h5.symm
 
 end CFSG.ClassicalInvolution.RouteD.Gaps
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.Open
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.RouteD.Gaps
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
+
+public theorem locAut_eq_conj (hΩ : ConjInvariant Ω) {w z : G} (hzY : z ∈ locLayer Ω w)
+    (hzw : z * w * z⁻¹ = w) (a : locQuot Ω w) :
+    locAut hΩ hzw a = locMk Ω w ⟨z, hzY⟩ * a * (locMk Ω w ⟨z, hzY⟩)⁻¹ := by
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ a
+  rw [locAut_mk, ← map_inv, ← map_mul, ← map_mul]
+  congr 1
+
+end CFSG.ClassicalInvolution.RouteD

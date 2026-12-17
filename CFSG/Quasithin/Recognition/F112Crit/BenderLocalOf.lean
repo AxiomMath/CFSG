@@ -6,7 +6,6 @@ public import CFSG.Quasithin.MS93.ASGroup
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Simplicity.Classical
@@ -23,6 +22,9 @@ public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
 import CFSG.GroupTheory.PCore.Transport
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -97,7 +99,7 @@ theorem lift_reg {u x : G} (hu : u ∈ T) (hx : x ∈ X)
   have h1 := hK.reg P _ huP (QuotientGroup.mk' _ ⟨x, hx⟩) (fun h => hxN ((hmem _).mp h))
     (by simpa [map_mul, map_inv] using hconj)
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact (F1.mem_pCore_iff_coe _).mp h1
+  exact (A38c8.mem_pCore_iff_coe' _).mp h1
 
 theorem lift_relIndex : (Subgroup.normalizer (T : Set G)).relIndex X = q ^ i + 1 := by
   obtain ⟨P, hP⟩ := exists_sylow_oTwoQuot hT
@@ -271,7 +273,7 @@ theorem le_normalizer_inf_sup_ballStab (hs : Setting L₁ L₂ S Z) :
       Subgroup.normalizer (((S ⊓ L₂) ⊔ ballStab 1 ν₀ : Subgroup G) : Set G) := by
   have h := CosetGeom.le_normalizer_ballStab 1 ν₀
   rw [stab_γ₀_eq hs] at h
-  exact F1.le_normalizer_sup (bigB_le_normalizer_inf hs) (bigB_le_P₂.trans h)
+  exact A1a.le_normalizer_sup (bigB_le_normalizer_inf hs) (bigB_le_P₂.trans h)
 
 section Quot
 
@@ -408,7 +410,7 @@ theorem benderLocal (hs : Setting L₁ L₂ S Z) {q i : ℕ}
       rw [BenderLocalOf.stab_γ₀_eq hs]
       exact Subgroup.mem_sup_left (MS93.oddGen_le L₂ hg)
     have hL : conjSub (g : G) (oddGen L₂) = oddGen L₂ :=
-      F1.conjSub_eq_of_mem_normalizer (MS93.le_normalizer_oddGen L₂ (MS93.oddGen_le L₂ hg))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (MS93.le_normalizer_oddGen L₂ (MS93.oddGen_le L₂ hg))
     rw [h0, hL] at h
     exact h
 
@@ -430,3 +432,18 @@ end Setting
 end CFSG.Quasithin.F112Crit
 
 end
+
+namespace CFSG.Quasithin.F112Crit.TorusLocalOf
+open scoped Pointwise
+open CosetGeom (graph stab ballStab nbrs sphere vtype γ₀ γ₁ Vv)
+open BenderLocalOf
+variable {G : Type} [Group G] {L₁ : Subgroup G} {L₂ : Subgroup G} {S : Subgroup G} {Z : Subgroup G} [Finite G]
+
+public theorem smul_γ₁_eq_smul_iff (hs : Setting L₁ L₂ S Z) {g h : ↥(L₁ ⊔ L₂ ⊔ S)}
+    (hg : (g : G) ∈ L₂) (hh : (h : G) ∈ L₂) :
+    g • γ₁ (L₁ ⊔ L₂ ⊔ S) (P₂ L₁ L₂ S) (P₁ L₁ L₂ S) = h • γ₁ (L₁ ⊔ L₂ ⊔ S) (P₂ L₁ L₂ S) (P₁ L₁ L₂ S) ↔
+      (g : G)⁻¹ * h ∈ Subgroup.normalizer ((S ⊓ L₂ : Subgroup G) : Set G) := by
+  rw [smul_eq_smul_iff_mem_stab, stab_γ₁_eq hs]
+  exact mem_P₁_iff hs (L₂.mul_mem (L₂.inv_mem hg) hh)
+
+end CFSG.Quasithin.F112Crit.TorusLocalOf

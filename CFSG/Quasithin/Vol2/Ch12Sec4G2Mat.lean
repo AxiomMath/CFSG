@@ -133,3 +133,26 @@ theorem linearEquiv_eq_of_matCode {g h : quasithinZorn (ZMod 2) ≃ₗ[ZMod 2] q
   LinearEquiv.toLinearMap_injective (matCode_injective (g := g.toLinearMap) hgh)
 
 end CFSG.Quasithin.H13.Orbit
+
+end
+
+namespace CFSG.Quasithin.H13.G2Dat
+open CFSG.Open
+open CFSG.Quasithin.H13.Orbit
+open scoped commutatorElement
+
+public theorem eq_of_code {g h : ↥(quasithinG2 (ZMod 2))} (e : matCode g.1 = matCode h.1) : g = h :=
+  Subtype.ext (linearEquiv_eq_of_matCode e)
+
+end CFSG.Quasithin.H13.G2Dat
+
+namespace CFSG.Quasithin.H13.G2Dat
+open CFSG.Open
+open CFSG.Quasithin.H13.Orbit
+open scoped commutatorElement
+
+public theorem matCode_mulG (g h : ↥(quasithinG2 (ZMod 2))) :
+    matCode (g * h).1 = mmul (matCode g.1) (matCode h.1) :=
+  matCode_mul g.1 h.1
+
+end CFSG.Quasithin.H13.G2Dat

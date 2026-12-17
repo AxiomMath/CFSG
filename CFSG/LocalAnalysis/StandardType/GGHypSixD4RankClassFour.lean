@@ -100,7 +100,7 @@ theorem exists_conj_of_C4 {x z : Om8 K} (hx3 : x ^ 3 = 1) (hz3 : z ^ 3 = 1)
   have key : (omRep x).comp g.toLinearMap = g.toLinearMap.comp (omRep z) := by
     refine LinearMap.ext_on_range hspan fun a => ?_
     obtain ⟨⟨i, b⟩, rfl⟩ := e.surjective a
-    simp only [Function.comp, Equiv.symm_apply_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [Function.comp, Equiv.symm_apply_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     have h0 := hg' (i, 0)
     have h1 := hg' (i, 1)
     change g (vz i) = vx i at h0

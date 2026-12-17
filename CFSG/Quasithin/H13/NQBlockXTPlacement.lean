@@ -8,6 +8,11 @@ public import CFSG.Quasithin.SteinbergCDSwappedFactorsCoreSupports
 public import CFSG.Quasithin.SteinbergCDPermutableIntersection
 public import CFSG.Quasithin.Background.C2Nine
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -71,13 +76,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem map_mul_comm_of_mul_comm {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {X Y : Subgroup A} (h : (X : Set A) * (Y : Set A) = (Y : Set A) * (X : Set A)) :
-    ((X.map f : Subgroup B) : Set B) * ((Y.map f : Subgroup B) : Set B) =
-      ((Y.map f : Subgroup B) : Set B) * ((X.map f : Subgroup B) : Set B) := by
-  simp only [Subgroup.coe_map]
-  rw [← Set.image_mul, h, Set.image_mul]
-
 theorem subgroupOf_mul_comm_of_mul_comm {K X Y : Subgroup G} (hX : X ≤ K) (hY : Y ≤ K)
     (h : (X : Set G) * (Y : Set G) = (Y : Set G) * (X : Set G)) :
     ((X.subgroupOf K : Subgroup K) : Set K) * ((Y.subgroupOf K : Subgroup K) : Set K) =
@@ -87,10 +85,6 @@ theorem subgroupOf_mul_comm_of_mul_comm {K X Y : Subgroup G} (hX : X ≤ K) (hY 
   rw [← Subgroup.coe_map, ← Subgroup.coe_map, map_subgroupOf_eq_of_le hX,
     map_subgroupOf_eq_of_le hY]
   exact h
-
-theorem isElementaryAbelian_of_mulEquiv_symm {p : ℕ} {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : CFSG.IsElementaryAbelian p B) : CFSG.IsElementaryAbelian p A :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e.symm h
 
 theorem quotient_injective_of_isPGroup {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hZ : ¬ p ∣ Nat.card (center (K ⧸ CFSG.pCore 2 K))) {Q : Subgroup K}
@@ -120,14 +114,14 @@ theorem conjugate_conjugate_eq_of_orbit {H K : Subgroup G} {t : G} (htH : t ∈ 
     (hKt : CFSG.conjugate K t ≠ K)
     (horb : ∀ g ∈ H, CFSG.conjugate K g = K ∨ CFSG.conjugate K g = CFSG.conjugate K t) :
     CFSG.conjugate (CFSG.conjugate K t) t = K := by
-  rw [CFSG.LocalAnalysis.GorensteinLyons.conjugate_conjugate]
+  rw [A7.conjugate_conjugate_eq_conjugate_mul]
   rcases horb (t * t) (mul_mem htH htH) with h1 | h1
   · exact h1
   · exfalso
     apply hKt
-    apply CFSG.LocalAnalysis.GorensteinLyons.conjugate_injective t
+    apply OddStandard.SmallF3.Omega.s888_conjugate_injective t
     change CFSG.conjugate (CFSG.conjugate K t) t = CFSG.conjugate K t
-    rw [CFSG.LocalAnalysis.GorensteinLyons.conjugate_conjugate, h1]
+    rw [A7.conjugate_conjugate_eq_conjugate_mul, h1]
 
 variable [Finite G]
 
@@ -142,7 +136,7 @@ theorem sylow_mul_comm_of_qtnq {T L M : Subgroup G} (h : QTNQ T L M) {p : ℕ} (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hPX, -, -⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hP
   have hLN : normalizer (L : Set G) ≤ normalizer (X : Set G) :=
-    NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc
+    normalizer_le_normalizer_of_characteristic hXL hXc
   have hTN : T ≤ normalizer (X : Set G) := (h.t_le.trans h.eq_normalizer.le).trans hLN
   have hTtop : IsSylowOf 2 T ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff, relIndex_top_right]
@@ -154,7 +148,7 @@ theorem sylow_mul_comm_of_qtnq {T L M : Subgroup G} (h : QTNQ T L M) {p : ℕ} (
     exact mem_map_iff_mem (subtype_injective X)
   have hNAX : normalizer (X : Set G) ≤ normalizer (AX : Set G) := by
     rw [hAXdef]
-    exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hNA : ∀ g ∈ normalizer (X : Set G), ∀ a ∈ AX, g * a * g⁻¹ ∈ AX := fun g hg a ha =>
     (mem_normalizer_iff.mp (hNAX hg) a).mp ha
   have hAXT : AX ≤ T := by
@@ -395,7 +389,7 @@ theorem orbit_pair_short
     exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
   have hDT := (SteinbergCD.coprime_permutable_product_normalized_subgroup_intersection hcop hPT
     (hPX.trans hXNK)).2.2
-  have hDTS := map_mul_comm_of_mul_comm σ
+  have hDTS := GroupTheory.map_permutes_map σ
     (subgroupOf_mul_comm_of_mul_comm inf_le_right inf_le_right hDT)
   have hD : Nat.card ((((P ⊓ K).subgroupOf K).map σ).map eS.symm.toMonoidHom) = p := by
     rw [card_map_of_injective eS.symm.injective]
@@ -409,12 +403,12 @@ theorem orbit_pair_short
       (T' : Set (L₁ ⧸ center L₁)) *
         (((((P ⊓ K).subgroupOf K).map σ).map eS.symm.toMonoidHom : Subgroup _) :
           Set (L₁ ⧸ center L₁)) := by
-    have h1 := map_mul_comm_of_mul_comm eS.symm.toMonoidHom hDTS
+    have h1 := GroupTheory.map_permutes_map eS.symm.toMonoidHom hDTS
     rw [← hT'] at h1
     exact h1
   have hHsqtk : CFSG.SectionRank.IsSQTKCat H :=
     ⟨QuasithinUnique.isStronglyQuasithin_of_pCoreOf_ne_bot_of_evenRank h.qtke.2.2 hH2,
-      QuasithinUnique.isKGroupCat_of_kProper h.qtke.1
+      EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.qtke.1
         (QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian hH2)⟩
   obtain ⟨-, hSs, hSnab⟩ := id hJq
   obtain ⟨-, hScat⟩ := sqt_catalog_of_surjective hHsqtk (K.subgroupOf H) hSnab
@@ -423,7 +417,7 @@ theorem orbit_pair_short
     CFSG.SectionRank.catalog_of_mulEquiv eS hScat
   have hodd' : ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.pRank r (L₁ ⧸ center L₁) ≤ 1 :=
     fun r hr hr2 => by
-      rw [CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv eS r]
+      rw [pRank_congr_of_mulEquiv eS r]
       exact hodd r hr hr2
   obtain ⟨-, f, hf3, F, _, _, hF, -, -, -, -, -, -, -, -, θbar, -⟩ :=
     odd_rank_one_catalog_quadratic_offender_forces_even_linear_natural_module L₁ hL₁q hL₁irr

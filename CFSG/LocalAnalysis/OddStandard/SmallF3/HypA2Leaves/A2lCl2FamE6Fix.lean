@@ -22,7 +22,6 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LieType.Chevalley.E7SupportedBruhat

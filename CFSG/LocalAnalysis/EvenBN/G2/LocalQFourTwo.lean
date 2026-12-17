@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalQFour
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYFive
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -96,9 +101,9 @@ theorem S_inf_centralizer_J₁_four (hK : Nat.card K = 4) :
         pinnedX .G2 K g2a b * pinnedX .G2 K g2b e * pinnedX .G2 K g2c f := by
       simp only [g2N, pinnedX_zero, one_mul, mul_one]
     rw [h]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (mem_rootSubgroup.2 ⟨b, rfl⟩)))
-      (mem_sup_left (mem_sup_right (mem_rootSubgroup.2 ⟨e, rfl⟩))))
-      (mem_sup_right (mem_rootSubgroup.2 ⟨f, rfl⟩))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨b, rfl⟩)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_rootSubgroup.2 ⟨e, rfl⟩))))
+      (Subgroup.mem_sup_right (mem_rootSubgroup.2 ⟨f, rfl⟩))
 
 omit [Finite K] in
 theorem D_inf_rootSubgroup_r : Model.D K ⊓ rootSubgroup .G2 K g2r = ⊥ := by
@@ -230,7 +235,7 @@ theorem card_tD (h : Setup G L f t) (d : G2Data L K) :
   have htN : zpowers t ≤ normalizer (d.D : Set G) := (zpowers_le).2
     (Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun m hm =>
       mem_centralizer_singleton_iff.1 (h.L_le_centralizer (d.image_le _ hm))))
-  have h1 := Common.card_sup_mul_card_inf_eq htN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf htN
   rw [inf_comm, h.zpowers_inf_L (E := d.D) (d.image_le _), Subgroup.card_bot, mul_one,
     h.card_zpowers_t] at h1
   rw [h1, mul_comm]
@@ -258,11 +263,11 @@ theorem card_yamadaD₁_inf_centralizer_J₁ (h : Setup G L f t) (d : G2Data L K
   set X := yamadaD₁ d t ⊓ centralizer (d.J₁ : Set G) with hX
   have hXN : X ≤ normalizer (d.D : Set G) :=
     (inf_le_left.trans (h.yamadaD₁_le_yamadaC₁ d hK)).trans (h.yamadaC₁_le_normalizer_D d hK)
-  have h1 := Common.card_sup_mul_card_inf_eq hXN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXN
   have hsup : d.D ⊔ X = yamadaD₁ d t := by
     refine le_antisymm (sup_le le_sup_right inf_le_left) fun m hm => ?_
     obtain ⟨c, hc, n, hn, rfl⟩ := h.exists_mem_yamadaD₁_inf_centralizer_J₁_mul d hK hm
-    exact mul_mem (mem_sup_right hc) (mem_sup_left hn)
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hn)
   rw [hsup, inf_comm, yamadaD₁_inf_centralizer_J₁_inf_D d hK4, h.card_yamadaD₁ d hK,
     d.card_sbY, d.cards.2.2.2.2.2.1] at h1
   have hq : 0 < Nat.card K ^ 5 := by positivity
@@ -331,7 +336,7 @@ theorem yamadaD₁_inf_centralizer_J₁_le_yamadaB (h : Setup G L f t) (d : G2Da
     ⟨d.image_le _ hj, mem_centralizer_iff.2 fun j' hj' => d.J₁_comm_J₃ hj' hj⟩
   have hJ₃B : d.J₃ ≤ yamadaB d := hJ₃K.trans (inf_centralizer_J₁_le_yamadaB d)
   have hJ₃X : d.J₃ ≤ normalizer (X : Set G) := fun j hj =>
-    Common.mem_normalizer_inf
+    mem_normalizer_inf_of_mem
       (h.inf_normalizer_U_le_normalizer_yamadaD₁ d hK (d.J₃_le_inf_normalizer_U hj))
       (Subgroup.le_normalizer (hJ₃K hj).2)
   have hBN : ∀ {x : G}, x ∈ centralizer (d.J₁ : Set G) →
@@ -346,14 +351,14 @@ theorem yamadaD₁_inf_centralizer_J₁_le_yamadaB (h : Setup G L f t) (d : G2Da
   have hcop : (Nat.card d.J₃).Coprime (Nat.card X) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
     rw [hk, d.card_J₃, hK]
-    exact (odd_two_pow_sub_one (by have := h.two_le; omega)).coprime_two_right.pow_right k
+    exact (odd_two_pow_sub_one' (by have := h.two_le; omega)).coprime_two_right.pow_right k
   intro x hx
   have hxH : x ∈ centralizer (d.J₁ : Set G) := (Subgroup.mem_inf.1 hx).2
   obtain ⟨c, hc, n, hn, rfl⟩ := Common.exists_mem_inf_centralizer_mul_of_coprime
     (M := X) (N := X ⊓ yamadaB d) (S := d.J₃) inf_le_left
-    (fun y hy => Common.mem_normalizer_inf (Subgroup.le_normalizer hy)
+    (fun y hy => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       (hBN (Subgroup.mem_inf.1 hy).2))
-    hJ₃X (fun j hj => Common.mem_normalizer_inf (hJ₃X hj) (hBN (hJ₃K hj).2)) hsolv hcop hx
+    hJ₃X (fun j hj => mem_normalizer_inf_of_mem (hJ₃X hj) (hBN (hJ₃K hj).2)) hsolv hcop hx
     (fun j hj => Subgroup.mem_inf.2 ⟨mul_mem (inv_mem hx)
       ((mem_normalizer_iff.1 (hJ₃X hj) x).1 hx), by
       rw [show x⁻¹ * (j * x * j⁻¹) = (x⁻¹ * j * x⁻¹⁻¹) * j⁻¹ by group]
@@ -447,7 +452,7 @@ theorem yamadaU₁_eq_center_of_package (h : Setup G L f t) (d : G2Data L K)
     have hzV : p⁻¹ * x ∈ V := mul_mem (inv_mem (hsbV hp)) (hXV hx)
     have hzZ := hmem _ hp₁ _ hp₂ hne _ hzV hz₁ hz₂
     rw [show x = p * (p⁻¹ * x) by group]
-    exact mul_mem (mem_sup_left hp) (mem_sup_right hzZ)
+    exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hzZ)
   have hZN : d.sbY ≤ normalizer (Z : Set G) := fun s hs => by
     have hsV := hsbV hs
     rw [mem_normalizer_iff]
@@ -463,7 +468,7 @@ theorem yamadaU₁_eq_center_of_package (h : Setup G L f t) (d : G2Data L K)
           _ = s⁻¹ * ((s * z * s⁻¹) * s) := by rw [h1]
           _ = z := by group
       rwa [e] at hz
-  have h1 := Common.card_sup_mul_card_inf_eq hZN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZN
   rw [inf_comm, hsbZ, hZcard, d.card_sbY, d.cards.1] at h1
   have hcard : Nat.card (Z ⊔ d.sbY : Subgroup G) = Nat.card K ^ 4 := by
     have hq : 0 < Nat.card K := Nat.card_pos
@@ -511,7 +516,7 @@ theorem le_centralizer_yamadaU₁_of_four (h : Setup G L f t) (d : G2Data L K)
   have hCN : normalizer (yamadaU₁ d t : Set G) ≤
       normalizer (centralizer (yamadaU₁ d t : Set G) : Set G) := by
     intro n hn
-    refine mem_normalizer_of_conj_mem fun y hy => mem_centralizer_iff.2 fun x hx => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun y hy => mem_centralizer_iff.2 fun x hx => ?_
     have hx' : n⁻¹ * x * n ∈ yamadaU₁ d t := by
       have := (mem_normalizer_iff.1 (inv_mem hn) x).1 hx
       rwa [inv_inv] at this
@@ -527,7 +532,7 @@ theorem le_centralizer_yamadaU₁_of_four (h : Setup G L f t) (d : G2Data L K)
   have hcop : (Nat.card d.J₁).Coprime (Nat.card P) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
     rw [hk, d.card_J₁, hK]
-    exact (odd_two_pow_sub_one (by have := h.two_le; omega)).coprime_two_right.pow_right k
+    exact (odd_two_pow_sub_one' (by have := h.two_le; omega)).coprime_two_right.pow_right k
   intro p hp
   have hfix : ∀ j ∈ d.J₁, p⁻¹ * (j * p * j⁻¹) ∈ N := by
     intro j hj
@@ -564,8 +569,8 @@ theorem le_centralizer_yamadaU₁_of_four (h : Setup G L f t) (d : G2Data L K)
     exact (commutatorElement_eq_one_iff_mul_comm.1 h1).symm
   obtain ⟨c, hc, n, hn, rfl⟩ := Common.exists_mem_inf_centralizer_mul_of_coprime
     (N := N) inf_le_left
-    (fun x hx => Common.mem_normalizer_inf (le_normalizer hx) (hCN (hPN hx)))
-    hJP (fun j hj => Common.mem_normalizer_inf (hJP hj) (le_normalizer (hJ₁U₁ hj)))
+    (fun x hx => mem_normalizer_inf_of_mem (le_normalizer hx) (hCN (hPN hx)))
+    hJP (fun j hj => mem_normalizer_inf_of_mem (hJP hj) (le_normalizer (hJ₁U₁ hj)))
     hsolv hcop hp hfix
   have hcX : c ∈ yamadaD₁ d t ⊓ centralizer (d.J₁ : Set G) := by
     have h1 : c ∈ d.sbY := by
@@ -655,7 +660,7 @@ theorem yamada_5_10_1_four_of_package (h : Setup G L f t) (d : G2Data L K)
     rw [hXeq] at hc
     have hc' : c ∈ d.D ⊔ yamadaU₁ d t :=
       (sup_le_sup_right d.sbY_le_D (yamadaU₁ d t)) hc
-    exact mul_mem hc' (mem_sup_left hn)
+    exact mul_mem hc' (Subgroup.mem_sup_left hn)
   · refine le_antisymm (fun x hx => ?_) (le_inf hUU₁ ((d.image_le _).trans h.L_le_centralizer))
     obtain ⟨hx₁, hx₂⟩ := Subgroup.mem_inf.1 hx
     have hxD₁ := (Subgroup.mem_inf.1 (hU₁X hx₁)).1
@@ -675,7 +680,7 @@ theorem yamada_5_10_2_four_of_package (h : Setup G L f t) (d : G2Data L K)
   have hP := hpkg V hV hXV
   obtain ⟨hU₁, -, -, -⟩ := h.yamadaU₁_eq_center_of_package d hK hK4 hXV hP
   rw [hU₁]
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) hP.2.1
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) hP.2.1
   exact (mem_centralizer_iff.1 (Subgroup.mem_inf.1 hy).2 x (Subgroup.mem_inf.1 hx).1)
 
 theorem yamada_5_10_3_four_of_package (h : Setup G L f t) (d : G2Data L K)
@@ -724,7 +729,7 @@ theorem yamada_5_10_3_four_of_package (h : Setup G L f t) (d : G2Data L K)
     rw [(d.yamada_3_12_centers).2.1] at hδZ
     exact mul_mem (hUU₁ hδZ) hx
   refine ⟨heq, fun x hx => ⟨⟨?_, hU₁C₁ hx⟩, hU₁D₁ hx⟩⟩
-  refine h.mem_yamadaL₂_of_mem_centralizer_Y d hK ((h.yamada_5_6_1 d hK).2.1 (mem_sup_left
+  refine h.mem_yamadaL₂_of_mem_centralizer_Y d hK ((h.yamada_5_6_1 d hK).2.1 (Subgroup.mem_sup_left
     (hU₁C₁ hx))) (mem_centralizer_iff.2 fun y hy => ?_)
   exact mem_centralizer_iff.1 (hU₁Z hx) y ((le_sup_right : d.D ≤ yamadaD₁ d t)
     (hFD (hXF (hYX hy))))

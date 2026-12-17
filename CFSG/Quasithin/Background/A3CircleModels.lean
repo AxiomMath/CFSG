@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.Defs
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,22 +13,6 @@ open scoped MatrixGroups Matrix
 section PSL3Aut
 
 variable {F : Type} [Field F]
-
-theorem map_center_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center G' := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ g
-    have := hy (e.symm g)
-    have h2 := congrArg e this
-    simpa using h2
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    intro g
-    have := hx (e g)
-    have h2 := congrArg e.symm this
-    simpa using h2
 
 @[expose] noncomputable def slConjFun (g : GL (Fin 3) F) (A : SL(3, F)) : SL(3, F) :=
   ⟨(g : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) *
@@ -99,24 +85,13 @@ theorem slConjFun_inv_left (g : GL (Fin 3) F) (A : SL(3, F)) :
 
 @[expose] noncomputable def pslOfSL (e : SL(3, F) ≃* SL(3, F)) : MulAut PSL(3, F) :=
   QuotientGroup.congr (Subgroup.center SL(3, F)) (Subgroup.center SL(3, F)) e
-    (map_center_equiv e)
+    (center_map_mulEquiv e)
 
 @[expose] noncomputable def psl3DiagAut (g : GL (Fin 3) F) : MulAut PSL(3, F) :=
   pslOfSL (slConj g)
 
 @[expose] noncomputable def psl3FieldAut (σ : RingAut F) : MulAut PSL(3, F) :=
   pslOfSL (slField σ)
-
-theorem slTranspose_mul (A B : SL(3, F)) :
-    (A * B).transpose = B.transpose * A.transpose := by
-  apply Subtype.ext
-  simp [Matrix.SpecialLinearGroup.coe_transpose, Matrix.transpose_mul]
-
-theorem slTranspose_inv (A : SL(3, F)) : (A⁻¹).transpose = (A.transpose)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_left
-  rw [← slTranspose_mul, mul_inv_cancel]
-  apply Subtype.ext
-  simp [Matrix.SpecialLinearGroup.coe_transpose]
 
 @[expose] noncomputable def slGraph : SL(3, F) ≃* SL(3, F) where
   toFun A := (A⁻¹).transpose

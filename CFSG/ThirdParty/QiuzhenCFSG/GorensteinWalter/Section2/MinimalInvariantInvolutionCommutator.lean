@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.MinimalInvariantCommutator
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CentralizerZpowers
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -29,7 +30,7 @@ public theorem commutator_zpowers_eq_self_of_minimal_invariant
     ⁅P, Subgroup.zpowers t⁆ = P := by
   have hHQ : H ≤ Subgroup.normalizer
       ((Subgroup.zpowers t : Subgroup G) : Set G) :=
-    hHt.trans (centralizer_singleton_le_normalizer_zpowers t)
+    hHt.trans (ggSix_centralizer_le_normalizer_zpowers t)
   have hQH : Subgroup.zpowers t ≤ H := Subgroup.zpowers_le.mpr htH
   have hQP : Subgroup.zpowers t ≤ Subgroup.normalizer (P : Set G) :=
     hQH.trans hHP

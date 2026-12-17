@@ -160,15 +160,6 @@ theorem wIdx_eq_one_of_commutator_le {Z N M : Subgroup G}
   simpa only [commutatorElement_def] using hdn
 
 omit [Finite G] in
-theorem le_normalizer_commutator {S A B : Subgroup G}
-    (hA : S ≤ Subgroup.normalizer (A : Set G)) (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer (⁅A, B⁆ : Subgroup G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rw [Subgroup.map_commutator, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hs),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hs)]
-
-omit [Finite G] in
 private theorem chief_series49_facts {H Q : Subgroup G} {m : ℕ} {N : ℕ → Subgroup G}
     (hQH : H ≤ Subgroup.normalizer (Q : Set G)) (hN0 : N 0 = Q)
     (hchief : ∀ i < m, HChief H (N i) (N (i + 1))) :
@@ -297,7 +288,7 @@ private theorem commutator_le_sup_of_chief {H X L Q I : Subgroup G} (h : Setup49
     CFSG.RankThree.PartTwo.Sec18.commutator_eq_of_mem_oTwoComponentsIn
       (conjugate_mem_oTwoComponentsIn h.L_mem (h.X_le hxiX))
   have hQNL : Q ≤ Subgroup.normalizer (⁅N k, Lc L x i⁆ : Subgroup G) :=
-    le_normalizer_commutator (hQleH.trans (hHN k (le_of_lt hkm)))
+    le_normalizer_commutator_of (hQleH.trans (hHN k (le_of_lt hkm)))
       (pCoreOf_le_normalizer_conjugate h hxiX)
   have hLNL : Lc L x i ≤ Subgroup.normalizer (⁅N k, Lc L x i⁆ : Subgroup G) :=
     Subgroup.normalizer_commutator_ge_right (H₁ := N k) (H₂ := Lc L x i)

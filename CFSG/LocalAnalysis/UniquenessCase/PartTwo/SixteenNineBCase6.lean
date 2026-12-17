@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenT7A5
 public import CFSG.Quasithin.Background.FFC4Small1
 public import CFSG.CGT.PushingUpLit.BHS6.SymAltFacts
 public import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -32,20 +35,6 @@ private theorem s16n9b_commSub_sup_direct {T : Type*} [CommGroup T]
   rw [h1]
   exact Subgroup.mul_mem_sup (Subgroup.subset_closure ⟨x, hx, u, hu, rfl⟩)
     (Subgroup.subset_closure ⟨x, hx, v, hv, rfl⟩)
-
-private theorem s16n9b_mem_stabSub_of_map_eq {T : Type*} [CommGroup T] {W : Subgroup T}
-    {e : MulAut T} (h : W.map e.toMonoidHom = W) : e ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := e.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rwa [h] at hu'
 
 private theorem s16n9b_sq_eq_one_on {T : Type*} [CommGroup T] [Finite T]
     (hexp : ∀ t : T, t ^ 2 = 1) {U : Subgroup T} {e : MulAut T}
@@ -214,11 +203,6 @@ private theorem s16n9b_not_comm_of_simple {X : Type*} [Group X] [Finite X]
   have : IsMulCommutative X := hc
   exact hcard (Group.is_simple_iff_prime_card.mp hS)
 
-private theorem s16n9b_rk_map {T : Type*} [CommGroup T] (e : MulAut T) (U : Subgroup T) :
-    rk ↥(U.map e.toMonoidHom) = rk ↥U := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective e.injective]
-
 private noncomputable def s16n9bComOn {T : Type*} [CommGroup T] (W : Subgroup T)
     (e : MulAut T) : ↥W →* T where
   toFun w := e (w : T) * (w : T)⁻¹
@@ -318,50 +302,6 @@ private theorem s16n9b_commSub_zpowers_mul_le {T : Type} [CommGroup T] [Finite T
           (MonoidHom.mem_range.mpr ⟨⟨y (w : T), hyw⟩, rfl⟩)
           (MonoidHom.mem_range.mpr ⟨w, rfl⟩)
     _ = commSub W (Subgroup.zpowers x) ⊔ commSub W (Subgroup.zpowers y) := by rw [hx, hy]
-
-private theorem s16n9b_rk_sup_le {T : Type*} [CommGroup T] [Finite T]
-    (U V : Subgroup T) : rk ↥(U ⊔ V) ≤ rk ↥U + rk ↥V := by
-  have h := rk_sup_add_rk_inf U V
-  omega
-
-private theorem s16n9b_isMulCommutative_closure {X : Type*} [Group X] {S : Set X}
-    (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    IsMulCommutative ↥(Subgroup.closure S) := by
-  refine ⟨⟨fun x y => ?_⟩⟩
-  have hxcomm : ∀ s ∈ S, (x : X) * s = s * (x : X) := by
-    refine Subgroup.closure_induction
-      (p := fun z _ => ∀ s ∈ S, z * s = s * z) ?_ ?_ ?_ ?_ x.2
-    · intro z hz s hs
-      exact hS z hz s hs
-    · intro s hs
-      rw [one_mul, mul_one]
-    · intro a b _ _ ha hb s hs
-      rw [mul_assoc, hb s hs, ← mul_assoc, ha s hs, mul_assoc]
-    · intro a _ ha s hs
-      calc a⁻¹ * s = a⁻¹ * (s * a) * a⁻¹ := by group
-        _ = a⁻¹ * (a * s) * a⁻¹ := by rw [ha s hs]
-        _ = s * a⁻¹ := by group
-  apply Subtype.ext
-  change (x : X) * (y : X) = (y : X) * (x : X)
-  refine Subgroup.closure_induction
-    (p := fun z _ => (x : X) * z = z * (x : X)) ?_ ?_ ?_ ?_ y.2
-  · intro z hz
-    exact hxcomm z hz
-  · rw [mul_one, one_mul]
-  · intro a b _ _ ha hb
-    rw [← mul_assoc, ha, mul_assoc, hb, mul_assoc]
-  · intro a _ ha
-    calc (x : X) * a⁻¹ = a⁻¹ * (a * x) * a⁻¹ := by group
-      _ = a⁻¹ * (x * a) * a⁻¹ := by rw [ha]
-      _ = a⁻¹ * x := by group
-
-private theorem s16n9b_commute_of_sq {X : Type*} [Group X] {x y : X}
-    (hx : x * x = 1) (hy : y * y = 1) (hxy : (x * y) * (x * y) = 1) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
 
 private theorem s16n9b_mul_comm_mul {X : Type*} [Group X] {x y z w : X}
     (hxz : x * z = z * x) (hxw : x * w = w * x) (hyz : y * z = z * y)
@@ -607,7 +547,7 @@ private theorem s16n9b_no_small_rank {T : Type} [CommGroup T] [Finite T]
             · rintro _ ⟨w, hw, rfl⟩
               exact hAW a⁻¹ (A.inv_mem a.2) w hw
             · rw [Subgroup.card_map_of_injective ((a : MulAut T)⁻¹).injective]
-          have hconj := s15_Core_commSub_map_conj (W.map ((a : MulAut T)⁻¹).toMonoidHom)
+          have hconj := s15_Kbar_commSub_map_conj (W.map ((a : MulAut T)⁻¹).toMonoidHom)
             (Subgroup.zpowers φ) (a : MulAut T)
           have hmapz : (Subgroup.zpowers φ).map (MulAut.conj (a : MulAut T)).toMonoidHom =
               Subgroup.zpowers ((a : MulAut T) * φ * (a : MulAut T)⁻¹) := by
@@ -660,7 +600,7 @@ private theorem s16n9b_no_small_rank {T : Type} [CommGroup T] [Finite T]
       have hfsq_b : (f b : MulAut W) * (f b : MulAut W) = 1 := by
         simpa using congrArg Subtype.val (hfsq b)
       rw [hf_eq] at hfsq_b
-      exact s16n9b_commute_of_sq hβ2 hι2 hfsq_b
+      exact comm_of_sq_eq_one hβ2 hι2 hfsq_b
     have hβcomm : ∀ b₁ b₂ : ↥(autSub A W),
         ((b₁ : MulAut W) * ι * (b₁ : MulAut W)⁻¹) *
             ((b₂ : MulAut W) * ι * (b₂ : MulAut W)⁻¹) =
@@ -706,7 +646,7 @@ private theorem s16n9b_no_small_rank {T : Type} [CommGroup T] [Finite T]
       rw [hf_eq b₁, hf_eq b₂]
       exact s16n9b_mul_comm_mul (hβcomm b₁ b₂) (hβι b₁) (hβι b₂).symm rfl
     have hBcomm : IsMulCommutative ↥(autSub A W) := by
-      have h := s16n9b_isMulCommutative_closure (S := Set.range f) hfcomm
+      have h := subgroup_isMulCommutative_closure (s := Set.range f) hfcomm
       have hK : Subgroup.closure (Set.range f) = (⊤ : Subgroup ↥(autSub A W)) := by
         rw [← hKtop]
       rw [hK] at h
@@ -880,7 +820,7 @@ private theorem s16n9b_rank_of_l3 {T : Type} [CommGroup T] [Finite T]
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL3
   obtain ⟨K, hK, hfin, hcardK, π, hπ⟩ := hnat 0
   have hK2 : Nat.card K = 2 := by simpa using hcardK
-  have hπinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hπinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have he : ↥(StatedSL 3 K) ≃* ↥A := MulEquiv.ofBijective π ⟨hπinj, hπ.1⟩
   have hcardA : Nat.card ↥A = 168 := by
     rw [← Nat.card_congr he.toEquiv]
@@ -910,7 +850,7 @@ theorem s16n9b_case6_rank (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbeli
         (lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom = lBar V₀ V hV L →
         (∀ w ∈ wTil V₀ V hV L, φ w = w) ∨
           2 ≤ rk ↥(commSub (wTil V₀ V hV L) (Subgroup.zpowers φ)) := by
-  have hexp : ∀ t : Vtil V₀ V hV, t ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hexp : ∀ t : Vtil V₀ V hV, t ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   rcases h6.2.1 with ⟨hAlt, hSum⟩ | ⟨hL3, hSum⟩
   · obtain ⟨hi, hii⟩ := s16n9b_rank_of_alt (T := Vtil V₀ V hV) (A := lBar V₀ V hV L)
       (W := wTil V₀ V hV L) hexp rfl hAlt hSum

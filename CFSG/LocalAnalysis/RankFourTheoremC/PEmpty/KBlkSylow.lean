@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KBlkQS
 public import CFSG.CGT.PushingUp.ResidualTwo
 public import CFSG.CGT.PushingUpLit.BlocksCommuteCore
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KBlkSL2
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KBlk
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowOf_inf_of_isSubnormal' {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup X} (hP : CFSG.ABGLocalTools.IsSylowOf p P ⊤) {H : Subgroup X}
-    (hH : H.IsSubnormal) : CFSG.ABGLocalTools.IsSylowOf p (P ⊓ H) H := by
-  induction hH with
-  | top => simpa using hP
-  | step H K hHK _ hN ih =>
-    have h1 := ih.inf_of_le_normalizer hHK
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hHK).mp hN)
-    rwa [inf_assoc, inf_eq_right.mpr hHK] at h1
-
 theorem isSylowTwoOf_inf_block {N S Y : Subgroup G} (hS : CFSG.QuasithinUnique.IsSylowTwoOf S N)
     (hY : IsBlockOfInX N Y) : CFSG.QuasithinUnique.IsSylowTwoOf (S ⊓ Y) Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -33,7 +24,7 @@ theorem isSylowTwoOf_inf_block {N S Y : Subgroup G} (hS : CFSG.QuasithinUnique.I
   have hP : CFSG.ABGLocalTools.IsSylowOf 2 (S.subgroupOf N) ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
     exact ⟨le_top, hS2.comap_subtype, by rw [Subgroup.relIndex_top_right]; exact hSi⟩
-  have key := isSylowOf_inf_of_isSubnormal' hP hY.2.1
+  have key := K62BSplit.isSylowOf_inf_subnormal hP hY.2.1
   have e : S.subgroupOf N ⊓ Y.subgroupOf N = (S ⊓ Y).subgroupOf N :=
     (Subgroup.comap_inf _ _ _).symm
   rw [e] at key
@@ -51,11 +42,11 @@ theorem pCoreOf_block_le {N S Y : Subgroup G} (hS : CFSG.QuasithinUnique.IsSylow
   have h2 : pCoreOf 2 Y = (oTwoIn (Y.subgroupOf N)).map N.subtype := by
     have hp := CFSG.pCore_map_iso 2 (Subgroup.subgroupOfEquivOfLe hYN)
     show (CFSG.pCore 2 ↥Y).map Y.subtype = _
-    rw [← hp, oTwoIn_eq_map, Subgroup.map_map, Subgroup.map_map]
+    rw [← hp, ThreeFromEight.oTwoIn_eq_map, Subgroup.map_map, Subgroup.map_map]
     rfl
   rw [h2, h1]
   refine le_trans (Subgroup.map_mono inf_le_right) ?_
-  exact pCoreOf_le_of_isSylowTwoOf hS
+  exact UniquenessCase.UC22.uc22r3e5c_pCoreOf_le_of_sylow hS
 
 theorem block_le_of_normalizes {N S Y : Subgroup G} {z : G} {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hS : CFSG.QuasithinUnique.IsSylowTwoOf S N)

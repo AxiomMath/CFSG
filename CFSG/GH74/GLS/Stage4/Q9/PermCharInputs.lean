@@ -7,6 +7,9 @@ public meta import CFSG.GH74.GLS.Stage4.Q9.ModelBase
 public meta import Mathlib
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -20,14 +23,6 @@ open CFSG.TwoRankLowerBound.Helpers
 instance : DecidablePred inBL := fun l => by unfold inBL; infer_instance
 
 namespace PermChar
-
-theorem right_cases (ε : Multiplicative (ZMod 2)) : ε = 1 ∨ ε = Multiplicative.ofAdd 1 := by
-  revert ε; decide
-
-theorem ofAdd_one_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-
-theorem ofAdd_one_mul_self : (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by
-  decide
 
 theorem sigmaHom_one_apply (M : SL2) : sigmaHom 1 M = M := by
   rw [map_one]; rfl
@@ -48,7 +43,7 @@ theorem mul_left_entry (x y : Lg) (i j : Fin 2) :
 theorem inBL_mul {x y : Lg} (hx : inBL x) (hy : inBL y) : inBL (x * y) := by
   rcases x with ⟨M, ε⟩
   rcases y with ⟨N, ε'⟩
-  rcases right_cases ε with rfl | rfl <;> rcases right_cases ε' with rfl | rfl <;>
+  rcases zmodTwo_cases ε with rfl | rfl <;> rcases zmodTwo_cases ε' with rfl | rfl <;>
   simp only [inBL, mul_left_entry, SemidirectProduct.mul_right, sigmaHom_one_apply,
     sigmaHom_ofAdd_one_apply, sigmaAut_apply_entries, ofAdd_one_ne_one, ofAdd_one_mul_self,
     mul_one, one_mul, ne_eq, not_true_eq_false, false_and, or_false, false_or,
@@ -72,7 +67,7 @@ theorem inv_mk_ofAdd (M : SL2) :
 
 theorem inBL_inv {x : Lg} (hx : inBL x) : inBL x⁻¹ := by
   rcases x with ⟨M, ε⟩
-  rcases right_cases ε with rfl | rfl
+  rcases zmodTwo_cases ε with rfl | rfl
   · rw [inv_mk_one]
     simp only [inBL, ne_eq, not_true_eq_false, false_and, or_false, true_and] at hx ⊢
     simp [Matrix.adjugate_fin_two, hx]

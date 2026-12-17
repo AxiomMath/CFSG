@@ -85,7 +85,7 @@ theorem range_le_normalizer_zpowers_of_order_fifteen
     Finite.of_surjective rho.rangeRestrict rho.rangeRestrict_surjective
   have hrange_eq_map : J.map rho = (rho.comp J.subtype).range := by
     ext x
-    simp [Subgroup.mem_map, MonoidHom.mem_range]
+    simp [Subgroup.mem_map]
   have hdvd : Nat.card Hroot ∣ J.index * Nat.card (rho.comp J.subtype).range := by
     rw [← hrange_eq_map]
     exact card_range_dvd_index_mul_card_map rho J

@@ -2,6 +2,8 @@ module
 
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -10,13 +12,6 @@ open CFSG.Open
 namespace CFSG.LargeEvenClassification.Helpers
 
 universe groupUniverse targetUniverse
-
-theorem subgroup_normal_of_central {Ambient : Type groupUniverse} [Group Ambient]
-    (Central : Subgroup Ambient) (hle : Central ≤ Subgroup.center Ambient) : Central.Normal := by
-  constructor
-  intro element helement conjugator
-  rw [Subgroup.mem_center_iff.mp (hle helement) conjugator, mul_assoc, mul_inv_cancel, mul_one]
-  exact helement
 
 theorem pGroup_normal_center_nontrivial {Ambient : Type groupUniverse} [Group Ambient]
     [Finite Ambient] {prime : ℕ} (hprime : prime.Prime) (hpgroup : IsPGroup prime Ambient)
@@ -67,26 +62,6 @@ theorem pGroup_normal_center_prime {Ambient : Type groupUniverse} [Group Ambient
   refine ⟨Central, subgroup_normal_of_central Central (hle.trans inf_le_right),
     hle.trans inf_le_left, hle.trans inf_le_right, ?_⟩
   rw [Subgroup.card_map_of_injective Subtype.val_injective, Nat.card_zpowers, horder]
-
-theorem card_comap_of_surjective {Source : Type groupUniverse} [Group Source]
-    {Target : Type targetUniverse} [Group Target] (quotient : Source →* Target)
-    (hsurjective : Function.Surjective quotient) (Image : Subgroup Target) :
-    Nat.card (Image.comap quotient) = Nat.card Image * Nat.card quotient.ker := by
-  let restriction := quotient.subgroupComap Image
-  have hrestriction : Function.Surjective restriction :=
-    quotient.subgroupComap_surjective Image hsurjective
-  have hkernel : restriction.ker = quotient.ker.subgroupOf (Image.comap quotient) := by
-    ext element
-    change restriction element = 1 ↔ quotient element = 1
-    exact Subtype.ext_iff
-  have hkerLe : quotient.ker ≤ Image.comap quotient := by
-    intro element helement
-    change quotient element ∈ Image
-    rw [MonoidHom.mem_ker.mp helement]
-    exact Image.one_mem
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup restriction.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective restriction hrestriction).toEquiv,
-    hkernel, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerLe).toEquiv]
 
 theorem pGroup_normal_subgroup_order (rank : ℕ) {Ambient : Type groupUniverse} [Group Ambient]
     [Finite Ambient] {prime : ℕ} (hprime : prime.Prime) (hpgroup : IsPGroup prime Ambient)
@@ -144,3 +119,22 @@ theorem normal_elementary_subgroup_order (rank : ℕ) {Ambient : Type groupUnive
   exact ⟨Smaller, hnormal, hle, elementary_subgroup_of_le Elementary Smaller helementary hle, hcard⟩
 
 end CFSG.LargeEvenClassification.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem i314_prime_mul_card_le {G : Type} [Group G] [Finite G] {q : ℕ} (hq : q.Prime)
+    {B B' : Subgroup G} (hB' : CFSG.Open.IsElemAbelian q B') (hBB : B < B') :
+    q * Nat.card B ≤ Nat.card B' := by
+  have : Fact q.Prime := ⟨hq⟩
+  have hB : CFSG.Open.IsElemAbelian q B := hB'.mono hBB.le
+  obtain ⟨s, hs⟩ := IsPGroup.iff_card.mp hB.isPGroup
+  obtain ⟨t, ht⟩ := IsPGroup.iff_card.mp hB'.isPGroup
+  have hlt : Nat.card B < Nat.card B' := Subgroup.card_lt_of_lt hBB
+  rw [hs, ht] at hlt ⊢
+  have hst : s < t := (Nat.pow_lt_pow_iff_right hq.one_lt).1 hlt
+  calc q * q ^ s = q ^ (s + 1) := (pow_succ' q s).symm
+    _ ≤ q ^ t := Nat.pow_le_pow_right hq.pos hst
+
+end CFSG.LocalAnalysis.GLTheoremA

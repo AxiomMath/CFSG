@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T65
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,21 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.TC.Thin.Amalg
 open Equiv Equiv.Perm CFSG.ComponentClassification.PresentationLocal
 
 variable {m N k : ℕ}
-
-theorem perm_apply_inv {α : Type*} (π : Perm α) (x : α) : π (π⁻¹ x) = x := π.apply_symm_apply x
-
-theorem perm_inv_apply {α : Type*} (π : Perm α) (x : α) : π⁻¹ (π x) = x := π.symm_apply_apply x
-
-theorem exists_perm_two {α : Type*} [DecidableEq α] {a b x y : α} (hab : a ≠ b) (hxy : x ≠ y) :
-    ∃ π : Perm α, π a = x ∧ π b = y := by
-  have hy' : swap a x y ≠ a := by
-    intro h
-    have := congrArg (swap a x) h
-    rw [swap_apply_self, swap_apply_left] at this
-    exact hxy this.symm
-  refine ⟨swap a x * swap b (swap a x y), ?_, ?_⟩
-  · rw [Perm.mul_apply, swap_apply_of_ne_of_ne hab hy'.symm, swap_apply_left]
-  · rw [Perm.mul_apply, swap_apply_left, swap_apply_self]
 
 theorem extPerm_trans (c : Fin k ↪ Fin N) (ε : Fin N ↪ Fin m) (τ : Perm (Fin k)) :
     extPerm ε (extPerm c τ) = extPerm (c.trans ε) τ := by
@@ -50,7 +38,7 @@ theorem extPerm_conj (ε : Fin N ↪ Fin m) (ρ : Perm (Fin N)) (π : Perm (Fin 
   · obtain ⟨i, rfl⟩ := hx
     rw [extPerm_apply_mem]
     show π (ε (ρ (σ i))) = (π * extPerm ε (ρ * σ * ρ⁻¹) * π⁻¹) (π (ε (ρ i)))
-    rw [Perm.mul_apply, Perm.mul_apply, perm_inv_apply, extPerm_apply_mem]
+    rw [Perm.mul_apply, Perm.mul_apply, pinv_apply_self, extPerm_apply_mem]
     simp
   · rw [extPerm_apply_not_mem _ _ hx, Perm.mul_apply, Perm.mul_apply]
     have hy : π⁻¹ x ∉ Set.range ε := by
@@ -58,8 +46,8 @@ theorem extPerm_conj (ε : Fin N ↪ Fin m) (ρ : Perm (Fin N)) (π : Perm (Fin 
       apply hx
       refine ⟨ρ⁻¹ y, ?_⟩
       show π (ε (ρ (ρ⁻¹ y))) = x
-      rw [perm_apply_inv, hy, perm_apply_inv]
-    rw [extPerm_apply_not_mem ε _ hy, perm_apply_inv]
+      rw [perm_apply_inv_self, hy, perm_apply_inv_self]
+    rw [extPerm_apply_not_mem ε _ hy, perm_apply_inv_self]
 
 theorem exists_hom_of_two_charts_gen {A : Type*} [Group A] (hm : 3 ≤ m) (hN : 3 ≤ N)
     (ε₁ ε₂ : Fin N ↪ Fin m) {o e q₁ q₂ a' c p₁ p₂ : Fin m}
@@ -95,8 +83,8 @@ theorem exists_hom_of_two_charts_gen {A : Type*} [Group A] (hm : 3 ≤ m) (hN : 
   obtain ⟨ρ₁, hρ₁0, hρ₁1⟩ := exists_perm_two h01N hij₁
   obtain ⟨ρ₂, hρ₂0, hρ₂1⟩ := exists_perm_two h01N hij₂
   set π := π'⁻¹ with hπ
-  have hπo : π o = ⟨0, by omega⟩ := by rw [hπ, ← hπ'0, perm_inv_apply]
-  have hπe : π e = ⟨1, by omega⟩ := by rw [hπ, ← hπ'1, perm_inv_apply]
+  have hπo : π o = ⟨0, by omega⟩ := by rw [hπ, ← hπ'0, pinv_apply_self]
+  have hπe : π e = ⟨1, by omega⟩ := by rw [hπ, ← hπ'1, pinv_apply_self]
   set ε₁' := ρ₁.toEmbedding.trans (ε₁.trans π.toEmbedding) with hε₁'
   set ε₂' := ρ₂.toEmbedding.trans (ε₂.trans π.toEmbedding) with hε₂'
   have hε₁'a : ∀ i, ε₁' i = π (ε₁ (ρ₁ i)) := fun i => rfl
@@ -112,31 +100,31 @@ theorem exists_hom_of_two_charts_gen {A : Type*} [Group A] (hm : 3 ≤ m) (hN : 
     · rintro ⟨i, rfl⟩
       exact ⟨ρ i, by
         show ε (ρ i) = π⁻¹ (π (ε (ρ i)))
-        rw [perm_inv_apply]⟩
+        rw [pinv_apply_self]⟩
     · rintro ⟨y, hy⟩
       refine ⟨ρ⁻¹ y, ?_⟩
       show π (ε (ρ (ρ⁻¹ y))) = x
-      rw [perm_apply_inv, hy, perm_apply_inv]
+      rw [perm_apply_inv_self, hy, perm_apply_inv_self]
   have hr₁' : ∀ x, x ∈ Set.range ε₁' ↔ x ≠ π p₁ ∧ x ≠ π p₂ := by
     intro x
     rw [hrange, hr₁]
     constructor
     · rintro ⟨h1, h2⟩
-      exact ⟨fun h => h1 (by rw [h, perm_inv_apply]),
-        fun h => h2 (by rw [h, perm_inv_apply])⟩
+      exact ⟨fun h => h1 (by rw [h, pinv_apply_self]),
+        fun h => h2 (by rw [h, pinv_apply_self])⟩
     · rintro ⟨h1, h2⟩
-      exact ⟨fun h => h1 (by rw [← h, perm_apply_inv]),
-        fun h => h2 (by rw [← h, perm_apply_inv])⟩
+      exact ⟨fun h => h1 (by rw [← h, perm_apply_inv_self]),
+        fun h => h2 (by rw [← h, perm_apply_inv_self])⟩
   have hr₂' : ∀ x, x ∈ Set.range ε₂' ↔ x ≠ π q₁ ∧ x ≠ π q₂ := by
     intro x
     rw [hrange, hr₂]
     constructor
     · rintro ⟨h1, h2⟩
-      exact ⟨fun h => h1 (by rw [h, perm_inv_apply]),
-        fun h => h2 (by rw [h, perm_inv_apply])⟩
+      exact ⟨fun h => h1 (by rw [h, pinv_apply_self]),
+        fun h => h2 (by rw [h, pinv_apply_self])⟩
     · rintro ⟨h1, h2⟩
-      exact ⟨fun h => h1 (by rw [← h, perm_apply_inv]),
-        fun h => h2 (by rw [← h, perm_apply_inv])⟩
+      exact ⟨fun h => h1 (by rw [← h, perm_apply_inv_self]),
+        fun h => h2 (by rw [← h, perm_apply_inv_self])⟩
   have hT' : Disjoint (π '' T₁) (π '' T₂) :=
     (Set.disjoint_image_iff π.injective).mpr hT
   have hmem : ∀ {x : Fin m} {T : Set (Fin m)}, x ∈ T → π x ∈ π '' T := fun hx => ⟨_, hx, rfl⟩
@@ -165,7 +153,7 @@ theorem exists_hom_of_two_charts_gen {A : Type*} [Group A] (hm : 3 ≤ m) (hN : 
       rintro ⟨z, hz, hzy⟩
       exact hy (π.injective hzy ▸ hz)
     have := h (π y) hy'
-    rw [Perm.mul_apply, Perm.mul_apply, perm_inv_apply] at this
+    rw [Perm.mul_apply, Perm.mul_apply, pinv_apply_self] at this
     exact π.injective this
   obtain ⟨f', hf'₁, hf'₂⟩ := exists_hom_of_two_charts hm hN ε₁' ε₂' h₁0 h₁1 h₂0 h₂1
     (q₁ := π q₁) (q₂ := π q₂) (a' := π a') (c := π c) (p₁ := π p₁) (p₂ := π p₂) hr₁' hr₂' hT'

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecEK1E
 public import CFSG.Quasithin.Vol2.Ch11SecAKC4
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Siegel
 public import CFSG.Quasithin.Vol2.Ch11SecAKC2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,7 +24,7 @@ theorem factTorusPointG2_holds : FactTorusPointG2 := by
   have hfix := SecA.factRadicalFixedG2_holds K n hn hK W hW H ⊥ π hπ P hP U hU
   have hpt := factPointG2A_holds K n hn hK W hW H ⊥ π hπ P hP U hU
   have hhU := mem_stabW_of_comm hfix hpt hc
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU1 := eq_U1_of_isFlagWG hW hf hc0 hc1 hg (by rw [hK]; exact hU)
@@ -41,10 +42,10 @@ theorem factTorusPointG2_holds : FactTorusPointG2 := by
     exact hu1 (Subgroup.mem_bot.mp ht)
   have ha : a = 1 := by
     have h1 := congrArg f hhu
-    rw [f_psiG hf, ht, G2Q8.g2Act_smul, g2Act_inv_apply, G2Q8.g2Act_smul, g2Act_mul_apply,
+    rw [f_psiG hf, ht, JonesParshall.g2Act_smul, g2Act_inv_apply, JonesParshall.g2Act_smul, g2Act_mul_apply,
       mem_stabV0.mp hs₁, g2Act_g2T_eu, mul_one] at h1
     have h2 := congrArg (fun v => (g2Act g⁻¹ v) (.inl 0)) h1
-    simp only [G2Q8.g2Act_smul, g2Act_inv_apply, Pi.smul_apply, smul_eq_mul] at h2
+    simp only [JonesParshall.g2Act_smul, g2Act_inv_apply, Pi.smul_apply, smul_eq_mul] at h2
     simp only [eu, Pi.single_eq_same] at h2
     rw [mul_one] at h2
     exact Units.ext (by rw [Units.val_one]; exact mul_left_cancel₀ ht0 (by rw [mul_one]; exact h2))
@@ -77,7 +78,7 @@ theorem factTorusPointG2_holds : FactTorusPointG2 := by
       Subtype.ext (by rw [levi1_apply]; exact hlev s.1 s.2)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
     exact h1.symm
-  have hker : (⟨s₁, hs₁⟩ : ↥(stabV0 K)) ∈ (levi1 (F := K)).ker := eq_one_of_mem_center hcen
+  have hker : (⟨s₁, hs₁⟩ : ↥(stabV0 K)) ∈ (levi1 (F := K)).ker := eq_one_of_mem_center_sl2' hcen
   obtain ⟨k, hk⟩ := isPGroup_ker_levi1 (F := K) ⟨_, hker⟩
   refine ⟨k, ?_⟩
   have h1 : s₁ ^ 2 ^ k = 1 := by

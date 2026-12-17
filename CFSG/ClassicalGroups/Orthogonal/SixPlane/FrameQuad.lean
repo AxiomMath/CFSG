@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SixPlane.FrameCone
 public import CFSG.ClassicalInvolution.Phan.Geometry.ConeQuad
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

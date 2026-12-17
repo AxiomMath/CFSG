@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.StandardType.GGTorusGenE6Cover
 import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitF4Basic
 import CFSG.LocalAnalysis.StandardType.KGLangTorusDatumOfModels
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -85,21 +86,6 @@ theorem kgLangS1E_bridge_commutator_mem {p : ℕ} {R : Type} [Group R] {I : Set 
     exact hr
   simpa using congrArg Subtype.val (hΘ heq)
 
-private theorem kgLangS1EModelDerivedAux_induced_mk {K R : Type} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (ξ : MulAut K) (q : K ⧸ Subgroup.center K) :
-    kgInducedAut θ ξ (θ q) = θ (centerQuotAut K ξ q) := by
-  simp [kgInducedAut, MulAut.congr_apply]
-
-private theorem kgLangS1EModelDerivedAux_nonabelian {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
-
-private theorem kgLangS1EModelDerivedAux_isSimpleNonAbelian_impliesQuasisimple {D : Type*}
-    [Group D] [IsSimpleGroup D] (hDna : ∃ a b : D, a * b ≠ b * a) :
-    CFSG.IsQuasisimple D :=
-  (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hDna).1
-
 theorem kgLangS1E_component_cover_derived {R : Type} [Group R]
     {K : Type} [Group K] [Finite K] (θ : K ⧸ Subgroup.center K ≃* R) {ξ : MulAut K}
     (hDs : IsSimpleGroup ↥⁅ggFixSub (kgInducedAut θ ξ), ggFixSub (kgInducedAut θ ξ)⁆)
@@ -133,13 +119,13 @@ theorem kgLangS1E_component_cover_derived {R : Type} [Group R]
   have hab : ∀ l, kgInducedAut θ ξ (ψ' l) = ψ' (ξ l) := by
     intro l
     change kgInducedAut θ ξ (θ (QuotientGroup.mk l)) = θ (QuotientGroup.mk (ξ l))
-    rw [kgLangS1EModelDerivedAux_induced_mk θ ξ (QuotientGroup.mk l), centerQuotAut_mk]
+    rw [kgLangS1ECoverAux_induced_mk θ ξ (QuotientGroup.mk l), centerQuotAut_mk]
   have : Finite R := Finite.of_equiv _ θ.toEquiv
   have hDs' : IsSimpleGroup ↥Cder := hDs
   have : IsSimpleGroup ↥Cder := hDs'
   have hDna' : ∃ a b : ↥Cder, a * b ≠ b * a := hDna
   have hq : CFSG.IsQuasisimple ↥Cder :=
-    kgLangS1EModelDerivedAux_isSimpleNonAbelian_impliesQuasisimple hDna'
+    LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hDna'
   have hmap_eq : ∀ {J : Subgroup K}, IsComponentOf J (ggFixSub ξ) → J.map ψ' = Cder := by
     intro J hJ
     have hJ' : IsComponentOf J (ggFix ξ) := hJ
@@ -241,67 +227,6 @@ theorem kgLangS1E_component_cover_derived {R : Type} [Group R]
         rw [hcomm a ha b hb]
       obtain ⟨a, b, hab'⟩ := hDna
       exact hab' (hDabel a b)
-
-private theorem kgLangS1EModelDerivedAux_quot {K R : Type} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (J₀ : Subgroup K) (C : Subgroup R)
-    (h1 : ∀ j ∈ J₀, θ (QuotientGroup.mk j) ∈ C)
-    (h2 : ∀ r ∈ C, ∃ j ∈ J₀, θ (QuotientGroup.mk j) = r)
-    (h3 : ∀ j ∈ J₀, θ (QuotientGroup.mk j) = 1 ↔ ∀ j' ∈ J₀, j * j' = j' * j) :
-    ∃ q : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃* ↥C,
-      ∀ j : ↥J₀, (q (QuotientGroup.mk j) : R) = θ (QuotientGroup.mk (j : K)) := by
-  let fbase : ↥J₀ →* ↥C :=
-    { toFun := fun j => ⟨θ (QuotientGroup.mk (j : K)), h1 (j : K) j.2⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by simp [map_mul]) }
-  have hsurj : Function.Surjective fbase := by
-    intro c
-    obtain ⟨j, hj, hjc⟩ := h2 (c : R) c.2
-    exact ⟨⟨j, hj⟩, Subtype.ext hjc⟩
-  have hker : fbase.ker = Subgroup.center ↥J₀ := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-    constructor
-    · intro hx g
-      have hx1 : θ (QuotientGroup.mk (x : K)) = 1 := congrArg Subtype.val hx
-      exact Subtype.ext ((h3 (x : K) x.2).mp hx1 (g : K) g.2).symm
-    · intro hx
-      apply Subtype.ext
-      show θ (QuotientGroup.mk (x : K)) = 1
-      exact (h3 (x : K) x.2).mpr (fun j' hj' =>
-        (congrArg Subtype.val (hx ⟨j', hj'⟩)).symm)
-  let qhom : (↥J₀ ⧸ Subgroup.center ↥J₀) →* ↥C :=
-    QuotientGroup.lift (Subgroup.center ↥J₀) fbase (le_of_eq hker.symm)
-  have hqhom_mk : ∀ j : ↥J₀, qhom (QuotientGroup.mk j) = fbase j := by
-    intro j
-    rw [QuotientGroup.lift_mk]
-  have hqker : qhom.ker = ⊥ := by
-    ext a
-    rw [Subgroup.mem_bot]
-    obtain ⟨j, rfl⟩ := QuotientGroup.mk_surjective a
-    rw [MonoidHom.mem_ker, hqhom_mk j, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-    constructor
-    · intro hfj g
-      have hx1 : θ (QuotientGroup.mk (j : K)) = 1 := congrArg Subtype.val hfj
-      exact Subtype.ext ((h3 (j : K) j.2).mp hx1 (g : K) g.2).symm
-    · intro hj
-      apply Subtype.ext
-      show θ (QuotientGroup.mk (j : K)) = 1
-      exact (h3 (j : K) j.2).mpr (fun j' hj' =>
-        (congrArg Subtype.val (hj ⟨j', hj'⟩)).symm)
-  have hqinj : Function.Injective qhom := by
-    intro a b hab
-    have h1 : a⁻¹ * b ∈ qhom.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hab, inv_mul_cancel]
-    rw [hqker, Subgroup.mem_bot] at h1
-    have h2 : b = a := by simpa using congrArg (fun x => a * x) h1
-    exact h2.symm
-  have hqsurj : Function.Surjective qhom := by
-    intro c
-    obtain ⟨j, hj⟩ := hsurj c
-    exact ⟨QuotientGroup.mk j, by rw [hqhom_mk j, hj]⟩
-  refine ⟨MulEquiv.ofBijective qhom ⟨hqinj, hqsurj⟩, fun j => ?_⟩
-  have h := congrArg Subtype.val (hqhom_mk j)
-  exact h
 
 theorem kgLangS1E_J0_model_derived
     {p : ℕ} (hp : p.Prime) {R : Type} [Group R] {I F : Set (MulAut R)}
@@ -444,7 +369,7 @@ theorem kgLangS1E_J0_model_derived
     have : IsSimpleGroup ↥T := hTs
     exact eD.isSimpleGroup
   have hDna : ∃ a b : ↥⁅C, C⁆, a * b ≠ b * a :=
-    kgLangS1EModelDerivedAux_nonabelian eD.symm hTna
+    exists_noncomm_of_mulEquiv' eD.symm hTna
   obtain ⟨hcov1, hcov2, hcov3, hcov4⟩ := kgLangS1E_component_cover_derived θ hDs hDna hJ₀
   obtain ⟨qiso, hqiso⟩ : ∃ q : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃* ↥⁅C, C⁆,
       ∀ j : ↥J₀, (q (QuotientGroup.mk j) : R) = θ (QuotientGroup.mk (j : K)) :=

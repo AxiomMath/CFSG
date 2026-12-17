@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiTheorem410
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiLemma49
 public import CFSG.GroupTheory.SylowAutTrivialPerfect
 public import CFSG.GroupTheory.SylowIntersectionControl.CharPair
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,31 +25,13 @@ variable {Ω : Type} [Group Ω] {G B : Subgroup Ω}
     (Nonempty ((↥B ⧸ CFSG.pCore 2 ↥B) ≃* alternatingGroup (Fin 7)) ∧
       Nat.card ↥⁅gomiV G, B⁆ = 16)
 
-private theorem even_card_alternatingGroup_t410 {n : ℕ} (hn : 4 ≤ n) :
-    Even (Nat.card (alternatingGroup (Fin n))) := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  have h2 : 2 * Nat.card (alternatingGroup (Fin n)) = n.factorial := by
-    rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]
-  rw [even_iff_two_dvd]
-  have h4 : 4 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
-  rw [← h2] at h4
-  exact Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 2) (by simpa using h4)
-
-private theorem center_eq_bot_of_mulEquiv_alternating_t410 {L : Type*} [Group L] {n : ℕ}
-    (hn : 4 ≤ n) (e : L ≃* alternatingGroup (Fin n)) : center L = ⊥ := by
-  have hmap : Subgroup.map (e : L →* alternatingGroup (Fin n)) (Subgroup.center L) = ⊥ := by
-    rw [Subgroup.map_center_eq e]
-    exact alternatingGroup.center_eq_bot (α := Fin n) (by simpa using hn)
-  exact (Subgroup.map_eq_bot_iff_of_injective (H := Subgroup.center L)
-    (f := (e : L →* alternatingGroup (Fin n))) e.injective).mp hmap
-
 private theorem not_prime_odd_card_of_mulEquiv_alternating_t410 {L : Type*} [Group L] {n : ℕ}
     (hn : 4 ≤ n) (e : L ≃* alternatingGroup (Fin n)) :
     ¬ ((Nat.card L).Prime ∧ Odd (Nat.card L)) := by
   rintro ⟨-, hodd⟩
   exact (Nat.not_even_iff_odd.mpr hodd) (by
     rw [Nat.card_congr e.toEquiv]
-    exact even_card_alternatingGroup_t410 hn)
+    exact even_card_alternatingGroup hn)
 
 theorem IsGomi410Type.isQuasisimple (hB : IsGomiTwoComponent G B) (hBt : IsGomi410Type G B) :
     CFSG.IsQuasisimple (↥B ⧸ CFSG.pCore 2 ↥B) := by
@@ -73,13 +57,13 @@ theorem IsGomi410Type.sylowAutTrivial [Finite Ω] (h49 : GomiLemma49)
   · exact Or.inl h.1.2.2
   · obtain ⟨m, hm, ⟨e⟩⟩ := h
     refine Or.inr ⟨2 * m, by omega, ?_⟩
-    have hc := center_eq_bot_of_mulEquiv_alternating_t410 (L := ↥B ⧸ CFSG.pCore 2 ↥B)
+    have hc := center_eq_bot_of_mulEquiv_alt (X := ↥B ⧸ CFSG.pCore 2 ↥B)
       (by omega) e
     exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
       (QuotientGroup.quotientBot.trans e)⟩
   · obtain ⟨⟨e⟩, _⟩ := h
     refine Or.inr ⟨7, by norm_num, ?_⟩
-    have hc := center_eq_bot_of_mulEquiv_alternating_t410 (L := ↥B ⧸ CFSG.pCore 2 ↥B)
+    have hc := center_eq_bot_of_mulEquiv_alt (X := ↥B ⧸ CFSG.pCore 2 ↥B)
       (by norm_num) e
     exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
       (QuotientGroup.quotientBot.trans e)⟩

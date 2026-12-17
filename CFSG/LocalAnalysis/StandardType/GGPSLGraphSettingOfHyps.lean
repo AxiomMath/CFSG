@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPSLGraphDefs
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -187,7 +188,7 @@ private lemma pslB0_symm {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     have hdvdK : orderOf z ∣ Nat.card Kˣ :=
       orderOf_dvd_of_pow_eq_one (pow_card_eq_one' (x := z))
     have hcop : Nat.Coprime 2 (Nat.card Kˣ) :=
-      Nat.coprime_two_left.mpr (AutPSL.odd_card_units (K := K))
+      Nat.coprime_two_left.mpr (CGT.PushingUpLit.A78Sp4.odd_card_units (K := K))
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hdvd2 hdvdK)
   rw [hAt', hz1, Units.val_one, one_smul]
 
@@ -202,7 +203,7 @@ private lemma pslB0_odd {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (by rw [hBm, map_one, mul_one])
   have hpow : B ^ (m * Nat.card Kˣ) = 1 := by
     rw [pow_mul, ← hc, ← map_pow, pow_card_eq_one', map_one]
-  exact Odd.of_dvd_nat (h.mul (AutPSL.odd_card_units (K := K)))
+  exact Odd.of_dvd_nat (h.mul (CGT.PushingUpLit.A78Sp4.odd_card_units (K := K)))
     (orderOf_dvd_of_pow_eq_one hpow)
 
 private lemma pslB0_star_mul {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push28Elem
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push28Compl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -50,7 +55,7 @@ theorem exists_push28Out
   have hRA : ∀ r ∈ R, ∀ a ∈ gmsA L T, r * a = a * r := fun r hr a ha =>
     Sec3.commute_of_mem_gmsTrans (hR.le_gmsTrans hr) ha
   have hcomm : ∀ x ∈ R, ∀ y ∈ R, x * y * x⁻¹ * y⁻¹ ∈ gmsA L T := fun x hx y hy =>
-    commutator_mem_of_sq_mem' hRA hsq hx hy
+    CFSG.commutator_mem_of_sq_mem hRA hsq hx hy
   have hdA : d ∈ normalizer (gmsA L T : Set G) := h313.normalizer_le hd.mem_normalizer_V
   have hD : ComplData R (gmsA L T) (gmsV L T) d :=
     { A_le := le_sup_left
@@ -81,10 +86,10 @@ theorem exists_push28Out
   have hRsup : gmsV L T ⊔ U₁ = R := by
     refine le_antisymm (sup_le hVR hUR) fun x hx => ?_
     obtain ⟨u, hu, z, hz, rfl⟩ := hfac x hx
-    have := mul_mem (mem_sup_right hu : u ∈ gmsV L T ⊔ U₁) (mem_sup_left hz)
+    have := mul_mem (Subgroup.mem_sup_right hu : u ∈ gmsV L T ⊔ U₁) (Subgroup.mem_sup_left hz)
     exact this
   have hcard : Nat.card U₁ = (2 ^ f) ^ 2 := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes
       (A := gmsV L T) (B := U₁) (hUR.trans hR.le_normalizer_gmsV)
     rw [hRsup, inf_comm, hUV, hR.card_eq_of_psl2 h313 h hF hf e hX htr, hA₁c] at h1
     have hpos : 0 < Nat.card (gmsV L T) := Nat.card_pos
@@ -97,12 +102,12 @@ theorem exists_push28Out
     obtain ⟨htT, htU⟩ := mem_inf.mp ht
     have htA : t ∈ gmsA L T := by
       rw [← hUV]
-      exact mem_inf.mpr ⟨htU, mem_sup_right htT⟩
+      exact mem_inf.mpr ⟨htU, Subgroup.mem_sup_right htT⟩
     have := mem_inf.mpr ⟨htT, htA⟩
     rwa [h313.inf_gmsA_eq_bot Sec3.mem_delta_T₀] at this
   have hC : ∀ t ∈ T₀, t ≠ 1 → U₁ ⊓ centralizer ({t} : Set G) = gmsA L T := by
     intro t ht ht1
-    have htt : t * t = 1 := by rw [← sq]; exact hVel.2 t (mem_sup_right ht)
+    have htt : t * t = 1 := by rw [← sq]; exact hVel.2 t (Subgroup.mem_sup_right ht)
     refine le_antisymm (fun u hu => ?_) (le_inf hAU fun a ha => ?_)
     · obtain ⟨huU, huC⟩ := mem_inf.mp hu
       have huM : u ∈ normalizer (L : Set G) :=
@@ -110,7 +115,7 @@ theorem exists_push28Out
       have huV : u ∈ normalizer (gmsV L T : Set G) := hR.le_normalizer_gmsV (hUR huU)
       have huN : u ∈ normalizer (T₀ : Set G) := by
         rw [hT₀, ← Sec3.gmsV_inf_centralizer_eq h hX]
-        exact mem_normalizer_inf huV (h.normalizer_le_normalizer_centralizer huM)
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf huV (h.normalizer_le_normalizer_centralizer huM)
       have huV' : u ∈ gmsV L T := by
         rw [← hR.inf_normalizer_eq_of_psl2 h313 h hF hf e hX]
         exact mem_inf.mpr ⟨hUR huU, huN⟩
@@ -154,16 +159,16 @@ theorem exists_push28Out
     rw [hmemU']
     simpa [mul_assoc] using hu
   have hTN : T ≤ normalizer (U₁ : Set G) := fun w hw =>
-    mem_normalizer_of_conj_mem_of_finite' (hTU w hw)
+    mem_normalizer_of_forall_conj_mem (hTU w hw)
   have hsup : U₁ ⊔ T = R ⊔ T := by
     refine le_antisymm (sup_le_sup_right hUR T) (sup_le (fun x hx => ?_) le_sup_right)
     obtain ⟨u, hu, z, hz, rfl⟩ := hfac x hx
     have hVT : gmsV L T ≤ T := sup_le (inf_le_left.trans inf_le_left) inf_le_left
     have hzT : z ∈ T := hVT hz
-    exact mul_mem (mem_sup_left hu) (mem_sup_right hzT)
+    exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hzT)
   have hq1 : ∀ a ∈ gmsA L T, d ^ (2 ^ f - 1) * a * (d ^ (2 ^ f - 1))⁻¹ = a := by
     intro a ha
-    rw [hd.pow_conj_eq hy _ a (mem_sup_left ha)]
+    rw [hd.pow_conj_eq hy _ a (Subgroup.mem_sup_left ha)]
     have h1 : hy.aut ^ (2 ^ f - 1) = 1 := by rw [← hy.orderOf_aut hX h]; exact pow_orderOf_eq_one _
     exact (hy.aut_pow_eq_one_iff _).mp h1 a ha
   have key : ∀ t ∈ T₀, t ≠ 1 → ∀ g : G, Odd (orderOf g) → g * t = t * g →
@@ -171,7 +176,7 @@ theorem exists_push28Out
       ∀ u ∈ U₁, g * u * g⁻¹ = u := by
     intro t ht ht1 g hgo hgt hgA hgU u hu
     have hcu : u * t * u⁻¹ * t⁻¹ ∈ gmsA L T :=
-      Sec3.conj_mul_inv_mem (hR.le_gmsTrans (hUR hu)) (mem_sup_right ht)
+      Sec3.conj_mul_inv_mem (hR.le_gmsTrans (hUR hu)) (Subgroup.mem_sup_right ht)
     have hgt' : g * t * g⁻¹ = t := by rw [hgt, mul_inv_cancel_right]
     have h1 : g * (u * t * u⁻¹ * t⁻¹) * g⁻¹ = u * t * u⁻¹ * t⁻¹ := hgA _ hcu
     have h2 : g * (u * t * u⁻¹ * t⁻¹) * g⁻¹ =
@@ -218,15 +223,15 @@ theorem exists_push28Out
       inf_eq_bot := hinf
       centralizer_eq := hC
       comm_mem := fun t ht u hu => by
-        have := inv_mem (Sec3.conj_mul_inv_mem (hR.le_gmsTrans (hUR hu)) (mem_sup_right ht))
+        have := inv_mem (Sec3.conj_mul_inv_mem (hR.le_gmsTrans (hUR hu)) (Subgroup.mem_sup_right ht))
         have e1 : (u * t * u⁻¹ * t⁻¹)⁻¹ = t * u * t⁻¹ * u⁻¹ := by group
         rwa [e1] at this
       sq_mem := fun u hu => hsq u (hUR hu)
       sylow := hsup ▸ hR.isSylowOf_sup_of_psl2 h hX htr
-      mem_normalizer := mem_normalizer_of_conj_mem_of_finite' hUd
+      mem_normalizer := mem_normalizer_of_forall_conj_mem hUd
       odd := hd.odd
       conj_T₀ := fun t ht => hd.conj_T₀ hy ht
-      conj_A := fun a ha => hd.conj_eq a (mem_sup_left ha)
+      conj_A := fun a ha => hd.conj_eq a (Subgroup.mem_sup_left ha)
       pow_conj := hpow }
 
 end Push28Torus

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36AltGen
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -53,18 +54,12 @@ section Plane
 variable {p : ℕ} {E : Subgroup (Perm Ω)}
 
 omit [Fintype Ω] [DecidableEq Ω] in
-theorem comm_of_elem (hE : CFSG.Open.IsElemAbelian p E) {a b : Perm Ω} (ha : a ∈ E) (hb : b ∈ E) :
-    a * b = b * a := by
-  have := hE.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥E) ⟨b, hb⟩)
-
-omit [Fintype Ω] [DecidableEq Ω] in
 theorem stb_apply (hE : CFSG.Open.IsElemAbelian p E) {g : Perm Ω} (hg : g ∈ E) (x : Ω) :
     stb E (g x) = stb E x := by
   ext k
   rw [mem_stb, mem_stb]
   refine and_congr_right fun hk => ?_
-  have hkg : k * g = g * k := comm_of_elem hE hk hg
+  have hkg : k * g = g * k := HardMathSupport.Solomon.Coordinator.i271h_comm_of_mem_elemAbelian hE hk hg
   constructor
   · intro h
     have h1 : g (k x) = g x := by
@@ -176,10 +171,6 @@ theorem card_orb_of_card_stb_one (hEc : Nat.card E = p ^ 2) {x : Ω} (hx : Nat.c
   have h := card_orb_mul_card_stb (E := E) x
   rwa [hx, mul_one, hEc] at h
 
-theorem three_le_of_odd_prime (hp : p.Prime) (hp2 : p ≠ 2) : 3 ≤ p := by
-  have := hp.two_le
-  omega
-
 theorem exists_not_mem_fixE (hp : p.Prime) (hEc : Nat.card E = p ^ 2) : ∃ x, x ∉ fixE E := by
   by_contra h
   push Not at h
@@ -194,7 +185,7 @@ theorem exists_not_mem_fixE (hp : p.Prime) (hEc : Nat.card E = p ^ 2) : ∃ x, x
 
 theorem exists_mem_fixE (hp : p.Prime) (hp2 : p ≠ 2) (hE : CFSG.Open.IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 2) {σ₀ : Perm Ω} (hσ₀ : σ₀ ∈ E) (hσ₀1 : σ₀ ≠ 1)
-    (hfix : σ₀.supportᶜ.card = 2 ∨ σ₀.supportᶜ.card = 4) : ∃ c ∈ σ₀.supportᶜ, c ∈ fixE E := by
+    (hfix : σ₀.supportFinsetᶜ.card = 2 ∨ σ₀.supportFinsetᶜ.card = 4) : ∃ c ∈ σ₀.supportFinsetᶜ, c ∈ fixE E := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hord : orderOf σ₀ = p := orderOf_eq_prime (hE.2 σ₀ hσ₀) hσ₀1
@@ -208,31 +199,31 @@ theorem exists_mem_fixE (hp : p.Prime) (hp2 : p ≠ 2) (hE : CFSG.Open.IsElemAbe
       rw [pow_two]
       exact lt_mul_self hp.one_lt
     omega
-  have hcomm : τ * σ₀ = σ₀ * τ := comm_of_elem hE hτE hσ₀
+  have hcomm : τ * σ₀ = σ₀ * τ := HardMathSupport.Solomon.Coordinator.i271h_comm_of_mem_elemAbelian hE hτE hσ₀
   have hcomm' : ∀ y, τ (σ₀ y) = σ₀ (τ y) := fun y => by
     have := congrArg (fun f : Perm Ω => f y) hcomm
     simpa only [Perm.coe_mul, Function.comp_apply] using this
-  have hpres : ∀ y, τ y ∈ σ₀.supportᶜ ↔ y ∈ σ₀.supportᶜ := by
+  have hpres : ∀ y, τ y ∈ σ₀.supportFinsetᶜ ↔ y ∈ σ₀.supportFinsetᶜ := by
     intro y
-    simp only [Finset.mem_compl, mem_support, not_not]
+    simp only [Finset.mem_compl, mem_supportFinset_iff, not_not]
     constructor
     · intro h
       have h1 : τ (σ₀ y) = τ y := by rw [hcomm' y, h]
       exact τ.injective h1
     · intro h
       rw [← hcomm' y, h]
-  set τ' : Perm {y // y ∈ σ₀.supportᶜ} := τ.subtypePerm hpres with hτ'
+  set τ' : Perm {y // y ∈ σ₀.supportFinsetᶜ} := τ.subtypePerm hpres with hτ'
   have hτ'p : τ' ^ p ^ 1 = 1 := by
     rw [pow_one, hτ', subtypePerm_pow]
     ext y
     simp [hE.2 τ hτE]
-  have hmod := Equiv.Perm.card_compl_support_modEq hτ'p
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hτ'p
   rw [Fintype.card_coe] at hmod
-  have hne : τ'.supportᶜ.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+  have hne : τ'.supportFinsetᶜ.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h0
     rw [h0, Finset.card_empty] at hmod
-    have hd : p ∣ σ₀.supportᶜ.card := Nat.modEq_zero_iff_dvd.1 hmod.symm
+    have hd : p ∣ σ₀.supportFinsetᶜ.card := Nat.modEq_zero_iff_dvd.1 hmod.symm
     have h4 : p ∣ 2 ^ 2 := by
       rcases hfix with h | h
       · rw [h] at hd
@@ -242,10 +233,10 @@ theorem exists_mem_fixE (hp : p.Prime) (hp2 : p ≠ 2) (hE : CFSG.Open.IsElemAbe
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h4))
   obtain ⟨⟨c, hc⟩, hc'⟩ := hne
   have hτc : τ c = c := by
-    rw [Finset.mem_compl, mem_support, not_not] at hc'
+    rw [Finset.mem_compl, mem_supportFinset_iff, not_not] at hc'
     exact congrArg Subtype.val hc'
   have hσc : σ₀ c = c := by
-    rw [Finset.mem_compl, mem_support, not_not] at hc
+    rw [Finset.mem_compl, mem_supportFinset_iff, not_not] at hc
     exact hc
   refine ⟨c, hc, mem_fixE.2 fun e he => ?_⟩
   have hZle : Subgroup.zpowers σ₀ ≤ stb E c := (Subgroup.zpowers_le).2 (mem_stb.2 ⟨hσ₀, hσc⟩)
@@ -309,28 +300,28 @@ theorem alternatingGroup_le_of_no_regular (hp : p.Prime) (hp2 : p ≠ 2) (hE : C
     have hfixk : ∀ y ∈ kfix E x, k y = y := fun y hy =>
       mem_kfix.1 hy k (mem_stb.1 hk).1 (mem_stb.1 hk).2
     have hnd : [a, b, d].Nodup := by simp [hab, hbd, had]
-    have hsupp := Equiv.Perm.support_swap_mul_swap hnd
+    have hsupp := Equiv.Perm.supportFinset_swap_mul_swap hnd
     unfold C3
     apply Subgroup.subset_closure
     refine ⟨?_, k, (mem_stb.1 hk).1, hk1, ?_⟩
     · have h3 : (swap a b * swap b d).IsThreeCycle := by
-        rw [← card_support_eq_three_iff, hsupp]
+        rw [← card_supportFinset_eq_three_iff, hsupp]
         simp [hab, hbd, had]
       exact h3.mem_alternatingGroup
     · have hdj : Perm.Disjoint (swap a b * swap b d) k := by
-        rw [disjoint_iff_disjoint_support, hsupp, Finset.disjoint_left]
+        rw [disjoint_iff_disjoint_supportFinset, hsupp, Finset.disjoint_left]
         intro v hv hvk
         simp only [Finset.mem_insert, Finset.mem_singleton] at hv
         rcases hv with rfl | rfl | rfl
-        · exact (mem_support.1 hvk) (hfixk _ ha)
-        · exact (mem_support.1 hvk) (hfixk _ hb)
-        · exact (mem_support.1 hvk) (hfixk _ hd)
+        · exact (mem_supportFinset_iff.1 hvk) (hfixk _ ha)
+        · exact (mem_supportFinset_iff.1 hvk) (hfixk _ hb)
+        · exact (mem_supportFinset_iff.1 hvk) (hfixk _ hd)
       exact hdj.commute.eq
 
 theorem regular_case (hp : p.Prime) (hp2 : p ≠ 2) (hE : CFSG.Open.IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 2) (hΩ : Fintype.card Ω ≤ 12) {x₀ : Ω} (hx₀ : Nat.card (stb E x₀) = 1)
     {c : Ω} (hc : c ∈ fixE E) :
-    p = 3 ∧ (fixE E).card + 9 = Fintype.card Ω ∧ ∀ e ∈ E, e ≠ 1 → e.supportᶜ = fixE E := by
+    p = 3 ∧ (fixE E).card + 9 = Fintype.card Ω ∧ ∀ e ∈ E, e ≠ 1 → e.supportFinsetᶜ = fixE E := by
   classical
   have hO : (orb E x₀).card = p ^ 2 := card_orb_of_card_stb_one hEc hx₀
   have hbot : stb E x₀ = ⊥ := (Subgroup.card_eq_one).1 hx₀
@@ -392,7 +383,7 @@ theorem regular_case (hp : p.Prime) (hp2 : p ≠ 2) (hE : CFSG.Open.IsElemAbelia
     omega
   · intro e he he1
     ext y
-    rw [Finset.mem_compl, mem_support, not_not]
+    rw [Finset.mem_compl, mem_supportFinset_iff, not_not]
     constructor
     · intro hey
       rcases Finset.mem_union.1 (hall y) with h | h
@@ -405,9 +396,9 @@ theorem regular_case (hp : p.Prime) (hp2 : p ≠ 2) (hE : CFSG.Open.IsElemAbelia
 
 theorem plane_dichotomy (hp : p.Prime) (hp2 : p ≠ 2) (hE : CFSG.Open.IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 2) (hΩ : Fintype.card Ω ≤ 12) {σ₀ : Perm Ω} (hσ₀ : σ₀ ∈ E) (hσ₀1 : σ₀ ≠ 1)
-    (hfix : σ₀.supportᶜ.card = 2 ∨ σ₀.supportᶜ.card = 4) :
+    (hfix : σ₀.supportFinsetᶜ.card = 2 ∨ σ₀.supportFinsetᶜ.card = 4) :
     alternatingGroup Ω ≤ centClosure E ∨
-      (p = 3 ∧ Fintype.card Ω = 11 ∧ (fixE E).card = 2 ∧ ∀ e ∈ E, e ≠ 1 → e.supportᶜ = fixE E) := by
+      (p = 3 ∧ Fintype.card Ω = 11 ∧ (fixE E).card = 2 ∧ ∀ e ∈ E, e ≠ 1 → e.supportFinsetᶜ = fixE E) := by
   obtain ⟨c, -, hc⟩ := exists_mem_fixE hp hp2 hE hEc hσ₀ hσ₀1 hfix
   by_cases hreg : ∃ x₀, Nat.card (stb E x₀) = 1
   · obtain ⟨x₀, hx₀⟩ := hreg

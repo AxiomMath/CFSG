@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KF.ClsSpWit
 public import CFSG.RankThree.PartTwo.Sec4.Census.Witness46
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015Lift
 public import CFSG.LocalAnalysis.GLTheoremA.S9.InputsClosing
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -59,31 +61,11 @@ section Types
 
 open CFSG.RankThree.PartTwo.Census (localRank_eq_of_mulEquiv le_localRank_of_le_normalizer)
 
-theorem charP_two_of_card_two {K₀ : Type} [Field K₀] [Finite K₀] (h : Nat.card K₀ = 2) :
-    CharP K₀ 2 := by
-  have := Fintype.ofFinite K₀
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, h, pow_one])
-
-theorem lieIndex_isSp8two {S : Type} [Group S] (h : catalogIs S S9.isSp8two) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.B 4 q).Valid), q.card = 2 ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.B 4 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
-  cases d with
-  | B r q =>
-    rcases r with _ | _ | _ | _ | _ | r
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
-
 theorem stated_sp8_of_catalog {S : Type} [Group S] (h : catalogIs S S9.isSp8two) :
     ∃ (K₀ : Type) (_ : Field K₀) (_ : Finite K₀), Nat.card K₀ = 2 ∧
       Nonempty (S ≃* StatedProj (StatedSp 4 K₀)) := by
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isSp8two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_sp8two h
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 4 q hv e with hm | hm
   · rw [h1, h2] at hm
@@ -107,7 +89,7 @@ theorem three_le_rank_sp8two {M : Type} [Group M] [Finite M] (h : catalogIs M S9
 theorem equiv_projSU_five {M : Type} [Group M] (h : catalogIs M S9.isU5two) :
     Nonempty (M ≃* CFSG.Assembly.RankThreeEven.projSU 5 2 1) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU5two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   obtain ⟨p, f, hp', hf'⟩ := q
   obtain rfl : p = 2 := h1
@@ -136,9 +118,9 @@ theorem not_three_dvd_center_u5two (hGA : GriessAllModelsStatement) {K : Subgrou
     (hK : CFSG.Open.IsQuasisimple ↥K) (h : catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isU5two) :
     ¬ 3 ∣ Nat.card (Subgroup.center ↥K) := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isU5two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' 4 q hv e
+  have hm := lieModel_twistedA_pp 4 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hK hm (a := 1) (b := 1) (c := 1) (d := 1)
     (by decide) (by decide) (by norm_num)
@@ -149,8 +131,8 @@ theorem not_three_dvd_center_u5two (hGA : GriessAllModelsStatement) {K : Subgrou
 theorem not_three_dvd_center_sp8two (hGA : GriessAllModelsStatement) {K : Subgroup G}
     (hK : CFSG.Open.IsQuasisimple ↥K) (h : catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isSp8two) :
     ¬ 3 ∣ Nat.card (Subgroup.center ↥K) := by
-  obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isSp8two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_sp8two h
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 4 q hv e with hm | hm
   · rw [h1, h2] at hm
@@ -166,7 +148,7 @@ theorem not_three_dvd_center_d4two (hGA : GriessAllModelsStatement) {K : Subgrou
     (hK : CFSG.Open.IsQuasisimple ↥K) (h : catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isD4two) :
     ¬ 3 ∣ Nat.card (Subgroup.center ↥K) := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isD4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [h1, h2] at hm

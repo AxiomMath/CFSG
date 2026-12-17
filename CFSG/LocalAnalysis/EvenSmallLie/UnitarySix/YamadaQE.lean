@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQNF
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDNormal
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -35,7 +36,7 @@ theorem X₁_le_conjG_V₂ : d.X₁ ≤ d.conjG d.V₂ := by
   have h1 := h.w₂₃₂_X₁ hQ hx
   rw [mem_conjG]
   rw [w₂₃₂_inv hQ] at h1 ⊢
-  exact h.Z₂S_le_V₂ (mem_sup_left h1)
+  exact h.Z₂S_le_V₂ (Subgroup.mem_sup_left h1)
 
 omit hB hV in
 theorem exists_conjG_V₂_theta {x : G} (hx : x ∈ d.X₁) :
@@ -43,7 +44,7 @@ theorem exists_conjG_V₂_theta {x : G} (hx : x ∈ d.X₁) :
   have hb : d.w₂₃₂⁻¹ * x * d.w₂₃₂ ∈ d.Z₂S := by
     have h1 := h.w₂₃₂_X₁ hQ hx
     rw [w₂₃₂_inv hQ] at h1 ⊢
-    exact mem_sup_left h1
+    exact Subgroup.mem_sup_left h1
   obtain ⟨y', hy', hθ'⟩ := h.exists_V₂_conj hb
   refine ⟨d.w₂₃₂ * y' * d.w₂₃₂⁻¹, ⟨y', hy', rfl⟩, ?_⟩
   rw [h.theta_conjG hQ]
@@ -65,8 +66,8 @@ theorem AV_inf_cent_e_le {x : G} (hx : x ∈ d.AV) (hxe : x * d.e = d.e * x) :
       _ = d.e * (a * v) * v⁻¹ := by rw [hxe]
       _ = d.e * a := by group
   obtain ⟨y, hy, b, hb, rfl⟩ := hQ.CA₁e a ha hae
-  exact mul_mem (mul_mem (mem_sup_right (h.X₁_le_conjG_V₂ hQ hy)) (mem_sup_left
-    (h.Z₂S_le_V₂ hb))) (mem_sup_left (d.V₁_le_V₂ hv))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_right (h.X₁_le_conjG_V₂ hQ hy)) (Subgroup.mem_sup_left
+    (h.Z₂S_le_V₂ hb))) (Subgroup.mem_sup_left (d.V₁_le_V₂ hv))
 
 theorem E₁_le_sup : d.D₁ ⊓ centralizer ({d.e} : Set G) ≤ d.V₂ ⊔ d.conjG d.V₂ := by
   have := h.V₁_normal_AV
@@ -102,9 +103,9 @@ theorem E₁_le_sup : d.D₁ ⊓ centralizer ({d.e} : Set G) ≤ d.V₂ ⊔ d.co
   have hxA : x ∈ d.A₁ := by
     have : x = (x * b) * b⁻¹ := by group
     rw [this]; exact mul_mem ha (inv_mem hbA)
-  have hAV : ∀ {z : G}, z ∈ d.A₁ → z ∈ d.AV := fun hz => mem_sup_left hz
+  have hAV : ∀ {z : G}, z ∈ d.A₁ → z ∈ d.AV := fun hz => Subgroup.mem_sup_left hz
   have c1 : d.cls (d.theta u) = d.cls x * d.cls b := by
-    rw [← hav, cls_mul (hAV ha) (mem_sup_right hv), (cls_eq_one_iff (mem_sup_right hv)).mpr hv,
+    rw [← hav, cls_mul (hAV ha) (Subgroup.mem_sup_right hv), (cls_eq_one_iff (Subgroup.mem_sup_right hv)).mpr hv,
       mul_one, cls_mul (hAV hxA) (hAV hbA)]
   have c2 : d.cls (d.theta w) = d.cls x * d.cls b := by
     rw [hw, h.cls_theta_mul (hU (h.conjG_V₂_le_E₁ hQ hB hV hy₂).1)
@@ -125,7 +126,7 @@ theorem E₁_le_sup : d.D₁ ⊓ centralizer ({d.e} : Set G) ≤ d.V₂ ⊔ d.co
   have h1 := h.AV_inf_cent_e_le hQ huw huwe
   have e2 : u = (u * w⁻¹) * w := by group
   rw [e2]
-  exact mul_mem h1 (mul_mem (mem_sup_right hy₂) (mem_sup_left hy₁))
+  exact mul_mem h1 (mul_mem (Subgroup.mem_sup_right hy₂) (Subgroup.mem_sup_left hy₁))
 
 omit hB hV hQ in
 theorem exists_comm_j₀ {y : G} (hy : y ∈ ⁅d.D₄, d.J⁆) :
@@ -167,8 +168,8 @@ theorem conjG_V₂_le_comm :
   rw [e, hgv]
   have hc'E : d.w₂₃₂ * c' * d.w₂₃₂⁻¹ ∈ d.D₁ ⊓ centralizer ({d.e} : Set G) :=
     h.conjG_V₂_le_E₁ hQ hB hV ⟨c', (le_sup_left : ⁅d.D₄, d.J⁆ ≤ d.V₂) hc', rfl⟩
-  exact mul_mem (mem_sup_left (commutator_mem_commutator hc'E h.j₀_mem_J))
-    (mem_sup_right (d.V₁_le_V₂ hv))
+  exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator hc'E h.j₀_mem_J))
+    (Subgroup.mem_sup_right (d.V₁_le_V₂ hv))
 
 theorem E₁_le_comm_sup :
     d.D₁ ⊓ centralizer ({d.e} : Set G) ≤ ⁅d.D₁ ⊓ centralizer ({d.e} : Set G), d.J⁆ ⊔ d.V₂ :=

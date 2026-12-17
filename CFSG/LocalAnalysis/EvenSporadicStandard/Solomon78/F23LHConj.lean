@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LHW
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,15 +15,6 @@ section WSupConj
 
 variable {G : Type*} [Group G]
 
-theorem wsup_conj_apply (g x : G) : (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := rfl
-
-theorem wsup_mem_map_conj {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem wsup_isElemAbelian_mono {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E)
-    (hFE : F ≤ E) : IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 theorem wsup_isElemAbelian_map {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {H : Type*}
     [Group H] (f : G →* H) : IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map hE _
 
@@ -31,9 +24,9 @@ theorem wsup_mem_normalizer_of_map_eq {W : Subgroup G} {g y : G}
   rw [mem_normalizer_iff]
   intro x
   have h1 : g * x * g⁻¹ ∈ W.map (MulAut.conj g).toMonoidHom ↔ x ∈ W := by
-    rw [wsup_mem_map_conj, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
+    rw [mem_map_conj_iff', show g⁻¹ * (g * x * g⁻¹) * g = x by group]
   have h2 : g * x * g⁻¹ ∈ W.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * (g * x * g⁻¹) * y ∈ W :=
-    wsup_mem_map_conj
+    mem_map_conj_iff'
   have h3 : y⁻¹ * g * x * (y⁻¹ * g)⁻¹ = y⁻¹ * (g * x * g⁻¹) * y := by group
   rw [h3, ← h2, hmap, h1]
 
@@ -74,7 +67,7 @@ theorem wsup_centralizer_conj_le (hC : centralizer ({t} : Set G) = L ⊔ zpowers
       _ = g⁻¹ * (s * x) * g := by rw [hxs]
       _ = t * (g⁻¹ * x * g) := by rw [ht]; group
   rw [hC] at hx'
-  have := wsup_mem_map_conj.2 hx'
+  have := mem_map_conj_iff'.2 hx'
   rwa [Subgroup.map_sup, MonoidHom.map_zpowers, wsup_conj_apply, hgs] at this
 
 theorem wsup_eq_inf_sup {Lg V : Subgroup G} {s : G} (hs : s ∈ centralizer (Lg : Set G))
@@ -101,8 +94,8 @@ theorem WSupHyp.exists_mem_normalizer_of_fusion (h : WSupHyp L WL t)
   set W' : Subgroup G := W.map (MulAut.conj g).toMonoidHom with hW'def
   have hWab : IsElemAbelian 2 W := h.isElemAbelian hab
   have hWcard : Nat.card W = 2 * 2 ^ 11 := by rw [hWdef, h.card, hcard]
-  have htW : t ∈ W := mem_sup_right (mem_zpowers t)
-  have hsW : t * u ∈ W := mul_mem htW (mem_sup_left huW)
+  have htW : t ∈ W := Subgroup.mem_sup_right (mem_zpowers t)
+  have hsW : t * u ∈ W := mul_mem htW (Subgroup.mem_sup_left huW)
   have hsW' : t * u ∈ W' := ⟨t, htW, hg⟩
   have hW'ab : IsElemAbelian 2 W' := wsup_isElemAbelian_map hWab _
   have hW'card : Nat.card W' = 2 * 2 ^ 11 := by
@@ -123,7 +116,7 @@ theorem WSupHyp.exists_mem_normalizer_of_fusion (h : WSupHyp L WL t)
     rw [← hW'dec, hW'card] at this
     omega
   obtain ⟨y, hyLg, hy⟩ := hconj (W ⊓ Lg) (W' ⊓ Lg) inf_le_right inf_le_right
-    (wsup_isElemAbelian_mono hWab inf_le_left) (wsup_isElemAbelian_mono hW'ab inf_le_left)
+    (IsElemAbelian.mono hWab inf_le_left) (IsElemAbelian.mono hW'ab inf_le_left)
     hAcard hA'card
   have hys : y * (t * u) = t * u * y := mem_centralizer_iff.1 hsLg y hyLg
   have hys' : y * (t * u) * y⁻¹ = t * u := by rw [hys]; group

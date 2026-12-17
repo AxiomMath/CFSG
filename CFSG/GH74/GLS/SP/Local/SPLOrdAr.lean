@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.NumberTheory.Fermat
 
 public section
 
@@ -166,16 +168,6 @@ theorem order_identity (q d s δ e I ι ι' O P f : ℕ) (hq : 5 ≤ q)
     (by exact_mod_cast hN₂') (by exact_mod_cast hO) (by exact_mod_cast hP)
   exact_mod_cast key
 
-private theorem not_dvd_pow_pow_sub_one {p k m : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (hm : 1 ≤ m) :
-    ¬ p ∣ (p ^ k) ^ m - 1 := by
-  intro h
-  have hdvd : p ∣ (p ^ k) ^ m :=
-    dvd_pow (dvd_pow_self p (by omega)) (by omega)
-  have hpos : 0 < (p ^ k) ^ m := pow_pos (pow_pos hp.pos k) m
-  have hsum : (p ^ k) ^ m = ((p ^ k) ^ m - 1) + 1 := by omega
-  rw [hsum] at hdvd
-  exact hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h).mp hdvd))
-
 theorem sylow_card_of_card {G : Type} [Group G] [Finite G] (p k f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (hk : 1 ≤ k) (hf : 0 < f)
     (hcard : 2 * Nat.card G = (p ^ k) ^ 4 * ((p ^ k) ^ 2 - 1) * ((p ^ k) ^ 4 - 1) * f)
@@ -198,20 +190,20 @@ theorem sylow_card_of_card {G : Type} [Group G] [Finite G] (p k f : ℕ) (hp : p
     · exact hp.one_lt.ne' h1
     · exact hp2 h1
   have h2 : (2 * Nat.card G).factorization p = (Nat.card G).factorization p := by
-    rw [Nat.factorization_mul two_ne_zero hG, Finsupp.add_apply,
+    rw [Nat.factorization_mul two_ne_zero hG, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hp2', zero_add]
   have hpow : ((p ^ k) ^ 4).factorization p = 4 * k := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [Nat.factorization_pow, smul_apply, Nat.factorization_pow, smul_apply,
       hp.factorization_self, smul_eq_mul, smul_eq_mul]
     ring
   have hB0 : ((p ^ k) ^ 2 - 1).factorization p = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (not_dvd_pow_pow_sub_one hp hk (by norm_num))
+    Nat.factorization_eq_zero_of_not_dvd (not_dvd_pow_sub_one hp hk (by norm_num))
   have hC0 : ((p ^ k) ^ 4 - 1).factorization p = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (not_dvd_pow_pow_sub_one hp hk (by norm_num))
+    Nat.factorization_eq_zero_of_not_dvd (not_dvd_pow_sub_one hp hk (by norm_num))
   have hR : (2 * Nat.card G).factorization p = 4 * k + f.factorization p := by
-    rw [hcard, Nat.factorization_mul (mul_ne_zero (mul_ne_zero hA hB) hC) hf0, Finsupp.add_apply,
-      Nat.factorization_mul (mul_ne_zero hA hB) hC, Finsupp.add_apply,
-      Nat.factorization_mul hA hB, Finsupp.add_apply, hpow, hB0, hC0]
+    rw [hcard, Nat.factorization_mul (mul_ne_zero (mul_ne_zero hA hB) hC) hf0, add_apply,
+      Nat.factorization_mul (mul_ne_zero hA hB) hC, add_apply,
+      Nat.factorization_mul hA hB, add_apply, hpow, hB0, hC0]
     ring
   have hT : Nat.card ↥T = p ^ (Nat.card G).factorization p := Sylow.card_eq_multiplicity T
   rw [hT, ← h2, hR, pow_add, pow_mul']

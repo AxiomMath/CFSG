@@ -29,10 +29,6 @@ theorem polar_mulVec_of_mem {g : GL (Fin d) K} (hg : g ∈ matrixIsometries Q) (
       polar Q x y :=
   polar_map_of_mem (show matrixLinearIso g ∈ TauCeti.QuadraticMap.orthogonalGroup Q from hg) x y
 
-theorem map_mulVec_of_mem {g : GL (Fin d) K} (hg : g ∈ matrixIsometries Q) (x : Fin d → K) :
-    Q ((g : Matrix (Fin d) (Fin d) K) *ᵥ x) = Q x :=
-  (mem_matrixIsometries_iff Q g).mp hg x
-
 section Restrict
 
 variable [CharP K 2] (hQ : Q.polarBilin.Nondegenerate) (hv : Q v = 1)

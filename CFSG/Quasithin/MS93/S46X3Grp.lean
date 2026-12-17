@@ -11,6 +11,10 @@ public import CFSG.Quasithin.MS93.S4A431G
 public import CFSG.Quasithin.MS93.S4A433
 public import CFSG.Quasithin.MS93.S4ABridge
 public import CFSG.Quasithin.MS93.S4AL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,12 +26,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open CFSG.Quasithin.MS93.S4A CFSG.Quasithin.MS93.S46
 open scoped commutatorElement Matrix
 
-private theorem relIndex_sup_eq' {𝔾 : Type} [Group 𝔾] {H N : Subgroup 𝔾}
-    (h : H ≤ Subgroup.normalizer (N : Set 𝔾)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
-
 section Comm
 
 variable {𝔾 : Type} [Group 𝔾]
@@ -37,7 +35,7 @@ variable {𝔾 : Type} [Group 𝔾]
   carrier := {y | y ∈ K ∧ ⁅y, g⁆ ∈ N}
   one_mem' := ⟨K.one_mem, by rw [commutatorElement_one_left]; exact N.one_mem⟩
   mul_mem' := fun {y y'} hy hy' => ⟨K.mul_mem hy.1 hy'.1, by
-    rw [commutatorElement_mul_left_conj]
+    rw [commutatorElement_mul_left']
     exact N.mul_mem ((Subgroup.mem_normalizer_iff.mp (hKN hy.1) _).mp hy'.2) hy.2⟩
   inv_mem' := fun {y} hy => ⟨K.inv_mem hy.1, by
     have e : ⁅y⁻¹, g⁆ = y⁻¹ * ⁅y, g⁆⁻¹ * y⁻¹⁻¹ := by
@@ -51,7 +49,7 @@ variable {𝔾 : Type} [Group 𝔾]
   carrier := {k | k ∈ K ∧ ⁅x, k⁆ ∈ N}
   one_mem' := ⟨K.one_mem, by rw [commutatorElement_one_right]; exact N.one_mem⟩
   mul_mem' := fun {k k'} hk hk' => ⟨K.mul_mem hk.1 hk'.1, by
-    rw [commutatorElement_mul_right_conj]
+    rw [cmE_mul_right]
     exact N.mul_mem hk.2 ((Subgroup.mem_normalizer_iff.mp (hKN hk.1) _).mp hk'.2)⟩
   inv_mem' := fun {k} hk => ⟨K.inv_mem hk.1, by
     have e : ⁅x, k⁻¹⁆ = k⁻¹ * ⁅x, k⁆⁻¹ * k⁻¹⁻¹ := by
@@ -66,23 +64,6 @@ theorem commutator_mem_of_mem_sup {K A B N : Subgroup 𝔾}
     ⁅x, g⁆ ∈ N :=
   ((sup_le (fun a ha => ⟨hAK ha, hA a ha⟩) (fun b hb => ⟨hBK hb, hB b hb⟩) :
     A ⊔ B ≤ commLeft K N hKN g) hx).2
-
-theorem le_normalizer_of_le_centralizer {Q S : Subgroup 𝔾}
-    (hS : S ≤ Subgroup.centralizer (Q : Set 𝔾)) : Q ≤ Subgroup.normalizer (S : Set 𝔾) := by
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  have hc : ∀ s ∈ S, ∀ q ∈ Q, q * s * q⁻¹ = s := fun s hs q hq => by
-    rw [Subgroup.mem_centralizer_iff.mp (hS hs) q hq, mul_inv_cancel_right]
-  constructor
-  · intro hs
-    rw [hc s hs q hq]
-    exact hs
-  · intro hs
-    have h1 := hc _ hs q⁻¹ (Q.inv_mem hq)
-    have h2 : q⁻¹ * (q * s * q⁻¹) * q⁻¹⁻¹ = s := by group
-    rw [← h2, h1]
-    exact hs
 
 end Comm
 
@@ -140,7 +121,7 @@ theorem X3Data.ofCfg (h463 : I463) (h464 : I464) (h465 : I465) (h466b : I466b) (
       rw [dist_eq_two_of_adj_adj _ hαβ hβγ hne]
       omega)).trans (qv_le_stab _ α)
   have hidx : (ZM (puAmalgam c.pu.le) α).relIndex (ZM _ γ ⊔ ZM _ α) ≤ Fintype.card F := by
-    rw [relIndex_sup_eq' (hZγK.trans (stab_le_normalizer_zm _ α))]
+    rw [relIndex_sup_right_of_le_normalizer (hZγK.trans (stab_le_normalizer_zm _ α))]
     have hq := (h465 G M T L F φ c γ β hγ hβγ.symm).2.1
     rw [← hq]
     exact Subgroup.relIndex_le_of_le_left (zh_le_zm _ hαβ)
@@ -220,7 +201,7 @@ theorem zαstar : ZM (puAmalgam c.pu.le) α ≤ vStar c.pu.le L α := by
     intro hle
     apply d.zγ
     have h1 := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
-    rw [zm_smul, map_conj_inv_map_conj, ← hgα, bloc_smul c.pu, map_conj_inv_map_conj] at h1
+    rw [zm_smul, conj_conj_inv, ← hgα, bloc_smul c.pu, conj_conj_inv] at h1
     exact h1
   calc ZH (puAmalgam c.pu.le) (g • β) ≤ ZM _ (g • γ) := zh_le_zm _ hadj.symm
     _ ≤ vStarB c.pu.le L α (g • β) :=
@@ -397,7 +378,7 @@ theorem apply_zero_of_mem_usup {g : ↥(stab (puAmalgam c.pu.le) α)} {u : ↥(U
       (Usup (puAmalgam c.pu.le) α β).map
         (MulAut.conj (g : (puAmalgam c.pu.le).Universal)).toMonoidHom := by
     rw [← usup_smul, hgα]
-  rw [e, mem_map_conj] at hu
+  rw [e, mem_map_conj_iff'] at hu
   have hmem : ((g⁻¹ : ↥(stab (puAmalgam c.pu.le) α)) : (puAmalgam c.pu.le).Universal) * u *
       ((g⁻¹ : ↥(stab (puAmalgam c.pu.le) α)) : (puAmalgam c.pu.le).Universal)⁻¹ ∈
       Uloc c.pu.le L α := d.lh.conj_mem_u u.2 (g⁻¹).2

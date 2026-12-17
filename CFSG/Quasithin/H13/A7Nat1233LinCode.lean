@@ -9,6 +9,8 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,10 +49,6 @@ theorem wt_act (π : Perm (Fin 8)) (x : Vec) : wt (act π x) = wt x := by
     rfl
   rw [this, Finset.card_map]
 
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem wt_add_jVec (x : Vec) : wt (x + jVec) = 8 - wt x := by
   unfold wt
   have h : ∀ i, ((x + jVec) i = 1 ↔ ¬ x i = 1) := fun i => by
@@ -63,13 +61,13 @@ theorem wt_add_jVec (x : Vec) : wt (x + jVec) = 8 - wt x := by
 
 
 theorem exists_fixed_of_order_seven {g : Perm (Fin 8)} (hg : orderOf g = 7) :
-    g.IsCycle ∧ ∃ p, g.supportᶜ = {p} := by
+    g.IsCycle ∧ ∃ p, g.supportFinsetᶜ = {p} := by
   have hcyc : g.IsCycle := Perm.isCycle_of_prime_order (by rw [hg]; norm_num) (by
     rw [hg]
-    have : g.support.card ≤ 8 := (Finset.card_le_univ _).trans (by simp)
+    have : g.supportFinset.card ≤ 8 := (Finset.card_le_univ _).trans (by simp)
     omega)
-  have hsupp : g.support.card = 7 := by rw [← hcyc.orderOf, hg]
-  have hcompl : (g.supportᶜ).card = 1 := by
+  have hsupp : g.supportFinset.card = 7 := by rw [← hcyc.orderOf, hg]
+  have hcompl : (g.supportFinsetᶜ).card = 1 := by
     rw [Finset.card_compl, hsupp]
     simp
   exact ⟨hcyc, Finset.card_eq_one.1 hcompl⟩
@@ -77,7 +75,7 @@ theorem exists_fixed_of_order_seven {g : Perm (Fin 8)} (hg : orderOf g = 7) :
 theorem eq_zero_or_jVec_of_fix {g : Perm (Fin 8)} (hg : orderOf g = 7) {x : Vec}
     (hx : act g x = x) (hev : ∑ i, x i = 0) : x = 0 ∨ x = jVec := by
   obtain ⟨hcyc, p, hp⟩ := exists_fixed_of_order_seven hg
-  have hsupp : g.support.card = 7 := by rw [← hcyc.orderOf, hg]
+  have hsupp : g.supportFinset.card = 7 := by rw [← hcyc.orderOf, hg]
   have hx' : ∀ i, x (g i) = x i := fun i => by
     have := congrFun hx (g i)
     simp only [act] at this
@@ -90,11 +88,11 @@ theorem eq_zero_or_jVec_of_fix {g : Perm (Fin 8)} (hg : orderOf g = 7) {x : Vec}
     | succ n ih =>
       intro i
       rw [pow_succ', Perm.mul_apply, hx', ih]
-  obtain ⟨i₀, hi₀⟩ : g.support.Nonempty := Finset.card_pos.1 (by omega)
-  have hconst : ∀ i ∈ g.support, x i = x i₀ := fun i hi => by
-    obtain ⟨n, hn⟩ := hcyc.exists_pow_eq (Perm.mem_support.1 hi₀) (Perm.mem_support.1 hi)
+  obtain ⟨i₀, hi₀⟩ : g.supportFinset.Nonempty := Finset.card_pos.1 (by omega)
+  have hconst : ∀ i ∈ g.supportFinset, x i = x i₀ := fun i hi => by
+    obtain ⟨n, hn⟩ := hcyc.exists_pow_eq (Perm.mem_supportFinset_iff.1 hi₀) (Perm.mem_supportFinset_iff.1 hi)
     rw [← hn, hpow]
-  have hsum : ∑ i, x i = ∑ i ∈ g.support, x i + ∑ i ∈ g.supportᶜ, x i :=
+  have hsum : ∑ i, x i = ∑ i ∈ g.supportFinset, x i + ∑ i ∈ g.supportFinsetᶜ, x i :=
     (Finset.sum_add_sum_compl _ _).symm
   rw [Finset.sum_congr rfl hconst, Finset.sum_const, hsupp, hp, Finset.sum_singleton, hev]
     at hsum
@@ -107,9 +105,9 @@ theorem eq_zero_or_jVec_of_fix {g : Perm (Fin 8)} (hg : orderOf g = 7) {x : Vec}
     rcases zmod2_cases (x i₀) with h | h <;> rcases zmod2_cases (x p) with h' | h' <;>
       rw [h, h'] at hsum ⊢ <;> revert hsum <;> decide
   have hall : ∀ i, x i = x i₀ := fun i => by
-    by_cases hi : i ∈ g.support
+    by_cases hi : i ∈ g.supportFinset
     · exact hconst i hi
-    · have : i ∈ g.supportᶜ := Finset.mem_compl.2 hi
+    · have : i ∈ g.supportFinsetᶜ := Finset.mem_compl.2 hi
       rw [hp, Finset.mem_singleton] at this
       rw [this, hp']
   rcases zmod2_cases (x i₀) with h | h
@@ -197,11 +195,6 @@ theorem card_finA (hA : Nat.card A = 16) : (finA A).card = 16 := by
   rw [← hA, Nat.card_eq_fintype_card, Fintype.card_subtype]
   simp [finA]
 
-theorem zmod2_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  rcases zmod2_cases a with h' | h'
-  · exact absurd h' h
-  · exact h'
-
 theorem add_self_vec (x : Vec) : x + x = 0 := by
   funext i
   simp only [Pi.add_apply, Pi.zero_apply]
@@ -221,7 +214,7 @@ theorem card_finA_zero (hA : Nat.card A = 16) (hj : jVec ∈ A) (p : Fin 8) :
     · intro x hx
       simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_finA] at hx ⊢
       refine ⟨A.add_mem hx.1 hj, ?_⟩
-      have := zmod2_ne_zero hx.2
+      have := zmod_two_eq_one hx.2
       simp only [Pi.add_apply, this, jVec]
       decide
     · intro x _
@@ -330,8 +323,8 @@ theorem wt_eq_four (hA : Nat.card A = 16) (hj : jVec ∈ A) (hev : ∀ x ∈ A, 
   classical
   obtain ⟨-, p, hp⟩ := exists_fixed_of_order_seven hg
   have hgp : g p = p := by
-    have : p ∈ g.supportᶜ := by rw [hp]; exact Finset.mem_singleton_self p
-    exact Perm.notMem_support.1 (Finset.mem_compl.1 this)
+    have : p ∈ g.supportFinsetᶜ := by rw [hp]; exact Finset.mem_singleton_self p
+    exact Perm.notMem_supportFinset_iff.1 (Finset.mem_compl.1 this)
   have hpowA : ∀ (n : ℕ) (x : Vec), x ∈ A → act (g ^ n) x ∈ A := by
     intro n
     induction n with
@@ -393,7 +386,7 @@ theorem wt_eq_four (hA : Nat.card A = 16) (hj : jVec ∈ A) (hev : ∀ x ∈ A, 
   · exact (horb x₀ hx₀B hx₀0 x (hBmem.2 ⟨hxA, hxp⟩) hx0).trans hw4
   · have hxj' : x + jVec ∈ B := by
       refine hBmem.2 ⟨A.add_mem hxA hj, ?_⟩
-      have := zmod2_ne_zero hxp
+      have := zmod_two_eq_one hxp
       simp only [Pi.add_apply, this, jVec]
       decide
     have hne : x + jVec ≠ 0 := fun h => hxj (by

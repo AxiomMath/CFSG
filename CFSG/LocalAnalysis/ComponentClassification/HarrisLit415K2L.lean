@@ -43,7 +43,7 @@ theorem pComponent_centralizer_eq_of {G : Type} [Group G] [Finite G] (hO : pPrim
     le_inf hJE (map_subtype_le J)
   have hJ' : IsPComponent 2 ((J.map (centralizer ({c} : Set G)).subtype).subgroupOf
       (layer G ⊓ centralizer {c})) := by
-    refine UnbalancedCorr.isPComponent_subgroupOf_of_le hJH inf_le_right ?_
+    refine GSThmB.B5a.isPComponent_subgroupOf_of_le hJH inf_le_right ?_
     rwa [subgroupOf_map_subtype_eq J]
   have hprod' := hprod.symm
   have hcomm : ∀ a ∈ Kb₁, ∀ b ∈ Kb₂, a * b = b * a := fun a ha b hb =>
@@ -62,7 +62,7 @@ theorem pComponent_centralizer_eq_of {G : Type} [Group G] [Finite G] (hO : pPrim
   have : IsSimpleGroup ↥Kb₂ := hprod'.simple
   have hNq : CFSG.IsQuasisimple ↥(Kb₂.subgroupOf (layer G ⊓ centralizer {c})) :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hK₂H).symm
-      (LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hprod'.nonabelian)
+      (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hprod'.nonabelian)
   have hN'H : Kb₁ ⊓ centralizer {c} ≤ layer G ⊓ centralizer {c} :=
     le_inf (inf_le_left.trans hK₁E) inf_le_right
   let ψ : ↥(Kb₁ ⊓ centralizer {c}) →* ↥(layer G ⊓ centralizer {c}) ⧸
@@ -122,12 +122,12 @@ theorem pComponent_centralizer_eq [IsSimpleGroup X] (hnab : ∃ a b : X, a * b �
     have := LocalCores.layer_characteristic (G := MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))
     infer_instance
   have hne := hs.setup.centralizer_beta_ne_top hnab i j
-  have hKM := UnbalancedCorr.isKGroupCat_of_ne_top hK hne
+  have hKM := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hne
   have hKMbar : SectionRank.IsKGroupCat (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :=
-    GSThmB.OddQuot.isKGroupCat_of_surjective hKM _ (QuotientGroup.mk'_surjective _)
+    SectionRank.IsKGroupCat.of_surjective hKM _ (QuotientGroup.mk'_surjective _)
   have hSchM := GSThmB.schreierSections_of_isKGroupCat hSch hKMbar
   obtain ⟨e₁⟩ := hc.equiv₁
-  have hlie := GSThmB.OddQuot.lieModel_of_equiv e₁.symm (hs.lieModel_KBar h412)
+  have hlie := Blueprint.LieModel.of_mulEquiv e₁.symm (hs.lieModel_KBar h412)
   have hQC : centralizer ((layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :
       Subgroup (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) :
         Set (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) ≤

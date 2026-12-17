@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineThreeM12
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3Sylow
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineThreeFamilies
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -29,7 +30,7 @@ theorem false_of_threeNineHyp_J3
   have := CFSG.Sporadic.J3.isSimpleGroup_J3
   have hsimple : IsSimpleGroup ↥K := MulEquiv.isSimpleGroup (H := NativeSporadic.J3) e
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)
   have hOut : Nat.card (Outer ↥K) ≤ 2 :=
     CFSG.Sporadic.Schreier.outer_card_le_of_equiv CFSG.Sporadic.SmallOddCore.j3_outer_card_le
       (e.trans CFSG.Sporadic.Schreier.j3PermEquiv)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndNat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem natSection_alt_of_classX (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulA
     let θ : ↥Y ≃* alternatingGroup (Fin (2 * n + 1)) :=
       MulEquiv.ofBijective (yuTheta Y φ) ⟨hθi, hθs⟩
     have hcard := Nat.card_congr (eY.symm.trans θ).toEquiv
-    rw [natCard_alt m (by omega), natCard_alt (2 * n + 1) (by omega)] at hcard
+    rw [Vol2.Ch10.SecA.card_alt m (by omega), Vol2.Ch10.SecA.card_alt (2 * n + 1) (by omega)] at hcard
     have hmn : m = 2 * n + 1 := by
       have h2m : 2 ∣ Nat.factorial m := Nat.dvd_factorial (by norm_num) (by omega)
       have h2n : 2 ∣ Nat.factorial (2 * n + 1) := Nat.dvd_factorial (by norm_num) (by omega)
@@ -115,7 +117,7 @@ theorem natSection_alt_of_classX (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulA
     · have hn : n = 1 := by omega
       subst hn
       have hcard := Nat.card_congr (eY.symm.trans θ).toEquiv
-      rw [natCard_alt m (by omega), card_sl2_fq le_rfl] at hcard
+      rw [Vol2.Ch10.SecA.card_alt m (by omega), card_sl2_fq le_rfl] at hcard
       have h7 : Nat.factorial 7 ≤ Nat.factorial m := Nat.factorial_le hm
       have h7' : Nat.factorial 7 = 5040 := by decide
       norm_num at hcard

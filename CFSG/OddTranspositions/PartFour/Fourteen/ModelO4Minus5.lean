@@ -7,6 +7,8 @@ import CFSG.OddTranspositions.O4PairFixSubgroup
 import CFSG.OddTranspositions.O4PairClass65Lang
 public import CFSG.Open.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,8 +17,6 @@ namespace CFSG.OddTranspositions.PartFour
 section Herm
 
 open CFSG.OddTranspositions.QZ CFSG.GorensteinWalter Matrix
-
-private theorem five_eq_zero : (5 : ZMod 5) = 0 := by decide
 
 private def sg : F25t →+* F25t := frob25t.toRingHom
 
@@ -163,7 +163,7 @@ private theorem actL_neg_one : actL (-1) = LinearMap.id :=
 
 private theorem slGL_center (A : Matrix.SpecialLinearGroup (Fin 2) F25t)
     (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F25t)) : slGL A = 1 := by
-  rcases (CFSG.PSL2Table.mem_center_SL_iff A).mp hA with rfl | rfl
+  rcases (mem_center_SL_iff A).mp hA with rfl | rfl
   · exact map_one _
   · refine Units.ext ?_
     have h : matOf (-1) = 1 := by rw [matOf, actL_neg_one, LinearMap.toMatrix'_id]
@@ -213,7 +213,7 @@ private theorem R0_inv : R0⁻¹ = R0 := inv_eq_of_mul_eq_one_right R0_mul_self
 private theorem matOf_map_sg (A : Matrix (Fin 2) (Fin 2) F25t) :
     matOf (A.map sg) = r0m * matOf A * r0m := by
   refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  simp only [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, r0m_mulVec, matOf_mulVec, matOf_mulVec,
     r0m_mulVec, toHerm_negb, ← ofHerm_map_sg, Phi_map_sg]
 
@@ -229,15 +229,6 @@ private noncomputable def f2 : (F25t ≃+* F25t) →* GL (Fin 4) (ZMod 5) where
 private theorem f2_frob : f2 frob25t = R0 := by
   simp [f2, frob25t_ne_one]
 
-private theorem psl2FieldAut_mk' (e : F25t ≃+* F25t)
-    (A : Matrix.SpecialLinearGroup (Fin 2) F25t) :
-    psl2FieldAut F25t e (CFSG.PSL2Table.mk A) =
-      CFSG.PSL2Table.mk (Matrix.SpecialLinearGroup.map e.toRingHom A) := by
-  show CFSG.GorensteinWalter.psl2RingEquiv e
-      (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F25t)) A) = _
-  rw [CFSG.GorensteinWalter.psl2RingEquiv_mk]
-  rfl
-
 private theorem compat (τ : F25t ≃+* F25t) :
     psiN.comp (psl2FieldAut F25t τ).toMonoidHom =
       (MulAut.conj (f2 τ)).toMonoidHom.comp psiN := by
@@ -247,7 +238,7 @@ private theorem compat (τ : F25t ≃+* F25t) :
   · refine MonoidHom.ext fun x => ?_
     obtain ⟨A, rfl⟩ := CFSG.PSL2Table.mk_surjective x
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, f2_frob,
-      R0_inv, psl2FieldAut_mk']
+      R0_inv, QZ.psl2FieldAut_mk]
     refine Units.ext ?_
     rw [psiN_mk_coe, Units.val_mul, Units.val_mul, psiN_mk_coe]
     exact matOf_map_sg _
@@ -464,7 +455,7 @@ private theorem f25t_eq_neg {x : F25t} (h : x = -x) : x = 0 :=
 
 private theorem map_unip (t : F25t) :
     Matrix.SpecialLinearGroup.map frob25t.toRingHom (unip t) = unip (frob25t t) := by
-  apply SL_ext <;> simp [Matrix.SpecialLinearGroup.map_apply_coe, -one25_def, -zero25_def]
+  apply SL_ext_entries <;> simp [Matrix.SpecialLinearGroup.map_apply_coe, -one25_def, -zero25_def]
 
 private theorem unip_00 (t : F25t) : (unip t : Matrix (Fin 2) (Fin 2) F25t) 0 0 = 1 := rfl
 private theorem unip_01 (t : F25t) : (unip t : Matrix (Fin 2) (Fin 2) F25t) 0 1 = t := rfl
@@ -476,8 +467,8 @@ private theorem no_inner_frob :
   rintro ⟨n, hn⟩
   obtain ⟨A, rfl⟩ := mk_surjective n
   have h1 := hn (mk (unip 1))
-  rw [psl2FieldAut_mk', map_unip, map_one, ← map_mul, ← map_mul, mk_eq_mk_iff] at h1
-  have hdet := det_entries A
+  rw [QZ.psl2FieldAut_mk, map_unip, map_one, ← map_mul, ← map_mul, mk_eq_mk_iff] at h1
+  have hdet := det_two A
   have hcomm : (A : Matrix (Fin 2) (Fin 2) F25t) 1 0 = 0 ∧
       (A : Matrix (Fin 2) (Fin 2) F25t) 1 1 = (A : Matrix (Fin 2) (Fin 2) F25t) 0 0 := by
     rcases h1 with h | h
@@ -485,7 +476,7 @@ private theorem no_inner_frob :
         (M : Matrix (Fin 2) (Fin 2) F25t) 0 0) h
       have e01 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F25t =>
         (M : Matrix (Fin 2) (Fin 2) F25t) 0 1) h
-      simp only [mul_apply_SL, unip_00, unip_01, unip_10, unip_11] at e00 e01
+      simp only [sl_mul_apply, unip_00, unip_01, unip_10, unip_11] at e00 e01
       exact ⟨by linear_combination e00, by linear_combination e01⟩
     · exfalso
       have e00 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F25t =>
@@ -494,7 +485,7 @@ private theorem no_inner_frob :
         (M : Matrix (Fin 2) (Fin 2) F25t) 1 0) h
       have e11 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F25t =>
         (M : Matrix (Fin 2) (Fin 2) F25t) 1 1) h
-      simp only [mul_apply_SL, neg_apply_SL, unip_00, unip_01, unip_10, unip_11] at e00 e10 e11
+      simp only [sl_mul_apply, neg_apply_SL, unip_00, unip_01, unip_10, unip_11] at e00 e10 e11
       have hr : (A : Matrix (Fin 2) (Fin 2) F25t) 1 0 = 0 :=
         f25t_eq_neg (by linear_combination e10)
       have hp : (A : Matrix (Fin 2) (Fin 2) F25t) 0 0 = 0 :=
@@ -507,9 +498,9 @@ private theorem no_inner_frob :
   obtain ⟨hr, hs⟩ := hcomm
   have hAcomm : ∀ t : F25t, A * unip t = unip t * A := by
     intro t
-    apply SL_ext <;> simp only [mul_apply_SL, unip_00, unip_01, unip_10, unip_11, hr, hs] <;> ring
+    apply SL_ext_entries <;> simp only [sl_mul_apply, unip_00, unip_01, unip_10, unip_11, hr, hs] <;> ring
   have h2 := hn (mk (unip ⟨0, 1⟩))
-  rw [psl2FieldAut_mk', map_unip, ← map_mul, ← map_mul, ← hAcomm] at h2
+  rw [QZ.psl2FieldAut_mk, map_unip, ← map_mul, ← map_mul, ← hAcomm] at h2
   have h3 : mk (unip (frob25t ⟨0, 1⟩)) = mk (unip ⟨0, 1⟩) := by
     rw [map_mul, map_mul] at h2
     exact mul_left_cancel h2

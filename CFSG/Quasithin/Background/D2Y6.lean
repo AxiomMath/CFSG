@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Y5
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem commV_le_fixV_of_inf_bot {x y : MulAut V} (hxy : x * y = y * x)
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy'
     exact ((show Commute x y from hxy).zpow_zpow m n).eq
   have hgw : g w ∈ commV (Subgroup.zpowers y) :=
-    commV_smul_mem (fun p hp => by
+    commV_apply_mem_of_normalizes (fun p hp => by
       rw [hcom g hg p hp, mul_inv_cancel_right]
       exact hp) hw
   have hmem : g w * w⁻¹ ∈ commV (Subgroup.zpowers x) :=
@@ -113,7 +114,7 @@ theorem inverter_kind (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y �
       g * p * g⁻¹ ∈ Subgroup.zpowers x := by
     intro g hg p hp
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    rcases zpow_involution h.ht.2.2.1 k with e | e
+    rcases zpow_sq_eq h.ht.2.2.1 k with e | e
     · rw [e]
       simpa using hp
     · rw [e]
@@ -127,7 +128,7 @@ theorem inverter_kind (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y �
     exact Subgroup.mem_top v
   obtain ⟨w, hw, u, hu, rfl⟩ := Subgroup.mem_sup.mp hv
   have hgu : g u = u := hcen hg u hu
-  have hgw : g w ∈ commV (Subgroup.zpowers x) := commV_smul_mem (hnorm g hg) hw
+  have hgw : g w ∈ commV (Subgroup.zpowers x) := commV_apply_mem_of_normalizes (hnorm g hg) hw
   have : g (w * u) * (w * u)⁻¹ = g w * w⁻¹ := by
     rw [map_mul, hgu, mul_inv_rev]
     calc g w * u * (u⁻¹ * w⁻¹) = (g w * w⁻¹) * (u * u⁻¹) := by ac_rfl
@@ -251,7 +252,7 @@ theorem pattern8_false (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y �
     coprime_decomp hEodd hV (W := ⊤) (fun _ _ w _ => Subgroup.mem_top _)
   rw [← commV_eq_commSub, top_inf_eq, hfixE, sup_bot_eq] at hdec1
   have hrkV : rk V = 8 := by rw [← rk_top, ← hdec1]; exact h8
-  rw [commV_sup] at hdec1
+  rw [B19.commV_sup] at hdec1
   have hbot : commV (Subgroup.zpowers x) ⊓ commV (Subgroup.zpowers y) = ⊥ := by
     have h1 := rk_sup_add_rk_inf (commV (Subgroup.zpowers x)) (commV (Subgroup.zpowers y))
     rw [hdec1, rk_top, hrkx, hrky, hrkV] at h1

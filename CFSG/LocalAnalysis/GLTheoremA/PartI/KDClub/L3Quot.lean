@@ -16,7 +16,7 @@ theorem kdClub_of_iso_quasisimple {Y : Type} [Group Y] [Finite Y] {J : Subgroup 
     (hcat : catalogIs (G ⧸ Subgroup.center G) clubIndex) :
     Nat.card (Subgroup.center (PQuot 3 J)) = 1 ∧ catalogIs (PSimple 3 J) clubIndex := by
   have hJq : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open_of_mulEquiv eJ.symm hG
+    Open.IsQuasisimple.of_mulEquiv eJ.symm hG
   have hnt : GLAPPrimeCore 3 ↥J ≠ ⊤ := by
     intro htop
     have e := QuotientGroup.quotientMulEquivOfEq htop
@@ -42,7 +42,7 @@ theorem kdClub_of_iso_quasisimple {Y : Type} [Group Y] [Finite Y] {J : Subgroup 
     exact Nat.Coprime.pow_right _ (by norm_num)
   have hP1 : GLAPPrimeCore 3 ↥J = Subgroup.center ↥J :=
     le_antisymm (le_center_of_normal_of_isQuasisimple hJq inferInstance hnt)
-      (CFSG.le_pPrimeCore_of_normal_coprime inferInstance hZJ)
+      (ComponentInitial.le_pPrimeCore inferInstance hZJ)
   let e1 : PQuot 3 J ≃* ↥J ⧸ Subgroup.center ↥J := QuotientGroup.quotientMulEquivOfEq hP1
   let e2 : (↥J ⧸ Subgroup.center ↥J) ≃* G ⧸ Subgroup.center G :=
     QuotientGroup.congr _ _ eJ.symm (Subgroup.map_center_eq eJ.symm)

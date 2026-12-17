@@ -50,7 +50,7 @@ theorem autIn_eq_bot_of_inf_eq_bot {E K : Subgroup G}
   obtain ⟨k, hkN, hkK, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
   rw [Subgroup.mem_bot]
   refine MulEquiv.ext fun e => Subtype.ext ?_
-  rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
   have h1 : (e : G) * k * (e : G)⁻¹ * k⁻¹ ∈ E ⊓ K := by
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have := (Subgroup.mem_normalizer_iff.mp hkN (e : G)⁻¹).mp (inv_mem e.2)

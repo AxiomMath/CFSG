@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,22 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem centralizer_zpowers_eq {X : Type*} [Group X] (x : X) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup X) : Set X) =
-      Subgroup.centralizer ({x} : Set X) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-private theorem isSubnormal_subgroupOf_of_eq {X : Type*} [Group X] {H A B : Subgroup X}
-    (hAB : A = B) (h : (H.subgroupOf A).IsSubnormal) : (H.subgroupOf B).IsSubnormal := by
-  subst hAB
-  exact h
 
 private theorem map_subgroupOf_equivMapOfInjective {X Y : Type*} [Group X] [Group Y]
     (f : X →* Y) (hf : Function.Injective f) {A K : Subgroup X} (hK : K ≤ A) :
@@ -39,35 +25,6 @@ private theorem map_subgroupOf_equivMapOfInjective {X Y : Type*} [Group X] [Grou
     rfl
   rw [hcomp, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hK,
     Subgroup.map_subgroupOf_eq_of_le (Subgroup.map_mono hK)]
-
-private theorem comap_oddCore_eq {P P' : Type*} [Group P] [Group P'] [Finite P] [Finite P']
-    (φ : P →* P') (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) :
-    (oddCore P').comap φ = oddCore P := by
-  apply le_antisymm
-  · have hn : ((oddCore P').comap φ).Normal := (oddCore_normal (G := P')).comap φ
-    let g := φ.domRestrict ((oddCore P').comap φ)
-    have hcard := Subgroup.card_ker_mul_card_range g
-    have hrange : Nat.card g.range ∣ Nat.card (oddCore P') := by
-      apply Subgroup.card_dvd_of_le
-      rintro _ ⟨v, rfl⟩
-      exact v.2
-    have hkerdvd : Nat.card g.ker ∣ Nat.card φ.ker := by
-      have hsub : g.ker.map ((oddCore P').comap φ).subtype ≤ φ.ker := by
-        rintro _ ⟨v, hv, rfl⟩
-        exact MonoidHom.mem_ker.2 (MonoidHom.mem_ker.1 hv)
-      rw [← Subgroup.card_map_of_injective (K := g.ker)
-        ((oddCore P').comap φ).subtype_injective]
-      exact Subgroup.card_dvd_of_le hsub
-    have hodd : Odd (Nat.card ((oddCore P').comap φ)) := by
-      rw [← hcard]
-      exact (hker.of_dvd_nat hkerdvd).mul
-        ((odd_card_oddCore' P').of_dvd_nat hrange)
-    exact le_sSup ⟨hn, hodd⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    have hn : ((oddCore P).map φ).Normal := (oddCore_normal (G := P)).map φ hφ
-    have hodd : Odd (Nat.card ((oddCore P).map φ)) :=
-      (odd_card_oddCore' P).of_dvd_nat (Subgroup.card_map_dvd _ φ)
-    exact le_sSup ⟨hn, hodd⟩
 
 private noncomputable def oddCoreQuotientEquiv {P P' : Type*} [Group P] [Group P']
     [Finite P] [Finite P']
@@ -106,7 +63,7 @@ theorem isI4PlusIn_top_of_quotient {A : Type} [Group A] [Finite A] {a : A} (ha :
   let Bbar : Subgroup (A ⧸ oddCore A) := Subgroup.centralizer ({q a} : Set (A ⧸ oddCore A))
   have : Fact (IsPGroup 2 (Subgroup.zpowers a)) :=
     ⟨IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha]; norm_num)⟩
-  have hNodd : Odd (Nat.card (oddCore A)) := odd_card_oddCore' A
+  have hNodd : Odd (Nat.card (oddCore A)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore A
   have hcop : Nat.Coprime 2 (Nat.card (oddCore A)) := Nat.coprime_two_left.mpr hNodd
   have haC : a ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   let ψ : ↥C →* ↥Bbar := (q.comp C.subtype).codRestrict Bbar (fun c => by
@@ -117,7 +74,7 @@ theorem isI4PlusIn_top_of_quotient {A : Type} [Group A] [Finite A] {a : A} (ha :
     have hmain := CFSG.centralizer_map_quotient_eq_map_centralizer 2 (Subgroup.zpowers a)
       (oddCore A) (oddCore_normal (G := A)) hcop
     dsimp only at hmain
-    rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at hmain
+    rw [MonoidHom.map_zpowers, centralizer_zpowers_om, centralizer_zpowers_om] at hmain
     exact hmain.symm
   have hψsurj : Function.Surjective ψ := by
     intro y

@@ -124,7 +124,7 @@ theorem mem_U_iff
       (Subgroup.mem_zpowers y)
     have hxH : x ∈ H714 T L V z := Subgroup.zpowers_le_of_mem hyH hx
     have hxV : x ∈ Subgroup.normalizer (V : Set G) := Subgroup.zpowers_le_of_mem
-      ((S127.Mod.L_le_normalizer h) (((oTwoUpper_le _).trans inf_le_left) hyL1)) hx
+      ((L5.le_normalizer_V h) (((oTwoUpper_le _).trans inf_le_left) hyL1)) hx
     exact ⟨(Subgroup.mem_normalizer_iff.mp (s.H_le_normalizer_U h1222 hxH) w).mp hw.1,
       (Subgroup.mem_normalizer_iff.mp hxV w).mp hw.2⟩
   have hy31 : y ^ 3 = 1 := by rw [← hy3]; exact pow_orderOf_eq_one y
@@ -177,7 +177,7 @@ theorem card_U_eq
     (hne : s.setting.hyp.hyp.MVbar ≠ autOn L V) (hT : ∀ a ∈ autOn T V, C.cB a ∈ s0p)
     (hbig : ∀ a, a ∈ autOn (U714 T L V z) V ↔ C.cB a ∈ e8)
     (hCV : Subgroup.centralizer (V : Set G) = V) : Nat.card ↥(U714 T L V z) = 2 ^ 7 := by
-  rw [SmithC27.card_eq_card_autOn_mul (s.U_le_normalizer_V h1222), hCV,
+  rw [L32A.S2.card_eq_card_autOn_mul (s.U_le_normalizer_V h1222), hCV,
     s.card_autOn_U h1222 hC hne hT hbig, s.U_inf_V_eq h1222 hC hne hT hbig,
     C.card_subG Ecodes_nodup Ecodes_lt, Ecodes_length]
   norm_num

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ElementaryPlanes
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.RepeatedActionGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -138,7 +141,7 @@ theorem thetaPlaneCommutator_le_other_alpha_of_mixed
   have hderivedLe : derived ≤ core :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hfirstLe.trans hcoreNormalized)
   have hderivedNormalized : actor ≤ Subgroup.normalizer (derived : Set G) :=
-    normalizes_commutator_of_normalizes_both actor core firstPlane hcoreNormalized
+    normalizes_commutator_pair actor core firstPlane hcoreNormalized
       (commutative_actor_normalizes_plane actor firstPlane hcomm hfirstLe)
   have hsolvable : Group.IsSolvable derived := by
     have : Group.IsSolvable core := thetaCoreOf_solvable prime hprime _
@@ -150,7 +153,7 @@ theorem thetaPlaneCommutator_le_other_alpha_of_mixed
   have hfactor := coprime_commutator_centralizer_factorization prime hprime secondPlane derived
     (IsPGroup.of_card hsecondCard) hcomplement (hsecondLe.trans hderivedNormalized)
   have hnormalNormalized : firstPlane ≤ Subgroup.normalizer (normalFactor : Set G) :=
-    hfirstLe.trans (normalizes_commutator_of_normalizes_both actor derived secondPlane
+    hfirstLe.trans (normalizes_commutator_pair actor derived secondPlane
       hderivedNormalized (commutative_actor_normalizes_plane actor secondPlane hcomm hsecondLe))
   have hfixedNormalizes : fixedFactor ≤ Subgroup.normalizer (normalFactor : Set G) :=
     inf_le_left.trans (Subgroup.normalizer_commutator_ge_left derived secondPlane)
@@ -184,9 +187,9 @@ theorem thetaPlaneCommutator_le_other_alpha_of_mixed
     let commutator := ⁅fixed, secondPlane⁆
     have hmemberActorNe : (member : G) ≠ 1 := fun heq => hmemberNe (Subtype.ext heq)
     have hfixedNormalized : secondPlane ≤ Subgroup.normalizer (fixed : Set G) :=
-      normalizes_inf_of_normalizes_both secondPlane derived _
+      SignalizerFunctor.Helpers.normalizer_inf_of_le secondPlane derived _
         (hsecondLe.trans hderivedNormalized)
-        ((hsecondLe.trans (commutative_plane_le_element_centralizer actor hcomm member
+        ((hsecondLe.trans (abelian_actor_le_element_centralizer actor hcomm member
           (hsecondLe member.property))).trans Subgroup.le_normalizer)
     have hfixedLe : fixed ≤ Subgroup.centralizer ({(member : G)} : Set G) ⊓ core :=
       le_inf inf_le_right (inf_le_left.trans hderivedLe)

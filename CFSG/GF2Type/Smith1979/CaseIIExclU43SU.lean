@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.CaseIIExclU43Core
 public import CFSG.GF2Type.Smith1979.CaseIIExclU43Lin
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.GF2Type.Smith1979.Case2.U43SU
 open CFSG.Open Matrix CFSG.GF2Type.Smith1979.Case2.U43Grp
 
 variable {K : Type} [Field K]
-
-theorem det_eq_one_of_mem_stated {n q : ℕ} {g : GL (Fin n) K} (hg : g ∈ StatedSU n q K) :
-    (g : Matrix (Fin n) (Fin n) K).det = 1 := by
-  have hle : StatedSU n q K ≤ (Matrix.GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker := by
-    unfold StatedSU
-    rw [Subgroup.closure_le]
-    intro A hA
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, ← Units.val_eq_one,
-      Matrix.GeneralLinearGroup.val_det_apply]
-    exact hA.1
-  have h := hle hg
-  rw [MonoidHom.mem_ker, ← Units.val_eq_one, Matrix.GeneralLinearGroup.val_det_apply] at h
-  exact h
 
 theorem scalar_mem_stated (c : Kˣ) (hc : (c : K) ^ 4 = 1) :
     Matrix.GeneralLinearGroup.scalar (Fin 4) c ∈ StatedSU 4 (3 ^ 1) K := by
@@ -67,33 +55,6 @@ theorem stateψ_eq_one_iff {X : Type} [Group X] (e : X ≃* StatedProj (StatedSU
     exact QuotientGroup.eq_one_iff g
   rw [h1, Subgroup.mem_subgroupOf]
   exact MonoidHom.mem_range
-
-theorem two_ne_zero_of_card_nine [Finite K] (hK : Nat.card K = 9) : (2 : K) ≠ 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card] at hK
-  obtain ⟨p, hchar, n, hpp, hcard⟩ := FiniteField.card' K
-  rw [hK] at hcard
-  have hdvd : p ∣ 9 := by
-    rw [hcard]
-    exact dvd_pow_self p (PNat.ne_zero n)
-  have hp3 : p = 3 := by
-    have h3 : p ∣ 3 := hpp.dvd_of_dvd_pow (show p ∣ 3 ^ 2 by norm_num; exact hdvd)
-    exact (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).1 h3
-  subst hp3
-  intro h
-  have h2 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K 3] at h2
-  norm_num at h2
-
-theorem exists_sqrt_neg_one [Finite K] (hK : Nat.card K = 9) : ∃ i : K, i * i = -1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hsq : IsSquare (-1 : K) := by
-    rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card, hK]
-    norm_num
-  obtain ⟨r, hr⟩ := hsq
-  exact ⟨r, hr.symm⟩
 
 @[expose] def negSU (K : Type) [Field K] : StatedSU 4 (3 ^ 1) K :=
   ⟨Matrix.GeneralLinearGroup.scalar (Fin 4) (-1),

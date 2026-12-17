@@ -86,10 +86,10 @@ theorem ι_mem_Q0X {a : MC} (ha : MC.inQ0 a = true) : K.ι a ∈ K.Q0X := by
   · rw [K.P.ι_w₂]
     have hy : S.y ∈ K.Q0X := K.E0_le_Q0X (subset_closure (by simp))
     rcases K.P.w₂N_eq with h | h <;> rw [h]
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem hy (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem hy (Subgroup.mem_sup_right (mem_zpowers _))
   · rw [K.P.ι_w₁, CPair.w₁N_eq]
-    refine mul_mem (mem_sup_left (mem_sup_right (mem_zpowers _))) (K.E0_le_Q0X ?_)
+    refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))) (K.E0_le_Q0X ?_)
     exact (zpowers_le.mpr hk) K.P.cN_mem
   · rw [K.ι_z]; exact K.E0_le_Q0X (subset_closure (by simp))
   · rw [K.ι_y]; exact K.E0_le_Q0X (subset_closure (by simp))

@@ -10,7 +10,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T158
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.Blueprint.Chevalley (Tag adjointGroup)
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
-open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr congr_mem_inner_iff
+open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr
   innAutDerived_D4_three_cases)
 
 theorem catalogD4_isD4any_isChevSimple {S : Type} [Group S]
@@ -35,14 +35,14 @@ theorem d4InnAutDerivedNotFG_holds : D4InnAutDerivedNotFG := by
   obtain ⟨hD, hchev⟩ := catalogD4_isD4any_isChevSimple hcat
   obtain ⟨n, F, _, _, hn, hF, ⟨e⟩⟩ := T158G.t158g_d4_model hD
   set β := MI.indAut 3 J b hb with hβdef
-  have hβ3 : β ^ 3 = 1 := T156.indAut_pow_eq_one hb hb3
+  have hβ3 : β ^ 3 = 1 := FP.indAut_pow_eq_one hb hb3
   set α := MulAut.congr e β with hαdef
   have hα3 : α ^ 3 = 1 := by rw [hαdef, ← map_pow, hβ3, map_one]
   have hαmem : α ∈ innAutDerived ↥(adjointGroup Tag.D4 F) := (mem_innAutDerived_congr e).2 hmem
   rcases innAutDerived_D4_three_cases hαmem hα3 with ⟨h, hh⟩ | ⟨g, a, ε, hε, hαeq⟩
   ·
     have hinn : β ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple 3 J) :=
-      (congr_mem_inner_iff e β).1 ⟨h, hh.symm⟩
+      (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).1 ⟨h, hh.symm⟩
     have hID : InnDiagOn 3 (Subgroup.zpowers b) J :=
       MI.inner_innDiag_any hJ hchev hb ((MI.indAut_mem_inner_iff hp hJ hb).1 hinn)
     rcases hFG with hF' | hG'

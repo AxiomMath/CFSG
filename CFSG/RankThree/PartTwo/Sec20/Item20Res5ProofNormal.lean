@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res4ProofThompson
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofThompson
 public import CFSG.RankThree.PartTwo.Sec18.Notation
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -55,7 +56,7 @@ theorem map_jG_of_injective [Finite X] [Finite Y] (f : X →* Y) (hf : Function.
     (T : Subgroup X) (i : ℕ) : (jG T i).map f = jG (T.map f) i := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hr : CFSG.pRank 2 ↥(T.map f) = CFSG.pRank 2 ↥T :=
-    (Res4.pRank_congr (T.equivMapOfInjective f hf) 2).symm
+    (AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport (T.equivMapOfInjective f hf) 2).symm
   rw [jG, jG, (Subgroup.gc_map_comap f).l_sSup]
   apply le_antisymm
   · refine iSup₂_le fun A hA => ?_
@@ -150,7 +151,7 @@ theorem omegaG_eq_jG_zero_of_omegaG_jG_one_eq_bot {R : Subgroup G} (hR2 : IsPGro
           exact Subgroup.mem_zpowers t
         exact this.1
     have hoz : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hzZ.2.2) hz1
-    have hcard := card_sup_mul_card_inf_of_commute hzt
+    have hcard := card_sup_mul_card_inf_of_forall_commute hzt
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoz, hot] at hcard
     have hle := card_le_two_pow_pRank (sup_le (Subgroup.zpowers_le.mpr hzZ.1)
       (Subgroup.zpowers_le.mpr ht)) hEl

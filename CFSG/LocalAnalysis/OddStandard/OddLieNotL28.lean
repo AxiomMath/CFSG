@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.ResidualOddLie
 public import CFSG.ClassicalInvolution.Orders.OddLieType
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionRank
 public import CFSG.LocalAnalysis.OddStandard.ChildOddLie
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -29,9 +31,6 @@ theorem le_prod_of_mem {s : Finset ℕ} {f : ℕ → ℕ} (hpos : ∀ i ∈ s, 0
 
 theorem le_mul_of_pos_of_le {a b c : ℕ} (hb : 0 < b) (h : c ≤ a) : c ≤ a * b :=
   h.trans (Nat.le_mul_of_pos_right a hb)
-
-theorem sq_sub_one (q : ℕ) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  simpa using Nat.sq_sub_sq q 1
 
 theorem three_pow_six_le_pow_triangle {q n : ℕ} (hq : 3 ≤ q) (hn : 3 ≤ n) :
     3 ^ 6 ≤ q ^ (n * (n + 1) / 2) := by
@@ -60,7 +59,7 @@ theorem ordA_ne {q n : ℕ} (hq : 3 ≤ q) (hodd : Odd q) (hn : 1 ≤ n) : ordA 
   have hP : q ^ 2 - 1 ≤ ∏ i ∈ Finset.Icc 2 (n + 1), (q ^ i - 1) :=
     le_prod_of_mem hpos (j := 2) (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩)
   have hnum := Nat.mul_le_mul_left (q ^ (n * (n + 1) / 2)) hP
-  rw [sq_sub_one] at hnum
+  rw [lv_sq_sub_one] at hnum
   have hlt' : q ^ (n * (n + 1) / 2) * (q + 1) < 505 := by
     have h2 : (q ^ (n * (n + 1) / 2) * (q + 1)) * (q - 1) < 505 * (q - 1) := by
       calc (q ^ (n * (n + 1) / 2) * (q + 1)) * (q - 1)
@@ -107,7 +106,7 @@ theorem ordTwistedA_ne {q n : ℕ} (hq : 3 ≤ q) (hn : 2 ≤ n) : ordTwistedA n
     rw [← e2]
     exact le_prod_of_mem hpos (j := 2) (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩)
   have hnum := Nat.mul_le_mul_left (q ^ (n * (n + 1) / 2)) hP
-  rw [sq_sub_one] at hnum
+  rw [lv_sq_sub_one] at hnum
   have hlt' : q ^ (n * (n + 1) / 2) * (q - 1) < 505 := by
     have h2 : (q ^ (n * (n + 1) / 2) * (q - 1)) * (q + 1) < 505 * (q + 1) := by
       calc (q ^ (n * (n + 1) / 2) * (q - 1)) * (q + 1)
@@ -279,7 +278,7 @@ theorem not_statedPSL_two_eight_of_oddLieType {Q : Type} [Group Q] (h : OddLieTy
     ¬ Assembly.LowTwoRank.StatedClassicalModel Q .PSL 2 2 3 := by
   intro h8
   obtain ⟨p, hp, hp2, hmem⟩ := ClassicalInvolution.card_mem_lieOrdersChar_of_oddLieType h
-  rw [Residual.card_eq_of_statedPSL_two_eight h8] at hmem
+  rw [StatedAPI.card_of_statedClassicalModel_psl_two_eight h8] at hmem
   exact five_hundred_four_not_mem_lieOrdersChar p hp hp2 hmem
 
 section Branches

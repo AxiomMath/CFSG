@@ -7,19 +7,15 @@ import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
 import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -58,14 +54,6 @@ public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatCovers
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
@@ -82,36 +70,29 @@ public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import Certificates.Certificate10027
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
-public import Certificates.Certificate10104
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate6006
 public import Certificates.Certificate9201
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -162,11 +143,11 @@ theorem quasisimple_lieModel_of_mulEquiv (h : UnitaryFieldData 2 f K) (hf : 2 �
     omega
   obtain ⟨hq, hZ⟩ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := K)
     (p := 2) (f := f) (n := 2 * 1 + 1) h.card_eq_sq (by norm_num) hne
-  have hX := CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hq
+  have hX := LocalCores.isQuasisimple_of_mulEquiv e.symm hq
   refine ⟨⟨hX.1.commutator_eq_top, hX.2.1⟩, ?_⟩
   have e' : X ⧸ center X ≃* CFSG.Assembly.LowTwoRank.StatedProj
       (CFSG.Assembly.LowTwoRank.StatedSU (2 * 1 + 1) (2 ^ f) K) :=
-    (QuotientGroup.congr _ _ e (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e)).trans
+    (QuotientGroup.congr _ _ e (ComponentClassification.OuterAutomorphisms.center_map_equiv e)).trans
       (QuotientGroup.quotientMulEquivOfEq hZ)
   exact Or.inl ⟨by decide, ⟨h.prime, h.one_le, le_rfl, hne⟩, K, inferInstance, h.finite,
     h.card_eq_sq, ⟨e'⟩⟩
@@ -289,8 +270,8 @@ theorem I₂_le_oddCore (d : Data G h) :
 
 theorem Hyp.centralizer_I₂_ne_top (hd : d.Hyp) : centralizer (d.I₂ : Set G) ≠ ⊤ := by
   intro htop
-  have := finite_fixedField h
-  have := charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hK2 : 2 < Nat.card h.fixedField := by
     rw [h.card_fixedField]
     have := hd.four_le
@@ -316,8 +297,8 @@ theorem C₅_le_N₅ (d : Data G h) :
 
 theorem Hyp.exists_V_eq_commutator_mul (hd : d.Hyp) :
     ∃ j ∈ d.N₅ ⊓ d.I, ∀ v ∈ d.V, ∃ v₀ ∈ d.V, ∃ z ∈ d.Zp, v = j * v₀ * j⁻¹ * v₀⁻¹ * z := by
-  have := finite_fixedField h
-  have := charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hK2 : 2 < Nat.card h.fixedField := by
     rw [h.card_fixedField]
     have := hd.four_le
@@ -406,7 +387,7 @@ theorem Hyp.not_normal_image_N₂ (hd : d.Hyp) :
   have hN'eq : N' = J ⊔ O := by rw [hN', comap_map_eq, QuotientGroup.ker_mk']
   have hN₂H : d.N₂ ≤ H := d.N₂_le_centralizer_I₂
   have hmemJ : ∀ x (hx : x ∈ d.N₅), (⟨d.r * x * d.r⁻¹, hN₂H (d.conj_r_mem_N₂ hx)⟩ : H) ∈ N' :=
-    fun x hx => hN'eq ▸ mem_sup_left (mem_subgroupOf.2 (d.conj_r_mem_N₂ hx))
+    fun x hx => hN'eq ▸ Subgroup.mem_sup_left (mem_subgroupOf.2 (d.conj_r_mem_N₂ hx))
   have hC₅N₅ : d.P ⊓ centralizer (d.I₅ : Set G) ≤ d.N₅ := by
     rw [hd.P_inf_centralizer_I₅]
     exact d.C₅_le_N₅
@@ -462,7 +443,7 @@ theorem Hyp.not_normal_image_N₂ (hd : d.Hyp) :
   have hJO : J ≤ normalizer (O : Set H) := by
     rw [normalizer_eq_top_iff.2 (GMSK.standardComponentOddCore_normal H)]
     exact le_top
-  have h2 := card_sup_mul_card_inf_eq hJO
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hJO
   rw [sup_comm, ← hN'eq] at h2
   have h3 : (2 ^ f) ^ 4 ∣ Nat.card J * Nat.card O := h1.trans ⟨_, (h2.trans (mul_comm _ _)).symm⟩
   have hcop : Nat.Coprime ((2 ^ f) ^ 4) (Nat.card O) :=
@@ -533,9 +514,9 @@ theorem Hyp.sec3_3_two (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hy
     have := mem_center_iff.1 hz ⟨⟨n, hN₂H hn⟩, mem_subgroupOf.2 hn⟩
     exact (congrArg (fun w : J => ((w : H) : G)) this).symm
   have hK : CFSG.SectionRank.IsKGroupCat H :=
-    CFSG.QuasithinUnique.isKGroupCat_of_kProper hd.setting.std.kProper hd.centralizer_I₂_ne_top
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hd.setting.std.kProper hd.centralizer_I₂_ne_top
   obtain ⟨hstd, hT, hθt, htC, hidx, -⟩ := GMSK.stdData_odd_quotient_of_quasisimple
-    GMSK.isoInvariant_T_U3 hJq ⟨GMSK.two_le_of_lieModel_PSU3 hJm, hJm⟩ ht2 hJt hJn hsyl _
+    GMSK.isoInvariant_T_U3 hJq ⟨UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 hJm, hJm⟩ ht2 hJt hJn hsyl _
     (GMSK.odd_card_standardComponentOddCore H) hZR
   have hout := hGMS _ (hK.quotient _) (GMSK.standardComponentOddCore_quotient_eq_bot H) f _
     ⟨hT.1, hstd, hd.not_normal_image_N₂, hT.2⟩ _ hθt htC hidx
@@ -548,3 +529,71 @@ theorem Hyp.sec3_3_two (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hy
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+omit [Finite G] in
+public theorem sec39d_M₂_le_centralizer (d : Data G h) : d.M₂ ≤ centralizer (d.I₂ : Set G) := by
+  rintro _ ⟨x, -, rfl⟩
+  exact x.2
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+omit [Finite G] in
+public theorem sec38b_center_N₂ (d : Data G h) :
+    ∀ z ∈ center ↥d.N₂, ∀ k : ℕ, z ^ 2 ^ k = 1 → z = 1 := by
+  intro z hz k hk
+  have hzN : (z : G) ∈ d.N₂ := z.2
+  have hI₂ : (z : G) ∈ d.I₂ := d.mem_I₂_of_comm_N₂ hzN fun n hn =>
+    congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨n, hn⟩).symm
+  have hI : (z : G) ∈ d.I := d.pull_mono (torusEq_le _) hI₂
+  set zI : ↥d.I := ⟨z, hI⟩ with hzI
+  have h1 : orderOf zI ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (Subtype.ext (by
+    simpa using congrArg Subtype.val hk))
+  have h2 : orderOf zI ∣ Nat.card ↥d.I := orderOf_dvd_natCard zI
+  have hcop : Nat.Coprime (2 ^ k) (Nat.card ↥d.I) :=
+    Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 d.odd_card_I)
+  have h3 : orderOf zI = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
+  have h4 : zI = 1 := orderOf_eq_one_iff.1 h3
+  have h5 : (z : G) = 1 := congrArg Subtype.val h4
+  exact Subtype.ext h5
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.U5.Data.s39a1_N₅_le_centralizer_I₅ (d : Data G h) : d.N₅ ≤ centralizer (d.I₅ : Set G) := by
+  rw [d.N₅_eq, d.sec2_1_five.2.2.2.2.1]
+  rintro _ ⟨n, hn, rfl⟩
+  rw [mem_centralizer_iff]
+  rintro _ ⟨i, hi, rfl⟩
+  have := mem_centralizer_iff.1 (d.N₂_le_centralizer_I₂ hn) i hi
+  rw [← map_mul, ← map_mul, this]
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data

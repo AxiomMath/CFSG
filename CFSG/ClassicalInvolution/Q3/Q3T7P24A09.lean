@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P24A07
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24A08
 public import CFSG.ClassicalInvolution.Asc77.AscS24CMain
 import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF09
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -80,7 +81,7 @@ theorem noGraph_of (h3 : S24B.H3) : S24B.NoGraph := by
       (fun g hg => hidx _ (hg e ⟨heS, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩)
         (hfus g hg))
     apply hne
-    refine commutator_eq_top_of_simple ⟨C.D.F.ρ.r, C.D.x₁, fun h => ?_⟩
+    refine commutator_eq_top_of_nonabelian ⟨C.D.F.ρ.r, C.D.x₁, fun h => ?_⟩
     have e1 : C.D.x₁⁻¹ = C.D.x₁ := by rw [← C.D.r₁, h]; group
     have e3 : C.D.x₁ ^ 2 = 1 := by
       rw [pow_two]

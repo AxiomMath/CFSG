@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S1.SymBlocksLin
 public import CFSG.GH74.Generic.S1.SymBlocksUni
 public import CFSG.ClassicalInvolution.Generic.SL2Involution
+import CFSG.Init.Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,11 +17,6 @@ open scoped MatrixGroups commutatorElement
 variable {F : Type} [Field F]
 
 section Split
-
-theorem fin4_cover {a b c d : Fin 4} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hcd : c ≠ d) (i : Fin 4) : i = a ∨ i = b ∨ i = c ∨ i = d := by
-  revert a b c d i
-  decide
 
 @[expose] def SplitAt (a b c d : Fin 4) (M : Matrix (Fin 4) (Fin 4) F) : Prop :=
   ∀ i j : Fin 4, (((i = a ∨ i = b) ∧ (j = c ∨ j = d)) ∨ ((i = c ∨ i = d) ∧ (j = a ∨ j = b))) →
@@ -36,7 +33,7 @@ theorem SplitAt.mul (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠
   intro i j hij
   rw [Matrix.mul_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
-  have hk := fin4_cover hab hac had hbc hbd hcd k
+  have hk := eq_of_four hab hac had hbc hbd hcd k
   rcases hij with ⟨hi, hj⟩ | ⟨hi, hj⟩
   · rcases hk with rfl | rfl | rfl | rfl
     · rw [hN _ j (Or.inl ⟨Or.inl rfl, hj⟩), mul_zero]
@@ -66,7 +63,7 @@ theorem ablk_mul (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
     (fun k => M (pairIdx a b x) k * N k (pairIdx a b y)) ?_ fun z => rfl).symm
   intro k hk
   have hk' : k = c ∨ k = d := by
-    have := fin4_cover hab hac had hbc hbd hcd k
+    have := eq_of_four hab hac had hbc hbd hcd k
     rcases this with h | h | h | h
     · exact absurd ⟨0, by simp [pairIdx, h]⟩ hk
     · exact absurd ⟨1, by simp [pairIdx, h]⟩ hk
@@ -114,7 +111,7 @@ theorem pairIdx_disjoint (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : 
 theorem exists_pairIdx_or (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
     (hcd : c ≠ d) (i : Fin 4) :
     (∃ x, i = pairIdx a b x) ∨ (∃ y, i = pairIdx c d y) := by
-  rcases fin4_cover hab hac had hbc hbd hcd i with h | h | h | h
+  rcases eq_of_four hab hac had hbc hbd hcd i with h | h | h | h
   · exact Or.inl (exists_pairIdx_iff.2 (Or.inl h))
   · exact Or.inl (exists_pairIdx_iff.2 (Or.inr h))
   · exact Or.inr (exists_pairIdx_iff.2 (Or.inl h))
@@ -222,7 +219,7 @@ theorem eq_zblk_of_involution (h2 : (2 : F) ≠ 0) (hcd : c ≠ d) {Z0 : Matrix 
     rw [← det_blkMat hι, ← hZ, hdet]
   let u : SL(2, F) := ⟨Zb, hdZ⟩
   have hu : u * u = 1 := Subtype.ext h1
-  rcases CFSG.ClassicalInvolution.Generic.sl2_sq_eq_one h2 hu with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hu with h | h
   · exfalso
     apply hne
     have : Zb = 1 := congrArg Subtype.val h
@@ -361,7 +358,7 @@ theorem conjTr_mul_ablk (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b
     (fun k => (conjTr σ K) (pairIdx a b x) k * K k (pairIdx a b y)) ?_ fun z => rfl
   intro k hk
   have hk' : k = c ∨ k = d := by
-    have := fin4_cover hab hac had hbc hbd hcd k
+    have := eq_of_four hab hac had hbc hbd hcd k
     rcases this with h | h | h | h
     · exact absurd ⟨0, by simp [pairIdx, h]⟩ hk
     · exact absurd ⟨1, by simp [pairIdx, h]⟩ hk
@@ -494,7 +491,7 @@ theorem neg_zblkMat_eq {a b c d : Fin 4} (hab : a ≠ b) (hac : a ≠ c) (had : 
   simp only [Matrix.neg_apply, zblkMat, Matrix.diagonal_apply]
   by_cases hij : i = j
   · subst hij
-    rcases fin4_cover hab hac had hbc hbd hcd i with h | h | h | h <;> subst h <;>
+    rcases eq_of_four hab hac had hbc hbd hcd i with h | h | h | h <;> subst h <;>
       simp [hab, hac, had, hbc, hbd, hcd, hab.symm, hac.symm, had.symm, hbc.symm, hbd.symm,
         hcd.symm]
   · simp [hij]
@@ -602,10 +599,10 @@ theorem linPairFacts [Finite F] (hF : Nat.card F % 4 = 3) (h4 : 3 < Nat.card F) 
     PairFacts (linBlockOps hF h4) where
   inf_bot a b c d _ _ hac had hbc hbd := blkLin_inf_bot hac had hbc hbd
   perf_le a b c d hab hac had hbc hbd hcd z0 hz0 hz0sq hz01 P hP hperf :=
-    perfect_le_pair_lin (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))) hab hac had hbc hbd
+    perfect_le_pair_lin (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))) hab hac had hbc hbd
       hcd hz0 hz0sq hz01 P hP hperf
   neg_mul a b c d hab hac had hbc hbd hcd s hs _ hs1 z hz hz2 hz1 :=
-    neg_mul_mem_lin hF (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))) hab hac had hbc hbd hcd
+    neg_mul_mem_lin hF (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))) hab hac had hbc hbd hcd
       hs hs1 hz hz2 hz1
 
 theorem uniPairFacts [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) (hq : q % 4 = 1) :

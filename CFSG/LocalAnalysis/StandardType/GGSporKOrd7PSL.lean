@@ -54,10 +54,10 @@ private theorem lr2opsl_hlin {n f : ℕ} (h7q : ¬ 7 ∣ 2 ^ f - 1) {K : Type} [
   have hMpow : M ^ (7 ^ k) = 1 := by
     exact Matrix.toLin'.injective (by
       calc Matrix.toLin' (M ^ (7 ^ k)) = (Matrix.toLin' M) ^ (7 ^ k) :=
-            Matrix.toLin'_pow M (7 ^ k)
+            Matrix.mulVecLin_pow M (7 ^ k)
         _ = φ.toLinearMap ^ (7 ^ k) := by simp [M]
         _ = 1 := hφpow
-        _ = Matrix.toLin' (1 : Matrix (Fin n) (Fin n) K) := (Matrix.toLin'_one).symm)
+        _ = Matrix.toLin' (1 : Matrix (Fin n) (Fin n) K) := (Matrix.mulVecLin_one).symm)
   let d : Kˣ := Units.mk0 M.det hdet0
   have hd7 : d ^ (7 ^ k) = 1 := by
     apply Units.ext

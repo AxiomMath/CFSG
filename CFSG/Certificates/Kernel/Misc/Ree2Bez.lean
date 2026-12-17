@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.Ree2Log
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -73,7 +76,7 @@ theorem LogEnv.getP_p1Pack (E : LogEnv q1 hf ZT γ) (hq : q1 < 65535) {D ζ : �
   have hv' : ∀ n, v n = if n % 2 = 0 then
       mulL q1 (p'.getD (D - n / 2) q1) (powL q1 ζ (D - n / 2)) else q1 := by
     intro n
-    simp only [hv, nIf_eq, nbeq, sN, nthL_eq, decide_eq_true_eq]
+    simp only [hv, nIf_eq, cen_beq, sN, nthL_eq, decide_eq_true_eq]
     rfl
   have hgd : ∀ j, p'.getD j q1 ≤ q1 := by
     intro j
@@ -112,7 +115,7 @@ theorem ptsRec_spec {R : ℕ} : ∀ (xs : List ℕ) (lo : ℕ), ptsRec R xs lo =
   | x :: l, lo, h => by
     change Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
       (ptsRec R l (Nat.succ x)) (Nat.blt x R)) (Nat.ble lo x) = true at h
-    rw [bA, bA, nble, nblt] at h
+    rw [band_true, band_true, ble_dec, blt_eq_decide] at h
     simp only [decide_eq_true_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨h4, h5⟩ := ptsRec_spec l (x + 1) h3
@@ -126,7 +129,7 @@ theorem ptsOK_spec {D R : ℕ} {xs : List ℕ} (h : ptsOK D R xs = true) :
     xs.length = D + 1 ∧ (∀ x ∈ xs, x < R) ∧ xs.Pairwise (· < ·) := by
   change Bool.rec (motive := fun _ => Bool) false (ptsRec R xs 0)
     (Nat.beq (lenL xs) (Nat.succ D)) = true at h
-  rw [bA] at h
+  rw [band_true] at h
   obtain ⟨h1, h2⟩ := h
   obtain ⟨h3, h4⟩ := ptsRec_spec xs 0 h2
   refine ⟨?_, fun x hx => (h3 x hx).2, h4⟩

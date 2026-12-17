@@ -2,7 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAStarModel
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Cert
-public import Certificates.Certificate5251
+import Certificates.Kernel.Ivk8KBStarV.Final
 
 public section
 
@@ -12,7 +12,7 @@ open Subgroup CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.ComponentClassification
 
 theorem starModel_thm :
     StarModel := by
-  obtain ⟨h₁, h₂, h₃, h₄, hc0⟩ := Certificates.certificate5251
+  obtain ⟨h₁, h₂, h₃, h₄, hc0⟩ := KS.Ivk8KBStarV.Final.star_facts
   obtain ⟨z, hz⟩ := l34Facts
   refine ⟨?_, ?_, hc0⟩
   · intro p k hp x hxR hk

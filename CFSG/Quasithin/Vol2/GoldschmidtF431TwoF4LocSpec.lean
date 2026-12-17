@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate4181
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Model
+import Certificates.Kernel.TwoF4Loc.Glue
+public import Certificates.Data.TwoF4LocCheck
 
 public section
 
@@ -31,7 +32,7 @@ theorem locParts :
       locCollFixed titsLinePtArr (tArr titsGenArrs gInv) = true ∧
       locFixOK titsLinePtArr titsGenArrs gInv titsZArr (tArr titsGenArrs gInv) z1Arr z2Arr =
         true := by
-  have h := Certificates.certificate4181
+  have h := CertificateChecks.KernelTwoF4Loc.check
   simp only [twoF4LocCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩

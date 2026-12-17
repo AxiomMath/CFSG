@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWSwap
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -13,43 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 section Helpers
 
 variable {X : Type*} [Group X]
-
-theorem card_sup_eq_mul_of_le_centralizer_of_inf_eq_bot {A B : Subgroup X}
-    (hBA : B ≤ centralizer (A : Set X)) (hAB : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have comm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    (mem_centralizer_iff.1 (hBA b.2)) a a.2
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype comm
-  rw [range_subtype, range_subtype] at hr
-  have hinj : Function.Injective (A.subtype.noncommCoprod B.subtype comm) := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨a, b⟩ h
-    rw [MonoidHom.noncommCoprod_apply] at h
-    have ha : (a : X) = (b : X)⁻¹ := eq_inv_of_mul_eq_one_left h
-    have hmem : (a : X) ∈ A ⊓ B := mem_inf.2 ⟨a.2, ha ▸ B.inv_mem b.2⟩
-    rw [hAB, mem_bot] at hmem
-    have hb : (b : X) = 1 := by
-      rw [ha] at hmem
-      exact inv_eq_one.1 hmem
-    have ha1 : a = 1 := Subtype.ext hmem
-    have hb1 : b = 1 := Subtype.ext hb
-    rw [ha1, hb1]
-    rfl
-  rw [← hr, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem map_conj_toMonoidHom_eq_self_of_mem_centralizer {Y : Subgroup X} {t : X}
-    (ht : t ∈ centralizer (Y : Set X)) : Y.map (MulAut.conj t).toMonoidHom = Y := by
-  have key : ∀ y ∈ Y, t * y * t⁻¹ = y := fun y hy => by
-    rw [← mem_centralizer_iff.1 ht y hy, mul_inv_cancel_right]
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change t * y * t⁻¹ ∈ Y
-    rw [key y hy]
-    exact hy
-  · intro hx
-    exact ⟨x, hx, key x hx⟩
 
 end Helpers
 
@@ -177,7 +143,7 @@ theorem centralizerPerfectCore_le_sup_of_swapKind
   have hCG₁ : C ≤ G₁ := map_subtype_le _
   have hTDmap : TD.map π = D.subgroupOf L := Subgroup.map_comap_eq_self_of_surjective hπs _
   have hDsub : ⁅D.subgroupOf L, D.subgroupOf L⁆ = D.subgroupOf L :=
-    CFSG.SeitzReduction.commutator_subgroupOf_eq_self hDL hDperf
+    commutator_subgroupOf_self hDL hDperf
   have hTDperf : ⁅TD, TD⁆ = TD := by
     apply Subgroup.map_injective hπinj
     rw [Subgroup.map_commutator, hTDmap, hDsub]
@@ -214,7 +180,7 @@ theorem centralizerPerfectCore_le_sup_of_swapKind
       _ = c * (x * (t * x * t⁻¹)) := by group
   have hCE : C ≤ centralizerPerfectCore X := F4Pilot.le_centralizerPerfectCore hCperf hCX
   have hXt : X.map (MulAut.conj t).toMonoidHom = X :=
-    map_conj_toMonoidHom_eq_self_of_mem_centralizer htX
+    map_conj_eq_of_le_centralizer htX
   have hEt : (centralizerPerfectCore X).map (MulAut.conj t).toMonoidHom =
       centralizerPerfectCore X := by
     rw [F4Pilot.map_centralizerPerfectCore (MulAut.conj t) X, hXt]
@@ -230,7 +196,7 @@ theorem centralizerPerfectCore_le_sup_of_swapKind
     exact (Nat.card_congr (MonoidHom.ofInjective hQinj).toEquiv).symm
   have hcardsup : Nat.card (C ⊔ C.map (MulAut.conj t).toMonoidHom : Subgroup G) =
       Nat.card D * Nat.card D := by
-    rw [card_sup_eq_mul_of_le_centralizer_of_inf_eq_bot hCt_cent hCinf,
+    rw [card_sup_of_commute hCt_cent hCinf,
       Subgroup.card_map_of_injective (f := (MulAut.conj t).toMonoidHom) (MulAut.conj t).injective,
       hcardC]
   have heq : C ⊔ C.map (MulAut.conj t).toMonoidHom = centralizerPerfectCore X :=

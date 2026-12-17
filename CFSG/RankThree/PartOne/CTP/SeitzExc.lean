@@ -8,6 +8,8 @@ public import CFSG.RankThree.SteinbergR3ESmallReeAutPrimes
 public import CFSG.Sporadic.Schreier.TitsOuterTwo
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -160,7 +162,7 @@ theorem extSeitzAtInner_suzuki (m : ℕ) :
   have hF' : Nat.card F = 2 ^ (2 * a + 1) := by rw [hF, hfa]
   have hsyl := CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.suzuki_model_oddSylow_cyclic
     a ha hF' e'
-  have hinj := conj_injective_of_simple hnab
+  have hinj := CFSG.conj_injective_of_simple hnab
   obtain ⟨hE₀, hmap⟩ := inner_preimage_data (p := p) hinj E hinner
   have hcard₀ : Nat.card (E.comap (MulAut.conj : K →* MulAut K)) = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hinj, hmap]
@@ -170,7 +172,7 @@ theorem extSeitzAtInner_suzuki (m : ℕ) :
     exact (hp.eq_two_or_odd'.resolve_left (by omega)).pow
   have hcyc := CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.odd_commutative_subgroup_cyclic
     (E.comap (MulAut.conj : K →* MulAut K)) hodd inferInstance hsyl
-  refine not_isCyclic_of_exponent_card hp ?_ hcard₀ hcyc
+  refine not_isCyclic_of_exponent_sq hp ?_ hcard₀ hcyc
   intro x
   have h1 : (x : K) ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian (x : K) x.2
   exact Subtype.ext (by simpa using h1)

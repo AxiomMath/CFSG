@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.Defs
 public import CFSG.HardMathSupport.Malle.SeitzCube.Landing
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidTools
 public import CFSG.RankThree.PartOne.KE.SuzukiDescent
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -98,13 +99,13 @@ theorem e8Split_rational_of_torus (τ : Tag) {K : Type} [Field K] [Finite K]
       CFSG.LieType.Chevalley.baseChangeGL (algebraMap K (AlgebraicClosure K)) y) :
     ∃ b : Fin τ.rank → Kˣ, y = rootDiagUnit τ b := by
   obtain ⟨a, ha⟩ := CFSG.LieType.Chevalley.exists_rootDiagUnit_eq_of_mem_torusGroup hT
-  rw [ha, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hF
+  rw [ha, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hF
   have hfix : ∀ i, Units.map Fr.toMonoidHom (a i) = a i := fun i =>
     congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective hF) i
   have hrange : ∀ i, ∃ s : K, algebraMap K (AlgebraicClosure K) s = (a i : AlgebraicClosure K) := by
     intro i
     apply Set.mem_range.1
-    apply CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq
+    apply Chevalley.mem_range_algebraMap_of_pow_card_eq
     rw [← hFr]
     have h := congrArg Units.val (hfix i)
     simpa using h
@@ -112,7 +113,7 @@ theorem e8Split_rational_of_torus (τ : Tag) {K : Type} [Field K] [Finite K]
   have hb0 : ∀ i, b i ≠ 0 := fun i h => (a i).ne_zero (by rw [← hb i, h, map_zero])
   refine ⟨fun i => Units.mk0 (b i) (hb0 i), ?_⟩
   apply CFSG.LieType.Chevalley.baseChangeGL_injective (algebraMap K (AlgebraicClosure K))
-  rw [ha, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+  rw [ha, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   exact Units.ext (hb i).symm

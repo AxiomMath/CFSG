@@ -509,9 +509,9 @@ theorem frameCoords_single_basis (ε : Fin n ≃ (Fin (rootPB g).dim × Fin s) �
       · subst ha
         simp
       · have hne : ¬ (a', i') = (a, i') := fun h => ha (Prod.mk.inj h).1
-        simp [hne, Ne.symm ha]
+        simp [hne, ha]
     · have hne : ¬ (a', i') = (a, i) := fun h => hi (Prod.mk.inj h).2
-      rw [Pi.single_eq_of_ne hi, map_zero, Finsupp.zero_apply]
+      rw [Pi.single_eq_of_ne hi, map_zero, zero_apply]
       simp [hne]
   · rw [hy] at h1
     simp only [Sum.elim_inr, Pi.single_apply (i := ε.symm (Sum.inl (a, i))), h1]

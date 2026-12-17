@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.HD4Q2K
 public import Certificates.Data.Sylow185.D42Center
 public import CFSG.Certificates.Kernel.HTD42QSound
 import CFSG.Certificates.Kernel.D4PlaneSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.D42KSound
 
 public section
 
@@ -12,20 +17,16 @@ namespace CFSG.KC.HD4Q2K
 open CFSG.AGLEmbedding CFSG.KC.HTD42Q HuppertD4Q2
 open CFSG.AGLEmbedding.ChevOuter (Pr)
 
-theorem size_mulP (p q : Pr) : (ChevOuter.mulP p q).1.size = 64 := D4Two.size_mulArr _ _
-
-theorem size_oneP : ChevOuter.oneP.1.size = 64 := D4Two.size_oneArr
-
 theorem size_wordP (w : List Nat) : (ChevOuter.wordP w).1.size = 64 := by
   cases w with
-  | nil => exact size_oneP
-  | cons s w => exact size_mulP _ _
+  | nil => exact D42K.size_oneP
+  | cons s w => exact D42K.size_mulP _ _
 
 theorem size_getD {L : List Pr} (hL : ∀ x ∈ L, x.1.size = 64) (i : Nat) :
     (L.getD i ChevOuter.oneP).1.size = 64 := by
   rw [List.getD_eq_getElem?_getD]
   cases h : L[i]? with
-  | none => exact size_oneP
+  | none => exact D42K.size_oneP
   | some x => exact hL x (List.mem_of_getElem? h)
 
 theorem size_foldl {β : Type} (g : Pr → β → Pr) (hg : ∀ a i, (g a i).1.size = 64) :
@@ -39,15 +40,15 @@ theorem size_powsP {x : Pr} (hx : x.1.size = 64) : ∀ z ∈ powsP x, z.1.size =
   intro z hz
   simp only [powsP, List.mem_cons, List.not_mem_nil, or_false] at hz
   rcases hz with rfl | rfl | rfl
-  · exact size_oneP
+  · exact D42K.size_oneP
   · exact hx
-  · exact size_mulP _ _
+  · exact D42K.size_mulP _ _
 
 theorem size_planeP (u v : Pr) : ∀ x ∈ planeP u v, x.1.size = 64 := by
   intro x hx
   simp only [planeP, List.mem_flatMap, List.mem_map] at hx
   obtain ⟨a, -, b, -, rfl⟩ := hx
-  exact size_mulP _ _
+  exact D42K.size_mulP _ _
 
 theorem size_mapWordP (L : List (List Nat)) : ∀ x ∈ L.map ChevOuter.wordP, x.1.size = 64 := by
   intro x hx
@@ -109,16 +110,6 @@ theorem eqLQ_iff : ∀ (L M : List (Nat × Nat)), eqLQ L M = true ↔ L = M
     have e : eqLQ (a :: L) (b :: M) = (eqQ a b && eqLQ L M) := qrec_and _ _
     rw [e, Bool.and_eq_true, eqQ_iff, eqLQ_iff L M, List.cons.injEq]
 
-theorem mem_zip_of {α β : Type} {l : List α} {m : List β} (h : l.length = m.length) {x : α}
-    (hx : x ∈ l) : ∃ y, (x, y) ∈ l.zip m := by
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hx
-  have hi' : i < (l.zip m).length := by
-    rw [List.length_zip, ← h, Nat.min_self]
-    exact hi
-  refine ⟨m[i]'(h ▸ hi), ?_⟩
-  have := List.getElem_mem hi'
-  rwa [List.getElem_zip] at this
-
 theorem mem_of_atQ {L : List (Nat × Nat)} {t : Nat} {v : Nat × Nat} (h : atQ L t = v) (hv : v ≠ oneQ) :
     v ∈ L := by
   unfold atQ at h
@@ -131,20 +122,14 @@ theorem mem_of_atQ {L : List (Nat × Nat)} {t : Nat} {v : Nat × Nat} (h : atQ L
     rw [e, Option.getD_some] at h
     exact h ▸ List.mem_of_getElem? e
 
-theorem blt_decide (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-theorem beq_of_nbeq {a b : Nat} (h : Nat.beq a b = true) : (a == b) = true :=
-  beq_iff_eq.2 (Nat.eq_of_beq_eq_true h)
-
 theorem cube1P_eq {x : Pr} (_hx : x.1.size = 64) : cube1P x = cubeQ (encQ x) := by
   unfold cube1P cubeQ
-  rw [← encQ_mulP, ← encQ_mulP, ← encQ_oneP, eqQ_enc (size_mulP _ _) size_oneP]
+  rw [← encQ_mulP, ← encQ_mulP, ← encQ_oneP, eqQ_enc (D42K.size_mulP _ _) D42K.size_oneP]
 
 theorem commP_eq {x y : Pr} (_hx : x.1.size = 64) (_hy : y.1.size = 64) :
     commP x y = eqQ (mulQ (encQ x) (encQ y)) (mulQ (encQ y) (encQ x)) := by
   unfold commP
-  rw [← encQ_mulP, ← encQ_mulP, eqQ_enc (size_mulP _ _) (size_mulP _ _)]
+  rw [← encQ_mulP, ← encQ_mulP, eqQ_enc (D42K.size_mulP _ _) (D42K.size_mulP _ _)]
 
 theorem map_powsP (x : Pr) : (powsP x).map encQ = powsQ (encQ x) := by
   simp only [powsP, powsQ, List.map_cons, List.map_nil, encQ_mulP, encQ_oneQ]
@@ -158,7 +143,7 @@ theorem isPairP_eq {x y : Pr} (hx : x.1.size = 64) (hy : y.1.size = 64) :
     isPairP x y = isPairQ (encQ x) (encQ y) := by
   unfold isPairP isPairQ
   rw [← map_powsP, memQ_enc (size_powsP hx) hy, cube1P_eq hx, cube1P_eq hy, commP_eq hx hy,
-    ← encQ_oneQ, eqQ_enc hx size_oneP]
+    ← encQ_oneQ, eqQ_enc hx D42K.size_oneP]
   rfl
 
 theorem bne_false {p q : Pr} (h : (p != q) = true) : (p == q) = false := by
@@ -191,14 +176,14 @@ theorem size_foldl_sStep (gens : List Pr) : ∀ (par : List (Nat × Nat)) (acc :
     simp only [sStep, List.mem_append, List.mem_singleton] at hx
     rcases hx with hx | rfl
     · exact h x hx
-    · exact size_mulP _ _
+    · exact D42K.size_mulP _ _
 
 omit hL in
 theorem size_sElems : ∀ x ∈ sElems (), x.1.size = 64 := fun x hx =>
   size_foldl_sStep (sGenP ()) sBfs [ChevOuter.oneP]
     (fun y hy => by
       rw [List.mem_singleton] at hy
-      exact hy ▸ size_oneP) x hx
+      exact hy ▸ D42K.size_oneP) x hx
 
 theorem sElems_enc {es : List (Nat × Nat)} (hE : enumQ ls es = true) :
     (sElems ()).map encQ = es := by
@@ -259,7 +244,7 @@ theorem sylowCheck_of {es : List (Nat × Nat)} (hE : enumQ ls es = true) (hS : s
     rw [List.all_eq_true] at h4 ⊢
     intro g hg
     have h5 := h4 (encQ g) (List.mem_map_of_mem hg)
-    rwa [← encQ_mulP, memQ_enc hgE (size_mulP _ _)] at h5
+    rwa [← encQ_mulP, memQ_enc hgE (D42K.size_mulP _ _)] at h5
 
 theorem map_classR1 : (classR1P ()).map encQ = classR1.map (wordQ ls) := by
   simp only [classR1P, List.map_map, Function.comp_def, encQ_wordP hL]
@@ -279,9 +264,9 @@ theorem rowOK_eq (E R1 R2 : List Pr) (hgE : ∀ x ∈ E, x.1.size = 64) (_hg1 : 
       (planeQ9 (atQ (E.map encQ) row.1) (atQ (E.map encQ) row.2.1)) := by
   unfold rowOK rowQ
   simp only [atQ_map, List.length_map, ← encQ_wordP hL, ← encQ_mulP, ← encQ_oneQ, ← map_planeP,
-    blt_decide]
-  rw [eqQ_enc (size_mulP _ _) size_oneP, memQ_enc (size_planeP _ _) (size_mulP _ _),
-    memQ_enc (size_planeP _ _) (size_mulP _ _), isPairP_eq (size_getD hgE _) (size_getD hgE _)]
+    blt_eq_decide]
+  rw [eqQ_enc (D42K.size_mulP _ _) D42K.size_oneP, memQ_enc (size_planeP _ _) (D42K.size_mulP _ _),
+    memQ_enc (size_planeP _ _) (D42K.size_mulP _ _), isPairP_eq (size_getD hgE _) (size_getD hgE _)]
 
 omit hL in
 theorem prs_planes {E : List Pr} {prs : List (List (Nat × Nat))} (hP : prsQ (E.map encQ) prs = true) :
@@ -352,7 +337,7 @@ theorem shareQ_spec : ∀ {pk pl : List (Nat × Nat)}, shareQ pk pl = true →
   | [], _, h => absurd h Bool.false_ne_true
   | a :: pk, pl, h => by
     have e : shareQ (a :: pk) pl = (pl.any (fun b => Nat.beq a.1 b.1) || shareQ pk pl) :=
-      (qrec_or _ _).trans (by rw [qrec_any (fun b : Nat × Nat => Nat.beq a.1 b.1)]; rfl)
+      (ASVolI.H16.SxPack.rec_or _ _).trans (by rw [qrec_any (fun b : Nat × Nat => Nat.beq a.1 b.1)]; rfl)
     rw [e, Bool.or_eq_true, List.any_eq_true] at h
     rcases h with ⟨b, hb, h⟩ | h
     · exact ⟨a, List.mem_cons_self, b, hb, Nat.eq_of_beq_eq_true h⟩
@@ -400,7 +385,7 @@ theorem cover_pair {E : List Pr} {planes : List (List Pr)} {prs : List (List (Na
   rcases hD with hD | ⟨a, ha, b, hb, hab⟩
   · left
     rw [hD, hn, hny, hmx, ← encQ_mulP] at hsq
-    have e := enc_inj (hgE y hy) (size_mulP _ _) hsq
+    have e := enc_inj (hgE y hy) (D42K.size_mulP _ _) hsq
     rw [List.contains_iff_mem, e]
     simp [powsP]
   · right
@@ -430,8 +415,8 @@ theorem cover_core {E : List Pr} {planes : List (List Pr)} {prs : List (List (Na
   have hgy := hgE y hy
   obtain ⟨hmap, hrs⟩ := recs_spec hM
   have hpw := coverQ_pairwise hC
-  have nx' : eqQ (encQ x) oneQ = false := by rw [← encQ_oneQ, eqQ_enc hgx size_oneP]; exact bne_false nx
-  have ny' : eqQ (encQ y) oneQ = false := by rw [← encQ_oneQ, eqQ_enc hgy size_oneP]; exact bne_false ny
+  have nx' : eqQ (encQ x) oneQ = false := by rw [← encQ_oneQ, eqQ_enc hgx D42K.size_oneP]; exact bne_false nx
+  have ny' : eqQ (encQ y) oneQ = false := by rw [← encQ_oneQ, eqQ_enc hgy D42K.size_oneP]; exact bne_false ny
   rw [cube1P_eq hgx] at cx
   rw [cube1P_eq hgy] at cy
   have hrec : ∀ z ∈ E, ∃ k, ∃ hk : k < recs.length, recs[k].2.1 = encQ z := by
@@ -561,11 +546,11 @@ theorem slp_enc (gens invs : List Pr) (ids : List Nat) :
 omit hL in
 theorem size_slpP (gens invs : List Pr) (ids : List Nat) : (slpP gens invs ids).1.size = 64 := by
   unfold slpP
-  exact size_foldl _ (fun _ _ => size_mulP _ _) ids _ size_oneP
+  exact size_foldl _ (fun _ _ => D42K.size_mulP _ _) ids _ D42K.size_oneP
 
 theorem cls_ne (w : List Nat) (h : (!eqQ (wordQ ls w) oneQ) = true) :
     (ChevOuter.wordP w != ChevOuter.oneP) = true := by
-  rw [← encQ_wordP hL, ← encQ_oneQ, eqQ_enc (size_wordP _) size_oneP] at h
+  rw [← encQ_wordP hL, ← encQ_oneQ, eqQ_enc (size_wordP _) D42K.size_oneP] at h
   unfold bne
   exact h
 
@@ -585,7 +570,7 @@ theorem cls_fix (r : List Nat) (W : List (List Nat))
   intro w hw
   have h1 := h w hw
   simp only [Function.comp_apply, ← encQ_wordP hL, ← encQ_mulP] at h1 ⊢
-  rwa [eqQ_enc (size_mulP _ _) (size_mulP _ _)] at h1
+  rwa [eqQ_enc (D42K.size_mulP _ _) (D42K.size_mulP _ _)] at h1
 
 theorem cls_inv (W : List (List Nat))
     (h : ((W.map (wordQ ls)).zip (W.map fun w => wordQ ls (invW w))).all
@@ -597,7 +582,7 @@ theorem cls_inv (W : List (List Nat))
   intro w hw
   have h1 := h w hw
   simp only [Function.comp_apply, ← encQ_wordP hL, ← encQ_mulP, ← encQ_oneQ] at h1
-  rwa [eqQ_enc (size_mulP _ _) size_oneP] at h1
+  rwa [eqQ_enc (D42K.size_mulP _ _) D42K.size_oneP] at h1
 
 theorem cls_slp (W : List (List Nat)) (S : List (Nat × List Nat))
     (h : S.all (fun x => Nat.blt x.1 18 && eqQ (slpQ (W.map (wordQ ls))
@@ -608,7 +593,7 @@ theorem cls_slp (W : List (List Nat)) (S : List (Nat × List Nat))
   intro x hx
   have h1 := h x hx
   rw [Bool.and_eq_true] at h1 ⊢
-  refine ⟨by rw [← blt_decide]; exact h1.1, ?_⟩
+  refine ⟨by rw [← blt_eq_decide]; exact h1.1, ?_⟩
   have h2 := h1.2
   rw [map_wordQ hL, map_invQ hL, slp_enc, ← D4PlaneP.packA_letterArr hL, ← encQ_mk,
     eqQ_enc (q := (D4Two.letterArr x.1, 0)) (size_slpP _ _ _) (D4PlaneP.size_letterArr _)] at h2
@@ -663,7 +648,7 @@ theorem center_gen {E gs : List Pr} {es G : List (Nat × Nat)} (hEs : E.map encQ
     apply List.filter_congr
     intro z hz
     simp only [Function.comp_apply, List.all_map]
-    exact D4PlaneP.all_congr_mem fun g hg => (commP_eq (hgE z hz) (hgg g hg)).symm
+    exact all_eq_of fun g hg => (commP_eq (hgE z hz) (hgg g hg)).symm
   dsimp only at h
   rw [hf, List.length_map, List.all_map, Bool.and_eq_true] at h
   rw [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]

@@ -16,6 +16,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.RankThree.PartTwo.KFacts.KS18M12Proof
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.GroupTheory.BaerSuzuki.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -75,17 +76,17 @@ theorem centralizer_inf_le (hctx : Ctx1912 G A c L E M) (hL3 : 3 ∣ Nat.card L)
       (Subgroup.mem_sup_left (Subgroup.mem_zpowers c))
       (Subgroup.mem_sup_right (Subgroup.mem_zpowers z)) hzc
   have hFN : Subgroup.normalizer (F : Set G) ≤ M :=
-    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hFE)
+    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hFE)
       hF9)).trans hctx.mem_scriptM.2
   have hF3 : IsPGroup 3 F := hE.isPGroup.to_le hFE
-  have hθ3 : ¬ 3 ∣ Nat.card θL := (Sec6.theta_solvable_and_not_dvd L).2
+  have hθ3 : ¬ 3 ∣ Nat.card θL := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hcN : c ∈ Subgroup.normalizer (L : Set G) := hctx.mem_lA.2.1 (mem_A hctx)
   have hFθ : F ≤ Subgroup.normalizer (θL : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr (Sec6.normalizer_le_normalizer_theta L hcN))
       (Subgroup.zpowers_le.mpr (Sec6.le_normalizer_theta L hzL))
   set Y := F ⊔ θL with hY
   have hFY : F ≤ Y := le_sup_left
-  have hcardY := Sec6.card_sup_mul_card_inf hFθ
+  have hcardY := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFθ
   rw [CFSG.GroupTheory.SteinbergBS.inf_eq_bot_of_isPGroup_of_not_dvd hθ3 hF3, Subgroup.card_bot,
     mul_one] at hcardY
   have hrel := Subgroup.relIndex_mul_card F Y
@@ -100,7 +101,7 @@ theorem centralizer_inf_le (hctx : Ctx1912 G A c L E M) (hL3 : 3 ∣ Nat.card L)
   have hXθ : ∀ a ∈ X, ∀ x ∈ θL, a * x * a⁻¹ ∈ θL := fun a ha x hx =>
     (Subgroup.mem_normalizer_iff.mp (Sec6.normalizer_le_normalizer_theta L (hXL ha)) x).mp hx
   have hXz : X ≤ Subgroup.normalizer ((Subgroup.zpowers z ⊔ θL : Subgroup G) : Set G) := by
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       have h1 : z⁻¹ * (a * z * a⁻¹) ∈ θL :=
@@ -116,7 +117,7 @@ theorem centralizer_inf_le (hctx : Ctx1912 G A c L E M) (hL3 : 3 ∣ Nat.card L)
     have hYeq : Y = Subgroup.zpowers c ⊔ (Subgroup.zpowers z ⊔ θL) := by
       rw [hY, hF, sup_assoc]
     rw [hYeq]
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp ha.2 x).mp hx)
     · intro a ha x hx
@@ -152,7 +153,7 @@ theorem step1916_of
   have hKH : K ≤ H := (Subgroup.closure_le _).mpr fun y hy => hy.1
   have hSN : S ⊆ Subgroup.normalizer (L : Set G) := fun y hy => hHL hy.1
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem fun a ha x hx => ?_
+    refine le_normalizer_of_forall_conj fun a ha x hx => ?_
     have hle : K ≤ K.comap (MulAut.conj a).toMonoidHom := by
       refine (Subgroup.closure_le _).mpr fun y hy => Subgroup.subset_closure ?_
       obtain ⟨hyH, k, hk⟩ := hy
@@ -177,7 +178,7 @@ theorem step1916_of
       (CFSG.BaerSuzuki.Helpers.subgroup_isSubnormal_of_isPGroup hP₀3 _)
   set W := L ⊔ Sec4.thetaQuotCentralizer L with hW
   have hNW : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (W : Set G) := by
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp ha x).mp hx)
     · intro a ha x hx

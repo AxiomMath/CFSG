@@ -100,7 +100,7 @@ theorem exists_shape (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
     · rw [Set.mem_singleton_iff] at hy
       subst hy
       exact (Subgroup.mem_centralizer_singleton_iff.mp
-        (SevSpNs.spSupported_le_centralizer (F.tor d) {phi3 K} hg)).symm
+        (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.spSupported_le_centralizer (F.tor d) {phi3 K} hg)).symm
   have hJcD : IsComponentOf J (Subgroup.centralizer (D : Set (StatedSp n K))) :=
     isComponentOf_centralizer_of_inf (x := F.tor c) (D := D)
       (L₀ := spFixedFactor (F.tor c)) hxD (spFixedFactor_le_centralizer (F.tor c))
@@ -172,7 +172,7 @@ theorem exists_shape (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
         rw [eq_bot_iff]
         intro g hg
         rw [Subgroup.mem_bot]
-        refine eq_of_spEnd_eq' fun v => ?_
+        refine LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply fun v => ?_
         rw [spEnd_one_apply]
         exact (mem_spSupported.mp hg).2 (phi3 K) hphi3mem
           (fun h => phi3_ne_X_sub_one h) v (htop ▸ Submodule.mem_top)

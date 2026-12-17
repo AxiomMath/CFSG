@@ -4,6 +4,7 @@ public import CFSG.CGT.A8S.A8Enum
 public import CFSG.CGT.A8S.A8Native
 public import Certificates.Certificate21198
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,18 +12,11 @@ namespace CFSG.CGT.A8S
 
 open CFSG.CosetTable Equiv Equiv.Perm
 
-/-- The presentation `PG 5 relsN0A8` is finite, by the coset-table certificate 21198. -/
-instance a8Pres_finite_pg_relsN0A8 : Finite (PG 5 relsN0A8) := Certificates.certificate21198.1
-
 theorem closure_range_a8Alt : Subgroup.closure (Set.range a8Alt) = ⊤ := by
   apply Subgroup.map_injective (alternatingGroup (Fin 8)).subtype_injective
   have hcomp : (alternatingGroup (Fin 8)).subtype ∘ a8Alt = a8Perm := funext coe_a8Alt
   rw [MonoidHom.map_closure, ← Set.range_comp, hcomp, closure_range_a8Perm,
     ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-private theorem nat_card_alternatingGroup_fin8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
 
 theorem lift_a8Alt_eq_one :
     ∀ r ∈ {r : FreeGroup (Fin 6) | r ∈ a8Rels.map FreeGroup.mk}, FreeGroup.lift a8Alt r = 1 := by
@@ -45,7 +39,7 @@ theorem a8Phi_bijective (hE : A8SubIndex)
     (hN0 : Nat.card (PG 5 relsN0A8) ≤ 1344) : Function.Bijective a8Phi := by
   obtain ⟨hfin, hcard⟩ := a8Presented_card_le hE hN0
   refine a8Phi_surjective.bijective_of_nat_card_le ?_
-  rw [nat_card_alternatingGroup_fin8]
+  rw [card_alt8]
   exact hcard
 
 noncomputable def a8PresentedEquiv (hE : A8SubIndex)

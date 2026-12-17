@@ -70,12 +70,12 @@ theorem card_uSub_inf_centralizer_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 
       (S5.uSub h.le L δ)) :
     Nat.card ↥(S5.uSub h.le L δ ⊓
       Subgroup.centralizer (Q' : Set (puAmalgam h.le).Universal)) ≤ (2 ^ k) ^ 3 := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨Q₀, hQ₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hQ
   rw [S5B.relIndex_centralizer_smul h g hQ₀M] at hlarge
   rw [S5B.uSub_inf_centralizer_smul h g hQ₀M,
     Subgroup.card_map_of_injective (MulAut.conj g).injective,
-    S5B.card_imM h.le (inf_le_left.trans (Uq_le h.L_le))]
+    S33.card_imM h.le (inf_le_left.trans (Uq_le h.L_le))]
   exact card_uq_inf_centralizer_le_M h hd hQ₀M hlarge
 
 end S512F

@@ -1,19 +1,14 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.FourGroupCyclingOddControlSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Wreathed
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_conj_mem {H J : Subgroup G}
-    (h : ∀ g ∈ H, ∀ x ∈ J, g * x * g⁻¹ ∈ J) : H ≤ Subgroup.normalizer (J : Set G) := by
-  intro g hg
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 theorem conj_mem_sup {J₁ J₂ : Subgroup G} {g : G} (h₁ : ∀ x ∈ J₁, g * x * g⁻¹ ∈ J₁ ⊔ J₂)
     (h₂ : ∀ x ∈ J₂, g * x * g⁻¹ ∈ J₁ ⊔ J₂) {x : G} (hx : x ∈ J₁ ⊔ J₂) :
@@ -54,7 +49,7 @@ theorem subgroupOf_le_pPrimeCore_of_sup_eq [Finite G] (p : ℕ) [Fact p.Prime]
   have hcop : Nat.Coprime p
       (Nat.card ((K.subgroupOf H).map (QuotientGroup.mk' (pPrimeCore p H)))) := by
     refine hK.coprime_dvd_right ((Subgroup.card_map_dvd _ _).trans ?_)
-    rw [Semidihedral.Local.card_subgroupOf_eq]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf]
     exact Subgroup.card_dvd_of_le inf_le_left
   have hle : _ ≤ pPrimeCore p (H ⧸ pPrimeCore p H) := le_sSup ⟨hnorm, hcop⟩
   rw [Semidihedral.Local.pPrimeCore_quotient_self_eq_bot, le_bot_iff, Subgroup.map_eq_bot_iff,

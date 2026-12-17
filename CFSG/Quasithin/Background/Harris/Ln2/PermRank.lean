@@ -2,19 +2,13 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.G11.Harris.Ln2
 
 open Equiv
-
-private lemma two_mul_le_two_pow {j : ℕ} (hj : 1 ≤ j) : 2 * j ≤ 2 ^ j := by
-  induction j, hj using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    have : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-    rw [pow_succ]; omega
 
 private lemma exists_card_eq_two_pow {G : Type*} [Group G] [Finite G]
     (h2 : ∀ a : G, a * a = 1) : ∃ k, Nat.card G = 2 ^ k := by
@@ -94,7 +88,7 @@ theorem card_le_of_elemAbelian_perm {α : Type} [Fintype α] [DecidableEq α]
     fun g hg y hy hyO => hy (hKfix g hg y hyO)
   have hrange : K ≤ (Equiv.Perm.ofSubtype : Perm {y // y ∉ MulAction.orbit B x} →* Perm α).range :=
     fun g hg => Equiv.Perm.mem_range_ofSubtype_iff.2 fun y hy =>
-      hfixed g hg y (Equiv.Perm.mem_support.1 hy)
+      hfixed g hg y (Equiv.Perm.mem_supportFinset_iff.1 hy)
   let K' : Subgroup (Perm {y // y ∉ MulAction.orbit B x}) := K.comap Equiv.Perm.ofSubtype
   have hmap : K'.map Equiv.Perm.ofSubtype = K := Subgroup.map_comap_eq_self hrange
   have hK'card : Nat.card K' = Nat.card K := by

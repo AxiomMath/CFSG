@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycNodes
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSU
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_plane_elements {p : Fin n} (hp : p ≠ Fin.rev p) :
     Subtype.ext (Units.ext (by
       simp only [Subgroup.coe_mul, Units.val_mul, hxmat, hymat]
       exact hbraid))
-  refine ⟨x, y, hxmat, hymat, cube_eq_one_of_braid hx2' hy2' hbraid', fun hc => ?_⟩
+  refine ⟨x, y, hxmat, hymat, pow_three_of_braid hx2' hy2' hbraid', fun hc => ?_⟩
   have h := hc.eq
   have h' := congrArg (fun g : SU σ n => ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) h
   simp only [Subgroup.coe_mul, Units.val_mul, hxmat, hymat] at h'

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Inputs
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Iso
 public import CFSG.Quasithin.Background.A4Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,56 +16,6 @@ open scoped IsMulCommutative Pointwise commutatorElement
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem card_mul_card_le_card_sup_of_inf_eq_bot [Finite G] {A B : Subgroup G}
-    (hAB : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => ⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ h
-  have h' : (a : G) * b = a' * b' := congrArg Subtype.val h
-  have hx : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-    calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-      _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h']
-      _ = b' * (b : G)⁻¹ := by group
-  have hmem : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem a'.2) a.2, hx ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-  rw [hAB, Subgroup.mem_bot] at hmem
-  have ha : (a : G) = a' := by
-    calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-      _ = a' := by rw [hmem, mul_one]
-  have hb : (b : G) = b' := by
-    rw [ha] at h'
-    exact mul_left_cancel h'
-  simp only [Prod.mk.injEq]
-  exact ⟨Subtype.ext ha, Subtype.ext hb⟩
-
-theorem card_sup_le_mul_of_le_normalizer [Finite G] {A C : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (C : Set G)) : Nat.card ↥(A ⊔ C) ≤ Nat.card A * Nat.card C := by
-  have hset : ((A ⊔ C : Subgroup G) : Set G) = (A : Set G) * (C : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A C h
-  have : Nat.card ↥(A ⊔ C) = Nat.card ((A : Set G) * (C : Set G)) := by
-    rw [← hset]
-    rfl
-  rw [this]
-  exact Set.natCard_mul_le
-
-theorem le_normalizer_of_le_of_commute {V A B : Subgroup G}
-    (hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hAV : A ≤ V) (hBV : B ≤ V) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [hVc a (hAV ha) b (hBV hb), mul_assoc, mul_inv_cancel, mul_one]
-    exact hb
-  · intro hb
-    have hb' : b = a⁻¹ * (a * b * a⁻¹) * a := by group
-    rw [hb']
-    have hx : a * b * a⁻¹ ∈ V := hBV hb
-    rw [hVc a⁻¹ (V.inv_mem (hAV ha)) _ hx, mul_assoc, inv_mul_cancel, mul_one]
-    exact hb
 
 theorem commutator_le_of_le_centralizer {V L A B : Subgroup G}
     (hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hAV : A ≤ V) (hBV : B ≤ V)
@@ -100,7 +52,7 @@ theorem commutator_le_of_le_centralizer {V L A B : Subgroup G}
 theorem le_normalizer_inf_centralizer {V L : Subgroup G}
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) :
     L ≤ Subgroup.normalizer ((V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-  (le_inf hLV fun _ hl => A4.mem_normalizer_centralizer (Subgroup.le_normalizer hl)).trans
+  (le_inf hLV fun _ hl => RankThree.GF2n.mem_normalizer_centralizer (Subgroup.le_normalizer hl)).trans
     Subgroup.inf_normalizer_le_normalizer_inf
 
 end Elementary
@@ -146,7 +98,7 @@ theorem l32FourIndecomposable : L32FourIndecomposable := by
       hBC)
   have h1 := card_sup_le_mul_of_le_normalizer (le_normalizer_of_le_of_commute hVc hA hCV)
   have h2 := card_sup_le_mul_of_le_normalizer (le_normalizer_of_le_of_commute hVc hB hCV)
-  have h3 := card_mul_card_le_card_sup_of_inf_eq_bot hAB
+  have h3 := card_mul_card_le_card_sup hAB
   have h16 : Nat.card V = 16 := by rw [hcard]; norm_num
   rw [hAC, h16, hC2] at h1
   rw [hBC, h16, hC2] at h2

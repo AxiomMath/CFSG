@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Alt
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.StdBareStandard
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -34,17 +36,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
   (∀ n : ℕ, n.factorial / 2 ≠ N) ∧ (∀ g ∈ smallOrders, N ∣ g → g ≤ N) ∧
     ∀ c ∈ co1CentralizerOrders, ¬ N ∣ c
 
-private theorem factorial_div_two_ne_of_between' {n₀ N : ℕ} (h1 : n₀.factorial / 2 < N)
-    (h2 : N < (n₀ + 1).factorial / 2) (n : ℕ) : n.factorial / 2 ≠ N := by
-  intro h
-  rcases Nat.lt_or_ge n₀ n with hn | hn
-  · have : (n₀ + 1).factorial ≤ n.factorial := Nat.factorial_le hn
-    have : (n₀ + 1).factorial / 2 ≤ n.factorial / 2 := Nat.div_le_div_right this
-    omega
-  · have : n.factorial ≤ n₀.factorial := Nat.factorial_le hn
-    have : n.factorial / 2 ≤ n₀.factorial / 2 := Nat.div_le_div_right this
-    omega
-
 theorem orderCriterion_of_mem {s : TauCeti.SporadicName} (hs : s ∈ pinnedNames) :
     OrderCriterion (pinnedOrder s) := by
   simp only [pinnedNames, Sol78Rows, List.mem_cons, List.not_mem_nil, or_false] at hs
@@ -63,47 +54,47 @@ theorem orderCriterion_of_mem {s : TauCeti.SporadicName} (hs : s ∈ pinnedNames
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp only [pinnedOrder]
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 11)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 11)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 14)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 14)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 14)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 14)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 20)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 20)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 17)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 17)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 31)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 31)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 43)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 43)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 16)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 16)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 20)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 20)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 24)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 24)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
   ·
-    refine key _ (fun n => factorial_div_two_ne_of_between' (n₀ := 14)
+    refine key _ (fun n => factorial_div_two_ne_aux (n₀ := 14)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) n) ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
       norm_num
 

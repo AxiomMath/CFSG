@@ -9,6 +9,11 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -32,17 +37,6 @@ theorem card_psl_two (r : ℕ) [Fact r.Prime] :
   have h := CFSG.Quasithin.Vol2.Ch11.SecB.card_psl_eq_ordA (K := ZMod r) (n := 2) (by norm_num)
   rw [Nat.card_zmod] at h
   exact h
-
-theorem ordA_one_eq {r : ℕ} (hr : Odd r) : ordA 1 r = r * (r ^ 2 - 1) / 2 := by
-  have hI : Finset.Icc 2 (1 + 1) = {2} := by decide
-  unfold ordA
-  rw [hI, Finset.prod_singleton]
-  have hg : Nat.gcd (1 + 1) (r - 1) = 2 := by
-    apply Nat.gcd_eq_left
-    obtain ⟨a, rfl⟩ := hr
-    omega
-  rw [hg]
-  norm_num
 
 theorem psl2_facts {r ord : ℕ} (hr : Odd r) (h : ord = r * (r ^ 2 - 1) / 2) :
     r ∣ ord ∧ 2 * ord + r = r ^ 3 := by
@@ -110,14 +104,6 @@ theorem prime_le_of_dvd_prod {s : Finset ℕ} {f : ℕ → ℕ} {B r : ℕ} (hr 
   obtain ⟨i, hi, hdvd⟩ := (Prime.dvd_finsetProd_iff hr.prime f).1 h
   exact (Nat.le_of_dvd (hf i hi).1 hdvd).trans (hf i hi).2
 
-theorem not_dvd_two_pow {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ∣ 2 ^ e := by
-  intro h
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
-
-theorem two_le_two_pow {e : ℕ} (he : 1 ≤ e) : 2 ≤ 2 ^ e :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
-
 theorem false_of_prime_bound {q N d r : ℕ} (hq : 2 ≤ q) (hd : 2 ≤ d) (hNd : d + 1 ≤ N)
     (hM : q ^ N ≤ r + 1) (hr : r ≤ q ^ d + 1) : False := by
   have h1 : q ^ (d + 1) ≤ q ^ N := Nat.pow_le_pow_right (by omega) hNd
@@ -135,7 +121,7 @@ theorem psl_prime_le {n q r : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hr : r.Prime) 
   unfold ordA at h
   rw [hn1] at h
   have hg : Nat.gcd n (q - 1) ∣ ∏ i ∈ Finset.Icc 2 n, (q ^ i - 1) :=
-    (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans
+    (Nat.gcd_dvd_right _ _).trans ((UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)))
   refine prime_le_of_dvd_prod hr (fun i hi => ?_) (prime_dvd_of_dvd_div hr hrq hg h)
   rw [Finset.mem_Icc] at hi
@@ -160,8 +146,8 @@ theorem psu_prime_le {n q r : ℕ} (hn : 2 ≤ n) (hq : 2 ≤ q) (hr : r.Prime) 
   unfold ordTwistedA at h
   rw [hn1] at h
   have hg : Nat.gcd n (q + 1) ∣ ∏ i ∈ Finset.Icc 2 n, ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat := by
-    refine (Nat.gcd_dvd_right _ _).trans ((add_one_dvd_sq_sub_one q).trans ?_)
-    rw [← toNat_sq_sub_neg_one_sq]
+    refine (Nat.gcd_dvd_right _ _).trans ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans ?_)
+    rw [← toNat_sq]
     exact Finset.dvd_prod_of_mem (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat)
       (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)
   refine prime_le_of_dvd_prod hr (fun i hi => ?_) (prime_dvd_of_dvd_div hr hrq hg h)
@@ -173,7 +159,7 @@ theorem psp_prime_le {n q r : ℕ} (hn : 1 ≤ n) (hq : 2 ≤ q) (hr : r.Prime) 
     (h : r ∣ ordBC n q) : r ≤ q ^ (2 * n) := by
   unfold ordBC at h
   have hg : Nat.gcd 2 (q - 1) ∣ ∏ i ∈ Finset.Icc 1 n, (q ^ (2 * i) - 1) :=
-    (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans
+    (Nat.gcd_dvd_right _ _).trans ((UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)))
   refine prime_le_of_dvd_prod hr (fun i hi => ?_) (prime_dvd_of_dvd_div hr hrq hg h)
   rw [Finset.mem_Icc] at hi
@@ -235,7 +221,7 @@ theorem ordA_ne_psl2_of_four_le {n e r : ℕ} (hn : 4 ≤ n) (he : 1 ≤ e) (hr 
     (hr5 : 5 ≤ r) : ordA (n - 1) (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨hrd, hcube⟩ := psl2_facts hodd h
   have hq : 2 ≤ 2 ^ e := two_le_two_pow he
   have hdvd : (2 ^ e) ^ ((n - 1) * n / 2) ∣ ordA (n - 1) (2 ^ e) := pow_dvd_ordA (by omega) _
@@ -243,13 +229,13 @@ theorem ordA_ne_psl2_of_four_le {n e r : ℕ} (hn : 4 ≤ n) (he : 1 ≤ e) (hr 
   have hM := le_succ_of_pow_two_dvd hodd (by omega) hcube hdvd
   rw [pow_mul] at hM
   exact false_of_prime_bound hq (by omega) (tri_ge hn) hM
-    ((psl_prime_le (by omega) hq hr (not_dvd_two_pow hr (by omega)) hrd).trans (Nat.le_succ _))
+    ((psl_prime_le (by omega) hq hr (GLTheoremA.I167.exc_not_dvd_two_pow hr (by omega)) hrd).trans (Nat.le_succ _))
 
 theorem ordTwistedA_ne_psl2 {n e r : ℕ} (hn : 4 ≤ n) (he : 1 ≤ e) (hr : r.Prime)
     (hr5 : 5 ≤ r) : ordTwistedA (n - 1) (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨hrd, hcube⟩ := psl2_facts hodd h
   have hq : 2 ≤ 2 ^ e := two_le_two_pow he
   have hdvd : (2 ^ e) ^ ((n - 1) * n / 2) ∣ ordTwistedA (n - 1) (2 ^ e) :=
@@ -258,13 +244,13 @@ theorem ordTwistedA_ne_psl2 {n e r : ℕ} (hn : 4 ≤ n) (he : 1 ≤ e) (hr : r.
   have hM := le_succ_of_pow_two_dvd hodd (by omega) hcube hdvd
   rw [pow_mul] at hM
   exact false_of_prime_bound hq (by omega) (tri_ge hn) hM
-    (psu_prime_le (by omega) hq hr (not_dvd_two_pow hr (by omega)) hrd)
+    (psu_prime_le (by omega) hq hr (GLTheoremA.I167.exc_not_dvd_two_pow hr (by omega)) hrd)
 
 theorem ordBC_ne_psl2_of_three_le {n e r : ℕ} (hn : 3 ≤ n) (he : 1 ≤ e) (hr : r.Prime)
     (hr5 : 5 ≤ r) : ordBC n (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨hrd, hcube⟩ := psl2_facts hodd h
   have hq : 2 ≤ 2 ^ e := two_le_two_pow he
   have hdvd : (2 ^ e) ^ (n * n) ∣ ordBC n (2 ^ e) := pow_dvd_ordBC (by omega) _
@@ -272,35 +258,35 @@ theorem ordBC_ne_psl2_of_three_le {n e r : ℕ} (hn : 3 ≤ n) (he : 1 ≤ e) (h
   have hM := le_succ_of_pow_two_dvd hodd (by omega) hcube hdvd
   rw [pow_mul] at hM
   exact false_of_prime_bound hq (by omega) (sq_ge hn) hM
-    ((psp_prime_le (by omega) hq hr (not_dvd_two_pow hr (by omega)) hrd).trans (Nat.le_succ _))
+    ((psp_prime_le (by omega) hq hr (GLTheoremA.I167.exc_not_dvd_two_pow hr (by omega)) hrd).trans (Nat.le_succ _))
 
 theorem ordD_ne_psl2 {n e r : ℕ} (hn : 4 ≤ n) (he : 1 ≤ e) (hr : r.Prime) (hr5 : 5 ≤ r) :
     ordD n (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨hrd, hcube⟩ := psl2_facts hodd h
   have hq : 2 ≤ 2 ^ e := two_le_two_pow he
-  have hdvd : (2 ^ e) ^ (n * (n - 1)) ∣ ordD n (2 ^ e) := pow_dvd_ordD _ _
+  have hdvd : (2 ^ e) ^ (n * (n - 1)) ∣ ordD n (2 ^ e) := AGLEmbedding.pow_dvd_ordD _ _
   rw [← pow_mul] at hdvd
   have hM := le_succ_of_pow_two_dvd hodd (by omega) hcube hdvd
   rw [pow_mul] at hM
   exact false_of_prime_bound hq (by omega) (mul_pred_ge hn) hM
-    (pomegaPlus_prime_le (by omega) hq hr (not_dvd_two_pow hr (by omega)) hrd)
+    (pomegaPlus_prime_le (by omega) hq hr (GLTheoremA.I167.exc_not_dvd_two_pow hr (by omega)) hrd)
 
 theorem ordTwistedD_ne_psl2 {n e r : ℕ} (hn : 4 ≤ n) (he : 1 ≤ e) (hr : r.Prime)
     (hr5 : 5 ≤ r) : ordTwistedD n (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨hrd, hcube⟩ := psl2_facts hodd h
   have hq : 2 ≤ 2 ^ e := two_le_two_pow he
-  have hdvd : (2 ^ e) ^ (n * (n - 1)) ∣ ordTwistedD n (2 ^ e) := pow_dvd_ordTwistedD _ _
+  have hdvd : (2 ^ e) ^ (n * (n - 1)) ∣ ordTwistedD n (2 ^ e) := AGLEmbedding.pow_dvd_ordTwistedD _ _
   rw [← pow_mul] at hdvd
   have hM := le_succ_of_pow_two_dvd hodd (by omega) hcube hdvd
   rw [pow_mul] at hM
   exact false_of_prime_bound hq (by omega) (mul_pred_ge hn) hM
-    (pomegaMinus_prime_le (by omega) hq hr (not_dvd_two_pow hr (by omega)) hrd)
+    (pomegaMinus_prime_le (by omega) hq hr (GLTheoremA.I167.exc_not_dvd_two_pow hr (by omega)) hrd)
 
 theorem ordA_two_le (q : ℕ) : ordA 2 q ≤ q ^ 8 := by
   have hI : Finset.Icc 2 (2 + 1) = {2, 3} := by decide
@@ -324,17 +310,11 @@ theorem ordBC_two_le (q : ℕ) : ordBC 2 q ≤ q ^ 10 := by
         gcongr <;> exact Nat.sub_le _ _
     _ = q ^ 10 := by ring
 
-theorem ordG2_le (q : ℕ) : ordG2 q ≤ q ^ 14 := by
-  unfold ordG2
-  calc q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 6 * q ^ 6 * q ^ 2 := by
-        gcongr <;> exact Nat.sub_le _ _
-    _ = q ^ 14 := by ring
-
 theorem ordA_two_ne_psl2 {e r : ℕ} (he : 2 ≤ e) (hr : r.Prime) (hr5 : 5 ≤ r) :
     ordA 2 (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨-, hcube⟩ := psl2_facts hodd h
   have hq4 : 4 ≤ 2 ^ e :=
     calc 4 = 2 ^ 2 := by norm_num
@@ -358,7 +338,7 @@ theorem ordBC_two_ne_psl2 {e r : ℕ} (he : 1 ≤ e) (hr : r.Prime) (hr5 : 5 ≤
     ordBC 2 (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨-, hcube⟩ := psl2_facts hodd h
   have hq : 2 ≤ 2 ^ e := two_le_two_pow he
   have hdvd : (2 ^ e) ^ 4 ∣ ordBC 2 (2 ^ e) := pow_dvd_ordBC (n := 2) (by norm_num) (2 ^ e)
@@ -377,7 +357,7 @@ theorem ordG2_ne_psl2 {e r : ℕ} (he : 1 ≤ e) (hr : r.Prime) (hr5 : 5 ≤ r) 
     ordG2 (2 ^ e) ≠ ordA 1 r := by
   intro h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨-, hcube⟩ := psl2_facts hodd h
   have hq : 2 ≤ 2 ^ e := two_le_two_pow he
   have hdvd : (2 ^ e) ^ 6 ∣ ordG2 (2 ^ e) := by
@@ -387,7 +367,7 @@ theorem ordG2_ne_psl2 {e r : ℕ} (he : 1 ≤ e) (hr : r.Prime) (hr5 : 5 ≤ r) 
   refine false_of_cube_bound hodd (by omega) hcube hdvd ?_ ?_
   · calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ (e * 6) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  · have h14 := ordG2_le (2 ^ e)
+  · have h14 := HardMathSupport.Meierfrankenfeld.LieOdd.ordG2_le' (2 ^ e)
     have h6 : 2 ^ (e * 6) = (2 ^ e) ^ 6 := pow_mul 2 e 6
     rw [h6]
     set q := 2 ^ e with hqdef
@@ -490,7 +470,7 @@ theorem avoids_alt {n : ℕ} (hn : 6 ≤ n) : Avoids (n.factorial / 2) := by
       omega
   · intro r hr hr5 _ h
     have hodd : Odd r := hr.odd_of_ne_two (by omega)
-    rw [ordA_one_eq hodd] at h
+    rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
     obtain ⟨hrd, hcube⟩ := psl2_facts hodd h
     have hrn : r ≤ n := (Nat.Prime.dvd_factorial hr).1 (hrd.trans (Nat.div_dvd_of_dvd h2))
     have h3 : r ^ 3 ≤ n ^ 3 := Nat.pow_le_pow_left hrn 3
@@ -501,7 +481,7 @@ theorem avoids_168 : Avoids 168 := by
   refine ⟨by norm_num, ?_⟩
   intro r hr hr5 hr7 h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨-, hcube⟩ := psl2_facts hodd h
   have hr8 : r ≤ 7 := by
     by_contra hc
@@ -513,7 +493,7 @@ theorem avoids_6048 : Avoids 6048 := by
   refine ⟨by norm_num, ?_⟩
   intro r hr hr5 _ h
   have hodd : Odd r := hr.odd_of_ne_two (by omega)
-  rw [ordA_one_eq hodd] at h
+  rw [GH74.GLS.Prop27.ordA_one_of_odd hodd] at h
   obtain ⟨-, hcube⟩ := psl2_facts hodd h
   have hr8 : r ≤ 23 := by
     by_contra hc
@@ -537,7 +517,7 @@ theorem avoids_of_index {S : Type} [Group S]
     by_cases hr1' : r = 1
     · subst hr1'
       exact (hrk (Or.inl ⟨⟨.A 1 q, hv⟩, Or.inl ⟨q, hd, rfl⟩, ⟨e⟩⟩)).elim
-    · have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    · have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hc := card_eq_lieOrd_of_classical hm
       rw [hd] at hc
       rw [hc]
@@ -619,7 +599,7 @@ theorem avoids_of_classical {S : Type} [Group S]
     rcases hd with ⟨q, hq, hd1⟩ | ⟨q, hq, hd1⟩
     · simp only at hd1
       subst hd1
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hq' : q.p ^ q.exponent = 7 := by rw [← PrimePower.card_def]; exact hq
       obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
       rw [hp7, he1] at h

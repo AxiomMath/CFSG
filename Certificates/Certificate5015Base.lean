@@ -20,7 +20,7 @@ open Subgroup CFSG.GH74.GLS
 
 namespace CertificateChecks.Batch5015
 
-private theorem sd16_exists_central_0 : ∃ z : SD16M, (∀ w : SD16M, w * z = z * w) ∧ z * z = 1 ∧ z ≠ 1 := 
+public theorem sd16_exists_central_0 : ∃ z : SD16M, (∀ w : SD16M, w * z = z * w) ∧ z * z = 1 ∧ z ≠ 1 := 
   ⟨(gx 4).1 ^ 4, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 end CertificateChecks.Batch5015

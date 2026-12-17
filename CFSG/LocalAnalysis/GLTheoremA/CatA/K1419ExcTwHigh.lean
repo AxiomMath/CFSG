@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcTwBad
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc2
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTwAux.RatLayer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,11 +19,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGro
   CFSG.HardMathSupport.Dickson.Sec6
 
 section Arith
-
-theorem l3u3_three_dvd_two_pow_mul_two_sub_one (e i : ℕ) : 3 ∣ (2 ^ e) ^ (2 * i) - 1 := by
-  rw [pow_mul']
-  refine l3u3_three_dvd_sq_sub_one fun h => l3u3_not_three_dvd_two_pow (e * i) ?_
-  rwa [pow_mul]
 
 theorem l3u3_nine_dvd_two_pow_six_sub_one (e : ℕ) : 9 ∣ (2 ^ e) ^ 6 - 1 := by
   have h : (2 ^ e) ^ 6 = 64 ^ e := by
@@ -40,9 +36,9 @@ theorem l3u3_twentySeven_dvd_prod_two_pow {n : ℕ} (e : ℕ) (hn : 4 ≤ n) :
   refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset _ _ _ hsub)
   rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton,
     show (27 : ℕ) = 3 * (3 * 3) by norm_num]
-  exact mul_dvd_mul (l3u3_three_dvd_two_pow_mul_two_sub_one e 1)
-    (mul_dvd_mul (l3u3_three_dvd_two_pow_mul_two_sub_one e 2)
-      (l3u3_three_dvd_two_pow_mul_two_sub_one e 3))
+  exact mul_dvd_mul (Quasithin.Vol2.Ch11.SecE.C10KH.three_dvd_pow_even_sub_one e 1)
+    (mul_dvd_mul (Quasithin.Vol2.Ch11.SecE.C10KH.three_dvd_pow_even_sub_one e 2)
+      (Quasithin.Vol2.Ch11.SecE.C10KH.three_dvd_pow_even_sub_one e 3))
 
 theorem l3u3_twentySeven_dvd_ordTwistedD {n : ℕ} (e : ℕ) (hn : 4 ≤ n) :
     27 ∣ ordTwistedD n (2 ^ e) := by
@@ -63,9 +59,9 @@ theorem l3u3_twentySeven_dvd_ordTwistedD {n : ℕ} (e : ℕ) (hn : 4 ≤ n) :
 
 theorem l3u3_twentySeven_dvd_ordTwistedE6 (e : ℕ) : 27 ∣ ordTwistedE6 (2 ^ e) := by
   unfold ordTwistedE6
-  have hA : 3 ∣ (2 ^ e) ^ 12 - 1 := by simpa using l3u3_three_dvd_two_pow_mul_two_sub_one e 6
-  have hC : 3 ∣ (2 ^ e) ^ 8 - 1 := by simpa using l3u3_three_dvd_two_pow_mul_two_sub_one e 4
-  have hF : 3 ∣ (2 ^ e) ^ 2 - 1 := by simpa using l3u3_three_dvd_two_pow_mul_two_sub_one e 1
+  have hA : 3 ∣ (2 ^ e) ^ 12 - 1 := by simpa using Quasithin.Vol2.Ch11.SecE.C10KH.three_dvd_pow_even_sub_one e 6
+  have hC : 3 ∣ (2 ^ e) ^ 8 - 1 := by simpa using Quasithin.Vol2.Ch11.SecE.C10KH.three_dvd_pow_even_sub_one e 4
+  have hF : 3 ∣ (2 ^ e) ^ 2 - 1 := by simpa using Quasithin.Vol2.Ch11.SecE.C10KH.three_dvd_pow_even_sub_one e 1
   have hD := l3u3_nine_dvd_two_pow_six_sub_one e
   have h243 : 243 ∣ (2 ^ e) ^ 36 * ((2 ^ e) ^ 12 - 1) * ((2 ^ e) ^ 9 + 1) * ((2 ^ e) ^ 8 - 1) *
       ((2 ^ e) ^ 6 - 1) * ((2 ^ e) ^ 5 + 1) * ((2 ^ e) ^ 2 - 1) := by
@@ -142,7 +138,7 @@ theorem not_l3u3_exc_e6class (hF : L3U3Facts) {τ : Tag} (hτ : τ = .E6 ∨ τ 
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) := by
   intro hL
   have := ssTw_finite_rationalComponent S i
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h3L : ((3 : ℕ) : L) ≠ 0 := by
     have h2 : ((2 : ℕ) : L) = 0 := CharP.cast_eq_zero L 2
     have h3 : ((3 : ℕ) : L) = 1 := by

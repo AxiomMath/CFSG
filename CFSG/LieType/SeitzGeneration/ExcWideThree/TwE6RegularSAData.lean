@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagTorus
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagTwisted
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeRoots
 
 public noncomputable section
 
@@ -16,10 +17,6 @@ open CFSG.LieType.SeitzGeneration CFSG.LieType.SeitzGeneration.ExcOuterLeOne
   CFSG.HardMathSupport.Timmesfeld.Steinberg
 
 section Pure
-
-theorem twE6_rootChar_neg {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
-    (v : Fin τ.rank → ℤ) : rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
 
 theorem twE6_rootChar_pow_three {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
     (ha : ∀ i, a i ^ 3 = 1) (v : Fin τ.rank → ℤ) : rootChar a v ^ 3 = 1 := by
@@ -39,18 +36,6 @@ theorem twE6_pow_eq_inv_of_dvd {K : Type} [Field K] {u : Kˣ} (hu : u ^ 3 = 1) {
   have : u ^ q * u = 1 := by
     rw [← pow_succ, show q + 1 = 3 * m by omega, pow_mul, hu, one_pow]
   exact eq_inv_of_mul_eq_one_left this
-
-theorem twE6_perm_symm : TwistTag.E6.perm.symm = TwistTag.E6.perm := by
-  ext i
-  fin_cases i <;> decide
-
-theorem twE6_permLattice_permLattice (y : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm y) = y := by
-  funext i
-  simp only [permLattice, Function.comp_apply]
-  rw [twE6_perm_symm]
-  congr 1
-  fin_cases i <;> decide
 
 end Pure
 
@@ -131,13 +116,13 @@ theorem TwLangData.mem_rootCharStabilizer {K : Type} [Field K] [Finite K] {σ : 
     w' ∈ rootCharStabilizer a := by
   intro y
   have h := D.rootChar_smul_v hx ha (D.v⁻¹ • y)
-  rw [smul_inv_smul, twE6_perm_symm] at h
+  rw [smul_inv_smul, CFSG.LieType.Chevalley.E6_perm_symm_eq] at h
   have hFr : Units.map D.Fr.toMonoidHom (rootChar a (permLattice TwistTag.E6.perm (D.v⁻¹ • y))) =
       (rootChar a (permLattice TwistTag.E6.perm (D.v⁻¹ • y)))⁻¹ := by
     rw [← twE6_pow_eq_inv_of_dvd (twE6_rootChar_pow_three a ha3 _) hq3]
     exact Units.ext (by simp [D.hFr])
   rw [hFr] at h
-  rw [hw' y, twE6_rootChar_neg, h]
+  rw [hw' y, ClassicalInvolution.G2D4Models.rootChar_neg_inv, h]
 
 theorem smul_perm_eq_neg_of_fixed {v w' : WeylGroup TwistTag.E6.tag}
     (hw' : ∀ y, w' • y = -permLattice TwistTag.E6.perm (v⁻¹ • y))
@@ -147,7 +132,7 @@ theorem smul_perm_eq_neg_of_fixed {v w' : WeylGroup TwistTag.E6.tag}
   have h2 : permLattice TwistTag.E6.perm (v⁻¹ • β) = -β := neg_eq_iff_eq_neg.1 h1
   have h3 : permLattice TwistTag.E6.perm β = -(v⁻¹ • β) := by
     have := congrArg (permLattice TwistTag.E6.perm) h2
-    rw [twE6_permLattice_permLattice] at this
+    rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm] at this
     rw [this]
     funext i
     simp [permLattice]

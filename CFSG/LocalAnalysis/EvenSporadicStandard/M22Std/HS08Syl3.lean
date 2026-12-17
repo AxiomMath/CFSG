@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08Syl
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.EvenSporadicStandard.M22Std
 open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_conj_le_sylow_two {Γ : Type*} [Group Γ] [Finite Γ] (Q : Sylow 2 Γ)
-    {W : Subgroup Γ} (hW : IsPGroup 2 W) :
-    ∃ c : Γ, ∀ x ∈ W, c * x * c⁻¹ ∈ (Q : Subgroup Γ) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R, hR⟩ := hW.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ R Q
-  refine ⟨g, fun x hx => ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hR hx
 
 theorem exists_normalizing_conj_of_weakly_closed (P : Sylow 2 G) {E : Subgroup G}
     (hEP : E ≤ (P : Subgroup G)) (hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)

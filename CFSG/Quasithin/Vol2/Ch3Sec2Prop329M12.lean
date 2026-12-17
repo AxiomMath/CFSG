@@ -28,7 +28,7 @@ theorem two_le_qhatOf_m12Ten
     ((2 : ℚ) : WithTop ℚ) ≤ qhatOf G := by
   obtain ⟨e, he⟩ := m12_std h
   refine two_le_qhatOf_of_forall' fun A hA _ => ?_
-  have hc := B45Mat.card_eq_two_pow_rk hA.isElemAbelian2
+  have hc := B1.card_elemAbelian hA.isElemAbelian2
   have hk := hrk A hA.1 hA.isElemAbelian2
   have hsearch : forallGreedyAll pos12s2 inv12s2 (predR 10 act12s2) 3 [] = true :=
     Certificates.certificate7190

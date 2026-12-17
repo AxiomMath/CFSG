@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5N18KeyB
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_sylow (h : KFacts K U x t rk) :
   have hU0Q : U ⊔ zpowers t ≤ Q := fun u hu =>
     ⟨⟨u, hU0K hu⟩, hU0P (show (⟨u, hU0K hu⟩ : K) ∈ (U ⊔ zpowers t).subgroupOf K from hu), rfl⟩
   have hNQ : normalizer (Q : Set X) ≤ K := fun n hn =>
-    (h.hNK n).1 (Strong.mem_normalizer_of_map_conj_eq (map_conj_sup_eq h
+    (h.hNK n).1 (linodd_mem_normalizer_of_map_eq (map_conj_sup_eq h
       (Strong.map_conj_le_of_forall fun u hu => hQK ((mem_normalizer_iff.1 hn u).1 (hU0Q hu)))))
   have hQcard : Nat.card Q = 2 ^ (Nat.card K).factorization 2 := by
     rw [hQ, card_map_of_injective K.subtype_injective]
@@ -79,7 +81,7 @@ theorem map_conj_eq (h : KFacts K U x t rk) (S : Sylow 2 X) (hSK : (S : Subgroup
   by_cases hBU : U.map (MulAut.conj g).toMonoidHom ≤ U
   · exact eq_of_le_of_card_ge hBU hcard.ge
   · have h8 := (keyB h S hSK (hg.trans hSK) ((h.hU0ab.mono le_sup_left).map _)
-      (fun _ hb => ⟨g⁻¹, by rw [inv_inv]; exact Strong.mem_conj_iff.1 hb⟩) hBU).1
+      (fun _ hb => ⟨g⁻¹, by rw [inv_inv]; exact mem_conj.1 hb⟩) hBU).1
     have h16 := sixteen_le_card h
     exfalso
     omega
@@ -93,7 +95,7 @@ theorem strong_closure {K U : Subgroup X} {x t : X} {rk : X → ℕ} (h : KFacts
   have hUS : U ≤ (S : Subgroup X) := le_sup_left.trans hU0S
   refine ⟨S, hUS, hSK, fun a ha g hyS => ?_⟩
   by_contra hyU
-  have haU0 : a ∈ U ⊔ zpowers t := mem_sup_left ha
+  have haU0 : a ∈ U ⊔ zpowers t := Subgroup.mem_sup_left ha
   have hUel : IsElemAbelian 2 U := h.hU0ab.mono le_sup_left
   have hy2 : g⁻¹ * a * g * (g⁻¹ * a * g) = 1 := by
     calc g⁻¹ * a * g * (g⁻¹ * a * g) = g⁻¹ * (a * a) * g := by group
@@ -109,7 +111,7 @@ theorem strong_closure {K U : Subgroup X} {x t : X} {rk : X → ℕ} (h : KFacts
     (fun _ hu => mem_centralizer_iff.2 fun _ hv => hUel.comm hv hu)
     (fun _ hn b hb => (mem_normalizer_iff.1 hn b).1 hb) hyS hy2 hyU
     ⟨g, by simpa [mul_assoc] using ha⟩
-  have h2 := (keyB h S hSK (hBS.trans hSK) hBel (fun _ hb => ⟨k, hk (Strong.conj_mem_conj hb)⟩) hBnU).2
+  have h2 := (keyB h S hSK (hBS.trans hSK) hBel (fun _ hb => ⟨k, hk (LieType.Steinberg.conj_mem_map_conj hb)⟩) hBnU).2
   have h4 := (h.hcomm _ (hSK hyS) hy2 hyU0).1
   omega
 

@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3Conj
 public import CFSG.Quasithin.Vol2.Ch9Sec3Borel
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522Bot
 public import CFSG.Quasithin.Vol2.Ch9Sec3Cart
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,22 +58,12 @@ theorem le_cenMod {T R B : Subgroup G} (hRT : R ≤ T) : R ≤ cenMod T R B := b
   rw [e]
   exact mul_mem hr h1
 
-theorem mem_normalizer_of_conj_le [Finite G] {H : Subgroup G} {x : G}
-    (h : ∀ y ∈ H, x * y * x⁻¹ ∈ H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj x).toMonoidHom ≤ H := by
-    rintro _ ⟨y, hy, rfl⟩
-    show (MulAut.conj x) y ∈ H
-    rw [MulAut.conj_apply]
-    exact h y hy
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge)
-
 theorem le_normalizer_cenMod_of_le [Finite G] {T R B : Subgroup G}
     (hTR : T ≤ Subgroup.normalizer (R : Set G)) (hBR : B ≤ Subgroup.normalizer (R : Set G))
     (hTB : ∀ u ∈ T, ∀ b ∈ B, ∃ b₁ ∈ B, u⁻¹ * b * u * b₁⁻¹ ∈ R) :
     T ≤ Subgroup.normalizer (cenMod T R B : Set G) := by
   intro u hu
-  refine mem_normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   obtain ⟨⟨hsT, hsN⟩, hsB⟩ := hs
   refine ⟨⟨T.mul_mem (T.mul_mem hu hsT) (T.inv_mem hu),
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (hTR hu) hsN) (Subgroup.inv_mem _ (hTR hu))⟩,
@@ -95,7 +91,7 @@ theorem le_normalizer_cenMod_of_comm [Finite G] {T R B : Subgroup G} (hRT : R �
     (hBR : B ≤ Subgroup.normalizer (R : Set G)) (hBab : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) :
     B ≤ Subgroup.normalizer (cenMod T R B : Set G) := by
   intro b' hb'
-  refine mem_normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   obtain ⟨⟨hsT, hsN⟩, hsB⟩ := hs
   have hc' : s * b' * s⁻¹ * b'⁻¹ ∈ R := hsB b' ⟨hb', hBR hb'⟩
   refine ⟨⟨?_, Subgroup.mul_mem _ (Subgroup.mul_mem _ (hBR hb') hsN)
@@ -141,18 +137,18 @@ include S in
 theorem T_le_normalizer_r0 :
     T ≤ Subgroup.normalizer (((T ⊓ fsuL0 T L) ⊔ (T ⊓ Subgroup.centralizer (fsuV T I : Set G)) :
       Subgroup G) : Set G) :=
-  le_normalizer_sup_of_le_of_le
+  Ch4.CentK.le_normalizer_sup_centKU5
     (fun _ ht => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer ht, Setup.T_le_normalizer_L0 ht⟩)
     (fun _ ht => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer ht, mem_normalizer_centralizer (S.T_le_normalizer_V ht)⟩)
+      ⟨Subgroup.le_normalizer ht, mem_normalizer_centralizer_of_mem_normalizer (S.T_le_normalizer_V ht)⟩)
 
 include S in
 theorem N0_le_normalizer_r0 :
     fsuL0 T L ⊓ Subgroup.normalizer ((T ⊓ fsuL0 T L : Subgroup G) : Set G) ≤
       Subgroup.normalizer (((T ⊓ fsuL0 T L) ⊔ (T ⊓ Subgroup.centralizer (fsuV T I : Set G)) :
         Subgroup G) : Set G) := by
-  refine le_normalizer_sup_of_le_of_le inf_le_right ?_
+  refine Ch4.CentK.le_normalizer_sup_centKU5 inf_le_right ?_
   rw [← S.hQ]
   exact (inf_le_left.trans le_sup_left).trans
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (fsuL0 T L ⊔ T))
@@ -192,7 +188,7 @@ theorem exists_mul_mem_r0_of_mem_B {D : Subgroup G}
   have hsd' : s * d = u⁻¹ * b * u := by simpa using hsd
   have hbV : u⁻¹ * b * u⁻¹⁻¹ ∈ Subgroup.centralizer ((fsuV T I ⊓ Subgroup.centralizer
       ((T ⊓ fsuL0 T L : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer
       (S.T_le_normalizer_V1 (T.inv_mem hu))) b).mp hb.2
   have hsV := r0_le_centralizer_V1 (T := T) (L := L) (I := I) (Subgroup.mem_sup_left hs)
   have hdV : d ∈ Subgroup.centralizer ((fsuV T I ⊓ Subgroup.centralizer
@@ -382,7 +378,7 @@ theorem exists_vertex (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hprod : a * a' = 1 := (hc.mem_centralizer_V1_iff_diag ⟨b, hDL hbD⟩ a a' haa).mp hb.1.2
     obtain ⟨d', hd'D, hd'L, hψd', hmem⟩ :=
       hc.conj_diag_swap h37c h38c hdiag ht hA hB' hform (hDL hbD) haa
-    have ha3 := pow_three_eq_one_of_card_four hK4 a
+    have ha3 := burnsideB4h_unq_pow_three hK4 a
     have hinv : a' = a⁻¹ := eq_inv_of_mul_eq_one_right hprod
     have e1 : Units.map τ.toMonoidHom a' = a := by
       rw [hmapτ, hinv, inv_pow]
@@ -415,9 +411,9 @@ theorem exists_vertex (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hTY : T ≤ Subgroup.normalizer ((R₀ ⊔ Dσ : Subgroup G) : Set G) := fun s hs =>
     mem_normalizer_sup_zpowers (hTR₀ hs) (hconjd₁ s hs)
   have hBY : B ≤ Subgroup.normalizer ((R₀ ⊔ Dσ : Subgroup G) : Set G) := by
-    refine le_normalizer_sup_of_le_of_le hBR₀ ?_
+    refine Ch4.CentK.le_normalizer_sup_centKU5 hBR₀ ?_
     intro b hb
-    refine mem_normalizer_of_conj_le fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hyD : y ∈ D := hDσD hy
     rw [show b * y * b⁻¹ = y by
       rw [hc.mul_comm_of_mem h37c h38c hD hdiag hb.1 hyD]
@@ -430,7 +426,7 @@ theorem exists_vertex (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     rw [hDσ3, hm]
     exact Nat.Coprime.pow_right m (by norm_num)
   have hidx : R₀.relIndex (R₀ ⊔ Dσ) = 3 := by
-    have h1 := A4.relIndex_sup_eq_of_le_normalizer' hDσR₀
+    have h1 := relIndex_sup_of_le_normalizer_ctl hDσR₀
     rw [sup_comm] at h1
     rw [h1, ← Subgroup.inf_relIndex_right, inf_comm, hinf, Subgroup.relIndex_bot_left, hDσ3]
   have hY2 : pCoreOf 2 (R₀ ⊔ Dσ) = R₀ := by
@@ -459,7 +455,7 @@ theorem exists_vertex (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       rw [e]
       exact mul_mem (inv_mem hr) hR
     have hodd : Odd (orderOf d₁) := by rw [hd₁o]; decide
-    exact hd₁1 (eq_one_of_odd_of_mem hR₀2 hd₁R hodd)
+    exact hd₁1 (F53Push.eq_one_of_odd_of_mem hR₀2 hd₁R hodd)
   have hnt : ∃ r ∈ T₂, ∃ y ∈ R₀ ⊔ Dσ, r * y * r⁻¹ * y⁻¹ ∉ pCoreOf 2 (R₀ ⊔ Dσ) := by
     refine ⟨t, htT₂, d₁, Subgroup.mem_sup_right (Subgroup.mem_zpowers d₁), ?_⟩
     rw [hY2]
@@ -488,16 +484,16 @@ theorem exists_vertex (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       rw [hidx]
       norm_num⟩
     have hle : R₀ ⊔ (T₂ ⊓ (R₀ ⊔ Dσ)) ≤ R₀ :=
-      KStar.le_of_isSylowTwoOf_of_le hsylY
+      HardMathSupport.Meierfrankenfeld.AGL81.I56.eq_of_isSylowTwoOf_le hsylY
         ((S.hyp.fsu.sylow.1.to_le hT₂T).to_le (sup_le hR₀T₂ inf_le_left)) le_sup_left
         (sup_le le_sup_left inf_le_right)
     exact hnot (hle (Subgroup.mem_sup_right ⟨hc1, hc2⟩))
   have hTL₂ : T ≤ Subgroup.normalizer ((Dσ ⊔ T₂ : Subgroup G) : Set G) := by
     rw [← hL₂eq]
-    exact le_normalizer_sup_of_le_of_le hTY hTT₂
+    exact Ch4.CentK.le_normalizer_sup_centKU5 hTY hTT₂
   have hBL₂ : B ≤ Subgroup.normalizer ((Dσ ⊔ T₂ : Subgroup G) : Set G) := by
     rw [← hL₂eq]
-    exact le_normalizer_sup_of_le_of_le hBY hBT₂
+    exact Ch4.CentK.le_normalizer_sup_centKU5 hBY hBT₂
   have hL₂M : Dσ ⊔ T₂ ≤ fsuM T L :=
     sup_le ((hDσD.trans hDL).trans Setup.L0_le_fsuM) (hT₂T.trans Setup.T_le_fsuM)
   have hVL₂ : fsuV T I ≤ pCoreOf 2 (Dσ ⊔ T₂) :=

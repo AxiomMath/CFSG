@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S11c.SporadicPlaneON
 import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Rank
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.Sporadic.ON
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -23,7 +24,7 @@ theorem k5ONanSharp_holds :
   have hS : IsSimpleGroup (Y ⧸ center Y) := hq.2
   have hcardS : Nat.card (Y ⧸ center Y) = 460815505920 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   have hnab : ∃ a b : Y ⧸ center Y, a * b ≠ b * a := by
     by_contra hc
     push Not at hc

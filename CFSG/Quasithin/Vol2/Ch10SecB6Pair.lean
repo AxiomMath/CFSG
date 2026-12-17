@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecB6Facts
 public import CFSG.Quasithin.Vol2.Ch10SecB6Bar
 public import CFSG.Quasithin.Vol2.Ch10SecB6Two
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -42,14 +43,14 @@ theorem false_of_le_cComp (hF1 : Fact10_2_6Pair) (hK : LocalSQTK G)
   have hcomm : ⁅modO2Image H L, modO2Image H (CFSG.conjugate L t)⁆ ≤
       pCoreOf 2 (modO2Image H L) ⊓ pCoreOf 2 (modO2Image H (CFSG.conjugate L t)) := by
     refine (commutator_modO2Image_le (SecA.commutator_conjugate_le h37 hyp ht htn)).trans ?_
-    exact le_inf ((modO2Image_mono' inf_le_left).trans modO2Image_pCoreOf_le)
-      ((modO2Image_mono' inf_le_right).trans modO2Image_pCoreOf_le)
+    exact le_inf ((L32A.modO2Image_mono inf_le_left).trans modO2Image_pCoreOf_le)
+      ((L32A.modO2Image_mono inf_le_right).trans modO2Image_pCoreOf_le)
   exact hF1 _ (Vol2Native.sqtkHypCat_quotient_of_pCoreOf_ne_bot hK hH2) (modO2Image H (T1 T L))
     (modO2Image H K) (modO2Image H L) (modO2Image H (CFSG.conjugate L t))
-    (isSylowTwoOf_modO2Image hS) (modO2Image_mem_cComp hKc)
+    (P134.sylow_bar hS) (modO2Image_mem_cComp hKc)
     (modO2Image_mem_lFamily hS (hle₁.trans hL0H) hfam₁)
     (modO2Image_mem_lFamily hS (hle₂.trans hL0H) hfam₂)
     (modO2Image_le_normalizer' hn₁) (modO2Image_le_normalizer' hn₂)
-    (modO2Image_mono' hLK) (modO2Image_mono' hLtK) hcomm ⟨(f₁.trans e₂.symm).trans f₂.symm⟩
+    (L32A.modO2Image_mono hLK) (L32A.modO2Image_mono hLtK) hcomm ⟨(f₁.trans e₂.symm).trans f₂.symm⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

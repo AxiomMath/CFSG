@@ -42,15 +42,15 @@ private lemma linesA8Orbit_image_subset {S : Subgroup (alternatingGroup (Fin 8))
 private lemma linesA8_fixedPointFree (σ : alternatingGroup (Fin 8))
     (hσ : (σ : Equiv.Perm (Fin 8)).cycleType = {2, 2, 2, 2}) :
     ∀ k : Fin 8, (σ : Equiv.Perm (Fin 8)) k ≠ k := by
-  have hsupport : (σ : Equiv.Perm (Fin 8)).support = Finset.univ := by
+  have hsupport : (σ : Equiv.Perm (Fin 8)).supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← Equiv.Perm.sum_cycleType, hσ]
     decide
   intro k
-  have hk : k ∈ (σ : Equiv.Perm (Fin 8)).support := by
+  have hk : k ∈ (σ : Equiv.Perm (Fin 8)).supportFinset := by
     rw [hsupport]
     exact Finset.mem_univ k
-  rwa [Equiv.Perm.mem_support] at hk
+  rwa [Equiv.Perm.mem_supportFinset_iff] at hk
 
 theorem linesA8_six_orbit (S : Subgroup (alternatingGroup (Fin 8)))
     (hS : Nonempty (↥S ≃* alternatingGroup (Fin 5))) (σ : alternatingGroup (Fin 8))

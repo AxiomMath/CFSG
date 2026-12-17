@@ -14,11 +14,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem barIn_mono' {H X Y : Subgroup G} (h : X ≤ Y) : barIn H X ≤ barIn H Y := by
-  rintro _ ⟨k, hk, rfl⟩
-  exact ⟨k, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hk)), rfl⟩
-
 theorem isQuasisimple_barIn {H K : Subgroup G} (hKH : K ≤ H) (hq : IsQuasisimple ↥K) :
     IsQuasisimple ↥(barIn H K) := by
   have hKH' : IsQuasisimple ↥(K.subgroupOf H) :=
@@ -27,7 +22,7 @@ theorem isQuasisimple_barIn {H K : Subgroup G} (hKH : K ≤ H) (hq : IsQuasisimp
   intro hle
   rw [QuotientGroup.ker_mk'] at hle
   have hodd : Odd (Nat.card ↥(K.subgroupOf H)) :=
-    Odd.of_dvd_nat (odd_card_pPrimeCore H) (Subgroup.card_dvd_of_le hle)
+    Odd.of_dvd_nat (Uniqueness.SU.SU7.Bar.odd_pPrimeCore H) (Subgroup.card_dvd_of_le hle)
   have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have := isQuasisimple_nontrivial hKH'
   have := hKH'.1
@@ -39,7 +34,7 @@ theorem isComponent_barIn {H : Subgroup G} {x : G} (hxH : x ∈ H) (hx2 : orderO
     IsComponent ((barIn H K).subgroupOf (centralizer ({mkH H ⟨x, hxH⟩} : Set (HBar H)))) := by
   set Y : Subgroup (HBar H) := centralizer ({mkH H ⟨x, hxH⟩} : Set (HBar H)) with hY
   have hYeq : Y = barIn H (Cen x) := centralizer_mk_eq H hx2 hxH
-  have hKY : barIn H K ≤ Y := hYeq ▸ barIn_mono' hKC
+  have hKY : barIn H K ≤ Y := hYeq ▸ barIn_mono hKC
   refine ⟨isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKY).symm
     (isQuasisimple_barIn hKH hq), ?_⟩
   have hDC : Cen x ⊓ H ≤ Cen x := inf_le_left

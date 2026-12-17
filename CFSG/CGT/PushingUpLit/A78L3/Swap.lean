@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78L3.FieldT
 public import CFSG.CGT.PushingUpLit.A78L3.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,8 +22,8 @@ theorem card_J : Nat.card ↥(V ⊔ W) = 2 ^ (3 * e) := by
   have h1 := Subgroup.relIndex_mul_card V (V ⊔ W)
   rw [inf_eq_left.2 le_sup_left, h.card_V] at h1
   have hN : W ≤ Subgroup.normalizer (V : Set G) := fun w hw =>
-    mem_normalizer_of_conj_le fun v hv => h.jst.conj_V w (Subgroup.mem_sup_right hw) v hv
-  have h2 := relIndex_sup_of_le_normalizer (A := V) (B := W) hN
+    od_mem_normalizer_of_conj_subset fun v hv => h.jst.conj_V w (Subgroup.mem_sup_right hw) v hv
+  have h2 := Quasithin.H13.L32A.C.relIndex_sup_eq (A := V) (B := W) hN
   rw [sup_comm W V] at h2
   have h3 : V.relIndex W = 2 ^ e := by
     rw [← Subgroup.inf_relIndex_left, inf_comm]

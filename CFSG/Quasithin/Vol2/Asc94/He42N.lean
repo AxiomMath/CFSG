@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.He42Spec2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.Quasithin.A94.He42
 open Matrix Subgroup CFSG.Quasithin.A94.HeJ CFSG.Quasithin.A94.He42PD
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem he42n_conj_inv_mem {L : Subgroup G} {h : G}
-    (hc : ∀ l ∈ L, h * l * h⁻¹ ∈ L) : ∀ l ∈ L, h⁻¹ * l * h ∈ L := by
-  have hinj : Function.Injective (MulAut.conj h).toMonoidHom := (MulAut.conj h).injective
-  obtain ⟨C, hC⟩ : ∃ C : Subgroup G, C = L.map (MulAut.conj h).toMonoidHom := ⟨_, rfl⟩
-  have hle : C ≤ L := by
-    intro y hy
-    rw [hC] at hy
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    exact hc x hx
-  have heq : C = L := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [hC]
-    exact (Subgroup.card_map_of_injective hinj).symm.le
-  intro l hl
-  have hlC : l ∈ C := by rw [heq]; exact hl
-  rw [hC] at hlC
-  obtain ⟨x, hx, hxl⟩ := Subgroup.mem_map.1 hlC
-  have hx' : x = h⁻¹ * l * h := by
-    rw [← hxl]
-    show x = h⁻¹ * (h * x * h⁻¹) * h
-    group
-  rw [← hx']
-  exact hx
 
 omit [Finite G] in
 private theorem he42n_le_of_normal {L A' M : Subgroup G} {ψ : ↥L →* Equiv.Perm (Fin 5)}
@@ -78,7 +55,7 @@ private theorem he42n_core {A A' L : Subgroup G} {ψ : ↥L →* Equiv.Perm (Fin
     (hcard : Nat.card A' = 64) {h : G} (hhA : h ∈ normalizer (A : Set G))
     (hc : ∀ l ∈ L, h * l * h⁻¹ ∈ L) :
     h ∈ normalizer ((A ⊔ A' : Subgroup G) : Set G) := by
-  have hinv := he42n_conj_inv_mem hc
+  have hinv := norm_inv_of_norm hc
   have hinj : Function.Injective (MulAut.conj h).toMonoidHom := (MulAut.conj h).injective
   obtain ⟨M, hMdef⟩ : ∃ M : Subgroup G, M = A'.map (MulAut.conj h).toMonoidHom := ⟨_, rfl⟩
   have hMmem : ∀ a ∈ A', h * a * h⁻¹ ∈ M := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.GlaubermanNiles
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem gnImg_normalizer_thompsonJ_le_normalizer_jNormCent {X : Type} [Group X]
     intro n hn
     rw [jNormCent]
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hn, ?_⟩
-    exact CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup
+    exact normalizer_le_centralizer_normalizer
       (CFSG.Quasithin.omegaOneCenterOf (CFSG.Quasithin.thompsonJ T))
       (CFSG.Quasithin.normalizer_le_normalizer_of_map_mulEquiv
         CFSG.Quasithin.omegaOneCenterOf_map_mulEquiv (CFSG.Quasithin.thompsonJ T) hn)

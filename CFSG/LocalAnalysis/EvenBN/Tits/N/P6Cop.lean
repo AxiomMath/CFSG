@@ -91,9 +91,9 @@ theorem false_of_odd_action {G : Type*} [Group G] [Finite G] {V Z W : Subgroup G
     have hqV : w * (u : G)⁻¹ * w⁻¹ ∈ V := hq.1
     have hzw : w * (z' : G) = (z' : G) * w := hWZ w hw _ hz
     have hzu : (z' : G) * (u : G) = (u : G) * (z' : G) :=
-      mul_comm_of_isElemAbelian hV (hZV hz) u.2
+      StandardType.a8nr_comm_of_mem hV (hZV hz) u.2
     have hzq : (z' : G) * (w * (u : G)⁻¹ * w⁻¹) = (w * (u : G)⁻¹ * w⁻¹) * (z' : G) :=
-      mul_comm_of_isElemAbelian hV (hZV hz) hqV
+      StandardType.a8nr_comm_of_mem hV (hZV hz) hqV
     have hwz' : w * (z' : G)⁻¹ * w⁻¹ = (z' : G)⁻¹ := by
       calc w * (z' : G)⁻¹ * w⁻¹ = (w * (z' : G) * w⁻¹)⁻¹ := by group
         _ = (z' : G)⁻¹ := by rw [hzw]; group

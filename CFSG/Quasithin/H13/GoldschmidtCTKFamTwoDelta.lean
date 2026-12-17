@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamTwoBender
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,20 +14,6 @@ theorem exists_commutator_decomp_five : ∀ w : Fin 5 → ZMod 2, (∑ i, w i = 
     ∃ v : Fin 5 → ZMod 2, (∑ i, v i = 0) ∧ ∃ τ : Equiv.Perm (Fin 5), Equiv.Perm.sign τ = 1 ∧
       ∀ i, w i = v i + v (τ⁻¹ i) := by
   decide +kernel
-
-theorem commutator_alt5_eq_top : _root_.commutator (alternatingGroup (Fin 5)) = ⊤ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (_root_.commutator (alternatingGroup (Fin 5))) with h | h
-  · exfalso
-    apply not_isSolvable_alt5
-    apply Group.isSolvable_of_comm
-    intro a b
-    have : ⁅a, b⁆ ∈ _root_.commutator (alternatingGroup (Fin 5)) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h
 
 section Facts
 
@@ -134,7 +121,7 @@ theorem IsDelta5Ext.commutator_eq_top (h : IsDelta5Ext K V) : _root_.commutator 
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
   have hmapC : (_root_.commutator K).map α = ⊤ := by
     rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective α hα,
-      ← _root_.commutator_def, commutator_alt5_eq_top]
+      ← _root_.commutator_def, commutator_alt_five]
   rw [eq_top_iff]
   intro k _
   obtain ⟨c0, hc0, hc0k⟩ := Subgroup.mem_map.1 (hmapC ▸ Subgroup.mem_top (α k))

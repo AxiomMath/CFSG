@@ -23,7 +23,7 @@ open CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141d
 open scoped Classical
 
-private theorem isSolvable_supportedFixedDerived_of_finrank_le_two
+public theorem isSolvable_supportedFixedDerived_of_finrank_le_two
     {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q p x) (h2 : Module.finrank K (fixedSpace x) ≤ 2) :
@@ -57,7 +57,7 @@ private theorem isSolvable_supportedFixedDerived_of_finrank_le_two
     (f := (supportedFixedDerivedEquiv hx).toMonoidHom) ?_
   exact (supportedFixedDerivedEquiv hx).injective
 
-private theorem supportedFixedDerived_le_sup_centralizer_of_quasisimple
+public theorem supportedFixedDerived_le_sup_centralizer_of_quasisimple
     {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q p x) (hlist : FixedLayerListed Q x)

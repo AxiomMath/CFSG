@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeOmega
 import TauCeti.GroupTheory.OrderOfElement.PPart
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -162,7 +163,7 @@ theorem isAlperinSubgroup_eq_of_omega_central (hp2 : p ≠ 2) (S : Sylow p K)
     sup_le hQleR hCQleR
   have hRleNC : ocFusionAux_R p Q ≤
       Subgroup.normalizer (Subgroup.centralizer (Q : Set K) : Set K) :=
-    inf_le_left.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup Q)
+    inf_le_left.trans (normalizer_le_centralizer_normalizer Q)
   let : ((Subgroup.centralizer (Q : Set K)).subgroupOf (ocFusionAux_R p Q)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hRleNC
   have hindex : ∃ k : ℕ,
@@ -194,7 +195,7 @@ theorem isAlperinSubgroup_eq_of_omega_central (hp2 : p ≠ 2) (S : Sylow p K)
   have hnil : Group.IsNilpotent (↥(S : Subgroup K)) := S.isPGroup.isNilpotent
   have hnc : NormalizerCondition (↥(S : Subgroup K)) :=
     @Group.normalizerCondition_of_isNilpotent (↥(S : Subgroup K)) _ hnil
-  obtain ⟨x, hxN, hxnot⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hHlt)
+  obtain ⟨x, hxN, hxnot⟩ := _root_.exists_mem_notMem_of_lt (hnc _ hHlt)
   have hxNorm : (x : K) ∈ Subgroup.normalizer (Q : Set K) := by
     have hxsub : x ∈ (Subgroup.normalizer (Q : Set K)).subgroupOf (S : Subgroup K) := by
       rw [Subgroup.subgroupOf_normalizer_eq hQS]

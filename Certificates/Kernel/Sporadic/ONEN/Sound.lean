@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.ONEN.Defs
 public import Certificates.Kernel.ONSeven.G17390Sound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -39,17 +41,6 @@ theorem WW_one (x : Nat) : WW [1] x = TT 0 x := rfl
 
 theorem WW_two (x : Nat) : WW [2] x = TT 1 x := rfl
 
-theorem letters_of {m : Nat} {w : List Int} (h : plettersOK m w = true) :
-    ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ m := by
-  intro l hl
-  simp only [plettersOK, List.all_eq_true, Bool.and_eq_true, bne_iff_ne, ne_eq,
-    decide_eq_true_eq] at h
-  exact h l hl
-
-theorem map_get13790 {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {i : Nat} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
-
 theorem onTArrs_get {h : Nat} (hh : h < 6) : onTArrs[h]! = wordArr (tW h) := by
   rw [onTArrs, wordArrs, pwords_get (by exact hh), tW_eq h hh]
   rfl
@@ -59,10 +50,10 @@ theorem onTArrs_size : onTArrs.size = 6 := by
   rfl
 
 theorem onTInvArrs_get {h : Nat} (hh : h < 6) : onTInvArrs[h]! = pinvCand nPts (wordArr (tW h)) := by
-  rw [onTInvArrs, pinvs, map_get13790 _ _ (by rw [onTArrs_size]; exact hh), onTArrs_get hh]
+  rw [onTInvArrs, pinvs, CFSG.getElem!_map_lt _ _ (by rw [onTArrs_size]; exact hh), onTArrs_get hh]
 
 theorem onNormArrs_get {i : Nat} (hi : i < 4) : onNormArrs[i]! = wordArr (nW i) := by
-  rw [onNormArrs, map_get13790 _ _ (by exact hi), nW_eq i hi]
+  rw [onNormArrs, CFSG.getElem!_map_lt _ _ (by exact hi), nW_eq i hi]
 
 theorem onNormArrs_size : onNormArrs.size = 4 := by
   rw [onNormArrs, Array.size_map]
@@ -70,7 +61,7 @@ theorem onNormArrs_size : onNormArrs.size = 4 := by
 
 theorem onNormInvArrs_get {i : Nat} (hi : i < 4) :
     onNormInvArrs[i]! = pinvCand nPts (wordArr (nW i)) := by
-  rw [onNormInvArrs, pinvs, map_get13790 _ _ (by rw [onNormArrs_size]; exact hi),
+  rw [onNormInvArrs, pinvs, CFSG.getElem!_map_lt _ _ (by rw [onNormArrs_size]; exact hi),
     onNormArrs_get hi]
 
 theorem pisInv_wordArr {w : List Int} (hw : plettersOK 7 w = true) :
@@ -122,7 +113,7 @@ theorem rp_pword {m : Nat} {S Si : Array (Array Nat)} {gs : Nat → Equiv.Perm (
       (hSi j hj).2.2 x hx ▸ (hSi j hj).1.lt hx⟩
   refine ⟨_, prep_pword (fun h hh => (hS h hh).1) (fun h hh => (hSi h hh).1) w hw,
     (Subgroup.closure_le _).2 ?_ (Quiver.SchreierGraph.evalWord_mem_closure _ _),
-    fun x hx => (pword_get hL w (letters_of hw) x hx).1⟩
+    fun x hx => (pword_get hL w (ONK3.lets_of hw) x hx).1⟩
   rintro _ ⟨h, rfl⟩
   exact (hS h h.2).2.1
 

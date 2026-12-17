@@ -11,6 +11,7 @@ public import CFSG.LieType.Multipliers.U43
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.OutU43Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeProof
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,23 +20,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.Models CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
-  (center_dvd_table lieModel_of_classical lieModel_lie lieModel_typeA)
-
-private theorem kd65h_card_outer_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (Outer G) = Nat.card (Outer H) :=
-  Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv
-
-private theorem kd65h_inner_of_pow {G : Type} [Group G] {p : ℕ} (hp : p.Prime)
-    (h : ¬ p ∣ Nat.card (Outer G)) (α : MulAut G) (hα : α ^ p = 1) : α ∈ inner G := by
-  let π : MulAut G →* Outer G := QuotientGroup.mk' (inner G)
-  have hp' : π α ^ p = 1 := by
-    rw [← map_pow, hα, map_one]
-  have hord : orderOf (π α) ∣ p := orderOf_dvd_of_pow_eq_one hp'
-  have hdvd : orderOf (π α) ∣ Nat.card (Outer G) := orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime hp).1 hord with h1 | h1
-  · exact (QuotientGroup.eq_one_iff α).1 (orderOf_eq_one_iff.1 h1)
-  · exact absurd (h1 ▸ hdvd) h
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (center_dvd_table lieModel_typeA)
 
 private theorem kd65h_generic_coprime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (t : StatedLieTag)
     (n f : ℕ) (hf : 1 ≤ f) :
@@ -131,96 +116,96 @@ private theorem kd65h_lieModel_char (d : TauCeti.ValidLieTypeIndex) (p : ℕ)
   | twistedA r q =>
     simp only [TauCeti.LieTypeIndex.characteristic_twistedA] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_of_classical
+    exact ⟨_, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _))⟩
   | B r q =>
     simp only [TauCeti.LieTypeIndex.characteristic_B] at hp
     subst hp
     have hr : 2 ≤ r := hrange.1
     rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
-    · exact ⟨_, _, _, lieModel_of_classical
+    · exact ⟨_, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv (MulEquiv.refl _))⟩
     · by_cases hp : q.p = 2
-      · exact ⟨_, _, _, lieModel_of_classical
+      · exact ⟨_, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hp hr3
             (MulEquiv.refl _))⟩
-      · exact ⟨_, _, _, lieModel_of_classical
+      · exact ⟨_, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp hr3
             (MulEquiv.refl _))⟩
   | C r q =>
     simp only [TauCeti.LieTypeIndex.characteristic_C] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_of_classical
+    exact ⟨_, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv (MulEquiv.refl _))⟩
   | D r q =>
     simp only [TauCeti.LieTypeIndex.characteristic_D] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_of_classical
+    exact ⟨_, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv (MulEquiv.refl _))⟩
   | twistedD r q =>
     simp only [TauCeti.LieTypeIndex.characteristic_twistedD] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_of_classical
+    exact ⟨_, _, _, Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv (MulEquiv.refl _))⟩
   | E6 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_E6] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_lie (t := .E6) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E6) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩
       ⟨rfl, rfl⟩⟩
   | E7 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_E7] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_lie (t := .E7) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E7 q, hv⟩
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E7) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E7 q, hv⟩
       ⟨rfl, rfl⟩⟩
   | E8 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_E8] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_lie (t := .E8) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E8 q, hv⟩
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E8) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E8 q, hv⟩
       ⟨rfl, rfl⟩⟩
   | F4 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_F4] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
       ⟨rfl, rfl⟩⟩
   | G2 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_G2] at hp
     subst hp
     have h3q : 3 ≤ q.p ^ q.exponent := by
       simpa only [TauCeti.PrimePower.card_def] using hrange
-    exact ⟨_, _, _, lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
       ⟨rfl, rfl⟩⟩
   | twistedE6 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_twistedE6] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_lie (t := .twistedE6) ⟨q.prime_p, q.exponent_pos, rfl⟩
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedE6) ⟨q.prime_p, q.exponent_pos, rfl⟩
       ⟨.twistedE6 q, hv⟩ ⟨rfl, rfl⟩⟩
   | trialityD4 q =>
     simp only [TauCeti.LieTypeIndex.characteristic_trialityD4] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
       ⟨.trialityD4 q, hv⟩ ⟨rfl, rfl⟩⟩
   | suzuki m =>
     simp only [TauCeti.LieTypeIndex.characteristic_suzuki] at hp
     subst hp
     have hm1 : 1 ≤ m := hrange
-    exact ⟨_, _, _, lieModel_lie (t := .twistedB2) (f := 2 * m + 1)
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedB2) (f := 2 * m + 1)
       ⟨Nat.prime_two, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.suzuki m, hv⟩ ⟨rfl, rfl⟩⟩
   | reeG2 m =>
     simp only [TauCeti.LieTypeIndex.characteristic_reeG2] at hp
     subst hp
     have hm1 : 1 ≤ m := hrange
-    exact ⟨_, _, _, lieModel_lie (t := .twistedG2) (f := 2 * m + 1)
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedG2) (f := 2 * m + 1)
       ⟨Nat.prime_three, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.reeG2 m, hv⟩ ⟨rfl, rfl⟩⟩
   | reeF4 m =>
     simp only [TauCeti.LieTypeIndex.characteristic_reeF4] at hp
     subst hp
     have hm1 : 1 ≤ m := hrange
-    exact ⟨_, _, _, lieModel_lie (t := .twistedF4) (f := 2 * m + 1)
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedF4) (f := 2 * m + 1)
       ⟨Nat.prime_two, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.reeF4 m, hv⟩ ⟨rfl, rfl⟩⟩
   | tits =>
     simp only [TauCeti.LieTypeIndex.characteristic_tits] at hp
     subst hp
-    exact ⟨_, _, _, lieModel_lie (t := .Tits) (f := 1)
+    exact ⟨_, _, _, RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .Tits) (f := 1)
       ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩ ⟨.tits, hv⟩ ⟨rfl, rfl⟩⟩
 
 
@@ -233,7 +218,7 @@ theorem kd65_of_outer_facts (hGA : GriessAllModelsStatement)
   intro S _ _ hS hnab hChev ⟨α, hαp, hαinn⟩ E _ _ hqE hZp ⟨e⟩
   by_contra hZne
   have hqE' : CFSG.IsQuasisimple E :=
-    CFSG.AGLEmbedding.KFactProofs.ThreeCover.isQuasisimple_of_open hqE
+    Quasithin.E2.isQuasisimple_of_open hqE
   have hpZ : p ∣ Nat.card (Subgroup.center E) := by
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨k, hk⟩ := hZp.exists_card_eq
@@ -253,7 +238,7 @@ theorem kd65_of_outer_facts (hGA : GriessAllModelsStatement)
         have eE : E ⧸ Subgroup.center E ≃* (TauCeti.CFSGIndex.lie d).Group := e.trans eS
         have hdvd := center_dvd_table hGA hqE' eE hm
         have hT := kd65h_table_three hp hp2 t n f hm.1.2.1 (hpZ.trans hdvd)
-        rw [kd65h_card_outer_congr eS]
+        rw [StandardType.ggCard_outer_congr eS]
         rcases hT with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
           ⟨rfl, rfl, rfl, rfl⟩
         · exact hL2 _ hm
@@ -265,7 +250,7 @@ theorem kd65_of_outer_facts (hGA : GriessAllModelsStatement)
       | sporadic s => simp only [ambiguousChev] at hi
       | alternating n hn =>
         simp only [ambiguousChev] at hi
-        rw [kd65h_card_outer_congr eS]
+        rw [StandardType.ggCard_outer_congr eS]
         rcases hi with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩
         · exact absurd rfl hp2
         · exact CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup 5 (by norm_num) 5
@@ -332,7 +317,7 @@ theorem kd65_of_outer_facts (hGA : GriessAllModelsStatement)
                 rw [← hq, hq2card]; norm_num
               rw [hq2] at h2
               exact Nat.pow_right_injective le_rfl h2
-            have hm := lieModel_of_classical
+            have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
               (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv (MulEquiv.refl _))
             rw [hq2, hq1] at hm
             have hdvd := center_dvd_table hGA hqE' (e.trans eS) hm
@@ -361,7 +346,7 @@ theorem kd65_of_outer_facts (hGA : GriessAllModelsStatement)
         | reeG2 m => simp only [ambiguousChev] at hi
         | reeF4 m => simp only [ambiguousChev] at hi
         | tits => simp only [ambiguousChev] at hi
-  exact hαinn (kd65h_inner_of_pow hp hnot α hαp)
+  exact hαinn (inner_of_pow_eq_one_of_not_dvd_outer hp hnot α hαp)
 
 
 private theorem kd65h_not_dvd_omega7 (X : Type) [Group X]
@@ -379,7 +364,7 @@ private theorem kd65h_not_dvd_psl2_3 (X : Type) [Group X] (hm : LieModel X .PSL 
     obtain ⟨eA⟩ :=
       CFSG.Sporadic.Recognition.JankoWong.nonempty_mulEquiv_alternatingGroup_six_of_card_nine hK9
     have eP := projectiveSpecialLinearGroupEquivStatedProj 2 K
-    rw [kd65h_card_outer_congr ((e.trans eP.symm).trans eA)]
+    rw [StandardType.ggCard_outer_congr ((e.trans eP.symm).trans eA)]
     exact CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup 6 (by norm_num) 3
       (by norm_num) (by norm_num)
   · exact absurd h0 (by norm_num)
@@ -391,7 +376,7 @@ private theorem kd65h_not_dvd_psu4_3 (X : Type) [Group X] (hm : LieModel X .PSU 
     · exact Or.inl ⟨by decide, h⟩
     · exact absurd h0 (by norm_num)
   obtain ⟨e⟩ := CFSG.LieType.Multipliers.U43.nonempty_mulEquiv_X₀ hB
-  rw [kd65h_card_outer_congr e, CFSG.EvenSporadicStandard.RuStd.S2.card_outer_u43]
+  rw [StandardType.ggCard_outer_congr e, CFSG.EvenSporadicStandard.RuStd.S2.card_outer_u43]
   norm_num
 
 section Certified

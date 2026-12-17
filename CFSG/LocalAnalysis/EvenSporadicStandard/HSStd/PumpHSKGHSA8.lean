@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPump
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Sporadic.Ly.KeySpec
 public import CFSG.Sporadic.Suz.Simple
+public import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,25 +15,19 @@ namespace CFSG.EvenSporadicStandard.HSStd.PumpHS
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.RankThree.Native
   CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
 
-theorem mem_alt8_of_two_swaps {a b c d : Fin 8} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 8) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  rfl
-
 @[expose] def alt8C5 : alternatingGroup (Fin 8) :=
   ⟨(Equiv.swap 0 1 * Equiv.swap 1 2) * (Equiv.swap 2 3 * Equiv.swap 3 4),
-    mul_mem (mem_alt8_of_two_swaps (by decide) (by decide))
-      (mem_alt8_of_two_swaps (by decide) (by decide))⟩
+    mul_mem (CFSG.mem_alt8_of_two_swaps (by decide) (by decide))
+      (CFSG.mem_alt8_of_two_swaps (by decide) (by decide))⟩
 
 @[expose] def alt8C3 : alternatingGroup (Fin 8) :=
-  ⟨Equiv.swap 5 6 * Equiv.swap 6 7, mem_alt8_of_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 5 6 * Equiv.swap 6 7, CFSG.mem_alt8_of_two_swaps (by decide) (by decide)⟩
 
 @[expose] def alt8W5 : alternatingGroup (Fin 8) :=
-  ⟨Equiv.swap 0 1 * Equiv.swap 1 5, mem_alt8_of_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 1 * Equiv.swap 1 5, CFSG.mem_alt8_of_two_swaps (by decide) (by decide)⟩
 
 @[expose] def alt8W3 : alternatingGroup (Fin 8) :=
-  ⟨Equiv.swap 4 5 * Equiv.swap 5 6, mem_alt8_of_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 4 5 * Equiv.swap 5 6, CFSG.mem_alt8_of_two_swaps (by decide) (by decide)⟩
 
 theorem alt8C5_pow : alt8C5 ^ 5 = 1 := by decide
 

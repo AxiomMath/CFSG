@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G2A5Core
 public import CFSG.Quasithin.Background.G2A5
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,7 +113,7 @@ variable {A K VL : Subgroup G} (D : RawData5 A K VL)
 
 theorem coe_comm (v : VL) (l : A) : ((D.comm v l : VL) : G) = ⁅(v : G), (l : G)⁆ := by
   unfold comm
-  rw [Subgroup.coe_mul, conjAct_coe_apply, commutatorElement_def, Subgroup.coe_inv]
+  rw [Subgroup.coe_mul, AutOn.coe_conjAct_apply, commutatorElement_def, Subgroup.coe_inv]
   group
 
 theorem psi_comm (v : VL) (l : A) :
@@ -164,7 +167,7 @@ theorem pact_fix_of_normalizes {L V₁ : Subgroup G} (D : RawData5 L K VL) (w' :
     exact this
   have h2 := (hline ⟨(x : G) * v₁ * (x : G)⁻¹, hxVL⟩).1 h1
   have h3 : conjAct VL ⟨x, D.hnorm x.2⟩ v₁ = ⟨(x : G) * v₁ * (x : G)⁻¹, hxVL⟩ :=
-    Subtype.ext (by rw [conjAct_coe_apply])
+    Subtype.ext (by rw [AutOn.coe_conjAct_apply])
   have h4 := D.equiv x v₁
   rw [h3, hv₁] at h4
   rcases h2 with h2 | h2
@@ -274,7 +277,7 @@ theorem mem_normalizer_of_stab {L V₁ : Subgroup G} (D : RawData5 L K VL) (hV�
     have h1 := (hline ⟨v, hvVL⟩).1 hv
     have h2 := D.equiv l ⟨v, hvVL⟩
     have h3 : conjAct VL ⟨l, D.hnorm l.2⟩ ⟨v, hvVL⟩ = ⟨(l : G) * v * (l : G)⁻¹, hlv⟩ :=
-      Subtype.ext (by rw [conjAct_coe_apply])
+      Subtype.ext (by rw [AutOn.coe_conjAct_apply])
     rw [h3] at h2
     refine (hline ⟨(l : G) * v * (l : G)⁻¹, hlv⟩).2 ?_
     rw [h2]
@@ -487,12 +490,12 @@ theorem alpha_eq_one_iff (x : Subgroup.normalizer (VL : Set G)) :
     rw [h, MulAut.one_apply] at h1
     have h2 := D.ψ.injective h1
     have h3 := congrArg (fun v : VL => (v : G)) h2
-    simpa [conjAct_coe_apply] using h3.symm
+    simpa [AutOn.coe_conjAct_apply] using h3.symm
   · intro h
     refine MulEquiv.ext fun w => ?_
     obtain ⟨v, rfl⟩ := D.ψ.surjective w
     rw [alpha_psi, MulAut.one_apply]
-    have : conjAct VL x v = v := Subtype.ext (by rw [conjAct_coe_apply]; exact h v)
+    have : conjAct VL x v = v := Subtype.ext (by rw [AutOn.coe_conjAct_apply]; exact h v)
     rw [this]
 
 end RawData5
@@ -504,7 +507,7 @@ variable {A K VL : Subgroup G} (D : RawData5 A K VL)
 include D
 
 theorem isPGroup_VL : IsPGroup 2 VL := by
-  refine isPGroup_two_of_forall fun c hc => ⟨1, ?_⟩
+  refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun c hc => ⟨1, ?_⟩
   have h : D.ψ ⟨c, hc⟩ ^ 2 = 1 := by
     apply Multiplicative.toAdd.injective
     rw [toAdd_pow, two_nsmul]
@@ -522,7 +525,7 @@ theorem irreducible_of_normalizes {Y : Subgroup G} (hYV : Y ≤ VL)
     obtain ⟨y, hy, rfl⟩ := hx
     refine ⟨conjAct VL ⟨a, D.hnorm a.2⟩ y, ?_, ?_⟩
     · show (conjAct VL ⟨a, D.hnorm a.2⟩ y : VL) ∈ Y.subgroupOf VL
-      rw [Subgroup.mem_subgroupOf, conjAct_coe_apply]
+      rw [Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply]
       exact (Subgroup.mem_normalizer_iff.1 (hY a.2) y).1 hy
     · show D.ψ (conjAct VL ⟨a, D.hnorm a.2⟩ y) = pact σ (D.ψ y)
       rw [D.equiv, ha]
@@ -591,7 +594,7 @@ variable [Finite G] {V V₁ L T H : Subgroup G} (S : A5SettingCore V V₁ L T H)
 
 include S
 
-theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf S.hyp.base.sylow_LT
+theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow S.hyp.base.sylow_LT
 
 omit [Finite G] in
 theorem irreducible_L {Y : Subgroup G} (hYV : Y ≤ conjClosure V₁ L)
@@ -602,7 +605,7 @@ theorem O_centralizes_VL :
     ∀ x ∈ pCoreOf 2 (L ⊔ T), ∀ v ∈ conjClosure V₁ L, x * v * x⁻¹ = v := by
   let Z : Subgroup G := conjClosure V₁ L ⊓ Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G)
   have hZne : Z ≠ ⊥ := by
-    obtain ⟨z, hzV, hz1, hz⟩ := exists_ne_one_mem_centralizer S.hyp.base.isPGroup_T
+    obtain ⟨z, hzV, hz1, hz⟩ := harE16_exists_mem_center S.hyp.base.isPGroup_T
       (S.VL_le_O.trans S.O_le_T) (fun t ht => (S.LT_le_normVL ((le_sup_right : T ≤ L ⊔ T) ht)))
       S.VL_ne_bot
     intro h
@@ -614,7 +617,7 @@ theorem O_centralizes_VL :
     intro l hl
     have h1 : l ∈ Subgroup.normalizer (conjClosure V₁ L : Set G) := S.D.hnorm hl
     have h2 : l ∈ Subgroup.normalizer (Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G) : Set G) :=
-      normalizer_le_normalizer_centralizer'' _
+      normalizer_le_centralizer_normalizer _
         (le_normalizer_pCoreOf 2 (L ⊔ T) ((le_sup_left : L ≤ L ⊔ T) hl))
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   rcases S.irreducible_L hZV hZL with h | h
@@ -639,7 +642,7 @@ theorem alpha_eq_one_iff_mem_O {x : G} (hx : x ∈ L ⊔ T) :
     have hCnorm : L ⊔ T ≤ Subgroup.normalizer (C : Set G) :=
       fun y hy => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hy,
-          normalizer_le_normalizer_centralizer'' _ (S.LT_le_normVL hy)⟩
+          normalizer_le_centralizer_normalizer _ (S.LT_le_normVL hy)⟩
     have hCle : C ≤ L ⊔ T := inf_le_left
     have hLC : ∀ l ∈ L, l ∈ C → l ∈ pCoreOf 2 (L ⊔ T) := by
       intro l hl hlC
@@ -657,12 +660,12 @@ theorem alpha_eq_one_iff_mem_O {x : G} (hx : x ∈ L ⊔ T) :
       rw [S.D.ker_eq] at h5
       exact h5
     have hpg : IsPGroup 2 C := by
-      refine isPGroup_two_of_forall fun c hc => ?_
+      refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun c hc => ?_
       obtain ⟨k, hk⟩ := exists_pow_two_pow_mem_of_le_normalizer S.hyp.base.T_le_normL
         S.hyp.base.isPGroup_T (hCle hc)
       have hkC : c ^ 2 ^ k ∈ C := C.pow_mem hc _
       have hkO := hLC _ hk hkC
-      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem (pCoreOf_isPGroup 2 (L ⊔ T)) hkO
+      obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 (L ⊔ T)) hkO
       exact ⟨j + k, by rw [pow_add, mul_comm, pow_mul, hj]⟩
     exact le_pCoreOf_of_le_normalizer 2 hCle hCnorm hpg hxC
   · intro hxO v
@@ -734,7 +737,7 @@ theorem alpha_fix_W4 {V₁ : Subgroup G}
     (Subgroup.mem_normalizer_iff.1 x.2 (v₁ : G)).1 v₁.2
   have h2 := (hline ⟨(x : G) * v₁ * (x : G)⁻¹, hxVL⟩).1 h1
   have h3 : conjAct VL x v₁ = ⟨(x : G) * v₁ * (x : G)⁻¹, hxVL⟩ :=
-    Subtype.ext (by rw [conjAct_coe_apply])
+    Subtype.ext (by rw [AutOn.coe_conjAct_apply])
   have h4 := alpha_psi D x v₁
   rw [h3, hv₁] at h4
   rcases h2 with h2 | h2
@@ -841,7 +844,7 @@ theorem alpha_U_eq_pact {u : G} (hu : u ∈ conjClosure V H) :
     have h5 : D.ψ ⟨u * (v : G) * u⁻¹, huv⟩ = Multiplicative.ofAdd (pw π x) := by
       have e : (⟨u * (v : G) * u⁻¹, huv⟩ : conjClosure V₁ L) =
           conjAct (conjClosure V₁ L) ⟨u, S.U_le_normVL hu⟩ v :=
-        Subtype.ext (by rw [conjAct_coe_apply])
+        Subtype.ext (by rw [AutOn.coe_conjAct_apply])
       rw [e, ← RawData5.alpha_psi, hv, hπ]
       rfl
     rw [h4, map_mul, map_inv, h5, hv] at h3
@@ -1133,7 +1136,7 @@ theorem isPGroup_le_K4 (X : Subgroup A5) (hX : X ≤ A4s) (hp : IsPGroup 2 X) : 
   have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   apply mem_K4_of_pow_four x (hX hx)
   have h12 := A4s_pow_twelve x (hX hx)
-  refine eq_one_of_pow_three_of_pow_two_pow (x := x ^ 4) (k := k) ?_ ?_
+  refine eq_one_of_pow_three_pow_two (x := x ^ 4) (k := k) ?_ ?_
   · rw [← pow_mul]
     exact h12
   · rw [← pow_mul, mul_comm, pow_mul, hk', one_pow]

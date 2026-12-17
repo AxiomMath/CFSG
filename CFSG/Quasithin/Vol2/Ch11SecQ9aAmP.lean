@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverTorus
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4E
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aG2B
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -51,7 +52,7 @@ theorem g2_commutator_ne_bot {K : Type} [Field K] [Finite K] [CharP K 2] (hK : N
   obtain ⟨hRP, -, -, -, -, -, -, -, -, -, -, -, h13⟩ :=
     parabolic_root_radical_Levi_factors (τ := Tag.G2) (K := K) {i}
   obtain ⟨-, hR2, -⟩ := h13 2
-  obtain ⟨t, ht⟩ := C11P9A.exists_units_ne_one hK
+  obtain ⟨t, ht⟩ := StandardType.FrameRoute.SUSix.exists_unit_ne_one hK
   have hrange : (simpleRootSL2 Tag.G2 K i).range ≤
       perfectCore (parabolicSubgroup Tag.G2 K {i}) := by
     have hSL : ⁅(⊤ : Subgroup (SL2 K)), ⊤⁆ = ⊤ := Group.isPerfect_def.mp
@@ -136,7 +137,7 @@ theorem parabRadical_g2 {Q : Type} [Group Q] [Finite Q]
         (((parabolicSubgroup Tag.G2 K {CFSG.QuasithinUnique.Setup.X6.g2Index j}).subgroupOf
           (adjointGroup Tag.G2 K)).map φ.symm.toMonoidHom)).map π =
         perfectCore (parabolicSubgroup Tag.G2 K {CFSG.QuasithinUnique.Setup.X6.g2Index j}) := by
-      rw [CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, map_perfectCore,
+      rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', map_perfectCore,
         Subgroup.map_map]
       have e : π.comp φ.symm.toMonoidHom = (adjointGroup Tag.G2 K).subtype := by
         ext x

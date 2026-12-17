@@ -7,6 +7,7 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Quasithin.Vol2.Ch10SecA312C6
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -45,14 +46,6 @@ theorem kz3_h134_card {G : Type} [Group G] [Finite G] {Gz T K P : Subgroup G}
       exact ⟨by norm_num, Or.inr (Or.inr (Or.inr (Or.inl rfl)))⟩
   · rw [Nat.card_congr hH5.some.toEquiv, hHe]
     exact ⟨by norm_num, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))⟩
-
-theorem card_isElemAbelianOfRank_kz3 {p n : ℕ} (_hp : p.Prime) {V : Type} [Group V]
-    (h : IsElemAbelianOfRank p n V) : Nat.card V = p ^ n := by
-  have : Fact p.Prime := ⟨_hp⟩
-  have : NeZero p := ⟨_hp.ne_zero⟩
-  rw [Nat.card_congr h.some.toEquiv]
-  change Nat.card (Fin n → ZMod p) = p ^ n
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
 
 theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
     (h312 : A312ForSQTKCat)
@@ -134,7 +127,7 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
       obtain ⟨a, ha⟩ := hQform
       rcases h1 with h1 | h1
       · have hc : Nat.card ↥Q = 60 := by
-          rw [card_isAlt_kz3 h1, card_alternatingGroup_five_kz3]
+          rw [card_isAlt_kz3 h1, card_alternatingGroup_fin_five]
         exact (by omega : False).elim
       · have hc : Nat.card ↥Q = 168 :=
           CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h1
@@ -143,9 +136,9 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
       unfold A312C7 at h7
       rcases h7 with ⟨-, h2'⟩ | ⟨-, h2'⟩
       · have hc : Nat.card ↥R = 2520 := by
-          rw [card_isAlt_kz3 h2', card_alternatingGroup_seven_kz3]
+          rw [card_isAlt_kz3 h2', card_alt7]
         exact (by omega : False).elim
-      · have hc : Nat.card ↥R = 7560 := CFSG.Quasithin.Vol2.Ch10.A312C.card_hat7 h2'
+      · have hc : Nat.card ↥R = 7560 := HatA7L.card_hatA7 h2'
         exact (by omega : False).elim
     ·
       unfold A312C8 at h8
@@ -172,7 +165,7 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
           norm_num at h2p
           exact (by omega : False).elim
       · have hc : Nat.card ↥Q = 60 := by
-          rw [card_isAlt_kz3 h1, card_alternatingGroup_five_kz3]
+          rw [card_isAlt_kz3 h1, card_alternatingGroup_fin_five]
         obtain ⟨a, ha⟩ := hQform
         exact (by omega : False).elim
     ·
@@ -197,7 +190,7 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
       unfold A312C10 at h10
       obtain ⟨p, hp, hp3, hext, -⟩ := h10
       obtain ⟨V, hVn, hV, hY⟩ := hext
-      have hcV : Nat.card V = p ^ 2 := card_isElemAbelianOfRank_kz3 hp hV
+      have hcV : Nat.card V = p ^ 2 := A38.card_eq_of_isElemAbelianOfRank hp hV
       have hcY : Nat.card (↥Q ⧸ V) = p * (p ^ 2 - 1) :=
         CFSG.Quasithin.Ch1Four.card_of_isSL2' hp hY
       have hcQ : Nat.card ↥Q = Nat.card (↥Q ⧸ V) * Nat.card V :=
@@ -223,12 +216,12 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
       · obtain ⟨eM⟩ := hM22
         have hc : Nat.card ↥R = 443520 := by
           rw [Nat.card_congr eM.toEquiv]
-          exact CFSG.RankThree.PartTwo.Sec4.Item426.card_M22
+          exact Sporadic.Mathieu.card_M22
         exact (by omega : False).elim
       · have hc : Nat.card ↥R = 3 * 443520 := by
-          rw [card_isHat_kz3 hH22]
+          rw [A5.card_eq_three_mul_of_isHat hH22]
           congr 1
-          exact CFSG.RankThree.PartTwo.Sec4.Item426.card_M22
+          exact Sporadic.Mathieu.card_M22
         exact (by omega : False).elim
     ·
       unfold A312C13 at h13
@@ -248,7 +241,7 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
       unfold A312C15 at h15
       obtain ⟨h1, -⟩ := h15
       have hc : Nat.card ↥Q = 60 := by
-        rw [card_isAlt_kz3 h1, card_alternatingGroup_five_kz3]
+        rw [card_isAlt_kz3 h1, card_alternatingGroup_fin_five]
       obtain ⟨a, ha⟩ := hQform
       exact (by omega : False).elim
     ·
@@ -258,7 +251,7 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
         rw [hV.2]
         norm_num
       have hcA : Nat.card (↥Q ⧸ V) = 60 := by
-        rw [card_isAlt_kz3 hA, card_alternatingGroup_five_kz3]
+        rw [card_isAlt_kz3 hA, card_alternatingGroup_fin_five]
       have hcQ : Nat.card ↥Q = Nat.card (↥Q ⧸ V) * Nat.card V :=
         Subgroup.card_eq_card_quotient_mul_card_subgroup V
       rw [hcA, hcV] at hcQ
@@ -275,9 +268,9 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
       unfold A312C18 at h18
       obtain ⟨hdisj, -⟩ := h18
       rcases hdisj with ⟨V, hVn, hV, hA⟩ | ⟨V, hVn, hV, hA⟩
-      · obtain ⟨k, hk⟩ := two_pow_card_isZ4StarExtra2_kz3 hV
+      · obtain ⟨k, hk⟩ := Ch4.L4314Row.card_isZ4StarExtra2 hV
         have hcA : Nat.card (↥Q ⧸ V) = 60 := by
-          rw [card_isAlt_kz3 hA, card_alternatingGroup_five_kz3]
+          rw [card_isAlt_kz3 hA, card_alternatingGroup_fin_five]
         have hcQ : Nat.card ↥Q = Nat.card (↥Q ⧸ V) * Nat.card V :=
           Subgroup.card_eq_card_quotient_mul_card_subgroup V
         rw [hcA, hk] at hcQ
@@ -311,7 +304,7 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
         exact (by omega : False).elim
       · have hcV : Nat.card V = 64 := card_isE2_kz3 hV
         have hcA : Nat.card (↥Q ⧸ V) = 1080 :=
-          CFSG.Quasithin.SmithC27.card_of_isHat_alt6 hA
+          card_hat_six hA
         have hcQ : Nat.card ↥Q = Nat.card (↥Q ⧸ V) * Nat.card V :=
           Subgroup.card_eq_card_quotient_mul_card_subgroup V
         rw [hcA, hcV] at hcQ
@@ -320,7 +313,7 @@ theorem kz3_list_match {G : Type} [Group G] [Finite G] (hloc : LocalSQTK G)
       unfold A312C20 at h20
       obtain ⟨h1 | h1, -, -⟩ := h20
       · have hc : Nat.card (↥Q ⧸ CFSG.pCore 2 ↥Q) = 60 := by
-          rw [card_isAlt_kz3 h1, card_alternatingGroup_five_kz3]
+          rw [card_isAlt_kz3 h1, card_alternatingGroup_fin_five]
         exact (by omega : False).elim
       · have hc : Nat.card (↥Q ⧸ CFSG.pCore 2 ↥Q) = 168 :=
           CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h1

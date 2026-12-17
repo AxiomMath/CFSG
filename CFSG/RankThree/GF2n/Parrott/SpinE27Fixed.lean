@@ -42,9 +42,9 @@ theorem fixedCount_eq_count (M : Mat8) :
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv
     refine ⟨bitmask v, ?_, ?_⟩
     · simp only [Finset.mem_filter, Finset.mem_range]
-      exact ⟨bitmask_lt v, by rw [bapply_colsOf, hv]⟩
+      exact ⟨SpinFaithful.bitmask_lt v, by rw [bapply_colsOf, hv]⟩
     · apply bitmask_injective
-      exact bitmask_vecOfNat _ (bitmask_lt v)
+      exact bitmask_vecOfNat _ (SpinFaithful.bitmask_lt v)
 
 theorem fixedCount_apply_of_isConj (ρ : A45 →* GL8) {a b : A45} (h : IsConj a b) :
     fixedCount ((ρ a : GL8) : Mat8) = fixedCount ((ρ b : GL8) : Mat8) := by

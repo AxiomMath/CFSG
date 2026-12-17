@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec717NormProof
 public import CFSG.RankThree.GF2n.Stroth80.Sec717RSylow
 public import CFSG.RankThree.GF2n.Stroth80.Sec717CRSylow
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -102,7 +103,7 @@ theorem MoveFrame.exists_sylow_normSylow [Finite X] (F : MoveFrame B φ V L Nb R
       calc a = h⁻¹ * (h * a * h⁻¹) * h := by group
         _ = 1 := by rw [h2]; group
     have hpT : IsPGroup 2 ↥T' := T.isPGroup.map (conjSubgroup h Rb).subtype
-    obtain ⟨w, hw, hw1⟩ := _root_.IsConcreteLE.exists_of_lt hpT.bot_lt_center
+    obtain ⟨w, hw, hw1⟩ := _root_.exists_mem_notMem_of_lt hpT.bot_lt_center
     refine ⟨w, w.2, fun h1 => hw1 (Subgroup.mem_bot.mpr (Subtype.ext h1)), fun s hs => ?_⟩
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨s, hs⟩)).symm
   refine ⟨Sylow.ofCard T' hcard, ?_, ?_, ?_⟩

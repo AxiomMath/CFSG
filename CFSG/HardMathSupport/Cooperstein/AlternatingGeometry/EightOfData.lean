@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightModel
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ExtensionPCore
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.PairModelCore
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.BarMNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -75,15 +76,6 @@ theorem eightAction_conj {ι Γ : Type*} [Fintype ι] [DecidableEq ι] [Fintype 
     rfl
   · exact h2
 
-theorem normalizer_of_conj {Q : Type*} [Group Q] {Kb F : Subgroup Q}
-    (h : ∀ y ∈ Kb, ∀ z ∈ F, y * z * y⁻¹ ∈ F) : Kb ≤ Subgroup.normalizer (F : Set Q) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨fun hz => h y hy z hz, fun hz => ?_⟩
-  have := h y⁻¹ (inv_mem hy) _ hz
-  simpa [mul_assoc] using this
-
 variable {X S L : Subgroup G}
 
 theorem eightCore {r s : ℕ} (hr1 : 1 ≤ r) (hr : r = 1 ∨ r = 3 ∨ 5 ≤ r)
@@ -102,7 +94,7 @@ theorem eightCore {r s : ℕ} (hr1 : 1 ≤ r) (hr : r = 1 ∨ r = 3 ∨ 5 ≤ r)
   obtain ⟨ψ, hJ, hact⟩ := D
   set B : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X) :=
     barM X (Subgroup.normalizer (S : Set G) ⊓ L) with hB
-  have hBC : B ≤ barM X L := barM_mono inf_le_right
+  have hBC : B ≤ barM X L := AGLEmbedding.barM_mono inf_le_right
   let Ψ : ↥B ≃* ↥(pTilde (Fin r) (Fin s)) :=
     (sectionEquiv hBC ψ (eightN r s) hJ).trans (eightEquiv r s)
   have hne : Nonempty (Fin r) := ⟨⟨0, by omega⟩⟩
@@ -148,7 +140,7 @@ theorem eightCore {r s : ℕ} (hr1 : 1 ≤ r) (hr : r = 1 ∨ r = 3 ∨ 5 ≤ r)
     · exact congrArg Prod.fst this
     · exact congrArg Prod.snd this
   refine ⟨φ, ?_, ?_⟩
-  · refine normalizer_of_conj fun y hy z hz => ?_
+  · refine le_normalizer_of_forall_conj fun y hy z hz => ?_
     obtain ⟨b, hb, rfl⟩ := hz
     obtain ⟨π₁, σ₂, hA⟩ := claimA y hy
     obtain ⟨b', hb'1, hb'2, hb'3⟩ := hA b
@@ -159,7 +151,7 @@ theorem eightCore {r s : ℕ} (hr1 : 1 ≤ r) (hr : r = 1 ∨ r = 3 ∨ 5 ≤ r)
     · show (φ (QuotientGroup.mk b')).2 = 1
       rw [hφ, hb'3, hb1]; simp
     · exact hb'1
-  · refine normalizer_of_conj fun y hy z hz => ?_
+  · refine le_normalizer_of_forall_conj fun y hy z hz => ?_
     obtain ⟨b, hb, rfl⟩ := hz
     obtain ⟨π₁, σ₂, hA⟩ := claimA y hy
     obtain ⟨b', hb'1, hb'2, hb'3⟩ := hA b

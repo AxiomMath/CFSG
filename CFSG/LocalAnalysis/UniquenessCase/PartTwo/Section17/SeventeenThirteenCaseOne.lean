@@ -89,7 +89,7 @@ theorem delta17_12_case_one_triple
   have hHM : D.T ⊔ U ≤ D.M := sup_le D.sylowM.le hUM
   have hUcal : U ∈ calC D.M :=
     CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map D.M (MulAut.conj x)
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.mp
+      (sz32b_mem_normalizer_iff_map.mp
         (Subgroup.le_normalizer hxM)) hC.memL
   let π : ↥(D.T ⊔ U) →* Bar2 (D.T ⊔ U) :=
     QuotientGroup.mk' (CFSG.pCore 2 ↥(D.T ⊔ U))

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.G64NatSec
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,26 +14,6 @@ open CFSG.Quasithin Equiv Equiv.Perm
 section Swap
 
 variable {α : Type*} [DecidableEq α]
-
-theorem swap_mul_swap_comm_of_ne {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  have hdis : (swap a b).Disjoint (swap c d) := by
-    intro x
-    by_cases hx : x = a ∨ x = b
-    · right
-      rcases hx with rfl | rfl
-      · exact swap_apply_of_ne_of_ne hac had
-      · exact swap_apply_of_ne_of_ne hbc hbd
-    · left
-      push Not at hx
-      exact swap_apply_of_ne_of_ne hx.1 hx.2
-  exact hdis.commute.eq
-
-theorem share_of_not_commute_swap {a b c d : α}
-    (h : swap a b * swap c d ≠ swap c d * swap a b) : a = c ∨ a = d ∨ b = c ∨ b = d := by
-  by_contra hcon
-  push Not at hcon
-  exact h (swap_mul_swap_comm_of_ne hcon.1 hcon.2.1 hcon.2.2.1 hcon.2.2.2)
 
 theorem exists_of_not_commute_swap {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d)
     (h : swap a b * swap c d ≠ swap c d * swap a b) :
@@ -49,7 +32,7 @@ theorem exists_of_not_commute_swap {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d
   by_cases hbd : b = d
   · subst hbd
     exact ⟨b, a, c, Ne.symm hab, Ne.symm hcd, hac, swap_comm _ _, swap_comm _ _⟩
-  exact absurd (swap_mul_swap_comm_of_ne hac had hbc hbd) h
+  exact absurd (Permutation.SymmetricCoxeter.swap_mul_swap_comm hac had hbc hbd) h
 
 theorem swap_mul_swap_mul_swap_of_ne {p q r : α} (hpr : p ≠ r) (hqr : q ≠ r) :
     swap p q * swap p r * swap p q = swap q r := by
@@ -271,13 +254,13 @@ theorem exists_eq_on_of_normalizes {H : Subgroup (MulAut V)} {n : ℕ} (hn : 3 �
     exact ⟨σ, hσ, rfl⟩
   intro v hv
   have hle : commV H ≤ fixV (Subgroup.zpowers c) := by
-    refine (G6.commV_mono hH).trans (G6.commV_closure_le ?_)
+    refine (H13.Mat.commV_mono_mat hH).trans (FixVLat.commV_closure_le ?_)
     rintro _ ⟨σ, hσ, rfl⟩ w
     have hx := htr σ hσ
     have hcx := hcomm _ (θ.symm σ).2
-    rw [fixV_zpowers_iff]
-    exact apply_eq_of_commute hx hcx (G6.mem_commV_of_mem (Subgroup.mem_zpowers _) w)
-  have := (fixV_zpowers_iff.1 (hle hv))
+    rw [mem_fixV_zpowers_iff_apply]
+    exact apply_eq_of_commute hx hcx (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) w)
+  have := (mem_fixV_zpowers_iff_apply.1 (hle hv))
   rw [hc, MulAut.mul_apply] at this
   calc g v = (k : MulAut V) ((k : MulAut V)⁻¹ (g v)) := by simp
     _ = (k : MulAut V) v := by rw [this]

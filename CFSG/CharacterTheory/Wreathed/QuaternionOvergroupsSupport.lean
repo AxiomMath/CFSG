@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Wreathed.CyclicDisjointActorSupport
 public import CFSG.CharacterTheory.Wreathed.QuaternionCentralQuotient
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -21,10 +24,10 @@ open CFSG.Wreathed.Original CFSG.Wreathed.CyclicDisjointActor
       if (0 : ZMod 2) = 0 then 0 else ((2 ^ N : ℕ) : ZMod (2 ^ (N + 1)))) = 1
     simp
   map_mul' g h := by
-    obtain ⟨a, b, e, rfl⟩ := exists_element g
-    obtain ⟨c, d, f, rfl⟩ := exists_element h
-    rcases swap_exponent_cases e with rfl | rfl <;>
-      rcases swap_exponent_cases f with rfl | rfl
+    obtain ⟨a, b, e, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
+    obtain ⟨c, d, f, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element h
+    rcases zmod2_cases e with rfl | rfl <;>
+      rcases zmod2_cases f with rfl | rfl
     · rw [element_base_mul]
       apply Multiplicative.toAdd.injective
       change a + c + (b + d) + 0 = (a + b + 0) + (c + d + 0)
@@ -41,7 +44,7 @@ open CFSG.Wreathed.Original CFSG.Wreathed.CyclicDisjointActor
       apply Multiplicative.toAdd.injective
       change a + d + (b + c) + 0 = (a + b + ((2 ^ N : ℕ) : ZMod (2 ^ (N + 1)))) +
         (c + d + ((2 ^ N : ℕ) : ZMod (2 ^ (N + 1))))
-      linear_combination -(half_add_half N)
+      linear_combination -(two_pow_add_self N)
 
 theorem nu_element (N : ℕ) (a b : ZMod (2 ^ (N + 1))) (e : ZMod 2) :
     nu N (element (2 ^ (N + 1)) a b e) =
@@ -68,7 +71,7 @@ theorem r_mem_ker (N : ℕ) : r (2 ^ (N + 1)) ∈ (nu N).ker := by
   rw [MonoidHom.mem_ker, r_eq, nu_base, add_neg_cancel, ofAdd_zero]
 
 theorem d_mem_ker (N : ℕ) : d (2 ^ (N + 1)) ∈ (nu N).ker := by
-  rw [MonoidHom.mem_ker, d_eq_element, nu_swap, add_zero, half_add_half, ofAdd_zero]
+  rw [MonoidHom.mem_ker, d_eq_element, nu_swap, add_zero, two_pow_add_self, ofAdd_zero]
 
 theorem nu_surjective (N : ℕ) : Function.Surjective (nu N) := by
   intro c
@@ -100,10 +103,6 @@ theorem Y_normal (N : ℕ) (hN : 1 ≤ N) : (Y (2 ^ (N + 1))).Normal := by
 
 theorem Y_index (N : ℕ) (hN : 1 ≤ N) : (Y (2 ^ (N + 1))).index = 2 ^ (N + 1) := by
   rw [Y_eq_ker N hN, index_ker_nu]
-
-theorem quaternion_card (N : ℕ) : Nat.card (QuaternionGroup (2 ^ N)) = 4 * 2 ^ N := by
-  have : NeZero (2 ^ N) := ⟨pow_ne_zero _ two_ne_zero⟩
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem quaternion_nonabelian {H : Type*} [Group H] (N : ℕ) (hN : 1 ≤ N)
     (e : QuaternionGroup (2 ^ N) ≃* H) : ∃ u v : H, u * v ≠ v * u := by
@@ -186,9 +185,9 @@ theorem quaternion_unique (N : ℕ) (hN : 1 ≤ N) (Y₁ : Subgroup (Wreath (2 ^
     exact Subgroup.zpowers_le.mpr haU hmem.2
   have hout : ∀ g ∈ Y₁, g ∉ U (2 ^ (N + 1)) → g ∈ (nu N).ker := by
     intro g hg hgU
-    obtain ⟨p, q, eg, rfl⟩ := exists_element g
+    obtain ⟨p, q, eg, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
     rw [U_eq, element_mem_base] at hgU
-    have heg : eg = 1 := (swap_exponent_cases eg).resolve_left hgU
+    have heg : eg = 1 := (zmod2_cases eg).resolve_left hgU
     subst heg
     have hsq := nu_sq_eq_one_of_quaternion N hN Y₁ e _ hg
     rw [nu_swap] at hsq
@@ -226,7 +225,7 @@ theorem quaternion_unique (N : ℕ) (hN : 1 ≤ N) (Y₁ : Subgroup (Wreath (2 ^
     · exact hout g hg hgU
   rw [Y_eq_ker N hN]
   apply Subgroup.eq_of_le_of_card_ge hle
-  rw [card_ker_nu, ← Nat.card_congr e.toEquiv, quaternion_card, pow_succ]
+  rw [card_ker_nu, ← Nat.card_congr e.toEquiv, card_quaternionGroup_two_pow, pow_succ]
   apply le_of_eq
   ring
 
@@ -335,7 +334,7 @@ theorem overgroup_eq_ker (N : ℕ) (hN : 1 ≤ N) (P : Subgroup (Wreath (2 ^ (N 
     ((card_ker_nuMod N j hj).trans hP.symm))
 
 theorem d_mem_ker_nuMod (N j : ℕ) (hj : j ≤ N + 1) : d (2 ^ (N + 1)) ∈ (nuMod N j hj).ker := by
-  rw [d_eq_element, mem_ker_nuMod_swap, add_zero, half_add_half, map_zero]
+  rw [d_eq_element, mem_ker_nuMod_swap, add_zero, two_pow_add_self, map_zero]
 
 theorem r_mem_ker_nuMod (N j : ℕ) (hj : j ≤ N + 1) : r (2 ^ (N + 1)) ∈ (nuMod N j hj).ker := by
   rw [r_eq, mem_ker_nuMod_base, add_neg_cancel, map_zero]
@@ -371,7 +370,7 @@ theorem ker_nuMod_inf_base (N j : ℕ) (hj : j ≤ N + 1) :
   apply le_antisymm
   · intro g hg
     obtain ⟨hgP, hgU⟩ := Subgroup.mem_inf.mp hg
-    obtain ⟨a, b, e, rfl⟩ := exists_element g
+    obtain ⟨a, b, e, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
     rw [U_eq, element_mem_base] at hgU
     subst hgU
     rw [mem_ker_nuMod_base N j hj, castHom_eq_zero_iff N j hj] at hgP
@@ -527,7 +526,7 @@ theorem orderOf_center_generator (N k j : ℕ) (hkj : k + j = N + 1) (hj1 : 1 �
 theorem commute_swap_iff {m : ℕ} (p q i i' : ZMod m) (e : ZMod 2) :
     element m i i' e * element m p q 1 = element m p q 1 * element m i i' e ↔
       (e = 0 ∧ i = i') ∨ (e = 1 ∧ i - i' = p - q) := by
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [element_base_mul, element_swap_mul, add_zero, element_eq_iff]
     constructor
     · rintro ⟨h1, -, -⟩
@@ -546,8 +545,8 @@ theorem commute_swap_iff {m : ℕ} (p q i i' : ZMod m) (e : ZMod 2) :
 theorem centralizer_swap_comm {m : ℕ} (hm : 1 < m) (p q : ZMod m) {g₁ g₂ : Wreath m}
     (h₁ : g₁ ∈ Subgroup.centralizer {element m p q 1})
     (h₂ : g₂ ∈ Subgroup.centralizer {element m p q 1}) : g₁ * g₂ = g₂ * g₁ := by
-  obtain ⟨i, i', e, rfl⟩ := exists_element g₁
-  obtain ⟨l, l', f, rfl⟩ := exists_element g₂
+  obtain ⟨i, i', e, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g₁
+  obtain ⟨l, l', f, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g₂
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_swap_iff] at h₁ h₂
   rcases h₁ with ⟨rfl, rfl⟩ | ⟨rfl, h₁⟩
   · exact (Subgroup.mem_center_iff.mp
@@ -563,7 +562,7 @@ theorem centralizer_inf_base (N j : ℕ) (hj : j ≤ N + 1) (p q : ZMod (2 ^ (N 
       (nuMod N j hj).ker ⊓ Z (2 ^ (N + 1)) := by
   have hm := one_lt_modulus N
   ext g
-  obtain ⟨i, i', e, rfl⟩ := exists_element g
+  obtain ⟨i, i', e, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
   simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_swap_iff, U_eq,
     element_mem_base, Z_eq _ hm, element_mem_center_iff _ hm]
   constructor
@@ -608,7 +607,7 @@ theorem centralizer_swap_cyclic (N : ℕ) (p q : ZMod (2 ^ (N + 1)))
     have h0 := Nat.eq_zero_of_dvd_of_lt hu (ZMod.val_lt _)
     rwa [ZMod.val_eq_zero] at h0
   have hpq : p + q = ((2 ^ N : ℕ) : ZMod (2 ^ (N + 1))) := by
-    linear_combination hsum - half_add_half N
+    linear_combination hsum - two_pow_add_self N
   have hsq : element (2 ^ (N + 1)) p q 1 ^ 2 = element (2 ^ (N + 1)) (2 ^ N : ℕ) (2 ^ N : ℕ) 0 := by
     rw [element_swap_sq, hpq]
   have hord : orderOf (element (2 ^ (N + 1)) p q 1) = 2 ^ 2 := by
@@ -616,7 +615,7 @@ theorem centralizer_swap_cyclic (N : ℕ) (p q : ZMod (2 ^ (N + 1)))
     · rw [pow_one, hsq, ← element_zero, element_eq_iff]
       exact fun h => half_residue_ne_zero N h.1
     · rw [show 2 ^ 2 = 2 * 2 by norm_num, pow_mul, hsq, element_base_pow, ← element_zero,
-        element_eq_iff, two_smul, half_add_half]
+        element_eq_iff, two_smul, two_pow_add_self]
       exact ⟨rfl, rfl, rfl⟩
   have huC : element (2 ^ (N + 1)) p q 1 ∈ (nuMod N (N + 1) le_rfl).ker ⊓
       Subgroup.centralizer {element (2 ^ (N + 1)) p q 1} :=
@@ -657,7 +656,7 @@ theorem centralizer_swap_equiv (N k j : ℕ) (hkj : k + j = N + 1) (hj1 : 1 ≤ 
   have hmem : ∀ c, φ c ∈ (nuMod N j (by omega)).ker ⊓
       Subgroup.centralizer {element (2 ^ (N + 1)) p q 1} := by
     rintro ⟨t, ε⟩
-    rcases swap_coordinate_cases ε with rfl | rfl
+    rcases mul_two_cases ε with rfl | rfl
     · change element _ (scaleHom N (k + 1) (j - 1) (by omega) (Multiplicative.toAdd t))
         (scaleHom N (k + 1) (j - 1) (by omega) (Multiplicative.toAdd t)) 0 ∈ _
       refine Subgroup.mem_inf.mpr ⟨(mem_ker_nuMod_base N j _ _ _).mpr (hdiag t), ?_⟩
@@ -895,9 +894,9 @@ theorem abelian_centric_isPGroup (N : ℕ) (hN : 1 ≤ N) (k j : ℕ) (hkj : k +
         (MulAut.congr ((MulEquiv.subgroupCongr hA).trans e)).symm
   ·
     obtain ⟨u, huA, huU⟩ := Set.not_subset.mp hAU
-    obtain ⟨p, q, eu, rfl⟩ := exists_element u
+    obtain ⟨p, q, eu, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element u
     rw [SetLike.mem_coe, U_eq, element_mem_base] at huU
-    have heu : eu = 1 := (swap_exponent_cases eu).resolve_left huU
+    have heu : eu = 1 := (zmod2_cases eu).resolve_left huU
     subst heu
     have huK := hAP huA
     have hA : A = (nuMod N j (by omega)).ker ⊓

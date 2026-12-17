@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCLiftGroup
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.IDCommute
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.CompPSL
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Central.Matrix
 
 public section
 
@@ -266,7 +267,7 @@ theorem glBlockCentralizer_normal {N : ℕ} {F : Type} [Field F] (s : GL (Fin N)
         ((kk⁻¹ : GL (Fin N) F) : Matrix (Fin N) (Fin N) F) := by rw [hk1]
     _ = 1 - ε := by rw [mul_assoc, hKKi, mul_one]
 
-private lemma tcPSL_mem_glBlock_iff {N : ℕ} {F : Type} [Field F] (S : Set (GL (Fin N) F))
+public lemma tcPSL_mem_glBlock_iff {N : ℕ} {F : Type} [Field F] (S : Set (GL (Fin N) F))
     (ε : Matrix (Fin N) (Fin N) F) (w : Matrix.SpecialLinearGroup (Fin N) F) :
     w ∈ glBlockCentralizer Matrix.SpecialLinearGroup.toGL S ε ↔
       Matrix.SpecialLinearGroup.toGL w ∈ Subgroup.centralizer S ∧
@@ -518,28 +519,6 @@ section Item4
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.StandardType
   CFSG.StandardType.ClassicalPosition
 
-private lemma tcPSL_commutator_self_le {G : Type} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hg₁ hg₂) (H.inv_mem hg₁)) (H.inv_mem hg₂)
-
-private lemma tcPSL_commute_of_mem_adjoin_set' {N : ℕ} {F : Type} [Field F]
-    {T : Set (Matrix (Fin N) (Fin N) F)} {g : Matrix (Fin N) (Fin N) F}
-    (hg : ∀ a ∈ T, g * a = a * g) {x : Matrix (Fin N) (Fin N) F}
-    (hx : x ∈ Algebra.adjoin F T) : g * x = x * g := by
-  have hle : Algebra.adjoin F T ≤
-      Subalgebra.centralizer F ({g} : Set (Matrix (Fin N) (Fin N) F)) := by
-    apply Algebra.adjoin_le
-    intro a ha
-    rw [SetLike.mem_coe, Subalgebra.mem_centralizer_iff]
-    intro z hz
-    rw [Set.mem_singleton_iff.mp hz]
-    exact hg a ha
-  have hmem := hle hx
-  rw [Subalgebra.mem_centralizer_iff] at hmem
-  exact hmem _ rfl
-
 section Item4
 
 variable {X : Type} [Group X] {m f p : ℕ}
@@ -600,7 +579,7 @@ theorem three_le_blockDim_PSL
         a * ((QL.subtype γ : GL (Fin (m + 1)) 𝔽) : Matrix (Fin (m + 1)) (Fin (m + 1)) 𝔽) := by
     intro γ a ha
     obtain ⟨b, hb, hγb⟩ := (hmemQ γ.1).mp γ.2
-    refine tcPSL_commute_of_mem_adjoin_set' ?_ ha
+    refine tcPSL_commute_of_mem_adjoin_set ?_ ha
     rintro _ ⟨_, ⟨d, hd, rfl⟩, rfl⟩
     have h1 := congrArg Units.val (commute_of_lifts_PSL h hb (hDB hd) hγb (hσ d (hDB hd))).eq
     rwa [Units.val_mul, Units.val_mul] at h1
@@ -659,7 +638,7 @@ theorem three_le_blockDim_PSL
       intro j hj
       rw [← hJ] at hj
       obtain ⟨u₀, hu₀, rfl⟩ := Subgroup.mem_map.mp hj
-      have hu₀G := tcPSL_commutator_self_le _ (hJe.1 hu₀)
+      have hu₀G := sd_commutator_self_le _ (hJe.1 hu₀)
       have hu₀c : Matrix.SpecialLinearGroup.toGL u₀ ∈
           Subgroup.centralizer (σ '' (D : Set X)) := hu₀G.1
       have hu₀A : ∀ b ∈ Algebra.adjoin 𝔽 (Units.val '' (σ '' (D : Set X))),
@@ -668,7 +647,7 @@ theorem three_le_blockDim_PSL
           b * ((Matrix.SpecialLinearGroup.toGL u₀ : GL (Fin (m + 1)) 𝔽) :
             Matrix (Fin (m + 1)) (Fin (m + 1)) 𝔽) := by
         intro b hb
-        refine tcPSL_commute_of_mem_adjoin_set' ?_ hb
+        refine tcPSL_commute_of_mem_adjoin_set ?_ hb
         rintro _ ⟨_, ⟨d, hd, rfl⟩, rfl⟩
         have h1 := Subgroup.mem_centralizer_iff.mp hu₀c (σ d) ⟨d, hd, rfl⟩
         have h2 := congrArg Units.val h1

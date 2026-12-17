@@ -111,3 +111,17 @@ theorem levi_of_le_M [Finite G] (S : Setting G) (hw : S.width = 10)
 end SMH
 
 end CFSG.LargeExtraspecial.S14
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open Subgroup
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.S14
+variable {G : Type} [Group G] [Finite G]
+
+public theorem toMbarM_eq (S : Setting G) {y : G} (hyM : y ∈ S.M) :
+    SMH.toMbarM S ⟨y, hyM⟩ = ⟨S.ρ ⟨y, hyM⟩, ⟨⟨y, hyM⟩, rfl⟩⟩ :=
+  Subtype.ext rfl
+
+end CFSG.GF2Type.SmithTypeE.E7

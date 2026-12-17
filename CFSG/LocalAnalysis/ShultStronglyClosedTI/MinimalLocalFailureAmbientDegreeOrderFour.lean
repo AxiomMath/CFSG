@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureAmbientDegreeFiber
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,25 +38,25 @@ theorem mem_thompsonPairs_self_iff {H Q : Subgroup G} {z u : G}
   · rintro ⟨h1, h1C, h2, h2C, hsq⟩
     refine ⟨⟨?_, h1C⟩, ?_, hsq⟩
     · rw [← hUH]
-      exact ⟨mem_pointClass_iff_isConj.mpr h1, hzH h1C⟩
+      exact ⟨ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr h1, hzH h1C⟩
     · have h2Q : p.2 ∈ (Q : Set G) \ {1} := by
         rw [← class_inter_point h hQclass]
-        exact ⟨mem_pointClass_iff_isConj.mpr h2, hzH h2C⟩
+        exact ⟨ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr h2, hzH h2C⟩
       exact h2Q.1
   · rintro ⟨⟨h1, h1C⟩, h2Q, hsq⟩
     have h1U : p.1 ∈ involutionPointClass u := by
       rw [← hUH] at h1
       exact h1.1
     have hv2 : p.1 * p.1 = 1 := InvolutionCounting.mul_self_eq_one_of_isConj
-      (mul_self_eq_one_of_orderOf_eq_two hu) (mem_pointClass_iff_isConj.mp h1U)
+      (mul_self_of_orderOf_eq_two hu) (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp h1U)
     have h21 : p.2 ≠ 1 := by
       intro h1'
       rw [h1', mul_one, sq, hv2] at hsq
       have hz := h.distinguished_order
       rw [← hsq, orderOf_one] at hz
       exact absurd hz (by norm_num)
-    refine ⟨mem_pointClass_iff_isConj.mp h1U, h1C,
-      mem_pointClass_iff_isConj.mp (point_subgroup_class h hQclass ⟨h2Q, h21⟩), ?_, hsq⟩
+    refine ⟨ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp h1U, h1C,
+      ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp (point_subgroup_class h hQclass ⟨h2Q, h21⟩), ?_, hsq⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hQ.1.is_comm.comm ⟨p.2, h2Q⟩ ⟨z, hzQ⟩))
 
@@ -70,7 +71,7 @@ theorem thompsonPairCount_self_eq_zero {H Q : Subgroup G} {z u : G}
     (hQu : Q ≤ Subgroup.centralizer ({u} : Set G)) :
     InvolutionCounting.thompsonPairCount u z z = 0 := by
   have hQnorm := point_subgroup_normalized hQclass
-  have hu2 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu2 := mul_self_of_orderOf_eq_two hu
   refine Nat.card_eq_zero.mpr (Or.inl ⟨fun p => ?_⟩)
   obtain ⟨⟨⟨k, hk⟩, -⟩, h2Q, hsq⟩ :=
     (mem_thompsonPairs_self_iff h hQ hQclass hu hUH hzpairs p).mp p.2
@@ -107,7 +108,7 @@ theorem thompsonPairCount_self_eq_mul {H Q : Subgroup G} {z u : G}
       Nat.card {v : G // v ∈ conjugacyWithin H u ∧ v ∈ Subgroup.centralizer ({z} : Set G)} *
         Nat.card (Q ⊓ Subgroup.centralizer ({u} : Set G) : Subgroup G) := by
   have hQnorm := point_subgroup_normalized hQclass
-  have hu2 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu2 := mul_self_of_orderOf_eq_two hu
   have hzQ : z ∈ Q := by
     have hz : z ∈ conjugacyWithin H z := ⟨1, by simp⟩
     rw [← hQclass] at hz

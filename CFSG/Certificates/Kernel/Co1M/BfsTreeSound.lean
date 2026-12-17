@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Co1.Module.PairsCheckInputs
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
 import Mathlib.Data.List.GetD
+import CFSG.Shared.Mathlib.Data.List.GetD
 
 public section
 
@@ -12,31 +13,6 @@ namespace CFSG.KC.Co1M
 
 open CFSG.KC.BfsT CFSG.Sporadic.Co1.Module.Pairs CFSG.KC.Loop CFSG.KLie.CT CFSG.KC.M1F2
   CFSG.KC.Co1F2
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by
-  cases a <;> rfl
-
-private theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (k : Nat), getL x L k = L.getD k x
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, k + 1 => getL_eq x L k
-
-private theorem getL_lt {L : List Nat} {k : Nat} (hk : k < L.length) : getL 0 L k = L[k] := by
-  rw [getL_eq, List.getD_eq_getElem _ _ hk]
-
-private theorem lenL_eq : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenL_eq L)
 
 private theorem preK_iff (w : Nat) : ∀ (L : List Nat) (c : Nat), c ≤ L.length →
     (preK L c w = true ↔ ∃ k < c, getL 0 L k = w)
@@ -47,7 +23,7 @@ private theorem preK_iff (w : Nat) : ∀ (L : List Nat) (c : Nat), c ≤ L.lengt
   | y :: L, 0, _ => ⟨(fun h => nomatch h), fun ⟨_, hk, _⟩ => absurd hk (Nat.not_lt_zero _)⟩
   | y :: L, c + 1, hc => by
     change CFSG.KLie.CT.orB (Nat.beq y w) (preK L c w) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, Nat.beq_eq, preK_iff w L c (by simp at hc; omega)]
+    rw [HeAutK.oB_eq, Bool.or_eq_true, Nat.beq_eq, preK_iff w L c (by simp at hc; omega)]
     constructor
     · rintro (h | ⟨k, hk, e⟩)
       · exact ⟨0, Nat.succ_pos _, h⟩
@@ -67,7 +43,7 @@ private theorem runK_cons (f : Nat → Nat → Nat) (L P B : List Nat) (n x : Na
       stepK f L P B n x h 1 c fun c => runK f L P B n xs (Nat.succ h) c)) = _
   have e : Nat.blt h c = decide (h < c) := by
     rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-  rw [strictB_eq, strictB_eq, andB_eq, e]
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, e]
 
 private theorem stepK_cases {f : Nat → Nat → Nat} {L P B : List Nat} {n x h l c : Nat}
     {k : Nat → Bool} (hr : stepK f L P B n x h l c k = true) :
@@ -75,10 +51,10 @@ private theorem stepK_cases {f : Nat → Nat → Nat} {L P B : List Nat} {n x h 
       (preK L c (f l x) = false ∧ c < n ∧ getL 0 L c = f l x ∧ getL 0 P c = h ∧
         getL 0 B c = l ∧ k (c + 1) = true) := by
   unfold stepK at hr
-  rw [strictB_eq, bIf_eq] at hr
+  rw [SurjK.Pf.strictB_m, KS.ON.bIfE] at hr
   cases hp : preK L (c) (f l x)
   · rw [hp] at hr
-    simp only [Bool.false_eq_true, ↓reduceIte, andB_eq, Bool.and_eq_true, Nat.blt_eq,
+    simp only [Bool.false_eq_true, ↓reduceIte, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq,
       Nat.beq_eq, Nat.succ_eq_add_one] at hr
     exact Or.inr ⟨rfl, hr.1.1, hr.1.2, hr.2.1.1, hr.2.1.2, hr.2.2⟩
   · rw [hp] at hr
@@ -218,8 +194,8 @@ theorem bfsTree_sound {f : Nat → Nat → Nat} {w0 cap : Nat} {L P B : List Nat
     (_h : bfsK f w0 cap L P B = true) :
     bfsTree f w0 cap = (L.toArray, P.toArray, B.toArray) := by
   unfold bfsK at _h
-  rw [strictB_eq, lenL_eq] at _h
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq, lenL_eq] at _h
+  rw [SurjK.Pf.strictB_m, Co1Sub.lenL_eq_length] at _h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq, Co1Sub.lenL_eq_length] at _h
   obtain ⟨⟨⟨hn0, hcap⟩, hPn, hBn⟩, ⟨hL0, hP0, hB0⟩, hrun⟩ := _h
   have hI0 : BInv L P B L.length 1 (#[w0], #[0], #[0]) := by
     refine ⟨Nat.le_refl 1, hn0, ⟨rfl, fun k hk => ?_⟩, ⟨rfl, fun k hk => ?_⟩,

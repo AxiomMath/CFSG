@@ -11,14 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 
-private theorem q2cCover_ggBeta_eq_ggInducedAut_gamma {G : Type} [Group G] {L B Bs : Subgroup G}
-    {R : Type} [Group R] (θ : L ⧸ Subgroup.center L ≃* R)
-    (hBBs : B ≤ Bs) (hBN : B ≤ Subgroup.normalizer (L : Set G))
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) (b : B) :
-    ggBeta L θ hBN b = ggInducedAut θ (ggGamma L hN ⟨b, hBBs b.2⟩) := by
-  rw [ggBeta_eq, ggLAut_eq_ggInducedAut]
-  congr 1
-
 private theorem q2cCover_layer_unique_component {X : Type} [Group X] [Finite X]
     {u : MulAut X} {J : Subgroup X}
     (hJ : CFSG.Open.IsComponentOf J (ggAutFixedSubgroup u))

@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec8.Hering611Defs
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -35,7 +36,7 @@ theorem card_le_of_centralizes_quot (C : Cfg611 G A c L E T d S K)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hst := C.standing
   set θK := inSubgroup (aschbacherSolvableCore 3) K with hθK
-  obtain ⟨-, hθ3⟩ := Sec6.theta_solvable_and_not_dvd K
+  obtain ⟨-, hθ3⟩ := Item422Proof.inSubgroup_theta_solvable_coprime K
   have hK2 : 2 ∣ Nat.card K :=
     hKev.trans (Subgroup.card_quotient_dvd_card (aschbacherSolvableCore 3 K))
   obtain ⟨x, hx2⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 hK2
@@ -51,7 +52,7 @@ theorem card_le_of_centralizes_quot (C : Cfg611 G A c L E T d S K)
   have hZK : Z ≤ Subgroup.normalizer (K : Set G) := fun z hz =>
     ((Sec6.mem_thetaQuotCentralizer_iff).mp (hZc hz)).1
   have hZN : Z ≤ Subgroup.normalizer (N : Set G) := by
-    apply Sec6.le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro z hz y hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       have hzx : (x : G)⁻¹ * (z * (x : G) * z⁻¹) ∈ θK :=
@@ -70,7 +71,7 @@ theorem card_le_of_centralizes_quot (C : Cfg611 G A c L E T d S K)
         ((Subgroup.mem_normalizer_iff.mp (Sec6.normalizer_le_normalizer_theta K (hZK hz)) y).mp hy)
   obtain ⟨R, hZR⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
-      3 Nat.prime_three Z N (Sec5.isPGroup_of_isElemAbelian hZe) hN3 hZN 2 Nat.prime_two
+      3 Nat.prime_three Z N (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hZe) hN3 hZN 2 Nat.prime_two
   set RG := (R : Subgroup N).map N.subtype with hRG
   have hRG2 : IsPGroup 2 RG := R.isPGroup.map N.subtype
   have hRG1 : RG ≠ ⊥ := by
@@ -188,12 +189,6 @@ theorem kF611RankA9_of (h45 : Sec4.Item4_5) :
     Sec4.IsTripleCover X Blueprint.NativeSporadic.J3 →
     ∀ Y : Subgroup (MulAut X), CFSG.Assembly.IsElemAbelian 3 Y → Nat.card Y ≤ 27
 
-theorem two_dvd_card_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) :
-    2 ∣ Nat.card Q := by
-  by_contra h
-  exact Sec11.fieldCent_not_isSolvable hQ
-    (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.mpr (by omega)))
-
 theorem kF611RankJ3Cover_of (h45 : Sec4.Item4_5) (hAut : AutJ3CoverRank) :
     ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G) (L E T : Subgroup G) (d : G)
       (S K : Subgroup G), Cfg611 G A c L E T d S K →
@@ -204,7 +199,7 @@ theorem kF611RankJ3Cover_of (h45 : Sec4.Item4_5) (hAut : AutJ3CoverRank) :
   have hKd : K ∈ thetaComponentsAt 3 d := lZeroStarAt_subset A d C.mem_K
   have hKq : IsQuasisimple (K ⧸ aschbacherSolvableCore 3 K) :=
     Sec6.isQuasisimple_of_mem_thetaComponentsAt hKd
-  exact card_le_of_aut_bound h45 C (two_dvd_card_of_isQuasisimple hKq)
+  exact card_le_of_aut_bound h45 C (SectionRank.QTK.CentreFact.two_dvd_card_of_quasisimple_layer hKq)
     (fun Y hY => hAut _ hKq.1 hcov Y hY) hXe hXd
 
 end Narrow

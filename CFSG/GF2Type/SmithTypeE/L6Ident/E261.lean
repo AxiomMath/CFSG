@@ -4,6 +4,8 @@ public import CFSG.GF2Type.SmithTypeE.L6Ident.Ident
 public import CFSG.GF2Type.SmithTypeE.L6Ident.Simple
 public import CFSG.GF2Type.SmithTypeE.L6Ident.Lift
 public import CFSG.GF2Type.SmithTypeE.L6.E23Four
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 
@@ -19,14 +21,6 @@ open CFSG.SmithE (applyCols)
 open CFSG.LargeExtraspecial.SMod20 (V decode decode_apply)
 open scoped MatrixGroups
 
-theorem decode_code' (v : V) : decode (SMG.code v) = v := by
-  funext m
-  rw [decode_apply, SMG.testBit_code]
-  simp only [m.2, ↓reduceDIte]
-  generalize v m = a
-  revert a
-  decide
-
 theorem code_decode' {c : Nat} (hc : c < 2 ^ 20) : SMG.code (decode c) = c := by
   apply Nat.eq_of_testBit_eq
   intro i
@@ -37,15 +31,10 @@ theorem code_decode' {c : Nat} (hc : c < 2 ^ 20) : SMG.code (decode c) = c := by
   · exact (Nat.testBit_lt_two_pow (lt_of_lt_of_le hc (Nat.pow_le_pow_right (by norm_num)
       (by omega)))).symm
 
-theorem applyCols_tvCols_lt' {k : Nat} (hk : k < 1953)
-    (c : Nat) : applyCols (tvCols k) c < 2 ^ 20 :=
-  SMG.applyCols_lt (fun m hm => (tvInv_parts hk m (by
-    simpa [CFSG.SmithL6.tvCols] using hm)).1) c
-
 theorem code_tvEquiv {k : Nat} (hk : k < 1953) (v : V) :
     SMG.code (tvEquiv k v) = applyCols (tvCols k) (SMG.code v) := by
-  conv_lhs => rw [← decode_code' v]
-  rw [tvEquiv_decode hk, code_decode' (applyCols_tvCols_lt' hk _)]
+  conv_lhs => rw [← L6.decode_code v]
+  rw [tvEquiv_decode hk, code_decode' (L6.applyCols_tv_lt hk _)]
 
 section E261
 
@@ -64,16 +53,6 @@ theorem acts_of_compat {S : Setting G} {φ : S.Qt ≃ₗ[ZMod 2] (Fin 20 → ZMo
     SMG.Acts S φ c (applyCols (tvCols k)) := by
   intro u hu
   rw [hcomp c hc h0 u hu, hψ, rhoMod_tvP, code_tvEquiv k.2]
-
-theorem inv_mul_mem_QG_of_ρ_eq (S : Setting G) {a b : S.M} (h : S.ρ a = S.ρ b) :
-    (a : G)⁻¹ * b ∈ S.QG := by
-  have h1 : S.ρ (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
-  exact (S.ρ_eq_one_iff (a⁻¹ * b)).mp h1
-
-theorem ρ_eq_of_inv_mul_mem_QG (S : Setting G) {a b : S.M} (h : (a : G)⁻¹ * b ∈ S.QG) :
-    S.ρ a = S.ρ b := by
-  have h1 := (S.ρ_eq_one_iff (a⁻¹ * b)).mpr h
-  rwa [map_mul, map_inv, inv_mul_eq_one] at h1
 
 omit
   [Finite G] in
@@ -149,7 +128,7 @@ theorem mem_of_acts (h34a : SmithL6E34a) (h34b : SmithL6E34b) (hE : SmithL6E23a)
   have hbK : b ∈ K := hQK (mem_inf.mpr ⟨hbQ, mem_cent2.mpr ⟨hbt, hbu⟩⟩)
   obtain ⟨hb, rfl⟩ := isConj_iff.mp hbD
   have hyQb : hb⁻¹ * (g * S.z * g⁻¹) * hb ∈ S.QG := by
-    have hQ : g⁻¹ * (hb * S.z * hb⁻¹) * g ∈ S.QG := (SME.mem_Qa_iff S g _).mp hbQa
+    have hQ : g⁻¹ * (hb * S.z * hb⁻¹) * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g _).mp hbQa
     refine SME.mem_Qa_symm S hQ fun e => hyQ ?_
     rw [← e]
     exact hbQ

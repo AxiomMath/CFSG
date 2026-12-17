@@ -9,6 +9,12 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.LayerListK
 import CFSG.LocalAnalysis.SteinbergBKOddNormalQuotientStandard
 import CFSG.LocalAnalysis.EvenBN.GMSK.LayerRankOneBender
 public import CFSG.CGT.Timmesfeld75.GoldschmidtMilestone
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -17,23 +23,6 @@ namespace CFSG.LocalAnalysis.EvenBN.LinearThree
 open Subgroup CFSG.Open CFSG.Blueprint
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.OddStandard.Seitz77 (Datum)
-
-theorem exists_ne_one_mem_centralizer_of_pGroup
-    {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime] {T U : Subgroup H}
-    (hT : IsPGroup p T) (hUT : U ≤ T) (hUn : T ≤ normalizer (U : Set H)) (hU : U ≠ ⊥) :
-    ∃ u ∈ U, u ≠ 1 ∧ u ∈ centralizer (T : Set H) := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨y, hy.1, fun h => hy1 (Subtype.ext (Subtype.ext h)), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
 
 namespace WData
 
@@ -148,7 +137,7 @@ theorem mem_normalizer_adj_of_commute (w : WData d Vi q) (hWV : Vi ≤ d.V) {x :
     (x : G) ∈ normalizer ((Vi ⊔ zpowers d.t : Subgroup G) : Set G) := by
   obtain ⟨y, hy, c, hct, hxy⟩ := w.exists_eq_mul_of_commute hx
   have hyE : y ∈ normalizer ((Vi ⊔ zpowers d.t : Subgroup G) : Set G) :=
-    (w.sup_le_inf_centralizer (mem_sup_left hy)).1
+    (w.sup_le_inf_centralizer (Subgroup.mem_sup_left hy)).1
   have hcN : c ∈ w.N := by
     have : c = y⁻¹ * x := by rw [hxy]; group
     rw [this]
@@ -156,7 +145,7 @@ theorem mem_normalizer_adj_of_commute (w : WData d Vi q) (hWV : Vi ≤ d.V) {x :
   have hcE : c ∈ normalizer ((Vi ⊔ zpowers d.t : Subgroup G) : Set G) :=
     mem_normalizer_adj d hWV (w.mem_normalizer_Vi hcN hct) (by
       rw [hct, mul_inv_cancel_right]
-      exact mem_sup_right (mem_zpowers _))
+      exact Subgroup.mem_sup_right (mem_zpowers _))
   rw [hxy]
   exact mul_mem hyE hcE
 
@@ -165,7 +154,7 @@ theorem commute_of_mem_normalizer_adj (w : WData d Vi q) {x : w.N}
     (hx : (x : G) ∈ normalizer ((Vi ⊔ zpowers d.t : Subgroup G) : Set G)) :
     w.projBar x * w.tbar = w.tbar * w.projBar x := by
   have ht' : (x : G) * d.t * (x : G)⁻¹ ∈ Vi ⊔ zpowers d.t :=
-    (mem_normalizer_iff.mp hx d.t).mp (mem_sup_right (mem_zpowers _))
+    (mem_normalizer_iff.mp hx d.t).mp (Subgroup.mem_sup_right (mem_zpowers _))
   have htV : (x : G) * d.t * (x : G)⁻¹ ∉ Vi := fun h1 => by
     have h2 := (mem_normalizer_iff.mp x.2 d.t).mpr (w.le_W h1)
     exact w.t_not_mem h2
@@ -210,7 +199,7 @@ theorem levBar_injective (w : WData d Vi q) (D : LeviData A Vi K) :
   have hB1 : ∀ v : Fin 2 → K, (B : Matrix (Fin 2) (Fin 2) K) *ᵥ v = v := by
     intro v
     have hc : D.lev B * D.ι (Multiplicative.ofAdd v) = D.ι (Multiplicative.ofAdd v) * D.lev B :=
-      comm_of_isElemAbelian w.elem (w.le_W h2) (w.le_W (D.ι_mem_W _))
+      RankThreeTheoremC.parity_comm w.elem (w.le_W h2) (w.le_W (D.ι_mem_W _))
     have h3 := D.lev_conj B (Multiplicative.ofAdd v)
     rw [hc, mul_inv_cancel_right, toAdd_ofAdd] at h3
     exact (Multiplicative.ofAdd.injective (D.ι_injective h3)).symm
@@ -236,7 +225,7 @@ theorem commutator_levRange [Finite K] [CharP K 2] (hK : 3 ≤ Nat.card K)
     (D : LeviData A Vi K) : ⁅D.lev.range, D.lev.range⁆ = D.lev.range := by
   obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) hK
   have hperf : commutator (SL2 K) = ⊤ :=
-    Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+    Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
   rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, hperf]
 
 omit [Finite G] in
@@ -246,7 +235,7 @@ theorem commutator_parabolic_le (D : LeviData A Vi K) :
   have hdec : ∀ x ∈ A ⊓ normalizer (Vi : Set G), ∃ m ∈ M, ∃ l : Kˣ, x = m * D.tor l := by
     intro x hx
     obtain ⟨u, l, B, rfl⟩ := (D.mem_normalizer_iff x hx.1).mp hx.2
-    refine ⟨D.ι u * D.lev B, mul_mem (mem_sup_left (D.ι_mem_W u)) (mem_sup_right ⟨B, rfl⟩),
+    refine ⟨D.ι u * D.lev B, mul_mem (Subgroup.mem_sup_left (D.ι_mem_W u)) (Subgroup.mem_sup_right ⟨B, rfl⟩),
       l, ?_⟩
     rw [mul_assoc, D.tor_comm l B, ← mul_assoc]
   have htorM : ∀ l : Kˣ, ∀ m ∈ M, D.tor l * m * (D.tor l)⁻¹ ∈ M := by
@@ -254,11 +243,11 @@ theorem commutator_parabolic_le (D : LeviData A Vi K) :
     have hle : M ≤ M.comap (MulAut.conj (D.tor l)).toMonoidHom := by
       refine sup_le (fun v hv => ?_) ?_
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left ((mem_normalizer_iff.mp (D.tor_mem_normalizer l) v).mp hv)
+        exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (D.tor_mem_normalizer l) v).mp hv)
       · rintro _ ⟨B, rfl⟩
         rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, D.tor_comm l B,
           mul_inv_cancel_right]
-        exact mem_sup_right ⟨B, rfl⟩
+        exact Subgroup.mem_sup_right ⟨B, rfl⟩
     intro m hm
     have := hle hm
     rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
@@ -439,7 +428,7 @@ theorem exists_sylow_centralizer_Lbar {f : ℕ} (hf : 3 ≤ f) {V₁ V₂ : Subg
     have hsv : s * v * s⁻¹ = v := by
       rw [mem_centralizer_iff.mp hvC s hs, mul_inv_cancel_right]
     set e := s * l * s⁻¹ * l⁻¹ with he_def
-    have hev' : e * v' = v' * e := comm_of_isElemAbelian w.elem he (w.le_W hv')
+    have hev' : e * v' = v' * e := RankThreeTheoremC.parity_comm w.elem he (w.le_W hv')
     have key : s * v' * s⁻¹ = v' := by
       calc s * v' * s⁻¹ = s * (l * v * l⁻¹) * s⁻¹ := by rw [hBm]
         _ = (e * l) * (s * v * s⁻¹) * (e * l)⁻¹ := by rw [he_def]; group
@@ -506,7 +495,7 @@ theorem isSimpleGroup_of_mulEquiv_SL2 {H : Type*} [Group H] {J : Subgroup H} {k 
 
 theorem exists_mul_ne_of_mulEquiv_SL2 {H : Type*} [Group H] {J : Subgroup H} {k : Type}
     [Field k] (φ : J ≃* Matrix.SpecialLinearGroup (Fin 2) k) : ∃ x y : J, x * y ≠ y * x := by
-  obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := k)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
   exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
 
 theorem odd_index_of_odd_index_map {X : Type*} [Group X] [Finite X] (R : Subgroup X) [R.Normal]
@@ -607,7 +596,7 @@ theorem Ltil_not_normal {f : ℕ} (hf : 3 ≤ f)
         _ = w.ttil * (g * n) := by group
     have e : n = g⁻¹ * (g * n) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (inv_mem hg)) (mem_sup_right hgn)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hg)) (Subgroup.mem_sup_right hgn)
   have hodd1 : ¬ 2 ∣ (centralizer ({w.ttil} : Set w.Ntil)).index := by
     have h1 := ABGLocalTools.relIndex_sup_eq_relIndex_of_normal C
       (centralizer ({w.ttil} : Set w.Ntil))
@@ -651,7 +640,7 @@ theorem isSylowOf_centralizer_W (w : WData d Vi q) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := centralizer (w.W : Set G) with hC
   have hWC : w.W ≤ C := fun x hx =>
-    mem_centralizer_iff.mpr fun y hy => comm_of_isElemAbelian w.elem hy hx
+    mem_centralizer_iff.mpr fun y hy => RankThreeTheoremC.parity_comm w.elem hy hx
   have htC : d.t ∈ normalizer (C : Set G) :=
     Subgroup.mem_normalizer_fintype fun x hx => w.conj_mem_centralizer_W w.t_norm hx
   set M : Subgroup G := C ⊔ zpowers d.t with hM
@@ -761,7 +750,7 @@ theorem N_ne_top [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) {f : 
     have : 1 < (2 ^ f) ^ 4 := Nat.one_lt_pow (by norm_num) (Nat.one_lt_two_pow (by omega))
     omega
   · obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (comm_of_isElemAbelian w.elem (h1 ▸ mem_top a) (h1 ▸ mem_top b))
+    exact hab (RankThreeTheoremC.parity_comm w.elem (h1 ▸ mem_top a) (h1 ▸ mem_top b))
 
 theorem not_two_dvd_relIndex_ttil (w : WData d Vi q) {K : Type} [Field K] (D : LeviData A Vi K)
     (hS : ∀ S : Sylow 2 (centralizer (w.Ltil D.lev.range : Set w.Ntil)), Nat.card S = 2) :
@@ -870,7 +859,7 @@ theorem caseA_or_caseB_of_layerOutcome {f : ℕ} (hf : 3 ≤ f) {V₁ V₂ : Sub
     · have : Nontrivial (w.Ltil D.lev.range) := by
         have := hstd.isSimpleGroup
         infer_instance
-      exact absurd hsimp (not_isSimpleGroup_of_mulEquiv_prod ψ)
+      exact absurd hsimp (not_isSimpleGroup_of_equiv_prod ψ)
     · exact hA
     · exact absurd hU (WData.not_lieModel_PSU3 (by omega) w)
     · exact absurd hL (hL3 hlayer hsimp)

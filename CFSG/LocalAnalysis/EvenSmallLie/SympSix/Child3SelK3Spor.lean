@@ -1,8 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3Mathieu
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3SporCheck
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3SporCheckB
 public import CFSG.Sporadic.Schreier.PairJ2Order
 public import CFSG.Sporadic.Schreier.PairHSOrder
 public import CFSG.Sporadic.Schreier.PairMcLOrder
@@ -11,6 +9,15 @@ public import CFSG.Sporadic.SuzOddCore.SmallModel
 public import CFSG.Sporadic.SuzOddCore.SmallChain
 public import CFSG.Sporadic.Schreier.Co3Order
 public import CFSG.Sporadic.Co2Cert.Order
+import Certificates.Kernel.LocalComp.K3Co2
+import Certificates.Kernel.LocalComp.K3Co3
+import Certificates.Kernel.LocalComp.K3HS
+import Certificates.Kernel.LocalComp.K3He
+import Certificates.Kernel.LocalComp.K3J2
+import Certificates.Kernel.LocalComp.K3McL
+import Certificates.Kernel.LocalComp.K3Suz
+public import Certificates.Certificate3957
+public import Certificates.Certificate3958
 
 public section
 
@@ -30,7 +37,7 @@ theorem k3_j2P : K3 j2P :=
       (rep_ofNatArr (by norm_num) (rep_j2StrongPerm (by norm_num)))
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    j2K3_check (a := 3) (m := 22400) (by rw [card_j2P]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.J2.check_ok (a := 3) (m := 22400) (by rw [card_j2P]; norm_num) (by norm_num) rfl
 
 
 theorem excluded_J2 : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .J2) :=
@@ -50,7 +57,7 @@ theorem k3_hsP : K3 hsP :=
       (rep_ofNatArr (by norm_num) (rep_hsGen (by norm_num)))
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    hsK3_check (a := 2) (m := 4928000) (by rw [card_hsP]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.HS.check_ok (a := 2) (m := 4928000) (by rw [card_hsP]; norm_num) (by norm_num) rfl
 
 
 theorem excluded_HS : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .HS) :=
@@ -70,7 +77,7 @@ theorem k3_mclP : K3 mclP :=
       (rep_ofNatArr (by norm_num) (rep_mclGen (by norm_num)))
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    mclK3_check (a := 6) (m := 1232000) (by rw [card_mclP]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.McL.check_ok (a := 6) (m := 1232000) (by rw [card_mclP]; norm_num) (by norm_num) rfl
 
 
 theorem excluded_McL : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .McL) :=
@@ -89,7 +96,7 @@ theorem k3_heP : K3 heP :=
     (pair_gens (rep_ofNatArr (by norm_num) (rep_heGen (by norm_num)))
       (rep_ofNatArr (by norm_num) (rep_heGen (by norm_num)))
       (heGenPerm_mem (by norm_num)) (heGenPerm_mem (by norm_num)))
-    heK3_check (a := 3) (m := 149273600) (by rw [card_heP]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.He.check_ok (a := 3) (m := 149273600) (by rw [card_heP]; norm_num) (by norm_num) rfl
 
 
 theorem excluded_He : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .He) :=
@@ -108,7 +115,7 @@ theorem k3_suzM : K3 suzM :=
     (pair_gens (rep_ofNatArr (by norm_num) rep_b0) (rep_ofNatArr (by norm_num) rep_b1)
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    suzK3_check (a := 7) (m := 205004800) (by rw [suzM_card_chain]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.Suz.check_ok (a := 7) (m := 205004800) (by rw [CFSG.Sporadic.SuzOddCore.suzM_card]; norm_num) (by norm_num) rfl
 
 
 theorem excluded_Suz : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .Suz) :=
@@ -127,7 +134,7 @@ theorem k3_co3P : K3 co3P :=
     (pair_gens (rep_ofNatArr (by norm_num) (rep_co3GenPerm (by norm_num)))
       (rep_ofNatArr (by norm_num) (rep_co3GenPerm (by norm_num)))
       (co3GenPerm_mem 0 (by norm_num)) (co3GenPerm_mem 1 (by norm_num)))
-    co3K3_check (a := 7) (m := 226688000) (by rw [card_co3P]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.Co3.check_ok (a := 7) (m := 226688000) (by rw [card_co3P]; norm_num) (by norm_num) rfl
 
 
 theorem excluded_Co3 : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .Co3) :=
@@ -147,7 +154,7 @@ theorem k3_co2P : K3 co2P :=
       (rep_ofNatArr (by norm_num) (rep_co2Gen (by norm_num)))
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    co2K3_check (a := 6) (m := 58032128000) (by rw [card_co2P]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.Co2.check_ok (a := 6) (m := 58032128000) (by rw [card_co2P]; norm_num) (by norm_num) rfl
 
 
 theorem excluded_Co2 : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .Co2) :=

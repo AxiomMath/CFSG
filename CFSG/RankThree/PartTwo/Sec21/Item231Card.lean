@@ -27,7 +27,7 @@ theorem item231IStar_of_item222 (h226 : Item226) (h229 : Item229) (h2130 : Item2
   have hK := hKW G A E U c L hpair
   have hle := closure_dStar_le_starOf_iGroup h222 hpair hK
   have hAI := le_iGroup h2130 h222 hpair hK
-  have hAe' := isElemAbelian_subgroupOf hpair.mem_S.1.1 (iGroup A)
+  have hAe' := LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hpair.mem_S.1.1 (iGroup A)
   have hcardA' : Nat.card (A.subgroupOf (iGroup A)) = Nat.card A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm

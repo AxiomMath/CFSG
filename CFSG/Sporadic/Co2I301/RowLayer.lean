@@ -11,8 +11,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Co2Cert CFSG.Spo
   CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S8 CFSG.LocalAnalysis.GLTheoremA.H301
 
 
-private theorem locZ_mem_P : locZ ∈ co2P := locC_le_P (locQ_le_C locZ_mem_Q)
-
 private theorem commute_locZ_of_mem_locQ {q : Equiv.Perm (Fin 2300)} (hq : q ∈ locQ) :
     Commute q locZ :=
   Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 locZ_mem_centerIn_Q).2 q hq
@@ -80,7 +78,7 @@ private theorem closure_dzs_le_P : Subgroup.closure {dP, locZ, sP} ≤ co2P := b
   refine (Subgroup.closure_le _).2 ?_
   rintro g (rfl | rfl | rfl)
   · exact locC_le_P gens_mem_locC.1
-  · exact locZ_mem_P
+  · exact Co2Schreier.locZ_mem
   · exact locC_le_P gens_mem_locC.2.1
 
 private theorem dzs_mem_closure (i j k : ℕ) :
@@ -174,10 +172,6 @@ private theorem exists_ne_K0' : ∃ a b : ↥(K0.subgroupOf co2P), a * b ≠ b *
     ⟨⟨k2P, K0_le_P h2⟩, Subgroup.mem_subgroupOf.2 h2⟩, fun h => k1P_mul_k2P_ne ?_⟩
   exact congrArg (fun y : ↥(K0.subgroupOf co2P) => ((y : ↥co2P) : Equiv.Perm (Fin 2300))) h
 
-private theorem catalogIs_isA6 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 6)) :
-    catalogIs S isA6 :=
-  ⟨TauCeti.CFSGIndex.alternating 6 (by norm_num), Or.inl rfl, ⟨e.trans (MulEquiv.refl _)⟩⟩
-
 private theorem glaPLayer_eq_K0 {H : Subgroup ↥co2P} (hK0H : K0.subgroupOf co2P ≤ H)
     (hH : ∀ g ∈ H, Commute (g : Equiv.Perm (Fin 2300)) dP ∧
       Commute (g : Equiv.Perm (Fin 2300)) locZ) :
@@ -256,7 +250,7 @@ private theorem eq_one_or_locZ {g : Equiv.Perm (Fin 2300)} (hgQ : g ∈ locQ)
   · exact absurd h512 (pow512_ne_one i j hi0 hi hj)
 
 private theorem mem_rowR0Of_iff (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) = dP) (g : ↥co2P) :
-    g ∈ rowR0Of x (locQ.subgroupOf co2P) ↔ g = 1 ∨ g = ⟨locZ, locZ_mem_P⟩ := by
+    g ∈ rowR0Of x (locQ.subgroupOf co2P) ↔ g = 1 ∨ g = ⟨locZ, Co2Schreier.locZ_mem⟩ := by
   constructor
   · intro hg
     obtain ⟨hgQ, hgx⟩ := Subgroup.mem_inf.1 hg
@@ -275,7 +269,7 @@ private theorem mem_rowR0Of_iff (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) 
       exact commute_facts.2.2.2.2.2.2.1.eq
 
 private theorem rowR0Of_eq (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) = dP) :
-    rowR0Of x (locQ.subgroupOf co2P) = Subgroup.zpowers ⟨locZ, locZ_mem_P⟩ := by
+    rowR0Of x (locQ.subgroupOf co2P) = Subgroup.zpowers ⟨locZ, Co2Schreier.locZ_mem⟩ := by
   refine le_antisymm (fun g hg => ?_)
     (Subgroup.zpowers_le.2 ((mem_rowR0Of_iff x hx _).2 (Or.inr rfl)))
   rcases (mem_rowR0Of_iff x hx g).1 hg with rfl | rfl
@@ -291,7 +285,7 @@ theorem row_K (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) = dP) :
       (locC_le_normalizer (K0_le_locC (Subgroup.mem_subgroupOf.1 hk))) q
   · obtain ⟨hgU, hgN⟩ := Subgroup.mem_inf.1 hg
     refine ⟨commute_dP_of_mem_U0 (Subgroup.mem_subgroupOf.1 hgU), commute_locZ_of_conj ?_ ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.1 hgN ⟨locZ, locZ_mem_P⟩).1
+    · exact (Subgroup.mem_normalizer_iff.1 hgN ⟨locZ, Co2Schreier.locZ_mem⟩).1
         (Subgroup.mem_subgroupOf.2 locZ_mem_Q)
     · intro q hq
       exact (Subgroup.mem_normalizer_iff''.1 hgN ⟨q, locC_le_P (locQ_le_C hq)⟩).1
@@ -307,7 +301,7 @@ theorem row_hK (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) = dP) :
 theorem row_hR0 (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) = dP) :
     Nat.card (rowR0Of x (locQ.subgroupOf co2P)) = 2 ^ Row.co2.r0exp := by
   rw [rowR0Of_eq x hx, Nat.card_zpowers]
-  have h : orderOf (⟨locZ, locZ_mem_P⟩ : ↥co2P) = 2 :=
+  have h : orderOf (⟨locZ, Co2Schreier.locZ_mem⟩ : ↥co2P) = 2 :=
     orderOf_eq_prime (Subtype.ext (by simpa using locZ_sq)) fun h =>
       locZ_ne_one (congrArg Subtype.val h)
   rw [h]
@@ -317,9 +311,9 @@ theorem row_hK6 (x : ↥co2P) (hx : (x : Equiv.Perm (Fin 2300)) = dP) :
     rowKOf Row.co2.prime x (locQ.subgroupOf co2P) =
       GLAPLayer Row.co2.prime (Subgroup.centralizer ({x} : Set ↥co2P) ⊓
         Subgroup.centralizer (centerOf (rowR0Of x (locQ.subgroupOf co2P)) : Set ↥co2P)) := by
-  have hzR : (⟨locZ, locZ_mem_P⟩ : ↥co2P) ∈ rowR0Of x (locQ.subgroupOf co2P) :=
+  have hzR : (⟨locZ, Co2Schreier.locZ_mem⟩ : ↥co2P) ∈ rowR0Of x (locQ.subgroupOf co2P) :=
     (mem_rowR0Of_iff x hx _).2 (Or.inr rfl)
-  have hzc : (⟨locZ, locZ_mem_P⟩ : ↥co2P) ∈ centerOf (rowR0Of x (locQ.subgroupOf co2P)) := by
+  have hzc : (⟨locZ, Co2Schreier.locZ_mem⟩ : ↥co2P) ∈ centerOf (rowR0Of x (locQ.subgroupOf co2P)) := by
     refine Subgroup.mem_map.2 ⟨⟨_, hzR⟩, Subgroup.mem_center_iff.2 fun h => Subtype.ext ?_, rfl⟩
     rcases (mem_rowR0Of_iff x hx h).1 h.2 with h1 | h1 <;>
       simp only [Subgroup.coe_mul, h1, one_mul, mul_one]

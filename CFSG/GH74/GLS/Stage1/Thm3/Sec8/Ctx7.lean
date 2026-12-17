@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -11,10 +15,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage1.Thm2.Recip
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm3.Sec6
 open scoped commutatorElement Pointwise
-
-theorem conjugate_card {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card ↥(conjugate H g) = Nat.card ↥H := by
-  rw [conjugate_eq_comap]; exact Basic.card_comap_conj H g
 
 theorem not_comm_of_isDihedralTwoGroup {Y : Type} [Group Y] {n : ℕ} (h : IVK.IsDihedralTwoGroup Y n)
     (h8 : 8 ≤ Nat.card Y) : ∃ a b : Y, a * b ≠ b * a := by
@@ -113,12 +113,12 @@ theorem cent_le_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K
       rw [hxc a ha]
       simpa using haK₁
     have haK₂ : a ∈ K₂ := by
-      have : a ∈ conjugate K₁ x := mem_conjugate_iff.2 hxa
+      have : a ∈ conjugate K₁ x := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 hxa
       rwa [hx1] at this
     have haP : a ∈ Pof S K₁ ⊓ Pof S K₂ := ⟨ha.2, ⟨ha.2.1, haK₂⟩⟩
     rwa [hs.P_inf hII] at haP
   have h1 := Subgroup.card_le_of_le hle
-  have h2 := M.card_zpowers_of_sq hs.z_sq hs.z_ne
+  have h2 := card_zpowers_of_sq hs.z_sq hs.z_ne
   have h3 := hs.four_le_V₁ hII hq
   omega
 
@@ -135,16 +135,16 @@ theorem V₁V_comm (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipro
 
 theorem cyc_V₁_comm (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ∀ a ∈ Vof S K₁ W₂, ∀ b ∈ Vof S K₁ W₂, a * b = b * a :=
-  Basic.cyclic_comm hs.V₁_cyclic
+  commute_of_isCyclic hs.V₁_cyclic
 
 theorem cyc_V_comm (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ∀ a ∈ conjugate (Vof S K₁ W₂) h, ∀ b ∈ conjugate (Vof S K₁ W₂) h, a * b = b * a :=
-  Basic.cyclic_comm hs.V₁h_cyclic
+  commute_of_isCyclic hs.V₁h_cyclic
 
 theorem A_comm (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ∀ a ∈ Aof S K₁ W₂ h, ∀ b ∈ Aof S K₁ W₂ h, a * b = b * a :=
-  Basic.comm_sup_of_comm hs.cyc_V₁_comm hs.cyc_V_comm (hs.V₁V_comm hII hq hrec)
+  comm_sup_of_comm hs.cyc_V₁_comm hs.cyc_V_comm (hs.V₁V_comm hII hq hrec)
 
 theorem A_le_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : Aof S K₁ W₂ h ≤ S1 S K₁ :=
@@ -153,7 +153,7 @@ theorem A_le_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocit
 
 theorem A_le_S (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : Aof S K₁ W₂ h ≤ S :=
-  (hs.A_le_S1 hII hq hrec).trans S1_le_S
+  (hs.A_le_S1 hII hq hrec).trans Sec7.Cfg7.S1_le_S
 
 theorem exists_k (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ∃ k : ℕ, 2 ≤ k ∧ Nat.card ↥(Vof S K₁ W₂) = 2 ^ k := by

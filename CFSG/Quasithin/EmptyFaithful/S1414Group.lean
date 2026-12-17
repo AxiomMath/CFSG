@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1417Setup
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.C1GNNotation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,32 +23,16 @@ theorem characteristic_thompsonJ (S : Subgroup G) :
       Subgroup.comap_map_eq_self_of_injective S.subtype_injective]
   rw [h]
   refine Subgroup.characteristic_iff_map_le.mpr fun φ => ?_
-  rw [thompsonJ_map_mulEquiv φ, C1GN.map_top_mulEquiv]
-
-omit [Finite G] in
-theorem thompsonJ_le_baum (T : Subgroup G) : thompsonJ T ≤ baum T := by
-  refine le_inf (C1GN.thompsonJ_le T) fun x hx => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro e he
-  have heC : e ∈ Subgroup.centralizer (thompsonJ T : Set G) :=
-    (C1GN.omegaOneCenterOf_le_centerOf (thompsonJ T) he).2
-  exact (Subgroup.mem_centralizer_iff.mp heC x hx).symm
-
-theorem thompsonJ_ne_bot {T : Subgroup G} (hT2 : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
-    thompsonJ T ≠ ⊥ := by
-  intro hbot
-  have hZ : quasithinOmegaOneCenter T ≤ thompsonJ T :=
-    (S1417.omegaOneCenter_le_omegaOneCenterOf T).trans (C1GN.omegaOneCenterOf_le_self _)
-  exact quasithinOmegaOneCenter_ne_bot hT2 hT1 (le_bot_iff.mp (hbot ▸ hZ))
+  rw [thompsonJ_map_mulEquiv φ, map_top_mulEquiv]
 
 theorem normalizer_thompsonJ_le_CGS {T : Subgroup G} (hT2 : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
     Subgroup.normalizer (thompsonJ T : Set G) ≤ CGS (baum T) := by
-  have hJb : thompsonJ T ≤ baum T := thompsonJ_le_baum T
+  have hJb : thompsonJ T ≤ baum T := C1GN.thompsonJ_le_baum T
   have hchar : ((thompsonJ T).subgroupOf (baum T)).Characteristic := by
-    have heq : thompsonJ (baum T) = thompsonJ T := B6.thompsonJ_eq_of_le hJb inf_le_left
+    have heq : thompsonJ (baum T) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJb inf_le_left
     have := characteristic_thompsonJ (baum T)
     rwa [heq] at this
-  exact le_iSup_of_le (thompsonJ T) (le_iSup_of_le hJb (le_iSup_of_le (thompsonJ_ne_bot hT2 hT1)
+  exact le_iSup_of_le (thompsonJ T) (le_iSup_of_le hJb (le_iSup_of_le (H13.thompsonJ_ne_bot' hT2 hT1)
     (le_iSup_of_le hchar le_rfl)))
 
 theorem frattini_decomp {M₁ N T : Subgroup G} (hT : IsSylowTwoOf T M₁) (hNM : N ≤ M₁)
@@ -62,7 +47,7 @@ theorem frattini_decomp {M₁ N T : Subgroup G} (hT : IsSylowTwoOf T M₁) (hNM 
   obtain ⟨n, hn, y, hy, rfl⟩ := Set.mem_mul.mp hx'
   refine ⟨n, hn, y, ⟨hy.1, ?_⟩, rfl⟩
   have hJ : thompsonJ (T ⊓ N) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le (le_inf (C1GN.thompsonJ_le T) hJN) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (le_inf (Setup.Campbell.thompsonJ_le_self' T) hJN) inf_le_left
   rw [← hJ]
   exact normalizer_le_normalizer_thompsonJ (T ⊓ N) hy.2
 
@@ -73,7 +58,7 @@ theorem thompsonJ_le_conjClosure {M₁ X T : Subgroup G} (hT : IsSylowTwoOf T M�
     refine iSup₂_le fun A hA => ?_
     have hAX : A ≤ X := (B6.le_thompsonJ hA).trans hIX
     exact B6.le_thompsonJ ⟨hAX, hA.2.1, fun B hBX hB => hA.2.2 B (hBX.trans hXM) hB⟩
-  have hJT : thompsonJ T ≤ conjClosure T X := (C1GN.thompsonJ_le T).trans (le_conjClosure T X)
+  have hJT : thompsonJ T ≤ conjClosure T X := (Setup.Campbell.thompsonJ_le_self' T).trans (le_conjClosure T X)
   exact hJX.trans (B6.thompsonJ_le_of_sylow_of_le hTX' hJT (le_normalizer_conjClosure T X))
 
 theorem gen_parabolics {X T : Subgroup G} (hT : IsSylowTwoOf T X) (hlt : T < conjClosure T X) :

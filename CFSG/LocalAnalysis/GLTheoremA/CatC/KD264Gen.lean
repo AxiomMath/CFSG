@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,22 +40,6 @@ theorem alphaHom_apply_coe (y : Y) (k : K) :
     alphaHom K hK e y (e k) = e (conjKequiv K hK y k) := by
   simp [alphaHom, alphaEquiv]
 
-theorem conj_injective_of_center (hZT : Subgroup.center T = ⊥) {x x' : T}
-    (h : MulAut.conj x = MulAut.conj x') : x = x' := by
-  have hc : x'⁻¹ * x ∈ Subgroup.center (T) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg' : x * g * x⁻¹ = x' * g * x'⁻¹ := by
-      have := DFunLike.congr_fun h g
-      simpa only [MulAut.conj_apply] using this
-    have : x'⁻¹ * x * g = g * (x'⁻¹ * x) := by
-      calc x'⁻¹ * x * g = x'⁻¹ * (x * g * x⁻¹) * x := by group
-        _ = x'⁻¹ * (x' * g * x'⁻¹) * x := by rw [hg']
-        _ = g * (x'⁻¹ * x) := by group
-    exact this.symm
-  rw [hZT, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
 @[expose] def InnerAt (p : ℕ) (T : Type) [Group T] : Prop :=
   ∀ α : MulAut T, α ^ p = 1 → ∃ x : T, α = MulAut.conj x
 
@@ -73,7 +59,7 @@ theorem psiFun_spec {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hZT : Subgroup.cen
 @[expose] noncomputable def psiHom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hZT : Subgroup.center T = ⊥) (hin : InnerAt p T) (B : Subgroup Y)
     (hB : ∀ b ∈ B, b ^ p = 1) : B →* T :=
   MonoidHom.mk' (psiFun K hK e hp hp2 hZT hin B hB) (fun b c => by
-    apply conj_injective_of_center hZT
+    apply eq_of_conj_eq_conj hZT
     simp only [map_mul (MulAut.conj), psiFun_spec, Subgroup.coe_mul, map_mul (alphaHom K hK e)])
 
 theorem psiHom_apply {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hZT : Subgroup.center T = ⊥) (hin : InnerAt p T) (B : Subgroup Y)
@@ -117,7 +103,7 @@ theorem psiHom_eq_one_iff {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hZT : Subgro
     calc (k : Y) * (b : Y) = ((b : Y) * k * (b : Y)⁻¹) * (b : Y) := by rw [hc]
       _ = (b : Y) * k := by group
   · intro h
-    apply conj_injective_of_center hZT
+    apply eq_of_conj_eq_conj hZT
     have hal : alphaHom K hK e (b : Y) = 1 := by
       ext x
       obtain ⟨k, rfl⟩ := e.surjective x
@@ -137,22 +123,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Gen
 open CFSG.Open
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem isElemAbelian_map {p : ℕ} {A : Type*} [Group A] {f : A →* Y} (_hf : Function.Injective f)
-    {S : Subgroup A} (hS : IsElemAbelian p S) : IsElemAbelian p (S.map f) := by
-  have hcomm : ∀ u ∈ S.map f, ∀ v ∈ S.map f, u * v = v * u := by
-    intro u hu v hv
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hu
-    obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 hv
-    have hst : s * t = t * s := by
-      have := hS.1.is_comm.comm (⟨s, hs⟩ : S) ⟨t, ht⟩
-      exact congrArg Subtype.val this
-    rw [← map_mul, ← map_mul, hst]
-  refine ⟨⟨⟨fun x y => Subtype.ext (hcomm x x.2 y y.2)⟩⟩, ?_⟩
-  intro x hx
-  obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.1 hx
-  rw [← hsx, ← map_pow, hS.2 s hs, map_one]
 
 omit [Finite Y] in
 theorem map_ker_psiHom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T : Type} [Group T] (hZT : Subgroup.center T = ⊥) (hin : InnerAt p T)
@@ -192,7 +162,7 @@ theorem card_le_range_of_elemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T
   set S' : Subgroup Y := S.map f with hS'def
   set C : Subgroup Y := B ⊓ Subgroup.centralizer (K : Set Y) with hCdef
   have hS' : IsElemAbelian p S' := isElemAbelian_map hf hS
-  have hC : IsElemAbelian p C := isElemAbelian_mono hB inf_le_left
+  have hC : IsElemAbelian p C := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
   have hS'K : ∀ y ∈ S', y ∈ K := by
     intro y hy
     obtain ⟨s, -, rfl⟩ := Subgroup.mem_map.1 hy
@@ -205,7 +175,7 @@ theorem card_le_range_of_elemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T
     rw [Subgroup.mem_centralizer_iff] at hcK
     exact (hcK y (hS'K y hy)).symm
   have hT : IsElemAbelian p (S' ⊔ C) :=
-    CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hS' hC hSC
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hS' hC hSC
   have hTle : Nat.card ↥(S' ⊔ C) ≤ Nat.card B := hmax (S' ⊔ C) le_top hT
   have hCN : C ≤ Subgroup.normalizer (S' : Set Y) := by
     intro c hc
@@ -244,7 +214,7 @@ theorem card_le_range_of_elemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hcen
   have hS'card : Nat.card S' = Nat.card S := Subgroup.card_map_of_injective hf
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hCN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   rw [hinf, Subgroup.card_bot, mul_one, hS'card] at hprod
   have hCker : Nat.card C = Nat.card ψ.ker := card_inf_centralizer_eq_ker hp hp2 hZT hin K hK e B hB
   have hkr := Subgroup.card_ker_mul_card_range ψ
@@ -364,7 +334,7 @@ theorem glaPLayer_ne_bot_of_comp {T : Type} [Group T] [Finite T] (K : Subgroup Y
   have hmap := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_map hp f hker hJ
   rw [centralizer_psiImage_map K hK e hp hp2 hZT hin B hB E hEB] at hmap
   have hne : J0.map f ≠ ⊥ := fun hb =>
-    CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ
+    GLTheoremB.MovingAround.glaPComponent_ne_bot' hJ
       ((Subgroup.map_eq_bot_iff_of_injective _ hfinj).1 hb)
   intro hbot
   have hle : J0.map f ≤ GLAPLayer p (K ⊓ Subgroup.centralizer (E : Set Y)) := le_sSup hmap

@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +44,7 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨hcA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLc⟩) ?_
     rw [Nat.card_zpowers, hc3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S L hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S L hLs)
       fun y hy => h3 y hy.1
   set T : Subgroup.normalizer (L : Set G) →* MulAut (lBar L) :=
     (Sec4.thetaQuotMulAut L).comp L.normalizerMonoidHom with hT
@@ -153,12 +156,12 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
             calc g⁻¹ * (y * GeneralLinearGroup.scalar (Fin 3) lam) * g
                 = g⁻¹ * y * (GeneralLinearGroup.scalar (Fin 3) lam * g) := by group
               _ = g⁻¹ * y * (g * GeneralLinearGroup.scalar (Fin 3) lam) := by
-                rw [SL3Lines.scalar_mul_comm]
+                rw [km4_scalar_comm]
               _ = g⁻¹ * y * g * GeneralLinearGroup.scalar (Fin 3) lam := by group
         _ = GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t *
             GeneralLinearGroup.scalar (Fin 3) lam := by rw [hyg]
         _ = GeneralLinearGroup.scalar (Fin 3) (l * lam) * diagUnits 1 s t := by
-            rw [mul_assoc, ← SL3Lines.scalar_mul_comm lam, ← mul_assoc, ← map_mul]
+            rw [mul_assoc, ← km4_scalar_comm lam, ← mul_assoc, ← map_mul]
     have hbb3 : ψ bb ^ 3 = 1 := by
       have : bb ^ 3 = 1 := by
         rw [hbb, ← QuotientGroup.mk_pow]
@@ -176,10 +179,10 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
     obtain ⟨l, s, t, hs, ht, hyg⟩ := hdiag y hyD
     have hst : ¬ (s = 1 ∧ t = 1) := by
       rintro ⟨rfl, rfl⟩
-      rw [SL3Lines.diagUnits_one_one_one, mul_one] at hyg
+      rw [Sec12.KS128Move.diagUnits_one, mul_one] at hyg
       have hyS : y = GeneralLinearGroup.scalar (Fin 3) l := by
         calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
-          _ = GeneralLinearGroup.scalar (Fin 3) l := by rw [hyg, conj_scalar]
+          _ = GeneralLinearGroup.scalar (Fin 3) l := by rw [hyg, LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq]
       exact hbc (hT1 b hb.1 (hTone b (hAL hb.1) y ⟨l, hyS.symm⟩ hy))
     obtain ⟨⟨μ, hμ⟩, hd⟩ := htype1 b hb y l s t ((mem_rootsOfUnity _ _).mp hs)
       ((mem_rootsOfUnity _ _).mp ht) hyg hy hst
@@ -192,7 +195,7 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
     intro a ha
     obtain ⟨y, -, hy⟩ := hyA a ha
     apply hψinj
-    rw [hy, hψz, conj_scalar]
+    rw [hy, hψz, LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq]
   have hz3 : zb ^ 3 = 1 := by
     apply hψinj
     rw [map_pow, hψz, ← map_pow, hτu3, map_one, map_one]
@@ -207,7 +210,7 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
   have hzcent : ∀ x : lBar L, zb * x = x * zb := by
     intro x
     apply hψinj
-    rw [map_mul, map_mul, hψz, SL3Lines.scalar_mul_comm]
+    rw [map_mul, map_mul, hψz, km4_scalar_comm]
   obtain ⟨y, hyL, hy3, hyAc, hy1, hycent⟩ : ∃ (y : G) (hyL : y ∈ L), y ^ 3 = 1 ∧
       (∀ a ∈ A, a * y = y * a) ∧ ((⟨y, hyL⟩ : L) : lBar L) ≠ 1 ∧
       ∀ x : lBar L, ((⟨y, hyL⟩ : L) : lBar L) * x = x * ((⟨y, hyL⟩ : L) : lBar L) := by
@@ -255,7 +258,7 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
     have hzm : zb ^ m ≠ 1 := by
       intro hzm
       apply hz1
-      rw [pow_eq_pow_mod_three hz3 m] at hzm
+      rw [pow_mod_three hz3 m] at hzm
       rcases (show m % 3 = 1 ∨ m % 3 = 2 by omega) with h | h
       · rwa [h, pow_one] at hzm
       · rw [h] at hzm
@@ -267,7 +270,7 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
     · intro x
       exact hπy ▸ (Commute.pow_left (hzcent x) m).eq
   have hyAmem : y ∈ A := by
-    have hE := Sec13.isElemAbelian_sup hAe (Sec13.isElemAbelian_zpowers hy3)
+    have hE := Sec13.isElemAbelian_sup hAe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy3)
       (fun a ha z hz => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
         exact (Commute.zpow_right (hyAc a ha) k).eq)
@@ -303,7 +306,7 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
       apply MulEquiv.ext
       intro a
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
       exact h a a.2
     rw [h1, orderOf_one] at hφ3
     omega
@@ -317,7 +320,7 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
     rw [← map_pow] at h2
     have e : (⟨w, hwN⟩ : Subgroup.normalizer (A : Set G)) ^ 3 =
         ⟨w ^ 3, Subgroup.pow_mem _ hwN 3⟩ := Subtype.ext (by simp)
-    rw [e, Sec4.normalizerMonoidHom_apply_coe] at h2
+    rw [e, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
     exact h2
   have hwA : ∀ a ∈ A, w * a * w⁻¹ ∈ A := fun a ha =>
     (Subgroup.mem_normalizer_iff.mp hwN a).mp ha
@@ -437,11 +440,11 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
       calc ψ wb * y₀ * (ψ wb)⁻¹ =
           y₀ * ψ wb * GeneralLinearGroup.scalar (Fin 3) lam * (ψ wb)⁻¹ := by rw [e1]
         _ = y₀ * (ψ wb * GeneralLinearGroup.scalar (Fin 3) lam * (ψ wb)⁻¹) := by group
-        _ = y₀ * GeneralLinearGroup.scalar (Fin 3) lam := by rw [conj_scalar]
+        _ = y₀ * GeneralLinearGroup.scalar (Fin 3) lam := by rw [LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq]
     have htr' : (lam : K) * ((y₀ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
         ((y₀ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace := by
       rw [← Sec4.trace_mul_scalar, ← hPy]
-      have := Sec4.trace_inv_conj (ψ wb)⁻¹ y₀
+      have := trace_inv_conj (ψ wb)⁻¹ y₀
       rwa [inv_inv] at this
     have hlam1 : lam = 1 := by
       apply Units.ext
@@ -467,11 +470,11 @@ theorem item2118Frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118Fra
     obtain ⟨a₁, ha₁, y₁, l₁, hy₁g, hy₁⟩ := hAst 1 (one_mem _) τu hτu
     obtain ⟨a₂, ha₂, y₂, l₂, hy₂g, hy₂⟩ := hAst τu hτu 1 (one_mem _)
     have htr1 : ((y₁ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace ≠ 0 := by
-      rw [← Sec4.trace_inv_conj g y₁, hy₁g, htrace, Units.val_one, hτuv,
+      rw [← trace_inv_conj g y₁, hy₁g, htrace, Units.val_one, hτuv,
         show (1 : K) + 1 + τ₀ = τ₀ by linear_combination h2]
       exact mul_ne_zero l₁.ne_zero hτ₀0
     have htr2 : ((y₂ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace ≠ 0 := by
-      rw [← Sec4.trace_inv_conj g y₂, hy₂g, htrace, Units.val_one, hτuv,
+      rw [← trace_inv_conj g y₂, hy₂g, htrace, Units.val_one, hτuv,
         show (1 : K) + τ₀ + 1 = τ₀ by linear_combination h2]
       exact mul_ne_zero l₂.ne_zero hτ₀0
     have hm₁ := hfr y₁ l₁ 1 τu hy₁g (hcommy a₁ ha₁ y₁ hy₁ htr1 (hno a₁ ha₁))

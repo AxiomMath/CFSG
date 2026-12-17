@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBLatticeCode
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBLatticeSpin
 public import Certificates.Certificate450108
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.Sporadic.Fi22.B450107
+import Certificates.Kernel.Sporadic.PSp45.Facts
+import CFSG.Shared.Certificates.Kernel.Sporadic.PSp45.Facts
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -13,8 +19,8 @@ open scoped commutatorElement
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Certificates (SchreierLetter)
 open CFSG.Certificates.ExtraspecialNF
-open CFSG.ComponentClassification.CatFactsSmall.PSp43
-  (x45 y45 f45 QA45 QP45 QP45_closure QA45_closure QP45_ok QA45_ok QP45_valid QA45_valid)
+open CFSG.ComponentClassification.CatFactsSmall.PSp43 (x45 y45 f45 QA45 QP45 QP45_closure
+  QA45_closure QP45_ok QA45_ok QP45_valid)
 
 @[expose] def Ybar : Subgroup (Equiv.Perm (Fin 3510)) := Subgroup.closure {cGen 1, cGen 2}
 
@@ -65,7 +71,7 @@ theorem checkPerf_spec (h : checkPerf () = true) :
     compA 3510 (compA 3510 a[s.val]! b[s.val]!) (compA 3510 ai[s.val]! bi[s.val]!) with hudef
   have hSrep : ∀ h < 2, Rep 3510 S[h]! (gY h) := by
     intro h hh
-    rw [hSdef, getElem!_ofFn_arr _ hh]
+    rw [hSdef, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hh]
     interval_cases h
     · rw [gY_zero]
       exact rep_genArr 1
@@ -93,11 +99,11 @@ theorem checkPerf_spec (h : checkPerf () = true) :
     Quiver.SchreierGraph.evalWord (fun h : Fin 2 => gY h) (toLetters 2 (commB.getD s [])) with hbE
   have harep : ∀ s : Fin 4, Rep 3510 a[(s : ℕ)]! (aE s) := by
     intro s
-    rw [hadef, getElem!_ofFn_arr _ s.2]
+    rw [hadef, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ s.2]
     exact hword _ (hAget s)
   have hbrep : ∀ s : Fin 4, Rep 3510 b[(s : ℕ)]! (bE s) := by
     intro s
-    rw [hbdef, getElem!_ofFn_arr _ s.2]
+    rw [hbdef, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ s.2]
     exact hword _ (hBget s)
   have hairep : ∀ s : Fin 4, Rep 3510 ai[(s : ℕ)]! (aE s)⁻¹ := by
     intro s
@@ -115,7 +121,7 @@ theorem checkPerf_spec (h : checkPerf () = true) :
     intro s
     have e : ⁅aE s, bE s⁆ = (aE s * bE s) * ((aE s)⁻¹ * (bE s)⁻¹) := by
       simp only [commutatorElement_def, mul_assoc]
-    rw [hudef, getElem!_ofFn_arr _ s.2, e]
+    rw [hudef, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ s.2, e]
     exact rep_compA (rep_compA (harep s) (hbrep s)) (rep_compA (hairep s) (hbirep s))
   have hu_mem : ∀ s : Fin 4, ⁅aE s, bE s⁆ ∈ ⁅Ybar, Ybar⁆ := fun s =>
     Subgroup.commutator_mem_commutator (evalWord_gY_mem _) (evalWord_gY_mem _)
@@ -143,13 +149,13 @@ theorem checkRho_spec
   set Ti : Array (Array ℕ) := Array.ofFn (n := 2) fun j => invCand 45 T[j.val]! with hTidef
   have hXrep : ∀ h < 2, Rep 45 X[h]! (xyfN h) := by
     intro h hh
-    rw [hXdef, getElem!_ofFn_arr _ hh]
+    rw [hXdef, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hh]
     exact rep_xyfArr h (by omega)
   have hXirep : ∀ h < 2, Rep 45 Xi[h]! (xyfN h)⁻¹ := fun h hh =>
     rep_inv_of_isInvA (hXrep h hh) (allLt_spec hXi hh)
   have hTrep : ∀ h < 2, Rep 45 T[h]! (blockTau (h + 1)) := by
     intro h hh
-    rw [hTdef, getElem!_ofFn_arr _ hh]
+    rw [hTdef, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hh]
     exact hTrep0 ⟨h + 1, by omega⟩
   have hTirep : ∀ h < 2, Rep 45 Ti[h]! (blockTau (h + 1))⁻¹ := fun h hh =>
     rep_inv_of_isInvA (hTrep h hh) (allLt_spec hTi hh)
@@ -250,17 +256,10 @@ theorem closure_pair_eq_of_mem {G : Type*} [Group G] {a b c d : G}
     · exact hc
     · exact hd
 
-private theorem QP45_le_QA45_aux : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
-  rw [QP45_closure, QA45_closure]
-  refine Subgroup.closure_mono ?_
-  rintro g (rfl | rfl)
-  · exact Set.mem_insert _ _
-  · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-
 theorem relIndex_Ybar_sup_Qbar :
     (Ybar ⊔ Qbar).relIndex Cbar = 2 := by
   obtain ⟨ρ, hrange, hker, hρ⟩ := exists_rho
-  obtain ⟨t1P, t2P, xT, yT⟩ := checkRho_spec Certificates.certificate450107
+  obtain ⟨t1P, t2P, xT, yT⟩ := checkRho_spec CertificateChecks.KernelSpor.B450107.check
     (checkLattice_parts Certificates.certificate450108).2.1
   have h1 : cGen 1 ∈ Cbar := cGen_mem_Cbar 1
   have h2 : cGen 2 ∈ Cbar := cGen_mem_Cbar 2
@@ -275,8 +274,8 @@ theorem relIndex_Ybar_sup_Qbar :
   rw [Subgroup.subgroupOf_sup Ybar_le_Cbar Qbar_le_Cbar, ← hker, ← Subgroup.comap_map_eq, hmap,
     Subgroup.index_comap, hrange]
   have h := Subgroup.relIndex_mul_card (H := QP45.originalSubgroup) (K := QA45.originalSubgroup)
-  rw [inf_eq_left.2 QP45_le_QA45_aux, CFSG.GH74.KGroups.card_group QP45 QP45_ok,
-    CFSG.GH74.KGroups.card_group QA45 QA45_ok, QP45_valid.2, QA45_valid.2] at h
+  rw [inf_eq_left.2 CertificateChecks.KernelSpor.PSp45.c6129P_le_A, CFSG.GH74.KGroups.card_group QP45 QP45_ok,
+    CFSG.GH74.KGroups.card_group QA45 QA45_ok, QP45_valid.2, CertificateChecks.KernelSpor.PSp45.validA.2] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 25920) (h.trans (by norm_num))
 
 theorem codeVec_applyCols_nat (k : Fin 10) (n : ℕ) (hn : (k : ℕ) = n) (c : ℕ) :
@@ -358,7 +357,7 @@ theorem finrank_invariant
         apply le_antisymm
         · intro w hw
           rw [LinearMap.mem_ker]
-          rcases zmod_two_cases (dotForm mMask w) with h | h
+          rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (dotForm mMask w) with h | h
           · exact h
           · exact absurd h (hℓW w hw)
         · intro w hw
@@ -371,7 +370,7 @@ theorem finrank_invariant
       have hrange : LinearMap.range (dotForm mMask) = ⊤ := by
         rw [LinearMap.range_eq_top]
         intro c
-        rcases zmod_two_cases c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · exact ⟨0, map_zero _⟩
         · exact hℓne
       rw [hrange, finrank_top, Module.finrank_self, Module.finrank_fin_fun] at hrank
@@ -413,7 +412,7 @@ theorem finrank_invariant
   zero_mem' := ⟨0, by rw [nf_zero_zero]; exact U.one_mem⟩
   smul_mem' := by
     rintro a v ⟨s, hs⟩
-    rcases zmod_two_cases a with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · exact ⟨0, by rw [zero_smul, nf_zero_zero]; exact U.one_mem⟩
     · exact ⟨s, by rwa [one_smul]⟩
 

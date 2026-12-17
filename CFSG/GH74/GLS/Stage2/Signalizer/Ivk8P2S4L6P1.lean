@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L6Mx
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L6Cmp
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L6Gen
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S3B
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87SubSec31Two
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87TwoCov
 
 public section
 
@@ -32,10 +34,10 @@ theorem part1 (hMin : MinIndexL34) (hInv : InvSec)
     hZO⟩ := P2S4.CtxFacts.of_ctx h171 hctx
   have hS2 : Stage2Ctx G z k S := hctx.base.ctx.ctx
   have hF := S5Facts.of_ctx h171 hctx
-  have hq : IsQuasisimple ↥J := P2S3.quasisimple_of_isCompIn hJ
+  have hq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hperf : Group.IsPerfect ↥J := hq.1
   obtain ⟨hJz, hzN, hJZ, hVN⟩ := cfg_basic h171 hL31 h183 hctx hXv hXM hXG hJ
-  have hZc := cfg_odd_center hMin hInv hS2 hq hLie
+  have hZc := P2S3.center_odd hMin hInv hS2 hq hLie
   obtain ⟨-, hp3, -, -, -, h9Z⟩ := cfg_star hMin hInv hstar h171 hL31 h183 hctx hXv hXM hXG hJ hLie
   have hJM : ¬ J ≤ M := fun h => not_le_of_comm hq hJz (hMz ▸ h)
   set K : Subgroup G := centralizer ({e} : Set G) with hK
@@ -49,14 +51,14 @@ theorem part1 (hMin : MinIndexL34) (hInv : InvSec)
   have hno3 := comps_no3 h183 hctx hKv hKM hKG
   have hno3H : ∀ K₁ K₂ K₃ : Subgroup ↥K, IsComponent K₁ → IsComponent K₂ → IsComponent K₃ →
       K₁ = K₂ ∨ K₁ = K₃ ∨ K₂ = K₃ := fun K₁ K₂ K₃ h₁ h₂ h₃ =>
-    P2S3.comps_le_two hL31 hS2 hKG hzC h₁ h₂ h₃
+    L182.comps_le_two hL31 hS2 hKG hzC h₁ h₂ h₃
   obtain ⟨I, hI, hJI⟩ := exists_comp_of_le_Em hq hZc (exists_elem_four hkb hLie hZc)
     (no_involution_cent hMin hInv hS2 hq hLie) hS2.std.rank.2 hno3 hJEm
   refine ⟨I, hI, hJI, ?_⟩
-  have hIq : IsQuasisimple ↥I := P2S3.quasisimple_of_isCompIn hI
+  have hIq : IsQuasisimple ↥I := K0.quasisimple_of_isCompIn hI
   have hzI : z ∈ normalizer (I : Set G) := normalizer_of_le_comp hI hzC hq hJI hzN
   have hIz : ⁅I, zpowers z⁆ = I := by
-    refine commutator_eq_of_not_le_centralizer hIq (Subgroup.zpowers_le.mpr hzI) ?_
+    refine Quasithin.FFJImage.commutator_eq_of_not_le_centralizer hIq (Subgroup.zpowers_le.mpr hzI) ?_
     intro h
     have h1 : ⁅J, zpowers z⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
       (fun j hj => Subgroup.mem_centralizer_iff.mpr fun y hy =>

@@ -56,7 +56,7 @@ theorem orth_of_cross (hodd : Odd (Nat.card K)) (hdim : 9 ≤ Module.finrank K V
   · exfalso
     refine ne_of_distinguish hodd hdim hX hY hX' hne.symm (fun e => hnc (e ▸ hXY)) hinv
       (modelInvComm_of_commutes hodd hX' hY hX'Y) ?_ h
-    exact fun hiff => hnc (commutes_symm (hiff.mpr hX'Y))
+    exact fun hiff => hnc (Generic.Commutes.symm (hiff.mpr hX'Y))
 
 theorem pairBound_model (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegenerate)
     (hdim : 9 ≤ Module.finrank K V) :
@@ -64,7 +64,7 @@ theorem pairBound_model (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegene
   rintro A ⟨iA, hA⟩ B ⟨iB, hB⟩ C ⟨iC, hC⟩ D ⟨iD, hD⟩ hAB hCD hAC hAD hBC hBD
   have hAB6 := finrank_adj_sup hodd hdim hA hB hAB
   have hCD6 := finrank_adj_sup hodd hdim hC hD hCD
-  have hnBA : ¬ Commutes B A := fun h => hAB.2.1 (commutes_symm h)
+  have hnBA : ¬ Commutes B A := fun h => hAB.2.1 (Generic.Commutes.symm h)
   have oAC := orth_of_cross hodd hdim hA hB hC hAB.1 hAB.2.1 (ModelInvComm.of_adj hAB).symm' hAC hBC
   have oAD := orth_of_cross hodd hdim hA hB hD hAB.1 hAB.2.1 (ModelInvComm.of_adj hAB).symm' hAD hBD
   have oBC := orth_of_cross hodd hdim hB hA hC hAB.1.symm hnBA (ModelInvComm.of_adj hAB) hBC hAC
@@ -185,7 +185,7 @@ theorem chain0_config (cx : TCtx p f tY nY Ω N x) {d : ℕ}
         (hadj a h1).2.1
     · obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
       exact IsLayerMember.of_not_commutes cx (hc (a' + 1) ha) (hc a' (by omega))
-        (hadj a' (by omega)).1.symm (fun h => (hadj a' (by omega)).2.1 (commutes_symm h))
+        (hadj a' (by omega)).1.symm (fun h => (hadj a' (by omega)).2.1 (Generic.Commutes.symm h))
   have hex : ∀ a : ℕ, ∃ R : Subgroup (modelUniv tY nY p f Fact.out).K, a < r →
       R ∈ fundamentalSubgroups tY (modelUniv tY nY p f Fact.out).D ∧
         locImg Ω x (c a) = R.map cx.d.ψ := by
@@ -216,10 +216,10 @@ theorem pair_config (cx : TCtx p f tY nY Ω N x) {d : ℕ}
   classical
   have hAL : IsLayerMember cx A := IsLayerMember.of_not_commutes cx hA hB hAB hnAB
   have hBL : IsLayerMember cx B :=
-    IsLayerMember.of_not_commutes cx hB hA hAB.symm (fun h => hnAB (commutes_symm h))
+    IsLayerMember.of_not_commutes cx hB hA hAB.symm (fun h => hnAB (Generic.Commutes.symm h))
   have hCL : IsLayerMember cx C := IsLayerMember.of_not_commutes cx hC hD hCD hnCD
   have hDL : IsLayerMember cx D :=
-    IsLayerMember.of_not_commutes cx hD hC hCD.symm (fun h => hnCD (commutes_symm h))
+    IsLayerMember.of_not_commutes cx hD hC hCD.symm (fun h => hnCD (Generic.Commutes.symm h))
   obtain ⟨RA, hRA, hAR⟩ := hAL.exists_fund
   obtain ⟨RB, hRB, hBR⟩ := hBL.exists_fund
   obtain ⟨RC, hRC, hCR⟩ := hCL.exists_fund

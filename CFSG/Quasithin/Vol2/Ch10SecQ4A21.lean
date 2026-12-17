@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -24,18 +25,6 @@ theorem cyc7_facts : cyc7 ^ 3 = 1 ∧ cyc7 ≠ 1 ∧ inv7 * cyc7 * inv7⁻¹ = c
     decide
   · show swap (0 : Fin 7) 1 * swap 3 4 * (swap 0 1 * swap 0 2) * (swap 0 1 * swap 3 4)⁻¹ =
       (swap 0 1 * swap 0 2)⁻¹
-    decide
-
-theorem center_alt7' : Subgroup.center ↥(alternatingGroup (Fin 7)) = ⊥ := by
-  have := alternatingGroup.isSimpleGroup (α := Fin 7) (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.center ↥(alternatingGroup (Fin 7))) with h | h
-  · exact h
-  · exfalso
-    have hc := Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top inv7 :
-      inv7 ∈ Subgroup.center ↥(alternatingGroup (Fin 7))) cyc7
-    have := congrArg (fun σ : ↥(alternatingGroup (Fin 7)) => (σ : Perm (Fin 7)) 0) hc
-    revert this
     decide
 
 theorem two_le_pRank_hat7 {Y : Type} [Group Y] [Finite Y]
@@ -74,7 +63,7 @@ theorem two_le_pRank_hat7 {Y : Type} [Group Y] [Finite Y]
       _ = 1 := by rw [h3', hx6, inv_one, mul_one]
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center Y)) 3
     (by rw [hc3])
-  refine CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_of_gens (x := (z : Y)) (y := x)
+  refine SectionRank.two_le_pRank_top_of_commute (x := (z : Y)) (y := x)
     (hcub _ z.2) hx3 (Subgroup.mem_center_iff.mp z.2 x).symm ?_ ?_
   · intro h1'
     have : z = 1 := Subtype.ext h1'

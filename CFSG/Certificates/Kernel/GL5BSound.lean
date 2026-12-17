@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.GL5B
 public import CFSG.Certificates.Kernel.F4M3BSound
 public import CFSG.CGT.Stroth77.Section1GL5Check
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -36,22 +40,14 @@ theorem powF_eq (h : Nat) : ∀ k, powF h k = powC h k
 theorem goodF_eq (h : Nat) : goodF h = good h := by
   simp only [goodF, good, mulF_eq]
 
-theorem testBit_ite (b : Bool) (m k : Nat) :
-    (if b = true then m else 0).testBit k = (b && m.testBit k) := by
-  cases b <;> simp
-
 theorem vm5_testBit (v m0 m1 m2 m3 m4 k : Nat) : (vm5 v m0 m1 m2 m3 m4).testBit k =
     (xor (xor (xor (xor (v.testBit 0 && m0.testBit k) (v.testBit 1 && m1.testBit k))
       (v.testBit 2 && m2.testBit k)) (v.testBit 3 && m3.testBit k))
       (v.testBit 4 && m4.testBit k)) := by
   simp only [vm5, Nat.testBit_xor, testBit_ite]
 
-theorem ite_xor (b c : Bool) (m : Nat) : (if (b ^^ c) = true then m else 0) =
-    (if b = true then m else 0) ^^^ (if c = true then m else 0) := by
-  cases b <;> cases c <;> simp
-
 theorem vm_xor (v w c : Nat) : vm (v ^^^ w) c = vm v c ^^^ vm w c := by
-  simp only [vm, vm5, Nat.testBit_xor, ite_xor]
+  simp only [vm, vm5, Nat.testBit_xor, ite_xor_bool]
   ac_rfl
 
 theorem vm_zero (c : Nat) : vm 0 c = 0 := by simp [vm, vm5]
@@ -309,25 +305,15 @@ theorem r3_bit (c : Nat) {m : Nat} (hm : m < 5) : (r3 c).testBit m = c.testBit (
 theorem r4_bit (c : Nat) {m : Nat} (hm : m < 5) : (r4 c).testBit m = c.testBit (20 + m) :=
   rk_bit c 4 hm
 
-theorem tb_lor (a b j : Nat) : (Nat.lor a b).testBit j = (a.testBit j || b.testBit j) :=
-  Nat.testBit_or a b j
-
 theorem tb_land1 (x j : Nat) : (Nat.land x 1).testBit j = (decide (j < 1) && x.testBit j) := by
   have h : Nat.land x 1 = x % 2 ^ 1 := Nat.and_one_is_mod x
   rw [h, Nat.testBit_mod_two_pow]
-
-theorem tb_shl (x n j : Nat) :
-    (Nat.shiftLeft x n).testBit j = (decide (j ≥ n) && x.testBit (j - n)) :=
-  Nat.testBit_shiftLeft x
-
-theorem tb_shr (x n j : Nat) : (Nat.shiftRight x n).testBit j = x.testBit (n + j) :=
-  Nat.testBit_shiftRight x
 
 theorem colN_bit (K : Nat) {m : Nat} (hm : m < 5) : (colN K m).testBit 0 = (r0 K).testBit m ∧
     (colN K m).testBit 1 = (r1 K).testBit m ∧ (colN K m).testBit 2 = (r2 K).testBit m ∧
     (colN K m).testBit 3 = (r3 K).testBit m ∧ (colN K m).testBit 4 = (r4 K).testBit m := by
   rw [r0_bit K hm, r1_bit K hm, r2_bit K hm, r3_bit K hm, r4_bit K hm]
-  simp only [colN, tb_lor, tb_land1, tb_shl, tb_shr]
+  simp only [colN, tb_lor, tb_land1, tb_shl, CertificateChecks.KernelCo2Smith.tb_shr]
   simp [Nat.add_comm]
 
 theorem mulD_ofC (a b : Nat) : mulD boolOps (ofC a) (ofC b) = ofC (mulC a b) := by
@@ -432,9 +418,6 @@ theorem chk1D_ofC {c : Nat} (hc : c < N) (h : chk1D boolOps (ofC c) = true)
   rw [powC_64 hc]
   simpa [boolOps, bnot] using h
 
-theorem beq_dec (a b : Nat) : (a == b) = decide (a = b) := by
-  by_cases h : a = b <;> simp [h]
-
 theorem inDD_ofC (c d : Nat) :
     inDD boolOps (ofC c) d = dCodes.any fun d' => mulC c d == mulC d' c := by
   simp only [inDD, nconjD_ofC]
@@ -505,20 +488,7 @@ theorem allL_mem {f : Nat → Bool} : ∀ {L : List Nat}, allL f L = true → �
       · exact hfa
       · exact allL_mem h' e he
 
-theorem natRec_succ {α : Type} (z : α) (s : Nat → α → α) (n : Nat) :
-    (Nat.rec (motive := fun _ => α) z s (n + 1) : α) = s n (Nat.rec (motive := fun _ => α) z s n) :=
-  rfl
-
-theorem cv_lor (a b : Nat) : Nat.lor a b = a ||| b := rfl
-theorem cv_land (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem cv_xor (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-theorem cv_shl (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
-theorem cv_shr (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-
 theorem natOps_bd (t y : Nat) (k : Nat → Nat) : (natOps t).bd y k = k y := frcN_eq y k
-
-theorem cv_flip_bit (c j i : Nat) : (c ^^^ 2 ^ j).testBit i = (c.testBit i ^^ decide (j = i)) := by
-  rw [Nat.testBit_xor, Nat.testBit_two_pow]
 
 theorem cv_flip_add {c j : Nat} (h : c.testBit j = false) : 2 ^ j + c = c ^^^ 2 ^ j := by
   have hx : c ^^^ 2 ^ j = c ||| 2 ^ j := Nat.eq_of_testBit_eq fun i => by
@@ -543,14 +513,10 @@ theorem cv_flip_add {c j : Nat} (h : c.testBit j = false) : 2 ^ j + c = c ^^^ 2 
   rw [hx, h1, Nat.two_pow_add_eq_or_of_lt h2, ← Nat.or_two_pow_eq_add_of_lt hr, ← Nat.or_assoc,
     ← Nat.two_pow_add_eq_or_of_lt h3, ← hc]
 
-theorem cv_shr_and_one (c k : Nat) : (c >>> k) &&& 1 = if c.testBit k then 1 else 0 := by
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (c / 2 ^ k) with h | h <;> simp [h]
-
 theorem tauN_eq (c op : Nat) :
     tauN c op = c ^^^ (if c.testBit (Nat.shiftRight op 5) then 2 ^ Nat.land op 31 else 0) := by
   change c ^^^ (((c >>> Nat.shiftRight op 5) &&& 1) <<< Nat.land op 31) = _
-  rw [cv_shr_and_one]
+  rw [and_one_bit]
   split <;> simp [Nat.one_shiftLeft]
 
 theorem tauN_bit (c op i : Nat) : (tauN c op).testBit i =
@@ -589,7 +555,7 @@ theorem tv_core {Ms : List Nat}
         (Nat.shiftLeft (Nat.xor (Nat.land I (nthL Ms k)) (Nat.land (Nat.land I (nthL Ms k))
           (nthL Ms j))) (Nat.shiftLeft 1 j)))).testBit c =
     I.testBit (c ^^^ (if c.testBit k then 2 ^ j else 0)) := by
-  simp only [cv_lor, cv_land, cv_xor, cv_shl, cv_shr, Nat.one_shiftLeft, Nat.testBit_or,
+  simp only [CFSG.raw_lor, CFSG.raw_land, CFSG.raw_xor, CFSG.r_shl, Nat.shiftRight_eq, Nat.one_shiftLeft, Nat.testBit_or,
     Nat.testBit_xor, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_shiftLeft, hMs k hk,
     hMs j hj]
   have hpj : 2 ^ j < 2 ^ 21 := Nat.pow_lt_pow_right (by omega) hj
@@ -656,11 +622,6 @@ theorem imgS_bit {Ms : List Nat}
       tvI_bit hMs (hops op (List.mem_cons.mpr (Or.inl rfl))) _ (ptS_lt hops' hc)]
     rfl
 
-theorem lin_zero {F : Nat → Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b) : F 0 = 0 := by
-  have := hF 0 0
-  simp only [Nat.xor_self] at this
-  exact this
-
 theorem lin_ext {F G : Nat → Nat} {m : Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
     (hG : ∀ a b, G (a ^^^ b) = G a ^^^ G b) (hb : ∀ b < m, F (2 ^ b) = G (2 ^ b)) :
     ∀ n ≤ m, ∀ c < 2 ^ n, F c = G c := by
@@ -708,10 +669,6 @@ theorem ite_xor_m (b : Bool) (x y : Nat) : (if b = true then x ^^^ y else 0) =
     (if b = true then x else 0) ^^^ (if b = true then y else 0) := by
   cases b <;> simp
 
-theorem ite_xor_v (p q : Bool) (m : Nat) : (if (p ^^ q) = true then m else 0) =
-    (if p = true then m else 0) ^^^ (if q = true then m else 0) := by
-  cases p <;> cases q <;> simp
-
 theorem vm5_xor_m (v a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : Nat) :
     vm5 v (a0 ^^^ b0) (a1 ^^^ b1) (a2 ^^^ b2) (a3 ^^^ b3) (a4 ^^^ b4) =
       vm5 v a0 a1 a2 a3 a4 ^^^ vm5 v b0 b1 b2 b3 b4 := by
@@ -723,7 +680,7 @@ theorem vm5_xor_v (v w m0 m1 m2 m3 m4 : Nat) :
     vm5 (v ^^^ w) m0 m1 m2 m3 m4 = vm5 v m0 m1 m2 m3 m4 ^^^ vm5 w m0 m1 m2 m3 m4 := by
   unfold vm5
   rw [Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_xor,
-    ite_xor_v, ite_xor_v, ite_xor_v, ite_xor_v, ite_xor_v]
+    ite_xor_bool, ite_xor_bool, ite_xor_bool, ite_xor_bool, ite_xor_bool]
   ac_rfl
 
 theorem mulC_lt' (a b : Nat) : mulC a b < 2 ^ 25 := mulC_lt a b
@@ -776,7 +733,7 @@ theorem leafS_bit : ∀ {s : List Nat} {c : Nat}, (leafS s).testBit c = true →
     simp at h
   | d :: s, c, h => by
     change (Nat.lor (leafS s) (Nat.shiftLeft 1 (Nat.land d 1023))).testBit c = true at h
-    rw [cv_lor, cv_shl, Nat.one_shiftLeft, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true,
+    rw [raw_lor, r_shl, Nat.one_shiftLeft, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true,
       decide_eq_true_eq] at h
     rcases h with h | h
     · obtain ⟨d', hd', h'⟩ := leafS_bit h
@@ -788,7 +745,7 @@ theorem leafS_lt (s : List Nat) {m : Nat} (hm : 1024 ≤ m) : leafS s < 2 ^ m :=
     cases h : (leafS s).testBit i
     · rfl
     · obtain ⟨d, -, hd⟩ := leafS_bit h
-      rw [cv_land] at hd
+      rw [raw_land] at hd
       have := @Nat.and_le_right d 1023
       omega
 
@@ -805,7 +762,7 @@ theorem indS_bit {X : List Nat} {B : List (List Nat)} {l : Nat} :
     · exact absurd hb' Bool.false_ne_true
     have ei : indS (s :: S) = Nat.lor (Nat.shiftLeft (indS S) 1024) (leafS s) :=
       frcN_eq (indS S) (fun acc => Nat.lor (Nat.shiftLeft acc 1024) (leafS s))
-    rw [ei, cv_lor, cv_shl, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true, Bool.and_eq_true,
+    rw [ei, raw_lor, r_shl, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true, Bool.and_eq_true,
       decide_eq_true_eq] at h
     rcases h with ⟨hc, h⟩ | h
     · obtain ⟨j, d, hd, h'⟩ := indS_bit hb' h
@@ -844,13 +801,6 @@ theorem stabW4_eq (c : Nat) :
     rb1_bit, rb2_bit, rb3_bit]
   cases c.testBit 4 <;> cases c.testBit 9 <;> cases c.testBit 14 <;> cases c.testBit 19 <;> rfl
 
-theorem allOnes_bit {X c : Nat} (hc : c < X) : (Nat.sub (Nat.shiftLeft 1 X) 1).testBit c = true := by
-  have e : Nat.sub (Nat.shiftLeft 1 X) 1 = 2 ^ X - 1 := by
-    rw [← Nat.one_shiftLeft]
-    rfl
-  rw [e, Nat.testBit_two_pow_sub_one]
-  exact decide_eq_true hc
-
 end Cover
 
 theorem mUT_bit (q : Nat) : (1082401 : Nat).testBit q = decide (q < 25 ∧ q % 5 = 0) := by
@@ -870,7 +820,7 @@ theorem mtUT_lt {r : Nat} (hr : r < 32) (b j : Nat) : mtUT r b j < 2 ^ 25 :=
 theorem mulUT_lt (a b : Nat) : mulUT a b < N := by
   have h := fun i (h : i < 32) j => mtUT_lt h b j
   unfold mulUT N
-  simp only [cv_xor]
+  simp only [CFSG.raw_xor]
   exact Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (Nat.xor_lt_two_pow
     (h _ (r0_lt a) 0) (h _ (r1_lt a) 1)) (h _ (r2_lt a) 2)) (h _ (r3_lt a) 3)) (h _ (r4_lt a) 4)
 
@@ -900,9 +850,6 @@ theorem gtUT_lt (x : Nat) : gtUT x < 32 := by
 
 theorem sprUT_lt : ∀ c < 32, sprUT c < 2 ^ 25 := by decide
 
-theorem tbUT_one (q : Nat) : Nat.testBit 1 q = decide (0 = q) := by
-  rw [show (1 : Nat) = 2 ^ 0 from rfl, Nat.testBit_two_pow]
-
 theorem andUT_eq (x : Nat) : x &&& 1082401 = sprUT (gtUT x) := by
   refine Nat.eq_of_testBit_eq fun p => ?_
   by_cases hp : p < 25
@@ -922,7 +869,7 @@ theorem mulUT_31 (x : Nat) : (x &&& 1082401) * 31 = spUT (x &&& 1082401) := by
 theorem mtUT_bit {r : Nat} (hr : r < 32) (b j : Nat) {p : Nat} (hp : p < 25) :
     (mtUT r b j).testBit p = ((spUT (Nat.land (Nat.shiftRight b j) 1082401)).testBit p &&
       r.testBit (p % 5)) := by
-  rw [mtUT, cv_land, Nat.testBit_and, Nat.mul_eq, Nat.mul_eq, cv_land, mulUT_31, rUT_bit r hr p hp]
+  rw [mtUT, raw_land, Nat.testBit_and, Nat.mul_eq, Nat.mul_eq, raw_land, mulUT_31, rUT_bit r hr p hp]
 
 theorem mulUT_eq (a b : Nat) : mulUT a b = mulC a b := by
   refine eq_of_bits (mulUT_lt a b) (mulC_lt a b) fun p hp => ?_
@@ -932,7 +879,7 @@ theorem mulUT_eq (a b : Nat) : mulUT a b = mulC a b := by
   obtain ⟨i, k, hi, hk, rfl⟩ : ∃ i k, i < 5 ∧ k < 5 ∧ p = 5 * i + k :=
     ⟨p / 5, p % 5, by omega, by omega, by omega⟩
   rw [hr i hi k hk]
-  simp only [mulUT, cv_xor, Nat.testBit_xor, mtUT_bit (r0_lt a) b _ hp, mtUT_bit (r1_lt a) b _ hp,
+  simp only [mulUT, CFSG.raw_xor, Nat.testBit_xor, mtUT_bit (r0_lt a) b _ hp, mtUT_bit (r1_lt a) b _ hp,
     mtUT_bit (r2_lt a) b _ hp, mtUT_bit (r3_lt a) b _ hp, mtUT_bit (r4_lt a) b _ hp]
   interval_cases i <;> interval_cases k <;>
     simp [-Nat.testBit_zero, spUT, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_shiftRight,
@@ -1031,7 +978,7 @@ open CFSG.KC.F4M3B (frcN_eq frc_eq)
 theorem rwL_bit (l p i k : Nat) : (rwL l p i).testBit k =
     (decide (k < 4) && p.testBit (4 * i + k) || decide (k = 4) && (p.testBit 20 && l.testBit i)) := by
   unfold rwL
-  rw [cv_lor, Nat.testBit_or, cv_land, Nat.testBit_and, cv_shr, Nat.testBit_shiftRight, Nat.mul_eq,
+  rw [raw_lor, Nat.testBit_or, raw_land, Nat.testBit_and, Nat.shiftRight_eq, Nat.testBit_shiftRight, Nat.mul_eq,
     ← testBit_eq_bitB, ← testBit_eq_bitB]
   have h15 : (15 : Nat) = 2 ^ 4 - 1 := rfl
   have h16 : (16 : Nat) = 2 ^ 4 := rfl
@@ -1043,7 +990,7 @@ theorem rwL_bit (l p i k : Nat) : (rwL l p i).testBit k =
 
 theorem rwL_lt (l p i : Nat) : rwL l p i < 32 := by
   unfold rwL
-  rw [cv_lor, cv_land]
+  rw [raw_lor, raw_land]
   refine Nat.or_lt_two_pow (n := 5) (Nat.lt_of_le_of_lt Nat.and_le_right (by decide)) ?_
   cases bitB p 20 && bitB l i <;> decide
 
@@ -1099,7 +1046,7 @@ theorem basisW_spec {ops : List Nat} {l g : Nat} (h : basisW ops l g = true) :
       · by_cases hbn : b = n
         · subst hbn
           have := Nat.eq_of_beq_eq_true hn
-          rwa [cv_shl, Nat.one_shiftLeft] at this
+          rwa [r_shl, Nat.one_shiftLeft] at this
         · exact ih h b (by omega)
   exact key 21 h
 
@@ -1242,10 +1189,10 @@ theorem covW_sound {X : List Nat} {B LW S : List (List Nat)} {cl l : Nat}
       (fun p q => Nat.testBit_xor p q _) ht (Nat.zero_testBit p), ofC_expW hMs hp21,
       Bool.eq_iff_iff, nsD_ofC, nonsing_iff]
     exact ⟨fun h v h0 h1 => h v h0 (by omega), fun h v h0 h1 => h v h0 (by omega)⟩
-  simp only [cv_land, cv_xor, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit, hnsP, hns, ht]
+  simp only [CFSG.raw_land, CFSG.raw_xor, Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit, hnsP, hns, ht]
     at hbit
   have h0 : CovInv (PW B l) (Nat.shiftLeft (indS S) 1048576) := fun q hq hb => by
-    rw [cv_shl, Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq] at hb
+    rw [r_shl, Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq] at hb
     obtain ⟨j, d, hd, hqd⟩ := indS_bit hs hb.2
     have e : q = 1048576 + (1024 * j + Nat.land d 1023) := by omega
     rw [e]
@@ -1386,7 +1333,7 @@ theorem cover_sound {X : List Nat} {B LW S0 S1 S2 S3 : List (List Nat)}
     have hz' := congrArg (fun x => x.testBit) (Nat.eq_of_beq_eq_true hz)
     have hb : ∀ j < 4, (colN c 4).testBit j = false := fun j hj => by
       have := congrFun hz' j
-      simp only [cv_land, Nat.testBit_and, Nat.zero_testBit] at this
+      simp only [CFSG.raw_land, Nat.testBit_and, Nat.zero_testBit] at this
       have h15 : (15 : Nat).testBit j = true := by interval_cases j <;> rfl
       rw [h15, Bool.and_true, hmc j (by omega), ← colN_row c (by omega)] at this
       exact this
@@ -1474,7 +1421,7 @@ theorem plC_bit (b : Nat) {p : Nat} (hp : p < 2 ^ 13) : (plC b).testBit p = (com
         rw [pln_bit]
         simp [hp']
       cases h1 : bitB (nthL kB n) b <;> cases h2 : bitB p n <;>
-        simp only [cv_xor, ← e1, ← e2] <;>
+        simp only [CFSG.raw_xor, ← e1, ← e2] <;>
         simp_all
   exact key 13
 

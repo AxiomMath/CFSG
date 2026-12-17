@@ -44,12 +44,6 @@ theorem isPGroup_ker_rho (cx : Ctx15350 T Mc M V₁ V₂ t) : IsPGroup 2 (S153E5
   rw [ker_rho_eq cx]
   exact (pCoreOf_isPGroup 2 Mc).of_equiv (Subgroup.subgroupOfEquivOfLe (pCoreOf_le 2 Mc)).symm
 
-theorem sq_eq_one_of_mem_Z (cx : Ctx15350 T Mc M V₁ V₂ t) {z : G}
-    (hz : z ∈ quasithinOmegaOneCenter T) : z * z = 1 := by
-  have h := pow_card_eq_one' (x := (⟨z, hz⟩ : ↥(quasithinOmegaOneCenter T)))
-  rw [S153E59.card_Z cx, pow_two] at h
-  exact congrArg Subtype.val h
-
 theorem secH_mem_UT (cx : Ctx15350 T Mc M V₁ V₂ t) {x : ↥Mc} (hx : (x : G) ∈ UH153 T M V₁ Mc) :
     S153E59.secH cx x ∈ S153E59.UT T M V₁ Mc :=
   secMk_mem_secImg (x := Subgroup.inclusion cx.hF.H_normalizes_V₁ x) hx
@@ -81,7 +75,7 @@ theorem mem_centralizer_of_fix (cx : Ctx15350 T Mc M V₁ V₂ t) {D : Subgroup 
     (y := Subgroup.inclusion cx.hF.H_normalizes_V₁ (d * x * d⁻¹))).mp h2.symm
   have hcZ : (x : G)⁻¹ * ((d : G) * x * (d : G)⁻¹) ∈ quasithinOmegaOneCenter T := h3
   have hcMc : (x : G)⁻¹ * ((d : G) * x * (d : G)⁻¹) ∈ Mc :=
-    S153E59.U_le_Mc cx (S153E59.Z_le_U cx hcZ)
+    S153E59.U_le_Mc cx (S153E56a.Z_le_U cx hcZ)
   set c : ↥Mc := ⟨(x : G)⁻¹ * ((d : G) * x * (d : G)⁻¹), hcMc⟩ with hc
   refine commute_of_conj_central (c := c) (fun g => Subtype.ext (S153E59.Z_central cx g.2 hcZ))
     (Subtype.ext (sq_eq_one_of_mem_Z cx hcZ)) ?_ (hD3 d hd)
@@ -133,7 +127,7 @@ theorem card_ker_inf_centralizer (cx : Ctx15350 T Mc M V₁ V₂ t)
       2 * Nat.card {w : ↥(S153E59.UT T M V₁ Mc) // ∀ d ∈ D, S153E59.rho cx d w = w} := by
   set Cu := (S153E59.rho cx).ker ⊓ Subgroup.centralizer (D : Set ↥Mc) with hCu
   have h1 := card_map_mul_card_inf_ker (S153E59.secH cx) Cu
-  have hZ : quasithinOmegaOneCenter T ≤ Mc := (S153E59.Z_le_U cx).trans (S153E59.U_le_Mc cx)
+  have hZ : quasithinOmegaOneCenter T ≤ Mc := (S153E56a.Z_le_U cx).trans (S153E59.U_le_Mc cx)
   have hker : (S153E59.secH cx).ker ⊓ Cu = (quasithinOmegaOneCenter T).subgroupOf Mc := by
     ext x
     constructor
@@ -144,11 +138,11 @@ theorem card_ker_inf_centralizer (cx : Ctx15350 T Mc M V₁ V₂ t)
       refine ⟨secMk_eq_one_iff.mpr hxZ, ?_, ?_⟩
       · change x ∈ (S153E59.rho cx).ker
         rw [MonoidHom.mem_ker, S153E59.rho_eq_one_iff, ← hUQ]
-        exact S153E59.Z_le_U cx hxZ
+        exact S153E56a.Z_le_U cx hxZ
       · refine Subgroup.mem_centralizer_iff.mpr fun d _ => Subtype.ext ?_
         exact S153E59.Z_central cx d.2 hxZ
   have hcard : Nat.card ↥((S153E59.secH cx).ker ⊓ Cu) = 2 := by
-    rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZ).toEquiv, S153E59.card_Z cx]
+    rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZ).toEquiv, S153E57.Z_card cx]
   have himg : Nat.card ↥(Cu.map (S153E59.secH cx)) =
       Nat.card {w : ↥(S153E59.UT T M V₁ Mc) // ∀ d ∈ D, S153E59.rho cx d w = w} := by
     refine Nat.card_congr

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,20 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {D : Type*} [Group D]
-
-theorem commutator_eq_self_of_simple {B : Subgroup D} (hB : IsSimpleGroup ↥B)
-    (hnab : ∃ a ∈ B, ∃ b ∈ B, a * b ≠ b * a) : ⁅B, B⁆ = B := by
-  have h1 : commutator ↥B = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥B) with h | h
-    · exfalso
-      obtain ⟨a, ha, b, hb, hab⟩ := hnab
-      apply hab
-      have h2 : ⁅(⟨a, ha⟩ : ↥B), (⟨b, hb⟩ : ↥B)⁆ ∈ commutator ↥B :=
-        Subgroup.commutator_mem_commutator (mem_top _) (mem_top _)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
-      exact congrArg Subtype.val h2
-    · exact h
-  rw [← map_subtype_commutator, h1, Subgroup.map_top, range_subtype]
 
 theorem commutator_mul_central_left {a b z : D} (h : ∀ x, x * z = z * x) :
     ⁅a * z, b⁆ = ⁅a, b⁆ := by
@@ -69,7 +57,7 @@ theorem m10_normal (hcc : ∀ x, x * c = c * x) (hA : IsSimpleGroup ↥A)
       commutator_mul_central_right (central_of_mem_zpowers hcc hu₂), commutatorElement_def]
     exact A.mul_mem (A.mul_mem (A.mul_mem ha₁ ha₂) (A.inv_mem ha₁)) (A.inv_mem ha₂)
   have h2 : A ≤ ⁅A ⊔ zpowers c, A ⊔ zpowers c⁆ :=
-    calc A = ⁅A, A⁆ := (commutator_eq_self_of_simple hA hnab).symm
+    calc A = ⁅A, A⁆ := (perfect_of_simple hA hnab).symm
       _ ≤ _ := commutator_mono le_sup_left le_sup_left
   have h3 : ⁅A ⊔ zpowers c, A ⊔ zpowers c⁆ = A := le_antisymm h1 h2
   rw [← h3]

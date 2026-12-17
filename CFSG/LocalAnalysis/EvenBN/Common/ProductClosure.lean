@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.ProductSplitAmbient
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -132,7 +136,7 @@ theorem prodFst_le_sup_map_conj {T X : Subgroup G} {B : Subgroup S} {r : G} {a :
     have hs' : r * (s : G) * r⁻¹ ∈ prodFst ρ := conj_mem_prodFst ρ hrN s.2
     refine ⟨⟨r * s * r⁻¹, hs'⟩, ?_, ?_⟩
     · rw [SetLike.mem_coe, mem_subgroupOf]
-      exact mem_sup_right ⟨s, mem_inf.2 ⟨hsT, s.2⟩, rfl⟩
+      exact Subgroup.mem_sup_right ⟨s, mem_inf.2 ⟨hsT, s.2⟩, rfl⟩
     · have e : (⟨r * s * r⁻¹, prodFst_le ρ hs'⟩ : N) =
           ⟨r, hrN⟩ * inclusion (prodFst_le ρ) s * ⟨r, hrN⟩⁻¹ := rfl
       show (ρ ⟨r * s * r⁻¹, prodFst_le ρ hs'⟩).1 = a * (ρ (inclusion (prodFst_le ρ) s)).1 * a⁻¹
@@ -153,25 +157,9 @@ theorem prodFst_le_sup_map_conj {T X : Subgroup G} {B : Subgroup S} {r : G} {a :
   rw [e]
   exact mul_mem (mem_subgroupOf.1 hw) (hYW (hXY hx))
 
-theorem isPerfect_prod {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    [Group.IsPerfect B] : Group.IsPerfect (A × B) := by
-  rw [Group.isPerfect_def, eq_top_iff]
-  rintro ⟨a, b⟩ -
-  have h1 : (a, (1 : B)) ∈ commutator (A × B) := by
-    have ha : a ∈ commutator A := Group.IsPerfect.mem_commutator
-    have := Subgroup.mem_map_of_mem (MonoidHom.inl A B) ha
-    rw [_root_.commutator_def, Subgroup.map_commutator] at this
-    exact commutator_mono le_top le_top this
-  have h2 : ((1 : A), b) ∈ commutator (A × B) := by
-    have hb : b ∈ commutator B := Group.IsPerfect.mem_commutator
-    have := Subgroup.mem_map_of_mem (MonoidHom.inr A B) hb
-    rw [_root_.commutator_def, Subgroup.map_commutator] at this
-    exact commutator_mono le_top le_top this
-  simpa using mul_mem h1 h2
-
 theorem le_commutator_sup_of_perfect [Group.IsPerfect S] {X : Subgroup G}
     (hρ : Function.Surjective ρ) (hker : ρ.ker = X.subgroupOf N) : N ≤ ⁅N, N⁆ ⊔ X := by
-  have : Group.IsPerfect (S × S) := isPerfect_prod
+  have : Group.IsPerfect (S × S) := ComponentClassification.GSThmB.Cent516.isPerfect_prod
   intro n hn
   have hmap : (⁅(⊤ : Subgroup N), (⊤ : Subgroup N)⁆).map ρ = ⊤ := by
     rw [map_commutator, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 hρ,
@@ -308,13 +296,13 @@ theorem inf_prodFst_le_normalizer_map_conj {T : Subgroup G} {r : G}
   have hXY : X ≤ Y := le_inf hXT (le_prodFst hXN hker)
   have hXZ : X ≤ Z := by
     calc X = (X.map (MulAut.conj t).toMonoidHom).map (MulAut.conj r).toMonoidHom := by
-          rw [map_conj_eq_of_mem_normalizer htX, map_conj_eq_of_mem_normalizer hrX]
+          rw [map_conj_eq_of_mem_normalizer' htX, map_conj_eq_of_mem_normalizer' hrX]
       _ ≤ Z := map_mono (map_mono hXY)
   have hZΛt : Z ≤ (prodFst ρ).map (MulAut.conj t).toMonoidHom := by
     calc Z ≤ ((prodFst ρ).map (MulAut.conj t).toMonoidHom).map (MulAut.conj r).toMonoidHom :=
           map_mono (map_mono inf_le_right)
       _ = (prodFst ρ).map (MulAut.conj t).toMonoidHom :=
-          map_conj_eq_of_mem_normalizer (le_normalizer_map_conj_prodFst htN hrN)
+          map_conj_eq_of_mem_normalizer' (le_normalizer_map_conj_prodFst htN hrN)
   have key : ∀ v ∈ Y, ∀ y ∈ Z, v * y * v⁻¹ ∈ Z := by
     intro v hv y hy
     have hc : ⁅v, y⁆ ∈ X := commutator_prodFst_map_conj_le htN ht2 hswap hker
@@ -356,8 +344,8 @@ theorem inf_map_conj_le_centralizer {N Λ S F : Subgroup G} {t r : G}
     F ⊓ F.map (MulAut.conj r).toMonoidHom ≤ centralizer (N : Set G) := by
   set T : Subgroup G := S ⊔ S.map (MulAut.conj r).toMonoidHom with hT
   have hTt : T.map (MulAut.conj t).toMonoidHom = T := by
-    rw [hT, Subgroup.map_sup, map_conj_eq_of_mem_normalizer htS,
-      map_conj_map_conj_comm S htr, map_conj_eq_of_mem_normalizer htS]
+    rw [hT, Subgroup.map_sup, map_conj_eq_of_mem_normalizer' htS,
+      map_conj_map_conj_comm S htr, map_conj_eq_of_mem_normalizer' htS]
   have hNT : N ≤ T := by
     rw [← hΛt]
     refine sup_le hgen ?_
@@ -376,7 +364,7 @@ theorem inf_map_conj_le_centralizer {N Λ S F : Subgroup G} {t r : G}
   intro x hx
   obtain ⟨hxF, hxFr⟩ := mem_inf.1 hx
   have hxC : x ∈ centralizer (T : Set G) := by
-    rw [hT, centralizer_sup_eq]
+    rw [hT, centralizer_sup_eq_inf]
     exact mem_inf.2 ⟨hFS hxF, hF hxFr⟩
   exact centralizer_le (SetLike.coe_subset_coe.2 hNT) hxC
 
@@ -385,10 +373,6 @@ end Centralizer
 section Diagonal
 
 variable {K : Type*} [Field K] [Fintype K] {f : ℕ}
-
-theorem odd_sq_pow_sub_one (hf : 1 ≤ f) : Odd ((2 ^ f) ^ 2 - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity))
-    ((Nat.even_pow.2 ⟨even_two, by omega⟩).pow_of_ne_zero two_ne_zero) odd_one
 
 theorem card_le_of_isPGroup_SL2 (hf : 1 ≤ f) (hK : Fintype.card K = 2 ^ f)
     {P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)} (hP : IsPGroup 2 P) :
@@ -401,7 +385,7 @@ theorem card_le_of_isPGroup_SL2 (hf : 1 ≤ f) (hK : Fintype.card K = 2 ^ f)
     Subgroup.card_subgroup_dvd_card P
   rw [hn, hSL] at hdvd
   have hcop : Nat.Coprime (2 ^ n) ((2 ^ f) ^ 2 - 1) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.2 (odd_sq_pow_sub_one hf))
+    Nat.Coprime.pow_left n (Nat.coprime_two_left.2 (StandardType.l02qu6_odd_card_sub_one hf))
   rw [hn]
   exact Nat.le_of_dvd (by positivity) (hcop.dvd_of_dvd_mul_right hdvd)
 
@@ -480,7 +464,7 @@ theorem exists_sylow_inf_prodFst {K : Type*} [Field K] [Fintype K] {m : ℕ} (hm
     exact Nat.eq_of_mul_eq_mul_left (by positivity) hcard
   refine ⟨hH2.toSylow ?_, ?_⟩
   · rw [hindex, hBidx]
-    exact (odd_sq_pow_sub_one hm).not_two_dvd_nat
+    exact (StandardType.l02qu6_odd_card_sub_one hm).not_two_dvd_nat
   · show H.map (prodFst ρ).subtype = S ⊓ prodFst ρ
     rw [hH, Subgroup.subgroupOf_map_subtype, inf_of_le_left inf_le_right]
 
@@ -565,7 +549,7 @@ theorem exists_perfect_commuting_factor_of_prodClosure
     have heΛ : e ∈ prodFst ρ := by
       have := mul_mem hsΛ (inv_mem (hXΛ hx))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mem_sup_right (mem_inf.2 ⟨he, heΛ⟩)) (mem_sup_left hx)
+    exact mul_mem (Subgroup.mem_sup_right (mem_inf.2 ⟨he, heΛ⟩)) (Subgroup.mem_sup_left hx)
   have hZF' : X ⊓ centralizer (N : Set G) ≤ F :=
     (inf_le_inf_left X (centralizer_le (SetLike.coe_subset_coe.2 hSN))).trans hZF
   have hFr : F ⊓ F.map (MulAut.conj r).toMonoidHom ≤ centralizer (N : Set G) :=
@@ -594,7 +578,7 @@ theorem exists_perfect_commuting_factor_of_prodClosure
     (prodFstHom ρ) (surjective_prodFstHom hρ) (ker_prodFstHom hker) hXS
     (exists_sylow_inf_prodFst hm1 hKf hρ hker hXS hS2 hB hV) (inf_le_inf_right _ hEle) hE' hEX'
     hrN hgen (inf_prodFst_le_normalizer_map_conj htN ht2 hswap hker hXN hXS htX hrN (hNX hrN))
-    hFX hFS (map_conj_eq_of_mem_normalizer htF) hZF' hFr hcX' hcF'
+    hFX hFS (map_conj_eq_of_mem_normalizer' htF) hZF' hFr hcX' hcF'
 
 end Main
 

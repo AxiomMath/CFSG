@@ -26,7 +26,7 @@ theorem qtwoLabel_two_iff {m : ℕ} (hm : 3 ≤ m) (i j : Fin (m + 1)) (hij : i 
       ¬ ((j.val = i.val + 1 ∧ j.val ≤ m - 1) ∨ (i.val = j.val + 1 ∧ i.val ≤ m - 1) ∨
         (i.val + 2 = m ∧ j.val = m) ∨ (j.val + 2 = m ∧ i.val = m)) := by
   rw [← qtwoLabel_three_iff hm i j]
-  rcases ggCoxeterMatrixD_two_or_three i j hij with h | h <;> rw [h] <;> decide
+  rcases ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced i j hij with h | h <;> rw [h] <;> decide
 
 section Window
 
@@ -139,3 +139,44 @@ end Window
 end CFSG.StandardType.QTwo
 
 end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.ClassicalInvolution.Phan
+open CFSG.ClassicalInvolution.PhanDn
+open CFSG.ClassicalGroups.Unitary
+open CFSG.LieType.BorelTits
+open CFSG.LieType.Universal.Unitary
+open Matrix
+variable {F : Type} {K : Type} [Field F] [Field K] [Finite K] [Algebra F K] [CharP K 2]
+
+public theorem plh_qtwoStdWin_apply_not_mem (m k d : ℕ) (h : k + d ≤ m + 1)
+    (s : Su K 2 1 d) (v : Fin (m + 1) → K) (i : Fin (m + 1))
+    (hi : ¬ (k ≤ i.val ∧ i.val < k + d)) :
+    (qtwoStdWin (F := F) (K := K) m k d h s) v i = v i := by
+  change (suEndN (F := F) (unitaryInvolution K 2 1) (m + 1)
+    (blockEmb K 2 1 (m + 1) d k h s)) v i = _
+  rw [suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, coe_coe_blockEmb]
+  exact blockMat_mulVec_of_not_mem _ _ hi
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType.QTwo
+open CFSG.ClassicalInvolution.Phan
+open CFSG.ClassicalInvolution.PhanDn
+open CFSG.ClassicalGroups.Unitary
+open CFSG.LieType.BorelTits
+open CFSG.LieType.Universal.Unitary
+open Matrix
+variable {F : Type} {K : Type} [Field F] [Field K] [Finite K] [Algebra F K] [CharP K 2]
+
+public theorem plh_qtwoStdWin_apply_window (m k d : ℕ) (h : k + d ≤ m + 1)
+    (s : Su K 2 1 d) (v : Fin (m + 1) → K) (x : Fin d) :
+    (qtwoStdWin (F := F) (K := K) m k d h s) v (blockIdx k h x) =
+      ((((s : Su K 2 1 d) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).mulVec
+        (fun y => v (blockIdx k h y))) x := by
+  change (suEndN (F := F) (unitaryInvolution K 2 1) (m + 1)
+    (blockEmb K 2 1 (m + 1) d k h s)) v (blockIdx k h x) = _
+  rw [suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, coe_coe_blockEmb]
+  exact blockMat_mulVec_blockIdx h _ _ x
+
+end CFSG.StandardType.QTwo

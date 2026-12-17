@@ -17,16 +17,6 @@ section Frobenius
 
 variable {τ : Tag} {k : Type} [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
 
-theorem entrywiseFrobGL_rootDiagUnit (e : ℕ) {a : Fin τ.rank → kˣ}
-    (ha : ∀ i, a i = 1 ∨ a i = -1) :
-    entrywiseFrobGL τ k p e (rootDiagUnit τ a) = rootDiagUnit τ a := by
-  apply Units.ext
-  change entrywise (iterateFrobenius k p e) (rootDiag a) = rootDiag a
-  rw [entrywise_rootDiag]
-  congr 1
-  funext i
-  rcases ha i with h | h <;> rw [h] <;> ext <;> simp
-
 theorem frobTwistGL_one_mem_toralCentralizer
     [IsAlgClosed k] (e : ℕ) {a : Fin τ.rank → kˣ}
     (ha : ∀ i, a i = 1 ∨ a i = -1) {g : ModGL τ k} (hg : g ∈ toralCentralizer τ k a) :

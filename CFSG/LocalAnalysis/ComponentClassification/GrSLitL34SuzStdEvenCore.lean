@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.OddStandard.OddLieHarris82Mult
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapLift
 public import CFSG.RankThree.Classical2.TwistedE6Phi3Torus
 public import CFSG.LocalAnalysis.ComponentClassification.GSTopExclusion
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -46,57 +49,19 @@ private theorem mem_commutator_of_mem_center_of_coprime_index {A : Type*} [Group
   rw [← hm]
   exact Subgroup.pow_mem _ hmem m
 
-private theorem commutator_sup_eq_of_le_center {G : Type*} [Group G] {H Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) : ⁅H ⊔ Z, H ⊔ Z⁆ = ⁅H, H⁆ := by
-  refine le_antisymm ?_ (Subgroup.commutator_mono le_sup_left le_sup_left)
-  have : Z.Normal :=
-    ⟨fun z hz g => by
-      have hc := Subgroup.mem_center_iff.mp (hZ hz) g
-      rw [hc, mul_assoc, mul_inv_cancel, mul_one]
-      exact hz⟩
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨h1, h1H, z1, z1Z, rfl⟩ :=
-    Subgroup.mem_sup_of_normal_right (s := H) (t := Z) |>.mp hx
-  obtain ⟨h2, h2H, z2, z2Z, rfl⟩ :=
-    Subgroup.mem_sup_of_normal_right (s := H) (t := Z) |>.mp hy
-  have hz1c : z1 ∈ Subgroup.center G := hZ z1Z
-  have hz2c : z2 ∈ Subgroup.center G := hZ z2Z
-  have h1' : ⁅z1, h2 * z2⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz1c _).symm
-  have h2' : ⁅h1, z2⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz2c h1)
-  have e1 : ⁅h1 * z1, h2 * z2⁆ = ⁅h1, h2 * z2⁆ := by
-    rw [commutatorElement_mul_left_eq_conj_mul, h1']
-    group
-  have e2 : ⁅h1, h2 * z2⁆ = ⁅h1, h2⁆ := by
-    rw [commutatorElement_mul_right_eq_mul_conj, h2']
-    group
-  rw [e1, e2]
-  exact Subgroup.commutator_mem_commutator h1H h2H
-
 section Setting
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
 
 omit [Finite G] in
-private theorem le_centralizer_of_mem_map_center {t : G}
-    (htA : t ∈ (center ↥A).map A.subtype) : A ≤ centralizer ({t} : Set G) := by
-  intro a ha
-  obtain ⟨c, hc, hct⟩ := Subgroup.mem_map.mp htA
-  have h1 := Subgroup.mem_center_iff.mp hc ⟨a, ha⟩
-  rw [mem_centralizer_singleton_iff, ← hct]
-  exact congrArg Subtype.val h1
-
-omit [Finite G] in
 private theorem centralizer_le_normalizer_of_mem_map_center (hA : IsStandardSubgroup A) {t : G}
     (ht : orderOf t = 2) (htA : t ∈ (center ↥A).map A.subtype) :
     centralizer ({t} : Set G) ≤ normalizer (A : Set G) := by
-  have hPt := le_centralizer_of_mem_map_center (A := A) htA
+  have hPt := le_centralizer_of_mem_center_map (P := A) htA
   have htCA : t ∈ centralizer (A : Set G) :=
     mem_centralizer_iff.mpr fun a ha => mem_centralizer_singleton_iff.mp (hPt ha)
   intro y hy
-  exact (CFSG.isStandardSubgroup_iff_standardComponentIsStandard.1 hA).mem_normalizer_of_commute
+  exact (StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 hA).mem_normalizer_of_commute
     htCA ht (mem_centralizer_singleton_iff.mp hy)
 
 private theorem normal_isPComponent_subgroupOf_centralizer
@@ -104,7 +69,7 @@ private theorem normal_isPComponent_subgroupOf_centralizer
     (htA : t ∈ (center ↥A).map A.subtype) :
     (A.subgroupOf (centralizer ({t} : Set G))).Normal ∧
       IsPComponent 2 (A.subgroupOf (centralizer ({t} : Set G))) := by
-  have hPt := le_centralizer_of_mem_map_center (A := A) htA
+  have hPt := le_centralizer_of_mem_center_map (P := A) htA
   have hnorm := centralizer_le_normalizer_of_mem_map_center hA ht htA
   have hN : (A.subgroupOf (centralizer ({t} : Set G))).Normal :=
     (normal_subgroupOf_iff_le_normalizer hPt).mpr hnorm
@@ -124,7 +89,7 @@ private theorem isSporadic_fusionZStar_of_standard (hA : IsStandardSubgroup A)
     (hSuz : Blueprint.NativeSporadic.IsSporadic (↥A ⧸ center ↥A) .Suz) :
     Blueprint.NativeSporadic.IsSporadic (↥A ⧸ Open.fusionZStar ↥A) .Suz := by
   have hZ := CFSG.OddStandard.fusionZStar_eq_center_of_standard
-    (CFSG.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)
+    (StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)
   obtain ⟨e⟩ := hSuz
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans e⟩
 
@@ -133,7 +98,7 @@ private theorem oddIn_centralizer_le_centralizer
     (htA : t ∈ (center ↥A).map A.subtype) :
     oddIn (centralizer ({t} : Set G)) ≤ centralizer (A : Set G) := by
   set C := centralizer ({t} : Set G) with hC
-  have hPt : A ≤ C := le_centralizer_of_mem_map_center htA
+  have hPt : A ≤ C := le_centralizer_of_mem_center_map htA
   have hQ : CFSG.IsQuasisimple ↥(A.subgroupOf C) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hPt).symm hA.1
   have hN : (A.subgroupOf C).Normal :=
@@ -166,7 +131,7 @@ private theorem mem_centralizer_of_zStarAct_eq_one
     (hx : GSThmB.A10T.zStarAct A
       ⟨(x : G), centralizer_le_normalizer_of_mem_map_center hA ht htA x.2⟩ = 1) :
     (x : G) ∈ centralizer (A : Set G) := by
-  have hPt := le_centralizer_of_mem_map_center (A := A) htA
+  have hPt := le_centralizer_of_mem_center_map (P := A) htA
   have hPc := (normal_isPComponent_subgroupOf_centralizer hA ht htA).2
   have hxN : (x : G) ∈ normalizer (A : Set G) :=
     centralizer_le_normalizer_of_mem_map_center hA ht htA x.2
@@ -175,7 +140,7 @@ private theorem mem_centralizer_of_zStarAct_eq_one
   have hcen : pPrimeCore 2 ↥A ≤ center ↥A :=
     CFSG.OddStandard.Residual.pPrimeCore_le_center_of_quasisimple hA.1
       (even_iff_two_dvd.1 (CFSG.OddStandard.even_card_of_standard
-        (CFSG.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)))
+        (StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)))
   set φ : MulAut ↥A := A.normalizerMonoidHom ⟨(x : G)⁻¹, inv_mem hxN⟩ with hφ
   have hmem : ∀ a : ↥A, a⁻¹ * φ a ∈ center ↥A := by
     intro a
@@ -239,7 +204,7 @@ private theorem pRank_centralizer_le_eight
       have h1 : ((x : ↥C) : G) = ((y : ↥C) : G) :=
         congrArg (fun z : ↥(centralizer (A : Set G)) => (z : G)) h
       exact Subtype.ext (Subtype.ext h1)
-    exact (RankThree.OddKernel.pRank_le_of_injective (by norm_num) ψ hinjψ).trans hrank
+    exact (FooteLit.pRank_le_pRank_of_injective (by norm_num) ψ hinjψ).trans hrank
   have himg : pRank 2 (↥C ⧸ φ.ker) ≤ 6 := by
     have hFin : Finite (MulAut (↥A ⧸ Open.fusionZStar ↥A)) :=
       Finite.of_injective (fun f : MulAut (↥A ⧸ Open.fusionZStar ↥A) =>
@@ -248,7 +213,7 @@ private theorem pRank_centralizer_le_eight
     have hinj : Function.Injective ((φ.range.subtype).comp
         (QuotientGroup.quotientKerEquivRange φ).toMonoidHom) :=
       (Subgroup.subtype_injective _).comp (QuotientGroup.quotientKerEquivRange φ).injective
-    exact (RankThree.OddKernel.pRank_le_of_injective (by norm_num) _ hinj).trans
+    exact (FooteLit.pRank_le_pRank_of_injective (by norm_num) _ hinj).trans
       (twoSuzAutTwoRank_holds (X := ↥A ⧸ Open.fusionZStar ↥A) hτ)
   calc pRank 2 ↥C ≤ pRank 2 ↥φ.ker + pRank 2 (↥C ⧸ φ.ker) :=
         RankThree.OddKernel.pRank_le_add_of_normal Nat.prime_two φ.ker
@@ -272,7 +237,7 @@ private theorem center_quotient_ne_bot {t : G} (ht : orderOf t = 2)
   have hc2 : c * c = 1 := by
     have h := pow_orderOf_eq_one c
     rwa [hord, pow_two] at h
-  have hc1 : c = 1 := CFSG.GH74.Uniqueness.eq_one_of_mem_of_sq_eq_one
+  have hc1 : c = 1 := eq_one_of_mul_self_of_odd
     (Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2))) hcO hc2
   have h1 : (c : G) = 1 := congrArg Subtype.val hc1
   rw [hct'] at h1
@@ -298,7 +263,7 @@ private theorem card_center_quotient_eq_two
   have hq : CFSG.Assembly.IsQuasisimple (↥A ⧸ pPrimeCore 2 ↥A) :=
     ⟨Group.isPerfect_def.mp hperfΛ, hsimple⟩
   have hZ2 : IsPGroup 2 (center (↥A ⧸ pPrimeCore 2 ↥A)) :=
-    CFSG.Holt.General.isPGroup_center_quotient_pPrimeCore ↥A
+    FooteLit.isPGroup_center_quotient_pPrimeCore ↥A
   have hle : Nat.card (center (↥A ⧸ pPrimeCore 2 ↥A)) ≤ 2 :=
     CFSG.ComponentClassification.GrSLit.L34Sec5S.suzCentralTwoGroupOrderBound_holds
       (↥A ⧸ pPrimeCore 2 ↥A) hq hZ2 hΛS
@@ -410,7 +375,7 @@ private theorem not_two_dvd_index_centralizer
       (QuotientGroup.mk'_surjective (center Λ))
   have hquotcard : Nat.card (Λ ⧸ center Λ) = 448345497600 := by
     obtain ⟨e⟩ := CFSG.EvenSporadicStandard.Solomon78.suz_equiv_of_isSporadic hΛS
-    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.SuzOddCore.suzM_card_chain]
+    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.SuzOddCore.suzM_card]
   have hmul : Nat.card D * D.index = Nat.card (Λ ⧸ center Λ) := Subgroup.card_mul_index D
   have hDindex : D.index = 135135 := by
     rw [hDcard, hquotcard] at hmul
@@ -460,7 +425,7 @@ private theorem mem_perfect_of_centralizer {u : ↥A}
   have hEq : H ⊔ Open.fusionZStar ↥A = centralizer ({u} : Set ↥A) :=
     le_antisymm (sup_le hHK hZK) hKH
   have hK' : ⁅centralizer ({u} : Set ↥A), centralizer ({u} : Set ↥A)⁆ ≤ H := by
-    rw [← hEq, commutator_sup_eq_of_le_center hZc', hHp]
+    rw [← hEq, commutator_sup_central_eq hZc', hHp]
   exact hK' hcomm
 
 private theorem normalSettingAt_of_standard (hS : SchreierFor Blueprint.Catalog)
@@ -471,7 +436,7 @@ private theorem normalSettingAt_of_standard (hS : SchreierFor Blueprint.Catalog)
   have : IsSimpleGroup G := hbase.1
   obtain ⟨hN, hPc⟩ := normal_isPComponent_subgroupOf_centralizer hA ht htA
   have hτ := isSporadic_fusionZStar_of_standard hA hSuz
-  exact ⟨hbase, ht, le_centralizer_of_mem_map_center htA, hPc, hN,
+  exact ⟨hbase, ht, le_centralizer_of_mem_center_map htA, hPc, hN,
     Foote5.SolMax.gsMirrorMaximal_of_suzONan hS hC4 hbase.2.1 hbase.2.2.1 (Or.inl hτ), hτ⟩
 
 end Setting
@@ -536,11 +501,11 @@ private theorem exists_perfect_doubleCentralizer_contains_center
     exists_doubleCentralizer_subgroup hZ hC hA.1.1 hτ hc hu2 hz2 huz hzZ huZ
   have hZc : Open.fusionZStar ↥A = center ↥A :=
     CFSG.OddStandard.fusionZStar_eq_center_of_standard
-      (CFSG.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)
+      (StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)
   have hOc : pPrimeCore 2 ↥A ≤ center ↥A :=
     CFSG.OddStandard.Residual.pPrimeCore_le_center_of_quasisimple hA.1
       (even_iff_two_dvd.1 (CFSG.OddStandard.even_card_of_standard
-        (CFSG.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)))
+        (StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)))
   have hcardZ : Nat.card (center (↥A ⧸ pPrimeCore 2 ↥A)) = 2 :=
     card_center_quotient_eq_two hA.1.1 hτ hc
   have huc : u ∉ center ↥A := fun h => huZ (hZc ▸ h)
@@ -556,7 +521,7 @@ private theorem activeTwoComponents_ncard_le_eight
     (activeTwoComponents a Y).ncard ≤ 8 := by
   have h1 := l34ActiveSupportCount_holds G t a ht ha hta
     (fun J hJ => hbase.2.2.2.2.2.2.2 a t J hJ) Y hY
-  exact h1.trans ((pRank_two_le_of_le inf_le_left).trans hrank)
+  exact h1.trans ((GH74.GLS.C3.Layer1.Back.pRank_mono' inf_le_left).trans hrank)
 
 private theorem activeTwoComponents_eq_empty_of_perfect {t a : G} {H D : Subgroup G}
     (ht : orderOf t = 2) (ha : orderOf a = 2) (hta : t * a = a * t)
@@ -639,7 +604,7 @@ private theorem exists_wGroup_eq_bot_of_testConfig {t : G}
       rw [pow_two]; exact hB2.2 x hx⟩
   have hWB : @CFSG.ComponentClassification.GrSLit.wGroup G _ B = ⊥ :=
     hSV G t A hsetting B hBle hBab hB8
-  exact ⟨B, mem_sup_left (mem_zpowers t), fun u hu => mem_sup_right ⟨u, hu, rfl⟩,
+  exact ⟨B, Subgroup.mem_sup_left (mem_zpowers t), fun u hu => Subgroup.mem_sup_right ⟨u, hu, rfl⟩,
     hBle, hB8, hWB⟩
 
 omit [Finite G] in
@@ -658,15 +623,6 @@ private theorem exists_map_perfect_doubleCentralizer {t : G}
   · rw [← Subgroup.map_commutator, hHp]
   · exact HasSimpleQuotient3Quart.of_mulEquiv
       (Subgroup.equivMapOfInjective H A.subtype A.subtype_injective) hH3
-
-omit [Finite G] in
-private theorem le_centralizer_mul {t u : G} {H : Subgroup G}
-    (hHt : H ≤ centralizer ({t} : Set G)) (hHu : H ≤ centralizer ({u} : Set G)) :
-    H ≤ centralizer ({(t * u)} : Set G) := by
-  intro h hh
-  have h1 : Commute h t := mem_centralizer_singleton_iff.mp (hHt hh)
-  have h2 : Commute h u := mem_centralizer_singleton_iff.mp (hHu hh)
-  exact mem_centralizer_singleton_iff.mpr (h1.mul_right h2).eq
 
 omit [Finite G] in
 private theorem oddIn_eq_bot_of_component_bounds {t u : G} {D : Subgroup G}
@@ -715,7 +671,7 @@ private theorem oddIn_eq_bot_of_active_data
   have hemptyu : activeTwoComponents u D = ∅ :=
     activeTwoComponents_eq_empty_of_perfect ht hu htu htypesu hHt hHu hHp hH3 hcntu htH
       hDdef hDu'
-  have hHtu : H ≤ centralizer ({(t * u)} : Set G) := le_centralizer_mul hHt hHu
+  have hHtu : H ≤ centralizer ({(t * u)} : Set G) := le_centralizer_mul_of_le hHt hHu
   have hemptytu : activeTwoComponents (t * u) D = ∅ :=
     activeTwoComponents_eq_empty_of_perfect ht htu2 ht_tu htypestu hHt hHtu hHp hH3 hcnttu
       htH hDdef hDtu'
@@ -736,7 +692,7 @@ private theorem ne_of_not_mem_zStar (hA : IsStandardSubgroup A) {t : G}
   apply huZ
   have hZc : Open.fusionZStar ↥A = center ↥A :=
     CFSG.OddStandard.fusionZStar_eq_center_of_standard
-      (CFSG.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)
+      (StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 hA)
   rw [hZc]
   have hmem : (u : G) ∈ (center ↥A).map A.subtype := by
     rw [← h]
@@ -753,7 +709,7 @@ private theorem suz_even_commuting_involution_data
       orderOf (t * (u : G)) = 2 ∧ t * (t * (u : G)) = (t * u) * t ∧
       oddIn (centralizer ({t} : Set G)) ≤ centralizer ({(u : G)} : Set G) ∧
       oddIn (centralizer ({t} : Set G)) ≤ centralizer ({(t * (u : G))} : Set G) := by
-  have hPt : A ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_map_center htA
+  have hPt : A ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_center_map htA
   have ht2 : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have htu : t * (u : G) = (u : G) * t :=
     (mem_centralizer_singleton_iff.mp (hPt u.2)).symm
@@ -840,7 +796,7 @@ theorem oddIn_centralizer_eq_bot_of_suz_even (hS : SchreierFor Blueprint.Catalog
   obtain ⟨H, hHc, hHp, hH3, hHgen, hcH⟩ :=
     exists_perfect_doubleCentralizer_contains_center hA suzCentralTwoGroupOrderBound_holds
       twoSuzCentralizerFacts_holds hτ hc hu2 hz2 huz hzZ huZ hcA hc2
-  have hPt : A ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_map_center htA
+  have hPt : A ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_center_map htA
   obtain ⟨HG, hHGt, hHGu, hHGp, hHG3, htHG⟩ :=
     exists_map_perfect_doubleCentralizer hPt hHc hHp hH3 hcH hct
   obtain ⟨huo2, htu, hne, htu2, ht_tu, hDu, hDtu⟩ :=

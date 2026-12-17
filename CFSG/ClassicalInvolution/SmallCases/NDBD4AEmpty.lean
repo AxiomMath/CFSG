@@ -74,32 +74,6 @@ section Tags
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem false_of_aViol_of_tags (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) {c : G}
-    (hc2 : IsPGroup 2 (Subgroup.zpowers c)) (D₀ : LocalLieSystemAt p f (exactFamily Ω c) c)
-    (htag : ∀ i, D₀.tag i ≠ .G2 ∧ D₀.tag i ≠ .trialityD4) {M J : Subgroup G} {zM zJ : G}
-    (hM : M ∈ Ω) (hv : AViol Ω M J zM zJ) (hMc : c ∈ trivialOnQuot M)
-    (hJc : c ∈ trivialOnQuot J) : False := by
-  obtain ⟨zK, zL, hv'⟩ := exists_aViol_exactPair hp hq hΩ hc2 hM hv hMc hJc
-  have hΛ : HypOmegaMod p f
-      (restrictFamily (centralizingMembers (exactFamily Ω c) {c}) (exLayer Ω c)) :=
-    hypOmegaMod_restrictFamily_congr (centMembers_exactFamily Ω c).symm rfl
-      (hypOmegaMod_exactPair hp hq hΩ hc2)
-  have hKt : M ∈ tqMembers Ω c := ⟨hM, hMc⟩
-  have hKcm : exactCore c M ∈ centralizingMembers (exactFamily Ω c) {c} :=
-    ⟨exactCore_mem_exactFamily hKt, exactCore_le_centralizer c M⟩
-  have hKY : exactCore c M ≤ exLayer Ω c := le_centLayer hKcm
-  have hK : (exactCore c M).subgroupOf (exLayer Ω c) ∈
-      restrictFamily (centralizingMembers (exactFamily Ω c) {c}) (exLayer Ω c) :=
-    subgroupOf_mem_restrictFamily hKcm hKY
-  obtain ⟨a, hQ⟩ := T3Typed.quotViol_of_aViol hp hq hΛ hK hv'
-  have hs : SecData p f c (exactFamily Ω c) :=
-    secData_exactFamily hΩ.conjInvariant hΩ.classical hc2 ⟨M, hKt⟩
-  let D : OmegaLie p f (secFam Ω c) := LieSystemData.toOmegaLie D₀ (omegaGen_secFam hs)
-  have hΦ : HypOmegaMod p f (secFam Ω c) := hypOmegaMod_secFam hp hq hΩ hc2
-  obtain ⟨i, R, S, hR, hS, hKR, hJS⟩ := T3Typed.QuotViol.exists_components D hQ
-  rw [hKR, hJS] at hQ
-  exact T3Typed.QuotViol.false_of_classical hp hq hΦ D (htag i).1 (htag i).2 hR hS hQ
-
 end Tags
 
 section AEmpty

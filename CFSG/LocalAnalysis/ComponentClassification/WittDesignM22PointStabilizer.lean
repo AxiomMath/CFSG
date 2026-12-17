@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Transitive
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneCollineation
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import Certificates.Kernel.LocalComp.M22Hexads
 
 public noncomputable section
 
@@ -10,15 +13,6 @@ namespace CFSG.ComponentClassification.WittDesign
 
 open MulAction CFSG.Fischer
 open scoped Pointwise
-
-theorem eq_top_of_not_dvd_factorial_index {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (H : Subgroup G) (h : ¬Nat.card G ∣ H.index.factorial) : H = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with hb | ht
-  · exfalso
-    apply h
-    have := H.index_normalCore_dvd_factorial_index
-    rwa [hb, Subgroup.index_bot] at this
-  · exact eq_top_iff.2 (ht ▸ H.normalCore_le)
 
 theorem eq_of_relIndex_le_six {K : Type*} [Group K] [Finite K] {N I L : Subgroup K}
     (hI : I ≤ L) (hidx : N.relIndex L ≤ 6) (hcard : Nat.card I = Nat.card N)
@@ -79,7 +73,7 @@ theorem map_resPoint_mem (g : stabilizer M22 a) {L : Finset {x : Fin 22 // x ≠
     L.map (resPoint a g).toEmbedding ∈ derivedLines hexads a := by
   obtain ⟨B, hB, rfl⟩ := Finset.mem_image.1 hL
   rw [Finset.mem_filter] at hB
-  have hgB : (g.1 • B) ∈ hexads := smul_mem_hexads g.1 hB.1
+  have hgB : (g.1 • B) ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' g.1 hB.1
   have haB : a ∈ g.1 • B := by
     rw [Subgroup.smul_def, Finset.mem_smul_finset]
     exact ⟨a, hB.2, stabilizer_apply_self a g⟩
@@ -96,7 +90,7 @@ theorem map_resPoint_mem_iff (g : stabilizer M22 a) (L : Finset {x : Fin 22 // x
     L.map (resPoint a g).toEmbedding ∈ derivedLines hexads a ↔ L ∈ derivedLines hexads a := by
   refine ⟨fun h => ?_, map_resPoint_mem a g⟩
   have := map_resPoint_mem a g⁻¹ h
-  rwa [← map_perm_mul', ← map_mul, inv_mul_cancel, map_one,
+  rwa [← map_perm_mul, ← map_mul, inv_mul_cancel, map_one,
     show (1 : Equiv.Perm {x : Fin 22 // x ≠ a}).toEmbedding = Function.Embedding.refl _ from rfl,
     Finset.map_refl] at this
 

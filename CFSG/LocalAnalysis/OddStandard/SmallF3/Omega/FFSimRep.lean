@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesSign
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

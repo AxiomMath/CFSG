@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCOIrr
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFin
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCOXb
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,7 +17,7 @@ open scoped MatrixGroups Matrix Pointwise
 theorem two_elem_upper_unip {F : Type} [Field F] [Finite F] [CharP F 2] {g : SL(2, F)}
     (hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) {k : ℕ} (hk : g ^ 2 ^ k = 1) :
     ∃ b : F, g = unipSL b := by
-  have hfix := (upper_pow hg (2 ^ k)).2
+  have hfix := (pow_entries_of_lower_eq_zero hg (2 ^ k)).2
   rw [hk] at hfix
   have h1 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 ^ k = 1 := by
     simpa using hfix.symm
@@ -56,7 +58,7 @@ theorem l216CoreFact_holds : L216CoreFact := by
     X_le_normalizer_TL hLV ψ hXL hC hψ hsup
   have hTTL : T ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
     intro t ht
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro s' hs'
     refine ⟨T.mul_mem (T.mul_mem ht hs'.1) (T.inv_mem ht), ?_⟩
     have htN : t ∈ Subgroup.normalizer (L : Set G) := h.toHyp5_0_1.normal (h.T_le ht)
@@ -77,7 +79,7 @@ theorem l216CoreFact_holds : L216CoreFact := by
   have hGXnorm : ∀ γ ∈ autOn (X ⊔ T) V, ∀ x ∈ autOn X V, γ * x * γ⁻¹ ∈ autOn X V := by
     intro γ hγ x hx
     obtain ⟨n, hnXT, rfl⟩ := AutOn.mem_autOn_iff.mp hγ
-    have hcn := conjAct_mem_normalizer_autOn n (hTXN hnXT)
+    have hcn := S15223P4.B.conjAct_mem_normalizer_autOn n (hTXN hnXT)
     exact (Subgroup.mem_normalizer_iff.mp hcn x).mp hx
   have hUGX : ∀ u ∈ autOn (T ⊓ L) V, u ∈ autOn X V := by
     intro u hu
@@ -101,7 +103,7 @@ theorem l216CoreFact_holds : L216CoreFact := by
       (AutOn.autOn_mono (inf_le_left.trans le_sup_right)) ?_ (AutOn.isPGroup_autOn hTL2)
     intro γ hγ
     obtain ⟨n, hnXT, rfl⟩ := AutOn.mem_autOn_iff.mp hγ
-    exact conjAct_mem_normalizer_autOn n (sup_le hXTL hTTL hnXT)
+    exact S15223P4.B.conjAct_mem_normalizer_autOn n (sup_le hXTL hTTL hnXT)
   have h1 : pCoreOf 2 (autOn (X ⊔ T) V) ≤ autOn (T ⊓ L) V := by
     intro q hq
     have hqΓ : q ∈ autOn (X ⊔ T) V := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hq
@@ -161,10 +163,10 @@ theorem l216CoreFact_holds : L216CoreFact := by
     have hxhL : xh ∈ autOn L V := AutOn.autOn_mono hXL hxhX
     have htL : tq ∈ Subgroup.normalizer (L : Set G) := h.toHyp5_0_1.normal (h.T_le htq)
     have hthN : th ∈ Subgroup.normalizer ((autOn L V : Subgroup (MulAut V)) : Set (MulAut V)) :=
-      conjAct_mem_normalizer_autOn ⟨tq, hN2⟩ htL
+      S15223P4.B.conjAct_mem_normalizer_autOn ⟨tq, hN2⟩ htL
     have hthU : th ∈ Subgroup.normalizer ((autOn (T ⊓ L) V : Subgroup (MulAut V)) :
         Set (MulAut V)) :=
-      conjAct_mem_normalizer_autOn ⟨tq, hN2⟩ (hTTL htq)
+      S15223P4.B.conjAct_mem_normalizer_autOn ⟨tq, hN2⟩ (hTTL htq)
     have hthΓ : th ∈ autOn (X ⊔ T) V := AutOn.conjAct_mem_autOn_of_mem hN2 ((le_sup_right : T ≤ X ⊔ T) htq)
     obtain ⟨hh, σ, hhup, hformula, -⟩ :=
       exists_upper_of_normalizes (F := F) (n := 4) (by norm_num) (by rw [hF16]; norm_num) ψ hψ
@@ -259,7 +261,7 @@ theorem l216CoreFact_holds : L216CoreFact := by
         (show Commute (y : MulAut V) ((ℓ : MulAut V)⁻¹ * th) from hcommθ _ y.2).pow_right _
       exact hc.symm.eq
     have hz1 : ((ℓ : MulAut V)⁻¹ * th) ^ 2 ^ k = 1 := by
-      have hψz : ψ ⟨_, hzL⟩ = 1 := eq_one_of_central hzcent
+      have hψz : ψ ⟨_, hzL⟩ = 1 := sl2_eq_one_of_commute hzcent
       have : (⟨_, hzL⟩ : ↥(autOn L V)) = 1 := ψ.injective (by rw [hψz, map_one])
       exact congrArg Subtype.val this
     have hθ1 : (ℓ : MulAut V)⁻¹ * th = 1 :=

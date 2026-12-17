@@ -3,6 +3,8 @@ module
 public import TauCeti.GroupTheory.QuotientGroup.MulAut
 import CFSG.HardMathSupport.Dickson.I271.Support.EngineKL
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,23 +17,12 @@ section Central
 
 variable {Q : Type} [Group Q]
 
-theorem t2021TD4_commutatorElement_mul_central {x y z w : Q} (hz : z ∈ Subgroup.center Q)
-    (hw : w ∈ Subgroup.center Q) : ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  have hz' : ∀ g : Q, z * g = g * z := fun g => (Subgroup.mem_center_iff.1 hz g).symm
-  have hw' : ∀ g : Q, w * g = g * w := fun g => (Subgroup.mem_center_iff.1 hw g).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * z * (y * w) * (x * z)⁻¹ * (y * w)⁻¹
-      = x * (z * (y * w * z⁻¹)) * x⁻¹ * w⁻¹ * y⁻¹ := by group
-    _ = x * (y * w) * x⁻¹ * w⁻¹ * y⁻¹ := by rw [hz' (y * w * z⁻¹), inv_mul_cancel_right]
-    _ = x * y * (w * (x⁻¹ * w⁻¹)) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [hw' (x⁻¹ * w⁻¹), inv_mul_cancel_right]
-
 theorem t2021TD4_commutator_le_fixSub {α : MulAut Q} {P : Subgroup Q}
     (h : ∀ x ∈ P, x⁻¹ * α x ∈ Subgroup.center Q) : ⁅P, P⁆ ≤ fixSub α := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
   show α ⁅x, y⁆ = ⁅x, y⁆
-  have key := t2021TD4_commutatorElement_mul_central (x := x) (y := y) (h x hx) (h y hy)
+  have key := sd_commutator_mul_central (y := x) (y' := y) (h x hx) (h y hy)
   rw [mul_inv_cancel_left, mul_inv_cancel_left] at key
   rw [map_commutatorElement]
   exact key
@@ -41,16 +32,6 @@ theorem t2021TD4_mem_center_of_fix {α : MulAut Q} {x : Q}
     x⁻¹ * α x ∈ Subgroup.center Q := by
   rw [MulAut.mapQuotient_mk] at h
   exact QuotientGroup.eq.1 h.symm
-
-theorem t2021TD4_commutator_le_self (H : Subgroup Q) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
-
-theorem t2021TD4_map_commutator_subtype (H : Subgroup Q) :
-    (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem t2021TD4_subsingleton_sylow {V : Type*} [Group V] [Finite V] {N : Subgroup V}
     (hN : N ≤ Subgroup.center V) (h : ∀ P : Sylow 2 V, ∀ g : V, ∃ p ∈ (P : Subgroup V), p⁻¹ * g ∈ N) :
@@ -101,7 +82,7 @@ theorem t2021TD4_quot {𝔅 : Type} {p : ℕ} (hp : p.Prime) (ψQ : 𝔅 → Mul
   have hPmap : P.map ρ = Kb := Subgroup.map_comap_eq_self_of_surjective hρs Kb
   have hKperf : ⁅Kb, Kb⁆ = Kb := by
     have htop := (TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hKnab).commutator_eq_top
-    rw [← t2021TD4_map_commutator_subtype, htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    rw [← map_commutator_subtype, htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hKQmap : KQ.map ρ = Kb := by
     rw [hKQ, Subgroup.map_commutator, hPmap, hKperf]
   have hdecomp : ∀ p ∈ P, ∃ k ∈ KQ, k⁻¹ * p ∈ Z := by
@@ -109,15 +90,15 @@ theorem t2021TD4_quot {𝔅 : Type} {p : ℕ} (hp : p.Prime) (ψQ : 𝔅 → Mul
     have hp' : ρ p ∈ KQ.map ρ := by rw [hKQmap]; exact hp
     obtain ⟨k, hk, hkp⟩ := hp'
     exact ⟨k, hk, QuotientGroup.eq.1 hkp⟩
-  have hKQP : KQ ≤ P := t2021TD4_commutator_le_self P
+  have hKQP : KQ ≤ P := sd_commutator_self_le P
   have hKQperf : ⁅KQ, KQ⁆ = KQ := by
-    refine le_antisymm (t2021TD4_commutator_le_self KQ) ?_
+    refine le_antisymm (sd_commutator_self_le KQ) ?_
     conv_lhs => rw [hKQ]
     rw [Subgroup.commutator_le]
     intro x hx y hy
     obtain ⟨k, hk, hkx⟩ := hdecomp x hx
     obtain ⟨k', hk', hky⟩ := hdecomp y hy
-    have key := t2021TD4_commutatorElement_mul_central (x := k) (y := k') hkx hky
+    have key := sd_commutator_mul_central (y := k) (y' := k') hkx hky
     rw [mul_inv_cancel_left, mul_inv_cancel_left] at key
     rw [key]
     exact Subgroup.commutator_mem_commutator hk hk'
@@ -158,7 +139,7 @@ theorem t2021TD4_quot {𝔅 : Type} {p : ℕ} (hp : p.Prime) (ψQ : 𝔅 → Mul
       exact (hφker k).1 hc
   have hcomm : commutator ↥KQ = ⊤ := by
     apply Subgroup.map_injective KQ.subtype_injective
-    rw [t2021TD4_map_commutator_subtype, hKQperf, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    rw [map_commutator_subtype, hKQperf, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   let eK : ↥KQ ⧸ Subgroup.center ↥KQ ≃* ↥Kb :=
     (QuotientGroup.quotientMulEquivOfEq hkerc.symm).trans (QuotientGroup.quotientKerEquivOfSurjective φ hφs)
   have hQs : CFSG.Open.IsQuasisimple ↥KQ := ⟨hcomm, MulEquiv.isSimpleGroup eK⟩

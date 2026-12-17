@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveLabAgree
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveLabPerm
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixMDual
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,12 +23,6 @@ theorem linTv_congr (e : L ≃* LinearFlag.projectiveSL n K) {i j i' j' : Fin n}
     (h' : i' ≠ j') (hi : i = i') (hj : j = j') : linTv e h = linTv e h' := by
   subst hi hj
   rfl
-
-theorem swap_mul_swap_comm_of_ne {n : ℕ} {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b := by
-  ext x
-  simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_def]
-  split_ifs <;> simp_all
 
 theorem pointParabolic_le (hK : Nat.card K = 2) (e : L ≃* LinearFlag.projectiveSL n K) (c : Fin n)
     {H : Subgroup G} (hH : ∀ i j (hij : i ≠ j), j ≠ c → linTv e hij ∈ H) :
@@ -47,7 +46,7 @@ theorem liftIn_map_conj_t {t : G} (ht : t * t = 1) {A : Subgroup G}
     (hAA : A ⊓ A.map (MulAut.conj t).toMonoidHom = ⊥) {y : G}
     (h : ∃ x ∈ A, x * (t * x * t⁻¹) = y) :
     liftIn t (A.map (MulAut.conj t).toMonoidHom) y = t * liftIn t A y * t⁻¹ := by
-  have htt := map_conj_map_conj_eq_of_mul_self ht A
+  have htt := map_conj_conj_of_sq ht A
   have hA' : (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom ≤
       centralizer ((A.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
     rw [htt]
@@ -124,11 +123,11 @@ theorem liftIn_commute_of_transport (hset : SeitzSetting G L) (hn : 5 ≤ n) (hK
   obtain ⟨-, -, hex₁⟩ := swapModuleData_lift hset (by omega) hK e' ht hKt h₁
   have hagree := fun {i j : Fin n} (hij : i ≠ j) (hj₀ : j ≠ c₀) (hi₁ : i ≠ c₁) =>
     liftIn_eq_of_mem_inf hset hn hK e ht hKt hc h₀ h₁ hV hV' hij hj₀ hi₁
-  obtain ⟨c, hcS⟩ := exists_not_mem_of_card_lt_fin ({c₀, c₁, k, l} : Finset (Fin n))
+  obtain ⟨c, hcS⟩ := exists_notMem_of_card_lt ({c₀, c₁, k, l} : Finset (Fin n))
     ((Finset.card_le_four).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcS
   obtain ⟨hcc₀, hcc₁, hck, hcl⟩ := hcS
-  obtain ⟨c', hc'S⟩ := exists_not_mem_of_card_lt_fin ({c₀, c₁, c, l} : Finset (Fin n))
+  obtain ⟨c', hc'S⟩ := exists_notMem_of_card_lt ({c₀, c₁, c, l} : Finset (Fin n))
     ((Finset.card_le_four).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc'S
   obtain ⟨hc'c₀, hc'c₁, hc'c, hc'l⟩ := hc'S
@@ -143,7 +142,7 @@ theorem liftIn_commute_of_transport (hset : SeitzSetting G L) (hn : 5 ≤ n) (hK
     (permElt_mem_pointParabolic hK (by omega) e
       (Equiv.swap_apply_of_ne_of_ne hc (Ne.symm hc'c₀))).1
   have hcomm : w₁ * w₂ = w₂ * w₁ :=
-    permElt_commute e (swap_mul_swap_comm_of_ne hc (Ne.symm hc'c₀) hcc₁ (Ne.symm hc'c))
+    permElt_commute e (CFSG.LieType.Universal.Unitary.swap_mul_swap_comm hc (Ne.symm hc'c₀) hcc₁ (Ne.symm hc'c))
   have hkc : k ≠ c := Ne.symm hck
   have hc'l' : c' ≠ l := hc'l
   have f1 : w₁ * linTv e hkc * w₁⁻¹ = linTv e hk₀ := by
@@ -351,7 +350,7 @@ theorem swapLabel_of_moduleData (hset : SeitzSetting G L) (hn : 5 ≤ n) (hK : N
     have h := linTv_mem_pointRadical e' hc.symm
     rwa [linTv_trans_dualAut] at h
   have hz1 : linTv e hc ≠ 1 := linTv_ne_one e hc
-  have hzP : linTv e hc ∈ pointParabolic e c₀ := mem_sup_left hzV
+  have hzP : linTv e hc ∈ pointParabolic e c₀ := Subgroup.mem_sup_left hzV
   have hfix : liftIn t X₀ (linTv e hc) = t * liftIn t X₀ (linTv e hc) * t⁻¹ → False := by
     intro h
     obtain ⟨h1, h2⟩ := liftIn_spec (hex₀ _ hzP)
@@ -391,11 +390,11 @@ theorem swapLabel_of_moduleData (hset : SeitzSetting G L) (hn : 5 ≤ n) (hK : N
     have hV' : ∀ v ∈ modelToG e' (pointRadical (K := K) c₁),
         liftIn t (X₁.map (MulAut.conj t).toMonoidHom) v = liftIn t X₀ v := by
       intro v hv
-      rw [hlift v (mem_sup_left hv), hI v hv]
+      rw [hlift v (Subgroup.mem_sup_left hv), hI v hv]
       calc t * (t * liftIn t X₀ v * t⁻¹) * t⁻¹ = (t * t) * liftIn t X₀ v * (t * t)⁻¹ := by group
         _ = liftIn t X₀ v := by rw [htt]; group
     have h := conj_le_centralizer_of_agree hset hn hK e ht hKt hc h₀ h₁' hV hV'
-    rwa [map_conj_map_conj_eq_of_mul_self htt] at h
+    rwa [map_conj_conj_of_sq htt] at h
 
 end Label
 
@@ -413,7 +412,7 @@ theorem mem_normalizer_sup_zpowers_of_conj {R : Subgroup G} {t x : G}
     · rintro _ ⟨v, hv, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← mem_centralizer_iff.1 hxR v hv, mul_inv_cancel_right]
-      exact mem_sup_left hv
+      exact Subgroup.mem_sup_left hv
     · rw [zpowers_le]
       simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hxt
   have heq : (R ⊔ zpowers t).map (MulAut.conj x).toMonoidHom = R ⊔ zpowers t := by
@@ -453,7 +452,7 @@ theorem wOne_facts (hset : SeitzSetting G L) (hn : 4 ≤ n) (hK : Nat.card K = 2
   have hRW : R ≤ W := by rw [← hWt]; exact inf_le_left
   have hRt : R ≤ centralizer ({t} : Set G) := by rw [← hWt]; exact inf_le_right
   have hWab : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW2 hv hw
+    comm_of_sq hW2 hv hw
   have htR : ∀ v ∈ R, v * t = t * v := fun v hv => mem_centralizer_singleton_iff.1 (hRt hv)
   have hWX : W ≤ seitzRadX R t := by
     intro w hw
@@ -474,7 +473,7 @@ theorem wOne_facts (hset : SeitzSetting G L) (hn : 4 ≤ n) (hK : Nat.card K = 2
       have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right (hW2 w hw)
       have : w * t * w⁻¹ = (w * (t * w * t⁻¹)) * t := by rw [hwinv]; group
       rw [this]
-      exact mul_mem (mem_sup_left hd) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right (mem_zpowers t))
   refine ⟨hRc, fun v hv => hW2 v (hRW hv), htR, fun htR' => ?_,
     centralizer_pointRadical_inf_le hset (by omega) hK f ht hKt c, hWX, fun v hv => ?_⟩
   ·
@@ -507,7 +506,7 @@ theorem eq_wOne_of_card_five (hset : SeitzSetting G L) (hK : Nat.card K = 2)
   intro E hE hEc hEcard
   rw [hRc] at hEcard
   exact eq_of_le_seitzRadX_of_card hRc hR2 htt htR htnR hker hsurj hE hWX hEc
-    (fun a ha b hb => mul_comm_of_forall_mul_self_eq_one hW2 ha hb)
+    (fun a ha b hb => comm_of_sq hW2 ha hb)
     (by rw [hEcard]; norm_num) (by rw [hWc])
 
 theorem eq_wOne_of_card_six (hset : SeitzSetting G L) (hK : Nat.card K = 2)
@@ -524,7 +523,7 @@ theorem eq_wOne_of_card_six (hset : SeitzSetting G L) (hK : Nat.card K = 2)
   intro E hE hEc hEcard
   rw [hRc] at hEcard
   exact eq_of_le_seitzRadX_of_card_five hRc hR2 htt htR htnR hker hsurj hE hWX hEc
-    (fun a ha b hb => mul_comm_of_forall_mul_self_eq_one hW2 ha hb)
+    (fun a ha b hb => comm_of_sq hW2 ha hb)
     (by rw [hEcard]; norm_num) (by rw [hWc])
 
 end Unique

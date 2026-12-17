@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.GroupTheory.OddInversion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,22 +13,6 @@ namespace CFSG.RankThree.Literature.Thompson534
 open Subgroup CFSG.OddInversion
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_involutive {H : Subgroup G} {s : G} (hs : s * s = 1)
-    (h : ∀ x ∈ H, s * x * s⁻¹ ∈ H) : s ∈ normalizer (H : Set G) := by
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h _ hx
-  have hx' : s * (s * x * s⁻¹) * s⁻¹ = x := by
-    calc s * (s * x * s⁻¹) * s⁻¹ = (s * s) * x * (s * s)⁻¹ := by group
-      _ = x := by rw [hs, inv_one, one_mul, mul_one]
-  rwa [hx'] at this
-
-theorem conj_mem_of_mem_normalizer' {H : Subgroup G} {s x : G}
-    (hs : s ∈ normalizer (H : Set G)) (hx : x ∈ H) : s * x * s⁻¹ ∈ H :=
-  (mem_normalizer_iff.mp hs x).mp hx
 
 theorem eq_one_of_eq_inv {A : Subgroup G} (hA : Odd (Nat.card A)) {x : G} (hx : x ∈ A)
     (h : x = x⁻¹) : x = 1 := by
@@ -42,9 +29,9 @@ theorem conj_mod_trivial_or_inv {A M T : Subgroup G} (hAodd : Odd (Nat.card A)) 
     {t : G} (ht : t ∈ T) (ht2 : t * t = 1) :
     (∀ x ∈ A, x⁻¹ * (t * x * t⁻¹) ∈ M) ∨ (∀ x ∈ A, x * (t * x * t⁻¹) ∈ M) := by
   have hnA : ∀ a ∈ A, ∀ m ∈ M, a * m * a⁻¹ ∈ M := fun a ha m hm =>
-    conj_mem_of_mem_normalizer' (hMn ha) hm
-  have htA : ∀ a ∈ A, t * a * t⁻¹ ∈ A := fun a ha => conj_mem_of_mem_normalizer' (hTA ht) ha
-  have htM : ∀ m ∈ M, t * m * t⁻¹ ∈ M := fun m hm => conj_mem_of_mem_normalizer' (hTM ht) hm
+    uq_conj_mem (hMn ha) hm
+  have htA : ∀ a ∈ A, t * a * t⁻¹ ∈ A := fun a ha => uq_conj_mem (hTA ht) ha
+  have htM : ∀ m ∈ M, t * m * t⁻¹ ∈ M := fun m hm => uq_conj_mem (hTM ht) hm
   let C : Subgroup G :=
     { carrier := {x | x ∈ A ∧ x⁻¹ * (t * x * t⁻¹) ∈ M}
       one_mem' := ⟨A.one_mem, by simp [M.one_mem]⟩
@@ -69,7 +56,7 @@ theorem conj_mod_trivial_or_inv {A M T : Subgroup G} (hAodd : Odd (Nat.card A)) 
     intro s hs
     have key : ∀ s ∈ T, ∀ x, x ∈ C → s * x * s⁻¹ ∈ C := by
       intro s hs x ⟨hx, hx'⟩
-      refine ⟨conj_mem_of_mem_normalizer' (hTA hs) hx, ?_⟩
+      refine ⟨uq_conj_mem (hTA hs) hx, ?_⟩
       have hst : t * s = s * t := (hTcomm s hs t ht).symm
       have : (s * x * s⁻¹)⁻¹ * (t * (s * x * s⁻¹) * t⁻¹) =
           s * (x⁻¹ * (t * x * t⁻¹)) * s⁻¹ := by
@@ -78,7 +65,7 @@ theorem conj_mod_trivial_or_inv {A M T : Subgroup G} (hAodd : Odd (Nat.card A)) 
           _ = s * x⁻¹ * s⁻¹ * (s * t) * x * (s * t)⁻¹ := by rw [hst]
           _ = s * (x⁻¹ * (t * x * t⁻¹)) * s⁻¹ := by group
       rw [this]
-      exact conj_mem_of_mem_normalizer' (hTM hs) hx'
+      exact uq_conj_mem (hTM hs) hx'
     rw [mem_normalizer_iff]
     intro x
     refine ⟨key s hs x, fun h => ?_⟩
@@ -119,7 +106,7 @@ theorem le_normalizer_of_le_of_le {A M T : Subgroup G}
     (hT2 : ∀ t ∈ T, t * t = 1) {H : Subgroup G} (hMH : M ≤ H) (hHA : H ≤ A) :
     T ≤ normalizer (H : Set G) := by
   intro s hs
-  refine mem_normalizer_of_involutive (hT2 s hs) fun h hh => ?_
+  refine mem_normalizer_of_involution (hT2 s hs) fun h hh => ?_
   rcases hmod s hs with h1 | h1
   · have := H.mul_mem hh (hMH (h1 h (hHA hh)))
     simpa [mul_assoc] using this
@@ -172,26 +159,6 @@ theorem eq_bot_or_eq_of_card_prime {B : Subgroup G} (hB : (Nat.card B).Prime) {H
     rw [subgroupOf_eq_top] at h
     exact le_antisymm hHB h
 
-theorem mem_centralizer_of_le {H : Subgroup G} {s : G} (h : H ≤ centralizer ({s} : Set G)) :
-    s ∈ centralizer (H : Set G) := by
-  rw [mem_centralizer_iff]
-  intro x hx
-  exact mem_centralizer_singleton_iff.mp (h hx)
-
-theorem conj_eq_of_mem_centralizer {H : Subgroup G} {s x : G}
-    (hs : s ∈ centralizer (H : Set G)) (hx : x ∈ H) : s * x * s⁻¹ = x := by
-  have := (mem_centralizer_iff.mp hs) x hx
-  rw [← this]
-  group
-
-theorem mem_centralizer_of_conj_eq {H : Subgroup G} {s : G} (h : ∀ x ∈ H, s * x * s⁻¹ = x) :
-    s ∈ centralizer (H : Set G) := by
-  rw [mem_centralizer_iff]
-  intro x hx
-  have := h x hx
-  calc x * s = (s * x * s⁻¹) * s := by rw [this]
-    _ = s * x := by group
-
 theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
     (hnil : ∀ H : Subgroup G, H ≤ X → Group.IsNilpotent H) (hXodd : Odd (Nat.card X))
     (hTcomm : ∀ s ∈ T, ∀ t ∈ T, s * t = t * s) (hT2 : ∀ t ∈ T, t * t = 1)
@@ -240,7 +207,7 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
       rw [lt_top_iff_ne_top, Ne, subgroupOf_eq_top]
       exact fun h => hMA.not_ge h
     obtain ⟨a, ha, haM⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have haN : (a : G) ∈ normalizer (M : Set G) := by
       rw [mem_normalizer_iff]
       intro g
@@ -264,8 +231,8 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
       exact this
     have hTN : T ≤ normalizer (N : Set G) := by
       intro s hs
-      refine mem_normalizer_of_involutive (hT2 s hs) fun x hx =>
-        ⟨conj_mem_of_mem_normalizer' (hTA hs) hx.1, ?_⟩
+      refine mem_normalizer_of_involution (hT2 s hs) fun x hx =>
+        ⟨uq_conj_mem (hTA hs) hx.1, ?_⟩
       exact (normalizer (M : Set G)).mul_mem ((normalizer (M : Set G)).mul_mem (hTM hs) hx.2)
         ((normalizer (M : Set G)).inv_mem (hTM hs))
     rcases hmax N hMN.le inf_le_left hTN with h | h
@@ -284,8 +251,8 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
   have hCAM : A ⊓ centralizer {I} = M := by
     have hTC : T ≤ normalizer ((A ⊓ centralizer {I} : Subgroup G) : Set G) := by
       intro s hs
-      refine mem_normalizer_of_involutive (hT2 s hs) fun x hx =>
-        mem_inf.mpr ⟨conj_mem_of_mem_normalizer' (hTA hs) (mem_inf.mp hx).1, ?_⟩
+      refine mem_normalizer_of_involution (hT2 s hs) fun x hx =>
+        mem_inf.mpr ⟨uq_conj_mem (hTA hs) (mem_inf.mp hx).1, ?_⟩
       rw [mem_centralizer_singleton_iff]
       have hx2 : x * I = I * x := mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2
       have hsI : Commute s I := hTcomm s hs I hIT'
@@ -337,7 +304,7 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
     rcases hdich (M ⊔ zpowers y) le_sup_left (sup_le hMleA (zpowers_le.mpr hyA)) with h | h
     · exfalso
       apply hyM
-      have : y ∈ M ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+      have : y ∈ M ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
       rwa [h] at this
     · exact h
   have hzK : ∀ z ∈ zpowers y, z ∈ invertedSet A I := by
@@ -361,7 +328,7 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
       intro z hz
       have hzM : z ∈ M := by
         rw [← h]
-        exact mem_sup_right hz
+        exact Subgroup.mem_sup_right hz
       exact (mem_bot).mpr (hKM z (hzK z (hH hz)) hzM)
     · right
       refine Subgroup.eq_of_le_of_card_ge hH ?_
@@ -371,7 +338,7 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
   have hA₁prime : (Nat.card (zpowers y)).Prime := card_prime_of_forall hA₁ne hA₁dich
   have hKT : ∀ s ∈ T, ∀ z ∈ invertedSet A I, s * z * s⁻¹ ∈ invertedSet A I := by
     intro s hs z hz
-    refine ⟨conj_mem_of_mem_normalizer' (hTA hs) hz.1, ?_⟩
+    refine ⟨uq_conj_mem (hTA hs) hz.1, ?_⟩
     have e1 : I * s = s * I := (hTcomm s hs I hIT').symm
     calc I * (s * z * s⁻¹) * I⁻¹ = (I * s) * z * (I * s)⁻¹ := by group
       _ = (s * I) * z * (s * I)⁻¹ := by rw [e1]
@@ -379,7 +346,7 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
       _ = (s * z * s⁻¹)⁻¹ := by rw [hz.2]; group
   have hTA₁ : T ≤ normalizer ((zpowers y : Subgroup G) : Set G) := by
     intro s hs
-    refine mem_normalizer_of_involutive (hT2 s hs) fun z hz => ?_
+    refine mem_normalizer_of_involution (hT2 s hs) fun z hz => ?_
     have h2 := hKT s hs z (hzK z hz)
     rw [← hKeq] at h2
     exact h2
@@ -447,9 +414,9 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
       s * I ∈ centralizer ((zpowers y : Subgroup G) : Set G) := by
     intro s hs
     rcases hpm s hs with h | h
-    · exact Or.inl (mem_centralizer_of_conj_eq h)
+    · exact Or.inl (mem_centralizer_of_forall h)
     · right
-      refine mem_centralizer_of_conj_eq fun z hz => ?_
+      refine mem_centralizer_of_forall fun z hz => ?_
       have hzK' := hzK z hz
       calc s * I * z * (s * I)⁻¹ = s * (I * z * I⁻¹) * s⁻¹ := by group
         _ = (s * z * s⁻¹)⁻¹ := by rw [hzK'.2]; group
@@ -462,18 +429,18 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
       have hbI : b * I ∈ T := T.mul_mem hb hIT'
       rcases hpm b hb with h | h
       · right
-        refine ⟨⟨hb, mem_centralizer_of_conj_eq h⟩, fun hc => hyy ?_⟩
-        have h1 := conj_eq_of_mem_centralizer (mem_inf.mp hc).2 (mem_zpowers y)
+        refine ⟨⟨hb, mem_centralizer_of_forall h⟩, fun hc => hyy ?_⟩
+        have h1 := conj_of_centralizes (mem_inf.mp hc).2 (mem_zpowers y)
         calc y = b * I * y * (b * I)⁻¹ := h1.symm
           _ = b * (I * y * I⁻¹) * b⁻¹ := by group
           _ = y⁻¹ := by rw [hyK.2, h y⁻¹ (inv_mem (mem_zpowers y))]
       · left
         refine ⟨⟨hbI, ?_⟩, fun hc => hyy ?_⟩
-        · refine mem_centralizer_of_conj_eq fun z hz => ?_
+        · refine mem_centralizer_of_forall fun z hz => ?_
           calc b * I * z * (b * I)⁻¹ = b * (I * z * I⁻¹) * b⁻¹ := by group
             _ = (b * z * b⁻¹)⁻¹ := by rw [(hzK z hz).2]; group
             _ = z := by rw [h z hz, inv_inv]
-        · have h1 := conj_eq_of_mem_centralizer (mem_inf.mp hc).2 (mem_zpowers y)
+        · have h1 := conj_of_centralizes (mem_inf.mp hc).2 (mem_zpowers y)
           rw [h y (mem_zpowers y)] at h1
           exact h1.symm
     have h3 := relIndex_mul_card (T ⊓ centralizer ((zpowers y : Subgroup G) : Set G)) T
@@ -489,7 +456,7 @@ theorem exists_step [Finite G] {X T : Subgroup G} {n : ℕ}
       refine sup_le (fun m hm => ?_) (fun z hz => ?_)
       · exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp hsM) m hm)
       · exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp hsA₁) z hz)
-    have : s ∈ T ⊓ centralizer (A : Set G) := ⟨hsT, mem_centralizer_of_le hAs⟩
+    have : s ∈ T ⊓ centralizer (A : Set G) := ⟨hsT, mem_centralizer_of_le_centralizer_singleton hAs⟩
     rw [hAfaith] at this
     exact this
   refine ⟨zpowers y, M, I, hA₁A.trans hAX, hTA₁, hA₁prime, hIT', fun a ha => (hzK a ha).2,

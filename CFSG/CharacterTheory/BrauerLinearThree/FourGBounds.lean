@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 

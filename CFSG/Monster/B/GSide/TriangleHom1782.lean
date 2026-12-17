@@ -63,7 +63,7 @@ end Transport
 private theorem conj_clabelS
     (t : Shat) (v : CVert) :
     t * clabelS v * t⁻¹ = clabelS (cvMul v t⁻¹) := by
-  rw [CFSG.Monster.B.GSide.clabelS_cvMul, inv_inv]
+  rw [Amalgam.clabelS_cvMul, inv_inv]
 
 private theorem cvMul_inv_of_eq
     {v w : CVert} {t : Shat} (h : cvMul w t = v) :
@@ -237,10 +237,10 @@ theorem exists_triangleHom_1782
     rw [psiTot_of_mem ψ haH, psiInvHom_apply]
     exact h
   have haG2 : psiTot ψ (clabelS x) * psiTot ψ (clabelS x) = 1 := by
-    rw [← psiTot_mul ψ haH haH, clabelS_mul_clabelS, psiTot_one]
+    rw [← psiTot_mul ψ haH haH, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, psiTot_one]
   have hsG2 : φe ⟨clabelS x', hsE⟩ * φe ⟨clabelS x', hsE⟩ = 1 :=
     (map_mul φe _ _).symm.trans
-      ((congrArg φe (Subtype.ext (clabelS_mul_clabelS x'))).trans (map_one φe))
+      ((congrArg φe (Subtype.ext (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS x'))).trans (map_one φe))
   have hinv := conj_mul_pow_three_eq_inv haG2 hsG2
   have hQ3 := transport_conj_pow (transport_conj_mul hQa hQs) 3
   have hXk : ∀ k ∈ triKer 0,
@@ -281,7 +281,7 @@ theorem exists_triangleHom_1782
         ((congrArg (fun z => psiTot ψ (clabelS x) * z * (psiTot ψ (clabelS x))⁻¹) hΨκ).trans
           (hinv.1.trans ((congrArg (·⁻¹) hΨκ).symm.trans (psiTot_inv ψ κ.2).symm)))
     have h' := psiTot_inj ψ (hQa _ hκK).1.1.1 (inv_mem κ.2) h
-    rw [clabelS_inv] at h' ⊢
+    rw [HardMathSupport.Dickson.I271.TabBThreeTri.inv_clabelS] at h' ⊢
     rw [h', hκinv]
   have hκs : (clabelS x')⁻¹ * κ * clabelS x' = κ := by
     have h : psiTot ψ (clabelS x' * κ * (clabelS x')⁻¹) = psiTot ψ (κ : Shat)⁻¹ :=
@@ -289,7 +289,7 @@ theorem exists_triangleHom_1782
         ((congrArg (fun z => φe ⟨clabelS x', hsE⟩ * z * (φe ⟨clabelS x', hsE⟩)⁻¹) hΨκ).trans
           (hinv.2.1.trans ((congrArg (·⁻¹) hΨκ).symm.trans (psiTot_inv ψ κ.2).symm)))
     have h' := psiTot_inj ψ (hQs _ hκK).1.1.1 (inv_mem κ.2) h
-    rw [clabelS_inv] at h' ⊢
+    rw [HardMathSupport.Dickson.I271.TabBThreeTri.inv_clabelS] at h' ⊢
     rw [h', hκinv]
   have hX : (psiTot ψ (clabelS x) * φe ⟨clabelS x', hsE⟩) ^ 3 = 1 := by
     have hfix := fixed_center_triKer_zero ha hb hκZ hκa hκs

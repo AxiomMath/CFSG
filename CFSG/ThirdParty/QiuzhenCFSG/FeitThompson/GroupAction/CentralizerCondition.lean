@@ -259,27 +259,15 @@ section CommutatorLemmas
 
 variable {G : Type*} [Group G]
 
-/-- The identity `⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆`. -/
-public lemma CFSG.commutator_mul_left (a b c : G) : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  group
-
 /-- `⁅x⁻¹, f⁆ = x⁻¹ * ⁅x, f⁆⁻¹ * x`. -/
 public lemma CFSG.commutator_inv_eq_conjugate (x f : G) : ⁅x⁻¹, f⁆ = x⁻¹ * ⁅x, f⁆⁻¹ * x := by
-  group
-
-/-- The identity `⁅a, b * c⁆ = ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹`. -/
-public lemma CFSG.commutator_mul_right (a b c : G) : ⁅a, b * c⁆ = ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ := by
-  group
-
-/-- The identity `⁅a, b⁻¹⁆ = b⁻¹ * ⁅a, b⁆⁻¹ * b`. -/
-public lemma CFSG.commutator_inv_right (a b : G) : ⁅a, b⁻¹⁆ = b⁻¹ * ⁅a, b⁆⁻¹ * b := by
   group
 
 /-- If `⁅a • x, f⁆ = ⁅x, f⁆`, then `⁅x⁻¹ * (a • x), f⁆ = 1`. -/
 lemma CFSG.commutator_inv_mul_of_central_special (x f a : G)
     (heq : ⁅a • x, f⁆ = ⁅x, f⁆) : ⁅x⁻¹ * (a • x), f⁆ = 1 := by
   calc
-    ⁅x⁻¹ * (a • x), f⁆ = x⁻¹ * ⁅a • x, f⁆ * (x⁻¹)⁻¹ * ⁅x⁻¹, f⁆ := by rw [commutator_mul_left]
+    ⁅x⁻¹ * (a • x), f⁆ = x⁻¹ * ⁅a • x, f⁆ * (x⁻¹)⁻¹ * ⁅x⁻¹, f⁆ := by rw [commutatorElement_mul_left_eq_conj_mul]
     _ = x⁻¹ * ⁅a • x, f⁆ * x * ⁅x⁻¹, f⁆ := by simp
     _ = x⁻¹ * ⁅x, f⁆ * x * ⁅x⁻¹, f⁆ := by rw [heq]
     _ = x⁻¹ * ⁅x, f⁆ * x * (x⁻¹ * ⁅x, f⁆⁻¹ * x) := by rw [commutator_inv_eq_conjugate]

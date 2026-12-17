@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrthInnerExport
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
+import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -225,7 +227,7 @@ theorem orth_hasLowRankBlock_of_special {K : Type} [Field K] [Finite K] {V : Typ
   have hnonab : ∃ g₁ g₂ : ↥(orthDerived Q), ∃ (h₁ : g₁ ∈ P) (h₂ : g₂ ∈ P),
       orthBlockRestrict x h ⟨g₁, hPC h₁⟩ * orthBlockRestrict x h ⟨g₂, hPC h₂⟩ ≠
         orthBlockRestrict x h ⟨g₂, hPC h₂⟩ * orthBlockRestrict x h ⟨g₁, hPC h₁⟩ := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hqP
+    obtain ⟨a, b, hab⟩ := ChevQ.E6Three.shiftQs_exists_noncomm hqP
     refine ⟨a.1, b.1, a.2, b.2, fun heq => hab ?_⟩
     rw [← map_mul, ← map_mul] at heq
     have := hinj _ _ (P.mul_mem a.2 b.2) (P.mul_mem b.2 a.2) heq
@@ -293,21 +295,9 @@ theorem eq_one_of_mem_supportedBlock_fixed {p : ℕ} {K : Type} [Field K] [Finit
     (hxF : x ∈ supportedBlock Q x (X - 1)) : x = 1 := by
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨w, hw, r, hr, rfl⟩ :=
-    CFSG.RankThree.PartOne.KCOrthogonal.exists_add_of_isCompl hx.fixed_others.1 v
+    exists_add_of_isCompl hx.fixed_others.1 v
   rw [map_add, mem_fixedSpace.mp hw, (mem_supportedBlock.mp hxF).2 r hr]
   rfl
-
-theorem map_centralizer_equiv {S T : Type*} [Group S] [Group T] (e : S ≃* T) (s : S) :
-    (Subgroup.centralizer ({s} : Set S)).map (e : S →* T) =
-      Subgroup.centralizer ({e s} : Set T) := by
-  ext g
-  refine Iff.trans (Subgroup.mem_map_equiv (f := e)) ?_
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    simpa using h.map e
-  · intro h
-    simpa using h.map e.symm
 
 section Final
 
@@ -370,7 +360,7 @@ theorem orth_exists_blockModel' {t : StatedLieTag}
         (Subgroup.centralizer ({(QuotientGroup.mk X : ProjOrthDerived Q)} :
           Set (ProjOrthDerived Q))) := by
       have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
-      rw [map_centralizer_equiv, hπXρ] at h1
+      rw [inv_map_centralizer, hπXρ] at h1
       exact h1
     have hJmap : ∀ g : ↥(orthDerived Q), ρ g ∈ J.map (e : S →* ProjOrthDerived Q) →
         π g ∈ J := by

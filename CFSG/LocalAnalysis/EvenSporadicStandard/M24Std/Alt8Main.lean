@@ -40,7 +40,7 @@ section Pinned
 
 theorem inO_of_norm {x : S24} (hx : ∀ y ∈ m24B0l, x⁻¹ * y * x ∈ m24B0l) (i : Fin 8) :
     InO ((x : Equiv.Perm (Fin 24)) (octPt i)) := by
-  obtain ⟨h1, h2, -⟩ := Certificates.certificate24860
+  obtain ⟨h1, h2, -⟩ := CertificateChecks.Batch24860.alt8PinData_0
   apply h2
   intro b hb
   have h3 := h1 _ (hx b hb) i
@@ -57,7 +57,7 @@ theorem inO_of_norm' {x : S24} (hx : ∀ y ∈ m24B0l, x * y * x⁻¹ ∈ m24B0l
 
 theorem mem_B0_of_fix (x : S24)
     (hx : ∀ i : Fin 8, (x : Equiv.Perm (Fin 24)) (octPt i) = octPt i) : x ∈ m24B0l := by
-  obtain ⟨h1, -, h3, h4, h5, -⟩ := Certificates.certificate24860
+  obtain ⟨h1, -, h3, h4, h5, -⟩ := CertificateChecks.Batch24860.alt8PinData_0
   have hp : ¬ InO ((x : Equiv.Perm (Fin 24)) octP0) := by
     intro h
     apply h4
@@ -107,7 +107,7 @@ theorem mem_B0_of_fix (x : S24)
 
 theorem closure_octSig :
     Subgroup.closure {g | g ∈ (List.finRange 12).map octSig} = alternatingGroup (Fin 8) := by
-  obtain ⟨-, -, -, -, -, -, hsign, hvalid, hord⟩ := Certificates.certificate24860
+  obtain ⟨-, -, -, -, -, -, hsign, hvalid, hord⟩ := CertificateChecks.Batch24860.alt8PinData_0
   have hcert : alt8Cert.originalSubgroup =
       Subgroup.closure {g | g ∈ (List.finRange 12).map octSig} :=
     certificate_originalSubgroup _ _ _ _ _
@@ -186,12 +186,12 @@ theorem sigmaE_eq_one_iff (h : egNL L B) :
   · intro hB
     have hx : xE e h ∈ m24B0l := (he _).1 hB
     refine Equiv.Perm.ext fun i => ?_
-    rw [sigmaE_apply, Certificates.certificate24860.1 _ hx i, octIdx_octPt,
+    rw [sigmaE_apply, CertificateChecks.Batch24860.alt8PinData_0.1 _ hx i, octIdx_octPt,
       Equiv.Perm.one_apply]
 
 
 @[expose] def letterE (hBL : B ≤ L) (k : Fin 12) : egNL L B :=
-  ⟨iotaE e (tvEl k), iotaE_mem_egNL hBL he (Certificates.certificate24858 k).1⟩
+  ⟨iotaE e (tvEl k), iotaE_mem_egNL hBL he (CertificateChecks.Batch24858.letterData_0 k).1⟩
 
 theorem xE_letterE (hBL : B ≤ L) (k : Fin 12) : xE e (letterE he hBL k) = tvEl k := by
   have h1 : Subgroup.inclusion (egNL_le L B) (letterE he hBL k) = e.symm (tvEl k) :=
@@ -201,7 +201,7 @@ theorem xE_letterE (hBL : B ≤ L) (k : Fin 12) : xE e (letterE he hBL k) = tvEl
 
 theorem sigmaE_letterE (hBL : B ≤ L) (k : Fin 12) : sigmaE he (letterE he hBL k) = octSig k := by
   refine Equiv.Perm.ext fun i => ?_
-  rw [sigmaE_apply, xE_letterE, Certificates.certificate24860.2.2.2.2.2.1 k i,
+  rw [sigmaE_apply, xE_letterE, CertificateChecks.Batch24860.alt8PinData_0.2.2.2.2.2.1 k i,
     octIdx_octPt]
 
 theorem alt_le_range (hBL : B ≤ L) : alternatingGroup (Fin 8) ≤ (sigmaE he).range := by
@@ -214,8 +214,8 @@ theorem sigmaE_mem_alt
     (hBL : B ≤ L)
     (hcentL : ∀ l ∈ L, (∀ b ∈ B, l * b = b * l) → l ∈ B) (h : egNL L B) :
     sigmaE he h ∈ alternatingGroup (Fin 8) := by
-  obtain ⟨-, hinj, hadd, hmem, hsurj⟩ := Certificates.certificate24856
-  have hlet := Certificates.certificate24858
+  obtain ⟨-, hinj, hadd, hmem, hsurj⟩ := CertificateChecks.Batch24856.basisData_0
+  have hlet := CertificateChecks.Batch24858.letterData_0
   have hE : EpsHyp B (fun c => iotaE e (ebasis4 fB c)) := by
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro c d
@@ -253,7 +253,7 @@ theorem sigmaE_mem_alt
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨k, -, rfl⟩ := List.mem_map.1 hx
   rw [Function.comp_apply, sigmaE_letterE]
-  exact Equiv.Perm.mem_alternatingGroup.2 (Certificates.certificate24860.2.2.2.2.2.2.1 k)
+  exact Equiv.Perm.mem_alternatingGroup.2 (CertificateChecks.Batch24860.alt8PinData_0.2.2.2.2.2.2.1 k)
 
 end Abstract
 

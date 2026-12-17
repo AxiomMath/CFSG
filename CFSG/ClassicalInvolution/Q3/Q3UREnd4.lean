@@ -62,8 +62,8 @@ theorem UCtx3.end_relation_four {ι : Type} (c : UCtx3 4 Ω K z) (nd : UNodes3 c
       rw [nd.locImg_eq (by norm_num)] at ha
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hf2 A
-    exact Gaps.commutes_symm ((attach (nd.j 2) (nd.mem 2 (by norm_num)).1
-      (Gaps.commutes_symm (nd.commK 2 (by norm_num)))).mpr hle)
+    exact Commutes.symm ((attach (nd.j 2) (nd.mem 2 (by norm_num)).1
+      (Commutes.symm (nd.commK 2 (by norm_num)))).mpr hle)
   ·
     exfalso
     have hw1 : w = 1 := by

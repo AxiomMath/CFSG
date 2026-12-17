@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.CharacterTheory.Semidihedral.Conjugacy
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -10,58 +11,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec7.Leaf
 section Quat
 
 open QuaternionGroup
-
-theorem two_mul_eq_zero_zmod {N : ℕ} [NeZero N] (β : ZMod (2 * N)) (h : β + β = 0) :
-    β = 0 ∨ β = (N : ZMod (2 * N)) := by
-  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hv : β.val < 2 * N := ZMod.val_lt β
-  have h1 : ((2 * β.val : ℕ) : ZMod (2 * N)) = 0 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val]
-    calc 2 * β = β + β := by ring
-      _ = 0 := h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  obtain ⟨m, hm⟩ := h1
-  have hm2 : m = 0 ∨ m = 1 := by
-    rcases Nat.lt_or_ge m 2 with hlt | hge
-    · omega
-    · exfalso
-      have : 2 * N * 2 ≤ 2 * N * m := Nat.mul_le_mul_left _ hge
-      omega
-  rcases hm2 with rfl | rfl
-  · left
-    have : β.val = 0 := by omega
-    rw [← ZMod.natCast_zmod_val β, this]; simp
-  · right
-    have : β.val = N := by omega
-    rw [← ZMod.natCast_zmod_val β, this]
-
-theorem natCast_ne_zero {N : ℕ} [NeZero N] : (N : ZMod (2 * N)) ≠ 0 := by
-  intro h
-  rw [ZMod.natCast_eq_zero_iff] at h
-  have hN := Nat.pos_of_ne_zero (NeZero.ne N)
-  have := Nat.le_of_dvd hN h
-  omega
-
-theorem N_add_N {N : ℕ} : (N : ZMod (2 * N)) + N = 0 := by
-  have : ((2 * N : ℕ) : ZMod (2 * N)) = 0 := ZMod.natCast_self _
-  rw [Nat.cast_mul] at this
-  push_cast at this
-  calc (N : ZMod (2 * N)) + N = 2 * N := by ring
-    _ = 0 := this
-
-theorem quat_invol_unique {N : ℕ} [NeZero N] {x : QuaternionGroup N} (h : x * x = 1)
-    (h1 : x ≠ 1) : x = a N := by
-  rcases x with i | i
-  · rw [a_mul_a, one_def] at h
-    rcases two_mul_eq_zero_zmod i (a.inj h) with h0 | hN
-    · exact absurd (by rw [h0]; rfl) h1
-    · rw [hN]
-  · exfalso
-    rw [xa_mul_xa, one_def] at h
-    have h2 := a.inj h
-    apply natCast_ne_zero (N := N)
-    simpa using h2
 
 theorem quat_sq_sq {N : ℕ} [NeZero N] {w w' : QuaternionGroup N}
     (h : (w * w) * (w * w) = a N) (h' : (w' * w') * (w' * w') = a N) :
@@ -77,8 +26,8 @@ theorem quat_sq_sq {N : ℕ} [NeZero N] {w w' : QuaternionGroup N}
       rw [xa_mul_xa] at hv
       simp only [add_sub_cancel_right, a_mul_a] at hv
       have := a.inj hv
-      rw [N_add_N] at this
-      exact natCast_ne_zero this.symm
+      rw [n_add_n] at this
+      exact n_ne_zero this.symm
   obtain ⟨α, hα, hα2⟩ := key w h
   obtain ⟨α', hα', hα2'⟩ := key w' h'
   rw [hα, hα']
@@ -96,7 +45,7 @@ theorem quat_sq_sq {N : ℕ} [NeZero N] {w w' : QuaternionGroup N}
       have e2 : (α + N) + α = (N : ZMod (2 * N)) + N := by
         calc (α + N) + α = (α + α) + N := by ring
           _ = N + N := by rw [hα2]
-      have e3 : (α + N) + α = 0 := by rw [e2, N_add_N]
+      have e3 : (α + N) + α = 0 := by rw [e2, n_add_n]
       exact eq_neg_of_add_eq_zero_left e3
     rw [this]; rfl
 

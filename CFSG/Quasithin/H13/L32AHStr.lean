@@ -39,16 +39,6 @@ theorem perm5_card_centralizer {c : Equiv.Perm (Fin 5)} (hc3 : c ^ 3 = 1) (hc1 :
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCoreOf_iff' {H : Subgroup G} {x : ↥H} :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.Open.pCore 2 ↥H :=
-  Subgroup.mem_map_iff_mem H.subtype_injective
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf (H : Subgroup G) :
-    (pCoreOf 2 H).subgroupOf H = CFSG.Open.pCore 2 ↥H :=
-  Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-
 section Phi
 
 variable {H : Subgroup G} {φ : ↥H →* Equiv.Perm (Fin 5)}
@@ -93,7 +83,7 @@ theorem phi_map_kz : ((oTwoUpper H).subgroupOf H).map φ = alternatingGroup (Fin
     intro y hy
     obtain ⟨x, rfl⟩ := hs y
     have hx15 : ((x ^ 15 : ↥H) : G) ∈ pCoreOf 2 H := by
-      rw [mem_pCoreOf_iff', ← hk, MonoidHom.mem_ker, map_pow, hy]
+      rw [Stroth.mem_pCoreOf_iff_mem_pCore, ← hk, MonoidHom.mem_ker, map_pow, hy]
     obtain ⟨n, hn⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) ⟨_, hx15⟩
     have hxn : x ^ (15 * 2 ^ n) = 1 := by
       apply Subtype.ext
@@ -142,12 +132,12 @@ theorem mem_kz_sup_of_sign {x : ↥H} (hx : Equiv.Perm.sign (φ x) = 1) :
   have e : (x : G) = (y : G) * ((y⁻¹ * x : ↥H) : G) := by simp
   rw [e]
   exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hy))
-    (Subgroup.mem_sup_right (mem_pCoreOf_iff'.mpr hq))
+    (Subgroup.mem_sup_right (Stroth.mem_pCoreOf_iff_mem_pCore.mpr hq))
 
 omit [Finite G] hs in
 theorem card_map_phi {R : Subgroup G} (hRH : R ≤ H) :
     Nat.card ↥((R.subgroupOf H).map φ) = (pCoreOf 2 H).relIndex R := by
-  rw [← Subgroup.relIndex_ker, hk, ← pCoreOf_subgroupOf, Subgroup.relIndex_subgroupOf hRH]
+  rw [← Subgroup.relIndex_ker, hk, ← subgroupOf_pCoreOf_eq, Subgroup.relIndex_subgroupOf hRH]
 
 omit [Finite G] in
 theorem relIndex_phi_sylow {T : Subgroup G} (hTH : T ≤ H) (hT2 : IsPGroup 2 ↥T)
@@ -189,7 +179,7 @@ theorem sign_phi_of_card_four {R : Subgroup G} (hRH : R ≤ H)
     intro h1
     apply hx1
     have : (⟨x, hxH⟩ : ↥H) ∈ CFSG.Open.pCore 2 ↥H := by rw [← hk, MonoidHom.mem_ker]; exact h1
-    exact mem_pCoreOf_iff'.mpr this
+    exact Stroth.mem_pCoreOf_iff_mem_pCore.mpr this
   have hcN : ∀ n ∈ N, c * n * c⁻¹ ∈ N := by
     rintro _ ⟨y, hy, rfl⟩
     have hy' : (y : G) ∈ R := Subgroup.mem_subgroupOf.mp hy
@@ -256,7 +246,7 @@ theorem R1_le_kz_sup (S : Setting147 G T L V (hz T V)) (hF : HypF98 T V L (fsuV1
     (h63 : Thm14_7_63) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ≤ kz T V ⊔ pCoreOf 2 (hz T V) ∧
       (pCoreOf 2 (hz T V)).relIndex (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) = 4 := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨V₂, hV2⟩ := S.hyp.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
@@ -319,7 +309,7 @@ theorem relIndex_kz_sup (h : Hyp147 G T L V) (h63 : Thm14_7_63) :
   have hmap : ((kz T V ⊔ pCoreOf 2 (hz T V)).subgroupOf (hz T V)).map φ =
       alternatingGroup (Fin 5) := by
     rw [Subgroup.subgroupOf_sup (oTwoUpper_le _) (pCoreOf_le 2 _), Subgroup.map_sup,
-      phi_map_kz hs hk, pCoreOf_subgroupOf, ← hk,
+      phi_map_kz hs hk, subgroupOf_pCoreOf_eq, ← hk,
       (Subgroup.map_eq_bot_iff _).mpr le_rfl, sup_bot_eq]
   rw [← card_map_phi hk hle, hmap, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
     Fintype.card_fin]

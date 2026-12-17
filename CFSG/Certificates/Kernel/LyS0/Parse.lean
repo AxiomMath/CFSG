@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Common.StrSplit
 import all Init.Data.String.Search
 import all Init.Data.String.Slice
 import all Init.Data.String.Basic
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.String.Defs
+import all Init.Data.String.Slice.Pattern
 
 public section
 
@@ -100,18 +103,6 @@ theorem splitSp_eq (c : Char) : ∀ (l acc : List Char),
 theorem splitSp_nil (c : Char) (l : List Char) : splitSp c l [] = l.splitOn c := by
   rw [splitSp_eq, List.splitOn_eq_splitOnP, List.splitOnPPrepend_nil_right]
 
-theorem space_eq : (" " : String) = String.singleton ' ' := by decide
-
-theorem isEmpty_ofList (l : List Char) : (String.ofList l).isEmpty = l.isEmpty := by
-  cases l with
-  | nil => rfl
-  | cons x xs =>
-    have : String.ofList (x :: xs) ≠ "" := by
-      intro h
-      have := congrArg String.toList h
-      simp at this
-    simp
-
 theorem mem_splitSp {c : Char} : ∀ (l acc : List Char), (∀ x ∈ acc, x ≠ c) →
     ∀ p ∈ splitSp c l acc, ∀ x ∈ p, x ≠ c ∧ (x ∈ l ∨ x ∈ acc)
   | [], acc, hacc, p, hp, x, hx => by
@@ -157,7 +148,7 @@ theorem parse_ofList {cs : List Char} (h : textOK cs = true) :
   rw [List.map_map]
   have e : ((fun t : String => !t.isEmpty) ∘ String.ofList) = fun l => !l.isEmpty := by
     funext l
-    simp [isEmpty_ofList]
+    simp [ofList_isEmpty]
   rw [e]
   refine List.map_congr_left fun p hp => ?_
   obtain ⟨hp1, hp2⟩ := List.mem_filter.1 hp

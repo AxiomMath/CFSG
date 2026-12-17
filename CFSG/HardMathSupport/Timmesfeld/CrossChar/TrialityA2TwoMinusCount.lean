@@ -32,7 +32,7 @@ theorem exists_frobTrace_ne_zero [Finite k] {r : ℕ} (hr : 2 ≤ r) (hk : Nat.c
   have hcoeff : P.coeff (r ^ 3) = 1 := by
     have e1 : r ^ 3 ≠ r ^ 2 := by omega
     have e2 : r ^ 3 ≠ r := by omega
-    have e3 : 1 ≠ r ^ 3 := by omega
+    have e3 : r ≠ 1 := by omega
     simp [hP, Polynomial.coeff_X_pow, Polynomial.coeff_X, e1, e2, e3]
   have hP0 : P ≠ 0 := fun h0' => by
     rw [h0', Polynomial.coeff_zero] at hcoeff

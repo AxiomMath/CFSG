@@ -244,18 +244,6 @@ theorem map_pCoreOf_le (φ : G →* X) (p : ℕ) (H : Subgroup G) :
     (Subgroup.le_normalizer_map φ)
 
 omit [Finite G] in
-private theorem normalizer_map_subtype {Y : Subgroup G} (D' : Subgroup ↥Y) :
-    (Subgroup.normalizer (D' : Set ↥Y)).map Y.subtype =
-      Y ⊓ Subgroup.normalizer ((D'.map Y.subtype : Subgroup G) : Set G) := by
-  have hle : D'.map Y.subtype ≤ Y := Subgroup.map_subtype_le D'
-  have hsub : (D'.map Y.subtype).subgroupOf Y = D' := by
-    rw [Subgroup.subgroupOf, Subgroup.comap_map_eq, Subgroup.ker_subtype, sup_bot_eq]
-  have hN : (Subgroup.normalizer ((D'.map Y.subtype : Subgroup G) : Set G)).subgroupOf Y =
-      Subgroup.normalizer (D' : Set ↥Y) := by
-    rw [Subgroup.subgroupOf_normalizer_eq hle, hsub]
-  rw [← hN, Subgroup.subgroupOf, Subgroup.map_comap_eq, Subgroup.range_subtype]
-
-omit [Finite G] in
 theorem gammaRk_subgroupOf {m : ℕ} {A Y : Subgroup G} (hAY : A ≤ Y) :
     (gammaRk m A Y).subgroupOf Y = gammaRk m (A.subgroupOf Y) ⊤ := by
   have hmain : gammaRk m A Y = (gammaRk m (A.subgroupOf Y) ⊤).map Y.subtype := by
@@ -268,7 +256,7 @@ theorem gammaRk_subgroupOf {m : ℕ} {A Y : Subgroup G} (hAY : A ≤ Y) :
           Subgroup.map_subgroupOf_eq_of_le hDY]
       calc Y ⊓ Subgroup.normalizer (D : Set G)
           = (Subgroup.normalizer (D.subgroupOf Y : Set ↥Y)).map Y.subtype := by
-            rw [normalizer_map_subtype, Subgroup.map_subgroupOf_eq_of_le hDY]
+            rw [zjc_map_normalizer, Subgroup.map_subgroupOf_eq_of_le hDY]
         _ ≤ (gammaRk m (A.subgroupOf Y) ⊤).map Y.subtype :=
             Subgroup.map_mono (le_iSup_of_le (D.subgroupOf Y) (le_iSup_of_le
               (Subgroup.comap_mono hDA) (le_iSup_of_le (by rw [hcardD]; exact hD)
@@ -284,7 +272,7 @@ theorem gammaRk_subgroupOf {m : ℕ} {A Y : Subgroup G} (hAY : A ≤ Y) :
       calc (⊤ ⊓ Subgroup.normalizer (D' : Set ↥Y)).map Y.subtype
           = (Subgroup.normalizer (D' : Set ↥Y)).map Y.subtype := by rw [top_inf_eq]
         _ = Y ⊓ Subgroup.normalizer ((D'.map Y.subtype : Subgroup G) : Set G) :=
-            normalizer_map_subtype D'
+            zjc_map_normalizer D'
         _ ≤ gammaRk m A Y := le_iSup_of_le (D'.map Y.subtype) (le_iSup_of_le hA'
             (le_iSup_of_le hcard' le_rfl))
   rw [hmain]

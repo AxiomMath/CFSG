@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,26 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem eq_of_card_two [Finite G] {A : Subgroup G} (hA : Nat.card A = 2) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcyc : IsCyclic A := isCyclic_of_prime_card hA
-  have hzp : zpowers a = A := by
-    apply Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ha)
-    rw [hA, Nat.card_zpowers]
-    have h1 : orderOf a ∣ 2 := hA ▸ Subgroup.orderOf_dvd_natCard A ha
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) ha1
-    · rw [h]
-  have hb' : b ∈ zpowers a := hzp ▸ hb
-  have ha2 : a * a = 1 := by
-    have h1 : orderOf a ∣ 2 := hA ▸ Subgroup.orderOf_dvd_natCard A ha
-    rw [← pow_two]
-    exact orderOf_dvd_iff_pow_eq_one.mp h1
-  rcases eq_one_or_eq_of_mem_zpowers' ha2 hb' with h | h
-  · exact absurd h hb1
-  · exact h.symm
 
 theorem isElemTwo_closure {X : Set G} (h2 : ∀ x ∈ X, x * x = 1)
     (hc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) : IsElemTwo (closure X) := by
@@ -88,7 +69,7 @@ theorem comm_sq_mem_of_le_sup {A Q C : Subgroup G} (hA : IsElemTwo A) (hQC : Q �
 theorem card_le_of_inf_le_two [Finite G] {F Q : Subgroup G} (hF : Nat.card F = 16)
     (hFQ : Nat.card ↥(F ⊓ Q) ≤ 2) (hN : F ≤ normalizer (Q : Set G)) :
     8 * Nat.card Q ≤ Nat.card ↥(F ⊔ Q) := by
-  have h := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hF] at h
   rw [sup_comm]
   rw [inf_comm] at hFQ
@@ -115,13 +96,6 @@ theorem le_normalizer_closure_conjSet (S : Subgroup G) (e : G) :
   have := key s⁻¹ (inv_mem hs) _ hx
   rwa [show s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x by group] at this
 
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have h : conjugate (A ⊔ B) g = A ⊔ B := by
-    rw [show conjugate (A ⊔ B) g = conjugate A g ⊔ conjugate B g from Subgroup.map_sup _ _ _,
-      conjugate_eq_self hA, conjugate_eq_self hB]
-  exact mem_normalizer_of_conjugate_eq h
-
 theorem card_le_two_of_two_conj [Finite G] {S K : Subgroup G} {s : G} (hs : s ∈ S)
     (horb : ∀ g ∈ S, conjugate K g = K ∨ conjugate K g = conjugate K s) :
     Nat.card S ≤ 2 * Nat.card ↥(S ⊓ normalizer (K : Set G)) := by
@@ -129,11 +103,11 @@ theorem card_le_two_of_two_conj [Finite G] {S K : Subgroup G} {s : G} (hs : s �
   have hN : ∀ g ∈ S, conjugate K g = conjugate K s →
       g * s⁻¹ ∈ S ⊓ normalizer (K : Set G) := by
     intro g hg h
-    refine mem_inf.mpr ⟨mul_mem hg (inv_mem hs), mem_normalizer_of_conjugate_eq ?_⟩
-    rw [← conjugate_conjugate'', h, conjugate_conjugate'', mul_inv_cancel, conjugate_one]
+    refine mem_inf.mpr ⟨mul_mem hg (inv_mem hs), LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_⟩
+    rw [← GF2Type.CenterFour.cj_conj_conj, h, GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel, LiteratureLocal.conjugate_one']
   let f : ↥S → Bool × ↥(S ⊓ normalizer (K : Set G)) := fun g =>
     if h : conjugate K (g : G) = K then
-      (true, ⟨g, mem_inf.mpr ⟨g.2, mem_normalizer_of_conjugate_eq h⟩⟩)
+      (true, ⟨g, mem_inf.mpr ⟨g.2, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h⟩⟩)
     else (false, ⟨g * s⁻¹, hN g g.2 ((horb g g.2).resolve_left h)⟩)
   have hf : Function.Injective f := by
     intro a b hab

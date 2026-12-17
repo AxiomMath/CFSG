@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.RouteP.Link
 public import CFSG.Certificates.Kernel.RouteP.MonoPerm
 public import CFSG.Certificates.Kernel.RouteP.TabComplete
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.GetElem
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -14,9 +17,6 @@ open Equiv CFSG.KC CFSG.KC.RouteP CFSG.KC.Fi24Net CFSG.Sporadic.Th CFSG.Sporadic
 @[expose] def kb (OT : Nat → Nat) (b p : Nat) : Nat :=
   (if (OT (p / 512)).testBit (64 * (p % 512) + b) then 1 else 0) +
     (if (OT (p / 512)).testBit (64 * (p % 512) + (b + 1)) then 2 else 0)
-
-theorem toNat_ofNat_lt' {k : Nat} (hk : k < 2 ^ 32) : (UInt32.ofNat k).toNat = k := by
-  rw [UInt32.toNat_ofNat', Nat.mod_eq_of_lt hk]
 
 theorem rep_expandRight {OT : Nat → Nat} {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {j b : Nat}
     {pb kap : Array UInt32} (hpb : ∀ p < 306936, (pb[p]!).toNat = recF OT b p + 1)
@@ -33,13 +33,9 @@ theorem rep_expandRight {OT : Nat → Nat} {NW : Nat → Nat → Nat} {KA KB : N
   have hp : N / 3 < 306936 := by omega
   have hr : recF OT b (N / 3) < 2 ^ 19 := Nat.mod_lt _ (by decide)
   have hk3 : kb OT (b + 19) (N / 3) ≤ 3 := by unfold kb; split_ifs <;> omega
-  rw [ap_ofFn _ hN, hpb _ hp, hkap _ hp, toNat_ofNat_lt' (by omega), Nat.add_sub_cancel]
+  rw [ap_ofFn _ hN, hpb _ hp, hkap _ hp, toNat_ofNat_lt (by omega), Nat.add_sub_cancel]
   unfold kb
   rfl
-
-private theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-private theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
 
 theorem mTabs_rep_of {OT : Nat → Nat} {D : Nat → Nat → Nat}
     (hl : (numLines coverGensText).size = 4 ∧ ∀ k < 4, ((numLines coverGensText)[k]!).size = 306936 ∧
@@ -63,7 +59,7 @@ theorem mTabs_rep_of {OT : Nat → Nat} {D : Nat → Nat → Nat}
     rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3) with rfl | rfl | rfl | rfl <;> omega
   have hv : ∀ k < 4, ∀ p < 306936, (((numLines coverGensText)[k]!)[p]!).toNat = D k p := by
     intro k hk p hp
-    rw [(hl.2 k hk).2 p hp, toNat_ofNat_lt' (hlt k hk p hp)]
+    rw [(hl.2 k hk).2 p hp, toNat_ofNat_lt (hlt k hk p hp)]
   have e0 : (mTabs ())[0]! = invT degree (expandRight (numLines coverGensText)[0]!
       (numLines coverGensText)[1]!) := by
     rw [mTabs]

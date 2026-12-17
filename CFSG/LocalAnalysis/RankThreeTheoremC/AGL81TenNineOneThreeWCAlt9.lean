@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.SU.SU13TA9PermE
 import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 public import Mathlib.Data.Rat.Floor
 import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -66,10 +67,6 @@ theorem eq_toE_diag {x : alternatingGroup (Fin 9)} (hx : x ∈ Ebar)
 
 theorem gens_mem_Pst : ea ∈ Pst ∧ eb ∈ Pst ∧ ec ∈ Pst :=
   ⟨Ebar_le_Pst ea_mem_Ebar, Ebar_le_Pst eb_mem_Ebar, Ebar_le_Pst ec_mem_Ebar⟩
-
-theorem card_alt9 : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem not_three_dvd_index_Pst : ¬ 3 ∣ Pst.index := by
   have h := Pst.card_mul_index

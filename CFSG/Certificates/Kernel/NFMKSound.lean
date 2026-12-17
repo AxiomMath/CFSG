@@ -247,7 +247,7 @@ theorem foldl_word {n : ℕ} {S : List NMat} (hS : ∀ s ∈ S, WF n s) :
         toM n x * (w.map fun s => toM n (S.getD s [])).prod
   | [], x, hx, _ => ⟨hx, by simp⟩
   | s :: w, x, hx, hw => by
-    have hs : WF n (S.getD s []) := hS _ (getD_mem_of_lt (hw s (by simp)))
+    have hs : WF n (S.getD s []) := hS _ (getD_mem_listT (hw s (by simp)))
     obtain ⟨h1, h2⟩ := foldl_word hS w (nmul n x (S.getD s [])) (wf_nmul n _ _ hx.1.1 hs)
       (fun t ht => hw t (by simp [ht]))
     simp only [List.foldl_cons, List.map_cons, List.prod_cons]
@@ -361,8 +361,8 @@ theorem el_sound {n : ℕ} {S E : List NMat} {Yi : List ℕ} {YW ET EN : List (L
     | nil => simp at h0
     | cons a l => simpa using h0
   have hWE : ∀ k < E.length, WF n (E.getD k []) := fun k hk =>
-    wf_of_wfM (List.all_eq_true.mp hwf _ (getD_mem_of_lt hk))
-  have hWS : ∀ s < S.length, WF n (S.getD s []) := fun s hs => hS _ (getD_mem_of_lt hs)
+    wf_of_wfM (List.all_eq_true.mp hwf _ (getD_mem_listT hk))
+  have hWS : ∀ s < S.length, WF n (S.getD s []) := fun s hs => hS _ (getD_mem_listT hs)
   have hrow : ∀ k < E.length, ∀ y < Yi.length, (ET.getD k []).getD y 0 < E.length ∧
       nmul n (E.getD k []) (E.getD (Yi.getD y 0) []) = E.getD ((ET.getD k []).getD y 0) [] := by
     intro k hk y hy
@@ -398,7 +398,7 @@ theorem el_sound {n : ℕ} {S E : List NMat} {Yi : List ℕ} {YW ET EN : List (L
       exact wf_nmul n _ _ (hWE p (by omega)).1 (hWE _ (hYrow y hy).1)
   have hpow : ∀ k < E.length, toM n (E.getD k []) ^ 4 = 1 := by
     intro k hk
-    have i := List.all_eq_true.mp h4 _ (getD_mem_of_lt (d := []) hk)
+    have i := List.all_eq_true.mp h4 _ (getD_mem_listT (d := []) hk)
     have w := hWE k hk
     have w2 := wf_nmul n _ _ w.1 w
     rw [← isOneN_sound i, toM_nmul n _ _ w2.1.1 w2.1, toM_nmul n _ _ w.1 w]
@@ -468,8 +468,8 @@ theorem cos_sound {n : ℕ} {S E C : List NMat} {CT : List (List (ℕ × ℕ))} 
     | nil => simp at h0
     | cons a l => simpa using h0
   have hWC : ∀ i < C.length, WF n (C.getD i []) := fun i hi =>
-    wf_of_wfM (List.all_eq_true.mp hwf _ (getD_mem_of_lt hi))
-  have hWS : ∀ s < S.length, WF n (S.getD s []) := fun s hs => hS _ (getD_mem_of_lt hs)
+    wf_of_wfM (List.all_eq_true.mp hwf _ (getD_mem_listT hi))
+  have hWS : ∀ s < S.length, WF n (S.getD s []) := fun s hs => hS _ (getD_mem_listT hs)
   have hrow : ∀ i < C.length, ∀ s < S.length, ((CT.getD i []).getD s (0, 0)).1 < C.length ∧
       ((CT.getD i []).getD s (0, 0)).2 < E.length ∧
       nmul n (C.getD i []) (S.getD s []) = nmul n (C.getD ((CT.getD i []).getD s (0, 0)).1 [])
@@ -528,7 +528,7 @@ theorem orb_sound {n : ℕ} {S E C : List NMat} {OT : List (List ℕ)} {roots : 
         toM_inj n hsq (hE k hk) (by rw [toM_nmul n _ _ hx.1 hx, he])
       have hm : Certificates.TWLK.kVKey 13 (nmul n (C.getD i []) (C.getD i [])) ∈
           E.map (Certificates.TWLK.kVKey 13) :=
-        List.mem_map.mpr ⟨_, getD_mem_of_lt hk, by rw [heq]⟩
+        List.mem_map.mpr ⟨_, getD_mem_listT hk, by rw [heq]⟩
       rw [List.contains_iff_mem.mpr hm] at hc
       exact absurd hc (by decide)
     · exact hc
@@ -536,7 +536,7 @@ theorem orb_sound {n : ℕ} {S E C : List NMat} {OT : List (List ℕ)} {roots : 
     · exact absurd h1 h2
     · exact Or.inl ⟨h20, hroot⟩
     · refine Or.inr ⟨hd, _, hs, _, hc, hdc, _, hk, ?_⟩
-      have ws := hS _ (getD_mem_of_lt (d := []) hs)
+      have ws := hS _ (getD_mem_listT (d := []) hs)
       have wx := hC i hi
       rw [← toM_nmul n _ _ ws.1 wx, ← toM_nmul n _ _ (wf_nmul n _ _ ws.1 wx).1.1 ws, he,
         toM_nmul n _ _ (hC _ hc).1 (hE _ hk).1]
@@ -598,7 +598,7 @@ theorem scan_sound {n : ℕ} {E C : List NMat} {V : List KPair} {W : List (ℕ �
 theorem pair_sound {n : ℕ} {V : List KPair} (h : kPairO n V = true) :
     ∀ i < V.length, ∃ e, 0 < e ∧ e ≤ 4 ∧ (Lm n V 0 * Lm n V i) ^ e = 1 := by
   intro i hi
-  have h1 := List.all_eq_true.mp h _ (getD_mem_of_lt (d := kP0) hi)
+  have h1 := List.all_eq_true.mp h _ (getD_mem_listT (d := kP0) hi)
   simp only [Bool.or_eq_true] at h1
   have hA := wf_mat n (V.getD 0 kP0)
   have hB := wf_mat n (V.getD i kP0)

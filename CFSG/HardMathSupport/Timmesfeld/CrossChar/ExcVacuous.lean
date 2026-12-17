@@ -13,6 +13,13 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
 public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 public import CFSG.LieType.SeitzGeneration.ExcTorusCat
 public import CFSG.LieType.SeitzGeneration.ExcTorusRankF4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE6Six
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE7Four
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE8Twelve
 
 public section
 
@@ -22,7 +29,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.HardMathSupport.Timmesfeld.DefChar CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley
   CFSG.Blueprint.Chevalley CFSG.TauCetiBridge
 open CFSG.ComponentClassification.OuterAutomorphisms (inner congr_conj)
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 theorem exists_inner_plane_of_hom {S N Q : Type*} [Group S] [Group N] [Group Q] [IsCyclic Q]
     (e : S ≃* N) (Θ : MulAut N →* Q) {p : ℕ} (hp : p.Prime)
@@ -78,7 +84,7 @@ theorem false_of_inner_cube_of_rankLE2 {S : Type*} [Group S] {p : ℕ} (hp : p.P
     Subgroup.map_comap_eq_self hin
   have hc : Nat.card (D.comap (MulAut.conj : S →* MulAut S)) = p ^ 3 := by
     rw [← Subgroup.card_map_of_injective hinj, hmap, hcard]
-  have h := hr _ (isElemAbelian_comap_of_injective _ hinj hD)
+  have h := hr _ (StandardType.ExcFrames.isElemAbelian_comap_frame _ hinj hD)
   rw [hc] at h
   exact absurd h (not_le.2 (Nat.pow_lt_pow_right hp.one_lt (by norm_num)))
 
@@ -135,28 +141,17 @@ theorem rankLE1_of_pRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
     calc p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
       _ = p := pow_one p
 
-theorem orderOf_natCast_zmod_three {n : ℕ} (hn : ¬ 3 ∣ n) :
-    orderOf ((n : ℕ) : ZMod 3) = 1 ∨ orderOf ((n : ℕ) : ZMod 3) = 2 := by
-  have h0 : ((n : ℕ) : ZMod 3) ≠ 0 := fun h => hn ((ZMod.natCast_eq_zero_iff n 3).1 h)
-  have h : ((n : ℕ) : ZMod 3) = 1 ∨ ((n : ℕ) : ZMod 3) = 2 := by
-    generalize ((n : ℕ) : ZMod 3) = x at h0 ⊢
-    revert x
-    decide
-  rcases h with h | h
-  · exact Or.inl (by rw [h, orderOf_one])
-  · exact Or.inr (by rw [h]; exact orderOf_eq_prime (by decide) (by decide))
-
 theorem five_le_of_count_le {a : ℕ → ℕ} {k : ℕ} (ha : k < a 1 ∧ k < a 2) {p n : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hn : ¬ p ∣ n) (h : a (orderOf ((n : ℕ) : ZMod p)) ≤ k) :
     5 ≤ p := by
-  rcases eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · exfalso
-    rcases orderOf_natCast_zmod_three hn with h1 | h1 <;> rw [h1] at h <;> omega
+    rcases orderOf_natCast_three hn with h1 | h1 <;> rw [h1] at h <;> omega
   · exact h5
 
 theorem five_le_of_not_dvd_sq_sub_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : ¬ p ∣ n)
     (h : ¬ p ∣ n ^ 2 - 1) : 5 ≤ p := by
-  rcases eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · exfalso
     apply h
     have hn0 : n ≠ 0 := fun h0 => hn (h0 ▸ dvd_zero 3)
@@ -168,16 +163,6 @@ theorem five_le_of_not_dvd_sq_sub_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     revert x
     decide
   · exact h5
-
-theorem orderOf_dvd_two_of_dvd_sq_sub_one {p n : ℕ} (hn : ¬ p ∣ n) (h : p ∣ n ^ 2 - 1) :
-    orderOf ((n : ℕ) : ZMod p) ∣ 2 := by
-  apply orderOf_dvd_of_pow_eq_one
-  have hn0 : n ≠ 0 := fun h0 => hn (h0 ▸ dvd_zero p)
-  have hn1 : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hn0)
-  have h1 := (ZMod.natCast_eq_zero_iff (n ^ 2 - 1) p).2 h
-  rw [Nat.cast_sub hn1] at h1
-  push_cast at h1
-  exact sub_eq_zero.1 h1
 
 theorem coprime_card_ringAut (q : TauCeti.PrimePower) (K : Type) [Field K]
     (hK : Nat.card K = q.card) {p : ℕ} (hp : p.Prime) (hf : ¬ p ∣ q.exponent) :
@@ -273,34 +258,6 @@ end OuterF4
 
 section RankTwo
 
-
-theorem rankLE2_E8_of_degCount_eq_two (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hcnt : degCount Tag.E8 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 2) :
-    RankLE2 p (adjointGroup Tag.E8 K) := by
-  obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card K : ℕ) : ZMod p) = e := ⟨_, rfl⟩
-  rw [he] at hcnt
-  rcases degCount_E8_eq_two hcnt with rfl | rfl | rfl | rfl
-  · exact (sylowTorus_E8_five K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E8_eight K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E8_ten K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E8_twelve K hp he).rankLE2 hp le_rfl
-
-theorem rankLE2_E7_of_degCount_eq_two (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hcnt : degCount Tag.E7 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 2) :
-    RankLE2 p (adjointGroup Tag.E7 K) := by
-  obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card K : ℕ) : ZMod p) = e := ⟨_, rfl⟩
-  rw [he] at hcnt
-  obtain rfl := degCount_E7_eq_two hcnt
-  exact (sylowTorus_E7_four K hp he).rankLE2 hp le_rfl
-
-theorem rankLE2_E6_of_degCount_eq_two (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hcnt : degCount Tag.E6 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 2) :
-    RankLE2 p (adjointGroup Tag.E6 K) := by
-  obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card K : ℕ) : ZMod p) = e := ⟨_, rfl⟩
-  rw [he] at hcnt
-  rcases degCount_E6_eq_two hcnt with rfl | rfl
-  · exact (sylowTorus_E6_four K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E6_six K hp he).rankLE2 hp le_rfl
 
 end RankTwo
 

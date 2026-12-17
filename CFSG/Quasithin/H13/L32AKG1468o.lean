@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153QPE3
 public import CFSG.Quasithin.H13.L32AKG1468l
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -104,10 +107,6 @@ end Diag
 
 variable {G : Type} [Group G] [Finite G] {Y R M I : Subgroup G}
 
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem false_of_a6Block {V : Subgroup G} (hIY : I ≤ Y) (hsub : IsSubnormal I Y) (hRY : R ≤ Y)
     (hR : R ≤ Subgroup.normalizer (I : Set G))
     (h11 : pCoreOf 2 (I ⊔ R) ≤ (I ⊔ R) ⊓ Subgroup.centralizer (V : Set G))
@@ -120,7 +119,7 @@ theorem false_of_a6Block {V : Subgroup G} (hIY : I ≤ Y) (hsub : IsSubnormal I 
   obtain ⟨-, e, -⟩ := He17.exists_autOn_equiv hIV hα.1
     (fun x => ⟨fun h => hOC ((hker x).mp h), hα1 x⟩)
   obtain ⟨⟨hPL, S, hS, hSN⟩, hne, -⟩ := hmax
-  have hLc : Nat.card ↥(autOn I V) = 360 := by rw [Nat.card_congr e.toEquiv, card_alt_six]
+  have hLc : Nat.card ↥(autOn I V) = 360 := by rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hS8 : Nat.card S = 8 := by
     have h1 := Subgroup.card_mul_index (S.subgroupOf (autOn I V))
     have h2 : Nat.card (S.subgroupOf (autOn I V)) = Nat.card S :=
@@ -140,9 +139,9 @@ theorem false_of_a6Block {V : Subgroup G} (hIY : I ≤ Y) (hsub : IsSubnormal I 
     rw [hk, hk3]
     norm_num
   have hSP : S ≤ autOn (M ⊓ I) V := fun s hs => hSN ⟨hS.1 hs, Subgroup.le_normalizer hs⟩
-  have hXP : autOn (oTwoUpper (I ⊓ M)) V ≤ autOn (M ⊓ I) V := autOn_mono oTwoUpper_le_inf
+  have hXP : autOn (oTwoUpper (I ⊓ M)) V ≤ autOn (M ⊓ I) V := SBc17.autOn_mono_left oTwoUpper_le_inf
   have h60 : 60 ∣ Nat.card ↥(autOn (M ⊓ I) V) :=
-    (card_alt_five ▸ Subgroup.card_dvd_of_surjective hθ).trans (Subgroup.card_dvd_of_le hXP)
+    (card_alternatingGroup_fin_five ▸ Subgroup.card_dvd_of_surjective hθ).trans (Subgroup.card_dvd_of_le hXP)
   have h8 : 8 ∣ Nat.card ↥(autOn (M ⊓ I) V) := hS8 ▸ Subgroup.card_dvd_of_le hSP
   have h120 : 120 ∣ Nat.card ↥(autOn (M ⊓ I) V) := by
     have := Nat.lcm_dvd h60 h8
@@ -186,11 +185,11 @@ theorem false_of_sp4Block {V : Subgroup G} (hIV : I ≤ Subgroup.normalizer (V :
     False := by
   classical
   obtain ⟨F, hF, hFin, hcard, e, -⟩ := He17.exists_equiv_of_isSp4Block hIV hD hOC hsp
-  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow (n := 2) (by rw [hcard]; norm_num)
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow (f := 2) (by rw [hcard]; norm_num)
   have : Finite F := Finite.of_fintype F
   have hP := QP.isMaxParabolic2_top_of_mulEquiv hmax e
   obtain ⟨-, S, hSyl, hSN⟩ := hP.1
-  obtain ⟨g, hg⟩ := QP.exists_conj_isSylowTwoOf (SzN2.isSylowTwoOf_unipotent (K := F)) hSyl
+  obtain ⟨g, hg⟩ := QP.exists_conj_isSylowTwoOf (LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top (K := F)) hSyl
   obtain ⟨ω, hω3, hω1⟩ := exists_omega hcard
   have hT : ∀ s : Fin 2 → Fˣ, MulAut.conj g (torusHom s) ∈
       ((autOn (M ⊓ I) V).subgroupOf (autOn I V)).map e.toMonoidHom := by
@@ -243,12 +242,12 @@ theorem false_of_sl3 {V : Subgroup G} (hIV : I ≤ Subgroup.normalizer (V : Set 
     e₀.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm
   have hXeq : autOn (oTwoUpper (I ⊓ M)) V = oTwoUpper (autOn (M ⊓ I) V) := autOn_oTwoUpper_inf hIV
   have hXL : autOn (oTwoUpper (I ⊓ M)) V ≤ autOn I V :=
-    (autOn_mono oTwoUpper_le_inf).trans hmax.1.1
+    (SBc17.autOn_mono_left oTwoUpper_le_inf).trans hmax.1.1
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases Nat.lt_or_ge n 3 with hn3 | hn3
   · obtain rfl | rfl : n = 1 ∨ n = 2 := by omega
     ·
-      obtain ⟨x, hx⟩ := exists_orderOf_five card_alt_five θ hθ
+      obtain ⟨x, hx⟩ := exists_orderOf_five card_alternatingGroup_fin_five θ hθ
       have h5 := orderOf_dvd_natCard (⟨(x : MulAut ↥V), hXL x.2⟩ : ↥(autOn I V))
       rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe, hx, Nat.card_congr e.toEquiv,
         Matrix.card_SL_field, hcard, Fin.prod_univ_three] at h5
@@ -257,7 +256,7 @@ theorem false_of_sl3 {V : Subgroup G} (hIV : I ≤ Subgroup.normalizer (V : Set 
       have hP := QP.isMaxParabolic2_top_of_mulEquiv hmax e
       obtain ⟨-, S, hSyl, hSN⟩ := hP.1
       obtain ⟨U, hU⟩ := LinearFlag.exists_sylow_unitriangular (K := F) 2 (n := 3) (by norm_num)
-      have hUs : IsSylowTwoOf (LinearFlag.unitriangular 3 F) ⊤ := hU ▸ isSylowTwoOf_top_of_sylow U
+      have hUs : IsSylowTwoOf (LinearFlag.unitriangular 3 F) ⊤ := hU ▸ L32A.C.SkPf.isSylowTwoOf_sylow U
       obtain ⟨g, hg⟩ := QP.exists_conj_isSylowTwoOf hUs hSyl
       obtain ⟨ω, hω3, hω1⟩ := exists_omega (by rw [hcard]; norm_num)
       have hT : ∀ p : Fˣ × Fˣ, MulAut.conj g (diag3 F p) ∈
@@ -297,7 +296,7 @@ theorem false_of_sl3 {V : Subgroup G} (hIV : I ≤ Subgroup.normalizer (V : Set 
   · obtain ⟨Ŝ, hŜ, hŜN⟩ := exists_sylow_le_normalizer hmax.1
     rw [← hXeq] at hŜN
     obtain ⟨θ', hθ's, hθ'k⟩ := exists_theta_subgroupOf hXL θ hθ hk
-    exact QP.false_of_sylow_normalizes_sl3 hn3 hFn e hŜ hŜN card_alt_five θ' hθ's hθ'k
+    exact QP.false_of_sylow_normalizes_sl3 hn3 hFn e hŜ hŜN card_alternatingGroup_fin_five θ' hθ's hθ'k
 
 theorem false_of_l45 {V : Subgroup G} (hIV : I ≤ Subgroup.normalizer (V : Set G))
     (he : Nonempty (↥(autOn I V) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))) ∨
@@ -306,7 +305,7 @@ theorem false_of_l45 {V : Subgroup G} (hIV : I ≤ Subgroup.normalizer (V : Set 
     (θ : ↥(autOn (oTwoUpper (I ⊓ M)) V) →* alternatingGroup (Fin 5))
     (hθ : Function.Surjective θ) (hk : IsPGroup 2 θ.ker) : False := by
   have hXeq : autOn (oTwoUpper (I ⊓ M)) V = oTwoUpper (autOn (M ⊓ I) V) := autOn_oTwoUpper_inf hIV
-  have hXL : autOn (oTwoUpper (I ⊓ M)) V ≤ autOn I V := (autOn_mono oTwoUpper_le_inf).trans hpar.1
+  have hXL : autOn (oTwoUpper (I ⊓ M)) V ≤ autOn I V := (SBc17.autOn_mono_left oTwoUpper_le_inf).trans hpar.1
   obtain ⟨Ŝ, hŜ, hŜN⟩ := exists_sylow_le_normalizer hpar
   rw [← hXeq] at hŜN
   obtain ⟨θ', hθ's, hθ'k⟩ := exists_theta_subgroupOf hXL θ hθ hk
@@ -315,9 +314,9 @@ theorem false_of_l45 {V : Subgroup G} (hIV : I ≤ Subgroup.normalizer (V : Set 
   rcases he with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact QP.false_of_sylow_normalizes_sl4 hF
       (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 (ZMod 2)).symm) hŜ hŜN
-      card_alt_five θ' hθ's hθ'k
+      card_alternatingGroup_fin_five θ' hθ's hθ'k
   · exact QP.false_of_sylow_normalizes_sl5 hF
       (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 5 (ZMod 2)).symm) hŜ hŜN
-      card_alt_five θ' hθ's hθ'k
+      card_alternatingGroup_fin_five θ' hθ's hθ'k
 
 end CFSG.Quasithin.H13.KGBlk

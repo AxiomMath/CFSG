@@ -16,16 +16,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K]
 
-private theorem sp_entry {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
-    (hM : Mᵀ * Matrix.fromBlocks 0 1 (-1) 0 * M = Matrix.fromBlocks 0 1 (-1) 0)
-    (u v : Fin 2 ⊕ Fin 2) :
-    M (Sum.inl 0) u * M (Sum.inr 0) v - M (Sum.inr 0) u * M (Sum.inl 0) v +
-      (M (Sum.inl 1) u * M (Sum.inr 1) v - M (Sum.inr 1) u * M (Sum.inl 1) v) =
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) u v := by
-  rw [← hM]
-  simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply]
-  ring
-
 private theorem stab_plane_facts {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     (hM : Mᵀ * Matrix.fromBlocks 0 1 (-1) 0 * M = Matrix.fromBlocks 0 1 (-1) 0)
     (hW : ∀ i j : Fin 2 ⊕ Fin 2, (i = Sum.inl 1 ∨ i = Sum.inr 1) →
@@ -38,7 +28,7 @@ private theorem stab_plane_facts {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2)
   have z2 := hW (Sum.inl 1) (Sum.inr 0) (Or.inl rfl) (Or.inr rfl)
   have z3 := hW (Sum.inr 1) (Sum.inl 0) (Or.inr rfl) (Or.inl rfl)
   have z4 := hW (Sum.inr 1) (Sum.inr 0) (Or.inr rfl) (Or.inr rfl)
-  have e1 := sp_entry hM (Sum.inl 0) (Sum.inr 0)
+  have e1 := sp4_symp_entry hM (Sum.inl 0) (Sum.inr 0)
   have hJ1 : (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
       (Sum.inl 0) (Sum.inr 0) = 1 := by simp
   rw [z1, z2, z3, z4, hJ1] at e1
@@ -47,8 +37,8 @@ private theorem stab_plane_facts {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2)
       (Sum.inl 0) = 0 ∧ (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
       j (Sum.inr 0) = 0 := by
     rcases hj with rfl | rfl <;> simp
-  have e2 := sp_entry hM j (Sum.inl 0)
-  have e3 := sp_entry hM j (Sum.inr 0)
+  have e2 := sp4_symp_entry hM j (Sum.inl 0)
+  have e3 := sp4_symp_entry hM j (Sum.inr 0)
   rw [z1, z3, hJ.1] at e2
   rw [z2, z4, hJ.2] at e3
   constructor
@@ -63,7 +53,7 @@ private theorem stab_plane_det1 {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) 
         M (Sum.inl 0) j = 0 ∧ M (Sum.inr 0) j = 0) :
     M (Sum.inl 1) (Sum.inl 1) * M (Sum.inr 1) (Sum.inr 1) -
         M (Sum.inl 1) (Sum.inr 1) * M (Sum.inr 1) (Sum.inl 1) = 1 := by
-  have e := sp_entry hM (Sum.inl 1) (Sum.inr 1)
+  have e := sp4_symp_entry hM (Sum.inl 1) (Sum.inr 1)
   have hJ : (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
       (Sum.inl 1) (Sum.inr 1) = 1 := by simp
   rw [(hz _ (Or.inl rfl)).1, (hz _ (Or.inl rfl)).2, (hz _ (Or.inr rfl)).1,
@@ -156,7 +146,7 @@ private theorem mem_normalizer_comap_phi {H : Subgroup (StatedSp 2 K)}
 
 private theorem torusElt_eq_sl2Diag (a : Kˣ) :
     CFSG.CGT.Timmesfeld75.torusElt a = sl2Diag a := by
-  refine CFSG.CGT.Timmesfeld75.sl2_ext ?_ ?_ ?_ ?_ <;> simp [CFSG.CGT.Timmesfeld75.torusElt]
+  refine SL_ext_entries ?_ ?_ ?_ ?_ <;> simp [CFSG.CGT.Timmesfeld75.torusElt]
 
 private theorem torus_le_normalizer_map {R : Subgroup (SL(2, K) × SL(2, K))}
     {f : SL(2, K) × SL(2, K) →* SL(2, K)}
@@ -236,7 +226,7 @@ private theorem map_eq_bot_or_top {R : Subgroup (SL(2, K) × SL(2, K))} (h4 : 4 
 omit [Finite K] in
 private theorem sl2Diag_notMem_center {a : Kˣ} (ha : a ≠ 1) :
     sl2Diag a ∉ Subgroup.center SL(2, K) := by
-  rw [CFSG.CGT.Timmesfeld75.center_sl2_eq_bot, Subgroup.mem_bot]
+  rw [RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot, Subgroup.mem_bot]
   intro h
   apply ha
   ext

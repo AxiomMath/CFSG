@@ -127,7 +127,7 @@ theorem false_of_exceptional (hN8 : K7Sp6Weight3) {f : ℕ} (hf : 2 ≤ f)
     CFSG.GroupTheory.not_dvd_card_of_isPGroup (p := 2) (q := 3)
       (CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)) Nat.prime_three (by norm_num)
   have hQ3 : IsPGroup 3 (Subgroup.zpowers b₀) :=
-    (CFSG.Open.isElemAbelian_zpowers (p := 3) hb₀3).isPGroup
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hb₀3).isPGroup
   have hcen := CFSG.GroupTheory.SteinbergBS.centralizer_map_mk'_eq (p := 3) (N := O) hN3 hQ3
   have hmapz : (Subgroup.zpowers b₀).map π =
       Subgroup.zpowers (s.c₀ (Multiplicative.ofAdd w)) := by

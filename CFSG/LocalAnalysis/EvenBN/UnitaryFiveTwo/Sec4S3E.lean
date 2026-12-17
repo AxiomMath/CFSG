@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3D
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3C
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
 
 public section
 
@@ -45,7 +49,7 @@ theorem conj_v_mem_D₂ (h : d.Hyp) {x : G} (hx : x ∈ d.D₂) : d.v⁻¹ * x *
 
 theorem conj_V₃_le_D₂ (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m⁻¹ * v⁻¹ ∈ d.W) :
     d.V₃.map (MulAut.conj d.v).toMonoidHom ≤ d.D₂ := fun x hx => by
-  have hx' := (mem_map_conj_iff _ _ _).1 hx
+  have hx' := (ffTorus_mem_map_conj_iff _ _ _).1 hx
   have := h.conj_mem_D₂ h.v_mem_XC₀ (h.V₃_le_D₂ hK hx')
   rwa [show d.v * (d.v⁻¹ * x * d.v) * d.v⁻¹ = x by group] at this
 
@@ -56,13 +60,13 @@ theorem V₃_inf_conj_V₃ (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m 
     have := (mem_normalizer_iff.1 (inv_mem (h.NHA₂_le_normalizer_Y hvN)) y).1 hy
     rwa [inv_inv] at this
   refine le_antisymm (fun x hx => ?_) (le_inf h.Y_le_V₃ fun y hy =>
-    (mem_map_conj_iff _ _ _).2 (h.Y_le_V₃ (hvY y hy)))
+    (ffTorus_mem_map_conj_iff _ _ _).2 (h.Y_le_V₃ (hvY y hy)))
   obtain ⟨hxV, hxv⟩ := Subgroup.mem_inf.1 hx
-  have hxv' : d.v⁻¹ * x * d.v ∈ d.V₃ := (mem_map_conj_iff _ _ _).1 hxv
+  have hxv' : d.v⁻¹ * x * d.v ∈ d.V₃ := (ffTorus_mem_map_conj_iff _ _ _).1 hxv
   have hxD₀ : x ∈ d.D₀ := by
     have : x ∈ d.R₃ ⊓ d.R₃.map (MulAut.conj d.v).toMonoidHom ⊓ d.D₂ :=
       Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨V₃_le_R₃ hxV,
-        (mem_map_conj_iff _ _ _).2 (V₃_le_R₃ hxv')⟩, h.V₃_le_D₂ hK hxV⟩
+        (ffTorus_mem_map_conj_iff _ _ _).2 (V₃_le_R₃ hxv')⟩, h.V₃_le_D₂ hK hxV⟩
     rwa [h.R₃_inf_conj_inf_D₂] at this
   rw [h.D₀_eq] at hxD₀
   obtain ⟨a, ha, e, he, hae⟩ := (h.mem_A₂E₂_iff).1 hxD₀
@@ -89,7 +93,7 @@ theorem D₂_eq_V₃_sup (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * 
     d.D₂ = d.V₃ ⊔ d.V₃.map (MulAut.conj d.v).toMonoidHom := by
   have hN : d.V₃.map (MulAut.conj d.v).toMonoidHom ≤ normalizer (d.V₃ : Set G) :=
     (h.conj_V₃_le_D₂ hK).trans h.D₂_le_normalizer_V₃
-  have e := card_sup_mul_card_inf_of_le_normalizer d.V₃ _ hN
+  have e := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.V₃ _ hN
   rw [h.V₃_inf_conj_V₃ hK, card_conj_V₃, h.card_V₃ hK, h.card_Y'] at e
   refine (Subgroup.eq_of_le_of_card_ge (sup_le (h.V₃_le_D₂ hK) (h.conj_V₃_le_D₂ hK)) ?_).symm
   rw [h.card_D₂]
@@ -250,15 +254,15 @@ theorem V₃_mul_self_mem_Y (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m
 theorem conj_V₃_mul_self_mem_Y (h : d.Hyp)
     (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m⁻¹ * v⁻¹ ∈ d.W) {x : G}
     (hx : x ∈ d.V₃.map (MulAut.conj d.v).toMonoidHom) : x * x ∈ d.Y := by
-  have h1 := h.V₃_mul_self_mem_Y hK ((mem_map_conj_iff _ _ _).1 hx)
+  have h1 := h.V₃_mul_self_mem_Y hK ((ffTorus_mem_map_conj_iff _ _ _).1 hx)
   have h2 := (mem_normalizer_iff.1 (h.NHA₂_le_normalizer_Y h.v_mem_NHA₂) _).1 h1
   rwa [show d.v * (d.v⁻¹ * x * d.v * (d.v⁻¹ * x * d.v)) * d.v⁻¹ = x * x by group] at h2
 
 theorem D₂_le_normalizer_conj_V₃ (h : d.Hyp) :
     d.D₂ ≤ normalizer ((d.V₃.map (MulAut.conj d.v).toMonoidHom : Subgroup G) : Set G) :=
   fun e he => mem_normalizer_fintype fun x hx => by
-    have hx' := (mem_map_conj_iff _ _ _).1 hx
-    refine (mem_map_conj_iff _ _ _).2 ?_
+    have hx' := (ffTorus_mem_map_conj_iff _ _ _).1 hx
+    refine (ffTorus_mem_map_conj_iff _ _ _).2 ?_
     have := (mem_normalizer_iff.1 (h.D₂_le_normalizer_V₃ (h.conj_v_mem_D₂ he)) _).1 hx'
     rwa [show d.v⁻¹ * (e * x * e⁻¹) * d.v =
       (d.v⁻¹ * e * d.v) * (d.v⁻¹ * x * d.v) * (d.v⁻¹ * e * d.v)⁻¹ by group]
@@ -286,8 +290,8 @@ theorem D₂_commutator_mem_Y (h : d.Hyp)
   have hV'c : ∀ b ∈ d.V₃.map (MulAut.conj d.v).toMonoidHom,
       ∀ b' ∈ d.V₃.map (MulAut.conj d.v).toMonoidHom, b * b' * b⁻¹ * b'⁻¹ ∈ d.Y :=
     fun b hb b' hb' => by
-      have h1 := d.W_le_Y (h.V₃_commutator_mem_W hK ((mem_map_conj_iff _ _ _).1 hb)
-        ((mem_map_conj_iff _ _ _).1 hb'))
+      have h1 := d.W_le_Y (h.V₃_commutator_mem_W hK ((ffTorus_mem_map_conj_iff _ _ _).1 hb)
+        ((ffTorus_mem_map_conj_iff _ _ _).1 hb'))
       have h2 := (mem_normalizer_iff.1 (h.NHA₂_le_normalizer_Y h.v_mem_NHA₂) _).1 h1
       rwa [show d.v * ((d.v⁻¹ * b * d.v) * (d.v⁻¹ * b' * d.v) * (d.v⁻¹ * b * d.v)⁻¹ *
         (d.v⁻¹ * b' * d.v)⁻¹) * d.v⁻¹ = b * b' * b⁻¹ * b'⁻¹ by group] at h2

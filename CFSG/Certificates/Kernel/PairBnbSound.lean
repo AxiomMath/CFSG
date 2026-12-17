@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.PairBnb
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.PairGraph
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -14,17 +19,6 @@ theorem forceN_eq {β : Sort _} (y : Nat) (k : Nat → β) : forceN y k = k y :=
 
 theorem ble_f {a b : Nat} (h : Nat.ble a b = false) : ¬ a ≤ b :=
   Nat.not_le_of_not_ble_eq_true (by simp [h])
-
-theorem ble_t {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-
-theorem beq_f {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := Nat.ne_of_beq_eq_false h
-
-theorem beq_t {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem ble_dec (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  cases h : Nat.ble a b
-  · simp [ble_f h]
-  · simp [ble_t h]
 
 theorem brec_and (a b c : Bool) :
     Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false c b) a =
@@ -70,11 +64,11 @@ theorem hb_step (k : Nat) (f : Nat → Nat → Nat) (hf : ∀ y o, y < 2 ^ k →
       o + y.log2 := by
   rw [forceN_eq]
   cases h : Nat.beq (Nat.shiftRight y k) 0
-  · have h0 : y >>> k ≠ 0 := beq_f h
+  · have h0 : y >>> k ≠ 0 := nbeq_ne h
     change f (y >>> k) (o + k) = _
     rw [hf _ _ (shr_lt y k hy), log2_shr y k h0]
     omega
-  · have h0 : y >>> k = 0 := beq_t h
+  · have h0 : y >>> k = 0 := Nat.eq_of_beq_eq_true h
     change f y o = _
     apply hf
     rw [Nat.shiftRight_eq_div_pow] at h0
@@ -123,12 +117,12 @@ theorem growR_eq (fuel cand C mx : Nat) :
       (C, mx) (Nat.beq cand 0) = g.grow (n + 1) cand C mx
     simp only [forceN_eq, hbR_eq, ih, WGraph.grow]
     cases h : Nat.beq cand 0
-    · simp only [beq_f h, ite_false]
+    · simp only [nbeq_ne h, ite_false]
       congr 1
       cases h2 : Nat.ble mx (g.wt cand.log2)
       · simp only [Nat.max_def, ble_f h2, ite_false]
-      · simp only [Nat.max_def, ble_t h2, ite_true]
-    · simp [beq_t h]
+      · simp only [Nat.max_def, Co2R3.Snd.ble_t h2, ite_true]
+    · simp [Nat.eq_of_beq_eq_true h]
 
 theorem boundR_eq (fuel mask : Nat) : boundR g.nb g.wt fuel mask = g.bound fuel mask := by
   induction fuel generalizing mask with
@@ -136,8 +130,8 @@ theorem boundR_eq (fuel mask : Nat) : boundR g.nb g.wt fuel mask = g.bound fuel 
     change Bool.rec none (some 0) (Nat.beq mask 0) = g.bound 0 mask
     simp only [WGraph.bound]
     cases h : Nat.beq mask 0
-    · simp [beq_f h]
-    · simp [beq_t h]
+    · simp [nbeq_ne h]
+    · simp [Nat.eq_of_beq_eq_true h]
   | succ n ih =>
     change Bool.rec (forceN (hbR mask) fun l =>
         Prod.rec (motive := fun _ => Option Nat)
@@ -149,36 +143,14 @@ theorem boundR_eq (fuel mask : Nat) : boundR g.nb g.wt fuel mask = g.bound fuel 
     simp only [forceN_eq, hbR_eq, growR_eq, ih]
     rw [WGraph.bound]
     cases h : Nat.beq mask 0
-    · simp only [beq_f h, ite_false]
+    · simp only [nbeq_ne h, ite_false]
       change _ = Option.map (· + (g.grow 256 (Nat.land mask (g.nb mask.log2)) (Nat.pow 2 mask.log2)
         (g.wt mask.log2)).2) (g.bound n (Nat.xor mask (g.grow 256 (Nat.land mask (g.nb mask.log2))
         (Nat.pow 2 mask.log2) (g.wt mask.log2)).1))
       rcases g.grow 256 (Nat.land mask (g.nb mask.log2)) (Nat.pow 2 mask.log2) (g.wt mask.log2)
         with ⟨C, mx⟩
       rcases g.bound n (Nat.xor mask C) with _ | b <;> rfl
-    · simp [beq_t h]
-
-theorem bit_eq (m v : Nat) : Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 v)) = m.testBit v := by
-  have key : ∀ j, (m &&& 2 ^ v).testBit j = (m.testBit v && decide (v = j)) := by
-    intro j
-    rw [Nat.testBit_and, Nat.testBit_two_pow]
-    by_cases h : v = j
-    · subst h
-      simp
-    · simp [h]
-  change Nat.blt 0 (m &&& 1 <<< v) = _
-  rw [Nat.one_shiftLeft]
-  cases hb : m.testBit v
-  · have h0 : m &&& 2 ^ v = 0 := Nat.eq_of_testBit_eq fun j => by
-      rw [key, hb]
-      simp
-    rw [h0]
-    rfl
-  · have h0 : m &&& 2 ^ v ≠ 0 := fun h0 => by
-      have := key v
-      rw [h0, hb] at this
-      simp at this
-    simpa [Nat.blt_eq, Nat.pos_iff_ne_zero] using h0
+    · simp [Nat.eq_of_beq_eq_true h]
 
 theorem findR_eq (mask : Nat) (order : List Nat) :
     findR mask order = order.find? (fun v => mask.testBit v) := by
@@ -187,7 +159,7 @@ theorem findR_eq (mask : Nat) (order : List Nat) :
   | cons v l ih =>
     change Bool.rec (motive := fun _ => Option Nat) (findR mask l) (some v)
       (Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v))) = _
-    rw [List.find?_cons, ih, bit_eq]
+    rw [List.find?_cons, ih, CoPair.blt_land_shiftLeft]
     cases mask.testBit v <;> rfl
 
 theorem bnbR_eq (order : List Nat) (fuel mask budget : Nat) :
@@ -225,7 +197,7 @@ theorem bnbR_pairGraph (nW : Nat) (L : List Nat) (wR wW : Nat) (nbf : Nat → Na
     cases h : Nat.ble (v + 1) nW
     · have : ¬ v < nW := ble_f h
       simp [this]
-    · have : v < nW := ble_t h
+    · have : v < nW := Co2R3.Snd.ble_t h
       simp [this]
   rw [h1, h2, bnbR_eq]
 
@@ -236,7 +208,7 @@ theorem wtF_eq (nW : Nat) (L : List Nat) (wR wW v : Nat) :
   cases h : Nat.ble (v + 1) nW
   · have : ¬ v < nW := ble_f h
     simp [this]
-  · have : v < nW := ble_t h
+  · have : v < nW := Co2R3.Snd.ble_t h
     simp [this]
 
 theorem spR_zero (order : List Nat) (m : Nat) : spR order m 0 = m := rfl
@@ -265,7 +237,7 @@ theorem leafR_spec (nbf wtf : Nat → Nat) (order : List Nat) (fuel budget m k :
     · rw [hw] at h
       exact absurd h Bool.false_ne_true
     · rw [hw] at h
-      exact ⟨v, rfl, ble_t hw, h⟩
+      exact ⟨v, rfl, Co2R3.Snd.ble_t hw, h⟩
 
 theorem spine_step (order : List Nat) (fuel budget m k n : Nat) (hn : fuel - k - 1 = n)
     (hl : leafR g.nb g.wt order fuel budget m k = true)

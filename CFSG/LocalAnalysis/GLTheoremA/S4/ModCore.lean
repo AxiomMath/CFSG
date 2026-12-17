@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -55,15 +56,6 @@ theorem inf_centralizer_sup_eq_of_commutator_le {p : ℕ} (hp : p.Prime) {W O P 
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hyW, hyC⟩)
     (Subgroup.mem_sup_right (O.inv_mem o.2))
 
-omit [Finite G] in
-private theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hA h) (hB h)
-
 theorem exists_le_of_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S K O P : Subgroup G}
     (hS2 : IsPGroup 2 S) (hSKO : S ≤ K ⊔ O) (hSO : ¬ S ≤ O) (hO : ¬ p ∣ Nat.card O)
     (hKO : K ≤ Subgroup.normalizer (O : Set G)) (hSN : S ≤ Subgroup.normalizer (O : Set G))
@@ -90,7 +82,7 @@ theorem exists_le_of_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S K O P : 
   have hPY : P ≤ Subgroup.normalizer (Y : Set G) := by
     intro g hg
     rw [hYdef]
-    exact mem_normalizer_inf_of_mem (hPS hg) (hPK hg)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPS hg) (hPK hg)
   obtain ⟨T₀, hT₀⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_sylow_normalized (r := 2) hPY hP hYp
   refine ⟨(T₀ : Subgroup Y).map Y.subtype, ?_, ?_, hT₀, ?_⟩
   · exact (Subgroup.map_subtype_le (T₀ : Subgroup Y)).trans hYK
@@ -112,10 +104,10 @@ theorem exists_le_of_le_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S K O P : 
   have h1 : Nat.card (O ⊔ S : Subgroup G) * Nat.card (O ⊓ Y : Subgroup G) =
       Nat.card O * Nat.card Y := by
     rw [← hOY]
-    exact CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer hYO
+    exact GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hYO
   have h2 : Nat.card (O ⊔ S : Subgroup G) * Nat.card (O ⊓ S : Subgroup G) =
       Nat.card O * Nat.card S :=
-    CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer hSN
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSN
   have hcardN : Nat.card (O.subgroupOf Y) = Nat.card (O ⊓ Y : Subgroup G) := by
     have hmap : (O.subgroupOf Y).map Y.subtype = O ⊓ Y := by
       ext x

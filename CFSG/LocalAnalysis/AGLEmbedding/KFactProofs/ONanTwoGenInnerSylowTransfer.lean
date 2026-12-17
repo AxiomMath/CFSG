@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,11 +28,6 @@ theorem forall_dvd_card_normalizer {G : Type*} [Group G] [Finite G] {m : ℕ} (P
     m ∣ Nat.card ↥(Subgroup.normalizer (Q : Set G)) :=
   (card_normalizer_sylow_eq P Q) ▸ h
 
-theorem exists_pow_eq_one_of_isPGroup {G : Type*} [Group G] {H : Subgroup G} (hH : IsPGroup 2 H)
-    {x : G} (hx : x ∈ H) : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hH ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem mem_normalizer_of_mem_normalizer_map {G : Type*} [Group G] [Finite G] (P : Sylow 2 G)
     {g : G}
     (hg : (g : G ⧸ Subgroup.center G) ∈ Subgroup.normalizer
@@ -48,8 +46,8 @@ theorem mem_normalizer_of_mem_normalizer_map {G : Type*} [Group G] [Finite G] (P
     ⟨t'⁻¹ * (g * t * g⁻¹), QuotientGroup.eq.1 (by simpa using hπ), by rw [mul_inv_cancel_left]⟩
   have hcen : ∀ x : G, x * z = z * x := Subgroup.mem_center_iff.1 hz
   have hcomm : Commute t' (t' * z) := (Commute.refl t').mul_right (hcen t')
-  obtain ⟨k1, hk1⟩ := exists_pow_eq_one_of_isPGroup P.isPGroup ht'P
-  obtain ⟨k2, hk2⟩ := exists_pow_eq_one_of_isPGroup P.isPGroup ht'
+  obtain ⟨k1, hk1⟩ := exists_pow_two_pow_eq_one P.isPGroup ht'P
+  obtain ⟨k2, hk2⟩ := exists_pow_two_pow_eq_one P.isPGroup ht'
   have hy2 : (t' * z) ^ 2 ^ k2 = 1 := by rw [← hyz, conj_pow, hk2]; group
   have hz2 : z ^ 2 ^ (k1 + k2) = 1 := by
     have h3 : (t' * z) ^ 2 ^ (k1 + k2) = 1 := by rw [add_comm, pow_add, pow_mul, hy2, one_pow]
@@ -87,13 +85,6 @@ theorem dvd_card_normalizer_center_quotient {G : Type*} [Group G] [Finite G] (P 
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨⟨g, mem_normalizer_of_mem_normalizer_map P hb⟩, Subtype.ext rfl⟩
   exact Subgroup.card_dvd_of_surjective hsurj
-
-theorem card_normalizer_map_equiv {C A : Type*} [Group C] [Group A] (e : C ≃* A)
-    (S : Subgroup C) :
-    Nat.card ↥(Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup A) : Set A)) =
-      Nat.card ↥(Subgroup.normalizer (S : Set C)) := by
-  rw [← Subgroup.map_equiv_normalizer_eq S e]
-  exact Subgroup.card_map_of_injective e.injective
 
 @[expose] noncomputable def sylowOfIsSylowTwoOf {Y : Type*} [Group Y] {L T : Subgroup Y}
     (hT : IsSylowTwoOf T L) : Sylow 2 ↥L :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriLHolds
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcomp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -154,29 +156,6 @@ theorem compType_of_orthModel {X : Type} [Group X] {s f : ℕ}
   · exact compType_of_statedClassicalModel hplus h
   · exact compType_of_statedClassicalModel hminus h
 
-theorem card_quot_center_eq_360_of_sp42 {R F : Type} [Group R] [Field F] [Finite F]
-    (hK2 : Nat.card F = 2) (e : ↥(commutator ↥(StatedSp 2 F)) ≃* R) :
-    Nat.card (R ⧸ Subgroup.center R) = 360 := by
-  let eR : R ≃* alternatingGroup (Fin 6) :=
-    e.symm.trans (CFSG.SignalizerFunctorTheorem.NonLocal.commutatorSpTwoEquiv hK2)
-  have hZ : Subgroup.center R = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have hz' : eR z ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-      rw [Subgroup.mem_center_iff] at hz ⊢
-      intro a
-      obtain ⟨y, rfl⟩ := eR.surjective a
-      rw [← map_mul, ← map_mul, hz]
-    rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hz'
-    rw [Subgroup.mem_bot]
-    exact eR.injective (by simpa using hz')
-  calc Nat.card (R ⧸ Subgroup.center R) = Nat.card (R ⧸ (⊥ : Subgroup R)) := by rw [hZ]
-    _ = Nat.card R := Nat.card_congr (QuotientGroup.quotientBot (G := R)).toEquiv
-    _ = Nat.card (alternatingGroup (Fin 6)) := Nat.card_congr eR.toEquiv
-    _ = 360 := by
-      rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-      norm_num
-
 theorem compType_uni_scalar {F : Type} [Field F] [Finite F] {Q d p : ℕ}
     (h2 : (2 : F) = 0) {τ : F ≃+* F} (hτ : ∀ x, τ (τ x) = x) (hτQ : ∀ x, τ x = x ^ Q)
     (A : GL (Fin d) F) (hA : A ∈ heldGU d F τ hτ) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -241,7 +220,7 @@ theorem compType_uni_scalar {F : Type} [Field F] [Finite F] {Q d p : ℕ}
     refine ⟨(c : F)⁻¹, ?_⟩
     have hM := congrArg (fun X : GL (Fin d) F => (X : Matrix (Fin d) (Fin d) F)) hGL
     simp only [Units.val_mul] at hM
-    rw [hM, ← map_inv, CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl,
+    rw [hM, ← map_inv, val_scalar_gl,
       Units.val_inv_eq_inv_val, Matrix.mul_smul, Matrix.mul_one]
   obtain ⟨c0, hc0⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.uniScalar_holds F Q d τ hτ hτQ
     hcardF hd hdQ (A ^ p) hconjB
@@ -308,7 +287,7 @@ theorem compType_uni_decomp {S : Type} [Group S] [Finite S] {F : Type} [Field F]
     (LargeEvenProjMk (StatedSU d Q F))
     (CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.ker_projMk_uni_le_center (StatedSU d Q F))
     hM.2.2.1 hMJ
-  obtain ⟨eMZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨eMZ⟩ := psimple_equiv
     (Subgroup.equivMapOfInjective M _ hMinj)
   let eqJ : ↥J ≃* ↥(J.map e.toMonoidHom) :=
     J.equivMapOfInjective e.toMonoidHom e.injective
@@ -329,7 +308,7 @@ theorem compType_of_quot_sp42 {X Y : Type} [Group X] [Group Y] {F : Type} [Field
       CFSG.Blueprint.LieModel (Y ⧸ Subgroup.center Y) t r 2 e) ∨
       Nat.card (Y ⧸ Subgroup.center Y) = 360 := by
   refine Or.inr ?_
-  rw [Nat.card_congr eY.toEquiv, card_quot_center_eq_360_of_sp42 hK2 eX.symm]
+  rw [Nat.card_congr eY.toEquiv, K1419.sbc_card_quot_center_a6 hK2 eX.symm]
 
 section Families
 
@@ -343,7 +322,7 @@ theorem compType_lin {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : Mul
   classical
   obtain ⟨F, hF', hFf, d, hd, hcard, A, u, e, hαu, hu⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.innDiag_linear_data hcen hF hin
-  have h2 : (2 : F) = 0 := CFSG.LocalAnalysis.GLTheoremA.CanonTriL.two_eq_zero_of_card hcard
+  have h2 : (2 : F) = 0 := two_eq_zero_of_natCard_pow hcard
   have hue : MulAut.congr e β = u := by
     ext z
     obtain ⟨l, rfl⟩ := e.surjective z
@@ -376,7 +355,7 @@ theorem compType_lin {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : Mul
   obtain ⟨eJM⟩ := CFSG.LocalAnalysis.GLTheoremA.CanonTriL.nonempty_centerQuot_of_map_eq
     (LargeEvenProjMk (StatedSL d F))
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ker_projMk_le_center hM.2.2.1 hMJ
-  obtain ⟨eMZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨eMZ⟩ := psimple_equiv
     (Subgroup.equivMapOfInjective M _ hMinj)
   let := hEf
   let := hEalg
@@ -395,7 +374,7 @@ theorem compType_uni {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : Mul
   classical
   obtain ⟨F, hF', hFf, d, τ, hτ, hτQ, hcardF, hd, hd3, A, u, e, hA, hαu, hu⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.innDiag_unitary_data hcen hFam hin
-  have h2 : (2 : F) = 0 := CFSG.LocalAnalysis.GLTheoremA.CanonTriL.two_eq_zero_of_card
+  have h2 : (2 : F) = 0 := two_eq_zero_of_natCard_pow
     (n := 2 * labL.n) (by rw [hcardF, ← pow_mul, Nat.mul_comm])
   generalize hQdef : 2 ^ labL.n = Q at *
   have hdQ : (d, Q) ≠ (3, 2) := by
@@ -523,7 +502,7 @@ theorem compType_symp {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : Mu
       (compType_of_quot_heldSU hJ'.2.2 τ hτ hb hτk hE hφ)
   · obtain ⟨-, -, s, hs2, hne, ⟨eX⟩⟩ := hSp
     have hne' : ¬(s = 2 ∧ Nat.card F = 2) := fun h => hne (by rw [h.1, h.2])
-    have hchar : CharP F 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hcard
+    have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
     obtain ⟨eXZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp
       (s := s) hs2 hne' hchar eX
     exact compType_of_mulEquiv (J.equivMapOfInjective e.toMonoidHom e.injective)
@@ -542,7 +521,7 @@ theorem compType_orth {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : Mu
       Nat.card (↥J ⧸ Subgroup.center ↥J) = 360 := by
   obtain ⟨hmodel, a, rfl⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnOrthMark.innDiagKind_orth_data hcen hF hin
-  have hap : a ^ p = 1 := CFSG.LocalAnalysis.GLTheoremA.CanonTriL.pow_eq_one_of_conj_pow_eq_one
+  have hap : a ^ p = 1 := pow_eq_one_of_conj_pow
     hcen hβp
   obtain ⟨t, ht, hG⟩ : ∃ t : StatedLieTag, (t = .POmegaPlus ∨ t = .POmegaMinus) ∧
       StatedClassicalModel S t labL.rank 2 (canonLabel labL).n := by

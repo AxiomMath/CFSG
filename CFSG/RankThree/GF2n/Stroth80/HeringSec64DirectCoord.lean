@@ -42,11 +42,6 @@ theorem Env.exists_conj_ne (I : Inputs) (e : Env hc n t m X) :
   have hm := e.hm
   omega
 
-omit [Finite G] in
-theorem mem_conjSubgroup_of_mem {T : Subgroup G} {x y : G} (hy : y ∈ T) :
-    x * y * x⁻¹ ∈ conjSubgroup x T :=
-  mem_conjSubgroup.mpr (by rw [show x⁻¹ * (x * y * x⁻¹) * x = y by group]; exact hy)
-
 theorem Env.conj_V_inv (I : Inputs) (e : Env hc n t m X)
     (hD : ∀ g ∈ M, ∀ a ∈ hc.CN t, ∀ x ∈ X, ⁅x, g * a * g⁻¹⁆ ∈ Q) {g : G} (hg : g ∈ M) :
     ∀ x ∈ X, ∀ y ∈ conjSubgroup g (Vt M (LB M Q B) B Z t),
@@ -70,7 +65,7 @@ theorem Env.conj_V_inv (I : Inputs) (e : Env hc n t m X)
   have h2 : Q1 hc (x * c * x⁻¹) = conjSubgroup x (Q1 hc c) := Q1_conj hc hxM hcM
   rw [← hQ1c] at hy ⊢
   rw [← h1, h2]
-  exact mem_conjSubgroup_of_mem hy
+  exact endgE_conj_mem hy
 
 theorem Env.comm_conj_CN_mem_V' (I : Inputs) (e : Env hc n t m X) {g : G} (hg : g ∈ M) {a : G}
     (ha : a ∈ hc.CN t) {x : G} (hx : x ∈ Q) :
@@ -80,7 +75,7 @@ theorem Env.comm_conj_CN_mem_V' (I : Inputs) (e : Env hc n t m X) {g : G} (hg : 
   have e1 : ⁅g * a * g⁻¹, x⁆ = g * ⁅a, g⁻¹ * x * g⁆ * g⁻¹ := by
     simp only [commutatorElement_def]; group
   rw [e1]
-  exact mem_conjSubgroup_of_mem h1
+  exact endgE_conj_mem h1
 
 omit [Finite G] in
 theorem Env.comm_conj_CN_mem_Z (_e : Env hc n t m X) {g : G} (hg : g ∈ M) {a : G}
@@ -115,7 +110,7 @@ theorem OmegaModel.inf_conj_V_le_Z (I : Inputs) (e : Env hc n t m X)
     ∀ v ∈ Vt M (LB M Q B) B Z t, v ∈ conjSubgroup g (Vt M (LB M Q B) B Z t) → v ∈ Z := by
   classical
   have ht := e.hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVR := hc.Rt_normalizes_Vt ht
   have hZV' : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     intro z hz
@@ -193,7 +188,7 @@ theorem OmegaModel.exists_chart (I : Inputs) (e : Env hc n t m X)
       (∀ x ∈ Q, ((Φ x).1 = 0 ↔ x ∈ conjSubgroup g (Vt M (LB M Q B) B Z t))) := by
   classical
   have ht := e.hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hVR := hc.Rt_normalizes_Vt ht
   have hZQ : Z ≤ Q := hc.hyp.Z_normal.1
@@ -244,7 +239,7 @@ theorem OmegaModel.exists_chart (I : Inputs) (e : Env hc n t m X)
     have e1 : ⁅c, x⁆ = g * ⁅a₁, g⁻¹ * x * g⁆ * g⁻¹ := by
       simp only [commutatorElement_def, hcdef]; group
     rw [e1]
-    exact mem_conjSubgroup_of_mem h1
+    exact endgE_conj_mem h1
   have hxcV' : ∀ x ∈ Q, ⁅x, c⁆ ∈ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     intro x hx
     have := Subgroup.inv_mem _ (hcxV' x hx)

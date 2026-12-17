@@ -27,11 +27,6 @@ theorem lBalanceAt_holds (G : Type) [Group G] [Finite G] (p : ℕ) (hp : p.Prime
     (CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog
       CFSG.RankThree.PartOne.SPOR.schreierFor_catalog) hp
 
-theorem input18_3_4_holds : CFSG.HardMathSupport.Solomon.UniquenessMaximal.Input18_3_4 :=
-  CFSG.HardMathSupport.Solomon.Coordinator.input18_3_4_of_schreier
-    (CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog
-      CFSG.RankThree.PartOne.SPOR.schreierFor_catalog)
-
 theorem i182At_holds (G : Type) [Group G] [Finite G] : I182At G :=
   CFSG.HardMathSupport.Solomon.Coordinator.lemma514Cover_input18_2_of_schreier
     (CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog
@@ -396,7 +391,7 @@ theorem i4_ringEquiv_eq_id_of_card_four {K : Type} [Field K] [Finite K]
     intro r
     exact congrArg (fun f : ZMod 2 →+* K => f r)
       (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))
-  let σ' : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := σ) hcomm
+  let σ' : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes (e := σ) hcomm
   have hσ'3 : σ' ^ 3 = 1 := by
     ext y
     simp only [pow_succ, pow_zero, one_mul, AlgEquiv.mul_apply, AlgEquiv.one_apply]

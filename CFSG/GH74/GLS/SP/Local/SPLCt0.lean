@@ -4,6 +4,12 @@ public import CFSG.GH74.GLS.SP.Local.SPLOrdG3
 public import CFSG.GH74.GLS.SP.Local.SPLCtStage
 public import CFSG.GH74.GLS.SP.Local.SPLCtS2C
 public import CFSG.GH74.GLS.SP.Local.SPLCtSD
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -77,7 +83,7 @@ theorem CK_eq (hs : SPLSetup D.toSPLNot0) : D.Ct ⊓ D.K = (D.dg hs).range ⊔ z
   have htt := t_mul_t' D hs
   apply le_antisymm
   · rintro κ ⟨hκC, hκK⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hκK
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hκK
     have hct : D.t * (a * b) = (a * b) * D.t := (mem_centralizer_singleton_iff.mp hκC).symm
     have ha'' : D.t * a * D.t⁻¹ ∈ D.K₂ := t_conj_K₁' D hs a ha
     have hb'' : D.t * b * D.t⁻¹ ∈ D.K₁ := t_conj_K₂' D hs b hb
@@ -133,22 +139,6 @@ theorem dg_range_inf_Z (hs : SPLSetup D.toSPLNot0) : (D.dg hs).range ⊓ zpowers
     exact z_ne_one' D hs (by rw [← h1, h3])
 
 omit [Finite G] in
-theorem spl_commutator_mul_of_central {K : Type*} [Group K] {r₁ r₂ w₁ w₂ : K}
-    (h1 : Commute w₁ r₂) (h2 : Commute w₂ r₁) (h3 : Commute w₁ w₂) :
-    ⁅r₁ * w₁, r₂ * w₂⁆ = ⁅r₁, r₂⁆ := by
-  have h2' : Commute w₂ r₁⁻¹ := h2.inv_right
-  calc ⁅r₁ * w₁, r₂ * w₂⁆
-      = r₁ * (w₁ * r₂) * w₂ * w₁⁻¹ * r₁⁻¹ * w₂⁻¹ * r₂⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = r₁ * (r₂ * w₁) * w₂ * w₁⁻¹ * r₁⁻¹ * w₂⁻¹ * r₂⁻¹ := by rw [h1.eq]
-    _ = r₁ * r₂ * (w₁ * w₂ * w₁⁻¹) * r₁⁻¹ * w₂⁻¹ * r₂⁻¹ := by group
-    _ = r₁ * r₂ * w₂ * r₁⁻¹ * w₂⁻¹ * r₂⁻¹ := by
-        rw [h3.eq]; group
-    _ = r₁ * r₂ * (w₂ * r₁⁻¹) * w₂⁻¹ * r₂⁻¹ := by group
-    _ = r₁ * r₂ * (r₁⁻¹ * w₂) * w₂⁻¹ * r₂⁻¹ := by rw [h2'.eq]
-    _ = ⁅r₁, r₂⁆ := by simp only [commutatorElement_def]; group
-
-omit [Finite G] in
 theorem z_central_in_K (hs : SPLSetup D.toSPLNot0) {w : G} (hw : w ∈ zpowers D.z) :
     ∀ x ∈ D.K, w * x = x * w := by
   intro x hx
@@ -174,12 +164,12 @@ theorem Ict_eq (hs : SPLSetup D.toSPLNot0) : D.Ict = (D.dg hs).range := by
     intro g hg h hh
     have hc : ∀ a ∈ (D.dg hs).range, ∀ b ∈ zpowers D.z, a * b = b * a := fun a ha b hb =>
       (z_central_in_K D hs hb a (hrangeK a ha)).symm
-    obtain ⟨r₁, hr₁, w₁, hw₁, rfl⟩ := mem_sup_of_commute hc hg
-    obtain ⟨r₂, hr₂, w₂, hw₂, rfl⟩ := mem_sup_of_commute hc hh
+    obtain ⟨r₁, hr₁, w₁, hw₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
+    obtain ⟨r₂, hr₂, w₂, hw₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hh
     have hw₂K : w₂ ∈ D.K := by
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hw₂
       exact Subgroup.zpow_mem _ (z_mem_K' D hs) _
-    rw [spl_commutator_mul_of_central (z_central_in_K D hs hw₁ r₂ (hrangeK r₂ hr₂))
+    rw [commutatorElement_mul_eq (z_central_in_K D hs hw₁ r₂ (hrangeK r₂ hr₂))
       (z_central_in_K D hs hw₂ r₁ (hrangeK r₁ hr₁))
       (z_central_in_K D hs hw₁ w₂ hw₂K)]
     exact hcommr (Subgroup.commutator_mem_commutator hr₁ hr₂)
@@ -214,7 +204,7 @@ theorem Ict_isL2 (hs : SPLSetup D.toSPLNot0) : IVK.IsL2 ↥D.Ict (fun r => r = D
     ext k
     have hc : k ∈ center ↥D.K₁ ↔ (k : G) ∈ zpowers D.z := mem_center_K₁_iff D.ext3 hs k
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, dg_ker_iff D hs, ← hc,
-      ← mem_center_equiv_iff e, hcenter]
+      ← mem_center_mulEquiv_iff e, hcenter]
     exact (QuotientGroup.eq_one_iff (e k)).symm
   exact (MulEquiv.subgroupCongr (Ict_eq D hs)).trans
     ((QuotientGroup.quotientKerEquivRange (D.dg hs)).symm.trans
@@ -223,7 +213,7 @@ theorem Ict_isL2 (hs : SPLSetup D.toSPLNot0) : IVK.IsL2 ↥D.Ict (fun r => r = D
 omit [Finite G] in
 theorem F_cen_S₁ : ∀ f ∈ D.F, ∀ s ∈ D.S₁, f * s = s * f := by
   intro f hf s hsS
-  have h : f ∈ centralizer (D.S₁ : Set G) := TwoThin.pPrimeCoreOf_le _ hf
+  have h : f ∈ centralizer (D.S₁ : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hf
   exact (mem_centralizer_iff.mp h s hsS).symm
 
 omit [Finite G] in
@@ -257,7 +247,7 @@ theorem CCt_decomp (hs : SPLSetup D.toSPLNot0) {c : G} (hc : c ∈ D.C ⊓ D.Ct)
   have hct : c * D.t = D.t * c := mem_centralizer_singleton_iff.mp hcCt
   obtain ⟨k, hk, s, hsS, y, hyF, rfl⟩ := hs.gen c hcC
   have hsKt : s ∈ D.K ⊔ zpowers D.t := S_le_Kt D.ext3 hs hsS
-  obtain ⟨κ', hκ', τ, hτ, rfl⟩ := mem_sup_of_le_normalizer (t_le_normalizer_K D.ext3 hs) hsKt
+  obtain ⟨κ', hκ', τ, hτ, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (t_le_normalizer_K D.ext3 hs) hsKt
   have hκK : k * κ' ∈ D.K := D.K.mul_mem hk hκ'
   have hτt : τ * D.t = D.t * τ := zpow_t_comm D hτ
   have hτN : τ ∈ normalizer (D.F : Set G) :=
@@ -351,7 +341,7 @@ theorem F₀_le_F : D.F₀ ≤ D.F := inf_le_left
 
 theorem F₀_odd : Odd (Nat.card ↥D.F₀) := by
   have h1 : Nat.card ↥D.F₀ ∣ Nat.card ↥D.F := Subgroup.card_dvd_of_le (F₀_le_F D)
-  have h2 : Odd (Nat.card ↥D.F) := TwoThin.card_pPrimeCoreOf_odd _
+  have h2 : Odd (Nat.card ↥D.F) := Stage2.Signalizer.L52Two.odd_card_O _
   exact Odd.of_dvd_nat h2 h1
 
 theorem F₀_norm (hs : SPLSetup D.toSPLNot0) :
@@ -450,7 +440,7 @@ theorem F₀_faith (hs : SPLSetup D.toSPLNot0) :
         have e : f * ⁅a, b⁆ * f⁻¹ = ⁅f * a * f⁻¹, f * b * f⁻¹⁆ := by
           simp only [commutatorElement_def]; group
         rw [e, ha', hb']
-        exact spl_commutator_mul_of_central (hzc j₁ b hbK) (hzc j₂ a haK) hzz
+        exact commutatorElement_mul_eq (hzc j₁ b hbK) (hzc j₂ a haK) hzz
       calc ⁅a, b⁆ * f = (f * ⁅a, b⁆ * f⁻¹) * f := by rw [hcf]
         _ = f * ⁅a, b⁆ := by group
     intro k hk
@@ -475,22 +465,13 @@ theorem F₀_faith (hs : SPLSetup D.toSPLNot0) :
       _ = f * x := by rw [hxe]
   have hK : ∀ k ∈ D.K, f * k = k * f := by
     intro k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hk
     calc f * (a * b) = (f * a) * b := by group
       _ = (a * f) * b := by rw [(hK₁ a ha).symm]
       _ = a * (f * b) := by group
       _ = a * (b * f) := by rw [(hK₂ b hb).symm]
       _ = a * b * f := by group
   exact eq_one_of_mem_F_cen_K hs hfF hK
-
-theorem v2_of_two_mod_four (m : ℕ) (h : m % 4 = 2) : m.factorization 2 = 1 := by
-  obtain ⟨k, hk⟩ : ∃ k, m = 2 * k := ⟨m / 2, by omega⟩
-  have hk0 : k ≠ 0 := by omega
-  have h1 : (2 * k).factorization 2 = 1 + k.factorization 2 := by
-    rw [Nat.factorization_mul (by norm_num) hk0]
-    simp [Nat.Prime.factorization_self Nat.prime_two]
-  have h2 : k.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by omega)
-  rw [hk, h1, h2]
 
 theorem v2_pair (q : ℕ) (hq : q % 2 = 1) (h5 : 5 ≤ q) :
     (q ^ 2 - 1).factorization 2 = (if q % 4 = 1 then q - 1 else q + 1).factorization 2 + 1 := by
@@ -501,10 +482,10 @@ theorem v2_pair (q : ℕ) (hq : q % 2 = 1) (h5 : 5 ≤ q) :
   have hne1 : q - 1 ≠ 0 := by omega
   have hne2 : q + 1 ≠ 0 := by omega
   rw [hsq, Nat.factorization_mul hne1 hne2]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   split_ifs with h
-  · rw [v2_of_two_mod_four (q + 1) (by omega)]
-  · rw [v2_of_two_mod_four (q - 1) (by omega)]; omega
+  · rw [two_factorization_eq_one_of_mod_four (q + 1) (by omega)]
+  · rw [two_factorization_eq_one_of_mod_four (q - 1) (by omega)]; omega
 
 omit [Finite G] in
 theorem v2_q_sq_sub_one_eq_n (hs : SPLSetup D.toSPLNot0) : (D.q ^ 2 - 1).factorization 2 = D.n := by
@@ -603,8 +584,8 @@ theorem V_inf_IF₀ (hs : SPLSetup D.toSPLNot0) {v : G} (hv : v ∈ zpowers D.z 
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp ha
     obtain ⟨l, rfl⟩ := mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow (show Commute D.z D.t from z_comm_t' D hs) j l).eq
-  obtain ⟨ζ, hζ, τ, hτ, rfl⟩ := mem_sup_of_commute hzt hv
-  obtain ⟨i', hi', f', hf', hv_eq⟩ := mem_sup_of_le_normalizer (F₀_le_normalizer_I D hs) hv'
+  obtain ⟨ζ, hζ, τ, hτ, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzt hv
+  obtain ⟨i', hi', f', hf', hv_eq⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (F₀_le_normalizer_I D hs) hv'
   obtain ⟨jz, rfl⟩ := mem_zpowers_iff.mp hζ
   obtain ⟨jt, rfl⟩ := mem_zpowers_iff.mp hτ
   have hi'K : i' ∈ D.K := Ict_le_K D hs hi'
@@ -712,7 +693,7 @@ theorem T₁_exists (hs : SPLSetup D.toSPLNot0) : ∃ T₁ : Subgroup G, T₁ �
     have hq2 : 25 ≤ D.q ^ 2 := by have := hs.q_ge; nlinarith
     rw [Q₁_card hs, card_K₁ (D := D.toSPLNot0) hs, Nat.factorization_mul (by have := hs.q_ge; omega)
       (by omega)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have hq0 : D.q.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by
       obtain ⟨k, hk⟩ := hs.odd_q; omega)
     rw [hq0, zero_add, v2_q_sq_sub_one_eq_n D hs]
@@ -810,7 +791,7 @@ theorem O2_CCt (hs : SPLSetup D.toSPLNot0) : ∀ N : Subgroup G, N ≤ D.C ⊓ D
     have := hκ; rw [CK_eq D hs, ← Ict_eq D hs] at this; exact this
   have hzcomm : ∀ a ∈ D.Ict, ∀ b ∈ zpowers D.z, a * b = b * a := fun a ha b hb =>
     (z_central_in_K D hs hb a (Ict_le_K D hs ha)).symm
-  obtain ⟨i, hi, ζ, hζ, hκeq⟩ := mem_sup_of_commute hzcomm hκ'
+  obtain ⟨i, hi, ζ, hζ, hκeq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzcomm hκ'
   have hiζ : i * ζ = ζ * i := hzcomm i hi ζ hζ
   have hiτ : i * τ = τ * i := Ict_comm_zpow_t D hs hi hτ
   have hyζ : y * ζ = ζ * y := F₀_comm_zpow_z D hs hy hζ
@@ -968,8 +949,8 @@ theorem isPCompIn_of_normal_quasisimple {X K : Subgroup G} (hKX : K ≤ X)
       Odd (Nat.card ↥N) → N = ⊥) : IsPCompIn 2 X K := by
   refine ⟨hKX, ?_⟩
   have hO : pPrimeCoreOf 2 X = ⊥ :=
-    hc _ (TwoThin.pPrimeCoreOf_le X) (fun g hg n hn' => TwoThin.pPrimeCoreOf_normalized X hg hn')
-      (TwoThin.card_pPrimeCoreOf_odd X)
+    hc _ (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le X) (fun g hg n hn' => TwoThin.pPrimeCoreOf_normalized X hg hn')
+      (Stage2.Signalizer.L52Two.odd_card_O X)
   have hO' : pPrimeCore 2 ↥X = ⊥ := by
     have : (pPrimeCore 2 ↥X).map X.subtype = ⊥ := hO
     exact (Subgroup.map_eq_bot_iff_of_injective (pPrimeCore 2 ↥X) X.subtype_injective).mp this
@@ -1006,7 +987,7 @@ theorem CCt_normalizes_I (hs : SPLSetup D.toSPLNot0) :
     have := hκ; rw [CK_eq D hs, ← Ict_eq D hs] at this; exact this
   have hzcomm : ∀ a ∈ D.Ict, ∀ b ∈ zpowers D.z, a * b = b * a := fun a ha b hb =>
     (z_central_in_K D hs hb a (Ict_le_K D hs ha)).symm
-  obtain ⟨i, hi, ζ, hζ, rfl⟩ := mem_sup_of_commute hzcomm hκ'
+  obtain ⟨i, hi, ζ, hζ, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzcomm hκ'
   have h1 : y * k * y⁻¹ ∈ D.Ict := F₀_norm D hs y hy k hk
   have h2 : τ * (y * k * y⁻¹) * τ⁻¹ = y * k * y⁻¹ := zpow_t_cen_I D hs hτ h1
   have h3 : ζ * (y * k * y⁻¹) * ζ⁻¹ = y * k * y⁻¹ := zpow_z_cen_I D hs hζ h1
@@ -1020,13 +1001,13 @@ theorem I_comp (hs : SPLSetup D.toSPLNot0) : IsPCompIn 2 (D.C ⊓ D.Ct) D.Ict :=
     (O2_CCt D hs)
 
 omit [Finite G] in
-theorem Act_le_Ct : D.Act ≤ D.Ct := TwoThin.pPrimeCoreOf_le D.Ct
+theorem Act_le_Ct : D.Act ≤ D.Ct := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le D.Ct
 
 omit [Finite G] in
 theorem Act_normal : ∀ c ∈ D.Ct, ∀ a ∈ D.Act, c * a * c⁻¹ ∈ D.Act := fun _ hc _ ha =>
   TwoThin.pPrimeCoreOf_normalized D.Ct hc ha
 
-theorem Act_odd : Odd (Nat.card ↥D.Act) := TwoThin.card_pPrimeCoreOf_odd D.Ct
+theorem Act_odd : Odd (Nat.card ↥D.Act) := Stage2.Signalizer.L52Two.odd_card_O D.Ct
 
 theorem Act_inf_Ict (hs : SPLSetup D.toSPLNot0) : D.Act ⊓ D.Ict = ⊥ :=
   inf_I_eq_bot D hs (fun j hj x hx => Act_normal D j (Ict_le_Ct D hs hj) x hx) (Act_odd D)
@@ -1169,5 +1150,21 @@ theorem splCt0 (hs : SPLSetup D.toSPLNot0) : SPLCt0 D where
   AI_inf := Act_inf_Ict D hs
 
 end Ct0
+
+end CFSG.GH74.GLS.SP.Local
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.SP
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] (D : SPLNot1 G)
+
+public theorem Ict_le_L (hs : SPLSetup D.toSPLNot0) : D.Ict ≤ pLayerOf 2 D.Ct :=
+  CFSG.GH74.GLS.Stage1.Thm2.Recip.le_pLayerOf_of_isPCompIn_inf (s := D.z) (t := D.t)
+    hs.syl.z_inv (mem_centralizer_singleton_iff.mpr (z_comm_t' D hs)) (I_comp D hs)
 
 end CFSG.GH74.GLS.SP.Local

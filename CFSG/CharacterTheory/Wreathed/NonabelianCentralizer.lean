@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.Involutions
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -40,8 +41,8 @@ theorem outside_centralizer_is_abelian (m : ℕ) (c d : ZMod m)
   change Commute (element m a b e) (element m c d 1) at hx
   change Commute (element m u v f) (element m c d 1) at hy
   change Commute (element m a b e) (element m u v f)
-  rcases swap_exponent_cases e with rfl | rfl <;>
-    rcases swap_exponent_cases f with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl <;>
+    rcases zmod2_cases f with rfl | rfl
   · change element m a b 0 * element m u v 0 = element m u v 0 * element m a b 0
     simp only [element_base_mul, add_comm]
   · exact (base_commutes_swap_iff m a b u v).mpr
@@ -62,13 +63,13 @@ theorem nonabelian_subgroup_centralizer_eq_center (m : ℕ) (hm : 1 < m)
     obtain ⟨⟨a, b, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
     change element m a b e ∈ Subgroup.centralizer (P : Set (Wreath m)) at hg
     change element m a b e ∈ Subgroup.center (Wreath m)
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · have hout : ∃ c d : ZMod m, element m c d 1 ∈ P := by
         by_contra hnone
         have hbase (p : P) : ∃ c d : ZMod m, p.val = element m c d 0 := by
           obtain ⟨⟨c, d, f⟩, hp⟩ := (coordinateEquiv m).symm.surjective p.val
           change element m c d f = p.val at hp
-          rcases swap_exponent_cases f with rfl | rfl
+          rcases zmod2_cases f with rfl | rfl
           · exact ⟨c, d, hp.symm⟩
           · exact False.elim (hnone ⟨c, d, hp ▸ p.property⟩)
         obtain ⟨c, d, hx⟩ := hbase x

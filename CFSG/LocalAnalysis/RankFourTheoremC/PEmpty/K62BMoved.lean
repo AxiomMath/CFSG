@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BComp
 import CFSG.Goldschmidt.Steps.Sec82PGroup
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG CFSG.Open CFSG.LocalCores Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.Lemma213 (cjComp mem_cjComp_of_mem)
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {x z : Y}
-
-theorem moved_smul_eq_self_iff (g : Y) (C : ComponentIndex Y) :
-    g • C = C ↔ g ∈ normalizer (C.1 : Set Y) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  constructor
-  · intro h
-    exact congrArg Subtype.val h
-  · intro h
-    exact Subtype.ext h
 
 section Card
 
@@ -40,7 +33,7 @@ theorem Cfg.le_card_movedOrbit (h : Cfg p P x z) {C : ComponentIndex Y} (hC : ¬
     have hmem : (⟨g, hg⟩ : ↥P) ∈ MulAction.stabilizer ↥P C := by
       rw [h1]
       exact Subgroup.mem_top _
-    exact (moved_smul_eq_self_iff g C).1 (MulAction.mem_stabilizer_iff.1 hmem)
+    exact (Lemma213.smul_eq_self_iff g C).1 (MulAction.mem_stabilizer_iff.1 hmem)
   have hn0 : n ≠ 0 := by
     rintro rfl
     exact hne (by simpa using hn)
@@ -67,15 +60,10 @@ noncomputable def movedFam (U : Subgroup Y) (i : MovedOrbit P C) : Subgroup Y :=
 
 variable {P C}
 
-omit [Finite Y] in
-theorem moved_mem_conjMap_iff {U : Subgroup Y} {a v : Y} :
-    v ∈ U.map (MulAut.conj a).toMonoidHom ↔ ∃ u ∈ U, a * u * a⁻¹ = v := by
-  simp [Subgroup.mem_map]
-
 theorem mem_movedFam_iff {U : Subgroup Y} {i : MovedOrbit P C} {v : Y} :
     v ∈ movedFam P C U i ↔ ∃ u ∈ U, ((movedRep P C i : ↥P) : Y) * u *
       ((movedRep P C i : ↥P) : Y)⁻¹ = v :=
-  moved_mem_conjMap_iff
+  conj_map_mem
 
 theorem movedFam_le_comp {U : Subgroup Y} (hUC : U ≤ C.1) (i : MovedOrbit P C) :
     movedFam P C U i ≤ i.1.1 := by
@@ -116,7 +104,7 @@ theorem conj_mem_movedFam {U : Subgroup Y}
   have hac : a • C = h • C := movedRep_smul P C i
   have hs : (a⁻¹ * h) • C = C := by rw [mul_smul, ← hac, inv_smul_smul]
   have hsN : ((a⁻¹ * h : ↥P) : Y) ∈ normalizer (C.1 : Set Y) :=
-    (moved_smul_eq_self_iff _ C).1 hs
+    (Lemma213.smul_eq_self_iff _ C).1 hs
   have hv := hTU _ (a⁻¹ * h).2 hsN u hu
   refine mem_movedFam_iff.2 ⟨_, hv, ?_⟩
   rw [← ha]

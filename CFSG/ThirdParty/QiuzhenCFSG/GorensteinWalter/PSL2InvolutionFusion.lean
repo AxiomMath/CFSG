@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearRingEquiv
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2DihedralSylow
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG

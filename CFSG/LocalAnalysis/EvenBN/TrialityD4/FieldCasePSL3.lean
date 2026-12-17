@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -21,11 +23,6 @@ open CFSG.LieType.Chevalley (HSL coe_HSL)
 section Transport
 
 variable {G G' : Type*} [Group G] [Group G']
-
-private theorem mem_normalizer_map_equiv_iff_D4 (θ : G ≃* G') (H : Subgroup G) (g : G) :
-    θ g ∈ normalizer ((H.map θ.toMonoidHom : Subgroup G') : Set G') ↔
-      g ∈ normalizer (H : Set G) := by
-  rw [← Subgroup.map_equiv_normalizer_eq H θ, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
 
 private theorem mem_inf_centralizer_map_equiv_iff_D4 (θ : G ≃* G') (H : Subgroup G) (z : G) :
     θ z ∈ H.map θ.toMonoidHom ⊓ centralizer ((H.map θ.toMonoidHom : Subgroup G') : Set G') ↔
@@ -224,7 +221,7 @@ theorem pslThreeSylowCenterAction :
   have hθN : ∀ g : K, θ g ∈ normalizer ((projUnitriangular 3 F : Subgroup (projectiveSL 3 F)) :
       Set (projectiveSL 3 F)) ↔ g ∈ normalizer ((T : Subgroup K) : Set K) := by
     intro g
-    have := mem_normalizer_map_equiv_iff_D4 θ (T : Subgroup K) g
+    have := mem_normalizer_map_iff θ (T : Subgroup K) g
     rwa [hθ] at this
   refine ⟨?_, ?_, ?_⟩
   · have h1 := card_inf_centralizer_map_equiv_D4 θ (T : Subgroup K)

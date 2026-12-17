@@ -19,12 +19,12 @@ theorem a11CompEqInput_holds :
   have hA0 : CFSG.Open.IsComponentOf (A.subgroupOf X) ⊤ := by
     refine ⟨le_top, ?_, ?_⟩
     · exact CFSG.Open.IsSubnormal.top_iff.mpr (CFSG.Assembly.IsSubnormal.subgroupOf hA.2.1)
-    · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    · exact Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hA.1) hA.2.2
   have hA1 : CFSG.Open.IsComponentOf (A'.subgroupOf X) ⊤ := by
     refine ⟨le_top, ?_, ?_⟩
     · exact CFSG.Open.IsSubnormal.top_iff.mpr (CFSG.Assembly.IsSubnormal.subgroupOf hA'.2.1)
-    · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    · exact Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hA'.1) hA'.2.2
   have hne0 : A.subgroupOf X ≠ A'.subgroupOf X := by
     intro heq

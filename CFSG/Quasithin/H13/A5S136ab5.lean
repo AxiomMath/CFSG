@@ -2,13 +2,15 @@ module
 
 public import CFSG.Quasithin.H13.A5S136abQ
 public import CFSG.Quasithin.H13.A5S136ab3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.Quasithin.H13.A5
 
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top card_range_dvd pRank_subgroupOf_eq)
+open CFSG.Quasithin.Vol2.Ch11.SecA (pRank_subgroupOf_eq)
 
 namespace ConfAB
 
@@ -47,11 +49,11 @@ theorem exists_starEquiv {H : Type} [Group H] [Finite H] {L : Subgroup H} (hLn :
       intro htop
       have h1 : Nat.card (ρ.ker.map φ₀) ∣ Nat.card ρ.ker := by
         rw [← MonoidHom.domRestrict_range]
-        exact card_range_dvd _
+        exact ComponentClassification.GSThmB.SecInner.card_range_dvd _
       rw [htop, Subgroup.card_top] at h1
       exact absurd (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_right h1 hN3) h3)
         (by norm_num)
-    have hle := le_center_of_normal_ne_top hQ hne
+    have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hne
     rw [hZ] at hle
     exact le_bot_iff.mp hle
   have hle : ρ.ker ≤ CFSG.pCore 2 ↥L := by
@@ -82,7 +84,7 @@ theorem exists_starEquiv {H : Type} [Group H] [Finite H] {L : Subgroup H} (hLn :
     apply Subtype.ext
     show π₃ (x : H) = 1
     rw [hπ₃, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact hO ((AppC.mem_pCore_iff_mem_blockQ x).mp hx)
+    exact hO ((ModA5.mem_pCore_iff_mem_blockQ' x).mp hx)
   have hkerEq : ρ.ker = CFSG.pCore 2 ↥L := le_antisymm hle hge
   refine ⟨(QuotientGroup.quotientKerEquivOfSurjective ρ hρ).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hkerEq), fun x => ?_⟩
@@ -131,7 +133,7 @@ theorem oPrimeResidualOf_three_top_eq_top {X : Type*} [Group X] [Finite X]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hn := oPrimeResidualOf_three_top_normal (X := X)
   by_contra hne
-  have hle := le_center_of_normal_ne_top hq hne
+  have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hq hne
   rw [hZ] at hle
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := X) 3 h3
   have hxm : x ∈ oPrimeResidualOf 3 (⊤ : Subgroup X) :=
@@ -139,36 +141,6 @@ theorem oPrimeResidualOf_three_top_eq_top {X : Type*} [Group X] [Finite X]
   have h1 := Subgroup.mem_bot.mp (hle hxm)
   rw [h1, orderOf_one] at hx
   omega
-
-theorem mul_conj_mul_inv {X : Type*} [Group X] (φ : MulAut X) (g : X) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  show φ (g * φ⁻¹ x * g⁻¹) = φ g * x * (φ g)⁻¹
-  rw [map_mul, map_mul, map_inv]
-  congr 2
-  exact MulEquiv.apply_symm_apply φ x
-
-theorem apply_eq_of_commute_conj {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
-    {φ : MulAut X} {u : X} (h : φ * MulAut.conj u = MulAut.conj u * φ) : φ u = u := by
-  have h1 : MulAut.conj (φ u) = MulAut.conj u := by
-    rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
-  have h2 : (φ u)⁻¹ * u ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun f : MulAut X => f g) h1
-    simp only [MulAut.conj_apply] at this
-    calc g * ((φ u)⁻¹ * u) = (φ u)⁻¹ * (φ u * g * (φ u)⁻¹) * u := by group
-      _ = (φ u)⁻¹ * (u * g * u⁻¹) * u := by rw [this]
-      _ = (φ u)⁻¹ * u * g := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at h2
-  exact h2
-
-theorem commute_conj_of_apply_eq {X : Type*} [Group X] {φ : MulAut X} {x : X} (h : φ x = x) :
-    φ * MulAut.conj x = MulAut.conj x * φ := by
-  have h1 := mul_conj_mul_inv φ x
-  rw [h] at h1
-  calc φ * MulAut.conj x = φ * MulAut.conj x * φ⁻¹ * φ := by group
-    _ = MulAut.conj x * φ := by rw [h1]
 
 theorem mem_sylow_of_commute {X : Type*} [Group X] [Finite X] (P : Sylow 2 X) {x : X}
     (hx : x * x = 1) (hc : ∀ t ∈ (P : Subgroup X), x * t = t * x) : x ∈ (P : Subgroup X) := by
@@ -381,7 +353,7 @@ theorem inner_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     · exact ⟨0, by rw [h, pow_zero]⟩
     · exact ⟨1, by rw [h, pow_one]⟩
   have hβu : ConfAB.indHom K (MulEquiv.refl _) ⟨y, hyN⟩ u = u := by
-    refine ConfAB.apply_eq_of_commute_conj hZ ?_
+    refine fix_of_commute_conj hZ ?_
     rw [← hγa]
     exact ConfAB.indHom_commute_of_mem_centralizer _ hyN haN hya
   have hfix : ∀ (g : G) (hg : g ∈ Gv) (x : ↥K ⧸ CFSG.pCore 2 ↥K),
@@ -427,7 +399,7 @@ theorem inner_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       intro t ht
       obtain ⟨t₀, ht₀, ht₀T, he⟩ := hPbT t ht
       have hc : ConfAB.indHom K (MulEquiv.refl _) ⟨t₀, hGvN ht₀⟩ u = u := by
-        refine ConfAB.apply_eq_of_commute_conj hZ ?_
+        refine fix_of_commute_conj hZ ?_
         rw [← hγa]
         have hC : S.a * t₀ * S.a⁻¹ * t₀⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
           obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (S.comm_a_Tv ht₀T)
@@ -443,7 +415,7 @@ theorem inner_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       intro t ht
       obtain ⟨t₀, ht₀, ht₀T, he⟩ := hPbT t ht
       have hc : ConfAB.indHom K (MulEquiv.refl _) ⟨t₀, hGvN ht₀⟩ w = w := by
-        refine ConfAB.apply_eq_of_commute_conj hZ ?_
+        refine fix_of_commute_conj hZ ?_
         rw [← hγz]
         have hC : S.z * t₀ * S.z⁻¹ * t₀⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
           have h1 := S.conj_z_of_mem_T ht₀T.1
@@ -492,7 +464,7 @@ theorem inner_of_case2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     apply hyz
     refine ConfAB.comm_mem_centralizer_of_indHom_commute hqs (MulEquiv.refl _) hyN hzN ?_
     rw [hγz]
-    exact ConfAB.commute_conj_of_apply_eq hβw
+    exact mul_conj_eq_of_apply hβw
   ·
     obtain ⟨e', L₀, hL₀n, hq', hPSL₀, hcard3, -, h3L₀⟩ := hcirc
     have hee : e = e' := Nat.pow_right_injective (le_refl 2) hq'

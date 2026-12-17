@@ -10,6 +10,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec108Cent
 public import CFSG.RankThree.GF2n.Tim79aCitedAS
 public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -123,22 +124,6 @@ private lemma commSub_mem_N (hC : Levi108 K L R N Y ρ μ T) {τ : ↥(NL L)}
   exact commMap_mem_N hC hτR hτρ l
 
 omit [Finite 𝓜] in
-private lemma conj_mem_N_of_mem_R (hC : Levi108 K L R N Y ρ μ T) {r n : 𝓜}
-    (hr : r ∈ R) (hn : n ∈ N) : r * n * r⁻¹ ∈ N := by
-  have hnR : n ∈ R := hC.N_le_R hn
-  have hrnR : r * n * r⁻¹ ∈ R := R.mul_mem (R.mul_mem hr hnR) (R.inv_mem hr)
-  have hρn : ρ ⟨n, hnR⟩ = 1 := by
-    rw [← MonoidHom.mem_ker, hC.ker_rho]
-    exact Subgroup.mem_subgroupOf.mpr hn
-  have hGL : ρ ⟨r * n * r⁻¹, hrnR⟩ = 1 := by
-    rw [show (⟨r * n * r⁻¹, hrnR⟩ : ↥R) = ⟨r, hr⟩ * ⟨n, hnR⟩ * (⟨r, hr⟩ : ↥R)⁻¹ by
-      ext; rfl]
-    rw [map_mul, map_mul, map_inv, hρn, mul_one, mul_inv_cancel]
-  have hmem : (⟨r * n * r⁻¹, hrnR⟩ : ↥R) ∈ ρ.ker := MonoidHom.mem_ker.2 hGL
-  rw [hC.ker_rho] at hmem
-  exact Subgroup.mem_subgroupOf.1 hmem
-
-omit [Finite 𝓜] in
 private lemma exists_mem_L_inf_N_mu_ne_zero (hC : Levi108 K L R N Y ρ μ T) :
     ∃ (n : 𝓜) (hnN : n ∈ N) (_hnL : n ∈ L),
       Multiplicative.toAdd (μ ⟨n, hnN⟩) ≠ 0 := by
@@ -165,10 +150,10 @@ private lemma conj_mu_eq_smul (hC : Levi108 K L R N Y ρ μ T) {τ : ↥(NL L)}
     (hτρ : (ρ ⟨(τ : 𝓜), hτR⟩ : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) ω)
     (hω0 : ω ≠ 0) (n : 𝓜) (hnN : n ∈ N) :
     Multiplicative.toAdd (μ ⟨(τ : 𝓜) * n * (τ : 𝓜)⁻¹,
-      conj_mem_N_of_mem_R hC hτR hnN⟩) =
+      N_conj_mem hC hτR hnN⟩) =
       ω⁻¹ • Multiplicative.toAdd (μ ⟨n, hnN⟩) := by
   have h := hC.mu_conj (τ : 𝓜) hτR n hnN ((τ : 𝓜) * n * (τ : 𝓜)⁻¹)
-    (conj_mem_N_of_mem_R hC hτR hnN) rfl
+    (N_conj_mem hC hτR hnN) rfl
   rw [h]
   have hM : Matrix.scalar (Fin 3) ω * Matrix.scalar (Fin 3) ω⁻¹ = 1 := by
     rw [← map_mul, mul_inv_cancel₀ hω0, map_one]
@@ -205,7 +190,7 @@ private lemma commSub_ne_bot (hC : Levi108 K L R N Y ρ μ T) {τ : ↥(NL L)}
       simpa [l, Subgroup.normalizerMonoidHom_apply_apply_coe] using h
     exact h'.symm
   have hconj := conj_mu_eq_smul hC hτR hτρ hω0 n hnN
-  have hconjN : (τ : 𝓜) * n * (τ : 𝓜)⁻¹ ∈ N := conj_mem_N_of_mem_R hC hτR hnN
+  have hconjN : (τ : 𝓜) * n * (τ : 𝓜)⁻¹ ∈ N := N_conj_mem hC hτR hnN
   have hsub : (⟨(τ : 𝓜) * n * (τ : 𝓜)⁻¹, hconjN⟩ : ↥N) = ⟨n, hnN⟩ := Subtype.ext hamb
   rw [hsub] at hconj
   have hv : Multiplicative.toAdd (μ ⟨n, hnN⟩) = 0 := by
@@ -601,7 +586,7 @@ private lemma j2_false_of_injective (hC : Levi108 K L R N Y ρ μ T)
     {φ : W →* MulAut L} (hφinj : Function.Injective φ) : False := by
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hC.elemAb_L.isPGroup
   have : IsMulCommutative L := hC.elemAb_L.1
-  obtain ⟨eL⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨eL⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm' a b)
     (fun a => Subtype.ext (by simpa [pow_two] using hC.elemAb_L.2 (a : 𝓜) a.2)) hn
   let ρJ : NativeSporadic.J2 →* GL (Fin n) (ZMod 2) :=

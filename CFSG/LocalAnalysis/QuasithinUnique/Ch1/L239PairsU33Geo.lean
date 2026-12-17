@@ -74,17 +74,6 @@ theorem Pt_mem_ell0 (j : Fin 3) : Pt hF j ∈ (ell0 hF).1 := by
     rw [← SetLike.mem_coe, coe_statedSU hF]
     exact ⟨hu, hd⟩⟩
 
-theorem eq_of_matrix {g g' : StatedSU 3 3 F}
-    (h : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      ((g' : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) : g = g' :=
-  Subtype.ext (Units.ext h)
-
-theorem coe_mul_matrix (g g' : StatedSU 3 3 F) :
-    (((g * g' : StatedSU 3 3 F) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-        ((g' : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) :=
-  rfl
-
 theorem commutatorElement_eq_of_mul {H : Type*} [Group H] {x y z : H} (h : z * y = x * y * x⁻¹) :
     x * y * x⁻¹ * y⁻¹ = z := by
   rw [← h]
@@ -96,7 +85,7 @@ theorem lineAct_Pt_eq {g : StatedSU 3 3 F} {j k : Fin 3} {c : F} (hc : c ≠ 0)
     (h : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ev F j = c • ev F k) :
     lineAct hF g (Pt hF j) = Pt hF k := by
   apply Subtype.ext
-  rw [lineAct_val, Pt_val, Pt_val, Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply, h]
+  rw [lineAct_val, Pt_val, Pt_val, Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply, h]
   exact Submodule.span_singleton_smul_eq (IsUnit.mk0 c hc) _
 
 variable {hF}

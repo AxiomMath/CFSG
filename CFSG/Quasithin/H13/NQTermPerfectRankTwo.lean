@@ -7,6 +7,9 @@ public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.CharacterTheory.Semidihedral.ElementaryActionTransport
 public import CFSG.RankThree.CentralExtension.InvariantComplement
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -16,10 +19,6 @@ open Subgroup
 open CFSG.OrderReductions.FrattiniAutomorphisms (quotientAutomorphism)
 open CFSG.RankThree.CentralExtension (autCommutator)
 open scoped IsMulCommutative
-
-theorem mulAut_commute_of_isCyclic {V : Type*} [Group V] [IsCyclic V] (α β : MulAut V) :
-    α * β = β * α :=
-  (IsCyclic.mulAutMulEquiv (G := V)).injective (by rw [map_mul, map_mul, mul_comm])
 
 theorem eq_bot_of_isPerfect_of_commute {G : Type*} [Group G] (J : Subgroup G)
     [Group.IsPerfect J] (h : ∀ x ∈ J, ∀ y ∈ J, x * y = y * x) : J = ⊥ := by
@@ -92,7 +91,7 @@ theorem perfect_action_on_rank_two_exponent_prime_group_is_trivial_or_generating
       · rw [pow_one] at hVd
         exact isCyclic_of_prime_card hVd
     exact hψne (eq_bot_of_isPerfect_of_commute ψ.range
-      fun x _ y _ => mulAut_commute_of_isCyclic x y)
+      fun x _ y _ => mulAut_comm_of_isCyclic x y)
   subst hd
   have : IsElementaryAbelian r (D ⧸ frattini D) := hVel
   have : Finite (Additive (D ⧸ frattini D)) := inferInstanceAs (Finite (D ⧸ frattini D))
@@ -189,6 +188,6 @@ theorem perfect_action_on_rank_two_exponent_prime_group_is_trivial_or_generating
     exact hx₀ hmem.symm
   have htop := (hirr _ hinv).resolve_left hne
   rw [autCommutator]
-  exact CFSG.LocalAnalysis.ComponentInitial.frattini_generator_lifting S (by rw [himage, htop])
+  exact frattini_generators_lift S (by rw [himage, htop])
 
 end CFSG.Quasithin.H13.NQTerm

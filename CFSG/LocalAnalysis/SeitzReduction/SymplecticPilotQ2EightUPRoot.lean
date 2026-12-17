@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -15,24 +17,6 @@ section Matrix
 
 variable {F : Type*} [Field F] (σ : F ≃+* F) {n : ℕ}
 
-omit σ in
-theorem diagonal_mul_single_ctua (t : Fin n → F) (i j : Fin n) (c : F) :
-    diagonal t * single i j c = single i j (t i * c) := by
-  ext a b
-  rw [diagonal_mul, single_apply, single_apply]
-  split_ifs with h
-  · rw [h.1]
-  · rw [mul_zero]
-
-omit σ in
-theorem single_mul_diagonal_ctua (t : Fin n → F) (i j : Fin n) (c : F) :
-    single i j c * diagonal t = single i j (c * t j) := by
-  ext a b
-  rw [mul_diagonal, single_apply, single_apply]
-  split_ifs with h
-  · rw [h.2]
-  · rw [zero_mul]
-
 theorem diagonal_mul_rootMatrix {t : Fin n → F} {i j : Fin n} (hj : t j ≠ 0)
     (hui : σ (t i) * t (Fin.rev i) = 1) (huj : σ (t j) * t (Fin.rev j) = 1) (c : F) :
     diagonal t * rootMatrix σ i j c = rootMatrix σ i j (t i * (t j)⁻¹ * c) * diagonal t := by
@@ -45,7 +29,7 @@ theorem diagonal_mul_rootMatrix {t : Fin n → F} {i j : Fin n} (hj : t j ≠ 0)
       _ = σ (t i) * (σ (t j))⁻¹ * σ c * t (Fin.rev i) := by ring
   rw [rootMatrix, rootMatrix]
   simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.sub_mul, Matrix.add_mul, Matrix.mul_one,
-    Matrix.one_mul, diagonal_mul_single_ctua, single_mul_diagonal_ctua]
+    Matrix.one_mul, diagonal_mul_single', single_mul_diagonal']
   rw [e1, e2]
 
 theorem rootMatrix_rev_rev_ctua (hσ : ∀ c, σ (σ c) = c) (i j : Fin n) (c : F) :
@@ -138,14 +122,6 @@ section Four
 
 variable {F : Type*} [Field F] [CharP F 2]
 
-theorem mul_self_ne_one_of_ne_one_charTwo {x : F} (hx : x ≠ 1) : x * x ≠ 1 := by
-  intro h
-  apply hx
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h3 : (x + 1) * (x + 1) = 0 := by linear_combination h + (x + 1) * h2
-  have h4 : x + 1 = 0 := mul_self_eq_zero.1 h3
-  linear_combination h4 - h2
-
 theorem eq_zero_or_one_or_of_card_four_ctua [Fintype F] (hF : Fintype.card F = 4) {x : F}
     (hx0 : x ≠ 0) (hx1 : x ≠ 1) (c : F) : c = 0 ∨ c = 1 ∨ c = x ∨ c = 1 + x := by
   classical
@@ -218,7 +194,7 @@ theorem rankOne_short_le_of_shortTorus [Fintype F] (hF : Fintype.card F = 4)
       rw [← h]
       exact mul_mem (mul_mem hd h1) (inv_mem hd)
     exact rootHom_mem_of_card_four hF (mul_ne_zero hω0 hω0)
-      (mul_self_ne_one_of_ne_one_charTwo hω1) h1 hx
+      (mul_self_ne_one_of_ne_one hω1) h1 hx
   have hba : ∀ c : F, rootHom σ hσ (lowIdx_ne_succ hk).symm (lowIdx_ne_rev _ _)
       (lowIdx_ne_rev k k) (Multiplicative.ofAdd c) ∈ H := by
     have hx : rootHom σ hσ (lowIdx_ne_succ hk).symm (lowIdx_ne_rev _ _) (lowIdx_ne_rev k k)
@@ -229,7 +205,7 @@ theorem rankOne_short_le_of_shortTorus [Fintype F] (hF : Fintype.card F = 4)
       rw [← h]
       exact mul_mem (mul_mem hd h2) (inv_mem hd)
     exact rootHom_mem_of_card_four hF (mul_ne_zero hinv0 hinv0)
-      (mul_self_ne_one_of_ne_one_charTwo hinv1) h2 hx
+      (mul_self_ne_one_of_ne_one hinv1) h2 hx
   refine rankOne_short_le_of_rootHom hk fun i j hij hi hj hcase => ?_
   rcases hcase with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rintro _ ⟨c, rfl⟩

@@ -25,7 +25,7 @@ theorem Ctx.width_ne_zero (hc : Ctx M Q Z B) : ¬ Width Q Z 0 := by
   have hBZ : B ≤ Z := by
     rw [hZQ]
     exact hc.le
-  have : B = Z := Subgroup.eq_of_le_of_card_ge hBZ (by rw [hg, card_conjSubgroup])
+  have : B = Z := Subgroup.eq_of_le_of_card_ge hBZ (by rw [hg, natCard_conjSubgroup])
   exact hc.ne this
 
 end CFSG.RankThree.GF2n.Stroth80

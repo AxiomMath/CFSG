@@ -148,7 +148,7 @@ theorem eq_sup_of_outAbelian (hOut : OutAbelian ↥L) {T : Subgroup (MulAut V)}
       rw [Subgroup.mem_centralizer_iff]
       intro m hm
       exact (central_comm G z hz m (sup_le hLG hTG hm)).symm
-    obtain ⟨m, hm, z, hz, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZn).1 haN
+    obtain ⟨m, hm, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZn).1 haN
     obtain ⟨k, hk⟩ := hA.2.2.1.isPGroup ⟨m * z, ha⟩
     have hk' : (m * z) ^ 2 ^ k = 1 := congrArg Subtype.val hk
     have hcomm : Commute m z := (central_comm G z hz m (sup_le hLG hTG hm)).symm

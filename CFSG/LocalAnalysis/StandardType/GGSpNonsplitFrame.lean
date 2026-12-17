@@ -188,7 +188,7 @@ theorem spNonsplitFrame_core {G : Type} [Group G] {n f p : ℕ} (hf : 1 ≤ f) (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcardF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   have hK : ¬ p ∣ Nat.card (GaloisField 2 f) - 1 := by rwa [hcardF]
-  have hpK : (p : GaloisField 2 f) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hpp hp2
+  have hpK : (p : GaloisField 2 f) ≠ 0 := natCast_ne_zero_of_odd hpp hp2
   have : Fact p.Prime := ⟨hpp⟩
   have hne : ¬ IsUnit (cyclotomic p (GaloisField 2 f)) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero, degree_eq_natDegree (cyclotomic_ne_zero p _),

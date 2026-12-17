@@ -189,7 +189,7 @@ theorem mem_CN_of_comm_comm_mem_Z (hA : Sec7AExistsStatement)
   obtain ⟨r, hr⟩ := hA G M Q Z B hc n t hs
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨K, hKf, hKfin, hchar, hKZ, hcases⟩ :=
     hPts G M Q Z B hc n t hs.toSec5 hs.omegaNat r hr.mem hr.plane
   rcases hcases with

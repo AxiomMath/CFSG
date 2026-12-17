@@ -120,7 +120,7 @@ theorem excCompModel_G2_three_explicit
           LiteratureLocal.small_Ree_G2_fixed_points_and_Ree3_PGammaL2_8 0 K hK'
         obtain ⟨-, -, -, -, hstated, -⟩ := h0 rfl
         have hL0 : LieModel (commutator Γ) .PSL 2 2 3 := Or.inl ⟨by decide, hstated⟩
-        exact LieType.CurtisTits.lieModel_of_mulEquiv (E.trans eJ.symm).symm hL0
+        exact LieModel.of_mulEquiv (E.trans eJ.symm).symm hL0
     · left
       have eD : commutator Γ ≃* Γ := (MulEquiv.subgroupCongr (htop hb)).trans Subgroup.topEquiv
       exact ExcCompModel.of_mulEquiv ((E.trans eJ.symm).trans eD)
@@ -240,7 +240,7 @@ theorem excFamilyModel_G2
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   have hf : 1 ≤ f := hadm.2.1
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 : UntwistedChevalleyModel J
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 : UntwistedChevalleyModel J
       .G2 (p ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
@@ -255,7 +255,7 @@ theorem excFamilyModel_G2
     · refine Or.inr ⟨rfl, ?_, fun hin => hβo ?_, hPSL⟩
       · rw [show n = 0 from hadm.2.2.1] at hm
         exact hm
-      · exact (LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e α).2 hin
+      · exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).2 hin
   · exact Or.inl (excCompModel_F4_E8_G2_explicit (Or.inr (Or.inr rfl)) hinner hp hp2 (fun _ => hp3)
       hf hF _ hβ (fixedSubgroupCongrEquiv e α) hKc)
 

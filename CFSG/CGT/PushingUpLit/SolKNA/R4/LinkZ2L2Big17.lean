@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big16
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem not_isSquare_of_generator (h2 : (2 : F) ≠ 0) {γ : Fˣ}
   have hdvd : orderOf γ ∣ Nat.card Fˣ / 2 := orderOf_dvd_of_pow_eq_one hpow
   rw [hord] at hdvd
   have h2dvd : 2 ∣ Nat.card Fˣ := by
-    rw [← orderOf_units_neg_one h2]
+    rw [← orderOf_neg_one_units h2]
     exact orderOf_dvd_natCard (-1 : Fˣ)
   have hcardpos : 0 < Nat.card Fˣ := Nat.card_pos
   have hhalfpos : 0 < Nat.card Fˣ / 2 :=

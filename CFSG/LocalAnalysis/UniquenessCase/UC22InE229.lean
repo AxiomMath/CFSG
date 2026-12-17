@@ -17,9 +17,8 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open Subgroup CFSG.LocalAnalysis.RankThreeUC
 open CFSG.Quasithin (IsSylowIn)
 open CFSG.Blueprint (LieModel)
-open CFSG.LocalAnalysis.WeakClosure81 (CFShape ShapeInEAS IsoInvPred inE_of_cfShape
-  cfShape_quotient isSylowIn_barImage shapeInEAS_of_ambient_fstar
-  quasithinIsSylowTwo_of_isSylowInTop nParam_le_of_lie_noSQ shapeInEAS_alt6_l3
+open CFSG.LocalAnalysis.WeakClosure81 (CFShape ShapeInEAS IsoInvPred inE_of_cfShape cfShape_quotient
+  isSylowIn_barImage shapeInEAS_of_ambient_fstar nParam_le_of_lie_noSQ shapeInEAS_alt6_l3
   nonempty_mulEquiv_barInf_conj)
 
 variable {G : Type} [Group G] [Finite G]
@@ -46,14 +45,14 @@ theorem uc22ine229_shape_quot {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple
     (h : NParamSingle X n) : InE229Shape n (X ⧸ Subgroup.center X) := by
   rcases h with h | h | h | h | h
   · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 h
-    exact Or.inl (LieModel.quotient_center (uc22p21k_center_eq_bot hq) h)
+    exact Or.inl (LieModel.quotient_center (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq) h)
   · have := LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-    exact Or.inr (Or.inl (LieModel.quotient_center (uc22p21k_center_eq_bot hq) h))
+    exact Or.inr (Or.inl (LieModel.quotient_center (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq) h))
   · exact Or.inr (Or.inr (Or.inl h.2))
   · exact Or.inr (Or.inr (Or.inr (Or.inl h.2)))
   · have := LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
     exact Or.inr (Or.inr (Or.inr (Or.inr
-      (LieModel.quotient_center (uc22p21k_center_eq_bot hq) h))))
+      (LieModel.quotient_center (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq) h))))
 
 theorem uc22ine229_cfShape (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) {n : ℕ}
     (hn : NParam L n) : CFShape ↥(L ⊔ D.T) (fun X _ => InE229Shape n X) := by
@@ -79,7 +78,7 @@ theorem uc22ine229_cfShape (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.
 theorem uc22ine229_shapeInEAS_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     ShapeInEAS n (fun X _ => InE229Shape n X) :=
   shapeInEAS_of_ambient_fstar (isoInvPred_inE229Shape n) fun Q _ _ _ hs _ hT hFT hP => by
-    have hT' := quasithinIsSylowTwo_of_isSylowInTop hT
+    have hT' := Quasithin.RonanE114.quasithinIsSylowTwo_of_isSylowIn hT
     refine (CFSG.Quasithin.E1.nParam_le_iff (by omega)).mp ?_
     rcases hP with h | h | h | h | h
     · exact (CFSG.Quasithin.Vol2.Ch11.SecE3.nParam_eq_of_isSz
@@ -96,7 +95,7 @@ theorem uc22ine229_shapeInEAS_of_two_le {n : ℕ} (hn : 2 ≤ n) :
 theorem uc22ine229_inE_of_calL_of_two_le (D : Data G)
     {L : Subgroup G} (hL : L ∈ calL D.T D.M) {n : ℕ} (hn : NParam L n) (hn2 : 2 ≤ n) :
     CFSG.Quasithin.E1.InE n (⊤ : Subgroup (Bar2 (L ⊔ D.T))) :=
-  inE_of_cfShape (by omega) (isSylowIn_barImage (uc22p22ta_isSylowIn D le_sup_right))
+  inE_of_cfShape (by omega) (isSylowIn_barImage (PartTwo.TwelveShort.isSylowIn_of_le D le_sup_right))
     (cfShape_quotient (CFSG.pCore 2 ↥(L ⊔ D.T)) (uc22ine229_cfShape D hL hn))
     (uc22ine229_shapeInEAS_of_two_le hn2)
 

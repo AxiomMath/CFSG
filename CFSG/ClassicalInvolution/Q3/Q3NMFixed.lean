@@ -20,7 +20,7 @@ theorem compFacts_of_valid (h0 : ModelClauseZero) (hM : M11Facts) {c : CompData}
     intro M hMn h24
     have := hMn
     have := hfin
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK M with hle | htop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK M with hle | htop
     · exact absurd h24 (not_dvd_24_of_isPGroup (hZ.to_le hle))
     · exact htop
   · exact compFacts_sl23

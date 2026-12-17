@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ABGTheoremB.V56Inputs
 import CFSG.LocalAnalysis.ABGTheoremB.IV1
 public import CFSG.LocalAnalysis.ABGTheoremB.Statements
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -31,7 +32,7 @@ private theorem isSylowOf_inf_oddCoreIn_of_maximal (hσ : σ.IsValid) {K U : Sub
     rw [hk]
     exact (hσ.p_prime.eq_two_or_odd'.resolve_left hσ.p_ne_two).pow
   have hXodd : Odd (Nat.card (oddCoreIn K ⊔ U : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer_of_odd (hUK.trans hKO) (odd_card_oddCoreIn K) hUodd
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer (hUK.trans hKO) (odd_card_oddCoreIn K) hUodd
   have hDX : σ.D ≤ Subgroup.normalizer ((oddCoreIn K ⊔ U : Subgroup G) : Set G) :=
     le_trans (le_inf (hDK.trans hKO) hDU) (normalizer_inf_normalizer_le_normalizer_sup _ _)
   obtain ⟨R, hR, hUR, hDR⟩ := exists_isSylowOf_normalized_ge_of_odd hσ.p_prime hD2 hDX hXodd

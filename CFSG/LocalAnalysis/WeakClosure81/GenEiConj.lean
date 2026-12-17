@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 import CFSG.GroupTheory.SubgroupTransport
 import CFSG.GroupTheory.Fitting.MulEquiv
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -13,8 +14,7 @@ open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
   (ECaseI ECaseII tA normAIn InCalE InCalEi genEi IsOmegaColl InFOmega)
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Bar2)
-open CFSG.GroupTheory (map_subgroupOf_equivMapOfInjective map_map_mk'_congr map_comap_mk'_congr
-  isSylowOf_map_mulEquiv)
+open CFSG.GroupTheory (map_subgroupOf_equivMapOfInjective isSylowOf_map_mulEquiv)
 open scoped Pointwise
 
 variable {G G' : Type} [Group G] [Group G']
@@ -122,7 +122,7 @@ theorem eCaseII_map_mulEquiv [Finite G] [Finite G'] (e : G ≃* G') (T A K : Sub
     · have hb := E1.map_biSup_conjSub φ'
         (((tA T A).subgroupOf K).map (QuotientGroup.mk' (CFSG.solvableRadical ↥K))) L
       unfold conjSub at hb
-      rw [← E1.map_inj_mulEquiv φ', E1.layer_map_mulEquiv, hb, hτ']
+      rw [← E1.map_inj_mulEquiv φ', Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer, hb, hτ']
     · have hNX : normAIn (A.map e.toMonoidHom) (K.map e.toMonoidHom) (L.map φ'.toMonoidHom) =
           (normAIn A K L).map e.toMonoidHom := normAIn_map_equiv e A K L
       have hIX : (A.map e.toMonoidHom) ⊓ pCoreOf 2 (K.map e.toMonoidHom) =

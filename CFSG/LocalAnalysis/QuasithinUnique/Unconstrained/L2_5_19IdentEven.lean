@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentOrd
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -121,23 +122,6 @@ theorem isKType_three_dvd {G : Type} [Group G] {K : Subgroup G} (hK : IsKType K)
           rcases this with h1 | h1 <;> simp [Nat.mul_mod, h1]
         exact Dvd.dvd.mul_left (by omega) _
     rw [hpk] at h3
-    omega
-
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h3 : Nat.Prime 3 := by norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  intro h
-  rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-    · have := h3.dvd_of_dvd_pow h
-      omega
-    · omega
-  · have h4 : q ^ 2 % 3 = 1 := by
-      rw [Nat.pow_mod, hq]
     omega
 
 variable {G : Type} [Group G] [Finite G]

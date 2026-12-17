@@ -120,3 +120,18 @@ public theorem huppert_II_6_12
 
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG
+open scoped Pointwise
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem eq_bot_of_commutator_eq_of_isSolvable {K : Subgroup G} (hK : ⁅K, K⁆ = K)
+    (hs : Group.IsSolvable ↥K) : K = ⊥ := by
+  by_contra hne
+  have : Nontrivial ↥K := (nontrivial_iff_ne_bot K).mpr hne
+  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
+  exact Group.IsPerfect.not_isSolvable ↥K hs
+
+end CFSG

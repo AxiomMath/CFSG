@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKIK4a
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteenFiveStmt
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIDefs
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -69,7 +70,7 @@ theorem case1294FiveID_of_five (h1222 : Stmt12_2_2) (h1264 : Stmt12_6_34)
     hVred.2.1 ((le_sup_left : K₁ ≤ K₁ ⊔ T) hk)
   have hTVD : T ≤ Subgroup.normalizer (VD : Set G) := fun t ht =>
     hVred.2.1 ((le_sup_right : T ≤ K₁ ⊔ T) ht)
-  have hVDR : VD ≤ reducedAggregate (K₁ ⊔ T) := IDIrr.le_reducedAggregate_of_isTwoReducedIn hVred
+  have hVDR : VD ≤ reducedAggregate (K₁ ⊔ T) := A7.le_reducedAggregate_of_isTwoReducedIn hVred
   have hZVD : Z ≤ VD := by
     rw [hVDdef]
     exact le_conjClosure Z K₁
@@ -96,7 +97,7 @@ theorem case1294FiveID_of_five (h1222 : Stmt12_2_2) (h1264 : Stmt12_6_34)
   have hV₀comm : ⁅V₀, K₁⁆ = V₀ := hV₀.2.2.2.1
   have hO2C : pCoreOf 2 K₁ ≤ Subgroup.centralizer (V₀ : Set G) := by
     have h1 : pCoreOf 2 K₁ ≤ Subgroup.centralizer (VD : Set G) :=
-      CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.pCoreOf_le_centralizer hVred le_sup_left
+      Vol2.Ch11.SecB.pCoreOf_le_centralizer_of_isTwoReducedIn hVred le_sup_left
         (sup_le (Subgroup.le_normalizer) hTK)
     exact h1.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hV₀VD))
   have hcn : ∀ g ∈ K₁, ∀ c ∈ Subgroup.centralizer (V₀ : Set G),

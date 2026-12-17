@@ -5,11 +5,11 @@ public import Certificates.Kernel.SuzThree13637.CCls
 public import CFSG.Certificates.Kernel.Spor.ClsKSound
 public import CFSG.Certificates.Kernel.Spor.PSearchSound
 public import CFSG.Sporadic.SuzOddCore.SmallChain
-public import CFSG.Sporadic.SuzOddCore.SmallChainCheck
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.LiftedSchreierData
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.Sporadic.Suz.Order2306
 
 public section
 
@@ -107,15 +107,12 @@ theorem prep_lev : ∀ l < 6, PRep 1782 11 (nthN yYs l) (yLev l) := by
       nthN_cons_zero, yLev_other (by omega) (by omega) (by omega)]
     exact prep_I
 
-theorem strictB_eq13637 (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem gen_mem {k : ℕ}
     (hk : k < 3) : permOfArr 1782 (unpack 1782 11 (CE.G k)) ∈
       Subgroup.centralizer ({yP} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM := by
   have h := cgen_ok k hk
   unfold cgenOK at h
-  rw [strictB_eq13637, bAnd_eqS, bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true,
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hG := prep_G hk
@@ -129,10 +126,8 @@ theorem gen_mem {k : ℕ}
     rw [smallLevels]
     exact siftA_of Suz2306.binds Suz2306.perm SuzC.hl ⟨h2, h3, h4⟩
 
-theorem cKeys_lt13637 : ∀ q ∈ cKeys, q < 1782 := by decide
-
 theorem c_card : Nat.card (Subgroup.closure (permsA 1782 (cGens (levels ())))) = 3240 :=
-  (enumOK_spec cKeys_lt13637 c_enum.1).2.1.trans c_enum.2.1
+  (enumOK_spec HardMathSupport.Timmesfeld.SporadicBalance.SuzT.cKeys_lt c_enum.1).2.1.trans c_enum.2.1
 
 theorem c_cent :
     Subgroup.closure (permsA 1782 (cGens (levels ()))) =
@@ -172,7 +167,7 @@ theorem c_cent :
     rw [List.mem_singleton] at hP
     subst hP
     exact ⟨yP, prep_Y, fun c hc => (hcy c hc).eq⟩
-  have hcnt := natCard_le_pcnt smallChain_arrays (chainCheckFacts smallChain_check.1)
+  have hcnt := natCard_le_pcnt smallChain_arrays (chainCheckFacts Suz2306.facts.1)
     smallChain_valid Suz2306.binds Suz2306.perm SuzC.hl csrc_ok prep_lev hK hKY hKpr
   rw [Nat.eq_of_beq_eq_true csearch_ok] at hcnt
   exact Subgroup.eq_of_le_of_card_ge hCK (by rw [c_card]; exact hcnt)
@@ -182,7 +177,7 @@ theorem c_class {g : Equiv.Perm (Fin 1782)}
     (hg25 : g ^ 2 = 1 ∨ g ^ 5 = 1) :
     Nat.card ↥(Subgroup.centralizer ({g} : Set (Equiv.Perm (Fin 1782))) ⊓
       Subgroup.closure (permsA 1782 (cGens (levels ())))) < 81 := by
-  obtain ⟨hmemC, hcardC, hval⟩ := enumOK_spec cKeys_lt13637 c_enum.1
+  obtain ⟨hmemC, hcardC, hval⟩ := enumOK_spec HardMathSupport.Timmesfeld.SporadicBalance.SuzT.cKeys_lt c_enum.1
   obtain ⟨-, hsz, hpts⟩ := c_enum
   have hX : ∀ i < 3240, PRep 1782 11 (CE.T i) (permOfArr 1782 (unpack 1782 11 (CE.T i))) := by
     intro i hi

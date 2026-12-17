@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.A1cTransfer
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -15,17 +18,6 @@ open Subgroup MulAction
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b := by
-  have h1 : 2 ^ a ∣ 2 ^ b := by
-    have : 2 ^ a ∣ 2 ^ b * v := ⟨u, h.symm⟩
-    exact (Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hv)).dvd_of_dvd_mul_right this
-  have h2 : 2 ^ b ∣ 2 ^ a := by
-    have : 2 ^ b ∣ 2 ^ a * u := ⟨v, h⟩
-    exact (Nat.Coprime.pow_left b (Nat.coprime_two_left.mpr hu)).dvd_of_dvd_mul_right this
-  exact le_antisymm ((Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h1)
-    ((Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h2)
 
 theorem orderOf_pow_orderOf_div_two {s : G} (hs : s ≠ 1) {n : ℕ} (hn : s ^ 2 ^ n = 1) :
     orderOf (s ^ (orderOf s / 2)) = 2 := by
@@ -119,7 +111,7 @@ theorem EndHyp.card_sylow [Finite G] (h : EndHyp G Ω p ω K P) (S : Sylow 2 G) 
     Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp S.not_dvd_index)
   have hG := (S : Subgroup G).card_mul_index
   rw [ha, h.card_group] at hG
-  rw [ha, eq_of_two_pow_mul_odd hidx h.odd_card_stab hG]
+  rw [ha, eq_of_pow_mul_odd hidx h.odd_card_stab hG]
 
 theorem EndHyp.not_dvd_card_normalizer [Finite G] (h : EndHyp G Ω p ω K P) (S : Sylow 2 G) :
     ¬ p ∣ Nat.card (normalizer ((S : Subgroup G) : Set G)) := by
@@ -321,7 +313,7 @@ theorem EndHyp.false_of_central_involutions [Finite G] (h : EndHyp G Ω p ω K P
       have hx1 : x ^ Nat.card (H ⊓ N : Subgroup G) = 1 := by
         have := pow_card_eq_one' (G := (H ⊓ N : Subgroup G)) (x := ⟨x, hx⟩)
         simpa using congrArg Subtype.val this
-      exact mem_of_pow_mem_of_coprime (hpow x hx.1) (by rw [hx1]; exact one_mem K) hcop'
+      exact mem_of_coprime_pow_pow (hpow x hx.1) (by rw [hx1]; exact one_mem K) hcop'
     have hHNcard : 2 ^ r - 1 ≤ Nat.card (H ⊓ N : Subgroup G) := by
       have h1 := (H ⊓ N).card_mul_index
       have h2 : (H ⊓ N).index ≤ 2 ^ r * r := by

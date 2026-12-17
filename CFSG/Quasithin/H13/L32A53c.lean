@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A53b
 public import CFSG.Quasithin.H13.L32ASk5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -23,16 +25,6 @@ theorem perm3_gen (s : Equiv.Perm (Fin 3)) (hs : s ≠ 1) :
   revert s
   decide
 
-omit [Finite G] in
-theorem oTwoUpper_sup_le_of_two {K P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G)) : oTwoUpper (K ⊔ P) ≤ K := by
-  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hPK).1 hx
-  obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
-  have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hPK hp) (2 ^ k)
-  exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
-
 theorem le_pCoreOf_of_normal_of_S3 {P K : Subgroup G}
     (hP : quasithinO2QuotientIso P (Equiv.Perm (Fin 3))) (hKP : K ≤ P)
     (hKn : P ≤ Subgroup.normalizer (K : Set G)) (hno : ¬ oTwoUpper P ≤ K) : K ≤ pCoreOf 2 P := by
@@ -41,9 +33,9 @@ theorem le_pCoreOf_of_normal_of_S3 {P K : Subgroup G}
   have hker : ∀ x : ↥P, φ x = 1 ↔ (x : G) ∈ pCoreOf 2 P := by
     intro x
     rw [← MonoidHom.mem_ker, hφk]
-    exact C2Six.mem_pCore_two_iff
+    exact KGFFZ.mem_pCore_iff'
   by_contra hK
-  obtain ⟨k, hk, hkO⟩ := IsConcreteLE.not_le_iff_exists.mp hK
+  obtain ⟨k, hk, hkO⟩ := not_le_iff_exists_mem_notMem.mp hK
   set N : Subgroup (Equiv.Perm (Fin 3)) := (K.subgroupOf P).map φ with hN
   have hNn : N.Normal := by
     refine ⟨fun n hn g => ?_⟩
@@ -89,7 +81,7 @@ theorem le_pCoreOf_of_normal_of_S3 {P K : Subgroup G}
     rw [e]
     exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right h2)
   apply hno
-  calc oTwoUpper P = oTwoUpper (oTwoUpper P) := (oTwoUpper_oTwoUpper P).symm
+  calc oTwoUpper P = oTwoUpper (oTwoUpper P) := (S15221.oTwoUpper_idem_eq P).symm
     _ ≤ oTwoUpper (K ⊔ pCoreOf 2 P) := oTwoUpper_mono hle
     _ ≤ K := oTwoUpper_sup_le_of_two hO2 hO2K
 
@@ -122,7 +114,7 @@ theorem isTwoReducedIn_vH (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥) :
 omit C [Finite G] in
 theorem le_normalizer_centralizer_vH {K : Subgroup G} (hK : K ≤ hY T L V₂ Y) :
     K ≤ Subgroup.normalizer (Subgroup.centralizer (vH T L V V₂ Y : Set G) : Set G) :=
-  (hK.trans (le_normalizer_conjClosure _ _)).trans (normalizer_le_normalizer_centralizer _)
+  (hK.trans (le_normalizer_conjClosure _ _)).trans (normalizer_le_centralizer_normalizer _)
 
 theorem xL_not_le_centralizer : ¬ xL L V₂ ≤ Subgroup.centralizer (vH T L V V₂ Y : Set G) := by
   intro h

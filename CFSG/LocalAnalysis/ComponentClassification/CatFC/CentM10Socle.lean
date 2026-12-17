@@ -2,20 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3Solomon
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.ComponentClassification.CatFC
 
 open Subgroup CFSG.Open CFSG.EvenSporadicStandard
-
-private theorem socle_alt6_not_comm : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 6)) := by
-    rw [alternatingGroup.isMulCommutative_iff_card_le_three]
-    simp
-  exact hnc ⟨⟨fun a b => hcon a b⟩⟩
 
 private theorem socle_complement_of_injective {C : Type*} [Group C] (N : Subgroup C) [N.Normal]
     (hinj : Function.Injective (QuotientGroup.mk' N)) (A : Subgroup C) (w : C)
@@ -72,7 +66,7 @@ theorem perfect_le_socle {K : Type} [Group K] [Finite K] (S : Subgroup K) [S.Nor
     have : Group.IsSolvable ↥D := Group.isSolvable_of_isSolvable_injective hinj
     have hcomm : ∀ a b : ↥D, a * b = b * a :=
       IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance
-    obtain ⟨a, b, hab⟩ := socle_alt6_not_comm
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     apply hab
     have h := congrArg e (hcomm (e.symm a) (e.symm b))
     simpa only [map_mul, MulEquiv.apply_symm_apply] using h

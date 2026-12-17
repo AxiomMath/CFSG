@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcDatum
 import CFSG.LocalAnalysis.SteinbergBMOddResidualE7Lift
 import CFSG.LocalAnalysis.SteinbergCEOddResidualTwistedE6Inner
 import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddBasic
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem gomi_E7_inner_false
   have : CharP F p := finite_field_prime_power_characteristic hp hn hF
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     CFSG.LocalAnalysis.SteinbergBM.exists_mulEquiv_E7_inner_diagonal_fixed hp2 hn hF hαg hα
   obtain ⟨h7, -, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -139,7 +140,7 @@ theorem gomi_twistedE6_inner_false
     (by rw [hF, ← pow_mul, mul_comm])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     CFSG.LocalAnalysis.SteinbergCE.exists_mulEquiv_twisted_E6_inner_fixed hp2 hf hF σ hσ hα hαi
   obtain ⟨-, h6, -⟩ := rational_toral_sign_diagram_arithmetic
@@ -152,7 +153,7 @@ theorem gomi_twistedE6_inner_false
     simp only [e6SignDiagramReps, List.mem_cons, List.not_mem_nil, or_false] at hm
     rcases hm with rfl | rfl | rfl <;> exact gomi_neighOK_E6 _ (by simp)
   exact gomi_false_of_mulEquiv_inner_centralizer p hp2 hk hf (Or.inl rfl)
-    TwistTag.E6.cartan_perm symmetrizedCartan_perm_E6 hreps h6.theta
+    TwistTag.E6.cartan_perm StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm hreps h6.theta
     (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
     (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 _ (Or.inl rfl)) n6
     (finite_fixedPointsIn_frobTwistGL p hf (by decide)

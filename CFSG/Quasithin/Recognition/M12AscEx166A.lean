@@ -25,6 +25,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -60,18 +61,6 @@ theorem KleinCore.toTop [Finite I] {K V : Subgroup I} {z y : I} (h : KleinCore K
     have := h.syl _ (Subgroup.map_subtype_le _) hp
     rwa [hmapcard] at this
 
-theorem isKleinFour_of_card_four {S : Type*} [Group S] (hc : Nat.card S = 4)
-    (hsq : ∀ s : S, s * s = 1) : IsKleinFour S := by
-  refine ⟨hc, ?_⟩
-  have hpow : ∀ s : S, s ^ 2 = 1 := fun s => by rw [pow_two]; exact hsq s
-  have hdvd : Monoid.exponent S ∣ 2 := Monoid.exponent_dvd_of_forall_pow_eq_one hpow
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exfalso
-    have : Subsingleton S := Monoid.exp_eq_one_iff.mp h1
-    have := Nat.card_unique (α := S)
-    omega
-  · exact h2
-
 namespace KleinCore
 
 variable {X : Type*} [Group X] {V : Subgroup X} {z y : X}
@@ -106,7 +95,7 @@ theorem hasDihedralSylowTwo [Finite X] (h : KleinCore (⊤ : Subgroup X) V z y) 
     CFSG.GorensteinWalter.HasDihedralSylowTwo X := by
   intro S
   obtain ⟨hsq, hcard⟩ := h.sylow_facts S
-  have : IsKleinFour ↥(S : Subgroup X) := isKleinFour_of_card_four hcard hsq
+  have : IsKleinFour ↥(S : Subgroup X) := isKleinFour_of_card_four' hcard hsq
   refine ⟨1, le_refl 1, ?_⟩
   simpa using (IsKleinFour.nonempty_mulEquiv (G₁ := ↥(S : Subgroup X)) (G₂ := DihedralGroup 2))
 

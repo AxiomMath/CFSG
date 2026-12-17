@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.PhiMap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.WreathSplit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.CentralTransvectionComm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.UnitriangularCoord
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -370,16 +371,6 @@ private theorem commute_w_mul {X : Type*} [AddCommMonoid X] {w F G : AddMonoid.E
 private theorem commute_w_one {X : Type*} [AddCommMonoid X] {w : AddMonoid.End X} :
     (1 : AddMonoid.End X) * w = w * 1 := by rw [mul_one, one_mul]
 
-private theorem mem_normalizer_of_conj_mem {n : G}
-    (h : ∀ a ∈ A, n * a * n⁻¹ ∈ A) : n ∈ normalizer (A : Set G) := by
-  have hmaple : A.map (MulAut.conj n).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply] using h a ha
-  have hcard : Nat.card (A.map (MulAut.conj n).toMonoidHom) = Nat.card A :=
-    Subgroup.card_map_of_injective (MulAut.conj n).injective
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.2
-    (Subgroup.eq_of_le_of_card_ge hmaple (le_of_eq hcard.symm))
-
 omit [Finite G] in
 private theorem Hn_le_normalizer_Q (hQ : QHyp L A D t Q) :
     L ⊓ normalizer (A : Set G) ≤ normalizer (Q : Set G) := by
@@ -387,15 +378,6 @@ private theorem Hn_le_normalizer_Q (hQ : QHyp L A D t Q) :
   refine mem_normalizer_iff.2 fun q => ⟨fun hq => hQ.conj_mem n hn q hq, fun hq => ?_⟩
   have := hQ.conj_mem n⁻¹ ((L ⊓ normalizer (A : Set G)).inv_mem hn) (n * q * n⁻¹) hq
   simpa [mul_assoc] using this
-
-private theorem Hn_le_normalizer_omega1 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
-    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {n : G}
-    (hn : n ∈ L ⊓ normalizer (A : Set G)) :
-    n ∈ normalizer (omega1 D hD.comm : Set G) := by
-  have hnNL : n ∈ normInL L A :=
-    mem_normInL.2 ⟨hn.1, fun x hx => (mem_normalizer_iff.1 hn.2 x).1 hx⟩
-  exact H.normalizer_le_normalizer_omega1 W W2 hD
-    (H.mem_normalizer_W5_of_mem_normInL W W2 hD hnNL)
 
 private def f4N (hD : DHyp A Aa t D) (Q : Subgroup G)
     (w Y : AddMonoid.End (VSub hD)) : Subgroup G where
@@ -491,7 +473,7 @@ private theorem commutator_mem_NV_of_mem_f4N (H : ThCyc G L R t)
   have hnV : n ∈ normalizer (omega1 D hD.comm : Set G) := hnw.1
   have hyQ : y ∈ normalizer (Q : Set G) := Hn_le_normalizer_Q hQ hyHn
   have hyV : y ∈ normalizer (omega1 D hD.comm : Set G) :=
-    Hn_le_normalizer_omega1 H W W2 hD hyHn
+    Hn_mem_normalizer_omega1 H W W2 hD hyHn
   have hcommQ : n * y * n⁻¹ * y⁻¹ ∈ normalizer (Q : Set G) :=
     (normalizer (Q : Set G)).mul_mem
       ((normalizer (Q : Set G)).mul_mem
@@ -642,7 +624,7 @@ private theorem f4Kappa_eq_zero_of_mem_NV (H : ThCyc G L R t) (W : ThLocalIn L S
   have hnV : n ∈ normalizer (omega1 D hD.comm : Set G) := hn.1.2.1
   have hyQ : y ∈ normalizer (Q : Set G) := Hn_le_normalizer_Q hQ hyHn
   have hyV : y ∈ normalizer (omega1 D hD.comm : Set G) :=
-    Hn_le_normalizer_omega1 H W W2 hD hyHn
+    Hn_mem_normalizer_omega1 H W W2 hD hyHn
   have hyw : y ∈ wComm hD w := Hn_le_wComm H W W2 hD hwH hyHn
   have hninvNV : n⁻¹ ∈ normalizer (Q : Set G) ⊓
       centralizer (omega1 D hD.comm : Set G) :=
@@ -745,10 +727,10 @@ theorem ThCyc.false_of_F4 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
   have hxw : x ∈ wComm hD w := hxmem.2
   have hyA : ∀ a ∈ A, y * a * y⁻¹ ∈ A := fun a ha => W.conj_mem_A_of_mem_S hyS ha
   have hζA : ∀ a ∈ A, ζ * a * ζ⁻¹ ∈ A := fun a ha => W.conj_mem_A_of_mem_S hζS ha
-  have hyHn : y ∈ L ⊓ normalizer (A : Set G) := ⟨W.S_le hyS, mem_normalizer_of_conj_mem hyA⟩
+  have hyHn : y ∈ L ⊓ normalizer (A : Set G) := ⟨W.S_le hyS, mem_normalizer_of_forall_conj_mem hyA⟩
   have hζHn : ζ ∈ L ⊓ normalizer (A : Set G) :=
-    ⟨W.S_le hζS, mem_normalizer_of_conj_mem hζA⟩
-  have hŷHn : ŷ ∈ L ⊓ normalizer (A : Set G) := ⟨hŷL, mem_normalizer_of_conj_mem hŷA⟩
+    ⟨W.S_le hζS, mem_normalizer_of_forall_conj_mem hζA⟩
+  have hŷHn : ŷ ∈ L ⊓ normalizer (A : Set G) := ⟨hŷL, mem_normalizer_of_forall_conj_mem hŷA⟩
   let Y : AddMonoid.End (VSub hD) := vConj hD y
   let e : AddMonoid.End (VSub hD) := vConj hD ζ + 1
   let f : AddMonoid.End (VSub hD) := vConj hD ŷ + 1
@@ -853,9 +835,9 @@ theorem ThCyc.false_of_F4 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     dsimp only [k]
     exact (f4N hD Q w Y).mul_mem hxf4 hζf4
   let VN : Subgroup G := normalizer (omega1 D hD.comm : Set G)
-  have hζV : ζ ∈ VN := Hn_le_normalizer_omega1 H W W2 hD hζHn
-  have hŷV : ŷ ∈ VN := Hn_le_normalizer_omega1 H W W2 hD hŷHn
-  have hyV : y ∈ VN := Hn_le_normalizer_omega1 H W W2 hD hyHn
+  have hζV : ζ ∈ VN := Hn_mem_normalizer_omega1 H W W2 hD hζHn
+  have hŷV : ŷ ∈ VN := Hn_mem_normalizer_omega1 H W W2 hD hŷHn
+  have hyV : y ∈ VN := Hn_mem_normalizer_omega1 H W W2 hD hyHn
   have hxV : x ∈ VN := hxw.1
   have h2V : ŷ * ζ ∈ VN := VN.mul_mem hŷV hζV
   have h3V : ŷ * ζ * x ∈ VN := VN.mul_mem h2V hxV

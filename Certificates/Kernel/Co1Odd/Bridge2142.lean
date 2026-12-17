@@ -102,7 +102,7 @@ theorem counts : oddACCountsOf oddACRegs = true := by
     rfl
 
 theorem pts_eq : ∀ i < 98280, (BF PA PB 2 98280).pts[i]! = ptK F2.T i :=
-  (vorbK_sound F2.hr (by decide) (by decide) (by decide) F2.hc0 F2.hcN F2.hb F2.hp).2.2.1
+  (CFSG.KS.SporSch.VOrb.vorbK_sound_proved F2.hr (by decide) (by decide) (by decide) F2.hc0 F2.hcN F2.hb F2.hp).2.2.1
 
 theorem sl_at {s : Nat} (hs : s < 39) :
     fixScanK F2.T [ATP] (s * 2520) 2520 (cl 0 s) = cl 0 (s + 1) ∧

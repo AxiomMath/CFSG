@@ -18,10 +18,6 @@ open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem orderOf_conj_eq (h x : G) : orderOf (h⁻¹ * x * h) = orderOf x := by
-  simpa only [MulAut.conj_apply, inv_inv] using (MulAut.conj h⁻¹).orderOf_eq x
-
-omit [Finite G] in
 theorem normal_subgroupOf_of_le {H L Q : Subgroup G} (hLH : L ≤ H)
     (hQ : (Q.subgroupOf H).Normal) : (Q.subgroupOf L).Normal := by
   refine ⟨fun n hn g => ?_⟩

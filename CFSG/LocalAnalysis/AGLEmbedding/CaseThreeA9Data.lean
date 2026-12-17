@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKillAux
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTransfer
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -27,7 +30,7 @@ theorem card_sylow_three_of_le (Q : Sylow 3 Y) {K : Subgroup Y} (hQK : (Q : Subg
   have h := (Q.subtype hQK).card_eq_multiplicity
   rw [Sylow.coe_subtype, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQK).toEquiv,
     Nat.card_congr e.toEquiv, hA, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)] at h
   simpa using h
 
@@ -38,7 +41,7 @@ theorem exists_injective_map_le_sylow {θ₀ : alternatingGroup (Fin 9) →* Y}
   obtain ⟨S, hS⟩ := (isPGroup_a9Base_sup.map θ₀).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y S Q
   refine ⟨(MulAut.conj g).toMonoidHom.comp θ₀, (MulAut.conj g).injective.comp hθ₀, ?_⟩
-  rw [← hg, sylow_conjugate_eq_map, ← Subgroup.map_map]
+  rw [← hg, sylow_smul_subgroup_eq, ← Subgroup.map_map]
   exact Subgroup.map_mono hS
 
 theorem eq_sup_zpowers_of_card {B T : Subgroup Y} {s : Y} (hBT : B ≤ T) (hsT : s ∈ T)
@@ -55,16 +58,6 @@ theorem eq_sup_zpowers_of_card {B T : Subgroup Y} {s : Y} (hBT : B ≤ T) (hsT :
       (by rw [hm, hB, mul_one])]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers s)
   · exact (Subgroup.eq_of_le_of_card_ge hST (by rw [hm, hB, hT]; norm_num)).symm
-
-theorem mem_normalizer_closure_pair {a b g : Y}
-    (ha : g * a * g⁻¹ ∈ Subgroup.closure {a, b}) (hb : g * b * g⁻¹ ∈ Subgroup.closure {a, b}) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure {a, b} : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-  rw [MonoidHom.map_closure, Subgroup.closure_le, Set.image_pair]
-  rintro _ (rfl | rfl)
-  exacts [ha, hb]
 
 end Helpers
 
@@ -212,7 +205,7 @@ theorem exists_a9DataCore_of (hL : KFactA9Local) {G : Type} [Group G] [Finite G]
     rw [← hQcard, hrbar, card_map_mk_of_isPGroup hp _ hO hRp,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRH).toEquiv]
   ·
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun k hk x hx => ?_
+    refine le_normalizer_of_forall_conj fun k hk x hx => ?_
     obtain ⟨⟨hkH, hkM⟩, hkN⟩ := hk
     obtain ⟨a, haE, rfl⟩ := hx
     have hkx : k * a * k⁻¹ ∈ R :=

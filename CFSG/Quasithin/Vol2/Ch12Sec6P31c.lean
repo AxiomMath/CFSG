@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31b
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33f
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -49,18 +54,6 @@ theorem isSylowTwoOf_star {T : Subgroup G} (hT : QuasithinUnique.IsSylowTwoOf T 
   show ¬ 2 ∣ (star H T).relIndex ⊤
   rw [Subgroup.relIndex_top_right, ← he]
   exact T''.not_dvd_index
-
-omit [Finite G] in
-theorem pCoreOf_le_of_isSylowTwoOf {T : Subgroup G} (hT : QuasithinUnique.IsSylowTwoOf T H) :
-    pCoreOf 2 H ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let T' : Sylow 2 ↥H :=
-    (hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm).toSylow hT.2.2
-  have h1 : CFSG.Open.pCore 2 ↥H ≤ T' := by
-    have : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal (p := 2) (G := ↥H)
-    exact (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).le_sylow_of_normal T'
-  rintro _ ⟨x, hx, rfl⟩
-  exact h1 hx
 
 omit [Finite G] in
 theorem not_le_star_M {L K : Subgroup G} (hKH : K ≤ H)
@@ -133,7 +126,7 @@ theorem card_star_K₀ (hH : Hyp126 G T L V) {V₁ Vp : Subgroup G} (h918 : HypF
     (ht₀K : t₀ ∉ Subgroup.normalizer (K : Set G)) :
     Nat.card ↥(star H (conjClosure K T)) = 3600 := by
   rw [Nat.card_congr (equivK₀ hH h918 e₁ ht₀ ht₀K).toEquiv, Nat.card_prod,
-    S126.card_alternatingGroup_five]
+    card_alternatingGroup_fin_five]
 
 theorem inf_star_M_eq_borel (h1229 : Lemma12_6_29) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     (hZ : V ⊓ Subgroup.centralizer (L : Set G) = ⊥) (hHK : IsHK T L F.V1 H K)
@@ -156,8 +149,8 @@ theorem inf_star_M_eq_borel (h1229 : Lemma12_6_29) (F : Frame126 T L V) (hH : Hy
   have hSs : QuasithinUnique.IsSylowTwoOf (Ts ⊓ K0s) K0s :=
     A4.isSylowTwoOf_inf_normal hsylTs le_top Subgroup.le_normalizer_of_normal
   have hQM : pCoreOf 2 H ≤ Subgroup.normalizer (L : Set G) :=
-    (pCoreOf_le_of_isSylowTwoOf hsylT).trans hH.hyp.normalizes
-  have hTsM : Ts ≤ Ms := star_mono (le_inf hH.hyp.normalizes hTH)
+    (LocalAnalysis.UniquenessCase.UC22.uc22r3e5c_pCoreOf_le_of_sylow hsylT).trans hH.hyp.normalizes
+  have hTsM : Ts ≤ Ms := L1233.star_mono (le_inf hH.hyp.normalizes hTH)
   have hBM : borel K0s Ts ≤ Ms := le_sup_right.trans (le_star_M h1229 F hH hZ hTH
     (pCoreOf_ne_bot h) le_sup_left (isSolvable_sup_borel hsylTs.2.1 hTsN hSs))
   refine le_antisymm ?_ (le_inf hBM inf_le_left)
@@ -186,12 +179,12 @@ theorem inf_star_M_eq_borel (h1229 : Lemma12_6_29) (F : Frame126 T L V) (hH : Hy
   have hcardS : Nat.card S = 16 := by
     have h1 := (hSs.2.1.comap_subtype.toSylow hSs.2.2).card_eq_multiplicity
     rw [card_star_K₀ hH h918 e₁ ht₀ ht₀K,
-      L1233.factorization_two_eq (k := 4) (by norm_num) (by norm_num) (by norm_num)] at h1
+      factorization_two_eq (k := 4) (by norm_num) (by norm_num) (by norm_num)] at h1
     rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSs.1).toEquiv]
     exact h1
   have hSeq : S = (S ⊓ Ks) ⊔ (S ⊓ K2s) := by
     refine (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_).symm
-    rw [L1233.card_sup_of_commute hcS hiS, card_sylow_of_alt5 e₁ hS₁,
+    rw [OddStandard.card_sup_of_commute hcS hiS, card_sylow_of_alt5 e₁ hS₁,
       card_sylow_of_alt5 e₂ hS₂, hcardS]
   have hB₁ : Ks ⊓ Subgroup.normalizer ((S ⊓ Ks : Subgroup (HStar H)) : Set (HStar H)) ≤
       borel K0s Ts := by
@@ -266,7 +259,7 @@ theorem conjSub_mem_pair_H (hH : Hyp126 G T L V) {V₁ Vp : Subgroup G}
   obtain ⟨hc, -⟩ := commute_pair h918 e₁ ht₀ ht₀K
   have hsup := star_conjClosure_eq_sup hH h918 e₁ ht₀ ht₀K
   have hXK₀ : star H (conjSub g K) ≤ star H (conjClosure K T) := by
-    refine star_mono fun x hx => ?_
+    refine L1233.star_mono fun x hx => ?_
     have h1 := mem_conjSub.1 hx
     have h2 := (Subgroup.mem_normalizer_iff.1 (h918.K₀_normal hg) _).1
       (le_conjClosure K T h1)
@@ -312,7 +305,7 @@ theorem map_conj_mem_pair (hH : Hyp126 G T L V) {V₁ Vp : Subgroup G}
 
 theorem card_mulAut_of_alt5 {Q : Type*} [Group Q] {X : Subgroup Q}
     (e : ↥X ≃* alternatingGroup (Fin 5)) : Nat.card (MulAut ↥X) = 120 :=
-  (Nat.card_congr (MulAut.congr e).toEquiv).trans card_mulAut_alt5
+  (Nat.card_congr (MulAut.congr e).toEquiv).trans RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five
 
 theorem card_dvd_28800 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     (hHK : IsHK T L F.V1 H K) (h918 : HypF918 T V L F.V1 F.V5 H K)
@@ -442,7 +435,7 @@ theorem star_L1_le {L V₁ X : Subgroup G} (hL1H : Li L V₁ ≤ H) (hn : (star 
     rw [Nat.Coprime.gcd_eq_one hcop, Nat.dvd_one, orderOf_eq_one_iff, hπ,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hd
     exact hd
-  calc star H (Li L V₁) ≤ star H (pre H (star H X)) := star_mono hle
+  calc star H (Li L V₁) ≤ star H (pre H (star H X)) := L1233.star_mono hle
     _ = star H X := star_pre _
 
 theorem four_le_index (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
@@ -453,7 +446,7 @@ theorem four_le_index (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTH : T ≤ H := h.T_le_H
   have hsylT := isSylowTwoOf_T h
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hsylT
+  have hQT : pCoreOf 2 H ≤ T := LocalAnalysis.UniquenessCase.UC22.uc22r3e5c_pCoreOf_le_of_sylow hsylT
   set Ts := star H T with hTs
   set Xs := star H X with hXs
   set Sh := pre H (Ts ⊓ Xs) with hSh
@@ -528,7 +521,7 @@ theorem case2_of (h1222 : Stmt12_2_2) (h1229 : Lemma12_6_29) (F : Frame126 T L V
     exact Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 3600)
       (by simpa using hdvd)
   have hL1K : star H (Li L F.V1) ≤ K0s := star_L1_le (le_sup_left.trans hL1TH) hK0n hidx8
-  have hL1M : star H (Li L F.V1) ≤ Ms := star_mono (le_sup_left.trans hL1TM)
+  have hL1M : star H (Li L F.V1) ≤ Ms := L1233.star_mono (le_sup_left.trans hL1TM)
   have hB := inf_star_M_eq_borel h1229 F hH hZ hHK h918 e₁ ht₀ ht₀K
   have hL1B : star H (Li L F.V1) ≤ borel K0s (star H T) := hB ▸ le_inf hL1M hL1K
   have hidx4 : 4 ≤ K0s.index := four_le_index h1222 F hH h hK0n (hL1B.trans inf_le_right)
@@ -547,7 +540,7 @@ theorem case2_of (h1222 : Stmt12_2_2) (h1229 : Lemma12_6_29) (F : Frame126 T L V
       rw [← h1, h4]
     · right
       rw [← h1, h8]
-  · have hTsM : star H T ≤ Ms := star_mono (le_inf hH.hyp.normalizes hTH)
+  · have hTsM : star H T ≤ Ms := L1233.star_mono (le_inf hH.hyp.normalizes hTH)
     have hBM : borel K0s (star H T) ≤ Ms := hB ▸ inf_le_left
     refine le_antisymm ?_ (sup_le hTsM hBM)
     intro x hx
@@ -555,7 +548,7 @@ theorem case2_of (h1222 : Stmt12_2_2) (h1229 : Lemma12_6_29) (F : Frame126 T L V
       rw [hK0s, ← star_sup hK₀H hL1TH, ← hHK.2.2, star_self]
     have hx' : x ∈ K0s ⊔ star H (Li L F.V1 ⊔ T) := htop ▸ Subgroup.mem_top x
     obtain ⟨k, hk, y, hy, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hx'
-    have hyM : y ∈ Ms := star_mono hL1TM hy
+    have hyM : y ∈ Ms := L1233.star_mono hL1TM hy
     have hkM : k ∈ Ms := by
       have := Ms.mul_mem hx (Ms.inv_mem hyM)
       simpa using this

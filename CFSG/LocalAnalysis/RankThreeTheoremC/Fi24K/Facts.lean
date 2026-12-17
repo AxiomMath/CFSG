@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7Gen
 public import Certificates.Certificate753522
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -14,8 +15,6 @@ open CFSG.Sporadic.Fi24 CFSG.Sporadic.Fi24.Native CFSG.HardMathSupport.Dickson.I
   CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.TwoGen
 open CFSG.Sporadic.Th hiding J a b closure_ab gA gB rows_B_cube
 
-
-theorem fi24k_parts : Fi24KGroup := Certificates.certificate753522
 
 structure Fi24KHeader : Prop where
   c3 : (fi24SevenData.conj[3]!).1 = 1
@@ -39,15 +38,15 @@ theorem headerOK_parts (h : headerOK (fi24kExtra ()) = true) : Fi24KHeader := by
   exact ⟨h1, h2, h3, h4, h5, fun i hi => (h6 i hi).1, fun i hi => (h6 i hi).2, h7, h8, h9⟩
 
 theorem WK_size : WK.size = 3820 := by
-  have := fi24k_parts
+  have := Certificates.certificate753522
   simp only [WK, Array.size_append, this.size_words, this.size_extra]
 
 theorem WK_get_left {j : ℕ} (hj : j < 1087) : WK[j]! = fi24SevenData.words[j]! := by
-  rw [WK, arr_getElem!_append_left _ _ (by rw [fi24k_parts.size_words]; exact hj)]
+  rw [WK, arr_getElem!_append_left _ _ (by rw [Certificates.certificate753522.size_words]; exact hj)]
 
 theorem WK_get_right {k : ℕ} (hk : k < 2733) : WK[1087 + k]! = (fi24kExtra ())[k]! := by
-  have hs := fi24k_parts.size_words
-  have hs2 := fi24k_parts.size_extra
+  have hs := Certificates.certificate753522.size_words
+  have hs2 := Certificates.certificate753522.size_extra
   have h1 : fi24SevenData.words.size ≤ 1087 + k := by omega
   have h2 : 1087 + k - fi24SevenData.words.size < (fi24kExtra ()).size := by omega
   have h3 := arr_getElem!_append_right fi24SevenData.words (fi24kExtra ()) h1 h2
@@ -56,7 +55,7 @@ theorem WK_get_right {k : ℕ} (hk : k < 2733) : WK[1087 + k]! = (fi24kExtra ())
 
 theorem sK_prefix {j : ℕ} (hj : j < 1087) : sK j = g7 j := by
   unfold sK g7 WK
-  exact slpG_append_prefix genG _ _ j (by rw [fi24k_parts.size_words]; exact hj)
+  exact slpG_append_prefix genG _ _ j (by rw [Certificates.certificate753522.size_words]; exact hj)
 
 @[expose] noncomputable def letterK (j : ℕ) (z : ℤ) : CFSG.Sporadic.Fi24.J :=
   if z.natAbs ≤ 2 then genG z else if z.natAbs - 3 < j then
@@ -77,11 +76,11 @@ theorem letterK_neg {j k : ℕ} (hk : k < j) : letterK j (-((k + 3 : ℕ) : ℤ)
     ite_true, h0]
 
 theorem sK_zero : sK 0 = CFSG.Sporadic.Fi24.a := by
-  rw [sK_eq, WK_get_left (by norm_num), fi24k_parts.w0]
+  rw [sK_eq, WK_get_left (by norm_num), Certificates.certificate753522.w0]
   simp [wordG, letterK, genG]
 
 theorem sK_one : sK 1 = CFSG.Sporadic.Fi24.b := by
-  rw [sK_eq, WK_get_left (by norm_num), fi24k_parts.w1]
+  rw [sK_eq, WK_get_left (by norm_num), Certificates.certificate753522.w1]
   simp [wordG, letterK, genG]
 
 theorem sK_X7 : X7 = sK 64 := (sK_prefix (j := 64) (by norm_num)).symm
@@ -114,20 +113,20 @@ theorem sK_eq_M7 {j t : ℕ} (hj : 1087 ≤ j) (ht : t ∈ conjTs)
 
 theorem sK_1087 : sK 1087 = M7 3 := by
   refine sK_eq_M7 le_rfl (by decide) ?_
-  have h := (headerOK_parts fi24k_parts.header).e0
+  have h := (headerOK_parts Certificates.certificate753522.header).e0
   rw [← WK_get_right (k := 0) (by norm_num)] at h
   exact h
 
 theorem sK_1088 : sK 1088 = M7 49 := by
   refine sK_eq_M7 (by norm_num) (by decide) ?_
-  have h := (headerOK_parts fi24k_parts.header).e1
+  have h := (headerOK_parts Certificates.certificate753522.header).e1
   rw [← WK_get_right (k := 1) (by norm_num)] at h
   exact h
 
 theorem sK_conjLine {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
     sK (1088 + lam) = M7 (49 + 7 * lam) := by
   refine sK_eq_M7 (by omega) (conjLine_mem h1 h6) ?_
-  have h := (headerOK_parts fi24k_parts.header).line (lam - 1) (by omega)
+  have h := (headerOK_parts Certificates.certificate753522.header).line (lam - 1) (by omega)
   have e1 : 2 + (lam - 1) = 1 + lam := by omega
   have e2 : 56 + 7 * (lam - 1) = 49 + 7 * lam := by omega
   rw [e1, e2] at h
@@ -137,7 +136,7 @@ theorem sK_conjLine {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
 
 theorem sK_1087_conj : sK 1087 * C7 ^ 3 = C7 * sK 1087 := by
   have hrel := fi7_conj_rel (t := 3) (by decide)
-  have hc : (fi24SevenData.conj[3]!).1 = 1 := (headerOK_parts fi24k_parts.header).c3
+  have hc : (fi24SevenData.conj[3]!).1 = 1 := (headerOK_parts Certificates.certificate753522.header).c3
   have hif : (if (fi24SevenData.conj[3]!).1 == 0 then Y7 else C7) = C7 := by simp [hc]
   rw [hif] at hrel
   have hcube : cube7 3 = C7 ^ 3 := by norm_num [cube7]
@@ -147,7 +146,7 @@ theorem sK_1087_conj : sK 1087 * C7 ^ 3 = C7 * sK 1087 := by
 
 theorem sK_1088_conj : sK 1088 * X7 = Y7 * sK 1088 := by
   have hrel := fi7_conj_rel (t := 49) (by decide)
-  have hc : (fi24SevenData.conj[49]!).1 = 0 := (headerOK_parts fi24k_parts.header).c49
+  have hc : (fi24SevenData.conj[49]!).1 = 0 := (headerOK_parts Certificates.certificate753522.header).c49
   have hif : (if (fi24SevenData.conj[49]!).1 == 0 then Y7 else C7) = Y7 := by simp [hc]
   rw [hif] at hrel
   have hcube : cube7 49 = X7 := by norm_num [cube7]
@@ -157,7 +156,7 @@ theorem sK_1088_conj : sK 1088 * X7 = Y7 * sK 1088 := by
 
 theorem sK_conjLine_conj {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
     sK (1088 + lam) * (X7 * Y7 ^ lam) = C7 * sK (1088 + lam) := by
-  have hlab := (headerOK_parts fi24k_parts.header).line (lam - 1) (by omega)
+  have hlab := (headerOK_parts Certificates.certificate753522.header).line (lam - 1) (by omega)
   have e2 : 56 + 7 * (lam - 1) = 49 + 7 * lam := by omega
   rw [e2] at hlab
   have hrel := fi7_conj_rel (t := 49 + 7 * lam) (conjLine_mem h1 h6)
@@ -177,7 +176,7 @@ theorem sK_conjLine_conj {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
 
 theorem sK_cent85 {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
     sK (1093 + 2 * lam) = (sK (1088 + lam))⁻¹ * sK 1085 * sK (1088 + lam) := by
-  have hE := (headerOK_parts fi24k_parts.header).even (lam - 1) (by omega)
+  have hE := (headerOK_parts Certificates.certificate753522.header).even (lam - 1) (by omega)
   have e8 : 8 + 2 * (lam - 1) = 6 + 2 * lam := by omega
   have e1092 : 1092 + (lam - 1) = 1091 + lam := by omega
   rw [e8, e1092] at hE
@@ -201,7 +200,7 @@ theorem sK_cent85 {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
 
 theorem sK_cent86 {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
     sK (1094 + 2 * lam) = (sK (1088 + lam))⁻¹ * sK 1086 * sK (1088 + lam) := by
-  have hE := (headerOK_parts fi24k_parts.header).odd (lam - 1) (by omega)
+  have hE := (headerOK_parts Certificates.certificate753522.header).odd (lam - 1) (by omega)
   have e8 : 9 + 2 * (lam - 1) = 7 + 2 * lam := by omega
   have e1092 : 1092 + (lam - 1) = 1091 + lam := by omega
   rw [e8, e1092] at hE
@@ -225,7 +224,7 @@ theorem sK_cent86 {lam : ℕ} (h1 : 1 ≤ lam) (h6 : lam ≤ 6) :
 
 theorem sK_centX {k : ℕ} (hk : k < 3) :
     sK (1107 + k) = (sK 1088)⁻¹ * sK (1082 + k) * sK 1088 := by
-  have hd := headerOK_parts fi24k_parts.header
+  have hd := headerOK_parts Certificates.certificate753522.header
   interval_cases k
   · rw [sK_eq, show WK[1107]! = (fi24kExtra ())[20]! by
       rw [show 1107 = 1087 + 20 by norm_num, WK_get_right (by norm_num)], hd.e20]
@@ -239,20 +238,20 @@ theorem sK_centX {k : ℕ} (hk : k < 3) :
 
 theorem sK_1085_comm : sK 1085 * C7 = C7 * sK 1085 := by
   rw [sK_C7]
-  exact fi24k_parts.comm85
+  exact Certificates.certificate753522.comm85
 
 theorem sK_1086_comm : sK 1086 * C7 = C7 * sK 1086 := by
   rw [sK_C7]
-  exact fi24k_parts.comm86
+  exact Certificates.certificate753522.comm86
 
 theorem sK_comm_Y7 {k : ℕ} (hk : k < 3) : sK (1082 + k) * Y7 = Y7 * sK (1082 + k) := by
   interval_cases k
   · rw [sK_Y7]
-    exact fi24k_parts.comm82
+    exact Certificates.certificate753522.comm82
   · rw [sK_Y7]
-    exact fi24k_parts.comm83
+    exact Certificates.certificate753522.comm83
   · rw [sK_Y7]
-    exact fi24k_parts.comm84
+    exact Certificates.certificate753522.comm84
 
 theorem secOK_mem_closure {gs : List ℕ} {lo hi : ℕ} (h : secOK WK gs lo hi = true) :
     ∀ j, lo ≤ j → j < hi → sK j ∈ Subgroup.closure (sK '' {k | k ∈ gs}) := by
@@ -301,9 +300,9 @@ theorem secOK_mem_closure {gs : List ℕ} {lo hi : ℕ} (h : secOK WK gs lo hi =
 theorem mixed_sec_mem {m : MixedSec} (hm : m ∈ mixedSecs) :
     CFSG.Sporadic.Fi24.a ∈ Subgroup.closure (sK '' {k | k ∈ m.gs}) ∧
       CFSG.Sporadic.Fi24.b ∈ Subgroup.closure (sK '' {k | k ∈ m.gs}) := by
-  obtain ⟨hsec, hlo, hia, hlib, hib⟩ := fi24k_parts.mixedSec m hm
-  have ha : sK m.ia = a := by rw [(fi24k_parts.mixedEq m hm).1, sK_zero]
-  have hb : sK m.ib = b := by rw [(fi24k_parts.mixedEq m hm).2, sK_one]
+  obtain ⟨hsec, hlo, hia, hlib, hib⟩ := Certificates.certificate753522.mixedSec m hm
+  have ha : sK m.ia = a := by rw [(Certificates.certificate753522.mixedEq m hm).1, sK_zero]
+  have hb : sK m.ib = b := by rw [(Certificates.certificate753522.mixedEq m hm).2, sK_one]
   exact ⟨by rw [← ha]; exact secOK_mem_closure hsec m.ia hlo hia,
     by rw [← hb]; exact secOK_mem_closure hsec m.ib hlib hib⟩
 
@@ -334,8 +333,8 @@ theorem pure_sec_facts {q : PureSec} (hq : q ∈ pureSecs) :
     sK q.oh ∈ Subgroup.closure {sK q.ix, sK q.iy} ∧
     sK q.oh * (X7 * Y7 ^ q.lam) = C7 * sK q.oh := by
   obtain ⟨hsec1, hsec2, hlo_ix, hix_hi, hlo_iy, hiy_hi, hhi_oX, hoX_hi2, hhi_oY, hoY_hi2,
-    hhi_oh, hoh_hi2⟩ := fi24k_parts.pureSec q hq
-  obtain ⟨hrel, hne', heqX, heqY, hconj⟩ := fi24k_parts.pureEq q hq
+    hhi_oh, hoh_hi2⟩ := Certificates.certificate753522.pureSec q hq
+  obtain ⟨hrel, hne', heqX, heqY, hconj⟩ := Certificates.certificate753522.pureEq q hq
   have hmem1 := secOK_mem_closure hsec1 q.ix hlo_ix hix_hi
   have hmem2 := secOK_mem_closure hsec1 q.iy hlo_iy hiy_hi
   have hoXmem := secOK_mem_closure hsec2 q.oX hhi_oX hoX_hi2

@@ -65,11 +65,11 @@ theorem sec57Y_proved (h215 : Lemma215Stmt) (h26 : Lemma26Input) : Sec57Y := by
     hS₃.cfg.comm_L_L₁ (c.secA_le_normIn₃ ha) (hAg hb)
   have c3 : ∀ a ∈ conjSubgroup s A, ∀ x ∈ conjSubgroup g A, a * x = x * a := hcomm s hsu
   have hT₁ : IsWC T₁ := hsT ▸ hT.conj s
-  have hA2 : IsElemAbelian 2 A := isElemAbelian_of_le hT.1 secA_le_left
+  have hA2 : IsElemAbelian 2 A := Quasithin.S153D.isElemAbelian_mono_152 hT.1 secA_le_left
   have hA₁2 : IsElemAbelian 2 (conjSubgroup s A) :=
-    isElemAbelian_of_le hT₁.1 (hsT ▸ conjSubgroup_mono secA_le_left)
+    Quasithin.S153D.isElemAbelian_mono_152 hT₁.1 (hsT ▸ conjSubgroup_mono secA_le_left)
   have hAg2 : IsElemAbelian 2 (conjSubgroup g A) :=
-    isElemAbelian_of_le (hT.conj g).1 (conjSubgroup_mono secA_le_left)
+    Quasithin.S153D.isElemAbelian_mono_152 (hT.conj g).1 (conjSubgroup_mono secA_le_left)
   have hc13 : ∀ x ∈ A ⊔ conjSubgroup s A, ∀ y ∈ conjSubgroup g A, x * y = y * x := by
     have hle : A ⊔ conjSubgroup s A ≤ Subgroup.centralizer (conjSubgroup g A : Set G) :=
       sup_le (fun a ha => Subgroup.mem_centralizer_iff.2 fun b hb => (c2 a ha b hb).symm)
@@ -82,7 +82,7 @@ theorem sec57Y_proved (h215 : Lemma215Stmt) (h26 : Lemma26Input) : Sec57Y := by
     · exact (show conjSubgroup s A ≤ T₁ from hsT ▸ conjSubgroup_mono secA_le_left).trans hT₁R
     · exact (conjSubgroup_mono secA_le_left : conjSubgroup g A ≤ T₃).trans hT₃R
   have hQT : ⁅A ⊔ conjSubgroup s A ⊔ conjSubgroup g A, T⁆ ≠ ⊥ := by
-    have hA₁ne : conjSubgroup s A ≠ ⊥ := fun h => hA1 (conjSubgroup_eq_bot_iff.1 h)
+    have hA₁ne : conjSubgroup s A ≠ ⊥ := fun h => hA1 (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
     obtain ⟨⟨l, hl⟩, hl1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA₁ne
     have hl1' : l ≠ 1 := fun h => hl1 (Subtype.ext h)
     obtain ⟨x, hxT, hxL⟩ : ∃ x ∈ T, x ∉ normIn T T₁ := by
@@ -112,7 +112,7 @@ theorem sec57Y_proved (h215 : Lemma215Stmt) (h26 : Lemma26Input) : Sec57Y := by
     show 2 * Nat.card ↥(normIn T T₃) < Nat.card T
     omega
   obtain ⟨-, -, -, -, htrans, hker⟩ := jLemma35 h215 h26 hy.ind hT hS (r := 3)
-    (Ts := sec57Fam T T₁ T₃) ⟨0, rfl⟩ hRfam hRconj hQR (isPGroup_two_of_isElemAbelian hQ2) hQn hQT
+    (Ts := sec57Fam T T₁ T₃) ⟨0, rfl⟩ hRfam hRconj hQR (Quasithin.G92.isPGroup_two_of_elem hQ2) hQn hQT
     hq
   have hker1 : ∀ w : ↥R, w ∈ (jMap ↥R).ker → conjSubgroup (w : G) T₁ = T₁ :=
     fun w hw => hker w hw 1
@@ -188,23 +188,23 @@ theorem sec57Y_proved (h215 : Lemma215Stmt) (h26 : Lemma26Input) : Sec57Y := by
     have hLle := key (conjSubgroup (n * s) T) (hT.conj (n * s)) z
       (conjSubgroup_mono secA_le_left hz.1) hz1' hz.2
     rw [hNT₂] at hLle
-    exact hnL (Subgroup.eq_of_le_of_card_ge hLle (card_conjSubgroup n _).le).symm
+    exact hnL (Subgroup.eq_of_le_of_card_ge hLle (RankThree.GF2n.Stroth80.natCard_conjSubgroup n _).le).symm
   have hAA₁ : A ⊓ conjSubgroup s A = ⊥ := by
     refine eq_bot_iff.2 ((inf_le_inf secA_le_left (hsT ▸ conjSubgroup_mono secA_le_left)).trans
       hS₁.cfg.inf.le)
   have hScard : Nat.card ↥(A ⊔ conjSubgroup s A) = Nat.card A * Nat.card A := by
-    rw [card_sup_eq_mul_of_commute c1 hAA₁, card_conjSubgroup]
+    rw [card_sup_eq_mul_of_commute c1 hAA₁, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   have hA₂N : conjSubgroup (n * s) A ≤ A ⊔ conjSubgroup s A ⊔ conjSubgroup g A :=
     (conjSubgroup_mono (le_sup_left.trans le_sup_left)).trans (hQn (n * s) hyR).le
   have hSc₃ : Nat.card ↥(A ⊔ conjSubgroup s A ⊔ conjSubgroup g A) =
       Nat.card A * Nat.card A * Nat.card A := by
     rw [card_sup_eq_mul_of_commute hc13 (by rw [inf_comm]; exact hA₃S), hScard,
-      card_conjSubgroup]
+      RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   have hSc₂ : Nat.card ↥(A ⊔ conjSubgroup s A ⊔ conjSubgroup (n * s) A) =
       Nat.card A * Nat.card A * Nat.card A := by
     rw [card_sup_eq_mul_of_commute (fun x hx y hy => elemAbelian_mul_comm hQ2
       ((le_sup_left : A ⊔ conjSubgroup s A ≤ _) hx) (hA₂N hy)) (by rw [inf_comm]; exact hA₂S),
-      hScard, card_conjSubgroup]
+      hScard, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   have heq : A ⊔ conjSubgroup s A ⊔ conjSubgroup (n * s) A =
       A ⊔ conjSubgroup s A ⊔ conjSubgroup g A :=
     Subgroup.eq_of_le_of_card_ge (sup_le le_sup_left hA₂N) (by rw [hSc₃, hSc₂])

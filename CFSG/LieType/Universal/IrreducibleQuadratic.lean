@@ -28,3 +28,18 @@ theorem exists_irreducible_quadratic (F : Type*) [Field F] [Finite F] :
     linear_combination -hs
 
 end CFSG.LieType.Universal
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.Exceptional
+variable {k : Type} [Field k] [Finite k] [CharP k 2] {θ : k →+* k} {q : ℕ}
+
+omit [CharP k 2] in
+public theorem involutive_of_card (hk : Nat.card k = q ^ 2) (hθq : ∀ c, θ c = c ^ q) :
+    ∀ c, θ (θ c) = c := by
+  intro c
+  have := Fintype.ofFinite k
+  rw [hθq, hθq, ← pow_mul, ← sq, ← hk, Nat.card_eq_fintype_card]
+  exact FiniteField.pow_card c
+
+end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.Exceptional

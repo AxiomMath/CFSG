@@ -16,9 +16,6 @@ open Equiv Equiv.Perm
 theorem spt_ν₁_mem : ν₁ ∈ normalizer (S₀ : Set A10) :=
   mem_normalizer_of_mem_list (by simp)
 
-theorem spt_ν₂_mem : ν₂ ∈ normalizer (S₀ : Set A10) :=
-  mem_normalizer_of_mem_list (by simp)
-
 theorem spt_a₁_pow_eq_one {i : ℕ} (h : i % 5 = 0) : a₁ ^ i = 1 := by
   rw [pow_eq_pow_mod i a₁_pow, h, pow_zero]
 

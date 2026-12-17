@@ -9,6 +9,10 @@ public import CFSG.Quasithin.H13.U3Local
 public import CFSG.Quasithin.Background.C1PackNat
 public import CFSG.Quasithin.Background.E1Invariance
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.H13.NQSetupDefs
 
 public section
 
@@ -193,15 +197,6 @@ theorem reduced_witness_of_le {G : Type*} [Group G] [Finite G] {E X : Subgroup G
     rw [← hc, hne]
     exact ((h4 (chief_central_of_mulEquiv e.symm hchief)).2).mp h
 
-theorem relIndex_eq_card_map_mk {W : Type*} [Group W] (N K : Subgroup W) [N.Normal] :
-    N.relIndex K = Nat.card (K.map (QuotientGroup.mk' N)) := by
-  have h1 : ((QuotientGroup.mk' N).comp K.subtype).ker = N.subgroupOf K := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    rfl
-  have h2 : ((QuotientGroup.mk' N).comp K.subtype).range = K.map (QuotientGroup.mk' N) := by
-    rw [MonoidHom.range_comp, range_subtype]
-  rw [relIndex, ← h1, index_ker, h2]
-
 theorem closure_odd_le {W : Type*} [Group W] (R : Subgroup W) :
     closure {x | x ∈ R ∧ Odd (orderOf x)} ≤ R :=
   (closure_le _).mpr fun _ hx => hx.1
@@ -264,7 +259,7 @@ theorem radical_two_part (h36 : Vol2Native.A36CoreForSQTKCat)
   obtain ⟨-, hcom, -⟩ := h36 _ hQ' ⊤ htop
   set τ : ↥(⊤ : Subgroup (W ⧸ CFSG.pCore 2 W)) ≃* (W ⧸ CFSG.pCore 2 W) := Subgroup.topEquiv
   have hFτ : (CFSG.fittingSubgroup ↥(⊤ : Subgroup (W ⧸ CFSG.pCore 2 W))).map τ.toMonoidHom =
-      CFSG.fittingSubgroup (W ⧸ CFSG.pCore 2 W) := C1Pack.fittingSubgroup_map_mulEquiv τ
+      CFSG.fittingSubgroup (W ⧸ CFSG.pCore 2 W) := WholeGroup.fittingSubgroup_map_mulEquiv τ
   have hRτ : (CFSG.solvableRadical ↥(⊤ : Subgroup (W ⧸ CFSG.pCore 2 W))).map τ.toMonoidHom =
       CFSG.solvableRadical (W ⧸ CFSG.pCore 2 W) := E1.solvableRadical_map_mulEquiv τ
   have hcardF : Nat.card (CFSG.fittingSubgroup ↥(⊤ : Subgroup (W ⧸ CFSG.pCore 2 W))) =
@@ -310,7 +305,7 @@ theorem radical_two_part (h36 : Vol2Native.A36CoreForSQTKCat)
   refine ⟨fun h4 => ?_, ?_⟩
   · have h1 : (CFSG.pCore 2 W).relIndex (CFSG.solvableRadical W) ∣
         Nat.card (CFSG.solvableRadical (W ⧸ CFSG.pCore 2 W)) := by
-      rw [relIndex_eq_card_map_mk]
+      rw [relIndex_eq_card_map]
       exact card_dvd_of_le hRmap
     rw [hcardR] at h1
     obtain ⟨m, hm⟩ := hodd
@@ -343,17 +338,10 @@ theorem radical_two_part (h36 : Vol2Native.A36CoreForSQTKCat)
       exact le_sSup ⟨inferInstance, hp⟩
     have h1 : (CFSG.pCore 2 ↥Y).index ∣ ((CFSG.pCore 2 W).subgroupOf Y).index := index_dvd_of_le hk
     have h2 : ((CFSG.pCore 2 W).subgroupOf Y).index = Nat.card (Y.map π) :=
-      relIndex_eq_card_map_mk _ _
+      relIndex_eq_card_map _ _
     exact Odd.of_dvd_nat (Odd.of_dvd_nat hFodd (card_dvd_of_le hYF)) (h2 ▸ h1)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isTwoReducedIn_qtnqVc (M : Subgroup G) : IsTwoReducedIn M (qtnqVc M) := by
-  refine isTwoReducedIn_iff_isPrimeReduced_subgroupOf.2 ⟨map_subtype_le _, ?_⟩
-  have hsub : (qtnqVc M).subgroupOf M = primeReducedAggregate (↥M) 2 :=
-    comap_map_eq_self_of_injective M.subtype_injective _
-  rw [hsub]
-  exact isPrimeReduced_primeReducedAggregate 2
 
 theorem snRadicalCentralizer (h36 : Vol2Native.A36CoreForSQTKCat)
     (h3214 : Stmt3_2_14) : StmtSNRadicalCentralizer := by
@@ -363,7 +351,7 @@ theorem snRadicalCentralizer (h36 : Vol2Native.A36CoreForSQTKCat)
   have : IsSimpleGroup G := hs
   have hK : LocalSQTK G := (qtkeCore_of_cat hnab hQ).1
   have hDl := hDf.1
-  have hO2D : pCoreOf 2 D ≠ ⊥ := U3.pCoreOf_ne_bot_of_isFaithfulLocal hDf
+  have hO2D : pCoreOf 2 D ≠ ⊥ := Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful hDf
   have hsqtk : CFSG.SectionRank.IsSQTKCat ↥D := hK D hO2D
   have hDc : D ∈ cComp (D ⊔ T) := cComp_of_isLocal hDl
   have hDtop : CFSG.IsCComponent (⊤ : Subgroup ↥D) := by
@@ -380,9 +368,9 @@ theorem snRadicalCentralizer (h36 : Vol2Native.A36CoreForSQTKCat)
   have hDJ : D ≤ J := le_normalizer
   have hDTJ : D ⊔ T ≤ J := sup_le hDJ hTD
   have hNR : J ≤ normalizer (R.map D.subtype : Set G) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic R
+    Holt.General.NoRelevant.normalizer_le_normalizer_map R
   have hNY : J ≤ normalizer (Y.map D.subtype : Set G) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic Y
+    Holt.General.NoRelevant.normalizer_le_normalizer_map Y
   have hRGD : R.map D.subtype ≤ D := map_subtype_le R
   have hYGR : Y.map D.subtype ≤ R.map D.subtype := map_mono (closure_odd_le R)
   have hYGD : Y.map D.subtype ≤ D := hYGR.trans hRGD
@@ -422,7 +410,7 @@ theorem snRadicalCentralizer (h36 : Vol2Native.A36CoreForSQTKCat)
   have hCn : C.Normal := by
     have hle : D ≤ normalizer ((D ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
       (le_inf le_normalizer (hDJ.trans (hVred.2.1.trans
-        (normalizer_le_normalizer_centralizer V)))).trans inf_normalizer_le_normalizer_inf
+        (normalizer_le_centralizer_normalizer V)))).trans inf_normalizer_le_normalizer_inf
     have h1 := (normal_subgroupOf_iff_le_normalizer (inf_le_left : D ⊓ _ ≤ D)).mpr hle
     exact h1
   have hCtop : C ≠ ⊤ := by

@@ -49,7 +49,7 @@ lemma exists_character_complement
   let sj : SplitMono j := FDRep.splitMono_of_mono j
   obtain ⟨e⟩ := FDRep.exists_iso_biprod_of_splitMono j sj
   refine ⟨cokernel j, ?_⟩
-  simpa only [FDRep.char_biprod_eq_add] using FDRep.char_eq_of_iso e
+  simpa only [FDRep.char_biprod_eq_add] using FDRep.char_iso e
 
 noncomputable def baseChangeComplementIso
     {K L G : Type u}

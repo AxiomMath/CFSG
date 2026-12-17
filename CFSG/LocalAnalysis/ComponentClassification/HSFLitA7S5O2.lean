@@ -185,7 +185,7 @@ theorem oddTwoCoreIn_eq (I : S.Inst) :
       rw [show D = ⟨d, hdM.1⟩ from rfl, H.blockHom5_of_mat I hdM, blk_dCols]
     have hgK : ((n * D * n⁻¹ * D⁻¹ : N) : X) ∈ oddTwoCoreIn N := by
       have h1 : (D : X) * (n : X)⁻¹ * (D : X)⁻¹ ∈ oddTwoCoreIn N :=
-        Inst.conj_mem_oddTwoCoreIn' D.2 (inv_mem hnK)
+        Sec7.conj_mem_oddTwoCoreIn D.2 (inv_mem hnK)
       have := mul_mem hnK h1
       simpa [mul_assoc] using this
     have hc := h8 _ hgK
@@ -242,9 +242,9 @@ theorem factorization_Pre5 (I : S.Inst) : (Nat.card (H.Pre5 I)).factorization 2 
   have h1 := (H.Pre5 I).card_mul_index
   rw [H.index_Pre5 I] at h1
   have h2 := H.factorization_normalizer I
-  rw [← h1, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+  rw [← h1, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
     show (6 : ℕ) = 2 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] at h2
+    add_apply, Nat.Prime.factorization_self Nat.prime_two] at h2
   have h3 : (3 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   omega
 

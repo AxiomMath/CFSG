@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item1611Res2ProofModel
 import CFSG.RankThree.PartTwo.Sec16.Item1611Res2ProofPoint
 import CFSG.RankThree.PartTwo.KFacts.KS18A7M22Proof
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem two_subgroup_facts :
       exact vOne_facts.2.2.2.2.2.2.1
     · exact absurd (hm ▸ hc) (vOneF_not_commute m hm0)
   refine ⟨fun X hX2 hPX hVX => ?_, fun hbot => ?_⟩
-  · rcases le_V_of_invariant (Proof1611Res2.not_three_dvd_card_of_isPGroup_two hX2) hPX with
+  · rcases le_V_of_invariant (not_three_dvd_of_isPGroup_two hX2) hPX with
       h | h
     · exact eq_bot_iff.mpr ((inf_le_inf_right _ h).trans hV1C.le)
     · exfalso

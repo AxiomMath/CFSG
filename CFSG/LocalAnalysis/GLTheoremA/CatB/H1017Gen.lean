@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Th
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.BinaryRank
 public import CFSG.Sporadic.Co1Patterson.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -90,7 +93,7 @@ theorem card_le_of_involution_data_k (k : ℕ)
     have hle : E ≤ F := hcon
     have := Subgroup.card_le_of_le hle
     omega
-  have hfe : ∀ f ∈ F, f * e = e * f := fun f hf => comm_of_elemAbelian hE (hFE hf) heE
+  have hfe : ∀ f ∈ F, f * e = e * f := fun f hf => RankThreeUC.S15.tiPair_comm hE (hFE hf) heE
   set v : X := e * u * e⁻¹ with hvdef
   have hvR : v ∈ R := (Subgroup.le_normalizer_iff.mp hER) e heE u huV.1
   have hvC : v ∈ Subgroup.centralizer (F : Set X) := by
@@ -158,7 +161,7 @@ theorem involution_data_of_conj_k (k : ℕ) {a : X}
     · obtain ⟨_, x, hx, rfl⟩ := a
       obtain ⟨_, y, hy, rfl⟩ := b
       show c x * c y = c y * c x
-      rw [← map_mul, ← map_mul, comm_of_elemAbelian' hF hx hy]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hF hx hy]
     · rintro _ ⟨x, hx, rfl⟩
       show c x ^ 3 = 1
       rw [← map_pow, hF.2 x hx, map_one]
@@ -202,7 +205,7 @@ theorem twoLocalBoundPow_of_mulEquiv {k : ℕ} {G H : Type} [Group G] [Group H] 
     · obtain ⟨_, x, hx, rfl⟩ := a
       obtain ⟨_, y, hy, rfl⟩ := b
       show φ x * φ y = φ y * φ x
-      rw [← map_mul, ← map_mul, comm_of_elemAbelian' hE hx hy]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE hx hy]
     · rintro _ ⟨x, hx, rfl⟩
       show φ x ^ 3 = 1
       rw [← map_pow, hE.2 x hx, map_one]
@@ -213,19 +216,8 @@ section Linear
 
 variable {E V : Type} [CommGroup E] [Finite E] [AddCommGroup V] [Finite V] [Module (ZMod 2) V]
 
-theorem isPGroup_of_elemAbelian3' {X : Type} [Group X] {F : Subgroup X} (hF : IsElemAbelian 3 F) :
-    IsPGroup 3 F := fun g => ⟨1, Subtype.ext (by simpa using hF.2 g g.2)⟩
-
 omit [Finite V] in
 theorem one_apply_lin (v : V) : (1 : V ≃ₗ[ZMod 2] V) v = v := rfl
-
-omit [Finite V] in
-theorem add_self_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [Finite V] in
-theorem neg_eq_self_zmod2 (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, add_self_zmod2]
 
 theorem false_of_invariant_subspace {k : ℕ} (hcard : Nat.card E = 3 ^ k)
     (hpow : ∀ e : E, e ^ 3 = 1) (ρ : E →* (V ≃ₗ[ZMod 2] V)) (hρ : Function.Injective ρ)
@@ -256,7 +248,7 @@ theorem false_of_invariant_subspace {k : ℕ} (hcard : Nat.card E = 3 ^ k)
       have h1 := hfix _ (hstep x hfix v)
       rw [map_sub] at h1
       have h2 : ρ x (ρ x v) = (ρ x v - v) + ρ x v := by rw [← h1]; abel
-      rw [h2, sub_add_eq_add_sub, add_self_zmod2, zero_sub, neg_eq_self_zmod2]
+      rw [h2, sub_add_eq_add_sub, add_self_V, zero_sub, neg_V]
     have h3 : ∀ v, ρ x (ρ x (ρ x v)) = v := fun v => by
       have : ρ x ^ 3 = 1 := by rw [← map_pow, hpow, map_one]
       have h := congrArg (fun φ : V ≃ₗ[ZMod 2] V => φ v) this
@@ -281,11 +273,11 @@ theorem false_of_fixed_vector {k : ℕ} (hcard : Nat.card E = 3 ^ k)
   have := Fintype.ofFinite E
   let P : V →ₗ[ZMod 2] V := ∑ e : E, ((ρ e : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)
   have hP : ∀ w, P w = ∑ e : E, ρ e w := fun w => by
-    simp only [P, LinearMap.sum_apply, LinearEquiv.coe_coe]
+    simp only [P, LinearMap.sum_apply, LinearEquiv.coe_toLinearMap]
   have hodd : ∀ w : V, (Fintype.card E) • w = w := fun w => by
     rw [Fintype.card_eq_nat_card, hcard]
     obtain ⟨m, hm⟩ := (show Odd 3 by decide).pow (n := k)
-    rw [hm, add_smul, one_smul, mul_comm, mul_nsmul, two_nsmul, add_self_zmod2]
+    rw [hm, add_smul, one_smul, mul_comm, mul_nsmul, two_nsmul, add_self_V]
     simp
   have hre : ∀ x : E, ∀ w, P (ρ x w) = P w := fun x w => by
     rw [hP, hP]
@@ -314,7 +306,7 @@ theorem false_of_commuting_involution {k : ℕ} (hcard : Nat.card E = 3 ^ k)
     rw [← mul_apply_eq_comp, hg2, one_apply_lin]
   have hNN : ∀ v, N (N v) = 0 := fun v => by
     rw [hN, hN, map_sub, hgg, show v - g v - (g v - v) = (v + v) - (g v + g v) by abel,
-      add_self_zmod2, add_self_zmod2, sub_self]
+      add_self_V, add_self_V, sub_self]
   have hcomm' : ∀ e v, g (ρ e v) = ρ e (g v) := fun e v => by
     rw [← mul_apply_eq_comp, ← hcomm, mul_apply_eq_comp]
   refine false_of_invariant_subspace hcard hpow ρ hρ hdim (LinearMap.ker N) ?_ ?_ ?_

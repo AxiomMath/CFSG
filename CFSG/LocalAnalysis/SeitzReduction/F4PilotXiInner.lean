@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiInnerV
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Main
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfect
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -144,7 +145,7 @@ theorem not_inner_quot_twistedE6_row (hset : StandardSetting G L) {f : ℕ} (hf 
       obtain ⟨w₀, hw₀2, hw₀m⟩ := E6Pilot.exists_sq_eq_one_mul_inv_mem_center hZ hm₀2
       refine ⟨w₀, hw₀2, fun hw₀Z => ?_, fun x _ => hcentral x⟩
       have h1 : (QuotientGroup.mk w₀ : M ⧸ center M) = 1 := (QuotientGroup.eq_one_iff _).2 hw₀Z
-      rw [E6Pilot.mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
+      rw [mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
       have hu1 : u = 1 := by rw [← eM.apply_symm_apply u, h1, map_one]
       rw [hu1, orderOf_one] at hu
       exact absurd hu (by norm_num)
@@ -176,7 +177,7 @@ theorem not_inner_quot_twistedE6_row (hset : StandardSetting G L) {f : ℕ} (hf 
     obtain ⟨m', hm'w, hm'm⟩ := E6Pilot.exists_commute_of_mk_commute hZ hw'2 hcom
     refine ⟨m', mem_centralizer_singleton_iff.2 hm'w.symm, ?_⟩
     simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, MulEquiv.coe_toMonoidHom]
-    rw [E6Pilot.mk_eq_of_mul_inv_mem_center hm'm, hq₁]
+    rw [mk_eq_of_mul_inv_mem_center hm'm, hq₁]
   have hleG : (centralizer ({w'} : Set M)).map M.subtype ≤ centralizer ({t} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     have hxw := mem_centralizer_singleton_iff.1 hx

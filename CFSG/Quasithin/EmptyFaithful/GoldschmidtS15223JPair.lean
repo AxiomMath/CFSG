@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223JCount
 public import CFSG.Quasithin.EmptyFaithful.S152NDelta
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_swap_mem (hT : IsSylowTwoOf T H) (φ : OTwoQuot H ≃* S152N.W3)
     have h1 := Subgroup.relIndex_mul_relIndex T (H₁ ⊔ H₂) H h (sup_le hP.le₁.2 hP.le₂.2)
     rw [hB, S152N.relIndex_eq_nine hT φ] at h1
     omega
-  obtain ⟨s, hsT, hsB⟩ := IsConcreteLE.not_le_iff_exists.mp hTB
+  obtain ⟨s, hsT, hsB⟩ := not_le_iff_exists_mem_notMem.mp hTB
   refine ⟨s, hsT, ?_⟩
   have hidx : ((H₁ ⊔ H₂).subgroupOf H).index = 2 := hB
   have hmem := (Subgroup.mul_mem_iff_of_index_two hidx
@@ -97,7 +98,7 @@ theorem card_join_pair (hP : IsHPair H V H₁ H₂) {A₁ A₂ : Subgroup G} (h�
   have hinf : imageOTwoQuot H A₁ ⊓ imageOTwoQuot H A₂ = ⊥ :=
     le_bot_iff.mp ((inf_le_inf (imageOTwoQuot_mono h₁) (imageOTwoQuot_mono h₂)).trans
       (image_pair_inf hP).le)
-  have h2 := B2F.card_sup_mul_card_inf_of_commute (imageOTwoQuot_commute
+  have h2 := card_sup_mul_card_inf_of_comm (imageOTwoQuot_commute
     (X := A₁) (Y := A₂) fun x hx y hy => hP.comm x (h₁ hx) y (h₂ hy))
   rw [hinf, Subgroup.card_bot, card_image_eq_two hA₁H c₁, card_image_eq_two hA₂H c₂] at h2
   have h4 : Nat.card ↥(imageOTwoQuot H A₁ ⊔ imageOTwoQuot H A₂) = 4 := by omega

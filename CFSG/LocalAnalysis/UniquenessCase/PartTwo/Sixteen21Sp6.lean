@@ -9,24 +9,24 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 
 public section
 
@@ -37,60 +37,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
 
 namespace Sixteen21
-
-theorem nonempty_lStar_equiv_lBar (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
-    (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) :
-    Nonempty (↥(lStar D.M V₀ V hV L) ≃* ↥(lBar V₀ V hV L)) := by
-  have hMs : D.M ≤ stabTil V₀ V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-  have hLs : L ≤ stabTil V₀ V := h.le.trans hMs
-  have hLs₁ : L ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    h.le.trans (s15_T7_le_stabTil_v1Sub h)
-  let ψ₀ : ↥L →* MulAut (Vtil V₀ V hV) := (actTil V₀ V hV).comp (Subgroup.inclusion hLs)
-  let ψ₁ : ↥L →* MulAut (Vtil (v1Sub D.M V₀ V hV L) V hV) :=
-    (actTil (v1Sub D.M V₀ V hV L) V hV).comp (Subgroup.inclusion hLs₁)
-  have hr₀ : ψ₀.range = barSub V₀ V hV L := by
-    ext φ
-    rw [MonoidHom.mem_range, mem_barSub]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨Subgroup.inclusion hLs x, x.2, rfl⟩
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨⟨g.1, hg⟩, rfl⟩
-  have hr₁ : ψ₁.range = barSub (v1Sub D.M V₀ V hV L) V hV L := by
-    ext φ
-    rw [MonoidHom.mem_range, mem_barSub]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨Subgroup.inclusion hLs₁ x, x.2, rfl⟩
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨⟨g.1, hg⟩, rfl⟩
-  have hker₀ : ψ₀.ker = (F11.CTilde D.M V₀ V).subgroupOf L := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    rw [mem_cTilde_iff hV h.hyp125.pairFacts.le_normalizer]
-    constructor
-    · intro hx
-      exact ⟨h.le x.2, hLs x.2,
-        by simpa [ψ₀, MonoidHom.comp_apply, Subgroup.inclusion] using hx⟩
-    · rintro ⟨-, hh, h1⟩
-      simpa [ψ₀, MonoidHom.comp_apply, Subgroup.inclusion] using h1
-  have hker₁ : ψ₁.ker = (F11.CTilde D.M (v1Sub D.M V₀ V hV L) V).subgroupOf L := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    rw [mem_cTilde_iff hV h.hyp125.pairFacts.le_normalizer]
-    constructor
-    · intro hx
-      exact ⟨h.le x.2, hLs₁ x.2,
-        by simpa [ψ₁, MonoidHom.comp_apply, Subgroup.inclusion] using hx⟩
-    · rintro ⟨-, hh, h1⟩
-      simpa [ψ₁, MonoidHom.comp_apply, Subgroup.inclusion] using h1
-  have hker : ψ₀.ker = ψ₁.ker := by
-    rw [hker₀, hker₁, ← fifteen_two_cent D h1217 h hV]
-  exact ⟨(MulEquiv.subgroupCongr hr₁).symm.trans
-    ((QuotientGroup.quotientKerEquivRange ψ₁).symm.trans
-      ((QuotientGroup.quotientMulEquivOfEq hker).symm.trans
-        ((QuotientGroup.quotientKerEquivRange ψ₀).trans (MulEquiv.subgroupCongr hr₀))))⟩
 
 theorem exists_orderOf_fix_of_index_lt {U : Type*} [Group U] [Finite U]
     {X : Subgroup (MulAut U)} {p : ℕ} (hp : p.Prime)
@@ -130,7 +76,7 @@ theorem card_vStar_of_case8 {D : Data G} {V₀ V L : Subgroup G} (hV : IsElemAbe
   have hsq : ∀ w : ↥(⊤ : Subgroup (vStar D.M V₀ V hV L)), w ^ 2 = 1 := by
     intro w
     refine Subtype.ext ?_
-    simpa using s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
+    simpa using s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
       (w : vStar D.M V₀ V hV L)
   have hcard :=
     CFSG.Quasithin.card_eq_two_pow_rk (V := ↥(⊤ : Subgroup (vStar D.M V₀ V hV L))) hsq

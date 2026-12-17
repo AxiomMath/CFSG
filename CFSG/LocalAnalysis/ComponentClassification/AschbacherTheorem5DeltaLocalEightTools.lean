@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveLift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,7 +47,7 @@ theorem quasisimple_of_altThree (hyp : Hyp61 G D r Abar) {a : Fin r} {Tb : Subgr
       (Five.le_normalizer_of_iSup hcomm hgen l)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((K l).subgroupOf B) with h | h
   · exfalso
-    apply component_ne_bot (hK l).1
+    apply LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top (hK l).1
     exact (Subgroup.subgroupOf_eq_bot.mp h).eq_bot_of_le hle
   · have hKB : K l = B := le_antisymm hle (Subgroup.subgroupOf_eq_top.mp h)
     rw [← hKB]
@@ -94,7 +96,7 @@ theorem centralizes_of_sq_normalizes {a : Fin r} {V U T : Subgroup G}
     have hpUT : p ∈ U ⊔ T := by
       rw [hVeq]
       exact hp.1
-    obtain ⟨u, hu, t₀, ht₀, rfl⟩ := Exclusion.product_mem_of_sup hTUn hpUT
+    obtain ⟨u, hu, t₀, ht₀, rfl⟩ := exists_mul_of_sup hTUn hpUT
     have hu' : (y * y) * u * (y * y)⁻¹ = u := by
       calc (y * y) * u * (y * y)⁻¹ = y * (y * u * y⁻¹) * y⁻¹ := by group
         _ = u := by rw [hyU u hu, hyU u hu]
@@ -139,7 +141,7 @@ theorem centralizes_of_sq_normalizes {a : Fin r} {V U T : Subgroup G}
         simpa using this
       rw [pow_succ', pow_mul, pow_two]
       exact h1
-    have hZ2 := Five.isPGroup_zpowers_of_pow hk'
+    have hZ2 := HSFLit.Sec8.isPGroup_zpowers_of_pow hk'
     have hPN : IsSylowOf 2 (bar D P) (bar D A ⊓ Subgroup.normalizer (bar D P : Set (Bar D))) :=
       hPsyl.of_le (le_inf hPsyl.le Subgroup.le_normalizer) inf_le_left
     obtain ⟨c, hc, hcle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hPN hZ2

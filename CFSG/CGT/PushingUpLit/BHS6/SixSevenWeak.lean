@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.SixSix
 public import CFSG.CGT.PushingUpLit.BHS6.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -46,7 +50,7 @@ theorem mem_centralizer_of_odd_of_centralizes_pCoreOf {E : Subgroup Γ} (hchar :
     x ∈ Subgroup.centralizer (E : Set Γ) := by
   rw [Subgroup.mem_centralizer_iff]
   intro e he
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hxe : ⁅x, e⁆ ∈ E := by
     have h1 : x * e * x⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hxE e).mp he
     have : ⁅x, e⁆ = (x * e * x⁻¹) * e⁻¹ := rfl
@@ -97,7 +101,7 @@ theorem six_seven_of_le_R (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBloc
   obtain ⟨g, hg, hF'⟩ := hF
   have hT₀ : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hT' : IsSylowOf 2 (conjSub g T) G :=
-    isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT₀ hg)
+    AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT₀ hg)
   have hcharE : CharTwo E := charTwo_of_isBTBlock hG hT hE
   have hcharF : CharTwo F := charTwo_of_isBTBlock hG hT' hF'
   rw [blockW_eq_pCoreOf hE] at hFR
@@ -111,11 +115,11 @@ theorem six_seven_of_le_R (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBloc
   have hFG : F ≤ G := hF'.le
   have hFW : F ≤ Subgroup.normalizer (W : Set Γ) :=
     hFN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
-  have hFW' : F ≤ Subgroup.normalizer (W' : Set Γ) := le_normalizer_pCoreOf_self F
+  have hFW' : F ≤ Subgroup.normalizer (W' : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore F
   have hWQ : W ≤ Q := by
     have := (six_four_a hG hT hE).2
     rw [blockW_eq_pCoreOf hE] at this
-    exact this.trans (C1GN.omegaOneCenterOf_le_self _)
+    exact this.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hQF : Q ≤ Subgroup.normalizer (F : Set Γ) := pCoreOf_le_normalizer_of_isBTBlock hT' hF'
   by_cases h1 : F ≤ Subgroup.centralizer (W : Set Γ)
   · left
@@ -164,7 +168,7 @@ theorem six_seven_of_le_R (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBloc
   have hN₀inv : ∀ x ∈ F, ∀ y ∈ (W ⊓ W' ⊔ W' ⊓ Subgroup.centralizer (F : Set Γ) : Subgroup Γ),
       x * y * x⁻¹ ∈ (W ⊓ W' ⊔ W' ⊓ Subgroup.centralizer (F : Set Γ) : Subgroup Γ) := by
     intro x hx y hy
-    obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup' hacomm hy
+    obtain ⟨a, ha, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hacomm hy
     have hxc : x * c = c * x := Subgroup.mem_centralizer_iff.mp (hC'z hc) x hx
     have h3 : x * (a * c) * x⁻¹ = (x * a * x⁻¹) * c := by
       calc x * (a * c) * x⁻¹ = (x * a * x⁻¹) * (x * c * x⁻¹) := by group
@@ -203,7 +207,7 @@ theorem six_seven_of_le_R (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBloc
             intro x hx f hf
             have hx' : x ∈ (W ⊓ W' ⊔ W' ⊓ Subgroup.centralizer (F : Set Γ) : Subgroup Γ) := by
               rw [h]; exact hx
-            obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup' hacomm hx'
+            obtain ⟨a, ha, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hacomm hx'
             have hfc : f * c = c * f := Subgroup.mem_centralizer_iff.mp (hC'z hc) f hf
             have h4 : ⁅a * c, f⁆ = ⁅a, f⁆ := by
               calc ⁅a * c, f⁆ = a * (c * f * c⁻¹) * a⁻¹ * f⁻¹ := by
@@ -214,7 +218,7 @@ theorem six_seven_of_le_R (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBloc
             exact hWF (Subgroup.commutator_mem_commutator (Subgroup.mem_inf.mp ha).1 hf)
       exact hle.trans inf_le_left
   have hEstab : E ≤ stabQN G W Q := fun x hx =>
-    ⟨hEG hx, le_normalizer_pCoreOf_self E hx,
+    ⟨hEG hx, AGLEmbeddingD2.le_normalizer_twoCore E hx,
       fun q hq => commutator_le_of_isBTBlock hT hE x hx q hq⟩
   have hFstab : F ≤ stabQN G W Q := fun x hx =>
     ⟨hFG hx, hFW hx, fun q hq => hW'W (commutator_le_of_isBTBlock hT' hF' x hx q hq)⟩

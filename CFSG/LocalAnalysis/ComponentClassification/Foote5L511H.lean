@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -82,7 +86,7 @@ theorem card_centralizer_Q_le_two (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
     rwa [inv_inv] at h1
   have hP'mem : ∀ x ∈ P', x ∈ S₁ ∧ x ∈ coreActionKernel (footeF L₀ r) := by
     intro x hx
-    rw [hP'def, mem_conjugate_iff] at hx
+    rw [hP'def, SolAltLit.mem_conjugate_iff_conj] at hx
     have hx' := mem_inf.mp hx
     refine ⟨?_, ?_⟩
     · have h1 := (mem_normalizer_iff.mp hnS₁ _).mp hx'.1
@@ -91,24 +95,24 @@ theorem card_centralizer_Q_le_two (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
       exact hx'.2
   have hTI : P ⊓ P' = ⊥ := by
     by_contra hne
-    have hPn : S₁ ≤ normalizer (P : Set G) := le_normalizer_of_conj_mem fun s hs x hx =>
+    have hPn : S₁ ≤ normalizer (P : Set G) := le_normalizer_of_conj fun s hs x hx =>
       mem_inf.mpr ⟨mul_mem (mul_mem hs (mem_inf.mp hx).1) (inv_mem hs),
         (mem_normalizer_iff.mp (normalizer_le_normalizer_coreActionKernel L (hS₁N hs)) x).mp
           (mem_inf.mp hx).2⟩
-    have hP'n : S₁ ≤ normalizer (P' : Set G) := le_normalizer_of_conj_mem fun s hs x hx => by
-      rw [hP'def, mem_conjugate_iff] at hx ⊢
+    have hP'n : S₁ ≤ normalizer (P' : Set G) := le_normalizer_of_conj fun s hs x hx => by
+      rw [hP'def, SolAltLit.mem_conjugate_iff_conj] at hx ⊢
       have h1 := (mem_normalizer_iff.mp (hPn (hnS₁' s hs)) _).mp hx
       rwa [show n⁻¹ * s * n * (n⁻¹ * x * n⁻¹⁻¹) * (n⁻¹ * s * n)⁻¹ =
         n⁻¹ * (s * x * s⁻¹) * n⁻¹⁻¹ by group] at h1
     have hPP'n : S₁ ≤ normalizer ((P ⊓ P' : Subgroup G) : Set G) :=
-      le_normalizer_of_conj_mem fun s hs x hx => mem_inf.mpr
+      le_normalizer_of_conj fun s hs x hx => mem_inf.mpr
         ⟨(mem_normalizer_iff.mp (hPn hs) x).mp (mem_inf.mp hx).1,
           (mem_normalizer_iff.mp (hP'n hs) x).mp (mem_inf.mp hx).2⟩
     obtain ⟨w, hwPP, hw2, hwZ⟩ := exists_involution_center hS₁
       (inf_le_left.trans inf_le_left) hPP'n hne
     have hwP := (mem_inf.mp hwPP).1
     have hwP' := (mem_inf.mp hwPP).2
-    rw [hP'def, mem_conjugate_iff, inv_inv] at hwP'
+    rw [hP'def, SolAltLit.mem_conjugate_iff_conj, inv_inv] at hwP'
     set w' := n⁻¹ * w * n with hw'def
     have hw'2 : orderOf w' = 2 := by
       have h1 : n⁻¹ * w * n = MulAut.conj n⁻¹ w := by rw [MulAut.conj_apply, inv_inv]
@@ -182,7 +186,7 @@ theorem card_centralizer_Q_le_two (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
   have hP'2 : Nat.card P' ≤ 2 := by
     by_cases hex : ∃ p₀ ∈ P', actG L ε p₀ = β
     · obtain ⟨p₀, hp₀, hp₀β⟩ := hex
-      refine (SmallLocal.card_le_of_forall_mem_finset ({1, p₀} : Finset G) fun p hp => ?_).trans
+      refine (card_le_of_forall_mem_finset ({1, p₀} : Finset G) fun p hp => ?_).trans
         Finset.card_le_two
       rcases hact p hp with h1 | h1
       · rw [hP'1 p hp h1]
@@ -194,7 +198,7 @@ theorem card_centralizer_Q_le_two (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
         rw [← h2]
         exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
     · push Not at hex
-      refine (SmallLocal.card_le_of_forall_mem_finset ({1} : Finset G) fun p hp => ?_).trans
+      refine (card_le_of_forall_mem_finset ({1} : Finset G) fun p hp => ?_).trans
         (by simp)
       rcases hact p hp with h1 | h1
       · rw [hP'1 p hp h1]
@@ -203,7 +207,7 @@ theorem card_centralizer_Q_le_two (hKF : Foote5FieldCentralizerC) (h𝕊 : Foote
   have hXP : Q ⊓ centralizer ({r} : Set G) ≤ P := fun x hx =>
     mem_inf.mpr ⟨hXS₁ hx, h.Q_le (mem_inf.mp hx).1⟩
   calc Nat.card ↥(Q ⊓ centralizer ({r} : Set G)) ≤ Nat.card P := card_le_of_le hXP
-    _ = Nat.card P' := (card_conjugate_eq_card P n⁻¹).symm
+    _ = Nat.card P' := (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card P n⁻¹).symm
     _ ≤ 2 := hP'2
 
 end Sec5

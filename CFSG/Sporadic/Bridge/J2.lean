@@ -13,11 +13,6 @@ namespace CFSG.Sporadic.Bridge.J2
 
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti
 
-theorem generatorCount_eq : Sporadic.j2Presentation.generatorCount = 2 := by
-  simp
-
-private theorem presentation_eq : SporadicName.J2.presentation = Sporadic.j2Presentation := rfl
-
 theorem relatorLetters_eq : Sporadic.j2Presentation.relatorLetters = [r₁L, r₂L, r₃L] := by
   simp [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def,
     Sporadic.j2Presentation_transcribed, FreeGroup.invRev, r₁L, r₂L, r₃L, wL]
@@ -124,12 +119,12 @@ theorem gzVal_closure {f : ℕ} (hf : f < 16893) (hxy : J2Data.fxB f = J2Data.fy
     Sporadic.j2Presentation.relators [gWord, zWord] J2Data.wordsB (relators_mem _)
     subWords_eval
     (by
-      rw [codes_relators, relatorLetters_eq, generatorCount_eq]
+      rw [codes_relators, relatorLetters_eq, TauCeti.Sporadic.j2Presentation_generatorCount]
       decide +kernel)
-    (by rw [codes_subWords, generatorCount_eq]; exact J2Data.factsB_all)
+    (by rw [codes_subWords, TauCeti.Sporadic.j2Presentation_generatorCount]; exact J2Data.factsB_all)
     (by rw [codes_subWords]; exact J2Data.weightsG_all)
     (by rw [codes_subWords]; exact J2Data.weightsZ_all) hf hxy
-    (by rw [hc, generatorCount_eq])
+    (by rw [hc, TauCeti.Sporadic.j2Presentation_generatorCount])
 
 theorem closure_facts :
     J2Data.fxB 16890 = J2Data.fyB 16890 ∧ J2Data.fcB 16890 = 4 ∧
@@ -177,11 +172,11 @@ theorem index_le :
         rw [zElt_eq_one]
         exact Subgroup.one_mem _)
     (by
-      rw [codes_relators, relatorLetters_eq, generatorCount_eq]
+      rw [codes_relators, relatorLetters_eq, TauCeti.Sporadic.j2Presentation_generatorCount]
       decide +kernel)
     J2Data.live_zero (by norm_num)
-    (by rw [codes_subWords, generatorCount_eq]; exact J2Data.facts_all)
-    (by rw [generatorCount_eq]; exact J2Data.cover_all)
+    (by rw [codes_subWords, TauCeti.Sporadic.j2Presentation_generatorCount]; exact J2Data.facts_all)
+    (by rw [TauCeti.Sporadic.j2Presentation_generatorCount]; exact J2Data.cover_all)
   rw [J2Data.liveCount_eq] at h
   exact h
 
@@ -194,7 +189,7 @@ theorem tauCeti_finite_card_le :
     Finite SporadicName.J2.Group ∧ Nat.card SporadicName.J2.Group ≤ 604800 := by
   show Finite SporadicName.J2.presentation.Group ∧
     Nat.card SporadicName.J2.presentation.Group ≤ 604800
-  rw [presentation_eq]
+  rw [SporadicName.presentation_J2]
   exact finite_card_le
 
 @[expose] noncomputable def img (i : ℕ) : ↥seedGroup := ⟨presU i, presU_mem i⟩
@@ -223,11 +218,11 @@ theorem toNative_surjective : Function.Surjective toNative := by
     induction hz using Subgroup.closure_induction with
     | mem z hz =>
       rcases hz with rfl | hz
-      · obtain ⟨x, hx⟩ := exists_toNative_eq wA (by rw [generatorCount_eq]; decide +kernel)
+      · obtain ⟨x, hx⟩ := exists_toNative_eq wA (by rw [TauCeti.Sporadic.j2Presentation_generatorCount]; decide +kernel)
         exact ⟨x, hx.trans uA_eq.symm⟩
       · rw [Set.mem_singleton_iff] at hz
         subst hz
-        obtain ⟨x, hx⟩ := exists_toNative_eq wB (by rw [generatorCount_eq]; decide +kernel)
+        obtain ⟨x, hx⟩ := exists_toNative_eq wB (by rw [TauCeti.Sporadic.j2Presentation_generatorCount]; decide +kernel)
         exact ⟨x, hx.trans uB_eq.symm⟩
     | one => exact ⟨1, by rw [map_one, Subgroup.coe_one]⟩
     | mul x y _ _ ihx ihy =>
@@ -247,7 +242,7 @@ theorem nonempty_mulEquiv :
   obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective toNative toNative_surjective hcard
     le_card_seedGroup
   show Nonempty (Blueprint.NativeSporadic.J2 ≃* SporadicName.J2.presentation.Group)
-  rw [presentation_eq]
+  rw [SporadicName.presentation_J2]
   exact ⟨nativeEquiv.trans e⟩
 
 end CFSG.Sporadic.Bridge.J2

@@ -179,7 +179,7 @@ theorem mem_l2S_iff (v : Ω) : memS (l2S RN) v.val = true ↔ Δ.dist x0 v = 2 :
   have key : memS (l2S RN) v.val = true ↔ ¬ (v.val = 0 ∨ v.val = 1 ∨ v.val = 2 ∨
       memS (pl RN 0) v.val = true ∨ memS (l3S RN) v.val = true) := by
     unfold l2S
-    rw [memS_land, memS_xor, memS_land, memS_ptsS v.isLt, memS_lor, memS_lor, memS_lor, memS_lor,
+    rw [CFSG.KS.RouteP.memS_land, memS_xor, CFSG.KS.RouteP.memS_land, memS_ptsS v.isLt, memS_lor, memS_lor, memS_lor, memS_lor,
       memS_single (by decide) v.isLt, memS_single (by decide) v.isLt,
       memS_single (by decide) v.isLt]
     cases memS (pl RN 0) v.val <;> cases memS (l3S RN) v.val <;> simp
@@ -237,17 +237,17 @@ theorem mem_ent_iff {e : Nat} (he : e < 181) :
   have hlt : eU (RE e) < 920808 := h1 ▸ eW_lt _ (lok_of_letters hw) (by decide)
   have hv : (entPt e).val = eU (RE e) := Nat.mod_eq_of_lt hlt
   refine ⟨hv, fun v => ?_⟩
-  rw [h2, memS_land, Bool.and_eq_true, mem_imgW_iff hw (h1.trans hv.symm) v]
+  rw [h2, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_imgW_iff hw (h1.trans hv.symm) v]
 
-theorem tgt0 : tgt RN 0 = Nat.land (pl RN 0) (pl RN 3) := rfl
-theorem tgt1 : tgt RN 1 = Nat.land (pl RN 3) (l2S RN) := rfl
-theorem tgt2 : tgt RN 2 = Nat.land (pl RN 4) (l2S RN) := rfl
-theorem tgt3 : tgt RN 3 = Nat.land (pl RN 4) (l3S RN) := rfl
-theorem tgt4 : tgt RN 4 = Nat.land (pl RN 5) (l2S RN) := rfl
-theorem tgt5 : tgt RN 5 = Nat.land (pl RN 5) (l3S RN) := rfl
-theorem src1 : src RN 1 = Nat.land (pl RN 0) (pl RN 3) := rfl
-theorem src3 : src RN 3 = Nat.land (pl RN 4) (l2S RN) := rfl
-theorem src5 : src RN 5 = Nat.land (pl RN 5) (l2S RN) := rfl
+theorem tgt0 : tgt RN 0 = Nat.land (pl RN 0) (pl RN 3) := by decide +kernel
+theorem tgt1 : tgt RN 1 = Nat.land (pl RN 3) (l2S RN) := by decide +kernel
+theorem tgt2 : tgt RN 2 = Nat.land (pl RN 4) (l2S RN) := by decide +kernel
+theorem tgt3 : tgt RN 3 = Nat.land (pl RN 4) (l3S RN) := by decide +kernel
+theorem tgt4 : tgt RN 4 = Nat.land (pl RN 5) (l2S RN) := by decide +kernel
+theorem tgt5 : tgt RN 5 = Nat.land (pl RN 5) (l3S RN) := by decide +kernel
+theorem src1 : src RN 1 = Nat.land (pl RN 0) (pl RN 3) := by decide +kernel
+theorem src3 : src RN 3 = Nat.land (pl RN 4) (l2S RN) := by decide +kernel
+theorem src5 : src RN 5 = Nat.land (pl RN 5) (l2S RN) := by decide +kernel
 
 theorem span_preconnected {g lo hi : Nat} (hg : g % 2 = 0) (hhi : hi ≤ 181) (hlo : lo < hi)
     (hgrp : grpOK RN RE g lo hi = true) (hroot : rootOK RE lo hi = true) {S : Set Ω}
@@ -304,48 +304,48 @@ theorem cover_witness {g lo hi : Nat} (hg : g % 2 = 1) (hhi : hi ≤ 181)
 theorem ronan_Q_connected : (Δ.induce (Δ.commonNeighbors x0 y2)).Preconnected :=
   span_preconnected (g := 0) (lo := 0) (hi := 7) rfl (by decide) (by decide) grpCk0
     CFSG.KD.RouteP.RonanCk.root0 fun v => by
-      rw [tgt0, memS_land, Bool.and_eq_true, mem_pl0_iff, mem_pl3_iff,
+      rw [tgt0, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl0_iff, mem_pl3_iff,
         SimpleGraph.mem_commonNeighbors]
 
 theorem ronan_A3_connected_a :
     (Δ.induce {c | Δ.Adj y3a c ∧ Δ.dist x0 c = 2}).Preconnected :=
   span_preconnected (g := 2) (lo := 26) (hi := 71) rfl (by decide) (by decide) grpCk2
     CFSG.KD.RouteP.RonanCk.root2 fun v => by
-      rw [tgt2, memS_land, Bool.and_eq_true, mem_pl4_iff, mem_l2S_iff]
+      rw [tgt2, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl4_iff, mem_l2S_iff]
       exact Iff.rfl
 
 theorem ronan_A3_connected_b :
     (Δ.induce {c | Δ.Adj y3b c ∧ Δ.dist x0 c = 2}).Preconnected :=
   span_preconnected (g := 4) (lo := 105) (hi := 149) rfl (by decide) (by decide) grpCk4
     CFSG.KD.RouteP.RonanCk.root4 fun v => by
-      rw [tgt4, memS_land, Bool.and_eq_true, mem_pl5_iff, mem_l2S_iff]
+      rw [tgt4, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl5_iff, mem_l2S_iff]
       exact Iff.rfl
 
 theorem ronan_P_witness {y : Ω} (hy : Δ.dist x0 y = 2) (hadj : Δ.Adj y2 y) :
     ∃ c, Δ.Adj x0 c ∧ Δ.Adj c y2 ∧ Δ.Adj c y := by
   have hv : memS (tgt RN 1) y.val = true := by
-    rw [tgt1, memS_land, Bool.and_eq_true, mem_pl3_iff, mem_l2S_iff]
+    rw [tgt1, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl3_iff, mem_l2S_iff]
     exact ⟨hadj, hy⟩
   obtain ⟨e, hA, hs⟩ := cover_witness (g := 1) (lo := 7) (hi := 26) rfl (by decide) grpCk1 hv
-  rw [src1, memS_land, Bool.and_eq_true, mem_pl0_iff, mem_pl3_iff] at hs
+  rw [src1, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl0_iff, mem_pl3_iff] at hs
   exact ⟨entPt e, hs.1, hs.2.symm, hA⟩
 
 theorem ronan_Hp_witness_a {y : Ω} (hy : Δ.dist x0 y = 3) (hadj : Δ.Adj y3a y) :
     ∃ h, Δ.dist x0 h = 2 ∧ Δ.Adj h y3a ∧ Δ.Adj h y := by
   have hv : memS (tgt RN 3) y.val = true := by
-    rw [tgt3, memS_land, Bool.and_eq_true, mem_pl4_iff, mem_l3S_iff]
+    rw [tgt3, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl4_iff, mem_l3S_iff]
     exact ⟨hadj, hy⟩
   obtain ⟨e, hA, hs⟩ := cover_witness (g := 3) (lo := 71) (hi := 105) rfl (by decide) grpCk3 hv
-  rw [src3, memS_land, Bool.and_eq_true, mem_pl4_iff, mem_l2S_iff] at hs
+  rw [src3, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl4_iff, mem_l2S_iff] at hs
   exact ⟨entPt e, hs.2, hs.1.symm, hA⟩
 
 theorem ronan_Hp_witness_b {y : Ω} (hy : Δ.dist x0 y = 3) (hadj : Δ.Adj y3b y) :
     ∃ h, Δ.dist x0 h = 2 ∧ Δ.Adj h y3b ∧ Δ.Adj h y := by
   have hv : memS (tgt RN 5) y.val = true := by
-    rw [tgt5, memS_land, Bool.and_eq_true, mem_pl5_iff, mem_l3S_iff]
+    rw [tgt5, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl5_iff, mem_l3S_iff]
     exact ⟨hadj, hy⟩
   obtain ⟨e, hA, hs⟩ := cover_witness (g := 5) (lo := 149) (hi := 181) rfl (by decide) grpCk5 hv
-  rw [src5, memS_land, Bool.and_eq_true, mem_pl5_iff, mem_l2S_iff] at hs
+  rw [src5, CFSG.KS.RouteP.memS_land, Bool.and_eq_true, mem_pl5_iff, mem_l2S_iff] at hs
   exact ⟨entPt e, hs.2, hs.1.symm, hA⟩
 
 theorem ronan_dist_x0_eq_three_of_adj_y4a {y : Ω} (hadj : Δ.Adj y4a y) : Δ.dist x0 y = 3 :=

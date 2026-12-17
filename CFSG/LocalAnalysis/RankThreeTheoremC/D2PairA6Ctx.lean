@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.P
 import CFSG.LocalAnalysis.RankThreeUC.StronglyEmbedded
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2Ambient3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3Irr
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

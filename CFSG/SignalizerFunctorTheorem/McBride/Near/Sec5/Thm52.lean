@@ -62,7 +62,7 @@ theorem exists_not_kOf_le (h : Counterexample p A θ) {X : Subgroup G}
     have hnormW : thetaOf θ B ≤ Subgroup.normalizer (W : Set G) := by
       refine Thm52Aux.le_normalizer_iSup _ fun b => Thm52Aux.le_normalizer_iSup _ fun hb =>
         Thm52Aux.le_normalizer_iSup _ fun hb1 => ?_
-      exact (thetaOf_le_apply hb hb1).trans (Thm52Aux.le_normalizer_kOf (θ b))
+      exact (thetaOf_le_apply hb hb1).trans (Thm41Aux.le_normalizer_kOf (θ b))
     exact hkW ▸ hnormW.trans (Thm52Aux.normalizer_le_normalizer_kOf W)
   have hnorm : ∀ b ∈ A, b ≠ 1 → θ b ≤ Subgroup.normalizer (kOf X : Set G) := by
     intro b hb hb1

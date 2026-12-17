@@ -1,28 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Interface
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.AutGamma
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma dvd_six_of_dvd_twelve_of_not_four {b : ℕ} (h : b ∣ 12) (h4 : ¬ 4 ∣ b) :
-    b ∣ 6 := by
-  have hb : b ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases b <;> first
-    | (exfalso; norm_num at h4; done)
-    | (exfalso; norm_num at h; done)
-    | norm_num
-
-private lemma dvd_four_of_dvd_twelve_of_not_three {b : ℕ} (h : b ∣ 12) (h3 : ¬ 3 ∣ b) :
-    b ∣ 4 := by
-  have hb : b ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases b <;> first
-    | (exfalso; norm_num at h3; done)
-    | (exfalso; norm_num at h; done)
-    | norm_num
 
 private lemma twelve_dvd_of_lcm_eq_twelve_of_dvd_two {m k : ℕ} (hlcm : lcm m k = 12)
     (hm : m ∣ 2) : 12 ∣ k := by
@@ -31,14 +16,14 @@ private lemma twelve_dvd_of_lcm_eq_twelve_of_dvd_two {m k : ℕ} (hlcm : lcm m k
   have hm4 : m ∣ 4 := hm.trans (by norm_num)
   have h4k : 4 ∣ k := by
     by_contra h4
-    have hk6 : k ∣ 6 := dvd_six_of_dvd_twelve_of_not_four hk12 h4
+    have hk6 : k ∣ 6 := dvd_six_of_dvd_twelve hk12 h4
     have hle : lcm m k ∣ 6 := lcm_dvd hm6 hk6
     rw [hlcm] at hle
     have : (12 : ℕ) ≤ 6 := Nat.le_of_dvd (by norm_num) hle
     omega
   have h3k : 3 ∣ k := by
     by_contra h3
-    have hk4 : k ∣ 4 := dvd_four_of_dvd_twelve_of_not_three hk12 h3
+    have hk4 : k ∣ 4 := dvd_four_of_dvd_twelve hk12 h3
     have hle : lcm m k ∣ 4 := lcm_dvd hm4 hk4
     rw [hlcm] at hle
     have : (12 : ℕ) ≤ 4 := Nat.le_of_dvd (by norm_num) hle
@@ -58,7 +43,7 @@ private lemma orderOf_ne_twelve_of_sign_one (σ : Equiv.Perm (Fin 8)) (hσ : ord
     by_contra h
     push Not at h
     have h6 : ∀ b ∈ σ.cycleType, b ∣ 6 :=
-      fun b hb => dvd_six_of_dvd_twelve_of_not_four (hdvd b hb) (h b hb)
+      fun b hb => dvd_six_of_dvd_twelve (hdvd b hb) (h b hb)
     have hle : σ.cycleType.lcm ∣ 6 := Multiset.lcm_dvd.2 h6
     rw [hlcm] at hle
     have : (12 : ℕ) ≤ 6 := Nat.le_of_dvd (by norm_num) hle
@@ -67,7 +52,7 @@ private lemma orderOf_ne_twelve_of_sign_one (σ : Equiv.Perm (Fin 8)) (hσ : ord
     by_contra h
     push Not at h
     have h4 : ∀ b ∈ σ.cycleType, b ∣ 4 :=
-      fun b hb => dvd_four_of_dvd_twelve_of_not_three (hdvd b hb) (h b hb)
+      fun b hb => dvd_four_of_dvd_twelve (hdvd b hb) (h b hb)
     have hle : σ.cycleType.lcm ∣ 4 := Multiset.lcm_dvd.2 h4
     rw [hlcm] at hle
     have : (12 : ℕ) ≤ 4 := Nat.le_of_dvd (by norm_num) hle

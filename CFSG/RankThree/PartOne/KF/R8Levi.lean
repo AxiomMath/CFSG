@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KF.R8Final
 public import CFSG.RankThree.PartOne.KF.R5Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -57,7 +60,7 @@ theorem det_blk8 (X : Matrix.SpecialLinearGroup (Fin 2) (Qext K)) :
   have h : ((blk8 X : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) : QV K (Fin 2) →ₗ[K] QV K (Fin 2)) =
       (Matrix.toLin' (X : Matrix (Fin 2) (Fin 2) (Qext K))).restrictScalars K :=
     LinearMap.ext fun v => rfl
-  rw [h, LinearMap.det_restrictScalars, LinearMap.det_toLin', X.2, map_one]
+  rw [h, LinearMap.det_restrictScalars, Matrix.toLin'_apply', Matrix.det_mulVecLin, X.2, map_one]
   simp
 
 @[expose] noncomputable def blk8M :
@@ -211,9 +214,9 @@ theorem ker_phi8 {z : (Qext K)ˣ} (hz : (z : Qext K) ∉ Set.range (algebraMap K
     refine LinearEquiv.ext fun v => ?_
     show X.mulVec v = ((g : ↥(M8 K)) : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) v
     have := congrArg (fun f : QV K (Fin 2) →ₗ[Qext K] QV K (Fin 2) => f v)
-      (Matrix.toLin'_toMatrix' (toK' ((g : ↥(M8 K)) : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) hg' :
+      (LinearMap.mulVecLin_toMatrix' (toK' ((g : ↥(M8 K)) : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) hg' :
         QV K (Fin 2) →ₗ[Qext K] QV K (Fin 2)))
-    simp only [Matrix.toLin'_apply] at this
+    simp only [Matrix.mulVecLin_apply] at this
     exact this
   · rintro ⟨X, hX⟩
     apply Units.ext
@@ -227,7 +230,7 @@ theorem ker_phi8 {z : (Qext K)ˣ} (hz : (z : Qext K) ∉ Set.range (algebraMap K
       show ((g : ↥(M8 K)) : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) v = _
       rw [← hX]
       rfl
-    rw [hlin, LinearMap.det_toLin', X.2]
+    rw [hlin, Matrix.toLin'_apply', Matrix.det_mulVecLin, X.2]
 
 theorem perfectResidual_centralizer_b8 (hK : 4 ≤ Nat.card (Qext K)) {z : (Qext K)ˣ}
     (hz : (z : Qext K) ∉ Set.range (algebraMap K (Qext K)))
@@ -251,13 +254,13 @@ theorem isQuasisimple_perfectResidual_centralizer_b8 (hK : 4 ≤ Nat.card (Qext 
     IsQuasisimple ↥(inSubgroup perfectResidual
       (Subgroup.centralizer ({bM8 z hmem} : Set ↥(M8 K)))) := by
   rw [perfectResidual_centralizer_b8 hK hz hmem]
-  exact isQuasisimple_of_mulEquiv (MonoidHom.ofInjective blk8M_injective)
+  exact LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective blk8M_injective)
     (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le (k := Qext K) (m := 2) le_rfl hK)
 
 theorem card_center_range_blk8M :
     Nat.card (Subgroup.center ↥((blk8M (K := K)).range)) = 1 := by
-  rw [← card_center_mulEquiv (MonoidHom.ofInjective blk8M_injective)]
-  exact card_center_SL_two
+  rw [← card_center_congr (MonoidHom.ofInjective blk8M_injective)]
+  exact LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two
 
 theorem mem_T8_iff {p : ℕ} {g : ↥(M8 K)} :
     g ∈ T8 p K ↔ ∃ a b : (Qext K)ˣ, a ^ p = 1 ∧ b ^ p = 1 ∧
@@ -408,7 +411,7 @@ theorem T8_conj_rootU8 {p : ℕ} {g : ↥(M8 K)} (hg : g ∈ T8 p K) :
 
 theorem T8_le_normalizer_rootU8 {p : ℕ} :
     T8 p K ≤ Subgroup.normalizer (rootU8 K : Set ↥(M8 K)) := fun g hg =>
-  mem_normalizer_of_conj_mem (T8_conj_rootU8 hg) (fun y hy => by
+  mem_normalizer_of_both (T8_conj_rootU8 hg) (fun y hy => by
     have := T8_conj_rootU8 ((T8 p K).inv_mem hg) y hy
     simpa using this)
 

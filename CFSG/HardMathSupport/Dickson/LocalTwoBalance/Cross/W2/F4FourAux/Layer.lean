@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Basic
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,34 +16,6 @@ open Subgroup CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 open scoped commutatorElement
 
 variable {C : Type*} [Group C]
-
-theorem derivedCentralizer_le (x : C) :
-    ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆ ≤ centralizer ({x} : Set C) :=
-  Subgroup.commutator_le.2 fun u hu v hv => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
-
-theorem map_centralizer_singleton_apply (η : MulAut C) (x : C) :
-    (centralizer ({x} : Set C)).map η.toMonoidHom = centralizer ({η x} : Set C) := by
-  ext y
-  simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [commute_iff_eq, ← map_mul, ← map_mul, ha.eq]
-  · intro hy
-    refine ⟨η.symm y, ?_, by simp⟩
-    apply η.injective
-    rw [map_mul, map_mul]
-    simpa using hy.eq
-
-theorem apply_mem_derivedCentralizer {η : MulAut C} {x : C} (hη : η x = x) {r : C}
-    (hr : r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆) :
-    η r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆ := by
-  have hY : (centralizer ({x} : Set C)).map η.toMonoidHom = centralizer ({x} : Set C) := by
-    rw [map_centralizer_singleton_apply, hη]
-  have h1 : η r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆.map η.toMonoidHom :=
-    ⟨r, hr, rfl⟩
-  rwa [Subgroup.map_commutator, hY] at h1
 
 theorem isComponent_image_derivedCentralizer
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {H : Subgroup (MulAut C)}
@@ -70,10 +46,10 @@ theorem isComponent_image_derivedCentralizer
     have hmx : (m : MulAut C) x = x := by
       apply hinj
       have h1 := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 m.2).2
-      rw [← mul_conj_mul_inv, h1, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← Fischer.mul_conj_mul_inv, h1, mul_assoc, mul_inv_cancel, mul_one]
     refine ⟨(m : MulAut C) r, apply_mem_derivedCentralizer hmx hr, ?_⟩
     change MulAut.conj ((m : MulAut C) r) = (m : MulAut C) * ((n : M) : MulAut C) * (m : MulAut C)⁻¹
-    rw [← mul_conj_mul_inv, hrn]
+    rw [← Fischer.mul_conj_mul_inv, hrn]
     rfl
   exact hN.isSubnormal
 

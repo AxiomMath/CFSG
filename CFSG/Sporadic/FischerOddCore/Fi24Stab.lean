@@ -70,7 +70,7 @@ theorem oddCore_inf_centralizer_of_simple {Q : Type*} [Group Q] [Finite Q] [IsSi
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact Commute.one_right g
     rw [htop]
-    exact oddCore_eq_bot_of_mulEquiv Subgroup.topEquiv.symm (oddCore_eq_bot_of_isSimpleGroup hQ)
+    exact oddCore_eq_bot_of_mulEquiv Subgroup.topEquiv.symm (ComponentClassification.UnbalancedCatalog.EvenCatalog.oddCore_eq_bot_of_isSimpleGroup hQ)
   · apply hinv
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
     exact orderOf_eq_prime (by rw [sq]; exact hm2) h1
@@ -116,7 +116,7 @@ theorem oddCore_centralizer_inf_of_involution [Finite G] {K : Subgroup G} {T : G
   rw [Subgroup.mem_centralizer_singleton_iff] at hnt hnT
   have hodd : Odd (orderOf (n : G)) := by
     rw [Subgroup.orderOf_coe]
-    exact odd_orderOf_of_mem_oddCore hn
+    exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hn
   have hnK := mem_of_odd_of_mem_or_mul_mem hT hTK hK (hKT _ hnT) hodd
   refine Subgroup.mem_inf.2 ⟨hnK, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
   have hnTc := hK _ hnK

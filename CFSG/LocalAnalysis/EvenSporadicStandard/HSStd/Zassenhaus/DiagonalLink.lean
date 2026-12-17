@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.MaximalLinks
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,19 +17,10 @@ open Subgroup Relation CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
 variable {G : Type} [Group G]
 
-theorem center_quotient_center_eq_bot {L : Type} [Group L] (hL : CFSG.IsQuasisimple L) :
-    center (L ⧸ center L) = ⊥ := by
-  obtain ⟨-, hsimple, a, b, hab⟩ := hL
-  have := hsimple
-  have hn : (center (L ⧸ center L)).Normal := inferInstance
-  rcases hn.eq_bot_or_eq_top with h | h
-  · exact h
-  · exact absurd ((mem_center_iff.1 (h ▸ mem_top b)) a) hab
-
 theorem nonempty_quotient_center_equiv_range {L : Type} [Group L] (hL : CFSG.IsQuasisimple L)
     (φ : L →* G) (hker : φ.ker ≤ center L) :
     Nonempty (L ⧸ center L ≃* ↥φ.range ⧸ center ↥φ.range) := by
-  have hZ := center_quotient_center_eq_bot hL
+  have hZ := Induction.fi24out_center_bot hL
   let ψ : L →* ↥φ.range ⧸ center ↥φ.range := (QuotientGroup.mk' _).comp φ.rangeRestrict
   have hψ : Function.Surjective ψ :=
     (QuotientGroup.mk'_surjective _).comp φ.rangeRestrict_surjective
@@ -66,19 +62,6 @@ theorem nonempty_quotient_center_equiv_range {L : Type} [Group L] (hL : CFSG.IsQ
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
 
-theorem commutatorElement_mul_central_of_mem {Q : Type*} [Group Q] {z w : Q}
-    (hz : z ∈ center Q) (hw : w ∈ center Q) (x y : Q) : ⁅z * x, w * y⁆ = ⁅x, y⁆ := by
-  have hz' := mem_center_iff.mp hz
-  have hw' := mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * x * (w * y) * (z * x)⁻¹ * (w * y)⁻¹
-      = z * (x * w * y * x⁻¹) * z⁻¹ * y⁻¹ * w⁻¹ := by group
-    _ = (x * w * y * x⁻¹) * z * z⁻¹ * y⁻¹ * w⁻¹ := by rw [← hz' (x * w * y * x⁻¹)]
-    _ = (w * x * y * x⁻¹ * y⁻¹) * w⁻¹ := by rw [hw' x]; group
-    _ = w * (x * y * x⁻¹ * y⁻¹) * w⁻¹ := by group
-    _ = (x * y * x⁻¹ * y⁻¹) * w * w⁻¹ := by rw [← hw' (x * y * x⁻¹ * y⁻¹)]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem eq_top_of_isSubnormal_of_perfect {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
     {N : Subgroup Q} (hN : N.IsSubnormal) (hNp : Group.IsPerfect N) (hN1 : N ≠ ⊥) : N = ⊤ := by
   obtain ⟨hperf, hsimple, -⟩ := hQ
@@ -107,29 +90,11 @@ theorem eq_top_of_isSubnormal_of_perfect {Q : Type*} [Group Q] (hQ : CFSG.IsQuas
       obtain ⟨n', hn', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
       have e : ⁅n * z, n' * z'⁆ = ⁅n, n'⁆ := by
         rw [mem_center_iff.mp hz n, mem_center_iff.mp hz' n']
-        exact commutatorElement_mul_central_of_mem hz hz' n n'
+        exact commutatorElement_mul_central' hz hz' n n'
       rw [e, commutatorElement_def]
       exact N.mul_mem (N.mul_mem (N.mul_mem hn hn') (N.inv_mem hn)) (N.inv_mem hn')
     rw [hperf.commutator_eq_top] at hle
     exact top_le_iff.mp hle
-
-theorem isSubnormal_subgroupOf_of_le {K R X : Subgroup G} (hRX : R ≤ X)
-    (h : (K.subgroupOf X).IsSubnormal) : (K.subgroupOf R).IsSubnormal := by
-  have h1 := h.subgroupOf (K := R.subgroupOf X)
-  let e : ↥(R.subgroupOf X) ≃* ↥R := Subgroup.subgroupOfEquivOfLe hRX
-  have h2 := h1.map (f := e.toMonoidHom) e.surjective
-  convert h2 using 1
-  ext ⟨x, hx⟩
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · intro hxK
-    refine ⟨⟨⟨x, hRX hx⟩, hx⟩, ?_, ?_⟩
-    · simpa [Subgroup.mem_subgroupOf] using hxK
-    · rfl
-  · rintro ⟨⟨⟨y, hyX⟩, hyR⟩, hy, hyx⟩
-    have : y = x := congrArg Subtype.val hyx
-    subst this
-    simpa [Subgroup.mem_subgroupOf] using hy
 
 
 theorem isQuasisimple_range_of_ker_le_center {L : Type} [Group L] (hL : CFSG.IsQuasisimple L)
@@ -181,7 +146,7 @@ theorem nonempty_quotient_center_equiv_of_ltF_ne [Finite G] {K L : Subgroup G} {
       _ = s * (a * (s * a * s⁻¹)) := by rw [h1]
   have hKR : K ≤ φ.range :=
     le_range_foldHom hss hc (fun _ hx => hK.le hx) hK.isQuasisimple.1 hKL
-  have hsub : (K.subgroupOf φ.range).IsSubnormal := isSubnormal_subgroupOf_of_le hRs hK.2.2
+  have hsub : (K.subgroupOf φ.range).IsSubnormal := isSubnormal_subgroupOf_mono hRs hK.2.2
   have hKq := hK.isQuasisimple
   have htop : K.subgroupOf φ.range = ⊤ := by
     refine eq_top_of_isSubnormal_of_perfect hR hsub ?_ ?_

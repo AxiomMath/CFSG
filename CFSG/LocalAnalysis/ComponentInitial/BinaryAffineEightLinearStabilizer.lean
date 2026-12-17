@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -59,42 +62,12 @@ namespace BinaryAffineEight
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
 
-theorem f2_add_self (v : E) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem f2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem f2_add_right_eq_iff {v w e : E} : v + e = w ↔ v = w + e := by
   constructor
   · rintro rfl
     rw [add_assoc, f2_add_self, add_zero]
   · rintro rfl
     rw [add_assoc, f2_add_self, add_zero]
-
-theorem mem_span_singleton_iff {e v : E} :
-    v ∈ Submodule.span (ZMod 2) {e} ↔ v = 0 ∨ v = e := by
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨a, rfl⟩
-    rcases f2_cases a with rfl | rfl <;> simp
-  · rintro (rfl | rfl)
-    · exact ⟨0, zero_smul _ _⟩
-    · exact ⟨1, one_smul _ _⟩
-
-theorem mem_span_pair_iff {e x v : E} :
-    v ∈ Submodule.span (ZMod 2) {e, x} ↔ v = 0 ∨ v = e ∨ v = x ∨ v = e + x := by
-  rw [Submodule.mem_span_pair]
-  constructor
-  · rintro ⟨a, b, rfl⟩
-    rcases f2_cases a with rfl | rfl <;>
-      rcases f2_cases b with rfl | rfl <;> simp
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact ⟨0, 0, by simp⟩
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-    · exact ⟨1, 1, by simp⟩
 
 variable [FiniteDimensional (ZMod 2) E]
 
@@ -210,10 +183,6 @@ theorem exists_linearEquiv_fix_fix_move (hE : finrank (ZMod 2) E = 3) {e x z : E
   simpa using h
 
 omit [FiniteDimensional (ZMod 2) E] in
-theorem f2_neg (v : E) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, f2_add_self]
-
-omit [FiniteDimensional (ZMod 2) E] in
 theorem swap_add_e [DecidableEq E] (e w : E) :
     Equiv.swap 0 e (w + e) = Equiv.swap 0 e w + e := by
   by_cases hw0 : w = 0
@@ -230,9 +199,9 @@ theorem forall_of_basis (b : Basis (Fin 3) (ZMod 2) E) {P : E → Prop} (h0 : P 
     P v := by
   obtain ⟨a₀, a₁, a₂, rfl⟩ := exists_coords b v
   have hbase : P (a₀ • b 0 + a₁ • b 1) := by
-    rcases f2_cases a₀ with rfl | rfl <;>
-      rcases f2_cases a₁ with rfl | rfl <;> simpa
-  rcases f2_cases a₂ with rfl | rfl
+    rcases zmod2_cases a₀ with rfl | rfl <;>
+      rcases zmod2_cases a₁ with rfl | rfl <;> simpa
+  rcases zmod2_cases a₂ with rfl | rfl
   · simpa using hbase
   · simpa using he _ hbase
 
@@ -286,12 +255,12 @@ theorem affine_or_swap [DecidableEq E] (hE : finrank (ZMod 2) E = 3) {e : E} (he
   have hz : s (x + y) = y' + x' + e ∨ s (x + y) = y' + x' := by
     obtain ⟨a₀, a₁, a₂, hval⟩ := exists_coords (tripleBasis hE he hx' hy') (s (x + y))
     rw [tripleBasis_zero, tripleBasis_one, tripleBasis_two] at hval
-    rcases f2_cases a₀ with rfl | rfl <;>
-      rcases f2_cases a₁ with rfl | rfl <;>
-      rcases f2_cases a₂ with rfl | rfl <;>
+    rcases zmod2_cases a₀ with rfl | rfl <;>
+      rcases zmod2_cases a₁ with rfl | rfl <;>
+      rcases zmod2_cases a₂ with rfl | rfl <;>
       simp only [zero_smul, one_smul, zero_add, add_zero] at hval
-    · exact absurd (by rw [eq_neg_add_of_add_eq (hinj (hval.trans hse.symm)), f2_neg]) hyxe
-    · exact absurd (by rw [eq_neg_add_of_add_eq (hinj (hval.trans hs0.symm)), f2_neg,
+    · exact absurd (by rw [eq_neg_add_of_add_eq (hinj (hval.trans hse.symm)), neg_eq_self']) hyxe
+    · exact absurd (by rw [eq_neg_add_of_add_eq (hinj (hval.trans hs0.symm)), neg_eq_self',
         add_zero]) hyx
     · exact absurd (add_left_cancel (hinj (hval.trans hsxe.symm))) hye
     · exact absurd ((add_eq_left).mp (hinj (hval.trans hsx.symm))) hy0
@@ -342,9 +311,9 @@ theorem affine_or_swap [DecidableEq E] (hE : finrank (ZMod 2) E = 3) {e : E} (he
       rw [hsum]
       refine (hfix _ fun h => hy' ?_).symm
       rcases mem_span_singleton_iff.mp h with h | h
-      · rw [eq_neg_of_add_eq_zero_left h, f2_neg]
+      · rw [eq_neg_of_add_eq_zero_left h, neg_eq_self']
         exact hspan'_x
-      · rw [eq_add_neg_of_add_eq h, f2_neg]
+      · rw [eq_add_neg_of_add_eq h, neg_eq_self']
         exact Submodule.add_mem _ hspan'_e hspan'_x
     · intro v hv
       rw [hb2, hs, hv, map_add, hAe, swap_add_e]
@@ -415,7 +384,7 @@ theorem swap_not_mem [DecidableEq E] (hE : finrank (ZMod 2) E = 3) {K : Subgroup
   have hyx : y ≠ x := fun h => hy (by rw [h]; exact hspan_x)
   have h3 : e + y ≠ e := fun h => hy (by rw [(add_eq_left).mp h]; exact Submodule.zero_mem _)
   have h4 : e + y ≠ x := fun h => hy (by
-    rw [eq_neg_add_of_add_eq h, f2_neg]
+    rw [eq_neg_add_of_add_eq h, neg_eq_self']
     exact Submodule.add_mem _ hspan_e hspan_x)
   have hCe : C e = x := by rw [← hC, Equiv.swap_apply_left]
   have hCy : C y = y := by rw [← hC, Equiv.swap_apply_of_ne_of_ne hye hyx]

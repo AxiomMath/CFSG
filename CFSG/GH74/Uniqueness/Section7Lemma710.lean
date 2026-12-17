@@ -30,7 +30,7 @@ theorem TransitiveOnS.card_inf_inf_conjugate_eq (hT : TransitiveOnS Z M)
   have e : g * (g⁻¹ * s * g) = s * g := by group
   have hc : conjugate (γ ⊓ δ ⊓ conjugate δ s) g =
       conjugate γ g ⊓ conjugate δ g ⊓ conjugate (conjugate δ g) (g⁻¹ * s * g) := by
-    rw [conjugate_inf, conjugate_inf, conjugate_conjugate, conjugate_conjugate, e]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, e]
   subst hg₁ hg₂ hg₃
   rw [← hc]
   exact (Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective).symm
@@ -199,7 +199,7 @@ theorem ZDSetup.lemma710 (S : ZDSetup X Z M) : Lemma710Stmt Z M := by
     S.lemma313 (odd_card_pPrimeCoreIn L) hrank' hzZ (hLnorm hzL) (self_mem_omega M) hMz
   have hO₁β : O₁ ≤ β := by
     intro x hx
-    rw [← d.t_swap, mem_conjugate_iff]
+    rw [← d.t_swap, Bender.mem_conjugate_iff_mul_inv]
     exact hO₁M ((Subgroup.mem_normalizer_iff.mp (hLnorm htL) x).mp hx)
   exact prop38a (le_inf hO₁M hO₁β) (hLnorm hzL)
 

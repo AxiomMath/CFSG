@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Main
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,31 +29,18 @@ theorem perm3_cycle : ∃ σ : Equiv.Perm (Fin 3), σ ≠ 1 ∧ σ ^ 3 = 1 := by
   decide
 
 omit [Finite G] in
-theorem pow_mul_mem {N : Subgroup G} {c r : G} (hc : c ∈ N)
-    (hr : r ∈ Subgroup.normalizer (N : Set G)) (n : ℕ) : ∃ c' ∈ N, (c * r) ^ n = c' * r ^ n := by
-  induction n with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨c', hc', e⟩ := ih
-    have hrn : r ^ n ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ hr n
-    refine ⟨c' * (r ^ n * c * (r ^ n)⁻¹), N.mul_mem hc'
-      ((Subgroup.mem_normalizer_iff.mp hrn c).mp hc), ?_⟩
-    rw [pow_succ, e]
-    group
-
-omit [Finite G] in
 theorem le_of_le_sup_pgroup {X N S : Subgroup G} (hXX : oTwoUpper X = X)
     (hSN : S ≤ Subgroup.normalizer (N : Set G)) (hS2 : IsPGroup 2 S) (hXNS : X ≤ N ⊔ S) :
     X ≤ N := by
   rw [← hXX, oTwoUpper, Subgroup.closure_le]
   rintro x ⟨hxX, hxo⟩
-  obtain ⟨c, hc, r, hr, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hSN).mp (hXNS hxX)
+  obtain ⟨c, hc, r, hr, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hSN).mp (hXNS hxX)
   obtain ⟨k, hk⟩ := hS2 ⟨r, hr⟩
   have hk' : r ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  obtain ⟨c', hc', ec⟩ := pow_mul_mem hc (hSN hr) (2 ^ k)
-  refine Lem3328.mem_of_pow_odd hxo (by rw [pow_orderOf_eq_one]; exact N.one_mem) (e := k) ?_
+  obtain ⟨c', hc', ec⟩ := exists_pow_eq_mul hc (hSN hr) (2 ^ k)
+  refine mem_of_pow_odd hxo (by rw [pow_orderOf_eq_one]; exact N.one_mem) (e := k) ?_
   rw [ec, hk', mul_one]
   exact hc'
 
@@ -60,7 +53,7 @@ theorem sign_eq_one {P X : Subgroup G} (hXP : X ≤ P) (hXX : oTwoUpper X = X)
     induction hy using Subgroup.closure_induction with
     | mem z hz =>
       intro _
-      apply One3323.sign_eq_one_of_odd
+      apply sign_eq_one_of_odd_orderOf
       refine Odd.of_dvd_nat ?_ (orderOf_map_dvd ψ _)
       rw [Subgroup.orderOf_mk]
       exact hz.2
@@ -154,7 +147,7 @@ theorem T₀_eq {B₀ : Subgroup G} (hB₀B : B₀ ≤ X ⊔ T ⊔ D)
     have hlt : B₀ < pCoreOf 2 (X ⊔ T ⊔ D) ⊔ B₀ :=
       lt_of_le_of_ne le_sup_right fun h => hcon (le_sup_left.trans h.symm.le)
     refine hmax _ hlt (sup_le (CFSG.LieType.BorelTits.pCoreOf_le 2 _) hB₀B)
-      (fun b hb => ChiefCount.mem_normalizer_sup (hON hb) (hBB₀ hb)) ?_
+      (fun b hb => mem_normalizer_sup' (hON hb) (hBB₀ hb)) ?_
     calc (X ⊔ T) ⊓ (pCoreOf 2 (X ⊔ T ⊔ D) ⊔ B₀)
         ≤ pCoreOf 2 (X ⊔ T ⊔ D) ⊔ (X ⊔ T) ⊓ B₀ :=
           ChiefCount.inf_sup_le (hOT.trans le_sup_right)
@@ -164,10 +157,10 @@ theorem T₀_eq {B₀ : Subgroup G} (hB₀B : B₀ ≤ X ⊔ T ⊔ D)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (inf_le_left.trans (le_sup_right.trans le_sup_left)) ?_ (H.h.sylow.1.to_le inf_le_left)
     rw [← h1]
-    refine sup_le (fun x hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx)
+    refine sup_le (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
       (hBB₀ (Subgroup.mem_sup_left hx))) fun d hd => ?_
     rw [h1]
-    exact ChiefCount.mem_normalizer_inf (H.h.DN hd) (hBB₀ (Subgroup.mem_sup_right hd))
+    exact mem_normalizer_inf_of_mem (H.h.DN hd) (hBB₀ (Subgroup.mem_sup_right hd))
   refine ⟨h1, le_antisymm hTB₀ (le_inf hOT hO), lt_of_le_of_ne H.pCoreOf_le_R fun heq => ?_⟩
   apply H.hD
   rw [← heq]
@@ -227,7 +220,7 @@ theorem not_X_le_R : ¬ X ≤ pCoreOf 2 (X ⊔ T) := by
       (QuotientGroup.eq_one_iff y).mpr ((Lem3328.mem_pCore_iff y).mpr hy), map_one]
   obtain ⟨σ, hσ1, hσ3⟩ := perm3_cycle
   obtain ⟨y, rfl⟩ := hψs σ
-  obtain ⟨x, hx, t, ht, hxt⟩ := (B19Aux.mem_sup_iff_of_le_normalizer H.hTX).mp y.2
+  obtain ⟨x, hx, t, ht, hxt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' H.hTX).mp y.2
   have hy : y = ⟨x, Subgroup.mem_sup_left hx⟩ * ⟨t, Subgroup.mem_sup_right ht⟩ :=
     Subtype.ext (by rw [Subgroup.coe_mul]; exact hxt)
   have hψt : ψ y = ψ ⟨t, Subgroup.mem_sup_right ht⟩ := by
@@ -303,12 +296,12 @@ theorem faithful {B₀ : Subgroup G} (hB₀B : B₀ ≤ X ⊔ T ⊔ D)
   have hconjN : ∀ g ∈ X ⊔ T ⊔ D, (∀ s ∈ S, g * s * g⁻¹ ∈ B₀ ⊔ S) →
       ∀ n ∈ B₀ ⊔ S, g * n * g⁻¹ ∈ B₀ ⊔ S := by
     intro g hg hgS n hn
-    obtain ⟨b, hb, s, hs, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hSN).mp hn
+    obtain ⟨b, hb, s, hs, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hSN).mp hn
     have e : g * (b * s) * g⁻¹ = (g * b * g⁻¹) * (g * s * g⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hconjB₀ hg hb)) (hgS s hs)
   have hXn : X ≤ Subgroup.normalizer ((B₀ ⊔ S : Subgroup G) : Set G) :=
-    Main3324.le_normalizer_of_conj fun x hx => hconjN x (Subgroup.mem_sup_left
+    CFSG.le_normalizer_of_conj fun x hx => hconjN x (Subgroup.mem_sup_left
       (Subgroup.mem_sup_left hx)) fun s hs => by
         have hc : ⁅s, x⁆ ∈ B₀ := hs.2 x (le_conjClosure X D hx)
         have e : x * s * x⁻¹ = ⁅s, x⁆⁻¹ * s := by
@@ -321,7 +314,7 @@ theorem faithful {B₀ : Subgroup G} (hB₀B : B₀ ≤ X ⊔ T ⊔ D)
     rw [sup_assoc]
     exact le_sup_right
   have hTDn : T ⊔ D ≤ Subgroup.normalizer ((B₀ ⊔ S : Subgroup G) : Set G) :=
-    Main3324.le_normalizer_of_conj fun g hg => hconjN g (hTDB hg) fun s hs =>
+    CFSG.le_normalizer_of_conj fun g hg => hconjN g (hTDB hg) fun s hs =>
       Subgroup.mem_sup_right (hconjS g hg s hs)
   have hNn : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((B₀ ⊔ S : Subgroup G) : Set G) := by
     rw [sup_assoc]

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3Y2Twin
 public import CFSG.ClassicalInvolution.ModelFacts.TG3Models
 public import CFSG.ClassicalInvolution.ModelFacts.TG3D4Tri
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,8 +35,8 @@ theorem twinStrong3_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕) {R₁ R₂ 
       Subgroup.centralizer ({r₁ * r₂} : Set (spinGroup Q)) ⊔
       Subgroup.centralizer ({sl2Inv e₁ * (r₁ * r₂)} : Set (spinGroup Q)) := by
   classical
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hkerC : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   obtain ⟨fr₁, hfr₁⟩ := c.hframe R₁ hR₁
   obtain ⟨fr₂, hfr₂⟩ := c.hframe R₂ hR₂
@@ -59,10 +60,10 @@ theorem twinStrong3_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕) {R₁ R₂ 
     rw [map_mul, ← hA₀, ← hB₀]
     rfl
   have hgfix : ∀ x ∈ fr₁.perp, spinAction Q (r₁ * r₂) x = x := fun x hx => by
-    rw [hg_apply, La_swap_fix_perp fr₁ B₀ hx, La_fix_perp fr₁ A₀ hx]
+    rw [hg_apply, TL4.O264.swap_La_of_mem_perp fr₁ B₀ hx, T7O.La_fix_perp fr₁ A₀ hx]
   have hgW : ∀ x ∈ fr₁.span, spinAction Q (r₁ * r₂) x ∈ fr₁.span := fun x hx => by
     rw [hg_apply]
-    exact La_maps_span fr₁ A₀ (La_swap_maps_span fr₁ B₀ hx)
+    exact T7O.La_mem_span fr₁ A₀ (T7O.swap_La_mem_span fr₁ B₀ hx)
   have hperpdim : 3 ≤ Module.finrank 𝔽₃ fr₁.perp := by
     have h4 := ModelFacts.finrank_perp_add_four fr₁
     have h7 := c.hdim
@@ -105,7 +106,7 @@ theorem twinStrong3_ord [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕) {R₁ R₂ 
   have hgO := elementaryGroup_le_orthogonalGroup Q hgE
   have hg'O := elementaryGroup_le_orthogonalGroup Q hg'E
   have hg'A : ∀ x ∈ fr₁.perp, spinAction Q (sl2Inv e₁ * (r₁ * r₂)) x = x := fun x hx => by
-    rw [map_mul, hθz₁, mul_apply_eq_comp, hgfix x hx, La_fix_perp fr₁ (-1) hx]
+    rw [map_mul, hθz₁, mul_apply_eq_comp, hgfix x hx, T7O.La_fix_perp fr₁ (-1) hx]
   have hg' : ∀ x ∈ fr₁.span, spinAction Q (r₁ * r₂) x = -x →
       spinAction Q (sl2Inv e₁ * (r₁ * r₂)) x = x := fun x hx hgx => by
     rw [map_mul, hθz₁, mul_apply_eq_comp, hgx, map_neg, La_neg_one_of_mem_span fr₁ hx,
@@ -140,7 +141,7 @@ theorem twinStrong3_of_ctx [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     TwinStrong3 𝓕 := by
   classical
   intro R₁ hR₁ R₂ hR₂ e₁ e₂ hne hcomm hcen _ r₁ hr₁ r₂ hr₂ hr₁sq hr₂sq
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hk : sl2Inv e₁ * (sl2Inv e₂)⁻¹ ∈ Subgroup.center (spinGroup Q) := by
     have := Subgroup.inv_mem _ hcen
     simpa [mul_inv_rev] using this
@@ -196,7 +197,7 @@ theorem twinStrong3_of_ctx_aut [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     TwinStrong3 𝓕 := by
   classical
   intro R₁ hR₁ R₂ hR₂ e₁ e₂ hne hcomm hcen _ r₁ hr₁ r₂ hr₂ hr₁sq hr₂sq
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hsq₁ := sl2Inv_mul_self hodd e₁
   have hsq₂ := sl2Inv_mul_self hodd e₂
   have hinv : (sl2Inv e₁)⁻¹ = sl2Inv e₁ := inv_eq_of_mul_eq_one_right hsq₁

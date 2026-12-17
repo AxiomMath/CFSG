@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim78S48EndSplit
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.RankThree.GF2n.Tim78S42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,13 +21,6 @@ variable {G : Type} [Group G]
 
 namespace EndHelp
 
-theorem conj_inv_conj (r : G) (A : Subgroup G) : conjSubgroup r⁻¹ (conjSubgroup r A) = A := by
-  rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
-
-theorem conj_le_conj_iff (r : G) {A A' : Subgroup G} :
-    conjSubgroup r A ≤ conjSubgroup r A' ↔ A ≤ A' :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj r).injective
-
 theorem conj_eq_bot_iff (r : G) {A : Subgroup G} : conjSubgroup r A = ⊥ ↔ A = ⊥ :=
   Subgroup.map_eq_bot_iff_of_injective A (MulAut.conj r).injective
 
@@ -32,24 +28,7 @@ theorem conj_le_of_mem_normalizer {L : Subgroup G} {r : G}
     (hr : r ∈ Subgroup.normalizer (L : Set G)) {A : Subgroup G} (hA : A ≤ L) :
     conjSubgroup r A ≤ L := by
   have := (conj_le_conj_iff r).mpr hA
-  rwa [conjSubgroup_eq_self_iff.mpr hr] at this
-
-theorem sup_comm_of {A₁ A₂ Y : Subgroup G} (h₁ : ∀ x ∈ A₁, ∀ y ∈ Y, x * y = y * x)
-    (h₂ : ∀ x ∈ A₂, ∀ y ∈ Y, x * y = y * x) : ∀ x ∈ A₁ ⊔ A₂, ∀ y ∈ Y, x * y = y * x := by
-  have : A₁ ⊔ A₂ ≤ Subgroup.centralizer (Y : Set G) := sup_le
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => (h₁ x hx y hy).symm)
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => (h₂ x hx y hy).symm)
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.mp (this hx) y hy).symm
-
-theorem inf_conj_eq_bot_of_ne [Finite G] {M B Q P T : Subgroup G} (H : Hyp4 M B Q P T)
-    {r₁ r₂ : G} (h : conjSubgroup r₁ B ≠ conjSubgroup r₂ B) :
-    conjSubgroup r₁ B ⊓ conjSubgroup r₂ B = ⊥ := by
-  have e : conjSubgroup (r₂ * r₁⁻¹) (conjSubgroup r₁ B) = conjSubgroup r₂ B := by
-    rw [← conjSubgroup_mul, inv_mul_cancel_right]
-  have := inf_conjSubgroup_eq_bot_of_isTI (isTI_conjSubgroup H.ti r₁) (g := r₂ * r₁⁻¹)
-    (by rw [e]; exact fun h' => h h'.symm)
-  rwa [e] at this
+  rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hr] at this
 
 end EndHelp
 
@@ -66,8 +45,8 @@ theorem L_inf_Q : L ⊓ Q = C := by
   refine le_antisymm (fun l hl => ?_) (le_inf E.C_le_L (E.C_le_Q H))
   have hlL := hl.1
   rw [E.hL] at hlL
-  obtain ⟨c, hc, z, hz, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy => (E.C_cent y hy x hx).symm) hlL
+  obtain ⟨c, hc, z, hz, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy => (E.C_cent y hy x hx).symm) hlL
   have hzQ : z ∈ Q := by
     have := Q.mul_mem (Q.inv_mem (E.C_le_Q H hc)) hl.2
     simpa using this
@@ -84,7 +63,7 @@ theorem L_inf_P : L ⊓ P = C :=
 omit [Finite G] in
 theorem conj_inf_Q {r : G} (hr : r ∈ Subgroup.normalizer (L : Set G)) :
     L ⊓ conjSubgroup r Q = conjSubgroup r C := by
-  have hrL : conjSubgroup r L = L := conjSubgroup_eq_self_iff.mpr hr
+  have hrL : conjSubgroup r L = L := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hr
   calc L ⊓ conjSubgroup r Q = conjSubgroup r L ⊓ conjSubgroup r Q := by rw [hrL]
     _ = conjSubgroup r (L ⊓ Q) := (conjSubgroup_inf r L Q).symm
     _ = conjSubgroup r C := by rw [E.L_inf_Q H]
@@ -92,7 +71,7 @@ theorem conj_inf_Q {r : G} (hr : r ∈ Subgroup.normalizer (L : Set G)) :
 omit [Finite G] in
 theorem conj_inf_P {r : G} (hr : r ∈ Subgroup.normalizer (L : Set G)) :
     L ⊓ conjSubgroup r P = conjSubgroup r C := by
-  have hrL : conjSubgroup r L = L := conjSubgroup_eq_self_iff.mpr hr
+  have hrL : conjSubgroup r L = L := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hr
   calc L ⊓ conjSubgroup r P = conjSubgroup r L ⊓ conjSubgroup r P := by rw [hrL]
     _ = conjSubgroup r (L ⊓ P) := (conjSubgroup_inf r L P).symm
     _ = conjSubgroup r C := by rw [E.L_inf_P H]
@@ -165,9 +144,9 @@ theorem L_eq_sup (h45 : Meet45 B Q P) (hg : g ∈ Subgroup.normalizer (L : Set G
     B ⊔ conjSubgroup g C = L := by
   have hgC := E.conjC_le_L hg
   have hnorm : B ≤ Subgroup.normalizer (conjSubgroup g C : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => E.comm_L (E.B_le_L hx) (hgC hy)
-  have h := PartTwo.Sec6.card_sup_mul_card_inf hnorm
-  rw [E.B_inf_conjC H h45 hg, Subgroup.card_bot, mul_one, card_conjSubgroup] at h
+    shift_le_normalizer_of_comm fun x hx y hy => E.comm_L (E.B_le_L hx) (hgC hy)
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hnorm
+  rw [E.B_inf_conjC H h45 hg, Subgroup.card_bot, mul_one, Stroth80.natCard_conjSubgroup] at h
   refine Subgroup.eq_of_le_of_card_ge (sup_le E.B_le_L hgC) ?_
   rw [h, E.card_L, mul_comm]
 
@@ -180,8 +159,8 @@ theorem C_split (h45 : Meet45 B Q P) (hg : g ∈ Subgroup.normalizer (L : Set G)
   C_le_sup := by
     intro c hc
     have hcL : c ∈ B ⊔ conjSubgroup g C := by rw [E.L_eq_sup H h45 hg]; exact E.C_le_L hc
-    obtain ⟨β, hβ, z, hz, rfl⟩ := exists_mul_of_mem_sup
-      (le_normalizer_of_comm fun x hx y hy => E.comm_L (E.conjC_le_L hg hx) (E.B_le_L hy)) hcL
+    obtain ⟨β, hβ, z, hz, rfl⟩ := exists_mul_of_sup
+      (shift_le_normalizer_of_comm fun x hx y hy => E.comm_L (E.conjC_le_L hg hx) (E.B_le_L hy)) hcL
     have hzC : z ∈ C := by
       have := C.mul_mem (C.inv_mem (E.B_le_C hβ)) hc
       simpa using this
@@ -285,7 +264,7 @@ theorem exists_pair (h45 : Meet45 B Q P) (hg : g ∈ Subgroup.normalizer (L : Se
     exact sup_le (S.C_le_sup.trans (sup_le hB hL₀C)) hBg
   have h5 : L ≤ C := by
     have := (conj_le_conj_iff r₁⁻¹).mpr hLC
-    rwa [conj_inv_conj, conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hr₁)] at this
+    rwa [conj_inv_conj, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hr₁)] at this
   have h6 : conjSubgroup g B ≤ C ⊓ conjSubgroup g B := le_inf (E.Bg_le_L.trans h5) le_rfl
   rw [E.C_inf] at h6
   exact CFSG.RankThree.GF2n.Tim78.EndgameData.Bg_ne_bot H (le_bot_iff.mp h6)

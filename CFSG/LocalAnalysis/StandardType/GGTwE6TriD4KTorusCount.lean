@@ -10,7 +10,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwCoreAssemb
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Plane
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Class
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwClass
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwLayers
@@ -45,7 +44,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -78,8 +76,9 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.Algebra.Group.Equiv.TypeTags
 
 public section
 
@@ -188,7 +187,7 @@ private theorem d4Supp_eq_true {x : Fin Tag.E6.rank → ℤ}
 private theorem mem_d4Roots
     {x : Fin Tag.E6.rank → ℤ} (hroot : IsRoot Tag.E6 x)
     (hsupp : d4Supp x = true) : x ∈ d4Roots := by
-  obtain ⟨k, hk, hkx⟩ := RootCertificate.exists_root_eq e6Certificate_check hroot
+  obtain ⟨k, hk, hkx⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hroot
   rw [d4Roots, List.mem_map]
   refine ⟨k, ?_, hkx⟩
   rw [List.mem_filter, List.mem_range]
@@ -268,20 +267,6 @@ private theorem triD4KMod2_eq_true {x y : Fin Tag.E6.rank → ℤ}
   intro k _
   exact beq_iff_eq.2 (Int.emod_eq_zero_of_dvd (h k))
 
-private theorem e6_symmetrizer_self (i : Fin Tag.E6.rank) : Tag.E6.symmetrizer i i = 1 := by
-  simp [Tag.symmetrizer]
-
-private theorem iform_single_single_e6
-    (a c : Fin Tag.E6.rank) :
-    iform (Pi.single a 1 : Fin Tag.E6.rank → ℤ) (Pi.single c 1) = Tag.E6.cartan a c := by
-  rw [iform_single_left]
-  have hsum : ∑ j, Tag.E6.cartan a j * (Pi.single c 1 : Fin Tag.E6.rank → ℤ) j =
-      Tag.E6.cartan a c := by
-    rw [Finset.sum_eq_single c (fun j _ hj => by rw [Pi.single_eq_of_ne hj, mul_zero])
-      (fun h => absurd (Finset.mem_univ c) h)]
-    rw [Pi.single_eq_same, mul_one]
-  rw [hsum, e6_symmetrizer_self, one_mul]
-
 private theorem triD4K_smul_two
     (u : WeylGroup Tag.E6) (hu : u ∈ parabolicWeylGroup Tag.E6 (d4Set Tag.E6))
     (x : Fin Tag.E6.rank → ℤ)
@@ -296,15 +281,9 @@ private theorem triD4K_smul_two
     rw [rootReflection_eq_conj (w := 1) (j := j) (one_smul _ _), one_mul, inv_one, mul_one]
   have hx' : L154D4Ev x := by
     intro j hj
-    rw [iform_single_right, e6_symmetrizer_self, one_mul]
+    rw [iform_single_right, e6_symmetrizer_one, one_mul]
     exact hx j hj
   exact (l154td4_parity (hle hu) x).2 hx'
-
-private theorem prod_fst_pow {M N : Type*} [Monoid M] [Monoid N] (x : M × N) (n : ℕ) :
-    (x ^ n).1 = x.1 ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, pow_succ]; exact congrArg (fun y => y * x.1) ih
 
 private theorem card_subgroup_pow_three_le_eightyOne {L : Type*} [Field L]
     (H : Subgroup ((Lˣ × Lˣ) × (Lˣ × Lˣ))) (hH : ∀ x ∈ H, x ^ 3 = 1) :
@@ -371,7 +350,7 @@ private theorem key
     exact hsingle
   have hbgram : ∀ j m, iform (b j) (b m) = Tag.E6.cartan (d4Idx j) (d4Idx m) := by
     intro j m
-    rw [hb, iform_smul, iform_single_single_e6]
+    rw [hb, iform_smul, RankThree.Lattice.iform_single_single_E6']
     exact hπc j m
   have hθb : ∀ j : Fin 4, v⁻¹ • S.ρ (v • (Pi.single (d4Idx j) 1)) = b j := by
     intro j
@@ -474,7 +453,7 @@ private theorem key
       map_one' := by
         simp only [T, map_one, CFSG.RankThree.PartOne.KE.CTTorus.rootChar_one]
       map_mul' := fun a b => by
-        simp only [T, map_mul, CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul] }
+        simp only [T, map_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   let f : X →* (Lˣ × Lˣ) × (Lˣ × Lˣ) :=
     ((χ (d4Idx p)).prod (χ (d4Idx r))).prod ((χ 0).prod (χ 5))
   have hf_apply : ∀ z : X, f z = ((T z (d4Idx p), T z (d4Idx r)), (T z 0, T z 5)) := fun z => rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H16
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H19
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +59,7 @@ theorem smul_add_mem_of_botB_one {g : Matrix.SpecialLinearGroup (Fin (m + k)) (Z
   obtain ⟨b, rfl⟩ : ∃ b : Fin k, i = Fin.natAdd m b :=
     ⟨⟨(i : ℕ) - m, by omega⟩, Fin.ext (by simp; omega)⟩
   rw [Pi.add_apply, bot_smul hg, hb, one_mulVec]
-  exact zmod2_add_self _
+  exact two_add_self _
 
 theorem presStd_of_smul_mem {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2)}
     (hg : ∀ j : Fin m, g • Pi.single (Fin.castAdd k j) (1 : ZMod 2) ∈ stdE (m + k) m) :
@@ -70,10 +71,5 @@ theorem presStd_of_smul_mem {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2
 theorem castAdd_mem_stdE (j : Fin m) :
     Pi.single (Fin.castAdd k j) (1 : ZMod 2) ∈ stdE (m + k) m :=
   single_mem_stdE (by simp)
-
-theorem card_eq_ker_mul_range {H G' : Type*} [Group H] [Group G'] [Finite H] (f : H →* G') :
-    Nat.card H = Nat.card f.ker * Nat.card f.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, mul_comm]
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinThreeOut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.U3Torus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -80,42 +81,11 @@ theorem k1Core_false_of_five {R Z : Subgroup X} (hR : Nat.card R = 27) (hZ : Z �
   omega
 
 omit [Finite X] in
-theorem k1Core_mem_normalizer_center {R : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (R : Set X)) :
-    g ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (R : Set X) : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro z
-  have hgi : ∀ r, r ∈ R ↔ g⁻¹ * r * g⁻¹⁻¹ ∈ R := fun r => by
-    rw [hg (g⁻¹ * r * g⁻¹⁻¹)]
-    group
-  constructor
-  · intro hz
-    obtain ⟨hzR, hzC⟩ := Subgroup.mem_inf.mp hz
-    refine Subgroup.mem_inf.mpr ⟨(hg z).mp hzR, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hzC ⊢
-    intro r hr
-    have h1 := hzC (g⁻¹ * r * g) (by simpa using (hgi r).mp hr)
-    calc r * (g * z * g⁻¹) = g * ((g⁻¹ * r * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * r * g)) * g⁻¹ := by rw [h1]
-      _ = g * z * g⁻¹ * r := by group
-  · intro hz
-    obtain ⟨hzR, hzC⟩ := Subgroup.mem_inf.mp hz
-    refine Subgroup.mem_inf.mpr ⟨(hg z).mpr hzR, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hzC ⊢
-    intro r hr
-    have h1 := hzC (g * r * g⁻¹) ((hg r).mp hr)
-    have h2 : g * (r * z) * g⁻¹ = g * (z * r) * g⁻¹ := by
-      calc g * (r * z) * g⁻¹ = (g * r * g⁻¹) * (g * z * g⁻¹) := by group
-        _ = (g * z * g⁻¹) * (g * r * g⁻¹) := h1
-        _ = g * (z * r) * g⁻¹ := by group
-    simpa using h2
-
-omit [Finite X] in
 theorem k1Core_map_conj_center {R : Subgroup X} {g : X}
     (hg : g ∈ Subgroup.normalizer (R : Set X)) :
     (R ⊓ Subgroup.centralizer (R : Set X)).map (MulAut.conj g).toMonoidHom =
       R ⊓ Subgroup.centralizer (R : Set X) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (k1Core_mem_normalizer_center hg)
+  Subgroup.mem_normalizer_iff_map_conj_eq.mp (mem_normalizer_center hg)
 
 theorem k1Core_center_le {R F : Subgroup X} (hR : Nat.card R = 27)
     (hnab : ¬ R ≤ Subgroup.centralizer (R : Set X)) (hFR : F ≤ R) (hFc : Nat.card F = 9)
@@ -223,7 +193,7 @@ theorem k1Core_false_of_u3 {R : Sylow 3 X} {A X₀ K B : Subgroup X}
       (Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_)
     have h2 : (B.map (MulAut.conj (t ^ (j - i))).toMonoidHom).map
         (MulAut.conj (t ^ i)).toMonoidHom = G i := by
-      rw [map_map_conj_eq_map_conj_mul, ← pow_add, Nat.add_sub_cancel' hij.le, h1]
+      rw [Subgroup.map_conj_map_conj, ← pow_add, Nat.add_sub_cancel' hij.le, h1]
     exact Subgroup.map_injective (MulAut.conj (t ^ i)).injective h2
   let F : Fin 5 → Subgroup X := fun i => if (i : ℕ) = 0 then A else G ((i : ℕ) - 1)
   refine k1Core_false_of_five hR27 hZne F ?_ ?_ ?_ ?_

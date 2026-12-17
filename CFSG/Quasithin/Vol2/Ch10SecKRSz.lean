@@ -77,7 +77,7 @@ theorem Conf.map_pre_M3_rho (c : Conf T L I t w J)
   have hd₁P : t⁻¹ * (c₁ : G) * t ∈ theta (CE t w) := Conf.conj_mem_theta_CE c hTw h37 h38 hc₁P
   have hd₁J : t⁻¹ * (c₁ : G) * t ∈ J := hPJ hd₁P
   have hd₁Lt : t⁻¹ * (c₁ : G) * t ∈ CFSG.conjugate L t := by
-    rw [SecA.mem_conjugate_iff, show t * (t⁻¹ * (c₁ : G) * t) * t⁻¹ = c₁ by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show t * (t⁻¹ * (c₁ : G) * t) * t⁻¹ = c₁ by group]
     exact c₁.2
   have hd₁N := rho_mem_normalizer ρ c.le hd₁J (conjugate_le_normalizer c.hyp c.ht hd₁Lt)
   have hd₁c := rho_comm_mem_pCoreOf ρ c.le hd₁J (Conf.comm_mem_of_conjugate c h37 hd₁Lt)

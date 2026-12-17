@@ -16,11 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem u43_mem_core_iff {p : ℕ} {J : Subgroup G} (x : J) :
-    x ∈ GLAPPrimeCore p ↥J ↔ (x : G) ∈ GLAPPrimeCoreOf p J :=
-  (Subgroup.mem_map_iff_mem J.subtype_injective).symm
-
-omit [Finite G] in
 private theorem u43_mk_comm_iff {p : ℕ} {J : Subgroup G} (a b : J) :
     (QuotientGroup.mk a : PQuot p J) * QuotientGroup.mk b =
         QuotientGroup.mk b * QuotientGroup.mk a ↔
@@ -29,7 +24,7 @@ private theorem u43_mk_comm_iff {p : ℕ} {J : Subgroup G} (a b : J) :
       QuotientGroup.mk ⁅a, b⁆ :=
     (map_commutatorElement (QuotientGroup.mk' (GLAPPrimeCore p ↥J)) a b).symm
   rw [← commutatorElement_eq_one_iff_mul_comm, e1, QuotientGroup.eq_one_iff,
-    u43_mem_core_iff]
+    S8.mem_core_iff]
   rfl
 
 omit [Finite G] in
@@ -165,7 +160,7 @@ theorem not_isCyclic_inf_of_not_isCyclic_center {p : ℕ} (hp : p.Prime) (hp2 : 
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
   have hcore : GLAPPrimeCore p (PQuot p J) = ⊥ :=
     CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥J) p
-  have hZp : IsPGroup p (Subgroup.center (PQuot p J)) := isPGroup_center hp hcore
+  have hZp : IsPGroup p (Subgroup.center (PQuot p J)) := HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center hp hcore
   obtain ⟨W, hWZ, hWexp, hWdvd⟩ := u43_exists_exponent_sub hp hZp hZ
   let π : J →* PQuot p J := QuotientGroup.mk' (GLAPPrimeCore p ↥J)
   let C : Subgroup J := (W.comap π) ⊓ ((Subgroup.centralizer (B : Set G)).subgroupOf J)
@@ -180,8 +175,8 @@ theorem not_isCyclic_inf_of_not_isCyclic_center {p : ℕ} (hp : p.Prime) (hp2 : 
       simpa only [inv_inv] using h
     obtain ⟨n, hn, hcent⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.Generation228.exists_fixed_mem_coset hp
-        (isPGroup_of_isElemAbelian hB.1) hBN hOcop hy
-    have hn' : (⟨n, hOJ hn⟩ : J) ∈ GLAPPrimeCore p ↥J := (u43_mem_core_iff _).2 hn
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1) hBN hOcop hy
+    have hn' : (⟨n, hOJ hn⟩ : J) ∈ GLAPPrimeCore p ↥J := (S8.mem_core_iff _).2 hn
     have hπn : π ⟨n, hOJ hn⟩ = 1 := (QuotientGroup.eq_one_iff _).2 hn'
     have hπc : π ⟨(x₀ : G) * n, J.mul_mem x₀.2 (hOJ hn)⟩ = π x₀ := by
       have e : (⟨(x₀ : G) * n, J.mul_mem x₀.2 (hOJ hn)⟩ : J) = x₀ * ⟨n, hOJ hn⟩ :=
@@ -255,7 +250,7 @@ theorem not_isCyclic_inf_of_not_isCyclic_center {p : ℕ} (hp : p.Prime) (hp2 : 
     · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 ha
       rw [← hxa]
       exact congrArg Subtype.val (hPJexp x hx)
-  have hE : IsElemAbelian p (B ⊔ PG) := Prop53.isElemAbelian_sup_of_commute hB.1 hPGel hPGcomm
+  have hE : IsElemAbelian p (B ⊔ PG) := RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hB.1 hPGel hPGcomm
   have hconjCM : ∀ w ∈ centModSubgroup p J,
       (∀ s ∈ GLAPPrimeCoreOf p J, w * s * w⁻¹ ∈ GLAPPrimeCoreOf p J ⊔ T) ∧
         (∀ s ∈ T, w * s * w⁻¹ ∈ GLAPPrimeCoreOf p J ⊔ T) := by
@@ -290,7 +285,7 @@ theorem not_isCyclic_inf_of_not_isCyclic_center {p : ℕ} (hp : p.Prime) (hp2 : 
   open CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710 in
   obtain ⟨Q, -, -, hQ2, hQrel, hEQ⟩ :=
     exists_invariant_sylow_containing_of_pGroup hp Nat.prime_two (A := B ⊔ PG)
-      (K := GLAPPrimeCoreOf p J ⊔ T) (T := ⊥) (isPGroup_of_isElemAbelian hE) hES hSp bot_le
+      (K := GLAPPrimeCoreOf p J ⊔ T) (T := ⊥) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hES hSp bot_le
       (IsPGroup.of_card (n := 0) (by simp)) hbot
   have hTcard : 2 ∣ Nat.card T := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hT2

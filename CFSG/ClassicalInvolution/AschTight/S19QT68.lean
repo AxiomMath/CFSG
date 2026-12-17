@@ -24,7 +24,7 @@ theorem conj_z_eq_or (hd : Sec19DataT p f K z S W L t V) {g : G}
   obtain ⟨η, S', hη, hinv, hWη, hηS⟩ := S1911.exists_eta hd0
   have hU : K ⊓ W ∈ USet (CoreAssembly.conjClass K) :=
     (hη.1 (S1911.inf_mem_eta hd0 hη hinv hWη hηS)).1
-  have hU' := S19B.conjSub_mem_USet hΩ.conjInvariant hU g⁻¹
+  have hU' := USet.conj hΩ.conjInvariant hU g⁻¹
   have hU'S : conjSub g⁻¹ (K ⊓ W) ≤ (S : Subgroup G) := by
     intro x hx
     rw [mem_conjSub_iff, inv_inv] at hx

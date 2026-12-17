@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofU43McL
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofON
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestON
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -57,12 +58,12 @@ theorem inputs413CoverON_of (h45 : Item4_5) : Inputs413CoverON := by
   have hA := hAmax.prop
   obtain ⟨m, hm5, hm⟩ := exists_card_eq_of_four_lt_pRank hA hr
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    h45 G hG A (isPGroup_of_isElemAbelian hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
+    h45 G hG A (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
       (mem_thetaComponents_of_isComponent3 hL)
   have hperf : Group.IsPerfect L := hL.1.1
   have hXq : CFSG.IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L) :=
     (CFSG.LocalCores.quasisimple_central_quotient hL.1 _
-      (aschbacherSolvableCore_le_center hL.1)).1
+      (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1)).1
   have hZS : Subgroup.center NativeSporadic.ON = ⊥ :=
     center_carrier_eq_bot_of_cover (s := .ONan) (by simp [sporadicCovers46])
   obtain ⟨hZ3, ⟨e₁⟩⟩ := center_eq_of_isExtOf hXq hZS hext
@@ -128,14 +129,14 @@ theorem inputs413CoverON_of (h45 : Item4_5) : Inputs413CoverON := by
     have h1 : (⟨a, hAN haA⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
       Subtype.ext (by simpa using ha3)
     rw [hσ, ← map_pow, h1, map_one]
-  obtain ⟨l, hl⟩ := mem_range_conj_of_pow_three hOut hσ3
+  obtain ⟨l, hl⟩ := Item434Kit.mem_range_conj_of_pow_three hOut hσ3
   have hal : ∀ x ∈ L, a * x * a⁻¹ = (l : G) * x * (l : G)⁻¹ := by
     intro x hx
     have h1 := congrArg (fun τ : MulAut L => ((τ ⟨x, hx⟩ : L) : G)) hl
     exact h1.symm
   have hl3 : (l : G) ^ 3 = 1 := by
     have hc : l ^ 3 ∈ Subgroup.center L := by
-      rw [← ker_conj_eq_center, MonoidHom.mem_ker, map_pow, hl, hσ3]
+      rw [← conj_ker_eq_center, MonoidHom.mem_ker, map_pow, hl, hσ3]
     have h9 := pow_card_eq_one' (G := Subgroup.center L) (x := ⟨_, hc⟩)
     rw [hZL3] at h9
     have h9' : l ^ 3 ^ 2 = 1 := by
@@ -152,7 +153,7 @@ theorem inputs413CoverON_of (h45 : Item4_5) : Inputs413CoverON := by
   set ι : CFSG.RankThree.Native.ONTriple.GM →* G := L.subtype.comp ψ.symm.toMonoidHom with hι
   have hιinj : Function.Injective ι := L.subtype_injective.comp ψ.symm.injective
   have hιL : ∀ g, ι g ∈ L := fun g => (ψ.symm g).2
-  have hD : Late.IsE27 (D'.map ι) := ⟨isElemAbelian_map ι hD'.1,
+  have hD : Late.IsE27 (D'.map ι) := ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι hD'.1,
     by rw [Subgroup.card_map_of_injective hιinj, hD'.2]⟩
   have hS2 : IsPGroup 2 (S'.map ι) := hS'2.map ι
   have hS1 : S'.map ι ≠ ⊥ := fun hb =>

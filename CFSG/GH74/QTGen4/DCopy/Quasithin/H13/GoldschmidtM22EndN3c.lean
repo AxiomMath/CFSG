@@ -29,7 +29,7 @@ include P h in
 theorem exists_pair_F4 (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h6210 : Stmt6_2_10_F4) :
     ∃ a g : ↥(HH T), (a : G) ∈ V ∧ (a : G) ∉ CHU T L V ∧ ¬ Commute (P.ψ g) (P.ψ a) := by
   obtain ⟨a, haV, haC⟩ := exists_a_F4 h hZ h6210
-  have hτ2 := Equiv.Perm.card_support_eq_two.mpr (P.swap_norm a haV haC).1
+  have hτ2 := Equiv.Perm.card_supportFinset_eq_two.mpr (P.swap_norm a haV haC).1
   obtain ⟨ρ, hρ⟩ := perm3_exists_noncomm _ hτ2
   obtain ⟨g, hg⟩ := P.surj ρ
   refine ⟨a, g, haV, haC, fun hc => hρ ?_⟩
@@ -42,8 +42,8 @@ theorem case2_F4 (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 : Stmt6_2
     (h626 : Stmt6_2_6_F4) (h6210 : Stmt6_2_10_F4) (h6211 : Stmt6_2_11_F4) (a g : ↥(HH T))
     (haV : (a : G) ∈ V) (haC : (a : G) ∉ CHU T L V) (hg : ¬ Commute (P.ψ g) (P.ψ a)) :
     Case2 L V (g : G) := by
-  have hτ2 : (P.ψ a).support.card = 2 :=
-    Equiv.Perm.card_support_eq_two.mpr (P.swap_norm a haV haC).1
+  have hτ2 : (P.ψ a).supportFinset.card = 2 :=
+    Equiv.Perm.card_supportFinset_eq_two.mpr (P.swap_norm a haV haC).1
   have hg' : P.ψ g * P.ψ a ≠ P.ψ a * P.ψ g := fun hc => hg hc
   obtain ⟨hn1, hn2⟩ := perm3_noncomm_conj _ _ hτ2 hg'
   have hnc₁ : ¬ Commute (P.ψ (g⁻¹ * a * g)) (P.ψ a) := by

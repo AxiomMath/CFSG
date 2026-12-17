@@ -29,7 +29,7 @@ theorem t173AMNonzeroLin_holds : T173AMNonzeroLin := by
     have h1 := Nat.le_of_dvd (by omega) hpd
     have h2 := hp.two_le
     omega
-  have : CharP F 2 := charP_two_of_card hn1 hF
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two hn1 hF
   have hpF2 : p ∣ Nat.card F - 1 := by
     rw [hF]
     exact hpF

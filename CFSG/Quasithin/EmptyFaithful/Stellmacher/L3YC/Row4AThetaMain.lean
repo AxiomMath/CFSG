@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row4AThetaSetting
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row4AThetaGen
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Transport
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,14 +19,6 @@ namespace Stellmacher.L3YC
 section Main
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_centralizer_singleton_of {g c : G} (h : g * c * g⁻¹ = c) :
-    g ∈ Subgroup.centralizer ({c} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro h' hh'
-  rw [Set.mem_singleton_iff.mp hh']
-  exact (mul_inv_eq_iff_eq_mul.mp h).symm
 
 omit [Finite G] in
 theorem card_U_eq_eight {L U : Subgroup G} {F : Type} [Field F] [Fintype F]
@@ -128,7 +122,7 @@ theorem row4a_theta (h11 : StageLemma14111) (h113 : StageLemma14113) (h37 : A37F
     row4a_sylow h11 hh ht'T hlabel hc₀Vc hc₀1 hu₀ hu₀1 hu₀S hsw
   have hRS : O2sub H ≤ Sgp153 T V₁ := O2sub_le_of_isSylow hSyl
   have hRN : O2sub H ≤ Subgroup.normalizer (Vc : Set G) := hRS.trans hSVc
-  have hVH : Vc ≤ H := fun v hv => mem_centralizer_singleton_of
+  have hVH : Vc ≤ H := fun v hv => mem_centralizer_singleton_of_conj_eq
     (mul_inv_eq_iff_eq_mul.mpr (hVab v (hVcV hv) c₀ (hVcV hc₀Vc)))
   have hVR : Vc ≤ O2sub H := by
     intro v hv
@@ -152,7 +146,7 @@ theorem row4a_theta (h11 : StageLemma14111) (h113 : StageLemma14113) (h37 : A37F
   have hCΘ : Subgroup.centralizer (Vc : Set G) ≤ Subgroup.normalizer (Θ : Set G) := fun g hg =>
     hNΘ ⟨hCH hg, Subgroup.centralizer_le_normalizer _ hg⟩
   set x₂ : G := t'⁻¹ * x * t' with hx₂def
-  have hx₂H : x₂ ∈ H := mem_centralizer_singleton_of hx₂c
+  have hx₂H : x₂ ∈ H := mem_centralizer_singleton_of_conj_eq hx₂c
   have hx₂ord : (⟨x₂, hx₂H⟩ : ↥H) ^ 3 = 1 := by
     apply Subtype.ext
     have := pow_orderOf_eq_one x₂
@@ -174,7 +168,7 @@ theorem row4a_theta (h11 : StageLemma14111) (h113 : StageLemma14113) (h37 : A37F
   have hU8 := card_U_eq_eight hF α hnat
   set U₀ : Subgroup G :=
     B6.conjSub t'⁻¹ ⁅centerOf (c134Q (L ⊔ Sgp153 T V₁) L), L⁆ with hU₀
-  have hU₀8 : Nat.card ↥U₀ = 8 := (card_conjSub _ _).trans hU8
+  have hU₀8 : Nat.card ↥U₀ = 8 := (H13.F431.U42Aut.conjSub_card _ _).trans hU8
   have hVn_swap : B6.conjSub t'⁻¹ Vn = Vc := by
     rw [← hVsw, ← B6.conjSub_mul, inv_mul_cancel, B6.conjSub_one]
   have hVU₀ : Vc ≤ U₀ := by

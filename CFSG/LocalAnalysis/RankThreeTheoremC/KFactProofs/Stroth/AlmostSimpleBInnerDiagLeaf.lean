@@ -43,6 +43,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -85,11 +86,6 @@ private theorem eq_zero_of_commute_of_diagonal {K : Type*} [Field K] {W : Type*}
   · subst hij
     simpa using hdiag i
   · simpa using hoff i j hij
-
-private theorem generalLinearGroup_injective {K : Type*} [Field K] {W : Type*} [AddCommGroup W]
-    [Module K W] (a : LinearMap.GeneralLinearGroup K W) :
-    Function.Injective (a : Module.End K W) :=
-  a.toLinearEquiv.injective
 
 theorem eq_one_of_sq_eq_one_of_commute_of_conj_smul {K : Type*} [Field K] [CharP K 2]
     {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
@@ -155,7 +151,7 @@ theorem eq_one_of_sq_eq_one_of_commute_of_conj_smul {K : Type*} [Field K] [CharP
   have hμ0 : μ ≠ 0 := by
     intro h
     apply hu0'
-    apply generalLinearGroup_injective a
+    apply injective_unit a
     rw [hau, h, zero_smul, map_zero]
   set A : Module.End K W := (a : Module.End K W)
   set G : Module.End K W := (g : Module.End K W)
@@ -170,7 +166,7 @@ theorem eq_one_of_sq_eq_one_of_commute_of_conj_smul {K : Type*} [Field K] [CharP
       _ = ζ ^ 2 • (ζ • A (G x)) := (smul_smul _ _ _).symm
       _ = ζ ^ 2 • (c • G x) := by rw [← h1]
       _ = (ζ ^ 2 * c) • G x := smul_smul _ _ _
-  have hGinj : Function.Injective G := generalLinearGroup_injective g
+  have hGinj : Function.Injective G := injective_unit g
   have hG0 : ∀ x : W, x ≠ 0 → G x ≠ 0 := fun x hx h => hx (hGinj (h.trans (map_zero G).symm))
   have hζ4 : ζ ^ 2 * (ζ ^ 2 * μ) = ζ * μ := by linear_combination (ζ * μ) * hζ3
   let v : Fin 3 → W := ![u, G u, G (G u)]

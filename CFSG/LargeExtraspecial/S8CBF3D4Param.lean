@@ -132,10 +132,10 @@ theorem rootCoord_orbitProd {α : Fin TwistTag.D4.tag.rank → ℤ}
   have h2 := isRoot_trialityRoot j 2
   rw [pow_one] at h1
   have hh1 : height α ≤ height (ρL (trialityRoot j)) := by
-    rw [height_permLattice]
+    rw [ToralSign.height_permLattice]
     exact hh
   have hh2 : height α ≤ height (ρL2 (trialityRoot j)) := by
-    rw [height_permLattice]
+    rw [ToralSign.height_permLattice]
     exact hh
   have m0 : pinnedX TwistTag.D4.tag K (trialityRoot j) c ∈
       heightSeries TwistTag.D4.tag K (height α) := pinnedX_mem_heightSeries ⟨h0.1, h0.2, hh⟩ c

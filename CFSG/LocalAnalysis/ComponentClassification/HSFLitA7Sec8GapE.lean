@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapFix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,8 +85,6 @@ theorem col_four {P : Matrix (Fin 3) (Fin 3) (ZMod 4)}
     (h : P = 1 ∨ P = -1 ∨ P = Dmat ∨ P = -Dmat) : P 0 2 = 0 ∧ P 1 2 = 0 := by
   rcases h with rfl | rfl | rfl | rfl <;> decide
 
-theorem r2_cases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-
 theorem mul_apply_three (N : Matrix (Fin 3) (Fin 3) (ZMod 4)) (i j : Fin 3) :
     (N * N) i j = N i 0 * N 0 j + N i 1 * N 1 j + N i 2 * N 2 j := by
   simp [Matrix.mul_apply, Fin.sum_univ_three]
@@ -158,7 +157,7 @@ theorem col_of_top (hnc : ¬ SubConj F.E₁ F.E₂) {p : X} (hp : p ∈ Y.P)
   obtain ⟨e01, e10, e00⟩ := entries_four h4
   rw [mul_apply_three] at e01 e10
   rw [mul_apply_three, mul_apply_three] at e00
-  rcases r2_cases (r2 (N 2 0)) with h20 | h20 <;> rcases r2_cases (r2 (N 2 1)) with h21 | h21
+  rcases zmod2_cases (r2 (N 2 0)) with h20 | h20 <;> rcases zmod2_cases (r2 (N 2 1)) with h21 | h21
   ·
     have hr : redM N = 1 := by rw [hred, h20, h21]; decide
     exact col_four (Y.mat_mem_of_redM hnc hp hr)

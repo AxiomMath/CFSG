@@ -49,3 +49,19 @@ inductive GenPts (X : Set (Submodule F (Fin 6 → F))) : Submodule F (Fin 6 → 
       IsPt σ W → IsPt σ W' → IsPt σ W'' → finrank F ↥(W ⊓ W') = 2 → W ⊓ W' ≤ W'' → GenPts X W''
 
 end CFSG.RankThree.GF2n.Smith81.S81V
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.S81V
+open CFSG.ClassicalGroups.Unitary
+open Module
+variable {F : Type} [Field F] {σ : F ≃+* F}
+
+public theorem lemmaB_isTotIso_span {x : Fin 6 → F} (hx : herm σ x x = 0) :
+    IsTotIso σ (Submodule.span F {x}) := by
+  intro a ha b hb
+  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp ha
+  obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.mp hb
+  simp [hx]
+
+end CFSG.RankThree.GF2n.Smith81.S81V

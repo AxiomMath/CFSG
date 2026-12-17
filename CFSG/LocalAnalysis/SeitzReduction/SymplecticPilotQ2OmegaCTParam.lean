@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2PositionBHigh
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphTwist
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -225,7 +227,7 @@ theorem exists_q2OmParam (hset : SeitzSetting G L) {r : ℕ} (hK : Nat.card K = 
     rw [MonoidHom.ofInjective_apply] at h2
     exact h2
   obtain ⟨s, σ₀, hsσ⟩ := exists_eq_conj_mul_fieldSp hr3 δ
-  rw [q2RingEquiv_eq_one hK σ₀, map_one, mul_one] at hsσ
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ₀, map_one, mul_one] at hsσ
   have hιs : kOmegaBetaC K r (ι s) = ι s := by
     have hmem : ι s ∈ fixedSubgroup (kOmegaBetaC K r) := by
       rw [hιdef, ← range_q2OmIota hr hK hr3]

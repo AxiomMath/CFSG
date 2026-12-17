@@ -3,20 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverOddNative
 import Certificates.Kernel.J2Cover.Odd7290
 import Certificates.Kernel.J2Cover.M22Bind
+import CFSG.Init.Data.Nat.Basic
 
 namespace CertificateChecks.Batch7290
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.Child3
 open CFSG.Monster.B.Co2.Native CFSG.ComponentClassification.J2Cover.Models
 open CertificateChecks.KernelJ2Cover CertificateChecks.KernelJ2Cover.Odd7290
-
-theorem mulIdx_eq {a d : Nat} (ha : a < 128) (hd : d < 128) : mulIdx a d = mtK a d := by
-  have h := fMT_all a ha
-  unfold fMT at h
-  obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 h
-  unfold mtK
-  rw [blt_true ha]
-  exact Nat.eq_of_beq_eq_true (allN_spec h2 d hd)
 
 theorem cG3 : CnN 315 9 G3 := wordP_canon _
 
@@ -37,7 +30,7 @@ theorem conj_eq {A B k x : Nat} (cA : CnN 315 9 A) (cB : CnN 315 9 B) (hk : k < 
     eqA_unpackN (canon_pcN (canon_pcN cA (eltT_canon k hk)) cB) (eltT_canon x hx)]
   rfl
 
-theorem oddCheck_eq : oddCheck () = true := by
+public theorem oddCheck_eq : oddCheck () = true := by
   have e3 : wordArr oddW3 = unpack 315 9 G3 := wordArr_eq _
   have e5 : wordArr oddW5 = unpack 315 9 G5 := wordArr_eq _
   have e3s : compA 315 (unpack 315 9 G3) (unpack 315 9 G3) = unpack 315 9 G3s :=
@@ -81,7 +74,7 @@ theorem oddCheck_eq : oddCheck () = true := by
     have hb : bitAt fRows i i = (fRK i).testBit i := by
       unfold bitAt
       rw [← fR_eq]
-    rw [mulIdx_eq hi hi, hb]
+    rw [KernelJ2Cover.mulIdx_eq hi hi, hb]
     exact h
 
 end CertificateChecks.Batch7290
@@ -91,8 +84,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.ComponentClassification.J2Cover.Models in
-theorem certificate7290 : CFSG.ComponentClassification.J2Cover.Models.oddCheck () = true := CertificateChecks.Batch7290.oddCheck_eq
 
 end Certificates

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.F1Loc
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Std
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAlg
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -133,7 +134,7 @@ theorem exists_conj_eq_of_comm_z (hr : 4 ≤ r) {x : G} (hx : x ∈ S19B.sec19BP
     rw [show g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, hI.sq]
     group
   have hs2 : IsPGroup 2 (Subgroup.zpowers (g * z * g⁻¹)) :=
-    (S19Q.isPGroup_zpowers_iff_exists_pow _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
+    (isPGroup_zpowers_iff _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
   obtain ⟨S', hd', hx', c, hc, hcs⟩ := hd.exists_sylow_conj hx
     (Subgroup.mem_centralizer_singleton_iff.mpr hsx)
     (Subgroup.mem_centralizer_singleton_iff.mpr hsz)
@@ -215,7 +216,7 @@ theorem tightF1SR_holds {r : ℕ} (hr : 4 ≤ r) : TightF1SR r := by
     rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, t_mul_t h.datum]
     group
   have hs2 : IsPGroup 2 (Subgroup.zpowers (g * t * g⁻¹)) :=
-    (S19Q.isPGroup_zpowers_iff_exists_pow _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
+    (isPGroup_zpowers_iff _).mpr ⟨1, by rw [pow_one, sq, hss]⟩
   set H : Subgroup G := Subgroup.centralizer ({x} : Set G) with hH
   obtain ⟨P, hP, hTP⟩ := IsSylow2In.exists_ge
     (T.isPGroup.to_le inf_le_left : IsPGroup 2 ↥((T : Subgroup G) ⊓ H)) inf_le_right

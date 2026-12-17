@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.Common.SL2Torus
 public import CFSG.Timmesfeld.RankOne.Defs
 import CFSG.Timmesfeld.ARS.NaturalModule
 import CFSG.RankThree.PartTwo.KFacts.K71Borel
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -138,7 +139,7 @@ theorem uc22pwr1_sl2_frob [Finite k] [CharP k 2] (ψ : MulAut SL(2, k))
     rw [hc]
     exact hν x
   obtain ⟨a, σ, hσ⟩ := uc22pwr1_semilinear ϑe hsemi
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   refine ⟨i, fun s => ?_⟩
   obtain ⟨c, ν, hcν, hν⟩ := hrel s
   have hνσ : (ν : k) = (s : k) ^ 2 ^ i := by
@@ -220,7 +221,7 @@ theorem uc22pwr1_concl_of_isL2G {X : Type} [Group X] [Finite X] {n : ℕ} (h : I
     ∃ E : Subgroup X, uc22pwlie_ConclAt uc22pwr1_shape X (U : Subgroup X) P ψ n m' E ∧
       uc22pwlie_Gal (U : Subgroup X) E ψ := by
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e₁⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let e₀ : X ≃* SL(2, K) := e₁.trans
     ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
       (CFSG.Timmesfeld.RankOne.psl2EquivSL2 K))

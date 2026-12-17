@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Triple
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleCore2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -33,7 +37,7 @@ theorem triple_of_free (hKF10 : H1TensorStatement) (hKF11a : Sp4InvolutionStatem
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc ht
   have hRH0 : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
   have hXR' : E1Xpre M Q B t ≤ Rt M (LB M Q B) t := by rw [← hNR]; exact le_sup_right
-  have hNR' : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNR' : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   have hXH0 : E1Xpre M Q B t ≤ H0 M Z := hXR'.trans hRH0
   have hNH0 : Nt M (LB M Q B) t ≤ H0 M Z := hNR'.trans hRH0
   have : (Q.subgroupOf M).Normal :=
@@ -41,7 +45,7 @@ theorem triple_of_free (hKF10 : H1TensorStatement) (hKF11a : Sp4InvolutionStatem
   have hQH0 : Q ≤ H0 M Z := hc.Q_le_H0
   obtain ⟨hQFb, hQFc, hFbX, hFcX, hsupF, hintF, hcommF, hSb, hSc⟩ := hFF
   obtain ⟨hQY, hQFc', hYX, hFcX', hsupY, hintY, hcommY, hSy, hSc'⟩ := hY
-  have hgM : g ∈ M := Lgen_le_M hc hg.1
+  have hgM : g ∈ M := Ctx.Lgen_le_M hc hg.1
   have hgH0 : g ∈ H0 M Z := Lgen_le_H0 hc hg.1
   have hgQ : conjSubgroup g Q = Q := hc.conj_Q_eq hgM
   have hconjH0 : ∀ S : Subgroup G, S ≤ H0 M Z → conjSubgroup g S ≤ H0 M Z := by
@@ -132,7 +136,7 @@ theorem triple_of_free (hKF10 : H1TensorStatement) (hKF11a : Sp4InvolutionStatem
     Img_sl_facts (PhiT AM θ) (PhiT_ker AM θ) hQY hYH0 hSy hqn hq4
   have hAcard : Nat.card ↥(Img (PhiT AM θ) Y) =
       Nat.card (Matrix.SpecialLinearGroup (Fin 2) AM.K) := by
-    rw [hYcard, card_SL2_eq, hKZ]
+    rw [hYcard, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hKZ]
   have hAy : ∃ y ∈ Img (PhiT AM θ) Y, NotTwoPow y :=
     notTwoPow_of_not_pgroup_sub (not_pgroup_of_card hYcard hqn hq4)
   have hN'T : (lineG : Subgroup (T3E AM.K)).map (cjH γ) ≤ lineG ⊔ rowG := by
@@ -257,8 +261,8 @@ theorem triple_of_free (hKF10 : H1TensorStatement) (hKF11a : Sp4InvolutionStatem
       intro u hu
       obtain ⟨huR, hu𝒰⟩ := Subgroup.mem_inf.mp hu
       rw [hR] at huR
-      obtain ⟨l, hl, z, hz, rfl⟩ := fu_mem_sup lineG_comm_rowG_colG huR
-      obtain ⟨f, hf, x, hx, rfl⟩ := fu_mem_sup rowG_comm_colG hz
+      obtain ⟨l, hl, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm lineG_comm_rowG_colG huR
+      obtain ⟨f, hf, x, hx, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm rowG_comm_colG hz
       have hx1 : x = 1 := by
         apply fu_eq_one_of_central not_comm_colG hx
         intro y hy

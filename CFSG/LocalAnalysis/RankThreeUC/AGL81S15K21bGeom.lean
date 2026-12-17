@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bOrd
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bEight
 import CFSG.Quasithin.Vol2.Ch11SecBL2UKp
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Omega8Lift
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -17,7 +19,7 @@ open K21bOrdProof K21bPtsProof
 
 theorem geomAt_psl (F : Type) [Field F] [Finite F] [CharP F 2] :
     K21bGeomAt (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F) := by
-  obtain ⟨n, hn1, hq⟩ := card_eq_two_pow (F := F)
+  obtain ⟨n, hn1, hq⟩ := spFlag_card_eq_two_pow (K := F)
   by_cases h2 : Nat.card F = 2
   · intro E U hE hc hU hperm
     exfalso
@@ -52,7 +54,7 @@ theorem K21bGeom_holds : K21bGeom := by
   rcases hS with hL | ⟨d, Q, hQp, hd, ⟨e⟩⟩
   · intro E U hE hc hU hperm
     exfalso
-    have h168 := CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_card_eq hL
+    have h168 := RankThreeTheoremC.a6a_card_isLThreeTwo hL
     have hdvd := Subgroup.card_subgroup_dvd_card E
     rw [hc, h168] at hdvd
     omega

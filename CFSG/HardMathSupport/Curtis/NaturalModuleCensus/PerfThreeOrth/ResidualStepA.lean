@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualDecomp
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.CharSum
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.ResidualEichler
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -28,7 +30,7 @@ theorem res_exists_move_of_mem_V2 (hK : Nat.card K = 2) (hx : OddOrderIsometry Q
   set c := x c' + x (x c') with hc
   have hwc : polar Q w c = 1 := by
     rw [hcpol w hw2]
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK (polar Q w c') with h | h
+    rcases eq_zero_or_one_of_card_two hK (polar Q w c') with h | h
     · exact absurd h hc'
     · exact h
   set a := c + Q c • w with ha
@@ -82,7 +84,7 @@ theorem res_exists_move_of_mem_V2 (hK : Nat.card K = 2) (hx : OddOrderIsometry Q
     have e : g w - w = x a + polar Q w (x a) • a := by rw [hgwv]; module
     rwa [e] at this
   have haW : a ∈ W := by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK (polar Q w (x a)) with h | h
+    rcases eq_zero_or_one_of_card_two hK (polar Q w (x a)) with h | h
     · rw [h, zero_smul, add_zero] at hmem
       have := hWx _ (hWx _ hmem)
       rwa [hxa3] at this

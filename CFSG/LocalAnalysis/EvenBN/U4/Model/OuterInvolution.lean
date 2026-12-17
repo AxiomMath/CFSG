@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public noncomputable section
 
@@ -141,13 +144,6 @@ theorem miyamotoPi_descent :
     fin_cases i <;> fin_cases j <;>
       simp [miyamotoPi, miyamotoJ4, blockSwapJ, Matrix.mul_apply, Fin.sum_univ_four]
 
-theorem exists_add_bar_eq_one : ∃ ω : K, ω + h.bar ω = 1 := by
-  have : CharP K 2 := h.charP
-  obtain ⟨c, hc⟩ := h.exists_bar_ne
-  have hc0 : c + h.bar c ≠ 0 := add_bar_ne_zero h hc
-  refine ⟨c / (c + h.bar c), ?_⟩
-  rw [map_div₀, map_add, h.bar_bar, add_comm (h.bar c) c, ← add_div, div_self hc0]
-
 @[expose] def miyamotoH1Mat (ω : K) : Matrix (Fin 4) (Fin 4) K :=
   !![1, 1, 1, 1; 0, 1, 0, 1; 0, 0, 1, 1; ω, ω + 1, ω + 1, h.bar ω]
 
@@ -236,7 +232,7 @@ theorem exists_conj_eq_u_or_uz1 {α : MulAut (gramSU h (miyamotoJ4 K))} (hα : o
       Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
   rcases hcase with hC0 | ⟨r, hr, hC0⟩
   ·
-    obtain ⟨ω, hω⟩ := exists_add_bar_eq_one h
+    obtain ⟨ω, hω⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
     obtain ⟨hd1, hd2⟩ := miyamotoH1_descent h hω
     obtain ⟨t, ht⟩ := key _ _ hd1 (by rw [hd2, hC0])
       (MulAut.conj (miyamotoZ1S h) * miyamotoFieldAut h (miyamotoBarEquiv h)) fun g => by
@@ -276,7 +272,7 @@ theorem mem_miyamotoA1Bar {g : GL (Fin 4) K} : g ∈ miyamotoA1Bar h ↔
 theorem isElementaryAbelian_miyamotoA1Bar : CFSG.IsElementaryAbelian 2 (miyamotoA1Bar h) := by
   have : CharP K 2 := h.charP
   have hA := isElementaryAbelian_miyamotoA1 h
-  refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · exact congrArg Subtype.val (mul_comm' (⟨x, hx.1⟩ : miyamotoA1 h) ⟨y, hy.1⟩)
   · have := CFSG.elemPow_eq_one_of_isElementaryAbelian (A := miyamotoA1 h) (p := 2) x hx.1
     rwa [sq] at this
@@ -341,7 +337,7 @@ theorem exists_elementaryAbelian_fixed_of_outer {α : MulAut (gramSU h (miyamoto
     rw [← map_inv, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
       inv_inv, hge']
   · have hA := isElementaryAbelian_miyamotoA1Bar h
-    refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+    refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
     · obtain ⟨e, he, rfl⟩ := hx
       obtain ⟨e', he', rfl⟩ := hy
       rw [← map_mul, ← map_mul]

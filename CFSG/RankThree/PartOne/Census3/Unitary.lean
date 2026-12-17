@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -93,7 +94,7 @@ theorem theoremThreeCase_twistedA_even (hU68 : LocalRankThreeU68) (r : ℕ) (q :
       · exact absurd h6 (by norm_num)
       · exact absurd hs (by norm_num)
   ·
-    obtain ⟨s, hs, hs2, hsd⟩ := exists_odd_prime_dvd_two_pow_add_one hf1
+    obtain ⟨s, hs, hs2, hsd⟩ := StandardType.ggK1Dl_odd_prime_dvd hf1
     refine (excludedIndex_twistedA_of_four_le r q hv hs hs2 ?_).case
     exact le_localRank_statedSU_torus (k := 3) hu hs (by rw [hq]; exact hsd) (by omega)
       (Or.inl (by omega))

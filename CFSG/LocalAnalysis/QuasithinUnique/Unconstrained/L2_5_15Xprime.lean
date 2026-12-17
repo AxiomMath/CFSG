@@ -1,6 +1,17 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,34 +22,6 @@ open CFSG.Open CFSG.Quasithin
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem card_eq_card_range_mul_card_ker {A B : Type*} [Group A] [Group B] (f : A →* B) :
-    Nat.card A = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-
-theorem card_le_two_of_forall_eq [Finite G] {B : Subgroup G} {a : G}
-    (h : ∀ b ∈ B, b = 1 ∨ b = a) : Nat.card B ≤ 2 := by
-  have h1 : Nat.card B ≤ Nat.card ({1, a} : Set G) := by
-    apply Nat.card_le_card_of_injective
-      (fun b : B => (⟨(b : G), by simpa using h b b.2⟩ : ({1, a} : Set G)))
-    intro x y hxy
-    have := congrArg Subtype.val hxy
-    exact Subtype.ext this
-  refine h1.trans ?_
-  rw [Nat.card_coe_set_eq]
-  exact (Set.ncard_insert_le _ _).trans (by simp)
-
-theorem mem_normalizer_sup [Finite G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.sup_eq_closure]
-  apply normalizer_closure_of_forall
-  intro y hy
-  apply Subgroup.subset_closure
-  rcases hy with hy | hy
-  · exact Or.inl ((Subgroup.mem_normalizer_iff.mp hA y).mp hy)
-  · exact Or.inr ((Subgroup.mem_normalizer_iff.mp hB y).mp hy)
 
 end Generic
 
@@ -83,7 +66,7 @@ theorem exists_SK_mul_centralizes (h : Lv2513 N t zK) (F : K33Facts N.K)
     · exact twoPart_eq_sixteen (b := 495) (by norm_num) (by rw [hc])
   have hker : Nat.card ρS.ker ≤ 2 := by
     have hzSK : zK ∈ N.SK := ⟨(zK_mem_center N hf).1, hzKK⟩
-    refine card_le_two_of_forall_eq (a := (⟨zK, hzSK⟩ : ↥N.SK)) ?_
+    refine ComponentClassification.CatFactsSp4.card_le_two_of_forall (u := (⟨zK, hzSK⟩ : ↥N.SK)) ?_
     intro b hb
     have hb1 : ρS b = 1 := hb
     have hcomm : ∀ v ∈ Q₀, (b : G) * v = v * (b : G) := by
@@ -95,7 +78,7 @@ theorem exists_SK_mul_centralizes (h : Lv2513 N t zK) (F : K33Facts N.K)
     rcases hKz.centralizer (b : G) (N.SK_le_K b.2) hcomm with h1 | h1
     · exact Or.inl (Subtype.ext h1)
     · exact Or.inr (Subtype.ext h1)
-  have hcardSK := card_eq_card_range_mul_card_ker ρS
+  have hcardSK := card_eq_range_mul_ker ρS
   have hrange8 : 8 ≤ Nat.card ρS.range := by
     rw [hSK16] at hcardSK
     by_contra hlt
@@ -146,8 +129,8 @@ omit [Finite G] in
 theorem isUStarPair_conjugate {M H U HU : Subgroup G} {g : G} (hgM : g ∈ M) (hgH : g ∈ H)
     (h : IsUStarPair M H U HU) :
     IsUStarPair M H (CFSG.conjugate U g) (CFSG.conjugate HU g) := by
-  have hf : M.map (MulAut.conj g⁻¹).toMonoidHom = M := map_conj_eq_self_of_mem (M.inv_mem hgM)
-  have hfH : H.map (MulAut.conj g⁻¹).toMonoidHom = H := map_conj_eq_self_of_mem (H.inv_mem hgH)
+  have hf : M.map (MulAut.conj g⁻¹).toMonoidHom = M := map_conj_self_of_mem (M.inv_mem hgM)
+  have hfH : H.map (MulAut.conj g⁻¹).toMonoidHom = H := map_conj_self_of_mem (H.inv_mem hgH)
   have hf' := map_symm_eq_self_of_map_eq_self hf
   refine ⟨⟨h.1.1.map_equiv hf, ?_⟩, ?_⟩
   · rw [← hfH]
@@ -173,7 +156,7 @@ theorem exists_ustarPair_le_S :
         Subgroup.map_mono hU₀S'
     _ = N.S := by
       rw [hS'm, ← hsymm]
-      exact map_equiv_symm_map_equiv _ _
+      exact SignalizerFunctorTheorem.Glauberman.map_map_symm _ _
 
 theorem false_of_normalizes (h : Lv2513 N t zK) (F : K33Facts N.K) {U HU E : Subgroup G}
     (hpair : IsUStarPair M N.H U HU) (hUS : U ≤ N.S)
@@ -185,14 +168,14 @@ theorem false_of_normalizes (h : Lv2513 N t zK) (F : K33Facts N.K) {U HU E : Sub
   have hf := h.facts2511
   have hKH := H_le_normalizer_K N h F
   obtain ⟨-, hQ⟩ := (h.concl2512 hKH).1 U HU hpair hUS
-  have ht2 := t_mul_self N hf
+  have ht2 := Notation25.t_mul_self' N hf
   have htS : t ∈ N.S := N.SC_le_S hf.t_mem
   have hK0 : N.K0 = N.K := N.K0_eq hKH
   have htK : ∀ k ∈ N.K, k * t = t * k := fun k hk =>
     Subgroup.mem_centralizer_iff.mp (N.SC_le_centralizer hf.t_mem) k (hK0 ▸ hk)
   have hEK : E ≤ N.K := hESK.trans N.SK_le_K
   have htE : t ∈ Subgroup.normalizer (E : Set G) :=
-    BenderBranch.mem_normalizer_of_forall_commute fun k hk => (htK k (hEK hk)).symm
+    mem_normalizer_of_commutes fun k hk => (htK k (hEK hk)).symm
   have hzt : ∀ g ∈ N.H, g ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
     intro g hg
     rw [normalizer_zpowers_eq_centralizer ht2]
@@ -209,11 +192,11 @@ theorem false_of_normalizes (h : Lv2513 N t zK) (F : K33Facts N.K) {U HU E : Sub
   have hHUN : HU ≤ Subgroup.normalizer ((Subgroup.zpowers t ⊔ E : Subgroup G) : Set G) := by
     intro g hg
     rw [hHU] at hg
-    exact mem_normalizer_sup (hzt g hg.1) hg.2
+    exact conj_sup_mem (hzt g hg.1) hg.2
   have hUsyl := (hQ (Subgroup.zpowers t ⊔ E) hQ₁2 hzQ hQ₁HU hHUN).2
   have hx'inv : x'⁻¹ ∈ Subgroup.normalizer ((Subgroup.zpowers t ⊔ E : Subgroup G) : Set G) := by
     rw [Subgroup.sup_eq_closure]
-    apply normalizer_closure_of_forall
+    apply mem_normalizer_closure
     intro y hy
     rcases hy with hy | hy
     · rcases mem_zpowers_involution ht2 hy with h1 | h1

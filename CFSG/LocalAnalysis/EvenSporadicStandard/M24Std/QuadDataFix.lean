@@ -65,7 +65,7 @@ theorem fix_of_type (h : SextetType L A) :
     ∀ x ∈ A, x ≠ 1 → ∀ w ∈ A,
       (∀ n ∈ egNL L A, n * x * n⁻¹ = x → n * w * n⁻¹ = w) → w = 1 ∨ w = x := by
   obtain ⟨hAL, e, he⟩ := h
-  obtain ⟨hgs, hcov, hb1, hb2⟩ := Certificates.certificate24846
+  obtain ⟨hgs, hcov, hb1, hb2⟩ := CertificateChecks.Batch24846.qdFixData_0
   have hnorm : ∀ g ∈ qdGens, QdNorm g := fun g hg => (hgs g hg).norm
   intro x hx hx1
   obtain ⟨s, hs, rfl⟩ := (qdMem_A_iff e hAL he x).1 hx

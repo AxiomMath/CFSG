@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraphEnd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -86,7 +89,7 @@ theorem le_iSup_centralizerPerfectCore_of_le (hset : StandardSetting G L)
   have hπL : ∀ x : L, π (inclusion hLM x) = projMap (m + 1) ι (e x) := fun x => hψL x
   have hF4 : 4 ≤ Nat.card F := by
     have : CharP K 2 := ι.charP ι.injective 2
-    obtain ⟨f, hf, hK⟩ := exists_natCard_eq_two_pow_of_charP K
+    obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
     rw [natCard_eq_sq_of_fixedField ι hσ1 hσσ hfix, hK, ← pow_mul]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (f * 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -199,7 +202,7 @@ theorem false_of_globalField_compl (hset : StandardSetting G L)
     False := by
   have := hset.simple
   have hZL : center L = ⊥ := by
-    rw [← map_center_eq e.symm, CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot
+    rw [← map_center_eq e.symm, center_projectiveSL_eq_bot'
       (by omega), Subgroup.map_bot]
   exact false_of_simple_globalField hset.nonab hset.standard hZL (by omega) hσ1 hσσ ht hKt hLG₀
     htG₀ ψ hψt (unique_compl hset hOut hm ι hσ1 hσσ hfix e ht hKt hG₀ hq ψ)

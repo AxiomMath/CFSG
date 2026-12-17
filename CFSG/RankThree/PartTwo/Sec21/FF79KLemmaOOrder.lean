@@ -29,13 +29,6 @@ section Orders
 
 variable {q : ℕ}
 
-private theorem two_pow_mod_three (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  induction m with
-  | zero => norm_num
-  | succ n ih =>
-    have : 2 ^ (2 * (n + 1) + 1) = 4 * 2 ^ (2 * n + 1) := by ring
-    omega
-
 end Orders
 
 theorem not_three_dvd_lieOrderFormula_suzuki (m : ℕ) :

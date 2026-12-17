@@ -31,7 +31,7 @@ theorem outerSubThree_entrywise {t : StatedLieTag} {n f : ℕ} {τ : Tag} {K : T
     ((adjointGroup τ (fixSubfield σ)).equivMapOfInjective _ hinj).symm
   have : Nontrivial ↥(adjointGroup τ (fixSubfield σ)) := hs.toNontrivial
   have hZ : Subgroup.center ↥(adjointGroup τ ↥(fixSubfield σ)) = ⊥ := center_adjointGroup_eq_bot
-  obtain ⟨u, v, huv⟩ := exists_noncomm_of_center_bot hZ
+  obtain ⟨u, v, huv⟩ := exists_ne_comm_of_center_eq_bot hZ
   rw [fixSubgroup_entrywiseAdjointAut]
   refine outerSubThree_of_simple_normal_comm (fun x hx => ?_) ?_ e.isSimpleGroup
     ⟨e.symm u, e.symm v, fun h => huv (e.symm.injective (by simpa using h))⟩
@@ -56,7 +56,7 @@ theorem outerSubThree_of_untwisted {t : StatedLieTag} {n f : ℕ} {τ : Tag} {P 
       ∀ β : MulAut ↥(adjointGroup τ F), β ^ 3 = 1 → β ∉ inner ↥(adjointGroup τ F) →
         OuterSubThree t n f (fixSubgroup β)) :
     OuterSubThree t n f (fixSubgroup ψ) := by
-  obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   exact outerSubThree_congr θ (h F hF _ (by rw [← map_pow, hψ3, map_one])
     fun hin => hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin))
 

@@ -115,7 +115,7 @@ theorem canonicalRep_conj_rootProd
     have e : ∀ A X Y : ModGL F4.tag K, A * (X * Y) * A⁻¹ = (A * X * A⁻¹) * (A * Y * A⁻¹) :=
       fun A X Y => by group
     simp only [rootProd, List.map_cons, List.prod_cons] at ih ⊢
-    rw [e, canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (hl q List.mem_cons_self),
+    rw [e, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (hl q List.mem_cons_self),
       ih fun q' hq' => hl q' (List.mem_cons_of_mem _ hq')]
 
 theorem pairwise_commute_map_smul
@@ -126,8 +126,8 @@ theorem pairwise_commute_map_smul
       Commute (pinnedX F4.tag K p.1 p.2) (pinnedX F4.tag K q.1 q.2) := by
   rw [List.pairwise_map]
   refine hc.imp_of_mem fun hp hq h => ?_
-  rw [← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (hl _ hp),
-    ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (hl _ hq)]
+  rw [← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (hl _ hp),
+    ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (hl _ hq)]
   exact h.map (MulAut.conj (canonicalRep (coxeterSystem F4.tag) K w))
 
 end Transport

@@ -115,7 +115,7 @@ theorem SUid_quasisimple {K : Type*} [Field K] [Finite K]
     rw [← he, ← map_mul, ← map_one e]
     exact fun h => hs (e.injective h)
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (specialUnitaryRingEquiv e sigma tau he n)
+    (Open.IsQuasisimple.of_mulEquiv (specialUnitaryRingEquiv e sigma tau he n)
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (SUid_quasisimple_typeZero F tau hunitaryF n hn h3F)))
 

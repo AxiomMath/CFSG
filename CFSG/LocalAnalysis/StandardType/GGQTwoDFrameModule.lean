@@ -54,7 +54,7 @@ theorem ggQTwoDFrame_shape {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hpres : GGCoxeterPres 3 (ggAutomizerJoin L Bs 𝒦) ((ggCoxeterMatrixD m).reindex e') e)
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V] (ι' : Additive ↥Bs ≃+ V) :
     ∃ (h : Fin m → V) (f : Fin m → Module.Dual (ZMod 3) V),
-      (∀ i j, f i (h j) = ((CartanMatrix.D m i j : ℤ) : ZMod 3)) ∧
+      (∀ i j, f i (h j) = (((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3)) ∧
       ∀ (i : Fin m) (v : V),
         ggLin (p := 3) ι' ((qtwoE0 e' e ((ggCoxeterMatrixD m).simple i) :
           ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs) v = v - f i v • h i := by

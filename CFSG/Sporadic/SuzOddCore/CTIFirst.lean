@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.SuzOddCore.CTICheck
 public import Certificates.Certificate2291
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Sporadic.OddCore.SuzCTFacts
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ theorem hm0 : (fixList 0).length = 42 := cti_fix0
 @[expose] def rho0 : invE 0 →* Equiv.Perm (Fin 42) := cRho (i := 0) (by norm_num) hm0
 
 theorem rho0_enumerates : Enumerates rho0.range (enumOf 42 (kGens 0) 40320).tabs.toList :=
-  enumerates_rho0Of hm0
+  CertificateChecks.KernelSpor.SuzCT.rho0_enumerates hm0
 
 theorem card_range_rho0 : Nat.card rho0.range = 40320 :=
   card_range_rho0Of hm0
@@ -59,7 +61,7 @@ theorem card_suzD : Nat.card suzD = 20160 :=
   card_suzDOf hm0
 
 theorem suzD_enumerates : Enumerates suzD (enumOf 42 dGens 20160).tabs.toList :=
-  enumerates_suzDOf hm0
+  CertificateChecks.KernelSpor.SuzCT.suzD_enumerates hm0
 
 theorem suzD_le : suzD ≤ rho0.range := by
   rw [suzD, Subgroup.closure_le]
@@ -72,18 +74,18 @@ theorem suzD_le : suzD ≤ rho0.range := by
 
 theorem conj_mem_suzD {k : ℕ} (hk : k < 22) {x : Equiv.Perm (Fin 42)} (hx : x ∈ suzD) :
     kperm k * x * (kperm k)⁻¹ ∈ suzD ∧ (kperm k)⁻¹ * x * kperm k ∈ suzD :=
-  conj_mem_suzDOf hm0 hk hx
+  CertificateChecks.KernelSpor.SuzCT.conj_mem_suzD hm0 hk hx
 
 theorem range_rho0_eq : rho0.range = Subgroup.closure {g | ∃ k < 22, kperm k = g} := by
   rw [rho0, range_cRho]
   apply congrArg Subgroup.closure
   ext g
-  simp only [kGenSet, Set.mem_ofPred_eq, kperm, rho0, invInnerGenArrs_size0]
+  simp only [kGenSet, Set.mem_ofPred_eq, kperm, rho0, EvenSporadicStandard.SuzN0.size_inner0]
 
 theorem suzD_normal : (suzD.subgroupOf rho0.range).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer suzD_le, range_rho0_eq, Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact mem_normalizer_of_conj_mem fun x hx => (conj_mem_suzD hk hx).1
+  exact mem_normalizer_of_forall fun x hx => (conj_mem_suzD hk hx).1
 
 theorem suzD_index : (suzD.subgroupOf rho0.range).index = 2 := by
   have h := (suzD.subgroupOf rho0.range).card_mul_index
@@ -110,30 +112,26 @@ theorem repPerm_zero : repPerm 0 = 1 := by
   ConjClasses.mk ⟨repPerm l, repPerm_mem l⟩
 
 theorem classFun_injective : Function.Injective classFun :=
-  classFunOf_injective hm0
+  CertificateChecks.KernelSpor.SuzCT.classFun_injective hm0
 
 theorem classFun_surjective : Function.Surjective classFun :=
-  classFunOf_surjective hm0
+  CertificateChecks.KernelSpor.SuzCT.classFun_surjective hm0
 
 @[expose] def classEquiv : Fin 10 ≃ ConjClasses suzD :=
   Equiv.ofBijective classFun ⟨classFun_injective, classFun_surjective⟩
 
 theorem card_class (l : Fin 10) :
     Nat.card (classEquiv l).carrier = classSizes.getD l 0 :=
-  card_classFunOf hm0 l
+  CertificateChecks.KernelSpor.SuzCT.card_class hm0 l
 
 theorem classEquiv_zero : classEquiv 0 = ConjClasses.mk 1 := by
   change classFun 0 = ConjClasses.mk 1
   rw [classFun]
   congr 1
 
-theorem classSizes_sums : ∀ U : Finset (Fin 10), 0 ∈ U →
-    (∑ l ∈ U, classSizes.getD l 0) ∣ 20160 → U = {0} ∨ U = Finset.univ :=
-  Certificates.certificate2291
-
 theorem suzD_simple : IsSimpleGroup suzD :=
   isSimpleGroup_of_classes classEquiv (fun l => classSizes.getD l 0) card_class 0
-    classEquiv_zero (by rw [card_suzD]; norm_num) (by rw [card_suzD]; exact classSizes_sums)
+    classEquiv_zero (by rw [card_suzD]; norm_num) (by rw [card_suzD]; exact Certificates.certificate2291)
 
 theorem suzD_noncomm : ∃ a b : suzD, a * b ≠ b * a :=
   exists_mul_ne_of_class (classEquiv 1) (by rw [card_class]; decide)

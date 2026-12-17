@@ -26,11 +26,11 @@ theorem exists_best_conj {M T Q : Subgroup G} (hT : IsSylowOf 2 T M) (hQ : IsPGr
   have hV : IsPGroup 2 ↥(conjugate Q g₀ ⊓ M) := (isPGroup_conjugate' hQ g₀).to_le inf_le_left
   obtain ⟨m, hmM, hm⟩ := U1a.exists_mem_conj_le hT (inf_le_right : conjugate Q g₀ ⊓ M ≤ M) hV
   have hconj : conjugate Q (g₀ * m) ⊓ M = conjugate (conjugate Q g₀ ⊓ M) m := by
-    rw [conjugate_mul', conjugate_inf' _ _ m, conjugate_of_mem hmM]
+    rw [conjugate_mul', OddStandard.SmallF3.Omega.sec5b517_conjugate_inf _ _ m, Quasithin.H13.conjugate_eq_self_of_mem hmM]
   have hfeq : f (g₀ * m) = f g₀ := by
     show toLex (pRank 2 ↥(conjugate Q (g₀ * m) ⊓ M), Nat.card ↥(conjugate Q (g₀ * m) ⊓ M)) =
       toLex (pRank 2 ↥(conjugate Q g₀ ⊓ M), Nat.card ↥(conjugate Q g₀ ⊓ M))
-    rw [hconj, pRank_conjugate', card_conjugate']
+    rw [hconj, pRank_conjugate', Stage1.Thm3.Sec8.conjugate_card]
   have hnot : g₀ * m ∉ M := by
     intro h
     apply hg₀.1
@@ -40,7 +40,7 @@ theorem exists_best_conj {M T Q : Subgroup G} (hT : IsSylowOf 2 T M) (hQ : IsPGr
   · rw [hconj, pRank_conjugate']; exact hg₀.2
   · rw [hconj]
     intro x hx
-    rw [mem_conjugate_iff'] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have := hm _ hx
     have e : m⁻¹ * (m * x * m⁻¹) * m = x := by group
     rwa [e] at this

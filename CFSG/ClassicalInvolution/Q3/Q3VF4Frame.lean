@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Q3.Q3VCtFrMain
 public import CFSG.ClassicalInvolution.Q3.Q3ZPres
 public import CFSG.ClassicalInvolution.WeakCT.DLDiagrams
 public import CFSG.ClassicalInvolution.WeakCT.DoublyLaced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.WeakCT.TwistedE6Basic
 
 public section
 
@@ -38,44 +42,27 @@ section Transport
 
 variable {K K' : Type} [Field K] [Field K'] {X : Type} [Group X] {U : Fin 4 → Subgroup X}
 
-private theorem f4_map_comp_blk (φ : K →+* K') (s : Fin 2) :
-    (Matrix.SpecialLinearGroup.map φ : SL(3, K) →* SL(3, K')).comp (blk K s) =
-      (blk K' s).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) :=
-  MonoidHom.ext fun A => map_blk φ s A
-
-private theorem f4_spMap_comp_spBlock_one (φ : K →+* K') :
-    (spMap (n := 2) φ).comp (spBlock K 1) =
-      (spBlock K' 1).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) := by
-  rw [spBlock_one_eq_longBlock, spBlock_one_eq_longBlock]
-  exact MonoidHom.ext fun A => spMap_longBlock φ 1 A
-
-private theorem f4_spMap_comp_spBlock_zero (φ : K →+* K') :
-    (spMap (n := 2) φ).comp (spBlock K 0) =
-      (spBlock K' 0).comp (Matrix.SpecialLinearGroup.map φ : SL(2, K) →* SL(2, K')) := by
-  rw [spBlock_zero_eq_shortBlock, spBlock_zero_eq_shortBlock]
-  exact MonoidHom.ext fun A => spMap_shortBlock φ zero_ne_one A
-
 @[expose] noncomputable def F4Frame.ofRingEquiv (e : K ≃+* K') (fr : F4Frame K U) :
     F4Frame K' U where
   ρ k := (fr.ρ k).comp (Matrix.SpecialLinearGroup.map e.symm.toRingHom : SL(2, K') →* SL(2, K))
   ρ_inj k := (fr.ρ_inj k).comp (slMap_injective e.symm 2)
   ρ_range k := by
-    rw [range_comp_of_surjective _ (slMap_surjective e.symm 2), fr.ρ_range]
+    rw [ggHalf_range_comp_of_surjective _ (slMap_surjective_sp4 e.symm 2), fr.ρ_range]
   ψL := fr.ψL.comp (Matrix.SpecialLinearGroup.map e.symm.toRingHom : SL(3, K') →* SL(3, K))
   ψL_zero := by
-    rw [MonoidHom.comp_assoc, f4_map_comp_blk, ← MonoidHom.comp_assoc, fr.ψL_zero]
+    rw [MonoidHom.comp_assoc, map_comp_blk, ← MonoidHom.comp_assoc, fr.ψL_zero]
   ψL_one := by
-    rw [MonoidHom.comp_assoc, f4_map_comp_blk, ← MonoidHom.comp_assoc, fr.ψL_one]
+    rw [MonoidHom.comp_assoc, map_comp_blk, ← MonoidHom.comp_assoc, fr.ψL_one]
   ψR := fr.ψR.comp (Matrix.SpecialLinearGroup.map e.symm.toRingHom : SL(3, K') →* SL(3, K))
   ψR_zero := by
-    rw [MonoidHom.comp_assoc, f4_map_comp_blk, ← MonoidHom.comp_assoc, fr.ψR_zero]
+    rw [MonoidHom.comp_assoc, map_comp_blk, ← MonoidHom.comp_assoc, fr.ψR_zero]
   ψR_one := by
-    rw [MonoidHom.comp_assoc, f4_map_comp_blk, ← MonoidHom.comp_assoc, fr.ψR_one]
+    rw [MonoidHom.comp_assoc, map_comp_blk, ← MonoidHom.comp_assoc, fr.ψR_one]
   ψ4 := fr.ψ4.comp (spMap e.symm.toRingHom)
   ψ4_long := by
-    rw [MonoidHom.comp_assoc, f4_spMap_comp_spBlock_one, ← MonoidHom.comp_assoc, fr.ψ4_long]
+    rw [MonoidHom.comp_assoc, spMap_comp_spBlock_one, ← MonoidHom.comp_assoc, fr.ψ4_long]
   ψ4_short := by
-    rw [MonoidHom.comp_assoc, f4_spMap_comp_spBlock_zero, ← MonoidHom.comp_assoc, fr.ψ4_short]
+    rw [MonoidHom.comp_assoc, spMap_comp_spBlock_zero, ← MonoidHom.comp_assoc, fr.ψ4_short]
 
 end Transport
 

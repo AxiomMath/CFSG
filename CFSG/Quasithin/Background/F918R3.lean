@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
-
-private theorem commutatorElement_mul_mem_center {G : Type*} [Group G] (a b : G) {z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (b * w * z) * z⁻¹ * a⁻¹ * (b * w)⁻¹ := by rw [hz' (b * w)]; group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hw' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 private theorem finite_of_isPerfect_of_finiteIndex_center (Λ : Type*) [Group Λ]
     [Group.IsPerfect Λ] [(Subgroup.center Λ).FiniteIndex] : Finite Λ := by
@@ -32,7 +22,7 @@ private theorem finite_of_isPerfect_of_finiteIndex_center (Λ : Type*) [Group Λ
     change ⁅(QuotientGroup.mk a : Λ ⧸ Subgroup.center Λ).out,
       (QuotientGroup.mk b : Λ ⧸ Subgroup.center Λ).out⁆ = ⁅a, b⁆
     rw [hz, hw]
-    exact commutatorElement_mul_mem_center a b z.2 w.2
+    exact comm_mul_central a b z.2 w.2
   have : Finite (commutatorSet Λ) := ((Set.finite_range _).subset hsub).to_subtype
   have hfin : Finite (commutator Λ) := inferInstance
   rw [Group.IsPerfect.commutator_eq_top] at hfin

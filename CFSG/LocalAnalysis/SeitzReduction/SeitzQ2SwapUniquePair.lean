@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapUniqueType
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_pair_of_factorNormal_of_mulEquiv (hset : SeitzSetting G L)
         (2 * Nat.card (MulAut P)).factorization 2 ∧
       Nat.card (perfectCore (fixedSubgroup θ)) * Nat.card (perfectCore (fixedSubgroup θ')) ∣
         Nat.card P := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have : Group.IsPerfect A := ⟨hqA.1⟩
   have : Group.IsPerfect B := ⟨hqB.1⟩
   refine ⟨inducedAut A ψA htA, inducedAut B ψB htB, inducedAut_mul_self ψA htA ht,
@@ -83,14 +85,14 @@ theorem exists_pair_of_factorNormal_of_mulEquiv (hset : SeitzSetting G L)
     have hCt := F4Pilot.card_centralizer_dvd_two_mul_card_mulAut e ht
       (CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC
         ht) hKt
-    have h2 := LinearPilot.factorization_two_le_of_dvd hCt
+    have h2 := factorization_two_le_of_dvd hCt
       (mul_ne_zero two_ne_zero Nat.card_pos.ne')
-    have hdA := LinearPilot.factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψA htA)
+    have hdA := factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψA htA)
       Nat.card_pos.ne'
-    have hdB := LinearPilot.factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψB htB)
+    have hdB := factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψB htB)
       Nat.card_pos.ne'
     rw [Nat.card_prod, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply] at h1
+      add_apply] at h1
     rw [← hCA] at hdA
     rw [← hCB] at hdB
     omega

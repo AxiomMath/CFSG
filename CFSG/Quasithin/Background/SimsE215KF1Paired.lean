@@ -7,6 +7,8 @@ import CFSG.Quasithin.Background.SimsE215KF1Star
 import CFSG.Quasithin.Vol2.Ch3E213MOS12
 import CFSG.Quasithin.Vol2.Ch10SecQ3CWrI
 import CFSG.Quasithin.Vol2.E2SevenKG1Sz
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -70,7 +72,7 @@ theorem pairCase_star (hS : Setting H T M V K) {t : G} (htT : t ∈ T)
   have hs' : IsSimpleGroup ↥(E2.star (E2.star M H M) ⊤ Kstar) :=
     (MulEquiv.isSimpleGroup_congr (E2.equivStarOfKerInEqBot hJY le_top)).mp hs
   have hneStar : cjSub (E2P.starMap M H ⟨t, htH⟩) Kstar ≠ Kstar := by
-    have hKt : cjSub t K ∈ cComp H := E2.mem_cComp_cjSub hS.mem_cComp htH
+    have hKt : cjSub t K ∈ cComp H := E2.cjSub_mem_cComp hS.mem_cComp htH
     have hneq : E2.star M H (cjSub t K) ≠ E2.star M H K :=
       CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.star_ne hJsolv hKt hS.mem_cComp hne
     have hstar_eq : E2.star M H (cjSub t K) =

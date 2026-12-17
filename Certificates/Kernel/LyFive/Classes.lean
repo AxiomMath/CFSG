@@ -13,17 +13,14 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.LySevenProof
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Sporadic.Th.OrbitSpec
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -35,18 +32,14 @@ open CFSG.KS.LyFive.G2 CFSG.KS.LyFive.Bfs CFSG.KC.LyG2 CFSG.KC.Enum CertificateC
 open CFSG.KS.SporSch.LyLoop CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.Sporadic.LySchreier.Native
 open Matrix
 
-theorem band {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  rw [bAnd_eqP, Bool.and_eq_true] at h
-  exact h
-
 theorem lvl_spec {ops : List (List ℕ)} {fixed : List ℕ} {b : ℕ} {ins : List (ℕ × ℕ × ℕ × List ℕ)}
     (h : lvlChk CC TT ops fixed b ins = true) :
     DataOK CC TT ops ∧ (∀ x ∈ fixed, Can x) ∧ Can b ∧ insOK ins = true ∧
       mRun (ccOf CC) (ops.map colM) (fixed.map dv ++ [dv b]) ins [] := by
-  obtain ⟨h1, h⟩ := band h
-  obtain ⟨h2, h⟩ := band h
-  obtain ⟨h3, h⟩ := band h
-  obtain ⟨h4, h5⟩ := band h
+  obtain ⟨h1, h⟩ := CFSG.KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := CFSG.KS.SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := CFSG.KS.SporSch.Pf.band_t h
+  obtain ⟨h4, h5⟩ := CFSG.KS.SporSch.Pf.band_t h
   have hD := dataOK_of data h3
   have hb : Can b := (redL_iff [b]).1 h2 b List.mem_cons_self
   have hF := (redL_iff fixed).1 h1
@@ -61,8 +54,8 @@ theorem fin_spec {ops : List (List ℕ)} {fixed : List ℕ} {b : ℕ} {ins : Lis
     colM ui * Matrix.of (fun r t : Fin 7 =>
       (mStk (ccOf CC) (ops.map colM) (fixed.map dv ++ [dv b]) ins []).getD t 0 r) = 1 := by
   obtain ⟨hD, hF, hb, -, -⟩ := lvl_spec hl
-  obtain ⟨h1, h⟩ := band h
-  obtain ⟨h2, h3⟩ := band h
+  obtain ⟨h1, h⟩ := CFSG.KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := CFSG.KS.SporSch.Pf.band_t h
   obtain ⟨hs, es⟩ := stkI_spec hD (can_snoc hF hb) ins [] (fun x hx => absurd hx List.not_mem_nil)
   have hinv := invChk_spec hs (by rw [← lenL_eq]; exact Nat.le_of_ble_eq_true h1)
     ((redL_iff ui).1 h2) h3
@@ -147,7 +140,7 @@ theorem AC_nil : AC (ccOf CC) [] = A (ccOf CC) := by
 theorem card_A_le : Nat.card (A (ccOf CC)) ≤ 5859000000 := by
   have hfx := CertificateChecks.KernelLyFive.fixed
   have hcA := CertificateChecks.KernelLyFive.chainA
-  simp only [bAnd_eqP, Bool.and_eq_true] at hfx hcA
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hfx hcA
   have hf0 := nil_of_len hfx.1
   have ha1 := single_of_len hcA.1
   have ha2 := pair_of_len hcA.2.2.1
@@ -171,7 +164,7 @@ theorem lt5L_iff (l : List ℕ) : lt5L l = true ↔ ∀ c ∈ l, c < 5 := by
   | nil => simp [lt5L]
   | cons c l ih =>
     change bAnd(Nat.blt c 5, lt5L l) = true ↔ _
-    rw [bAnd_eqP, Bool.and_eq_true, Nat.blt_eq, ih, List.forall_mem_cons]
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, ih, List.forall_mem_cons]
 
 theorem tabOK : TabOK CC := (dataOK_of (ops := []) data rfl).tab
 
@@ -182,7 +175,7 @@ theorem hp_HP : hGenPairs asArr = CertificateChecks.KernelSporSch.LySv.HP := by
 
 theorem gM_isAut {j : ℕ} (hj : j < 5) : IsAut (ccOf CC) (gM j) := by
   have h := CFSG.KS.allN_spec gens j hj
-  simp only [bAnd_eqP, Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, -, h3⟩ := h
   have hR := (lt5L_iff _).1 h1
   have e : gM j = colM (packCols (CertificateChecks.KernelSporSch.LySv.HP[j]!.1.toList)) := by
@@ -222,13 +215,13 @@ theorem root_ok {R : List ℕ} (h1 : lt5L R = true) (h2 : Nat.beq (lenL R) 49 = 
 
 theorem rootsLt : lt5L RX = true ∧ lt5L RY3 = true ∧ lt5L RY1 = true := by
   have h := roots
-  simp only [bAnd_eqP, Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact ⟨h.1, h.2.1, h.2.2.1⟩
 
 theorem roots_ok : (Red ⟨RX⟩ ∧ colM (packCols RX) = mat7 ⟨RX⟩) ∧
     (Red ⟨RY3⟩ ∧ colM (packCols RY3) = mat7 ⟨RY3⟩) ∧ (Red ⟨RY1⟩ ∧ colM (packCols RY1) = mat7 ⟨RY1⟩) := by
   have h := roots
-  simp only [bAnd_eqP, Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   exact ⟨root_ok h1 h4, root_ok h2 h5, root_ok h3 h6⟩
 
@@ -248,11 +241,11 @@ theorem cls_ge {X : M} {N c : ℕ} (hc : Nat.card (fixS (ccOf CC) [X] []) ≤ c)
 
 theorem cls_x : 390600 ≤ Nat.card (cls G7 (mat7 ⟨RX⟩)) := by
   have hx := CertificateChecks.KernelLyFive.chainX
-  simp only [bAnd_eqP, Bool.and_eq_true] at hx
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hx
   have hf1 := single_of_len hx.1
   rw [Nat.eq_of_beq_eq_true hx.2] at hf1
   have hfx := CertificateChecks.KernelLyFive.fixed
-  simp only [bAnd_eqP, Bool.and_eq_true] at hfx
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hfx
   have hf0 := nil_of_len hfx.2.1
   have s0 := card_step x0 X0.all
   have s1 := card_last x1 x1f X1.all
@@ -267,7 +260,7 @@ theorem cls_x : 390600 ≤ Nat.card (cls G7 (mat7 ⟨RX⟩)) := by
 
 theorem cls_y1 : 4687200 ≤ Nat.card (cls G7 (mat7 ⟨RY1⟩)) := by
   have hfx := CertificateChecks.KernelLyFive.fixed
-  simp only [bAnd_eqP, Bool.and_eq_true] at hfx
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hfx
   have hf0 := nil_of_len hfx.2.2.2
   have s := card_last y1 y1f Y1.all
   rw [hf0, cntY1] at s
@@ -305,7 +298,7 @@ theorem card_cent_y3_ge : 3750 ≤ Nat.card (fixS (ccOf CC) [colM (packCols RY3)
     intro i hi
     have h := hok i hi
     unfold witOK at h
-    simp only [bAnd_eqP, Bool.and_eq_true] at h
+    simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
     obtain ⟨-, h1, h2, h3, h4, h5⟩ := h
     exact ⟨(matOK_iff _).1 h1, (matOK_iff _).1 h2, h3, h4, h5⟩
   have hunit : ∀ i < 3750, colM y3_wit[i]!.2 * colM y3_wit[i]!.1 = 1 := fun i hi =>
@@ -339,7 +332,7 @@ theorem card_cent_y3_ge : 3750 ≤ Nat.card (fixS (ccOf CC) [colM (packCols RY3)
 
 theorem cls_y3 : Nat.card (cls G7 (mat7 ⟨RY3⟩)) = 1562400 := by
   have hfx := CertificateChecks.KernelLyFive.fixed
-  simp only [bAnd_eqP, Bool.and_eq_true] at hfx
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hfx
   have hf0 := nil_of_len hfx.2.2.1
   have s := card_last y3 y3f Y3.all
   rw [hf0, cntY3] at s

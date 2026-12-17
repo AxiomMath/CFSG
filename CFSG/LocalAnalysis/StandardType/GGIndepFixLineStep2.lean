@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,7 +12,7 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l6f2_pair_diag {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+public lemma l6f2_pair_diag {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V}
     {α : Fin (N - 1) → Module.Dual (ZMod p) V} {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)}
     {s : ι → (V ≃ₗ[ZMod p] V)} {x : V} (S : GGFixLineHyp p N h α r s x)
@@ -110,26 +111,12 @@ theorem ggFixLine_A_le_stab {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
     Subgroup (↥(ggFixLineT r s) ≃ₗ[ZMod p] ↥(ggFixLineT r s)) :=
   MonoidHom.range ((ggLinRestrictHom (ggFixLineT r s)).comp (Subgroup.inclusion (ggFixLine_A_le_stab S)))
 
-private lemma l6f2_mem_fix {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (A : Set (V ≃ₗ[ZMod p] V)) (v : V) :
-    v ∈ ggLinFix A ↔ ∀ a ∈ A, a v = v := by
-  rfl
-
-private lemma l6f2_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
-  have hp2 : p = 2 := by
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-    omega
-  exact hp hp2
-
 private lemma l6f2_h_mem_T {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V}
     {α : Fin (N - 1) → Module.Dual (ZMod p) V} {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)}
     {s : ι → (V ≃ₗ[ZMod p] V)} {x : V} (S : GGFixLineHyp p N h α r s x)
     (i : Fin (N - 1)) : h i ∈ ggFixLineT r s := by
-  have h2 : (2 : ZMod p) ≠ 0 := l6f2_two_ne_zero S.odd
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two S.odd
   have hc2 : (-(2 : ZMod p)⁻¹) * 2 = -1 := by
     rw [neg_mul, inv_mul_cancel₀ h2]
   have heq : h i = (-(2 : ZMod p)⁻¹) • (r i (h i) - h i) := by
@@ -262,11 +249,6 @@ theorem ggFixLine_cross_pair {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
     obtain ⟨i, rfl⟩ := ha
     exact hline i
   exact S.x_not_fix hxr
-
-private lemma l6f2_restrict_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T)) (v : ↥T) :
-    (((ggLinRestrictHom T g) v : ↥T) : V) = (g : V ≃ₗ[ZMod p] V) (v : V) := by
-  simp [ggLinRestrictHom, LinearEquiv.ofSubmodules_apply]
 
 theorem ggFixLine_restrict_injective {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}

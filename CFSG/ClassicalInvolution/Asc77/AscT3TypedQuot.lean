@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3Conj
 public import CFSG.ClassicalInvolution.Asc77.AscT3Stmt
 public import CFSG.ClassicalInvolution.Asc77.AscL62Main
 public import CFSG.ClassicalInvolution.Asc77.AscQuot614
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,11 +31,6 @@ section Group
 
 variable {Y : Type} [Group Y] [Finite Y] {p f : ℕ} [Fact p.Prime] {Λ : Set (Subgroup Y)}
 
-theorem eq_one_of_mul_self_of_mem_odd {N : Subgroup Y} (hN : Odd (Nat.card N)) {x : Y}
-    (hx : x ∈ N) (hsq : x * x = 1) : x = 1 := by
-  by_contra h1
-  exact h1 (eq_one_of_isPGroup_of_mem_odd hN hx (isPGroup_zpowers_of_mul_self_eq_one hsq h1))
-
 theorem eq_of_map_eq_of_commute {N : Subgroup Y} [N.Normal] (hN : Odd (Nat.card N)) {x y : Y}
     (hx : x * x = 1) (hy : y * y = 1) (hc : x * y = y * x)
     (h : QuotientGroup.mk' N x = QuotientGroup.mk' N y) : x = y := by
@@ -47,7 +43,7 @@ theorem eq_of_map_eq_of_commute {N : Subgroup Y} [N.Normal] (hN : Odd (Nat.card 
       _ = x * (x * y) * y := by rw [hc]
       _ = (x * x) * (y * y) := by group
       _ = 1 := by rw [hx, hy, one_mul]
-  have h3 : x * y = 1 := eq_one_of_mul_self_of_mem_odd hN h1 h2
+  have h3 : x * y = 1 := eq_one_of_sq_eq_one_of_mem_odd hN h1 h2
   rw [eq_inv_of_mul_eq_one_right h3]
   exact (inv_eq_of_mul_eq_one_right hx).symm
 

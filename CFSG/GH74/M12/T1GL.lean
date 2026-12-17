@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open Subgroup
 open scoped Matrix
 
 variable {G : Type*} [Group G]
-
-theorem card_GL3_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
 
 theorem isElementaryAbelian_of {E : Subgroup G}
     (hEe : ∀ a ∈ E, ∀ b ∈ E, a * a = 1 ∧ a * b = b * a) : IsElementaryAbelian 2 ↥E where
@@ -91,10 +89,10 @@ theorem actGL_eq_one_iff (g : ↥(normalizer (E : Set G))) :
       _ = e * g := by rw [← this]
   · intro h
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, Units.val_one, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, Units.val_one, Matrix.mulVecLin_one, LinearMap.id_apply]
     apply (Multiplicative.ofAdd.trans f.toEquiv).injective
     apply Subtype.ext
     show ((f (Multiplicative.ofAdd ((actGL f g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v)) : ↥E) :
@@ -123,7 +121,7 @@ theorem card_normalizer_dvd [Finite G] {E : Subgroup G} (hE8 : Nat.card ↥E = 8
   rw [Subgroup.index_ker, hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
     (Subgroup.le_normalizer : E ≤ normalizer (E : Set G))).toEquiv, hE8] at h1
   have h2 : Nat.card ↥(actGL f).range ∣ 168 := by
-    rw [← card_GL3_two]; exact Subgroup.card_subgroup_dvd_card _
+    rw [← card_GL_three_two]; exact Subgroup.card_subgroup_dvd_card _
   rw [← h1]
   exact Nat.mul_dvd_mul_left 8 h2
 
@@ -148,7 +146,7 @@ theorem nonempty_quotient_equiv_GL3 [Finite G] {E : Subgroup G} [hn : E.Normal]
   have hsurj : Function.Surjective ρ := by
     rw [← MonoidHom.range_eq_top]
     apply Subgroup.eq_top_of_card_eq
-    rw [card_GL3_two]
+    rw [card_GL_three_two]
     omega
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ρ hsurj)⟩

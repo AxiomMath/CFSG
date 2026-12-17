@@ -48,6 +48,7 @@ public import CFSG.ClassicalInvolution.Uniform.UExact
 public import CFSG.ClassicalInvolution.Uniform.UThm2
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
+public import Certificates.Kernel.Sp6Cover.Glue
 
 public section
 
@@ -57,17 +58,9 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.ComponentClassification.J2Cover CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Sp6CoverData
   CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
-theorem cA_size : cA.size = 3 := rfl
-
 theorem ySub_eq_closure :
     ySub = Subgroup.closure {g | ∃ i < 3, permOfArr 240 yS[i]! = g} :=
   ofArrays_originalSubgroup
-
-theorem dP_mem {k : ℕ} (hk : k < 3) : dP k ∈ ySub := by
-  rw [ySub_eq_closure]
-  exact Subgroup.subset_closure ⟨k, hk, rfl⟩
-
-theorem card_ySub : Nat.card ySub = 2903040 := Certificates.certificate118002.1
 
 theorem d_rep {k : ℕ} (hk : k < 3) :
     CFSG.Monster.B.Co2.Rep 240 yS[k]! (dP k) ∧
@@ -104,34 +97,17 @@ theorem c_data {a : Array ℕ} (ha : a ∈ cA.toList) : CFSG.Monster.B.Co2.Rep 2
   ⟨(rep_data (a := a) (by simp [ha])).1, (rep_data (a := a) (by simp [ha])).2,
     (Subgroup.mem_inf.1 (cA_mem_CSub ha)).1⟩
 
-theorem t_mul_t : tP * tP = 1 := Certificates.certificate118002.2.2.2.2.2.2.2.2.2.1
-
-theorem t_ne_one : tP ≠ 1 := Certificates.certificate118002.2.2.2.2.2.2.2.2.2.2.1
-
-theorem i_mul_i : iP * iP = tP := Certificates.certificate118002.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem j_mul_j : jP * jP = tP := Certificates.certificate118002.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem j_i_j : jP * iP * jP⁻¹ = iP⁻¹ :=
-  Certificates.certificate118002.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem card_CSub : Nat.card CSub = 4608 :=
-  Certificates.certificate118002.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem conj_RSub : ∀ c ∈ CSub, ∀ r ∈ RSub, c * r * c⁻¹ ∈ RSub :=
-  Certificates.certificate118002.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 noncomputable abbrev tY : ySub := ⟨tP, t_data.2.2⟩
 
 noncomputable abbrev iY : ySub := ⟨iP, i_data.2.2⟩
 
 noncomputable abbrev jY : ySub := ⟨jP, j_data.2.2⟩
 
-noncomputable abbrev dY (k : ℕ) (hk : k < 3) : ySub := ⟨dP k, dP_mem hk⟩
+noncomputable abbrev dY (k : ℕ) (hk : k < 3) : ySub := ⟨dP k, CertificateChecks.KernelSp6Cover.dP_mem' hk⟩
 
-theorem tY_mul_tY : tY * tY = 1 := Subtype.ext t_mul_t
+theorem tY_mul_tY : tY * tY = 1 := Subtype.ext CertificateChecks.KernelSp6Cover.t_mul_t
 
-theorem tY_ne_one : tY ≠ 1 := fun h => t_ne_one (congrArg Subtype.val h)
+theorem tY_ne_one : tY ≠ 1 := fun h => CertificateChecks.KernelSp6Cover.t_ne_one (congrArg Subtype.val h)
 
 theorem eq_top_of_dY {K : Subgroup ySub} (hK : ∀ k (hk : k < 3), dY k hk ∈ K) : K = ⊤ := by
   have hle : ySub ≤ K.map ySub.subtype :=
@@ -165,11 +141,11 @@ theorem card_centralizer_tY : Nat.card (Subgroup.centralizer ({tY} : Set ySub)) 
       exact mem_centralizer_tY.1 hy
     · intro hx
       exact ⟨⟨x, mem_ySub_of_CSub hx⟩, mem_centralizer_tY.2 hx, rfl⟩
-  rw [← card_CSub, ← hmap, Subgroup.card_map_of_injective ySub.subtype_injective]
+  rw [← CertificateChecks.KernelSp6Cover.card_C, ← hmap, Subgroup.card_map_of_injective ySub.subtype_injective]
 
-theorem iY_sq : iY ^ 2 = tY := by rw [sq]; exact Subtype.ext i_mul_i
+theorem iY_sq : iY ^ 2 = tY := by rw [sq]; exact Subtype.ext CertificateChecks.KernelSp6Cover.i_mul_i
 
-theorem jY_sq : jY ^ 2 = tY := by rw [sq]; exact Subtype.ext j_mul_j
+theorem jY_sq : jY ^ 2 = tY := by rw [sq]; exact Subtype.ext CertificateChecks.KernelSp6Cover.j_mul_j
 
 theorem iY_pow_four : iY ^ 4 = 1 := by
   rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul, iY_sq, sq, tY_mul_tY]
@@ -179,7 +155,7 @@ theorem jY_sq_eq : jY ^ 2 = iY ^ 2 := by rw [iY_sq, jY_sq]
 theorem jij_Y : jY * iY * jY⁻¹ = iY⁻¹ := by
   apply Subtype.ext
   simp only [Subgroup.coe_inv, Subgroup.coe_mul]
-  exact j_i_j
+  exact CertificateChecks.KernelSp6Cover.j_i_j
 
 theorem iY_sq_ne_one : iY ^ 2 ≠ 1 := by rw [iY_sq]; exact tY_ne_one
 
@@ -230,7 +206,7 @@ theorem map_RY : RY.map ySub.subtype = RSub := by
 theorem conj_mem_RY {c : ySub} (hc : c ∈ Subgroup.centralizer ({tY} : Set ySub)) {r : ySub}
     (hr : r ∈ RY) : c * r * c⁻¹ ∈ RY := by
   have hrR : (r : Equiv.Perm (Fin 240)) ∈ RSub := map_RY ▸ ⟨r, hr, rfl⟩
-  have hcr := conj_RSub _ (mem_centralizer_tY.1 hc) _ hrR
+  have hcr := CertificateChecks.KernelSp6Cover.conj_R _ (mem_centralizer_tY.1 hc) _ hrR
   rw [← map_RY] at hcr
   obtain ⟨r', hr', hr'eq⟩ := hcr
   have : c * r * c⁻¹ = r' := Subtype.ext (by simpa using hr'eq.symm)

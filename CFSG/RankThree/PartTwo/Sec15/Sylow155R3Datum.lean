@@ -2,7 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Defs
 import CFSG.GroupTheory.CoprimeCosetFixed
-import TauCeti.GroupTheory.ExponentPrime
+import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,11 +34,6 @@ private theorem zpow_eq_one_of_mem {Q : Type} [Group Q] {c : Q} {S : Subgroup Q}
 private theorem mk_mem_center {Q : Type} [Group Q] {J : Subgroup Q} {z : Q} (hzJ : z ∈ J)
     (hz : z ∈ Subgroup.center Q) : (⟨z, hzJ⟩ : ↥J) ∈ Subgroup.center ↥J :=
   Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_center_iff.mp hz y)
-
-private theorem mk_mem_normalizer_subgroupOf {Q : Type} [Group Q] {N H : Subgroup Q} {x : Q}
-    (hxN : x ∈ N) (hx : x ∈ Subgroup.normalizer (H : Set Q)) :
-    (⟨x, hxN⟩ : ↥N) ∈ Subgroup.normalizer ((H.subgroupOf N : Subgroup ↥N) : Set ↥N) :=
-  Subgroup.mem_normalizer_iff.mpr fun y => Subgroup.mem_normalizer_iff.mp hx y.1
 
 private theorem commutator_zpowers_subgroupOf {Q : Type} [Group Q] {N U : Subgroup Q} {x : Q}
     (hU : U ≤ N) (hx : x ∈ N) (h : ⁅U, Subgroup.zpowers x⁆ = U) :
@@ -111,15 +107,6 @@ end Images
 section Aut
 
 variable {Q : Type} [Group Q] {J : Subgroup Q}
-
-private theorem normalizerMonoidHom_fix_iff {x : Q} (hx : x ∈ Subgroup.normalizer (J : Set Q))
-    (y : ↥J) : J.normalizerMonoidHom ⟨x, hx⟩ y = y ↔ x * (y : Q) = (y : Q) * x := by
-  rw [Subtype.ext_iff, Subgroup.normalizerMonoidHom_apply_apply_coe, mul_inv_eq_iff_eq_mul]
-
-private theorem normalizerMonoidHom_eq_one_iff {x : Q}
-    (hx : x ∈ Subgroup.normalizer (J : Set Q)) :
-    J.normalizerMonoidHom ⟨x, hx⟩ = 1 ↔ x ∈ Subgroup.centralizer (J : Set Q) := by
-  rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
 
 private theorem normalizerMonoidHom_eq_conj {x : Q} (hx : x ∈ Subgroup.normalizer (J : Set Q))
     (hxJ : x ∈ J) : J.normalizerMonoidHom ⟨x, hx⟩ = MulAut.conj (⟨x, hxJ⟩ : ↥J) := by
@@ -385,9 +372,9 @@ theorem Res3Q.exists_res3Datum {Q : Type} [Group Q] [Finite Q] {c d g : Q}
     h.V₀_isPGroup.comap_subtype
   have hUV : U.subgroupOf (Subgroup.normalizer (J : Set Q)) ≤
       V₀.subgroupOf (Subgroup.normalizer (J : Set Q)) := fun x hx => h.U_le hx
-  have hcV := mk_mem_normalizer_subgroupOf hcN h.c_memV₀
-  have hgV := mk_mem_normalizer_subgroupOf hgN h.g_memV₀
-  have hgU := mk_mem_normalizer_subgroupOf hgN h.g_memU
+  have hcV := mem_normalizer_subgroupOf' hcN h.c_memV₀
+  have hgV := mem_normalizer_subgroupOf' hgN h.g_memV₀
+  have hgU := mem_normalizer_subgroupOf' hgN h.g_memU
   have hUg := commutator_zpowers_subgroupOf hUN hgN h.U_comm_g
   have hUc := commutator_zpowers_subgroupOf hUN hcN h.U_comm_c
   have hF : ∀ v ∈ V₀.subgroupOf (Subgroup.normalizer (J : Set Q)),

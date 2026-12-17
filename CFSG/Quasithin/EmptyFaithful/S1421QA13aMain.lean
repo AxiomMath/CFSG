@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421STDefs
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabNine
 public import CFSG.Quasithin.EmptyFaithful.SBc16GAct
 public import CFSG.Quasithin.EmptyFaithful.S1421QA13aL34
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -191,7 +192,7 @@ theorem core_of_B (st : Setting1427 T M H K1)
   have hZ : ∀ z : OTwoQuot (oTwoUpper H), (∀ x, x * z = z * x) → z = 1 :=
     fun z hz => eq_one_of_central_psl34 hK hz
   have hSyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo st.hyp.sylow hTH
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hSyl
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hSyl
   have hSylK : IsSylowTwoOf (T ⊓ oTwoUpper H) (oTwoUpper H) :=
     A4.isSylowTwoOf_inf_normal hSyl (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
   have hρx : ∀ b : ↥H, (b : G) ∈ B → ∃ x : ↥H, (x : G) ∈ Xs ∧ rhoH H b = rhoH H x := by

@@ -32,30 +32,8 @@ theorem pCoreOf_le_pCoreOf (hKH : K ≤ H) (hKn : H ≤ Subgroup.normalizer (K :
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKH) ?_
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-  exact hKn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  exact hKn.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
     (CFSG.Open.pCore 2 ↥K))
-
-theorem mem_pCore_of_mem_pCoreOf (hKH : K ≤ H) (k : ↥K) (hk : (k : G) ∈ pCoreOf 2 H) :
-    k ∈ CFSG.pCore 2 ↥K := by
-  have hn : ((pCoreOf 2 H ⊓ K).subgroupOf K).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
-    intro g hg
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have h1 := Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hKH hg)) x
-    constructor
-    · rintro ⟨hxQ, hxK⟩
-      exact ⟨h1.mp hxQ, K.mul_mem (K.mul_mem hg hxK) (K.inv_mem hg)⟩
-    · rintro ⟨hxQ, hxK⟩
-      refine ⟨h1.mpr hxQ, ?_⟩
-      have := K.mul_mem (K.mul_mem (K.inv_mem hg) hxK) hg
-      simpa [mul_assoc] using this
-  have hp : IsPGroup 2 ↥((pCoreOf 2 H ⊓ K).subgroupOf K) :=
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left |>.of_equiv
-      (Subgroup.subgroupOfEquivOfLe (inf_le_right : pCoreOf 2 H ⊓ K ≤ K)).symm
-  exact CFSG.LieType.BorelTits.le_pCore 2 hn hp (show k ∈ (pCoreOf 2 H ⊓ K).subgroupOf K from
-    ⟨hk, k.2⟩)
 
 @[expose] noncomputable def toStar {M' : Subgroup G} (hKH : K ≤ H) :
     ↥K →* ↥(E2.star M' H K) :=

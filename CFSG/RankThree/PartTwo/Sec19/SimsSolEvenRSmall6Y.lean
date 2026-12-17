@@ -77,7 +77,7 @@ theorem mul_self_eq_one_of_parK (D : C.PiData)
   obtain ⟨c, hcY, hcX, w, hw, rfl⟩ := exists_eq_mul_of_parK D hy hpar
   have hcR : c ∈ Rc X := by
     have h2 : IsPGroup 2 (Subgroup.zpowers c) := by
-      obtain ⟨j, hj⟩ := isPGroup_pCoreOf' X ⟨c, hcY⟩
+      obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X ⟨c, hcY⟩
       have hj' : c ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
       obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hj')
       exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])

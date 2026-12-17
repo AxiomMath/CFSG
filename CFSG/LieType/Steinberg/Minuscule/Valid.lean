@@ -28,14 +28,8 @@ end Valid
 
 end MinData
 
-theorem e6Data_checkExtra : e6Data.checkExtra = true := by
-  exact Certificates.certificate116.1
+theorem e6Data_valid : e6Data.Valid := ⟨e6Data_check, CertificateChecks.Batch116.e6Data_checkExtra⟩
 
-theorem e7Data_checkExtra : e7Data.checkExtra = true := by
-  exact Certificates.certificate116.2
-
-theorem e6Data_valid : e6Data.Valid := ⟨e6Data_check, e6Data_checkExtra⟩
-
-theorem e7Data_valid : e7Data.Valid := ⟨e7Data_check, e7Data_checkExtra⟩
+theorem e7Data_valid : e7Data.Valid := ⟨e7Data_check, CertificateChecks.Batch116.e7Data_checkExtra⟩
 
 end CFSG.LieType.Steinberg.Minuscule

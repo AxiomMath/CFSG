@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionStructure
 import CFSG.RankThree.PartOne.S9.Planes.SecondCenter
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -110,12 +113,6 @@ theorem ExtremalObstruction.pow_eq_one_and_commutator_mem {p : ℕ} {P : Sylow p
     have h := congrArg Subtype.val (mem_center_iff.mp hc ⟨d, hd⟩)
     simpa [commutatorElement_def, mul_assoc] using h
 
-omit [Finite G] in
-theorem mul_comm_of_mem_center_map {D : Subgroup G} {z : G}
-    (hz : z ∈ (center D).map D.subtype) {d : G} (hd : d ∈ D) : d * z = z * d := by
-  obtain ⟨c, hc, rfl⟩ := mem_map.mp hz
-  exact congrArg Subtype.val (mem_center_iff.mp hc ⟨d, hd⟩)
-
 theorem ExtremalObstruction.card_center_eq {p : ℕ} {P : Sylow p G} {M D : Subgroup G}
     (hext : ExtremalObstruction p P M D) (hp : p.Prime) (hp2 : p ≠ 2)
     (hD : ¬ IsMulCommutative D) : Nat.card ((center D).map D.subtype) = p := by
@@ -126,7 +123,7 @@ theorem ExtremalObstruction.card_center_eq {p : ℕ} {P : Sylow p G} {M D : Subg
   have hZD : Z ≤ D := map_subtype_le _
   have hZe : IsElemAbelian p Z := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun z hz => hpow z (hZD hz)⟩
-    exact mul_comm_of_mem_center_map b.2 (hZD a.2)
+    exact commute_of_mem_center_map b.2 (hZD a.2)
   have hrank : CFSG.Open.pRank p Z ≤ 1 := by
     by_contra h
     push Not at h
@@ -135,7 +132,7 @@ theorem ExtremalObstruction.card_center_eq {p : ℕ} {P : Sylow p G} {M D : Subg
     apply hD
     refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
     have hb : (b : G) ∈ Z := hZeq.symm ▸ b.2
-    exact mul_comm_of_mem_center_map hb a.2
+    exact commute_of_mem_center_map hb a.2
   obtain ⟨k, hk⟩ := (elementary_isPGroup p Z hZe).exists_card_eq
   have hkle : k ≤ CFSG.Open.pRank p Z := by
     unfold CFSG.Open.pRank
@@ -186,13 +183,13 @@ theorem ExtremalObstruction.exists_normal_plane (hS : Setting G) {p : ℕ}
     apply hDna
     refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
     have hb : (b : G) ∈ Z := h.symm ▸ b.2
-    exact mul_comm_of_mem_center_map hb a.2
+    exact commute_of_mem_center_map hb a.2
   have hPZ : (P : Subgroup G) ≤ normalizer (Z : Set G) :=
     hPD.trans (normalizer_le_normalizer_characteristic_map D (center D) inferInstance)
   obtain ⟨u, huD, huZ, hu⟩ := exists_mem_not_mem_commutator_mem hPp hDP hZD hZne hPD hPZ
   set U : Subgroup G := Z ⊔ zpowers u with hU
   have hup : u ^ p = 1 := hpow u huD
-  have hcommu : ∀ z ∈ Z, z * u = u * z := fun z hz => (mul_comm_of_mem_center_map hz huD).symm
+  have hcommu : ∀ z ∈ Z, z * u = u * z := fun z hz => (commute_of_mem_center_map hz huD).symm
   have hUc : Nat.card U = p ^ 2 := by
     rw [hU, card_sup_zpowers hprime Z hup huZ hcommu, hZc, pow_two]
   have hUD : U ≤ D := sup_le hZD (zpowers_le.mpr huD)
@@ -200,7 +197,7 @@ theorem ExtremalObstruction.exists_normal_plane (hS : Setting G) {p : ℕ}
   have hZe' : CFSG.IsElementaryAbelian p Z := by
     refine (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p Z).2
       ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun z hz => hpow z (hZD hz)⟩
-    exact mul_comm_of_mem_center_map b.2 (hZD a.2)
+    exact commute_of_mem_center_map b.2 (hZD a.2)
   have hue : CFSG.IsElementaryAbelian p (zpowers u) :=
     CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hup
   have hUe' : CFSG.IsElementaryAbelian p U :=
@@ -213,18 +210,18 @@ theorem ExtremalObstruction.exists_normal_plane (hS : Setting G) {p : ℕ}
     intro g hg
     have hle : U.map (MulAut.conj g).toMonoidHom ≤ U := by
       rw [map_le_iff_le_comap]
-      refine sup_le (fun z hz => mem_sup_left ((mem_normalizer_iff.mp (hPZ hg) z).mp hz)) ?_
+      refine sup_le (fun z hz => Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hPZ hg) z).mp hz)) ?_
       rw [zpowers_le]
       change g * u * g⁻¹ ∈ U
       have h1 : g * u * g⁻¹ = (g * u * g⁻¹ * u⁻¹) * u := by group
       rw [h1]
-      exact mul_mem (mem_sup_left (hu g hg)) (mem_sup_right (mem_zpowers u))
+      exact mul_mem (Subgroup.mem_sup_left (hu g hg)) (Subgroup.mem_sup_right (mem_zpowers u))
     exact mem_normalizer_iff_map_conj_eq.mpr
       (Subgroup.eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge)
   obtain ⟨-, hbig⟩ := normalPlane_concrete hprime hPp hUP hPU hUe' hUc hAP hA' hAc
   have hFe' : CFSG.IsElementaryAbelian p ↥((A ⊓ centralizer (U : Set G)) ⊔ U) := by
     have : CFSG.IsElementaryAbelian p ↥(A ⊓ centralizer (U : Set G)) :=
-      isElementaryAbelian_of_le inf_le_left hA'
+      Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left hA'
     have hle : U ≤ centralizer ((A ⊓ centralizer (U : Set G) : Subgroup G) : Set G) := by
       intro v hv
       exact mem_centralizer_iff.2 fun x hx => (mem_centralizer_iff.1 hx.2 v hv).symm

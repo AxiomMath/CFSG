@@ -15,6 +15,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Fin_2
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -26,27 +28,6 @@ open Matrix
 
 variable {K : Type*} [Field K] [CharP K 2]
 
-omit [CharP K 2] in
-theorem sq_add_add_one_eq_zero {β : K} (h3 : β ^ 3 = 1) (h1 : β ≠ 1) : β ^ 2 + β + 1 = 0 := by
-  have h : (β - 1) * (β ^ 2 + β + 1) = 0 := by
-    have : (β - 1) * (β ^ 2 + β + 1) = β ^ 3 - 1 := by ring
-    rw [this, h3, sub_self]
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) h1
-  · exact h
-
-omit [CharP K 2] in
-theorem ne_zero_of_pow_three {β : K} (h3 : β ^ 3 = 1) : β ≠ 0 := by
-  rintro rfl
-  norm_num at h3
-
-theorem add_self_eq_zero' (x : K) : x + x = 0 := by
-  rw [← two_mul, CharTwo.two_eq_zero, zero_mul]
-
-theorem eq_of_add_eq_zero {x y : K} (h : x + y = 0) : x = y := by
-  have : x = -y := eq_neg_of_add_eq_zero_left h
-  rw [this, CharTwo.neg_eq]
-
 theorem add_inv_eq_one {β : K} (h3 : β ^ 3 = 1) (h1 : β ≠ 1) : β + β⁻¹ = 1 := by
   have h0 := ne_zero_of_pow_three h3
   have hq := sq_add_add_one_eq_zero h3 h1
@@ -54,11 +35,11 @@ theorem add_inv_eq_one {β : K} (h3 : β ^ 3 = 1) (h1 : β ≠ 1) : β + β⁻¹
     (eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact h3)).symm
   rw [hinv]
   have : β + β ^ 2 = β ^ 2 + β + 1 + 1 := by
-    rw [add_assoc (β ^ 2 + β), add_self_eq_zero', add_zero, add_comm]
+    rw [add_assoc (β ^ 2 + β), four_add_self, add_zero, add_comm]
   rw [this, hq, zero_add]
 
 theorem ratio_add_ratio_of_eq (x : K) : x * x⁻¹ + x * x⁻¹ = 0 :=
-  add_self_eq_zero' _
+  four_add_self _
 
 theorem ratio_add_ratio_of_ne {x y : K} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (h : x ≠ y) :
     y * x⁻¹ + x * y⁻¹ = 1 := by
@@ -90,15 +71,15 @@ theorem sq_eq_mul_of_distinct {x y z : K} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz 
     rcases mul_eq_zero.mp hsum with h | h
     · exact absurd (sub_eq_zero.mp h) hβγ
     · have h' : γ + (β + 1) = 0 := by rw [← h]; ring
-      exact eq_of_add_eq_zero h'
+      exact char_two_cancel h'
   have hγ2 : γ ^ 2 = β := by
     have h1 : γ ^ 2 = β ^ 2 + 1 := by
-      rw [hγβ, add_sq, mul_one, one_pow, two_mul, add_self_eq_zero' β, add_zero]
+      rw [hγβ, add_sq, mul_one, one_pow, two_mul, four_add_self β, add_zero]
     have h2 : β ^ 2 = β + 1 := by
       have := hqβ
       have h3 : β ^ 2 + (β + 1) = 0 := by rw [← this]; ring
-      exact eq_of_add_eq_zero h3
-    rw [h1, h2, add_assoc, add_self_eq_zero', add_zero]
+      exact char_two_cancel h3
+    rw [h1, h2, add_assoc, four_add_self, add_zero]
   have : z = γ * x := by rw [hγ, mul_assoc, inv_mul_cancel₀ hx0, mul_one]
   have hy' : y = β * x := by rw [hβ, mul_assoc, inv_mul_cancel₀ hx0, mul_one]
   rw [this, hy', mul_pow, hγ2]
@@ -158,7 +139,7 @@ theorem rowSum (h : MatHyp bar X a b) (i : Fin 4) :
         ∑ k, b i * (b k)⁻¹ * (X i k * bar (X i k)) := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ => by ring
-  rw [this, hc, add_self_eq_zero']
+  rw [this, hc, four_add_self]
 
 theorem weight_eq (_h : MatHyp bar X a b) {i k : Fin 4} (hik : b i = b k) :
     b k * (b i)⁻¹ + b i * (b k)⁻¹ = 0 := by
@@ -213,11 +194,11 @@ theorem eq_zero_of_block_three (h : MatHyp bar X a b) (h01 : b 0 ≠ b 1) (ha01 
     hX13] at hr1
   simp only [zero_mul, one_mul, map_zero, mul_zero, add_zero] at hr1
   have hN02 : X 0 2 * bar (X 0 2) ≠ 0 := by
-    rw [← eq_of_add_eq_zero hr0]
+    rw [← char_two_cancel hr0]
     exact hN01
   have hN12 : X 1 2 * bar (X 1 2) ≠ 0 := by
     rw [h.norm_symm 0 1] at hr1
-    rw [← eq_of_add_eq_zero hr1]
+    rw [← char_two_cancel hr1]
     exact hN01
   have hX02 : X 0 2 ≠ 0 := fun h0 => hN02 (by rw [h0, zero_mul])
   have hX21 : X 2 1 ≠ 0 := by
@@ -265,7 +246,7 @@ theorem eq_zero_of_block_three (h : MatHyp bar X a b) (h01 : b 0 ≠ b 1) (ha01 
   rw [Fin.sum_univ_four, hX03, ← hX0011] at hs
   have : X 0 2 * X 2 1 = 0 := by
     have e : X 0 0 * X 0 1 + X 0 1 * X 0 0 = 0 := by
-      rw [mul_comm (X 0 1), add_self_eq_zero']
+      rw [mul_comm (X 0 1), four_add_self]
     linear_combination hs - e
   rcases mul_eq_zero.mp this with h1 | h1
   · exact hX02 h1

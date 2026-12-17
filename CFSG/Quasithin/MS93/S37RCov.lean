@@ -13,19 +13,10 @@ open scoped Matrix
 
 variable {F : Type} [Field F]
 
-theorem exists_form_eq_one {e : V4 F} (he : e ≠ 0) : ∃ w, form F e w = 1 := by
-  by_contra h
-  push Not at h
-  have h0 : ∀ w, form F e w = 0 := fun w => by
-    by_contra hw
-    apply h ((form F e w)⁻¹ • w)
-    rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hw]
-  exact he (form_nondegenerate.1 e h0)
-
 theorem exists_line_scalar {f : V4 F →+ V4 F}
     (hf : ∀ (g : Sp4 F) v, f (mat g *ᵥ v) = mat g *ᵥ f v) {e : V4 F} (he : e ≠ 0) :
     ∃ c : F, ∀ l : F, f (l • e) = (l * c) • e := by
-  obtain ⟨w, hw⟩ := exists_form_eq_one he
+  obtain ⟨w, hw⟩ := MSP.exists_form_eq_one he
   refine ⟨form F e (f w), fun l => ?_⟩
   have h := hf (transv e l) w
   rw [transv_mulVec, transv_mulVec, map_add, hw, mul_one] at h
@@ -226,7 +217,7 @@ theorem exists_cover₀ : ∃ Ψ : Multiplicative (V4 F × F) →* G,
     rw [e1, h2, hρ g]
     show ((((π g : ↥(autOn L (Uq M T L))) : MulAut ↥(Uq M T L)) (ψ y)) : G) = _
     rw [hπl]
-    exact InternalSec.coe_conjAct_apply _ _
+    exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
 
 theorem exists_cover : ∃ Ψ : Multiplicative (V4 F × F) →* G,
     (∀ w, Ψ w ∈ Uq M T L) ∧ (∀ u ∈ Uq M T L, ∃ w, Ψ w = u) ∧

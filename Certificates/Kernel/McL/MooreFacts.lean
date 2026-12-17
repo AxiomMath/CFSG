@@ -26,7 +26,7 @@ theorem fix_eq : mclFix = fixL := by
   apply List.filter_congr
   intro x hx
   have hx' : x < 275 := List.mem_range.1 hx
-  rw [cent_eq (by norm_num), CFSG.KC.Misc.PairCount.unpack_get hx']
+  rw [cent_eq (by norm_num), SporSch.unpack_getT hx']
   cases h : Nat.beq (pg 9 (mask 9) (MoCT.F 4) x) x
   · have : pg 9 (mask 9) (MoCT.F 4) x ≠ x := fun e => by simp [e] at h
     simp [this]
@@ -68,7 +68,7 @@ theorem xgens_get {k : Nat} (hk : k < 2) : mclXGens[k]! = unpack 35 6 (MoXG k) :
   · intro a h1 _
     have ha : a < 35 := by simpa [restrictArr, fixL_len] using h1
     simp only [restrictArr, List.getElem_toArray, List.getElem_map]
-    rw [CFSG.KC.Misc.PairCount.unpack_get (fixL_lt ha)]
+    rw [SporSch.unpack_getT (fixL_lt ha)]
     simp only [unpack, Array.getElem_ofFn]
     have e1 := hr a ha
     rw [nget_get fixL (by rw [fixL_len]; exact ha)] at e1
@@ -108,21 +108,16 @@ theorem liftP_eq : liftTab = unpack 275 9 liftP ∧ canonK 275 9 (mask 9) (275 *
     · exact c5
     · exact c6
 
-theorem comp_unpack {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) :
-    comp n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) :=
-  compA_unpack hp hq
-
 theorem sq_id {p : Nat} (hp : canonK 35 6 (mask 6) (35 * 6) p = true)
     (h : Nat.beq (pcomp 35 6 (mask 6) p p) (pidn 35 6) = true) :
     sqTab 35 (unpack 35 6 p) = idTab 35 := by
-  rw [sqTab, comp_unpack hp hp, Nat.eq_of_beq_eq_true h]
+  rw [sqTab, CFSG.KD.LQT.HO.comp_unp hp hp, Nat.eq_of_beq_eq_true h]
   exact idK_sound idc35.2
 
 theorem cube_id {p : Nat} (hp : canonK 35 6 (mask 6) (35 * 6) p = true)
     (h : Nat.beq (pcomp 35 6 (mask 6) p (pcomp 35 6 (mask 6) p p)) (pidn 35 6) = true) :
     cubeTab 35 (unpack 35 6 p) = idTab 35 := by
-  rw [cubeTab, comp_unpack hp hp, comp_unpack hp (canonK_pcomp hp hp), Nat.eq_of_beq_eq_true h]
+  rw [cubeTab, CFSG.KD.LQT.HO.comp_unp hp hp, CFSG.KD.LQT.HO.comp_unp hp (canonK_pcomp hp hp), Nat.eq_of_beq_eq_true h]
   exact idK_sound idc35.2
 
 theorem moore_ok : mooreCheck = true := by
@@ -136,14 +131,14 @@ theorem moore_ok : mooreCheck = true := by
     exact cube_id (xP_eq 1).2 m1
   · rw [(xP_eq j).1]
     exact sq_id (xP_eq j).2 (h2 j hj).1
-  · rw [(xP_eq (j - 1)).1, (xP_eq j).1, comp_unpack (xP_eq (j - 1)).2 (xP_eq j).2]
+  · rw [(xP_eq (j - 1)).1, (xP_eq j).1, CFSG.KD.LQT.HO.comp_unp (xP_eq (j - 1)).2 (xP_eq j).2]
     exact cube_id (canonK_pcomp (xP_eq (j - 1)).2 (xP_eq j).2) (h2 j hj).2
-  · rw [(xP_eq i).1, (xP_eq j).1, comp_unpack (xP_eq i).2 (xP_eq j).2]
+  · rw [(xP_eq i).1, (xP_eq j).1, CFSG.KD.LQT.HO.comp_unp (xP_eq i).2 (xP_eq j).2]
     exact sq_id (canonK_pcomp (xP_eq i).2 (xP_eq j).2) (h3 i hi j hj)
 
 theorem lift_ok : liftCheck = true := by
   unfold liftCheck
-  rw [beq_iff_eq, liftP_eq.1, comp_unpack liftP_eq.2 liftP_eq.2, Nat.eq_of_beq_eq_true lift,
+  rw [beq_iff_eq, liftP_eq.1, CFSG.KD.LQT.HO.comp_unp liftP_eq.2 liftP_eq.2, Nat.eq_of_beq_eq_true lift,
     mclT0Arr, cent_eq (by norm_num)]
 
 theorem facts21000 : mooreCheck = true ∧ liftCheck = true := ⟨moore_ok, lift_ok⟩

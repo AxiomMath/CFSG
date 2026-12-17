@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.S79Radical
 import CFSG.LocalAnalysis.StandardType.FS81.RootE8Setting
 import CFSG.LocalAnalysis.StandardType.FS81.RootE8A
@@ -20,6 +19,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -50,7 +50,7 @@ theorem pCoreOf_centralizer_eq_of_embedding {G : Type} [Group G] [Finite G] {r :
   let t₀ : G := ι tθ
   let U : Subgroup G := (Qθ).map ι
   let L : Subgroup G := (Dθ).map ι
-  have hK2 : Nat.card GF₂ = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card GF₂ = 2 := card_galoisField_two_one
   have ht₀ : orderOf t₀ = 2 := by
     rw [orderOf_injective ι hι]
     exact orderOf_pinnedElt_one (τ := .E8) (K := GF₂) (highRoot .E8)

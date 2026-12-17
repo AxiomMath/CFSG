@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Sporadic.Fi22.HypR1
 public import CFSG.Certificates.Kernel.Spor.CommBaseSound
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.X2069Final
 
 public section
 
@@ -15,16 +17,12 @@ variable {g₁ g₂ t : Equiv.Perm (Fin 3510)}
 @[expose] def letterPerm (g₁ g₂ t : Equiv.Perm (Fin 3510)) (z : ℕ) : Equiv.Perm (Fin 3510) :=
   [g₂ * g₂, g₁ * (g₂ * g₂) * g₁⁻¹, t, (g₂ * g₂)⁻¹, (g₁ * (g₂ * g₂) * g₁⁻¹)⁻¹].getD z 1
 
-private theorem prep_c {P Q : ℕ} {g h : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g)
-    (hQ : PRep 3510 12 Q h) : PRep 3510 12 (Fi22X.c P Q) (g * h) :=
-  prep_pcomp (by norm_num) hP hQ
-
 private theorem pow5_eq_one {P : ℕ} {g : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g)
     (h : pow5 P = pidn 3510 12) : g ^ 5 = 1 := by
   have h5 : PRep 3510 12 (pow5 P) (g * (g * (g * (g * g)))) :=
-    prep_c hP (prep_c hP (prep_c hP (prep_c hP hP)))
+    A54F22G.prep_c hP (A54F22G.prep_c hP (A54F22G.prep_c hP (A54F22G.prep_c hP hP)))
   rw [h] at h5
-  have e := prep_unique h5 (prep_pidn (by norm_num) (by norm_num))
+  have e := Suz27216.suzPrep_eq h5 (prep_pidn (by norm_num) (by norm_num))
   rw [← e]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -37,32 +35,32 @@ theorem prep_letters (h1 : PRep 3510 12 G1 g₁) (h2 : PRep 3510 12 G2 g₂) (ht
   simp only [Fi22R1.lettersOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hl
   obtain ⟨-, -, -, -, -, hpa, -⟩ := hg
   obtain ⟨-, e0, e1, e2, hp3, hp4, h50, h51⟩ := hl
-  have hai : PRep 3510 12 (Fi22X.inv G1) g₁⁻¹ := prep_inv_of_permOK h1 hpa
+  have hai : PRep 3510 12 (Fi22X.inv G1) g₁⁻¹ := SporSch.MOC.prep_inv_of_permOK h1 hpa
   have hA : PRep 3510 12 (L 0) (g₂ * g₂) := by
     rw [e0]
-    exact prep_c h2 h2
+    exact A54F22G.prep_c h2 h2
   have hB : PRep 3510 12 (L 1) (g₁ * (g₂ * g₂) * g₁⁻¹) := by
     rw [e1, mul_assoc]
-    exact prep_c h1 (prep_c hA hai)
+    exact A54F22G.prep_c h1 (A54F22G.prep_c hA hai)
   refine ⟨fun z hz => ?_, pow5_eq_one hA h50, pow5_eq_one hB h51⟩
   interval_cases z
   · exact hA
   · exact hB
   · rw [e2]
     exact ht
-  · exact prep_inv_of_permOK hA hp3
-  · exact prep_inv_of_permOK hB hp4
+  · exact SporSch.MOC.prep_inv_of_permOK hA hp3
+  · exact SporSch.MOC.prep_inv_of_permOK hB hp4
 
 theorem comm_gens (h1 : PRep 3510 12 G1 g₁) (h2 : PRep 3510 12 G2 g₂) (ht : PRep 3510 12 T t) :
     g₁ * t = t * g₁ ∧ g₂ * t = t * g₂ := by
   have hg := gensAll
   simp only [gensOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hg
   obtain ⟨-, -, -, -, -, -, -, -, -, ha, hb⟩ := hg
-  refine ⟨prep_unique (prep_c h1 ht) ?_, prep_unique (prep_c h2 ht) ?_⟩
+  refine ⟨Suz27216.suzPrep_eq (A54F22G.prep_c h1 ht) ?_, Suz27216.suzPrep_eq (A54F22G.prep_c h2 ht) ?_⟩
   · rw [ha]
-    exact prep_c ht h1
+    exact A54F22G.prep_c ht h1
   · rw [hb]
-    exact prep_c ht h2
+    exact A54F22G.prep_c ht h2
 
 theorem fourClassesLarge_R1 (K : Subgroup (Equiv.Perm (Fin 3510))) (h1 : PRep 3510 12 G1 g₁)
     (h2 : PRep 3510 12 G2 g₂) (ht : PRep 3510 12 T t) (hg1 : g₁ ∈ K) (hg2 : g₂ ∈ K)

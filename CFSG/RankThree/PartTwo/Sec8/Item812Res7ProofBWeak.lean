@@ -10,6 +10,14 @@ import CFSG.RankThree.PartTwo.KFacts.K412Conjugacy
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_7
 
 public section
 
@@ -26,7 +34,7 @@ section Generic
 theorem exists_orderOf_nine_projSL : ∃ x : projSL 2 (GaloisField 2 3), orderOf x = 9 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF : Nat.card (GaloisField 2 3) = 2 ^ 3 := GaloisField.card 2 3 (by norm_num)
-  obtain ⟨S, hScyc, hScard, -⟩ := CFSG.Glauberman.Dickson.h84_nonsplit_torus_data hF
+  obtain ⟨S, hScyc, hScard, -⟩ := BenderSuzuki.External.h84_nonsplit_torus_data hF
   have h9 : Nat.card S = 9 := by rw [hScard, hF]; norm_num
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := S)
   have hgo : orderOf g = 9 := by rw [orderOf_eq_card_of_forall_mem_zpowers hg, h9]
@@ -49,7 +57,7 @@ theorem exists_conj_le_of_isMaxPSub {H P T : Subgroup G} (hP : IsMaxPSub 3 P H)
         have heq := hP.2.2 _ hQG hPQ' (Subgroup.map_subtype_le Q)
         rw [← heq]
         exact le_of_eq (Subgroup.comap_map_eq_self_of_injective H.subtype_injective Q).symm }
-  obtain ⟨k, hk⟩ := KFacts.K412.exists_conj_le_sylow (hT.comap_subtype (K := H)) S
+  obtain ⟨k, hk⟩ := exists_conj_le_sylow (hT.comap_subtype (K := H)) S
   refine ⟨k, k.2, fun t ht => ?_⟩
   have h1 : (MulAut.conj k).toMonoidHom ⟨t, hTH ht⟩ ∈ (S : Subgroup H) :=
     hk ⟨⟨t, hTH ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
@@ -71,7 +79,7 @@ theorem pa_le_normalizer_a (hY : IsYQuot Y) (hc : Fin812Pre A a X Y P Q R Pa)
   intro p hp
   have hpB := pa_le_normalizer_b hY hc hAab haA ha1 hA81 hYa hp
   have hpa : p * a = a * p := Subgroup.mem_centralizer_singleton_iff.mp (hc.pa_max.1 hp)
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨i, y, hy, rfl⟩ := exists_eq_zpow_mul_of_mem_a hc hAab haA hx
   have h1 : p * a ^ i * p⁻¹ = a ^ i := by
     rw [(Commute.zpow_right (show Commute p a from hpa) i).eq, mul_inv_cancel_right]
@@ -88,7 +96,7 @@ theorem card_le_of_abelian_le_pa (hW : KF812WreathCent) (hY : IsYQuot Y)
     Nat.card T ≤ 27 := by
   have ha3 : a ^ 3 = 1 := hAab.2 a haA
   have hB27 := card_b hc hAab haA ha1 hA81
-  have hBab := isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
+  have hBab := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
   obtain ⟨i, y, hy, hwy⟩ := exists_eq_zpow_mul_of_mem_pa hc hYa (hTPa hwT)
   have hyB : y ∉ sec8B A X := by
     intro hyB
@@ -137,7 +145,7 @@ theorem card_le_of_abelian_le_pa (hW : KF812WreathCent) (hY : IsYQuot Y)
     card_le_of_le hY inf_le_right (isPGroup_pa_inf_y hc)
   have hTN : T ≤ Subgroup.normalizer (A : Set G) :=
     hTPa.trans (pa_le_normalizer_a hY hc hAab haA ha1 hA81 hYa)
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hTN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTN
   have h2 : Nat.card (A ⊔ T : Subgroup G) ≤ Nat.card Pa :=
     Subgroup.card_le_of_le (sup_le hc.le_pa hTPa)
   rw [hA81] at h1
@@ -200,7 +208,7 @@ theorem exists_fin812Pre (hS : Fin812PaSplit) (hBq : Fin812BEq) (hQR : Fin812QR)
     congrArg Subtype.val (hAab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAc x hx a haA)
-  obtain ⟨Pa, hPa, hAPa⟩ := exists_isMaxPSub_le (isPGroup_of_isElemAbelian hAab) hAC
+  obtain ⟨Pa, hPa, hAPa⟩ := exists_isMaxPSub_le (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) hAC
   have hpaeq := hS G A c L a b X Y n h Pa hPa hAPa
   have hBeq := hBq G A c L a b X Y n h
   have hB27 : Nat.card (sec8B A X) = 27 := by
@@ -272,16 +280,16 @@ theorem exists_fin812Pre (hS : Fin812PaSplit) (hBq : Fin812BEq) (hQR : Fin812QR)
     obtain ⟨u, hu, v, hv, rfl⟩ := hp'
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     refine Subgroup.mul_mem _ ?_ (hSN hv)
-    exact Item812Res3.mem_normalizer_of_forall_commute fun x hx =>
+    exact mem_normalizer_of_commutes fun x hx =>
       hAc _ (A.zpow_mem haA j) x (b_le_a hx)
   obtain ⟨Q, hQ, hPaQ⟩ := exists_isMaxPSub_normalized hPa.2.1
-    (fun p hp => mem_normalizer_centralizer (hPaN hp))
+    (fun p hp => mem_normalizer_centralizer_of_mem_normalizer (hPaN hp))
   obtain ⟨R, hqeq, hrc, hcr, hrp, hbr, hor, hoq, hrw⟩ :=
     hQR G A c L a b X Y n h Pa Q hPa hAPa hpaeq hBeq hQ hPaQ
   have hAQ : A ≤ Q := by
     have hAB : A ≤ Subgroup.centralizer ((sec8B A X) : Set G) := fun x hx =>
       Subgroup.mem_centralizer_iff.mpr fun y hy => hAc y (b_le_a hy) x hx
-    have hQA := hQ.2.2 _ (isPGroup_sup hQ.2.1 (isPGroup_of_isElemAbelian hAab)
+    have hQA := hQ.2.2 _ (isPGroup_sup hQ.2.1 (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab)
       (hAPa.trans hPaQ)) le_sup_left (sup_le hQ.1 hAB)
     exact hQA ▸ le_sup_right
   have hanr : a ∉ R := fun haR => by
@@ -355,7 +363,7 @@ theorem exists_orderOf_nine {G : Type} [Group G] [Finite G] {A : Subgroup G} {c 
     have hpow : (w₀ ^ 9) ^ 3 ^ s = 1 := by
       rw [hw₀, ← pow_mul, ← pow_mul, show r' * (9 * 3 ^ s) = (3 ^ s * r') * 9 by ring, ← ho,
         pow_mul, pow_orderOf_eq_one, one_pow]
-    exact KFacts.eq_one_of_pow_three_pow_eq_one (Item812Res4.not_dvd_card_core X) hmem hpow
+    exact KFacts.eq_one_of_pow_three_pow_eq_one (KFacts.not_three_dvd_card_aschbacherSolvableCore X) hmem hpow
   have hw₀o : orderOf w₀ = 9 := by
     refine Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one hw9') ?_
     rw [← hπw]

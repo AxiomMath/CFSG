@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Torsion
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,3 +125,18 @@ theorem rank_two_exponent_prime_order_bound {R : Type*} [Group R] [Finite R] (hR
     exact Nat.pow_le_pow_right hp.out.pos (by omega)
 
 end CFSG.SectionRank.Ccomm
+
+end
+
+namespace CFSG.Quasithin
+
+public theorem card_mulAut_of_card_eight {W : Type*} [Group W] [Finite W]
+    (hcomm : ∀ a b : W, a * b = b * a) (hsq : ∀ a : W, a ^ 2 = 1) (h8 : Nat.card W = 8) :
+    Nat.card (MulAut W) = 168 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq
+    (n := 3) (by rw [h8]; norm_num)
+  rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
+  simp [Fin.prod_univ_succ]
+
+end CFSG.Quasithin

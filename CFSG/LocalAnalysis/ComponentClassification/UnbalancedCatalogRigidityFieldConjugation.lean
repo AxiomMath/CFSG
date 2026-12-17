@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityFieldExtension
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityOrthOddCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -77,8 +78,8 @@ theorem conjDescent_mem {g : TauCeti.QuadraticMap.orthogonalGroup (pairDescentFo
     (hg : (g : pairFix S ≃ₗ[descentField S.val.right] pairFix S) ∈ pairDescentDerived hS) :
     (conjDescent hRS e g : pairFix S ≃ₗ[descentField S.val.right] pairFix S) ∈
       pairDescentDerived hS :=
-  mem_commutator_subtype_iff.mp
-    (map_mem_commutator (conjDescent hRS e) (mem_commutator_subtype_iff.mpr hg))
+  d4_mem_commutator_subtype_iff.mp
+    (map_mem_commutator (conjDescent hRS e) (d4_mem_commutator_subtype_iff.mpr hg))
 
 end Conjugation
 

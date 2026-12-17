@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S2OrthMinus
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -120,7 +122,7 @@ theorem exists_mul_conj_not_isTypeA {m : ℕ} (hm : 3 ≤ m) (hdim : finrank (ZM
   have hKdim := finrank_perp_sup_span_pair hq hF (hmem p) (hmem p₁) hpp₁
   rw [perp_bot, finrank_top, hdim] at hKdim
   have hqu' : q u' = 0 := by
-    rcases zmod2_eq_zero_or_eq_one (q u') with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q u') with h | h
     · exact h
     · exact absurd hxa (not_isTypeA_eichler hq hp0 hp hpu' h)
   obtain ⟨u'', hu''K, hu'', hu'u''⟩ := exists_hyperbolic_partner hq hK hu'K hu'0 hqu'
@@ -163,7 +165,7 @@ theorem finrank_le_four_mul_finrank_commSpace {m : ℕ} (hm : 2 ≤ m)
       obtain ⟨u', hu'K, hu'0, hxu⟩ := exists_eichler_of_mem_pointRadical hq hp0 hp hpp₁ hx hx1
       obtain ⟨-, hpu', hp₁u'⟩ := mem_perp_sup_span_pair.mp hu'K
       have hqu' : q u' = 0 := by
-        rcases zmod2_eq_zero_or_eq_one (q u') with h | h
+        rcases A2Mod.zmodTwo_eq_zero_or_one (q u') with h | h
         · exact h
         · rw [hxu] at hxa
           exact absurd hxa (not_isTypeA_eichler hq hp0 hp hpu' h)

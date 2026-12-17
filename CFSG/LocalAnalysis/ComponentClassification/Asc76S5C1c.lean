@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -94,9 +97,9 @@ theorem tightlyEmbedded_sup (h : Overlap A R g T) : TightlyEmbedded (T.subgroupO
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K := centralizer (A : Set G) with hKdef
   have hTRT : T ≤ R ⊔ T := le_sup_right
-  have hKgT : TightlyEmbedded (rightConjugate K g) := tightlyEmbedded_rightConjugate h.tight g
+  have hKgT : TightlyEmbedded (rightConjugate K g) := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj h.tight g
   have hTKg : T ≤ rightConjugate K g := h.sylow.le.trans inf_le_left
-  have hTeven : Even (Nat.card T) := even_card_of_isPGroup h.sylow.isPGroup h.ne_bot
+  have hTeven : Even (Nat.card T) := CGT.PushingUpLit.A4.L35.even_card_of_isPGroup h.sylow.isPGroup h.ne_bot
   have hNR : R ⊓ normalizer (rightConjugate K g : Set G) ≤ normalizer (T : Set G) := by
     obtain ⟨P, hP⟩ := exists_isSylowOf 2 (K ⊓ normalizer (rightConjugate K g : Set G))
     have hcard := card_eq_card_of_overlap h.tight h.not_mem_K h.sylowK h.ne_bot hP
@@ -111,13 +114,13 @@ theorem tightlyEmbedded_sup (h : Overlap A R g T) : TightlyEmbedded (T.subgroupO
     have heq := eq_of_le_of_card_ge hle (by omega)
     rw [← heq]
     exact inf_le_right
-  refine ⟨by rw [card_subgroupOf hTRT]; exact hTeven, fun y hy => ?_⟩
+  refine ⟨by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hTRT]; exact hTeven, fun y hy => ?_⟩
   have hy' : (y : G) ∉ normalizer (T : Set G) := fun h' =>
-    hy ((mem_normalizer_subgroupOf_iff hTRT y).mpr h')
+    hy ((mem_normalizer_subgroupOf_iff' hTRT y).mpr h')
   have hTyle : rightConjugate T y ≤ R ⊔ T :=
     AschbacherTheorem3.rightConjugate_le_of_mem hTRT y.2
-  rw [rightConjugate_subgroupOf, subgroupOf_inf_subgroupOf,
-    card_subgroupOf (inf_le_left.trans hTRT)]
+  rw [CGT.PushingUpLit.LIT.Foote.rightConjugate_subgroupOf', subgroupOf_inf_subgroupOf,
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hTRT)]
   by_cases hyN : (y : G) ∈ normalizer (rightConjugate K g : Set G)
   · exfalso
     have hymem : (y : G) ∈ ((R : Set G) * (T : Set G)) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAct
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -46,7 +47,7 @@ include hM
 theorem ν_inv {a : G} (ha : a ∈ gmsA L T) : ν a⁻¹ = ν a := by
   have h := hM.ν_mul _ ha _ (inv_mem ha)
   rw [mul_inv_cancel, hM.ν_one] at h
-  exact (RuQCode.fin8_eq_of_xor_eq_zero _ _ h.symm).symm
+  exact (fin8_eq_of_xor_eq_zero _ _ h.symm).symm
 
 theorem comm_xor_sq_mem_image {y : G} (hyN : y ∈ normalizer (R : Set G)) (hy2 : y ^ 2 = 1)
     {r : Lin8} (hr : r ∈ invList) (hrA : ∀ b ∈ gmsA L T, ν (y * b * y⁻¹) = linApply r (ν b))

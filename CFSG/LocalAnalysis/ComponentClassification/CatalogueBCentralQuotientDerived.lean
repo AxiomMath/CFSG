@@ -105,11 +105,6 @@ theorem derivedPreimage_image_eq {X Y : Type*} [Group X] [Group Y]
     CentralExtensions.commutator_sup_central L f.ker hcentral,
     Subgroup.commutator_eq_self]
 
-theorem perfect_le_of_map_le {X Y : Type*} [Group X] [Group Y]
-    (f : X →* Y) (hcentral : f.ker ≤ Subgroup.center X)
-    (L J : Subgroup X) [Group.IsPerfect L] (himage : L.map f ≤ J.map f) : L ≤ J :=
-  BadComponents.perfect_containment_of_central_kernel f hcentral L J himage
-
 theorem quasisimple_map_iff_of_perfect {X Y : Type*} [Group X] [Group Y]
     (f : X →* Y) (hcentral : f.ker ≤ Subgroup.center X)
     (L : Subgroup X) [Group.IsPerfect L] :
@@ -131,3 +126,22 @@ theorem pComponent_quasisimple_iff {X Y : Type*} [Group X] [Group Y]
   exact quasisimple_map_iff_of_perfect f hcentral L
 
 end CFSG.ComponentClassification.CatalogueBCentralQuotient
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
+open Subgroup
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem perfect_of_pCompIn {H K : Subgroup G} (hKH : K ≤ H) (h : IsPComponent 2 (K.subgroupOf H)) :
+    ⁅K, K⁆ = K := by
+  have hp : Group.IsPerfect (K.subgroupOf H) :=
+    CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect h
+  have hp' : Group.IsPerfect K := by
+    have e := Subgroup.subgroupOfEquivOfLe hKH
+    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
+  exact Subgroup.isPerfect_iff.mp hp'
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L2011

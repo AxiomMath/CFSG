@@ -121,10 +121,6 @@ theorem isCompIn_cj_centralizer {M : Subgroup G} {x y : G} (hxy : x * y = y * x)
   have hc := isCompIn_cj h x
   rwa [cj_centralizer_singleton x y, hxy'] at hc
 
-theorem mul_self_eq_one_of_orderOf {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← hx]
-  exact pow_orderOf_eq_one x
-
 theorem GoodInv.le_centralizer {B : Subgroup G} {x : G} (h : GoodInv B x) :
     B ≤ centralizer ({x} : Set G) := h.2.1
 
@@ -190,30 +186,12 @@ theorem BadInv.conj {B : Subgroup G} {y c : G} (h : BadInv B y) (hc : ∀ b ∈ 
 theorem IsCompIn.perfect {M X : Subgroup G} (h : IsCompIn M X) : ⁅M, M⁆ = M :=
   Subgroup.isPerfect_iff.mp h.isQuasisimple.1
 
-theorem IsCompIn.not_commute {M X : Subgroup G} (h : IsCompIn M X) :
-    ¬ ∀ a ∈ M, ∀ b ∈ M, a * b = b * a :=
-  not_forall_commute_of_isQuasisimple h.isQuasisimple
-
-theorem layerIn_le_normalizer [Finite G] {L X : Subgroup G} (h : IsCompIn L X) :
-    layerIn X ≤ normalizer (L : Set G) := by
-  refine sSup_le fun K hK => ?_
-  by_cases hKL : K = L
-  · rw [hKL]
-    exact Subgroup.le_normalizer
-  · intro x hx
-    refine Subgroup.centralizer_le_normalizer (L : Set G)
-      (mem_centralizer_iff.2 fun b hb => ?_)
-    exact (hK.commute_of_ne h hKL x hx b hb).symm
-
-theorem IsCompIn.le_layerIn {M X : Subgroup G} (h : IsCompIn M X) : M ≤ layerIn X :=
-  le_sSup h
-
 theorem exists_isCompIn_not_commute [Finite G] {B X : Subgroup G} (hB : CFSG.IsQuasisimple ↥B)
     (hBX : B ≤ layerIn X) :
     ∃ L : Subgroup G, IsCompIn L X ∧ ¬ ∀ b ∈ B, ∀ l ∈ L, b * l = l * b := by
   by_contra h
   push Not at h
-  apply not_forall_commute_of_isQuasisimple hB
+  apply GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hB
   intro a ha b hb
   have hlayer : layerIn X ≤ Subgroup.centralizer ({a} : Set G) := by
     refine sSup_le fun K hK => ?_

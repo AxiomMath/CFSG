@@ -16,29 +16,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsAlt IsSp4)
     Subgroup.centralizer (L : Set Y) = ⊥ → (∃ τ : Y, ActsOnDynkinMod ⊥ L τ) →
     ∀ a : Y, orderOf a = 2 → ¬ CFSG.Timmesfeld.Bridge.Asc72.IsOddTransp {x : Y | IsConj a x}
 
-private lemma w183b5_mulAut_conj_conj {X : Type} [Group X] (y : MulAut X) (x : X) :
-    y * MulAut.conj x * y⁻¹ = MulAut.conj (y x) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulAut.apply_inv_self]
-
-private lemma w183b5_conj_injective {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y hxy
-  have h1 : MulAut.conj (x * y⁻¹) = 1 := by
-    rw [map_mul, map_inv, hxy, mul_inv_cancel]
-  have hc : x * y⁻¹ ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := congrArg (fun f : MulAut X => f z) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hz
-    have hz' : (x * y⁻¹) * z = z * (x * y⁻¹) := by
-      have := congrArg (fun w : X => w * (x * y⁻¹)) hz
-      simpa [mul_assoc] using this
-    exact hz'.symm
-  rw [hZ] at hc
-  exact eq_of_mul_inv_eq_one (Subgroup.mem_bot.mp hc)
-
 private lemma w183b5_alpha_eq_one_of_mem_K {G : Type} [Group G] {K H L : Subgroup G}
     (hL : IsComponentModN K H L) {X : Type} [Group X] (φ : ↥L →* X)
     (hφs : Function.Surjective φ) (hφk : ∀ k : ↥L, φ k = 1 ↔ (k : G) ∈ K)
@@ -113,7 +90,7 @@ theorem false_of_normalizing_class (hGraph : FinGraphOdd) {G : Type} [Group G] [
         (l * l₀ * l⁻¹) rfl]
     simp only [map_mul, map_inv, MulAut.conj_apply]
   have hconjInj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    w183b5_conj_injective hZ
+    conj_inj_of_center_bot hZ
   have eL' : X ≃* ↥L' :=
     (MonoidHom.ofInjective (f := (MulAut.conj : X →* MulAut X)) hconjInj).trans
       (Subgroup.subgroupOfEquivOfLe hconj_le).symm
@@ -131,14 +108,14 @@ theorem false_of_normalizing_class (hGraph : FinGraphOdd) {G : Type} [Group G] [
     · rintro ⟨x, rfl⟩
       obtain ⟨n, rfl⟩ := MonoidHom.mem_range.mp hy
       exact MonoidHom.mem_range.mpr
-        ⟨α n x, (w183b5_mulAut_conj_conj (α n) x).symm⟩
+        ⟨α n x, (mul_conj_mul_inv (α n) x).symm⟩
     · rintro ⟨x, hx⟩
       obtain ⟨n, hn⟩ := MonoidHom.mem_range.mp hy
       have hz : z = (α n)⁻¹ * MulAut.conj x * (α n) := by
         rw [hx, ← hn]
         group
       refine MonoidHom.mem_range.mpr ⟨(α n)⁻¹ x, ?_⟩
-      rw [← w183b5_mulAut_conj_conj (α n)⁻¹ x, hz, inv_inv]
+      rw [← mul_conj_mul_inv (α n)⁻¹ x, hz, inv_inv]
   have hCent : Subgroup.centralizer (L' : Set ↥α.range) = ⊥ := by
     apply le_antisymm ?_ bot_le
     intro σ hσ
@@ -155,7 +132,7 @@ theorem false_of_normalizing_class (hGraph : FinGraphOdd) {G : Type} [Group G] [
       exact (congrArg (fun w : ↥α.range => (w : MulAut X))
         ((Subgroup.mem_centralizer_iff.mp hσ) _ hz)).symm
     have hconj : MulAut.conj ((σ : MulAut X) x) = MulAut.conj x := by
-      rw [← w183b5_mulAut_conj_conj (σ : MulAut X) x, hcomm x]
+      rw [← mul_conj_mul_inv (σ : MulAut X) x, hcomm x]
       group
     simpa using hconjInj hconj
   have hTau : ∃ τ' : ↥α.range, ActsOnDynkinMod (⊥ : Subgroup ↥α.range) L' τ' :=

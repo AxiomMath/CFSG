@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c5Omega
 public import CFSG.Quasithin.EmptyFaithful.SBc5OrthDefs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 

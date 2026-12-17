@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm11_1RowM
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4ChainL
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi24Prime
 import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.MDichotomy
+import Certificates.Kernel.SlpRelC.Fi23Glue
 
 public section
 
@@ -33,7 +34,7 @@ theorem w4Thm11_1RowM4_Fi24Prime_holds :
   have hK := ker_centerQuotientHom e
   obtain ⟨σ, hσ⟩ := exists_hom_lift_of_kernelTrivialAt (G := ↥L) hk (centerQuotientHom e)
     (centerQuotientHom_surjective e) hK.le (hK ▸ hZp) fi23ToFi24
-  obtain ⟨cx, cy, cz, hcfg, -⟩ := fi23_heisCfg
+  obtain ⟨cx, cy, cz, hcfg, -⟩ := CertificateChecks.KernelSlpRel.fi23_heisCfg_exists
   have hz : σ cz ≠ 1 := by
     intro h1
     apply hcfg.z1

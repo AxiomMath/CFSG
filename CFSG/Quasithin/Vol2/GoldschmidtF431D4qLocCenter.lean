@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qLocCent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem centre_Ust {u : Cm σ} (hu : u ∈ Ust σ) (hc : ∀ v ∈ Ust σ, u * v
     exact d4v_mem_graphFixedPosUnipotent σ hσ (map_zero σ) (map_zero σ) (map_zero σ)
   have h4 : ∀ δ : K, (a * δ + σ (a * δ) + σ (σ (a * δ))) = 0 ∧
       (δ * c + σ (δ * c) + σ (σ (δ * c))) = 0 := fun δ => by
-    have h := conj_eq_of_commute_d4 (hcw (hx4 δ))
+    have h := conj_eq_of_comm (hcw (hx4 δ))
     rw [coord_conj_d4x₄ σ hσ, d4x₄_eq_d4v σ] at h
     have h' := d4v_injective σ h
     exact ⟨h'.2.2.2.1, h'.2.2.2.2⟩
@@ -106,11 +107,6 @@ theorem exists_torus_zC {f : K} (hf : σ f = f) (hf0 : f ≠ 0) :
     have hμ : ((trialityFixedUnit K σ μ : Kˣ) : K) = f := rfl
     rw [d4x₆_eq_d4v σ, hm_conj_d4v σ μ 0 0 0 0 1, d4x₆_eq_d4v σ, hμ]
     exact d4v_congr σ (by simp) (by simp) rfl (by simp) (by simp)
-
-theorem conj_mem_autStab_of_mem {G : Type} [Group G] {P : Subgroup G} {h : G} (hh : h ∈ P) :
-    MulAut.conj h ∈ autStab P := by
-  have := conj_mul_mem_autStab hh (ψ := (1 : MulAut G)) (fun _ => Iff.rfl)
-  simpa using this
 
 variable (Kb : Subgroup (MulAut (Cm σ)))
   (hinn : (MulAut.conj : Cm σ →* MulAut (Cm σ)).range ≤ Kb)

@@ -4,6 +4,8 @@ public import CFSG.Holt.H78.Data
 public import CFSG.Holt.H78.SectionsStar
 import CFSG.Holt.H78.OddCore
 import CFSG.Holt.H78.SEModelFive
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -34,22 +36,6 @@ end Below
 section Dihedral
 
 variable {G : Type*} [Group G]
-
-theorem exists_mem_zpowers_conj_eq_of_odd {t u : G} (ht : t * t = 1) (hu : u * u = 1)
-    (hodd : Odd (orderOf (t * u))) : ∃ x ∈ Subgroup.zpowers (t * u), x * t * x⁻¹ = u := by
-  obtain ⟨k, hk⟩ := hodd
-  refine ⟨(t * u) ^ k, Subgroup.npow_mem_zpowers _ _, ?_⟩
-  have hinv := conj_pow_mul_eq_inv ht hu k
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have h2k : (t * u) ^ (k + k) = u * t := by
-    have hpow : (t * u) ^ (k + k) * (t * u) = 1 := by
-      rw [← pow_succ, ← two_mul, ← hk, pow_orderOf_eq_one]
-    rw [eq_inv_of_mul_eq_one_left hpow, mul_inv_rev, hu', ht']
-  calc (t * u) ^ k * t * ((t * u) ^ k)⁻¹
-      = (t * u) ^ k * (t * t) * (t * u) ^ k * t⁻¹ := by
-        rw [← hinv]; simp only [mul_assoc]
-    _ = u := by rw [ht, mul_one, ← pow_add, h2k, mul_inv_cancel_right]
 
 theorem odd_orderOf_of_pow_mem {w : G} {m : ℕ} (hm : Odd m) {M : Subgroup G}
     (hM : Odd (Nat.card M)) (hw : w ^ m ∈ M) : Odd (orderOf w) := by

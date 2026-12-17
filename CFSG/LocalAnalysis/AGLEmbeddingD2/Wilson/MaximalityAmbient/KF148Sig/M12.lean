@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Sig.Cores
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12E9
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofSporM12
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem inspectSig148_M12 :
       intro v hv hv1
       have h1 : c v ∈ D.map c.toMonoidHom := ⟨v, hv, rfl⟩
       have h2 : c v ≠ 1 := fun h => hv1 (c.injective (by rw [h, map_one]))
-      rw [← card_centralizer_singleton_mulEquiv c v]
+      rw [← card_centralizer_equiv c v]
       exact hcent _ h1 h2
     have hCBD : ∀ t : G12, (∀ b ∈ D, t * b = b * t) → t ∈ D := by
       intro t ht

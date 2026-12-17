@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Representations.DisjointSupportCoherentFamiliesOrthogon
 import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
 import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 public import CFSG.FeitThompson.Representations.UnitInnerProductSignedPair
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 

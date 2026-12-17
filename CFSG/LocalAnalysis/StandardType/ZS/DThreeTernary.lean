@@ -9,6 +9,7 @@ import CFSG.Fischer.Classification.PartIII.Beta.Points
 import CFSG.Fischer.Classification.PartIII.U.Points117
 public import CFSG.Fischer.Pairs
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -291,8 +292,6 @@ private theorem e₆Vec_injective : Function.Injective e₆Vec := by
 private theorem e₆Vec_ne_neg : ∀ i j : Fin 6, e₆Vec j ≠ -e₆Vec i := by
   intro i j
   exact e₆Vec_ne_neg_pair (i, j)
-
-private theorem coxeterMatrixE₆_diag : ∀ i : Fin 6, CoxeterMatrix.E₆ i i = 1 := by decide +kernel
 
 private def e₆Code (v : Fin 5 → ZMod 3) : ℕ :=
   (v 0).val + 3 * (v 1).val + 9 * (v 2).val + 27 * (v 3).val + 81 * (v 4).val

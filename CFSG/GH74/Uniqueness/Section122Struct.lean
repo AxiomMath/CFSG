@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section122Bender
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem Ctx12.kGrp_le_D_inf_L (hZ : IsInvariantInvolutionSet Z) (c : Ctx12 Z M) 
   intro g₁ hg₁ g₂ hg₂
   have ht2 : c.t * c.t = 1 := hZ.mul_self_eq_one c.ht
   have hg₂D : g₂ ∈ c.D := pPrimeCoreIn_le _ hg₂
-  rcases eq_one_or_eq_of_mem_zpowers ht2 hg₁ with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hg₁ with rfl | rfl
   · rw [commutatorElement_one_left]
     exact one_mem _
   · rw [commutatorElement_def]

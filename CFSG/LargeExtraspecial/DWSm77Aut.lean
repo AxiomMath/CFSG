@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,15 +17,6 @@ namespace Sm77
 section Index
 
 variable {G : Type*} [Group G]
-
-theorem conj_eq_self_of_commute {t x : G} (h : t * x = x * t) : t * x * t⁻¹ = x := by
-  rw [h]
-  group
-
-theorem inv_conj_eq_self_of_commute {t x : G} (h : t * x = x * t) : t⁻¹ * x * t = x := by
-  calc t⁻¹ * x * t = t⁻¹ * (x * t) := by group
-    _ = t⁻¹ * (t * x) := by rw [h]
-    _ = x := by group
 
 theorem conj_mem_of_cover {F X : Subgroup G} {c : G} (hXF : X ≤ F) (hcF : c ∈ F)
     (hcov : ∀ f ∈ F, f ∈ X ∨ c⁻¹ * f ∈ X) (hcX : c ∉ X) {x : G} (hx : x ∈ X) :
@@ -55,10 +47,10 @@ theorem cover_conj_spec {F X : Subgroup G} {c t : G} (hXF : X ≤ F) (hcF : c �
   refine ⟨hmem, fun x hx => ?_⟩
   have hcx := conj_mem_of_cover hXF hcF hcov hcX hx
   have e1 : t * (c * x * c⁻¹) * t⁻¹ = c * x * c⁻¹ :=
-    conj_eq_self_of_commute (htX _ hcx)
+    conj_eq_of_comm (htX _ hcx)
   have e2 : t * (c * x * c⁻¹) * t⁻¹ =
       t * c * t⁻¹ * (t * x * t⁻¹) * (t * c * t⁻¹)⁻¹ := by group
-  rw [conj_eq_self_of_commute (htX x hx)] at e2
+  rw [conj_eq_of_comm (htX x hx)] at e2
   rw [e2] at e1
   calc c⁻¹ * (t * c * t⁻¹) * x
       = c⁻¹ * (t * c * t⁻¹ * x * (t * c * t⁻¹)⁻¹) * (t * c * t⁻¹) := by group
@@ -73,9 +65,9 @@ theorem conj_mul_comm_of_fix {F X : Subgroup G} {c t₁ t₂ : G} (hXF : X ≤ F
   have key : ∀ y ∈ X, t₁ * t₂ * y * (t₁ * t₂)⁻¹ = t₂ * t₁ * y * (t₂ * t₁)⁻¹ := by
     intro y hy
     calc t₁ * t₂ * y * (t₁ * t₂)⁻¹ = t₁ * (t₂ * y * t₂⁻¹) * t₁⁻¹ := by group
-      _ = y := by rw [conj_eq_self_of_commute (h₂X y hy), conj_eq_self_of_commute (h₁X y hy)]
+      _ = y := by rw [conj_eq_of_comm (h₂X y hy), conj_eq_of_comm (h₁X y hy)]
       _ = t₂ * (t₁ * y * t₁⁻¹) * t₂⁻¹ := by
-        rw [conj_eq_self_of_commute (h₁X y hy), conj_eq_self_of_commute (h₂X y hy)]
+        rw [conj_eq_of_comm (h₁X y hy), conj_eq_of_comm (h₂X y hy)]
       _ = t₂ * t₁ * y * (t₂ * t₁)⁻¹ := by group
   by_cases hcX : c ∈ X
   · rcases hcov f hf with h | h
@@ -92,10 +84,10 @@ theorem conj_mul_comm_of_fix {F X : Subgroup G} {c t₁ t₂ : G} (hXF : X ≤ F
   have hf' : f = c * y := by rw [hy]; group
   have e₁ : t₁ * c * t₁⁻¹ = c * h₁ := by rw [hh₁def]; group
   have e₂ : t₂ * c * t₂⁻¹ = c * h₂ := by rw [hh₂def]; group
-  have hy₁ := conj_eq_self_of_commute (h₁X y hfX)
-  have hy₂ := conj_eq_self_of_commute (h₂X y hfX)
-  have hh₂₁ := conj_eq_self_of_commute (h₁X h₂ hh₂)
-  have hh₁₂ := conj_eq_self_of_commute (h₂X h₁ hh₁)
+  have hy₁ := conj_eq_of_comm (h₁X y hfX)
+  have hy₂ := conj_eq_of_comm (h₂X y hfX)
+  have hh₂₁ := conj_eq_of_comm (h₁X h₂ hh₂)
+  have hh₁₂ := conj_eq_of_comm (h₂X h₁ hh₁)
   have hcomm : h₁ * h₂ = h₂ * h₁ := hc₁ h₂ hh₂
   calc t₁ * t₂ * f * (t₁ * t₂)⁻¹
       = t₁ * (t₂ * c * t₂⁻¹) * t₁⁻¹ * (t₁ * (t₂ * y * t₂⁻¹) * t₁⁻¹) := by rw [hf']; group

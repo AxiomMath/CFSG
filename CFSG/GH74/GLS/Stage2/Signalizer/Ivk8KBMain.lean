@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KBModel
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KBFix
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KBCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -66,7 +68,7 @@ theorem unitary_P_le (hexp : ∀ x ∈ R, x ^ 27 = 1 → x ^ 3 = 1)
       rw [← this]
       exact hc
     have h2 := Subgroup.mem_map_of_mem (toR χ).toMonoidHom (hPn _ hc)
-    rw [Transport.map_normalizer] at h2
+    rw [normalizer_map_eq_of_equiv] at h2
     have h3 : (toR χ).toMonoidHom (MulAut.conj (χ.symm s)) = d := by
       show toR χ (MulAut.conj (χ.symm s)) = d
       rw [toR_conj, MulEquiv.apply_symm_apply]
@@ -98,13 +100,13 @@ theorem cent_Y
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hΘt]
       exact hg
     have h2 := Subgroup.mem_map_of_mem (toR ψ).toMonoidHom (hXn _ hg')
-    rw [Transport.map_normalizer] at h2
+    rw [normalizer_map_eq_of_equiv] at h2
     have h3 : (toR ψ).toMonoidHom ((toR ψ).symm g) = g := MulEquiv.apply_symm_apply _ _
     rwa [h3] at h2
 
 theorem kb813_of_model (h : KB813Model) : KB813 := by
   intro Y _ _ hY
-  obtain ⟨ψ⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hY
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hY
   refine ⟨?_, ?_, ?_⟩
   · rw [pRank_eq_of_mulEquiv' ψ 2]
     exact four_le_pRank_S_of_e16 h.e16

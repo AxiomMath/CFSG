@@ -95,7 +95,7 @@ theorem sec9n_oddCore_eq (h36 : Asc82Lemma36) (h68 : Asc82Lemma68) (hB : Asc82Se
     (oddCoreIn_normal (centMod (Asub9 t t₀ B) B)).1 hPn
     (oddCoreIn_normal (centMod (Asub9 t t₀ B) B)).2
     (CFSG.Open.IsElemAbelian.isPGroup hAel)
-    (odd_card_oddCoreIn (centMod (Asub9 t t₀ B) B))
+    (s888GT3_odd_card_oddCoreIn (centMod (Asub9 t t₀ B) B))
   have hONA : oddCoreIn (centMod (Asub9 t t₀ B) B) ≤
       centralizer (Asub9 t t₀ B : Set G) := by
     intro o ho

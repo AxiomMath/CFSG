@@ -3,6 +3,10 @@ module
 
 public import CFSG.Sporadic.Schreier.Co3OrbitTCheckInputs
 import all CFSG.Sporadic.Schreier.Co3OrbitTCheckInputs
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -32,36 +36,10 @@ theorem key_beq (a b : Nat) : ((⟨a⟩ : Co3Key) == ⟨b⟩) = decide (a = b) :
   · rw [decide_eq_false h]
     exact beq_false_of_ne fun e => h (Co3Key.mk.inj e)
 
-theorem forIn_range'_ind {β : Type} (n s : Nat) (init : β) (f : Nat → β → Id (ForInStep β))
-    (P : Nat → β → Prop)
-    (h : ∀ j < n, ∀ b, P j b → ∃ b', f (s + j) b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P n (Id.run (forIn (List.range' s n) init f)) := by
-  induction n generalizing s init P with
-  | zero => simpa using h0
-  | succ n ih =>
-    obtain ⟨b', hb, hP⟩ := h 0 (by omega) init h0
-    rw [Nat.add_zero] at hb
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have := ih (s + 1) b' (fun j b => P (j + 1) b) (fun j hj b hbj => by
-      obtain ⟨b'', e, p⟩ := h (j + 1) (by omega) b hbj
-      exact ⟨b'', by rw [show s + 1 + j = s + (j + 1) by omega]; exact e, p⟩) hP
-    simpa using this
-
 @[expose] def Good (n : Nat) (l : List Nat) : Prop := l.Pairwise (· < ·) ∧ ∀ x ∈ l, x < n
 
 @[expose] def PermA (n : Nat) (g : Array Nat) : Prop :=
   (∀ x < n, g[x]! < n) ∧ ∀ x < n, ∀ y < n, g[x]! = g[y]! → x = y
-
-theorem testBit_foldl (l : List Nat) (a q : Nat) :
-    (l.foldl (fun acc p => acc ||| (1 <<< p)) a).testBit q = (a.testBit q || decide (q ∈ l)) := by
-  induction l generalizing a with
-  | nil => simp
-  | cons p l ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    by_cases h : q = p
-    · subst h
-      simp
-    · simp [h, Ne.symm h]
 
 theorem mem_of_setKey {a b : List Nat} (h : setKey a = setKey b) (q : Nat) : q ∈ a ↔ q ∈ b := by
   have e := congrArg (fun x => x.testBit q) h
@@ -98,13 +76,6 @@ theorem imgSorted_good {n : Nat} {g : Array Nat} {s : List Nat} (hg : PermA n g)
     (∀ i < S.size, Good n S[i]!) ∧
     (∀ i < S.size, ∀ j < S.size, S[i]! = S[j]! → i = j)
 
-theorem push_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
-
-theorem push_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
-
 theorem inv_init {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {bound : Nat}
     (hb : 0 < bound) (hs : Good n start) :
     Inv n gens start bound #[start] #[0] #[0] ((∅ : Std.HashSet Co3Key).insert ⟨setKey start⟩) := by
@@ -137,53 +108,53 @@ theorem inv_push {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {bound 
     have := (hK (setKey t)).2 ⟨i, hi, by rw [e]⟩
     rw [hn] at this
     exact absurd this (by decide)
-  refine ⟨by simp [hP], by simp [hL], by simp, by simp; omega, by rw [push_lt h0, hz], ?_, ?_, ?_, ?_⟩
+  refine ⟨by simp [hP], by simp [hL], by simp, by simp; omega, by rw [k43_push_lt h0, hz], ?_, ?_, ?_, ?_⟩
   · intro k' h1 h2
     simp only [Array.size_push] at h2
     rcases Nat.lt_or_ge k' S.size with a | a
     · obtain ⟨b1, b2, b3⟩ := hrec k' h1 a
-      rw [push_lt (by omega : k' < PA.size), push_lt (by omega : k' < LA.size), push_lt a,
-        push_lt (by omega : PA[k']! < S.size)]
+      rw [k43_push_lt (by omega : k' < PA.size), k43_push_lt (by omega : k' < LA.size), k43_push_lt a,
+        k43_push_lt (by omega : PA[k']! < S.size)]
       exact ⟨b1, b2, b3⟩
     · have e : k' = S.size := by omega
       subst e
-      rw [← hP, push_eq, hP, ← hL, push_eq, hL, push_eq, push_lt hh]
+      rw [← hP, BfsReplay.push_eq, hP, ← hL, BfsReplay.push_eq, hL, BfsReplay.push_eq, k43_push_lt hh]
       exact ⟨hh, hk, rfl⟩
   · intro x
     rw [Std.HashSet.contains_insert, key_beq, Bool.or_eq_true, decide_eq_true_eq, hK]
     constructor
     · rintro (e | ⟨i, hi, e⟩)
-      · exact ⟨S.size, by simp, by rw [push_eq]; exact e⟩
-      · exact ⟨i, by simp; omega, by rw [push_lt hi]; exact e⟩
+      · exact ⟨S.size, by simp, by rw [BfsReplay.push_eq]; exact e⟩
+      · exact ⟨i, by simp; omega, by rw [k43_push_lt hi]; exact e⟩
     · rintro ⟨i, hi, e⟩
       simp only [Array.size_push] at hi
       rcases Nat.lt_or_ge i S.size with a | a
-      · exact Or.inr ⟨i, a, by rw [← push_lt a]; exact e⟩
+      · exact Or.inr ⟨i, a, by rw [← k43_push_lt a]; exact e⟩
       · have : i = S.size := by omega
         subst this
-        rw [push_eq] at e
+        rw [BfsReplay.push_eq] at e
         exact Or.inl e
   · intro i hi
     simp only [Array.size_push] at hi
     rcases Nat.lt_or_ge i S.size with a | a
-    · rw [push_lt a]
+    · rw [k43_push_lt a]
       exact hgood i a
     · have : i = S.size := by omega
       subst this
-      rw [push_eq]
+      rw [BfsReplay.push_eq]
       exact imgSorted_good (hg k hk) (hgood h hh)
   · intro i hi j hj e
     simp only [Array.size_push] at hi hj
     rcases Nat.lt_or_ge i S.size with a | a <;> rcases Nat.lt_or_ge j S.size with b | b
-    · rw [push_lt a, push_lt b] at e
+    · rw [k43_push_lt a, k43_push_lt b] at e
       exact hdist i a j b e
     · have : j = S.size := by omega
       subst this
-      rw [push_lt a, push_eq] at e
+      rw [k43_push_lt a, BfsReplay.push_eq] at e
       exact absurd e (hnew i a)
     · have : i = S.size := by omega
       subst this
-      rw [push_lt b, push_eq] at e
+      rw [k43_push_lt b, BfsReplay.push_eq] at e
       exact absurd e.symm (hnew j b)
     · omega
 
@@ -218,7 +189,7 @@ theorem inner_spec {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {boun
     Inv n gens start bound t.1 t.2.1 t.2.2.1 t.2.2.2 ∧ S.size ≤ t.1.size ∧
       (∀ i < S.size, t.1[i]! = S[i]!) ∧
       (t.1.size < bound → ∀ k < gens.size, ∃ i < t.1.size, t.1[i]! = imgSorted gens[k]! S[H]!) := by
-  refine forIn_range'_ind gens.size 0 (S, PA, LA, K) (innerBody gens bound S H)
+  refine forIn_range'_yield gens.size 0 (S, PA, LA, K) (innerBody gens bound S H)
     (fun j st => Inv n gens start bound st.1 st.2.1 st.2.2.1 st.2.2.2 ∧ S.size ≤ st.1.size ∧
       (∀ i < S.size, st.1[i]! = S[i]!) ∧
       (st.1.size < bound → ∀ k < j, ∃ i < st.1.size, st.1[i]! = imgSorted gens[k]! S[H]!))
@@ -248,16 +219,16 @@ theorem inner_spec {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {boun
       · simp only [Array.size_push]
         omega
       · intro i hi
-        rw [push_lt (by omega)]
+        rw [k43_push_lt (by omega)]
         exact hpre i hi
       · intro hs k hk
         simp only [Array.size_push] at hs
         rcases Nat.lt_or_ge k j with a | a
         · obtain ⟨i, hi, e⟩ := hcl (by omega) k a
-          exact ⟨i, by simp; omega, by rw [push_lt hi]; exact e⟩
+          exact ⟨i, by simp; omega, by rw [k43_push_lt hi]; exact e⟩
         · have e : k = j := by omega
           subst e
-          exact ⟨st.1.size, by simp, push_eq⟩
+          exact ⟨st.1.size, by simp, BfsReplay.push_eq⟩
   · refine ⟨st, by simp [innerBody, h1], hI', hle, hpre, fun hs => absurd hs h1⟩
 
 @[expose] def OInv (n : Nat) (gens : Array (Array Nat)) (start : List Nat) (bound j : Nat)
@@ -274,7 +245,7 @@ theorem outer_spec {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {boun
     (hb : 0 < bound) (hg : ∀ k < gens.size, PermA n gens[k]!) (hs : Good n start) :
     OInv n gens start bound bound
       (Id.run (forIn (List.range' 0 bound) (oinit start) (outerBody gens bound))) := by
-  refine forIn_range'_ind bound 0 _ (outerBody gens bound) (OInv n gens start bound)
+  refine forIn_range'_yield bound 0 _ (outerBody gens bound) (OInv n gens start bound)
     (fun j hj s hQ => ?_)
     ⟨inv_init hb hs, by simp [oinit], Or.inr (Or.inl rfl), fun _ i hi => absurd hi (by simp [oinit] at hi)⟩
   obtain ⟨hI, hle, hor, hcl⟩ := hQ
@@ -314,12 +285,6 @@ theorem search_eq (gens : Array (Array Nat)) (start : List Nat) (bound : Nat) :
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Id.run, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
   rfl
-
-theorem allLt_true {m : Nat} {p : Nat → Bool} (h : ∀ i < m, p i = true) :
-    CFSG.Monster.B.Co2.Native.allLt m p = true := by
-  unfold CFSG.Monster.B.Co2.Native.allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  exact fun i _ => h i i.isLt
 
 theorem strictlyIncreasing_of {l : List Nat} (h : l.Pairwise (· < ·)) :
     strictlyIncreasing l = true := by

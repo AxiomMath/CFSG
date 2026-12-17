@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146E4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -64,7 +69,7 @@ theorem FCtx.ofBData (S : Setting146 G T M) (hd : BData146 T M K U₁ U₂ s u) 
     intro hu
     apply hunc
     exact (Subgroup.commutator_mono (Subgroup.zpowers_le.mpr hu) le_rfl).trans
-      (S145.commutator_le_of_le_normalizer hSec.KZ)
+      (commutator_le_left_of_le_normalizer hSec.KZ)
   have hQK : pCoreOf 2 K ≤ pCoreOf 2 (mcOf T) :=
     A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
   have hout : KbarInducesOuter K s := by
@@ -138,14 +143,6 @@ theorem FCtx.exists_mul (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u) {h
   refine ⟨k, k.2, (k : G)⁻¹ * h, hqQ, ?_⟩
   group
 
-omit [Finite G] in
-theorem le_normalizer_sup_of_le {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro x hx
-  apply mem_normalizer_of_conjSub_eq
-  rw [conjSub_sup, conjSub_eq_of_mem_normalizer (hA hx), conjSub_eq_of_mem_normalizer (hB hx)]
-
 theorem FCtx.mem_normalizer_of_mem (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u)
     {A : Subgroup G} (hKA : K ≤ Subgroup.normalizer (A : Set G)) (hZA : Zz ≤ A)
     (hAU : A ≤ uOfL22 T M) {h : G} (hh : h ∈ mcOf T)
@@ -176,9 +173,9 @@ theorem natCard_conjSub_eq (g : G) (A : Subgroup G) : Nat.card (conjSub g A) = N
 
 theorem FCtx.conjSub_ne (c : FCtx T M K U₁ U₂ s u) : conjSub s U₁ ≠ U₁ := by
   intro heq
-  have hsU : s ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq heq
+  have hsU : s ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self heq
   have hsZ : s ∈ Subgroup.normalizer (Zz : Set G) :=
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T c.hs)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T c.hs)
   set X : Subgroup G := K ⊔ Subgroup.zpowers s with hX
   have hXZ : X ≤ Subgroup.normalizer (Zz : Set G) :=
     sup_le c.hSec.KZ (Subgroup.zpowers_le.mpr hsZ)
@@ -192,7 +189,7 @@ theorem FCtx.conjSub_ne (c : FCtx T M K U₁ U₂ s u) : conjSub s U₁ ≠ U₁
   have e1 : c.hSec.rho k = secRho hXZ hXU ⟨k, hkX⟩ :=
     secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU rfl
   have e2 : c.hSec.rho (conjAct K ⟨s, c.hsK⟩ k) = secRho hXZ hXU ⟨s * (k : G) * s⁻¹, hk'⟩ :=
-    secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU (conjAct_apply_coe' K ⟨s, c.hsK⟩ k)
+    secRho_congr c.hSec.KZ c.hSec.KU hXZ hXU (AutOn.coe_conjAct_apply K ⟨s, c.hsK⟩ k)
   rw [e1, e2]
   have e3 : (⟨s * (k : G) * s⁻¹, hk'⟩ : ↥X) = ⟨s, hsX⟩ * ⟨k, hkX⟩ * ⟨s, hsX⟩⁻¹ := Subtype.ext rfl
   rw [e3, map_mul, map_mul, map_inv]
@@ -241,17 +238,17 @@ theorem FCtx.le_normalizer_cuOf (S : Setting146 G T M) (c : FCtx T M K U₁ U₂
 
 theorem FCtx.le_normalizer_uxOf (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u) :
     K ≤ Subgroup.normalizer ((uxOf T M U₂ : Subgroup G) : Set G) :=
-  le_normalizer_sup_of_le c.le_normalizer_U₂ (c.le_normalizer_cuOf S)
+  H13.Ch4.CentK.le_normalizer_sup_centKU5 c.le_normalizer_U₂ (c.le_normalizer_cuOf S)
 
 theorem Setting146.comm_of_mem_conjClosure (S : Setting146 G T M) {x y : G}
     (hx : x ∈ uOfL22 T M) (hy : y ∈ uOfL22 T M) : x * y = y * x :=
-  isElemAbelian_comm (S.lemma_14_5_15_two S.isHTM_mcOf) hx hy
+  StandardType.a8nr_comm_of_mem (S.lemma_14_5_15_two S.isHTM_mcOf) hx hy
 
 theorem FCtx.sup_inf_cuOf_le (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u) :
     (U₁ ⊔ U₂) ⊓ cuOf T M ≤ Zz := by
   have hKH : K ≤ mcOf T := le_of_mem_cComp c.hKc
   have hsZ : s ∈ Subgroup.normalizer (Zz : Set G) :=
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T c.hs)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T c.hs)
   intro y ⟨hy1, hy2⟩
   refine c.hSec.mem_of_fixed_sup c.hsK hsZ c.hU₂ c.hZU₂ c.le_normalizer_U₂ ?_ hy1 ?_
   · intro x hx y hy
@@ -265,7 +262,7 @@ theorem FCtx.inf_uxOf_le (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u) :
   have hcomm : ∀ a ∈ U₂, ∀ b ∈ cuOf T M, a * b = b * a := fun a ha b hb =>
     S.comm_of_mem_conjClosure (c.hU₂U ha) (cuOf_le T M hb)
   have hN : U₂ ≤ Subgroup.normalizer ((cuOf T M : Subgroup G) : Set G) :=
-    le_normalizer_of_forall_commute hcomm
+    CFSG.q_normalizes_of_comm hcomm
   have hy' : y ∈ ((U₂ ⊔ cuOf T M : Subgroup G) : Set G) := hy2
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at hy'
   obtain ⟨y₂, hy₂, d, hd, rfl⟩ := hy'

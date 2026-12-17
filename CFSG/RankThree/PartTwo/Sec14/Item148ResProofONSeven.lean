@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Native.ONSevenCentralizers
 import CFSG.RankThree.PartTwo.Sec14.Item148ResProofONTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -29,12 +30,6 @@ theorem seven_record_zero :
     exact hCcard
   · rw [← hCr]
     exact hcent
-
-theorem conj_smul_eq_map {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    MulAut.conj g • H = H.map (MulAut.conj g).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_map_equiv, MulAut.smul_def]
-  rfl
 
 theorem sylow_seven_Pv (S : Sylow 7 Pv) :
     Nat.card S = 343 ∧ ¬ 9 ∣ Nat.card (Subgroup.normalizer ((S : Subgroup Pv) : Set Pv)) := by

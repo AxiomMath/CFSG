@@ -18,10 +18,6 @@ section Standard
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem exists_involution_of_standard (hL : standardComponentIsStandard L) :
-    ∃ t : G, t ∈ centralizer (L : Set G) ∧ orderOf t = 2 :=
-  hL.exists_involution_centralizer
-
 theorem even_card_of_standard (hL : standardComponentIsStandard L) : Even (Nat.card L) := by
   have hq : CFSG.IsQuasisimple L :=
     (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hL.1

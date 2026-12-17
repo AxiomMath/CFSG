@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs122
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133Small
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112DiagChev
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -81,29 +88,9 @@ theorem sq_dvd_card_range {p : ℕ} (hp : p.Prime) {H S : Type} [Group H] [Finit
   rw [hj]
   exact pow_dvd_pow p hj2
 
-theorem natCard_alt_fin (m : ℕ) (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-
 theorem not_sq_dvd_sixty {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 60) : False := by
   have hle : p ≤ 60 := Nat.le_of_dvd (by norm_num) ((dvd_pow_self p two_ne_zero).trans h)
   interval_cases p <;> first | omega | (norm_num at hp)
-
-theorem eq_three_of_sq_dvd_360 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 360) : p = 3 := by
-  have hle : p ≤ 19 := by
-    have : p ^ 2 ≤ 360 := Nat.le_of_dvd (by norm_num) h
-    nlinarith [hp.two_le]
-  interval_cases p <;> first | omega | (norm_num at hp)
-
-theorem eq_three_of_sq_dvd_20160 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 20160) : p = 3 := by
-  have hle : p ≤ 142 := by
-    have : p ^ 2 ≤ 20160 := Nat.le_of_dvd (by norm_num) h
-    nlinarith [hp.two_le]
-  interval_cases p <;> first | omega | (norm_num at hp)
-
-private theorem characteristic_prime' (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d <;> simp <;> first | exact ‹TauCeti.PrimePower›.prime_p | exact Nat.prime_two | exact Nat.prime_three
 
 theorem sq_dvd_pSimple_of_inner {G : Type} [Group G] [Finite G] {X K A : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hK : GLAPComponent p X K) (hA : IsElemAbelian p A) (hAN : A ≤ Subgroup.normalizer (K : Set G))
@@ -114,7 +101,7 @@ theorem sq_dvd_pSimple_of_inner {G : Type} [Group G] [Finite G] {X K A : Subgrou
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨hs, hnc⟩ := chev_pSimple_simple_nonabelian hp hK
   have := hs
-  have hcen : Subgroup.center (PSimple p K) = ⊥ := chev_center_eq_bot_of_simple_nonabelian hnc
+  have hcen : Subgroup.center (PSimple p K) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   let N : Subgroup G := Subgroup.normalizer (K : Set G)
   let H : Subgroup N := A.subgroupOf N
   let ψ : H →* MulAut (PSimple p K) := (chevAut p K).comp H.subtype
@@ -137,7 +124,7 @@ theorem sq_dvd_pSimple_of_inner {G : Type} [Group G] [Finite G] {X K A : Subgrou
     Subtype.val_injective.comp Subtype.val_injective
   have hkerCard : Nat.card ψ.ker = Nat.card ↥(A ⊓ centModSubgroup p K) := by
     rw [← hmap, Subgroup.card_map_of_injective hf]
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hA
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hA
   have hHm : Nat.card H = p ^ m := by rw [hcardH, hm]
   have hcardψ : p ^ 2 * Nat.card ψ.ker ≤ Nat.card H := by
     rw [hkerCard, hcardH]
@@ -163,12 +150,12 @@ theorem not_chev2_alt {m : ℕ} (hm5 : 5 ≤ m) (hne : m ≠ 5 ∧ m ≠ 6 ∧ m
     · exact CFSG.OddStandard.AltStdSec.altNotLieType
         CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput h9
         ⟨t, n, 2, f, CFSG.Blueprint.LieModel.admissible hX, CFSG.Blueprint.LieModel.of_mulEquiv e hX⟩
-    · have h1 : Nat.card S = m.factorial / 2 := (Nat.card_congr e.toEquiv).trans (natCard_alt_fin m (by omega))
+    · have h1 : Nat.card S = m.factorial / 2 := (Nat.card_congr e.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt m (by omega))
       have h2 : (9 : ℕ).factorial ≤ m.factorial := Nat.factorial_le h9
       have h3 : (9 : ℕ).factorial / 2 ≤ m.factorial / 2 := Nat.div_le_div_right h2
       norm_num [Nat.factorial] at h3
       omega
-    · have h1 : Nat.card S = m.factorial / 2 := (Nat.card_congr e.toEquiv).trans (natCard_alt_fin m (by omega))
+    · have h1 : Nat.card S = m.factorial / 2 := (Nat.card_congr e.toEquiv).trans (Quasithin.Vol2.Ch10.SecA.card_alt m (by omega))
       have h2 : (9 : ℕ).factorial ≤ m.factorial := Nat.factorial_le h9
       have h3 : (9 : ℕ).factorial / 2 ≤ m.factorial / 2 := Nat.div_le_div_right h2
       norm_num [Nat.factorial] at h3
@@ -182,7 +169,7 @@ theorem alt_branch {G : Type} [Group G] [Finite G] {p : ℕ} {X J K A : Subgroup
     (hcard : p ^ 2 * Nat.card ↥(A ⊓ centModSubgroup p K) ≤ Nat.card A)
     (hn : 5 ≤ n) (e : PSimple p J ≃* alternatingGroup (Fin n)) :
     p = 3 ∧ catalogIs (PSimple 3 K) (fun i => S10.isA6 i ∨ isA8 i ∨ isG2der i ∨ S9.isU4two i) := by
-  have hyp' : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hK' := glaPComponent_chevTransfer hp hyN hyp' hK
   have hα : chevAut p J ⟨y, hyN⟩ ^ p = 1 := chevAut_pow_eq_one p J hyN hyp
   have hα1 : chevAut p J ⟨y, hyN⟩ ≠ 1 := fun h => hncent ((chevAut_eq_one_iff hp hJ hyN).1 h)
@@ -202,7 +189,7 @@ theorem alt_branch {G : Type} [Group G] [Finite G] {p : ℕ} {X J K A : Subgroup
   have hodd : ∀ φ : MulAut (PSimple p K), Odd (orderOf φ) → ∃ g : PSimple p K, φ = MulAut.conj g := by
     rcases hm568 with rfl | rfl | rfl
     · exact oddInner_transport eK oddInner_alt5
-    · exact oddInner_transport eK oddInner_alt6
+    · exact oddInner_transport eK Quasithin.H13.exists_eq_conj_alt_six_ch615
     · exact oddInner_transport eK oddInner_alt8
   have hinnA : ∀ (a : G) (ha : a ∈ Subgroup.normalizer (K : Set G)), a ∈ A →
       chevAut p K ⟨a, ha⟩ ∈ (MulAut.conj : PSimple p K →* MulAut (PSimple p K)).range := by
@@ -215,7 +202,7 @@ theorem alt_branch {G : Type} [Group G] [Finite G] {p : ℕ} {X J K A : Subgroup
   have hsq : p ^ 2 ∣ Nat.card (PSimple p K) :=
     sq_dvd_pSimple_of_inner hp hK hA hinn.1 hinnA hcard
   have hcardK : Nat.card (PSimple p K) = m.factorial / 2 := by
-    rw [Nat.card_congr eK.toEquiv, natCard_alt_fin m (by omega)]
+    rw [Nat.card_congr eK.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)]
   rw [hcardK] at hsq
   rcases hm568 with rfl | rfl | rfl
   · norm_num [Nat.factorial] at hsq
@@ -255,7 +242,7 @@ theorem i1416TwoAt_of {G : Type} [Group G] [Finite G]
   | lie d =>
     by_cases h2 : d.1.characteristic = 2
     · exact Or.inl (Or.inl ⟨TauCeti.CFSGIndex.lie d, by simpa [onLie] using h2, ⟨e⟩⟩)
-    · have hr : d.1.characteristic.Prime := characteristic_prime' d.1
+    · have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
       have hJr : IsChevSimple d.1.characteristic (PSimple p J) :=
         Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨e⟩⟩
       have hyN' : Subgroup.zpowers y ≤ Subgroup.normalizer (J : Set G) := Subgroup.zpowers_le.2 hyN

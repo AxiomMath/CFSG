@@ -524,9 +524,9 @@ theorem eq_one_of_mem_centralizer [Finite M] {Γ P : Subgroup (MulAut M)} (hPΓ 
     have hsq : (hf.toPerm f) ^ 2 = 1 := Equiv.ext fun w => by
       rw [sq, Equiv.Perm.mul_apply]
       exact hf w
-    have hsupp : (hf.toPerm f).support = Finset.univ :=
-      Finset.eq_univ_of_forall fun w => Equiv.Perm.mem_support.mpr (hno w)
-    have h2 := Equiv.Perm.two_dvd_card_support hsq
+    have hsupp : (hf.toPerm f).supportFinset = Finset.univ :=
+      Finset.eq_univ_of_forall fun w => Equiv.Perm.mem_supportFinset_iff.mpr (hno w)
+    have h2 := Equiv.Perm.two_dvd_card_supportFinset hsq
     rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at h2
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
   have hfix : ∀ v ∈ {v | ∃ γ ∈ Γ, γ w.1 = v}, z v = v := by
@@ -544,19 +544,6 @@ theorem eq_one_of_mem_centralizer [Finite M] {Γ P : Subgroup (MulAut M)} (hPΓ 
       rw [map_inv, ha]
   rw [w.2.2.2] at hle
   exact MulEquiv.ext fun v => hle (Subgroup.mem_top v)
-
-theorem conj_mem_centralizer {G : Type*} [Group G] {S : Subgroup G} {n c : G}
-    (hn : n ∈ Subgroup.normalizer (S : Set G)) (hc : c ∈ Subgroup.centralizer (S : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  have hg' : n⁻¹ * g * n ∈ S := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) g).mp hg
-    rwa [inv_inv] at this
-  have h := Subgroup.mem_centralizer_iff.mp hc _ hg'
-  calc g * (n * c * n⁻¹) = n * ((n⁻¹ * g * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * g * n)) * n⁻¹ := by rw [h]
-    _ = n * c * n⁻¹ * g := by group
 
 theorem exists_sylow_le {G : Type*} [Group G] [Finite G] {N R C : Subgroup G} (hRN : R ≤ N)
     (hCN : C ≤ N) (hCnorm : ∀ n ∈ N, ∀ c ∈ C, n * c * n⁻¹ ∈ C)
@@ -600,7 +587,7 @@ theorem exists_sylow_le {G : Type*} [Group G] [Finite G] {N R C : Subgroup G} (h
     Nat.card_congr ((T : Subgroup R').equivMapOfInjective _ R'.subtype_injective).symm.toEquiv
   have hfac : (Nat.card N).factorization 2 = (Nat.card R').factorization 2 := by
     rw [← Subgroup.card_mul_index R', Nat.factorization_mul Nat.card_pos.ne'
-      (Subgroup.index_ne_zero_of_finite), Finsupp.add_apply,
+      (Subgroup.index_ne_zero_of_finite), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr hRodd ∘ even_iff_two_dvd.mpr),
       add_zero]
   have hTs : Nat.card T' = 2 ^ (Nat.card N).factorization 2 := by
@@ -640,7 +627,7 @@ theorem exists_conj_le_of_normalizer [Finite M] (ρ : GL (Fin 3) F4 →* MulAut 
     have hz1 : z = 1 := Subtype.ext (eq_one_of_mem_centralizer hP hodd z.2 hz2)
     rw [hz1, orderOf_one] at hz
     exact absurd hz (by norm_num)
-  obtain ⟨P₀, hP₀⟩ := exists_sylow_le hRN hCN (fun n hn c hc => conj_mem_centralizer hn hc)
+  obtain ⟨P₀, hP₀⟩ := exists_sylow_le hRN hCN (fun n hn c hc => Glauberman.conj_mem_centralizer_of_normalizer hn hc)
     (fun x hx => exists_eq_mul_of_mem_normalizer ρ hf hγ hnc hR hfR hγR hx) hCodd
   obtain ⟨g, hg⟩ := L34M.exists_conj_le
     (Subgroup.normalizer (img ρ : Set (MulAut M))).subtype P₀ (B := A)

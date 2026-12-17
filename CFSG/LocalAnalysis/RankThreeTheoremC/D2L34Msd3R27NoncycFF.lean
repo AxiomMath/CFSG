@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.FFH0Final
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFConstrained
 public import CFSG.Quasithin.Background.C118NoOuter
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -34,29 +35,29 @@ theorem exists_ffPairData_of_subgroup {N T : Subgroup G} (hF : CharTwo N)
     Group.isSolvable_of_surjective (actOnAutOn_surjective hred.2.1)
   obtain ⟨hU, hMN, I, -, hcard, hJM, hSyl, hperm, hI⟩ :=
     exists_family_of_ffConclusion hT hJ (ffConclusion_of_solvable hF hsAut hT hV hJ)
-  have hVT : V ≤ T := hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+  have hVT : V ≤ T := hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
   have hVN : V ≤ N := hle.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 N))
   have hBS : autI hU (baum T) ≤ autI hU (thompsonJ N) :=
     autI_baum_le_autI_thompsonJ hMN hT hVT hI hJM (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT)
       hperm
   have hSylB : IsSylowTwoOf (autI hU (baum T)) (autI hU (thompsonJ N)) :=
-    isSylowTwoOf_of_le_of_le hSyl (autI_mono hU (thompsonJ_le_baum T)) hBS
+    H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU (C1GN.thompsonJ_le_baum T)) hBS
       (isPGroup_autI hU (hT.2.1.to_le (C1GN.baum_le T)))
   have hctx : FFCtx N T V hU hMN I := ⟨hVN, rfl, hT, hF, hcard, hJM, hSyl, hperm, hI, hBS⟩
   obtain ⟨C₁, C₂, h1, h1Z, h1char, h2, h2B, h2char, hall⟩ := theoremC118 G T hT.2.1 hT1
   have hZV : quasithinOmegaOneCenter T ≤ V := le_conjClosure _ N
-  have hC₁T : C₁ ≤ T := h1Z.trans (C1GN.omegaOneCenterOf_le_self T)
+  have hC₁T : C₁ ≤ T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
   have hC₁B : C₁ ≤ baum T := h1Z.trans (C1GN.omegaOneCenterOf_le_baum T)
   refine ⟨hU, I, C₁, C₂, hMN, hI, hcard, hSylB, hJM, h1, hT.2.1.to_le hC₁T, h2,
     hT.2.1.to_le (h2B.trans (C1GN.baum_le T)), ?_, ?_, ?_, ?_, ?_⟩
-  · exact normalizer_le_normalizer_of_characteristic_subgroupOf hC₁T h1char
+  · exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₁T h1char
   · exact (normalizer_le_normalizer_baum T).trans
-      (normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char)
+      (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char)
   · intro x hx
     have hxc : ∀ c ∈ C₁, c * x = x * c := fun c hc =>
       Subgroup.mem_centralizer_iff.1 hx.1 c (hZV (h1Z hc))
     exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 hxc)
-  · exact fun x hx => normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char hx.2
+  · exact fun x hx => CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char hx.2
   · intro L hL
     obtain ⟨H₀, k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11⟩ :=
       FFH0Hyp.exists_H₀ invariantCyclicSupplement ⟨hF, hT, hle, hI, hcard, hJM, hSyl, hperm, hL⟩

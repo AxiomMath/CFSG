@@ -33,7 +33,7 @@ theorem torusLiftNineInput_holds :
   intro K _ _ n hn hK h3 h9 L' _ _ ψ hψ hker hperf hZ3 A hA h5 hind
   classical
   have hZR := TwE6Delta.center_recipeR_eq_bot hn hK
-  have hkc : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hZR
+  have hkc : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hZR
   have hδinj := BstarDesc.descAut_injective hψ hkc hperf
   have hXI : ((A.map (BstarDesc.descAut hψ hkc) : Subgroup (MulAut (TwE6Delta.RecipeR K n))) :
       Set (MulAut (TwE6Delta.RecipeR K n))) ⊆ TwE6Delta.RecipeI K n := by

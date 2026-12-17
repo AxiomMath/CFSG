@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StronglyEmbedded.OfCentralizers
 import CFSG.GroupTheory.CoprimeCentralizerCover
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -136,7 +137,7 @@ theorem false_of_commutator_le (c : Ctx812 G) {p : ℕ}
     exact hΩ (z : G) z.2 (by simpa using congrArg (fun w : ↥P => (w : G)) hz)
   have hΩ_le_B : Ω ≤ P ⊓ c.L := le_inf hΩ_le_P hΩ_le_L
   have hNΩ : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (Ω : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := P) (K := ΩP)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (M := P) (K := ΩP)
   have hNP_le_M : Subgroup.normalizer (P : Set G) ≤ c.S.M :=
     hNΩ.trans (hNB Ω hΩ_le_B hΩ_ne)
   have hC : ∀ x ∈ P, orderOf x = 3 → Subgroup.centralizer ({x} : Set G) ≤ c.S.M := by

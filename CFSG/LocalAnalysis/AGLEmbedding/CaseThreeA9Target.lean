@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeA3pSurvivor
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3InvolveCore
 import CFSG.LocalAnalysis.AGLEmbedding.AThreePLift
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -32,7 +35,7 @@ theorem card_dvd_of_isPGroup_mulAut_of_coprime {L : Type*} [Group L] [Finite L] 
 theorem le_pRank_of_mulEquiv_alternatingGroup {L : Type*} [Group L] [Finite L] {k n : ℕ}
     (e : L ≃* alternatingGroup (Fin n)) (h : k * 3 ≤ n) :
     k ≤ Open.pRank 3 (⊤ : Subgroup L) := by
-  obtain ⟨φ, hφ⟩ := exists_injective_pi_alternatingGroup h
+  obtain ⟨φ, hφ⟩ := exists_injective_pi_alt h
   exact SectionRank.le_pRank_of_injective (by norm_num)
     (fun a b => funext fun i => alternatingGroup_three_comm (a i) (b i))
     (fun a => funext fun i => alternatingGroup_three_pow (a i))
@@ -53,7 +56,7 @@ theorem stmtA3pTarget_nine : @StmtA3pTarget 3 4 (3 ^ 4) ⟨Nat.prime_three⟩ :=
   refine ⟨⟨MulEquiv.isSimpleGroup e9, ?_, le_pRank_of_mulEquiv_alternatingGroup e9 (by norm_num),
     outer_solvable_of_equiv_outside_six (by norm_num) e9,
     ⟨7, by norm_num, by norm_num, ?_, ?_⟩⟩,
-    ⟨card_sylow_eq_pow_of_card_eq hcard (by norm_num),
+    ⟨sylow_card_of hcard (by norm_num),
       card_dvd_of_isPGroup_mulAut_of_coprime hcard ?_⟩, h3Out⟩
   · by_contra hcomm
     push Not at hcomm

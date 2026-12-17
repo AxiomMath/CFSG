@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78T2.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -74,7 +76,7 @@ theorem T2Loc.J_le_O2 (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) :
   have hJp : IsPGroup 2 J := h.base.isPGroup_S.to_le hJS
   obtain ⟨z₀, hz₀, hz₀1⟩ := h.base.exists_ne_one_Z
   rcases h.torus_cases hH hT (W := Q ⊓ J) (le_inf hZQ h.base.Z_le_J) inf_le_right
-      (fun x hxJ hxZ w hw => ⟨hQn x (mem_normalizer_of_conj_mem hxZ) w hw.1, hxJ w hw.2⟩) with
+      (fun x hxJ hxZ w hw => ⟨hQn x (mem_normalizer_of_forall_conj_mem hxZ) w hw.1, hxJ w hw.2⟩) with
     hW | hW | hW | hW
   ·
     exfalso
@@ -93,7 +95,7 @@ theorem T2Loc.J_le_O2 (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) :
       intro q hq
       have hqM : q ∈ M := by
         rw [h.side₁.M_eq]
-        refine mem_normalizer_of_conj_mem fun v hv => ?_
+        refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
         have h1 : q * v * q⁻¹ ∈ Q ⊓ J :=
           ⟨Q.mul_mem (Q.mul_mem hq (hVQ hv)) (Q.inv_mem hq),
             h.base.conj_J (hQS hq) (h.base.V_le_J hv)⟩
@@ -122,7 +124,7 @@ theorem T2Loc.J_le_O2 (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) :
       exact this
     have hNM : N ≤ M := fun n hn => by
       rw [h.side₁.M_eq]
-      exact mem_normalizer_of_conj_mem fun v hv => hQV (hQn n hn v (hVQ hv))
+      exact mem_normalizer_of_forall_conj_mem fun v hv => hQV (hQn n hn v (hVQ hv))
     have hNJ : N ≤ Subgroup.normalizer (J : Set G) := fun n hn =>
       h.side₁.mem_normalizer_J hz₀ hz₀1 (hNM hn) hn
     have hJQ : J ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -140,7 +142,7 @@ theorem T2Loc.J_le_O2 (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) :
       intro q hq
       have hqM : q ∈ M₂ := by
         rw [h.side₂.M_eq]
-        refine mem_normalizer_of_conj_mem fun v hv => ?_
+        refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
         have h1 : q * v * q⁻¹ ∈ Q ⊓ J :=
           ⟨Q.mul_mem (Q.mul_mem hq (hVQ hv)) (Q.inv_mem hq),
             h.base.conj_J (hQS hq) (h.base.V₂_le_J hv)⟩
@@ -169,7 +171,7 @@ theorem T2Loc.J_le_O2 (h : T2Loc G L L₂ V V₂ Z J T S M M₂ e) :
       exact this
     have hNM : N ≤ M₂ := fun n hn => by
       rw [h.side₂.M_eq]
-      exact mem_normalizer_of_conj_mem fun v hv => hQV (hQn n hn v (hVQ hv))
+      exact mem_normalizer_of_forall_conj_mem fun v hv => hQV (hQn n hn v (hVQ hv))
     have hNJ : N ≤ Subgroup.normalizer (J : Set G) := fun n hn =>
       h.side₂.mem_normalizer_J hz₀ hz₀1 (hNM hn) hn
     have hJQ : J ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2

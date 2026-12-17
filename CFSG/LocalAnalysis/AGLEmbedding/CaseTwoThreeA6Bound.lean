@@ -7,6 +7,12 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedBAux
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoThreeA6Dec
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoThreeA6Transv
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -61,10 +67,10 @@ theorem center_eq_zpowers_of_sylow {A : Subgroup X} (hZ : Nat.card (Subgroup.cen
     have hgN := hSN hg
     have hgζ : g * ζ * g⁻¹ ∈ Subgroup.zpowers ζ :=
       hZζ _ ((Subgroup.mem_normalizer_iff.mp hgN ζ).mp hζA)
-        ((Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer hgN) ζ).mp hζC)
+        ((Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem hgN) ζ).mp hζC)
     obtain ⟨k, hk⟩ := S.isPGroup ⟨g, hg⟩
     exact commute_of_mem_normalizer_zpowers_of_pow_prime_pow hp hζo
-      (mem_normalizer_zpowers_of_mem_zpowers hgζ) (by simpa using congrArg Subtype.val hk)
+      (mem_normalizer_zpowers_of_mem hgζ) (by simpa using congrArg Subtype.val hk)
   have hζS : ζ ∈ (S : Subgroup X) := by
     have hζN : Subgroup.zpowers ζ ≤ Subgroup.normalizer ((S : Subgroup X) : Set X) := by
       rw [Subgroup.zpowers_le]
@@ -251,8 +257,8 @@ theorem card_inf_centralizer_le_of_dec {A S R : Subgroup X} (hS : IsPGroup 3 S)
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       exact ((hwZ cb hcbS).symm.zpow_left n).eq
     have hbot : Subgroup.zpowers cb ⊓ Subgroup.zpowers w = ⊥ :=
-      zpowers_inf_eq_bot_of_not_mem' Nat.prime_three hcbo hcbw
-    rw [card_sup_of_le_centralizer hc hbot, Nat.card_zpowers, Nat.card_zpowers, hcbo, hwo]
+      zpowers_inf_eq_bot_of_notMem Nat.prime_three hcbo hcbw
+    rw [card_sup_of_commute hc hbot, Nat.card_zpowers, Nat.card_zpowers, hcbo, hwo]
     norm_num
   have hFeq : F = Subgroup.zpowers cb ⊔ Subgroup.zpowers w :=
     (Subgroup.eq_of_le_of_card_ge hF0 (by rw [hF0c]; exact hF9)).symm

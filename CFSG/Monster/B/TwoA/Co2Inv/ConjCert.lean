@@ -29,14 +29,11 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG
   CFSG.Monster.Visible CFSG.Monster.ScalarKernel CFSG.Monster.VisQuot CFSG.Monster.SpinLattice
   CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Census
 
-theorem conjCheck_eq_true : conjCheck = true :=
-  Certificates.certificate3054
-
 theorem conjCheck_parts :
     natCertOK actConj 24 validConj rootConj conjCert = true ∧ conjCert.pts.size = 56925 ∧
     (∀ k < 24, ∀ j < 22, Native.actD 22 (gRows k) ((invRows[k]!)[j]!) = 1 <<< j) ∧
     (∀ t < 22, rowOf rootConj t = (gRows 12)[t]!) := by
-  have h := conjCheck_eq_true
+  have h := Certificates.certificate3054
   simp only [conjCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 

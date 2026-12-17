@@ -33,7 +33,7 @@ theorem centralizer_card_eq_prime_of_not_alternating
       exact hp) (by
         rw [hcard, hgorder]
         omega)
-  have hgsupport : g.support.card = p := by
+  have hgsupport : g.supportFinset.card = p := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -98,24 +98,24 @@ theorem centralizer_card_eq_prime_of_not_alternating
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCardFixed : w.support.card ≤ f := by
+    have hsuppCardFixed : w.supportFinset.card ≤ f := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
-        _ = Fintype.card X - g.support.card := by
+        _ = Fintype.card X - g.supportFinset.card := by
           rw [Finset.card_compl]
         _ = f := by
           rw [hcard, hgsupport]
           omega
-    have hsuppCard : w.support.card ≤ 6 :=
+    have hsuppCard : w.supportFinset.card ≤ 6 :=
       hsuppCardFixed.trans hfSix
     have hwNe : w ≠ 1 := by
       intro hw
       rw [hw, orderOf_one] at hworder
       exact hq.ne_one hworder.symm
     have hcardEight : 8 ≤ Fintype.card X := by
-      have hwTwo : 2 ≤ w.support.card :=
-        Equiv.Perm.two_le_card_support_of_ne_one hwNe
+      have hwTwo : 2 ≤ w.supportFinset.card :=
+        Equiv.Perm.two_le_card_supportFinset_of_ne_one hwNe
       rw [hcard]
       omega
     exact hnotAlt

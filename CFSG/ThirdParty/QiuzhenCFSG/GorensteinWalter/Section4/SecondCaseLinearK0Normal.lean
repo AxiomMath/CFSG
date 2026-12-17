@@ -27,54 +27,6 @@ universe u
 
 open scoped Pointwise
 
-private lemma S0_index_of_centralizerSetup
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) :
-    ((c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)).index = 2 := by
-  classical
-  have hmap : (c.S0.subgroupOf (c.S : Subgroup G)).map
-      (c.S : Subgroup G).subtype = c.S0 := by
-    ext y
-    constructor
-    · intro hy
-      rcases Subgroup.mem_map.mp hy with ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp hx
-    · intro hy
-      refine Subgroup.mem_map.mpr ⟨⟨y, c.S0_le_S hy⟩, ?_, rfl⟩
-      exact Subgroup.mem_subgroupOf.mpr hy
-  have h1 := Subgroup.card_mul_index
-    (c.S0.subgroupOf (c.S : Subgroup G))
-  have hc : Nat.card (↥(c.S0.subgroupOf (c.S : Subgroup G))) =
-      Nat.card (↥c.S0) := by
-    have hcs := Subgroup.card_subtype (c.S : Subgroup G)
-      (c.S0.subgroupOf (c.S : Subgroup G))
-    rw [hmap] at hcs
-    exact hcs.symm
-  rw [hc, c.S_index_two] at h1
-  have hpos : 0 < Nat.card (↥c.S0) := Nat.card_pos
-  exact Nat.mul_right_cancel hpos
-    (by simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using h1)
-
-private lemma reflection_product_mem_S0
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G)
-    {r s : G} (hrS : r ∈ (c.S : Subgroup G)) (hr0 : r ∉ c.S0)
-    (hsS : s ∈ (c.S : Subgroup G)) (hs0 : s ∉ c.S0) :
-    r * s ∈ c.S0 := by
-  classical
-  let K : Subgroup (↥(c.S : Subgroup G)) :=
-    (c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)
-  have hiff := Subgroup.mul_mem_iff_of_index_two
-    (S0_index_of_centralizerSetup c)
-    (G := ↥(c.S : Subgroup G)) (H := K)
-    (a := ⟨r, hrS⟩) (b := ⟨s, hsS⟩)
-  have hmem : (⟨r, hrS⟩ : ↥(c.S : Subgroup G)) *
-      ⟨s, hsS⟩ ∈ K := by
-    rw [hiff]
-    dsimp [K]
-    simp [Subgroup.mem_subgroupOf, hr0, hs0]
-  simpa using Subgroup.mem_subgroupOf.mp hmem
-
 private lemma k_conj_mem_of_mem_S_of_reflection
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G)
@@ -89,7 +41,7 @@ private lemma k_conj_mem_of_mem_S_of_reflection
     ∀ r : G, r ∈ (c.S : Subgroup G) →
       ∀ x : G, x ∈ K → r * x * r⁻¹ ∈ K := by
   have hUnormalH : IsNormalIn c.U c.H :=
-    centralizerSetup_U_isNormalIn_H c
+    U_isNormalIn_H c
   have hsH : s ∈ c.H := centralizerSetup_S_le_H c hsS
   have hs_inv : s⁻¹ = s := by
     exact inv_eq_of_mul_eq_one_right (by
@@ -156,7 +108,7 @@ public theorem secondCase_linear_K0_normal_H_inter_M
   classical
   let X : Subgroup G := c.U ⊓ w.M
   have hUleH : c.U ≤ c.H :=
-    (centralizerSetup_U_isNormalIn_H c).1
+    (U_isNormalIn_H c).1
   have hKleX : od.K ≤ X := by
     intro x hx
     have hx' : x ∈ invertedElements (c.U ⊓ w.M) (od.s : G) := by
@@ -178,7 +130,7 @@ public theorem secondCase_linear_K0_normal_H_inter_M
   have hXnorm : ∀ x : G, x ∈ X →
       (od.s : G) * x * (od.s : G)⁻¹ ∈ X := by
     intro x hx
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2
+    refine ⟨(U_isNormalIn_H c).2
       (od.s : G) hsH x hx.1, ?_⟩
     have hsM : (od.s : G) ∈ w.M := d.E_component.1 od.s.2
     exact w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)
@@ -247,8 +199,8 @@ public theorem secondCase_linear_K0_normal_H_inter_M
       exact Subgroup.coe_mul_of_right_le_normalizer_left c.U
         (c.S : Subgroup G)
         ((centralizerSetup_S_le_H c).trans
-          (le_normalizer_of_isNormalIn
-            (centralizerSetup_U_isNormalIn_H c)))
+          (le_normalizer_of_isNormalIn_local
+            (U_isNormalIn_H c)))
     have hKnormalC : IsNormalIn od.K (c.H ⊓ w.M) := by
       refine ⟨?_, ?_⟩
       · intro x hx

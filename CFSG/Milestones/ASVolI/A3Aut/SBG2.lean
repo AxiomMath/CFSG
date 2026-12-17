@@ -26,7 +26,7 @@ theorem burnsideAut_rankOneSubgroup_le
     (hn : (⟨weylElt τ K i 1, weylElt_mem_adjointGroup i 1⟩ : adjointGroup τ K) ∈ Y) :
     rankOneSubgroup (τ := τ) (K := K) i ≤ Y := by
   have hx : ∀ c : K, xElt (τ := τ) (K := K) i c ∈ Y := fun c =>
-    hUY (Subgroup.mem_subgroupOf.2 (xUnit_mem_posUnipotent i c))
+    hUY (Subgroup.mem_subgroupOf.2 (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i c))
   refine sup_le (fun g hg => ?_) (fun g hg => ?_)
   · obtain ⟨c, hc⟩ := mem_simplePosSubgroup.1 hg
     rw [show g = xElt i c from Subtype.ext hc]
@@ -34,7 +34,7 @@ theorem burnsideAut_rankOneSubgroup_le
   · obtain ⟨c, hc⟩ := mem_simpleNegSubgroup.1 hg
     have hg' : g = (⟨weylElt τ K i 1, weylElt_mem_adjointGroup i 1⟩ : adjointGroup τ K) *
         xElt i (-c) * (⟨weylElt τ K i 1, weylElt_mem_adjointGroup i 1⟩ : adjointGroup τ K)⁻¹ :=
-      Subtype.ext (by rw [hc, yUnit_eq_weylElt_mul]; rfl)
+      Subtype.ext (by rw [hc, LieType.Chevalley.yUnit_eq_conj]; rfl)
     rw [hg']
     exact mul_mem (mul_mem hn (hx _)) (inv_mem hn)
 

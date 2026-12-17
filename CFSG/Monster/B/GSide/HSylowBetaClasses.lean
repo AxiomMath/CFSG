@@ -40,16 +40,12 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -57,7 +53,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -91,22 +86,18 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Monster.B.TwoA.Amalgam.NativeChain
 
 public noncomputable section
 
@@ -119,18 +110,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam
 
 section Labels
 
-theorem clabel_injective' :
-    Function.Injective clabel :=
-  (global_label_of_ambient ambientRootOrbitsHyp).1
-
-theorem clabelS_injective' :
-    Function.Injective clabelS := fun _ _ h =>
-  clabel_injective' (congrArg Subtype.val h)
-
-theorem commute_clabelS_iff'
-    (v : CVert) (s : Shat) : Commute s (clabelS v) ↔ s ∈ vStab v :=
-  CTIB.commute_clabelS_iff clabel_injective' v s
-
 theorem diam_le_three :
     ∀ v w : CVert, cgraph.dist v w ≤ 3 :=
   (diameter_three_rank_five_of_ambient ambientRootOrbitsHyp).1
@@ -140,7 +119,7 @@ theorem clabelS_mem_derivedStab_of_adj
     clabelS w ∈ derivedStab v := by
   obtain ⟨ρ, iv, hρ⟩ := exists_isCompatLocal v
   have hw : clabelS w ∈ vStab v :=
-    (commute_clabelS_iff' v _).1 (CTIB.commute_clabelS_of_adj hvw).symm
+    (commute_clabelS_iff_mem v _).1 (CTIB.commute_clabelS_of_adj hvw).symm
   have h := hρ.2.2.2.2 ⟨w, hvw⟩ ⟨clabelS w, hw⟩ (coe_clabelS w)
   have e : clabelS w = ((⟨clabelS w, hw⟩ : vStab v) : Shat) := rfl
   rw [e, coe_mem_derivedStab_iff_right hρ.1, h]
@@ -170,7 +149,7 @@ theorem clabelS_mem_vStab_of_dist3
 
 theorem clabelS_mem_vStab_of_adj
     {v w : CVert} (hvw : cgraph.Adj v w) : clabelS w ∈ vStab v :=
-  (commute_clabelS_iff' v _).1 (CTIB.commute_clabelS_of_adj hvw).symm
+  (commute_clabelS_iff_mem v _).1 (CTIB.commute_clabelS_of_adj hvw).symm
 
 theorem yset_invariant
     {v u : CVert} (hvu : cgraph.dist v u = 3) {g : Shat}
@@ -199,7 +178,7 @@ theorem mem_yset_facts
   have hw' : w ∈ {z | z ∈ cgraph.neighborSet u ∧ cvMul z (clabelS v) = z} := by
     rw [yset_eq_fixed hvu]
     exact hw
-  have hc : Commute (clabelS v) (clabelS w) := (commute_clabelS_iff' w _).2 hw'.2
+  have hc : Commute (clabelS v) (clabelS w) := (commute_clabelS_iff_mem w _).2 hw'.2
   have huw : cgraph.Adj u w := hw'.1
   have hne : v ≠ w := by
     rintro rfl
@@ -230,7 +209,7 @@ variable {u : CVert} {β : vStab cv0} {X : Subgroup (vStab cv0)}
 theorem ncard_label_mul_image
     (p : CVert) (Y : Set CVert) :
     ((fun w => clabelS p * clabelS w) '' Y).ncard = Y.ncard :=
-  Set.InjOn.ncard_image fun _ _ _ _ h => clabelS_injective' (mul_left_cancel h)
+  Set.InjOn.ncard_image fun _ _ _ _ h => Existence.clabelS_injective (mul_left_cancel h)
 
 theorem ncard_hc5Ev
     (hvu : cgraph.dist cv0 u = 3) : (hc5Ev u).ncard = 69615 := by
@@ -245,8 +224,8 @@ theorem ncard_hc5Eu
 theorem conj_label_mul
     {p w : CVert} {x : Shat} (hx : x ∈ vStab p) :
     x * (clabelS p * clabelS w) * x⁻¹ = clabelS p * clabelS (cvMul w x⁻¹) := by
-  have hc : x * clabelS p = clabelS p * x := ((commute_clabelS_iff' p x).2 hx).eq
-  rw [clabelS_cvMul, inv_inv]
+  have hc : x * clabelS p = clabelS p * x := ((commute_clabelS_iff_mem p x).2 hx).eq
+  rw [Amalgam.clabelS_cvMul, inv_inv]
   calc x * (clabelS p * clabelS w) * x⁻¹ = (x * clabelS p) * clabelS w * x⁻¹ := by group
     _ = (clabelS p * x) * clabelS w * x⁻¹ := by rw [hc]
     _ = clabelS p * (x * clabelS w * x⁻¹) := by group
@@ -302,11 +281,11 @@ theorem exists_hc5ZP_Ev
     exact Commute.map ((Subgroup.mem_center_iff.1 cV0_mem_center_H β).symm) (vStab cv0).subtype
   have hR : (⟨_, hmem⟩ : vStab cv0) ∈ Subgroup.centralizer {β} := by
     rw [mem_centralizer_beta_iff hvu hβ]
-    exact (commute_clabelS_iff' u _).1 (hcu.mul_left hc.symm)
+    exact (commute_clabelS_iff_mem u _).1 (hcu.mul_left hc.symm)
   have hsq : (⟨_, hmem⟩ : vStab cv0) * ⟨_, hmem⟩ = 1 := Subtype.ext (by
     rw [Subgroup.coe_mul, Subgroup.coe_one]
-    exact CTIB.mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hadj)
-      (clabelS_mul_clabelS cv0) (clabelS_mul_clabelS w))
+    exact mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hadj)
+      (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cv0) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w))
   have hXa := mem_X_of_commute hvu hβ hXβ hX hR hsq hcomm
   have hF : (⟨_, hmem⟩ : vStab cv0) ∈ hc5F u := by
     rw [mem_hc5F]
@@ -329,7 +308,7 @@ theorem exists_hc5ZP_Eu
   obtain ⟨hadj, hd, hc⟩ := mem_yset_facts hvu hw
   have hmem : clabelS u * clabelS w ∈ vStab cv0 :=
     (vStab cv0).mul_mem (clabelS_mem_vStab_of_dist3 hvu)
-      ((commute_clabelS_iff' cv0 _).1 hc.symm)
+      ((commute_clabelS_iff_mem cv0 _).1 hc.symm)
   refine ⟨w, hadj, hd, hc, ⟨_, hmem⟩, ?_, rfl⟩
   have hcomm : ∀ y ∈ X, (⟨_, hmem⟩ : vStab cv0) * y = y * ⟨_, hmem⟩ := fun y hy => by
     have h := hfix y ⟨y, hy, rfl⟩
@@ -340,12 +319,12 @@ theorem exists_hc5ZP_Eu
       _ = y * (clabelS u * clabelS w) := by group
   have hR : (⟨_, hmem⟩ : vStab cv0) ∈ Subgroup.centralizer {β} := by
     rw [mem_centralizer_beta_iff hvu hβ]
-    exact (commute_clabelS_iff' u _).1 ((Commute.refl _).mul_left
+    exact (commute_clabelS_iff_mem u _).1 ((Commute.refl _).mul_left
       (CTIB.commute_clabelS_of_adj hadj).symm)
   have hsq : (⟨_, hmem⟩ : vStab cv0) * ⟨_, hmem⟩ = 1 := Subtype.ext (by
     rw [Subgroup.coe_mul, Subgroup.coe_one]
-    exact CTIB.mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hadj)
-      (clabelS_mul_clabelS u) (clabelS_mul_clabelS w))
+    exact mul_self_mul_of_commute (CTIB.commute_clabelS_of_adj hadj)
+      (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w))
   have hXb := mem_X_of_commute hvu hβ hXβ hX hR hsq hcomm
   have hF : (⟨_, hmem⟩ : vStab cv0) ∈ hc5F u := by
     rw [mem_hc5F]

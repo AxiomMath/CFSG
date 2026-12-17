@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Cfg
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -43,14 +44,6 @@ theorem double_eq_zero {n : ℕ} (hn : 1 ≤ n) {j : ZMod (2 ^ n)} (h : j + j = 
     rw [← ZMod.natCast_zmod_val j, h3]
     rfl
 
-theorem two_ne_zero_zmod {n : ℕ} (hn : 2 ≤ n) : (2 : ZMod (2 ^ n)) ≠ 0 := by
-  intro h0
-  have h : ((2 : ℕ) : ZMod (2 ^ n)) = 0 := by exact_mod_cast h0
-  rw [ZMod.natCast_eq_zero_iff] at h
-  have h1 := Nat.le_of_dvd (by norm_num) h
-  have h2 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  omega
-
 theorem ev_or_odd {m : ℕ} (i : ZMod (2 ^ m)) :
     (∃ k, i = k + k) ∨ ∃ k, i = 1 + (k + k) := by
   have : NeZero (2 ^ m) := ⟨by positivity⟩
@@ -83,7 +76,7 @@ theorem card_dihedral (n : ℕ) : Nat.card (DihedralGroup (2 ^ n)) = 2 ^ (n + 1)
 theorem sr_not_comm_r1 (hn : 2 ≤ n) (i : ZMod (2 ^ n)) : sr i * r 1 ≠ r 1 * sr i := by
   intro h
   simp only [sr_mul_r, r_mul_sr, sr.injEq] at h
-  apply two_ne_zero_zmod hn
+  apply two_ne_zero_zmod_pow hn
   calc (2 : ZMod (2 ^ n)) = (i + 1) - (i - 1) := by ring
     _ = 0 := by rw [h, sub_self]
 

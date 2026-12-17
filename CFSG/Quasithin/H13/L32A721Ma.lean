@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A715f
 public import CFSG.Quasithin.EmptyFaithful.S152He8Rep
 public import CFSG.Quasithin.H13.L32A715e
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -138,7 +139,7 @@ theorem exists_apply_eq {a b : X}
 omit h in
 theorem pow_eq_pow_of_cast_eq {c : X} (hc : c ^ 3 = 1) {n m : ℕ}
     (hnm : (n : ZMod 3) = (m : ZMod 3)) : c ^ n = c ^ m := by
-  rw [← pow_mod_three_eq hc n, ← pow_mod_three_eq hc m]
+  rw [← pow_mod3 hc n, ← pow_mod3 hc m]
   congr 1
   exact (ZMod.natCast_eq_natCast_iff' n m 3).mp hnm
 
@@ -249,23 +250,6 @@ theorem sl32_eq_one_of_comm {c : SL(3, ZMod 2)} (hc : ∀ g : SL(3, ZMod 2), g *
   apply Subtype.ext
   rw [← hrc, hr1]
   simp
-
-theorem mem_normalizer_of_conj_mem_721 {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  let f : H → H := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hf : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    have := congrArg Subtype.val hxy
-    simpa [f] using this
-  have hsurj := Finite.surjective_of_injective hf
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  obtain ⟨y, hy⟩ := hsurj ⟨_, hx⟩
-  have := congrArg Subtype.val hy
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  exact this ▸ y.2
 
 theorem exists_pow_lift_three {G : Type*} [Group G] {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q) {g : G}
     {n : ℕ} (hg : g ^ 3 ^ n ∈ Q) : ∃ u : ℕ, (g ^ u) ^ 3 ^ n = 1 ∧ g⁻¹ * g ^ u ∈ Q := by

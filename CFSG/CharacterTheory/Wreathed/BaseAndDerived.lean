@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.Involutions
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -92,7 +93,7 @@ theorem antiDiagonal_range_eq_zpowers (m : ℕ) :
       ; (Multiplicative.ofAdd (x.1 + x.2.1), Multiplicative.ofAdd x.2.2)) =
       (Multiplicative.ofAdd (a + b), Multiplicative.ofAdd e) *
         (Multiplicative.ofAdd (c + d), Multiplicative.ofAdd f)
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [element_base_mul]
       apply Prod.ext
       · change Multiplicative.ofAdd (a + c + (b + d)) = Multiplicative.ofAdd (a + b + (c + d))
@@ -155,3 +156,22 @@ theorem derived_eq_zpowers (m : ℕ) :
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.ABGDGroups
+
+public theorem nonempty_base_mulEquiv (m : ℕ) :
+    Nonempty (Wreathed.baseSubgroup m ≃* Multiplicative (ZMod m) × Multiplicative (ZMod m)) := by
+  refine ⟨MulEquiv.mk' ((Wreathed.baseCoordinateEquiv m).trans
+    (Multiplicative.ofAdd.prodCongr Multiplicative.ofAdd)) fun x y => ?_⟩
+  obtain ⟨⟨a, b⟩, rfl⟩ := (Wreathed.baseCoordinateEquiv m).symm.surjective x
+  obtain ⟨⟨c, d⟩, rfl⟩ := (Wreathed.baseCoordinateEquiv m).symm.surjective y
+  have hmul : (Wreathed.baseCoordinateEquiv m).symm (a, b) *
+      (Wreathed.baseCoordinateEquiv m).symm (c, d) =
+      (Wreathed.baseCoordinateEquiv m).symm (a + c, b + d) :=
+    Subtype.ext (Wreathed.element_base_mul m a b c d 0)
+  simp only [Equiv.trans_apply, hmul, Equiv.apply_symm_apply]
+  rfl
+
+end CFSG.ABGDGroups

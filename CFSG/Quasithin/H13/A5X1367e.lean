@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5X1367d
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,16 +14,6 @@ open scoped IsMulCommutative commutatorElement
 section ModuleFacts
 
 variable {U : Type} [CommGroup U]
-
-theorem fixV_apply_of_normalizer {J : Subgroup (MulAut U)} {g : MulAut U}
-    (hg : g ∈ Subgroup.normalizer (J : Set (MulAut U))) {w : U} (hw : w ∈ fixV J) :
-    g w ∈ fixV J :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hg hw
-
-theorem commV_apply_of_normalizer {J : Subgroup (MulAut U)} {g : MulAut U}
-    (hg : g ∈ Subgroup.normalizer (J : Set (MulAut U))) {u : U} (hu : u ∈ commV J) :
-    g u ∈ commV J :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hg hu
 
 end ModuleFacts
 
@@ -48,7 +39,7 @@ theorem le_pCoreOf_of_le_abelian {Γ : Type} [Group Γ] [Finite Γ] {Z H P : Sub
   have hQH : Q ≤ H := fun x hx => hZH hx.1
   have hHQ : H ≤ Subgroup.normalizer (Q : Set Γ) := by
     intro h hh
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · obtain ⟨hxZ, k, hk⟩ := hx
       refine ⟨(Subgroup.mem_normalizer_iff.mp (hHZ hh) x).mp hxZ, k, ?_⟩
       rw [conj_pow, hk]; group
@@ -83,12 +74,6 @@ theorem isPGroup_JTS : IsPGroup 2 (autOn (thompsonJ S.Tv) S.Uv) := by
     S.isPGroup_T.to_le ((B6.thompsonJ_le S.Tv).trans inf_le_left)
   exact (hp.of_equiv (Subgroup.subgroupOfEquivOfLe hJN).symm).map (conjAct S.Uv)
 
-theorem commutator_self_le {Γ : Type} [Group Γ] (J : Subgroup Γ) : ⁅J, J⁆ ≤ J := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact J.mul_mem (J.mul_mem (J.mul_mem ha hb) (J.inv_mem ha)) (J.inv_mem hb)
-
 theorem normalizer_le_normalizer_commutator {Γ : Type} [Group Γ] [Finite Γ] (J : Subgroup Γ) :
     Subgroup.normalizer (J : Set Γ) ≤ Subgroup.normalizer ((⁅J, J⁆ : Subgroup Γ) : Set Γ) := by
   have key : ∀ g ∈ Subgroup.normalizer (J : Set Γ), ∀ x ∈ ⁅J, J⁆, g * x * g⁻¹ ∈ ⁅J, J⁆ := by
@@ -104,7 +89,7 @@ theorem normalizer_le_normalizer_commutator {Γ : Type} [Group Γ] [Finite Γ] (
         ((Subgroup.mem_normalizer_iff.mp hg b).mp hb)
     exact hle hx
   intro g hg
-  refine B6.mem_normalizer_of_forall_mem (key g hg) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key g hg) fun x hx => ?_
   have := key g⁻¹ (Subgroup.inv_mem _ hg) x hx
   simpa using this
 
@@ -151,7 +136,7 @@ theorem false_of_case2 (h1222 : Stmt12_2_2)
     apply hy₀1
     ext u
     obtain ⟨a, ha, w, hw, rfl⟩ := hdec u
-    rw [map_mul, hcon a ha, (fixV J).mem_carrier.mp hw y₀ (commutator_self_le J hy₀Y),
+    rw [map_mul, hcon a ha, (fixV J).mem_carrier.mp hw y₀ (sd_commutator_self_le J hy₀Y),
       MulAut.one_apply]
   have hsylJ := A4.isSylowTwoOf_inf_normal (S.isSylowTwoOf_TvS h1222 h517) hJG hGJ
   have hJ6 : Nat.card ↥J = 6 := by
@@ -172,18 +157,18 @@ theorem false_of_case2 (h1222 : Stmt12_2_2)
     obtain ⟨a, ha, w, hw, rfl⟩ := hdec u
     rw [map_mul, hcon a ha, (fixV J).mem_carrier.mp hw s hsTJ.2, MulAut.one_apply]
   apply hVv
-  refine S.le_normalizer_Vv_of_three hUe (Y := ⁅J, J⁆) ((commutator_self_le J).trans hJG)
+  refine S.le_normalizer_Vv_of_three hUe (Y := ⁅J, J⁆) ((sd_commutator_self_le J).trans hJG)
     (hGJ.trans (normalizer_le_normalizer_commutator J))
     (fun h => hy₀1 ((Subgroup.mem_bot).mp (h ▸ hy₀Y))) hcard hdec hinf
-    (fun y hy w hw => hw y (commutator_self_le J hy)) ?_
-    (fun g hg u hu => commV_apply_of_normalizer (hGJ hg) hu)
-    (fun g hg w hw => fixV_apply_of_normalizer (hGJ hg) hw) hsTJ.1
+    (fun y hy w hw => hw y (sd_commutator_self_le J hy)) ?_
+    (fun g hg u hu => LRed4.commV_invariant_of_normalizer (hGJ hg) hu)
+    (fun g hg w hw => RonanF918.apply_mem_fixV_of_mem_normalizer (hGJ hg) hw) hsTJ.1
     (fun w hw => hw s hsTJ.2) hsU
   intro u hu hfix
   by_contra hu1
   have hy₀odd : Odd (orderOf y₀) := by rw [hy₀3]; decide
   exact four_odd_nofix hcard (fun e _ => hsq e)
-    (fun x hx => commV_apply_of_normalizer (hGJ (hJG (commutator_self_le J hy₀Y))) hx)
+    (fun x hx => LRed4.commV_invariant_of_normalizer (hGJ (hJG (sd_commutator_self_le J hy₀Y))) hx)
     hy₀odd hy₀U hu hu1 (hfix y₀ hy₀Y)
 
 end Setting

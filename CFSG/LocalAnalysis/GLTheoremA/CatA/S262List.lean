@@ -11,22 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S262
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
-theorem prime_dvd_card_pSimple {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp : p.Prime)
-    {X J : Subgroup Ω} (hJ : GLAPComponent p X J) : p ∣ Nat.card (PSimple p J) := by
-  by_contra hnd
-  obtain ⟨-, hnab⟩ := chev_pSimple_simple_nonabelian hp hJ
-  obtain ⟨a, b, hab⟩ := hnab
-  have hbot := glaPPrimeCore_pSimple_eq_bot hp hJ
-  have htop : (⊤ : Subgroup (PSimple p J)) ≤ GLAPPrimeCore p (PSimple p J) := by
-    refine le_sSup ⟨inferInstance, ?_⟩
-    rw [Subgroup.card_top]
-    exact (hp.coprime_iff_not_dvd).2 hnd
-  rw [hbot, top_le_iff] at htop
-  apply hab
-  have ha : a = 1 := by rw [← Subgroup.mem_bot, htop]; trivial
-  have hb : b = 1 := by rw [← Subgroup.mem_bot, htop]; trivial
-  rw [ha, hb]
-
 theorem i262_of_nlAct (h : I262) {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {X J B D : Subgroup Ω} (hB : IsElemAbelian p B) (hact : S265.NLAct p X J B D)
     (hcard : p ^ 2 * Nat.card D ≤ Nat.card B) (hchev : IsChevSimple 2 (PSimple p J)) :
@@ -63,7 +47,7 @@ theorem i262_of_nlAct (h : I262) {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (h
       rfl
     rw [hval]
     exact hact.layer e.1 e.2 heD (hact.norm e.2)
-  exact h p hp hp2 (PSimple p J) hchev (prime_dvd_card_pSimple hp hact.comp) A hAel hA2 hlayer
+  exact h p hp hp2 (PSimple p J) hchev (GLTheoremB.MovingAround.Inputs2711c.dvd_card_pSimple hp hact.comp) A hAel hA2 hlayer
 
 theorem qSList_of_i262 (h : I262)
     (hcl : ∀ (Ω : Type) [Group Ω] [Finite Ω] (p : ℕ), ChevClosureQAt Ω p)

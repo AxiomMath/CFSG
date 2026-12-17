@@ -103,8 +103,8 @@ theorem commute_pinnedX_smul_yU5 [CharP K 2] (w : WeylGroup .E6) (c : (Fin Tag.E
     (yU5_check.2.2.1 a ha b hb) (c a) (c b)).map
       (MulAut.conj (canonicalRep (coxeterSystem .E6) K w))
   simp only [MulAut.conj_apply] at h
-  rwa [canonicalRep_mul_pinnedX_mul_inv_of_charTwo w hra,
-    canonicalRep_mul_pinnedX_mul_inv_of_charTwo w hrb] at h
+  rwa [QuasithinUnique.K1.canonicalRep_conj_charTwo w hra,
+    QuasithinUnique.K1.canonicalRep_conj_charTwo w hrb] at h
 
 theorem smul_mem_yU5_of_conj [CharP K 2] (w : WeylGroup .E6) (c : (Fin Tag.E6.rank → ℤ) → K)
     (hα : c yAlphaAS ≠ 0) (hβ : c yBetaAS ≠ 0)
@@ -141,7 +141,7 @@ theorem smul_mem_yU5_of_conj [CharP K 2] (w : WeylGroup .E6) (c : (Fin Tag.E6.ra
   have hN1 : N = 1 := by
     have hNP : N = P⁻¹ * (yU5.map f).prod := by rw [hsplit]; group
     have hNB : N ∈ borelGroup .E6 K ⊓ negUnipotent .E6 K :=
-      mem_inf.2 ⟨mem_sup_right (hNP ▸ mul_mem (inv_mem hPpos) (hU5pos h)), hNneg⟩
+      mem_inf.2 ⟨Subgroup.mem_sup_right (hNP ▸ mul_mem (inv_mem hPpos) (hU5pos h)), hNneg⟩
     rwa [borelGroup_inf_negUnipotent, mem_bot] at hNB
   have hneg0 : ∀ ζ ∈ yU5.filter (fun ζ => !p ζ), c ζ = 0 := by
     have hsub : ∀ ζ ∈ yU5.filter (fun ζ => !p ζ), IsRoot .E6 ζ ∧ 0 < height ζ := fun ζ hζ =>
@@ -311,7 +311,7 @@ theorem centralizer_e6ASRep_one_le [CharP K 2] :
     have e : l = q⁻¹ * (q * l) := by group
     rw [e]
     exact mul_mem (inv_mem hqc) hgC
-  exact mul_mem (mem_sup_left hq) (mem_sup_right (mem_inf.2 ⟨hl, hlc⟩))
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mem_inf.2 ⟨hl, hlc⟩))
 
 theorem centralizer_e6Rep_one_le [CharP K 2] :
     centralizer ({(e6Rep K 1 : ModGL .E6 K)} : Set (ModGL .E6 K)) ⊓ adjointGroup .E6 K ≤

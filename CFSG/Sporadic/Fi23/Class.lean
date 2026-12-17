@@ -6,6 +6,7 @@ import all CFSG.Sporadic.Fi23.ClassBase
 
 public import CFSG.Sporadic.Fi23.Setup
 public import CFSG.Sporadic.Th.OrbitSpec
+import CFSG.Shared.Certificates.Kernel.Fi23M.Facts
 
 public section
 
@@ -16,10 +17,10 @@ namespace CFSG.Sporadic.Fi23
 open CFSG.F3.Native Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
 theorem toMatW_matA_sq : toMatW 253 matA * toMatW 253 matA = 1 := by
-  rw [toMatW_matA]; exact matrixFacts.A_sq
+  rw [toMatW_matA]; exact CertificateChecks.KernelFi23M.matrixFacts.A_sq
 
 theorem toMatW_matB_cube : toMatW 253 matB ^ 3 = 1 := by
-  rw [toMatW_matB, pow_three]; exact matrixFacts.B_inv
+  rw [toMatW_matB, pow_three]; exact CertificateChecks.KernelFi23M.matrixFacts.B_inv
 
 theorem toMatW_matBi_cube : toMatW 253 matBi ^ 3 = 1 := by
   rw [toMatW_matBi, ← sq, ← pow_mul, mul_comm, pow_mul, ← toMatW_matB, toMatW_matB_cube, one_pow]
@@ -231,3 +232,26 @@ theorem rep_beta : Rep 31671 orb.beta b := by
   exact (idx_eq_iff hi hlt).2 (conj_b_conjPt hi')
 
 end CFSG.Sporadic.Fi23
+
+end
+
+namespace CertificateChecks.KernelFi23B0
+open CFSG.Sporadic.Fi23
+open CFSG.Sporadic.Th
+open scoped Pointwise
+
+public theorem smul_eq_of_idx {g : J} {a b : Fin 31671} (h : idx 31671 g a.val = b.val) : g • a = b :=
+  Fin.ext (by rw [← idx_of_lt g a.isLt]; exact h)
+
+end CertificateChecks.KernelFi23B0
+
+namespace CertificateChecks.KernelFi23Nine
+open scoped Pointwise
+open CFSG.Sporadic.Fi23
+open CFSG.Sporadic.Th
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelFi23Nt.idx_inv_cancel (g : J) {x : ℕ} : idx 31671 g⁻¹ (idx 31671 g x) = x := by
+  rw [← idx_mul, inv_mul_cancel, idx_one]
+
+end CertificateChecks.KernelFi23Nine

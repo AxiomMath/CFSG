@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTLink
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTO2s
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOFCfg
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,17 +20,8 @@ namespace L2V
 
 variable {A : Type} [Group A] [Finite A]
 
-theorem layer_le_normalizer {J : Subgroup A} (hJ : IsComponent J) :
-    layer A ≤ normalizer (J : Set A) := by
-  refine sSup_le fun J' hJ' => ?_
-  rcases LocalCores.distinct_components_commute hJ hJ' with h | h
-  · rw [← h]
-    exact le_normalizer
-  · rw [commutator_comm, commutator_eq_bot_iff_le_centralizer] at h
-    exact h.trans (centralizer_le_normalizer _)
-
 theorem actJ_mem_range_conj {J : Subgroup A} (hJ : IsComponent J) {x : A} (hx : x ∈ layer A) :
-    actJ J ⟨x, layer_le_normalizer hJ hx⟩ ∈
+    actJ J ⟨x, Uniqueness.SU.K.R4.layer_le_normalizer_component hJ hx⟩ ∈
       (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J)).range := by
   set R : Subgroup ↥(normalizer (J : Set A)) :=
     (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J)).range.comap (actJ J) with hR
@@ -42,11 +37,11 @@ theorem actJ_mem_range_conj {J : Subgroup A} (hJ : IsComponent J) {x : A} (hx : 
         rw [← commutator_eq_bot_iff_le_centralizer, commutator_comm]
         exact h
       have hyC := hJ'C hy
-      refine Subgroup.mem_map.mpr ⟨⟨y, mem_normalizer_of_mem_centralizer hyC⟩, ?_, rfl⟩
+      refine Subgroup.mem_map.mpr ⟨⟨y, mem_normalizer_of_mem_centralizer' hyC⟩, ?_, rfl⟩
       rw [hR, mem_comap, actJ_eq_one_of_mem_centralizer hyC]
       exact one_mem _
   obtain ⟨n, hn, hnx⟩ := Subgroup.mem_map.mp (hle hx)
-  have : n = ⟨x, layer_le_normalizer hJ hx⟩ := Subtype.ext hnx
+  have : n = ⟨x, Uniqueness.SU.K.R4.layer_le_normalizer_component hJ hx⟩ := Subtype.ext hnx
   rw [← this]
   rw [hR, mem_comap] at hn
   exact hn
@@ -70,13 +65,13 @@ theorem exists_perfect_image (hd : Data5A2 z k S T Tstar p H P t q I Q₁) {Γ :
   set N := normalizer (J : Set (HBar H)) with hN
   set Ib := barIn H I with hIb
   have hIbL : Ib ≤ layer (HBar H) := hd.i.good.layer
-  have hIbN : Ib ≤ N := hIbL.trans (L2V.layer_le_normalizer hJ)
+  have hIbN : Ib ≤ N := hIbL.trans (Uniqueness.SU.K.R4.layer_le_normalizer_component hJ)
   set c := (MulAut.conj : (↥J ⧸ center ↥J) →* MulAut (↥J ⧸ center ↥J)) with hc
   have hZJ : center (↥J ⧸ center ↥J) = ⊥ := center_quot_eq_bot hJ.1
   have hcinj : Function.Injective c := by
     rw [injective_iff_map_eq_one]
     intro y hy
-    exact eq_one_of_conj_eq_one hZJ hy
+    exact eq_one_of_conj_eq_one' hZJ hy
   set A' : Subgroup (MulAut (↥J ⧸ center ↥J)) := (Ib.subgroupOf N).map (actJ J) with hA'
   have hA'le : A' ≤ c.range := by
     rintro _ ⟨n, hn, rfl⟩
@@ -84,8 +79,8 @@ theorem exists_perfect_image (hd : Data5A2 z k S T Tstar p H P t q I Q₁) {Γ :
   set Xj : Subgroup (↥J ⧸ center ↥J) := A'.comap c with hXj
   have hXjmap : Xj.map c = A' := map_comap_eq_self hA'le
   have hIbperf : ⁅Ib, Ib⁆ = Ib :=
-    OFC.perfect_map (OFC.perfect_subgroupOf hd.i.good.le_H hd.i.perf) _
-  have hA'perf : ⁅A', A'⁆ = A' := OFC.perfect_map (OFC.perfect_subgroupOf hIbN hIbperf) _
+    OFC.perfect_map (subgroupOf_perfect hd.i.good.le_H hd.i.perf) _
+  have hA'perf : ⁅A', A'⁆ = A' := OFC.perfect_map (subgroupOf_perfect hIbN hIbperf) _
   have hXjperf : ⁅Xj, Xj⁆ = Xj := by
     apply Subgroup.map_injective hcinj
     rw [Subgroup.map_commutator, hXjmap, hA'perf]
@@ -116,7 +111,7 @@ theorem exists_perfect_image (hd : Data5A2 z k S T Tstar p H P t q I Q₁) {Γ :
     rw [hconj]
     obtain ⟨x, hx, hxw⟩ := mem_innerPart.mp hw
     refine mem_innerPart.mpr ⟨γ * x * γ⁻¹, (mem_normalizer_iff.mp hγN x).mp hx, ?_⟩
-    rw [map_mul, map_mul, map_inv, hxw, OFC.mul_conj_inv]
+    rw [map_mul, map_mul, map_inv, hxw, mul_conj_mul_inv]
   refine ⟨Xj.map e.toMonoidHom, OFC.perfect_map hXjperf _, ?_, ?_⟩
   · intro hbot
     exact hXjne ((Subgroup.map_eq_bot_iff_of_injective Xj e.injective).mp hbot)

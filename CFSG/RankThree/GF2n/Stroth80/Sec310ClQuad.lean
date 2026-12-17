@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClPoint
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -10,9 +13,6 @@ namespace CFSG.RankThree.GF2n.Stroth80.Classify
 
 variable {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {F : LinearMap.BilinForm K V}
-
-theorem sq_surj_K (a : K) : ∃ b : K, b ^ 2 = a :=
-  Finite.surjective_of_injective (f := fun x : K => x ^ 2) CharTwo.sq_injective a
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem qf_add {Q : QuadraticForm K V} (hQ : Q.polarBilin = F) (x y : V) :
@@ -34,7 +34,7 @@ omit [FiniteDimensional K V] in
 theorem exists_linear_sqrt (dl : V → K) (hadd : ∀ v w : V, dl (v + w) = dl v + dl w)
     (hsmul : ∀ (c : K) (v : V), dl (c • v) = c ^ 2 * dl v) :
     ∃ φ : V →ₗ[K] K, ∀ v, φ v ^ 2 = dl v := by
-  have hsq' : ∀ a : K, ∃ b : K, b ^ 2 = a := sq_surj_K
+  have hsq' : ∀ a : K, ∃ b : K, b ^ 2 = a := exists_sq_eq
   choose σ hσ using hsq'
   obtain ⟨φ0, hφ0⟩ : ∃ φ0 : V → K, ∀ v, φ0 v = σ (dl v) :=
     ⟨fun v => σ (dl v), fun v => rfl⟩
@@ -141,7 +141,7 @@ theorem qf_elation (halt : F.IsAlt) {e f ω : V} {Q : QuadraticForm K V} (hQ : Q
     Q (elationEquiv halt e f ω hω v) = Q v + (F v e) ^ 2 * (Q ω + F f ω) := by
   rw [elationEquiv_apply, qf_add hQ, qf_add hQ, qf_smul, qf_smul, he]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hω]
-  linear_combination (F v e * F v ω) * (two_eq_zero_K (K := K))
+  linear_combination (F v e * F v ω) * (Smith81.seg_two (K := K))
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem pointRad_mem_orth_iff (halt : F.IsAlt) {e f : V} (hef : F e f = 1)
@@ -168,12 +168,12 @@ theorem pointRad_mem_orth_iff (halt : F.IsAlt) {e f : V} (hef : F e f = 1)
     have hmem' : ∀ v, Q (g v) = Q v := hmem
     have h1 := hmem' f
     rw [hkey f, hfe] at h1
-    linear_combination h1 - (F f (g f - f)) * (two_eq_zero_K (K := K))
+    linear_combination h1 - (F f (g f - f)) * (Smith81.seg_two (K := K))
   · intro h
     change ∀ v, Q (g v) = Q v
     intro v
     rw [hkey v, h]
-    linear_combination ((F v e) ^ 2 * F f (g f - f)) * (two_eq_zero_K (K := K))
+    linear_combination ((F v e) ^ 2 * F f (g f - f)) * (Smith81.seg_two (K := K))
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem exists_quadForm_of_a (halt : F.IsAlt) {e f : V} (hef : F e f = 1) (a : V → K)
@@ -191,12 +191,12 @@ theorem exists_quadForm_of_a (halt : F.IsAlt) {e f : V} (hef : F e f = 1) (a : V
     intro v
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hee,
       hfe]
-    linear_combination (F v e) * (two_eq_zero_K (K := K))
+    linear_combination (F v e) * (Smith81.seg_two (K := K))
   have hpf : ∀ v : V, F (v + F v f • e + F v e • f) f = 0 := by
     intro v
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hef,
       hff]
-    linear_combination (F v f) * (two_eq_zero_K (K := K))
+    linear_combination (F v f) * (Smith81.seg_two (K := K))
   have hpadd : ∀ v w : V, v + w + F (v + w) f • e + F (v + w) e • f =
       (v + F v f • e + F v e • f) + (w + F w f • e + F w e • f) := by
     intro v w
@@ -212,7 +212,7 @@ theorem exists_quadForm_of_a (halt : F.IsAlt) {e f : V} (hef : F e f = 1) (a : V
     intro v w
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hee,
       hff, hef, hfe, form_comm halt e w, form_comm halt f w]
-    linear_combination (F v e * F w f + F v f * F w e) * (two_eq_zero_K (K := K))
+    linear_combination (F v e * F w f + F v f * F w e) * (Smith81.seg_two (K := K))
   obtain ⟨q, hq⟩ : ∃ q : V → K, ∀ v, q v = F v e * F v f + a (v + F v f • e + F v e • f) :=
     ⟨fun v => F v e * F v f + a (v + F v f • e + F v e • f), fun v => rfl⟩
   have hqsmul : ∀ (c : K) (v : V), q (c • v) = c ^ 2 * q v := by
@@ -225,7 +225,7 @@ theorem exists_quadForm_of_a (halt : F.IsAlt) {e f : V} (hef : F e f = 1) (a : V
     rw [hq (v + w), hq v, hq w, hpadd v w, ha2 _ _ (hpe v) (hpf v) (hpe w) (hpf w),
       hpbil v w]
     simp only [map_add, LinearMap.add_apply]
-    linear_combination (F v e * F w f + F v f * F w e) * (two_eq_zero_K (K := K))
+    linear_combination (F v e * F w f + F v f * F w e) * (Smith81.seg_two (K := K))
   obtain ⟨Q, hQ⟩ : ∃ Q : QuadraticForm K V, ∀ v, Q v = q v :=
     ⟨{ toFun := q
        toFun_smul := fun c v => by rw [hqsmul c v, smul_eq_mul, sq]

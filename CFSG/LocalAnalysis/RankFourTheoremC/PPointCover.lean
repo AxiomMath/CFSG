@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.PreuniquenessRankFour.RankTwo
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -123,10 +124,6 @@ theorem exists_normalized_sylow_mod {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
 def involClosure (Y : Subgroup G) : Subgroup G := closure {y | y ∈ Y ∧ y ^ 2 = 1}
 
 omit [Finite G] in
-theorem isElemAbelian_zpowers' {p : ℕ} {x : G} (hx : x ^ p = 1) : IsElemAbelian p (zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers hx
-
-omit [Finite G] in
 theorem involClosure_le (Y : Subgroup G) : involClosure Y ≤ Y :=
   (Subgroup.closure_le Y).mpr fun _ hy => hy.1
 
@@ -167,13 +164,6 @@ theorem involClosure_ne_bot {Y : Subgroup G} (hY : IsPGroup 2 Y) (hY1 : Y ≠ �
   rw [this, orderOf_one] at hz
   exact absurd hz (by norm_num)
 
-
-omit [Finite G] in
-theorem le_normalizer_inf' {A B C : Subgroup G} (hB : A ≤ normalizer (B : Set G))
-    (hC : A ≤ normalizer (C : Set G)) : A ≤ normalizer ((B ⊓ C : Subgroup G) : Set G) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro a ha g hg
-  exact ⟨Subgroup.le_normalizer_iff.mp hB a ha g hg.1, Subgroup.le_normalizer_iff.mp hC a ha g hg.2⟩
 
 theorem exists_mul_normalizer_of_isSylowOf {p : ℕ} [Fact p.Prime] {S O R : Subgroup G}
     (hS : IsSylowOf p S O) (hR : R ≤ normalizer (O : Set G)) {r : G} (hr : r ∈ R) :
@@ -410,7 +400,7 @@ theorem exists_elemAbelian_three_normalizing_involClosure {O R Y A : Subgroup G}
     exact h9.trans (Subgroup.card_range_dvd φD)
   have hxY₁ : x ∈ normalizer (Y₁ : Set G) := mem_normalizer_involClosure hxY
   have hxD : x ∈ normalizer (D : Set G) :=
-    le_normalizer_inf' (A := zpowers x) (zpowers_le.mpr hxRn)
+    le_normalizer_inf' (X := zpowers x) (zpowers_le.mpr hxRn)
       (zpowers_le.mpr (Subgroup.le_normalizer hxY₁)) (mem_zpowers x)
   set Dp : Subgroup G := D ⊔ zpowers x with hDp
   have hDDp : D ≤ Dp := le_sup_left
@@ -476,7 +466,7 @@ theorem exists_elemAbelian_three_normalizing_involClosure {O R Y A : Subgroup G}
   refine ⟨D₃ ⊔ zpowers x, sup_le (hD₃D.trans inf_le_right) (zpowers_le.mpr hxY₁),
     sup_le_sup_right (hD₃D.trans hDR) _,
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hD₃el
-      (isElemAbelian_zpowers' hx3) hcommE, ?_⟩
+      (GLTheoremA.idiag_elemAbelian_zpowers hx3) hcommE, ?_⟩
   rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three D₃ hx3 hxnD₃
     (fun e he => (hxD₃ e he).symm)]
   omega

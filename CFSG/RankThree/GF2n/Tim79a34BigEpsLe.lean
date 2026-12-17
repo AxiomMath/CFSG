@@ -8,6 +8,9 @@ public import CFSG.RankThree.GF2n.Tim79a34BigRoot
 public import CFSG.RankThree.GF2n.Tim79a34TwBound
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.GroupTheory.SupMulCommutative
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -65,7 +68,7 @@ theorem bigFConj_comm_mem_of_le_sup [Finite G] {M V Q P H K : Subgroup G}
     ∀ r ∈ xOf V H ⊓ Subgroup.centralizer (V : Set G), ∀ f ∈ P ⊓ wOf V H,
       r * f * r⁻¹ * f⁻¹ ∈ K := by
   intro r hr f hf
-  obtain ⟨k, hk, v, hv, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨k, hk, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun k hk v hv => (hc.commute_of_mem_P (hKP hk) hv).symm) (hFK hf)
   have hrv : r * v * r⁻¹ = v := by
     have := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hr).2 v hv
@@ -140,7 +143,7 @@ theorem bigFConj_R_normalizes [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M
     rw [← hc.normalizer_eq]
     exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hr).2
   have hrN : r ∈ Subgroup.normalizer ((P ⊓ wOf V H : Subgroup G) : Set G) :=
-    mem_normalizer_inf (hc.M_le_normalizer_P hrM)
+    ABGLocalTools.mem_normalizer_inf (hc.M_le_normalizer_P hrM)
       (H_le_normalizer_wOf V H (xOf_le_H hc.V_le_H (Subgroup.mem_inf.mp hr).1))
   exact (Subgroup.mem_normalizer_iff.mp hrN f).mp hf
 
@@ -173,13 +176,13 @@ theorem bigFConj_conj_eq_of_le_sup [Finite G] {M V Q P H : Subgroup G} (hc : Min
     have : Fe ⊔ V = conjSubgroup e (F ⊔ V) := by
       rw [conjSubgroup_sup_eq_sup, heV]
     rw [this]
-    exact card_conjSubgroup e _
+    exact Stroth80.natCard_conjSubgroup e _
   have heq : Fe ⊔ V = F ⊔ V :=
     Subgroup.eq_of_le_of_card_ge (sup_le hle le_sup_right) hcard.ge
   have hFK : F ≤ Fe ⊔ V := heq ▸ le_sup_left
   have hcomm := bigFConj_comm_mem_of_le_sup hc (bigFConj_conj_le_P hc he) hRFe hFK
   have hFFe : F ≤ Fe := bigFConj_le_of_comm_mem hc ψ ha hn2 hiff hroot hcomm
-  exact (Subgroup.eq_of_le_of_card_ge hFFe (card_conjSubgroup e F).le).symm
+  exact (Subgroup.eq_of_le_of_card_ge hFFe (Stroth80.natCard_conjSubgroup e F).le).symm
 
 theorem bigFConj_complement_data [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M V Q P H)
     {e : G} (he : e ∈ M)
@@ -258,7 +261,7 @@ theorem bigEpsFConjStatement_direct (hZ : Sec34CentreTrivialStatement)
     (hN : BigNaturalStatement) (hIW : BigIWStatement) (hLoc : BigPLocalStatement)
     (hPQ : BigPQCommStatement) (hPD : BigPDerivedStatement) (hroot : BigRootElementStatement)
     : BigEpsFConjStatement := by
-  have hcomp := @spNoInvCompGeneralStatement_holds
+  have hcomp := @no_invariant_complement_spRad_general
   intro G _ _ M V Q P H hH e he
   have hc : MinCex M V Q P H := hH.setup.mc.toMinCex
   have hZ' : Subgroup.center (Xbar V H) = ⊥ :=
@@ -307,7 +310,7 @@ theorem bigEpsFConjStatement_direct (hZ : Sec34CentreTrivialStatement)
     have hFeP := bigFConj_conj_le_P hc e.2 (P := P) (V := V) (H := H) (Q := Q)
     have hFecard : Nat.card ↥(conjSubgroup (e : G) (P ⊓ wOf V H)) =
         Nat.card (GaloisField 2 f) ^ (2 * n - 1) := by
-      rw [card_conjSubgroup, hFcard]
+      rw [Stroth80.natCard_conjSubgroup, hFcard]
     have hPH : P ≤ H := hc.PleH
     have hFeH : conjSubgroup (e : G) (P ⊓ wOf V H) ≤ H := hFeP.trans hPH
     have hcardbar : Nat.card ↥(barOf V H (conjSubgroup (e : G) (P ⊓ wOf V H))) *
@@ -351,7 +354,7 @@ theorem bigLe_Wbar_rep [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V Q 
   have hwFB : (w : G) ∈ (P ⊓ wOf V H) ⊔ B := by
     rw [hPB]
     exact hwW
-  obtain ⟨p, hp, b, hb, hpb⟩ := exists_mul_of_mem_sup
+  obtain ⟨p, hp, b, hb, hpb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun p hp b hb => hc.wOf_isElemAbelian.comm (Subgroup.mem_inf.mp hp).2 (hBW hb)) hwFB
   have hpM : p ∈ M := bigAlpha_P_le_M hc (Subgroup.mem_inf.mp hp).1
   have hbM : b ∈ M := wOf_le_M_of_minCex hc (hBW hb)

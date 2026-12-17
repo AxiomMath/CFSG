@@ -13,11 +13,6 @@ namespace OddCT
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem toStdB_nsmul (a : ℕ) (v : Fin n → ℤ) : toStdB n (a • v) = a • toStdB n v := by
-  induction a with
-  | zero => rw [zero_smul, zero_smul, toStdB_zero]
-  | succ a ih => rw [succ_nsmul, succ_nsmul, toStdB_add, ih]
-
 theorem openCone_comm (Φ : Set (Fin n → ℤ)) (γ δ : Fin n → ℤ) :
     openCone Φ γ δ = openCone Φ δ γ := by
   ext ε

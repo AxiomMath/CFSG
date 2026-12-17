@@ -68,10 +68,4 @@ theorem exists_conj_mem_of_dvd_card {G : Type*} [Group G] [Finite G] (V : Subgro
   rw [e]
   exact v.2
 
-theorem isPGroup_zpowers_of_pow_four_eq_one {G : Type*} [Group G] {g : G} (h : g ^ 4 = 1) :
-    IsPGroup 2 (zpowers g) := by
-  have h1 : orderOf g ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one (by simpa using h)
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
 end CFSG.EvenSporadicStandard.TwoHS

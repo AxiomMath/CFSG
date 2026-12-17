@@ -69,7 +69,7 @@ theorem e7_weightTorusPoints
         (diagUnit fun a => torusCharacter (s ∘ e7Match.node.symm) (e7Data.wt a)) := by
   refine Units.ext ?_
   rw [E7Minuscule.coe_weightTorusPoints, UniversalEnvelopingAlgebra.kostantTorusMatrix_apply,
-    diagGL_coe, e7Match.coe_toMat_diagUnit_torusCharacter A s, E7Minuscule.weightTable_weight]
+    Matrix.GeneralLinearGroup.coe_diagonal_apply, e7Match.coe_toMat_diagUnit_torusCharacter A s, E7Minuscule.weightTable_weight]
 
 theorem e7_weightTorusPoints_eq_torusElt
     (K : Type*) [Field K] (s : Fin 7 → Kˣ) :

@@ -12,16 +12,12 @@ open Subgroup CFSG.GH74.KGroups CFSG.Sporadic.Schreier
 
 local notation "P45" => Equiv.Perm (Fin 45)
 
-theorem centK_check_true :
-    Certificates.OmegaCentK.check () = true :=
-  Certificates.certificate442003
-
 theorem eq_of_comm_oddL {a : P45}
     (ha : a ∈ QA45.originalSubgroup)
     (h : ∀ x ∈ QP45.originalSubgroup ⊓ centralizer ({Certificates.P43Twin.tA ()} : Set P45),
       Odd (orderOf x) → a * x = x * a) :
     a = 1 ∨ a = Certificates.P43Twin.tA () := by
-  have hs := centK_check_true
+  have hs := Certificates.certificate442003
   simp only [Certificates.OmegaCentK.check, Certificates.OmegaCentK.centChk] at hs
   have h2 := forall_of_all QA45 QA45_ok hs a ha
   have hO : (Certificates.OmegaCentK.oddL

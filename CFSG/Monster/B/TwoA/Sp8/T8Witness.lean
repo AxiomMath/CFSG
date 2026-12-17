@@ -19,15 +19,6 @@ open MonsterB.P0Rank CFSG.Monster.B.TwoA.Sp8.P0Rank
   ![nfGrp gensA1, nfGrp gensA2, (nfGrp gensA2).map (MulAut.conj xD⁻¹).toMonoidHom,
     (nfGrp gensA4').map (MulAut.conj yD⁻¹).toMonoidHom]
 
-private theorem uE_zero : uE 0 = 1 := by
-  rw [uE, uProd]
-  have h : (List.range 10).flatMap
-      (fun k => if (0 : ℕ).testBit k then uWord k else []) = [] := by
-    rw [List.flatMap_eq_nil_iff]
-    intro k hk
-    simp
-  rw [h, wordX_nil]
-
 private theorem nfD_mem_Lgrp_of_third_eq_zero {σ τ κ : ℕ} (hκ : κ = 0) :
     nfD (σ, τ, κ) ∈ Lgrp := by
   subst hκ

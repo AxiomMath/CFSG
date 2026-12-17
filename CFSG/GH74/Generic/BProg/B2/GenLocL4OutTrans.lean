@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutAbs2
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutSplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 

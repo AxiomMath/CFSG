@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Certificates.Kernel.PackSetSound
 import CFSG.Certificates.Kernel.Fi22Snd.Rows
 import CFSG.Certificates.Kernel.Fi22Snd.AdjBfs
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -24,7 +26,7 @@ theorem g2294S_rowOK_facts {n d x : Nat} {R : Nat → Nat} (h : rowOK n d R x = 
     rg (R x) (d - 1) < n ∧ ∀ i < d - 1, rg (R x) i < rg (R x) (i + 1) := by
   unfold rowOK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   exact ⟨Nat.le_of_ble_eq_true h1,
     fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h2 i hi)⟩
 
@@ -110,7 +112,7 @@ theorem g2294S_shift_bound {x d : Nat} (hx : x < 32768) (hd : d ≤ 65536) :
   omega
 
 theorem g2294S_unpack15 {n P i : Nat} (hi : i < n) : (unpack n 15 P)[i]! = gp P i :=
-  (CFSG.KS.Raw.Orb.unpack_get hi).trans rfl
+  (KS.SporSch.unpack_getT hi).trans rfl
 
 theorem g2294S_imgOK_facts {n d G x : Nat} {R : Nat → Nat} (h : imgOK n d G R x = true) :
     gp G x < n ∧ Nat.shiftRight (imgMask d G (R x) (Nat.shiftLeft x (nat_lit 16))) (nat_lit 64) =
@@ -118,7 +120,7 @@ theorem g2294S_imgOK_facts {n d G x : Nat} {R : Nat → Nat} (h : imgOK n d G R 
         (nat_lit 64) := by
   unfold imgOK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h2
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
@@ -159,9 +161,9 @@ theorem g2294S_treeOK_facts {n ng : Nat} {G T : Nat → Nat} {x : Nat}
   rw [CFSG.KS.Raw.Orb.bIf_eq] at h
   have h0 : ¬ Nat.beq x (nat_lit 0) = true := fun hb => hx (Nat.eq_of_beq_eq_true hb)
   rw [ite_eq_right h0, CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h'⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h''⟩ := CFSG.KC.Pack.band_iff.1 h'
-  obtain ⟨h3, h4⟩ := CFSG.KC.Pack.band_iff.1 h''
+  obtain ⟨h1, h'⟩ := band_true.1 h
+  obtain ⟨h2, h''⟩ := band_true.1 h'
+  obtain ⟨h3, h4⟩ := band_true.1 h''
   exact ⟨_, _, Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3,
     Nat.eq_of_beq_eq_true h4⟩
 
@@ -214,7 +216,7 @@ theorem graph_sound {n d ng : Nat} {gens : Array (Array Nat)} {R G T : Nat → N
     intro x hx
     rw [CFSG.KC.Fi22Snd.rowsArr_get hx, Bool.and_eq_true, List.all_eq_true]
     exact ⟨fun y hy => decide_eq_true (g2294S_row_entry_lt (hrow x hx) hy),
-      CFSG.KC.Fi22Snd.strictIncr_of_pairwise (g2294S_row_pairwise (hrow x hx))⟩
+      CertificateChecks.KernelSpor.SuzFamD.strictIncr_of (g2294S_row_pairwise (hrow x hx))⟩
   · rw [CFSG.KC.Fi22Snd.rowsArr_get hn0, List.all_eq_true]
     intro y hy
     have hyn := g2294S_row_entry_lt (hrow 0 hn0) hy
@@ -233,21 +235,19 @@ theorem graph_sound {n d ng : Nat} {gens : Array (Array Nat)} {R G T : Nat → N
     rw [beq_iff_eq, CFSG.KC.Fi22Snd.rowsArr_get (hlt k hk x hx), CFSG.KC.Fi22Snd.rowsArr_get hx]
     exact (himg' k hk x hx).symm
 
-theorem g2294S_modE (a b : Nat) : Nat.mod a b = a % b := rfl
-
 theorem g2294S_hcol_eq (x : Nat) : hcol x = hcK x := by
-  simp only [hcol, hcK, cmod, CFSG.KC.Pack.strictN_eq, g2294S_modE, Nat.add_eq, Nat.mul_eq]
+  simp only [hcol, hcK, cmod, KS.QMdlK.strictN_q, CFSG.nmod_eq, Nat.add_eq, Nat.mul_eq]
 
 theorem g2294S_stepCol_eq (c s : Nat) :
     ((c % cmod () * 1000003 + c % cmod ()) % cmod () * 1000003 + s) % cmod () = stepCol c s := by
-  simp only [stepCol, cmK, cmod, g2294S_modE, Nat.add_eq, Nat.mul_eq]
+  simp only [stepCol, cmK, cmod, CFSG.nmod_eq, Nat.add_eq, Nat.mul_eq]
 
 theorem g2294S_rowLt {n d : Nat} {R : Nat → Nat} (hd : 0 < d)
     (hrow : ∀ x < n, rowOK n d R x = true) : ∀ x < n, ∀ i < d, rg (R x) i < n := by
   intro x hx i hi
   have h := hrow x hx
   unfold rowOK at h
-  rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.band_iff, Nat.blt_eq] at h
+  rw [CFSG.KC.Pack.strictB_eq, band_true, Nat.blt_eq] at h
   obtain ⟨h1, h2⟩ := h
   have hinc : ∀ j, j + 1 < d → rg (R x) j < rg (R x) (j + 1) := fun j hj => by
     have := CFSG.KC.Pack.allN_spec h2 j (by change j < d - 1; omega)
@@ -294,9 +294,6 @@ theorem g2294S_nbr {n d : Nat} {R : Nat → Nat} {C H v : Nat}
   exact congrArg List.sum (List.map_congr_left fun i hi =>
     g2294S_hashAt hH (hrow' v hv i (List.mem_range.1 hi)))
 
-theorem g2294S_idA {n v : Nat} (hv : v < n) : (idA n)[v]! = v := by
-  rw [idA, getElem!_pos _ v (by simpa using hv), Array.getElem_ofFn]
-
 theorem g2294S_unpackC_ofFn {n C v : Nat} (hv : v < (unpackC n C).size) :
     (unpackC n C)[v]'hv = cs C v := by
   simp only [unpackC, Array.getElem_ofFn]
@@ -317,7 +314,7 @@ theorem step_sound {n d : Nat} {R : Nat → Nat} {C H C' : Nat} (hd : 0 < d)
     have hv : v < n := by simpa [stepT] using hv1
     rw [g2294S_unpackC_ofFn hv2, g2294S_round (hC v hv)]
     simp only [stepT, Array.getElem_ofFn]
-    rw [g2294S_idA hv, unpackC_get hv, g2294S_nbr (g2294S_rowLt hd hrow) hH hv]
+    rw [Monster.B.Co2.idA_get hv, unpackC_get hv, g2294S_nbr (g2294S_rowLt hd hrow) hH hv]
     exact g2294S_stepCol_eq _ _
 
 theorem g2294S_strictIncr : ∀ l : List Nat, l.Pairwise (· < ·) → strictIncr l = true

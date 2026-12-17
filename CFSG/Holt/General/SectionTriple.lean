@@ -19,7 +19,7 @@ abbrev sectionSet (B : Subgroup G) (z : G) (α : Ω) : Set Ω :=
   orbit (sectionGroup B z) α
 
 @[expose] def sectionInvolution (B : Subgroup G) (z : G) : sectionGroup B z :=
-  ⟨z, mem_sup_right (mem_zpowers z)⟩
+  ⟨z, Subgroup.mem_sup_right (mem_zpowers z)⟩
 
 @[expose] def sectionPoint (B : Subgroup G) (z : G) (α : Ω) : sectionSet B z α :=
   ⟨α, mem_orbit_self α⟩

@@ -12,28 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open
 
-private lemma nsPump_ggNbr_one_bot {G : Type} [Group G] [Finite G] (p : ℕ) (B : Subgroup G) (y : G)
-    (K : Subgroup G) : ¬ GGNbr p B 1 ⊥ ⊥ y K := by
-  intro h
-  obtain ⟨-, hneigh⟩ := h
-  obtain ⟨-, -, hnc⟩ := hneigh
-  exact hnc (by
-    rw [Subgroup.zpowers_one_eq_bot, Subgroup.commutator_bot_right]
-    exact bot_le)
-
-private lemma nsPump_ggAInf_one_bot {G : Type} [Group G] [Finite G] (p : ℕ) (B Bs L : Subgroup G) :
-    ggAInf p B Bs 1 L ⊥ ⊥ = ggAutomizer L Bs := by
-  rw [ggAInf]
-  have hbot : (⨆ (y : G) (K : Subgroup G) (_ : GGNbr p B 1 ⊥ ⊥ y K), ggAutomizer K Bs) = ⊥ := by
-    apply iSup_eq_bot.mpr
-    intro y
-    apply iSup_eq_bot.mpr
-    intro K
-    apply iSup_eq_bot.mpr
-    intro hNbr
-    exact (nsPump_ggNbr_one_bot p B y K hNbr).elim
-  rw [hbot, sup_bot_eq]
-
 theorem ggSecFivePumpNbrInput_split :
     ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Subgroup G)
       (𝒦 : Finset (Subgroup G)), GGSecFiveRouteCfg' p B Bs x L D J 𝒦 → GGSplitLie p L →
@@ -70,7 +48,7 @@ theorem ggSecFivePumpNbrInput_split :
     · exact h.isWeylMatrix
   ·
     rintro ⟨e, -⟩
-    have hAInf := nsPump_ggAInf_one_bot (G := G) p B Bs K
+    have hAInf := ct_pl_ggAInf_one_bot (G := G) p B Bs K
     have hle : ggAutomizer K Bs ≤ ggAInf p B Bs 1 K ⊥ ⊥ := by rw [hAInf]
     let f' : (CoxeterMatrix.G₂).Group ≃* ↥(ggAInf p B Bs 1 K ⊥ ⊥) :=
       e.trans (MulEquiv.subgroupCongr hAInf.symm)
@@ -79,7 +57,7 @@ theorem ggSecFivePumpNbrInput_split :
       (ιL := Fin (ggU t n f).D.rank)
       (ML := CFSG.LieType.RootSystem.coxeterMatrix (ggU t n f).D.isFiniteType)
       htype ⟨ε, hrefl⟩ hle f'
-    exact hcontra ⟨Equiv.refl (Fin 2), by ext i j; simp [CoxeterMatrix.reindex_apply]⟩
+    exact hcontra ⟨Equiv.refl (Fin 2), by ext i j; simp⟩
 
 end CFSG.StandardType
 

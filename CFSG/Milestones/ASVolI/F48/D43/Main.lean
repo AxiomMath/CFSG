@@ -7,6 +7,7 @@ public import CFSG.Milestones.ASVolI.F48.Rest.EngQE
 public import CFSG.Milestones.ASVolI.F48.Rest.G23Lie
 public import CFSG.Milestones.ASVolI.F48.Small.Base
 public import CFSG.Milestones.ASVolI.F48.Small.Rel
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -24,7 +25,7 @@ theorem burnsideF48d_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
         (M₁ = burnsideF48d_P2.map θ.toMonoidHom ∧ M₂ = burnsideF48d_P1.map θ.toMonoidHom)) := by
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := burnsideF48d_equiv_X _ hyp.model
   subst hGp
   obtain ⟨ε, hεB, hε⟩ := burnsideF48t_identify ε₀ burnsideF48d_sylow burnsideF48d_B_eq'
@@ -48,7 +49,7 @@ theorem burnsideF48d_small_D4tw_three_top (h45 : F_4_5) (h46 : F_4_6)
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨θ, hBθ, hor⟩ := burnsideF48d_chart hyp hGp
   subst hGp
   have hcardE : Nat.card E = 20560831566912 := by
@@ -66,7 +67,7 @@ theorem burnsideF48d_small_D4tw_three_top (h45 : F_4_5) (h46 : F_4_6)
   have hcB : Nat.card ↥(M₁ ⊓ M₂) = 27634932 := by
     rw [hBθ, Subgroup.card_map_of_injective θ.injective, burnsideF48d_card_B]
   have hK'card : Nat.card ↥K' = Nat.card ↥burnsideF48d_T := by
-    rw [burnsideF48d_card_T]
+    rw [CFSG.ASVolI.burnsideF48d_card_lvT]
     rw [hcS, hcB] at hKS
     norm_num at hKS
     omega

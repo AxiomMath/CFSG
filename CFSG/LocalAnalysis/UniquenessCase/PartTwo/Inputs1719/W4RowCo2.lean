@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowHeisOut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowIndex
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2Model
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +52,7 @@ theorem w4Thm11_1RowM_Co2_holds :
   · obtain ⟨x, y, w, h, hy, hinv⟩ := Co2Engine.heis_conj hA D.heisA
     have h1 := W4Row.two_pow_le_index_sq_of_inner_heisCfg hW' e (p := 3) (n := 1) (by norm_num)
       (by rw [hZ1]; norm_num) htL ht2 h hy hinv
-    rw [Co2Engine.orderOf_two_zmod_three_co2] at h1
+    rw [orderOf_two_zmod_three] at h1
     calc 2 ^ (2 * 6) = 2 ^ ((3 - 1) * 3 ^ 1 * 2) := by norm_num
       _ ≤ _ := h1
   · have hB : ∃ (x y : Fin (0 + 1) → ↥co2P) (w : ↥co2P),
@@ -63,7 +65,7 @@ theorem w4Thm11_1RowM_Co2_holds :
     obtain ⟨x, y, w, h, hy, hinv⟩ := hB
     have h1 := W4Row.two_pow_le_index_sq_of_inner_heisCfg hW' e (p := 5) (n := 0) (by norm_num)
       (by rw [hZ1]; norm_num) htL ht2 h hy hinv
-    rw [Co2Engine.orderOf_two_zmod_five_co2] at h1
+    rw [orderOf_two_zmod_five] at h1
     exact (Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

@@ -5,6 +5,9 @@ public import CFSG.LargeExtraspecial.AS35WL4
 public import CFSG.LargeExtraspecial.AS35WU4
 public import CFSG.LargeExtraspecial.AS35WSp4Gen
 public import CFSG.GH74.GLS.Stage2.Local.P34Sp4Cls
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -83,7 +86,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 theorem AlmostSimpleLocal.false_of_lieModel_psl_five {T : Type} [Group T] {u : T}
     (h : AlmostSimpleLocal T u) {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hq : p ^ f % 4 = 3)
     (hM : LieModel T .PSL 5 p f) : False := by
-  have hp2 : p ≠ 2 := CFSG.LargeExtraspecial.AS35W.ne_two_of_mod_four hf (Or.inl hq)
+  have hp2 : p ≠ 2 := ne_two_of_pow_mod_four hf (Or.inl hq)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hM
   have hz' := h.map e
   obtain ⟨g, hg⟩ := proj_surjective 5 K (e u)
@@ -118,7 +121,7 @@ open CFSG.GH74.GLS.Stage2.Signalizer CFSG.ClassicalGroups.UnitaryFlag in
 theorem AlmostSimpleLocal.false_of_lieModel_psu_five {T : Type} [Group T] {u : T}
     (h : AlmostSimpleLocal T u) {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hq : p ^ f % 4 = 1)
     (hM : LieModel T .PSU 5 p f) : False := by
-  have hp2 : p ≠ 2 := CFSG.LargeExtraspecial.AS35W.ne_two_of_mod_four hf (Or.inr hq)
+  have hp2 : p ≠ 2 := ne_two_of_pow_mod_four hf (Or.inr hq)
   obtain ⟨K, _, _, hdat, -, ⟨e⟩⟩ := Odd87.exists_unitaryData_equiv hp hf hM
   have hz' := h.map e
   have hz2 : e u ^ 2 = 1 := by
@@ -177,7 +180,7 @@ theorem AlmostSimpleLocal.false_of_lieModel_psp_two {T : Type} [Group T] [Finite
       exact hqL.trans hLdvd
     rcases eq_three_or_five_of_pow_dvd_nine_sixty hp hp2 hf hq960 with h3 | h5
     · obtain ⟨M, hM1, hMperf, hMcard⟩ := hz''.exists_perfect
-      have hML := perfect_le_L (two_ne_zero_of_odd_card hodd) hM1 hMperf
+      have hML := perfect_le_L (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd) hM1 hMperf
       have hle : Nat.card ↥M ≤ Nat.card ↥(Lsub K) :=
         Nat.card_le_card_of_injective _ (Subgroup.inclusion_injective hML)
       rw [CFSG.GH74.GLS.Stage2.Local.P34.card_Lsub hodd, hMcard, hK, h3] at hle

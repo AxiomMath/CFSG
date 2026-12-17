@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.GroupTheory.WeirSylow.Symplectic
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePspFrame
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslNonab
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem factorization_card_projSp {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {n : 
   have hP : Nat.card (StatedProj (StatedSp n K)) ≠ 0 := Nat.card_pos.ne'
   have hZ0 : Nat.card ((StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K)) ≠ 0 :=
     Nat.card_pos.ne'
-  rw [hcard, Nat.factorization_mul hP hZ0, Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul hP hZ0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hZ, add_zero]
 
 theorem wcOn_projSp {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K : Type} [Field K] [Finite K]

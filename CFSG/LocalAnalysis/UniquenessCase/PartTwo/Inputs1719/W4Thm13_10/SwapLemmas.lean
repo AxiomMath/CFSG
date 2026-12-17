@@ -27,7 +27,7 @@ theorem commSub_commSub_ne_bot_of_swap {W : Type} [CommGroup W] [Finite W]
     ext x
     simp
   have hKK : K.map (MulAut.conj t).toMonoidHom = L := by
-    have h1 := CFSG.Quasithin.B19.map_conj_map_conj L t t
+    have h1 := Asc81c.Pf.map_conj_map_conj L t t
     rw [ht, hcomp, Subgroup.map_id, ← hK] at h1
     exact h1
   have hfix : (fixV K).map t.toMonoidHom = fixV L :=

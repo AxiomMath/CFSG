@@ -86,7 +86,7 @@ theorem card_autOn_of_lieModel {K W : Subgroup G} (hK : LieModel (O2Q K) .PSL 3 
 theorem not_equiv_SL4_of_lieModel (hL34 : Vol2.Ch11.SecA.FactL34) {X : Type} [Group X]
     (hX : LieModel X .PSL 3 2 2) : ¬ Nonempty (X ≃* SpecialLinearGroup (Fin 4) (ZMod 2)) := by
   rintro ⟨e⟩
-  obtain ⟨-, F, _, _, hF, ⟨e'⟩⟩ := CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hX
+  obtain ⟨-, F, _, _, hF, ⟨e'⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX
   have hF4 : Nat.card F = 4 := by rw [hF]; norm_num
   let f : SpecialLinearGroup (Fin 3) F →* SpecialLinearGroup (Fin 4) (ZMod 2) :=
     (e.toMonoidHom.comp e'.symm.toMonoidHom).comp

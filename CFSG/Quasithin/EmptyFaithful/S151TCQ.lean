@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.EmptyFaithful.S151V2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem c134Q_eq_blockU {L R : Subgroup G} (hperf : ⁅L, L⁆ = L)
   have hQdef : c134Q G₀ L = ⁅P, L⁆ := rfl
   rw [hQdef]
   have hQN : G₀ ≤ Subgroup.normalizer ((⁅P, L⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hPN hx) (hG₀N hx)
+    mem_normalizer_commutator' (hPN hx) (hG₀N hx)
   have hQL : ⁅P, L⁆ ≤ L := by
     rw [Subgroup.commutator_le]
     intro x hx l hl
@@ -48,9 +50,9 @@ theorem c134Q_eq_blockU {L R : Subgroup G} (hperf : ⁅L, L⁆ = L)
   apply le_antisymm
   ·
     have hPQ : P ≤ Subgroup.normalizer ((⁅⁅P, L⁆, L⁆ : Subgroup G) : Set G) := fun x hx =>
-      normalizer_commutator (hQN (hPG₀ hx)) (hG₀N (hPG₀ hx))
+      mem_normalizer_commutator' (hQN (hPG₀ hx)) (hG₀N (hPG₀ hx))
     have hLQ' : L ≤ Subgroup.normalizer ((⁅⁅P, L⁆, L⁆ : Subgroup G) : Set G) := fun x hx =>
-      normalizer_commutator (hQN (hLG₀ hx)) (hG₀N (hLG₀ hx))
+      mem_normalizer_commutator' (hQN (hLG₀ hx)) (hG₀N (hLG₀ hx))
     have key : ⁅⁅L, L⁆, P⁆ ≤ ⁅⁅P, L⁆, L⁆ :=
       s151v_three_subgroups_le (H₁ := L) (H₂ := L) (H₃ := P) (N := ⁅⁅P, L⁆, L⁆) hLQ' hLQ' hPQ
         (by rw [Subgroup.commutator_comm L P]) (by exact le_rfl)

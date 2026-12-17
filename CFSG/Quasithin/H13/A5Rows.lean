@@ -22,7 +22,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Fischer.Pairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
@@ -32,7 +31,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -58,9 +56,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -91,7 +94,7 @@ theorem eq_commutator_of_simple {G L J : Subgroup (MulAut V)} (hB4 : B4Hyp G L) 
   have hnorm : (L.subgroupOf ⁅J, J⁆).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (hGL (hJG (B5.commutator_le_self _ g.2))) _).mp hx
+    exact (Subgroup.mem_normalizer_iff.mp (hGL (hJG (Subgroup.commutator_le_self _ g.2))) _).mp hx
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (L.subgroupOf ⁅J, J⁆) with hbot | htop
   · exfalso
     have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hq
@@ -107,7 +110,7 @@ theorem eq_commutator_ffJ (hV : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V)
     (hB4 : B4Hyp G L) (hs : IsSimpleGroup ↥⁅ffJ G, ffJ G⁆)
     (h2 : 2 ∣ Nat.card ↥⁅ffJ G, ffJ G⁆) : L = ⁅ffJ G, ffJ G⁆ := by
   have h2' : 2 ∣ Nat.card ↥(ffJ G) :=
-    h2.trans (Subgroup.card_dvd_of_le (B5.commutator_le_self _))
+    h2.trans (Subgroup.card_dvd_of_le (Subgroup.commutator_le_self _))
   exact eq_commutator_of_simple hB4 (Vol2.Ch10.SecA.le_ffJ_of_two_dvd hV hB4 h2') (B6.ffJ_le G) hs
 
 theorem rowType_of_rows
@@ -120,7 +123,7 @@ theorem rowType_of_rows
   ·
     obtain ⟨π, hπ⟩ := asSp4S6 _ _ _ _ hSp
     obtain ⟨e⟩ := nonempty_mulEquiv_of_realizesVia (G64.symDn_faithful (by norm_num)) hπ
-    obtain ⟨f⟩ := nonempty_commutator_equiv_alternating (by norm_num) e
+    obtain ⟨f⟩ := commutator_equiv_alternating (by norm_num) e
     have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
     have h2 : 2 ∣ Nat.card ↥⁅ffJ G, ffJ G⁆ := by
@@ -156,7 +159,7 @@ theorem rowType_of_rows
   ·
     obtain ⟨K, _, _, hK, π, hπ⟩ := hG2'
     have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizesVia (zornQ_faithful (B5.commutator_le_self _)) hπ
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizesVia (zornQ_faithful (Subgroup.commutator_le_self _)) hπ
     obtain ⟨g⟩ := nonempty_g2Two_commutator_equiv hK2
     exact Or.inr (Or.inr (Or.inr ⟨(e.trans g).trans u33EquivSubG2.symm⟩))
 
@@ -181,7 +184,7 @@ theorem two_le_pRank_three {X : Type*} [Group X] [Finite X] {x y : X} (hx : x ^ 
     (hy : y ^ 3 = 1) (hxy : x * y = y * x) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hy2 : y ≠ x)
     (hy3 : y ≠ x ^ 2) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine A3Facts.two_le_pRank_of_gens hx hy hxy hx1 fun n hn => ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n hn => ?_
   have hmod : x ^ n = x ^ (n % 3) := by
     conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hx, one_pow, one_mul]
   rw [hmod] at hn
@@ -246,7 +249,7 @@ theorem two_le_pRank_subG2
     rintro _ (rfl | rfl)
     · exact g2a.2
     · exact g2b.2)
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have : Finite ↥subG2 := Finite.of_equiv _ u33EquivSubG2.toEquiv
   let S : Subgroup ↥(cayleyGroup (ZMod 2)) := subG2.subgroupOf (cayleyGroup (ZMod 2))
   let eS : ↥S ≃* ↥subG2 := Subgroup.subgroupOfEquivOfLe hle

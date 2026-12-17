@@ -11,6 +11,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152L27F
 public import CFSG.Quasithin.EmptyFaithful.S152L27G
 public import CFSG.Quasithin.EmptyFaithful.S152L27Insp
 public import CFSG.Quasithin.EmptyFaithful.S152L27Main
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem stageLemma15227TwoW_of_good (h1519 : StageLemma1519) (h15111 : StageLemm
   have hV16 : Nat.card (V154 T Mc M) = 16 := (h15201 G T Mc M hs).card
   have hT2 : IsPGroup 2 T := hs.qtfe.sylow.1
   have hsyl : ∀ P : Subgroup G, T ≤ P → IsSylowTwoOf T P := fun P hTP =>
-    isSylowTwoOf_of_le151 hs.qtfe.sylow hTP
+    isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTP
   have hchar : CharTwo Mc :=
     charTwo_of_inH' hs.qtfe.qtke hs.qtfe.sylow (inH_of_inM hs.qtfe.inM_mc)
   set Z : Subgroup G := quasithinOmegaOneCenter T with hZdef
@@ -67,7 +68,7 @@ theorem stageLemma15227TwoW_of_good (h1519 : StageLemma1519) (h15111 : StageLemm
   have hVMc : V ≤ Mc := hVT.trans hTMc
   have hVTn : ∀ t ∈ T, ∀ v ∈ V, t * v * t⁻¹ ∈ V := fun t ht v hv =>
     (Subgroup.mem_normalizer_iff.mp (hVn (hTM ht)) v).mp hv
-  have hZT : Z ≤ T ⊓ Subgroup.centralizer (T : Set G) := quasithinOmegaOneCenter_le_center T
+  have hZT : Z ≤ T ⊓ Subgroup.centralizer (T : Set G) := SzF53B2.B2Base.zb_le_S T
   have hZ2 : IsPGroup 2 Z := hT2.to_le (hZT.trans inf_le_left)
   have hZc : ∀ g ∈ Mc, ∀ z ∈ Z, g * z * g⁻¹ = z := by
     intro g hg z hz
@@ -92,7 +93,7 @@ theorem stageLemma15227TwoW_of_good (h1519 : StageLemma1519) (h15111 : StageLemm
       (fun t ht z hz => by
         have := Subgroup.mem_centralizer_iff.mp (hZT hz).2 t ht
         rw [this]; group)
-      (fun a ha b hb => F7.isElemAbelian_comm hZSab ha hb) hcase t ht
+      (fun a ha b hb => StandardType.a8nr_comm_of_mem hZSab ha hb) hcase t ht
   have hO3 : ∀ W : Subgroup G, W ≤ Mc → Mc ≤ Subgroup.normalizer (W : Set G) → ¬ 3 ∣ Nat.card W →
       W ≤ M ⊓ Mc := fun W hWMc hWn hW3 =>
     le_inf (normal_threePrime_le_M152 hs h15208 hWMc hWn hW3) hWMc

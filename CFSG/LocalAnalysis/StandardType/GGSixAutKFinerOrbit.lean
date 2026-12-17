@@ -86,7 +86,7 @@ theorem ggAKF_le_normalizer_of_alt_five (hS : GGAltFiveCentreInput) {G : Type} [
   classical
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   by_contra hnot
-  obtain ⟨y, hyBs, hyN⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hyBs, hyN⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hL₁X : IsComponentOf L₁ (ggG0 5 B x L D J ⊓ Subgroup.centralizer {b}) := hpair.2.2.1
   have hq : CFSG.Assembly.IsQuasisimple ↥L₁ := hL₁X.2.2
   have hBs1 : Bs ≠ ⊥ := fun h => hpair.2.1 (by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.L34CIT.PointsLines
 public import CFSG.GroupTheory.AlternatingFive.SylowTwo
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -404,9 +405,9 @@ theorem eq_line_of_two_points_geom (C : Config A) [Finite A]
   have hfN : (f : A) ∈ normalizer ((MulAut.conj a • C.L : Subgroup A) : Set A) :=
     C.line_le_normalizer_point hXY' f.2.2
   have hze : IsPGroup 2 ↥(Subgroup.zpowers (e : A)) :=
-    (CFSG.Open.isElemAbelian_zpowers (p := 2) (by simpa [pow_two] using he2)).isPGroup
+    (isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by simpa [pow_two] using he2)).isPGroup
   have hzf : IsPGroup 2 ↥(Subgroup.zpowers (f : A)) :=
-    (CFSG.Open.isElemAbelian_zpowers (p := 2) (by simpa [pow_two] using hf2)).isPGroup
+    (isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by simpa [pow_two] using hf2)).isPGroup
   have hzf_norm : Subgroup.zpowers (f : A) ≤
       normalizer (Subgroup.zpowers (e : A) : Set A) := by
     rw [Subgroup.le_normalizer_iff]

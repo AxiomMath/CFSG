@@ -6,8 +6,9 @@ public import Certificates.Kernel.Co3Tw.CcChk
 public import CFSG.Certificates.Kernel.Common.ForallChunks
 public import CFSG.Certificates.Kernel.F4Planes.Model
 public import CFSG.RankThree.Asc83Table.E9
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.RankThree.Native.ChainCentralizerD
+import Certificates.Kernel.Co3Five.Checks
+import CFSG.Shared.Certificates.Kernel.Sporadic.Co3.C
 
 public section
 
@@ -62,18 +63,16 @@ theorem Tp_inj {i j : Nat} (hi : i < 2187) (hj : j < 2187) (h : Tp i = Tp j) : i
   have e := hb.1 (a₁ := ⟨i, hi⟩) (a₂ := ⟨j, hj⟩) (Subtype.ext h)
   exact congrArg Fin.val e
 
-theorem prep_one : Orb.PRep 276 9 (pidn 276 9) 1 := Orb.prep_pidn (by norm_num) (by norm_num)
-
 theorem ord3K_iff {p : Nat} (hp : PP 276 9 p) : ord3K p = true ↔ ppK p ^ 3 = 1 ∧ ppK p ≠ 1 := by
   have hpb := CFSG.KC.Misc.ArrEnum.permB_of_pp hp
-  have hid : PP 276 9 (pidn 276 9) := PP.id szW
+  have hid : PP 276 9 (pidn 276 9) := PP.id KernelCo3Five.kW
   have h3 := hp.mul (hp.mul hp)
   have e1 : Nat.beq (pcomp 276 9 (mask 9) p (pcomp 276 9 (mask 9) p p)) (pidn 276 9) = true ↔
       ppK p ^ 3 = 1 := by
     rw [← eqA_PP h3 hid, eqA_iff (Orb.rep_unpack (prep_mul (prep_ppK hpb)
-      (prep_mul (prep_ppK hpb) (prep_ppK hpb)))) (Orb.rep_unpack prep_one), pow_three]
+      (prep_mul (prep_ppK hpb) (prep_ppK hpb)))) (Orb.rep_unpack KernelCo3Cent.prep_one), pow_three]
   have e2 : Nat.beq p (pidn 276 9) = true ↔ ppK p = 1 := by
-    rw [← eqA_PP hp hid, eqA_iff (Orb.rep_unpack (prep_ppK hpb)) (Orb.rep_unpack prep_one)]
+    rw [← eqA_PP hp hid, eqA_iff (Orb.rep_unpack (prep_ppK hpb)) (Orb.rep_unpack KernelCo3Cent.prep_one)]
   unfold ord3K
   rw [Bool.and_eq_true, e1, Bool.not_eq_true', Bool.eq_false_iff, Ne, e2]
 
@@ -88,13 +87,11 @@ theorem cntO3_eq (N : Nat) (T : Nat → Nat) :
     rw [e, ih, List.range_succ, List.filter_append, List.length_append]
     by_cases h : ord3K (T N) = true <;> simp [h]
 
-theorem sN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem lenK_eq : ∀ L : List Nat, CFSG.KC.Co3Tw.lenK L = L.length
   | [] => rfl
   | a :: L => by
     change strictN (CFSG.KC.Co3Tw.lenK L) Nat.succ = _
-    rw [sN_eq, lenK_eq L]
+    rw [CFSG.KS.PF.strictN_eqP, lenK_eq L]
     rfl
 
 theorem cntR_eq (r : Nat) : ∀ L : List Nat,
@@ -102,7 +99,7 @@ theorem cntR_eq (r : Nat) : ∀ L : List Nat,
   | [] => rfl
   | d :: L => by
     change strictN (cntR r L) (fun c => nIf(Nat.beq (fld(d, 12, 4095)) r, Nat.succ c, c)) = _
-    rw [sN_eq, cntR_eq r L, List.filter_cons]
+    rw [CFSG.KS.PF.strictN_eqP, cntR_eq r L, List.filter_cons]
     cases Nat.beq (fld(d, 12, 4095)) r <;> rfl
 
 theorem hTp : ∀ i < 2187, Orb.PRep 276 9 (EP.T i) (Tp i) ∧ Tp i ∈ co3P :=
@@ -122,14 +119,14 @@ theorem cube_of_cubeB {p : Nat} {X : Equiv.Perm (Fin 276)} (hp : Orb.PRep 276 9 
 
 theorem idB_of_one {p : Nat} (hp : Orb.PRep 276 9 p 1) : idB 9 (mask 9) Co3C.BP 7 p = true := by
   refine Orb.allN_iff.2 fun t ht => ?_
-  rw [sB_eq, Nat.beq_eq, prep_at hp (bp_lt t ht)]
+  rw [CFSG.KS.PF.strictB_eqP, Nat.beq_eq, prep_at hp (bp_lt t ht)]
   rfl
 
 @[expose] noncomputable def Xr (r : Nat) : Equiv.Perm (Fin 276) := Tp (f12 PD.rp r)
 
 theorem Xr_ord {r : Nat} (hr : r < 58) : Xr r ^ 3 = 1 ∧ Xr r ≠ 1 := by
   have h := Orb.allN_iff.1 ch431008o3 r hr
-  rw [sB_eq, bA_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨hp, hm⟩ := hTp _ (hRP r hr)
   refine ⟨cube_of_cubeB hp hm h.1, fun h1 => ?_⟩
   have hp1 : Orb.PRep 276 9 (EP.T (f12 PD.rp r)) 1 := by
@@ -143,12 +140,12 @@ theorem crFacts : List.Pairwise (· < ·) (PD.cr.map jOf) ∧ ∀ d ∈ PD.cr, 0
     Tp (Nat.shiftRight d 24) * Tp (jOf d) =
       Tp (f12 PD.rp (fld(d, 12, 4095))) * Tp (Nat.shiftRight d 24) := by
   have h := ch431008cr
-  rw [bA_eq, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact crChk_sound sepCo3 hTp hRP PD.cr 0 h.1
 
 theorem cr_len : PD.cr.length = 890 := by
   have h := ch431008cr
-  rw [bA_eq, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   rw [← lenK_eq]
   exact Nat.eq_of_beq_eq_true h.2
 
@@ -200,11 +197,11 @@ theorem prep_ppow {p : Nat} {g : Equiv.Perm (Fin 276)} (hg : Orb.PRep 276 9 p g)
     ∀ e, Orb.PRep 276 9 (ppow 276 9 (mask 9) (pidn 276 9) p e) (g ^ e)
   | 0 => by
     rw [pow_zero]
-    exact prep_one
+    exact KernelCo3Cent.prep_one
   | e + 1 => by
     change Orb.PRep 276 9 (strictN (ppow 276 9 (mask 9) (pidn 276 9) p e)
       (fun q => pcomp 276 9 (mask 9) p q)) _
-    rw [sN_eq, pow_succ']
+    rw [CFSG.KS.PF.strictN_eqP, pow_succ']
     exact prep_mul hg (prep_ppow hg e)
 
 @[expose] noncomputable def Dk (k d : Nat) : Equiv.Perm (Fin 276) :=
@@ -232,7 +229,7 @@ theorem dOK_fields {X Y DP : Nat} {x y : Equiv.Perm (Fin 276)} (hx : Orb.PRep 27
     ∀ d < 8, Orb.PRep 276 9 (fNW 276 9 DP d) (x ^ ((d + 1) % 3) * y ^ ((d + 1) / 3)) := by
   intro d hd
   unfold dOK at h
-  rw [bA_eq, bA_eq, bA_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   have e := Nat.eq_of_beq_eq_true (Orb.allN_iff.1 h.2.2 d hd)
   rw [show fNW 276 9 DP d = _ from e]
   exact prep_mul (prep_ppow hx _) (prep_ppow hy _)
@@ -258,7 +255,7 @@ theorem prFacts {r : Nat} (hr : r < 58) :
       (nthL PD.pr r).length * f12 PD.cn r = 2187 := by
   have h := prAll r hr
   unfold prR at h
-  rw [sB_eq, bA_eq, Bool.and_eq_true] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   obtain ⟨hp, hm⟩ := hTp _ (hRP r hr)
   have hs := prChk_sound sepCo3 hTp hC hD hp hm (nthL PD.pr r) 0 h1
@@ -440,12 +437,12 @@ theorem prep_eq_of_beq {p q : Nat} {g h : Equiv.Perm (Fin 276)} (hg : Orb.PRep 2
 theorem card_DK_le {k : Nat} (hk : k < 7) : Nat.card (DK k) ≤ 9 := by
   have h := dOK_k hk
   unfold dOK at h
-  rw [bA_eq, bA_eq, bA_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨hx3, hy3⟩, hxy, -⟩ := h
   have px := prep_ppK (gk k hk).1
   have py := prep_ppK (gk k hk).2
   exact CFSG.KC.F4Planes.card_closure_pair_le (prep_eq_of_beq (prep_mul px py) (prep_mul py px) hxy)
-    (prep_eq_of_beq (prep_ppow px 3) prep_one hx3) (prep_eq_of_beq (prep_ppow py 3) prep_one hy3)
+    (prep_eq_of_beq (prep_ppow px 3) KernelCo3Cent.prep_one hx3) (prep_eq_of_beq (prep_ppow py 3) KernelCo3Cent.prep_one hy3)
 
 theorem closed_of_le_P (E : Subgroup (Equiv.Perm (Fin 276))) (hEP : E ≤ P)
     (h3 : ∀ x ∈ E, x ^ 3 = 1) (hab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hc : Nat.card E = 9)

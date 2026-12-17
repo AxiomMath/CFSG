@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec4ClassesTwo
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.Manning
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -38,17 +40,8 @@ theorem card_eq_ncard_conj_mul {G : Type*} [Group G] [Finite G] (K : Subgroup G)
         rw [h, mul_inv_cancel_right]⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  rw [← manning_card_orbit_mul_card_stabilizer (M := K) x, Nat.card_congr e, ← horb,
+  rw [← manning_card_orbit_mul_card_stabilizer (G := K) x, Nat.card_congr e, ← horb,
     Nat.card_coe_set_eq]
-
-theorem conj_mem_normalizer_map {G : Type*} [Group G] {X : Subgroup G} {g m : G}
-    (hm : m ∈ normalizer (X : Set G)) :
-    g * m * g⁻¹ ∈ normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  rw [Model.mem_map_conj_iff, Model.mem_map_conj_iff, (mem_normalizer_iff.1 hm) (g⁻¹ * h * g)]
-  have e : g⁻¹ * (g * m * g⁻¹ * h * (g * m * g⁻¹)⁻¹) * g = m * (g⁻¹ * h * g) * m⁻¹ := by group
-  rw [e]
 
 theorem card_normalizer_map_conj {G : Type*} [Group G] [Finite G] (X : Subgroup G) (g : G) :
     Nat.card (normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) =
@@ -58,13 +51,13 @@ theorem card_normalizer_map_conj {G : Type*} [Group G] [Finite G] (X : Subgroup 
     intro Y a
     let f : normalizer (Y : Set G) →
         normalizer ((Y.map (MulAut.conj a).toMonoidHom : Subgroup G) : Set G) :=
-      fun m => ⟨a * m * a⁻¹, conj_mem_normalizer_map m.2⟩
+      fun m => ⟨a * m * a⁻¹, conj_mem_normalizer_map_conj m.2⟩
     refine Nat.card_le_card_of_injective f fun m₁ m₂ h => Subtype.ext ?_
     have h' : a * (m₁ : G) * a⁻¹ = a * m₂ * a⁻¹ := congrArg Subtype.val h
     simpa using h'
   apply le_antisymm _ (key X g)
   have h := key (X.map (MulAut.conj g).toMonoidHom) g⁻¹
-  rwa [Model.map_conj_map_conj, inv_mul_cancel, Model.map_conj_one] at h
+  rwa [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at h
 
 namespace Data
 
@@ -87,7 +80,7 @@ theorem Hyp.card_eq_two_mul_map
   have hker : d.ρ.ker ≤ K' := by
     intro x hx
     have hxG : (x : G) ∈ d.ρ.ker.map (centralizer ({d.t} : Set G)).subtype := ⟨x, hx, rfl⟩
-    rw [Model.ker_ρ_eq_zpowers_of_hyp hd, Model.mem_zpowers_of_orderOf_two hd.t_two] at hxG
+    rw [Model.ker_ρ_eq_zpowers_of_hyp hd, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.t_two] at hxG
     rw [mem_subgroupOf]
     rcases hxG with h | h
     · rw [h]
@@ -339,10 +332,10 @@ theorem Hyp.ncard_tG_A
           rfl
         · left; right
           rw [hS₂, h11]
-          exact ⟨d.t * s, ⟨⟨hz, mem_sup_left he⟩, hez⟩, (htt s)⟩
+          exact ⟨d.t * s, ⟨⟨hz, Subgroup.mem_sup_left he⟩, hez⟩, (htt s)⟩
       · right
         rw [hS₃, h10]
-        exact ⟨d.t * s, ⟨hv, mem_sup_left he⟩, (htt s)⟩)
+        exact ⟨d.t * s, ⟨hv, Subgroup.mem_sup_left he⟩, (htt s)⟩)
     (by
       rw [Set.disjoint_singleton]
       intro h
@@ -449,8 +442,8 @@ theorem Hyp.ncard_tG_B
       · left; left; right
         refine ⟨d.t * s, ?_, htt s⟩
         rw [hz3]
-        exact ⟨hz, mem_sup_left he⟩
-      · have hvB : d.t * s ∈ d.vL ∩ d.B := ⟨hv, mem_sup_left he⟩
+        exact ⟨hz, Subgroup.mem_sup_left he⟩
+      · have hvB : d.t * s ∈ d.vL ∩ d.B := ⟨hv, Subgroup.mem_sup_left he⟩
         rw [← h109] at hvB
         rcases hvB with h | h
         · left; right
@@ -492,8 +485,8 @@ theorem Hyp.map_conj_A_ne_B_of_G
     change Nat.card (normalizer (d.B : Set G)) = Nat.card (normalizer (d.A : Set G))
     rw [← h]
     exact card_normalizer_map_conj d.A g
-  have htA : d.t ∈ d.A := mem_sup_right (mem_zpowers _)
-  have htB : d.t ∈ d.B := mem_sup_right (mem_zpowers _)
+  have htA : d.t ∈ d.A := Subgroup.mem_sup_right (mem_zpowers _)
+  have htB : d.t ∈ d.B := Subgroup.mem_sup_right (mem_zpowers _)
   obtain ⟨hOA, htOA, hinvA⟩ := d.orbit_t_facts (K := d.M) le_rfl htA
   obtain ⟨hOB, htOB, hinvB⟩ := d.orbit_t_facts (K := d.N) le_rfl htB
   obtain ⟨a, b, c, ha, hb, hc, -, -, hx⟩ := hd.ncard_tG_A hOA htOA

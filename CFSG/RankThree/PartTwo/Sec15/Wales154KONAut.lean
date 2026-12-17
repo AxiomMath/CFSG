@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutCard
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK3Main
 import CFSG.LocalAnalysis.GLTheoremA.S8.I1425ONNative
 import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -138,7 +139,7 @@ private theorem false_of_outer_fix {Y : Type} [Group Y] [Finite Y] (e : Y ≃* N
       ht | ⟨-, h60⟩
     · left
       rw [← hcard, ht, card_top]
-      exact RankThree.PartTwo.Sec15.Proof15Res8Diag.card_six eE
+      exact card_six eE
     · right
       rw [← hcard, h60]
   have hF : Nat.card (Sporadic.Schreier.fixSub τ) = 175560 :=
@@ -333,7 +334,7 @@ theorem ks154ON_of_core (h : KS154ONCore) : KS154ON := by
     rintro ⟨x, hx⟩
     obtain ⟨q, rfl⟩ := QuotientGroup.mk'_surjective Z x
     have h2 : c q = τ := PerfectAutomorphisms.centerQuotientHom_injective Q
-      ((OuterAutomorphisms.centerQuotient_conj q).trans hx)
+      ((PerfectAutomorphisms.centerQuotientHom_conj q).trans hx)
     have h3 : c q = 1 := (hcZ q).mpr (hPinn q (h2 ▸ hτP))
     exact hτ1 (h2.symm.trans h3)
   exact false_of_outer_fix φ hg3 hV₀p hV₀5 hV₀C hτb2 hτbout hτbV hτbg

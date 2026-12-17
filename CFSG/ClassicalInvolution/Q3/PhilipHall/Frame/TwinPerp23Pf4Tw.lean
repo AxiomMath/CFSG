@@ -135,11 +135,11 @@ theorem twin_lifts_in_section (hP : TL4.TightBelowRPlus 3 n) (h : PerpHypS n Y R
   have hm₁ : L₁ ∈ liftFam (TwinDisc.secFam (Om R) c) := by
     have := satU_mem_liftFam (secImg_mem_secFam hKtq) (⟨hπtK, hJ₁L, hL₁⟩ :
       IsLiftOf (secImg (Om R) c J₁) L₁ (π wH))
-    rwa [TwinExitPf6.satU_eq_of_oddCore_eq_bot hO] at this
+    rwa [Q3DB.satU_three_eq_of_oddCentralizerFree hO] at this
   have hm₂ : L₂ ∈ liftFam (TwinDisc.secFam (Om R) c) := by
     have := satU_mem_liftFam (secImg_mem_secFam hK'tq) (⟨hπtK', hJ₂L, hL₂⟩ :
       IsLiftOf (secImg (Om R) c J₂) L₂ (π wH))
-    rwa [TwinExitPf6.satU_eq_of_oddCore_eq_bot hO'] at this
+    rwa [Q3DB.satU_three_eq_of_oddCentralizerFree hO'] at this
   exact ⟨L₁, L₂, hm₁, hm₂, hLne, π wH, isUniqueInvolution_liftFam_of_le hm₁ hπtK hJ₁L,
     isUniqueInvolution_liftFam_of_le hm₂ hπtK' hJ₂L⟩
 

@@ -6,6 +6,9 @@ public import CFSG.GH74.Generic.S45.LSporRu
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalOuter
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public section
 
@@ -89,28 +92,6 @@ theorem card_centralizer_of_involution_of_isSporadic_ru
   rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
   exact ht
 
-private theorem outerAux_orderOf {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (α : MulAut G) : orderOf (MulAut.congr e α) = orderOf α :=
-  MulEquiv.orderOf_eq (MulAut.congr e) α
-
-private theorem outerAux_not_mem_inner {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {α : MulAut G} (hout : α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner G) :
-    MulAut.congr e α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner H := by
-  intro hin
-  rw [← CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e] at hin
-  obtain ⟨a, ha, hae⟩ := hin
-  exact hout (by rw [← (MulAut.congr e).injective hae]; exact ha)
-
-private theorem outerAux_card_fixed {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (α : MulAut G) :
-    Nat.card {x : G // α x = x} = Nat.card {y : H // MulAut.congr e α y = y} := by
-  have hG : Nat.card {x : G // α x = x} = Nat.card ↥(fixSub α) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun x => mem_fixSub.symm)
-  have hH : Nat.card {y : H // MulAut.congr e α y = y} =
-      Nat.card ↥(fixSub (MulAut.congr e α)) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun y => mem_fixSub.symm)
-  rw [hG, hH, ← map_fixSub_equiv e α, Subgroup.card_map_of_injective e.injective]
-
 theorem card_fixed_of_outer_involution_of_isSporadic_m22
     {N : Type} [Group N] (hN : IsSporadic N .M22) (α : MulAut N)
     (hα : orderOf α = 2)
@@ -118,12 +99,12 @@ theorem card_fixed_of_outer_involution_of_isSporadic_m22
     Nat.card {x : N // α x = x} = 320 ∨ Nat.card {x : N // α x = x} = 1344 := by
   obtain ⟨e⟩ := hN
   let e' : N ≃* ↥NativeSporadic.M22 := e
-  have h2 : orderOf (MulAut.congr e' α) = 2 := by rw [outerAux_orderOf]; exact hα
+  have h2 : orderOf (MulAut.congr e' α) = 2 := by rw [gdf_orderOf_congr]; exact hα
   have hout' : MulAut.congr e' α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (↥NativeSporadic.M22) := outerAux_not_mem_inner e' hout
   have hsq : MulAut.congr e' α * MulAut.congr e' α = 1 := by
     rw [← pow_two, ← h2]; exact pow_orderOf_eq_one _
-  rw [outerAux_card_fixed e' α]
+  rw [card_fix_congr e' α]
   exact CFSG.GH74.Generic.S45.m22_outer_fixed_card (MulAut.congr e' α) hsq hout'
 
 theorem card_fixed_of_outer_involution_of_isSporadic_j2
@@ -134,10 +115,10 @@ theorem card_fixed_of_outer_involution_of_isSporadic_j2
   obtain ⟨e⟩ := hN
   let e' : N ≃* CFSG.ComponentClassification.J2Cover.P :=
     e.trans CFSG.ComponentClassification.J2Cover.nativeEquivP
-  have h2 : orderOf (MulAut.congr e' α) = 2 := by rw [outerAux_orderOf]; exact hα
+  have h2 : orderOf (MulAut.congr e' α) = 2 := by rw [gdf_orderOf_congr]; exact hα
   have hout' : MulAut.congr e' α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       CFSG.ComponentClassification.J2Cover.P := outerAux_not_mem_inner e' hout
-  rw [outerAux_card_fixed e' α]
+  rw [card_fix_congr e' α]
   obtain ⟨g, hg⟩ :=
     CFSG.ComponentClassification.J2Cover.External.exists_conj_beta_of_outer h2 hout'
   have h1 : Nat.card {x : CFSG.ComponentClassification.J2Cover.P // MulAut.congr e' α x = x} =

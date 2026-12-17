@@ -9,6 +9,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,22 +22,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have : (B.subgroupOf (A ⊔ B)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAB
-  have : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hAB
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 : Nat.card (B.subgroupOf A) = Nat.card (A ⊓ B : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 theorem isElemAbelian_sup_of_commute [Finite G] {B S : Subgroup G}
     (hB : CFSG.Assembly.IsElemAbelian 3 B) (hS : CFSG.Assembly.IsElemAbelian 3 S)
@@ -86,18 +71,11 @@ theorem eq_one_of_pow_three_of_mem {X : Subgroup G} (hX : ¬ 3 ∣ Nat.card X) {
   · exact orderOf_eq_one_iff.mp h
   · exact absurd (h ▸ h2) hX
 
-theorem not_three_dvd_card_theta (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card ((aschbacherSolvableCore 3 ↥L).map L.subtype) := by
-  obtain ⟨-, -, hc3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
-  rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  exact hc3
-
 omit [Finite G] in
 theorem normalizer_le_normalizer_theta (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer (((aschbacherSolvableCore 3 ↥L).map L.subtype : Subgroup G) : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem sectionCentralizer_eq_zpowers {E L D Y : Subgroup G} {c : G}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE27 : Nat.card E = 27)
@@ -112,7 +90,7 @@ theorem sectionCentralizer_eq_zpowers {E L D Y : Subgroup G} {c : G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set θ : Subgroup G := (aschbacherSolvableCore 3 ↥L).map L.subtype with hθdef
   have hθL : θ ≤ L := Subgroup.map_subtype_le _
-  have hθ3 : ¬ 3 ∣ Nat.card θ := not_three_dvd_card_theta L
+  have hθ3 : ¬ 3 ∣ Nat.card θ := Proof1617.not_three_dvd_card_thetaG L
   have hNθ := normalizer_le_normalizer_theta L
   have hEθ : E ≤ Subgroup.normalizer (θ : Set G) := hEN.trans hNθ
   set X := Sec11.sectionCentralizerSubgroup E L θ hEN hEθ with hXdef
@@ -165,12 +143,12 @@ theorem sectionCentralizer_eq_zpowers {E L D Y : Subgroup G} {c : G}
     intro y hy
     exact Subgroup.mem_bot.mpr (eq_one_of_pow_three_of_mem hθ3 (hY.2 y hy.1) hy.2)
   have hYtcard : Nat.card Yt = 9 * Nat.card θ := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hYNθ
+    have h := card_sup_mul_card_inf_of_normalizes hYNθ
     rw [hYθ, Subgroup.card_bot, mul_one, hY9] at h
     exact h
   have hθ0 : Nat.card θ ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card Yt).factorization 3 = 2 := by
-    rw [hYtcard, Nat.factorization_mul (by norm_num) hθ0, Finsupp.add_apply,
+    rw [hYtcard, Nat.factorization_mul (by norm_num) hθ0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hθ3, add_zero,
       show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
     simp
@@ -202,13 +180,13 @@ theorem sectionCentralizer_eq_zpowers {E L D Y : Subgroup G} {c : G}
     rw [← hEeq]
     exact sup_le le_sup_left ((hDY.trans le_sup_left).trans hYtM)
   obtain ⟨P, hEP⟩ : ∃ P : Sylow 3 ↥M, E.subgroupOf M ≤ P :=
-    (Proof1613.isPGroup_three_of_isElemAbelian hE).comap_subtype.exists_le_sylow
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hE).comap_subtype.exists_le_sylow
   set P' := (P : Subgroup ↥M).map M.subtype with hP'def
   have hP' : ABGLocalTools.IsSylowOf 3 P' M := ⟨P, rfl⟩
   have hEP' : E ≤ P' := fun y hy => ⟨⟨y, hEM hy⟩, hEP (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
   set Q := P' ⊓ Yt with hQdef
   have hQ : ABGLocalTools.IsSylowOf 3 Q Yt := hP'.inf_of_le_normalizer hYtM hMN
-  obtain ⟨k, -, hk⟩ := Sec15.Proof158Steps.exists_conj_of_isSylowOf hYSyl hQ
+  obtain ⟨k, -, hk⟩ := ComponentClassification.GMS78.IsSylowOf.exists_map_conj hYSyl hQ
   have hQe : CFSG.Assembly.IsElemAbelian 3 Q := by
     rw [hk]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ Y hY

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellPropagation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,68 +31,6 @@ theorem conjJoin_le_of_conj {S L M : Subgroup G} (h : ∀ s ∈ S, ∀ l ∈ L, 
 theorem conjJoin_mono_left {S₁ S₂ L : Subgroup G} (h : S₁ ≤ S₂) :
     conjJoin S₁ L ≤ conjJoin S₂ L :=
   iSup_le fun s => le_iSup_of_le (⟨s, h s.2⟩ : S₂) le_rfl
-
-theorem mem_normalizer_of_conj {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h' : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  simpa [mul_assoc] using h' _ hx
-
-theorem le_normalizer_conjJoin' (S L : Subgroup G) : S ≤ normalizer (conjJoin S L : Set G) := by
-  have key : ∀ s ∈ S, ∀ y ∈ conjJoin S L, s * y * s⁻¹ ∈ conjJoin S L := by
-    intro s hs y hy
-    refine Subgroup.iSup_induction (fun s' : S => L.map (MulAut.conj (s' : G)).toMonoidHom)
-      (C := fun y => s * y * s⁻¹ ∈ conjJoin S L) hy ?_ ?_ ?_
-    · rintro ⟨s', hs'⟩ y ⟨x, hx, rfl⟩
-      refine Subgroup.mem_iSup_of_mem (⟨s * s', mul_mem hs hs'⟩ : S) ⟨x, hx, ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
-    · simp
-    · intro a b ha hb
-      have e : s * (a * b) * s⁻¹ = (s * a * s⁻¹) * (s * b * s⁻¹) := by group
-      rw [e]
-      exact mul_mem ha hb
-  intro s hs
-  exact mem_normalizer_of_conj (key s hs) fun x hx => by
-    simpa using key s⁻¹ (inv_mem hs) x hx
-
-theorem mem_normalizer_commutator' {H K : Subgroup G} {t : G} (hH : t ∈ normalizer (H : Set G))
-    (hK : t ∈ normalizer (K : Set G)) : t ∈ normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ normalizer (H : Set G) → g ∈ normalizer (K : Set G) →
-      ∀ x ∈ ⁅H, K⁆, g * x * g⁻¹ ∈ ⁅H, K⁆ := by
-    intro g hgH hgK x hx
-    have hle : ⁅H, K⁆ ≤ (⁅H, K⁆).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro h hh k hk
-      rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      have e : g * ⁅h, k⁆ * g⁻¹ = ⁅g * h * g⁻¹, g * k * g⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.1 hgH h).1 hh)
-        ((Subgroup.mem_normalizer_iff.1 hgK k).1 hk)
-    exact hle hx
-  exact mem_normalizer_of_conj (key t hH hK) fun x hx => by
-    simpa using key t⁻¹ (inv_mem hH) (inv_mem hK) x hx
-
-theorem eq_of_le_of_card_two {W E : Subgroup G} (hWE : W ≤ E) (hE : Nat.card E = 2)
-    (hW : W ≠ ⊥) : W = E := by
-  have : Finite E := Nat.finite_of_card_ne_zero (by omega)
-  have hdvd : Nat.card W ∣ 2 := hE ▸ Subgroup.card_dvd_of_le hWE
-  have h1 : Nat.card W ≠ 1 := fun h => hW (Subgroup.card_eq_one.1 h)
-  have h2 : Nat.card W = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact absurd h h1
-    · exact h
-  exact Subgroup.eq_of_le_of_card_ge hWE (by omega)
-
-theorem exists_of_card_two {E : Subgroup G} (hE : Nat.card E = 2) :
-    ∃ e ∈ E, e ≠ 1 ∧ ∀ x ∈ E, x = 1 ∨ x = e := by
-  obtain ⟨⟨e, he⟩, hne, huniq⟩ := (Nat.card_eq_two_iff' (1 : E)).1 hE
-  refine ⟨e, he, fun h => hne (Subtype.ext h), fun x hx => ?_⟩
-  by_cases hx1 : x = 1
-  · exact Or.inl hx1
-  · exact Or.inr (congrArg Subtype.val (huniq ⟨x, hx⟩ fun h => hx1 (congrArg Subtype.val h)))
 
 @[expose] def fixIn (U V : Subgroup G) (hUV : U ≤ V) (S : Set (MulAut V)) : Subgroup G where
   carrier := {g | ∃ hg : g ∈ U, ∀ r ∈ S, r ⟨g, hUV hg⟩ = ⟨g, hUV hg⟩}
@@ -119,24 +62,8 @@ theorem le_normalizer_fixIn {X K U V : Subgroup G} (hKX : K ≤ X) (hUV : U ≤ 
     have e1 : (⟨k * g * k⁻¹, hUV hkg⟩ : V) = ρ ⟨k, hKX hk⟩ ⟨g, hUV hgU⟩ :=
       Subtype.ext (hρ ⟨k, hKX hk⟩ ⟨g, hUV hgU⟩).symm
     rw [e1, ← MulAut.mul_apply, hS r hr k hk, MulAut.mul_apply, hgS r hr]
-  exact fun k hk => mem_normalizer_of_conj (key k hk) fun g hg => by
+  exact fun k hk => mem_normalizer_of_both (key k hk) fun g hg => by
     simpa using key k⁻¹ (inv_mem hk) g hg
-
-theorem eq_of_mem_zpowers_of_orderOf_eq_three {b c : G} (hb : orderOf b = 3)
-    (hc : c ∈ Subgroup.zpowers b) : c = 1 ∨ c = b ∨ c = b⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-  rw [← zpow_mod_orderOf, hb]
-  have h3 : b ^ (3 : ℤ) = 1 := by
-    have := pow_orderOf_eq_one b
-    rw [hb] at this
-    exact_mod_cast this
-  have hk : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero b)
-  · exact Or.inr (Or.inl (zpow_one b))
-  · right; right
-    rw [eq_inv_iff_mul_eq_one, ← zpow_add_one]
-    exact h3
 
 theorem commutator_conj_eq_of_sign {B : Subgroup G} {s t : G}
     (hsN : s ∈ normalizer (B : Set G)) (htN : t ∈ normalizer (B : Set G))
@@ -192,7 +119,7 @@ theorem a3_config_structure (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K �
   obtain ⟨hQU, hU4, hZ, -, -⟩ := short_order_three_is_alternating_four hK hK3
   have hUb : U = blockU K := hU.trans hQU
   have hUcard : Nat.card U = 4 := hUb ▸ hU4
-  have hUK : U ≤ K := hU ▸ C1.blockQ_le K
+  have hUK : U ≤ K := hU ▸ Setup.Campbell.blockQ_le_self K
   have hKU : K ≤ normalizer (U : Set G) := hU ▸ C1.le_normalizer_blockQ K
   have hirr : ∀ W : Subgroup G, W ≤ U → K ≤ normalizer (W : Set G) → W = ⊥ ∨ W = U := by
     intro W hWU hWK
@@ -208,7 +135,7 @@ theorem a3_config_structure (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K �
   have hUW' : U ≤ centerTorsion 2 Q := by rw [hUb, hQ]; exact hUW
   have hQK' : ⁅Q, K⁆ = U := by rw [hQ, hUb]; exact hQK
   have hXQ : X ≤ normalizer (Q : Set G) := hQ ▸ C1.le_normalizer_blockQ X
-  have hQX : Q ≤ X := hQ ▸ C1.blockQ_le X
+  have hQX : Q ≤ X := hQ ▸ Setup.Campbell.blockQ_le_self X
   have hVW : V ≤ centerTorsion 2 Q := by
     rw [hV]
     exact conjJoin_le_of_conj fun x hx u hu => conj_mem_centerTorsion (hXQ hx) (hUW' hu)
@@ -281,7 +208,7 @@ theorem a3_config_structure (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K �
         (Subgroup.mem_normalizer_iff.1 (hXV hx) e).1 (hEV he)
   have hTE : T ≤ normalizer (E : Set G) := by
     intro t ht
-    refine mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · rw [hE, Subgroup.mem_inf] at hx ⊢
       refine ⟨(Subgroup.mem_normalizer_iff.1 (hAn ht) x).1 hx.1, ?_⟩
       rw [Subgroup.mem_centralizer_iff]
@@ -322,7 +249,7 @@ theorem a3_config_structure (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K �
     have hElt : E < U := lt_of_le_of_ne hEU fun h => by
       rw [h, hUcard] at hE2
       omega
-    obtain ⟨u₀, hu₀U, hu₀E⟩ := IsConcreteLE.exists_of_lt hElt
+    obtain ⟨u₀, hu₀U, hu₀E⟩ := exists_mem_notMem_of_lt hElt
     have hAu₀ : ∀ a ∈ A, a * u₀ * a⁻¹ = u₀ ∨ a * u₀ * a⁻¹ = e * u₀ := by
       intro a ha
       have hc : ⁅a, u₀⁆ ∈ E := hAU_E ▸ Subgroup.commutator_mem_commutator ha hu₀U
@@ -472,7 +399,7 @@ theorem a3_config_action (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X
       refine ⟨y * z * y⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
       show ((y * z * y⁻¹ : X) : G) ∈ K
       exact (Subgroup.mem_normalizer_iff.1 (hTK hy) z).1 hz'
-    refine mem_normalizer_of_conj (key x hx) fun b hb => ?_
+    refine mem_normalizer_of_both (key x hx) fun b hb => ?_
     have := key x⁻¹ (inv_mem (show (x : G) ∈ T from hx)) b hb
     rwa [map_inv, inv_inv] at this
   let ρK : K →* MulAut V := ρ.comp (Subgroup.inclusion hKX)
@@ -494,7 +421,7 @@ theorem a3_config_action (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X
     have hidx : (U.subgroupOf K).index = 3 := by
       have hUK' : U.subgroupOf K = CFSG.pCore 2 K := by
         ext k
-        rw [Subgroup.mem_subgroupOf, hU, blockQ_eq_map]
+        rw [Subgroup.mem_subgroupOf, hU, HardMathSupport.Curtis.Proving.blockQ_eq_map]
         exact Subgroup.mem_map_iff_mem K.subtype_injective
       rw [hUK', Subgroup.index_eq_card, hK3]
     have hdvd : ρK.ker.index ∣ 3 := hidx ▸ Subgroup.index_dvd_of_le hle
@@ -539,7 +466,7 @@ theorem a3_config_action (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X
     rw [hmap] at hdvd
     exact h2.trans hdvd
   have hO2 : pCoreOf 2 H = ⊥ := by
-    have hRH : pCoreOf 2 H ≤ H := C1.blockQ_le H
+    have hRH : pCoreOf 2 H ≤ H := Setup.Campbell.blockQ_le_self H
     have hR2 : IsPGroup 2 (pCoreOf 2 H) := C1.blockQ_isPGroup H
     have hHR : H ≤ normalizer (pCoreOf 2 H : Set (MulAut V)) := C1.le_normalizer_blockQ H
     have hRTst : pCoreOf 2 H ≤ Tst := hSyl.pCoreOf_le
@@ -720,7 +647,7 @@ theorem a3_config_action (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X
     intro s hs
     have hc : s * b₀ * s⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.1 (hTstB hs) b₀).1 hb₀B
     rw [hBz] at hc
-    rcases eq_of_mem_zpowers_of_orderOf_eq_three hob hc with h | h | h
+    rcases eq_of_mem_zpowers_three hob hc with h | h | h
     · exact absurd (conj_eq_one_iff.1 h) hb₀1'
     · left
       intro b hb

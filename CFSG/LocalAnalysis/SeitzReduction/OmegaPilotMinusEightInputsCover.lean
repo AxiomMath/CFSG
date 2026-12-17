@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputsHR8
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFourMain
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -170,7 +173,7 @@ theorem nonempty_minusFieldCover_four_of_normalization (hnorm : MinusNormalizati
     rw [hKt, sup_idem] at hDKK
     intro hbot
     apply ne_bot_of_isQuasisimple hcomp.2.2
-    rw [eq_bot_iff, ← SymplecticPilot.commutator_eq_self_of_isQuasisimple hcomp.2.2, ← hbot]
+    rw [eq_bot_iff, ← AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2, ← hbot]
     exact Subgroup.commutator_mono le_rfl hDKK
   obtain ⟨hsN, -, -, ⟨K', _, _, hK', eK, φ, hφ, hτ⟩, q, hqs, hqker, -, -, ⟨htE, hqt⟩, hDE, hqinj,
     -⟩ := neighbourCore_minusPairTorus_four (X := X) (D := D) hset hcat hKc hq hirr 0 e htC ht rfl
@@ -214,7 +217,7 @@ theorem nonempty_minusFieldCover_four_of_normalization (hnorm : MinusNormalizati
     exact hα
   have hβ0 : ((ι.rangeRestrictFieldEquiv b : ι.fieldRange) : F) ≠ 0 := by
     rw [hφb]
-    exact (map_ne_zero ι).2 (coeff_ne_zero_of_irreducible hirr)
+    exact (map_ne_zero ι).2 (ne_zero_of_irr hirr)
   have hαα := root_ne_other_of_ne_zero (α := α) hβ0
   let π0 := (minusPlusBridge (r := 2) (by omega) hαF hαα).toMonoidHom.comp (ψ.toMonoidHom.comp q)
   have hs0 : Function.Surjective π0 :=
@@ -264,7 +267,7 @@ theorem omegaMinusFourCoverInput_of_normalization (hnorm : MinusNormalizationThr
   intro G _ _ L hset f K _ _ _ b c hirr hKc hf2 e t ht hKt hrow F _ _ _ ι σ hσ hfix
   exact nonempty_minusFieldCover_four_of_normalization hnorm hset hcat hKc
     ((LinearPilot.four_le_card_iff_two_le hKc).2 hf2) hirr e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht (hrow 0) ι hσ hfix
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht (hrow 0) ι hσ hfix
 
 end Cover
 

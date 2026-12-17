@@ -56,21 +56,12 @@ theorem psu_arith (q : ℕ) :
   · push Not at hq
     interval_cases q <;> norm_num at h
 
-theorem card_psl3 {K : Type} [Field K] [Finite K] :
-    Nat.card (StatedProj (StatedSL 3 K)) =
-      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) /
-        Nat.gcd 3 (Nat.card K - 1) := by
-  have e := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 3)
-    (by norm_num : 1 ≤ 3)
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)] at e
-  exact e
-
 theorem card_eq_sixtyFour_of_equiv {K K₀ : Type} [Field K] [Finite K] [Field K₀] [Finite K₀]
     (h64 : Nat.card K₀ = 64)
     (e : StatedProj (StatedSL 3 K) ≃* StatedProj (StatedSL 3 K₀)) : Nat.card K = 64 := by
   have h1 : Nat.card (StatedProj (StatedSL 3 K)) = Nat.card (StatedProj (StatedSL 3 K₀)) :=
     Nat.card_congr e.toEquiv
-  rw [card_psl3, card_psl3, h64] at h1
+  rw [Quasithin.S146zY.FiveOdd.card_statedProj_statedSL_three, Quasithin.S146zY.FiveOdd.card_statedProj_statedSL_three, h64] at h1
   exact psl_arith _ (h1.trans psl3_sixtyFour_order)
 
 theorem card_psu3_ne {K K₀ : Type} [Field K] [Finite K] [Field K₀] [Finite K₀]
@@ -98,7 +89,7 @@ theorem card_psu3_ne {K K₀ : Type} [Field K] [Finite K] [Field K₀] [Finite K
   rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)] at e
   have h' : Nat.card (StatedProj (StatedSU 3 (p ^ f) K)) =
       Nat.card (StatedProj (StatedSL 3 K₀)) := h
-  rw [e, card_psl3, h64, psl3_sixtyFour_order] at h'
+  rw [e, Quasithin.S146zY.FiveOdd.card_statedProj_statedSL_three, h64, psl3_sixtyFour_order] at h'
   have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
   have h2 : (((p ^ f : ℕ) : ℤ) ^ 2 - (-1) ^ 2).toNat = (p ^ f) ^ 2 - 1 := by
     have : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ (by omega)

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularTools
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularIso
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -288,10 +289,10 @@ theorem triality_three_six_singular_fixed_centralizers {ℓ f : ℕ} (hℓ : ℓ
   ·
     obtain ⟨e₁⟩ := hsplit h1
     exact ⟨eRF.trans e₁, fun y =>
-      (mem_center_iff_of_mulEquiv (eRF.trans e₁) y).trans (mem_center_SL_iff _)⟩
+      (mem_center_equiv_iff (eRF.trans e₁) y).trans (mem_center_SL_iff _)⟩
   ·
     obtain ⟨U, hU, e₁, he₁⟩ := hunit h1
-    exact ⟨U, hU, eRF.trans e₁, fun y => (mem_center_iff_of_mulEquiv eRF y).trans (he₁ _)⟩
+    exact ⟨U, hU, eRF.trans e₁, fun y => (mem_center_equiv_iff eRF y).trans (he₁ _)⟩
   ·
     rw [← hZcard]
     exact Nat.card_congr (Subgroup.centerCongr eRF).toEquiv

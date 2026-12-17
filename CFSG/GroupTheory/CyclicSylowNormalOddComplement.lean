@@ -12,11 +12,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_pPrimeCore_of_normal_coprime {p : ℕ} {N : Subgroup G} (hN : N.Normal)
-    (hcop : Nat.Coprime p (Nat.card N)) : N ≤ pPrimeCore p G :=
-  le_sSup ⟨hN, hcop⟩
-
 theorem exists_normal_isComplement'_of_isCyclic_sylow_two (S : Sylow 2 G)
     (hS : IsCyclic S) : ∃ N : Subgroup G, N.Normal ∧ N.IsComplement' S := by
   by_cases heven : Even (Nat.card G)
@@ -58,7 +53,7 @@ theorem cyclic_sylow_normal_odd_complement (S : Sylow 2 G) (hS : IsCyclic S) :
     rw [← hNS.index_eq_card]
     exact S.not_dvd_index
   have hNle : N ≤ K :=
-    le_pPrimeCore_of_normal_coprime hNnormal ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hNnormal ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
       hNodd)
   have hKcop : Nat.Coprime 2 (Nat.card K) := pPrimeCore_coprime_card (p := 2) (G := G)
   obtain ⟨a, ha⟩ := S.isPGroup.exists_card_eq
@@ -76,7 +71,7 @@ theorem cyclic_sylow_normal_odd_complement (S : Sylow 2 G) (hS : IsCyclic S) :
   · exact disjoint_iff.mp hNS.disjoint
   · exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hNodd)
   · intro M hM hModd hMindex
-    have hMle : M ≤ K := le_pPrimeCore_of_normal_coprime hM (Nat.coprime_two_left.mpr hModd)
+    have hMle : M ≤ K := LocalAnalysis.ComponentInitial.le_pPrimeCore hM (Nat.coprime_two_left.mpr hModd)
     refine Subgroup.eq_of_le_of_card_ge hMle (le_of_eq ?_)
     have hM' := Subgroup.card_mul_index M
     rw [hMindex, ← hcardNS] at hM'

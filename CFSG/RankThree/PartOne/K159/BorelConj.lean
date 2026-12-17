@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 import CFSG.RankThree.PartOne.HNB.Tools
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -157,27 +160,6 @@ theorem exists_orderOf_eq_of_isPGroup_normalizes {p : ℕ} (hp : p.Prime) {B E :
     exact hx
   · exact Subgroup.mem_centralizer_iff.1 x.2.2 e he
 
-omit [Finite G] in
-theorem le_normalizer_of_forall_conj_mem {E T : Subgroup G}
-    (h : ∀ e ∈ E, ∀ t ∈ T, e * t * e⁻¹ ∈ T) : E ≤ Subgroup.normalizer (T : Set G) := by
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h e he x hx, fun hx => ?_⟩
-  have := h e⁻¹ (E.inv_mem he) _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem commutator_le_of_forall_conj_mem {E T : Subgroup G}
-    (h : ∀ e ∈ E, ∀ t ∈ T, e * t * e⁻¹ ∈ T) : ⁅T, E⁆ ≤ T := by
-  rw [Subgroup.commutator_le]
-  intro g hg e he
-  rw [commutatorElement_def]
-  have := h e he g⁻¹ (T.inv_mem hg)
-  have h2 : g * e * g⁻¹ * e⁻¹ = g * (e * g⁻¹ * e⁻¹) := by group
-  rw [h2]
-  exact T.mul_mem hg this
-
 theorem exists_two_subgroup_of_borel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E Y : Subgroup G}
     [hE : IsElementaryAbelian p ↥E]
     (hEmax : ∀ F : Subgroup G, IsElementaryAbelian p ↥F → E ≤ F → F = E)
@@ -207,7 +189,7 @@ theorem exists_two_subgroup_of_borel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 hx
     obtain ⟨t', ht', h⟩ := hTinv e he t ht
     exact Subgroup.mem_map.2 ⟨t', ht', h⟩
-  have hET' : E ≤ Subgroup.normalizer (T' : Set G) := le_normalizer_of_forall_conj_mem hT'inv
+  have hET' : E ≤ Subgroup.normalizer (T' : Set G) := le_normalizer_of_conj hT'inv
   have hT'2 : IsPGroup 2 ↥T' := (T.isPGroup).map Y.subtype
   obtain ⟨x, hxY, hxo, hxc⟩ :=
     exists_orderOf_eq_of_isPGroup_normalizes hp hEY hEp hpY
@@ -236,13 +218,13 @@ theorem exists_two_subgroup_of_borel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E
     have := (commutatorElement_eq_one_iff_mul_comm).1 h
     exact this.symm
   refine ⟨⁅T', E⁆, ?_, ?_, ?_, ?_, ?_⟩
-  · exact (commutator_le_of_forall_conj_mem hT'inv).trans hT'Y
+  · exact (commVL_le_VZ hT'inv).trans hT'Y
   · intro h
     apply hcomm
     have := Subgroup.commutator_mem_commutator htG hxE
     rw [h] at this
     exact Subgroup.mem_bot.1 this
-  · exact hT'2.to_le (commutator_le_of_forall_conj_mem hT'inv)
+  · exact hT'2.to_le (commVL_le_VZ hT'inv)
   ·
     intro e he
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -264,6 +246,6 @@ theorem exists_two_subgroup_of_borel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E
     have hsolv : Group.IsSolvable ↥T' := by
       have : Group.IsNilpotent ↥T' := hT'2.isNilpotent
       infer_instance
-    exact (HNB.commutator_double_eq_self_of_coprime_solvable E T' hET' hcop hsolv).symm
+    exact (GL83.commutator_double_eq_self E T' hET' hcop hsolv).symm
 
 end CFSG.RankThree.PartOne.K159

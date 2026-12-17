@@ -1,12 +1,15 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCAF4NonregularFixed
-public import CFSG.RankThree.Chevalley.SteinbergCAF4EvenQPlusTwoPairs
 public import CFSG.RankThree.Chevalley.SteinbergBNF4A2RootTraces
 public import CFSG.RankThree.Coprime.EvenCenterSectionCover
 public import CFSG.RankThree.Chevalley.SteinbergCAF4PairTorus
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusRootPair
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -17,18 +20,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
   CFSG.LieType.AlgebraicGroups SteinbergBN EvenF4QPlus RootSpace
   CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical CFSG.LieType.Steinberg.Adjoint
 open scoped Pointwise
-
-theorem commutator_le_self {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem commutator_eq_self_of_isPerfect {G : Type*} [Group G] {S : Subgroup G}
-    (hS : Group.IsPerfect S) : ⁅S, S⁆ = S := by
-  have h := congrArg (Subgroup.map S.subtype) (Group.isPerfect_def.1 hS)
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
 
 theorem rootChar_eq_one_of_mem_parabolicRoots {L : Type} [Field L] {b : Fin Tag.F4.rank → Lˣ}
     (h1 : b 1 = 1) (h2 : b 2 = 1) {β : Fin Tag.F4.rank → ℤ}
@@ -170,10 +161,10 @@ theorem odd_F4_cyclotomic_four_nonregular_derived_centralizers {ℓ f : ℕ} (h�
     constructor
     · rintro ⟨hβ, h1⟩
       refine ⟨hβ, ?_⟩
-      rw [hc', torusRootChar_rootDiagUnit c' hβ, h1, Units.val_one]
+      rw [hc', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c' hβ, h1, Units.val_one]
     · rintro ⟨hβ, h1⟩
       refine ⟨hβ, ?_⟩
-      rw [hc', torusRootChar_rootDiagUnit c' hβ] at h1
+      rw [hc', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c' hβ] at h1
       exact Units.val_eq_one.1 h1
   have hCy : adjointGroup .F4 Ω ⊓ Subgroup.centralizer {y} = H ⊔ Q := by
     have h1 := toralCentralizer_eq_toralRootGroup_of_le
@@ -246,13 +237,13 @@ theorem odd_F4_cyclotomic_four_nonregular_derived_centralizers {ℓ f : ℕ} (h�
     with heS
   have hSq : CFSG.IsQuasisimple (Q ⊓ Γ₁ : Subgroup (ModGL .F4 Ω)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eS.symm (isQuasisimple_f4Sp K hq3)
-  have hSperf : ⁅Q ⊓ Γ₁, Q ⊓ Γ₁⁆ = Q ⊓ Γ₁ := commutator_eq_self_of_isPerfect hSq.1
+  have hSperf : ⁅Q ⊓ Γ₁, Q ⊓ Γ₁⁆ = Q ⊓ Γ₁ := PartTwo.Sec6.commutator_self_eq_of_isPerfect hSq.1
   have hRS : R = Q ⊓ Γ₁ := by
     rw [hR]
     refine le_antisymm (le_inf ?_ ?_) ?_
     · exact (Subgroup.commutator_mono hDHQ hDHQ).trans
-        (commutator_sup_le_of_le_normalizer hHcomm hNQ)
-    · exact (commutator_le_self D).trans (hD ▸ inf_le_left)
+        (shift_commutator_sup_le hHcomm hNQ)
+    · exact (Subgroup.commutator_le_self D).trans (hD ▸ inf_le_left)
     · calc Q ⊓ Γ₁ = ⁅Q ⊓ Γ₁, Q ⊓ Γ₁⁆ := hSperf.symm
         _ ≤ ⁅D, D⁆ := Subgroup.commutator_mono hRD hRD
   set e : R ≃* matrixIsometryGroup (f4J0 K) := (MulEquiv.subgroupCongr hRS).trans eS with he
@@ -362,10 +353,10 @@ theorem odd_F4_cyclotomic_four_nonregular_derived_centralizers {ℓ f : ℕ} (h�
     rw [← hHΓ₁] at hz'T
     obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hz'T.1
     have hb1 : b 1 = 1 := by
-      rw [hb, torusRootChar_rootDiagUnit b (isRoot_single .F4 1), rootChar_pi_single] at h1
+      rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single .F4 1), rootChar_pi_single] at h1
       exact Units.val_eq_one.1 h1
     have hb2 : b 2 = 1 := by
-      rw [hb, torusRootChar_rootDiagUnit b (isRoot_single .F4 2), rootChar_pi_single] at h2
+      rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single .F4 2), rootChar_pi_single] at h2
       exact Units.val_eq_one.1 h2
     have hzH : h⁻¹ * z' * h⁻¹⁻¹ ∈ H :=
       (Subgroup.mem_normalizer_iff.1 (inv_mem hhN) z').1 hz'T.1
@@ -379,7 +370,7 @@ theorem odd_F4_cyclotomic_four_nonregular_derived_centralizers {ℓ f : ℕ} (h�
       rw [← hJ, ← hu]
       exact ⟨α, hα, rfl⟩
     change torusRootChar (h⁻¹ * z' * h⁻¹⁻¹) α = 1
-    rw [ha', torusRootChar_rootDiagUnit a' hα.1, ← hchar,
+    rw [ha', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a' hα.1, ← hchar,
       rootChar_eq_one_of_mem_parabolicRoots hb1 hb2 huα, Units.val_one]
   have hxΓ' : x ∈ conjEntrywiseImage K g⁻¹ := hΓ ▸ hxΓ
   obtain ⟨c, hcC, hcx⟩ := hxΓ'
@@ -536,7 +527,7 @@ theorem odd_F4_cyclotomic_four_nonregular_derived_centralizers {ℓ f : ℕ} (h�
         hSL]
       rfl
   refine ⟨by rw [hCy]; exact hHQset, ⟨a, haQ, hRS, hQΓ₁, e, he_spec, hcenter⟩, hRq, hRq.1,
-    CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hRq, hRne, hcard2,
+    WholeGroup.layer_eq_top_of_isQuasisimple hRq, hRne, hcard2,
     ⟨hZD, hCDR, hCDRle, hCDRcomm⟩,
     ⟨x₀, hx₀, hD₀, hR₀', R₀, hR₀le, M, hMfin, kM, hkMG, hkeq⟩, hroot⟩
 

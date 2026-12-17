@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.HSType129e
 public import CFSG.Quasithin.Recognition.HSType15b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -42,22 +44,6 @@ theorem zpowers_τ3_mul_ω3 : ∀ σ ∈ ({1, τ3, τ3 * τ3} : Finset (Equiv.Pe
     (σ * ω3) ^ 3 = 1 ∧ (σ * ω3) * τ3 = τ3 * (σ * ω3) ∧
       ∀ ρ ∈ ({1, τ3, τ3 * τ3} : Finset (Equiv.Perm (Fin 6))), σ * ω3 ≠ ρ := by
   decide +kernel
-
-theorem eq_of_mem_zpowers_three {G : Type*} [Group G] {x y : G} (hx3 : orderOf x = 3)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x⁻¹ := by
-  classical
-  have hxxx : x * x * x = 1 := by rw [← pow_three', ← hx3, pow_orderOf_eq_one]
-  have hfin : IsOfFinOrder x := orderOf_pos_iff.mp (by rw [hx3]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hx3] at hy
-  obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hy
-  rw [Finset.mem_range] at hk
-  interval_cases k
-  · left; simp
-  · right; left; simp
-  · right; right
-    simp only [sq]
-    calc x * x = x * x * x * x⁻¹ := by group
-      _ = x⁻¹ := by rw [hxxx, one_mul]
 
 variable {G : Type*} [Group G]
 
@@ -131,7 +117,7 @@ theorem exists_pair_three [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
     (hap.toSylow (hidx _ hoa))
   have hcb : c * b * c⁻¹ ∈ Subgroup.zpowers a := by
     have h1 : c * b * c⁻¹ ∈ (c • hbp.toSylow (hidx _ hob) : Sylow 3 ↥W) := by
-      rw [mem_smul_sylow', show c⁻¹ * (c * b * c⁻¹) * c = b by group]
+      rw [mem_smul_sylow_iff_inv_mul_mul_mem, show c⁻¹ * (c * b * c⁻¹) * c = b by group]
       exact Subgroup.mem_zpowers _
     rw [hc] at h1
     exact h1

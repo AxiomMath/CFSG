@@ -17,7 +17,8 @@ open CFSG.LieType.Universal.Spin
 theorem ggTorusTorW_D_split {K : Type} [Field K] [Finite K] [CharP K 2]
     {f N p : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) (hN : 4 ≤ N)
     (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K - 1) :
-    GGTorusTorW p N (Nat.card K - 1) N (CartanMatrix.D N) (ggCoxeterMatrixD N)
+    GGTorusTorW p N (Nat.card K - 1) N ((CartanMatrix.D N).submatrix Fin.rev Fin.rev)
+      (ggCoxeterMatrixD N)
       (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K N))) (LargeEvenInnSet _) := by
   classical
   intro L _ _ ψ A hTB
@@ -46,7 +47,8 @@ theorem ggTorusTorW_D_split {K : Type} [Field K] [Finite K] [CharP K 2]
     convert Subgroup.map_id (omPlusTorus (m := N) hζ).range using 2
     exact MonoidHom.ext fun x => α.symm_apply_apply x
   obtain ⟨w, hw⟩ := DSplitTorus.exists_ggTorusTorWit_split hp hp2 hN hζ hζo
-  have hmodel : GGTorusTorData (Nat.card K - 1) N (CartanMatrix.D N) (ggCoxeterMatrixD N)
+  have hmodel : GGTorusTorData (Nat.card K - 1) N ((CartanMatrix.D N).submatrix Fin.rev Fin.rev)
+    (ggCoxeterMatrixD N)
       (StatedOmega (StatedQuadPlus N K)) (scalarA E) :=
     torData_of_conj_eq α.symm hEα ⟨w, hw⟩
   have hA : A.map (MulAut.congr (e₀.trans θ)).toMonoidHom = scalarA E := by
@@ -60,7 +62,7 @@ theorem ggTorusTorW_D_split {K : Type} [Field K] [Finite K] [CharP K 2]
     have hj : (MulAut.congr θ).toMonoidHom.comp
         (MulAut.conj : LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K N)) →* _) =
         (MulAut.conj : StatedOmega (StatedQuadPlus N K) →* _).comp θ.toMonoidHom :=
-      MonoidHom.ext fun x => congr_conj θ x
+      MonoidHom.ext fun x => congr_conj' θ x
     rw [hj]
   exact torData_of_innModel (e₀.trans θ) hA hmodel
 
@@ -69,7 +71,8 @@ theorem ggTBTorDHigh_split {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (htag : lab.tag = .D) (hminus : p ∣ 2 ^ lab.n - 1) :
     LargeEvenLabelAll lab fun R _ I _ =>
       GGTorusTorW p (lab.rank - ggTorEnn p lab) (ggTorMpm p lab) lab.rank
-        (CartanMatrix.D lab.rank) (ggCoxeterMatrixD lab.rank) R I := by
+        ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev)
+        (ggCoxeterMatrixD lab.rank) R I := by
   have hf : 2 ≤ lab.n := by
     have hn := hlab.1
     by_contra h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBJTypeBShape
 public import CFSG.LocalAnalysis.StandardType.GGTBJSpParabolicAut
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -112,7 +113,7 @@ theorem ggTBJ_sp_class_block_automizer_eq (hp : p.Prime) (hp2 : p ≠ 2)
   have hone_ne : (1 : ZMod p) ≠ -1 := by
     intro h
     have h2 : (2 : ZMod p) = 0 := by linear_combination h
-    exact coord_two_ne_zero hp hp2 h2
+    exact two_ne_zero_zmod hp hp2 h2
   have hst : ∀ a b : Fin m, (t a = lam ∨ t a = lam⁻¹) → (t b = lam ∨ t b = lam⁻¹) →
       (s a = s b ↔ t a = t b) := by
     intro a b ha hb

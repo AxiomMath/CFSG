@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS12SLCenter
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -309,7 +312,7 @@ theorem item122Bar_of (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1ThreeCover
   unfold IsList122
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := Subgroup.centralizer ({c} : Set G) with hCdef
-  have hCtop := centralizer_ne_top_of_theoremFourHyp h.toTheoremFourHyp h.ne_one
+  have hCtop := Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp h.ne_one
   have hS4 : SectionFourHyp C := h.toTheoremFourHyp.sectionFourHyp hCtop
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
@@ -327,7 +330,7 @@ theorem item122Bar_of (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1ThreeCover
   have hZ3' : IsPGroup 3 (Subgroup.center X') := Sec4.Census.isPGroup_center_thetaQuotient L'
   have h3Z : 3 ∣ Nat.card (Subgroup.center X) := three_dvd_card_center_thetaQuot h.mem_L hLc hc3
   have hZeq : Nat.card (Subgroup.center X') = Nat.card (Subgroup.center X) :=
-    card_center_eq_of_mulEquiv eX
+    card_center_congr eX
   have h3Z' : 3 ∣ Nat.card (Subgroup.center X') := hZeq ▸ h3Z
   have hZne : Subgroup.center X' ≠ ⊥ := fun h0 => by
     rw [h0, Subgroup.card_bot] at h3Z'
@@ -352,7 +355,7 @@ theorem item122Bar_of (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1ThreeCover
     have hbd := Sec4.Census.two_or_le_two_of_isoLThreePi
       (Sec4.Item41Narrow.sectionFourHyp_quotient_center h1 h2 hX'S hX'q) he hL3
     have hEps := hcov.slThree X' hX'q hZ3' hZne p e he hbd hL3
-    exact Sec13.isSLThreePi_of_mulEquiv eX
+    exact Sec19.SimsC198.iso_isSLThreePi eX
       ⟨p ^ e, KFacts.isSLThreePiAt_of_isSLThreeEpsAt he hEps hq hZne⟩
   ·
     have h3 := hZ3eq (hcov.centerThree X' hX'q hZ3' (Or.inl hA6))

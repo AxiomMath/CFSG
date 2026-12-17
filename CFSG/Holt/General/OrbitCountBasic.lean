@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,21 +48,10 @@ section Perfect
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem eq_one_of_isPerfect_of_isSolvable_range [Group.IsPerfect G] (f : G →* H)
-    (hf : Group.IsSolvable f.range) : f = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := by
-    by_contra hne
-    rw [not_subsingleton_iff_nontrivial] at hne
-    exact Group.IsPerfect.not_isSolvable f.range hf
-  refine MonoidHom.ext fun g => ?_
-  rw [MonoidHom.one_apply]
-  exact congrArg Subtype.val (Subsingleton.elim (⟨f g, g, rfl⟩ : f.range) 1)
-
 theorem eq_one_of_isPerfect_of_isPGroup [Group.IsPerfect G] [Finite H] {p : ℕ} [Fact p.Prime]
     (hH : IsPGroup p H) (f : G →* H) : f = 1 := by
   have := (hH.to_subgroup f.range).isNilpotent
-  exact eq_one_of_isPerfect_of_isSolvable_range f inferInstance
+  exact eq_one_of_solvable_range f inferInstance
 
 end Perfect
 

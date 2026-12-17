@@ -24,7 +24,7 @@ theorem tArr0 : co3TArrs[0]! = unpack 276 9 (Co3Text.L (Nat.add 35 0)) :=
 
 theorem co3SquareCheck_true : CFSG.EvenSporadicStandard.Co3Std.co3SquareCheck = true := by
   rw [CFSG.EvenSporadicStandard.Co3Std.co3SquareCheck.eq_1, tArr0, Co3Single.z_eq,
-    compA_unpack canon_t0 canon_t0, eqA_unpack canon_sq canon_z]
+    compA_unpack canon_t0 canon_t0, eqA_unpack canon_sq Co3Sylow.zcan]
   exact sq_t0
 
 end CertificateChecks.KernelCo3Square

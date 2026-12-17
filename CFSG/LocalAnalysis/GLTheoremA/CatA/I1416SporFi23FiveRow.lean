@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFiveType
 public import Certificates.Certificate10129
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -78,11 +80,11 @@ theorem card_centralizer_five (s : CFSG.Sporadic.Fi23.J) (hs : orderOf s = 5) :
       5 ^ (Nat.card (⊤ : Subgroup J)).factorization 5 := by
     rw [hQ, Subgroup.card_top, card_J,
       show (4089470473293004800 : ℕ) = 5 ^ 2 * 163578818931720192 by norm_num,
-      factorization_pow_mul Nat.prime_five 2 _ (by norm_num)]
-  obtain ⟨g, -, hgQ⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full
+      factorization_pow_mul' Nat.prime_five 2 _ (by norm_num)]
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card
     le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨a, ha, b, hb, hw⟩ := exists_pow_mul_pow_of_mem (by norm_num) hcomm h5e h5f hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hab : a + b ≠ 0 := by
     intro h0
     have ha0 : a = 0 := by omega
@@ -168,7 +170,7 @@ theorem fi23_model (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
   have hfin : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J]; norm_num)
   have hs : IsSimpleGroup J := isSimpleGroup_J
   have hpr : ¬ (Nat.card J).Prime := by rw [card_J]; norm_num
-  exact ⟨hfin, hs, @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple J _ hfin hs hpr,
+  exact ⟨hfin, hs, @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card J _ hfin hs hpr,
     ⟨fi23EquivJ.symm.trans (hbr .Fi23).some⟩⟩
 
 theorem row_Fi23_five (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
@@ -176,7 +178,7 @@ theorem row_Fi23_five (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporad
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) : I1416SporRow .Fi23 5 := by
   obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi23_model hbr
   refine @row_of_model .Fi23 5 J _ hfin hs hOut b hnc fun x hx I hI => ?_
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab Nat.prime_five hI
+  obtain ⟨hsI, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian Nat.prime_five hI
   have := hsI
   obtain ⟨hd, hle⟩ := card_pSimple_five x hx hI
   exact fun hC h25 _ => absurd h25 (not_sq_five_dvd_card_mulAut_of_chev_241920 hb hnab hC hd hle)
@@ -188,7 +190,7 @@ theorem qrow_Fi23_five (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Spora
   obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi23_model hbr
   refine @CFSG.LocalAnalysis.GLTheoremA.I1416QRows.qrow_of_model .Fi23 5 J _ hfin hs hOut b hnc
     fun x hx I hI => ?_
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab Nat.prime_five hI
+  obtain ⟨hsI, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian Nat.prime_five hI
   have := hsI
   obtain ⟨hd, hle⟩ := card_pSimple_five x hx hI
   exact fun _ _ _ _ hC hA => not_sq_five_dvd_card_mulAut_of_chev_241920 hb hnab hC hd hle

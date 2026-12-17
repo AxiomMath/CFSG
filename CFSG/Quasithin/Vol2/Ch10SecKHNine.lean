@@ -14,18 +14,11 @@ section General
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_eq_card_pCoreOf_mul (Y : Subgroup G) :
-    Nat.card Y = Nat.card (pCoreOf 2 Y) * (pCoreOf 2 Y).relIndex Y := by
-  have h := Subgroup.relIndex_mul_card (pCoreOf 2 Y) Y
-  rw [inf_eq_left.2 (pCoreOf_le 2 Y)] at h
-  rw [← h, mul_comm]
-
 theorem exists_le_card_nine {Y : Subgroup G} (h9 : (pCoreOf 2 Y).relIndex Y = 9) :
     ∃ D : Subgroup G, D ≤ Y ∧ Nat.card D = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hdvd : 3 ^ 2 ∣ Nat.card Y := by
-    rw [card_eq_card_pCoreOf_mul, h9]
+    rw [card_eq_card_pCoreOf_mul_relIndex, h9]
     exact dvd_mul_left _ _
   obtain ⟨D, hD⟩ := Sylow.exists_subgroup_card_pow_prime 3 hdvd
   refine ⟨D.map Y.subtype, Subgroup.map_subtype_le D, ?_⟩

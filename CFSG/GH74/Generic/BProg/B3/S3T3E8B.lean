@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T3Inv
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29H
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem e8_of_triple {p q r : G} (hp : p * p = 1) (hp1 : p ≠ 1) (hq : q * q = 
       (zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 hqr))
   have hcr : ∀ h ∈ zpowers p ⊔ zpowers q, h * r = r * h := fun h hh =>
     Subgroup.mem_centralizer_singleton_iff.1 (hle hh)
-  have he2 := S3Sec29H.isElementaryAbelian_sup_zpowers (S3Sec29H.isElementaryAbelian_zpowers hp)
+  have he2 := S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers hp)
     hq hcq
   refine ⟨S3Sec29H.isElementaryAbelian_sup_zpowers he2 hr hcr, ?_⟩
   rw [S3Sec29H.card_sup_zpowers hr hr' hcr, S3Sec29H.card_sup_zpowers hq hq' hcq,
@@ -83,7 +84,7 @@ theorem exists_E8 {J Λ : Subgroup G} (hJ : IsA7Bar J) (hΛJ : Λ ≤ J) (hperf 
       · obtain ⟨b, hbΛ, hb2, hb1, hbl', hbl⟩ := exists_invol_comm hJ hΛJ hperf hne hl hl2 hl1
         exact ⟨l, hl, hl2, hl1, b, hbΛ, hb2, hb1, hbl', hbl.symm, rfl, hbl⟩
     have hb' : b ∉ zpowers a := fun h => by
-      rcases eq_one_or_eq_of_mem_zpowers ha2 h with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 h with h1 | h1
       · exact hb1 h1
       · exact hba h1
     have hu' : u ∉ zpowers a ⊔ zpowers b := fun h =>

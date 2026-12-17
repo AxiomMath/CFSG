@@ -261,11 +261,6 @@ theorem liftA_downAdj (t : Fin 5) (c : K) :
     liftA K (downAdj K t c) = ⟨yUnit Tag.E6 K (jA t) c, yUnit_mem_groupA t c⟩ :=
   liftA_eq_of_psiA_eq (psiA_yUnit t c)
 
-theorem perm_jA_val : ∀ t : Fin 5, (TwistTag.E6.perm (jA t)).val = (jA (Fin.rev t)).val := by
-  decide
-
-theorem perm_jA (t : Fin 5) : TwistTag.E6.perm (jA t) = jA (Fin.rev t) := Fin.ext (perm_jA_val t)
-
 variable (K) in
 abbrev twistE6 : ModGL Tag.E6 K →* ModGL Tag.E6 K := twistHom TwistTag.E6 K σ
 
@@ -286,10 +281,10 @@ theorem twistE6_mem_groupA {g : ModGL Tag.E6 K} (hg : g ∈ groupA K) :
     ?_ ?_ ?_ ?_ hg
   · rintro _ ⟨i, hi, c, rfl | rfl⟩
     · obtain ⟨t, rfl⟩ := exists_jA_of_mem_setA hi
-      rw [twistE6_xUnit, perm_jA]
+      rw [twistE6_xUnit, C2E6Std.perm_jA]
       exact xUnit_mem_groupA _ _
     · obtain ⟨t, rfl⟩ := exists_jA_of_mem_setA hi
-      rw [twistE6_yUnit, perm_jA]
+      rw [twistE6_yUnit, C2E6Std.perm_jA]
       exact yUnit_mem_groupA _ _
   · rw [map_one]
     exact one_mem _
@@ -317,12 +312,12 @@ theorem psiA_twistA_liftA :
     rw [← psiA_xUnit]
     congr 1
     apply Subtype.ext
-    rw [coe_twistA, twistE6_xUnit, perm_jA]
+    rw [coe_twistA, twistE6_xUnit, C2E6Std.perm_jA]
   · simp only [MonoidHom.comp_apply, liftA_downAdj, tauSL_downAdj]
     rw [← psiA_yUnit]
     congr 1
     apply Subtype.ext
-    rw [coe_twistA, twistE6_yUnit, perm_jA]
+    rw [coe_twistA, twistE6_yUnit, C2E6Std.perm_jA]
 
 theorem psiA_twistA {g : groupA K} {h : SpecialLinearGroup (Fin 6) K}
     (hgh : psiA K g = cubeHom h) : psiA K (twistA K σ g) = cubeHom (tauSL K σ h) := by

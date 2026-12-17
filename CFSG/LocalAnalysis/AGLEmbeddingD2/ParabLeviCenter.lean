@@ -17,12 +17,6 @@ open scoped commutatorElement Pointwise
 variable {K Y : Type*} [Group K] [Finite K] [Group Y] [Finite Y] {D : UniversalRootDatum K}
   {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y} {e : ℕ}
 
-omit [Finite K] in
-private theorem leviM_le_normalizer_leviRad (hext : SteinbergExtras D n H) (I : Set (Fin D.rank)) :
-    leviM D I ≤ Subgroup.normalizer (leviRad D I : Set K) :=
-  le_normalizer_leviRad fun _j hj => iSup₂_le fun _i hi =>
-    rankOne_le_normalizer_radical hext fun hij => hj (hij ▸ hi)
-
 omit [Finite K] [Finite Y] in
 private theorem map_conj_posUnipotent_of_mem_leviM (h : BorelQuotient D n H π e)
     {J : Set (Fin D.rank)} {m : K} (hm : m ∈ leviM D J)
@@ -34,13 +28,13 @@ private theorem map_conj_posUnipotent_of_mem_leviM (h : BorelQuotient D n H π e
   have hcoe : (↑(leviRad D J ⊔ leviM D J) : Set K) =
       (leviRad D J : Set K) * (leviM D J : Set K) :=
     Subgroup.coe_mul_of_right_le_normalizer_left (leviRad D J) (leviM D J)
-      (leviM_le_normalizer_leviRad h.extras J)
+      (LocalAnalysis.RankThreeUC.S15.K517Six.leviM_le_normalizer_leviRad h.extras J)
   have hkW' : k ∈ (leviRad D J : Set K) * (leviM D J : Set K) := by
     rw [← hcoe]
     exact hkW
   obtain ⟨a, ha, b, hb, hab⟩ := hkW'
   have hma : m * a * m⁻¹ ∈ leviRad D J :=
-    (Subgroup.mem_normalizer_iff.1 ((leviM_le_normalizer_leviRad h.extras J) hm) a).1 ha
+    (Subgroup.mem_normalizer_iff.1 ((LocalAnalysis.RankThreeUC.S15.K517Six.leviM_le_normalizer_leviRad h.extras J) hm) a).1 ha
   have hbU : b ∈ posUnipotent D := by
     have hb_eq : b = a⁻¹ * k := by rw [← hab]; group
     rw [hb_eq]
@@ -222,7 +216,7 @@ private theorem map_parJ_le_normalizer_map_leviRad (h : BorelQuotient D n H π e
   have hpos : parJ D H J ≤ Subgroup.normalizer (leviRad D J : Set K) := by
     rw [show parJ D H J = borel D H ⊔ leviM D J from rfl]
     exact sup_le (borel_le_normalizer_leviRad h.ct h.extras)
-      (leviM_le_normalizer_leviRad h.extras J)
+      (LocalAnalysis.RankThreeUC.S15.K517Six.leviM_le_normalizer_leviRad h.extras J)
   exact (Subgroup.map_mono hpos).trans (Subgroup.le_normalizer_map π)
 
 omit [Finite K] [Finite Y] in

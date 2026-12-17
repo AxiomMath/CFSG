@@ -87,13 +87,6 @@ theorem barM_blockClosure_le_layer {M K L : Subgroup G} (hKM : K ≤ M)
   · have hLk := hL.map_conj (hKM hk)
     exact le_preM hLk.le (CFSG.ComponentClassification.Layer.component_le hLk.component)
 
-theorem layer_le_normalizer_component {Y : Type*} [Group Y] [Finite Y] {C : Subgroup Y}
-    (hC : IsComponentOf C ⊤) :
-    CFSG.ComponentClassification.Layer.subgroup Y ≤ Subgroup.normalizer (C : Set Y) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (CFSG.ComponentClassification.Layer.component_le hC)).mp
-    (CFSG.ComponentClassification.Layer.normal_component hC)
-
 end LayerBlock
 
 end CFSG.AGLEmbedding

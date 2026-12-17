@@ -52,21 +52,10 @@ theorem semiconj_fixes_blkL [Finite F] (hG : GoodModel M) (B : GL (Fin 4) F) (φ
   have := eq_of_forall_central_mul hP φ₁ ψ key
   exact (DFunLike.congr_fun this a).symm
 
-theorem trace_blk4 (X Y : Matrix (Fin 2) (Fin 2) F) : (blk4 X Y).trace = X.trace + Y.trace := by
-  have h : (blk4 X Y).trace = (fromBlocks X 0 0 Y).trace := by
-    have := Equiv.sum_comp (finSumFinEquiv (m := 2) (n := 2)) (fun i => (blk4 X Y) i i)
-    simp only [Matrix.trace, Matrix.diag]
-    rw [← this]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp [blk4, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.diagBlock, reindex_apply]
-  rw [h]
-  simp [Matrix.trace, Fintype.sum_sum_type, Matrix.fromBlocks]
-
 theorem trace_blkL (a : GL (Fin 2) F) :
     ((blkL F a : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).trace =
       ((a : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace + 2 := by
-  rw [blkL_apply, coe_diagGL, trace_blk4]
+  rw [blkL_apply, coe_diagGL, ClassicalInvolution.Q3.TA3.TwinFr.trace_blk4]
   have : ((1 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace = 2 := by
     simp [Matrix.trace]
   rw [this]

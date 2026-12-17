@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5f
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3J2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Hat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,7 +21,7 @@ theorem IsSL25Group.center_le_pCore {B : Type} [Group B] (hD : IsSL25Group B) :
     intro σ
     obtain ⟨y, rfl⟩ := hαs σ
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz y)]
-  rw [A5.G3.center_alt5_eq_bot] at this
+  rw [center_alt_five] at this
   exact this
 
 theorem sl25_inf_center_eq_bot {X : Type} [Group X] [Finite X] {B Z : Subgroup X}
@@ -120,7 +121,7 @@ theorem noSL25In_of_noPair {X : Type} [Group X] [Finite X] (hX : A5.G3.NoPairTwo
   intro T hT B hB hne hTB hD
   obtain ⟨x, hx5, u, hu, hxu⟩ := hD.five
   have hV : IsElemAbelian 2 ((CFSG.pCore 2 ↥B).map B.subtype) :=
-    Lin2.isElemAbelian_map' hD.isElemAbelian_pCore B.subtype
+    LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hD.isElemAbelian_pCore B.subtype
   have hx5' : orderOf (x : X) = 5 := by rw [Subgroup.orderOf_coe]; exact hx5
   have hnorm : ∀ v ∈ (CFSG.pCore 2 ↥B).map B.subtype,
       (x : X) * v * (x : X)⁻¹ ∈ (CFSG.pCore 2 ↥B).map B.subtype := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL5Sign
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutE16
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -92,16 +93,6 @@ end Plus
 section PlusB
 
 variable {F : Type} [Field F]
-
-theorem ringChar_ne_two_of_card_mod [Finite F] (hF4 : Nat.card F % 4 = 3) : ringChar F ≠ 2 := by
-  intro h
-  have : CharP F 2 := by rw [← h]; exact ringChar.charP F
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F 2
-  have h2 : Nat.card F = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have hn1 : 1 ≤ (n : ℕ) := n.pos
-  have h3 : 2 ∣ Nat.card F := by rw [h2]; exact dvd_pow_self 2 (by omega)
-  omega
 
 theorem exists_cong_plus [Finite F] (hF4 : Nat.card F % 4 = 3) (B : Matrix (Fin 4) (Fin 4) F) (hBt : Bᵀ = B)
     (hdet : B.det ≠ 0) (hsq : IsSquare B.det) :

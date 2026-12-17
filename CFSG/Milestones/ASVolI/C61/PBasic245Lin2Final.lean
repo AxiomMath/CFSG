@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Lin2Final
 public import CFSG.Milestones.ASVolI.C61.PBasic245C61Base
 public import CFSG.Milestones.ASVolI.C61.PBasic245Alt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -56,8 +61,8 @@ theorem lin2_rank1 (hN : NaturalModuleStructure)
   exact
     { U_le_Q := by rw [← o5]; exact blockU_le_pCoreOf hcs hj
       Q_le_B := inf_le_left
-      B_le_normQ := fun _ hb => C5.mem_normalizer_inf (Subgroup.le_normalizer hb)
-        (C5.mem_normalizer_centralizer (hBU hb))
+      B_le_normQ := fun _ hb => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
+        (mem_normalizer_centralizer_of_mem (hBU hb))
       B_le_normU := hBU
       Q_eq := rfl
       W_le_U := hWU
@@ -74,7 +79,7 @@ theorem lin2_star
     (h2 : S.relIndex M₀ = 2) {A : Subgroup G} (hAM : A ≤ M₀) (hA : IsElemAbelian 2 A)
     (hQA : Nat.card (pCoreOf 2 H) ≤ Nat.card A) : A ≤ S := by
   by_contra hAS
-  obtain ⟨x, hxA, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hAS
+  obtain ⟨x, hxA, hxS⟩ := not_le_iff_exists_mem_notMem.mp hAS
   have hLsh := isShort hcs
   have hxM : x ∈ M₀ := hAM hxA
   have hA' := C5.isElemAbelian_two_iff.mp hA
@@ -91,7 +96,7 @@ theorem lin2_star
   set Q := B ⊓ centralizer (U : Set G) with hQdef
   have hBS : B ≤ S := inf_le_left
   have hxB : x ∈ normalizer (B : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM h2 hxM)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM h2 hxM)
   have hx1 : ¬ conjSubgroup U x ≤ Q := by
     rw [← o5]
     exact not_conj_le_of_mem_diff hcs hSM hMT h2 hxM hxS
@@ -279,7 +284,7 @@ theorem c61Lin2Alternatives : C61Lin2Alternatives := by
     by_contra hne'
     have hlt : M₀ < T := lt_of_le_of_ne hMT hne'
     obtain ⟨y, hyT, hyN, hyM⟩ :=
-      C56.exists_mem_normalizer_not_mem_of_lt hcs.T_two hlt
+      exists_mem_normalizer_not_mem_of_lt' hcs.T_two hlt
     exact hyM (hNle ⟨hyT, hyN⟩)
   subst hMeq
   exact Or.inl ⟨h2, hJ.symm, fun h3 _ => absurd h3 (C56.lin2_not_alt hn hlin)⟩

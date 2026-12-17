@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2ModelDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24LineLang
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -265,7 +266,7 @@ theorem d4t2pl_langSetup_iota_of_inndiag_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (
   have hup : u ^ p = 1 := by rw [hu, ← map_pow, hp1, map_one]
   have hu1 : u ≠ 1 := fun h' => hh1 (baseChangeGL_injective ι₁ (by rw [map_one]; exact h'))
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hpℓ.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huG hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huG hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_twisted TwistTag.E6 f hf hufix hconj
   set ι₀ : ↥(twistedE6RootGroup K σ) →* ModGL TwistTag.E6.tag L :=
     (baseChangeGL ι₁).comp (twistedE6RootGroup K σ).subtype with hι₀
@@ -317,7 +318,7 @@ theorem d4t2pl_nonempty_lineLangIota (K : Type) [Field K] [Finite K] (σ : K ≃
     Nonempty (TwE6LineLangIota K σ q h) := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq hq2
+  obtain ⟨hp, f, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq hq2
   have hK' : Nat.card K = (ringChar K ^ f) ^ 2 := by rw [← hqf]; exact hKq
   have hσ' : ∀ c, σ c = c ^ (ringChar K ^ f) := by intro c; rw [← hqf]; exact hσ c
   have hpℓ : 3 ≠ ringChar K := fun h' => hK3 h'.symm
@@ -340,7 +341,7 @@ theorem d4t2pl_nonempty_lineLangIota (K : Type) [Field K] [Finite K] (σ : K ≃
     p₀ := p₀, hp₀ := hp₀, hp₀ℓ := hp₀ℓ, hq₀ := hq₀, S := S, a := a, ι := ι, hSq := hSq,
     hT := hT, hap := hap, h1 := h1, hinj := hinj, hrange := hrange, hconj := hconj, hg0 := hg0,
     hS := hS, hker := twE6MatFixDim_eq_of_conj σ h S.D.g0 a hg0,
-    hTame := langSetup_hTame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
+    hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
       hap h1, hι := hι, hlift := hlift }⟩
 
 theorem d4t2pl_exists_lineLangIota_of_cube {K : Type} [Field K] [Finite K] {σ : K ≃+* K}

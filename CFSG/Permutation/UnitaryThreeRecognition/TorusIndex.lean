@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.SwapIndexMain
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -14,11 +15,6 @@ theorem nat_cube_add_one_sub (n : ℕ) (hn : 1 ≤ n) :
     n * n * n + 1 - (n + 1) = (n + 1) * n * (n - 1) := by
   obtain ⟨r, rfl⟩ : ∃ r, n = r + 1 := ⟨n - 1, by omega⟩
   have : (r + 1) * (r + 1) * (r + 1) + 1 = (r + 1 + 1) * (r + 1) * r + (r + 1 + 1) := by ring
-  rw [this, Nat.add_sub_cancel, Nat.add_sub_cancel]
-
-theorem nat_mul_self_sub_one (n : ℕ) (hn : 1 ≤ n) : n * n - 1 = (n - 1) * (n + 1) := by
-  obtain ⟨r, rfl⟩ : ∃ r, n = r + 1 := ⟨n - 1, by omega⟩
-  have : (r + 1) * (r + 1) = r * (r + 1 + 1) + 1 := by ring
   rw [this, Nat.add_sub_cancel, Nat.add_sub_cancel]
 
 theorem card_conjSwap_le_involutions [Finite G] {a b : Ω} {j : G} (hj2 : j * j = 1) :

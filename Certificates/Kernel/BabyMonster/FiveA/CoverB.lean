@@ -58,7 +58,7 @@ theorem naRel_B : NaRel xFive hFive := by
   exact naRel
 
 theorem fact13625_B : FiveRel xFive hFive ∧ Fact13625 xFive hFive :=
-  ⟨fiveRel_B, fact13625_of fiveRel_B naRel_B CertificateChecks.KernelBM.PcFive.phiOK_true⟩
+  ⟨fiveRel_B, fact13625_of fiveRel_B naRel_B CFSG.KC.BM.PcFiveD.tphi⟩
 
 theorem bMat_psi (v : V6) : bMat (psi xFive (qW xFive hFive) (zW xFive hFive) v) =
     MX ^ v.e * (MW ^ v.q.a0 * M2 ^ v.q.a1 * M3 ^ v.q.a2 * M4 ^ v.q.a3 * MZ ^ v.q.c) := by

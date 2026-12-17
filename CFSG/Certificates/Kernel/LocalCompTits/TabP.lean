@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.Spor.PK.Enc
 import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
 public import CFSG.Certificates.Kernel.Spor.TabWords
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.PcompFacts_3
 
 public section
 
@@ -22,8 +24,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PF CFSG.KS.PK CFSG.KS.TW CFSG.SectionRank.Nati
 structure Gd (N P : Nat) : Prop where
   mp : Mp N P
   bd : Bd N P
-
-theorem mask11 : mask 11 = 2047 := rfl
 
 theorem pg_lt11 (P i : Nat) : pg 11 (mask 11) P i < 2048 := by
   have := pg_lt 11 P i
@@ -45,16 +45,6 @@ theorem pg_ge_of_bd {N P i : Nat} (h : Bd N P) (hi : N ≤ i) : pg 11 (mask 11) 
 theorem tabP_size (N P : Nat) : (tabP N P).size = N := by
   simp [tabP]
 
-theorem tabP_get {N P i : Nat} (hi : i < N) :
-    (tabP N P)[i]! = UInt32.ofNat (pg 11 (mask 11) P i) := by
-  unfold tabP
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem ap_tabP_lt {N P i : Nat} (hi : i < N) : ap (tabP N P) i = pg 11 (mask 11) P i := by
-  unfold ap
-  rw [tabP_get hi, UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (pg_lt11 _ _) (by decide))
-
 theorem ap_tabP_ge (N P : Nat) {i : Nat} (hi : N ≤ i) : ap (tabP N P) i = 0 := by
   unfold ap
   rw [getElem!_neg _ i (by rw [tabP_size]; omega)]
@@ -62,46 +52,12 @@ theorem ap_tabP_ge (N P : Nat) {i : Nat} (hi : N ≤ i) : ap (tabP N P) i = 0 :=
 
 theorem ap_tabP {N P : Nat} (h : Bd N P) (i : Nat) : ap (tabP N P) i = pg 11 (mask 11) P i := by
   by_cases hi : i < N
-  · exact ap_tabP_lt hi
+  · exact Chain.ap_tabP_lt hi
   · rw [ap_tabP_ge N P (by omega), pg_ge_of_bd h (by omega)]
 
 theorem tabP_TR {N P : Nat} (_hN : N < 2 ^ 32) (h : Mp N P) :
     TR N (tabP N P) (pg 11 (mask 11) P) :=
-  ⟨tabP_size N P, fun i hi => ⟨ap_tabP_lt hi, h i hi⟩⟩
-
-theorem TR_ext' {n : Nat} {t u : Table} {f : Nat → Nat} (ht : TR n t f) (hu : TR n u f) :
-    t = u := by
-  apply Array.ext (by rw [ht.1, hu.1])
-  intro i hi1 hi2
-  have hi : i < n := by rw [← ht.1]; exact hi1
-  have e1 := (ht.2 i hi).1
-  have e2 := (hu.2 i hi).1
-  unfold ap at e1 e2
-  rw [getElem!_pos _ i hi1] at e1
-  rw [getElem!_pos _ i hi2] at e2
-  exact UInt32.toNat_inj.mp (e1.trans e2.symm)
-
-theorem TR_congr' {n : Nat} {t : Table} {f g : Nat → Nat} (h : TR n t f)
-    (hfg : ∀ i < n, f i = g i) : TR n t g :=
-  ⟨h.1, fun i hi => by rw [← hfg i hi]; exact h.2 i hi⟩
-
-theorem compT_TR' {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f)
-    (hQ : TR n Q g) : TR n (compT n P Q) fun x => f (g x) := by
-  refine ⟨by simp [compT], fun i hi => ?_⟩
-  obtain ⟨hq1, hq2⟩ := hQ.2 i hi
-  obtain ⟨hp1, hp2⟩ := hP.2 _ hq2
-  refine ⟨?_, hp2⟩
-  unfold ap compT
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-  have e : (Q[i]!).toNat = g i := hq1
-  rw [e]
-  exact hp1
-
-theorem powT_TR' {n : Nat} (hn : n < 2 ^ 32) {P : Table} {f : Nat → Nat} (hP : TR n P f) (e : Nat) :
-    TR n (powT n e P) (CFSG.KS.PK.itr f e) := by
-  induction e with
-  | zero => exact idT_TR hn
-  | succ e ih => exact compT_TR' (f := f) (g := CFSG.KS.PK.itr f e) hP ih
+  ⟨tabP_size N P, fun i hi => ⟨Chain.ap_tabP_lt hi, h i hi⟩⟩
 
 
 theorem gd_pidn {N : Nat} (hN : N + 1 < 2048) : Gd N (pidn N 11) :=
@@ -144,14 +100,14 @@ theorem permOK_facts {N P Q : Nat} (h : permOK N 11 (mask 11) (N * 11) P Q = tru
 
 theorem tabP_pcomp {N A B : Nat} (hN : N < 2048) (hA : Mp N A) (hB : Mp N B) :
     tabP N (pcomp N 11 (mask 11) A B) = compT N (tabP N A) (tabP N B) := by
-  refine TR_ext' (tabP_TR (by omega) (mp_pcomp hN hB hA)) ?_
-  refine TR_congr' (compT_TR' (tabP_TR (by omega) hA) (tabP_TR (by omega) hB)) ?_
+  refine Fi22L.TR_ext (tabP_TR (by omega) (mp_pcomp hN hB hA)) ?_
+  refine Co2Eleven.Snd.tr_congr (RelTR.compT_TR (tabP_TR (by omega) hA) (tabP_TR (by omega) hB)) ?_
   intro i hi
   rw [pg_pcomp (by omega) hi]
 
 theorem tabP_pidn {N : Nat} (hN : N + 1 < 2048) : tabP N (pidn N 11) = idT N := by
-  refine TR_ext' (tabP_TR (by omega) (gd_pidn hN).mp) ?_
-  refine TR_congr' (idT_TR (n := N) (by omega)) ?_
+  refine Fi22L.TR_ext (tabP_TR (by omega) (gd_pidn hN).mp) ?_
+  refine Co2Eleven.Snd.tr_congr (idT_TR (n := N) (by omega)) ?_
   intro i hi
   rw [pg_pidn (by omega) (by omega) hi]
 
@@ -177,7 +133,7 @@ theorem tabP_ppow {N P : Nat} (hN : N + 1 < 2048) (hP : Gd N P) (k : Nat) :
 theorem tabP_inv {N P Q : Nat} (hN : N < 2048)
     (h : permOK N 11 (mask 11) (N * 11) P Q = true) : invT N (tabP N P) = tabP N Q := by
   obtain ⟨hP, hQ, h1, h2⟩ := permOK_facts h
-  refine TR_ext' (invT_TR (by omega) (tabP_TR (by omega) hP.mp) fun i hi => ?_)
+  refine Fi22L.TR_ext (invT_TR (by omega) (tabP_TR (by omega) hP.mp) fun i hi => ?_)
     (tabP_TR (by omega) hQ.mp)
   exact ⟨hQ.mp i hi, h2 i hi, h1 i hi⟩
 
@@ -213,14 +169,6 @@ theorem letterT_eq {N : Nat} {TG : Nat → Nat} {tbls : Array Table}
     · rw [ite_eq_right (by omega), ite_eq_right h1, ite_eq_right (by omega), ite_eq_right h2]
       exact ⟨(tabP_pidn hN).symm, gd_pidn hN⟩
 
-theorem map_eq_compT {N : Nat} {L T : Table} (hT : T.size = N) :
-    T.map (fun t => L[t.toNat]!) = compT N L T := by
-  apply Array.ext (by simp [compT, hT])
-  intro i h1 h2
-  have hi : i < N := by simp [compT] at h2; exact h2
-  simp only [compT, Array.getElem_map, Array.getElem_ofFn]
-  rw [getElem!_pos T i (by omega)]
-
 theorem wordT_eq {N : Nat} {TG : Nat → Nat} {tbls : Array Table}
     (hg : tbls = Array.ofFn (n := 4) fun s => tabP N (TG s.val)) (hN : N + 1 < 2048)
     (hTG : ∀ s < 4, permOK N 11 (mask 11) (N * 11) (TG s) (pinvS N 11 (mask 11) (TG s)) = true)
@@ -240,9 +188,7 @@ theorem wordT_eq {N : Nat} {TG : Nat → Nat} {tbls : Array Table}
         (wordT N (letterT N tbls) zs).map fun t => (letterT N tbls z)[t.toNat]! := rfl
     rw [e, e2, ih1, l1]
     refine ⟨?_, gd_pcomp (by omega) l2 ih2⟩
-    rw [map_eq_compT (tabP_size _ _), tabP_pcomp (by omega) l2.mp ih2.mp]
-
-theorem mask11_eq : (CFSG.KC.LocalComp.TitsChain.m11) = mask 11 := rfl
+    rw [Ivk8N.map_eq_compT' (tabP_size _ _), tabP_pcomp (by omega) l2.mp ih2.mp]
 
 open CFSG.KC.LocalComp.TitsChain in
 theorem letters_sound {TG TL : Nat → Nat} {words : Array (List Int)} {tbls : Array Table}

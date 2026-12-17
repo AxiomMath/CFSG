@@ -4,6 +4,17 @@ public import CFSG.Sporadic.Schreier.TitsInvCheck
 public import CFSG.LieType.Ree.TitsSylowLocalSchreier
 public import CFSG.Sporadic.Schreier.TitsAbel
 public import CFSG.Sporadic.Schreier.TitsPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.SporSch.Tits.Central2263
+import Certificates.Kernel.SporSch.Tits.Inv2266
+import Certificates.Kernel.Sporadic.Tits.Final2268
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -15,60 +26,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 section GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G) {x : G}
-    (hx : IsPGroup p (Subgroup.zpowers x)) : ∃ g : G, g * x * g⁻¹ ∈ (P : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := hx.exists_le_sylow
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G P Q
-  have hmem : x ∈ ((g • P : Sylow p G) : Subgroup G) := hQ (Subgroup.mem_zpowers x)
-  rw [coe_smul_sylow_eq_map] at hmem
-  obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hmem
-  refine ⟨g⁻¹, ?_⟩
-  rw [← hyx, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  simpa [mul_assoc] using hy
-
-theorem isPGroup_zpowers_of_orderOf_two {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-
-theorem index_centralizer_eq_ncard (x : G) :
-    (Subgroup.centralizer {x}).index = {y | IsConj x y}.ncard := by
-  have h1 : (Subgroup.centralizer {x}).index = (MulAction.stabilizer (ConjAct G) x).index := by
-    rw [Subgroup.centralizer_eq_comap_stabilizer]
-    exact Subgroup.index_comap_of_surjective _ ConjAct.toConjAct.surjective
-  rw [h1, MulAction.index_stabilizer]
-  congr 1
-  ext y
-  simp only [ConjAct.mem_orbit_conjAct, Set.mem_ofPred_eq]
-  exact isConj_comm
-
-theorem map_conj_centralizer (g y : G) :
-    (Subgroup.centralizer {y}).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer {g * y * g⁻¹} := by
-  ext w
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    calc g * u * g⁻¹ * (g * y * g⁻¹) = g * (u * y) * g⁻¹ := by group
-      _ = g * (y * u) * g⁻¹ := by rw [hu]
-      _ = g * y * g⁻¹ * (g * u * g⁻¹) := by group
-  · intro hw
-    refine ⟨g⁻¹ * w * g, ?_, by group⟩
-    calc g⁻¹ * w * g * y = g⁻¹ * (w * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * y * g⁻¹) * w) * g := by rw [hw]
-      _ = y * (g⁻¹ * w * g) := by group
-
-theorem map_subtype_centralizer {D : Subgroup G} (y : D) :
-    (Subgroup.centralizer {y}).map D.subtype = D ⊓ Subgroup.centralizer {(y : G)} := by
-  ext w
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨u.2, congrArg Subtype.val hu⟩
-  · rintro ⟨hw, hc⟩
-    exact ⟨⟨w, hw⟩, Subtype.ext hc, rfl⟩
 
 @[expose] def NoOddNormal (G : Type*) [Group G] : Prop :=
   ∀ R : Subgroup G, R.Normal → Odd (Nat.card R) → R = ⊥
@@ -101,7 +58,7 @@ end GroupTheory
 
 theorem titsTInv_rep :
     Rep 1755 titsTArr titsTInv :=
-  rep_wordArr_titsT titsInv_check.1
+  rep_wordArr_titsT CertificateChecks.KernelSporSch.TitsInv.part1.1
 
 theorem titsTInv_mem_titsD : titsTInv ∈ titsD :=
   wordIn_titsT_mem_titsD _
@@ -110,23 +67,23 @@ theorem mem_titsK_iff_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g) :
     inK a = true ↔ g ∈ titsK := by
   rw [← titsQK_facts.2.2.1]
-  exact siftA_iff_mem_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    (by norm_num : 0 < 4) titsLocalChains_check.2.2.2.2.1 ha
+  exact siftA_iff_mem_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (by norm_num : 0 < 4) CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.2.1 ha
 
 theorem titsTInv_mem_titsK :
     titsTInv ∈ titsK :=
-  (mem_titsK_iff_sift titsTInv_rep).1 titsInv_check.2.1
+  (mem_titsK_iff_sift titsTInv_rep).1 CertificateChecks.KernelSporSch.TitsInv.part1.2.1
 
 theorem titsTInv_ne_one :
     titsTInv ≠ 1 := by
   intro h
   have := (eqA_iff titsTInv_rep rep_idA).2 h
-  rw [titsInv_check.2.2.1] at this
+  rw [CertificateChecks.KernelSporSch.TitsInv.part1.2.2.1] at this
   exact Bool.false_ne_true this
 
 theorem titsTInv_mul_self :
     titsTInv * titsTInv = 1 :=
-  eq_of_eqA (rep_compA titsTInv_rep titsTInv_rep) rep_idA titsInv_check.2.2.2.1
+  eq_of_eqA (rep_compA titsTInv_rep titsTInv_rep) rep_idA CertificateChecks.KernelSporSch.TitsInv.part1.2.2.2.1
 
 theorem orderOf_titsTInv :
     orderOf titsTInv = 2 :=
@@ -162,14 +119,14 @@ theorem titsGen1_conj_S :
     rintro _ ⟨b, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact (mem_titsS_iff_sift (rep_conjArr titsGen1_rep (titsGen_inv (by norm_num))
-      (titsSGen_rep b.2))).1 (titsInv_check.2.2.2.2.1 b b.2)
+      (titsSGen_rep b.2))).1 (CertificateChecks.KernelSporSch.TitsInv.part1.2.2.2.2.1 b b.2)
   intro s hs
   have := Subgroup.mem_comap.1 (hle hs)
   rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
 
 theorem titsGen1_mem_normalizer :
     titsGen 1 ∈ Subgroup.normalizer (titsS : Set (Equiv.Perm (Fin 1755))) :=
-  mem_normalizer_of_conj titsGen1_conj_S
+  StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem titsGen1_conj_S
 
 theorem titsGen1_conj_inv_S
     {s : Equiv.Perm (Fin 1755)} (hs : s ∈ titsS) :
@@ -179,12 +136,12 @@ theorem titsGen1_conj_inv_S
 
 theorem titsGen1_sq_mem :
     titsGen 1 * titsGen 1 ∈ titsS :=
-  (mem_titsS_iff_sift (rep_compA titsGen1_rep titsGen1_rep)).1 titsInv_check.2.2.2.2.2.1
+  (mem_titsS_iff_sift (rep_compA titsGen1_rep titsGen1_rep)).1 CertificateChecks.KernelSporSch.TitsInv.part1.2.2.2.2.2.1
 
 theorem titsGen1_not_mem :
     titsGen 1 ∉ titsS := fun h => by
   have := (mem_titsS_iff_sift titsGen1_rep).2 h
-  rw [titsInv_check.2.2.2.2.2.2.1] at this
+  rw [CertificateChecks.KernelSporSch.TitsInv.part1.2.2.2.2.2.2.1] at this
   exact Bool.false_ne_true this
 
 theorem titsGen1_mul_sq_ne
@@ -192,8 +149,8 @@ theorem titsGen1_mul_sq_ne
     s * titsGen 1 * (s * titsGen 1) ≠ 1 := by
   have hsQ : s ∈ titsQS.originalSubgroup := by rw [titsQS_facts.2.2.1]; exact hs
   obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
-      titsCentral_check.1]) titsInv_check.2.2.2.2.2.2.2 hsQ
+    CertificateChecks.KernelSpor.Tits2268.chains.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
+      CertificateChecks.KernelSporSch.TitsCentral.facts.1]) CertificateChecks.KernelSporSch.TitsInv.part1.2.2.2.2.2.2.2 hsQ
   intro h
   have h1 := rep_compA (rep_compA ha titsGen1_rep) (rep_compA ha titsGen1_rep)
   rw [(eqA_iff h1 rep_idA).2 h] at hp
@@ -262,10 +219,10 @@ theorem titsPA_le_titsA :
 
 @[expose] def titsPASylow :
     Sylow 2 titsA :=
-  (IsPGroup.of_card (n := 12) (by rw [card_subgroupOf_eq titsPA_le_titsA, card_titsPA]; norm_num) :
+  (IsPGroup.of_card (n := 12) (by rw [natCard_subgroupOf titsPA_le_titsA, card_titsPA]; norm_num) :
     IsPGroup 2 (titsPA.subgroupOf titsA)).toSylow (by
       have h := Subgroup.card_mul_index (titsPA.subgroupOf titsA)
-      rw [card_subgroupOf_eq titsPA_le_titsA, card_titsPA, card_titsA] at h
+      rw [natCard_subgroupOf titsPA_le_titsA, card_titsPA, card_titsA] at h
       have : (titsPA.subgroupOf titsA).index = 8775 := by omega
       rw [this]
       decide)
@@ -302,7 +259,7 @@ theorem titsInvCert_facts
     {bw : Bool × List ℤ} (h : bw ∈ titsInvCert) :
     lettersOK 13 bw.2 = true ∧ isInvA 1755 (wordArr 1755 titsDerivedArrs bw.2)
       (invCand 1755 (wordArr 1755 titsDerivedArrs bw.2)) = true := by
-  have := List.all_eq_true.1 titsClass_check.1 bw h
+  have := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsInv.part2.1 bw h
   simpa [Bool.and_eq_true] using this
 
 theorem titsS_involution_conj
@@ -310,8 +267,8 @@ theorem titsS_involution_conj
     (h1 : s ≠ 1) : ∃ g ∈ titsD, g * titsZ * g⁻¹ = s ∨ g * titsTInv * g⁻¹ = s := by
   have hsQ : s ∈ titsQS.originalSubgroup := by rw [titsQS_facts.2.2.1]; exact hs
   obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
-      titsCentral_check.1]) titsClass_check.2 hsQ
+    CertificateChecks.KernelSpor.Tits2268.chains.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
+      CertificateChecks.KernelSporSch.TitsCentral.facts.1]) CertificateChecks.KernelSporSch.TitsInv.part2.2 hsQ
   rw [(eqA_iff (rep_compA ha ha) rep_idA).2 h2,
     (show eqA 1755 a (idA 1755) = false from Bool.eq_false_iff.2 fun e =>
       h1 (eq_of_eqA ha rep_idA e))] at hp
@@ -367,14 +324,14 @@ theorem titsD_centralizer_z :
 
 theorem card_centralizer_titsZD :
     Nat.card (Subgroup.centralizer {titsZD}) = 10240 := by
-  rw [← Subgroup.card_map_of_injective titsD.subtype_injective, map_subtype_centralizer,
+  rw [← Subgroup.card_map_of_injective titsD.subtype_injective, map_subtype_centralizer_eq,
     show ((titsZD : titsD) : Equiv.Perm (Fin 1755)) = titsZ from rfl, titsD_centralizer_z,
     titsQH_facts.2.2.2]
 
 theorem ncard_class_z :
     {y | IsConj titsZD y}.ncard = 1755 := by
   have h := Subgroup.card_mul_index (Subgroup.centralizer {titsZD})
-  rw [card_centralizer_titsZD, card_titsD, index_centralizer_eq_ncard] at h
+  rw [card_centralizer_titsZD, card_titsD, index_centralizer_eq_ncard'] at h
   omega
 
 abbrev titsCt : Subgroup (Equiv.Perm (Fin 1755)) := titsN ⊓ Subgroup.centralizer {titsTInv}
@@ -383,7 +340,7 @@ abbrev titsQ : Subgroup (Equiv.Perm (Fin 1755)) := titsCt ⊓ titsK
 
 theorem titsCNt_facts {c : Array ℕ} (hc : c ∈ titsCNt) :
     isInvA 1755 c (invCand 1755 c) = true ∧ commA c titsTArr = true ∧ inN c = true := by
-  have := List.all_eq_true.1 titsCNt_check.2.2.2.2.1 c hc
+  have := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsInv.part4.2.2.2.2.1 c hc
   simpa [Bool.and_eq_true, and_assoc] using this
 
 theorem commA_iff {a b : Array ℕ} {g h : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
@@ -404,8 +361,8 @@ theorem titsCt_eq :
   · rintro ⟨hgN, hgC⟩
     have hgQ : g ∈ titsQN.originalSubgroup := by rw [titsQN_facts.2.2.1]; exact hgN
     obtain ⟨a, ha, hp⟩ := all5_spec titsN_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.2.2.1 (by show (finList 1755 titsNBase).length = 5; simp [finList,
-        titsCentral_check.2.2.1]) titsCNt_check.1 hgQ
+      CertificateChecks.KernelSpor.Tits2268.chains.2.2.1 (by show (finList 1755 titsNBase).length = 5; simp [finList,
+        CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.1]) CertificateChecks.KernelSporSch.TitsInv.part4.1 hgQ
     have hcomm := (commA_iff ha titsTInv_rep).2 (mem_centralizer_t_iff.1 hgC)
     simp only [hcomm, Bool.not_true, Bool.false_or, anyEq, List.any_eq_true] at hp
     obtain ⟨c, hc, hac⟩ := hp
@@ -416,12 +373,12 @@ theorem titsCt_eq :
     exact ⟨mem_titsN_of_sift hr hN, mem_centralizer_t_iff.2 ((commA_iff hr titsTInv_rep).1 hcomm)⟩
 
 theorem titsCNt_nodup : (titsCNt.map (permOfArr 1755)).Nodup :=
-  nodup_map_permOfArr (fun _ hc => (titsCNt_facts hc).1) titsCNt_check.2.2.2.2.2.1
+  nodup_map_permOfArr (fun _ hc => (titsCNt_facts hc).1) CertificateChecks.KernelSporSch.TitsInv.part4.2.2.2.2.2.1
 
 theorem card_titsCt :
     Nat.card titsCt = 1536 := by
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, titsCt_eq, ncard_list_set titsCNt_nodup,
-    List.length_map, titsCNt_check.2.1]
+    List.length_map, CertificateChecks.KernelSporSch.TitsInv.part4.2.1]
 
 theorem titsQ_eq :
     ((titsQ : Subgroup (Equiv.Perm (Fin 1755))) : Set (Equiv.Perm (Fin 1755))) =
@@ -439,9 +396,9 @@ theorem card_titsQ :
     Nat.card titsQ = 256 := by
   have hnd : (titsQt.map (permOfArr 1755)).Nodup :=
     nodup_map_permOfArr (fun _ hc => (titsCNt_facts (List.mem_of_mem_filter hc)).1)
-      (titsCNt_check.2.2.2.2.2.1.filter _)
+      (CertificateChecks.KernelSporSch.TitsInv.part4.2.2.2.2.2.1.filter _)
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, titsQ_eq, ncard_list_set hnd,
-    List.length_map, titsCNt_check.2.2.1]
+    List.length_map, CertificateChecks.KernelSporSch.TitsInv.part4.2.2.1]
 
 theorem mem_centralizer_titsQ_iff
     {c : Array ℕ} (hc : c ∈ titsCNt) :
@@ -480,9 +437,9 @@ theorem card_titsCCQ :
       Subgroup (Equiv.Perm (Fin 1755))) = 8 := by
   have hnd : (titsCCQ.map (permOfArr 1755)).Nodup :=
     nodup_map_permOfArr (fun _ hc => (titsCNt_facts (List.mem_of_mem_filter hc)).1)
-      (titsCNt_check.2.2.2.2.2.1.filter _)
+      (CertificateChecks.KernelSporSch.TitsInv.part4.2.2.2.2.2.1.filter _)
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, titsCCQ_eq, ncard_list_set hnd,
-    List.length_map, titsCNt_check.2.2.2.1]
+    List.length_map, CertificateChecks.KernelSporSch.TitsInv.part4.2.2.2.1]
 
 theorem titsCCQ_le :
     titsCt ⊓ Subgroup.centralizer (titsQ : Set (Equiv.Perm (Fin 1755))) ≤ titsQ := by
@@ -493,7 +450,7 @@ theorem titsCCQ_le :
   obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hg'
   have hcC := List.mem_of_mem_filter hc
   have hr := (rep_permOfArr (titsCNt_facts hcC).1).1
-  refine ⟨hg.1, (mem_titsK_iff_sift hr).1 (List.all_eq_true.1 titsCNt_check.2.2.2.2.2.2 c hc)⟩
+  refine ⟨hg.1, (mem_titsK_iff_sift hr).1 (List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsInv.part4.2.2.2.2.2.2 c hc)⟩
 
 theorem titsQ_normal :
     (titsQ.subgroupOf titsCt).Normal := by
@@ -531,8 +488,8 @@ theorem titsCHt_eq :
   · rintro ⟨hgH, hgC⟩
     have hgQ : g ∈ titsQH.originalSubgroup := by rw [titsQH_facts.2.2.1]; exact hgH
     obtain ⟨a, ha, hp⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
-        titsCentral_check.2.1]) titsFix_check.2.2.2.1 hgQ
+      CertificateChecks.KernelSpor.Tits2268.chains.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
+        CertificateChecks.KernelSporSch.TitsCentral.facts.2.1]) titsFix_check.2.2.2.1 hgQ
     have hcomm := (commA_iff ha titsTInv_rep).2 (mem_centralizer_t_iff.1 hgC)
     simp only [hcomm, Bool.not_true, Bool.false_or, anyEq, List.any_eq_true] at hp
     obtain ⟨c, hc, hac⟩ := hp
@@ -577,7 +534,7 @@ theorem titsDt_apply_zero
   by_contra hgt
   have hh : (wordIn 13 titsT pw.2)⁻¹ * c ∈ titsH := by
     refine mem_titsH_iff.2 ⟨mul_mem (inv_mem (wordIn_titsT_mem_titsD _)) hcD, ?_⟩
-    rw [Equiv.Perm.mul_apply, ← hu0, perm_inv_apply]
+    rw [Equiv.Perm.mul_apply, ← hu0, pinv_apply_self]
   have hconj : (wordIn 13 titsT pw.2)⁻¹ * c * titsTInv * ((wordIn 13 titsT pw.2)⁻¹ * c)⁻¹ =
       (wordIn 13 titsT pw.2)⁻¹ * titsTInv * wordIn 13 titsT pw.2 := by
     have e1 : c * titsTInv * c⁻¹ = titsTInv := by rw [hct, mul_inv_cancel_right]
@@ -590,8 +547,8 @@ theorem titsDt_apply_zero
     rw [titsQH_facts.2.2.1]
     exact hh
   obtain ⟨a, ha, hpa⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
-      titsCentral_check.2.1]) titsFix_check.2.2.1 hhQ
+    CertificateChecks.KernelSpor.Tits2268.chains.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
+      CertificateChecks.KernelSporSch.TitsCentral.facts.2.1]) titsFix_check.2.2.1 hhQ
   rw [Bool.and_eq_true, List.all_eq_true] at hpa
   obtain ⟨hai, hall⟩ := hpa
   have hy : compA 1755 (compA 1755 (invCand 1755 (wordArr 1755 titsDerivedArrs pw.2)) titsTArr)
@@ -653,26 +610,26 @@ theorem titsD_centralizer_t :
   have hge : Nat.card titsDt ≤ Nat.card titsCt := by rw [card_titsCt]; exact card_titsDt_le
   have hCt := Subgroup.eq_of_le_of_card_ge hle hge
   have hmap : (Subgroup.centralizer {titsTD}).map titsD.subtype = titsDt :=
-    map_subtype_centralizer titsTD
+    map_subtype_centralizer_eq titsTD
   have hcard : Nat.card (Subgroup.centralizer {titsTD}) = 1536 := by
     rw [← Subgroup.card_map_of_injective titsD.subtype_injective, hmap, ← hCt, card_titsCt]
   refine ⟨hCt, hcard, ?_⟩
   have h := Subgroup.card_mul_index (Subgroup.centralizer {titsTD})
-  rw [hcard, card_titsD, index_centralizer_eq_ncard] at h
+  rw [hcard, card_titsD, index_centralizer_eq_ncard'] at h
   omega
 
 theorem noOddNormal_H :
     NoOddNormal titsH :=
   have := AT_Tits_intrinsic_local_pair.2.2.2.2.2.2.1
   noOddNormal_of_two_core (J := titsJ.subgroupOf titsH) (k := 9)
-    (by rw [card_subgroupOf_eq titsJ_le_titsH, titsQJ_facts.2.2.2]; norm_num)
+    (by rw [natCard_subgroupOf titsJ_le_titsH, titsQJ_facts.2.2.2]; norm_num)
     (centralizer_subgroupOf_le titsJ_le_titsH CHJ_le_J)
 
 theorem noOddNormal_Ct :
     NoOddNormal titsCt :=
   have := titsQ_normal
   noOddNormal_of_two_core (J := titsQ.subgroupOf titsCt) (k := 8)
-    (by rw [card_subgroupOf_eq inf_le_left, card_titsQ]; norm_num)
+    (by rw [natCard_subgroupOf inf_le_left, card_titsQ]; norm_num)
     (centralizer_subgroupOf_le inf_le_left titsCCQ_le)
 
 theorem noOddNormal_centralizer_of_conj {x y : titsD} (h : IsConj y x)
@@ -680,14 +637,14 @@ theorem noOddNormal_centralizer_of_conj {x y : titsD} (h : IsConj y x)
   obtain ⟨g, hg⟩ := isConj_iff.1 h
   have e : Subgroup.centralizer {y} ≃* Subgroup.centralizer {x} :=
     ((Subgroup.centralizer {y}).equivMapOfInjective _ (MulAut.conj g).injective).trans
-      (MulEquiv.subgroupCongr (by rw [map_conj_centralizer, hg]))
+      (MulEquiv.subgroupCongr (by rw [map_conj_cen, hg]))
   exact hy.of_equiv e.symm
 
 theorem noOddNormal_centralizer_of_map_eq {y : titsD} {X : Subgroup (Equiv.Perm (Fin 1755))}
     (hX : titsD ⊓ Subgroup.centralizer {(y : Equiv.Perm (Fin 1755))} = X) (h : NoOddNormal X) :
     NoOddNormal (Subgroup.centralizer {y}) :=
   h.of_equiv (((Subgroup.centralizer {y}).equivMapOfInjective _ titsD.subtype_injective).trans
-    (MulEquiv.subgroupCongr (by rw [map_subtype_centralizer, hX])))
+    (MulEquiv.subgroupCongr (by rw [map_subtype_centralizer_eq, hX])))
 
 theorem CTUC_Tits_two_involution_classes_and_centralizer_two_kernels :
     (∀ x ∈ titsA, orderOf x = 2 → x ∈ titsD) ∧

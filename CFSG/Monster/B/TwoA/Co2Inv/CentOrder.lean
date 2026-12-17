@@ -122,7 +122,7 @@ theorem F9A_le_Foct : F9A ≤ Foct := by
   rw [F9A, Subgroup.closure_le]
   rintro _ ⟨k, rfl⟩
   refine mem_Foct.2 ⟨fAut_mem_Ppair k, fun i => ?_⟩
-  have h := fPerms_octad k k.2 i i.2
+  have h := CertificateChecks.Batch16022.fPerms_octad_8 k k.2 i i.2
   rw [← fAut_apply k i] at h
   exact h
 
@@ -321,7 +321,7 @@ theorem native_Co2_central_involution_centralizer_order :
     (∀ k : Fin 21, ∀ hk : 9 ≤ (k : ℕ), (cGen k : OLq) = alpha ⟨k + 3, by omega⟩) ∧
     cGen 20 = aK ∧
     {x | ∃ k ∈ Cr, wAct v0 k wFr = x} = (fun i => decW frameOrbit[i]!) '' {i | i < 63} := by
-  refine ⟨supp_dC, rfl, alpha12_eq, rfl, alpha23_eq, rK_ne_one, ?_, ncard_conjClass_rK,
+  refine ⟨CertificateChecks.Batch16022.supp_dC_0, rfl, alpha12_eq, rfl, alpha23_eq, rK_ne_one, ?_, ncard_conjClass_rK,
     Hgrp_eq_Cr, natCard_Cr, natCard_Foct.1, natCard_Foct.2, fAut_apply,
     fun k => (mem_Mr_iff k).trans (mem_monoSub_iff foctHyp), ⟨MrEquiv⟩, M20_eq_Mr.2, ?_,
     fun k => ?_, fun k hk => ?_, fun k hk => ?_, aK_eq.symm, orbit_Cr_wFr⟩

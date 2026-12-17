@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NatBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem commutator_eq_blockW (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTB
   obtain ⟨hle, hfac, -⟩ := bridge_data_of_isBTBlock hG hT hE hVQ hEV hne
   refine le_antisymm hle ?_
   have hEn : E ≤ Subgroup.normalizer ((⁅E, V⁆ : Subgroup Γ) : Set Γ) := fun g hg =>
-    mem_normalizer_commutator (Subgroup.le_normalizer hg) (hEV hg)
+    mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hg) (hEV hg)
   calc blockW E = ⁅blockW E, E⁆ := by rw [blockW_eq_pCoreOf hE]; exact hE.perfect.symm
     _ ≤ ⁅E, V⁆ := by
       rw [Subgroup.commutator_le]

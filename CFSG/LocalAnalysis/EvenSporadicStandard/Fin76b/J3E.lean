@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.J3ArrInj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.J3
-public import Certificates.Certificate24591
-public import Certificates.Certificate24595
+import Certificates.Kernel.Sporadic.OddCore.J3HypSylF
+import Certificates.Kernel.Sporadic.OddCore.J3SylData
+import Certificates.Kernel.Sporadic.OddCore.J3TabF
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.J3Table
 
 public section
 
@@ -82,13 +84,11 @@ theorem sylowEData_of_sub_table {M : Type*} [Group M] {K S : Subgroup M} (hSK : 
     rw [helt' a halt]
     exact hac
 
-theorem sylList_eq : sylList = (mulClosureH 6156 sgP0 128).1 := sylList_fst
-
 theorem sylowEData_j3P :
     SylowEData ↥j3P := by
   have hD := j3_groupData
   have hn : 6156 < 2 ^ 32 := by norm_num
-  have hsyl := Certificates.certificate24431.1
+  have hsyl := CertificateChecks.KernelSpor.J3SylData.facts24431.1
   simp only [CFSG.EvenSporadicStandard.HypOne.J3.sylowData, Bool.and_eq_true] at hsyl
   obtain ⟨⟨⟨⟨⟨⟨⟨hu, ht0⟩, ht1⟩, hs0⟩, hs1⟩, hs2⟩, hz0⟩, hz1⟩ := hsyl
   simp only [sylowFourOK, Bool.and_eq_true, beq_iff_eq] at hs0
@@ -99,7 +99,7 @@ theorem sylowEData_j3P :
   have hsginv : ∀ x ∈ sgP0, invOK 6156 x (invT 6156 x) = true := fun x hx => (hsg x hx).1.2
   obtain ⟨hErep, hcov, hcard⟩ :=
     enum_spec hn hsgA hsginv htree (closedOK_of_closedOKH hclosed) hdist
-  rw [← sylList_eq] at hErep hcov hcard hsize hdist
+  rw [← CFSG.EvenSporadicStandard.Fin76b.J3.sylList_fst] at hErep hcov hcard hsize hdist
   set S := closure (tp 6156 '' {x | x ∈ sgP0}) with hSdef
   have rt0 := rep_tp ht0
   set t := tp 6156 t0 with htdef
@@ -123,7 +123,7 @@ theorem sylowEData_j3P :
     exact IsPGroup.of_card (n := 7) (by rw [hScard]; norm_num)
   have hE : ∀ k < 128, Rep 6156 sylList[k]! (tablePerm 6156 sylList[k]!) ∧
       tablePerm 6156 sylList[k]! ∈ S := fun k hk => hErep k (by rw [hsize]; exact hk)
-  have hchk := Certificates.certificate24591
+  have hchk := CertificateChecks.KernelSpor.J3HypSyl.facts24591
   simp only [j3CenterCheck, Bool.and_eq_true] at hchk
   obtain ⟨⟨hA, hB⟩, hC⟩ := hchk
   rw [Array.any_eq_true] at hA hC
@@ -134,12 +134,12 @@ theorem sylowEData_j3P :
   rw [← getElem!_pos sylList k1 hk1] at hk1e
   have htS : t ∈ S := by
     obtain ⟨hr, hm⟩ := hE k0 (hsz ▸ hk0)
-    have := (tblEq_iff_eq hr rt0).1 hk0e
+    have := (KS.Tbl.tblEq_iff_eq hr rt0).1 hk0e
     rw [← this]
     exact hm
   have hsqE : ∃ g ∈ S, g * g = t := by
     obtain ⟨hr, hm⟩ := hE k1 (hsz ▸ hk1)
-    exact ⟨_, hm, (tblEq_iff_eq (Rep.compT hr hr) rt0).1 hk1e⟩
+    exact ⟨_, hm, (KS.Tbl.tblEq_iff_eq (Rep.compT hr hr) rt0).1 hk1e⟩
   have hcenS : ∀ y ∈ S, (∀ x ∈ S, x * y = y * x) → y = 1 ∨ y = t := by
     intro y hyS hy
     obtain ⟨k, hk, hrep⟩ := hcov y hyS
@@ -154,7 +154,7 @@ theorem sylowEData_j3P :
     · rw [hall] at h
       exact absurd h (by decide)
     · exact Or.inl ((tblEq_idT_iff hn hrep).1 h)
-    · exact Or.inr ((tblEq_iff_eq hrep rt0).1 h)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq hrep rt0).1 h)
   obtain ⟨hP0, h20, hc0, hR1, hP1, h21, hc1, hcls⟩ := class_data
   have ht2 : t * t = 1 := by
     rw [← sq, htdef, ← h20]
@@ -168,14 +168,14 @@ theorem sylowEData_j3P :
     have ha2' : orderOf a = 2 := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
-    obtain ⟨g, hg, hv | hv⟩ := hcls a (mem_sup_left ha) ha2'
+    obtain ⟨g, hg, hv | hv⟩ := hcls a (Subgroup.mem_sup_left ha) ha2'
     · exact ⟨g, hg, hv⟩
     · exfalso
       apply hP1
       have : tp 6156 t1 = g⁻¹ * a * g := by rw [hv]; group
       rw [this]
       exact j3P.mul_mem (j3P.mul_mem (j3P.inv_mem hg) ha) hg
-  have hchkE := Certificates.certificate24595
+  have hchkE := CertificateChecks.KernelSpor.J3Tab.facts24595
   simp only [j3E_check, Bool.and_eq_true, decide_eq_true_eq] at hchkE
   obtain ⟨⟨⟨⟨hec, htab⟩, htlt⟩, ht0e⟩, hid⟩ := hchkE
   rw [tableOK] at htab
@@ -183,9 +183,9 @@ theorem sylowEData_j3P :
       tablePerm 6156 sylList[a]! * tablePerm 6156 sylList[b]! =
         tablePerm 6156 sylList[mulJ3 a b]! := by
     intro a b ha hb
-    have h1 := allIn_eq_true.1 (allIn_eq_true.1 htab a (Nat.zero_le _) ha) b (Nat.zero_le _) hb
+    have h1 := KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 htab a (Nat.zero_le _) ha) b (Nat.zero_le _) hb
     rw [Bool.and_eq_true, decide_eq_true_eq] at h1
-    exact ⟨h1.1, (tblEq_iff_eq (Rep.compT (hE a ha).1 (hE b hb).1) (hE _ h1.1).1).1 h1.2⟩
+    exact ⟨h1.1, (KS.Tbl.tblEq_iff_eq (Rep.compT (hE a ha).1 (hE b hb).1) (hE _ h1.1).1).1 h1.2⟩
   have hnodup : (sylList.toList.map (tablePerm 6156)).Nodup :=
     nodup_of_hkeysDistinct (forall₂_tablePerm (e := fun k => tablePerm 6156 sylList[k]!)
       (fun k hk => (hErep k hk).1)) hdist
@@ -203,6 +203,6 @@ theorem sylowEData_j3P :
     obtain ⟨k, hk, hrep⟩ := hcov x hx
     exact ⟨k, hsz ▸ hk, tablePerm_eq hrep⟩
   · exact (tblEq_idT_iff hn (hE 0 (by norm_num)).1).1 hid
-  · exact (tblEq_iff_eq (hE _ htlt).1 rt0).1 ht0e
+  · exact (KS.Tbl.tblEq_iff_eq (hE _ htlt).1 rt0).1 ht0e
 
 end CFSG.EvenSporadicStandard.Fin76b.J3

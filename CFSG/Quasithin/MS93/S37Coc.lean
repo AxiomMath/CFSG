@@ -41,29 +41,9 @@ theorem eq_zero_of_sqrt_mul {B w : F} (hF : 2 < Nat.card F)
   rw [hw, add_zero] at h1
   exact h1
 
-omit [Fintype F] [CharP F 2] in
-theorem transv_e₁_eq_tau (c : F) : transv (e₁ F) c = tau (sym2_transpose c 0 0) := by
-  refine ext_mulVec fun v => ?_
-  obtain ⟨e0, e1, e2, e3⟩ := mulVec_tau_sym2 c 0 0 v
-  rw [transv_mulVec, form_e₁]
-  funext i
-  rcases i with i | i <;> fin_cases i
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Fin.zero_eta, Fin.isValue] at e0 ⊢
-    rw [e0]
-    simp [e₁]
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Fin.mk_one, Fin.isValue] at e1 ⊢
-    rw [e1]
-    simp [e₁]
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Fin.zero_eta, Fin.isValue] at e2 ⊢
-    rw [e2]
-    simp [e₁]
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Fin.mk_one, Fin.isValue] at e3 ⊢
-    rw [e3]
-    simp [e₁]
-
 theorem cform_transv_e₁ (B : F) (m : V4 F) (c : F) :
     S5.cform B m (transv (e₁ F) c) = (B * sqrtF c + c * m (.inr 0)) • e₁ F := by
-  rw [transv_e₁_eq_tau]
+  rw [MSP.transv_e₁]
   funext i
   rcases i with i | i <;> fin_cases i
   · show S5.cform B m (tau _) (.inl 0) = _
@@ -193,7 +173,7 @@ theorem exists_comm_eq {x : G} (hx : x ∈ pCoreOf 2 M) {t : G} (ht : t ∈ L �
     have hld : l * ⁅x⁻¹, q⁆ * l⁻¹ = ⁅x⁻¹, q⁆ := by
       rw [Subgroup.mem_centralizer_iff.1 hd.2 l hl, mul_inv_cancel_right]
     have hDn : x ∈ Subgroup.normalizer (Dq M L : Set G) :=
-      le_normalizer_Dq C.h.le_normalizer (pCoreOf_le' M hx)
+      le_normalizer_Dq C.h.le_normalizer (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx)
     have e2 : ⁅l, x⁆⁻¹ * ⁅l * q, x⁆ = x * (l * ⁅x⁻¹, q⁆ * l⁻¹) * x⁻¹ := by
       simp only [commutatorElement_def]
       group

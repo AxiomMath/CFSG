@@ -49,10 +49,10 @@ theorem altWit_cell {n : ℕ} (h9 : 9 ≤ n) (h11 : n ≤ 11) {p : ℕ} (hp : p.
     (hσ : orderOf σ = p) : AltWit 2 σ := by
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := σ) (by rw [hσ]; exact hp)
   rw [hσ] at hm
-  have hs : σ.support.card = (m + 1) * p := by
+  have hs : σ.supportFinset.card = (m + 1) * p := by
     rw [← sum_cycleType, hm, Multiset.sum_replicate, smul_eq_mul]
-  have hsn : σ.support.card ≤ n := by
-    have := Finset.card_le_univ σ.support
+  have hsn : σ.supportFinset.card ≤ n := by
+    have := Finset.card_le_univ σ.supportFinset
     rwa [Fintype.card_fin] at this
   have hp1 := hp.two_le
   have hX1 : X ≠ ⊥ := fun h => by
@@ -92,7 +92,7 @@ theorem finCellB_alt9 {Y : Type} [Group Y] {n : ℕ} (h9 : 9 ≤ n) (h11 : n ≤
     omega
   refine ⟨2, hhobsAt_of_altWit hn5 hn6 e Nat.prime_two (Ne.symm hp2) b ?_⟩
   exact altWit_cell h9 h11 hp hp2 (hX.map φ.toMonoidHom) (isFourSubgroup_map φ hU) hI1
-    (map_perfect φ hI) (map_le_centralizer φ hIU) (map_le_normalizer φ hUX)
+    (commutator_map_mulEquiv_self φ hI) (map_le_centralizer φ hIU) (map_le_normalizer φ hUX)
     (map_le_normalizer φ hIX) ⟨b, hb, rfl⟩ ((MulEquiv.orderOf_eq φ b).trans hbp)
 
 end FinAltB

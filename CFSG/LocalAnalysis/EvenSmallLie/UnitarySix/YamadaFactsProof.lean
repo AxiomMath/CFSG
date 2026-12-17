@@ -36,7 +36,7 @@ theorem exists_setting
   have hL : LieModel L .PSU 6 2 1 := by
     have e : (L ⧸ center L) ≃* L :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact LieType.CurtisTits.lieModel_of_mulEquiv e hQ
+    exact LieModel.of_mulEquiv e hQ
   obtain ⟨D, hD⟩ := exists_yamadaFacts hL
   exact ⟨D, hset, hZ, hD, htL, ht⟩
 

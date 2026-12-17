@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,24 +31,6 @@ private lemma ffRA_inv_mem_range [Finite Γ] {n : ℕ} {e : Fin n → Γ} {one :
   have h1 : e i ^ (orderOf (e i) - 1) * e i = 1 := by
     rw [← pow_succ, Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
   exact eq_inv_of_mul_eq_one_left h1
-
-theorem ffRA_exists_conj_le [Finite Γ] {S : Subgroup Γ} (hS : IsPGroup 2 S)
-    (hidx : ¬ 2 ∣ S.index) {E : Subgroup Γ} (hE : IsPGroup 2 E) :
-    ∃ g : Γ, ∀ y ∈ E, g * y * g⁻¹ ∈ S := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let Ss : Sylow 2 Γ := hS.toSylow hidx
-  obtain ⟨P, hEP⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ P Ss
-  refine ⟨g, fun y hy => ?_⟩
-  have hyP : y ∈ (P : Subgroup Γ) := hEP hy
-  have hmem : MulAut.conj g • y ∈ MulAut.conj g • (P : Subgroup Γ) :=
-    Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (P : Subgroup Γ) hyP
-  have hcoe : MulAut.conj g • (P : Subgroup Γ) = S := by
-    rw [← Sylow.coe_subgroup_smul, hg]
-    exact IsPGroup.toSylow_coe hS hidx
-  rw [hcoe, MulAut.smul_def, MulAut.conj_apply] at hmem
-  exact hmem
 
 theorem ffRA_exists_conj_range [Finite Γ] {n k m : ℕ} (e : Fin n → Γ) (he : Function.Injective e)
     (one : Fin n) (hone : e one = 1) (mul : Fin n → Fin n → Fin n)

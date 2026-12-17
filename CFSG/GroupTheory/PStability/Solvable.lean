@@ -108,19 +108,6 @@ private theorem mk_mem_pCore_of_isQuadratic (p : ℕ) [Fact p.Prime] (hpodd : Od
   obtain ⟨y, hy, hyf⟩ := Subgroup.mem_map.mp hthis
   exact f.injective hyf ▸ hy
 
-private theorem comap_pCore_quotient (p : ℕ) {H : Type*} [Group H] (N : Subgroup H) [N.Normal]
-    (hNp : IsPGroup p N) :
-    (pCore p (H ⧸ N)).comap (QuotientGroup.mk' N) = pCore p H := by
-  apply le_antisymm
-  · rw [show pCore p H = sSup {K : Subgroup H | K.Normal ∧ IsPGroup p K} from rfl]
-    refine le_sSup ⟨(pCore_normal (G := H ⧸ N) (p := p)).comap (QuotientGroup.mk' N), ?_⟩
-    refine (pCore_isPGroup (G := H ⧸ N) (p := p)).comap_of_ker_isPGroup _ ?_
-    rwa [QuotientGroup.ker_mk']
-  · rw [← Subgroup.map_le_iff_le_comap,
-      show pCore p (H ⧸ N) = sSup {K : Subgroup (H ⧸ N) | K.Normal ∧ IsPGroup p K} from rfl]
-    exact le_sSup ⟨(pCore_normal (G := H) (p := p)).map _ (QuotientGroup.mk'_surjective N),
-      (pCore_isPGroup (G := H) (p := p)).map _⟩
-
 theorem lt_normalizer_of_isPGroup
     (p : ℕ) [Fact p.Prime] (P : Type*) [Group P] [Finite P]
     (hP : IsPGroup p P) (U : Subgroup P) (hU : U < ⊤) :
@@ -175,7 +162,7 @@ private theorem mem_pCore_of_faithful (p : ℕ) [Fact p.Prime] (hpodd : Odd p)
       (SignalizerFunctor.Helpers.frattini_quotient_automorphism_equivariant (ρ x) u)
   have hlin := mk_mem_pCore_of_isQuadratic p hpodd (ZMod p) (Additive (P ⧸ frattini P)) ψ x
     hrange hquadψ
-  rw [← comap_pCore_quotient p ψ.ker hNp]
+  rw [← Quasithin.Vol2.Ch11.SecS.J4U.comap_pCore_quotient p ψ.ker hNp]
   exact hlin
 
 theorem solvable_action_p_stability

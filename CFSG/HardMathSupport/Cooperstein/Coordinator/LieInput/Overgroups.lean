@@ -5,21 +5,13 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParDef
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SLChev
 public import CFSG.Quasithin.Vol2.KGFactC31RuConcl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertU33
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.LieType.BorelTits CFSG.Quasithin.SmithC27
-
-theorem exists_sylow_of_isSylowTwoOf'' {X : Type} [Group X] {S : Subgroup X}
-    (hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤) :
-    ∃ P : Sylow 2 X, (P : Subgroup X) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hi : ¬ 2 ∣ S.index := by
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  exact ⟨hS.2.1.toSylow hi, rfl⟩
 
 theorem simpleStmt_of_overgroups {Y : Type} [Group Y] [Finite Y] (hq : CFSG.IsQuasisimple Y)
     (hZ : Subgroup.center Y = ⊥) (hcl : IsClassicalTwoOrG2 Y)
@@ -38,7 +30,7 @@ theorem simpleStmt_of_overgroups {Y : Type} [Group Y] [Finite Y] (hq : CFSG.IsQu
     intro x _
     exact ⟨trivial, Subgroup.mem_normalizer_iff.mpr fun y => by simp⟩
   obtain ⟨-, S, hS, hSN⟩ := hrad R le_top hRbot hR2 hR.symm
-  obtain ⟨T, hT⟩ := exists_sylow_of_isSylowTwoOf'' hS
+  obtain ⟨T, hT⟩ := Quasithin.QA24.exists_sylow_two_of_top hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y T T₀
   set φ : Y →* Y := (MulAut.conj g).toMonoidHom with hφ
   have hφinj : Function.Injective φ := (MulAut.conj g).injective
@@ -93,7 +85,7 @@ theorem simpleStmt_of_sylowOver {Y : Type} [Group Y] [Finite Y] (hq : CFSG.IsQua
     (hZ : Subgroup.center Y = ⊥) (hcl : IsClassicalTwoOrG2 Y)
     (hrad : IsRadicalParabolic (⊤ : Subgroup Y)) {T₀ : Subgroup Y} (h : SylowOver Y T₀) :
     SimpleStmt Y := by
-  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf'' h.1
+  obtain ⟨P, hP⟩ := Quasithin.QA24.exists_sylow_two_of_top h.1
   exact simpleStmt_of_overgroups hq hZ hcl hrad P (by rw [hP]; exact h.2)
 
 theorem sylowOver_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
@@ -193,7 +185,7 @@ theorem simpleStmt_of_equiv_sylowOver {Y S : Type} [Group Y] [Finite Y] [Group S
     (hcl : IsClassicalTwoOrG2 Y) (e : Y ≃* S) (hs : IsSimpleGroup S) (hq : CFSG.IsQuasisimple S)
     {T₀ : Subgroup S} (hT : SylowOver S T₀) : SimpleStmt Y := by
   have hsY : IsSimpleGroup Y := e.isSimpleGroup
-  have hqY : CFSG.IsQuasisimple Y := isQuasisimple_of_mulEquiv e.symm hq
+  have hqY : CFSG.IsQuasisimple Y := LocalCores.isQuasisimple_of_mulEquiv e.symm hq
   have hZ : Subgroup.center Y = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h1 | h1
     · exact h1
@@ -219,9 +211,9 @@ theorem simpleStmt_of_alt_six {Y : Type} [Group Y] [Finite Y]
     push Not at hall
     let _ : CommGroup ↥(alternatingGroup (Fin 6)) := { (inferInstance : Group _) with mul_comm := hall }
     have hp := IsSimpleGroup.prime_card (α := ↥(alternatingGroup (Fin 6)))
-    rw [Even6.card_alt] at hp
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hp
     norm_num at hp
-  exact simpleStmt_of_equiv_sylowOver hcl e hs (isQuasisimple_of_simple hs hnc) sylowOver_alt_six
+  exact simpleStmt_of_equiv_sylowOver hcl e hs (OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hs hnc) sylowOver_alt_six
 
 theorem simpleStmt_of_psu_three_three {Y : Type} [Group Y] [Finite Y]
     (hcl : IsClassicalTwoOrG2 Y) (h : CFSG.Quasithin.IsPSU 3 3 1 Y) : SimpleStmt Y := by
@@ -229,7 +221,7 @@ theorem simpleStmt_of_psu_three_three {Y : Type} [Group Y] [Finite Y]
   have hs : IsSimpleGroup Y := CFSG.Quasithin.SBc11.isSimpleGroup_of_list (Or.inr (Or.inr h))
   have hs' : IsSimpleGroup ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup := e.symm.isSimpleGroup
   have hq : CFSG.IsQuasisimple Y := CFSG.Quasithin.KGC31.isQuasisimple_of_isPSU33 h
-  exact simpleStmt_of_equiv_sylowOver hcl e hs' (isQuasisimple_of_mulEquiv e hq) sylowOver_u33
+  exact simpleStmt_of_equiv_sylowOver hcl e hs' (LocalCores.isQuasisimple_of_mulEquiv e hq) sylowOver_u33
 
 end Small
 

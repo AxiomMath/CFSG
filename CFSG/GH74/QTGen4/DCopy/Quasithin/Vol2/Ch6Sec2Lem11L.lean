@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11L
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem11J
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem11K
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -34,7 +36,7 @@ theorem pCore_props_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 :
   obtain ⟨-, -, hVUc, hCQ⟩ := h.step_a_ch611_F4 h331 h432 h512 h614 h615 h6210 h4
   have hVR : V ≤ ch6Q T V := fun v hv => ⟨h.toHyp611.le_T hv,
     Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      B2F.isElemAbelian_comm h.toHyp611.isElemAbelian hw hv⟩
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian hw hv⟩
   have hdec : ∀ r ∈ ch6Q T V, ∃ v ∈ V, ∃ q ∈ ch6Q T V,
       q ∈ Subgroup.centralizer (uCh611 T L V : Set G) ∧ r = v * q := by
     intro r hr
@@ -86,7 +88,7 @@ theorem TL_sub_UR_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : S
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ht') (Subgroup.mem_sup_right hrR)
 
   have hUR : R.relIndex (U ⊔ R) = 4 := by
-    rw [relIndex_sup_ch611 (hUT.trans hTR)]
+    rw [relIndex_sup_right_of_le_normalizer (hUT.trans hTR)]
     have e : R.subgroupOf U = (ch6ZS T L V).subgroupOf U := by
       ext x
       simp only [Subgroup.mem_subgroupOf, hRdef]
@@ -96,7 +98,7 @@ theorem TL_sub_UR_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : S
         rwa [hCUV] at this
       · intro hx
         exact ⟨h.toHyp611.le_T hx.1, Subgroup.mem_centralizer_iff.mpr fun v hv =>
-          B2F.isElemAbelian_comm h.toHyp611.isElemAbelian hv hx.1⟩
+          LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian hv hx.1⟩
     rw [Subgroup.relIndex, e]
     have h1 := Subgroup.card_mul_index ((ch6ZS T L V).subgroupOf U)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZSU).toEquiv, h.toHyp611Nat.card_ZS,
@@ -104,7 +106,7 @@ theorem TL_sub_UR_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : S
     norm_num at h1
     omega
   have hTLR : R.relIndex ((T ⊓ L) ⊔ R) = 4 := by
-    rw [relIndex_sup_ch611 (inf_le_left.trans hTR)]
+    rw [relIndex_sup_right_of_le_normalizer (inf_le_left.trans hTR)]
     have e : R.subgroupOf (T ⊓ L) = (Subgroup.centralizer (V : Set G)).subgroupOf (T ⊓ L) := by
       ext x
       simp only [Subgroup.mem_subgroupOf, hRdef, Subgroup.mem_inf]
@@ -136,7 +138,7 @@ theorem pCore_eq_ch611_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : St
   set U := uCh611 T L V with hUdef
   set R := ch6Q T V with hRdef
   have hV := h.toHyp611.isElemAbelian
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV ha hb
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hVR : V ≤ R := fun v hv => ⟨h.toHyp611.le_T hv,
     Subgroup.mem_centralizer_iff.mpr fun w hw => hVab w hw v hv⟩
   have hRV : ∀ r ∈ R, ∀ v ∈ V, r * v = v * r := fun r hr v hv =>

@@ -71,7 +71,7 @@ theorem R_tight (F : FanTree Γ G) (R : Arc Γ 8) (h5 : Fan86.valence Γ (R.vert
     intro h hh
     rw [Set.mem_singleton_iff.1 hh]
     exact (hcent g (hP6fix hg)).symm
-  have hfinK : Finite K := finite_nbrStab F _
+  have hfinK : Finite K := FanTree.finite_nbrStab F _
   have hrel : P6.relIndex P3 * P3.relIndex K = P6.relIndex K :=
     Subgroup.relIndex_mul_relIndex P6 P3 K hP63 hP3K
   have hlow : 2 ^ 8 ≤ P6.relIndex K := by

@@ -326,21 +326,6 @@ theorem compat_of_noncomm [Finite K] (hU₁ : U₁ ≤ Q) (hU₂ : U₂ ≤ Q) (
 
 end MulData
 
-private theorem ut3_mul_aux {Γ : Type} [Group Γ] (Z Z' W a a' b b' : Γ)
-    (haZ' : a * Z' = Z' * a) (hbZ' : b * Z' = Z' * b) (haW : a * W = W * a)
-    (hba : b * a' = W * (a' * b)) :
-    Z * (a * b) * (Z' * (a' * b')) = Z * Z' * W * (a * a' * (b * b')) := by
-  calc Z * (a * b) * (Z' * (a' * b')) = Z * (a * (b * Z') * (a' * b')) := by
-        simp only [mul_assoc]
-    _ = Z * (a * (Z' * b) * (a' * b')) := by rw [hbZ']
-    _ = Z * ((a * Z') * (b * (a' * b'))) := by simp only [mul_assoc]
-    _ = Z * ((Z' * a) * (b * (a' * b'))) := by rw [haZ']
-    _ = Z * Z' * (a * ((b * a') * b')) := by simp only [mul_assoc]
-    _ = Z * Z' * (a * ((W * (a' * b)) * b')) := by rw [hba]
-    _ = Z * Z' * ((a * W) * (a' * (b * b'))) := by simp only [mul_assoc]
-    _ = Z * Z' * ((W * a) * (a' * (b * b'))) := by rw [haW]
-    _ = Z * Z' * W * (a * a' * (b * b')) := by simp only [mul_assoc]
-
 namespace MulData
 
 variable {V U₁ U₂ Q : Subgroup G} {K : Type} [Field K]
@@ -372,7 +357,7 @@ theorem unitri_of_noncomm [Finite K] (hVc : ∀ v ∈ V, ∀ y ∈ Q, v * y = y 
         rw [UT3.mul_def]
         simp only
         rw [D₁.vinv_add (u.c + u'.c) (u.a * u'.b), D₁.vinv_add u.c u'.c, D₁.uinv_add, hS₂add]
-        exact (ut3_mul_aux (D₁.vinv u.c) (D₁.vinv u'.c) (D₁.vinv (u.a * u'.b)) (D₁.uinv u.b)
+        exact (heis_mul_aux (D₁.vinv u.c) (D₁.vinv u'.c) (D₁.vinv (u.a * u'.b)) (D₁.uinv u.b)
           (D₁.uinv u'.b) (S₂ u.a) (S₂ u'.a)
           (hVc _ (D₁.vinv_mem _) _ (hU₁ (D₁.uinv_mem _))).symm
           (hVc _ (D₁.vinv_mem _) _ (hU₂ (hS₂mem _))).symm

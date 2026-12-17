@@ -3,26 +3,14 @@ module
 public import Certificates.Data.Kernel.AE6Core
 import CFSG.Certificates.Kernel.Common.StrSplit
 import CFSG.Certificates.Kernel.ExactGen.ParseSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
 namespace CFSG.KC.AE6Core
 
 open CFSG.KC.ExactGen
-
-theorem semi_eq : (";" : String) = String.singleton ';' := by decide
-
-theorem comma_eq : ("," : String) = String.singleton ',' := by decide
-
-theorem ofList_ne_empty (l : List Char) : decide (String.ofList l ≠ "") = !l.isEmpty := by
-  cases l with
-  | nil => simp
-  | cons x xs =>
-    have : String.ofList (x :: xs) ≠ "" := by
-      intro h
-      have := congrArg String.toList h
-      simp at this
-    simp
 
 theorem parseWords_ofList (cs : List Char) (h : toksOKw cs = true) :
     Certificates.S7Twin.parseWords (String.ofList cs) = wordsL cs := by
@@ -50,3 +38,16 @@ theorem parseWords_ofList (cs : List Char) (h : toksOKw cs = true) :
 end CFSG.KC.AE6Core
 
 end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+open Certificates.S7Twin
+set_option linter.unusedSectionVars false
+
+public theorem rep_permOfInv {n : ℕ} {t r : Array ℕ} (h : invPairB n t r = true) :
+    CFSG.Monster.B.Co2.Rep n t (permOfInv n t r) := by
+  intro x
+  unfold permOfInv
+  rw [dite_eq_left h]
+  rfl
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S

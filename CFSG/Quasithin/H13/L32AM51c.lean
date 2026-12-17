@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.Quasithin.Background.SmithB45LnL4Main
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -103,7 +105,7 @@ theorem classify_sub [Module (ZMod 2) (Additive ↥J)] (hA21 : AsA21SQTKSection)
     have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 20160)
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
-  have hperf : Group.IsPerfect ↥ΛJ := He7.isPerfect_of_simple_noncomm hncJ
+  have hperf : Group.IsPerfect ↥ΛJ := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hncJ
   have hqJ : CFSG.IsQuasisimple ↥ΛJ := LRed5.isQuasisimple_of_simple_nonabelian hperf hncJ
   have hSQ : SQTKGroup ↥ΛJ :=
     B69.sqtk_of_surj hA21 hX ((ι.toMonoidHom).comp σ) (ι.surjective.comp hσ) hqJ

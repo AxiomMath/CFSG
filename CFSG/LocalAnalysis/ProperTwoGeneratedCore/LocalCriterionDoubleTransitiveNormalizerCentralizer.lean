@@ -35,7 +35,7 @@ theorem point_subgroup_eq_pair_mul_full_centralizer [Finite G]
         (pairPointStabilizer H beta : Set G) ∧
       (H : Set G) = (pairPointStabilizer H beta : Set G) *
         (Subgroup.centralizer ({z} : Set G) : Set G) := by
-  obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t, ht⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty h beta hbeta
   have hfactor := point_subgroup_eq_centralizer_mul_inverted_set h S hzS hzcenter hbeta ht
   have hCB : (H : Set G) = (Subgroup.centralizer ({z} : Set G) : Set G) *
       (pairPointStabilizer H beta : Set G) := by

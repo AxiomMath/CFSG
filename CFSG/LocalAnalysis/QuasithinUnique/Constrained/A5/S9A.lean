@@ -44,7 +44,7 @@ theorem pi_huHom_one
     (s : Equiv.Perm (Fin 4)) : C.D.π (X.huHom (1, s)) = (ptab s).2 := by
   rw [X.pi_huHom]
   show (dtab 1).2 * (ptab s).2 = _
-  rw [dtab_one]
+  rw [CertificateChecks.Batch17037.dtab_one_1]
   exact one_mul _
 
 theorem conj_c_iV (w : evenWeight 5) :
@@ -64,7 +64,7 @@ theorem oddCoreIn_Gu_eq_bot
   have huu : u * u = 1 := C.u0_mul_self
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right huu
-  have hOGu : O ≤ centralizerElem u := oddCoreIn_le _
+  have hOGu : O ≤ centralizerElem u := E3.oddCoreIn_le _
   have hcentu : ∀ g ∈ centralizerElem u, g * u = u * g := fun g hg =>
     Subgroup.mem_centralizer_singleton_iff.mp hg
   have hzu : z * u = u * z := (C.U_comm C.u0_mem_U C.zU_mem).symm
@@ -85,7 +85,7 @@ theorem oddCoreIn_Gu_eq_bot
   set c : G := ((X.huHom (1, c4) : ↥H) : G) with hc
   have hcGu : c ∈ centralizerElem u := X.huHom_mem_cent (1, c4)
   have hnormO : centralizerElem u ≤ Subgroup.normalizer (O : Set G) :=
-    le_normalizer_oddCoreIn (centralizerElem u)
+    E3.le_normalizer_oddCoreIn (centralizerElem u)
   have hcO' : ∀ y ∈ O, c⁻¹ * y * c ∈ O := by
     intro y hy
     have := (Subgroup.mem_normalizer_iff.mp (hnormO ((centralizerElem u).inv_mem hcGu)) y).mp hy

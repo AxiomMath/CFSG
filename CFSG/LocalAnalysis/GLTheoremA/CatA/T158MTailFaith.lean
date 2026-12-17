@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MTailRed
 import CFSG.GroupTheory.Frattini.PSubgroupLift
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.FieldBonusIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,54 +30,6 @@ section Faith
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-private theorem core_le (K : Subgroup X) : GLAPPrimeCoreOf 3 K ≤ K :=
-  Subgroup.map_subtype_le _
-
-private theorem not_dvd_card_core (K : Subgroup X) : ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 K) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have e : Nat.card (GLAPPrimeCoreOf 3 K) = Nat.card (CFSG.pPrimeCore 3 ↥K) :=
-    Nat.card_congr (Subgroup.equivMapOfInjective _ K.subtype K.subtype_injective).toEquiv.symm
-  rw [e]
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥K))
-
-omit [Finite X] in
-private theorem le_normalizer_of_conj_mem {E T : Subgroup X}
-    (h : ∀ e ∈ E, ∀ t ∈ T, e * t * e⁻¹ ∈ T) : E ≤ Subgroup.normalizer (T : Set X) := by
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h e he x hx, fun hx => ?_⟩
-  have := h e⁻¹ (E.inv_mem he) (e * x * e⁻¹) hx
-  simpa [mul_assoc] using this
-
-private theorem card_map_of_inf_ker {L H : Type*} [Group L] [Group H] {f : L →* H} {A : Subgroup L}
-    (h : A ⊓ f.ker = ⊥) : Nat.card (A.map f) = Nat.card A := by
-  have hinj : Function.Injective (f.comp A.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro a ha
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at ha
-    have hmem : (a : L) ∈ A ⊓ f.ker := ⟨a.2, ha⟩
-    rw [h] at hmem
-    exact (Subgroup.mem_bot).2 (Subtype.ext hmem)
-  have hr : (f.comp A.subtype).range = A.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-omit [Finite X] in
-private theorem conj_mem_sup {T O : Subgroup X} {g : X} (hT : ∀ t ∈ T, g * t * g⁻¹ ∈ T ⊔ O)
-    (hO : ∀ o ∈ O, g * o * g⁻¹ ∈ T ⊔ O) : ∀ y ∈ T ⊔ O, g * y * g⁻¹ ∈ T ⊔ O := by
-  intro y hy
-  have hle : (T ⊔ O).map (MulAut.conj g).toMonoidHom ≤ T ⊔ O := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨t, ht, rfl⟩
-      exact hT t ht
-    · rintro _ ⟨o, ho, rfl⟩
-      exact hO o ho
-  exact hle ⟨y, hy, rfl⟩
-
 theorem pow_mul_card_le_of_faith {K B T : Subgroup X} (hB : IsElemAbelian 3 B)
     (hBK : B ≤ Subgroup.normalizer (K : Set X)) (hT2 : IsPGroup 2 T) (hT1 : T ≠ ⊥)
     (hBT : B ≤ Subgroup.normalizer (T : Set X)) (hTc : T ≤ centModSubgroup 3 K) {e : ℕ}
@@ -86,8 +41,8 @@ theorem pow_mul_card_le_of_faith {K B T : Subgroup X} (hB : IsElemAbelian 3 B)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O : Subgroup X := GLAPPrimeCoreOf 3 K with hOdef
   set B₀ : Subgroup X := B ⊓ centModSubgroup 3 K with hB₀def
-  have hOK : O ≤ K := core_le K
-  have hO3 : ¬ 3 ∣ Nat.card O := not_dvd_card_core K
+  have hOK : O ≤ K := HardMathSupport.Solomon.UniquenessMaximal.core_le_self K
+  have hO3 : ¬ 3 ∣ Nat.card O := KU6D0.not_dvd_card_O K
   have hNO : Subgroup.normalizer (K : Set X) ≤ Subgroup.normalizer (O : Set X) :=
     normalizer_le_normalizer_glaPPrimeCoreOf 3 K
   have hcentN : centModSubgroup 3 K ≤ Subgroup.normalizer (K : Set X) := fun g hg => hg.1
@@ -111,9 +66,9 @@ theorem pow_mul_card_le_of_faith {K B T : Subgroup X} (hB : IsElemAbelian 3 B)
     · exact hT3 h'
     · exact hO3 h'
   have hKY : K ≤ Subgroup.normalizer (Y : Set X) := by
-    refine le_normalizer_of_conj_mem fun k hk y hy => ?_
+    refine le_normalizer_of_conj fun k hk y hy => ?_
     have hkO : k ∈ Subgroup.normalizer (O : Set X) := hNO (Subgroup.le_normalizer hk)
-    refine conj_mem_sup (fun t ht => ?_) (fun o ho => ?_) y hy
+    refine conj_mem_sup_of (fun t ht => ?_) (fun o ho => ?_) y hy
     ·
       have hc : ⁅k, t⁆ ∈ O := (hTc ht).2 k hk
       have e : k * t * k⁻¹ = ⁅k, t⁆ * t := by rw [commutatorElement_def]; group
@@ -121,9 +76,9 @@ theorem pow_mul_card_le_of_faith {K B T : Subgroup X} (hB : IsElemAbelian 3 B)
       exact Y.mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left ht)
     · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hkO o).mp ho)
   have hBY : B ≤ Subgroup.normalizer (Y : Set X) := by
-    refine le_normalizer_of_conj_mem fun b hb y hy => ?_
+    refine le_normalizer_of_conj fun b hb y hy => ?_
     have hbO : b ∈ Subgroup.normalizer (O : Set X) := hNO (hBK hb)
-    refine conj_mem_sup (fun t ht => ?_) (fun o ho => ?_) y hy
+    refine conj_mem_sup_of (fun t ht => ?_) (fun o ho => ?_) y hy
     · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hBT hb) t).mp ht)
     · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hbO o).mp ho)
   have hB₀N : B₀ ≤ Subgroup.normalizer (K : Set X) := inf_le_right.trans hcentN
@@ -250,7 +205,7 @@ theorem pow_mul_card_le_of_faith {K B T : Subgroup X} (hB : IsElemAbelian 3 B)
   have hB₀el : IsElemAbelian 3 B₀ := hB.mono inf_le_left
   have hEel : IsElemAbelian 3 E := IsElemAbelian.sup_of_commute hB₀el hFel hFB₀
   have hB₀NF : B₀ ≤ Subgroup.normalizer (F : Set X) := by
-    refine le_normalizer_of_conj_mem fun a ha b hb => ?_
+    refine le_normalizer_of_conj fun a ha b hb => ?_
     rw [hFB₀ a ha b hb, mul_inv_cancel_right]
     exact hb
   have hEcard : Nat.card E = Nat.card B₀ * 3 ^ e := by

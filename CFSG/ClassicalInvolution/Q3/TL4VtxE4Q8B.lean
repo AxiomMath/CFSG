@@ -82,7 +82,7 @@ theorem e4QuatGraphFacts_at (φ : M →* G) (hφ : Function.Injective φ) (Kc : 
     · rw [hK]
       exact fun e => hne' (conjSub_injective _ e)
     · rw [hK]
-      exact conjSub_le_normalizer hle' m₀⁻¹
+      exact Disconnected.AschTight.Sec7.conjSub_le_normalizer hle' m₀⁻¹
   ·
     have hpath : ∀ m : M, Relation.ReflTransGen
         (dstarAdj (CoreAssembly.conjClass K)) K' (conjSub m K') := by
@@ -136,7 +136,7 @@ theorem e4QuatGraphFacts_at (φ : M →* G) (hφ : Function.Injective φ) (Kc : 
         exact fun e => h1.2.1 (conjSub_injective _ e)
       have hle : conjSub m⁻¹ (B i.succ) ≤ Subgroup.normalizer (K' : Set M) := by
         rw [← hB'0]
-        exact conjSub_le_normalizer h1.2.2 m⁻¹
+        exact Disconnected.AschTight.Sec7.conjSub_le_normalizer h1.2.2 m⁻¹
       obtain ⟨mi, hmi⟩ := hB'mem i.succ
       rw [hmi] at hne hle ⊢
       rw [hmapc]

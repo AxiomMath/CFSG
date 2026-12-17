@@ -2,47 +2,12 @@ module
 
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.StandardType.SpFrame
-
-private lemma exists_pow_eq_of_ne_one {p : ℕ} (hp : p.Prime)
-    {a b : Multiplicative (ZMod p)} (ha : a ≠ 1) : ∃ c : ℕ, a ^ c = b := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hA : a.toAdd ≠ 0 := fun h => ha (toAdd_eq_zero.mp h)
-  refine ⟨(b.toAdd / a.toAdd).val, ?_⟩
-  apply (Multiplicative.toAdd).injective
-  rw [toAdd_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
-  exact div_mul_cancel₀ b.toAdd hA
-
-private lemma mem_zpowers_of_supported {p N : ℕ} (hp : p.Prime)
-    {u w : Fin N → Multiplicative (ZMod p)} (i0 : Fin N)
-    (hu : ∀ i, i ≠ i0 → u i = 1) (hw : ∀ i, i ≠ i0 → w i = 1)
-    (hui : u i0 ≠ 1) : w ∈ Subgroup.zpowers u := by
-  obtain ⟨c, hc⟩ := exists_pow_eq_of_ne_one hp hui
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨(c : ℤ), ?_⟩
-  rw [zpow_natCast]
-  funext i
-  rw [Pi.pow_apply]
-  by_cases hi : i = i0
-  · subst hi; exact hc
-  · rw [hu i hi, hw i hi, one_pow]
-
-private lemma exists_nontrivial_coord {p N : ℕ}
-    {v : Fin N → Multiplicative (ZMod p)}
-    (hv : ∀ i j, i ≠ j → v i = 1 ∨ v j = 1) (hv1 : v ≠ 1) :
-    ∃ i0, v i0 ≠ 1 ∧ ∀ i, i ≠ i0 → v i = 1 := by
-  obtain ⟨i0, hi0⟩ : ∃ i, v i ≠ 1 := by
-    by_contra h
-    push Not at h
-    exact hv1 (funext fun i => h i)
-  refine ⟨i0, hi0, fun i hi => ?_⟩
-  rcases hv i i0 hi with h | h
-  · exact h
-  · exact absurd h hi0
 
 theorem zpowers_eq_of_coords {p N : ℕ} (hp : p.Prime)
     {x y z : Fin N → Multiplicative (ZMod p)}

@@ -172,7 +172,7 @@ theorem lieModel_psp_of_outer
   let eToBar2 : Bar2 L ≃* (↥M ⧸ Subgroup.center ↥M) :=
     eBar.trans (eML.symm.trans eMbar.symm)
   have hLieModelM : CFSG.Blueprint.LieModel (↥M ⧸ Subgroup.center ↥M) .twistedB2 0 2 n :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eToBar2 h.sz
+    Blueprint.LieModel.of_mulEquiv eToBar2 h.sz
   have hinv : (Subgroup.center ↥K).map ψ.toMonoidHom = Subgroup.center ↥K :=
     (Subgroup.characteristic_iff_map_eq.mp inferInstance) ψ
   let σ : MulAut (↥K ⧸ Subgroup.center ↥K) :=
@@ -182,7 +182,7 @@ theorem lieModel_psp_of_outer
     CFSG.EvenSporadicStandard.M12Std.Rbc.exists_isComponent_fixed_onQuotient
       (Subgroup.center ↥K) le_rfl ψ hinv hM
   have hLieModelD : CFSG.Blueprint.LieModel (↥D ⧸ Subgroup.center ↥D) .twistedB2 0 2 n :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLieModelM
+    Blueprint.LieModel.of_mulEquiv eD.symm hLieModelM
   have hσ2 : σ ^ 2 = 1 := by
     ext x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥K) x
@@ -241,7 +241,7 @@ theorem lieModel_psp_of_outer
     exact @orderOf_eq_prime _ _ _ 2 hfact hσ2 hσne
   have hS_simple : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := h.quasisimple.2
   have hS_nonab : ∃ a b : (↥K ⧸ Subgroup.center ↥K), a * b ≠ b * a :=
-    (CFSG.Quasithin.EmptyFaithfulMultiple.Insp15418.isQuasisimple_of_open h.quasisimple).2.2
+    (ClassicalInvolution.ModelFacts.native_isQuasisimple h.quasisimple).2.2
   have hcat := CFSG.LocalAnalysis.EvenBN.GMSK.catSzEvenOuterList n
   exact hcat (↥K ⧸ Subgroup.center ↥K) hS_simple hS_nonab hev σ hσ_order hσ_not_inner
     D hD hLieModelD

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,18 +11,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open
-
-theorem i28_14_symOrbit_mul_le_pow {p : ℕ} (hp : 2 ≤ p) (j : ℕ) : p * j ≤ p ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rcases Nat.eq_zero_or_pos j with rfl | hj
-    · simp
-    · calc p * (j + 1) ≤ p * (p * j) := by
-            apply Nat.mul_le_mul_left
-            nlinarith
-        _ ≤ p * p ^ j := Nat.mul_le_mul_left _ ih
-        _ = p ^ (j + 1) := (pow_succ' p j).symm
 
 theorem i28_14_symOrbit_mul_succ_le_pow {p : ℕ} (hp : 3 ≤ p) {j : ℕ} (hj : 2 ≤ j) :
     p * (j + 1) ≤ p ^ j := by
@@ -134,7 +123,7 @@ theorem i28_14_symOrbit_exists {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       have := i28_14_symOrbit_mul_succ_le_pow hp3 hj0
       linarith
     · simp only [h, ↓reduceIte, add_zero]
-      exact i28_14_symOrbit_mul_le_pow hp.two_le _
+      exact mul_le_pow_of_two_le hp.two_le _
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq' Finset.univ ω₀,
     ← hsum] at hle
   simp only [Finset.mem_univ, ↓reduceIte] at hle

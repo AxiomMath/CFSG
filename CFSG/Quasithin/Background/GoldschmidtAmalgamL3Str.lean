@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Idx
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Geom
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Ker
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -74,7 +77,7 @@ theorem mem_coreIn_of_comm {x : D} (hx : x ∈ pCoreOf 2 A)
   have hxB : x ∈ B := (h.gold.pCoreOf_left_le hx).2
   have hQ : x ∈ pCoreOf 2 B := by
     rw [h.pCoreOf_eq_centralizerMod]
-    refine ⟨hxB, mem_normalizer_zpowers_of_mul_comm (mul_eq_of_conj_eq (h.central x hxB)),
+    refine ⟨hxB, normalizer_zpowers_of_commute (CFSG.commute_of_conj_eq (h.central x hxB)),
       fun u hu => ?_⟩
     have : x * u * x⁻¹ * u⁻¹ = 1 := by
       rw [← hc u hu]; group
@@ -167,14 +170,14 @@ theorem card_coreIn_le_four_mul_inf_conjSub (hU : Nat.card (conjClosure V B) = 8
   have hKQ : K ≤ pCoreOf 2 A := coreIn_right_le_pCoreOf_left
   have hKyQ : conjSub y K ≤ pCoreOf 2 A := by
     have := conjSub_mono y hKQ
-    rwa [conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 A hy)] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 A hy)] at this
   have h1 : K.relIndex (conjSub y K) ≤ 4 := by
     have h2 := Subgroup.relIndex_le_of_le_right (H := K) hKyQ
-      (relIndex_ne_zero_of_finite K (pCoreOf 2 A))
+      (relIndex_ne_zero_of_finite' K (pCoreOf 2 A))
     exact h2.trans (h.relIndex_coreIn_pCoreOf_left_le hU)
   have h3 := Subgroup.relIndex_mul_card (K ⊓ conjSub y K) (conjSub y K)
   rw [Subgroup.inf_relIndex_right, inf_eq_left.mpr (inf_le_right : K ⊓ conjSub y K ≤ conjSub y K),
-    card_conjSub] at h3
+    Loc442Q.card_conjSub_eq] at h3
   calc Nat.card ↥K = K.relIndex (conjSub y K) * Nat.card ↥(K ⊓ conjSub y K) := h3.symm
     _ ≤ 4 * Nat.card ↥(K ⊓ conjSub y K) := Nat.mul_le_mul_right _ h1
 

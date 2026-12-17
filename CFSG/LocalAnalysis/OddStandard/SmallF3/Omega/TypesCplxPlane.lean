@@ -47,7 +47,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
     · simpa [h2, a.ne_zero] using hc0
     · simpa [h2, b.ne_zero] using hc1
   map_app' c := by
-    simp only [QuadraticMap.restrict_apply, LinearMap.toFun_eq_coe, LinearEquiv.coe_coe,
+    simp only [QuadraticMap.restrict_apply, LinearMap.toFun_eq_coe, LinearEquiv.coe_toLinearMap,
       LinearEquiv.ofInjective_apply]
     simp only [Fintype.linearCombination_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one, QuadraticMap.map_add, QuadraticMap.map_smul,

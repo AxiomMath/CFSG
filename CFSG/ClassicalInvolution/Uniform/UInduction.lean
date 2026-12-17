@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Uniform.UFacade
 public import CFSG.ClassicalInvolution.Q3.Induction
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Induction
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -26,18 +27,6 @@ theorem InClassU.admissible {t : MemberType} {Λ : Set (Subgroup Y)} (h : InClas
   obtain ⟨L, hL⟩ := h.nonempty
   obtain ⟨z, hz⟩ := h.classical L hL
   exact hz.admissible
-
-theorem eq_three_one_of_pow_eq_three {p f : ℕ} (hp : p.Prime) (h : p ^ f = 3) :
-    p = 3 ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hdvd : p ∣ 3 := by
-    rw [← h]
-    exact dvd_pow_self p hf
-  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hdvd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3) (by simpa using h)⟩
 
 section Facades
 
@@ -139,7 +128,7 @@ theorem citBelowT_iff_citBelowU {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hq :
 
 theorem citBelowT_three_iff {p f : ℕ} [Fact p.Prime] (h3 : p ^ f = 3) (n : ℕ) :
     CITBelowT (.sl2 p f) n ↔ Q3.CIT3Below n := by
-  obtain ⟨rfl, rfl⟩ := eq_three_one_of_pow_eq_three Fact.out h3
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow Fact.out h3
   refine ⟨fun h Y _ _ hY Λ hΛ => ?_, fun h Y _ _ hY Λ hΛ => ?_⟩
   · exact (lieSystemModU_sl2_of_eq_three h3).mp (h Y hY Λ (inClassU_three_iff.mpr hΛ))
   · exact (lieSystemModU_sl2_of_eq_three h3).mpr (h Y hY Λ (inClassU_three_iff.mp hΛ))

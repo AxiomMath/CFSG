@@ -33,7 +33,7 @@ private theorem centralizer_pCoreOf_eq_of_isL2Quot [Finite G] {L : Subgroup G}
   have hQsub : (pCoreOf 2 L).subgroupOf L = CFSG.Open.pCore 2 ↥L := by
     ext x
     rw [Subgroup.mem_subgroupOf]
-    exact (F1.mem_pCore_iff_coe x).symm
+    exact (A38c8.mem_pCore_iff_coe' x).symm
   have hQn : ((pCoreOf 2 L).subgroupOf L).Normal := by
     rw [hQsub]
     infer_instance
@@ -61,7 +61,7 @@ private theorem centralizer_pCoreOf_eq_of_isL2Quot [Finite G] {L : Subgroup G}
       rw [hbot, Subgroup.mem_bot] at hxmap
       have hxQ : (⟨x, hxL⟩ : ↥L) ∈ CFSG.Open.pCore 2 ↥L :=
         (QuotientGroup.eq_one_iff _).mp hxmap
-      exact (F1.mem_pCore_iff_coe ⟨x, hxL⟩).mp hxQ
+      exact (A38c8.mem_pCore_iff_coe' ⟨x, hxL⟩).mp hxQ
     · intro q hq
       rw [Subgroup.mem_centralizer_iff]
       intro q' hq'
@@ -82,7 +82,7 @@ private theorem centralizer_pCoreOf_eq_of_isL2Quot [Finite G] {L : Subgroup G}
       have hdiff : ((c : ↥L)⁻¹ * ⟨l, hl⟩ : ↥L) ∈ CFSG.Open.pCore 2 ↥L :=
         QuotientGroup.eq.mp hck
       have hdiffQ : (c : G)⁻¹ * l ∈ pCoreOf 2 L := by
-        have := (F1.mem_pCore_iff_coe ((c : ↥L)⁻¹ * ⟨l, hl⟩)).mp hdiff
+        have := (A38c8.mem_pCore_iff_coe' ((c : ↥L)⁻¹ * ⟨l, hl⟩)).mp hdiff
         simpa using this
       have hcq : (c : G) * q = q * (c : G) :=
         (Subgroup.mem_centralizer_iff.mp hcQ q hq).symm
@@ -221,7 +221,7 @@ theorem idx_eq_three_of_core [Finite G]
   have hB2notB1 : ¬ borelOf L2 S ≤ borelOf L1 S := fun hle =>
     hD2notL1 (hD2B2.trans (hle.trans (F1.borelOf_le L1 S)))
   have hSrelB2 : S.relIndex (borelOf L2 S) = 3 := by
-    have hrel := F1.relIndex_sup_eq_of_le_normalizer (D := S) (T := D2) hD2N
+    have hrel := Lin2.relIndex_sup_of_le_normalizer (B := S) (A := D2) hD2N
     rw [sup_comm, hD2sup'] at hrel
     have hRHS : S.relIndex D2 = 3 := by
       calc
@@ -248,7 +248,7 @@ theorem idx_eq_three_of_core [Finite G]
     exact sup_eq_left.mpr (hSB1.trans le_sup_left)
   have hP : L1.relIndex (L1 ⊔ bigB L1 L2 S) = L1.relIndex (bigB L1 L2 S) := by
     rw [sup_comm]
-    exact F1.relIndex_sup_eq_of_le_normalizer (D := L1) (T := bigB L1 L2 S)
+    exact Lin2.relIndex_sup_of_le_normalizer (B := L1) (A := bigB L1 L2 S)
       (F1.bigB_le_normalizer_left hR).1
   have hB2N : borelOf L2 S ≤ Subgroup.normalizer (borelOf L1 S : Set G) :=
     F1.borelOf_le_normalizer_borelOf hR
@@ -261,7 +261,7 @@ theorem idx_eq_three_of_core [Finite G]
           rw [F1.inf_bigB_eq_borelOf hR]
     _ = (borelOf L1 S).relIndex (borelOf L2 S) := by
           rw [hB, sup_comm]
-          exact F1.relIndex_sup_eq_of_le_normalizer hB2N
+          exact Lin2.relIndex_sup_of_le_normalizer hB2N
     _ = (borelOf L1 S ⊓ borelOf L2 S).relIndex (borelOf L2 S) := by
           rw [Subgroup.inf_relIndex_right]
     _ = 3 := hI3

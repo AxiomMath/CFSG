@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35YFOut
 public import CFSG.LargeExtraspecial.AS35YFIrr
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,25 +30,9 @@ theorem not_four_dvd_card_outer_PG {m : ℕ} (hm : 4 ≤ m) : ¬ 4 ∣ Nat.card 
     (Nat.dvd_prime Nat.prime_three).mp hg
   rcases hg' with h1 | h1 <;> rw [h1] at h4 <;> norm_num at h4
 
-theorem exists_ne_of_two_lt_card {Y : Type*} [Group Y] [Finite Y] {N : Subgroup Y} (a : Y)
-    (h : 2 < Nat.card N) : ∃ x ∈ N, x ≠ 1 ∧ x ≠ a := by
-  by_contra hall
-  push Not at hall
-  have hsub : (N : Set Y) ⊆ {1, a} := by
-    intro x hx
-    by_cases hx1 : x = 1
-    · exact Or.inl hx1
-    · exact Or.inr (hall x hx hx1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq] at h
-  have h2 : ({1, a} : Set Y).ncard ≤ 2 := by
-    have := Set.ncard_insert_le 1 ({a} : Set Y)
-    rwa [Set.ncard_singleton] at this
-  omega
-
 theorem le_of_card_subgroupOf_eq {H : Type*} [Group H] [Finite H] {A B : Subgroup H}
     (h : Nat.card (A.subgroupOf B) = Nat.card A) : A ≤ B := by
-  rw [Setting.asc_card_subgroupOf_comm] at h
+  rw [card_subgroupOf_comm] at h
   have htop : B.subgroupOf A = ⊤ := Subgroup.card_eq_iff_eq_top _ |>.mp h
   exact Subgroup.subgroupOf_eq_top.mp htop
 
@@ -88,11 +73,11 @@ theorem asc_eq_width_of_psu (hP : S14.Asc512PbarStmt) (hS : S.SixHyp) {m : ℕ} 
   have hPcard : Nat.card (S.PbarAsc g) = 2 ^ (2 * S.width - 3) := (hP G S hS g htD htM).2.2.1
   have hn3 := hS.three_le_width
   have h8 : 2 ^ 3 ≤ 2 ^ (2 * S.width - 3) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hne := AS35YF.exists_ne_of_two_lt_card (N := (S.ascPhat g).map ψ'.toMonoidHom)
+  have hne := exists_ne_of_two_lt_card (N := (S.ascPhat g).map ψ'.toMonoidHom)
     (tq (v₀ k)) (by omega)
   have hN := AS35YF.card_eq_of_normalized hk hA.isPGroup hA.commute hA.normal hA.mem hne
   have hle : Nat.card ((S.PbarAsc g).subgroupOf S.LbarAsc) ≤ Nat.card (S.PbarAsc g) := by
-    rw [asc_card_subgroupOf_comm]
+    rw [card_subgroupOf_comm]
     exact Subgroup.card_le_of_le le_top |>.trans_eq Subgroup.card_top
   rw [hcardN] at hN
   rw [hN, hPcard] at hle

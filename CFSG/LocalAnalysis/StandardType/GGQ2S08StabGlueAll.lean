@@ -26,7 +26,7 @@ theorem ggQ2s08_stab_card_le_all
       2 * Nat.card {π : M.Λ ≃ M.Λ // GGQ2S08DiagPerm 3 M.cartan π} *
         Nat.card ↥(ggAutomizer L Bs) := by
   have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hS.1.2.2.1.1
   obtain ⟨ι, φ, h, α, hcompat, hpair, hsimple, hAut, hdisj, hcard⟩ :=
     ggQ2s08_stab_datum_all hS hInn hCen hOut hBsN M hSh hmark hlab hMW
   have h1 := ggQ2s08_stab_embed_all hTBW hS hnc hx hBsN M hInn ι φ h α hcompat hpair hsimple hAut

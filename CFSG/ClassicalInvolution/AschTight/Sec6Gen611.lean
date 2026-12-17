@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen69
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenCyc66
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenTargets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -170,7 +171,7 @@ theorem eta_inf_mem_of_cyc66 (hΩ : HypOmegaGen Ω)
   obtain ⟨R₁, hR₁, hXR₁⟩ := IsSylow2In.exists_ge hX2 (inf_le_left : K ⊓ W ≤ K)
   have hR₁card : Nat.card R₁ = 2 * Nat.card V₀ := by rw [← hR₀card, hR₁.natCard_eq hR₀K]
   have hV₀X : V₀ ≤ K ⊓ W := le_inf hV₀K hV₀W
-  rcases eq_or_eq_of_natCard_eq_two_mul hV₀X hXR₁ hR₁card with hX | hX
+  rcases eq_or_eq_of_between hV₀X hXR₁ hR₁card with hX | hX
   · rw [hX]
     exact hV₀η
   · exfalso

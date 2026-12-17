@@ -21,21 +21,17 @@ theorem orbOK_orbE : orbOK brayArr brayInvArr eRows orbE = true := by
   simp only [Bool.and_eq_true] at this
   exact this.1.1
 
-theorem size_orbE : orbE.c.pts.size = 12600 := by
-  have := exact_orbE
-  unfold exactOK at this
-  simp only [Bool.and_eq_true, beq_iff_eq] at this
-  exact this.2
-
 theorem exists_hE (k : ℕ) (hk : k < orbE.c.pts.size) :
     ∃ g ∈ Subgroup.closure (brayNC '' {l | l < brayArr.size}),
       matHom g = rowsMatrix 24 orbE.hs[k]! ∧ matHom g⁻¹ = rowsMatrix 24 orbE.his[k]! ∧
       matHom (g * (vE : NativeSporadic.Co1) * g⁻¹) = rowsMatrix 24 orbE.c.pts[k]! :=
   orbOK_sound matHom orbOK_orbE brayNC (fun l hl => nrep_brayArr l hl) vE nrep_eRows k hk
 
-noncomputable irreducible_def hE
+@[irreducible] noncomputable def hE
     (k : ℕ) : NativeSporadic.Co1 :=
   if hk : k < orbE.c.pts.size then Classical.choose (exists_hE k hk) else 1
+
+alias hE_def := hE.eq_def
 
 theorem hE_spec {k : ℕ} (hk : k < orbE.c.pts.size) :
     hE k ∈ centralizer ({aNC} : Set NativeSporadic.Co1) ∧ NRep orbE.hs[k]! (hE k) ∧

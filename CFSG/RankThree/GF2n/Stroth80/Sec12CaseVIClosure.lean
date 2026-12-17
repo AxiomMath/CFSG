@@ -27,7 +27,7 @@ theorem caseVIClosure_of_coord {n : ℕ} (hcB : Ctx M Q Z B) (hw : Width Q Z n)
     (C : NatDualCoord (φ.comp (Subgroup.inclusion hSH)) ρ') :
     LB M Q B ⊓ S ≤ Q := by
   by_contra hnot
-  obtain ⟨a₀, ha₀, ha₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨a₀, ha₀, ha₀Q⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hSM : S ≤ M := fun x hx => (hSH hx).1
   set ρ : ↥S →* (M₀.E ≃ₗ[K] M₀.E) := φ.comp (Subgroup.inclusion hSH) with hρ
   have hn3 : 3 ≤ n := hn

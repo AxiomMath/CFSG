@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.U3S1348A
 public import CFSG.Quasithin.H13.U3BlocksR
 public import CFSG.RankThree.SubgroupLists.CentralizerPerfect
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -89,7 +91,7 @@ theorem card_eq_six_of_factorList {X : Type} [Group X] [Finite X] (h : B56Factor
   · have hc : Nat.card X = Nat.card K * (Nat.card K ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv, ← Nat.card_congr
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).toEquiv,
-        CFSG.RankThree.SubgroupLists.card_sl2_field]
+        BenderSuzuki.External.huppert614_card_specialLinearGroup]
     rw [hc] at hd ⊢
     have hq2 : 2 ≤ Nat.card K := by
       rw [hK]
@@ -181,7 +183,7 @@ theorem card_blocks_le_two (h56 : AsB56) {W : Type} [CommGroup W] [Finite W]
   ·
     exfalso
     have hle := quasithinGenFitting_le Gp
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hqs
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs
       (B1.solvable_of_le hle hsolvG)
   ·
     have h6 : Nat.card Gp = 6 := by
@@ -193,7 +195,7 @@ theorem card_blocks_le_two (h56 : AsB56) {W : Type} [CommGroup W] [Finite W]
   ·
     have h1 := card_eq_six_of_factorList hf₁ (hdvd G₁ (hsup ▸ le_sup_left))
     have h2 := card_eq_six_of_factorList hf₂ (hdvd G₂ (hsup ▸ le_sup_right))
-    have hc := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have hc := card_sup_mul_card_inf_of_comm hcomm
     rw [hinf, card_bot, mul_one, hsup, h1, h2, hcard] at hc
     have : I.card = 2 := Nat.pow_right_injective (by norm_num : 2 ≤ 6) (hc.trans (by norm_num))
     omega
@@ -224,7 +226,7 @@ theorem conjAut_autI_conjClosure {G : Type} [Group G] {V H R : Subgroup G}
     B1.conjAut g (autI hV (conjClosure (thompsonJ R) H)) =
       autI hV (conjClosure (thompsonJ R) H) := by
   obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 hg
-  rw [conjAut_eq_map, autI_cjSub hV y.2,
+  rw [B3.conjAut_eq_map_conj, autI_cjSub hV y.2,
     B2F.cjSub_eq_of_mem_normalizer (le_normalizer_conjClosure _ H hy)]
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}

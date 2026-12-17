@@ -60,15 +60,6 @@ theorem eq_of_isPerfect_of_isSubnormal_of_isQuasisimple {X : Type*} [Group X] [F
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
   exact le_antisymm hLC (Subgroup.subgroupOf_eq_top.mp htop)
 
-theorem exists_card_eq_two_pow {K : Type} [Field K] [Finite K] (hK2 : ringChar K = 2) :
-    ∃ n : ℕ, 1 ≤ n ∧ Nat.card K = 2 ^ n := by
-  have : Fintype K := Fintype.ofFinite K
-  have hchar : CharP K 2 := by
-    have := ringChar.charP K
-    rwa [hK2] at this
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem not_pow_nine_dvd_ordG2 {m : ℕ} (hm : 1 ≤ m) :
     ¬ (2 ^ m) ^ 9 ∣ CFSG.Open.ordG2 (2 ^ m) := by
   intro h
@@ -115,7 +106,7 @@ theorem centralizer_threeA (hK2 : ringChar K = 2) (hK4 : 4 ≤ Nat.card K)
       show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
     exact dvd_mul_right _ _
   · refine ⟨KS11Lie7Proof.isQuasisimple_centralizer_threeA h31 hK4 hzS hz3 hz1, ?_⟩
-    obtain ⟨n, hn1, hn⟩ := exists_card_eq_two_pow hK2
+    obtain ⟨n, hn1, hn⟩ := KFacts.exists_card_eq_two_pow hK2
     rw [Sec4.E27.card_centralizer_short_unitary hn1 hn h31 hzS hz3 hz1, ← hn]
     exact dvd_mul_of_dvd_left (dvd_mul_right _ _) _
 
@@ -198,8 +189,8 @@ theorem g2_perfect_subnormal_centralizer (hK2 : ringChar K = 2) (hK4 : 4 ≤ Nat
       have e1 : g * (x * y * x⁻¹ * y⁻¹) * g⁻¹ =
           (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ * (g * y * g⁻¹)⁻¹ := by group
       rw [e1]
-      exact hcomm _ (KS11Lie4Proof.conj_mem_centralizer (hLc hx)) _
-        (KS11Lie4Proof.conj_mem_centralizer (hLc hy))
+      exact hcomm _ (ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton (hLc hx)) _
+        (ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton (hLc hy))
     exact hc'1 (G2.eq_one_of_mem_long_of_mem_short hK2 hM (hLS hcL))
 
 end Certificates
@@ -241,7 +232,7 @@ theorem g2_not_dvd_of_outer (hK2 : ringChar K = 2) (hK4 : 4 ≤ Nat.card K)
   have hq0 : Nat.card (fixSubfield σ) ^ 3 = Nat.card K := by
     have := KFacts.card_fixSubfield_pow σ
     rwa [hσ3] at this
-  obtain ⟨f, -, hf⟩ := G2.exists_card_eq_two_pow hK2
+  obtain ⟨f, -, hf⟩ := KFacts.exists_card_eq_two_pow hK2
   have hdq : Nat.card (fixSubfield σ) ∣ 2 ^ f := by
     rw [← hf, ← hq0]
     exact dvd_pow_self _ (by norm_num)

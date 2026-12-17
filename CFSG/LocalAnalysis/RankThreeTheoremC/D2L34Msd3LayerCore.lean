@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Layer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3TwoLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.LayerCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem d2L34BetaLayerExists3_of_core
   have hNC : IsTwoLocal (Subgroup.normalizer (C : Set G)) :=
     ⟨C, hC1, hTM.2.1.to_le hCT, rfl⟩
   have hNCM : ¬ Subgroup.normalizer (C : Set G) ≤ M := fun hle =>
-    hNT ((normalizer_le_normalizer_of_char hCT hchar).trans hle)
+    hNT ((normalizer_le_normalizer_of_characteristic hCT hchar).trans hle)
   exact D2L34BetaConf3.exists_conj_eq_of_not_isCyclic hc hstr hOnly hNC hNCM
     (hU.trans inf_le_left) (hU.trans inf_le_right) hU3 hUc
 

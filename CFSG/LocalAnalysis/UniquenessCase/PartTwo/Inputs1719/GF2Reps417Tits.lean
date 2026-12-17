@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TitsParabolic
 public import CFSG.LocalAnalysis.WeakClosure81.InFSqPrimeTwoGroup
 public import CFSG.Quasithin.Background.HL3WrNPrime
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 

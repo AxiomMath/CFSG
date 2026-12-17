@@ -104,7 +104,7 @@ theorem lemma69 (hONG : InputONGroup) (h62 : Lemma62Stmt) (hOut : InputOutON) (h
     · exact h
     · exact absurd h (not_isLTwoOddPow_hatON hONG hON)
   have hxC : B ≤ Subgroup.centralizer ({x} : Set G) := fun c hc => by
-    rw [Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.Bel hc hxB
+    rw [Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.Bel hc hxB
   have hKC : K ≤ Subgroup.centralizer ({x} : Set G) := hcomp.1
   have hxD : x ∈ dQ K := by
     refine ⟨hBN hxB, le_normalizer_glaPPrimeCoreOf_of_le_normalizer hBN hxB, fun y hy => ?_⟩

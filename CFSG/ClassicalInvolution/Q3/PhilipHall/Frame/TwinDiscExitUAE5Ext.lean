@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T36
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,14 +20,6 @@ section Gen
 
 variable {H : Type} [Group H]
 
-theorem psi_center (ψ : MulAut H) {c : H} (hc : c ∈ Subgroup.center H) :
-    ψ c ∈ Subgroup.center H := by
-  rw [Subgroup.mem_center_iff] at hc ⊢
-  intro w
-  apply ψ.symm.injective
-  rw [map_mul, map_mul, MulEquiv.symm_apply_apply]
-  exact hc (ψ.symm w)
-
 end Gen
 
 section Ext
@@ -39,7 +32,7 @@ variable {G : Type} [Group G] [Finite G] {P : Set (Subgroup G)}
     intro x hx
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, I.ker_toModel]
     rw [I.ker_toModel] at hx
-    exact I.center_le_ker (by norm_num) (psi_center ψ (I.ker_le hx)))).comp
+    exact I.center_le_ker (by norm_num) (aut_mem_center ψ (I.ker_le hx)))).comp
     (QuotientGroup.quotientKerEquivOfSurjective I.toModel I.toModel_surjective).symm.toMonoidHom
 
 theorem inducedHomExt_apply (I : AEIdent P 5) (ψ : MulAut ↥(pSpan P)) (x : ↥(pSpan P)) :
@@ -59,7 +52,7 @@ theorem inducedHomExt_injective (I : AEIdent P 5) (ψ : MulAut ↥(pSpan P)) :
   obtain ⟨x, rfl⟩ := I.toModel_surjective m
   rw [inducedHomExt_apply] at hm
   have hk : ψ x ∈ I.φ.ker := by rw [← I.ker_toModel]; exact hm
-  have hc := psi_center ψ.symm (I.ker_le hk)
+  have hc := aut_mem_center ψ.symm (I.ker_le hk)
   rw [MulEquiv.symm_apply_apply] at hc
   have hx := I.center_le_ker (by norm_num) hc
   rw [← I.ker_toModel] at hx

@@ -8,6 +8,9 @@ import CFSG.Assembly.OrderReductions.LinearOrders
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinear
 import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAction
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -54,18 +57,6 @@ theorem eq_bot_of_solvable_normal_of_simple_normal {G : Type*} [Group G] (S : Su
   rw [hC, Subgroup.mem_bot] at hrC
   exact Subgroup.mem_bot.mpr hrC
 
-theorem eq_bot_of_solvable_normal_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hG : ∃ a b : G, a * b ≠ b * a) (R : Subgroup G) [R.Normal] (hR : Group.IsSolvable R) :
-    R = ⊥ := by
-  rcases (inferInstance : R.Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    rw [h] at hR
-    have : Group.IsSolvable G := Group.isSolvable_of_surjective
-      (f := (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G).toMonoidHom) (MulEquiv.surjective _)
-    obtain ⟨a, b, hab⟩ := hG
-    exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr this a b)
-
 theorem eq_bot_of_solvable_normal_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (hY : ∀ R : Subgroup Y, R.Normal → Group.IsSolvable R → R = ⊥) (R : Subgroup X) [R.Normal]
     (hR : Group.IsSolvable R) : R = ⊥ := by
@@ -87,7 +78,7 @@ theorem psl2_simple_not_isSolvable {F : Type} [Field F] [Finite F] (h4 : 4 ≤ N
   obtain ⟨hnt, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := F) le_rfl
     (Or.inr hs4)
   have hperf := CFSG.LinearGroups.linear_projective_perfect (K := F) le_rfl (Or.inr hs4)
-  exact ⟨hsimple, CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect⟩
+  exact ⟨hsimple, AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect⟩
 
 theorem solvable_normal_trivial_psl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F)
     (R : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)) [R.Normal]
@@ -148,10 +139,10 @@ theorem isSolvable_psl2_of_card_le_three {F : Type} [Field F] [Finite F] (h : Na
   have hc := CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear F 2 (by norm_num)
   have h23 : Nat.card F = 2 ∨ Nat.card F = 3 := by omega
   rcases h23 with h2' | h3'
-  · refine isSolvable_of_natCard_two_three (a := 1) (b := 1) ?_
+  · refine QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 1) (b := 1) ?_
     rw [hc, h2']
     norm_num
-  · refine isSolvable_of_natCard_two_three (a := 2) (b := 1) ?_
+  · refine QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 2) (b := 1) ?_
     rw [hc, h3']
     norm_num
 
@@ -164,10 +155,10 @@ theorem isSolvable_pgl2_of_card_le_three {F : Type} [Field F] [Finite F] (h : Na
   have hGL : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) F) := by
     have h23 : Nat.card F = 2 ∨ Nat.card F = 3 := by omega
     rcases h23 with h2' | h3'
-    · refine isSolvable_of_natCard_two_three (a := 1) (b := 1) ?_
+    · refine QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 1) (b := 1) ?_
       rw [hc, Fin.prod_univ_two, h2']
       norm_num
-    · refine isSolvable_of_natCard_two_three (a := 4) (b := 1) ?_
+    · refine QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 4) (b := 1) ?_
       rw [hc, Fin.prod_univ_two, h3']
       norm_num
   exact Group.isSolvable_of_surjective (f := Matrix.ProjGenLinGroup.mk)
@@ -191,17 +182,17 @@ theorem solvable_normal_trivial_of_not_isSolvable_psl2
       have hpos : 0 < Nat.card N := Nat.card_pos
       rw [hNz, h0] at hpos
       omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact absurd (isSolvable_of_mulEquiv' eD) hN
   · have : Nat.card (alternatingGroup (Fin 4)) = 2 ^ 2 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
       decide
-    have := isSolvable_of_natCard_two_three this
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three this
     exact absurd (isSolvable_of_mulEquiv' e4) hN
   · have : Nat.card (Equiv.Perm (Fin 4)) = 2 ^ 3 * 3 ^ 1 := by
       rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
       decide
-    have := isSolvable_of_natCard_two_three this
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three this
     exact absurd (isSolvable_of_mulEquiv' eS) hN
   · have := alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
     have hA : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by

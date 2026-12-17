@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.Misc.RuBaseSound
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.Quasithin.Vol2.KGFactC31BadScan
 public import CFSG.Monster.B.Mathieu.Order
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -16,9 +17,6 @@ namespace CFSG.KC.Misc.RuScan
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KC.Misc.RuInv CFSG.KC.Misc.RuInv.P
   CFSG.KC.Misc.RuBase CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative CFSG.Certificates CFSG.Quasithin.KGC31
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 @[expose] def PL (ys : List Nat) (gs : List G) : Prop := List.Forall₂ (PRep 4060 12) ys gs
 
@@ -31,7 +29,7 @@ theorem yAp_eq {ys : List Nat} {gs : List G} (h : PL ys gs) (x : Fin 4060) :
   | nil => rfl
   | @cons p g ps gs' hp _ ih =>
     change strictN (yAp ps x) (fun v => apP p v) = _
-    rw [P.strictN_eq, ih, apP_eq hp, List.prod_cons, Equiv.Perm.mul_apply]
+    rw [CFSG.KS.PF.strictN_eqP, ih, apP_eq hp, List.prod_cons, Equiv.Perm.mul_apply]
 
 theorem yPow_eq {ys : List Nat} {gs : List G} (h : PL ys gs) (j : Nat) (x : Fin 4060) :
     yPow ys j x = ((gs.prod ^ j) x : Nat) := by
@@ -39,7 +37,7 @@ theorem yPow_eq {ys : List Nat} {gs : List G} (h : PL ys gs) (j : Nat) (x : Fin 
   | zero => rfl
   | succ j ih =>
     change strictN (yPow ys j x) (fun v => yAp ys v) = _
-    rw [P.strictN_eq, ih, yAp_eq h, pow_succ', Equiv.Perm.mul_apply]
+    rw [CFSG.KS.PF.strictN_eqP, ih, yAp_eq h, pow_succ', Equiv.Perm.mul_apply]
 
 theorem pow_gcd_fix {α : Type*} {σ : Equiv.Perm α} {x : α} {k e : Nat} (hk : (σ ^ k) x = x)
     (he : σ ^ e = 1) : (σ ^ Nat.gcd k e) x = x := by
@@ -57,7 +55,7 @@ theorem listRec_false {l : List Nat} {f : Nat → Bool}
   | cons a l ih =>
     have h' : (if f a = true then false else
         List.rec (motive := fun _ => Bool) true (fun e _ ih => bIf(f e, false, ih)) l) = true := by
-      rw [← RuBase.bIf_eq]
+      rw [← Orb.bIf_eq]
       exact h
     by_cases ha : f a = true
     · rw [ite_eq_left ha] at h'
@@ -71,7 +69,7 @@ theorem listRec_false {l : List Nat} {f : Nat → Bool}
 theorem wit0_sound {ys : List Nat} {gs : List G} (h : PL ys gs) {b k : Nat} (hb : b < 4060)
     (hw : wit0 ys b k = true) : ∀ e ∈ [125, 7, 13, 29], gs.prod ^ e ≠ 1 := by
   unfold wit0 at hw
-  rw [bAnd_eq', Bool.and_eq_true] at hw
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at hw
   obtain ⟨hk, hl⟩ := hw
   have hl' := @listRec_false [125, 7, 13, 29] (fun e => Nat.beq (yPow ys (Nat.gcd k e) b) b) hl
   intro e he hy
@@ -90,7 +88,7 @@ theorem wit1_sound {ys : List Nat} {gs : List G} (h : PL ys gs) {T : Nat} {τ : 
     (hw : wit1 ys T j x x' = true) :
     τ * (gs.prod ^ j * τ * (gs.prod ^ j)⁻¹) ≠ gs.prod ^ j * τ * (gs.prod ^ j)⁻¹ * τ := by
   unfold wit1 at hw
-  rw [strictB_eq, bAnd_eq', Bool.and_eq_true] at hw
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at hw
   obtain ⟨h1, h2⟩ := hw
   have a1 : yPow ys j x = (((gs.prod ^ j) ⟨x, hx⟩ : Fin 4060) : Nat) := yPow_eq h j ⟨x, hx⟩
   have a2 : yPow ys j x' = (((gs.prod ^ j) ⟨x', hx'⟩ : Fin 4060) : Nat) := yPow_eq h j ⟨x', hx'⟩
@@ -125,8 +123,8 @@ theorem witK_sound {ys : List Nat} {gs : List G} (h : PL ys gs) {T : Nat} {τ : 
         gs.prod ^ j * τ * (gs.prod ^ j)⁻¹ * τ := by
   unfold witK at hw
   unfold witB at hb
-  rw [strictB_eq] at hw hb
-  simp only [RuBase.bIf_eq] at hw hb
+  rw [CFSG.KS.PF.strictB_eqP] at hw hb
+  simp only [Orb.bIf_eq] at hw hb
   split_ifs at hw hb with h0 h1 h2
   · exact Or.inl (wit0_sound h (Nat.blt_eq.mp hb) hw)
   · exact Or.inr ⟨_, wit1_sound h hT (Nat.blt_eq.mp h2) (Nat.blt_eq.mp hb) hw⟩
@@ -135,18 +133,18 @@ theorem chk2_spec {LR TR W : Nat → Nat} {H T lo cnt : Nat} (h : chk2 LR TR W H
     ∀ d < cnt, witK [H, TR (roff 4060 48720 (LR 0) + (lo + d) / rcnt (LR 1)),
       TR (roff 4060 48720 (LR 1) + (lo + d) % rcnt (LR 1))] T (W (lo + d)) = true := by
   unfold chk2 at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   intro d hd
-  exact RuBase.allN_iff.1 h d hd
+  exact CFSG.KS.Raw.Orb.allN_iff.1 h d hd
 
 theorem chk3_spec {LR TR W : Nat → Nat} {H T lo cnt : Nat} (h : chk3 LR TR W H T lo cnt = true) :
     ∀ d < cnt, witK [H, TR (roff 4060 48720 (LR 0) + (lo + d) / rcnt (LR 2) / rcnt (LR 1)),
       TR (roff 4060 48720 (LR 1) + (lo + d) / rcnt (LR 2) % rcnt (LR 1)),
       TR (roff 4060 48720 (LR 2) + (lo + d) % rcnt (LR 2))] T (W (lo + d)) = true := by
   unfold chk3 at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   intro d hd
-  exact RuBase.allN_iff.1 h d hd
+  exact CFSG.KS.Raw.Orb.allN_iff.1 h d hd
 
 theorem chunk_of {K cnt i : Nat} (hi : i < K * cnt) :
     i / cnt < K ∧ i % cnt < cnt ∧ cnt * (i / cnt) + i % cnt = i := by
@@ -163,7 +161,7 @@ theorem bnd_all {W : Nat → Nat} {K cnt : Nat} (h : ∀ q < K, bndK W (cnt * q)
   obtain ⟨hq, hd, e⟩ := chunk_of hi
   have hq' := h _ hq
   unfold bndK at hq'
-  have := RuBase.allN_iff.1 hq' _ hd
+  have := CFSG.KS.Raw.Orb.allN_iff.1 hq' _ hd
   rwa [Nat.add_eq, e] at this
 
 theorem chk2_all {LR TR W : Nat → Nat} {H T K cnt : Nat}
@@ -187,7 +185,7 @@ theorem chk3_all {LR TR W : Nat → Nat} {H T K cnt : Nat}
 
 theorem witKD_eq {ys : List Nat} {T r : Nat} (hr : Nat.land r 3 ≠ 2) : witKD ys T r = witK ys T r := by
   unfold witKD
-  rw [RuBase.bIf_eq, ite_eq_right (fun h => hr (Nat.eq_of_beq_eq_true h))]
+  rw [Orb.bIf_eq, ite_eq_right (fun h => hr (Nat.eq_of_beq_eq_true h))]
 
 theorem chk2D_all {LR TR W : Nat → Nat} {H T K cnt : Nat}
     (h : ∀ q < K, chk2D LR TR W H T (cnt * q) cnt = true) :
@@ -197,8 +195,8 @@ theorem chk2D_all {LR TR W : Nat → Nat} {H T K cnt : Nat}
   obtain ⟨hq, hd, e⟩ := chunk_of hi
   have hq' := h _ hq
   unfold chk2D at hq'
-  simp only [strictB_eq] at hq'
-  have := RuBase.allN_iff.1 hq' _ hd
+  simp only [CFSG.KS.PF.strictB_eqP] at hq'
+  have := CFSG.KS.Raw.Orb.allN_iff.1 hq' _ hd
   have e' : Nat.add (cnt * (i / cnt)) (i % cnt) = i := e
   rw [e', witKD_eq hr] at this
   exact this
@@ -213,8 +211,8 @@ theorem chk3D_all {LR TR W : Nat → Nat} {H T K cnt : Nat}
   obtain ⟨hq, hd, e⟩ := chunk_of hi
   have hq' := h _ hq
   unfold chk3D at hq'
-  simp only [strictB_eq] at hq'
-  have := RuBase.allN_iff.1 hq' _ hd
+  simp only [CFSG.KS.PF.strictB_eqP] at hq'
+  have := CFSG.KS.Raw.Orb.allN_iff.1 hq' _ hd
   have e' : Nat.add (cnt * (i / cnt)) (i % cnt) = i := e
   rw [e', witKD_eq hr] at this
   exact this
@@ -225,13 +223,13 @@ theorem kbnd_all {Kh : Nat → Nat} {K cnt : Nat} (h : ∀ q < K, kbndK Kh (cnt 
   obtain ⟨hq, hd, e⟩ := chunk_of hi
   have hq' := h _ hq
   unfold kbndK at hq'
-  have := Nat.blt_eq.mp (RuBase.allN_iff.1 hq' _ hd)
+  have := Nat.blt_eq.mp (CFSG.KS.Raw.Orb.allN_iff.1 hq' _ hd)
   rwa [Nat.add_eq, e] at this
 
 theorem leafStep_le (ys : List Nat) (T : Nat) (K V : Nat → Nat) (r s : Nat) :
     leafStep ys T K V r s ≤ s := by
   unfold leafStep
-  simp only [Orb.nIf_eq]
+  simp only [SlpM.chk_nIf]
   split_ifs <;> first | exact Nat.zero_le _ | exact Nat.sub_le _ _ | exact le_refl _
 
 theorem leafStep_spec {ys : List Nat} {T : Nat} {K V : Nat → Nat} {r s : Nat}
@@ -240,7 +238,7 @@ theorem leafStep_spec {ys : List Nat} {T : Nat} {K V : Nat → Nat} {r s : Nat}
   have hr' : Nat.beq (Nat.land r (nat_lit 3)) (nat_lit 2) = true := Nat.beq_eq.mpr hr
   unfold leafStep at h
   rw [hr'] at h
-  simp only [Orb.nIf_eq] at h
+  simp only [SlpM.chk_nIf] at h
   split_ifs at h <;>
     first
     | exact absurd rfl h
@@ -276,7 +274,7 @@ theorem leafOK_sound {ys : List Nat} {gs : List G} (h : PL ys gs) {T : Nat} {τ 
       (((gs.prod ^ V (64 + 32 * l + 28) * τ * (gs.prod ^ V (64 + 32 * l + 28))⁻¹)
         ⟨b, by omega⟩ : Fin 4060) : Nat) = (τ ⟨b, by omega⟩ : Nat) := by
   unfold leafOK at hc
-  simp only [strictB_eq, bAnd_eq', Bool.and_eq_true] at hc
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at hc
   obtain ⟨hq1, hq7, hall⟩ := hc
   have hq1' : 1 ≤ V (64 + 32 * l + 28) := Nat.le_of_ble_eq_true hq1
   have hq7' : V (64 + 32 * l + 28) ≤ 7 := Nat.le_of_ble_eq_true hq7
@@ -287,14 +285,14 @@ theorem leafOK_sound {ys : List Nat} {gs : List G} (h : PL ys gs) {T : Nat} {τ 
     intro a b t e
     by_cases h : a = b
     · rw [ite_eq_left h, Nat.beq_eq.mpr h]
-    · rw [ite_eq_right h, P.beq_false_of_ne h]
+    · rw [ite_eq_right h, nbeqF h]
   have step : ∀ i < V (64 + 32 * l + 28),
       yAp ys (Kh (32 * p + (4 * i + b))) =
         (if i = 0 then b else Kh (32 * p + (4 * (i - 1) + b))) ∧
       yPow ys (i + 1) (apP T (Kh (32 * p + (4 * i + b)))) =
         (if i + 1 = V (64 + 32 * l + 28) then apP T b else V (64 + 32 * l + (4 * i + b))) := by
     intro i hi
-    have hbi := RuBase.allN_iff.1 (RuBase.allN_iff.1 hall b hb) i hi
+    have hbi := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hall b hb) i hi
     simp only [Bool.and_eq_true, nIf_beq] at hbi
     exact ⟨Nat.eq_of_beq_eq_true hbi.1, Nat.eq_of_beq_eq_true hbi.2⟩
   have hx : ∀ i < V (64 + 32 * l + 28), Kh (32 * p + (4 * i + b)) < 4060 :=
@@ -342,16 +340,16 @@ theorem chkL3_sound {LR TR W Kh V : Nat → Nat} {H T lo cnt s1 s0 : Nat}
         TR (roff 4060 48720 (LR 2) + (lo + d) % rcnt (LR 2))] T Kh V (W (lo + d) >>> 2) p =
           true := by
   unfold chkL3 at hc
-  simp only [strictB_eq] at hc
+  simp only [CFSG.KS.PF.strictB_eqP] at hc
   have hc' := Nat.eq_of_beq_eq_true hc
   rw [foldN_eq] at hc'
   intro d hd hr
   obtain ⟨t, ht, hf⟩ := foldr_ne_zero hc' (Nat.succ_ne_zero s0)
     (fun d => by
-      simp only [P.strictN_eq, Orb.nIf_eq]
+      simp only [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf]
       split_ifs <;> rfl)
     (fun d s => by
-      simp only [P.strictN_eq, Orb.nIf_eq]
+      simp only [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf]
       split_ifs <;> first | exact leafStep_le _ _ _ _ _ _ | exact le_refl _)
     d (List.mem_range.mpr hd)
   have hf' : leafStep [H, TR (roff 4060 48720 (LR 0) + (lo + d) / rcnt (LR 2) / rcnt (LR 1)),
@@ -359,7 +357,7 @@ theorem chkL3_sound {LR TR W Kh V : Nat → Nat} {H T lo cnt s1 s0 : Nat}
       TR (roff 4060 48720 (LR 2) + (lo + d) % rcnt (LR 2))] T Kh V (W (lo + d)) t ≠ 0 := by
     intro e
     apply hf
-    simp only [P.strictN_eq]
+    simp only [CFSG.KS.PF.strictN_eqP]
     have hr' : Nat.beq (Nat.land (W (Nat.add lo d)) (nat_lit 3)) (nat_lit 2) = true :=
       Nat.beq_eq.mpr hr
     rw [hr']
@@ -374,23 +372,23 @@ theorem chkL2_sound {LR TR W Kh V : Nat → Nat} {H T lo cnt s1 s0 : Nat}
         TR (roff 4060 48720 (LR 1) + (lo + d) % rcnt (LR 1))] T Kh V (W (lo + d) >>> 2) p =
           true := by
   unfold chkL2 at hc
-  simp only [strictB_eq] at hc
+  simp only [CFSG.KS.PF.strictB_eqP] at hc
   have hc' := Nat.eq_of_beq_eq_true hc
   rw [foldN_eq] at hc'
   intro d hd hr
   obtain ⟨t, ht, hf⟩ := foldr_ne_zero hc' (Nat.succ_ne_zero s0)
     (fun d => by
-      simp only [P.strictN_eq, Orb.nIf_eq]
+      simp only [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf]
       split_ifs <;> rfl)
     (fun d s => by
-      simp only [P.strictN_eq, Orb.nIf_eq]
+      simp only [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf]
       split_ifs <;> first | exact leafStep_le _ _ _ _ _ _ | exact le_refl _)
     d (List.mem_range.mpr hd)
   have hf' : leafStep [H, TR (roff 4060 48720 (LR 0) + (lo + d) / rcnt (LR 1)),
       TR (roff 4060 48720 (LR 1) + (lo + d) % rcnt (LR 1))] T Kh V (W (lo + d)) t ≠ 0 := by
     intro e
     apply hf
-    simp only [P.strictN_eq]
+    simp only [CFSG.KS.PF.strictN_eqP]
     have hr' : Nat.beq (Nat.land (W (Nat.add lo d)) (nat_lit 3)) (nat_lit 2) = true :=
       Nat.beq_eq.mpr hr
     rw [hr']
@@ -615,7 +613,7 @@ theorem cjF_eq {H HI : Nat} {h : G} (hH : PRep 4060 12 H h) (hHI : PRep 4060 12 
 theorem commP_sound {f : Nat → Nat} {σ : G} (hf : ∀ x : Fin 4060, f x = (σ x : Nat)) {P : Nat}
     {g : G} (hP : PRep 4060 12 P g) (h : commP f P = true) : g * σ = σ * g := by
   refine Equiv.ext fun x => Fin.ext ?_
-  have := Nat.eq_of_beq_eq_true (RuBase.allN_iff.1 h x x.2)
+  have := Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 h x x.2)
   rw [apP_eq hP x, hf, hf, apP_eq hP] at this
   exact this.symm
 
@@ -624,10 +622,10 @@ theorem eqF_sound {f g : Nat → Nat} {σ ρ : G} (hf : ∀ x : Fin 4060, f x = 
   constructor
   · intro h
     refine Equiv.ext fun x => Fin.ext ?_
-    have := Nat.eq_of_beq_eq_true (RuBase.allN_iff.1 h x x.2)
+    have := Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 h x x.2)
     rwa [hf, hg] at this
   · rintro rfl
-    refine RuBase.allN_iff.2 fun x hx => ?_
+    refine CFSG.KS.Raw.Orb.allN_iff.2 fun x hx => ?_
     have e1 := hf ⟨x, hx⟩
     have e2 := hg ⟨x, hx⟩
     exact Nat.beq_eq.mpr (e1.trans e2.symm)
@@ -639,8 +637,8 @@ theorem p3K_sound {H T : Nat} {Ls : Nat → Nat} {k : Nat} {h τ : G} {gens : Na
       gens l * (h * (h * τ * h⁻¹) * h⁻¹) = h * (h * τ * h⁻¹) * h⁻¹ * gens l) ∧
     h * (h * (h * τ * h⁻¹) * h⁻¹) * h⁻¹ = τ ∧ h * τ * h⁻¹ ≠ τ ∧ h * (h * τ * h⁻¹) * h⁻¹ ≠ τ := by
   unfold p3K at hc
-  rw [strictB_eq] at hc
-  simp only [bAnd_eq', Bool.and_eq_true] at hc
+  rw [CFSG.KS.PF.strictB_eqP] at hc
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hc
   obtain ⟨hcomm, h3, hs, hu⟩ := hc
   have hHI := prep_invP hH
   have fT : ∀ x : Fin 4060, apP T x = (τ x : Nat) := apP_eq hT
@@ -648,7 +646,7 @@ theorem p3K_sound {H T : Nat} {Ls : Nat → Nat} {k : Nat} {h τ : G} {gens : Na
   have fU := cjF_eq hH hHI fS
   have fW := cjF_eq hH hHI fU
   refine ⟨fun l hl => ?_, (eqF_sound fW fT).1 h3, fun e => ?_, fun e => ?_⟩
-  · have := RuBase.allN_iff.1 hcomm l hl
+  · have := CFSG.KS.Raw.Orb.allN_iff.1 hcomm l hl
     simp only [Bool.and_eq_true] at this
     exact ⟨commP_sound fS (hL l hl) this.1, commP_sound fU (hL l hl) this.2⟩
   · rw [(eqF_sound fS fT).2 e] at hs

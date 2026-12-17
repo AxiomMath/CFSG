@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SONanConfi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.ONAut
 public import CFSG.LocalAnalysis.OddStandard.ONanSylowFacts
 public import CFSG.LocalAnalysis.OddStandard.ONanSylowCert
+import CFSG.Shared.Certificates.Kernel.ONanF2.Glue
 
 public section
 
@@ -109,7 +110,7 @@ private theorem exists_orderOf_eq_sixteen_of_isSporadic_on
     (CFSG.OddStandard.ONanRec.alpBound_cert) T T (MulEquiv.refl _)
   have hgen : orderOf (CFSG.OddStandard.ONanRec.F2.AlpE.gen 3) = 16 :=
     CFSG.OddStandard.ONanRec.Model.orderOf_of_d_odd
-      CFSG.OddStandard.ONanRec.f2Check_cert (Or.inl rfl)
+      KC.ONanF2.Glue.f2Check_true (Or.inl rfl)
   have hθ : orderOf (θ (CFSG.OddStandard.ONanRec.F2.AlpE.gen 3)) = 16 := by
     rw [MulEquiv.orderOf_eq]
     exact hgen

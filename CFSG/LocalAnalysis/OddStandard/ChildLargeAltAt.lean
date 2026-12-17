@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionRank
 import CFSG.LocalAnalysis.OddStandard.GlueAlt
 public import CFSG.LocalAnalysis.OddStandard.RouteWBalanced
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdDefs
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -98,7 +100,7 @@ theorem childLargeAltWAt_of_inputsStd {G : Type} [Group G] [Finite G]
           QuotientGroup.mk'_surjective _⟩
     have := hS.simple
     rcases hStd hS.simple hS.nonab hS.kProper L n
-      (GlueAlt.isStandardSubgroup_of_standardComponentIsStandard hS.standard) hn8
+      (standardComponentIsStandard.isStandardSubgroup hS.standard) hn8
       ⟨eL.trans e⟩ with ⟨⟨eG⟩⟩ | hlie
     · exact Or.inl ⟨n + 4, by omega, ⟨eG⟩⟩
     · exact Or.inr (Or.inl hlie)

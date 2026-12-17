@@ -22,15 +22,12 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.Sporadic.Th.Native (Table ap idT)
 open CFSG.Sporadic.Schreier.Native CFSG.ComponentClassification.J2Cover
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem sumF_congr {f g : Nat → Nat} : ∀ m, (∀ a < m, f a = g a) → sumF m f = sumF m g
   | 0, _ => rfl
   | m + 1, h => by
     have e : ∀ r : Nat → Nat, sumF (m + 1) r = sumF m r + r m := fun r => by
       change strictN (sumF m r) (fun s' => Nat.add s' (r m)) = _
-      rw [strictN_eq']
+      rw [QMdlK.strictN_q]
       rfl
     rw [e, e, sumF_congr m fun a ha => h a (by omega), h m (by omega)]
 
@@ -192,9 +189,9 @@ theorem ordRep (i : Nat) (hi : i < RC.CS.length) :
   rw [hl] at hi
   interval_cases i
   · rw [eRC0]
-    exact ⟨cPA 0 (by omega), by quickRfl, by rw [ordT_ofE (by norm_num) (cPA 0 (by omega))]; quickRfl⟩
+    exact ⟨cPA 0 (by omega), by quickRfl, by rw [CertificateChecks.KernelJ2Cover.ordT_of (by norm_num) (cPA 0 (by omega))]; quickRfl⟩
   · rw [eRC1]
-    exact ⟨cTA, by quickRfl, by rw [ordT_ofE (by norm_num) cTA]; quickRfl⟩
+    exact ⟨cTA, by quickRfl, by rw [CertificateChecks.KernelJ2Cover.ordT_of (by norm_num) cTA]; quickRfl⟩
 
 theorem gpC (l : Nat) (hl : l < 2) : RC.GP l = PA.S l ∧ RC.GIP l = PA.SI l := by
   interval_cases l
@@ -268,11 +265,11 @@ theorem pairAB : pairTest 315 7 12 2 3 tblA tblB = true := by
   quickRfl
 
 theorem ordA : ordTest 315 2 tblA = true := by
-  rw [tA_eq, ordT_ofE (by norm_num) (cPA 0 (by omega))]
+  rw [tA_eq, CertificateChecks.KernelJ2Cover.ordT_of (by norm_num) (cPA 0 (by omega))]
   quickRfl
 
 theorem ordB' : ordTest 315 3 tblB = true := by
-  rw [tB_eq, ordT_ofE (by norm_num) (cPA 1 (by omega))]
+  rw [tB_eq, CertificateChecks.KernelJ2Cover.ordT_of (by norm_num) (cPA 1 (by omega))]
   quickRfl
 
 theorem facts10019 :

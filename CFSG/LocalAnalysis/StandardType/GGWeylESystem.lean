@@ -46,7 +46,7 @@ theorem ggWeylReflectionGroup_of_E6_system
         exact ggIntCartan_E₆)
   have hord : Nat.card CoxeterMatrix.E₆.Group = 51840 := by
     rw [← hmat]
-    exact NoOffExc.card_weyl_E6
+    exact HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   have : Finite CoxeterMatrix.E₆.Group :=
     Nat.finite_of_card_ne_zero (by rw [hord]; norm_num)
   subst hA

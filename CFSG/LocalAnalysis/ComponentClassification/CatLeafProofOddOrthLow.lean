@@ -12,21 +12,6 @@ namespace CFSG.ComponentClassification.CatLeafProof
 
 open CFSG Subgroup CFSG.Assembly.LowTwoRank
 
-theorem nonempty_centerQuotient_equiv_range {S G : Type*} [Group S] [Group G]
-    (hS : IsQuasisimple S) (f : S →* G) (hne : f.range ≠ ⊥) :
-    Nonempty (S ⧸ center S ≃* f.range ⧸ center f.range) := by
-  have hker : f.ker ≤ center S := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hS
-      (Subgroup.Normal.isSubnormal (MonoidHom.normal_ker f)) with h | h
-    · exfalso
-      apply hne
-      rw [eq_bot_iff]
-      rintro _ ⟨x, rfl⟩
-      exact Subgroup.mem_bot.mpr (MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top x))
-    · exact h
-  exact LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hS f.rangeRestrict
-    f.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker)
-
 theorem eq_commutator_of_isComponent {G : Type*} [Group G] (hq : IsQuasisimple (commutator G))
     {M : Subgroup G} (hM : IsComponent M) : M = commutator G := by
   have hsolv : Group.IsSolvable (G ⧸ commutator G) := by
@@ -34,18 +19,11 @@ theorem eq_commutator_of_isComponent {G : Type*} [Group G] (hq : IsQuasisimple (
     exact this
   exact eq_of_isComponent_of_normal_quasisimple hq hsolv hM
 
-theorem ne_bot_of_isQuasisimple {G : Type*} [Group G] {M : Subgroup G} (hM : IsQuasisimple M) :
-    M ≠ ⊥ := by
-  intro h
-  have hnt := LocalCores.isQuasisimple_nontrivial hM
-  rw [h] at hnt
-  exact not_nontrivial_iff_subsingleton.mpr inferInstance hnt
-
 theorem nonempty_centerQuotient_equiv_of_eq_map {G H S : Type*} [Group G] [Group H] [Group S]
     {M : Subgroup G} (e : G ≃* H) (hS : IsQuasisimple S) (f : S →* H)
     (hq : IsQuasisimple f.range) (hM : M = f.range.map e.symm.toMonoidHom) :
     Nonempty (M ⧸ center M ≃* S ⧸ center S) := by
-  obtain ⟨eS⟩ := nonempty_centerQuotient_equiv_range hS f (ne_bot_of_isQuasisimple hq)
+  obtain ⟨eS⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hS f (LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq)
   let eM : M ≃* f.range := (MulEquiv.subgroupCongr hM).trans
     (f.range.equivMapOfInjective e.symm.toMonoidHom e.symm.injective).symm
   exact ⟨(QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans eS.symm⟩
@@ -65,7 +43,7 @@ theorem oddLieCentralQuotient_of_equiv_psl_two {M : Type} [Group M] {F : Type} [
   have hadm : StatedLieAdmissible .PSL 2 p e :=
     ⟨hp, he, le_rfl, fun h => hF2 (hF.trans (Prod.mk.inj h).2),
       fun h => hF3 (hF.trans (Prod.mk.inj h).2)⟩
-  exact ⟨.PSL, 2, e, hadm, LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact ⟨.PSL, 2, e, hadm, Blueprint.LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, F, inferInstance, inferInstance, hF,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩⟩)⟩
 
@@ -112,7 +90,7 @@ theorem orthogonal_five_component_oddLieCentralQuotient {K W : Type} [Field K] [
     exact absurd (h1 ▸ hodd) (by decide)
   let eSp := symplecticKernelEquivFin.trans (LieType.Universal.Symplectic.equivStatedSp 2 K)
   let eTot := E.trans (QuotientGroup.congr _ _ eSp (Subgroup.map_center_eq eSp))
-  exact ⟨.PSp, 2, e, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨.PSp, 2, e, hadm, Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide,
       LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 K hadm hK⟩)⟩
 
@@ -130,7 +108,7 @@ theorem eq_or_eq_of_isComponent_le_sup {G : Type*} [Group G] [Finite G] {D L₁ 
     exact ⟨x, x.2, y, y.2, fun h => hxy (Subtype.ext h)⟩
   have hin : ∀ {L : Subgroup G}, IsQuasisimple L → M ≤ L → M = L := by
     intro L hL hML
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hL
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hL
       (hM.2.subgroupOf (K := L)) with h | h
     · exact le_antisymm hML (Subgroup.subgroupOf_eq_top.mp h)
     · exfalso
@@ -175,7 +153,7 @@ theorem orthogonal_split_four_component_oddLieCentralQuotient {K W : Type} [Fiel
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   by_cases hK3 : Nat.card K = 3
-  · have := ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+  · have := ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
       hodd Q hQ hdim hS).2 hK3).1
     exact (not_isComponent_of_isSolvable hM).elim
   obtain ⟨-, e', -, -, hsup, hq₁, hq₂, hn₁, hn₂, -, hperf, -⟩ :=

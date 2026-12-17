@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFamOuterEField
 public import CFSG.LocalAnalysis.StandardType.GGFamLabelDefs
 public import CFSG.LocalAnalysis.StandardType.GGFamLabelKind
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -71,7 +72,7 @@ theorem langFamRatLabel_outerE
   have hρ : ∀ γ ∈ kernelRoots (famCharHom a), S.ρ γ ∈ kernelRoots (famCharHom a) :=
     fun γ hγ => rho_mem_kernelRoots_famChar S a hT hγ
   have hstab : S.ρ '' componentRoots (famCharHom a) i = componentRoots (famCharHom a) i :=
-    image_componentRoots_eq_of_rank_gt_half S hρ i (by
+    famTwoDHigh_image_componentRoots_eq_of_rank_gt_half S hρ i (by
       have h8 := CFSG.HardMathSupport.Timmesfeld.RootAut.rank_le_eight τ
       have h6 := hE.1
       omega)
@@ -80,7 +81,7 @@ theorem langFamRatLabel_outerE
     fun γ hγ => Set.image_subset_iff.1 (le_of_eq hstab) hγ
   obtain ⟨N, b, j, hN, hN2, hbN, hsel⟩ := exists_isolating_element hτ3 a hp hp2 hap i
   have hpN : (N : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
+    famComp_natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
   have hEb : 6 ≤ compRank (componentRoots (rootCharHom b) j) ∧
       (componentRoots (rootCharHom b) j).ncard =
         eRootCount (compRank (componentRoots (rootCharHom b) j)) := by

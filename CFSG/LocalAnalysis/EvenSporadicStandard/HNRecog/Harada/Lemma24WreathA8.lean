@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24Wreath
 public import CFSG.GH74.Uniqueness.SU.SU5A8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -225,21 +226,9 @@ private theorem card_S8 : Nat.card S8 = 64 := by
   rw [h1, hset, Set.ncard_coe_finset]
   exact hcard
 
-private theorem card_A8_fact :
-    (Nat.card (alternatingGroup (Fin 8))).factorization 2 = 6 := by
-  have h1 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [h1, Nat.factorization_def _ Nat.prime_two]
-  have h2 : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h2, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
-  have h3 : multiplicity 2 315 = 0 :=
-    multiplicity_eq_zero_of_not_dvd (by norm_num)
-  omega
-
 private theorem card_S8_sylow :
     Nat.card S8 = 2 ^ (Nat.card (alternatingGroup (Fin 8))).factorization 2 := by
-  rw [card_S8, card_A8_fact]
+  rw [card_S8, card_A8_factorization]
   norm_num
 
 private def Qw : Sylow 2 (alternatingGroup (Fin 8)) := Sylow.ofCard S8 card_S8_sylow

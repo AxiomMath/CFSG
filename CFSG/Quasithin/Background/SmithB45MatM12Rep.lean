@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45MatRep
 public import Certificates.Certificate260404
 public import CFSG.Quasithin.H13.A5M12CentBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,22 +16,6 @@ open CFSG.Monster.Code (bvec bvec_apply)
 open scoped Kronecker
 
 abbrev G12 : Type := ↥NativeSporadic.M12
-
-theorem m12_module_checks :
-    subOKM 100 44 (K100 arrA) (K100 arrB) B44 P44 = true ∧
-    P44.all (· < 2 ^ 44) = true ∧
-    subOKM 440 144 (K440 arrA) (K440 arrB) B144 P144 = true ∧
-    subOKM 440 230 (K440 arrA) (K440 arrB) B230 P230 = true ∧
-    quotOKM 230 32 (t230 arrA) (t230 arrB) Bsel Psel = true ∧
-    subOK (tab32F arrA) (tab32F arrB) B16 P16 = true ∧
-    c10.check (tab10 arrA) (tab10 arrB) = true ∧
-    c44.check (tab44 arrA) (tab44 arrB) = true ∧
-    c144.check (tab144 arrA) (tab144 arrB) = true ∧
-    c16a.check (tab16a arrA) (tab16a arrB) = true ∧
-    c16b.check (tab16b arrA) (tab16b arrB) = true ∧
-    Matrix.trace (untab (mulT (tab16a arrA) (tab16a arrB))) = ω ∧
-    Matrix.trace (untab (mulT (tab16b arrA) (tab16b arrB))) = ω₂ :=
-  Certificates.certificate260404
 
 section Iso
 
@@ -68,15 +53,6 @@ theorem e12_symm_m12b : e12.symm m12b = ⟨m12B, m12B_mem_m24Fix⟩ := by
 
 end Iso
 
-theorem bvec_two_pow (n : ℕ) (j : Fin n) : bvec n (2 ^ (j : ℕ)) = Pi.single j 1 := by
-  funext i
-  rw [bvec_apply, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : i = j
-  · subst h
-    simp
-  · have : (j : ℕ) ≠ i := fun h' => h (Fin.ext h'.symm)
-    simp [h, this]
-
 theorem hasArr_m12A : HasArr m12A arrA := by
   unfold HasArr
   decide
@@ -86,7 +62,7 @@ theorem hasArr_m12B : HasArr m12B arrB := by
   decide
 
 theorem closure_m12ab : Subgroup.closure ({m12a, m12b} : Set G12) = ⊤ :=
-  closure_pair_eq_top m12_eq _ _
+  closure_pair_top m12_eq _ _
 
 theorem cols10_lt (a : Array ℕ) : ∀ c ∈ cols10 a, c < 2 ^ 10 := by
   intro c hc
@@ -141,7 +117,7 @@ end Base
 theorem t44_lt (a : Array ℕ) : ∀ c ∈ t44 a, c < 2 ^ 44 := by
   have hP : ∀ c ∈ P44, c < 2 ^ 44 := by
     intro c hc
-    have := List.all_eq_true.1 m12_module_checks.2.1 c hc
+    have := List.all_eq_true.1 Certificates.certificate260404.2.1 c hc
     simpa using this
   intro c hc
   simp only [t44, mulM, List.mem_map] at hc
@@ -153,7 +129,7 @@ section Reps
 theorem inv44 : maskMat 44 100 P44 * maskMat 100 44 B44 = 1 ∧
     ∀ g, rep100 g * maskMat 100 44 B44 =
       maskMat 100 44 B44 * (maskMat 44 100 P44 * rep100 g * maskMat 100 44 B44) := by
-  obtain ⟨hPB, hgen⟩ := subOKM_spec m12_module_checks.1
+  obtain ⟨hPB, hgen⟩ := subOKM_spec Certificates.certificate260404.1
   refine ⟨hPB, subInv_of_closure closure_m12ab _ _ _ hPB fun s hs => ?_⟩
   rcases hs with rfl | rfl
   · rw [rep100_gen rep10_m12a]
@@ -181,7 +157,7 @@ theorem rep440_gen {s : G12} {a : Array ℕ} (hs : rep10 s = maskMat 10 10 (cols
 theorem inv144 : maskMat 144 440 P144 * maskMat 440 144 B144 = 1 ∧
     ∀ g, rep440 g * maskMat 440 144 B144 =
       maskMat 440 144 B144 * (maskMat 144 440 P144 * rep440 g * maskMat 440 144 B144) := by
-  obtain ⟨hPB, hgen⟩ := subOKM_spec m12_module_checks.2.2.1
+  obtain ⟨hPB, hgen⟩ := subOKM_spec Certificates.certificate260404.2.2.1
   refine ⟨hPB, subInv_of_closure closure_m12ab _ _ _ hPB fun s hs => ?_⟩
   rcases hs with rfl | rfl
   · rw [rep440_gen rep10_m12a]
@@ -202,7 +178,7 @@ theorem rep144_gen {s : G12} {a : Array ℕ} (hs : rep10 s = maskMat 10 10 (cols
 theorem inv230 : maskMat 230 440 P230 * maskMat 440 230 B230 = 1 ∧
     ∀ g, rep440 g * maskMat 440 230 B230 =
       maskMat 440 230 B230 * (maskMat 230 440 P230 * rep440 g * maskMat 440 230 B230) := by
-  obtain ⟨hPB, hgen⟩ := subOKM_spec m12_module_checks.2.2.2.1
+  obtain ⟨hPB, hgen⟩ := subOKM_spec Certificates.certificate260404.2.2.2.1
   refine ⟨hPB, subInv_of_closure closure_m12ab _ _ _ hPB fun s hs => ?_⟩
   rcases hs with rfl | rfl
   · rw [rep440_gen rep10_m12a]
@@ -223,7 +199,7 @@ theorem rep230_gen {s : G12} {a : Array ℕ} (hs : rep10 s = maskMat 10 10 (cols
 theorem inv32 : maskMat 32 230 Psel * maskMat 230 32 Bsel = 1 ∧
     ∀ g, maskMat 32 230 Psel * rep230 g =
       maskMat 32 230 Psel * rep230 g * maskMat 230 32 Bsel * maskMat 32 230 Psel := by
-  obtain ⟨hPB, hgen⟩ := quotOKM_spec m12_module_checks.2.2.2.2.1
+  obtain ⟨hPB, hgen⟩ := quotOKM_spec Certificates.certificate260404.2.2.2.2.1
   refine ⟨hPB, quotInv_of_closure closure_m12ab _ _ _ hPB fun s hs => ?_⟩
   rcases hs with rfl | rfl
   · rw [rep230_gen rep10_m12a]
@@ -252,7 +228,7 @@ theorem rep32F_gen {s : G12} {a : Array ℕ} (hs : rep10 s = maskMat 10 10 (cols
 
 theorem inv16 : untab P16 * untab B16 = 1 ∧
     ∀ g, rep32F g * untab B16 = untab B16 * (untab P16 * rep32F g * untab B16) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec m12_module_checks.2.2.2.2.2.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260404.2.2.2.2.2.1
   refine ⟨hPB, subInv_of_closure closure_m12ab _ _ _ hPB fun s hs => ?_⟩
   rcases hs with rfl | rfl
   · rw [rep32F_gen rep10_m12a]
@@ -284,35 +260,35 @@ variable {K : Type*} [Field K]
 theorem isIrreducible_rep10 (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep10).IsIrreducible :=
   c10.isIrreducible_of_check φ rep10 (a := m12a) (b := m12b)
     (by rw [tab10, untab_tab, rep10_m12a]) (by rw [tab10, untab_tab, rep10_m12b])
-    m12_module_checks.2.2.2.2.2.2.1
+    Certificates.certificate260404.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep44 (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep44).IsIrreducible :=
   c44.isIrreducible_of_check φ rep44 (a := m12a) (b := m12b)
     (by rw [tab44, untab_tab, rep44_gen rep10_m12a])
-    (by rw [tab44, untab_tab, rep44_gen rep10_m12b]) m12_module_checks.2.2.2.2.2.2.2.1
+    (by rw [tab44, untab_tab, rep44_gen rep10_m12b]) Certificates.certificate260404.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep144 (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep144).IsIrreducible :=
   c144.isIrreducible_of_check φ rep144 (a := m12a) (b := m12b)
     (by rw [tab144, untab_tab, rep144_gen rep10_m12a])
-    (by rw [tab144, untab_tab, rep144_gen rep10_m12b]) m12_module_checks.2.2.2.2.2.2.2.2.1
+    (by rw [tab144, untab_tab, rep144_gen rep10_m12b]) Certificates.certificate260404.2.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep16a (φ : FieldFour →+* K) : (matrixBaseChange φ rep16a).IsIrreducible :=
   c16a.isIrreducible_of_check φ rep16a (a := m12a) (b := m12b)
     (rep16a_gen rep10_m12a).symm (rep16a_gen rep10_m12b).symm
-    m12_module_checks.2.2.2.2.2.2.2.2.2.1
+    Certificates.certificate260404.2.2.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep16b (φ : FieldFour →+* K) : (matrixBaseChange φ rep16b).IsIrreducible :=
   c16b.isIrreducible_of_check φ rep16b (a := m12a) (b := m12b)
     (rep16b_gen rep10_m12a).symm (rep16b_gen rep10_m12b).symm
-    m12_module_checks.2.2.2.2.2.2.2.2.2.2.1
+    Certificates.certificate260404.2.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep16a : Matrix.trace (rep16a (m12a * m12b)) = ω := by
   rw [map_mul, rep16a_gen rep10_m12a, rep16a_gen rep10_m12b, ← untab_mulT]
-  exact m12_module_checks.2.2.2.2.2.2.2.2.2.2.2.1
+  exact Certificates.certificate260404.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep16b : Matrix.trace (rep16b (m12a * m12b)) = ω₂ := by
   rw [map_mul, rep16b_gen rep10_m12a, rep16b_gen rep10_m12b, ← untab_mulT]
-  exact m12_module_checks.2.2.2.2.2.2.2.2.2.2.2.2
+  exact Certificates.certificate260404.2.2.2.2.2.2.2.2.2.2.2.2
 
 end Reps
 

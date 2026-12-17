@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16QCfg
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,27 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace KTCfg16
 
 variable {U V₀ V I K T Q : Subgroup G}
-
-omit [Finite G] in
-private lemma w16q_mem_sup_of_comm {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hA : A ≤ Subgroup.centralizer (B : Set G) :=
-    fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm
-  have hN : A ≤ Subgroup.normalizer (B : Set G) :=
-    le_trans hA (Subgroup.centralizer_le_normalizer (B : Set G))
-  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right A B hN
-  have hx' : x ∈ (A : Set G) * (B : Set G) := by
-    rw [← hcoe]
-    exact hx
-  exact Set.mem_mul.mp hx'
-
-omit [Finite G] in
-private lemma w16q_comm_of_sq_one {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) * (x * y) = 1) : x * y = y * x := by
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [inv_eq_of_mul_eq_one_right hy, inv_eq_of_mul_eq_one_right hx]
 
 omit [Finite G] in
 private lemma w16q_C_le_centralizer_V (h : KTCfg16 U V₀ V I K T Q) :
@@ -68,7 +49,7 @@ theorem V_inf_centralizer_le (h : KTCfg16 U V₀ V I K T Q) :
     V ⊓ centralizer (K : Set G) ≤ U := by
   intro v hv
   by_cases hvU : v ∈ U ⊔ V₀
-  · obtain ⟨u, hu, w, hw, huw⟩ := w16q_mem_sup_of_comm
+  · obtain ⟨u, hu, w, hw, huw⟩ := exists_mul_of_mem_sup'
       (fun a ha b hb => h.comm_V a (h.le_V (Subgroup.mem_sup_left ha)) b
         (h.le_V (Subgroup.mem_sup_right hb))) hvU
     have hwC : w ∈ centralizer (K : Set G) := by
@@ -124,14 +105,14 @@ omit [Finite G] in
 theorem isElementaryAbelian_sup (h : KTCfg16 U V₀ V I K T Q) :
     IsElementaryAbelian 2 ↥(I ⊔ (T ⊓ centralizer (K : Set G))) := by
   have hI : IsElementaryAbelian 2 ↥I :=
-    CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff.mpr
+    RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr
       ⟨h.comm_I, fun a ha => by simpa [pow_two] using h.sq_I a ha⟩
   have hC : IsElementaryAbelian 2 ↥(T ⊓ centralizer (K : Set G)) :=
-    CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff.mpr
-      ⟨fun a ha b hb => w16q_comm_of_sq_one (h.sq_C a ha) (h.sq_C b hb)
+    RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr
+      ⟨fun a ha b hb => comm_of_mul_self_eq_one (h.sq_C a ha) (h.sq_C b hb)
         (h.sq_C (a * b) ((T ⊓ centralizer (K : Set G)).mul_mem ha hb)),
         fun a ha => by simpa [pow_two] using h.sq_C a ha⟩
-  exact CFSG.QuasithinUnique.Setup.Campbell.isElementaryAbelian_sup_of_le_centralizer hI hC
+  exact SteinbergBT.isElementaryAbelian_sup_of_centralizes hI hC
     (w16q_C_le_centralizer_I h)
 
 omit [Finite G] in
@@ -154,7 +135,7 @@ theorem inf_centralizer_eq_sup (h : KTCfg16 U V₀ V I K T Q) :
         _ = v⁻¹ * (d * u) := by rw [← hdu]
         _ = v⁻¹ * d * u := by group
     obtain ⟨i, hi, c, hc, hic⟩ :=
-      w16q_mem_sup_of_comm (w16q_comm_I_C h) (h.inf_centralizer_le ⟨hqQ, hqcent⟩)
+      exists_mul_of_mem_sup' (w16q_comm_I_C h) (h.inf_centralizer_le ⟨hqQ, hqcent⟩)
     have hq_eq : q = i * c := hic.symm
     have hcV : c ∈ centralizer (V : Set G) := w16q_C_le_centralizer_V h hc
     have hiV : i ∈ I ⊓ centralizer (V : Set G) := by

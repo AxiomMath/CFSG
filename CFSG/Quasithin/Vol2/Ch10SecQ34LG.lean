@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.Quasithin.Background.A3Structure38Basic
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LE
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -44,7 +45,7 @@ theorem conjQuot_pow_mk {H : Subgroup G} {g : G} (hg : H.map (MulAut.conj g).toM
       rw [h1]
       have h2 : (g⁻¹ * (g ^ (n + 1) * k * (g ^ (n + 1))⁻¹) * g⁻¹⁻¹) ∈ H := by
         have : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-          Subgroup.inv_mem _ ((A38.map_conj_eq_iff).mp hg)
+          Subgroup.inv_mem _ ((LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff).mp hg)
         exact (Subgroup.mem_normalizer_iff.mp this _).mp hk'
       simpa using h2
     have hm' : g * (g ^ n * k * (g ^ n)⁻¹) * g⁻¹ ∈ H := by
@@ -104,7 +105,7 @@ theorem five_le_of_isPerfect [Group.IsPerfect Q] (hp2 : p ≠ 2) (e : Q ≃* PSL
       CFSG.GorensteinWalter.psl2_three_equiv_alternatingGroup).toMonoidHom)
       (MulEquiv.surjective _)
   have hnt : Nontrivial (alternatingGroup (Fin 4)) :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [card_alt4]; norm_num)
+    Finite.one_lt_card_iff_nontrivial.mp (by rw [card_alternatingGroup_four]; norm_num)
   exact Group.IsPerfect.not_isSolvable _ (alternatingGroup.isSolvable (le_of_eq (Nat.card_fin 4)))
 
 end Inner

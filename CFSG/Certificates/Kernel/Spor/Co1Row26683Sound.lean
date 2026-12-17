@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Spor.Co1Row26683Z
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -54,7 +57,7 @@ theorem wv_eq (hX : PRep 1365 11 X x) (hY : PRep 1365 11 Y y) (hXi : PRep 1365 1
   | [], _ => rfl
   | c :: t, q => by
     change strictN (wv X Y Xi Yi t q) (fun r => ap (lp X Y Xi Yi c) r) = _
-    rw [CFSG.KC.Pack.strictN_eq, wv_eq hX hY hXi hYi t q, ap_prep (lp_prep hX hY hXi hYi c)]
+    rw [QMdlK.strictN_q, wv_eq hX hY hXi hYi t q, ap_prep (lp_prep hX hY hXi hYi c)]
     rfl
 
 theorem fixL_sound {w : List Nat} : ∀ {F : List Nat},
@@ -63,7 +66,7 @@ theorem fixL_sound {w : List Nat} : ∀ {F : List Nat},
     ∀ f ∈ F, wv X Y Xi Yi w f = f
   | [], _, f, hf => by simp at hf
   | f0 :: F, h, f, hf => by
-    obtain ⟨g1, g2⟩ := band_iff.1 h
+    obtain ⟨g1, g2⟩ := band_true.1 h
     rcases List.mem_cons.1 hf with rfl | hf
     · exact Nat.eq_of_beq_eq_true g1
     · exact fixL_sound g2 f hf
@@ -73,7 +76,7 @@ theorem fixK_sound {H : List (List Nat)} {F : List Nat} (h : fixK X Y Xi Yi H F 
   induction H with
   | nil => intro w hw; simp at hw
   | cons w0 H ih =>
-    obtain ⟨h1, h2⟩ := band_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     intro w hw f hf
     rcases List.mem_cons.1 hw with rfl | hw
     · exact fixL_sound h1 f hf
@@ -90,8 +93,6 @@ theorem land_fld (R o : Nat) :
   change (R >>> o &&& 4294967295) &&& 2047 = R >>> o &&& 2047
   rw [Nat.and_assoc]
   rfl
-
-theorem lt_of_blt' {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa using h
 
 theorem trOK_sound (hX : PRep 1365 11 X x) (hY : PRep 1365 11 Y y) (hXi : PRep 1365 11 Xi x⁻¹)
     (hYi : PRep 1365 11 Yi y⁻¹) {H : List (List Nat)} {R n : Nat} {root : Fin 1365}
@@ -113,10 +114,10 @@ theorem trOK_sound (hX : PRep 1365 11 X x) (hY : PRep 1365 11 Y y) (hXi : PRep 1
     · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
       have hkb : Nat.beq (k' + 1) (nat_lit 0) = false := rfl
       rw [hkb] at hk'
-      obtain ⟨hpar, hk2⟩ := band_iff.1 hk'
-      obtain ⟨hg, hp⟩ := band_iff.1 hk2
-      have hpar' := lt_of_blt' hpar
-      have hg' := lt_of_blt' hg
+      obtain ⟨hpar, hk2⟩ := band_true.1 hk'
+      obtain ⟨hg, hp⟩ := band_true.1 hk2
+      have hpar' := lt_of_blt hpar
+      have hg' := lt_of_blt hg
       obtain ⟨g', hg'm, e'⟩ := ih _ hpar' (by omega)
       have hw := nthW_mem hg'
       refine ⟨wP x y (nthW H _) * g', Subgroup.mul_mem _ (Subgroup.subset_closure ⟨_, hw, rfl⟩)
@@ -169,11 +170,11 @@ theorem trMask_sound {R n : Nat} (h : trMask R n ≠ 0) :
   · intro k s hne
     cases h1 : Nat.beq s (nat_lit 0) <;> cases h2 : Nat.blt (tpt R k) (nat_lit 1365) <;>
       cases h3 : Nat.beq (bitN s (tpt R k)) (nat_lit 0) <;>
-      simp only [h1, h2, h3, CFSG.KC.Pack.strictN_eq] at hne ⊢ <;>
+      simp only [h1, h2, h3, QMdlK.strictN_q] at hne ⊢ <;>
       try exact absurd rfl hne
     have h4 := Nat.eq_of_beq_eq_true h3
     rw [bitN_eq] at h4
-    refine ⟨Nat.ne_of_beq_eq_false h1, lt_of_blt' h2, ?_, ?_⟩
+    refine ⟨Nat.ne_of_beq_eq_false h1, lt_of_blt h2, ?_, ?_⟩
     · cases hb : s.testBit (tpt R k)
       · rfl
       · rw [hb] at h4
@@ -185,31 +186,26 @@ theorem witK_sound {F A2 : Nat} {U0 U1 : List Nat} (h : witK X Y Xi Yi F U0 U1 A
     wv X Y Xi Yi U0 0 = ap F 0 ∧ wv X Y Xi Yi U1 0 = 0 ∧
       wv X Y Xi Yi U0 (wv X Y Xi Yi U1 1) = ap F 1 ∧ A2 < 1365 ∧
       wv X Y Xi Yi U0 (wv X Y Xi Yi U1 A2) = ap F 2 := by
-  obtain ⟨h1, h⟩ := band_iff.1 h
-  obtain ⟨h2, h⟩ := band_iff.1 h
-  obtain ⟨h3, h⟩ := band_iff.1 h
-  obtain ⟨h4, h5⟩ := band_iff.1 h
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h⟩ := band_true.1 h
+  obtain ⟨h3, h⟩ := band_true.1 h
+  obtain ⟨h4, h5⟩ := band_true.1 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
-    lt_of_blt' h4, Nat.eq_of_beq_eq_true h5⟩
+    lt_of_blt h4, Nat.eq_of_beq_eq_true h5⟩
 
 theorem tree2K_sound {F A2 T2R : Nat} {H2 : List (List Nat)} {U0 U1 : List Nat}
     (h : tree2K X Y Xi Yi F H2 T2R U0 U1 A2 = true) :
     fixK X Y Xi Yi H2 [0, 1] = true ∧ trOK X Y Xi Yi H2 T2R 180 2 = true ∧
       witK X Y Xi Yi F U0 U1 A2 = true ∧ trMask T2R 180 ≠ 0 ∧ bitN (trMask T2R 180) A2 = 0 := by
-  obtain ⟨h1, h⟩ := band_iff.1 h
-  obtain ⟨h2, h⟩ := band_iff.1 h
-  obtain ⟨h3, h⟩ := band_iff.1 h
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h⟩ := band_true.1 h
+  obtain ⟨h3, h⟩ := band_true.1 h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h4, h5⟩ := band_iff.1 h
+  obtain ⟨h4, h5⟩ := band_true.1 h
   refine ⟨h1, h2, h3, fun e => ?_, Nat.eq_of_beq_eq_true h5⟩
   have e' : trMask T2R (nat_lit 180) = nat_lit 0 := e
   rw [e'] at h4
   exact Bool.false_ne_true h4
-
-theorem allBlk0 {f : Nat → Bool} {len : Nat} (h : allBlk 0 f len = true) :
-    ∀ l < len, f l = true := fun l hl => by
-  have := allBlk_spec h l hl
-  rwa [Nat.add_eq, Nat.zero_add] at this
 
 theorem allBlk0_of {f : Nat → Bool} : ∀ {len : Nat}, (∀ l < len, f l = true) → allBlk 0 f len = true
   | 0, _ => rfl
@@ -227,11 +223,6 @@ theorem genSl_sound {G : Nat → Nat} {WS : List (List Nat)} {j s : Nat}
   have hb : Nat.blt (Nat.add (Nat.mul 342 s) k) 1365 = true := Eq.mpr Nat.blt_eq hp
   rw [hb] at h1
   exact Nat.eq_of_beq_eq_true h1
-
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem lane_land (r : Nat) {i : Nat} (hi : i < 13) :
     lane (Nat.land r (nat_lit 11150372599265311570767859136324180752990207)) i = lane r i := by
@@ -257,12 +248,12 @@ theorem treeK_sound {G : Nat → Nat} {RP QP n r : Nat} (h : treeK G RP QP n r =
   · refine ⟨fun _ i hi => ?_, fun h0 => absurd rfl h0⟩
     have e := Nat.eq_of_beq_eq_true h
     rw [← lane_land r hi, e]
-  · have hb : Nat.beq n 0 = false := beq_false_of_ne (by omega)
+  · have hb : Nat.beq n 0 = false := nbeqF (by omega)
     rw [hb, CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h
-    obtain ⟨h1, h2⟩ := band_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     rw [CFSG.KC.Pack.strictB_eq] at h2
     refine ⟨fun e => absurd e (by omega), fun _ => ⟨_, Nat.land (Nat.shiftRight r (nat_lit 204))
-      (nat_lit 3), lt_of_blt' h1, Nat.lt_of_le_of_lt Nat.and_le_right (by decide), fun i hi => ?_⟩⟩
+      (nat_lit 3), lt_of_blt h1, Nat.lt_of_le_of_lt Nat.and_le_right (by decide), fun i hi => ?_⟩⟩
     exact Nat.eq_of_beq_eq_true (allBlk0 h2 i hi)
 
 theorem closK_sound {G : Nat → Nat} {RP r : Nat} (h : closK G RP r = true) :
@@ -270,9 +261,9 @@ theorem closK_sound {G : Nat → Nat} {RP r : Nat} (h : closK G RP r = true) :
   intro j hj
   have h1 := allBlk0 h j hj
   rw [CFSG.KC.Pack.strictB_eq] at h1
-  obtain ⟨h2, h3⟩ := band_iff.1 h1
+  obtain ⟨h2, h3⟩ := band_true.1 h1
   rw [CFSG.KC.Pack.strictB_eq] at h3
-  exact ⟨_, lt_of_blt' h2, fun b hb => Nat.eq_of_beq_eq_true (allBlk0 h3 b hb)⟩
+  exact ⟨_, lt_of_blt h2, fun b hb => Nat.eq_of_beq_eq_true (allBlk0 h3 b hb)⟩
 
 @[expose] def qi (QIP j b : Nat) : Nat :=
   fld(QIP, Nat.mul (nat_lit 4) (Nat.add (Nat.mul (nat_lit 3) j) b), nat_lit 15)
@@ -294,8 +285,8 @@ theorem nodeK_sound {G : Nat → Nat} {RP QP QIP : Nat} {NC : List Nat} {n : Nat
       (commK G QIP (nrec RP n) = true ↔ inL NC n = true) := by
   unfold nodeK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h⟩ := band_iff.1 h
-  obtain ⟨h2, h3⟩ := band_iff.1 h
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h3⟩ := band_true.1 h
   refine ⟨h1, h2, ?_⟩
   revert h3
   cases commK G QIP (nrec RP n) <;> cases inL NC n <;> simp
@@ -322,11 +313,11 @@ theorem ordK_sound {RP NOP i : Nat} (h : ordK RP NOP i = true) :
     noA NOP i < 4096 ∧ (i ≠ 0 → key (nrec RP (noA NOP (i - 1))) < key (nrec RP (noA NOP i))) := by
   unfold ordK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := band_iff.1 h
-  refine ⟨lt_of_blt' h1, fun hi => ?_⟩
-  have hb : Nat.beq i 0 = false := beq_false_of_ne hi
+  obtain ⟨h1, h2⟩ := band_true.1 h
+  refine ⟨lt_of_blt h1, fun hi => ?_⟩
+  have hb : Nat.beq i 0 = false := nbeqF hi
   rw [hb, CFSG.KC.Pack.strictB_eq] at h2
-  exact lt_of_blt' h2
+  exact lt_of_blt h2
 
 theorem sSl_sound {G : Nat → Nat} {RP NOP QP QIP : Nat} {NC : List Nat} {s : Nat}
     (h : sSl G RP NOP QP QIP NC s = true) : ∀ k < 256,
@@ -335,15 +326,15 @@ theorem sSl_sound {G : Nat → Nat} {RP NOP QP QIP : Nat} {NC : List Nat} {s : N
   intro k hk
   have h1 := allN_spec h k hk
   rw [CFSG.KC.Pack.strictB_eq] at h1
-  exact band_iff.1 h1
+  exact band_true.1 h1
 
 theorem ncOne_sound {RP : Nat} {ZQ : List (List Nat)} {c w : Nat} (h : ncOne RP ZQ c w = true) :
     c < 4096 ∧ ∀ b < 3, lane (nrec RP c) b =
       nIf(Nat.beq w (nat_lit 0), b, nthN (nthW ZQ (Nat.sub w (nat_lit 1))) b) := by
   unfold ncOne at h
-  obtain ⟨h1, h2⟩ := band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   rw [CFSG.KC.Pack.strictB_eq] at h2
-  exact ⟨lt_of_blt' h1, fun b hb => Nat.eq_of_beq_eq_true (allBlk0 h2 b hb)⟩
+  exact ⟨lt_of_blt h1, fun b hb => Nat.eq_of_beq_eq_true (allBlk0 h2 b hb)⟩
 
 theorem baseK_sound {G : Nat → Nat} {RP QP QIP : Nat} {NC NCW : List Nat} {ZQ : List (List Nat)}
     (h : baseK G RP QP QIP NC NCW ZQ = true) :
@@ -351,29 +342,21 @@ theorem baseK_sound {G : Nat → Nat} {RP QP QIP : Nat} {NC NCW : List Nat} {ZQ 
       (∀ j < 4, ∀ b < 3, qi QIP j b < 13 ∧ lane QP (qi QIP j b) = ap (G j) b) ∧
       ∀ k < 4, ncOne RP ZQ (nthN NC k) (nthN NCW k) = true := by
   unfold baseK at h
-  obtain ⟨-, h⟩ := band_iff.1 h
-  obtain ⟨h1, h⟩ := band_iff.1 h
-  obtain ⟨h2, h3⟩ := band_iff.1 h
+  obtain ⟨-, h⟩ := band_true.1 h
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h3⟩ := band_true.1 h
   refine ⟨fun b hb => Nat.eq_of_beq_eq_true (allBlk0 h1 b hb), fun j hj b hb => ?_,
     fun k hk => allBlk0 h3 k hk⟩
   have h4 := allBlk0 (allBlk0 h2 j hj) b hb
   rw [CFSG.KC.Pack.strictB_eq] at h4
-  obtain ⟨h5, h6⟩ := band_iff.1 h4
-  exact ⟨lt_of_blt' h5, Nat.eq_of_beq_eq_true h6⟩
+  obtain ⟨h5, h6⟩ := band_true.1 h4
+  exact ⟨lt_of_blt h5, Nat.eq_of_beq_eq_true h6⟩
 
 end CFSG.KS.Co1Row26683
 
 namespace CFSG.KS.Co1Row26683Z
 
 open CFSG.KC.Enum CFSG.KC.Pack
-
-theorem allBlk_of {b : Nat} {f : Nat → Bool} :
-    ∀ {len : Nat}, (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
-  | 0, _ => rfl
-  | len + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true
-    rw [h len (by omega)]
-    exact allBlk_of fun l hl => h l (by omega)
 
 theorem movedK_sound {S : Nat → Nat} {r : Nat} (h : movedK S r = true) :
     ∃ i, 2 ≤ i ∧ i < 6 ∧ pg 11 2047 (S i) r ≠ r := by
@@ -382,7 +365,7 @@ theorem movedK_sound {S : Nat → Nat} {r : Nat} (h : movedK S r = true) :
     by_contra e
     exact hne' ⟨i, h1, h2, e⟩
   have ha : allBlk 2 (fun i => Nat.beq (pg 11 2047 (S i) r) r) 4 = true :=
-    allBlk_of fun l hl => by
+    CFSG.KS.Raw.allBlk_of fun l hl => by
       have e := hne (2 + l) (by omega) (by omega)
       change Nat.beq (pg 11 2047 (S (2 + l)) r) r = true
       rw [e]
@@ -395,7 +378,7 @@ theorem primK_sound {S : Nat → Nat} : ∀ {reps : List Nat}, primK S reps = tr
     ∀ r ∈ reps, movedK S r = true
   | [], _, r, hr => by simp at hr
   | r0 :: reps, h, r, hr => by
-    obtain ⟨h1, h2⟩ := band_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     rcases List.mem_cons.1 hr with rfl | hr
     · exact h1
     · exact primK_sound h2 r hr
@@ -417,7 +400,7 @@ theorem wvI_eq {X Y Xi Yi : Nat} {x y : Equiv.Perm (Fin 1365)} (hX : PRep 1365 1
     have hX' : PRep 1365 11 X x⁻¹⁻¹ := by rwa [inv_inv]
     have hY' : PRep 1365 11 Y y⁻¹⁻¹ := by rwa [inv_inv]
     change strictN (ap (lp Xi Yi X Y c) q) (wvI X Y Xi Yi t) = _
-    rw [CFSG.KC.Pack.strictN_eq, ap_prep (lp_prep hXi hYi hX' hY' c), wvI_eq hX hY hXi hYi t,
+    rw [QMdlK.strictN_q, ap_prep (lp_prep hXi hYi hX' hY' c), wvI_eq hX hY hXi hYi t,
       lpP_inv]
     change _ = (((lpP x y c * wP x y t)⁻¹ q : Fin 1365) : Nat)
     rw [mul_inv_rev, Equiv.Perm.mul_apply]
@@ -427,7 +410,7 @@ theorem zqK_sound {X Y Xi Yi P : Nat} {WC ZQ : List (List Nat)} (h : zqK X Y Xi 
     (∀ b < 3, nthN (nthW ZQ 0) b = ap P b) ∧ ∀ i < 2, ∀ b < 3,
       nthN (nthW ZQ (i + 1)) b = wv X Y Xi Yi (nthW WC i) (ap P (wvI X Y Xi Yi (nthW WC i) b)) := by
   unfold zqK at h
-  obtain ⟨h1, h2⟩ := band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   exact ⟨fun b hb => Nat.eq_of_beq_eq_true (allBlk0 h1 b hb),
     fun i hi b hb => Nat.eq_of_beq_eq_true (allBlk0 (allBlk0 h2 i hi) b hb)⟩
 

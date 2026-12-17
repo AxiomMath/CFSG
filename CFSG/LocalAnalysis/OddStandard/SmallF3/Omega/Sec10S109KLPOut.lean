@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPComb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPCtx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPInputs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109CInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,24 +22,6 @@ structure KLCoord (B : Subgroup G) (φ : (Fin 5 → ZMod 2) → G) : Prop where
 @[expose] def KLStab (L' : Subgroup G) (φ : (Fin 5 → ZMod 2) → G) : Prop :=
   ∀ σ ∈ alternatingGroup (Fin 5), permVec σ klV0 = klV0 →
     ∃ m ∈ normalizer (L' : Set G), ∀ v, IsEvenVec v → m * φ v * m⁻¹ = φ (permVec σ v)
-
-theorem kl_even_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  simp [IsEvenVec]
-
-theorem kl_even_add {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp [Finset.sum_add_distrib, hv, hw]
-
-theorem kl_even_perm (σ : Equiv.Perm (Fin 5)) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
-    IsEvenVec (permVec σ v) := by
-  unfold IsEvenVec permVec at *
-  simpa [Function.comp] using (Equiv.sum_comp σ.symm v).trans hv
-
-theorem kl_vec_add_self (v : Fin 5 → ZMod 2) : v + v = 0 := by
-  funext i
-  have h : ∀ a : ZMod 2, a + a = 0 := by decide
-  exact h (v i)
 
 theorem KLCoord.of_perm {B H : Subgroup G} {φ : (Fin 5 → ZMod 2) → G}
     {Alt : Subgroup (Equiv.Perm (Fin 5))} (h : IsPermModuleVia IsEvenVec φ B H Alt) :
@@ -58,7 +41,7 @@ theorem mem_of_even (h : KLCoord B φ) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v)
 
 theorem mul_self (h : KLCoord B φ) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
     φ v * φ v = 1 := by
-  rw [← h.add v v hv hv, kl_vec_add_self, h.map_zero]
+  rw [← h.add v v hv hv, pact_add_self, h.map_zero]
 
 theorem sq_eq_one (h : KLCoord B φ) {x : G} (hx : x ∈ B) : x * x = 1 := by
   obtain ⟨v, hv, rfl⟩ := (h.mem x).1 hx
@@ -141,15 +124,15 @@ theorem kl_inner_of [Finite G] (hE : Asc82FactCE16) (hty : Asc82FactCTy) (hout :
     obtain ⟨hw2, hw01⟩ := (Finset.mem_filter.1 hw).2
     obtain ⟨σ, hσ, hσ0, hσv⟩ := kl_O6_trans v w hv2 hw2 hvne hw01
     obtain ⟨m, hm, hmact⟩ := hY σ hσ hσ0
-    refine ⟨hc.mem_of_even (kl_isEven_of_weight_two w hw2), ?_⟩
+    refine ⟨hc.mem_of_even (weight_two_even w hw2), ?_⟩
     have e : φ w = m * φ v * m⁻¹ := by rw [hmact v hv, hσv]
     rw [e]
     exact kl_inducesTypeSome_conj hm hxty
   have hcard : (O6.image φ).card = 6 := by
     rw [Finset.card_image_of_injOn, h6]
     intro w hw w' hw' hww
-    exact hc.inj w w' (kl_isEven_of_weight_two w (Finset.mem_filter.1 hw).2.1)
-      (kl_isEven_of_weight_two w' (Finset.mem_filter.1 hw').2.1) hww
+    exact hc.inj w w' (weight_two_even w (Finset.mem_filter.1 hw).2.1)
+      (weight_two_even w' (Finset.mem_filter.1 hw').2.1) hww
   have hle := hE2 _ hF
   omega
 

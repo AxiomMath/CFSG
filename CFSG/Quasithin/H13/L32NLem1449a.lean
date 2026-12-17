@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem1447i
 public import CFSG.Quasithin.H13.L32N1449Model
 public import CFSG.Quasithin.H13.L32NLem1447d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -59,7 +60,7 @@ theorem imgW : img8 D e (CFSG.conjugate (l32nW T V V₂) g) = WW c := by
 theorem img_L1T : img8 D e (lOne L (fsuV1 T V) ⊔ T) = MM c := by
   obtain ⟨a, ha, haV⟩ := C.base.abs.exists_mem_not_mem
   obtain ⟨l, hl, hlm⟩ := C.base.exists_L1_move (D := D) ha haV
-  refine eq_MM_of C.hc ?_ ?_ ?_ (y := matOf e (D.ρ ⟨l, HN (L14411.L1H hl)⟩)) ?_ ?_
+  refine eq_MM_of C.hc ?_ ?_ ?_ (y := matOf e (D.ρ ⟨l, HN (L14332.lOne_le_l32nH hl)⟩)) ?_ ?_
   · rw [← C.imgH]
     exact img8_mono D e C.base.L1TH
   · rw [← C.imgT]
@@ -150,7 +151,7 @@ theorem exists_good {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) {x₀ : GL (F
   obtain ⟨k, hk, hkN, hk1, hk2⟩ := C.exists_k
   have hkH : k ∈ l32nH T V := oTwoUpper_le _ hk
   set t := k * s * k⁻¹ with ht
-  have htU : t ∈ fsuU T V := L128A.HatU.conj_mem hkN hsU
+  have htU : t ∈ fsuU T V := conj_mem_of_mem_normalizer' hkN hsU
   have het : e (D.π t) = (matOf e (D.ρ ⟨k, hkN⟩) : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec
       (vec8 (vS c)) := by
     rw [← hvs, matOf_mulVec, D.ρ_π _ s hsU]
@@ -172,7 +173,7 @@ theorem exists_good {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) {x₀ : GL (F
     · exact h2
   set i₀ := g⁻¹ * t * g with hi₀
   have hi₀W : i₀ ∈ CFSG.conjugate (l32nW T V V₂) g := by
-    rw [mem_conj, hi₀]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hi₀]
     simpa [mul_assoc] using htW
   have hi₀H : i₀ ∈ l32nH T V := B.WgH hi₀W
   have hi₀i₀ : i₀ * i₀ = 1 := by

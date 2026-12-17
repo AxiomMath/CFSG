@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporJ3_27Group
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -179,7 +181,7 @@ theorem eq_bot_of_normalized_nine (hcen : Subgroup.center X = ⊥)
     Y = ⊥ := by
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set V := U.map (MulAut.conj : X →* MulAut X) with hV
   have hVe : CFSG.Assembly.IsElemAbelian 3 V :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ U ⟨hU, hU3⟩
@@ -194,7 +196,7 @@ theorem eq_bot_of_normalized_nine (hcen : Subgroup.center X = ⊥)
   set R : Subgroup (MulAut X) :=
     Y ⊓ Subgroup.centralizer ({MulAut.conj u} : Set (MulAut X)) with hR
   have hRfix : ∀ r ∈ R, r u = u := fun r hr =>
-    fix_of_commute_conj hcen (Subgroup.mem_centralizer_singleton_iff.mp hr.2).symm
+    apply_eq_of_conj_comm hcen (Subgroup.mem_centralizer_singleton_iff.mp hr.2).symm
   have hRcop : ∀ r ∈ R, Nat.Coprime 3 (orderOf r) := by
     intro r hr
     have h1 : orderOf r ∣ Nat.card Y := by
@@ -210,7 +212,7 @@ theorem eq_bot_of_normalized_nine (hcen : Subgroup.center X = ⊥)
     have hxm : x ^ orderOf r = 1 := by
       apply hinj
       rw [map_pow, hx, map_one, ← pow_mul, mul_comm, pow_mul, pow_orderOf_eq_one, one_pow]
-    have hx1 : x = 1 := eq_one_of_coprime_of_isPGroup hCu hxu (hRcop r hr) hxm
+    have hx1 : x = 1 := eq_one_of_pow_eq_one_of_isPGroup hCu hxu (hRcop r hr) hxm
     rw [← hx, hx1, map_one]
   have hRinn : ∀ r ∈ R, r ∈ (MulAut.conj : X →* MulAut X).range → r = 1 := by
     intro r hr hrin
@@ -222,7 +224,7 @@ theorem eq_bot_of_normalized_nine (hcen : Subgroup.center X = ⊥)
     have hw2 : w ^ 2 = 1 := by
       apply hinj
       rw [map_pow, hw, hRsq r hr, map_one]
-    have hw1 : w = 1 := eq_one_of_coprime_of_isPGroup hCu hwu (by norm_num) hw2
+    have hw1 : w = 1 := eq_one_of_pow_eq_one_of_isPGroup hCu hwu (by norm_num) hw2
     rw [← hw, hw1, map_one]
   have hRout : ∀ r ∈ R, ∀ r' ∈ R, r ∉ (MulAut.conj : X →* MulAut X).range →
       r' ∉ (MulAut.conj : X →* MulAut X).range → r = r' := by
@@ -239,7 +241,7 @@ theorem eq_bot_of_normalized_nine (hcen : Subgroup.center X = ⊥)
   · exfalso
     have hyfix : ∀ u' ∈ U, y u' = u' := by
       intro u' hu'
-      refine fix_of_commute_conj hcen ?_
+      refine apply_eq_of_conj_comm hcen ?_
       have hu'N : MulAut.conj u' ∈ Subgroup.normalizer (Y : Set (MulAut X)) :=
         hUY (Subgroup.mem_map_of_mem _ hu')
       have hy' : MulAut.conj u' * y * (MulAut.conj u')⁻¹ ∈ Y :=
@@ -350,7 +352,7 @@ theorem layer_le_of_centralizer_gen (h : Ctx434Core G A M Q)
     layer G ≤ M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Group.IsPerfect (layer G) := h.isQuasisimple.1
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set φ := layerQuot e with hφ
   set R : Subgroup (layer G) := M.comap (layer G).subtype with hR
   set Z' : Subgroup G := A ⊓ Subgroup.centralizer (layer G : Set G) with hZ'
@@ -417,7 +419,7 @@ theorem layer_le_of_centralizer_gen (h : Ctx434Core G A M Q)
   have hrange : φ.range ≤ R.map φ := by
     rw [MonoidHom.range_eq_top.mpr (layerQuot_surjective e), ← hgen]
     exact iSup₂_le fun u hu => iSup_le fun hu1 σ hσ => hlift u hu hu1 σ hσ
-  have htop := eq_top_of_range_le_map φ hker hrange
+  have htop := LieType.Universal.Spin.eq_top_of_range_le_map φ hker hrange
   intro x hx
   have hmem : (⟨x, hx⟩ : layer G) ∈ R := by
     rw [htop]

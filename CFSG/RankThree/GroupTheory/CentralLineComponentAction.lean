@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GroupTheory.CentralLineDetection
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.RankThree.LocalRank.SolvablePrimeComplementCore
 
 public section
 
@@ -33,6 +34,6 @@ theorem center_component_le_pCore {X : Type*} [Group X] [Finite X] {p : ℕ} (hp
   have hWF : E ⊓ Subgroup.centralizer (E : Set X) ≤ fittingSubgroup X :=
     LocalCores.fitting_characteristic.2.2 _ hWn inferInstance
   exact (le_inf hZKE hZKC).trans
-    (hWF.trans (fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot hp hθ))
+    (hWF.trans (PartOne.S8.fittingSubgroup_le_pCore_of_theta_eq_bot hp hθ))
 
 end CFSG.RankThree

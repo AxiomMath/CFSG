@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCyclicKernel
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -11,20 +17,8 @@ open LinearMap (BilinForm)
 
 variable {G : Type*} [Group G] {L : Subgroup G} {z : G}
 
-theorem map_conj_eq_of_mem_normalizer {R : Subgroup G} {n : G} (hn : n ∈ normalizer (R : Set G)) :
-    R.map (MulAut.conj n).toMonoidHom = R := by
-  ext x
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact (mem_normalizer_iff.1 hn r).1 hr
-  · intro hx
-    refine ⟨n⁻¹ * x * n, (mem_normalizer_iff.1 hn _).2 ?_, ?_⟩
-    · simpa [mul_assoc] using hx
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
 @[expose] def conjNormalizer (R : Subgroup G) : normalizer (R : Set G) →* MulAut R where
-  toFun n := conjRestrict R n (map_conj_eq_of_mem_normalizer n.2)
+  toFun n := conjRestrict R n (map_conj_eq_of_mem_normalizer' n.2)
   map_one' := MulEquiv.ext fun r => Subtype.ext (by simp [coe_conjRestrict])
   map_mul' n n' := MulEquiv.ext fun r => Subtype.ext (by
     simp only [coe_conjRestrict, Subgroup.coe_mul, MulAut.mul_apply, _root_.mul_inv_rev]
@@ -68,11 +62,6 @@ include hzC in
 theorem zpowers_le_centralizer : zpowers z ≤ centralizer (L : Set G) :=
   zpowers_le.2 hzC
 
-include hz in
-theorem sq_eq_one_of_orderOf : z ^ 2 = 1 := by
-  have h := pow_orderOf_eq_one z
-  rwa [hz] at h
-
 include hzC hinf hz in
 theorem sup_facts {A : Subgroup G} (hAL : A ≤ L) (hAe : IsElementaryAbelian 2 A)
     (hAc : Nat.card A = 64) :
@@ -89,7 +78,7 @@ theorem sup_facts {A : Subgroup G} (hAL : A ≤ L) (hAe : IsElementaryAbelian 2 
   have : IsElementaryAbelian 2 (zpowers z) :=
     IsElementaryAbelian.zpowers_of_pow_eq_one (sq_eq_one_of_orderOf hz)
   refine ⟨hAz, IsElementaryAbelian.sup_of_le_centralizer hzA, ?_⟩
-  rw [card_sup_eq_mul hzA hAz, hAc, Nat.card_zpowers, hz]
+  rw [card_sup_of_commute hzA hAz, hAc, Nat.card_zpowers, hz]
 
 include hzC hsup in
 theorem centralizer_inf_le {A : Subgroup G} (hAC : centralizer (A : Set G) ⊓ L = A) :
@@ -117,7 +106,7 @@ theorem exists_conj_eq_of_card_eq [Finite G] {W : Submodule (ZMod 2) V}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLH : L ≤ centralizer ({z} : Set G) := hsup ▸ le_sup_left
   have hHc : Nat.card (centralizer ({z} : Set G)) = Nat.card L * 2 := by
-    rw [← hsup, card_sup_eq_mul (zpowers_le_centralizer hzC) hinf, Nat.card_zpowers, hz]
+    rw [← hsup, card_sup_of_commute (zpowers_le_centralizer hzC) hinf, Nat.card_zpowers, hz]
   have hrelH : L.relIndex (centralizer ({z} : Set G)) = 2 := by
     have h1 := (L.subgroupOf (centralizer ({z} : Set G))).index_mul_card
     rw [Nat.card_congr (subgroupOfEquivOfLe hLH).toEquiv, hHc, mul_comm (Nat.card L)] at h1
@@ -134,10 +123,10 @@ theorem exists_conj_eq_of_card_eq [Finite G] {W : Submodule (ZMod 2) V}
         2 * Nat.card (L ⊓ E : Subgroup G) := Nat.mul_le_mul_right _ hrelE
     omega
   have hLEe : IsElementaryAbelian 2 (L ⊓ E : Subgroup G) :=
-    isElementaryAbelian_of_forall
-      (fun x hx y hy => mul_comm_of_isElementaryAbelian hEe (Subgroup.mem_inf.1 hx).2
+    IsElementaryAbelian.two_of_forall_mul_self
+      (fun x hx y hy => Sporadic.LySchreier.ea_comm hEe (Subgroup.mem_inf.1 hx).2
         (Subgroup.mem_inf.1 hy).2)
-      (fun x hx => mul_self_of_isElementaryAbelian hEe (Subgroup.mem_inf.1 hx).2)
+      (fun x hx => Sporadic.LySchreier.ea_sq hEe (Subgroup.mem_inf.1 hx).2)
   obtain ⟨h64, hW₁⟩ := elementary_le_of_model hb hnd hV φ inf_le_left hLEe
   obtain ⟨W₁, hW₁i, hd₁, hA₁⟩ := hW₁ (le_antisymm h64 hLE64)
   obtain ⟨hA₁e, hA₁c, hA₁C, -⟩ := pullSub_radical hb hnd hV φ hW₁i hd₁
@@ -145,7 +134,7 @@ theorem exists_conj_eq_of_card_eq [Finite G] {W : Submodule (ZMod 2) V}
       centralizer ({z} : Set G) := by
     refine fun x hx => Subgroup.mem_inf.2 ⟨mem_centralizer_iff.2 fun a ha => ?_, hEH hx⟩
     rw [← hA₁] at ha
-    exact mul_comm_of_isElementaryAbelian hEe (Subgroup.mem_inf.1 ha).2 hx
+    exact Sporadic.LySchreier.ea_comm hEe (Subgroup.mem_inf.1 ha).2 hx
   have hEle := hEC.trans (centralizer_inf_le hzC hsup hA₁C)
   obtain ⟨-, -, h128⟩ := sup_facts hzC hinf hz (pullSub_le φ _) hA₁e hA₁c
   have hEeq : E = pullSub φ (pointwiseStabilizer b W₁) ⊔ zpowers z :=
@@ -180,12 +169,12 @@ theorem centralizer_sup_eq {A : Subgroup G} (hAL : A ≤ L) (hAe : IsElementaryA
     centralizer ((A ⊔ zpowers z : Subgroup G) : Set G) = A ⊔ zpowers z := by
   obtain ⟨-, hRe, -⟩ := sup_facts hzC hinf hz hAL hAe hAc
   refine le_antisymm (fun x hx => ?_) (fun x hx => mem_centralizer_iff.2 fun r hr =>
-    mul_comm_of_isElementaryAbelian hRe hr hx)
+    Sporadic.LySchreier.ea_comm hRe hr hx)
   have hxz : x ∈ centralizer ({z} : Set G) :=
     mem_centralizer_singleton_iff.2
-      (mem_centralizer_iff.1 hx z (mem_sup_right (mem_zpowers z))).symm
+      (mem_centralizer_iff.1 hx z (Subgroup.mem_sup_right (mem_zpowers z))).symm
   have hxA : x ∈ centralizer (A : Set G) := mem_centralizer_iff.2 fun a ha =>
-    mem_centralizer_iff.1 hx a (mem_sup_left ha)
+    mem_centralizer_iff.1 hx a (Subgroup.mem_sup_left ha)
   exact centralizer_inf_le hzC hsup hAC (Subgroup.mem_inf.2 ⟨hxA, hxz⟩)
 
 include hzC hsup hinf hz hb hnd hV in
@@ -201,7 +190,7 @@ theorem conj_set_eq [Finite G] {W : Submodule (ZMod 2) V} (hW : IsTotallyIsotrop
   obtain ⟨hAe, hAc, hAC, -⟩ := pullSub_radical hb hnd hV φ hW hd
   have hAL : A ≤ L := pullSub_le φ _
   obtain ⟨-, hRe, hRc⟩ := sup_facts hzC hinf hz hAL hAe hAc
-  have hzR : z ∈ R := mem_sup_right (mem_zpowers z)
+  have hzR : z ∈ R := Subgroup.mem_sup_right (mem_zpowers z)
   ext x
   constructor
   · rintro ⟨n, hn, rfl⟩
@@ -211,7 +200,7 @@ theorem conj_set_eq [Finite G] {W : Submodule (ZMod 2) V} (hW : IsTotallyIsotrop
     have hEH : E ≤ centralizer ({z} : Set G) := by
       rintro _ ⟨r, hr, rfl⟩
       rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      have hc := mul_comm_of_isElementaryAbelian hRe hr hxR
+      have hc := Sporadic.LySchreier.ea_comm hRe hr hxR
       calc g⁻¹ * r * g * z = g⁻¹ * (r * (g * z * g⁻¹)) * g := by group
         _ = g⁻¹ * ((g * z * g⁻¹) * r) * g := by rw [hc]
         _ = z * (g⁻¹ * r * g) := by group
@@ -266,7 +255,7 @@ theorem conj_set_ne [Finite G]
   have : IsElementaryAbelian 2 (zpowers z) := IsElementaryAbelian.zpowers_of_pow_eq_one hz2
   have hs2 : s ^ 2 = 1 := by
     rw [pow_two]
-    exact mul_self_of_isElementaryAbelian this hs
+    exact Sporadic.LySchreier.ea_sq this hs
   have hcomm : u * s = s * u := mem_centralizer_iff.1 (hzz hs) u huL
   have hy2 : y ^ 2 = 1 := by
     rw [hy, pow_two]

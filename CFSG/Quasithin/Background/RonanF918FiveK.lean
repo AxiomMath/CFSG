@@ -15,20 +15,15 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem pCoreOf_subgroupOf_self (J : Subgroup G) :
-    (pCoreOf 2 J).subgroupOf J = CFSG.pCore 2 ↥J := by
-  unfold pCoreOf
-  exact Subgroup.comap_map_eq_self_of_injective J.subtype_injective (CFSG.pCore 2 ↥J)
-
 theorem isQuasisimple_conjSub_pCoreOf {J : Subgroup G}
     (hJq : CFSG.IsQuasisimple (↥J ⧸ (pCoreOf 2 J).subgroupOf J)) (x : G) :
     CFSG.IsQuasisimple (↥(conjSub x J) ⧸ (pCoreOf 2 (conjSub x J)).subgroupOf (conjSub x J)) := by
   let e : ↥J ≃* ↥(conjSub x J) := (MulAut.conj x).subgroupMap J
   have e1 : ↥J ⧸ (pCoreOf 2 J).subgroupOf J ≃* ↥J ⧸ CFSG.pCore 2 ↥J :=
-    QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf_self J)
+    QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq J)
   have e2 : ↥(conjSub x J) ⧸ (pCoreOf 2 (conjSub x J)).subgroupOf (conjSub x J) ≃*
       ↥(conjSub x J) ⧸ CFSG.pCore 2 ↥(conjSub x J) :=
-    QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf_self (conjSub x J))
+    QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq (conjSub x J))
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e2.symm
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (QuotientGroup.congr (CFSG.pCore 2 ↥J) (CFSG.pCore 2 ↥(conjSub x J)) e
@@ -70,7 +65,7 @@ variable {G : Type} [Group G]
 
 theorem conjSub_eq_conjSub_inv_of_sq {t : G} {K : Subgroup G}
     (hsq : t * t ∈ Subgroup.normalizer (K : Set G)) : conjSub t K = conjSub t⁻¹ K := by
-  have h1 : conjSub (t * t) K = K := A38.map_conj_eq_iff.mpr hsq
+  have h1 : conjSub (t * t) K = K := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hsq
   calc conjSub t K = conjSub (t⁻¹ * (t * t)) K := by rw [inv_mul_cancel_left]
     _ = conjSub t⁻¹ (conjSub (t * t) K) := conjSub_mul _ _ _
     _ = conjSub t⁻¹ K := by rw [h1]
@@ -79,17 +74,17 @@ theorem not_mem_normalizer_conjSub {t : G} {K : Subgroup G}
     (htK : t ∉ Subgroup.normalizer (K : Set G)) :
     t ∉ Subgroup.normalizer ((conjSub t⁻¹ K : Subgroup G) : Set G) := by
   intro hmem
-  have h1 : conjSub t (conjSub t⁻¹ K) = conjSub t⁻¹ K := A38.map_conj_eq_iff.mpr hmem
+  have h1 : conjSub t (conjSub t⁻¹ K) = conjSub t⁻¹ K := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hmem
   rw [← conjSub_mul, mul_inv_cancel, conjSub_one] at h1
   apply htK
   have h2 : conjSub t⁻¹ K = K := h1.symm
-  have h3 : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := A38.map_conj_eq_iff.mp h2
+  have h3 : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h2
   exact (Subgroup.inv_mem_iff _).mp h3
 
 theorem sq_mem_normalizer_conjSub {t : G} {K : Subgroup G}
     (hsq : t * t ∈ Subgroup.normalizer (K : Set G)) :
     t * t ∈ Subgroup.normalizer ((conjSub t⁻¹ K : Subgroup G) : Set G) := by
-  apply A38.map_conj_eq_iff.mp
+  apply LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
   show conjSub (t * t) (conjSub t⁻¹ K) = conjSub t⁻¹ K
   rw [← conjSub_mul, mul_inv_cancel_right]
   exact conjSub_eq_conjSub_inv_of_sq hsq
@@ -151,11 +146,6 @@ variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K I : Subgroup G}
   [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]
 
 omit [Finite G] [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))] in
-theorem conjSub_le_of_mem {X : Subgroup G} (hXH : X ≤ H) {g : G} (hg : g ∈ H) : conjSub g X ≤ H := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact H.mul_mem (H.mul_mem hg (hXH hx)) (H.inv_mem hg)
-
-omit [Finite G] [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))] in
 theorem conjSub_conjSub_inv_self (t : G) (K : Subgroup G) : conjSub t (conjSub t⁻¹ K) = K := by
   rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
 
@@ -166,7 +156,7 @@ theorem conjSub_inv_conjSub_inv {t : G} {K : Subgroup G} (hsq : t * t ∈ Subgro
   have h1 : t⁻¹ * t⁻¹ ∈ Subgroup.normalizer (K : Set G) := by
     have := (Subgroup.inv_mem_iff _).mpr hsq
     simpa [mul_inv_rev] using this
-  exact A38.map_conj_eq_iff.mpr h1
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr h1
 
 theorem sq_mem_normalizer_of_not_mem (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H)
     (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (hK : conjClosure K T ≠ K) {t : G} (ht : t ∈ T)
@@ -192,7 +182,7 @@ theorem iii_dichotomy_aux (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosu
   have hKH : K ≤ H := le_of_mem_cComp h.K_cComp
   have htH : t ∈ H := h.T_le_H ht
   have hinvH : t⁻¹ ∈ H := h.T_le_H (T.inv_mem ht)
-  have hK''H : conjSub t⁻¹ K ≤ H := conjSub_le_of_mem hKH hinvH
+  have hK''H : conjSub t⁻¹ K ≤ H := S146zU.UB.conjSub_le hKH hinvH
   set a := actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H) ⟨t⁻¹, hinvH⟩ with ha
   have hconj : conjAutSub a (autIH V₁ I H K) = autIH V₁ I H (conjSub t⁻¹ K) :=
     conjAutSub_autIH h hKH hinvH
@@ -245,45 +235,6 @@ section ModuleE
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem fixV_conjAutSub_eq (g : MulAut W) (L : Subgroup (MulAut W)) :
-    fixV (conjAutSub g L) = (fixV L).map g.toMonoidHom := by
-  ext w
-  rw [Subgroup.mem_map_equiv]
-  constructor
-  · intro hw x hx
-    have h1 := hw (g * x * g⁻¹) ⟨x, hx, rfl⟩
-    have h2 : g (x (g.symm w)) = w := by
-      simpa [MulAut.mul_apply] using h1
-    have h3 : x (g.symm w) = g.symm w := by
-      apply g.injective
-      rw [h2]
-      simp
-    exact h3
-  · intro hw y hy
-    obtain ⟨x, hx, rfl⟩ := hy
-    have h1 := hw x hx
-    show (g * x * g⁻¹) w = w
-    simp only [MulAut.mul_apply]
-    have : g⁻¹ w = g.symm w := rfl
-    rw [this, h1]
-    simp
-
-omit [Finite W] in
-theorem apply_mem_fixV_of_mem_normalizer {Mp : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (Mp : Set (MulAut W))) {c : W} (hc : c ∈ fixV Mp) : g c ∈ fixV Mp := by
-  intro x hx
-  have hy : g⁻¹ * x * g ∈ Mp := by
-    refine (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mpr ?_
-    have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rw [e]
-    exact hx
-  have h1 := hc (g⁻¹ * x * g) hy
-  have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-  calc x (g c) = (g * (g⁻¹ * x * g) * g⁻¹) (g c) := by rw [← e]
-    _ = g ((g⁻¹ * x * g) c) := by simp [MulAut.mul_apply]
-    _ = g c := by rw [h1]
-
-omit [Finite W] in
 theorem fixV_conj_le_commV {Mp L : Subgroup (MulAut W)} {g : MulAut W}
     (hMp : Mp = L ⊔ conjAutSub g L) (hg : g ∈ Subgroup.normalizer (Mp : Set (MulAut W)))
     (hsum : IsSumMod (fixV Mp) (commV L) ((commV L).map g.toMonoidHom) ⊤)
@@ -296,7 +247,7 @@ theorem fixV_conj_le_commV {Mp L : Subgroup (MulAut W)} {g : MulAut W}
   obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hy
   have hcLg : c ∈ fixV (conjAutSub g L) := by
     have : fixV Mp ≤ fixV (conjAutSub g L) := by
-      rw [hMp, CFSG.Quasithin.FixVLat.fixV_sup_eq]
+      rw [hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact inf_le_right
     exact this hc
   have hbLg : b ∈ fixV (conjAutSub g L) := by
@@ -315,7 +266,7 @@ theorem fixV_conj_le_commV {Mp L : Subgroup (MulAut W)} {g : MulAut W}
     exact g.injective h2
   have h2 : b' ∈ fixV (conjAutSub g L) := hincl hb'A
   have h3 : b' ∈ fixV Mp := by
-    rw [hMp, CFSG.Quasithin.FixVLat.fixV_sup_eq]
+    rw [hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact ⟨h1, h2⟩
   have h4 : g b' ∈ fixV Mp := apply_mem_fixV_of_mem_normalizer hg h3
   exact (commV L).mul_mem ((commV L).mul_mem ha (hfix h4)) (hfix hc)
@@ -363,12 +314,12 @@ theorem fixV_eq_bot_of_inf_eq_bot {Mp L : Subgroup (MulAut W)} {g : MulAut W}
   obtain ⟨a', ha', b', hb', rfl⟩ := Subgroup.mem_sup.mp hcA
   have hcL : a' * b' ∈ fixV L := by
     have : fixV Mp ≤ fixV L := by
-      rw [hMp, CFSG.Quasithin.FixVLat.fixV_sup_eq]
+      rw [hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact inf_le_left
     exact this hc
   have hcLg : a' * b' ∈ fixV (conjAutSub g L) := by
     have : fixV Mp ≤ fixV (conjAutSub g L) := by
-      rw [hMp, CFSG.Quasithin.FixVLat.fixV_sup_eq]
+      rw [hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact inf_le_right
     exact this hc
   have ha'L : a' ∈ fixV L := by
@@ -723,7 +674,7 @@ theorem tilde_eq_of_fixV_le (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClo
       Subgroup.centralizer (tildeOf V₁ (conjSub t⁻¹ K) : Set (GtOf V₁)) := by
   refine le_antisymm hincl ?_
   have hKH : K ≤ H := le_of_mem_cComp h.K_cComp
-  have hKtH : conjSub t⁻¹ K ≤ H := conjSub_le_of_mem hKH (H.inv_mem htH)
+  have hKtH : conjSub t⁻¹ K ≤ H := S146zU.UB.conjSub_le hKH (H.inv_mem htH)
   rintro y ⟨hyI, hyC⟩
   let w : ↥(tildeOf V₁ (conjClosure I H)) := ⟨y, hyI⟩
   have hw : w ∈ fixV (autIH V₁ I H (conjSub t⁻¹ K)) := by
@@ -778,7 +729,7 @@ theorem five_iii_eq_of_inf (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H)
   have hLL : conjAutSub (actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H) ⟨t⁻¹, hinvH⟩)
       (conjAutSub (actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H) ⟨t⁻¹, hinvH⟩)
         (autIH V₁ I H K)) = autIH V₁ I H K := by
-    have hK''H : conjSub t⁻¹ K ≤ H := conjSub_le_of_mem hKH hinvH
+    have hK''H : conjSub t⁻¹ K ≤ H := S146zU.UB.conjSub_le hKH hinvH
     rw [conjAutSub_autIH h hKH hinvH, conjAutSub_autIH h hK''H hinvH, conjSub_inv_conjSub_inv hsq]
   have hfix : fixV (autIH V₁ I H (conjClosure K T)) = ⊥ :=
     fixV_eq_bot_of_inf_eq_bot hMp hLL hincl (commV_autIH_conjClosure_eq_top h hIU hIrr) hα

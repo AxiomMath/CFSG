@@ -264,7 +264,7 @@ theorem sec_irred {L : Subgroup (MulAut V)} {U₁ U₂ : Subgroup V} (h21 : U₂
       exact hz
     · intro h
       exact ⟨y, h, rfl⟩
-  have hLX : L ≤ stabSub X := le_stabSub_of_forall_apply_mem fun l hl w hw => by
+  have hLX : L ≤ stabSub X := Quasithin.le_stabSub_of_forall fun l hl w hw => by
     obtain ⟨z, hz, rfl⟩ := hw
     have h1 := hJ ⟨l, hl⟩ _ (show (QuotientGroup.mk z : Sec U₁ U₂) ∈ J from hz)
     rw [secAct_mk] at h1

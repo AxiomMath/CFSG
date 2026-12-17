@@ -76,7 +76,7 @@ theorem generic_element_of_circ (h : UnitaryFieldData ℓ f K) (hq3 : 3 ∣ ℓ 
   set y : unitarySU ℓ f K 3 := conjSU h P Ds * Ds⁻¹ with hy
   set ym : Matrix (Fin 3) (Fin 3) K := ((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hym
   have hymat : ym = gm * heisD ω * gS * ((heisD ω).map h.bar)ᵀ := by
-    rw [hym, hy, Subgroup.coe_mul, Units.val_mul, val_inv_eq_star h Ds, hDs, coe_conjSU,
+    rw [hym, hy, Subgroup.coe_mul, Units.val_mul, GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h Ds, hDs, coe_conjSU,
       Units.val_mul, Units.val_mul, hDs]
     rfl
   have hyU := ((mem_unitarySU_iff h).1 y.2).2

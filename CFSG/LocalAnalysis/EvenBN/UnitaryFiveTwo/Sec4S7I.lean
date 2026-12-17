@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,21 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {d : Data G} {K₀ : Subgroup G}
-
-theorem eq_of_mul_eq_mul_of_inf_eq_bot {G : Type*} [Group G] {A B : Subgroup G}
-    (hi : A ⊓ B = ⊥) {a a' b b' : G} (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B)
-    (e : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [e]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem ha') ha, h1 ▸ B.mul_mem hb' (B.inv_mem hb)⟩
-  rw [hi, Subgroup.mem_bot] at h2
-  have h3 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  exact ⟨h3, mul_left_cancel (h3 ▸ e)⟩
 
 section Delta
 
@@ -104,7 +91,7 @@ theorem Data.Hyp.range_delta :
       (h.comm_Nn_tcNn hKU hf htmt htnt).symm.symm
     have e : n * m = (d.t * m * d.t) * (d.t * n * d.t) := by
       rw [hcomm, h.t_conj_mul', hxt]
-    obtain ⟨-, hmn⟩ := eq_of_mul_eq_mul_of_inf_eq_bot (h.Nn_inf_tcNn hKU hf) hn htmt hm htnt e
+    obtain ⟨-, hmn⟩ := eq_of_mul_eq_mul (h.Nn_inf_tcNn hKU hf) hn htmt hm htnt e
     refine ⟨⟨n, hn⟩, ?_⟩
     rw [h.delta_eq_mul hKU hf]
     show n * (d.t * n * d.t) = n * m
@@ -145,7 +132,7 @@ theorem Data.Hyp.delta_mem_A₂_sup_K₂ (n : ↥(Data.Nn h hKU hf)) :
     rw [← h.D₂_inf_H]
     exact ⟨hd₀, hd₀H⟩
   rw [e]
-  exact mul_mem (mem_sup_left hA) (mem_sup_right hθ)
+  exact mul_mem (Subgroup.mem_sup_left hA) (Subgroup.mem_sup_right hθ)
 
 include h hKU in
 theorem Data.Hyp.Q₀_le_Nn : Data.Q₀ h hf ≤ Data.Nn h hKU hf := by
@@ -154,7 +141,7 @@ theorem Data.Hyp.Q₀_le_Nn : Data.Q₀ h hf ≤ Data.Nn h hKU hf := by
   have hX₂K₂ : d.X₂ ≤ d.K₂ := d.pull_mono X₂sub_le_K₂sub
   have hN : d.X₂ ≤ normalizer (d.F : Set G) := fun x hx =>
     mem_normalizer_fintype fun f hf' => Data.K₂_conj_mem_F (hX₂K₂ hx) hf'
-  obtain ⟨x, hx, f, hfF, hxf⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer hN hθ
+  obtain ⟨x, hx, f, hfF, hxf⟩ := mem_sup_of_normalizer hN hθ
   obtain ⟨k₁, hk₁⟩ := Data.exists_theta_eq h hKU hf (Data.K₂_le_K₃ (hX₂K₂ hx))
   have hk₁U : (k₁ : G) ∈ Data.U₁ h hf :=
     (Data.mem_U₁ h hf).2 ⟨k₁.2, by rw [hk₁]; exact hx⟩
@@ -166,7 +153,7 @@ theorem Data.Hyp.Q₀_le_Nn : Data.Q₀ h hf ≤ Data.Nn h hKU hf := by
     Data.theta_injective h hf (by rw [hxf, map_mul, hk₁, hk₂f])
   have : k = (k₁ : G) * (k₂ : G) := congrArg Subtype.val hkk
   rw [this]
-  exact mul_mem (h.Lam₁_le_Nn hKU hf (mem_sup_left hk₁U))
+  exact mul_mem (h.Lam₁_le_Nn hKU hf (Subgroup.mem_sup_left hk₁U))
     (h.I₀_le_Nn hKU hf (Subgroup.mem_subgroupOf.1 hk₂))
 
 include h hKU in

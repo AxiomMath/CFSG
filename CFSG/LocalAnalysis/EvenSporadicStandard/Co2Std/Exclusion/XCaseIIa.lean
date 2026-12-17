@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import TauCeti.GroupTheory.FixedSubgroup
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.XModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -33,16 +34,6 @@ private noncomputable instance threeSubgroupsFintype (ρ : X →* MulAut V)
 
 private def permOn (ρ : X →* MulAut V) : X →* Equiv.Perm (Subgroup V) :=
   (MulAction.toPermHom (MulAut V) (Subgroup V)).comp ρ
-
-private lemma smul_subgroup_eq_map (σ : MulAut V) (U : Subgroup V) :
-    σ • U = U.map σ.toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  congr 1
-
-private lemma apply_apply_self (h : XHyp ρ Q V₁ V₂ z Q₁ t₁) (v : V) :
-    ρ z (ρ z v) = v := by
-  have h2 : ρ z * ρ z = 1 := by rw [← map_mul, h.mul_self, map_one]
-  simpa using congrArg (fun f : MulAut V => f v) h2
 
 private lemma V₁_ne_bot (h : XHyp ρ Q V₁ V₂ z Q₁ t₁) : V₁ ≠ ⊥ := by
   intro hbot
@@ -103,7 +94,7 @@ private lemma fixedSubgroup_ne_bot (h : XHyp ρ Q V₁ V₂ z Q₁ t₁) :
   have : Nontrivial V₁ := nontrivial_V₁ h
   intro hbot
   obtain ⟨w, hw⟩ := exists_ne (1 : V₁)
-  have hzz := apply_apply_self h
+  have hzz := XHyp.apply_z_apply_z h
   have hwA : ((w : V) * ρ z w) ∈ TauCeti.fixedSubgroup (ρ z).toMonoidHom := by
     show ρ z ((w : V) * ρ z w) = (w : V) * ρ z w
     rw [map_mul, hzz]
@@ -266,23 +257,6 @@ private noncomputable def permHom (h : XHyp ρ Q V₁ V₂ z Q₁ t₁) (H : Sub
         ((permOn ρ (x : X) * permOn ρ (y : X)) S.1)
       rw [map_mul] }
 
-private lemma left_eq_of_mul_eq_mul (hinf : V₁ ⊓ V₂ = ⊥) {a a' b b' : V}
-    (ha : a ∈ V₁) (ha' : a' ∈ V₁) (hb : b ∈ V₂) (hb' : b' ∈ V₂)
-    (heq : a * b = a' * b') : a = a' := by
-  have h : b * b'⁻¹ = a⁻¹ * a' := by
-    have h1 : a⁻¹ * (a * b) * b'⁻¹ = a⁻¹ * (a' * b') * b'⁻¹ := by rw [heq]
-    have h2 : a⁻¹ * (a * b) * b'⁻¹ = b * b'⁻¹ := by group
-    have h3 : a⁻¹ * (a' * b') * b'⁻¹ = a⁻¹ * a' := by
-      group
-    rw [← h2, h1, h3]
-  have hmem₁ : a⁻¹ * a' ∈ V₁ := V₁.mul_mem (V₁.inv_mem ha) ha'
-  have hmem₂ : b * b'⁻¹ ∈ V₂ := V₂.mul_mem hb (V₂.inv_mem hb')
-  have hbot : a⁻¹ * a' ∈ (⊥ : Subgroup V) := by
-    rw [← hinf]
-    exact ⟨hmem₁, h ▸ hmem₂⟩
-  have hone : a⁻¹ * a' = 1 := by simpa using hbot
-  exact eq_of_inv_mul_eq_one hone
-
 private lemma map_eq_self_of_forall_mem {σ : MulAut V} {U : Subgroup V}
     (h : ∀ v ∈ U, σ v ∈ U) (h' : ∀ v ∈ U, σ⁻¹ v ∈ U) :
     U.map σ.toMonoidHom = U := by
@@ -309,7 +283,7 @@ private theorem mem_Q_of_permHom_eq_one (h : XHyp ρ Q V₁ V₂ z Q₁ t₁)
       rw [hπ]
       rfl
     have h2 := congrArg Subtype.val h1
-    simpa [permHom, permOn, smul_subgroup_eq_map] using h2
+    simpa [permHom, permOn, mulAut_smul_eq_map] using h2
   have hfix₁ : ∀ v ∈ V₁, ρ x v ∈ V₁ := by
     intro v hv
     have hmap := hfix V₁ (by simp [threeSubgroups])
@@ -349,7 +323,7 @@ private theorem mem_Q_of_permHom_eq_one (h : XHyp ρ Q V₁ V₂ z Q₁ t₁)
       _ = ρ (x * g * x⁻¹) (ρ x v) := rfl
   obtain ⟨q₁, hq₁Q, hq₁⟩ := h.exists_mem_Q₁ (σ := ρ x) hfix₁ hnorm₁
   obtain ⟨q₂, hq₂Q, hq₂⟩ := h.exists_mem_Q₂ (σ := ρ x) hfix₂ hnorm₂
-  have hzz := apply_apply_self h
+  have hzz := XHyp.apply_z_apply_z h
   have hq₁₂ : ∀ v ∈ V₁, ρ q₁ v = ρ q₂ v := by
     intro v hv
     have hzv₂ : ρ z v ∈ V₂ := (h.swap v).mp hv
@@ -417,7 +391,7 @@ theorem XHyp.concl_of_le_centralizer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ 
     (hKz : K ≤ centralizer ({z} : Set X)) : XConcl ρ Q V₁ V₂ z := by
   classical
   let α := {S : Subgroup V // S ∈ threeSubgroups ρ V₁ V₂ z}
-  have hzz := apply_apply_self h
+  have hzz := XHyp.apply_z_apply_z h
   have hQ'leQ : ⁅Q, Q⁆ ≤ Q := by
     simpa using Subgroup.commutator_le_sup (H₁ := Q) (H₂ := Q)
   let J : Subgroup X := layer X ⊓ centralizer ({z} : Set X)
@@ -586,7 +560,7 @@ theorem XHyp.concl_of_le_centralizer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ 
     refine Equiv.ext fun S => ?_
     apply Subtype.ext
     change (permOn ρ q) S.1 = S.1
-    simpa [permOn, MulAction.toPerm_apply, smul_subgroup_eq_map] using hqfix S.1 S.2
+    simpa [permOn, MulAction.toPerm_apply, mulAut_smul_eq_map] using hqfix S.1 S.2
   have hker : π.ker = Q := le_antisymm hπker_le hπker_ge
   have hPermCard : Nat.card (Equiv.Perm α) = 6 := by
     rw [Nat.card_perm, threeSubgroups_card h]
@@ -678,16 +652,16 @@ theorem XHyp.concl_of_le_centralizer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ 
   have hπa : (π z) a = b := by
     apply Subtype.ext
     change (permOn ρ z) V₁ = V₂
-    simpa [permOn, MulAction.toPerm_apply, smul_subgroup_eq_map] using hmapz₁
+    simpa [permOn, MulAction.toPerm_apply, mulAut_smul_eq_map] using hmapz₁
   have hπb : (π z) b = a := by
     apply Subtype.ext
     change (permOn ρ z) V₂ = V₁
-    simpa [permOn, MulAction.toPerm_apply, smul_subgroup_eq_map] using hmapz₂
+    simpa [permOn, MulAction.toPerm_apply, mulAut_smul_eq_map] using hmapz₂
   have hπc : (π z) c = c := by
     apply Subtype.ext
     change (permOn ρ z) (TauCeti.fixedSubgroup (ρ z).toMonoidHom) =
       TauCeti.fixedSubgroup (ρ z).toMonoidHom
-    simpa [permOn, MulAction.toPerm_apply, smul_subgroup_eq_map] using hmapzA
+    simpa [permOn, MulAction.toPerm_apply, mulAut_smul_eq_map] using hmapzA
   have hswap : π z = Equiv.swap a b := by
     ext S
     obtain ⟨U, hU⟩ := S

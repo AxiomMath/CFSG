@@ -40,7 +40,7 @@ theorem exists_tilted_bridge_spin3 (hQ : (polarBilin Q).Nondegenerate)
     (hcommtw' : Commutes (R 4) Rtw) :
     ∃ T ∈ 𝓕, (∀ a < 3, Commutes T (R a)) ∧ ¬ Commutes T (R 4) ∧ ¬ Commutes T Rtw := by
   classical
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim9 : 9 ≤ Module.finrank (GaloisField 3 1) V := by omega
   obtain ⟨hdist, htwin⟩ := chain_distinct_twin_gen3 (u := 1) hdim9 cq hRf hRtwf hadj hcomm
     hadjtw hcommtw hcommtw'

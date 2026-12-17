@@ -9,27 +9,17 @@ namespace CFSG.ComponentClassification.CatFactsSmall
 
 open Equiv Subgroup
 
-theorem eq_bot_of_perfect_of_isPGroup {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
-    {R : Subgroup G} [Finite R] (hR : IsPGroup p R) (hperf : ⁅R, R⁆ = R) : R = ⊥ := by
-  obtain ⟨n, hn⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries R).1 hR.isNilpotent
-  have : ∀ k, R.lowerCentralSeries k = R := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.lowerCentralSeries_succ, ih, hperf]
-  rw [← this n, hn]
-
 section Perm
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem cycleType_of_involution {τ : Perm α} (hτ : τ * τ = 1) (hτ1 : τ ≠ 1) :
-    τ.cycleType = Multiset.replicate (τ.support.card / 2) 2 ∧ τ.support.card % 2 = 0 ∧
-      0 < τ.support.card := by
+    τ.cycleType = Multiset.replicate (τ.supportFinset.card / 2) 2 ∧ τ.supportFinset.card % 2 = 0 ∧
+      0 < τ.supportFinset.card := by
   have ho : orderOf τ = 2 := orderOf_eq_prime (by rw [pow_two, hτ]) hτ1
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hn
-  have hs : τ.support.card = 2 * (n + 1) := by
+  have hs : τ.supportFinset.card = 2 * (n + 1) := by
     rw [← Perm.sum_cycleType, hn, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   refine ⟨?_, by omega, by omega⟩
   rw [hn, hs]
@@ -37,10 +27,10 @@ theorem cycleType_of_involution {τ : Perm α} (hτ : τ * τ = 1) (hτ1 : τ �
   omega
 
 theorem card_centralizer_involution {τ : Perm α} (hτ : τ * τ = 1) (hτ1 : τ ≠ 1) :
-    Nat.card (centralizer {τ}) = (Fintype.card α - τ.support.card).factorial *
-      2 ^ (τ.support.card / 2) * (τ.support.card / 2).factorial := by
+    Nat.card (centralizer {τ}) = (Fintype.card α - τ.supportFinset.card).factorial *
+      2 ^ (τ.supportFinset.card / 2) * (τ.supportFinset.card / 2).factorial := by
   obtain ⟨hc, hpar, hpos⟩ := cycleType_of_involution hτ hτ1
-  have hne : τ.support.card / 2 ≠ 0 := by omega
+  have hne : τ.supportFinset.card / 2 ≠ 0 := by omega
   rw [Perm.nat_card_centralizer, hc, Multiset.sum_replicate, Multiset.prod_replicate,
     Multiset.toFinset_replicate]
   simp only [hne, ↓reduceIte, Finset.prod_singleton, Multiset.count_replicate_self, smul_eq_mul]
@@ -49,10 +39,10 @@ theorem card_centralizer_involution {τ : Perm α} (hτ : τ * τ = 1) (hτ1 : �
 
 theorem card_fix_inter_modEq {g h : Perm α} (hgh : g * h = h * g) {p n : ℕ} [Fact p.Prime]
     (hh : h ^ p ^ n = 1) :
-    (g.supportᶜ ∩ h.supportᶜ).card ≡ (g.supportᶜ).card [MOD p] := by
-  have hF : ∀ x, h x ∈ g.supportᶜ ↔ x ∈ g.supportᶜ := by
+    (g.supportFinsetᶜ ∩ h.supportFinsetᶜ).card ≡ (g.supportFinsetᶜ).card [MOD p] := by
+  have hF : ∀ x, h x ∈ g.supportFinsetᶜ ↔ x ∈ g.supportFinsetᶜ := by
     intro x
-    simp only [Finset.mem_compl, Perm.mem_support, not_not]
+    simp only [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
     constructor
     · intro hx
       apply h.injective
@@ -63,18 +53,18 @@ theorem card_fix_inter_modEq {g h : Perm α} (hgh : g * h = h * g) {p n : ℕ} [
     rw [Perm.subtypePerm_pow]
     ext x
     simp [hh]
-  have key := Perm.card_compl_support_modEq hh'
+  have key := Perm.card_compl_supportFinset_modEq hh'
   rw [Fintype.card_coe] at key
-  have hcard : ((h.subtypePerm hF).supportᶜ).card = (g.supportᶜ ∩ h.supportᶜ).card := by
+  have hcard : ((h.subtypePerm hF).supportFinsetᶜ).card = (g.supportFinsetᶜ ∩ h.supportFinsetᶜ).card := by
     rw [← Finset.card_map (Function.Embedding.subtype _)]
     congr 1
     ext x
-    simp only [Finset.mem_map, Finset.mem_compl, Perm.mem_support, not_not,
+    simp only [Finset.mem_map, Finset.mem_compl, Perm.mem_supportFinset_iff, not_not,
       Function.Embedding.coe_subtype, Finset.mem_inter, Perm.subtypePerm_apply, Subtype.ext_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
       have hy2 := y.2
-      simp only [Finset.mem_compl, Perm.mem_support, not_not] at hy2
+      simp only [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at hy2
       exact ⟨hy2, hy⟩
     · rintro ⟨hx, hxh⟩
       exact ⟨⟨x, by simpa using hx⟩, hxh, rfl⟩
@@ -103,7 +93,7 @@ theorem fix_of_perfect_of_two_group {L : Subgroup (Perm α)} (hperf : ⁅L, L⁆
     exact ⟨k, Subtype.ext hk⟩
   have hRp : ⁅r.range, r.range⁆ = r.range := by
     rw [MonoidHom.range_eq_map, ← map_commutator, htop]
-  have hR := eq_bot_of_perfect_of_isPGroup hR2 hRp
+  have hR := CatFactsL4U4.eq_bot_of_commutator_eq_of_isPGroup hR2 hRp
   intro l hl x hx
   have h1 : r ⟨l, hl⟩ = 1 := by
     have : r ⟨l, hl⟩ ∈ r.range := ⟨_, rfl⟩
@@ -113,43 +103,43 @@ theorem fix_of_perfect_of_two_group {L : Subgroup (Perm α)} (hperf : ⁅L, L⁆
   simpa [r, restrHom] using h2
 
 theorem apply_mem_support_iff {τ l : Perm α} (hl : l * τ = τ * l) (x : α) :
-    l x ∈ τ.support ↔ x ∈ τ.support := by
-  simp only [Perm.mem_support]
+    l x ∈ τ.supportFinset ↔ x ∈ τ.supportFinset := by
+  simp only [Perm.mem_supportFinset_iff]
   rw [← Perm.mul_apply, ← hl, Perm.mul_apply]
   exact l.injective.ne_iff
 
-theorem fix_support_of_perfect {τ : Perm α} (hτ : τ * τ = 1) (hτ4 : τ.support.card ≤ 4)
+theorem fix_support_of_perfect {τ : Perm α} (hτ : τ * τ = 1) (hτ4 : τ.supportFinset.card ≤ 4)
     {L : Subgroup (Perm α)} (hperf : ⁅L, L⁆ = L) (hc : ∀ l ∈ L, l * τ = τ * l) :
-    ∀ l ∈ L, ∀ x ∈ τ.support, l x = x := by
+    ∀ l ∈ L, ∀ x ∈ τ.supportFinset, l x = x := by
   by_cases hτ1 : τ = 1
   · intro l _ x hx
     simp [hτ1] at hx
-  have hS : ∀ l ∈ L, ∀ x, l x ∈ τ.support ↔ x ∈ τ.support := fun l hl x =>
+  have hS : ∀ l ∈ L, ∀ x, l x ∈ τ.supportFinset ↔ x ∈ τ.supportFinset := fun l hl x =>
     apply_mem_support_iff (hc l hl) x
-  refine fix_of_perfect_of_two_group hperf τ.support hS fun l => ⟨3, ?_⟩
+  refine fix_of_perfect_of_two_group hperf τ.supportFinset hS fun l => ⟨3, ?_⟩
   set τS := τ.subtypePerm (apply_mem_support_iff (Commute.refl τ).eq) with hτS
   have hτS2 : τS * τS = 1 := by
     ext x
     simp [τS, hτ]
-  have hτSsupp : τS.support = Finset.univ := by
+  have hτSsupp : τS.supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true, ne_eq, τS]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true, ne_eq, τS]
     intro h
-    exact (Perm.mem_support.1 x.2) (congrArg Subtype.val h)
+    exact (Perm.mem_supportFinset_iff.1 x.2) (congrArg Subtype.val h)
   have hτS1 : τS ≠ 1 := by
     intro h
-    have : τS.support = ∅ := by rw [h, Perm.support_one]
+    have : τS.supportFinset = ∅ := by rw [h, Perm.supportFinset_one]
     rw [hτSsupp] at this
     obtain ⟨y, hy⟩ := Finset.card_pos.1 (cycleType_of_involution hτ hτ1).2.2
-    exact absurd (this ▸ Finset.mem_univ (⟨y, hy⟩ : {x // x ∈ τ.support})) (Finset.notMem_empty _)
+    exact absurd (this ▸ Finset.mem_univ (⟨y, hy⟩ : {x // x ∈ τ.supportFinset})) (Finset.notMem_empty _)
   obtain ⟨-, hpar, hpos⟩ := cycleType_of_involution hτ hτ1
   have hcardC := card_centralizer_involution hτS2 hτS1
   rw [hτSsupp, Finset.card_univ, Fintype.card_coe, Nat.sub_self] at hcardC
   have hC8 : Nat.card (centralizer {τS}) ∣ 8 := by
     rw [hcardC]
-    have : τ.support.card = 2 ∨ τ.support.card = 4 := by omega
+    have : τ.supportFinset.card = 2 ∨ τ.supportFinset.card = 4 := by omega
     rcases this with h | h <;> rw [h] <;> decide
-  have hmem : restrHom L τ.support hS l ∈ centralizer {τS} := by
+  have hmem : restrHom L τ.supportFinset hS l ∈ centralizer {τS} := by
     rw [mem_centralizer_singleton_iff]
     ext x
     simp only [restrHom, MonoidHom.coe_mk, OneHom.coe_mk, Perm.mul_apply,
@@ -159,27 +149,27 @@ theorem fix_support_of_perfect {τ : Perm α} (hτ : τ * τ = 1) (hτ4 : τ.sup
   rw [Subgroup.orderOf_mk] at hord
   exact orderOf_dvd_iff_pow_eq_one.1 (hord.trans hC8)
 
-theorem commute_of_fix_support {τ σ : Perm α} (hσ : ∀ x ∈ τ.support, σ x = x) :
+theorem commute_of_fix_support {τ σ : Perm α} (hσ : ∀ x ∈ τ.supportFinset, σ x = x) :
     σ * τ = τ * σ := by
   have hd : Perm.Disjoint σ τ := fun x => by
-    by_cases hx : x ∈ τ.support
+    by_cases hx : x ∈ τ.supportFinset
     · exact Or.inl (hσ x hx)
     · exact Or.inr (by simpa using hx)
   exact hd.commute.eq
 
-theorem exists_ofSubtype_of_fix {τ σ : Perm α} (hσ : ∀ x ∈ τ.support, σ x = x) :
-    ∃ σ' : Perm {x // x ∈ τ.supportᶜ}, Perm.ofSubtype σ' = σ ∧ Perm.sign σ' = Perm.sign σ := by
-  have h₁ : ∀ x, σ x ∈ τ.supportᶜ ↔ x ∈ τ.supportᶜ := by
+theorem exists_ofSubtype_of_fix {τ σ : Perm α} (hσ : ∀ x ∈ τ.supportFinset, σ x = x) :
+    ∃ σ' : Perm {x // x ∈ τ.supportFinsetᶜ}, Perm.ofSubtype σ' = σ ∧ Perm.sign σ' = Perm.sign σ := by
+  have h₁ : ∀ x, σ x ∈ τ.supportFinsetᶜ ↔ x ∈ τ.supportFinsetᶜ := by
     intro x
-    by_cases hx : x ∈ τ.support
+    by_cases hx : x ∈ τ.supportFinset
     · rw [hσ x hx]
-    · have : σ x ∉ τ.support := by
+    · have : σ x ∉ τ.supportFinset := by
         intro h
         apply hx
         have := hσ _ h
         rwa [σ.injective this] at h
       simp [hx, this]
-  have h₂ : ∀ x, σ x ≠ x → x ∈ τ.supportᶜ := by
+  have h₂ : ∀ x, σ x ≠ x → x ∈ τ.supportFinsetᶜ := by
     intro x hx
     rw [Finset.mem_compl]
     exact fun h => hx (hσ x h)
@@ -196,25 +186,25 @@ theorem eq_alt_fix_of_normalized {τ : Perm (Fin 10)} (hτ : τ * τ = 1) (hτ1 
     (hc : ∀ l ∈ L, l * τ = τ * l)
     (hN : ∀ π : Perm (Fin 10), π ∈ alternatingGroup (Fin 10) → π * τ = τ * π →
       π ∈ normalizer (L : Set (Perm (Fin 10)))) :
-    τ.support.card = 4 ∧
-      (∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x) ∧
+    τ.supportFinset.card = 4 ∧
+      (∀ l, l ∈ L ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x) ∧
       Nat.card L = 360 := by
   obtain ⟨-, hpar, hpos⟩ := cycleType_of_involution hτ hτ1
-  have hle : τ.support.card ≤ 10 := by simpa using Finset.card_le_univ τ.support
+  have hle : τ.supportFinset.card ≤ 10 := by simpa using Finset.card_le_univ τ.supportFinset
   have hLC : L ≤ centralizer {τ} := fun l hl => by
     rw [mem_centralizer_singleton_iff]
     exact hc l hl
   have hdvd : Nat.card L ∣ Nat.card (centralizer {τ}) := card_dvd_of_le hLC
   rw [card_centralizer_involution hτ hτ1, Fintype.card_fin] at hdvd
-  have h4 : τ.support.card ≤ 4 := by
+  have h4 : τ.supportFinset.card ≤ 4 := by
     by_contra h
     have h360' := h360.trans hdvd
-    have : τ.support.card = 6 ∨ τ.support.card = 8 ∨ τ.support.card = 10 := by omega
+    have : τ.supportFinset.card = 6 ∨ τ.supportFinset.card = 8 ∨ τ.supportFinset.card = 10 := by omega
     rcases this with h | h | h <;> rw [h] at h360' <;> revert h360' <;> decide
   have hfix := fix_support_of_perfect hτ h4 hperf hc
-  set F : Finset (Fin 10) := τ.supportᶜ with hF
+  set F : Finset (Fin 10) := τ.supportFinsetᶜ with hF
   set M : Subgroup (Perm (Fin 10)) := (alternatingGroup {x // x ∈ F}).map Perm.ofSubtype with hM
-  have hmemM : ∀ l, l ∈ M ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x := by
+  have hmemM : ∀ l, l ∈ M ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x := by
     intro l
     constructor
     · rintro ⟨a, ha, rfl⟩
@@ -228,15 +218,15 @@ theorem eq_alt_fix_of_normalized {τ : Perm (Fin 10)} (hτ : τ * τ = 1) (hτ1 
       rw [SetLike.mem_coe, Equiv.Perm.mem_alternatingGroup, hsign]
       exact hlA
   have hLM : L ≤ M := fun l hl => (hmemM l).2 ⟨hA hl, hfix l hl⟩
-  have hFcard : Fintype.card {x // x ∈ F} = 10 - τ.support.card := by
+  have hFcard : Fintype.card {x // x ∈ F} = 10 - τ.supportFinset.card := by
     rw [Fintype.card_coe, hF, Finset.card_compl, Fintype.card_fin]
-  have hMcard : Nat.card M = (10 - τ.support.card).factorial / 2 := by
+  have hMcard : Nat.card M = (10 - τ.supportFinset.card).factorial / 2 := by
     rw [hM, card_map_of_injective Perm.ofSubtype_injective]
     have : Nontrivial {x // x ∈ F} := by
       rw [← Fintype.one_lt_card_iff_nontrivial, hFcard]
       omega
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, hFcard]
-  have hk : τ.support.card = 2 ∨ τ.support.card = 4 := by omega
+  have hk : τ.supportFinset.card = 2 ∨ τ.supportFinset.card = 4 := by omega
   rcases hk with hk | hk
   ·
     exfalso
@@ -312,12 +302,12 @@ theorem false_of_standard_s10 {L : Subgroup (Perm (Fin 10))} (hA : L ≤ alterna
   obtain ⟨h4, hL, -⟩ := eq_alt_fix_of_normalized hτ hτ1 hA hperf h360 hcore hc
     fun π _ hπ => hN π hπ
   obtain ⟨i₁, i₂, i₃, hi₁, hi₂, hi₃, h12, h13, h23⟩ :=
-    Finset.two_lt_card_iff.1 (by omega : 2 < τ.support.card)
-  have hFc : τ.supportᶜ.card = 6 := by rw [Finset.card_compl, Fintype.card_fin, h4]
+    Finset.two_lt_card_iff.1 (by omega : 2 < τ.supportFinset.card)
+  have hFc : τ.supportFinsetᶜ.card = 6 := by rw [Finset.card_compl, Fintype.card_fin, h4]
   obtain ⟨j₁, j₂, j₃, hj₁, hj₂, hj₃, hj12, hj13, hj23⟩ :=
-    Finset.two_lt_card_iff.1 (by omega : 2 < τ.supportᶜ.card)
+    Finset.two_lt_card_iff.1 (by omega : 2 < τ.supportFinsetᶜ.card)
   rw [Finset.mem_compl] at hj₁ hj₂ hj₃
-  have hij : ∀ i ∈ τ.support, ∀ j, j ∉ τ.support → i ≠ j := fun i hi j hj h => hj (h ▸ hi)
+  have hij : ∀ i ∈ τ.supportFinset, ∀ j, j ∉ τ.supportFinset → i ≠ j := fun i hi j hj h => hj (h ▸ hi)
   have hσC : swap i₁ i₂ ∈ centralizer (L : Set (Perm (Fin 10))) := by
     rw [mem_centralizer_iff]
     intro l hl

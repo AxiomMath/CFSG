@@ -9,6 +9,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNorm
 public import CFSG.Assembly.Subnormal
 public import CFSG.Goldschmidt.StatementsG
 import CFSG.Walter.Bender1970.S4.ComponentTools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Walter.Bender1970.S2.Layer
+import CFSG.Shared.Walter.Bender1970.S3.Basic
 
 public section
 
@@ -22,22 +25,6 @@ section Setting
 
 variable {S : Sylow 2 G} {A : Subgroup G}
 
-theorem centralizer_ne_top (hG : GoldSetting G S A) {s : G} (hs : s ≠ 1) :
-    Subgroup.centralizer ({s} : Set G) ≠ ⊤ := by
-  have := hG.isSimpleGroup
-  intro h
-  apply hs
-  have hz : s ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ Subgroup.centralizer ({s} : Set G) := h ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp hg
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h0 | h0
-  · rw [h0] at hz
-    exact Subgroup.mem_bot.mp hz
-  · obtain ⟨a, b, hab⟩ := hG.nonabelian
-    exact absurd (Subgroup.mem_center_iff.mp (h0 ▸ Subgroup.mem_top b) a) hab
-
 theorem benderM_nonempty (hG : GoldSetting G S A) {s : G} (hs : s ≠ 1) :
     (CFSG.Walter.benderM s).Nonempty := by
   classical
@@ -45,7 +32,7 @@ theorem benderM_nonempty (hG : GoldSetting G S A) {s : G} (hs : s ≠ 1) :
   set 𝒦 : Set (Subgroup G) := {K | IsCoatom K ∧ C ≤ K}
   have hne : 𝒦.Nonempty := by
     rcases eq_top_or_exists_le_coatom C with h | ⟨K, hK, hCK⟩
-    · exact absurd h (centralizer_ne_top hG hs)
+    · exact absurd h (G62.centralizer_ne_top hG hs)
     · exact ⟨K, hK, hCK⟩
   by_cases hfp : ∃ K : Subgroup G, IsCoatom K ∧ C ≤ K ∧ CFSG.Walter.HasFixedPointFreeCore s K
   · obtain ⟨K, hK, hCK, hKfp⟩ := hfp
@@ -69,20 +56,6 @@ theorem normalizer_eq (hG : GoldSetting G S A) {H N : Subgroup G} (hH : IsCoatom
   GorensteinWalter.normalizer_eq_of_nontrivial_normal_in_coatom hG.isSimpleGroup hH hNH hN
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hHN)
 
-theorem le_of_mem_benderM (hG : GoldSetting G S A) {a : G} (ha : a ∈ A) {H : Subgroup G}
-    (hH : H ∈ CFSG.Walter.benderM a) : A ≤ H := by
-  have hab := hG.elem.1
-  refine fun b hb => CFSG.Walter.centralizer_le_of_mem_benderM hH ?_
-  exact Subgroup.mem_centralizer_singleton_iff.mpr
-    (congrArg Subtype.val (hab.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩))
-
-theorem isSStarIn (hG : GoldSetting G S A) {H : Subgroup G} (hH : H ≠ ⊤) (hAH : A ≤ H) :
-    IsSStarIn H A := by
-  obtain ⟨g, hle, hS⟩ := hG.sstar H hH
-  have hAg : A ≤ conjSub g A := (le_inf le_rfl hAH).trans hle
-  have heq : A = conjSub g A := Subgroup.eq_of_le_of_card_ge hAg (card_conjSub g A).le
-  rwa [← heq, inf_of_le_left hAH] at hS
-
 theorem isSStarIn_of_mem_benderM (hG : GoldSetting G S A) {a : G} (ha : a ∈ A)
     {H : Subgroup G} (hH : H ∈ CFSG.Walter.benderM a) : IsSStarIn H A :=
   isSStarIn hG (CFSG.Walter.ne_top_of_mem_benderM hH) (le_of_mem_benderM hG ha hH)
@@ -100,12 +73,6 @@ theorem isSolvable_oddCoreOf (H : Subgroup G) : Group.IsSolvable (oddCoreOf H) :
 omit [Finite G] in
 theorem oddCoreOf_le (H : Subgroup G) : oddCoreOf H ≤ H := Subgroup.map_subtype_le _
 
-theorem le_centralizer_oddCoreOf {H K : Subgroup G} (hK : GorensteinWalter.IsComponentOf K H) :
-    K ≤ Subgroup.centralizer (oddCoreOf H : Set G) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.Walter.isComponentOf_commutator_eq_bot_of_isSolvable hK (isSolvable_oddCoreOf H)
-      (oddCoreOf_le H) (Completion.le_normalizer_oddCoreOf H))
-
 omit [Finite G] in
 theorem normalClosureIn_le (X B : Subgroup G) : normalClosureIn X B ≤ X :=
   Subgroup.map_subtype_le _
@@ -120,10 +87,6 @@ theorem le_normalizer_normalClosureIn (X B : Subgroup G) :
     rw [heq]
     exact Subgroup.normalClosure_normal
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (normalClosureIn_le X B)).mp hn
-
-omit [Finite G] in
-theorem inf_le_normalClosureIn (X B : Subgroup G) : B ⊓ X ≤ normalClosureIn X B :=
-  fun b hb => ⟨⟨b, hb.2⟩, Subgroup.subset_normalClosure (Subgroup.mem_subgroupOf.2 hb.1), rfl⟩
 
 omit [Finite G] in
 theorem normalClosureIn_le_of {X B N : Subgroup G} (hBN : B ⊓ X ≤ N)
@@ -141,7 +104,7 @@ theorem normalClosureIn_le_of {X B N : Subgroup G} (hBN : B ⊓ X ≤ N)
 omit [Finite G] in
 theorem normalClosureIn_mono {X Y B : Subgroup G} (hXY : X ≤ Y) :
     normalClosureIn X B ≤ normalClosureIn Y B :=
-  normalClosureIn_le_of (fun _ hb => inf_le_normalClosureIn Y B ⟨hb.1, hXY hb.2⟩)
+  normalClosureIn_le_of (fun _ hb => G55.inf_le_normalClosureIn Y B ⟨hb.1, hXY hb.2⟩)
     (hXY.trans (le_normalizer_normalClosureIn Y B))
 
 omit [Finite G] in
@@ -172,13 +135,13 @@ theorem isComponentOf_of_normalClosureIn {H B K : Subgroup G}
     (hK : GorensteinWalter.IsComponentOf K (normalClosureIn H B)) :
     GorensteinWalter.IsComponentOf K H :=
   CFSG.Walter.isComponentOf_of_isSubnormal (normalClosureIn_le H B)
-    (CFSG.Walter.isSubnormal_subgroupOf_of_le_normalizer (normalClosureIn_le H B)
+    (isSubnormal_subgroupOf_of_le_normalizer (normalClosureIn_le H B)
       (le_normalizer_normalClosureIn H B)) hK
 
 theorem componentLayerOf_normalClosureIn_le (H B : Subgroup G) :
     GorensteinWalter.componentLayerOf (normalClosureIn H B) ≤
       Subgroup.centralizer (oddCoreOf H : Set G) :=
-  sSup_le fun _ hJ => le_centralizer_oddCoreOf (isComponentOf_of_normalClosureIn hJ)
+  sSup_le fun _ hJ => G37.le_centralizer_oddCoreOf_of_isComponentOf (isComponentOf_of_normalClosureIn hJ)
 
 omit [Finite G] in
 theorem componentLayerOf_componentLayerOf (Y : Subgroup G) :
@@ -210,31 +173,9 @@ theorem le_map_derivedSeries {Q P : Subgroup G} (hPQ : P ≤ Q) (hP : ⁅P, P⁆
     calc P = ⁅P, P⁆ := hP.symm
       _ ≤ _ := Subgroup.commutator_mono ih ih
 
-omit [Finite G] in
-theorem commutator_self_of_isComponentOf {K X : Subgroup G}
-    (hK : GorensteinWalter.IsComponentOf K X) : ⁅K, K⁆ = K :=
-  Subgroup.isPerfect_iff.mp (CFSG.Walter.isPerfect_of_isComponentOf hK)
-
 end Components
 
 section Bar
-
-omit [Finite G] in
-private theorem open_isSubnormal_top {Y : Type*} [Group Y] {M : Subgroup Y}
-    (h : M.IsSubnormal) : CFSG.Open.IsSubnormal M ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib h
-
-omit [Finite G] in
-private theorem open_isSubnormal_map {Y Z : Type*} [Group Y] [Group Z] (f : Y →* Z)
-    {M N : Subgroup Y} (h : CFSG.Open.IsSubnormal M N) :
-    CFSG.Open.IsSubnormal (M.map f) (N.map f) :=
-  h.map f
-
-omit [Finite G] in
-private theorem open_isSubnormal_comap {Y Z : Type*} [Group Y] [Group Z] (f : Z →* Y)
-    {M N : Subgroup Y} (h : CFSG.Open.IsSubnormal M N) :
-    CFSG.Open.IsSubnormal (M.comap f) (N.comap f) :=
-  h.comap f
 
 theorem isComponentOf_barOf {H B J : Subgroup G}
     (hJ : GorensteinWalter.IsComponentOf J (normalClosureIn H B)) :
@@ -245,10 +186,10 @@ theorem isComponentOf_barOf {H B J : Subgroup G}
   have hJH : J ≤ H := hJH'.1
   refine ⟨⟨Subgroup.map_mono fun x hx => hJQ hx, ?_, ?_⟩, ?_⟩
   · have h1 : CFSG.Open.IsSubnormal J (normalClosureIn H B) := by
-      have := open_isSubnormal_map (normalClosureIn H B).subtype (open_isSubnormal_top hJ.2.1)
+      have := Open.IsSubnormal.map (normalClosureIn H B).subtype (Open.IsSubnormal.of_mathlib hJ.2.1)
       rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype,
         Subgroup.map_subgroupOf_eq_of_le hJQ] at this
-    exact open_isSubnormal_map _ (open_isSubnormal_comap H.subtype h1)
+    exact Open.IsSubnormal.map _ (G3a.open_isSubnormal_comap H.subtype h1)
   · have hq : CFSG.IsQuasisimple (J.subgroupOf H) :=
       (CFSG.Walter.isComponent_subgroupOf_of_isComponentOf hJH').1
     have hnot : ¬ J.subgroupOf H ≤ (QuotientGroup.mk' (CFSG.Open.goldschmidtOddCore H)).ker := by
@@ -258,7 +199,7 @@ theorem isComponentOf_barOf {H B J : Subgroup G}
         have := Subgroup.map_mono (f := H.subtype) hle
         rwa [Subgroup.map_subgroupOf_eq_of_le hJH] at this
       exact CFSG.Walter.not_le_centralizer_self_of_isComponentOf hJH'
-        ((le_centralizer_oddCoreOf hJH').trans (Subgroup.centralizer_le hJO))
+        ((G37.le_centralizer_oddCoreOf_of_isComponentOf hJH').trans (Subgroup.centralizer_le hJO))
     have h2 := CFSG.LocalCores.isQuasisimple_map hq
       (QuotientGroup.mk' (CFSG.Open.goldschmidtOddCore H)) hnot
     exact ⟨Group.isPerfect_def.mp h2.1, h2.2.1⟩
@@ -296,7 +237,7 @@ theorem eq_of_isComponentOf_le_sup {H J J' : Subgroup G}
     have h1 : J ≤ Subgroup.centralizer (J' : Set G) :=
       Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
     have h2 : oddCoreOf H ≤ Subgroup.centralizer (J' : Set G) :=
-      Subgroup.le_centralizer_iff.mp (le_centralizer_oddCoreOf hJ')
+      Subgroup.le_centralizer_iff.mp (G37.le_centralizer_oddCoreOf_of_isComponentOf hJ')
     exact CFSG.Walter.not_le_centralizer_self_of_isComponentOf hJ' (hle.trans (sup_le h1 h2))
 
 theorem le_normalClosureIn_self (h31 : S_G31) {H A J : Subgroup G} (hS : IsSStarIn H A)
@@ -307,13 +248,13 @@ theorem le_normalClosureIn_self (h31 : S_G31) {H A J : Subgroup G} (hS : IsSStar
   obtain ⟨-, h2, -⟩ := (h31 G H A hS).1 _ hbar
   rw [hpre] at h2
   have hJH' := isComponentOf_of_normalClosureIn hJ
-  have hJO : J ≤ Subgroup.centralizer (oddCoreOf H : Set G) := le_centralizer_oddCoreOf hJH'
+  have hJO : J ≤ Subgroup.centralizer (oddCoreOf H : Set G) := G37.le_centralizer_oddCoreOf_of_isComponentOf hJH'
   have hOJ : oddCoreOf H ≤ Subgroup.centralizer (J : Set G) := Subgroup.le_centralizer_iff.mp hJO
   have hJP : J ≤ J ⊔ oddCoreOf H := le_sup_left
   have hPJ : J ⊔ oddCoreOf H ≤ Subgroup.normalizer (J : Set G) :=
     sup_le Subgroup.le_normalizer (hOJ.trans (Subgroup.centralizer_le_normalizer _))
   have hJc : GorensteinWalter.IsComponentOf J (J ⊔ oddCoreOf H) :=
-    ⟨hJP, CFSG.Walter.isSubnormal_subgroupOf_of_le_normalizer hJP hPJ, hJ.2.2⟩
+    ⟨hJP, isSubnormal_subgroupOf_of_le_normalizer hJP hPJ, hJ.2.2⟩
   have hN₂ : J ≤ normalClosureIn (J ⊔ oddCoreOf H) (A ⊓ (J ⊔ oddCoreOf H)) := by
     rcases CFSG.Walter.isComponentOf_le_or_commutator_eq_bot hJc (normalClosureIn_le _ _)
       (le_normalizer_normalClosureIn _ _) with h | h
@@ -321,12 +262,12 @@ theorem le_normalClosureIn_self (h31 : S_G31) {H A J : Subgroup G} (hS : IsSStar
     · exfalso
       have h3 := Subgroup.le_centralizer_iff.mp
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
-      have h4 := Subgroup.le_centralizer_iff.mp (le_centralizer_oddCoreOf hJc)
+      have h4 := Subgroup.le_centralizer_iff.mp (G37.le_centralizer_oddCoreOf_of_isComponentOf hJc)
       exact CFSG.Walter.not_le_centralizer_self_of_isComponentOf hJc
         (hJP.trans (h2.le.trans (sup_le h3 h4)))
   refine hN₂.trans (normalClosureIn_le_of ?_ ?_)
   · intro x hx
-    exact inf_le_normalClosureIn J A ⟨hx.1.1, mem_of_mem_sup_of_sq_eq_one hJO
+    exact G55.inf_le_normalClosureIn J A ⟨hx.1.1, mem_of_mem_sup_of_sq_eq_one hJO
       (Completion.odd_card_oddCoreOf H) hx.2 (hA.2 x hx.1.1)⟩
   · exact sup_le (le_normalizer_normalClosureIn J A) (hOJ.trans
       ((Subgroup.centralizer_le (normalClosureIn_le J A)).trans
@@ -341,7 +282,7 @@ theorem eq_inf_sup_inf_centralizer (h31 : S_G31) {H A J : Subgroup G} (hS : IsSS
   rw [hpre] at h4
   have hJH' := isComponentOf_of_normalClosureIn hJ
   have hJH : J ≤ H := hJH'.1
-  have hJO : J ≤ Subgroup.centralizer (oddCoreOf H : Set G) := le_centralizer_oddCoreOf hJH'
+  have hJO : J ≤ Subgroup.centralizer (oddCoreOf H : Set G) := G37.le_centralizer_oddCoreOf_of_isComponentOf hJH'
   have hOJ : oddCoreOf H ≤ Subgroup.centralizer (J : Set G) := Subgroup.le_centralizer_iff.mp hJO
   refine le_antisymm (h4.le.trans (sup_le_sup (fun x hx => ⟨hx.1, ?_⟩) fun x hx => ⟨hx.1, ?_⟩))
     (sup_le inf_le_left inf_le_left)
@@ -409,7 +350,7 @@ theorem le_normalClosureIn_of_not_le (hG : GoldSetting G S A) {H J : Subgroup G}
     (le_normalizer_normalClosureIn H A) with h | h
   · exact h
   · exfalso
-    have hAQ : A ≤ normalClosureIn H A := (le_inf le_rfl hAH).trans (inf_le_normalClosureIn H A)
+    have hAQ : A ≤ normalClosureIn H A := (le_inf le_rfl hAH).trans (G55.inf_le_normalClosureIn H A)
     have hJA : J ≤ Subgroup.centralizer (A : Set G) :=
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans (Subgroup.centralizer_le hAQ)
     apply hg

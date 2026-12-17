@@ -492,9 +492,9 @@ private theorem exists_conj_plane_inf_kOf_eq
     h.exists_conj_not_le_kOf hPH hVH hH hnM hK hnab hL hLW hLV
   have hcM : c ∈ M := h.centralizer_le_M hcCV
   have hcP : conjSubgroup c (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hcM)
   have hcV : conjSubgroup c V = V :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer (V : Set G) hcCV)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer (V : Set G) hcCV)
   obtain ⟨hL'P, hVL', hL'card, hrelL', hcenL'⟩ :=
     plane_conj_props (P₀ := Pc M V) (L := L) (z := c) hLP hVL hLcard hrelL hcenL hcP hcV
   have hL'K : conjSubgroup c L ⊓ kOf V H = V := by
@@ -591,7 +591,7 @@ private theorem imgK_sup_conj_eq
   have hΛle : imgK V H L ≤ imgK V H (Pc M V) := imgK_mono hLP
   have hΛrle : conjSubgroup r (imgK V H L) ≤ imgK V H (Pc M V) := by
     have hrP : conjSubgroup r (imgK V H (Pc M V)) = imgK V H (Pc M V) :=
-      conjSubgroup_eq_self_iff.mpr hrN
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hrN
     calc conjSubgroup r (imgK V H L)
         ≤ conjSubgroup r (imgK V H (Pc M V)) := Subgroup.map_mono hΛle
       _ = imgK V H (Pc M V) := hrP
@@ -784,9 +784,9 @@ theorem inf_kOf_inf_centralizer_eq_inf_xOf
   obtain ⟨hdM, -⟩ :=
     mem_M_and_mem_normalizer_inf_of_mem_normalizer_imgK h hPH hdN
   have hdP : conjSubgroup (d : G) (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hdM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hdM)
   have hdV : conjSubgroup (d : G) V = V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.normalizer_eq.symm ▸ hdM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.normalizer_eq.symm ▸ hdM)
   obtain ⟨-, -, -, hrelL'', -⟩ :=
     plane_conj_props (P₀ := Pc M V) (L := L') (z := (d : G))
       hL'P hVL' hL'card hrelL' hcenL' hdP hdV

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.P4InspEndAbs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -75,7 +76,7 @@ theorem p4inspend_a6_outer {K : Type*} [Group K] (e : K ≃* ↥(alternatingGrou
     have hsq := p4inspend_card_le_sq (P : Subgroup K) C α hC hαP hα2 hord
     have hKcard : Nat.card K = 360 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_alt6'
+      exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     have hP8 : Nat.card ↥(P : Subgroup K) = 8 := by
       have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       rw [Sylow.card_eq_multiplicity, hKcard, Nat.factorization_def _ Nat.prime_two]

@@ -19,14 +19,6 @@ open CFSG.ClassicalInvolution.Models.SymplecticPairs
 open scoped MatrixGroups
 
 
-theorem f4_cartan_01 : Tag.cartan .F4 (f4Node 0) (f4Node 1) = -1 := by decide
-theorem f4_cartan_10 : Tag.cartan .F4 (f4Node 1) (f4Node 0) = -1 := by decide
-theorem f4Node_zero_ne_one : f4Node 0 ≠ f4Node 1 := by decide
-theorem f4_sl3_witness_01 :
-    ¬ (3 : ℤ) ∣ Tag.cartan .F4 (f4Node 0) (f4Node 2) +
-      2 * Tag.cartan .F4 (f4Node 1) (f4Node 2) := by
-  decide
-
 theorem nonempty_extModel3_F4 (hC : Q3Z.V6Collapse) :
     Nonempty (Q3W.ExtModel3 .F4 0 .PSp 3 1) := by
   set F := GaloisField 3 1 with hF

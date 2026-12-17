@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.KE.CTLangData
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE
 section Torus
 
 variable {τ : Tag} {L : Type} [Field L]
-
-theorem prod_zpow_eq_zpow_sum'' {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι)
-    (f : ι → ℤ) : ∏ i ∈ s, ξ ^ f i = ξ ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, zpow_add, ih]
 
 theorem rootDiagUnit_mem_torusGroup_of_adjugate
     [IsAlgClosed L] {B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ}
@@ -49,7 +43,7 @@ theorem rootDiagUnit_mem_torusGroup_of_adjugate
     rw [Finset.prod_comm]
     have h2 : ∀ m, ∏ j, s m ^ (B m j * τ.cartan j l) = s m ^ ((N : ℤ) • (1 : Matrix
         (Fin τ.rank) (Fin τ.rank) ℤ)) m l := fun m => by
-      rw [prod_zpow_eq_zpow_sum'', ← hB, Matrix.mul_apply]
+      rw [prodZpowSum, ← hB, Matrix.mul_apply]
     simp only [h2, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
     rw [Finset.prod_eq_single l (fun m _ hm => by simp [hm])
       (fun h => absurd (Finset.mem_univ l) h)]

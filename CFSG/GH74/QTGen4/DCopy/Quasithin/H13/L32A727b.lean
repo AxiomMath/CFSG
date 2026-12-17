@@ -21,7 +21,7 @@ theorem pre_le_M_of_le_l1_F4 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2_F4)
   have h1 : a⁻¹ * x ∈ CFSG.pCore 2 ↥H := by
     rw [← QuotientGroup.eq]
     exact hae
-  rw [← mem_pCoreOf_iff] at h1
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
   have e : (x : G) = (a : G) * ((a⁻¹ * x : ↥H) : G) := by simp
   rw [Subgroup.coe_subtype, e]
   exact Subgroup.mul_mem _ (le_sup_left.trans hLM ha) (le_sup_right.trans hLM (hOT h1))

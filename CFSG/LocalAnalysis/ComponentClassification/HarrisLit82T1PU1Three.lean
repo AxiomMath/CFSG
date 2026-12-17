@@ -5,21 +5,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Id
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Ind
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Iso
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1
 
 open CFSG Subgroup QuadraticMap CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal
-
-theorem ringEquiv_eq_one_of_card_eq_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
-    (σ : K ≃+* K) : σ = 1 := by
-  have h : ∀ x, σ x = x := fun x => by
-    rcases eq_zero_or_eq_one_or_eq_neg_one_of_card_eq_three hK x with rfl | rfl | rfl
-    · exact map_zero σ
-    · exact map_one σ
-    · rw [map_neg, map_one]
-  exact RingEquiv.ext fun x => (h x).trans rfl
 
 theorem quasisimpleRestrictInput_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
     QuasisimpleRestrictInput K := fun _ hU hU4 hne =>
@@ -32,10 +26,10 @@ theorem u1_spinSeven_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
       ∃ J : Subgroup (spinGroup (quadOdd 3 K)), IsTwoComponentIn J (fixedSubgroup α) ∧
         spinZ K ∈ J ∧ ¬ IsSLTwoOver 3 (↥J ⧸ pPrimeCore 2 ↥J) := by
   have hK' : Nat.card K = 3 ^ 1 := by rw [hK, pow_one]
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin Nat.prime_three (by decide) hK'
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq Nat.prime_three (by decide) hK'
   obtain ⟨σ, F, hF, μ, -, hQF, hπ⟩ := exists_semilinear_spinAction h2 α
   obtain ⟨-, c, hc, hFF⟩ := sq_eq_smul_of_spinAction h2 hF hQF hα hπ
-  obtain rfl := ringEquiv_eq_one_of_card_eq_three hK σ
+  obtain rfl := ringEquiv_eq_one hK σ
   exact u1_linear Nat.prime_three (by decide) hK' (quasisimpleRestrictInput_three hK)
     (fun a v => hF a v) (fun v => hQF v) hc hFF hπ
 

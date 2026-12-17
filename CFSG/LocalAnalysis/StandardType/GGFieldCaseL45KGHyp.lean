@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGForms
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45FinalTorus
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45RankXCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,10 +15,6 @@ open CFSG CFSG.Assembly
 section Basic
 
 variable {G : Type} [Group G] (K : Subgroup G)
-
-theorem ggL45_rhoK_coe (g : Subgroup.normalizer (K : Set G)) (k : K) :
-    ((K.normalizerMonoidHom g k : K) : G) = (g : G) * k * (g : G)⁻¹ :=
-  rfl
 
 variable {R : Type} [Group R] (θ : K ⧸ Subgroup.center K ≃* R)
 
@@ -51,33 +49,17 @@ theorem induces_inv_iff {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) (φ
   · intro h l l' hl
     refine h l l' ?_
     show (l' : G) = _
-    rw [hl, ggL45_rhoK_coe]
+    rw [hl, actN_mk_coe]
     simp
   · intro h l l' hl
     refine h l l' (Subtype.ext ?_)
-    rw [hl, ggL45_rhoK_coe]
+    rw [hl, actN_mk_coe]
     simp
 
 theorem conj_eq_rhoK (k : K) :
     MulAut.conj k = K.normalizerMonoidHom ⟨k, Subgroup.le_normalizer k.2⟩ := by
   ext k'
   rfl
-
-theorem ggL45_rhoK_eq_one_iff (g : Subgroup.normalizer (K : Set G)) :
-    K.normalizerMonoidHom g = 1 ↔ (g : G) ∈ Subgroup.centralizer (K : Set G) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have := congrArg (fun α : MulAut K => ((α ⟨k, hk⟩ : K) : G)) h
-    simp only [ggL45_rhoK_coe, MulAut.one_apply] at this
-    calc k * (g : G) = ((g : G) * k * (g : G)⁻¹) * g := by rw [this]
-      _ = g * k := by group
-  · intro h
-    ext k
-    simp only [ggL45_rhoK_coe, MulAut.one_apply]
-    rw [(Subgroup.mem_centralizer_iff.mp h k k.2).symm]
-    group
 
 end Basic
 
@@ -120,17 +102,6 @@ theorem exists_pElt_pow (p : ℕ) [Fact p.Prime] {C : Subgroup G} {g : G} {k : �
       exact hk
 
 end PPart
-
-theorem ggL45_isElemAbelian_zpowers' {G : Type*} [Group G] {p : ℕ} {z : G} (hz : z ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers z) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun e he => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    show (a : G) * b = b * a
-    rw [← hm, ← hn]
-    exact (Commute.zpow_zpow_self z m n).eq
-  · obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]
 
 section Config
 
@@ -189,7 +160,7 @@ theorem GGL45Config.kg_E_elemAbelian (hcfg : GGL45Config p B Bs x L D J X B₂ d
     show (a : MulAut K) * b = b * a
     rw [← hab, ← hbb, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian hb₁.1 hb₂.1)
+    exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian hb₁.1 hb₂.1)
   · obtain ⟨b, hb, hbN, rfl⟩ := mem_ggL45KgE.mp he
     have h1 : (⟨b, hbN⟩ : Subgroup.normalizer (K : Set G)) ^ p = 1 :=
       Subtype.ext (by simpa using hcfg.isElemAbelian.2 b hb.1)
@@ -203,7 +174,7 @@ theorem GGL45Config.kg_E_comm (hcfg : GGL45Config p B Bs x L D J X B₂ d y K U 
   obtain ⟨b, hb, hbN, rfl⟩ := mem_ggL45KgE.mp he
   rw [← map_mul, ← map_mul]
   congr 1
-  exact Subtype.ext (mul_comm_of_isElemAbelian hcfg.isElemAbelian hb.1 (inv_mem hcfg.x_mem))
+  exact Subtype.ext (Open.IsElemAbelian.comm hcfg.isElemAbelian hb.1 (inv_mem hcfg.x_mem))
 
 theorem GGL45Config.kg_sq_le_card_E (hcfg : GGL45Config p B Bs x L D J X B₂ d y K U U₁)
     (hcent : Bs ⊓ Subgroup.centralizer (X : Set G) ⊓ Subgroup.centralizer (K : Set G) ≤
@@ -249,29 +220,15 @@ theorem psi_fix_iff {x : G} (hxN : x ∈ Subgroup.normalizer (K : Set G)) (k : K
   constructor
   · intro h
     have h' := congrArg Subtype.val h
-    rw [ggL45_rhoK_coe] at h'
+    rw [actN_mk_coe] at h'
     simp only [inv_inv] at h'
     calc (k : G) * x = x * (x⁻¹ * k * x) := by group
       _ = x * k := by rw [h']
   · intro h
     refine Subtype.ext ?_
-    rw [ggL45_rhoK_coe]
+    rw [actN_mk_coe]
     simp only [inv_inv]
     rw [mul_assoc, h]
-    group
-
-omit [Finite G] in
-theorem ggL45_rhoK_fix_iff {b : G} (hbN : b ∈ Subgroup.normalizer (K : Set G)) (k : K) :
-    K.normalizerMonoidHom ⟨b, hbN⟩ k = k ↔ b * k = (k : G) * b := by
-  constructor
-  · intro h
-    have h' := congrArg Subtype.val h
-    rw [ggL45_rhoK_coe] at h'
-    calc b * k = (b * k * b⁻¹) * b := by group
-      _ = k * b := by rw [h']
-  · intro h
-    refine Subtype.ext ?_
-    rw [ggL45_rhoK_coe, h]
     group
 
 theorem GGL45Config.kg_sat
@@ -285,7 +242,7 @@ theorem GGL45Config.kg_sat
       MulAut.conj k ∈ ggL45KgE K _ hcfg.kg_B1N := by
   intro k hkp hkE hkψ
   have hB₁k : ∀ b ∈ Bs ⊓ Subgroup.centralizer (X : Set G), b * k = (k : G) * b := fun b hb =>
-    (ggL45_rhoK_fix_iff (hcfg.kg_B1N hb) k).mp (hkE _ (mem_ggL45KgE.mpr ⟨b, hb, _, rfl⟩))
+    (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff (hcfg.kg_B1N hb) k).mp (hkE _ (mem_ggL45KgE.mpr ⟨b, hb, _, rfl⟩))
   have hxk : (k : G) * x = x * k := (psi_fix_iff hcfg.kg_xN k).mp hkψ
   have hle : Bs ≤ Subgroup.centralizer ({(k : G)} : Set G) := by
     rw [hcfg.2.2.1.2]
@@ -457,7 +414,7 @@ theorem GGL45Config.kg_pi
         show (g ^ n) ^ p ^ a = 1
         rw [← zpow_natCast (g ^ n), ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hga, one_zpow]
       have hMp : IsPGroup p (Subgroup.zpowers g ⊔ Bs : Subgroup G) :=
-        hzp.to_sup_of_normal_right' (isPGroup_of_isElemAbelian hcfg.isElemAbelian)
+        hzp.to_sup_of_normal_right' (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hcfg.isElemAbelian)
           ((Subgroup.zpowers_le).mpr (hXN hgX))
       have hM'p : IsPGroup p ((Subgroup.zpowers g ⊔ Bs).subgroupOf
           (Subgroup.normalizer (K : Set G))) :=
@@ -478,28 +435,6 @@ theorem GGL45Config.kg_pi
       simp only [map_mul, map_inv]
 
 omit [Finite G] in
-theorem ggL45_card_mul_le_card_sup [Finite G] {A C : Subgroup G} (hinf : A ⊓ C = ⊥) :
-    Nat.card A * Nat.card C ≤ Nat.card (A ⊔ C : Subgroup G) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun ac => ⟨(ac.1 : G) * ac.2, (A ⊔ C).mul_mem (Subgroup.mem_sup_left ac.1.2)
-      (Subgroup.mem_sup_right ac.2.2)⟩) ?_
-  rintro ⟨a, c⟩ ⟨a', c'⟩ h
-  have h' : (a : G) * c = a' * c' := congrArg Subtype.val h
-  have hm : (a' : G)⁻¹ * a ∈ A ⊓ C := by
-    refine ⟨A.mul_mem (A.inv_mem a'.2) a.2, ?_⟩
-    have : (a' : G)⁻¹ * a = c' * (c : G)⁻¹ := by
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, eq_mul_inv_iff_mul_eq]
-      exact h'
-    rw [this]
-    exact C.mul_mem c'.2 (C.inv_mem c.2)
-  rw [hinf, Subgroup.mem_bot] at hm
-  have ha : a = a' := Subtype.ext (inv_mul_eq_one.mp hm).symm
-  subst ha
-  have hc : c = c' := Subtype.ext (mul_left_cancel h')
-  rw [hc]
-
-omit [Finite G] in
 theorem ggLAut_eq_one_of_cent {R : Type} [Group R] (θ : K ⧸ Subgroup.center K ≃* R) {v : G}
     (hv : v ∈ Subgroup.centralizer (K : Set G)) :
     ggLAut K θ ⟨v, Subgroup.centralizer_le_normalizer _ hv⟩ = 1 := by
@@ -510,7 +445,7 @@ theorem ggLAut_eq_one_of_cent {R : Type} [Group R] (θ : K ⧸ Subgroup.center K
     rw [ggLAut_apply, MulAut.one_apply]
     congr 2
     refine Subtype.ext ?_
-    rw [normalizerMonoidHom_coe]
+    rw [nmh_coe]
     rw [(Subgroup.mem_centralizer_iff.mp hv l l.2).symm]
     group
 
@@ -626,8 +561,8 @@ theorem GGL45Config.kg_rk
       _ ≤ Nat.card (ggL45KgE K _ hcfg.kg_B1N) * p * p :=
             Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hker)
       _ = _ := by ring
-  have hzx : IsElemAbelian p (Subgroup.zpowers x) := ggL45_isElemAbelian_zpowers' hcfg.x_pow
-  have hzd : IsElemAbelian p (Subgroup.zpowers d) := ggL45_isElemAbelian_zpowers' hcfg.d_pow
+  have hzx : IsElemAbelian p (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcfg.x_pow
+  have hzd : IsElemAbelian p (Subgroup.zpowers d) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcfg.d_pow
   have hinf1 : R₀' ⊓ Subgroup.zpowers x = ⊥ := by
     rw [eq_bot_iff]
     rintro z ⟨⟨r, hr, rfl⟩, hz⟩
@@ -638,7 +573,7 @@ theorem GGL45Config.kg_rk
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     exact (Commute.zpow_right (hR₀x' a ha : Commute a x) n).eq
   have hE₁ab : IsElemAbelian p (R₀' ⊔ Subgroup.zpowers x) :=
-    TableB.isElemAbelian_sup (TableB.isElemAbelian_map hR₀ K.subtype) hzx hcR₀x
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (TableB.isElemAbelian_map hR₀ K.subtype) hzx hcR₀x
   have hE₁N : R₀' ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (Q' : Set G) :=
     sup_le hR₀NQ ((Subgroup.zpowers_le).mpr hxNQ)
   have hcR₀ : Nat.card R₀' = Nat.card R₀ :=
@@ -648,7 +583,7 @@ theorem GGL45Config.kg_rk
   have hcd : Nat.card (Subgroup.zpowers d) = p := by
     rw [Nat.card_zpowers, orderOf_eq_prime hcfg.d_pow hcfg.d_ne]
   have h1 := TableB.card_le_of_twoLocal hp hTL hE₁N hE₁ab
-  have h2 := ggL45_card_mul_le_card_sup hinf1
+  have h2 := sa_card_mul_le_sup hinf1
   rw [hcR₀, hcx] at h2
   refine ⟨?_, fun hcop => ?_⟩
   · calc Nat.card R₀ * p ≤ _ := h2
@@ -663,13 +598,13 @@ theorem GGL45Config.kg_rk
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact (Subgroup.mem_centralizer_iff.mp hdC r r.2)
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact mul_comm_of_isElemAbelian hcfg.isElemAbelian hcfg.x_mem hcfg.d_mem.1
+        exact Open.IsElemAbelian.comm hcfg.isElemAbelian hcfg.x_mem hcfg.d_mem.1
     have hcE₁d : ∀ a ∈ R₀' ⊔ Subgroup.zpowers x, ∀ c ∈ Subgroup.zpowers d, a * c = c * a := by
       intro a ha c hc
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
       have had : Commute a d := Subgroup.mem_centralizer_singleton_iff.mp (hE₁d ha)
       exact (Commute.zpow_right had n).eq
-    have hE₂ab := TableB.isElemAbelian_sup hE₁ab hzd hcE₁d
+    have hE₂ab := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hE₁ab hzd hcE₁d
     have hdNQ : Subgroup.zpowers d ≤ Subgroup.normalizer (Q' : Set G) := by
       refine (Subgroup.zpowers_le).mpr (Subgroup.centralizer_le_normalizer _ ?_)
       rw [Subgroup.mem_centralizer_iff]
@@ -717,7 +652,7 @@ theorem GGL45Config.kg_rk
           simpa using this
       have hdvd : p ∣ Nat.card (Subgroup.center K) := hord ▸ orderOf_dvd_natCard _
       exact hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-    have h4 := ggL45_card_mul_le_card_sup hinf2
+    have h4 := sa_card_mul_le_sup hinf2
     rw [hcd] at h4
     have hp0 := hp.pos
     have : Nat.card R₀ * p * p ≤ Nat.card (ggL45KgE K _ hcfg.kg_B1N) * p ^ 2 :=

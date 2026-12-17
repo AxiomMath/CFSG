@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PowerMap
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,19 +17,6 @@ variable {G : Type*} [Group G]
 theorem characteristic_of_forall_mem {H : Subgroup G} (h : ∀ φ : MulAut G, ∀ x ∈ H, φ x ∈ H) :
     H.Characteristic :=
   characteristic_iff_le_comap.2 fun φ x hx => h φ x hx
-
-theorem char_apply_mem {H : Subgroup G} (hH : H.Characteristic) (φ : MulAut G) {x : G}
-    (hx : x ∈ H) : φ x ∈ H :=
-  characteristic_iff_le_comap.1 hH φ hx
-
-theorem characteristic_centralizer (K : Subgroup G) [hK : K.Characteristic] :
-    (centralizer (K : Set G)).Characteristic := by
-  refine characteristic_of_forall_mem fun φ x hx => mem_centralizer_iff.2 fun k hk => ?_
-  have hk' : φ.symm k ∈ K := char_apply_mem hK φ.symm hk
-  have h := mem_centralizer_iff.1 hx _ hk'
-  calc k * φ x = φ (φ.symm k * x) := by simp
-    _ = φ (x * φ.symm k) := by rw [h]
-    _ = φ x * k := by simp
 
 theorem characteristic_inf (H K : Subgroup G) [hH : H.Characteristic] [hK : K.Characteristic] :
     (H ⊓ K).Characteristic :=
@@ -71,7 +59,7 @@ theorem commutatorElement_mem_swap {N : Subgroup G} {x g : G} (h : ⁅g, x⁆ �
     · have hc : ⁅y, x⁆ ∈ N := hyN x
       have hcx : Commute x ⁅y, x⁆ := mem_centralizer_iff.1 (hNC hc) x hxC
       have hcy : Commute y ⁅y, x⁆ := mem_centralizer_iff.1 (hNC hc) y hyC
-      rw [mul_pow_eq_of_commute hcx hcy]
+      rw [Commute.mul_pow_eq_pow_mul_pow_mul_commutatorElement_pow_choose_two hcx hcy]
       exact mul_mem (mul_mem hxp hyp) (pow_mem hc _)
   one_mem' := ⟨one_mem C, fun g => by rw [commutatorElement_one_left]; exact one_mem N, by
     rw [one_pow]; exact one_mem N⟩
@@ -129,7 +117,7 @@ theorem thompson_critical_subgroup (hP : IsPGroup p P) :
   by_contra hne
   set C₀ := centralizer (K : Set P) with hC₀def
   set Z := K ⊓ C₀ with hZdef
-  have : C₀.Characteristic := characteristic_centralizer K
+  have : C₀.Characteristic := centralizer_characteristic K
   have : Z.Characteristic := characteristic_inf K C₀
   have hZC₀ : Z ≤ C₀ := inf_le_right
   have hlt : Z < C₀ := lt_of_le_of_ne hZC₀ fun h => hne h.symm
@@ -194,7 +182,7 @@ theorem thompson_critical_subgroup (hP : IsPGroup p P) :
       intro g _ h hh
       exact hZH (commutatorElement_mem_swap ((hHmod h hh).1 g))
   have hHK : H ≤ K := hKmax.2 hHS le_sup_left
-  have hbK : b ∈ K := hHK (mem_sup_right hbX)
+  have hbK : b ∈ K := hHK (Subgroup.mem_sup_right hbX)
   exact hbZ ⟨hbK, hbC₀⟩
 
 end CFSG.SectionRank.Ccomm

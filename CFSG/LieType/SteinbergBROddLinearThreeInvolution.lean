@@ -116,7 +116,7 @@ theorem unique_odd_linear_three_involution_centralizer_component_or_unique_core_
       rw [Nat.card_congr Θ.toEquiv, GL2Three.card_G23]
     have hO2 : (CFSG.pCore 2 (Subgroup.centralizer ({t} : Set (projectiveSL 3 K)))).map
         Θ.toMonoidHom = GL2Three.quatQ := by
-      rw [pCore_map_equiv 2 Θ, GL2Three.pCore_two_eq]
+      rw [pCore_map_iso 2 Θ, GL2Three.pCore_two_eq]
     set t' : Subgroup.centralizer ({t} : Set (projectiveSL 3 K)) :=
       ⟨t, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩ with ht'
     have ht'2 : orderOf t' = 2 := by rw [ht', Subgroup.orderOf_mk, ht]

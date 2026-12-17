@@ -8,6 +8,9 @@ public import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Steps
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,8 +119,8 @@ theorem px_eq_plane3 {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup G}
   have hxPx : x ∈ Px := ⟨hxP, mem_centralizer_singleton_iff.mpr rfl⟩
   have hzPx : z ∈ Px := ⟨hzP, mem_centralizer_singleton_iff.mpr hxz.symm⟩
   set B : Subgroup G := zpowers x ⊔ zpowers z with hBdef
-  have hxB : x ∈ B := mem_sup_left (mem_zpowers x)
-  have hzB' : z ∈ B := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ B := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB' : z ∈ B := Subgroup.mem_sup_right (mem_zpowers z)
   have hBPx : B ≤ Px := sup_le (zpowers_le.mpr hxPx) (zpowers_le.mpr hzPx)
   have hBcent : ∀ y ∈ Px, B ≤ centralizer ({y} : Set G) := by
     intro y hy
@@ -167,12 +170,12 @@ theorem px_eq_plane3 {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup G}
     have hyT : y ∈ normalizer (T : Set G) := hT.normalized hy.1
     have hyC : y ∈ normalizer ((centralizer ({x} : Set G) : Subgroup G) : Set G) :=
       mem_normalizer_centralizer_singleton (mem_centralizer_singleton_iff.mp hy.2)
-    have hyS : y ∈ normalizer (S : Set G) := mem_normalizer_inf_of hyT hyC
+    have hyS : y ∈ normalizer (S : Set G) := WeakClosure81.seven_twelve_root_mem_normalizer_inf hyT hyC
     have hyZ : y ∈ normalizer ((zpowers z : Subgroup G) : Set G) :=
-      centralizer_singleton_le_normalizer_zpowers z
+      ggCentralizer_le_normalizer_zpowers z
         (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hz.centralizes y hy.1))
     rw [← hRcomm]
-    exact mem_normalizer_commutator' hyS hyZ
+    exact mem_normalizer_commutator_of_mem hyS hyZ
   set φ : Px →* MulAut R := (Subgroup.normalizerMonoidHom R).comp (Subgroup.inclusion hPxR)
     with hφdef
   have hφ_apply : ∀ g : Px, φ g = Subgroup.normalizerMonoidHom R ⟨(g : G), hPxR g.2⟩ :=
@@ -183,10 +186,10 @@ theorem px_eq_plane3 {P : Sylow 5 G} {M : Subgroup G} {x z : G} {T : Subgroup G}
     constructor
     · intro hg
       refine ⟨⟨g, hg.1⟩, ?_, rfl⟩
-      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, normalizerMonoidHom_eq_one_iff]
+      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff]
       exact hg.2
     · rintro ⟨h, hh, rfl⟩
-      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, normalizerMonoidHom_eq_one_iff] at hh
+      rw [SetLike.mem_coe, MonoidHom.mem_ker, hφ_apply, RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff] at hh
       exact ⟨h.2, hh⟩
   have hKcard : Nat.card φ.ker = Nat.card K0G := by
     rw [hK0_ker, Subgroup.card_map_of_injective Px.subtype_injective]

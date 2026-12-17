@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockNormal
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockTargets
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimUnitaryLie
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockThreeFivesGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem card_mem_of_hasLeviBlocks {Q : Type} [Group Q] [Finite Q] {𝒯 : Set �
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (βN.ker.map f) with h | h
     · exact (Subgroup.map_eq_bot_iff _).mp h
     · exfalso
-      refine LeviBlock.not_isPGroup_two_of_simple hT fun t => ?_
+      refine LocalAnalysis.WeakClosure81.kbr_not_isPGroup_of_simple hT fun t => ?_
       have ht : t ∈ βN.ker.map f := h ▸ Subgroup.mem_top t
       obtain ⟨n, hn, rfl⟩ := ht
       obtain ⟨e, he⟩ := h2 ⟨n, hn⟩

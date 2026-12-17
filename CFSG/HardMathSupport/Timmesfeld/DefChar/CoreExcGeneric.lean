@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.RPCore
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,7 +19,7 @@ theorem gLAPPrimeCoreOf_centralizer_eq_bot_of_parCharP {Y : Type} [Group Y] [Fin
     (hx : x ∈ (MulAut.conj : Y →* MulAut Y).range) (hxo : orderOf x = p) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({x} : Set (MulAut Y))) = ⊥ := by
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   obtain ⟨y, rfl⟩ := hx
   have hvp : (MulAut.conj y) ^ p = 1 := by rw [← orderOf_dvd_iff_pow_eq_one, hxo]
   have hyp : y ^ p = 1 := by
@@ -44,7 +46,7 @@ theorem gLAPPrimeCoreOf_centralizer_eq_bot_of_parCharP {Y : Type} [Group Y] [Fin
   have hfix : ∀ α : MulAut Y, α * MulAut.conj y = MulAut.conj y * α → α y = y := by
     intro α hα
     apply hinj
-    have := mulAut_conj_conj α y
+    have := mul_conj_mul_inv α y
     rw [← this, hα]
     group
   have hcentc : ∀ α : MulAut Y, α ∈ Subgroup.centralizer ({MulAut.conj y} : Set (MulAut Y)) →
@@ -67,7 +69,7 @@ theorem gLAPPrimeCoreOf_centralizer_eq_bot_of_parCharP {Y : Type} [Group Y] [Fin
       group
   have hchar : IsCharacteristicP p ↥G :=
     hpc R hRne hRp hcore hNne hSyl G hGA hconjG (fun α hα => hα.2)
-  have := normal_range_conj (Y := Y)
+  have := conj_range_normal (D := Y)
   set Rhat : Subgroup ↥G := (R.map (MulAut.conj : Y →* MulAut Y)).subgroupOf G with hRhat
   have hRhatN : Rhat.Normal := by
     refine ⟨fun x hx g => ?_⟩
@@ -77,7 +79,7 @@ theorem gLAPPrimeCoreOf_centralizer_eq_bot_of_parCharP {Y : Type} [Group Y] [Fin
       rw [← hg]
       exact Subgroup.mem_map_of_mem _ hr
     refine Subgroup.mem_subgroupOf.2 ⟨(g : MulAut Y) r, hgr, ?_⟩
-    have := mulAut_conj_conj (g : MulAut Y) r
+    have := mul_conj_mul_inv (g : MulAut Y) r
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [← hrx]
     simpa using this.symm

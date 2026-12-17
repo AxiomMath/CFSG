@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.FLcP0Core
 public import CFSG.Quasithin.Background.FLcP0Mat
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -29,26 +33,6 @@ theorem mem_parab {X : Subgroup G} {n i : ℕ} {W : ℕ → Subgroup G} {x : G} 
 
 theorem parab_le (X : Subgroup G) (n i : ℕ) (W : ℕ → Subgroup G) : parab X n W i ≤ X :=
   inf_le_left
-
-theorem conj_mem_centralizer {H : Subgroup G} {p : G} (hp : p ∈ Subgroup.normalizer (H : Set G))
-    {y : G} (hy : y ∈ Subgroup.centralizer (H : Set G)) :
-    p * y * p⁻¹ ∈ Subgroup.centralizer (H : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  have hh' : p⁻¹ * h * p ∈ H := by
-    have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (H : Set G)).inv_mem hp) h).1 hh
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.1 hy _ hh'
-  calc h * (p * y * p⁻¹) = p * ((p⁻¹ * h * p) * y) * p⁻¹ := by group
-    _ = p * (y * (p⁻¹ * h * p)) * p⁻¹ := by rw [h1]
-    _ = p * y * p⁻¹ * h := by group
-
-theorem isSylowTwoOf_restrict {S P H : Subgroup G} (hS : IsSylowTwoOf S H) (hSP : S ≤ P)
-    (hPH : P ≤ H) : IsSylowTwoOf S P := by
-  refine ⟨hSP, hS.2.1, fun hd => hS.2.2 ?_⟩
-  have h := Subgroup.relIndex_mul_relIndex S P H hSP hPH
-  have h2 : S.relIndex P ∣ S.relIndex H := h ▸ dvd_mul_right _ _
-  exact dvd_trans hd h2
 
 structure P0Setup (L S UL : Subgroup G) (n : ℕ) (W : ℕ → Subgroup G) where
   α : ↥L →* SLt n
@@ -141,7 +125,7 @@ theorem isPGroup_inf_centralizer [Finite G] :
     IsPGroup 2 ↥(parab (L ⊔ S) n W 1 ⊓ Subgroup.centralizer (W 2 : Set G)) := by
   obtain ⟨hK', hKn⟩ := kc_facts D.S_norm D.S2 D.L_le D.S_le D.K2
   have hn2 : 2 < n := by have := D.three_le; omega
-  refine isPGroup_two_of_forall fun x hx => ?_
+  refine isPGroup_of_forall_pow fun x hx => ?_
   have hxP := mem_parab.1 hx.1
   obtain ⟨l, c, hc, hxlc⟩ := D.decomp hxP.1
   have hg : D.α l ∈ Ut n := by
@@ -162,7 +146,7 @@ theorem isPGroup_inf_centralizer [Finite G] :
   have hb' : ((l : G) ^ 2 ^ a) ^ 2 ^ b = 1 := by
     have := congrArg Subtype.val hb
     simpa using this
-  obtain ⟨c', hc', hxm⟩ := exists_pow_mul_of_normal hKn (Subgroup.mem_sup_left l.2) hc
+  obtain ⟨c', hc', hxm⟩ := exists_pow_mul_mem hKn (Subgroup.mem_sup_left l.2) hc
     (2 ^ (a + b))
   have hlm : (l : G) ^ 2 ^ (a + b) = 1 := by
     rw [pow_add, pow_mul, hb']
@@ -180,16 +164,16 @@ theorem inf_centralizer_le_pCoreOf [Finite G] :
       pCoreOf 2 (parab (L ⊔ S) n W 1) := by
   have hn2 : 2 < n := by have := D.three_le; omega
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ D.isPGroup_inf_centralizer
-  refine le_normalizer_of_conj_mem fun p hp y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun p hp y hy => ?_
   refine ⟨(parab (L ⊔ S) n W 1).mul_mem ((parab (L ⊔ S) n W 1).mul_mem hp hy.1)
     ((parab (L ⊔ S) n W 1).inv_mem hp), ?_⟩
   have hpW : p ∈ Subgroup.normalizer (W 2 : Set G) := (mem_parab.1 hp).2 2 (by norm_num) hn2
     (by norm_num)
-  exact conj_mem_centralizer hpW hy.2
+  exact HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hpW hy.2
 
 theorem pCoreOf_le_S [Finite G] : pCoreOf 2 (parab (L ⊔ S) n W 1) ≤ S := by
   have hsyl : IsSylowTwoOf S (parab (L ⊔ S) n W 1) :=
-    isSylowTwoOf_restrict D.syl (D.S_le_parab 1) (parab_le _ _ _ _)
+    ya7_isSylowTwoOf_restrict D.syl (D.S_le_parab 1) (parab_le _ _ _ _)
   refine A4.le_of_normal_of_isSylowTwoOf hsyl (pCoreOf_le 2 _) ?_ (pCoreOf_isPGroup 2 _)
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 _)).2
     (le_normalizer_pCoreOf 2 _)
@@ -254,9 +238,9 @@ theorem pCoreOf_le_centralizer [Finite G] :
   have hwX : (w : G) ∈ X := ⟨w.2, Subgroup.mem_centralizer_iff.2 fun r hr => hwR r hr⟩
   have hXW : X ≤ W 2 := inf_le_left
   have hPX : P ≤ Subgroup.normalizer (X : Set G) := by
-    refine le_normalizer_of_conj_mem fun p hp y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun p hp y hy => ?_
     refine ⟨(Subgroup.mem_normalizer_iff.1 (hPW2 hp) y).1 hy.1, ?_⟩
-    exact conj_mem_centralizer (hPR hp) hy.2
+    exact HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hPR hp) hy.2
   have hXUL : X ≤ UL := hXW.trans (D.W_le 2 (by norm_num) hn2)
   have hSX : S ≤ Subgroup.normalizer (X : Set G) := (D.S_le_parab 1).trans hPX
   have hXdvd : Nat.card ↥X ∣ 4 := by

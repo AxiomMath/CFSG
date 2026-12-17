@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadra
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -14,8 +16,7 @@ namespace CFSG.RankThree.Classical
 
 open Module QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LocalAnalysis.ComponentInitial
 open CFSG.RankThree.Classical2 (orthDerived ProjOrthDerived)
-open CFSG.ComponentClassification.UnbalancedCatalog (even_finrank_of_charTwo
-  exists_hypPairs_normal polar_self_charTwo)
+open CFSG.ComponentClassification.UnbalancedCatalog (even_finrank_of_charTwo exists_hypPairs_normal)
 open scoped commutatorElement
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
@@ -112,7 +113,7 @@ theorem exists_hypPair_tail_decomposition [Finite K] [CharP K 2] [FiniteDimensio
       intro s t hst
       have h1 := congrArg (polar Q u) hst
       rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, polar_zero_right,
-        polar_self_charTwo Q u, mul_zero, zero_add] at h1
+        polar_self_char_two Q u, mul_zero, zero_add] at h1
       have ht : t = 0 := (mul_eq_zero.mp h1).resolve_right huv0
       subst ht
       rw [zero_smul, add_zero] at hst
@@ -136,7 +137,7 @@ theorem exists_hypPair_tail_decomposition [Finite K] [CharP K 2] [FiniteDimensio
     refine ⟨P, 3 + m, by omega, hPo, fun x hx hQx => ?_, Or.inr h2⟩
     rw [← hspan] at hx
     obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hx
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hu, polar_smul_left_eq,
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hu, polar_smul_left_eq,
       polar_smul_right_eq, mul_one] at hQx
     by_cases ht : t = 0
     · subst ht
@@ -170,7 +171,7 @@ theorem orthDerived_eq_and_le_closure (hQ : (polarBilin Q).Nondegenerate)
       · exact absurd ((Submodule.finrank_eq_zero.1 h0) ▸ hx : x ∈ (⊥ : Submodule K V))
           (by rw [Submodule.mem_bot]; exact hx0)
       · exact eq_smul_of_polar_eq_zero_of_finrank_two h2'' (polarNondegOn_tailSpace hP hQ le_rfl)
-          hx hx0 (by rw [polar_self_eq_two_mul, h2', zero_mul]) hy hxy
+          hx hx0 (by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2', zero_mul]) hy hxy
     exact ⟨orthogonal_char_two_derived_elementary hQ hP hr hA hdim,
       orthogonalGroup_le_closure_of_two_eq_zero hP hQ h2' hA hA' (by omega)⟩
   · refine ⟨orthogonal_odd_derived_elementary h2 hQ hT, fun g hg => ?_⟩
@@ -206,7 +207,7 @@ theorem exists_sq_eq_one_of_mem_scalars {g : V ≃ₗ[K] V} (hg : g ∈ scalars 
   obtain ⟨c, hc⟩ := mem_scalars.mp hg
   refine ⟨c, ?_, hc⟩
   have h := map_of_mem hgO a
-  rw [hc, map_smul_eq_sq] at h
+  rw [hc, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h
   have h1 : (c ^ 2 - 1) * Q a = 0 := by rw [sub_mul, h, one_mul, sub_self]
   exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_right ha)
 
@@ -417,3 +418,41 @@ theorem orthogonal_high_Witt_derived_quotient_and_odd_lifts [Finite K] [FiniteDi
     exact hg.map (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)))
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.RankThree.Classical2
+open CFSG.ClassicalGroups.Orthogonal
+
+public theorem orthTLift_center_eq_bot {K : Type} [Field K] [Finite K]
+    {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
+    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
+    Subgroup.center (ProjOrthDerived Q) = ⊥ := by
+  obtain ⟨-, -, -, hsimple, hnonab, -⟩ :=
+    CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
+    (Subgroup.center (ProjOrthDerived Q)) with h | h
+  · exact h
+  · exfalso
+    obtain ⟨c, e, hce⟩ := hnonab
+    exact hce (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top e) c)
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmsdm_r2_omegaGroup_le_orthogonalGroup (f : ℕ) :
+    (CFSG.RankThree.OrthogonalInvolutions.omegaGroup (Spin.quadPlus 2 (GaloisField 2 f))
+        (Spin.nondegenerate_polarBilin_quadPlus 2 (GaloisField 2 f))) ≤
+            (TauCeti.QuadraticMap.orthogonalGroup (Spin.quadPlus 2 (GaloisField 2 f))) := by
+  intro x hx
+  have hx' : x ∈ TauCeti.QuadraticMap.orthogonalGroup (Spin.quadPlus 2 (GaloisField 2 f)) :=
+    (CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup.mp hx).1
+  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff] at hx' ⊢
+  exact hx'
+
+end CFSG.StandardType.ClassicalPosition

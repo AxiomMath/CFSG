@@ -57,10 +57,10 @@ theorem rationalComponent_ne_of_forall_iterate_ne
   intro heq
   have hle : rationalComponent S.ρ S.Γ (rootCharHom a) i ≤
       rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i) :=
-    (commutator_le_self_of_subgroup _).trans inf_le_left
+    (Subgroup.commutator_le_self _).trans inf_le_left
   have hle' : rationalComponent S.ρ S.Γ (rootCharHom a) i' ≤
       rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i') :=
-    (commutator_le_self_of_subgroup _).trans inf_le_left
+    (Subgroup.commutator_le_self _).trans inf_le_left
   have habel : ∀ x y : ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i),
       x * y = y * x := by
     intro x y
@@ -84,7 +84,7 @@ section F4A2A2
 open CFSG.LieType.Steinberg.Adjoint
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
 
-private theorem langF4_a2a2_two_comp_aux
+public theorem langF4_a2a2_two_comp_aux
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.F4 L p₀)
     {a : Fin Tag.F4.rank → Lˣ} (hT : rootDiagUnit Tag.F4 a ∈ S.D.torus) (hap : ∀ j, a j ^ 3 = 1)
     (h1 : rootDiagUnit Tag.F4 a ≠ 1) {ω : Lˣ} {k : Fin Tag.F4.rank → ℕ} (hω3 : ω ^ 3 = 1)
@@ -168,18 +168,6 @@ private theorem langF4_a2a2_two_comp_aux
   exact ⟨j, hQSj, rationalComponent_ne_of_forall_iterate_ne S hT j i hno hQSj⟩
 
 end F4A2A2
-
-theorem langF4_a2a2_two_comp
-    {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.F4 L p₀)
-    {a : Fin Tag.F4.rank → Lˣ} (hT : rootDiagUnit Tag.F4 a ∈ S.D.torus) (hap : ∀ j, a j ^ 3 = 1)
-    (h1 : rootDiagUnit Tag.F4 a ≠ 1) {ω : Lˣ} {k : Fin Tag.F4.rank → ℕ} (hω3 : ω ^ 3 = 1)
-    (hω1 : ω ≠ 1) (hak : ∀ j, a j = ω ^ k j)
-    (hk : CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.KernelA2A2 k)
-    (hq : 4 ≤ S.D.q) (i : KernelComponent (rootCharHom a)) :
-    ∃ j : KernelComponent (rootCharHom a),
-      CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) j) ∧
-        rationalComponent S.ρ S.Γ (rootCharHom a) j ≠ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
-  exact langF4_a2a2_two_comp_aux S hT hap h1 hω3 hω1 hak hk hq i
 
 end CFSG.StandardType.LangRat
 

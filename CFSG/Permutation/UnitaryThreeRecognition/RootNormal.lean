@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.CentralTorusOrbit
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 

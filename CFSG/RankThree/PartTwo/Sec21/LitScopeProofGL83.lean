@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AS76InvolutionsCentralizeThree
 import CFSG.RankThree.PartTwo.KFacts.KS21TwoCentralMain
 public import CFSG.RankThree.PartTwo.Sec21.Item231
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +58,7 @@ theorem rank3II_23_4_of_gl83Simple (h231 : Item231) (h233 : Item233)
     have h3 : 3 ∣ Nat.card (C ⊓ nGroup A : Subgroup G) :=
       (dvd_pow_self 3 (by omega)).trans
         (CFSG.RankThreeEvenClassification.Helpers.prime_power_pRank_dvd_card 3 Nat.prime_three _)
-    have hSE' := glbStronglyEmbedded_subgroupOf_inf hSE hCN h3
+    have hSE' := AGLEmbeddingD2.McLaughlin.glbStronglyEmbedded_subgroupOf_inf hSE hCN h3
     have hz1 : (z' : G) ≠ 1 := by
       intro h1
       have h1' : z' = 1 := Subtype.ext h1
@@ -69,7 +73,7 @@ theorem rank3II_23_4_of_gl83Simple (h231 : Item231) (h233 : Item233)
         have hg : g ∈ C := hC ▸ Subgroup.mem_top g
         exact Subgroup.mem_centralizer_singleton_iff.mp hg
       have := hG.isSimpleGroup
-      rwa [center_eq_bot_of_simple hG.nonabelian, Subgroup.mem_bot] at hcen
+      rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hG.nonabelian, Subgroup.mem_bot] at hcen
     have hK : CFSG.IsKGroup C := (hG.toTheoremFourHyp.sectionFourHyp hCtop).kGroup
     have hrank' : 2 ≤ CFSG.Open.pRank 3 ((C ⊓ nGroup A).subgroupOf C) :=
       hrankG.trans (pRank_le_pRank_subgroupOf Nat.prime_three inf_le_left)
@@ -90,7 +94,7 @@ theorem rank3II_23_4_of_gl83Simple (h231 : Item231) (h233 : Item233)
   ·
     intro x hxN hx2
     obtain ⟨y0, hy0⟩ : ∃ y : iGroup A, orderOf y = 3 := by
-      obtain ⟨E', hE'C, hE'e, hE'c⟩ := CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3
+      obtain ⟨E', hE'C, hE'e, hE'c⟩ := PreuniquenessRankFour.Helpers.pRank_attained 3
         Nat.prime_three (Subgroup.centralizer ({z'} : Set (iGroup A)))
       have hE'1 : E' ≠ ⊥ := by
         intro hb
@@ -102,7 +106,7 @@ theorem rank3II_23_4_of_gl83Simple (h231 : Item231) (h233 : Item233)
       exact ⟨(y : iGroup A), orderOf_eq_prime (hE'e.2 y y.2) (fun h => hy1 (Subtype.ext h))⟩
     have hxn : x ∈ Subgroup.normalizer ((iGroup A : Subgroup G) : Set G) := hxN
     let φ : MulAut (iGroup A) := ((MulAut.conj x).subgroupMap (iGroup A)).trans
-      (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer hxn))
+      (MulEquiv.subgroupCongr (map_conj_eq_self hxn))
     have hφ : ∀ y : iGroup A, ((φ y : iGroup A) : G) = x * y * x⁻¹ := fun y => rfl
     have hφ2 : φ ^ 2 = 1 := by
       ext y

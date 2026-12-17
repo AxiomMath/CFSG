@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ExcComp
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cInspF4
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -105,7 +106,7 @@ theorem s2019ExcCompCenterQ_holds : S2019ExcCompCenterQ := by
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _),
       ← _root_.commutator_def] at h
   have hJQ : CFSG.IsQuasisimple ↥J := ⟨Group.isPerfect_def.2 hJq.1, hJq.2,
-    CFSG.LocalAnalysis.GLTheoremA.H1431c.exists_ne_comm_of_simple_perfect hperfQ⟩
+    exists_ne_comm hperfQ⟩
   have hcen := fun {t : StatedLieTag} {n f : ℕ}
       (hm : CFSG.Models.LieModel (↥J ⧸ Subgroup.center ↥J) t n q f) =>
     eq_of_dvd_card_center hJQ hq hq2 hm hqZ

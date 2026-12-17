@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section123
 public import CFSG.GH74.Uniqueness.Section122Bender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,7 +88,7 @@ theorem zHull_eq_L_of_le
     have hcard : Nat.card (↥(zHull Z F) ⧸ center ↥(zHull Z F)) ≤ Nat.card ↥c.L := by
       rw [h.bender.card_eq, hB.bender.card_eq]
     have hsurj : Function.Surjective ι := (hιinj.bijective_of_nat_card_le hcard).2
-    have hodd := A2.odd_card_center_of_benderSub hB
+    have hodd := Cor166.benderSub_odd_card_center hB
     refine le_antisymm ((closure_le _).mpr ?_) hLv
     rintro s ⟨hsZ, hsF⟩
     have hsF' : s ∈ zHull Z F := subset_closure ⟨hsZ, hsF⟩
@@ -119,7 +121,7 @@ theorem zHull_eq_L_of_le
     have haa1 : a * a = 1 := by
       rw [ha, ← map_mul, hll, map_one]
     rw [haa1, one_mul] at h1
-    have ho1 := eq_one_of_mem_of_sq_eq_one hodd hc h1
+    have ho1 := eq_one_of_mul_self_of_odd hodd hc h1
     have hsl : (⟨s, hsF'⟩ : ↥(zHull Z F)) = a := by
       rw [hbo, ho1, mul_one]
     have hsl' : s = (l : X) := congrArg Subtype.val hsl
@@ -171,7 +173,7 @@ theorem centralizer_le_of_mem_J
 theorem cenHull_eq_L
     (S : ZDSetup X Z M) {c : Ctx12 Z M} {n : ℕ} (h : LData c n 2) {v : X}
     (hv : v ∈ centralizer (c.L : Set X)) (hv1 : v ≠ 1) : cenHull Z v = c.L :=
-  zHull_eq_L_of_le S h (A2.centralizer_ne_top S hv1)
+  zHull_eq_L_of_le S h (ZDSetup.sec126_centralizer_singleton_ne_top S hv1)
     (fun y hy => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hv y hy))
 
 omit [Finite X] in

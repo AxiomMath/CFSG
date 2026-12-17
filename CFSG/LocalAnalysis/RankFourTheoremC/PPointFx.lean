@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointTriple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem fx_ne_one (h : FxData f x) {u : F} (hu : u ≠ 0) {e : ℕ} (he : e ≤ 
 
 theorem fx_mem_zpowers [CharP F 3] (h : FxData f x) {u v : F} {e : ℕ} (he : e ≤ 1) (hv : v ≠ 0)
     (hmem : f v * x ^ e ∈ zpowers (f u * x ^ e)) : v = u ∨ (e = 0 ∧ v = -u) := by
-  rcases mem_zpowers_of_pow_three (h.fx_pow_three u e) hmem with h1 | h2 | h3'
+  rcases eq_one_or_self_or_inv (h.fx_pow_three u e) hmem with h1 | h2 | h3'
   · exact absurd h1 (h.fx_ne_one hv he)
   · left
     exact h.inj (mul_right_cancel h2)

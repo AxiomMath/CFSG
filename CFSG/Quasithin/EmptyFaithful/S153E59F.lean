@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59E
 public import CFSG.Quasithin.EmptyFaithful.S153E59C
 public import CFSG.Quasithin.EmptyFaithful.S153E59D
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,12 +19,6 @@ section O2
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem oTwoUpper_subgroupOf {X Y : Subgroup G} (hXY : X ≤ Y) :
-    (oTwoUpper X).subgroupOf Y = oTwoUpper (X.subgroupOf Y) := by
-  have h1 := oTwoUpper_map Y.subtype (X.subgroupOf Y)
-  rw [Subgroup.map_subgroupOf_eq_of_le hXY] at h1
-  rw [h1, map_subtype_subgroupOf']
-
 end O2
 
 section Star
@@ -32,7 +27,7 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
 theorem map_rho_oTwoUpper (cx : Ctx15350 T Mc M V₁ V₂ t) :
     ((oTwoUpper Mc).subgroupOf Mc).map (rho cx) = oTwoUpper (HStar153 T M V₁ Mc) := by
-  rw [oTwoUpper_subgroupOf (le_refl Mc), Subgroup.subgroupOf_self, ← oTwoUpper_map,
+  rw [H13.A7.oTwoUpper_subgroupOf (le_refl Mc), Subgroup.subgroupOf_self, ← oTwoUpper_map,
     ← MonoidHom.range_eq_map, range_rho]
 
 theorem mem_tilde_conj_iff (cx : Ctx15350 T Mc M V₁ V₂ t) {U₁ : Subgroup G} {g : G} (hg : g ∈ Mc)

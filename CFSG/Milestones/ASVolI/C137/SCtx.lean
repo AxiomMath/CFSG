@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C137.SOff
 public import CFSG.Milestones.ASVolI.C137.SFin
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Off
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -72,7 +74,7 @@ omit [Finite G] in
 theorem hRX : pCoreOf 2 P ≤ X := (CFSG.LieType.BorelTits.pCoreOf_le 2 P).trans h.hPX.le
 
 omit h in
-theorem hR2 : IsPGroup 2 (pCoreOf 2 P) := isPGroup_pCoreOf_two_gc P
+theorem hR2 : IsPGroup 2 (pCoreOf 2 P) := LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.pCoreOf_two_isPGroup P
 
 theorem hUR : U ≤ pCoreOf 2 P := (C124.le_pCoreOf_of_reduced h.hred).trans h.hQR
 
@@ -84,7 +86,7 @@ theorem hOLQ : pCoreOf 2 L ≤ pCoreOf 2 X := by
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
 
 theorem hOLC : pCoreOf 2 L ≤ centralizer (U : Set G) :=
-  h.hOLQ.trans (C124.pCoreOf_le_centralizer h.hred)
+  h.hOLQ.trans (H13.U3.pCoreOf_le_centralizer_of_reduced h.hred)
 
 omit [Finite G] in
 theorem hLN : L ≤ normalizer (U : Set G) := h.hLX.trans h.hXN
@@ -152,7 +154,7 @@ theorem mem_cent {x : G} (hx : x ∈ X)
     rw [← hb]
     exact hcomm l hlL hlN
   have hψ : burnsideC137_ψ h.hs h.hU a = 1 := by
-    apply burnsideC137_center_triv
+    apply Quasithin.l3_eq_one_of_central
     intro γ
     obtain ⟨b, rfl⟩ := (burnsideC137_ψ h.hs h.hU).surjective γ
     rw [← map_mul, ← map_mul, hcent b]
@@ -178,8 +180,8 @@ theorem exists_L {x : G} (hx : x ∈ X) : ∃ l ∈ L, l⁻¹ * x ∈ centralize
         y * ((l' : G)⁻¹ * m⁻¹ * (l' : G)⁻¹⁻¹) * y⁻¹ := by
       rw [hm]; group
     rw [e]
-    exact C124.conj_mem_centralizer_of_le h.hXN (h.hLX hy)
-      (C124.conj_mem_centralizer_of_le h.hXN (X.inv_mem hl'X) (Subgroup.inv_mem _ hmC))
+    exact conj_mem_centralizer_of_le h.hXN (h.hLX hy)
+      (conj_mem_centralizer_of_le h.hXN (X.inv_mem hl'X) (Subgroup.inv_mem _ hmC))
   have : (l₀ * (l' : G))⁻¹ * (l₀ * t) = (l' : G)⁻¹ * t := by group
   rw [this]
   exact hc
@@ -229,7 +231,7 @@ theorem offImg (hst : IsStableFF (autI h.hU X) (C124.offenderImagesConjIn h.hU X
     exact hoff.2.2.1.2 b hb
   have hc : Nat.card (IntMod U h.hU) ≤ Nat.card (autI h.hU A) * Nat.card (fixV (autI h.hU A)) := by
     have := hoff.2.2.2 ⊥ bot_le
-    rw [Subgroup.card_bot, one_mul, B5.fixV_bot_eq_top, Subgroup.card_top] at this
+    rw [Subgroup.card_bot, one_mul, CGT.PushingUpLit.CGT6.fixV_bot, Subgroup.card_top] at this
     exact this
   exact ⟨hBL, burnsideC137_offender h.hs h.hU hBL hA1 hsq hc⟩
 

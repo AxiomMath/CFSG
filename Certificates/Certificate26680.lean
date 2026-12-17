@@ -9,6 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate26680 : CFSG.EvenSporadicStandard.Solomon78.suzRowCheck = true := KernelSpor.S26680.check26680
-
 end Certificates

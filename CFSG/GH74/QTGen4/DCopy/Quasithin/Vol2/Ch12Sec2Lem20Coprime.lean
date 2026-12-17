@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem20Coprime
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem20Pick
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL4S331
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 public section
 
@@ -61,7 +63,7 @@ theorem coprimePick_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     rw [hpq]
     exact hZq r hr hrH
 
-  obtain ⟨v₀, hv₀V, hv₀O⟩ := IsConcreteLE.not_le_iff_exists.mp (h12218 G T L V hyp hNE H hHs)
+  obtain ⟨v₀, hv₀V, hv₀O⟩ := not_le_iff_exists_mem_notMem.mp (h12218 G T L V hyp hNE H hHs)
   have hv₀H : v₀ ∈ H := hTH (hVT hv₀V)
   have hv₀1 : v₀ ≠ 1 := fun h0 => hv₀O (h0 ▸ Subgroup.one_mem _)
   obtain ⟨y, hyH, hy1, hyodd, hyinv⟩ :
@@ -104,7 +106,7 @@ theorem coprimePick_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     have := (Subgroup.mem_normalizer_iff.mp (hTV (T.inv_mem htT)) v₀).mp hv₀V
     simpa using this
   have hhH : h ∈ H := H.mul_mem (H.mul_mem (H.inv_mem (hTH htT)) hh₀H) (hTH htT)
-  have hhp : h ^ p = 1 := by rw [hh, inv_conj_pow, hh₀p, mul_one, inv_mul_cancel]
+  have hhp : h ^ p = 1 := by rw [hh, conj_pow_inv, hh₀p, mul_one, inv_mul_cancel]
   have hh1 : h ≠ 1 := by
     intro h0
     have h0' : h₀ = 1 := by
@@ -157,7 +159,7 @@ theorem coprimePick_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     have e : v * (h⁻¹ * v * h) = h ^ 2 := by
       calc v * (h⁻¹ * v * h) = (v * h⁻¹ * v) * h := by group
         _ = h ^ 2 := by rw [hvh', pow_two]
-    have hw2 : (h⁻¹ * v * h) ^ 2 = 1 := by rw [inv_conj_pow, hv2, mul_one, inv_mul_cancel]
+    have hw2 : (h⁻¹ * v * h) ^ 2 = 1 := by rw [conj_pow_inv, hv2, mul_one, inv_mul_cancel]
     have h4 : h ^ 4 = 1 := by
       calc h ^ 4 = (v * (h⁻¹ * v * h)) ^ 2 := by rw [e, ← pow_mul]
         _ = v ^ 2 * (h⁻¹ * v * h) ^ 2 := hc.mul_pow 2
@@ -179,11 +181,11 @@ theorem coprimePick_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
         ((Subgroup.normalizer (V : Set G)).inv_mem (Subgroup.le_normalizer hvV)) hN
       simpa using this
     have h3 : h⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
-      mem_of_sq_mem hpodd (by rw [inv_pow, hhp, inv_one]) h2
+      CFSG.mem_of_sq_mem hpodd (by rw [inv_pow, hhp, inv_one]) h2
     exact hhN (by simpa using (Subgroup.normalizer (V : Set G)).inv_mem h3)
 
   set A := CFSG.conjugate V h with hAdef
-  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => Lem21Post.mem_conjugate_iff
+  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => ASVolI.ChIJK.burnsideI2BN_mem_conjugate
 
   have hU0ne : ASInputs.tiU V A ≠ ⊥ := by
     have hZV := Lem7.omegaOneCenter_inf_ne_bot hyp.sylow.1 hVT hTV hyp.irrPlus.2.1 hV2
@@ -236,7 +238,7 @@ theorem coprimePick_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
   have hTIV : IsTISetIn V ⊤ := by
     refine ⟨le_top, fun g _ hg => ?_⟩
     rcases hTI g with h1 | h1
-    · exact absurd (Lem20Pick.mem_normalizer_of_conjugate_eq h1) hg
+    · exact absurd (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1) hg
     · exact h1
   have hAV : A ≠ V := fun h1 => hvN (h1 ▸ Subgroup.le_normalizer hvV)
   have hVA : V ⊓ A = ⊥ := (hTI h).resolve_left hAV
@@ -251,12 +253,12 @@ theorem coprimePick_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     have hk : ∀ y : G, (h * g * h⁻¹) * (h * y * h⁻¹) * (h * g * h⁻¹)⁻¹ =
         h * (g * y * g⁻¹) * h⁻¹ := fun y => by group
     have hy2' : h * x * h⁻¹ ∈ CFSG.conjugate V (h * g * h⁻¹) := by
-      rw [Lem21Post.mem_conjugate_iff, hk]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hk]
       exact hy2
     rcases hTI (h * g * h⁻¹) with h1 | h1
     · exfalso
       apply hg
-      have hkN := Lem20Pick.mem_normalizer_of_conjugate_eq h1
+      have hkN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1
       rw [Subgroup.mem_normalizer_iff] at hkN ⊢
       intro y
       rw [hAmem, hAmem, ← hk]

@@ -73,7 +73,7 @@ theorem uc22s13xm_exists_sylow {p : ℕ} (hp : p.Prime) {K : Subgroup G} {x : G}
   have : Fact p.Prime := ⟨hp⟩
   have hZ : IsPGroup p (zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-  obtain ⟨P, hP, hxP⟩ := UC6.exists_isSylowOf_ge (zpowers_le.mpr hxK) hZ
+  obtain ⟨P, hP, hxP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (zpowers_le.mpr hxK) hZ
   have hxP' : x ∈ P := hxP (mem_zpowers x)
   exact ⟨P, hP, hxP', Subgroup.subset_closure ⟨hxP', by rw [← hx]; exact pow_orderOf_eq_one x⟩⟩
 
@@ -130,7 +130,7 @@ theorem uc22s13xm_pRank_sup {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp : p.Pr
 theorem uc22s13xm_one_le_pRank_zpowers {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prime)
     {y : Q} (hy : orderOf y = p) : 1 ≤ CFSG.Open.pRank p (zpowers y) := by
   refine CFSG.SectionRank.le_pRank hp.one_lt le_rfl
-    (CFSG.Open.isElemAbelian_zpowers (by rw [← hy]; exact pow_orderOf_eq_one y)) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hy]; exact pow_orderOf_eq_one y)) ?_
   rw [Nat.card_zpowers, hy, pow_one]
 
 theorem uc22s13xm_succ_le_pRank {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M K : Subgroup G}

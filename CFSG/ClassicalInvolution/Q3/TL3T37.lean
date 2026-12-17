@@ -16,11 +16,6 @@ section Model
 
 variable {n : ℕ}
 
-theorem zBar_congr {α β : Finset (Fin n)} (e : α = β) (h : α.card = 4) (h' : β.card = 4) :
-    zBar α h = zBar β h' := by
-  subst e
-  rfl
-
 theorem aut_vec_eq_conj (hn : 5 ≤ n) (θ : MulAut ↥(TL4.aeModel n)) {σ : Equiv.Perm (Fin n)}
     (hσ : ∀ τ : alternatingGroup (Fin n), (autAlt hn θ τ : Equiv.Perm (Fin n)) = σ * τ * σ⁻¹)
     {γ : Finset (Fin n)} (hγ : γ.card = 4) (hσγ : γ.map σ.toEmbedding = γ)
@@ -57,7 +52,7 @@ theorem aut_vec_eq_conj (hn : 5 ≤ n) (θ : MulAut ↥(TL4.aeModel n)) {σ : Eq
   have hsz : s⁻¹ * zBar γ hγ * s = zBar γ hγ := by
     have h1 : s * zBar γ hγ * s⁻¹ = zBar γ hγ := by
       rw [hs, conj_zBar_ofPerm σ γ hγ (by rw [Finset.card_map]; exact hγ)]
-      exact zBar_congr hσγ _ _
+      exact PhilipHall.Frame.TwinPerpV3.A6c.zBar_congr hσγ _ _
     conv_lhs => rw [← h1]
     group
   have hzδ : ∀ (δ : Finset (Fin n)) (hδ : δ.card = 4),
@@ -102,10 +97,6 @@ theorem aut_vec_eq_conj (hn : 5 ≤ n) (θ : MulAut ↥(TL4.aeModel n)) {σ : Eq
   have e : ((θ w : ↥(TL4.aeModel n)) : AEQ n) = MulAut.conj s (w : AEQ n) := hw
   rw [e, MulAut.conj_apply]
 
-theorem embed_ofVec (ι : Fin 4 ↪ Fin n) (w : Fin 4 → ZMod 2) :
-    embed ι (ofVec w) = ofVec (embedVec ι w) :=
-  Wr.ext rfl (embedPerm_one ι)
-
 theorem actV_embedVec_of_fix {ι : Fin 4 ↪ Fin n} {σ : Equiv.Perm (Fin n)}
     (hσ : ∀ i, σ (ι i) = ι i) (w : Fin 4 → ZMod 2) : actV σ (embedVec ι w) = embedVec ι w := by
   funext x
@@ -120,19 +111,6 @@ theorem actV_embedVec_of_fix {ι : Fin 4 ↪ Fin n} {σ : Equiv.Perm (Fin n)}
       have := congrArg σ hi
       rwa [Equiv.apply_symm_apply, hσ] at this
     rw [embedVec_of_not_mem ι w hx, embedVec_of_not_mem ι w hx']
-
-theorem map_eq_of_fix {σ : Equiv.Perm (Fin n)} {γ : Finset (Fin n)} (hσ : ∀ x ∈ γ, σ x = x) :
-    γ.map σ.toEmbedding = γ := by
-  ext y
-  rw [Finset.mem_map_equiv]
-  constructor
-  · intro h
-    have e := hσ _ h
-    rw [Equiv.apply_symm_apply] at e
-    rw [e]
-    exact h
-  · intro h
-    rwa [show σ.symm y = y by rw [Equiv.symm_apply_eq, hσ y h]]
 
 theorem exists_mem_list_of_mem_memBar {γ : Finset (Fin n)} {hγ : γ.card = 4} {c : Bool}
     {x : AEQ n} (hx : x ∈ memBar γ hγ c) :
@@ -177,7 +155,7 @@ theorem aut_fix_twin (hn : 5 ≤ n) (θ : MulAut ↥(TL4.aeModel n)) (hθ : ∃ 
   have hkw : k * k'⁻¹ = ofVec w := Wr.ext rfl (by rw [mul_perm, inv_perm, hkk', mul_inv_cancel]; rfl)
   have hv : mkQ n (embed (emb γ hγ) k) =
       mkQ n (ofVec (embedVec (emb γ hγ) w)) * mkQ n (embed (emb γ hγ) k') := by
-    rw [← embed_ofVec, ← hkw, ← map_mul, ← map_mul, inv_mul_cancel_right]
+    rw [← TL4.embed_ofVec, ← hkw, ← map_mul, ← map_mul, inv_mul_cancel_right]
   have hvm : mkQ n (ofVec (embedVec (emb γ hγ) w)) ∈ TL4.aeModel n := by
     have h1 := memBar_le_aeModel γ hγ (!b) hx
     have h2 := memBar_le_aeModel γ hγ b hx'
@@ -343,7 +321,7 @@ theorem aut_fix_yBar (hn : 5 ≤ n) (hn6 : n ≠ 6) (θ : MulAut ↥(TL4.aeModel
     have hx := mkQ_embed_mem_memBar (γ := α) (hγ := hα) hk
     have hx' := mkQ_embed_mem_memBar (γ := α) (hγ := hα) hk'
     have e : vbar n (pairVec (ι i) (ι j)) = mkQ n (embed ι k) * mkQ n (embed ι k') := by
-      rw [← map_mul, ← map_mul, hkk', embed_ofVec, embedVec_pairVec]
+      rw [← map_mul, ← map_mul, hkk', TL4.embed_ofVec, embedVec_pairVec]
       rfl
     have hm : vbar n (pairVec (ι i) (ι j)) ∈ TL4.aeModel n := by
       rw [e]

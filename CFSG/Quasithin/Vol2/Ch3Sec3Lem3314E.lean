@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3314D
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -255,70 +256,12 @@ theorem Coord.of_directSum
 
 theorem u4_pow_four : u4 ^ 4 = 1 := by decide +kernel
 
-theorem sq_eq_one_of_stated_two {K : Type} [Field K] (h2 : (2 : K) = 0)
-    (g : ↥(StatedSL 2 K)) (hg : g ^ 4 = 1) : g ^ 2 = 1 := by
-  have hdet : ((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-    have hle : StatedSL 2 K ≤ (Matrix.GeneralLinearGroup.det : GL (Fin 2) K →* Kˣ).ker := by
-      rw [StatedSL, Subgroup.closure_le]
-      intro A hA
-      rw [SetLike.mem_coe, MonoidHom.mem_ker]
-      exact Units.ext (by simpa using hA)
-    have h1 := hle g.2
-    rw [MonoidHom.mem_ker] at h1
-    simpa using congrArg Units.val h1
-  set A : Matrix (Fin 2) (Fin 2) K := ((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) with hA
-  set t : K := A 0 0 + A 1 1 with ht
-  have hsq : A * A = t • A + 1 := by
-    rw [Matrix.det_fin_two] at hdet
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply,
-        smul_eq_mul, Matrix.one_apply, Fin.isValue, Fin.zero_eta, Fin.mk_one, ht] <;>
-      simp <;> first | ring1 | linear_combination (-1 : K) * hdet - h2
-  have h4 : A * A * (A * A) = 1 := by
-    have := congrArg (fun x : ↥(StatedSL 2 K) => ((x : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K))
-      hg
-    simpa [pow_succ, mul_assoc, hA] using this
-  have htt : t + t = 0 := by rw [← two_mul, h2, zero_mul]
-  have hexp : A * A * (A * A) = t ^ 2 • (A * A) + 1 := by
-    calc A * A * (A * A) = (t • A + 1) * (t • A + 1) := by rw [hsq]
-      _ = t ^ 2 • (A * A) + (t + t) • A + 1 := by
-          simp only [add_mul, mul_add, smul_mul_smul_comm, one_mul, mul_one]
-          module
-      _ = t ^ 2 • (A * A) + 1 := by rw [htt, zero_smul, add_zero]
-  have hz : t ^ 2 • (A * A) = 0 := add_eq_right.1 (hexp.symm.trans h4)
-  have hAA : A * A ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h4
-    exact zero_ne_one h4
-  have ht0 : t = 0 := by
-    rcases smul_eq_zero.1 hz with h | h
-    · exact pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h
-    · exact absurd h hAA
-  have hA2 : A * A = 1 := by rw [hsq, ht0, zero_smul, zero_add]
-  apply Subtype.ext
-  apply Units.ext
-  simpa [pow_two, hA] using hA2
-
-theorem two_eq_zero_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h0
-  push_cast at h0
-  have hn : n ≠ 0 := by
-    rintro rfl
-    have h1 : Nat.card K = 1 := by simpa using hK
-    have := Finite.one_lt_card (α := K)
-    omega
-  exact pow_eq_zero_iff hn |>.mp h0
-
 theorem orderOf_u4 : orderOf u4 = 4 :=
   (orderOf_eq_iff (by norm_num)).mpr ⟨u4_pow_four, by decide +kernel⟩
 
 theorem not_binaryNaturalSL_two (e : ↥H ≃* L3.Γ) (n : ℕ) : ¬ BinaryNaturalSL H U Z 2 n := by
   rintro ⟨K, _, _, hK, π₀, hπ⟩
-  have h2 := two_eq_zero_of_card hK
+  have h2 := two_eq_zero_of_natCard_pow hK
   let π : ↥(StatedSL 2 K) →* ↥H := π₀
   have hπs : Function.Surjective π := hπ.1
   obtain ⟨g, hg⟩ := hπs (e.symm u4)
@@ -330,7 +273,7 @@ theorem not_binaryNaturalSL_two (e : ↥H ≃* L3.Γ) (n : ℕ) : ¬ BinaryNatur
     exact orderOf_dvd_of_pow_eq_one h1
   obtain ⟨m, hm⟩ := h4
   have hgm : (g ^ m) ^ 4 = 1 := by rw [← pow_mul, mul_comm, ← hm, pow_orderOf_eq_one]
-  have hgm2 : g ^ (m * 2) = 1 := by rw [pow_mul]; exact sq_eq_one_of_stated_two h2 (g ^ m) hgm
+  have hgm2 : g ^ (m * 2) = 1 := by rw [pow_mul]; exact KG12618.sq_eq_one_of_pow_four_sl2 h2 (g ^ m) hgm
   have hd := orderOf_dvd_of_pow_eq_one hgm2
   rw [hm] at hd
   have hm0 : 0 < m := by

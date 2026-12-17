@@ -133,3 +133,34 @@ theorem conj_tor (S : StdData K E p) (k : Fin 3) (a : Fin 3 → ZMod p) :
   · simp [conjCoord_apply, tor_apply, flipVec, h]
 
 end CFSG.RankThree.PartOne.KFR4
+
+end
+
+namespace CFSG.RankThree.PartOne.KFR4.Wey
+variable {p : ℕ}
+
+public theorem flipVec_flipVec (k : Fin 3) (a : Fin 3 → ZMod p) : flipVec k (flipVec k a) = a := by
+  funext m
+  by_cases h : m = k
+  · subst h
+    simp [flipVec]
+  · simp [flipVec, h]
+
+end CFSG.RankThree.PartOne.KFR4.Wey
+
+namespace CFSG.RankThree.PartOne.KFR4.Blk
+open QuadraticMap
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {K : Type} {E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
+
+public theorem conjCoord_mem_O (D : EvenNormPlane K E) (k : Fin 3) :
+    conjCoord D k ∈ TauCeti.QuadraticMap.orthogonalGroup (Qs D) := by
+  refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.2 fun v => ?_
+  rw [Qs_apply, Qs_apply, conjCoord_apply]
+  congr 1
+  refine Finset.sum_congr rfl fun l _ => ?_
+  by_cases hl : l = k
+  · simp only [hl, ↓reduceIte, N_sigma]
+  · simp only [hl, ↓reduceIte]
+
+end CFSG.RankThree.PartOne.KFR4.Blk

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalFrame
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -86,10 +87,6 @@ private theorem zmod_eq_two_of_ne_zero_ne_one {a : ZMod 3} (h0 : a ≠ 0) (h1 : 
   revert a
   decide
 
-private theorem zmod_two_mul_eq_neg (a : ZMod 3) : (2 : ZMod 3) * a = -a := by
-  revert a
-  decide
-
 @[expose] def signLE (K : Type) [Field K] (ε : Fin 3 → ZMod 3) : ModelSpace K ≃ₗ[K] ModelSpace K :=
   (LinearEquiv.piCongrRight fun i =>
     if ε i = 1 then LinearEquiv.refl K (K × K) else flipPlane K).prodCongr
@@ -124,7 +121,7 @@ theorem signLE_mul_cmEquiv_mul_inv (ε : Fin 3 → ZMod 3) (hε : ∀ i, ε i �
       by_cases h : ε i = 1
       · simp [h]
       · have hε2 : ε i = 2 := zmod_eq_two_of_ne_zero_ne_one (hε i) h
-        have hmul : ε i * v i = -(v i) := by rw [hε2]; exact zmod_two_mul_eq_neg (v i)
+        have hmul : ε i * v i = -(v i) := by rw [hε2]; exact two_mul_eq_neg (v i)
         simp only [ite_eq_right h]
         rw [← mul_apply_eq_comp, flipPlane_mul_rotPow, mul_apply_eq_comp, hmul]
     · simp [signLE_apply, cmEquiv_apply]

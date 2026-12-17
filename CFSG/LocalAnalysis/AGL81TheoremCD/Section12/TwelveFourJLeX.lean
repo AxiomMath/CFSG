@@ -27,17 +27,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Helpers
 
-omit [Finite G] in
-private theorem isQuasisimple_of_isTwoPrimeComponent_self {I : Subgroup G}
-    (h : IsTwoPrimeComponent I I) : CFSG.IsQuasisimple (↥I ⧸ CFSG.pCore 2 ↥I) := by
-  have h1 := h.component.2.2
-  have htop : barM I I = ⊤ := by
-    unfold barM
-    rw [Subgroup.subgroupOf_self, Subgroup.map_top, QuotientGroup.range_mk']
-  rw [htop] at h1
-  exact CFSG.Quasithin.A3.isQuasisimple_iff_open.2
-    (CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm h1)
-
 private theorem isMaxParabolicP_map_of_injective_comp {A A' : Type} [Group A] [Group A']
     [Finite A] [Finite A'] {p : ℕ} [Fact p.Prime] (f : A →* A') {K P : Subgroup A}
     (hf : Function.Injective (f.comp K.subtype)) (h : IsMaxParabolicP p K P) :
@@ -108,7 +97,7 @@ theorem subgroupOf_le_ker_of_isCharacteristicP_range {B : Subgroup G} {T : Type*
   · have hq' : CFSG.IsQuasisimple (↥(I.subgroupOf B) ⧸ CFSG.pCore 2 ↥(I.subgroupOf B)) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (QuotientGroup.congr _ _ eI.symm (CFSG.pCore_map_iso 2 eI.symm))
-        (isQuasisimple_of_isTwoPrimeComponent_self hq)
+        (SporBar.isQuasisimple_quotient_of_isTwoPrimeComponent_self hq)
     exact CFSG.AGLEmbedding.le_of_isQuasisimple_quotient_pCore_two hp hp2 hC hV hq'
   · have hcop : Nat.Coprime p (Nat.card (I.subgroupOf B)) := by
       rw [Nat.card_congr eI.toEquiv]
@@ -171,7 +160,7 @@ theorem isCharacteristicP_range_of_isPConstrained [Fact p.Prime] (hQM : Q ≤ M)
     refine Subgroup.mem_subgroupOf.2 ⟨x.2, hQM ?_⟩
     rw [← hT]
     exact ⟨x, hx, rfl⟩
-  refine (CFSG.fitting_pCore_le_sylow T').trans ?_
+  refine (BenderSuzuki.External.hkt_pCore_le_sylow T').trans ?_
   rw [hT']
   exact Subgroup.map_mono hTB
 

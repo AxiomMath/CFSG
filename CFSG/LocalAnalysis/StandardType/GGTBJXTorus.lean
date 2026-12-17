@@ -89,7 +89,7 @@ theorem ggTBJX_torusJNoncomm
       rw [MulEquiv.symm_apply_eq]
   have hcardA : Nat.card ↥A = p ^ τ.rank := by
     rw [← Nat.card_congr Θ.toEquiv]
-    exact CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod (p := p) τ.rank
+    exact SectionRank.OddCover.card_multiplicative_zmod (r := p) τ.rank
   have hcount' : p ^ 2 * Nat.card {f : Multiplicative (Fin τ.rank → ZMod p) //
       ∀ j ∈ J, σ f * j = j * σ f} ≤ p ^ τ.rank := by
     rw [← hcardB, ← hcardA]
@@ -101,7 +101,7 @@ theorem ggTBJX_torusJNoncomm
   obtain ⟨hn₂, heq₂⟩ :=
     exists_ggConjAut_eq_congr (n := m₂) (s := s₂) hstd.1 Θ hΘ hform₂
   have hcardV : Nat.card (Multiplicative (Fin τ.rank → ZMod p)) = p ^ τ.rank :=
-    CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod (p := p) τ.rank
+    SectionRank.OddCover.card_multiplicative_zmod (r := p) τ.rank
   have hfixV₁ : Nat.card {f : Multiplicative (Fin τ.rank → ZMod p) // s₁ f = f} * p =
       Nat.card (Multiplicative (Fin τ.rank → ZMod p)) := by
     rw [hcardV]; exact hfix₁

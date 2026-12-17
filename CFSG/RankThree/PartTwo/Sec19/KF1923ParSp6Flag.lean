@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSp6Layer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 

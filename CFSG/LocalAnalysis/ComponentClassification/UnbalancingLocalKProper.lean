@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalHull
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKGroup
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -78,28 +79,28 @@ theorem unbalancing_local_KProper_action_section {x y : G} (hy : orderOf y = 2)
     exact Nat.coprime_two_left.mp ((coprime_card_oddCentralizerMeet x y).coprime_dvd_right h1)
   have hDy : D.subgroupOf H ≤ centralizer {yH} := by
     intro d hd
-    refine mem_centralizer_singleton.mpr (Subtype.ext ?_)
-    exact mem_centralizer_singleton.mp (oddCentralizerMeet_le x y (mem_subgroupOf.mp hd))
+    refine cen_mem_iff.mpr (Subtype.ext ?_)
+    exact cen_mem_iff.mp (oddCentralizerMeet_le x y (mem_subgroupOf.mp hd))
   have hDn : ((D.subgroupOf H).subgroupOf (centralizer {yH})).Normal := by
     rw [normal_subgroupOf_iff hDy]
     intro d c hd hc
     rw [mem_subgroupOf] at hd ⊢
     have hcy : (c : G) ∈ centralizer ({y} : Set G) :=
-      mem_centralizer_singleton.mpr (congrArg Subtype.val (mem_centralizer_singleton.mp hc))
+      cen_mem_iff.mpr (congrArg Subtype.val (cen_mem_iff.mp hc))
     exact conj_mem_oddCentralizerMeet (hHx c.2) hcy hd
   have hcent : (centralizer {yH}).map α.rangeRestrict ≤ centralizer {α.rangeRestrict yH} := by
     rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton, ← map_mul, ← map_mul, mem_centralizer_singleton.mp hc]
+    rw [cen_mem_iff, ← map_mul, ← map_mul, cen_mem_iff.mp hc]
   refine ⟨hHx, hCx, hLn, hS, hform, hInn, hF, hFe, hαy, hαD, hαDodd,
     (map_mono hDy).trans hcent, map_subgroupOf_normal _ hDn hDy, hcent, ?_, ?_⟩
   · intro hK
     have hKH : CFSG.IsKGroup H := CatalogueKProper.proper_subgroup_isKGroup hK H hHtop
-    have hquot : CFSG.IsKGroup (H ⧸ α.ker) := kGroupOver_quotient inCatalog_of_mulEquiv hKH α.ker
+    have hquot : CFSG.IsKGroup (H ⧸ α.ker) := kGroupOver_quotient StandardRecognition.inCatalog_of_mulEquiv hKH α.ker
     exact ⟨hKH (L.subgroupOf H) _ hS.1,
       hKH, (section_K_isomorphism (QuotientGroup.quotientKerEquivRange α).symm).1.mpr hquot⟩
   · intro hK
     have hKH : SectionRank.IsKGroupCat H :=
-      kGroupOver_of_kProper SectionRank.catalog_of_mulEquiv catalog_of_abelian_simple hK H hHtop
+      kGroupOver_of_kProper SectionRank.catalog_of_mulEquiv QuasithinUnique.catalog_of_commutative hK H hHtop
     exact ⟨hKH (L.subgroupOf H) _ hS.1, hKH,
       (section_K_isomorphism (QuotientGroup.quotientKerEquivRange α).symm).2.mpr
         (hKH.quotient α.ker)⟩

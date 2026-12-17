@@ -3,7 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1310u
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1310t
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Dim
-public import Certificates.Certificate231801
+import Certificates.Kernel.Syl3W.Glue
+public import Certificates.Data.Claims1310uSyl3
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -15,8 +17,7 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LieType.SeitzGeneration.ExcWideThree (TwLangData twPlanePre diagG diagG_apply twistedTorus_le
   mem_twPlanePre_iff card_twPlanePre ringChar_eq_of_card_pow exists_twLangData exists_twE6HeisenbergFrame
   twE6HeisFrameNormalizesR_of_fixedElt twE6HeisFrameFixedElt_holds)
-open CFSG.LieType.SeitzGeneration.ExcHighThree (rootCharHom exists_rootDiagUnit_of_mem_torusGroup
-  twE6KillRoot_proof)
+open CFSG.LieType.SeitzGeneration.ExcHighThree (rootCharHom twE6KillRoot_proof)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (twistedE6InndiagGL twistedE6InndiagConj
   twistedE6InndiagConj_apply twistedE6InndiagConj_injective range_twistedE6InndiagConj
   exists_cubeExt twistedE6PlaneToralLang_proved)
@@ -63,10 +64,6 @@ section Syl3Arr
 theorem syl3_getD_ofFn {α : Type} {n : ℕ} (f : Fin n → α) (d : α) {e : ℕ} (he : e < n) :
     (Array.ofFn f).getD e d = f ⟨e, he⟩ := by
   rw [Array.getD_eq_getD_getElem?, Array.getElem?_ofFn, dite_eq_left he, Option.getD_some]
-
-theorem syl3Tabulate_getD {α : Type} {n : ℕ} (f : Fin n → α) (i : Fin n) (d : α) :
-    (syl3Tabulate f).getD i.val d = f i := by
-  simp [syl3Tabulate, Array.getD_eq_getD_getElem?]
 
 theorem syl3OfArr_mul (a b : Array ℤ) : syl3OfArr (syl3MulArr a b) = syl3OfArr a * syl3OfArr b := by
   ext r c
@@ -186,7 +183,7 @@ theorem syl3Check_spec (h : syl3Check () = true) :
     rfl
   · have := (List.all_eq_true.1 hElt) i (List.mem_finRange i)
     rw [decide_eq_true_eq] at this
-    rw [syl3Mat, this, syl3_foldr_eq_prod, syl3GenWordArr, syl3Tabulate_getD]
+    rw [syl3Mat, this, syl3_foldr_eq_prod, syl3GenWordArr, KD.Syl3W.tabulate_getD]
     rfl
   · have := (List.all_eq_true.1 ((List.all_eq_true.1 hTab) i (List.mem_finRange i))) k
       (List.mem_finRange k)
@@ -315,13 +312,13 @@ theorem syl3W_simple (k : Fin 6) : syl3W (simple Tag.E6 (syl3IdxEquiv k)) = syl3
   Subgroup.closure (Set.range syl3Gen)
 
 theorem syl3W_gen (k : Fin 4) : syl3W (syl3Gen k) = syl3GenMat k := by
-  rw [(syl3Check_spec Certificates.certificate231801).1 k, syl3Gen, ← syl3WHom_apply,
+  rw [(syl3Check_spec KD.Syl3W.syl3Check_true).1 k, syl3Gen, ← syl3WHom_apply,
     map_list_prod, List.map_map]
   refine congrArg List.prod (List.map_congr_left fun s _ => ?_)
   rw [Function.comp_apply, syl3WHom_apply, syl3W_simple]
 
 theorem syl3W_elt (i : Fin 81) : syl3W (syl3Elt i) = syl3Mat i := by
-  rw [(syl3Check_spec Certificates.certificate231801).2.1 i, syl3Elt, ← syl3WHom_apply,
+  rw [(syl3Check_spec KD.Syl3W.syl3Check_true).2.1 i, syl3Elt, ← syl3WHom_apply,
     map_list_prod, List.map_map]
   refine congrArg List.prod (List.map_congr_left fun k _ => ?_)
   rw [Function.comp_apply, syl3WHom_apply, syl3W_gen]
@@ -333,18 +330,18 @@ theorem syl3Elt_zero : syl3Elt 0 = 1 := by
 theorem syl3Elt_mul_gen (i : Fin 81) (k : Fin 4) : syl3Elt i * syl3Gen k = syl3Elt (syl3Tab i k) := by
   apply syl3W_injective
   rw [syl3W_mul, syl3W_elt, syl3W_gen, syl3W_elt,
-    (syl3Check_spec Certificates.certificate231801).2.2.1 i k]
+    (syl3Check_spec KD.Syl3W.syl3Check_true).2.2.1 i k]
 
 theorem syl3Gen_mul_inv (k : Fin 4) : syl3Gen k * syl3Gen (syl3Inv k) = 1 := by
   apply syl3W_injective
   rw [syl3W_mul, syl3W_gen, syl3W_gen, syl3W_one,
-    (syl3Check_spec Certificates.certificate231801).2.2.2.1 k]
+    (syl3Check_spec KD.Syl3W.syl3Check_true).2.2.2.1 k]
 
 theorem syl3Elt_injective : Function.Injective syl3Elt := by
   intro i j h
   have := congrArg syl3W h
   rw [syl3W_elt, syl3W_elt] at this
-  exact (syl3Check_spec Certificates.certificate231801).2.2.2.2.1 i j this
+  exact (syl3Check_spec KD.Syl3W.syl3Check_true).2.2.2.2.1 i j this
 
 theorem syl3Elt_foldl (l : List (Fin 4)) (i : Fin 81) :
     syl3Elt (l.foldl (fun m k => syl3Tab m k) i) = syl3Elt i * (l.map syl3Gen).prod := by
@@ -353,7 +350,7 @@ theorem syl3Elt_foldl (l : List (Fin 4)) (i : Fin 81) :
   | cons k l ih => rw [List.foldl_cons, ih, ← syl3Elt_mul_gen, List.map_cons, List.prod_cons, mul_assoc]
 
 theorem syl3Elt_mulIdx (i j : Fin 81) : syl3Elt (syl3MulIdx i j) = syl3Elt i * syl3Elt j := by
-  rw [syl3MulIdx, syl3MulIdxW, syl3GenWordArr, syl3Tabulate_getD]
+  rw [syl3MulIdx, syl3MulIdxW, syl3GenWordArr, KD.Syl3W.tabulate_getD]
   exact syl3Elt_foldl (syl3GenWord j) i
 
 theorem syl3Elt_mem (i : Fin 81) : syl3Elt i ∈ syl3Sub := by
@@ -384,7 +381,7 @@ theorem card_syl3Sub : Nat.card syl3Sub = 81 := by
     Fintype.card_fin]
 
 theorem syl3Sub_not_comm : ∃ a ∈ syl3Sub, ∃ b ∈ syl3Sub, a * b ≠ b * a := by
-  obtain ⟨i, j, hij⟩ := (syl3Check_spec Certificates.certificate231801).2.2.2.2.2.1
+  obtain ⟨i, j, hij⟩ := (syl3Check_spec KD.Syl3W.syl3Check_true).2.2.2.2.2.1
   refine ⟨syl3Elt i, syl3Elt_mem i, syl3Elt j, syl3Elt_mem j, fun h => hij ?_⟩
   apply syl3Elt_injective
   rw [syl3Elt_mulIdx, syl3Elt_mulIdx, h]
@@ -440,7 +437,7 @@ theorem syl3_card_fix_le {L : Type} [Field L] {ω : Lˣ} (hω : orderOf ω = 3)
       ∀ w ∈ R, weylTuple w (torV ω e) = torV ω e} ≤ 81 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hspec := syl3Check_spec Certificates.certificate231801
+  have hspec := syl3Check_spec KD.Syl3W.syl3Check_true
   have hpg : IsPGroup 3 R := fun x => ⟨1, Subtype.ext (by simpa using hR.2 x x.2)⟩
   obtain ⟨m, hm⟩ := hpg.exists_card_eq
   have hle81 : Nat.card R ≤ 81 := (Subgroup.card_le_of_le hRS).trans_eq card_syl3Sub
@@ -551,7 +548,7 @@ theorem syl3_card_fix_le {L : Type} [Field L] {ω : Lˣ} (hω : orderOf ω = 3)
     intro e
     rw [List.mem_filter]
     refine ⟨?_, hfixW hj e.1 (e.2 w₂ hw₂R)⟩
-    rw [syl3FixList, syl3FixCodesW, syl3Tabulate_getD, List.mem_filter, List.mem_range]
+    rw [syl3FixList, syl3FixCodesW, KD.Syl3W.tabulate_getD, List.mem_filter, List.mem_range]
     exact ⟨syl3Code_lt _, hfixW hi e.1 (e.2 w₁ hw₁R)⟩
   rcases hm23 with rfl | rfl
   ·
@@ -621,7 +618,7 @@ theorem syl3_card_le_81 {L : Type} [Field L] {ω : Lˣ} (hω : orderOf ω = 3)
   have hW : Nat.card (WeylGroup Tag.E6) = 51840 := CFSG.RankThree.Chevalley.E6_weyl_length_polynomial.2
   have hfac : (Nat.card (WeylGroup Tag.E6)).factorization 3 = 4 := by
     rw [hW, show (51840 : ℕ) = 3 ^ 4 * 640 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let S : Sylow 3 (WeylGroup Tag.E6) :=
     Sylow.ofCard syl3Sub (by rw [card_syl3Sub, hfac]; norm_num)
@@ -687,11 +684,11 @@ theorem exists_diagHom_twLangData {K : Type} [Field K] [Finite K] {σ : K ≃+* 
       change Dt.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (Dt.c * x * Dt.c⁻¹) * Dt.g0 = t
       rw [← hte']
       group
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (twistedTorus_le _ _ ht)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (twistedTorus_le _ _ ht)
     exact ⟨a, by rw [hdt, ← ha]; rfl⟩
   let φ : ↥A →* ↥T₀ := ((diagG Dt.g0 Dt.c).comp A.subtype).codRestrict T₀ fun x => hdiagT x x.2
   have hrinj : Function.Injective (rootDiagUnitHom Tag.E6 (AlgebraicClosure K)) :=
-    fun a b h => CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h
+    fun a b h => HardMathSupport.C14W1.rootDiagUnit_injective' h
   let ι : (Fin Tag.E6.rank → (AlgebraicClosure K)ˣ) ≃* ↥T₀ := MonoidHom.ofInjective hrinj
   refine ⟨ι.symm.toMonoidHom.comp φ, fun x => ?_⟩
   have e1 := congrArg Subtype.val (ι.apply_symm_apply (φ x))
@@ -853,7 +850,7 @@ theorem rank3CuResExcSeven_holds : Claims1310t.Rank3CuResExcSeven := by
     intro E hED hE9 x hx hx1
     have hEIn : E ≤ twistedE6Inn K σ ⊔ twistedE6Diag K σ := hED.trans hDle
     have hEel : IsElemAbelian 3 E := hD.mono hED
-    have hEi : CFSG.IsElementaryAbelian 3 ↥E := Claims1310s.isElementaryAbelian_of_isElemAbelian' hEel
+    have hEi : CFSG.IsElementaryAbelian 3 ↥E := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hEel
     have hE9' : 9 ≤ Nat.card E := by rw [hE9]; norm_num
     obtain ⟨K₁, hK₁, hroot⟩ := exists_cubeExt K
     have := hK₁
@@ -1032,10 +1029,9 @@ section Large
 open CFSG.LieType.Chevalley (WeylGroup weylTuple monomialSubgroup weylQuotientHom canonicalRep coxeterSystem
   monomialSubgroup_le_torusWeylCosets canonicalRep_one canonicalRep_conj_rootDiagUnit
   rootDiagUnit_mul_comm_of_mem_torusGroup baseChangeGL_injective)
-open CFSG.HardMathSupport.Timmesfeld.CrossChar (exists_conj_le_monomial_bar weylQuotientHom_torus_mul
-  isAlgebraic_zmod_algebraicClosure_of_finite map_twistedE6InndiagGL_le
-  map_twistedE6InndiagGL_le_twistedFixedGroup exists_lang_torus_of_conj_torus_twisted'
-  torusGroup_le_range_rootDiagUnitHom)
+open CFSG.HardMathSupport.Timmesfeld.CrossChar (exists_conj_le_monomial_bar
+  weylQuotientHom_torus_mul map_twistedE6InndiagGL_le map_twistedE6InndiagGL_le_twistedFixedGroup
+  exists_lang_torus_of_conj_torus_twisted' torusGroup_le_range_rootDiagUnitHom)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three (KSNotAll24.exists_cube_root_algebraicClosure)
 
 theorem exists_index_nine_of_large {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
@@ -1091,7 +1087,7 @@ theorem exists_index_nine_of_large {K : Type} [Field K] [Finite K] {σ : K ≃+*
     rintro _ ⟨y, hy, rfl⟩
     rw [← map_pow, hP3 y hy, map_one]
   obtain ⟨c, hc, hcB⟩ := exists_conj_le_monomial_bar (τ := TwistTag.E6.tag) (ℓ := 2) (p := 3)
-    (by norm_num) (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hBad hBfin hB3
+    (by norm_num) (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hBad hBfin hB3
   have hmono : ∀ x : ↥P, c * baseChangeGL (algebraMap K (AlgebraicClosure K))
       (x : ModGL TwistTag.E6.tag K) * c⁻¹ ∈ monomialSubgroup TwistTag.E6.tag (AlgebraicClosure K) :=
     fun x => hcB _ (Subgroup.mem_map_of_mem _ x.2)
@@ -1123,7 +1119,7 @@ theorem exists_index_nine_of_large {K : Type} [Field K] [Finite K] {σ : K ≃+*
   have hdiag : ∀ x : ↥π.ker, ∃ a : Fin TwistTag.E6.tag.rank → (AlgebraicClosure K)ˣ,
       CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit TwistTag.E6.tag a =
         c * baseChangeGL (algebraMap K (AlgebraicClosure K)) ((x : ↥P) : ModGL TwistTag.E6.tag K) * c⁻¹ :=
-    fun x => exists_rootDiagUnit_of_mem_torusGroup (htor x x.2)
+    fun x => StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (htor x x.2)
   choose a ha using hdiag
   have ha_inj : Function.Injective a := by
     intro x y hxy
@@ -1142,7 +1138,7 @@ theorem exists_index_nine_of_large {K : Type} [Field K] [Finite K] {σ : K ≃+*
       have e2 : rootDiagUnit TwistTag.E6.tag (1 : Fin TwistTag.E6.tag.rank → (AlgebraicClosure K)ˣ) = 1 :=
         map_one (rootDiagUnitHom TwistTag.E6.tag (AlgebraicClosure K))
       rw [e1, e2, ha, conj_pow, ← map_pow, hP3 _ (x : ↥P).2, map_one, mul_one, mul_inv_cancel]
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h1
+    have h2 := HardMathSupport.C14W1.rootDiagUnit_injective' h1
     intro i
     have h3 := congrFun h2 i
     rwa [Pi.pow_apply, Pi.one_apply] at h3
@@ -1182,7 +1178,7 @@ theorem exists_index_nine_of_large {K : Type} [Field K] [Finite K] {σ : K ≃+*
       have := congrArg (fun z => k⁻¹ * z * k) e
       simpa [mul_assoc] using this
     rw [canonicalRep_conj_rootDiagUnit] at h2
-    exact CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h2
+    exact HardMathSupport.C14W1.rootDiagUnit_injective' h2
   have hRel : IsElemAbelian 3 π.range := by
     refine ⟨⟨⟨fun u v => ?_⟩⟩, ?_⟩
     · obtain ⟨_, ⟨y, rfl⟩⟩ := u

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13h
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13V0
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,24 +16,9 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G}
 
-omit [Finite G] in
-private lemma conj_three_eq_self {g x : G} (hg : g ^ 3 = 1) :
-    g * (g * (g * x * g⁻¹) * g⁻¹) * g⁻¹ = x := by
-  have h : g * (g * (g * x * g⁻¹) * g⁻¹) * g⁻¹ =
-      (g * (g * g)) * x * (g * (g * g))⁻¹ := by group
-  rw [h, ← pow_three, hg]
-  simp
-
-omit [Finite G] in
-private lemma conj_two_eq_self {g x : G} (hg : g * g = 1) :
-    g * (g * x * g⁻¹) * g⁻¹ = x := by
-  have h : g * (g * x * g⁻¹) * g⁻¹ = (g * g) * x * (g * g)⁻¹ := by group
-  rw [h, hg]
-  simp
-
 private lemma sigma_comm_t (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
     (lam * t) * t = t * (lam * t) := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have hlt : lam * t = t * lam := (c13_lam_data hc.toCtx11).2.2.1
   have e1 : (lam * t) * t = lam := by rw [mul_assoc, ht2, mul_one]
   have e2 : t * (lam * t) = lam := by
@@ -82,13 +70,13 @@ theorem c13_V'_props (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {v₀ : G}
     exact ⟨fun hx => orbitGrp_inv hY hρ3 hρY hfix hv₀Y x hx, fun hx => by
       have h1 := orbitGrp_inv hY hρ3 hρY hfix hv₀Y (rho * x * rho⁻¹) hx
       have h2 := orbitGrp_inv hY hρ3 hρY hfix hv₀Y _ h1
-      rwa [conj_three_eq_self hρ3] at h2⟩
+      rwa [d_conj_three hρ3] at h2⟩
   have hσN : lam * t ∈ normalizer ((orbitGrp rho v₀ : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
     exact ⟨fun hx => hσstab x hx, fun hx => by
       have h1 := hσstab _ hx
-      rwa [conj_two_eq_self hσ2] at h1⟩
+      rwa [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hσ2] at h1⟩
   have hinf : orbitGrp rho v₀ ⊓ fourGrp x₁ x₂ = ⊥ := by
     rw [inf_comm]
     exact orbitGrp_inf hY hρ3 hρY hfix hv₀Y hVρ hv₀V
@@ -99,7 +87,7 @@ theorem c13_V'_props (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {v₀ : G}
     have hVcard : Nat.card (fourGrp x₁ x₂) = 4 := hc.wreath.fourGrp_eq_omega.2.2
     refine Subgroup.eq_of_le_of_card_ge (sup_le hc.V_le_Y hle) ?_
     have h2 : Nat.card ↥(fourGrp x₁ x₂ ⊔ orbitGrp rho v₀) = 16 := by
-      have h := card_sup_mul_card_inf (H := fourGrp x₁ x₂) (K := orbitGrp rho v₀) hHK
+      have h := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute' (A := fourGrp x₁ x₂) (B := orbitGrp rho v₀) hHK
       have hinf' : Nat.card ↥(fourGrp x₁ x₂ ⊓ orbitGrp rho v₀) = 1 := by
         rw [orbitGrp_inf hY hρ3 hρY hfix hv₀Y hVρ hv₀V, Subgroup.card_bot]
       rw [hinf', mul_one, hVcard, hcard] at h
@@ -145,7 +133,7 @@ theorem c13_exists_v2 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {v₀ : G}
   have hHK : ∀ h ∈ fourGrp x₁ x₂, ∀ k ∈ orbitGrp rho v₀, h * k = k * h :=
     fun h hh k hk =>
       hc.Q_comm h (ctxYq_le_ctxQ (hc.V_le_Y hh)) k (ctxYq_le_ctxQ (hV'Y hk))
-  obtain ⟨v, hv, w, hw, haw⟩ := exists_mul_of_sup hHK ha
+  obtain ⟨v, hv, w, hw, haw⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hHK ha
   have hvY : v ∈ ctxYq t tau x₁ x₂ rho := hc.V_le_Y hv
   have hwY : w ∈ ctxYq t tau x₁ x₂ rho := hV'Y hw
   have hmul := c13_cmap_mul hc v hvY w hwY
@@ -278,7 +266,7 @@ theorem c13_v2_facts (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {v₀ v₂ : G
       exact hnotzp hmem
   have hcard : Nat.card ↥(orbitGrp rho v₀) ≤ Nat.card ↥(closure ({v₀, v₂} : Set G)) := by
     rw [hV'card]
-    have htwo := two_mul_card_le_of_lt hlt
+    have htwo := card_ge_of_lt hlt
     rw [hcard2] at htwo
     norm_num at htwo
     exact htwo

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public noncomputable section
 
@@ -11,27 +15,6 @@ open QuadraticMap Module CFSG.ClassicalGroups.Orthogonal
 section TwoElements
 
 variable {K : Type*} [Field K]
-
-theorem eq_zero_or_eq_one_of_card_eq_two (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card a
-  rw [Fintype.card_eq_nat_card, hK] at h
-  have h2 : a * (a - 1) = 0 := by rw [mul_sub, mul_one, ← _root_.sq, h, sub_self]
-  rcases mul_eq_zero.mp h2 with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.mp h1)
-
-theorem charP_two_of_card_eq_two (hK : Nat.card K = 2) : CharP K 2 := by
-  refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
-  rcases eq_zero_or_eq_one_of_card_eq_two hK (2 : K) with h | h
-  · exact h
-  · exact absurd (by linear_combination h) (one_ne_zero (α := K))
-
-theorem units_eq_one_of_card_eq_two (hK : Nat.card K = 2) (c : Kˣ) : c = 1 := by
-  rcases eq_zero_or_eq_one_of_card_eq_two hK (c : K) with h | h
-  · exact absurd h c.ne_zero
-  · exact Units.ext h
 
 end TwoElements
 
@@ -95,16 +78,6 @@ theorem finrank_le_finrank_ker_add_finrank_ker {f g : V →ₗ[K] V} (h : g ∘�
   have h3 := Submodule.finrank_mono h2
   omega
 
-theorem finrank_inf_ker_ge (A : Submodule K V) (φ : V →ₗ[K] K) :
-    finrank K A ≤ finrank K ↥(A ⊓ LinearMap.ker φ) + 1 := by
-  have h1 := Submodule.finrank_sup_add_finrank_inf_eq A (LinearMap.ker φ)
-  have h2 := LinearMap.finrank_range_add_finrank_ker φ
-  have h3 : finrank K (LinearMap.range φ) ≤ 1 := by
-    have := Submodule.finrank_le (LinearMap.range φ)
-    rwa [Module.finrank_self] at this
-  have h4 := Submodule.finrank_le (A ⊔ LinearMap.ker φ)
-  omega
-
 omit [FiniteDimensional K V] in
 theorem exists_mem_forall_ne_smul (A : Submodule K V) (hA : 2 ≤ finrank K A) (e : V) :
     ∃ y ∈ A, ∀ c : K, y ≠ c • e := by
@@ -163,7 +136,7 @@ theorem exists_eichler_commute (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondeg
   have hcomp : N₁ ∘ₗ N₂ = 0 := by
     refine LinearMap.ext fun v => ?_
     simp only [hN₁, hN₂, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.add_apply,
-      LinearEquiv.coe_coe, LinearMap.id_apply, map_add, hX3, LinearMap.zero_apply]
+      LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_add, hX3, LinearMap.zero_apply]
     abel
   have hdim := finrank_le_finrank_ker_add_finrank_ker hcomp
   rcases (show 3 ≤ finrank K (LinearMap.ker N₁) ∨ 3 ≤ finrank K (LinearMap.ker N₂) by omega)
@@ -171,7 +144,7 @@ theorem exists_eichler_commute (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondeg
   ·
     obtain ⟨e, he, he0, hQe⟩ := exists_ne_zero_map_eq_zero hK Q (LinearMap.ker N₁) h1
     have hfix : ∀ v ∈ LinearMap.ker N₁, X v = v := fun v hv => by
-      rw [LinearMap.mem_ker, hN₁, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+      rw [LinearMap.mem_ker, hN₁, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
         sub_eq_zero] at hv
       exact hv
     have hA := finrank_inf_ker_ge (LinearMap.ker N₁) (polarBilin Q e)

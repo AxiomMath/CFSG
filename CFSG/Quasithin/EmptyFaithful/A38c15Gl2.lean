@@ -4,6 +4,11 @@ public import CFSG.RankThree.SubgroupLists.DicksonGL2
 public import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Quasithin.EmptyFaithful.A38c15Line
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -42,7 +47,7 @@ theorem trace_sq_add_trace_sub_one {X : Matrix (Fin 2) (Fin 2) K} (hX : X.det = 
     (h5 : X ^ 5 = 1) (h1 : X ≠ 1) : X.trace ^ 2 + X.trace - 1 = 0 := by
   set t := X.trace with ht
   have hsq : X * X = t • X - 1 := by
-    rw [mul_self_fin_two, hX, one_smul]
+    rw [cayley_hamilton_two, hX, one_smul]
   have hp := pow_five_fin_two X t hsq
   rw [h5] at hp
   have hA : (t ^ 4 - 3 * t ^ 2 + 1) • X = (1 + (t ^ 3 - 2 * t)) • (1 : Matrix (Fin 2) (Fin 2) K) := by
@@ -87,7 +92,7 @@ theorem trace_ne_trace_sq {X : Matrix (Fin 2) (Fin 2) K} (h5K : (5 : K) ≠ 0) (
     (h5 : X ^ 5 = 1) (h1 : X ≠ 1) : X.trace ≠ (X ^ 2).trace := by
   intro hEq
   have h := trace_sq_add_trace_sub_one hX h5 h1
-  have hsq : X * X = X.trace • X - 1 := by rw [mul_self_fin_two, hX, one_smul]
+  have hsq : X * X = X.trace • X - 1 := by rw [cayley_hamilton_two, hX, one_smul]
   have htr2 : (X ^ 2).trace = X.trace ^ 2 - 2 := by
     rw [pow_two, hsq, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one]
     simp [sq]
@@ -178,11 +183,6 @@ end Trace
 section Schur
 
 variable {K : Type*} [Field K]
-
-theorem scalar_fin_two_eq_smul_one (c : K) :
-    Matrix.scalar (Fin 2) c = c • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem not_scalar_of_order_five {x₀ : GL (Fin 2) K}
     (hdet : (x₀ : Matrix (Fin 2) (Fin 2) K).det = 1) (h5 : x₀ ^ 5 = 1) (h1 : x₀ ≠ 1) :
@@ -277,19 +277,6 @@ theorem c5_ne_one : c5 ≠ 1 := fun h => by
   have := congrArg Subtype.val h
   revert this
   decide
-
-theorem commutator_mul_mul_of_central {G : Type*} [Group G] {x₁ x₂ w₁ w₂ : G}
-    (c1 : ∀ g : G, g * w₁ = w₁ * g) (c2 : ∀ g : G, g * w₂ = w₂ * g) :
-    ⁅x₁ * w₁, x₂ * w₂⁆ = ⁅x₁, x₂⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x₁ * w₁ * (x₂ * w₂) * (x₁ * w₁)⁻¹ * (x₂ * w₂)⁻¹
-      = x₁ * (w₁ * x₂) * w₂ * w₁⁻¹ * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by group
-    _ = x₁ * (x₂ * w₁) * w₂ * w₁⁻¹ * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by rw [c1 x₂]
-    _ = x₁ * x₂ * (w₁ * w₂ * w₁⁻¹) * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by group
-    _ = x₁ * x₂ * (w₂ * w₁ * w₁⁻¹) * x₁⁻¹ * w₂⁻¹ * x₂⁻¹ := by rw [c1 w₂]
-    _ = x₁ * x₂ * (w₂ * x₁⁻¹) * w₂⁻¹ * x₂⁻¹ := by group
-    _ = x₁ * x₂ * (x₁⁻¹ * w₂) * w₂⁻¹ * x₂⁻¹ := by rw [c2 x₁⁻¹]
-    _ = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ := by group
 
 end A5
 
@@ -484,7 +471,7 @@ theorem exists_eq_mul_scalar_of_normalizes_sl25 (h2 : (2 : K) ≠ 0) (h5 : (5 : 
       have hea' : g' * a * g'⁻¹ = a * εa := hea
       have heb' : g' * b * g'⁻¹ = b * εb := heb
       rw [hea', heb']
-      exact commutator_mul_mul_of_central (hεc εa hεa) (hεc εb hεb)
+      exact commutator_mul_central (hεc εa hεa) (hεc εb hεb)
     calc ⁅a, b⁆ * g' = (g' * ⁅a, b⁆ * g'⁻¹) * g' := by rw [h1]
       _ = g' * ⁅a, b⁆ := by group
   have hYc : ∀ y ∈ Y, g' * y = y * g' := by
@@ -522,44 +509,6 @@ section Assembly
 
 open Equiv CFSG.Quasithin
 
-theorem eight_dvd_card_pgl2 {F : Type} [Field F] [Finite F] {p : ℕ} (hF : Nat.card F = p)
-    (hp : Odd p) (hp1 : 1 < p) : 8 ∣ Nat.card (Matrix.ProjGenLinGroup (Fin 2) F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨m, rfl⟩ := hp
-  have hm : 1 ≤ m := by omega
-  have hq : Fintype.card F = 2 * m + 1 := by rw [← Nat.card_eq_fintype_card, hF]
-  have hGL : Nat.card (GL (Fin 2) F) = 4 * m * (m + 1) * ((2 * m + 1) * (2 * m)) := by
-    rw [Matrix.card_GL_field, Fin.prod_univ_two, hq]
-    simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-    rw [Nat.sub_eq_of_eq_add (show (2 * m + 1) ^ 2 = 4 * m * (m + 1) + 1 by ring),
-      Nat.sub_eq_of_eq_add (show (2 * m + 1) ^ 2 = (2 * m + 1) * (2 * m) + (2 * m + 1) by ring)]
-  have hZ : Nat.card (Subgroup.center (GL (Fin 2) F)) = 2 * m := by
-    have hinj : Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin 2) :
-        Fˣ →* GL (Fin 2) F) :=
-      fun a b hab => by
-        have := congrArg (fun M : GL (Fin 2) F => (M : Matrix (Fin 2) (Fin 2) F) 0 0) hab
-        exact Units.ext (by simpa using this)
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar,
-      ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_units, hF]
-    omega
-  have h := (Subgroup.center (GL (Fin 2) F)).card_mul_index
-  rw [hZ, hGL] at h
-  have hP : Nat.card (Matrix.ProjGenLinGroup (Fin 2) F) = 4 * m * (m + 1) * (2 * m + 1) := by
-    change (Subgroup.center (GL (Fin 2) F)).index = _
-    have h2 : 2 * m * (Subgroup.center (GL (Fin 2) F)).index =
-        2 * m * (4 * m * (m + 1) * (2 * m + 1)) := by
-      rw [h]
-      ring
-    exact Nat.eq_of_mul_eq_mul_left (by omega) h2
-  rw [hP]
-  obtain ⟨j, hj⟩ := Nat.even_mul_succ_self m
-  exact ⟨j * (2 * m + 1), by rw [show 4 * m * (m + 1) * (2 * m + 1) =
-    4 * (m * (m + 1)) * (2 * m + 1) by ring, hj]; ring⟩
-
-theorem card_alt_five_fin : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem gl2OddIndex : GL2OddIndex := by
   intro p _ hp2 M hodd hns g hdg
   classical
@@ -589,7 +538,7 @@ theorem gl2OddIndex : GL2OddIndex := by
     obtain ⟨eA⟩ := (CFSG.LinearGroups.five_field_linear_two_alternating_five_model (ZMod 5) (by simp)).1
     let φ : (↥Q ⧸ Subgroup.center ↥Q) ≃* alternatingGroup (Fin 5) := eP.trans eA
     have hcard : Nat.card (↥Q ⧸ Subgroup.center ↥Q) = 60 := by
-      rw [Nat.card_congr φ.toEquiv, card_alt_five_fin]
+      rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
     have h5 : (5 : ZMod p) ≠ 0 := by
       intro h
       have h' : ((5 : ℕ) : ZMod p) = 0 := by exact_mod_cast h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsCentralizer
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -75,7 +76,7 @@ theorem exists_mulVec_eq_smul (g : StatedSU 3 3 F) {v : Fin 3 → F}
   have hmem : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈
       (lineAct hF g (lineOf v hv)).1 := by
     rw [lineAct_val]
-    exact ⟨v, Submodule.mem_span_singleton_self v, Matrix.toLin'_apply _ _⟩
+    exact ⟨v, Submodule.mem_span_singleton_self v, Matrix.mulVecLin_apply _ _⟩
   rw [hg] at hmem
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
   exact ⟨c, hc.symm⟩
@@ -83,7 +84,7 @@ theorem exists_mulVec_eq_smul (g : StatedSU 3 3 F) {v : Fin 3 → F}
 theorem eq_one_of_lineAct_eq (hF : Nat.card F = 9) (g : StatedSU 3 3 F)
     (hg : ∀ L : NonisoLine F, (lineAct hF g L).1 = L.1) : g = 1 := by
   have h := unitaryFieldData_of_card hF
-  have h2 := two_ne_zero' h
+  have h2 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h
   set G := ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) with hG
   have hn : ∀ v : Fin 3 → F, ∑ j, v j ^ 3 * v j ≠ 0 → ∃ c : F, G *ᵥ v = c • v := fun v hv =>
     exists_mulVec_eq_smul (h := h) g ((gramForm_self_ne_zero_iff v).mpr hv) (hg _)

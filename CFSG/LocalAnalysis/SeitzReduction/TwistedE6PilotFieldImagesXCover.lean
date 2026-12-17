@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotKindsX
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverFamilyHigh
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverFamilySection
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -42,8 +46,8 @@ theorem le_of_perfect_of_map_le {p : E →* Q} (hp : p.ker ≤ center E) {S P : 
   obtain ⟨b, hb, hby⟩ := hdec y hy
   have e1 : x = a * (a⁻¹ * x) := by group
   have e2 : y = b * (b⁻¹ * y) := by group
-  rw [e1, e2, CFSG.SeitzReduction.E6Pilot.commutatorElement_mul_left_of_mem_center hax,
-    CFSG.SeitzReduction.E6Pilot.commutatorElement_mul_right_of_mem_center hby, ← hP]
+  rw [e1, e2, StandardType.TwoLocalAt.commutatorElement_mul_center_left hax,
+    StandardType.TwoLocalAt.commutatorElement_mul_center_right hby, ← hP]
   exact commutator_mem_commutator ha hb
 
 end Generic
@@ -60,7 +64,7 @@ theorem exists_mul_realize_of_mem_relLeviTorus (hf2 : 2 ≤ f) (hk : Nat.card k 
     ∃ B ∈ unitarySL σ, ∃ w ∈ E6GraphLevi.thetaTorus (algebraMap k K),
       x = w * realize (E6GraphLevi.two_eq_zero_of_card_sq (by omega) hK) B := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have := finite_of_card hK
   have : CharP K 2 := charP_two_of_card hf hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -107,7 +111,7 @@ theorem exists_pieceCore_eq_map_fieldCoverParamX (hf2 : 2 ≤ f) (hk : Nat.card 
       P.map (realize (E6GraphLevi.two_eq_zero_of_card_sq (by omega) hK)) = relLevi K I ∧
       pieceCore e (Units.map (algebraMap k K).toMonoidHom).range I = P.map h.Φ := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have := finite_of_card hK
   have : CharP K 2 := charP_two_of_card hf hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
@@ -196,7 +200,7 @@ theorem exists_pieceCore_eq_map_fieldCoverParamX (hf2 : 2 ≤ f) (hk : Nat.card 
   have hpiece : pieceCore e A I = (perfectCore (fixAll α)).map h.Φ := by
     rw [pieceCore_def]
     exact LinearPilot.centralizerPerfectCore_eq_map_of_le h.Φ h.ker_le hYT h.range_eq α hα
-  have hker := ker_realize_le_center h2
+  have hker := ker_realize_le_center_ovl h2
   have hreal : (perfectCore (fixAll α)).map (realize h2) = relLevi K I := by
     rw [show fixAll α = fixAll α' from LinearPilot.fixAll_comp_of_surjective α' hg,
       ← LinearPilot.perfectCore_range_inf_centralizer (realize h2) hker α' hα',
@@ -229,7 +233,7 @@ theorem injective_realize_restrict_fixBasisSL (h2 : (2 : K) = 0) (x : Fin 6) :
   intro A hA
   have h1 : (A : Matrix.SpecialLinearGroup (Fin 6) K) ∈ (realize h2).ker := hA
   exact (mem_bot).2 (Subtype.ext
-    (E6Pilot.eq_one_of_mem_center_of_mem_fixBasisSL (ker_realize_le_center h2 h1) A.2))
+    (E6Pilot.eq_one_of_mem_center_of_mem_fixBasisSL (ker_realize_le_center_ovl h2 h1) A.2))
 
 theorem rootSpan_le_map_fixBasisSL (h2 : (2 : K) = 0) {J : Finset (Fin TwistTag.E6.tag.rank)}
     (hJ : ∀ l ∈ J, l ≠ 1) {x : Fin 6} (hx : ∀ l ∈ J, E6Pilot.a5Lo l ≠ x ∧ E6Pilot.a5Hi l ≠ x) :
@@ -328,13 +332,6 @@ theorem commutator_rootSpan_signedSimpleRoots {t₀ : Kˣ} (ht₀ : t₀ ^ 2 ≠
       rootSpan TwistTag.E6.tag K (F4Pilot.signedSimpleRoots J) :=
   F4Pilot.commutator_rootSpan_signedSimpleRoots_eq ht₀ J
 
-theorem commutator_range_of_perfect {M N : Type*} [Group M] [Group N] {H : Subgroup M}
-    (hH : ⁅H, H⁆ = H) (φ : H →* N) : ⁅φ.range, φ.range⁆ = φ.range := by
-  have hH' : ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ = ⊤ := by
-    apply Subgroup.map_injective H.subtype_injective
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, range_subtype, hH]
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, hH']
-
 theorem xSection_compat (h2 : (2 : K) = 0) {t₀ : Kˣ} (ht₀ : t₀ ^ 2 ≠ 1)
     {I J : Finset (Fin TwistTag.E6.tag.rank)} (hIJ : I ⊆ J)
     (h1 : (1 : Fin TwistTag.E6.tag.rank) ∉ J) (hJ2 : J.card ≤ 2)
@@ -342,7 +339,7 @@ theorem xSection_compat (h2 : (2 : K) = 0) {t₀ : Kˣ} (ht₀ : t₀ ^ 2 ≠ 1)
       (F4Pilot.signedSimpleRoots (I : Set (Fin TwistTag.E6.tag.rank)))) :
     xSection h2 J h1 hJ2 (Subgroup.inclusion (rootSpan_signedSimpleRoots_mono hIJ) y) =
       xSection h2 I (fun h => h1 (hIJ h)) ((Finset.card_le_card hIJ).trans hJ2) y := by
-  have h := E6Pilot.section_eq_of_perfect (p := realize h2) (ker_realize_le_center h2)
+  have h := E6Pilot.section_eq_of_perfect (p := realize h2) (ker_realize_le_center_ovl h2)
     (H₁ := rootSpan TwistTag.E6.tag K
       (F4Pilot.signedSimpleRoots (J : Set (Fin TwistTag.E6.tag.rank))))
     (H₂ := rootSpan TwistTag.E6.tag K
@@ -362,8 +359,8 @@ theorem xSection_range_le (h2 : (2 : K) = 0) {t₀ : Kˣ} (ht₀ : t₀ ^ 2 ≠ 
       (F4Pilot.signedSimpleRoots (J : Set (Fin TwistTag.E6.tag.rank))) ≤
       P.map (realize h2)) :
     (xSection h2 J h1 hJ2).range ≤ P := by
-  refine le_of_perfect_of_map_le (ker_realize_le_center h2)
-    (commutator_range_of_perfect (commutator_rootSpan_signedSimpleRoots ht₀ _) _) hP ?_
+  refine le_of_perfect_of_map_le (ker_realize_le_center_ovl h2)
+    (range_perfect_of_perfect (commutator_rootSpan_signedSimpleRoots ht₀ _) _) hP ?_
   rintro _ ⟨_, ⟨y, rfl⟩, rfl⟩
   rw [realize_xSection]
   exact hJP y.2
@@ -374,7 +371,7 @@ theorem xSection_range_eq (h2 : (2 : K) = 0) {J : Finset (Fin TwistTag.E6.tag.ra
     (hJP : P.map (realize h2) =
       rootSpan TwistTag.E6.tag K (F4Pilot.signedSimpleRoots (J : Set (Fin TwistTag.E6.tag.rank)))) :
     (xSection h2 J h1 hJ2).range = P :=
-  (E6Pilot.eq_range_of_perfect_of_map_eq (ker_realize_le_center h2) (xSection h2 J h1 hJ2)
+  (E6Pilot.eq_range_of_perfect_of_map_eq (ker_realize_le_center_ovl h2) (xSection h2 J h1 hJ2)
     (realize_xSection h2 J h1 hJ2) hP hJP).symm
 
 theorem injective_comp_xSection (h2 : (2 : K) = 0) {J : Finset (Fin TwistTag.E6.tag.rank)}

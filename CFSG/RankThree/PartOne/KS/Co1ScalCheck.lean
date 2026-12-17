@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate14987
 public import CFSG.RankThree.PartOne.KS.ScalFiveCheck
 public import CFSG.Sporadic.Co1
+import Certificates.Kernel.GLQ.Co1ScalFacts
+public import CFSG.RankThree.PartOne.KS.Co1ScalInputs
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.SectionRank.LocalWitness CFSG
   CFSG.Sporadic.GLQ CFSG.RankThree.PartOne.KS.ScalFive
 open scoped Matrix
 
-theorem co1Scal_check : co1ScalCheck = true :=
-  Certificates.certificate14987
-
 theorem exM_lt : ∀ i j, co1Data.exM i j < 5 := by decide +kernel
 
 theorem exS_lt : ∀ i j, co1Data.exS i j < 5 := by decide +kernel
@@ -22,8 +20,6 @@ theorem exS_lt : ∀ i j, co1Data.exS i j < 5 := by decide +kernel
 theorem rT_lt : co1Data.rT < 5 := by decide
 
 theorem exM_zero_one : co1Data.exM 0 1 = 1 := by decide
-
-theorem iQ_lt : ∀ j, co1Data.iQ j < co1Data.nreg := by decide +kernel
 
 theorem iZ_lt : co1Data.iZ < co1Data.nreg := by decide
 
@@ -47,7 +43,7 @@ theorem factorization_card_Co1_five :
     (Nat.card NativeSporadic.Co1).factorization 5 = 4 := by
   rw [CFSG.Sporadic.Co1.card_Co1,
     show 4157776806543360000 = 5 ^ 4 * 6652442890469376 by norm_num,
-    Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -62,12 +58,12 @@ abbrev mA : Matrix (Fin 24) (Fin 24) (ZMod 2) := NativeSporadic.decode 2 24 1 Na
 abbrev mB : Matrix (Fin 24) (Fin 24) (ZMod 2) := NativeSporadic.decode 2 24 1 NativeSporadic.Co1Seed2
 
 theorem hA_check : powOK (ops2 24) ((ops2 24).decode NativeSporadic.Co1Seed1) 2 = true := by
-  have h : co1ScalCheck = true := co1Scal_check
+  have h : co1ScalCheck = true := CertificateChecks.KernelGLQ.Co1ScalK.facts14987
   simp only [co1ScalCheck, Bool.and_eq_true] at h
   exact h.1.1.2
 
 theorem hB_check : powOK (ops2 24) ((ops2 24).decode NativeSporadic.Co1Seed2) 3 = true := by
-  have h : co1ScalCheck = true := co1Scal_check
+  have h : co1ScalCheck = true := CertificateChecks.KernelGLQ.Co1ScalK.facts14987
   simp only [co1ScalCheck, Bool.and_eq_true] at h
   exact h.1.2
 
@@ -126,11 +122,11 @@ theorem co1Scal_regsRep (h : co1ScalCheck = true) :
 theorem co1Scal_rel :
     ScalRel (fun j => Rg (co1Data.iQ j)) (Rg co1Data.iZ) (Rg co1Data.iS) (Rg co1Data.iT)
       co1Data.Mm co1Data.Sm 0 1 co1Data.cs ((co1Data.rT : ℕ) : ZMod 5) co1Data.ct := by
-  have h : co1ScalCheck = true := co1Scal_check
+  have h : co1ScalCheck = true := CertificateChecks.KernelGLQ.Co1ScalK.facts14987
   have hrels : relsOK (ops2 24) co1Data co1Regs = true := by
     simp only [co1ScalCheck, Bool.and_eq_true] at h
     exact h.2
-  exact relsOK_sound co1Data (valHom_injective SM) (co1Scal_regsRep h).2 iQ_lt iZ_lt iS_lt iT_lt
+  exact relsOK_sound co1Data (valHom_injective SM) (co1Scal_regsRep h).2 CertificateChecks.KernelGLQ.Co1ScalK.lt_iQ iZ_lt iS_lt iT_lt
     exM_lt exS_lt rT_lt Mm_isUnit_det exM_zero_one hrels
 
 theorem co1KernelTrivial :

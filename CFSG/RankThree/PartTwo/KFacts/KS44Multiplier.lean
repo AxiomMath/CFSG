@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PerfectCover.HopfFormula
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -54,19 +55,8 @@ theorem lieModel_of_mulEquiv_projSL {S : Type} [Group S]
     ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩
   refine ⟨hadm, Or.inl ⟨hadm, GaloisField 2 2, inferInstance, inferInstance, ?_,
     ⟨e.trans (projSLEquivStatedProj _)⟩⟩⟩
-  rw [L34.card_galoisField_two_two]
+  rw [card_galoisField_two_two]
   norm_num
-
-theorem card_multiplier_psl_three_four :
-    Nat.card (Blueprint.Multiplier.generic .PSL 3 2 2 ×
-      Blueprint.Multiplier.exceptional .PSL 3 2 2) = 48 := by
-  have hgen : Blueprint.Multiplier.genericOrders .PSL 3 2 2 = (3, 1) := by
-    change (Nat.gcd 3 (2 ^ 2 - 1), 1) = (3, 1)
-    norm_num
-  have hexc : Blueprint.Multiplier.exceptionalOrders .PSL 3 2 2 = (4, 4) := rfl
-  unfold Blueprint.Multiplier.generic Blueprint.Multiplier.exceptional
-  rw [hgen, hexc]
-  simp only [Nat.card_prod, Nat.card_congr (Multiplicative.toAdd : _ ≃ _), Nat.card_zmod]
 
 theorem l34CenterThreePrimeTwo_of_griess
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels) :
@@ -77,7 +67,7 @@ theorem l34CenterThreePrimeTwo_of_griess
   have h48 : Nat.card (Subgroup.center X) ∣ 48 := by
     have h := card_center_dvd_card_hopfMultiplier hX
     rwa [← Nat.card_congr (hopfMultiplierEquivGriess _).toEquiv, Nat.card_congr e.toEquiv,
-      card_multiplier_psl_three_four] at h
+      PartOne.FLM.card_multiplier_psl_three_two] at h
   exact isPGroup_two_of_le_center h48 hZ h3
 
 end KS44

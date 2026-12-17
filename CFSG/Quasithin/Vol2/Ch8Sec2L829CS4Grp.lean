@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -140,21 +141,6 @@ theorem isMulCommutative_sup_of_commute {A : Type} [Group A] {P Q : Subgroup A} 
 end Cube
 
 section Comap
-
-theorem card_comap_mk' {A : Type} [Group A] [Finite A] (N : Subgroup A) [N.Normal]
-    (F : Subgroup (A ⧸ N)) : Nat.card (F.comap (QuotientGroup.mk' N)) = Nat.card F * Nat.card N := by
-  have hidx : (F.comap (QuotientGroup.mk' N)).index = F.index :=
-    Subgroup.index_comap_of_surjective F (QuotientGroup.mk'_surjective N)
-  have h1 := Subgroup.card_mul_index (F.comap (QuotientGroup.mk' N))
-  have h2 := Subgroup.card_mul_index F
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  have hpos : F.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hpos)
-  rw [hidx] at h1
-  calc Nat.card (F.comap (QuotientGroup.mk' N)) * F.index = Nat.card A := h1
-    _ = Nat.card (A ⧸ N) * Nat.card N := h3
-    _ = Nat.card F * F.index * Nat.card N := by rw [h2]
-    _ = Nat.card F * Nat.card N * F.index := by ring
 
 end Comap
 
@@ -318,15 +304,6 @@ end Psi
 
 section Central
 
-theorem normal_zpowers_of_central {A : Type} [Group A] (r : A) (hrc : ∀ a : A, a * r = r * a) :
-    (Subgroup.zpowers r).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  have hgk : g * r ^ k * g⁻¹ = r ^ k := by
-    rw [(Commute.zpow_right (show Commute g r from hrc g) k).eq, mul_inv_cancel_right]
-  rw [hgk]
-  exact hn
-
 theorem exists_elemAb9_of_central_kernel (V : Type) [Group V] [Finite V]
     (hV : IsElemAbelian 3 (⊤ : Subgroup V)) (hV9 : Nat.card V = 9) :
     ∀ (m : ℕ) (A : Type) [Group A] [Finite A] (f : A →* V), Nat.card A = m →
@@ -404,7 +381,7 @@ theorem exists_elemAb9_of_central_kernel (V : Type) [Group V] [Finite V]
       ih _ hlt (A ⧸ Subgroup.zpowers r) f' rfl hf'surj hcen' hP'
     let B : Subgroup A := F₁.comap (QuotientGroup.mk' (Subgroup.zpowers r))
     have hB : Nat.card B = 27 := by
-      rw [card_comap_mk', hF₁c, Nat.card_zpowers, hr3]
+      rw [card_comap_quot, hF₁c, Nat.card_zpowers, hr3]
     have hrB : r ∈ B := by
       have h1 : (QuotientGroup.mk' (Subgroup.zpowers r)) r = 1 :=
         (QuotientGroup.eq_one_iff r).mpr (Subgroup.mem_zpowers r)

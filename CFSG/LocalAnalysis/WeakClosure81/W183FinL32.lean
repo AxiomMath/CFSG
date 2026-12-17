@@ -5,6 +5,8 @@ public import CFSG.GH74.KGroups.L27
 import CFSG.GH74.KGroups.AutModelIndexTwo
 import CFSG.Goldschmidt.Steps.Sec8Basic
 import CFSG.Quasithin.Background.P4InspEndAbs
+import CFSG.Shared.GH74.KGroups.L27
+import CFSG.Shared.Goldschmidt.Steps.Sec8Basic
 
 public section
 
@@ -51,28 +53,6 @@ private theorem w183FinL32B_sound {n : ℕ} {Y : List (w183Pm n)} (h : w183FinL3
   rcases h1 with h1 | h1
   · rw [hk] at h1; simp at h1
   · rw [ht] at h1; simp at h1
-
-private theorem w183L32Model {Y : Type} [Group Y]
-    (L : Subgroup Y) (hL : IsL3 ↥L 1) :
-    ∃ M : AutModel ↥L (Equiv.Perm (Fin 8)), M.P = L27.QP.originalSubgroup ∧
-      M.A = L27.QA.originalSubgroup ∧ Nat.card M.A = 2 * Nat.card M.P := by
-  obtain ⟨e⟩ := L27.equiv_of_lieModel3 hL
-  obtain ⟨M, hP, hA⟩ := L27.autModel e
-  refine ⟨M, hP, hA, ?_⟩
-  rw [hP, hA, card_group _ L27.QA_ok, card_group _ L27.QP_ok, L27.QA_valid.2, L27.QP_valid.2]
-
-private theorem w183KleinData {Y : Type*} [Group Y] [Finite Y] {A : Subgroup Y}
-    (h4 : Nat.card A = 4) (hel : IsElemAbelian 2 A) :
-    ∃ a b : Y, a ∈ A ∧ b ∈ A ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧ a * a = 1 ∧ b * b = 1 ∧
-      a * b = b * a ∧ ∀ x ∈ A, x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  obtain ⟨x, y, hx1, hy1, hxy⟩ :=
-    CFSG.Quasithin.G11.P4InspEnd.p4inspend_two_ne_one (P := A) (by omega)
-  have ha1 : (x : Y) ≠ 1 := fun h => hx1 (Subtype.ext h)
-  have hb1 : (y : Y) ≠ 1 := fun h => hy1 (Subtype.ext h)
-  have hab : (x : Y) ≠ y := fun h => hxy (Subtype.ext h)
-  exact ⟨x, y, x.2, y.2, ha1, hb1, hab, CFSG.Goldschmidt.Sec8.mul_self_eq_one hel x.2,
-    CFSG.Goldschmidt.Sec8.mul_self_eq_one hel y.2, CFSG.Goldschmidt.Sec8.comm hel x.2 y.2,
-    fun z hz => CFSG.Goldschmidt.Sec8.mem_four hel h4 x.2 y.2 hz ha1 hb1 hab⟩
 
 private theorem w183MemV4OfMap {Y G : Type*} [Group Y] [Group G] (ψ : Y →* G) {a b x : Y}
     (h : x = 1 ∨ x = a ∨ x = b ∨ x = a * b) : ψ x ∈ w183V4 (ψ a) (ψ b) := by

@@ -7,6 +7,12 @@ import CFSG.RankThree.PartTwo.KFacts.K71SU3Torus
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGal
 import CFSG.RankThree.PartTwo.Sec6.BThreeCensusSL3
 import CFSG.RankThree.PartTwo.KFacts.AutPSUDet
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,42 +34,6 @@ theorem not_nine_dvd_sq_sub_one {m : ℕ} (hm : m % 3 = 2) (hm9 : m % 9 ≠ 8) :
   have h1 : 1 ≤ m ^ 2 := Nat.one_le_pow _ _ (by omega)
   generalize m ^ 2 = s at hs h1
   omega
-
-theorem pow_three_ne {K : Type} [Field K] [Finite K] (h9 : ¬ 9 ∣ Nat.card K - 1) {ε : K}
-    (hε : ε ^ 3 = 1) (hε1 : ε ≠ 1) (μ : K) : μ ^ 3 ≠ ε := by
-  intro hμ
-  have hμ0 : μ ≠ 0 := by
-    rintro rfl
-    rw [← hμ] at hε
-    norm_num at hε
-  set u : Kˣ := Units.mk0 μ hμ0 with hu
-  have hu9 : u ^ 9 = 1 := by
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one,
-      show (9 : ℕ) = 3 * 3 by norm_num, pow_mul, hμ, hε]
-  have hcardU : Nat.card Kˣ = Nat.card K - 1 := by
-    classical
-    have := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_units]
-  have hd1 : orderOf u ∣ 3 ^ 2 := orderOf_dvd_of_pow_eq_one (by simpa using hu9)
-  have hd2 : orderOf u ∣ Nat.card K - 1 := hcardU ▸ orderOf_dvd_natCard u
-  obtain ⟨k, hk, hke⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hd1
-  have hk2 : k ≠ 2 := by
-    rintro rfl
-    rw [hke] at hd2
-    exact h9 (by simpa using hd2)
-  have hu3 : u ^ 3 = 1 := by
-    have : orderOf u ∣ 3 := by
-      rw [hke]
-      interval_cases k
-      · simp
-      · simp
-      · exact absurd rfl hk2
-    exact orderOf_dvd_iff_pow_eq_one.mp this
-  apply hε1
-  rw [← hμ]
-  have := congrArg Units.val hu3
-  rwa [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one] at this
 
 section Lift
 
@@ -229,17 +199,6 @@ section Commute
 
 variable {n : ℕ} {K : Type} [Field K] (hK : PiField false 2 n K)
 
-theorem cube_root_cases {ω y : K} (hω : ω ^ 2 + ω + 1 = 0) (hy : y ^ 3 = 1) :
-    y = 1 ∨ y = ω ∨ y = ω ^ 2 := by
-  have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-  have h : (y - 1) * (y - ω) * (y - ω ^ 2) = 0 := by
-    linear_combination hy + (-y ^ 2 + y) * hω + (y - 1) * hω3
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-
 theorem diag_facts {y g : GL (Fin 3) K} {x : Fin 3 → K} (hy3 : y ^ 3 = 1)
     (hdet : (y : Matrix (Fin 3) (Fin 3) K).det = 1)
     (hx : ((g⁻¹ * y * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal x) :
@@ -350,7 +309,7 @@ theorem not_commute_of_lift (hq : 2 ^ n % 3 = 2) {b₁ b₂ : unitarySU 2 n K 3}
     linear_combination (τ ^ 2 * x 0) * E - x 2 * x 0 ^ 3 * hτ3 - x 2 * hx3 0
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω'
   have hlam : ∃ (lam : K) (j : ℕ), ∀ i, x i = lam * d i ^ j := by
-    rcases cube_root_cases hω' hτ3 with hτ | hτ | hτ
+    rcases cube_roots_eq hω' hτ3 with hτ | hτ | hτ
     · refine ⟨x 0, 0, fun i => ?_⟩
       fin_cases i
       · simp
@@ -413,24 +372,6 @@ section Fixed
 
 variable {n : ℕ} {K : Type} [Field K] (hK : PiField false 2 n K)
 
-omit [Field K] in
-theorem mem_center_of_conj_eq_one {X : Type*} [Group X] {z : X} (hz : MulAut.conj z = 1) :
-    z ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 : z * g * z⁻¹ = g := by
-    have := congrArg (fun τ : MulAut X => τ g) hz
-    simpa [MulAut.conj_apply] using this
-  calc g * z = z * g * z⁻¹ * z := by rw [h1]
-    _ = z * g := by group
-
-omit [Field K] in
-theorem mul_conj_mul_inv_eq {X : Type*} [Group X] (t : MulAut X) (x : X) :
-    t * MulAut.conj x * t⁻¹ = MulAut.conj (t x) := by
-  ext g
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [show t (t⁻¹ g) = g from MulEquiv.apply_symm_apply t g]
-
 theorem fixed_of_mem (hq : 2 ^ n % 3 = 2) (hq9 : 2 ^ n % 9 ≠ 8)
     (hZ : Subgroup.center (unitaryPSU hK.unitary 3) = ⊥)
     (B : Subgroup (unitaryPSU hK.unitary 3)) (hB : CFSG.Assembly.IsElemAbelian 3 B)
@@ -472,7 +413,7 @@ theorem fixed_of_mem (hq : 2 ^ n % 3 = 2) (hq9 : 2 ^ n % 9 ≠ 8)
     exact this
   refine ⟨hinn, fun t ht b hb => ?_⟩
   have hy : MulAut.conj (b * (t b)⁻¹) ∈ T := by
-    rw [map_mul, map_inv, ← mul_conj_mul_inv_eq, _root_.mul_inv_rev, _root_.mul_inv_rev,
+    rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv, _root_.mul_inv_rev, _root_.mul_inv_rev,
       inv_inv, ← mul_assoc, ← mul_assoc]
     exact mul_mem (hTB b hb t ht) (inv_mem ht)
   have h1 := hinn _ hy
@@ -586,15 +527,6 @@ theorem norm_det_eq_one (A : unitaryIsom3 h) :
     h.norm ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
   CFSG.RankThree.PartTwo.KFacts.norm_det_of_mem_unitaryIsom3 A.2
 
-theorem scalar_mem_unitaryIsom3' {c : Kˣ} (hc : h.norm (c : K) = 1) :
-    GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h := by
-  rw [mem_unitaryIsom3, GeneralLinearGroup.coe_scalar, scalar_apply,
-    diagonal_map (map_zero h.bar), diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
-  congr 1
-  funext i
-  rw [mul_comm]
-  exact hc
-
 theorem exists_conj_of_pow (A : unitaryIsom3 h) {k : ℕ} (hA : psuConj h A ^ 2 ^ k = 1) :
     ∃ g : unitarySU p f K 3, psuConj h A = MulAut.conj (g : unitaryPSU h 3) := by
   have hA' : psuConj h (A ^ 2 ^ k) * psuField h 1 = 1 := by
@@ -643,7 +575,7 @@ theorem exists_conj_of_pow (A : unitaryIsom3 h) {k : ℕ} (hA : psuConj h A ^ 2 
   have hμn : h.norm (μ : K) = 1 :=
     hnormU _ (hnormpow c hc u) _ (hnorminv _ (hnormpow δ hδn m))
   set s : unitaryIsom3 h := ⟨GeneralLinearGroup.scalar (Fin 3) μ⁻¹,
-    scalar_mem_unitaryIsom3' (hnorminv μ hμn)⟩ with hs
+    KFacts.scalar_mem_unitaryIsom3_of_norm (hnorminv μ hμn)⟩ with hs
   set g₀ : unitaryIsom3 h := s * A with hg₀
   have hg₀SU : (g₀ : GL (Fin 3) K) ∈ unitarySU p f K 3 := by
     refine (mem_unitarySU_iff h).mpr ⟨?_, g₀.2⟩
@@ -825,19 +757,6 @@ theorem isElemAbelian_map' {X : Type*} [Group X] {p : ℕ} (φ : Q →* X) {E : 
     (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.map φ) :=
   CFSG.Open.IsElemAbelian.map hE _
 
-theorem centerDescend_injective [Group.IsPerfect Q] :
-    Function.Injective (centerDescend Q) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro τ hτ
-  rw [MonoidHom.mem_ker] at hτ
-  rw [Subgroup.mem_bot]
-  apply eq_one_of_forall_mul_inv_mem_center
-  intro s
-  have h1 := congrArg (fun α : MulAut (Q ⧸ Subgroup.center Q) => α (s : Q ⧸ Subgroup.center Q)) hτ
-  simp only [centerDescend_mk, MulAut.one_apply] at h1
-  rw [← QuotientGroup.eq]
-  exact h1.symm
-
 end Transport
 
 end KS165UProof
@@ -899,7 +818,7 @@ theorem ks165U : KS165U := by
     (MulAut.congr φ).toMonoidHom.comp (centerDescend Q) with hΨ
   have : Group.IsPerfect Q := hperf
   have hΨinj : Function.Injective Ψ :=
-    (MulAut.congr φ).injective.comp centerDescend_injective
+    (MulAut.congr φ).injective.comp HardMathSupport.Dickson.Sec6.I923.centerDescend_injective_of_perfect
   have hΨconj : ∀ b : Q, Ψ (MulAut.conj b) =
       MulAut.conj (φ (b : Q ⧸ Subgroup.center Q)) := by
     intro b

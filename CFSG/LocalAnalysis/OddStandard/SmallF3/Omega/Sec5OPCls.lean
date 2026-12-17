@@ -124,14 +124,6 @@ theorem sec5op_cls_surjective {t z : G} {T : Subgroup G}
   apply Subtype.ext
   exact (congrArg π (Subtype.ext rfl)).trans hyv
 
-private theorem sec5opch_rho_mk {z : G} {T : Subgroup G} {π : ↥(centralizer ({z} : Set G)) →* X}
-    (h : ↥(centralizer ({z} : Set G)))
-    (m : ↥(normalClosure ((sec5op_Tb z T π : Subgroup X) : Set X))) :
-    sec5op_rho z T π h (sec5g_pi (sec5op_Tb z T π) m) =
-      sec5g_pi (sec5op_Tb z T π) (MulAut.conjNormal (π h) m) := by
-  unfold sec5op_rho sec5op_act
-  exact psiAut_mk _ (π h) m
-
 theorem sec5op_rho_cls {t z : G} {T : Subgroup G} {π : ↥(centralizer ({z} : Set G)) →* X}
     (hyp : Sec5OPHyp t z T π) {k : G} (hk : k ∈ centralizer ({z} : Set G))
     (y : ↥(sec5op_Y t z)) :
@@ -139,7 +131,7 @@ theorem sec5op_rho_cls {t z : G} {T : Subgroup G} {π : ↥(centralizer ({z} : S
       sec5op_cls hyp ⟨k * y * k⁻¹, sec5op_Y_normal t z k hk y y.2⟩ := by
   rw [sec5opch_cls_apply hyp y,
     sec5opch_cls_apply hyp ⟨k * y * k⁻¹, sec5op_Y_normal t z k hk y y.2⟩,
-    sec5opch_rho_mk]
+    sec5op_rho_mk]
   congr 1
   apply Subtype.ext
   rw [MulAut.conjNormal_apply]

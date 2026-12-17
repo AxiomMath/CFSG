@@ -45,7 +45,7 @@ theorem kFactParabolicSymThreeNormal_of_griess (hGA : GriessAllModelsStatement) 
   ·
     subst P
     exfalso
-    have hpc := ParabCensus.pCore_eq_bot_of_pCoreOf_eq_bot hO
+    have hpc := Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf hO
     let e : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥Y :=
       (QuotientGroup.quotientMulEquivOfEq hpc).trans QuotientGroup.quotientBot
     have hXs : IsSubnormal ((hatOf Y T).map e.toMonoidHom) ⊤ := by

@@ -30,27 +30,6 @@ noncomputable def projSLEquivSLZMod {n : ℕ} (hn : 1 ≤ n) :
     projSL n (GaloisField 2 1) ≃* SL(n, ZMod 2) :=
   (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.slEquivProjSL hn).symm.trans (slGF2Equiv n)
 
-theorem card_SL_zmod_two {n : ℕ} (hn : 1 ≤ n) :
-    Nat.card SL(n, ZMod 2) = 2 ^ (n * (n - 1) / 2) * ∏ j ∈ Finset.Icc 2 n, (2 ^ j - 1) :=
-  (Nat.card_congr (slGF2Equiv n).toEquiv).symm.trans
-    (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.card_SL_gf2 hn)
-
-theorem card_SL4_zmod_two : Nat.card SL(4, ZMod 2) = 20160 := by
-  rw [card_SL_zmod_two (n := 4) (by norm_num)]
-  decide
-
-theorem card_SL5_zmod_two : Nat.card SL(5, ZMod 2) = 9999360 := by
-  rw [card_SL_zmod_two (n := 5) (by norm_num)]
-  decide
-
-theorem card_SL6_zmod_two : Nat.card SL(6, ZMod 2) = 20158709760 := by
-  rw [card_SL_zmod_two (n := 6) (by norm_num)]
-  decide
-
-theorem center_SL_zmod_two {n : ℕ} (hn : 1 ≤ n) : Subgroup.center SL(n, ZMod 2) = ⊥ :=
-  CFSG.RankThree.PartTwo.Sec4.center_eq_bot_of_mulEquiv (slGF2Equiv n).symm
-    (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.center_SL_gf2 hn)
-
 theorem isSimpleGroup_SL_zmod_two {n : ℕ} (hn : 3 ≤ n) : IsSimpleGroup SL(n, ZMod 2) := by
   have hS : IsSimpleGroup (projSL n (GaloisField 2 1)) :=
     CFSG.PGLModel.isSimpleGroup_projSL_of_two_le (GaloisField 2 1) (by omega)

@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.N1322.CaseInner
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.RankThree.PartOne.NF7H.StabSwap
 public import CFSG.RankThree.PartOne.NF7H.SwapFin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic.MatOrders9
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 
 public section
 
@@ -12,15 +16,10 @@ namespace CFSG.RankThree.PartOne.N1322
 
 open scoped Matrix
 open CFSG.RepresentationTheory
-open CFSG.QuasithinUnique.Setup.Family (GL32 aut_GL32_cases center_GL32 slEquivGL)
+open CFSG.QuasithinUnique.Setup.Family (GL32 aut_GL32_cases slEquivGL)
 open CFSG.LieType.SteinbergBR.AutGL32 (tau tau_val tau_mul_tau tau_mul_conj conj_injective)
 
 abbrev Mat2 : Type := Matrix (Fin 3) (Fin 3) (ZMod 2)
-
-theorem mat_orders9 : ∀ a b c d e f g h i : ZMod 2,
-    (!![a, b, c; d, e, f; g, h, i] : Mat2).det = 1 →
-    (!![a, b, c; d, e, f; g, h, i] : Mat2) ^ 4 = 1 ∨ (!![a, b, c; d, e, f; g, h, i] : Mat2) ^ 3 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Mat2) ^ 7 = 1 := by decide
 
 theorem mat_orders (M : Mat2) (h : M.det = 1) : M ^ 4 = 1 ∨ M ^ 3 = 1 ∨ M ^ 7 = 1 := by
   have := mat_orders9 (M 0 0) (M 0 1) (M 0 2) (M 1 0) (M 1 1) (M 1 2) (M 2 0) (M 2 1) (M 2 2)
@@ -42,18 +41,13 @@ theorem mat_outer : ∀ S : Mat2, S.det = 1 → Sᵀ = S →
 theorem mat_noncomm : ∃ A B : Mat2, A.det = 1 ∧ B.det = 1 ∧ A * B ≠ B * A := by
   decide +kernel
 
-theorem det_GL32 (g : GL32) : (g : Mat2).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 @[expose] noncomputable def matUnit (M : Mat2) (h : M.det = 1) : GL32 :=
   ((Matrix.isUnit_iff_isUnit_det M).mpr (by rw [h]; exact isUnit_one)).unit
 
 theorem matUnit_val (M : Mat2) (h : M.det = 1) : ((matUnit M h : GL32) : Mat2) = M := rfl
 
 theorem G32_orders (g : GL32) : g ^ 4 = 1 ∨ g ^ 3 = 1 ∨ g ^ 7 = 1 := by
-  rcases mat_orders (g : Mat2) (det_GL32 g) with h | h | h
+  rcases mat_orders (g : Mat2) (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one g) with h | h | h
   · left; apply Units.ext; rw [Units.val_pow_eq_pow_val, h]; rfl
   · right; left; apply Units.ext; rw [Units.val_pow_eq_pow_val, h]; rfl
   · right; right; apply Units.ext; rw [Units.val_pow_eq_pow_val, h]; rfl
@@ -67,7 +61,7 @@ theorem G32_conj_inv (a b : GL32) (ha : a * a = 1) (ha1 : a ≠ 1) (hb : b * b =
       have := congrArg (fun x : GL32 => (x : Mat2)) hc
       simpa using this
     have hnec : (c : Mat2) ≠ 1 := fun h => hc1 (Units.ext (by simpa using h))
-    obtain ⟨K, hK, hKc⟩ := mat_conj_invol c (det_GL32 c) hsqc hnec
+    obtain ⟨K, hK, hKc⟩ := mat_conj_invol c (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one c) hsqc hnec
     obtain ⟨k, hk⟩ : ∃ k : GL32, (k : Mat2) = K := ⟨matUnit K hK, rfl⟩
     refine ⟨k, ?_⟩
     have h1 : k * a₀ = c * k := Units.ext (by rw [Units.val_mul, Units.val_mul, hk, ha₀]; exact hKc)
@@ -79,13 +73,11 @@ theorem G32_conj_inv (a b : GL32) (ha : a * a = 1) (ha1 : a ≠ 1) (hb : b * b =
   rw [← hka, ← hkb]
   group
 
-theorem tau_eq_transpose (x : GL32) : ((tau x : GL32) : Mat2) = ((x⁻¹ : GL32) : Mat2)ᵀ := tau_val x
-
 theorem G32_outer (s : GL32) (hs : s * tau s = 1) :
     ∃ x : GL32, x ^ 7 = 1 ∧ x ≠ 1 ∧ s * tau x * s⁻¹ = x⁻¹ := by
   have hts : tau s = s⁻¹ := eq_inv_of_mul_eq_one_right hs
   have h1 : ((s⁻¹ : GL32) : Mat2)ᵀ = ((s⁻¹ : GL32) : Mat2) := by
-    rw [← tau_eq_transpose, hts]
+    rw [← LieType.SteinbergBR.AutGL32.tau_val, hts]
   have h2 : ((s⁻¹ : GL32) : Mat2) * (s : Mat2) = 1 := Units.inv_mul s
   have h4 : (s : Mat2)ᵀ * ((s⁻¹ : GL32) : Mat2)ᵀ = 1 := by
     rw [← Matrix.transpose_mul, h2, Matrix.transpose_one]
@@ -94,7 +86,7 @@ theorem G32_outer (s : GL32) (hs : s * tau s = 1) :
     calc (s : Mat2)ᵀ = (s : Mat2)ᵀ * (((s⁻¹ : GL32) : Mat2) * (s : Mat2)) := by rw [h2, Matrix.mul_one]
       _ = ((s : Mat2)ᵀ * ((s⁻¹ : GL32) : Mat2)) * (s : Mat2) := (Matrix.mul_assoc _ _ _).symm
       _ = (s : Mat2) := by rw [h4, Matrix.one_mul]
-  obtain ⟨X, hXdet, hX7, hX1, hXS⟩ := mat_outer (s : Mat2) (det_GL32 s) hsym
+  obtain ⟨X, hXdet, hX7, hX1, hXS⟩ := mat_outer (s : Mat2) (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one s) hsym
   obtain ⟨x, hxv⟩ : ∃ x : GL32, (x : Mat2) = X := ⟨matUnit X hXdet, rfl⟩
   have hx7 : x ^ 7 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hxv, hX7]; rfl)
   have hx1 : x ≠ 1 := fun h => hX1 (by
@@ -103,7 +95,7 @@ theorem G32_outer (s : GL32) (hs : s * tau s = 1) :
   have hxinv : x⁻¹ = x ^ 6 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hx7)
   refine ⟨x, hx7, hx1, ?_⟩
   have hxv6 : ((x ^ 6 : GL32) : Mat2) = X ^ 6 := by rw [Units.val_pow_eq_pow_val, hxv]
-  have htx : ((tau x : GL32) : Mat2) = (X ^ 6)ᵀ := by rw [tau_eq_transpose, hxinv, hxv6]
+  have htx : ((tau x : GL32) : Mat2) = (X ^ 6)ᵀ := by rw [LieType.SteinbergBR.AutGL32.tau_val, hxinv, hxv6]
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, htx, hxinv, hxv6]
   calc (s : Mat2) * (X ^ 6)ᵀ * ((s⁻¹ : GL32) : Mat2) = X ^ 6 * (s : Mat2) * ((s⁻¹ : GL32) : Mat2) := by
@@ -118,11 +110,6 @@ theorem G32_noncomm : ∃ a b : GL32, a * b ≠ b * a := by
   refine ⟨a, b, fun h => hAB ?_⟩
   have := congrArg (fun u : GL32 => (u : Mat2)) h
   simpa [ha, hb] using this
-
-theorem isPerfect_GL32 : Group.IsPerfect GL32 := by
-  have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
-  exact Group.IsPerfect.ofSurjective (f := (slEquivGL 3).toMonoidHom) (slEquivGL 3).surjective
 
 theorem refl_inner_of_gl32 {p : ℕ} [Fact p.Prime] {d : CoreData (ZMod p)} (h : CoreHyp d)
     {H : Subgroup (GL (Fin 3) (ZMod p))} (hnorm : ∀ g ∈ d.X, ∀ x ∈ H, g * x * g⁻¹ ∈ H)
@@ -214,7 +201,7 @@ theorem case4_false {p : ℕ} [Fact p.Prime] {d : CoreData (ZMod p)} (h : CoreHy
     (hnorm : ∀ g ∈ d.X, ∀ x ∈ H, g * x * g⁻¹ ∈ H) (hirr : IsIrreducibleMatrixRep H.subtype)
     (e : H ≃* GL32) : False := by
   have h4 := four_ne_zero_of_five_le h.p5
-  have : Group.IsPerfect GL32 := isPerfect_GL32
+  have : Group.IsPerfect GL32 := QuasithinUnique.Setup.Family.GL32_isPerfect
   have : Group.IsPerfect H :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hdet : ∀ x ∈ H, (x : Matrix (Fin 3) (Fin 3) (ZMod p)).det = 1 :=
@@ -229,7 +216,7 @@ theorem case4_false {p : ℕ} [Fact p.Prime] {d : CoreData (ZMod p)} (h : CoreHy
         rw [← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (hc w)
-      rw [center_GL32, Subgroup.mem_bot] at hmem
+      rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hmem
       have := e.injective (hmem.trans (map_one e).symm)
       exact congrArg Subtype.val this
     rw [hz1]

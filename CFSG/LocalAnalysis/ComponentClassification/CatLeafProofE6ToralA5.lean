@@ -116,8 +116,8 @@ theorem e6_toral_A5_component
   obtain ⟨-, ⟨eQ⟩, -, hfin⟩ := odd_arbitrary_root_pair_SL2_p_components .E6 K hK2 isRoot_hiE6
   have hQmap : (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
       rootGroup (rootOperatorFamily .E6) K (-hiE6)).map (adjointGroup .E6 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE6,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE6,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E6) K).rootGroup
       (e6A5Node k)) (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
         rootGroup (rootOperatorFamily .E6) K (-hiE6)) :=
@@ -146,7 +146,7 @@ theorem e6_toral_A5_component
   have hH : M = H.subgroupOf (toralCentralizer .E6 K (bitsTuple e6BitsA5)) →
       OddLieCentralQuotient p M := fun h => by
     let e : M ≃* H := (MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hHX)
-    exact ⟨.PSL, 6, f, hadm, lieModel_of_mulEquiv
+    exact ⟨.PSL, 6, f, hadm, Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH⟩
   by_cases h5 : 5 ≤ Nat.card K
   · have hc2 : Nat.card K ≠ 2 := by omega

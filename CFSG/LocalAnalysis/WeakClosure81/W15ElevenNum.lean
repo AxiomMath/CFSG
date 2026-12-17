@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenX
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_k (c : Cfg1511 M V₀ V U S H P Q₀ p)
   have : Fact p.Prime := ⟨c.prime⟩
   obtain ⟨x, z, g, hH, hCz, hCx⟩ := hX.heis hcard
   have hI : IsElemAbelian 2 (iHull15 V₀ U H) :=
-    B2F.isElemAbelian_mono (Hyp1510.iHull15_le_zSub15 V₀ U H)
+    Fan86.Sigma3.elem_mono (Hyp1510.iHull15_le_zSub15 V₀ U H)
       (c.hyp.fam.isElemAbelian_zSub15 c.cex)
   have hIN := Hyp1510.le_normalizer_iHull15 V₀ U H
   have hxN : x ∈ Subgroup.normalizer (iHull15 V₀ U H : Set G) := hIN (hX.le_H c hH.x_mem)

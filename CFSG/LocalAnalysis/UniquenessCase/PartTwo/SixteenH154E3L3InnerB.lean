@@ -174,7 +174,7 @@ theorem s16h_e3_l3_rank_cent (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W
     intro hbot
     obtain ⟨u, hu, hcu⟩ := hcC'
     have hfix : u ∈ fixV (Subgroup.zpowers c) := (commSub_eq_bot_iff.mp hbot) hu
-    exact hcu (mem_fixV_zpowers_iff.mp hfix)
+    exact hcu (Quasithin.mem_fixV_zpowers_iff_apply.mp hfix)
   have hUniv : (⨆ j ∈ (Finset.univ : Finset (Fin k)), S.J j) = commSub ⊤ L := by
     refine le_antisymm ?_ ?_
     · refine iSup_le fun j => iSup_le fun _ => ?_
@@ -221,7 +221,7 @@ theorem s16h_e3_l3_rank_mixed (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut 
     have h := s16h_e3_l3_rank_cent hW S hk hc2 hcL hcC
     rwa [← hMdef] at h
   have hMU : M ≤ commSub ⊤ L := s16h_e3_l3_commSub_zpowers_le_self hcU
-  have hcM : ∀ m ∈ M, c m = m := fun m hm => mem_fixV_zpowers_iff.mp (hMfix hm)
+  have hcM : ∀ m ∈ M, c m = m := fun m hm => Quasithin.mem_fixV_zpowers_iff_apply.mp (hMfix hm)
   have hγτ : ∀ m ∈ M, γ m = (γ * c) m := by
     intro m hm
     rw [MulAut.mul_apply, hcM m hm]

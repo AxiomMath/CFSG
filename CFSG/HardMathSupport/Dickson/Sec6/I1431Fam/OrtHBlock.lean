@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHFixed
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PspHSU
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.KeyAbstract
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicBlocks
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,27 +14,12 @@ open Polynomial Module CFSG CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance.
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCOrthogonal
   CFSG.RankThree.Classical2 CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KCSpIsotypic
-open CFSG.RankThree.PartOne.KCUnitary (commutator_self_le)
 open CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks (quasisimple_or_solvable_specialBlock)
 open scoped commutatorElement
 
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem t6orth_isSolvable_of_commutator_le {F S : Subgroup G} (hFS : ⁅F, F⁆ ≤ S)
-    (hS : Group.IsSolvable ↥S) : Group.IsSolvable ↥F := by
-  have hle : ∀ n : ℕ, t6orth_dsub F (n + 1) ≤ t6orth_dsub S n := by
-    intro n
-    induction n with
-    | zero => exact hFS
-    | succ n ih => exact Subgroup.commutator_mono ih ih
-  obtain ⟨d, hd⟩ := t6orth_dsub_eq_bot_of_solvable hS
-  refine ⟨⟨d + 1, ?_⟩⟩
-  have h' : (Subgroup.derivedSeries ↥F (d + 1)).map F.subtype = ⊥ := by
-    rw [t6orth_map_subtype_derivedSeries, eq_bot_iff, ← hd]
-    exact hle d
-  exact Subgroup.map_injective F.subtype_injective (h'.trans (Subgroup.map_bot _).symm)
 
 theorem t6orth_commutator_eq_of_perfect {F S : Subgroup G} (hSF : S ≤ F) (hFS : ⁅F, F⁆ ≤ S)
     (hS : Group.IsPerfect ↥S) : ⁅F, F⁆ = S := by
@@ -110,7 +96,7 @@ theorem t6orth_factorOK_block (hO : CFSG.ComponentClassification.CatLeaf.LieOrde
           have := hp.two_le
           omega
         exact t6psph_hsqProp_of_equiv F e
-          (t6psph_sqOK_generalLinear hO (exists_finset_card_four_of_card h4) hq)
+          (t6psph_sqOK_generalLinear hO (exists_finset_card_four_of_le h4) hq)
     refine ⟨1, fun _ => S, fun _ => hSq, fun _ => heq.ge, fun _ => ?_,
       Or.inr (heq.le.trans (le_iSup (fun _ : Fin 1 => S) 0)), ?_⟩
     · rw [heq, Subgroup.subgroupOf_self]
@@ -119,9 +105,9 @@ theorem t6orth_factorOK_block (hO : CFSG.ComponentClassification.CatLeaf.LieOrde
       have hq' : CFSG.IsQuasisimple ↥⁅F, F⁆ := by rw [heq]; exact hSq
       have hT' : IsTypeL2 q ↥⁅F, F⁆ := by rw [heq]; exact hT
       have hb3' : ∀ m ∈ F, b ^ 3 * m = m * b ^ 3 := fun m _ => by rw [hb3, one_mul, mul_one]
-      obtain ⟨s, hs, hsm⟩ := key_of_sq_mem (commutator_self_le F) (hsq hq' hT') hb hb3'
+      obtain ⟨s, hs, hsm⟩ := key_of_sq_mem (Subgroup.commutator_le_self F) (hsq hq' hT') hb hb3'
       exact ⟨s, by rwa [heq] at hs, fun m hm => hsm m (by rwa [heq])⟩
-  · exact t6orth_factorOK_of_solvable q (t6orth_isSolvable_of_commutator_le hFS hSs)
+  · exact t6orth_factorOK_of_solvable q (Quasithin.H13.isSolvable_of_commutator_le hFS hSs)
 
 end Block
 

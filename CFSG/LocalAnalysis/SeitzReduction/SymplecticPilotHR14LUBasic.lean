@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotUniqueBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraphBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,11 +21,6 @@ theorem normalizerMonoidHom_mul_self {M : Subgroup G} {w : G} (hw : w * w = 1)
     M.normalizerMonoidHom ⟨w, hN⟩ * M.normalizerMonoidHom ⟨w, hN⟩ = 1 := by
   rw [← map_mul, show (⟨w, hN⟩ : normalizer (M : Set G)) * ⟨w, hN⟩ = 1 from Subtype.ext hw,
     map_one]
-
-theorem mul_self_inv_conj_eq_one {t : G} (htt : t * t = 1) (g : G) :
-    (g⁻¹ * t * g) * (g⁻¹ * t * g) = 1 := by
-  calc (g⁻¹ * t * g) * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g := by group
-    _ = 1 := by rw [htt]; group
 
 theorem map_fixedSubgroup_conj_le_centralizer {M : Subgroup G} {t g : G}
     (hg : g⁻¹ * t * g ∈ normalizer (M : Set G)) :

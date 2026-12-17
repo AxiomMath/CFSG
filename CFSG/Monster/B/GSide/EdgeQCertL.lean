@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.GSide.EdgeQCertLabel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,11 +14,6 @@ namespace CFSG.Monster.B.GSide
 open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.Short CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8
   CFSG.Monster.B.TwoA.Amalgam
 open CFSG.Monster.B.Co2 (v0)
-
-theorem zmod2_eq_one_of_ne_zero {t : ZMod 2} (h : t ≠ 0) : t = 1 := by
-  rcases Fischer.zmod2_cases t with h1 | h1
-  · exact absurd h1 h
-  · exact h1
 
 theorem exists_bV_one_zero
     {v₁ v₂ : Wv v0} (h1 : v₁ ≠ 0) (h12 : v₁ ≠ v₂) :
@@ -33,10 +30,10 @@ theorem exists_bV_one_zero
     rw [map_sub, LinearMap.sub_apply, hall y, sub_self]
   by_contra hno
   push Not at hno
-  have hz₁' := zmod2_eq_one_of_ne_zero hz₁
-  have h2z₁ := zmod2_eq_one_of_ne_zero (hno z₁ hz₁')
-  rcases Fischer.zmod2_cases (bV v₁ z) with ha | ha <;>
-    rcases Fischer.zmod2_cases (bV v₂ z) with hb | hb
+  have hz₁' := zmod_two_eq_one hz₁
+  have h2z₁ := zmod_two_eq_one (hno z₁ hz₁')
+  rcases zmod2_cases (bV v₁ z) with ha | ha <;>
+    rcases zmod2_cases (bV v₂ z) with hb | hb
   · exact hz (ha.trans hb.symm)
   · have e1 : bV v₁ (z + z₁) = 1 := by rw [map_add, ha, hz₁', zero_add]
     have e2 : bV v₂ (z + z₁) = 0 := by rw [map_add, hb, h2z₁]; rfl
@@ -60,7 +57,7 @@ theorem mem_N1_iff_bV
     have hp : xhat ^ (bV (psiW e) Unitary.sigmaW).val = 1 :=
       mul_left_cancel (a := cQ * (e : Dfull)) (by rw [mul_one]; exact hc.symm)
     rw [bV_comm]
-    rcases Fischer.zmod2_cases (bV (psiW e) Unitary.sigmaW) with h0 | h0
+    rcases zmod2_cases (bV (psiW e) Unitary.sigmaW) with h0 | h0
     · exact h0
     · rw [h0, ZMod.val_one, pow_one] at hp
       exact absurd hp hx1
@@ -71,16 +68,6 @@ theorem mem_N1_iff_bV
     change (e : Dfull) * cQ = cQ * e * xhat ^ (0 : ZMod 2).val at hc
     rw [ZMod.val_zero, pow_zero, mul_one] at hc
     exact hc
-
-theorem conj_Ehat (e f : Ehat) :
-    (f : Dfull)⁻¹ * e * f = e * xhat ^ (bV (psiW e) (psiW f)).val := by
-  have hc := Ehat_comm e f
-  have hx : (f : Dfull) * xhat ^ (bV (psiW e) (psiW f)).val =
-      xhat ^ (bV (psiW e) (psiW f)).val * f :=
-    ((Commute.symm (xhat_comm_of_mem_Jhat (Ehat_le_Jhat f.2))).pow_left _).symm
-  calc (f : Dfull)⁻¹ * e * f = (f : Dfull)⁻¹ * (e * f) := by group
-    _ = (f : Dfull)⁻¹ * (f * e * xhat ^ (bV (psiW e) (psiW f)).val) := by rw [hc]
-    _ = e * xhat ^ (bV (psiW e) (psiW f)).val := by group
 
 theorem exists_P1_conj
     {a b : Ehat} {p : Dfull} (hp : p ∈ P1)
@@ -98,7 +85,7 @@ theorem exists_P1_conj
     obtain ⟨n, rfl⟩ := psiW_surjective z
     have hn : (n : Dfull) ∈ N1 := (mem_N1_iff_bV n).2 hz0
     refine ⟨p * n, P1.mul_mem hp (N1_le_P1 hn), ?_⟩
-    have hc := conj_Ehat b n
+    have hc := TwoA.conj_Ehat b n
     rw [hz1, ZMod.val_one, pow_one] at hc
     have hxn : (n : Dfull)⁻¹ * xhat * n = xhat := by
       rw [mul_assoc, ← xhat_comm_of_mem_Jhat (Ehat_le_Jhat n.2), ← mul_assoc,
@@ -280,7 +267,7 @@ theorem conj_mem_edgeL
     rw [hval]
     have h := conj_mem_Ehat (Jhat.inv_mem hgJ) (show ((a : Shat) : Dfull) ∈ Ehat from hQ)
     rwa [inv_inv] at h
-  · rw [GSide.clabelS_cvMul, inv_inv, ← hv]
+  · rw [Amalgam.clabelS_cvMul, inv_inv, ← hv]
     apply Subtype.ext
     rw [hval]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -366,7 +353,7 @@ theorem edgeL_subset_RA
   refine ⟨cvMul w ((g : Shat))⁻¹, ?_, ?_⟩
   · have h := (cgraph_adj_cvMul cv0 w ((g : Shat))⁻¹).2 hw
     rwa [hg0] at h
-  · rw [GSide.clabelS_cvMul, inv_inv, ← hwl]
+  · rw [Amalgam.clabelS_cvMul, inv_inv, ← hwl]
     calc ((cEdgeFixToH a : vStab cv0) : Shat) = ((g * edgeU0 * g⁻¹ : cEdgeFix) : Shat) :=
           congrArg Subtype.val hg
       _ = (g : Shat) * ((cEdgeFixToH edgeU0 : vStab cv0) : Shat) * ((g : Shat))⁻¹ := rfl

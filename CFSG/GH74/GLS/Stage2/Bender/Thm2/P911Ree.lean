@@ -62,7 +62,7 @@ theorem ree_no_odd_normal (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1)) :
   have hL2 : ∃ x ∈ ψ.range, orderOf x = 2 := by
     refine ⟨ψ WSL, ⟨WSL, rfl⟩, ?_⟩
     have hsq : ψ WSL * ψ WSL = 1 := by
-      rw [← map_mul, WSL_mul_WSL]
+      rw [← map_mul, Walter.Ree.Model.WSL_mul_self]
       exact (hψ1 _).mpr (Or.inr rfl)
     have hne : ψ WSL ≠ 1 := by
       intro h
@@ -156,7 +156,7 @@ end Ree
 
 theorem core911_ree : Core911Ree := by
   intro Y _ _ _ _ hF
-  obtain ⟨f, hRee⟩ := reeTitsModel_of_FRee hF
+  obtain ⟨f, hRee⟩ := Signalizer.Ivk8.kn_ree_model hF
   obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ :=
     CFSG.RankThree.Chevalley.exists_mulEquiv_reeGamma_G2_of_reeTitsModel hRee
   exact no911_of_mulEquiv e (no911_of_oddCoreCyclic (oddCoreCyclic_ree ha hK))

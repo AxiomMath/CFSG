@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderGlue
 public import CFSG.Quasithin.H13.A7Nat1238QZ
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,8 +71,8 @@ theorem card_inf_centralizer_mul_le [Finite G] (A X Y : Subgroup G)
       simpa [mul_assoc] using h
   have hcomm : ∀ x ∈ X ⊓ Subgroup.centralizer (A : Set G), ∀ y ∈ Y, x * y = y * x :=
     fun x hx y hy => hX x hx.1 y (hYX hy)
-  have hprod := CFSG.Quasithin.H13.A7.card_sup_mul_card_inf_of_commute
-    (X := X ⊓ Subgroup.centralizer (A : Set G)) (Y := Y) hcomm
+  have hprod := card_sup_mul_inf_of_comm
+    (A := X ⊓ Subgroup.centralizer (A : Set G)) (B := Y) hcomm
   have hinf : (X ⊓ Subgroup.centralizer (A : Set G)) ⊓ Y = Y ⊓ Subgroup.centralizer (A : Set G) := by
     ext x
     constructor
@@ -88,11 +90,6 @@ theorem card_inf_centralizer_mul_le [Finite G] (A X Y : Subgroup G)
         Nat.mul_le_mul_right _ hle_card
     _ = Nat.card ↥(Y ⊓ Subgroup.centralizer (A : Set G)) *
           Nat.card ↥(layerFix A X Y hX hYX) := mul_comm _ _
-
-theorem relIndex_mul_card_of_le [Finite G] {H K : Subgroup G} (h : H ≤ K) :
-    H.relIndex K * Nat.card ↥H = Nat.card ↥K := by
-  have := Subgroup.relIndex_mul_card H K
-  rwa [inf_of_le_left h] at this
 
 theorem relIndex_layerFix_eq_altFix_index [Finite G] {U M A K : Subgroup G} {d : ℕ}
     (hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) (hKU : K ≤ U) (hAM : A ≤ M)
@@ -229,8 +226,8 @@ theorem outer_layers_trivial_of_relIndex_le [Finite G]
   have hUK := card_inf_centralizer_mul_le A U K hUab hKU hAK
   have hcVmul := relIndex_centralizer_mul_card A V
   have hcKmul := relIndex_centralizer_mul_card A K
-  have hbmul := relIndex_mul_card_of_le (layerFix_le A U K hUab hKU)
-  have hcmul := relIndex_mul_card_of_le (layerFix_le A V U hV hUV)
+  have hbmul := relIndex_mul_card_of_le_sylowIndep (layerFix_le A U K hUab hKU)
+  have hcmul := relIndex_mul_card_of_le_sylowIndep (layerFix_le A V U hV hUV)
   have hb := relIndex_layerFix_eq_altFix_index hUab hKU hAM hAU hπ hπker hequiv
   have hab : (Subgroup.centralizer (A : Set G)).relIndex V ≤
       (layerFix A U K hUab hKU).relIndex U := by

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.S151IdxG
 public import CFSG.Certificates.Kernel.S151IdxFSound
 public import CFSG.Certificates.Kernel.SporLatDcPair
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -44,18 +46,18 @@ theorem idx3OkG_sound (H : Hyp n D nm ns mlen M Sl) {act : Array Nat → List Na
     have e := List.all_eq_true.1 hr i (List.mem_range.2 hi)
     simp only [Bool.and_eq_true] at e
     unfold Idx3Wit.rT
-    rw [getElem!_list_eq]
+    rw [getElem!_getD]
     exact H.good_sword e.1.1.1.1
   have hriT : ∀ i < 5, Good n (W.riT n D i) (wordF Sl (W.ri.getD i [])) := fun i hi => by
     have e := List.all_eq_true.1 hr i (List.mem_range.2 hi)
     simp only [Bool.and_eq_true] at e
     unfold Idx3Wit.riT
-    rw [getElem!_list_eq]
+    rw [getElem!_getD]
     exact H.good_sword e.1.1.1.2
   refine ⟨by rw [H.nm_eq]; exact hp', by rw [H.len _ hp', h1'], ?_, ?_, ?_, beq_iff_eq.1 hrl,
     beq_iff_eq.1 hril, fun i hi => ?_, ?_, ?_, fun j hj => ?_⟩
   · intro l hl
-    have := lt_of_all hxw l hl
+    have := all_lt_of hxw l hl
     rw [H.ns_eq]
     exact this
   · exact tab_eq_of_eqOn (good_word (good_three1 (g := id) (h := id) hx) (by simp))
@@ -69,9 +71,9 @@ theorem idx3OkG_sound (H : Hyp n D nm ns mlen M Sl) {act : Array Nat → List Na
     obtain ⟨⟨⟨⟨e1, e2⟩, e3⟩, e4⟩, e5⟩ := e
     refine ⟨fun l hl => ?_, fun l hl => ?_, ?_, ?_, ?_⟩
     · rw [H.ns_eq]
-      exact lt_of_all e1 l (by rwa [getElem!_list_eq] at hl)
+      exact all_lt_of e1 l (by rwa [getElem!_getD] at hl)
     · rw [H.ns_eq]
-      exact lt_of_all e2 l (by rwa [getElem!_list_eq] at hl)
+      exact all_lt_of e2 l (by rwa [getElem!_getD] at hl)
     · exact tab_eq_of_eqOn (good_word (good_three2 (h := id) (hrT i hi) (hriT i hi)) (by simp))
         (good_idTabN n) (eqOn_iff.2 (idOn_iff.1 e3))
     · exact hfx (good_word (good_three2 (h := id) hx (hrT i hi)) (by simp)) e4
@@ -82,7 +84,7 @@ theorem idx3OkG_sound (H : Hyp n D nm ns mlen M Sl) {act : Array Nat → List Na
   · rw [H.nm_eq] at hj
     have e := List.all_eq_true.1 hcz j (List.mem_range.2 hj)
     rw [beq_iff_eq] at e
-    rw [getElem!_list_eq, ← czv_spec H hz hj, ← e]
+    rw [getElem!_getD, ← czv_spec H hz hj, ← e]
     rfl
 
 end CFSG.KC.IdxG

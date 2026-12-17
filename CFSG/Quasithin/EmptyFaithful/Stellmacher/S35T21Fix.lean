@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ColGrp3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2Mbl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35F2bFix
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35T21Red2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -48,12 +51,12 @@ theorem act_mul_inv_mem_img (c : Chart2 δ) (g : ↥(stab δ)) (x : ↥(Vn δ)) 
 theorem fixZ (hS : Sit H M S) : FixZ H M := by
   intro δ l hδ hl
   obtain ⟨c⟩ := Ch2.exists_chart2 hS hδ
-  have hlV : Zv l ≤ Vn δ := Std.Zv_le_Vn hl
+  have hlV : Zv l ≤ Vn δ := S34.Zv_le_Vn_nbr hl
   have hCV : Cb δ ≤ Vn δ := S34.Cb_le_Vn δ
   have hVn : Vn δ ≤ Subgroup.normalizer (Zv l : Set G) := fun v hv =>
-    mem_normalizer_of_comm fun b hb => Col.Vn_comm hS δ hv (hlV hb)
+    normalizer_of_commute fun b hb => C56.Vn_comm hS δ hv (hlV hb)
   have hCn : Cb δ ≤ Subgroup.normalizer (Zv l : Set G) := fun x hx =>
-    mem_normalizer_of_comm fun b hb => Col.Vn_comm hS δ (hCV hx) (hlV hb)
+    normalizer_of_commute fun b hb => C56.Vn_comm hS δ (hCV hx) (hlV hb)
   have hD : Nat.card (c.Dl l) = 8 := c.card_Dl hS hl
   have hmemY : ∀ y, y ∈ fixSecIn (stab δ ⊓ stab l) (Zv l) (Vn δ) ↔
       y ∈ Vn δ ∧ ∀ a ∈ stab δ ⊓ stab l, a * y * a⁻¹ * y⁻¹ ∈ Zv l := fun y =>
@@ -64,7 +67,7 @@ theorem fixZ (hS : Sit H M S) : FixZ H M := by
   have hCY : Cb δ ≤ Y := fun x hx => (hmemY x).mpr ⟨hCV hx, fun a ha =>
     hZδl (Col.comm_Cb_le_Zv hS hδ ha.1 hx)⟩
   have hZY : Zv l ≤ Y := fun z hz => (hmemY z).mpr ⟨hlV hz, fun a ha =>
-    hZδl (Col.comm_mem_Zv_nbr hS hδ hl ha hz)⟩
+    hZδl (Ch.comm_mem_Zv_nbr hS hδ hl ha hz)⟩
   have hZC : Zv l ⊔ Cb δ ≤ Y := sup_le hZY hCY
   have hm : Nat.card (c.img Y) = (Cb δ).relIndex Y := c.card_img' hYV
   have h2 : (Cb δ).relIndex (Zv l ⊔ Cb δ) = 2 := by
@@ -76,7 +79,7 @@ theorem fixZ (hS : Sit H M S) : FixZ H M := by
   have h4 : (Zv l).relIndex Y = (Zv l).relIndex (Zv l ⊔ Cb δ) * (Zv l ⊔ Cb δ).relIndex Y :=
     (Subgroup.relIndex_mul_relIndex _ _ _ le_sup_left hZC).symm
   have h5 : (Zv l).relIndex (Zv l ⊔ Cb δ) = (Zv δ).relIndex (Cb δ) := by
-    have := relIndex_inf_eq_relIndex_sup hCn
+    have := relIndex_inf_eq_of_le_normalizer hCn
     rw [S34.Cb_inf_Zv_eq hS.glob hδ hl, sup_comm] at this
     exact this.symm
   have hb1 : c.img Y ≤ F2b.fixQ orth (c.Dl l) (ellO (fixPt (c.Dl l))) := by

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1OmegaCAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1OmegaCLay
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1OmegaCUp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1OmegaFstar
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,13 +25,6 @@ variable {G : Type} [Group G] [Finite G]
 section Generic
 
 variable {W : Type} [CommGroup W]
-
-private theorem s168e3_om4_card_aut_five :
-    Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_eq_of_bijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl (by norm_num))]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 private theorem s168e3_om4_card_mulAut_square_dvd :
     Nat.card (MulAut (alternatingGroup (Fin 5) × alternatingGroup (Fin 5))) ∣
@@ -47,7 +42,7 @@ private theorem s168e3_om4_card_mulAut_square_dvd :
       rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hc
       exact hc)
     (exists_ne 1)
-  rwa [s168e3_om4_card_aut_five] at h
+  rwa [RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five] at h
 
 theorem s168e3_om4_card_dvd [Finite W] (_hW : ∀ w : W, w ^ 2 = 1)
     {A L : Subgroup (MulAut W)} (_hLA : L ≤ A)
@@ -123,10 +118,10 @@ theorem s168e3_om4_card_mbar_dvd {D : Data G} {V₀ V L : Subgroup G} {hV : IsEl
     rw [← hwT]
     exact h.2.1
   have hsq : ∀ v : vStar D.M V₀ V hV L, v ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
+    s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
   have hLΩ : IsOmegaPlus ↥(lStar D.M V₀ V hV L) 4 2 := by
     obtain ⟨he, K, hKf, hKfin, hKa, ⟨e1⟩⟩ := h.1
-    obtain ⟨e⟩ := s16e_two_lStar_equiv D c.std.h1217 c.setting.hyp151 hV
+    obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D c.std.h1217 c.setting.hyp151 hV
     exact ⟨he, K, hKf, hKfin, hKa, ⟨e.trans e1⟩⟩
   have hleS : lStar D.M V₀ V hV L ≤ Mbar D.M (v1Sub D.M V₀ V hV L) V hV :=
     barSub_mono _ V hV c.setting.hyp151.le
@@ -301,7 +296,7 @@ private theorem s168e3_om4_comp_center_bot {D : Data G} {V₀ V L : Subgroup G}
     (Subgroup.subgroupOfEquivOfLe hle).trans
       (eΩ.trans ((statedProjStatedOmegaFourEquiv K).trans e4))
   have hSL : Subgroup.center ↥(StatedSL 2 K) = ⊥ := by
-    rw [CFSG.GH74.L5U5.center_statedSL_eq (F := K) 2]
+    rw [EmptyFaithfulMultiple.F618Comp.center_statedSL (K := K) 2]
     exact CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
   have hcX : Subgroup.center (↥(StatedSL 2 K) × ↥(StatedSL 2 K)) = ⊥ := by
     simp [Subgroup.center_prod (G := ↥(StatedSL 2 K)) (H := ↥(StatedSL 2 K)), hSL]
@@ -319,7 +314,7 @@ private theorem s168e3_om4_comp_center_bot {D : Data G} {V₀ V L : Subgroup G}
     have hz1 : e z = 1 := Subgroup.mem_bot.1 hz'
     have hzN : z = 1 := e.injective (by simpa using hz1)
     simpa using hzN
-  rw [← CFSG.GH74.GLS.Stage1.Thm3.Sec6.P49H.map_center_eq_inf_centralizer
+  rw [← map_center
     ((lBar V₀ V hV L).subgroupOf (Mbar D.M V₀ V hV)), hcN, Subgroup.map_bot]
 
 theorem s168e3_om4_fstarBar_equiv {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}

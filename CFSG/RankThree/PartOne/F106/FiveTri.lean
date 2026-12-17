@@ -7,6 +7,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -67,11 +69,11 @@ theorem triality_split_bound_five
     have hperm1 : TwistTag.D4.perm (d4i 1) = d4i 3 := by decide
     have h1 : c.1 (d4i 1) = 1 := by
       have := (mem_compatSubgroup σ.toRingHom).1 c.2 (d4i 0)
-      rw [hperm0, h0, map_units_eq_pow hσ, one_pow] at this
+      rw [hperm0, h0, CTTorus.map_units_eq_pow hσ, one_pow] at this
       exact this
     have h3' : c.1 (d4i 3) = 1 := by
       have := (mem_compatSubgroup σ.toRingHom).1 c.2 (d4i 1)
-      rw [hperm1, h1, map_units_eq_pow hσ, one_pow] at this
+      rw [hperm1, h1, CTTorus.map_units_eq_pow hσ, one_pow] at this
       exact this
     refine Subtype.ext (funext fun i => ?_)
     rcases d4i_cases i with rfl | rfl | rfl | rfl
@@ -106,7 +108,7 @@ theorem card_le_triality_three
   have hcard' : Nat.card (E.map e.toMonoidHom) = Nat.card E :=
     Subgroup.card_map_of_injective e.injective
   rw [← hcard']
-  rcases BRANCH.two_pow_mod_three f with ⟨h3, -⟩ | ⟨h3, -⟩
+  rcases l3u3_inn_two_pow_mod_three f with ⟨h3, -⟩ | ⟨h3, -⟩
   · exact triality_split_bound_five hf K hK' σ (fun c => hσ c) h3 hE3
   · exact triality_twisted_bound hf K hK' σ hσ h3 hE3
 

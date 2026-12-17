@@ -16,6 +16,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
 import Mathlib.GroupTheory.Schreier
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 namespace CFSG
 end CFSG
@@ -307,7 +309,7 @@ public theorem theorem_12_9_sylow_inf_mf_eq_bot
   have hcopK : Nat.Coprime p (Nat.card K) :=
     prime_coprime_card_of_not_mem_subgroupPrimeSet hp hnot
   have hKcard : Nat.card (K.subgroupOf M) = Nat.card K :=
-    natCard_subgroupOf_eq K M (section16MFSubgroup_le hMF)
+    rankThree_card_subgroupOf_eq K M (section16MFSubgroup_le hMF)
   rcases P.isPGroup.exists_card_eq with ⟨n, hPcard⟩
   have hcop :
       Nat.Coprime (Nat.card (K.subgroupOf M)) (Nat.card (P : Subgroup M)) := by
@@ -334,11 +336,11 @@ public theorem theorem_12_9_rank_two_of_mulEquiv
       _ = e (y * x) := (e.map_mul y x).symm
   have hgen_le : generatorRank R ≤ 2 := by
     have hle : generatorRank R ≤ generatorRank S :=
-      section12_generatorRank_le_of_equiv e.symm
+      section9_c95_generatorRank_le_of_equiv e.symm
     exact hle.trans (by simp [hgenS])
   have hgen_ge : 2 ≤ generatorRank R := by
     have hle : generatorRank S ≤ generatorRank R :=
-      section12_generatorRank_le_of_equiv e
+      section9_c95_generatorRank_le_of_equiv e
     simpa [hgenS] using hle
   have hgroup_le : groupRank R ≤ 2 :=
     (groupRank_le_generatorRank_of_commutative_pgroup (p := p) hRp hcommR).trans hgen_le
@@ -361,44 +363,6 @@ public theorem theorem_12_9_of_source_data
     ∃ (L LF Ls : Subgroup G) (x : G),
       theorem_12_9_data M K K' P0 L LF Ls x p :=
   hsrc K' P0 h128
-
-private theorem theorem_12_9_isMulCommutative_of_mulEquiv
-    {R S : Type*} [Group R] [Group S]
-    (e : R ≃* S)
-    (hS : IsMulCommutative S) :
-    IsMulCommutative R := by
-  refine ⟨⟨fun x y => ?_⟩⟩
-  apply e.injective
-  calc
-    e (x * y) = e x * e y := e.map_mul x y
-    _ = e y * e x := hS.is_comm.comm _ _
-    _ = e (y * x) := (e.map_mul y x).symm
-
-private theorem theorem_12_9_hasAbelianSylowRankAtMostTwo_of_mulEquiv
-    {R S : Type*} [Group R] [Finite R] [Group S] [Finite S]
-    (e : R ≃* S)
-    (hS : section16HasAbelianSylowRankAtMostTwo S) :
-    section16HasAbelianSylowRankAtMostTwo R := by
-  classical
-  intro p P
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let f : R →* S := e.toMonoidHom
-  let Q : Sylow p.val S := P.mapSurjective (f := f) e.surjective
-  have hQ := hS p Q
-  change IsMulCommutative ((P : Subgroup R).map f) ∧
-    generatorRank ((P : Subgroup R).map f) ≤ 2 at hQ
-  let ePmap : (P : Subgroup R) ≃* ((P : Subgroup R).map f) :=
-    Subgroup.equivMapOfInjective (f := f) (P : Subgroup R) e.injective
-  have hQmap_comm : IsMulCommutative ((P : Subgroup R).map f) := hQ.1
-  have hcomm : IsMulCommutative (P : Subgroup R) :=
-    theorem_12_9_isMulCommutative_of_mulEquiv ePmap hQmap_comm
-  have hrank : generatorRank (P : Subgroup R) ≤ 2 := by
-    have hle :
-        generatorRank (P : Subgroup R) ≤
-          generatorRank ((P : Subgroup R).map f) :=
-      generatorRank_le_of_equiv ePmap.symm
-    exact hle.trans hQ.2
-  exact ⟨hcomm, hrank⟩
 
 /-- PF `(8.12)(a)`, applied to source Type-I data, gives the quotient Sylow-rank
 input needed in PF `(12.9)` without using the BG16 Type-I predicate. -/
@@ -435,10 +399,10 @@ public theorem theorem_12_9_quotient_sylow_rank_of_typeI_source
   let eQuot : M ⧸ K.subgroupOf M ≃* U.subgroupOf M :=
     hcompLocal.symm.QuotientMulEquiv
   have hRankUsub : section16HasAbelianSylowRankAtMostTwo (U.subgroupOf M) :=
-    theorem_12_9_hasAbelianSylowRankAtMostTwo_of_mulEquiv
+    section16_hasAbelianSylowRankAtMostTwo_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hcomp.2.1) h812.1
   have hRankQuot : section16HasAbelianSylowRankAtMostTwo (M ⧸ K.subgroupOf M) :=
-    theorem_12_9_hasAbelianSylowRankAtMostTwo_of_mulEquiv eQuot hRankUsub
+    section16_hasAbelianSylowRankAtMostTwo_of_mulEquiv eQuot hRankUsub
   exact ⟨hcomp.1, hKnorm, hRankQuot⟩
 
 /-- Quotient-to-ambient Sylow transfer used in the first assertion of
@@ -605,7 +569,7 @@ public theorem theorem_12_9_omega_one_noncyclic
   let P1 : Subgroup G := section12OmegaOneSubgroup ⟨p, hp⟩ P0
   have hP1Elem : IsElementaryAbelian p P1 := by
     let : IsElementaryAbelian p (omega₁ (G := P0) (p := p)) := hOmegaElem
-    exact section11_isElementaryAbelian_map
+    exact section10_isElementaryAbelian_map_early
       (G := P0) (p := p) (A := omega₁ (G := P0) (p := p)) P0.subtype
   have hP1card : Nat.card P1 = p ^ 2 := by
     calc
@@ -618,8 +582,8 @@ public theorem theorem_12_9_omega_one_noncyclic
       _ = p ^ 2 := by rw [hgen]
   let : IsElementaryAbelian p P1 := hP1Elem
   have hgenP1 : 2 ≤ generatorRank P1 :=
-    section12_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq hP1card
-  exact ⟨hP1Elem, section12_not_isCyclic_of_two_le_generatorRank hgenP1⟩
+    section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq hP1card
+  exact ⟨hP1Elem, section9_not_isCyclic_of_two_le_generatorRank hgenP1⟩
 
 /-- The BG Proposition 1.16 step in PF `(12.9)`: some nonidentity element of
 the elementary abelian subgroup has a centralizer in `K` not contained in
@@ -648,7 +612,7 @@ public theorem theorem_12_9_exists_centralizer_witness
   have hfix_top :
       (⨆ (a : P1) (_ : a ≠ 1),
         fixedPointSubgroup (↥(Subgroup.zpowers a)) ↥K) = ⊤ := by
-    simpa using proposition_1_16_a (G := K) (A := P1) p hcop hP1noncyc
+    simpa using iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := K) (A := P1) p hcop hP1noncyc
   by_contra hno
   have hcentralizers :
       ∀ a : G, a ∈ P1 → a ≠ 1 → elementCentralizerIn K a ≤ K' := by
@@ -703,13 +667,13 @@ public theorem theorem_12_9_exists_centralizer_witness
     have hcomm_lt : derivedSubgroup K < (⊤ : Subgroup K) := by
       change _root_.commutator K < (⊤ : Subgroup K)
       exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)
-    refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
+    refine lt_of_le_of_ne section15_ambientDerived_le ?_
     intro hEq
     have hDtop : derivedSubgroup K = (⊤ : Subgroup K) := by
       have hsubtop : (ambientDerivedSubgroup K).subgroupOf K = ⊤ := by
         rw [hEq]
         exact Subgroup.subgroupOf_eq_top.2 le_rfl
-      simpa [section12_ambientDerivedSubgroup_subgroupOf_eq] using hsubtop
+      simpa [section15_ambientDerived_subgroupOf_eq] using hsubtop
     exact hcomm_lt.ne hDtop
   rw [hK'] at hKleK'
   exact (not_le_of_gt hDlt) hKleK'
@@ -751,7 +715,7 @@ public theorem theorem_12_9_exists_conjugate_le_typeF_complement
   have hP0pi : IsPiSubgroup (G := G) (subgroupPrimeSet K)ᶜ P0 := by
     have hsingle :
         IsPiSubgroup (G := G) ({pp} : Set Nat.Primes) P0 :=
-      section8_isPiSubgroup_singleton_of_isPGroup (q := pp)
+      isPiSubgroup_singleton_of_isPGroup (q := pp)
         (by simpa [pp] using hP0p)
     intro q hqP0
     have hqpp : q ∈ ({pp} : Set Nat.Primes) := hsingle q hqP0
@@ -850,7 +814,7 @@ private theorem theorem_12_9_unique_maximal_centralizer
   have hgNormK : (g : G) ∈ Subgroup.normalizer (K : Set G) :=
     hMnormK g.property
   have hKconj : K.conjBy (g : G) = K :=
-    section11_conjBy_eq_of_mem_normalizer hgNormK
+    conjBy_eq_of_mem_normalizer_local hgNormK
   have hCKgne : section16CentralizerInSet K ({xg} : Set G) ≠ ⊥ := by
     rcases Subgroup.ne_bot_iff_exists_ne_one.mp hCKne with ⟨y, hyne⟩
     let yg : G := (g : G) * (y : G) * (g : G)⁻¹
@@ -893,7 +857,7 @@ private theorem theorem_12_9_unique_maximal_centralizer
           ((Subgroup.zpowers xg : Subgroup G) : Set G)) = {M} := by
     simpa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using hUniqueG
   have hConjBack :=
-    section16_maximalSubgroupsContaining_centralizer_conjBy
+    section14_maximalSubgroupsContaining_centralizer_conjBy
       (G := G) (X := Subgroup.zpowers xg) (M := M)
       hM (g : G)⁻¹ hUniqueGz
   have hzpowers :
@@ -905,7 +869,7 @@ private theorem theorem_12_9_unique_maximal_centralizer
     rw [← hmap]
     exact Subgroup.conjBy_inv (Subgroup.zpowers x) (g : G)
   have hMback : M.conjBy (g : G)⁻¹ = M := by
-    exact section11_conjBy_eq_of_mem_normalizer
+    exact conjBy_eq_of_mem_normalizer_local
       (Subgroup.le_normalizer (M.inv_mem g.property))
   have hUniqueZ :
       section9MaximalSubgroupsContaining
@@ -913,37 +877,6 @@ private theorem theorem_12_9_unique_maximal_centralizer
           ((Subgroup.zpowers x : Subgroup G) : Set G)) = {M} := by
     simpa [hzpowers, hMback] using hConjBack
   simpa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using hUniqueZ
-
-/-- Every maximal subgroup of a minimal counterexample is self-normalizing. -/
-private theorem theorem_12_9_maximal_normalizer_eq_self
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G) :
-    Subgroup.normalizer (M : Set G) = M := by
-  classical
-  have hMsigma_ne : section10Msigma M ≠ ⊥ := theorem_10_2_e (G := G) hM
-  have hMsigmaSub_ne : section10MsigmaSubgroup M ≠ ⊥ := by
-    intro hbot
-    exact hMsigma_ne (by simp [section10Msigma, hbot])
-  have hnorm :=
-    section10_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot
-      (G := G) hM (N := section10MsigmaSubgroup M) hMsigmaSub_ne
-  have hnormSigma :
-      Subgroup.normalizer (section10Msigma M : Set G) = M := by
-    simpa [section10Msigma] using hnorm
-  apply le_antisymm
-  · intro g hgNormM
-    have hle :
-        Subgroup.normalizer (M : Set G) ≤
-          Subgroup.normalizer
-            (((section10MsigmaSubgroup M : Subgroup M).map M.subtype :
-              Subgroup G) : Set G) :=
-      section9_normalizer_le_normalizer_map_subtype_of_characteristic
-        (G := G) (H := M) (K := section10MsigmaSubgroup M)
-    have hgNormSigma : g ∈ Subgroup.normalizer (section10Msigma M : Set G) := by
-      simpa [section10Msigma] using hle hgNormM
-    simpa [hnormSigma] using hgNormSigma
-  · exact Subgroup.le_normalizer
 
 /-- Unique maximal containment of a centralizer, together with
 self-normalization of that maximal subgroup, controls the normalizer of the
@@ -980,7 +913,7 @@ private theorem theorem_12_9_normalizer_le_of_unique_maximal_centralizer
       simpa [huniq] using hMconj_mem
     simpa using hsingle
   have hgNormM : g ∈ Subgroup.normalizer (M : Set G) :=
-    section10_mem_normalizer_of_conjBy_eq (G := G) hMconj_eq
+    mem_normalizer_of_conjBy_eq_local (G := G) hMconj_eq
   simpa [hSelfNorm] using hgNormM
 
 /-- The last contradiction in PF `(12.9)`: the full centralizer of the
@@ -1108,7 +1041,7 @@ public theorem theorem_12_9_source_data_of_hypothesis_12_8
       M K P0 p hp hM hMF hTypeI hMs hP0M hP0p hpK
       hxP0 hxne hCKne
   have hSelfNorm : Subgroup.normalizer (M : Set G) = M :=
-    theorem_12_9_maximal_normalizer_eq_self hM
+    section16_maximal_normalizer_eq_self hM
   have hUniqueZ :
       section9MaximalSubgroupsContaining
         (Subgroup.centralizer

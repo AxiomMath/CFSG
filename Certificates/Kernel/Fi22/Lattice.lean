@@ -23,8 +23,8 @@ theorem dec4_mul {X Y Z : ℕ} (hX : wf4 X = true) (hY : wf4 Y = true) (h : Nat.
   rw [← (mul4_sound hX hY).2, Nat.eq_of_beq_eq_true h]
 
 @[expose] noncomputable def Wu : GL4 :=
-  ⟨dec4 omI, dec4 om2I, by rw [dec4_mul omI_wf om2I_wf (by quickRfl), dec4_one],
-    by rw [dec4_mul om2I_wf omI_wf (by quickRfl), dec4_one]⟩
+  ⟨dec4 omI, dec4 om2I, by rw [dec4_mul omI_wf om2I_wf (by quickRfl), Fi22Kill.dec4_one4],
+    by rw [dec4_mul om2I_wf omI_wf (by quickRfl), Fi22Kill.dec4_one4]⟩
 
 @[expose] noncomputable def Au : GL4 := unit4 CFSG.KD.Fi22BC3.A A_wf (by quickRfl)
 
@@ -37,12 +37,12 @@ theorem Wu_sq : ((Wu ^ 2 : GL4) : Matrix (Fin 27) (Fin 27) F4) = dec4 om2I := by
 theorem Wu_cube : Wu ^ 3 = 1 := by
   apply Units.ext
   rw [show Wu ^ 3 = Wu ^ 2 * Wu from pow_succ Wu 2, Units.val_mul, Wu_sq, Wu_val,
-    dec4_mul om2I_wf omI_wf (by quickRfl), dec4_one, Units.val_one]
+    dec4_mul om2I_wf omI_wf (by quickRfl), Fi22Kill.dec4_one4, Units.val_one]
 
 theorem Au_sq : Au ^ 2 = 1 := by
   apply Units.ext
   rw [show Au ^ 2 = Au * Au from pow_two Au, Units.val_mul, Au_val, dec4_mul A_wf A_wf (by quickRfl),
-    dec4_one, Units.val_one]
+    Fi22Kill.dec4_one4, Units.val_one]
 
 theorem Wu_comm : Commute Wu Au := by
   change Wu * Au = Au * Wu
@@ -104,7 +104,7 @@ theorem rowOK_spec {V r : ℕ} (h : rowOK CFSG.KD.Fi22BC3.A V r = true) :
 theorem omK_mat (k : ℕ) (hk : k < 3) :
     ((Wu ^ (k : ℤ) : GL4) : Matrix (Fin 27) (Fin 27) F4) = dec4 (omK k) ∧ wf4 (omK k) = true := by
   interval_cases k
-  · exact ⟨by simp only [Nat.cast_zero, zpow_zero, Units.val_one, show omK 0 = one4 from rfl, dec4_one],
+  · exact ⟨by simp only [Nat.cast_zero, zpow_zero, Units.val_one, show omK 0 = one4 from rfl, Fi22Kill.dec4_one4],
       by quickRfl⟩
   · exact ⟨by simp only [Nat.cast_one, zpow_one, Wu_val]; rfl, by quickRfl⟩
   · exact ⟨by rw [zpow_natCast, Wu_sq]; rfl, by quickRfl⟩
@@ -148,7 +148,7 @@ theorem cyc_of {c wid R V r : ℕ}
     rw [(mul4_sound m2 hA).2, Units.val_mul, ← m1]
     congr 1
     rcases (show e = 0 ∨ e = 1 by omega) with rfl | rfl
-    · simp [dec4_one]
+    · simp [Fi22Kill.dec4_one4]
     · simp only [Nat.cast_one, zpow_one, Au_val]
       rfl
   · change parL ν = _

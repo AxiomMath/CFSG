@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L4316W
 public import CFSG.Quasithin.Background.OperatorJordanHolderJH2
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4316Par
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4316Pgl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -65,13 +69,13 @@ theorem star_of (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : LemmaC53C56
   have hJH := fun C D l hl => operatorJHNatEig_holds G K₂ K₂ 1 2 F s.leviS le_rfl K₂.one_mem
     le_rfl s.leviS_surjective C D l hl
   obtain ⟨l₁, -, hl₁, -, -⟩ := (hJH ⊥ R₂ lK hlK).2 (pCoreOf 2 KZ) bot_le s.pCoreOf_KZ_le
-    (L4316.le_normalizer_bot _) s.R₂_le_normalizer_pCoreOf_KZ
+    (le_normalizer_bot _) s.R₂_le_normalizer_pCoreOf_KZ
     (hK₂Γ.trans s.Γ_le_normalizer_pCoreOf_KZ)
   obtain ⟨l₂, -, hl₂, -, -⟩ := (hJH ⊥ (pCoreOf 2 KZ) l₁ hl₁).2 A bot_le hAN
-    (L4316.le_normalizer_bot _) (((pCoreOf_le 2 KZ).trans le_sup_left).trans hΓA)
+    (le_normalizer_bot _) (((pCoreOf_le 2 KZ).trans le_sup_left).trans hΓA)
     (hK₂Γ.trans hΓA)
   obtain ⟨-, l₃, -, hl₃, -⟩ := (hJH ⊥ A l₂ hl₂).2 C₁ bot_le (hlt.le.trans hC₂A)
-    (L4316.le_normalizer_bot _) (L4316.le_normalizer_of_comm hBC₁ (hlt.le.trans hC₂A) hcomm) hK₁
+    (le_normalizer_bot _) (L4316.le_normalizer_of_comm hBC₁ (hlt.le.trans hC₂A) hcomm) hK₁
   obtain ⟨l₄, -, hl₄, -, -⟩ := (hJH C₁ A l₃ hl₃).2 C₂ hlt.le hC₂A
     ((hC₂A.trans (L4316.le_normalizer_of_comm hBC₁ (hlt.le.trans hC₂A) hcomm)))
     (L4316.le_normalizer_of_comm (hBC₁.trans hlt.le) hC₂A hcomm) hK₂
@@ -123,7 +127,7 @@ theorem natEig_O₂ (hm : m = 2) (hα'k : ∀ γ, α' γ = 1 ↔ (γ : G) ∈ pC
   have hperf : ⁅(K₂.subgroupOf (KZ ⊔ Subgroup.zpowers y)).map α',
       (K₂.subgroupOf (KZ ⊔ Subgroup.zpowers y)).map α'⁆ =
       (K₂.subgroupOf (KZ ⊔ Subgroup.zpowers y)).map α' := by
-    rw [← Subgroup.map_commutator, L4316.subgroupOf_perfect hK₂Γ s.K₂_perfect]
+    rw [← Subgroup.map_commutator, subgroupOf_perfect hK₂Γ s.K₂_perfect]
   have hne := s.map_K₂_ne_bot hα'k
   have hOle : ((pCoreOf 2 K₂).subgroupOf (KZ ⊔ Subgroup.zpowers y)).map α' ≤ O := by
     rw [hO, ← hPK₂]
@@ -202,7 +206,7 @@ theorem exists_labSeries_O₂_R₂ (hm : m = 2) (hα'k : ∀ γ, α' γ = 1 ↔ 
     _root_.sup_le (le_normalizer_pCoreOf 2 K₂)
       (s.Y_le_normalizer_K₂.trans (normalizer_le_normalizer_pCoreOf 2 K₂))
   have hYE : K₂ ⊔ Subgroup.zpowers y ≤ Subgroup.normalizer (E : Set G) := fun g hg =>
-    mem_normalizer_sup_of (hYO hg) (hYO₂ hg)
+    mem_normalizer_sup_of_mem (hYO hg) (hYO₂ hg)
   have hEN : E ≤ Subgroup.normalizer ((pCoreOf 2 KZ : Subgroup G) : Set G) :=
     (_root_.sup_le (pCoreOf_le 2 KZ) ((pCoreOf_le 2 K₂).trans s.K₂_le_KZ)).trans
       (le_normalizer_pCoreOf 2 KZ)
@@ -212,7 +216,7 @@ theorem exists_labSeries_O₂_R₂ (hm : m = 2) (hα'k : ∀ γ, α' γ = 1 ↔ 
     s.leviS_surjective
   have hER : E ≤ R₂ := _root_.sup_le s.pCoreOf_KZ_le s.pCoreOf_K₂_le_R₂
   have hRE : R₂ ≤ Subgroup.normalizer (E : Set G) := fun r hr =>
-    mem_normalizer_sup_of (s.R₂_le_normalizer_pCoreOf_KZ hr)
+    mem_normalizer_sup_of_mem (s.R₂_le_normalizer_pCoreOf_KZ hr)
       (normalizer_le_normalizer_pCoreOf 2 K₂ (s.R₂_le_normalizer_K₂ hr))
   obtain ⟨lc, hlc, hlcn⟩ := L4316.exists_isLabSeries_central (Y := K₂ ⊔ Subgroup.zpowers y)
     (x := (γx : G)) (α₀ := s.leviS) hER hRE hYE s.le_normalizer_R₂' (fun k hk r hr => by
@@ -313,12 +317,12 @@ theorem step43L34_of (hB414 : LemmaB414Corrected) (h135 : AsC135Three) (hR : L2R
         Subgroup.normalizer ((pCoreOf 2 KZ : Subgroup G) : Set G) :=
       hYΓ.trans s.Γ_le_normalizer_pCoreOf_KZ
     obtain ⟨l₁, l₂, hl₁, hl₂, hm₁₂⟩ := (hJH ⊥ R₂ lR hlR).2 (pCoreOf 2 KZ) bot_le
-      s.pCoreOf_KZ_le (L4316.le_normalizer_bot _) s.R₂_le_normalizer_pCoreOf_KZ hYO
+      s.pCoreOf_KZ_le (le_normalizer_bot _) s.R₂_le_normalizer_pCoreOf_KZ hYO
     obtain ⟨l₃, l₄, hl₃, hl₄, hm₃₄⟩ := (hJH ⊥ (pCoreOf 2 KZ) l₁ hl₁).2 A bot_le hAN
-      (L4316.le_normalizer_bot _) (((pCoreOf_le 2 KZ).trans le_sup_left).trans hΓA)
+      (le_normalizer_bot _) (((pCoreOf_le 2 KZ).trans le_sup_left).trans hΓA)
       (hYΓ.trans hΓA)
     obtain ⟨l₅, l₆, hl₅, hl₆, hm₅₆⟩ := (hJH ⊥ A l₃ hl₃).2 B bot_le hBA.le
-      (L4316.le_normalizer_bot _) (((hAN.trans (pCoreOf_le 2 KZ)).trans le_sup_left).trans hΓB)
+      (le_normalizer_bot _) (((hAN.trans (pCoreOf_le 2 KZ)).trans le_sup_left).trans hΓB)
       (hYΓ.trans hΓB)
     have hm₂ : labMultiset l₂ = ({μ'} : Multiset F) := ((hJH _ _ lO hlO).1 l₂ hl₂).trans hlOm
     have hm₆ := ((hJH _ _ lW hlW).1 l₆ hl₆).trans hlWm

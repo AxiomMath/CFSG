@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Foote81L6.MainRank
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -122,9 +125,9 @@ theorem isConj_or_isConj_mul_of_isConj_mk_sup {O : Subgroup G} [O.Normal]
   have hYab : ∀ u ∈ Y, ∀ v ∈ Y, u * v = v * u := by
     intro u hu v hv
     obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcYa)).1 hu
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcYa)).1 hu
     obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcYa)).1 hv
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcYa)).1 hv
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu₁
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hu₂
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hv₁
@@ -144,7 +147,7 @@ theorem isConj_or_isConj_mul_of_isConj_mk_sup {O : Subgroup G} [O.Normal]
   have hY2 : IsPGroup 2 Y := by
     rintro ⟨u, hu⟩
     obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcYa)).1 hu
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcYa)).1 hu
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu₁
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hu₂
     refine ⟨k₁ + 1, Subtype.ext ?_⟩
@@ -165,7 +168,7 @@ theorem isConj_or_isConj_mul_of_isConj_mk_sup {O : Subgroup G} [O.Normal]
     exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
   have hYL : Y ≤ L := le_sup_right
   have hcardL : Nat.card L = Nat.card O * Nat.card Y :=
-    card_sup_of_le_normalizer (by rw [normalizer_eq_top]; exact le_top) hOY
+    inv_card_sup (by rw [normalizer_eq_top]; exact le_top) hOY
   have hindex : ¬ 2 ∣ (Y.subgroupOf L).index := by
     have h := card_mul_index (Y.subgroupOf L)
     rw [hcardL, Nat.card_congr (subgroupOfEquivOfLe hYL).toEquiv] at h
@@ -185,7 +188,7 @@ theorem isConj_or_isConj_mul_of_isConj_mk_sup {O : Subgroup G} [O.Normal]
     have h1 : x'⁻¹ * y ∈ M := hg
     have : x' = y * (x'⁻¹ * y)⁻¹ := by group
     rw [this]
-    exact mul_mem (hYL (mem_sup_left (mem_zpowers y))) (inv_mem (hMle h1))
+    exact mul_mem (hYL (Subgroup.mem_sup_left (mem_zpowers y))) (inv_mem (hMle h1))
   have hx'2 : IsPGroup 2 (zpowers (⟨x', hx'L⟩ : L)) := by
     obtain ⟨k, hk⟩ := hx
     rintro ⟨u, hu⟩
@@ -195,7 +198,7 @@ theorem isConj_or_isConj_mul_of_isConj_mk_sup {O : Subgroup G} [O.Normal]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx']
     have : (g * x * g⁻¹) ^ (2 ^ k) = 1 := by rw [conj_pow, hk, mul_one, mul_inv_cancel]
     rw [this, one_zpow]
-  obtain ⟨c, hc⟩ := exists_conj_mem_of_isPGroup SY hx'2
+  obtain ⟨c, hc⟩ := exists_conj_le SY hx'2
   have hw := hc _ (mem_zpowers _)
   have hwY : (c : G) * x' * (c : G)⁻¹ ∈ Y := by
     have := hw
@@ -203,7 +206,7 @@ theorem isConj_or_isConj_mul_of_isConj_mk_sup {O : Subgroup G} [O.Normal]
       mem_subgroupOf] at this
     simpa using this
   have hm : x'⁻¹ * y ∈ O ⊔ zpowers a := hM ▸ hg
-  obtain ⟨o, ho, w, hw', how⟩ := (mem_sup_iff_of_le_normalizer
+  obtain ⟨o, ho, w, hw', how⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
     (by rw [normalizer_eq_top]; exact le_top : zpowers a ≤ normalizer (O : Set G))).1 hm
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw'
   have hj : a ^ j = 1 ∨ a ^ j = a := by
@@ -211,10 +214,10 @@ theorem isConj_or_isConj_mul_of_isConj_mk_sup {O : Subgroup G} [O.Normal]
     rcases Int.emod_two_eq_zero_or_one j with h0 | h1
     · left; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h0, zpow_zero]
     · right; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h1, zpow_one]
-  obtain ⟨o', ho', y', hy', hcoy⟩ := (mem_sup_iff_of_le_normalizer
+  obtain ⟨o', ho', y', hy', hcoy⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
     (by rw [normalizer_eq_top]; exact le_top : Y ≤ normalizer (O : Set G))).1 c.2
   have hyaY : y * (a ^ j)⁻¹ ∈ Y :=
-    mul_mem (mem_sup_left (mem_zpowers y)) (inv_mem (mem_sup_right (zpow_mem (mem_zpowers a) j)))
+    mul_mem (Subgroup.mem_sup_left (mem_zpowers y)) (inv_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers a) j)))
   have hx'eq : x' = y * (a ^ j)⁻¹ * o⁻¹ := by
     have : x'⁻¹ = o * a ^ j * y⁻¹ := by
       calc x'⁻¹ = x'⁻¹ * y * y⁻¹ := by group

@@ -124,10 +124,10 @@ theorem actZ_injective : Function.Injective actZ := by
   have hlin : Matrix.toLin' (A : Matrix (Fin 2) (Fin 2) F4) = LinearMap.id := by
     apply LinearMap.ext
     intro c
-    rw [Matrix.toLin'_apply, hcoe c, LinearMap.id_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hcoe c, LinearMap.id_apply]
   calc (A : Matrix (Fin 2) (Fin 2) F4)
       = LinearMap.toMatrix' (Matrix.toLin' (A : Matrix (Fin 2) (Fin 2) F4)) :=
-        (LinearMap.toMatrix'_toLin' _).symm
+        (Matrix.toMatrix'_mulVecLin _).symm
     _ = 1 := by rw [hlin, LinearMap.toMatrix'_id]
 
 theorem commutant_lemma (h : (Fin 2 → F4) ≃ₗ[ZMod 2] (Fin 2 → F4))

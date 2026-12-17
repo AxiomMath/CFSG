@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Walter.ReeOrder.JT.PSL2Unipotent
 public import CFSG.Walter.ReeOrder.JT.Section2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -56,26 +58,6 @@ theorem commute_of_fpf_involution {K : Subgroup X} {u : X} (hu : u * u = 1)
     ((MonoidHom.FixedPointFree.commute_all_of_involutive hφ h2 ⟨x, hx⟩ ⟨y, hy⟩).eq)
 
 end General
-
-theorem card_alternatingGroup_four : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card]
-  have := two_mul_card_alternatingGroup (α := Fin 4)
-  rw [Fintype.card_perm, Fintype.card_fin] at this
-  have h24 : (4 : ℕ).factorial = 24 := by decide
-  rw [h24] at this
-  convert (by omega : Fintype.card ↥(alternatingGroup (Fin 4)) = 12)
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  have := two_mul_card_alternatingGroup (α := Fin 5)
-  rw [Fintype.card_perm, Fintype.card_fin] at this
-  have h120 : (5 : ℕ).factorial = 120 := by decide
-  rw [h120] at this
-  convert (by omega : Fintype.card ↥(alternatingGroup (Fin 5)) = 60)
-
-theorem card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
 
 namespace JTHyp
 
@@ -147,7 +129,7 @@ theorem abelian_odd_cases_F
       rw [← hH'card, Nat.card_congr e.toEquiv, card_perm_four] at hodd
       exact absurd hodd (by decide)
     · exfalso
-      rw [← hH'card, Nat.card_congr e.toEquiv, card_alternatingGroup_five] at hodd
+      rw [← hH'card, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hodd
       exact absurd hodd (by decide)
 
 theorem abelian_odd_cases

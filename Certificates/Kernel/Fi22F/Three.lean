@@ -12,9 +12,6 @@ open CFSG.KC CFSG.KC.Fi22F.Three CFSG.KC.Fi22B.Cov CFSG.Certificates.Fi22Kill
 
 abbrev FG : Type := CFSG.CosetTable.PG 6 wsF
 
-theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem toGroup_mk {α G : Type*} [Group G] {f : α → G} {rels : Set (FreeGroup α)}
     (h : ∀ r ∈ rels, FreeGroup.lift f r = 1) (u : FreeGroup α) :
     PresentedGroup.toGroup h (PresentedGroup.mk rels u) = FreeGroup.lift f u := by
@@ -59,10 +56,10 @@ theorem xf_wf (i : Fin 6) : wf4 (XF i.val) = true ∧ Nat.beq (mul4 (XF i.val) (
 theorem evalL_dec (w : List (Fin 6 × Bool)) :
     wf4 (evalL w) = true ∧ dec4 (evalL w) = (w.map fun p => dec4 (XF p.1.val)).prod := by
   induction w with
-  | nil => exact ⟨wf4_one, dec4_one⟩
+  | nil => exact ⟨wf4_one, CFSG.Certificates.Fi22Kill.dec4_one4⟩
   | cons p w ih =>
     change wf4 (CFSG.KC.Loop.strictN (evalL w) _) = true ∧ dec4 (CFSG.KC.Loop.strictN (evalL w) _) = _
-    rw [strictN_eq']
+    rw [CFSG.KS.Ord.strictN_eqO]
     obtain ⟨m1, m2⟩ := mul4_sound (xf_wf p.1).1 ih.1
     refine ⟨m1, ?_⟩
     rw [m2, ih.2, List.map_cons, List.prod_cons]
@@ -80,9 +77,9 @@ theorem pw4_dec {X : ℕ} (hX : wf4 X = true) (k : ℕ) : wf4 (pw4 X k) = true �
   induction k with
   | zero =>
     rw [pw4_zero, pow_zero]
-    exact ⟨wf4_one, dec4_one⟩
+    exact ⟨wf4_one, CFSG.Certificates.Fi22Kill.dec4_one4⟩
   | succ k ih =>
-    rw [pw4_succ, strictN_eq']
+    rw [pw4_succ, CFSG.KS.Ord.strictN_eqO]
     obtain ⟨m1, m2⟩ := mul4_sound ih.1 hX
     exact ⟨m1, by rw [m2, ih.2]; exact (pow_succ (dec4 X) k).symm⟩
 
@@ -107,7 +104,7 @@ theorem allOne_mem {ws : List (List (Fin 6 × Bool))} (h : allOne ws = true) :
   | nil => intro w hw; cases hw
   | cons v ws ih =>
     have h' : andB (Nat.beq (evalL v) one4) (allOne ws) = true := h
-    obtain ⟨h1, h2⟩ := andB_true h'
+    obtain ⟨h1, h2⟩ := CFSG.Certificates.BindSub.andB_true h'
     intro w hw
     rcases List.mem_cons.mp hw with rfl | hw
     · exact Nat.eq_of_beq_eq_true h1
@@ -119,7 +116,7 @@ noncomputable def psiF : FG →* GL4 :=
     simp only [Set.mem_ofPred_eq, List.mem_map] at hr
     obtain ⟨w, hw, rfl⟩ := hr
     apply Units.ext
-    rw [lift_uF, allOne_mem rels_ok w hw, Units.val_one, dec4_one])
+    rw [lift_uF, allOne_mem rels_ok w hw, Units.val_one, CFSG.Certificates.Fi22Kill.dec4_one4])
 
 theorem psiF_mk (w : List (Fin 6 × Bool)) :
     ((psiF (PresentedGroup.mk _ (FreeGroup.mk w)) : GL4) : Matrix (Fin 27) (Fin 27) F4) = dec4 (evalL w) := by
@@ -147,7 +144,7 @@ theorem three_dvd_orderOf_g1 : 3 ∣ orderOf g1F := by
     rw [hg, Units.val_pow_eq_pow_val, psiF_mk, hSd]
   have h := g1_ok
   unfold g1OK ord3 at h
-  obtain ⟨h3, hne⟩ := andB_true h
+  obtain ⟨h3, hne⟩ := CFSG.Certificates.BindSub.andB_true h
   have hne : Nat.beq (pw4 (evalL Pw) 91) one4 = false := by
     revert hne
     cases Nat.beq (pw4 (evalL Pw) 91) one4 <;> simp [notB]
@@ -156,12 +153,12 @@ theorem three_dvd_orderOf_g1 : 3 ∣ orderOf g1F := by
     have e3 : ∀ M : Matrix (Fin 27) (Fin 27) F4, M ^ 3 = M * M * M := fun M => by
       rw [pow_succ M 2, pow_two M]
     rw [Units.val_pow_eq_pow_val, hval, Units.val_one, e3,
-      ← (mul4_sound hS hS).2, ← (mul4_sound (mul4_sound hS hS).1 hS).2, Nat.eq_of_beq_eq_true h3, dec4_one]
+      ← (mul4_sound hS hS).2, ← (mul4_sound (mul4_sound hS hS).1 hS).2, Nat.eq_of_beq_eq_true h3, CFSG.Certificates.Fi22Kill.dec4_one4]
   have hne' : psiF g1F ≠ 1 := by
     intro e
     have e2 := congrArg (fun u : GL4 => (u : Matrix (Fin 27) (Fin 27) F4)) e
     change ((psiF g1F : GL4) : Matrix (Fin 27) (Fin 27) F4) = 1 at e2
-    rw [hval, ← dec4_one] at e2
+    rw [hval, ← CFSG.Certificates.Fi22Kill.dec4_one4] at e2
     have := dec4_inj hS wf4_one e2
     rw [this, Nat.beq_refl] at hne
     exact Bool.noConfusion hne

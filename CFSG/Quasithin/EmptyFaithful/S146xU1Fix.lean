@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146xThreeA
 public import CFSG.Quasithin.EmptyFaithful.S146E9
 public import CFSG.Quasithin.EmptyFaithful.S146Six2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem Setting146.card_rho_image_inf (S : Setting146 G T M) (hK : K ∈ cComp (
   obtain ⟨n, hn⟩ := hp.exists_card_eq
   have hel := hSec.isElemAbelian_tilde
   have hcard : Nat.card (MulAut ↥(tildeOf Zz U₁)) = 168 :=
-    card_mulAut_of_card_eight (fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2))
+    card_mulAut_of_card_eight (fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2))
       (fun a => Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2))
       hSec.card_tilde
   have hmul := Subgroup.card_mul_index (D.map hSec.rho)
@@ -58,7 +60,7 @@ theorem Setting146.eq_or_eq_of_fixed (S : Setting146 G T M) (hK : K ∈ cComp (m
   have hUZ : U₁ ≤ Subgroup.normalizer (Zz : Set G) := hSec.norm
   have hel := hSec.isElemAbelian_tilde
   have hcommW : ∀ a b : ↥(tildeOf Zz U₁), a * b = b * a :=
-    fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2)
+    fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2)
   have hsqW : ∀ a : ↥(tildeOf Zz U₁), a ^ 2 = 1 := fun a =>
     Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2)
   have hw₁ : tildeElt hUZ a haU ≠ 1 := by
@@ -128,17 +130,17 @@ theorem Setting146.conj_mem_classes (S : Setting146 G T M) (hK : K ∈ cComp (mc
     rw [hU₂]
     exact le_normalizer_conjSub hsK hSec.KU
   have hcomm_eq : conjSub t ⁅uOfL22 T M, K⁆ = ⁅uOfL22 T M, K⁆ := by
-    rw [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer htU,
-      F7.conjSub_eq_of_mem_normalizer htK]
+    rw [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' htU,
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' htK]
   have hVN : t ∈ Subgroup.normalizer ((U₁ ⊔ U₂ : Subgroup G) : Set G) := by
     rw [← hsup]
-    refine mem_normalizer_of_conjSub_eq ?_
-    rw [conjSub_sup, hcomm_eq, F7.conjSub_eq_of_mem_normalizer htZ]
+    refine SBc13.mem_normalizer_of_conjSub_eq_self ?_
+    rw [conjSub_sup, hcomm_eq, SzVB.OddAux.conjSub_eq_of_mem_normalizer' htZ]
   have hxV : t * u * t⁻¹ ∈ U₁ ⊔ U₂ := by
     have h1 : t * u * t⁻¹ ∈ conjSub t (U₁ ⊔ U₂) := mul_mem_conjSub (Subgroup.mem_sup_left huU)
-    rwa [F7.conjSub_eq_of_mem_normalizer hVN] at h1
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hVN] at h1
   have hN₁₂ : U₁ ≤ Subgroup.normalizer (U₂ : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy => hUc (hU₁U hx) (hU₂U hy)
+    CFSG.q_normalizes_of_comm fun x hx y hy => hUc (hU₁U hx) (hU₂U hy)
   have hxV' : t * u * t⁻¹ ∈ ((U₁ ⊔ U₂ : Subgroup G) : Set G) := hxV
   rw [Subgroup.coe_mul_of_left_le_normalizer_right U₁ U₂ hN₁₂] at hxV'
   obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp hxV'
@@ -218,7 +220,7 @@ theorem Setting146.conj_mem_classes (S : Setting146 G T M) (hK : K ∈ cComp (mc
     simpa [mul_assoc] using this
   have hsuU : s * u * s⁻¹ ∈ uOfL22 T M := by
     have h1 : s * u * s⁻¹ ∈ conjSub s (uOfL22 T M) := mul_mem_conjSub (hU₁U huU)
-    rwa [F7.conjSub_eq_of_mem_normalizer hsU] at h1
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsU] at h1
   have huU' : u ∈ uOfL22 T M := hU₁U huU
   have haU' : a ∈ uOfL22 T M := hU₁U ha
   have hbU' : b ∈ uOfL22 T M := hU₂U hb

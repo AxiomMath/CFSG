@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltEightL
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltEightJ2
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltEInd
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGen
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_injective_mulAut_DW
         rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hιz, h2, mul_inv_cancel]
       rwa [hπdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
     have hcomm := commute_of_conj_mul_inv_mem hev
-      (RankTwoSporadic.odd_card_standardComponentOddCore (G := C)) (oddCore_le_of_rankTwoHyp hM)
+      (GMS78.odd_card_standardComponentOddCore' (H := C)) (oddCore_le_of_rankTwoHyp hM)
       hbO (show (⟨ℓ, hLC hℓ⟩ : C) ∈ M from hℓ)
     exact (congrArg Subtype.val hcomm).symm
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS6.BlockThree
 public import CFSG.CGT.PushingUpLit.BHS6.SixTwelve
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -40,8 +42,8 @@ theorem mem_centralizer_sup_of_mem_autPre {V E G : Subgroup Γ} {x : Γ} (hxG : 
   obtain ⟨hxN, hxE⟩ := mem_autPre.mp hx
   obtain ⟨e, he, hee⟩ := mem_autOn_iff.mp hxE
   have hact : ∀ v : ↥V, (e : Γ) * v * (e : Γ)⁻¹ = x * v * x⁻¹ := fun v =>
-    (conjAct_apply' V e v).trans ((congrArg (fun a : MulAut ↥V => ((a v : ↥V) : Γ)) hee).trans
-      (conjAct_apply' V ⟨x, hxN⟩ v).symm)
+    (AutOn.coe_conjAct_apply V e v).trans ((congrArg (fun a : MulAut ↥V => ((a v : ↥V) : Γ)) hee).trans
+      (AutOn.coe_conjAct_apply V ⟨x, hxN⟩ v).symm)
   have hc : x * (e : Γ)⁻¹ ∈ Subgroup.centralizer (V : Set Γ) := by
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
@@ -75,7 +77,7 @@ theorem conj_mem_autPre {V E : Subgroup Γ} {n x : Γ} (hnV : n ∈ Subgroup.nor
     Subgroup.zpowers_le.mpr hnE
   have hc : conjAct V ⟨n, hnV⟩ ∈ autOn (Subgroup.zpowers n) V :=
     mem_autOn_iff.mpr ⟨⟨n, hnV⟩, Subgroup.mem_zpowers n, rfl⟩
-  have hcn := autOn_le_normalizer_autOn hZV hZE hc
+  have hcn := H13.Ch9.autOn_le_normalizer hZV hZE hc
   have hnxN : n * x * n⁻¹ ∈ Subgroup.normalizer (V : Set Γ) :=
     (Subgroup.normalizer (V : Set Γ)).mul_mem
       ((Subgroup.normalizer (V : Set Γ)).mul_mem hnV hxN)
@@ -131,7 +133,7 @@ theorem baumG_le_autPre_of_linear (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
     baumG G T ≤ autPre (pCoreOf 2 E) (autOn E (pCoreOf 2 E)) := by
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   obtain ⟨-, hBN⟩ := six_twelve_a hG hT (mem_btBlocksG_of_isBTBlock hE) hsub
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hNW : Subgroup.normalizer (E : Set Γ) ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E
   have hbase : baum T ≤ autPre (pCoreOf 2 E) (autOn E (pCoreOf 2 E)) := by
@@ -190,7 +192,7 @@ theorem le_autPre_of_opResidual_symm (hG : CharTwo G) (hT : IsSylowOf 2 T G)
   have hx2N : x ^ 2 ∈ Subgroup.normalizer (W : Set Γ) := Subgroup.pow_mem _ hxN 2
   refine mem_autPre.mpr ⟨hx2N, ?_⟩
   have hcx : conjAct W ⟨x, hxN⟩ ∈ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hFW hFN (mem_autOn_iff.mpr ⟨⟨x, hxN⟩, hx, rfl⟩)
+    H13.Ch9.autOn_le_normalizer hFW hFN (mem_autOn_iff.mpr ⟨⟨x, hxN⟩, hx, rfl⟩)
   have e1 : (⟨x ^ 2, hx2N⟩ : ↥(Subgroup.normalizer (W : Set Γ))) = ⟨x, hxN⟩ ^ 2 :=
     Subtype.ext (by simp)
   rw [e1, map_pow]
@@ -203,14 +205,14 @@ theorem le_autPre_of_le_baumG (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBT
   rcases hE.type with ⟨n, hn2, hn⟩ | ⟨m, hm, hn⟩
   · exact hFB.trans (baumG_le_autPre_of_linear hG hT hE hsub hn2 hn)
   · exact le_autPre_of_opResidual_symm hG hT hE hm hn rfl
-      (isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2) hF (hFB.trans hBN)
+      (LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2) hF (hFB.trans hBN)
 
 theorem six_twelve_c (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : E ∈ btBlocksG G T)
     (hsub : CFSG.Open.IsSubnormal E G) (hF : F ∈ btBlocksG G T) : F ≤ E ∨ ⁅F, E⁆ = ⊥ := by
   obtain ⟨g, hg, hE₀⟩ := hE
   have hT₀' : IsSylowTwoOf (A1b.conjSub g T) G :=
     isSylowTwoOf_conjSub_of_mem (isSylowTwoOf_of_isSylowOf hT) hg
-  have hT₀ : IsSylowOf 2 (A1b.conjSub g T) G := isSylowOf_of_isSylowTwoOf hT₀'
+  have hT₀ : IsSylowOf 2 (A1b.conjSub g T) G := AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hT₀'
   have hF₀ : F ∈ btBlocksG G (A1b.conjSub g T) := by rwa [btBlocksG_conjSub' hg]
   have hFB : F ≤ baumG G (A1b.conjSub g T) := le_baumG_of_mem_btBlocksG hF₀
   obtain ⟨-, hBN⟩ := six_twelve_a hG hT₀ (mem_btBlocksG_of_isBTBlock hE₀) hsub

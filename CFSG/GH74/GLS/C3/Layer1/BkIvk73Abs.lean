@@ -102,7 +102,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -115,14 +114,12 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -137,10 +134,10 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.Sporadic.J4.QT2LocProof
 public import Certificates.Certificate3953
-public import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Certificates.Data.CFSGNative.Filter.TitsElem
 
 public section
 
@@ -160,20 +157,11 @@ theorem perfect_ne_bot_of_isQuasisimple {K : Subgroup Y} (hK : IsQuasisimple ↥
   have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK
   exact (Subgroup.nontrivial_iff_ne_bot K).1 this
 
-theorem eq_of_component_le {K L : Subgroup Y} (hK : IsComponent K) (hL : IsComponent L)
-    (hKL : K ≤ L) : K = L := by
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact h
-  · exfalso
-    have hle : ⁅K, K⁆ ≤ ⁅K, L⁆ := Subgroup.commutator_mono le_rfl hKL
-    rw [h, le_bot_iff] at hle
-    exact (perfect_ne_bot_of_isQuasisimple hK.1).2 ((perfect_ne_bot_of_isQuasisimple hK.1).1 ▸ hle)
-
 theorem false_of_component_lt {C K L : Subgroup Y} (hKC : IsCompIn C K) (hLC : L ≤ C)
     (hL : IsComponent L) (hKL : K ≤ L) (hne : K ≠ L) : False := by
   have hLc : IsComponent (L.subgroupOf C) := CFSG.LocalCores.component_overgroup hL hLC
   have hle : K.subgroupOf C ≤ L.subgroupOf C := fun k hk => hKL hk
-  have heq := eq_of_component_le hKC.2 hLc hle
+  have heq := RankThree.PartTwo.Sec4.ys03_I02_isComponent_eq_of_le hKC.2 hLc hle
   have h := Subgroup.subgroupOf_inj.1 heq
   rw [inf_eq_left.2 hKC.1, inf_eq_left.2 hLC] at h
   exact hne h
@@ -183,15 +171,6 @@ theorem not_le_centralizer_of_term {K Q L : Subgroup Y}
     (hL : IsComponent L) (hKL : K ≤ L) (hne : K ≠ L) {b : Y} (hbQ : b ∈ Q) (hb2 : orderOf b = 2) :
     ¬ L ≤ centralizer ({b} : Set Y) :=
   fun hLb => false_of_component_lt (hterm b hbQ hb2) hLb hL hKL hne
-
-omit [Finite Y] in
-theorem mem_map_conjHom_iff {X : Subgroup Y} {g y : Y} :
-    y ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ X := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro h
-    exact ⟨g⁻¹ * y * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem ivk73_socle {K Q L : Subgroup Y} (hO : pPrimeCore 2 Y = ⊥) (hKq : IsQuasisimple ↥K)
     (hQS : IsSylowOf 2 Q (centralizer (K : Set Y)))
@@ -278,11 +257,11 @@ theorem ivk73_socle {K Q L : Subgroup Y} (hO : pPrimeCore 2 Y = ⊥) (hKq : IsQu
       have := Subgroup.commutator_mem_commutator hf hk'
       rw [hcomm, Subgroup.mem_bot] at this
       exact (commutatorElement_eq_one_iff_mul_comm.1 this).symm
-    obtain ⟨c, hc, hcQ⟩ := C3.Layer1.Thm1.exists_conj_le_of_isSylowOf hQS hFC hFp
+    obtain ⟨c, hc, hcQ⟩ := U1a.exists_mem_conj_le hQS hFC hFp
     have hFQ : F ≤ Q := fun y hy => by
       have h1 := hcQ (c * y * c⁻¹) (hFn.conj_mem y hy c)
       simpa [mul_assoc] using h1
-    obtain ⟨b, hbF, hb2⟩ := Th2.exists_involution_mem hFp hne'
+    obtain ⟨b, hbF, hb2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hFp hne'
     refine hno b (hFQ hbF) hb2 ?_
     intro l hl
     rw [mem_centralizer_singleton_iff]
@@ -359,7 +338,7 @@ theorem isCompIn_centralizer_conj {K : Subgroup Y} {u c : Y} (hc : c ∈ central
   have h1 := CFSG.GH74.GLS.LU.Local.isCompIn_map_conj h c
   have hK : K.map (MulAut.conj c).toMonoidHom = K := by
     ext y
-    rw [mem_map_conjHom_iff]
+    rw [mem_conj_map]
     constructor
     · intro hy
       have hk : (c⁻¹ * y * c) * c = c * (c⁻¹ * y * c) := (mem_centralizer_iff.1 hc) _ hy
@@ -380,7 +359,7 @@ theorem isCompIn_centralizer_conj {K : Subgroup Y} {u c : Y} (hc : c ∈ central
   have hC : (centralizer ({u} : Set Y)).map (MulAut.conj c).toMonoidHom =
       centralizer ({c * u * c⁻¹} : Set Y) := by
     ext y
-    rw [mem_map_conjHom_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [mem_conj_map, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     constructor
     · intro h0
       calc y * (c * u * c⁻¹) = c * ((c⁻¹ * y * c) * u) * c⁻¹ := by group

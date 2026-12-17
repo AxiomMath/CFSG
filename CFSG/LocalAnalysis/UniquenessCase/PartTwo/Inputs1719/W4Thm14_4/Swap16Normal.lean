@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_4.MatRows
 public import CFSG.Quasithin.Background.F918Z2SwapData
 public import CFSG.Quasithin.Background.F918Z2Norm
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -32,7 +34,7 @@ private theorem mat_eq_one_of_mul_mul_eq_self {F : Type} [Field F] [Finite F]
       exact Matrix.one_apply_eq 0
     simp only [Matrix.scalar_apply, Matrix.diagonal_mul, hc0, zero_mul] at h1
     exact zero_ne_one h1
-  have hc1 : c = 1 := (CFSG.Quasithin.G64.eq_zero_or_eq_one_of_card_two hF c).resolve_left hc0
+  have hc1 : c = 1 := (eq_zero_or_eq_one_of_natCard_two hF c).resolve_left hc0
   have hP : P = 1 := by
     rw [← hc, hc1, Matrix.scalar_apply, Matrix.diagonal_one]
   have hR : R = 1 := by
@@ -44,7 +46,7 @@ private theorem mat_eq_one_of_mul_mul_eq_self {F : Type} [Field F] [Finite F]
 private theorem map_eq_self_of_card_eq_two {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2) (ϑ : F ≃+* F) (M : Matrix (Fin 4) (Fin 4) F) : M.map ⇑ϑ = M := by
   have hϑ : ∀ x : F, ϑ x = x := fun x =>
-    (CFSG.Quasithin.G64.eq_zero_or_eq_one_of_card_two hF x).elim
+    (eq_zero_or_eq_one_of_natCard_two hF x).elim
       (fun h => by rw [h, map_zero]) (fun h => by rw [h, map_one])
   ext i j
   simpa using hϑ (M i j)

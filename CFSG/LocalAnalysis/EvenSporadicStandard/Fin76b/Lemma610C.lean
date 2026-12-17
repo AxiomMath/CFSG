@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma610B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -100,29 +102,29 @@ theorem Oz_sub_X {α : G} (hα : AlphaSpec S z t α) {u : G}
 
 theorem CFz_eq {α : G} (hα : AlphaSpec S z t α) :
     Fsub h hα ⊓ centralizer ({z} : Set G) = E ⊔ zpowers z := by
-  have hzF : z ∈ Fsub h hα := h.U_le_Fsub hα (mem_sup_left h.zS)
+  have hzF : z ∈ Fsub h hα := h.U_le_Fsub hα (Subgroup.mem_sup_left h.zS)
   apply le_antisymm
   · rintro m ⟨hmF, hmc⟩
     have hmz : m * z = z * m := mem_centralizer_singleton_iff.1 hmc
     obtain ⟨w, hw, hmw⟩ := h.cent_z_mem_M hmF.1 hmz
     obtain ⟨b, hb, e, he, rfl⟩ := h.W_decomp hw
-    have heF : e ∈ Fsub h hα := h.U_le_Fsub hα (mem_sup_right he)
+    have heF : e ∈ Fsub h hα := h.U_le_Fsub hα (Subgroup.mem_sup_right he)
     rcases hmw with hm | hm
     · have hbF : b ∈ Fsub h hα := by
         have : b = m * e⁻¹ := by rw [hm]; group
         rw [this]; exact mul_mem hmF (inv_mem heF)
       have hb1 := h.B_inf_F hα hb hbF
       rw [hm, hb1, one_mul]
-      exact mem_sup_left he
+      exact Subgroup.mem_sup_left he
     · have hbF : b ∈ Fsub h hα := by
         have : b = m * z⁻¹ * e⁻¹ := by rw [hm]; group
         rw [this]; exact mul_mem (mul_mem hmF (inv_mem hzF)) (inv_mem heF)
       have hb1 := h.B_inf_F hα hb hbF
       rw [hm, hb1, one_mul]
-      exact mul_mem (mem_sup_left he) (mem_sup_right (mem_zpowers z))
+      exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (mem_zpowers z))
   · refine sup_le ?_ ?_
     · intro e he
-      exact ⟨h.U_le_Fsub hα (mem_sup_right he),
+      exact ⟨h.U_le_Fsub hα (Subgroup.mem_sup_right he),
         mem_centralizer_singleton_iff.2 (h.S_comm_E z h.zS e he).symm⟩
     · rw [zpowers_le]
       exact ⟨hzF, mem_centralizer_singleton_iff.2 rfl⟩
@@ -136,7 +138,7 @@ theorem card_CFz {α : G} (hα : AlphaSpec S z t α) :
   have hd : Disjoint E (zpowers z) := by
     rw [Subgroup.disjoint_def]
     intro x hxE hxz
-    rcases mem_zpowers_sq_eq_one h.z_sq hxz with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hxz with h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hxE
@@ -171,7 +173,7 @@ theorem card_Oz_modEq {α : G} (hα : AlphaSpec S z t α) {y : G} (hyB : y ∈ B
   have hmod := ncard_modEq_fixed_conj (Set.toFinite O) hy5' hO1 hO2
   have hzO : z ∈ O := ⟨1, one_mem _, by group⟩
   have hztO : z * t ∈ O :=
-    ⟨α, h.U_le_Fsub hα (mem_sup_left hα.mem), (h.alpha_conj_z hα).symm⟩
+    ⟨α, h.U_le_Fsub hα (Subgroup.mem_sup_left hα.mem), (h.alpha_conj_z hα).symm⟩
   have hfixset : {u | u ∈ O ∧ y * u * y⁻¹ = u} = {z, z * t} := by
     ext u
     constructor
@@ -282,7 +284,7 @@ theorem alpha_orbit_F {α : G} (hα : AlphaSpec S z t α) :
     · right; exact h1
   · rintro (rfl | rfl)
     · exact ⟨1, one_mem _, by group⟩
-    · refine ⟨z, h.U_le_Fsub hα (mem_sup_left h.zS), ?_⟩
+    · refine ⟨z, h.U_le_Fsub hα (Subgroup.mem_sup_left h.zS), ?_⟩
       exact (h.z_conj_alpha hα).symm
 
 theorem card_QF {α : G} (hα : AlphaSpec S z t α) :

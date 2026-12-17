@@ -189,12 +189,12 @@ theorem isWeaklyClosedIn_Wgen_delta (D T : Subgroup G) :
       have hRX : R ≤ X := le_Wgen ⟨⟨h, trivial, hRh⟩, hRT⟩
       have hRgT : CFSG.conjugate R g ≤ T := by
         intro y hy
-        rw [mem_conjugate_iff] at hy
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hy
         exact hg (mem_conjSubgroup_iff.mpr (hRX hy))
       have hRg : CFSG.conjugate R g ∈ Delta (⊤ : Subgroup G) D T :=
-        ⟨⟨h * g, trivial, by rw [hRh, conjugate_conjugate]⟩, hRgT⟩
+        ⟨⟨h * g, trivial, by rw [hRh, H13.A7.conjugate_conjugate_eq_conjugate_mul]⟩, hRgT⟩
       have hu' : g⁻¹ * u * g ∈ CFSG.conjugate R g := by
-        rw [mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have e : g * (g⁻¹ * u * g) * g⁻¹ = u := by group
         rw [e]; exact huR
       exact le_Wgen hRg hu'

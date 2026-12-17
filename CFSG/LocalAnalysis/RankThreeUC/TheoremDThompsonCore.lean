@@ -43,7 +43,7 @@ theorem le_sup_normalizer_thompsonSubgroup {M T : Subgroup G}
   have hJ : thompsonSubgroup (T ⊓ thompsonCore M T) = thompsonSubgroup T :=
     thompsonSubgroup_eq_of_le inf_le_left
       (le_inf (thompsonSubgroup_le' T) (thompsonSubgroup_le_thompsonCore M T))
-  refine (le_sup_inf_normalizer_of_isSylowOf hLM hn hS).trans
+  refine (AGL81C.frattini_le_sup_normalizer hLM hn hS).trans
     (sup_le_sup_left (inf_le_inf_left M ?_) _)
   rw [← hJ]
   exact normalizer_le_normalizer_thompsonSubgroup _

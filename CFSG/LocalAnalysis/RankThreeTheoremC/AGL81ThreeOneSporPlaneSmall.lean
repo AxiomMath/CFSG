@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.SylowTranspo
 public import CFSG.Sporadic.Bridge.J2
 public import CFSG.Sporadic.Bridge.Co3Surj
 public import CFSG.Sporadic.Presentation.Co2Exact
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -14,8 +17,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.ThreeOne
 
 open CFSG.Open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
   CFSG.AGLEmbedding.FusD2 Certificates.CoreD2Perm
-open CFSG.AGLEmbedding.CoreD2 (gs_rep rep_map_words mem_of_central card_closure_pair_of_pow
-  wordVal_mem_of mem_normalizer_zpowers_of_mul_eq)
+open CFSG.AGLEmbedding.CoreD2 (gs_rep rep_map_words card_closure_pair_of_pow wordVal_mem_of)
 open Certificates.FusD2Perm (powT wordT)
 
 section Group
@@ -33,7 +35,7 @@ theorem glbCore_one_eq_top_of_gens (hp : p.Prime) {A : Subgroup K} {Γ : Set K}
   refine CFSG.AGLEmbeddingD2.normalizer_le_glbCore p 1 (Subgroup.zpowers_le.2 hyA) ?_
     (mem_normalizer_zpowers_of_mul_eq hgy)
   exact CFSG.SectionRank.le_pRank hp.one_lt le_rfl
-    (CFSG.AGLEmbedding.CoreD2.isElemAbelian_zpowers hyp)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp)
     (by rw [Nat.card_zpowers, orderOf_eq_prime hyp hy1, pow_one])
 
 theorem glbCore_one_eq_top_of_mulEquiv {L : Type*} [Group L] [Finite L] {e : ℕ} (hp : p.Prime)
@@ -64,12 +66,6 @@ theorem glbCore_one_eq_top_of_mulEquiv {L : Type*} [Group L] [Finite L] {e : ℕ
 
 end Group
 
-private theorem factorization_eq {p n e : ℕ} (hp : p.Prime) (hn : n ≠ 0) (h1 : p ^ e ∣ n)
-    (h2 : ¬ p ^ (e + 1) ∣ n) : n.factorization p = e := by
-  have h3 := (hp.pow_dvd_iff_le_factorization hn).1 h1
-  have h4 : ¬ e + 1 ≤ n.factorization p := fun h => h2 ((hp.pow_dvd_iff_le_factorization hn).2 h)
-  omega
-
 theorem glbCore_one_eq_top_J2
     (K : Type) [Group K] [Finite K]
     (hK : Nonempty (K ≃* (TauCeti.CFSGIndex.sporadic .J2).Group)) (A : Subgroup K)
@@ -85,7 +81,7 @@ theorem glbCore_one_eq_top_J2
         hΓ hn)
     A hA hc
   rw [← Nat.card_congr CFSG.Sporadic.Schreier.j2PermEquiv.toEquiv, CFSG.Sporadic.J2.card_J2]
-  exact factorization_eq Nat.prime_three (by norm_num) (by norm_num) (by norm_num)
+  exact factorization_eq_of_dvd Nat.prime_three (by norm_num) (by norm_num) (by norm_num)
 
 theorem glbCore_one_eq_top_Co2
     (K : Type) [Group K] [Finite K]
@@ -102,7 +98,7 @@ theorem glbCore_one_eq_top_Co2
         hΓ hn)
     A hA hc
   rw [← Nat.card_congr CFSG.Sporadic.Co2Cert.co2PermEquiv.toEquiv, CFSG.Sporadic.Co2.card_Co2]
-  exact factorization_eq Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
+  exact factorization_eq_of_dvd Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
 
 theorem glbCore_one_eq_top_Co3
     (K : Type) [Group K] [Finite K]
@@ -120,6 +116,6 @@ theorem glbCore_one_eq_top_Co3
     A hA hc
   rw [← Nat.card_congr CFSG.Sporadic.Schreier.Co3.co3PermEquiv.toEquiv,
     CFSG.Sporadic.Co3.card_Co3]
-  exact factorization_eq Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
+  exact factorization_eq_of_dvd Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.ThreeOne

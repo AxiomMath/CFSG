@@ -48,6 +48,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylOuterTransport
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTwAux.ExcD4Layer
 public import CFSG.LocalAnalysis.StandardType.GGFamAssembly
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -123,7 +125,7 @@ theorem ggMaxRankE8_exists_actual_rationalComponent
     · rw [hqK, Nat.card_eq_fintype_card]
       exact FiniteField.isPrimePow_card K
     · rw [hqK, ← map_natCast (algebraMap K L), Nat.card_eq_fintype_card,
-        FiniteField.cast_card_eq_zero K, map_zero]
+        Nat.cast_card_eq_zero K, map_zero]
   have hpq : ¬ 5 ∣ D.q := by
     rw [hqK, hK]
     rcases Nat.eq_zero_or_pos n with h0 | hn
@@ -821,17 +823,9 @@ variable
   {L : Type} [Field L] {ψ : SL(9, L) →* ModGL .E8 L}
   {σ : Fin 9 → Fin 9 → Fin Tag.E8.rank → ℤ}
 
-private theorem e8_symmetrizer_self (i : Fin Tag.E8.rank) :
-    (Tag.symmetrizer .E8) i i = 1 := by
-  simp [Tag.symmetrizer]
-
-private theorem e8_iform_self {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot .E8 β) :
-    iform β β = 2 :=
-  SimplyLacedCover.iform_self_eq_two e8_symmetrizer_self hβ
-
 private theorem frame_iform_self (hψ : IsSLFrame ψ σ) {a b : Fin 9} (hab : a ≠ b) :
     iform (σ a b) (σ a b) = 2 :=
-  e8_iform_self (hψ.isRoot a b hab)
+  HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 (hψ.isRoot a b hab)
 
 private theorem frame_iform_adj (hψ : IsSLFrame ψ σ) (i j : Fin 8)
     (hij : (j : ℕ) = (i : ℕ) + 1) :
@@ -957,7 +951,7 @@ private theorem rootReflection_adj_ne {β : Fin 8 → Fin Tag.E8.rank → ℤ}
     rootReflection (β i) ≠ rootReflection (β j) := by
   intro h
   have h1 : rootReflection (β j) • β i = rootReflection (β i) • β i := by rw [h]
-  have hnormj : iform (β j) (β j) = 2 := e8_iform_self (hβ.isRoot j)
+  have hnormj : iform (β j) (β j) = 2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 (hβ.isRoot j)
   have hcp : corootPair (β j) (β i) = iform (β j) (β i) := by
     rw [corootPair, hnormj]
     omega
@@ -1004,8 +998,8 @@ private theorem isCoxeterA_rootReflection_chain {β : Fin 8 → Fin Tag.E8.rank 
       ⟨hβ.isRoot _, hβ.isRoot _, by
         exact SimplyLacedCover.isRoot_add e8_symmetrizer_self (hβ.isRoot _) (hβ.isRoot _)
           (hβ.adj _ _ rfl), by
-        rw [e8_iform_self (hβ.isRoot _), e8_iform_self (hβ.isRoot _)], by
-        rw [hβ.adj _ _ rfl, e8_iform_self (hβ.isRoot _)]
+        rw [HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 (hβ.isRoot _), HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 (hβ.isRoot _)], by
+        rw [hβ.adj _ _ rfl, HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 (hβ.isRoot _)]
         norm_num⟩
     exact hA2.rootReflection_fst_snd_fst.trans hA2.rootReflection_snd_fst_snd.symm
   · intro i j hij hj
@@ -1097,7 +1091,7 @@ private theorem maxRankE8_exists_frame_nine
       IsSLFrame ψ σ ∧ componentRoots (rootCharHom a) i = frameRoots σ := by
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
     exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S Nat.prime_three hL3
-      (rootDiagUnit_pow_eq_one_of_forall h3) i (by omega) (by rw [hn, hr])
+      (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one h3) i (by omega) (by rw [hn, hr])
   have hcount : ν * (ν - 1) = 72 := by
     rw [← kd147c_frameRoots_ncard hψ hκ hnorm, ← hΨ, hn]
   have hν9 : ν = 9 := by
@@ -1297,7 +1291,7 @@ abbrev E8TorsionCoord : Type := Multiplicative (Fin Tag.E8.rank → ZMod 3)
 
 theorem isUnit_det_symmetrizedCartan_E8_zmod_three :
     IsUnit (((Tag.E8).symmetrizedCartan.det : ℤ) : ZMod 3) := by
-  rw [det_symmetrizedCartan_E8]
+  rw [TableCRes.famD4Index_det_std_E8]
   exact isUnit_one
 
 theorem frameDiagHom_injective {L : Type} [Field L] {ζ : Lˣ} (hζ : ζ ^ 3 = 1)
@@ -1463,7 +1457,7 @@ theorem e8TorusMulAut_rootReflection_isReflection
     rw [pow_two, ← map_mul, rootReflection_mul_self hβ, map_one]
   have hfix : Nat.card {f : Multiplicative (Fin Tag.E8.rank → ZMod 3) // s f = f} * 3 =
       Nat.card (Multiplicative (Fin Tag.E8.rank → ZMod 3)) := by
-    rw [hs_eq, natCard_fix_conj_mulAut,
+    rw [hs_eq, card_fixed_conj,
       ExcWeylOuter.torusMulAut_simple TableBExc.Three.cartan_symm_E8 j]
     exact card_fix_torusReflAut (p := 3) (by norm_num) (by norm_num)
       (CFSG.RankThree.CentralCover.cartanFunctional .E8 3 j) (Pi.single j 1)

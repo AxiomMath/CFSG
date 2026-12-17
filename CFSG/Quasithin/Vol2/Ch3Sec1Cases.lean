@@ -49,7 +49,7 @@ theorem hypE28_of_hyp315 (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b
   · exact le_pCoreOf_inf_of_le_pCoreOf (hD.V_le_T.trans h.hStar.1.1) (h.le_pCoreOf_M hK hT hM)
   · intro hker
     exact hVH (hMin.le_pCoreOf_of_isPGroup_of_le_kerIn
-      (B6.isPGroup_of_isElemAbelian h.reduced.2.2.1) hker)
+      (G92.isPGroup_two_of_elem h.reduced.2.2.1) hker)
 
 theorem case_i (hE213 : E213Three) (hE215 : E215) (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) (hK : quasithinIsQTKECat G) (hT : quasithinIsSylowTwo T)
@@ -124,10 +124,6 @@ theorem isFFStarOffender_of_le {X Y A : Subgroup (MulAut W)} (hAY : A ≤ Y)
     (hA : IsFFStarOffender X A) : IsFFStarOffender Y A :=
   ⟨hAY, hA.2⟩
 
-theorem ffJ_ffJ (X : Subgroup (MulAut W)) : ffJ (ffJ X) = ffJ X :=
-  le_antisymm (B6.ffJ_le _)
-    (iSup₂_le fun _ hA => B6.le_ffJ (isFFStarOffender_of_le (B6.le_ffJ hA) hA))
-
 end FFJ
 
 section DualFF
@@ -153,7 +149,7 @@ theorem qInt_le_two_of_dualFF (hB : B513) (hs : IsSimpleGroup G)
   have hO2J : pCoreOf 2 Jd = ⊥ :=
     le_bot_iff.mp (hO2X ▸ pCoreOf_le_pCoreOf_of_normal hJle hXN)
   have hJJ : @ffJ (↥V →* Multiplicative (ZMod 2)) MonoidHom.instCommGroup Jd = Jd :=
-    ffJ_ffJ Xd
+    EmptyFaithfulMultiple.ffJ_ffJ Xd
   set X : Subgroup (MulAut ↥V) := A ⊓ Jd.comap (dualAct ↥V) with hX
   have hXmap : X.map (dualAct ↥V) = Jd := by
     apply le_antisymm
@@ -216,7 +212,7 @@ theorem qInt_le_two_of_dualFF (hB : B513) (hs : IsSimpleGroup G)
   have hne : Jd ≠ ⊥ := by
     obtain ⟨A₀, hA₀⟩ := ((B1_4_5 hW'2 Xd).out 1 2).mp hdual
     intro hbot
-    exact hA₀.2.1 (le_bot_iff.mp (hbot ▸ B6.le_ffJ hA₀))
+    exact hA₀.2.1 (le_bot_iff.mp (hbot ▸ B19.le_ffJ hA₀))
   have hXne : X ≠ ⊥ := by
     intro hbot
     apply hne
@@ -227,7 +223,7 @@ theorem qInt_le_two_of_dualFF (hB : B513) (hs : IsSimpleGroup G)
       (@ffJ (↥V →* Multiplicative (ZMod 2)) MonoidHom.instCommGroup) hXmap).symm)
   have hq := hB ↥V hV2 X hXne (hXmap ▸ hO2J) hfix
     ⟨↥Y, inferInstance, inferInstance, hsq.2, hsq.1, f, hf⟩
-  exact (kq_anti_group hXA 2).trans hq
+  exact (EmptyFaithfulMultiple.kq_le_kq_of_le hXA 2).trans hq
 
 end DualFF
 

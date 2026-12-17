@@ -350,3 +350,39 @@ hypothesis to the larger Section 4 carrier. -/
         ambientRelativePF39ConjugateData W σ
 
 end CFSG.Section4Scratch
+
+end
+
+namespace CFSG.Section9
+universe u w
+
+public theorem pf4_hypothesis_4_6_self_of_hypothesis_4_2_sec9
+    {L : Type u} [Group L] [Finite L]
+    {K W1 W2 W : Subgroup L}
+    (h42 : Section4.hypothesis_4_2_statement K W1 W2 W) :
+    Section4Scratch.hypothesis_4_6_statement K W1 W2 W K
+      ({x : L | x ∈ K ∧ x ≠ 1}) := by
+  classical
+  have h42' := h42
+  rcases h42 with ⟨hsemi, _hHall, _hcyc1, _hW1card, _hcyc2, _hW2card,
+    _hcent, _hW1, hW2, _hW, _hodd⟩
+  have hKnorm : K.Normal := by
+    refine Subgroup.Normal.mk ?_
+    intro n hn g
+    rcases hsemi.mul_surjective g trivial with ⟨k, hk, w, hw, hg⟩
+    rw [hg]
+    have hconjW : Section2.conjBy w n ∈ K := hsemi.right_normalizes_left w hw n hn
+    have hconj : k * (w * n * w⁻¹) * k⁻¹ ∈ K := by
+      exact K.mul_mem (K.mul_mem hk hconjW) (K.inv_mem hk)
+    simpa [Section2.conjBy, mul_assoc] using hconj
+  have hW2K : W2 ≤ K := Section4.w2_le_K_of_hypothesis_4_2 h42'
+  refine ⟨⟨hsemi, _hHall, _hcyc1, _hW1card, _hcyc2, _hW2card,
+    _hcent, _hW1, hW2, _hW, _hodd⟩, hKnorm, ?_, le_rfl, ?_, ?_⟩
+  · exact hW2K
+  · intro x hx
+    rcases Set.mem_iUnion.mp hx with ⟨k, hxk⟩
+    exact ⟨(Subgroup.mem_inf.mp hxk.1).1, by simpa using hxk.2⟩
+  · intro x hx
+    exact hx
+
+end CFSG.Section9

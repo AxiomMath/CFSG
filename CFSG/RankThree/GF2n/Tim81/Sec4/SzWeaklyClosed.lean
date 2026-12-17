@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L828E34Suz
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.CGT.Timmesfeld75.L2Sylow
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzFixedLemma11
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.RankThree.GF2n.Tim81.Sec2.SzFixedCentre
 
 public section
 
@@ -29,7 +31,7 @@ private theorem suzukiT_le_normalizer_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1
     change suzukiDElt a K l * suzukiSElt a K 0 v * (suzukiDElt a K l)⁻¹ ∈ suzukiZ0 a K
     rw [suzukiDElt_conj' hK]
     exact (mem_suzukiZ0_iff hK).mpr ⟨((↑l : K) ^ (2 ^ (a + 1) + 1))⁻¹ * v, by simp⟩
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup, card_suzukiZ0 hK])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup, card_suzukiZ0 hK])
 
 omit [CharP K 2] in
 private theorem suzukiDElt_fixed_eq_one (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -140,7 +142,7 @@ private theorem exists_conj_eq_suzukiZ0_aux {T₀ : Subgroup ↥(suzukiGroup a K
     simpa [mul_assoc] using h1
   have hZeq : Z = conjSubgroup c (suzukiZ0 a K) := by
     refine Subgroup.eq_of_le_of_card_ge hZ_Z0c ?_
-    rw [card_conjSubgroup, card_suzukiZ0 hK, hZcard]
+    rw [Stroth80.natCard_conjSubgroup, card_suzukiZ0 hK, hZcard]
   have hZcomm : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x := by
     intro x hx y hy
     have hx0 : c⁻¹ * x * c ∈ suzukiZ0 a K := mem_conjSubgroup.1 (hZ_Z0c hx)
@@ -208,7 +210,7 @@ private theorem frobeniusComplement_conj (hK : Nat.card K = 2 ^ (2 * a + 1))
     rw [Subgroup.map_equiv_normalizer_eq] at h1
     rw [hT₀]
     simpa [conjSubgroup, MulAut.conj_apply, mul_assoc] using h1
-  · rw [card_conjSubgroup, hTcard, hcardT]
+  · rw [Stroth80.natCard_conjSubgroup, hTcard, hcardT]
   · intro x hx y hy
     have hxT : c⁻¹ * x * c ∈ suzukiT a K := mem_conjSubgroup.1 hx
     have hyT : c⁻¹ * y * c ∈ suzukiT a K := mem_conjSubgroup.1 hy
@@ -255,19 +257,6 @@ theorem exists_frobeniusComplement_sz (hK : Nat.card K = 2 ^ (2 * a + 1))
   obtain ⟨c, P, hP, hT₀, hcard⟩ := exists_conj_eq_suzukiZ0_aux hT hT1 hsq hwc hK
   exact ⟨conjSubgroup c (suzukiT a K), frobeniusComplement_conj hK hT₀ hcard⟩
 
-omit [CharP K 2] in
-private theorem suzukiB_le_normalizer_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    suzukiB a K ≤ Subgroup.normalizer (suzukiZ0 a K : Set ↥(suzukiGroup a K)) := by
-  have hUcent : suzukiU a K ≤
-      Subgroup.centralizer (suzukiZ0 a K : Set ↥(suzukiGroup a K)) := by
-    intro u hu
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    exact suzukiZ0_comm_suzukiU hK hz hu
-  exact sup_le (hUcent.trans (Subgroup.centralizer_le_normalizer
-    (G := ↥(suzukiGroup a K)) (suzukiZ0 a K : Set _)))
-    (suzukiT_le_normalizer_suzukiZ0 hK)
-
 theorem conj_smul_eq_conjSubgroup {G : Type*} [Group G] (g : G) (S : Subgroup G) :
     MulAut.conj g • S = conjSubgroup g S := by
   ext y
@@ -302,7 +291,7 @@ private theorem le_suzukiU_of_le_suzukiB (hK : Nat.card K = 2 ^ (2 * a + 1))
     exact (Nat.eq_of_mul_eq_mul_right (by positivity) h).symm
   have hodd : Odd (Nat.card (↥(suzukiB a K) ⧸ UB)) := by
     rw [hcardq]
-    exact odd_two_pow_sub_one (2 * a + 1) (by omega)
+    exact binary_parameter_predecessor_odd (2 * a + 1) (by omega)
   set QB := Q.subgroupOf (suzukiB a K)
   have hQB2 : IsPGroup 2 (QB.map (QuotientGroup.mk' UB)) :=
     (hQ.comap_of_injective _ (suzukiB a K).subtype_injective).map _
@@ -351,7 +340,7 @@ private theorem smul_infty_ne (hK : Nat.card K = 2 ^ (2 * a + 1))
     rwa [(suzuki_ovoid_stabilizer hK).1] at hg0
   have hZeq : conjSubgroup c (suzukiZ0 a K) = conjSubgroup c' (suzukiZ0 a K) := by
     rw [conjSubgroup_eq_conjSubgroup_iff]
-    exact suzukiB_le_normalizer_suzukiZ0 hK (by
+    exact Sec2.suzukiB_le_normalizer_suzukiZ0 hK (by
       simpa [mul_inv_rev] using (suzukiB a K).inv_mem hg0B)
   rw [hT₀, hT₀', hZeq]
 
@@ -430,7 +419,7 @@ private theorem conjSubgroup_eq_suzukiU_of_transport (hK : Nat.card K = 2 ^ (2 *
   have hQU : Q ≤ suzukiU a K := le_suzukiU_of_le_suzukiB hK hQ2 hQB
   have hQcard : Nat.card Q = Nat.card (suzukiU a K) := by
     dsimp [Q]
-    rw [card_conjSubgroup, card_conjSubgroup, hP, card_conjSubgroup,
+    rw [Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup, hP, Stroth80.natCard_conjSubgroup,
       (suzuki_unipotent_structure hK).2.1]
   exact Subgroup.eq_of_le_of_card_ge hQU (by rw [hQcard])
 
@@ -471,7 +460,7 @@ private theorem conjZ0_conj_of_transport (hK : Nat.card K = 2 ^ (2 * a + 1))
     rwa [CFSG.Quasithin.H13.normalizer_suzukiU_e34 hK] at hmemN
   have hmemZ : (t * c)⁻¹ * c' ∈
       Subgroup.normalizer (suzukiZ0 a K : Set ↥(suzukiGroup a K)) :=
-    suzukiB_le_normalizer_suzukiZ0 hK hmemB
+    Sec2.suzukiB_le_normalizer_suzukiZ0 hK hmemB
   have hTt : conjSubgroup t T₀ = T₀' := by
     rw [hT₀, hT₀']
     calc conjSubgroup t (conjSubgroup c (suzukiZ0 a K))

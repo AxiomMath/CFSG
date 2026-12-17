@@ -2,6 +2,14 @@ module
 
 public import CFSG.Quasithin.H13.U3L139
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L13x7
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -92,20 +100,20 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
         rcases hcase with he | ⟨-, hz, ⟨e⟩⟩
         · left
           obtain ⟨e⟩ := he
-          rw [Nat.card_congr e.toEquiv, card_alt6]
+          rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
         · right
           have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
             (center (↥L ⧸ CFSG.pCore 2 ↥L))
-          rw [Nat.card_congr e.toEquiv, card_alt6, hz] at h1
+          rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hz] at h1
           rw [h1]
       rcases h with he5 | h32
       · obtain ⟨e5⟩ := he5
         have := Nat.card_congr e5.toEquiv
-        rw [card_alt5] at this
+        rw [card_alternatingGroup_fin_five] at this
         omega
-      · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
+      · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
         have := Nat.card_congr e3.toEquiv
-        rw [HSType.card_SL_three_two] at this
+        rw [E9P2.FinL3.card_sl3] at this
         omega
     · rw [h]
       exact subset_closure ⟨hx, hx3⟩
@@ -168,7 +176,7 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
   have hex : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6)) → ¬ IsHatA6 L := by
     rintro ⟨e⟩ ⟨-, hz, ⟨e'⟩⟩
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center (↥L ⧸ CFSG.pCore 2 ↥L))
-    rw [Nat.card_congr e.toEquiv, card_alt6, hz, Nat.card_congr e'.toEquiv, card_alt6] at h1
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hz, Nat.card_congr e'.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     omega
 
   have hYsup : (∀ σ, InA4 σ → ∃ x : G, ∃ hx : x ∈ normalizer (V : Set G), x ∈ Y₁ ∧
@@ -177,8 +185,8 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
     obtain ⟨x, hxN, hxY1, hx⟩ := himg _ (hYA4 y (hYN hy) hy)
     have hc := F.inv_mul_mem (hYN hy) hxN hx
     rw [show y = x * (x⁻¹ * y) by group]
-    exact mul_mem (mem_sup_left hxY1)
-      (mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem (hY1Y hxY1)) hy, hc⟩))
+    exact mul_mem (Subgroup.mem_sup_left hxY1)
+      (Subgroup.mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem (hY1Y hxY1)) hy, hc⟩))
   rcases hcase with he | hhat
   ·
     have hC3 : ¬ 3 ∣ Nat.card (centralizer (V : Set G)) :=
@@ -202,7 +210,7 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
       have hcO : x⁻¹ * l ∈ pCoreOf 2 L :=
         o2Z_le_pCoreOf_of_a6 he (hCL ⟨hL1L hcL1, hc⟩)
       rw [show l = x * (x⁻¹ * l) by group]
-      exact mul_mem (mem_sup_left hxY1) (mem_sup_right (hP1 ⟨hcL1, hcO⟩))
+      exact mul_mem (Subgroup.mem_sup_left hxY1) (Subgroup.mem_sup_right (hP1 ⟨hcL1, hcO⟩))
     have hL1Y1 : L₁ ≤ Y₁ :=
       (oTwoRes_le_oTwoRes _).trans (oTwoRes_le_of_le_sup hL1le
         (LieType.BorelTits.pCoreOf_isPGroup 2 _) (hO1T.trans hTY1))
@@ -255,11 +263,11 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
       intro x hx
       obtain ⟨c, hc, -, -, hdec⟩ := exists_l0_c hhat.2.1
       rcases hdec x hx with h | h | h
-      · exact mem_sup_right h
+      · exact Subgroup.mem_sup_right h
       · rw [show x = (c * c)⁻¹ * (c * c * x) by group]
-        exact mul_mem (inv_mem (mem_sup_left (mul_mem hc hc))) (mem_sup_right h)
+        exact mul_mem (inv_mem (Subgroup.mem_sup_left (mul_mem hc hc))) (Subgroup.mem_sup_right h)
       · rw [show x = c⁻¹ * (c * x) by group]
-        exact mul_mem (inv_mem (mem_sup_left hc)) (mem_sup_right h)
+        exact mul_mem (inv_mem (Subgroup.mem_sup_left hc)) (Subgroup.mem_sup_right h)
     have hL0N : l0 L ≤ normalizer (pCoreOf 2 L : Set G) :=
       l0_le_L.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 L)
 
@@ -285,7 +293,7 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
               (F.ρ g * F.ρ ⟨z, hzN⟩) := by group
           _ = F.ρ g * F.ρ ⟨z, hzN⟩ := by rw [h2, one_mul]
       exact hcen _ (hg₁ ▸ hcomm g₁ hg₁L) (hg₂ ▸ hcomm g₂ hg₂L)
-    have hL0L1 : l0 L ≤ L₁ := A6.oTwoRes_mono fun z hz =>
+    have hL0L1 : l0 L ≤ L₁ := ASVolI.burnsideF4j_oTwoRes_mono fun z hz =>
       ⟨o2Z_le_L hz, (centralizer_le_normalizer (fsuV1 T V : Subgroup G))
         (centralizer_le (inf_le_left : fsuV1 T V ≤ V) (hZC hz))⟩
 
@@ -311,8 +319,8 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
       have hL1le : L₁ ≤ Y₁ ⊔ pCoreOf 2 L₁ := by
         intro l hl
         obtain ⟨x, hx, l₀, hl₀, o, ho, rfl⟩ := hdecomp l hl
-        exact mul_mem (mul_mem (mem_sup_left hx) (mem_sup_left (hL0Y1 hl₀)))
-          (mem_sup_right (hP1 ho))
+        exact mul_mem (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_left (hL0Y1 hl₀)))
+          (Subgroup.mem_sup_right (hP1 ho))
       have hL1Y1 : L₁ ≤ Y₁ :=
         (oTwoRes_le_oTwoRes _).trans (oTwoRes_le_of_le_sup hL1le
           (LieType.BorelTits.pCoreOf_isPGroup 2 _) (hO1T.trans hTY1))
@@ -347,9 +355,9 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
           (mem_normalizer_iff.1 (inf_normalizer_le_normalizer_inf
             ⟨le_normalizer (hL0L1 hl₀), hL0N hl₀⟩) o).1 ho
         set k := y * (l₀ * o * l₀⁻¹) with hk
-        have hkYP : k ∈ Y ⊔ P := mul_mem (mem_sup_left hyY) (mem_sup_right hl₀P)
+        have hkYP : k ∈ Y ⊔ P := mul_mem (Subgroup.mem_sup_left hyY) (Subgroup.mem_sup_right hl₀P)
         have htYP : (t : G) ∈ normalizer ((Y ⊔ P : Subgroup G) : Set G) :=
-          C1.mem_normalizer_sup (hTY ht.1) (hTP ht.1)
+          mem_normalizer_sup' (hTY ht.1) (hTP ht.1)
         have hk' : t * k⁻¹ * t⁻¹ ∈ Y ⊔ P := (mem_normalizer_iff.1 htYP _).1 (inv_mem hkYP)
         have hl₀t : l₀ * t * l₀⁻¹ * t⁻¹ ∈ P := by
           have h1 : t * l₀⁻¹ * t⁻¹ ∈ l0 L :=
@@ -362,7 +370,7 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
           rw [commutatorElement_def, hk]
           group
         rw [e]
-        exact mul_mem (mul_mem hkYP (mem_sup_right hl₀t)) hk'
+        exact mul_mem (mul_mem hkYP (Subgroup.mem_sup_right hl₀t)) hk'
       exact oTwoRes_le_of_le_sup hcomm hP2 (hPT.trans hTY)
 
     have hYLp : Y ≤ l1plus T L V := by
@@ -370,7 +378,7 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
       have hKY : K ≤ Y := commutator_le_left_of_le_normalizer (inf_le_left.trans hTY)
       have hKN : K ≤ normalizer (V : Set G) := hKY.trans hYN
       have hTK : T ⊓ L ≤ normalizer (K : Set G) :=
-        CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ _ _
+        normalizes_commutator_pair _ _ _
           (inf_le_left.trans hTY) le_normalizer
       have hKA4 : ∀ x (hx : x ∈ normalizer (V : Set G)), x ∈ K → InA4 (F.ρ ⟨x, hx⟩) :=
         fun x hx hxK => hYA4 x hx (hKY hxK)
@@ -394,14 +402,14 @@ theorem stmt13_3_9_core_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) 
         obtain ⟨x, hxN, hxK, hx⟩ := hKimg _ (hYA4 y' (hYN hy') hy')
         have hc := F.inv_mul_mem (hYN hy') hxN hx
         rw [show y' = x * (x⁻¹ * y') by group]
-        exact mul_mem (mem_sup_left hxK)
-          (mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem (hKY hxK)) hy', hc⟩))
+        exact mul_mem (Subgroup.mem_sup_left hxK)
+          (Subgroup.mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem (hKY hxK)) hy', hc⟩))
       have hYK' : Y ≤ K := calc
         Y = oTwoRes Y := hY2.symm
         _ ≤ K := oTwoRes_le_of_le_sup hYK hYC2
           (inf_le_left.trans (le_normalizer_commutator_left' Y (T ⊓ L)))
       calc Y = oTwoRes Y := hY2.symm
-        _ ≤ oTwoRes ⁅L₁, T ⊓ L⁆ := A6.oTwoRes_mono (hYK'.trans (commutator_mono hYL1 le_rfl))
+        _ ≤ oTwoRes ⁅L₁, T ⊓ L⁆ := ASVolI.burnsideF4j_oTwoRes_mono (hYK'.trans (commutator_mono hYL1 le_rfl))
     have hAut : autOn L₁ V ≤ autOn Y V := autOn_le_of_forall fun l hl hlN => by
       obtain ⟨x, hxN, hxY1, hx⟩ := himg _ (hL1A4 l hlN hl)
       exact ⟨x, hYeq1 ▸ hxY1, hxN, F.inv_mul_mem hlN hxN hx⟩

@@ -17,7 +17,6 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 import CFSG.Adapters.SpecialLinearPerfect
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -55,13 +54,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
-import CFSG.Sporadic.J4Base
-import Certificates.Certificate8026Base
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -199,17 +196,6 @@ private theorem commutator_orthResDer_zero {b c : K} (hirr : ∀ s : K, s ^ 2 + 
   intro y hy
   exact congrArg Subtype.val (hab ⟨y, hy⟩ ⟨x, hx⟩)
 
-omit [Finite K] [CharP K 2] in
-private theorem isPerfect_of_isSimpleGroup {T : Type} [Group T] (hs : IsSimpleGroup T)
-    (hna : ∃ x y : T, x * y ≠ y * x) : Group.IsPerfect T := by
-  refine ⟨(hs.eq_bot_or_eq_top_of_normal (commutator T)).resolve_left fun h => ?_⟩
-  obtain ⟨x, y, hxy⟩ := hna
-  have hc : ⁅x, y⁆ ∈ commutator T := by
-    rw [commutator_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-  exact hxy hc
-
 theorem nonempty_bar2_hinf_orthParab_minus_three {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Nonempty (Bar2 (Hinf (orthParab 3 (minusTailForm K b c) ![0, 3])) ≃*
@@ -244,7 +230,7 @@ theorem nonempty_bar2_hinf_orthParab_minus_two {b c : K}
       obtain ⟨n, -, hn⟩ := FiniteField.card K 2
       exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
     obtain ⟨hs, hna, -⟩ := orthResDer_facts (K := K) (b := b) (c := c) (m := 1) hKf le_rfl hirr
-    have := isPerfect_of_isSimpleGroup hs hna
+    have := isPerfect_of_simple_nonab hs hna
     exact Group.IsPerfect.ofSurjective
       (f := (orthResDerEquivStatedOmega (b := b) (c := c) 1).toMonoidHom)
       (orthResDerEquivStatedOmega (b := b) (c := c) 1).surjective

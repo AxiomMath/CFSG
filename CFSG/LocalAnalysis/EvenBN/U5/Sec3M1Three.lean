@@ -119,7 +119,7 @@ theorem V₁_le_centralizer_I₁ (d : Data G h) : d.V₁ ≤ centralizer (d.I₁
 theorem Hyp.isElementaryAbelian_V₁ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     CFSG.IsElementaryAbelian 2 d.V₁ := by
   have : CFSG.IsElementaryAbelian 2 (d.F ⊓ centralizer (d.I₄ : Set G) : Subgroup G) :=
-    isElementaryAbelian_of_le' (hd.isElementaryAbelian_F hGMS) inf_le_left
+    GH74.GLS.isElementaryAbelian_le (hd.isElementaryAbelian_F hGMS) inf_le_left
   exact CFSG.IsElementaryAbelian.map _
 
 theorem Hyp.card_V₁ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
@@ -304,12 +304,12 @@ theorem Hyp.exists_not_commute_of_isSylowOf (hGMS : GMSK.GMSUnitarySharpKRankOne
   set t' := c * d.t * c⁻¹ with ht'def
   have hV' : ∀ w ∈ d.V₁, w * t' = t' * w := by
     intro w hw
-    have h2 := hcon _ (hconjS w (mem_sup_left hw))
+    have h2 := hcon _ (hconjS w (Subgroup.mem_sup_left hw))
     calc w * t' = c * ((c⁻¹ * w * c) * d.t) * c⁻¹ := by rw [ht'def]; group
       _ = c * (d.t * (c⁻¹ * w * c)) * c⁻¹ := by rw [h2]
       _ = t' * w := by rw [ht'def]; group
   have ht' : t' * d.t = d.t * t' := by
-    have h2 := hcon _ (hconjS d.t (mem_sup_right (mem_zpowers d.t)))
+    have h2 := hcon _ (hconjS d.t (Subgroup.mem_sup_right (mem_zpowers d.t)))
     calc t' * d.t = c * (d.t * (c⁻¹ * d.t * c)) * c⁻¹ := by rw [ht'def]; group
       _ = c * ((c⁻¹ * d.t * c) * d.t) * c⁻¹ := by rw [h2]
       _ = d.t * t' := by rw [ht'def]; group
@@ -365,7 +365,7 @@ theorem Hyp.exists_not_commute_of_isSylowOf (hGMS : GMSK.GMSUnitarySharpKRankOne
     have h1 := hV' w hw
     rw [ht'l] at h1
     have hVc : ∀ a ∈ d.V₁, ∀ b ∈ d.V₁, a * b = b * a := fun a ha b hb =>
-      Prelim.mul_comm_of_mem (hd.isElementaryAbelian_V₁ hGMS) ha hb
+      Sporadic.LySchreier.ea_comm (hd.isElementaryAbelian_V₁ hGMS) ha hb
     have h2 := hVc l (hd.U₁_le_V₁ hGMS hlU) w hw
     calc w * d.t = l⁻¹ * (w * (l * d.t)) := by
           rw [← mul_assoc w l, ← h2]; group

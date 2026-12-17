@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote82.T66.Perm310
 import CFSG.CGT.Foote82.T66.CaseIPerm
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_involution_of_conj_closed [Fintype α] (Δ : Finset α) (hΔ : 4 
   have hdb : d ≠ b := hd.2.1
   have hda' : d ≠ σ⁻¹ a := hd.2.2
   have hσd_b : σ d ≠ b := fun h => hda (σ.injective (h.trans hb))
-  have hσd_a : σ d ≠ a := fun h => hda' (by rw [← h]; exact (CaseIPerm.perm_inv_apply σ d).symm)
+  have hσd_a : σ d ≠ a := fun h => hda' (by rw [← h]; exact (ComponentClassification.SolMax.NFOrb.perm_inv_apply σ d).symm)
   have hcM : σ * (swap a d * σ⁻¹ * swap a d) ∈ M :=
     M.mul_mem hσM (hconj _ (M.inv_mem hσM) a haΔ d hdΔ)
   have hceq : σ * (swap a d * σ⁻¹ * swap a d) = swap b (σ d) * swap a d := by

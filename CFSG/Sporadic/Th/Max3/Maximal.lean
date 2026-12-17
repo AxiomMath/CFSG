@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Th.Max3.OddCase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -131,7 +133,7 @@ theorem sup_centralizer_a_eq_top
       rw [← hCa, Subgroup.mem_centralizer_singleton_iff]
       exact hcomm
     have hb2 : orderOf (g * a * g⁻¹) = 2 := by
-      rw [← orderOf_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩ : IsConj a (g * a * g⁻¹)), ← z_eq_a]
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.2 ⟨g, rfl⟩ : IsConj a (g * a * g⁻¹)), ← z_eq_a]
       exact orderOf_eq_prime (by rw [sq]; exact z_mul_self) z_ne_one
     have hbF : Subgroup.centralizer ({g * a * g⁻¹} : Set J) ≤ F := by
       rw [centralizer_conj]
@@ -147,7 +149,7 @@ theorem sup_centralizer_eq_top
   obtain ⟨g, rfl⟩ := isConj_iff.1 (all_involutions_conjugate t₁ h₁)
   have ht₂ : t₂ = g * (g⁻¹ * t₂ * g) * g⁻¹ := by group
   have hs2 : orderOf (g⁻¹ * t₂ * g) = 2 := by
-    rw [← orderOf_eq_of_isConj (isConj_iff.2 ⟨g⁻¹, by group⟩ : IsConj t₂ (g⁻¹ * t₂ * g)), h₂]
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.2 ⟨g⁻¹, by group⟩ : IsConj t₂ (g⁻¹ * t₂ * g)), h₂]
   have hsa : g⁻¹ * t₂ * g ≠ a := by
     intro h
     apply hne
@@ -163,7 +165,7 @@ theorem isCoatom_M
   refine ⟨fun h => ?_, fun F hF => ?_⟩
   · have := congrArg (fun K : Subgroup J => Nat.card K) h
     norm_num [card_M, Subgroup.card_top, natCard_J] at this
-  · obtain ⟨g, hgF, hgM⟩ := IsConcreteLE.exists_of_lt hF
+  · obtain ⟨g, hgF, hgM⟩ := exists_mem_notMem_of_lt hF
     have hne : g * a * g⁻¹ ≠ a := by
       intro h
       apply hgM
@@ -171,7 +173,7 @@ theorem isCoatom_M
       calc g * a = g * a * g⁻¹ * g := by group
         _ = a * g := by rw [h]
     have hs2 : orderOf (g * a * g⁻¹) = 2 := by
-      rw [← orderOf_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩ : IsConj a (g * a * g⁻¹)), ← z_eq_a]
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.2 ⟨g, rfl⟩ : IsConj a (g * a * g⁻¹)), ← z_eq_a]
       exact orderOf_eq_prime (by rw [sq]; exact z_mul_self) z_ne_one
     have key := sup_centralizer_a_eq_top hK hs2 hne
     rw [eq_top_iff, ← key, sup_le_iff, hCa]

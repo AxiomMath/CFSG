@@ -85,7 +85,7 @@ theorem g2_coprime_section''
     · exact hge
   obtain ⟨eiso⟩ := hiso
   have hmodelJ0 : CFSG.Blueprint.ChevalleyExceptionalModel (J0 J) .G2 p f :=
-    CFSG.RankThree.PartOne.chevalleyExceptionalModel_congr eiso.symm hmodel
+    SectionRank.QTK.chevalley_mulEquiv eiso.symm hmodel
   let C : Subgroup (J0 J) := Subgroup.centralizer ({w} : Set (J0 J))
   have hSL : CFSG.RankThree.PartTwo.Sec4.IsSLThreePiAt ↥C (p ^ f) :=
     hK12 (J0 J) p f hp hp3 hq4 hmodelJ0 Syl ⟨w, hwSyl⟩ hwcenter hword
@@ -292,7 +292,7 @@ theorem g2_coprime_section''
           (Subgroup.inclusion (inf_le_left : CJ ≤ J) u) =
             Subgroup.inclusion (inf_le_left : CJ ≤ J) u := by
         apply Subtype.ext
-        rw [normalizerMonoidHom_apply_coe]
+        rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
         exact hzu
       rw [hconj]
     have hfixed_le_qJ : fixed ≤ qJ.range := by
@@ -307,7 +307,7 @@ theorem g2_coprime_section''
           J.normalizerMonoidHom (⟨z, hzN⟩ ^ 3) from (map_pow _ _ _).symm]
         rw [hz3', map_one]
       have hNchar : (aschbacherSolvableCore 3 ↥J).Characteristic :=
-        aschbacherSolvableCore_characteristic ↥J
+        PartTwo.Sec14.Ronan148B.PS.theta_characteristic ↥J
       have hNstable : ∀ n ∈ aschbacherSolvableCore 3 ↥J,
           α n ∈ aschbacherSolvableCore 3 ↥J := by
         intro n hn
@@ -329,7 +329,7 @@ theorem g2_coprime_section''
           α hα3 (aschbacherSolvableCore 3 ↥J) inferInstance hNstable hr l hmemθ
       have hzy : z * (y : G) * z⁻¹ = (y : G) := by
         have := congrArg Subtype.val hyfix
-        simpa [α, normalizerMonoidHom_apply_coe] using this
+        simpa [α, StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
       have hyz : (y : G) * z = z * (y : G) := by
         calc (y : G) * z = (z * (y : G) * z⁻¹) * z := by rw [hzy]
           _ = z * (y : G) := by group

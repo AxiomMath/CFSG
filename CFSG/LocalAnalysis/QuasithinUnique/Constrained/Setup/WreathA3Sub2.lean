@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Sub
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneAux
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxCommuteSub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +25,7 @@ include h
 
 omit [Finite G] h in
 theorem blockQ_subgroupOf_eq : (blockQ (N ⊔ R)).subgroupOf (N ⊔ R) = CFSG.pCore 2 ↥(N ⊔ R) := by
-  rw [blockQ_eq_map]
+  rw [HardMathSupport.Curtis.Proving.blockQ_eq_map]
   exact Subgroup.comap_map_eq_self_of_injective (N ⊔ R).subtype_injective _
 
 omit [Finite G] in
@@ -31,7 +33,7 @@ theorem L_le_NR : L ≤ N ⊔ R := h.L_le.trans h.P_le
 
 omit [Finite G] in
 theorem L_sup_Q_le : L ⊔ blockQ (N ⊔ R) ≤ N ⊔ R :=
-  sup_le h.L_le_NR (C1.blockQ_le _)
+  sup_le h.L_le_NR (Campbell.blockQ_le_self _)
 
 omit [Finite G] h in
 theorem subnormal_NR
@@ -60,7 +62,7 @@ theorem subnormal_NR_conj
       ((L.map (MulAut.conj t).toMonoidHom) ⊔ blockQ (N ⊔ R)).subgroupOf (N ⊔ R) := by
     have := map_normalizerMonoidHom_subgroupOf (K := N ⊔ R) (S := L ⊔ blockQ (N ⊔ R))
       h.L_sup_Q_le ⟨t, hn⟩
-    rw [Subgroup.map_sup, GammaExtra.map_conj_eq_self_of_mem_normalizer
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer'
       (h.X_norm_Q (h.T_le_X ht))] at this
     exact this
   rw [h2] at h1
@@ -91,10 +93,10 @@ theorem three_of_subnormal {r : ℕ} {Lf : Fin r → Subgroup G} (E : ConjEnum T
       rintro ⟨_, y, hy, rfl⟩
       refine ⟨1, Subtype.ext ?_⟩
       have hyG : (y : G) ∈ (L.map (MulAut.conj t).toMonoidHom) ⊔ Q := hy
-      obtain ⟨l', hl', q, hq, hyq⟩ := CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul
+      obtain ⟨l', hl', q, hq, hyq⟩ := exists_mul_of_sup
         (h.conj_facts ht).2.2 hyG
       have hl'NR : l' ∈ NR := h.conj_P_le ht ((Subgroup.map_mono h.L_le) hl')
-      have hqNR : q ∈ NR := C1.blockQ_le _ hq
+      have hqNR : q ∈ NR := Campbell.blockQ_le_self _ hq
       have hy_eq : y = ⟨l', hl'NR⟩ * ⟨q, hqNR⟩ := Subtype.ext hyq
       have hqQ : (⟨q, hqNR⟩ : ↥NR) ∈ Q' := by
         rw [← hQsub]; exact hq
@@ -116,7 +118,7 @@ theorem three_of_subnormal {r : ℕ} {Lf : Fin r → Subgroup G} (E : ConjEnum T
   let D' : Subgroup G := ((CFSG.pCore 3 (↥NR ⧸ Q')).comap π).map NR.subtype
   have hQD : Q ≤ D' := by
     intro q hq
-    have hqNR : q ∈ NR := C1.blockQ_le _ hq
+    have hqNR : q ∈ NR := Campbell.blockQ_le_self _ hq
     refine ⟨⟨q, hqNR⟩, ?_, rfl⟩
     show π ⟨q, hqNR⟩ ∈ CFSG.pCore 3 _
     have : (⟨q, hqNR⟩ : ↥NR) ∈ Q' := by rw [← hQsub]; exact hq

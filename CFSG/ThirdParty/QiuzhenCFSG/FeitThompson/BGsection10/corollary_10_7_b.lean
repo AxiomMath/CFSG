@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.corollary_10_
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_16
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -72,31 +73,6 @@ private theorem CFSG.section10_commutatorAction_range_toMulAut_eq
 
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_omega1_map_subtype_le
-    {R : Type*} [Group R] {p : ℕ} (H : Subgroup R) :
-    (omega₁ (G := H) (p := p)).map H.subtype ≤ omega₁ (G := R) (p := p) := by
-  rw [omega₁, omega, MonoidHom.map_closure]
-  refine (Subgroup.closure_le (K := omega₁ (G := R) (p := p))).2 ?_
-  rintro _ ⟨x, hx, rfl⟩
-  refine Subgroup.subset_closure ?_
-  simpa [pow_one] using congrArg H.subtype hx
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_omega1_le_map_subtype_of_forall_pow_eq_one_mem
-    {R : Type*} [Group R] {p : ℕ} (H : Subgroup R)
-    (hmem : ∀ x : R, x ^ p = 1 → x ∈ H) :
-    omega₁ (G := R) (p := p) ≤ (omega₁ (G := H) (p := p)).map H.subtype := by
-  rw [omega₁, omega]
-  refine (Subgroup.closure_le (K := (omega₁ (G := H) (p := p)).map H.subtype)).2 ?_
-  intro x hx
-  have hxH : x ∈ H := hmem x (by simpa [pow_one] using hx)
-  have hxOmegaH : ⟨x, hxH⟩ ∈ omega₁ (G := H) (p := p) := by
-    change ⟨x, hxH⟩ ∈ Subgroup.closure {y : H | y ^ (p ^ 1) = 1}
-    refine Subgroup.subset_closure ?_
-    simpa [pow_one] using hx
-  exact Subgroup.mem_map_of_mem H.subtype hxOmegaH
-
-omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section10_omega1Z_eq_omega1_of_isCyclic
     {R : Type*} [Group R] [IsCyclic R] {p : ℕ} :
     Ω₁Z p R = omega₁ (G := R) (p := p) := by
@@ -105,10 +81,10 @@ public theorem CFSG.section10_omega1Z_eq_omega1_of_isCyclic
   have hcenter : Subgroup.center R = ⊤ := CommGroup.center_eq_top
   apply le_antisymm
   · simpa [Ω₁Z] using
-      section10_omega1_map_subtype_le (R := R) (p := p) (Subgroup.center R)
+      CFSG.omega₁_subgroup_map_le_global (G := R) (p := p) (Subgroup.center R)
   · have hle :=
-      section10_omega1_le_map_subtype_of_forall_pow_eq_one_mem
-        (R := R) (p := p) (Subgroup.center R) (fun x _hx => by simp [hcenter])
+      CFSG.omega₁_le_map_subtype_of_forall_pow_eq_one_mem
+        (G := R) (p := p) (Subgroup.center R) (fun x _hx => by simp [hcenter])
     simpa [Ω₁Z] using hle
 
 omit [Finite G] [IsMinCE G] in
@@ -240,254 +216,6 @@ public theorem CFSG.section10_subgroupOf_conjBy_map_subtype
       simpa [MulAut.conj_apply, mul_assoc] using hzx
 
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_nilpotencyClassLe_of_card_le_p_cubed
-    {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
-    [Fact (IsPGroup p R)] (hcard : Nat.card R ≤ p ^ 3) :
-    NilpotencyClassLe 2 R := by
-  let hp : Nat.Prime p := Fact.out
-  let hRp : IsPGroup p R := Fact.out
-  rcases subsingleton_or_nontrivial R with hsub | hnontriv
-  · let : Subsingleton R := hsub
-    have : Group.IsNilpotent R := Group.isNilpotent_of_subsingleton
-    have hnil : Group.nilpotencyClass R = 0 :=
-      (Group.nilpotencyClass_zero_iff_subsingleton (G := R)).2 hsub
-    exact (Subgroup.upperCentralSeries_eq_top_iff_nilpotencyClass_le
-      (G := R) (n := 2)).2 <| by
-      simp [hnil]
-  let : Nontrivial R := hnontriv
-  let : Group.IsNilpotent R := hRp.isNilpotent
-  have hquot_p : IsPGroup p (R ⧸ Subgroup.center R) := hRp.to_quotient (Subgroup.center R)
-  have hcenter_ne_bot : Subgroup.center R ≠ ⊥ := by
-    exact ne_of_gt hRp.bot_lt_center
-  obtain ⟨n, hn_pos, hcardR_eq⟩ :=
-    (IsPGroup.nontrivial_iff_card (p := p) (G := R) hRp).mp hnontriv
-  have hcenter_card_ge : p ≤ Nat.card (Subgroup.center R) := by
-    obtain ⟨k, hk, hcard_center⟩ :=
-      IsPGroup.card_center_eq_prime_pow (G := R) (p := p) hcardR_eq hn_pos
-    have hk_pos : 1 ≤ k := by
-      have hcard_center_pos : 1 < Nat.card (Subgroup.center R) := by
-        exact (Subgroup.one_lt_card_iff_ne_bot (H := Subgroup.center R)).2 hcenter_ne_bot
-      rw [hcard_center] at hcard_center_pos
-      cases k with
-      | zero =>
-          simp at hcard_center hcard_center_pos
-      | succ k =>
-          exact Nat.succ_le_succ (Nat.zero_le _)
-    calc
-      p = p ^ 1 := by simp
-      _ ≤ p ^ k := (Nat.pow_le_pow_iff_right hp.one_lt).2 hk_pos
-      _ = Nat.card (Subgroup.center R) := hcard_center.symm
-  have hquot_card_le : Nat.card (R ⧸ Subgroup.center R) ≤ p ^ 2 := by
-    have hmul :=
-      Subgroup.card_eq_card_quotient_mul_card_subgroup
-        (α := R) (s := Subgroup.center R)
-    have hdiv : Nat.card (R ⧸ Subgroup.center R) * p ≤ Nat.card R := by
-      calc
-        Nat.card (R ⧸ Subgroup.center R) * p
-            ≤ Nat.card (R ⧸ Subgroup.center R) * Nat.card (Subgroup.center R) :=
-              Nat.mul_le_mul_left _ hcenter_card_ge
-        _ = Nat.card R := by simpa [Nat.mul_comm] using hmul.symm
-    have hpow : Nat.card (R ⧸ Subgroup.center R) * p ≤ p ^ 3 := le_trans hdiv hcard
-    have hcancel := Nat.le_of_mul_le_mul_right hpow hp.pos
-    simpa [pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hcancel
-  have hquot_comm : IsMulCommutative (R ⧸ Subgroup.center R) := by
-    have hcard_quot_eq :
-        Nat.card (R ⧸ Subgroup.center R) = p ^ 2 ∨
-          Nat.card (R ⧸ Subgroup.center R) = p ^ 1 ∨
-          Nat.card (R ⧸ Subgroup.center R) = p ^ 0 := by
-      obtain ⟨n, hn⟩ := hquot_p.exists_card_eq
-      have hn_le_two : n ≤ 2 := by
-        have : p ^ n ≤ p ^ 2 := by simpa [hn] using hquot_card_le
-        exact (Nat.pow_le_pow_iff_right hp.one_lt).1 this
-      interval_cases n <;> simp [hn]
-    rcases hcard_quot_eq with h2 | h1 | h0
-    · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq
-        (p := p) (G := R ⧸ Subgroup.center R) h2
-    · have hcyc : IsCyclic (R ⧸ Subgroup.center R) :=
-        isCyclic_of_prime_card (α := R ⧸ Subgroup.center R) (by simpa using h1)
-      exact hcyc.isMulCommutative
-    · have hsub : Subsingleton (R ⧸ Subgroup.center R) :=
-        (Nat.card_eq_one_iff_unique.mp (by simpa using h0)).1
-      let : Subsingleton (R ⧸ Subgroup.center R) := hsub
-      exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  have hnil_cls : Group.nilpotencyClass R ≤ 2 := by
-    let : IsMulCommutative (R ⧸ Subgroup.center R) := hquot_comm
-    let : CommGroup (R ⧸ Subgroup.center R) := IsMulCommutative.instCommGroup
-    have hquot_nil : Group.nilpotencyClass (R ⧸ Subgroup.center R) ≤ 1 := by
-      simpa using (CommGroup.nilpotencyClass_le_one (G := R ⧸ Subgroup.center R))
-    have hker_center : (QuotientGroup.mk' (Subgroup.center R) :
-        R →* R ⧸ Subgroup.center R).ker ≤ Subgroup.center R := by
-      simp [QuotientGroup.ker_mk']
-    have hbound :=
-      Group.nilpotencyClass_le_of_ker_le_center
-        (QuotientGroup.mk' (Subgroup.center R)) hker_center
-    calc
-      Group.nilpotencyClass R ≤ Group.nilpotencyClass (R ⧸ Subgroup.center R) + 1 := hbound
-      _ ≤ 1 + 1 := Nat.add_le_add_right hquot_nil 1
-      _ = 2 := by norm_num
-  exact (Subgroup.upperCentralSeries_eq_top_iff_nilpotencyClass_le
-    (G := R) (n := 2)).2 hnil_cls
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_natCard_lt_of_subgroup_lt
-    {R : Type*} [Group R] [Finite R] {H K : Subgroup R} (hHK : H < K) :
-    Nat.card H < Nat.card K := by
-  let HK : Subgroup K := H.subgroupOf K
-  have hHK_card : Nat.card HK = Nat.card H := by
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H := H) (K := K) hHK.1).toEquiv
-  have hHK_ne_top : HK ≠ ⊤ := by
-    intro htop
-    apply hHK.2
-    intro x hx
-    have hx_top : (⟨x, hx⟩ : K) ∈ (⊤ : Subgroup K) := by simp
-    have hx_HK : (⟨x, hx⟩ : K) ∈ HK := by simp [htop]
-    simpa [HK, Subgroup.mem_subgroupOf] using hx_HK
-  have hle : Nat.card HK ≤ Nat.card K := Subgroup.card_le_card_group (H := HK)
-  have hne : Nat.card HK ≠ Nat.card K := by
-    intro hEq
-    exact hHK_ne_top ((Subgroup.card_eq_iff_eq_top (H := HK)).1 hEq)
-  have hlt : Nat.card HK < Nat.card K := lt_of_le_of_ne hle hne
-  simpa [hHK_card] using hlt
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_isExtraspecial_of_noncommutative_card_p3_exponent_p
-    {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime] [Fact (IsPGroup p K)]
-    (hKcard : Nat.card K = p ^ 3) (hKexp : Monoid.exponent K = p)
-    (hKnoncomm : ¬ IsMulCommutative K) :
-    IsExtraspecial p K := by
-  classical
-  have hp : Nat.Prime p := Fact.out
-  have hKnontriv : Nontrivial K := by
-    have hcard_gt : 1 < Nat.card K := by
-      rw [hKcard]
-      exact one_lt_pow₀ hp.one_lt (by decide)
-    exact Finite.one_lt_card_iff_nontrivial.mp hcard_gt
-  let : Nontrivial K := hKnontriv
-  have hclass2 : NilpotencyClassLe 2 K :=
-    section10_nilpotencyClassLe_of_card_le_p_cubed (R := K) (p := p) (by rw [hKcard])
-  have hcomm_center : commutator K ≤ Subgroup.center K :=
-    commutator_le_center_of_le_upperCentralSeries_two (G := K) (⊤ : Subgroup K)
-      (by simpa [hclass2])
-  have hcenter_ne_top : Subgroup.center K ≠ ⊤ := by
-    intro htop
-    apply hKnoncomm
-    refine ⟨⟨fun x y => ?_⟩⟩
-    have hxcent : x ∈ Subgroup.center K := by simp [htop]
-    exact (Subgroup.mem_center_iff.mp hxcent y).symm
-  have hcenter_lt_top : Subgroup.center K < (⊤ : Subgroup K) :=
-    lt_of_le_of_ne le_top hcenter_ne_top
-  have hcenter_card_lt : Nat.card (Subgroup.center K) < p ^ 3 := by
-    have hlt := section10_natCard_lt_of_subgroup_lt (R := K)
-      (H := Subgroup.center K) (K := (⊤ : Subgroup K)) hcenter_lt_top
-    simpa [hKcard] using hlt
-  have hcenter_p : IsPGroup p (Subgroup.center K) :=
-    (Fact.out : IsPGroup p K).to_subgroup (Subgroup.center K)
-  obtain ⟨m, hm⟩ := hcenter_p.exists_card_eq
-  have hm_pos : 0 < m := by
-    have hcenter_nontriv : Nontrivial (Subgroup.center K) :=
-      IsPGroup.center_nontrivial (p := p) (G := K) (hG := Fact.out)
-    have hcard_gt_one : 1 < Nat.card (Subgroup.center K) :=
-      Finite.one_lt_card_iff_nontrivial.mpr hcenter_nontriv
-    rw [hm] at hcard_gt_one
-    by_contra hm_zero
-    have : m = 0 := by omega
-    simp [this] at hcard_gt_one
-  have hm_lt_three : m < 3 := by
-    rw [hm] at hcenter_card_lt
-    exact (Nat.pow_lt_pow_iff_right hp.one_lt).1 hcenter_card_lt
-  have hm_le_two : m ≤ 2 := by omega
-  have hm_eq_one : m = 1 := by
-    by_contra hm_ne_one
-    have hm_eq_two : m = 2 := by omega
-    have hcenter_card_sq : Nat.card (Subgroup.center K) = p ^ 2 := by
-      simpa [hm_eq_two] using hm
-    have hquot_card : Nat.card (K ⧸ Subgroup.center K) = p := by
-      have hmul :
-          Nat.card (K ⧸ Subgroup.center K) * p ^ 2 = p * p ^ 2 := by
-        calc
-          Nat.card (K ⧸ Subgroup.center K) * p ^ 2
-              = Nat.card (K ⧸ Subgroup.center K) * Nat.card (Subgroup.center K) := by
-                  rw [hcenter_card_sq]
-          _ = Nat.card K := by
-                simpa using
-                  (Subgroup.card_eq_card_quotient_mul_card_subgroup (α := K)
-                    (s := Subgroup.center K)).symm
-          _ = p ^ 3 := hKcard
-          _ = p * p ^ 2 := by ring_nf
-      exact Nat.eq_of_mul_eq_mul_right (pow_pos hp.pos 2) hmul
-    have hquot_cyc : IsCyclic (K ⧸ Subgroup.center K) :=
-      isCyclic_of_prime_card (α := K ⧸ Subgroup.center K) hquot_card
-    let : IsCyclic (K ⧸ Subgroup.center K) := hquot_cyc
-    apply hKnoncomm
-    exact MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center
-      (QuotientGroup.mk' (Subgroup.center K))
-      (by simp [QuotientGroup.ker_mk'])
-  have hcenter_card : Nat.card (Subgroup.center K) = p := by
-    simpa [hm_eq_one] using hm
-  have hquot_nontriv : Nontrivial (K ⧸ Subgroup.center K) := by
-    by_contra htriv
-    have : Subsingleton (K ⧸ Subgroup.center K) := not_nontrivial_iff_subsingleton.mp htriv
-    have hcenter_top : Subgroup.center K = ⊤ :=
-      QuotientGroup.subgroup_eq_top_of_subsingleton (Subgroup.center K) inferInstance
-    apply hKnoncomm
-    refine ⟨⟨fun x y => ?_⟩⟩
-    have hxcent : x ∈ Subgroup.center K := by simp [hcenter_top]
-    exact (Subgroup.mem_center_iff.mp hxcent y).symm
-  let : Nontrivial (K ⧸ Subgroup.center K) := hquot_nontriv
-  exact {
-    center_order_p := hcenter_card
-    quotient_elementary_abelian :=
-      isElementaryAbelian_quotient_center_of_commutator_le_center_of_exponent_eq
-        hcomm_center hKexp
-    quotient_nontrivial := hquot_nontriv
-  }
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtraspecial
-    {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
-    (S : Subgroup R) [IsExtraspecial p S] :
-    (derivedSubgroup S).map S.subtype = (Subgroup.center S).map S.subtype := by
-  classical
-  let ZS : Subgroup R := (Subgroup.center S).map S.subtype
-  have hder_le_ZS : (derivedSubgroup S).map S.subtype ≤ ZS := by
-    exact Subgroup.map_mono (commutator_le_center_of_isExtraspecial_local (q := p) (K := S))
-  have hcenter_le_der : Subgroup.center S ≤ derivedSubgroup S := by
-    have hder_ne_bot : derivedSubgroup S ≠ ⊥ := by
-      intro hder_bot
-      have hcomm_le_bot : commutator S ≤ (⊥ : Subgroup S) := by
-        change Subgroup.derivedSeries S 1 = ⊥ at hder_bot
-        rw [Subgroup.derivedSeries_one] at hder_bot
-        exact le_of_eq hder_bot
-      have hcommS : IsMulCommutative S := by
-        refine ⟨⟨?_⟩⟩
-        intro x y
-        have hxy_mem : ⁅x, y⁆ ∈ (commutator S) :=
-          Subgroup.commutator_mem_commutator
-            (H₁ := (⊤ : Subgroup S)) (H₂ := (⊤ : Subgroup S)) (by simp) (by simp)
-        have hxy_bot : ⁅x, y⁆ ∈ (⊥ : Subgroup S) := hcomm_le_bot hxy_mem
-        have hxy_one : ⁅x, y⁆ = 1 := by simpa using hxy_bot
-        exact commutatorElement_eq_one_iff_mul_comm.mp hxy_one
-      have hcenter_top : Subgroup.center S = ⊤ := by
-        ext x
-        constructor
-        · intro _; simp
-        · intro _
-          rw [Subgroup.mem_center_iff]
-          intro y
-          exact (hcommS.is_comm.comm x y).symm
-      have hquot_subsingleton : Subsingleton (S ⧸ Subgroup.center S) := by
-        exact (QuotientGroup.subsingleton_iff (N := Subgroup.center S)).2 hcenter_top
-      exact not_nontrivial_iff_subsingleton.mpr hquot_subsingleton
-        (IsExtraspecial.quotient_nontrivial p S)
-    exact center_le_of_le_center_ne_bot_of_prime_center_local
-      (K := S) (q := p) (hcenter := IsExtraspecial.center_order_p p S)
-      (commutator_le_center_of_isExtraspecial_local (q := p) (K := S))
-      hder_ne_bot
-  have hZS_le_der : ZS ≤ (derivedSubgroup S).map S.subtype := by
-    exact Subgroup.map_mono hcenter_le_der
-  exact le_antisymm hder_le_ZS hZS_le_der
-
 omit [IsMinCE G] in
 public theorem CFSG.section10_omegaOneCenter_eq_center_map_of_centralProduct
     {P : Subgroup G} {Q Y : Subgroup P} {p : Nat.Primes}
@@ -505,13 +233,13 @@ public theorem CFSG.section10_omegaOneCenter_eq_center_map_of_centralProduct
   have hQp : IsPGroup p.val Q := IsPGroup.of_card (n := 3) hQcard
   let : Fact (IsPGroup p.val Q) := ⟨hQp⟩
   have hQextra : IsExtraspecial p.val Q :=
-      section10_isExtraspecial_of_noncommutative_card_p3_exponent_p
+      CFSG.isExtraspecial_of_noncommutative_card_p3_exponent_p
       (K := Q) (p := p.val) hQcard hQexp hQnoncomm
   let : IsExtraspecial p.val Q := hQextra
   have hder_center :
       (derivedSubgroup Q).map Q.subtype =
         (Subgroup.center Q).map Q.subtype :=
-    section10_derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtraspecial
+    CFSG.derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtraspecial
       (R := P) (p := p.val) Q
   have hΩder :
       (omega₁ (G := Y) (p := p.val)).map Y.subtype =
@@ -532,8 +260,8 @@ public theorem CFSG.section10_omegaOneCenter_eq_center_map_of_centralProduct
     rcases Subgroup.mem_map.mp hz with ⟨zP, hzΩ, rfl⟩
     have hzωP : zP ∈ omega₁ (G := P) (p := p.val) := by
       simpa [Ω₁Z] using
-        section10_omega1_map_subtype_le
-          (R := P) (p := p.val) (Subgroup.center P) hzΩ
+        CFSG.omega₁_subgroup_map_le_global
+          (G := P) (p := p.val) (Subgroup.center P) hzΩ
     have hzQ : zP ∈ Q := by
       simpa [homegaP] using hzωP
     have hzcenterP : zP ∈ Subgroup.center P := by
@@ -666,9 +394,9 @@ public theorem CFSG.corollary_10_7_b
     have hcopρ : Nat.Coprime p.val (Nat.card ρ.range) :=
       Nat.Coprime.of_dvd_right (Subgroup.card_range_dvd ρ) hcopV
     have hVodd : Odd (Nat.card V) :=
-      odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card V)
+      Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card V)
     have hρodd : Odd (Nat.card ρ.range) :=
-      odd_of_card_dvd hVodd (Subgroup.card_range_dvd ρ)
+      Odd.of_dvd_nat hVodd (Subgroup.card_range_dvd ρ)
     have : FaithfulSMul ρ.range (P : Subgroup G) := inferInstance
     rcases
       (theorem_4_16 (R := (P : Subgroup G)) (A := ρ.range) (p := p.val)
@@ -680,13 +408,13 @@ public theorem CFSG.corollary_10_7_b
         (Fact.out : IsPGroup p.val (P : Subgroup G)).to_subgroup P₁
       let : Fact (IsPGroup p.val P₁) := ⟨hP₁p⟩
       have hP₁extra : IsExtraspecial p.val P₁ :=
-        section10_isExtraspecial_of_noncommutative_card_p3_exponent_p
+        CFSG.isExtraspecial_of_noncommutative_card_p3_exponent_p
           (K := P₁) (p := p.val) hP₁card hP₁exp hP₁noncomm
       let : IsExtraspecial p.val P₁ := hP₁extra
       have hder_center :
           (derivedSubgroup P₁).map P₁.subtype =
             (Subgroup.center P₁).map P₁.subtype :=
-        section10_derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtraspecial
+        CFSG.derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtraspecial
           (R := (P : Subgroup G)) (p := p.val) P₁
       have hΩcenter :
           (Ω₁Z p.val P₂).map P₂.subtype =

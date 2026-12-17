@@ -12,29 +12,6 @@ namespace L14328
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conjAct_coe {V : Subgroup G} (c : ↥(Subgroup.normalizer (V : Set G))) (v : ↥V) :
-    ((conjAct V c v : ↥V) : G) = c * v * (c : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl c) v
-
-theorem mem_normalizer_of_maps {X : Subgroup G} {c : G} (h : ∀ w ∈ X, c * w * c⁻¹ ∈ X) :
-    c ∈ Subgroup.normalizer (X : Set G) := by
-  let f : ↥X → ↥X := fun w => ⟨c * (w : G) * c⁻¹, h w w.2⟩
-  have hinj : Function.Injective f := by
-    intro u w huw
-    apply Subtype.ext
-    have h1 : c * (u : G) * c⁻¹ = c * (w : G) * c⁻¹ := congrArg Subtype.val huw
-    simpa using h1
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨w, hw⟩ := hsurj ⟨c * y * c⁻¹, hy⟩
-  have h1 : c * (w : G) * c⁻¹ = c * y * c⁻¹ := congrArg Subtype.val hw
-  have h2 : (w : G) = y := by simpa using h1
-  rw [← h2]
-  exact w.2
-
 structure Ctx (G : Type) [Group G] [Finite G] (T L V V₂ : Subgroup G) (g z b l : G)
     [IsMulCommutative ↥V] : Prop where
   hyp : Hyp14310One G T L V

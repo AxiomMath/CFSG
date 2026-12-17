@@ -21,7 +21,7 @@ theorem Nbar_eq_zpowers_of_N0bar' (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     (hN0 : Nbar S g t = N0bar S g t) (hLN : S.Lbar g ⊓ Nbar S g t = zpowers t) :
     Nbar S g t = zpowers t := by
   have haQ := H.conj_mem
-  refine le_antisymm ?_ (zpowers_le.mpr (S6.self_mem_Nbar H ht))
+  refine le_antisymm ?_ (zpowers_le.mpr (S5.mem_Nbar_self H ht))
   rw [hN0]
   refine iSup₂_le fun k hk => ?_
   rintro y ⟨hyL, hyN⟩
@@ -94,7 +94,7 @@ theorem timmesfeld_13_4 (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) :
   have hdim := Y.finrank_Vt_of_not_mem hτ hτE hτ1 hVQ
   have h2 := card_Lbar_eq_mul Y.haQ hτ (t := τ)
   rw [Y.C.card_Lbar] at h2
-  have hτA : τ ∈ S.Lbar g ⊓ Nbar S g τ := ⟨hτ, S6.self_mem_Nbar Y.H hτ⟩
+  have hτA : τ ∈ S.Lbar g ⊓ Nbar S g τ := ⟨hτ, S5.mem_Nbar_self Y.H hτ⟩
   have hτ2 : Nat.card (zpowers τ) = 2 := S7.card_zpowers_eq_two Y.H hτ hτ1
   rcases hcase with hSp | hA | hΩ | hP
   · exfalso

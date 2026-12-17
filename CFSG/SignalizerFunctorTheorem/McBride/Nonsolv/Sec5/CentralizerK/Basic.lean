@@ -5,6 +5,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.SmearEquiv
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.KGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -15,29 +17,14 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.CentralizerK
 
 variable {Γ : Type*} [Group Γ]
 
-theorem isDirectProduct_of_subset {S T : Set (Subgroup Γ)} {K : Subgroup Γ}
-    (hK : IsDirectProduct S K) (hT : T ⊆ S) : IsDirectProduct T (sSup T) where
-  commute J hJ L hL hne := hK.commute J (hT hJ) L (hT hL) hne
-  indep := hK.indep.mono hT
-  sSup_eq := rfl
-
-theorem isSolvable_of_le {K H : Subgroup Γ} (hKH : K ≤ H) (hH : Group.IsSolvable H) :
-    Group.IsSolvable K :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKH)
-    (Subgroup.inclusion_injective hKH)
-
-theorem ne_bot_of_not_isMulCommutative {F : Subgroup Γ} (hnc : ¬ IsMulCommutative F) : F ≠ ⊥ := by
-  rintro rfl
-  exact hnc inferInstance
-
 theorem orbitClosure_map_conj {A J : Subgroup Γ} {a : Γ} (ha : a ∈ A) :
     orbitClosure (J.map (MulAut.conj a).toMonoidHom) A = orbitClosure J A := by
   refine le_antisymm (orbitClosure_le fun b hb => ?_) (orbitClosure_le fun b hb => ?_)
-  · rw [map_conj_map_conj]
+  · rw [Subgroup.map_conj_map_conj]
     exact map_conj_le_orbitClosure J (mul_mem hb ha)
   · have h := map_conj_le_orbitClosure (J.map (MulAut.conj a).toMonoidHom)
       (mul_mem hb (inv_mem ha))
-    rwa [map_conj_map_conj, show b * a⁻¹ * a = b by group] at h
+    rwa [Subgroup.map_conj_map_conj, show b * a⁻¹ * a = b by group] at h
 
 theorem smear_map_conj_of_mem {A J : Subgroup Γ} {a : Γ} (ha : a ∈ A) :
     smear (J.map (MulAut.conj a).toMonoidHom) A = smear J A := by
@@ -88,7 +75,7 @@ theorem smear_map_conj_le_of_mem_centralizer {A J : Subgroup Γ} {d : Γ}
   have hO : orbitClosure (J.map (MulAut.conj d).toMonoidHom) A ≤
       (orbitClosure J A).map (MulAut.conj d).toMonoidHom := by
     refine orbitClosure_le fun a ha => ?_
-    rw [map_conj_map_conj, hcomm a ha, ← map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj, hcomm a ha, ← Subgroup.map_conj_map_conj]
     exact Subgroup.map_mono (map_conj_le_orbitClosure J ha)
   intro x hx
   obtain ⟨hxO, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -109,7 +96,7 @@ theorem smear_map_conj_le_of_mem_centralizer {A J : Subgroup Γ} {d : Γ}
 theorem isSolvable_smear_map_conj_of_mem_centralizer [Finite Γ] {A J : Subgroup Γ} {d : Γ}
     (hd : d ∈ Subgroup.centralizer (A : Set Γ)) (h : Group.IsSolvable ↥(smear J A)) :
     Group.IsSolvable ↥(smear (J.map (MulAut.conj d).toMonoidHom) A) :=
-  isSolvable_of_le (smear_map_conj_le_of_mem_centralizer hd)
+  isSolvable_of_le_of_isSolvable (smear_map_conj_le_of_mem_centralizer hd)
     (isSolvable_map_mulEquiv (MulAut.conj d) h)
 
 theorem map_conj_mem_lcal_diff_lcalA [Finite Γ] {A G J : Subgroup Γ}
@@ -131,11 +118,11 @@ theorem isDAInvariant_sSup_lcal_diff_lcalA [Finite Γ] {A G : Subgroup Γ}
   refine ⟨sSup_le fun J hJ => lcal_le hJ.1, fun d hd => ?_, fun a ha => ?_⟩
   · have hdG : d ∈ Subgroup.normalizer (G : Set Γ) :=
       Subgroup.le_normalizer (Subgroup.mem_inf.mp hd).1
-    exact mem_normalizer_sSup
+    exact mem_normalizer_sSup_of_map_mem_gn
       (fun J hJ => map_conj_mem_lcal_diff_lcalA hJ hdG (Or.inr (Subgroup.mem_inf.mp hd).2))
       (fun J hJ => map_conj_mem_lcal_diff_lcalA hJ (inv_mem hdG)
         (Or.inr (Subgroup.mem_inf.mp (inv_mem hd)).2))
-  · exact mem_normalizer_sSup
+  · exact mem_normalizer_sSup_of_map_mem_gn
       (fun J hJ => map_conj_mem_lcal_diff_lcalA hJ (hAG ha) (Or.inl ha))
       (fun J hJ => map_conj_mem_lcal_diff_lcalA hJ (hAG (inv_mem ha)) (Or.inl (inv_mem ha)))
 

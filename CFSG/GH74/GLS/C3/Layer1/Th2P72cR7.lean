@@ -83,7 +83,7 @@ theorem exists_mem_cent_lift {t : G} (ht2 : orderOf t = 2) {L : Subgroup G}
     have h1 := QuotientGroup.eq.1 hk2
     have hmem : l₀⁻¹ * (t * l₀ * t⁻¹) ∈ L :=
       L.mul_mem (L.inv_mem hl₀) (normalizer_conj_mem t htL l₀ hl₀)
-    refine C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hmem, ?_⟩
+    refine Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hmem, ?_⟩
     have h3 : (⟨l₀⁻¹ * (t * l₀ * t⁻¹), hmem⟩ : ↥L) =
         ((⟨t * l₀ * t⁻¹, normalizer_conj_mem t htL l₀ hl₀⟩ : ↥L)⁻¹ * ⟨l₀, hl₀⟩)⁻¹ :=
       Subtype.ext (by simp)
@@ -91,21 +91,21 @@ theorem exists_mem_cent_lift {t : G} (ht2 : orderOf t = 2) {L : Subgroup G}
     exact (pPrimeCore 2 ↥L).inv_mem h1
   have hk' : ∀ f ∈ zpowers t, l₀⁻¹ * (f * l₀ * f⁻¹) ∈ pPrimeCoreOf 2 L := by
     intro f hf
-    rcases mem_zpowers_two ht2 hf with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 hf with rfl | rfl
     · simp
     · exact hr
   have hF : IsPGroup 2 ↥(zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2]; norm_num)
   have hOodd : ¬ 2 ∣ Nat.card (pPrimeCoreOf 2 L) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 (coprime_card_pPrimeCoreOf L)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 (EvenCore.coprime_card_pPrimeCoreOf_two L)
   obtain ⟨o, ho, hfix⟩ := Th2.L83.exists_fixed_mem_coset hOodd hF hO hk'
-  have hoL : o ∈ L := TwoThin.pPrimeCoreOf_le L ho
+  have hoL : o ∈ L := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L ho
   have hlL : l₀ * o ∈ L := L.mul_mem hl₀ hoL
   refine ⟨l₀ * o, hlL, ?_, ?_⟩
   · have h := hfix t (mem_zpowers t)
     exact (mul_inv_eq_iff_eq_mul.1 h).symm
   · rw [QuotientGroup.eq]
-    obtain ⟨hoL', hom⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 ho
+    obtain ⟨hoL', hom⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
     have : (⟨l₀ * o, hlL⟩ : ↥L)⁻¹ * ⟨l₀, hl₀⟩ = (⟨o, hoL'⟩ : ↥L)⁻¹ := Subtype.ext (by simp)
     rw [this]
     exact (pPrimeCore 2 ↥L).inv_mem hom

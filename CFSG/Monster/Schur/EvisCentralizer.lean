@@ -11,28 +11,6 @@ namespace CFSG.Monster.Schur
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.VisCert CFSG.Monster.VisQuot
 
-private theorem bridgeQ_zero' : bridgeQ 0 = 0 := by decide
-
-private theorem bridgeQ_one' : bridgeQ 1 = 1 := by decide
-
-private theorem bridgeQ_inv_apply' (i : Fin 24) : bridgeQ⁻¹ (bridgeQ i) = i := by
-  rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
-
-private theorem autPerm_maps_two' (u v : Fin 24) (huv : u ≠ v) :
-    ∃ p ∈ AutPerm, p 0 = u ∧ p 1 = v := by
-  obtain ⟨g, g0, g1⟩ := CFSG.Sporadic.Mathieu.exists_smul_eq_two
-    CFSG.Sporadic.Mathieu.m24_hyp (by decide) (by norm_num) (bridgeQ u) (bridgeQ v)
-    (bridgeQ.injective.ne huv)
-  refine ⟨bridgeQ⁻¹ * (g : Equiv.Perm (Fin 24)) * bridgeQ,
-    (mem_AutPerm_iff_conj _).2 ⟨g, g.2, fun i => by
-      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]⟩, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, bridgeQ_zero']
-    have h : (g : Equiv.Perm (Fin 24)) 0 = bridgeQ u := g0
-    rw [h, bridgeQ_inv_apply']
-  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, bridgeQ_one']
-    have h : (g : Equiv.Perm (Fin 24)) 1 = bridgeQ v := g1
-    rw [h, bridgeQ_inv_apply']
-
 
 theorem exists_autPerm_apply_eq
     (i j : Fin 24) : ∃ p ∈ AutPerm, p i = j := by

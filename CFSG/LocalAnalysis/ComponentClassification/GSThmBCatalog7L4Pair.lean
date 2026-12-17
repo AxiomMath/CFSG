@@ -16,22 +16,6 @@ open scoped commutatorElement
 
 variable {k : Type} [Field k]
 
-theorem nontrivial_of_isPComponent' {X : Type*} [Group X] [Finite X] {K : Subgroup X}
-    (hK : IsPComponent 2 K) : Nontrivial K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 K).mp hK
-  obtain ⟨-, hs, -⟩ := hq
-  by_contra hnt
-  rw [not_nontrivial_iff_subsingleton] at hnt
-  have : Nontrivial ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) := hs.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K))
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective _ a
-  obtain ⟨a'', rfl⟩ := QuotientGroup.mk'_surjective _ a'
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective _ b
-  obtain ⟨b'', rfl⟩ := QuotientGroup.mk'_surjective _ b'
-  exact hab (by rw [Subsingleton.elim a'' b''])
-
 @[expose] def negTwo (k : Type) [Field k] : SpecialLinearGroup (Fin 2) k :=
   ⟨-1, by rw [det_neg, det_one, Fintype.card_fin]; norm_num⟩
 
@@ -156,7 +140,7 @@ theorem eq_factor_of_pComponent [Finite k] (htwo : (2 : k) ≠ 0)
     exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hKle).toMonoidHom)
       (subgroupOfEquivOfLe hKle).surjective
   have hnt : Nontrivial K := by
-    have := nontrivial_of_isPComponent' hK
+    have := GrSLit.nontrivial_of_isPComponent hK
     exact (subgroupOfEquivOfLe hKle).symm.toEquiv.nontrivial
   have hKN : K ≤ N₀.map (proj 4 k) := by
     rw [← Subgroup.commutator_eq_self (H := K), Subgroup.commutator_le]
@@ -214,7 +198,7 @@ theorem eq_factor_of_pComponent [Finite k] (htwo : (2 : k) ≠ 0)
     have hne2 : Nat.card k ≠ 2 := by
       intro h
       have := Fintype.ofFinite k
-      have h0 := FiniteField.cast_card_eq_zero k
+      have h0 := Nat.cast_card_eq_zero k
       rw [← Nat.card_eq_fintype_card, h] at h0
       exact htwo (by exact_mod_cast h0)
     omega

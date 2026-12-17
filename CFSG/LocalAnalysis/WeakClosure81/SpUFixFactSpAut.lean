@@ -14,12 +14,6 @@ open CFSG.Open CFSG.RankThree.PartOne.KCSpFull CFSG.RankThree.Classical
 
 variable {k : ℕ} {F : Type} [Field F]
 
-private theorem spUFix_spEnd_injective (g : StatedSp k F) : Function.Injective (spEnd g) := by
-  intro x y h
-  have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    one_apply_eq_self, one_apply_eq_self] at h1
-
 private theorem spUFix_semilinear_of_normalForm {α : MulAut ↥(StatedSp k F)} {s : StatedSp k F}
     {σ : F ≃+* F}
     (hσ : ∀ g, α g = s * CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.fieldSp k F σ g
@@ -50,7 +44,7 @@ private theorem spUFix_semilinear_of_normalForm {α : MulAut ↥(StatedSp k F)} 
     rw [map_smul]
   have hinj : Function.Injective (fun v => spEnd s (σ ∘ v)) := by
     intro u v huv
-    have h1 : σ ∘ u = σ ∘ v := spUFix_spEnd_injective s huv
+    have h1 : σ ∘ u = σ ∘ v := spUCited_spEnd_injective s huv
     ext i
     exact σ.injective (congrFun h1 i)
   have horth : ∀ v w : Fin k ⊕ Fin k → F, spForm k F v w = 0 →

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7NSpan
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7Gen
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7NOrb
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -41,7 +42,7 @@ theorem mem_normalizer_of_normL {Kl gens : List PL}
     rw [this]
     exact ⟨l', hl', hra'⟩
   have hclos := (Subgroup.closure_le (K := C)).2 hSC
-  refine normalizer_of_conj_le fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   obtain ⟨l, hl, hra⟩ := ha
   obtain ⟨x, hx, hrepx⟩ := spanL_rep (S := S) (fun g hg => by
     obtain ⟨y, hy1, hy⟩ := exists_That_of_mem_Thl (hT g (hgens g hg))

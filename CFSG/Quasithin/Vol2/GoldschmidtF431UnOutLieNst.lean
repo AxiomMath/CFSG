@@ -92,3 +92,47 @@ theorem inf_autStab_Ln [IsSimpleGroup (Xg h)] (hLn : IsCoatom (Ln h))
   inf_autStab_eq_Ssd h (fStab_Ln h) hLn (Ln_ne_bot h) hinn
 
 end CFSG.Quasithin.H13.F431.Un.OL
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.Quasithin.H13.F431.Un
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem burnsideF4m_Ssd_le_autStab_Ln [IsSimpleGroup (Xg h)] (hLn : IsCoatom (Ln h))
+    {K₀ : Subgroup (MulAut (Xg h))} (hinn : (MulAut.conj : Xg h →* MulAut (Xg h)).range ≤ K₀)
+    {F₂ : Subgroup (K ≃+* K)} (hF : F₂ ≤ FK h K₀) :
+    Ssd h (Psy h) (fStab_Psy h) F₂ ≤ autStab (Ln h) := by
+  intro x hx
+  have hx' : x ∈ Ssd h (Ln h) (fStab_Ln h) (FK h K₀) := Ssd_mono h (Psy_le_Ln h) hF hx
+  rw [← inf_autStab_Ln h hLn hinn] at hx'
+  exact hx'.2
+
+end CFSG.Quasithin.H13.F431.Un.OL
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.Quasithin.H13.F431.Un
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem burnsideF4m_Ssd_le_autStab_Pt [IsSimpleGroup (Xg h)] (hPt : IsCoatom (Pt h))
+    {K₀ : Subgroup (MulAut (Xg h))} (hinn : (MulAut.conj : Xg h →* MulAut (Xg h)).range ≤ K₀)
+    {F₂ : Subgroup (K ≃+* K)} (hF : F₂ ≤ FK h K₀) :
+    Ssd h (Psy h) (fStab_Psy h) F₂ ≤ autStab (Pt h) := by
+  intro x hx
+  have hx' : x ∈ Ssd h (Pt h) (fStab_Pt h) (FK h K₀) := Ssd_mono h (Psy_le_Pt h) hF hx
+  rw [← inf_autStab_Pt h hPt hinn] at hx'
+  exact hx'.2
+
+end CFSG.Quasithin.H13.F431.Un.OL

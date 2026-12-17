@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H14.H142StdDefs
 public import CFSG.Quasithin.AppendixH.H14.H142Arr
 public import CFSG.Certificates.Kernel.MathieuAut.InAutKSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -15,18 +16,6 @@ open CFSG.Quasithin.H.Mathieu CFSG.KS.MathieuAut
 @[expose] def repOKL (l : List ℕ) : Bool :=
   inAutKL l && l.getD 8 0 == 8 && masksOKL (l.map (2 ^ ·))
 
-theorem getElem!_eq_getD_toList {α : Type} [Inhabited α] (a : Array α) (x : ℕ) :
-    a[x]! = a.toList.getD x default := by
-  by_cases hx : x < a.size
-  · rw [getElem!_pos a x hx, List.getD_eq_getElem _ _ (by simpa using hx), Array.getElem_toList]
-  · rw [getElem!_neg a x hx, List.getD_eq_default _ _ (by simpa using hx)]
-
-theorem list_getElem!_eq_getD {α : Type} [Inhabited α] (l : List α) (x : ℕ) :
-    l[x]! = l.getD x default := by
-  by_cases hx : x < l.length
-  · rw [getElem!_pos l x hx, List.getD_eq_getElem _ _ hx]
-  · rw [getElem!_neg l x hx, List.getD_eq_default _ _ (by omega)]
-
 theorem repOK_sound {a : Array ℕ} (h : (a.size == 24 && repOKL a.toList) = true) :
     inAutOK a = true ∧ a[8]! = 8 ∧ ∀ m ∈ qMasks, permM a m ∈ qMasks := by
   simp only [repOKL, Bool.and_eq_true, beq_iff_eq] at h
@@ -34,7 +23,7 @@ theorem repOK_sound {a : Array ℕ} (h : (a.size == 24 && repOKL a.toList) = tru
   refine ⟨?_, ?_, ?_⟩
   · rw [inAutOK_eq_K, inAutK, ite_eq_left ha]
     exact hK
-  · rw [getElem!_eq_getD_toList]
+  · rw [arr_getD]
     exact h8
   · intro m hm
     rw [permM, permCols_eq ha]
@@ -55,7 +44,7 @@ theorem compL_eq {g r c : Array ℕ} (hr : r.size = 24) (h : c.toList = compL g.
       exact h1
     rw [List.getElem_ofFn]
     simp only [compL, List.getElem_map, Array.getElem_toList]
-    rw [getElem!_pos r i hi, getElem!_eq_getD_toList g]
+    rw [getElem!_pos r i hi, arr_getD g]
     rfl
 
 theorem size_of_all {L : List (Array ℕ)}
@@ -83,7 +72,7 @@ theorem bfs_sound {n : ℕ} {B : List (ℕ × ℕ)} {R : Array (Array ℕ)} {G :
   simp only [List.getElem_zip, List.getElem_range] at he
   have hBk : B.getD k (0, 0) = B[k]'(by omega) := List.getD_eq_getElem _ _ _
   have hRk : R[k]! = R.toList[k]'(by omega) := by
-    rw [getElem!_eq_getD_toList, List.getD_eq_getElem _ _ (by omega)]
+    rw [arr_getD, List.getD_eq_getElem _ _ (by omega)]
   have hk0' : (k == 0) = false := by simp; omega
   rw [hk0', Bool.false_or] at he
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at he
@@ -94,7 +83,7 @@ theorem bfs_sound {n : ℕ} {B : List (ℕ × ℕ)} {R : Array (Array ℕ)} {G :
     have hpl : (B[k]'(by omega)).2 < R.toList.length := by omega
     rw [List.getD_eq_getElem _ _ hpl]
     exact hsz _ (List.getElem_mem hpl)
-  rw [hRk, list_getElem!_eq_getD, getElem!_eq_getD_toList R]
+  rw [hRk, getElem!_getD, arr_getD R]
   exact compL_eq hp h3
 
 theorem any_of_mem {T : List (ℕ × ℕ × ℕ)} {n : ℕ} (hT : T.length = n) {f0 f1 f2 : ℕ → ℕ}

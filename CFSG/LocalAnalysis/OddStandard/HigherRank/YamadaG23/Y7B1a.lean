@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B0Defs
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7BFa
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56One
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -14,20 +16,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private lemma zpow_eq_one_or_self {v : G} (hv : v * v = 1) (m : ℤ) :
-    v ^ m = 1 ∨ v ^ m = v := by
-  have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-  obtain ⟨j, hj | hj⟩ := Int.even_or_odd' m
-  · left; rw [hj, zpow_mul, hv2, one_zpow]
-  · right; rw [hj, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private lemma eq_one_or_eq_of_mem_zpowers {v g : G} (hv : v * v = 1)
-    (hg : g ∈ zpowers v) : g = 1 ∨ g = v := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  exact zpow_eq_one_or_self hv i
 
 private lemma y7b_E_le_A (c : Ctx7 G L) (hb : B5Std c) : c.s.fr.E ≤ c.s.fr.A := by
   have h1 : c.s.fr.E ≤ c.s.fr.E ⊔ c.s.fr.F := le_sup_left
@@ -44,7 +32,7 @@ private lemma y7b_d_sq (c : Ctx7 G L) : c.d * c.d = 1 := by
   rw [← pow_two]
   exact y5_d_sq c.toCtx5
 
-private lemma y7b_t_sq (c : Ctx7 G L) : c.s.t * c.s.t = 1 := by
+public lemma y7b_t_sq (c : Ctx7 G L) : c.s.t * c.s.t = 1 := by
   rw [← pow_two, ← c.s.t_order]
   exact pow_orderOf_eq_one c.s.t
 
@@ -113,8 +101,8 @@ private lemma y7b_V1_eq_four (c : Ctx7 G L) (hb : B5Std c) :
     obtain ⟨a, ha, b, hb', rfl⟩ := mem_sup_of_normalizes hnorm x hx
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb'
-    have hzm := zpow_eq_one_or_self hzsq m
-    have hdn := zpow_eq_one_or_self hdsq n
+    have hzm := zpow_eq_one_or_eq hzsq m
+    have hdn := zpow_eq_one_or_eq hdsq n
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     rcases hzm with hzm | hzm <;> rcases hdn with hdn | hdn <;> rw [hzm, hdn] <;> simp
   · intro x hx
@@ -237,7 +225,7 @@ theorem y7b_H_inf_M4 (c : Ctx7 G L) (hb : B5Std c) :
       rw [← conj_zpow, hy_conj]
       exact Subgroup.mem_zpowers_iff.mpr ⟨i, rfl⟩
     obtain ⟨e, he, u, hu, hxeu⟩ := mem_sup_of_normalizes hnorm x hxsup
-    rcases eq_one_or_eq_of_mem_zpowers (y7b_t_sq c) hu with hu | hu
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (y7b_t_sq c) hu with hu | hu
     · rw [hu, mul_one] at hxeu
       rw [hxeu]; exact he
     · exfalso

@@ -37,16 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LargeExtraspecial.S7
 
 open Equiv
-
-theorem perm_three_cases : ∀ σ : Perm (Fin 3), σ = 1 ∨ σ = swap 0 1 ∨ σ = swap 1 2 ∨
-    σ = swap 0 1 * swap 1 2 ∨ σ = swap 1 2 * swap 0 1 ∨ σ = swap 0 1 * swap 1 2 * swap 0 1 := by
-  decide
 
 theorem perm_three_exists_conj (f : Perm (Fin 3) →* Perm (Fin 3)) (hf : Function.Injective f) :
     ∃ τ : Perm (Fin 3), ∀ σ, f σ = τ * σ * τ⁻¹ := by
@@ -58,7 +55,7 @@ theorem perm_three_exists_conj (f : Perm (Fin 3) →* Perm (Fin 3)) (hf : Functi
       by rw [← map_mul, swap_mul_self, map_one], (map_ne_one_iff f hf).mpr (by decide),
       hf.ne (by decide)⟩
   refine ⟨τ, fun σ => ?_⟩
-  rcases perm_three_cases σ with rfl | rfl | rfl | rfl | rfl | rfl
+  rcases perm_words σ with rfl | rfl | rfl | rfl | rfl | rfl
   · simp
   · exact ha
   · exact hb
@@ -68,14 +65,6 @@ theorem perm_three_exists_conj (f : Perm (Fin 3) →* Perm (Fin 3)) (hf : Functi
     group
   · rw [map_mul, map_mul, ha, hb]
     group
-
-theorem perm_three_eq_one_of_comm :
-    ∀ σ : Perm (Fin 3), (∀ τ : Perm (Fin 3), σ * τ = τ * σ) → σ = 1 := by
-  decide
-
-theorem perm_three_eq_of_comm_inv :
-    ∀ σ τ : Perm (Fin 3), τ * τ = 1 → τ ≠ 1 → σ * τ = τ * σ → σ = 1 ∨ σ = τ := by
-  decide
 
 theorem nonempty_mulEquiv_perm_three {X : Type*} [Group X] [Finite X] (hX : Nat.card X = 6)
     {T : Subgroup X} (hT : Nat.card T = 2) (hTn : ¬ T.Normal) :
@@ -102,40 +91,5 @@ theorem nonempty_mulEquiv_perm_three {X : Type*} [Group X] [Finite X] (hX : Nat.
     hinj.bijective_of_nat_card_le (by rw [Nat.card_perm, hcardQ, hX]; decide)
   exact ⟨(MulEquiv.ofBijective _ hbij).trans
     (Equiv.permCongrHom (Finite.equivFinOfCardEq hcardQ))⟩
-
-theorem nonempty_mulEquiv_prod {X : Type*} [Group X] {M A B : Subgroup X} (hAM : A ≤ M)
-    (hBM : B ≤ M) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hdisj : A ⊓ B = ⊥)
-    (hgen : ∀ m ∈ M, ∃ a ∈ A, ∃ b ∈ B, m = a * b) : Nonempty (M ≃* A × B) := by
-  let f : A × B →* M :=
-    { toFun := fun p => ⟨(p.1 : X) * p.2, M.mul_mem (hAM p.1.2) (hBM p.2.2)⟩
-      map_one' := by ext; simp
-      map_mul' := fun p q => by
-        ext
-        simp only [Prod.fst_mul, Prod.snd_mul, Subgroup.coe_mul, MulMemClass.mk_mul_mk]
-        calc (p.1 : X) * q.1 * (p.2 * q.2) = p.1 * ((q.1 : X) * p.2) * q.2 := by group
-          _ = p.1 * ((p.2 : X) * q.1) * q.2 := by rw [hcomm _ q.1.2 _ p.2.2]
-          _ = p.1 * p.2 * (q.1 * q.2) := by group }
-  have hinj : Function.Injective f := by
-    rintro ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ h
-    have h1 : (a₁ : X) * b₁ = a₂ * b₂ := congrArg Subtype.val h
-    have h2 : (a₂ : X)⁻¹ * a₁ = b₂ * (b₁ : X)⁻¹ := by
-      calc (a₂ : X)⁻¹ * a₁ = (a₂ : X)⁻¹ * (a₁ * b₁) * (b₁ : X)⁻¹ := by group
-        _ = (a₂ : X)⁻¹ * (a₂ * b₂) * (b₁ : X)⁻¹ := by rw [h1]
-        _ = b₂ * (b₁ : X)⁻¹ := by group
-    have hmem : (a₂ : X)⁻¹ * a₁ ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem a₂.2) a₁.2, h2 ▸ B.mul_mem b₂.2 (B.inv_mem b₁.2)⟩
-    rw [hdisj, Subgroup.mem_bot] at hmem
-    have ha : a₁ = a₂ := Subtype.ext (by
-      have := congrArg ((a₂ : X) * ·) hmem
-      simpa using this)
-    have hb : b₁ = b₂ := Subtype.ext (by
-      rw [ha] at h1
-      exact mul_left_cancel h1)
-    rw [ha, hb]
-  have hsurj : Function.Surjective f := by
-    rintro ⟨m, hm⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := hgen m hm
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  exact ⟨(MulEquiv.ofBijective f ⟨hinj, hsurj⟩).symm⟩
 
 end CFSG.LargeExtraspecial.S7

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43A6Point
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6SylowProved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6Struct
 import CFSG.RankThree.PartTwo.Sec11.Wreath
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -83,7 +84,7 @@ theorem vitriple_map (f : X →* Y) {a b c : X} (h : VITriple a b c)
     obtain ⟨w, hw, rfl⟩ := hz1
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp (mem_inf.mp hz).2
     have hwQ : w * (a ^ k)⁻¹ ∈ Qf a b c :=
-      mul_mem (mem_sup_right hw) (inv_mem (zpow_mem haQ k))
+      mul_mem (Subgroup.mem_sup_right hw) (inv_mem (zpow_mem haQ k))
     have hfw : f (w * (a ^ k)⁻¹) = 1 := by
       rw [map_mul, map_inv, map_zpow, hk, mul_inv_cancel]
     have hwa : w = a ^ k := mul_inv_eq_one.mp (hinj _ hwQ hfw)
@@ -150,7 +151,7 @@ theorem exists_pointData (hS : Setting G) (hU0 : FullCoreLocal G)
     intro b hb
     by_contra hb1
     apply hxJ
-    have h1 := zpowers_eq_of_mem hx3 hx1 (zpow_mem_zpowers x b) hb1
+    have h1 := uc611_zpowers_eq_of_mem hx3 hx1 (zpow_mem_zpowers x b) hb1
     have hx' : x ∈ zpowers (x ^ b) := h1.symm ▸ mem_zpowers x
     exact (zpowers_le.mpr hb) hx'
   have hT : VITriple x e₂ e₃ :=

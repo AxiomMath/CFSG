@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleConj
 public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleLemmaO
 public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleOrthZ2
 public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleProp39
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -188,7 +190,7 @@ theorem str86_orth_step9_false {L1 L2 S : Subgroup G} {m : ℕ}
     intro h
     exact hcg (Subgroup.relIndex_eq_one.mp h (Subgroup.mem_zpowers c))
   have hrel0 : Qg.relIndex (Subgroup.zpowers c) ≠ 0 :=
-    CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _
+    relIndex_ne_zero_of_finite' _ _
   have hrel2 : 2 ≤ Qg.relIndex (Subgroup.zpowers c) := by omega
   have hmul : 2 ^ l * 2 ≤ 2 ^ l * Qg.relIndex (Subgroup.zpowers c) :=
     Nat.mul_le_mul_left _ hrel2
@@ -250,7 +252,7 @@ private theorem o5s_exists_maxElemAbelian
     intro hJ1
     exact str86_not_thompsonJ_le_q1_inf_q2 hF hSB (le_inf hJ1 hJQ2)
   obtain ⟨A, hAmax, hAnQ1⟩ :=
-    Ch3g316.exists_isMaxElemAbelian_not_le_pCoreOf (T := S) (Q := Q1 L1 L2 S) hJnotQ1
+    S15223.exists_isMaxElemAbelian_not_le (Q := S) (O := Q1 L1 L2 S) hJnotQ1
   have hAQ2 : A ≤ Q2 L1 L2 S :=
     str86_orth_le_q2_of_isMaxElemAbelian hF hSB hk hFc hU3 hB2 hm hL2 hZI
       hstepW hWZ2 hE e hl hml horth hAmax
@@ -264,7 +266,7 @@ private theorem o5s_exists_maxElemAbelian
     intro a ha
     exact Subgroup.mem_centralizer_iff.mp
       (CFSG.Quasithin.A4.centerOf_le_centralizer (Q2 L1 L2 S)
-        (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf (Q2 L1 L2 S) hz))
+        (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q2 L1 L2 S) hz))
       a (hAQ2 ha)
   have hZA : Z2 L1 L2 S ≤ A := by
     intro z hz
@@ -421,7 +423,7 @@ private theorem o5s_conj_inf_eq_z1
     intro z hz
     exact (Subgroup.mem_centralizer_iff.mp
       (CFSG.Quasithin.A4.centerOf_le_centralizer (Q2 L1 L2 S)
-        (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf (Q2 L1 L2 S) hz))
+        (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q2 L1 L2 S) hz))
       q hq).symm
   rw [str86_conj_inf_conj_eq_iInf hF hSB hk hFc hU3 hm hL2 hBNZ hQ2CZ
     hgP1 hyP1 hgy, hI]

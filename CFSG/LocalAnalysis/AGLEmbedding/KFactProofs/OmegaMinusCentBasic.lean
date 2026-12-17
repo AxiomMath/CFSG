@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+public import Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -10,32 +13,6 @@ namespace CFSG.AGLEmbedding.OmegaMinusCent
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
-
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem polar_self_zero (x : V) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul]
-  have h2 : (2 : ZMod 2) = 0 := rfl
-  rw [h2, zero_mul]
-
-theorem add_self_eq_zero' (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have h2 : (2 : ZMod 2) = 0 := rfl
-  rw [h2, zero_smul]
-
-theorem add_self_eq_zero'' (c : ZMod 2) : c + c = 0 := by
-  revert c
-  decide
-
-theorem eq_of_add_eq_zero'' {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b
-  decide
-
-theorem eq_of_add_eq_zero' {a b : V} (h : a + b = 0) : a = b := by
-  rw [eq_neg_of_add_eq_zero_left h]
-  exact neg_eq_of_add_eq_zero_right (add_self_eq_zero' b)
 
 structure AnisoPair (Q : QuadraticForm (ZMod 2) V) where
   a : V
@@ -50,9 +27,9 @@ variable (P P' : AnisoPair Q)
 
 theorem polar_ba : polar Q P.b P.a = 1 := by rw [polar_comm, P.polar_ab]
 
-theorem polar_aa : polar Q P.a P.a = 0 := polar_self_zero _
+theorem polar_aa : polar Q P.a P.a = 0 := polar_self_YR _
 
-theorem polar_bb : polar Q P.b P.b = 0 := polar_self_zero _
+theorem polar_bb : polar Q P.b P.b = 0 := polar_self_YR _
 
 theorem a_ne_b : P.a ≠ P.b := by
   intro h
@@ -172,7 +149,7 @@ theorem finrank_inf_perp [FiniteDimensional (ZMod 2) V] {W : Submodule (ZMod 2) 
       refine ⟨?_, P.add_proj_mem_perp w⟩
       exact W.add_mem hw (W.add_mem (W.smul_mem _ ha) (W.smul_mem _ hb))
     have h2 : w = P.proj w + (w + P.proj w) := by
-      rw [add_comm (P.proj w) (w + P.proj w), add_assoc, add_self_eq_zero', add_zero]
+      rw [add_comm (P.proj w) (w + P.proj w), add_assoc, f2_add_self, add_zero]
     rw [h2]
     exact Submodule.add_mem_sup (P.proj_mem_plane w) h1
   have hinf : P.plane ⊓ (W ⊓ P.perp) = ⊥ := by

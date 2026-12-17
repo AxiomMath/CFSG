@@ -21,7 +21,7 @@ omit [Finite G] in
 theorem s16c1_vTil_mul_self {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (w : Vtil V₀ V hV) :
     w * w = 1 := by
   rw [← pow_two]
-  exact s15_Infra_vtil_sq_eq_one V₀ V hV w
+  exact s15_LP_vtil_sq_eq_one V₀ V hV w
 
 theorem s16c1_sylow_centralizer (D : Data G) {V : Subgroup G} {hV : IsElemAbelian 2 V}
     {x : IntMod V hV} (hx : Setup1645 D V hV x)
@@ -47,7 +47,7 @@ theorem s16c1_sylow_centralizer (D : Data G) {V : Subgroup G} {hV : IsElemAbelia
       exact (not_le_of_gt hlt) (Subgroup.subgroupOf_eq_top.mp hU)
     have : Finite ↥S' := inferInstance
     have : Group.IsNilpotent ↥S' := hS'syl.isPGroup.isNilpotent
-    obtain ⟨y, hyNorm, hyNotU⟩ := _root_.IsConcreteLE.exists_of_lt
+    obtain ⟨y, hyNorm, hyNotU⟩ := _root_.exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥S') (S.subgroupOf S') hU)
     have hyC : (y : G) ∈ C := hS'syl.le y.2
     have hyNormS : (y : G) ∈ Subgroup.normalizer (S : Set G) := by
@@ -106,7 +106,7 @@ theorem s16c1_pRank_three_pos {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemA
   refine CFSG.SectionRank.le_pRank (p := 3)
     (H := D.M ⊓ centralizer ({x.val} : Set G)) (E := Subgroup.zpowers (x₀ : G)) (k := 1)
     (by norm_num) (Subgroup.zpowers_le.mpr hx₀G) ?_ ?_
-  · exact CFSG.Open.isElemAbelian_zpowers (by
+  · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by
       rw [← hx₀ord]; exact pow_orderOf_eq_one (x₀ : G))
   · rw [Nat.card_zpowers, hx₀ord, pow_one]
 

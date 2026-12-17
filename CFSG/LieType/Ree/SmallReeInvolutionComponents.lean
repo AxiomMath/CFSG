@@ -5,6 +5,7 @@ public import CFSG.Walter.Ree.Model.Fusion
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -33,10 +34,10 @@ theorem ordProj_two_small_Ree_PSL2 (a : ℕ) :
   have hodd : Odd ((8 * m + 3) * (8 * m ^ 2 + 6 * m + 1)) :=
     Nat.odd_mul.2 ⟨⟨4 * m + 1, by ring⟩, ⟨4 * m ^ 2 + 3 * m, by ring⟩⟩
   rw [hval, Nat.factorization_mul (by norm_num) (Nat.pos_of_ne_zero (fun h => by
-      simp [h] at hodd)).ne', Finsupp.add_apply,
+      simp [h] at hodd)).ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.2 hodd)
       (even_iff_two_dvd.2 h)), add_zero,
-    show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.factorization_pow, Finsupp.smul_apply,
+    show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.factorization_pow, smul_apply,
     Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
 
 theorem small_Ree_involution_components_simple_two_part_four
@@ -57,7 +58,7 @@ theorem small_Ree_involution_components_simple_two_part_four
   set C := smallReeInvCentralizer a K with hCdef
   have hCmap : (Γ ⊓ Subgroup.centralizer {t}).map (MulAut.conj g).toMonoidHom = C := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgΓ), map_centralizer_singleton,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hgΓ), map_centralizer_singleton_apply,
       MulAut.conj_apply, hgt]
     rfl
   set B' := B.map (MulAut.conj g).toMonoidHom with hB'def
@@ -151,7 +152,7 @@ theorem small_Ree_involution_components_simple_two_part_four
         obtain ⟨x, y, hxy⟩ := hnc
         exact hxy (Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top y) x)
     have hJnt : Nontrivial (K'.subgroupOf N) := CFSG.LocalCores.isQuasisimple_nontrivial hJ.1
-    rcases quasisimple_subnormal_subgroups hquasi hJ.2 with hJ1 | hJ1
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hquasi hJ.2 with hJ1 | hJ1
     · rwa [Subgroup.subgroupOf_eq_top] at hJ1
     · exfalso
       rw [hZ] at hJ1

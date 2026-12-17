@@ -281,7 +281,7 @@ theorem commuting_quaternion_pair_common_involution_rank_three [Finite X] {U V :
     intro w hw
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
     rcases hw with rfl | rfl | rfl
-    · exact mem_sup_left hzU
+    · exact Subgroup.mem_sup_left hzU
     · exact mul_mem_sup hu₁ hu₂
     · exact mul_mem_sup hv₁ hv₂
   refine ⟨hinter, ⟨E, hEUV, hE, hcard, hzE⟩, ?_⟩

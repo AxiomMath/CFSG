@@ -11,6 +11,12 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.KFacts.KS12MovesM22
 import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -21,10 +27,6 @@ open CFSG.RankThree.PartTwo.Late CFSG.RankThree.PartTwo.Sec13
 open scoped Pointwise
 
 namespace Step1910O2Proof
-
-theorem mul_comm_of_commutator_eq_one {X : Type*} [Group X] {a b : X}
-    (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a :=
-  commutatorElement_eq_one_iff_mul_comm.mp (by rw [commutatorElement_def]; exact h)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -51,10 +53,10 @@ theorem card_le_card_center_thetaQuot {L S : Subgroup G} (hS3 : IsPGroup 3 S) (h
       rw [← htl, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact ht
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-    exact mul_comm_of_commutator_eq_one h1
+    exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h1
   have hinj : Set.InjOn π (S' : Set L) :=
     Sec12.injOn_mk_of_coprime _ three_not_dvd_card_aschbacherSolvableCore hS'3
-  rw [← hS'card, ← Step198DProof.card_map_of_injOn π hinj]
+  rw [← hS'card, ← Sec13.card_map_eq_of_injOn π hinj]
   exact Subgroup.card_le_of_le hmap
 
 theorem mul_comm_of_mem_sup {L E : Subgroup G} (hEL : E ≤ Subgroup.normalizer (L : Set G))
@@ -78,9 +80,9 @@ theorem mul_comm_of_mem_sup {L E : Subgroup G} (hEL : E ≤ Subgroup.normalizer 
     apply Subgroup.disjoint_of_coprime_natCard
     rw [hk]
     exact Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (Sec6.theta_solvable_and_not_dvd L).2)
+      (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2)
   have hlb : l * b = b * l :=
-    mul_comm_of_commutator_eq_one ((Subgroup.disjoint_def.mp hdisj) hwE hwθ)
+    Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one ((Subgroup.disjoint_def.mp hdisj) hwE hwθ)
   calc l * e₀ * b = l * (e₀ * b) := mul_assoc _ _ _
     _ = l * (b * e₀) := by rw [hEab e₀ he₀ b hb.1]
     _ = l * b * e₀ := (mul_assoc _ _ _).symm
@@ -186,7 +188,7 @@ theorem type_of_mem (h131 : Item131) (hspor : SporadicModels131) {A L : Subgroup
       exact Group.IsPerfect.not_isSolvable Λ inferInstance
     have hL₀ : D.L₀ = Λ := le_antisymm (D.le_of_normal hq2 hΛn hΛp hΛ1) (D.le_of_isPerfect hΛp)
     obtain ⟨η, -⟩ := exists_lBarEquiv hD.mem_thetaComponentsAt
-    exact isSLThreePi_of_mulEquiv
+    exact SimsC198.iso_isSLThreePi
       (((MulEquiv.subgroupCongr hL₀).trans (Subgroup.subgroupOfEquivOfLe lBar_le_lBarA)).trans
         η.symm) (Sec4.isSLThreePi_of_equiv D.piField D.modThree D.e)
   · exact hty
@@ -215,7 +217,7 @@ theorem exists_mem_sup_normalizer_moves {L E B : Subgroup G} {d : G}
   have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hθLY).mpr hYN
   have hN3 : ¬ 3 ∣ Nat.card N := by
     rw [hN, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hθLY).toEquiv]
-    exact (Sec6.theta_solvable_and_not_dvd L).2
+    exact (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   set πY := QuotientGroup.mk' N with hπY
   set ψ : L →* (L ⊔ E : Subgroup G) ⧸ N := πY.comp (Subgroup.inclusion hLY) with hψ
   have hψker : ∀ l : L, ψ l = 1 ↔ l ∈ aschbacherSolvableCore 3 L := by
@@ -256,7 +258,7 @@ theorem exists_mem_sup_normalizer_moves {L E B : Subgroup G} {d : G}
       rw [hte]
       simp [mul_assoc]
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-    rw [hxYl₀, mul_comm_of_commutator_eq_one h1, mul_inv_cancel_right]
+    rw [hxYl₀, Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h1, mul_inv_cancel_right]
   have hxYE : xY ∈ Subgroup.normalizer (((E.subgroupOf (L ⊔ E)).map (QuotientGroup.mk' N) :
       Subgroup ((L ⊔ E : Subgroup G) ⧸ N)) : Set ((L ⊔ E : Subgroup G) ⧸ N)) := by
     refine Subgroup.mem_normalizer_fintype fun n hn => ?_
@@ -364,7 +366,7 @@ theorem rank3II_19_10_O2_of_spor (h131 : Item131)
   have hType := Step1910O2Proof.type_of_mem h131 hspor hD hcL
   have hZ3 : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
     rcases hType with hSL | hA7 | hM22
-    · exact Sec12.card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA7.1
     · exact hM22.1
   have hdvd27 : ∀ S : Subgroup G, S ≤ E → Nat.card S ∣ 3 ^ 3 := fun S hS => by
@@ -410,7 +412,7 @@ theorem rank3II_19_10_O2_of_spor (h131 : Item131)
       exact hb
   have hEsup1 : (E ⊓ L) ⊔ B = E := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left hBE) ?_
-    have h1 := Sec6.card_sup_mul_card_inf hTN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hTN
     rw [hELcard, hBcard] at h1
     have hpos : 0 < Nat.card ((E ⊓ L) ⊓ B : Subgroup G) := Nat.card_pos
     rw [hE.2]
@@ -424,7 +426,7 @@ theorem rank3II_19_10_O2_of_spor (h131 : Item131)
     obtain ⟨t, ht, b, hb, rfl⟩ := he'
     exact ⟨t, ht, b, hb, rfl⟩
   have hBN : B ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) := fun b hb =>
-    Sec12.mem_normalizer_zpowers_of_commute (hEab b (hBE hb) d hdE)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hEab b (hBE hb) d hdE)
   have hinf : B ⊓ Subgroup.zpowers d = ⊥ := by
     have hdvd : Nat.card (B ⊓ Subgroup.zpowers d : Subgroup G) ∣ 3 := by
       rw [← hd3, ← Nat.card_zpowers]
@@ -440,7 +442,7 @@ theorem rank3II_19_10_O2_of_spor (h131 : Item131)
       exact hdB hd'.1
   have hEsup2 : B ⊔ Subgroup.zpowers d = E := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hBE (Subgroup.zpowers_le.mpr hdE)) ?_
-    have h1 := Sec6.card_sup_mul_card_inf hBN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hBN
     rw [hinf, Subgroup.card_bot, mul_one, hBcard, Nat.card_zpowers, hd3] at h1
     rw [h1, hE.2]
   have hdec2 : ∀ e ∈ E, ∃ b ∈ B, ∃ k : ℤ, e = b * d ^ k := by
@@ -462,10 +464,10 @@ theorem rank3II_19_10_O2_of_spor (h131 : Item131)
   set Tb : Subgroup (L ⧸ θ) := T.map π with hTbdef
   have hinjT := Sec12.injOn_mk_of_coprime θ hθ3 hT3
   have hTb9 : Nat.card Tb = 9 := by
-    rw [hTbdef, Step198DProof.card_map_of_injOn π hinjT, hT9]
+    rw [hTbdef, Sec13.card_map_eq_of_injOn π hinjT, hT9]
   have hTbe : CFSG.Assembly.IsElemAbelian 3 Tb :=
-    Sec13.isElemAbelian_map (Step198DProof.isElemAbelian_subgroupOf
-      (Late.isElemAbelian_of_le hE.1 inf_le_left) L) π
+    Quasithin.H.ZTrans.isElemAbelian_map_hom (Open.IsElemAbelian.subgroupOf
+      (Sec5.isElemAbelian_of_le hE.1 inf_le_left) L) π
   set c' : L := ⟨c, hcL⟩ with hc'
   have hc'T : c' ∈ T := Subgroup.mem_subgroupOf.mpr ⟨hcE, hcL⟩
   have hc'Z : c' ∈ Subgroup.center L := Subgroup.mem_center_iff.mpr fun g =>
@@ -557,7 +559,7 @@ theorem rank3II_19_10_O2_of_spor (h131 : Item131)
     have hyO : y ∈ CFSG.Open.pCoreOf 2 M := hctx.charTwoType M hM2 ⟨hPM hy, hyC⟩
     obtain ⟨j, hj⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M ⟨y, hyO⟩
     obtain ⟨k, hk⟩ := hP3 ⟨y, hy⟩
-    exact eq_one_of_pow_two_pow_of_pow_three_pow (by simpa using congrArg Subtype.val hj)
+    exact Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (by simpa using congrArg Subtype.val hj)
       (by simpa using congrArg Subtype.val hk)
   rcases Sec3.rank3II_3_19 hP3 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)
       (hPM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)) hfaith

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item187F4GL25
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec18.Item187Proof
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Quasithin.SBc16 (GL25)
 open scoped commutatorElement Pointwise
-
-private theorem q8_sq : ∀ u : QuaternionGroup 2, u * u = 1 ∨ u * u = QuaternionGroup.a 2 := by
-  decide
 
 private theorem q8_comm : ∀ u v : QuaternionGroup 2, u * u = QuaternionGroup.a 2 →
     v * v = QuaternionGroup.a 2 → u * v = v * u → v = u ∨ v = QuaternionGroup.a 2 * u := by
@@ -93,12 +91,6 @@ private theorem sl_det {x : GL25} (hx : x ∈ SL25) : (x : M2).det = 1 := by
   have h := mem_SL25.1 hx
   rw [← Matrix.GeneralLinearGroup.val_det_apply, h, Units.val_one]
 
-private theorem sq_one_SL {x : GL25} (hx : x ∈ SL25) (h2 : x * x = 1) : x = 1 ∨ x = -1 := by
-  have hM : (x : M2) * (x : M2) = 1 := by rw [← Units.val_mul, h2, Units.val_one]
-  rcases m2_sq_one _ (sl_det hx) hM with h | h
-  · exact Or.inl (Units.ext (by rw [h, Units.val_one]))
-  · exact Or.inr (Units.ext h)
-
 private theorem neg_one_ne_one' : (-1 : GL25) ≠ 1 := by
   intro h
   have h' := congrArg (fun x : GL25 => (x : M2) 0 0) h
@@ -158,7 +150,7 @@ private theorem neg_one_mem_iso {Q : Subgroup GL25} (hQ : Q ≤ SL25)
     have h' : ψ u = 1 := by rw [hu, map_one]
     rw [hψu] at h'
     exact absurd h' (by decide)
-  have hu3 : (u : GL25) = -1 := (sq_one_SL (hQ u.2) hu2).resolve_left hu1
+  have hu3 : (u : GL25) = -1 := (sq_eq_one_SL (hQ u.2) hu2).resolve_left hu1
   have hm : (-1 : GL25) ∈ Q := hu3 ▸ u.2
   refine ⟨hm, ?_⟩
   have hue : (⟨-1, hm⟩ : ↥Q) = u := Subtype.ext hu3.symm
@@ -281,7 +273,7 @@ private theorem inv_form {Q T : Subgroup GL25} (hQ : Q ≤ SL25) (ψ : ↥Q ≃*
   obtain ⟨hm, hψm⟩ := neg_one_mem_iso hQ ψ
   rcases sq_iso hQ ψ hψm q hq with hqq | hqq
   · exfalso
-    have hq1 := sq_one_SL (hQ hq) hqq
+    have hq1 := sq_eq_one_SL (hQ hq) hqq
     have hsa : scU a * scU a = 1 := by
       have h := hx2
       rw [hxq, mul_scU_mul, hqq, one_mul] at h

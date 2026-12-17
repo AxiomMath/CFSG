@@ -46,7 +46,7 @@ theorem barCenterX_gLBConj (p : ℕ) {X : Subgroup G} {g : G} (hg : g ∈ X) (T 
     barCenterX p X (GLBConj g T) =
       GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨g, hg⟩) (barCenterX p X T) := by
   set ĝ := QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨g, hg⟩ with hĝ
-  have hb : barX p X (GLBConj g T) = GLBConj ĝ (barX p X T) := barX_gLBConj_of_mem p hg T
+  have hb : barX p X (GLBConj g T) = GLBConj ĝ (barX p X T) := Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hg T
   ext ζ
   rw [mem_barCenterX_iff, mem_gLBConj, mem_barCenterX_iff, hb, mem_gLBConj]
   constructor

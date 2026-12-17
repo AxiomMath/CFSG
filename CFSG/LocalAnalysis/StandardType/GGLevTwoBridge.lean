@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoBridgeA
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoBridgeB
-public import CFSG.LocalAnalysis.StandardType.GGLevTwoBridgeC
+import CFSG.LocalAnalysis.StandardType.GGLevTwoS4cAux
 
 public section
 
@@ -32,7 +32,7 @@ theorem levTwoModel (T : LevTwoType) (hT : T.Valid) (p : ℕ) (Bs : Subgroup G)
   obtain ⟨c, ρ, hdict, hfixiff, hrk⟩ := levTwoPairModel T hT p Bs hp hp2 hEl hNT A hA f hf x
   obtain ⟨hPS, ⟨s, hsΦ, hsli, hscard⟩, h3, hAL'⟩ :=
     levTwoPhiData T hT p Bs hp hp2 hEl hNT A hA ρ hdict AL ιL ML hAL hML hW
-  obtain ⟨hr1, hr2⟩ := levTwoRankPairModP T hT p hp hp2
+  obtain ⟨hr1, hr2⟩ := levTwoS4c_rankPair T hT p hp hp2
   have hrk' := hrk (Fintype.card ιL + 1) hcard
   have hrefl : ∀ γ, IsRt T.rootFT γ → ((ρ (rRefl T.rootFT γ) : ↥A) : MulAut ↥Bs) ∈ A ∧
       GGIsReflection p ((ρ (rRefl T.rootFT γ) : ↥A) : MulAut ↥Bs) := fun γ hγ =>

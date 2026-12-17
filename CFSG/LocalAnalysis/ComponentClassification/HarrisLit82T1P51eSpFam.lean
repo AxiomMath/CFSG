@@ -16,18 +16,6 @@ open CFSG.ComponentClassification.CatLeafProof.X10Sp (CentralModel centralModel_
   centralModel_statedSp CentralModel.of_mulEquiv)
 open scoped MatrixGroups
 
-theorem conjAut_statedSp_apply {r : ℕ} {K : Type} [Field K] (g : StatedSp r K)
-    (x : StatedProj (StatedSp r K)) :
-    conjAut r K ⟨(g : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g.2⟩ x =
-      (g : StatedProj (StatedSp r K)) * x * (g : StatedProj (StatedSp r K))⁻¹ := by
-  obtain ⟨g', rfl⟩ := QuotientGroup.mk_surjective x
-  have hconj : conjSp r K ⟨(g : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g.2⟩ g' = g * g' * g⁻¹ :=
-    Subtype.ext ((coe_conjSp _ g').trans rfl)
-  change conjAut r K _ (proj r K g') = _
-  rw [conjAut_proj, hconj]
-  show ((g * g' * g⁻¹ : StatedSp r K) : StatedProj (StatedSp r K)) = _
-  rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-
 theorem mulAut_conj_eq_conjAut {r : ℕ} {K : Type} [Field K] (g : StatedSp r K) :
     MulAut.conj (g : StatedProj (StatedSp r K)) =
       conjAut r K ⟨(g : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g.2⟩ := by
@@ -97,7 +85,7 @@ theorem fam_psp_of {N : ℕ → (L : Type) → [Group L] → Prop}
     (hX : Blueprint.LieModel X .PSp n p f) (g : X) (hg : orderOf (MulAut.conj g) = 2)
     (L : Subgroup (fixedSubgroup (MulAut.conj g))) (hL : IsComponent L) : N p L := by
   obtain ⟨⟨-, -, hn, -⟩, F, _, _, hFc, ⟨θ⟩⟩ :=
-    Comp.statedClassicalModel_of_lieModel (by decide) hX
+    F3FG.lieModel_classical (by decide) hX
   obtain ⟨A, hA⟩ := QuotientGroup.mk_surjective (θ g)
   have hα : MulAut.conj (θ g) =
       conjAut n F ⟨(A : GL (Fin n ⊕ Fin n) F), statedSp_le_gsp A.2⟩ := by

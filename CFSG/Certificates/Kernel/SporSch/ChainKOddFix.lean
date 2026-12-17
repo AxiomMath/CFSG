@@ -40,8 +40,8 @@ theorem oFwalk_spec {x : Nat} (hx : x < n) :
     have e : oFwalk w (mask w) Y x (f + 1) (k + 1) ((y ^ k) ⟨x, hx⟩) =
         nIf(Nat.beq ((y ^ (k + 1)) ⟨x, hx⟩ : Nat) x, k + 1,
           oFwalk w (mask w) Y x f (k + 1 + 1) ((y ^ (k + 1)) ⟨x, hx⟩)) := by
-      rw [es, Orb.strictN_eq, pY, pow_succ', Equiv.Perm.mul_apply]
-    rw [e, Orb.nIf_eq] at h ⊢
+      rw [es, QMdlK.strictN_q, pY, pow_succ', Equiv.Perm.mul_apply]
+    rw [e, KC.SlpM.chk_nIf] at h ⊢
     by_cases hb : Nat.beq ((y ^ (k + 1)) ⟨x, hx⟩ : Nat) x = true
     · simp only [hb, ↓reduceIte]
       exact Fin.ext (Nat.eq_of_beq_eq_true hb)
@@ -55,7 +55,7 @@ theorem oFfix_eq (e : Nat) {x : Nat} (hx : x < n) :
     rw [pow_zero, Equiv.Perm.one_apply]
   have hw := oFwalk_spec pY hx n 0
   rw [← h0] at hw
-  rw [oFfix, hs, Orb.nIf_eq]
+  rw [oFfix, hs, KC.SlpM.chk_nIf]
   generalize oFwalk w (mask w) Y x n 1 x = L at hw
   by_cases hL : Nat.beq L 0 = true
   · simp only [hL, ↓reduceIte]
@@ -157,7 +157,7 @@ theorem chainK_oddConjF (hk : 2 ≤ k) {e : Nat} {ws : List (Nat × Nat)}
           (pcomp n w (mask w) (pcomp n w (mask w) (pidn n w) (TR (roff n (n * w) (LR 0) + k₀)))
             (TR (roff n (n * w) (LR 1) + k₁))) 0 := by
       unfold cntOddFixK start2
-      rw [Orb.strictN_eq, Orb.strictN_eq]
+      rw [QMdlK.strictN_q, QMdlK.strictN_q]
       rfl
     rw [e1, enumFrom_spec hQ (q := q) (fun P x hP sP => oFbad_eq hsz hP sP e hws') (k - 2) 2
       (by omega) _ _ 0 (prep_pcomp hn32 (prep_pcomp hn32 (prep_pidn hf.1 hf.2) t0) t1)

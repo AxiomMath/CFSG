@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,18 +46,13 @@ structure Six (y : Perm α) (a b e : α) : Prop where
 @[expose] def U (y : Perm α) (a b : α) : Perm α := swap a (y a) * swap b (y b)
 
 omit [DecidableEq α] in
-theorem yy {y : Perm α} (hy : y * y = 1) (x : α) : y (y x) = x := by
-  have := congrArg (fun f : Perm α => f x) hy
-  simpa using this
-
-omit [DecidableEq α] in
 theorem y_eq_symm {y : Perm α} (hy : y * y = 1) {u v : α} (h : y u = v) : y v = u := by
-  rw [← h]; exact yy hy u
+  rw [← h]; exact apply_apply_of_mul_self hy u
 
 omit [DecidableEq α] in
 theorem y_inj {y : Perm α} (hy : y * y = 1) {u v : α} (h : y u = y v) : u = v := by
   have := congrArg y h
-  rwa [yy hy, yy hy] at this
+  rwa [apply_apply_of_mul_self hy, apply_apply_of_mul_self hy] at this
 
 omit [DecidableEq α] in
 theorem Trip.six {y : Perm α} {a b e : α} (hy : y * y = 1) (h : Trip y a b e) : Six y a b e where
@@ -153,7 +149,7 @@ theorem V_mul_comm (hy : y * y = 1) (h : Trip y a b e) : V y a b e * y = y * V y
   have hc := V_commute hy h
   have hyP : y * c3 a b e * y⁻¹ = c3 (y a) (y b) (y e) := conj_c3 y a b e
   have hyQ : y * c3 (y a) (y b) (y e) * y⁻¹ = c3 a b e := by
-    rw [conj_c3, yy hy, yy hy, yy hy]
+    rw [conj_c3, apply_apply_of_mul_self hy, apply_apply_of_mul_self hy, apply_apply_of_mul_self hy]
   have : y * (c3 a b e * c3 (y a) (y b) (y e)) = (c3 a b e * c3 (y a) (y b) (y e)) * y := by
     calc y * (c3 a b e * c3 (y a) (y b) (y e))
         = (y * c3 a b e * y⁻¹) * (y * c3 (y a) (y b) (y e) * y⁻¹) * y := by group
@@ -175,7 +171,7 @@ variable {y : Perm α} {a b e : α}
 
 theorem swap_mul_comm (hy : y * y = 1) : swap a (y a) * y = y * swap a (y a) := by
   have h1 := Equiv.swap_apply_apply y a (y a)
-  rw [yy hy, Equiv.swap_comm] at h1
+  rw [apply_apply_of_mul_self hy, Equiv.swap_comm] at h1
   calc swap a (y a) * y = (y * swap a (y a) * y⁻¹) * y := by rw [← h1]
     _ = y * swap a (y a) := by group
 

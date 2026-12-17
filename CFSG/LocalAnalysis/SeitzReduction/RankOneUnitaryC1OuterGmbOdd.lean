@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmbCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -254,7 +255,7 @@ theorem gmbQ₀_mul_self {x y : F} (h : x ^ 2 + y ^ 2 = -1) {z : PSL(2, F)} (hz 
 theorem gmb_pc_mem_normalizer [Finite F] {x y : F} (h : x ^ 2 + y ^ 2 = -1)
     (h2 : (2 : F) ≠ 0) :
     gmbPi F (gmbQc h h2) ∈ normalizer ((gmbQ₀ h : Subgroup PSL(2, F)) : Set PSL(2, F)) := by
-  apply gmb_mem_normalizer_of_conj
+  apply mem_normalizer_of_forall
   intro z hz
   rcases mem_gmbKlein.mp hz with rfl | rfl | rfl | rfl
   · rw [mul_one, mul_inv_cancel]

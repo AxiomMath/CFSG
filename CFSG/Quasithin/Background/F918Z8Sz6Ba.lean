@@ -53,7 +53,7 @@ theorem suzb4_invol_eq_one (hexp : ∀ r : R, r ^ 2 = 1) {L : Subgroup (MulAut R
       have h5 : r ∈ K := h3
       rw [hK] at h5
       exact h5
-    obtain ⟨r, -, hr⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨r, -, hr⟩ := exists_mem_notMem_of_lt hirr.1
     exact hr (hall r)
   · refine MulEquiv.ext fun r => ?_
     have : r ∈ K := by rw [hK]; trivial

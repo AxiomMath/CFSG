@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1A7Loc
 public import CFSG.GH74.GLS.C3.Layer1.Thm1GlueJ
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33RF
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L3A7
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem A7Env.hPker (E : A7Env x y K T f z) :
     exact hφ
   have h3 := E.hcen h2
   have h4 : (⟨p, hpK⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
-  have h5 : p ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
+  have h5 : p ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hpK, h4⟩
   have h6 := Back.Setup91.inf_pPrimeCoreOf_eq_bot K E.hPK.isPGroup
   have h7 : p ∈ (T ⊓ K) ⊓ pPrimeCoreOf 2 K := ⟨hpP, h5⟩
   rw [h6, Subgroup.mem_bot] at h7
@@ -94,11 +95,11 @@ theorem A7Env.card_P (E : A7Env x y K T f z) : Nat.card ↥(T ⊓ K) = 8 := by
   have hodd : Odd (Nat.card (pPrimeCore 2 ↥K)) :=
     Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hcard : Nat.card (kBar K) = 2520 := Thm1L34.card_kBar_of_alt7 E.e7
-  rw [hK, hcard, Thm1L3A7.factorization_two_mul_odd hodd (by norm_num)] at h1
+  rw [hK, hcard, factorization_two_mul_of_odd_D4 hodd (by norm_num)] at h1
   rw [h1]
   have : (2520 : ℕ).factorization 2 = 3 := by
     have h2520 : (2520 : ℕ) = 2 ^ 3 * 315 := by norm_num
-    rw [h2520, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h2520, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [this]

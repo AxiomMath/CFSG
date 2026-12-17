@@ -50,7 +50,7 @@ theorem exists_sylow_seven_main
     have hnum : (2 ^ 6 * 3 ^ 2 * 5 * 7 : ℕ).factorization 7 = 1 := by decide +kernel
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L), hm,
       card_bar_of_isL3 ctx.shapeL, Nat.factorization_mul (by positivity) (by positivity),
-      Finsupp.add_apply, hzero, add_zero, hnum]
+      add_apply, hzero, add_zero, hnum]
   have h7K : (Nat.card K).factorization 7 = 1 := by
     obtain ⟨m, hm⟩ : ∃ m, Nat.card ↥(CFSG.pCore 2 ↥K) = 2 ^ m :=
       IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥K))
@@ -63,7 +63,7 @@ theorem exists_sylow_seven_main
           rw [CFSG.GH74.card_of_lieModel_twistedB2 h, CFSG.Open.ordSuzuki]; norm_num)
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K), hm]
     rcases hbar with hb | hb <;>
-      rw [hb, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply, hzero,
+      rw [hb, Nat.factorization_mul (by positivity) (by positivity), add_apply, hzero,
         add_zero] <;>
       decide +kernel
   have h7inf : (Nat.card (L ⊓ K : Subgroup G)).factorization 7 = 0 := by
@@ -77,12 +77,12 @@ theorem exists_sylow_seven_main
       (card_sup_mul_card_inf_of_le_normalizer (A := L) (C := K)
         (calC_le_normalizer_of_ne ctx.memC hKcalM hKne.symm))
     rw [show K ⊔ L = L ⊔ K by rw [sup_comm], Nat.factorization_mul (Nat.card_pos.ne')
-      (Nat.card_pos.ne'), Finsupp.add_apply, Nat.factorization_mul (Nat.card_pos.ne')
-      (Nat.card_pos.ne'), Finsupp.add_apply, h7L, h7K, h7inf] at hfac
+      (Nat.card_pos.ne'), add_apply, Nat.factorization_mul (Nat.card_pos.ne')
+      (Nat.card_pos.ne'), add_apply, h7L, h7K, h7inf] at hfac
     omega
   have hX7 : IsPGroup 7 X := IsPGroup.of_card (n := 1) (by rw [hXcard, pow_one])
   obtain ⟨R, hRsyl, hXR⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge (K := D.M) (hXK.trans hKM) hX7
+    RankThreeTheoremC.zje_exists_isSylowOf_ge (K := D.M) (hXK.trans hKM) hX7
   have hRM : R ≤ D.M := hRsyl.le
   have hRK : R ≤ L ⊔ K := by
     rw [← hmain]

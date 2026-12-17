@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S511SPath
 public import CFSG.Quasithin.MS93.S510S2E
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -224,7 +225,7 @@ theorem step2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h53 : S53) (h54 : S54)
     rw [hH, Subgroup.commutator_comm]
     exact commutator_le_left_of_le_normalizer hUn
   have hHV : H ≤ Vv _ (P (2 * j + 2 + b)) := hHE'.trans inf_le_left
-  obtain ⟨α₀, hc₀, hβ₀⟩ := exists_isCritical_geo _ hyp hb0 (isMVtx_baseA (puAmalgam h.le))
+  obtain ⟨α₀, hc₀, hβ₀⟩ := exists_isCritical_geo _ hyp hb0 (PU.isMVtx_baseA (puAmalgam h.le))
     (adj_baseA_baseB _)
   obtain ⟨l₀, hl₀⟩ := h56all α₀ hc₀ hβ₀
   have hJall : ∀ (δ : Vtx (puAmalgam h.le)) (l : Submodule F (MSP.V4 F)),
@@ -299,7 +300,7 @@ theorem false_of_gt6 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h53 : S53) (h54
   have hC := h.centHyp
   have hb4 : 4 < critDist (puAmalgam h.le) := by omega
   have hb2 : 2 < critDist (puAmalgam h.le) := by omega
-  obtain ⟨α', hcα⟩ := exists_isCritical_of_isMVtx _ hyp (isMVtx_baseA (puAmalgam h.le))
+  obtain ⟨α', hcα⟩ := exists_isCritical_of_isMVtx _ hyp (PU.isMVtx_baseA (puAmalgam h.le))
   obtain ⟨s, -, hch, hgood⟩ := exists_isChain_goodF h32 hX2 h52 h54 h56f h59 h hmin hb4 hd
     h56all hcα 4
   have hdd := hch.dist_eq

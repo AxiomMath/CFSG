@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcRawFixWeyl
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcRawFixWeylOneData
 public import CFSG.LocalAnalysis.StandardType.GGQ2InLLeafExcCheck
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,8 +107,6 @@ theorem toV_apply (l : List ℕ) (k : Fin (dim 1)) : toV l k = (l.getD k 0 : ZMo
 theorem rootOf_val {j : ℕ} (hj : j < 24) : (rootOf j : ℕ) = j := Nat.mod_eq_of_lt hj
 
 theorem rootOf_coe (i : Root 1) : rootOf i = i := Fin.ext (rootOf_val i.isLt)
-
-theorem three_eq_zero : (3 : ZMod 3) = 0 := by decide
 
 theorem getD_mk4 {α : Type} (f : ℕ → α) (d : α) {k : ℕ} (hk : k < 4) :
     (mk4 f).getD k d = f k := by
@@ -258,12 +257,12 @@ theorem root_eq_zero_of_gammaOK {g : V 1 ≃ₗ[ZMod 3] V 1} {M : List (List ℕ
   have hfun : root 1 (rootOf j) + Check.dualOf 1 (decV γ) =
       (Check.dualOf 1 (decV γ)).comp g.toLinearMap := by
     refine (Pi.basisFun (ZMod 3) (Fin (dim 1))).ext fun k => ?_
-    rw [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, Pi.basisFun_apply, hM k,
+    rw [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Pi.basisFun_apply, hM k,
       root_single, rootOf_val hj, hk k k.isLt, ZMod.natCast_mod,
       ← sub_add_cancel (toV (M.getD k [])) (Pi.single k 1), ← toV_subE, map_add, toV,
       Check.dualOf_vecOfList, dotD_dim_one]
   have h := LinearMap.congr_fun hfun v
-  rw [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, hv] at h
+  rw [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hv] at h
   linear_combination h
 
 theorem wordOf_spec {M : List (List ℕ)} : ∀ {c : List ℕ}, certAOK M c = true →

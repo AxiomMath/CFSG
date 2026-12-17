@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S14SMKLift
 public import CFSG.LargeExtraspecial.S14SMKDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -94,7 +95,7 @@ theorem mem_QG_of_fix_C8
     have hXQ : (X : G) ∉ S.QG := fun h => hYQ (by
       have := conj_mem_QG_inv hcM h
       rwa [hX, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, show (⟨c, hcM⟩ : S.M) =
-        (⟨c, hcM⟩ : S.M) from rfl, conj_conj] at this)
+        (⟨c, hcM⟩ : S.M) from rfl, conj_cancel_left] at this)
     obtain ⟨s, hs, hXs⟩ := h4 (X : G) hXz X.2 hXQ
     have hXA : Phi S φ X = A * tvEquiv r * A⁻¹ := by
       rw [hX, map_mul, map_mul, map_inv, hYr]
@@ -284,7 +285,7 @@ theorem smithE23a_of_model
     conj_mem_M g.2 hx
   have hconjQ : ∀ {x : G}, x ∉ S.QG → (g : G) * x * (g : G)⁻¹ ∉ S.QG := fun hx h => hx (by
     have := conj_mem_QG_inv g.2 h
-    rwa [conj_conj] at this)
+    rwa [conj_cancel_left] at this)
   have h3' : orderOf ((g : G) * t * (g : G)⁻¹ * ((g : G) * u * (g : G)⁻¹)) = 3 := by
     rw [show (g : G) * t * (g : G)⁻¹ * ((g : G) * u * (g : G)⁻¹) =
       MulAut.conj (g : G) (t * u) by rw [MulAut.conj_apply]; group, MulEquiv.orderOf_eq]

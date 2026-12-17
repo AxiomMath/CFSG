@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzThreeBase
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.AbelianSylow
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzOuter
 public import Certificates.Certificate13637
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Kernel.SuzThree13637.HypFacts
 
 public section
 
@@ -15,26 +17,16 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Proving CFSG.Monster.B.Co2 CFSG.M
   CFSG.Certificates CFSG.Certificates.Native CFSG.RankThree.Native CFSG.RankThree.PartOne
   CFSG.Monster.B.Fischer CFSG.Monster.B.Mathieu CFSG.Sporadic.Schreier.Co3.Native
   CFSG.RankThree.PartTwo.Sec4.Item434SporE81
-open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_check smallChain_valid
-  smallChain_baseCount smallChain_originalSubgroup mem_suzM_iff_siftA suzM_card_chain
-  smallStrongArrs smallBaseNat)
+open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_valid
+  smallChain_baseCount smallChain_originalSubgroup mem_suzM_iff_siftA smallStrongArrs smallBaseNat)
 
 section D
 
 theorem rep_dGen {i : ℕ} (hi : i < 5) : Rep 1782 (dGens ())[i]! (dPerm ⟨i, hi⟩) :=
   rep_of_validA (Certificates.certificate13637.2.2.1 i hi).1
 
-theorem dPerm_pow (i : Fin 5) : dPerm i ^ 3 = 1 :=
-  (Certificates.certificate13637.2.2.1 i i.2).2.2
-
-theorem dPerm_comm (i j : Fin 5) : Commute (dPerm i) (dPerm j) :=
-  Certificates.certificate13637.2.2.2.1 i i.2 j j.2
-
-theorem dPerm_mem (i : Fin 5) : dPerm i ∈ suzM :=
-  (Certificates.certificate13637.2.2.1 i i.2).2.1
-
 @[expose] noncomputable def φ : Multiplicative (Fin 5 → ZMod 3) →* Equiv.Perm (Fin 1782) :=
-  Co3T.vecProdHom dPerm dPerm_comm dPerm_pow
+  Co3T.vecProdHom dPerm KD.SuzThree13637.dK_comm KD.SuzThree13637.dK_pow
 
 theorem φ_apply (a : Fin 5 → ZMod 3) : φ (Multiplicative.ofAdd a) = Co3T.vecProd dPerm a := rfl
 
@@ -83,7 +75,7 @@ theorem Dg_pow_three : ∀ x ∈ Dg, x ^ 3 = 1 := by
 
 theorem card_Dg : Nat.card Dg = 243 := by
   rw [Dg, MonoidHom.range_eq_map, Subgroup.card_map_of_injective φ_injective, Subgroup.card_top,
-    Co3T.card_vec]
+    ggKGTr_card_multiplicative]
   norm_num
 
 theorem isPGroup_Dg : IsPGroup 3 ↥Dg := IsPGroup.of_card (n := 5) (by rw [card_Dg]; norm_num)
@@ -92,7 +84,7 @@ theorem Dg_le : Dg ≤ suzM := by
   rintro _ ⟨a, rfl⟩
   change Co3T.vecProd dPerm a.toAdd ∈ suzM
   rw [vecProd_eq]
-  have h := dPerm_mem
+  have h := KD.SuzThree13637.dK_mem
   exact suzM.mul_mem (suzM.pow_mem (h 0) _) (suzM.mul_mem (suzM.pow_mem (h 1) _)
     (suzM.mul_mem (suzM.pow_mem (h 2) _) (suzM.mul_mem (suzM.pow_mem (h 3) _)
       (suzM.pow_mem (h 4) _))))
@@ -256,7 +248,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_y {s : ↥suzM}
       exact centralizer_pow_two_eq yPerm_pow
   have hmap := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective 3
     suzM.subtype suzM.subtype_injective (Subgroup.centralizer ({s} : Set ↥suzM))
-  have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
+  have hc := map_inf_centralizer_singleton
     suzM.subtype suzM.subtype_injective ⊤ s
   rw [top_inf_eq, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at hc
   have hsub : suzM.subtype s = (s : Equiv.Perm (Fin 1782)) := rfl
@@ -312,3 +304,121 @@ theorem sporadicOnePairHolds_Suz_three :
   ⟨sporadicOPrimeHolds_Suz_three, sporadicOuterHolds_Suz_three⟩
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.Native
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
+open CFSG.Sporadic.SuzOddCore (suzM suzT suzEquivM suzM_le_suzT)
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.RonanK432.suz_yPerm_ne_one : yPerm ≠ 1 := fun h1 => by
+  have := (eqA_iff rep_y rep_idA).2 h1
+  rw [cCheck_parts.2.2.2.1] at this
+  exact absurd this (by decide)
+
+end CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy
+open CFSG.Monster.B.Co2
+open CFSG.RankThree.Native
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
+open CFSG.HardMathSupport.Solomon.Coordinator.SuzPump
+open CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Sporadic.SuzOddCore (suzM suzT suzEquivM suzM_le_suzT)
+
+public theorem okP_spec {g : Array ℕ} (h : okP (levels ()) g = true) :
+    Rep 1782 g (permOfArr 1782 g) ∧ permOfArr 1782 g ∈ suzM := by
+  simp only [okP, Bool.and_eq_true] at h
+  exact ⟨rep_of_validA h.1, mem_suzM_of_inP (rep_of_validA h.1) h.2⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711d
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT (yPerm yPerm_mem yPerm_pow Cy_eq Tg card_Tg Tg_elemAbelian)
+open CFSG.Sporadic.SuzOddCore (suzM suzEquivM)
+
+public theorem suz_card_centralizer_y :
+    Nat.card (Subgroup.centralizer ({(⟨yPerm, yPerm_mem⟩ : ↥suzM)} : Set ↥suzM)) = 3240 := by
+  obtain ⟨hC, hCcard⟩ := Cy_eq
+  have h1 : Nat.card ↥(Subgroup.centralizer ({yPerm} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) = 3240 :=
+    hC ▸ hCcard
+  rw [← Subgroup.card_map_of_injective suzM.subtype_injective, map_centralizer_subtype']
+  exact h1
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711d
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.Native
+open CFSG.Monster.B.Fischer
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
+open CFSG.HardMathSupport.Solomon.Coordinator.SuzPump
+open CFSG.Sporadic.SuzOddCore (suzM suzT suzEquivM suzM_le_suzT)
+
+public theorem fuseCheckG_sound {tab ts ns : Array (Array ℕ)} {xA y x1 : Array ℕ}
+    {Y X1 : Equiv.Perm (Fin 1782)} (hY : Rep 1782 y Y) (hX1 : Rep 1782 x1 X1)
+    {cs : ℕ → ArrCert} (h : fuseCheckG (levels ()) tab ts ns xA y x1 cs = true) :
+    Rep 1782 xA (permOfArr 1782 xA) ∧ permOfArr 1782 xA ∈ suzM ∧ permOfArr 1782 xA ^ 3 = 1 ∧
+    permOfArr 1782 xA ≠ 1 ∧
+    (∀ i < 6, ∀ k < (cs i).pts.size, ∀ p : Equiv.Perm (Fin 1782),
+      Rep 1782 (cs i).pts[k]! p → p ^ 3 = 1 → p ≠ 1 →
+        ∃ n ∈ suzM, n * p * n⁻¹ = permOfArr 1782 xA ∨ n * p * n⁻¹ = Y) ∧
+    (∀ k < (cs 0).pts.size, ∀ p : Equiv.Perm (Fin 1782), Rep 1782 (cs 0).pts[k]! p →
+      p ^ 3 = 1 → p ≠ 1 → p * X1 ≠ X1 * p) := by
+  simp only [fuseCheckG, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨hxA, hx3⟩, hx1⟩, hrows⟩, hcov⟩ := h
+  obtain ⟨hXr, hXm⟩ := YS08.SuzCopy.okP_spec hxA
+  have hX3 : permOfArr 1782 xA ^ 3 = 1 :=
+    (eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hXr 3) rep_idA).1 hx3
+  have hXne : permOfArr 1782 xA ≠ 1 := fun h1 => by
+    have := (eqA_iff hXr rep_idA).2 h1
+    rw [this] at hx1
+    exact absurd hx1 (by decide)
+  have hrow : ∀ j < tab.size, ∃ T N : Equiv.Perm (Fin 1782), Rep 1782 ts[j]! T ∧ N ∈ suzM ∧
+      (N * T * N⁻¹ = permOfArr 1782 xA ∨ N * T * N⁻¹ = Y) := by
+    intro j hj
+    have hr := allLt_spec hrows hj
+    simp only [Bool.and_eq_true] at hr
+    obtain ⟨⟨hts, hns⟩, heq⟩ := hr
+    obtain ⟨hTr, -⟩ := YS08.SuzCopy.okP_spec hts
+    obtain ⟨hNr, hNm⟩ := YS08.SuzCopy.okP_spec hns
+    have hc := rep_conjA (g := ns[j]!) (y := ts[j]!) (YS08.SuzCopy.validA_of_okP hns) hTr
+    refine ⟨permOfArr 1782 ts[j]!, permOfArr 1782 ns[j]!, hTr, hNm, ?_⟩
+    unfold repOf at heq
+    split_ifs at heq with hr0
+    · exact Or.inl ((eqA_iff hc hXr).1 heq)
+    · exact Or.inr ((eqA_iff hc hY).1 heq)
+  refine ⟨hXr, hXm, hX3, hXne, ?_, ?_⟩
+  · intro i hi k hk p hp hp3 hp1
+    have hik := allLt_spec (allLt_spec hcov hi) hk
+    simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hik
+    rcases hik with (h1 | h2) | ⟨h3, -⟩
+    · rw [(eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hp 3) rep_idA).2 hp3] at h1
+      exact absurd h1 (by decide)
+    · exact absurd ((eqA_iff hp rep_idA).1 h2) hp1
+    · obtain ⟨j, hj, hjj⟩ := Co2T.anyLt_true h3
+      simp only [Bool.and_eq_true, beq_iff_eq] at hjj
+      obtain ⟨T, N, hTr, hNm, hNT⟩ := hrow j hj
+      have hpT : p = T := (eqA_iff hp hTr).1 hjj.2
+      subst hpT
+      exact ⟨N, hNm, hNT⟩
+  · intro k hk p hp hp3 hp1 hcomm
+    have hik := allLt_spec (allLt_spec hcov (by norm_num : 0 < 6)) hk
+    simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hik
+    rcases hik with (h1 | h2) | ⟨-, h4⟩
+    · rw [(eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hp 3) rep_idA).2 hp3] at h1
+      exact absurd h1 (by decide)
+    · exact absurd ((eqA_iff hp rep_idA).1 h2) hp1
+    · simp only [bne_iff_ne, ne_eq, not_true_eq_false, false_or] at h4
+      have hc := (commA_iff hp hX1).2 hcomm
+      rw [hc] at h4
+      exact absurd h4 (by decide)
+
+end CFSG.HardMathSupport.Solomon.Coordinator

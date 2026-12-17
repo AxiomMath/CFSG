@@ -143,7 +143,7 @@ theorem FpfNonab.center_le_sup (h : FpfNonab S ρ) {x : S} (hx : orderOf x = 4) 
     center S ≤ zpowers x ⊔ zpowers (ρ x) := by
   classical
   have ha_mem : x * x ∈ center S := h.sq_mem x
-  have hb_mem : ρ (x * x) ∈ center S := rho_mem_center ρ ha_mem
+  have hb_mem : ρ (x * x) ∈ center S := CFSG.aut_mem_center ρ ha_mem
   have ha2 : (x * x) * (x * x) = 1 := h.sq_center (x * x) ha_mem
   have hb2 : (ρ (x * x)) * (ρ (x * x)) = 1 := h.sq_center (ρ (x * x)) hb_mem
   have ha1 : x * x ≠ 1 := by

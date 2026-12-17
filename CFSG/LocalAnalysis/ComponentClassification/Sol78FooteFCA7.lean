@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78FooteFCB
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -112,9 +113,9 @@ theorem cycleType_pairCompl : pairCompl.cycleType = Multiset.replicate 3 2 := by
   have hord : orderOf pairCompl = 2 := orderOf_eq_prime (by rw [sq]; exact hsq) h1
   obtain ⟨n, hn⟩ := cycleType_prime_order (by rw [hord]; exact Nat.prime_two)
   rw [hord] at hn
-  have hsupp : pairCompl.support = Finset.univ := by
+  have hsupp : pairCompl.supportFinset = Finset.univ := by
     ext s
-    simp [mem_support, hne s]
+    simp [mem_supportFinset_iff, hne s]
   have h2 := sum_cycleType pairCompl
   rw [hn, Multiset.sum_replicate, smul_eq_mul, hsupp, Finset.card_univ, card_pair4] at h2
   rw [hn, show n + 1 = 3 by omega]
@@ -200,7 +201,7 @@ theorem exists_alternatingFour_commute {π : Perm (Fin 7)} (h2 : π * π = 1)
       _ = σ * (x : Perm (Fin 7)) * σ⁻¹ * (σ * π₀ * σ⁻¹) := by group
   rcases cycleType_of_odd_involution h2 hodd with h | h
   · refine key (swap 0 1) (isConj_iff_cycleType_eq.mpr ?_) ?_
-    · rw [h, (isCycle_swap (by decide)).cycleType, card_support_swap (by decide)]
+    · rw [h, (isCycle_swap (by decide)).cycleType, card_supportFinset_swap (by decide)]
       rfl
     · obtain ⟨hinj, hA, hc⟩ := four_facts
       exact exists_alternatingFour_of_hom hinj hA hc
@@ -220,7 +221,7 @@ theorem fieldCentralizer_a_alt7 {Y : Type} [Group Y] (e : Y ≃* alternatingGrou
       have hA : π ∈ alternatingGroup (Fin 7) := mem_alternatingGroup.mpr h
       refine ⟨e.symm ⟨π, hA⟩, ?_⟩
       apply (MulAut.congr e).injective
-      rw [← hπ, AutL2Facts.a7Conj_of_mem hA, AutL2Facts.congr_conj_eq, MulEquiv.apply_symm_apply]
+      rw [← hπ, AutL2Facts.a7Conj_of_mem hA, congr_conj_eq, MulEquiv.apply_symm_apply]
     · exact h
   have h2 : π * π = 1 := by
     apply LocalAnalysis.ComponentInitial.AlternatingFourGroup.eq_one_of_forall_commute_alternating

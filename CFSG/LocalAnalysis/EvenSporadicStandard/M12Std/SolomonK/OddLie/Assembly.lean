@@ -38,6 +38,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.BasicSylow
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,7 +63,7 @@ theorem false_of_PSL {n p f : ℕ} (hS : ∀ S : Sylow 2 F, ElemFactsIn (S : Sub
   · obtain ⟨h4, h16'⟩ := psl_four_of_two_part hm.1 hp2 hN (factorization_card_two hS)
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm
     obtain ⟨x, hx⟩ := exists_orderOf_sixteen_PSL_four
-      (two_ne_zero_of_card_eq_odd_prime_pow hp hp2 hK) (by rwa [hK]) (by rwa [hK])
+      (two_ne_zero_of_card_eq hp hp2 hK) (by rwa [hK]) (by rwa [hK])
     exact h16 (e.symm x) (by rw [MulEquiv.orderOf_eq]; exact hx)
   · have := twoRank_le_four_of_PSL_five hp2 hm
     omega

@@ -51,6 +51,7 @@ public import CFSG.Quasithin.Background.A3Structure36BCommon
 public import CFSG.Quasithin.Background.A3Structure36BStar
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -104,7 +105,7 @@ theorem not_isDelta5_perfectCore_d4
       _ ≤ 2 ^ (3 * f) := Nat.pow_le_pow_right (by norm_num) (by omega)
   refine not_isDelta5_perfectCore_of_equiv e ?_
   refine not_isDelta5_perfectCore_parabolic hU₀ (triality_residualOvergroupsAt σ) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine not_isDelta5_perfectCore_subgroupOf_of (graphFixedParabolic_le _ _ _ _) ?_
   have hcases : ∀ i : Fin TwistTag.D4.foldedTag.rank, i = D4.fa0 ∨ i = D4.fa1 := by decide
   rcases hcases (d4Index j) with h | h

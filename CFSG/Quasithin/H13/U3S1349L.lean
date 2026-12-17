@@ -6,6 +6,9 @@ public import CFSG.Quasithin.H13.U3S1349F
 public import CFSG.Quasithin.H13.A6S1349Local
 public import CFSG.Quasithin.H13.NQS134Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -132,21 +135,6 @@ theorem s134_sup_parabolics (h1222 : Stmt12_2_2) (S : A6.Setting134 G T L V)
   · exact h
 
 omit [Finite G] in
-theorem le_normalizer_of_conj_mem' {B K : Subgroup G} (h : ∀ x ∈ B, ∀ k ∈ K, x * k * x⁻¹ ∈ K) :
-    B ≤ normalizer (K : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨h x hx k, fun hk => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hk
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mem_centralizer_of_le_centralizer {x : G} {H : Subgroup G}
-    (h : H ≤ centralizer ({x} : Set G)) : x ∈ centralizer (H : Set G) :=
-  mem_centralizer_iff.2 fun _ hg => mem_centralizer_singleton_iff.1 (h hg)
-
-omit [Finite G] in
 theorem cZ_sup_eq (T X : Subgroup G) :
     cZ T (X ⊔ T) = quasithinOmegaOneCenter T ⊓ centralizer (X : Set G) := by
   refine le_antisymm (inf_le_inf_left _ (centralizer_le (SetLike.coe_subset_coe.2 le_sup_left)))
@@ -170,7 +158,7 @@ theorem s134_oThree_L2T (S : A6.Setting134 G T L V)
   · rw [oThreePrimeResidual, closure_le]
     rintro x ⟨hx, k, hk⟩
     rw [← s134_oTwoRes_L2T S]
-    exact mem_oTwoRes_of_odd hx (Odd.pow (by decide)) hk
+    exact A6.mem_oTwoRes_of_odd hx (Odd.pow (by decide)) hk
   · have hgen : ∀ x ∈ L ⊓ normalizer (v2Of S : Set G), (∃ m : ℕ, Odd m ∧ x ^ m = 1) →
         x ^ 3 = 1 := by
       rintro x hx ⟨m, hm, hxm⟩
@@ -253,7 +241,7 @@ theorem input1349Local_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : Theo
     intro hbot
     have hzmem : z ∈ Gz := mem_centralizer_singleton_iff.mpr rfl
     have hle : zpowers z ≤ pCoreOf 2 Gz := by
-      refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+      refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
         (zpowers_le.mpr hzmem) ?_ ?_
       · refine (normal_subgroupOf_iff_le_normalizer (zpowers_le.mpr hzmem)).2 fun y hy => ?_
         refine Subgroup.centralizer_le_normalizer _ ?_
@@ -323,7 +311,7 @@ theorem input1349Local_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : Theo
       rw [← pow_two]
       exact hred.2.2.1.2 v hv
     have hOI : pCoreOf 2 I ≤ centralizer (VZ T Gz : Set G) := by
-      refine (pCoreOf_le_pCoreOf hIGz hGzI).trans ?_
+      refine (S1549D.pCoreOf_le_pCoreOf_of_normalizes hIGz hGzI).trans ?_
       refine hred.2.2.2 _ (LieType.BorelTits.pCoreOf_le 2 Gz)
         (LieType.BorelTits.le_normalizer_pCoreOf 2 Gz) fun d hd => ?_
       obtain ⟨k, hk⟩ := LieType.BorelTits.pCoreOf_isPGroup 2 Gz ⟨d, hd⟩
@@ -444,7 +432,7 @@ theorem input1349Local_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : Theo
       have hcomm := hi.2.1
       rw [hK2] at hcomm
       have hL2N : l2Of S ≤ normalizer (oTwoRes (I ⊔ T) : Set G) := by
-        refine le_normalizer_of_conj_mem' fun l hl k hk => ?_
+        refine CFSG.le_normalizer_of_conj fun l hl k hk => ?_
         have hlk : ⁅l, k⁆ ∈ ⁅oTwoRes (I ⊔ T), l2Of S⁆ := by
           rw [commutator_comm]
           exact commutator_mem_commutator hl hk
@@ -512,7 +500,7 @@ theorem input1349Local_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : Theo
     rw [hT']
     have hJT : thompsonJ T ≤ T := iSup₂_le fun _ hA => hA.1
     have hT1 : T ≠ ⊥ := fun h => S.irr.2.1 (le_bot_iff.1 (h ▸ S.V_le_T))
-    have hJ1 : thompsonJ T ≠ ⊥ := S1414.thompsonJ_ne_bot hT2 hT1
+    have hJ1 : thompsonJ T ≠ ⊥ := thompsonJ_ne_bot' hT2 hT1
     have hJ2 : IsPGroup 2 ↥(thompsonJ T) := hT2.to_le hJT
     set X := normalizer (thompsonJ T : Set G) with hX
     have hXO : pCoreOf 2 X ≠ ⊥ := fun h =>

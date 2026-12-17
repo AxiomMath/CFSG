@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongInvolutionData
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem centralizer_mk_oddCore_of_sq {w : C} (hw : w ^ 2 = 1) :
           left_inv := fun m => by apply Subtype.ext; simp
           right_inv := fun k => by apply Subtype.ext; simp }
     have hodd : Odd (Nat.card α) := by
-      rw [hcard]; exact CFSG.ABGDGroups.odd_card_oddCore C
+      rw [hcard]; exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C
     let f : α → α := fun m => ⟨w * m.1 * w⁻¹, by
       have h1 : (QuotientGroup.mk' (CFSG.oddCore C)) (w * m.1 * w⁻¹) =
           (QuotientGroup.mk' (CFSG.oddCore C)) w * (QuotientGroup.mk' (CFSG.oddCore C)) m.1 *

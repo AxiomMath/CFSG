@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A4FourQuot
 public import CFSG.Quasithin.Background.A4Local
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -152,7 +153,7 @@ theorem imageOTwoQuot_O2Fstar (K : Subgroup G) :
     imageOTwoQuot K ((O2Fstar ↥K).map K.subtype) =
       CFSG.generalizedFitting (OTwoQuot K) := by
   unfold imageOTwoQuot O2Fstar
-  rw [A4.subgroupOf_map_subtype']
+  rw [subgroupOf_subtype_map]
   exact Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) _
 
 theorem a4_4_3 {H K X : Subgroup G} (hOX : pCoreOf 2 H ≤ X) (hXHK : X ≤ H ⊓ K)
@@ -180,3 +181,115 @@ theorem a4_4_3 {H K X : Subgroup G} (hOX : pCoreOf 2 H ≤ X) (hXHK : X ≤ H �
 end Finite
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
+
+omit [Finite G] in
+public theorem normal_image_of_normalizes {K : Subgroup G} (hKM : K ≤ M)
+    (hK : M ≤ Subgroup.normalizer (K : Set G)) : (imageOTwoQuot M K).Normal := by
+  have : (K.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mpr hK
+  exact Subgroup.Normal.map this (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.QA12
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
+
+omit [Finite G] in
+public theorem imageOTwoQuot_self (K : Subgroup G) : imageOTwoQuot K K = ⊤ := by
+  unfold imageOTwoQuot
+  rw [Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
+
+end CFSG.Quasithin.QA12
+
+namespace CFSG.Quasithin.H13.N1246
+open CFSG.Quasithin
+open scoped IsMulCommutative Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem oTwoUpper_conjSub (g : G) (X : Subgroup G) :
+    oTwoUpper (B6.conjSub g X) = B6.conjSub g (oTwoUpper X) :=
+  oTwoUpper_map (MulAut.conj g).toMonoidHom X
+
+end CFSG.Quasithin.H13.N1246
+
+namespace CFSG.Quasithin.SBc13
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.C1Pack153.relIndex_pCoreOf_eq_card_quot (X : Subgroup G) :
+    (pCoreOf 2 X).relIndex X = Nat.card (OTwoQuot X) := by
+  have h : (pCoreOf 2 X).subgroupOf X = CFSG.Open.pCore 2 ↥X :=
+    Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
+  rw [Subgroup.relIndex, h]
+  rfl
+
+end CFSG.Quasithin.SBc13
+
+namespace CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
+
+omit [Finite G] in
+public theorem isPGroup_image_of_le {X : Subgroup G} (hXM : X ≤ M) (hX : IsPGroup 2 X) :
+    IsPGroup 2 (imageOTwoQuot M X) :=
+  (A4.isPGroup_subgroupOf_of_le hXM hX).map _
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem imageOTwoQuot_sup {M X Y : Subgroup G} (hX : X ≤ M) (hY : Y ≤ M) :
+    imageOTwoQuot M (X ⊔ Y) = imageOTwoQuot M X ⊔ imageOTwoQuot M Y := by
+  have h1 : (X ⊔ Y).subgroupOf M = X.subgroupOf M ⊔ Y.subgroupOf M := by
+    apply Subgroup.map_injective M.subtype_injective
+    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le (sup_le hX hY),
+      Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
+  unfold imageOTwoQuot
+  rw [h1, Subgroup.map_sup]
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.S1421QA17
+open CFSG.Open
+
+public theorem card_eq_card_oTwoQuot_mul {G : Type} [Group G] (H : Subgroup G) :
+    Nat.card H = Nat.card (OTwoQuot H) * Nat.card (pCoreOf 2 H) := by
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.Open.pCore 2 ↥H)
+  have h2 : Nat.card (pCoreOf 2 H) = Nat.card (CFSG.Open.pCore 2 ↥H) := by
+    unfold pCoreOf
+    exact Subgroup.card_map_of_injective H.subtype_injective
+  rw [h2]
+  exact h1
+
+end CFSG.Quasithin.S1421QA17
+
+namespace CFSG.Quasithin.Fan86
+open CFSG.Open
+open CFSG.QuasithinUnique
+open CFSG.LieType.BorelTits
+variable {G : Type*} [Group G]
+
+public theorem charTwo_top_of_charTwo (L : Subgroup G) (h : CharTwo L) : CharTwo (⊤ : Subgroup ↥L) := by
+  intro x hx
+  rw [F6.GoldAmL.pCoreOf_top_eq]
+  have hxc : (x : G) ∈ Subgroup.centralizer (pCoreOf 2 L : Set G) := by
+    intro y hy
+    have hy' : (⟨y, pCoreOf_le 2 L hy⟩ : ↥L) ∈ CFSG.Open.pCore 2 ↥L :=
+      (S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two L ⟨y, pCoreOf_le 2 L hy⟩).1 hy
+    have hxc' := hx.2
+    rw [F6.GoldAmL.pCoreOf_top_eq] at hxc'
+    have := Subgroup.mem_centralizer_iff.mp hxc' _ hy'
+    exact congrArg Subtype.val this
+  exact (S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two L x).1 (h ⟨x.2, hxc⟩)
+
+end CFSG.Quasithin.Fan86

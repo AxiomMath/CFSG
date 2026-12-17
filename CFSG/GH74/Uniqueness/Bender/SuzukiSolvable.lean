@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Bender.Sylow2Basic
 public import CFSG.GH74.Uniqueness.Bender.SuzukiOdd
 public import CFSG.GH74.Uniqueness.SE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -20,7 +22,7 @@ theorem BenderType.exists_sylow_centralizer_eq
     ∃ Q : Sylow 2 K, y ∈ (Q : Subgroup K) ∧ centralizer ({y} : Set K) = (Q : Subgroup K) := by
   have he := h.e_eq_one_of_two
   subst he
-  obtain ⟨Q, hQ⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hy).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (isPGroup_two_zpowers_of_mul_self hy).exists_le_sylow
   have hyQ : y ∈ (Q : Subgroup K) := hQ (Subgroup.mem_zpowers y)
   obtain ⟨t, hc⟩ := h.exists_benderCore Q
   exact ⟨Q, hyQ, hc.centralizer_eq_of_e_one (hc.mem_rootCenter_of_mul_self hyQ hy) hy1⟩
@@ -81,7 +83,7 @@ theorem BenderType.isStronglyEmbedded_normalizer_sylow
       intro T hT2 hyT t ht
       have hts : t * t = 1 := hexpT T hT2 t ht
       have hty : t * (x : J) * (t * (x : J)) = 1 := hexpT T hT2 _ (T.mul_mem ht hyT)
-      have hcomm : t * (x : J) = (x : J) * t := comm_of_mul_self_eq_one hts hysq hty
+      have hcomm : t * (x : J) = (x : J) * t := comm_of_sq_eq_one hts hysq hty
       have hmem : (t : K) ∈ centralizer ({((x : J) : K)} : Set K) := by
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact congrArg Subtype.val hcomm
@@ -133,7 +135,7 @@ theorem BenderType.false_of_isStronglyEmbedded
     have hE : CFSG.Open.IsElemAbelian 2 E := by
       refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
       · apply Subtype.ext
-        exact comm_of_mul_self_eq_one (hEsq _ x.2) (hEsq _ y.2) (hEsq _ (E.mul_mem x.2 y.2))
+        exact comm_of_sq_eq_one (hEsq _ x.2) (hEsq _ y.2) (hEsq _ (E.mul_mem x.2 y.2))
       · rw [sq]
         exact hEsq x hx
     have hEle : E ≤ involutionClosure ↥J := by
@@ -254,7 +256,7 @@ theorem BenderType.isSolvable_of_sq_eq_one
     have hSab : ∀ a b : S, a * b = b * a := by
       intro a b
       apply Subtype.ext
-      exact comm_of_mul_self_eq_one (hS _ a.2) (hS _ b.2) (hS _ (S.mul_mem a.2 b.2))
+      exact comm_of_sq_eq_one (hS _ a.2) (hS _ b.2) (hS _ (S.mul_mem a.2 b.2))
     have hSsolv : Group.IsSolvable S := Group.isSolvable_of_comm hSab
     have hQodd : Odd (Nat.card (J ⧸ (S : Subgroup J))) := by
       rw [← Subgroup.index]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinFinalRigid
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinModelA
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinModelD
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinModelF4
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -36,10 +37,6 @@ theorem exists_partner_of_mem_closure (φA φD : StatedSp 3 K →* G) (FA FD : S
     exact ⟨t⁻¹, by rw [map_inv, map_inv, ht1], by rw [map_inv, map_inv, ht2]⟩
 
 end Partner
-
-theorem exists_ringEquiv_sq_eq {K : Type} [Field K] [Finite K] [CharP K 2] :
-    ∃ ε : K ≃+* K, ∀ c : K, ε c ^ 2 = c :=
-  ⟨(frobeniusEquiv K 2).symm, fun c => frobeniusEquiv_symm_pow_p K 2 c⟩
 
 section Model
 

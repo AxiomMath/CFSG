@@ -5,6 +5,9 @@ public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpFour
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpThree
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +66,7 @@ theorem conjAut_pow_eight_of_commute_qMat [Finite K] (h3 : Nat.card K = 3) (k : 
       fromBlocks (qMat K k) 0 0 (-qMat K k) = fromBlocks (qMat K k) 0 0 (-qMat K k) *
         ((D : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) :
     conjAut 2 K (D ^ 2 ^ 3) = 1 := by
-  have h2 := two_ne_zero_of_three h3
+  have h2 := two_ne_zero_of_card_three h3
   set M := ((D : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) with hM
   have hblk := fromBlocks_of_commute_stdSkew h2 hDA
   have hdet : M.det ≠ 0 :=
@@ -127,12 +130,12 @@ theorem eq_one_skewSplit_three [Finite K] (h3 : Nat.card K = 3)
       MulAut.conj s * y * (MulAut.conj s)⁻¹ ∈ R) :
     ∀ y ∈ R, y = 1 := by
   have : Fintype K := Fintype.ofFinite K
-  have h2 := two_ne_zero_of_three h3
+  have h2 := two_ne_zero_of_card_three h3
   have hK : ringChar K ≠ 2 := fun h => h2 (by
     have := ringChar.spec K 2
     exact_mod_cast (this.2 (by rw [h])))
   have h3K : (3 : K) = 0 := by
-    have := FiniteField.cast_card_eq_zero K
+    have := Nat.cast_card_eq_zero K
     rwa [← Nat.card_eq_fintype_card, h3, Nat.cast_ofNat] at this
   set θ := (proj 2 K).comp (leviSL 2 K) with hθ
   have hθfix : ∀ e, conjAut 2 K (stdSkewGsp 2 K) (θ e) = θ e := fun e => by
@@ -186,7 +189,7 @@ theorem eq_one_skewSplit_three [Finite K] (h3 : Nat.card K = 3)
     eq_one_of_commute_leg_of_odd h3 le_rfl one_ne_zero hAA (neg_ne_zero.2 one_ne_zero)
       (hsqS _ _ _ hL₁ hf2 hf2) (fun D hDA hDS => ⟨3, conjAut_pow_eight_of_commute_fourMat h3 2
         (by rwa [coe_stdSkewGsp] at hDA) (by rwa [hL₁] at hDS)⟩)
-      (odd_orderOf_of_mem hRodd hx) (hRi x hx) hc.symm
+      (ABGTheoremB.odd_orderOf_of_mem hRodd hx) (hRi x hx) hc.symm
   have hfpf : ∀ (k : Fin 2) (q : SL(2, K)),
       ((leviSL 2 K q : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
         fromBlocks (qMat K k) 0 0 (-qMat K k) →
@@ -196,7 +199,7 @@ theorem eq_one_skewSplit_three [Finite K] (h3 : Nat.card K = 3)
       (hsqS _ _ _ hL (qMat_mul_self h3K k) (hq2 k)) (fun D hDA hDS =>
         ⟨3, conjAut_pow_eight_of_commute_qMat h3 k (by rwa [coe_stdSkewGsp] at hDA)
           (by rwa [hL] at hDS)⟩)
-      (odd_orderOf_of_mem hRodd hx) (hRi x hx) hc.symm
+      (ABGTheoremB.odd_orderOf_of_mem hRodd hx) (hRi x hx) hc.symm
   have hRb : R = ⊥ := eq_bot_of_four_group (s₁ := conjProjH (StatedSp 2 K) (leviSL 2 K q₁))
     (s₂ := conjProjH (StatedSp 2 K) (leviSL 2 K q₂)) (hsqm _ _ _ hL₁ hf2 hf2)
     (hsqm _ _ _ hL₂ (qMat_mul_self h3K 0) (hq2 0)) (fun x hx => hnorm q₁ x hx)

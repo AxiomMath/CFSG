@@ -14,9 +14,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Spec CFSG.Blueprint.NativeSporadic
 
 namespace CFSG.KC.Th.Spec.SylowPc
 
-theorem sylow_andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
 theorem pkMat_seed {M : ℕ} {l : List Char} (h : SeedS.decOK M l = true) :
     pkMat M = decode 2 248 1 (String.ofList l) := by
   rw [(decOK_sound h).2, CFSG.Sporadic.Th.rowsMatrix_rowsOf]

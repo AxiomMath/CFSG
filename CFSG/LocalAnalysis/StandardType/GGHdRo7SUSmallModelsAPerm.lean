@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsAAux
 public import CFSG.LocalAnalysis.StandardType.GGTypeAReflOverCoord
+import CFSG.Shared.Certificates.Data.SUSmallBase
 
 public section
 
@@ -11,20 +12,6 @@ open CFSG.StandardType
 open CFSG.StandardType.TypeAReflOver
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem hdRo7SmAAux_smDual_apply {m : ℕ} (w v : SMV m) : smDual w v = smDot w v := by
-  simp [smDual, smDot, Finset.sum_apply, smul_eq_mul]
-
-theorem hdRo7SmAAux_smDot_sub {m : ℕ} (w w' v : SMV m) :
-    smDot (w - w') v = smDot w v - smDot w' v := by
-  simp only [smDot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-
-theorem hdRo7SmAAux_smDot_single {m : ℕ} (a : Fin m) (v : SMV m) :
-    smDot (Pi.single a (1 : ZMod 3)) v = v a := by
-  rw [smDot, Finset.sum_eq_single a]
-  · simp
-  · intro b _ hb; rw [Pi.single_eq_of_ne hb, zero_mul]
-  · intro ha; exact absurd (Finset.mem_univ a) ha
 
 theorem hdRo7SmAAux_smDual_diff {m : ℕ} (a b : Fin m) (v : SMV m) :
     smDual (Pi.single a (1 : ZMod 3) - Pi.single b 1) v = v a - v b := by

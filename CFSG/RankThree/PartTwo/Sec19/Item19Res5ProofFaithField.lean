@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithTools
 public import CFSG.RankThree.PartTwo.Sec14.Item148RankProofField
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -15,12 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 open CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane (finite_mulAut_projectiveSL)
 
 variable {K : Type} [Field K]
-
-theorem coe_diagSL_eq (a b d : K) (h : a * b * d = 1) :
-    ((diagSL a b d h : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      diagonal ![a, b, d] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [diagSL]
 
 theorem diagonal_mul_comm (d e : Fin 3 → K) :
     diagonal d * diagonal e = diagonal e * diagonal d := by
@@ -75,7 +73,7 @@ theorem fixed_of_glAut_scalar {σ : K ≃+* K} {c : Kˣ}
     (h : glAut σ (GeneralLinearGroup.scalar (Fin 3) c) = GeneralLinearGroup.scalar (Fin 3) c) :
     σ (c : K) = c := by
   rw [glAut_scalar148] at h
-  have := scalar_injective148 h
+  have := Sec4.scalar_injective_three h
   exact congrArg Units.val this
 
 theorem twisted_torus_fixed {σ : K ≃+* K} (hσσσ : ∀ x, σ (σ (σ x)) = x) {P b : GL (Fin 3) K}
@@ -151,7 +149,7 @@ theorem closure_fix_eq_top_field {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     simpa [pow_succ] using this
   have hk3 : Nat.card k % 3 = 1 := by
     have h := hK
-    rw [← hcard, hkK, pow_three_mod_three148] at h
+    rw [← hcard, hkK, pow_three_mod_three] at h
     exact h
   set fσ := fieldAut 3 K σ with hfσ
   have hfσ3 : fσ ^ 3 = 1 := by rw [hfσ, ← map_pow, hσ3, map_one]
@@ -165,7 +163,7 @@ theorem closure_fix_eq_top_field {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     obtain ⟨j, hj⟩ := exists_isInnerAut_mul_pow_linear148 hp hf hcard hK hfσ3 (hB3 β hβ)
       (hBab _ hσB _ hβ) hfσin
     refine ⟨j % 3, Nat.mod_lt _ (by norm_num), B.mul_mem hβ (B.pow_mem hσB _), ?_⟩
-    rw [pow_mod_three_eq hfσ3]
+    rw [pow_mod3 hfσ3]
     exact hj
   have hA9 : 9 ≤ Nat.card A := by
     have hsurj : Function.Surjective (fun x : A × Fin 3 =>
@@ -210,7 +208,7 @@ theorem closure_fix_eq_top_field {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
       have hdet : GeneralLinearGroup.det (SpecialLinearGroup.toGL h) = 1 := by
         apply Units.ext
         simp
-      rw [det_glAut148, map_mul, det_scalar_three148, hdet, map_one, mul_one] at h1
+      rw [det_glAut148, map_mul, det_scalar_units, hdet, map_one, mul_one] at h1
       exact h1.symm
     obtain ⟨μ, hμ⟩ := exists_units_map_eq_mul hk hkK hk3 (c := c⁻¹)
       (by rw [inv_pow, hc3, inv_one])
@@ -272,7 +270,7 @@ theorem closure_fix_eq_top_field {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     rw [hH, Subgroup.mem_comap, Subgroup.mem_comap, hy, hg₂]
     exact ha₂A
   have hkF3 : 3 ∣ Nat.card k - 1 := by omega
-  have hζ := exists_isPrimitiveRoot_three hkF3
+  have hζ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hkF3
   have hfix_sl : ∀ g ∈ CFSG.RankThree.PartOne.CTP.slSub 3 k, fσ (proj 3 K g) = proj 3 K g :=
     fun g hg => fieldAut_proj_of_mem_slSub hk hg
   have hroot : ∀ P : GL (Fin 3) k, conjUnit (GeneralLinearGroup.map k.subtype P)
@@ -433,7 +431,7 @@ theorem closure_fix_eq_top_field {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
         exact hbB
     have hs1 : conjAut 3 K s ≠ 1 := by
       intro h1
-      obtain ⟨e, he⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff
+      obtain ⟨e, he⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le
         le_rfl s).1 h1
       have h2 : (e : K) • (PK : Matrix (Fin 3) (Fin 3) K) =
           PK * diagonal ![(ξ : K), (ξ : K) * w, (ξ : K) * w ^ 2] := by

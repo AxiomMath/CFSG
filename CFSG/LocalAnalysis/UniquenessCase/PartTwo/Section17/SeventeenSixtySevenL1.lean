@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.G2RootLineHol
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.NOfUniqueShapes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.NOfUniqueShapesSzSp
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem seventeen_sixtyseven_l1_false_of_shape {D : Data G} {V₀ V : Subgroup G
     False := by
   classical
   obtain ⟨r, hr, hrdvd⟩ := s13_exists_prime_dvd hs1
-  have hr7 : 7 ≤ r := s13_seven_le_of_dvd hs hr hrdvd
+  have hr7 : 7 ≤ r := CFSG.seven_le_of_prime_dvd_two_pow_sub_one hs hr hrdvd
   have hrdvdf : r ∣ 2 ^ f - 1 := hrdvd.trans (Nat.pow_sub_one_dvd_pow_sub_one (x := 2) hsf)
   have hLopp : L = Opp r D.M := (hmore.2 r hr (by omega) hrdvdf).1
   obtain ⟨B, hBB, hBcard, hBU⟩ :=

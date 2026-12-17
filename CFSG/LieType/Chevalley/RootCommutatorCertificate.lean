@@ -27,7 +27,7 @@ theorem negCheck_eq : ∀ τ : Tag, negCheck τ = true
   | .D4 => negCheck_D4
   | .E6 => negCheck_E6
   | .E7 => negCheck_E7
-  | .E8 => negCheck_E8
+  | .E8 => CertificateChecks.Batch3951.negCheck_E8_16
 
 theorem tableCheck_eq
     : ∀ τ : Tag, tableCheck τ = true
@@ -36,7 +36,7 @@ theorem tableCheck_eq
   | .D4 => tableCheck_D4
   | .E6 => tableCheck_E6
   | .E7 => tableCheck_E7
-  | .E8 => tableCheck_E8
+  | .E8 => CertificateChecks.Batch3951.tableCheck_E8_17
 
 theorem sizesOK : ∀ τ : Tag, SizesOK τ
   | .G2 => sizesOK_of_all sizeCheck_G2
@@ -142,11 +142,11 @@ theorem ne_of_pairLab_lt
       τ.rootCertificate.root m ≠ -τ.rootCertificate.root n := by
   obtain ⟨hneg, hnegr, h1, h2⟩ := negCheck_spec hm
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · rw [← rootCertificate_root_injOn hm hn h] at hl
+  · rw [← Steinberg.Minuscule.MinData.root_injOn hm hn h] at hl
     omega
   · have h' : τ.rootCertificate.root n = τ.rootCertificate.root ((negPos τ).getD m 0) := by
       rw [hnegr, h, neg_neg]
-    rw [rootCertificate_root_injOn hn hneg h'] at hl
+    rw [Steinberg.Minuscule.MinData.root_injOn hn hneg h'] at hl
     omega
 
 theorem orbit_rep_eq
@@ -176,8 +176,8 @@ theorem orbit_rep_eq
     obtain ⟨r', hr', rfl⟩ := List.mem_iff_getElem.1 hxmem
     have hx' := lt_length_of_mem_repsOf hxmem
     obtain ⟨m', n', hm', hn', h1, h2, h3⟩ := exists_smul_pairLab w hx'.1 hx'.2
-    have e1 := rootCertificate_root_injOn hm' hm (h1.symm.trans hw1)
-    have e2 := rootCertificate_root_injOn hn' hn (h2.symm.trans hw2)
+    have e1 := Steinberg.Minuscule.MinData.root_injOn hm' hm (h1.symm.trans hw1)
+    have e2 := Steinberg.Minuscule.MinData.root_injOn hn' hn (h2.symm.trans hw2)
     subst e1 e2
     have hrr : r' = r := by rw [← pairLab_rep hr', ← h3, hl]
     subst hrr
@@ -194,8 +194,8 @@ theorem ncard_orbit_rep
   · rintro ⟨m, n⟩ hmn ⟨m', n'⟩ hmn' h
     rw [Set.mem_ofPred_eq, mem_labPairs] at hmn hmn'
     simp only [Prod.mk.injEq] at h
-    exact Prod.ext (rootCertificate_root_injOn hmn.1 hmn'.1 h.1)
-      (rootCertificate_root_injOn hmn.2.1 hmn'.2.1 h.2)
+    exact Prod.ext (Steinberg.Minuscule.MinData.root_injOn hmn.1 hmn'.1 h.1)
+      (Steinberg.Minuscule.MinData.root_injOn hmn.2.1 hmn'.2.1 h.2)
 
 theorem orbitCertRoot_certWitnessPos
     {a : ℕ} (ha : a < τ.rootCertificate.roots.length) :
@@ -296,8 +296,8 @@ theorem rank_two_pair_certificate
       obtain ⟨⟨m', n'⟩, hmn2, hmn2'⟩ := hmem2
       rw [Set.mem_ofPred_eq, mem_labPairs] at hmn hmn2
       simp only [Prod.mk.injEq] at hmn' hmn2'
-      have em := rootCertificate_root_injOn hmn.1 hmn2.1 (hmn'.1.trans hmn2'.1.symm)
-      have en := rootCertificate_root_injOn hmn.2.1 hmn2.2.1 (hmn'.2.trans hmn2'.2.symm)
+      have em := Steinberg.Minuscule.MinData.root_injOn hmn.1 hmn2.1 (hmn'.1.trans hmn2'.1.symm)
+      have en := Steinberg.Minuscule.MinData.root_injOn hmn.2.1 hmn2.2.1 (hmn'.2.trans hmn2'.2.symm)
       subst em en
       have hji : j = i := hmn.2.2.symm.trans hmn2.2.2
       subst hji

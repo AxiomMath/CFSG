@@ -95,7 +95,7 @@ theorem eq_T_of_img {A : Array ℕ} {g : Γ} (hA : A.size = 100)
 variable [FaithfulSMul Γ (Fin 100)]
 
 theorem eq_of_act {g h : Γ} (H : ∀ q < 100, act 100 g q = act 100 h q) : g = h :=
-  eq_of_base (B := List.range 100) (fun _b hb => List.mem_range.mp hb) base_of_faithful
+  QuasithinUnique.Ch1.SporLat.eq_of_act_eq_base (B := List.range 100) (fun _b hb => List.mem_range.mp hb) base_of_faithful
     fun _b hb => H _b (List.mem_range.mp hb)
 
 theorem eq_of_T {g h : Γ} (hgh : T g = T h) : g = h :=

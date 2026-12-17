@@ -30,11 +30,7 @@ private theorem a7_card : Nat.card A7 = 2520 := by
   rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
   decide
 
-private theorem a7t_perm_cycleType :
-    (a7t : Equiv.Perm (Fin 7)).cycleType = {2, 2} := by
-  decide
-
-private theorem a7t_perm_centralizer_card :
+public theorem a7t_perm_centralizer_card :
     Nat.card (Subgroup.centralizer
       ({(a7t : Equiv.Perm (Fin 7))} : Set (Equiv.Perm (Fin 7)))) = 48 := by
   rw [Equiv.Perm.nat_card_centralizer, a7t_perm_cycleType]

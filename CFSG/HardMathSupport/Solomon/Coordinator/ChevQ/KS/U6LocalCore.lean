@@ -26,6 +26,8 @@ import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphCore
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphDescent
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUInnerPaired
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphSymm
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -194,7 +196,7 @@ theorem noNormalPPrime_centralizer_of_equiv (e : G ≃* P) {p : ℕ} (x : G)
       apply e.injective
       rw [map_mul, map_mul, e.apply_symm_apply]
       exact hy'
-  rw [← W2.noNormalPPrime_map_iff e.toMonoidHom e.injective, hmap]
+  rw [← AQ2.noNormalPPrime_map_iff e.toMonoidHom e.injective, hmap]
   exact hx
 
 end CentralQuotient
@@ -212,7 +214,7 @@ theorem squarefree_minpoly_of_pow_eq_one {m : ℕ} (hm : (m : K) ≠ 0)
   have hsep : (X ^ m - C ((1 : Kˣ) : K)).Separable :=
     Polynomial.separable_X_pow_sub_C ((1 : Kˣ) : K) hm (1 : Kˣ).ne_zero
   exact squarefree_minpoly_of_aeval_eq_zero (p := X ^ m - C ((1 : Kˣ) : K)) hsep.squarefree
-    (aeval_X_pow_sub_C_eq_zero hx')
+    (aeval_pow_sub_C_eq_zero hx')
 
 theorem exists_eigen_frame_pow {m : ℕ} (hm : (m : K) ≠ 0) (hpq : m ∣ ℓ ^ f + 1)
     {x : gramSU h (idGram K n)} (hx : x ^ m = 1) {ν : K} {v₀ : Fin n → K} (hv₀ : v₀ ≠ 0)
@@ -234,7 +236,7 @@ theorem exists_eigen_frame_pow {m : ℕ} (hm : (m : K) ≠ 0) (hpq : m ∣ ℓ ^
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) with hT
   have hTe : ∀ v, T v = xm *ᵥ v := fun v => rfl
   have hνp : ν ^ m = 1 := eigenvalue_pow_eq_one hxu hv₀ (by rw [hTe]; exact hv₀e)
-  have hνb : h.bar ν * ν = 1 := bar_eq_inv_of_pow_eq_one h hpq hνp
+  have hνb : h.bar ν * ν = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hνp
   have hHasEig : T.HasEigenvalue ν :=
     Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr (by rw [hTe]; exact hv₀e), hv₀⟩
@@ -281,10 +283,10 @@ theorem pow_eq_one_of_eigen_scalar_pow {m : ℕ} (hm0 : m ≠ 0) (hm : (m : K) �
       | zero => simp
       | succ j ih =>
         rw [pow_succ, ← Matrix.mulVec_mulVec, hMv, Matrix.mulVec_smul, ih, smul_smul, pow_succ']
-    rw [Matrix.toLin'_apply, LinearMap.id_apply, hpow k, hck, one_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, hpow k, hck, one_smul]
   have hAk : A ^ k = 1 := by
     apply Matrix.toLin'.injective
-    rw [hext, Matrix.toLin'_one]
+    rw [hext, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   exact Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hAk)
 
 theorem exists_primitiveRoot_two_pow_add_one (h : UnitaryFieldData 2 f K) :
@@ -624,7 +626,7 @@ theorem u6_core_centralizer_eq_bot (h : UnitaryFieldData 2 3 K0)
       (noNormalPPrime_three_centralizer_gramSU_pow h (by right; norm_num) hω hxe)
   have hN' := noNormalPPrime_centralizer_map π (QuotientGroup.mk'_surjective _)
     (by rw [hker]; exact unitaryScalars_le_center h 6) ⟨1, by rw [hker, hcard]; norm_num⟩ hN
-  exact W2.core_eq_bot_of_noNormalPPrime Nat.prime_three hN'
+  exact AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three hN'
 
 theorem u6_exists_moved_of_outer (h : UnitaryFieldData 2 3 K0)
     {s : StatedProj (StatedSU 6 (2 ^ 3) K0)} (hs3 : s ^ 3 = 1) (_hs1 : s ≠ 1)
@@ -700,7 +702,7 @@ theorem u6_innerOneBalanceThree (h : UnitaryFieldData 2 3 K0) :
   have hcen : Subgroup.center (StatedProj (StatedSU 6 (2 ^ 3) K0)) = ⊥ :=
     ka_center_bot_pu (p := 2) (f := 3) (by rw [h.card]; norm_num) (by norm_num) (by norm_num)
   have hinj : Function.Injective (MulAut.conj : StatedProj (StatedSU 6 (2 ^ 3) K0) →*
-      MulAut (StatedProj (StatedSU 6 (2 ^ 3) K0))) := ka_conj_inj_of_center_bot hcen
+      MulAut (StatedProj (StatedSU 6 (2 ^ 3) K0))) := conj_inj_of_center_bot hcen
   intro d hd hd3 hd1 H hH
   obtain ⟨s, rfl⟩ := hd
   have hs3 : s ^ 3 = 1 := by

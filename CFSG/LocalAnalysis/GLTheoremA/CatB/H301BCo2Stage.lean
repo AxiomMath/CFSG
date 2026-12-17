@@ -65,7 +65,7 @@ theorem isExtraSpec2_of_map {G H : Type} [Group G] [Group H] (ψ : G →* H)
 
 theorem isExtraSpec2_locQ :
     IsExtraSpec2 locQ := by
-  obtain ⟨h2, hc, hf, hz⟩ := CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv
+  obtain ⟨h2, hc, hf, hz⟩ := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     (Subgroup.subgroupOfEquivOfLe locQ_le_C) qc_extraspecial
   exact ⟨h2, hc.trans hf.symm, hf, hz⟩
 

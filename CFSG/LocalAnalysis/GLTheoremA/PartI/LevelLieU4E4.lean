@@ -50,11 +50,6 @@ theorem goodCent_of_pow_three (hk : kLevel 3 SU4 ≤ 2)
   · rw [h5]
     exact hc ζ hζ
 
-theorem catalogIs_of_mulEquiv_left {S T : Type} [Group S] [Group T] (e : S ≃* T) {Q : TauCeti.CFSGIndex → Prop}
-    (h : catalogIs T Q) : catalogIs S Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.trans f⟩⟩
-
 theorem downLe_SU4 (hk : kLevel 3 SU4 ≤ 2)
     (hc : ∀ (ζ : K) (hζ : IsPrimitiveRoot ζ 3), GoodCent (c022 ζ hζ)) : DownLe 3 2 SU4 := by
   intro α hα I hI
@@ -71,7 +66,7 @@ theorem downLe_SU4 (hk : kLevel 3 SU4 ≤ 2)
         exact this.symm
       rw [CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48.center_SU4, Subgroup.mem_bot] at hz
       exact hz
-    exact goodCent_of_pow_three hk hc s hs I (by rw [CFSG.LocalAnalysis.GLTheoremA.LevelLieU.fixSubgroup_conj_eq] at hI; exact hI)
+    exact goodCent_of_pow_three hk hc s hs I (by rw [u42_fix_conj] at hI; exact hI)
   ·
     obtain ⟨hcat, hcard⟩ := catalogIs_fixSub hα hf
     have hH : fixSubgroup α = CFSG.LocalAnalysis.GLTheoremA.CatB.U48.fixSub α := by
@@ -111,7 +106,7 @@ theorem kdLieRowU4Eight_of_c022
     ⟨TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedA 3 q, hv⟩,
       show (3 : ℕ) = 3 ∧ q.card = 8 from ⟨rfl, hq⟩, ⟨MulEquiv.refl _⟩⟩
   have hk : kLevel 3 SU4 ≤ 2 :=
-    CFSG.LocalAnalysis.GLTheoremA.LevelLieU.kLevel_le_two_of_k2 (catalogIs_of_mulEquiv_left eS hk2)
+    lieRowL3_kLevel_le_two (MovingAround.Lemma1315b.catalogIs_of_equiv eS hk2)
   exact downLe_of_mulEquiv eS (downLe_SU4 hk hc)
 
 end CFSG.LocalAnalysis.GLTheoremA.LevelLieU4E

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Certificate9587
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,21 +14,6 @@ open CFSG.Quasithin CFSG.AGLEmbedding.D4Two CFSG.RankThree.PartTwo.Sec4.Item434D
 instance : Finite (MulAut lineGroup) :=
   Finite.of_injective (fun f : MulAut lineGroup => (f : lineGroup → lineGroup))
     DFunLike.coe_injective
-
-theorem lineGroup_induction {P : lineGroup → Prop} (hl : ∀ k < 18, P (letterX k)) (h1 : P 1)
-    (hm : ∀ a b, P a → P b → P (a * b)) (hi : ∀ a, P a → P a⁻¹) : ∀ g, P g := by
-  rintro ⟨g, hg⟩
-  induction hg using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨k, hk, rfl⟩ := hy
-    have hk' : k < 18 := hk
-    have : (⟨letterGL k, Subgroup.subset_closure ⟨k, hk, rfl⟩⟩ : lineGroup) = letterX k := by
-      simp [letterX, hk']
-    rw [this]
-    exact hl k hk'
-  | one => exact h1
-  | mul y z hy hz ihy ihz => exact hm ⟨y, hy⟩ ⟨z, hz⟩ ihy ihz
-  | inv y hy ihy => exact hi ⟨y, hy⟩ ihy
 
 @[expose] noncomputable def d42a (i : ℕ) : MulAut lineGroup := wordAut (d42E.getD i [])
 
@@ -139,8 +126,8 @@ theorem inn_le_weakCore_of_check (hZ : Subgroup.center lineGroup = ⊥) (h : D42
     · have hm : d42n j ∈ Subgroup.normalizer
           ((Subgroup.closure {d42a 0, d42a 1} : Subgroup (MulAut lineGroup)) :
             Set (MulAut lineGroup)) := by
-        apply mem_normalizer_of_conj_mem
-        apply conj_mem_of_gens (S := {d42a 0, d42a 1})
+        apply mem_normalizer_of_forall
+        apply EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens (S := {d42a 0, d42a 1})
         intro s hs
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
         rcases hs with rfl | rfl
@@ -156,8 +143,8 @@ theorem inn_le_weakCore_of_check (hZ : Subgroup.center lineGroup = ⊥) (h : D42
       have hm : d42n (d42N1 + j') ∈ Subgroup.normalizer
           ((Subgroup.closure {d42a 0, d42a 2} : Subgroup (MulAut lineGroup)) :
             Set (MulAut lineGroup)) := by
-        apply mem_normalizer_of_conj_mem
-        apply conj_mem_of_gens (S := {d42a 0, d42a 2})
+        apply mem_normalizer_of_forall
+        apply EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens (S := {d42a 0, d42a 2})
         intro s hs
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
         rcases hs with rfl | rfl

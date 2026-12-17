@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.OrbRow.Tight
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.KC.M24Three
 open Subgroup CFSG.KC.OrbRow
 
 variable {α : Type*}
-
-theorem comm_of_mem_cent {t g : Equiv.Perm α} (hg : g ∈ centralizer ({t} : Set (Equiv.Perm α))) :
-    g * t = t * g :=
-  ((mem_centralizer_iff.1 hg) t (Set.mem_singleton t)).symm
 
 theorem conj_mul_cent {t k c : Equiv.Perm α} (hc : c * t = t * c) :
     k * c * t * (k * c)⁻¹ = k * t * k⁻¹ := by
@@ -92,11 +89,6 @@ theorem cent_apply_supp {t g : Equiv.Perm α} (hg : g ∈ centralizer ({t} : Set
   have hc := comm_of_mem_cent hg
   have : g (t b) = g b := by rw [← Equiv.Perm.mul_apply, hc, Equiv.Perm.mul_apply, h]
   exact g.injective this
-
-theorem finite_stabB (P : Subgroup (Equiv.Perm α)) [Finite P] (c : ℕ → α) (i : ℕ) :
-    Finite (stabB P c i) :=
-  Finite.of_injective (Subgroup.inclusion (fun _ hg => hg.1 : stabB P c i ≤ P))
-    (Subgroup.inclusion_injective _)
 
 theorem card_stab3_le (P : Subgroup (Equiv.Perm α)) [Finite P] (c : ℕ → α) (s₀ s₁ s₂ : Finset α)
     (h₀ : ∀ x ∈ s₀, ∃ g ∈ stabB P c 0, g (c 0) = x) (h₁ : ∀ x ∈ s₁, ∃ g ∈ stabB P c 1, g (c 1) = x)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvT1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,37 +16,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)
 open scoped commutatorElement
 
 section Generic
-
-theorem t2_mulAut_map_mem_center {A : Type*} [Group A] (ψ : MulAut A) {z : A}
-    (hz : z ∈ Subgroup.center A) : ψ z ∈ Subgroup.center A := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 : ψ (ψ.symm g) = g := ψ.apply_symm_apply g
-  calc g * ψ z = ψ (ψ.symm g) * ψ z := by rw [h1]
-    _ = ψ (ψ.symm g * z) := (map_mul ψ _ _).symm
-    _ = ψ (z * ψ.symm g) := by rw [Subgroup.mem_center_iff.1 hz (ψ.symm g)]
-    _ = ψ z * g := by rw [map_mul, h1]
-
-theorem t2_conj_central_left {A : Type*} [Group A] {z : A} (hz : z ∈ Subgroup.center A) (g : A) :
-    z * g * z⁻¹ = g := by
-  rw [← Subgroup.mem_center_iff.1 hz g]
-  group
-
-theorem t2_conj_central_right {A : Type*} [Group A] {z : A} (hz : z ∈ Subgroup.center A) (g : A) :
-    g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.1 hz g]
-  group
-
-theorem t2_commutatorElement_mul_central {A : Type*} [Group A] {c d : A}
-    (hc : c ∈ Subgroup.center A) (hd : d ∈ Subgroup.center A) (x y : A) :
-    ⁅c * x, d * y⁆ = ⁅x, y⁆ := by
-  have hdx : x * d = d * x := Subgroup.mem_center_iff.1 hd x
-  rw [commutatorElement_def, commutatorElement_def]
-  calc c * x * (d * y) * (c * x)⁻¹ * (d * y)⁻¹
-      = c * (x * d * y * x⁻¹) * c⁻¹ * (d * y)⁻¹ := by group
-    _ = (x * d * y * x⁻¹) * (d * y)⁻¹ := by rw [t2_conj_central_left hc]
-    _ = d * (x * y * x⁻¹ * y⁻¹) * d⁻¹ := by rw [hdx]; group
-    _ = x * y * x⁻¹ * y⁻¹ := t2_conj_central_left hd _
 
 theorem t2_perfect_aut_apply_eq {A : Type*} [Group A] (hperf : commutator A = ⊤) (θ : MulAut A)
     (hθ : ∀ a : A, θ a * a⁻¹ ∈ Subgroup.center A) (a : A) : θ a = a := by
@@ -62,7 +34,7 @@ theorem t2_perfect_aut_apply_eq {A : Type*} [Group A] (hperf : commutator A = �
     show θ ⁅x, y⁆ = ⁅x, y⁆
     have hx : θ x = θ x * x⁻¹ * x := (inv_mul_cancel_right _ _).symm
     have hy : θ y = θ y * y⁻¹ * y := (inv_mul_cancel_right _ _).symm
-    rw [map_commutatorElement, hx, hy, t2_commutatorElement_mul_central (hθ x) (hθ y)]
+    rw [map_commutatorElement, hx, hy, commutatorElement_mul_central' (hθ x) (hθ y)]
   have htop : (⊤ : Subgroup A) ≤ F := by
     rw [← hperf]
     exact Subgroup.commutator_le.2 fun x _ y _ => key x y
@@ -82,10 +54,10 @@ theorem t2_perfect_aut_eq_of_mk_eq {A : Type*} [Group A] (hperf : commutator A =
       rw [hzdef]
       group
     have hw : φ'.symm z⁻¹ ∈ Subgroup.center A :=
-      t2_mulAut_map_mem_center φ'.symm ((Subgroup.center A).inv_mem hz)
+      mulAut_mem_center φ'.symm ((Subgroup.center A).inv_mem hz)
     have hcalc : (φ.trans φ'.symm) a = a * φ'.symm z⁻¹ := by
       rw [MulEquiv.trans_apply, hφa, map_mul, MulEquiv.symm_apply_apply]
-    rw [hcalc, t2_conj_central_right hw a]
+    rw [hcalc, conj_central hw a]
     exact hw
   have hθa := t2_perfect_aut_apply_eq hperf (φ.trans φ'.symm) hθ
   ext a
@@ -129,7 +101,7 @@ variable {G : Type} [Group G] [Finite G]
 variable {m p : ℕ} {M D L : Subgroup G}
 
 theorem t2_tl_perfect (h : IvSetting m p M D L) : commutator ↥(tl M L) = ⊤ :=
-  (isComponentOf_tl (prime_of_standing h.standing) (ne_two_of_standing h.standing) h.hyp h.hL h.hn
+  (isComponentOf_tl (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) h.hyp h.hL h.hn
     h.hnc h.hQ).2.2.1
 
 omit [Finite G] in

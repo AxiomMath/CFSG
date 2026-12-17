@@ -18,6 +18,7 @@ public import Certificates.Kernel.Sporadic.Fi24Pump.Glue
 public import Certificates.Kernel.Sporadic.Fi24OrbL.Facts
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestTwoCent
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -123,17 +124,9 @@ theorem segC_lt {R : List (List ℕ)} (h : ∀ m, ∀ l ∈ nthW R m, l < 26) (s
 theorem repW_lt{w : List ℕ} (h : ∀ l ∈ w, l < 26) (p : ℕ) : ∀ l ∈ repW w p, l < 26 :=
   fun l hl => h l (mem_repW p hl)
 
-theorem append_lt {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l < 26) :
-    ∀ l ∈ u ++ v, l < 26 := fun l hl => by
-  rcases List.mem_append.1 hl with h | h
-  · exact hu l h
-  · exact hv l h
-
 theorem single_lt {l : ℕ} (h : l < 26) : ∀ x ∈ [l], x < 26 := fun x hx => by
   rw [List.mem_singleton.1 hx]
   exact h
-
-theorem nil_lt : ∀ x ∈ ([] : List ℕ), x < 26 := fun _ h => absurd h List.not_mem_nil
 
 
 theorem wordElt_mem_expC {L : Subgroup CFSG.Sporadic.Fi24.J} {M : List (List ℕ)}
@@ -156,22 +149,6 @@ theorem wordElt_mem_catW {L : Subgroup CFSG.Sporadic.Fi24.J} :
     rw [catW_cons, wordElt_append]
     exact L.mul_mem (h w List.mem_cons_self)
       (wordElt_mem_catW fun v hv => h v (List.mem_cons_of_mem _ hv))
-
-theorem wordElt_zero : wordElt [0] = CFSG.Sporadic.Fi24.a := by
-  rw [wordElt_cons, wordElt_nil, mul_one]
-  simp [pairG, CFSG.Sporadic.Fi24.gs_zero]
-
-theorem wordElt_two : wordElt [2] = CFSG.Sporadic.Fi24.b := by
-  rw [wordElt_cons, wordElt_nil, mul_one]
-  simp [pairG, CFSG.Sporadic.Fi24.gs_one]
-
-theorem val_five : (Nat.card ↥CFSG.Sporadic.Fi24.J).factorization 5 = 2 := by
-  rw [CFSG.Sporadic.Fi24.card_J, Nat.factorization_def 1255205709190661721292800 (p := 5) (by norm_num)]
-  have hc : multiplicity 5 50208228367626468851712 = 0 :=
-    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 50208228367626468851712)
-  have e1 : (1255205709190661721292800 : ℕ) = 5 * (5 * 50208228367626468851712) := by norm_num
-  rw [e1, multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num), hc]
 
 section Bridge
 
@@ -202,7 +179,7 @@ theorem E_of_eq {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l
 theorem comm_of {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l < 26)
     (h : commB E u v = true) : wordElt u * wordElt v = wordElt v * wordElt u := by
   rw [← wordElt_append, ← wordElt_append]
-  exact eqw hL (append_lt hu hv) (append_lt hv hu) h
+  exact eqw hL (app_lt hu hv) (app_lt hv hu) h
 
 theorem cover_of : SporKRestCover 5 ↥CFSG.Sporadic.Fi24.J := by
   have hH := Ck.head
@@ -238,9 +215,9 @@ theorem cover_of : SporKRestCover 5 ↥CFSG.Sporadic.Fi24.J := by
   have hc' := comm_of hL (hn 0) (hn 2) hc
   have hh : wordElt (nthW D.M 0) * wordElt D.H = wordElt D.H * wordElt (nthW D.M 2) := by
     rw [← wordElt_append, ← wordElt_append]
-    exact eqw hL (append_lt (hn 0) hHw) (append_lt hHw (hn 2)) hcj
+    exact eqw hL (app_lt (hn 0) hHw) (app_lt hHw (hn 2)) hcj
   have ha' := comm_of hL (single_lt (by norm_num)) (hn 2) ha
-  rw [wordElt_zero] at ha'
+  rw [Fi24Ctl3.wordElt_zero] at ha'
   let L : Subgroup CFSG.Sporadic.Fi24.J := Subgroup.closure
     ((Subgroup.centralizer {wordElt (nthW D.M 0)} : Set CFSG.Sporadic.Fi24.J) ∪
       Subgroup.centralizer {wordElt (nthW D.M 2)})
@@ -260,7 +237,7 @@ theorem cover_of : SporKRestCover 5 ↥CFSG.Sporadic.Fi24.J := by
       rw [Bool.and_eq_true] at hj
       obtain ⟨hinv, hj⟩ := hj
       have hw := hcent _ (hn _) hj
-      have hinv' := eqw hL (append_lt (hn _) (hn _)) nil_lt hinv
+      have hinv' := eqw hL (app_lt (hn _) (hn _)) nil_lt hinv
       rw [wordElt_append, wordElt_nil, mul_eq_one_iff_eq_inv] at hinv'
       rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
       · rwa [show 2 * j / 2 = j by omega] at hw
@@ -305,7 +282,7 @@ theorem cover_of : SporKRestCover 5 ↥CFSG.Sporadic.Fi24.J := by
     rw [← eqw hL (segC_lt (nthW_lt hRw) _ _) hl (hQk i (by omega)).2]
     exact hseg _ _
   have hb : CFSG.Sporadic.Fi24.b ∈ L := by
-    rw [← wordElt_two, ← eqw hL (catW_lt fun w hw => (hQw w hw).1) (single_lt (by norm_num)) hQb]
+    rw [← Fi24Ctl3.wordElt_two, ← eqw hL (catW_lt fun w hw => (hQw w hw).1) (single_lt (by norm_num)) hQb]
     exact wordElt_mem_catW fun w hw => (hQw w hw).2
   have hgen : L = ⊤ := by
     rw [eq_top_iff, ← CFSG.Sporadic.Fi24.closure_ab, Subgroup.closure_le]

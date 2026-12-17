@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofRee
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -89,7 +94,7 @@ theorem card_center_quot_of_isAltType {G : Type} [Group G] [Finite G] {C J : Sub
     Nat.card (↥J ⧸ Subgroup.center ↥J) = 60 := by
   obtain ⟨e₁⟩ := CFSG.LocalAnalysis.GLTheoremA.rf4_pSimple_equiv_center Nat.prime_three hJ hJc.2.2
   obtain ⟨e₂⟩ := hJ5
-  rw [← Nat.card_congr e₁.toEquiv, Nat.card_congr e₂.toEquiv, Inputs256b.card_alt5]
+  rw [← Nat.card_congr e₁.toEquiv, Nat.card_congr e₂.toEquiv, card_alternatingGroup_fin_five]
 
 theorem nonempty_pSimple_congr {G G' : Type} [Group G] [Group G'] {J : Subgroup G} {J' : Subgroup G'}
     (f : ↥J ≃* ↥J') : Nonempty (PSimple 3 J ≃* PSimple 3 J') := by
@@ -108,22 +113,6 @@ open CFSG.RankThree.PartOne.KCPrimary (primaryFactors primaryMultiplicity irredu
 
 open Polynomial
 
-theorem exists_surjective_map_proj {n : ℕ} {k : Type} [Field k] {G : Type*} [Group G]
-    {S : Subgroup (Matrix.SpecialLinearGroup (Fin n) k)} (e : G ≃* S) :
-    ∃ f : G →* ↥(S.map (LinearFlag.proj n k)), Function.Surjective f ∧ f.ker ≤ Subgroup.center G := by
-  refine ⟨((LinearFlag.proj n k).subgroupMap S).comp e.toMonoidHom,
-    (MonoidHom.subgroupMap_surjective _ S).comp e.surjective, fun g hg => ?_⟩
-  have h1 : LinearFlag.proj n k (e g : Matrix.SpecialLinearGroup (Fin n) k) = 1 :=
-    congrArg Subtype.val hg
-  have h2 : (e g : Matrix.SpecialLinearGroup (Fin n) k) ∈
-      Subgroup.center (Matrix.SpecialLinearGroup (Fin n) k) :=
-    LinearFlag.scalars_le_center n k (LinearFlag.proj_eq_one_iff.1 h1)
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact Subtype.ext (Subgroup.mem_center_iff.1 h2 (e y))
-
 theorem false_of_linear_alt5 {n : ℕ} (hn : 2 ≤ n) {k : Type} [Field k] [Finite k] [CharP k 2]
     (hk8 : 8 ≤ Nat.card k) (h64 : n = 2 → Nat.card k ≠ 64)
     (β : MulAut (LinearFlag.projectiveSL n k)) (hβ : β ^ 3 = 1)
@@ -135,13 +124,13 @@ theorem false_of_linear_alt5 {n : ℕ} (hn : 2 ≤ n) {k : Type} [Field k] [Fini
         β = h * LinearFlag.fieldAut n k σ * h⁻¹) := by
     rcases Nat.lt_or_ge n 3 with hn3 | hn3
     · obtain rfl : n = 2 := by omega
-      exact Inputs141c.projectiveSL_cases_two β hβ
+      exact HardMathSupport.Solomon.Coordinator.LieComp.linear_cases_three_two β hβ
     · refine Inputs141c.projectiveSL_cases_of_three_le hn3 ?_ β hβ
       rw [ringChar.eq k 2]
       norm_num
   rcases hcases with ⟨A, c, hA, rfl⟩ | ⟨h, σ, hσ, rfl⟩
   ·
-    have h3 : ((3 : ℕ) : k) ≠ 0 := Inputs141c.three_ne_zero_of_charTwo
+    have h3 : ((3 : ℕ) : k) ≠ 0 := ggTw_cast_three_ne_zero
     have hlay := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_conjAut h3 hA J hJ.1
       (glaPComponent_perfect hJ)
     obtain ⟨hJc, -⟩ := CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer hJ hlay
@@ -276,7 +265,7 @@ theorem noA5On_suzuki :
   have h3 : 3 ∣ Nat.card S := (three_dvd_card_of_glaPComponent hJ).trans
     ((Subgroup.card_dvd_of_le hJ.1).trans (Subgroup.card_subgroup_dvd_card _))
   rw [Nat.card_congr (e.trans θ).toEquiv, CFSG.LieType.Ree.suzuki_order hK] at h3
-  exact Inputs141c.not_three_dvd_suzuki_order' a h3
+  exact not_three_dvd_suzuki_order a h3
 
 theorem noA5On_tits :
     NoA5On fun d => d.1 = TauCeti.LieTypeIndex.tits := by
@@ -316,7 +305,7 @@ theorem noA5On_tits :
         (⊤ : Subgroup CFSG.Sporadic.Schreier.Tits.titsD) hnc' h3
       rw [h] at eP
       have hcard := Nat.card_congr ((eT.symm.trans eP.symm).trans e5).toEquiv
-      rw [Subgroup.card_top, CFSG.Sporadic.Schreier.Tits.card_titsD, Inputs256b.card_alt5] at hcard
+      rw [Subgroup.card_top, CFSG.Sporadic.Schreier.Tits.card_titsD, card_alternatingGroup_fin_five] at hcard
       norm_num at hcard
   ·
     have hinner : MulAut.congr e β ∈ (MulAut.conj : CFSG.Sporadic.Schreier.Tits.titsD →* _).range := by
@@ -343,8 +332,8 @@ theorem noA5On_tits :
     have hsolv : Group.IsSolvable ↥(Subgroup.centralizer ({x} : Set CFSG.Sporadic.Schreier.Tits.titsD)) :=
       CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (p := 2) (q := 3) (a := a)
         (b := b) Nat.prime_two Nat.prime_three (by norm_num) (by rw [Nat.card_eq_fintype_card] at hcard; exact hcard)
-    rw [hxβ, CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj] at hJ'
-    exact Inputs141c.false_of_glaPComponent_of_isSolvable hsolv hJ'
+    rw [hxβ, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ'
+    exact GLTheoremA.H1429Sub.false_of_solvable hsolv hJ'
 
 section ReeF4
 
@@ -355,7 +344,7 @@ theorem sixty_dvd_card_of_pSimple {G : Type} [Group G] [Finite G] {J : Subgroup 
   obtain ⟨e5⟩ := hJ5
   have h1 : Nat.card (PSimple 3 J) ∣ Nat.card (PQuot 3 J) := Subgroup.card_quotient_dvd_card _
   have h2 : Nat.card (PQuot 3 J) ∣ Nat.card ↥J := Subgroup.card_quotient_dvd_card _
-  rw [Nat.card_congr e5.toEquiv, Inputs256b.card_alt5] at h1
+  rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five] at h1
   exact h1.trans h2
 
 theorem not_five_dvd_card_su3 (a : ℕ) :
@@ -407,7 +396,7 @@ theorem card_eq_sixty_of_subnormal_simple {G : Type} [Group G] [Finite G] {X J C
     have h3 : 3 ∣ Nat.card ↥J := (by norm_num : 3 ∣ 60).trans (sixty_dvd_card_of_pSimple hJ5)
     obtain ⟨eT⟩ := CFSG.LocalAnalysis.GLTheoremA.rf4_pSimple_equiv_of_simple Nat.prime_three J hnc h3
     obtain ⟨e5⟩ := hJ5
-    rw [← Nat.card_congr eT.toEquiv, Nat.card_congr e5.toEquiv, Inputs256b.card_alt5]
+    rw [← Nat.card_congr eT.toEquiv, Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five]
 
 theorem false_of_fieldAut_reeGamma_alt5
     {a : ℕ} {K : Type} [Field K] [Finite K]
@@ -475,7 +464,7 @@ theorem false_of_fieldAut_reeGamma_alt5
     norm_num at h60
   ·
     have : IsSimpleGroup (ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hkcard
+      StandardType.gff_isSimpleGroup_reeGamma hb hkcard
     have hC : IsSimpleGroup ↥(fixSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)) := eC.isSimpleGroup
     have h60 := card_eq_sixty_of_subnormal_simple hJ hJ5 hC hJ.2.1
     rw [Nat.card_congr eC.toEquiv] at h60
@@ -498,7 +487,7 @@ theorem false_of_reeGamma_alt5
       simp [mem_fixSubgroup]
     rw [hfix] at hJ
     have : IsSimpleGroup (ReeTag.F4.reeGamma K a) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 ha hK
+      StandardType.gff_isSimpleGroup_reeGamma ha hK
     have hs : IsSimpleGroup ↥(⊤ : Subgroup (ReeTag.F4.reeGamma K a)) :=
       (Subgroup.topEquiv : ↥(⊤ : Subgroup (ReeTag.F4.reeGamma K a)) ≃* _).isSimpleGroup
     have h60 := card_eq_sixty_of_subnormal_simple hJ hJ5 hs hJ.2.1
@@ -513,7 +502,7 @@ theorem false_of_reeGamma_alt5
     have hF : Nat.card (GaloisField 2 (2 * (2 * a + 1))) = (2 ^ (2 * a + 1)) ^ 2 := by
       rw [GaloisField.card 2 _ (by omega), ← pow_mul, mul_comm]
     have hJC : J ≤ Subgroup.centralizer ({y} : Set (ReeTag.F4.reeGamma K a)) := by
-      rw [← CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj]
+      rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
       exact hJ.1
     have hdvd : Nat.card ↥J ∣ 2 ^ (3 * (2 * a + 1)) *
         (((2 ^ (2 * a + 1)) ^ 2 - 1) * ((2 ^ (2 * a + 1)) ^ 3 + 1)) := by
@@ -588,12 +577,6 @@ end Big
 
 section Subnormal
 
-theorem center_eq_bot_of_simple_nonab {Q : Type*} [Group Q] [IsSimpleGroup Q] {a b : Q} (h : a * b ≠ b * a) :
-    Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h0 | h0
-  · exact h0
-  · exact absurd (Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top a) b).symm h
-
 theorem le_of_isSubnormal_of_sixty_dvd {G : Type} [Group G] [Finite G] {J : Subgroup G} [IsSimpleGroup ↥J]
     (hJ60 : Nat.card J = 60) {Y M : Subgroup G} (hY : CFSG.Open.IsSubnormal Y M) :
     J ≤ M → ¬ 25 ∣ Nat.card M → 60 ∣ Nat.card Y → J ≤ Y := by
@@ -628,7 +611,7 @@ theorem not_alt5_of_subnormal_sup {G : Type} [Group G] [Finite G] {L J : Subgrou
     {Y : Subgroup G} (hY : CFSG.Open.IsSubnormal Y (L ⊔ J)) (hLY : L ≤ Y) : ¬ IsAltType 5 (barOf 3 Y) := by
   rintro ⟨eY⟩
   have : IsSimpleGroup ↥J := (MulEquiv.isSimpleGroup_congr eJ).mpr inferInstance
-  have hJ60 : Nat.card J = 60 := (Nat.card_congr eJ.toEquiv).trans Inputs256b.card_alt5
+  have hJ60 : Nat.card J = 60 := (Nat.card_congr eJ.toEquiv).trans card_alternatingGroup_fin_five
   have hY60 : 60 ∣ Nat.card Y := hL60.trans (Subgroup.card_dvd_of_le hLY)
   have hJY : J ≤ Y := le_of_isSubnormal_of_sixty_dvd hJ60 hY le_sup_right h25 hY60
   set π : ↥Y →* barOf 3 Y := QuotientGroup.mk' (GLAPPrimeCore 3 ↥Y) with hπ
@@ -649,7 +632,7 @@ theorem not_alt5_of_subnormal_sup {G : Type} [Group G] [Finite G] {L J : Subgrou
   have hιinj : Function.Injective ι := (MonoidHom.ker_eq_bot_iff ι).1 hker
   have hιsurj : Function.Surjective ι := by
     have hcard : Nat.card ↥J = Nat.card (barOf 3 Y) := by
-      rw [hJ60, Nat.card_congr eY.toEquiv, Inputs256b.card_alt5]
+      rw [hJ60, Nat.card_congr eY.toEquiv, card_alternatingGroup_fin_five]
     exact (Function.Injective.bijective_of_nat_card_le hιinj hcard.ge).2
   have hyY : y ∈ Y := hLY hyL
   have hcent : π ⟨y, hyY⟩ ∈ Subgroup.center (barOf 3 Y) := by
@@ -660,9 +643,9 @@ theorem not_alt5_of_subnormal_sup {G : Type} [Group G] [Finite G] {L J : Subgrou
     congr 1
     exact Subtype.ext (hyJ j j.2).symm
   have : IsSimpleGroup (barOf 3 Y) := (MulEquiv.isSimpleGroup_congr eY).mpr inferInstance
-  obtain ⟨a, b, hab⟩ := Inputs256b.alt5_noncomm
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   have hZ : Subgroup.center (barOf 3 Y) = ⊥ :=
-    center_eq_bot_of_simple_nonab (a := eY.symm a) (b := eY.symm b)
+    center_eq_bot_of_ne (x := eY.symm a) (y := eY.symm b)
       (fun h => hab (by simpa using congrArg eY h))
   rw [hZ, Subgroup.mem_bot] at hcent
   have hyO : (⟨y, hyY⟩ : ↥Y) ∈ GLAPPrimeCore 3 ↥Y := (QuotientGroup.eq_one_iff _).1 hcent
@@ -809,7 +792,7 @@ theorem gf2_comp_shape {n : ℕ} (hk : Fintype.card k = 2) {A : GL (Fin n) k} (h
     muPoly k ∈ primaryFactors (glA A : Module.End k (Fin n → k)) ∧
       primaryMultiplicity (glA A : Module.End k (Fin n → k)) (muPoly k) = 2 ∧
       L = (specialFactor A (muPoly k)).map (LinearFlag.proj n k) := by
-  have h3 : ((3 : ℕ) : k) ≠ 0 := Inputs141c.three_ne_zero_of_charTwo
+  have h3 : ((3 : ℕ) : k) ≠ 0 := ggTw_cast_three_ne_zero
   have hA' : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) (1 : kˣ) := by rw [hA, map_one]
   have ha3 : (glA A : Module.End k (Fin n → k)) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, ← map_pow, hA, map_one, Units.val_one]
@@ -960,7 +943,7 @@ theorem gf2_Y_facts {n : ℕ} (hk : Fintype.card k = 2) {A : GL (Fin n) k} (hA :
       muPoly k ∈ primaryFactors (slGL n k Y : Module.End k (Fin n → k)) ∧
       primaryMultiplicity (slGL n k Y : Module.End k (Fin n → k)) (muPoly k) = 2 := by
   have : Fact (Irreducible (muPoly k)) := ⟨muPoly_irreducible hk⟩
-  have h3 : ((3 : ℕ) : k) ≠ 0 := Inputs141c.three_ne_zero_of_charTwo
+  have h3 : ((3 : ℕ) : k) ≠ 0 := ggTw_cast_three_ne_zero
   have hA' : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) (1 : kˣ) := by rw [hA, map_one]
   have hsq := squarefree_minpoly_glA h3 hA'
   have ha3 : (glA A : Module.End k (Fin n → k)) ^ 3 = 1 := by
@@ -1151,9 +1134,9 @@ theorem glaPComponent_of_alt5 {G : Type} [Group G] [Finite G] {X J : Subgroup G}
     (hn : (J.subgroupOf X).Normal) (e : ↥J ≃* alternatingGroup (Fin 5)) :
     GLAPComponent 3 X J ∧ IsAltType 5 (barOf 3 J) := by
   have : IsSimpleGroup ↥J := (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
-  have h60 : Nat.card ↥J = 60 := (Nat.card_congr e.toEquiv).trans Inputs256b.card_alt5
+  have h60 : Nat.card ↥J = 60 := (Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five
   have hnc : ∃ a b : ↥J, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := Inputs256b.alt5_noncomm
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have h3 : 3 ∣ Nat.card ↥J := by rw [h60]; norm_num
   refine ⟨Claims126.glaPComponent_of_simple_normal Nat.prime_three hJX hn inferInstance hnc h3, ?_⟩
@@ -1167,7 +1150,7 @@ theorem gf2_model {n : ℕ} (hn : 5 ≤ n) (hk : Fintype.card k = 2) {A : GL (Fi
     ∃ J : Subgroup (LinearFlag.projectiveSL n k), GLAPComponent 3 (fixSubgroup (MulAut.conj y)) J ∧
       Nonempty (↥J ≃* alternatingGroup (Fin 5)) ∧ ¬ 25 ∣ Nat.card ↥(L ⊔ J) := by
   have : Fact (Irreducible (muPoly k)) := ⟨muPoly_irreducible hk⟩
-  have h3 : ((3 : ℕ) : k) ≠ 0 := Inputs141c.three_ne_zero_of_charTwo
+  have h3 : ((3 : ℕ) : k) ≠ 0 := ggTw_cast_three_ne_zero
   have hA' : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) (1 : kˣ) := by rw [hA, map_one]
   have hsq := squarefree_minpoly_glA h3 hA'
   have ha3 : (glA A : Module.End k (Fin n → k)) ^ 3 = 1 := by
@@ -1328,7 +1311,7 @@ theorem center_eq_bot_of_psl_two (hGA : CFSG.Open.GriessAllModelsStatement) {K :
   by_contra hne
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 3
     (SchurFacts.prime_dvd_card_of_isPGroup Nat.prime_three
-      (SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot Nat.prime_three hO) hne)
+      (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hO) hne)
   have hz1 : z ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hz
@@ -1343,7 +1326,7 @@ theorem isAltType_barOf_of_equiv {G : Type} [Group G] [Finite G] {J : Subgroup G
     (e : ↥J ≃* alternatingGroup (Fin 5)) : IsAltType 5 (barOf 3 J) := by
   have : IsSimpleGroup ↥J := (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
   have h3 : 3 ∣ Nat.card ↥J := by
-    rw [(Nat.card_congr e.toEquiv).trans Inputs256b.card_alt5]
+    rw [(Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five]
     norm_num
   have hO : GLAPPrimeCore 3 ↥J = ⊥ :=
     CFSG.HardMathSupport.Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup Nat.prime_three h3

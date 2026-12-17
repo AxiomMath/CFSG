@@ -36,9 +36,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreCl
 import CFSG.LocalAnalysis.StandardType.MarkingClassical
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
@@ -111,7 +109,7 @@ private theorem ggStdSubUnitaryAux_label
       obtain ⟨h1, h2, h3⟩ :=
         CFSG.LocalAnalysis.EvenBN.GMSK.su3EvenTypeDet R_J m (markTag lab_J) (markRank lab_J)
           (markDeg lab_J) hPSU
-          (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hM') hM'
+          (Blueprint.LieModel.admissible hM') hM'
       exact ggStdSubUnitaryAux_label_arith hlab_J h1 h2 h3 hc (by omega)
     · exact absurd hMarked
         (NbrInnerMore.not_markedModel_of_char_ne_two hPSU
@@ -136,17 +134,6 @@ private theorem ggStdSubUnitaryAux_label
         (NbrInnerMore.not_markedModel_of_char_ne_two hPSU
           (by rintro ⟨-, h, -⟩; omega) (by rintro ⟨-, h, -⟩; omega)
           (by rintro ⟨-, h, -⟩; omega) hc)
-
-private theorem ggStdSubUnitaryAux_mem_unitGroup_of_primeFormUnitary
-    {K : Type} [Field K] {n d : ℕ}
-    (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K)
-    {P : GL (Fin d) K}
-    (hP : P ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary h
-      (CFSG.RankThree.PartOne.KCUnitaryModel.idGram K d)) :
-    P ∈ TableB.unitGroup (ι := Fin d) h.bar := by
-  rw [TableB.mem_unitGroup]
-  rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary] at hP
-  simpa [CFSG.RankThree.PartOne.KCUnitaryModel.idGram] using hP
 
 theorem ggConfig_exists_abelianPreimage_psu {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hcfg : GGConfig p B Bs x L D J)
@@ -200,7 +187,7 @@ theorem ggConfig_exists_abelianPreimage_psu {G : Type} [Group G] [Finite G] {p :
       (LargeEvenProj (LargeEvenSUGroup (Fin d) E (2 ^ m))) .PSU d 2 m :=
     Or.inl ⟨by decide, hSCM⟩
   have hPSLJ : CFSG.Blueprint.LieModel (↥J ⧸ Subgroup.center ↥J) .PSU d 2 m :=
-    lieModel_of_mulEquiv' σ.symm hPSL0
+    Blueprint.LieModel.of_mulEquiv σ.symm hPSL0
   obtain ⟨hAtag, hArank, hAn⟩ :=
     ggStdSubUnitaryAux_label hlab_J hd (by omega) hdm hMarkedCenter hPSLJ
   have hlab_eq : lab_J = ⟨.twA, d - 1, m⟩ := by
@@ -217,7 +204,7 @@ theorem ggConfig_exists_abelianPreimage_psu {G : Type} [Group G] [Finite G] {p :
   obtain ⟨K0, hK0field, hK0fin, hK0card, hQK⟩ := hraw_J
   obtain ⟨hs_J, hna_J, θ_J, hNJ, hhall_J⟩ := hQK
   have hE' : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m K0 :=
-    unitaryFieldData_of_card hE.one_le hK0card
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hE.one_le hK0card
   let At : Subgroup ↥(TableB.unitGroup (ι := Fin d) hE'.bar) :=
     (((ggBsAut hNJ).range).map (kgInducedAut θ_J)).comap (CFSG.HardMathSupport.C14Cl.uniConj hE' d)
   have hAt_comm : IsMulCommutative At :=
@@ -233,7 +220,7 @@ theorem ggConfig_exists_abelianPreimage_psu {G : Type} [Group G] [Finite G] {p :
   obtain ⟨u, hu⟩ := TableBU63.exists_unitary_of_gu hE' hAgu
   have huU : Matrix.GeneralLinearGroup.scalar (Fin d) u * A ∈
       TableB.unitGroup (ι := Fin d) hE'.bar :=
-    ggStdSubUnitaryAux_mem_unitGroup_of_primeFormUnitary hE' hu
+    HardMathSupport.C14Cl.cU5_mem_unitGroup_of_primeFormUnitary hE' hu
   let g : ↥(TableB.unitGroup (ι := Fin d) hE'.bar) :=
     ⟨Matrix.GeneralLinearGroup.scalar (Fin d) u * A, huU⟩
   have hgeq : CFSG.HardMathSupport.C14Cl.uniConj hE' d g =
@@ -258,7 +245,7 @@ theorem ggConfig_exists_abelianPreimage_psu {G : Type} [Group G] [Finite G] {p :
     exact Subgroup.mem_map.mpr
       ⟨ggBsAut hNJ ⟨b, hb⟩, ⟨⟨b, hb⟩, rfl⟩, rfl⟩
   · intro j
-    refine ⟨ggBsAut hNJ ⟨b, hb⟩ j, normalizerMonoidHom_coe J ⟨b, hNJ hb⟩ j, ?_⟩
+    refine ⟨ggBsAut hNJ ⟨b, hb⟩ j, nmh_coe J ⟨b, hNJ hb⟩ j, ?_⟩
     rw [hgeq, ← hAeq]
     exact (ggLAut_apply J θ_J ⟨b, hNJ hb⟩ j).symm
 

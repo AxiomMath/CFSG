@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G12FourHyp
 public import CFSG.Quasithin.Background.G12Facts
 public import CFSG.Quasithin.Background.G12FourTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,25 +27,25 @@ theorem g12f_exists_marked (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {v : V}
   have hbo : b ∉ B.orthogonal (perp B v) := by
     rw [hB.orthogonal_perp, Submodule.mem_span_singleton]
     rintro ⟨c, hc⟩
-    rcases g12_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact hb0 (by rw [← hc, zero_smul])
     · exact hbv (by rw [← hc, one_smul])
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hbo
   simp only [not_forall] at hbo
   obtain ⟨y, hy, hyb⟩ := hbo
-  have hyb1 : B y b = 1 := g12_eq_one_of_ne_zero _ hyb
+  have hyb1 : B y b = 1 := zmod2_eq_one _ hyb
   have hby : B b y = 1 := by rw [hB.symm']; exact hyb1
-  have hvy : B v y = 0 := mem_perp_iff.1 hy
+  have hvy : B v y = 0 := mem_perp_iff_decomp.1 hy
   obtain ⟨cb, hcb⟩ := hv'.2 b hvb
   obtain ⟨cy, hcy⟩ := hv'.2 y hvy
   have hcb0 : cb = 0 := by
-    rcases g12_eq_zero_or_one cb with h | h
+    rcases zmod2_cases cb with h | h
     · exact h
     · exact absurd (h ▸ hcb) hb1
-  rcases g12_eq_zero_or_one cy with h | h
+  rcases zmod2_cases cy with h | h
   · refine ⟨b + y, by rw [map_add, hvb, hvy, add_zero], fun h0 => ?_, fun h1 => ?_, ?_⟩
     · have e : y = b := by
-        calc y = (b + b) + y := by rw [g12_vadd_self, zero_add]
+        calc y = (b + b) + y := by rw [add_self_V, zero_add]
           _ = b + (b + y) := by rw [add_assoc]
           _ = b := by rw [h0, add_zero]
       rw [e, hB.1 b] at hyb1
@@ -63,16 +65,16 @@ theorem g12f_exists_marked_perp (hB : IsSymplectic B) (hΓ : Γ ≤ spSub B) {v 
     (hv : IsStarVec B Γ v) (hne : ¬ FourElliptic B Γ v) (hvu : B v u = 1) :
     ∃ a, B v a = 0 ∧ a ≠ 0 ∧ a ≠ v ∧ B a u = 0 ∧ radE B v a 1 ∈ Γ := by
   obtain ⟨a, hva, ha0, hav, ha1⟩ := g12f_exists_marked hB hΓ hv hne
-  rcases g12_eq_zero_or_one (B a u) with h | h
+  rcases zmod2_cases (B a u) with h | h
   · exact ⟨a, hva, ha0, hav, h, ha1⟩
   · refine ⟨a + v, by rw [map_add, hva, hB.1 v, add_zero], fun h0 => hav ?_, fun h1 => ha0 ?_,
       ?_, by rw [g12f_radE_add_self hB hva]; exact ha1⟩
-    · calc a = a + (v + v) := by rw [g12_vadd_self, add_zero]
+    · calc a = a + (v + v) := by rw [add_self_V, add_zero]
         _ = (a + v) + v := by rw [add_assoc]
         _ = v := by rw [h0, zero_add]
-    · calc a = a + (v + v) := by rw [g12_vadd_self, add_zero]
+    · calc a = a + (v + v) := by rw [add_self_V, add_zero]
         _ = (a + v) + v := by rw [add_assoc]
-        _ = 0 := by rw [h1, g12_vadd_self]
+        _ = 0 := by rw [h1, add_self_V]
     · rw [map_add, LinearMap.add_apply, h, hvu]
       decide
 
@@ -129,17 +131,17 @@ theorem g12f_hyp_case (hB : IsSymplectic B) (hd : Module.finrank (ZMod 2) V = 4)
   obtain ⟨c1, hc1⟩ := hu'.2 y huy
   obtain ⟨c2, hc2⟩ := hu'.2 (y + a) huya
   have hc1' : c1 = 0 := by
-    rcases g12_eq_zero_or_one c1 with h | h
+    rcases zmod2_cases c1 with h | h
     · exact h
     · exact absurd (h ▸ hc1) h1
   have hc2' : c2 = 0 := by
-    rcases g12_eq_zero_or_one c2 with h | h
+    rcases zmod2_cases c2 with h | h
     · exact h
     · exact absurd (h ▸ hc2) h2
   have hm3 : radE B u a 1 ∈ Γ := by
     have := Γ.mul_mem hc1 hc2
     rwa [radE_mul hB huy huya, hc1', hc2', show y + (y + a) = a by
-      rw [← add_assoc, g12_vadd_self, zero_add], show B y (y + a) = 1 by
+      rw [← add_assoc, add_self_V, zero_add], show B y (y + a) = 1 by
       rw [map_add, hB.1 y, hB.symm' y a, hay, zero_add], show (0 + 0 + 1 : ZMod 2) = 1 from rfl]
       at this
   obtain ⟨φ, hφ, hφ0, hφ1, hφ2, -⟩ := g12f_exists_isometry hB hd hva hvu hvy hau hay huy

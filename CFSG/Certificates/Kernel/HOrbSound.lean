@@ -10,6 +10,9 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
 
 public section
 
@@ -28,7 +31,7 @@ private theorem hwalk_spec {G : Type*} [Group G] (gen : ℕ → G) (H : Subgroup
   | k + 1, hk, R, st, hI => by
     change WI gen H rep s W ft a n (CFSG.KC.Loop.strictN (refStep blk nf (Nat.land R 4294967295) st)
       (hwalk blk nf k (Nat.shiftRight R 32)))
-    rw [CFSG.Certificates.LceP.strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     apply hwalk_spec gen H hrefs hft k (by omega)
     rw [show n - k = n - (k + 1) + 1 by omega]
     exact WI_ref gen H hI (by omega) hrefs
@@ -42,19 +45,19 @@ theorem walkTo_sound {G : Type*} [Group G] (gen : ℕ → G) (H : Subgroup G)
     ∃ rep : ℕ → G, rep 0 = 1 ∧ ∀ w x R y, x < 2 ^ 20 → walkTo blk nf w x R y = true →
       rep x * bval gen (wWord w) (wLen w) * (rep y)⁻¹ ∈ H := by
   unfold factsOk at h
-  obtain ⟨hinv, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hwords, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hhints, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hm, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hper, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnorm, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnC, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnf, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS1, hrun⟩ := (andB_iff _ _).1 h
+  obtain ⟨hinv, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hwords, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hhints, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hm, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hper, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnorm, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnC, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnf, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS1, hrun⟩ := (Co1D.andB_iff _ _).1 h
   have hnC' : nC ≤ 1048576 := Nat.le_of_ble_eq_true hnC
-  have hnf' : nf < 4294967296 := blt_true hnf
-  have hm' : 0 < m := blt_true hm
+  have hnf' : nf < 4294967296 := lt_of_blt hnf
+  have hm' : 0 < m := lt_of_blt hm
   have hS0' : S0 = mkS 0 1 := Nat.eq_of_beq_eq_true hS0
   have hS1' : S1 = mkS nf nC := Nat.eq_of_beq_eq_true hS1
   have hrun' := Nat.eq_of_beq_eq_true hrun
@@ -112,38 +115,11 @@ theorem walkTo_sound {G : Type*} [Group G] (gen : ℕ → G) (H : Subgroup G)
     simp only [Nat.mod_mod] at hX'
     exact hX'
 
-theorem wLet_eq (W i : ℕ) : wLet W i = W / 256 ^ i % 256 := by
-  change W >>> (8 * i) &&& 255 = _
-  have h : (255 : ℕ) = 2 ^ 8 - 1 := by norm_num
-  rw [h, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
-  norm_num
-
-theorem byte_eq (W i : ℕ) : CFSG.KC.HOrb.byte W i = W / 256 ^ i % 256 := wLet_eq W i
-
-theorem two_pow_eight_mul (k : ℕ) : 2 ^ (8 * k) = 256 ^ k := by
-  rw [pow_mul]
-  norm_num
-
-theorem byte_add_high {W B i n : ℕ} (hi : i < n) :
-    (W + B * 256 ^ n) / 256 ^ i % 256 = W / 256 ^ i % 256 := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hi
-  have e : B * 256 ^ (i + d + 1) = 256 ^ i * (256 * (B * 256 ^ d)) := by ring
-  rw [e, Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_left]
-
-theorem byte_concat {A B p i : ℕ} (hA : A < 256 ^ p) :
-    (A + B * 256 ^ p) / 256 ^ i % 256 =
-      if i < p then A / 256 ^ i % 256 else B / 256 ^ (i - p) % 256 := by
-  split_ifs with hi
-  · exact byte_add_high hi
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hi)
-    have e : (A + B * 256 ^ p) / 256 ^ (p + j) = B / 256 ^ j := by
-      rw [pow_add, ← Nat.div_div_eq_div_mul, Nat.mul_comm B, Nat.add_mul_div_left _ _ (by positivity),
-        Nat.div_eq_of_lt hA, Nat.zero_add]
-    rw [e, Nat.add_sub_cancel_left]
+theorem byte_eq (W i : ℕ) : CFSG.KC.HOrb.byte W i = W / 256 ^ i % 256 := Co1D.wLet_eq W i
 
 theorem bval_eq {G : Type*} [Group G] (gen : ℕ → G) (W n : ℕ) :
     bval gen W n = ((List.range n).map fun i => letV gen (W / 256 ^ i % 256)).prod := by
-  simp only [bval, wLet_eq]
+  simp only [bval, Co1D.wLet_eq]
 
 theorem bval_concat {G : Type*} [Group G] (gen : ℕ → G) {A B p q : ℕ} (hA : A < 256 ^ p) :
     bval gen (A + B * 256 ^ p) (p + q) = bval gen A p * bval gen B q := by
@@ -152,15 +128,12 @@ theorem bval_concat {G : Type*} [Group G] (gen : ℕ → G) {A B p q : ℕ} (hA 
   · apply List.map_congr_left
     intro i hi
     rw [List.mem_range] at hi
-    rw [byte_concat hA]
+    rw [Co1D.byte_concat hA]
     simp only [hi, ↓reduceIte]
   · apply List.map_congr_left
     intro j _
     have hj : ¬p + j < p := by omega
-    simp only [Function.comp_apply, byte_concat hA, hj, ↓reduceIte, Nat.add_sub_cancel_left]
-
-theorem bval_zero {G : Type*} [Group G] (gen : ℕ → G) (W : ℕ) : bval gen W 0 = 1 := by
-  simp [bval]
+    simp only [Function.comp_apply, Co1D.byte_concat hA, hj, ↓reduceIte, Nat.add_sub_cancel_left]
 
 theorem bval_one {G : Type*} [Group G] (gen : ℕ → G) {c : ℕ} (hc : c < 256) :
     bval gen c 1 = letV gen c := by
@@ -194,7 +167,7 @@ theorem byteFold_spec (f : ℕ → ℕ) (hf : ∀ j, f j < 256) :
         _ = (f k + 1) * 256 ^ k := by ring
         _ ≤ 256 * 256 ^ k := Nat.mul_le_mul_right _ (by omega)
         _ = 256 ^ (k + 1) := by ring
-    · rw [byte_concat hlt]
+    · rw [Co1D.byte_concat hlt]
       split_ifs with h
       · exact hb i h
       · have : i = k := by omega
@@ -209,12 +182,9 @@ theorem bval_byteFold {G : Type*} [Group G] (gen : ℕ → G) (f : ℕ → ℕ) 
   intro i hi
   rw [(byteFold_spec f hf k).2 i (List.mem_range.mp hi)]
 
-set_option maxRecDepth 100000 in
-theorem xor_one_cases : ∀ c < 256, c ^^^ 1 = if c % 2 = 0 then c + 1 else c - 1 := by decide
-
 theorem letV_xor_one {G : Type*} [Group G] (gen : ℕ → G) {c : ℕ} (hc : c < 254) :
     letV gen (c ^^^ 1) = (letV gen c)⁻¹ := by
-  rw [xor_one_cases c (by omega)]
+  rw [CFSG.Certificates.LceP.xor_one_cases c (by omega)]
   unfold letV
   split_ifs <;> first | omega | (simp_all; congr 1; omega)
 
@@ -233,15 +203,13 @@ theorem map_range_rev {α : Type*} (g : ℕ → α) :
     congr 1
     omega
 
-theorem andB_eq (a b : Bool) : CFSG.KC.andB a b = (a && b) := by cases a <;> rfl
-
 theorem lettersBelow_iff (W n b : ℕ) :
     lettersBelow W n b = true ↔ ∀ i < n, wLet W i < b := by
   induction n with
   | zero => simp [lettersBelow]
   | succ n ih =>
     change andB (lettersBelow W n b) (Nat.blt (wLet W n) b) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, ih, Nat.blt_eq]
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, ih, Nat.blt_eq]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | rfl
@@ -253,7 +221,7 @@ theorem lettersBelow_iff (W n b : ℕ) :
 theorem entOK_iff (e b n : ℕ) : entOK e b n = true ↔
     wWord e < 2 ^ (8 * wLen e) ∧ wLen e ≤ n ∧ ∀ i < wLen e, wLet (wWord e) i < b := by
   change andB (Nat.blt _ _) (andB (Nat.ble _ _) _) = true ↔ _
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq,
+  rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq,
     lettersBelow_iff]
   change wWord e < 1 <<< (8 * wLen e) ∧ _ ↔ _
   rw [Nat.shiftLeft_eq, Nat.one_mul]
@@ -300,7 +268,7 @@ theorem invW_eq (W n : ℕ) :
 theorem byte_xor_lt (W k : ℕ) : CFSG.KC.HOrb.byte W k ^^^ 1 < 256 := by
   rw [byte_eq]
   have := Nat.mod_lt (W / 256 ^ k) (by norm_num : 0 < 256)
-  have h := xor_one_cases (W / 256 ^ k % 256) this
+  have h := CFSG.Certificates.LceP.xor_one_cases (W / 256 ^ k % 256) this
   split_ifs at h <;> omega
 
 theorem invEnt_eq (e : ℕ) : invEnt e = 4 * wLen e + CFSG.KC.HOrb.invW (wWord e) (wLen e) <<< 12 :=
@@ -337,10 +305,10 @@ theorem bval_invEnt {G : Type*} [Group G] (gen : ℕ → G) {e : ℕ}
   · rw [entOK_iff, hL, hW, invW_eq, two_pow_eight_mul]
     refine ⟨hspec.1, hn, fun i hi => ?_⟩
     change _ < 254
-    rw [wLet_eq, hspec.2 i hi, byte_eq]
+    rw [Co1D.wLet_eq, hspec.2 i hi, byte_eq]
     have h1 := hl (wLen e - 1 - i) (by omega)
-    rw [wLet_eq] at h1
-    have h2 := xor_one_cases _ (Nat.mod_lt (wWord e / 256 ^ (wLen e - 1 - i)) (by norm_num))
+    rw [Co1D.wLet_eq] at h1
+    have h2 := CFSG.Certificates.LceP.xor_one_cases _ (Nat.mod_lt (wWord e / 256 ^ (wLen e - 1 - i)) (by norm_num))
     split_ifs at h2 <;> omega
   · rw [hL, hW]
     exact bval_invW gen hl

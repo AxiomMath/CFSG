@@ -61,7 +61,7 @@ theorem f4_mat_eq_one_min
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_of_isRoot (K := K) w' (D.isRoot j)
     have h0 := B.borel_apply_vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hlt
-    rw [← hn j, ← D.rootVec_w K j, hne, ← hj', D.rootVec_w K j', Finsupp.smul_apply, D.vec_apply,
+    rw [← hn j, ← D.rootVec_w K j, hne, ← hj', D.rootVec_w K j', smul_apply, D.vec_apply,
       ite_eq_left rfl, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w' = 1 := B.eq_one_of_smul_weight hw (B.smul_weight_eq_of_not_lt hw hprec)
@@ -79,29 +79,9 @@ theorem f4_mat_eq_one_min
   have h1 := hrec t ht u hu (by rw [hgbv]; exact hmat)
   rw [← hgbv, h1.1, h1.2, mul_one]
 
-theorem f4LongRep_injective_actual :
-    Function.Injective (f4LongRep K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmat : f4Long_data.Mat (g : ModGL Tag.F4 K) = 1 := congrArg Subtype.val hg
-  exact Subtype.ext (f4_mat_eq_one_min f4Long_bruhat
-    (f4_subsystem_bruhat_no117_actual f4LongSupport)
-    (fun t ht u hu => f4Long_eq_one_of_Mat_mul_eq_one_actual ht hu) g.2 hmat)
-
-theorem f4LongRep_surjective_actual :
-    Function.Surjective (f4LongRep K) := by
-  rw [← MonoidHom.range_eq_top, eq_top_iff,
-    ← CFSG.LinearGroups.special_linear_elementary_generation, Subgroup.closure_le]
-  rintro _ ⟨i, j, hij, c, rfl⟩
-  obtain ⟨ε, h⟩ := f4LongRootFamily_all_actual (K := K) i j hij
-  have hmem := f4_pinnedX_mem_f4Long (f4chainLong_mem_parabolicRoots hij) ((ε⁻¹ : Kˣ) * c)
-  refine ⟨⟨_, hmem⟩, Subtype.ext ?_⟩
-  rw [coe_f4LongRep, h, CFSG.LinearGroups.coe_transvection]
-  rw [← mul_assoc, Units.mul_inv, one_mul]
-
 theorem f4LongRep_bijective_actual :
     Function.Bijective (f4LongRep K) :=
-  ⟨f4LongRep_injective_actual, f4LongRep_surjective_actual⟩
+  ⟨RankThree.PartOne.KF4.f4LongRep_injective, RankThree.PartOne.KF4.f4LongRep_surjective⟩
 
 def f4LongEquiv_actual :
     SL(3, K) ≃* subsystemGroup Tag.F4 K f4LongSupport :=
@@ -149,9 +129,9 @@ theorem f4rhoLong_transvection_actual
     (i j : Fin 3) (hij : i ≠ j) :
     ∃ ε : Kˣ, ∀ t : K, f4rhoLong_actual (Matrix.SpecialLinearGroup.transvection hij t) =
       pinnedX Tag.F4 K (chainRoot f4chainLong i j) ((ε : K) * t) := by
-  obtain ⟨ε, hε⟩ := f4LongRootFamily_all_actual (K := K) i j hij
+  obtain ⟨ε, hε⟩ := RankThree.PartOne.KF4.f4LongRootFamily_all (K := K) i j hij
   refine ⟨ε⁻¹, fun s => ?_⟩
-  have hmem := f4_pinnedX_mem_f4Long (K := K) (f4chainLong_mem_parabolicRoots hij)
+  have hmem := RankThree.PartOne.KF4.pinnedX_mem_f4Long (K := K) (f4chainLong_mem_parabolicRoots hij)
     (((ε⁻¹ : Kˣ) : K) * s)
   have hrep : f4LongRep K ⟨pinnedX Tag.F4 K (chainRoot f4chainLong i j) (((ε⁻¹ : Kˣ) : K) * s),
       hmem⟩ = Matrix.SpecialLinearGroup.transvection hij s := by
@@ -208,7 +188,7 @@ theorem f4Long_frame_actual :
   add i j k := f4chainLong_add i j k
   transv i j hij := f4rhoLong_transvection_actual i j hij
   range := by
-    rw [f4rhoLong_range_actual, subsystemGroup_eq_rootSpan]
+    rw [f4rhoLong_range_actual, Chevalley.subsystemGroup_eq_rootSpan]
     congr 1
     ext r
     constructor
@@ -218,12 +198,6 @@ theorem f4Long_frame_actual :
     · rintro ⟨i, j, hij, rfl⟩
       exact f4chainLong_mem_parabolicRoots hij
   diag A hA := f4rhoLong_diag_actual A hA
-
-theorem f4_pinnedX_mem_f4Short
-    {α : Fin Tag.F4.rank → ℤ}
-    (hα : α ∈ parabolicRoots Tag.F4 f4ShortSupport) (t : K) :
-    pinnedX Tag.F4 K α t ∈ subsystemGroup Tag.F4 K f4ShortSupport :=
-  rootSubgroup_le_subsystemGroup hα (mem_rootSubgroup.2 ⟨t, rfl⟩)
 
 theorem f4ShortRootFamily_20_actual :
     F4ShortRootFamily K 2 0 (by decide) := by
@@ -241,7 +215,7 @@ theorem f4ShortRootFamily_20_actual :
       weylElt Tag.F4 K (f4Index 2) 1 * pinnedX Tag.F4 K (f4ShortSigma 2 1) (ε * t) *
         (weylElt Tag.F4 K (f4Index 2) 1)⁻¹ := by
     rw [h, ← mul_assoc, hεε, one_mul]
-  have hX := f4_pinnedX_mem_f4Short hα (ε * t)
+  have hX := RankThree.PartOne.KF4.pinnedX_mem_f4Short hα (ε * t)
   rw [e, f4Short_data.Mat_mul (mul_mem hn hX) (inv_mem hn), f4Short_data.Mat_mul hn hX,
     Mat_f4Short_n3, Mat_f4Short_n3_inv, Mat_pinnedX_simple_short.2.2.1, ← map_mul, ← map_mul,
     f4ShortN_conj_21]
@@ -264,27 +238,12 @@ theorem f4ShortRootFamily_02_actual :
       weylElt Tag.F4 K (f4Index 2) 1 * pinnedX Tag.F4 K (f4ShortSigma 1 2) (ε * t) *
         (weylElt Tag.F4 K (f4Index 2) 1)⁻¹ := by
     rw [h, ← mul_assoc, hεε, one_mul]
-  have hX := f4_pinnedX_mem_f4Short hα (ε * t)
+  have hX := RankThree.PartOne.KF4.pinnedX_mem_f4Short hα (ε * t)
   rw [e, f4Short_data.Mat_mul (mul_mem hn hX) (inv_mem hn), f4Short_data.Mat_mul hn hX,
     Mat_f4Short_n3, Mat_f4Short_n3_inv, Mat_pinnedX_simple_short.2.2.2, ← map_mul, ← map_mul,
     f4ShortN_conj_12]
   congr 2
   simp
-
-theorem f4ShortRootFamily_all_actual :
-    ∀ (i j : Fin 3) (hij : i ≠ j), F4ShortRootFamily K i j hij := by
-  obtain ⟨f10, f01, f21, f12⟩ := Mat_pinnedX_simple_short (K := K)
-  intro i j hij
-  match i, j, hij with
-  | 0, 0, h => exact absurd rfl h
-  | 0, 1, _ => exact f4ShortRootFamily_of_eq (by decide) (fun t => rfl) f01
-  | 0, 2, _ => exact f4ShortRootFamily_02_actual
-  | 1, 0, _ => exact f4ShortRootFamily_of_eq (by decide) (fun t => rfl) f10
-  | 1, 1, h => exact absurd rfl h
-  | 1, 2, _ => exact f4ShortRootFamily_of_eq (by decide) (fun t => rfl) f12
-  | 2, 0, _ => exact f4ShortRootFamily_20_actual
-  | 2, 1, _ => exact f4ShortRootFamily_of_eq (by decide) (fun t => rfl) f21
-  | 2, 2, h => exact absurd rfl h
 
 end CFSG.StandardType.F4ExplicitPos.A2Actual
 end

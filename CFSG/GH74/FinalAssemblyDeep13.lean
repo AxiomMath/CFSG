@@ -4,7 +4,6 @@ public import CFSG.GH74.FinalAssemblyDeep6
 public import CFSG.GH74.Generic.GKFFinal
 public import CFSG.GH74.Generic.S45.PumpC2
 public import CFSG.GH74.Generic.S45.KFactsProof
-public import CFSG.GH74.M12.AscFinal
 public import Mathlib
 public import CFSG.GH74.GLS.Stage4.RestCases
 public import CFSG.GH74.GLS.Stage4.Q3n.Setting
@@ -449,7 +448,6 @@ public import CFSG.GH74.GLS.Stage2.Local.Prop27WProvedCtx
 public import CFSG.GH74.GLS.Stage2.Local.GHSchMain
 public import CFSG.GH74.GLS.Stage1.Main.RankG2Final
 public import CFSG.GH74.GLS.Stage12.Stage1Master
-public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cAut
 public import CFSG.GH74.Generic.S45.LSporHe
 public import CFSG.GH74.Generic.S45.LSporRu
 public import CFSG.GroupTheory.DedekindNormalizer
@@ -730,7 +728,7 @@ theorem milestone_forms_of_leaves13
           Stage4.Rest.ch6T2P52
           Stage4.Rest.ch6T2P53 Stage4.Rest.ch6T2SLe
           hTS) hG9
-        (Stage4.Q9.ch6t2bad9_of (Stage4.Rest.q9SettingOf_final hRem
+        (Stage4.Q9.ch6t2bad9_of (CFSG.GH74.GLS.Stage4.Rest.q9SettingOf_of_order hRem
           hOrd)) hGGt9
         (Stage4.Q3n.ch6t2badgt9_of_split
           (Stage4.Rest.q3nSettingOf_final hRem hF1p
@@ -743,6 +741,6 @@ theorem milestone_forms_of_leaves13
         (LU.Local.luLocalLeaf'_gh_of_inputs h95gh (LU.Local.l3Cover hGA) LU.Local.Five.luA3Five'_proved)
         CFSG.Sporadic.Recognition.JankoWong.s_McL_leaf
         CFSG.Sporadic.Recognition.LyonsSims.LyFinal.s_Ly_leaf)
-      M12.s_asc03_simple)
+      CFSG.Quasithin.s_Asc03_simple)
 
 end CFSG.GH74

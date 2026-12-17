@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBFusion2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBFusion1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Census.J2H.Facts
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -86,7 +90,7 @@ theorem not_isPGroup_bar
     rw [← hBmap, card_bot] at h1
     omega
   ·
-    obtain ⟨o₁, o₂, h1, h2, ho1, ho2, hcl⟩ := exists_odd_gens_c2A
+    obtain ⟨o₁, o₂, h1, h2, ho1, ho2, hcl⟩ := CertificateChecks.KernelJ2H.odd_gens
     have hmap := map_conj_centralizerIn P hc permTwoA
     rw [← hxc] at hmap
     have h1' : c * o₁ * c⁻¹ ∈ centralizerIn P ((π e : P) : Equiv.Perm (Fin 315)) := by
@@ -99,9 +103,9 @@ theorem not_isPGroup_bar
     set p₁ : P := ⟨c * o₁ * c⁻¹, (mem_centralizerIn.mp h1').1⟩ with hp₁
     set p₂ : P := ⟨c * o₂ * c⁻¹, (mem_centralizerIn.mp h2').1⟩ with hp₂
     have hodd₁ : Odd (orderOf p₁) := by
-      rw [hp₁, Subgroup.orderOf_mk, orderOf_conj', ho1]; decide
+      rw [hp₁, Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux, ho1]; decide
     have hodd₂ : Odd (orderOf p₂) := by
-      rw [hp₂, Subgroup.orderOf_mk, orderOf_conj', ho2]; decide
+      rw [hp₂, Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux, ho2]; decide
     have hc₁ : p₁ * π e = π e * p₁ := Subtype.ext (mem_centralizerIn.mp h1').2
     have hc₂ : p₂ * π e = π e * p₂ := Subtype.ext (mem_centralizerIn.mp h2').2
     obtain ⟨y₁, hπy₁, hy₁, hy₁e⟩ := exists_odd_lift π hJ.surj hker hJ.isPGroup_ker hodd₁ hc₁
@@ -131,7 +135,7 @@ theorem not_isPGroup_bar
       rw [MonoidHom.map_closure, Set.image_pair] at h
       rw [← h]
       change Nat.card ↥(closure {c * o₁ * c⁻¹, c * o₂ * c⁻¹}) = 1920
-      rw [hcl', hxc, card_centralizerIn_conj P hc, inner_classes.2.2.2.2, cent2A_facts.2.1]
+      rw [hcl', hxc, Quasithin.AppendixH.H14.card_centralizerIn_conj P hc, inner_classes.2.2.2.2, cent2A_facts.2.1]
     have hA2 : 2 ∣ Nat.card A := by
       rw [hcardA]
       have hdvd := Subgroup.card_map_dvd (closure ({y₁, y₂} : Set ↥(layer _))) π

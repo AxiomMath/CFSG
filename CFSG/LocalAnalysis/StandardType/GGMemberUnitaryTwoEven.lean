@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDShared
 import CFSG.LocalAnalysis.StandardType.GGQTwoDNbrSixEdge
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSAPairAux2
 import CFSG.LocalAnalysis.StandardType.GGSixRootCentralizerBasic
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -54,7 +55,7 @@ private lemma rankOne_card_ev2
     {ρ : MulAut ↥(img _ f Bs)}
     (hρA : ρ ∈ ggAutomizer (img _ f X) (img _ f Bs)) (hρrefl : GGIsReflection 3 ρ) :
     Nat.card ↥(ggRankOneIn (img _ f X) (img _ f Bs) ρ) = 6 := by
-  obtain ⟨a, b, hab, hρeq⟩ := ggMUR1_refl_eq_swap Nat.prime_three (by norm_num)
+  obtain ⟨a, b, hab, hρeq⟩ := ggPhanNSAPairAux_refl_eq_swap Nat.prime_three (by norm_num)
     hlocal.bstar.2.1 ε hεrefl hρA hρrefl
   rw [hρeq, hεblock a b hab]
   rw [ggPhanNSAPairAux_card_map_pair ψ hlocal.card hlocal.ker (by norm_num : 3 ≤ 6) hab]
@@ -110,11 +111,11 @@ private lemma hfix_ev2
     have hb₁ : hD.tau h₀ = b₁ := hD.tau.apply_symm_apply b₁
     have hh₀fix : r h₀ = h₀ := by
       apply hD.tau.injective
-      rw [← congr_apply_tau hD.tau r h₀, hb₁]
+      rw [← CFSG.mulAut_congr_apply_apply hD.tau r h₀, hb₁]
       exact hb₁fix
     have hh₀fix' : r' h₀ = h₀ := by
       apply hD.tau.injective
-      rw [← congr_apply_tau hD.tau r' h₀, hb₁]
+      rw [← CFSG.mulAut_congr_apply_apply hD.tau r' h₀, hb₁]
       exact hb₁fix'
     have hh₀H : (h₀ : G) ∈ ggHyperplane Bs r ⊓ ggHyperplane Bs r' :=
       ⟨Subgroup.mem_map.2 ⟨h₀, hh₀fix, rfl⟩, Subgroup.mem_map.2 ⟨h₀, hh₀fix', rfl⟩⟩

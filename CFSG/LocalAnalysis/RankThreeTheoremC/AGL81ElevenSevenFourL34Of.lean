@@ -8,6 +8,8 @@ import all CFSG.GH74.QTGen4.Leaves.F112.PSU32Model
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CfgData
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +60,7 @@ theorem oUpperTwo_eq_of_perfect {I : Subgroup G} (h : ⁅I, I⁆ = I) :
   have hp : IsPGroup 2 (↥I ⧸ T.subgroupOf I) := by
     intro x
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨a, ha⟩ := exists_two_pow_mem_oUpperTwo g.2
+    obtain ⟨a, ha⟩ := SUPair.exists_two_pow_mem g.2
     refine ⟨a, ?_⟩
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     exact ha
@@ -85,15 +87,6 @@ theorem oUpperTwo_eq_of_perfect {I : Subgroup G} (h : ⁅I, I⁆ = I) :
   have : (QuotientGroup.mk (⟨g, hg⟩ : ↥I) : ↥I ⧸ T.subgroupOf I) = 1 := Subsingleton.elim _ _
   rw [QuotientGroup.eq_one_iff] at this
   exact this
-
-omit [Finite G] in
-theorem eq_one_of_mem_pGroup_two {N : Subgroup G} (hN : IsPGroup 2 N) {g : G} (hg : g ∈ N)
-    (h3 : g ^ 3 = 1) : g = 1 := by
-  obtain ⟨k, hk⟩ := hN ⟨g, hg⟩
-  have hk' : g ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have hc : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have := (pow_gcd_eq_one (a := g) (m := 2 ^ k) (n := 3)).mpr ⟨hk', h3⟩
-  rwa [Nat.Coprime.gcd_eq_one hc, pow_one] at this
 
 theorem two_le_pRank_of_commuting_mod {Y N C₁ C₂ : Subgroup G} (hN : IsPGroup 2 N)
     (hYN : Y ≤ Subgroup.normalizer (N : Set G))
@@ -165,9 +158,9 @@ theorem two_le_pRank_of_commuting_mod {Y N C₁ C₂ : Subgroup G} (hN : IsPGrou
       have : v ^ (a 1).val = (u ^ (a 0).val)⁻¹ * (u ^ (a 0).val * v ^ (a 1).val) := by group
       rw [this]
       exact N.mul_mem (N.inv_mem hum) h2
-    have hum1 : u ^ (a 0).val = 1 := eq_one_of_mem_pGroup_two hN hum (by
+    have hum1 : u ^ (a 0).val = 1 := eq_one_of_pow_three hN hum (by
       rw [← pow_mul, mul_comm, pow_mul, hu3, one_pow])
-    have hvn1 : v ^ (a 1).val = 1 := eq_one_of_mem_pGroup_two hN hvn (by
+    have hvn1 : v ^ (a 1).val = 1 := eq_one_of_pow_three hN hvn (by
       rw [← pow_mul, mul_comm, pow_mul, hv3, one_pow])
     have d0 : 3 ∣ (a 0).val := by
       have := orderOf_dvd_of_pow_eq_one hum1
@@ -349,10 +342,6 @@ open CFSG.GH74.QTGen4.Leaves.F112 KFactProofs.SUThreeTwoShape
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_of_mul_eq {x a b : K} (hne : a ≠ b) (h : x * a = b * x) : x = 0 := by
-  have : x * (a - b) = 0 := by linear_combination h
-  exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr hne)
-
 theorem scalar_of_comm {ω : K} (hω : ω ^ 2 = ω + 1) (M : Matrix (Fin 3) (Fin 3) K)
     (hS : M * mS = mS * M) (hD : M * mD ω = mD ω * M) :
     M = Matrix.scalar (Fin 3) (M 0 0) := by
@@ -379,12 +368,12 @@ theorem scalar_of_comm {ω : K} (hω : ω ^ 2 = ω + 1) (M : Matrix (Fin 3) (Fin
     have e := congrFun (congrFun hD i) j
     rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at e
     fin_cases i <;> fin_cases j <;> simp at e hij ⊢
-    · exact eq_zero_of_mul_eq n10.symm (by linear_combination e)
-    · exact eq_zero_of_mul_eq n20.symm (by linear_combination e)
-    · exact eq_zero_of_mul_eq n10 (by linear_combination e)
-    · exact eq_zero_of_mul_eq n21.symm (by linear_combination e)
-    · exact eq_zero_of_mul_eq n20 (by linear_combination e)
-    · exact eq_zero_of_mul_eq n21 (by linear_combination e)
+    · exact eq_zero_of_mul_eq_mul n10.symm (by linear_combination e)
+    · exact eq_zero_of_mul_eq_mul n20.symm (by linear_combination e)
+    · exact eq_zero_of_mul_eq_mul n10 (by linear_combination e)
+    · exact eq_zero_of_mul_eq_mul n21.symm (by linear_combination e)
+    · exact eq_zero_of_mul_eq_mul n20 (by linear_combination e)
+    · exact eq_zero_of_mul_eq_mul n21 (by linear_combination e)
   have e0 := congrFun (congrFun hS 0) 2
   have e1 := congrFun (congrFun hS 1) 0
   simp [mS, Matrix.mul_apply, Fin.sum_univ_three] at e0 e1

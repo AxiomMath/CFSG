@@ -5,6 +5,9 @@ public import CFSG.GH74.Generic.BProg.B3.S3Sec29A2
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29wFacts
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -42,7 +45,7 @@ theorem lemma295w_core {G : Type} [Group G] [Finite G] (hNo : NoL3PumpupOfA7Step
   have hB0card : Nat.card ↥(B ⊓ cSec K) = 4 := by
     have hcommE : ∀ e ∈ E, ∀ k ∈ B ⊓ cSec K, e * k = k * e := fun e he k hk =>
       hBc e (hEB he) k (Subgroup.mem_inf.1 hk).1
-    have h1 := S3Theta52.card_sup_of_commute hcommE hEB0
+    have h1 := card_sup_eq_mul hcommE hEB0
     rw [← hBsup, hB16, hE4] at h1
     omega
   have hr4 : pRank 2 G = 4 := by
@@ -142,7 +145,7 @@ theorem lemma295w_core {G : Type} [Group G] [Finite G] (hNo : NoL3PumpupOfA7Step
         have : z ∈ E ⊓ (B ⊓ cSec K) := Subgroup.mem_inf.2 ⟨hz2, hz3⟩
         rw [hEB0] at this
         exact this
-      rw [S3Theta52.card_sup_of_commute hcommF hi, Nat.card_zpowers, hu2, hE4]
+      rw [card_sup_eq_mul hcommF hi, Nat.card_zpowers, hu2, hE4]
     have := Subgroup.card_le_of_le hFJ
     omega
 

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.ListWCLinPSL
 public import CFSG.RankThree.PartOne.S12.PushingUp
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -104,7 +105,7 @@ theorem eq_one_of_mem_center_of_mul_self [CharP K 2] (hm : 1 ≤ m) {z : SL(m, K
   have h2 : r * r = 1 := by
     have := congrFun₂ h1 ⟨0, hm⟩ ⟨0, hm⟩
     simpa [Matrix.scalar_apply] using this
-  have h3 := eq_one_of_mul_self_eq_one_char_two h2
+  have h3 := eq_one_of_mul_self_charTwo h2
   apply Subtype.ext
   rw [← hr, h3]
   simp

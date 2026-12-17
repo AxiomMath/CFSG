@@ -13,6 +13,7 @@ universe u
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
 
+omit [IsAlgClosed k] in
 theorem exists_identityComponent_mkQuotient_lift (F P : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (φ : F ⟶ P) (hP : ConnectedSpace (PrimeSpectrum P)) :
     ∃ ψ : TauCeti.FiniteTypeCommHopfAlgCat.identityComponent F ⟶ P,
@@ -175,12 +176,14 @@ abbrev fixedSourceMap {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k} {σM : M �
   Bialgebra.TensorProduct.map D.torusToFixedIdentity
     (FixedProduct.fixedQuotientMapS D.semisimple.obj D.semisimpleAut)
 
+omit [IsAlgClosed k] in
 theorem torusToFixedIdentity_comp_torusAut {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     {σM : M →ₐc[k] M} (D : EquivariantReductiveCoverThree M σM) :
     D.torusToFixedIdentity.comp D.torusAut = D.torusToFixedIdentity := by
   rw [BialgHom.comp_assoc]
   exact congrArg _ (fixedCoordinateHom_comp D.torus D.torusAut)
 
+omit [IsAlgClosed k] in
 theorem fixedSourceMap_comp_productAut {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     {σM : M →ₐc[k] M} (D : EquivariantReductiveCoverThree M σM) :
     D.fixedSourceMap.comp (Bialgebra.TensorProduct.map D.torusAut D.semisimpleAut) =
@@ -220,6 +223,7 @@ noncomputable def fixedSourceFixedMap {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u
         exact (TauCeti.HopfIdeal.equalizer_le_ker_iff D.fixedSourceMap.toAlgHom.toRingHom).2
           fun x => congrArg (fun f => f x) D.fixedSourceMap_comp_productAut))
 
+omit [IsAlgClosed k] in
 theorem fixedSourceFixedMap_comp_mkQuotient {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     {σM : M →ₐc[k] M} (D : EquivariantReductiveCoverThree M σM) :
     (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom D.fixedSourceFixedMap).comp

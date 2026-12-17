@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -30,10 +32,6 @@ private theorem three_dvd_pow_mul {q e R : ℕ} (he : e ≠ 0) (hR : q ^ 2 - 1 �
   · exact Dvd.dvd.mul_right (dvd_pow h he) R
   · exact Dvd.dvd.mul_left (h.trans hR) _
 
-private theorem three_dvd_div_of_coprime {N g : ℕ} (hgN : g ∣ N) (h3N : 3 ∣ N)
-    (hc : Nat.Coprime 3 g) : 3 ∣ N / g :=
-  Nat.dvd_div_of_mul_dvd (Nat.Coprime.mul_dvd_of_dvd_of_dvd hc.symm hgN h3N)
-
 private theorem three_dvd_div_of_sq {N g : ℕ} (hgg : g * g ∣ N) (h3g : 3 ∣ g) :
     3 ∣ N / g := by
   apply Nat.dvd_div_of_mul_dvd
@@ -41,13 +39,13 @@ private theorem three_dvd_div_of_sq {N g : ℕ} (hgg : g * g ∣ N) (h3g : 3 ∣
 
 private theorem three_dvd_div_gcd_of_coprime {q e R g : ℕ} (he : e ≠ 0)
     (hR : q ^ 2 - 1 ∣ R) (hgR : g ∣ R) (hc : Nat.Coprime 3 g) : 3 ∣ q ^ e * R / g :=
-  three_dvd_div_of_coprime (Dvd.dvd.mul_left hgR _) (three_dvd_pow_mul he hR) hc
+  s16h_three_dvd_div_of_coprime (Dvd.dvd.mul_left hgR _) (three_dvd_pow_mul he hR) hc
 
 private theorem three_dvd_div_gcd {q e R g : ℕ} (he : e ≠ 0) (hR : q ^ 2 - 1 ∣ R)
     (hgR : g ∣ R) (hgg : 3 ∣ g → g * g ∣ R) : 3 ∣ q ^ e * R / g := by
   by_cases h3 : 3 ∣ g
   · exact three_dvd_div_of_sq (Dvd.dvd.mul_left (hgg h3) _) h3
-  · exact three_dvd_div_of_coprime (Dvd.dvd.mul_left hgR _) (three_dvd_pow_mul he hR)
+  · exact s16h_three_dvd_div_of_coprime (Dvd.dvd.mul_left hgR _) (three_dvd_pow_mul he hR)
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3)
 
 private theorem three_dvd_orderA (n q : ℕ) (hn : 1 ≤ n) : 3 ∣ orderA n q := by
@@ -59,7 +57,7 @@ private theorem three_dvd_orderA (n q : ℕ) (hn : 1 ≤ n) : 3 ∣ orderA n q :
     have : 1 ≤ n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
     omega
   unfold orderA
-  refine three_dvd_div_gcd he hfac2 (hgq.trans ((sub_one_dvd_sq_sub_one q).trans hfac2)) ?_
+  refine three_dvd_div_gcd he hfac2 (hgq.trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans hfac2)) ?_
   intro h3
   have h3n : 3 ∣ n + 1 := h3.trans (Nat.gcd_dvd_left _ _)
   have hsub : ({2, 3} : Finset ℕ) ⊆ Icc 2 (n + 1) := by
@@ -73,7 +71,7 @@ private theorem three_dvd_orderA (n q : ℕ) (hn : 1 ≤ n) : 3 ∣ orderA n q :
     rw [Finset.prod_pair (by norm_num : (2 : ℕ) ≠ 3)] at h
     exact h
   exact (mul_dvd_mul hgq hgq).trans
-    ((mul_dvd_mul (sub_one_dvd_sq_sub_one q) (Nat.sub_one_dvd_pow_sub_one q 3)).trans hprod)
+    ((mul_dvd_mul (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q) (Nat.sub_one_dvd_pow_sub_one q 3)).trans hprod)
 
 private theorem three_dvd_orderTwistedA (n q : ℕ) (hn : 1 ≤ n) (hq : 2 ≤ q) :
     3 ∣ orderTwistedA n q := by
@@ -86,7 +84,7 @@ private theorem three_dvd_orderTwistedA (n q : ℕ) (hn : 1 ≤ n) (hq : 2 ≤ q
       simp
     exact h2.trans
       (Finset.dvd_prod_of_mem (fun i => if Even i then q ^ i - 1 else q ^ i + 1) hmem)
-  have hqq : q + 1 ∣ q ^ 2 - 1 := add_one_dvd_sq_sub_one q hq1
+  have hqq : q + 1 ∣ q ^ 2 - 1 := l154_dvd_sq_sub_one q hq1
   have h13 : q + 1 ∣ q ^ 3 + 1 := by
     have h := Odd.nat_add_dvd_pow_add_pow q 1 (by decide : Odd 3)
     rwa [one_pow] at h
@@ -120,7 +118,7 @@ private theorem three_dvd_orderBC (n q : ℕ) (hn : 1 ≤ n) : 3 ∣ orderBC n q
   have hP2 : q ^ 2 - 1 ∣ ∏ i ∈ Icc 1 n, (q ^ (2 * i) - 1) :=
     hfac.trans (Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) hmem)
   have hgR : Nat.gcd 2 (q - 1) ∣ ∏ i ∈ Icc 1 n, (q ^ (2 * i) - 1) :=
-    (Nat.gcd_dvd_right 2 (q - 1)).trans ((sub_one_dvd_sq_sub_one q).trans hP2)
+    (Nat.gcd_dvd_right 2 (q - 1)).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans hP2)
   have hc : Nat.Coprime 3 (Nat.gcd 2 (q - 1)) :=
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 2 (q - 1)) (by norm_num)
   have he : n * n ≠ 0 := mul_ne_zero (by omega) (by omega)
@@ -182,11 +180,11 @@ private theorem three_dvd_orderE6 (q : ℕ) : 3 ∣ orderE6 q := by
     Dvd.dvd.mul_right (dvd_mul_right _ _) _
   have hgR : Nat.gcd 3 (q - 1) ∣ (q ^ 2 - 1) * (q ^ 5 - 1) *
       ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1)) :=
-    ((Nat.gcd_dvd_right 3 (q - 1)).trans (sub_one_dvd_sq_sub_one q)).trans hR
+    ((Nat.gcd_dvd_right 3 (q - 1)).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans hR
   have hgg : Nat.gcd 3 (q - 1) * Nat.gcd 3 (q - 1) ∣ (q ^ 2 - 1) * (q ^ 5 - 1) *
       ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1)) :=
     (mul_dvd_mul (Nat.gcd_dvd_right 3 (q - 1)) (Nat.gcd_dvd_right 3 (q - 1))).trans
-      ((mul_dvd_mul (sub_one_dvd_sq_sub_one q) (Nat.sub_one_dvd_pow_sub_one q 5)).trans
+      ((mul_dvd_mul (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q) (Nat.sub_one_dvd_pow_sub_one q 5)).trans
         (dvd_mul_right _ _))
   rw [hE]
   exact three_dvd_div_gcd (by norm_num : (36 : ℕ) ≠ 0) hR hgR (fun _ => hgg)
@@ -202,7 +200,7 @@ private theorem three_dvd_orderE7 (q : ℕ) : 3 ∣ orderE7 q := by
     dvd_mul_right _ _
   have hgR : Nat.gcd 2 (q - 1) ∣ (q ^ 2 - 1) * ((q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
       (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1)) :=
-    ((Nat.gcd_dvd_right 2 (q - 1)).trans (sub_one_dvd_sq_sub_one q)).trans hR
+    ((Nat.gcd_dvd_right 2 (q - 1)).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans hR
   have hc : Nat.Coprime 3 (Nat.gcd 2 (q - 1)) :=
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 2 (q - 1)) (by norm_num)
   rw [hE]
@@ -249,7 +247,7 @@ private theorem three_dvd_orderTwistedE6 (q : ℕ) (hq : 2 ≤ q) : 3 ∣ orderT
   have hR : q ^ 2 - 1 ∣ (q ^ 2 - 1) * (q ^ 5 + 1) *
       ((q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1)) :=
     Dvd.dvd.mul_right (dvd_mul_right _ _) _
-  have hqq : q + 1 ∣ q ^ 2 - 1 := add_one_dvd_sq_sub_one q hq1
+  have hqq : q + 1 ∣ q ^ 2 - 1 := l154_dvd_sq_sub_one q hq1
   have h15 : q + 1 ∣ q ^ 5 + 1 := by
     have h := Odd.nat_add_dvd_pow_add_pow q 1 (by decide : Odd 5)
     rwa [one_pow] at h
@@ -263,12 +261,8 @@ private theorem three_dvd_orderTwistedE6 (q : ℕ) (hq : 2 ≤ q) : 3 ∣ orderT
   rw [hE]
   exact three_dvd_div_gcd (by norm_num : (36 : ℕ) ≠ 0) hR hgR (fun _ => hgg)
 
-private theorem two_pow_odd_mod_three (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 private theorem three_dvd_orderTwistedF4 (m : ℕ) : 3 ∣ orderTwistedF4 (2 ^ (2 * m + 1)) := by
-  have hmod := two_pow_odd_mod_three m
+  have hmod := Sec21.FF79.two_pow_mod_three m
   have h3 : 3 ∣ 2 ^ (2 * m + 1) + 1 := by omega
   have h13 : 2 ^ (2 * m + 1) + 1 ∣ (2 ^ (2 * m + 1)) ^ 3 + 1 := by
     have h := Odd.nat_add_dvd_pow_add_pow (2 ^ (2 * m + 1)) 1 (by decide : Odd 3)

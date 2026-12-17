@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153VCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -141,7 +145,7 @@ theorem pf_mem_klein_of_mem_R (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ i
   have hrN : r ∈ Subgroup.normalizer (K₁ : Set G) := c.R_le_normalizer₁ hr
   have hR2 : IsPGroup 2 (pCoreOf 2 Iz) := pCoreOf_isPGroup 2 Iz
   apply mem_klein_of_two_group
-  · exact pf_pow_four P hrN (C1.exists_pow_eq_one_of_isPGroup hR2 hr |>.imp fun _ h => h)
+  · exact pf_pow_four P hrN (exists_pow_two_pow_eq_one hR2 hr |>.imp fun _ h => h)
   · intro γ hγs hγp
     obtain ⟨g, hg⟩ := exists_lift P γ hγs
     have hgIz : (g : G) ∈ Iz := c.lift_mem_Iz P hp hγp g hg
@@ -152,7 +156,7 @@ theorem pf_mem_klein_of_mem_R (P : AppC.A5Pi K₁) {p : Fin 5} (hp : ∀ g ∈ i
       (pCoreOf 2 Iz).mul_mem h1 ((pCoreOf 2 Iz).inv_mem hr)
     have hcN : (g : G) * r * (g : G)⁻¹ * r⁻¹ ∈ Subgroup.normalizer (K₁ : Set G) :=
       c.R_le_normalizer₁ hcomm
-    have hpow := pf_pow_four P hcN (C1.exists_pow_eq_one_of_isPGroup hR2 hcomm)
+    have hpow := pf_pow_four P hcN (exists_pow_two_pow_eq_one hR2 hcomm)
     have hgpf : P.toPiData.pf (g : G) = γ := by
       rw [pf_eq_alpha P g.2]
       have : (⟨(g : G), g.2⟩ : ↥K₁) = g := rfl
@@ -244,13 +248,13 @@ theorem Iz_le_normalizer_P (hnot₁ : ¬ K₁ ≤ Iz) (hnot₂ : ¬ K₂ ≤ Iz)
   have hn₁ := c.mem_normalizer_of_mul_mem_Iz P₁ hp₁ hnot₁ hk₁ hk₂ hkIz
   have hn₂ := c.symm.mem_normalizer_of_mul_mem_Iz P₂ hp₂ hnot₂ hk₂ hk₁ hkIz'
   have hn₁' : k₁ ∈ Subgroup.normalizer ((S ⊓ K₂ : Subgroup G) : Set G) :=
-    Lin2.le_normalizer_of_commute (A := S ⊓ K₂) (B := K₁)
+    le_normalizer_of_elementwise_commute (A := S ⊓ K₂) (A' := K₁)
       (fun a ha b hb => (c.comm b hb a ha.2).symm) hk₁
   have hn₂' : k₂ ∈ Subgroup.normalizer ((S ⊓ K₁ : Subgroup G) : Set G) :=
-    Lin2.le_normalizer_of_commute (A := S ⊓ K₁) (B := K₂)
+    le_normalizer_of_elementwise_commute (A := S ⊓ K₁) (A' := K₂)
       (fun a ha b hb => c.comm a ha.2 b hb) hk₂
-  exact mul_mem (c.S_le_normalizer_P hs) (mul_mem (mem_normalizer_sup hn₁ hn₁')
-    (mem_normalizer_sup hn₂' hn₂))
+  exact mul_mem (c.S_le_normalizer_P hs) (mul_mem (b5_mem_normalizer_sup hn₁ hn₁')
+    (b5_mem_normalizer_sup hn₂' hn₂))
 
 theorem P_le_pCoreIz (hnot₁ : ¬ K₁ ≤ Iz) (hnot₂ : ¬ K₂ ≤ Iz) :
     (S ⊓ K₁) ⊔ (S ⊓ K₂) ≤ pCoreOf 2 Iz :=
@@ -311,7 +315,7 @@ theorem exists_decomp_R {r : G} (hr : r ∈ pCoreOf 2 Iz) :
   have hs₂N₂ : s₂ ∈ Subgroup.normalizer (K₂ : Set G) := Subgroup.le_normalizer hs₂K
   have hs₁N₂ : s₁ ∈ Subgroup.normalizer (K₂ : Set G) := c.K₁_le_normalizer₂ hs₁K
   have hs₂N₁ : s₂ ∈ Subgroup.normalizer (K₁ : Set G) :=
-    Lin2.le_normalizer_of_commute (A := K₁) (B := K₂) (fun a ha b hb => c.comm a ha b hb) hs₂K
+    le_normalizer_of_elementwise_commute (A := K₁) (A' := K₂) (fun a ha b hb => c.comm a ha b hb) hs₂K
   have hs₂U₁ : ∀ u ∈ blockU K₁, s₂ * u * s₂⁻¹ = u := fun u hu => by
     have := c.comm u (c.U₁_le_K₁ hu) s₂ hs₂K
     calc s₂ * u * s₂⁻¹ = (s₂ * u) * s₂⁻¹ := rfl
@@ -357,8 +361,8 @@ theorem exists_decomp_R {r : G} (hr : r ∈ pCoreOf 2 Iz) :
   have hqQ : (s₁ * s₂)⁻¹ * r ∈ pCoreOf 2 I :=
     c.mem_pCoreOf_of_central hqS hqN₁ hqN₂ hqU₁ hqU₂
   obtain ⟨d, hd, u₁, hu₁, u₂, hu₂, hdu⟩ := c.exists_split_Q hqQ
-  have hu₁S : u₁ ∈ S ⊓ K₁ := ⟨(c.pCore_le₁ (C1.blockU_le_blockQ c.blk₁.1 hu₁)).1, c.U₁_le_K₁ hu₁⟩
-  have hu₂S : u₂ ∈ S ⊓ K₂ := ⟨(c.symm.pCore_le₁ (C1.blockU_le_blockQ c.blk₂.1 hu₂)).1,
+  have hu₁S : u₁ ∈ S ⊓ K₁ := ⟨(c.pCore_le₁ (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1 hu₁)).1, c.U₁_le_K₁ hu₁⟩
+  have hu₂S : u₂ ∈ S ⊓ K₂ := ⟨(c.symm.pCore_le₁ (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₂.1 hu₂)).1,
     c.U₂_le_K₂ hu₂⟩
   refine ⟨d, hd, s₁ * u₁, (S ⊓ K₁).mul_mem hs₁ hu₁S, s₂ * u₂, (S ⊓ K₂).mul_mem hs₂ hu₂S, ?_⟩
   have hr' : r = (s₁ * s₂) * ((s₁ * s₂)⁻¹ * r) := by group

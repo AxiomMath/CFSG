@@ -27,7 +27,7 @@ theorem det_diagEquiv (b : Basis (Fin m) E W) (c : Fin m → Eˣ) :
   have : LinearMap.toMatrix b b (diagEquiv b c : W →ₗ[E] W) =
       Matrix.diagonal fun i => (c i : E) := by
     ext i j
-    rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, diagEquiv_apply_basis, map_smul,
+    rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, diagEquiv_apply_basis, map_smul,
       Basis.repr_self, Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij

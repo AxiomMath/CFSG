@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153YA3Baum
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDK1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCFin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDBasis
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -15,16 +16,8 @@ open CFSG.Quasithin.YG.DoubleA3
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.DoubleA3
 open CFSG.QuasithinUnique.A5.Delta5 Equiv
-open CFSG.QuasithinUnique.AppC (t1_mem_Eset t2_mem_Eset)
 
 variable {G : Type} [Group G] [Finite G] {H S L : Subgroup G} {s : G}
-
-omit [Finite G] in
-theorem mem_normalizer_conj_of {A : Subgroup G} {g b : G}
-    (h : g * b * g⁻¹ ∈ Subgroup.normalizer (A : Set G)) :
-    b ∈ Subgroup.normalizer ((conjSubgroup A g : Subgroup G) : Set G) := by
-  rw [← C5.conjSubgroup_normalizer, mem_conjSubgroup_iff]
-  exact h
 
 section Fin
 
@@ -42,14 +35,6 @@ theorem Eset_zero : ∀ σ ∈ Eset, σ 0 = 0 ∨ σ 0 = 1 := by decide +kernel
 theorem Dset_cosets : ∀ σ ∈ Dset, σ ∉ Eset → ∀ τ ∈ Dset, τ ∈ Eset ∨ τ * σ⁻¹ ∈ Eset := by
   decide +kernel
 
-theorem eq_swap01 : ∀ σ : Perm (Fin 5), σ 0 = 1 → σ 1 = 0 → σ 2 = 2 → σ 3 = 3 → σ 4 = 4 →
-    σ = swap 0 1 := by
-  decide +kernel
-
-theorem eq_swap23 : ∀ σ : Perm (Fin 5), σ 0 = 0 → σ 1 = 1 → σ 2 = 3 → σ 3 = 2 → σ 4 = 4 →
-    σ = swap 2 3 := by
-  decide +kernel
-
 end Fin
 
 omit [Finite G] in
@@ -60,20 +45,12 @@ theorem conj_mem_of_conjR {X Y : Subgroup G} {g : G} (hXY : conjR X g⁻¹ = Y) 
   rw [e]
   exact hu
 
-theorem baum_le_S' {G : Type} [Group G] (S : Subgroup G) : baum S ≤ S := inf_le_left
-
-theorem conjSubgroup_baum {G : Type} [Group G] {S : Subgroup G} {g : G} (hg : g ∈ S) :
-    conjSubgroup (baum S) g = baum S :=
-  C5.conjSubgroup_eq_self (normalizer_le_normalizer_baum S (Subgroup.le_normalizer hg))
-
 namespace A3x
 
 variable (h : A3A3 H S L s)
 include h
 
-theorem hU0 : blockU0 S L = pCoreOf 2 (conjJoin S L) := C56.blockU0_eq_pCoreOf h
-
-theorem hUeq : blockU0 S L = blockU L ⊔ blockU2 L s := h.blockU0_eq (hU0 h)
+theorem hUeq : blockU0 S L = blockU L ⊔ blockU2 L s := h.blockU0_eq (C56.blockU0_eq_pCoreOf h)
 
 theorem B_pgroup : IsPGroup 2 ↥(baum S) := h.cs.sylow.isPGroup.to_le (baum_le_S' S)
 
@@ -91,7 +68,7 @@ theorem B_le_N_U₁ : baum S ≤ Subgroup.normalizer (blockU L : Set G) := fun _
 
 theorem B_le_N_U₂ : baum S ≤ Subgroup.normalizer (blockU2 L s : Set G) := by
   intro b hb
-  refine mem_normalizer_conj_of ?_
+  refine AppD.mem_normalizer_conj_of ?_
   have hsb : s * b * s⁻¹ ∈ baum S := by
     have hs : s ∈ Subgroup.normalizer (baum S : Set G) :=
       normalizer_le_normalizer_baum S (Subgroup.le_normalizer h.s_mem)
@@ -112,7 +89,7 @@ theorem not_B_le_C₂ : ¬ baum S ≤ Subgroup.centralizer (blockU2 L s : Set G)
     rw [C5.conjSubgroup_centralizer]
     congr 2
     show conjSubgroup (conjSubgroup (blockU L) s) s⁻¹ = blockU L
-    exact C5.conjSubgroup_conjSubgroup_inv _ _
+    exact E3.conjSubgroup_conj_inv _ _
   rwa [e] at h1
 
 structure Spec (h : A3A3 H S L s) where
@@ -168,17 +145,17 @@ theorem conj_swap_cases {g : G} (hg : g ∈ S) :
       (conjR (blockU L) g⁻¹ = blockU2 L s ∧ conjR (blockU2 L s) g⁻¹ = blockU L) := by
   have hg' : g⁻¹ ∈ S := S.inv_mem hg
   have hsg : s * g⁻¹ ∈ S := S.mul_mem h.s_mem hg'
-  have c1 := h.conj_cases (hU0 h) hg'
-  have c2 := h.conj_cases (hU0 h) hsg
+  have c1 := h.conj_cases (C56.blockU0_eq_pCoreOf h) hg'
+  have c2 := h.conj_cases (C56.blockU0_eq_pCoreOf h) hsg
   have e : conjR (blockU2 L s) g⁻¹ = conjR (blockU L) (s * g⁻¹) :=
     conjSubgroup_conjSubgroup (blockU L) s g⁻¹
   have hinj : conjR (blockU L) g⁻¹ ≠ conjR (blockU2 L s) g⁻¹ := by
     intro heq
     apply U₁_ne_U₂ h
     have this : conjR (conjR (blockU L) g⁻¹) g = conjR (conjR (blockU2 L s) g⁻¹) g := by rw [heq]
-    have e1 : conjR (conjR (blockU L) g⁻¹) g = blockU L := C5.conjSubgroup_inv_conjSubgroup _ _
+    have e1 : conjR (conjR (blockU L) g⁻¹) g = blockU L := E3.conjSubgroup_inv_conj _ _
     have e2 : conjR (conjR (blockU2 L s) g⁻¹) g = blockU2 L s :=
-      C5.conjSubgroup_inv_conjSubgroup _ _
+      E3.conjSubgroup_inv_conj _ _
     rw [e1, e2] at this
     exact this
   rcases c1 with ⟨a1, -⟩ | ⟨a1, -⟩ <;> rcases c2 with ⟨a2, -⟩ | ⟨a2, -⟩
@@ -407,7 +384,7 @@ theorem piS_s_not_mem : (piS sp).π ⟨s, h.s_mem⟩ ∉ Eset := by
   have hπ := piS_spec sp ⟨s, h.s_mem⟩
   rcases conj_swap_cases h h.s_mem with ⟨a, -⟩ | ⟨a, b⟩
   · apply U₁_ne_U₂ h
-    have e : conjR (conjR (blockU L) s⁻¹) s = blockU L := C5.conjSubgroup_inv_conjSubgroup _ _
+    have e : conjR (conjR (blockU L) s⁻¹) s = blockU L := E3.conjSubgroup_inv_conj _ _
     rw [a] at e
     exact e.symm
   · obtain ⟨p0, -, -, -⟩ := pi_swap sp hπ (fun u hu => conj_mem_of_conjR a hu)

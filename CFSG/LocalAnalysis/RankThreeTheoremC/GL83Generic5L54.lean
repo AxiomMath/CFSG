@@ -52,11 +52,11 @@ theorem gen5_L54 (hG : Gen5Global G) (K1 : StronglyEmbeddedRankTwoKFactNoBM)
       refine le_normalizer_iff.mpr fun l hl k hk => ?_
       refine (show X ≤ X.comap (MulAut.conj l).toMonoidHom from
         sup_le (fun o ho => ?_) fun w hw => ?_) hk
-      · exact mem_sup_left (le_normalizer_iff.mp (hLN.trans hNO) l hl o ho)
+      · exact Subgroup.mem_sup_left (le_normalizer_iff.mp (hLN.trans hNO) l hl o ho)
       · have heq : l * w * l⁻¹ = w * (w⁻¹ * (l⁻¹⁻¹ * w * l⁻¹)) := by group
         change l * w * l⁻¹ ∈ X
         rw [heq]
-        exact X.mul_mem (mem_sup_right hw) (mem_sup_left (hcomm w hw l⁻¹ (inv_mem hl)))
+        exact X.mul_mem (Subgroup.mem_sup_right hw) (Subgroup.mem_sup_left (hcomm w hw l⁻¹ (inv_mem hl)))
     exact le_sup_right.trans (gen5_L52 hG hl hXcop hLX).1
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

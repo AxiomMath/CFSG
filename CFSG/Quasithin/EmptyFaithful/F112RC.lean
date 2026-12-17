@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Local
 public import CFSG.Quasithin.EmptyFaithful.S143Five
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.Recognition.CertSzZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -56,7 +57,7 @@ theorem sup_facts {L T : Subgroup G} (hT2 : IsPGroup 2 T)
   · intro hXN
     have hLN : L ≤ Subgroup.normalizer (T : Set G) := hLX.trans hXN
     have hLI : L ≤ Subgroup.normalizer (I : Set G) :=
-      le_normalizer_inf151 hLN Subgroup.le_normalizer
+      le_normalizer_inf' hLN Subgroup.le_normalizer
     have hB := inf_normalizer_eq_of_card_quot hsyl hk hr hr2 hcard
     have hLle : L ≤ I := by
       have : L ≤ L ⊓ Subgroup.normalizer (I : Set G) := le_inf le_rfl hLI
@@ -101,7 +102,7 @@ theorem oTwoQuot_sup_of_five {L T : Subgroup G} (hT2 : IsPGroup 2 T)
       rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card]
       norm_num
     · refine ⟨2, by norm_num, ?_⟩
-      rw [Nat.card_congr e.toEquiv, card_sz_zero_eq_twenty]
+      rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.card_sz_zero]
       norm_num
   obtain ⟨hs, hr, hnn⟩ := sup_facts hT2 hTL hsyl hk (by norm_num) (by decide) hc
   obtain ⟨S, hS, hSi, hS1⟩ := exists_isPGroup_index_quot_of_relIndex le_sup_right hT2 hr
@@ -111,10 +112,10 @@ theorem oTwoQuot_sup_of_five {L T : Subgroup G} (hT2 : IsPGroup 2 T)
   rcases nonempty_mulEquiv_dihedralGroup_five_or_card_twenty hX2 hS hS1 hSi with hD | hc20
   · exact Or.inl hD
   · have : Finite ↥(CFSG.Open.Sz 0) :=
-      Nat.finite_of_card_ne_zero (by rw [card_sz_zero_eq_twenty]; norm_num)
+      Nat.finite_of_card_ne_zero (by rw [CFSG.Quasithin.card_sz_zero]; norm_num)
     obtain ⟨e⟩ := nonempty_mulEquiv_of_card_twenty hX2
       (fun N hN hp => le_bot_iff.mp (pCore_two_sz_zero_eq_bot ▸ le_pCore 2 hN hp))
-      hc20 card_sz_zero_eq_twenty
+      hc20 CFSG.Quasithin.card_sz_zero
     exact Or.inr ⟨e⟩
 
 end F112RR

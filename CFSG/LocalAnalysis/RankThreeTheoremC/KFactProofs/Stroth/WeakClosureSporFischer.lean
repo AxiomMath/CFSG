@@ -4,28 +4,14 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporModule
 public import CFSG.Permutation.SymmetricCoxeter
 public import Certificates.Certificate1005
-public import Certificates.Certificate1012
-public import Certificates.Certificate1016
-public import Certificates.Certificate1018
-public import Certificates.Certificate2070
-public import Certificates.Certificate3037
-public import Certificates.Certificate3039
-public import Certificates.Certificate3147
-public import Certificates.Certificate3152
-public import Certificates.Certificate3153
 public import Certificates.Certificate9107
 public import Certificates.Certificate9108
 public import Certificates.Certificate9109
-public import Certificates.Certificate9110
 public import Certificates.Certificate9205
 public import Certificates.Certificate9486
 public import Certificates.Certificate9507
-public import Certificates.Certificate9550
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
 public import Certificates.Certificate9595
 public import Certificates.Certificate9602
-public import Certificates.Certificate10087
 import CFSG.HardMathSupport.Foote.E27.SporFi23
 import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Fi22
 import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Fi24
@@ -47,8 +33,6 @@ public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaGrpSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaModSound
@@ -70,20 +54,13 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Fi23.InvCover
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.YGroups.DCE.B433Check
-public import Certificates.Certificate1018Base
-public import Certificates.Certificate3152Base
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
@@ -92,6 +69,14 @@ import CFSG.Monster.B.Fischer.Fi22Centralizer
 import CFSG.Sporadic.FischerOddCore.Fi22ExtSylow
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveData
+public import CFSG.Sporadic.Fi23.S12CertInputs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
+public import CFSG.Sporadic.FischerOddCore.Fi22RelBoundCheckInputs
 
 public section
 

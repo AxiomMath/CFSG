@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU9Cnt
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -25,7 +29,7 @@ theorem not_z_mem_zpowers_of_mem_U (hc : Ctx19 S U M V x z A B R) {v w : G} (hvU
       _ = (v * v) * (w * w) := by group
       _ = 1 := by rw [hvv, hw2]; group
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h
-  rcases zpow_cases hsq k with h1 | h1
+  rcases zpow_eq_one_or_eq hsq k with h1 | h1
   · exact Cfg.z_ne_one hc (hk.symm.trans h1)
   · have hzvw : z = v * w := hk.symm.trans h1
     apply hwU
@@ -44,7 +48,7 @@ theorem fiber_S (h191 : Lemma191Stmt) (h192 : Lemma192Stmt) (h194 : Lemma194Stmt
     rcases hwAB with h | h
     · exact hc.c19.A_le h
     · exact hc.c19.B_le h
-  have hwS : w ∈ (S : Subgroup G) := Cfg.T_le_S hwT
+  have hwS : w ∈ (S : Subgroup G) := Base.T_le_S hwT
   have hww : w * w = 1 := by
     rcases hwAB with h | h
     · exact Cfg.A_sq hc w h
@@ -93,7 +97,7 @@ theorem card_fiber (h191 : Lemma191Stmt) (h192 : Lemma192Stmt) (h194 : Lemma194S
   have haa : a * a = 1 := Cfg.A_sq hc a hd.ha
   have hw2 : orderOf w = 2 := by
     obtain ⟨c, hc'⟩ := isConj_iff.1 haw
-    rw [← hc', Cfg.orderOf_conj']
+    rw [← hc', ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact orderOf_eq_prime (by rw [pow_two]; exact haa) (fun h => hd.haU (h ▸ U.one_mem))
   have hww : w ^ (2 ^ 1) = 1 := by
     rw [pow_one]; have := pow_orderOf_eq_one w; rwa [hw2] at this

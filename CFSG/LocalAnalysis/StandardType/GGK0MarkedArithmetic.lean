@@ -29,7 +29,7 @@ theorem markedModel_of_label
     {X : Type} [Group X] {lab : LargeEvenLabel}
     (hΛ : LargeEvenInLambda2 lab) (hX : ∃ a b : X, a * b ≠ b * a)
     (hlab : GGHasLabel lab X) : MarkedModel lab X := by
-  apply largeEvenRawDatum_elim_const
+  apply GGDichotomy.rawDatum_elim_const
   refine largeEvenRawDatum_imp hΛ ?_ ?_ hlab
   · rintro R _ I F ⟨e⟩
     obtain ⟨a, b, hab⟩ := hX

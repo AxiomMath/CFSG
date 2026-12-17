@@ -43,7 +43,7 @@ private theorem D31.eq_bot_of_normal_isPGroup {M Mp T L : Subgroup (MulAut W)} {
   have hLY : ∀ l ∈ L, ∀ y ∈ Y, y * l = l * y := by
     have hcomp : CFSG.IsComponent (L.subgroupOf M) :=
       ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLM).symm hD.quasi,
-        A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hD.comp))⟩
+        IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hD.comp))⟩
     have hYp' : IsPGroup 2 ↥(Y.subgroupOf M) :=
       hY2.of_equiv (Subgroup.subgroupOfEquivOfLe hYM).symm
     have : Group.IsNilpotent ↥(Y.subgroupOf M) := hYp'.isNilpotent

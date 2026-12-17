@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR18
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR9
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR15
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -47,7 +48,7 @@ theorem p79_of_data {t : G} {J B : Subgroup G}
     have h5 : 2 ^ pRank 2 ↥V ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h4
     omega
   obtain ⟨W, X₀, X₁, hWV, hWcard, hrest⟩ := p79_of_cbar hperf hsimple hnqs hdih hJc.1
-    (pPrimeCoreOf_le_of_isPCompIn hJc) hBN hBel hVB hrkV hbB hcp hcodd hVc hbc
+    (Bal.pPrimeCoreOf_le_of_pCompIn hJc) hBN hBel hVB hrkV hbB hcp hcodd hVc hbc
   exact ⟨W, V, b, X₀, X₁, hWV, hVB, hVcard, by omega, hbB, hrest⟩
 
 omit [Finite G] in

@@ -43,10 +43,10 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
 public import CFSG.Quasithin.Background.SmithB42Sp4Real
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -124,7 +124,7 @@ theorem isIrreducible_repToHom_comp {a : ℕ} {V : Type} [AddCommGroup V] [Modul
     (ρ : Representation (ZMod 2) ↥(Sz a) V) (hnt : Nontrivial V)
     (hirr : ∀ W : Submodule (ZMod 2) V, (∀ g, ∀ w ∈ W, ρ g w ∈ W) → W = ⊥ ∨ W = ⊤) :
     (repOfG (repToHom (ρ.comp (szEquiv a).toMonoidHom))).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨hnt, fun U hU => hirr U fun g w hw => ?_⟩
   have := hU ((szEquiv a).symm g) w hw
   simpa [repOfG_repToHom] using this

@@ -100,3 +100,22 @@ end Irr
 end B1Red
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.B56
+open scoped commutatorElement
+variable {V : Type} [CommGroup V] [Finite V] {G : Subgroup (MulAut V)}
+
+public theorem exists_isFFStarMin (hne : G ≠ ⊥) (hJ : G = ffJ G) : ∃ A, IsFFStarMin G A := by
+  by_contra hnone
+  push Not at hnone
+  have hno : ∀ A, ¬ IsFFStarOffender G A := fun A hA => by
+    obtain ⟨B, hB, -⟩ := B1Red.exists_isFFStarMin_below hA
+    exact hnone B hB
+  have hJ' : ffJ G = ⊥ := by
+    unfold ffJ
+    simp [hno]
+  exact hne (hJ.trans hJ')
+
+end CFSG.Quasithin.B56

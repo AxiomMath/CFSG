@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphPlane
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -139,8 +140,8 @@ theorem exists_eq_zpow_mul_of_commute_pairEmbed_zThree [CharP K 2] (hK : Nat.car
   set X : Matrix (Fin n) (Fin n) K := (x : Matrix (Fin n) (Fin n) K) with hXdef
   have hdetB : X a a * X b b - X a b * X b a = 1 := by
     rw [h10, h11]
-    rcases eq_zero_or_eq_one_of_natCard_two hK (X a a) with h0 | h0 <;>
-      rcases eq_zero_or_eq_one_of_natCard_two hK (X a b) with h1 | h1
+    rcases eq_zero_or_eq_one_of_card hK (X a a) with h0 | h0 <;>
+      rcases eq_zero_or_eq_one_of_card hK (X a b) with h1 | h1
     · exfalso
       have hdet := x.2
       rw [Matrix.det_eq_zero_of_row_eq_zero a (fun t => by

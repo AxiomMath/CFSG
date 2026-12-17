@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcData
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXTwin8
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -74,7 +75,7 @@ theorem eq_one_of_socleHom_eq {s : MulAut (K ⧸ pPrimeCore 2 K)}
     intro a b
     obtain ⟨za, hza, hsa⟩ := hz a
     obtain ⟨zb, hzb, hsb⟩ := hz b
-    rw [map_commutatorElement, hsa, hsb, PSL.commutatorElement_mul_mem_center a b hza hzb]
+    rw [map_commutatorElement, hsa, hsb, comm_mul_central a b hza hzb]
   have hle : commutator (K ⧸ pPrimeCore 2 K) ≤ autFixed s := by
     rw [_root_.commutator_def, commutator_le]
     intro a _ b _

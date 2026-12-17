@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFullness
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 open Subgroup Wreath
 open scoped commutatorElement
 variable {K : Type*} [Group K]
-
-theorem commutator_mul_central_S13 {d d' z z' : K} (hz : z ∈ center K)
-    (hz' : z' ∈ center K) : ⁅d * z, d' * z'⁆ = ⁅d, d'⁆ := by
-  have h1 : Commute z (d' * z') := (mem_center_iff.1 hz _).symm
-  have h2 : Commute d z' := (mem_center_iff.1 hz' _)
-  rw [commutatorElement_mul_left_eq_conj_mul, h1.commutator_eq,
-    commutatorElement_mul_right_eq_mul_conj, h2.commutator_eq]
-  simp
 
 theorem eq_of_forall_mem_center (hK : commutator K = ⊤) (φ ψ : K →* K)
     (h : ∀ g, (φ g)⁻¹ * ψ g ∈ center K) : φ = ψ := by
@@ -28,7 +21,7 @@ theorem eq_of_forall_mem_center (hK : commutator K = ⊤) (φ ψ : K →* K)
     have e1 : ψ g = φ g * ((φ g)⁻¹ * ψ g) := by group
     have e2 : ψ g' = φ g' * ((φ g')⁻¹ * ψ g') := by group
     show φ ⁅g, g'⁆ = ψ ⁅g, g'⁆
-    rw [map_commutatorElement, map_commutatorElement, e1, e2, commutator_mul_central_S13 hg hg']
+    rw [map_commutatorElement, map_commutatorElement, e1, e2, commutatorElement_mul_center hg hg']
   rw [hK] at hle
   ext g
   exact hle (mem_top g)
@@ -122,7 +115,7 @@ theorem diag_cover (hA : Nat.card A ≤ 1440) (R : Subgroup (Wr2 A)) (hR : Nat.c
   have hCQ : C ≤ centralizer ({tau} : Set (Wr2 A)) :=
     sup_le hRc ((zpowers_le).2 hτc)
   have h2 : 2 * Nat.card R ≤ Nat.card C :=
-    two_mul_card_le_of_exists (le_sup_left) ⟨tau, mem_sup_right (mem_zpowers _), hτ⟩
+    two_mul_card_le_of_exists (le_sup_left) ⟨tau, Subgroup.mem_sup_right (mem_zpowers _), hτ⟩
   have hQ : Nat.card (centralizer ({tau} : Set (Wr2 A))) = 2 * Nat.card A := card_centralizer_tau
   have hCQ' := Subgroup.card_le_of_le hCQ
   have hA' : Nat.card A = 1440 := by omega

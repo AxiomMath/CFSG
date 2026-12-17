@@ -49,7 +49,7 @@ theorem exists_slice_nf_gen (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have : Fintype K := Fintype.ofFinite K
   have hodd : Fintype.card K % 2 = 1 := by
-    have := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    have := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     rw [Nat.card_eq_fintype_card] at this
     exact Nat.odd_iff.1 this
   set b := Module.finrank K (eigP A) with hb

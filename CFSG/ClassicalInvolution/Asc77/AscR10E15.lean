@@ -10,6 +10,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Unit
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2IsogenyE6
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2InterfaceE6
 public import CFSG.ClassicalInvolution.Asc77.AscR10E14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -114,9 +116,9 @@ theorem a2UnitaryImageE6_three (hadm : StatedLieAdmissible .E6 0 p e) (hp2 : p �
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨x, ⟨A, rfl⟩, rfl⟩
       obtain ⟨A₀, hA₀⟩ := hB12' A
-      exact (mem_stdRankOne_e6_iff' isRoot_thetaE6 _).2 ⟨A₀, hA₀⟩
+      exact (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen isRoot_thetaE6 _).2 ⟨A₀, hA₀⟩
     · rw [natCard_rankOne hp2 (stdRankOne (e6AdjDatum (GaloisField p e)) thetaE6)
-        (fun g => mem_stdRankOne_e6_iff' isRoot_thetaE6 g),
+        (fun g => OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen isRoot_thetaE6 g),
         Subgroup.card_map_of_injective hinj, natCard_B12 hcardE]
   obtain ⟨g, hg⟩ := e6Isogeny_surjective (GaloisField p e)
     (θ (swapElt (GaloisField p (2 * e)) p e))
@@ -279,7 +281,7 @@ theorem a2_normalized_E6_three (hadm : StatedLieAdmissible .E6 0 p e) (hU : A2Un
         stdRankOne (e6AdjDatum (GaloisField p e)) thetaE6 := by
       rw [← map_stdRankOne_e6_root (p := p) (e := e) isRoot_thetaE6]
       exact Subgroup.mem_map_of_mem _ hr
-    obtain ⟨A, hAr⟩ := (mem_stdRankOne_e6_iff' isRoot_thetaE6 _).1 hmem
+    obtain ⟨A, hAr⟩ := (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen isRoot_thetaE6 _).1 hmem
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
     rw [hAr]
@@ -358,9 +360,9 @@ theorem a2BranchLeft_e6_aux_three (hadm : StatedLieAdmissible .E6 0 p e)
   rcases a2_normalized_E6_three hadm hU hp2 hq3 hR₂'l hr₁ hc₂'R hor₁ ho₂' hcomm' hn' with
     ⟨W, hW⟩ | ⟨W, hW⟩
   · left
-    have h := linearBlockStandardPair_map_conj hW g
+    have h := StandardType.ggLinearBlockPair_map_conj hW g
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩
@@ -368,7 +370,7 @@ theorem a2BranchLeft_e6_aux_three (hadm : StatedLieAdmissible .E6 0 p e)
     have h := CFSG.ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩

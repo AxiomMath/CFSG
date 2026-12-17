@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,29 +18,14 @@ theorem st3_comm {a b d : Fin 3} (hab : a ≠ b) (hbd : b ≠ d) (had : a ≠ d)
     ⁅st3 a b c, st3 b d c'⁆ = st3 a d (c * c') := by
   rw [st3, st3, stT_comm _ hab hbd (fun h => had (h.2.symm)), ite_eq_left rfl]
 
-theorem comm_mem_left {G : Type*} [Group G] {N : Subgroup G} [hN : N.Normal] {x : G}
-    (hx : x ∈ N) (y : G) : ⁅x, y⁆ ∈ N := by
-  rw [commutatorElement_def]
-  have h1 := hN.conj_mem _ (inv_mem hx) y
-  have h2 := mul_mem hx h1
-  simpa [mul_assoc] using h2
-
 theorem comm_mem_right {G : Type*} [Group G] {N : Subgroup G} [hN : N.Normal] {x : G}
     (hx : x ∈ N) (y : G) : ⁅y, x⁆ ∈ N := by
   rw [commutatorElement_def]
   exact mul_mem (hN.conj_mem x hx y) (inv_mem hx)
 
-theorem f4_cases (c : F4) : c = 0 ∨ c = 1 ∨ c = F4.ω ∨ c = 1 + F4.ω := by
-  rcases c with ⟨k⟩
-  fin_cases k
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl rfl)
-  · exact Or.inr (Or.inr (Or.inl rfl))
-  · exact Or.inr (Or.inr (Or.inr (f4_ext rfl)))
-
 theorem st3_mem_of_gen {N : Subgroup SL3} {a b : Fin 3} (hab : a ≠ b)
     (h1 : st3 a b 1 ∈ N) (hω : st3 a b F4.ω ∈ N) (c : F4) : st3 a b c ∈ N := by
-  rcases f4_cases c with rfl | rfl | rfl | rfl
+  rcases CertificateChecks.Batch16005.ringEquiv_F4_cases_2 c with rfl | rfl | rfl | rfl
   · rw [st3, stT_zero]; exact one_mem _
   · exact h1
   · exact hω
@@ -114,7 +100,7 @@ theorem f4_factB : ∀ x y : F4, x * frobF4 y = 1 → y * frobF4 y = 1 → x = y
     first | rfl | exact absurd c1 (by decide)
 
 @[expose] noncomputable def omegaI : SL3 :=
-  ⟨Matrix.diagonal fun _ => F4.ω, by rw [det_diagonal, Fin.prod_univ_three]; exact f4_ext rfl⟩
+  ⟨Matrix.diagonal fun _ => F4.ω, by rw [det_diagonal, Fin.prod_univ_three]; exact Quasithin.F112R.St84.Heis.F4.ext_code rfl⟩
 
 theorem omegaI_mem_center : omegaI ∈ Subgroup.center SL3 := by
   rw [Subgroup.mem_center_iff]
@@ -141,7 +127,7 @@ theorem mem_zpowers_of_scalar (a : SL3) (c : F4) (h : (a : M3) = Matrix.diagonal
     have := a.2
     rw [h, det_diagonal, Fin.prod_univ_three] at this
     exact this
-  rcases f4_cases c with rfl | rfl | rfl | rfl
+  rcases CertificateChecks.Batch16005.ringEquiv_F4_cases_2 c with rfl | rfl | rfl | rfl
   · exact absurd (congrArg F4.code hdet) (by decide)
   · have : a = omegaI ^ 0 := Subtype.ext (by rw [h, coe_omegaI_pow]; rfl)
     rw [this]; exact Subgroup.npow_mem_zpowers _ _

@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Frontier
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11Ex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -16,7 +23,7 @@ variable {H : Type} [Group H] [Finite H] {h : Hyp59 H}
 abbrev PPv (h : Hyp59 H) (v : H) : Subgroup H := h.P ⊔ conjugate h.P v
 
 theorem S_le_normalizer_P : h.S ≤ normalizer (h.P : Set H) := fun s hs =>
-  Eight.mem_normalizer_of_conj_mem fun c hc => by
+  StandardType.mem_normalizer_of_forall_conj_mem fun c hc => by
     have := h.toHyp52.conj_mem_P' (inv_mem hs) hc
     rwa [inv_inv] at this
 
@@ -43,12 +50,12 @@ include hv
 theorem Pv_le_S : conjugate h.P v ≤ h.S := h.toHyp52.sec8_conjugate_P_le_S hv.mem_N
 
 theorem z_mem_Pv : d.z ∈ conjugate h.P v := by
-  rw [mem_conjugate_iff, ← hv.conj_a, show v * (v⁻¹ * h.a * v) * v⁻¹ = h.a by group]
+  rw [SolAltLit.mem_conjugate_iff_conj, ← hv.conj_a, show v * (v⁻¹ * h.a * v) * v⁻¹ = h.a by group]
   exact h.toHyp52.a_mem_P
 
 theorem P_inf_Pv : h.P ⊓ conjugate h.P v = ⊥ := by
   by_contra hne
-  obtain ⟨w, hw, hw1, hwZ⟩ := Seven.exists_mem_center_of_normal h.toHyp52.isPGroup_S
+  obtain ⟨w, hw, hw1, hwZ⟩ := exists_mem_center_of_normal h.toHyp52.isPGroup_S
     (inf_le_left.trans inf_le_left)
     (fun t ht x hx => mem_inf.mpr ⟨h.toHyp52.conj_mem_P' ht (mem_inf.mp hx).1,
       h.toHyp52.sec8_conj_mem_conjugate_P hv.mem_N ht (mem_inf.mp hx).2⟩) hne
@@ -57,10 +64,10 @@ theorem P_inf_Pv : h.P ⊓ conjugate h.P v = ⊥ := by
     have hx : w ∈ h.P ⊓ centralizer (h.S : Set H) :=
       mem_inf.mpr ⟨hwP, mem_centralizer_iff.mpr fun t ht => hwZ t ht⟩
     rw [H₁.C_eq] at hx
-    rcases mem_zpowers_two h.orderOf_a hx with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hx with h1 | h1
     · exact absurd h1 hw1
     · exact h1
-  rw [hwa, mem_conjugate_iff, show v * h.a * v⁻¹ = d.z by rw [← hv.conj_z]; group] at hwv
+  rw [hwa, SolAltLit.mem_conjugate_iff_conj, show v * h.a * v⁻¹ = d.z by rw [← hv.conj_z]; group] at hwv
   have hz := (h.toHyp52.D_inf_P_eq_bot H₁.center_J) ▸ mem_inf.mpr ⟨d.z_D, hwv⟩
   have h2 := d.z_ord
   rw [mem_bot.mp hz, orderOf_one] at h2
@@ -79,8 +86,8 @@ theorem comm_P_Pv {π π' : H} (hπ : π ∈ h.P) (hπ' : π' ∈ conjugate h.P 
     _ = π' * π := by rw [h1, one_mul]
 
 theorem card_PPv : Nat.card (h.PPv v) = Nat.card h.P * Nat.card h.P := by
-  rw [PPv, Seven.card_sup_of_commute (fun _ hx _ hy => comm_P_Pv hv hx hy) (P_inf_Pv hv),
-    Eight.card_conjugate']
+  rw [PPv, card_sup_eq_mul (fun _ hx _ hy => comm_P_Pv hv hx hy) (P_inf_Pv hv),
+    GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
 
 theorem PPv_le_S : h.PPv v ≤ h.S := sup_le inf_le_left (Pv_le_S hv)
 
@@ -93,24 +100,24 @@ theorem mem_PPv_iff {x : H} :
 theorem conj_mem_PPv {t x : H} (ht : t ∈ h.S) (hx : x ∈ h.PPv v) : t * x * t⁻¹ ∈ h.PPv v := by
   obtain ⟨π, hπ, π', hπ', rfl⟩ := (mem_PPv_iff hv).mp hx
   rw [show t * (π * π') * t⁻¹ = (t * π * t⁻¹) * (t * π' * t⁻¹) by group]
-  exact mul_mem (mem_sup_left (h.toHyp52.conj_mem_P' ht hπ))
-    (mem_sup_right (h.toHyp52.sec8_conj_mem_conjugate_P hv.mem_N ht hπ'))
+  exact mul_mem (Subgroup.mem_sup_left (h.toHyp52.conj_mem_P' ht hπ))
+    (Subgroup.mem_sup_right (h.toHyp52.sec8_conj_mem_conjugate_P hv.mem_N ht hπ'))
 
 theorem conj_v_mem_PPv {x : H} (hx : x ∈ h.PPv v) : v⁻¹ * x * v ∈ h.PPv v := by
   obtain ⟨π, hπ, π', hπ', rfl⟩ := (mem_PPv_iff hv).mp hx
   rw [show v⁻¹ * (π * π') * v = (v⁻¹ * π * v) * (v⁻¹ * π' * v) by group]
-  refine mul_mem (mem_sup_right ?_) (mem_sup_left ?_)
-  · rw [mem_conjugate_iff, show v * (v⁻¹ * π * v) * v⁻¹ = π by group]
+  refine mul_mem (Subgroup.mem_sup_right ?_) (Subgroup.mem_sup_left ?_)
+  · rw [SolAltLit.mem_conjugate_iff_conj, show v * (v⁻¹ * π * v) * v⁻¹ = π by group]
     exact hπ
-  · rw [mem_conjugate_iff] at hπ'
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hπ'
     have := h.toHyp52.conj_mem_P' (inv_mem hv.sq_mem) hπ'
     rwa [show (v * v)⁻¹ * (v * π' * v⁻¹) * (v * v)⁻¹⁻¹ = v⁻¹ * π' * v by group] at this
 
 theorem U_le_normalizer_PPv : h.U81 v ≤ normalizer (h.PPv v : Set H) :=
-  sup_le (fun s hs => Eight.mem_normalizer_of_conj_mem fun c hc => by
+  sup_le (fun s hs => StandardType.mem_normalizer_of_forall_conj_mem fun c hc => by
       have := conj_mem_PPv hv (inv_mem hs) hc
       rwa [inv_inv] at this)
-    (zpowers_le.mpr (Eight.mem_normalizer_of_conj_mem fun c hc => conj_v_mem_PPv hv hc))
+    (zpowers_le.mpr (StandardType.mem_normalizer_of_forall_conj_mem fun c hc => conj_v_mem_PPv hv hc))
 
 theorem asigma_not_mem_PPv (I : In81) (hst : d.Stage7 v) : h.a * d.sigma ∉ h.PPv v := by
   intro hmem
@@ -122,7 +129,7 @@ theorem asigma_not_mem_PPv (I : In81) (hst : d.Stage7 v) : h.a * d.sigma ∉ h.P
   have hcommPv : ∀ q ∈ conjugate h.P v, (h.a * d.sigma) * q = q * (h.a * d.sigma) := by
     intro q hq
     have hqF : q ∈ h.F32 :=
-      (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (mem_conjugate_iff.mp hq))
+      (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (SolAltLit.mem_conjugate_iff_conj.mp hq))
     exact (mem_centralizer_iff.mp hu q hqF).symm
   have hπZ : ∀ q ∈ h.P, π * q = q * π := by
     intro q hq
@@ -147,11 +154,11 @@ theorem asigma_not_mem_PPv (I : In81) (hst : d.Stage7 v) : h.a * d.sigma ∉ h.P
         _ = (π * q) * π' := by rw [h2]
         _ = π * (q * π') := by group
     exact mul_left_cancel this
-  have hπ'P : v * π' * v⁻¹ ∈ h.P := mem_conjugate_iff.mp hπ'
+  have hπ'P : v * π' * v⁻¹ ∈ h.P := SolAltLit.mem_conjugate_iff_conj.mp hπ'
   have hπ'c : ∀ q ∈ h.P, v * π' * v⁻¹ * q = q * (v * π' * v⁻¹) := by
     intro q hq
     have hq' : v⁻¹ * q * v ∈ conjugate h.P v := by
-      rw [mem_conjugate_iff, show v * (v⁻¹ * q * v) * v⁻¹ = q by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show v * (v⁻¹ * q * v) * v⁻¹ = q by group]
       exact hq
     have h1 := hπ'Z _ hq'
     calc v * π' * v⁻¹ * q = v * (π' * (v⁻¹ * q * v)) * v⁻¹ := by group
@@ -171,10 +178,10 @@ theorem asigma_not_mem_PPv (I : In81) (hst : d.Stage7 v) : h.a * d.sigma ∉ h.P
           calc π' = v⁻¹ * (v * π' * v⁻¹) * v := by group
             _ = d.z := by rw [h1, hzv]
         rw [this]
-        exact mem_sup_left d.z_D
+        exact Subgroup.mem_sup_left d.z_D
     rw [hσe]
-    exact mul_mem (mem_sup_right (inv_mem h.toHyp52.a_mem_P))
-      (mul_mem (mem_sup_right hπ) hπ'D)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem h.toHyp52.a_mem_P))
+      (mul_mem (Subgroup.mem_sup_right hπ) hπ'D)
   exact d.sigma_not_mem_DP I.cf1 I.cf2 hst.facts hσ
 
 end Data

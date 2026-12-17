@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.AltCentralExtOne
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltSevenPrime
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,53 +13,25 @@ namespace CFSG.AGLEmbeddingD2
 
 namespace AltCentralExtThree
 
-theorem exists_lift_pow_three_eq_one {J A : Type*} [Group J] [Group A] (ψ : J →* A)
-    (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center J) {a g : A}
-    (ha : a ^ 3 = 1) (hg : g * a * g⁻¹ = a⁻¹) : ∃ x : J, ψ x = a ∧ x ^ 3 = 1 := by
-  obtain ⟨x₀, rfl⟩ := hψ a
-  obtain ⟨w, rfl⟩ := hψ g
-  have hzk : x₀ ^ 3 ∈ ψ.ker := by rw [MonoidHom.mem_ker, map_pow]; exact ha
-  have huk : x₀ * (w * x₀ * w⁻¹) ∈ ψ.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, hg]
-    exact mul_inv_cancel _
-  have hconj : w * x₀ * w⁻¹ = x₀⁻¹ * (x₀ * (w * x₀ * w⁻¹)) := (inv_mul_cancel_left _ _).symm
-  have hzz : x₀ ^ 3 * x₀ ^ 3 = (x₀ * (w * x₀ * w⁻¹)) ^ 3 := by
-    have h1 : w * x₀ ^ 3 * w⁻¹ = x₀ ^ 3 := by
-      rw [Subgroup.mem_center_iff.1 (hker hzk) w, mul_inv_cancel_right]
-    have h2 : (w * x₀ * w⁻¹) ^ 3 = x₀⁻¹ ^ 3 * (x₀ * (w * x₀ * w⁻¹)) ^ 3 := by
-      conv_lhs => rw [hconj]
-      exact Commute.mul_pow (Subgroup.mem_center_iff.1 (hker huk) x₀⁻¹) 3
-    rw [conj_pow, h1, inv_pow] at h2
-    exact eq_inv_mul_iff_mul_eq.1 h2
-  have hvk : x₀ ^ 3 * (x₀ * (w * x₀ * w⁻¹))⁻¹ ∈ ψ.ker := mul_mem hzk (inv_mem huk)
-  have hv : (x₀ ^ 3 * (x₀ * (w * x₀ * w⁻¹))⁻¹) ^ 3 = x₀ ^ 3 := by
-    rw [Commute.mul_pow (Subgroup.mem_center_iff.1 (hker (inv_mem huk)) (x₀ ^ 3)) 3, inv_pow,
-      ← hzz]
-    group
-  refine ⟨x₀ * (x₀ ^ 3 * (x₀ * (w * x₀ * w⁻¹))⁻¹)⁻¹, ?_, ?_⟩
-  · rw [map_mul, map_inv, MonoidHom.mem_ker.1 hvk, inv_one, mul_one]
-  · rw [Commute.mul_pow (Subgroup.mem_center_iff.1 (hker (inv_mem hvk)) x₀) 3, inv_pow, hv]
-    group
-
 theorem exists_commuting_lifts {J : Type*} [Group J] {n : ℕ} (ψ : J →* alternatingGroup (Fin n))
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center J) (h3 : IsPGroup 3 ψ.ker)
     (c : Fin 3 → alternatingGroup (Fin n)) (hc : ∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle)
     (hdisj : ∀ i j, i ≠ j →
-      Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support) :
+      Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset) :
     ∃ x : Fin 3 → J, (∀ i, ψ (x i) = c i) ∧ (∀ i, x i ^ 3 = 1) ∧ ∀ i j, Commute (x i) (x j) := by
   have hpow3 : ∀ i, c i ^ 3 = 1 := fun i => by
     have := pow_orderOf_eq_one (c i : Equiv.Perm (Fin n))
     rw [(hc i).orderOf] at this
     exact Subtype.ext this
   have hdisj' : ∀ i j, i ≠ j → Equiv.Perm.Disjoint (c i : Equiv.Perm (Fin n)) (c j) :=
-    fun i j hij => Equiv.Perm.disjoint_iff_disjoint_support.2 (hdisj i j hij)
+    fun i j hij => Equiv.Perm.disjoint_iff_disjoint_supportFinset.2 (hdisj i j hij)
   have hlift : ∀ i, ∃ x : J, ψ x = c i ∧ x ^ 3 = 1 := by
     intro i
     obtain ⟨j, k, hji, hki, hjk⟩ : ∃ j k : Fin 3, j ≠ i ∧ k ≠ i ∧ j ≠ k := by
       revert i; decide
     obtain ⟨g, -, hg⟩ := AltCentralExtOne.exists_inverting_alt (x := c j) (y := c i) (z := c k)
       (hc i) (hc k) (hdisj j i hji) (hdisj j k hjk) (hdisj i k hki.symm)
-    exact exists_lift_pow_three_eq_one ψ hψ hker (hpow3 i) hg
+    exact exists_lift_order_three ψ hψ hker (hpow3 i) hg
   choose x hxψ hx3 using hlift
   refine ⟨x, hxψ, hx3, fun i j => ?_⟩
   by_cases hij : i = j
@@ -231,11 +204,11 @@ theorem four_le_pRank_comap_of_central_three_of_ne_bot {J : Type*} [Group J] [Fi
     (hker : ψ.ker ≤ Subgroup.center J) (h3 : IsPGroup 3 ψ.ker) (hne : ψ.ker ≠ ⊥)
     (c : Fin 3 → alternatingGroup (Fin n)) (hc : ∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle)
     (hdisj : ∀ i j, i ≠ j →
-      Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support) :
+      Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset) :
     4 ≤ Open.pRank 3 ((Subgroup.closure (Set.range c)).comap ψ) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hdisj' : ∀ i j, i ≠ j → Equiv.Perm.Disjoint (c i : Equiv.Perm (Fin n)) (c j) :=
-    fun i j hij => Equiv.Perm.disjoint_iff_disjoint_support.2 (hdisj i j hij)
+    fun i j hij => Equiv.Perm.disjoint_iff_disjoint_supportFinset.2 (hdisj i j hij)
   obtain ⟨x, hxψ, hx3, hcomm⟩ := AltCentralExtThree.exists_commuting_lifts ψ hψ hker h3 c hc hdisj
   obtain ⟨u, huψ, hu_ord, hcen⟩ := AltCentralExtThree.exists_orderOf_eq_three ψ hker h3 hne
   have hu3 : u ^ 3 = 1 := by
@@ -296,7 +269,7 @@ theorem four_le_pRank_comap_of_central_sylow_three {J : Type*} [Group J] [Finite
     (hU : ∀ u : ψ.ker, u ∈ U → (u : J) ∈ Subgroup.center J) (hUne : (U : Subgroup ψ.ker) ≠ ⊥)
     (c : Fin 3 → alternatingGroup (Fin n)) (hc : ∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle)
     (hdisj : ∀ i j, i ≠ j →
-      Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support) :
+      Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset) :
     4 ≤ Open.pRank 3 ((Subgroup.closure (Set.range c)).comap ψ) :=
   AltCentralExtThree.le_pRank_comap_of_central_sylow ψ hψ U hU hUne _
     fun _ _ _ ψ' hψ' hcenter hp hne =>

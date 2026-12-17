@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,18 +10,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Subgroup
 
-private lemma s16c1_G47_schur16_map_self_of_mapsTo {F : Type*} [Group F] [Finite F] (e : MulAut F)
-    (H : Subgroup F) (he : ∀ x ∈ H, e x ∈ H) : H.map (e : F →* F) = H := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    exact he y hy
-  · exact (Subgroup.card_map_of_injective (f := (e : F →* F)) e.injective).ge
-
 private noncomputable def s16c1_G47_schur16_restrictMulAut {F : Type*} [Group F] [Finite F]
     (e : MulAut F) (H : Subgroup F) (he : ∀ x ∈ H, e x ∈ H) : MulAut H :=
   (e.subgroupMap H).trans
-    (MulEquiv.subgroupCongr (s16c1_G47_schur16_map_self_of_mapsTo e H he))
+    (MulEquiv.subgroupCongr (map_self_of_mapsTo e H he))
 
 @[simp]
 private lemma s16c1_G47_schur16_restrictMulAut_apply {F : Type*} [Group F] [Finite F]

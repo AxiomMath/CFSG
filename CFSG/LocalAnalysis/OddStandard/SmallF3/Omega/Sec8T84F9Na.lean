@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F7Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

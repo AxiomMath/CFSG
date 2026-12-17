@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item87Res2Proof418
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,11 +71,6 @@ theorem thetaQuot_eq_one_of_rho_eq_one {L K : Subgroup G} (hKL : K ≤ L) {g : G
       Sec8.Item87Res2Proof.ker_toQuot_le hKL
         (by rw [MonoidHom.mem_ker, map_mul, map_inv, hρ, inv_mul_cancel])
     exact QuotientGroup.eq.mpr hmem
-
-theorem thetaQuot_eq_conj (K : Subgroup G) {k : G} (hk : k ∈ K) :
-    Sec4.thetaQuotMulAut K (Sec4.compAction K ⟨k, K.le_normalizer hk⟩) =
-      MulAut.conj ((⟨k, hk⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) :=
-  rho_eq_conj K hk
 
 section Action
 
@@ -215,16 +213,6 @@ theorem rho_pow_ne_of_center_eq_bot (hKL : K ≤ L) (hKb : K ≤ Subgroup.centra
 noncomputable abbrev rhoK (hKL : K ≤ L) : K →* MulAut (L ⧸ aschbacherSolvableCore 3 L) :=
   (rho L).comp (Subgroup.inclusion (hKL.trans L.le_normalizer))
 
-omit [Finite G] in
-theorem mem_center_of_conj_eq_one {X : Type*} [Group X] {x : X} (h : MulAut.conj x = 1) :
-    x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro z
-  have := congrArg (fun σ : MulAut X => σ z) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc z * x = (x * z * x⁻¹) * x := by rw [this]
-    _ = x * z := by group
-
 theorem card_quot_center_dvd_card (hKL : K ≤ L) :
     Nat.card ((K ⧸ aschbacherSolvableCore 3 K) ⧸
       Subgroup.center (K ⧸ aschbacherSolvableCore 3 K)) ∣ Nat.card (rhoK hKL).range := by
@@ -242,35 +230,6 @@ theorem card_quot_center_dvd_card (hKL : K ≤ L) :
     Subgroup.index_ker, Subgroup.index_eq_card] at h
   exact h
 
-
-omit [Finite G] in
-theorem card_sup_of_le_normalizer' {X Y : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (Y : Set G)) (hXY : X ⊓ Y = ⊥) :
-    Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right X Y hXN
-  let f : ↥X × ↥Y → ↥(X ⊔ Y) := fun p =>
-    ⟨p.1 * p.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have h1 : (a : G) * b = a' * b' := congrArg Subtype.val hab
-      have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-          _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-          _ = b' * (b : G)⁻¹ := by group
-      have h3 : (a' : G)⁻¹ * a ∈ X ⊓ Y := ⟨X.mul_mem (X.inv_mem a'.2) a.2, h2 ▸
-        Y.mul_mem b'.2 (Y.inv_mem b.2)⟩
-      rw [hXY, Subgroup.mem_bot] at h3
-      have ha : a = a' := Subtype.ext (inv_mul_eq_one.1 h3).symm
-      have hb : b = b' := Subtype.ext (by
-        rw [ha] at h1
-        exact mul_left_cancel h1)
-      rw [ha, hb]
-    · rintro ⟨g, hg⟩
-      have hg' : g ∈ ((X : Set G) * (Y : Set G)) := by rw [← hset]; exact hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
 @[expose] def Type418Arith (X : Type*) [Group X] : Prop :=
   7 ∣ Nat.card (X ⧸ Subgroup.center X) ∧ 3 ^ 2 ∣ Nat.card (X ⧸ Subgroup.center X) ∧
@@ -344,11 +303,11 @@ theorem exists_centralizer_of_inner {L K : Subgroup G} {a b : G} (hKL : K ≤ L)
     exact rho_pow_mul_ne hKL hKb ha3 haL hbL haK hout (i := 1) (j := 0) (by norm_num) k.2
       (by rw [pow_one, pow_zero, mul_one]; exact hk.symm)
   have hcardα : Nat.card ↥(Subgroup.zpowers α ⊔ T) = 3 * Nat.card T := by
-    rw [card_sup_of_le_normalizer' hαN (by rw [inf_comm]; exact Sec4.inf_zpowers_eq_bot hα3 hαT),
+    rw [card_sup_mul hαN (by rw [inf_comm]; exact Sec4.inf_zpowers_eq_bot hα3 hαT),
       Nat.card_zpowers, orderOf_eq_prime hα3 (fun h => hαT (h ▸ T.one_mem))]
   set D := Subgroup.zpowers α ⊔ T with hD
   have hDβ : ∀ x ∈ D, x * β = β * x := by
-    apply Sec4.commute_sup_of_commute
+    apply commute_sup_of_commute
     · rintro _ ⟨m, rfl⟩
       exact (Commute.zpow_left hαβ m).eq
     · exact hTβ

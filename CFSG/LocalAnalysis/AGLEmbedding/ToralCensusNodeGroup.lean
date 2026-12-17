@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,14 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_zpowers_of_pow_pow_eq_one {p k : ℕ} {g : G} (h : g ^ p ^ k = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 open scoped IsMulCommutative in
 theorem eq_one_of_mem_center_of_perfect_cyclic [Finite G] [Group.IsPerfect G] {p : ℕ}
     [hp : Fact p.Prime]
@@ -29,7 +22,7 @@ theorem eq_one_of_mem_center_of_perfect_cyclic [Finite G] [Group.IsPerfect G] {p
   have : (Subgroup.zpowers z).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_center_iff.1 (Subgroup.zpowers_le.2 hz hn) g, mul_inv_cancel_right]
     exact hn⟩
-  have hzP : z ∈ (P : Subgroup G) := (isPGroup_zpowers_of_pow_pow_eq_one (k := 1)
+  have hzP : z ∈ (P : Subgroup G) := (ClassicalInvolution.Q3.isPGroup_zpowers (j := 1)
     (by rwa [pow_one])).le_sylow_of_normal P (Subgroup.mem_zpowers z)
   have : IsCyclic P := hcyc P
   have hτ := MonoidHom.transfer_eq_pow (MonoidHom.id P) z fun k g₀ _ => by
@@ -78,7 +71,7 @@ theorem mem_zpowers_of_commute_of_pow [Finite G] {p : ℕ} {V : Subgroup G}
     exacts [ha, hb])
   have hbp' : b ^ p = 1 := by rw [← hbp]; exact pow_orderOf_eq_one b
   have hpow : ∀ g ∈ Q, g ^ p = 1 := fun g hg =>
-    ParabHub.pow_eq_one_of_mem_closure (Set.pairwise_pair.2 fun _ => ⟨hab, hab.symm⟩)
+    pow_eq_one_of_mem_closure_of_pairwise_commute (Set.pairwise_pair.2 fun _ => ⟨hab, hab.symm⟩)
       (by rintro _ (rfl | rfl); exacts [hap, hbp']) hg
   have hQp : IsPGroup p Q := fun g => ⟨1, Subtype.ext (by simpa using hpow g g.2)⟩
   exact mem_zpowers_of_isCyclic_of_dvd (hcyc Q hQV hQp) (Subgroup.subset_closure (Or.inl rfl))
@@ -90,9 +83,9 @@ theorem exists_conj_mem_zpowers_of_cyclic [Finite G] {p : ℕ} (hp : p.Prime) {V
     ∃ g ∈ V, g * u * g⁻¹ ∈ Subgroup.zpowers x := by
   have : Fact p.Prime := ⟨hp⟩
   have hxp' : x ^ p = 1 := by rw [← hxp]; exact pow_orderOf_eq_one x
-  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_pow_pow_eq_one (k := 1) (g := (⟨x, hx⟩ : V))
+  obtain ⟨P, hP⟩ := (ClassicalInvolution.Q3.isPGroup_zpowers (j := 1) (g := (⟨x, hx⟩ : V))
     (Subtype.ext (by simpa using hxp'))).exists_le_sylow
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_pow_pow_eq_one (k := 1) (g := (⟨u, hu⟩ : V))
+  obtain ⟨Q, hQ⟩ := (ClassicalInvolution.Q3.isPGroup_zpowers (j := 1) (g := (⟨u, hu⟩ : V))
     (Subtype.ext (by simpa using hup))).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq V Q P
   have hgu : g * ⟨u, hu⟩ * g⁻¹ ∈ (P : Subgroup V) := by
@@ -134,7 +127,7 @@ theorem exists_conj_mem_of_sup [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   have hSi : ¬ p ∣ S.index := by
     rw [hS, Subgroup.index_map_subtype]
     exact fun hd => (hp.dvd_mul.1 hd).elim S₁.not_dvd_index hpL
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_pow_pow_eq_one (k := k) (g := (⟨u, hu⟩ : N))
+  obtain ⟨Q, hQ⟩ := (ClassicalInvolution.Q3.isPGroup_zpowers (j := k) (g := (⟨u, hu⟩ : N))
     (Subtype.ext (by simpa using huk))).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq N Q (hSp.toSylow hSi)
   have hgu : g * ⟨u, hu⟩ * g⁻¹ ∈ S := by

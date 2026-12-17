@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.C2E6FirstResidueOrder
 public import CFSG.LieType.Chevalley.C2E6NativeF4Building
 public import CFSG.LieType.Chevalley.C2E6StandardLeviResidue
+import CFSG.Shared.LieType.Chevalley.FoldedWeylIdentification
 
 public noncomputable section
 
@@ -225,7 +226,7 @@ theorem height_wJ_inv_smul : ∀ i : Fin 4, (i = 1 ∨ i = 2 ∨ i = 3) →
 
 instance :
     Finite (relWeylTwist TwistTag.E6) :=
-  Nat.finite_of_card_ne_zero (by rw [card_relWeylTwist_E6]; norm_num)
+  Nat.finite_of_card_ne_zero (by rw [HardMathSupport.Curtis.UnitaryLevi.card_relWeylTwist]; norm_num)
 
 theorem isLongest_wJ
     : CFSG.Monster.B.Geometry.IsLongest nativeCoxeterSystem firstJ wJ := by
@@ -238,7 +239,7 @@ theorem isLongest_wJ
   · have hneg : ∀ j ∈ TwistTag.E6.orbit (foldedIndex i),
         height ((wJ : WeylGroup TwistTag.E6.tag)⁻¹ •
           (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ)) < 0 := fun j hj => by
-      rw [coe_wJ, ← CoxeterSystem.wordProd_reverse, wordProd_smul]
+      rw [coe_wJ, ← CoxeterSystem.wordProd_reverse, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       exact height_wJ_inv_smul i hi j hj
     have h := (length_orbitReflection_mul_of_neg TwistTag.E6 wJ.2 hneg).1
     rw [CoxeterSystem.IsLeftDescent, nativeCoxeterSystem_simple, nativeCoxeterSystem_length,
@@ -454,3 +455,18 @@ theorem card_stdLevi_firstJ
   norm_num
 
 end CFSG.LieType.Chevalley.C2E6Std
+
+end
+
+namespace CFSG.Monster.B.E6.FieldInvF4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LieType.Chevalley.C2E6Overlap
+
+public theorem stdRadical_firstJ_le_stdGroup :
+    stdRadical firstJ ≤ stdGroup :=
+  (stdRadical_le_nativeParabolic firstJ).trans (nativeParabolic_le_stdGroup firstJ)
+
+end CFSG.Monster.B.E6.FieldInvF4

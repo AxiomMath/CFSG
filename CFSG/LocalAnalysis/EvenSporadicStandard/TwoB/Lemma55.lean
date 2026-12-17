@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Co2Lift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Act55
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Normal55
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Extraspecial
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,11 +48,11 @@ theorem Level55.false_of_P_le (d : Level55 G t z) (h54 : IsTwoConstrained (centZ
       refine ⟨(hCz g hg).symm, ?_⟩
       calc t * g = (g * t * g⁻¹) * g := by rw [h]
         _ = g * t := by group
-  obtain ⟨c, hcC, hcnot⟩ := IsConcreteLE.not_le_iff_exists.1 hnc
+  obtain ⟨c, hcC, hcnot⟩ := not_le_iff_exists_mem_notMem.1 hnc
   have hct : c * t * c⁻¹ = t * z := by
     rcases d.conj_t_eq_or (hCN c hcC) (hCz c hcC) with h | h
     · exfalso
-      exact hcnot (centPair_le_centralizer z t ((hKiff c hcC).2 h))
+      exact hcnot (centPair_le_centralizer_t z t ((hKiff c hcC).2 h))
     · exact h
   have hbz : ∀ b ∈ centZ z, b * z * b⁻¹ = z := fun b hb => by
     rw [hCz b hb, mul_inv_cancel_right]
@@ -118,7 +119,7 @@ theorem Level55.false_of_P_le (d : Level55 G t z) (h54 : IsTwoConstrained (centZ
     have h1 := inv_mem (hxcomm g hg)
     have e : (x * g * x⁻¹ * g⁻¹)⁻¹ * x = g * x * g⁻¹ := by group
     rw [← e]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers x))
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers x))
   have hgC : ∀ g ∈ centZ z, g * x * g⁻¹ ∈ O2In (centPair z t) ⊔ zpowers x := by
     intro g hg
     rcases d.conj_t_eq_or (hCN g hg) (hCz g hg) with h | h
@@ -133,7 +134,7 @@ theorem Level55.false_of_P_le (d : Level55 G t z) (h54 : IsTwoConstrained (centZ
       have h1 := hgK (x⁻¹ * g) hg'
       have e : g * x * g⁻¹ = x * ((x⁻¹ * g) * x * (x⁻¹ * g)⁻¹) * x⁻¹ := by group
       rw [e]
-      refine conj_mem_sup_of_invariant (A := O2In (centPair z t)) (B := zpowers x) (k := x)
+      refine keyRR_fwd (X := O2In (centPair z t)) (X' := zpowers x) (f := x)
         (fun a ha => (mem_normalizer_iff.1 hxN a).1 ha) (fun b hb => ?_) _ h1
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
       have hc : x * x ^ j = x ^ j * x := (Commute.zpow_right (Commute.refl x) j).eq
@@ -147,7 +148,7 @@ theorem Level55.false_of_P_le (d : Level55 G t z) (h54 : IsTwoConstrained (centZ
       rw [Subgroup.map_sup, MonoidHom.map_zpowers]
       refine sup_le ?_ (zpowers_le.2 (hgC g hg))
       rintro _ ⟨a, ha, rfl⟩
-      exact mem_sup_left ((mem_normalizer_iff.1 (hCN g hg) a).1 ha)
+      exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hCN g hg) a).1 ha)
     exact hle ⟨n, hn, rfl⟩
   have hUC : O2In (centPair z t) ⊔ zpowers x ≤ centZ z :=
     sup_le (O2In_le _ |>.trans hKC) (zpowers_le.2 hxC)
@@ -163,7 +164,7 @@ theorem Level55.false_of_P_le (d : Level55 G t z) (h54 : IsTwoConstrained (centZ
     rw [d.O2K]
     exact hU.1.1
   have hle := le_O2In hUC hUn hUp
-  exact hxn (hPeq ▸ hle (mem_sup_right (mem_zpowers x)))
+  exact hxn (hPeq ▸ hle (Subgroup.mem_sup_right (mem_zpowers x)))
 
 theorem Level55.rsub_structure (d : Level55 G t z) (h54 : IsTwoConstrained (centZ z))
     (hnc : ¬ centZ z ≤ centralizer ({t} : Set G)) :

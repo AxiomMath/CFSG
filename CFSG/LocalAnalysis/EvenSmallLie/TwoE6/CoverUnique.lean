@@ -17,17 +17,13 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgrou
 public import CFSG.Monster.B.TwoA.Census.CosetEnum
 public import CFSG.Monster.Existence.Census.TrialityWitnesses
 public import CFSG.Sporadic.Co1.Module.InvGroupBase
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
-public import Certificates.Certificate10069Base
 public import Certificates.Certificate10070
-public import Certificates.Certificate10070Base
 public import Certificates.Certificate101
 public import Certificates.Certificate102
 public import Certificates.Certificate103
@@ -40,7 +36,6 @@ public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate16005
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate3130
 public import Certificates.Certificate3133
@@ -76,6 +71,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,7 +83,7 @@ namespace CFSG.EvenSmallLie.TwoE6
 open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.C2E6Overlap
   CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Steinberg.Exceptional CFSG.Monster.B.TwoA.Amalgam
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner centerQuotientOuterHom
-  centerQuotient_outer_injective centerQuotient_conj congr_conj equivalence)
+  centerQuotient_outer_injective congr_conj equivalence)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCenterQuotient_apply_mk)
 open scoped MatrixGroups
 
@@ -425,7 +421,7 @@ theorem autCover_conj
     (ε : X ⧸ center X ≃* stdGroup) (t : X) :
     autCover ε (MulAut.conj t) = MulAut.conj (quotCover ε t) := by
   change MulAut.congr ε (centerQuotientHom X (MulAut.conj t)) = _
-  rw [centerQuotient_conj, congr_conj]
+  rw [ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, congr_conj_eq]
   rfl
 
 end Outer

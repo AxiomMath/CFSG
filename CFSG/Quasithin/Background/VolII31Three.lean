@@ -52,7 +52,6 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C129NativeMain
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -64,7 +63,6 @@ public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.S153D44
@@ -90,12 +88,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Timmesfeld.Final.Orders
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -106,11 +104,6 @@ open CFSG.QuasithinUnique.Vol2Native (SQTKHypCat A36CoreForSQTKCat A38ForSQTKCat
 open scoped commutatorElement
 
 namespace I313
-
-theorem card_SL2_five : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) = 120 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [Matrix.card_SL_field (𝔽 := ZMod 5) 2, ZMod.card]
-  simp [Fin.prod_univ_two]
 
 theorem false_of_E9_SL2 {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r)
     {E : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (ZMod r))} (hE : Nat.card E = 9)
@@ -125,7 +118,7 @@ theorem false_of_E9_SL2 {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r)
       · exact absurd hr (by norm_num)
     subst h5
     have h := Subgroup.card_subgroup_dvd_card E
-    rw [hE, card_SL2_five] at h
+    rw [hE, card_sl2_five] at h
     norm_num at h
   set π := QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod r)))
   have hinj : Function.Injective (π.comp E.subtype) := by
@@ -204,25 +197,6 @@ theorem false_of_case34 {X : Type} [Group X] [Finite X] (h : A36Case3 X ∨ A36C
   · rintro _ ⟨a, ha, rfl⟩
     rw [← map_pow, hE3 a ha, map_one]
 
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hsol
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact hperf.commutator_eq_top
-  rw [htop] at hn
-  have hall : ∀ x : Q, x = 1 := fun x => Subgroup.mem_bot.1 (hn ▸ Subgroup.mem_top x)
-  apply hab
-  induction a using QuotientGroup.induction_on with | H a => ?_
-  induction b using QuotientGroup.induction_on with | H b => ?_
-  rw [hall a, hall b]
-
 theorem le_center_of_isPGroup_two {K : Type} [Group K] [Finite K]
     (hq : CFSG.IsQuasisimple (K ⧸ CFSG.oddCore K)) {N : Subgroup K} (hNn : N.Normal)
     (hN : IsPGroup 2 N) : N ≤ Subgroup.center K := by
@@ -242,7 +216,7 @@ theorem le_center_of_isPGroup_two {K : Type} [Group K] [Finite K]
         have : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
         rw [this, map_one]
       have : Group.IsNilpotent (K ⧸ CFSG.oddCore K) := h2.isNilpotent
-      exact not_isSolvable_of_isQuasisimple hq inferInstance
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq inferInstance
     · exact h
   have hodd : Odd (Nat.card (CFSG.oddCore K)) := by
     have hc : CFSG.oddCore K = CFSG.pPrimeCore 2 K := by
@@ -270,13 +244,6 @@ theorem le_center_of_isPGroup_two {K : Type} [Group K] [Finite K]
   calc k * n = k * n * k⁻¹ * n⁻¹ * (n * k) := by group
     _ = n * k := by rw [h1, one_mul]
 
-theorem card_map_of_injective_comp {Y Z : Type*} [Group Y] [Group Z] (f : Y →* Z)
-    {E : Subgroup Y} (hf : Function.Injective (f.comp E.subtype)) :
-    Nat.card (E.map f) = Nat.card E := by
-  rw [show E.map f = (f.comp E.subtype).range by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype], MonoidHom.range_eq_map,
-    Subgroup.card_map_of_injective hf, Subgroup.card_top]
-
 theorem injective_mk_of_pow_three {X : Type} [Group X] [Finite X] {E : Subgroup X}
     (hE3 : ∀ e ∈ E, e ^ 3 = 1) :
     Function.Injective ((QuotientGroup.mk' (CFSG.pCore 2 X)).comp E.subtype) := by
@@ -290,17 +257,6 @@ theorem injective_mk_of_pow_three {X : Type} [Group X] [Finite X] {E : Subgroup 
     have := pow_gcd_eq_one.mpr ⟨h2, hE3 x x.2⟩
     rwa [show Nat.gcd (2 ^ k) 3 = 1 from Nat.Coprime.pow_left k (by norm_num), pow_one] at this
   exact Subgroup.mem_bot.mpr (Subtype.ext h1)
-
-theorem sqtkGroup_of_le {G : Type} [Group G] [Finite G] {P L : Subgroup G} (hS : SQTKGroup ↥P)
-    (hLP : L ≤ P) : SQTKGroup ↥L := by
-  refine ⟨fun p hp hp2 => ?_, ?_⟩
-  · have h1 : CFSG.Open.pRank p (⊤ : Subgroup ↥L) ≤ CFSG.Open.pRank p (⊤ : Subgroup ↥P) :=
-      CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (Subgroup.inclusion hLP)
-        (Subgroup.inclusion_injective hLP)
-    have h2 : CFSG.Open.pRank p (⊤ : Subgroup ↥P) ≤ 2 := hS.1 p hp hp2
-    show CFSG.Open.pRank p (⊤ : Subgroup ↥L) ≤ 2
-    omega
-  · exact (hS.2.subgroup (L.subgroupOf P)).of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLP).symm
 
 theorem isQuasisimple_of_E9 (h36 : A36CoreForSQTKCat) {G : Type} [Group G] [Finite G]
     {H K E : Subgroup G} (hH : SQTKGroup ↥H)
@@ -502,13 +458,13 @@ theorem false_of_moved (h38 : A38ForSQTKCat) {X : Type} [Group X] [Finite X] (hX
   have h38Q : A38Part3 (X ⧸ CFSG.pCore 2 X) := h38 _ hQ.toCat
   have hsolv : Group.IsSolvable π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
-    exact A320.isSolvable_pCore_two X
+    exact isSolvable_pCore_two_group X
   have hJ' : J.map π ∈ cComp (⊤ : Subgroup (X ⧸ CFSG.pCore 2 X)) := A318.mem_cComp_quotient hJ
   have hconjC : ∀ q : X, CFSG.conjugate J q ∈ cComp (⊤ : Subgroup X) := fun q => by
     have := cComp_map_mulEquiv (MulAut.conj q⁻¹) hJ
     rwa [Subgroup.map_top_of_surjective _ (MulAut.conj q⁻¹).surjective] at this
   have hmapc : ∀ q : X, (CFSG.conjugate J q).map π = CFSG.conjugate (J.map π) (π q) :=
-    fun q => CFSG.QuasithinUnique.I32.map_conjugate π J q
+    fun q => H13.NQRigid.map_conjugate_hom π J q
   have hpJ' : CFSG.conjugate (J.map π) (π p) ≠ J.map π := by
     rw [← hmapc]
     intro h
@@ -601,7 +557,7 @@ theorem as_I_3_1_three_of (h36 : A36CoreForSQTKCat) (h38 : A38ForSQTKCat) :
   have hLK : LX ≤ CFSG.QuasithinUnique.I32.normalClosureLayer LX := by
     unfold CFSG.QuasithinUnique.I32.normalClosureLayer
     exact le_iSup₂_of_le (1 : ↥H) (Subgroup.one_mem _)
-      (CFSG.QuasithinUnique.BenderBranch.conjugate_one LX).ge
+      (ComponentClassification.LiteratureLocal.conjugate_one' LX).ge
   set K : Subgroup G := J.map H.subtype with hKdef
   have hJH : K.subgroupOf H = J := Subgroup.comap_map_eq_self_of_injective H.subtype_injective J
   have hKH : K ≤ H := Subgroup.map_subtype_le J
@@ -640,7 +596,7 @@ theorem as_I_3_1_three_of (h36 : A36CoreForSQTKCat) (h38 : A38ForSQTKCat) :
   have hJn : J.Normal := A318.normal_of_pRank_gt_one hHs (h38 _ (SQTKHyp.of_sqtkGroup _ hHs).toCat)
     hJc Nat.prime_three (by norm_num) hrank
   refine ⟨K, hK2, hLK', hJH ▸ hJn, ?_, ?_⟩
-  · exact isQuasisimple_of_E9 h36 (sqtkGroup_of_le hHs inf_le_left) hL hEL hE9 hE3
+  · exact isQuasisimple_of_E9 h36 (InternalSec.sqtkGroup_mono hHs inf_le_left) hL hEL hE9 hE3
   · exact isQuasisimple_of_E9 h36 hHs hK2 (hEL.trans hLK') hE9 hE3
 
 end CFSG.Quasithin.VolI

@@ -234,32 +234,32 @@ theorem u3TorusCoreOn_orthMinus :
     innDiagKind_twD_data_orthMinus hT.core.center_eq_bot hD hr2 hr3 hT.innDiagKind₂
   have hcen := hT.core.center_eq_bot
   have hs₁3 : s₁ ^ 3 = 1 := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_pow, hs₁, hT.pow_three₁, map_one]
   have hs₂3 : s₂ ^ 3 = 1 := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_pow, hs₂, hT.pow_three₂, map_one]
   have hcs₁ : Commute s s₁ := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_mul, map_mul, hs, hs₁]
     exact hT.commute₁.eq
   have hcs₂ : Commute s s₂ := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_mul, map_mul, hs, hs₂]
     exact hT.commute₂.eq
   have hcs₁₂ : Commute s₁ s₂ := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_mul, map_mul, hs₁, hs₂]
     exact hT.commute₁₂.eq
   have hfix : fixSubgroup β = Subgroup.centralizer ({s} : Set S) := by
     rw [← hs]
-    exact CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj s
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj s
   have hfix₁ : fixSubgroup β₁ = Subgroup.centralizer ({s₁} : Set S) := by
     rw [← hs₁]
-    exact CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj s₁
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj s₁
   have hfix₂ : fixSubgroup β₂ = Subgroup.centralizer ({s₂} : Set S) := by
     rw [← hs₂]
-    exact CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj s₂
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj s₂
   have hmovesS : ∀ k : ℕ, ∃ j ∈ J, j * (s₂ * s₁ ^ k) ≠ (s₂ * s₁ ^ k) * j := by
     intro k
     obtain ⟨j, hj, hne⟩ := hT.moves₂ k

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13828g
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 

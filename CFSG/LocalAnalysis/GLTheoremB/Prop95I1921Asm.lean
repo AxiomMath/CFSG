@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Norm
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Comb
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeLS
 public import CFSG.Alternating.Multipliers.Main
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,8 +77,8 @@ theorem card_center_dvd_two_of_alt {K : Type} [Group K]
   have : Group.IsPerfect K := Group.isPerfect_def.2 hperf
   have h := CFSG.HardMathSupport.Cooperstein.Coordinator.card_ker_dvd_card_hopfMultiplier
     (e.toMonoidHom.comp (QuotientGroup.mk' _)) (e.surjective.comp (QuotientGroup.mk'_surjective _))
-    (CFSG.HardMathSupport.Cooperstein.Coordinator.ker_comp_mk'_center e).le
-  rw [CFSG.HardMathSupport.Cooperstein.Coordinator.ker_comp_mk'_center] at h
+    (SectionRank.center_eq_ker_of_mulEquiv e).le
+  rw [SectionRank.center_eq_ker_of_mulEquiv] at h
   rcases (by omega : n = 5 ∨ 8 ≤ n) with rfl | hn8
   · rwa [(CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_five).2] at h
   · rwa [CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup hn8] at h
@@ -298,30 +300,6 @@ theorem isRootFour_of_V4 {n : ℕ} {F : Finset (Fin n)} (hF : F.card = 4)
       rw [h1, hset, Set.ncard_coe_finset, hF]
     exact this
 
-theorem isQuasisimple_of_comp {X : Type} [Group X] {K : Subgroup X} (hK : IsComponentOf K ⊤) :
-    CFSG.IsQuasisimple ↥K := by
-  have h : CFSG.Open.IsQuasisimple ↥K := hK.2.2
-  refine ⟨Group.isPerfect_def.2 h.1, h.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := h.2
-  have h1 : ∀ k : ↥K, (QuotientGroup.mk k : ↥K ⧸ Subgroup.center ↥K) = 1 := by
-    intro k
-    have hk : k ∈ commutator ↥K := by rw [h.1]; exact Subgroup.mem_top k
-    have hle : commutator ↥K ≤ (QuotientGroup.mk' (Subgroup.center ↥K)).ker := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact hcon _ _
-    exact MonoidHom.mem_ker.1 (hle hk)
-  have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := by
-    constructor
-    intro a b
-    induction a using QuotientGroup.induction_on
-    induction b using QuotientGroup.induction_on
-    rw [h1, h1]
-  exact not_subsingleton (↥K ⧸ Subgroup.center ↥K) this
-
 theorem pow_four_of_two_power_seven (g : Perm (Fin 7)) (hg : ∃ n : ℕ, g ^ (2 ^ n) = 1) :
     g ^ 4 = 1 := by
   obtain ⟨n, hn⟩ := hg
@@ -330,7 +308,7 @@ theorem pow_four_of_two_power_seven (g : Perm (Fin 7)) (hg : ∃ n : ℕ, g ^ (2
   intro k hk
   have hk1 : k ∣ 2 ^ n := (dvd_of_mem_cycleType hk).trans hord
   have hk2 : 2 ≤ k := two_le_of_mem_cycleType hk
-  have hk7 : k ≤ 7 := (le_card_support_of_mem_cycleType hk).trans (by simpa using g.support.card_le_univ)
+  have hk7 : k ≤ 7 := (le_card_supportFinset_of_mem_cycleType hk).trans (by simpa using g.supportFinset.card_le_univ)
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hk1
   have hj : j ≤ 2 := by
     by_contra h
@@ -363,11 +341,6 @@ theorem APD.exists_inner (D : APD K e) {c : Perm (Fin n)} (hc : sign c = 1) :
   have : e (QuotientGroup.mk k) = ⟨c, Perm.mem_alternatingGroup.2 hc⟩ := by
     rw [hk]; simp
   rw [this]
-
-theorem rho_conj (k : ↥K) :
-    K.normalizerMonoidHom ⟨(k : X), Subgroup.le_normalizer k.2⟩ = MulAut.conj k := by
-  ext y
-  rfl
 
 theorem conj_comm_aux (hZ : Subgroup.center ↥K = ⊥) {w : X}
     (hw : w ∈ Subgroup.normalizer (K : Set X)) {k : ↥K}
@@ -732,7 +705,7 @@ theorem V4_conj {σ s g : Perm Ω} (hF : (fixF σ).card = 4) (hs : s ∈ V4 (fix
       have hy' : g⁻¹ y ∈ fixF σ := by
         have := (commute_preserves_fixF hg (g⁻¹ y)).1
         by_contra hh
-        have hh' : g (g⁻¹ y) ∈ fixF σ := by rw [pai]; exact hy
+        have hh' : g (g⁻¹ y) ∈ fixF σ := by rw [perm_apply_inv_self]; exact hy
         exact hh ((commute_preserves_fixF hg (g⁻¹ y)).2 hh')
       apply h.2.2 _ hy'
       apply g.injective

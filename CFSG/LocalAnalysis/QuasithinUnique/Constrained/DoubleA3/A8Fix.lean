@@ -139,39 +139,4 @@ theorem le_fixAll_of_perfect {K : Subgroup (Perm (Fin 8))} (hK : ⁅K, K⁆ = K)
   · rw [h0] at h0'
     exact absurd h0' (by decide)
 
-theorem eq_one_of_comm_alternatingGroup {g : Perm (Fin 8)}
-    (h : ∀ a ∈ alternatingGroup (Fin 8), g * a = a * g) : g = 1 := by
-  have hsupp : ∀ c ∈ alternatingGroup (Fin 8), ∀ w ∈ c.support, g w ∈ c.support := by
-    intro c hc w hw
-    have h1 : g * c * g⁻¹ = c := by rw [h c hc, mul_inv_cancel_right]
-    have h2 := Equiv.Perm.support_conj (σ := g) (τ := c)
-    rw [h1] at h2
-    have h3 : g w ∈ c.support.map g.toEmbedding := Finset.mem_map_of_mem _ hw
-    rw [← h2] at h3
-    exact h3
-  have h3cyc : ∀ x y z : Fin 8, x ≠ y → y ≠ z → x ≠ z → (swap x y * swap y z) ∈
-      alternatingGroup (Fin 8) := by
-    intro x y z hxy hyz hxz
-    rw [mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hxy,
-      Equiv.Perm.sign_swap hyz]
-    decide
-  have hfin : ∀ x w : Fin 8, w ∈ ({x, x + 1, x + 2} : Finset (Fin 8)) →
-      w ∈ ({x, x + 3, x + 4} : Finset (Fin 8)) → w = x := by decide
-  have hnd1 : ∀ x : Fin 8, List.Nodup [x, x + 1, x + 2] := by decide
-  have hnd2 : ∀ x : Fin 8, List.Nodup [x, x + 3, x + 4] := by decide
-  have hne : ∀ x : Fin 8, x ≠ x + 1 ∧ x + 1 ≠ x + 2 ∧ x ≠ x + 2 ∧ x ≠ x + 3 ∧ x + 3 ≠ x + 4 ∧
-      x ≠ x + 4 := by decide
-  refine Equiv.ext (fun x => ?_)
-  have hx1 : g x ∈ (swap x (x + 1) * swap (x + 1) (x + 2)).support := by
-    refine hsupp _ (h3cyc _ _ _ (hne x).1 (hne x).2.1 (hne x).2.2.1) x ?_
-    rw [Equiv.Perm.support_swap_mul_swap (hnd1 x)]
-    simp
-  have hx2 : g x ∈ (swap x (x + 3) * swap (x + 3) (x + 4)).support := by
-    refine hsupp _ (h3cyc _ _ _ (hne x).2.2.2.1 (hne x).2.2.2.2.1 (hne x).2.2.2.2.2) x ?_
-    rw [Equiv.Perm.support_swap_mul_swap (hnd2 x)]
-    simp
-  rw [Equiv.Perm.support_swap_mul_swap (hnd1 x)] at hx1
-  rw [Equiv.Perm.support_swap_mul_swap (hnd2 x)] at hx2
-  exact hfin x _ hx1 hx2
-
 end CFSG.QuasithinUnique.DoubleA3

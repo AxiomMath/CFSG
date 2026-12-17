@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseBasic
-public import CFSG.LocalAnalysis.OddStandard.Seitz77UElem
 public import CFSG.LocalAnalysis.OddStandard.Seitz77V1ActCertified
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,7 +44,7 @@ theorem not_conj_mem_S₀
     have hE'c : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({d.t} : Set G) := by
       intro z hz
       rw [mem_centralizer_singleton_iff]
-      rw [mem_map_conj_iff, inv_inv] at hz
+      rw [ffTorus_mem_map_conj_iff, inv_inv] at hz
       have h1 := hEc _ hz
       rw [← hg] at h1
       calc z * d.t = g⁻¹ * (g * z * g⁻¹ * (g * d.t * g⁻¹)) * g := by group
@@ -56,7 +57,7 @@ theorem not_conj_mem_S₀
         _ = c * d.t * c⁻¹ := by rw [← hg]; group
         _ = d.t := by rw [hct]; group
     · have hy' : g⁻¹ * y * g ∈ E.map (MulAut.conj g⁻¹).toMonoidHom := by
-        rw [mem_map_conj_iff]
+        rw [ffTorus_mem_map_conj_iff]
         simpa [mul_assoc] using hy
       have := hcP _ hy'
       have e : c * g⁻¹ * y * (c * g⁻¹)⁻¹ = c * (g⁻¹ * y * g) * c⁻¹ := by group
@@ -72,7 +73,7 @@ theorem not_conj_mem_S₀
       simpa using hkW y hy
     have hab := isElemAbelian_map_conj (fun a ha b hb => S.comm_of_mem_W ha hb)
       (fun a ha => S.mul_self_of_mem_W ha) k
-    have hE := isElemAbelian_of_forall_two hab.1 hab.2
+    have hE := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of hab.1 hab.2
     have := h.card_elem_le d hR hle hE
     rw [card_map_conj, S.card_W] at this
     omega
@@ -84,10 +85,10 @@ theorem not_conj_mem_S₀
       rw [mem_centralizer_singleton_iff]
       exact hcomm e he
     have hExab : IsElemAbelian 2 (W₀ ⊔ zpowers x) :=
-      isElemAbelian_sup_zpowers (isElemAbelian_of_le S.isElemAbelian_W S.W₀_le_W) hcomm hx2
+      isElemAbelian_sup_zpowers (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono S.isElemAbelian_W S.W₀_le_W) hcomm hx2
     have hExcard : Nat.card ↥(W₀ ⊔ zpowers x) = 32 := by
       have := card_eq_two_mul_card_inf (F := W₀ ⊔ zpowers x) (V := W₀) (t := x)
-        (mem_sup_right (mem_zpowers x)) hxW₀ (fun y hy => (mem_sup_zpowers_iff hcomm hx2).1 hy)
+        (Subgroup.mem_sup_right (mem_zpowers x)) hxW₀ (fun y hy => (mem_sup_zpowers_iff hcomm hx2).1 hy)
       rw [this, inf_eq_right.mpr le_sup_left, S.card_W₀]
     have hExp : IsPGroup 2 ↥(W₀ ⊔ zpowers x) :=
       IsPGroup.of_card (n := 5) (by rw [hExcard]; norm_num)
@@ -99,9 +100,9 @@ theorem not_conj_mem_S₀
       intro z hz
       obtain ⟨y, hy, rfl⟩ := mem_map.mp hz
       simpa using hkE y hy
-    have hab := isElemAbelian_map_conj (fun a ha b hb => comm_of_isElemAbelian_two hExab ha hb)
-      (fun a ha => mul_self_of_isElemAbelian_two hExab ha) k
-    have hEx''ab := isElemAbelian_of_forall_two hab.1 hab.2
+    have hab := isElemAbelian_map_conj (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hExab ha hb)
+      (fun a ha => IsElemAbelian.mul_self_eq_one hExab ha) k
+    have hEx''ab := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of hab.1 hab.2
     have hEx''card : Nat.card Ex'' = 32 := by rw [hEx'', card_map_conj, hExcard]
     set Q : Subgroup G := S₀ ⊓ centralizer ({x} : Set G) with hQ
     have hQp : IsPGroup 2 Q := hS₁p.to_le ((inf_le_left).trans S.S₀_le_S₁)

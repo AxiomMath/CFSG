@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.EvenSporG24.TblText
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24ModelHex
 import all Init.Data.List.SplitOn.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -33,10 +34,6 @@ theorem getD_add_drop (L : List Nat) (x y : Nat) : L.getD (x + y) 0 = (L.drop x)
 
 theorem drop_add_drop (L : List Nat) (x y : Nat) : L.drop (x + y) = (L.drop x).drop y := by
   rw [List.drop_drop]
-
-theorem all_range_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    (List.range n).all p = true :=
-  List.all_eq_true.2 fun i hi => h i (List.mem_range.1 hi)
 
 set_option maxRecDepth 400000 in
 set_option maxHeartbeats 0 in
@@ -103,7 +100,7 @@ theorem genOK_1_3 : ((List.range 14).all fun a => (List.range 14).all fun b =>
   decide +kernel
 
 theorem genOKK_true : genOKK = true :=
-  all_range_of fun i hi => all_range_of fun c hc => by
+  CFSG.all_range_of fun i hi => CFSG.all_range_of fun c hc => by
     interval_cases i <;> interval_cases c
     exacts [genOK_0_0, genOK_0_1, genOK_0_2, genOK_0_3, genOK_1_0, genOK_1_1, genOK_1_2, genOK_1_3]
 

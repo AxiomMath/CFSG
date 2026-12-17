@@ -22,7 +22,7 @@ theorem m11_u42Free :
     hU (fun G _ _ ⟨e⟩ t ht => compsSatisfy_centralizer_of_mulEquiv _ (isoInvariant_card_dvd 48)
       m11_centralizerIn_comps e t ht) (outer_comps_of_forall_inner (fun β => ?_) _)
   change β ∈ inner NativeSporadic.M11
-  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m11_center_eq_bot'
+  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
     CFSG.Sporadic.Schreier.m11_mulAut_card]
   trivial
 
@@ -34,7 +34,7 @@ theorem m22_u42Free :
       (isoInvariant_card_dvd 384) m22_centralizerIn_comps e t ht)
     (fun G _ _ _ ⟨e⟩ β hβ2 hβ => ?_)
   exact CompsSatisfy.of_mulEquiv isoInvariant_not_three_dvd (fixSubTransportEquiv e β)
-    (m22_outer_comps _ (transportAut_mul_self e (mul_self_eq_one_of_orderOf_eq_two hβ2))
+    (m22_outer_comps _ (transportAut_mul_self e (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2))
       (transportAut_not_mem_inner e hβ))
 
 theorem j4_u42Free :
@@ -48,12 +48,12 @@ theorem j4_u42Free :
     e.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat)
   have hcard : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer G) =
       Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer CFSG.Sporadic.J4.J) :=
-    @CFSG.Sporadic.J4Schreier.card_outer_congr G CFSG.Sporadic.J4.J _
+    @RankThree.PartOne.card_outer_eq_of_mulEquiv G CFSG.Sporadic.J4.J _
       (Subgroup.toGroup CFSG.Sporadic.J4.J) eJ
   have hodd : Odd (Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer G)) := by
     rw [hcard]
     exact CFSG.Sporadic.J4Schreier.CTU_J4_outer_automorphism_group_odd_order
-  exact hβ (mem_inner_of_odd_card_outer hodd (mul_self_eq_one_of_orderOf_eq_two hβ2))
+  exact hβ (mem_inner_of_odd_card_outer hodd (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2))
 
 theorem co3_u42Free :
     SporadicU42Free .Co3 := by

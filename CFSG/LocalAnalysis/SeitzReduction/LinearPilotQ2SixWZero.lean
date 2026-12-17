@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWOne
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBLevi
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -91,7 +93,7 @@ theorem pointRadOn_inf_centralizer_singerThree (hK : Nat.card K = 2) {c d₁ d�
   have hBmem : B ∈ blockSpecialLinear ({c}ᶜ : Finset (Fin n)) :=
     blockSpecialLinear_mono hsub (singerThree_mem_blockSpecialLinear d₁ d₂ d₃)
   have hconj : B⁻¹ * pointRadElem c r * B = pointRadElem c r := by
-    apply proj_injective_of_natCard_eq_two (n := n) hK
+    apply proj_injective_of_card_two (n := n) hK
     rw [map_mul, map_mul, map_inv, mul_assoc, ← hcomm, ← mul_assoc, inv_mul_cancel, one_mul]
   have hformula := conj_pointRadElem_of_mem_blockSpecialLinear (inv_mem hBmem) r
   rw [inv_inv, hconj] at hformula
@@ -155,7 +157,7 @@ theorem exists_wZero_lSix (hW : LinearTwoWOneAtInput 6) (hset : SeitzSetting G L
     rw [hX₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCX : centralizer (modelToG e X₀ : Set G) = centralizer ({xG} : Set G) := by
-    rw [hXz, centralizer_zpowers_eq]
+    rw [hXz, centralizer_zpowers_om]
   have hxB : x ∈ blockSL (K := K) ({c}ᶜ : Finset (Fin 6)) :=
     blockSL_mono hcsub (by rw [← rootSL2_eq]; exact hX₀ hxX)
   have hxN : xG ∈ normalizer (W₁ : Set G) := hLW₁ (symm_mem_modelToG e hxB)
@@ -195,7 +197,7 @@ theorem exists_wZero_lSix (hW : LinearTwoWOneAtInput 6) (hset : SeitzSetting G L
     rw [modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCY : centralizer (modelToG e (zpowers y) : Set G) = centralizer ({yG} : Set G) := by
-    rw [hYz, centralizer_zpowers_eq]
+    rw [hYz, centralizer_zpowers_om]
   have hyS₀ : y ∈ blockSL (K := K) S₀ := by
     rw [hS₀eq]
     exact proj_mem_blockSL (singerThree_mem_blockSpecialLinear d₁ d₂ d₃)
@@ -210,8 +212,8 @@ theorem exists_wZero_lSix (hW : LinearTwoWOneAtInput 6) (hset : SeitzSetting G L
     have h' : e.symm y * e.symm x = e.symm x * e.symm y := by rw [← map_mul, h, map_mul]
     exact congrArg Subtype.val h'
   refine ⟨W₁ ⊓ centralizer ({xG} : Set G), ?_, fun w hw => hW₁2 w (Subgroup.mem_inf.1 hw).1,
-    hCX ▸ inf_le_right, mem_normalizer_inf_centralizer htW₁ hxt.symm, ?_, ?_, yG, hyD,
-    mem_normalizer_inf_centralizer hyN hyx, ?_⟩
+    hCX ▸ inf_le_right, h1b_mem_normalizer_inf_centralizer htW₁ hxt.symm, ?_, ?_, yG, hyD,
+    h1b_mem_normalizer_inf_centralizer hyN hyx, ?_⟩
   · rw [card_inf_centralizer_eq_sq hW₁2 ht2 htW₁ hsurj hxN hxt hx3G, hV₀, hV₀card]
     norm_num
   · rw [inf_right_comm, hV₀]
@@ -277,7 +279,7 @@ theorem map_wZero_le_of_normal_lSix (hW : LinearTwoWOneAtInput 6) (hset : SeitzS
     rw [← L.coe_mul, ← L.coe_mul, ← map_mul, ← map_mul, h]
   have hyH : y ∈ centralizer (modelToG e X₀ : Set G) := hDX hyD
   have hWc : ∀ v ∈ W₀, ∀ w ∈ W₀, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₀2 hv hw
+    comm_of_sq hW₀2 hv hw
   refine ⟨W₀, hW₀c, hW₀2, hW₀X, htW₀, hV₀D, hV₀c, ?_, fun N hN hDN => ?_⟩
   · rw [card_map_mk_oddCore_of_mul_self (fun x hx => Subtype.ext (hW₀2 _ (mem_subgroupOf.1 hx))),
       Nat.card_congr (subgroupOfEquivOfLe hW₀X).toEquiv, hW₀c]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -62,7 +63,7 @@ theorem fstruct614 {G : Type} [Group G] [Finite G] {A : Subgroup G} {d : G}
     exact h
   have hsup : A.relIndex (A ⊔ Subgroup.zpowers d) = 3 := by
     rw [sup_comm]
-    exact (CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer hzN).trans hrel3
+    exact (relIndex_sup_of_le_normalizer_ctl hzN).trans hrel3
   have hinf : A ⊓ (A ⊔ Subgroup.zpowers d) = A := inf_eq_left.mpr le_sup_left
   have hcard : A.relIndex (A ⊔ Subgroup.zpowers d) * Nat.card ↥(A ⊓ (A ⊔ Subgroup.zpowers d)) =
       Nat.card ↥(A ⊔ Subgroup.zpowers d) :=

@@ -57,7 +57,7 @@ theorem sq_mem_of_abelian_irred {R N Z0 Q L L' : Subgroup G}
   have hKN : Kε ≤ N := fun c hc => hc.1
   have hKinv : ∀ ρ ∈ R, conjSubgroup ρ Kε = Kε := by
     intro ρ hρ
-    refine conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun c hc => ?_)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun c hc => ?_)
     obtain ⟨hcN, hc2⟩ := hc
     refine ⟨hRN ρ hρ c hcN, ?_⟩
     have e : (ρ * c * ρ⁻¹) ^ 2 = ρ * c ^ 2 * ρ⁻¹ := by simp only [sq]; group

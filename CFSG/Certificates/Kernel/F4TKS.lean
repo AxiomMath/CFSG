@@ -6,6 +6,7 @@ import all CFSG.Fischer.F4
 import all CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Bridge
 import all CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Checks
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -70,12 +71,6 @@ theorem good3_inv {t : Matrix (Fin 3) (Fin 3) F4} (h : Good3 t) : t * t = 1 ∧ 
   simp only [Good3, good3, Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2⟩
 
-theorem zip_fst_mem {α β : Type} {l₁ : List α} {l₂ : List β} (hlen : l₁.length = l₂.length)
-    {a : α} (ha : a ∈ l₁) : ∃ b, (a, b) ∈ l₁.zip l₂ := by
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
-  have hi' : i < l₂.length := by rw [← hlen]; exact hi
-  exact ⟨l₂[i], List.mem_iff_getElem.2 ⟨i, by simp [List.length_zip, hi, hi'], by simp⟩⟩
-
 theorem f4_inj_all : ∀ a < 4, ∀ b < 4, f4 a = f4 b → a = b := by decide +kernel
 
 theorem toMT_inj {A B : M3 Nat} (hA : OK A) (hB : OK B) (h : toMT A = toMT B) : A = B := by
@@ -130,16 +125,13 @@ theorem words3T_sound {A : M3 Nat} (hA : OK A) :
       List.mem_flatMap.2 ⟨_, (hL b hb).2, List.mem_map.2 ⟨_, (hL c hc).2, ?_⟩⟩⟩)⟩
     rw [toMT_mMulT (mMulT_OK _ _) (hL c hc).1, toMT_mMulT (hL a ha).1 (hL b hb).1]
 
-theorem mEq_self (A : M3 Nat) : mEq A A = true := by
-  simp [mEq]
-
 theorem witOK_sound {rows : List (List Nat)} {invs : List (M3 Nat)} {wits : List (Nat × Nat)}
     (h : witOK rows invs wits = true) (hok : ∀ A ∈ invs, OK A) :
     ∀ A ∈ invs, Good3 (toMT A) → ∃ code ∈ rows, matN code = A := by
   simp only [witOK, Bool.and_eq_true, Nat.beq_eq, List.all_eq_true] at h
   obtain ⟨hlen, hall⟩ := h
   intro A hA hgood
-  obtain ⟨x, hx⟩ := zip_fst_mem hlen hA
+  obtain ⟨x, hx⟩ := mem_zip_of hlen hA
   have hw := hall _ hx
   have hOK := hok A hA
   unfold wit1OK at hw

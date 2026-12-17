@@ -70,7 +70,7 @@ theorem card_commutator_reeFixed_zmod_two_dvd
   have hD : ⁅ReeTag.titsGamma, ReeTag.titsGamma⁆ =
       (D.map (reeFixed ReeTag.F4 (ZMod 2) 0).subtype).map
         (adjointGroup ReeTag.F4.tag (ZMod 2)).subtype := by
-    rw [hΓ₂, ← Subgroup.map_commutator, CFSG.LocalAnalysis.ComponentInitial.map_subtype_commutator]
+    rw [hΓ₂, ← Subgroup.map_commutator, Subgroup.map_subtype_commutator]
   set f : D →* ModGL ReeTag.F4.tag K := (baseChangeGL ι).comp
     ((adjointGroup ReeTag.F4.tag (ZMod 2)).subtype.comp
       ((reeFixed ReeTag.F4 (ZMod 2) 0).subtype.comp D.subtype))

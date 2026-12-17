@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5U3
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Rk1
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -82,7 +83,7 @@ theorem exists_order_five_torus_cs5 :
     have h2 := unitaryCoverTorus_conj_root psuJ4CS5 psuJ4CS5_form k z
     rw [h1, one_mul, inv_one, mul_one] at h2
     have h3 : z = hermitianTorusAction psuJ4CS5 k z :=
-      CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective psuJ4CS5 psuJ4CS5_form h2
+      Converse.hUPSU_injective psuJ4CS5 psuJ4CS5_form h2
     have h4 := congrArg (fun w : hermitianUnipotentCoord psuJ4CS5 => w.1.1) h3
     simp only [hermitianTorusAction_fst, hconj, hz1, inv_inv] at h4
     have h5 : (k : PsuKCS5 2) ^ 3 = 1 := by
@@ -158,7 +159,7 @@ theorem FiveCentCS5.of_one_sylow {G : Type} [Group G] [Finite G] {S₀ : Subgrou
     (h₀ : IsSylowTwoOf S₀ ⊤) (h : FiveCentCS5 S₀) :
     ∀ S : Subgroup G, IsSylowTwoOf S ⊤ → FiveCentCS5 S := by
   intro S hS
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top_cs5 h₀ hS
+  obtain ⟨g, hg⟩ := L829NK.L32_sylow_conj h₀ hS
   rw [hg]
   exact h.map_mulEquiv (MulAut.conj g)
 
@@ -169,7 +170,7 @@ theorem FiveCentCS5.of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G
   have hS : IsSylowTwoOf (S'.map e.symm.toMonoidHom) ⊤ :=
     (isSylowTwoOf_top_map_mulEquiv_cs5 e.symm S').mpr hS'
   have hT := (h _ hS).map_mulEquiv e
-  rwa [map_map_symm_cs5 e S'] at hT
+  rwa [LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e S'] at hT
 
 end FiveCentCS5
 

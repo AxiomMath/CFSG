@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ElementarySylowControl
 public import CFSG.LocalAnalysis.ComponentClassification.BlockStrictSylowIntersections
 public import CFSG.LocalAnalysis.ComponentClassification.BlockOddPairOrbitEmbedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem product_involution_normalizes {G : Type*} [Group G] [Finite G]
   have hfixed := hcontrol original hfusion actor hactor himageOriginal first hfirst
   have heq' : (MulAut.conj actor) original = member := heq
   rw [heq'] at hfixed
-  exact (CommutingComponentFamily.normalizer_iff_conjugate_eq _ member).mpr hfixed
+  exact (mem_normalizer_iff_map_eq _ member).mpr hfixed
 
 theorem normalizer {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))

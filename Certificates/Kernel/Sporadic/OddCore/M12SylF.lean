@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.M12Syl
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
+import Certificates.Kernel.SporSch.Mathieu.M12MFacts
+import CFSG.Shared.Certificates.Kernel.Common.Harness
 
 public section
 
@@ -48,10 +50,6 @@ theorem base : szOK 24 5 = true ∧ canonK 24 5 (mask 5) (24 * 5) (pidn 24 5) = 
     Nat.eq_of_beq_eq_true b1, Nat.eq_of_beq_eq_true b2, Nat.eq_of_beq_eq_true b3,
     Nat.eq_of_beq_eq_true c1, c2⟩
 
-theorem hn : szOK 24 5 = true := base.1
-
-theorem hidc : canonK 24 5 (mask 5) (24 * 5) (pidn 24 5) = true := base.2.1
-
 theorem hid : idT 24 = tabT (unpack 24 5 (pidn 24 5)) := by
   rw [idT_tabT, idK_sound base.2.2.1]
 
@@ -86,7 +84,7 @@ theorem word_tab {wd : List Nat} (hw : ∀ l ∈ wd, l < 4) :
       canonK 24 5 (mask 5) (24 * 5) (wfoldK 24 5 (mask 5) M12L wd (pidn 24 5)) = true := by
   unfold evalWord
   rw [hid]
-  exact evalWord_foldl wd _ hidc fun l hl => letter_ok (hw l hl)
+  exact evalWord_foldl wd _ KernelLC.M12End.kPid fun l hl => letter_ok (hw l hl)
 
 theorem m12_tabs : (m12TA = tabT (unpack 24 5 (M12S.GI 0)) ∧
       canonK 24 5 (mask 5) (24 * 5) (M12S.GI 0) = true) ∧
@@ -135,7 +133,7 @@ theorem evEnum_of {n cp sz : Nat} {gs : List Table}
 
 theorem enum_ok : CFSG.GH74.Generic.S45.EvSpor.enumOK 24 cap [m12TA, m12TB, m12TY, m12TX] 64 =
     true := by
-  refine evEnum_of (enumOK_of hn base.2.2.2.2.2.2.2.2.1 s_tabs s_invs base.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  refine evEnum_of (enumOK_of KernelSporSch.M12MOC.szOK' base.2.2.2.2.2.2.2.2.1 s_tabs s_invs base.2.2.2.2.2.2.2.2.2.2.2.2.2.2
     s_pe s_hs s_cl base.2.2.2.2.2.2.2.2.2.2.2.2.2.1) ?_
   rw [List.all_eq_true]
   intro g hgm
@@ -161,17 +159,17 @@ theorem pow4_unpack {p : Nat} (hp : canonK 24 5 (mask 5) (24 * 5) p = true) :
   have e : powT 24 4 (tabT (unpack 24 5 p)) = compT 24 (tabT (unpack 24 5 p))
       (compT 24 (tabT (unpack 24 5 p)) (compT 24 (tabT (unpack 24 5 p))
         (compT 24 (tabT (unpack 24 5 p)) (idT 24)))) := rfl
-  have c1 := canonK_pcomp hp hidc
+  have c1 := canonK_pcomp hp KernelLC.M12End.kPid
   have c2 := canonK_pcomp hp c1
   have c3 := canonK_pcomp hp c2
-  rw [e, hid, compT_unpack hp hidc, compT_unpack hp c1, compT_unpack hp c2, compT_unpack hp c3,
-    tblEq_unpack (canonK_pcomp hp c3) hidc]
+  rw [e, hid, compT_unpack hp KernelLC.M12End.kPid, compT_unpack hp c1, compT_unpack hp c2, compT_unpack hp c3,
+    tblEq_unpack (canonK_pcomp hp c3) KernelLC.M12End.kPid]
   rfl
 
 theorem sq_unpack {p : Nat} (hp : canonK 24 5 (mask 5) (24 * 5) p = true) :
     tblEq 24 (compT 24 (tabT (unpack 24 5 p)) (tabT (unpack 24 5 p))) (idT 24) =
       Nat.beq (pc p p) idK := by
-  rw [hid, compT_unpack hp hp, tblEq_unpack (canonK_pcomp hp hp) hidc]
+  rw [hid, compT_unpack hp hp, tblEq_unpack (canonK_pcomp hp hp) KernelLC.M12End.kPid]
   rfl
 
 theorem conj_unpack {g gi x y : Nat} (hg : canonK 24 5 (mask 5) (24 * 5) g = true)

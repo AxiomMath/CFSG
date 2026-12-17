@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertL32
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertU33
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Adapters.StatedPSLTwoNine
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -37,18 +39,13 @@ theorem overgroups_model_five
 theorem overgroups_model_nine
     {S : Type} [Group S] (h : StatedClassicalModel S .PSL 2 3 2) :
     Overgroups S := by
-  obtain ⟨e⟩ := Setup.Family.alternating_six_of_model_nine h
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h
   exact overgroups_alt (Or.inr (Or.inl rfl)) e
-
-theorem nonempty_equiv_sl_three_two_of_model_seven {S : Type} [Group S]
-    (h : StatedClassicalModel S .PSL 2 7 1) :
-    Nonempty (S ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-  CFSG.Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
 
 theorem overgroups_model_seven
     {S : Type} [Group S] (h : StatedClassicalModel S .PSL 2 7 1) :
     Overgroups S := by
-  obtain ⟨e⟩ := nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   exact Overgroups.of_mulEquiv e.symm CertL32.overgroups_sl
 
 theorem overgroups_psl_three_two

@@ -129,7 +129,7 @@ theorem toLinLE_toLinearMap (g : GL (Fin 6) K) :
   apply LinearMap.ext
   intro v
   change toLinLE K g v = Matrix.toLin' (g : Matrix (Fin 6) (Fin 6) K) v
-  rw [toLinLE_apply, Matrix.toLin'_apply]
+  rw [toLinLE_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem toLinLE_injective (K : Type) [Field K] : Function.Injective (toLinLE K) :=
   (LinearMap.GeneralLinearGroup.generalLinearEquiv K (Fin 6 → K)).injective.comp
@@ -143,12 +143,12 @@ theorem mem_toLinLE_gramSU (h : UnitaryFieldData 2 f K) (g : GL (Fin 6) K) :
   · rintro ⟨hiso, hdet⟩
     refine ⟨fun x y => ?_, ?_⟩
     · simpa only [toLinLE_apply] using hiso x y
-    · rw [← LinearMap.det_toLin' (f := (g : Matrix (Fin 6) (Fin 6) K)),
+    · rw [← Matrix.det_mulVecLin (f := (g : Matrix (Fin 6) (Fin 6) K)), ← Matrix.toLin'_apply',
         ← toLinLE_toLinearMap, hdet]
   · rintro ⟨hiso, hdet⟩
     refine ⟨fun x y => ?_, ?_⟩
     · simpa only [toLinLE_apply] using hiso x y
-    · rw [toLinLE_toLinearMap, LinearMap.det_toLin', hdet]
+    · rw [toLinLE_toLinearMap, Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
 
 @[expose] noncomputable def QSU (h : UnitaryFieldData 2 f K) : Subgroup ↥(gramSU h (C6 K)) where
   carrier := {x | ∀ v ∈ U2 K, toLinLE K (x : GL (Fin 6) K) v = v}

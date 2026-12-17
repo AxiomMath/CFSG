@@ -17,14 +17,6 @@ variable {F : Type u} [Field F] [Finite F]
 
 theorem ringChar_prime : (ringChar F).Prime := CharP.char_is_prime F (ringChar F)
 
-theorem ringChar_ne_two_of_odd_card (hodd : Odd (Nat.card F)) : ringChar F ≠ 2 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hq⟩ := FiniteField.card F (ringChar F)
-  intro h2
-  rw [Nat.card_eq_fintype_card, hq, h2] at hodd
-  exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow' n.ne_zero).mpr even_two)
-
 theorem card_eq_ringChar_pow : ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = ringChar F ^ f := by
   classical
   have : Fintype F := Fintype.ofFinite F
@@ -37,13 +29,6 @@ theorem sl2U_mul_sl2U_sq :
   ext i j
   rw [pow_two, Matrix.SpecialLinearGroup.coe_mul, coe_sl2U_mul_sl2U]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-omit [Finite F] in
-theorem sq_eq_one_of_mem_center {c : SpecialLinearGroup (Fin 2) F}
-    (hc : c ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) : c ^ 2 = 1 := by
-  rcases sl2_mem_center_iff.mp hc with rfl | rfl
-  · exact one_pow 2
-  · exact sl2U_mul_sl2U_sq
 
 end Basic
 
@@ -71,7 +56,7 @@ theorem eq_conj_of_inv_mul_conj_mem_center (hF : ringChar F ≠ 2)
       have h1 : (j * x * j⁻¹) ^ ringChar F = 1 := by rw [conj_pow, hxr, mul_one, mul_inv_cancel]
       rw [hjx, hcomm.mul_pow, ← map_pow, hxr, map_one, one_mul] at h1
       exact h1
-    have hc2 : c ^ 2 = 1 := sq_eq_one_of_mem_center hc
+    have hc2 : c ^ 2 = 1 := sq_eq_one_of_mem_center_SL hc
     have hc1 : c = 1 := by
       have h1 := orderOf_dvd_of_pow_eq_one hcr
       have h2 := orderOf_dvd_of_pow_eq_one hc2

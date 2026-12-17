@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.TCX.Tri.Twist
 public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.RankThree.PartOne.KLCE.Descent
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -376,7 +377,7 @@ theorem tri_setup {p f₀ : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf₀ : 1 ≤ f
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       (F := K) Nat.prime_two hpf (by rw [hK, ← pow_mul, mul_comm])
   have hfrpow : ∀ m c, (fr ^ m) c = c ^ 2 ^ m := fun m c =>
-    ringAut_pow_apply_of_frobenius hfr m c
+    pow_apply_eq_pow_of_frobenius hfr m c
   have hσfr : σ = fr ^ (p * f₀) := RingEquiv.ext fun c => by rw [hσ, hfrpow]
   have hδfr : δ₀ = fr ^ (3 * f₀) := RingEquiv.ext fun c => by rw [hδ₀, hfrpow]
   have hfr1 : fr ^ (3 * (p * f₀)) = 1 := by

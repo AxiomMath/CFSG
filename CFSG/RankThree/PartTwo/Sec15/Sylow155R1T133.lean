@@ -53,10 +53,10 @@ theorem inf_normalizer_le_pCoreOf_two {A : Subgroup G} {c : G} {L : Subgroup G}
   have hD2 : IsPGroup 2 ↥D :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) K).to_le inf_le_left
   have hAD : A ≤ Subgroup.normalizer (D : Set G) :=
-    le_normalizer_inf hAV (hAX.trans (Sec6.normalizer_le_normalizer_normalizer X))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAX.trans (normalizer_le_normalizer_normalizer X))
   have hDQ : D ∈ scriptQ A (lB A) := mem_scriptQ_of_le hV inf_le_left hAD
   have hYD : Y ≤ Subgroup.normalizer (D : Set G) :=
-    le_normalizer_inf hYV (hYX.trans (Sec6.normalizer_le_normalizer_normalizer X))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hYV (hYX.trans (normalizer_le_normalizer_normalizer X))
   have hDK : D ≤ Subgroup.normalizer (K : Set G) :=
     inf_le_left.trans ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans Subgroup.le_normalizer)
   have hTD : T ⊔ D ∈ scriptQ A (lB A) :=
@@ -117,7 +117,7 @@ theorem le_centralizer_center_of_eq_sup {A : Subgroup G} (h153 : Item153Main A (
   have hKV : K ≤ Subgroup.normalizer (V : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hNZ : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_inf le_rfl fun g hg => CFSG.GH74.GLS.C3.Layer1.Iv251.mem_normalizer_centralizer hg
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf le_rfl fun g hg => mem_normalizer_centralizer_of_mem_normalizer hg
   have hZX : Z ≤ Subgroup.normalizer (X : Set G) :=
     le_trans (le_inf inf_le_left ((inf_le_right.trans
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hUV))).trans
@@ -125,10 +125,10 @@ theorem le_centralizer_center_of_eq_sup {A : Subgroup G} (h153 : Item153Main A (
   set Q := U ⊓ Z with hQdef
   have hQ2 : IsPGroup 2 ↥Q := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) X).to_le inf_le_left
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_inf (hAX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X))
       ((hK4.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)).trans hNZ)
   have hXQ : X ≤ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
       ((hXK.trans hKV).trans hNZ)
   have hVQ : V ≤ Subgroup.normalizer (Q : Set G) :=
     ((Subgroup.le_centralizer_iff.mp inf_le_right).trans
@@ -169,7 +169,7 @@ theorem le_centralizer_center_of_commutator {A : Subgroup G} (h153 : Item153Main
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
     hK4.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_inf hAV fun a ha => CFSG.GH74.GLS.C3.Layer1.Iv251.mem_normalizer_centralizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV fun a ha => mem_normalizer_centralizer_of_mem_normalizer
       (hAV ha)
   set Q := ⁅Z, A⁆ with hQdef
   have hQZ : Q ≤ Z := Subgroup.le_normalizer_iff_commutator_le_left.mp hAZ

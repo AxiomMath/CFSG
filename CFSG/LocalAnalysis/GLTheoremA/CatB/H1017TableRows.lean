@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartOne.MultRes.ON
 public import CFSG.RankThree.PartOne.MultRes.McL
 public import CFSG.RankThree.PartOne.MultRes.Th
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.Fi24Seven
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -63,7 +67,7 @@ theorem row_j2 (hOrd : SporadicOrdersTable) : TwoRankLe 3 .J2 2 :=
     (by norm_num [sporOrd, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON,
       CFSG.Open.orderFi24Prime, CFSG.Open.orderTh])
     (by
-      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
       exact ⟨x, y, hz, hcard⟩)
 
 set_option maxRecDepth 10000 in
@@ -93,7 +97,7 @@ theorem row_hs (hOrd : SporadicOrdersTable) : TwoRankLe 5 .HS 2 :=
     (by norm_num [sporOrd, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON,
       CFSG.Open.orderFi24Prime, CFSG.Open.orderTh])
     (by
-      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
       exact ⟨x, y, hz, hcard⟩)
 
 set_option maxRecDepth 10000 in
@@ -113,7 +117,7 @@ theorem row_hethree (hOrd : SporadicOrdersTable) : TwoRankLe 3 .He 2 :=
     (by norm_num [sporOrd, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON,
       CFSG.Open.orderFi24Prime, CFSG.Open.orderTh])
     (by
-      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
       exact ⟨x, y, hz, hcard⟩)
 
 set_option maxRecDepth 10000 in
@@ -123,7 +127,7 @@ theorem row_heseven (hOrd : SporadicOrdersTable) : TwoRankLe 7 .He 2 :=
     (by norm_num [sporOrd, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON,
       CFSG.Open.orderFi24Prime, CFSG.Open.orderTh])
     (by
-      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.He_sylow7_cubic_witness
+      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.he_sylow7
       exact ⟨x, y, hz, hcard⟩)
 
 set_option maxRecDepth 10000 in
@@ -133,7 +137,7 @@ theorem row_ruthree (hOrd : SporadicOrdersTable) : TwoRankLe 3 .Ru 2 :=
     (by norm_num [sporOrd, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON,
       CFSG.Open.orderFi24Prime, CFSG.Open.orderTh])
     (by
-      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
       exact ⟨x, y, hz, hcard⟩)
 
 set_option maxRecDepth 10000 in
@@ -143,7 +147,7 @@ theorem row_rufive (hOrd : SporadicOrdersTable) : TwoRankLe 5 .Ru 2 :=
     (by norm_num [sporOrd, CFSG.Open.orderJ4, CFSG.Open.orderRu, CFSG.Open.orderON,
       CFSG.Open.orderFi24Prime, CFSG.Open.orderTh])
     (by
-      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.Ru_sylow5_cubic_witness
+      obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
       exact ⟨x, y, hz, hcard⟩)
 
 set_option maxRecDepth 10000 in

@@ -14,20 +14,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin
 
-theorem card_mod_nat {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
-    (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
-    Nat.card (FFModel.nat Γ).Mod = Nat.card K ^ Fintype.card ι := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    ((FFModel.nat Γ).ker.subgroupOf (FFModel.nat Γ).sec)
-  have h1 : Nat.card ↥((FFModel.nat Γ).ker.subgroupOf (FFModel.nat Γ).sec) = 1 := by
-    rw [Subgroup.card_eq_one]
-    exact Subgroup.bot_subgroupOf _
-  rw [h1, mul_one] at h
-  rw [← h]
-  show Nat.card ↥(⊤ : Subgroup (Multiplicative (ι → K))) = _
-  rw [Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
-    Nat.card_eq_fintype_card (α := ι)]
-
 theorem card_mod_altDn {n : ℕ} (hn : Even n) (hn2 : 2 ≤ n) :
     Nat.card (FFModel.altDn n).Mod = 2 ^ (n - 2) := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -36,7 +22,7 @@ theorem card_mod_altDn {n : ℕ} (hn : Even n) (hn2 : 2 ≤ n) :
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (inf_le_right : (FFModel.altDn n).ker ≤ (FFModel.altDn n).sec)).toEquiv).trans
       (Orbit.altDn_card_ker_even hn (by omega))
-  have hs : Nat.card ↥(FFModel.altDn n).sec = 2 ^ (n - 1) := Explicit.card_coreMod (by omega)
+  have hs : Nat.card ↥(FFModel.altDn n).sec = 2 ^ (n - 1) := CGT.PushingUpLit.CGT6.nrec_card_coreMod (by omega)
   rw [hk, hs] at h
   have h2 : 2 ^ (n - 1) = 2 ^ (n - 2) * 2 := by
     rw [← pow_succ]
@@ -46,22 +32,6 @@ theorem card_mod_altDn {n : ℕ} (hn : Even n) (hn2 : 2 ≤ n) :
   exact (Nat.eq_of_mul_eq_mul_right (by norm_num) h).symm
 
 variable {H : Type*} [Group H]
-
-theorem pCoreOf_eq_bot_of_simple [Finite H] {X : Subgroup H} (hs : IsSimpleGroup X)
-    (hX : ¬ IsPGroup 2 X) :
-    pCoreOf 2 X = ⊥ := by
-  have hle := LieType.BorelTits.pCoreOf_le 2 X
-  have hnormal : ((pCoreOf 2 X).subgroupOf X).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (LieType.BorelTits.le_normalizer_pCoreOf 2 X)
-  rcases hs.eq_bot_or_eq_top_of_normal ((pCoreOf 2 X).subgroupOf X) with h | h
-  · rw [← Subgroup.map_subgroupOf_eq_of_le hle, h, Subgroup.map_bot]
-  · exfalso
-    apply hX
-    have hXP : X ≤ pCoreOf 2 X := by
-      intro x hx
-      have h1 : (⟨x, hx⟩ : X) ∈ (pCoreOf 2 X).subgroupOf X := h ▸ Subgroup.mem_top _
-      exact h1
-    exact (LieType.BorelTits.pCoreOf_isPGroup 2 X).to_le hXP
 
 theorem not_isPGroup_of_card_eq_168 {X : Subgroup H} (hX : Nat.card X = 168) : ¬ IsPGroup 2 X := by
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hX]; norm_num)
@@ -128,13 +98,5 @@ theorem commutator_eq_of_simple {X A : Subgroup H} (hs : IsSimpleGroup X)
   · refine le_antisymm hle fun x hx => ?_
     have h1 : (⟨x, hx⟩ : X) ∈ (⁅X, A⁆ : Subgroup H).subgroupOf X := h ▸ Subgroup.mem_top _
     exact h1
-
-theorem eq_of_isSylowTwoOf_le [Finite H] {S S' P : Subgroup H}
-    (hS : QuasithinUnique.IsSylowTwoOf S P) (hSS' : S ≤ S') (hS'P : S' ≤ P)
-    (hS' : IsPGroup 2 S') : S' = S := by
-  obtain ⟨S'', hS'S'', hS''⟩ := QuasithinUnique.exists_isSylowTwoOf_of_le hS'P hS'
-  have h1 : S = S'' := Subgroup.eq_of_le_of_card_ge (hSS'.trans hS'S'')
-    (by rw [hS''.card_eq, hS.card_eq])
-  exact le_antisymm (h1 ▸ hS'S'') hSS'
 
 end CFSG.Quasithin.H13

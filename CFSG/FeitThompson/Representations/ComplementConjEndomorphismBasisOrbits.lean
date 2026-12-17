@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.Representations.CyclicConjugationEigenspaceDimen
 public import CFSG.FeitThompson.Representations.ExtraspecialAbelianNormalSqrtIndex
 public import CFSG.FeitThompson.Local.InvariantCyclicComplementPrimeLine
 public import CFSG.FeitThompson.Local.InvariantCyclicComplementCommutatorPlane
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 namespace CFSG.FeitThompson
 
@@ -401,14 +403,14 @@ theorem repEquiv_symm_apply (ρ : Representation k (P ⋊[α] H) V) (a : H) (v :
 theorem repEquiv_pow_eq_one (ρ : Representation k (P ⋊[α] H) V) {a : H} {m : ℕ}
     (ha : a ^ m = 1) : repEquiv ρ a ^ m = 1 := by
   refine LinearEquiv.toLinearMap_injective ?_
-  rw [coe_pow_toLinearMap, coe_repEquiv, ← map_pow, ← map_pow, ha, map_one, map_one]
+  rw [RankThree.PartOne.KCOrthogonal.toLinearMap_pow, coe_repEquiv, ← map_pow, ← map_pow, ha, map_one, map_one]
   rfl
 
 theorem conj_repEquiv_resInl (ρ : Representation k (P ⋊[α] H) V) (a : H) (x : P) :
     (repEquiv ρ a).conj (resInl ρ x) = resInl ρ (α a x) := by
   refine LinearMap.ext fun v => ?_
   rw [LinearEquiv.conj_apply]
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [repEquiv_symm_apply, resInl_apply, repEquiv_apply, resInl_apply,
     SemidirectProduct.inl_aut a x, map_mul, map_mul]
   simp

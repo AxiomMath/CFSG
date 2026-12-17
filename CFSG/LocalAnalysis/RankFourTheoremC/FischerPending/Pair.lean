@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairTwoCore
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ConstrainedGlobalization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,7 +42,7 @@ theorem ObstructionSetting.exists_invariantTwoMaximalWithin_inf_centralizer_ne_b
   have hN₀M := hN z hzD hz1 hzc hzp
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   set X : Subgroup G := CFSG.ABGTheoremB.pPrimeCoreIn p M ⊔
     CFSG.ABGTheoremB.pPrimeCoreIn p (normalizer ((zpowers z : Subgroup G) : Set G)) with hX
   have hXM : X ≤ M := sup_le (CFSG.ABGTheoremB.pPrimeCoreIn_le p M)
@@ -147,7 +149,7 @@ theorem ObstructionSetting.transitivity_data (hS : ObstructionSetting G) (hD1 : 
   have hN₀M := hN z hzD hz1 hzc hzp
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   have hXM : CFSG.ABGTheoremB.pPrimeCoreIn p M ⊔ CFSG.ABGTheoremB.pPrimeCoreIn p
       (normalizer ((zpowers z : Subgroup G) : Set G)) ≤ M :=
     sup_le (CFSG.ABGTheoremB.pPrimeCoreIn_le p M)
@@ -184,7 +186,7 @@ theorem ObstructionSetting.exists_relative_pair (hS : ObstructionSetting G) (hD1
     hS.exists_invariantTwoMaximalWithin_inf_centralizer_ne_bot hD1 hp hext hPD hR h13 hzD hz1
       hzc hzp
   obtain ⟨hT₀max, hNT₀⟩ := hglob T₀ hT₀
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.mp hDNM
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.mp hDNM
   set R₀ := T₀.map (MulAut.conj g).toMonoidHom with hR₀def
   have hR₀ : rankTwoMaximalInvariantTwoSubgroup D R₀ := by
     have := rankTwoMaximalInvariantTwoSubgroup_map D T₀ (MulAut.conj g) hT₀max
@@ -244,10 +246,10 @@ theorem ObstructionSetting.exists_relative_pair (hS : ObstructionSetting G) (hD1
       _ = g * ((g⁻¹ * z * g) * t) * g⁻¹ := by rw [htd']
       _ = z * (g * t * g⁻¹) := by group
   have hsM : g * t * g⁻¹ ∈ M :=
-    hN₀M ((centralizer_singleton_le_normalizer_zpowers z) hsz)
+    hN₀M ((ggCentralizer_le_normalizer_zpowers z) hsz)
   obtain ⟨T', hR₀MT', hT'⟩ := exists_invariantTwoMaximalWithin_containing D M (R₀ ⊓ M)
     inf_le_right hR₀.1.to_inf_left
-    (common_normalizer_le_normalizer_inf D R₀ M hR₀.2.1 (hDM.trans le_normalizer))
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le D R₀ M hR₀.2.1 (hDM.trans le_normalizer))
   refine ⟨R₀, T', hR₀, (hglob T' hT').1, hR₀M, hT'.1, fun hbot => hs1 ?_⟩
   have hs : g * t * g⁻¹ ∈ R₀ ⊓ T' := ⟨hsR₀, hR₀MT' ⟨hsR₀, hsM⟩⟩
   rwa [hbot, mem_bot] at hs

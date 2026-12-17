@@ -125,7 +125,7 @@ theorem ggQTwoDUnitSix_perm_lift (hK : Nat.card K = 4) {L Bs : Subgroup G} {Q : 
     have h := hmemA ⟨x, hxBs⟩ ⟨x, hxBs⟩ hux.symm (by
       rw [hxcoord]
       funext i
-      rw [dPerm_apply_apply])
+      rw [qtwoDB32_dPerm_eval])
     rwa [hxcoord] at h
   have hc : Pi.single c 1 ∈ A := by
     have hub : (u : G) * b' * (u : G)⁻¹ = b' := by
@@ -134,7 +134,7 @@ theorem ggQTwoDUnitSix_perm_lift (hK : Nat.card K = 4) {L Bs : Subgroup G} {Q : 
     have h := hmemA b' b' hub.symm (by
       rw [hb']
       funext i
-      rw [dPerm_apply_apply]
+      rw [qtwoDB32_dPerm_eval]
       have hσs : σ.symm c = c := by
         rw [Equiv.symm_apply_eq]
         exact hσ.symm
@@ -166,7 +166,7 @@ theorem ggQTwoDUnitSix_perm_lift (hK : Nat.card K = 4) {L Bs : Subgroup G} {Q : 
     have hcoord : βL (Additive.ofMul t') = βL (Additive.ofMul t'') := by
       rw [hβt', hβt, hβt'']
       funext k
-      rw [dPerm_apply_apply]
+      rw [qtwoDB32_dPerm_eval]
       simp only [Pi.add_apply, Pi.neg_apply, Pi.single_apply, Equiv.symm_apply_eq,
         eq_comm (a := k)]
     have htt'' : t' = t'' := by

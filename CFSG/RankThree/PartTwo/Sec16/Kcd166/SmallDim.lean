@@ -6,6 +6,7 @@ public import Mathlib.RepresentationTheory.Irreducible
 public import CFSG.RankThree.PartTwo.KFacts.KS116LinRep
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Eigenspace.Basic
 
 public section
 
@@ -82,13 +83,6 @@ private lemma sub_one_sq_eq_zero_of_det_eq_one_of_hasEigenvalue_one
     _ = (aeval F (Polynomial.X - Polynomial.C 1 : 𝕜[X])) ^ 2 := by rw [hX]
     _ = aeval F ((Polynomial.X - Polynomial.C 1 : 𝕜[X]) ^ 2) := by rw [map_pow]
     _ = 0 := haeval
-
-private lemma ker_aeval_X_sub_C {𝕜 W : Type*} [Field 𝕜] [AddCommGroup W] [Module 𝕜 W]
-    (F : Module.End 𝕜 W) (μ : 𝕜) :
-    LinearMap.ker (aeval F (Polynomial.X - Polynomial.C μ)) = F.eigenspace μ := by
-  rw [Module.End.eigenspace_def]
-  congr 1
-  simp [map_sub, aeval_X, Algebra.algebraMap_eq_smul_one]
 
 private lemma isCoprime_X_sub_one_X_sq_add_X_add_one {𝕜 : Type*} [Field 𝕜]
     (h3 : (3 : 𝕜) ≠ 0) :

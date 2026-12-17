@@ -19,7 +19,7 @@ open Equiv CFSG.KC CFSG.KC.Benes CFSG.KC.YModel.Sem CFSG.KC.LyBenes CFSG.KC.Mons
 theorem bind_parts : bindOK CS (NS 0) = true ∧ bindOK DS (NS 1) = true := by
   have h := bind_ok
   unfold kitBindOK at h
-  exact andB_eq h
+  exact CFSG.KS.Fi24FreeK.and_t h
 
 theorem bind0 : bindOK CS (NS 0) = true := bind_parts.1
 
@@ -28,8 +28,8 @@ theorem bind1 : bindOK DS (NS 1) = true := bind_parts.2
 theorem valid_all : ∀ i < 6, StagesValid 17 (NS i) := by
   have h := valid_ok
   unfold kitValidOK at h
-  have h1 := andB_eq (andB_eq h).1
-  have h2 := andB_eq (andB_eq h).2
+  have h1 := CFSG.KS.Fi24FreeK.and_t (CFSG.KS.Fi24FreeK.and_t h).1
+  have h2 := CFSG.KS.Fi24FreeK.and_t (CFSG.KS.Fi24FreeK.and_t h).2
   intro i hi
   interval_cases i
   · exact (bindOK_sound bind0).1
@@ -51,9 +51,9 @@ theorem inv_all : ∀ i j, (i, j) ∈ [(0, 0), (2, 1), (3, 3), (4, 4), (5, 5)] �
     ∀ r < 2 ^ 17, compN 17 [NS i, NS j] r = r := by
   have h := inv_ok
   unfold kitInvOK at h
-  have h1 := andB_eq (andB_eq h).1
-  have h2 := andB_eq (andB_eq h).2
-  have h3 := andB_eq h2.2
+  have h1 := CFSG.KS.Fi24FreeK.and_t (CFSG.KS.Fi24FreeK.and_t h).1
+  have h2 := CFSG.KS.Fi24FreeK.and_t (CFSG.KS.Fi24FreeK.and_t h).2
+  have h3 := CFSG.KS.Fi24FreeK.and_t h2.2
   intro i j hij
   simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hij
   rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -126,7 +126,7 @@ theorem gen_parts :
       planesEq 17 (genNets NS (genZ 4)) (NS 5) = true := by
   have h := gen_ok
   unfold kitGenOK at h
-  exact ⟨(andB_eq h).1, andB_eq (andB_eq h).2⟩
+  exact ⟨(CFSG.KS.Fi24FreeK.and_t h).1, CFSG.KS.Fi24FreeK.and_t (CFSG.KS.Fi24FreeK.and_t h).2⟩
 
 theorem nrep_letter (hc : ∀ a : Fin Ly0.deg, cL a = (Ly0.cG a : Nat))
     (hd : ∀ a : Fin Ly0.deg, dL a = (Ly0.dG a : Nat)) (l : Fin 6 × Bool) (hl : l.1.val < 5) :
@@ -179,7 +179,7 @@ theorem lift_gB_of_bNetOK (hc : ∀ a : Fin Ly0.deg, cL a = (Ly0.cG a : Nat))
     (h : bNetOK NS r = true) : FreeGroup.lift gB (FreeGroup.mk r) = 1 := by
   have h' := h
   unfold bNetOK at h'
-  obtain ⟨hb, hp⟩ := andB_eq h'
+  obtain ⟨hb, hp⟩ := CFSG.KS.Fi24FreeK.and_t h'
   have hl : ∀ l ∈ r, l.1.val < 5 := by
     intro l hl
     unfold isBWord at hb

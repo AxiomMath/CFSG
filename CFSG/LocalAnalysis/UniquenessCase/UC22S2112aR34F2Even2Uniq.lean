@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22FunCountAmbient
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitAmbient
 import CFSG.LocalAnalysis.UniquenessCase.UC6N588D3
 public import CFSG.ClassicalInvolution.RouteD.TypeABridge
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,11 +43,11 @@ private theorem uc22s2112r34_uniq_regular {K : Type} [Field K] {p : ℕ} [CharP 
     rw [map_pow, har', map_one]
   set u : Fin n → K := ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) *ᵥ v with hu
   have hvu : (g : Matrix (Fin n) (Fin n) K) *ᵥ u = v := by
-    rw [hu, Matrix.mulVec_mulVec, coe_mul_coe_inv, Matrix.one_mulVec]
+    rw [hu, Matrix.mulVec_mulVec, sl_coe_mul_inv, Matrix.one_mulVec]
   have hinj : Function.Injective (fun w : Fin n → K => (g : Matrix (Fin n) (Fin n) K) *ᵥ w) := by
     intro y z hyz
     have h := congrArg (fun t => ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) *ᵥ t) hyz
-    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, coe_inv_mul_coe, Matrix.one_mulVec,
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, sl_coe_inv_mul, Matrix.one_mulVec,
       Matrix.one_mulVec] at h
     exact h
   have huV : u ∈ eigSpace (negBlock K n 0) (-1) := by
@@ -278,7 +279,7 @@ private theorem uc22s2112r34_uniq_ordA_ne_one {q n : ℕ} (hq : 3 ≤ q) (hodd :
     exact Nat.Coprime.dvd_of_dvd_mul_right hcop hdiv
   have hnot : ¬ q ^ 2 ∣ ordA 1 q := by
     have htwo : 2 * ordA 1 q = q * (q ^ 2 - 1) :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hodd
+      ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd
     intro h
     have h1 : q ^ 2 ∣ q * (q ^ 2 - 1) := by
       have h2 := h.mul_right 2
@@ -309,7 +310,7 @@ private theorem uc22s2112r34_eq_of_mem_inf_psl_aux {X : Type} [Group X] [Finite 
   obtain ⟨ψ, hψ, hker⟩ := CFSG.ClassicalInvolution.Upgrade.lieModelCentralCover
     .PSL n p f hp hp2 (by trivial) hadm X hX
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_simple
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       (exists_noncommuting_of_isFundamentalOver hK)
   have hL2 : ¬ IsL2Over17 (X ⧸ Subgroup.center X) (p ^ f) := by
     intro hL2
@@ -361,7 +362,7 @@ private theorem uc22s2112r34_eq_of_mem_inf_psl_aux {X : Type} [Group X] [Finite 
   have hψb' : ψ' b' = x := hψb
   set r : ℕ := orderOf x with hr
   have h2 : (2 : GaloisField p f) ≠ 0 :=
-    CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+    ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have ha_order : orderOf a = r := by
     refine Nat.dvd_antisymm ?_ ?_
     · apply orderOf_dvd_of_pow_eq_one

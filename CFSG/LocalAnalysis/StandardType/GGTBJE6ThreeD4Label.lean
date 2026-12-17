@@ -103,9 +103,9 @@ theorem e6Split_setup {K : Type} [Field K] [Finite K] [CharP K 2] (h3 : 3 ∣ Na
           rw [← hDΦ]; exact h1
         have h3 : (fun i => Units.map Fr.toMonoidHom (a i)) = a := by
           apply CFSG.LieType.Chevalley.rootDiagUnit_injective
-          rw [← units_map_entrywiseHom_rootDiagUnit Fr a, h2]
+          rw [← RankThree.PartOne.KE.qplus_map_rootDiagUnit Fr a, h2]
         have h5 : Units.map Fr.toMonoidHom (rootChar a γ) = rootChar a γ := by
-          rw [units_map_rootChar, h3]
+          rw [LieType.Chevalley.map_rootChar, h3]
         have h6 : Units.map Fr.toMonoidHom (rootChar a γ) = rootChar a γ ^ D.q := by
           change Units.map Fr.toMonoidHom (rootChar a γ) = rootChar a γ ^ 2 ^ (f : ℕ)
           ext
@@ -161,7 +161,7 @@ theorem e6Split_setup {K : Type} [Field K] [Finite K] [CharP K 2] (h3 : 3 ∣ Na
   refine ⟨rootDiagUnit_mem_torusGroup a, ?_⟩
   rw [hDn, hDΦ]
   simp only [one_mul, inv_one, mul_one]
-  rw [units_map_entrywiseHom_rootDiagUnit Fr a]
+  rw [RankThree.PartOne.KE.qplus_map_rootDiagUnit Fr a]
   congr 1
   funext i
   apply Units.ext
@@ -193,7 +193,7 @@ theorem e6D4_label_of_class
   have hJo : CFSG.Open.IsComponentOf J (fixSubgroup y) := isComponentOf_iff_open.1 hJ
   let a' : Fin Tag.E6.rank → Lˣ := fun j => Units.map ι.toMonoidHom (a j)
   have hbd : baseChangeGL ι (rootDiagUnit Tag.E6 a) = rootDiagUnit Tag.E6 a' :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   let d : ModGL Tag.E6 L := rootDiagUnit Tag.E6 a'
   let ψ' : L' →* ModGL Tag.E6 L := (baseChangeGL ι).comp ψ
   have hker' : ψ'.ker ≤ Subgroup.center L' := fun l hl => hker (by
@@ -266,7 +266,7 @@ theorem e6D4_label_of_class
           rationalComponent S.ρ S.Γ (rootCharHom a') i' ≤
             Subgroup.centralizer (J.map ψ' : Set (ModGL Tag.E6 L)) := by
       intro i' hqi
-      have hS := CFSG.HardMathSupport.Dickson.Sec6.isComponentOf_rationalComponent S hdT i' hqi
+      have hS := HardMathSupport.Dickson.Sec6.Up34Exc.isComponentOf_rationalComponent S hdT i' hqi
       obtain ⟨Q, hQ, hQmap⟩ := ggTBJ_exists_component_lift_fix ψ' hker' y d hyd hS
         (hS.1.trans (inf_le_left.trans hrange.ge)) (hS.1.trans inf_le_right) hCX
       have hJQ : J ≠ Q := fun h => hcon i' hqi (by rw [h, hQmap])

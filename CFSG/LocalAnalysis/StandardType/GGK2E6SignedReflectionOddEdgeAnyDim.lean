@@ -94,7 +94,7 @@ theorem d5_signed_simple_even
       MulAut (Fin k → Multiplicative (ZMod 3))) ∈ modelReflSet (evenSignedPermSet k) := by
   have hneighbors : ∀ i : Fin 5, ∃ j : Fin 5, ggCoxeterMatrixD 5 i j = 3 := by
     change ∀ i : Fin 5, ∃ j : Fin 5,
-      (if i = j then 1 else if CartanMatrix.D 5 i j = 0 then 2 else 3) = (3 : ℕ)
+      (if i = j then 1 else if CartanMatrix.D 5 i.rev j.rev = 0 then 2 else 3) = (3 : ℕ)
     decide +kernel
   intro i
   obtain ⟨j, hij⟩ := hneighbors i

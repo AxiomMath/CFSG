@@ -16,20 +16,6 @@ section Simple
 
 variable {G : Type*} [Group G]
 
-theorem commutator_top_eq_top_of_simple (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-  have hn : (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆).Normal := inferInstance
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal G _ hG _ hn with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hmem : a * b * a⁻¹ * b⁻¹ ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact h
-
 end Simple
 
 section TwoSteps

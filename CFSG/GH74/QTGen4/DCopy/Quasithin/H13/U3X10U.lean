@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.U3X10U
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3C137
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3P33
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -107,7 +111,7 @@ theorem L₁T_max_F4
     have hlN : l ∈ normalizer (S.V₁_F4 : Set G) := by
       rw [S.normalizer_V₁_F4]
       exact (S.mem_H_iff_F4 (S.hLV_F4 hl) (S.rho_spec_F4 ⟨l, S.hLV_F4 hl⟩)).2 hfix
-    exact mul_mem (S.inf_normalizer_V₁_le_F4 ⟨hl, hlN⟩) (mem_sup_right ht)
+    exact mul_mem (S.inf_normalizer_V₁_le_F4 ⟨hl, hlN⟩) (Subgroup.mem_sup_right ht)
   ·
     exfalso
     have hAB : u33Data.A ≤ u33Data.A ⊓ u33Data.B := le_inf le_rfl (h ▸ hAK)
@@ -160,7 +164,7 @@ theorem not_line_F4
   have hle : l = S.V₂_F4 := (S.V2_eq_F4 hV2).trans S.V₂_eq_pullSub_F4.symm
   have h3 : conjClosure S.V₂_F4 (L₁Of L S.V₁_F4) ≤ S.V₂_F4 := conjClosure_le fun h hh v hv => by
     rw [← hle] at hv ⊢
-    exact (mem_normalizer_iff.1 (hN (mem_sup_left hh)) v).1 hv
+    exact (mem_normalizer_iff.1 (hN (Subgroup.mem_sup_left hh)) v).1 hv
   rw [S.gen3_F4] at h3
   have h4 := Subgroup.card_le_of_le h3
   rw [S.card_V₃_F4, S.card_V₂_F4] at h4
@@ -183,11 +187,11 @@ theorem c137_F4
   have hVL : ⁅V, L⁆ ≠ ⊥ := by
     rw [hirr.2.2.2.1]
     exact hirr.2.1
-  have hcU : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := card_of_lieModel_PSU_three_three S.hU3
+  have hcU : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := LieModel.card_psu_three_three S.hU3
   have hL32 : ¬ LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1 := fun h => by
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h
     have := Nat.card_congr e.toEquiv
-    rw [hcU, HSType.card_SL_three_two] at this
+    rw [hcU, E9P2.FinL3.card_sl3] at this
     omega
   rcases hC137 G (L ⊔ T) T V L (L₁Of L S.V₁_F4 ⊔ T) (L₁Of L S.V₁_F4 ⊔ T)
       (charTwo_sup_of_normalizes S.hH.sylow.1 S.hTL_F4 hcharL)
@@ -205,7 +209,7 @@ theorem c137_F4
       have := Nat.card_congr e.toEquiv
       rw [hcU, nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin] at this
       norm_num [Nat.factorial] at this
-    · exact not_isHatA6_of_psu S.hU3 h
+    · exact not_isHatA6_of_U3 S.hU3 h
 
 end HullSetting_F4
 

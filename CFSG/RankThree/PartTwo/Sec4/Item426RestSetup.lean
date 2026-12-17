@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6Setup
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Models
 import CFSG.RankThree.CentralCover.FourGroupWitness
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -178,7 +180,7 @@ abbrev secQ {X : Type} [Group X] (P : Subgroup X) : Type :=
 theorem center_secQ_eq_bot {X : Type} [Group X] {P : Subgroup X}
     (hP : IsQuasisimple (P ⧸ aschbacherSolvableCore 3 P)) : Subgroup.center (secQ P) = ⊥ := by
   have : Group.IsPerfect (P ⧸ aschbacherSolvableCore 3 P) := hP.1
-  exact Item426.center_quotient_center_eq_bot
+  exact center_quotient_center_eq_bot_of_isPerfect
     (Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _))
 
 theorem card_secQ_mul {X : Type} [Group X] (P : Subgroup X) :
@@ -243,7 +245,7 @@ theorem threeMul_dvd {S : Type*} [Group S] [Finite S] {H : Subgroup S} {u : S}
           have h3 : u * (u * h * u⁻¹) = u * h := by rw [hk]; group
           exact mul_left_cancel h3
         rwa [h2] at hh
-    have hcard := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hnorm hdisj
+    have hcard := inv_card_sup hnorm hdisj
     rw [Nat.card_zpowers, hord] at hcard
     have hdvd : 3 * Nat.card T ∣ Nat.card (H ⊔ Subgroup.zpowers u : Subgroup S) := by
       rw [hcard, hH]

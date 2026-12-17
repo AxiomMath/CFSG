@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamLift
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,19 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 section Sylow
 
 variable {G : Type} [Group G]
-
-theorem relIndex_map_dvd_of_le {H : Type*} [Group H] (f : G →* H) {A B : Subgroup G}
-    (hAB : A ≤ B) : (A.map f).relIndex (B.map f) ∣ A.relIndex B := by
-  have heq : (A.map f).subgroupOf (B.map f) = (A.subgroupOf B).map (f.subgroupMap B) := by
-    ext y
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-    constructor
-    · rintro ⟨a, ha, hay⟩
-      exact ⟨⟨a, hAB ha⟩, ha, Subtype.ext hay⟩
-    · rintro ⟨b, hb, hby⟩
-      exact ⟨b, hb, congrArg Subtype.val hby⟩
-  rw [Subgroup.relIndex, heq]
-  exact Subgroup.index_map_dvd _ (f.subgroupMap_surjective B)
 
 theorem relIndex_imgJ_dvd {J X Y : Subgroup G} (hXY : X ≤ Y) (hYJ : Y ≤ J) :
     (imgJ J X).relIndex (imgJ J Y) ∣ X.relIndex Y := by

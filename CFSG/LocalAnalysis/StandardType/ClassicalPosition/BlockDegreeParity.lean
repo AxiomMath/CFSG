@@ -102,7 +102,7 @@ private lemma bdp_isPrime_span_one_sub {A : Type} [CommRing A] [IsSemisimpleRing
       exact hy hy0
     exact hfnee ((hprim f hfidem hfe).resolve_left hfne)
 
-private lemma bdp_formAdj_inv_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
+public lemma bdp_formAdj_inv_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
     {G : Matrix ι ι F} (hG : IsUnit G.det) {S : Set (GL ι F)}
     (hSG : ∀ s ∈ S, Matrix.transpose (s : Matrix ι ι F) * G * (s : Matrix ι ι F) = G)
     {a : Matrix ι ι F} (ha : a ∈ Algebra.adjoin F (Units.val '' S)) :
@@ -312,9 +312,10 @@ theorem blockDegree_eq_one_or_even_of_formAdj_eq {ι F : Type} [Fintype ι] [Dec
   let : Field K := fieldK
   let : Algebra F K := algK
   let : Finite K := finiteK
-  have hH : RingHom.ker π ≤ RingHom.ker (π.comp f) := by
+  have hH : RingHom.ker π.toRingHom ≤ RingHom.ker (π.comp f).toRingHom := by
     intro a ha
     rw [RingHom.mem_ker] at ha ⊢
+    simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at ha ⊢
     rw [AlgHom.comp_apply]
     rw [hπker (f a), hπker a] at *
     have hxe : (f a) * eA = f (a * eA) := by rw [map_mul, htau_e]
@@ -367,7 +368,7 @@ theorem blockDegree_eq_one_or_even_of_formAdj_eq {ι F : Type} [Fintype ι] [Dec
         exact Geo.formAdj_eq_inv_of_isometry (RingHom.id F) hG s (by simpa using hSG s hs)
       have hπeq : π sAinv = π sA := by
         have h1 : fK (π sA) = π (f sA) := by
-          simpa using AlgHom.liftOfSurjective_apply π hπsurj (π.comp f) hH sA
+          exact AlgHom.liftOfSurjective_apply π hπsurj (π.comp f) hH sA
         rw [hfsA] at h1
         have h2 := AlgHom.congr_fun hfK_id (π sA)
         rw [h1] at h2
@@ -453,3 +454,50 @@ theorem blockDegree_eq_one_or_even_of_formAdj_eq {ι F : Type} [Fintype ι] [Dec
     exact h2dvd
 
 end CFSG.StandardType.ClassicalPosition
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition.NbrLeaf
+
+public lemma selfDual_not_below_dualPair {ι F : Type} [Fintype ι] [DecidableEq ι]
+    [Field F] (G : Matrix ι ι F) (hG : IsUnit G.det) {A : Subalgebra F (Matrix ι ι F)}
+    (hcomm : ∀ a b : Matrix ι ι F, a ∈ A → b ∈ A → a * b = b * a)
+    {e_J e' : Matrix ι ι F}
+    (heJ : IsPrimIdemIn A e_J) (hadjJ : formAdj (RingHom.id F) G e_J = e_J)
+    (he' : e' ∈ A) (he'star : formAdj (RingHom.id F) G e' ∈ A)
+    (he'idem : IsIdempotentElem e')
+    (hle : e_J * (e' + formAdj (RingHom.id F) G e') = e_J) : False := by
+  obtain ⟨heJA, heJidem, heJ0, heJprim⟩ := heJ
+  have hmem : e_J * e' ∈ A := A.mul_mem heJA he'
+  have hidem : IsIdempotentElem (e_J * e') := by
+    rw [IsIdempotentElem]
+    calc (e_J * e') * (e_J * e') = e_J * (e' * e_J) * e' := by noncomm_ring
+      _ = e_J * (e_J * e') * e' := by rw [hcomm e' e_J he' heJA]
+      _ = (e_J * e_J) * (e' * e') := by noncomm_ring
+      _ = e_J * e' := by rw [heJidem.eq, he'idem.eq]
+  have hmul : (e_J * e') * e_J = e_J * e' := by
+    rw [mul_assoc, hcomm e' e_J he' heJA, ← mul_assoc, heJidem.eq]
+  rcases heJprim (e_J * e') hmem hidem hmul with h0 | h1
+  · have hstar : e_J * formAdj (RingHom.id F) G e' = e_J := by
+      have h := hle
+      rw [mul_add, h0, zero_add] at h
+      exact h
+    have hf : formAdj (RingHom.id F) G e' * e_J = 0 := by
+      have h := congrArg (formAdj (RingHom.id F) G) h0
+      rw [Geo.formAdj_mul (RingHom.id F) hG, hadjJ] at h
+      simpa [formAdj] using h
+    have hz : e_J * formAdj (RingHom.id F) G e' = 0 :=
+      (hcomm e_J (formAdj (RingHom.id F) G e') heJA he'star).trans hf
+    rw [hz] at hstar
+    exact heJ0 hstar.symm
+  · have hstar : e_J * formAdj (RingHom.id F) G e' = e_J := by
+      have h := congrArg (formAdj (RingHom.id F) G) h1
+      rw [Geo.formAdj_mul (RingHom.id F) hG, hadjJ] at h
+      exact (hcomm e_J (formAdj (RingHom.id F) G e') heJA he'star).trans h
+    have hsum : e_J + e_J = e_J := by
+      have h := hle
+      rw [mul_add, h1, hstar] at h
+      exact h
+    exact heJ0 (add_left_cancel (by rw [add_zero, hsum]))
+
+end CFSG.StandardType.ClassicalPosition.NbrLeaf

@@ -6,6 +6,8 @@ public import CFSG.RankThree.Native.DerivedGenerators
 public import CFSG.RankThree.PartOne.FOC.InnerCase
 public import CFSG.RankThree.PartOne.FOC.Transfer
 public import CFSG.RankThree.PartOne.SPOR.OuterLy
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs_2
 
 public section
 
@@ -95,16 +97,6 @@ theorem two_pow_dvd_card_lieModel_two {X : Type} [Group X] {t : StatedLieTag} {n
 
 end TwoPart
 
-theorem mem_innerAut_of_not_dvd_card_outer {T : Type} [Group T] {p : ℕ} (hp : p.Prime)
-    (hnd : ¬ p ∣ Nat.card (Outer T)) {β : MulAut T} (hβ : β ^ p = 1) : β ∈ innerAut T := by
-  have h1 : (QuotientGroup.mk β : Outer T) ^ p = 1 := by
-    rw [← QuotientGroup.mk_pow, hβ, QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk β : Outer T) ∣ p := orderOf_dvd_of_pow_eq_one h1
-  rcases (Nat.dvd_prime hp).mp h2 with h | h
-  · have h3 : β ∈ inner T := (QuotientGroup.eq_one_iff β).mp (orderOf_eq_one_iff.mp h)
-    exact h3
-  · exact absurd (h ▸ orderOf_dvd_natCard _) hnd
-
 section Ly
 
 
@@ -113,11 +105,11 @@ theorem fieldInnerT_Ly_five {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     FieldInnerT 5 T := by
   intro _ x β E hxp hβp hβx _ hE hxN hxnot ⟨t, n, f, hf, hLie⟩
   have h5 : Nat.Prime 5 := by norm_num
-  have hZ : Subgroup.center T = ⊥ := center_eq_bot_of_nonab ‹IsSimpleGroup T› hnab
-  obtain ⟨hout2, -⟩ := SPOR.outer_order_divides_two' hT
+  have hZ : Subgroup.center T = ⊥ := center_eq_bot_of_simple' ‹IsSimpleGroup T› hnab
+  obtain ⟨hout2, -⟩ := Sporadic.LySchreier.outer_order_divides_two hT
   have hnd : ¬ 5 ∣ Nat.card (Outer T) := fun h =>
     absurd (Nat.le_of_dvd (by norm_num) (h.trans hout2)) (by norm_num)
-  obtain ⟨b, hb⟩ := mem_innerAut_of_not_dvd_card_outer h5 hnd hβp
+  obtain ⟨b, hb⟩ := FOC.mem_innerAut_of_not_dvd_outer h5 hnd hβp
   have hbfix : ∀ y : T, y ∈ fixSub β ↔ b * y * b⁻¹ = y := by
     intro y
     rw [mem_fixSub, ← hb, MulAut.conj_apply]

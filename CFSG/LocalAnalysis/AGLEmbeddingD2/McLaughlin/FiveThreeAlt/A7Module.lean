@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7Section
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A6Module
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -12,17 +14,6 @@ open Module CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF CFSG.RankThree.FFMod
 open scoped commutatorElement IsMulCommutative
 
 variable {G : Type*} [Group G] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem center_alt7 : Subgroup.center (alternatingGroup (Fin 7)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-
-theorem isSimpleGroup_alt7 : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-
-theorem exists_ne_comm_alt7 : ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a :=
-  ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    by decide⟩
 
 theorem exists_secRep_ne_one {ρ : Representation (ZMod 2) G W} {L : Subgroup G}
     {Y₀ Y₁ : Submodule (ZMod 2) W} (h₀ : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L Y₀) (h₁ : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L Y₁)
@@ -46,9 +37,9 @@ theorem a7_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     fixOn ρ L (commOn ρ L ⊤) < commOn ρ L ⊤ := by
   classical
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  have := isSimpleGroup_alt7
+  have := alt7_simple
   have hsimpL : IsSimpleGroup ↥L := eL.isSimpleGroup
-  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alt7 exists_ne_comm_alt7 eL
+  obtain ⟨hq, hLL, -, hLnab⟩ := isQuasisimple_of_mulEquiv center_alt7 alt7_nonab eL
   have hKnt : ¬ L ≤ cenOn ρ L ⊤ := by
     intro h
     obtain ⟨a, b, hab⟩ := hLnab
@@ -70,7 +61,7 @@ theorem a7_commOn_quot [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hq hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.HM22TwelveCent
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8213A
 public import CFSG.Certificates.Kernel.J4.ModelsSound
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,25 +82,11 @@ theorem betaG_zU :
     ((betaHom zGU : ↥H12Cert.G) : GL (Fin 12) (ZMod 2)) from rfl, betaHom_val, zGU_val,
     yG_conj_zU, Subgroup.coe_inv, zGU_val]
 
-theorem ker_conj_eq_center (K : Type*) [Group K] :
-    (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun φ : MulAut K => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    ext x
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h x, mul_inv_cancel_right]
-
 variable {K : Type} [Group K]
 
 theorem card_inn : Nat.card ↥(MulAut.conj : K →* MulAut K).range =
     Nat.card (K ⧸ Subgroup.center K) := by
-  rw [← ker_conj_eq_center K]
+  rw [← conj_ker_eq_center K]
   exact (Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv).symm
 
 theorem index_inn_le
@@ -127,7 +115,7 @@ theorem exists_mulAut_inv
   obtain ⟨f₀⟩ := HM22.nonempty_mulEquiv_hatM22Γ₀ hK
   let f : ↥H12Cert.G ≃* K := hatEquivG'.symm.trans f₀
   refine ⟨f.symm.trans (betaG.trans f), fun z hz => ?_⟩
-  have hfz : f zGU ∈ Subgroup.center K := mem_center_of_mulEquiv f zGU_mem_center
+  have hfz : f zGU ∈ Subgroup.center K := mem_center_map f zGU_mem_center
   have hfz1 : f zGU ≠ 1 := fun h => zGU_ne_one (f.injective (h.trans (map_one f).symm))
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp
     (H12Pf.mem_zpowers_of_center hK.2.1 hz hfz hfz1)

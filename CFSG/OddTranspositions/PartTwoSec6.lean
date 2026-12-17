@@ -66,7 +66,7 @@ theorem commSet_eq_of_mem_mul_normal {D : Set G} (hodd : Asc72.IsOddTransp D)
     have hv2 : v * v = 1 := hodd.mul_self_eq_one hvD
     have hw2 : w * w = 1 := hodd.mul_self_eq_one hw
     have hu2 : u * u = 1 := hodd.mul_self_eq_one hu
-    have hx2 : (v * w) ^ 2 = 1 := (commute_iff_mul_sq_eq_one hv2 hw2).1 hvw
+    have hx2 : (v * w) ^ 2 = 1 := (commute_iff_sq_eq_one hv2 hw2).1 hvw
     have hx1 : v * w ≠ 1 := fun h => hvne (hodd.eq_of_mul_eq_one hvD h)
     have hvu_eq : v * u = (v * n⁻¹ * v⁻¹) * (v * w) := by
       rw [hwu]
@@ -76,7 +76,7 @@ theorem commSet_eq_of_mem_mul_normal {D : Set G} (hodd : Asc72.IsOddTransp D)
       not_odd_orderOf_of_eq_mul_mem_normal hN hNo hn' hvu_eq hx2 hx1
     have hdvd : orderOf (v * u) ∣ 2 := (hodd.2 v hvD u hu).resolve_right hnotodd
     have hsq : (v * u) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp hdvd
-    have hvu : Commute v u := (commute_iff_mul_sq_eq_one hv2 hu2).2 hsq
+    have hvu : Commute v u := (commute_iff_sq_eq_one hv2 hu2).2 hsq
     have hne : v ≠ u := by
       intro h
       have hwu' : w * u = n := by rw [hwu, mul_assoc, hu2, mul_one]
@@ -93,7 +93,7 @@ theorem commSet_eq_of_mem_mul_normal {D : Set G} (hodd : Asc72.IsOddTransp D)
     obtain ⟨hvD, hvu, hvne⟩ := hv
     have hv2 : v * v = 1 := hodd.mul_self_eq_one hvD
     have hu2 : u * u = 1 := hodd.mul_self_eq_one hu
-    have hx2 : (v * u) ^ 2 = 1 := (commute_iff_mul_sq_eq_one hv2 hu2).1 hvu
+    have hx2 : (v * u) ^ 2 = 1 := (commute_iff_sq_eq_one hv2 hu2).1 hvu
     have hx1 : v * u ≠ 1 := fun h => hvne (hodd.eq_of_mul_eq_one hvD h)
     have hvw_eq : v * w = (v * n * v⁻¹) * (v * u) := by
       rw [hwu]
@@ -103,7 +103,7 @@ theorem commSet_eq_of_mem_mul_normal {D : Set G} (hodd : Asc72.IsOddTransp D)
       not_odd_orderOf_of_eq_mul_mem_normal hN hNo hn' hvw_eq hx2 hx1
     have hdvd : orderOf (v * w) ∣ 2 := (hodd.2 v hvD w hw).resolve_right hnotodd
     have hsq : (v * w) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp hdvd
-    have hvw : Commute v w := (commute_iff_mul_sq_eq_one hv2 (hodd.mul_self_eq_one hw)).2 hsq
+    have hvw : Commute v w := (commute_iff_sq_eq_one hv2 (hodd.mul_self_eq_one hw)).2 hsq
     have hne : v ≠ w := by
       intro h
       have hnu : v * u = n := by rw [h, hwu, mul_assoc, hu2, mul_one]

@@ -24,7 +24,7 @@ private theorem order_seven_mem_five_stabilizer_support_eq_fourteen
     (u : fixingSubgroup P s)
     (huorder : orderOf u = 7) :
     ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 14) := by
+        Equiv.Perm X).supportFinset.card = 14) := by
   classical
   let g : Equiv.Perm X := (u : P)
   have hgorder : orderOf g = 7 := by
@@ -57,10 +57,10 @@ private theorem order_seven_mem_five_stabilizer_support_eq_fourteen
           (MulAction.fixedBy X (u : P)) := by
         rw [← Nat.card_coe_set_eq,
           Nat.card_eq_fintype_card]
-  have hsupportLe : g.support.card ≤ 20 := by
+  have hsupportLe : g.supportFinset.card ≤ 20 := by
     have huSupportLe :
         ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card ≤ 20) := by
+          Equiv.Perm X).supportFinset.card ≤ 20) := by
       rw [Degree15.card_fixedBy_subgroup_perm,
         hcard] at hfixedAtLeast
       omega
@@ -71,16 +71,16 @@ private theorem order_seven_mem_five_stabilizer_support_eq_fourteen
       by_contra hle
       have hthree : 3 ≤ k + 1 := by omega
       have htwentyOne :
-          21 ≤ g.support.card := by
+          21 ≤ g.supportFinset.card := by
         calc
           21 = 3 * 7 := by norm_num
           _ ≤ (k + 1) * 7 :=
             Nat.mul_le_mul_right 7 hthree
-          _ = g.support.card := hsum
+          _ = g.supportFinset.card := hsum
       omega
     omega
   rcases hkCases with hkOne | hkTwo
-  · have hsupport : g.support.card = 7 := by
+  · have hsupport : g.supportFinset.card = 7 := by
       omega
     have hgcycle : g.IsCycle := by
       rw [← Equiv.Perm.card_cycleType_eq_one, hk,
@@ -90,7 +90,7 @@ private theorem order_seven_mem_five_stabilizer_support_eq_fourteen
         (Degree25Seven.alternatingGroup_le_of_sevenCycle
           X P hcard h5 (u : P).prop hgcycle hsupport))
   · simpa only [g] using
-      (show g.support.card = 14 by omega)
+      (show g.supportFinset.card = 14 by omega)
 
 private theorem sylow_seven_card_eq_seven_of_dvd_not_square
     (G : Type) [Group G] [Fintype G]
@@ -169,7 +169,7 @@ private theorem alternating_card_dvd_of_seven_dvd_five_point_stabilizer
         Subgroup.orderOf_coe _
       _ = orderOf u := Subgroup.orderOf_coe _
       _ = 7 := hu
-  have hgSupport : g.support.card = 14 :=
+  have hgSupport : g.supportFinset.card = 14 :=
     order_seven_mem_five_stabilizer_support_eq_fourteen
       X P hcard h5 hnotAlt s hs (u : H) (by
         calc

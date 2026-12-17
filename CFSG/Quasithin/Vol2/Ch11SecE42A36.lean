@@ -14,38 +14,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem eq_bot_of_perfect_of_solvable {B : Subgroup G} (hB : ⁅B, B⁆ = B)
-    (hs : Group.IsSolvable B) : B = ⊥ := by
-  have htop : commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ k, Subgroup.derivedSeries B k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  obtain ⟨k, hk⟩ := hs.solvable
-  rw [hder] at hk
-  rw [eq_bot_iff]
-  intro x hx
-  have : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hk ▸ Subgroup.mem_top _
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subgroup.mem_bot.mp this))
-
-theorem not_isQuasisimple_of_fitting {X : Type*} [Group X] [Finite X]
-    (hF : CFSG.generalizedFitting X = CFSG.fittingSubgroup X)
-    (hne : CFSG.fittingSubgroup X ≠ ⊤) : ¬ CFSG.IsQuasisimple X := by
-  intro hQ
-  have hZ := SecA.le_center_of_normal_ne_top hQ hne
-  apply hne
-  rw [eq_top_iff]
-  have hC : (⊤ : Subgroup X) ≤ Subgroup.centralizer (CFSG.generalizedFitting X : Set X) := by
-    intro x _
-    rw [Subgroup.mem_centralizer_iff, hF]
-    intro f hf
-    exact (Subgroup.mem_center_iff.mp (hZ hf) x).symm
-  have := hC.trans (CFSG.centralizer_generalizedFitting_le X)
-  rwa [hF] at this
-
 theorem fitting_ne_top_of_a36 {X : Type} [Group X] (h : A36Case4 X) :
     CFSG.fittingSubgroup X ≠ ⊤ := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -72,7 +40,7 @@ theorem lOf_not_le_oTwoTwoPrime (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁
   have : Group.IsSolvable ↥(oTwoTwoPrime K) := SecD.isSolvable_oTwoTwoPrime K
   have hs : Group.IsSolvable ↥(LOf L V₁) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
-  exact SecD.lOf_ne_bot h1110 h hV₁ (eq_bot_of_perfect_of_solvable (perfectCore_perfect _) hs)
+  exact SecD.lOf_ne_bot h1110 h hV₁ (eq_bot_of_commutator_eq_of_isSolvable (perfectCore_perfect _) hs)
 
 theorem le_centralizer_of_a36
     (h3214 : TmpL6_3_2_14) (hP : SecB.PointFacts) (h1102 : Stmt11_0_2)
@@ -80,7 +48,7 @@ theorem le_centralizer_of_a36
     (hloc : quasithinIsLocal T K) (hTK : T ≤ Subgroup.normalizer (K : Set G))
     (hLK : LOf L V₁ ≤ K) (hA : A36Case4 (↥K ⧸ CFSG.pCore 2 ↥K)) :
     K ≤ Subgroup.centralizer (V₁ : Set G) := by
-  have hnq := not_isQuasisimple_of_fitting hA.1 (fitting_ne_top_of_a36 hA)
+  have hnq := SecA.C10KH.not_isQuasisimple_of_gF hA.1 (fitting_ne_top_of_a36 hA)
   have hY := oTwoTwoPrime_le_centralizer h3214 hP h1102 h hV₁ hloc hTK hLK hnq
   have hFO : CFSG.fittingSubgroup (↥K ⧸ CFSG.pCore 2 ↥K) ≤ CFSG.oddCore (↥K ⧸ CFSG.pCore 2 ↥K) :=
     le_sSup ⟨inferInstance, odd_card_fitting_of_a36 hA⟩

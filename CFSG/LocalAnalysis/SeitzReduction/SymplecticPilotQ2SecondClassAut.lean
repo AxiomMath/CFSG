@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2PositionBHigh
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14PartnerSp
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SwapOverlap
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -80,7 +84,7 @@ theorem commutator_centralizer_twoCentralElt_ne_two [Finite K] [CharP K 2] (hK :
   have hmem := shortBlock_sl2Upper_mem_centralizer_twoCentralElt (n := n) (K := K) ha
   have hent := mat_shortBlock_sl2Upper_one_two (n := n) (K := K)
   rcases ha with rfl | rfl
-  · have := isSolvable_SL2_of_natCard_two hK
+  · have := isSolvable_SL_two hK
     have hle := perfectCore_le_map_ker_of_isSolvable _ (a2Coord h12 (one_ne_zero (α := K)))
     rw [hcore] at hle
     obtain ⟨g', hg', hgg'⟩ := hle hmem
@@ -131,7 +135,7 @@ theorem exists_conj_eq_siegDiag_two (hK : Nat.card K = 2) {n : ℕ} {X : Type*} 
   have hperfκ : ⁅centralizer ({spRep (K := K) n κ} : Set (StatedSp (n + 3) K)),
       centralizer ({spRep (K := K) n κ} : Set (StatedSp (n + 3) K))⁆ =
       centralizer ({spRep (K := K) n κ} : Set (StatedSp (n + 3) K)) := by
-    have hmap := map_centralizer_singleton_mulEquiv ((MulAut.conj c).trans e) x
+    have hmap := map_centralizer_singleton_eq ((MulAut.conj c).trans e) x
     have hφx : ((MulAut.conj c).trans e) x = spRep (K := K) n κ := by
       rw [MulEquiv.trans_apply, MulAut.conj_apply, hc, MulEquiv.apply_symm_apply]
     rw [hφx] at hmap
@@ -247,7 +251,7 @@ theorem exists_mem_complSp_conj_of_mulEquiv (hK : Nat.card K = 2) (hm : 3 ≤ m)
   obtain ⟨s, σ, hs⟩ := exists_eq_conj_mul_fieldSp hm β
   have hσ : σ = 1 := by
     ext c
-    rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl <;> simp
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl <;> simp
   rw [hσ, map_one, mul_one] at hs
   refine ⟨((complSpEquiv (K := K) p s : complSp K p) : StatedSp (m + 1) K),
     (complSpEquiv (K := K) p s).2, fun d hd => ?_⟩
@@ -316,14 +320,14 @@ theorem exists_conj_map_nsTorusSp_eq (hK : Nat.card K = 2) (hm : 3 ≤ m) {p k :
     have e : (φ ⟨x, hxC⟩ : StatedSp (m + 1) K) =
         ((φ ⟨x, hxC⟩ : StatedSp (m + 1) K) * (δ * x * δ⁻¹)⁻¹) * (δ * x * δ⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_right h1) (mem_sup_left ⟨x, hxX, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left ⟨x, hxX, rfl⟩)
   have hcardX : Nat.card (nsTorusSp K k) = 3 := card_nsTorusSp k
   have hinjφ : Function.Injective
       ((centralizer ({siegDiag K p 1} : Set (StatedSp (m + 1) K))).subtype.comp
         φ.toMonoidHom) := fun a b hab => φ.injective (Subtype.ext hab)
   have hcardTφ : Nat.card Tφ = 3 := by
     rw [hTφ, Subgroup.card_map_of_injective hinjφ,
-      CFSG.LieType.Chevalley.card_subgroupOf_of_le hXC, hcardX]
+      natCard_subgroupOf_eq_natCard_of_le hXC, hcardX]
   have hcardT : Nat.card T = 3 := by
     rw [hT, Subgroup.card_map_of_injective (MulAut.conj δ).injective, hcardX]
   obtain ⟨u, hu, hle⟩ := F4Pilot.exists_mem_map_conj_le_of_le_sup isPGroup_transvRadical hTN hQT

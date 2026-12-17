@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth78.Sec2SeventeenClaim
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -56,7 +57,7 @@ theorem aV_mem_commSpace_rhoBar_of_mem_Rbar
     by_contra h
     push Not at h
     refine haV0 ((q_nondegenerate S).1 aV fun w => ?_)
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases ((qS S).polarBilin aV w) with h1 | h1
+    rcases zmod2_cases ((qS S).polarBilin aV w) with h1 | h1
     · exact h1
     · exact absurd h1 (h w)
   obtain ⟨u, hu⟩ := hex
@@ -71,7 +72,7 @@ theorem aV_mem_commSpace_rhoBar_of_mem_Rbar
         commSpace (conjQbar S ⟨s, hsH⟩) := sub_mem_commSpace _ v
     by_contra hne
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem1
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       exact hne hc.symm
     · rw [one_smul] at hc
@@ -100,7 +101,7 @@ theorem aV_mem_commSpace_rhoBar_of_mem_Rbar
             have hpu : QuadraticMap.polar (qS S) aV u = (qS S).polarBilin aV u :=
               (QuadraticMap.polarBilin_apply_apply (qS S) aV u).symm
             have hcc : (qS S).polarBilin aV v + (qS S).polarBilin aV v = 0 := by
-              rcases CFSG.RankThree.Literature.FSmith.zmod2_cases
+              rcases zmod2_cases
                 ((qS S).polarBilin aV v) with h | h
               · rw [h]; ring
               · rw [h]; decide
@@ -121,13 +122,13 @@ theorem aV_mem_commSpace_rhoBar_of_mem_Rbar
       have h0 : ((conjQbar S ⟨s, hsH⟩ : V →ₗ[ZMod 2] V) - 1) (v + c • u) = 0 :=
         hkill _ hmem
       have hcc2 : c + c = 0 := by
-        rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with h | h
+        rcases zmod2_cases c with h | h
         · rw [h]; ring
         · rw [h]; decide
       have hv' : v = (v + c • u) + c • u := by
         rw [add_assoc, ← add_smul, hcc2, zero_smul, add_zero]
       rw [hv', map_add, h0, zero_add]
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.map_smul,
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul,
         one_apply_eq_self, smul_sub]
     rw [hfv]
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
@@ -398,7 +399,7 @@ theorem commutator_Lbar_span_sub_eq (S : Setting z E F) {a : G}
         rw [hbnu]
         intro hu'
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hu'
-        rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul] at hc
           exact hu0 hc.symm
         · rw [one_smul] at hc
@@ -462,7 +463,7 @@ theorem span_sub_disjoint (S : Setting z E F) {a : G}
       rw [hbnu]
       intro hu'
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hu'
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul] at hc
         exact hu0 hc.symm
       · rw [one_smul] at hc
@@ -532,7 +533,7 @@ theorem stroth78_2_17_of_span_sub_le
         rw [hbnu]
         intro hw'
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hw'
-        rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul] at hc
           exact hw0 hc.symm
         · rw [one_smul] at hc

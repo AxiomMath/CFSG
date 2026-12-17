@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Sporadic.Schreier.TitsStab
-public import CFSG.Sporadic.Schreier.TitsCentralCheck
+import Certificates.Kernel.SporSch.Tits.Central2263
+import Certificates.Kernel.SporSch.Tits.Help
+import Certificates.Kernel.Sporadic.Tits.Final2268
+public import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
 
 public noncomputable section
 
@@ -23,12 +26,6 @@ theorem mem_centralizer_closure_iff {G : Type*} [Group G] {g : G} {T : Set G} :
   · exact fun h t ht => (h t (Subgroup.subset_closure ht)).symm
   · exact fun h x hx => (commute_closure h x hx).symm
 
-theorem extract_get {S : Array (Array ℕ)} {k i : ℕ} (hk : k ≤ S.size) (hi : i < k) :
-    (S.extract 0 k)[i]! = S[i]! := by
-  rw [getElem!_pos _ i (by simp [Nat.min_eq_left hk]; exact hi), getElem!_pos S i (by omega),
-    Array.getElem_extract]
-  simp
-
 theorem mem_gens_iff {S : Array (Array ℕ)} {k s : ℕ} (hk : k ≤ S.size) {b : List ℕ}
     {hb : (finList 1755 b).Nodup} {D : List (List ℤ)} {ws : List (List ℤ)}
     (horig : (RawSchreierDatum.ofArrays 1755 (by norm_num) S k hk (finList 1755 b) hb
@@ -49,7 +46,7 @@ theorem commutesAll_wordGroup_iff {S : Array (Array ℕ)} {k s : ℕ} (hk : k �
   have hsz : (S.extract 0 k).size = k := by simp [Nat.min_eq_left hk]
   rw [commutesAll_iff ha (gs := fun i => permOfArr 1755 S[i]!) (fun i hi => by
       rw [hsz] at hi
-      rw [extract_get hk hi]
+      rw [CertificateChecks.KernelSporSch.TitsHelp.ext_get hk hi]
       exact rep_of_allPermsOK hP (by omega)), titsWordGroup, mem_centralizer_closure_iff, hsz]
   constructor
   · intro h t ht
@@ -71,56 +68,56 @@ theorem mem_titsS_of_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (h : siftA 1755 titsSLevels (baseArr 1755 titsSBase) 0 a = true) : g ∈ titsS := by
   rw [← titsQS_facts.2.2.1]
-  exact mem_of_sift_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    titsLocalChains_check.2.1 ha h
+  exact mem_of_sift_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSpor.Tits2268.chains.2.1 ha h
 
 theorem mem_titsH_of_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (h : siftA 1755 titsHLevels (baseArr 1755 titsHBase) 0 a = true) : g ∈ titsH := by
   rw [← titsQH_facts.2.2.1]
-  exact mem_of_sift_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    titsLocalChains_check.1 ha h
+  exact mem_of_sift_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSpor.Tits2268.chains.1 ha h
 
 theorem mem_titsN_of_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (h : siftA 1755 titsNLevels (baseArr 1755 titsNBase) 0 a = true) : g ∈ titsN := by
   rw [← titsQN_facts.2.2.1]
-  exact mem_of_sift_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    titsLocalChains_check.2.2.1 ha h
+  exact mem_of_sift_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSpor.Tits2268.chains.2.2.1 ha h
 
 theorem mem_titsJ_of_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (h : siftA 1755 titsJLevels (baseArr 1755 titsJBase) 0 a = true) : g ∈ titsJ := by
   rw [← titsQJ_facts.2.2.1]
-  exact mem_of_sift_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    titsLocalChains_check.2.2.2.1 ha h
+  exact mem_of_sift_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.1 ha h
 
 theorem mem_titsK_of_sift
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (h : siftA 1755 titsKLevels (baseArr 1755 titsKBase) 0 a = true) : g ∈ titsK := by
   rw [← titsQK_facts.2.2.1]
-  exact mem_of_sift_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    titsLocalChains_check.2.2.2.2.1 ha h
+  exact mem_of_sift_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.2.1 ha h
 
 theorem titsZ_rep :
     Rep 1755 titsZArr titsZ :=
-  rep_wordArr_titsT titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_wordArr_titsT CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsZ_mem_titsS :
     titsZ ∈ titsS :=
-  mem_titsS_of_sift titsZ_rep titsCentral_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  mem_titsS_of_sift titsZ_rep CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsZ_ne_one :
     titsZ ≠ 1 := by
   intro h
   have := (eqA_iff titsZ_rep rep_idA).2 h
-  rw [titsCentral_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at this
+  rw [CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at this
   exact Bool.false_ne_true this
 
 theorem titsZ_mul_self :
     titsZ * titsZ = 1 :=
   eq_of_eqA (rep_compA titsZ_rep titsZ_rep) rep_idA
-    titsCentral_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem orderOf_titsZ :
     orderOf titsZ = 2 :=
@@ -129,14 +126,14 @@ theorem orderOf_titsZ :
 theorem titsZ_mem_centralizer_S :
     titsZ ∈ Subgroup.centralizer (titsS : Set (Equiv.Perm (Fin 1755))) :=
   (commutesAll_wordGroup_iff (hk := by rw [titsSArrs_size]; norm_num) (hb := by decide)
-    (s := 9) (D := titsSDerivations) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    titsQS_facts.2.1 titsZ_rep).1 titsCentral_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (s := 9) (D := titsSDerivations) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    titsQS_facts.2.1 titsZ_rep).1 CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsZ_mem_centralizer_H :
     titsZ ∈ Subgroup.centralizer (titsH : Set (Equiv.Perm (Fin 1755))) :=
   (commutesAll_wordGroup_iff (hk := by rw [titsHArrs_size]; norm_num) (hb := by decide)
-    (s := 9) (D := titsHDerivations) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    titsQH_facts.2.1 titsZ_rep).1 titsCentral_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+    (s := 9) (D := titsHDerivations) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    titsQH_facts.2.1 titsZ_rep).1 CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 theorem titsH_le_centralizer_z :
     titsH ≤ Subgroup.centralizer {titsZ} := fun h hh =>
@@ -146,17 +143,17 @@ theorem titsH_le_centralizer_z :
 theorem titsS_chainArrays :
     ChainArrays titsQS (titsSArrs.extract 0 3) titsSArrs (baseArr 1755 titsSBase)
       (wordsArr 3 9 titsSDerivations) :=
-  chainArrays_ofArrays' titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  chainArrays_ofArrays' CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsH_chainArrays :
     ChainArrays titsQH (titsHArrs.extract 0 3) titsHArrs (baseArr 1755 titsHBase)
       (wordsArr 3 9 titsHDerivations) :=
-  chainArrays_ofArrays' titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  chainArrays_ofArrays' CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsN_chainArrays :
     ChainArrays titsQN (titsNArrs.extract 0 4) titsNArrs (baseArr 1755 titsNBase)
       (wordsArr 4 10 titsNDerivations) :=
-  chainArrays_ofArrays' titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  chainArrays_ofArrays' CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsS_center :
     ((Subgroup.center titsS).map titsS.subtype : Set (Equiv.Perm (Fin 1755))) = {1, titsZ} := by
@@ -173,11 +170,11 @@ theorem titsS_center :
       rw [titsQS_facts.2.2.1]
       exact x.2
     obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
-        titsCentral_check.1]) titsCentral_check.2.2.2.1 hxS
+      CertificateChecks.KernelSpor.Tits2268.chains.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
+        CertificateChecks.KernelSporSch.TitsCentral.facts.1]) CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.1 hxS
     have hcomm := (commutesAll_wordGroup_iff (hk := by rw [titsSArrs_size]; norm_num)
       (hb := by decide) (s := 9) (D := titsSDerivations)
-      titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 titsQS_facts.2.1 ha).2 hcen
+      CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 titsQS_facts.2.1 ha).2 hcen
     simp only [hcomm, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hp
     rcases hp with h1 | h1
     · exact Or.inl (eq_of_eqA ha rep_idA h1)
@@ -206,14 +203,14 @@ theorem titsCHJ_facts {c : Array ℕ} (hc : c ∈ titsCHJ) :
     isInvA 1755 c (invCand 1755 c) = true ∧ commutesAll 1755 c (titsJArrs.extract 0 4) = true ∧
       siftA 1755 titsHLevels (baseArr 1755 titsHBase) 0 c = true ∧
       siftA 1755 titsJLevels (baseArr 1755 titsJBase) 0 c = true := by
-  have := List.all_eq_true.1 titsCentral_check.2.2.2.2.2.2.2.2.1 c hc
+  have := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.1 c hc
   simpa [Bool.and_eq_true, and_assoc] using this
 
 theorem titsCNK_facts {c : Array ℕ} (hc : c ∈ titsCNK) :
     isInvA 1755 c (invCand 1755 c) = true ∧ commutesAll 1755 c (titsKArrs.extract 0 2) = true ∧
       siftA 1755 titsNLevels (baseArr 1755 titsNBase) 0 c = true ∧
       siftA 1755 titsKLevels (baseArr 1755 titsKBase) 0 c = true := by
-  have := List.all_eq_true.1 titsCentral_check.2.2.2.2.2.2.2.2.2.1 c hc
+  have := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.1 c hc
   simpa [Bool.and_eq_true, and_assoc] using this
 
 theorem centralizer_J_iff
@@ -221,7 +218,7 @@ theorem centralizer_J_iff
     commutesAll 1755 a (titsJArrs.extract 0 4) = true ↔
       g ∈ Subgroup.centralizer (titsJ : Set (Equiv.Perm (Fin 1755))) :=
   commutesAll_wordGroup_iff (hk := by rw [titsJArrs_size]; norm_num) (hb := by decide) (s := 9)
-    (D := titsJDerivations) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (D := titsJDerivations) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     titsQJ_facts.2.1 ha
 
 theorem centralizer_K_iff
@@ -229,7 +226,7 @@ theorem centralizer_K_iff
     commutesAll 1755 a (titsKArrs.extract 0 2) = true ↔
       g ∈ Subgroup.centralizer (titsK : Set (Equiv.Perm (Fin 1755))) :=
   commutesAll_wordGroup_iff (hk := by rw [titsKArrs_size]; norm_num) (hb := by decide) (s := 7)
-    (D := titsKDerivations) titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (D := titsKDerivations) CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     titsQK_facts.2.1 ha
 
 theorem titsCHJ_eq :
@@ -243,8 +240,8 @@ theorem titsCHJ_eq :
   · rintro ⟨hgH, hgC⟩
     have hgQ : g ∈ titsQH.originalSubgroup := by rw [titsQH_facts.2.2.1]; exact hgH
     obtain ⟨a, ha, hp⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
-        titsCentral_check.2.1]) titsCentral_check.2.2.2.2.1 hgQ
+      CertificateChecks.KernelSpor.Tits2268.chains.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
+        CertificateChecks.KernelSporSch.TitsCentral.facts.2.1]) CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.1 hgQ
     have hcomm := (centralizer_J_iff ha).2 hgC
     simp only [hcomm, Bool.not_true, Bool.false_or, anyEq, List.any_eq_true] at hp
     obtain ⟨c, hc, hac⟩ := hp
@@ -266,8 +263,8 @@ theorem titsCNK_eq :
   · rintro ⟨hgN, hgC⟩
     have hgQ : g ∈ titsQN.originalSubgroup := by rw [titsQN_facts.2.2.1]; exact hgN
     obtain ⟨a, ha, hp⟩ := all5_spec titsN_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.2.2.1 (by show (finList 1755 titsNBase).length = 5; simp [finList,
-        titsCentral_check.2.2.1]) titsCentral_check.2.2.2.2.2.1 hgQ
+      CertificateChecks.KernelSpor.Tits2268.chains.2.2.1 (by show (finList 1755 titsNBase).length = 5; simp [finList,
+        CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.1]) CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.1 hgQ
     have hcomm := (centralizer_K_iff ha).2 hgC
     simp only [hcomm, Bool.not_true, Bool.false_or, anyEq, List.any_eq_true] at hp
     obtain ⟨c, hc, hac⟩ := hp
@@ -283,15 +280,15 @@ theorem card_CHJ :
       Subgroup (Equiv.Perm (Fin 1755))) = 2 := by
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, titsCHJ_eq,
     ncard_list_set (nodup_map_permOfArr (fun c hc => (titsCHJ_facts hc).1)
-      titsCentral_check.2.2.2.2.2.2.2.2.2.2.1), List.length_map, titsCentral_check.2.2.2.2.2.2.1]
+      CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.2.1), List.length_map, CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.1]
 
 theorem card_CNK :
     Nat.card (titsN ⊓ Subgroup.centralizer (titsK : Set (Equiv.Perm (Fin 1755))) :
       Subgroup (Equiv.Perm (Fin 1755))) = 4 := by
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, titsCNK_eq,
     ncard_list_set (nodup_map_permOfArr (fun c hc => (titsCNK_facts hc).1)
-      titsCentral_check.2.2.2.2.2.2.2.2.2.2.2.1), List.length_map,
-    titsCentral_check.2.2.2.2.2.2.2.1]
+      CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.2.2.2.2.1), List.length_map,
+    CertificateChecks.KernelSporSch.TitsCentral.facts.2.2.2.2.2.2.2.1]
 
 theorem CHJ_le_J :
 
@@ -328,3 +325,30 @@ theorem AT_Tits_local_center_and_centralizer_checks :
   ⟨orderOf_titsZ, titsS_center, titsH_le_centralizer_z, card_CHJ, CHJ_le_J, card_CNK, CNK_le_K⟩
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.Certificates
+open CFSG.Sporadic.Schreier.Tits
+
+public theorem titsQS_baseCount
+    : titsQS.baseCount = 5 := by
+  show (finList 1755 titsSBase).length = 5
+  simp [finList, CertificateChecks.KernelSporSch.TitsCentral.facts.1]
+
+end CFSG.Quasithin
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Model
+open CFSG.Sporadic.Schreier.Tits
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+
+public theorem titsQH_baseCount_five :
+    titsQH.baseCount = 5 := by
+  show (finList 1755 titsHBase).length = 5
+  simp [finList, CertificateChecks.KernelSporSch.TitsCentral.facts.2.1]
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Model

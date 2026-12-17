@@ -50,10 +50,6 @@ theorem chain_orbits :
     (rawOrbitSizes 341 chainS (chainBase.map Fin.val).toArray).prod = 13685760 :=
   Certificates.certificate22229.2
 
-private theorem eq_of_rep {n : ℕ} {t : Array ℕ} {g g' : Equiv.Perm (Fin n)}
-    (h : Rep n t g) (h' : Rep n t g') : g = g' :=
-  Equiv.ext fun i => Fin.ext (by rw [← h i, ← h' i])
-
 theorem chainArrays_chainQ :
     ChainArrays chainQ (chainS.extract 0 2) chainS (chainBase.map Fin.val).toArray chainW :=
   chainArrays_ofArrays (chainCheckFacts chain_check).strong_inv
@@ -78,8 +74,8 @@ theorem chainQ_eq : chainQ.originalSubgroup = u52P := by
     simp only [chainS, List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
   rw [hS0] at h0
   rw [hS1] at h1
-  have e0 : permOfArr 341 chainS[0]! = psi xElt := by rw [hS0]; exact eq_of_rep h0 rep_tabA
-  have e1 : permOfArr 341 chainS[1]! = psi yElt := by rw [hS1]; exact eq_of_rep h1 rep_tabB
+  have e0 : permOfArr 341 chainS[0]! = psi xElt := by rw [hS0]; exact Rep.unique h0 rep_tabA
+  have e1 : permOfArr 341 chainS[1]! = psi yElt := by rw [hS1]; exact Rep.unique h1 rep_tabB
   constructor
   · rintro ⟨i, hi, rfl⟩
     interval_cases i

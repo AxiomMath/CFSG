@@ -45,11 +45,11 @@ theorem exists_eq_conj_of_odd_orderOf {G : Type*} [Group G] {n t : G} (hn : Odd 
     _ = n ^ (m + 1) * t * (n ^ (m + 1))⁻¹ := by rw [mul_assoc (n ^ (m + 1)) t, h1]
 
 theorem exists_eight_swap_frame {σ τ : Perm (Fin 9)} (hσ2 : σ * σ = 1)
-    (hσ8 : σ.support.card = 8) (hτ2 : τ.support.card = 2) (hτσ : τ * σ = σ * τ) :
+    (hσ8 : σ.supportFinset.card = 8) (hτ2 : τ.supportFinset.card = 2) (hτσ : τ * σ = σ * τ) :
     ∃ v : Fin 4 → Perm (Fin 9), v 0 = τ ∧ (∀ i, v i * σ = σ * v i) ∧
-      (∀ i j, v i * v j = v j * v i) ∧ (∀ i, v i * v i = 1) ∧ (∀ i, (v i).support.card = 2) ∧
+      (∀ i j, v i * v j = v j * v i) ∧ (∀ i, v i * v i = 1) ∧ (∀ i, (v i).supportFinset.card = 2) ∧
       (∀ i, v i * τ ∈ alternatingGroup (Fin 9)) ∧
-      ∀ i j, i ≠ j → v i * v j ≠ 1 ∧ (v i * v j).support.card ≤ 4 := by
+      ∀ i j, i ≠ j → v i * v j ≠ 1 ∧ (v i * v j).supportFinset.card ≤ 4 := by
   classical
   set σ₀ : Perm (Fin 9) := SixGen.permOf [(0, 1), (2, 3), (4, 5), (6, 7)] with hσ₀def
   have hct : σ₀.cycleType = σ.cycleType := by
@@ -63,12 +63,12 @@ theorem exists_eight_swap_frame {σ τ : Perm (Fin 9)} (hσ2 : σ * σ = 1)
     calc π⁻¹ * τ * π * (π⁻¹ * σ * π) = π⁻¹ * (τ * σ) * π := by group
       _ = π⁻¹ * (σ * τ) * π := by rw [hτσ]
       _ = π⁻¹ * σ * π * (π⁻¹ * τ * π) := by group
-  have hτ'2 : τ'.support.card = 2 := by
+  have hτ'2 : τ'.supportFinset.card = 2 := by
     rw [hτ'def]
-    have := Perm.card_support_conj (σ := π⁻¹) (τ := τ)
+    have := Perm.card_supportFinset_conj (σ := π⁻¹) (τ := τ)
     rw [inv_inv] at this
     rw [this, hτ2]
-  obtain ⟨a, b, hab, hτ'ab⟩ := Perm.card_support_eq_two.mp hτ'2
+  obtain ⟨a, b, hab, hτ'ab⟩ := Perm.card_supportFinset_eq_two.mp hτ'2
   set w₁ : Fin 4 → Perm (Fin 9) := ![swap 0 1, swap 2 3, swap 4 5, swap 6 7] with hw₁def
   set w₂ : Fin 4 → Perm (Fin 9) := ![swap 2 3, swap 0 1, swap 4 5, swap 6 7] with hw₂def
   set w₃ : Fin 4 → Perm (Fin 9) := ![swap 4 5, swap 0 1, swap 2 3, swap 6 7] with hw₃def
@@ -78,13 +78,13 @@ theorem exists_eight_swap_frame {σ τ : Perm (Fin 9)} (hσ2 : σ * σ = 1)
     decide
   have hframe : ∀ w : Fin 4 → Perm (Fin 9), (w = w₁ ∨ w = w₂ ∨ w = w₃ ∨ w = w₄) →
       (∀ i, w i * σ₀ = σ₀ * w i) ∧ (∀ i j, w i * w j = w j * w i) ∧ (∀ i, w i * w i = 1) ∧
-      (∀ i, (w i).support.card = 2) ∧ (∀ i, Perm.sign (w i * w 0) = 1) ∧
-      ∀ i j, i ≠ j → w i * w j ≠ 1 ∧ (w i * w j).support.card ≤ 4 := by
+      (∀ i, (w i).supportFinset.card = 2) ∧ (∀ i, Perm.sign (w i * w 0) = 1) ∧
+      ∀ i j, i ≠ j → w i * w j ≠ 1 ∧ (w i * w j).supportFinset.card ≤ 4 := by
     rintro w (rfl | rfl | rfl | rfl) <;> decide
   obtain ⟨w, hw0, hwσ, hww, hw2, hwc, hwA, hwne⟩ : ∃ w : Fin 4 → Perm (Fin 9), w 0 = τ' ∧
       (∀ i, w i * σ₀ = σ₀ * w i) ∧ (∀ i j, w i * w j = w j * w i) ∧ (∀ i, w i * w i = 1) ∧
-      (∀ i, (w i).support.card = 2) ∧ (∀ i, Perm.sign (w i * w 0) = 1) ∧
-      ∀ i j, i ≠ j → w i * w j ≠ 1 ∧ (w i * w j).support.card ≤ 4 := by
+      (∀ i, (w i).supportFinset.card = 2) ∧ (∀ i, Perm.sign (w i * w 0) = 1) ∧
+      ∀ i j, i ≠ j → w i * w j ≠ 1 ∧ (w i * w j).supportFinset.card ≤ 4 := by
     rcases hcases a b hab (by rw [← hτ'ab]; exact hτ'σ₀) with h | h | h | h
     · exact ⟨w₁, by rw [hτ'ab, h], hframe w₁ (Or.inl rfl)⟩
     · exact ⟨w₂, by rw [hτ'ab, h], hframe w₂ (Or.inr (Or.inl rfl))⟩
@@ -105,7 +105,7 @@ theorem exists_eight_swap_frame {σ τ : Perm (Fin 9)} (hσ2 : σ * σ = 1)
     rw [hmul, hmul, hww i j]
   · dsimp only
     rw [hmul, hw2 i]; group
-  · exact (Perm.card_support_conj (σ := π) (τ := w i)).trans (hwc i)
+  · exact (Perm.card_supportFinset_conj (σ := π) (τ := w i)).trans (hwc i)
   · dsimp only
     rw [← hτ, hmul]
     exact (alternatingGroup.normal (α := Fin 9)).conj_mem _
@@ -118,7 +118,7 @@ theorem exists_eight_swap_frame {σ τ : Perm (Fin 9)} (hσ2 : σ * σ = 1)
     rw [h]; group
   · dsimp only
     rw [hmul]
-    exact (Perm.card_support_conj (σ := π) (τ := w i * w j)).trans_le (hwne i j hij).2
+    exact (Perm.card_supportFinset_conj (σ := π) (τ := w i * w j)).trans_le (hwne i j hij).2
 
 variable {X : Type} [Group X] {M : Subgroup X}
   {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9)}

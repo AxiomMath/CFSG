@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Embeds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Sylow
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoBalanceThree
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -33,7 +36,7 @@ theorem ExtremalObstruction.le_pPrimeCoreIn_of_isSylow (hS : Setting G) (hD1 : T
   have hzM : z ∈ M := hDM' hzD
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   have := hS.simple
   have hMtop : M ≠ ⊤ := CFSG.PreuniquenessRankFour.Helpers.twoLocal_ne_top hS.nonab hM.1.1
   have hcat : CFSG.AGLEmbedding.CatalogSimpleSections M :=
@@ -67,7 +70,7 @@ theorem ExtremalObstruction.le_pPrimeCoreIn_of_isSylow (hS : Setting G) (hD1 : T
       exact hTle
     ·
       exfalso
-      obtain ⟨g₀, hg₀N, hg₀M⟩ := IsConcreteLE.not_le_iff_exists.mp hDM
+      obtain ⟨g₀, hg₀N, hg₀M⟩ := not_le_iff_exists_mem_notMem.mp hDM
       have hyD : g₀ * z * g₀⁻¹ ∈ D := (mem_normalizer_iff.mp hg₀N z).mp hzD
       have hyM : g₀ * z * g₀⁻¹ ∈ M := hDM' hyD
       have hy : (⟨g₀ * z * g₀⁻¹, hyM⟩ : M) ∈ D.subgroupOf M := hyD
@@ -107,7 +110,7 @@ theorem ExtremalObstruction.le_pPrimeCoreIn_of_inf_le (hS : Setting G) (hD1 : Th
     (hT : invariantTwoMaximalWithin D M T) : T ≤ CFSG.ABGTheoremB.pPrimeCoreIn p M := by
   have hCM : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   exact hext.le_pPrimeCoreIn_of_isSylow hS hD1 hK hp hPD hab hzD hz1 hzc hzp hN₀M hcon
     ((hext.isSylowOf_centralizer_iff hS hD1 hp hPD hab hCM hzD hz1 hzc hN₀M).mpr hCP) hT
 

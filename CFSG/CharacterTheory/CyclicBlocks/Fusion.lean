@@ -139,7 +139,7 @@ theorem exists_mem_normalizer_conj_eq_inv_of_dvd_prime_pow (hp : p.Prime) (hp2 :
     intro hle
     rw [← Subgroup.relIndex_eq_one] at hle
     omega
-  obtain ⟨n, hn, hnc⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨n, hn, hnc⟩ := not_le_iff_exists_mem_notMem.mp hnle
   refine ⟨n, hn, hnc, ?_⟩
   rcases conj_eq_or_inv_of_mem_normalizer_of_dvd_prime_pow hp hp2 hu hindex hn with h | h
   · exact absurd (mem_centralizer_zpowers_of_conj_eq h) hnc
@@ -168,19 +168,6 @@ theorem conj_mem_zpowers_eq_inv {g x : G} (hx : x ∈ Subgroup.zpowers u) (hg : 
     g * x * g⁻¹ = x⁻¹ := by
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← conj_zpow, hg, inv_zpow]
-
-theorem eq_one_of_inv_eq_self_of_odd {x : G} (hodd : Odd (orderOf x)) (h : x⁻¹ = x) : x = 1 := by
-  have hsq : x ^ 2 = 1 := by
-    rw [pow_two]
-    nth_rewrite 1 [← h]
-    exact inv_mul_cancel x
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
-  have h1 : orderOf x = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h' | h'
-    · exact h'
-    · rw [h'] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.mp h1
 
 theorem odd_orderOf_of_dvd_prime_pow (hp : p.Prime) (hp2 : p ≠ 2) {e : ℕ} {x : G}
     (hx : orderOf x ∣ p ^ e) : Odd (orderOf x) :=

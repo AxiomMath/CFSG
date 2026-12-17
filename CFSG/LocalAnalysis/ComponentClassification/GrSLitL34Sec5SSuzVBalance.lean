@@ -7,6 +7,11 @@ public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.GroupTheory.SubgroupOfLattice
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -77,7 +82,7 @@ theorem isKBalanced_of_two_of_isTwoDisconnected {X : Type} [Group X] [Finite X]
     have hle : K₂ ≤ (FooteLit.oddTwoCoreIn N ⊔ FooteLit.twoLayerIn N) ⊓ coreActionKernel K₁ :=
       le_inf ((FooteLit.le_twoLayerIn_of_isTwoComponentIn h₂).trans le_sup_right)
         (GSThmB.B5a.le_coreActionKernel_of_ne h₁.1 h₂.1 h₁.2 h₂.2 hne)
-    exact hr₂.trans (Sol78.pRank_le_of_le hle)
+    exact hr₂.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' hle)
   ·
     by_cases h3 : 3 ≤ s.card
     · exact Or.inl h3
@@ -120,76 +125,6 @@ theorem isKBalanced_of_two_of_isTwoDisconnected {X : Type} [Group X] [Finite X]
       · exact ⟨key _ _ h, key _ _ h⟩
 
 
-lemma map_conj_comp_conj_inv {X : Type*} [Group X] (L : Subgroup X) (g : X) :
-    (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = L := by
-  rw [Subgroup.map_map]
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-lemma map_conj_inv_comp_conj {X : Type*} [Group X] (L : Subgroup X) (g : X) :
-    (L.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = L := by
-  rw [Subgroup.map_map]
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-lemma map_conj_eq_iff_map_conj_inv_eq {X : Type*} [Group X] (L : Subgroup X) (g : X) :
-    L.map (MulAut.conj g).toMonoidHom = L ↔ L.map (MulAut.conj g⁻¹).toMonoidHom = L := by
-  constructor
-  · intro h
-    have h1 := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) h
-    rw [map_conj_comp_conj_inv] at h1
-    exact h1.symm
-  · intro h
-    have h1 := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) h
-    rw [map_conj_inv_comp_conj] at h1
-    exact h1.symm
-
-
-theorem le_of_perfect_le_sup_of_solvable {X : Type*} [Group X] {J C N : Subgroup X}
-    (hJ : ⁅J, J⁆ = J) (hCN : C ≤ normalizer (N : Set X))
-    (hC : Group.IsSolvable ↥C) (hJCN : J ≤ C ⊔ N) : J ≤ N := by
-  by_contra hJN
-  let _ : Group.IsSolvable ↥C := hC
-  set M : Subgroup X := C ⊔ N with hM
-  have hMN : M ≤ normalizer (N : Set X) := sup_le hCN le_normalizer
-  have hNM : N ≤ M := le_sup_right
-  have : (N.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMN
-  set π := QuotientGroup.mk' (N.subgroupOf M) with hπ
-  have hsurj : Function.Surjective (π.comp (Subgroup.inclusion (le_sup_left : C ≤ M))) := by
-    intro q
-    obtain ⟨⟨m, hm⟩, rfl⟩ := QuotientGroup.mk'_surjective (N.subgroupOf M) q
-    have hm' := hm
-    rw [hM, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right C N hCN] at hm'
-    obtain ⟨c, hc, n, hn, rfl⟩ := hm'
-    refine ⟨⟨c, hc⟩, ?_⟩
-    rw [MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq]
-    show ((Subgroup.inclusion le_sup_left ⟨c, hc⟩ : M)⁻¹ * ⟨c * n, hm⟩ : M) ∈ N.subgroupOf M
-    rw [Subgroup.mem_subgroupOf]
-    simpa using hn
-  have hsol : Group.IsSolvable (↥M ⧸ N.subgroupOf M) :=
-    Group.isSolvable_of_surjective hsurj
-  have hJM : J ≤ M := by
-    rw [hM]
-    exact hJCN
-  set ψ := π.comp (Subgroup.inclusion hJM) with hψ
-  have : Group.IsPerfect ↥J := Subgroup.isPerfect_iff.mpr hJ
-  have hperf : Group.IsPerfect ψ.range := Group.IsPerfect.range ψ
-  have hsolr : Group.IsSolvable ψ.range := inferInstance
-  have hsub : Subsingleton ψ.range := by
-    by_contra hn
-    rw [not_subsingleton_iff_nontrivial] at hn
-    have : Nontrivial ψ.range := hn
-    exact Group.IsPerfect.not_isSolvable (G := ψ.range) hsolr
-  have hJN' : J ≤ N := by
-    intro x hx
-    have h1 : ψ ⟨x, hx⟩ = 1 := by
-      have := Subsingleton.elim (⟨ψ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩ : ψ.range) 1
-      exact congrArg Subtype.val this
-    rw [hψ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      Subgroup.mem_subgroupOf] at h1
-    exact h1
-  exact hJN hJN'
 
 theorem exists_twoComponent_solomonEquiv_of_suz
     {G : Type} [Group G] [Finite G] {t : G} {P W M : Subgroup G}
@@ -282,7 +217,7 @@ theorem exists_twoComponent_solomonEquiv_of_suz
         (CFSG.GroupTheory.conjugate_subgroupOf (B := K) (U := M) tM).symm
     calc
       ((conjugate K t).subgroupOf M).map π = (conjugate (K.subgroupOf M) tM).map π := by rw [hsub]
-      _ = conjugate ((K.subgroupOf M).map π) (π tM) := map_conjugate π (K.subgroupOf M) tM
+      _ = conjugate ((K.subgroupOf M).map π) (π tM) := Quasithin.H13.NQRigid.map_conjugate_hom π (K.subgroupOf M) tM
       _ = conjugate L u := by rw [hKmap]
       _ = L := by simpa [CFSG.conjugate] using huL
   have hKeq : K = conjugate K t := by
@@ -294,7 +229,7 @@ theorem exists_twoComponent_solomonEquiv_of_suz
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change K.map (MulAut.conj t).toMonoidHom = K
     have h1 := congrArg (Subgroup.map (MulAut.conj t).toMonoidHom) hKeq
-    simpa only [CFSG.conjugate, map_conj_inv_comp_conj] using h1
+    simpa only [CFSG.conjugate, conj_inv_conj] using h1
   have htQ : t ∈ UnbalancedLayer.coreActionKernel K := by
     refine UnbalancedLayer.mem_coreActionKernel.mpr ⟨htNK, ?_⟩
     intro j hj
@@ -446,7 +381,7 @@ theorem exists_twoComponent_solomonEquiv_of_suz
   set T : Subgroup G := zpowers t with hT
   have hCT : centralizer (T : Set G) = C := by
     rw [hT, hC]
-    exact centralizer_zpowers_eq t
+    exact centralizer_zpowers_om t
   have hTne : T ≠ ⊥ := by
     rw [hT]
     intro hbot
@@ -466,7 +401,7 @@ theorem exists_twoComponent_solomonEquiv_of_suz
     rw [hCT, hYeqP]
     exact ⟨hc.le_centralizer, hc.isPComponent⟩
   have hKmember : FooteLit.IsSolomonMember K :=
-    ⟨UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2, T, hTne, hT2, hTQ, hKT⟩
+    ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2, T, hTne, hT2, hTQ, hKT⟩
   have hPmember : FooteLit.IsSolomonMember P :=
     Sol76.isSolomonMember_of_isTwoComponentIn_centralizer hc.order_two
       ⟨hc.le_centralizer, hc.isPComponent⟩
@@ -561,7 +496,7 @@ theorem false_of_suz_one_factor (h13 : Sol76T13.SolomonThm13Simple)
             (QuotientGroup.mk' (pPrimeCore 2 ↥M)) := by rw [hsub]
       _ = conjugate ((K.subgroupOf M).map (QuotientGroup.mk' (pPrimeCore 2 ↥M)))
             (QuotientGroup.mk' (pPrimeCore 2 ↥M) m) :=
-          UnbalancedLayer.map_conjugate (QuotientGroup.mk' (pPrimeCore 2 ↥M))
+          Quasithin.H13.NQRigid.map_conjugate_hom (QuotientGroup.mk' (pPrimeCore 2 ↥M))
             (K.subgroupOf M) m
       _ = conjugate L x := by rw [hKL, hm]
   have hne : K' ≠ K := by

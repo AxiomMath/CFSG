@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Tight
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3
 
 open CFSG.Open CFSG.ClassicalInvolution
 open scoped MatrixGroups
-
-theorem sl2Three_exists_cubes : ∀ g : SL(2, ZMod 3), ∃ a b c : SL(2, ZMod 3),
-    a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ c ^ 3 = 1 ∧ g = a * b * c := by
-  decide +kernel
 
 theorem sl2Three_exists_conj : ∀ x y : SL(2, ZMod 3), x ^ 3 = 1 → x ≠ 1 → y ^ 3 = 1 →
     y = 1 ∨ ∃ g : SL(2, ZMod 3), y = g * x * g⁻¹ ∨ y = g * x⁻¹ * g⁻¹ := by
@@ -25,7 +22,7 @@ theorem eq_top_of_normal_of_pow_three {B : Type*} [Group B] (eB : SL(2, ZMod 3) 
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) : N = ⊤ := by
   rw [eq_top_iff]
   intro g _
-  obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl2Three_exists_cubes (eB.symm g)
+  obtain ⟨a, b, c, ha, hb, hc, hg⟩ := sl3_three_factors (eB.symm g)
   have hx3' : (eB.symm x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   have hx1' : eB.symm x ≠ 1 := fun h => hx1 (by simpa using congrArg eB h)
   have key : ∀ y : SL(2, ZMod 3), y ^ 3 = 1 → eB y ∈ N := by
@@ -61,13 +58,6 @@ theorem isSubnormal_sl2Three_cases {B : Type*} [Group B] (eB : SL(2, ZMod 3) ≃
 
 end Iso
 
-theorem false_of_isQuasisimple_of_isSolvable {B : Type*} [Group B]
-    (hq : CFSG.Open.IsQuasisimple B) (hs : Group.IsSolvable B) : False := by
-  have : Nontrivial (B ⧸ Subgroup.center B) := hq.2.toNontrivial
-  have : Nontrivial B := (QuotientGroup.mk'_surjective (Subgroup.center B)).nontrivial
-  have : Group.IsPerfect B := ⟨hq.1⟩
-  exact Group.IsPerfect.not_isSolvable B hs
-
 section Product
 
 theorem snd_eq_one_of_isSubnormal_prod {A B : Type*} [Group A] [Group B] {L : Subgroup (A × B)}
@@ -76,7 +66,7 @@ theorem snd_eq_one_of_isSubnormal_prod {A B : Type*} [Group A] [Group B] {L : Su
       Nonempty (SL(2, ZMod 3) ≃* B))
     {z : A × B} (hzL : z ∈ L) (hz1 : z ≠ 1) (hz2 : z.2 = 1) : ∀ x ∈ L, x.2 = 1 := by
   have hSsub : IsSubnormal (L.map (MonoidHom.snd A B)) ⊤ := by
-    have := CFSG.ComponentClassification.Components.chain_map (MonoidHom.snd A B) hsub
+    have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (MonoidHom.snd A B) hsub
     rwa [Subgroup.map_top_of_surjective _ Prod.snd_surjective] at this
   have hLsolv : Group.IsSolvable L :=
     haveI := isSolvable_sl2Three
@@ -103,7 +93,7 @@ theorem snd_eq_one_of_isSubnormal_prod {A B : Type*} [Group A] [Group B] {L : Su
           exact absurd ((dvd_pow_self 2 hne).trans hdvd) (by norm_num)
         rw [hk0, pow_zero, orderOf_eq_one_iff] at hk
         exact congrArg Subtype.val hk
-      · exact (false_of_isQuasisimple_of_isSolvable hqs
+      · exact (HardMathSupport.Solomon.Coordinator.false_of_quasisimple_of_solvable hqs
           (Group.isSolvable_of_surjective (hsurj htop))).elim
     · rcases isSubnormal_sl2Three_cases eB hSsub with htop | hno
       · exfalso
@@ -116,7 +106,7 @@ theorem snd_eq_one_of_isSubnormal_prod {A B : Type*} [Group A] [Group B] {L : Su
       · exact hno c.2 hbS hb3
   intro x hx
   obtain ⟨g, hg⟩ := e.surjective ⟨x, hx⟩
-  obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl2Three_exists_cubes g
+  obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl3_three_factors g
   have hcube : ∀ y : SL(2, ZMod 3), y ^ 3 = 1 → ((e y : L) : A × B).2 = 1 := fun y hy =>
     key _ (e y).2 (by rw [← Subgroup.coe_pow, ← map_pow, hy, map_one]; rfl)
   have hx' : x = ((e a : L) : A × B) * (e b : L) * (e c : L) := by
@@ -153,7 +143,7 @@ theorem le_of_isSubnormal_of_commute {A B L : Subgroup G}
       Subgroup.range_subtype]
   have hLrange : L ≤ Φ.range := hrange ▸ hLle
   have hL'sub : IsSubnormal (L.comap Φ) ⊤ := by
-    have h1 := ModelFacts.isSubnormal_comap Φ hsub
+    have h1 := IsSubnormal.comap Φ hsub
     have htop : (A ⊔ B).comap Φ = ⊤ := eq_top_iff.mpr fun p _ => by
       show Φ p ∈ A ⊔ B
       rw [← hrange]
@@ -184,7 +174,7 @@ theorem not_isQuasisimple_of_member3 {A L : Subgroup G} (e : SL(2, ZMod 3) ≃* 
     (hsub : IsSubnormal L A) : ¬ CFSG.Open.IsQuasisimple A := by
   intro hq
   have hsub' : IsSubnormal (L.subgroupOf A) ⊤ := by
-    have := isSubnormal_subgroupOf hsub A
+    have := ComponentClassification.LBalance.subnormal_subgroupOf hsub A
     rwa [Subgroup.subgroupOf_self] at this
   rcases CFSG.ComponentClassification.Quasisimple.subnormal_le_center_or_eq_top hq _ hsub' with
     hle | htop
@@ -202,7 +192,7 @@ theorem not_isQuasisimple_of_member3 {A L : Subgroup G} (e : SL(2, ZMod 3) ≃* 
     have hsolv : Group.IsSolvable L :=
       haveI := isSolvable_sl2Three
       Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-    exact false_of_isQuasisimple_of_isSolvable hq hsolv
+    exact HardMathSupport.Solomon.Coordinator.false_of_quasisimple_of_solvable hq hsolv
 
 theorem eq_of_le_of_natCard_le {A L : Subgroup G} [Finite A] (e : SL(2, ZMod 3) ≃* L)
     (hLA : L ≤ A) (hA : Nat.card A ≤ 24) : L = A :=

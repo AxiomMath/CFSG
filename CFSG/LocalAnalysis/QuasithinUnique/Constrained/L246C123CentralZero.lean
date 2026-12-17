@@ -17,13 +17,13 @@ theorem blockZ_eq_bot_of_isExcA7Block
     blockZ L = ⊥ := by
   obtain ⟨hsh, ⟨α, hα, hαker⟩, hidx⟩ := hL
   have hcomm : ∀ a b : ↥(blockU L), a * b = b * a := fun a b =>
-    Subtype.ext (C1.blockU_comm hsh a a.2 b (C1.blockU_le_blockQ hsh b.2))
+    Subtype.ext (C1.blockU_comm hsh a a.2 b (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2))
   let _ : CommGroup ↥(blockU L) := { (inferInstance : Group ↥(blockU L)) with mul_comm := hcomm }
   have hLN : L ≤ Subgroup.normalizer (blockU L : Set G) := C1.le_normalizer_blockU L
   let act : ↥L →* MulAut ↥(blockU L) := (conjAct (blockU L)).comp (Subgroup.inclusion hLN)
   have hact : ∀ (g : ↥L) (u : ↥(blockU L)),
       ((act g u : ↥(blockU L)) : G) = (g : G) * (u : G) * (g : G)⁻¹ := fun g u =>
-    coe_conjAct (Subgroup.inclusion hLN g) u
+    H13.Ch4.G2Ru.conjAct_apply_coe (Subgroup.inclusion hLN g) u
   have hV2 : ∀ v : ↥(blockU L), v ^ 2 = 1 := fun v =>
     Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact C1.blockU_sq hsh v v.2)
   have hker : ∀ q : ↥L, α q = 1 → act q = 1 := by

@@ -28,7 +28,7 @@ structure SporFacts (s : TauCeti.SporadicName) : Prop where
 theorem SporFacts.center_eq_bot {s : TauCeti.SporadicName} (F : SporFacts s) :
     Subgroup.center (TauCeti.CFSGIndex.sporadic s).Group = ⊥ := by
   have := F.simple
-  exact CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup F.nonabelian
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot F.nonabelian
 
 theorem noPlaneAt_of_sporPlaneKill {s : TauCeti.SporadicName} {p : ℕ} (F : SporFacts s) (hp : p.Prime)
     (hp2 : p ≠ 2) (h : SporPlaneKill s p) : NoPlaneAt s p := by

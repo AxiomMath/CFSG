@@ -50,7 +50,7 @@ theorem exists_isTransvectionWith_of_card_le [Finite V] (hV : finrank (ZMod 3) V
       N.codRestrict (Submodule.span (ZMod 3) {u}) hD
   have hφ : ∀ x, N x = φ x • u := fun x => by
     have h := LinearEquiv.toSpanNonzeroSingleton_apply (ZMod 3) V u hu (φ x)
-    simp only [φ, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [φ, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearEquiv.apply_symm_apply] at h
     exact congrArg Subtype.val h
   have hφne : φ ≠ 0 := by

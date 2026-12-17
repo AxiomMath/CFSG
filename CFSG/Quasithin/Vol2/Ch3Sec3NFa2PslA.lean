@@ -86,7 +86,7 @@ theorem psl_small_two_subgroup {X : Type} [Group X] (q : ℕ)
   have : NeZero q := ⟨hq.ne_zero⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFq : Nat.card (ZMod q) = q := Nat.card_zmod q
-  obtain ⟨e⟩ := nonempty_mulEquiv_psl_zmod hq hX
+  obtain ⟨e⟩ := Vol2.Ch10.SecB.psl_two_of_model hq hX
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
   by_contra hgt
   obtain ⟨P, hAP⟩ := IsPGroup.exists_le_sylow hA

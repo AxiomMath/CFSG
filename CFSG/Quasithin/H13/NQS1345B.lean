@@ -7,6 +7,16 @@ public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.L32NNotation
 public import CFSG.Quasithin.H13.U3L15Core
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Quasithin.H13.StatementsFSU
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -17,33 +27,6 @@ open CFSG.LieType.BorelTits
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem twoReduced_R2 (X : Subgroup G) : IsTwoReducedIn X (reducedAggregate X) := by
-  have h := A4.isTwoReducedIn_twoReducedJoin X
-  rwa [← primeReducedAggregate_map_subtype_eq_twoReducedJoin] at h
-
-omit [Finite G] in
-theorem le_R2_of_isTwoReducedIn {X W : Subgroup G} (h : IsTwoReducedIn X W) :
-    W ≤ reducedAggregate X := by
-  rw [show reducedAggregate X = twoReducedJoin X from
-    primeReducedAggregate_map_subtype_eq_twoReducedJoin X]
-  exact le_iSup₂_of_le (f := fun (V : Subgroup G) (_ : IsTwoReducedIn X V) => V) W h le_rfl
-
-theorem pCoreOf_le_centralizer_R2 (X : Subgroup G) :
-    pCoreOf 2 X ≤ centralizer (reducedAggregate X : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (twoReduced_R2 X).2.2.2 _ (pCoreOf_le 2 X) (le_normalizer_pCoreOf 2 X) fun d hd => ?_
-  obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 X ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  rw [this]
-  exact one_mem _
-
-theorem R2_le_pCoreOf (X : Subgroup G) : reducedAggregate X ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hle, hN, hel, -⟩ := twoReduced_R2 X
-  refine le_pCoreOf_of_le_normalizer 2 hle hN fun v => ⟨1, ?_⟩
-  exact Subtype.ext (by simpa using hel.2 v v.2)
 
 theorem R2_le_of_le {T X H : Subgroup G} (hT : IsSylowTwoOf T H) (hchar : CharTwo H)
     (hTX : T ≤ X) (hXH : X ≤ H) : reducedAggregate X ≤ reducedAggregate H := by
@@ -60,46 +43,6 @@ theorem isIrrPlusIn_self_mono {X A A' W : Subgroup G} (hAA' : A ≤ A')
   refine ⟨hWA.trans hAA', hW1, hXW, hcomm, hlt, hirr, fun J _ hJ _ _ => hJ.trans ?_⟩
   exact sup_le_sup_right
     (conjClosure_le fun x hx w hw => (mem_normalizer_iff.mp (hXW hx) w).mp hw) _
-
-theorem inf_centralizer_ne_bot_of_two {P W : Subgroup G} (hP : IsPGroup 2 P) (hWP : W ≤ P)
-    (hnorm : P ≤ normalizer (W : Set G)) (hW : W ≠ ⊥) : W ⊓ centralizer (P : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (W.subgroupOf P).Normal := normal_subgroupOf_of_le_normalizer hnorm
-  have hne : W.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← map_subgroupOf_eq_of_le hWP, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ :=
-    ne_bot_iff_exists_ne_one.mp (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ centralizer (P : Set G) := by
-    rw [mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ W ⊓ centralizer (P : Set G) := ⟨hy.1, hyC⟩
-  rw [h, mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [map_commutator, hA, hB]
-
-omit [Finite G] in
-theorem center_eq_bot_of_mulEquiv {Q A : Type*} [Group Q] [Group A] (e : Q ≃* A)
-    (hA : center A = ⊥) : center Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : e z ∈ center A := by
-    rw [mem_center_iff] at hz ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hz g']
-  rw [hA, mem_bot, map_eq_one_iff e e.injective] at h1
-  rw [h1]
-  exact one_mem _
 
 omit [Finite G] in
 theorem center_eq_bot_of_surjective {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
@@ -134,18 +77,6 @@ theorem center_eq_bot_of_alt {B : Type*} [Group B] [Nontrivial B] {n : ℕ} (hn 
     (alternatingGroup.center_eq_bot (by simp [Nat.card_eq_fintype_card]; omega)) π hπ
 
 omit [Finite G] in
-theorem center_SL32_eq_bot : center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr1 : r = 1 := by
-    have : ∀ r : ZMod 2, r ^ Fintype.card (Fin 3) = 1 → r = 1 := by decide
-    exact this r hr
-  rw [mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
-
-omit [Finite G] in
 theorem center_eq_bot_of_simple_types {K : Subgroup G}
     (h : Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5)) ∨
       LieModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 3 2 1 ∨
@@ -153,12 +84,12 @@ theorem center_eq_bot_of_simple_types {K : Subgroup G}
     center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := by
   rcases h with h | h | h
   · obtain ⟨e⟩ := h
-    exact center_eq_bot_of_mulEquiv e
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e
       (alternatingGroup.center_eq_bot (by simp [Nat.card_eq_fintype_card]))
-  · obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h
-    exact center_eq_bot_of_mulEquiv e center_SL32_eq_bot
+  · obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e LocalAnalysis.ComponentInitial.center_SL_three_zmod_two_eq_bot
   · obtain ⟨e⟩ := h
-    exact center_eq_bot_of_mulEquiv e
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e
       (alternatingGroup.center_eq_bot (by simp [Nat.card_eq_fintype_card]))
 
 omit [Finite G] in
@@ -204,7 +135,7 @@ theorem o2Z_eq_inf_centralizer {K W : Subgroup G} (hKW : K ≤ normalizer (W : S
     have hCn : ((K ⊓ centralizer (W : Set G)).subgroupOf K).Normal :=
       (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun l hl =>
         inf_normalizer_le_normalizer_inf
-          ⟨le_normalizer hl, U3.mem_normalizer_centralizer_of (hKW hl)⟩
+          ⟨le_normalizer hl, mem_normalizer_centralizer_of_mem_normalizer (hKW hl)⟩
     have hNn : (((K ⊓ centralizer (W : Set G)).subgroupOf K).map π).Normal :=
       hCn.map π (QuotientGroup.mk'_surjective _)
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hNn with htop | hcen'
@@ -265,10 +196,10 @@ theorem o2Z_le_centralizer_R2 {T K H : Subgroup G} (hTsyl : IsSylowTwoOf T H)
   set U := reducedAggregate H with hUdef
   set D := A6.o2Z K with hDdef
   set R := reducedAggregate (K ⊔ T) with hRdef
-  obtain ⟨-, hHU, hUe, -⟩ := twoReduced_R2 H
-  have hOU := pCoreOf_le_centralizer_R2 H
+  obtain ⟨-, hHU, hUe, -⟩ := NQBlock.isTwoReducedIn_reducedAggregate H
+  have hOU := pCoreOf_le_centralizer_reducedAggregate H
   have hUT : U ≤ T :=
-    (R2_le_pCoreOf H).trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
+    (reducedAggregate_le_pCoreOf H).trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
   have hO2K : pCoreOf 2 K ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans hKH)
       (hHK.trans (normalizer_le_normalizer_pCoreOf 2 K)) (pCoreOf_isPGroup 2 K)
@@ -295,16 +226,16 @@ theorem o2Z_le_centralizer_R2 {T K H : Subgroup G} (hTsyl : IsSylowTwoOf T H)
     exact mul_mem hu this
   have hKTN : K ⊔ T ≤ normalizer ((⁅U, D⁆ : Subgroup G) : Set G) := by
     refine sup_le (fun k hk => ?_) (fun t ht => ?_)
-    · exact mem_normalizer_commutator (hHU (hKH hk)) (hND (le_normalizer hk))
-    · exact mem_normalizer_commutator (hHU (hTsyl.1 ht)) (hND (hTK ht))
-  obtain ⟨z, hz1⟩ := ne_bot_iff_exists_ne_one.mp (inf_centralizer_ne_bot_of_two hTsyl.2.1
+    · exact mem_normalizer_commutator_of_mem (hHU (hKH hk)) (hND (le_normalizer hk))
+    · exact mem_normalizer_commutator_of_mem (hHU (hTsyl.1 ht)) (hND (hTK ht))
+  obtain ⟨z, hz1⟩ := ne_bot_iff_exists_ne_one.mp (inf_centralizer_ne_bot_of_le hTsyl.2.1
     (hW0U.trans hUT) (le_sup_right.trans hKTN) hW0)
   have hzW : (z : G) ∈ ⁅U, D⁆ := (mem_inf.1 z.2).1
   have hz1' : (z : G) ≠ 1 := fun h => hz1 (Subtype.ext h)
   have hzZ : (z : G) ∈ quasithinOmegaOneCenter T :=
     mem_quasithinOmegaOneCenter_iff.2 ⟨hUT (hW0U hzW), (mem_inf.1 z.2).2, hUe.2 _ (hW0U hzW)⟩
   set W₁ := conjClosure (zpowers (z : G)) (K ⊔ T) with hW₁def
-  have hW₁R : W₁ ≤ R := le_R2_of_isTwoReducedIn
+  have hW₁R : W₁ ≤ R := A7.le_reducedAggregate_of_isTwoReducedIn
     (isTwoReducedIn_conjClosure_of_sylowIn hTKsyl.1 hTKsyl.2.1 hTKsyl.2.2 hcharKT
       (zpowers_le.mpr hzZ))
   have hW₁W : W₁ ≤ ⁅U, D⁆ := conjClosure_le fun g hg x hx =>
@@ -333,7 +264,7 @@ theorem o2Z_le_centralizer_R2 {T K H : Subgroup G} (hTsyl : IsSylowTwoOf T H)
         rw [e]
         exact mul_mem hj this
       refine le_antisymm hle (hJmin ⟨hle.trans hJW, fun h0 => hJ1 ?_, fun k hk =>
-        mem_normalizer_commutator (hKJ hk) (le_normalizer hk)⟩ hle)
+        mem_normalizer_commutator_of_mem (hKJ hk) (le_normalizer hk)⟩ hle)
       rw [commutator_eq_bot_iff_le_centralizer] at h0
       rw [← hJC]
       exact (inf_eq_left.mpr h0).symm
@@ -342,7 +273,7 @@ theorem o2Z_le_centralizer_R2 {T K H : Subgroup G} (hTsyl : IsSylowTwoOf T H)
     · by_cases h0 : J' = ⊥
       · exact Or.inl (h0.trans hJC.symm)
       · exact Or.inr (le_antisymm hJ'J (hJmin ⟨hJ'J.trans hJW, h0, hKJ'⟩ hJ'J))
-  obtain ⟨-, hRN, hRe, -⟩ := twoReduced_R2 (K ⊔ T)
+  obtain ⟨-, hRN, hRe, -⟩ := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have : IsMulCommutative ↥R := hRe.1
   obtain ⟨V₀, hV₀, hiso⟩ := exists_isIrrPlusIn_sectionIso hRe.2
     (le_sup_left.trans hRN) (le_sup_right.trans hRN) hTK hTsyl.2.1 hJbase

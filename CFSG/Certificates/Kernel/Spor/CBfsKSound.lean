@@ -5,6 +5,9 @@ public import Certificates.Data.CFSGNative.ONSchreier.Compact
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Core
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -33,45 +36,9 @@ private theorem cbfs_eq (n root : Nat) (st : Array (Array Nat)) :
         (cOuter n st) : Id CSt)
       ⟨s.2.1, s.1, s.2.2.1, s.2.2.2⟩) := rfl
 
-private theorem forIn_inv {β : Type} (R : Nat → β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b → ∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') :
-    ∀ k a (init : β), a + k ≤ E → R a init → R (a + k) (forIn (List.range' a k) init f)
-  | 0, _, _, _, h => h
-  | k + 1, a, init, hE, h => by
-    obtain ⟨b', hb, hR⟩ := hf a init (by omega) h
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have e : a + (k + 1) = a + 1 + k := by omega
-    rw [e]
-    exact forIn_inv R E f hf k (a + 1) b' (by omega) hR
-
-private theorem forIn_brk {β : Type} (P : Nat → β → Prop) (Q : β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ h b, h < E → P h b →
-      (∃ b', f h b = pure (.yield b') ∧ P (h + 1) b') ∨ (∃ b', f h b = pure (.done b') ∧ Q b'))
-    (hE : ∀ b, P E b → Q b) :
-    ∀ k a (init : β), a + k = E → P a init → Q (forIn (List.range' a k) init f)
-  | 0, a, init, hk, h => by
-    have e : a = E := hk
-    subst e
-    exact hE init h
-  | k + 1, a, init, hk, h => by
-    rcases hf a init (by omega) h with ⟨b', hb, hP⟩ | ⟨b', hb, hQ⟩
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact forIn_brk P Q E f hf hE k (a + 1) b' (by omega) hP
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact hQ
-
-private theorem strictB_eqC (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bIf_true_iff (c e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e true c = true ↔ c = true ∨ e = true := by
-  cases c <;> simp
-
 private theorem lexLt_iff (a b c d : Nat) : lexLt a b c d = true ↔ a < c ∨ (a = c ∧ b < d) := by
   unfold lexLt
-  rw [bIf_true_iff, CFSG.KS.bAnd_iff]
+  rw [bIfT_iff, CFSG.KS.bAnd_iff]
   simp only [Nat.blt_eq, Nat.beq_eq]
 
 private theorem lex_key {a b c d r : Nat} (hb : b < r) (hd : d < r) :
@@ -110,7 +77,7 @@ private theorem head_facts {n m root : Nat} {PTS PAR LAB : Nat → Nat}
 private theorem pos_facts {n m z : Nat} {PTS POS : Nat → Nat} (h : cbPos n m PTS POS z = true) :
     POS z = n ∨ (POS z < m ∧ PTS (POS z) = z) := by
   unfold cbPos at h
-  simp only [strictB_eqC, bIf_true_iff, CFSG.KS.bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [KC.C690.gcSB, bIfT_iff, CFSG.KS.bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
 private theorem pt_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat}
@@ -122,18 +89,18 @@ private theorem pt_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS P
         (POS (STEP j (PTS k)) ≠ 0 →
           lexLt k j (PAR (POS (STEP j (PTS k)))) (LAB (POS (STEP j (PTS k)))) = false)) := by
   unfold cbPt at h
-  simp only [strictB_eqC] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h4, h5⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   refine ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2, fun hk => ?_, fun hk hk1 => ?_,
     fun j hj => ?_⟩
-  · rcases (bIf_true_iff _ _).1 h3 with h3 | h3
+  · rcases (bIfT_iff _ _).1 h3 with h3 | h3
     · exact absurd (Nat.eq_of_beq_eq_true h3) hk
     · simp only [CFSG.KS.bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h3
       exact h3
-  · rcases (bIf_true_iff _ _).1 h4 with h4 | h4
+  · rcases (bIfT_iff _ _).1 h4 with h4 | h4
     · exact absurd (Nat.eq_of_beq_eq_true h4) hk
     · have hb : Nat.blt (k + 1) m = true := Nat.blt_eq.mpr hk1
       rw [Nat.succ_eq_add_one, hb] at h4
@@ -142,24 +109,9 @@ private theorem pt_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS P
     obtain ⟨h7, h6⟩ := (CFSG.KS.bAnd_iff _ _).1 h6
     obtain ⟨h8, h6⟩ := (CFSG.KS.bAnd_iff _ _).1 h6
     refine ⟨Nat.le_of_ble_eq_true h7, Nat.le_of_ble_eq_true h8, fun hk => ?_⟩
-    rcases (bIf_true_iff _ _).1 h6 with h6 | h6
+    rcases (bIfT_iff _ _).1 h6 with h6 | h6
     · exact absurd (Nat.eq_of_beq_eq_true h6) hk
     · simpa using h6
-
-private theorem set_getC {a : Array Nat} {i j : Nat} {v : Nat} (hi : i < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  by_cases hj : j < a.size
-  · have hj' : j < (a.set! i v).size := by simpa using hj
-    rw [getElem!_pos _ j hj', getElem!_pos a j hj]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds]
-    by_cases hij : j = i
-    · subst hij
-      simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
-  · have hj' : ¬ j < (a.set! i v).size := by simpa using hj
-    have hij : j ≠ i := by omega
-    rw [getElem!_neg _ j hj', getElem!_neg a j hj, ite_eq_right hij]
 
 private def AR (a : Array Nat) (c : Nat) (f : Nat → Nat) : Prop :=
   a.size = c ∧ ∀ k < c, a[k]! = f k
@@ -247,7 +199,7 @@ theorem cbfsK_sound {n m r root : Nat} {st : Array (Array Nat)} {STEP : Nat → 
     rw [hx]
     have e : (h + 1) * k = h * k + (0 + k) := by rw [Nat.add_mul, Nat.one_mul, Nat.zero_add]
     rw [e]
-    refine forIn_inv (fun j s => CInv n m k PTS POS PAR LAB (h * k + j) s) k _ ?_ k 0 b
+    refine forIn_invS (fun j s => CInv n m k PTS POS PAR LAB (h * k + j) s) k _ ?_ k 0 b
       (by omega) hb
     intro j s hj hs
     obtain ⟨c, hc1, hcm, hpts, hpar, hlab, hps, hpos, hord⟩ := hs
@@ -347,7 +299,7 @@ theorem cbfsK_sound {n m r root : Nat} {st : Array (Array Nat)} {STEP : Nat → 
   have hl : List.range' [0:n].start [0:n].size [0:n].step = List.range' 0 n := by
     simp [Std.Legacy.Range.size]
   rw [hl]
-  refine forIn_brk (fun h s => CInv n m r PTS POS PAR LAB (h * r) s)
+  refine forIn_range_inv (fun h s => CInv n m r PTS POS PAR LAB (h * r) s)
     (fun s : CSt => AR s.2.1 m PTS ∧ AR s.2.2.1 m PAR ∧ AR s.2.2.2 m LAB ∧ s.1.size = n ∧
       ∀ z < n, s.1[z]! = POS z) n (cOuter n st)
     (fun h b hn hb => ?_) (fun b hb => ?_) n 0 _ (Nat.zero_add n) ?_
@@ -450,3 +402,12 @@ theorem pinvCand_get {n : Nat} {T U : Nat → Nat} (hT : ∀ x < n, T x < n)
 end CFSG.KS.CB
 
 end
+
+namespace CertificateChecks.KernelSpor.ONK3
+
+public theorem lets_of {j : Nat} {w : List Int} (h : CFSG.ONSchreier.Native.plettersOK j w = true) :
+    ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ j := fun l hl => by
+  have := List.all_eq_true.1 h l hl
+  simpa using this
+
+end CertificateChecks.KernelSpor.ONK3

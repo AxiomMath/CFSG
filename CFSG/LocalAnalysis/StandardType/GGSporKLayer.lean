@@ -11,34 +11,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly
 
-private theorem gk5_fittingSubgroup_le_pCore_sup_pPrimeCore {G : Type*} [Group G] [Finite G]
-    (p : ℕ) :
-    CFSG.fittingSubgroup G ≤ CFSG.pCore p G ⊔ CFSG.pPrimeCore p G := by
-  rw [CFSG.LocalCores.fittingSubgroup_eq_iSup_pCore]
-  refine iSup_le fun q => ?_
-  have hqprime : Nat.Prime (q : ℕ) := Nat.prime_of_mem_primeFactors q.2
-  by_cases hqp : (q : ℕ) = p
-  · rw [hqp]
-    exact le_sup_left
-  · by_cases hdvd : (q : ℕ) ∣ p
-    · have hpgroup : IsPGroup p (CFSG.pCore (q : ℕ) G) :=
-        (CFSG.pCore_isPGroup (p := (q : ℕ)) (G := G)).mono hdvd
-      have hle : CFSG.pCore (q : ℕ) G ≤ CFSG.pCore p G :=
-        le_sSup (show CFSG.pCore (q : ℕ) G ∈
-          {K : Subgroup G | K.Normal ∧ IsPGroup p K} from
-            ⟨CFSG.pCore_normal, hpgroup⟩)
-      exact hle.trans le_sup_left
-    · have : Fact (Nat.Prime (q : ℕ)) := ⟨hqprime⟩
-      have hcop : Nat.Coprime p (Nat.card (CFSG.pCore (q : ℕ) G)) := by
-        obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := (q : ℕ)) (G := G)).exists_card_eq
-        rw [hn]
-        exact Nat.Prime.coprime_pow_of_not_dvd hqprime hdvd
-      have hle : CFSG.pCore (q : ℕ) G ≤ CFSG.pPrimeCore p G :=
-        le_sSup (show CFSG.pCore (q : ℕ) G ∈
-          {K : Subgroup G | K.Normal ∧ Nat.Coprime p (Nat.card K)} from
-            ⟨CFSG.pCore_normal, hcop⟩)
-      exact hle.trans le_sup_right
-
 private theorem gk5_fittingSubgroup_eq_bot_of_pCore_eq_bot {G : Type*} [Group G] [Finite G] {p : ℕ}
     (hP' : CFSG.pPrimeCore p G = ⊥) (hP : CFSG.pCore p G = ⊥) :
     CFSG.fittingSubgroup G = ⊥ := by

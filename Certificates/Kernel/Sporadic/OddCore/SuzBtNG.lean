@@ -9,6 +9,7 @@ public import CFSG.Sporadic.SuzRecog.SuzL34Cert.SoundCommon
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -128,7 +129,7 @@ theorem nl1_le_norm : decSubgroup nl1Decs ≤
   rw [← nl1_eq, ← l1_eq]
   refine Subgroup.closure_le _ |>.2 ?_
   rintro _ ⟨j, hj, rfl⟩
-  refine mem_set_normalizer_of_finite (Set.toFinite _) fun x hx => ?_
+  refine CFSG.mem_normalizer_of_finite (Set.toFinite _) fun x hx => ?_
   rw [SetLike.mem_coe] at hx ⊢
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
@@ -161,7 +162,7 @@ theorem cl1_le_norm_m1 : decSubgroup cl1Decs ≤
   rw [← cl1_eq, ← (show genSub 1782 8 mgp = decSubgroup m1Decs from genSub_dec m1Decs)]
   refine Subgroup.closure_le _ |>.2 ?_
   rintro _ ⟨j, hj, rfl⟩
-  refine (Subgroup.inv_mem_iff _).1 (mem_set_normalizer_of_finite (Set.toFinite _) fun x hx => ?_)
+  refine (Subgroup.inv_mem_iff _).1 (CFSG.mem_normalizer_of_finite (Set.toFinite _) fun x hx => ?_)
   rw [SetLike.mem_coe] at hx ⊢
   rw [inv_inv]
   induction hx using Subgroup.closure_induction with

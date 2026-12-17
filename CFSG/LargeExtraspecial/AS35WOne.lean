@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35WDefs
 public import CFSG.LargeExtraspecial.AS35WOneAct
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -171,7 +172,7 @@ theorem W2Data.false_of_oneClass {z : X} (h : W2Data X z)
     (isConj_iff.2 ⟨g⁻¹, by simp [MulAut.conj_apply]; group⟩).trans (hone x hx)
   have hEz : E ≤ centralizer ({MulAut.conj g z} : Set X) := by
     intro e he
-    rw [mem_centralizer_map_iff]
+    rw [mem_centralizer_singleton_map_iff]
     have he' : e ∈ ((g • P : Sylow 2 X) : Subgroup X) := hg ▸ hP' he
     rw [Sylow.smul_def, Sylow.pointwise_smul_def,
       Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at he'

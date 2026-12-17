@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A318PL3Core
 public import CFSG.Quasithin.Background.A318PHeis
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -110,66 +112,6 @@ theorem exists_nine_projectiveSL [Finite K] {ω : K} (hω : ω ^ 3 = 1) (hω1 : 
     fin_cases i <;> fin_cases j <;> simp [heisB]
 
 
-theorem exists_cube_root_of_unity [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h : 3 ∣ Nat.card Kˣ := by rwa [Nat.card_units]
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 3 h
-  refine ⟨(u : K), ?_, fun h1 => ?_⟩
-  · rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  · have : u = 1 := Units.ext h1
-    rw [this, orderOf_one] at hu
-    omega
-
-theorem ringEquiv_fix_cube_root {σ : K ≃+* K} (hσ : σ ^ 3 = 1) {ω : K} (hω : ω ^ 3 = 1)
-    (hω1 : ω ≠ 1) : σ ω = ω := by
-  have hω0 : ω ≠ 0 := by
-    rintro rfl
-    simp at hω
-  have hsum : 1 + ω + ω ^ 2 = 0 := by
-    have : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd (sub_eq_zero.1 h) hω1
-    · exact h
-  have hσ3 : ∀ x : K, σ (σ (σ x)) = x := fun x => by
-    have h := congrArg (fun τ : K ≃+* K => τ x) hσ
-    simp only [pow_succ, pow_zero, one_mul, RingAut.mul_apply, RingAut.one_apply] at h
-    exact h
-  have h1 : (σ ω) ^ 3 = 1 := by rw [← map_pow, hω, map_one]
-  have h2 : σ ω ≠ 1 := fun h => hω1 (σ.injective (by rw [h, map_one]))
-  have hprod : (σ ω - 1) * (σ ω - ω) * (σ ω - ω ^ 2) = 0 := by
-    linear_combination h1 - ((σ ω) ^ 2 - σ ω) * hsum + (σ ω - 1) * hω
-  rcases mul_eq_zero.1 hprod with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact absurd (sub_eq_zero.1 h) h2
-    · exact sub_eq_zero.1 h
-  · have h3 : σ ω = ω ^ 2 := sub_eq_zero.1 h
-    have h4 : σ (σ ω) = ω := by
-      rw [h3, map_pow, h3]
-      linear_combination ω * hω
-    have h5 := hσ3 ω
-    rw [h4, h3] at h5
-    exfalso
-    apply hω1
-    have : ω * (ω - 1) = 0 := by linear_combination h5
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd h hω0
-    · exact sub_eq_zero.1 h
-
-theorem exists_not_cube [Finite K] (h3 : 3 ∣ Nat.card K - 1) : ∃ a : Kˣ, ∀ c : Kˣ, c ^ 3 ≠ a := by
-  obtain ⟨ω, hω, hω1⟩ := exists_cube_root_of_unity h3
-  have hω0 : ω ≠ 0 := by
-    rintro rfl
-    simp at hω
-  by_contra hcon
-  push Not at hcon
-  have hsurj : Function.Surjective (fun c : Kˣ => c ^ 3) := fun a => hcon a
-  have hinj : Function.Injective (fun c : Kˣ => c ^ 3) := Finite.injective_iff_surjective.2 hsurj
-  have h := @hinj (Units.mk0 ω hω0) 1 (by
-    apply Units.ext
-    simp [hω])
-  exact hω1 (by simpa using congrArg Units.val h)
-
 theorem exists_conjAut_not_inner [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
     ∃ A : GL (Fin 3) K, conjAut 3 K A ∉ inner (projectiveSL 3 K) := by
   obtain ⟨a, ha⟩ := exists_not_cube h3
@@ -244,7 +186,7 @@ theorem mem_semilinear_of_orderOf_three_pow [Finite K] {α : MulAut (projectiveS
       CFSG.RankThree.PartTwo.KFacts.linear_order_three_field_descent (le_refl 3) α hα hαD
     exact ⟨conjAut 3 K H, conjAut_mem_linearAutGroup H, σ, hσ, rfl⟩
   nine := fun c hc => by
-    obtain ⟨ω, hω, hω1⟩ := exists_cube_root_of_unity h3
+    obtain ⟨ω, hω, hω1⟩ := rcfa_cube_root h3
     have hσ3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
     obtain ⟨E, hE9, hEc, hE3, hEfix⟩ :=
       exists_nine_projectiveSL hω hω1 c (ringEquiv_fix_cube_root hσ3 hω hω1)

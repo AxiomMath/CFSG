@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoCycCover
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoStarTwoA
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeKFacts
 import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -93,7 +94,7 @@ theorem D1CaseTwoDataAt.nf_inputs (hAut : KFactCycAut) (hS : KFactSeitzCyc)
     rw [hzb, ← map_pow, h1, map_one]
   have hzN : ∀ L' : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L' →
       zb ∈ Subgroup.normalizer (barM M L' : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun L' hL' =>
-    mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hzpg hz3
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hzpg hz3
       hCz hL')
   refine ⟨h, hzM, hd.cfg.ext.le_P hzR, hz3, hCz, card_le_of_not_sp hnSP, ?_⟩
   by_cases hX : ∃ L₂ : Subgroup (H ⧸ primeComplementCore (G := H) 3), IsComponentOf L₂ ⊤ ∧

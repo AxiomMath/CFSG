@@ -67,7 +67,7 @@ theorem layer_pair_two_group {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup
     rcases hpair M hM with h | h
     · rw [h]; exact hA₁
     · rw [h]; exact hA₂
-  have hcomm := TL4.commutes_of_mem_omegaNbr hS.hyp h2' (secImg_mem_secFam hJ₁) hedge
+  have hcomm := TwinSep.commutes_of_mem_omegaNbr hS.hyp h2' (secImg_mem_secFam hJ₁) hedge
   have hnorm : TwinDisc.secImg Ω c J₂ ≤ Subgroup.normalizer
       ((TwinDisc.secImg Ω c J₁ : Subgroup (↥H ⧸ N)) : Set (↥H ⧸ N)) := fun x hx =>
     Subgroup.centralizer_le_normalizer

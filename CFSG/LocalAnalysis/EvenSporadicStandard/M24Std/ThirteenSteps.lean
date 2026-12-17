@@ -41,11 +41,11 @@ theorem conj_mem_egV {A : Subgroup G} {z g : G} (hA : ∀ a ∈ A, g * a * g⁻�
   have hle : A ⊔ zpowers z ≤ (A ⊔ zpowers z).comap (MulAut.conj g).toMonoidHom := by
     refine sup_le (fun b hb => ?_) ?_
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_left (hA b hb)
+      exact Subgroup.mem_sup_left (hA b hb)
     · rw [zpowers_le]
       simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [hgz]
-      exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers z))
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers z))
   intro v hv
   have h := hle hv
   simpa only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h

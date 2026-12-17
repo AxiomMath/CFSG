@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.CoverPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi22Closing
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.KFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RankFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -50,8 +53,6 @@ theorem fi22D_oddCore : CFSG.oddCore Fi22D = ⊥ :=
 theorem fi22D_classical : LieModel (Fi22D ⧸ center Fi22D) .PSU 6 2 1 :=
   Or.inl ⟨by simp [classicalTags], fi22CentralQuot_classicalModel⟩
 
-theorem fi22_card : Nat.card (Carrier .Fi22) = 64561751654400 := CFSG.Sporadic.Fi22.card_Fi22
-
 theorem fi22_finite : Finite (Carrier .Fi22) :=
   Nat.finite_of_card_ne_zero (by rw [fi22_card]; norm_num)
 
@@ -59,7 +60,7 @@ theorem fi22_simple : IsSimpleGroup (Carrier .Fi22) := CFSG.Sporadic.Fi22.isSimp
 
 theorem fi22_nonabelian : ∃ a b : Carrier .Fi22, a * b ≠ b * a := by
   have := fi22_simple
-  exact nonabelian_of_isSimpleGroup_of_not_prime (by rw [fi22_card]; norm_num)
+  exact exists_noncomm_of_simple_not_prime (by rw [fi22_card]; norm_num)
 
 theorem fi22_finite_even : ∀ s ∈ [TauCeti.SporadicName.Fi22], ∀ (Y : Type) [Group Y],
     IsSporadic Y s → Finite Y ∧ Even (Nat.card Y) := by

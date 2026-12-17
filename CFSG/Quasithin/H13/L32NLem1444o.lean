@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem1444n
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_swap_invol {A : Subgroup G}
     exact (Subgroup.mem_normalizer_iff.mp
       (L14332.l32nH_le_normalizer_fsuU T V (S.Wg_le_H hxW)) q).mp hq
   rcases S.cfg.map_conj_cases hxU with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact absurd (Q8SqE9.mem_normalizer_of_map_eq h2) (hxN (Q8SqE9.mem_normalizer_of_map_eq h1))
+  · exact absurd (linodd_mem_normalizer_of_map_eq h2) (hxN (linodd_mem_normalizer_of_map_eq h1))
   have hx12 : ∀ q ∈ Q₁, x * q * x⁻¹ ∈ Q₂ := fun q hq => by
     rw [← h1]
     exact ⟨q, hq, by simp⟩

@@ -27,11 +27,11 @@ theorem desc_j2
   obtain ⟨V, hVn, ⟨hVx, hVc⟩, hA⟩ := hext
   have hBc : Nat.card B = 1920 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-    rw [A314.card_isAlt_five hA, hVc] at h1
+    rw [L32A.C.card_of_isAlt_five hA, hVc] at h1
     norm_num at h1
     exact h1
   have hTc : Nat.card T = 128 := by
-    have h1 := CFSG.QuasithinUnique.A5.G3.card_eq_of_odd_index (U := T.subgroupOf L) (k := 7)
+    have h1 := KGAutCover.card_eq_of_odd_index (U := T.subgroupOf L) (k := 7)
       (m := 4725) (hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTL).symm) hT.2.2
       (hLc.trans (by norm_num)) (by decide)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTL).toEquiv] at h1

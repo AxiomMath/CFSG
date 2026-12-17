@@ -13,6 +13,7 @@ public import Certificates.Kernel.Sporadic.OddCore.SuzK0S7
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Sporadic.SuzOddCore.CTICheckInputs
 
 public section
 
@@ -30,9 +31,9 @@ open CertificateChecks.KernelSpor
 theorem hd_parts : SK0.cnt = 40320 ∧ SK0.k = 22 ∧
     penumHdK (pidn 42 6) SK0.cnt 40320 SK0.T SK0.PL = true ∧
     ∀ j < 22, SK0.G j = SuzDK.K j := by
-  obtain ⟨h1, h⟩ := andT k_hd
-  obtain ⟨h2, h⟩ := andT h
-  obtain ⟨h3, h4⟩ := andT h
+  obtain ⟨h1, h⟩ := CFSG.KC.Co1LeafP.lp_andB k_hd
+  obtain ⟨h2, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h3, h4⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, h3,
     fun j hj => Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 h4 j hj)⟩
 
@@ -77,11 +78,11 @@ theorem scan {i : Nat} (hi : i < SK0.cnt) :
     (offK 42 6 5 SuzDP (SuzSV 0) x)) hN (by decide) (fun s hs => by
       have h1 := scAll s hs
       unfold scSl at h1
-      rwa [strictB_app, strictB_app] at h1) i hi
-  exact andT h
+      rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1) i hi
+  exact CFSG.KC.Co1LeafP.lp_andB h
 
 theorem check26681 : suzOuterCheck = true := by
-  have hg := SuzOut.dGens_size
+  have hg := CFSG.Sporadic.SuzOddCore.dGens_size
   have hgs : ∀ c < 5, dGens[c]! = unpack 42 6 (SuzDP c) := fun c hc => (SuzOut.dp_get hc).1
   have hc : ∀ c < 5, canonK 42 6 (mask 6) (42 * 6) (SuzDP c) = true :=
     fun c hc => (SuzOut.dp_get hc).2

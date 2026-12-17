@@ -146,7 +146,7 @@ theorem g3El_mem (hmem1 : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1) :
 
 theorem rhoHom_g7_isCycle (hmem1 : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1) :
     (rhoHom hmem1 ⟨g7El, g7El_mem hmem1⟩).IsCycle ∧
-      (rhoHom hmem1 ⟨g7El, g7El_mem hmem1⟩).support = Finset.univ := by
+      (rhoHom hmem1 ⟨g7El, g7El_mem hmem1⟩).supportFinset = Finset.univ := by
   have hpow : (rhoHom hmem1 ⟨g7El, g7El_mem hmem1⟩) ^ 7 = 1 := by
     rw [← map_pow]
     have : (⟨g7El, g7El_mem hmem1⟩ : normalizer (F1 : Set (Carrier .M23))) ^ 7 = 1 :=
@@ -173,11 +173,11 @@ theorem rhoHom_g7_isCycle (hmem1 : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1)
 
 theorem rhoHom_g3_isThreeCycle (hmem1 : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1) :
     (rhoHom hmem1 ⟨g3El, g3El_mem hmem1⟩).IsThreeCycle := by
-  rw [← card_support_eq_three_iff]
-  have : (rhoHom hmem1 ⟨g3El, g3El_mem hmem1⟩).support = Finset.univ.filter
+  rw [← card_supportFinset_eq_three_iff]
+  have : (rhoHom hmem1 ⟨g3El, g3El_mem hmem1⟩).supportFinset = Finset.univ.filter
       (fun i : Fin 7 => g3Tab.getD (heptad.getD i.val 0) 0 ≠ heptad.getD i.val 0) := by
     ext i
-    simp only [Perm.mem_support, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
     · intro h h2
       apply h

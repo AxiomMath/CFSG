@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233Res3ProofU54Lines
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU4Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,8 +21,8 @@ open CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof (K16 card_K16 σ16 SU54 U54 q
 open CFSG.RankThree.PartOne.KFU (D8Mod torus6 su3Emb su3Emb_injective su2Emb suBlock suBlockB
   suBlock6 b5 bB perfectResidual_centralizer_b5 perfectResidual_centralizer_bB
   perfectResidual_centralizer_b6 perfectResidual_centralizer_bA6 torus6_inf_range_su3_eq
-  rhoSU3_mem_range_su2Emb card_center_SU_three card_center_mulEquiv
-  map_inSubgroup_perfectResidual torus6_pow_eq_one permGL_mem_SU d8Vec_four fixF)
+  rhoSU3_mem_range_su2Emb map_inSubgroup_perfectResidual torus6_pow_eq_one permGL_mem_SU d8Vec_four
+  fixF)
 open CFSG.RankThree.PartOne.K1320X (su4Emb su4Emb_injective su4Emb_suBlock su4Emb_suBlockB)
 open CFSG.RankThree.PartTwo.Sec21.U4Lines (torusD weyl₁ weyl₂ conj_weyl₁ conj_weyl₂
   perfectResidual_conj)
@@ -67,9 +72,9 @@ theorem cmp_conj {Y T ℓ : Subgroup G} {g : G} (hgY : g ∈ Y)
   · left
     rw [h]
   · right
-    refine ⟨CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    refine ⟨Open.StatedAPI.statedClassicalModel_of_mulEquiv
       ((perfCent ⊤ ℓ).equivMapOfInjective _ (MulAut.conj g).injective) hU, ?_⟩
-    have hT : T.map (MulAut.conj g).toMonoidHom = T := map_conj_self hgT
+    have hT : T.map (MulAut.conj g).toMonoidHom = T := map_conj_eq_self hgT
     calc T ⊓ (perfCent ⊤ ℓ).map (MulAut.conj g).toMonoidHom
         = T.map (MulAut.conj g).toMonoidHom ⊓ (perfCent ⊤ ℓ).map (MulAut.conj g).toMonoidHom := by
           rw [hT]
@@ -178,8 +183,8 @@ theorem qU_injOn_su3 : Function.Injective (qU.subgroupMap (su3Emb σ16).range) :
     intro w
     exact Subtype.ext (Subgroup.mem_center_iff.mp hzc w)
   have hc : Nat.card (Subgroup.center (su3Emb σ16).range) = 1 := by
-    rw [← card_center_mulEquiv (MonoidHom.ofInjective (su3Emb_injective σ16)),
-      card_center_SU_three card_K16 le_rfl]
+    rw [← card_center_congr (MonoidHom.ofInjective (su3Emb_injective σ16)),
+      LieType.Universal.Unitary.card_center_SU_three_of_card card_K16 le_rfl]
     norm_num
   rw [Subgroup.card_eq_one.mp hc] at hzH
   exact hzH
@@ -243,7 +248,7 @@ theorem cmp_long {ζ : rootsOfUnity 3 K16} (hζ : ζ ≠ 1) :
     have e : ↥((su3Emb σ16).range.map qU) ≃* ↥(SU σ16 3) :=
       (MulEquiv.ofBijective _ ⟨qU_injOn_su3, qU.subgroupMap_surjective _⟩).symm.trans
         (MonoidHom.ofInjective (su3Emb_injective σ16)).symm
-    exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
       (U5Lines.statedClassicalModel_SU_three card_K16)
   · rintro y ⟨⟨t, ht, rfl⟩, hy⟩
     have ht3 := torus6_pow_eq_one ht
@@ -288,7 +293,7 @@ theorem w44_facts (i : Fin 2) :
   refine ⟨⟨w44 i, rfl⟩, ?_, hconj⟩
   have hinv : qU (su4Emb σ16 (w44 i)) * qU (su4Emb σ16 (w44 i)) = 1 := by
     rw [← map_mul, ← map_mul, w44_mul_self, map_one, map_one]
-  refine mem_normalizer_of_conj_le hinv ?_
+  refine normalizer_of_stable hinv ?_
   rintro _ ⟨t, ht, rfl⟩
   obtain ⟨a, b, rfl⟩ := exists_tt ht
   rw [hconj]

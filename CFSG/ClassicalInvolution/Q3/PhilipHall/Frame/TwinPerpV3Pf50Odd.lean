@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf28O2Pair
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf21Vertex
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem oddCoreIn_le_oddCoreIn_of_le {G : Type} [Group G] [Finite G] {z u : G}
     · intro x y hxy
       exact Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hxy))
   have hcent := GroupTheory.SteinbergBS.centralizer_map_mk'_eq (p := 2) (N := O) hOnd hQ
-  rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at hcent
+  rw [MonoidHom.map_zpowers, centralizer_zpowers', centralizer_zpowers'] at hcent
   set N' : Subgroup ↥H := N.subgroupOf H with hN'
   set Nb : Subgroup (↥H ⧸ O) := N'.map π with hNb
   have hNbC : Nb ≤ Subgroup.centralizer ({π zH} : Set (↥H ⧸ O)) := by
@@ -123,7 +124,7 @@ theorem movedOddFree_u_of_model (hSp : ModelFactSp62) (hD4 : ModelFactD42)
   have hC := CoreData.of_S hP.core
   have hBelow : CIT3Below (Nat.card Y) := hC.card ▸ hC.below
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+    TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
   have hΩ := d.hyp
   have hcc : (u₁ * u₂) * (u₁ * u₂) = 1 := d.sq_12
   have hc2 : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=

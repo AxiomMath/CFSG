@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.EvenSporadicStandard.M24Std.CResH4
 open Subgroup
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem natCard_map_mul_natCard_inf_ker (f : G →* H) (A : Subgroup G) :
-    Nat.card (A.map f) * Nat.card ↥(A ⊓ f.ker) = Nat.card A := by
-  have h := Subgroup.card_ker_mul_card_range (f.domRestrict A)
-  rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict] at h
-  have e : Nat.card (f.ker.subgroupOf A) = Nat.card ↥(A ⊓ f.ker) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective (K := f.ker.subgroupOf A),
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  rw [e] at h
-  rw [mul_comm]
-  exact h
 
 theorem natCard_comap_eq {P X : Type*} [Group P] [Group X] (ρ : P →* X) (N : Subgroup X)
     (hN : N ≤ ρ.range) : Nat.card (N.comap ρ) = Nat.card N * Nat.card ρ.ker := by

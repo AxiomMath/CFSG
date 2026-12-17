@@ -44,7 +44,7 @@ theorem coe_sup_eq_mul_of_comm {Γ : Type*} [Group Γ] {H K : Subgroup Γ}
     obtain ⟨h, hh, k, hk, rfl⟩ := hle hg
     exact Set.mul_mem_mul hh hk
   · rintro ⟨h, hh, k, hk, rfl⟩
-    exact mul_mem (mem_sup_left hh) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left hh) (Subgroup.mem_sup_right hk)
 
 end S56
 
@@ -107,12 +107,12 @@ theorem step08_of_KV
     refine sup_le le_sup_left ((Subgroup.closure_le _).2 ?_)
     intro x hx
     rcases hx with rfl | hx
-    · exact mem_sup_right hz0W
+    · exact Subgroup.mem_sup_right hz0W
     · rw [Set.mem_singleton_iff] at hx
       subst hx
       have e : y₁ * z₀ * y₁⁻¹ = f⁻¹ * (f * (y₁ * z₀ * y₁⁻¹)) := by group
       rw [e]
-      exact mul_mem (mem_sup_left (inv_mem hf)) (mem_sup_right hxW)
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem hf)) (Subgroup.mem_sup_right hxW)
   have hcomm : ∀ a ∈ d.F, ∀ b ∈ d.s56Pe11 ⊓ d.s56V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hel.1.is_comm.comm ⟨a, hFle ha⟩ ⟨b, (mem_inf.1 hb).1⟩)
   have hsup : d.F ⊔ (d.s56Pe11 ⊓ d.s56V) ≤ d.s56Pe11 := sup_le hFle inf_le_left

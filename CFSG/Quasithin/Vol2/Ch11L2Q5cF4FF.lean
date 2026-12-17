@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cF4Ord
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cFFGen
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -85,7 +86,7 @@ theorem false_of_statedSp_of_twistedF4 {K : Type} [Field K] [Finite K] {n : ℕ}
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   · have hK2 : Nat.card K = 2 := by rw [hK, show n = 1 by omega, pow_one]
     exact false_of_card_le_of_twistedF4 hY hN hQ ψ hψ hk hYc f hf
-      (by rw [card_statedSp_two_two hK2]; norm_num) (by rw [card_statedSp_two_two hK2]; norm_num)
+      (by rw [S153M.card_statedSp_two_of_two hK2]; norm_num) (by rw [S153M.card_statedSp_two_of_two hK2]; norm_num)
   · have hmod : IsPSp4 2 n
         (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 K)) :=
       ⟨⟨Nat.prime_two, hn, le_rfl, by

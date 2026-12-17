@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.PropA28.Order
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.CheckWord
 import CFSG.Certificates.Kernel.OrbRow.PRepFacts
 import CFSG.Certificates.Kernel.SporSch.SylowCover
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -189,7 +190,7 @@ theorem pa450010_left {b : Bool} {kS N k cnt : ℕ} {G GI T PL POS SRT SRI : ℕ
   subst hk
   have hp := fun i (hi : i < cnt) => penumSlK_pt hsl (Nat.zero_le i) (by omega) hi
   obtain ⟨x, hx, -, hmem, hcard⟩ := penumLeft_group (by norm_num) (by norm_num) hg hh hp
-  exact ⟨x, hx, fun i hi => (penumPt_specH (hp i hi)).1, hN, hmem, hcard⟩
+  exact ⟨x, hx, fun i hi => (PEnum.penumPt_spec (hp i hi)).1, hN, hmem, hcard⟩
 
 theorem pa450010_card_cent {H : Subgroup (Perm (Fin 28))} {r : Perm (Fin 28)} (hr : r ∈ H) :
     Nat.card (centralizer ({⟨r, hr⟩} : Set H)) =
@@ -286,14 +287,14 @@ theorem pa450010_coverK_of {b : Bool} {k cnt : ℕ}
     intro e
     rw [e] at hTi
     apply h1
-    have e2 := CFSG.KC.OrbGroup.prep_eq hTi hid
+    have e2 := Suz27216.suzPrep_eq hTi hid
     calc c = g⁻¹ * (g * c * g⁻¹) * g := by group
       _ = 1 := by rw [e2]; group
   have hnet : T i ≠ pa450010S b 3 := by
     intro e
     rw [e] at hTi
     apply ht
-    have e2 := CFSG.KC.OrbGroup.prep_eq hTi hS3
+    have e2 := Suz27216.suzPrep_eq hTi hS3
     calc c = g⁻¹ * (g * c * g⁻¹) * g := by group
       _ = g⁻¹ * pT * g := by rw [e2]
       _ = pT := by rw [pT_commute_of_mem_K28 b _ ((K28 b).inv_mem hg)]; group
@@ -317,7 +318,7 @@ theorem pa450010_clsK {b : Bool} {i R N k cnt : ℕ} {G GI T PL POS SRT SRI : �
   obtain ⟨c, hc, hinj, hN, hcls⟩ := pa450010_conj le_rfl (pa450010_root le_rfl hR) hd hsl
   rw [pa450010_clK] at hcls
   refine ⟨fun q hq s hs => ?_, ?_⟩
-  · rw [CFSG.KC.OrbGroup.prep_eq hs (hc q hq)]
+  · rw [Suz27216.suzPrep_eq hs (hc q hq)]
     exact (hcls _).2 ⟨q, hq, rfl⟩
   · rw [← hN]
     exact pa450010_size (pa450010wv_mem b 4 _) hcls hinj
@@ -440,7 +441,7 @@ theorem pa450010_I3 : ∀ y ∈ D28, orderOf y = 2 →
     intro e
     rw [e] at hTi
     apply hy1
-    have e2 := CFSG.KC.OrbGroup.prep_eq hTi hid
+    have e2 := Suz27216.suzPrep_eq hTi hid
     calc y = g⁻¹ * (g * y * g⁻¹) * g := by group
       _ = 1 := by rw [e2]; group
   obtain ⟨r, hr, hq, hrT⟩ := sqCoverK_spec pa450010_coverD i hi (Or.inl hsq) hne1 hne1
@@ -453,7 +454,7 @@ theorem pa450010_I3 : ∀ y ∈ D28, orderOf y = 2 →
       (pa450010_root (b := false) (by norm_num) pa450010_XD_root) pa450010_XD_hd pa450010_XD_sl
     rw [pa450010_clD] at hcls
     have hzc : c (r32 pa450010FD0 i) = g * y * g⁻¹ :=
-      CFSG.KC.OrbGroup.prep_eq (hc _ hq) (by rw [hrT]; exact hTi)
+      Suz27216.suzPrep_eq (hc _ hq) (by rw [hrT]; exact hTi)
     obtain ⟨h, hh, e⟩ := (hcls _).2 ⟨_, hq, hzc⟩
     rw [pa450010wv_wx false le_rfl] at e
     refine ⟨h⁻¹ * g, D28.mul_mem (D28.inv_mem hh) hg, ?_⟩
@@ -463,7 +464,7 @@ theorem pa450010_I3 : ∀ y ∈ D28, orderOf y = 2 →
       (pa450010_root (b := false) (by norm_num) pa450010_AD_root) pa450010_AD_hd pa450010_AD_sl
     rw [pa450010_clD] at hcls
     have hzc : c (r32 pa450010FD1 i) = g * y * g⁻¹ :=
-      CFSG.KC.OrbGroup.prep_eq (hc _ hq) (by rw [hrT]; exact hTi)
+      Suz27216.suzPrep_eq (hc _ hq) (by rw [hrT]; exact hTi)
     obtain ⟨h, hh, e⟩ := (hcls _).2 ⟨_, hq, hzc⟩
     have hs := pa450010_size (pa450010wv_memD false _) hcls hinj
     rw [← e, pa450010_card_cent_conj (pa450010wv_memD false _) hh] at hcz

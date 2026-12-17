@@ -17,13 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 variable {K : Type} [Field K]
 
-theorem exists_unitValue_equiv [Finite K] :
-    Nonempty (Kˣ ≃* Multiplicative (ZMod (Nat.card K - 1))) := by
-  have he : Kˣ ≃* Multiplicative (ZMod (Nat.card Kˣ)) :=
-    (zmodCyclicMulEquiv (inferInstance : IsCyclic Kˣ)).symm
-  rw [Nat.card_units] at he
-  exact ⟨he⟩
-
 @[expose] def coordHom : (Fin Tag.F4.rank → Kˣ) →* adjointGroup .F4 K :=
   (rootDiagUnitHom .F4 K).codRestrict (adjointGroup .F4 K)
     (fun a => torusGroup_le_adjointGroup_F4 (F4_rootDiagUnit_mem_torusGroup a))

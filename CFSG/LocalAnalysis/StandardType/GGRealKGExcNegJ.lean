@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCore
 public import CFSG.RankThree.PartOne.KE.CTLang
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupDescent
 public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -23,7 +25,7 @@ private noncomputable def ggRKN_w0 (τ : Tag) : WeylGroup τ :=
 private theorem ggRKN_w0_single {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) (i : Fin τ.rank) :
     ggRKN_w0 τ • (Pi.single i 1 : Fin τ.rank → ℤ) = -Pi.single i 1 := by
   rcases hτ with rfl | rfl | rfl <;>
-    fin_cases i <;> (rw [ggRKN_w0, wordProd_smul]; decide +kernel)
+    fin_cases i <;> (rw [ggRKN_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
 
 private theorem ggRKN_w0_reversesSigns {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) :
     ReversesSigns (ggRKN_w0 τ) := by
@@ -41,49 +43,13 @@ private theorem ggRKN_eq_w0 {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4
   exact fun α hα hpos => (IsRoot.height_neg_iff (IsRoot.smul hα w)).2 fun j =>
     hw α hα ((IsRoot.height_pos_iff hα).1 hpos) j
 
-private theorem ggRKN_smul_zsmul {τ : Tag} (w : WeylGroup τ) (n : ℤ) (x : Fin τ.rank → ℤ) :
-    w • (n • x) = n • (w • x) :=
-  AddMonoidHom.map_zsmul (DistribMulAction.toAddMonoidEnd (WeylGroup τ) (Fin τ.rank → ℤ) w) n x
-
-private theorem ggRKN_sum_single {τ : Tag} (β : Fin τ.rank → ℤ) :
-    ∑ i, β i • (Pi.single i 1 : Fin τ.rank → ℤ) = β := by
-  funext j
-  rw [Finset.sum_apply, Finset.sum_eq_single j]
-  · simp
-  · intro i _ hi
-    rw [Pi.smul_apply]
-    simp [Ne.symm hi]
-  · intro hj
-    simp at hj
-
 theorem ggRealKGNeg_smul_eq_neg {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) {w : WeylGroup τ}
     (hw : ExcIsLongest τ w) (β : Fin τ.rank → ℤ) : w • β = -β := by
   rw [ggRKN_eq_w0 hτ hw]
-  conv_lhs => rw [← ggRKN_sum_single β]
+  conv_lhs => rw [← pnx_sum_single β]
   rw [Finset.smul_sum]
-  simp only [ggRKN_smul_zsmul, ggRKN_w0_single hτ, smul_neg]
-  rw [Finset.sum_neg_distrib, ggRKN_sum_single β]
-
-private theorem ggRKN_WSL_uSL_WSL {L : Type} [Field L] [CharP L 2] (c : L) :
-    WSL * uSL c * WSL = (vSL c : SL2 L) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [WSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
-
-private theorem ggRKN_WSL_vSL_WSL {L : Type} [Field L] [CharP L 2] (c : L) :
-    WSL * vSL c * WSL = (uSL c : SL2 L) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [WSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
-
-private theorem ggRKN_conj_WSL {L : Type} [Field L] [CharP L 2] (y : SL2 L) :
-    (MulAut.conj WSL).toMonoidHom y = WSL * y * WSL := by
-  show WSL * y * WSL⁻¹ = WSL * y * WSL
-  rw [ggKGTj_WSL_inv_eq]
+  simp only [pnx_smul_zsmul, ggRKN_w0_single hτ, smul_neg]
+  rw [Finset.sum_neg_distrib, pnx_sum_single β]
 
 theorem ggRealKGNeg_step_rootSL2 {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E)
@@ -108,7 +74,7 @@ theorem ggRealKGNeg_step_rootSL2 {τ : Tag} {K : Type} [Field K] [Finite K] [Cha
       rw [hΦ]
       exact Units.ext (entrywise_pinnedX Fr α c)
     show F.D.n * F.D.Φ (pinnedX τ (AlgebraicClosure K) α c) * F.D.n⁻¹ = _
-    rw [hU, F.n_eq, canonicalRep_mul_pinnedX_mul_inv_of_two h2L F.w hα (Fr c),
+    rw [hU, F.n_eq, RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2L F.w hα (Fr c),
       hαneg]
   have h : F.D.step.comp (rootSL2 τ (AlgebraicClosure K) γ) =
       (rootSL2 τ (AlgebraicClosure K) δ).comp
@@ -119,20 +85,20 @@ theorem ggRealKGNeg_step_rootSL2 {τ : Tag} {K : Type} [Field K] [Finite K] [Cha
     rcases hg with ⟨c, rfl⟩ | ⟨c, rfl⟩
     · rw [show CFSG.LocalAnalysis.ComponentInitial.sl2Upper (AlgebraicClosure K) c =
           (uSL c : SL2 (AlgebraicClosure K)) from rfl]
-      simp only [MonoidHom.comp_apply, ggRKN_conj_WSL]
+      simp only [MonoidHom.comp_apply, ggKGTj_conj_WSL_apply]
       rw [CFSG.RankThree.Chevalley.rootSL2_uSL_of_charTwo hγ c, hX hγ hneg c,
-        CFSG.LieType.Chevalley.map_uSL, ggRKN_WSL_uSL_WSL,
+        CFSG.LieType.Chevalley.map_uSL, ggKGTj_WSL_mul_uSL_mul_WSL,
         CFSG.RankThree.Chevalley.rootSL2_vSL_of_charTwo hδ (Fr c)]
     · rw [show CFSG.LocalAnalysis.ComponentInitial.sl2Lower (AlgebraicClosure K) c =
           (vSL c : SL2 (AlgebraicClosure K)) from rfl]
-      simp only [MonoidHom.comp_apply, ggRKN_conj_WSL]
+      simp only [MonoidHom.comp_apply, ggKGTj_conj_WSL_apply]
       rw [CFSG.RankThree.Chevalley.rootSL2_vSL_of_charTwo hγ c,
         hX (IsRoot.neg hγ) (by rw [smul_neg, hneg]) c, neg_neg,
-        CFSG.LieType.Chevalley.map_vSL, ggRKN_WSL_vSL_WSL,
+        CFSG.LieType.Chevalley.map_vSL, ggKGTj_WSL_mul_vSL_mul_WSL,
         CFSG.RankThree.Chevalley.rootSL2_uSL_of_charTwo hδ (Fr c)]
   have hM := congrArg (fun f : SL2 (AlgebraicClosure K) →*
     ModGL τ (AlgebraicClosure K) => f M) h
-  simpa only [MonoidHom.comp_apply, ggRKN_conj_WSL] using hM
+  simpa only [MonoidHom.comp_apply, ggKGTj_conj_WSL_apply] using hM
 
 theorem ggRealKGNeg_step_Y {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
     {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E)
@@ -204,7 +170,7 @@ private theorem ggRKN_map_algebraMap_fixed {K : Type} [Field K] [Finite K]
       Matrix.SpecialLinearGroup.map (algebraMap K (AlgebraicClosure K)) N := by
   ext i j
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-    hFr, ← map_pow, ggKGTj_pow_card']
+    hFr, ← map_pow, pow_natCard]
 
 private theorem ggRKN_phi_fixed {K : Type} [Field K] [Finite K] [CharP K 2]
     {Fr : AlgebraicClosure K →+* AlgebraicClosure K} (hFr : ∀ c, Fr c = c ^ Nat.card K)
@@ -316,7 +282,7 @@ theorem ggRealKGNeg_Lhat_le_range {τ : Tag} {K : Type} [Field K] [Finite K] [Ch
     CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 2 K
       (by norm_num) (Or.inr (by omega)) (Or.inr (by omega))
   have hperf : ⁅ψ.range, ψ.range⁆ = ψ.range :=
-    LayerFacts.ggCommutator_eq_of_isQuasisimple
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
       ((CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
         (MonoidHom.ofInjective hψinj)).mp hSL)
   have hXC : ψ.range ≤ adjointGroup τ (AlgebraicClosure K) := by
@@ -363,21 +329,6 @@ theorem ggRealKGNeg_Lhat_le_range {τ : Tag} {K : Type} [Field K] [Finite K] [Ch
     F.D.g0 = rootSL2 τ (AlgebraicClosure K) γ (ggRKN_phi P N)
   group
 
-theorem ggKGExcY_injective {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
-    {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E) :
-    Function.Injective (ggKGExcY F) := by
-  intro x y h
-  apply Subtype.ext
-  apply baseChangeGL_injective (algebraMap K (AlgebraicClosure K))
-  have h3 : F.D.g0 * ggKGExcY F x * F.D.g0⁻¹ = F.D.g0 * ggKGExcY F y * F.D.g0⁻¹ := by rw [h]
-  rw [ggKGExcY_apply, ggKGExcY_apply] at h3
-  calc baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL τ K)
-      = F.D.g0 * (F.D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL τ K) *
-          F.D.g0) * F.D.g0⁻¹ := by group
-    _ = F.D.g0 * (F.D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (y : ModGL τ K) *
-          F.D.g0) * F.D.g0⁻¹ := h3
-    _ = baseChangeGL (algebraMap K (AlgebraicClosure K)) (y : ModGL τ K) := by group
-
 theorem ggRealKGNegJ_eq_comap_rootRankOneGroup {τ : Tag} {K : Type} [Field K] [Finite K]
     {p : ℕ} {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E)
     (γ : Fin τ.rank → ℤ) :
@@ -409,7 +360,7 @@ private noncomputable def ggRKN_equiv_SL2 {τ : Tag} {K : Type} [Field K] [Finit
     (hFr : ∀ c, Fr c = c ^ Nat.card K) (hΦ : ∀ g, F.D.Φ g = Units.map (entrywiseHom Fr) g)
     {P : SL2 (AlgebraicClosure K)} (hPq : Matrix.SpecialLinearGroup.map Fr P = WSL * P) :
     ggRealKGNegJ F γ ≃* SL2 K :=
-  ((Subgroup.equivMapOfInjective (ggRealKGNegJ F γ) (ggKGExcY F) (ggKGExcY_injective F)).trans
+  ((Subgroup.equivMapOfInjective (ggRealKGNegJ F γ) (ggKGExcY F) (ggKGEj_Y_injective F)).trans
     (MulEquiv.subgroupCongr (ggRealKGNegJ_map_eq hτ F hγ hneg hq))).trans
     ((MonoidHom.ofInjective
       (f := (rootSL2 τ (AlgebraicClosure K) γ).comp (ggRKN_phi P))
@@ -437,7 +388,7 @@ theorem ggRealKGNegJ_dvd_card {τ : Tag} {K : Type} [Field K] [Finite K] [CharP 
   obtain ⟨Fr, hFr, hΦ⟩ := F.frob
   obtain ⟨P, hPq⟩ := ggRealKGNeg_exists_P hFr
   rw [Nat.card_congr (ggRKN_equiv_SL2 hτ F hγ hneg hq hFr hΦ hPq).toEquiv,
-    CFSG.Wreathed.CentralSL2.card_SL_two]
+    LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two]
   have h1 : Nat.card K + 1 ∣ Nat.card K ^ 2 - 1 := by
     have hsq : Nat.card K ^ 2 - 1 = (Nat.card K + 1) * (Nat.card K - 1) := by
       simpa using (Nat.sq_sub_sq (Nat.card K) 1)

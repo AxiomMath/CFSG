@@ -2,30 +2,14 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbOneSyl
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltK3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUp CFSG.Open Equiv
-
-theorem cbo_perfect_le_of_index_two {Γ : Type*} [Group Γ] {X₀ P : Subgroup Γ}
-    (hX₀ : X₀.index = 2) (hP : ⁅P, P⁆ = P) : P ≤ X₀ := by
-  have hcomm : ∀ g h : Γ, g * h * g⁻¹ * h⁻¹ ∈ X₀ := by
-    intro g h
-    have e1 := Subgroup.mul_mem_iff_of_index_two hX₀ (a := g * h) (b := g⁻¹ * h⁻¹)
-    have e2 := Subgroup.mul_mem_iff_of_index_two hX₀ (a := g) (b := h)
-    have e3 := Subgroup.mul_mem_iff_of_index_two hX₀ (a := g⁻¹) (b := h⁻¹)
-    have e4 : g⁻¹ ∈ X₀ ↔ g ∈ X₀ := ⟨fun h' => by simpa using X₀.inv_mem h', X₀.inv_mem_iff.mpr⟩
-    have e5 : h⁻¹ ∈ X₀ ↔ h ∈ X₀ := ⟨fun h' => by simpa using X₀.inv_mem h', X₀.inv_mem_iff.mpr⟩
-    have : g * h * (g⁻¹ * h⁻¹) ∈ X₀ := by
-      rw [e1, e2, e3, e4, e5]
-    simpa [mul_assoc] using this
-  have h1 : ⁅P, P⁆ ≤ X₀ := by
-    rw [Subgroup.commutator_le]
-    intro g _ h _
-    exact hcomm g h
-  rwa [hP] at h1
 
 theorem cbo_perfect_le_of_sup_pgroup {Γ : Type*} [Group Γ] [Finite Γ] {L T P : Subgroup Γ}
     (hL : L.Normal) (hT : IsPGroup 2 ↥T) (hLT : L ⊔ T = ⊤) (hP : ⁅P, P⁆ = P) : P ≤ L := by
@@ -60,12 +44,6 @@ theorem cbo_perfect_le_of_sup_pgroup {Γ : Type*} [Group Γ] [Finite Γ] {L T P 
 
 variable {V : Type} [CommGroup V] [Finite V] {Y X G T : Subgroup (MulAut V)} {t : MulAut V}
   {m : ℕ}
-
-omit [Finite V] in
-theorem cbo_commutator_subgroupOf_self {N P : Subgroup (MulAut V)} (hPN : P ≤ N)
-    (hperf : ⁅P, P⁆ = P) : ⁅P.subgroupOf N, P.subgroupOf N⁆ = P.subgroupOf N := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPN, hperf]
 
 omit [Finite V] in
 theorem cbo_conjClosure_normal (G Y : Subgroup (MulAut V)) :
@@ -108,7 +86,7 @@ theorem perfect_le_L {P : Subgroup (MulAut V)} (hPG : P ≤ G) (hP : ⁅P, P⁆ 
     rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.mpr c.L_le_G, inf_eq_left.mpr hTG, c.cfg.gen, Subgroup.map_top,
       Subgroup.range_subtype]
-  have hPp := cbo_commutator_subgroupOf_self hPG hP
+  have hPp := commutator_subgroupOf_perfect hPG hP
   have := cbo_perfect_le_of_sup_pgroup hLn hT2 hLT hPp
   intro x hx
   exact this (show (⟨x, hPG hx⟩ : ↥G) ∈ P.subgroupOf G from hx)
@@ -117,7 +95,7 @@ include c in
 theorem L_lt_G : conjClosure Y G < G := by
   obtain ⟨X₀, hX₀n, hX₀i, htX₀⟩ := c.exists_index_two
   refine lt_of_le_of_ne c.L_le_G fun hLG => ?_
-  have hperf := cbo_commutator_subgroupOf_self c.L_le_G c.L_perfect
+  have hperf := commutator_subgroupOf_perfect c.L_le_G c.L_perfect
   have hle := cbo_perfect_le_of_index_two hX₀i hperf
   have htop : (conjClosure Y G).subgroupOf G = ⊤ := by rw [hLG]; exact Subgroup.subgroupOf_self G
   rw [htop] at hle

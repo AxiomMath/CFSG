@@ -15,6 +15,7 @@ public meta import CFSG.Sporadic.Mathieu.M22
 public import CFSG.GH74.KGroups.M22Inputs
 public meta import CFSG.GH74.KGroups.M22Inputs
 public import Certificates.Certificate5127
+import Certificates.Kernel.KGroupsE.K5127
 
 public section
 
@@ -63,9 +64,6 @@ theorem conj_ok :
     conjWordsCheck [m22gA, m22gB] eg0 cws (elemsT QE) = true :=
   Certificates.certificate5127.2.2.2.1
 
-theorem indep_ok : indepCheck eg0 eg1 eg2 = true :=
-  Certificates.certificate5127.2.2.2.2.1
-
 theorem mem0_check : QE.sift eg0 0 = true :=
   Certificates.certificate5127.2.2.2.2.2.2.1
 
@@ -94,7 +92,7 @@ theorem cover_not_gen4_M22
   have hJ := center_quotient_eq_bot hperf hsimple
   obtain ⟨e⟩ := equiv_of_sporadic h
   have hcard : Nat.card QE.originalSubgroup = 16 := by rw [card_group QE QE_ok, QE_valid.2]
-  have hind := indepCheck_sound indep_ok
+  have hind := indepCheck_sound CertificateChecks.KernelKGroupsE.indep_5127K
   exact not_genLE4_of_double_cover hperf hZ2 hZ hJ (fun C _ _ hC ⟨eC⟩ =>
     not_genLE4_double_cover hC QP.originalSubgroup (eC.trans e) QE.originalSubgroup QE_le hcard
       (sqOneCheck_sound QE QE_ok QE_sq) eg0 (conj_of_words _ _ gens_mem QE QE_ok conj_ok) eg0 eg1 eg2

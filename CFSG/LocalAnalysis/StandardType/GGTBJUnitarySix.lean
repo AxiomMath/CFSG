@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJTwoNodeUnitarySixOriginal
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSU
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdSmall
 public import CFSG.LocalAnalysis.StandardType.GGTBJFamilyInputs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -14,21 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.Line63.H5 CFSG.ClassicalGroups.UnitaryFlag
 open scoped commutatorElement
-
-private theorem ggSix_comm_mul_left_central {G : Type*} [Group G] {a b z : G}
-    (hzb : z * b = b * z) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hz : z * b * z⁻¹ = b := by rw [hzb, mul_inv_cancel_right]
-  calc ⁅a * z, b⁆ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = ⁅a, b⁆ := by rw [hz]; simp only [commutatorElement_def]
-
-private theorem ggSix_comm_mul_right_central {G : Type*} [Group G] {a b w : G}
-    (hwa : w * a = a * w) : ⁅a, b * w⁆ = ⁅a, b⁆ := by
-  have hw : w * a⁻¹ * w⁻¹ = a⁻¹ := by
-    rw [(Commute.inv_right (show Commute w a from hwa)).eq, mul_inv_cancel_right]
-  calc ⁅a, b * w⁆ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = ⁅a, b⁆ := by rw [hw]; simp only [commutatorElement_def]
 
 theorem eq_of_map_redMk_eq_redMkL_range {G : Type} [Group G] [Finite G] {X J : Subgroup G}
     (hXp : commutator ↥X = ⊤) (hJX : J ≤ X)
@@ -59,8 +45,8 @@ theorem eq_of_map_redMk_eq_redMkL_range {G : Type} [Group G] [Finite G] {X J : S
       have hwX : w ∈ X := hw.1
       have hjX : j ∈ X := hJX hj
       have hj'X : j' ∈ X := hJX hj'
-      rw [ggSix_comm_mul_left_central (hz.2.1 _ (X.mul_mem hj'X hwX)),
-        ggSix_comm_mul_right_central (hw.2.1 j hjX), commutatorElement_def]
+      rw [commutator_mul_left_of_commute (hz.2.1 _ (X.mul_mem hj'X hwX)),
+        commutator_mul_right_of_commute (hw.2.1 j hjX), commutatorElement_def]
       exact J.mul_mem (J.mul_mem (J.mul_mem hj hj') (J.inv_mem hj)) (J.inv_mem hj')
 
 theorem ggResSideDatumLE3_of_redMk
@@ -183,7 +169,7 @@ theorem ggTBJNbr_unitarySix_of_label
   exact ggTBJUnitarySix_of_component hRig hH hLab hΛ (hH.2.2.1.2 y K hnb)
     (fun hN => four_le_card_ggGamma_of_unitary_six_side hRig hLB hH (Or.inr rfl) (by norm_num)
       hLab hΛ hpJ hN)
-    (Subgroup.zpowers_le.mpr hx) hcomp' (ggResHyp_J_ne_K hH)
+    (Subgroup.zpowers_le.mpr hx) hcomp' (SympMinus.sympMinus_J_ne_K hH)
 
 private theorem ggUnitarySix_label_eq {lab : LargeEvenLabel}
     (htag : lab.tag = .twA) (hr : lab.rank = 5) (hn : lab.n = 1) :

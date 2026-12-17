@@ -69,22 +69,27 @@ private theorem lwld_Ufun_tail {n b₀ : ℕ} (hn : b₀ ≤ n)
 
 private theorem lwld_word_embed {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b₀ ≤ n)
     (kb k₀ : Fin b₀) (ψγb : List (Option (Fin b₀))) (gb gRb : Option (Fin b₀) → ℤ)
-    (hgb : ggSWord (ggAttachCartan (CartanMatrix.D b₀) kb) ψγb (Pi.single (some k₀) 1) = gb)
-    (hgRb : ggSWordR (ggAttachCartan (CartanMatrix.D b₀) kb) ψγb
+    (hgb : ggSWord (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψγb
+        (Pi.single (some k₀) 1) = gb)
+    (hgRb : ggSWordR (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψγb
       (Pi.single (some k₀) 1) = gRb)
-    (hP1 : (∑ j, ggAttachCartan (CartanMatrix.D b₀) kb none j * gb j) = -2)
-    (hP2 : (∑ j, gRb j * ggAttachCartan (CartanMatrix.D b₀) kb j none) = -2)
+    (hP1 : (∑ j, ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb none j
+        * gb j) = -2)
+    (hP2 : (∑ j, gRb j * ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb
+        j none) = -2)
     {k : Fin n} (hk : k = ⟨n - b₀ + kb, by omega⟩) (m : ℕ) :
-    ggSWord (ggAttachCartan (CartanMatrix.D n) k)
+    ggSWord (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k)
         (ggAffineWord (ψγb.map (lwd_shift hn)) (lwd_shift hn (some k₀)) none m)
         (Pi.single none 1) =
       Pi.single none 1 - (2 * (m : ℤ)) • (Pi.single none 1 + lwd_extend hn gb) ∧
-    ggSWordR (ggAttachCartan (CartanMatrix.D n) k)
+    ggSWordR (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k)
         (ggAffineWord (ψγb.map (lwd_shift hn)) (lwd_shift hn (some k₀)) none m)
         (Pi.single none 1) =
       Pi.single none 1 - (2 * (m : ℤ)) • (Pi.single none 1 + lwd_extend hn gRb) := by
-  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan (CartanMatrix.D b₀) kb
-  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan (CartanMatrix.D n) k
+  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan
+      ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb
+  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan
+      ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k
   have hX : ∀ i j : Option (Fin b₀), Xn (lwd_shift hn i) (lwd_shift hn j) = Xb i j := by
     intro i j
     dsimp only [Xn, Xb]
@@ -259,21 +264,27 @@ private theorem lwld_cast_identity {n b₀ : ℕ} (hn : b₀ ≤ n) {p : ℕ}
 
 private theorem lwld_lineTest_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b₀ ≤ n)
     (kb k₀ jb : Fin b₀) (ψγb : List (Option (Fin b₀))) (gb gRb : Option (Fin b₀) → ℤ)
-    (hgb : ggSWord (ggAttachCartan (CartanMatrix.D b₀) kb) ψγb (Pi.single (some k₀) 1) = gb)
-    (hgRb : ggSWordR (ggAttachCartan (CartanMatrix.D b₀) kb) ψγb
+    (hgb : ggSWord (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψγb
+        (Pi.single (some k₀) 1) = gb)
+    (hgRb : ggSWordR (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψγb
       (Pi.single (some k₀) 1) = gRb)
     (hgRb_none : gRb none = 1)
-    (hP1 : (∑ j, ggAttachCartan (CartanMatrix.D b₀) kb none j * gb j) = -2)
-    (hP2 : (∑ j, gRb j * ggAttachCartan (CartanMatrix.D b₀) kb j none) = -2)
+    (hP1 : (∑ j, ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb none j
+        * gb j) = -2)
+    (hP2 : (∑ j, gRb j * ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb
+        j none) = -2)
     (hblock0 : ∀ u ∈ ggDRootList b₀,
-      12 % ggLWminors (lwld_Ublock (ggAttachCartan (CartanMatrix.D b₀) kb) gb gRb jb) u = 0)
+      12 % ggLWminors (lwld_Ublock
+          (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) gb gRb jb) u = 0)
     {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     {k : Fin n} (hk : k = ⟨n - b₀ + kb, by omega⟩) :
-    GGLineTest (ggAttachCartan (CartanMatrix.D n) k) p := by
+    GGLineTest (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k) p := by
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨by omega⟩
-  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan (CartanMatrix.D b₀) kb
-  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan (CartanMatrix.D n) k
+  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan
+      ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb
+  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan
+      ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k
   have hX : ∀ i j : Option (Fin b₀), Xn (lwd_shift hn i) (lwd_shift hn j) = Xb i j := by
     intro i j
     dsimp only [Xn, Xb]
@@ -330,44 +341,51 @@ private theorem lwld_lineTest_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b�
       ring
 
 private theorem lwld_hblock5_bool : (ggDRootList 5).all (fun u =>
-    decide (12 % ggLWminors (lwld_Ublock (ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩)
+    decide (12 % ggLWminors
+        (lwld_Ublock (ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩)
       lwd_gb5 lwd_gb5 ⟨1, by decide⟩) u = 0)) = true := by
   decide +kernel
 
 private theorem lwld_hblock5 : ∀ u ∈ ggDRootList 5,
-    12 % ggLWminors (lwld_Ublock (ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩)
+    12 % ggLWminors (lwld_Ublock
+        (ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩)
       lwd_gb5 lwd_gb5 ⟨1, by decide⟩) u = 0 := by
   intro u hu
   exact of_decide_eq_true ((List.all_eq_true.mp lwld_hblock5_bool) u hu)
 
 private theorem lwld_hblock8_bool : (ggDRootList 8).all (fun u =>
-    decide (12 % ggLWminors (lwld_Ublock (ggAttachCartan (CartanMatrix.D 8) ⟨7, by decide⟩)
+    decide (12 % ggLWminors
+        (lwld_Ublock (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨7, by decide⟩)
       lwd_gb8 lwd_gb8 ⟨7, by decide⟩) u = 0)) = true := by
   decide +kernel
 
 private theorem lwld_hblock8 : ∀ u ∈ ggDRootList 8,
-    12 % ggLWminors (lwld_Ublock (ggAttachCartan (CartanMatrix.D 8) ⟨7, by decide⟩)
+    12 % ggLWminors (lwld_Ublock
+        (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨7, by decide⟩)
       lwd_gb8 lwd_gb8 ⟨7, by decide⟩) u = 0 := by
   intro u hu
   exact of_decide_eq_true ((List.all_eq_true.mp lwld_hblock8_bool) u hu)
 
 private theorem lwld_hblock8a_bool : (ggDRootList 8).all (fun u =>
-    decide (12 % ggLWminors (lwld_Ublock (ggAttachCartan (CartanMatrix.D 8) ⟨6, by decide⟩)
+    decide (12 % ggLWminors
+        (lwld_Ublock (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨6, by decide⟩)
       lwd_gb8a lwd_gb8a ⟨6, by decide⟩) u = 0)) = true := by
   decide +kernel
 
 private theorem lwld_hblock8a : ∀ u ∈ ggDRootList 8,
-    12 % ggLWminors (lwld_Ublock (ggAttachCartan (CartanMatrix.D 8) ⟨6, by decide⟩)
+    12 % ggLWminors (lwld_Ublock
+        (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨6, by decide⟩)
       lwd_gb8a lwd_gb8a ⟨6, by decide⟩) u = 0 := by
   intro u hu
   exact of_decide_eq_true ((List.all_eq_true.mp lwld_hblock8a_bool) u hu)
 
 theorem ggLineTest_D_cell {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ}
     {c : Λ} {n : ℕ} (hn : 5 ≤ n) (e : Fin n ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) (hc : c = e ⟨n - 3, by omega⟩)
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+        (hc : c = e ⟨n - 3, by omega⟩)
     {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : GGLineTest (ggAttachCartan C c) p := by
   refine ggLineTest_of_equiv e
-    (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 3, by omega⟩)
+    (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 3, by omega⟩)
     (ggAttachCartan_map_equiv e hC hc) ?_
   exact lwld_lineTest_of_block (n := n) (b₀ := 5) (hb := by norm_num) (hn := hn)
     (kb := ⟨2, by decide⟩) (k₀ := ⟨0, by decide⟩) (jb := ⟨1, by decide⟩) (ψγb := lwd_psig5)
@@ -378,12 +396,12 @@ theorem ggLineTest_D_cell {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix 
 
 theorem ggLineTest_D_cell_one {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ}
     {b : Λ} {n : ℕ} (hn : 9 ≤ n) (e : Fin n ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j)
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
     (hb : b = e ⟨n - 2, by omega⟩ ∨ b = e ⟨n - 1, by omega⟩)
     {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : GGLineTest (ggAttachCartan C b) p := by
   rcases hb with hb | hb
   · refine ggLineTest_of_equiv e
-      (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 2, by omega⟩)
+      (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 2, by omega⟩)
       (ggAttachCartan_map_equiv e hC hb) ?_
     exact lwld_lineTest_of_block (n := n) (b₀ := 8) (hb := by norm_num)
       (hn := by omega) (kb := ⟨6, by decide⟩) (k₀ := ⟨0, by decide⟩) (jb := ⟨6, by decide⟩)
@@ -392,7 +410,7 @@ theorem ggLineTest_D_cell_one {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Mat
       (hP2 := lwd_hP2_8a) (hblock0 := lwld_hblock8a) (hp := hp) (h5 := h5)
       (k := ⟨n - 2, by omega⟩) (hk := Fin.ext (by simp only; omega))
   · refine ggLineTest_of_equiv e
-      (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 1, by omega⟩)
+      (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 1, by omega⟩)
       (ggAttachCartan_map_equiv e hC hb) ?_
     exact lwld_lineTest_of_block (n := n) (b₀ := 8) (hb := by norm_num)
       (hn := by omega) (kb := ⟨7, by decide⟩) (k₀ := ⟨0, by decide⟩) (jb := ⟨7, by decide⟩)

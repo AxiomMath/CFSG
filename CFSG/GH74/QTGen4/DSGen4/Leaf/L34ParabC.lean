@@ -13,8 +13,8 @@ theorem le_or_le_of_forall_mem_or_mem {G : Type*} [Group G] (A B E : Subgroup G)
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hEA, hEB⟩ := hcon
-  obtain ⟨x, hxE, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hEA
-  obtain ⟨y, hyE, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hEB
+  obtain ⟨x, hxE, hxA⟩ := not_le_iff_exists_mem_notMem.mp hEA
+  obtain ⟨y, hyE, hyB⟩ := not_le_iff_exists_mem_notMem.mp hEB
   have hxB : x ∈ B := (h x hxE).resolve_left hxA
   have hyA : y ∈ A := (h y hyE).resolve_right hyB
   rcases h (x * y) (E.mul_mem hxE hyE) with hxy | hxy

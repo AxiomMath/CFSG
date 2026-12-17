@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.CentralLift.ClassicalExactScalarCover
 public import CFSG.RankThree.CentralLift.ClassicalCenterTrivial
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem unitary_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 : 3 < 
   have hn3 : 3 ≤ n := hn
   have : Group.IsPerfect L := hL.1
   have : Fact p.Prime := ⟨hp⟩
-  have hker := ker_center_cover e
+  have hker := ker_quotientMap e
   obtain ⟨⟨_, -, -, -, -, -, hiso⟩, hD⟩ := unitary_exact_scalar_cover hp hp3 hℓ hℓodd hf hK hn3
     (Or.inl hpℓ) (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le (by rw [hker]; exact hZ)
@@ -37,7 +39,7 @@ theorem unitary_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 : 3 < 
   have hpn : p ∣ n := hpg.trans (Nat.gcd_dvd_left _ _)
   have hpq : p ∣ ℓ ^ f + 1 := hpg.trans (Nat.gcd_dvd_right _ _)
   have hn5 : p ≤ n := Nat.le_of_dvd (by omega) hpn
-  have h5 : 5 ≤ p := CFSG.RankThree.Classical.five_le_of_prime hp hp3
+  have h5 : 5 ≤ p := five_le_of_prime hp hp3
   have := sub_two_le_localRank_of_unitary hp hp3 hℓ hℓodd hf hK hn3 hpn hpq e
   omega
 
@@ -53,7 +55,7 @@ theorem omegaOdd_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 : 3 <
   · subst hpℓ
     have := four_mul_le_localRank_of_omegaOdd hp hp3 hf hK hn3 e
     omega
-  have hker := ker_center_cover e
+  have hker := ker_quotientMap e
   obtain ⟨⟨_, -, -, -, -, -, hiso⟩, hD⟩ := omegaOdd_exact_scalar_cover hp hp3 hℓ hℓodd hpℓ hf hK
     hn3 (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le (by rw [hker]; exact hZ)
@@ -75,7 +77,7 @@ theorem omegaMinus_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 : 3
   · subst hpℓ
     have := four_mul_le_localRank_of_omegaMinus hp hp3 hf hK hn4 hirr e
     omega
-  have hker := ker_center_cover e
+  have hker := ker_quotientMap e
   obtain ⟨⟨_, -, -, -, -, -, hiso⟩, hD⟩ := omegaMinus_exact_scalar_cover hp hp3 hℓ hℓodd hpℓ hf
     hK hn4 hirr (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le (by rw [hker]; exact hZ)

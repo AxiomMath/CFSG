@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod10B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,15 +15,6 @@ theorem one_two_oVecL : 1 ∈ oVecL ∧ 2 ∈ oVecL ∧ 3 ∈ oVecL ∧ 1 ∈ l2
 theorem oVecL_pn : ∀ d ∈ oVecL, pn d ∈ oPts ∧ ptSetEq (ptOf d) (ptOf (pn d)) = true := by decide
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
-
-omit [IsMulCommutative ↥V] in
-theorem R2_le_normalizer_L (h : Hyp1271 G T L V) :
-    R2 T L V ≤ Subgroup.normalizer (L : Set G) := by
-  have hLT : L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
-    sup_le Subgroup.le_normalizer h.hyp.normalizes
-  intro r hr
-  have hr1 : r ∈ L ⊔ pCoreOf 2 (L ⊔ T) := ((CFSG.LieType.BorelTits.pCoreOf_le 2 _) hr).1
-  exact sup_le Subgroup.le_normalizer ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hLT) hr1
 
 omit [Finite G] in
 theorem card_le_filter {C : Coding ↥V} {U : Subgroup G} (hUV : U ≤ V) {l : List ℕ}
@@ -42,11 +34,6 @@ theorem card_le_filter {C : Coding ↥V} {U : Subgroup G} (hUV : U ≤ V) {l : L
     Equiv.subtypeEquivRight fun c => by simp
   rw [Nat.card_congr e2, Nat.card_eq_finsetCard, List.toFinset_card_of_nodup (hl.filter _)] at hle
   exact hle
-
-omit [Finite G] in
-theorem card_map_conj (U : Subgroup G) (l : G) :
-    Nat.card ↥(U.map (MulAut.conj l).toMonoidHom) = Nat.card U :=
-  Subgroup.card_map_of_injective (MulAut.conj l).injective
 
 theorem exists_invol_of_corank_three
     (h1222 : Stmt12_2_2)
@@ -128,10 +115,10 @@ theorem eq_fixV_map {C : Coding ↥V} {U : Subgroup G} (hUV : U ≤ V) {y : MulA
   constructor
   · intro hg
     refine ⟨⟨g, hUV hg⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_fixV_zpowers]
+    rw [SetLike.mem_coe, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     exact (C.apply_eq_self_iff y _).2 (hfix _ hg)
   · rintro ⟨v, hv, rfl⟩
-    rw [SetLike.mem_coe, mem_fixV_zpowers] at hv
+    rw [SetLike.mem_coe, Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hv
     have hc := (C.apply_eq_self_iff y v).1 hv
     have := mem_of_fixCount_le hUV hfix hcard (C.cd_lt v) hc
     rwa [C.dc_cd] at this
@@ -174,7 +161,7 @@ theorem lemma12_7_10_four
   have h := hS.hyp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨C, hC⟩ := exists_std h1222 h
-  have hV2 := isPGroup_V' h
+  have hV2 := isPGroup_V h
   have hV64 := card_V h1222 h
   have hU8 : Nat.card U = 8 := by
     have e := E3.card_eq_two_pow_mul hV2 hUV
@@ -200,7 +187,7 @@ theorem lemma12_7_10_four
     left
     obtain ⟨l, hlL, hle⟩ := exists_conj_le_V2 h hC hUV hyL hk1 hk2 hkfix
     have hUl8 : Nat.card ↥(U.map (MulAut.conj l).toMonoidHom) = 8 :=
-      (card_map_conj U l).trans hU8
+      (card_map_mulAutConj U l).trans hU8
     have hcard2 : Nat.card ↥(V2 T L V) = 16 := (lemma12_7_2_four h1222 h).1.2
     have hUlV : U.map (MulAut.conj l).toMonoidHom ≤ V := hle.trans hV2V
     have hUl0 : U.map (MulAut.conj l).toMonoidHom ≠ ⊥ := fun hb => by
@@ -237,7 +224,7 @@ theorem lemma12_7_10_four
         have hN : m' * r⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
           Subgroup.mul_mem _ hm'N (Subgroup.inv_mem _ hr)
         refine Subgroup.mem_inf.2 ⟨Subgroup.mul_mem _ (Subgroup.mem_inf.1 hm').1
-          (Subgroup.inv_mem _ (R2_le_normalizer_L h hrR)), ?_⟩
+          (Subgroup.inv_mem _ (R2_le_M h hrR)), ?_⟩
         rw [← conjAct_eq_one' hN]
         have e1 : conjAct V ⟨m' * r⁻¹, hN⟩ =
             conjAct V ⟨m', hm'N⟩ * (conjAct V ⟨r, hr⟩)⁻¹ := by
@@ -254,7 +241,7 @@ theorem lemma12_7_10_four
         have hrN : r ∈ Subgroup.normalizer (V : Set G) :=
           (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (pof_le_normalizer h1222 h _) hr
         have hrc := (mem_autOn_R2_iff h1222 h hC _).1 (conjAct_mem_autOn hr hrN)
-        refine Subgroup.mem_inf.2 ⟨R2_le_normalizer_L h hr, ?_⟩
+        refine Subgroup.mem_inf.2 ⟨R2_le_M h hr, ?_⟩
         rw [Subgroup.mem_centralizer_iff]
         intro w hw
         have hwV := hUlV hw
@@ -272,7 +259,7 @@ theorem lemma12_7_10_four
       Subgroup.pow_mem _ (Subgroup.mem_inf.2 ⟨hmM, hmN⟩) k
     have hyi : y = conjAct V ⟨m ^ k, Subgroup.pow_mem _ hmN k⟩ := (conjAct_pow' hmN k).symm
     refine ⟨y, hkM, hyL, orderOf_eq_prime hk2 hk1, eq_fixV_map hUV hkfix (by rw [h8', hU8]),
-      m ^ k, hiMN, fun v => by rw [hyi, conjAct_val], le_antisymm ?_ ?_⟩
+      m ^ k, hiMN, fun v => by rw [hyi, SimsF5.tr_conjAct_apply], le_antisymm ?_ ?_⟩
     · intro m' hm'
       have hm'N := mem_normalizer_of_mem_inf_centralizer h1222 h hUV hU0 hm'
       have hm'M : conjAct V ⟨m', hm'N⟩ ∈ h.hyp.MVbar :=
@@ -323,7 +310,7 @@ theorem lemma12_7_10_five
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨C, hC⟩ := exists_std h1222 h
   have hct := cd_t_mem_oVecL h1222 h hC hS.t_mem hS.orbit_t
-  have hV2 := isPGroup_V' h
+  have hV2 := isPGroup_V h
   have hV64 := card_V h1222 h
   have hU8 : Nat.card U = 8 := by
     have e := E3.card_eq_two_pow_mul hV2 hUV
@@ -348,13 +335,13 @@ theorem lemma12_7_10_five
   have hyL : y ∉ autOn L V := by
     intro hyL
     obtain ⟨l, hlL, hle⟩ := exists_conj_le_V2 h hC hUV hyL hk1 hk2 hkfix
-    obtain ⟨w, hwU, hw⟩ := exists_oVecL_of_le_V2 h1222 h hC hle ((card_map_conj U l).trans hU8)
+    obtain ⟨w, hwU, hw⟩ := exists_oVecL_of_le_V2 h1222 h hC hle ((card_map_mulAutConj U l).trans hU8)
     exact hno (centralizer_le_of_conj hlL (centralizer_le_of_mem_oVecL hS hC.1 hct hwU hw))
   have hyn : C.cB y ∉ gm6 := fun hg => hyL ((hC.1.1 y).2 hg)
   have h8' := cert4_semi_fix8 _ hB hyn hBsq
   refine ⟨y, hkM, hyL, orderOf_eq_prime hk2 hk1, fun l hlL hact => ?_,
     eq_fixV_map hUV hkfix (by rw [h8', hU8])⟩
-  have hlN := L_le_normalizer h hlL
+  have hlN := L5.le_normalizer_V h hlL
   rw [Vt_eq_ptOf h1222 h hC.1 hS.t_mem, map_subG_ptOf hC.1 hlN hlL (C.cd_lt _)] at hact
   set d := (C.cB (conjAct V ⟨l, hlN⟩)).app (C.cd ⟨t, hS.t_mem⟩) with hdd
   have hLM : autOn L V ≤ h.hyp.MVbar := A4.autOn_mono (L_le_MV h)

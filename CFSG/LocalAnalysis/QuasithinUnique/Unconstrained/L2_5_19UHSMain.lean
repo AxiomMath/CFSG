@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19UHSFusion
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,10 +19,6 @@ open scoped commutatorElement
       (X ⊓ Subgroup.centralizer ({t} : Set G)) →
     PatHS X K t → Subgroup.center ↥X = ⊥ →
     ∀ u ∈ K, u * u = 1 → ∃ x ∈ X, x⁻¹ * t * x = t * u
-
-theorem card_alt_six' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem tabConjHS
     : TabConjHS := by
@@ -117,7 +115,7 @@ theorem tabConjHS
       Subgroup.card_map_of_injective θ.injective
     have h2 : Nat.card (K.subgroupOf X) = Nat.card K :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv
-    have h3 : Nat.card K = 360 := (Nat.card_congr e6.toEquiv).trans card_alt_six'
+    have h3 : Nat.card K = 360 := (Nat.card_congr e6.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     rw [h1, h2, h3]
   set s : PP := θ ⟨l, hl⟩ with hsdef
   have hs2 : s * s = 1 := by

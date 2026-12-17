@@ -23,19 +23,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem three_dvd_four_pow_sub_one (n : ℕ) : 3 ∣ 4 ^ n - 1 := by
-  have h : (1 : ℕ) ≡ 4 ^ n [MOD 3] := by
-    have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-    simpa using (h4.pow n).symm
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow n 4 (by norm_num))).mp h
-
-private theorem three_dvd_two_pow_two_mul_sub_one (n : ℕ) : 3 ∣ 2 ^ (2 * n) - 1 := by
-  have h : 2 ^ (2 * n) = 4 ^ n := by
-    rw [pow_mul]
-    norm_num
-  rw [h]
-  exact three_dvd_four_pow_sub_one n
-
 theorem isL2Square_bar2_K (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch)
     (hV : IsElemAbelian 2 c.V) (hA : KTab23a) (hd : KTab23d) (h4 : S23_4 D Ch)
     (hK : KOrdNatural) (hSO : KSchurO6p) (h1930 : H1930 D)
@@ -184,7 +171,7 @@ private theorem isMulCommutative_of_le_K (D : Data G) (Ch : Choice2011 G) (c : C
       (pRank_le_one_of_isL2_or_isSz (Or.inl hA) Nat.prime_three (by norm_num))
       (pRank_le_one_of_isL2_or_isSz (Or.inl hB) Nat.prime_three (by norm_num))
       φ hRkp hdisj
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
     (Subgroup.subgroupOfEquivOfLe hRK) hcomm
 
 private theorem pRank_three_sylow_eq_two (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch)
@@ -393,7 +380,7 @@ private theorem exists_prime_normalizer_le_M_of_dvd_card_K
     exact hp.ne_one hxord.symm
   have hxp : x ^ p = 1 := by rw [← hxord, pow_orderOf_eq_one]
   have hUp : IsPGroup p (Subgroup.zpowers x) :=
-    CFSG.RankThree.PartOne.StrongP.isPGroup_zpowers_of_pow_eq_one hxp
+    isPGroup_zpowers_four hxp
   refine hsp.normalizer_le (Subgroup.zpowers_ne_bot.mpr hxne) hUp ?_
   exact (Subgroup.zpowers_le.mpr hxK).trans (K_le_M c)
 
@@ -417,12 +404,6 @@ private theorem exists_isSylowOf_three_normalized_of_not_dvd_card_K
   obtain ⟨R, hRsyl, hBR⟩ :=
     CFSG.ABGTheoremB.exists_isSylowOf_normalized_of_coprime hp Nat.prime_three hBp hBNK hpdvd
   exact ⟨B, R, hBM, hBel, hBcard, hRsyl, hBR⟩
-
-private theorem pRank_eq_two_of_isElemAbelian {p : ℕ} (hp : p.Prime) {B : Subgroup G}
-    (hBel : IsElemAbelian p B) (hBcard : Nat.card B = p ^ 2) :
-    CFSG.Open.pRank p B = 2 := by
-  have hc := CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian hp hBel
-  exact Nat.pow_right_injective hp.one_lt (hc.symm.trans hBcard)
 
 private theorem le_centralizer_of_card_nine_of_isPGroup_sig {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hp3 : p ≠ 3) {B E : Subgroup G} (hBp : IsPGroup p B)
@@ -468,10 +449,10 @@ private theorem exists_conj_normalizer_le_gamma_of_mem_K
       Subgroup.normalizer (Subgroup.zpowers e : Set G) ≤ rankThreeGamma 1 3 E := by
   have hRcomm := isMulCommutative_of_le_K D Ch c hV hsq hRsyl.le hRsyl.isPGroup
   have hQp : IsPGroup 3 (Subgroup.zpowers x) :=
-    CFSG.RankThree.PartOne.StrongP.isPGroup_zpowers_of_pow_eq_one
+    isPGroup_zpowers_four
       (by rw [← hxord, pow_orderOf_eq_one])
   obtain ⟨k, hkK, hkQ⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf hRsyl
+    RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hRsyl
       (Subgroup.zpowers_le.mpr hxK) hQp
   let e : G := k⁻¹ * x * k
   have heR : e ∈ R := hkQ x (Subgroup.mem_zpowers x)
@@ -482,7 +463,7 @@ private theorem exists_conj_normalizer_le_gamma_of_mem_K
     rw [hEeq]
     exact mem_omega_one_of_order_three hRcomm heR heord
   have hAel : IsElemAbelian 3 (Subgroup.zpowers e) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← heord, pow_orderOf_eq_one])
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← heord, pow_orderOf_eq_one])
   have hAcard : Nat.card ↥(Subgroup.zpowers e) = 3 := by
     rw [Nat.card_zpowers, heord]
   exact ⟨k, e, hkK, rfl,

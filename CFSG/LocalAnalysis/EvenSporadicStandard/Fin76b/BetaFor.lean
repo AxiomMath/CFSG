@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64Glue
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -25,7 +27,7 @@ theorem BetaFor.of_hom {X : Type*} [Group X] [Finite X] {β : X} (hβ : orderOf 
       have hMn : ((fusionOddCore ↥(centralizer ({β} : Set X))).map π).Normal :=
         Subgroup.Normal.map hNn π hπ
       have hModd : Odd (Nat.card ((fusionOddCore ↥(centralizer ({β} : Set X))).map π)) :=
-        Odd.of_dvd_nat (odd_natCard_fusionOddCore ↥(centralizer ({β} : Set X)))
+        Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore ↥(centralizer ({β} : Set X)))
           (Subgroup.card_map_dvd _ π)
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
         ((fusionOddCore ↥(centralizer ({β} : Set X))).map π) with h | h
@@ -49,7 +51,7 @@ theorem BetaFor.of_hom {X : Type*} [Group X] [Finite X] {β : X} (hβ : orderOf 
           rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx]
         rw [h4] at h3
         omega
-      exact le_fusionOddCore hodd
+      exact M23Std.le_fusionOddCore_of_odd hodd
   refine ⟨hβ, ⟨?_⟩, ?_⟩
   · exact (QuotientGroup.quotientMulEquivOfEq hOker).trans
       (QuotientGroup.quotientKerEquivOfSurjective π hπ)

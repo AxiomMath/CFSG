@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowUnitaryCover
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotBasic
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphGlobal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -97,16 +99,16 @@ theorem nsRowGlobalQuot_of_coverType (hset : SeitzSetting G L) {m : ℕ} (hK : N
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {κ : Sp2mKind}
     (hκ : IsLinearUnitaryKind κ) (hcov : NsCoverType e κ) : NsRowGlobalQuot e t κ := by
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK, pow_one]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hLS : L ≤ nsGlobal e := le_nsGlobal hK hm e
   obtain ⟨hqs, hZ, hty⟩ := hcov
   have hperf : Group.IsPerfect (nsGlobal e) := hqs.1
   have hSperf : ⁅nsGlobal e, nsGlobal e⁆ = nsGlobal e := isPerfect_iff.mp hperf
   obtain ⟨τ, r, hτ, hr, hτm⟩ := exists_lieModel_of_isLinearUnitaryKind hκ hty
-  have hadm : StatedLieAdmissible τ r 2 1 := F4Pilot.statedLieAdmissible_of_lieModel hτm
+  have hadm : StatedLieAdmissible τ r 2 1 := LieModel.admissible hτm
   have hS : IsSimpleGroup (nsGlobal e ⧸ center (nsGlobal e)) := by
     rcases hτ with rfl | rfl
-    · exact LinearPilot.isSimpleGroup_of_lieModel_PSL hτm
+    · exact OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hτm
     · exact LinearPilot.isSimpleGroup_of_lieModel_PSU hτm
   have hna : ∃ a b : nsGlobal e ⧸ center (nsGlobal e), a * b ≠ b * a := hqs.2.2
   have hLm : LieModel L .PSp (m + 1) 2 1 := lieModel_of_mulEquiv_statedSp e hKc (by omega) (by
@@ -153,7 +155,7 @@ theorem nsRowGlobalQuot_of_coverType (hset : SeitzSetting G L) {m : ℕ} (hK : N
     have hXL : nsGlobal e ⧸ center (nsGlobal e) ≃* L :=
       (QuotientGroup.quotientMulEquivOfEq hZ1).trans
         (QuotientGroup.quotientBot.trans (MulEquiv.subgroupCongr heq))
-    have hLτ : LieModel L τ r 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv hXL hτm
+    have hLτ : LieModel L τ r 2 1 := LieModel.of_mulEquiv hXL hτm
     exact false_of_lieModel_ne_PSp (sp2mEvenTypeDetClassical (m + 1)) hLm
       (Or.inl (by rcases hτ with rfl | rfl <;> decide)) (by rcases hτ with rfl | rfl <;> decide)
       hadm hLτ
@@ -170,7 +172,7 @@ theorem nsRowGlobalQuot_of_coverType (hset : SeitzSetting G L) {m : ℕ} (hK : N
       ((MonoidHom.ofInjective hinjL).symm.trans (Subgroup.subgroupOfEquivOfLe hLS))
   let D : Subgroup (fixedSubgroup θq) := (L₀.map π).subgroupOf (fixedSubgroup θq)
   have eD : D ≃* L := (Subgroup.subgroupOfEquivOfLe hL₀q).trans eL
-  have hDm : LieModel D .PSp (m + 1) 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLm
+  have hDm : LieModel D .PSp (m + 1) 2 1 := LieModel.of_mulEquiv eD.symm hLm
   have hDq : IsQuasisimple D :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv
       (isComponent_top_of_lieModel_PSp hDm).1.1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.LocalTwin
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -287,11 +288,6 @@ theorem commutes_rankOne_of_cartan_eq_zero_of_longest {n : Fin D.rank → K}
 end OrthLongest
 
 section Perfect
-
-theorem range_le_commutator {A X : Type} [Group A] [Group X] (hA : Group.IsPerfect A)
-    (f : A →* X) : f.range ≤ ⁅f.range, f.range⁆ := by
-  have h : ⁅(⊤ : Subgroup A), ⊤⁆ = ⊤ := hA.commutator_eq_top
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, h]
 
 theorem linearBlockStandardPair_perfect {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F)
     {X : Type} [Group X] {W U V : Subgroup X} (h : LinearBlockStandardPair F W U V) :

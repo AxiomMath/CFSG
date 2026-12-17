@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviAutSU
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutSp
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerUDescent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -77,7 +79,7 @@ theorem map_yPsi_symm_rootSubgroup_single_two :
       ⟨f4OrbitXUnit k 2 c, f4OrbitXUnit_mem 2 c⟩ := fun c => by
     rw [MulEquiv.symm_apply_eq]
     exact Subtype.ext (E6Pilot.coe_yPsi_f4OrbitXUnit 2 c).symm
-  rw [rootSubgroup, E6Pilot.closure_subgroupOf_eq hS, MonoidHom.map_closure,
+  rw [rootSubgroup, closure_subgroupOf hS, MonoidHom.map_closure,
     MonoidHom.map_closure]
   congr 1
   ext g
@@ -112,7 +114,7 @@ theorem map_yPsi_symm_rootSubgroup_neg_single_two :
       ⟨f4OrbitYUnit k 2 c, f4OrbitYUnit_mem 2 c⟩ := fun c => by
     rw [MulEquiv.symm_apply_eq]
     exact Subtype.ext (E6Pilot.coe_yPsi_f4OrbitYUnit 2 c).symm
-  rw [rootSubgroup, E6Pilot.closure_subgroupOf_eq hS, MonoidHom.map_closure,
+  rw [rootSubgroup, closure_subgroupOf hS, MonoidHom.map_closure,
     MonoidHom.map_closure]
   congr 1
   ext g
@@ -193,8 +195,8 @@ theorem map_baseChangeGL_rootSubgroup_sup :
       exact subset_closure ⟨c, Or.inr (baseChangeGL_pinnedX ι _ c)⟩
   · refine (closure_le _).mpr ?_
     rintro _ ⟨c, rfl | rfl⟩
-    · exact ⟨_, mem_sup_left (subset_closure ⟨c, rfl⟩), baseChangeGL_pinnedX ι _ c⟩
-    · exact ⟨_, mem_sup_right (subset_closure ⟨c, rfl⟩), baseChangeGL_pinnedX ι _ c⟩
+    · exact ⟨_, Subgroup.mem_sup_left (subset_closure ⟨c, rfl⟩), baseChangeGL_pinnedX ι _ c⟩
+    · exact ⟨_, Subgroup.mem_sup_right (subset_closure ⟨c, rfl⟩), baseChangeGL_pinnedX ι _ c⟩
 
 theorem baseChangeGL_orbitTwo_x (c : k) :
     baseChangeGL (τ := .E6) ι (xUnit .E6 k 2 c * xUnit .E6 k 4 c) =
@@ -223,8 +225,8 @@ theorem map_baseChangeGL_orbitTwo_sup :
       exact subset_closure ⟨c, Or.inr (baseChangeGL_orbitTwo_y ι c)⟩
   · refine (closure_le _).mpr ?_
     rintro _ ⟨c, rfl | rfl⟩
-    · exact ⟨_, mem_sup_left (subset_closure ⟨c, rfl⟩), baseChangeGL_orbitTwo_x ι c⟩
-    · exact ⟨_, mem_sup_right (subset_closure ⟨c, rfl⟩), baseChangeGL_orbitTwo_y ι c⟩
+    · exact ⟨_, Subgroup.mem_sup_left (subset_closure ⟨c, rfl⟩), baseChangeGL_orbitTwo_x ι c⟩
+    · exact ⟨_, Subgroup.mem_sup_right (subset_closure ⟨c, rfl⟩), baseChangeGL_orbitTwo_y ι c⟩
 
 end BaseChange
 
@@ -465,13 +467,13 @@ theorem isAutConjIn_levi_uX (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
       (MulAut.conj (relWeylC σ (relWordUX ++ [2, 3, 1]))).toMonoidHom =
       ((uLevi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
         (MulAut.conj (relWeylC σ relWordUX)).toMonoidHom := by
-    rw [relWeylC_append, ← E6Pilot.map_conj_map_conj_eq_conj_mul,
-      map_conj_eq_self_of_mem (relWeylC_two_three_one_mem_uLevi σ)]
+    rw [relWeylC_append, ← Subgroup.map_conj_map_conj,
+      map_conj_self_of_mem (relWeylC_two_three_one_mem_uLevi σ)]
   have hJ : ((rootSL2A4 (algebraMap k K)).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
       (MulAut.conj (relWeylC σ (relWordUX ++ [2, 3, 1]))).toMonoidHom =
       (E6GraphLevi.thetaRankOneGroup (algebraMap k K)).subgroupOf
         (graphFixedRootGroup TwistTag.E6 K σ) := by
-    rw [← E6Pilot.subgroupOf_map_conj_eq_map_conj_subgroupOf
+    rw [← rckRPirg_subgroupOf_map_conj
       ((rootSL2A4_le_uLevi hf hk hK hσ).trans inf_le_right)]
     exact congrArg (fun H => H.subgroupOf (graphFixedRootGroup TwistTag.E6 K σ))
       (map_conj_rootSL2A4_eq _ h1 h2 (algebraMap k K))
@@ -493,12 +495,12 @@ theorem isAutConjIn_levi_uY (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
       (MulAut.conj (relWeylC σ (relWordUY ++ [3, 2]))).toMonoidHom =
       ((uLevi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
         (MulAut.conj (relWeylC σ relWordUY)).toMonoidHom := by
-    rw [relWeylC_append, ← E6Pilot.map_conj_map_conj_eq_conj_mul,
-      map_conj_eq_self_of_mem (relWeylC_three_two_mem_uLevi σ)]
+    rw [relWeylC_append, ← Subgroup.map_conj_map_conj,
+      map_conj_self_of_mem (relWeylC_three_two_mem_uLevi σ)]
   have hJ : ((pairSL2A3 (algebraMap k K)).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
       (MulAut.conj (relWeylC σ (relWordUY ++ [3, 2]))).toMonoidHom =
       (shortRankOneGroup (algebraMap k K)).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) := by
-    rw [← E6Pilot.subgroupOf_map_conj_eq_map_conj_subgroupOf
+    rw [← rckRPirg_subgroupOf_map_conj
       ((pairSL2A3_le_uLevi hf hk hK hσ).trans inf_le_right)]
     exact congrArg (fun H => H.subgroupOf (graphFixedRootGroup TwistTag.E6 K σ))
       (map_conj_pairSL2A3_eq _ h3 h4 h5 h6 (algebraMap k K))

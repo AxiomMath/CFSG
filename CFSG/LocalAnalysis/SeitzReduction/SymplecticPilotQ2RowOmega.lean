@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphLinear
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowMinusOut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem nsRowGlobal_of_sp2mKindType_omega (hset : SeitzSetting G L) {m : ℕ}
     (hκ : κ = .omegaPlus ∨ κ = .omegaMinus) (hty : Sp2mKindType (nsGlobal e) (m + 1) 1 κ) :
     NsRowGlobal e t κ := by
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK, pow_one]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   have hLS : L ≤ nsGlobal e := le_nsGlobal hK hm e
   obtain ⟨τ, hτ, hτm⟩ : ∃ τ : StatedLieTag, (τ = .POmegaPlus ∨ τ = .POmegaMinus) ∧
@@ -49,7 +50,7 @@ theorem nsRowGlobal_of_sp2mKindType_omega (hset : SeitzSetting G L) {m : ℕ}
     rcases hκ with rfl | rfl
     · exact ⟨_, Or.inl rfl, hty⟩
     · exact ⟨_, Or.inr rfl, hty⟩
-  have hadm : StatedLieAdmissible τ (m + 1 + 1) 2 1 := F4Pilot.statedLieAdmissible_of_lieModel hτm
+  have hadm : StatedLieAdmissible τ (m + 1 + 1) 2 1 := LieModel.admissible hτm
   have hS : IsSimpleGroup (nsGlobal e) := LinearPilot.isSimpleGroup_of_lieModel_POmega hτ hτm
   have hLm : LieModel L .PSp (m + 1) 2 1 := lieModel_of_mulEquiv_statedSp e hKc (by omega) (by
     intro h
@@ -99,7 +100,7 @@ theorem nsRowGlobal_of_sp2mKindType_omega (hset : SeitzSetting G L) {m : ℕ}
     have heq : nsGlobal e = L :=
       le_antisymm (std_perfect_le hset.standardSetting hOut htC ht hSperf hSt) hLS
     have hLτ : LieModel L τ (m + 1 + 1) 2 1 :=
-      LieType.CurtisTits.lieModel_of_mulEquiv (MulEquiv.subgroupCongr heq) hτm
+      LieModel.of_mulEquiv (MulEquiv.subgroupCongr heq) hτm
     exact false_of_lieModel_ne_PSp (sp2mEvenTypeDetClassical (m + 1)) hLm
       (Or.inl (by rcases hτ with rfl | rfl <;> decide)) (by rcases hτ with rfl | rfl <;> decide)
       hadm hLτ
@@ -107,7 +108,7 @@ theorem nsRowGlobal_of_sp2mKindType_omega (hset : SeitzSetting G L) {m : ℕ}
   let D : Subgroup (fixedSubgroup θ) := (L.subgroupOf (nsGlobal e)).subgroupOf (fixedSubgroup θ)
   have eD : D ≃* L :=
     (Subgroup.subgroupOfEquivOfLe hLS').trans (Subgroup.subgroupOfEquivOfLe hLS)
-  have hDm : LieModel D .PSp (m + 1) 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLm
+  have hDm : LieModel D .PSp (m + 1) 2 1 := LieModel.of_mulEquiv eD.symm hLm
   have hDq : IsQuasisimple D :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv
       (isComponent_top_of_lieModel_PSp hDm).1.1
@@ -141,7 +142,7 @@ theorem false_of_omegaPlusRow_of_subgroup (hset : SeitzSetting G L) {M : Subgrou
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (M : Set G) → g ∈ normalizer (M : Set G)) :
     False := by
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty
   have hI := (even_orthogonal_involutions_conjugate_into_semilinear_image M
     .POmegaPlus (Or.inl rfl) N f hC).1
@@ -159,10 +160,10 @@ theorem false_of_omegaPlusRow_of_subgroup (hset : SeitzSetting G L) {M : Subgrou
       Subtype.ext htt, map_one]
   have hαα : MulAut.congr ε θ * MulAut.congr ε θ = 1 := by rw [← map_mul, hθθ, map_one]
   have hαo : MulAut.congr ε θ ∉ inner (matrixProjectiveDerived (coordinateQuadPlus N K')) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hαfix : LieModel (fixedSubgroup (MulAut.congr ε θ)) .PSp m' 2 f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
   obtain ⟨Ψ, hΨ⟩ := exists_conj_eq_symmetryAut_of_lieModel_PSp hf1 hK' hn4 hreg.1 hreg.2 hE hconj
     hv _ hαα hαo hαfix
   have : IsSimpleGroup G := hset.1
@@ -184,7 +185,7 @@ theorem false_of_omegaMinusRow_of_subgroup (hset : SeitzSetting G L) {M : Subgro
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (M : Set G) → g ∈ normalizer (M : Set G)) :
     False := by
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty
   have hI := (even_orthogonal_involutions_conjugate_into_semilinear_image M
     .POmegaMinus (Or.inr rfl) N f hC).1
@@ -204,10 +205,10 @@ theorem false_of_omegaMinusRow_of_subgroup (hset : SeitzSetting G L) {M : Subgro
   have hαα : MulAut.congr ε θ * MulAut.congr ε θ = 1 := by rw [← map_mul, hθθ, map_one]
   have hαo : MulAut.congr ε θ ∉
       inner (matrixProjectiveDerived (coordinateQuadMinus N K' h1n b c)) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hαfix : LieModel (fixedSubgroup (MulAut.congr ε θ)) .PSp m' 2 f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
   obtain ⟨Ψ, hΨ⟩ := exists_conj_eq_symmetryAut_of_lieModel_PSp hf1 hK' hn4 hreg.1 hreg.2 hE hconj
     hv _ hαα hαo hαfix
   have htZ : t ∉ centralizer (M : Set G) := by
@@ -268,7 +269,7 @@ theorem unique_of_spTwoOmegaClassInput {κ : Sp2mKind} (hcls : SpTwoOmegaClassIn
     ∀ g : G, g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G) →
       g ∈ normalizer (nsGlobal e : Set G) := by
   intro g hg
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   obtain ⟨β, hβ⟩ := hcls G L hset n K hK hn e t ht hKt hroot hglob htN g hg
   exact mem_normalizer_nsGlobal_of_conj_mulAut hset hK (by omega) e ht hKt htN hg β hβ
@@ -284,7 +285,7 @@ theorem spTwoRowInput_omegaPlus_of_four_le (hkind : SpTwoOmegaKindInput .omegaPl
         centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t →
         (∀ k : Fin (n + 1), NsKindSp e t k .omegaPlus) → False := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hty : Sp2mKindType (nsGlobal e) (n + 1) 1 .omegaMinus :=
     hkind G L hset n K hK hn e t ht hKt hroot
@@ -301,7 +302,7 @@ theorem spTwoRowInput_omegaMinus_of_four_le (hkind : SpTwoOmegaKindInput .omegaM
         centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t →
         (∀ k : Fin (n + 1), NsKindSp e t k .omegaMinus) → False := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hty : Sp2mKindType (nsGlobal e) (n + 1) 1 .omegaPlus :=
     hkind G L hset n K hK hn e t ht hKt hroot

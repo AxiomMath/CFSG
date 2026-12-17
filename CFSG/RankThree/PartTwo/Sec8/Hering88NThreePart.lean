@@ -15,7 +15,7 @@ theorem factorization_card_range_of_not_dvd {A B : Type*} [Group A] [Group B] [F
   have hA : Nat.card A = Nat.card f.range * Nat.card f.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-  rw [hA, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [hA, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hker, add_zero]
 
 variable {G : Type} [Group G] [Finite G]
@@ -74,7 +74,7 @@ theorem factorization_card_inf_of_card_eq_two_mul {Q : Type*} [Group Q] [Finite 
   have hA : Nat.card (C.subgroupOf H) = Nat.card f.range * Nat.card f.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-  rw [← hC, hA, hker, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [← hC, hA, hker, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hrange, zero_add]
 
 end CFSG.RankThree.PartTwo.Sec8.Hering88N

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.InvolAbelian
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -142,7 +143,7 @@ theorem v_c : vOf u ŵ c = c⁻¹ := by
   have h1 : vOf u ŵ c ∈ fixS u := apply_mem_fixS_of_commute Z.v_comm hfixc
   rw [Z.fix_u] at h1
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-  have hvv := apply_apply_of_mul_self Z.v_sq c
+  have hvv := mulAut_apply_apply_of_mul_self Z.v_sq c
   rw [← hk, map_zpow, ← hk, ← zpow_mul] at hvv
   have h2 : c ^ ((k - 1) * (k + 1)) = 1 := by
     have : (k - 1) * (k + 1) = k * k - 1 := by ring
@@ -278,7 +279,7 @@ theorem conj_eq {t z : MulAut M} (ht : t * t = 1) (htc : t c = c)
   have hzb : ∀ b ∈ invS u, z b = b := by
     intro b hb
     rw [hzapp, hty b hb]
-    exact apply_apply_of_mul_self Z.y_sq b
+    exact mulAut_apply_apply_of_mul_self Z.y_sq b
   have hzx : ∀ b ∈ invS u, ∀ i : ℤ, z (b * c ^ i) = b * c ^ (-i) := by
     intro b hb i
     rw [apply_mul_zpow, hzb b hb, hzc, inv_zpow']

@@ -57,14 +57,6 @@ theorem rangeFromR_eq (k i : Nat) : rangeFromR k i = List.range' i k := by
 theorem rangeR_eq (k : Nat) : rangeR k = List.range k := by
   rw [rangeR, rangeFromR_eq, List.range_eq_range']
 
-theorem natBeq_eq (a b : Nat) : Nat.beq a b = (a == b) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq]
-  constructor
-  · exact Nat.eq_of_beq_eq_true
-  · intro h
-    subst h
-    exact Nat.beq_refl _
-
 theorem dotR_eq (v w : List Nat) : dotR v w = dotS v w := by
   induction v generalizing w with
   | nil => rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.PolyIndep
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.Interfaces
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 
@@ -214,8 +215,6 @@ private theorem eq2_sum_flatMap (g : (ℕ × ℕ) × Bool → ZMod 2) :
   | a :: L => by
     simp [List.flatMap_cons, eq2_sum_flatMap g L, add_assoc]
 
-private theorem eq2_two_eq_zero : ∀ a : ZMod 2, a + a = 0 := by decide
-
 theorem entry_sq_eq_one : pts.all (fun p => pts.all (fun r =>
     decide ((pts.countP fun q => entry p q && entry q r) % 2 = if p = r then 1 else 0))) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq]
@@ -246,7 +245,7 @@ theorem entry_sq_eq_one : pts.all (fun p => pts.all (fun r =>
     have hN : eq2A x (eq2Star z) = eq2A (eq2Star x) z := by
       unfold eq2A
       rw [eq2_cnt_comm x hx z hz]
-    rw [hN, eq2_two_eq_zero, zero_add]
+    rw [hN, two_add_self, zero_add]
     by_cases h1 : x = z
     · subst h1
       by_cases h2 : β = β''

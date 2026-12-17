@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectKB
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabEdge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -59,7 +60,7 @@ theorem dstarConnected_psu4 (M : Ih8Model p f Ω .PSU 4 e) (hΩ : HypOmegaMod p 
   have hLmem : ∀ i, L i ∈ M.cls := fun i => by
     refine M.fund_subset_cls hne hG2 hD4 ?_
     show (Phan.standardU (GaloisField p (2 * e)) p e 3 i).map φ.symm.toMonoidHom ∈ _
-    rw [hφ, muTab_map_equiv_symm_map]
+    rw [hφ, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
     exact ⟨_, Models.isLongRootSU2_range_blockEmb hK hp2 (by have := i.isLt; omega)⟩
   have hadj : ∀ i j : Fin 3, (j : ℕ) = i + 1 →
       dstarAdj Ω ((L i).map M.ψ) ((L j).map M.ψ) := fun i j hj =>

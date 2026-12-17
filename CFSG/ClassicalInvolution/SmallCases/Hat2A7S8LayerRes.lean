@@ -5,6 +5,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenL33
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Tight
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -69,7 +72,7 @@ theorem layerSet_conj (hΩ : HypOmegaGen Ω) {L : Subgroup G} (hL : L ∈ layerS
 theorem XMem.zpowers_le_trivialOnQuot (hΩ : HypOmegaGen Ω) (hx : x * x = 1) (h : XMem Ω x K) :
     Subgroup.zpowers x ≤ trivialOnQuot K := by
   obtain ⟨hK, hN, R, hR, hRx⟩ := h
-  have hV : IsPGroup 2 ↥(Subgroup.zpowers x) := isPGroup_zpowers_of_sq hx
+  have hV : IsPGroup 2 ↥(Subgroup.zpowers x) := isPGroup_zpowers_of_mul_self hx
   refine Subgroup.zpowers_le.mpr ⟨hN, fun k hk => ?_⟩
   exact Sec6Gen.centSylow hΩ hK hR hV
     (fun y hy => mem_normalizer_iff_conjSub_eq.mp (Subgroup.zpowers_le.mpr hN hy))
@@ -86,7 +89,7 @@ theorem XMem.axisResidual (hΩ : HypOmegaGen Ω) (hx : x * x = 1) (h : XMem Ω x
     have := hz.subnormal
     rwa [top_inf_eq] at this
   exact axisResidual_perfectResidual hz.perfect hz.mem hz.mul_self hzc hsub
-    (isPGroup_zpowers_of_sq hx) (XMem.zpowers_le_trivialOnQuot hΩ hx h)
+    (isPGroup_zpowers_of_mul_self hx) (XMem.zpowers_le_trivialOnQuot hΩ hx h)
 
 theorem XMem.isClassical2A7 (hΩ : HypOmegaGen Ω) (hx : x * x = 1) (h : XMem Ω x K) {z : G}
     (hz : Hat2A7.IsClassical2A7 ⊤ K z) :
@@ -157,8 +160,8 @@ theorem layerRes_omega4 (hΩ : HypOmegaGen Ω) (hcls : ∀ L ∈ Ω, ∃ u : G, 
       group
     rw [← h4]
     exact J.mul_mem (oddCoreOf_le_self J (hcomm h3).2) hj
-  have hJNK := le_normalizer_of_conj_mem hcK
-  have hKNJ := le_normalizer_of_conj_mem hcJ
+  have hJNK := HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward hcK
+  have hKNJ := HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward hcJ
   have hLJN : ∀ b ∈ layerRes x J, b ∈ Subgroup.normalizer (layerRes x K : Set G) := fun b hb =>
     mem_normalizer_layerRes (hJNK (hLJ hb).1) (hLJ hb).2
   have hLKN : ∀ a ∈ layerRes x K, a ∈ Subgroup.normalizer (layerRes x J : Set G) := fun a ha =>

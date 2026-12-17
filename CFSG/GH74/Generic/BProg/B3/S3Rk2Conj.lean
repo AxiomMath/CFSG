@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3Rk1Four
 public import CFSG.GH74.Generic.BProg.B2.FixFourS3
 public import CFSG.GH74.Generic.BProg.B2.Thm2Comp
 public import CFSG.GH74.Generic.BProg.B1.PilotS1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_conj_of_le_sup {O B B' : Subgroup G} (hB'O : B' ≤ normalizer (O
   let Q' : Subgroup Y := B.subgroupOf Y
   have hO'n : O'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hOY).2 hYN
   have hO'odd : Odd (Nat.card O') := by
-    rw [show Nat.card O' = Nat.card O from S3Rk1Four.card_subgroupOf_of_le hOY]
+    rw [show Nat.card O' = Nat.card O from LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hOY]
     exact hOodd
   have hB''2 : IsPGroup 2 B'' := hB'2.comap_subtype
   have hQ'2 : IsPGroup 2 Q' := hB2.comap_subtype
@@ -55,7 +57,7 @@ theorem exists_conj_of_le_sup {O B B' : Subgroup G} (hB'O : B' ≤ normalizer (O
     have hoP : o ∈ P := by
       have := P.mul_mem hp (P.inv_mem hbP)
       simpa using this
-    have := S3Rk1Four.eq_one_of_pGroup_of_odd hP hO'odd hoP ho
+    have := eq_one_of_two_odd hP hO'odd hoP ho
     rw [this, one_mul]
     exact hb
   let SB : Sylow 2 Y := ⟨B'', hB''2, fun {P} hP hle' => le_of_eq (hmax hP hle')⟩
@@ -64,8 +66,8 @@ theorem exists_conj_of_le_sup {O B B' : Subgroup G} (hB'O : B' ≤ normalizer (O
   have hScoe : (S : Subgroup Y) = MulAut.conj h • (B'' : Subgroup Y) := by
     rw [← hh, Sylow.coe_subgroup_smul]
   have hcardQ : Nat.card Q' = Nat.card B'' := by
-    rw [show Nat.card Q' = Nat.card B from S3Rk1Four.card_subgroupOf_of_le hle,
-      show Nat.card B'' = Nat.card B' from S3Rk1Four.card_subgroupOf_of_le hBY]
+    rw [show Nat.card Q' = Nat.card B from LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hle,
+      show Nat.card B'' = Nat.card B' from LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBY]
     exact hcard
   have hSc : Nat.card (S : Subgroup Y) = Nat.card B'' := by
     rw [hScoe]
@@ -104,7 +106,7 @@ theorem exists_conj_four {K E F : Subgroup G} (h3 : QShape3 (↥K ⧸ pPrimeCore
     (hFel : CFSG.IsElementaryAbelian 2 ↥F) (hF4 : Nat.card ↥F = 4) :
     ∃ k ∈ K, F.map (MulAut.conj k).toMonoidHom = E := by
   classical
-  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := TwoThin.card_pPrimeCoreOf_odd K
+  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 K)) := Stage2.Signalizer.L52Two.odd_card_O K
   set π : ↥K →* ↥K ⧸ pPrimeCore 2 ↥K := QuotientGroup.mk' (pPrimeCore 2 ↥K) with hπ
   set E' : Subgroup ↥K := E.subgroupOf K with hE'
   set F' : Subgroup ↥K := F.subgroupOf K with hF'
@@ -119,9 +121,9 @@ theorem exists_conj_four {K E F : Subgroup G} (h3 : QShape3 (↥K ⧸ pPrimeCore
   have hEtel : CFSG.IsElementaryAbelian 2 ↥(E'.map π) := CFSG.IsElementaryAbelian.map π
   have hFtel : CFSG.IsElementaryAbelian 2 ↥(F'.map π) := CFSG.IsElementaryAbelian.map π
   have hEt4 : Nat.card ↥(E'.map π) = 4 := by
-    rw [B1.PilotS1.card_map_eq_of_inj π E' (B2.Thm2Comp.eq_one_of_isPGroup hE'p), hE'4]
+    rw [card_map_of_forall_eq_one π E' (B2.Thm2Comp.eq_one_of_isPGroup hE'p), hE'4]
   have hFt4 : Nat.card ↥(F'.map π) = 4 := by
-    rw [B1.PilotS1.card_map_eq_of_inj π F' (B2.Thm2Comp.eq_one_of_isPGroup hF'p), hF'4]
+    rw [card_map_of_forall_eq_one π F' (B2.Thm2Comp.eq_one_of_isPGroup hF'p), hF'4]
   obtain ⟨gt, hgt⟩ := B2.FixFourS3.fourConj_shape3 _ h3 (F'.map π) (E'.map π) hFtel hFt4 hEtel hEt4
   obtain ⟨g', rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥K) gt
   have hle : F.map (MulAut.conj (g' : G)).toMonoidHom ≤ E ⊔ pPrimeCoreOf 2 K := by

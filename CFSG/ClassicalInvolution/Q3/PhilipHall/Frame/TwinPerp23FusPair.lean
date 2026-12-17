@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23FusLie
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf11Act
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,31 +18,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Q3.Q3NL CFSG.ClassicalInvolution.Balance.Bootstrap
   CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge CFSG.ClassicalInvolution.Disconnected
 open scoped commutatorElement
-
-theorem mem_sup_of_commutes {X : Type} [Group X] {A B : Subgroup X}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have h1 : a₂ * b₁ = b₁ * a₂ := h a₂ ha₂ b₁ hb₁
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [h1]
-      _ = a₁ * a₂ * (b₁ * b₂) := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have h1 : a * b = b * a := h a ha b hb
-    calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [h1]
-      _ = a⁻¹ * b⁻¹ := by group
 
 theorem sq_eq_one_of_central_q8 {X : Type} [Group X] {J : Subgroup X} (e : ↥J ≃* QuaternionGroup 2)
     {j : X} (hj : j ∈ J) (hc : ∀ y ∈ J, j * y = y * j) : j * j = 1 := by
@@ -103,7 +79,7 @@ theorem pair_section_false
   obtain ⟨hA₁, hA₂⟩ := pair_members_two hS h₁ h₂ hw₁ hw₂ hpair
   obtain ⟨e₁⟩ := hS.q8 J₁ h₁ J₁ ⟨le_rfl, hA₁, fun V' hV'K _ hKV' => le_antisymm hV'K hKV'⟩
   obtain ⟨e₂⟩ := hS.q8 J₂ h₂ J₂ ⟨le_rfl, hA₂, fun V' hV'K _ hKV' => le_antisymm hV'K hKV'⟩
-  obtain ⟨j, hj, j', hj', hzj⟩ := mem_sup_of_commutes hcomm (hsup (Subgroup.mem_top z))
+  obtain ⟨j, hj, j', hj', hzj⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsup (Subgroup.mem_top z))
   have hjc : ∀ y ∈ J₁, j * y = y * j := by
     intro y hy
     have h1 := hcentz y

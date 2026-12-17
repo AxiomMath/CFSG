@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZOdd
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZData
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoKF
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23ExU22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -43,7 +46,7 @@ theorem weak_of_hyp51At (hBel : IsElemAbelian 2 B) (hB8 : Nat.card B = 8) {d c :
     obtain ⟨hrd, hrC⟩ := Subgroup.mem_inf.mp hr
     have hbC := hBle hb
     have h1 : oddQuotMk c ⟨r, hrC⟩ ∈ involutionOddCore (oddQuotMk c ⟨d, hdC⟩) :=
-      oddQuotMk_mem_involutionOddCore hdC hrC (mul_self_eq_one_of_mem hBel hdB) hrd
+      oddQuotMk_mem_involutionOddCore hdC hrC (Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBel hdB) hrd
     have h3 := Subgroup.commutator_mem_commutator h1 (oddQuotMk_mem_modOdd hb hbC)
     rw [hmain, Subgroup.mem_bot] at h3
     have hcom := commutatorElement_mem_centralizer hrC hbC
@@ -58,7 +61,7 @@ theorem two_of_hyp51At (hBel : IsElemAbelian 2 B) (hB8 : Nat.card B = 8) {F : Su
     (hH : Hyp51At B a) :
     deltaCore F ⊓ Subgroup.centralizer ({a} : Set G) ≤ involutionOddCore a := by
   have hBle := le_centralizer_of_mem hBel ha
-  have hFsq : ∀ f ∈ F, f * f = 1 := fun f hf => mul_self_eq_one_of_mem hBel (hFB hf)
+  have hFsq : ∀ f ∈ F, f * f = 1 := fun f hf => Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBel (hFB hf)
   have hFt : Nat.card (modOdd a F) = 4 :=
     (card_modOdd_of_exponent_two (hFB.trans hBle) hFsq).trans hF4
   have hFtB : modOdd a F ≤ modOdd a B := by
@@ -89,32 +92,32 @@ theorem commutator_le_alphaOf_of_hyp51At (hB : IsElemAbelian 2 B) (hB8 : Nat.car
   have hweak : ∀ d ∈ D, d ≠ 1 →
       ⁅involutionOddCore α ⊓ Subgroup.centralizer ({d} : Set G), B⁆ ≤ involutionOddCore d :=
     fun d hd hd1 => weak_of_hyp51At hB hB8 hα hα1 (hDB hd) hd1 (hH d hd hd1)
-  have hcomm := comm_of_isElemAbelian hB
+  have hcomm := Quasithin.SimsF5.atElem_comm hB
   have hAel : IsElemAbelian 2 A :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 2 hB hAB
   have hDel : IsElemAbelian 2 D :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 2 hB hDB
-  have hAp : IsPGroup 2 A := isPGroup_two hAel
-  have hDp : IsPGroup 2 D := isPGroup_two hDel
-  have hBO := le_normalizer_involutionOddCore hB hα
+  have hAp : IsPGroup 2 A := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hAel
+  have hDp : IsPGroup 2 D := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hDel
+  have hBO := Q3.le_normalizer_involutionOddCore hB hα
   have hOodd : Odd (Nat.card (involutionOddCore α)) :=
     odd_card_oddCoreIn (Subgroup.centralizer ({α} : Set G))
   have hAO : A ≤ Subgroup.normalizer (involutionOddCore α : Set G) := fun x hx => hBO (hAB hx)
   have hJB := le_normalizer_commutator hB hAB hα
   set J : Subgroup G := ⁅involutionOddCore α, A⁆ with hJ
-  have hJle : J ≤ involutionOddCore α := commutator_le_self hAO
+  have hJle : J ≤ involutionOddCore α := burnsideC121_commutator_le hAO
   have hJodd : Odd (Nat.card J) := hOodd.of_dvd_nat (Subgroup.card_dvd_of_le hJle)
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := fun x hx => hJB (hAB hx)
   have hDJ : D ≤ Subgroup.normalizer (J : Set G) := fun x hx => hJB (hDB hx)
   have hJA : ⁅J, A⁆ = J := commutator_commutator_eq hAp hAO hOodd
   have hAJD : A ≤ Subgroup.normalizer ((⁅J, D⁆ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_commutator (hAJ hx) (le_normalizer_of_le hcomm hDB (hAB hx))
+    cf_mem_normalizer_commutator (hAJ hx) (y5x_le_normalizer_of_comm hcomm hDB (hAB hx))
   have hF7 : ⁅J ⊓ Subgroup.centralizer (D : Set G), A⁆ ≤ deltaCore D := by
     refine le_deltaCore fun d hd hd1 => ?_
     calc ⁅J ⊓ Subgroup.centralizer (D : Set G), A⁆
         ≤ ⁅involutionOddCore α ⊓ Subgroup.centralizer ({d} : Set G), B⁆ :=
           Subgroup.commutator_mono (le_inf (inf_le_left.trans hJle)
-            (inf_le_right.trans (centralizer_le_singleton hd))) hAB
+            (inf_le_right.trans (cent_le_cent_of_mem hd))) hAB
       _ ≤ involutionOddCore d := hweak d hd hd1
   have hF8 : ⁅J, D⁆ ≤ alphaOf D := by
     rw [commutator_eq_iSup_centralizer hDel hD4 hDJ hJodd]
@@ -123,7 +126,7 @@ theorem commutator_le_alphaOf_of_hyp51At (hB : IsElemAbelian 2 B) (hB8 : Nat.car
       Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x hx d (hDB hd))
     have hZB : B ≤ Subgroup.normalizer
         ((involutionOddCore α ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) : Set G) :=
-      fun x hx => mem_normalizer_inf (hBO hx) (Subgroup.le_normalizer (hdC x hx))
+      fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBO hx) (Subgroup.le_normalizer (hdC x hx))
     have hDZ := fun x (hx : x ∈ D) => hZB (hDB hx)
     have hZodd : Odd (Nat.card
         (involutionOddCore α ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G)) :=
@@ -158,7 +161,7 @@ theorem deltaCore_le_alphaOf_of_hyp51At (hB : IsElemAbelian 2 B) (hB8 : Nat.card
     (hH : ∀ d ∈ D, d ≠ 1 → Hyp51At B d) : deltaCore A ≤ alphaOf D := by
   have hDel : IsElemAbelian 2 D :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 2 hB hDB
-  have hDp : IsPGroup 2 D := isPGroup_two hDel
+  have hDp : IsPGroup 2 D := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hDel
   obtain ⟨z, hz, hz1⟩ := exists_ne_one_mem_inf hB8 hA4 hD4 hAB hDB
   have hDK : D ≤ Subgroup.normalizer ((deltaCore A : Subgroup G) : Set G) := fun x hx =>
     normalizer_deltaCore hB.1 hAB (hDB hx)
@@ -169,7 +172,7 @@ theorem deltaCore_le_alphaOf_of_hyp51At (hB : IsElemAbelian 2 B) (hB8 : Nat.card
   · refine (le_deltaCore fun d hd hd1 => ?_).trans (iInf_le_alphaOf D)
     calc deltaCore A ⊓ Subgroup.centralizer (D : Set G)
         ≤ deltaCore A ⊓ Subgroup.centralizer ({d} : Set G) :=
-          inf_le_inf_left _ (centralizer_le_singleton hd)
+          inf_le_inf_left _ (cent_le_cent_of_mem hd)
       _ ≤ involutionOddCore d := two_of_hyp51At hB hB8 hAB hA4 (hDB hd) hd1 (hH d hd hd1)
 
 theorem alphaOf_le_alphaOf_of_hyp51At (hB : IsElemAbelian 2 B) (hB8 : Nat.card B = 8)
@@ -222,7 +225,7 @@ theorem hyp51At_conj_of_quiet_witness {B : Subgroup G} (hB : IsElemAbelian 2 B) 
     (hq : ∀ L : Subgroup (OddQuot c), CFSG.IsComponent L →
       ∀ y ∈ L, oddQuotMk c ⟨d, hdC⟩ * y = y * oddQuotMk c ⟨d, hdC⟩) :
     Hyp51At B (g * c * g⁻¹) := by
-  have hB' : IsElemAbelian 2 (Generic.conjSub g⁻¹ B) := ExactLayer.isElemAbelian_conjSub hB g⁻¹
+  have hB' : IsElemAbelian 2 (Generic.conjSub g⁻¹ B) := BootRank3.isElemAbelian_two_conjSub hB g⁻¹
   have hmem : ∀ x : G, g * x * g⁻¹ ∈ B → x ∈ Generic.conjSub g⁻¹ B := fun x hx =>
     Generic.mem_conjSub_iff.mpr (by rwa [inv_inv])
   have h := hyp51At_of_quiet_witness hB' (hmem c hcB) (hmem d hdB) hc1 hd1 hdc hdC hq
@@ -256,7 +259,7 @@ theorem p23E8Z_t_quiet_at_e (hc : P23Cfg n Y R S t K' W u e g)
   have hc2 := ZTwo.hc2e_of hc
   have hzt : IsUniqueInvolution (tightCore R) t :=
     Inner.isUniqueInvolution_core (CoreData.of_S hc.std.perp.core).datum
-  obtain ⟨htC', htY, -⟩ := TwinDisc.isUniqueInvolution_secImg hΩ hc2 (ZTwo.twins_tq hc).1 hzt
+  obtain ⟨htC', htY, -⟩ := TwinDisc.isUniqueInvolution_secImg hΩ hc2 (p23_twin_tq hc).1 hzt
   have htb : ZTwo.tbar hc = QuotientGroup.mk' (classicalInvolutionOddCore ↥(coreHull (Om R) e))
       (⟨⟨t, htC'⟩, htY⟩ : ↥(coreHull (Om R) e)) := ZTwo.piE_mk hc ⟨⟨t, htC'⟩, htY⟩ _
   have hVn : ((AE.permHom 6).ker.map (AE.mkQ 6)).Normal :=
@@ -270,7 +273,7 @@ theorem p23E8Z_t_quiet_at_e (hc : P23Cfg n Y R S t K' W u e g)
       refine AE.Wr.ext (funext fun i => ?_) ?_
       · show a.vec i + a.vec (a.perm.symm i) = (0 : Fin 6 → ZMod 2) i
         rw [hperm]
-        exact AE.Wr.zmod_two_add_self _
+        exact zmod2_add_self _
       · show a.perm * a.perm = (1 : Equiv.Perm (Fin 6))
         rw [hperm, one_mul]
     have hk : (q : SecQ R e) * q ∈ D.φ.ker := by
@@ -295,7 +298,7 @@ theorem p23E8Z_t_quiet_at_e (hc : P23Cfg n Y R S t K' W u e g)
     rw [hz]
     exact ⟨AE.zOf (AE.emb β hβ), MonoidHom.mem_ker.mpr (AE.zOf_perm _), rfl⟩
   have hHs : IsSubnormal (coreHull (Om R) e) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (TwinExitPf6.normal_coreHull hΩ hc2).isSubnormal
   intro L hL
   exact TL4.quiet_of_inO2_sub hHs htY ⟨_, hPn, hP2, by rw [← htb]; exact htP⟩ L hL
@@ -348,7 +351,7 @@ theorem p23E8Z_mem_normalizer_alpha_te
   have hey : e * y = y * e := hZd.comm e hZd.he y hyZ
   have hconj : Generic.conjSub m (Subgroup.closure ({t, e} : Set Y)) =
       Subgroup.closure ({t, y} : Set Y) := by
-    rw [T7A.conjSub_closure_pair, hmt, hy]
+    rw [Asc77.conjSub_closure_pair, hmt, hy]
   have hA4 := T7A.isElemAbelian2_closure_pair ht2 he2 ht1 he1 het.symm hte
   have hD4 := T7A.isElemAbelian2_closure_pair ht2 hy2 ht1 hy1 hyt.symm hty
   have key : alphaOf (Subgroup.closure ({t, y} : Set Y)) =
@@ -430,14 +433,14 @@ theorem p23E8Z_mem_normalizer_alpha_te
         rwa [hmte] at h
       have hHA : ∀ a ∈ Subgroup.closure ({t, e} : Set Y), a ≠ 1 → Hyp51At B₃ a := by
         intro a ha ha1
-        rcases T8.mem_closure_pair_involutions ht2 he2 hte ha with h | h | h | h
+        rcases mem_closure_pair_of_comm ht2 he2 hte ha with h | h | h | h
         · exact absurd h ha1
         · rw [h]; exact v_t
         · rw [h]; exact v_e
         · rw [h]; exact v_te
       have hHD : ∀ d ∈ Subgroup.closure ({t, y} : Set Y), d ≠ 1 → Hyp51At B₃ d := by
         intro d hd hd1
-        rcases T8.mem_closure_pair_involutions ht2 hy2 hty hd with h | h | h | h
+        rcases mem_closure_pair_of_comm ht2 hy2 hty hd with h | h | h | h
         · exact absurd h hd1
         · rw [h]; exact v_t
         · rw [h]; exact v_y

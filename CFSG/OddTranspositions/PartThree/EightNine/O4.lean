@@ -75,7 +75,7 @@ private theorem pCore_two_FixK : CFSG.pCore 2 FixK = ⊥ := by
 theorem pCore_two_Yten_le_center : CFSG.pCore 2 Yten ≤ Subgroup.center Yten := by
   intro w hw
   have hle : (CFSG.pCore 2 Yten).map leftHomYten ≤ CFSG.pCore 2 FixK :=
-    CFSG.HardMathSupport.Cooperstein.Proving.le_pCore_of_normal_pGroup'
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup
       (Subgroup.Normal.map (CFSG.pCore_normal (p := 2) (G := Yten)) leftHomYten
         leftHomYten_surjective)
       ((CFSG.pCore_isPGroup (p := 2) (G := Yten)).map leftHomYten)

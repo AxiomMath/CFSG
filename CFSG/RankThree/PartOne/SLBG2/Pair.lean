@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.SRC.RankOneAux
 public import CFSG.RankThree.PartOne.SLBN.OddSum
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.RankThree.PartOne.SLBG2
 
 open Subgroup Matrix CFSG CFSG.SL2MinimalFaithful CFSG.RankThree.PartOne.SRC
 open scoped MatrixGroups
-
-theorem eq_one_of_sq_eq_one_of_pow_odd {G : Type*} [Group G] {x : G} {m : ℕ} (hm : Odd m)
-    (h2 : x ^ 2 = 1) (hx : x ^ m = 1) : x = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hx
-  exact hx
-
-theorem pow_five_of_mem_zpowers {G : Type*} [Group G] {a y : G} (ha : a ^ 5 = 1)
-    (hy : y ∈ Subgroup.zpowers a) : y ^ 5 = 1 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ha, _root_.one_zpow]
 
 section ThreeInvolutions
 
@@ -77,7 +68,7 @@ theorem exists_card_25 [Finite K] (hK : Nat.card K = 9) (ι : SL(2, K) × SL(2, 
     rw [injective_iff_map_eq_one]
     intro x hx
     have h1 : ι (x : SL(2, K) × SL(2, K)) = 1 := hx
-    exact Subtype.ext (eq_one_of_sq_eq_one_of_pow_odd (m := 5) (by decide) (hι _ h1) (hpow5 x))
+    exact Subtype.ext (eq_one_of_sq_of_pow_odd (n := 5) (by decide) (hι _ h1) (hpow5 x))
   refine ⟨PX.map ι, ?_⟩
   have hmap : PX.map ι = f.range := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -114,7 +105,7 @@ theorem exists_pair [CharP K 3] (hK : Nat.card K = 9) (ι : SL(2, K) × SL(2, K)
     have h1 : ι (uProd x) = 1 := hx
     have h2 := hι _ h1
     have h3 := uProd_pow_three x
-    exact uProd_injective (by rw [map_one]; exact eq_one_of_sq_eq_one_of_pow_odd (m := 3) (by decide) h2 h3)
+    exact uProd_injective (by rw [map_one]; exact eq_one_of_sq_of_pow_odd (n := 3) (by decide) h2 h3)
   have hb1 : b ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hb

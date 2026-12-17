@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Local.SecondCenterPlaneCharacteristicCentralizer
 public import CFSG.FeitThompson.Local.CentralProductPlaneCentralizer
 import CFSG.FeitThompson.Local.MaximalPlaneCentralizerPrimeTorsion
 import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -205,7 +206,7 @@ theorem isCyclic_planeCyclicFactor (hp : p.Prime) (hodd : Odd p) (hRp : IsPGroup
     two_le_elementaryAbelianPRank_of_not_isCyclic hp hodd (hRp.to_subgroup Y) hnc
   obtain ⟨H, ⟨f⟩⟩ := exists_subgroup_mulEquiv_of_elementaryAbelianPRank (p := p) (X := ↥Y) hp.one_lt
   have hHcard : Nat.card ↥H = p ^ elementaryAbelianPRank p ↥Y := by
-    rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+    rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
   have hmap : H.map Y.subtype ≤ centerTorsionBy R p := by
     intro x hx
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx

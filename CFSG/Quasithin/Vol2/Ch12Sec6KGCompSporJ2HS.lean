@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompSpor
 public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNineSporadic
+import Certificates.Kernel.LocalQT.SR.Nine
 
 public section
 
@@ -40,9 +41,9 @@ theorem exists_elemAbelian_nine_j2P :
     ∃ E : Subgroup ↥j2P, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   have e : ↥j2P ≃* NativeSporadic.J2 := j2PermEquiv.symm
   have h : ∃ E : Subgroup NativeSporadic.J2, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-    obtain ⟨E, hE, hcard⟩ := Id2519.exists_elemAbelian_nine_J2
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.j2_nine
     exact ⟨E, hE, by rw [hcard]; norm_num⟩
-  exact exists_elemAbelian_nine_of_mulEquiv (M := ↥j2P) (M' := NativeSporadic.J2) e h
+  exact A6.A6E9.exists_nine_of_mulEquiv (X := ↥j2P) (Y := NativeSporadic.J2) e h
 
 theorem Conf12626.not_j2
     {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
@@ -70,9 +71,9 @@ theorem exists_elemAbelian_nine_hsP :
     ∃ E : Subgroup ↥hsP, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   have e : ↥hsP ≃* NativeSporadic.HS := hsPermEquiv.symm
   have h : ∃ E : Subgroup NativeSporadic.HS, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-    obtain ⟨E, hE, hcard⟩ := Id2519.exists_elemAbelian_nine_HS
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.hs_nine
     exact ⟨E, hE, by rw [hcard]; norm_num⟩
-  exact exists_elemAbelian_nine_of_mulEquiv (M := ↥hsP) (M' := NativeSporadic.HS) e h
+  exact A6.A6E9.exists_nine_of_mulEquiv (X := ↥hsP) (Y := NativeSporadic.HS) e h
 
 theorem Conf12626.not_hs
     {Q : Type} [Group Q]

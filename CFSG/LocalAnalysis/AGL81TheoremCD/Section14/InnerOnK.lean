@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFactL34FixedPoints
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.L34Lift
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_commute_of_conj_mem_pPrimeCore {K : Subgroup G} {e k : G}
   have hOKleK : OK ≤ K := Subgroup.map_subtype_le _
   have hOKleX : OK ≤ X := hOKleK.trans Subgroup.le_normalizer
   have hXnormOK : X ≤ Subgroup.normalizer (OK : Set G) :=
-    CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := G) K
+    normalizer_le_normalizer_map_characteristic (G := G) K
       (CFSG.pPrimeCore 3 ↥K)
   have hNnormal : N.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hOKleX).mpr hXnormOK
@@ -111,7 +112,7 @@ theorem mem_map_subgroupOf_of_conj_eq {M E H : Subgroup G} (hdata : HypCGen G M 
     hdata.E_le_H.trans (hK 3 E H hdata)
   have hpow : e ^ 3 = 1 := hdata.elem.2 e he
   have he3 : IsPGroup 3 (Subgroup.zpowers e) :=
-    (CFSG.Open.isElemAbelian_zpowers hpow).isPGroup
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hpow).isPGroup
   obtain ⟨c, hcK, hce, hcO⟩ :=
     exists_commute_of_conj_mem_pPrimeCore (K := kSub 3 M H) (hEN he) he3 hk h
   have hcM : c ∈ M := by
@@ -167,7 +168,7 @@ theorem actStar_eq_one_iff_mem_pPrimeCore {J : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let O : Subgroup G := (CFSG.pPrimeCore 3 ↥J).map J.subtype
   have hNO : Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (O : Set G) :=
-    CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := G) J
+    normalizer_le_normalizer_map_characteristic (G := G) J
       (CFSG.pPrimeCore 3 ↥J)
   constructor
   · intro h
@@ -237,7 +238,7 @@ theorem commutator_mem_pPrimeCore_of_actStar_eq_one {J : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let O : Subgroup G := (CFSG.pPrimeCore 3 ↥J).map J.subtype
   have hNO : Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (O : Set G) :=
-    CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic (G := G) J
+    normalizer_le_normalizer_map_characteristic (G := G) J
       (CFSG.pPrimeCore 3 ↥J)
   have h1 := actStar_mk J n x
   rw [h, MulAut.one_apply] at h1

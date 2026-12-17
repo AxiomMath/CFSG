@@ -31,7 +31,7 @@ theorem card_over
     have heq : T = QT0.originalSubgroup :=
       (Subgroup.eq_of_le_of_card_ge hT0 (by rw [h, card_QT0])).symm
     exact hwT0 (heq ▸ hw)
-  rw [card_QA45, hn] at h1
+  rw [RankThree.GF2n.Parrott.card_QA45, hn] at h1
   rw [card_QT0, hn] at h2
   rw [hn] at h3 ⊢
   have hle : 2 ^ n ≤ 51840 := Nat.le_of_dvd (by norm_num) h1

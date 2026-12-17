@@ -35,7 +35,7 @@ theorem pPrimeCoreOf_centralizer_le_normalizer {x y : G} {K : Subgroup G}
   have hZX : Z ≤ X := fun z hz => by
     rw [hXdef, mem_centralizer_singleton_iff]
     exact ((hZmem z).1 hz).1
-  have hwZ : w ∈ Z := TwoThin.pPrimeCoreOf_le Z hwW
+  have hwZ : w ∈ Z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Z hwW
   have hwX : w ∈ X := hZX hwZ
   obtain ⟨c, hcK, hc2, hcy⟩ := exists_involution_comm hy2 hyN (even_card_of_isPCompIn hK)
   have hcX : c ∈ X := hK.1 hcK
@@ -77,7 +77,7 @@ theorem pPrimeCoreOf_centralizer_le_normalizer {x y : G} {K : Subgroup G}
     group
   have hg2 : ((w * c * w⁻¹) * c) ^ 2 ∈ pPrimeCoreOf 2 K' := by rw [← hcomm]; exact ht
   have hodd : Odd (orderOf ((w * c * w⁻¹) * c)) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd Z) (Subgroup.orderOf_dvd_natCard _ hg)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O Z) (Subgroup.orderOf_dvd_natCard _ hg)
   obtain ⟨m, hm⟩ := hodd
   have hgO : (w * c * w⁻¹) * c ∈ pPrimeCoreOf 2 K' := by
     have h1' : ((w * c * w⁻¹) * c) ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one _
@@ -93,7 +93,7 @@ theorem pPrimeCoreOf_centralizer_le_normalizer {x y : G} {K : Subgroup G}
     have e : c = (w * c * w⁻¹) * ((w * c * w⁻¹) * c) := by
       rw [← mul_assoc, hc'sq, one_mul]
     rw [e]
-    exact K'.mul_mem hc'K' (TwoThin.pPrimeCoreOf_le K' hgO)
+    exact K'.mul_mem hc'K' (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K' hgO)
   obtain ⟨-, -, hcomm2⟩ := h2 hcK'
   refine hZ c hcK hc2 fun l hl => ?_
   have := (pPrimeCoreOf 2 K).inv_mem (hcomm2 l hl)

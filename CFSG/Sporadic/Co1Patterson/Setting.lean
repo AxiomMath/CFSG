@@ -98,7 +98,7 @@ theorem notWeaklyClosed (h35 : AschbacherSmith35Input)
 theorem isConj_of_mem_QG (h : PattersonCo1Hyp X t) (hw : NotWeaklyClosed h) {u : X}
     (hu : u ∈ (setting h).QG) (hu2 : orderOf u = 2) : IsConj t u := by
   obtain ⟨g, hg, hne⟩ := hw
-  have h8 := finrank_Qt_of_width_four _ (width_setting h)
+  have h8 := AS35QCo.finrank_eq_eight _ (width_setting h)
   exact isConj_of_mem_QG_of_omega (setting h) (by omega) (Mbar_map_eq_omega h) hg hne hu hu2
 
 theorem exists_swap (h : PattersonCo1Hyp X t) (hw : NotWeaklyClosed h) {u : X}

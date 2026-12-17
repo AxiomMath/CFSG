@@ -12,13 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_inCalWStar_of_hyp125 (D : Data G) {V₀ V : Subgroup G}
-    (hV : Hyp125 D V₀ V) (h0 : V₀ = ⊥) : InCalWStar D.M D.T V := by
-  rcases hV.1 with ⟨hW, -⟩ | ⟨hV0, -, -⟩
-  · exact hW
-  · rw [h0] at hV0
-    exact absurd rfl hV0.1.1
-
 theorem s16h_false_of_mixed_beta (D : Data G) (S : s16h_Std D) {V L : Subgroup G}
     (h : Setting16 D ⊥ V L) (hs : s15 D.M ⊥ V h.hyp151.isElemAbelian L = 2) {q : ℕ}
     (hq : q ∈ D.sig) {e : G} (heM : e ∈ D.M) (heq : e ^ q = 1)
@@ -105,8 +98,8 @@ theorem s16h_false_of_mixed_beta (D : Data G) (S : s16h_Std D) {V L : Subgroup G
   have hcG := s16h_cG_of_hc D h hc
   have hW : InCalW D.M D.T Y :=
     s16h_inCalW_of_mixed D S.h61 hB hq heM heq heZ₁ heZ₂ hcG
-  have hStar : InCalWStar D.M D.T V := s16h_inCalWStar_of_hyp125 D hV125 rfl
-  have hle : Y ≤ V := s15_Infra_v1Sub_le hV125 hV
+  have hStar : InCalWStar D.M D.T V := S17.inCalWStar_of_hyp125 D hV125 rfl
+  have hle : Y ≤ V := s15_LP_v1Sub_le hV125 hV
   have hYV : Y = V := hStar.2 Y hW hle
   exact (s16h_v1Sub_ne_V D h hLbar) hYV
 

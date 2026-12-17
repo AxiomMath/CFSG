@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.OutLocalQ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,11 +14,6 @@ open Subgroup CFSG.EvenSporadicStandard.Solomon78 Cover
 section
 
 variable {H : Type} [Group H]
-
-theorem twoAdic_subgroupOf {L K : Subgroup H} (hKL : K ≤ L) :
-    twoAdic (K.subgroupOf L) = twoAdic K := by
-  unfold twoAdic
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv]
 
 theorem subgroupOf_inf_centralizer {L K : Subgroup H} {z : ↥L} :
     K.subgroupOf L ⊓ centralizer ({z} : Set ↥L) =
@@ -46,7 +43,7 @@ theorem outFacts_of_quotient (hodd : Odd (Nat.card (center ↥L)))
   have hLtop : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := by
     rw [← _root_.commutator_def]
     exact Group.isPerfect_def.1 hLperf
-  have hu'2 : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf hu2)
+  have hu'2 : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
   have hKu' : ∀ k ∈ K.subgroupOf L, k * (⟨u, hu⟩ : ↥L) = ⟨u, hu⟩ * k := fun k hk =>
     Subtype.ext (hKu k (Subgroup.mem_subgroupOf.1 hk))
   obtain ⟨huK, hZ, hfuse, hnorm, zt, hzt, hzt2, hzt1, hztm, ⟨lt, -, hltconj⟩, hnoconj, hgen⟩ := F

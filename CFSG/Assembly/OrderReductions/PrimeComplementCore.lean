@@ -16,6 +16,9 @@ public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.StrongEmbeddingInheritance
 public import CFSG.Assembly.OrderReductions.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -39,7 +42,7 @@ theorem primeComplement_sup {group : Type*} [Group group] [Finite group]
     rw [QuotientGroup.ker_mk', Nat.card_congr
       (Subgroup.subgroupOfEquivOfLe (show first ≤ first ⊔ second from le_sup_left)).toEquiv]
     exact first_coprime
-  rw [← CFSG.OrderReductions.StrongEmbeddingInheritance.map_card_mul_kernel_card projection (first ⊔ second),
+  rw [← map_card_mul_kernel_card projection (first ⊔ second),
     (Fact.out : Nat.Prime prime).dvd_mul]
   exact not_or.mpr ⟨image_coprime, kernel_coprime⟩
 
@@ -126,7 +129,7 @@ theorem primeComplement_preimage {source target : Type*}
       Nat.card (homomorphism.ker.subgroupOf (subgroup.comap homomorphism)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe kernel_le).toEquiv]
     exact kernel_coprime
-  rw [← CFSG.OrderReductions.StrongEmbeddingInheritance.map_card_mul_kernel_card homomorphism
+  rw [← map_card_mul_kernel_card homomorphism
     (subgroup.comap homomorphism), (Fact.out : Nat.Prime prime).dvd_mul]
   exact not_or.mpr ⟨image_coprime, internal_kernel_coprime⟩
 
@@ -152,7 +155,7 @@ theorem normal_subgroup_core_map_le {group : Type*} [Group group] [Finite group]
     (prime : ℕ) [Fact (Nat.Prime prime)] (normal : Subgroup group) [normal.Normal] :
     (primeComplementCore prime normal).map normal.subtype ≤ primeComplementCore prime group := by
   have : ((primeComplementCore prime normal).map normal.subtype).Normal :=
-    CFSG.OrderReductions.OddCore.characteristic_subgroup_map_normal normal (primeComplementCore prime normal)
+    normal_map_subtype_of_characteristic normal (primeComplementCore prime normal)
   apply normal_le_primeComplementCore prime
   rw [Subgroup.card_map_of_injective Subtype.val_injective]
   exact primeComplementCore_coprime prime normal

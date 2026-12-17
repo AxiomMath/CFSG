@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2TwoProofOddB
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 

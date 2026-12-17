@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_singular_of_three_le_odd [Finite K] [FiniteDimensional K V] (h2 :
   · intro h
     have h' : (∑ i, c i • z i : S) = 0 := Subtype.ext h
     exact hc0 (funext fun i => (Fintype.linearIndependent_iff.mp hli c h') i)
-  · rw [polarBilin_apply_apply, polar_self_eq_two_mul] at hc
+  · rw [polarBilin_apply_apply, Solomon.Coordinator.LBID4.polar_self_eq] at hc
     have := (mul_eq_zero.mp hc).resolve_left h2
     simpa using this
 

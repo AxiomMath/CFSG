@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedInf
 public import CFSG.ClassicalGroups.F2Swap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -123,7 +124,7 @@ theorem ElemMatrixIso.exists_mulVec_eq_smul [Finite K] [CharP K 2] (E : ElemMatr
 theorem ElemMatrixIso.LomGL_sup_eq (E : ElemMatrixIso Q X) (hQ : (polarBilin Q).Nondegenerate)
     {u u' : ι → K} (hu : Q u = 0) (hu' : Q u' = 0) (huu' : polar Q u u' ≠ 0) :
     E.LomGL u ⊔ E.LomGL u' = X := by
-  have h := CFSG.ClassicalGroups.F2Swap.sup_subgroupOf_eq_top (rootGroup_le_elementaryGroup Q u)
+  have h := sup_subgroupOf_eq_top_of_sup_eq (rootGroup_le_elementaryGroup Q u)
     (rootGroup_le_elementaryGroup Q u') (rootGroup_sup_eq_elementaryGroup hQ hu hu' huu')
   show matrixOf X E.equiv (Lom Q u) ⊔ matrixOf X E.equiv (Lom Q u') = X
   rw [← matrixOf_sup]

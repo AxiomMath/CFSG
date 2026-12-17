@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.OrthGoodSingle
 public import CFSG.RankThree.PartOne.S11d.OrthRational
 public import CFSG.RankThree.PartOne.K159.Klein
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -74,26 +75,10 @@ section Models
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
 
-omit [Finite K] in
-theorem center_SL4_eq_bot {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) F) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 4 = 0 := by
-      linear_combination hr + (1 - 2 * r ^ 3 + 3 * r ^ 2 - 2 * r) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h0)
-  subst hr1
-  ext1
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
-
 noncomputable def statedSL4EquivStatedProj {F : Type} [Field F] [CharP F 2] :
     ↥(StatedSL 4 F) ≃* StatedProj (StatedSL 4 F) :=
   (specialLinearGroupEquivStatedSL 4 F).symm.trans
-    (((QuotientGroup.quotientMulEquivOfEq center_SL4_eq_bot).trans
+    (((QuotientGroup.quotientMulEquivOfEq K159.Klein.center_sl4_eq_bot).trans
       QuotientGroup.quotientBot).symm.trans (projectiveSpecialLinearGroupEquivStatedProj 4 F))
 
 noncomputable def orthDerivedEquivCommutator {W : Type*} [AddCommGroup W] [Module K W]
@@ -122,7 +107,7 @@ theorem lieModel_fixedComponentImage_six (hQ : (polarBilin Q).Nondegenerate) [No
     exact (Subgroup.map_eq_bot_iff_of_injective _ φ₁.injective).mp h1
   let φ : ↥(fixedComponentImage Q x) ≃* ↥(StatedSL 4 K) :=
     φ₁.trans ((orthDerivedEquivCommutator _).symm.trans κ)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (centerQuotientEquivSelf hZG).symm
+  exact Blueprint.LieModel.of_mulEquiv (centerQuotientEquivSelf hZG).symm
     ((lieModel_classical_iff (by decide)).mpr ⟨⟨Nat.prime_two, hf, by norm_num,
       fun hc => absurd (Prod.mk.inj hc).1 (by norm_num),
       fun hc => absurd (Prod.mk.inj hc).1 (by norm_num)⟩, K, inferInstance, inferInstance, hcard,

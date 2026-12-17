@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -219,7 +220,7 @@ theorem exists_conj_not_mem_zpowers_suzukiGroup (ha : 1 ≤ a)
     (by rw [Nat.card_zpowers, hp]; norm_num)).exists_le_sylow
   have hpP : p ∈ P := hP (mem_zpowers p)
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (suzukiGroup a K) P₀ P
-  have hp₀U : g⁻¹ * p * g ∈ suzukiU a K := (CFSG.RankThree.mem_smul_sylow_iff P₀ g p).1 hpP
+  have hp₀U : g⁻¹ * p * g ∈ suzukiU a K := (mem_sylow_smul_iff_inv_mul_mul_mem P₀ g p).1 hpP
   have hφp : MulAut.conj g⁻¹ p = g⁻¹ * p * g := by rw [MulAut.conj_apply, inv_inv]
   have hp₀ : orderOf (g⁻¹ * p * g) = 4 := by
     rw [← hφp, MulEquiv.orderOf_eq, hp]

@@ -11,13 +11,6 @@ open CFSG.ClassicalInvolution.ModelFacts.OddCover CFSG.LieType.Steinberg
 open CFSG.ClassicalInvolution.Q3.Q3Z (exists_lift_of_coprime)
 open scoped MatrixGroups
 
-private theorem card_sl2_three : Nat.card SL(2, GaloisField 3 1) = 24 := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := by
-    rw [GaloisField.card 3 1 one_ne_zero]
-    norm_num
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
-  norm_num
-
 theorem isPerfect_sp_three {m : ℕ} (hm : 2 ≤ m) :
     Group.IsPerfect (StatedSp m (GaloisField 3 1)) := by
   have hF : Nat.card (GaloisField 3 1) = 3 := by
@@ -30,7 +23,7 @@ theorem spR_three_noCover (m : ℕ) :
     NoCover.{0} (fun n => Odd n ∧ ¬ 3 ∣ n) (StatedSp m (GaloisField 3 1)) := by
   intro E _ _ _ π hπ hcen ⟨hodd, h3⟩
   have hcop : Nat.Coprime (Nat.card π.ker) (Nat.card SL(2, GaloisField 3 1)) := by
-    rw [card_sl2_three, show (24 : ℕ) = 2 ^ 3 * 3 by norm_num]
+    rw [Q3Z.card_sl2_three, show (24 : ℕ) = 2 ^ 3 * 3 by norm_num]
     refine Nat.Coprime.mul_right (Nat.Coprime.pow_right 3 ?_) ?_
     · exact Nat.coprime_two_right.mpr hodd
     · exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3).symm

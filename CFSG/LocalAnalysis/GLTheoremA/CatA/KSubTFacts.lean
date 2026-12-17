@@ -9,18 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KSubT
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
   CFSG.LocalAnalysis.GLTheoremA.S10
 
-theorem catalogIs_mono {S : Type} [Group S] {Q Q' : TauCeti.CFSGIndex → Prop}
-    (hQ : ∀ i, Q i → Q' i) (h : catalogIs S Q) : catalogIs S Q' := by
-  obtain ⟨i, hi, e⟩ := h
-  exact ⟨i, hQ i hi, e⟩
-
-theorem catalogIs_or {S : Type} [Group S] {Q Q' : TauCeti.CFSGIndex → Prop}
-    (h : catalogIs S (fun i => Q i ∨ Q' i)) : catalogIs S Q ∨ catalogIs S Q' := by
-  obtain ⟨i, hi, e⟩ := h
-  rcases hi with hq | hq
-  · exact Or.inl ⟨i, hq, e⟩
-  · exact Or.inr ⟨i, hq, e⟩
-
 theorem stdSub_of_u4 {i : TauCeti.CFSGIndex} (h : S9.isU4two i) : S10.isStdSubList i := by
   unfold S10.isStdSubList
   exact Or.inl h

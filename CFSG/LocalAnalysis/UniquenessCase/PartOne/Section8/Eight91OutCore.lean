@@ -27,7 +27,7 @@ theorem r891OutCore_holds :
   obtain ⟨-, -, ⟨Θ, -, hsurj, hΘker, -⟩, -, hcard, -, -, ⟨e₀⟩⟩ :=
     even_triality_exact_automorphism_normal_form hn1 K hK3 σ' hσ
   have hout : Nat.card (Outer (graphFixedRootGroup TwistTag.D4 K σ'.toRingHom)) = 3 * n := by
-    rw [card_outer_eq_of_ker_eq_inner Θ hsurj hΘker, hcard]
+    rw [RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hsurj hΘker, hcard]
   rw [hσ'] at e₀ hout
   rw [Nat.card_congr (equivalence (e.trans e₀)).toEquiv]
   exact hout

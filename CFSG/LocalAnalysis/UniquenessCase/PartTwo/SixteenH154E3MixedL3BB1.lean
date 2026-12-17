@@ -42,10 +42,10 @@ theorem s16h_e3_l3_three_ne_bot_dim_le_two_sig
     D.sig = {3} := by
   have hV := h.hyp151.isElemAbelian
   have hcfg : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hBB7 : s16h_BlockBound (Mbar D.M ⊥ V hV) (barSub ⊥ V hV L) 7 1 := by
     have h1 : s16h_BlockBound (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) 7 1 :=
-      s16h_H5_row_L3_block_of_autSub_one (q := 7)
+      s16h_H5_block_of_autSub_one (q := 7)
         (fun E hE hEab => s16h_H5_row_L3_three_seven_rank hcfg hL3 hZ hd2 E hE hEab)
     simpa only [lBar] using h1
   have h7 : 7 ∉ D.sig := by

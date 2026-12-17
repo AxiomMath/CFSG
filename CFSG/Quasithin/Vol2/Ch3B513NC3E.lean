@@ -16,7 +16,7 @@ theorem card_le_four_of_realizes {L D : Subgroup (MulAut W)} (hDL : D ≤ L) {M 
     (hM : M.Faithful) {U Z : Subgroup W} {π : M.Gam →* ↥L} (hr : M.RealizesVia L U Z π)
     (hX : ∀ E : Subgroup M.Gam, (∀ x ∈ E, x ^ 2 = 1) → Nat.card E ≤ 4)
     (hD2 : ∀ d ∈ D, d ^ 2 = 1) : Nat.card D ≤ 4 :=
-  card_le_of_equiv hDL (MulEquiv.ofBijective π ⟨FFC.injective_of_faithful_sec hM hr, hr.1⟩).symm
+  card_le_of_equiv hDL (MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on hM hr, hr.1⟩).symm
     hX hD2
 
 theorem hasGood_of_piece (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (MulAut W)}

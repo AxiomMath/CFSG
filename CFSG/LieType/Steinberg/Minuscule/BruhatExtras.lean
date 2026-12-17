@@ -45,7 +45,7 @@ theorem eq_one_of_isTri_of_isUni {dg dg' : Fin d → ℤ} (hdg : ∀ a, dg' a = 
   have h1 : g (Finsupp.single a 1) - Finsupp.single a 1 ∈ filt dg (dg a) :=
     sub_mem (ht _ _ (single_mem_filt le_rfl)) (single_mem_filt le_rfl)
   have h2 := hu _ _ (single_mem_filt (dg := dg') (a := a) le_rfl)
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   rcases lt_or_ge (dg b) (dg a) with h | h
   · exact apply_eq_zero_of_mem_filt h1 h
   · refine apply_eq_zero_of_mem_filt h2 ?_

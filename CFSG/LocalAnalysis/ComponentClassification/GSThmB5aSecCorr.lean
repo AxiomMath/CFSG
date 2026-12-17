@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecJ
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -16,7 +17,7 @@ variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
 theorem fixedLayer_secJ0 {E : Subgroup X} (hBE : h.secB0 y ≤ E) (hEG : E ≤ h.secG0 y)
     (hEP : E ≤ h.S ⊓ coreActionKernel h.J) :
     GSLit.fixedLayer (h.secJ0 y) E = GSLit.fixedLayer h.J E := by
-  have hE2 : IsPGroup 2 E := (B5a.isPGroup_S h).to_le (hEP.trans inf_le_left)
+  have hE2 : IsPGroup 2 E := (isPGroup_S_aux h).to_le (hEP.trans inf_le_left)
   have hEJ : E ≤ coreActionKernel h.J := hEP.trans inf_le_right
   have hEJ0 : E ≤ coreActionKernel (h.secJ0 y) := fun e he =>
     mem_coreActionKernel_secJ0 (hEG he) (hEJ he)
@@ -35,19 +36,6 @@ theorem fixedLayer_secJ0 {E : Subgroup X} (hBE : h.secB0 y ≤ E) (hEG : E ≤ h
       (GSLit.fixedLayer_nested_core (B5a.isQuasisimple_J h) hB0J (h.isPGroup_secB0 y)).1 _ le_rfl]
     exact subset_closure ⟨mem_inf.mpr ⟨hg, centralizer_le (SetLike.coe_subset_coe.mpr hBE) hgE⟩,
       k, hk⟩
-
-omit [Finite X] in
-theorem centralizer_sup_zpowers (A : Subgroup X) (t : X) :
-    centralizer ((A ⊔ zpowers t : Subgroup X) : Set X) =
-      centralizer (A : Set X) ⊓ centralizer ({t} : Set X) := by
-  apply le_antisymm
-  · refine le_inf (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left)) ?_
-    rw [← centralizer_zpowers_eq]
-    exact centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right)
-  · rw [le_centralizer_iff]
-    refine sup_le (le_centralizer_iff.mp inf_le_left) (le_centralizer_iff.mp ?_)
-    rw [centralizer_zpowers_eq]
-    exact inf_le_right
 
 theorem secImage_sup {A C : Subgroup X} (hA : A ≤ h.secG0 y) (hC : C ≤ h.secG0 y) :
     h.secImage y (A ⊔ C) = h.secImage y A ⊔ h.secImage y C := by
@@ -110,7 +98,7 @@ theorem mem_normalizer_secJ0 {g : X} (hgG : g ∈ h.secG0 y) (hgJ : g ∈ normal
     rw [GSLit.map_fixedLayer]
     change GSLit.fixedLayer (conjugate h.J g) (conjugate (h.secB0 y) g) = _
     rw [conjugate_eq_of_mem_normalizer hgJ, conjugate_eq_of_mem_normalizer hgG]
-  exact mem_normalizer_of_conjugate_eq hconj
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hconj
 
 theorem isPerfect_secJ0 : Group.IsPerfect (h.secJ0 y) :=
   B5a.isPerfect_of_isPComponent_subgroupOf (h.secJ0_le y) isPComponent_secJ0
@@ -185,7 +173,7 @@ theorem isoCorr_secBar (E' : Subgroup (h.secBar y))
         exact Nat.mul_lt_mul_of_pos_right hlt hB0pos
       exact lt_of_lt_of_le h1 hNEle
   obtain ⟨L, hLN, hLc, hLa, hsup, hfix⟩ := h.isoCorr_of_lt E hEP hcard
-  have hE2 : IsPGroup 2 E := (B5a.isPGroup_S h).to_le (hEP.trans inf_le_left)
+  have hE2 : IsPGroup 2 E := (isPGroup_S_aux h).to_le (hEP.trans inf_le_left)
   have hLE : L ≤ centralizer (E : Set X) := by
     have h1 := LBalance.lBalancePLayer_normalizer_le_centralizer (p := 2) E hE2
     rw [LBalance.Asm.lBalancePLayer_eq_map, LBalance.Asm.lBalancePLayer_eq_map] at h1

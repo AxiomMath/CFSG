@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F411.Ident
 public import CFSG.Milestones.ASVolI.F4TISets
 public import CFSG.LieType.BorelTits.Ree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,10 +39,10 @@ theorem burnsideF411_borelTitsIn_of_holds [Finite E] {p : ℕ} [Fact p.Prime] {G
     rw [heq, Subgroup.map_top, Subgroup.range_subtype]
   · rintro x ⟨hxGp, hxN⟩
     refine ⟨⟨x, hxGp⟩, hN ?_, rfl⟩
-    exact (burnsideF4j_mem_normalizer_subgroupOf hRGp ⟨x, hxGp⟩).mpr hxN
+    exact (kg7One_mem_normalizer_iff hRGp ⟨x, hxGp⟩).mpr hxN
   · rintro x ⟨hxGp, hxN⟩
     refine ⟨⟨x, hxGp⟩, hS ?_, rfl⟩
-    have := (burnsideF4j_mem_normalizer_subgroupOf (Subgroup.map_subtype_le _) ⟨x, hxGp⟩).mpr hxN
+    have := (kg7One_mem_normalizer_iff (Subgroup.map_subtype_le _) ⟨x, hxGp⟩).mpr hxN
     rwa [hS''] at this
 
 end Bridge
@@ -52,7 +53,7 @@ section Models
 theorem burnsideF411_holds_twoF4Two {H : Type} [Group H] (h : IsTwoF4Two H) : Holds H 2 := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : CharP K 2 := charP_of_natCard_eq (f := 1) (by rw [hK, pow_one])
+  have hc : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (f := 1) (by rw [hK, pow_one])
   have hc' : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := hc
   have hfix := CFSG.LieType.Ree.holds_reeFixed CFSG.LieType.Ree.ReeTag.F4 K 0
   have heq := CFSG.LieType.Ree.reeFixedGroup_eq_map_reeFixed CFSG.LieType.Ree.ReeTag.F4 K 0
@@ -72,12 +73,12 @@ theorem burnsideF411_holds_of_isGenLie {H : Type} [Group H] {κ : GLKind} {p f :
   | L3 =>
     obtain ⟨hp, -, K, _, _, hK, ⟨e⟩⟩ := h
     have : Fact p.Prime := ⟨hp⟩
-    have : CharP K p := charP_of_natCard_eq hK
+    have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
     exact (holds_statedProj_statedSL 3 K p).of_mulEquiv e.symm
   | Sp4 =>
     obtain ⟨hp, -, K, _, _, hK, ⟨e⟩⟩ := h
     have : Fact p.Prime := ⟨hp⟩
-    have : CharP K p := charP_of_natCard_eq hK
+    have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
     exact (holds_statedProj_statedSp (n := 2) (K := K) p).of_mulEquiv e.symm
   | G2 =>
     obtain ⟨hp, -, hm⟩ := h
@@ -94,12 +95,12 @@ theorem burnsideF411_holds_of_isGenLie {H : Type} [Group H] {κ : GLKind} {p f :
   | U4 =>
     obtain ⟨hp, -, K, _, _, hK, ⟨e⟩⟩ := h
     have : Fact p.Prime := ⟨hp⟩
-    have : CharP K p := charP_of_natCard_eq (f := f * 2) (by rw [hK, pow_mul])
+    have : CharP K p := SectionRank.charP_of_natCard_eq_pow (f := f * 2) (by rw [hK, pow_mul])
     exact (holds_statedProj_statedSU hK 4).of_mulEquiv e.symm
   | U5 =>
     obtain ⟨hp, -, K, _, _, hK, ⟨e⟩⟩ := h
     have : Fact p.Prime := ⟨hp⟩
-    have : CharP K p := charP_of_natCard_eq (f := f * 2) (by rw [hK, pow_mul])
+    have : CharP K p := SectionRank.charP_of_natCard_eq_pow (f := f * 2) (by rw [hK, pow_mul])
     exact (holds_statedProj_statedSU hK 5).of_mulEquiv e.symm
   | G2d => exact absurd rfl hκ.1
   | Tits => exact absurd rfl hκ.2

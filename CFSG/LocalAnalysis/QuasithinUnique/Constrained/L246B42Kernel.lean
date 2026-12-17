@@ -14,14 +14,6 @@ namespace L246
 
 variable {G : Type} [Group G]
 
-theorem blockQ_eq_map (L : Subgroup G) : blockQ L = (CFSG.pCore 2 ↥L).map L.subtype := by
-  unfold blockQ pCoreOf
-  with_reducible rfl
-
-theorem mem_blockQ_iff {L : Subgroup G} (l : ↥L) : (l : G) ∈ blockQ L ↔ l ∈ CFSG.pCore 2 ↥L := by
-  rw [blockQ_eq_map]
-  exact Subgroup.mem_map_iff_mem (f := L.subtype) L.subtype_injective
-
 section Kernel
 
 variable [Finite G] {X T L : Subgroup G}
@@ -47,7 +39,7 @@ theorem centralizer_subgroupOf_eq_pCore (hX : CharTwo X) (hT : IsSylowTwoOf T X)
     (hUV : blockU L ≤ VZ T X) :
     (Subgroup.centralizer (VZ T X : Set G)).subgroupOf L = CFSG.pCore 2 ↥L := by
   ext l
-  rw [Subgroup.mem_subgroupOf, ← mem_blockQ_iff]
+  rw [Subgroup.mem_subgroupOf, ← Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff]
   constructor
   · intro hc
     refine C1.inf_centralizer_blockU_le hL.1 ⟨l.2, Subgroup.mem_centralizer_iff.2 fun u hu => ?_⟩

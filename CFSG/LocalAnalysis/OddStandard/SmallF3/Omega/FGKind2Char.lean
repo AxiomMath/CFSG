@@ -73,27 +73,4 @@ theorem fg_kind2_chi_piOrth_ne_one (hQ : Q.Nondegenerate) {g : OGroup Q} (hgg : 
   rw [fg_kind2_chi_piOrth hQ hgg hπ]
   exact piOrth_ne_one hpos
 
-theorem fg_kind2_mul_eq_one_of_ne_one {H : Type*} [Group H] (h2 : Nat.card H = 2) {u v : H}
-    (hu : u ≠ 1) (hv : v ≠ 1) : u * v = 1 := by
-  have : Finite H := Nat.finite_of_card_ne_zero (by rw [h2]; norm_num)
-  have hord : ∀ x : H, x ≠ 1 → orderOf x = 2 := fun x hx => by
-    have hd : orderOf x ∣ 2 := h2 ▸ orderOf_dvd_natCard x
-    exact ((Nat.dvd_prime Nat.prime_two).mp hd).resolve_left
-      (fun h1 => hx (orderOf_eq_one_iff.mp h1))
-  have huv : v ∈ Subgroup.zpowers u := by
-    have htop : Subgroup.zpowers u = ⊤ := by
-      apply Subgroup.eq_top_of_card_eq
-      rw [Nat.card_zpowers, hord u hu, h2]
-    rw [htop]
-    exact Subgroup.mem_top v
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp huv
-  have hu2 : u ^ 2 = 1 := by rw [← hord u hu]; exact pow_orderOf_eq_one u
-  have hk : u ^ k = 1 ∨ u ^ k = u := by
-    rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-    · left; rw [hm, zpow_mul]; simp [hu2]
-    · right; rw [hm, zpow_add, zpow_mul]; simp [hu2]
-  rcases hk with hk | hk
-  · exact absurd hk hv
-  · rw [hk]; rw [← pow_two]; exact hu2
-
 end CFSG.OddStandard.SmallF3.Omega

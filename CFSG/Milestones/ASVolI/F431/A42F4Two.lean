@@ -45,7 +45,7 @@ theorem burnsideF4m_pCore_titsN_le : pCoreOf 2 titsN ≤ pCoreOf 2 twoF4N := by
       ((pCoreOf 2 titsN : Subgroup (Equiv.Perm (Fin 1755))) : Set (Equiv.Perm (Fin 1755))) := by
     apply Subgroup.mem_normalizer_fintype
     intro y hy
-    have h := CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective (MulAut.conj tπ).toMonoidHom
+    have h := burnsideB46_pCoreOf_map (MulAut.conj tπ).toMonoidHom
       (MulAut.conj tπ).injective titsN
     rw [hmapN] at h
     show tπ * y * tπ⁻¹ ∈ pCoreOf 2 titsN
@@ -73,7 +73,7 @@ theorem burnsideF4m_tM_mem_O2N : tM ∈ pCoreOf 2 twoF4M2 := by
     show (twoF4N.subgroupOf twoF4M).map twoF4M.subtype = twoF4N
     rw [Subgroup.subgroupOf_map_subtype]
     exact inf_eq_left.mpr CFSG.Quasithin.RuType.J47.twoF4N_le_M
-  have h := CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective twoF4M.subtype
+  have h := burnsideB46_pCoreOf_map twoF4M.subtype
     twoF4M.subtype_injective twoF4M2
   rw [hmap] at h
   rw [h] at ht
@@ -140,7 +140,7 @@ theorem burnsideF4m_A42_F4Two (hyp : HypF_4_31 .F4tw f Gp M₁ M₂ β ε z) (hf
         refine ⟨Ξ.symm y, ⟨by rw [hGp]; exact Subgroup.mem_top _,
           (h2 _).1 (by rwa [MulEquiv.apply_symm_apply])⟩, ?_⟩
         exact Ξ.apply_symm_apply y
-    have h := CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective Ξ.toMonoidHom Ξ.injective
+    have h := burnsideB46_pCoreOf_map Ξ.toMonoidHom Ξ.injective
       (Gp ⊓ M₂)
     rw [hmap] at h
     have htK := burnsideF4m_tM_mem_O2N

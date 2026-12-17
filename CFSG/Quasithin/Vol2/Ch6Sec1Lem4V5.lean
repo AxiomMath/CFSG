@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4V4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -107,7 +109,7 @@ theorem conj_mem_of_rho614 [Finite Γ] {K T : Subgroup Γ} (hT2 : IsPGroup 2 T)
     have : kb * tb⁻¹ = 1 := hz1
     exact mul_inv_eq_one.mp this
   rw [hkb, htb, QuotientGroup.eq] at hkt
-  have h2 := mem_pCoreOf_of_mem_pCore614 hkt
+  have h2 := Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hkt
   have hO : pCoreOf 2 K ≤ T ⊓ K := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTs
   have h3 := hO h2
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h3
@@ -141,7 +143,7 @@ theorem kg614FiveChar2_of
     exact Group.IsPerfect.commutator_eq_top
   have hLs : IsSimpleGroup (ModO2 K ⧸ Subgroup.center (ModO2 K)) := hKq.2.1
   obtain ⟨a, b, hab⟩ := hKq.2.2
-  have hZL := FiveNorm.center_eq_bot_of_isSimpleGroup hab
+  have hZL := center_eq_bot_of_ne hab
   unfold Five614Concl
   rcases hfon _ hLs hW with hF | hTits
   · left

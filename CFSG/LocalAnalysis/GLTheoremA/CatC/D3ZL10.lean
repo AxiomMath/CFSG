@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZL9
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ITitsD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Rank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -19,7 +21,7 @@ theorem d3InnerLevi_holds : D3InnerLevi := by
   intro K _ _ n hK t ht3 htE z hz2 hz1 hzI hzt V hV1 hVp hVt hVz hVc hVtop hVS
   classical
   have := charP_three_of_card hK
-  have hn : 1 ≤ n := one_le_of_card_field hK
+  have hn : 1 ≤ n := one_le_of_card_eq_pow hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (D4Model K) := inferInstance
   have hcen : Subgroup.center (D4Model K) = ⊥ :=

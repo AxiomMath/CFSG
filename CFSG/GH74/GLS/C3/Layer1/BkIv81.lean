@@ -24,9 +24,9 @@ theorem b_iv2_8_1_proof : B_iv2_8_1 := by
     hQ.eq_of_le (le_inf hQS₁ hQ.le) inf_le_right (hS₁.isPGroup.to_inf_left)
   set R := conjugate Q g ⊓ M with hRdef
   have hR2 : IsPGroup 2 R := (isPGroup_conjugate' hQ.isPGroup g).to_le inf_le_left
-  obtain ⟨k, hk, hkR⟩ := C3.Layer2.exists_mem_conj_le_of_isSylowOf hS₁ inf_le_right hR2
+  obtain ⟨k, hk, hkR⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS₁ inf_le_right hR2
   have hconj : conjugate Q (g * k) ⊓ M = conjugate R k := by
-    rw [conjugate_mul', hRdef, conjugate_inf', conjugate_of_mem hk]
+    rw [conjugate_mul', hRdef, OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, Quasithin.H13.conjugate_eq_self_of_mem hk]
   have hR' : conjugate Q (g * k) ⊓ M ≠ ⊥ := by
     rw [hconj]
     intro hb
@@ -35,7 +35,7 @@ theorem b_iv2_8_1_proof : B_iv2_8_1 := by
       (show Function.Injective (MulAut.conj k⁻¹).toMonoidHom from (MulAut.conj k⁻¹).injective)).mp hb
   have hRn : conjugate Q (g * k) ⊓ M ≤ normalizer (Q : Set G) := by
     intro y hy
-    rw [hconj, mem_conjugate_iff'] at hy
+    rw [hconj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     have hyS₁ : y ∈ S₁ := by
       have := hkR _ hy
       have e : k⁻¹ * (k * y * k⁻¹) * k = y := by group
@@ -59,9 +59,9 @@ theorem b_iv2_8_1_proof : B_iv2_8_1 := by
         rwa [e] at this
   have hLg' : L ≤ conjugate M (g * k) := by
     intro x hx
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have h1 : k * x * k⁻¹ ∈ L := hLn k hk x hx
-    have h2 := mem_conjugate_iff'.1 (hLg h1)
+    have h2 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (hLg h1)
     have e : g * k * x * (g * k)⁻¹ = g * (k * x * k⁻¹) * g⁻¹ := by group
     rw [e]
     exact h2

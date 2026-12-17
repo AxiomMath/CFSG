@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEDbl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Natural
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +35,7 @@ theorem mem_H1_iff {x : G} : x ∈ H1 S L ↔ ∃ r ∈ R1 S L, ∃ l ∈ L, x =
   constructor
   · intro hx
     rw [H1, sup_comm] at hx
-    exact C5.mem_sup_of_le_normalizer R1_le_normalizer_L hx
+    exact mem_sup_of_normalizer R1_le_normalizer_L hx
   · rintro ⟨r, hr, l, hl, rfl⟩
     exact (H1 S L).mul_mem (R1_le_H1 hr) (L_le_H1 hl)
 
@@ -102,26 +105,26 @@ theorem conjR_Y_of_mem_R1 {Y : Subgroup G} (hY : ∀ r ∈ R1 S L, conjR Y r = Y
     (g ∈ R1 S L → conjR Y g = Y ∧ conjR (conjR Y t) g = conjR Y t) ∧
       (g ∉ R1 S L → conjR Y g = conjR Y t ∧ conjR (conjR Y t) g = Y) := by
   have hinv : ∀ X : Subgroup G, ∀ a : G, conjR (conjR X a) a⁻¹ = X := fun X a => by
-    rw [conjR_conjR, mul_inv_cancel]; exact conjSubgroup_one _
+    rw [DoubleA3.conjR_conjR_eq, mul_inv_cancel]; exact conjSubgroup_one _
   constructor
   · intro hgR
     refine ⟨hY g hgR, ?_⟩
     have hconj : t * g * t⁻¹ ∈ R1 S L := D.R1_normal D.ht hgR
     have e : t * g = (t * g * t⁻¹) * t := by group
-    rw [conjR_conjR, e, ← conjR_conjR, hY _ hconj]
+    rw [DoubleA3.conjR_conjR_eq, e, ← DoubleA3.conjR_conjR_eq, hY _ hconj]
   · intro hgR
     have hgt : conjR L g = conjR L t := D.conjR_eq_t_of_not_mem hg hgR
     have hr' : g * t⁻¹ ∈ R1 S L := by
       rw [mem_R1_iff]
       refine ⟨S.mul_mem hg (S.inv_mem D.ht), ?_⟩
-      rw [← conjR_conjR, hgt]
+      rw [← DoubleA3.conjR_conjR_eq, hgt]
       exact hinv L t
     have e1 : g = (g * t⁻¹) * t := by group
     refine ⟨?_, ?_⟩
-    · rw [e1, ← conjR_conjR, hY _ hr']
+    · rw [e1, ← DoubleA3.conjR_conjR_eq, hY _ hr']
     · have hconj : t * (g * t⁻¹) * t⁻¹ ∈ R1 S L := D.R1_normal D.ht hr'
       have e2 : t * g = (t * (g * t⁻¹) * t⁻¹) * (t * t) := by group
-      rw [conjR_conjR, e2, ← conjR_conjR, hY _ hconj, hY _ D.t_sq_mem]
+      rw [DoubleA3.conjR_conjR_eq, e2, ← DoubleA3.conjR_conjR_eq, hY _ hconj, hY _ D.t_sq_mem]
 
 theorem unique_max {X : Subgroup G} (hRX : R1 S L ≤ X) (hXlt : X < H1 S L) : X ≤ M := by
   classical
@@ -161,15 +164,15 @@ theorem unique_max {X : Subgroup G} (hRX : R1 S L ≤ X) (hXlt : X < H1 S L) : X
   have hY₁L : Y₁ ≤ L := inf_le_right
   have hY₂L₂ : Y₂ ≤ conjR L t := C5.conjSubgroup_mono hY₁L t
   have hN'K : Y₁ ⊔ Y₂ ≤ conjJoin S L :=
-    sup_le (hY₁L.trans (L_le_K (S := S))) (hY₂L₂.trans D.L₂_le_K)
+    sup_le (hY₁L.trans (L246Double.le_conjJoin_self (S := S))) (hY₂L₂.trans D.L₂_le_K)
   have hLnot : ¬ L ≤ (Y₁ ⊔ Y₂) ⊔ S := by
     intro hL
     have hLN' : L ≤ Y₁ ⊔ Y₂ := C56.le_of_le_sup_isPGroup D.hL hS2 hSNorm hL
     apply hY₁ne
     refine le_antisymm hY₁L fun l hl => ?_
     have hl' : l ∈ Y₁ ⊔ Y₂ := hLN' hl
-    obtain ⟨a, ha, b, hb, hab⟩ := C5.mem_sup_of_le_normalizer
-      (C5.le_normalizer_of_commute (fun u hu v hv => D.comm_elem u (hY₁L hu) v (hY₂L₂ hv))) hl'
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_normalizer
+      (shift_le_normalizer_of_comm (fun u hu v hv => D.comm_elem u (hY₁L hu) v (hY₂L₂ hv))) hl'
     have hbL : b ∈ L := by
       have : b = a⁻¹ * l := by rw [hab]; group
       rw [this]
@@ -183,7 +186,7 @@ theorem unique_max {X : Subgroup G} (hRX : R1 S L ≤ X) (hXlt : X < H1 S L) : X
         rw [e]
         exact (blockQ L).one_mem
     have hQT : blockQ L ≤ S ⊓ L :=
-      D.isSylow_S_inf_L.le_of_normalizes (C1.blockQ_le L) (C1.le_normalizer_blockQ L)
+      D.isSylow_S_inf_L.le_of_normalizes (Setup.Campbell.blockQ_le_self L) (C1.le_normalizer_blockQ L)
         (C1.blockQ_isPGroup L)
     have hbS : b ∈ R1 S L := by
       refine ⟨(hQT hbQ).1, ?_⟩
@@ -221,11 +224,11 @@ theorem isMaxElemAbelian_R1_iff {A : Subgroup G} :
   constructor
   · rintro ⟨hAR, hAe, hmax⟩
     refine ⟨hAR.trans R1_le_S, hAe, fun B hBS hBe => ?_⟩
-    obtain ⟨B₀, hB₀⟩ := GammaExtra.exists_isMaxElemAbelian S
-    have hB₀R : B₀ ≤ R1 S L := (GammaExtra.le_thompsonJ hB₀).trans D.thompsonJ_le_R1
+    obtain ⟨B₀, hB₀⟩ := Quasithin.exists_isMaxElemAbelian S
+    have hB₀R : B₀ ≤ R1 S L := (B6.le_thompsonJ hB₀).trans D.thompsonJ_le_R1
     exact (hB₀.2.2 B hBS hBe).trans (hmax B₀ hB₀R hB₀.2.1)
   · intro hA
-    exact ⟨(GammaExtra.le_thompsonJ hA).trans D.thompsonJ_le_R1, hA.2.1,
+    exact ⟨(B6.le_thompsonJ hA).trans D.thompsonJ_le_R1, hA.2.1,
       fun B hBR hBe => hA.2.2 B (hBR.trans R1_le_S) hBe⟩
 
 theorem thompsonJ_R1 : thompsonJ (R1 S L) = thompsonJ S := by

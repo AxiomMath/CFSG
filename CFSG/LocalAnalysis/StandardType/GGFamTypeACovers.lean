@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFamSplitFrameRange
 public import CFSG.LocalAnalysis.StandardType.GGFamUnitaryFrameRange
 public import CFSG.LocalAnalysis.StandardType.GGFamInnerCover
 public import CFSG.LocalAnalysis.StandardType.GGFamTameRangeSpan
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -64,15 +65,15 @@ theorem fam_exists_slCover_rankOne
   have : CharP L r := hchar
   have hrL : ringChar L = r := ringChar.eq L r
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 :=
-    CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.exists_unit_sq_ne_one_alg
+    exists_unit_sq_ne_one_alg
   obtain ⟨f, hf1, hker, hf2⟩ :=
     fam_rationalComponent_eq_range_componentRootSpan S hρ i hs hmin σ z hnorm hz hsL
   have hC : componentRootSpan (fixSubfield σ) χ i =
       (rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots χ i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -80,7 +81,7 @@ theorem fam_exists_slCover_rankOne
       ↥(componentRootSpan (fixSubfield σ) χ i) :=
     (MonoidHom.ofInjective (CFSG.RankThree.Chevalley.rootSL2_injective_of_field
       (K := ↥(fixSubfield σ)) β)).trans (MulEquiv.subgroupCongr hC.symm)
-  have hker' := ker_comp_mulEquiv_le_center eSL f hker
+  have hker' := central_kernel_comp eSL f hker
   by_cases hQ4 : 4 ≤ r ^ (e * s)
   · obtain ⟨t, ht⟩ := exists_unit_sq_ne_one (L := L) σ hσ' (Nat.mul_pos he hs0) hQ4
     have hperfC := isPerfect_componentRootSpan_of_sq_ne_one (K := fixSubfield σ)
@@ -118,7 +119,7 @@ theorem fam_exists_slCover_rankOne
       Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Group.IsSolvable ↥(rationalComponentM S.ρ S.Γ χ i) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
       hQS inferInstance
 
 theorem fam_exists_slCover_splitFrame
@@ -147,10 +148,10 @@ theorem fam_exists_slCover_splitFrame
   have hrL : ringChar L = r := ringChar.eq L r
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := fam_split_exists_hom S hρ i hν hψ hΨ π hπ
     hr hchar he hq
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σQ hσc
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponentM S.ρ S.Γ χ i :=
     le_antisymm (hf2 hperf) hf1
   let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponentM S.ρ S.Γ χ i) :=
@@ -205,7 +206,7 @@ theorem fam_not_unitaryFrame_three_two
     Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
   have : Group.IsSolvable ↥(rationalComponentM S.ρ S.Γ χ i) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
     hQS inferInstance
 
 theorem fam_exists_suCover_unitaryFrame
@@ -267,7 +268,7 @@ theorem fam_exists_suCover_unitaryFrame
     obtain ⟨c', rfl⟩ := eC.surjective c
     exact ⟨c', Subtype.ext hc⟩
   have hg'ker : g'.ker ≤ Subgroup.center ↥(StatedSU ν (r ^ (e * s)) F) :=
-    ker_comp_mulEquiv_le_center eC g hgker
+    central_kernel_comp eC g hgker
   have hring : ringChar ↥F = ringChar L := ringChar_subfield' _
   rw [hrL]
   refine ⟨↥F, inferInstance, inferInstance, e * s, Nat.mul_pos he hs0, hFcard,

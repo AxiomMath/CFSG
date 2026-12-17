@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Partner
 public import CFSG.RankThree.GF2n.Stroth80.Sec312bAux
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -58,17 +59,17 @@ private theorem Ctx.exists_conj_not_le_sup_of_mem_Vt (hc : Ctx M Q Z B) {t : G}
   by_contra hcon
   push Not at hcon
   have hle : Vt M (LB M Q B) B Z t ≤ B ⊔ Z := by
-    refine sec39_Vt_le le_sup_right ?_
+    refine aux_Vt_le le_sup_right ?_
     intro m hm htm
     exact hcon m hm htm
   have hcard : Nat.card ↥(Vt M (LB M Q B) B Z t) ≤ Nat.card ↥(B ⊔ Z) :=
     Nat.card_le_card_of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective _)
   have hBZ : Nat.card ↥(B ⊔ Z) = Nat.card Z ^ 2 := by
     obtain ⟨k, hk⟩ := hc.conj
-    have hBcard : Nat.card B = Nat.card Z := by rw [hk, card_conjSubgroup]
+    have hBcard : Nat.card B = Nat.card Z := by rw [hk, natCard_conjSubgroup]
     have hBN : B ≤ Subgroup.normalizer (Z : Set G) := fun x hx =>
       hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hc.le hx))
-    have h := card_sup_mul_card_inf_of_normalizer (A := Z) (C := B) hBN
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Z) (B := B) hBN
     rw [hc.inf_eq_bot, Subgroup.card_bot, mul_one, hBcard] at h
     rw [sup_comm, h, pow_two]
   rw [hBZ] at hcard
@@ -102,7 +103,7 @@ theorem Good103.exists_conj_le_inf {hc : Ctx M Q Z B} {t : G} (ht : Good103 M Q 
       (conjSubgroup g B ⊔ Z) ⊓ (B ⊔ Z) = Z := by
   obtain ⟨h, hhM, hth, hhnot⟩ := hc.exists_conj_not_le_sup_of_mem_Vt hV
   have hVle : conjSubgroup h B ≤ (Q ⊓ QB Y) ⊔ Z :=
-    (sec39_conjB_le_Vt hhM hth).trans (le_of_eq (Good103.Vt_eq ht hs))
+    (aux_le_Vt hhM hth).trans (le_of_eq (Good103.Vt_eq ht hs))
   obtain ⟨w, hwQ, a, haX, ha1, haP⟩ :=
     Ctx.exists_conj_mem_of_le_sup (hc := hc) (m := h) (P := Q ⊓ QB Y) hhM inf_le_left hVle
   have hgM : w * h ∈ M := M.mul_mem (hc.hyp.Q_normal.1 hwQ) hhM
@@ -118,7 +119,7 @@ theorem Good103.exists_conj_le_inf {hc : Ctx M Q Z B} {t : G} (ht : Good103 M Q 
   have htLg : t ∈ conjSubgroup (w * h) (LB M Q B) := by
     rw [conjSubgroup_mul]
     have hwLh : w ∈ conjSubgroup h (LB M Q B) := hQleLh hwQ
-    rw [conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwLh)]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwLh)]
     exact hth
   have hne : conjSubgroup (w * h) B ≠ B := hc.conj_mul_ne_of_not_le_sup_Z hwQ hhnot
   have hPZ : (Q ⊓ QB Y) ⊓ Z = ⊥ := by
@@ -157,7 +158,7 @@ theorem Good103.conj_of_mem (hc : Ctx M Q Z B) {t : G} (ht : Good103 M Q Z B t) 
       rw [← heq]
       exact le_Rt (LB M Q B) ht.1.mem_LB
     have hcard : Nat.card (conjSubgroup g (LB M Q B)) = Nat.card (LB M Q B) :=
-      card_conjSubgroup g _
+      natCard_conjSubgroup g _
     exact heq.trans (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
   · rw [(rt_vt_conj hc hg t).2]
     exact ht.2

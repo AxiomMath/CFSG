@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Field
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Z4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -83,7 +84,7 @@ theorem psi_mem_four (hL : LLayer hs π) {W : Subgroup X}
     exact zpow_mem (mem_zpowers A) n
   have hBK : B ∉ zpowers A := by
     intro h
-    rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hA2 h with h | h
+    rcases mem_zpowers_of_sq hA2 h with h | h
     · exact hB1 h
     · apply hAB1
       rw [h, ← sq, hA2]
@@ -159,8 +160,8 @@ theorem psi_eq_t_of_conj
   have hWM := hW.le
   have htM := hs.setup.t_mem_centralizer_beta i j
   have hTW : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hs.beta.lt.le.trans hUW
-  have htW : t ∈ W := hTW (mem_sup_left (mem_sup_left (mem_zpowers t)))
-  have hxW : x ∈ W := hTW (mem_sup_left (mem_sup_right hxD))
+  have htW : t ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
+  have hxW : x ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_right hxD))
   have hxt : x * t = t * x := mem_centralizer_singleton_iff.mp
     (hs.standing.config.le_centralizer (mem_inf.mp hxD).2)
   have ht2 : t ^ 2 = 1 := by rw [← hs.standing.config.orderOf_eq]; exact pow_orderOf_eq_one t
@@ -225,7 +226,7 @@ theorem exists_conj_field_coset (hFF : L34FieldSylowFusionFact)
   have hW2 := hW.isPGroup
   have htM := hs.setup.t_mem_centralizer_beta i j
   have hTW : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hs.beta.lt.le.trans hUW
-  have htW : t ∈ W := hTW (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hn : (layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))).Normal := inferInstance
   set Wb := barOf (centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X)) W with hWb
   set P := Wb ⊓ layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) with hP
@@ -300,7 +301,7 @@ theorem exists_conj_field_coset (hFF : L34FieldSylowFusionFact)
     exact (mem_inf.mp hy₁P).2
   have hyB := hL.mem_T_layer hFC hKC hZ hyT hyM hyE
   have hDsW : S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j) ≤ W :=
-    fun d hd => hTW (mem_sup_left (mem_sup_right (mem_inf.mp hd).1))
+    fun d hd => hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_inf.mp hd).1))
   have hDsM : S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j) ≤
       centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
     fun d hd => K_le_centralizer_beta i j (mem_inf.mp hd).2

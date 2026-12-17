@@ -16,6 +16,8 @@ import CFSG.FeitThompson.Local.MixedElementsKappaCandidateTorus
 import CFSG.FeitThompson.Local.NilpotentSigmaPrimeSeparation
 import CFSG.FeitThompson.Local.MixedFittingCentralizerConstrained
 import CFSG.FeitThompson.Definitions.SigmaPrimesAndSigmaCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -31,12 +33,6 @@ open CFSG.FeitThompson.Prep03
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem le_centralizer_singleton_of_isCyclic {Z : Subgroup G} (hZ : IsCyclic ↥Z) {x : G}
-    (hx : x ∈ Z) : Z ≤ centralizer ({x} : Set G) := by
-  intro z hz
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact congrArg Subtype.val (hZ.isMulCommutative.is_comm.comm (⟨z, hz⟩ : ↥Z) ⟨x, hx⟩)
 
 theorem FNI_kappa_pair_hall_intersection
     (h₁ : Statements.FBG_sigma_core_normal_hall.{u})
@@ -78,7 +74,7 @@ theorem FNI_kappa_pair_hall_intersection
   have hSinf : sigmaCore M ⊓ sigmaCore Mstar = ⊥ :=
     inf_eq_bot_of_isPiSubgroup (isPiSubgroup_sigmaCore M) (isPiSubgroup_sigmaCore Mstar) hdisj
   have hApi : IsPiSubgroup (sigmaPrimes M) A := (isPiSubgroup_sigmaCore M).of_le hAS
-  obtain ⟨Y, hYhall, hAY⟩ := exists_isHallPiSubgroupOf_ge_of_isPiSubgroup hMstarsolv hAMstar hApi
+  obtain ⟨Y, hYhall, hAY⟩ := exists_isHallPiSubgroupOf_ge hMstarsolv hAMstar hApi
   have hYne : Y ⊓ (sigmaCore M ⊓ centralizer (K : Set G)) ≠ ⊥ := by
     rw [show (sigmaCore M ⊓ centralizer (K : Set G)) = A from hAeq.symm, inf_eq_right.2 hAY]
     exact hAbot
@@ -118,7 +114,7 @@ theorem FNI_kappa_pair_hall_intersection
     obtain ⟨X, hXx, hXp⟩ := exists_prime_card_subgroup_le_zpowers hx1
     have hXK : X ≤ K := hXx.trans (zpowers_le.2 hxK)
     obtain ⟨-, hNX, -⟩ := (h₃ G M K A Z hsetup).2.2 X hXK hXp
-    refine le_antisymm ?_ (le_inf hZM (le_centralizer_singleton_of_isCyclic hZcyc (hKZ hxK)))
+    refine le_antisymm ?_ (le_inf hZM (le_centralizer_of_mem_isCyclic hZcyc (hKZ hxK)))
     rw [← hNKM, ← hNX]
     exact le_inf (inf_le_right.trans ((centralizer_le_centralizer_of_le_zpowers hXx).trans
       (Subgroup.centralizer_le_normalizer _))) inf_le_left
@@ -134,7 +130,7 @@ theorem FNI_kappa_pair_hall_intersection
     obtain ⟨Y', hY'y, hY'p⟩ := exists_prime_card_subgroup_le_zpowers hy1
     have hY'A : Y' ≤ A := hY'y.trans (zpowers_le.2 hyA)
     obtain ⟨-, hNY, -⟩ := (h₃ G Mstar A K (A ⊔ K) hsetupStar).2.2 Y' hY'A hY'p
-    refine le_antisymm ?_ (le_inf hZMstar (le_centralizer_singleton_of_isCyclic hZcyc (hAZ hyA)))
+    refine le_antisymm ?_ (le_inf hZMstar (le_centralizer_of_mem_isCyclic hZcyc (hAZ hyA)))
     rw [← hNAMstar, ← hNY]
     exact le_inf (inf_le_right.trans ((centralizer_le_centralizer_of_le_zpowers hY'y).trans
       (Subgroup.centralizer_le_normalizer _))) inf_le_left
@@ -155,7 +151,7 @@ theorem FNI_kappa_pair_hall_intersection
         have hmem : x ∈ (⊥ : Subgroup G) := hKA ▸ Subgroup.mem_inf.2 ⟨hxK, hxA⟩
         exact hx1 (by simpa using hmem)
     obtain ⟨-, -, hTIdisj⟩ := hTI
-    refine le_antisymm ?_ (le_centralizer_singleton_of_isCyclic hZcyc hxyZ)
+    refine le_antisymm ?_ (le_centralizer_of_mem_isCyclic hZcyc hxyZ)
     intro g hg
     by_contra hgZ
     have hfix : g⁻¹ * (x * y) * g = x * y := by

@@ -105,3 +105,49 @@ theorem coordinateSemilinearMap_inv (g : coordinateSemilinearGroup d K) :
     coordinateSemilinearMap_one]
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+
+end
+
+namespace CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open Matrix
+open CatalogueBOrthogonalSemilinear
+universe u
+variable {K : Type u} [Field K] {d : ℕ}
+
+public theorem scalarMatrixLinearEquiv (c : Kˣ) (v : Fin d → K) :
+    matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) c) v = (c : K) • v := by
+  rw [matrixLinearEquiv_apply, GeneralLinearGroup.coe_scalar]
+  funext i
+  exact Matrix.mulVec_diagonal (fun _ => (c : K)) v i
+
+end CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+
+namespace CFSG.RankThree.PartOne.KCOrthogonalDescent
+open Matrix
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBHigherLinearField
+variable {K : Type} [Field K] {d : ℕ}
+
+public theorem _root_.CFSG.StandardType.RecipeFieldOmega.coordinateSemilinearMap_iterate (U : coordinateSemilinearGroup d K) (m : ℕ)
+    (v : Fin d → K) :
+    (⇑(coordinateSemilinearMap U))^[m] v = coordinateSemilinearMap (U ^ m) v := by
+  induction m generalizing v with
+  | zero => simp [coordinateSemilinearMap_one]
+  | succ m ih =>
+    rw [Function.iterate_succ_apply, ih, pow_succ, coordinateSemilinearMap_mul]
+
+end CFSG.RankThree.PartOne.KCOrthogonalDescent
+
+namespace CFSG.RankThree.PartOne.KCOrthogonalDescent
+open Matrix
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBHigherLinearField
+variable {K : Type} [Field K] {d : ℕ}
+
+public theorem _root_.CFSG.StandardType.RecipeFieldOmega.right_pow (g : coordinateSemilinearGroup d K) (m : ℕ) :
+    (g ^ m).right = g.right ^ m := by
+  induction m with
+  | zero => rfl
+  | succ m ih => rw [pow_succ', coordinateSemilinearGroup_mul_field, ih, pow_succ']
+
+end CFSG.RankThree.PartOne.KCOrthogonalDescent

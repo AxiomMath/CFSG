@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.FooteLitClassical
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL34
 import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapLift
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CZFStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -87,13 +88,6 @@ theorem isTwoComponentIn_of_le_normalizer {A D H : Subgroup G} (hAD : A ≤ D) (
   exact ⟨hAH,
     CFSG.OddStandard.Solomon75.isPComponent_two_of_isQuasisimple_of_subnormal hA hAH hsn⟩
 
-omit [Finite G] in
-private theorem normalizer_subgroupOf_map_le {K N : Subgroup G} (hK : K ≤ N) :
-    ((Subgroup.normalizer (K.subgroupOf N : Set ↥N)).map N.subtype) ≤
-      Subgroup.normalizer (K : Set G) := by
-  simpa only [Subgroup.map_subgroupOf_eq_of_le hK] using
-    (Subgroup.le_normalizer_map (H := K.subgroupOf N) N.subtype)
-
 theorem base_le_normalizer_of_isTwoComponentIn {K N : Subgroup G}
     (hK : FooteLit.IsTwoComponentIn K N) : base N ≤ normalizer (K : Set G) := by
   have hNtwo : pLayer ↥N 2 ≤ normalizer ((K.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
@@ -107,7 +101,7 @@ theorem base_le_normalizer_of_isTwoComponentIn {K N : Subgroup G}
   have htwo : FooteLit.twoLayerIn N ≤ normalizer (K : Set G) := by
     calc FooteLit.twoLayerIn N = (pLayer ↥N 2).map N.subtype := rfl
       _ ≤ ((Subgroup.normalizer (K.subgroupOf N : Set ↥N)).map N.subtype) := map_mono hNtwo
-      _ ≤ normalizer (K : Set G) := normalizer_subgroupOf_map_le hK.1
+      _ ≤ normalizer (K : Set G) := map_normalizer_subgroupOf_le hK.1
   have hNodd : (pCore 2 (↥N ⧸ pPrimeCore 2 ↥N)).comap
       (QuotientGroup.mk' (pPrimeCore 2 ↥N)) ≤
       normalizer ((K.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
@@ -123,7 +117,7 @@ theorem base_le_normalizer_of_isTwoComponentIn {K N : Subgroup G}
         hcomp (Subgroup.mem_comap.mp hy))
   have hodd : FooteLit.oddTwoCoreIn N ≤ normalizer (K : Set G) := by
     rintro x ⟨y, hy, rfl⟩
-    exact normalizer_subgroupOf_map_le hK.1 (Subgroup.mem_map.mpr ⟨y, hNodd hy, rfl⟩)
+    exact map_normalizer_subgroupOf_le hK.1 (Subgroup.mem_map.mpr ⟨y, hNodd hy, rfl⟩)
   change FooteLit.oddTwoCoreIn N ⊔ FooteLit.twoLayerIn N ≤ normalizer (K : Set G)
   exact sup_le hodd htwo
 

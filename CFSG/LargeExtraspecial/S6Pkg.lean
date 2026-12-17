@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -110,7 +111,7 @@ theorem two_le_finrank_Vt' : 2 ≤ finrank (ZMod 2) (Vt S g t) := by
     intro h0
     have : S.cl (g * S.z * g⁻¹) ∈ P ⊓ Vt S g t := ⟨cl_mem_clSub_self H.conj_mem, cl_a_mem_Vt ht⟩
     rw [h0, Submodule.mem_bot] at this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
   have h1 := Submodule.finrank_lt_finrank_of_lt hlt
   have h2 : 0 < finrank (ZMod 2) ↥(P ⊓ Vt S g t) :=
     Nat.pos_of_ne_zero fun h0 => hne (Submodule.finrank_eq_zero.mp h0)
@@ -125,7 +126,7 @@ theorem fix_of_mem_inf {k : S.O} (hk : k ∈ S.Lbar g ⊓ Nbar S g t) {v : S.Qt}
   have h2 : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v ∈ S.clSub (S.QG ⊓ S.Qa ((h : G) * g)) :=
     sub_mem (Nbar_apply_mem_clSub (conj_mem_QG' S h.2 H.conj_mem) (conj_ne_z' S h.2 H.conj_ne)
       (cl_mem_Vt hth) hk.2 hv.2) hv.2
-  rcases mem_span_cl_iff.mp h1 with h0 | ha
+  rcases mem_span_singleton_iff.mp h1 with h0 | ha
   · exact sub_eq_zero.mp h0
   · exact absurd (ha ▸ h2) (cl_a_not_mem H hb)
 

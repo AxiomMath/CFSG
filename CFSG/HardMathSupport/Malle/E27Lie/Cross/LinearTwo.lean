@@ -31,10 +31,6 @@ theorem false_of_cyclic_sylow_three {G : Type*} [Group G] [Finite G]
   rw [hord] at this
   omega
 
-theorem isElemAbelian_map {H G : Type*} [Group H] [Group G] (θ : H ≃* G) {A : Subgroup H}
-    (hA : CFSG.Assembly.IsElemAbelian 3 A) :
-    CFSG.Assembly.IsElemAbelian 3 (A.map θ.toMonoidHom) := CFSG.SectionRank.isElemAbelian_map hA _
-
 variable {X : Type} [Group X] [Finite X] {K R T : Subgroup X} {z : X}
 
 theorem false_of_psl2_model (h : E27Config X K R T z) (hz : z ∈ K) {p f : ℕ}
@@ -56,7 +52,7 @@ theorem false_of_psl2_model (h : E27Config X K R T z) (hz : z ∈ K) {p f : ℕ}
   have hG : Finite (PSL2MatrixGroup F) := Finite.of_equiv _ θ.toEquiv
   have hc27 : Nat.card (R'.map θ.toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective θ.injective, hR'c]
-  have he27 := isElemAbelian_map θ hR'e
+  have he27 := LocalAnalysis.GLTheoremA.d3f_isElemAbelian_map θ hR'e
   have hFc' : Nat.card F = p ^ f := hFc
   by_cases h7 : 7 ≤ p ^ f
   · refine false_of_cyclic_sylow_three (fun P => ?_) he27 hc27

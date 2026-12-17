@@ -30,11 +30,6 @@ theorem ThLocalIn.exists_conj_le_S (W : ThLocalIn L S A B z) {Y : Subgroup G} (h
 
 namespace SylowBounds
 
-omit [Finite G] in
-theorem card_map_conj (g : G) (Y : Subgroup G) :
-    Nat.card (Y.map (MulAut.conj g).toMonoidHom) = Nat.card Y :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 end SylowBounds
 
 theorem ThLocalIn.card_le_of_abelian (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)
@@ -48,7 +43,7 @@ theorem ThLocalIn.card_le_of_abelian (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 
       x * y = y * x := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hcomm x hx y hy]
-  rw [← SylowBounds.card_map_conj l⁻¹ Y]
+  rw [← Quasithin.F53.card_map_conj l⁻¹ Y]
   exact W.card_le_of_abelian_le_S W2 hT hS hc
 
 theorem ThLocalIn.card_le_of_elementary (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)
@@ -68,7 +63,7 @@ theorem ThLocalIn.card_le_of_elementary (W : ThLocalIn L S A B z) (W2 : ThLocalI
   have hsq' : ∀ y ∈ Y.map (MulAut.conj l⁻¹).toMonoidHom, y ^ 2 = 1 := by
     rintro _ ⟨y, hy, rfl⟩
     rw [← map_pow, hsq y hy, map_one]
-  rw [← SylowBounds.card_map_conj l⁻¹ Y]
+  rw [← Quasithin.F53.card_map_conj l⁻¹ Y]
   exact W.card_le_of_elementary_le_S W2 hS hc hsq'
 
 namespace SylowBounds
@@ -97,7 +92,7 @@ theorem ThLocalIn.card_le_of_abelian_conj (W : ThLocalIn L S A B z) (W2 : ThLoca
       x * y = y * x := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hcomm x hx y hy]
-  rw [← SylowBounds.card_map_conj g⁻¹ Y]
+  rw [← Quasithin.F53.card_map_conj g⁻¹ Y]
   exact W.card_le_of_abelian W2 hT hL hp' hc
 
 theorem ThLocalIn.card_le_of_elementary_conj (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)
@@ -112,7 +107,7 @@ theorem ThLocalIn.card_le_of_elementary_conj (W : ThLocalIn L S A B z) (W2 : ThL
   have hsq' : ∀ y ∈ Y.map (MulAut.conj g⁻¹).toMonoidHom, y ^ 2 = 1 := by
     rintro _ ⟨y, hy, rfl⟩
     rw [← map_pow, hsq y hy, map_one]
-  rw [← SylowBounds.card_map_conj g⁻¹ Y]
+  rw [← Quasithin.F53.card_map_conj g⁻¹ Y]
   exact W.card_le_of_elementary W2 hL hc hsq'
 
 theorem ThLocalIn.sylowBounds (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)

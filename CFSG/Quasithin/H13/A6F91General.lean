@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A5F91
 public import CFSG.Quasithin.H13.A5Producer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -36,20 +39,6 @@ theorem pCoreOf_le_centralizer_of_reduced (h : IsTwoReducedIn (L ⊔ T) V) :
       simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one] at this
       rw [this]
       exact Subgroup.one_mem _
-
-theorem pCoreOf_le_pCoreOf_sup (hTN : T ≤ Subgroup.normalizer (L : Set G)) :
-    pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ T) :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans le_sup_left)
-    (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
-      (hTN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-
-theorem pCoreOf_le_of_sylow (hT : quasithinIsSylowTwo T) {H : Subgroup G} (hTH : T ≤ H) :
-    pCoreOf 2 H ≤ T := by
-  obtain ⟨P, hP⟩ := exists_sylow_of_quasithinIsSylowTwo hT
-  have := pCoreOf_two_le_sylow H P (hP ▸ hTH)
-  rwa [hP] at this
 
 omit [Finite G] in
 theorem comm_mem_of_central {P Z : Subgroup G} (hPL : P ≤ L) (hZL : Z ≤ L)
@@ -121,7 +110,7 @@ theorem comm_mem_of_centralizer {P : Subgroup G} (hPL : P ≤ L)
     rw [e]
     exact L.mul_mem hl this
   · exact (Subgroup.centralizer (V : Set G)).mul_mem
-      (A5.conj_mem_centralizer_of_mem_normalizer (hLV hl) hyV)
+      (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLV hl) hyV)
       ((Subgroup.centralizer (V : Set G)).inv_mem hyV)
 
 omit [Finite G] in
@@ -134,21 +123,21 @@ theorem inf_centralizer_eq_pCoreOf (hT2 : IsPGroup 2 T) (hO2T : pCoreOf 2 (L ⊔
   refine le_antisymm ?_ (le_inf hO2T hO2)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right)
     (sup_le ?_ ?_) (hT2.to_le inf_le_left)
-  · refine A5.le_normalizer_of_forall_conj_mem fun l hl t ht => ⟨?_, ?_⟩
+  · refine CFSG.le_normalizer_of_conj fun l hl t ht => ⟨?_, ?_⟩
     · have e : l * t * l⁻¹ = (l * t * l⁻¹ * t⁻¹) * t := by group
       rw [e]
       exact T.mul_mem (hcomm l hl t ht) ht.1
-    · exact A5.conj_mem_centralizer_of_mem_normalizer (hLV hl) ht.2
-  · refine A5.le_normalizer_of_forall_conj_mem fun s hs t ht => ⟨?_, ?_⟩
+    · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLV hl) ht.2
+  · refine CFSG.le_normalizer_of_conj fun s hs t ht => ⟨?_, ?_⟩
     · exact T.mul_mem (T.mul_mem hs ht.1) (T.inv_mem hs)
-    · exact A5.conj_mem_centralizer_of_mem_normalizer (hTV hs) ht.2
+    · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTV hs) ht.2
 
 theorem pCoreOf_eq_bot_of_not_le {M X : Subgroup G} (huniq : IsUniqueM (L ⊔ T) M)
     (hLT : L ⊔ T ≤ X) (hX : ¬ X ≤ M) : pCoreOf 2 X = ⊥ := by
   by_contra h
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
     ⟨pCoreOf 2 X, h, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hXM' : X ≤ M' := (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X).trans hle
   have := huniq.2 M' ⟨hM', hLT.trans hXM'⟩
   exact hX (this ▸ hXM')
@@ -218,7 +207,7 @@ theorem coreIn_le_pCoreOf_of {H V₁ Vp M : Subgroup G} (huniq : IsUniqueM (L �
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (oTwoRes K) : Set G)) :=
       ⟨_, hO2, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
     have hN := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (oTwoRes K)
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hLTM' : L ⊔ T ≤ M' := sup_le (hLY.trans (hN.trans hle))
       ((hTH.trans hYH).trans (hN.trans hle))
     have := huniq.2 M' ⟨hM', hLTM'⟩

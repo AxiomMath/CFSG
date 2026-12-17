@@ -42,32 +42,6 @@ theorem map_omegaZ {Y : Type*} [Group Y] (e : X ≃* Y) (H : Subgroup X) (p : �
     · apply e.injective
       simpa using hxp
 
-theorem exists_ne_one_fixed {A : Type*} [Group A] [Finite A] {p : ℕ} [hp : Fact p.Prime]
-    (hA : IsPGroup p A) (hA1 : 1 < Nat.card A) {Y : Subgroup (MulAut A)} (hY : IsPGroup p Y) :
-    ∃ a : A, a ≠ 1 ∧ ∀ y ∈ Y, (y : MulAut A) a = a := by
-  classical
-  have hmod := hY.card_modEq_card_fixedPoints A
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    omega
-  have hpA : Nat.card A ≡ 0 [MOD p] := by
-    rw [hn, Nat.modEq_zero_iff_dvd]
-    exact dvd_pow_self p hn0
-  have hfix : Nat.card (MulAction.fixedPoints Y A) ≡ 0 [MOD p] := hmod.symm.trans hpA
-  have h1 : (1 : A) ∈ MulAction.fixedPoints Y A := fun y => map_one (y : MulAut A)
-  have hcard : 1 < Nat.card (MulAction.fixedPoints Y A) := by
-    have hpos : 0 < Nat.card (MulAction.fixedPoints Y A) := Nat.card_pos_iff.mpr
-      ⟨⟨⟨1, h1⟩⟩, inferInstance⟩
-    have := Nat.modEq_zero_iff_dvd.mp hfix
-    have := Nat.le_of_dvd hpos this
-    have := hp.out.two_le
-    omega
-  have := Finite.one_lt_card_iff_nontrivial.mp hcard
-  obtain ⟨⟨a, ha⟩, ha1⟩ := exists_ne (⟨1, h1⟩ : MulAction.fixedPoints Y A)
-  refine ⟨a, fun h0 => ha1 (Subtype.ext h0), fun y hy => ha ⟨y, hy⟩⟩
-
 theorem le_normalizer_of_card_eq_mul {p : ℕ} [hp : Fact p.Prime] {H K : Subgroup X}
     (hHK : H ≤ K) (hK : IsPGroup p K) (hcard : Nat.card K = p * Nat.card H) :
     K ≤ Subgroup.normalizer (H : Set X) := by
@@ -88,7 +62,7 @@ theorem le_normalizer_of_card_eq_mul {p : ℕ} [hp : Fact p.Prime] {H K : Subgro
   have hnorm : (H.subgroupOf K).Normal :=
     Subgroup.normal_of_index_eq_minFac_card (hidx.trans hmin.symm)
   intro k hk
-  exact mem_normalizer_of_conj_mem fun x hx => hnorm.conj_mem ⟨x, hHK hx⟩ hx ⟨k, hk⟩
+  exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => hnorm.conj_mem ⟨x, hHK hx⟩ hx ⟨k, hk⟩
 
 end General
 
@@ -152,7 +126,7 @@ theorem le_centralPart (hWP : W ≤ P) (hWp : ∀ w ∈ W, w ^ p = 1) : W ≤ ce
 theorem le_normalizer_centralPart [Finite X] {g : X} (hgP : g ∈ Subgroup.normalizer (P : Set X))
     (hgW : g ∈ Subgroup.normalizer (W : Set X)) :
     g ∈ Subgroup.normalizer ((centralPart hp2 P W hW : Subgroup X) : Set X) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ⟨?_, ?_, fun y hy => ?_⟩
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ⟨?_, ?_, fun y hy => ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp hgP x).mp hx.1
   · rw [← MulAut.conj_apply, ← map_pow, hx.2.1, map_one]
   · have hy' : g⁻¹ * y * g ∈ P := by
@@ -278,7 +252,7 @@ theorem exists_E₀
             exact haW
           exact hxW (hxa (Subgroup.mem_zpowers x))
         have hx1 : x ≠ 1 := fun h0 => hxW (by rw [h0]; exact WP.one_mem)
-        rw [card_sup_eq_mul_of_disjoint (fun w hw => mem_normalizer_of_conj_mem fun y _ => by
+        rw [card_sup_eq_mul_of_disjoint (fun w hw => CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y _ => by
           rwa [hWPc' w hw y]) hdisj, hEc, Nat.card_zpowers,
           orderOf_eq_prime hxp hx1,
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWP).toEquiv, hWcard, pow_two]
@@ -327,8 +301,8 @@ theorem exists_E₀
     have hzE₀ : Subgroup.zpowers e₀ = E₀ := Subgroup.eq_of_le_of_card_ge
       ((Subgroup.zpowers_le).mpr ⟨he₀U, he₀u⟩) (by rw [Nat.card_zpowers, he₀o]; exact hE₀card)
     have hTE₀ : c.T₀ ≤ Subgroup.normalizer (E₀ : Set G) := by
-      refine Walter.Transitivity.le_normalizer_inf hTU
-        (fun τ hτ => mem_normalizer_of_conj_mem fun z hz => ?_)
+      refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTU
+        (fun τ hτ => CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_)
       rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
       have hτu : τ * u = u * τ := c.comm_of_mem hτ hu
       have hτu' : τ⁻¹ * u = u * τ⁻¹ := by

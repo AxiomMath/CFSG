@@ -28,7 +28,7 @@ theorem s16ae_false_of_case168_10_of_r16_4 (D : Data G) (hx : DataExt D) (h164 :
       rcases hp with rfl | rfl <;> decide
     have hfix : wTil V₀ V hV L ⊓ fixV (lBar V₀ V hV L) = ⊥ :=
       (inf_comm _ _).trans
-        (Asc81c.fixV_inf_commSub_eq_bot' (s15_Infra_vtil_sq_eq_one V₀ V hV) hodd)
+        (EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot (s15_LP_vtil_sq_eq_one V₀ V hV) hodd)
     have hq := c8_mQuot_wTil_le_gamma15 D hc.setting.hyp151 hV
     rw [hfix] at hq
     have hm : E3.mQuot (wTil V₀ V hV L) ⊥ = rk ↥(wTil V₀ V hV L) := by
@@ -37,8 +37,8 @@ theorem s16ae_false_of_case168_10_of_r16_4 (D : Data G) (hx : DataExt D) (h164 :
       rfl
     have hd : 2 ≤ dParam p := by
       rcases hp with rfl | rfl
-      · rw [s16c1610_dParam_three]
-      · rw [s16c1610_dParam_seven]
+      · rw [s16n9b_dParam_three]
+      · rw [s16n9b_dParam_seven]
         norm_num
     omega
   · have h3σ : 3 ∈ D.sig := by

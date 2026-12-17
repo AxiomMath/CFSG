@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294Lemmas
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneTransvection
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -106,26 +108,6 @@ theorem od_three_le_pRank_of_torus [Fact p.Prime] {x : X}
   calc ((f a : L) : X) * x = (x * (f a : X) * x⁻¹) * x := by rw [h1]
     _ = x * (f a : X) := by group
 
-theorem od_mem_normalizer_of_conj_subset {x : X} {E : Subgroup X}
-    (h : ∀ e ∈ E, x * e * x⁻¹ ∈ E) : x ∈ normalizer (E : Set X) := by
-  have hle : E.map (MulAut.conj x).toMonoidHom ≤ E := by
-    rintro _ ⟨e, he, rfl⟩
-    exact h e he
-  have hcard : Nat.card (E.map (MulAut.conj x).toMonoidHom) = Nat.card E :=
-    Subgroup.card_map_of_injective (MulAut.conj x).injective
-  have heq : E.map (MulAut.conj x).toMonoidHom = E :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [mem_normalizer_iff]
-  intro e
-  refine ⟨h e, fun he => ?_⟩
-  rw [← heq] at he
-  obtain ⟨e₁, he₁, he₁e⟩ := he
-  have : e₁ = e := by
-    have h2 : x * e₁ * x⁻¹ = x * e * x⁻¹ := he₁e
-    simpa using h2
-  rw [← this]
-  exact he₁
-
 theorem od_three_le_pRank_of_normalizes [Fact p.Prime] (hp5 : 5 ≤ p) {x : X} (hx : orderOf x = p)
     {E : Subgroup L} (hE : IsElemAbelian p E) (hcard : p ^ (p + 1) ≤ Nat.card E)
     (hnorm : ∀ e ∈ E, odC L x e ∈ E) : 3 ≤ CFSG.Open.pRank p (centralizer ({x} : Set X)) := by
@@ -148,7 +130,7 @@ theorem od_three_le_pRank_of_normalizes [Fact p.Prime] (hp5 : 5 ≤ p) {x : X} (
   have hEP : E' ≤ P := le_sup_left
   have hPN : P ≤ normalizer (E' : Set X) := sup_le le_normalizer hzN
   have : (E'.subgroupOf P).Normal := (normal_subgroupOf_iff_le_normalizer hEP).2 hPN
-  have hxP : x ∈ P := mem_sup_right (mem_zpowers x)
+  have hxP : x ∈ P := Subgroup.mem_sup_right (mem_zpowers x)
   have hxPord : orderOf (⟨x, hxP⟩ : P) = p := by rw [← hx]; exact Subgroup.orderOf_mk x hxP
   have hEPel : IsElemAbelian p (E'.subgroupOf P) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
@@ -316,11 +298,6 @@ theorem od_comm_mul_central_right {x b w : G} (h : ∀ g : G, w * g = g * w) :
   have hwx : w * x⁻¹ * w⁻¹ = x⁻¹ := by rw [h x⁻¹]; group
   calc x * (b * w) * x⁻¹ * (b * w)⁻¹ = x * b * (w * x⁻¹ * w⁻¹) * b⁻¹ := by group
     _ = x * b * x⁻¹ * b⁻¹ := by rw [hwx]
-
-theorem od_comm_scalar {a b z₁ z₀ : G} (h₁ : ∀ g : G, z₁ * g = g * z₁)
-    (h₀ : ∀ g : G, z₀ * g = g * z₀) :
-    (a * z₁) * (b * z₀) * (a * z₁)⁻¹ * (b * z₀)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  rw [od_comm_mul_central_right h₀, od_comm_mul_central_left h₁]
 
 end Commutators
 

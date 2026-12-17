@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.LinearAutRoot
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Chart
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -166,7 +167,7 @@ theorem exists_transvection_of_fixes_signs (h2 : (2 : F) ≠ 0) (hn : 3 ≤ n)
     (hL : ∀ T : Pair n, ∀ g ∈ Lc F T, α g ∈ Lc F T) {i j : Fin n} (hij : i ≠ j) (s : F) :
     (∃ b, α (transvection hij s) = transvection hij b) ∨
       ∃ c, α (transvection hij s) = transvection hij.symm c := by
-  obtain ⟨k, hki, hkj⟩ := exists_third hn i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
   have hjk : j ≠ k := hkj.symm
   have hik : i ≠ k := hki.symm
   set w := α (transvection hij s) with hw

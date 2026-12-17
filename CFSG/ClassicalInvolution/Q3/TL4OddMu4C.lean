@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4W
 public import CFSG.ClassicalInvolution.Q3.Q3AMPsp9WC
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -100,7 +101,7 @@ theorem weakClosure_of_linkLayer (hΩ : TypeRFam r Ω) {K : Subgroup G} {z : G} 
   set Y := linkLayerAt Ω K z with hY
   have hYz : Y ≤ Cz := linkLayerAt_le_centralizer
   have hLY : L ≤ Y := hL.le
-  have hLCz : L ≤ Cz ⊓ Cs := fun l hl => ⟨isSubnormal_le hL.mem.subnormal hl |>.1, hL.mem.le hl⟩
+  have hLCz : L ≤ Cz ⊓ Cs := fun l hl => ⟨IsSubnormal.le hL.mem.subnormal hl |>.1, hL.mem.le hl⟩
   by_contra hne
   have hLs : L ≤ Cs := hL.mem.le
   have hLp : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hL.mem.perfect
@@ -141,14 +142,14 @@ theorem weakClosure_of_linkLayer (hΩ : TypeRFam r Ω) {K : Subgroup G} {z : G} 
     rw [hψX, MonoidHom.comp_apply, e, map_mul,
       oddQuotMk_eq_one_of_mem_oddCoreIn (O.inv_mem hw'O), mul_one]
   obtain ⟨a', ha'3, ha'⟩ :=
-    NDB.WC.le_map_derivedSeries ψX hRle (NDB.WC.commutator_modOdd hMs hMp) n huR
+    le_map_derivedSeries ψX hRle (NDB.WC.commutator_modOdd hMs hMp) n huR
   have hamem : (a' : G)⁻¹ * u ∈ O := by
     have h1 : oddQuotMk s ((Subgroup.inclusion hXs a')⁻¹ * ⟨u, huC⟩) = 1 := by
       have e : oddQuotMk s (Subgroup.inclusion hXs a') = oddQuotMk s ⟨u, huC⟩ := ha'
       rw [map_mul, map_inv, e, inv_mul_cancel]
     exact ⟨_, oddQuotMk_eq_one_iff.mp h1, rfl⟩
   have hnormK : X ≤ Subgroup.normalizer (K : Set G) := fun x hx =>
-    NDB.WC.mem_normalizer_of_conjSub_eq (hCK x (Subgroup.mem_inf.mp hx).2)
+    Sec13.e4_mem_normalizer_of_conjSub_eq (hCK x (Subgroup.mem_inf.mp hx).2)
   have hutq : u ∈ trivialOnQuot K :=
     hD3 hnormK huX hu2 a'.2 ha'3 (Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard O hamem))
   have hNΩ : conjSub h' K ∈ Ω := hΩ.hyp.conjInvariant h' K hKΩ

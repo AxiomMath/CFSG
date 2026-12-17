@@ -21,7 +21,7 @@ theorem extSeitzAtInner_twistedD_four {q : PrimePower} (hq : q.p = 2) :
   obtain ⟨b, c, hbc, ⟨φ⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj 4 q hv hq
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD 4 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hF : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.twistedD 4 q, hv⟩) =
       q.p ^ q.exponent := by
     rw [ValidLieTypeIndex.card_fixedField]

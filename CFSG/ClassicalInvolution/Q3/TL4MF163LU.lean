@@ -113,7 +113,7 @@ theorem eq_of_mul_self_eq_one_of_mem (hk : CubeKer π) (h2 : (2 : F) ≠ 0) {N1 
   have hdet : GeneralLinearGroup.det ((B * B : H) : GL (Fin 2) F) = 1 := by
     rw [hBB, map_mul, mem_slPart.mp hB, one_mul]
   rw [hω, GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  have hω1 := eq_one_of_sq_of_cube hdet hω3
+  have hω1 := RankThree.PartTwo.Sec14.Ronan1411L37.eq_one_of_sq_cube hdet hω3
   rw [hω1, map_one, hBB] at hω
   obtain ⟨c, hc⟩ := exists_scalar_of_mul_self h2 (mem_slPart.mp hB) hω
   exact eq_or_of_scalar_sq hk hN1 hc hj2

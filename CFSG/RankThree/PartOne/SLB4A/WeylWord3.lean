@@ -54,13 +54,13 @@ theorem rootVec_ne_smul_rootVec {k k' : ℕ} (hk : k < τ.rootCertificate.roots.
     (hk' : k' < τ.rootCertificate.roots.length) (hne : k ≠ k') (c : K) :
     rootVec τ K (τ.rootCertificate.root k) ≠ c • rootVec τ K (τ.rootCertificate.root k') := by
   intro h
-  rw [rootVec_eq_single_of_isRoot (isRoot_rootCertificate_root hk),
-    rootVec_eq_single_of_isRoot (isRoot_rootCertificate_root hk')] at h
+  rw [Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_rootCertificate_root hk),
+    Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_rootCertificate_root hk')] at h
   have h1 := congrArg (fun f => f (Sum.inr ⟨τ.rootCertificate.root k, isRoot_rootCertificate_root hk⟩)) h
   have hne' : (Sum.inr ⟨τ.rootCertificate.root k, isRoot_rootCertificate_root hk⟩ : Label τ) ≠
       Sum.inr ⟨τ.rootCertificate.root k', isRoot_rootCertificate_root hk'⟩ := by
     intro h2
-    exact hne (rootCertificate_root_injOn hk hk' (Subtype.mk.inj (Sum.inr.inj h2)))
+    exact hne (LieType.Steinberg.Minuscule.MinData.root_injOn hk hk' (Subtype.mk.inj (Sum.inr.inj h2)))
   simp [hne'.symm] at h1
 
 theorem no_torus_mul_wElt (D : adjointGroup τ K) (ω : List (Fin τ.rank)) {k : ℕ}

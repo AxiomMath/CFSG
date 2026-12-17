@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrOmDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmCompAlign
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpCompBlock
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -154,14 +155,6 @@ theorem omf_exists_eq_X_sub_C {K : Type} [Field K] {V : Type} [AddCommGroup V] [
   refine ⟨k, hk, ?_⟩
   rw [heq, hkμ, hμ, C_neg, sub_eq_add_neg, neg_neg]
 
-private theorem omf_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {T : V ≃ₗ[K] V} {u : V} {ν : K} (h : T u = ν • u) (n : ℕ) :
-    (T ^ n) u = ν ^ n • u := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
-
 theorem omf_piece_eigen {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
     {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
@@ -193,12 +186,6 @@ theorem omf_piece_eigen {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [
   refine ⟨u, hu, w, hw, hu0, hw0, ?_, ?_, hspan⟩
   · rw [frame_apply_eq_pow F β i hu, omf_pow_apply_of_eigen hTu]
   · rw [frame_apply_eq_pow F β i hw, omf_pow_apply_of_eigen hTw, inv_pow]
-
-private theorem omf_zeta_pow_eq_iff {K : Type} [Field K] {p : ℕ} {ζ : Kˣ}
-    (hζ : orderOf ζ = p) (m n : ℕ) :
-    (ζ : K) ^ m = (ζ : K) ^ n ↔ (m : ZMod p) = n := by
-  rw [← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val, Units.val_inj,
-    pow_eq_pow_iff_modEq, hζ, ZMod.natCast_eq_natCast_iff]
 
 private theorem omf_mem_primaryComponent_of_eigen {K : Type} [Field K] {V : Type}
     [AddCommGroup V] [Module K V] {x : Module.End K V} {u : V} {ν : K} (h : x u = ν • u) :

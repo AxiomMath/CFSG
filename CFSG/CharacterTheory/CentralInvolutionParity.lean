@@ -103,7 +103,7 @@ theorem central_involution_character_parity {H : Type} [Group H] [Fintype H] (t 
       rw [Finset.sum_eq_single χ]
       · rw [blocksInnerProduct_self_of_mem hχ, mul_one]
       · intro ψ hψ hne'
-        rw [blocksInnerProduct_of_mem ((Set.Finite.mem_toFinset _).mp hψ) hχ, ite_eq_right hne',
+        rw [SmallDefect.blocksInnerProduct_irr ((Set.Finite.mem_toFinset _).mp hψ) hχ, ite_eq_right hne',
           mul_zero]
       · intro hnot
         exact absurd ((Set.Finite.mem_toFinset _).mpr hχ) hnot

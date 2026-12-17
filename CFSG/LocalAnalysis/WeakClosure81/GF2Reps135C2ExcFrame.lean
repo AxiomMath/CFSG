@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2ExcMonomial
 import CFSG.LieType.Chevalley.E6GraphInvolutionForms
 import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.TopRank
 public import CFSG.LieType.Chevalley.KernelComponentLength
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -25,22 +27,6 @@ private theorem vSL_inv_mul_uSL_mul_vSL {c : Kˣ} (h2 : (2 : K) = 0) :
   · ring
   · rw [one_add_one_eq_two]
     exact h2
-
-private theorem mul_conj_mul_conj {G : Type*} [Group G] {gβ g' x z' : G}
-    (h1 : g' * x = x * g')
-    (hK : gβ * (g' * z' * g'⁻¹) = (g' * z' * g'⁻¹) * gβ) :
-    (gβ * g') * (x * z') * (gβ * g')⁻¹ = (gβ * x * gβ⁻¹) * (g' * z' * g'⁻¹) := by
-  have hK' : (g' * z' * g'⁻¹) * gβ⁻¹ = gβ⁻¹ * (g' * z' * g'⁻¹) := by
-    calc (g' * z' * g'⁻¹) * gβ⁻¹
-        = gβ⁻¹ * (gβ * (g' * z' * g'⁻¹)) * gβ⁻¹ := by group
-      _ = gβ⁻¹ * ((g' * z' * g'⁻¹) * gβ) * gβ⁻¹ := by rw [hK]
-      _ = gβ⁻¹ * (g' * z' * g'⁻¹) := by group
-  calc (gβ * g') * (x * z') * (gβ * g')⁻¹
-      = gβ * (g' * x) * z' * (g'⁻¹ * gβ⁻¹) := by group
-    _ = gβ * (x * g') * z' * (g'⁻¹ * gβ⁻¹) := by rw [h1]
-    _ = gβ * x * ((g' * z' * g'⁻¹) * gβ⁻¹) := by group
-    _ = gβ * x * (gβ⁻¹ * (g' * z' * g'⁻¹)) := by rw [hK']
-    _ = (gβ * x * gβ⁻¹) * (g' * z' * g'⁻¹) := by group
 
 
 variable [Finite K] [CharP K 2] {hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α}
@@ -176,7 +162,7 @@ private theorem exists_conj_frame_prod {F : List (Fin τ.rank → ℤ)}
       have hkey : ((g * frameProd (β :: F') c * g⁻¹ : adjointGroup τ K) : ModGL τ K) =
           rootWeylSL2 τ K β (c β) *
             ((g' * z' * g'⁻¹ : adjointGroup τ K) : ModGL τ K) := by
-        rw [hcoe, mul_conj_mul_conj h1M hKM, hzE]
+        rw [hcoe, conj_prod_of_comm h1M hKM, hzE]
         rw [show (gβ : ModGL τ K) * (xA : ModGL τ K) * (gβ : ModGL τ K)⁻¹ =
             rootWeylSL2 τ K β (c β) from by
           simpa [gβ, xA] using pinnedX_conj_eq_rootWeyl hβroot (c β)]
@@ -270,7 +256,7 @@ theorem le_finrank_range_frame_sub_one_of_commute [Module.Finite k V]
         w i) • v₀)) := by
     simpa only [hσ] using hinj
   have h := le_finrank_range_sub_one_of_monomial hρ ht hv (g * z * g⁻¹) hm w hinj'
-  rwa [CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.finrank_range_rep_conj_sub_one
+  rwa [finrank_range_rep_conj_sub_one
     ρ g z] at h
 
 theorem le_finrank_range_frame_sub_one [Module.Finite k V]

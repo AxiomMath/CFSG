@@ -95,7 +95,7 @@ theorem centralizes {F : Type*} [Field F] [IsAlgClosed F] {G : Type*} [Group G] 
     apply hρ
     ext v
     have := h1 v
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at this
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at this
     simp only [map_mul, mul_apply_eq_comp]
     exact this.symm
   rw [← hzp, Subgroup.zpowers_le]

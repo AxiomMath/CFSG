@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeLinear
 public import CFSG.StronglyEmbedded.Catalog
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +31,7 @@ theorem DihedralGroup.subsingleton_of_isPerfect {n : ℕ} [Group.IsPerfect (Dihe
   have hrot : ∀ g : DihedralGroup n, ∃ i, g = .r i := by
     rintro (i | i)
     · exact ⟨i, rfl⟩
-    · have h := perfect_hom_eq_one f (.sr i)
+    · have h := ext_perfect_hom_eq_one f (.sr i)
       have hne : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by decide
       exact absurd h hne
   have : IsMulCommutative (DihedralGroup n) := ⟨⟨fun a b => by
@@ -142,7 +144,7 @@ theorem perfect_prime_linear_recognition
       (¬ p ∣ Nat.card J →
         Nonempty (J ⧸ Subgroup.center J ≃* ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5))) := by
   have hneg := neg_one_mem_of_perfect hp2 J hJ
-  have h2 := two_ne_zero_zmod hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   let sl : J →* SpecialLinearGroup (Fin 2) (ZMod p) :=
     { toFun := fun g => ⟨((g : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)),
         det_eq_one_of_perfect J g.2⟩

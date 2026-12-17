@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8AF03
 public import CFSG.ClassicalInvolution.Q3.Q3T8AF02
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -94,13 +95,13 @@ theorem alphaFrame3_of_pure (hP : PureLinkConst3) : AlphaFrame3 := by
   have hΩu : HypOmegaModU (.sl2 3 1) Ω := hs.modU
   obtain ⟨A, B, tA, tB, hA, hB, hAB, htA, htB, hind⟩ := exists_triangle hs3 hz hframe
   have hnab : ∃ a b : G, a * b ≠ b * a := by
-    obtain ⟨a, -, hac⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨a, -, hac⟩ := not_le_iff_exists_mem_notMem.mp
       (isClassicalMember3_of_uniqueInvolution hΩu hK hz).not_le_center
     rw [Subgroup.mem_center_iff] at hac
     push Not at hac
     obtain ⟨b, hb⟩ := hac
     exact ⟨b, a, hb⟩
-  have hnc := Q3W.not_subset_center_of_ne_one hnab hz.ne_one
+  have hnc := not_subset_center_of_ne_one hnab hz.ne_one
   have hc2 : IsPGroup 2 (Subgroup.zpowers z) :=
     ExactLayer.isPGroup_zpowers_of_sq_eq_one hz.sq
   obtain ⟨ι, -, ⟨D⟩⟩ := Q3T7.lieSystemMod3_exactPair3_of_stand3 hs3 hc2 hnc

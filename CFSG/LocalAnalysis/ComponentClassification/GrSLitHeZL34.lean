@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZStd
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -12,7 +13,7 @@ open scoped commutatorElement
 theorem false_of_card_eq_2520 {S : Type} [Group S]
     (hS : IsL34Type S) {H : Subgroup S} (hH : Nat.card H = 2520) : False := by
   have hsimp : IsSimpleGroup S := HeInner.isSimpleGroup_of_l34 hS
-  obtain ⟨θ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hS
+  obtain ⟨θ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hS
   obtain ⟨hcard, -, hnoalt⟩ := PSL3Four.facts_of_equiv_S.{0, 0} θ
   have : Finite S := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hidx : H.index = 8 := by

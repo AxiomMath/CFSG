@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.He42P427A2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -201,7 +202,7 @@ theorem p427_conj_KB (T : HeSetup G) (_hB : T.BaseFacts) {z : G}
     rw [this, h315]
     decide
   have hQ : IsPGroup 2 (Subgroup.zpowers (⟨c, hc⟩ : ↥(KB T))) :=
-    p427_isPGroup_zpowers (x := (⟨c, hc⟩ : ↥(KB T))) (Subtype.ext (by simpa using hc2))
+    isPGroup_two_zpowers_of_sq (x := (⟨c, hc⟩ : ↥(KB T))) (Subtype.ext (by simpa using hc2))
   obtain ⟨g, hg⟩ := p427_conj_into hP hQ hodd
   refine ⟨(g : G), g.2, ?_⟩
   have h1 := hg ⟨c, hc⟩ (Subgroup.mem_zpowers _)

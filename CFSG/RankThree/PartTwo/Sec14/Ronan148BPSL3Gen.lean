@@ -8,6 +8,11 @@ public import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 public import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -18,22 +23,6 @@ open CFSG CFSG.GH74.GLS CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.P
 open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.RankThree.PartTwo.Sec4 (ModThree qSubPi PiField slPi)
 open scoped commutatorElement
-
-theorem mulAut_mul_conj' {X : Type*} [Group X] (σ : MulAut X) (x : X) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  refine MulEquiv.ext fun k => ?_
-  simp [MulAut.mul_apply, MulAut.inv_apply]
-
-theorem mem_normalizer_of_conj_mem' {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ v ∈ H, g * v * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact heq
 
 theorem eq_one_of_mem_of_mem {G : Type*} [Group G] {Y F : Subgroup G} (hY : ¬ 3 ∣ Nat.card Y)
     (hF : IsPGroup 3 F) {y : G} (hyY : y ∈ Y) (hyF : y ∈ F) : y = 1 := by
@@ -53,7 +42,7 @@ theorem sigGenConcl_of_gen {X : Type} [Group X] [Finite X] (hZ : Subgroup.center
       ∀ σ ∈ P, ∀ y ∈ Y, σ y ∈ Y}) :
     SigGenConcl P (K₀.map (MulAut.conj : X →* MulAut X)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := PS.conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := conj_inj_of_center_bot hZ
   unfold SigGenConcl
   refine (Subgroup.map_mono hgen).trans ?_
   rw [(Subgroup.gc_map_comap _).l_sSup]
@@ -65,9 +54,9 @@ theorem sigGenConcl_of_gen {X : Type} [Group X] [Finite X] (hZ : Subgroup.center
     exact hY3
   have hPV : P ≤ Subgroup.normalizer (V : Set (MulAut X)) := by
     intro σ hσ
-    refine mem_normalizer_of_conj_mem' fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     obtain ⟨y, hy, rfl⟩ := hv
-    rw [mulAut_mul_conj']
+    rw [Fischer.mul_conj_mul_inv]
     exact ⟨σ y, hYP σ hσ y hy, rfl⟩
   have hC : V ⊓ Subgroup.centralizer (P : Set (MulAut X)) = ⊥ := by
     rw [eq_bot_iff]
@@ -76,7 +65,7 @@ theorem sigGenConcl_of_gen {X : Type} [Group X] [Finite X] (hZ : Subgroup.center
       intro σ hσ
       have h1 := Subgroup.mem_centralizer_iff.mp hvC σ hσ
       apply hinj
-      rw [← mulAut_mul_conj', h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, h1, mul_inv_cancel_right]
     have := eq_one_of_mem_of_mem hY3 hF3 hy (hF y hfix)
     rw [Subgroup.mem_bot, this, map_one]
   have hcomm : V = ⁅V, P⁆ := by
@@ -95,7 +84,7 @@ theorem isPGroup_centralizer_hessian {X : Type} [Group X] [Finite X] {p e : ℕ}
       ∃ w ∈ Subgroup.normalizer (E : Set X), w * y₀ * w⁻¹ = y₁)
     {x : X} (hx : x ∈ E) (hx1 : x ≠ 1) : IsPGroup 3 (Subgroup.centralizer ({x} : Set X)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have hEψ : CFSG.Assembly.IsElemAbelian 3 (E.map ψ.toMonoidHom) :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 ψ.toMonoidHom E hEe
   have hEψ9 : Nat.card (E.map ψ.toMonoidHom) = 9 := by
@@ -119,7 +108,7 @@ theorem isPGroup_centralizer_hessian {X : Type} [Group X] [Finite X] {p e : ℕ}
   rw [hk π hq] at hdvd
   have hcard : Nat.card (Subgroup.centralizer ({x} : Set X)) =
       Nat.card (Subgroup.centralizer ({ψ x} : Set (projImage (slPi π 3 (p ^ e) K)))) := by
-    rw [← CFSG.RankThree.PartTwo.map_centralizer_singleton ψ x,
+    rw [← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv ψ x,
       Subgroup.card_map_of_injective ψ.injective]
   rw [← hcard, ← pow_mul, ← pow_succ'] at hdvd
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd

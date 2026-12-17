@@ -4,6 +4,7 @@ public import CFSG.RankThree.Native.SuzFiveCentralizers
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
 public import CFSG.Sporadic.SuzOddCore.SmallModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxTriality
 
 import CFSG.LocalAnalysis.GLTheoremA.CatC.RationalTypeAModel
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.InnerTw
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -49,7 +50,7 @@ theorem triCompClassical_holds : TriCompClassical := by
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
       q.prime_p hp hKq hpq
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+    LieSemisimple.langSetup_tame_of_prime
       S hp hpL (fun h => absurd h (by decide)) hT hap h1
   have hJ' : CFSG.Open.IsComponentOf J
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) :=
@@ -57,7 +58,7 @@ theorem triCompClassical_holds : TriCompClassical := by
   obtain ⟨i, hqs, hJR⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
       S hp ι hinj hrange (MulAut.conj x) hconj hT hap h1 hTame hJ'
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hA := CFSG.LocalAnalysis.GLTheoremA.KD264Lie.typeAShape_d4Class S hp hpL hTp h1 i
   obtain ⟨ν, f', hν, hf', hfeq, hmodel⟩ :=
     rationalComponent_typeA_model S hp hT hap h1 i hA hqs

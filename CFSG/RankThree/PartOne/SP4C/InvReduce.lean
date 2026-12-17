@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.SP4C.Frat
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.RankThree.PartOne.S12.Hyp
 
 public section
 

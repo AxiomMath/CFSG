@@ -1,6 +1,8 @@
 module
 
 public import CFSG.FeitThompson.Local.PiCoreLargestNormalSubgroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 namespace CFSG.FeitThompson
 
@@ -11,26 +13,11 @@ set_option maxSynthPendingDepth 3
 
 variable {X : Type*} [Group X] {π : Set ℕ}
 
-theorem natCard_comap_mk' [Finite X] (N : Subgroup X) [N.Normal] (T : Subgroup (X ⧸ N)) :
-    Nat.card (T.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card T := by
-  set S := T.comap (QuotientGroup.mk' N) with hS
-  have hidx : S.index = T.index :=
-    Subgroup.index_comap_of_surjective T (QuotientGroup.mk'_surjective N)
-  have h1 : Nat.card S * S.index = Nat.card X := Subgroup.card_mul_index S
-  have h2 : Nat.card T * T.index = Nat.card (X ⧸ N) := Subgroup.card_mul_index T
-  have h3 : Nat.card X = Nat.card (X ⧸ N) * Nat.card N :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  have hpos : 0 < T.index := Nat.pos_of_ne_zero (by
-    rw [Subgroup.index_eq_card]; exact Nat.card_pos.ne')
-  have key : Nat.card S * T.index = Nat.card N * Nat.card T * T.index := by
-    rw [← hidx, h1, h3, ← h2, hidx]; ring
-  exact Nat.eq_of_mul_eq_mul_right hpos key
-
 theorem IsPiSubgroup.comap_mk' [Finite X] {N : Subgroup X} [N.Normal] (hN : IsPiSubgroup π N)
     {T : Subgroup (X ⧸ N)} (hT : IsPiSubgroup π T) :
     IsPiSubgroup π (T.comap (QuotientGroup.mk' N)) := by
   refine isPiSubgroup_iff.2 fun p hp => ?_
-  rw [natCard_comap_mk' N T, Nat.primeFactors_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hp
+  rw [card_comap_mk_eq_mul N T, Nat.primeFactors_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hp
   rcases Finset.mem_union.1 hp with h | h
   · exact isPiSubgroup_iff.1 hN p h
   · exact isPiSubgroup_iff.1 hT p h

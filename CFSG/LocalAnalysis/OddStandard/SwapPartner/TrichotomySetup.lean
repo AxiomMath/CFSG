@@ -25,16 +25,6 @@ private theorem wt_mulHom_range (h : SwapShape t Sg V) : (wt_mulHom h).range = V
   rw [wt_mulHom, MonoidHom.noncommCoprod_range, Subgroup.range_subtype,
     Subgroup.range_subtype]
 
-private theorem wt_exists_mul_of_mem_centralizer (h : SwapShape t Sg V) {c : X}
-    (hc : c ∈ centralizer ({t} : Set X)) : ∃ v ∈ V, ∃ s ∈ Sg, c = v * s := by
-  have hc' : c ∈ (wt_mulHom h).range := by
-    rw [wt_mulHom_range h, ← h.cent_eq]
-    exact hc
-  obtain ⟨⟨v, s⟩, hvs⟩ := MonoidHom.mem_range.mp hc'
-  refine ⟨v, v.2, s, s.2, ?_⟩
-  rw [← hvs]
-  simp [wt_mulHom]
-
 private theorem wt_commutator_map_eq (h : SwapShape t Sg V) :
     (_root_.commutator Sg).map (Classical.choice h.iso_sg).toMonoidHom =
       alternatingGroup (Fin 8) := by
@@ -87,7 +77,7 @@ theorem sq_eq_one (h : SwapShape t Sg V) : t ^ 2 = 1 := by
 
 theorem mem_v (h : SwapShape t Sg V) : t ∈ V := by
   classical
-  obtain ⟨v, hv, s, hs, hvs⟩ := wt_exists_mul_of_mem_centralizer h
+  obtain ⟨v, hv, s, hs, hvs⟩ := exists_mul_of_mem_centralizer h
     (c := t) (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   let eS : Sg ≃* Equiv.Perm (Fin 8) := Classical.choice h.iso_sg
   have hs_eq : s = v⁻¹ * t := by rw [hvs]; group
@@ -130,11 +120,6 @@ theorem isQuasisimple_abar (h : SwapShape t Sg V) :
     CFSG.IsQuasisimple ↥(⁅Sg, Sg⁆ : Subgroup X) := by
   have : IsSimpleGroup (⁅Sg, Sg⁆ : Subgroup X) := h.isSimpleGroup_commutator_sg
   exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (wt_abar_exists_noncomm h)).1
-
-theorem center_abar_eq_bot (h : SwapShape t Sg V) :
-    center ↥(⁅Sg, Sg⁆ : Subgroup X) = ⊥ := by
-  have : IsSimpleGroup (⁅Sg, Sg⁆ : Subgroup X) := h.isSimpleGroup_commutator_sg
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (wt_abar_exists_noncomm h)).2
 
 theorem commutator_centralizer_eq (h : SwapShape t Sg V) :
     ⁅centralizer ({t} : Set X), centralizer ({t} : Set X)⁆ = ⁅Sg, Sg⁆ := by
@@ -196,7 +181,7 @@ theorem centralizer_abar_inf_centralizer (h : SwapShape t Sg V) :
     exact (h.mul_comm_of_mem_v_of_mem_sg hv (Subgroup.commutator_le_self Sg ha)).symm
   apply le_antisymm
   · intro x hx
-    obtain ⟨v, hv, s, hs, hvs⟩ := wt_exists_mul_of_mem_centralizer h (c := x) hx.2
+    obtain ⟨v, hv, s, hs, hvs⟩ := exists_mul_of_mem_centralizer h (c := x) hx.2
     have hs_eq : s = v⁻¹ * x := by rw [hvs]; group
     have hs_cent : s ∈ centralizer ((⁅Sg, Sg⁆ : Subgroup X) : Set X) := by
       rw [Subgroup.mem_centralizer_iff]

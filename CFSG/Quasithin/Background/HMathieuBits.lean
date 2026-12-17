@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.Code.Bits
 public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Nat_2
 
 public section
 
@@ -24,22 +27,8 @@ theorem toW_zero (n : ℕ) : toW n 0 = 1 := by
   rw [toW, bvec_zero]
   rfl
 
-theorem testBit_eq_false_of_lt_pow {n m i : ℕ} (hm : m < 2 ^ n) (hi : n ≤ i) :
-    m.testBit i = false :=
-  Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hm (Nat.pow_le_pow_right (by norm_num) hi))
-
-theorem bvec_inj {n a b : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n) (h : bvec n a = bvec n b) :
-    a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  by_cases hi : i < n
-  · have := congrFun h ⟨i, hi⟩
-    simp only [bvec_apply] at this
-    cases ha' : a.testBit i <;> cases hb' : b.testBit i <;> simp_all
-  · rw [testBit_eq_false_of_lt_pow ha (by omega), testBit_eq_false_of_lt_pow hb (by omega)]
-
 theorem toW_inj {n a b : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n) (h : toW n a = toW n b) : a = b :=
-  bvec_inj ha hb (congrArg Multiplicative.toAdd h)
+  KC.BvecLoop.bvec_inj ha hb (congrArg Multiplicative.toAdd h)
 
 @[expose] def toWFin (n : ℕ) (m : Fin (2 ^ n)) : Wn n := toW n m
 
@@ -113,11 +102,6 @@ theorem addHom_bvec {n k : ℕ} (f : (Fin n → ZMod 2) →+ (Fin k → ZMod 2))
   · exact map_zero f
 
 @[expose] def XorLin (f : ℕ → ℕ) : Prop := ∀ a b, f (a ^^^ b) = f a ^^^ f b
-
-theorem two_mul_xor (a b : ℕ) : 2 * (a ^^^ b) = 2 * a ^^^ 2 * b := by
-  have h := Nat.shiftLeft_xor_distrib (i := 1) (a := a) (b := b)
-  simp only [Nat.shiftLeft_eq, pow_one] at h
-  rw [mul_comm 2 (a ^^^ b), h, mul_comm a 2, mul_comm b 2]
 
 theorem XorLin.map_zero {f : ℕ → ℕ} (hf : XorLin f) : f 0 = 0 := by
   have h := hf 0 0
@@ -353,3 +337,33 @@ theorem MaskCoords.pow_le_card {V : Type*} [CommGroup V] {n : ℕ} (c : MaskCoor
   exact c.length_le_card U _ hnd (combos_lt hlt) (c.vm_mem_of_combos U hU)
 
 end CFSG.Quasithin.H.Mathieu
+
+end
+
+namespace CFSG.ASVolI.AppH
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+
+public theorem actM_zero (cs : List ℕ) : actM cs 0 = 0 := (actM_xor cs).map_zero
+
+end CFSG.ASVolI.AppH
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S16V1K
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+
+public theorem _root_.CFSG.Quasithin.H13.Mat.xorLin_actM_id (cs : List ℕ) : XorLin fun k => actM cs k ^^^ k := fun a b => by
+  change actM cs (a ^^^ b) ^^^ (a ^^^ b) = (actM cs a ^^^ a) ^^^ (actM cs b ^^^ b)
+  rw [actM_xor cs a b, Nat.xor_assoc, ← Nat.xor_assoc (actM cs b) a b,
+    Nat.xor_comm (actM cs b) a, Nat.xor_assoc a (actM cs b) b, ← Nat.xor_assoc (actM cs a) a]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S16V1K
+
+namespace CFSG.Quasithin.B45Mat
+open CFSG.Quasithin.H.Mathieu
+variable {V : Type*} [CommGroup V]
+
+public theorem vm_inv_eq {n : ℕ} (c : MaskCoords V n) (m : ℕ) : (c.vm m)⁻¹ = c.vm m :=
+  inv_eq_of_mul_eq_one_right (by rw [← c.vm_xor, Nat.xor_self, c.vm_zero])
+
+end CFSG.Quasithin.B45Mat

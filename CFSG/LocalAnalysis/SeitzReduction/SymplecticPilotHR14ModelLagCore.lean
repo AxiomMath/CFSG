@@ -55,7 +55,7 @@ theorem eq_one_of_fix_of_finrank_le [Finite K] [FiniteDimensional K M] {y : M �
     refine ⟨(y ^ k) v, ?_⟩
     have hc : (y ^ k) (y v) = y ((y ^ k) v) := by
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, (Commute.zpow_left rfl k).eq]
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
       MonoidHom.id_apply, map_sub, hc]
   set res := opRestrict (MonoidHom.id (M ≃ₗ[K] M)) (zpowers y) D hU with hres
   have hres1 : res ⟨y, mem_zpowers y⟩ = 1 := by
@@ -66,7 +66,7 @@ theorem eq_one_of_fix_of_finrank_le [Finite K] [FiniteDimensional K M] {y : M �
     have := congrArg (fun f : D ≃ₗ[K] D => ((f ⟨u, hu⟩ : D) : M)) hres1
     simp only [hres, opRestrict_apply, MonoidHom.id_apply] at this
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
     rw [this]
     simp
   have hD0 : D = ⊥ := by
@@ -154,7 +154,7 @@ theorem card_le_of_lagrangian_core [Finite K] [CharP K 2] {H : Type} [Group H] [
       (Submodule.comapSubtypeEquivOfLe hWP).finrank_eq
     have hPdim : finrank K P + finrank K W = 2 * n := by
       have : finrank K P + finrank K W = finrank K (Fin n ⊕ Fin n → K) :=
-        finrank_perp_add_finrank (spForm n K) W
+        ReflForm.finrank_perp (spForm n K) W
       omega
     have h1 : res' ⟨x, hx⟩ = 1 := by
       refine eq_one_of_fix_of_finrank_le hℓ ?_ hℓK hℓq (W.comap P.subtype) ?_ (d := 2 * m - 1)

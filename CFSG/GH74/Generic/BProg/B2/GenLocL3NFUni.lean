@@ -32,7 +32,7 @@ theorem good_of_graph_field_data {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf 
   have hpq : 2 ∣ p ^ e + 1 := by
     have : Odd (p ^ e) := (hp.odd_of_ne_two hp2).pow
     exact even_iff_two_dvd.1 this.add_one
-  obtain ⟨hcomm, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨hcomm, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   obtain ⟨E, ρ, hρsq, hρc, hρD, hρin, hρcomm⟩ := exists_lift_inner hK2 hD
   have hρuni : ∀ e' : E, (((ρ e' : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map hU.bar)ᵀ *
       ((ρ e' : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by

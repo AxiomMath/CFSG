@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt75.A2Cases
 public import CFSG.Goldschmidt75.TheoremA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 

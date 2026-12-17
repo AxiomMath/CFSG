@@ -15,12 +15,12 @@ theorem degree_lt_two_mul_support
     (h5 : MulAction.IsMultiplyPretransitive P X 5)
     (hnotAlt : ¬ alternatingGroup X ≤ P)
     (g : Perm X) (hg : g ∈ P) (hp : (orderOf g).Prime) (hp5 : 5 ≤ orderOf g) :
-    Fintype.card X < 2 * g.support.card := by
+    Fintype.card X < 2 * g.supportFinset.card := by
   have hne : g ≠ 1 := by intro he; simp [he] at hp5
   have hb := HighDegreeManningSupport.degree_le_two_mul_support P hn h5 hnotAlt hg hne
   by_contra hnot
-  have heq : Fintype.card X = 2 * g.support.card := by omega
-  have hmin : ∀ w : Perm X, w ∈ P → w ≠ 1 → g.support.card ≤ w.support.card := by
+  have heq : Fintype.card X = 2 * g.supportFinset.card := by omega
+  have hmin : ∀ w : Perm X, w ∈ P → w ≠ 1 → g.supportFinset.card ≤ w.supportFinset.card := by
     intro w hw hwe
     have hwbound := HighDegreeManningSupport.degree_le_two_mul_support P hn h5 hnotAlt hw hwe
     omega

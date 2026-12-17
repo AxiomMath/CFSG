@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.N143.Statements
 public import CFSG.RankThree.PartOne.S12.Sec138LocLinear
 public import CFSG.RankThree.PartOne.S12.ReflHessianGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -97,8 +98,8 @@ theorem hessianGeometry [IsElementaryAbelian p E] (hcard : Nat.card E = p ^ 3) (
   classical
   obtain ⟨f⟩ := LinAlg.exists_coords (p := p) E hcard
   have hdim : Module.finrank (ZMod p) (Fin 3 → ZMod p) = 3 := Module.finrank_fin_fun _
-  have h2 := Sec138Loc.two_ne_zero_of_five_le (p := p) hp5
-  have h3 := Sec138Loc.three_ne_zero_of_five_le (p := p) hp5
+  have h2 := two_ne_zero_of_five_le (p := p) hp5
+  have h3 := three_ne_zero_of_five_le (p := p) hp5
   have hR := Sec138Loc.isRSet_dstar f hp5 hD3
   have hU := Sec138Loc.uspan_dstar f hp5 hirr hne
   have hnc : ∀ T ∈ Sec138Loc.dstar f, ∀ S ∈ Sec138Loc.dstar f, T ≠ S → T * S ≠ S * T := by

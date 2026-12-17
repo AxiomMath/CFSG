@@ -80,7 +80,7 @@ theorem kd264Y1OutUni_core (r : ℕ) (q : TauCeti.PrimePower) (ℓ f : ℕ) [Fac
       have hEs := isElemAbelian_three_map e.symm hE
       have hcs : Nat.card (E.map e.symm.toMonoidHom) = 3 ^ 4 := by
         rw [Subgroup.card_map_of_injective e.symm.injective, hc]
-      have h4 := le_pRank_of_elemAbelian_card (p := 3) (by norm_num) le_top hEs hcs
+      have h4 := HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (p := 3) (by norm_num) le_top hEs hcs
       omega
   ·
     have hn3 : 3 ≤ r + 1 := by omega

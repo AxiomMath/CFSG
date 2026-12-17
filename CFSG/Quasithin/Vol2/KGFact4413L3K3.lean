@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact4413L3K
 public import CFSG.Quasithin.Vol2.KGFact4413L3T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -119,7 +121,7 @@ theorem exists_conj_mem_of_quot_psl3_three {Y : Type} [Group Y] {n : ℕ} (hY : 
   have hnorm : ∀ k : ↥K, π k ∈ Subgroup.normalizer (Sh : Set (↥K ⧸ O)) ↔
       (k : Γ) ∈ Subgroup.normalizer (S : Set Γ) := by
     intro k
-    rw [← E2.BorelLift.mem_normalizer_subgroupOf_iff hS.1, ← hS', ← hcomap,
+    rw [← mem_normalizer_subgroupOf_iff' hS.1, ← hS', ← hcomap,
       ← Subgroup.comap_normalizer_eq_of_surjective Sh hπs]
     rfl
   set Dh : Subgroup (↥K ⧸ O) := (D.subgroupOf K).map π with hDh
@@ -224,11 +226,11 @@ theorem not_le_of_case_two_of_weyl {H S MH K B A R : Subgroup Γ}
   have hTM : S ≤ MH := hmin.le
   have hMH : MH ≤ H := hmin.maximal.1.le
   set Q : Subgroup Γ := pCoreOf 2 H with hQ
-  have hQT : Q ≤ S := E2.BorelLift.pCoreOf_le_of_sylow hT
+  have hQT : Q ≤ S := LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hT
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hK
   have hsK : IsSylowTwoOf (S ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hT
   have hcommJ : ∀ j ∈ K, j ∈ kerIn MH H → ∀ x ∈ K, j * x * j⁻¹ * x⁻¹ ∈ K ⊓ Q := by
     intro j hjK hjJ x hxK
     exact ⟨K.mul_mem (K.mul_mem (K.mul_mem hjK hxK) (K.inv_mem hjK)) (K.inv_mem hxK),
@@ -260,13 +262,13 @@ theorem not_le_of_case_two_of_weyl {H S MH K B A R : Subgroup Γ}
       have := K.mul_mem (K.inv_mem (hBK hb)) hm.2
       simpa using this
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right ⟨hRS hr, hrK⟩)
-  have hBS : B ⊓ (S ⊓ K) = ⊥ := E2.BorelLift.inf_eq_bot_of_odd hBo (hT.2.1.to_le inf_le_left)
+  have hBS : B ⊓ (S ⊓ K) = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hBo (hT.2.1.to_le inf_le_left)
   have hBab' : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hO : CFSG.pCore 2 ↥K ≤ (starRes MH H K hKH).ker := by
     intro k hk
     rw [MonoidHom.mem_ker, starRes_eq_one_iff]
-    have h1 : (k : Γ) ∈ pCoreOf 2 K := E2.BorelLift.coe_mem_pCoreOf hk
+    have h1 : (k : Γ) ∈ pCoreOf 2 K := Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hk
     exact E2.BorelLift.pCoreOf_le_kerIn hT hTM
       (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK) h1)
   have hZ : ∀ k ∈ (starRes MH H K hKH).ker, ∀ x : ↥K,
@@ -275,7 +277,7 @@ theorem not_le_of_case_two_of_weyl {H S MH K B A R : Subgroup Γ}
     rw [MonoidHom.mem_ker, starRes_eq_one_iff] at hk
     apply E2.BorelLift.mem_pCore_of_coe
     have h1 := hcommJ k k.2 hk x x.2
-    exact Vol2.Ch11.SecB.inf_pCoreOf_le_pCoreOf hKH h1
+    exact U3.inf_pCoreOf_le_pCoreOf_of_le hKH h1
   obtain ⟨x, hxK, hxN, hxA⟩ := hW hperf hsK hBK hBN hND hBS hBab' hO hZ
   have hxM : x ∉ MH := by
     intro hxM

@@ -7,6 +7,8 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,14 +19,6 @@ namespace CFSG.SignalizerFunctorTheorem.MinimalAction
 section Aux
 
 variable {G : Type*} [Group G]
-
-private theorem commute_of_mem_zpowers {a g y : G} (hg : a * g = g * a)
-    (hy : y ∈ Subgroup.zpowers a) : y * g = g * y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (Commute.zpow_left hg k).eq
-
-private theorem commutator_le_self (P : Subgroup G) : ⁅P, P⁆ ≤ P :=
-  Subgroup.commutator_le_of_le le_rfl le_rfl
 
 private theorem zpowers_cube_le (x : G) : Subgroup.zpowers (x ^ 3) ≤ Subgroup.zpowers x :=
   Subgroup.zpowers_le.mpr (pow_mem (Subgroup.mem_zpowers x) 3)
@@ -179,20 +173,20 @@ theorem commutator_eq_self (h : MinimalThree P x) :
   refine hRne (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun g hg => ?_)
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  exact commute_of_mem_zpowers
+  exact commute_of_mem_zpowers189
     (h.minimal R (lt_of_le_not_ge hRP hPR) (hxR (Subgroup.mem_zpowers x)) g hg) hy
 
 private theorem commutator_commutator_eq_bot (h : MinimalThree P x) : ⁅⁅P, P⁆, P⁆ = ⊥ := by
   have hPP' : P ≤ Subgroup.normalizer ((⁅P, P⁆ : Subgroup G) : Set G) :=
-    GorensteinWalter.le_normalizer_commutator_of_le_normalizer P P P Subgroup.le_normalizer
+    normalizes_commutator_pair P P P Subgroup.le_normalizer
       Subgroup.le_normalizer
   have hxP' : x ∈ Subgroup.normalizer ((⁅P, P⁆ : Subgroup G) : Set G) :=
-    GorensteinWalter.le_normalizer_commutator_of_le_normalizer (Subgroup.zpowers x) P P
+    normalizes_commutator_pair (Subgroup.zpowers x) P P
       h.zpowers_le_normalizer h.zpowers_le_normalizer (Subgroup.mem_zpowers x)
   have hP'A : ⁅⁅P, P⁆, Subgroup.zpowers (x ^ 3)⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun g hg =>
       Subgroup.mem_centralizer_iff.mpr fun y hy =>
-        commute_of_mem_zpowers (h.minimal ⁅P, P⁆ h.commutator_lt hxP' g hg) hy
+        commute_of_mem_zpowers189 (h.minimal ⁅P, P⁆ h.commutator_lt hxP' g hg) hy
   have h1 : ⁅⁅P, ⁅P, P⁆⁆, Subgroup.zpowers (x ^ 3)⁆ = ⊥ := by
     refine le_bot_iff.mp ?_
     rw [← hP'A]
@@ -218,7 +212,7 @@ theorem eq_commutator_or_eq (h : MinimalThree P x) {R : Subgroup G} (hR : ⁅P, 
   refine Or.inl (le_antisymm (fun r hr => ?_) hR)
   have hfix := h.minimal R (lt_of_le_of_ne hRP hRP') hx r hr
   refine mem_commutator_of_centralizes (p := 2) h.pgroup ?_ h.cube_le_normalizer
-    h.commutator_eq_self (hRP hr) fun b hb => commute_of_mem_zpowers hfix hb
+    h.commutator_eq_self (hRP hr) fun b hb => commute_of_mem_zpowers189 hfix hb
   obtain ⟨k, hk⟩ := h.threeGroup_cube.exists_card_eq
   rw [hk]
   exact Nat.Coprime.pow_right _ (by norm_num)
@@ -227,7 +221,7 @@ theorem center_le_commutator (h : MinimalThree P x) (hP' : ⁅P, P⁆ ≠ ⊥) {
     (hzc : ∀ c ∈ P, z * c = c * z) : z ∈ ⁅P, P⁆ := by
   let Zc : Subgroup G := P ⊓ Subgroup.centralizer (P : Set G)
   have hP'Z : ⁅P, P⁆ ≤ Zc := fun z' hz' =>
-    Subgroup.mem_inf.mpr ⟨commutator_le_self P hz',
+    Subgroup.mem_inf.mpr ⟨Subgroup.commutator_le_self P hz',
       Subgroup.mem_centralizer_iff.mpr fun c hc => (h.commutator_central hz' hc).symm⟩
   have hconj : ∀ g ∈ Subgroup.normalizer (P : Set G), ∀ y ∈ Zc, g * y * g⁻¹ ∈ Zc := by
     intro g hg y hy
@@ -262,7 +256,7 @@ theorem sq_mem_commutator (h : MinimalThree P x) {g : G} (hg : g ∈ P) : g ^ 2 
   have hP'norm : P ≤ Subgroup.normalizer ((⁅P, P⁆ : Subgroup G) : Set G) :=
     Subgroup.normalizer_commutator_ge_left P P
   have hxP' : x ∈ Subgroup.normalizer ((⁅P, P⁆ : Subgroup G) : Set G) :=
-    GorensteinWalter.le_normalizer_commutator_of_le_normalizer (Subgroup.zpowers x) P P
+    normalizes_commutator_pair (Subgroup.zpowers x) P P
       h.zpowers_le_normalizer h.zpowers_le_normalizer (Subgroup.mem_zpowers x)
   let R : Subgroup G :=
     { carrier := {y | y ∈ P ∧ y ^ 2 ∈ ⁅P, P⁆}
@@ -288,10 +282,10 @@ theorem sq_mem_commutator (h : MinimalThree P x) {g : G} (hg : g ∈ P) : g ^ 2 
     rw [hR, hR, conj_pow]
     exact and_congr (Subgroup.mem_normalizer_iff.mp h.normalizes y)
       (Subgroup.mem_normalizer_iff.mp hxP' (y ^ 2))
-  have hPR : ⁅P, P⁆ ≤ R := fun z hz => (hR z).mpr ⟨commutator_le_self P hz, pow_mem hz 2⟩
+  have hPR : ⁅P, P⁆ ≤ R := fun z hz => (hR z).mpr ⟨Subgroup.commutator_le_self P hz, pow_mem hz 2⟩
   rcases h.eq_commutator_or_eq hPR (fun y hy => ((hR y).mp hy).1) hxR with hRe | hRe
   · exfalso
-    obtain ⟨g₀, hg₀, hg₀'⟩ := IsConcreteLE.exists_of_lt h.commutator_lt
+    obtain ⟨g₀, hg₀, hg₀'⟩ := exists_mem_notMem_of_lt h.commutator_lt
     have key : ∀ y ∈ P, y ^ 2 ∈ ⁅P, P⁆ → y ∈ ⁅P, P⁆ := fun y hy hy2 => by
       have hyR : y ∈ R := (hR y).mpr ⟨hy, hy2⟩
       rwa [hRe] at hyR
@@ -317,7 +311,7 @@ theorem sq_eq_one_of_mem_commutator (h : MinimalThree P x) {z : G} (hz : z ∈ �
       mul_mem' := by
         rintro a b ⟨ha, ha2⟩ ⟨hb, hb2⟩
         refine ⟨mul_mem ha hb, ?_⟩
-        have hcomm : Commute a b := h.commutator_central ha (commutator_le_self P hb)
+        have hcomm : Commute a b := h.commutator_central ha (Subgroup.commutator_le_self P hb)
         rw [hcomm.mul_pow, ha2, hb2, one_mul]
       inv_mem' := by
         rintro a ⟨ha, ha2⟩

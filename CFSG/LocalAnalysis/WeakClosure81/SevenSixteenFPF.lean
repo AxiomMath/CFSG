@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenL2
 public import CFSG.Milestones.ASVolI.I6
 public import CFSG.Quasithin.Background.ONanE68RankOneSz
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,32 +14,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.ASVolI.ChIJK
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem s716F_isSolvable_dihedralGroup (z : ℕ) [NeZero z] :
-    Group.IsSolvable (DihedralGroup z) := by
-  classical
-  let R : Subgroup (DihedralGroup z) := Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup z)
-  have hRnormal : R.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      simp [DihedralGroup.r_mul_r]
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-      simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_sr]
-  have : IsCyclic R := Subgroup.isCyclic_zpowers _
-  let : CommGroup R := IsCyclic.commGroup
-  have hRcard : Nat.card R = z := by rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hQcard : Nat.card (DihedralGroup z ⧸ R) = 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup R
-    rw [DihedralGroup.nat_card, hRcard] at h
-    have hz : 0 < z := Nat.pos_of_ne_zero (NeZero.ne z)
-    exact (Nat.eq_of_mul_eq_mul_right hz h).symm
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (DihedralGroup z ⧸ R) := isCyclic_of_prime_card hQcard
-  let : CommGroup (DihedralGroup z ⧸ R) := IsCyclic.commGroup
-  exact Group.isSolvable_of_ker_le_range R.subtype (QuotientGroup.mk' R)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 omit [Finite G] in
 theorem exists_natural_l2_of_isNaturalSection {X Y P Q : Subgroup G}
@@ -51,7 +27,7 @@ theorem exists_natural_l2_of_isNaturalSection {X Y P Q : Subgroup G}
   rcases h with ⟨m, hm, hm1, ⟨e⟩, _⟩ | ⟨k, hk, e, hmod⟩ | ⟨k, hk, e, _⟩
   · exfalso
     have : NeZero m := ⟨hm.pos.ne'⟩
-    have := s716F_isSolvable_dihedralGroup m
+    have := isSolvable_dihedralGroup m
     have hsol : Group.IsSolvable (↥X ⧸ Y.subgroupOf X) :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
     exact not_isSolvable_of_isL2Gp hn hX hsol
@@ -156,7 +132,7 @@ theorem isSimpleGroup_of_surjective_isL2Gp {Γ S : Type} [Group Γ] [Group S] {n
   rcases hΓ with ⟨m, hm, ⟨e⟩⟩ | ⟨k, hk, ⟨e⟩⟩ | ⟨k, hk, ⟨e⟩⟩
   · exfalso
     have : NeZero m := ⟨hm.pos.ne'⟩
-    have := s716F_isSolvable_dihedralGroup m
+    have := isSolvable_dihedralGroup m
     have : Group.IsSolvable Γ := Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
     have : Group.IsSolvable S := Group.isSolvable_of_surjective hf
     exact not_isSolvable_of_isL2Gp hn hS inferInstance

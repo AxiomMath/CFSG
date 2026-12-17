@@ -40,7 +40,7 @@ theorem k_G2ParabolicGen_holds :
     obtain ⟨g, hg, hgk⟩ := CFSG.Quasithin.CLG2.exists_hom_perfectCore_map φ.symm
       (CFSG.QuasithinUnique.Vol2Native.A312L.exists_levi_hom_adjoint hK hn
         (CFSG.QuasithinUnique.Setup.X6.g2Index j))
-    exact ⟨CFSG.Quasithin.RonanF918.lieModel_of_isPSL
+    exact ⟨H13.T326.lieModel_of_isPSL
       (CFSG.Quasithin.CLG2.sl2_quotient hK hn g hg hgk).1,
       CFSG.Quasithin.CLG2.not_isSolvable_perfectCore_of_levi
         (Or.inl ⟨K, inferInstance, inferInstance, inferInstance, n, hK, by omega, g, hg, hgk⟩)⟩

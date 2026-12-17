@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321Steps
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321E
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -26,7 +29,7 @@ theorem step3_3_21e_of_F4 (h5 : Stmt3_3_5) (h14 : Stmt3_3_14_F4) (hGA : GriessAl
   obtain ⟨⟨z, hzZ, hzL⟩, hz1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
   have hz1 : z ≠ 1 := fun h1 => hz1' (Subtype.ext h1)
   have hz2 : IsPGroup 2 (Subgroup.zpowers (z : G)) := by
-    have hzT : (z : G) ∈ T := L3317.omegaOneCenter_le T hzZ
+    have hzT : (z : G) ∈ T := quasithinOmegaOneCenter_le_self T hzZ
     exact h.sylow.1.to_le ((Subgroup.zpowers_le).2 hzT)
   have hzc : ∀ g ∈ Subgroup.centralizer ({(z : G)} : Set G),
       g ∈ Subgroup.normalizer (Subgroup.zpowers (z : G) : Set G) := by
@@ -60,7 +63,7 @@ theorem step3_3_21e_of_F4 (h5 : Stmt3_3_5) (h14 : Stmt3_3_14_F4) (hGA : GriessAl
     (by norm_num) hα₀s hα₀k
   have hθ : thetaOf (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) =
       thetaOf (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) := by
-    refine le_antisymm ((Subgroup.closure_le _).2 ?_) (thetaOf_mono inf_le_right)
+    refine le_antisymm ((Subgroup.closure_le _).2 ?_) (S153D.thetaOf_mono inf_le_right)
     rintro x ⟨hx, hx3⟩
     have hxL : x ∈ L := mem_of_orderOf_three hαs hαk h.maxM.1 h.LM h.qtke.2.2 (hCM hx)
       (hMN (hCM hx)) hx3
@@ -70,7 +73,7 @@ theorem step3_3_21e_of_F4 (h5 : Stmt3_3_5) (h14 : Stmt3_3_14_F4) (hGA : GriessAl
     rw [← A7.pCoreOf_eq_map_cfsgPCore]
     exact h1.trans inf_le_left
   have hTX : T ⊓ L ≤ L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    fun t ht => ⟨ht.2, CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht.1⟩
+    fun t ht => ⟨ht.2, A5.T_le_centralizer_omegaOneCenter T ht.1⟩
   have hsup : L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊔ T =
       thetaOf (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) ⊔ T :=
     le_antisymm (sup_le (le_thetaOf_sup hαk hαU hOT inf_le_left hTX) le_sup_right)
@@ -83,12 +86,12 @@ theorem step3_3_21e_of_F4 (h5 : Stmt3_3_5) (h14 : Stmt3_3_14_F4) (hGA : GriessAl
       A4.normalizer_le_normalizer_omegaOneCenterOf T hdT
     have hdC : d ∈ Subgroup.normalizer
         (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) : Set G) :=
-      mem_normalizer_centralizer hdZ
+      mem_normalizer_centralizer_of_mem_normalizer hdZ
     have hdθ := mem_normalizer_thetaOf hdC
     rw [hθ] at hdθ
     rw [hsup]
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-      (L3312.mem_normalizer_sup' hdθ hdT)
+      (mem_normalizer_sup_of_mem hdθ hdT)
   exact Hyp331.not_D_le h (hDR.trans (hd G T M L D h ⟨e⟩ hmod))
 
 end L3321

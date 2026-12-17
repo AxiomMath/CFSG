@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.J2RecLines
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,24 +15,12 @@ theorem fin5_two_fixed : ∀ f : Fin 5 → Fin 5, (∀ i, f (f (f i)) = i) →
 
 variable {G : Type} [Group G] {z : G}
 
-theorem conj_cube {y : G} (hy3 : y ^ 3 = 1) (w : G) :
-    y * (y * (y * w * y⁻¹) * y⁻¹) * y⁻¹ = w := by
-  have h : y * y * y = 1 := by simpa [pow_succ, mul_assoc] using hy3
-  calc y * (y * (y * w * y⁻¹) * y⁻¹) * y⁻¹ = (y * y * y) * w * (y * y * y)⁻¹ := by
-        simp only [mul_inv_rev, mul_assoc]
-    _ = w := by rw [h]; simp
-
-theorem conj_mem_pCoreOf {y g : G} (hy : y ∈ Subgroup.centralizer ({z} : Set G))
-    (hg : g ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G))) :
-    y * g * y⁻¹ ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 _ hy) g).mp hg
-
 theorem _root_.CFSG.Quasithin.IsTypeH2.exists_line_conj (h : IsTypeH2 G z) {x : Fin 5 → G}
     (hxQ : ∀ i, x i ∈ pCoreOf 2 (Subgroup.centralizer ({z} : Set G))) (hx : J2FiveLines z x)
     {y : G} (hy : y ∈ Subgroup.centralizer ({z} : Set G)) (i : Fin 5) :
     ∃ k, y * x i * y⁻¹ = x k ∨ y * x i * y⁻¹ = z * x k := by
   have hyz : y * z = z * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-  refine h.eq_line_of_involution hxQ hx (conj_mem_pCoreOf hy (hxQ i)) ?_ ?_ ?_
+  refine h.eq_line_of_involution hxQ hx (H13.Sec1216Gen.Ctx0.Qv_normal hy (hxQ i)) ?_ ?_ ?_
   · calc y * x i * y⁻¹ * (y * x i * y⁻¹) = y * (x i * x i) * y⁻¹ := by group
       _ = 1 := by rw [hx.x_sq i]; group
   · intro h1
@@ -76,7 +65,7 @@ theorem _root_.CFSG.Quasithin.IsTypeH2.exists_two_fixed_lines (h : IsTypeH2 G z)
     have h1 := hstep _ _ h0
     have h2 := hstep _ _ h1
     have h3 := hstep _ _ h2
-    have hy3' : y * (y * (y * x i * y⁻¹) * y⁻¹) * y⁻¹ = x i := conj_cube hy3 _
+    have hy3' : y * (y * (y * x i * y⁻¹) * y⁻¹) * y⁻¹ = x i := StandardType.GGFF.alpha_three hy3 _
     rw [hy3'] at h3
     by_contra hne
     rcases h3 with h3 | h3
@@ -100,7 +89,7 @@ theorem _root_.CFSG.Quasithin.IsTypeH2.exists_two_fixed_lines (h : IsTypeH2 G z)
           _ = z * (z * x k) := by rw [hk']
           _ = (z * z) * x k := by group
           _ = x k := by rw [hz2, one_mul]
-      have h3 : y * (y * (y * x k * y⁻¹) * y⁻¹) * y⁻¹ = x k := conj_cube hy3 _
+      have h3 : y * (y * (y * x k * y⁻¹) * y⁻¹) * y⁻¹ = x k := StandardType.GGFF.alpha_three hy3 _
       rw [h2] at h3
       have h4 : z * x k = x k := by rw [← hk', h3]
       have : z = 1 := by

@@ -83,7 +83,7 @@ theorem uc22s218k_odd_sp4 {X : Type} [Group X] {n p : ℕ} (hX : IsSp4 X n) (hn 
       ¬ 3 ∣ Q.index ∧ (∃ z ∈ centralizer (E : Set X), orderOf z = p) ∧
       ∀ α : MulAut X, ∀ k : ℕ, α ^ 3 ^ k = 1 → (∀ x ∈ E, α x ∈ Q) → ∀ x ∈ E, α x = x := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h3 : 3 ∣ Nat.card K + 1 := by
     obtain ⟨m, rfl⟩ := hn
     have e4 : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by

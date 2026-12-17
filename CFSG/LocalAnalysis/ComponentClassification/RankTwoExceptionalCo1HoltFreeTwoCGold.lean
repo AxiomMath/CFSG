@@ -10,6 +10,11 @@ import CFSG.Goldschmidt.Steps.IHConseq
 import CFSG.Goldschmidt.Steps.Ind
 import CFSG.Goldschmidt.Steps.G36Setup
 import CFSG.Goldschmidt.Steps.G37Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -68,7 +73,7 @@ theorem eq_top_of_eleven
       have hf₂2 : f₂ ^ 2 = 1 := by rw [sq]; exact hE2 _ hf₂
       have hFN : zpowers f₂ ≤ normalizer (zpowers f₁ : Set C) :=
         zpowers_le.mpr (centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun y hy => by
-          rcases G37.eq_one_or_eq_of_mem_zpowers hf₁2 hy with rfl | rfl
+          rcases mem_zpowers_of_sq hf₁2 hy with rfl | rfl
           · rw [one_mul, mul_one]
           · exact hEab _ hf₁ _ hf₂))
       have hFE : zpowers f₁ ⊔ zpowers f₂ ≤ E := sup_le (zpowers_le.mpr hf₁) (zpowers_le.mpr hf₂)
@@ -79,26 +84,26 @@ theorem eq_top_of_eleven
       have hdisj : zpowers f₁ ⊓ zpowers f₂ = ⊥ := by
         rw [eq_bot_iff]
         rintro y ⟨hy₁, hy₂⟩
-        rcases G37.eq_one_or_eq_of_mem_zpowers hf₁2 hy₁ with rfl | rfl
+        rcases mem_zpowers_of_sq hf₁2 hy₁ with rfl | rfl
         · exact one_mem _
-        · rcases G37.eq_one_or_eq_of_mem_zpowers hf₂2 hy₂ with h | h
+        · rcases mem_zpowers_of_sq hf₂2 hy₂ with h | h
           · exact absurd h hf₁1
           · exact absurd h hf₁₂
       have hF4 : 2 ^ 2 ≤ Nat.card (zpowers f₁ ⊔ zpowers f₂ : Subgroup C) := by
-        rw [AS76b.card_sup_eq_mul hFN hdisj, Nat.card_zpowers, Nat.card_zpowers,
+        rw [inv_card_sup hFN hdisj, Nat.card_zpowers, Nat.card_zpowers,
           orderOf_eq_prime hf₁2 hf₁1, orderOf_eq_prime hf₂2 hf₂1]
         norm_num
       have hON : zpowers f₁ ⊔ zpowers f₂ ≤ normalizer ((oddCoreOf M : Subgroup C) : Set C) :=
-        hFE.trans (hEM.trans (AS76b.le_normalizer_map_subtype_of_normal M _))
+        hFE.trans (hEM.trans (uc22s218_le_normalizer_map_subtype M _))
       have hOodd : Nat.Coprime 2 (Nat.card (oddCoreOf M)) := by
         rw [oddCoreOf, card_map_of_injective M.subtype_injective]
-        exact Nat.coprime_two_left.mpr (odd_card_goldschmidtOddCore ↥M)
+        exact Nat.coprime_two_left.mpr (CGT.Timmesfeld75.odd_card_goldschmidtOddCore ↥M)
       rw [← CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_nonidentity Nat.prime_two hFel
         hF4 hON hOodd]
       refine iSup_le fun f => iSup_le fun hf => iSup_le fun hf1 => inf_le_right.trans (hF f ?_)
-      obtain ⟨a, ha, b, hb, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer hFN hf
-      rcases G37.eq_one_or_eq_of_mem_zpowers hf₁2 ha with rfl | rfl <;>
-        rcases G37.eq_one_or_eq_of_mem_zpowers hf₂2 hb with rfl | rfl
+      obtain ⟨a, ha, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hFN hf
+      rcases mem_zpowers_of_sq hf₁2 ha with rfl | rfl <;>
+        rcases mem_zpowers_of_sq hf₂2 hb with rfl | rfl
       · exact absurd (one_mul (1 : C)) hf1
       · exact Or.inr (Or.inl (one_mul _))
       · exact Or.inl (mul_one _)
@@ -106,7 +111,7 @@ theorem eq_top_of_eleven
     rw [eq_top_iff, ← hC1]
     exact sup_le ((le_of_eq hMO).trans (sup_le hOH hEH)) (inf_le_right.trans hNH)
   set π := QuotientGroup.mk' (goldschmidtOddCore ↥M) with hπ
-  have hOM := odd_card_goldschmidtOddCore ↥M
+  have hOM := CGT.Timmesfeld75.odd_card_goldschmidtOddCore ↥M
   have hπE : ∀ m₁ m₂ : M, (m₁ : C) ∈ E → (m₂ : C) ∈ E → π m₁ = π m₂ → m₁ = m₂ := by
     intro m₁ m₂ h₁ h₂ he
     have hk : m₁⁻¹ * m₂ ∈ goldschmidtOddCore ↥M := by
@@ -137,7 +142,7 @@ theorem eq_top_of_eleven
   have hASbar : Ab ≤ Sbar := by
     rw [hSbar]
     exact map_mono hEPM
-  have hAab : IsMulCommutative Ab := isMulCommutative_map (isMulCommutative_subgroupOf hQab M) π
+  have hAab : IsMulCommutative Ab := isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hQab M) π
   have hO' : goldschmidtOddCore (M ⧸ goldschmidtOddCore M) = ⊥ :=
     goldschmidtOddCore_quotient_eq_bot M
   have hSbarT : (Sbar : Subgroup (M ⧸ goldschmidtOddCore M)) = barOf M T := by
@@ -227,7 +232,7 @@ theorem eq_top_of_eleven
       rw [show m * s * m⁻¹ * (m * s * m⁻¹) = m * (s * s) * m⁻¹ by group, hs, mul_one,
         mul_inv_cancel]
     have h1 : IsConj s t := (isConj_iff.mpr ⟨m, rfl⟩).trans
-      (CFSG.ShultStronglyClosedTI.InvolutionCounting.isConj_of_odd_orderOf_mul hs' ht
+      (isConj_of_odd_orderOf_mul hs' ht
         (hOM.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hk)))
     obtain ⟨c', hc'⟩ := isConj_iff.mp h1
     exact isConj_iff.mpr ⟨(c' : C), congrArg Subtype.val hc'⟩

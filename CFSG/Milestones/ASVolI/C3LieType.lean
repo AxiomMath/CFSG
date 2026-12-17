@@ -6,6 +6,12 @@ public import CFSG.Quasithin.Background.C35InspAll
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Quasithin.Background.C31NonLie
 public import CFSG.Quasithin.Background.C35Pf
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -113,7 +119,7 @@ theorem burnsideC3h_psl2_ne_sp4 {m k : ℕ} (hk : 2 ≤ k) :
       (odd_pow_sub_one hev (by norm_num) hq1).mul (odd_pow_sub_one hev (by norm_num) hq1)
     have h' : 2 ^ m * (4 ^ m - 1) = 2 ^ (4 * k) * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 4 - 1)) := by
       rw [h, mul_comm 4 k, pow_mul]
-    have hm4 := eq_of_two_pow_mul_odd hodd1 hodd2 h'
+    have hm4 := eq_of_pow_mul_odd hodd1 hodd2 h'
     subst hm4
     set q := 2 ^ k with hqdef
     have e2 : (4 : ℕ) ^ (4 * k) = q ^ 8 := by
@@ -151,7 +157,7 @@ theorem burnsideC3h_sz_ne_sp4 {m k : ℕ} (hm : Odd m) (hk : 2 ≤ k) :
       2 ^ (4 * k) * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 4 - 1)) := by
     rw [e1, e2, ← h]
     ring
-  have := eq_of_two_pow_mul_odd hodd1 hodd2 h'
+  have := eq_of_pow_mul_odd hodd1 hodd2 h'
   obtain ⟨j, rfl⟩ := hm
   omega
 
@@ -235,14 +241,14 @@ theorem burnsideC3h_not_isSolvable_autOn {G : Type} [Group G] [Finite G] {D K V 
     (conjAct_eq_one_iff ⟨d, hKV (hDK hd)⟩).1 (by
       have := congrArg Subtype.val (htriv ⟨d, hd⟩)
       exact this)
-  exact not_isPGroup_of_perfect hD1 hD
+  exact C31Spor.not_isPGroup_of_perfect hD1 hD
     ((pCoreOf_isPGroup 2 K).to_le (fun d hd => hC ⟨hDK hd, hDC hd⟩))
 
 open CFSG.QuasithinUnique CFSG.Quasithin.C35Pf in
 theorem burnsideC3h_isSolvable_of_sylow_le {Γ : Type} [Group Γ] {A B S : Subgroup Γ}
     (hA : SolvOver ↥A) (hS : IsSylowTwoOf S A) (hSB : S ≤ B) (hBA : B ≤ A) (hne : B ≠ A) :
     Group.IsSolvable ↥B := by
-  have hT := isSylowTwoOf_subgroupOf_top hS
+  have hT := Quasithin.isSylowTwoOf_top_subgroupOf hS
   have hTB : S.subgroupOf A ≤ B.subgroupOf A := Subgroup.subgroupOf_mono A hSB
   have hne' : B.subgroupOf A ≠ ⊤ := fun h => hne (le_antisymm hBA (Subgroup.subgroupOf_eq_top.mp h))
   have := hA _ _ hT hTB hne'
@@ -286,25 +292,25 @@ theorem burnsideC3h_isSolvable_of_ne_top_card60 {X : Type} [Group X] [Finite X] 
     have : k ≤ 60 := Nat.le_of_dvd (by norm_num) hk
     interval_cases k <;> simp_all
   rcases key _ hd h60 h30 with h | h | h | h | h | h | h | h | h | h
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 0) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 0) Nat.prime_two
       Nat.prime_three (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 0) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 0) Nat.prime_two
       Nat.prime_three (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 1) Nat.prime_two
       Nat.prime_three (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 2) (b := 0) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 0) Nat.prime_two
       Nat.prime_three (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 5) (a := 0) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 0) (b := 1) Nat.prime_two
       Nat.prime_five (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
       Nat.prime_three (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 5) (a := 1) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 1) (b := 1) Nat.prime_two
       Nat.prime_five (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 2) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 1) Nat.prime_two
       Nat.prime_three (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 3) (q := 5) (a := 1) (b := 1) Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 3) (q := 5) (a := 1) (b := 1) Nat.prime_three
       Nat.prime_five (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_pow_mul_pow (p := 2) (q := 5) (a := 2) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 2) (b := 1) Nat.prime_two
       Nat.prime_five (by norm_num) (by rw [h]; norm_num)
 
 theorem burnsideC3h_swap_not_central {σ : Equiv.Perm (Fin 5)} (hσ : σ.IsSwap) :
@@ -375,14 +381,6 @@ theorem burnsideC3h_card_modO2 {G : Type} [Group G] {K : Subgroup G} {Γ : Type}
     Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = Nat.card Γ :=
   Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective α hs)).toEquiv
-
-theorem burnsideC3h_center_eq_bot {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a)) b).symm
 
 open CFSG.Quasithin CFSG.Quasithin.AutOn CFSG.Quasithin.C35 CFSG.LieType.BorelTits in
 theorem burnsideC3h_caseB_false {G : Type} [Group G] [Finite G] {R M K D V : Subgroup G}
@@ -460,13 +458,7 @@ theorem burnsideC3h_caseB_false {G : Type} [Group G] [Finite G] {R M K D V : Sub
     have h1 : α ⟨d, hDK hd⟩ = 1 := htriv ⟨d, hd⟩
     have h2 : (⟨d, hDK hd⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := hker ▸ MonoidHom.mem_ker.mpr h1
     exact ⟨⟨d, hDK hd⟩, h2, rfl⟩
-  exact not_isPGroup_of_perfect hD1 hD ((pCoreOf_isPGroup 2 K).to_le hDO)
-
-open CFSG.Quasithin.C35 in
-theorem burnsideC3h_card_alt (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
+  exact C31Spor.not_isPGroup_of_perfect hD1 hD ((pCoreOf_isPGroup 2 K).to_le hDO)
 
 open CFSG.Open hiding StatedSL StatedSp StatedSU StatedProj StatedScalars in
 open CFSG.Quasithin CFSG.Quasithin.C35 CFSG.Quasithin.C35Pf CFSG.Quasithin.AutOn
@@ -491,7 +483,7 @@ theorem burnsideC3h_false_of_c27 {G : Type} [Group G] [Finite G] {H R M K D : Su
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a', b', fun h' => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h'])⟩
-  have hZ : Subgroup.center (ModO2 K) = ⊥ := burnsideC3h_center_eq_bot hnc
+  have hZ : Subgroup.center (ModO2 K) = ⊥ := center_eq_bot_of_nonabelian hnc
   have hCV : K ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 K := hs.inf_centralizer_eq hZ
   obtain ⟨e⟩ := hs.quotEquiv hZ
   have hKV : K ≤ Subgroup.normalizer (V : Set G) := hs.K_le_normalizer_V
@@ -528,15 +520,15 @@ theorem burnsideC3h_false_of_c27 {G : Type} [Group G] [Finite G] {H R M K D : Su
   · exact hborel hB
   · obtain ⟨α, hα, hk, -⟩ := hA7
     refine hcard7 ?_
-    rw [burnsideC3h_card_modO2 α hα hk, burnsideC3h_card_alt 7 (by norm_num)]
+    rw [burnsideC3h_card_modO2 α hα hk, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     decide
   · obtain ⟨α, hα, hk, -⟩ := hA7
     refine hcard7 ?_
-    rw [burnsideC3h_card_modO2 α hα hk, burnsideC3h_card_alt 7 (by norm_num)]
+    rw [burnsideC3h_card_modO2 α hα hk, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     decide
   · obtain ⟨hsurj, hker, -⟩ := hAlt
     have hcardn := burnsideC3h_card_modO2 α hsurj hker
-    rw [burnsideC3h_card_alt n (by omega)] at hcardn
+    rw [Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)] at hcardn
     interval_cases n
     · exact burnsideC3h_caseB_false hKV hR hCV hD hD1 hDK hDM α hker t htR htV σ hσ hconj hMK
     · exact burnsideC3h_levi_card_ne ht (c := 360) (by tauto) (by rw [hcardn]; decide)
@@ -546,11 +538,11 @@ theorem burnsideC3h_false_of_c27 {G : Type} [Group G] [Finite G] {H R M K D : Su
     obtain ⟨-, hc3, ⟨e'⟩⟩ := hHatQ
     refine burnsideC3h_levi_card_ne ht (c := 1080) (by tauto) ?_
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (ModO2 K)), hc3,
-      Nat.card_congr e'.toEquiv, burnsideC3h_card_alt 6 (by norm_num)]
+      Nat.card_congr e'.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
   · obtain ⟨-, ⟨α, hα, hk⟩, -⟩ := hExc
     refine hcard7 ?_
-    rw [burnsideC3h_card_modO2 α hα hk, burnsideC3h_card_alt 7 (by norm_num)]
+    rw [burnsideC3h_card_modO2 α hα hk, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     decide
   · exact hparab hMP.1
   · obtain ⟨-, hU, -⟩ := hG2
@@ -607,7 +599,7 @@ theorem burnsideC3h_eq_perfectCore_Y
       · exact Or.inr (Or.inl h2)
       · exact Or.inr (Or.inr h3)
       · exact absurd h4' h4
-    obtain ⟨T, hT, hRT⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge h.le_M h.pgroup
+    obtain ⟨T, hT, hRT⟩ := Loc442Q.exists_sylowTwo_ge h.le_M h.pgroup
     have hTK : T ≤ Subgroup.normalizer (K : Set G) := hT.1.trans hb.2.1
     have hTX : T ≤ Subgroup.normalizer (perfectCore Y : Set G) :=
       (le_normalizer_Y hTK (T_le_normalizer_R h hT hRT)).trans
@@ -616,7 +608,7 @@ theorem burnsideC3h_eq_perfectCore_Y
       sup_le ((perfectCore_le Y).trans (inf_le_left.trans hK.1)) (hT.1.trans h.le_H)
     have h' := c2_9_three hA3 h hT hRT (sup_le_sup_right hM0X T) hX'H
     have hXc : perfectCore Y ∈ cComp (perfectCore Y ⊔ T) :=
-      mem_cComp_sup (mem_cComp_self_of_simple hXne hXperf hS) hTX
+      F146Field.Case2b.mem_cComp_sup_of_normalizes (mem_cComp_self_of_simple hXne hXperf hS) hTX
     have hXM : ¬ perfectCore Y ≤ M ⊓ (perfectCore Y ⊔ T) := fun hle =>
       hne (hnormal ((hle.trans inf_le_left).trans (le_normalizer_conjClosure L M)))
 
@@ -646,7 +638,7 @@ theorem burnsideC3h_c31LieStep_of (hInsp : InspC35)
   have hD := c35Data_of h22two h22four h hK hHN hb ht hM0
   have hYM := Y_le_M hC129 hC111 hC19 hA3 h hK inf_le_left hM0
   have hKM : ¬ K ≤ M := c2_10_two h K hK
-  have hZ := isPGroup_center hb.2.2
+  have hZ := C48Spor.isPGroup_center_of hb.2.2
   have hsmall := hInsp.small G _ _ _ _ hD
   have hc1 : C35Concl1 K (K ⊓ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G))
       (conjClosure L M) V → L = conjClosure L M ∧

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIYCriterion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem twoNilpotentCentral_of_isQuasisimple [Finite W] {L : Subgroup W}
     (hL : Open.IsQuasisimple L) (heven : Even (Nat.card L)) : TwoNilpotentCentral L := by
   intro P hPL hLP hPn
   have : (P.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hPL).mpr hLP
-  rcases Quasisimple.normal_le_center_or_eq_top hL (P.subgroupOf L) with hc | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hL (P.subgroupOf L) with hc | htop
   · intro l hl
     rw [mem_centralizer_iff]
     intro p hp
@@ -163,16 +164,6 @@ theorem RigidInvolution.of_isSimpleGroup [Finite W] {X L : Subgroup W} {t : W} (
   have hLp := commutator_eq_self_of_isSimpleGroup hL hnc
   exact ⟨L, hLX, hLt, hNL, hLp, twoNilpotentCentral_of_isSimpleGroup hL hLp heven, hinv⟩
 
-theorem eq_one_or_eq_of_mem_zpowers {t s : W} (ht : t ^ 2 = 1) (hs : s ∈ zpowers t) :
-    s = 1 ∨ s = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hs
-  have ht' : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, ht]
-  rcases Int.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · left
-    rw [zpow_mul, ht', one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, ht', one_zpow, one_mul]
-
 theorem even_card_of_mem [Finite W] {L : Subgroup W} {x : W} (hx : x ∈ L) (hx1 : x ≠ 1)
     (hx2 : x ^ 2 = 1) : Even (Nat.card L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -188,7 +179,7 @@ theorem RigidInvolution.of_isSimpleGroup_of_le_zpowers [Finite W] {X L : Subgrou
     (hC : centralizer ({t} : Set W) ⊓ centralizer (L : Set W) ≤ zpowers t) :
     RigidInvolution X t :=
   RigidInvolution.of_isSimpleGroup htX hLX hLt hNL hL heven fun _ hs hsL _ =>
-    eq_one_or_eq_of_mem_zpowers ht2 (hC ⟨hs, hsL⟩)
+    mem_zpowers_of_sq ht2 (hC ⟨hs, hsL⟩)
 
 theorem false_of_rigidInvolution [Finite W] {X E : Subgroup W} (hE : IsElemAbelian 2 E)
     (h4 : 4 ≤ Nat.card E) (hnil : IsTwoNilpotent (nE X E)) {t : W} (htE : t ∈ E) (ht1 : t ≠ 1)
@@ -216,7 +207,7 @@ theorem hypII_of_rigidInvolution {X₀ : Type*} [Group X₀] [Finite W] {X : Sub
     (hW : AutModel X₀ W X) (hrig : ∀ t : W, t ∉ X → t ^ 2 = 1 → RigidInvolution X t)
     {A : Type*} [Group A] (hA : commutator A = ⊤) (e : A ⧸ center A ≃* X₀) : HypII A := by
   refine hypII_of_forall hW (fun E hE h4 hEX _ hnil => ?_) hA e
-  obtain ⟨t, htE, htX⟩ := IsConcreteLE.not_le_iff_exists.mp hEX
+  obtain ⟨t, htE, htX⟩ := not_le_iff_exists_mem_notMem.mp hEX
   exact false_of_rigidInvolution hE h4 hnil htE (fun h => htX (h ▸ X.one_mem))
     (hrig t htX (hE.2 t htE))
 

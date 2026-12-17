@@ -39,19 +39,6 @@ theorem Sec108Data.exists_coord_Bsp (D : Sec108Data hc t Y)
   · rw [hsum]
     exact hbB
 
-private theorem bV_sum_ne_zero (D : Sec108Data hc t Y)
-    (AM : Smith81.Smith23E1.ActionModel M Q Z) {β : Fin 3 → AM.K} (hβ : β ≠ 0) :
-    ∑ i, β i • (D.bV AM i : AM.M₀.E) ≠ 0 := by
-  intro h
-  apply hβ
-  have hzero : (∑ i, β i • D.bV AM i : ↥(AM.Vsp hc t)) = 0 := by
-    apply Subtype.ext
-    simpa using h
-  have hβ0 := (Fintype.linearIndependent_iffₛ.mp (D.bV AM).linearIndependent) β 0
-    (by simpa using hzero)
-  refine funext fun i => ?_
-  simpa using hβ0 i
-
 private theorem Bsp_exists_smul (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {c : AM.M₀.E} (hcB : c ∈ D.Bsp AM)
     (hc0 : c ≠ 0) {w : AM.M₀.E} (hw : w ∈ D.Bsp AM) :
@@ -144,7 +131,7 @@ theorem Sec108Data.exists_matV_LB (D : Sec108Data hc t Y) (AM : Smith81.Smith23E
     ∃ μ : Fin 3 → AM.K, μ ⬝ᵥ β = 0 ∧
       D.matV AM ⟨l, hc.LB_le_H0 hl⟩ = 1 + Matrix.vecMulVec β μ := by
   let c : AM.M₀.E := ∑ i, β i • (D.bV AM i : AM.M₀.E)
-  have hc0 : c ≠ 0 := bV_sum_ne_zero D AM hβ
+  have hc0 : c ≠ 0 := Sec108Data.bV_sum_ne_zero D AM hβ
   have hex : ∀ j : Fin 3, ∃ s : AM.K,
       ((D.delta AM ⟨l, hl⟩
         ⟨D.bV AM j, D.Vsp_le_Asp AM (D.bV AM j).2⟩ : ↥(D.Bsp AM)) : AM.M₀.E) = s • c :=
@@ -212,7 +199,7 @@ theorem Sec108Data.exists_LB_matV (D : Sec108Data hc t Y) (AM : Smith81.Smith23E
     ∃ l, ∃ hl : l ∈ LB M Q B, D.matV AM ⟨l, hc.LB_le_H0 hl⟩ = 1 + Matrix.vecMulVec β μ := by
   let c : AM.M₀.E := ∑ i, β i • (D.bV AM i : AM.M₀.E)
   obtain ⟨x, hx⟩ := exists_delta_eq_coord D AM hμ (c := c) rfl hβB
-    (bV_sum_ne_zero D AM hβ)
+    (Sec108Data.bV_sum_ne_zero D AM hβ)
   exact ⟨x, x.2, matV_eq_one_add_vecMulVec D AM x.2 hx⟩
 
 end CFSG.RankThree.GF2n.Stroth80

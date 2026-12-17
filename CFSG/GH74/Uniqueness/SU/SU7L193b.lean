@@ -5,6 +5,8 @@ public import CFSG.GH74.Uniqueness.SU.SU7L193a
 public import CFSG.GH74.Uniqueness.SU.SU7Tr
 public import CFSG.RankThree.Coprime.CommutingActionGeneration
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -262,7 +264,7 @@ theorem lemma193_b (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R) 
       have := hD hd
       rwa [Subgroup.mem_comap] at this
     have hcN : (c : G) ∈ normalizer (U : Set G) := by
-      apply Gen.mem_normalizer_of_conj_le
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       intro u hu
       have h1 : (⟨u, hu⟩ : ↥U) • c = c := hcfix ⟨u, hu⟩
       have h2 := congrArg Subtype.val h1

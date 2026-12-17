@@ -123,11 +123,11 @@ theorem mem_diagonalFieldActors_of_fix_heightSeries_E6 [Finite K] {h : ℤ} (h1 
       have hFS : (heightSeries .E6 K h').map F = heightSeries .E6 K h' :=
         map_twistHom_rootSpan_of_stable (t := TwistTag.E6) σ.surjective hS
           (fun α hα => ⟨hα.1.permLattice TwistTag.E6.cartan_perm,
-            hα.2.1.trans_eq (height_permLattice _ _).symm,
-            hα.2.2.trans_eq (height_permLattice _ _).symm⟩)
+            hα.2.1.trans_eq (ToralSign.height_permLattice _ _).symm,
+            hα.2.2.trans_eq (ToralSign.height_permLattice _ _).symm⟩)
           (fun α hα => ⟨hα.1.permLattice (cartan_perm_symm TwistTag.E6.cartan_perm),
-            hα.2.1.trans_eq (height_permLattice _ _).symm,
-            hα.2.2.trans_eq (height_permLattice _ _).symm⟩)
+            hα.2.1.trans_eq (ToralSign.height_permLattice _ _).symm,
+            hα.2.2.trans_eq (ToralSign.height_permLattice _ _).symm⟩)
       have hy' : y ∈ (heightSeries .E6 K h').map (diagFieldAut .E6 a 1).toMonoidHom := by
         rw [heightSeries, hD]
         exact hy

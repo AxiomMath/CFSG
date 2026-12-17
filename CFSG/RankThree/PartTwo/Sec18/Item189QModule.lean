@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.PreuniquenessRankFour.CoprimeAction
 public import CFSG.Assembly.OrderReductions.ElementaryRepresentation
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,14 +48,6 @@ theorem three_not_dvd_card_frattini {G : Type} [Group G] [Finite G] (P : Subgrou
   intro h
   have h2 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
   norm_num at h2
-
-theorem isPGroup_three_zpowers {M : Type} [Group M] {g : M} (hg : g ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers g) := by
-  intro s
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp s.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hm, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hg, one_zpow]
 
 theorem exists_quot_smul_ne {G : Type} [Group G] [Finite G] (P : Subgroup G)
     (hP : IsPGroup 2 P) (dN : Subgroup.normalizer (P : Set G)) (hd3 : dN ^ 3 = 1)

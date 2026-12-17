@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFF4
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFPerm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf46WO2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3S22EW92
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -49,15 +53,6 @@ theorem exists_odd_pow_mem {Y : Type*} [Group Y] [Finite Y] {N P : Subgroup Y}
         orderOf (QuotientGroup.mk g' : ↥N ⧸ P.subgroupOf N) = 1 := pow_orderOf_eq_one _
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h1
     exact Subgroup.mem_subgroupOf.mp h1
-
-private theorem prod4_sq {Z : Type*} [Group Z] {p q r u : Z} (hpq : Commute p q) (hpr : Commute p r)
-    (hpu : Commute p u) (hqr : Commute q r) (hqu : Commute q u) (hru : Commute r u) :
-    (p * q * r * u) * (p * q * r * u) = (p * p) * (q * q) * (r * r) * (u * u) := by
-  have h1 : Commute (p * q * r) u := (hpu.mul_left hqu).mul_left hru
-  have h2 : Commute (p * q) r := hpr.mul_left hqr
-  have := h1.mul_pow 2
-  rw [h2.mul_pow, hpq.mul_pow] at this
-  simpa [sq] using this
 
 section WFInAssemble
 
@@ -142,9 +137,6 @@ theorem WFIn.N_normalizes (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄ W) {N 
   obtain ⟨i, rfl⟩ := hfr.surj J hJ
   exact hmain g hg i
 
-private theorem fin4_exists_two : ∀ i j : Fin 4, i ≠ j → ∃ k l : Fin 4, k ≠ i ∧ k ≠ j ∧ l ≠ i ∧ l ≠ j ∧ k ≠ l := by
-  decide
-
 private theorem fin4_cover : ∀ i j k l r : Fin 4, i ≠ j → k ≠ i → k ≠ j → l ≠ i → l ≠ j → k ≠ l →
     r = i ∨ r = j ∨ r = k ∨ r = l := by
   decide
@@ -160,12 +152,12 @@ theorem WFIn.cent_all_of_two (hB : WFB0 n) (h : WFIn n R S t K K' K₃ u₁ u₂
   obtain ⟨i, rfl⟩ := hfr.surj J hJ
   obtain ⟨j, rfl⟩ := hfr.surj J' hJ'
   have hij : i ≠ j := fun e => hne (by rw [e])
-  obtain ⟨k, l, hki, hkj, hli, hlj, hkl⟩ := fin4_exists_two i j hij
+  obtain ⟨k, l, hki, hkj, hli, hlj, hkl⟩ := fin_four_compl_two i j hij
   have hMne : ∀ p q : Fin 4, p ≠ q → M p ≠ M q := fun p q hpq e => hpq (hfr.inj e)
   have hcom : ∀ p q : Fin 4, p ≠ q → Commutes (M p) (M q) :=
     fun p q hpq => h.comm (hfr.mem p) (hfr.mem q) (hMne p q hpq)
   have hsq : ∀ p, a p * a p = t := fun p =>
-    T7A.sq_eq_of_orderOf_four (h.uniqInv (hfr.mem p)) (hfr.haM p) (hfr.ha4 p)
+    U4.mul_self_eq_of_orderOf_four (h.uniqInv (hfr.mem p)) (hfr.haM p) (hfr.ha4 p)
   have hq8 : ∀ p, Q8Facts (M p) t := fun p => h.q8 (hfr.mem p)
   have hxa : ∀ p, x * a p * x⁻¹ ∈ M p := fun p => by
     have := conj_mem_conjSub (n := x) (hfr.haM p)
@@ -200,7 +192,7 @@ theorem WFIn.cent_all_of_two (hB : WFB0 n) (h : WFIn n R S t K K' K₃ u₁ u₂
   have hcomW : ∀ p q : Fin 4, a p * a q = a q * a p := fun p q => h.abelian _ (hfr.haW p) _ (hfr.haW q)
   have hcW : ∀ p q : Fin 4, Commute (a p) (a q) := hcomW
   have hs2 : s * s = 1 := by
-    rw [hs, prod4_sq (hcW i j) (hcW i k) (hcW i l) (hcW j k) (hcW j l) (hcW k l), hsq, hsq, hsq, hsq,
+    rw [hs, prod4_sq_comm (hcW i j) (hcW i k) (hcW i l) (hcW j k) (hcW j l) (hcW k l), hsq, hsq, hsq, hsq,
       ht, one_mul, ht]
   have hts : t * s = s * t := by
     have hti : ∀ p, Commute t (a p) := fun p => (hq8 p).z_central (a p) (hfr.haM p)
@@ -212,7 +204,7 @@ theorem WFIn.cent_all_of_two (hB : WFB0 n) (h : WFIn n R S t K K' K₃ u₁ u₂
   have hxs : x * s * x⁻¹ = s := by
     refine fix_of_odd_klein hxo hxt ht ht1 ?_
     have hxt' : x * t * x⁻¹ = t := mul_inv_eq_iff_eq_mul.mpr hxt
-    rcases klein_closure ht hs2 hts _ hxs0 with e | e | e | e
+    rcases RankThree.PartTwo.Sec21.Hering214.klein_closure ht hs2 hts _ hxs0 with e | e | e | e
     · exfalso
       apply hsne.1
       have : s = x⁻¹ * (x * s * x⁻¹) * x := by group

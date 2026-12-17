@@ -15,7 +15,7 @@ variable {G : Type*} [Group G]
 theorem isElemAbelian_secImg_normalizer {K E : Subgroup G}
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y * x⁻¹ * y⁻¹ ∈ K) (hsq : ∀ x ∈ E, x ^ 2 ∈ K) :
     IsElemAbelian 2 (secImg (Subgroup.normalizer (K : Set G)) K E) := by
-  rw [isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   constructor
   · intro y₁ hy₁ y₂ hy₂
     obtain ⟨u₁, hu₁, rfl⟩ := mem_secImg.mp hy₁
@@ -58,14 +58,6 @@ theorem secImg_inf_centralizer_secImg {K E X : Subgroup G}
 
 namespace F9
 
-theorem le_normalizer_commutator_of_le {X A B : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro x hx
-  apply mem_normalizer_of_conjSub_eq
-  rw [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer (hA hx),
-    F7.conjSub_eq_of_mem_normalizer (hB hx)]
-
 end F9
 
 theorem tildeOf_sup_self {V₁ X : Subgroup G} (hX : X ≤ Subgroup.normalizer (V₁ : Set G)) :
@@ -97,7 +89,7 @@ theorem card_autOn_secImg {K E X : Subgroup G} (hXK : X ≤ Subgroup.normalizer 
     Nat.card (autOn (secImg (Subgroup.normalizer (K : Set G)) K X)
         (secImg (Subgroup.normalizer (K : Set G)) K E)) =
       (centralizerMod K X E).relIndex X := by
-  rw [card_autOn_eq_relIndex (secImg_le_normalizer_secImg hXE),
+  rw [AutOn.card_autOn_eq_relIndex (secImg_le_normalizer_secImg hXE),
     secImg_inf_centralizer_secImg hEK]
   refine relIndex_secImg_of_inf_le (centralizerMod_le_left _ _ _) hXK fun x hx => ?_
   refine ⟨hx.1, Subgroup.le_normalizer hx.2, fun e he => ?_⟩
@@ -141,7 +133,7 @@ theorem isFFModule_autOn_secImg {K E X' B : Subgroup G}
   refine ⟨autOn (secImg (Subgroup.normalizer (K : Set G)) K B)
     (secImg (Subgroup.normalizer (K : Set G)) K E),
     autOn_le_autOn _ (secImg_mono hBX'), ?_, isElemAbelian2_autOn hE hBt hn, ?_⟩
-  · refine autOn_ne_bot_of_not_le_centralizer hn ?_
+  · refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
     intro hle'
     apply hnt
     intro b hb e he
@@ -192,7 +184,7 @@ theorem isStrongFFModule_autOn_secImg {K E X' B : Subgroup G}
   refine ⟨autOn (secImg (Subgroup.normalizer (K : Set G)) K B)
     (secImg (Subgroup.normalizer (K : Set G)) K E),
     autOn_le_autOn _ (secImg_mono hBX'), ?_, isElemAbelian2_autOn hE hBt hn, ?_⟩
-  · refine autOn_ne_bot_of_not_le_centralizer hn ?_
+  · refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
     intro hle'
     apply hnt
     intro b hb e he
@@ -252,7 +244,7 @@ theorem mem_Qset_autOn_secImg {K E X' B : Subgroup G}
       (autOn (secImg (Subgroup.normalizer (K : Set G)) K B)
         (secImg (Subgroup.normalizer (K : Set G)) K E)) := by
     refine ⟨autOn_le_autOn _ (secImg_mono hBX'), ?_, isElemAbelian2_autOn hE hBt hn⟩
-    refine autOn_ne_bot_of_not_le_centralizer hn ?_
+    refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
     intro hle'
     apply hnt
     intro b hb e he
@@ -304,3 +296,19 @@ theorem mem_Qset_of_le {W : Type*} [CommGroup W] {X X' A : Subgroup (MulAut W)}
 end Fin
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Der6C
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {Z : Subgroup G} {U₁ : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.S146zU.UF3.card_tildeOf_relIndex (hZU : Z ≤ U₁) (hUN : U₁ ≤ Subgroup.normalizer (Z : Set G)) :
+    Nat.card ↥(tildeOf Z U₁) = Z.relIndex U₁ := by
+  have h1 := relIndex_secImg (A := Subgroup.normalizer (Z : Set G)) (B := Z) (le_refl Z) hZU hUN
+  have h2 : secImg (Subgroup.normalizer (Z : Set G)) Z Z = ⊥ := tildeOf_eq_bot_of_le le_rfl
+  rw [h2, Subgroup.relIndex_bot_left] at h1
+  exact h1
+
+end CFSG.Quasithin.Der6C

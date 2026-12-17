@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanD3Coord
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Main
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -13,11 +14,6 @@ open QuadraticMap CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal
 section Spans
 
 variable {F : Type} [Field F] {ε : F} (hε : ε ≠ 0) (h4 : (4 : F) ≠ 0) (h2 : (2 : F) ≠ 0)
-
-include h2 in
-theorem two_eq_zero_of_eq_neg {a : F} (h : a = -a) : a = 0 := by
-  have : (2 : F) * a = 0 := by linear_combination h
-  exact (mul_eq_zero.mp this).resolve_left h2
 
 include hε h4 h2 in
 theorem mem_inf01 (x : Fin 4 ⊕ Fin 4 → F) :
@@ -36,10 +32,10 @@ theorem mem_inf01 (x : Fin 4 ⊕ Fin 4 → F) :
     have c0 := congrFun h1 (Sum.inr 0)
     have c1 := congrFun h1 (Sum.inr 1)
     simp at a2 a3 b2 b3 c0 c1
-    have x2 := two_eq_zero_of_eq_neg h2 a2
-    have x3 := two_eq_zero_of_eq_neg h2 a3
-    have y2 := two_eq_zero_of_eq_neg h2 b2
-    have y3 := two_eq_zero_of_eq_neg h2 b3
+    have x2 := zero_of_eq_neg h2 a2
+    have x3 := zero_of_eq_neg h2 a3
+    have y2 := zero_of_eq_neg h2 b2
+    have y3 := zero_of_eq_neg h2 b3
     refine ⟨x (.inl 0), x (.inl 1), ?_⟩
     ext s
     rcases s with i | i <;> fin_cases i <;> simp [x2, x3, y2, y3] <;>
@@ -70,10 +66,10 @@ theorem mem_inf12 (x : Fin 4 ⊕ Fin 4 → F) :
     have c2 := congrFun h1 (Sum.inl 2)
     have c3 := congrFun h1 (Sum.inr 3)
     simp at a0 a1 b0 b1 c2 c3
-    have x0 := two_eq_zero_of_eq_neg h2 a0
-    have x1 := two_eq_zero_of_eq_neg h2 a1
-    have y0 := two_eq_zero_of_eq_neg h2 b0
-    have y1 := two_eq_zero_of_eq_neg h2 b1
+    have x0 := zero_of_eq_neg h2 a0
+    have x1 := zero_of_eq_neg h2 a1
+    have y0 := zero_of_eq_neg h2 b0
+    have y1 := zero_of_eq_neg h2 b1
     refine ⟨x (.inl 2), x (.inl 3), ?_⟩
     ext s
     rcases s with i | i <;> fin_cases i <;> simp [x0, x1, y0, y1] <;>

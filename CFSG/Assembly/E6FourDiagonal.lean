@@ -98,13 +98,13 @@ private noncomputable def nativeRho : Equiv.Perm (Fin Tag.E6.rank → ℤ) :=
 private theorem toGamma_apply
     (v : Fin Tag.E6.rank → ℤ) :
     toGamma • v = wordMat Tag.E6 toGammaWord *ᵥ v := by
-  rw [toGamma, wordProd_smul_eq_foldr_reflect, wordMat_mulVec_eq_foldr]
+  rw [toGamma, StandardType.pnx_wordProd_smul, wordMat_mulVec_eq_foldr]
 
 private theorem tableRho_apply
     (v : Fin Tag.E6.rank → ℤ) :
     tableRho v = wordMat Tag.E6 e6TwoWord *ᵥ v := by
   change (coxeterSystem Tag.E6).wordProd e6TwoWord • v = _
-  rw [wordProd_smul_eq_foldr_reflect, wordMat_mulVec_eq_foldr]
+  rw [StandardType.pnx_wordProd_smul, wordMat_mulVec_eq_foldr]
 
 private theorem nativeW_eq_mulVec (v : Fin Tag.E6.rank → ℤ) :
     e6NativeW v = e6NativeWMat *ᵥ v := by
@@ -137,7 +137,7 @@ private theorem nativeRho_apply
     nativeRho v = e6NativeW v := by
   have hinv : toGamma⁻¹ • v = wordMat Tag.E6 toGammaWord.reverse *ᵥ v := by
     change ((coxeterSystem Tag.E6).wordProd toGammaWord)⁻¹ • v = _
-    rw [← CoxeterSystem.wordProd_reverse, wordProd_smul_eq_foldr_reflect,
+    rw [← CoxeterSystem.wordProd_reverse, StandardType.pnx_wordProd_smul,
       wordMat_mulVec_eq_foldr]
   rw [nativeRho, tcrConjPerm_apply, hinv, tableRho_apply, toGamma_apply,
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, toGamma_conj_matrix,

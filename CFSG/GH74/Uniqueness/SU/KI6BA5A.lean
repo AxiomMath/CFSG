@@ -3,17 +3,14 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.GH74.Uniqueness.SU.K.R6.A5Aux
 
 open Equiv Equiv.Perm Subgroup
-
-theorem mul_self_eq_one_of_pow_four (x : alternatingGroup (Fin 5)) (h : x ^ 4 = 1) :
-    x * x = 1 := by
-  have key : ∀ x : alternatingGroup (Fin 5), x ^ 4 = 1 → x * x = 1 := by decide +kernel
-  exact key x h
 
 theorem exists_unique_fixed (a : alternatingGroup (Fin 5)) (ha : a ≠ 1) (ha2 : a * a = 1) :
     ∃ x0 : Fin 5, a.1 x0 = x0 ∧ ∀ y : Fin 5, a.1 y = y → y = x0 := by
@@ -49,19 +46,9 @@ theorem odd_involution_moves (σ : Perm (Fin 5)) (hσ2 : σ * σ = 1) (hσ : sig
       ∃ x : alternatingGroup (Fin 5), x.1 * σ = σ * x.1 ∧ x.1 x0 ≠ x0 := by decide +kernel
   exact key σ hσ2 hσ x0
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem factorization_sixty : (60 : ℕ).factorization 2 = 2 := by
-  have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem mul_self_eq_one_of_mem {P : Subgroup (alternatingGroup (Fin 5))}
     (hP : Nat.card P = 4) {y : alternatingGroup (Fin 5)} (hy : y ∈ P) : y * y = 1 := by
-  apply mul_self_eq_one_of_pow_four
+  apply OddStandard.Seitz77.A5SylowAux.mul_self_eq_one_of_pow_four
   have h1 : (⟨y, hy⟩ : P) ^ Nat.card P = 1 := pow_card_eq_one'
   rw [hP] at h1
   simpa using congrArg Subtype.val h1
@@ -159,7 +146,7 @@ theorem eq_top_of_normalizer_le {P : Subgroup (alternatingGroup (Fin 5))} (hP : 
     exact card_stab x0
   have hdvd1 : 12 ∣ Nat.card D := hcard ▸ Subgroup.card_dvd_of_le hSD
   have hdvd2 : Nat.card D ∣ 60 :=
-    card_alternatingGroup_five ▸ Subgroup.card_subgroup_dvd_card D
+    card_alternatingGroup_fin_five ▸ Subgroup.card_subgroup_dvd_card D
   have h12 : Nat.card D = 12 ∨ Nat.card D = 60 := by
     obtain ⟨k, hk⟩ := hdvd1
     have hle : Nat.card D ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd2
@@ -175,6 +162,6 @@ theorem eq_top_of_normalizer_le {P : Subgroup (alternatingGroup (Fin 5))} (hP : 
     have hxD : x ∈ D := hC x hxσ
     rw [← hEq] at hxD
     exact hx0' (MulAction.mem_stabilizer_iff.mp hxD)
-  · exact (Subgroup.card_eq_iff_eq_top D).mp (by rw [h, card_alternatingGroup_five])
+  · exact (Subgroup.card_eq_iff_eq_top D).mp (by rw [h, card_alternatingGroup_fin_five])
 
 end CFSG.GH74.Uniqueness.SU.K.R6.A5Aux

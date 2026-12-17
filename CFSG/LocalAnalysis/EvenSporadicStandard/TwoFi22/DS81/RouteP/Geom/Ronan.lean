@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.Level2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.RonanFour
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.Spheres
+import Certificates.Kernel.RouteP.Ronan.Glue
 
 public section
 
@@ -95,14 +96,14 @@ theorem ronan_h2 : ∀ v w : Ω, Δ.dist v w = 2 →
   preconnected_forall_rep (S := Δ.commonNeighbors) commonNeighbors_smul (R := [y2])
     (fun _ hw => exists_mem_repsDist_two hw) fun r hr _ => by
       obtain rfl := List.mem_singleton.1 hr
-      exact Q_connected
+      exact CertificateChecks.KernelRouteP.Ronan.ronan_Q_connected
 
 theorem ronan_h2t : ∀ v x y : Ω, Δ.dist v x = 2 → Δ.dist v y = 2 → Δ.Adj x y →
     ∃ c, Δ.Adj v c ∧ Δ.Adj c x ∧ Δ.Adj c y :=
   tri_forall_rep (L := Δ.Adj) Δ_adj_smul (R := [y2]) (fun _ hw => exists_mem_repsDist_two hw)
     fun r hr _ y hy hadj => by
       obtain rfl := List.mem_singleton.1 hr
-      exact P_witness hy hadj
+      exact CertificateChecks.KernelRouteP.Ronan.ronan_P_witness hy hadj
 
 theorem ronan_h3 : ∀ v u : Ω, Δ.dist v u = 3 →
     (Δ.induce {c | Δ.Adj u c ∧ Δ.dist v c = 2}).Preconnected :=
@@ -110,16 +111,16 @@ theorem ronan_h3 : ∀ v u : Ω, Δ.dist v u = 3 →
     (fun g a b => nbrs_smul g b a 2) (R := [y3a, y3b])
     (fun _ hw => exists_mem_repsDist_three hw) fun r hr _ => by
       rcases List.mem_pair.1 hr with rfl | rfl
-      · exact A3_connected_a
-      · exact A3_connected_b
+      · exact CertificateChecks.KernelRouteP.Ronan.ronan_A3_connected_a
+      · exact CertificateChecks.KernelRouteP.Ronan.ronan_A3_connected_b
 
 theorem ronan_h3t : ∀ v x y : Ω, Δ.dist v x = 3 → Δ.dist v y = 3 → Δ.Adj x y →
     ∃ h, Δ.dist v h = 2 ∧ Δ.Adj h x ∧ Δ.Adj h y :=
   tri_forall_rep (L := fun a c => Δ.dist a c = 2) (fun g a c => by rw [dist_smul Δ_adj_smul])
     (R := [y3a, y3b]) (fun _ hw => exists_mem_repsDist_three hw) fun r hr _ y hy hadj => by
       rcases List.mem_pair.1 hr with rfl | rfl
-      · exact Hp_witness_a hy hadj
-      · exact Hp_witness_b hy hadj
+      · exact CertificateChecks.KernelRouteP.Ronan.ronan_Hp_witness_a hy hadj
+      · exact CertificateChecks.KernelRouteP.Ronan.ronan_Hp_witness_b hy hadj
 
 theorem ronan_h4 : ∀ v u : Ω, Δ.dist v u = 4 →
     (Δ.induce {c | Δ.Adj u c ∧ Δ.dist v c = 3}).Preconnected :=
@@ -135,8 +136,8 @@ theorem ronan_h4t : ∀ v x y : Ω, Δ.dist v x = 4 → Δ.dist v y = 4 → Δ.A
   tri_forall_rep (L := fun a c => Δ.dist a c = 3) (fun g a c => by rw [dist_smul Δ_adj_smul])
     (R := [y4a, y4b]) (fun _ hw => exists_mem_repsDist_four hw) fun r hr _ y hy hadj => by
       rcases List.mem_pair.1 hr with rfl | rfl
-      · exact absurd (hy.symm.trans (dist_x0_eq_three_of_adj_y4a hadj)) (by omega)
-      · exact absurd (hy.symm.trans (dist_x0_eq_three_of_adj_y4b hadj)) (by omega)
+      · exact absurd (hy.symm.trans (CertificateChecks.KernelRouteP.Ronan.ronan_dist_x0_eq_three_of_adj_y4a hadj)) (by omega)
+      · exact absurd (hy.symm.trans (CertificateChecks.KernelRouteP.Ronan.ronan_dist_x0_eq_three_of_adj_y4b hadj)) (by omega)
 
 theorem Δ_triangulable : CFSG.Monster.B.Recog.Triangulable Δ :=
   triangulable_of_dist_le_four Δ_dist_le_four ronan_h2 ronan_h2t ronan_h3 ronan_h3t ronan_h4

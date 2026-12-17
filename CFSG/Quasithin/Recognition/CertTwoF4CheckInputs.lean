@@ -2,29 +2,26 @@
 module
 
 public import Std.Data.HashMap
-public import CFSG.Sporadic.Schreier.TitsCentralCheck
-public import CFSG.Quasithin.Recognition.CertTitsJCheckBase
 public import CFSG.Quasithin.Recognition.CertVertexTable2
 public import CFSG.Quasithin.Recognition.CertDataTitsOuter
 public meta import Std.Data.HashMap
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import CFSG.Sporadic.Schreier.TitsOrbit
-public meta import CFSG.Sporadic.Schreier.TitsStabCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import CFSG.Quasithin.Recognition.CertTitsEnum4
 public meta import CFSG.Quasithin.Recognition.CertVertexTable
 public meta import CFSG.Quasithin.Recognition.CertVertexTable2
-public meta import CFSG.Quasithin.Recognition.CertTitsJCheckBase
 public meta import CFSG.Quasithin.Recognition.CertDataTitsOuter
+public import CFSG.Quasithin.Recognition.CertTitsJCheckInputs
+public meta import CFSG.Quasithin.Recognition.CertTitsJCheckInputs
+public import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
+public meta import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
 
 public section
 

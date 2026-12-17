@@ -133,7 +133,7 @@ theorem false_of_aZ_B
     have ha : h'⁻¹ * D.a1a4 * h' = D.z := by
       rw [hh', show (g * D.toG c)⁻¹ * D.a1a4 * (g * D.toG c) =
         (D.toG c)⁻¹ * (g⁻¹ * D.a1a4 * g) * D.toG c by group, hgu, ← map_inv, ← map_mul,
-        ← map_mul, SE.gen0_central c]
+        ← map_mul, SE.conj_gen0 c]
     obtain ⟨n, -, hnz, hnt⟩ := D.exists_swap_z_t ⟨h', hzt⟩
     have hm : h' * n ∈ D.M := mem_centralizer_singleton_iff.mpr (by
       calc h' * n * D.z = h' * n * (n⁻¹ * D.t * n) := by rw [hnt]

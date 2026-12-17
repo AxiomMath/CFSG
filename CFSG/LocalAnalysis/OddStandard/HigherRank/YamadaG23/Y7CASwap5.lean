@@ -21,7 +21,7 @@ theorem y7c_swap_conclusion (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent 
       IsSylowIn 2 (Subgroup.normalClosure (J : Set Γ)) P := by
   have hne' : K ≠ conjSub t K := fun h => hne h.symm
   have hcomm : ∀ a ∈ K, ∀ b ∈ conjSub t K, a * b = b * a :=
-    y7c_comm_of_components hK (y7c_isComponent_conjSub hK t) hne'
+    RankThree.GF2n.Stroth80.comm_of_ne_component hK (y7c_isComponent_conjSub hK t) hne'
   have hN : Subgroup.normalClosure (J : Set Γ) = K ⊔ conjSub t K :=
     y7c_swap_N_eq c hK hJK hne
   have hcenterN : Subgroup.center ↥(Subgroup.normalClosure (J : Set Γ)) = ⊥ := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Relations
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,49 +16,12 @@ open Subgroup Relation CFSG.EvenSporadicStandard.Induction CFSG.EvenSporadicStan
 
 variable {H : Type} [Group H]
 
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup H}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : H} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, A.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-      _ = a * a' * (b * b') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := hc a ha b hb
-    calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [this]
-      _ = a⁻¹ * b⁻¹ := by group
-
-theorem commutator_mul_left_of_commute {ζ x y : H} (hx : Commute ζ x) (hy : Commute ζ y) :
-    ⁅ζ * x, y⁆ = ⁅x, y⁆ := by
-  have hw : Commute ζ (x * y * x⁻¹) := (hx.mul_right hy).mul_right hx.inv_right
-  calc ⁅ζ * x, y⁆ = ζ * (x * y * x⁻¹) * ζ⁻¹ * y⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅x, y⁆ := by rw [hw.eq, mul_inv_cancel_right]; simp only [commutatorElement_def]
-
-theorem commutator_mul_right_of_commute {ζ x y : H} (hx : Commute ζ x) (hy : Commute ζ y) :
-    ⁅x, ζ * y⁆ = ⁅x, y⁆ := by
-  rw [← commutatorElement_inv, commutator_mul_left_of_commute hy hx, commutatorElement_inv]
-
 theorem commutator_mul_mul_of_commute {ζ₁ ζ₂ p₁ p₂ : H} (h12 : Commute ζ₁ ζ₂)
     (h1 : Commute ζ₁ p₁) (h2 : Commute ζ₁ p₂) (h3 : Commute ζ₂ p₁) (h4 : Commute ζ₂ p₂) :
     ⁅ζ₁ * p₁, ζ₂ * p₂⁆ = ⁅p₁, p₂⁆ := by
-  rw [commutator_mul_left_of_commute h1 (h12.mul_right h2),
-    commutator_mul_right_of_commute h3 h4]
+  rw [comm_mul_left h1 (h12.mul_right h2),
+    OddStandard.SmallF3.HarrisU33.S4A.commutator_mul_right_of_commute h3 h4]
 
-
-theorem mul_self_eq_one_of_orderOf_eq_two {s : H} (hs : orderOf s = 2) : s * s = 1 := by
-  rw [← pow_two, ← hs, pow_orderOf_eq_one]
 
 @[expose] def foldHom (s : H) (L : Subgroup H)
     (hc : ∀ a ∈ L, ∀ b ∈ L.map (MulAut.conj s).toMonoidHom, a * b = b * a) : ↥L →* H where
@@ -77,7 +44,7 @@ theorem exists_eq_mul_foldHom {s : H} (hs : s * s = 1) {L : Subgroup H}
     (hc : ∀ a ∈ L, ∀ b ∈ L.map (MulAut.conj s).toMonoidHom, a * b = b * a) {k : H}
     (hks : s * k = k * s) (hk : k ∈ L ⊔ L.map (MulAut.conj s).toMonoidHom) :
     ∃ ζ ∈ L, ζ ∈ L.map (MulAut.conj s).toMonoidHom ∧ ∃ b : ↥L, k = ζ * foldHom s L hc b := by
-  obtain ⟨a, ha, b', hb', rfl⟩ := exists_mul_of_mem_sup_of_commute hc hk
+  obtain ⟨a, ha, b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm hc hk
   obtain ⟨b, hb, rfl⟩ := hb'
   have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
   have hbs : (MulAut.conj s).toMonoidHom b = s * b * s := by

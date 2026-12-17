@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151cCaseii
 public import CFSG.Quasithin.EmptyFaithful.S151cGlue
 public import CFSG.Quasithin.EmptyFaithful.S153Decomp
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -19,10 +20,6 @@ section Transport
 
 variable {W W' : Type*} [CommGroup W] [CommGroup W']
 
-theorem commV_map_congr (ϕ : W ≃* W') (X : Subgroup (MulAut W)) :
-    commV (X.map (MulAut.congr ϕ).toMonoidHom) = (commV X).map ϕ.toMonoidHom :=
-  commV_map_congr_equiv ϕ X
-
 theorem isOmegaFourPlus_map_congr (ϕ : W ≃* W') {Y : Subgroup (MulAut W)}
     (hY : IsOmegaFourPlus Y) :
     IsOmegaFourPlus (Y.map (MulAut.congr ϕ).toMonoidHom) := by
@@ -38,7 +35,7 @@ theorem isOmegaFourPlus_map_congr (ϕ : W ≃* W') {Y : Subgroup (MulAut W)}
       have h1 : Subgroup.zpowers (MulAut.congr ϕ g) =
           (Subgroup.zpowers g).map (MulAut.congr ϕ).toMonoidHom :=
         (MonoidHom.map_zpowers (MulAut.congr ϕ).toMonoidHom g).symm
-      rw [h1, commV_map_congr]
+      rw [h1, commV_map_congr_equiv]
       unfold rk
       rw [Subgroup.card_map_of_injective ϕ.injective]
     have horth : MulAut.congr ϕ g ∈ orthogonalGroupOf (fun w' => q (ϕ.symm w')) ↔
@@ -96,9 +93,9 @@ theorem autOn_map_inclMod {M : Subgroup G} (hMN : M ≤ Subgroup.normalizer (V :
     {W : Subgroup (IntMod V hV)} (hW : ∀ x ∈ autI hV M, ∀ u ∈ W, x u ∈ W) :
     autOn M (W.map (inclMod hV)) =
       (autSub (autI hV M) W).map (MulAut.congr (modEquiv hV W)).toMonoidHom := by
-  have hXs : autI hV M ≤ stabSub W := le_stabSub_of_invariant hW
+  have hXs : autI hV M ≤ stabSub W := le_stabSub_of_forall hW
   ext φ
-  rw [mem_autOn_iff_exists, Subgroup.mem_map]
+  rw [FLc.mem_autOn_iff, Subgroup.mem_map]
   constructor
   · rintro ⟨x, hxU, hxM, rfl⟩
     have hxN : x ∈ Subgroup.normalizer (V : Set G) := hMN hxM
@@ -123,7 +120,7 @@ theorem isOmegaFourPlusOn_map_inclMod {M : Subgroup G} (hMN : M ≤ Subgroup.nor
     (hW4 : IsOmegaFourPlus (autSub (autI hV M) W)) :
     IsOmegaFourPlusOn M (W.map (inclMod hV)) := by
   have hU : IsElemAbelian 2 (W.map (inclMod hV)) :=
-    B2F.isElemAbelian_mono (map_inclMod_le hV W) hV
+    Fan86.Sigma3.elem_mono (map_inclMod_le hV W) hV
   refine ⟨hU, ?_⟩
   let _ := commGroupOfElemAbelian hU
   rw [autOn_map_inclMod hV hMN hW]

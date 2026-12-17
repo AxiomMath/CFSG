@@ -63,7 +63,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem sec622_not_uniqueInv {L M : Subgroup G} [IsSimpleGroup L]
     (hnonab : ∃ a b : L, a * b ≠ b * a) (hM : fusionIsSylowIn 2 M L)
     (hinv : ∃ e ∈ M, orderOf e = 2) (huniq : Sec622UniqueInv M) : False := by
-  obtain ⟨P, hP⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨P, hP⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   obtain ⟨e, heM, he⟩ := hinv
   refine I21.Excl.uniqueInv_false hnonab P ⟨⟨e, hM.1 heM⟩, ?_, ?_⟩ ?_
   · rw [hP]; exact heM
@@ -73,7 +73,7 @@ theorem sec622_not_uniqueInv {L M : Subgroup G} [IsSimpleGroup L]
 theorem sec622_not_order16 {L M : Subgroup G} [IsSimpleGroup L]
     (hnonab : ∃ a b : L, a * b ≠ b * a) (hM : fusionIsSylowIn 2 M L)
     (h16 : Sec622Order16 M) : False := by
-  obtain ⟨P, hP⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨P, hP⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   refine I21.Excl.order16_false hnonab P ?_
   rw [hP]
   exact I21.Excl.order16_subgroupOf hM.1 h16
@@ -81,7 +81,7 @@ theorem sec622_not_order16 {L M : Subgroup G} [IsSimpleGroup L]
 theorem sec622_not_centralInv {L M : Subgroup G} [IsSimpleGroup L]
     (hnonab : ∃ a b : L, a * b ≠ b * a) (hM : fusionIsSylowIn 2 M L)
     (hc : Sec622CentralInv M) : False := by
-  obtain ⟨P, hP⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨P, hP⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   refine I21.Excl.centralInv_false hnonab P ?_
   rw [hP]
   exact I21.Excl.centralInv_subgroupOf hM.1 hc
@@ -89,7 +89,7 @@ theorem sec622_not_centralInv {L M : Subgroup G} [IsSimpleGroup L]
 theorem sec622_not_prodDihedral {L M : Subgroup G} [IsSimpleGroup L]
     (hnonab : ∃ a b : L, a * b ≠ b * a) (hM : fusionIsSylowIn 2 M L) {n : ℕ}
     (hd : Sec622ProdDihedral M n) : False := by
-  obtain ⟨P, hP⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨P, hP⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   obtain ⟨c, r, s, h, hcl⟩ := I21.Excl.exists_dihRel_of_prodDihedral hM.1 hd
   exact I21.Excl.prodDihedral_false hnonab P h (hP.trans hcl)
 

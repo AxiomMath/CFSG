@@ -1,10 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPCfg
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 import CFSG.LocalAnalysis.WeakClosure81.EightThirteenFive
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FWN2
 import CFSG.GH74.Uniqueness.Section4Lemma45
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +104,7 @@ theorem Cfg813.fitting_commute (h : Cfg813 T A B R L₀) :
       rw [hb3]
       group
     have hu1 : b * (y * b * y⁻¹) = 1 :=
-      CFSG.GH74.Uniqueness.eq_one_of_mem_of_sq_eq_one hFodd huF hu2
+      eq_one_of_mul_self_of_odd hFodd huF hu2
     have hyb : b * y * b = y := by
       have := congrArg (· * y) hu1
       simpa [mul_assoc] using this
@@ -148,7 +150,7 @@ theorem Cfg813.inf_centralizer_layer (h : Cfg813 T A B R L₀) :
       exact Subgroup.mem_centralizer_singleton_iff.mp (hsup hx)
     simpa [hFs, genFittingFStar.eq_sup, hF, hE] using hmem
   have haFstar : a ∈ Fstar := by
-    have hmem := CFSG.Open.Thm.generalized_fitting_self_centralizing Q hFstara
+    have hmem := Adapters.generalized_fitting_self_centralizing Q hFstara
     simpa [hFs] using hmem
   let Z : Subgroup Q := (Subgroup.center ↥Fstar).map Fstar.subtype
   have haZ : a ∈ Z := by
@@ -183,7 +185,7 @@ theorem Cfg813.inf_centralizer_layer (h : Cfg813 T A B R L₀) :
     exact le_sSup ⟨hZnormal, hZnil⟩
   have haF : a ∈ F := hZleF haZ
   have ha2 : a * a = 1 := by simpa [pow_two] using h.A_elem.2 a haA
-  exact CFSG.GH74.Uniqueness.eq_one_of_mem_of_sq_eq_one hFodd haF ha2
+  exact eq_one_of_mul_self_of_odd hFodd haF ha2
 
 theorem Cfg813.exists_component (h : Cfg813 T A B R L₀) :
     ∃ J : Subgroup Q, IsComponentOf J ⊤ ∧ ¬ A ≤ centralizer (J : Set Q) := by

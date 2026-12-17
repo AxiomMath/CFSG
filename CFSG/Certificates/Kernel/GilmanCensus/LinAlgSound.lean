@@ -3,24 +3,16 @@ module
 public import Certificates.Data.Census
 public import Certificates.Data.Kernel.GilmanCensus.Twin
 import all Certificates.Data.Census
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Array.Set
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Control
 
 public section
 
 namespace Certificates.GilmanCensusK
 
 open Certificates.Census
-
-theorem forIn_yield {β : Type} (g : β → Nat → β) (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    ∀ (l : List Nat) (init : β), forIn (m := Id) l init f = l.foldl g init
-  | [], _ => rfl
-  | a :: l, init => by
-    rw [List.forIn_cons, hf]
-    exact forIn_yield g f hf l (g init a)
-
-theorem getElem!_eq_getD_toList (v : Array Nat) (i : Nat) : v[i]! = v.toList.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases v[i]? <;> rfl
 
 theorem foldl_range'_succ {β : Type} (f : β → Nat → β) (k n : Nat) (s : β) :
     (List.range' (k + 1) n).foldl f s = (List.range' k n).foldl (fun s i => f s (i + 1)) s := by
@@ -51,7 +43,7 @@ theorem dot3_eq (v w : Array Nat) : dot3 v w = dot3K v.toList w.toList := by
   change (Id.run (forIn (m := Id) (List.range' 0 v.size) 0
     (fun i s => pure (ForInStep.yield (s + v[i]! * w[i]!))))) % 3 = _
   rw [List.forIn_pure_yield_eq_foldl]
-  simp only [Id.run_pure, getElem!_eq_getD_toList]
+  simp only [Id.run_pure, CFSG.get!_nat]
   have h := sum_range'_dotS v.toList w.toList 0
   rw [Array.length_toList, Nat.zero_add] at h
   rw [h]
@@ -255,14 +247,12 @@ theorem foldl_rows' {α : Type} [Inhabited α] (p : Nat → α → Bool) (g : α
   subst hn
   exact foldl_rows p g R
 
-theorem idBind {α β : Type} (x : Id α) (f : α → Id β) : x >>= f = f x := rfl
-
 theorem forIn_ifs {β : Type} (p : Nat → β → Bool) (h : Nat → β → β) (l : List Nat) (R : β) :
     forIn (m := Id) l R
         (fun i S => if p i S = true then pure (ForInStep.yield (h i S))
           else pure (ForInStep.yield S)) =
       l.foldl (fun S i => if p i S = true then h i S else S) R :=
-  forIn_yield (fun S i => if p i S = true then h i S else S) _ (fun i S => by split <;> rfl) l R
+  CFSG.forIn_yield (fun S i => if p i S = true then h i S else S) _ (fun i S => by split <;> rfl) l R
 
 @[expose] def elimRow (nc : Nat) (rowk r : Array Nat) (j : Nat) : Array Nat :=
   Array.ofFn (n := nc) fun c => (r[c.val]! + 3 - r[j]! * rowk[c.val]! % 3) % 3
@@ -288,18 +278,18 @@ theorem rowRed3_fold (rows : Array (Array Nat)) (nc : Nat) :
   unfold rowRed3
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one, Array.size_map]
-  rw [forIn_yield (fun s j => rrM nc rows.size j s)]
+  rw [CFSG.forIn_yield (fun s j => rrM nc rows.size j s)]
   · rfl
   · intro j s
     unfold rrM
     split
-    · rw [forIn_yield (fun q i => if (q.isNone && s.1[i]![j]! != 0) = true then some i else q)
-        _ (fun i q => by split <;> rfl), foldl_first, idBind]
+    · rw [CFSG.forIn_yield (fun q i => if (q.isNone && s.1[i]![j]! != 0) = true then some i else q)
+        _ (fun i q => by split <;> rfl), foldl_first, CFSG.idBind]
       cases List.find? (fun i => s.1[i]![j]! != 0) (List.range' s.2.2 (rows.size - s.2.2)) with
       | none => rfl
       | some qq =>
         dsimp only
-        rw [idBind, forIn_ifs]
+        rw [CFSG.idBind, forIn_ifs]
         rfl
     · rfl
 
@@ -310,7 +300,7 @@ theorem getRow (R : Array (Array Nat)) (i : Nat) : (R[i]!).toList = (LL R).getD 
   cases R[i]? <;> rfl
 
 theorem getEnt (R : Array (Array Nat)) (i j : Nat) : R[i]![j]! = ((LL R).getD i []).getD j 0 := by
-  rw [getElem!_eq_getD_toList, getRow]
+  rw [CFSG.get!_nat, getRow]
 
 theorem LL_set (R : Array (Array Nat)) (i : Nat) (a : Array Nat) :
     LL (R.set! i a) = (LL R).set i a.toList := by
@@ -365,11 +355,6 @@ theorem pickQ_spec {α : Type} (P : List α → Bool) (rest : List (List α)) :
       simp only [hp, findIn_spec, Option.map_map, Bool.false_eq_true, ↓reduceIte]
       congr 1
 
-theorem getD_lt {α : Type} (l : List α) (d : α) {i : Nat} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
 theorem findIdx?_lt {α : Type} (P : List α → Bool) : ∀ (l : List (List α)) (t : Nat),
     l.findIdx? P = some t → t < l.length
   | [], _, h => by simp at h
@@ -406,9 +391,9 @@ theorem mem_swap {α : Type} (rest : List (List α)) (t : Nat) (r : List α)
   rcases List.mem_or_eq_of_mem_set h with h1 | h1
   · rcases List.mem_or_eq_of_mem_set h1 with h2 | h2
     · exact h2
-    · rw [h2, getD_lt _ _ ht]
+    · rw [h2, CFSG.getD_lt _ _ ht]
       exact List.getElem_mem ht
-  · rw [h1, getD_lt _ _ (List.length_pos_iff.mpr hne)]
+  · rw [h1, CFSG.getD_lt _ _ (List.length_pos_iff.mpr hne)]
     exact List.getElem_mem _
 
 theorem elimRow_toList (nc : Nat) (rowk r : Array Nat) (j : Nat) (hr : r.size = nc)
@@ -419,9 +404,9 @@ theorem elimRow_toList (nc : Nat) (rowk r : Array Nat) (j : Nat) (hr : r.size = 
   · intro c h1 h2
     simp only [elimRow, Array.toList_ofFn, List.getElem_ofFn, subRow, List.getElem_zipWith]
     have hc : c < nc := by simpa [elimRow] using h1
-    rw [getElem!_eq_getD_toList, getElem!_eq_getD_toList, getElem!_eq_getD_toList,
-      getD_lt r.toList 0 (i := c) (by simp [hr, hc]),
-      getD_lt rowk.toList 0 (i := c) (by simp [hk, hc])]
+    rw [CFSG.get!_nat, CFSG.get!_nat, CFSG.get!_nat,
+      CFSG.getD_lt r.toList 0 (i := c) (by simp [hr, hc]),
+      CFSG.getD_lt rowk.toList 0 (i := c) (by simp [hk, hc])]
 
 theorem LL_mapIdx (R : Array (Array Nat)) (g : Nat → Array Nat → Array Nat)
     (g' : Nat → List Nat → List Nat) (h : ∀ i (hi : i < R.size), (g i R[i]).toList = g' i R[i].toList) :
@@ -515,7 +500,7 @@ theorem rr_step (nc m j : Nat) (s : Array (Array Nat) × Array Nat × Nat)
       generalize hW : ((rest.set 0 (rest.getD t [])).set t (rest.getD 0 [])).tail = W at hR1 ⊢
       generalize hpd : rest.getD t [] = p at hR1 ⊢
       have hpmem : p ∈ rest := by
-        rw [← hpd, getD_lt _ _ htl]
+        rw [← hpd, CFSG.getD_lt _ _ htl]
         exact List.getElem_mem htl
       have hWmem : ∀ r ∈ W, r ∈ rest := by
         intro r hr
@@ -525,7 +510,7 @@ theorem rr_step (nc m j : Nat) (s : Array (Array Nat) × Array Nat × Nat)
         rw [getRow, hR1, getD_app0]
         rfl
       have hR1kj : R1[A.length]![j]! = p.getD j 0 := by
-        rw [getElem!_eq_getD_toList, hR1k]
+        rw [CFSG.get!_nat, hR1k]
       rw [hR1kj]
       generalize hpk : p.map (fun x => x * p.getD j 0 % 3) = pk
       have hR2 : LL (R1.set! A.length (R1[A.length]!.map fun x => x * p.getD j 0 % 3)) =
@@ -564,7 +549,7 @@ theorem rr_step (nc m j : Nat) (s : Array (Array Nat) × Array Nat × Nat)
               apply hrows
               rw [← hR2]
               simp [LL]
-            rw [getElem!_eq_getD_toList]
+            rw [CFSG.get!_nat]
             split
             · rw [elimRow_toList nc _ _ j (by simpa using hri)
                 (by rw [← Array.length_toList, hR2k, hpkl]), hR2k]
@@ -682,12 +667,12 @@ theorem null3_fold (rows : Array (Array Nat)) (d : Nat) :
   obtain ⟨R, piv⟩ := rp
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yield (fun out j => if (!piv.contains j) = true then
+  rw [CFSG.forIn_yield (fun out j => if (!piv.contains j) = true then
     out.push (nullInner R piv d j) else out) _ ?_]
   · rfl
   · intro j out
     split
-    · rw [idBind, List.forIn_pure_yield_eq_foldl]
+    · rw [CFSG.idBind, List.forIn_pure_yield_eq_foldl]
       rfl
     · rfl
 
@@ -723,12 +708,6 @@ theorem foldl_set_getD (ps : List (Nat × Nat)) (hps : (ps.map (·.1)).Nodup) :
         rw [Array.set!_eq_setIfInBounds, getElem!_pos _ c (by simp [hc]), getElem!_pos v c hc,
           Array.getElem_setIfInBounds_ne hc hq]
 
-theorem size_foldl_set (ps : List (Nat × Nat)) :
-    ∀ v : Array Nat, (ps.foldl (fun v q => v.set! q.1 q.2) v).size = v.size := by
-  induction ps with
-  | nil => intro v; rfl
-  | cons q ps ih => intro v; rw [List.foldl_cons, ih]; simp
-
 theorem nullInner_eq (R : Array (Array Nat)) (piv : Array Nat) (d j : Nat)
     (hnd : piv.toList.Nodup) (_hlt : ∀ x ∈ piv.toList, x < d) (hR : R.size = piv.size)
     (hj : j < d) (hjp : j ∉ piv.toList) :
@@ -742,7 +721,7 @@ theorem nullInner_eq (R : Array (Array Nat)) (piv : Array Nat) (d j : Nat)
         Nat.one_mul]
       have hi : i < piv.size := by simpa using h1
       have hiL : i < (LL R).length := by simp [LL, hR, hi]
-      rw [getEnt, getD_lt (LL R) [] hiL, getElem!_pos piv i hi]
+      rw [getEnt, CFSG.getD_lt (LL R) [] hiL, getElem!_pos piv i hi]
       rfl
   have hkeys : ((List.range' 0 piv.size).map (fun i => (piv[i]!, (3 - R[i]![j]!) % 3))).map
       (·.1) = piv.toList := by
@@ -758,7 +737,7 @@ theorem nullInner_eq (R : Array (Array Nat)) (piv : Array Nat) (d j : Nat)
     rw [List.foldl_map]
     rfl
   apply List.ext_getElem
-  · rw [Array.length_toList, hfold, size_foldl_set, hv0, List.length_map, List.length_range]
+  · rw [Array.length_toList, hfold, CFSG.size_foldl_set, hv0, List.length_map, List.length_range]
   · intro c h1 h2
     have hc : c < d := by simpa using h2
     rw [List.getElem_map, List.getElem_range]

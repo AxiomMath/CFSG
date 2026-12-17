@@ -67,6 +67,8 @@ public import CFSG.RankThree.PartOne.TCX.Ree.Perm
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
 public import Certificates.Certificate9530
 public import Certificates.Data.U62Rank.Check
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 
@@ -79,16 +81,11 @@ open CFSG.RankThree.PartTwo.KFacts (IsInnerAut)
 
 local notation "fixSub" => CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
 
-theorem lieSEight_charP_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8) : CharP K 2 :=
-  CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero
-    (CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.two_eq_zero_of_natCard_pow (m := 3)
-      (by rw [hK]; norm_num))
-
 theorem lieSEight_sp8_outer {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     {ψ : MulAut (StatedProj (StatedSp 4 K))} (hψ3 : ψ ^ 3 = 1) (hninn : ¬ IsInnerAut ψ) :
     LieSEightWitIn (fixSub ψ) := by
-  have : CharP K 2 := lieSEight_charP_two hK
-  obtain ⟨γ, σ, hσ, hψ⟩ := CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.psp_field_descent
+  have : CharP K 2 := charP_two_of_card_eight hK
+  obtain ⟨γ, σ, hσ, hψ⟩ := HardMathSupport.Dickson.Sec6.OutSpOrth.psp_field_descent
     (r := 4) (by norm_num) (p := 2) (f := 3) Nat.prime_two (by norm_num)
     (by rw [hK]; norm_num) hψ3 hninn
   have hσ3 : σ ^ 3 = 1 := hσ ▸ pow_orderOf_eq_one σ

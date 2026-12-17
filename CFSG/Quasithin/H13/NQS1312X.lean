@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent0
 public import CFSG.Quasithin.H13.NQS1312J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -47,7 +49,7 @@ theorem alpha_eq_one_of_mem_oTwoZIn_of_center {K : Subgroup G} {X : Type*} [Grou
     (hZ : Subgroup.center X = ⊥) {α : ↥K →* X} (hα : Function.Surjective α)
     (hker : α.ker = CFSG.pCore 2 ↥K) {x : G} (hx : x ∈ oTwoZIn K) (hxK : x ∈ K) :
     α ⟨x, hxK⟩ = 1 := by
-  obtain ⟨hxK', hc⟩ := SBc17.mem_oTwoZIn_iff.1 hx
+  obtain ⟨hxK', hc⟩ := Sec1211Nq.mem_oTwoZIn.1 hx
   have hle : CFSG.pCore 2 ↥K ≤ α.ker := hker.ge
   set ᾱ := QuotientGroup.lift (CFSG.pCore 2 ↥K) α hle with hᾱ
   have hsurj : Function.Surjective ᾱ := by
@@ -85,10 +87,10 @@ theorem comm_mem_oTwoZIn {K Q Mh : Subgroup G} (hQK : Q ≤ normalizer (K : Set 
     {y : G} (hy : y ∈ Mh ⊓ K) :
     t * y * t⁻¹ ∈ K ∧ t * y * t⁻¹ * y⁻¹ ∈ oTwoZIn K := by
   set VK := omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) with hVK
-  have hKV : K ≤ normalizer (VK : Set G) := SBc17.le_normalizer_V K Q
+  have hKV : K ≤ normalizer (VK : Set G) := Sec77.le_normalizer_omegaOneCenterOf_sup K Q
   have hyN : y ∈ normalizer (VK : Set G) := hKV hy.2
   have hyA : conjAct VK ⟨y, hyN⟩ ∈ autOn (Mh ⊓ K) VK :=
-    SBc17.mem_autOn_iff.2 ⟨y, hyN, hy, rfl⟩
+    FLc.mem_autOn_iff.2 ⟨y, hyN, hy, rfl⟩
   rw [hMK] at hyA
   have htA : conjAct VK ⟨t, htV⟩ ∈ autOn Q VK := by
     rw [hautR]
@@ -160,19 +162,6 @@ theorem false_of_c27Alt_five {K Q S Mh : Subgroup G} (hQK : Q ≤ normalizer (K 
   rw [he, h4, hC6] at hdvd
   norm_num at hdvd
 
-omit [Finite G] in
-theorem card_le_two_of_unique {X : Type*} [Group X] {B : Subgroup X}
-    (h : ∀ b ∈ B, ∀ b' ∈ B, b ≠ 1 → b' ≠ 1 → b = b') : Nat.card B ≤ 2 := by
-  classical
-  have hinj : Function.Injective (fun b : B => decide ((b : X) = 1)) := by
-    intro b b' hbb
-    simp only [decide_eq_decide] at hbb
-    by_cases hb : (b : X) = 1
-    · exact Subtype.ext (hb.trans (hbb.1 hb).symm)
-    · exact Subtype.ext (h b b.2 b' b'.2 hb (fun h' => hb (hbb.2 h')))
-  calc Nat.card B ≤ Nat.card Bool := Nat.card_le_card_of_injective _ hinj
-    _ = 2 := by simp
-
 theorem false_of_c27Alt_eight {K Q S : Subgroup G} (hS : IsSylowTwoOf (S ⊓ K) K)
     (hidx : ∀ a ∈ S, ∀ b ∈ S, a ∉ Q → b ∉ Q → a⁻¹ * b ∈ Q)
     (hC1 : (K ⊔ Q) ⊓ centralizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) : Set G) ≤
@@ -185,7 +174,7 @@ theorem false_of_c27Alt_eight {K Q S : Subgroup G} (hS : IsSylowTwoOf (S ⊓ K) 
     False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set VK := omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) with hVK
-  have hKV : K ≤ normalizer (VK : Set G) := SBc17.le_normalizer_V K Q
+  have hKV : K ≤ normalizer (VK : Set G) := Sec77.le_normalizer_omegaOneCenterOf_sup K Q
   have hαZ : ∀ (y : G) (hy : y ∈ K), y ∈ centralizer (VK : Set G) → α ⟨y, hy⟩ = 1 :=
     fun y hy hyC => alpha_eq_one_of_mem_oTwoZIn (by norm_num) hαb.1 hαb.2.1
       (SBc17.inf_centralizer_le_oTwoZIn hC1 ⟨hy, hyC⟩) hy
@@ -195,7 +184,7 @@ theorem false_of_c27Alt_eight {K Q S : Subgroup G} (hS : IsSylowTwoOf (S ⊓ K) 
       conjAct VK ⟨y, hKV hy.2⟩ = conjAct VK ⟨t, htV⟩ := by
     intro y hy hα1
     have hyA : conjAct VK ⟨y, hKV hy.2⟩ ∈ autOn Q VK :=
-      SBc17.mem_autOn_iff.2 ⟨y, hKV hy.2, hy.1, rfl⟩
+      FLc.mem_autOn_iff.2 ⟨y, hKV hy.2, hy.1, rfl⟩
     rw [hautR] at hyA
     obtain ⟨m, hm⟩ := mem_zpowers_iff.1 hyA
     rw [← zpow_mod_orderOf, hord] at hm
@@ -208,7 +197,7 @@ theorem false_of_c27Alt_eight {K Q S : Subgroup G} (hS : IsSylowTwoOf (S ⊓ K) 
     · rw [h, zpow_one] at hm
       exact hm.symm
   have hB2 : Nat.card B ≤ 2 := by
-    refine card_le_two_of_unique ?_
+    refine OddTranspositions.natCard_le_two_of_unique ?_
     rintro _ ⟨⟨y, hyK⟩, hy, rfl⟩ _ ⟨⟨y', hy'K⟩, hy', rfl⟩ h1 h1'
     have hyQ : y ∈ Q ⊓ K := Subgroup.mem_subgroupOf.1 hy
     have hy'Q : y' ∈ Q ⊓ K := Subgroup.mem_subgroupOf.1 hy'

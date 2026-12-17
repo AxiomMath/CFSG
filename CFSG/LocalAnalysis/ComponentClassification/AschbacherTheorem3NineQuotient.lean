@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3NineTheta
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,18 +31,6 @@ theorem isSylowOf_sup_odd' {P O : Subgroup X} (hP : IsPGroup 2 P) (hO : Odd (Nat
     exact Nat.eq_of_mul_eq_mul_right hpos hrel
   rw [hrelN]
   exact fun h2 => (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h2)
-
-omit [Finite X] in
-theorem card_map_eq_of_ker {Y : Type*} [Group Y] (f : X →* Y) {K : Subgroup X}
-    (hK : ∀ x ∈ K, f x = 1 → x = 1) : Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective (f.comp K.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hK x x.2 hx)
-  calc Nat.card (K.map f) = Nat.card ((⊤ : Subgroup K).map (f.comp K.subtype)) := by
-        rw [← Subgroup.map_map, map_subtype_top]
-    _ = Nat.card (⊤ : Subgroup K) := Subgroup.card_map_of_injective hinj
-    _ = Nat.card K := Subgroup.card_top
 
 theorem pRank_map_eq_of_ker {Y : Type*} [Group Y] [Finite Y] (f : X →* Y) {K : Subgroup X}
     (hK : ∀ x ∈ K, f x = 1 → x = 1) : pRank 2 (K.map f) = pRank 2 K := by
@@ -284,7 +274,7 @@ theorem relIndex_quotient_le (c : Core49 A T S Q H)
       rw [map_inv]
       exact (Subgroup.normalizer _).inv_mem hyN
     rw [← hN]
-    exact mem_normalizer_of_conj_le (key y hyN) (key y⁻¹ hyN')
+    exact keyRR_mem_normalizer_of (key y hyN) (key y⁻¹ hyN')
   have hbound := c.card_le inf_le_right hPtN hPt2
   rw [hcardPt, ← hN, mul_comm (Nat.card T)] at hbound
   have hPb : Nat.card Pb ≤ Nat.card T := Nat.le_of_mul_le_mul_left hbound Nat.card_pos
@@ -334,7 +324,7 @@ theorem oddCore_quotient (c : Core49 A T S Q H)
     refine ⟨⟨π k, hkAb⟩ * m * ⟨π k, hkAb⟩⁻¹, hMn.conj_mem m hm _, ?_⟩
     simp only [Subgroup.coe_subtype, map_mul, map_inv]
     rw [show (m : X ⧸ N) = π h from hme]
-  rcases Quasisimple.normal_le_center_or_eq_top c.quasisimple (Nt.subgroupOf A) with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple c.quasisimple (Nt.subgroupOf A) with hle | htop
   · rw [eq_bot_iff]
     intro m hm
     obtain ⟨a, haA, ham⟩ := m.2

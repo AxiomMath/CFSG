@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finite.Extension
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -64,15 +65,11 @@ theorem exists_cyclic_subgroup_GL {k : Type*} [Field k] [Fintype k] {d m : ℕ} 
   · rw [← Nat.card_congr (MonoidHom.ofInjective hιψ).toEquiv, Nat.card_units,
       FiniteField.natCard_extension, Nat.card_eq_fintype_card]
 
-theorem pow_sub_pow_eq {q m i : ℕ} (hi : i ≤ m) :
-    q ^ m - q ^ i = q ^ i * (q ^ (m - i) - 1) := by
-  rw [Nat.mul_sub, mul_one, ← pow_add, Nat.add_sub_cancel' hi]
-
 theorem not_dvd_prod_pow_sub_pow {r q m : ℕ} (hr : r.Prime) (h0 : ¬ r ∣ q) (s : Finset (Fin m))
     (hs : ∀ i ∈ s, ¬ r ∣ q ^ (m - (i : ℕ)) - 1) : ¬ r ∣ ∏ i ∈ s, (q ^ m - q ^ (i : ℕ)) := by
   rw [hr.prime.dvd_finsetProd_iff]
   rintro ⟨i, hi, hdvd⟩
-  rw [pow_sub_pow_eq i.2.le] at hdvd
+  rw [pow_sub_pow_eq_mul i.2.le] at hdvd
   rcases hr.dvd_mul.1 hdvd with h | h
   · exact h0 (hr.dvd_of_dvd_pow h)
   · exact hs i hi h
@@ -98,7 +95,7 @@ theorem isCyclic_of_isPGroup_GL {k : Type*} [Field k] [Fintype k] {r : ℕ} [hr 
   have hGL : Nat.card (GL (Fin m) k) = (q ^ d - 1) *
       (q ^ (i₀ : ℕ) * ∏ i ∈ Finset.univ.erase i₀, (q ^ m - q ^ (i : ℕ))) := by
     rw [Matrix.card_GL_field, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀),
-      pow_sub_pow_eq i₀.2.le, show m - (i₀ : ℕ) = d by simp [i₀]; omega]
+      pow_sub_pow_eq_mul i₀.2.le, show m - (i₀ : ℕ) = d by simp [i₀]; omega]
     ring
   have hqd : 0 < q ^ d - 1 := by
     have : 1 < q ^ d := Nat.one_lt_pow (by omega) Fintype.one_lt_card
@@ -144,9 +141,6 @@ theorem five_dvd_two_pow_sub_one_iff (n : ℕ) : 5 ∣ 2 ^ n - 1 ↔ 4 ∣ n := 
 theorem five_dvd_pow_sub_one_iff {q e : ℕ} (hq : q = 2 ^ e) (j : ℕ) :
     5 ∣ q ^ j - 1 ↔ 4 ∣ e * j := by
   rw [hq, ← pow_mul, five_dvd_two_pow_sub_one_iff]
-
-theorem not_five_dvd_two_pow (e : ℕ) : ¬ 5 ∣ 2 ^ e := fun h =>
-  absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_five h : 5 ∣ 2) (by norm_num)
 
 theorem isPGroup_five_GL_two_pow_eq_bot {k : Type*} [Field k] [Fintype k] {f m : ℕ}
     (hf : Odd f) (hk : Fintype.card k = 2 ^ f) (hm : m ≤ 3)

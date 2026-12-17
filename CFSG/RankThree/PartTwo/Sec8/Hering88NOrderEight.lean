@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering88NG2TwoProof
 public import CFSG.RankThree.PartTwo.Sec8.Hering88NG2TwoResidual
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,13 +19,10 @@ theorem mats8_sq : ∀ i : Fin 8, mmul (mats8 i) (mats8 i) = 1 := by decide +ker
 theorem ord8_checks : mpow (mword [0, 1, 4, 0, 4, 1]) 8 = 1 ∧ mpow (mword [0, 1, 4, 0, 4, 1]) 4 ≠ 1 := by
   decide +kernel
 
-theorem gens8_inv (i : Fin 8) : (gens8 i)⁻¹ = gens8 i :=
-  inv_eq_of_cmat (cmat_gens8 i) (by rw [← mmul_eq]; exact mats8_sq i)
-
 @[expose] noncomputable def ord8 : ↥(cayleyGroup (ZMod 2)) := ⁅gens8 0, gens8 1 * gens8 4⁆
 
 theorem ord8_eq : ord8 = wordEval gens8 [0, 1, 4, 0, 4, 1] := by
-  rw [ord8, commutatorElement_def, _root_.mul_inv_rev, gens8_inv, gens8_inv, gens8_inv]
+  rw [ord8, commutatorElement_def, _root_.mul_inv_rev, CFSG.Quasithin.JonesParshall.gens8_inv, CFSG.Quasithin.JonesParshall.gens8_inv, CFSG.Quasithin.JonesParshall.gens8_inv]
   simp only [wordEval, mul_one, mul_assoc]
 
 theorem ord8_mem : ord8 ∈ commutator ↥(cayleyGroup (ZMod 2)) :=
@@ -42,11 +40,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Blueprint.Chevalley CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit CFSG.Open
 
 
-theorem map_commutator_mulEquiv {M M' : Type*} [Group M] [Group M'] (f : M ≃* M') :
-    (commutator M).map f.toMonoidHom = commutator M' := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ f.surjective]
-
 theorem exists_pow_eight_of_isoGTwoEven_one {Q : Type} [Group Q] {R : Subgroup Q}
     (h : IsoGTwoEven R 1) :
     ∃ t ∈ inSubgroup perfectResidual R, t ^ 8 = 1 ∧ t ^ 4 ≠ 1 := by
@@ -56,9 +49,9 @@ theorem exists_pow_eight_of_isoGTwoEven_one {Q : Type} [Group Q] {R : Subgroup Q
   have hres := (perfectResidual_g2_two hK2).1
   set ψ : ↥R ≃* ↥(cayleyGroup (ZMod 2)) := e.trans φ with hψ
   have hmem : ψ.symm G2Two.ord8 ∈ perfectResidual R := by
-    rw [← KFacts.perfectResidual_map_mulEquiv e.symm, hres]
+    rw [← perfectResidual_map_mulEquiv e.symm, hres]
     refine ⟨φ.symm G2Two.ord8, ?_, rfl⟩
-    rw [← map_commutator_mulEquiv φ.symm]
+    rw [← sk_map_commutator φ.symm]
     exact ⟨_, G2Two.ord8_mem, rfl⟩
   refine ⟨(ψ.symm G2Two.ord8 : Q), ⟨_, hmem, rfl⟩, ?_, ?_⟩
   · rw [← Subgroup.coe_pow, ← map_pow, G2Two.ord8_pow_eight, map_one, Subgroup.coe_one]

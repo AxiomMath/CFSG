@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN28X0Form
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.Quasithin.SzN28
 open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem card_linearEquiv_three {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    (hW : Module.finrank (ZMod 2) W = 3) : Nat.card (W ≃ₗ[ZMod 2] W) = 168 := by
-  have : Module.Finite (ZMod 2) W := Module.finite_of_finrank_pos (by omega)
-  let b : Module.Basis (Fin 3) (ZMod 2) W := Module.finBasisOfFinrankEq (ZMod 2) W hW
-  let e : GL (Fin 3) (ZMod 2) ≃* (W ≃ₗ[ZMod 2] W) :=
-    (Matrix.GeneralLinearGroup.toLin' b).trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) W)
-  rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
 
 theorem card_dvd_linearEquiv {D : Subgroup (GLV V)} {J : Submodule (ZMod 2) V}
     (hinv : ∀ d ∈ D, ∀ j ∈ J, d j ∈ J) (hinj : ∀ d ∈ D, (∀ j ∈ J, d j = j) → d = 1) :
@@ -135,7 +126,7 @@ theorem B_e_f_zero {v₁ e₀ f₀ : V} (hv₁ : v₁ = e₀ + f₀) (he : e₀ 
     exact add_right_cancel this
   have hdvd : Nat.card D ∣ 168 := by
     have := card_dvd_linearEquiv hinv hinj
-    rwa [card_linearEquiv_three hIf3] at this
+    rwa [natCard_linearEquiv hIf3] at this
   let A' : Subgroup ↥Γ := A.subgroupOf Γ
   let C : Subgroup ↥Γ := MulAction.stabilizer ↥Γ v₁
   have hDΓ : D ≤ Γ := hDA.trans c.data.A_le

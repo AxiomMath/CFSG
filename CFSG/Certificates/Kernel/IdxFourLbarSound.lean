@@ -4,24 +4,14 @@ module
 public import Certificates.Data.Kernel.IdxFourLbarK
 public import CFSG.Certificates.Kernel.IdxFourChainSound
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.KC.IF4L
 
 open CFSG.KC.IF4C CFSG.KC.IF4R CFSG.GF2Type.Smith1979.GammaU
-
-theorem testBit_xor_zero (m n : ℕ) : (m ^^^ n).testBit 0 = (m.testBit 0 ^^ n.testBit 0) :=
-  Nat.testBit_xor m n 0
-
-theorem xor_div_two' (m n : ℕ) : (m ^^^ n) / 2 = m / 2 ^^^ n / 2 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [← Nat.testBit_succ, Nat.testBit_xor, Nat.testBit_xor, ← Nat.testBit_succ, ← Nat.testBit_succ]
-
-theorem beq_mod_two (x : ℕ) : Nat.beq (x % 2) 1 = x.testBit 0 := by
-  rw [Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one x with h | h <;> rw [h] <;> rfl
 
 section Group
 
@@ -64,7 +54,7 @@ theorem subG_xor : ∀ {gs : List G}, CommInv gs → ∀ m n,
     have hgg := (h g List.mem_cons_self).1
     have hc : ∀ x, g * subG gs x = subG gs x * g :=
       comm_subG (fun b hb => (h g List.mem_cons_self).2 b (List.mem_cons_of_mem _ hb))
-    rw [subG_cons, subG_cons, subG_cons, xor_div_two', subG_xor h.tail, testBit_xor_zero]
+    rw [subG_cons, subG_cons, subG_cons, div_two_xor, subG_xor h.tail, tb_xor]
     cases m.testBit 0 <;> cases n.testBit 0 <;> simp only [Bool.xor_false, Bool.xor_true,
       Bool.not_true, Bool.not_false, Bool.false_eq_true, ite_true, ite_false, one_mul]
     · rw [← mul_assoc, hc, mul_assoc]

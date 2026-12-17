@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.PerfectSolv
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+public import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -18,9 +19,6 @@ open Matrix CFSG.LieType.Universal.Unitary CFSG.AGLEmbeddingD2.McLaughlin.WeakBl
 section Elements
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
-
-theorem one_le_prime_pow (p f : ℕ) [Fact p.Prime] : 1 ≤ p ^ f :=
-  Nat.one_le_pow _ _ (Fact.out : p.Prime).pos
 
 omit [Fact p.Prime] [CharP F p] in
 theorem pow_card_sq_eq (hF : Nat.card F = (p ^ f) ^ 2) (x : F) : x ^ ((p ^ f) ^ 2) = x := by

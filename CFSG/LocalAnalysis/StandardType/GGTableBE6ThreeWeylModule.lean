@@ -24,10 +24,6 @@ theorem cartan_mulVec_radE6 (i : Fin Tag.E6.rank) :
   revert i
   decide
 
-theorem cartan_diag (i : Fin Tag.E6.rank) : Tag.E6.cartan i i = 2 := by
-  revert i
-  decide
-
 private def row (i : Fin Tag.E6.rank) : Fin Tag.E6.rank → ZMod 3 :=
   fun k => ((Tag.E6.cartan i k : ℤ) : ZMod 3)
 
@@ -48,9 +44,6 @@ private def coef6 (v : Fin 6 → ZMod 3) : Fin 6 → ZMod 3 :=
     v 0 + 2 * v 2,
     2 * v 0 + v 2 + 2 * v 4,
     0]
-
-private lemma cartan_symm (i j : Fin Tag.E6.rank) : Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  fin_cases i <;> fin_cases j <;> decide
 
 private lemma adRefl_eq (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ZMod 3) :
     adRefl Tag.E6 3 i v = v - v i • row i := rfl
@@ -197,14 +190,6 @@ theorem adRefl_mem_vInn {i : Fin Tag.E6.rank} {v : Fin Tag.E6.rank → ZMod 3} (
   rw [mem_vInn_iff] at hv ⊢
   rw [adRefl_dot_radE6, hv]
 
-theorem adRefl_adRefl (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ZMod 3) :
-    adRefl Tag.E6 3 i (adRefl Tag.E6 3 i v) = v := by
-  funext k
-  simp only [adRefl, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  rw [cartan_diag i]
-  norm_num
-  ring
-
 theorem eq_zero_of_forall_adRefl_eq {v : Fin Tag.E6.rank → ZMod 3}
     (h : ∀ i, adRefl Tag.E6 3 i v = v) : v = 0 := by
   funext i
@@ -214,7 +199,7 @@ theorem eq_zero_of_forall_adRefl_eq {v : Fin Tag.E6.rank → ZMod 3}
     exact sub_eq_self.mp hi
   have h3 : (v i • row i) i = 0 := by rw [h2]; rfl
   simp only [Pi.smul_apply, smul_eq_mul, row] at h3
-  rw [cartan_diag i, Int.cast_ofNat] at h3
+  rw [RCKRP.rckIo_cartan_diag_E6 i, Int.cast_ofNat] at h3
   rcases mul_eq_zero.mp h3 with h0 | h0
   · exact h0
   · exact absurd h0 (by decide)
@@ -277,15 +262,15 @@ theorem exists_smul_of_commute_adRefl (f : (Fin Tag.E6.rank → ZMod 3) →+ (Fi
   have hstepB : ∀ i j, Tag.E6.cartan i j = -1 → cfunOf f i = cfunOf f j := by
     intro i j hij
     have hsymm : Tag.E6.cartan j i = -1 := by
-      rw [cartan_symm j i]; exact hij
+      rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm j i]; exact hij
     have hri : row j ∈ vInn := row_mem_vInn j
     have hcomm := hc i (row j) hri
     rw [adRefl_row_of_cartan_eq_neg_one i j hij, map_add, hstepA i, hstepA j] at hcomm
     have hji' : ((Tag.E6.cartan j i : ℤ) : ZMod 3) = -1 := by
-      rw [cartan_symm j i, hij]
+      rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm j i, hij]
       decide +kernel
     have hii' : ((Tag.E6.cartan i i : ℤ) : ZMod 3) = 2 := by
-      rw [cartan_diag i]
+      rw [RCKRP.rckIo_cartan_diag_E6 i]
       decide +kernel
     have hcoord := congrFun hcomm i
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, adRefl, Pi.sub_apply, row] at hcoord

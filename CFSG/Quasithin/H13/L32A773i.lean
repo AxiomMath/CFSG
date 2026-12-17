@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773h
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -118,7 +119,7 @@ theorem R1_eq_pCoreOf_l1 :
       C.hF.H_normalizes_V₁ (le_sup_right.trans C.hF.L₁T_le_H ht)
     have htX : t ∈ Subgroup.normalizer ((L ⊓ Subgroup.normalizer (fsuV1 T V : Set G) :
         Subgroup G) : Set G) :=
-      le_normalizer_of_conj_mem' (H := Subgroup.normalizer (L : Set G) ⊓
+      le_normalizer_of_conj (T := Subgroup.normalizer (L : Set G) ⊓
         Subgroup.normalizer (fsuV1 T V : Set G)) (fun g hg x hx => Subgroup.mem_inf.mpr
           ⟨(Subgroup.mem_normalizer_iff.mp (Subgroup.mem_inf.mp hg).1 x).mp
             (Subgroup.mem_inf.mp hx).1, mul_mem (mul_mem (Subgroup.mem_inf.mp hg).2
@@ -153,14 +154,14 @@ theorem card_fsuU : Nat.card ↥(fsuU T V) = 2 ^ 5 := by
     · rintro ⟨huU, hk⟩
       exact (C.lemma14_7_72).2.2.2.1 u huU hk
     · intro hu
-      refine ⟨v_le_fsuU (Subgroup.mem_inf.mp hu).1, fun k hk => ?_⟩
+      refine ⟨L1447.V_le_U (Subgroup.mem_inf.mp hu).1, fun k hk => ?_⟩
       have hkH : k ∈ hz T V := oTwoUpper_le _ hk
       rw [← Subgroup.mem_centralizer_iff.mp hkH u hu, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _
   have h1 := hL24.relIndex_eq
   rw [hU0] at h1
   have h2 := Subgroup.relIndex_mul_card (fsuV1 T V) (fsuU T V)
-  rw [h1, inf_eq_left.mpr (fun x hx => v_le_fsuU (Subgroup.mem_inf.mp hx).1), hV1] at h2
+  rw [h1, inf_eq_left.mpr (fun x hx => L1447.V_le_U (Subgroup.mem_inf.mp hx).1), hV1] at h2
   omega
 
 theorem card_CU :

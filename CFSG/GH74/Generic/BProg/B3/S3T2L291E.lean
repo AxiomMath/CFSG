@@ -48,12 +48,12 @@ theorem nbhdSemisimple_of_nonsolvAdm (hB2 : B_B2_g4) (hyp : Hyp2 G) {F : Type} [
     Subgroup.mem_centralizer_singleton_iff.2 ((Subgroup.mem_centralizer_iff.1 (hIY hi) g hg).symm)
   set E₁ : Subgroup G := E₀ ⊓ centralizer (D : Set G) with hE₁
   have hE₁el : CFSG.IsElementaryAbelian 2 ↥E₁ :=
-    Th2Sig6.isElementaryAbelian_of_le hE₀el inf_le_left
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hE₀el inf_le_left
   have hIE₁ : I ≤ centralizer (E₁ : Set G) :=
     hIY.trans (centralizer_le ((inf_le_left.trans le_sup_right : E₁ ≤ D ⊔ E₀) : _))
   have hIbperf : ⁅Ib, Ib⁆ = Ib := TwoThin.commutator_self_of_isTwoComponent hnon.compI.1
     (TwoThin.isPCompIn_two_iff.mp hnon.compI).2
-  have hIbK : Ib ≤ imgBar x K := hnon.compI.1.trans ((TwoThin.pLayerOf_le 2 _).trans
+  have hIbK : Ib ≤ imgBar x K := hnon.compI.1.trans ((Stage2.Local.P27.pLayerOf_le_P27 2 _).trans
     (inf_le_right.trans (hnon.compL.1.trans inf_le_right)))
   have hlift' : ∀ e ∈ E, e ≠ 1 → (e ∈ E₁ ∨ e * x ∈ E₁) → I ≤ centralizer ({e} : Set G) →
       I ≤ liftAt x e (Lbar x e K) := by
@@ -71,21 +71,21 @@ theorem nbhdSemisimple_of_nonsolvAdm (hB2 : B_B2_g4) (hyp : Hyp2 G) {F : Type} [
       exact congrArg (proj x) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1
         (hIe (Subgroup.mem_subgroupOf.1 hg))).eq)
     refine (le_of_eq hI2.symm).trans (oPrimeResidualOf_le_liftAt
-      (le_inf (hIc x (mem_sup_left (subset_closure (by simp)))) hIe) fun g hg _ hgx => hIbL ?_)
+      (le_inf (hIc x (Subgroup.mem_sup_left (subset_closure (by simp)))) hIe) fun g hg _ hgx => hIbL ?_)
     rw [← hIb]
     exact ⟨⟨g, hgx⟩, Subgroup.mem_subgroupOf.2 hg, rfl⟩
   have hB := comm_of_semisimple hx hK.1 hEK hAE (inf_le_left.trans hE₀A) hE₁el hS.E_rank
-    (hIc x (mem_sup_left (subset_closure (by simp)))) hIE₁ hlift' hall
+    (hIc x (Subgroup.mem_sup_left (subset_closure (by simp)))) hIE₁ hlift' hall
   have hleft : ∀ d ∈ D, d ≠ 1 → ⁅I, pPrimeCoreOf 2 (centralizer ({d} : Set G))⁆ = ⊥ := by
     intro d hd hd1
     have hd2 := orderOf_eq_two_of_mem hDel hd hd1
     refine comm_eq_bot_of_hyperplanes hI2 hE₁el hS.E_rank (fun b hb => ?_)
-      (hIc d (mem_sup_left hd)) hIE₁ (fun b hb hb1 => ?_) hB
+      (hIc d (Subgroup.mem_sup_left hd)) hIE₁ (fun b hb hb1 => ?_) hB
     · exact Subgroup.mem_centralizer_singleton_iff.2
         (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hb).2 d hd).symm
     · have hIle : I ≤ pLayerOf 2 (centralizer ((D ⊔ E₀ : Subgroup G) : Set G)) := le_sSup hI
       refine (commutator_mono hIle le_rfl).trans (lemma22_gen hB2 (B1.kgroup_centralizers hyp) hRp
-        (mem_sup_left hd) (mem_sup_right (Subgroup.mem_inf.1 hb).1) hd2
+        (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right (Subgroup.mem_inf.1 hb).1) hd2
         (orderOf_eq_two_of_mem hE₁el hb hb1) ?_)
       exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hb).2 d hd)
   exact B1.nbhdSemisimple_of_dsemisimple hlift (dsemisimple_of_centralizes hL hIL hI1 hleft)

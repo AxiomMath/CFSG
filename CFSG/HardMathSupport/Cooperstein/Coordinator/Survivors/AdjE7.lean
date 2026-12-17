@@ -225,14 +225,14 @@ theorem adj132_apply (g : ↥(adjointGroup .E7 K)) (v : RootModule .E7 K) :
 
 theorem coord_e7Hc_inl (k : Fin Tag.E7.rank) : (e7Hc K) (Sum.inl k) = (e7c0 k : K) := by
   unfold e7Hc
-  rw [Finsupp.coe_finsetSum, Finset.sum_apply]
+  rw [FunLike.coe_sum, Finset.sum_apply]
   simp [hVec_inl]
 
 theorem coord_e7Z_inr {z : RootModule .E7 K} (hz : z ∈ e7Z K) (α : {v : Fin Tag.E7.rank → ℤ // IsRoot .E7 v}) :
     z (Sum.inr α) = 0 := by
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz
   unfold e7Hc
-  rw [Finsupp.smul_apply, Finsupp.coe_finsetSum, Finset.sum_apply]
+  rw [smul_apply, FunLike.coe_sum, Finset.sum_apply]
   have hh : ∀ j, (hVec .E7 K j : RootModule .E7 K) (Sum.inr α) = 0 := fun j => by
     unfold hVec
     simp
@@ -242,7 +242,7 @@ theorem adj132Y_ne_zero : (adj132Y : RootModule .E7 K ⧸ e7Z K) ≠ 0 := by
   intro h
   have hz := (Submodule.Quotient.mk_eq_zero _).1 h
   have := coord_e7Z_inr hz ⟨e7Theta0, adjTop_E7.root⟩
-  rw [rootVec_eq_single adjTop_E7.root, Finsupp.single_eq_same] at this
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot adjTop_E7.root, Finsupp.single_eq_same] at this
   exact one_ne_zero this
 
 end Mod
@@ -258,7 +258,7 @@ theorem coord_inl_of_mem_Z {z : RootModule .E7 K} (hz : z ∈ e7Z K) :
     ∃ κ : K, ∀ k : Fin Tag.E7.rank, z (Sum.inl k) = κ * (e7c0 k : K) := by
   obtain ⟨κ, rfl⟩ := Submodule.mem_span_singleton.1 hz
   refine ⟨κ, fun k => ?_⟩
-  rw [Finsupp.smul_apply, coord_e7Hc_inl, smul_eq_mul]
+  rw [smul_apply, coord_e7Hc_inl, smul_eq_mul]
 
 abbrev e7i1 : Fin Tag.E7.rank := ⟨1, by decide⟩
 
@@ -353,7 +353,7 @@ theorem adj132_H (h : ↥(adjointGroup .E7 K)) (hh : h ∈ (e7Datum (K := K)).H)
     exact (Submodule.Quotient.eq _).1 e
   have h3 := coord_e7Z_inr h2 ⟨e7Theta0, adjTop_E7.root⟩
   have h5 : (rootVec .E7 K e7Theta0 : RootModule .E7 K) (Sum.inr ⟨e7Theta0, adjTop_E7.root⟩) = 1 := by
-    rw [rootVec_eq_single adjTop_E7.root]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot adjTop_E7.root]
     exact Finsupp.single_eq_same
   have : adjChi132 K h = c := by
     unfold adjChi132
@@ -361,7 +361,7 @@ theorem adj132_H (h : ↥(adjointGroup .E7 K)) (hh : h ∈ (e7Datum (K := K)).H)
         (adjRep .E7 K h (rootVec .E7 K e7Theta0)) (Sum.inr ⟨e7Theta0, adjTop_E7.root⟩) := by
       simp [coordR, adjTop_E7.root]
     rw [h4]
-    rw [Finsupp.sub_apply, Finsupp.smul_apply, h5, smul_eq_mul, mul_one] at h3
+    rw [sub_apply, smul_apply, h5, smul_eq_mul, mul_one] at h3
     exact sub_eq_zero.1 h3
   rw [this, hc]
 
@@ -405,7 +405,7 @@ theorem adj132_isChevType :
 theorem e7Hc_ne_zero : e7Hc K ≠ 0 := by
   intro h
   have := congrArg (fun v : RootModule .E7 K => v (Sum.inl e7i1)) h
-  simp only [coord_e7Hc_inl, e7_c0_i1, Finsupp.zero_apply] at this
+  simp only [coord_e7Hc_inl, e7_c0_i1, zero_apply] at this
   simp at this
 
 theorem finrank_adj132 : Module.finrank K (RootModule .E7 K ⧸ e7Z K) = 132 := by

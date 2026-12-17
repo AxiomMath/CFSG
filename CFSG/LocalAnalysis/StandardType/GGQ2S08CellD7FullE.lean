@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CellD7FullK
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RestOut
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGen
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 

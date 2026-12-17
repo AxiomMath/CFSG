@@ -7,6 +7,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2NormalExtensi
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_conj_s0 (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card
   have hs2 : pGammaL2FullSplitTorus K (-1) ^ 2 = 1 := by
     rw [← map_pow]
     simp
-  obtain ⟨c, hc, hcx⟩ := pgl2_inner_involutions_conjugate hK hcard (hcomm ▸ hx)
+  obtain ⟨c, hc, hcx⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard (hcomm ▸ hx)
     ⟨hx1, by rw [sq]; exact hx2⟩ (hcomm ▸ s0_mem_range hi) ⟨s0_ne_one hK, hs2⟩
   exact ⟨c, hcomm ▸ hc, hcx⟩
 

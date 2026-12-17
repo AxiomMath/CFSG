@@ -212,17 +212,6 @@ section E6Three
 open CFSG.LieType.SeitzGeneration.ExcOuterLeOne CFSG.HardMathSupport.Lang.E6Descent
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.Fischer
 
-theorem cubeDescent_of_not_dvd {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
-    (h : ¬ 3 ∣ Nat.card (fixSubfield σ) - 1) : ExcWideThree.CubeDescent σ := by
-  intro b d _
-  have hcop : (Nat.card (fixSubfield σ)ˣ).Coprime 3 := by
-    rw [Nat.card_units]
-    exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h)
-  refine ⟨(powCoprime hcop).symm b, ?_⟩
-  have h1 := (powCoprime hcop).apply_symm_apply b
-  rw [powCoprime_apply] at h1
-  exact h1.symm
-
 theorem not_dvd_card_fixSubfield_sub_one {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
     (hσ : orderOf σ = 3) (h : ¬ 3 ∣ Nat.card K - 1) : ¬ 3 ∣ Nat.card (fixSubfield σ) - 1 := by
   intro h3
@@ -344,7 +333,7 @@ theorem seitzGoodOuterHighAt_excRest (hS : KFactSeitzRankTwo) :
       by_cases hp3 : p = 3
       · subst hp3
         exact pair_E6_three hS hv (by simpa using hpd) fun h => hne ⟨rfl, Or.inl ⟨q, rfl, h⟩⟩
-      · exact pair_E6 hS hv hp (five_le_of_prime_ne_two_three hp hp2 hp3) (by simpa using hpd)
+      · exact pair_E6 hS hv hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) (by simpa using hpd)
     · obtain ⟨q, rfl⟩ := he7
       exact pair_E7 hS hv hp hp2 (by simpa using hpd)
     · obtain ⟨q, rfl⟩ := he8
@@ -352,7 +341,7 @@ theorem seitzGoodOuterHighAt_excRest (hS : KFactSeitzRankTwo) :
     · exact (SeitzHyperGoodInAux.no_cube_triality (d := ⟨d, hv⟩) htri hp hp2 hpd hFa hFc).elim
     · obtain ⟨q, rfl⟩ := htw
       have hp3 : p ≠ 3 := fun h => hne ⟨h, Or.inr ⟨q, rfl⟩⟩
-      exact pair_twE6 hS hv hp (five_le_of_prime_ne_two_three hp hp2 hp3) (by simpa using hpd)
+      exact pair_twE6 hS hv hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) (by simpa using hpd)
   · exact (SeitzHyperGoodInAux.no_cube_reeType (d := ⟨d, hv⟩) hree hp hp2 hpd hFa hFc).elim
 
 theorem seitzGoodOuterHighExceptional_of_e6Three (hS : KFactSeitzRankTwo)

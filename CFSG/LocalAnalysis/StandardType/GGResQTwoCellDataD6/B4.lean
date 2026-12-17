@@ -30,7 +30,8 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   else []
 
 theorem cell_D6_b4 :
-    GGResQTwoShapeCoverage (CartanMatrix.D 6) 4 (GGResIDisp.D6.shapes_D6_b4) (wits_D6_b4) := by
+    GGResQTwoShapeCoverage ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) 4
+        (GGResIDisp.D6.shapes_D6_b4) (wits_D6_b4) := by
   intro s hs
   simp only [GGResIDisp.D6.shapes_D6_b4, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl

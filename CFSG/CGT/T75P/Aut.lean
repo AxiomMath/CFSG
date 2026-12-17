@@ -3,6 +3,7 @@ module
 import CFSG.HardMathSupport.RichardWeiss.Proving.WCLocalBridge
 public import CFSG.CGT.Timmesfeld75.PaperSteps
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.Open CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups Matrix
 
 variable {G : Type} [Group G] {T : Subgroup G} {n : ℕ}
-
-theorem galoisField_two_one_eq (c : GaloisField 2 1) : c = 0 ∨ c = 1 :=
-  CFSG.HardMathSupport.RichardWeiss.Proving.galoisField_two_one_eq_zero_or_one c
 
 theorem exists_mem_conj_eq_of_natural {H : Subgroup G}
     (hHN : H ≤ Subgroup.normalizer (T : Set G)) (hnat : NaturalSL T H n 1) {g : G}
@@ -33,7 +31,7 @@ theorem exists_mem_conj_eq_of_natural {H : Subgroup G}
       map_add' := fun v w => by
         simp only [ofAdd_add, map_mul, toAdd_mul]
       map_smul' := fun c v => by
-        rcases galoisField_two_one_eq c with rfl | rfl
+        rcases gf2_eq_zero_or_one c with rfl | rfl
         · simp
         · simp }
   set M : Matrix (Fin n) (Fin n) (GaloisField 2 1) := LinearMap.toMatrix' ψ with hMdef
@@ -50,7 +48,7 @@ theorem exists_mem_conj_eq_of_natural {H : Subgroup G}
   have hunit : IsUnit M := Matrix.mulVec_injective_iff_isUnit.1 hMinj
   have hdet : M.det = 1 := by
     have h := (Matrix.isUnit_iff_isUnit_det M).1 hunit
-    rcases galoisField_two_one_eq M.det with h0 | h1
+    rcases gf2_eq_zero_or_one M.det with h0 | h1
     · rw [h0] at h
       exact absurd h not_isUnit_zero
     · exact h1

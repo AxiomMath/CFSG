@@ -67,12 +67,6 @@ theorem exists_pElement_not_central (hp : p.Prime) (hcore : primeComplementCore 
   apply hab
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mem_center_iff.mp (htop (mem_top b')) a']
 
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow_prime_pow_eq_one [Fact p.Prime] {x : X} {k : ℕ}
-    (hx : x ^ p ^ k = 1) : IsPGroup p (zpowers x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Fact.out).mp (orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem commute_of_mem_pCore_of_mem_layer [Fact p.Prime] {w g : X} (hw : w ∈ CFSG.pCore p X)
     (hg : g ∈ CFSG.ComponentClassification.Layer.subgroup X) : g * w = w * g := by
   have hw' : w ∈ centralizer (CFSG.layer X : Set X) :=
@@ -172,7 +166,7 @@ theorem mem_of_pElement_mem_centralizer (hp : p.Prime) (h : Lemma212ConfigGe n p
     apply centralizer_le_normalizer
     exact hx
   have hR : IsPGroup p (↥(D ⊔ zpowers x)) :=
-    h.isPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_prime_pow_eq_one hk) hxN
+    h.isPGroup.to_sup_of_normal_left' (Goldschmidt.isPGroup_zpowers_of_pow_eq_one hk) hxN
   have hxR : x ∈ (D ⊔ zpowers x) ⊓ centralizer (D : Set X) :=
     ⟨Subgroup.mem_sup_right (mem_zpowers x), hx⟩
   rw [h.inf_centralizer_eq_of_isPGroup hp hR le_sup_left] at hxR

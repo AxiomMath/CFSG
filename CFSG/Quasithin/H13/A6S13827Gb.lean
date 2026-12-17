@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13827Ga
 public import CFSG.Quasithin.H13.A6S13826g
 public import CFSG.Quasithin.H13.A6S13821zz26
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -186,7 +187,7 @@ theorem relIndex_le_indexU33
     (F ⊓ pCoreOf 2 H).relIndex F ≤ (centralizerMod W X F).relIndex X := by
   by_cases hF : F ≤ pCoreOf 2 H
   · rw [Subgroup.relIndex_eq_one.2 (le_inf le_rfl hF)]
-    exact Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+    exact Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   by_contra hlt
   push Not at hlt
   have h := hs.offender_u33 hU hirr hFH hF hFc hFs hlt.le

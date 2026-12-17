@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneChar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,10 +21,6 @@ theorem mem_centralizer_map_conj_of_mem {L : Subgroup X} {y : X}
   calc ν * k * ν⁻¹ * (ν * y * ν⁻¹) = ν * (k * y) * ν⁻¹ := by group
     _ = ν * (y * k) * ν⁻¹ := by rw [hky]
     _ = ν * y * ν⁻¹ * (ν * k * ν⁻¹) := by group
-
-theorem conj_mem_conjMap {L : Subgroup X} {k : X} (hk : k ∈ L) (ν : X) :
-    ν * k * ν⁻¹ ∈ L.map (MulAut.conj ν).toMonoidHom :=
-  ⟨k, hk, rfl⟩
 
 variable [Finite X]
 

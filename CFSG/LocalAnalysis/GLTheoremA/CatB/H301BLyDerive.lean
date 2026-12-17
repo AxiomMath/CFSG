@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BLyOrb
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BLyCard
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -61,7 +62,7 @@ theorem fixed_outside (hX : Fintype.card X = 11) (h : Elem27 E) (t : Triple E) {
   omega
 
 theorem support_eq (hX : Fintype.card X = 11) (h : Elem27 E) (t : Triple E) (i : Fin 3) :
-    ((t.a i).support : Set X) = orbit E (t.x i) := by
+    ((t.a i).supportFinset : Set X) = orbit E (t.x i) := by
   have hout : ∀ z, z ∉ orbit E (t.x i) → t.a i z = z := by
     intro z hz
     by_cases hzU : z ∈ t.U
@@ -73,12 +74,12 @@ theorem support_eq (hX : Fintype.card X = 11) (h : Elem27 E) (t : Triple E) (i :
   constructor
   · intro hz
     by_contra hzO
-    exact (Equiv.Perm.mem_support.1 (Finset.mem_coe.1 hz)) (hout z hzO)
+    exact (Equiv.Perm.mem_supportFinset_iff.1 (Finset.mem_coe.1 hz)) (hout z hzO)
   · intro hz
-    rw [Finset.mem_coe, Equiv.Perm.mem_support]
+    rw [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
     intro hfix
     have hax : t.a i (t.x i) = t.x i := by
-      obtain ⟨e, he, rfl⟩ := mem_orbit'.1 hz
+      obtain ⟨e, he, rfl⟩ := mem_orbit_perm_iff.1 hz
       have hc : (t.a i * e) (t.x i) = (e * t.a i) (t.x i) := by
         rw [h.comm (t.a i) (t.a_mem i) e he]
       have h1 : (t.a i * e) (t.x i) = t.a i (e (t.x i)) := rfl

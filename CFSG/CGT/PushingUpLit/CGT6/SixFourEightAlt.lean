@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightThree
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightIdx
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightTV
 public import CFSG.CGT.PushingUpLit.EightOneWindowBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -37,7 +40,7 @@ theorem eight_alt_normal {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R)
       (g : G) ∈ Subgroup.centralizer (blockU Y : Set G) := fun g hg =>
     mem_centralizer_blockU_of_eq_one β Φ hequiv hg
   have hOR : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   have hJ2 : IsPGroup 2 ↥(jIn (T : Subgroup G)) := T.isPGroup.to_le (jIn_le _)
   have hK : ∀ (g : G) (hg : g ∈ Y ⊔ jIn (T : Subgroup G)),
       Φ ⟨g, hY1N hg⟩ = 1 → g ∈ R := by
@@ -46,7 +49,7 @@ theorem eight_alt_normal {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R)
     have hgU := hΦ1 ⟨g, hgN⟩ hΦg
     have hgC : g ∈ centralizerModCore Y :=
       EightCtx.mem_centralizerModCore_of_centralizer_blockU hC hgN hgU
-    obtain ⟨k, hk⟩ := exists_pow_mem_sup hJ2 hJN hg
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hJ2 hJN hg
     have hkC : g ^ 2 ^ k ∈ Subgroup.centralizer (blockU Y : Set G) :=
       Subgroup.pow_mem _ hgU _
     have hkR : g ^ 2 ^ k ∈ R := by
@@ -219,7 +222,7 @@ theorem eight_alt_normal {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R)
       have h2 : conjAct (omegaOneCenterIn R)
           (⟨τ, hTopN (Subgroup.mem_top τ)⟩⁻¹ * ⟨(g₀ : G) * t * (g₀ : G)⁻¹, huN⟩) = 1 := by
         rw [map_mul, map_inv, h1, inv_mul_cancel]
-      have h3 := (conjAct_eq_one_iff (omegaOneCenterIn R) _).mp h2
+      have h3 := (Quasithin.conjAct_eq_one_iff''' (omegaOneCenterIn R) _).mp h2
       have h4 : τ⁻¹ * ((g₀ : G) * t * (g₀ : G)⁻¹) ∈ R := by
         rw [h.hC] at h3
         exact h3
@@ -302,7 +305,7 @@ theorem eight_alt_normal {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R)
       have : (⟨g₀ * y' * g₀⁻¹, hNV _⟩ : ↥(Subgroup.normalizer (omegaOneCenterIn R : Set G))) =
           ⟨g₀, hNV g₀⟩ * ⟨y', hNV y'⟩ * (⟨g₀, hNV g₀⟩)⁻¹ := rfl
       rw [map_mul, map_inv, this, map_mul, map_mul, map_inv, ← hxσ, inv_mul_cancel]
-    have h2 := (conjAct_eq_one_iff (omegaOneCenterIn R) _).mp h1
+    have h2 := (Quasithin.conjAct_eq_one_iff''' (omegaOneCenterIn R) _).mp h1
     have h3 : (x : G)⁻¹ * (g₀ * y' * g₀⁻¹) ∈ R := by
       rw [h.hC] at h2
       exact h2

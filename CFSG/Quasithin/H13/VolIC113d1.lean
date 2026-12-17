@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.VolIC113c2
 public import CFSG.Quasithin.H13.VolIAltCoverSix
 public import CFSG.Quasithin.Background.InternalSecAutOn
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -187,7 +189,7 @@ theorem comm_eq_one_of_fix_five (hL : IsShort2 L) {α : ↥L →* alternatingGro
     (h5 : ((α l : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) 5 = 5) {u : G}
     (hu : u ∈ blockU L) (hz : (l : G) * u * (l : G)⁻¹ * u⁻¹ ∈ blockZ L) :
     (l : G) * u * (l : G)⁻¹ * u⁻¹ = 1 := by
-  have : IsMulCommutative ↥(blockU L) := isMulCommutative_blockU hL
+  have : IsMulCommutative ↥(blockU L) := ModC.isMulCommutative_blockU hL
   have hY := (Cover6.ofBlock hL α hA).comm_mem_Y h5 ⟨u, hu⟩
   have hρ : (Cover6.ofBlock hL α hA).ρ (α l) ⟨u, hu⟩ =
       (⟨(l : G) * u * (l : G)⁻¹, AppC.conj_mem_blockU l.2 hu⟩ : ↥(blockU L)) :=
@@ -214,7 +216,7 @@ theorem exists_quotient_hom (hL : IsShort2 L) {X : Type} [Group X] (α : ↥L �
   have hNk : (blockU L).subgroupOf L ≤ α.ker := by
     rw [hαk, pCore_eq_subgroupOf]
     intro x hx
-    exact Subgroup.mem_subgroupOf.mpr (C1.blockU_le_blockQ hL (Subgroup.mem_subgroupOf.mp hx))
+    exact Subgroup.mem_subgroupOf.mpr (Ch4.G2Ru.blockU_le_blockQ hL (Subgroup.mem_subgroupOf.mp hx))
   have hker : ∀ l : ↥L, α l = 1 ↔ (l : G) ∈ blockQ L := by
     intro l
     rw [← MonoidHom.mem_ker, hαk, pCore_eq_subgroupOf, Subgroup.mem_subgroupOf]
@@ -236,7 +238,7 @@ theorem exists_quotient_hom (hL : IsShort2 L) {X : Type} [Group X] (α : ↥L �
   · rintro ⟨e, he⟩
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective e
     have hlQ : (l : G) ∈ blockQ L := (hker l).1 he
-    obtain ⟨n, hn⟩ := C1.exists_pow_eq_one_of_isPGroup (C1.blockQ_isPGroup L) hlQ
+    obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one (C1.blockQ_isPGroup L) hlQ
     refine ⟨n, Subtype.ext ?_⟩
     show ((l : ↥L ⧸ (blockU L).subgroupOf L)) ^ 2 ^ n = 1
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,

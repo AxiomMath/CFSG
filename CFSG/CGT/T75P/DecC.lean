@@ -130,7 +130,7 @@ theorem exists_mul_mem_centralizer_hSub (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ct
       _ = z * x i := by simp only [z]; group
   have hodd := odd_index_centralizer_of_chain e ch x hxH hxE hzT hzx
   obtain ⟨a', ha'T, ha'⟩ := CFSG.CGT.T75I.exists_fixed_of_odd_index (X := hSub T (normIn T₁ T))
-    (A := T) (fun a ha => elemAbelian_mul_self hTab ha) hTc
+    (A := T) (fun a ha => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ha) hTc
     (fun y hy a ha => conj_mem_of_mem_normalizer (hHN hy) ha) (u := z)
     (fun y hy => by
       have hy' : y⁻¹ ∈ hSub T (normIn T₁ T) := (hSub T (normIn T₁ T)).inv_mem hy

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75X3a
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75X2
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L76A
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L76D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem isLThreeFour_barX_quot {N K : Subgroup G} (hKN : K ≤ N)
   obtain ⟨hsimple, -⟩ := isSimpleGroup_of_isLThreeFour h
   rcases hsimple.eq_bot_or_eq_top_of_normal f.ker with hbot | htop
   · have hinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).1 hbot
-    exact IsLThreeFour.of_mulEquiv (MulEquiv.ofBijective f ⟨hinj, hfs⟩) h
+    exact I28_8.isLThreeFour_of_equiv (MulEquiv.ofBijective f ⟨hinj, hfs⟩) h
   · exfalso
     have hPO : GLAPPrimeCore 3 ↥P = ⊤ := by
       refine eq_top_iff.2 fun p _ => ?_
@@ -84,17 +85,6 @@ theorem isLThreeFour_barX_quot {N K : Subgroup G} (hKN : K ≤ N)
     · exact hker h4
     · exact h3P h4
 
-omit [Finite G] in
-private theorem mem_glaPPrimeCoreOf_iff' {p : ℕ} {H : Subgroup G} (y : H) :
-    (y : G) ∈ GLAPPrimeCoreOf p H ↔ y ∈ GLAPPrimeCore p ↥H := by
-  constructor
-  · rintro ⟨y', hy', e⟩
-    have : y' = y := Subtype.ext e
-    subst this
-    exact hy'
-  · intro h
-    exact ⟨y, h, rfl⟩
-
 private noncomputable def quotInfEquiv' {K N : Subgroup G} (hcov : Covers3 N K) :
     (↥(K ⊓ N) ⧸ GLAPPrimeCore 3 ↥(K ⊓ N)) ≃* (↥K ⧸ GLAPPrimeCore 3 ↥K) := by
   set H := K ⊓ N with hH
@@ -116,7 +106,7 @@ private noncomputable def quotInfEquiv' {K N : Subgroup G} (hcov : Covers3 N K) 
       QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) k
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     have hmem : ((Subgroup.inclusion hHK ⟨j, hj⟩)⁻¹ * k : ↥K) ∈ GLAPPrimeCore 3 ↥K := by
-      rw [← mem_glaPPrimeCoreOf_iff']
+      rw [← Proving.val_mem_GLAPPrimeCoreOf_iff]
       have : (((Subgroup.inclusion hHK ⟨j, hj⟩)⁻¹ * k : ↥K) : G) = o := by
         have h1 : j * o = (k : G) := hjo
         simp [← h1]
@@ -125,9 +115,9 @@ private noncomputable def quotInfEquiv' {K N : Subgroup G} (hcov : Covers3 N K) 
     exact hmem
   have hker : f.ker = GLAPPrimeCore 3 ↥H := by
     ext y
-    rw [MonoidHom.mem_ker, ← mem_glaPPrimeCoreOf_iff', Sec7.glaPPrimeCoreOf_inf_eq hcov]
+    rw [MonoidHom.mem_ker, ← Proving.val_mem_GLAPPrimeCoreOf_iff, Sec7.glaPPrimeCoreOf_inf_eq hcov]
     change QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) (Subgroup.inclusion hHK y) = 1 ↔ _
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← mem_glaPPrimeCoreOf_iff']
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← Proving.val_mem_GLAPPrimeCoreOf_iff]
     constructor
     · intro h
       exact ⟨y.2, h⟩
@@ -143,7 +133,7 @@ variable {B N K : Subgroup G} {x : G}
 
 theorem L34_inf (c : Ctx75 B N K x) :
     IsLThreeFour (↥(K ⊓ N) ⧸ GLAPPrimeCore 3 ↥(K ⊓ N)) :=
-  IsLThreeFour.of_mulEquiv (quotInfEquiv' c.cov).symm c.hf.lThreeFour
+  I28_8.isLThreeFour_of_equiv (quotInfEquiv' c.cov).symm c.hf.lThreeFour
 
 theorem K0_le_N (c : Ctx75 B N K x) : GLAPLayer 3 (K ⊓ N) ≤ N :=
   c.layer_data.1.1.trans inf_le_right
@@ -157,7 +147,7 @@ theorem K0b_ne_bot (c : Ctx75 B N K x) : barX 3 N (GLAPLayer 3 (K ⊓ N)) ≠ �
     fun hd => not_dvd_card_glaPPrimeCoreOf Nat.prime_three N
       (hd.trans (Subgroup.card_dvd_of_le h1))
   have h3 : K0 ≤ GLAPPrimeCoreOf 3 (K ⊓ N) :=
-    Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three hK0Y
+    LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three hK0Y
       (Sec7.le_normalizer_glaPLayer 3 (K ⊓ N)) h2
   have h4 : K0 ≤ GLAPPrimeCoreOf 3 K := by
     rw [Sec7.glaPPrimeCoreOf_inf_eq c.cov] at h3
@@ -193,7 +183,7 @@ theorem K0b_gen (c : Ctx75 B N K x) :
     have hnZ : (Z.subgroupOf K0).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hZK0).2 hZn
     have hsnZ : IsSubnormal Z Y :=
-      isSubnormal_trans' (IsSubnormal.step hZK0 hnZ (IsSubnormal.refl K0)) hsnK0
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (IsSubnormal.step hZK0 hnZ (IsSubnormal.refl K0)) hsnK0
     obtain ⟨hs, -⟩ := isSimpleGroup_of_isLThreeFour c.L34_inf
     have htop : barX 3 Y K0 = ⊤ := c.layer_data.2.1
     have hsimple : IsSimpleGroup ↥(barX 3 Y K0) := by
@@ -238,10 +228,10 @@ theorem K0b_L34 (c : Ctx75 B N K x) :
   set K0 := GLAPLayer 3 Y with hK0
   have hbar : IsLThreeFour ↥(barX 3 Y K0) := by
     rw [c.layer_data.2.1]
-    exact IsLThreeFour.of_mulEquiv
+    exact I28_8.isLThreeFour_of_equiv
       (Subgroup.topEquiv (G := ↥Y ⧸ GLAPPrimeCore 3 ↥Y)).symm c.L34_inf
   have hK0L : IsLThreeFour (↥K0 ⧸ GLAPPrimeCore 3 ↥K0) :=
-    IsLThreeFour.of_mulEquiv
+    I28_8.isLThreeFour_of_equiv
       (quotEquivBarX Nat.prime_three c.layer_data.1.1 c.layer_data.1.2.1).symm hbar
   exact isLThreeFour_barX_quot c.K0_le_N hK0L
 
@@ -252,7 +242,7 @@ theorem K0b_norm (c : Ctx75 B N K x) :
   rw [centralizer_mkN_singleton c.hxN hx3]
   refine barX_le_normalizer ?_
   intro g hg
-  exact Sec7.mem_normalizer_glaPLayer (Sec7.inf_normalizer_le_normalizer_inf K N
+  exact Sec7.mem_normalizer_glaPLayer (normalizer_inf_le_inf K N
     ⟨c.hCx hg.2, Subgroup.le_normalizer hg.1⟩)
 
 theorem K0b_cent (c : Ctx75 B N K x) :

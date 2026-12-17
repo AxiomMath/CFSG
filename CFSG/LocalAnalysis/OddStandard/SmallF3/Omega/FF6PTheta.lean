@@ -34,13 +34,13 @@ theorem ff6p_commute_iff (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
   constructor
   · intro h
     have h1 := congrArg (ffOmegaToSim hQ) h
-    rw [ff_omegaToSim_act] at h1
+    rw [ffOutMono_omegaToSim_act] at h1
     calc x' * ffOmegaToSim hQ (ff6mPhi e l)
         = (x' * ffOmegaToSim hQ (ff6mPhi e l) * x'⁻¹) * x' := by group
       _ = ffOmegaToSim hQ (ff6mPhi e l) * x' := by rw [h1]
   · intro h
     apply ffOmegaToSim_injective hQ
-    rw [ff_omegaToSim_act, h, mul_assoc, mul_inv_cancel, mul_one]
+    rw [ffOutMono_omegaToSim_act, h, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem ff6p_commute_img_iff (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (hsgn : quadSign Q = 1) (hz : Subgroup.center ↥L = ⊥)
@@ -126,7 +126,7 @@ theorem ff6p_induces_type (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
 theorem ff6p_not_centralizer_of_type (hz : Subgroup.center ↥L = ⊥) {y : G} {r : ℕ} {α : ℤˣ}
     (h : InducesTypeSome L y 6 1 r α) : y ∉ Subgroup.centralizer (L : Set G) := by
   obtain ⟨V, _, _, _, Q, hQ, e, x, hdim, hsgn, hs, hx⟩ := h
-  exact fun hy => ff_simHasType_ne_one hx
+  exact fun hy => simHasType_ne_one hx
     ((ff_centralizer_iff_eq_one hQ (by omega) hz e hs).mp hy)
 
 theorem ff6p_kind2 (hc : FF6PCls) [Finite G] (h : IsOm6P L) (hQ : Q.Nondegenerate)
@@ -229,7 +229,7 @@ theorem ff6p_act_map_eq_of_normalizes (hQ : Q.Nondegenerate)
       (Subgroup.mem_normalizer_iff.mp hx (ffOmegaToSim hQ p)).mp hιp
     obtain ⟨p', hp', hp'e⟩ := Subgroup.mem_map.mp hconj
     have hthis : (ffSimOmegaAct hQ h2 x).toMonoidHom p = p' :=
-      ffOmegaToSim_injective hQ ((ff_omegaToSim_act hQ h2 x p).trans hp'e.symm)
+      ffOmegaToSim_injective hQ ((ffOutMono_omegaToSim_act hQ h2 x p).trans hp'e.symm)
     rw [hthis]
     exact hp'
   · intro w hw
@@ -245,7 +245,7 @@ theorem ff6p_act_map_eq_of_normalizes (hQ : Q.Nondegenerate)
     refine Subgroup.mem_map.mpr ⟨p, hp, ?_⟩
     apply ffOmegaToSim_injective hQ
     change ffOmegaToSim hQ (ffSimOmegaAct hQ h2 x p) = ffOmegaToSim hQ w
-    rw [ff_omegaToSim_act hQ h2 x p, hp'e]
+    rw [ffOutMono_omegaToSim_act hQ h2 x p, hp'e]
     group
 
 theorem ff6p_ts_mem_of_outer (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)

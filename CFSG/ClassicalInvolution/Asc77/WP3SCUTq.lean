@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSixBasic
 public import CFSG.ClassicalInvolution.Asc77.WP3Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,16 +35,6 @@ section Transfer
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {X S : Subgroup G}
-    (h : ∀ g ∈ X, ∀ s ∈ S, g * s * g⁻¹ ∈ S) : X ≤ Subgroup.normalizer (S : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨fun hs => h g hg s hs, fun hs => ?_⟩
-  have := h g⁻¹ (X.inv_mem hg) _ hs
-  simpa [mul_assoc] using this
-
 theorem mem_trivialOnQuot_of_centralizes_modOdd {K : Subgroup G} {z c : G}
     (hK : IsClassicalMember p f K z) (hc2 : IsPGroup 2 (Subgroup.zpowers c))
     (hcK : c ∈ trivialOnQuot K) {x : G} (hxC : x ∈ Subgroup.centralizer ({c} : Set G))
@@ -51,7 +43,7 @@ theorem mem_trivialOnQuot_of_centralizes_modOdd {K : Subgroup G} {z c : G}
       oddQuotMk c ⟨x, hxC⟩ * y = y * oddQuotMk c ⟨x, hxC⟩) : x ∈ trivialOnQuot K := by
   classical
   set E := exactCore c K with hE
-  have hxc : x * c * x⁻¹ = c := conj_eq_of_mem_centralizer_singleton hxC
+  have hxc : x * c * x⁻¹ = c := t_conj_of_mem_C hxC
   have hxE : conjSub x E = E := by
     have := exactCore_conjSub x c K
     rw [hxc, conjSub_eq_of_mem_normalizer hxN] at this
@@ -76,7 +68,7 @@ theorem mem_trivialOnQuot_of_centralizes_modOdd {K : Subgroup G} {z c : G}
       ⟨⟨_, huC⟩, oddQuotMk_eq_one_iff.mp h1, rfl⟩
     have hS : E ⊓ oddCoreIn (Subgroup.centralizer ({c} : Set G)) ≤ oddCoreIn E := by
       refine le_oddCoreIn_of_normalizes inf_le_left ?_ ?_
-      · refine le_normalizer_of_conj_mem fun g hg s hs => ⟨E.mul_mem (E.mul_mem hg hs.1)
+      · refine le_normalizer_of_conj fun g hg s hs => ⟨E.mul_mem (E.mul_mem hg hs.1)
           (E.inv_mem hg), conj_mem_oddCoreIn (hEC hg) hs.2⟩
       · exact (odd_card_oddCoreIn (Subgroup.centralizer ({c} : Set G))).of_dvd_nat
           (Subgroup.card_dvd_of_le inf_le_right)

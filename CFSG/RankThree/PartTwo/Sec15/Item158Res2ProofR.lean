@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiIdent
 import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofArith
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -44,7 +45,7 @@ theorem factorization_twentySeven_mul {m : ℕ} (hm : ¬ 3 ∣ m) : (27 * m).fac
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero, show (27 : ℕ) = 3 ^ 3 by norm_num,
     Nat.Prime.factorization_pow Nat.prime_three]
   simp
@@ -160,7 +161,7 @@ theorem isZ3PGLThreeAt_and_factorization {A L E : Subgroup G} {c : G} (hD : Sec1
     obtain ⟨η, -⟩ := exists_lBarEquiv hD.mem_thetaComponentsAt
     rw [Nat.card_congr η.toEquiv]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe lBar_le_lBarA).toEquiv.symm
-  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨φ₀⟩⟩ := exists_projImage_model he hL3
+  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨φ₀⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hL3
   have h1 := card_projImage_slPi_mul_three hK₀ hq₀
   have h2 := card_projImage_slPi_mul_three hK hq
   rw [← Nat.card_congr φ₀.toEquiv, hcardL, hcardΛ, h2] at h1
@@ -175,7 +176,7 @@ theorem isZ3PGLThreeAt_and_factorization {A L E : Subgroup G} {c : G} (hD : Sec1
   have hcard : Nat.card (lBarA c L E) = 3 * Nat.card (slPi π 3 (p' ^ (f' + 1)) K) := by
     rw [Nat.card_congr φ.toEquiv, Nat.card_prod, Sec16.ProofKSL3Two.card_projImage_glPi hK,
       Nat.card_congr (Multiplicative.toAdd (α := ZMod 3)), Nat.card_zmod]
-  rw [hcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
     factorization_card_slPi hK hq h9, Nat.Prime.factorization_self Nat.prime_three]
 
 theorem sup_eq_of_factorization_three_le {P E L : Subgroup G} (hP : IsPGroup 3 P) (hEP : E ≤ P)
@@ -187,7 +188,7 @@ theorem sup_eq_of_factorization_three_le {P E L : Subgroup G} (hP : IsPGroup 3 P
   have hle : E ⊔ L ≤ P ⊔ L := sup_le_sup_right hEP L
   have hnd := Proof157.not_dvd_relIndex_of_factorization_three_eq hle
     (le_antisymm hv (factorization_three_le_of_le hle))
-  have h1 := Sec6.card_sup_mul_card_inf hPN
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hPN
   have h2 := Subgroup.relIndex_mul_card L (P ⊔ L)
   rw [inf_of_le_left le_sup_right] at h2
   have h3 : L.relIndex (P ⊔ L) * Nat.card (P ⊓ L : Subgroup G) = Nat.card P := by
@@ -219,7 +220,7 @@ theorem isSylowOf_zpowers_sup {F L : Subgroup G} {c : G} (hcF : c ∈ F) (hc3 : 
     rw [Subgroup.zpowers_le]
     exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx =>
       Subgroup.mem_centralizer_singleton_iff.mp (hFc hx.1))
-  have h1 := Sec6.card_sup_mul_card_inf hcN
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcN
   have hbot : Subgroup.zpowers c ⊓ (F ⊓ L) = ⊥ := by
     rw [eq_bot_iff, ← hLbot]
     exact fun x hx => ⟨hx.2.2, hx.1⟩
@@ -233,21 +234,12 @@ theorem isSylowOf_zpowers_sup {F L : Subgroup G} {c : G} (hcF : c ∈ F) (hc3 : 
     rw [Subgroup.zpowers_le]
     exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx =>
       Subgroup.mem_centralizer_singleton_iff.mp (hLc hx))
-  have h2 := Sec6.card_sup_mul_card_inf hcLN
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcLN
   rw [inf_comm, hLbot, Subgroup.card_bot, mul_one, Nat.card_zpowers, hc3] at h2
   have hv : (Nat.card (Subgroup.zpowers c ⊔ L : Subgroup G)).factorization 3 = 3 := by
-    rw [h2, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, hL9,
+    rw [h2, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, hL9,
       Nat.Prime.factorization_self Nat.prime_three]
   exact CFSG.ABGLocalTools.isSylowOf_of_card hFle (by rw [hv, hF27]; norm_num)
-
-theorem nontrivial_of_isQuasisimple {X : Type*} [Group X] (hq : IsQuasisimple X) :
-    Nontrivial X := by
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  by_contra hn
-  rw [not_nontrivial_iff_subsingleton] at hn
-  apply hxy
-  have : Subsingleton (X ⧸ Subgroup.center X) := QuotientGroup.mk_surjective.subsingleton
-  exact Subsingleton.elim _ _
 
 end Proof158R
 
@@ -321,7 +313,7 @@ theorem step158R : Step158R := by
     have hc3 : c ^ 3 = 1 := hD.isElemAbelian.2 c hD.mem_A
     have hcF : c ∈ F := mem_of_mem_partTwoF (hFE ▸ hFE') hc3 (hFEL.trans hEL)
     have hq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt
-    have := nontrivial_of_isQuasisimple hq
+    have := LocalCores.isQuasisimple_nontrivial hq
     have hcL : c ∉ L := not_mem_of_center_eq_bot hD
       (Sec14.center_eq_bot_of_isLThreePi ⟨p, e, inferInstance, he, hL3⟩ hq.1)
     exact isSylowOf_zpowers_sup hcF hD.orderOf_eq hcL (hFEL.trans hEL) hD.le_centralizer

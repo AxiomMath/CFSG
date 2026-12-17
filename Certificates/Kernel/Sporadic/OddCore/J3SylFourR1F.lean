@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.J3SylFourR1
 public import Certificates.Kernel.Sporadic.OddCore.J3HypSylF
 public import Certificates.Kernel.Sporadic.OddCore.SylFourRows
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -84,14 +85,14 @@ theorem cgR1_perm {l : Nat} (hl : l < 4) :
 theorem cgR1_get {j : Nat} (hj : j < 4) :
     CFSG.EvenSporadicStandard.HypOne.J3.cgR1[j]! = tabT (unpack 6156 13 (cgR1 j)) := by
   rcases Nat.lt_or_ge j 3 with h | h
-  · rw [(cgR1_lo h).1, ← tbl_unpack (by omega), CFSG.EvenSporadicStandard.HypOne.J3.cgR1,
+  · rw [(cgR1_lo h).1, ← Batch12625.tbl_eq (by omega), CFSG.EvenSporadicStandard.HypOne.J3.cgR1,
       getElem!_pos _ j (by simpa using hj)]
     interval_cases j
     all_goals simp only [List.getElem_toArray, List.getElem_cons_zero, List.getElem_cons_succ]
   · obtain rfl : j = 3 := by omega
     rw [CFSG.EvenSporadicStandard.HypOne.J3.cgR1, getElem!_pos _ 3 (by simp)]
     simp only [List.getElem_toArray, List.getElem_cons_zero, List.getElem_cons_succ]
-    rw [CFSG.EvenSporadicStandard.HypOne.J3.t1, tbl_unpack (by norm_num)]
+    rw [CFSG.EvenSporadicStandard.HypOne.J3.t1, Batch12625.tbl_eq (by norm_num)]
     rfl
 
 theorem cgR1_tabs : TabsOK 6156 13 4 cgR1 CFSG.EvenSporadicStandard.HypOne.J3.cgR1 :=

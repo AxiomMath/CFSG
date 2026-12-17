@@ -246,7 +246,7 @@ theorem eich_comm (hp : p.Prime) (hK : Nat.card K = (p ^ f) ^ 2) (u w r r' : Fin
     eichM (p ^ f) u w a * eichM (p ^ f) r r' b * eichM (p ^ f) u w (-a) * eichM (p ^ f) r r' (-b) =
       tvM (p ^ f) (u + w) (-(a * b * (hU (p ^ f) u r - (hU (p ^ f) u r) ^ (p ^ f)))) := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hinv := (isUnitaryInvolution_unitaryInvolution (K := K) (p := p) (f := f) hK).invol
   simp only [hU_eq] at huu hww hrr hr'r' huw hrr'
   simp only [eichM_eq, tvM_eq, hU_eq, ← unitaryInvolution_apply K p f]
@@ -256,7 +256,7 @@ theorem eichM_mem (hp : p.Prime) (_hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2
     (ha : a ^ (p ^ f) = a) (huu : hU (p ^ f) u u = 0) (hww : hU (p ^ f) w w = 0) (huw : hU (p ^ f) u w = 0) :
     IsUnitaryU (p ^ f) (eichM (p ^ f) u w a) ∧ (eichM (p ^ f) u w a).det = 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hinv := (isUnitaryInvolution_unitaryInvolution (K := K) (p := p) (f := f) hK).invol
   have hf : (fun x : K => x ^ (p ^ f)) = ⇑(unitaryInvolution K p f) :=
     funext fun x => (unitaryInvolution_apply K p f x).symm
@@ -274,7 +274,7 @@ theorem eichM_comm_sq (hp : p.Prime) (hK : Nat.card K = (p ^ f) ^ 2) (x : Matrix
     (hxu : x *ᵥ u = ι • u) (hxw : x *ᵥ w = (-ι) • w) :
     eichM (p ^ f) u w a * x = x * eichM (p ^ f) u w a := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hinv := (isUnitaryInvolution_unitaryInvolution (K := K) (p := p) (f := f) hK).invol
   have hf : (fun x : K => x ^ (p ^ f)) = ⇑(unitaryInvolution K p f) :=
     funext fun x => (unitaryInvolution_apply K p f x).symm
@@ -451,7 +451,7 @@ theorem su4_eq_top_of_tv_frame (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K =
     (hv01 : (v 0) ^ (p ^ f) * v 0 + (v 1) ^ (p ^ f) * v 1 ≠ 0)
     (hTv : ∀ g, IsTransvU (p ^ f) ((P : Matrix (Fin 4) (Fin 4) K) *ᵥ v) g → g ∈ Γ) : Γ = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hσ := isUnitaryInvolution_unitaryInvolution (K := K) (p := p) (f := f) hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (by rwa [ringChar.eq K p])
   have hsig : ∀ x : K, unitaryInvolution K p f x = x ^ (p ^ f) := fun x => unitaryInvolution_apply K p f x

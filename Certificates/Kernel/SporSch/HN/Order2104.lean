@@ -65,17 +65,13 @@ noncomputable abbrev gJ : JH := aJ * bJ * bJ * aJ * bJ * aJ * bJ * aJ * bJ * aJ 
 theorem word_X : wJ gAB conjProdWord = aJ * gJ⁻¹ * bJ * gJ := by
   rw [word_gen, gAB0, gAB1]
 
-theorem matJ_mul' (g h : JH) : matJ (g * h) = matJ g * matJ h := Units.val_mul _ _
-
-theorem matJ_one' : matJ (1 : JH) = 1 := Units.val_one
-
 theorem matJ_pow' (g : JH) : ∀ e, matJ (g ^ e) = matJ g ^ e
-  | 0 => by rw [pow_zero, pow_zero, matJ_one']
-  | e + 1 => by rw [pow_succ, matJ_mul', matJ_pow' g e, pow_succ]
+  | 0 => by rw [pow_zero, pow_zero, CFSG.KS.HNArr.matJ_one]
+  | e + 1 => by rw [pow_succ, CFSG.KS.HNArr.matJ_mul, matJ_pow' g e, pow_succ]
 
-theorem eq_one_of_mat {g : JH} (h : matJ g = 1) : g = 1 := matJ_injective (h.trans matJ_one'.symm)
+theorem eq_one_of_mat {g : JH} (h : matJ g = 1) : g = 1 := matJ_injective (h.trans CFSG.KS.HNArr.matJ_one.symm)
 
-theorem ne_one_of_mat {g : JH} (h : matJ g ≠ 1) : g ≠ 1 := fun e => h (by rw [e, matJ_one'])
+theorem ne_one_of_mat {g : JH} (h : matJ g ≠ 1) : g ≠ 1 := fun e => h (by rw [e, CFSG.KS.HNArr.matJ_one])
 
 theorem orders_gen (a b : JH) (ha : matJ a = matA)
     (hb : matJ b = matB) :
@@ -88,14 +84,14 @@ theorem orders_gen (a b : JH) (ha : matJ a = matA)
   generalize hg : a * b * b * a * b * a * b * a * b * a * b * a = g
   have hG : matJ g = toMat 5 133 (wordM (seedSel rowsA rowsB) gWord) := by
     rw [matrix_gWord, ← hg]
-    simp only [matJ_mul', ha, hb]
+    simp only [CFSG.KS.HNArr.matJ_mul, ha, hb]
   have hGi : matJ g⁻¹ = toMat 5 133 (wordM (seedSel rowsA rowsB) gInvWord) := by
-    have e1 : matJ g * matJ g⁻¹ = 1 := by rw [← matJ_mul', mul_inv_cancel, matJ_one']
+    have e1 : matJ g * matJ g⁻¹ = 1 := by rw [← CFSG.KS.HNArr.matJ_mul, mul_inv_cancel, CFSG.KS.HNArr.matJ_one]
     rw [hG] at e1
     exact Matrix.right_inv_eq_right_inv e1 hGG
   have hX : matJ (a * g⁻¹ * b * g) = matA * toMat 5 133 (wordM (seedSel rowsA rowsB) gInvWord) *
       matB * toMat 5 133 (wordM (seedSel rowsA rowsB) gWord) := by
-    rw [matJ_mul', matJ_mul', matJ_mul', ha, hb, hGi, hG]
+    rw [CFSG.KS.HNArr.matJ_mul, CFSG.KS.HNArr.matJ_mul, CFSG.KS.HNArr.matJ_mul, ha, hb, hGi, hG]
   refine ⟨eq_one_of_mat (by rw [matJ_pow', ha, hA2]), ne_one_of_mat (by rw [ha]; exact hA1),
     eq_one_of_mat (by rw [matJ_pow', hb, hB3]), ne_one_of_mat (by rw [hb]; exact hB1),
     eq_one_of_mat (by rw [matJ_pow', hX, hX19]), ne_one_of_mat (by rw [hX]; exact hX1)⟩

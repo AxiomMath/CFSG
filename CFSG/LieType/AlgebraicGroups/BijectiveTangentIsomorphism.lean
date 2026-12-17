@@ -79,7 +79,7 @@ theorem exceptional_Lang_bijective_tangent_group_map_isomorphism {k : Type} [Fie
     (BijectiveTangent.injective_lmul'_of_injective_comp hinj)
   let e := BialgEquiv.ofBijective φ hbij
   have he : ∀ r, e r = φ r := fun r => congrFun (BialgEquiv.coe_ofBijective φ hbij) r
-  refine ⟨(e.symm : B →ₐc[k] R), ?_, ?_⟩
+  refine ⟨e.symm.toBialgHom, ?_, ?_⟩
   · ext r
     rw [BialgHom.comp_apply, BialgHom.id_apply, ← he]
     exact e.symm_apply_apply r

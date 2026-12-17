@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -32,7 +31,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -41,7 +39,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -51,10 +48,10 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -64,20 +61,10 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.L246C127.AltBig
 open CFSG.Quasithin.SimsD1.TransGrp
 open scoped Pointwise
 
-private instance fact_prime_two : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
-private theorem isSylowTwoOf_subgroupOf_top {G : Type*} [Group G] {T L : Subgroup G}
-    (hT : IsSylowTwoOf T L) : IsSylowTwoOf (T.subgroupOf L) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm
-  · rw [show ((T.subgroupOf L).subgroupOf ⊤).index = (T.subgroupOf L).index from
-      Subgroup.relIndex_top_right (T.subgroupOf L)]
-    exact hT.2.2
-
 private theorem isSylowTwoOf_map_subgroupOf {Ω X : Type*} [Group Ω] [Group X] {L T : Subgroup Ω}
     (e : ↥L ≃* X) (hT : IsSylowTwoOf T L) :
     IsSylowTwoOf ((T.subgroupOf L).map e.toMonoidHom) ⊤ := by
-  have hS := isSylowTwoOf_subgroupOf_top hT
+  have hS := Quasithin.isSylowTwoOf_subgroupOf_top'' hT
   refine ⟨le_top, hS.2.1.map e.toMonoidHom, ?_⟩
   rw [show (((T.subgroupOf L).map e.toMonoidHom).subgroupOf ⊤).index =
     ((T.subgroupOf L).map e.toMonoidHom).index from
@@ -88,13 +75,6 @@ private theorem isSylowTwoOf_map_subgroupOf {Ω X : Type*} [Group Ω] [Group X] 
   rw [hindex]
   simpa [show ((T.subgroupOf L).subgroupOf ⊤).index = (T.subgroupOf L).index from
     Subgroup.relIndex_top_right (T.subgroupOf L)] using hS.2.2
-
-private theorem map_normalizer_subgroupOf {Ω : Type*} [Group Ω] {L T : Subgroup Ω} (hT : T ≤ L) :
-    (Subgroup.normalizer (T.subgroupOf L : Set ↥L)).map L.subtype =
-      L ⊓ Subgroup.normalizer (T : Set Ω) := by
-  have h := Subgroup.subgroupOf_normalizer_eq (H := T) (N := L) hT
-  have h' := congrArg (fun U : Subgroup ↥L => U.map L.subtype) h.symm
-  simpa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hT, inf_comm] using h'
 
 private theorem isUniqueMaxOver_inf_normalizer_of_mulEquiv
     {Ω X : Type*} [Group Ω] [Group X] {L T : Subgroup Ω} (e : ↥L ≃* X)
@@ -118,7 +98,7 @@ private theorem isUniqueMaxOver_inf_normalizer_of_mulEquiv
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hT.1,
       show (⊤ : Subgroup ↥L).map L.subtype = L by
         rw [Subgroup.map_top, Subgroup.range_subtype]] at hmap
-  rwa [map_normalizer_subgroupOf hT.1] at hmain
+  rwa [QuasithinUnique.map_subtype_normalizer hT.1] at hmain
 
 private theorem exists_isUniqueMaxOver_map_of_mulEquiv
     {Ω X : Type*} [Group Ω] [Group X] {L T : Subgroup Ω} (e : ↥L ≃* X)
@@ -670,7 +650,7 @@ private theorem eq_top_of_pretransitive_alt_five
     let T' : Sylow 2 ↥(alternatingGroup (Fin 5)) := hT.2.1.toSylow hidx
     have hcoe : (T' : Subgroup ↥(alternatingGroup (Fin 5))) = T :=
       IsPGroup.toSylow_coe hT.2.1 hidx
-    have := CFSG.GroupTheory.AlternatingFive.card_sylow_two_eq T'
+    have := SteinbergCB.nat_card_sylow_two_alternating_five T'
     rwa [hcoe] at this
   have h4 : 4 ∣ Nat.card K := by
     have hdvd : Nat.card T ∣ Nat.card K := by

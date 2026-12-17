@@ -46,7 +46,7 @@ private lemma ltrcl_comp {P L' : Type} [Group P] [Group L'] [Finite L'] (ψ₀ :
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp hxc (y : L')
   obtain ⟨φ⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hperf (ψ₀.subgroupMap J) hf hkerf
-  exact ggHasLabel_of_mulEquiv φ hlab
+  exact ggTP_hasLabel_of_mulEquiv φ hlab
 
 private lemma ltrcl_core_contradiction
     (lab : LargeEvenLabel) (hΛ : LargeEvenInLambda2 lab) (htag : lab.tag = .A)

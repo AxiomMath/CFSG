@@ -26,7 +26,7 @@ theorem not_normalizerQuotientComm_of_finset {Γ : Type*} [Group Γ] [DecidableE
   have hfact : (Nat.card M).factorization p = k := by
     have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
     rw [hM, Nat.factorization_mul (pow_ne_zero _ (Fact.out : p.Prime).ne_zero) hm0,
-      Finsupp.add_apply, Nat.Prime.factorization_pow Fact.out, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Fact.out, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   let Tsub : Subgroup M :=
     { carrier := {m | (m : Γ) ∈ S}

@@ -1,10 +1,11 @@
 
 module
 
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure37Frattini
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,7 +74,7 @@ theorem centralizes_pCore {G : Type} [Group G] [Finite G] {L₁ L₂ : Subgroup 
       rw [conj_mem_ker_frattiniActionX_iff R P]
       exact (hker f).2 hfF
     have key : Θ (ρ₂ g) * Θ (MulAut.conj x) * (Θ (ρ₂ g))⁻¹ = Θ (MulAut.conj x) := by
-      rw [← map_inv, ← map_mul, ← map_mul, mulAut_conj_conj, hfx, map_mul, map_mul,
+      rw [← map_inv, ← map_mul, ← map_mul, Fischer.mul_conj_mul_inv, hfx, map_mul, map_mul,
         MonoidHom.mem_ker.1 hfker, one_mul]
     show Θ (MulAut.conj x) * Θ (ρ₂ g) = Θ (ρ₂ g) * Θ (MulAut.conj x)
     exact ((mul_inv_eq_iff_eq_mul.1 key)).symm

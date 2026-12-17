@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SGTor
 import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOrthNsLabels
 import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTailHolds
 import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,20 +18,6 @@ section Lift
 open CFSG.StandardType
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-private theorem sq_add_add_one_ne_zero_omP {n : ℕ} (hF : Nat.card F = 2 ^ n)
-    (h3 : 3 ∣ 2 ^ n + 1) (s : F) : s ^ 2 + 1 * s + 1 ≠ 0 := by
-  intro hs
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hs2 : s ^ 2 = s + 1 := by linear_combination hs - (s + 1) * h2
-  have hs3 : s ^ 3 = 1 := by linear_combination (s + 1) * hs2 + s * h2
-  obtain ⟨k, hk⟩ : ∃ k, 2 ^ n = 3 * k + 2 := ⟨(2 ^ n + 1) / 3 - 1, by omega⟩
-  have := Fintype.ofFinite F
-  have hpow : s ^ (3 * k + 2) = s := by
-    have h := FiniteField.pow_card s
-    rwa [Fintype.card_eq_nat_card, hF, hk] at h
-  rw [pow_add, pow_mul, hs3, one_pow, one_mul] at hpow
-  exact one_ne_zero (by linear_combination hpow - hs2 : (1 : F) = 0)
 
 private theorem ggTorusLift_omP_five
     {n : ℕ}

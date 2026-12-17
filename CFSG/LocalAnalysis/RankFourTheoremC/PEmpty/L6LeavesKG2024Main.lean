@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,21 +43,6 @@ theorem s622IsSimpleSection_of_map {Y A : Type} [Group Y] [Group A] (f : Y →* 
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     exact ⟨a * b * a⁻¹ * b⁻¹, hall a ha b hb, by simp⟩
 
-theorem mem_normalizer_map {B A : Type*} [Group B] [Group A] (f : B →* A) {K : Subgroup B}
-    {g : B} (hg : g ∈ normalizer (K : Set B)) :
-    f g ∈ normalizer ((K.map f : Subgroup A) : Set A) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro a
-  have hg' := Subgroup.mem_set_normalizer_iff.1 hg
-  have hgi := Subgroup.mem_set_normalizer_iff''.1 hg
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨g * k * g⁻¹, (hg' k).1 hk, by simp⟩
-  · rintro ⟨k, hk, hka⟩
-    refine ⟨g⁻¹ * k * g, (hgi k).1 hk, ?_⟩
-    simp only [map_mul, map_inv, hka]
-    group
-
 end KG2024
 
 theorem kg2024_of_hom {A : Type} [Group A] [Finite A] (X S : Subgroup A) (z : A) (n p : ℕ)
@@ -94,7 +80,7 @@ theorem kg2024_of_hom {A : Type} [Group A] [Finite A] (X S : Subgroup A) (z : A)
     intro h
     simp only [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
     exact Subgroup.mem_set_normalizer_iff.1 hzS h
-  have hzS' : ψ zx ∈ normalizer (S' : Set (Equiv.Perm (Fin n))) := mem_normalizer_map ψ hzxS
+  have hzS' : ψ zx ∈ normalizer (S' : Set (Equiv.Perm (Fin n))) := map_mem_normalizer ψ hzxS
   obtain ⟨T', Y', D', hT'S, hT'0, hzT', hST', hYT', hY'alt, hzY', hsec', hcop', h3'⟩ :=
     perm_level hp hp5 hz' hn' hS2' hS0' hzS'
   have hT'r : T' ≤ ψ.range := hT'S.trans (Subgroup.map_le_range ψ _)
@@ -112,7 +98,7 @@ theorem kg2024_of_hom {A : Type} [Group A] [Finite A] (X S : Subgroup A) (z : A)
     L6LeavesNS.s622IsSimpleSection_map f hf hsecX
   have hzY : z ∈ Yy.map f := ⟨zx, hzY', rfl⟩
   have hnormT : ∀ g : ↥X, ψ g ∈ normalizer (T' : Set (Equiv.Perm (Fin n))) →
-      g ∈ normalizer (Ty : Set ↥X) := fun g hg => L6LeavesNS.mem_normalizer_comap ψ hg
+      g ∈ normalizer (Ty : Set ↥X) := fun g hg => mem_normalizer_comap ψ hg
   have hcore : rankThreePrimeCore p (Yy.map f) = Dy.map f := by
     refine rankThreePrimeCore_eq_of_section hp hsecA ?_ hzY hz
     rw [Subgroup.card_map_of_injective hf, ← Subgroup.card_map_of_injective hψ, hDm]
@@ -138,14 +124,14 @@ theorem kg2024_of_hom {A : Type} [Group A] [Finite A] (X S : Subgroup A) (z : A)
       rw [hbot, Subgroup.mem_bot] at hmem
       exact Subtype.ext hmem
     rw [this, Subgroup.map_bot]
-  · exact mem_normalizer_map f (hnormT zx hzT')
+  · exact map_mem_normalizer f (hnormT zx hzT')
   · intro s hs
     have hsX : s ∈ X := hSX hs
     have hmem : ψ ⟨s, hsX⟩ ∈ S' := Subgroup.mem_map_of_mem ψ (Subgroup.mem_subgroupOf.2 hs)
-    exact mem_normalizer_map f (hnormT ⟨s, hsX⟩ (hST' hmem))
+    exact map_mem_normalizer f (hnormT ⟨s, hsX⟩ (hST' hmem))
   · refine le_inf ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
-      exact mem_normalizer_map f (hnormT y (hYT' hy))
+      exact map_mem_normalizer f (hnormT y (hYT' hy))
     · rintro _ ⟨y, -, rfl⟩
       exact y.2
   · rw [hcore]

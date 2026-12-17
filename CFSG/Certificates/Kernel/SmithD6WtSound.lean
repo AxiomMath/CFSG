@@ -24,8 +24,8 @@ theorem exPinGo_sound : ∀ (a b : List Nat), exPinGo a b = true →
     have e : exPinGo (x :: a) (y :: b) =
         bAnd(Nat.blt x 4294967296, bAnd(Nat.beq (exC x) y, exPinGo a b)) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
-    obtain ⟨h2, h3⟩ := band_true h2
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
     obtain ⟨ih1, ih2⟩ := exPinGo_sound a b h3
     refine ⟨?_, ?_⟩
     · rw [List.map_cons, ← ih1, Nat.eq_of_beq_eq_true h2]
@@ -40,7 +40,7 @@ theorem closeGo_sound {t : KT} {ts : List (Nat × Nat × Bool)} :
   | x :: l, h, s, hs => by
     have e : closeGo t ts (x :: l) = bAnd(KT.memB (liftT ts x) t, closeGo t ts l) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases List.mem_cons.1 hs with rfl | hs
     · exact h1
     · exact closeGo_sound l h2 s hs
@@ -82,8 +82,8 @@ theorem annGo_sound {s : Nat} : ∀ bs : List Nat, annGo s bs = true →
     have e : annGo s (x :: bs) =
         bAnd(Nat.blt x 4096, bAnd(Nat.beq (rhoK x s) 0, annGo s bs)) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
-    obtain ⟨h2, h3⟩ := band_true h2
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+    obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
     rcases List.mem_cons.1 hb with rfl | hb
     · exact ⟨Nat.le_of_ble_eq_true h1, by rw [← rhoK_eq]; exact Nat.eq_of_beq_eq_true h2⟩
     · exact annGo_sound bs h3 b hb
@@ -110,7 +110,7 @@ theorem pivGo_sound (bs : List Nat) : ∀ (ps : List Nat) (m : Nat), pivGo bs ps
     have e : pivGo bs (p :: ps) m =
         bAnd(Nat.beq (colGo p bs 0) (Nat.shiftLeft 1 m), pivGo bs ps (Nat.succ m)) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases j with _ | j
     · have hc := congrArg (fun x => Nat.testBit x k) (Nat.eq_of_beq_eq_true h1)
       simp only [testBit_colGo, Nat.zero_le, decide_true, Bool.true_and, Nat.sub_zero,
@@ -126,10 +126,10 @@ theorem pivGo_sound (bs : List Nat) : ∀ (ps : List Nat) (m : Nat), pivGo bs ps
 theorem planeL_sound {s : Nat} {bs ps : List Nat} (h : planeL s bs ps = true) :
     0 < s ∧ bs.length = 6 ∧ ps.length = 6 ∧ (∀ b ∈ bs, b < 4096 ∧ rhoC b s = 0) ∧
       ∀ j < 6, ∀ k < 6, (bs.getD k 0).testBit (ps.getD j 0) = (k == j) := by
-  obtain ⟨h1, h⟩ := band_true h
-  obtain ⟨h2, h⟩ := band_true h
-  obtain ⟨h3, h⟩ := band_true h
-  obtain ⟨h4, h5⟩ := band_true h
+  obtain ⟨h1, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h4, h5⟩ := KS.SporSch.Pf.band_t h
   have l1 : bs.length = 6 := by rw [← lenN_eq]; exact Nat.eq_of_beq_eq_true h2
   have l2 : ps.length = 6 := by rw [← lenN_eq]; exact Nat.eq_of_beq_eq_true h3
   refine ⟨Nat.le_of_ble_eq_true h1, l1, l2, annGo_sound bs h4, fun j hj k hk => ?_⟩
@@ -139,7 +139,7 @@ theorem planeGo_sound : ∀ (ss : List Nat) (Bs Ps : List (Array Nat)), planeGo 
     Bs.length = ss.length ∧ Ps.length = ss.length ∧
       ∀ i < ss.length, planeL (ss.getD i 0) (Bs.getD i #[]).toList (Ps.getD i #[]).toList = true
   | [], Bs, Ps, h => by
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rw [isNilB_eq] at h1 h2
     simp [h1, h2]
   | _ :: _, [], _, h => absurd h (by simp [planeGo])
@@ -148,7 +148,7 @@ theorem planeGo_sound : ∀ (ss : List Nat) (Bs Ps : List (Array Nat)), planeGo 
     have e : planeGo (s :: ss) (⟨bs⟩ :: Bs) (⟨ps⟩ :: Ps) =
         bAnd(planeL s bs ps, planeGo ss Bs Ps) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     obtain ⟨ih1, ih2, ih3⟩ := planeGo_sound ss Bs Ps h2
     refine ⟨by simp [ih1], by simp [ih2], fun i hi => ?_⟩
     rcases i with _ | i

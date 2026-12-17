@@ -48,7 +48,7 @@ theorem inFGroup_quot_of_normal_simple {N : Type} [Group N] [Finite N]
     push Not at h
     exact hperf.not_isMulCommutative ↥L ⟨⟨fun a b => h a b⟩⟩
   have hcenter : Subgroup.center ↥L = ⊥ :=
-    CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple hnab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hLC : L ⊓ C = ⊥ := by
     rw [hC]
     refine le_bot_iff.mp ?_
@@ -285,7 +285,7 @@ theorem hasComponentShapes_of_mulEquiv {Q Q' : Type} [Group Q] [Finite Q] [Group
     apply e'.injective
     rw [map_mul, map_mul, IsMulCommutative.is_comm.comm]
   have hLc : CFSG.Open.IsComponentOf L X :=
-    CFSG.Goldschmidt.G310.isComponentOf_map_mulEquiv φ.symm hL'
+    Goldschmidt.G37.open_isComponentOf_map φ.symm hL'
   have hsh := h Y hYn X hXn hXne hXmin hXnc L hLc
   have eL : ↥L' ≃* ↥L := L'.equivMapOfInjective φ.symm.toMonoidHom φ.symm.injective
   rcases hsh with hs | hs

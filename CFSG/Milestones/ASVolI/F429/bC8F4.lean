@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F429.bC8
 public import CFSG.Milestones.ASVolI.F429.bC7F4
 public import Certificates.Certificate7660
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,16 +15,12 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem burnsideF429b_mem_oTwoRes_of_pow {P : Subgroup G} {g : G} (hg : g ∈ P) {m : ℕ}
-    (hm : Odd m) (h : g ^ m = 1) : g ∈ oTwoRes P :=
-  Subgroup.subset_closure ⟨hg, m, hm, h⟩
-
 theorem burnsideF429b_mem_oTwoRes_of_two {P : Subgroup G} {g s : G} (hg : g ∈ P) (hs : s ∈ P)
     {m : ℕ} (hm : Odd m) (h1 : g ^ m = 1) (h2 : (g⁻¹ * s) ^ m = 1) : s ∈ oTwoRes P := by
   have e : s = g * (g⁻¹ * s) := by group
   rw [e]
-  exact (oTwoRes P).mul_mem (burnsideF429b_mem_oTwoRes_of_pow hg hm h1)
-    (burnsideF429b_mem_oTwoRes_of_pow (P.mul_mem (P.inv_mem hg) hs) hm h2)
+  exact (oTwoRes P).mul_mem (H13.A6.mem_oTwoRes_of_odd hg hm h1)
+    (H13.A6.mem_oTwoRes_of_odd (P.mul_mem (P.inv_mem hg) hs) hm h2)
 
 theorem burnsideF429b_map_equiv_comp {N N' : Type} [Group N] [Group N'] (ψ : N →* G)
     (Φ : N ≃* N') (X : Subgroup N) :
@@ -147,12 +144,12 @@ theorem burnsideF429b_twoF4_model :
   have hmapX : (titsS ⊓ oTwoRes titsH) ⊔ (titsS ⊓ oTwoRes titsN) ≤
       ((twoF4TT ⊓ oTwoRes twoF4M1) ⊔ (twoF4TT ⊓ oTwoRes twoF4M2)).map twoF4M.subtype := by
     rw [Subgroup.map_sup, Subgroup.map_inf _ _ _ hι, Subgroup.map_inf _ _ _ hι,
-      ← burnsideF429b_oTwoRes_map _ hι, ← burnsideF429b_oTwoRes_map _ hι]
+      ← burnsideF4m_oTwoRes_map _ hι, ← burnsideF4m_oTwoRes_map _ hι]
     unfold twoF4TT twoF4M1 twoF4M2
     rw [Subgroup.map_subgroupOf_eq_of_le hSM, Subgroup.map_subgroupOf_eq_of_le hHM,
       Subgroup.map_subgroupOf_eq_of_le hNM]
-    exact sup_le_sup (inf_le_inf le_extSub (burnsideF429b_oTwoRes_mono le_extSub))
-      (inf_le_inf le_extSub (burnsideF429b_oTwoRes_mono le_extSub))
+    exact sup_le_sup (inf_le_inf le_extSub (burnsideF4j_oTwoRes_mono le_extSub))
+      (inf_le_inf le_extSub (burnsideF4j_oTwoRes_mono le_extSub))
   have hSX : titsS.subgroupOf twoF4M ≤
       (twoF4TT ⊓ oTwoRes twoF4M1) ⊔ (twoF4TT ⊓ oTwoRes twoF4M2) := by
     intro x hx
@@ -167,8 +164,8 @@ theorem burnsideF429b_twoF4_model :
   refine ⟨(inf_le_inf_left _ hO).trans (hSD.trans hSX), ?_⟩
   have hXT : (twoF4TT ⊓ oTwoRes twoF4M1) ⊔ (twoF4TT ⊓ oTwoRes twoF4M2) ≤
       twoF4TT ⊓ oTwoRes ⊤ :=
-    sup_le (inf_le_inf_left _ (burnsideF429b_oTwoRes_mono le_top))
-      (inf_le_inf_left _ (burnsideF429b_oTwoRes_mono le_top))
+    sup_le (inf_le_inf_left _ (burnsideF4j_oTwoRes_mono le_top))
+      (inf_le_inf_left _ (burnsideF4j_oTwoRes_mono le_top))
   refine (Subgroup.relIndex_dvd_of_le_left _ (hSX.trans hXT)).trans ?_
   have h2 : titsS.relIndex twoF4S = 2 :=
     relIndex_extSub (fun h => tπ_not_mem_D (titsS_le_titsD h))
@@ -198,7 +195,7 @@ theorem burnsideF429b_F4_chart_two {E : Type} [Group E] {Gp M₁ M₂ : Subgroup
   have := finK
   have hK : Nat.card K = 2 ^ (2 * 0 + 1) := hscope
   have : CharP K F4.prime := inferInstanceAs (CharP K 2)
-  obtain ⟨Φ, hΦ⟩ := burnsideF429b_F4_exists_iso hK marking
+  obtain ⟨Φ, hΦ⟩ := burnsideF4h_invree_exists_iso hK marking
   refine ⟨K, fK, finK, inferInstance, hK, Φ, h1.trans (hΦ _ _ fun y => ?_),
     h2.trans (hΦ _ _ fun y => ?_)⟩
   · rw [burnsideF4gF4Inv_reeParabolic_one_eq]
@@ -236,13 +233,13 @@ theorem burnsideF429b_c8sbar_F4two {E : Type} [Group E] {Gp M₁ M₂ : Subgroup
       Subgroup.range_subtype]
   have hM1 : Gp ⊓ M₁ = twoF4M1.map
       ((Gp.subtype.comp Ψ.toMonoidHom).comp Φ.symm.toMonoidHom) := by
-    rw [burnsideF429_inf_eq_map Ψ h1, ← hP1, ← e1, burnsideF429b_map_equiv_comp]
+    rw [burnsideF4m_inf_eq_map Ψ h1, ← hP1, ← e1, burnsideF429b_map_equiv_comp]
   have hM2 : Gp ⊓ M₂ = twoF4M2.map
       ((Gp.subtype.comp Ψ.toMonoidHom).comp Φ.symm.toMonoidHom) := by
-    rw [burnsideF429_inf_eq_map Ψ h2, ← hP2, ← e0, burnsideF429b_map_equiv_comp]
+    rw [burnsideF4m_inf_eq_map Ψ h2, ← hP2, ← e0, burnsideF429b_map_equiv_comp]
   have hM12 : Gp ⊓ (M₁ ⊓ M₂) = twoF4TT.map
       ((Gp.subtype.comp Ψ.toMonoidHom).comp Φ.symm.toMonoidHom) := by
-    rw [burnsideF429_inf_eq_map Ψ (burnsideF429b_inf_subgroupOf Ψ h1 h2), ← hMT, ← hP1, ← hP2,
+    rw [burnsideF4m_inf_eq_map Ψ (burnsideF429b_inf_subgroupOf Ψ h1 h2), ← hMT, ← hP1, ← hP2,
       ← Subgroup.map_inf _ _ _ Φ.injective, ← e1, ← e0, burnsideF429b_map_equiv_comp]
   obtain ⟨ha, hb⟩ := burnsideF429b_twoF4_model
   exact burnsideF429b_c8sbar_of_inj _ hφ hG hM1 hM2 hM12 hL.sylow.2.1 ha hb

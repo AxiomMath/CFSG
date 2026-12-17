@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.OddOrder.PrimeDimAbelianImageTwoModels
 public import CFSG.FeitThompson.OddOrder.QuotientFrobeniusAction
 public import CFSG.FeitThompson.Local.ElementaryAbelianCubeInvariantPlane
 public import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -323,15 +324,9 @@ section Images
 variable {G : Type*} [Group G] {M K : Subgroup G} {p : ℕ}
   {V : Type*} [AddCommGroup V] [Module (ZMod p) V] {ρ : ↥M →* (V ≃ₗ[ZMod p] V)}
 
-theorem isMulCommutative_subgroupOf (hK : IsMulCommutative ↥K) :
-    IsMulCommutative ↥(K.subgroupOf M) :=
-  ⟨⟨fun x y => Subtype.ext (Subtype.ext (congrArg (Subtype.val (p := fun z : G => z ∈ K))
-    (hK.is_comm.comm (⟨(x : ↥M), Subgroup.mem_subgroupOf.1 x.2⟩ : ↥K)
-      ⟨(y : ↥M), Subgroup.mem_subgroupOf.1 y.2⟩)))⟩⟩
-
 theorem isMulCommutative_map (hK : IsMulCommutative ↥K) :
     IsMulCommutative ↥((K.subgroupOf M).map ρ) := by
-  have hKM := isMulCommutative_subgroupOf (M := M) hK
+  have hKM := isMulCommutative_subgroupOf_E_of_isMulCommutative (P := M) hK
   refine ⟨⟨fun x y => ?_⟩⟩
   obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.1 x.2
   obtain ⟨b, hb, hby⟩ := Subgroup.mem_map.1 y.2
@@ -381,15 +376,6 @@ private theorem sup_sup_eq_of {H : Subgroup G} (h1 : H ⊔ U = ⁅M, M⁆)
 theorem sup_hallCore_sup_eq (hc : IsWitnessedPConfiguration M U W₁ W₂) :
     hallCoreOf M ⊔ (U ⊔ W₁) = M :=
   sup_sup_eq_of hc.sup_hallCore_E hc.sup_commutator_W₁
-
-theorem card_W₂_ne_card_W₁ (hc : IsWitnessedPConfiguration M U W₁ W₂)
-    (hqp : (Nat.card ↥W₁).Prime) : Nat.card ↥W₂ ≠ Nat.card ↥W₁ := fun h => by
-  have hdvd : Nat.card ↥W₂ ∣ Nat.card ↥(⁅M, M⁆ : Subgroup G) :=
-    Subgroup.card_dvd_of_le
-      (hc.le_commutator_commutator_W₂.trans (Subgroup.commutator_le_self _))
-  have hcop := hc.coprime_natCard_W₁_natCard_commutator
-  rw [← h] at hcop
-  exact hqp.one_lt.ne' (h ▸ hcop.eq_one_of_dvd hdvd)
 
 end ConfigFacts
 

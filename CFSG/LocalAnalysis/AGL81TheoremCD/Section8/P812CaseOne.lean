@@ -15,6 +15,7 @@ import CFSG.GroupTheory.CentralizerSup
 import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15P812Glue
 public import CFSG.Quasithin.Background.B1MoreTwelveA
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -70,18 +71,6 @@ private theorem commutator_le_pPrimeCore_of_subgroupOf {B K : Subgroup G} (hBM :
     CFSG.GH74.Generic.BProg.map_pPrimeCoreOf_subgroupOf p hKM
   rw [← hmap, ← hcore]
   exact Subgroup.map_mono h
-
-omit [Finite G] in
-private theorem le_normalizer_of_subgroupOf {N K : Subgroup G} (hNM : N ≤ M) (hKM : K ≤ M)
-    (h : N.subgroupOf M ≤ Subgroup.normalizer (K.subgroupOf M : Set ↥M)) :
-    N ≤ Subgroup.normalizer (K : Set G) := by
-  have h' : N.subgroupOf M ≤ (Subgroup.normalizer (K : Set G)).subgroupOf M := by
-    intro x hx
-    have hx' := h hx
-    rwa [← Subgroup.subgroupOf_normalizer_eq hKM] at hx'
-  intro x hx
-  have hxN : (⟨x, hNM hx⟩ : ↥M) ∈ N.subgroupOf M := hx
-  exact Subgroup.mem_subgroupOf.mp (h' hxN)
 
 omit [Finite G] in
 private theorem card_pPrimeCore_subgroupOf_eq {K : Subgroup G} (hKM : K ≤ M) :
@@ -152,7 +141,7 @@ private theorem exists_inv_mem_inf_centralizer_sup_of_le_aux {K : Subgroup G} (h
     intro x hx
     change (x : G) ∈ A at hx
     have hx' : (x : G) ∈ Subgroup.centralizer ((B₁ ⊔ B₂ : Subgroup G) : Set G) := hAc hx
-    rw [hsub, CFSG.QuasiDihedralFusion.centralizer_subgroupOf (sup_le hB₁M hB₂M)]
+    rw [hsub, subgroupOf_centralizer_eq (sup_le hB₁M hB₂M)]
     exact hx'
   obtain ⟨t, ht, htinv⟩ := CFSG.GroupTheory.exists_inv_mem_inf_centralizer_sup
     hp hK hKrank hKcop hB₁' hB₂' hc' hB₁K' hB₂K' hcomm₁' hcomm₂' hAK' hA3' hAc'
@@ -181,7 +170,7 @@ theorem exists_inv_mem_inf_centralizer_sup_of_le {K : Subgroup G} (hp : p.Prime)
         B₁.subgroupOf M ⊔ B₂.subgroupOf M :=
       Subgroup.subgroupOf_sup hB₁M hB₂M
     have hcent := ht.2
-    rw [← hsub, CFSG.QuasiDihedralFusion.centralizer_subgroupOf (sup_le hB₁M hB₂M)] at hcent
+    rw [← hsub, subgroupOf_centralizer_eq (sup_le hB₁M hB₂M)] at hcent
     exact hcent
   · intro a ha
     exact congrArg Subtype.val (htinv ⟨a, hKM (hAK ha)⟩ (Subgroup.mem_subgroupOf.mpr ha))
@@ -349,7 +338,7 @@ private theorem omega_le_sup_of_card_27 {S A : Subgroup G} (_hS3 : IsPGroup 3 S)
     have h : Commute x b := (Subgroup.mem_centralizer_iff.mp hxCA b hb).symm
     exact h.zpow_left k
   have hEel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x ⊔ A) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hx3) hAel
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hAel
       (fun a ha b hb => (hcomm a ha b hb).eq)
   have hEcard : Nat.card (Subgroup.zpowers x ⊔ A : Subgroup G) = 3 ^ 4 := by
     rw [CFSG.card_sup_eq_mul_of_commute (Subgroup.zpowers x) A hcomm hdisj, hzcard, hcard]

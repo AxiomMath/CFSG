@@ -3,8 +3,8 @@ module
 
 public import CFSG.GF2Type.Smith1979.GammaU.StepABase
 
-public import Certificates.Certificate16963
 public import Certificates.Certificate16964
+import Certificates.Kernel.GammaU.Orb16963
 
 public section
 
@@ -17,7 +17,7 @@ theorem stepA {a : V12}
     ∃ h ∈ gammaU, h a = vecOf a0 ∧ D.map (h : V12 →ₗ[ZMod 2] V12) = spanOf d0 ∧
       ∃ c < 32, ∀ l : V12 ≃ₗ[ZMod 2] V12,
         l ∈ L.map (MulAut.conj h).toMonoidHom ↔ ∃ r ∈ compOf c, ∀ x, l x = linOfRows r x := by
-  have h1 := Certificates.certificate16963
+  have h1 := KD.GUO.stepAOrbitFacts
   have h2 := Certificates.certificate16964
   obtain ⟨g₁, hg₁, hg₁a⟩ : ∃ g₁ ∈ gammaU, g₁ a = vecOf a0 := by
     obtain ⟨g, hg, hga⟩ := h1.exists_gammaU a H.ne_zero H.q_eq
@@ -34,7 +34,7 @@ theorem stepA {a : V12}
     · rw [mul_apply_eq_comp, hg₁a, hg₂a]
     · rw [← hD₂]
       ext x
-      simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+      simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
       constructor
       · rintro ⟨y, hy, rfl⟩
         exact ⟨g₁ y, ⟨y, hy, rfl⟩, rfl⟩

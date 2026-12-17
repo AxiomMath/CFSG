@@ -12,6 +12,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddNormalizerOrderThreeCentr
 import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerBasic
 import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -113,37 +115,6 @@ theorem pRank_le_two_of_relIndex_sup_le_two (hp : p.Prime) (hp2 : p ≠ 2) {M L 
   rw [CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian hp hE]
   exact Nat.pow_le_pow_right hp.pos hErank
 
-private lemma relIndex_inf_centralizer_inf_normalizer_le_two {M A : Subgroup G}
-    (hA3 : Nat.card A = 3) :
-    (M ⊓ Subgroup.centralizer (A : Set G)).relIndex
-      (M ⊓ Subgroup.normalizer (A : Set G)) ≤ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let C : Subgroup G := M ⊓ Subgroup.centralizer (A : Set G)
-  let N : Subgroup G := M ⊓ Subgroup.normalizer (A : Set G)
-  change C.relIndex N ≤ 2
-  have hNM : N ≤ M := inf_le_left
-  let ρ : ↥N →* MulAut ↥A := (Subgroup.normalizerMonoidHom A).comp
-    (Subgroup.inclusion (inf_le_right : N ≤ Subgroup.normalizer (A : Set G)))
-  have hker : ρ.ker = C.subgroupOf N := by
-    rw [show ρ = (Subgroup.normalizerMonoidHom A).comp
-        (Subgroup.inclusion (inf_le_right : N ≤ Subgroup.normalizer (A : Set G))) from rfl,
-      ← MonoidHom.comap_ker, Subgroup.normalizerMonoidHom_ker,
-      Subgroup.comap_inclusion_subgroupOf]
-    ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, C]
-    simp [hNM x.2]
-  have hrel : C.relIndex N = Nat.card ρ.range := by
-    rw [← Subgroup.index_ker ρ, hker]
-    rfl
-  have hAut : Nat.card (MulAut ↥A) = 2 := by
-    let : IsCyclic ↥A := isCyclic_of_prime_card hA3
-    rw [IsCyclic.card_mulAut, hA3, Nat.totient_prime Nat.prime_three]
-  have hdvd : Nat.card ρ.range ∣ Nat.card (MulAut ↥A) :=
-    Subgroup.card_subgroup_dvd_card ρ.range
-  rw [hAut] at hdvd
-  rw [hrel]
-  exact Nat.le_of_dvd (by norm_num) hdvd
-
 theorem relIndex_sup_inf_centralizer_le_two {M L A : Subgroup G} (hLM : L ≤ M)
     (hL : M ≤ Subgroup.normalizer (L : Set G)) (hAL : A ≤ L) (hA3 : Nat.card A = 3)
     (hr : CFSG.Open.pRank 3 L ≤ 1) :
@@ -159,7 +130,7 @@ theorem relIndex_sup_inf_centralizer_le_two {M L A : Subgroup G} (hLM : L ≤ M)
   have hCL : C ≤ Subgroup.normalizer (L : Set G) := hCN.trans hNL
   have hA3p : IsPGroup 3 A := IsPGroup.of_card (n := 1) (by rw [hA3]; norm_num)
   obtain ⟨T, hT, hAT⟩ :=
-    CFSG.RankThree.PartTwo.Sec11.Item1120V0Bar.exists_isSylowOf_ge hAL hA3p
+    GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hAL hA3p
   have hTcyc : IsCyclic T :=
     isCyclic_of_isSylowOf_of_pRank_le_one Nat.prime_three (by norm_num) hT hr
   have hNT : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (A : Set G) :=
@@ -238,7 +209,7 @@ theorem exists_orderOf_eq_mem_inf_centralizer (hp : p.Prime) (hp2 : p ≠ 2) {C 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hA3p : IsPGroup 3 A := IsPGroup.of_card (n := 1) (by rw [hA3]; norm_num)
   obtain ⟨T, hT, hAT⟩ :=
-    CFSG.RankThree.PartTwo.Sec11.Item1120V0Bar.exists_isSylowOf_ge hAD hA3p
+    GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hAD hA3p
   have hTcyc : IsCyclic T :=
     isCyclic_of_isSylowOf_of_pRank_le_one Nat.prime_three (by norm_num) hT hr
   have hNTA : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (A : Set G) :=

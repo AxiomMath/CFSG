@@ -63,13 +63,10 @@ theorem tq_commute {x y : Fin n → K} (hx : herm frob x x = 0) (hy : herm frob 
     (hxy : herm frob x y = 0) : tq x * tq y = tq y * tq x := by
   rw [← QuotientGroup.mk_mul, tvU_commute hx hy hxy, QuotientGroup.mk_mul]
 
-theorem add_self_vec (w : Fin n → K) : w + w = 0 := by
-  rw [← two_smul K w, two_eq_zero, zero_smul]
-
 theorem tvU_tvU_smul {w w' : Fin n → K} (hw : herm frob w w = 0) (hw' : herm frob w' w' = 0)
     (hww' : herm frob w w' ≠ 0) : tvU w • (tvU w' • w) = herm frob w' w • w' := by
   rw [tvU_smul hw', tvU_smul hw, herm_add_right, herm_smul_right, hw, zero_add,
-    mul_comm, herm_mul_herm_comm hww', one_smul, add_comm w, add_assoc, add_self_vec, add_zero]
+    mul_comm, herm_mul_herm_comm hww', one_smul, add_comm w, add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
 
 namespace ZSHyp
 
@@ -133,7 +130,7 @@ theorem le_of_le_of_herm_ne_zero {a b w w' : Fin n → K} (ha0 : a ≠ 0)
   have hc : herm frob w' w ≠ 0 := fun h0 => hww' (herm_eq_zero_comm frob frob_frob h0)
   rw [← lineA_smul hw' hc, ← tvU_tvU_smul hw hw' hww', ← mul_smul, ← map_lineA _ hw]
   rintro _ ⟨v, hv, rfl⟩
-  rw [LinearEquiv.coe_coe, rs_apply, QuotientGroup.mk_mul, map_mul, mul_apply_eq_comp]
+  rw [LinearEquiv.coe_toLinearMap, rs_apply, QuotientGroup.mk_mul, map_mul, mul_apply_eq_comp]
   exact h.apply_mem_vH ha0 ha hb0 hb hab hw haw hbw
     (h.apply_mem_vH ha0 ha hb0 hb hab hw' haw' hbw' (hle hv))
 

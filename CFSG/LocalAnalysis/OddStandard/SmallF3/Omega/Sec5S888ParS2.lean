@@ -13,19 +13,6 @@ private lemma par_s2_map_mul {K : Subgroup G} (e : ↥K ≃* SL23) {x y : G} (hx
     (hy : y ∈ K) : e ⟨x * y, K.mul_mem hx hy⟩ = e ⟨x, hx⟩ * e ⟨y, hy⟩ :=
   map_mul e ⟨x, hx⟩ ⟨y, hy⟩
 
-private lemma par_s2_iso_z_eq_neg_one (hq : Sec5B517Quad K z) {i : Fin 4}
-    (e : ↥(K i) ≃* SL23) : e ⟨z, hq.z_mem i⟩ = -1 := by
-  have hsq : e ⟨z, hq.z_mem i⟩ * e ⟨z, hq.z_mem i⟩ = 1 := by
-    rw [← map_mul]
-    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) * ⟨z, hq.z_mem i⟩ = 1 :=
-      Subtype.ext (by simpa using hq.z_sq)
-    rw [hsub, map_one]
-  rcases sl23_unique_involution _ hsq with h1 | hneg
-  · exfalso
-    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) = 1 := e.injective (by rw [h1, map_one])
-    exact hq.z_ne (congrArg Subtype.val hsub)
-  · exact hneg
-
 private lemma par_s2_map_mul_z (hq : Sec5B517Quad K z) {i : Fin 4} (e : ↥(K i) ≃* SL23)
     {x : G} (hx : x ∈ K i) :
     e ⟨x * z, (K i).mul_mem hx (hq.z_mem i)⟩ = - e ⟨x, hx⟩ := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,19 +14,6 @@ open scoped commutatorElement MatrixGroups
 
 private def mUniForm {d : ℕ} {F : Type} [Field F] (n : ℕ) (u v : Fin d → F) : F :=
   ∑ i, u i ^ (2 ^ n) * v i
-
-private lemma vecMul_eq_transpose_mulVec {d : ℕ} {F : Type} [Field F]
-    (M : Matrix (Fin d) (Fin d) F) (y : Fin d → F) :
-    y ᵥ* M = Mᵀ *ᵥ y := by
-  conv_lhs => rw [← Matrix.transpose_transpose M]
-  rw [Matrix.vecMul_transpose]
-
-private lemma gl_inv_mulVec_self {d : ℕ} {F : Type} [Field F] (P : GL (Fin d) F)
-    (w : Fin d → F) :
-    (((P⁻¹ : GL (Fin d) F)) : Matrix (Fin d) (Fin d) F) *ᵥ
-        (((P : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) *ᵥ w) = w := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Matrix.one_mulVec]
 
 private lemma gl_conj_mulVec {d : ℕ} {F : Type} [Field F] (P A : GL (Fin d) F)
     (v : Fin d → F) :

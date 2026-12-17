@@ -10,22 +10,6 @@ namespace CFSG.LocalAnalysis.AGL81I.Section3
 open CFSG.Open TauCeti
 open CFSG.LocalAnalysis.AGL81TheoremCD.Section12 (gammaOver)
 
-private theorem one_le_pRank_zpowers {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    {x : X} (hxp : x ^ p = 1) (hx1 : x ≠ 1) : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers x) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hEA : CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
-    · obtain ⟨m, hm⟩ := a.2
-      obtain ⟨n, hn⟩ := b.2
-      exact Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hm, ← hn, ← zpow_add,
-        ← zpow_add, add_comm])
-    · obtain ⟨n, rfl⟩ := ha
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
-  have hcard : Nat.card (Subgroup.zpowers x) = p ^ 1 := by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_eq_prime hxp hx1
-  exact CFSG.SectionRank.le_pRank hp.one_lt le_rfl hEA hcard
-
 theorem mem_gammaOver_of_commute {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {R T : Subgroup X} {x c : X} (hxR : x ∈ R) (hx1 : x ≠ 1) (hxp : x ^ p = 1) (hcT : c ∈ T)
     (hxc : x * c = c * x) : c ∈ gammaOver 1 p R T := by
@@ -36,7 +20,7 @@ theorem mem_gammaOver_of_commute {X : Type} [Group X] [Finite X] {p : ℕ} (hp :
   have hcN : c ∈ Subgroup.normalizer (Subgroup.zpowers x : Set X) :=
     Subgroup.centralizer_le_normalizer _ hcC
   exact (le_iSup₂_of_le (Subgroup.zpowers x) ((Subgroup.zpowers_le).mpr hxR)
-    (le_iSup_of_le (one_le_pRank_zpowers hp hxp hx1) le_rfl) :
+    (le_iSup_of_le (RankFourTheoremC.PEmpty.P64Free.one_le_pRank_zpowers hp hxp hx1) le_rfl) :
       Subgroup.normalizer (Subgroup.zpowers x : Set X) ⊓ T ≤ gammaOver 1 p R T) ⟨hcN, hcT⟩
 
 theorem le_gammaOver_of_seitz (hS : CFSG.AGLEmbeddingD2.KFactSeitzRankTwo) {X : Type}

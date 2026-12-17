@@ -21,11 +21,11 @@ theorem not_le_normalizer_T0
   have hloc := hyp.fsu.maximal.1
   have hsL := isSimpleGroup_of_not_normal h37 h38 hyp.fsu.simple hyp.fsu.nonabelian
     hyp.fsu.qtke hyp.fsu.faithful hyp.not_normal
-  have hsyl₁ := isSylowTwoOf_map_of_surjective (isSylowTwoOf_inf hloc)
+  have hsyl₁ := L619.isSylowTwoOf_map_surj (isSylowTwoOf_inf hloc)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (QuotientGroup.mk'_surjective _)
   have hQ : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 2 ^ n * (4 ^ n - 1) := by
     rw [Nat.card_congr eL.toEquiv, card_SL_two_pow hK]
-  have hc := card_eq_of_isSylowTwoOf_top hsyl₁ (odd_four_pow_sub_one (by omega)) hQ
+  have hc := K1.card_sylow_eq hsyl₁ (odd_four_pow_sub_one (by omega)) hQ
   have hnorm : ((T ⊓ L).subgroupOf L).Normal := by
     refine ⟨fun s hs l => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hs ⊢

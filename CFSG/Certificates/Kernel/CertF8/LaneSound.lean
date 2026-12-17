@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.CertF8.Lane
 public import CFSG.Certificates.Kernel.CertF8.PackSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem M_bit {w N M : ℕ} (hw : 0 < w) (hM : M = pk w (List.replicate N 1)) {t
   have hr : ∀ x ∈ List.replicate N 1, x < 2 ^ w := by
     intro x hx
     rw [List.eq_of_mem_replicate hx]
-    exact one_lt_two_pow' hw
+    exact lt_two_pow_of_pos_q0 hw
   rw [hM, testBit_pk hr t hk, List.getD_eq_getElem _ _ (by simpa using ht),
     List.getElem_replicate]
   rcases k with _ | k
@@ -37,7 +38,7 @@ theorem M_bit_hi {w N M : ℕ} (hw : 0 < w) (hM : M = pk w (List.replicate N 1))
   have hr : ∀ x ∈ List.replicate N 1, x < 2 ^ w := by
     intro x hx
     rw [List.eq_of_mem_replicate hx]
-    exact one_lt_two_pow' hw
+    exact lt_two_pow_of_pos_q0 hw
   have h := pk_lt hr
   rw [List.length_replicate] at h
   rw [hM]

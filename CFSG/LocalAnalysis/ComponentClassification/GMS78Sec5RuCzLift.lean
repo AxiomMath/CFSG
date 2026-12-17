@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzSign
 public import Certificates.Data.GMS78RuCzRigidCheck
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -63,23 +64,14 @@ theorem evalC_invCodes (y : ℕ → H) {w : List ℕ} (hw : ∀ c ∈ w, c < 20)
     · rw [ite_eq_right (fun h => h2.1 h hc), ite_eq_left hc]
     · rw [ite_eq_left (h2.2 hc), ite_eq_right hc, inv_inv]
 
-theorem czRelsJ_lt : ∀ r ∈ czRelsJ, ∀ c ∈ r, c < 12 := by decide +kernel
-
 theorem czW_lt : ∀ i < 6, (∀ c ∈ czWq.getD i [], c < 12) ∧ (∀ c ∈ czWv.getD i [], c < 12) ∧
     ∀ c ∈ czWw.getD i [], c < 12 := by decide +kernel
-
-theorem czSols_lt : ∀ s < 8, ∀ i < 6, ∀ c ∈ (czSols.getD s []).getD i [], c < 12 := by
-  decide +kernel
 
 theorem czNormX_lt : ∀ s < 4, ∀ c ∈ czNormX.getD s [], c < 4 := by decide +kernel
 
 theorem czP12Codes_lt : ∀ r ∈ czP12Codes, ∀ c ∈ r, c < 18 := by decide +kernel
 
-theorem czHCodes_lt : ∀ r ∈ czHCodes, ∀ c ∈ r, c < 20 := by decide +kernel
-
 theorem czHCodes_getD_lt : ∀ i < 10, ∀ c ∈ czHCodes.getD i [], c < 20 := by decide +kernel
-
-theorem czHTarget_lt : ∀ i < 6, ∀ c ∈ czHTarget i, c < 12 := by decide +kernel
 
 theorem czHCodes_conj : ∀ i < 6, (czHCodes.getD i []).take 3 = [19, 2 * i, 18] ∧
     ∀ c ∈ (czHCodes.getD i []).drop 3, c < 12 := by decide +kernel
@@ -237,7 +229,7 @@ theorem exists_letters_of_norm (hy : IsLetters σ y) (hS : SignHyp H) {g : H}
     rw [lift_mk_wordOfCodes X hw]
     refine evalC_congr fun c hc => ?_
     have hc' : c / 2 < 10 := by have := hw c hc; omega
-    rw [hX, ofNat_eq_mk hc']
+    rw [hX, yFinOfNat_eq hc']
   have hX0 : X 0 = y 0 := by rw [hX]; exact hzi 0 (by decide)
   have hP12 : ∀ r ∈ czP12Codes, FreeGroup.lift X (FreeGroup.mk (wordOfCodes 10 r)) = 1 := by
     intro r hr

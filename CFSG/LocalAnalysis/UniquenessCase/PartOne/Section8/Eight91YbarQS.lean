@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91Defs
 import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -12,17 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open scoped commutatorElement
-
-private theorem k891ybarqs_nonabelian_of_open_quasisimple {Q : Type} [Group Q]
-    (h : CFSG.Open.IsQuasisimple Q) : ∃ a b : Q ⧸ Subgroup.center Q, a * b ≠ b * a := by
-  let : Group.IsPerfect Q := ⟨h.1⟩
-  let : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2
-  have hnoncomm := Group.IsPerfect.not_isMulCommutative (Q ⧸ Subgroup.center Q)
-  simpa only [isMulCommutative_iff, not_forall] using hnoncomm
-
-private theorem k891ybarqs_native_of_open {Q : Type} [Group Q]
-    (h : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, k891ybarqs_nonabelian_of_open_quasisimple h⟩
 
 private theorem k891ybarqs_isPGroup_center_of_pPrimeCore_eq_bot {X : Type} [Group X] [Finite X]
     (p : ℕ) [Fact p.Prime] (hO : CFSG.pPrimeCore p X = ⊥) : IsPGroup p (center X) := by
@@ -47,34 +39,6 @@ private theorem k891ybarqs_isPGroup_center_of_pPrimeCore_eq_bot {X : Type} [Grou
     simpa using hle hmem
   exact Subtype.ext h1
 
-private theorem k891ybarqs_kernel_center_of_commutator_le {X Y : Type} [Group X] [Group Y]
-    (O : Subgroup X) [O.Normal] (φ : X →* Y) (hO : O ≤ φ.ker)
-    (hcomm : ⁅φ.ker, ⊤⁆ ≤ O) :
-    (QuotientGroup.lift O φ hO).ker ≤ center (X ⧸ O) := by
-  rw [QuotientGroup.ker_lift]
-  rintro _ ⟨k, hk, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨y', rfl⟩ := QuotientGroup.mk'_surjective O y
-  have hmem : ⁅k, y'⁆ ∈ O :=
-    hcomm (Subgroup.commutator_mem_commutator hk (Subgroup.mem_top y'))
-  have h1 : (QuotientGroup.mk' O) ⁅k, y'⁆ = 1 := (QuotientGroup.eq_one_iff _).mpr hmem
-  rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1.symm
-
-private theorem k891ybarqs_derInf8_le {G : Type} [Group G] [Finite G] (X : Subgroup G) :
-    DerInf8 X ≤ X := by
-  rw [show DerInf8 X = (CFSG.perfectResidual ↥X).map X.subtype from rfl]
-  exact Subgroup.map_subtype_le _
-
-private theorem k891ybarqs_derInf8_perfect {G : Type} [Group G] [Finite G] (X : Subgroup G) :
-    Group.IsPerfect ↥(DerInf8 X) := by
-  have hperf : Group.IsPerfect ↥(CFSG.perfectResidual ↥X) :=
-    (CFSG.perfect_residual_characterization (G := ↥X)).2.2.1
-  have := hperf
-  rw [show DerInf8 X = (CFSG.perfectResidual ↥X).map X.subtype from rfl]
-  exact Group.IsPerfect.map X.subtype
-
 private theorem k891ybarqs_Z_card {G : Type} [Group G] [Finite G] (D : Data G)
     (L S : Subgroup G) (hbasic : R891Basic D L S) : Nat.card (R891Z L S) = 3 :=
   hbasic.zOrder
@@ -85,14 +49,6 @@ private theorem k891ybarqs_Z_ne_bot {G : Type} [Group G] [Finite G] (D : Data G)
   have h1 : Nat.card (R891Z L S) = 1 := by rw [hbot]; exact Subgroup.card_bot
   have h3 := k891ybarqs_Z_card D L S hbasic
   omega
-
-private theorem k891ybarqs_Z_le_center_H {G : Type} [Group G] [Finite G] (L S : Subgroup G) :
-    (R891Z L S).subgroupOf (R891H L S) ≤ center ↥(R891H L S) := by
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro h
-  apply Subtype.ext
-  exact (Subgroup.mem_centralizer_iff.mp h.2 z.1 hz).symm
 
 private theorem k891ybarqs_H_ne_top {G : Type} [Group G] [Finite G] (D : Data G)
     (L S : Subgroup G) (hbasic : R891Basic D L S) : R891H L S ≠ ⊤ := by
@@ -149,14 +105,6 @@ private theorem k891ybarqs_derInf8_map_subtype {G : Type} [Group G] [Finite G]
           rw [Subgroup.map_map]
     _ = (DerInf8 P).map H.subtype := rfl
 
-private theorem k891ybarqs_derivedSeries_eq_top {X : Type} [Group X] (hX : Group.IsPerfect X)
-    (n : ℕ) : Subgroup.derivedSeries X n = ⊤ := by
-  induction n with
-  | zero => exact Subgroup.derivedSeries_zero X
-  | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact hX.commutator_eq_top
-
 private theorem k891ybarqs_Y_map_mk_eq {G : Type} [Group G] [Finite G] (L S : Subgroup G)
     (Ys : Subgroup (R891Star (R891H L S) (R891Z L S))) (hYs : CFSG.Open.IsQuasisimple ↥Ys) :
     ((R891Y (R891H L S) (R891Z L S) Ys).subgroupOf (R891H L S)).map
@@ -184,7 +132,7 @@ private theorem k891ybarqs_Y_map_mk_eq {G : Type} [Group G] [Finite G] (L S : Su
   have hperf : (CFSG.perfectResidual ↥P).map g = ⊤ := by
     obtain ⟨N, hN, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥P)
     rw [hN, Subgroup.map_derivedSeries_eq hg N]
-    exact k891ybarqs_derivedSeries_eq_top ⟨hYs.1⟩ N
+    exact derivedSeries_eq_top_of_perfect ⟨hYs.1⟩ N
   calc ((R891Y H Z Ys).subgroupOf H).map (QuotientGroup.mk' Ker)
       = (DerInf8 P).map (QuotientGroup.mk' Ker) := by rw [hY1, hsub]
     _ = ((CFSG.perfectResidual ↥P).map P.subtype).map (QuotientGroup.mk' Ker) := rfl
@@ -196,34 +144,6 @@ private theorem k891ybarqs_Y_map_mk_eq {G : Type} [Group G] [Finite G] (L S : Su
     _ = (⊤ : Subgroup ↥Ys).map Ys.subtype := by rw [hperf]
     _ = Ys := le_antisymm (Subgroup.map_subtype_le (H := Ys) (K := ⊤))
           (fun y hy => Subgroup.mem_map.mpr ⟨⟨y, hy⟩, Subgroup.mem_top _, rfl⟩)
-
-private theorem k891ybarqs_Y_subnormal_H {G : Type} [Group G] [Finite G] (L S : Subgroup G)
-    (Ys : Subgroup (R891Star (R891H L S) (R891Z L S)))
-    (hcomp : CFSG.Open.IsSubnormal Ys ⊤) :
-    CFSG.Open.IsSubnormal (R891Y (R891H L S) (R891Z L S) Ys) (R891H L S) := by
-  let H := R891H L S
-  let Z := R891Z L S
-  let Ker : Subgroup ↥H := R891Ker H Z
-  let P : Subgroup ↥H := Ys.comap (QuotientGroup.mk' Ker)
-  let Y1 : Subgroup G := P.map H.subtype
-  let Y : Subgroup G := R891Y H Z Ys
-  have hYeq : Y = DerInf8 Y1 := rfl
-  have hPsub : CFSG.Open.IsSubnormal P ⊤ := by
-    have := CFSG.Open.IsSubnormal.comap (f := QuotientGroup.mk' Ker) hcomp
-    rwa [Subgroup.comap_top] at this
-  have hY1subH : CFSG.Open.IsSubnormal Y1 H := by
-    have h := CFSG.Open.IsSubnormal.map H.subtype hPsub
-    rw [Subgroup.map_top, Subgroup.range_subtype] at h
-    exact h
-  have hYY1 : Y ≤ Y1 := by rw [hYeq]; exact k891ybarqs_derInf8_le Y1
-  have hYnorm : (Y.subgroupOf Y1).Normal := by
-    have heq : Y.subgroupOf Y1 = CFSG.perfectResidual ↥Y1 := by
-      change Y.comap Y1.subtype = CFSG.perfectResidual ↥Y1
-      rw [show Y = (CFSG.perfectResidual ↥Y1).map Y1.subtype from rfl,
-        Subgroup.comap_map_eq_self_of_injective Y1.subtype_injective]
-    rw [heq]
-    infer_instance
-  exact CFSG.Open.IsSubnormal.step hYY1 hYnorm hY1subH
 
 private theorem k891ybarqs_pPrimeCore_Y_map_le_H {G : Type} [Group G] [Finite G]
     (L S : Subgroup G) (Ys : Subgroup (R891Star (R891H L S) (R891Z L S)))
@@ -336,35 +256,6 @@ private theorem k891ybarqs_fY_surjective {G : Type} [Group G] [Finite G] (L S : 
     Subtype.ext rfl]
   exact hxy
 
-private theorem k891ybarqs_comm_Ker_le_OH {G : Type} [Group G] [Finite G] (L S : Subgroup G) :
-    ⁅R891Ker (R891H L S) (R891Z L S), ⊤⁆ ≤ CFSG.pPrimeCore 3 ↥(R891H L S) := by
-  let H := R891H L S
-  let Z := R891Z L S
-  let OH : Subgroup ↥H := CFSG.pPrimeCore 3 ↥H
-  let Zh : Subgroup ↥H := Z.subgroupOf H
-  have hOHn : OH.Normal := inferInstance
-  have hZhn : Zh.Normal := Subgroup.normal_of_le_center (k891ybarqs_Z_le_center_H L S)
-  have hsupn : (OH ⊔ Zh).Normal := Subgroup.sup_normal OH Zh
-  have hKer_le : R891Ker H Z ≤ OH ⊔ Zh := by
-    refine Subgroup.normalClosure_le_normal (N := OH ⊔ Zh) ?_
-    intro x hx
-    rcases hx with hx | hx
-    · exact Subgroup.mem_sup_left hx
-    · exact Subgroup.mem_sup_right hx
-  have hZh_comm : ⁅Zh, (⊤ : Subgroup ↥H)⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro z hz
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact Subgroup.mem_center_iff.mp (k891ybarqs_Z_le_center_H L S hz) w
-  calc ⁅R891Ker H Z, (⊤ : Subgroup ↥H)⁆ ≤ ⁅OH ⊔ Zh, (⊤ : Subgroup ↥H)⁆ :=
-        Subgroup.commutator_mono hKer_le le_rfl
-    _ = ⁅OH, (⊤ : Subgroup ↥H)⁆ ⊔ ⁅Zh, (⊤ : Subgroup ↥H)⁆ :=
-        Subgroup.commutator_sup_right OH Zh (⊤ : Subgroup ↥H)
-    _ ≤ OH ⊔ ⊥ := sup_le_sup (Subgroup.commutator_le_left OH (⊤ : Subgroup ↥H))
-        (le_of_eq hZh_comm)
-    _ = OH := sup_bot_eq OH
-
 private theorem k891ybarqs_O_le_fY_ker {G : Type} [Group G] [Finite G] (L S : Subgroup G)
     (Ys : Subgroup (R891Star (R891H L S) (R891Z L S)))
     (hYs : CFSG.Open.IsQuasisimple ↥Ys)
@@ -436,7 +327,7 @@ theorem s891_ybar_qs {G : Type} [Group G] [Finite G] (D : Data G) (L S R : Subgr
   let Y : Subgroup G := R891Y H Z Ys
   let O : Subgroup ↥Y := CFSG.pPrimeCore 3 ↥Y
   have hYs_open : CFSG.Open.IsQuasisimple ↥Ys := hY.comp.2.2
-  have hYs_native : CFSG.IsQuasisimple ↥Ys := k891ybarqs_native_of_open hYs_open
+  have hYs_native : CFSG.IsQuasisimple ↥Ys := Quasithin.E2.isQuasisimple_of_open hYs_open
   have hsub : CFSG.Open.IsSubnormal Y H := k891ybarqs_Y_subnormal_H L S Ys hY.comp.2.1
   have hO_le : O ≤ (k891ybarqs_fY L S Ys hYs_open).ker :=
     k891ybarqs_O_le_fY_ker L S Ys hYs_open hsub
@@ -448,7 +339,7 @@ theorem s891_ybar_qs {G : Type} [Group G] [Finite G] (D : Data G) (L S R : Subgr
     rw [show fbar (QuotientGroup.mk' O x) = k891ybarqs_fY L S Ys hYs_open x from
       QuotientGroup.lift_mk' O (φ := k891ybarqs_fY L S Ys hYs_open) hO_le x]
     exact hx
-  have hperfY : Group.IsPerfect ↥Y := k891ybarqs_derInf8_perfect (k891ybarqs_Y1 L S Ys)
+  have hperfY : Group.IsPerfect ↥Y := isPerfect_derInf8 (k891ybarqs_Y1 L S Ys)
   have hperfYbar : Group.IsPerfect (↥Y ⧸ O) :=
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective O)
   have hfbar_ker : fbar.ker ≤ center (↥Y ⧸ O) :=
@@ -469,14 +360,14 @@ theorem s891_ybar_qs {G : Type} [Group G] [Finite G] (D : Data G) (L S R : Subgr
     ⟨hqbar_native.1.commutator_eq_top, hqbar_native.2.1⟩
   have hsimpleYs : IsSimpleGroup (↥Ys ⧸ center ↥Ys) := hYs_open.2
   have hcatYs : CFSG.Open.IsCatalogGroup (↥Ys ⧸ center ↥Ys) :=
-    CFSG.KCore.KProperNonab.catalogue_of_surjective CFSG.Open.isCatalogGroup_isoInvariant
+    CFSG.KCore.KProperNonab.catalogue_of_surjective GLTheoremA.H248.isoInvariant_isCatalogGroup
       D.standing.kProper Y (k891ybarqs_Y_ne_top D L S hbasic Ys)
-      (k891ybarqs_nonabelian_of_open_quasisimple hYs_open)
+      (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hYs_open)
       ((QuotientGroup.mk' (center ↥Ys)).comp (k891ybarqs_fY L S Ys hYs_open))
       ((QuotientGroup.mk'_surjective (center ↥Ys)).comp
         (k891ybarqs_fY_surjective L S Ys hYs_open))
   have hcat : CFSG.Open.IsCatalogGroup ((↥Y ⧸ O) ⧸ center (↥Y ⧸ O)) :=
-    CFSG.Open.isCatalogGroup_isoInvariant e hcatYs
+    GLTheoremA.H248.isoInvariant_isCatalogGroup e hcatYs
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hObar : CFSG.pPrimeCore 3 (↥Y ⧸ O) = ⊥ :=
     CFSG.pPrimeCore_quotient_eq_bot (p := 3) Nat.prime_three

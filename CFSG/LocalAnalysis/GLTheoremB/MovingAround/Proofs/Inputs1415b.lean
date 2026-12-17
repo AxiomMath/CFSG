@@ -98,6 +98,18 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 public import Certificates.Certificate41501
 public import Certificates.Data.TabCo1ThreeE
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDL227
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
+import Certificates.Kernel.B3S3.M24Facts
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -116,7 +128,7 @@ theorem alt7_not_spor (hOrd : CFSG.HardMathSupport.Solomon.Coordinator.SporadicO
     (S : TauCeti.SporadicName) : IsEmpty (alternatingGroup (Fin 7) ≃* (TauCeti.CFSGIndex.sporadic S).Group) := by
   refine ⟨fun e => ?_⟩
   have h := Nat.card_congr e.toEquiv
-  rw [card_alt 7 (by norm_num), hOrd S] at h
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num), hOrd S] at h
   revert h
   cases S <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.sporOrd, Nat.factorial, orderJ3, orderJ4,
     orderRu, orderON, orderCo1, orderFi23, orderFi24Prime, orderHN, orderLy, orderTh,
@@ -126,13 +138,13 @@ theorem not_leafType_alt7 (hnl : Prop1116Design.InputAltNotLie) (e : T ≃* alte
     ¬ LeafType 3 T := by
   rintro (⟨hC, -, -⟩ | ⟨n, hn5, -, h3n, ⟨f⟩⟩)
   · rcases alt_chev_degree hnl (by norm_num) e hC with h | h | h <;> omega
-  · have h7 : 7 = n := Prop1116Design.alt_iso_degree (by norm_num) hn5 (e.symm.trans f)
+  · have h7 : 7 = n := Prop95Iv.alt_deg_eq (by norm_num) hn5 (e.symm.trans f)
     subst h7
     omega
 
 theorem not_isA6At_alt7 (e : T ≃* alternatingGroup (Fin 7)) {p : ℕ} : ¬ IsA6At p T := by
   rintro ⟨-, ⟨f⟩⟩
-  have := Prop1116Design.alt_iso_degree (by norm_num) (by norm_num) (e.symm.trans f)
+  have := Prop95Iv.alt_deg_eq (by norm_num) (by norm_num) (e.symm.trans f)
   omega
 
 theorem not_goodSpor_alt7 (hnl : Prop1116Design.InputAltNotLie)
@@ -288,11 +300,11 @@ theorem sporNoAltDown37_M24 (hBr : SporadicBridges) :
   intro x hx hx3 hdvd
   obtain ⟨c, hc, hcard⟩ := check_card_sound CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m24S3Data
     CFSG.HardMathSupport.Solomon.Coordinator.rep_m24A CFSG.HardMathSupport.Solomon.Coordinator.rep_m24B
-    Certificates.certificate13512 x hx hx3
+    CertificateChecks.KernelB3S3.M24.m24_ok x hx hx3
   have hcases : ∀ c < CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m24S3Data.cases.size,
       ¬ 7560 ∣ CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m24S3Data.cases[c]!.card := by
     decide +kernel
-  rw [card_alt 7 (by norm_num)] at hdvd
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hdvd
   have h7 : 3 * (Nat.factorial 7 / 2) = 7560 := by decide
   rw [h7] at hdvd
   exact hcases c hc (hcard ▸ hdvd)
@@ -311,7 +323,7 @@ theorem sporNoAltDown37_J2
   have hcases : ∀ c < CFSG.HardMathSupport.Solomon.Coordinator.B3S3.j2S3Data.cases.size,
       ¬ 7560 ∣ CFSG.HardMathSupport.Solomon.Coordinator.B3S3.j2S3Data.cases[c]!.card := by
     decide +kernel
-  rw [card_alt 7 (by norm_num)] at hdvd
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hdvd
   have h7 : 3 * (Nat.factorial 7 / 2) = 7560 := by decide
   rw [h7] at hdvd
   exact hcases c hc (hcard ▸ hdvd)
@@ -323,39 +335,13 @@ theorem sporNoAltDown37_Ru
     (centNoAlt_of_card Nat.prime_three ?_)
   intro r hr hdvd
   obtain ⟨c, hc⟩ := CFSG.EvenSporadicStandard.RuStd.S2.exists_conj_ruThree r hr
-  rw [← CFSG.HardMathSupport.Solomon.Coordinator.centralizer_singleton_eq_of_zpowers_eq hc,
-    ← MulAut.conj_apply, ← CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [← centralizer_eq_of_zpowers_eq hc,
+    ← MulAut.conj_apply, ← map_centralizer_singleton_eq,
     Subgroup.card_map_of_injective (MulAut.conj c).injective,
-    CFSG.EvenSporadicStandard.RuStd.S2.card_centralizer_ruThreeX0, card_alt 7 (by norm_num)] at hdvd
+    CFSG.EvenSporadicStandard.RuStd.S2.card_centralizer_ruThreeX0, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hdvd
   have h7 : 3 * (Nat.factorial 7 / 2) = 7560 := by decide
   rw [h7] at hdvd
   exact absurd (Nat.le_of_dvd (by norm_num) hdvd) (by norm_num)
-
-theorem eq_bot_of_perfect_of_le_center {X : Type*} [Group X] {A B : Subgroup X}
-    (hA : ⁅A, A⁆ = A) (h : A ≤ (Subgroup.center ↥B).map B.subtype) : A = ⊥ := by
-  have hcomm : ⁅A, A⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    obtain ⟨z, hz, rfl⟩ := h ha
-    obtain ⟨w, -, rfl⟩ := h hb
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz w)
-  rw [← hA, hcomm]
-
-theorem isSubnormal_eq_or_le_center {X : Type*} [Group X] {A B : Subgroup X}
-    (h : IsSubnormal A B) (hB : CFSG.IsQuasisimple ↥B) :
-    A = B ∨ A ≤ (Subgroup.center ↥B).map B.subtype := by
-  induction h with
-  | refl A => exact Or.inl rfl
-  | step hAM hn _ ih =>
-    rename_i A M
-    rcases ih hB with hMB | hM
-    · subst hMB
-      rcases CFSG.LocalCores.quasisimple_normal_subgroups hB hn with h | h
-      · exact Or.inl (le_antisymm hAM (Subgroup.subgroupOf_eq_top.mp h))
-      · exact Or.inr fun x hx => ⟨⟨x, hAM hx⟩, h hx, rfl⟩
-    · exact Or.inr (hAM.trans hM)
 
 theorem card_le_of_quasisimple {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {C I : Subgroup X} (hC : CFSG.IsQuasisimple ↥C) (hI : GLAPComponent p C I) :
@@ -363,7 +349,7 @@ theorem card_le_of_quasisimple {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p
   have hperf : ⁅I, I⁆ = I := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hI
   have hne : I ≠ ⊥ := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_ne_bot' hI
   have hIC : I = C := by
-    rcases isSubnormal_eq_or_le_center hI.2.1 hC with h | h
+    rcases ClassicalInvolution.ModelFacts.eq_or_le_center_of_isSubnormal hI.2.1 hC with h | h
     · exact h
     · exact absurd (eq_bot_of_perfect_of_le_center hperf h) hne
   refine ⟨hIC, ?_⟩
@@ -408,7 +394,7 @@ theorem cent_facts_of_model {S G₀ : Type} [Group S] [Group G₀] {H : Subgroup
   have hcs : Nat.card ↥(Subgroup.centralizer ({φ s} : Set ↥H)) = N := hφ ▸ hc
   let ψ : ↥(Subgroup.centralizer ({s} : Set S)) ≃* ↥(Subgroup.centralizer ({φ s} : Set ↥H)) :=
     (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).trans
-      (MulEquiv.subgroupCongr (CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv φ s))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ s))
   refine ⟨CFSG.IsQuasisimple.of_mulEquiv ψ hqs, ?_, ?_⟩
   · rw [← hzs, ← Subgroup.map_center_eq ψ, Subgroup.card_map_of_injective ψ.injective]
   · rw [← hcs]
@@ -423,7 +409,7 @@ theorem centNoAlt37_of_quasisimple_cents {S : Type} [Group S] [Finite S]
   obtain ⟨hq, hz, hc⟩ := h s hs
   refine ⟨fun e => ?_⟩
   obtain ⟨-, hle⟩ := card_le_of_quasisimple Nat.prime_three hq hI
-  rw [hc, hz, Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)] at hle
+  rw [hc, hz, Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hle
   exact absurd hle (by decide)
 
 theorem sporNoAltDown37_J4
@@ -476,12 +462,12 @@ theorem card_facts_of_alt7 {G : Type} [Group G] [Finite G] {C K : Subgroup G}
       ¬ 11 ∣ Nat.card ↥K := by
   have hKcard : Nat.card ↥K = Nat.card ↥(Subgroup.center ↥K) * 2520 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥K),
-      Nat.card_congr eK.toEquiv, card_alt 7 (by norm_num), mul_comm]
+      Nat.card_congr eK.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num), mul_comm]
     rfl
   have hcomp := glaPComponent_of_isComponentOf_of_core_eq_bot hO hK
   have hcore := YS08.glaPPrimeCore_eq_bot_of_glaPComponent hO hcomp
   have hZ3 : IsPGroup 3 ↥(Subgroup.center ↥K) :=
-    AltFacts2.isPGroup_center_of_core_eq_bot Nat.prime_three hcore
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hcore
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := hZ3.exists_card_eq
   refine ⟨hKcard, ?_, ?_⟩
@@ -535,25 +521,19 @@ theorem false_of_alt7_of_invertedByTwoA {G : Type} [Group G] (hE : MonsterExiste
 
 end Inverted
 
-theorem card_mulAut_alt7 : Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7 (by norm_num)
-      (by norm_num))), Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 section ThreeB
 
 theorem false_of_alt7_tbw (K : Subgroup Gmat)
     (hK : IsComponentOf K (Subgroup.centralizer ({CFSG.AGLEmbedding.Norton.MON5_7.tbw} : Set Gmat)))
     (eK : (↥K ⧸ Subgroup.center ↥K) ≃* alternatingGroup (Fin 7)) : False := by
-  have : Finite Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   rw [← CFSG.HardMathSupport.MathTwE6.M3BIrr.centralizer_zpowers_tbw] at hK
   have h9 : 9 ∣ (Subgroup.center ↥K).index := by
-    rw [Subgroup.index, Nat.card_congr eK.toEquiv, card_alt 7 (by norm_num)]
+    rw [Subgroup.index, Nat.card_congr eK.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     decide
   have h12 := CFSG.HardMathSupport.MathTwE6.M3BIrr.components_dvd_card_mulAut_of_certificates K hK h9
   have hA := CFSG.HardMathSupport.MathTwE6.M3BIrr.card_mulAut_dvd_of_perfect hK.2.2.1
-  rw [Nat.card_congr (MulAut.congr eK).toEquiv, card_mulAut_alt7] at hA
+  rw [Nat.card_congr (MulAut.congr eK).toEquiv, EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven] at hA
   have := h12.trans hA
   norm_num at this
 
@@ -572,7 +552,7 @@ theorem centNoAlt37_gmat
     CentNoAlt 3 7 Gmat := by
   intro s hs I hI
   refine ⟨fun e => ?_⟩
-  have : Finite Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hO := hOm s hs
   have hK := YS08.isComponentOf_of_glaPComponent' hO hI
   have hcore := YS08.glaPPrimeCore_eq_bot_of_glaPComponent hO hI
@@ -583,7 +563,7 @@ theorem centNoAlt37_gmat
     exact false_of_alt7_of_invertedByTwoA hE (bmInv_orderOf_map φ hs) (hinv.map φ) hK'
       ((centerQuotEquiv (I.equivMapOfInjective φ.toMonoidHom φ.injective)).symm.trans eK)
   · obtain ⟨c, hc⟩ := isConj_iff.1 (hCls s hs hinv)
-    have hK' := CFSG.Goldschmidt.G310.isComponentOf_map_mulEquiv (MulAut.conj c) hK
+    have hK' := Goldschmidt.G37.open_isComponentOf_map (MulAut.conj c) hK
     rw [CFSG.HardMathSupport.MathTwE6.M3BIrr.map_conj_centralizer, hc] at hK'
     exact false_of_alt7_tbw _ hK'
       ((centerQuotEquiv (I.equivMapOfInjective _ (MulAut.conj c).injective)).symm.trans eK)
@@ -642,7 +622,7 @@ section MCat
 open CFSG.Monster.Generated CFSG.Monster.Existence CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 
 theorem sporNoAltDown37_M : SporNoAltDown 3 7 .M := by
-  have : Finite Gmat := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨e1⟩ : Nonempty (Gmat ≃* (TauCeti.CFSGIndex.sporadic .M).Group) :=
     CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   have hOm : OPrimeCoreTrivialAt 3 Gmat :=
@@ -764,7 +744,7 @@ section Certified37
 theorem facts37_holds
     : Facts37 where
   ord := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-  br := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  br := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   out := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   altNotLie := AltFacts4.inputAltNotLie_holds
   chev := fun r => CFSG.LocalAnalysis.GLTheoremA.kdChevDownQ_three_of_lieComp
@@ -778,15 +758,15 @@ theorem facts37_holds
   th := leafShape_Th
   suz := centShapeSplit_Suz
   ly := tabLy_centShapeRk CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   on := onThree_centShapeRk
   mcl := mcl_constrainedShape_three CFSG.HardMathSupport.Timmesfeld.SporadicBalance.oPrimeCoreTrivialAt_McL
-  m24 := sporNoAltDown37_M24 CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
-  j2 := sporNoAltDown37_J2 CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
-  ru := sporNoAltDown37_Ru CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
-  j4 := sporNoAltDown37_J4 CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  m24 := sporNoAltDown37_M24 RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
+  j2 := sporNoAltDown37_J2 RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
+  ru := sporNoAltDown37_Ru RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
+  j4 := sporNoAltDown37_J4 RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   m := sporNoAltDown37_M
-  b := sporNoAltDown37_B CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  b := sporNoAltDown37_B RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   b3 := tabBThreeBNoComp_of_kGroup
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
@@ -794,8 +774,8 @@ theorem facts37_holds
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
-  co1 := TabCo1.centShapeRk_Co1_three CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
+  co1 := TabCo1.centShapeRk_Co1_three RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   he := heNoAltSevenDown_holds
 
 theorem input14_15_3_holds_of_co1
@@ -833,13 +813,13 @@ theorem two_lt_kLevel_alt (hnl : Prop1116Design.InputAltNotLie) (hOrd : Sporadic
     cases i with
     | cyclic q hq => exact hi.elim
     | alternating n hn =>
-      have hmn : m = n := Prop1116Design.alt_iso_degree hm hn g
+      have hmn : m = n := Prop95Iv.alt_deg_eq hm hn g
       subst hmn
       exact hk2 hi
     | lie idx => exact (hnl m idx hm).false g
     | sporadic t =>
       have h1 := Nat.card_congr g.toEquiv
-      rw [card_alt m (by omega), hOrd t] at h1
+      rw [Quasithin.Vol2.Ch10.SecA.card_alt m (by omega), hOrd t] at h1
       exact hspor t h1
   unfold kLevel
   rw [ite_eq_right hC, ite_eq_right hK2]
@@ -854,7 +834,7 @@ theorem sporNoAltDown_of_downLe {p m : ℕ} (hp : p.Prime) {name : TauCeti.Spora
   obtain ⟨hI', ⟨g⟩⟩ := comp_transport hp f hI
   have hs' : f s ^ p = 1 := by rw [← map_pow, ← hs, pow_orderOf_eq_one, map_one]
   have hα : MulAut.conj (f s) ^ p = 1 := by rw [← map_pow, hs', map_one]
-  have h := hD (MulAut.conj (f s)) hα (I.map f.toMonoidHom) (by rw [fixSubgroup_conj]; exact hI')
+  have h := hD (MulAut.conj (f s)) hα (I.map f.toMonoidHom) (by rw [GLTheoremA.u42_fix_conj]; exact hI')
   rw [CFSG.LocalAnalysis.GLTheoremA.KDSpor.kLevel_congr (g.symm.trans e) p] at h
   omega
 
@@ -943,72 +923,6 @@ theorem lt_mul_half_factorial {p k m B : ℕ} (hkm : k ≤ m) (h : B < p * (k.fa
     B < p * (m.factorial / 2) :=
   lt_of_lt_of_le h (Nat.mul_le_mul_left p (half_factorial_le hkm))
 
-theorem half_factorial_dvd {k m : ℕ} (hk : 2 ≤ k) (hkm : k ≤ m) :
-    k.factorial / 2 ∣ m.factorial / 2 := by
-  obtain ⟨t, ht⟩ := Nat.factorial_dvd_factorial hkm
-  obtain ⟨u, hu⟩ := Nat.dvd_factorial (by norm_num : 0 < 2) hk
-  refine ⟨t, ?_⟩
-  rw [ht, hu, mul_assoc, Nat.mul_div_cancel_left _ (by norm_num), Nat.mul_div_cancel_left _ (by norm_num)]
-
-theorem prime_dvd_half_factorial {r m : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrm : r ≤ m) :
-    r ∣ m.factorial / 2 := by
-  have h1 : r ∣ m.factorial := Nat.dvd_factorial hr.pos hrm
-  have h2 : 2 ∣ m.factorial := Nat.dvd_factorial (by norm_num) (le_trans hr.two_le hrm)
-  have h3 : m.factorial = 2 * (m.factorial / 2) := (Nat.mul_div_cancel' h2).symm
-  rw [h3] at h1
-  exact (Nat.Coprime.dvd_of_dvd_mul_left ((Nat.coprime_primes hr Nat.prime_two).2 hr2) h1)
-
-theorem orderOf_inv_mul_mul' {G : Type*} [Group G] (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have := (MulAut.conj g⁻¹ : G ≃* G).orderOf_eq x
-  rwa [MulAut.conj_apply, inv_inv] at this
-
-theorem card_centralizer_subgroup {G₀ : Type*} [Group G₀] (P : Subgroup G₀) (s : ↥P) :
-    Nat.card (Subgroup.centralizer ({s} : Set ↥P)) =
-      Nat.card ↥(Subgroup.centralizer ({(s : G₀)} : Set G₀) ⊓ P) := by
-  refine Nat.card_congr
-    { toFun := fun c => ⟨((c : ↥P) : G₀), Subgroup.mem_inf.2 ⟨?_, (c : ↥P).2⟩⟩
-      invFun := fun c => ⟨⟨c, (Subgroup.mem_inf.1 c.2).2⟩, ?_⟩
-      left_inv := fun c => rfl
-      right_inv := fun c => rfl }
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-    exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val h)
-  · exact Subgroup.mem_centralizer_singleton_iff.2
-      (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 c.2).1))
-
-theorem card_centralizer_inf_conj_mem {G₀ : Type*} [Group G₀] (K : Subgroup G₀) {c : G₀}
-    (hc : c ∈ K) (x : G₀) :
-    Nat.card ↥(Subgroup.centralizer ({c * x * c⁻¹} : Set G₀) ⊓ K) =
-      Nat.card ↥(Subgroup.centralizer ({x} : Set G₀) ⊓ K) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨c⁻¹ * y * c, ?_⟩
-      invFun := fun y => ⟨c * y * c⁻¹, ?_⟩
-      left_inv := fun y => Subtype.ext (by simp only; group)
-      right_inv := fun y => Subtype.ext (by simp only; group) }
-  · obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 y.2
-    refine Subgroup.mem_inf.2 ⟨?_, K.mul_mem (K.mul_mem (K.inv_mem hc) h2) hc⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-    calc c⁻¹ * (y : G₀) * c * x = c⁻¹ * ((y : G₀) * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * (y : G₀)) * c := by rw [h1]
-      _ = x * (c⁻¹ * (y : G₀) * c) := by group
-  · obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 y.2
-    refine Subgroup.mem_inf.2 ⟨?_, K.mul_mem (K.mul_mem hc h2) (K.inv_mem hc)⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-    calc c * (y : G₀) * c⁻¹ * (c * x * c⁻¹) = c * ((y : G₀) * x) * c⁻¹ := by group
-      _ = c * (x * (y : G₀)) * c⁻¹ := by rw [h1]
-      _ = c * x * c⁻¹ * (c * (y : G₀) * c⁻¹) := by group
-
-theorem centralizer_eq_of_zpowers_eq' {G : Type*} [Group G] {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have key : ∀ x y : G, Subgroup.zpowers x ≤ Subgroup.zpowers y →
-      Subgroup.centralizer ({y} : Set G) ≤ Subgroup.centralizer ({x} : Set G) := by
-    intro x y hxy c hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hxy (Subgroup.mem_zpowers x))
-    rw [← hk]
-    exact ((show Commute c y from hc).zpow_right k).eq
-  exact le_antisymm (key b a h.ge) (key a b h.le)
-
 theorem card_centralizer_le_of_lines {G₀ : Type*} [Group G₀] [Finite G₀] {P R Q : Subgroup G₀}
     {p k B : ℕ} [Fact p.Prime] (hPR : P ≤ R) (hQP : Q ≤ P)
     (hsyl : ∃ S : Sylow p ↥P, (S : Subgroup ↥P) = Q.subgroupOf P) {L : Fin k → G₀}
@@ -1025,16 +939,16 @@ theorem card_centralizer_le_of_lines {G₀ : Type*} [Group G₀] [Finite G₀] {
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQP).toEquiv).symm
   have hso : orderOf (s : G₀) = p := by rw [Subgroup.orderOf_coe]; exact hs
   obtain ⟨g, hgP, hgQ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQP hQfull s.2 hso
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQfull s.2 hso
   set t := g⁻¹ * (s : G₀) * g with htdef
-  have hto : orderOf t = p := by rw [htdef, orderOf_inv_mul_mul', hso]
+  have hto : orderOf t = p := by rw [htdef, orderOf_conj_inv, hso]
   have hmem : Subgroup.zpowers t ∈ {H : Subgroup G₀ | H ≤ Q ∧ Nat.card H = p} :=
     ⟨(Subgroup.zpowers_le).2 hgQ, by rw [Nat.card_zpowers, hto]⟩
   rw [hlines] at hmem
   obtain ⟨j, hj⟩ := hmem
   have hcent : Subgroup.centralizer ({t} : Set G₀) = Subgroup.centralizer ({L j} : Set G₀) :=
-    (centralizer_eq_of_zpowers_eq' hj).symm
-  rw [card_centralizer_subgroup P s]
+    (centralizer_eq_of_zpowers_eq hj).symm
+  rw [card_centralizer_subgroup_eq P s]
   have hs' : (s : G₀) = g * t * g⁻¹ := by rw [htdef]; group
   rw [hs', card_centralizer_inf_conj_mem P hgP t, hcent]
   exact (Subgroup.card_le_of_le (inf_le_inf_left _ hPR)).trans (hB j)
@@ -1051,7 +965,7 @@ theorem sporNoAltDown_of_lines {name : TauCeti.SporadicName} {p m k B : ℕ} (hp
   refine sporNoAltDown_of_subgroup_model hp e (centNoAlt_of_card hp fun s hs hdvd => ?_)
   have h1 := card_centralizer_le_of_lines hPR hQP hsyl hlines hB s hs
   have h2 := Nat.le_of_dvd Nat.card_pos hdvd
-  rw [card_alt m hm] at h2
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt m hm] at h2
   omega
 
 theorem card_inf_le_of_transporter {G₀ : Type*} [Group G₀] {R : Subgroup G₀} {x y h : G₀}
@@ -1061,49 +975,15 @@ theorem card_inf_le_of_transporter {G₀ : Type*} [Group G₀] {R : Subgroup G�
   rw [← hc, card_centralizer_inf_conj_mem R hh x]
   exact hx
 
-theorem exists_conj_of_pair {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime] {x y z : G}
-    (hcomm : x * y = y * x) (hx : x ^ p = 1) (hy : y ^ p = 1) (hx1 : x ≠ 1)
-    (hpow : ∀ k < p, y ≠ x ^ k) (hfac : (Nat.card G).factorization p = 2)
-    (hconj : ∀ i j : ℕ, i < p → j < p → i + j ≠ 0 → ∃ m : G, m * (x ^ i * y ^ j) = z * m)
-    (s : G) (hs : orderOf s = p) : ∃ c : G, c * s * c⁻¹ = z := by
-  have hG : ¬ p ^ 3 ∣ Nat.card G := by
-    intro h
-    have h0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
-    have := (hp.out.pow_dvd_iff_le_factorization h0).1 h
-    omega
-  have hQ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair.card_closure_pair_eq_sq
-    hcomm hx hy hx1 hpow hG
-  have hQfull : Nat.card (Subgroup.closure ({x, y} : Set G)) =
-      p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
-    rw [hQ, Subgroup.card_top, hfac]
-  obtain ⟨g, -, hgQ⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full
-    le_top hQfull (Subgroup.mem_top s) hs
-  obtain ⟨i, hi, j, hj, hw⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair.exists_pow_mul_pow_of_mem
-      hp.out.pos hcomm hx hy hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul', hs]
-  have hij : i + j ≠ 0 := by
-    intro h0
-    have hi0 : i = 0 := by omega
-    have hj0 : j = 0 := by omega
-    rw [hi0, hj0, pow_zero, pow_zero, mul_one] at hw
-    rw [hw, orderOf_one] at hwo
-    exact hp.out.one_lt.ne hwo
-  obtain ⟨m, hm⟩ := hconj i j hi hj hij
-  refine ⟨m * g⁻¹, ?_⟩
-  rw [← hw] at hm
-  calc (m * g⁻¹) * s * (m * g⁻¹)⁻¹ = (m * (g⁻¹ * s * g)) * m⁻¹ := by group
-    _ = z := by rw [hm]; group
-
 theorem centNoAlt_of_reps {p m B : ℕ} (hp : p.Prime) (hm : 2 ≤ m) {Q : Type} [Group Q] [Finite Q]
     (h : ∀ s : Q, orderOf s = p → ∃ c z : Q, c * s * c⁻¹ = z ∧
       Nat.card (Subgroup.centralizer ({z} : Set Q)) ≤ B)
     (hBm : B < p * (m.factorial / 2)) : CentNoAlt p m Q := by
   refine centNoAlt_of_card hp fun s hs hdvd => ?_
   obtain ⟨c, z, hz, hb⟩ := h s hs
-  rw [← hz, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj_eq] at hb
+  rw [← hz, natCard_centralizer_conj] at hb
   have h2 := Nat.le_of_dvd Nat.card_pos hdvd
-  rw [card_alt m hm] at h2
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt m hm] at h2
   omega
 
 theorem exists_orderOf_mul_of_comp {T : Type} [Group T] [Finite T] {p r m : ℕ} (hp : p.Prime)
@@ -1114,7 +994,7 @@ theorem exists_orderOf_mul_of_comp {T : Type} [Group T] [Finite T] {p r m : ℕ}
   have : Fact r.Prime := ⟨hr⟩
   have hcard : Nat.card (PSimple p I) ∣ Nat.card I :=
     (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
-  rw [Nat.card_congr e.toEquiv, card_alt m hm] at hcard
+  rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt m hm] at hcard
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' r (hrm.trans hcard)
   have hcomm : Commute s (u : T) :=
     (Subgroup.mem_centralizer_singleton_iff.1 (hI.1 u.2)).symm
@@ -1138,9 +1018,9 @@ theorem card_centralizer_le_of_census {S : Type*} [Group S] [Finite S] {p n B : 
     (hconj : ∀ k < n, c k * x k = t k * c k) (ht : ∀ k, orderOf (t k) = p)
     (hB : ∀ k, Nat.card (Subgroup.centralizer ({t k} : Set S)) ≤ B)
     (s : S) (hs : orderOf s = p) : Nat.card (Subgroup.centralizer ({s} : Set S)) ≤ B := by
-  obtain ⟨g, -, hg⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full
+  obtain ⟨g, -, hg⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card
     (le_top : P ≤ ⊤) hP (Subgroup.mem_top s) hs
-  have hy : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul', hs]
+  have hy : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_conj_inv, hs]
   rcases hmem _ hg with h1 | ⟨k, hk, b, hb, hyk⟩
   · rw [h1, orderOf_one] at hy
     exact absurd hy.symm hp.out.one_lt.ne'
@@ -1154,7 +1034,7 @@ theorem card_centralizer_le_of_census {S : Type*} [Group S] [Finite S] {p n B : 
     have hcs : (c k * g⁻¹) * s * (c k * g⁻¹)⁻¹ = t k ^ (b + 1) := by
       rw [← hc]
       group
-    have hcard := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj_eq
+    have hcard := natCard_centralizer_conj
       (c k * g⁻¹) s
     rw [hcs, hC] at hcard
     rw [← hcard]
@@ -1208,14 +1088,14 @@ theorem not_leafType_alt (hnl : Prop1116Design.InputAltNotLie) {p m : ℕ} (hm :
     (hpm : ¬ p ∣ m) {T : Type} [Group T] (e : T ≃* alternatingGroup (Fin m)) : ¬ LeafType p T := by
   rintro (⟨hC, -, -⟩ | ⟨n, hn5, -, hpn, ⟨f⟩⟩)
   · rcases alt_chev_degree hnl (by omega) e hC with h | h | h <;> omega
-  · have hmn : m = n := Prop1116Design.alt_iso_degree (by omega) hn5 (e.symm.trans f)
+  · have hmn : m = n := Prop95Iv.alt_deg_eq (by omega) hn5 (e.symm.trans f)
     subst hmn
     exact hpm hpn
 
 theorem not_isA6At_alt {m : ℕ} (hm : 7 ≤ m) {T : Type} [Group T] (e : T ≃* alternatingGroup (Fin m))
     {p : ℕ} : ¬ IsA6At p T := by
   rintro ⟨-, ⟨f⟩⟩
-  have := Prop1116Design.alt_iso_degree (by omega) (by norm_num) (e.symm.trans f)
+  have := Prop95Iv.alt_deg_eq (by omega) (by norm_num) (e.symm.trans f)
   omega
 
 theorem not_goodSpor_alt (hnl : Prop1116Design.InputAltNotLie)
@@ -1229,7 +1109,7 @@ theorem not_goodSpor_alt (hnl : Prop1116Design.InputAltNotLie)
   · exact not_leafType_alt hnl hm hm8 hpm e h
   · exact not_isA6At_alt hm e h
   · have h1 := Nat.card_congr (e.symm.trans f).toEquiv
-    rw [card_alt m (by omega), hOrd S] at h1
+    rw [Quasithin.Vol2.Ch10.SecA.card_alt m (by omega), hOrd S] at h1
     exact hspor S h1
 
 theorem centNoAlt_of_centShapeMulti {p m : ℕ} (hp : p.Prime) {Q : Type} [Group Q] [Finite Q]
@@ -1350,7 +1230,7 @@ theorem sporNoAltDown5_J2 {m : ℕ} (hm : 7 ≤ m)
   obtain ⟨⟨hQP, -, -, -, hsyl⟩, ⟨hlines, -⟩, hC, hsmall, hbig⟩ :=
     R3E_J2_full_five_centralizer_structure
   refine sporNoAltDown_of_lines Nat.prime_five (by omega)
-    ((hBr .J2).some.symm.trans j2PermEquiv) j2P_le_j2R hQP hsyl hlines (B := 300) (fun i => ?_)
+    ((hBr .J2).some.symm.trans j2PermEquiv) GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hQP hsyl hlines (B := 300) (fun i => ?_)
     (lt_mul_half_factorial hm (by decide))
   rw [inf_comm, ← (hC i).1]
   by_cases hi : i.val = 0 ∨ i.val = 1 ∨ i.val = 4
@@ -1401,13 +1281,13 @@ theorem sporNoAltDown7_Th {m : ℕ} (hm : 9 ≤ m)
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
   have hz := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSeven.card_centralizer_z7_le
   have hcen : ∀ s : ↥J, orderOf s = 7 → ∃ c : ↥J, c * s * c⁻¹ = z7 := by
-    refine exists_conj_of_pair (z := z7) (matJ_injective ?_) h7x h7y hx1 hpow ?_
+    refine HardMathSupport.Dickson.I271.exists_conj_of_pair (z := z7) (matJ_injective ?_) h7x h7y hx1 hpow ?_
       (fun i j hi hj hij => ?_)
     · simp only [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThCent.matJ_mul]
       exact hcomm
     · rw [CFSG.Sporadic.Th.Max3.natCard_J,
         show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-        factorization_pow_mul Nat.prime_seven 2 _ (by norm_num)]
+        factorization_pow_mul' Nat.prime_seven 2 _ (by norm_num)]
     · obtain ⟨m, hm⟩ := thSeven_conj hi hj hij
       refine ⟨m, matJ_injective ?_⟩
       simp only [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThCent.matJ_mul,
@@ -1435,7 +1315,7 @@ theorem sporNoAltDown7_B
   have h3 := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.card_centralizer_seven_three s hs
   have h81 : 3 ^ 4 ∣ Nat.card (Subgroup.centralizer ({s} : Set NativeSporadic.B)) := by
     refine dvd_trans ?_ hdvd
-    rw [card_alt m (by omega)]
+    rw [Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)]
     refine Dvd.dvd.mul_left ?_ 7
     have h9 : (9 : ℕ).factorial / 2 ∣ m.factorial / 2 := by
       obtain ⟨t, ht⟩ := Nat.factorial_dvd_factorial hm
@@ -1490,7 +1370,7 @@ theorem sporNoAltDown7_M
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
     SporNoAltDown 7 m .M := by
   have : Finite CFSG.Monster.Generated.Gmat :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.finite_Gmat
+    CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨e1⟩ : Nonempty (CFSG.Monster.Generated.Gmat ≃* (TauCeti.CFSGIndex.sporadic .M).Group) :=
     CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   exact sporNoAltDown_of_subgroup_model (by norm_num) e1.symm
@@ -1510,10 +1390,10 @@ open CFSG.Open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.
 theorem card_centralizer_seven_GA_le (s : ↥GA) (hs : orderOf s = 7) :
     Nat.card (Subgroup.centralizer ({s} : Set ↥GA)) ≤ 17640 := by
   have hS := Certificates.certificate13696
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hQ : Nat.card P0 = 7 ^ (Nat.card (⊤ : Subgroup ↥GA)).factorization 7 := by
-    rw [card_P0 hS, Subgroup.card_top, factorization_card_GA_seven]
+    rw [card_P0 hS, Subgroup.card_top, CertificateChecks.KernelCo1Seven.val_seven]
     norm_num
   have hsE : Nat.card (Subgroup.centralizer ({sE} : Set ↥GA)) = 17640 :=
     Certificates.certificate13697.1
@@ -1531,12 +1411,12 @@ theorem card_centralizer_seven_GA_le (s : ↥GA) (hs : orderOf s = 7) :
 theorem sporNoAltDown7_Co1 {m : ℕ} (hm : 9 ≤ m)
     (hBr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     SporNoAltDown 7 m .Co1 := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   refine sporNoAltDown_of_subgroup_model (by norm_num) ((hBr .Co1).some.symm.trans co1MatEquiv)
     (centNoAlt_of_card (by norm_num) fun s hs hdvd => ?_)
   have h1 := card_centralizer_seven_GA_le s hs
   have h2 := Nat.le_of_dvd Nat.card_pos hdvd
-  rw [card_alt m (by omega)] at h2
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)] at h2
   have h3 := lt_mul_half_factorial (p := 7) (B := 17640) hm (by decide)
   omega
 
@@ -1548,22 +1428,22 @@ theorem rows1314_holds
     : Rows1314 :=
   ⟨CFSG.LocalAnalysis.GLTheoremA.KDSpor.kdSporRow_HN_five
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     CFSG.LocalAnalysis.GLTheoremA.KDSpor.kdSporRow_Ru_five
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     CFSG.LocalAnalysis.GLTheoremA.KDSpor.kdSporRow_HS_five
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     CFSG.LocalAnalysis.GLTheoremA.KDSpor.kdSporRow_Ly_five
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     CFSG.LocalAnalysis.GLTheoremA.KDSpor.kdSporRow_McL_five
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     CFSG.LocalAnalysis.GLTheoremA.KDSpor.kdSporRow_Th_five
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
     CFSG.LocalAnalysis.GLTheoremA.KDSpor.kdSporRow_ON_seven
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds⟩
 
@@ -1577,7 +1457,7 @@ theorem le_of_mul_half_factorial_dvd {p m k N : ℕ} (hk1 : 1 ≤ k) (hd : p * (
     (hk : ¬ (k + 1).factorial / 2 ∣ N) : m ≤ k := by
   by_contra hmk
   push Not at hmk
-  exact hk ((half_factorial_dvd (by omega) hmk).trans ((Nat.dvd_mul_left _ p).trans hd))
+  exact hk ((factorial_half_dvd (by omega) hmk).trans ((Nat.dvd_mul_left _ p).trans hd))
 
 theorem sq_dvd_mul_half_factorial {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpm : p ≤ m) :
     p ^ 2 ∣ p * (m.factorial / 2) := by
@@ -1633,7 +1513,7 @@ theorem centNoAlt3_B_of_tab (hnl : Prop1116Design.InputAltNotLie)
     · have hm18 : 18 ≤ m := by omega
       have h1 := hA s hs ⟨d, hd, hdk⟩
       have h2 := Nat.le_of_dvd Nat.card_pos (mul_card_alt_dvd Nat.prime_three hs hI e)
-      rw [card_alt m (by omega)] at h2
+      rw [Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)] at h2
       have h4 := lt_mul_half_factorial (p := 3) (B := 387370509926400) hm18 (by decide)
       omega
     · rcases hS s hs d hd hdk with hc | ⟨J, -, hu, hg, -⟩
@@ -1682,7 +1562,7 @@ theorem sporResidualAt_of_open
       CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic name).Group → SporNoAltDown p m name := by
   have hOrd := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
   have hnl := AltFacts4.inputAltNotLie_holds
-  have hBr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hBr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hR := rows1314_holds
   intro p hp hp2 m hm hpm name hK
@@ -1692,7 +1572,7 @@ theorem sporResidualAt_of_open
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have hm10 : 10 ≤ m := by omega
   have h10 : p * ((10 : ℕ).factorial / 2) ∣ sporOrd name :=
-    (Nat.mul_dvd_mul_left p (half_factorial_dvd (by norm_num) hm10)).trans hd
+    (Nat.mul_dvd_mul_left p (factorial_half_dvd (by norm_num) hm10)).trans hd
   have hsq : p ^ 2 ∣ sporOrd name := (sq_dvd_mul_half_factorial hp hp2 hpm).trans hd
   have h10' : (10 : ℕ).factorial / 2 ∣ sporOrd name := (Nat.dvd_mul_left _ p).trans h10
   cases name with
@@ -1858,7 +1738,7 @@ theorem sporResidualAt_of_open
     · have hm21 : m ≤ 21 := by
         by_contra hm22
         push Not at hm22
-        have h22 := (Nat.mul_dvd_mul_left 11 (half_factorial_dvd (by norm_num) hm22)).trans hd
+        have h22 := (Nat.mul_dvd_mul_left 11 (factorial_half_dvd (by norm_num) hm22)).trans hd
         revert h22
         decide +kernel
       exact h.m_11 m hpm hm21 hK

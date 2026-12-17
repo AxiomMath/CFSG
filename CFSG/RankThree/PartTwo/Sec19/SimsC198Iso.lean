@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsC198Defs
 public import CFSG.Foundations.QuasisimpleMulEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.SimsC198
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 variable {S S' : Type} [Group S] [Finite S] [Group S'] [Finite S']
-
-private theorem iso_isSLThreePi {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : Sec4.IsSLThreePi Y) : Sec4.IsSLThreePi Y' := by
-  unfold Sec4.IsSLThreePi Sec4.IsSLThreePiAt at h ⊢
-  obtain ⟨q, K, hK, hfin, hcase⟩ := h
-  refine ⟨q, K, hK, hfin, ?_⟩
-  rcases hcase with ⟨h1, h2, ⟨f⟩⟩ | ⟨h1, h2, ⟨f⟩⟩
-  · exact Or.inl ⟨h1, h2, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨h1, h2, ⟨e.symm.trans f⟩⟩
 
 private theorem iso_isTripleCover {Y Y' Z : Type} [Group Y] [Group Y'] [Group Z]
     (e : Y ≃* Y') (h : Sec4.IsTripleCover Y Z) : Sec4.IsTripleCover Y' Z := by
@@ -29,14 +21,6 @@ private theorem iso_isTripleCover {Y Y' Z : Type} [Group Y] [Group Y'] [Group Z]
   refine ⟨?_, ⟨(QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y') e hmap).symm.trans f⟩⟩
   rw [← hmap, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   exact hcard
-
-theorem isType198_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsType198 Y) : IsType198 Y' := by
-  unfold IsType198 at h ⊢
-  rcases h with h | h | h
-  · exact Or.inl (iso_isSLThreePi e h)
-  · exact Or.inr (Or.inl (iso_isTripleCover e h))
-  · exact Or.inr (Or.inr (iso_isTripleCover e h))
 
 omit [Finite S'] in
 private theorem iso_theta (e : S ≃* S') (L : Subgroup S) :
@@ -61,22 +45,6 @@ private theorem iso_thetaIn (e : S ≃* S') (L : Subgroup S) :
   rw [← iso_theta e L, Subgroup.map_map, Subgroup.map_map, hcomp]
 
 omit [Finite S] [Finite S'] in
-private theorem iso_centralizer (e : S ≃* S') (c : S) :
-    (Subgroup.centralizer ({c} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e c} : Set S') := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change e x * e c = e c * e x
-    rw [← map_mul, ← map_mul, hx]
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy
-
-omit [Finite S] [Finite S'] in
 private theorem iso_congr_conj (e : S ≃* S') (s : S) :
     (MulAut.congr e).toMonoidHom (MulAut.conj s) = MulAut.conj (e s) := by
   apply MulEquiv.ext
@@ -97,7 +65,7 @@ theorem LocalDatum.map (e : S ≃* S') {c : S} {L : Subgroup S} (h : LocalDatum 
   subnormal := by
     let φ : Subgroup.centralizer ({c} : Set S) ≃* Subgroup.centralizer ({e c} : Set S') :=
       (Subgroup.equivMapOfInjective (Subgroup.centralizer ({c} : Set S)) e.toMonoidHom
-        e.injective).trans (MulEquiv.subgroupCongr (iso_centralizer e c))
+        e.injective).trans (MulEquiv.subgroupCongr (lmap_centralizer e c))
     have hφ : (L.subgroupOf (Subgroup.centralizer ({c} : Set S))).map φ.toMonoidHom =
         (L.map e.toMonoidHom).subgroupOf (Subgroup.centralizer ({e c} : Set S')) := by
       ext x
@@ -115,7 +83,7 @@ theorem LocalDatum.map (e : S ≃* S') {c : S} {L : Subgroup S} (h : LocalDatum 
     have := h.perfect
     exact Group.IsPerfect.map e.toMonoidHom
   quasisimple := CFSG.IsQuasisimple.of_mulEquiv (iso_quotCore e L).symm h.quasisimple
-  type := isType198_of_mulEquiv (iso_quotCore e L) h.type
+  type := Transport.isType198_of_mulEquiv (iso_quotCore e L) h.type
 
 theorem AutDatum.map (e : S ≃* S') {c : S} {L : Subgroup S} {𝒟 : Subgroup (MulAut S)}
     (h : AutDatum S c L 𝒟) :

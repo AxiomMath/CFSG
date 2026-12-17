@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.PhanAssembly
 public import CFSG.RankThree.PartOne.S12.Facts13
 public import CFSG.RankThree.PartOne.S12.ModelTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -96,8 +97,8 @@ theorem orderOf_mul_comm_reflections {p : ℕ} {E : Subgroup G} {s t : MulAut E}
     (hs : IsAutReflection p E s) (ht : IsAutReflection p E t) :
     orderOf (t * s) = orderOf (s * t) := by
   have h : t * s = (s * t)⁻¹ := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (RefFacts.mul_self_eq_one hs),
-      inv_eq_of_mul_eq_one_right (RefFacts.mul_self_eq_one ht)]
+    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (S15K.ReflCtx.mul_self_eq_one_of hs),
+      inv_eq_of_mul_eq_one_right (S15K.ReflCtx.mul_self_eq_one_of ht)]
   rw [h, orderOf_inv]
 
 omit [Finite G] in
@@ -226,12 +227,12 @@ theorem torusCondition {p : ℕ} {E L : Subgroup G} {t₁ t₂ t₃ : MulAut E} 
   have h12 : t₁ ≠ t₂ := by
     intro h
     have := hch.ord₁₂
-    rw [← h, RefFacts.mul_self_eq_one hch.mem₁.1, orderOf_one] at this
+    rw [← h, S15K.ReflCtx.mul_self_eq_one_of hch.mem₁.1, orderOf_one] at this
     omega
   have h23 : t₂ ≠ t₃ := by
     intro h
     have := hch.ord₂₃
-    rw [← h, RefFacts.mul_self_eq_one hch.mem₂.1, orderOf_one] at this
+    rw [← h, S15K.ReflCtx.mul_self_eq_one_of hch.mem₂.1, orderOf_one] at this
     omega
   have h13 : t₁ ≠ t₃ := by
     intro h
@@ -251,7 +252,7 @@ theorem torusCondition {p : ℕ} {E L : Subgroup G} {t₁ t₂ t₃ : MulAut E} 
         _ = t₁ * (t₁ * t₃) * t₃ := by rw [hch.comm₁₃]
         _ = (t₁ * t₁) * (t₃ * t₃) := by group
         _ = 1 := by
-          rw [RefFacts.mul_self_eq_one hch.mem₁.1, RefFacts.mul_self_eq_one hch.mem₃.1, one_mul]
+          rw [S15K.ReflCtx.mul_self_eq_one_of hch.mem₁.1, S15K.ReflCtx.mul_self_eq_one_of hch.mem₃.1, one_mul]
     exact Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one h2)
       (coprime_small hp hp5 (by norm_num) (by norm_num))
   refine RefFacts.ctTorusCondition_of_reflections hd (le_refl E) ![t₃, t₂, t₁] ![K₃, K₂, K₁]
@@ -288,15 +289,6 @@ theorem package {p : ℕ} {E L : Subgroup G} {t₁ t₂ t₃ : MulAut E} {f₁ f
     torusCondition hp hp5 hEel hch h₁ h₂ h₃⟩
   rw [hI]
   ac_rfl
-
-omit [Finite G] in
-theorem commuting_symm {A B : Subgroup G}
-    (h : A ≤ Subgroup.centralizer (B : Set G) ∧ A ⊓ B = ⊥) :
-    B ≤ Subgroup.centralizer (A : Set G) ∧ B ⊓ A = ⊥ := by
-  refine ⟨fun x hx => ?_, by rw [inf_comm]; exact h.2⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact ((Subgroup.mem_centralizer_iff.1 (h.1 hy)) x hx).symm
 
 omit [Finite G] in
 theorem even_card {p : ℕ} {E : Subgroup G} {t : MulAut E} {f : ℕ} {K I : Subgroup G}
@@ -352,7 +344,7 @@ theorem moved_not_le_fixed {p : ℕ} {E : Subgroup G} (hd : RefFacts.ElemData p 
   intro hle
   have hcomm := hd.comm
   let _ : CommGroup E := { (inferInstance : Group ↥E) with mul_comm := hcomm }
-  have ht₁ := RefFacts.mul_self_eq_one h₁
+  have ht₁ := S15K.ReflCtx.mul_self_eq_one_of h₁
   have ht₁t₁ : ∀ x : E, t₁ (t₁ x) = x := fun x => by
     simpa using congrArg (fun m : MulAut E => m x) ht₁
   have hfix : ∀ z ∈ autMoved E t₂, t₁ z = z := fun z hz => hle hz
@@ -457,7 +449,7 @@ theorem node1320_of_struct (hS : Node1320Struct) (hKSp : KF1320Sp) (hKU : KF1320
     have hd : RefFacts.ElemData p E :=
       RefFacts.ElemData.of_isElementaryAbelian hp (by omega) h.E_elem
     have hΩ := extCurtisTitsBThree_ambient hCB hf2 hp hpf h.E_elem hEI hK₃I hK₂I hK₁I hI.symm
-      hk₃.2.2.1 hk₂.2.2.1 hk₁.2.2.1 (Sec1320.commuting_symm hcomm) hL hU htor
+      hk₃.2.2.1 hk₂.2.2.1 hk₁.2.2.1 (commuting_symm hcomm) hL hU htor
       (Sec1320.not_le_centralizer hd hch hk₁ hk₂)
     obtain ⟨b, c', hirr, ⟨e⟩⟩ := projOmegaMinus_of_statedClassicalModel hΩ
     exact Or.inr (Or.inl ⟨f, hf1, hpf, ⟨b, c', hirr, ⟨e⟩⟩, hweyl, hEA,
@@ -476,7 +468,7 @@ theorem node1320_of_struct (hS : Node1320Struct) (hKSp : KF1320Sp) (hKU : KF1320
     have hK₂I : K₂ ≤ lieGenerated p E := by rw [hI]; exact le_sup_right.trans le_sup_left
     have hK₁I : K₁ ≤ lieGenerated p E := by rw [hI]; exact le_sup_right
     have hS' := extCurtisTitsCThreeSp_ambient hCSp hf2 hp hpf h.E_elem hEI hK₃I hK₂I hK₁I hI.symm
-      hk₃.2.2.1 hk₂.2.2.1 hk₁.2.2.1 (Sec1320.commuting_symm hcomm) hL hSp htor
+      hk₃.2.2.1 hk₂.2.2.1 hk₁.2.2.1 (commuting_symm hcomm) hL hSp htor
     exact Or.inl ⟨f, hf1, hpf, projSp_of_statedClassicalModel hS', hweyl, hEA,
       Sec1320.even_card hch.mem₁ hk₁ hK₁I⟩
   · obtain ⟨f, hf1, hpf, hmodel⟩ := h8

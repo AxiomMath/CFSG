@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7U6
 public import CFSG.ClassicalInvolution.Asc77.AscT7U5
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_involution_of_isFAut (hR : IsQuatSub R) (hz : IsUniqueInvolution 
       have := c.zpow_eq_iff (i := e) (j := 0)
       simpa using this
     have hau : a * u * a⁻¹ = u := by
-      rw [hu, T7F2.Out.conj_zpow_a hkey m, c.zpow_eq_iff]
+      rw [hu, conj_zpow_a hkey m, c.zpow_eq_iff]
       refine ⟨2 ^ n', ?_⟩
       rw [hm]; ring
     have hau' : a * u = u * a := by
@@ -68,7 +69,7 @@ theorem exists_involution_of_isFAut (hR : IsQuatSub R) (hz : IsUniqueInvolution 
         calc y * x ^ (-m) = (y * x ^ (-m) * y⁻¹) * y := by group
           _ = x ^ m * y := by rw [h2]
       have hz' : x ^ (2 ^ (n' + 2)) * y = y * x ^ (2 ^ (n' + 2)) := by
-        rw [← hzx]; exact (AscL62.uniqueInvolution_comm hz c.hb).symm
+        rw [← hzx]; exact (Q3.Sec13.comm_uniqueInvolution hz c.hb).symm
       calc u * y * u⁻¹ = x ^ m * (y * x ^ (-m)) := by rw [hu, zpow_neg]; group
         _ = x ^ m * (x ^ m * y) := by rw [h1]
         _ = x ^ (m + m) * y := by rw [← mul_assoc, ← zpow_add]
@@ -80,7 +81,7 @@ theorem exists_involution_of_isFAut (hR : IsQuatSub R) (hz : IsUniqueInvolution 
         _ = a * x * a⁻¹ := by rw [hux]
         _ = x ^ ((1 : ℤ) + 2 ^ (n' + 2)) := hkey
     have hax2 : a * x ^ (2 ^ (n' + 2)) * a⁻¹ = x ^ (2 ^ (n' + 2)) := by
-      rw [← zpow_natCast, T7F2.Out.conj_zpow_a hkey, c.zpow_eq_iff]
+      rw [← zpow_natCast, conj_zpow_a hkey, c.zpow_eq_iff]
       refine ⟨2 ^ (n' + 1), ?_⟩
       push_cast; ring
     have hby : (a * u) * y * (a * u)⁻¹ = (y * x ^ j) * x ^ (2 ^ (n' + 2)) := by

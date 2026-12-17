@@ -94,3 +94,52 @@ abbrev MBar11 (M V₀ V : Subgroup G) : Type :=
           ¬ F09.Thin9 Y → ⁅Y, V₀⁆ = ⊥)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F11
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public lemma s16h_comm_of_mem_cElt_bot {M : Subgroup G} {v : G} {m : G}
+    (hm : m ∈ F11.CElt M ⊥ v) : m * v = v * m := by
+  have h1 : m * v * m⁻¹ * v⁻¹ = 1 := Subgroup.mem_bot.1 hm.2.2
+  refine mul_inv_eq_one.mp ?_
+  rw [mul_inv_rev]
+  simpa only [mul_assoc] using h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem c8_cTilde_le (M V₀ V : Subgroup G) : F11.CTilde M V₀ V ≤ M :=
+  (iInf₂_le 1 V.one_mem).trans fun _ hm => hm.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem c23ne_mem_cTilde_iff {M V₀ V : Subgroup G} {x : G} :
+    x ∈ F11.CTilde M V₀ V ↔
+      x ∈ M ∧ x ∈ Subgroup.normalizer (V₀ : Set G) ∧
+        ∀ v ∈ V, x * v * x⁻¹ * v⁻¹ ∈ V₀ := by
+  unfold F11.CTilde
+  simp only [Subgroup.mem_iInf]
+  constructor
+  · intro h
+    have h1 := h 1 V.one_mem
+    exact ⟨h1.1, h1.2.1, fun v hv => (h v hv).2.2⟩
+  · rintro ⟨h1, h2, h3⟩ v hv
+    exact ⟨h1, h2, h3 v hv⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -31,10 +31,10 @@ import CFSG.RankThree.PartOne.CTP.StrongPClassification
 import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.StronglyEmbedded
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -135,26 +135,6 @@ theorem Heis27.of_card {A Z : Subgroup Y} (hA : Nat.card A = 27) (hZA : Z ≤ A)
       exact Subtype.ext (hcen g g.2).symm
     rw [hCeq, hZs, mem_subgroupOf] at h1
     exact h1
-
-private theorem sq_conj_S {H : Type*} [Group H] {S D F : H} (hFS : F * S = D * F)
-    (hFD : F * D = S ^ 2 * F) (hS : S ^ 3 = 1) : F ^ 2 * S * (F ^ 2)⁻¹ = S⁻¹ := by
-  have h1 : F * S * F⁻¹ = D := by rw [hFS]; group
-  have h2 : F * D * F⁻¹ = S ^ 2 := by rw [hFD]; group
-  have hS2 : S ^ 2 = S⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hS]
-  calc F ^ 2 * S * (F ^ 2)⁻¹ = F * (F * S * F⁻¹) * F⁻¹ := by rw [sq]; group
-    _ = S⁻¹ := by rw [h1, h2, hS2]
-
-private theorem sq_conj_D {H : Type*} [Group H] {S D F : H} (hFS : F * S = D * F)
-    (hFD : F * D = S ^ 2 * F) (hD : D ^ 3 = 1) : F ^ 2 * D * (F ^ 2)⁻¹ = D⁻¹ := by
-  have h1 : F * S * F⁻¹ = D := by rw [hFS]; group
-  have h2 : F * D * F⁻¹ = S ^ 2 := by rw [hFD]; group
-  have hD2 : D ^ 2 = D⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hD]
-  calc F ^ 2 * D * (F ^ 2)⁻¹ = F * (F * D * F⁻¹) * F⁻¹ := by rw [sq]; group
-    _ = F * S ^ 2 * F⁻¹ := by rw [h2]
-    _ = (F * S * F⁻¹) ^ 2 := by rw [conj_pow]
-    _ = D⁻¹ := by rw [h1, hD2]
 
 open CFSG.GH74.QTGen4.Leaves.F112 CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape in
 theorem exists_data_of_su {T : Subgroup Y}

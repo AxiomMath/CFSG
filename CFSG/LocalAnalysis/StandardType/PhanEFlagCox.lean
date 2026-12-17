@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.PhanEFlagInv
 public import CFSG.Monster.B.Geometry.Coxeter
 public import CFSG.Permutation.SymmetricCoxeter
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherDescents
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,18 +29,15 @@ private lemma q2cFC_A_apply_of_ne {i j : Fin m} (hij : i ≠ j) :
       if (j : ℕ) + 1 = (i : ℕ) ∨ (i : ℕ) + 1 = (j : ℕ) then 3 else 2 := by
   rw [q2cFC_A_apply, ite_eq_right hij]
 
-private lemma q2cFC_fin_ne {n : ℕ} {a b : Fin n} (h : (a : ℕ) ≠ (b : ℕ)) : a ≠ b :=
-  fun hh => h (congrArg Fin.val hh)
-
 private lemma q2cFC_adjSwap_braid (i j : Fin m) (h : (i : ℕ) + 1 = (j : ℕ)) :
     adjSwap i * adjSwap j * adjSwap i = adjSwap j * adjSwap i * adjSwap j := by
   have hji : j.castSucc = i.succ :=
     Fin.ext (by simp only [Fin.val_castSucc, Fin.val_succ]; omega)
   simp only [adjSwap, hji]
   exact SymmetricCoxeter.swap_braid
-    (q2cFC_fin_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
-    (q2cFC_fin_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
-    (q2cFC_fin_ne (by simp only [Fin.val_succ]; omega))
+    (Fin.ne_of_val_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
+    (Fin.ne_of_val_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
+    (Fin.ne_of_val_ne (by simp only [Fin.val_succ]; omega))
 
 private lemma q2cFC_adjSwap_comm (i j : Fin m) (hij : (i : ℕ) ≠ (j : ℕ))
     (hna : ¬ ((j : ℕ) + 1 = (i : ℕ) ∨ (i : ℕ) + 1 = (j : ℕ))) :
@@ -46,55 +46,18 @@ private lemma q2cFC_adjSwap_comm (i j : Fin m) (hij : (i : ℕ) ≠ (j : ℕ))
   have h2 : (i : ℕ) + 1 ≠ (j : ℕ) := fun hh => hna (Or.inr hh)
   simp only [adjSwap]
   exact SymmetricCoxeter.swap_mul_swap_comm
-    (q2cFC_fin_ne (by simp only [Fin.val_castSucc]; omega))
-    (q2cFC_fin_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
-    (q2cFC_fin_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
-    (q2cFC_fin_ne (by simp only [Fin.val_succ]; omega))
-
-private lemma q2cFC_pow_three_of_braid {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (hb : x * y * x = y * x * y) : (x * y) ^ 3 = 1 := by
-  have h2 : (y * x) ^ 2 = x * y := by
-    calc (y * x) ^ 2 = y * x * y * x := by rw [pow_two]; group
-      _ = (y * x * y) * x := by group
-      _ = (x * y * x) * x := by rw [hb]
-      _ = x * y * (x * x) := by group
-      _ = x * y := by rw [hx, mul_one]
-  calc (x * y) ^ 3 = x * (y * x) ^ 2 * y := by rw [pow_three', pow_two]; group
-    _ = x * (x * y) * y := by rw [h2]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy, one_mul]
-
-private lemma q2cFC_braid_of_pow_three {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (h3 : (x * y) ^ 3 = 1) : x * y * x = y * x * y := by
-  have h1 : (x * y * x) * (y * x * y) = 1 := by
-    calc (x * y * x) * (y * x * y) = (x * y) ^ 3 := by rw [pow_three']; group
-      _ = 1 := h3
-  have h2 : x * y * x = (y * x * y)⁻¹ := eq_inv_of_mul_eq_one_left h1
-  have h3' : (y * x * y)⁻¹ = y * x * y := by
-    rw [mul_inv_rev, mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
-    group
-  rw [h2, h3']
-
-private lemma q2cFC_pow_two_of_comm {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (hc : x * y = y * x) : (x * y) ^ 2 = 1 := by
-  calc (x * y) ^ 2 = x * (y * x) * y := by rw [pow_two]; group
-    _ = x * (x * y) * y := by rw [← hc]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy, one_mul]
-
-private lemma q2cFC_comm_of_pow_two {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (h2 : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have hxy : (x * y)⁻¹ = x * y :=
-    inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h2)
-  rw [← hxy, mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
+    (Fin.ne_of_val_ne (by simp only [Fin.val_castSucc]; omega))
+    (Fin.ne_of_val_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
+    (Fin.ne_of_val_ne (by simp only [Fin.val_castSucc, Fin.val_succ]; omega))
+    (Fin.ne_of_val_ne (by simp only [Fin.val_succ]; omega))
 
 private lemma q2cFC_adjSwap_pow_three (i j : Fin m)
     (h : (j : ℕ) + 1 = (i : ℕ) ∨ (i : ℕ) + 1 = (j : ℕ)) :
     (adjSwap i * adjSwap j) ^ 3 = 1 := by
   rcases h with h | h
-  · exact q2cFC_pow_three_of_braid (adjSwap_mul_self i) (adjSwap_mul_self j)
+  · exact pow_three_of_braid (adjSwap_mul_self i) (adjSwap_mul_self j)
       (q2cFC_adjSwap_braid j i h).symm
-  · exact q2cFC_pow_three_of_braid (adjSwap_mul_self i) (adjSwap_mul_self j)
+  · exact pow_three_of_braid (adjSwap_mul_self i) (adjSwap_mul_self j)
       (q2cFC_adjSwap_braid i j h)
 
 private lemma q2cFC_isLiftable_adjSwap (m : ℕ) :
@@ -107,7 +70,7 @@ private lemma q2cFC_isLiftable_adjSwap (m : ℕ) :
     · rw [ite_eq_left hadj]
       exact q2cFC_adjSwap_pow_three i j hadj
     · rw [ite_eq_right hadj]
-      exact q2cFC_pow_two_of_comm (adjSwap_mul_self i) (adjSwap_mul_self j)
+      exact sq_of_comm (adjSwap_mul_self i) (adjSwap_mul_self j)
         (q2cFC_adjSwap_comm i j (fun hh => hij (Fin.ext hh)) hadj)
 
 private noncomputable def q2cFC_x (m : ℕ) : ℕ → (CoxeterMatrix.A m).Group :=
@@ -133,7 +96,7 @@ private theorem q2cFC_isCoxeterA_x (m : ℕ) :
         exact Or.inr (by simp)
       rw [← hM]
       exact (CoxeterMatrix.A m).toCoxeterSystem.simple_mul_simple_pow ⟨i, hi'⟩ ⟨i + 1, hi⟩
-    exact q2cFC_braid_of_pow_three
+    exact braid_of_pow_three
       ((CoxeterMatrix.A m).toCoxeterSystem.simple_mul_simple_self ⟨i, hi'⟩)
       ((CoxeterMatrix.A m).toCoxeterSystem.simple_mul_simple_self ⟨i + 1, hi⟩) h3
   · intro i j hij hj
@@ -149,7 +112,7 @@ private theorem q2cFC_isCoxeterA_x (m : ℕ) :
         omega
       rw [← hM]
       exact (CoxeterMatrix.A m).toCoxeterSystem.simple_mul_simple_pow ⟨i, hi⟩ ⟨j, hj'⟩
-    exact q2cFC_comm_of_pow_two
+    exact vtri_comm_of_sq
       ((CoxeterMatrix.A m).toCoxeterSystem.simple_mul_simple_self ⟨i, hi⟩)
       ((CoxeterMatrix.A m).toCoxeterSystem.simple_mul_simple_self ⟨j, hj'⟩) h2
 
@@ -218,7 +181,7 @@ private lemma q2cFC_invCount_one (n : ℕ) : invCount (1 : Equiv.Perm (Fin n)) =
   rintro ⟨a, b⟩ - ⟨hab, hba⟩
   exact absurd hab (not_lt.mpr hba.le)
 
-private lemma q2cFC_exists_adjacent_descent {σ : Equiv.Perm (Fin (m + 1))} (hσ : σ ≠ 1) :
+public lemma q2cFC_exists_adjacent_descent {σ : Equiv.Perm (Fin (m + 1))} (hσ : σ ≠ 1) :
     ∃ i : Fin m, σ i.succ < σ i.castSucc := by
   obtain ⟨i, hi, hin, hdesc⟩ :=
     LinearFlag.exists_descent (n := m + 1) (w := σ⁻¹) (by simpa [inv_eq_one] using hσ)

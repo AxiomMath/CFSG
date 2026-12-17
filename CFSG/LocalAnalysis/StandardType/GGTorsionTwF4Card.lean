@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTorsionDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -46,10 +47,7 @@ theorem eq_of_ggLabelIso_of_torsionTag {labJ lab : LargeEvenLabel}
     have ht : t = .A := congrArg LargeEvenLabel.tag h1
     rcases hP' with h5 | h5 | h5 | h5 <;> simp_all
 
-private theorem tc_pow_sub_one_pos {Q k : ℕ} (hQ : 2 ≤ Q) (hk : k ≠ 0) : 0 < Q ^ k - 1 :=
-  Nat.sub_pos_of_lt (Nat.one_lt_pow hk (by omega))
-
-private theorem tc_ordTwistedF4_le_pow28 {q : ℕ} (hq : 2 ≤ q) :
+public theorem tc_ordTwistedF4_le_pow28 {q : ℕ} (hq : 2 ≤ q) :
     CFSG.Open.ordTwistedF4 q ≤ q ^ 28 := by
   rw [CFSG.Open.ordTwistedF4]
   have h6 : q ^ 6 + 1 ≤ 2 * q ^ 6 := by
@@ -74,14 +72,14 @@ private theorem tc_ordTwistedF4_le_pow28 {q : ℕ} (hq : 2 ≤ q) :
 private theorem tc_pow28_le_ordE8 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Open.ordE8 Q := by
   have h120 : Q ^ 120 ≤ CFSG.Open.ordE8 Q := by
     rw [CFSG.Open.ordE8]
-    have h30 : 0 < Q ^ 30 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-    have h24 : 0 < Q ^ 24 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-    have h20 : 0 < Q ^ 20 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-    have h18 : 0 < Q ^ 18 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-    have h14 : 0 < Q ^ 14 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-    have h12 : 0 < Q ^ 12 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-    have h8 : 0 < Q ^ 8 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-    have h2 : 0 < Q ^ 2 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
+    have h30 : 0 < Q ^ 30 - 1 := to_pow_sub_pos hQ (by norm_num)
+    have h24 : 0 < Q ^ 24 - 1 := to_pow_sub_pos hQ (by norm_num)
+    have h20 : 0 < Q ^ 20 - 1 := to_pow_sub_pos hQ (by norm_num)
+    have h18 : 0 < Q ^ 18 - 1 := to_pow_sub_pos hQ (by norm_num)
+    have h14 : 0 < Q ^ 14 - 1 := to_pow_sub_pos hQ (by norm_num)
+    have h12 : 0 < Q ^ 12 - 1 := to_pow_sub_pos hQ (by norm_num)
+    have h8 : 0 < Q ^ 8 - 1 := to_pow_sub_pos hQ (by norm_num)
+    have h2 : 0 < Q ^ 2 - 1 := to_pow_sub_pos hQ (by norm_num)
     calc Q ^ 120
         ≤ Q ^ 120 * (Q ^ 30 - 1) := Nat.le_mul_of_pos_right _ h30
       _ ≤ Q ^ 120 * (Q ^ 30 - 1) * (Q ^ 24 - 1) := Nat.le_mul_of_pos_right _ h24
@@ -100,7 +98,7 @@ private theorem tc_pow28_le_ordE8 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Ope
             Nat.le_mul_of_pos_right _ h2
   exact le_trans (Nat.pow_le_pow_right (by omega) (by norm_num : 28 ≤ 120)) h120
 
-private theorem tc_pow28_le_ordF4 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Open.ordF4 Q := by
+public theorem tc_pow28_le_ordF4 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Open.ordF4 Q := by
   rw [CFSG.Open.ordF4]
   have h12 : Q ^ 4 ≤ Q ^ 12 - 1 := by
     have h2 : Q ^ 12 = Q ^ 4 * Q ^ 8 := by rw [show 12 = 4 + 8 by norm_num, pow_add]
@@ -111,9 +109,9 @@ private theorem tc_pow28_le_ordF4 {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 28 ≤ CFSG.Ope
         _ < Q ^ 4 * Q ^ 8 := Nat.mul_lt_mul_of_pos_left hlt8 hpos
         _ = Q ^ 12 := h2.symm
     omega
-  have h8 : 0 < Q ^ 8 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-  have h6 : 0 < Q ^ 6 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
-  have h2 : 0 < Q ^ 2 - 1 := tc_pow_sub_one_pos hQ (by norm_num)
+  have h8 : 0 < Q ^ 8 - 1 := to_pow_sub_pos hQ (by norm_num)
+  have h6 : 0 < Q ^ 6 - 1 := to_pow_sub_pos hQ (by norm_num)
+  have h2 : 0 < Q ^ 2 - 1 := to_pow_sub_pos hQ (by norm_num)
   calc Q ^ 28
       ≤ Q ^ 24 * Q ^ 4 := by rw [show 28 = 24 + 4 by norm_num, pow_add]
     _ ≤ Q ^ 24 * (Q ^ 12 - 1) := Nat.mul_le_mul_left _ h12

@@ -40,7 +40,7 @@ theorem goodJ2_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf k = 3
     GoodJ2 (centralizer ({k} : Set (Blueprint.NativeSporadic.Carrier .Ly))) := by
   have : Finite (Blueprint.NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card Blueprint.NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hS : Nonempty (Blueprint.NativeSporadic.Carrier .Ly ≃*
       Blueprint.NativeSporadic.Carrier .Ly) := ⟨MulEquiv.refl _⟩
@@ -49,7 +49,7 @@ theorem goodJ2_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf k = 3
   obtain ⟨x₁, x₂, x₃, St⟩ := D.exists_lyStd
   have hA : GoodJ2 (centralizer ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
       Set (Blueprint.NativeSporadic.Carrier .Ly))) := by
-    have hq := RonanK429H.isQuasisimple_of_open (tabLy_quasisimple D St)
+    have hq := Quasithin.B1Red.isQuasisimple_of_open (Sporadic.LyI301.isQuasisimple_centralizer D St)
     have hZ : IsPGroup 3 (Subgroup.center ↥(centralizer
         ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
           Set (Blueprint.NativeSporadic.Carrier .Ly)))) := by
@@ -82,7 +82,7 @@ theorem noCfgJ2_ly :
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Ly)) := by
     rcases RankThree.PartOne.SPOR.card_outer_Ly with h | h <;> rw [h] <;> norm_num
   exact noCfgJ2_of_model (G' := Blueprint.NativeSporadic.Carrier .Ly) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) goodJ2_ly
 
 section Row

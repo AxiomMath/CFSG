@@ -3,6 +3,8 @@ module
 import CFSG.Adapters.WholeGroupLayer
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Defs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -16,32 +18,6 @@ open scoped commutatorElement
 section Growth
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem lt_inf_normalizer_of_lt {p : ℕ} (hp : p.Prime) {Y W : Subgroup G} (hW : IsPGroup p ↥W) (hYW : Y < W) :
-    Y < W ⊓ normalizer (Y : Set G) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Group.IsNilpotent ↥W := hW.isNilpotent
-  have hle : Y ≤ W := hYW.le
-  have hlt : Y.subgroupOf W < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    rw [Subgroup.subgroupOf_eq_top] at h
-    exact absurd hYW (not_lt_of_ge h)
-  have h2 := Group.normalizerCondition_of_isNilpotent (G := ↥W) (Y.subgroupOf W) hlt
-  rw [← Subgroup.subgroupOf_normalizer_eq hle] at h2
-  obtain ⟨x, hx1, hx2⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp h2).2
-  refine lt_of_le_of_ne (le_inf hle Subgroup.le_normalizer) ?_
-  intro heq
-  apply hx2
-  have hxm : (x : G) ∈ W ⊓ normalizer (Y : Set G) := ⟨x.2, hx1⟩
-  rw [← heq] at hxm
-  exact hxm
-
-theorem eq_of_inf_normalizer_le {p : ℕ} (hp : p.Prime) {Y W : Subgroup G} (hW : IsPGroup p ↥W) (hYW : Y ≤ W)
-    (h : W ⊓ normalizer (Y : Set G) ≤ Y) : Y = W := by
-  by_contra hne
-  have hlt := lt_inf_normalizer_of_lt hp hW (lt_of_le_of_ne hYW hne)
-  exact absurd h (not_le_of_gt hlt)
 
 end Growth
 
@@ -59,18 +35,8 @@ theorem not_quasisimple_of_pgroup {K : Type} [Group K] [Finite K] {p : ℕ} (hp 
   have : Nontrivial K := Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (center K))
   exact Group.IsPerfect.not_isNilpotent (G := K) hnil
 
-theorem Fs_eq_map (D : Subgroup G) : Fs D = (generalizedFitting ↥D).map D.subtype := rfl
-
-theorem Op_eq_map (p : ℕ) (D : Subgroup G) : Op p D = (pCore p ↥D).map D.subtype := rfl
-
-theorem Em_def' (D : Subgroup G) : Em D = (layer ↥D).map D.subtype := rfl
-
 theorem Fs_eq_Op_iff (D : Subgroup G) (p : ℕ) : Fs D = Op p D ↔ generalizedFitting ↥D = pCore p ↥D :=
-  ⟨fun h => Subgroup.map_injective D.subtype_injective h, fun h => by rw [Fs_eq_map, Op_eq_map, h]⟩
-
-theorem centralizer_generalizedFitting_le_fitting'' (A : Type) [Group A] [Finite A] :
-    centralizer ((generalizedFitting A : Subgroup A) : Set A) ≤ fittingSubgroup A :=
-  CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup A
+  ⟨fun h => Subgroup.map_injective D.subtype_injective h, fun h => by rw [Thm1.Fs_def, Final.Thm4.Op_eq, h]⟩
 
 end Fstar
 
@@ -110,30 +76,10 @@ theorem exists_orderOf_pow_of_mem_Op {p : ℕ} (hp : p.Prime) {D : Subgroup G} {
   rw [Subgroup.orderOf_coe, ← Subgroup.orderOf_mk y hy]
   exact hk
 
-theorem conj_mem_pPrimeCoreOf {p : ℕ} {N : Subgroup G} {n x : G} (hn : n ∈ N) (hx : x ∈ pPrimeCoreOf p N) :
-    n * x * n⁻¹ ∈ pPrimeCoreOf p N := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨n, hn⟩ * y * ⟨n, hn⟩⁻¹, (CFSG.pPrimeCore_normal (p := p) (G := ↥N)).conj_mem y hy _, rfl⟩
-
 theorem conj_mem_Op {p : ℕ} {D : Subgroup G} {n x : G} (hn : n ∈ D) (hx : x ∈ Op p D) :
     n * x * n⁻¹ ∈ Op p D := by
   obtain ⟨y, hy, rfl⟩ := hx
   exact ⟨⟨n, hn⟩ * y * ⟨n, hn⟩⁻¹, (CFSG.pCore_normal (p := p) (G := ↥D)).conj_mem y hy _, rfl⟩
-
-theorem Op_le' (p : ℕ) (N : Subgroup G) : Op p N ≤ N := Subgroup.map_subtype_le _
-
-theorem le_normalizer_Op' (p : ℕ) (N : Subgroup G) : N ≤ normalizer ((Op p N : Subgroup G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact conj_mem_Op hn
-  · intro hx
-    have := conj_mem_Op (inv_mem hn) hx
-    simpa [mul_assoc] using this
-
-theorem op_isPGroup {p : ℕ} (N : Subgroup G) : IsPGroup p ↥(Op p N) :=
-  (CFSG.pCore_isPGroup (G := ↥N) (p := p)).map N.subtype
 
 end Orders
 
@@ -154,7 +100,7 @@ theorem layer_eq_bot_of_pgroup {A : Type} [Group A] [Finite A] {p : ℕ} (hp : p
 
 theorem Em_eq_bot_of_Fs_eq {p : ℕ} (hp : p.Prime) {D : Subgroup G} (h : Fs D = Op p D) : Em D = ⊥ := by
   have h1 := layer_eq_bot_of_pgroup hp ((Fs_eq_Op_iff D p).mp h)
-  rw [Em_def', h1, Subgroup.map_bot]
+  rw [Final.Thm4.Em_eq, h1, Subgroup.map_bot]
 
 theorem pPrimeCoreOf_inf_eq_bot {p : ℕ} (hp : p.Prime) {D N : Subgroup G} (hDN : D ≤ N)
     (hD : Fs D = Op p D) : pPrimeCoreOf p N ⊓ D = ⊥ := by
@@ -170,7 +116,7 @@ theorem pPrimeCoreOf_inf_eq_bot {p : ℕ} (hp : p.Prime) {D N : Subgroup G} (hDN
     rw [hD'] at hf
     have hfOp : (f : G) ∈ Op p D := ⟨f, hf, rfl⟩
     have hc1 : (f : G) * z * (f : G)⁻¹ * z⁻¹ ∈ pPrimeCoreOf p N :=
-      mul_mem (conj_mem_pPrimeCoreOf (hDN f.2) hzO) (inv_mem hzO)
+      mul_mem (Thm1.pPrimeCoreOf_conj_of_mem (hDN f.2) hzO) (inv_mem hzO)
     have hc2 : (f : G) * z * (f : G)⁻¹ * z⁻¹ ∈ Op p D := by
       have : (f : G) * z * (f : G)⁻¹ * z⁻¹ = (f : G) * (z * (f : G)⁻¹ * z⁻¹) := by group
       rw [this]
@@ -184,7 +130,7 @@ theorem pPrimeCoreOf_inf_eq_bot {p : ℕ} (hp : p.Prime) {D N : Subgroup G} (hDN
       calc (f : G) * z = ((f : G) * z * (f : G)⁻¹ * z⁻¹) * (z * (f : G)) := by group
         _ = z * (f : G) := by rw [this, one_mul]
     exact h2
-  have hF : (⟨z, hzD⟩ : ↥D) ∈ fittingSubgroup ↥D := centralizer_generalizedFitting_le_fitting'' ↥D hcen
+  have hF : (⟨z, hzD⟩ : ↥D) ∈ fittingSubgroup ↥D := Thm1.centralizer_generalizedFitting_le_fitting' ↥D hcen
   have hFs : (⟨z, hzD⟩ : ↥D) ∈ pCore p ↥D := by
     rw [← hD']
     have hle : fittingSubgroup ↥D ≤ generalizedFitting ↥D := le_sup_left
@@ -196,3 +142,26 @@ theorem pPrimeCoreOf_inf_eq_bot {p : ℕ} (hp : p.Prime) {D N : Subgroup G} (hDN
 end Fstar2
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm2
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S4a
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Bg
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inf_centralizer_Fs_le (X : Subgroup G) :
+    X ⊓ centralizer ((Fs X : Subgroup G) : Set G) ≤ Fs X := by
+  rintro y ⟨hyX, hyc⟩
+  have hcent : (⟨y, hyX⟩ : ↥X) ∈ centralizer (generalizedFitting ↥X : Set ↥X) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro w hw
+    have hw' : (w : G) ∈ Fs X := ⟨w, hw, rfl⟩
+    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hyc _ hw')
+  exact ⟨_, centralizer_generalizedFitting_le ↥X hcent, rfl⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S4a

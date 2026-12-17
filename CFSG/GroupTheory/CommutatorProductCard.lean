@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,59 +23,6 @@ private theorem conj_mem_of_le_of_commutator_le {G : Type} [Group G] {Q K : Subg
   rw [he]
   exact mul_mem hk hc
 
-private theorem le_normalizer_of_commutator_le {G : Type} [Group G] {Q K : Subgroup G}
-    (hKQ : K ≤ Q) (hQK : ⁅Q, Q⁆ ≤ K) : Q ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    have hn' : n ∈ K := hn
-    exact conj_mem_of_le_of_commutator_le hKQ hQK hg hn'
-  · intro hn
-    have hn' : g * n * g⁻¹ ∈ K := hn
-    have h := conj_mem_of_le_of_commutator_le hKQ hQK (inv_mem hg) hn'
-    have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
-    rw [e] at h
-    exact h
-
-private theorem commutator_zpowers_le_of_normalizer {G : Type} [Group G] {V : Subgroup G}
-    {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) : ⁅V, Subgroup.zpowers x⁆ ≤ V := by
-  have hle : Subgroup.zpowers x ≤ Subgroup.normalizer (V : Set G) :=
-    Subgroup.zpowers_le.mpr hx
-  rw [Subgroup.commutator_le]
-  intro v hv y hy
-  have hy' : ∀ n : G, n ∈ (V : Set G) ↔ y * n * y⁻¹ ∈ (V : Set G) :=
-    Subgroup.mem_normalizer_iff.mp (hle hy)
-  have h1 : y * v⁻¹ * y⁻¹ ∈ V := (hy' v⁻¹).mp (inv_mem hv)
-  have e : ⁅v, y⁆ = v * (y * v⁻¹ * y⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem hv h1
-
-private theorem card_sup_mul_card_inf_of_normalizes {G : Type} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hAP : A ≤ A ⊔ B := le_sup_left
-  have hBP : B ≤ A ⊔ B := le_sup_right
-  have hN : A ⊔ B ≤ Subgroup.normalizer (A : Set G) := sup_le Subgroup.le_normalizer hB
-  have : (A.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAP).mpr hN
-  have hsup : B.subgroupOf (A ⊔ B) ⊔ A.subgroupOf (A ⊔ B) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hBP hAP, sup_comm B A, Subgroup.subgroupOf_self]
-  have hrel : A.relIndex (A ⊔ B) = (A ⊓ B).relIndex B := by
-    have h1 := Subgroup.relIndex_sup_right (B.subgroupOf (A ⊔ B)) (A.subgroupOf (A ⊔ B))
-    rw [hsup, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hBP,
-      ← Subgroup.inf_relIndex_right A B] at h1
-    exact h1
-  have h2 := Subgroup.relIndex_mul_card A (A ⊔ B)
-  have h3 := Subgroup.relIndex_mul_card (A ⊓ B) B
-  rw [inf_eq_left.mpr hAP, hrel] at h2
-  rw [inf_eq_left.mpr (inf_le_right : A ⊓ B ≤ B)] at h3
-  rw [← h2, ← h3]
-  ring
-
 theorem card_comm_zpowers_sup_mul_card {G : Type} [Group G] {Q V₁ V₂ Z : Subgroup G}
     (hQ : V₁ ⊔ V₂ = Q) (hI : V₁ ⊓ V₂ = Z) (hZ₁ : Z ≤ V₁) (hZ₂ : Z ≤ V₂) (hQQ : ⁅Q, Q⁆ ≤ Z)
     {x : G} (hx₁ : x ∈ Subgroup.normalizer (V₁ : Set G))
@@ -86,9 +36,9 @@ theorem card_comm_zpowers_sup_mul_card {G : Type} [Group G] {Q V₁ V₂ Z : Sub
     rw [← hQ]
     exact le_sup_right
   have hV₁N : V₁ ≤ Subgroup.normalizer (V₂ : Set G) :=
-    hV₁Q.trans (le_normalizer_of_commutator_le hV₂Q (hQQ.trans hZ₂))
-  have hC₁ : ⁅V₁, Subgroup.zpowers x⁆ ≤ V₁ := commutator_zpowers_le_of_normalizer hx₁
-  have hC₂ : ⁅V₂, Subgroup.zpowers x⁆ ≤ V₂ := commutator_zpowers_le_of_normalizer hx₂
+    hV₁Q.trans (le_normalizer_of_derived_le hV₂Q (hQQ.trans hZ₂))
+  have hC₁ : ⁅V₁, Subgroup.zpowers x⁆ ≤ V₁ := commutator_zpowers_le_self hx₁
+  have hC₂ : ⁅V₂, Subgroup.zpowers x⁆ ≤ V₂ := commutator_zpowers_le_self hx₂
   have hH₁V : ⁅V₁, Subgroup.zpowers x⁆ ⊔ Z ≤ V₁ := sup_le hC₁ hZ₁
   have hH₂V : ⁅V₂, Subgroup.zpowers x⁆ ⊔ Z ≤ V₂ := sup_le hC₂ hZ₂
   have hH₁Q : ⁅V₁, Subgroup.zpowers x⁆ ⊔ Z ≤ Q := hH₁V.trans hV₁Q
@@ -97,7 +47,7 @@ theorem card_comm_zpowers_sup_mul_card {G : Type} [Group G] {Q V₁ V₂ Z : Sub
   have hQH₂ : ⁅Q, Q⁆ ≤ ⁅V₂, Subgroup.zpowers x⁆ ⊔ Z := hQQ.trans le_sup_right
   have hN : ⁅V₂, Subgroup.zpowers x⁆ ⊔ Z ≤
       Subgroup.normalizer ((⁅V₁, Subgroup.zpowers x⁆ ⊔ Z : Subgroup G) : Set G) :=
-    hH₂Q.trans (le_normalizer_of_commutator_le hH₁Q hQH₁)
+    hH₂Q.trans (le_normalizer_of_derived_le hH₁Q hQH₁)
   have hinf : (⁅V₁, Subgroup.zpowers x⁆ ⊔ Z) ⊓ (⁅V₂, Subgroup.zpowers x⁆ ⊔ Z) = Z := by
     apply le_antisymm
     · exact le_of_le_of_eq (le_inf (inf_le_left.trans hH₁V) (inf_le_right.trans hH₂V)) hI

@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Over
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeEmbedding
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,7 +39,7 @@ theorem Concl.of_map {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {B : Subgro
 
 theorem isPSL_of_case_L3 {B : Subgroup ↥A7s} (hB : B ∈ lFamily T7)
     (eM : ↥(B ⊔ T7) ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : IsPSL 3 2 1 ↥B := by
-  have := slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hperfM : ⁅B ⊔ T7, B ⊔ T7⁆ = B ⊔ T7 := perfect_of_equiv_simple slThree_nonabelian eM
   have hpc : perfectCore (B ⊔ T7) = B ⊔ T7 := perfectCore_eq_self_of_perfect hperfM
   obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB slThree_nonabelian
@@ -41,10 +48,10 @@ theorem isPSL_of_case_L3 {B : Subgroup ↥A7s} (hB : B ∈ lFamily T7)
 
 theorem isAlt_six_of_case_A6 {B : Subgroup ↥A7s} (hB : B ∈ lFamily T7)
     (eM : ↥(B ⊔ T7) ≃* alternatingGroup (Fin 6)) : IsAlt 6 ↥B := by
-  have := alt6_simple
-  have hperfM : ⁅B ⊔ T7, B ⊔ T7⁆ = B ⊔ T7 := perfect_of_equiv_simple alt6_nonabelian eM
+  have := isSimpleGroup_alt6
+  have hperfM : ⁅B ⊔ T7, B ⊔ T7⁆ = B ⊔ T7 := perfect_of_equiv_simple LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian eM
   have hpc : perfectCore (B ⊔ T7) = B ⊔ T7 := perfectCore_eq_self_of_perfect hperfM
-  obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB alt6_nonabelian
+  obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     ((MulEquiv.subgroupCongr hpc).trans eM)
   exact ⟨eB⟩
 
@@ -65,7 +72,7 @@ theorem concl_of_lFamily
   have hcardM : Nat.card ↥(B ⊔ T7) =
       [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
     rw [← card_map_subtype, hMi]
-    exact card_Z hi
+    exact Quasithin.H23P4.card_lat_a7 hi
   interval_cases i
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 0) (by rw [hcardM]; decide)) hMns
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 1) (by rw [hcardM]; decide)) hMns
@@ -75,17 +82,17 @@ theorem concl_of_lFamily
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 1) (by rw [hcardM]; decide)) hMns
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 2) (by rw [hcardM]; decide)) hMns
   ·
-    have := alt5_simple
+    have := isSimpleGroup_alt5
     have hle : rng5 ≤ B ⊔ T7 := by
       intro k hk
       obtain ⟨h4, h5⟩ := (mem_rng5 k).mp hk
       exact (mem_of_map_eq hMi k).mpr
         ((mem_Z7 (Equiv.Perm.mem_alternatingGroup.mp k.2)).mpr ⟨Or.inl h4, Or.inr h5⟩)
-    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple alt5_nonabelian rng5Equiv
+    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian rng5Equiv
     have hpc : perfectCore (B ⊔ T7) = rng5 :=
       le_antisymm ((perfectCore_le_commutator (B ⊔ T7)).trans (commutator_le_rng5 hMi))
         (le_perfectCore_of_perfect hle hperf5)
-    obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB alt5_nonabelian
+    obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
       ((MulEquiv.subgroupCongr hpc).trans rng5Equiv)
     exact Or.inl ⟨eB⟩
   ·
@@ -105,15 +112,10 @@ theorem concl_of_lFamily
     rw [hcardM, card_A7s]
     decide
 
-theorem isQuasisimple_alt7 : CFSG.IsQuasisimple ↥A7s := by
-  have := Bridge.alt_isSimple (m := 7) (by norm_num)
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    (Bridge.alt_exists_noncomm (m := 7) (by norm_num))).1
-
 theorem over_alt7 :
     Over ↥A7s (fun B => Concl B) :=
   Over.of_sylow (fun e _ h => Concl.of_map e h) T7 isSylowTwoOf_T7 fun _ hB hBtop =>
-    concl_of_lFamily isQuasisimple_alt7 hB hBtop
+    concl_of_lFamily Quasithin.Vol2.Ch10.SecB.C10KH.a7s_quasisimple hB hBtop
 
 theorem over_of_equiv
     {Y : Type} [Group Y] [Finite Y] (e : Y ≃* alternatingGroup (Fin 7)) :
@@ -147,9 +149,9 @@ theorem concl_of_alt7
       ⟨le_sup_left, CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe (le_sup_left :
           K.subgroupOf L ≤ K.subgroupOf L ⊔ T.subgroupOf L)).symm hq',
-        (isSubnormal_iff_subgroupOf le_sup_left).1 hKT⟩
+        (IsSubnormal.iff_subgroupOf le_sup_left).1 hKT⟩
     have hlf : K.subgroupOf L ∈ lFamily (T.subgroupOf L) :=
-      Vol2Native.mem_cComp_of_isComponentIn hcomp
+      Quasithin.H13.Sec1216Lv.cComp_of_isComponentIn hcomp
     have hne : K.subgroupOf L ≠ ⊤ := fun h => hXne' (top_le_iff.1 (h ▸ hKX'))
     have hc : Concl (K.subgroupOf L) := over_of_equiv e _ hT' _ hlf hne
     let eK := Subgroup.subgroupOfEquivOfLe hKL

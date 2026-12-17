@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55CoverConj
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +20,7 @@ theorem ly_conj_threeSeven
     ∃ g : Y, g * y * g⁻¹ = y' := by
   obtain ⟨e⟩ := id hY
   have hconj : ∀ u v : Y, orderOf u = 2 → orderOf v = 2 → IsConj u v := fun u v hu hv =>
-    isConj_of_equiv_of_involutions e (fun u v hu hv => ly_isConj_of_involutions hu hv) hu hv
+    isConj_of_mulEquiv e (fun u v hu hv => ly_isConj_of_involutions hu hv) hu hv
   obtain ⟨h, hh⟩ := isConj_iff.1 (hconj τ τ' hτ hτ')
   have hcomm : ∀ x : Y, x * τ = τ * x → (h * x * h⁻¹) * τ' = τ' * (h * x * h⁻¹) := by
     intro x hx

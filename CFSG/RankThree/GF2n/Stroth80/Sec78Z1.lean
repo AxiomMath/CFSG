@@ -79,7 +79,7 @@ private theorem sec7ctr_le_of_phi {ι : Type} [Fintype ι] [DecidableEq ι] {K :
 
 theorem sec7ctr_Z0_le_CN (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n t)
     {Z0 : Subgroup G} (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) : Z0 ≤ hc.CN t := by
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc hs.toSec5.mem
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc hs.toSec5.mem
   obtain ⟨m, hm, hor⟩ := hs.orth
   rcases hor with h | h
   · have hm3 : 3 ≤ m := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.L94Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -41,30 +44,6 @@ section Main
 
 variable {H : Type} [Group H] [Finite H]
 
-omit [Finite H] in
-theorem mem_normalizer_of_centralizes {W : Subgroup H} {s : H} (hs : ∀ w ∈ W, s * w = w * s) :
-    s ∈ Subgroup.normalizer (W : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : s * h * s⁻¹ = h := by rw [hs h hh]; group
-    rw [e]
-    exact hh
-  · intro hh
-    have h1 := hs _ hh
-    have e : s * h * s⁻¹ = h := by
-      apply mul_left_cancel (a := s)
-      calc s * (s * h * s⁻¹) = s * h * s⁻¹ * s := h1
-        _ = s * h := by group
-    rw [e] at hh
-    exact hh
-
-omit [Finite H] in
-theorem card_subgroupOf_of_le {N Y : Subgroup H} (hY : Y ≤ N) :
-    Nat.card (Y.subgroupOf N) = Nat.card Y :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-
 theorem noTriality_core {K B : Subgroup H} (hF : D4TwoFacts ↥K)
     (hKc : ∀ k ∈ K, (∀ y ∈ K, y * k = k * y) → k = 1)
     (hB : IsElemAbelian 3 B) (hBK : B ≤ Subgroup.normalizer (K : Set H))
@@ -84,7 +63,7 @@ theorem noTriality_core {K B : Subgroup H} (hF : D4TwoFacts ↥K)
   have hBo_le : Bo ≤ B := inf_le_left
   have hBo_cent : ∀ s ∈ Bo, ∀ k ∈ K, s * k = k * s := fun s hs k hk =>
     (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hs).2 k hk).symm
-  have hBoel : IsElemAbelian 3 Bo := isElemAbelian_mono hB hBo_le
+  have hBoel : IsElemAbelian 3 Bo := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hBo_le
   have hρcoe : ∀ (b : ↥N) (k : ↥K), ((ρ b k : ↥K) : H) = (b : H) * k * (b : H)⁻¹ := fun b k => rfl
   have hker : ρ.ker ⊓ B' = Bo.subgroupOf N := by
     ext b
@@ -106,8 +85,8 @@ theorem noTriality_core {K B : Subgroup H} (hF : D4TwoFacts ↥K)
         _ = k := by group
   have hcardB : Nat.card B = Nat.card Bo * Nat.card Bh := by
     have h1 := Subgroup.relIndex_mul_card (H := ρ.ker) (K := B')
-    rw [Subgroup.relIndex_ker, hker, card_subgroupOf_of_le (hBo_le.trans hBK),
-      card_subgroupOf_of_le hBK] at h1
+    rw [Subgroup.relIndex_ker, hker, toAConfig_aux_card (hBo_le.trans hBK),
+      toAConfig_aux_card hBK] at h1
     rw [← h1, mul_comm]
   have hB'el : IsElemAbelian 3 B' := hB.comap N.subtype_injective
   have hBhel : IsElemAbelian 3 Bh := CFSG.LocalAnalysis.GLTheoremA.S9.l94t_isElemAbelian_map ρ hB'el
@@ -132,8 +111,8 @@ theorem noTriality_core {K B : Subgroup H} (hF : D4TwoFacts ↥K)
       exact e.2
     refine ⟨hEel.sup_of_commute hBoel fun e he s hs => (hBo_cent s hs e (hEK e he)).symm, ?_⟩
     have hnorm : Bo ≤ Subgroup.normalizer ((E.map K.subtype : Subgroup H) : Set H) :=
-      fun s hs => mem_normalizer_of_centralizes fun w hw => hBo_cent s hs w (hEK w hw)
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+      fun s hs => normalizer_of_commute fun w hw => hBo_cent s hs w (hEK w hw)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     have hinf : (E.map K.subtype : Subgroup H) ⊓ Bo = ⊥ := by
       rw [eq_bot_iff]
       intro z hz
@@ -163,7 +142,7 @@ theorem noTriality_core {K B : Subgroup H} (hF : D4TwoFacts ↥K)
         obtain ⟨e0, he0, rfl⟩ := he
         exact Subgroup.le_normalizer_map K.subtype (Subgroup.mem_map_of_mem _ (hE3W he0))
       · intro s hs
-        refine mem_normalizer_of_centralizes fun w hw => ?_
+        refine normalizer_of_commute fun w hw => ?_
         obtain ⟨w0, -, rfl⟩ := hw
         exact hBo_cent s hs w0 w0.2
     have h27 := hmax _ _ hP3el hWH2 hWHne hP3norm
@@ -179,7 +158,7 @@ theorem noTriality_core {K B : Subgroup H} (hF : D4TwoFacts ↥K)
         refine sup_le ?_ (hBo_le.trans hBT)
         intro e he
         obtain ⟨e0, -, rfl⟩ := he
-        exact mem_normalizer_of_centralizes fun t ht => (hTc t ht e0 e0.2).symm
+        exact normalizer_of_commute fun t ht => (hTc t ht e0 e0.2).symm
       have h1 := hmax _ _ hPel hT2 hTne hPnorm
       rw [hPc, hE4c, hcardB, hBh27] at h1
       nlinarith

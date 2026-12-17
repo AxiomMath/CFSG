@@ -22,19 +22,11 @@ local instance : Fintype a7V := Subtype.fintype _
 
 local instance : Fintype (Equiv.Perm a7V) := inferInstance
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
-theorem a7V_permutation_normalizer_certificate :
-    ∀ a : Equiv.Perm a7V, a 1 = 1 → ∃ x : ASevenCertificateGroup,
-      (x * a7a * x⁻¹ = a7a ∨ x * a7a * x⁻¹ = a7a ^ 2) ∧
-      ∀ v : a7V, (a v : ASevenCertificateGroup) = x * (v : ASevenCertificateGroup) * x⁻¹ := by
-  exact Certificates.certificate112
-
 theorem a7V_fullAutomorphismImage :
     FullAutomorphismImage (Subgroup.normalizer (a7U : Set ASevenCertificateGroup) ⊓
       Subgroup.normalizer (a7V : Set ASevenCertificateGroup)) a7V := by
   intro a
-  obtain ⟨x, hx, ha⟩ := a7V_permutation_normalizer_certificate a.toEquiv (a.map_one)
+  obtain ⟨x, hx, ha⟩ := CertificateChecks.Batch112.a7V_permutation_normalizer_certificate a.toEquiv (a.map_one)
   change ∀ v : a7V, (a v : ASevenCertificateGroup) =
     x * (v : ASevenCertificateGroup) * x⁻¹ at ha
   have hxU : x ∈ Subgroup.normalizer (a7U : Set ASevenCertificateGroup) := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even16A
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseB2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -45,10 +49,10 @@ theorem Cfg.vρ (hA : F53Amalgam H M S) (hs : Sit43 α) (he : Even (bMin H M))
   Sit43.vtype_false_of_adj (hc.vδ hA hs he) hc.hρ
 
 omit [Finite G] in
-theorem Cfg.hα'δ (hc : Cfg α α' δ ρ) : α' ∈ nbrs δ := nbrs_symm hc.hδ
+theorem Cfg.hα'δ (hc : Cfg α α' δ ρ) : α' ∈ nbrs δ := S42B1.nbrs_symm hc.hδ
 
 omit [Finite G] in
-theorem Cfg.hδρ (hc : Cfg α α' δ ρ) : δ ∈ nbrs ρ := nbrs_symm hc.hρ
+theorem Cfg.hδρ (hc : Cfg α α' δ ρ) : δ ∈ nbrs ρ := S42B1.nbrs_symm hc.hρ
 
 omit [Finite G] in
 theorem Cfg.ρ_ne (hs : Sit43 α) (hc : Cfg α α' δ ρ) : ρ ≠ α' := by
@@ -74,7 +78,7 @@ theorem Cfg.Vn_le_stab (hA : F53Amalgam H M S) (hs : Sit43 α) (he : Even (bMin 
   have hlv : vtype l = false := Sit43.vtype_false_of_adj (hc.vδ hA hs he) hl
   refine hs.Zv_le_stab_of_dist_le_false hA hlv ?_
   have h1 := dist_triangle hA.amalgam.gen l δ α
-  have h2 : dist l δ = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm hl)
+  have h2 : dist l δ = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hl)
   have h3 : dist δ α = bMin H M - 1 := by rw [CosetGeom.dist_comm]; exact hc.dδ
   have := hs.b1
   omega
@@ -108,7 +112,7 @@ theorem not_Wn_inf_le_stab (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
   intro hD
   have h2 := (h14 hc.crit hc.hδ hc.dδ hc.hρ hc.dρ).2.1
   refine hno (claim17_of_relIndex hA h26 hs he hb h15 hc.crit ?_)
-  exact (Subgroup.relIndex_le_of_le_left (le_inf inf_le_left hD) (relIndex_ne_zero' _ _)).trans h2
+  exact (Subgroup.relIndex_le_of_le_left (le_inf inf_le_left hD) (Stroth.s1_relIndex_ne_zero _ _)).trans h2
 
 theorem Wn_sup_edge (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (he : Even (bMin H M)) (hb : 4 ≤ bMin H M) (h14 : Claim14 α) (h15 : Claim15 α)
@@ -146,7 +150,7 @@ theorem Wn_le_centralizer_R0 (hA : F53Amalgam H M S) (hs : Sit43 α) (he : Even 
   intro w hw
   rw [Subgroup.mem_centralizer_iff]
   intro r hr
-  exact isElemAbelian_comm (hs.isElemAbelian_Wn hA hb) (R0_le_Wn hA hs he hc hr) hw
+  exact StandardType.a8nr_comm_of_mem (hs.isElemAbelian_Wn hA hb) (R0_le_Wn hA hs he hc hr) hw
 
 theorem comm_Zv_le_R0 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hc : Cfg α α' δ ρ) : ⁅Zv α, Zv α'⁆ ≤ ⁅Wn α ⊓ stab δ, Vn δ⁆ :=
@@ -158,7 +162,7 @@ theorem eight_le_card_R0 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
     (hno : ¬ Claim17 α) (hc : Cfg α α' δ ρ) : 8 ≤ Nat.card ↥⁅Wn α ⊓ stab δ, Vn δ⁆ := by
   have hδv := hc.vδ hA hs he
   obtain ⟨w, hw, hwα'⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (not_Wn_inf_le_stab hA h26 hs he hb h14 h15 hno hc)
+    not_le_iff_exists_mem_notMem.mp (not_Wn_inf_le_stab hA h26 hs he hb h14 h15 hno hc)
   have hwQ : w ∉ Qv δ := fun h => hwα' (Qv_le_stab_of_mem_nbrs hA hc.hα'δ h)
   have h2b := hs.claim2b hA h26 (by omega) hδv hw.2 hwQ
   have hle : ⁅Vn δ, Subgroup.zpowers w⁆ ≤ ⁅Wn α ⊓ stab δ, Vn δ⁆ := by
@@ -169,8 +173,8 @@ theorem eight_le_card_R0 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
       (hs.stab_le_normalizer_Yv hA h26 hδv)
   have h3 : (Yv δ).relIndex (⁅Vn δ, Subgroup.zpowers w⁆ ⊔ Yv δ) ≤
       (Yv δ).relIndex (⁅Wn α ⊓ stab δ, Vn δ⁆ ⊔ Yv δ) :=
-    Subgroup.relIndex_le_of_le_right (sup_le_sup_right hle _) (relIndex_ne_zero' _ _)
-  rw [Sit43.relIndex_sup_of_le_normalizer hRN] at h3
+    Subgroup.relIndex_le_of_le_right (sup_le_sup_right hle _) (Stroth.s1_relIndex_ne_zero _ _)
+  rw [relIndex_sup_right_of_le_normalizer hRN] at h3
   have h5 := Subgroup.relIndex_mul_card (Yv δ) ⁅Wn α ⊓ stab δ, Vn δ⁆
   have h6 : 1 < Nat.card ↥(Yv δ ⊓ ⁅Wn α ⊓ stab δ, Vn δ⁆) := by
     rw [Subgroup.one_lt_card_iff_ne_bot]
@@ -203,7 +207,7 @@ theorem edge_le_normalizer_R0 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs :
     have e : c * v * c⁻¹ * v⁻¹ = ⁅v, c⁆⁻¹ := by simp only [commutatorElement_def]; group
     rw [e]
     exact Yv_le_Zv hc.hρ ((Yv δ).inv_mem h1)
-  refine Sit43.le_normalizer_of_conj_mem fun g hg n hn => ?_
+  refine CFSG.le_normalizer_of_conj fun g hg n hn => ?_
   have hsub : ⁅Wn α ⊓ stab δ, Vn δ⁆ ⊔ Zv ρ ≤ conjSub g⁻¹ (⁅Wn α ⊓ stab δ, Vn δ⁆ ⊔ Zv ρ) := by
     refine sup_le ?_ ?_
     · rw [Subgroup.commutator_le]

@@ -9,6 +9,7 @@ public import CFSG.Milestones.LR_dihedral_simple_recognition
 public import CFSG.Quasithin.Background.F6CatRecogSetting
 public import CFSG.Walter.J1.Local
 public import CFSG.Walter.J1Props.Hyp
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -43,17 +44,9 @@ theorem exists_noncomm_sq_eq_one_wreath :
       x * x = 1 → y * y = 1 → x * y = y * x := by
   decide
 
-theorem z2_dihedral_pow_four :
-    ∀ x : Multiplicative (ZMod 2) × DihedralGroup 4, x ^ 4 = 1 := by
-  decide
-
 theorem card_sq_ne_one_z2_dihedral :
     (Finset.univ.filter fun x : Multiplicative (ZMod 2) × DihedralGroup 4 => x * x ≠ 1).card =
       4 := by
-  decide
-
-theorem card_sq_ne_one_quaternion :
-    (Finset.univ.filter fun x : QuaternionGroup 2 => x * x ≠ 1).card = 6 := by
   decide
 
 theorem dihedral_eight_pow_four : (DihedralGroup.r (1 : ZMod 8)) ^ 4 ≠ 1 := by
@@ -104,14 +97,6 @@ end Models
 
 section SylowIso
 
-theorem exists_sylow_mulEquiv_of_mulEquiv {A B : Type*} [Group A] [Finite A] [Group B] (ψ : A ≃* B)
-    (Q : Sylow 2 A) :
-    ∃ Q' : Sylow 2 B, Nonempty (↥(Q : Subgroup A) ≃* ↥(Q' : Subgroup B)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨Q.mapSurjective (f := ψ.toMonoidHom) ψ.surjective, ⟨?_⟩⟩
-  exact ((Q : Subgroup A).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
-    (MulEquiv.subgroupCongr (Sylow.coe_mapSurjective _ _).symm)
-
 theorem nonempty_sylow_mulEquiv {A : Type*} [Group A] [Finite A] (Q Q' : Sylow 2 A) :
     Nonempty (↥(Q : Subgroup A) ≃* ↥(Q' : Subgroup A)) :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -130,7 +115,7 @@ theorem false_of_sylow_quaternion {G : Type} [Group G] [Finite G] [IsSimpleGroup
   have hord : orderOf t = 2 := by
     rw [ht, Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact orderOf_eq_prime (by decide) (by decide)
-  have hcen := CFSG.Milestones.brauer_suzuki 3 le_rfl Q
+  have hcen := BrauerSuzuki.brauer_suzuki 3 le_rfl Q
     ⟨by rw [show (2 : ℕ) ^ (3 - 2) = 2 by norm_num]; exact e⟩ t htQ hord
   have hodd : CFSG.oddCore G = ⊥ := by
     refine sSup_eq_bot.mpr fun N ⟨hN, hNodd⟩ => ?_
@@ -191,9 +176,9 @@ theorem walter_cases
       ⟨f, -, hf3, hm⟩ | hJ
   ·
     obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     let ε := eK.trans (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
-    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv_of_mulEquiv ε Q
+    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv ε Q
     obtain ⟨e⟩ := CFSG.BenderSuzuki.External.huppert_II_8_2_a_sylow_equiv_additive hK Q'
     have : Fintype K := Fintype.ofFinite K
     have : CharP K 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
@@ -215,7 +200,7 @@ theorem walter_cases
     rw [← h1, h8]
   ·
     obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     have hcard := card_twoResidualQuot hp hp2 hK eK
     have hn8 : ¬ 8 ∣ Nat.card (Q : Subgroup (TwoResidualQuot D)) := fun h => by
       exact not_eight_dvd_card_psl_two h8 (hcard ▸ h.trans (Subgroup.card_subgroup_dvd_card _))
@@ -253,7 +238,7 @@ theorem walter_cases
   ·
     obtain ⟨eJ⟩ := hJ
     let ε : TwoResidualQuot D ≃* CFSG.Open.walterJ1 := eJ.trans CFSG.Walter.walterJ1EquivNative.symm
-    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv_of_mulEquiv ε Q
+    obtain ⟨Q', ⟨ι⟩⟩ := exists_sylow_mulEquiv ε Q
     obtain ⟨-, hsq, -, -⟩ := CFSG.Walter.J1Props.jankoHyp.sylow_structure Q'
     exact ⟨forall_mul_self_of_mulEquiv ι hsq, fun _ => Or.inr ⟨eJ⟩⟩
 

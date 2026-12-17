@@ -47,7 +47,7 @@ theorem step174KbOOmega_holds (h146 : Item146S14) (h1514 : Item1514S17)
   set D := delta A (lB A) (Subgroup.centralizer ({b} : Set G)) with hD
   set J := inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({b} : Set G)) with hJdef
   have hDM : D ≤ Subgroup.normalizer (Y₀ : Set G) :=
-    (delta_le _).trans ((centralizer_singleton_le_normalizer_zpowers b).trans
+    (delta_le _).trans ((ggCentralizer_le_normalizer_zpowers b).trans
       (normalizer_le_M_of_mem_omegaA h (h1514 G A c L Y₀ h) (hMeets G A c L Y₀ h) hbΩ))
   obtain ⟨-, hJD⟩ :=
     perfectResidual_mem_scriptQ h (h146 G A c L h.toSec14Std) hXΔ hX3 hK hAK hb.1
@@ -57,7 +57,7 @@ theorem step174KbOOmega_holds (h146 : Item146S14) (h1514 : Item1514S17)
     exact hcen (hJK hx)
   have hC3 := Proof17Res2.not_three_dvd_card_cQuot h hA10
   have hDC : D ≤ Subgroup.normalizer ((D ⊓ cQuot Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hDM.trans (HeadProof.normalizer_le_normalizer_cQuot Y₀))
   refine (le_inf hJD hJC).trans (le_pPrimeCoreOf inf_le_left hDC ?_)
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 =>

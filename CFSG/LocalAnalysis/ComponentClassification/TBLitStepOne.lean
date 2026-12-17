@@ -17,17 +17,12 @@ open scoped commutatorElement
   OddLieType S ∨ (∃ n : ℕ, Odd n ∧ 7 ≤ n ∧ Nonempty (S ≃* alternatingGroup (Fin n))) ∨
     LieModel S .PSL 3 2 2 ∨ Nonempty (S ≃* NativeSporadic.He)
 
-theorem oddLieType_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : OddLieType S) : OddLieType T := by
-  obtain ⟨t, n, p, f, hp, hp2, hadm, hm⟩ := h
-  exact ⟨t, n, p, f, hp, hp2, hadm, LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
-
 theorem uList_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h : UList S) :
     UList T := by
   rcases h with h | ⟨n, hn, h7, ⟨e'⟩⟩ | h | h
-  · exact .inl (oddLieType_of_mulEquiv e h)
+  · exact .inl (RankTwoOddLie.oddLieType_of_equiv e h)
   · exact .inr (.inl ⟨n, hn, h7, ⟨e.symm.trans e'⟩⟩)
-  · exact .inr (.inr (.inl (LieType.CurtisTits.lieModel_of_mulEquiv e h)))
+  · exact .inr (.inr (.inl (LieModel.of_mulEquiv e h)))
   · obtain ⟨e'⟩ := h
     exact .inr (.inr (.inr ⟨e.symm.trans e'⟩))
 
@@ -38,10 +33,6 @@ theorem uList_of_uOutcome {B : Type} [Group B] (h : OutcomeLocal.UOutcome B) :
   · exact .inr (.inl ⟨n, hn, h7, he⟩)
   · exact .inr (.inr (.inl h))
   · exact .inr (.inr (.inr h))
-
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.oddCore X = pPrimeCore 2 X :=
-  (CFSG.oddCore_eq_piCore X).trans (CFSG.pPrimeCore_eq_piCore X 2).symm
 
 theorem map_centralPreimage_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (R : Subgroup A) [R.Normal] (R' : Subgroup B) [R'.Normal] (h : R.map e.toMonoidHom = R') :
@@ -69,7 +60,7 @@ theorem fusionZStar_eq_centralPreimage (L : Type*) [Group L] :
   ext l
   change l ∈ centralPreimage (Open.fusionOddCore L) ↔ _
   rw [mem_centralPreimage_iff, mem_centralPreimage_iff]
-  rw [show Open.fusionOddCore L = pPrimeCore 2 L from oddCore_eq_pPrimeCore_two L]
+  rw [show Open.fusionOddCore L = pPrimeCore 2 L from BMCase.gmat_oddCore_eq_pPrimeCore_two L]
 
 noncomputable def hullSectionEquiv {G : Type*} [Group G] {L H : Subgroup G} (hLH : L ≤ H) :
     hullSection L H ≃* L ⧸ Open.fusionZStar L :=
@@ -115,10 +106,30 @@ theorem unbalancing_triple_uList (hUc : CatalogueU.CatalogAlmostSimpleUnbalanced
     ⟨α.rangeRestrict ⟨y, mem_hull_elem L y _⟩, by
       rw [← orderOf_injective _ α.range.subtype_injective]
       exact hαy, by
-      rw [oddCore_eq_pPrimeCore_two]
+      rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact hcore⟩
   have hUO := hUc α.range hsimple hnonab hcat hz
   exact uList_of_mulEquiv (eF.trans (hullSectionEquiv (le_hull_left L y _)))
     (uList_of_uOutcome hUO)
 
 end CFSG.ComponentClassification.TBLit
+
+end
+
+namespace CFSG.ComponentClassification.CatLeaf
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancingLocal
+open scoped commutatorElement
+
+public theorem nonempty_fusionZStar_equiv_center (K : Type*) [Group K] :
+    Nonempty (K ⧸ Open.fusionZStar K ≃* (K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) := by
+  have hmapZ : (centralPreimage (pPrimeCore 2 K)).map (QuotientGroup.mk' (pPrimeCore 2 K)) =
+      center (K ⧸ pPrimeCore 2 K) :=
+    map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) _
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq (TBLit.fusionZStar_eq_centralPreimage K)).trans
+    ((QuotientGroup.quotientQuotientEquivQuotient (pPrimeCore 2 K)
+      (centralPreimage (pPrimeCore 2 K)) (le_centralPreimage _)).symm.trans
+      (QuotientGroup.quotientMulEquivOfEq hmapZ))⟩
+
+end CFSG.ComponentClassification.CatLeaf

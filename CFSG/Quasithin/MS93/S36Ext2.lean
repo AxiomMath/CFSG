@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.MS93.S36Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -94,8 +98,8 @@ theorem card_le_of_le_sup [Finite G] {V U E₀ E₁ E₂ : Subgroup G}
     rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup,
       (Subgroup.map_eq_bot_iff _).mpr (by rw [QuotientGroup.ker_mk']), bot_sup_eq] at this
     exact this
-  have hc := (Subgroup.card_le_of_le htop).trans ((card_sup_le_mul _ _).trans
-    (Nat.mul_le_mul_right _ (card_sup_le_mul _ _)))
+  have hc := (Subgroup.card_le_of_le htop).trans ((card_sup_le _ _).trans
+    (Nat.mul_le_mul_right _ (card_sup_le _ _)))
   rw [Subgroup.card_top] at hc
   have hb₀ := himg hE₀ h₀
   have hb₁ := himg hE₁ h₁
@@ -139,7 +143,7 @@ theorem exists_mul_inv_mem_L (h : PUHyp M T L) {c : G} (hcM : c ∈ M)
   have hUn := le_normalizer_Uq h.le_normalizer (T := T) (M := M) (L := L)
   have hDn : M ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (Uq M T L : Set G) :
       Subgroup G) : Set G) :=
-    le_normalizer_inf h.le_normalizer (le_normalizer_centralizer hUn)
+    le_normalizer_inf' h.le_normalizer (le_normalizer_centralizer_of_le_normalizer hUn)
   have hLD : ¬ L ≤ L ⊓ Subgroup.centralizer (Uq M T L : Set G) := fun hle =>
     h.not_le_centralizer_of_Uq_le le_rfl (hle.trans inf_le_right)
   have hc₂Q : c₂ ∈ pCoreOf 2 M := by
@@ -183,9 +187,9 @@ theorem closure_sup_pCore_eq_top (h : PUHyp M T L) {F : Type} [Field F]
   have hPker : P ≤ (toSL3 a).ker := by
     intro o ho
     have hoQ : (o : G) ∈ pCoreOf 2 M := pCoreOf_le_pCoreOf_of_le_normalizer h.L_le
-      h.le_normalizer (mem_pCoreOf_of_mem_pCore_two ho)
+      h.le_normalizer (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho)
     have hao : a o = 1 := eq_one_of_isSumOfNaturalModulesVia hU fun v hv => by
-      rw [commute_of_mem_pCoreOf_Xq hoQ (h.Uq_le_Xq hv), mul_inv_cancel_right]
+      rw [S33.pCoreOf_comm_xq hoQ (h.Uq_le_Xq hv), mul_inv_cancel_right]
     rw [MonoidHom.mem_ker]
     simp [toSL3, hao]
   let φ : ↥L ⧸ P →* SL3 F := QuotientGroup.lift P (toSL3 a) hPker

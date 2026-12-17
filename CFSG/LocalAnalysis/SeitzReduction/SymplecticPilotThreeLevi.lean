@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_conj_fieldSp_of_inv_mul_mem
     have hq₀Q := siegPair_one_two_mem_transvRadical (K := K)
     obtain ⟨qq, hqq⟩ : ∃ qq : (transvRadical K (1 : Fin 3) ⊔ complSp K (1 : Fin 3) :
         Subgroup (StatedSp 3 K)), (qq : StatedSp 3 K) = siegPair K (1 : Fin 3) 2 1 :=
-      ⟨⟨_, mem_sup_left hq₀Q⟩, rfl⟩
+      ⟨⟨_, Subgroup.mem_sup_left hq₀Q⟩, rfl⟩
     obtain ⟨X, hX⟩ : ∃ X : StatedSp 3 K, X = (β qq : StatedSp 3 K) := ⟨_, rfl⟩
     have hXQ : X ∈ transvRadical K (1 : Fin 3) := by
       rw [hX]
@@ -143,7 +144,7 @@ theorem exists_conj_fieldSp_of_inv_mul_mem
       have hc : siegPair K (1 : Fin 3) 2 1 *
           (complSpEquiv (K := K) (m := 2) 1 g : StatedSp 3 K) =
           (complSpEquiv (K := K) (m := 2) 1 g : StatedSp 3 K) * siegPair K (1 : Fin 3) 2 1 := by
-        have h' := congrArg Subtype.val (hcen ⟨_, mem_sup_right hEg⟩)
+        have h' := congrArg Subtype.val (hcen ⟨_, Subgroup.mem_sup_right hEg⟩)
         rw [Subgroup.coe_mul, Subgroup.coe_mul, hqq] at h'
         exact h'
       calc bRowT (siegPair K (1 : Fin 3) 2 1) =

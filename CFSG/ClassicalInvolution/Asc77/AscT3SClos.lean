@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3SAlpha
 public import CFSG.ClassicalInvolution.Asc77.AscT3SInv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -278,7 +279,7 @@ theorem comm_member [IsSimpleGroup G] {L : Subgroup G} {w : G} (hL : L ∈ CoreA
     (hcomm : ∀ k ∈ L, ⁅a, k⁆ ∈ oddCoreOf L) : ∀ k ∈ L, a * k = k * a := by
   intro k hk
   have hLO : oddCoreOf L ≤ oddCoreOf (Subgroup.centralizer ({w} : Set G)) :=
-    Balance.oddCoreIn_le_of_isSubnormal (T7A.isSubnormal_centralizer d.hyp hL hwL)
+    Balance.oddCoreIn_le_of_isSubnormal (AscE184Sect.isSubnormal_member d.hyp hL hwL)
   have ho := hcomm k hk
   have hc : a * ⁅a, k⁆ = ⁅a, k⁆ * a := hw _ (hLO ho)
   have hsq := comm_sq_one h.ha2 hc

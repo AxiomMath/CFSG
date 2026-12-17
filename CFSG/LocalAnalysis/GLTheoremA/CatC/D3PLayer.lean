@@ -42,23 +42,6 @@ theorem rootCoord_rootElt {k : ℕ} (δ γ : UnitRoots Tag.D4 k) (c : K) :
 theorem rootElt_mem_unitN' {k : ℕ} (γ : UnitRoots Tag.D4 k) (c : K) : rootElt γ.1 c ∈ unitN Tag.D4 K k :=
   rootElt_mem_unitN ⟨γ.2.1, γ.2.2⟩ c
 
-theorem layerAct_f_ne_zero' {α : MulAut ↥(adjointGroup Tag.D4 K)} {σ : K ≃+* K}
-    (la : LayerAct Tag.D4 α σ) (k : ℕ) (δ : UnitRoots Tag.D4 k) : la.f k δ ≠ 0 := by
-  intro h0
-  set y : ↥(adjointGroup Tag.D4 K) := rootElt δ.1 1 with hy
-  have hyN : y ∈ unitN Tag.D4 K k := rootElt_mem_unitN' δ 1
-  let φ : unitN Tag.D4 K k → unitN Tag.D4 K k := fun x => ⟨α x, la.stable k x x.2⟩
-  have hφinj : Function.Injective φ := fun a b h => Subtype.ext (α.injective (congrArg Subtype.val h))
-  obtain ⟨x, hx⟩ := Finite.surjective_of_injective hφinj ⟨y, hyN⟩
-  have hαx : α (x : ↥(adjointGroup Tag.D4 K)) = y := congrArg Subtype.val hx
-  have h1 := la.coord k δ x x.2
-  rw [hαx, h0, zero_mul] at h1
-  have h2 := rootCoord_rootElt (K := K) δ δ 1
-  rw [ite_eq_left rfl] at h2
-  rw [← hy] at h2
-  rw [h2] at h1
-  exact one_ne_zero h1
-
 open scoped Classical in
 theorem LayerAct.unique' {α : MulAut ↥(adjointGroup Tag.D4 K)} {σ σ' : K ≃+* K}
     (la : LayerAct Tag.D4 α σ) (la' : LayerAct Tag.D4 α σ') :
@@ -73,7 +56,7 @@ theorem LayerAct.unique' {α : MulAut ↥(adjointGroup Tag.D4 K)} {σ σ' : K �
       rw [rootCoord_rootElt, ite_eq_left rfl] at h1
       rw [rootCoord_rootElt] at h2
       exact h1.symm.trans h2
-    have hf0 := layerAct_f_ne_zero' la k δ
+    have hf0 := layerAct_f_ne_zero la k δ
     have hr : la.r k δ = la'.r k δ := by
       by_contra hne
       have := e1 1

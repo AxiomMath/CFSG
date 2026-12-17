@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFSeventeen
 public import CFSG.LocalAnalysis.StandardType.MarkingDict
 public import CFSG.Adapters.LinearSmallCatalog
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,25 +13,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.RankThree.PartTwo.Sec21
 
 section Central
-
-theorem ggCenterQuotEquiv_of_surjective {P Q : Type*} [Group P] [Group Q]
-    (hP : Group.IsPerfect P) (f : P →* Q) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center P) :
-    Nonempty (P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q) := by
-  have hc : Subgroup.center P = ((QuotientGroup.mk' (Subgroup.center Q)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk',
-      CFSG.LocalCores.comap_center_eq_of_perfect hP f hf hker]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
-
-theorem ggLieModel_psl_two_four_of_alt {Y : Type} [Group Y]
-    (e : Y ≃* alternatingGroup (Fin 5)) : LieModel Y .PSL 2 2 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl (by rw [hK]; norm_num))
-  exact Or.inl ⟨by decide, ⟨Nat.prime_two, by norm_num, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hK, ⟨e.trans e5.symm⟩⟩
 
 end Central
 
@@ -109,7 +91,7 @@ theorem ggAutK_image_component {E₀ K M C L₁ : Subgroup G} (hL₁ : IsCompone
     exact (Subgroup.mem_centralizer_iff.mp hlC l' (hL₁K l'.2))
   have hperf : Group.IsPerfect ↥L₁ :=
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hL₁.2.2).1
-  exact ggCenterQuotEquiv_of_surjective hperf φ' hφ' hkerφ
+  exact Goldschmidt.G37.nonempty_centerQuotientEquiv hperf φ' hφ' hkerφ
 
 end Image
 
@@ -127,14 +109,14 @@ theorem ggSixSeventeen_not_fusionException {G : Type} [Group G]
       ⟨hp5, -, hall⟩)
   · exact hnc C hC
   · obtain ⟨e5⟩ := hall C hC
-    exact hnex (Or.inr (Or.inl ⟨hp5, Or.inl (ggLieModel_psl_two_four_of_alt (e.trans e5))⟩))
-  · exact hnex (Or.inl ⟨hp3, Or.inr (Or.inr (lieModel_of_mulEquiv' e.symm (hall C hC)))⟩)
-  · exact hnex (Or.inl ⟨hp3, Or.inl (lieModel_of_mulEquiv' e.symm (hall C hC))⟩)
+    exact hnex (Or.inr (Or.inl ⟨hp5, Or.inl (OddStandard.Seitz77.lieModel_of_alt (e.trans e5))⟩))
+  · exact hnex (Or.inl ⟨hp3, Or.inr (Or.inr (LieModel.of_mulEquiv e.symm (hall C hC)))⟩)
+  · exact hnex (Or.inl ⟨hp3, Or.inl (LieModel.of_mulEquiv e.symm (hall C hC))⟩)
   · obtain ⟨e6⟩ := hall C hC
     exact hnex (Or.inl ⟨hp3, Or.inr (Or.inl ⟨e.trans e6⟩)⟩)
   · exact hnc C hC
   · exact hnc C hC
-  · exact hnex (Or.inr (Or.inl ⟨hp5, Or.inr (lieModel_of_mulEquiv' e.symm (hall C hC))⟩))
+  · exact hnex (Or.inr (Or.inl ⟨hp5, Or.inr (LieModel.of_mulEquiv e.symm (hall C hC))⟩))
 
 end Table
 
@@ -180,7 +162,7 @@ theorem ggSixSeventeenAutKInput_of_rest (hR : GGSixAutKHypRestInput) :
     ggLemmaThreeThirteenInput_holds G p hp hp2 (Subgroup.centralizer {b})
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
       (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1
-        (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+        (centralizer_ne_top hctx.1.2.1 hpair.2.1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hEM : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ ggM p B x L D J := hfusE.1
   have hH₀C : D.map (MulAut.conj m⁻¹).toMonoidHom ⊔ (K ⊓ ggM p B x L D J) ≤

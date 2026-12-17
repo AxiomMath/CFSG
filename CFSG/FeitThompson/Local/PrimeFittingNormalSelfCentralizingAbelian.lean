@@ -12,6 +12,8 @@ import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -39,7 +41,7 @@ omit [Finite G] in
 theorem centralizer_subgroupOf_eq_iff {P A : Subgroup G} (hAP : A ≤ P) :
     centralizer ((A.subgroupOf P : Subgroup ↥P) : Set ↥P) = A.subgroupOf P
       ↔ P ⊓ centralizer (A : Set G) = A := by
-  rw [centralizer_subgroupOf hAP]
+  rw [CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq hAP]
   refine ⟨fun hh => ?_, fun hh => by rw [hh]⟩
   have h2 := congrArg (fun K => Subgroup.map P.subtype K) hh
   simp only [Subgroup.subgroupOf_map_subtype] at h2
@@ -113,7 +115,7 @@ theorem le_mixedFitting : A ≤ mixedFitting M := by
   have := h.isSolvable
   have := h.isMulCommutative
   have hPnorm : P ≤ normalizer (A : Set G) :=
-    le_normalizer_of_normal_subgroupOf h.le_sylow h.normal
+    le_normalizer_of_subgroupOf_normal h.le_sylow h.normal
   have hnorm : ((A.subgroupOf M).subgroupOf (P.subgroupOf M)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer h.subgroupOf_le_subgroupOf).2 ?_
     refine Subgroup.le_normalizer_iff.2 fun x hx y hy => ?_
@@ -169,7 +171,7 @@ theorem pComplCore_centralizer_eq_bot [IsSimpleGroup G] :
     (R := A.subgroupOf M) hAp.comap_subtype
   rw [h.pComplCore_eq_bot, le_bot_iff,
     Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at key
-  rw [centralizer_subgroupOf h.le_of_le, inf_eq_right.2 hCM] at key
+  rw [CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq h.le_of_le, inf_eq_right.2 hCM] at key
   have hpi := map_piCore_of_mulEquiv {q : ℕ | q.Prime ∧ q ≠ p}
     (Subgroup.subgroupOfEquivOfLe hCM)
   rw [pComplCore_eq_piCore] at key ⊢

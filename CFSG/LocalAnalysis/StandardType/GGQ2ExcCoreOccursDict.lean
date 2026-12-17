@@ -51,7 +51,7 @@ theorem exists_family_of_le_fullThreeTorus {A : Subgroup (ModGL τ L)}
     have hu : (u : ModGL τ L) ∈ torusGroup τ L :=
       (inf_le_left : S.D.torus ≤ torusGroup τ L) (hA u.2).1
     obtain ⟨b, hb⟩ :=
-      CFSG.RankThree.PartOne.KFU.exists_eq_rootDiagUnit_of_mem_torusGroup (K := L) hu
+      LieType.Chevalley.exists_rootDiagUnit_eq_of_mem_torusGroup (K := L) hu
     exact ⟨b, hb.symm⟩
   choose a ha using key
   refine ⟨a, ha, ?_, ?_⟩
@@ -59,7 +59,7 @@ theorem exists_family_of_le_fullThreeTorus {A : Subgroup (ModGL τ L)}
     rw [ha u]
     exact (hA u.2).1
   · intro u
-    exact pow_eq_one_of_rootDiagUnit_pow (a := a u) (p := 3) (by
+    exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a u) (p := 3) (by
       rw [ha u]
       exact (hA u.2).2)
 

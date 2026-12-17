@@ -116,7 +116,7 @@ theorem exists_fourGroup_torus [Finite K] (hX : ChevalleyExtras D k x C O) (hk :
     {a b : Fin D.rank} (hab : Odd (D.cartan a b)) (hba : Odd (D.cartan b a)) :
     ∃ F : Subgroup K, CFSG.Open.IsElemAbelian 2 F ∧ Nat.card F = 4 ∧
       F ⊓ Subgroup.center K = ⊥ := by
-  have haa : D.cartan a a = 2 := D.isFiniteType.apply_self a
+  have haa : D.cartan a a = 2 := D.isFiniteType.isGeneralizedCartan.diag a
   have hsa : (Pi.single a 1 : Fin D.rank → ℤ) ∈ D.roots := single_mem_roots D a
   have hsb : (Pi.single b 1 : Fin D.rank → ℤ) ∈ D.roots := single_mem_roots D b
   have ca : ∀ i j : Fin D.rank,

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrGam
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -32,16 +34,12 @@ theorem zs_inv_mul_one : zs⁻¹ * 1 = zs := by decide
 
 theorem zs_inv_mul_zs : zs⁻¹ * zs = 1 := by decide
 
-theorem one_inv_mul (q : Multiplicative (ZMod 2)) : (1 : Multiplicative (ZMod 2))⁻¹ * q = q := by
-  revert q
-  decide
-
 theorem zs_mul_zs : zs * zs = 1 := by decide
 
 theorem pairAct_mul (g h : SymFiveWrTwo) (x : Fin 5 × Fin 5) :
     pairAct (g * h) x = pairAct g (pairAct h x) := by
   have hr : (g * h).right = g.right * h.right := rfl
-  rcases zmod2_cases g.right with hg | hg <;> rcases zmod2_cases h.right with hh | hh
+  rcases zmodTwo_cases g.right with hg | hg <;> rcases zmodTwo_cases h.right with hh | hh
   · rw [pairAct_base (by rw [hr, hg, hh, one_mul]), pairAct_base hh, pairAct_base hg,
       left_mul_apply, left_mul_apply, hg, one_inv_mul, one_inv_mul]
     rfl
@@ -71,13 +69,13 @@ theorem pairAct_pairAct_inv (g : SymFiveWrTwo) (x : Fin 5 × Fin 5) :
 
 theorem mem_Y0_of_pairAct {h : SymFiveWrTwo} (hh : pairAct h (4, 4) = (4, 4)) : h ∈ Y0 := by
   have h4 : h.left 1 4 = 4 ∧ h.left zs 4 = 4 := by
-    rcases zmod2_cases h.right with hr | hr
+    rcases zmodTwo_cases h.right with hr | hr
     · rw [pairAct_base hr] at hh
       exact ⟨congrArg Prod.fst hh, congrArg Prod.snd hh⟩
     · rw [pairAct_swap hr] at hh
       exact ⟨congrArg Prod.fst hh, congrArg Prod.snd hh⟩
   intro q
-  rcases zmod2_cases q with rfl | rfl
+  rcases zmodTwo_cases q with rfl | rfl
   · exact h4.1
   · exact h4.2
 

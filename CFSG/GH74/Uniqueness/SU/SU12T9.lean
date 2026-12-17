@@ -55,7 +55,7 @@ theorem isolatedFor_of_thm231 (h231 : SU13.Thm231Stmt) :
         rw [mul_assoc, h, inv_mul_cancel_left])⟩
       exact h231 X hsimple hnab t ht.2.1 9 (Or.inl rfl)
         (isTwoAlt_of_isTwoANine hMC.isTwoANine_centralizer)
-    · refine hgt (conj_eq_of_quotient odd_card_pPrimeCore_two S ht hJ ?_ g hg)
+    · refine hgt (conj_eq_of_quotient GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd S ht hJ ?_ g hg)
       have hlt : Nat.card (X ⧸ CFSG.pPrimeCore 2 X) < n := by
         rw [← hX]
         exact card_quotient_lt hO

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43Count
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,13 +19,13 @@ structure Comm2 (z t : G) : Prop where
   comm : z * t = t * z
 
 theorem zp_inv {z : G} (hz : z * z = 1) (a : ZMod 2) : (zp z a)⁻¹ = zp z a := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · simp [zp_zero]
   · rw [zp_one]
     exact inv_eq_of_mul_eq_one_right hz
 
 theorem conj_zp (g z : G) (a : ZMod 2) : g * zp z a * g⁻¹ = zp (g * z * g⁻¹) a := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · simp [zp_zero]
   · simp [zp_one]
 
@@ -34,7 +35,7 @@ variable {z t : G} (hp : Comm2 z t)
 include hp
 
 theorem zp_comm (a b : ZMod 2) : zp z a * zp t b = zp t b * zp z a := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl <;>
     simp [zp_zero, zp_one, hp.comm]
 
 theorem mem_Vg_iff (x : G) : x ∈ Vg z t ↔ ∃ a b : ZMod 2, x = zp z a * zp t b := by
@@ -61,10 +62,10 @@ theorem mem_Vg_iff (x : G) : x ∈ Vg z t ↔ ∃ a b : ZMod 2, x = zp z a * zp 
       rw [mul_inv_rev, zp_inv hp.sq_z, zp_inv hp.sq_t, ← hp.zp_comm a b]
   · rintro ⟨a, b, rfl⟩
     refine mul_mem ?_ ?_
-    · rcases zmod_two_cases a with rfl | rfl
+    · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
       · rw [zp_zero]; exact one_mem _
       · rw [zp_one]; exact Subgroup.subset_closure (by simp)
-    · rcases zmod_two_cases b with rfl | rfl
+    · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
       · rw [zp_zero]; exact one_mem _
       · rw [zp_one]; exact Subgroup.subset_closure (by simp)
 
@@ -72,7 +73,7 @@ theorem mem_Vg_iff₄ (x : G) : x ∈ Vg z t ↔ x = 1 ∨ x = z ∨ x = t ∨ x
   rw [hp.mem_Vg_iff]
   constructor
   · rintro ⟨a, b, rfl⟩
-    rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl <;>
       simp [zp_zero, zp_one]
   · rintro (rfl | rfl | rfl | rfl)
     · exact ⟨0, 0, by simp [zp_zero]⟩
@@ -88,10 +89,10 @@ theorem conj_mem_of_mem {g : G} (h1 : g * z * g⁻¹ ∈ Vg z t) (h2 : g * t * g
     group
   rw [this]
   refine mul_mem ?_ ?_
-  · rcases zmod_two_cases a with rfl | rfl
+  · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zp_zero]; exact one_mem _
     · rw [zp_one]; exact h1
-  · rcases zmod_two_cases b with rfl | rfl
+  · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · rw [zp_zero]; exact one_mem _
     · rw [zp_one]; exact h2
 
@@ -151,10 +152,10 @@ theorem exists_swap' [Finite G] {t : G} (ht : t ∈ S z) :
       _ = x * (w₀⁻¹ * t₀ * w₀) * x⁻¹ := by rw [(hy t t₀).2 hx.symm]
       _ = z := by rw [hw2, h2]
   · intro y
-    rw [Subgroup.mem_inf, mem_conjugate_iff]
+    rw [Subgroup.mem_inf, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have key : (y ∈ Uz z ∧ (x * w₀ * x⁻¹) * y * (x * w₀ * x⁻¹)⁻¹ ∈ Uz z) ↔
         (x⁻¹ * y * x ∈ Uz z ⊓ CFSG.conjugate (Uz z) w₀) := by
-      rw [Subgroup.mem_inf, mem_conjugate_iff]
+      rw [Subgroup.mem_inf, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e1 : y ∈ Uz z ↔ x⁻¹ * y * x ∈ Uz z := by
         rw [← hxU (x⁻¹ * y * x)]
         simp [mul_assoc]

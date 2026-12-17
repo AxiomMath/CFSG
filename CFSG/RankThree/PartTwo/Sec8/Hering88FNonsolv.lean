@@ -37,7 +37,7 @@ theorem not_isSolvable_inf_barCentralizer (h45 : Sec4.Item4_5) (hF : KF84Field)
   have hIdef : sec8I L a = inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({a} : Set G)) := by
     simp only [sec8I, hUn, ↓reduceIte]
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   set T₀ := inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({a} : Set G)) with hT₀def
   have hT₀ : T₀ ≠ ⊥ := by
     refine Item87Res2Proof.residual_centralizer_ne_bot_of_field hn2 ?_ ha3 (hF G A c L a b X n h)
@@ -45,14 +45,14 @@ theorem not_isSolvable_inf_barCentralizer (h45 : Sec4.Item4_5) (hF : KF84Field)
     · exact Or.inl ⟨Item87Res2Proof.odd_of_isGammaTypeRee hRee, hSU⟩
     · exact Or.inr hL2
   have hT₀p : Group.IsPerfect T₀ := Item87Proof.isPerfect_residual _
-  have hT₀le : T₀ ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := Item87Proof.residual_le _
+  have hT₀le : T₀ ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hT₀I : T₀ ≤ sec8I L a := by
     rw [hIdef]
     exact KFacts.le_inSubgroup_perfectResidual hT₀p
       (le_inf (hT₀le.trans (inf_le_left.trans hKL)) (hT₀le.trans inf_le_right))
   have hKcb : K ≤ Subgroup.centralizer {c} ⊓ Subgroup.centralizer {b} :=
-    le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hLc))
-      ((Item87Proof.residual_le _).trans inf_le_right)
+    le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc))
+      ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right)
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) := by
     intro k hk
     have hk' : k ∈ Subgroup.centralizer ((Subgroup.closure ({c, b} : Set G) : Subgroup G) :
@@ -67,7 +67,7 @@ theorem not_isSolvable_inf_barCentralizer (h45 : Sec4.Item4_5) (hF : KF84Field)
       (Subgroup.mem_centralizer_iff.mp hk' d hdcl).symm
   have hIL : sec8I L a ≤ L := by
     rw [hIdef]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hIY : sec8I L a ≤ Y := le_sup_left.trans hIJ
   have hdL : d ∈ Subgroup.normalizer (L : Set G) := hAL hdA
   have hda : d ∈ Subgroup.centralizer ({a} : Set G) :=
@@ -78,7 +78,7 @@ theorem not_isSolvable_inf_barCentralizer (h45 : Sec4.Item4_5) (hF : KF84Field)
       _ (Subgroup.inf_normalizer_le_normalizer_inf ⟨hdL, Subgroup.le_normalizer hda⟩)
   set T := inSubgroup perfectResidual (sec8I L a ⊓ Subgroup.centralizer ({d} : Set G)) with hT
   have hTp : Group.IsPerfect T := Item87Proof.isPerfect_residual _
-  have hTI : T ≤ sec8I L a ⊓ Subgroup.centralizer ({d} : Set G) := Item87Proof.residual_le _
+  have hTI : T ≤ sec8I L a ⊓ Subgroup.centralizer ({d} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hTY : T ≤ Y := hTI.trans (inf_le_left.trans hIY)
   have hT₀T : T₀ ≤ T :=
     KFacts.le_inSubgroup_perfectResidual hT₀p (le_inf hT₀I (hT₀le.trans (inf_le_left.trans hKd)))
@@ -88,11 +88,11 @@ theorem not_isSolvable_inf_barCentralizer (h45 : Sec4.Item4_5) (hF : KF84Field)
     imageModTheta_residual_inf_centralizer_eq hIY hdN hdI hd3
   have hπI : imageModTheta Y (sec8I L a) ≤ barCentralizer (Subgroup.zpowers c) Y := by
     rw [← KFacts.imageModTheta_centralizer_eq hcN ⟨1, by simpa using hc3⟩]
-    exact imageModTheta_mono' (le_inf hIY (hIL.trans hLc))
+    exact Item812Res11.imageModTheta_mono (le_inf hIY (hIL.trans hLc))
   have hPle : imageModTheta Y T ≤
       barCentralizer (Subgroup.zpowers c) Y ⊓ barCentralizer (Subgroup.zpowers d) Y := by
     rw [hπT]
-    exact (Item87Proof.residual_le _).trans (inf_le_inf_right _ hπI)
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_inf_right _ hπI)
   have hPperf : Group.IsPerfect (imageModTheta Y T) := by
     rw [hπT]
     exact Item87Proof.isPerfect_residual _

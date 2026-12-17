@@ -10,12 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem s16c167_rk_sup_of_inf_bot {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    rk ↥(A ⊔ B) = rk ↥A + rk ↥B := by
-  have h1 := rk_sup_add_rk_inf A B
-  rw [h, rk_bot] at h1
-  omega
-
 omit [Finite W] in
 private theorem s16c167_inf_fixV_sup {Q : Subgroup (MulAut W)} {A B : Subgroup W}
     (hdisj : A ⊓ B = ⊥) (hA : ∀ q ∈ Q, ∀ x ∈ A, q x ∈ A)
@@ -122,8 +116,8 @@ theorem s16c167_natSum3_fix_ge {L : Subgroup (MulAut W)} {J : Subgroup W} (hJ : 
       (le_trans inf_le_left le_sup_right)) inf_le_left
   have hrank : rk ↥(J ⊓ fixV Q) =
       rk ↥(I₀ ⊓ fixV Q) + rk ↥(I₁ ⊓ fixV Q) + rk ↥(I₂ ⊓ fixV Q) := by
-    rw [hdecomp, s16c167_rk_sup_of_inf_bot hCdisj012,
-      s16c167_rk_sup_of_inf_bot hCdisj01]
+    rw [hdecomp, Inputs1719.MultSpace.rk_sup_of_disjoint hCdisj012,
+      Inputs1719.MultSpace.rk_sup_of_disjoint hCdisj01]
   have h1₀ := s16c167_one_le_rk_of_ne_bot (C := I₀ ⊓ fixV Q) (I := I₀) inf_le_left hc₀
     (s16c167_fixV_inf_ne_bot hQ hc₀ hinv₀)
   have h1₁ := s16c167_one_le_rk_of_ne_bot (C := I₁ ⊓ fixV Q) (I := I₁) inf_le_left hc₁
@@ -132,44 +126,11 @@ theorem s16c167_natSum3_fix_ge {L : Subgroup (MulAut W)} {J : Subgroup W} (hJ : 
     (s16c167_fixV_inf_ne_bot hQ hc₂ hinv₂)
   omega
 
-private theorem s16c167_isIrr_action_nontrivial {L : Subgroup (MulAut W)} {V : Subgroup W}
-    (hV : XMod.IsIrr ↥L V) (hc : Nat.card ↥V = 8) :
-    ∃ x ∈ L, ∃ v ∈ V, x v ≠ v := by
-  by_contra hcon
-  have htriv : ∀ x ∈ L, ∀ v ∈ V, x v = v := by
-    intro x hx v hv
-    by_contra hne
-    exact hcon ⟨x, hx, v, hv, hne⟩
-  obtain ⟨x₀, hx₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥V) 2 (by rw [hc]; norm_num)
-  let K : Subgroup W := Subgroup.zpowers (x₀ : W)
-  have hxV : (x₀ : W) ∈ V := x₀.2
-  have hKV : K ≤ V := Subgroup.zpowers_le.mpr hxV
-  have hKcard : Nat.card K = 2 := by
-    change Nat.card (Subgroup.zpowers (x₀ : W)) = 2
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx₀]
-  have hKinv : XMod.IsInv ↥L K := by
-    intro a l hl
-    have hlV : l ∈ V := hKV hl
-    have hfix : (a : MulAut W) l = l := htriv a a.2 l hlV
-    show (a : MulAut W) l ∈ K
-    rw [hfix]; exact hl
-  have hKbot : K ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hKcard
-    omega
-  have hKtop : K ≠ V := by
-    intro h
-    rw [h, hc] at hKcard
-    omega
-  rcases hV.2.2 K hKinv bot_le hKV with h | h
-  · exact hKbot h
-  · exact hKtop h
-
 private theorem s16c167_faithful_of_isIrr {L : Subgroup (MulAut W)} (hL : IsPSL 3 2 1 ↥L)
     {I : Subgroup W} (hI : XMod.IsIrr ↥L I) (hc : Nat.card ↥I = 8) :
     ∀ l ∈ L, (∀ v ∈ I, l v = v) → l = 1 := by
   have : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 hL).2
-  have hnt := s16c167_isIrr_action_nontrivial hI hc
+  have hnt := s16c167_norm_irr_nontrivial hI hc
   let K : Subgroup ↥L :=
     { carrier := {l | ∀ v ∈ I, (l : MulAut W) v = v}
       one_mem' := fun _ _ => rfl
@@ -265,8 +226,8 @@ theorem s16c167_natSum3_few_fixers (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mu
       (le_trans inf_le_left le_sup_right)) inf_le_left
   have hrank : rk ↥(J ⊓ fixV Q) =
       rk ↥(I₀ ⊓ fixV Q) + rk ↥(I₁ ⊓ fixV Q) + rk ↥(I₂ ⊓ fixV Q) := by
-    rw [hdecomp, s16c167_rk_sup_of_inf_bot hCdisj012,
-      s16c167_rk_sup_of_inf_bot hCdisj01]
+    rw [hdecomp, Inputs1719.MultSpace.rk_sup_of_disjoint hCdisj012,
+      Inputs1719.MultSpace.rk_sup_of_disjoint hCdisj01]
   have h6 : 6 ≤ rk ↥(J ⊓ fixV Q) := le_trans hrk (rk_mono hY)
   have hle₀ : rk ↥(I₀ ⊓ fixV Q) ≤ 3 := by
     have h := rk_mono (inf_le_left : I₀ ⊓ fixV Q ≤ I₀)

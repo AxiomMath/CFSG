@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKA16
 public import CFSG.Quasithin.Vol2.Ch11SecAKA19
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

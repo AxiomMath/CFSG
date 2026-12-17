@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 public import CFSG.ClassicalInvolution.WeakCT.Torus
 import CFSG.LocalAnalysis.EvenBN.U4.Model.Perfect
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,21 +73,6 @@ end Coord
 
 section Commutator
 
-private theorem conj_mem_commutator_self {D : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (D : Set G)) {w : G} (hw : w ∈ ⁅D, D⁆) :
-    c * w * c⁻¹ ∈ ⁅D, D⁆ := by
-  have hle : ⁅D, D⁆ ≤ ⁅D, D⁆.comap (MulAut.conj c).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    have ha' : c * a * c⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hc a).mp ha
-    have hb' : c * b * c⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hc b).mp hb
-    have e : (MulAut.conj c).toMonoidHom ⁅a, b⁆ = ⁅c * a * c⁻¹, c * b * c⁻¹⁆ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-      group
-    rw [Subgroup.mem_comap, e]
-    exact Subgroup.commutator_mem_commutator ha' hb'
-  simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hle hw
-
 theorem ggCommutator_centralizer_eq {E H X R : Subgroup G} {t : G}
     (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hHE : H ≤ E) (htE : t ∈ E)
     (hgen : ∀ e ∈ E, ∃ h ∈ H, ∃ k : ℤ, e = h * t ^ k)
@@ -113,7 +99,7 @@ theorem ggCommutator_centralizer_eq {E H X R : Subgroup G} {t : G}
   apply hDR
   have hch : c * h = h * c := (Subgroup.mem_centralizer_iff.mp hc h hh).symm
   have htk : t ^ k ∈ ⁅D, D⁆ := Subgroup.zpow_mem _ ht k
-  have h1 : c * t ^ k * c⁻¹ ∈ ⁅D, D⁆ := conj_mem_commutator_self (hND c hc) htk
+  have h1 : c * t ^ k * c⁻¹ ∈ ⁅D, D⁆ := LocalAnalysis.GLTheoremA.XRep.conj_mem_commutator (hND c hc) htk
   have h2 : c * t ^ k * c⁻¹ * (t ^ k)⁻¹ ∈ ⁅D, D⁆ := Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ htk)
   have e : ⁅c, h * t ^ k⁆ = h * (c * t ^ k * c⁻¹ * (t ^ k)⁻¹) * h⁻¹ := by
     rw [commutatorElement_def]
@@ -122,7 +108,7 @@ theorem ggCommutator_centralizer_eq {E H X R : Subgroup G} {t : G}
       _ = (h * c) * t ^ k * c⁻¹ * (t ^ k)⁻¹ * h⁻¹ := by rw [hch]
       _ = h * (c * t ^ k * c⁻¹ * (t ^ k)⁻¹) * h⁻¹ := by group
   rw [e]
-  exact conj_mem_commutator_self (hND h (hHC hh)) h2
+  exact LocalAnalysis.GLTheoremA.XRep.conj_mem_commutator (hND h (hHC hh)) h2
 
 end Commutator
 
@@ -270,15 +256,6 @@ section TorusParam
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem ggSecFiveBTwo_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := by
-    have h' : ((2 : ℕ) : ZMod p) = 0 := h
-    exact (CharP.cast_eq_zero_iff (ZMod p) p 2).1 h'
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h1
-  · exact (Fact.out : p.Prime).ne_one h1
-  · exact hp2 h1
-
 theorem ggSecFiveBToAdd_mul (u v : Multiplicative (ZMod p)) :
     Multiplicative.toAdd (u * v) = Multiplicative.toAdd u + Multiplicative.toAdd v := rfl
 
@@ -334,7 +311,7 @@ theorem ggSecFiveBZeta_ne_inv {χ : Multiplicative (ZMod p) →* (GaloisField 2 
       exact neg_add_cancel 1
     calc (2 : ZMod p) = 1 + 1 := by ring
       _ = 0 := h5
-  exact ggSecFiveBTwo_ne_zero_zmod (p := p) hp2 h4
+  exact two_ne_zero_of_ne_two (p := p) hp2 h4
 
 theorem ggSecFiveBChi_sq_inj {χ : Multiplicative (ZMod p) →* (GaloisField 2 f)ˣ}
     (hp2 : p ≠ 2) (hχ : Function.Injective χ)
@@ -348,7 +325,7 @@ theorem ggSecFiveBChi_sq_inj {χ : Multiplicative (ZMod p) →* (GaloisField 2 f
     have h0 : (2 : ZMod p) * (Multiplicative.toAdd u - Multiplicative.toAdd v) = 0 := by
       rw [mul_sub, h5, sub_self]
     rcases mul_eq_zero.1 h0 with h' | h'
-    · exact absurd h' (ggSecFiveBTwo_ne_zero_zmod (p := p) hp2)
+    · exact absurd h' (two_ne_zero_of_ne_two (p := p) hp2)
     · exact sub_eq_zero.1 h'
   exact Multiplicative.toAdd.injective h6
 
@@ -418,11 +395,6 @@ theorem ggSecFiveBTorusHom_ne_one {f : ℕ} {ζ : (GaloisField 2 f)ˣ}
   have := congrFun (congrFun (congrArg (fun x : SL(2, GaloisField 2 f) =>
     ((x : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)))) hh) 0) 0
   simpa [CFSG.ClassicalInvolution.WeakCT.coe_torusHom] using this
-
-theorem ggSecFiveBFour_le_card_galois {f : ℕ} (hf : 2 ≤ f) : 4 ≤ Nat.card (GaloisField 2 f) := by
-  rw [GaloisField.card 2 f (by omega)]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
 end BsLemmas
 

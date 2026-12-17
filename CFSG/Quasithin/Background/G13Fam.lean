@@ -34,18 +34,6 @@ namespace G13Fam
     rw [inv_smul_eq_iff]
     exact (hg y hy).symm
 
-omit [CharP F 2] in
-theorem embSL_e12 {i j : Fin n} (hij : i ≠ j) (c : F) :
-    embSL hij (e12 c) = Matrix.SpecialLinearGroup.transvection hij c := by
-  apply Subtype.ext
-  rw [embSL_coe, Matrix.SpecialLinearGroup.transvection_coe]
-  have h := emb_transvection hij 0 1 zero_ne_one c
-  have he : (e12 c : Matrix (Fin 2) (Fin 2) F) = Matrix.transvection 0 1 c := by
-    ext a b
-    fin_cases a <;> fin_cases b <;> simp [Matrix.transvection]
-  rw [he, h]
-  simp [Matrix.transvection]
-
 variable (F) in
 @[expose, instance_reducible] noncomputable def pairAct {i j : Fin n} (hij : i ≠ j) :
     DistribMulAction (Matrix.SpecialLinearGroup (Fin 2) F) U :=

@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.T75R.CaseA
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIIIMain
 public import CFSG.CGT.T75R.XConstr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -96,7 +99,7 @@ theorem Sec4Hyp.false_of_card_eight [IsSimpleGroup G] (h214 : Lemma214)
   let Kg : Subgroup G :=
     Subgroup.normalizer (T : Set G) ⊓ Subgroup.normalizer (normIn T T₁ : Set G)
   have hNK : sec4N T T₁ T₂ ≤ Kg := fun n hn =>
-    ⟨sec4N_le_normalizer_left hn, mem_normalizer_of_commute fun m hm =>
+    ⟨sec4N_le_normalizer_left hn, normalizer_of_commute fun m hm =>
       elemAbelian_mul_comm h.isElemAbelian_sec4N hn (normIn_le_sec4N_left hm)⟩
   have hxK : x ∈ Kg := ⟨hxT, hxL⟩
   have hcl : Subgroup.closure ({x} : Set G) ≤ conjSubgroup g (normIn T₁ T) := by
@@ -112,7 +115,7 @@ theorem Sec4Hyp.false_of_card_eight [IsSimpleGroup G] (h214 : Lemma214)
     rw [hz]
     exact hxK
   have hclP : IsPGroup 2 (Subgroup.closure ({x} : Set G)) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_of_le
+    Quasithin.G92.isPGroup_two_of_elem (Quasithin.S153D.isElemAbelian_mono_152
       (isElemAbelian_conjSubgroup h.sec3.cfg.wc₁.1 g)
       (hcl.trans (conjSubgroup_mono (normIn_le T₁ T))))
   obtain ⟨k, hkK, S, hSP, hSK, hAS, hBS⟩ :=
@@ -129,14 +132,14 @@ theorem Sec4Hyp.false_of_card_eight [IsSimpleGroup G] (h214 : Lemma214)
   have hV₁ : Nbr T (normIn T T₁) S (conjSubgroup k T₁) :=
     { sec3 := h'.sec3
       conj := h'.pair.conj
-      hL := by rw [normIn_conj_left_of_mem_normalizer hkT T₁, hLk]
+      hL := by rw [Timmesfeld75.normIn_conjSubgroup_of_mem_normalizer hkT T₁, hLk]
       hS := by
         rw [normIn_conj_right_of_mem_normalizer hkT T₁]
         exact (conjSubgroup_mono (normIn_le_sec4N_mid (T₂ := T₂))).trans hBS }
   have hV₂ : Nbr T (normIn T T₁) S (conjSubgroup k T₂) :=
     { sec3 := hS₂.conj_of_mem_normalizer hkT
       conj := h'.conj
-      hL := by rw [normIn_conj_left_of_mem_normalizer hkT T₂, e1, hLk]
+      hL := by rw [Timmesfeld75.normIn_conjSubgroup_of_mem_normalizer hkT T₂, e1, hLk]
       hS := by
         rw [normIn_conj_right_of_mem_normalizer hkT T₂]
         exact (conjSubgroup_mono (normIn_le_sec4N_right (T₁ := T₁))).trans hBS }
@@ -179,7 +182,7 @@ theorem Sec4Hyp.false_of_card_eight [IsSimpleGroup G] (h214 : Lemma214)
     rw [hcfg2] at hz2
     have hcommL : ∀ l ∈ normIn T T₁, ∀ b ∈ normIn (conjSubgroup k T₂) T, l * b = b * l :=
       fun l hl b hb => hV₂.sec3.cfg.comm_L_L₁ (hV₂.hL ▸ hl) hb
-    obtain ⟨l', hl', b, hb, rfl⟩ := (mem_sup_iff_of_comm hcommL).1 hz2
+    obtain ⟨l', hl', b, hb, rfl⟩ := (mem_sup_iff_mul_of_commute hcommL).1 hz2
     have hb1 : b ∈ cfgM T (conjSubgroup k T₁) := by
       have := (cfgM T (conjSubgroup k T₁)).mul_mem
         ((cfgM T (conjSubgroup k T₁)).inv_mem

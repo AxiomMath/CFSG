@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResDD
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResDB
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -102,8 +106,8 @@ theorem DiagAt.eq_bot (hA : DiagAt z k S s I O O') {D : Subgroup G} (hDC : D ≤
   have hcen : ∀ x ∈ barOf z D, L₁ ⊔ L₂ ≤ centralizer ({x} : Set (CentralizerBar z)) := by
     rintro _ ⟨⟨d, hdC⟩, hd, rfl⟩
     have hxK := hDle ⟨⟨d, hdC⟩, hd, rfl⟩
-    have hn₁ := sup_le_normalizer_left h.comm hxK
-    have hn₂ := sup_le_normalizer_left (fun a ha b hb => (h.comm b hb a ha).symm)
+    have hn₁ := sup_le_normalizer_of_commute h.comm hxK
+    have hn₂ := sup_le_normalizer_of_commute (fun a ha b hb => (h.comm b hb a ha).symm)
       ((sup_comm L₁ L₂).le hxK)
     have hc := centralizes_of_comm_diag h hsb2 hs₁ hs₂
       (fun a ha => (Subgroup.mem_normalizer_iff.mp hn₁ a).mp ha)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.F128Lie
 public import CFSG.RankThree.PartOne.K1214.SylowShape
+import CFSG.RankThree.PartOne.S10.SectionTenFiveNormalPCoreWitness
 
 public section
 
@@ -43,7 +44,7 @@ theorem card_le_of_fixedFacts [Finite G] {p e : ℕ} (hp : p.Prime) {J : Subgrou
       rw [hj] at hdvd
       exact (dvd_pow_self p hj0).trans hdvd
   have hSbarcard : Nat.card Sbar = Nat.card S := by
-    rw [hSbar, card_map_eq_of_injOn πJ S₀ hinj]
+    rw [hSbar, EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn πJ S₀ hinj]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSJ).toEquiv
   have hSbarp : IsPGroup p Sbar := hS₀p.map πJ
   have hSbarfix : Sbar ≤ fixSub α := by

@@ -20,13 +20,13 @@ theorem su4Q10Stmt_holds :
     Su4Q10Stmt K p f := by
   intro hp hp2 hK hq A _ _ α hA hr T
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   exact GenLocU4Q10.gammaAct_class10 hp hp2 hK hq α hA hr T
 
 theorem su4Q11Stmt_holds : Su4Q11Stmt K p f := by
   intro hp hp2 hK hq A _ _ α hA hr T
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   exact GenLocU4Q11.gammaAct_class11 hp hp2 hK hq α hA hr T
 
 theorem gammaAct_su4_quat

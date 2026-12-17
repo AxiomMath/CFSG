@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S213Rest15UnitaryEndgame
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsNNM22
 import CFSG.Foundations.MaxOrderThompsonImage
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -48,13 +51,13 @@ theorem rest15_false_of_linear_m22_quotient
     UC6S846.exists_elemAbelian_card_of_le_pRank Nat.prime_three hPr
   have hEK : E ≤ K := hEP.trans (hP.le.trans hXK)
   let F := E.subgroupOf K
-  have hF : IsElemAbelian 3 F := CFSG.SectionRank.isElemAbelian_subgroupOf hE K
+  have hF : IsElemAbelian 3 F := HardMathSupport.Timmesfeld.Tables.T1b.isElemAbelian_subgroupOf hE K
   have hFc : Nat.card F = 3 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv, hEc]
   let c : K →* MulAut K := MulAut.conj
   have hc : Function.Injective (c.comp F.subtype) :=
     CFSG.injective_comp_subtype_of_coprime_card_ker c
-      (by rw [show c.ker = center K from ker_conj];
+      (by rw [show c.ker = center K from PartOne.Section8.ker_conj];
           exact (Nat.prime_three.coprime_iff_not_dvd).2 hZK) hF.isPGroup
   let A : Subgroup (MulAut K) := F.map c
   let eF : F ≃* A := MulEquiv.ofBijective (c.subgroupMap F)

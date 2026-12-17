@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAut
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZLeviStab
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem highRootSL2_subgroupOf_eq_map_conj_zJ :
     (EPilot.highRootSL2 .E6 K).subgroupOf (adjointGroup .E6 K) =
       ((zJ K).subgroupOf (adjointGroup .E6 K)).map (MulAut.conj (e6RepConj K 2)).toMonoidHom := by
   rw [← EPilot.map_conj_rootPair_eq_highRootSL2 (K := K) e6RepWeyl_two_smul_alpha2]
-  exact subgroupOf_map_conj_eq_map_conj_subgroupOf zJ_le_adjointGroup (e6RepConj K 2)
+  exact rckRPirg_subgroupOf_map_conj zJ_le_adjointGroup (e6RepConj K 2)
 
 theorem isSimpleCentralizingFactor_perfectCore_zDLevi (hq : 4 ≤ Nat.card K) :
     IsSimpleCentralizingFactor (perfectCore (zDLevi K))
@@ -66,7 +68,7 @@ theorem isSimpleCentralizingFactor_perfectCore_zDLevi (hq : 4 ≤ Nat.card K) :
   set J₀ := (zJ K).subgroupOf (adjointGroup .E6 K) with hJ₀
   have hJC := zJ_le_adjointGroup (K := K)
   have hSC := zS_le_adjointGroup (K := K)
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   have hf2 : 2 ≤ f := by
     by_contra h
     have : f = 1 := by omega

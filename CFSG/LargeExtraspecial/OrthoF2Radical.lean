@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -38,7 +43,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZM
   inv_mem' := by
     rintro t ⟨ht, hta, ht1, ht2⟩
     have hinv : ∀ y, t⁻¹ y - y = -(t (t⁻¹ y) - t⁻¹ y) := fun y => by
-      rw [apply_inv_apply]
+      rw [mul_inv_apply]
       abel
     have hta' : t⁻¹ a = a := by
       conv_lhs => rw [← hta]
@@ -73,7 +78,7 @@ theorem mem_pointRadical_iff [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.N
   constructor
   · rintro ⟨ht, -, ht1, ht2⟩
     obtain ⟨b, hb⟩ := CFSG.ClassicalGroups.Orthogonal.exists_polar_ne_zero hq ha0
-    have hb1 : polar q a b = 1 := zmod2_eq_one_of_ne_zero hb
+    have hb1 : polar q a b = 1 := zmod_two_eq_one hb
     set w := t b - b with hw
     have haw : polar q a w = 0 := ht2 b
     refine ⟨w, haw, ?_⟩
@@ -137,7 +142,7 @@ theorem eichler_eq_one_iff [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Non
     eichler q a u = 1 ↔ u ∈ (ZMod 2) ∙ a := by
   constructor
   · intro h1
-    rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q) ((ZMod 2) ∙ a),
+    rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q) ((ZMod 2) ∙ a),
       LinearMap.BilinForm.mem_orthogonal_iff]
     intro x hx
     have hxa : polar q a x = 0 := mem_orthogonal_span_singleton_iff.mp hx
@@ -166,7 +171,7 @@ theorem isElementaryAbelian_pointRadical [FiniteDimensional (ZMod 2) V]
     obtain ⟨u, hau, rfl⟩ := (mem_pointRadical_iff hq ha0 ha).mp ht
     refine Subtype.ext ?_
     change eichler q a u ^ 2 = 1
-    rw [pow_two, eichler_mul_self hau]
+    rw [pow_two, AS35YR.siegel_mul_self hau]
   exact { is_comm := ⟨hcomm⟩
           exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one hsq }
 

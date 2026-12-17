@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBInputs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -148,10 +149,6 @@ theorem natural_section_eq_of_invariant {G : Type*} [Group G] {X A B Z : Subgrou
     rw [e]
     exact mul_mem hθvZ (hBZ hv)
 
-theorem linns_conj_apply {G : Type*} [Group G] (g x : G) :
-    (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ :=
-  rfl
-
 theorem natural_section_map_conj {G : Type*} [Group G] {X A B : Subgroup G} {k : Type*}
     [Field k] (h : IsNaturalSection X A B k) (g : G) :
     IsNaturalSection (X.map (MulAut.conj g).toMonoidHom) (A.map (MulAut.conj g).toMonoidHom)
@@ -165,7 +162,7 @@ theorem natural_section_map_conj {G : Type*} [Group G] {X A B : Subgroup G} {k :
   · intro v w
     have h2 := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom (hadd v w)
     convert h2 using 1
-    simp only [linns_conj_apply]
+    simp only [CFSG.wsup_conj_apply]
     group
   · intro v hv
     obtain ⟨y, hy, hyv⟩ := Subgroup.mem_map.1 hv
@@ -178,7 +175,7 @@ theorem natural_section_map_conj {G : Type*} [Group G] {X A B : Subgroup G} {k :
     refine ⟨v, ?_⟩
     have h2 := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hv
     convert h2 using 1
-    simp only [linns_conj_apply]
+    simp only [CFSG.wsup_conj_apply]
     group
   · intro x v
     obtain ⟨x0, rfl⟩ :=
@@ -186,7 +183,7 @@ theorem natural_section_map_conj {G : Type*} [Group G] {X A B : Subgroup G} {k :
     have h2 := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom (hequiv x0 v)
     convert h2 using 1
     simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-      Subgroup.coe_equivMapOfInjective_apply, linns_conj_apply]
+      Subgroup.coe_equivMapOfInjective_apply, CFSG.wsup_conj_apply]
     group
 
 end LinCase

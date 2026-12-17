@@ -120,11 +120,6 @@ theorem three_ne_zero_of (hp3 : p ≠ 3) : (3 : K) ≠ 0 := by
     hp3 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_three).mp h))
   exact_mod_cast this
 
-theorem two_ne_zero_of (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have : ((2 : ℕ) : K) ≠ 0 := natCast_ne_zero_of (fun h =>
-    hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp h))
-  exact_mod_cast this
-
 theorem nine_pow_eq_of_hessRho2_pow (h3 : (3 : K) ≠ 0) {k : ℕ} (hk : (hessRho2 h3) ^ k = 1) :
     ((9 ^ k - (hessQ ^ k) 0 0 : ℤ) : K) = 0 := by
   have h := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) hk

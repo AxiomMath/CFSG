@@ -76,12 +76,6 @@ variable (θ : k →+* k)
 
 theorem theta_coe (a : fixedSubfield θ) : θ (a : k) = a := a.2
 
-variable {θ} in
-theorem theta_theta_of_card [Finite k] {q : ℕ} (hk : Nat.card k = q ^ 2)
-    (hθq : ∀ c, θ c = c ^ q) (c : k) : θ (θ c) = c := by
-  have : Fintype k := Fintype.ofFinite k
-  rw [hθq, hθq, ← pow_mul, ← sq, ← hk, Nat.card_eq_fintype_card, FiniteField.pow_card]
-
 theorem card_fixedSubfield_of_card [Finite k] {q : ℕ} (hk : Nat.card k = q ^ 2)
     (hθq : ∀ c, θ c = c ^ q) : Nat.card (fixedSubfield θ) = q := by
   obtain ⟨p, hp, hchar⟩ := TorusLift.exists_prime_charP (k := k)

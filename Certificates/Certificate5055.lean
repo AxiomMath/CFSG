@@ -21,10 +21,7 @@ public import CFSG.Goldschmidt.StatementsH
 public import CFSG.LieType.Chevalley.RootCommutator
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
@@ -65,17 +62,17 @@ private theorem tr16_inj_chk_0 : (List.finRange 16).all (fun i => (List.finRange
     CFSG.GH74.GLS.C3.Layer2.L5.imp (decide (tr16 i = tr16 j)) (decide (i = j))) = true := by
   decide +kernel
 
-private theorem tr1_inj_chk_1 : (List.finRange 16).all (fun i => (List.finRange 16).all fun j =>
+public theorem tr1_inj_chk_1 : (List.finRange 16).all (fun i => (List.finRange 16).all fun j =>
     CFSG.GH74.GLS.C3.Layer2.L5.imp (decide (tr1 i = tr1 j)) (decide (i = j))) = true := by
   decide +kernel
 
-private theorem R1L_comm_chk_2 : R1L.all (fun a => R1L.all fun b => decide (a * b = b * a)) = true := by
+public theorem R1L_comm_chk_2 : R1L.all (fun a => R1L.all fun b => decide (a * b = b * a)) = true := by
   decide +kernel
 
-private theorem R1L_ne_one_chk_3 : R1L.any (fun r => decide (r ≠ 1)) = true := by
+public theorem R1L_ne_one_chk_3 : R1L.any (fun r => decide (r ≠ 1)) = true := by
   decide +kernel
 
-private theorem R1L_sq_chk_4 : R1L.all (fun r => decide (r * r = 1)) = true := by
+public theorem R1L_sq_chk_4 : R1L.all (fun r => decide (r * r = 1)) = true := by
   decide +kernel
 
 end CertificateChecks.Batch5055

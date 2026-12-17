@@ -57,7 +57,7 @@ public theorem CFSG.section10_fitting_quotient_msigma_groupRank_le_two
       have hp_compl : p ∈ πᶜ := hFπc p hp_dvd_F
       simpa using hp_compl
     have hprankF_le_Q : primeRank p.val F ≤ primeRank p.val Q := by
-      simpa [Q, F, p] using section8_primeRank_le_of_subgroup (G := Q) F p.val
+      simpa [Q, F, p] using CFSG.primeRank_le_of_subgroup (R := Q) F p.val
     have hprankQ_le_M : primeRank p.val Q ≤ primeRank p.val M := by
       change primeRank p.val (M ⧸ piCore (section10SigmaPrimes M) M) ≤
         primeRank p.val M
@@ -93,7 +93,7 @@ public theorem CFSG.section10_prime_not_dvd_derived_quotient_msigma_of_mem_sigma
     dsimp [Q]
     infer_instance
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hQodd : Odd (Nat.card Q) :=
     hModd.of_dvd_nat (Subgroup.card_quotient_dvd_card (s := K))
   have hF_rank : groupRank (fittingSubgroup Q) ≤ 2 := by

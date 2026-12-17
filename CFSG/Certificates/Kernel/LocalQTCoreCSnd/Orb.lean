@@ -3,6 +3,12 @@ module
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.EBfs
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.EK
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Fix
+import CFSG.Init.Core
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Combinatorics.Colex
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -30,10 +36,6 @@ private theorem kpw_F_spec (rT : List ℕ) :
 theorem pairUpK_eq (rT : List ℕ) : Syl.pairUpK rT = pairUp rT :=
   (kpw_F_spec rT).1
 
-private theorem kpw_getD_toList {R : Type} (a : Array R) (i : ℕ) (d : R) :
-    a.getD i d = a.toList.getD i d := by
-  rw [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD, Array.getElem?_toList]
-
 private theorem kpw_foldl_toList {R : Type} [Mul R] [One R] (gens : List R)
     (ps : List (ℕ × ℕ)) : ∀ acc : Array R,
       (ps.foldl (fun acc ps => acc.push (gens.getD ps.2 1 * acc.getD ps.1 1)) acc).toList =
@@ -43,7 +45,7 @@ private theorem kpw_foldl_toList {R : Type} [Mul R] [One R] (gens : List R)
   | cons pk ps ih =>
     intro acc
     simp only [List.foldl_cons]
-    rw [ih, Array.toList_push, kpw_getD_toList]
+    rw [ih, Array.toList_push, getD_toList']
 
 theorem treeReps_toList {R : Type} [Mul R] [One R] (gens : List R) (ps : List (ℕ × ℕ)) :
     (treeReps gens ps).toList = T2.bfsG (fun x g => g * x) 1 gens 1 ps :=
@@ -96,12 +98,6 @@ theorem maskK_eq (hn : n ≤ 32) (T : List (Fin n)) (r : RN n) :
   rw [kpw_maskK_foldr, h2, lor_pow_sum, kpw_sum_toFinset_map]
   rfl
 
-private theorem kpw_map_val_finRange (m : ℕ) : (List.finRange m).map Fin.val = List.range m := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp
-
 theorem fixK_eq (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) :
     Syl.fixK n ((lst B).map P.code) =
       (fixPts (bfsSet (B.map RN.enc) 16)).map Fin.val := by
@@ -114,7 +110,7 @@ theorem fixK_eq (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) :
       rw [Std.HashSet.mem_toList, es_mem h] at he
       obtain ⟨σ, hσ, rfl⟩ := he
       have hs : Nat.beq (P.img (P.code σ) p) p = true := hA σ hσ
-      rw [P.beq_iff, P.img_code hn σ p] at hs
+      rw [beq_eq_true, P.img_code hn σ p] at hs
       rw [RN.enc_get, beq_iff_eq]
       exact Fin.ext hs
     · intro hB g hg
@@ -124,9 +120,9 @@ theorem fixK_eq (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) :
       have hs := hB _ hmem
       rw [RN.enc_get, beq_iff_eq] at hs
       show Nat.beq (P.img (P.code g) p) p = true
-      rw [P.beq_iff, P.img_code hn g p, hs]
+      rw [beq_eq_true, P.img_code hn g p, hs]
   unfold Syl.fixK fixPts
-  rw [← kpw_map_val_finRange n, List.filter_map]
+  rw [← map_val_finRange n, List.filter_map]
   exact congrArg (List.map Fin.val) (List.filter_congr fun p _ => key p)
 
 theorem orbK_sound (hn : n ≤ 32) (gs : List (Perm (Fin n))) {B : List (Perm (Fin n))}
@@ -136,11 +132,11 @@ theorem orbK_sound (hn : n ≤ 32) (gs : List (Perm (Fin n))) {B : List (Perm (F
         (imgMask (fixPts (bfsSet (B.map RN.enc) 16)))).Nodup ∧
       kOrd = (treeReps (gs.map RN.enc) (pairUp rT)).size * nOrd := by
   unfold Syl.orbK at ho
-  simp only [S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at ho
+  simp only [CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at ho
   obtain ⟨hm, hd, hk⟩ := ho
   rw [lstK_code hn B, fixK_eq hn h, repsK_eq hn gs rT hm] at hd
-  rw [repsK_eq hn gs rT hm, S.lenL_eq, List.length_map, Array.length_toList] at hk
-  refine ⟨?_, P.beq_iff.1 hk⟩
+  rw [repsK_eq hn gs rT hm, Misc.M12Hyp.lenL_eq, List.length_map, Array.length_toList] at hk
+  refine ⟨?_, beq_eq_true.1 hk⟩
   have := T2.nodup_of_distinctS hd
   rw [List.map_map] at this
   convert this using 2

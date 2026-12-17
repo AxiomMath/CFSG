@@ -6,6 +6,8 @@ public import Certificates.Data.Kernel.PermCent.L216Syl
 public import CFSG.Certificates.Kernel.PermCent.CVSound
 public import CFSG.Certificates.Kernel.PermCent.SylowReps
 public import CFSG.CGT.Stroth77.NonSplit.Closure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,12 +22,10 @@ variable {G : Type*} [Group G]
 @[expose] def PhiR (H : Subgroup G) (a b x : G) : Prop :=
   x * x = 1 → x = 1 ∨ ∃ c ∈ H, c * x * c⁻¹ = a ∨ c * x * c⁻¹ = b
 
-theorem conj_sq (g x : G) : g * x * g⁻¹ * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
-
 theorem phiR_conj_mem (H : Subgroup G) (a b : G) {p : G} (hp : p ∈ H) (x : G) :
     PhiR H a b (p * x * p⁻¹) ↔ PhiR H a b x := by
   unfold PhiR
-  rw [conj_sq, conj_eq_one_iff, conj_eq_one_iff]
+  rw [conj_mul_self_conj, conj_eq_one_iff, conj_eq_one_iff]
   refine imp_congr_right fun _ => or_congr_right ⟨?_, ?_⟩
   · rintro ⟨c, hc, h⟩
     refine ⟨c * p, mul_mem hc hp, ?_⟩
@@ -42,7 +42,7 @@ theorem phiR_conj_norm (H : Subgroup G) {a b s : G} (hs : ∀ c ∈ H, s * c * s
   have ha'' : s⁻¹ * a * s = a := by rw [mul_assoc, ← ha, inv_mul_cancel_left]
   have hb'' : s⁻¹ * b * s = b := by rw [mul_assoc, ← hb, inv_mul_cancel_left]
   unfold PhiR
-  rw [conj_sq, conj_eq_one_iff, conj_eq_one_iff]
+  rw [conj_mul_self_conj, conj_eq_one_iff, conj_eq_one_iff]
   refine imp_congr_right fun _ => or_congr_right ⟨?_, ?_⟩
   · rintro ⟨c, hc, h | h⟩
     · refine ⟨s⁻¹ * c * s, hs' c hc, Or.inl ?_⟩
@@ -66,20 +66,6 @@ theorem phiR_conj_norm (H : Subgroup G) {a b s : G} (hs : ∀ c ∈ H, s * c * s
     rw [show a * b * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ by group, ha, hb]
   inv_mem' := fun {a} ha x => by
     rw [← ha, show a * (a⁻¹ * x * a⁻¹⁻¹) * a⁻¹ = x by group]
-
-theorem conj_inv_mem (H : Subgroup G) [Finite H] {s : G} (hs : ∀ c ∈ H, s * c * s⁻¹ ∈ H) :
-    ∀ c ∈ H, s⁻¹ * c * s ∈ H := by
-  have hle : H.map (MulAut.conj s).toMonoidHom ≤ H := by
-    rintro _ ⟨d, hd, rfl⟩
-    exact hs d hd
-  have heq : H.map (MulAut.conj s).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj s).injective])
-  intro c hc
-  rw [← heq] at hc
-  obtain ⟨d, hd, rfl⟩ := hc
-  change s⁻¹ * (s * d * s⁻¹) * s ∈ H
-  rwa [show s⁻¹ * (s * d * s⁻¹) * s = d by group]
 
 end Generic
 
@@ -148,8 +134,6 @@ theorem wordC_mem : ∀ w : List Nat, ev (wordC w) ∈ QP.originalSubgroup
     split_ifs <;> rw [ev_cOf] <;> exact subset_closure (by simp)
 
 
-theorem QP_ok' : ValidSchreier QP := Certificates.certificate5137.1.1
-
 theorem QA_ok' : ValidSchreier QA := Certificates.certificate5137.2.1.1
 
 theorem sg_conj_mem : ∀ c ∈ QP.originalSubgroup, sg * c * sg⁻¹ ∈ QP.originalSubgroup := by
@@ -182,7 +166,7 @@ theorem le_stab : QA.originalSubgroup ≤ stabP (PhiR QP.originalSubgroup pa (sg
   rintro x (rfl | rfl | rfl)
   · exact phiR_conj_mem _ _ _ hpa
   · exact phiR_conj_mem _ _ _ hpb
-  · exact phiR_conj_norm _ sg_conj_mem (conj_inv_mem _ sg_conj_mem) hsa (by group)
+  · exact phiR_conj_norm _ sg_conj_mem (burnsideJ27_norm_inv _ sg_conj_mem) hsa (by group)
 
 @[expose] noncomputable def TS : Subgroup (Equiv.Perm (Fin 17)) :=
   Subgroup.closure {g | g ∈ [ev tC, sg]}

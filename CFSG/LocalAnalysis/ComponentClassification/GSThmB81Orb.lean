@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Z
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,18 +14,8 @@ namespace Eight
 
 variable {G : Type*} [Group G]
 
-theorem mul_conj_inv_cancel (n w : G) : n * (n⁻¹ * w * n) * n⁻¹ = w := by group
-
-theorem inv_conj_cancel (n w : G) : n⁻¹ * (n * w * n⁻¹) * n = w := by group
-
-theorem conj_mul_distrib (n x y : G) : n⁻¹ * (x * y) * n = (n⁻¹ * x * n) * (n⁻¹ * y * n) := by
-  group
-
 theorem conj_mul_inv_right (n c w : G) :
     (n * c⁻¹)⁻¹ * w * (n * c⁻¹) = c * (n⁻¹ * w * n) * c⁻¹ := by group
-
-theorem conj_mul_right (n c w : G) : (n * c)⁻¹ * w * (n * c) = c⁻¹ * (n⁻¹ * w * n) * c := by
-  group
 
 end Eight
 
@@ -56,8 +47,8 @@ include hv I F
 
 theorem conj_mem_DP {n : H} (hn : n ∈ normalizer (h.F32 : Set H)) {e : H}
     (he : e = 1 ∨ e = d.z ∨ e = h.a) : n⁻¹ * e * n ∈ h.D ⊔ h.P := by
-  have hz : d.z ∈ h.D ⊔ h.P := mem_sup_left d.z_D
-  have ha : h.a ∈ h.D ⊔ h.P := mem_sup_right h.toHyp52.a_mem_P
+  have hz : d.z ∈ h.D ⊔ h.P := Subgroup.mem_sup_left d.z_D
+  have ha : h.a ∈ h.D ⊔ h.P := Subgroup.mem_sup_right h.toHyp52.a_mem_P
   rcases he with rfl | rfl | rfl
   · rw [mul_one, inv_mul_cancel]; exact one_mem _
   · rcases conj_z_cases hv I F hn with h1 | h1 <;> rw [h1]
@@ -77,8 +68,8 @@ theorem conj_sigma_cases (h3 : ∀ c : H, c⁻¹ * (h.a * d.sigma) * c ≠ d.sig
   · exfalso
     apply d.sigma_not_mem_DP I.cf1 I.cf2 F
     have hσ : d.sigma = (n⁻¹)⁻¹ * e₀ * n⁻¹ * ((n⁻¹)⁻¹ * e₁ * n⁻¹) := by
-      rw [← Eight.conj_mul_distrib, ← mul_one (e₀ * e₁), ← he, inv_inv,
-        Eight.mul_conj_inv_cancel]
+      rw [← conj_mul_distrib, ← mul_one (e₀ * e₁), ← he, inv_inv,
+        mul_conj_inv_cancel]
     rw [hσ]
     refine mul_mem (conj_mem_DP hv I F hninv ?_) (conj_mem_DP hv I F hninv ?_)
     · rcases he₀ with rfl | rfl
@@ -90,22 +81,22 @@ theorem conj_sigma_cases (h3 : ∀ c : H, c⁻¹ * (h.a * d.sigma) * c ≠ d.sig
     · exfalso
       apply h3 n⁻¹
       rw [one_mul] at he
-      rw [inv_inv, ← he, Eight.mul_conj_inv_cancel]
+      rw [inv_inv, ← he, mul_conj_inv_cancel]
     · exfalso
       rw [mul_one] at he
       rcases conj_a_cases I.sy I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 I.c F hn with h1 | h1
       · obtain ⟨c, hc⟩ := d.exists_conj_sigma F
         apply h3 (n * c⁻¹)
-        rw [Eight.conj_mul_inv_right, Eight.conj_mul_distrib, h1, he, ← mul_assoc h.a d.z d.sigma,
-          ← hc, Eight.mul_conj_inv_cancel]
+        rw [Eight.conj_mul_inv_right, conj_mul_distrib, h1, he, ← mul_assoc h.a d.z d.sigma,
+          ← hc, mul_conj_inv_cancel]
       · apply h3 n
-        rw [Eight.conj_mul_distrib, h1, he, ← mul_assoc d.z d.z d.sigma, d.z_mul_self, one_mul]
+        rw [conj_mul_distrib, h1, he, ← mul_assoc d.z d.z d.sigma, d.z_mul_self, one_mul]
     · right; rw [he, d.z_comm_a]
 
 theorem conj_asigma_cases (h3 : ∀ c : H, c⁻¹ * (h.a * d.sigma) * c ≠ d.sigma) {n : H}
     (hn : n ∈ normalizer (h.F32 : Set H)) :
     n⁻¹ * (h.a * d.sigma) * n = h.a * d.sigma ∨ n⁻¹ * (h.a * d.sigma) * n = d.z * d.sigma := by
-  rw [Eight.conj_mul_distrib]
+  rw [conj_mul_distrib]
   have haa := Six.a_mul_a_self h.toHyp52
   rcases conj_a_cases I.sy I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 I.c F hn with h1 | h1 <;>
     rcases conj_sigma_cases hv I F h3 hn with h2 | h2 <;> rw [h1, h2]
@@ -172,7 +163,7 @@ theorem not_conj_a_b (c : H) : c⁻¹ * h.a * c ≠ d.b := by
             rw [← mul_assoc, Six.a_mul_a_self h.toHyp52, one_mul]
         _ = h.a * d.z := by rw [h2]
     rw [this]
-    exact mul_mem (mem_sup_right h.toHyp52.a_mem_P) (mem_sup_left d.z_D)
+    exact mul_mem (Subgroup.mem_sup_right h.toHyp52.a_mem_P) (Subgroup.mem_sup_left d.z_D)
 
 theorem not_conj_az_b (c : H) : c⁻¹ * (h.a * d.z) * c ≠ d.b := by
   intro hc
@@ -189,7 +180,7 @@ theorem not_conj_az_b (c : H) : c⁻¹ * (h.a * d.z) * c ≠ d.b := by
           rw [← mul_assoc, Six.a_mul_a_self h.toHyp52, one_mul]
       _ = d.z := by rw [h2, ← mul_assoc, Six.a_mul_a_self h.toHyp52, one_mul]
   rw [this]
-  exact mem_sup_left d.z_D
+  exact Subgroup.mem_sup_left d.z_D
 
 end Orbits
 

@@ -109,7 +109,7 @@ theorem false_of_WIn_eq_R {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) (h2 : �
       refine ⟨fun hy => hnorm x hx y hy, fun hy => ?_⟩
       have := hnorm x⁻¹ (X.inv_mem hx) _ hy
       simpa [mul_assoc] using this
-    exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ X hWX hQnorm hW2
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ X hWX hQnorm hW2
   refine hthin J₀ hJ₀ ⟨U₀.map X.subtype,
     ⟨J₀, mem_RSet_of_isPGroup (hPΩ hJ₀) (h2 J₀ (hPΩ hJ₀)), hUle, ?_, ?_⟩, hUle, pCoreOf 2 X,
     TwinThin.isNormalTwoIn_pCore hXw hXn, hUW.trans hWQ⟩

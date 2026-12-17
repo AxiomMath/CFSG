@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma103
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -86,7 +89,7 @@ theorem l113_card_sup_zpowers {G : Type} [Group G] (S : Subgroup G) {x : G} (hx3
         rw [hx_eq]
         exact S.mul_mem hyS hyS
     rw [hbot, Subgroup.card_bot]
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hinf, hcardZ, mul_one] at hprod
   rw [hprod, mul_comm]
 
@@ -194,30 +197,6 @@ theorem l113Act_cube (a : G) (V : Subgroup G) (hV : ∀ v ∈ V, a * v * a⁻¹ 
   rw [this, ha3]
   simp
 
-theorem l113_isElemAbelian_zpowers {G : Type} [Group G] {a : G} (ha3 : a ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers a) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 x.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 y.2
-    simp only [Subgroup.coe_mul]
-    rw [← hm, ← hn]
-    exact zpow_mul_comm a m n
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← hm]
-    have h3 : a ^ (3:ℤ) = 1 := by simpa using ha3
-    calc (a ^ m) ^ 3 = (a ^ m) ^ ((3:ℕ):ℤ) := (zpow_natCast _ 3).symm
-      _ = a ^ (m * ((3:ℕ):ℤ)) := (zpow_mul a m _).symm
-      _ = a ^ (((3:ℕ):ℤ) * m) := by rw [mul_comm]
-      _ = (a ^ ((3:ℕ):ℤ)) ^ m := zpow_mul a _ m
-      _ = 1 := by simp [h3]
-
-theorem l113_mem_centralizer_zpowers {G : Type} [Group G] {a c : G} (h : a * c = c * a) :
-    c ∈ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  exact Commute.zpow_left (show Commute a c from h) k
-
 @[expose] def l113Restrict {H : Type} [Group H] (T : H →* H) (S : Subgroup H) (hS : ∀ s ∈ S, T s ∈ S) :
     S →* S where
   toFun s := ⟨T s, hS s s.2⟩
@@ -229,22 +208,6 @@ end Act
 section Ranks
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem l113_pRank_eq {p : ℕ} [hp : Fact p.Prime] {F : Subgroup G} (hF : IsElemAbelian p F) {j : ℕ}
-    (hj : Nat.card F = p ^ j) : CFSG.Open.pRank p F = j := by
-  apply le_antisymm
-  · obtain ⟨E, hEF, hE, hEc⟩ := CFSG.SectionRank.exists_pRank hp.out.one_lt F
-    have h1 : p ^ CFSG.Open.pRank p F ≤ p ^ j := by
-      rw [← hEc, ← hj]
-      exact Subgroup.card_le_of_le hEF
-    exact (Nat.pow_le_pow_iff_right hp.out.one_lt).1 h1
-  · exact CFSG.SectionRank.le_pRank hp.out.one_lt (le_refl F) hF hj
-
-theorem l113_card_eq_pow_pRank {p : ℕ} [hp : Fact p.Prime] {F : Subgroup G} (hF : IsElemAbelian p F) :
-    Nat.card F = p ^ CFSG.Open.pRank p F := by
-  obtain ⟨j, hj⟩ := exists_card_eq_pow (isPGroup_of_isElemAbelian' hF)
-  rw [l113_pRank_eq hF hj]
-  exact hj
 
 end Ranks
 
@@ -295,7 +258,7 @@ theorem lemma113_ii_piece0_of_104iv (h104iv : Lemma104_ivStatement) : Lemma113_i
     fun x => l113Act_cube a E1 hnorm1 ha3 x
   have hc1 : ∀ x : E1, x ^ 3 = 1 := fun x => Subtype.ext (by simpa using hE1.2 x.1 x.2)
   have hcard1 : 3 ^ 5 ≤ Nat.card E1 := by
-    rw [l113_card_eq_pow_pRank hE1]
+    rw [l1110_card_eq_pow_pRank hE1]
     exact Nat.pow_le_pow_right (by norm_num) hrank
   obtain ⟨S, hSinv, hSc⟩ := l113_flag_all (l113Act a E1 hnorm1) hT1 hc1 5 hcard1
   set E5 : Subgroup G := S.map E1.subtype with hE5def
@@ -304,7 +267,7 @@ theorem lemma113_ii_piece0_of_104iv (h104iv : Lemma104_ivStatement) : Lemma113_i
   have hE5E1 : E5 ≤ E1 := by
     rintro _ ⟨s, _, rfl⟩
     exact s.2
-  have hE5el : IsElemAbelian 3 E5 := isElemAbelian_of_le' hE1 hE5E1
+  have hE5el : IsElemAbelian 3 E5 := l1110_isElemAbelian_of_le hE1 hE5E1
   have hE5M : E5 ≤ M := hE5E1.trans hE1M
   set T2 : S →* S := l113Restrict (l113Act a E1 hnorm1) S hSinv with hT2def
   have hT2 : ∀ x : S, T2 (T2 (T2 x)) = x := fun x => Subtype.ext (hT1 x.1)
@@ -342,15 +305,15 @@ theorem lemma113_ii_piece0_of_104iv (h104iv : Lemma104_ivStatement) : Lemma113_i
     rintro c ⟨s, _, rfl⟩
     exact ⟨(s : E1), s.2, rfl⟩
   have hCs_E1 : Cs ≤ E1 := hCs_E5.trans hE5E1
-  have hCs_el : IsElemAbelian 3 Cs := isElemAbelian_of_le' hE1 hCs_E1
-  have hz_el : IsElemAbelian 3 (Subgroup.zpowers a) := l113_isElemAbelian_zpowers ha3
+  have hCs_el : IsElemAbelian 3 Cs := l1110_isElemAbelian_of_le hE1 hCs_E1
+  have hz_el : IsElemAbelian 3 (Subgroup.zpowers a) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3
   obtain ⟨X, hXM, hXel, hX27, hCX, haX⟩ :
       ∃ X : Subgroup G, X ≤ M ∧ IsElemAbelian 3 X ∧ 3 ^ 3 ≤ Nat.card X ∧ Cs ≤ X ∧ a ∈ X := by
     by_cases haE1 : a ∈ E1
     · have hE5cent : E5 ≤ Subgroup.centralizer (Subgroup.zpowers a : Set G) := fun c hc =>
         l113_mem_centralizer_zpowers (hcomm1 a haE1 c (hE5E1 hc))
       refine ⟨E5 ⊔ Subgroup.zpowers a, sup_le hE5M (Subgroup.zpowers_le.2 haM),
-        isElemAbelian_sup_of_commute hE5el hz_el hE5cent, ?_,
+        AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hE5el hz_el hE5cent, ?_,
         (hCs_E5.trans le_sup_left), Subgroup.mem_sup_right (Subgroup.mem_zpowers a)⟩
       calc 3 ^ 3 ≤ 3 ^ 5 := Nat.pow_le_pow_right (by norm_num) (by norm_num)
         _ = Nat.card E5 := hE5card.symm
@@ -367,7 +330,7 @@ theorem lemma113_ii_piece0_of_104iv (h104iv : Lemma104_ivStatement) : Lemma113_i
       have hCs_cent : Cs ≤ Subgroup.centralizer (Subgroup.zpowers a : Set G) := fun c hc =>
         l113_mem_centralizer_zpowers (hCs_comm c hc)
       refine ⟨Cs ⊔ Subgroup.zpowers a, sup_le (hCs_E1.trans hE1M) (Subgroup.zpowers_le.2 haM),
-        isElemAbelian_sup_of_commute hCs_el hz_el hCs_cent, ?_, le_sup_left,
+        AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hCs_el hz_el hCs_cent, ?_, le_sup_left,
         Subgroup.mem_sup_right (Subgroup.mem_zpowers a)⟩
       rw [hcardX, hCs_card]
       have hpow : 3 ^ 2 ≤ 3 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
@@ -378,7 +341,7 @@ theorem lemma113_ii_piece0_of_104iv (h104iv : Lemma104_ivStatement) : Lemma113_i
   have hA1notD : ¬ inD 3 M A1 := fun hD => h.hna ⟨A1, hD, haA1⟩
   have hA1Dp : inDp 3 M A1 := ⟨hA1sc, fun hU => hA1notD ⟨hA1sc, hU⟩⟩
   have hkEA : CFSG.Open.pRank 3 (E ⊓ A) = 2 := by
-    have hEAel : IsElemAbelian 3 (E ⊓ A) := isElemAbelian_of_le' hEel inf_le_left
+    have hEAel : IsElemAbelian 3 (E ⊓ A) := l1110_isElemAbelian_of_le hEel inf_le_left
     have hne : E ⊓ A ≠ A := by
       intro heq
       have hAE : A ≤ E := by
@@ -392,16 +355,16 @@ theorem lemma113_ii_piece0_of_104iv (h104iv : Lemma104_ivStatement) : Lemma113_i
       intro hc
       exact hne (Subgroup.eq_of_le_of_card_ge inf_le_right hc.ge)
     have hAc : Nat.card A = 3 ^ 3 := by
-      have := l113_card_eq_pow_pRank hAel
+      have := l1110_card_eq_pow_pRank hAel
       rw [hA3] at this
       exact this
-    obtain ⟨j, hj⟩ := exists_card_eq_pow (isPGroup_of_isElemAbelian' hEAel)
-    have hjr : CFSG.Open.pRank 3 (E ⊓ A) = j := l113_pRank_eq hEAel hj
+    obtain ⟨j, hj⟩ := exists_card_eq_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEAel)
+    have hjr : CFSG.Open.pRank 3 (E ⊓ A) = j := Lemma118T.pRank_eq_of_isElemAbelian_card hEAel hj
     have hj3 : j < 3 := by
       rw [hj, hAc] at hlt
       exact (Nat.pow_lt_pow_iff_right (by norm_num)).1 hlt
     omega
-  obtain ⟨R, hR, hE5R⟩ := exists_sylowIn_above hE5M (isPGroup_of_isElemAbelian' hE5el)
+  obtain ⟨R, hR, hE5R⟩ := exists_sylowIn_above hE5M (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE5el)
   have hEk5 : IsEkIn 3 5 R E5 := ⟨hE5R, hE5el, hE5card⟩
   obtain ⟨-, -, E2, hE2D, hE5E2⟩ := (h104iv h.toSec10Fails hDD hkEA hR).1 E5 hEk5
   have hr5 : 5 ≤ CFSG.Open.pRank 3 E2 :=

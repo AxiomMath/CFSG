@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphTorusGram
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -49,14 +50,6 @@ theorem slConjugation_permGL_transvection (π : Equiv.Perm (Fin n)) {i j : Fin n
       (1 : Matrix (Fin n) (Fin n) F).submatrix π π + (Matrix.single i j c).submatrix π π from rfl,
     Matrix.submatrix_one_equiv, Matrix.submatrix_single_equiv]
 
-theorem slGraphAut_transvection {i j : Fin n} (hij : i ≠ j) (c : F) :
-    slGraphAut n F (Matrix.SpecialLinearGroup.transvection hij c) =
-      Matrix.SpecialLinearGroup.transvection hij.symm (-c) := by
-  refine Subtype.ext ?_
-  rw [slGraphAut_matrix, Matrix.SpecialLinearGroup.transvection_inv]
-  change Matrix.transpose (1 + Matrix.single i j (-c)) = 1 + Matrix.single j i (-c)
-  rw [Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_single]
-
 theorem map_transvection {K : Type} [Field K] (ε : F →+* K) {i j : Fin n} (hij : i ≠ j)
     (c : F) :
     Matrix.SpecialLinearGroup.map ε (Matrix.SpecialLinearGroup.transvection hij c) =
@@ -103,12 +96,6 @@ theorem graphSwapPerm_graphPairPerm_symm :
 
 end Beta
 
-theorem intCast_eq_one_of_sign_charTwo {K : Type} [Field K] [CharP K 2] {z : ℤ}
-    (h : z = 1 ∨ z = -1) : (z : K) = 1 := by
-  rcases h with rfl | rfl
-  · exact Int.cast_one
-  · rw [Int.cast_neg, Int.cast_one, CharTwo.neg_eq]
-
 section Param
 
 
@@ -141,8 +128,8 @@ theorem sigma_graphParamHom (ε : F ≃+* K) (g : Matrix.SpecialLinearGroup (Fin
       graphParamHom_transvection, graphParamHom_transvection,
       CFSG.LieType.Steinberg.TwistedE6.sigma_xm (RingHom.id K)
         (CFSG.Timmesfeld.LieEmbed.isRoot_a5Root (graphSwapPerm.symm.injective.ne hij)),
-      CFSG.Timmesfeld.LieEmbed.rho_a5Root,
-      intCast_eq_one_of_sign_charTwo (CFSG.LieType.Steinberg.TwistedE6.twistSign_eq_one_or _),
+      CFSG.Timmesfeld.LieEmbed.rho_a5Root_check,
+      intCast_eq_one_of_charTwo (CFSG.LieType.Steinberg.TwistedE6.twistSign_eq_one_or _),
       one_mul, RingHom.id_apply, graphSwapPerm_graphPairPerm_symm,
       graphSwapPerm_graphPairPerm_symm, map_neg, CharTwo.neg_eq]
   exact DFunLike.congr_fun h g

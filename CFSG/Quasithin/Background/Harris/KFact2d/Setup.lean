@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.KFact2d.Defs
 public import CFSG.Quasithin.Vol2.Ch3E213MOL3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Cases
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3TwoC
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_case2dStar {T N K K0 : Subgroup G} (hmp : MinParabolic K T N) (hK
   have : Nontrivial ↥(E2.star N K K0) := hsimp.toNontrivial
   have hnab := nonab_star_of_perfect (M := N) hKH hK0.2.1
   have hZ : Subgroup.center ↥(E2.star N K K0) = ⊥ :=
-    CFSG.Quasithin.Ch3E213M.OL.center_eq_bot_of_simple hnab
+    center_eq_bot_of_nonabelian hnab
   have hC2 : Ch3E213M.Case2 K T N K0 := ⟨hTn, hker⟩
   have hX := E217R3.asHyp_star' hmp hK0 hKK0 hC2 hsimp hZ hnab
   have hTK : E2.star N K (T ⊓ K0) = E2.star N K T ⊓ E2.star N K K0 :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResD
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -36,14 +37,6 @@ private theorem u6cRing_conj_shape {R : Type*} [Ring R] {Y Y' M P : R} (hY : P *
     _ = (P * Y) * (M - 1) * (Y' * P) := by rw [← hY, hY']
     _ = P * (Y * (M - 1) * Y') * P := by simp only [mul_assoc]
     _ = P * (Y * M * Y' - 1) * P := by rw [e1]
-
-private theorem u6cGrp {G : Type*} [Group G] {x y z : G} (hz : x * z = z * x)
-    (h : (x * y * x⁻¹)⁻¹ * y = z) : y * x = x * y * z := by
-  have e1 : y = x * y * x⁻¹ * z := inv_mul_eq_iff_eq_mul.1 h
-  calc y * x = (x * y * x⁻¹ * z) * x := by rw [← e1]
-    _ = x * y * (x⁻¹ * (z * x)) := by simp only [mul_assoc]
-    _ = x * y * (x⁻¹ * (x * z)) := by rw [hz]
-    _ = x * y * z := by rw [inv_mul_cancel_left]
 
 end U6Ring
 
@@ -327,25 +320,6 @@ section U6Field
 
 variable {K : Type} [Field K]
 
-private theorem u6cPow3 (h : UnitaryFieldData 2 1 K) {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have := h.finite
-  have := Fintype.ofFinite K
-  have hcard : Fintype.card K = 4 := by
-    rw [← Nat.card_eq_fintype_card, h.card]
-    norm_num
-  have := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [hcard] at this
-
-private theorem u6cNorm (h : UnitaryFieldData 2 1 K) {c : K} (hc : c ≠ 0) : h.norm c = 1 := by
-  rw [UnitaryFieldData.norm, h.bar_apply, pow_one, ← pow_succ', u6cPow3 h hc]
-
-private theorem u6cOne_ne [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : (1 : K) ≠ ω := by
-  intro h1
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  rw [← h1] at hω
-  have h10 : (1 : K) = 0 := by linear_combination hω - h2
-  exact one_ne_zero h10
-
 private theorem u6cZeta [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     {Y : Matrix (Fin 6) (Fin 6) K} (hdet : Y.det ≠ 0) {c : K}
     (hY : ∀ i j, Y i j * u6cD ω j = u6cD ω i * Y i j * c) : c = 1 := by
@@ -412,7 +386,7 @@ private theorem u6cComm [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {ℓ f 
   obtain ⟨c, -, -, hc⟩ := mem_normOneScalars.1 (QuotientGroup.eq.1 hy)
   have hc' : ((X₀ : GL (Fin 6) K) * (Y₁ : GL (Fin 6) K) * (X₀ : GL (Fin 6) K)⁻¹)⁻¹ *
       (Y₁ : GL (Fin 6) K) = GeneralLinearGroup.scalar (Fin 6) c := hc
-  have e2 := u6cGrp (commute_scalar c (X₀ : GL (Fin 6) K)).eq hc'
+  have e2 := blk_grp (commute_scalar c (X₀ : GL (Fin 6) K)).eq hc'
   have e3 : ∀ i j, ((Y₁ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) i j * u6cD ω j =
       u6cD ω i * ((Y₁ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) i j * (c : K) := by
     intro i j
@@ -431,7 +405,7 @@ private theorem u6cThree [CharP K 2] (h : UnitaryFieldData 2 1 K) {ω : K}
   have hω0 : ω ≠ 0 := by
     rintro rfl
     simp at hω
-  have hω1 : (1 : K) ≠ ω := u6cOne_ne hω
+  have hω1 : (1 : K) ≠ ω := one_ne_of_sq_add hω
   have h3 : ω * ω * ω = 1 := by
     have := u6cPow3 h hω0
     linear_combination this
@@ -529,7 +503,7 @@ theorem glaPLayer_ne_bot_six (h : UnitaryFieldData 2 1 K) {ω : K} (hω : ω ^ 2
     rintro _ y ⟨g, rfl⟩ hy
     obtain ⟨Y₁, rfl⟩ := QuotientGroup.mk_surjective y
     have hcomm := u6cComm hω h hX₀ (hYX hy)
-    obtain ⟨g'', hg'', hZ⟩ := u6cConj (u6cOne_ne hω) h hX₀ Y₁.2 hcomm g.2
+    obtain ⟨g'', hg'', hZ⟩ := u6cConj (one_ne_of_sq_add hω) h hX₀ Y₁.2 hcomm g.2
     refine ⟨⟨g'', hg''⟩, ?_⟩
     rw [hφ, hφ, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1

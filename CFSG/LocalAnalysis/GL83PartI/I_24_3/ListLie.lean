@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListDefs
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListLieModels
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListRank
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (genericOrders_fst_pos ge
   genericOrders_fst_le_four exceptionalOrders_le center_torsion_le center_dvd_table torsBound
   torsBound_le_of_five_le eq_psu_four_three_of_nine_le tors lieModel_typeA)
 open CFSG.AGLEmbeddingD2 (IsD2SeitzException)
-
-theorem isQuasisimple_of_open {K : Type} [Group K] (hq : CFSG.Open.IsQuasisimple K) :
-    CFSG.IsQuasisimple K :=
-  ⟨⟨hq.1⟩, hq.2,
-    CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq⟩
 
 theorem torsion_center_le_sq (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finite K]
     (hq : CFSG.Open.IsQuasisimple K) {d : ValidLieTypeIndex}
@@ -94,7 +90,7 @@ theorem isPCoverLieIndex_ge_five (hGA : GriessAllModelsStatement) {K : Type} [Gr
     (hq : CFSG.Open.IsQuasisimple K) (d : ValidLieTypeIndex)
     (e : K ⧸ Subgroup.center K ≃* (CFSGIndex.lie d).Group) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpZ : p ∣ Nat.card (Subgroup.center K)) : IsPCoverLieIndex p d.1 := by
-  have hq' := isQuasisimple_of_open hq
+  have hq' := CFSG.Quasithin.E2.isQuasisimple_of_open hq
   by_cases hA : ∃ (r : ℕ) (q : PrimePower), d.1 = .A r q
   · obtain ⟨r, q, hd⟩ := hA
     have hv : (LieTypeIndex.A r q).Valid := by rw [← hd]; exact d.2
@@ -107,7 +103,7 @@ theorem isPCoverLieIndex_ge_five (hGA : GriessAllModelsStatement) {K : Type} [Gr
   · obtain ⟨r, q, hd⟩ := hU
     have hv : (LieTypeIndex.twistedA r q).Valid := by rw [← hd]; exact d.2
     obtain rfl : d = ⟨.twistedA r q, hv⟩ := Subtype.ext hd
-    have hm := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    have hm := CFSG.Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _))
     have h := hpZ.trans (center_dvd_table hGA hq' e hm)
     rcases ge_five_cases hp hp5 hm.1 h with ⟨ht, -⟩ | ⟨-, h1⟩
@@ -128,7 +124,7 @@ theorem lie_ge_five (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finit
     (hpZ : p ∣ Nat.card (Subgroup.center K)) :
     p ≠ d.1.characteristic ∧ ¬ IsD2SeitzException p d.1 ∧ IsPCoverLieIndex p d.1 := by
   obtain ⟨t, n, p0, f, hm, hp0, hf, hA, hU⟩ := exists_lieModel_spec d
-  have hq' := isQuasisimple_of_open hq
+  have hq' := CFSG.Quasithin.E2.isQuasisimple_of_open hq
   have h := hpZ.trans (center_dvd_table hGA hq' e hm)
   have hnot : ¬ IsD2SeitzException p d.1 := by
     intro hex
@@ -197,7 +193,7 @@ theorem lie_three (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finite 
     (3 ≠ d.1.characteristic ∧ ¬ IsD2SeitzException 3 d.1 ∧ IsPCoverLieIndex 3 d.1) ∨
       GL83.I243.IsThreeCoverIndex (.lie d) ∨
       (GL83.I243.IsThreeLFourIndex (.lie d) ∧ ¬ 3 ^ 2 ∣ Nat.card (Subgroup.center K)) := by
-  have hq' := isQuasisimple_of_open hq
+  have hq' := CFSG.Quasithin.E2.isQuasisimple_of_open hq
   have htc := CFSG.RankThree.PartTwo.Sec4.Census.tripleCoverLie_of_griess hGA d K ⟨hq', h3, ⟨e⟩⟩
   obtain ⟨d, hv⟩ := d
   cases d with

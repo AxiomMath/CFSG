@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLHeart
 public import CFSG.Fischer.Classification.Symplectic.Stars
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,15 +85,15 @@ theorem exists_sumZero_hom [Finite V] (hTN : C.TN) (hD : C.D.Nonempty) :
     by_cases hj : j = i₀
     · rw [hj, hp0, map_zero, LinearMap.zero_apply]
       have h0 : (Pi.single i₀ 1 + Pi.single i₀ 1 : Fin m → ZMod 2) = 0 :=
-        funext fun l => add_self_zmod2 _
+        funext fun l => two_add_self _
       rw [h0, Pi.zero_apply, Pi.zero_apply, add_zero]
     by_cases hk : k = i₀
-    · rw [hk, hp0, map_zero, add_self_zmod2]
+    · rw [hk, hp0, map_zero, two_add_self]
     by_cases hjk : j = k
     · subst hjk
       rw [C.self_eq_zero, Pi.add_apply, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_same,
         Pi.single_eq_of_ne hj, Pi.single_eq_of_ne (Ne.symm hj), add_zero, zero_add,
-        add_self_zmod2]
+        two_add_self]
     · rw [hclique _ (hpT j hj).1 _ (hpT k hk).1 (hpne j k hj hk hjk), Pi.add_apply, Pi.add_apply,
         Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hj), Pi.single_eq_of_ne hk,
         Pi.single_eq_of_ne (Ne.symm hjk), add_zero, add_zero, add_zero]
@@ -194,7 +195,7 @@ theorem ker_eq_onesLine (hiso : ∀ x y : sumZero m, C.b (γ x) (γ y) = dotB m 
       rw [hx, map_zero, LinearMap.zero_apply, dotB_pairVec] at h
       calc (x : Fin m → ZMod 2) i = (x : Fin m → ZMod 2) i + ((x : Fin m → ZMod 2) i +
             (x : Fin m → ZMod 2) j) := by rw [← h, add_zero]
-        _ = (x : Fin m → ZMod 2) j := by rw [← add_assoc, add_self_zmod2, zero_add]
+        _ = (x : Fin m → ZMod 2) j := by rw [← add_assoc, two_add_self, zero_add]
     rw [mem_onesLine]
     by_cases hm : m = 0
     · subst hm

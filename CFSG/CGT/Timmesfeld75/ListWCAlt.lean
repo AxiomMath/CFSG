@@ -11,7 +11,7 @@ open CFSG.Open Equiv.Perm
 theorem card_eq_four_of_two_part_eight {G : Type*} [Group G] [Finite G] {m : ℕ} (hm : Odd m)
     (hG : Nat.card G = 8 * m) (σ : G) (hσ4 : σ ^ 4 = 1) (hσ2 : σ ^ 2 ≠ 1) {T : Subgroup G}
     (hT : IsElemAbelian 2 T) (h4 : 4 ≤ Nat.card T) : Nat.card T = 4 := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (isPGroup_two_of_isElemAbelian hT)
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (Quasithin.G92.isPGroup_two_of_elem hT)
   have hdvd : 2 ^ n ∣ 8 * m := hn ▸ hG ▸ Subgroup.card_subgroup_dvd_card T
   have hcop : Nat.Coprime (2 ^ n) m := Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hm)
   have h8 : 2 ^ n ∣ 2 ^ 3 := hcop.dvd_of_dvd_mul_right (by simpa using hdvd)
@@ -27,7 +27,7 @@ theorem card_eq_four_of_two_part_eight {G : Type*} [Group G] [Finite G] {m : ℕ
     have h := T.card_mul_index
     rw [hn, hG] at h
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h
-  let P : Sylow 2 G := (isPGroup_two_of_isElemAbelian hT).toSylow (by
+  let P : Sylow 2 G := (Quasithin.G92.isPGroup_two_of_elem hT).toSylow (by
     rw [hidx]
     exact hm.not_two_dvd_nat)
   have hσ : IsPGroup 2 (Subgroup.zpowers σ) :=
@@ -42,7 +42,7 @@ theorem card_eq_four_of_two_part_eight {G : Type*} [Group G] [Finite G] {m : ℕ
     exact h1
   apply hσ2
   rw [pow_two]
-  exact elemAbelian_mul_self (isElemAbelian_conjSubgroup hT g) hσQ
+  exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hT g) hσQ
 
 theorem cycleType_eq_two_two_of_involution {k : ℕ} (hk : k ≤ 7) {x : Equiv.Perm (Fin k)}
     (hxA : x ∈ alternatingGroup (Fin k)) (hx : x * x = 1) (hx1 : x ≠ 1) :
@@ -109,8 +109,8 @@ theorem alt67_wc {G : Type} [Group G] [Finite G] {k : ℕ} (hk6 : 6 ≤ k) (hk7 
     hT.transitive_of_isConj fun x hx hx1 y hy hy1 => ?_⟩
   · rw [← map_pow] at h
     exact e.symm.injective (h.trans (map_one _).symm)
-  · have hx2 := elemAbelian_mul_self hT.1 hx
-    have hy2 := elemAbelian_mul_self hT.1 hy
+  · have hx2 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hx
+    have hy2 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hy
     have hc := isConj_of_involution_alt hk6 hk7 (x := e x) (y := e y)
       (by rw [← map_mul, hx2, map_one]) (fun h => hx1 (e.injective (h.trans (map_one e).symm)))
       (by rw [← map_mul, hy2, map_one]) (fun h => hy1 (e.injective (h.trans (map_one e).symm)))

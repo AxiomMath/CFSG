@@ -56,6 +56,7 @@ public import CFSG.ClassicalInvolution.Q3.TL3Lift
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModelDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -65,28 +66,9 @@ open CFSG.Open CFSG.ComponentClassification CFSG.ClassicalInvolution
   CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Balance
   CFSG.ClassicalInvolution.Balance.Bootstrap CFSG.ClassicalInvolution.Asc77.ExactLayer
 
-theorem eq_or_eq_of_card_two {n : ℕ} (hn : n = 2) {a b : Fin n} (hab : a ≠ b) (i : Fin n) :
-    i = a ∨ i = b := by
-  subst hn
-  have h1 : a.val ≠ b.val := fun h => hab (Fin.ext h)
-  have := a.2
-  have := b.2
-  have := i.2
-  by_cases h : i.val = a.val
-  · exact Or.inl (Fin.ext h)
-  · exact Or.inr (Fin.ext (by omega))
-
 section Group
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conjSub_eq {g : G} {K : Subgroup G} (h : conjSub g K = K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ?_
-  have e : g * x * g⁻¹ ∈ K ↔ g⁻¹ * (g * x * g⁻¹) * g ∈ K := by
-    conv_lhs => rw [← h]
-    exact mem_conjSub_iff
-  rw [e, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
 
 theorem commute_of_comm_mem_oddCoreIn {s a b : G} (ha : a ∈ Subgroup.centralizer ({s} : Set G))
     (hb : b ∈ Subgroup.centralizer ({s} : Set G))
@@ -123,14 +105,6 @@ theorem commutator_modOdd {s : G} {M : Subgroup G} (hMs : M ≤ Subgroup.central
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hMs, hM]
   rw [modOdd, ← Subgroup.map_commutator, hsub]
 
-theorem le_map_derivedSeries {X Y : Type*} [Group X] [Group Y] (ψ : X →* Y) {R : Subgroup Y}
-    (hR : R ≤ ψ.range) (hRp : ⁅R, R⁆ = R) (n : ℕ) : R ≤ (Subgroup.derivedSeries X n).map ψ := by
-  induction n with
-  | zero => rwa [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map]
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hRp]
-    exact Subgroup.commutator_mono ih ih
-
 end Group
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {z : G}
@@ -146,7 +120,7 @@ theorem conjSub_eq_of_psp (C : Asc77.XCtx p f Ω z) (hcard : C.D.card = 2)
     have h := C.K_cl.conj g
     rwa [hgz] at h
   obtain ⟨j, hj, hjT⟩ := C.exists_A1_of_member (C.hΩ.conjInvariant g C.K C.hK) hT
-  rcases eq_or_eq_of_card_two hcard hi₀₁ j with rfl | rfl
+  rcases eq_cases_of_card_two hcard hi₀₁ j with rfl | rfl
   · exact Cover.eq_of_modOdd_eq hT C.K_cl (hjT.trans hK₀.symm)
   · exact absurd hj hi₁
 
@@ -158,7 +132,7 @@ theorem mem_range_of_tq (C : Asc77.XCtx p f Ω z) (hcard : C.D.card = 2)
   obtain ⟨j, R, hR, hRN⟩ := C.exists_fund_of_mem hN
   have hnN := oddQuotMk_mem_modOdd (C.involution_mem_exactCore hN hn)
     (C.involution_mem_centralizer hN hn)
-  rcases eq_or_eq_of_card_two hcard hi₀₁ j with rfl | rfl
+  rcases eq_cases_of_card_two hcard hi₀₁ j with rfl | rfl
   · exfalso
     rw [C.fund_eq_top j hi₀ hR, Subgroup.map_top] at hRN
     have hzR : oddQuotMk z ⟨z, Asc77.XCtx.hzC z⟩ ∈ (C.psi j).range := by

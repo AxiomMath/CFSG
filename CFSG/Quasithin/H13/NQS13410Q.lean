@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQS13410P
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -10,40 +12,6 @@ namespace CFSG.Quasithin.H13.NQS134
 open Subgroup Equiv CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.Quasithin.H13.A6 CFSG.Quasithin.InternalSec
 open scoped IsMulCommutative commutatorElement
-
-theorem b56Case1_of_commV {V : Type} [CommGroup V] [Finite V] {J K : Subgroup (MulAut V)}
-    (hKJ : K ≤ J) (hn : ∀ x ∈ J, ∀ k ∈ K, x * k * x⁻¹ ∈ K) (hK : CFSG.IsQuasisimple ↥K)
-    (hcomm : commV K = ⊤)
-    (hcases : B56Case1 J ∨ B56Case2 J ∨ B56Case3 J ∨ B56Case4 J ∨ B56Case5 J) :
-    B56Case1 J := by
-  have htop : ∀ {X : Subgroup (MulAut V)}, K ≤ X → commV X = ⊤ := fun h =>
-    top_le_iff.1 (by rw [← hcomm]; exact commV_le_commV h)
-  rcases hcases with h1 | ⟨⟨e⟩, -⟩ |
-      ⟨G₁, G₂, hsup, -, hc, -, -, W₁, W₂, -, -, -, -, -, hWinf, hp₁, hp₂⟩ |
-      ⟨G₁, G₂, t, hJt, -, hc, -, hc₂, -, -, ⟨-, hV12⟩, -, hcV₂, ht₁, ht₂, -⟩ |
-      ⟨_, _, -, -, -, -, -, -, hidx, -⟩
-  · exact h1
-  · exact (not_le_perm_three hK hKJ e).elim
-  · exfalso
-    rcases le_or_le_of_sup_eq hsup hc hKJ hn hK with h | h
-    · have hW₁ : W₁ = ⊤ := top_le_iff.1 ((htop h).symm.le.trans (commV_le_of_b56Piece hp₁))
-      rw [hW₁, top_inf_eq] at hWinf
-      rw [hWinf] at hp₂
-      exact not_b56Piece_self hp₂
-    · have hW₂ : W₂ = ⊤ := top_le_iff.1 ((htop h).symm.le.trans (commV_le_of_b56Piece hp₂))
-      rw [hW₂, inf_top_eq] at hWinf
-      rw [hWinf] at hp₁
-      exact not_b56Piece_self hp₁
-  · exfalso
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    rcases le_or_le_of_sup_zpowers hJt hc ht₁ ht₂ hKJ hn hK with h | h
-    · rw [htop h, top_inf_eq] at hV12
-      rw [hV12, Subgroup.card_bot] at hcV₂
-      norm_num at hcV₂
-    · exact not_le_of_card_prime hK h hc₂
-  · exfalso
-    rw [htop hKJ, top_sup_eq, Subgroup.index_top] at hidx
-    exact absurd hidx (by norm_num)
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
@@ -129,7 +97,7 @@ theorem conjClosure_eq_of_a6 (hC137 : U3.C137StatementFiveZ)
     rw [commutatorElement_def, mem_bot, h1]
     group
   have hcardK : Nat.card ↥(autOn K W) = Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
-    rw [card_autOn_eq_relIndex hKW]
+    rw [AutOn.card_autOn_eq_relIndex hKW]
     have e : K ⊓ centralizer (W : Set G) = pCoreOf 2 K :=
       le_antisymm hCKW (le_inf (LieType.BorelTits.pCoreOf_le 2 K) hOKW)
     rw [e]
@@ -142,7 +110,7 @@ theorem conjClosure_eq_of_a6 (hC137 : U3.C137StatementFiveZ)
     rw [hcardK]
     rcases hK with h3 | h6
     · left
-      exact card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 h3)
+      exact StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 h3)
     · right
       obtain ⟨e6⟩ := h6
       rw [Nat.card_congr e6.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
@@ -166,7 +134,7 @@ theorem conjClosure_eq_of_a6 (hC137 : U3.C137StatementFiveZ)
     sqtkGroup_of_pCoreOf_ne_bot S.h13.qtke S.h13.simple S.h13.nonabelian hO2H
   obtain ⟨A₀, -, hA, hKA⟩ := U3.exists_offender_of hTsylH hKH hHK hred hqA hKWnt hJ.symm
   obtain ⟨hKJ, hn, -, -, hcases⟩ := b56Cases_ffJ_autOn h56 hW2 hHW hKH hHK hSH hO2Y hA hKA
-  have hcommV : commV (autOn K W) = ⊤ := commV_autOn_eq_top hKW hWK
+  have hcommV : commV (autOn K W) = ⊤ := Vol2.Ch11.SecB.BK4.commV_autOn_top hKW hWK
   have h1 := b56Case1_of_commV hKJ hn hqA hcommV hcases
   have hF := eq_of_le_quasisimple hKJ hn hqA h1.1
   have hB51 := h1.2.1
@@ -182,14 +150,14 @@ theorem conjClosure_eq_of_a6 (hC137 : U3.C137StatementFiveZ)
     rcases hK with h3 | h6
     · have h168 : Nat.card ↥(autOn K W) ≤ 168 := by
         rw [hcardK]
-        exact (card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 h3)).le
+        exact (StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 h3)).le
       obtain ⟨I₀, I₁, hI₀W, hI₁W, hKI₀, hKI₁, hinf, hsup, ⟨hc₀, hnat₀⟩, φ₀, hφ₀⟩ :=
         exists_two_copies hKW hii h168
       rw [hWK] at hsup
       have hnatU := hnat h3
       obtain ⟨C⟩ := exists_l3Coords hnatU
-      have hU8 : Nat.card ↥U = 8 := card_eq_eight_of_l32 hnatU
-      have hI8 : Nat.card ↥I₀ = 8 := card_eq_eight_of_l32 hnat₀
+      have hU8 : Nat.card ↥U = 8 := L32NSym.card_of_natural hnatU
+      have hI8 : Nat.card ↥I₀ = 8 := L32NSym.card_of_natural hnat₀
       obtain ⟨I, hIW, hKI, hUI, hUIW, φ, hφ⟩ :=
         exists_compl_copy C hUW hI₀W hI₁W hKU hKI₀ hKI₁ hinf hsup φ₀ hφ₀ hU8 hI8
       have hRH : pCoreOf 2 H ≤ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) :=
@@ -216,7 +184,7 @@ theorem conjClosure_eq_of_a6 (hC137 : U3.C137StatementFiveZ)
           Fintype.card_fin]
         decide
       rw [h360] at hcard
-      have h1 := Vol2.Ch11.SecC.B51.one_le_of_card_eq hF'
+      have h1 := one_le_of_card_field hF'
       rcases Nat.lt_or_ge n' 2 with hn2 | hn2
       · interval_cases n'
         norm_num at hcard

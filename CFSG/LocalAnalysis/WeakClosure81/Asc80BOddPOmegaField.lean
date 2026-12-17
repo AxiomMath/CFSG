@@ -19,22 +19,6 @@ open CFSG.Quasithin.Vol2.Ch10Reselect
 variable {K : Type} [Field K] [Finite K] {d : ℕ}
   {Q : QuadraticForm K (Fin d → K)}
 
-private theorem polar_coordinateSemilinearMap' {K : Type} [Field K] {d : ℕ}
-    {Q : QuadraticForm K (Fin d → K)} {g : similarityPairs Q} (u v : Fin d → K) :
-    polar Q (coordinateSemilinearMap g.val u) (coordinateSemilinearMap g.val v) =
-      (multiplier Q g : K) * g.val.right (polar Q u v) := by
-  have hu := multiplier_spec Q g u
-  have hv := multiplier_spec Q g v
-  have h := multiplier_spec Q g (u + v)
-  rw [map_add] at h
-  rw [QuadraticMap.map_add Q (coordinateSemilinearMap g.val u)
-    (coordinateSemilinearMap g.val v)] at h
-  rw [QuadraticMap.map_add Q u v] at h
-  rw [map_add] at h
-  rw [map_add] at h
-  rw [hu, hv, mul_add, mul_add] at h
-  linear_combination h
-
 theorem exists_stable_singular_field {K : Type} [Field K] [Finite K] {d : ℕ}
     {Q : QuadraticForm K (Fin d → K)} (h2 : (2 : K) ≠ 0) (hnd : Q.polarBilin.Nondegenerate)
     (hd : 5 ≤ d) (ga gb : similarityPairs Q) (hφ : ga.val.right ≠ 1) (hb : gb.val.right = 1)

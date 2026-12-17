@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -65,13 +66,13 @@ theorem cosK_spec (hn : n < 2 ^ 32) {cnt jc kw kg X : ℕ} {T JT W G E : ℕ →
   · have hk' := Nat.blt_eq.mp hk
     have h3 := prep_pcomp hn (hv _ hk') (hy _ hj')
     rw [← Nat.eq_of_beq_eq_true h2] at h3
-    exact Or.inl ⟨_, hk', CFSG.KC.OrbGroup.prep_eq (hx q hq) h3⟩
+    exact Or.inl ⟨_, hk', Suz27216.suzPrep_eq (hx q hq) h3⟩
   · rw [bAnd_eq, Bool.and_eq_true] at h2
     obtain ⟨hc, he⟩ := h2
     have hc' := Nat.blt_eq.mp hc
     have h3 := prep_pcomp hn (prep_pcomp hn (prep_pcomp hn hX (hx q hq)) (hy _ hj')) (hg _ hc')
     rw [Nat.eq_of_beq_eq_true he] at h3
-    exact Or.inr ⟨_, hc', CFSG.KC.OrbGroup.prep_eq h3 (prep_pcomp hn (hg _ hc') (hx q hq))⟩
+    exact Or.inr ⟨_, hc', Suz27216.suzPrep_eq h3 (prep_pcomp hn (hg _ hc') (hx q hq))⟩
 
 end CFSG.KS.PCos
 

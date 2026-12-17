@@ -33,7 +33,7 @@ theorem Sec6Ctx.sec78_core_model (h66 : Sec66) (h1 : Sec4NoA) (h62 : Sec62) (h63
   have ho := hcfg.ord
   have hxD : x ∈ classD T := mem_classD_of_mem hcfg.xT hcfg.x1
   have hzD : z ∈ classD T := hcfg.zN.1
-  have hx2 : x * x = 1 := elemAbelian_mul_self hTab hcfg.xT
+  have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hcfg.xT
   have hy2 : y * y = 1 := mul_self_eq_one_of_mem_classD hTab hcfg.yD
   have hz2 : z * z = 1 := mul_self_eq_one_of_mem_classD hTab hzD
   obtain ⟨u, fz, g, vz, hu, huT, hux, huz, huzD, hvz, hfz0, hg0, hfzv, hgv, hdz, hdu, hindg,

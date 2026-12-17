@@ -4,6 +4,7 @@ public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 public import CFSG.Open.GLADefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -96,7 +97,7 @@ theorem exists_mulAut_lift {Y P : Type} [Group Y] [Finite Y] [Group.IsPerfect Y]
       set ψ := hopfMultiplierToKer p hp hker with hψ_def
       have hψs : Function.Surjective ψ := hopfMultiplierToKer_surjective p hp hker
       have hcard : Nat.card (hopfMultiplier P) = Nat.card p.ker * Nat.card ψ.ker :=
-        card_eq_card_mul_card_ker ψ hψs
+        card_eq_mul_card_ker ψ hψs
       have h3nd : ¬ 3 ∣ Nat.card ψ.ker := by
         intro hd
         exact hM (by
@@ -142,14 +143,6 @@ theorem exists_mulAut_lift {Y P : Type} [Group Y] [Finite Y] [Group.IsPerfect Y]
   obtain ⟨x, rfl⟩ := hg y
   change p (β'hom (g x)) = β (p (g x))
   rw [hβ'g, ← MonoidHom.comp_apply p g, hpg, ← MonoidHom.comp_apply p g, hpg, huh]
-
-theorem centerDescend_injective_of_perfect {Y : Type} [Group Y] [Group.IsPerfect Y] :
-    Function.Injective (centerDescend Y) := by
-  refine (injective_iff_map_eq_one (centerDescend Y)).2 fun α hα => ?_
-  refine eq_one_of_forall_mul_inv_mem_center fun s => ?_
-  have h1 := congrArg (fun τ : MulAut (Y ⧸ center Y) => τ (s : Y ⧸ center Y)) hα
-  simp only [centerDescend_mk, MulAut.one_apply] at h1
-  exact QuotientGroup.eq.mp h1.symm
 
 theorem mem_commutator_of_descend_mem_commutator {Y P : Type} [Group Y] [Group.IsPerfect Y]
     [Group P] (e : (Y ⧸ center Y) ≃* P)

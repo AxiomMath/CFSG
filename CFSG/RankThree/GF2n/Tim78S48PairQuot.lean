@@ -5,6 +5,9 @@ public import CFSG.RankThree.GF2n.QuotPair
 import CFSG.RankThree.GF2n.Tim78S31Split
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.RankThree.GF2n.Tim78S47
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,20 +29,6 @@ theorem center_eq_bot_of_simple {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z)
     have : a ∈ Subgroup.center Y := by rw [h]; trivial
     exact ((Subgroup.mem_center_iff.mp this) b).symm
 
-theorem center_eq_bot_of_equiv {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z)
-    (h : Subgroup.center Z = ⊥) : Subgroup.center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have : e z ∈ Subgroup.center Z := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have := Subgroup.mem_center_iff.mp hz (e.symm w)
-    have h2 := congrArg e this
-    simpa using h2
-  rw [h, Subgroup.mem_bot] at this
-  rw [Subgroup.mem_bot]
-  exact e.injective (by simpa using this)
-
 section QuotPairCenter
 
 variable {X : Type} [Group X] [Finite X] {T T₁ : Subgroup X}
@@ -50,7 +39,7 @@ theorem quotPair_center_eq_bot (P : QuotPair T T₁) (hCen : BenderCenterInput)
   have hnc : ¬ ∀ a b : X, a * b = b * a := by
     intro h
     obtain ⟨x, hx⟩ := P.exists_conj_eq
-    have : conjSubgroup x T = T := conjSubgroup_eq_self_iff.mpr (by
+    have : conjSubgroup x T = T := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (by
       refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
       rw [show x * y * x⁻¹ = y by rw [h x y, mul_inv_cancel_right]])
     exact P.ne (by rw [hx, this])
@@ -64,7 +53,7 @@ theorem quotPair_center_eq_bot (P : QuotPair T T₁) (hCen : BenderCenterInput)
   · have : IsSimpleGroup (Sz a) :=
       SignalizerFunctorTheorem.McBride.SzModel.sz_isSimpleGroup ha
     exact center_eq_bot_of_simple e hnc
-  · exact center_eq_bot_of_equiv e (DihedralGroup.center_eq_bot_of_odd_ne_one hm (by omega))
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv e (DihedralGroup.center_eq_bot_of_odd_ne_one hm (by omega))
 
 end QuotPairCenter
 
@@ -104,7 +93,7 @@ theorem T_not_cent (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   intro hbot
   apply H.B_ne_bot
   apply Subgroup.eq_bot_of_card_eq
-  have := card_conjSubgroup g B
+  have := Stroth80.natCard_conjSubgroup g B
   rw [hbot, Subgroup.card_bot] at this
   exact this.symm
 
@@ -129,7 +118,7 @@ theorem Tg_not_cent (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     intro hbot
     apply H.B_ne_bot
     apply Subgroup.eq_bot_of_card_eq
-    have := card_conjSubgroup g⁻¹ B
+    have := Stroth80.natCard_conjSubgroup g⁻¹ B
     rw [hbot, Subgroup.card_bot] at this
     exact this.symm
   have := H.conj_inv_le_P_of_conj_le_P h1

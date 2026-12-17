@@ -23,6 +23,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -53,13 +56,13 @@ theorem le_betaCore_of_isHallPiIn {M X : Subgroup G}
   have hHall' : IsHallPiSubgroup (betaPrimes ↥M) ((betaCore M).subgroupOf M) := by
     constructor
     · refine isPiSubgroup_iff.2 fun p hp => hHall.2.1 p ?_
-      rwa [natCard_subgroupOf_of_le (betaCore_le M)] at hp
+      rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (betaCore_le M)] at hp
     · intro p hp
       exact hHall.2.2 p (by rwa [index_subgroupOf] at hp)
   have hX' : IsPiSubgroup (betaPrimes ↥M) (X.subgroupOf M) := by
     refine isPiSubgroup_iff.2 fun p hp => isPiSubgroup_iff.1 hX p ?_
-    rwa [natCard_subgroupOf_of_le hXM] at hp
-  exact le_of_subgroupOf_le hXM (hHall'.le_of_isPiSubgroup hX')
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hXM] at hp
+  exact LocalCores.le_of_subgroupOf_le hXM (hHall'.le_of_isPiSubgroup hX')
 
 section Ambient
 

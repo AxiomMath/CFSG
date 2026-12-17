@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
 public import CFSG.GroupTheory.WeirSylow.Defs
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 

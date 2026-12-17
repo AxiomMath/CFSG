@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalLevi
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

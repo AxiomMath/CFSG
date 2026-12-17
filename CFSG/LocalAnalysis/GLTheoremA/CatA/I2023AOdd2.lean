@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023ACtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,24 +33,6 @@ theorem cube_mem_of_comm {Y : Type*} [Group Y] (Nn : Subgroup Y) [Nn.Normal] {a 
     one_mul] at e2
   rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
   exact e2
-
-theorem le_normalizer_of_commute {M : Type*} [Group M] {A K : Subgroup M}
-    (h : ∀ a ∈ A, ∀ k ∈ K, a * k = k * a) : A ≤ Subgroup.normalizer (K : Set M) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  have e : ∀ k ∈ K, a * k * a⁻¹ = k := fun k hk => by rw [h a ha k hk]; group
-  constructor
-  · intro hk
-    rw [e k hk]
-    exact hk
-  · intro hk
-    have h1 : a * (a * k * a⁻¹) = (a * k * a⁻¹) * a := h a ha _ hk
-    have h2 : a * k * a⁻¹ = k := by
-      have : a * (a * k * a⁻¹) = a * k := by rw [h1]; group
-      exact mul_left_cancel this
-    rw [h2] at hk
-    exact hk
 
 namespace Ctx
 
@@ -88,7 +72,7 @@ theorem lemmaW (hc : Ctx B x L) {w : G} (hwX : w ∈ cx x) (hwk : w ∈ centModS
     have hle : Subgroup.zpowers w' ⊔ Subgroup.zpowers x ≤ centModSubgroup 3 L :=
       sup_le (Subgroup.zpowers_le.2 hw'k) (Subgroup.zpowers_le.2 hxL)
     have hcyc : IsCyclic (Subgroup.zpowers w' ⊔ Subgroup.zpowers x : Subgroup G) :=
-      hc.hCyc _ (fun g hg => centMod_iff.2 (hle hg)) (isPGroup_of_isElemAbelian hE)
+      hc.hCyc _ (fun g hg => centMod_iff.2 (hle hg)) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
     have hdiv := card_le_of_isCyclic_of_pow hp3 hcyc (fun d hd => hE.2 d hd)
     rw [hcard] at hdiv
     omega
@@ -114,13 +98,13 @@ theorem coset_dec (hc : Ctx B x L) (F : TD4Rank (PQuot 3 L)) {b₀ : G} (hb₀ :
   have huF : u ∉ innerAutS (PQuot 3 L) := fun h =>
     hnon ((inducesInnerMod_iff_barAut_mem_inner (hc.hBL hb₀)).2 h)
   have hRcomm : ∀ a ∈ R, ∀ c ∈ R, a * c = c * a := fun a ha c hc' =>
-    isElemAbelian_commute (isElemAbelian_range hc.hBel (rhoSub L B hc.hBL)) ha hc'
+    RankThreeUC.S15.tiPair_comm (isElemAbelian_range hc.hBel (rhoSub L B hc.hBL)) ha hc'
   have hFcomm : ∀ f ∈ Fi, ∀ z ∈ Subgroup.zpowers u, f * z = z * f := by
     intro f hf z hz
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact ((Commute.zpow_right (show Commute f u from hRcomm f hf.1 u huR) j).eq)
   have hFnorm : Fi ≤ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup _) : Set _) :=
-    le_normalizer_of_commute hFcomm
+    shift_le_normalizer_of_comm hFcomm
   set H : Subgroup (MulAut (PQuot 3 L)) := Fi ⊔ Subgroup.zpowers u with hH
   have hHR : H ≤ R := sup_le inf_le_left (Subgroup.zpowers_le.2 huR)
   have h1 : 9 ∣ Nat.card H := hF9 ▸ Subgroup.card_dvd_of_le le_sup_left

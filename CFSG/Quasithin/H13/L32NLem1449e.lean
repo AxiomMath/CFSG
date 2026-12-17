@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3A314Red
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -90,7 +92,7 @@ theorem delta5_commutator_eq_top (hD : IsDelta5Group Y) :
   by_contra hne
   have hle := delta5_le_pCore_of_normal hD (Subgroup.commutator_normal ⊤ ⊤) hne
   obtain ⟨α, β, hαs, hαk, hβb, hβe⟩ := hD
-  apply not_solvable_alt5
+  apply not_isSolvable_alternatingGroup_five
   apply Group.isSolvable_of_comm
   intro a b
   obtain ⟨x, rfl⟩ := hαs a
@@ -307,7 +309,7 @@ theorem false_of_delta5 (hQ : SQTKHypCat Q) (hcore : A36CoreForSQTKCat) (h37 : A
     exact hΛq
   have hTN : (S ⊓ Λ).subgroupOf Λ ≤
       Subgroup.normalizer ((B.subgroupOf Λ : Subgroup ↥Λ) : Set ↥Λ) :=
-    subgroupOf_le_normalizer (inf_le_left.trans hSB)
+    subgroupOf_le_normalizer_subgroupOf (inf_le_left.trans hSB)
   have hD' : IsDelta5Group ↥(B.subgroupOf Λ) := hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBΛ).symm
   exact hΔ ↥Λ hΛq hΛ'.isSQTKCat hΛ'.o2 _ hT' _ hB' hne hTN hD'
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Orth
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,20 +46,12 @@ theorem eq_of_theta_eq_of_apply (hQ : (polarBilin Q).Nondegenerate)
   rw [hc1, one_smul] at hv
   exact hv.symm
 
-private theorem lapply_inv_apply (g : V ≃ₗ[K] V) (v : V) : g (g⁻¹ v) = v := by simp
-
-private theorem linv_apply_apply (g : V ≃ₗ[K] V) (v : V) : g⁻¹ (g v) = v := by simp
-
-private theorem exists_ne_zero_mem_perp [FiniteDimensional K V] (F : Frame Q)
+public theorem exists_ne_zero_mem_perp [FiniteDimensional K V] (F : Frame Q)
     (hn : 5 ≤ Module.finrank K V) : ∃ v ∈ F.perp, v ≠ 0 := by
   have h := CFSG.ClassicalInvolution.ModelFacts.finrank_perp_add_four F
   obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.mp
     (show 0 < Module.finrank K F.perp by omega)
   exact ⟨v, v.2, fun h0 => hv (Subtype.ext h0)⟩
-
-private theorem La_apply_of_mem_perp (F : Frame Q) (a : SL(2, K)) {v : V} (hv : v ∈ F.perp) :
-    F.La a v = v :=
-  F.La_apply_of_coords_eq_zero a ((Frame.mem_perp_iff F).mp hv)
 
 private theorem exists_smul_conj [Nontrivial V] (hQ : (polarBilin Q).Nondegenerate)
     {θ : ↥(orthDerived Q) →* S} (hker : θ.ker = (scalars K V).subgroupOf (orthDerived Q))
@@ -71,7 +65,7 @@ theorem commute_La_neg_one_of_fix [Finite K] [FiniteDimensional K V] (hK : Nat.c
     {θ : ↥(orthDerived Q) →* S} (hker : θ.ker = (scalars K V).subgroupOf (orthDerived Q))
     {F : Frame Q} {g : V ≃ₗ[K] V} {x : MulAut S} (hx : InducedBy θ g x)
     (hfix : ∀ a ∈ frameMember θ F, x a = a) : g * F.La (-1) = F.La (-1) * g := by
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h2 : (2 : K) ≠ 0 := CFSG.two_ne_zero_of_card_three hK
   obtain ⟨v₀, hv₀, hv₀0⟩ := exists_ne_zero_mem_perp F hn
   have : Nontrivial V := ⟨⟨v₀, 0, hv₀0⟩⟩
   obtain ⟨c, hc, hcv⟩ := exists_smul_conj hQ hker hx (La_neg_one_mem_orthDerived F)
@@ -84,21 +78,21 @@ theorem commute_La_neg_one_of_fix [Finite K] [FiniteDimensional K V] (hK : Nat.c
   rcases hcases with rfl | rfl
   · refine LinearEquiv.ext fun v => ?_
     have h1 := hcv (g v)
-    rw [one_smul, mul_apply_eq_comp, mul_apply_eq_comp, linv_apply_apply] at h1
+    rw [one_smul, mul_apply_eq_comp, mul_apply_eq_comp, imat_symm_apply_apply] at h1
     rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact h1.symm
   · exfalso
     have hgv₀ : F.La (-1) (g v₀) = -(g v₀) := by
       have h1 := hcv (g v₀)
-      rw [mul_apply_eq_comp, mul_apply_eq_comp, linv_apply_apply,
-        La_apply_of_mem_perp F (-1) hv₀, neg_one_smul] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, imat_symm_apply_apply,
+        ModelFacts.Orth15.T7O.La_fix_perp F (-1) hv₀, neg_one_smul] at h1
       exact h1
     obtain ⟨c', hc', hc'v⟩ := exists_smul_conj hQ hker hx
       (frameQ8_le F (La_mem_frameQ8 F (sl2I_mem_commutator hK)))
       (hfix _ (La_mem_frameMember θ F (sl2I_mem_commutator hK)))
     have hLi : F.La sl2I (g v₀) = c' • g v₀ := by
-      rw [hc'v (g v₀), mul_apply_eq_comp, mul_apply_eq_comp, linv_apply_apply,
-        La_apply_of_mem_perp F _ hv₀]
+      rw [hc'v (g v₀), mul_apply_eq_comp, mul_apply_eq_comp, imat_symm_apply_apply,
+        ModelFacts.Orth15.T7O.La_fix_perp F _ hv₀]
     have hsq : F.La sl2I (F.La sl2I (g v₀)) = -(g v₀) := by
       have h1 : F.La (-1) = F.La sl2I * F.La sl2I := by
         rw [← map_mul, ← pow_two, sl2I_sq]
@@ -120,7 +114,7 @@ theorem commute_La_of_fix [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 
     (hfix : ∀ a ∈ frameMember θ F, x a = a) :
     ∀ a ∈ commutator SL(2, K), g * F.La a = F.La a * g := by
   intro a ha
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h2 : (2 : K) ≠ 0 := CFSG.two_ne_zero_of_card_three hK
   have hg₁ := commute_La_neg_one_of_fix hK hQ hn hker hx hfix
   obtain ⟨v₀, hv₀, hv₀0⟩ := exists_ne_zero_mem_perp F hn
   have hLa : F.La a ∈ orthDerived Q := frameQ8_le F (La_mem_frameQ8 F ha)
@@ -128,8 +122,8 @@ theorem commute_La_of_fix [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 
     refine eq_of_theta_eq_of_apply hQ hker (hx.mem _ hLa) hLa ?_ hv₀0 ?_
     · exact (hx.act ⟨F.La a, hLa⟩).symm.trans (hfix _ (La_mem_frameMember θ F ha))
     · have hperp : g⁻¹ v₀ ∈ F.perp := Frame.map_mem_perp h2 (Frame.inv_commute_La hg₁) hv₀
-      rw [mul_apply_eq_comp, mul_apply_eq_comp, La_apply_of_mem_perp F a hperp,
-        lapply_inv_apply, La_apply_of_mem_perp F a hv₀]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ModelFacts.Orth15.T7O.La_fix_perp F a hperp,
+        imat_apply_symm_apply, ModelFacts.Orth15.T7O.La_fix_perp F a hv₀]
   calc g * F.La a = g * F.La a * g⁻¹ * g := by group
     _ = F.La a * g := by rw [hconj]
 
@@ -141,7 +135,7 @@ theorem exists_w₀_of_member [Finite K] [FiniteDimensional K V] (hK : Nat.card 
     (hw4 : orderOf w = 4) (hxw : ∀ b ∈ frameMember θ F₁, x b = w * b * w⁻¹) :
     ∃ w₀ ∈ commutator SL(2, K), w₀ * w₀ = -1 ∧
       ∀ b ∈ commutator SL(2, K), g * F₁.La b * g⁻¹ = F₁.La (w₀ * b * w₀⁻¹) := by
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h2 : (2 : K) ≠ 0 := CFSG.two_ne_zero_of_card_three hK
   obtain ⟨v₀, hv₀, hv₀0⟩ := exists_ne_zero_mem_perp F₁ hn
   obtain ⟨w₀, hw₀, rfl⟩ := (mem_frameMember_iff θ F₁).mp hw
   have hLw₀ : F₁.La w₀ ∈ orthDerived Q := frameQ8_le F₁ (La_mem_frameQ8 F₁ hw₀)
@@ -179,7 +173,7 @@ theorem exists_w₀_of_member [Finite K] [FiniteDimensional K V] (hK : Nat.card 
           show F₁.La w₀ * F₁.La b * (F₁.La w₀)⁻¹ = F₁.La (w₀ * b * w₀⁻¹)
           rw [map_mul, map_mul, map_inv]
   · have hperp : g⁻¹ v₀ ∈ F₁.perp := Frame.map_mem_perp h2 (Frame.inv_commute_La hg₁) hv₀
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, La_apply_of_mem_perp F₁ b hperp,
-      lapply_inv_apply, La_apply_of_mem_perp F₁ _ hv₀]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ModelFacts.Orth15.T7O.La_fix_perp F₁ b hperp,
+      imat_apply_symm_apply, ModelFacts.Orth15.T7O.La_fix_perp F₁ _ hv₀]
 
 end CFSG.ClassicalInvolution.Q3.TL4.E3S3O.OM3

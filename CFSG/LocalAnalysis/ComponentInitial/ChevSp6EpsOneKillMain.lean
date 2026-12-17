@@ -5,6 +5,7 @@ public import CFSG.Monster.B.Recog.GenericTransferExtremal
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillMax
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillSign
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -111,7 +112,7 @@ theorem card_cent_of_mem_Jh {t : G} (htJ : t ∈ Jh) (htE : t ∉ E) (ht2 : t * 
     rw [ht2, h.cE_one] at this
     exact this.symm
   have h4 := sing_ker u (cV t) (h.cV_lt t htJ) hv0 hq
-  rw [card_filter_range] at h4
+  rw [ggE6c_length_filter_range] at h4
   have hle : Nat.card {v : Fin 64 // (betaOf u (cV t) v == 0) = true} ≤
       Nat.card {v : Fin 64 // ∃ x ∈ C, cV x = v} := by
     refine Nat.card_le_card_of_injective (fun v => ⟨v.1, h.liftV v.1,

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Interface
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -8,32 +9,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
-
-private lemma centerOf_eq_map_center' {C : Type*} [Group C] (Q : Subgroup C) :
-    centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxQ⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxc (g : C) g.2)
-  · intro hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-    rw [← hyx]
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
-
-private lemma conj_iterate_apply {K : Type*} [Group K] (ρ q : K) (n : ℕ) :
-    (fun a : K => ρ * a * ρ⁻¹)^[n] q = ρ ^ n * q * (ρ ^ n)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, pow_succ']
-      group
 
 theorem card_commute_eq_of_fixed_five {K : Type*} [Group K] [Finite K] (Q : Subgroup K) [Q.Normal]
     (hQ : IsPlusExtraspecial 4 Q) {x ρ ζ : K} (hζ : centerOf Q = Subgroup.zpowers ζ)
@@ -43,7 +18,7 @@ theorem card_commute_eq_of_fixed_five {K : Type*} [Group K] [Finite K] (Q : Subg
     Nat.card {q : K // q ∈ Q ∧ q * x = x * q} = 2 ^ 5 := by
   classical
   have hZcard : Nat.card ↥(centerOf Q) = 2 := by
-    rw [centerOf_eq_map_center', Subgroup.card_map_of_injective Q.subtype_injective]
+    rw [centerOf_eq_map_center, Subgroup.card_map_of_injective Q.subtype_injective]
     exact hQ.1.center_order_p
   have hζorder : orderOf ζ = 2 := by
     rw [← Nat.card_zpowers ζ, ← hζ, hZcard]
@@ -162,7 +137,7 @@ theorem card_commute_eq_of_fixed_five {K : Type*} [Group K] [Finite K] (Q : Subg
               (fun a : K => ρ * a * ρ⁻¹)^[n + 1] w.1.1
             rw [Function.iterate_succ_apply', ih]
       show (f^[5] w).1.1 = w.1.1
-      rw [hiter 5, conj_iterate_apply]
+      rw [hiter 5, iterate_conj]
       rw [show ρ ^ 5 = 1 by rw [← hρ5, pow_orderOf_eq_one]]
       group
     have hfix : Fintype.card (Function.fixedPoints f) = 2 := by

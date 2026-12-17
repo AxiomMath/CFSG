@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeDefs
 public import CFSG.LocalAnalysis.StandardType.GGResLeviLE3Defs
 public import TauCeti.GroupTheory.Coxeter.Matrix
 public import CFSG.YGroups.Y443.Native.Hom
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -32,14 +33,6 @@ private lemma l6si_M_ne_two_iff {n : ℕ} {u v : Fin n} (huv : (u : ℕ) ≠ (v 
 private lemma l6si_lt_congr {k u v : ℕ} (hu : u ≠ k) (hv : v ≠ k)
     (h : u + 1 = v ∨ v + 1 = u) : (u < k ↔ v < k) := by
   omega
-
-private lemma l6si_refltrans_map {α β : Type} {r : α → α → Prop} {p : β → β → Prop} (f : α → β)
-    (h : ∀ a b, r a b → p (f a) (f b)) : ∀ {a b}, Relation.ReflTransGen r a b →
-      Relation.ReflTransGen p (f a) (f b) := by
-  intro a b hab
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact ih.tail (h _ _ hbc)
 
 private lemma l6si_sep {n : ℕ} {P : Fin n → Prop}
     (hconn : ∀ u v : {i : Fin n // P i},
@@ -114,7 +107,7 @@ theorem ggChainA_deleted_interval {n : ℕ} (hn : 3 ≤ n) {Λ : Type} (e : Fin 
       have h2 := hxy.2
       rw [CoxeterMatrix.reindex_apply] at h2
       simpa [E, l6si_chainS] using h2
-    have hmap := l6si_refltrans_map (fun x => E x) hstepE hpath
+    have hmap := tenLinAux_reflTransGen_lift (fun x => E x) hstepE hpath
     simpa using hmap
   have hne_val : (i₁ : ℕ) ≠ (i₂ : ℕ) := fun h => hi_ne (Fin.ext h)
   have hex : ∃ a c : ℕ, a < c ∧
@@ -261,7 +254,7 @@ theorem ggChainA_deletedS_interval {n k : ℕ} (hk : k < n) {Λ : Type} (e : Fin
       have h2 := hxy.2
       rw [CoxeterMatrix.reindex_apply] at h2
       simpa [E, l6si_chainS] using h2
-    simpa using l6si_refltrans_map (fun x => E x) hstepE hpath
+    simpa using tenLinAux_reflTransGen_lift (fun x => E x) hstepE hpath
   let S' : Finset (Fin n) := S.image e.symm
   have hcardS' : S'.card = k := by
     rw [Finset.card_image_of_injective _ e.symm.injective, hS]

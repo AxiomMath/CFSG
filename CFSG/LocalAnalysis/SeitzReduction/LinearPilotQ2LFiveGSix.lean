@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGNorm
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWStd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,9 +41,9 @@ theorem centralizer_mk_le_sup_of_normalizer_inf_le {W V L₁ : Subgroup G} {t : 
   have hLT : L₁ ≤ T := by
     intro l hl
     exact ⟨⟨l, hLW hl⟩, Subgroup.mem_comap.2
-      (mem_sup_left ⟨⟨l, hLW hl⟩, mem_subgroupOf.2 hl, rfl⟩), rfl⟩
+      (Subgroup.mem_sup_left ⟨⟨l, hLW hl⟩, mem_subgroupOf.2 hl, rfl⟩), rfl⟩
   have htT : t ∈ T :=
-    ⟨⟨t, htW⟩, Subgroup.mem_comap.2 (mem_sup_right (mem_zpowers _)), rfl⟩
+    ⟨⟨t, htW⟩, Subgroup.mem_comap.2 (Subgroup.mem_sup_right (mem_zpowers _)), rfl⟩
   have hsupT : V ⊔ L₁ ⊔ zpowers t ≤ T := sup_le (sup_le hVT hLT) ((zpowers_le).2 htT)
   intro x hx
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ x
@@ -70,7 +71,7 @@ theorem centralizer_mk_le_sup_of_normalizer_inf_le {W V L₁ : Subgroup G} {t : 
   have huN : u ∈ normalizer (W : Set G) := le_normalizer huW
   have hugN : u⁻¹ * (g : G) ∈ normalizer (W : Set G) := mul_mem (inv_mem huN) g.2
   have hugV : u⁻¹ * (g : G) ∈ normalizer (V : Set G) := by
-    have h1 := mem_normalizer_inf_centralizer hugN (mem_centralizer_singleton_iff.1 hugt)
+    have h1 := h1b_mem_normalizer_inf_centralizer hugN (mem_centralizer_singleton_iff.1 hugt)
     rw [hWt] at h1
     exact h1
   obtain ⟨y, hy, hyeq⟩ := hsupT (hNV (Subgroup.mem_inf.2 ⟨hugV, hugt⟩))

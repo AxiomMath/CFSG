@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabD
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabE
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieModel
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeavesAmal
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -40,10 +41,10 @@ theorem mdl_T0_le : projUnitriangular 3 (GaloisField 2 2) ≤ mdlM1 ⊓ mdlM2 :=
   rwa [normalizer_U_eq_inf_V] at h
 
 theorem mdl_card_T0 : Nat.card ↥(projUnitriangular 3 (GaloisField 2 2)) = 64 :=
-  card_projUnitriangular_four natCard_gf4
+  card_projUnitriangular_four card_galoisField_two_two
 
 theorem mdl_card_B0 : Nat.card ↥(mdlM1 ⊓ mdlM2) = 192 :=
-  card_normalizer_inf_V natCard_gf4
+  card_normalizer_inf_V card_galoisField_two_two
 
 theorem mdl_normalizer_T0 :
     Subgroup.normalizer ((projUnitriangular 3 (GaloisField 2 2) :
@@ -58,10 +59,10 @@ theorem mdl_sylow2 : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 (Gal
   CFSG.QuasithinUnique.Fin257.L3.isSylowTwoOf_U_normalizer (mdl_T0_le.trans inf_le_right)
 
 theorem mdl_quot1 : CFSG.Quasithin.IsL2Quot 2 (CFSG.Quasithin.oTwoQuot ↥mdlM1) :=
-  isL2Quot_normalizer_V2 natCard_gf4
+  isL2Quot_normalizer_V2 card_galoisField_two_two
 
 theorem mdl_quot2 : CFSG.Quasithin.IsL2Quot 2 (CFSG.Quasithin.oTwoQuot ↥mdlM2) :=
-  isL2Quot_normalizer_V1 natCard_gf4
+  isL2Quot_normalizer_V1 card_galoisField_two_two
 
 theorem mdl_charTwo1 : CFSG.QuasithinUnique.CharTwo mdlM1 :=
   (CFSG.QuasithinUnique.Borel252.L3.borelData_L3 (F := GaloisField 2 2)).charTwo₂
@@ -78,10 +79,10 @@ theorem mdl_elem2 : CFSG.Open.IsElemAbelian 2 (CFSG.Open.pCoreOf 2 mdlM2) := by
   exact CFSG.QuasithinUnique.Fin257.L3.isElemAbelian_V1
 
 theorem mdl_card1 : Nat.card ↥(CFSG.Open.pCoreOf 2 mdlM1) = 16 := by
-  rw [CFSG.QuasithinUnique.Fin257.L3.core_V2, card_V2, natCard_gf4]; norm_num
+  rw [CFSG.QuasithinUnique.Fin257.L3.core_V2, card_V2, card_galoisField_two_two]; norm_num
 
 theorem mdl_card2 : Nat.card ↥(CFSG.Open.pCoreOf 2 mdlM2) = 16 := by
-  rw [CFSG.QuasithinUnique.Fin257.L3.core_V1, card_V1, natCard_gf4]; norm_num
+  rw [CFSG.QuasithinUnique.Fin257.L3.core_V1, card_V1, card_galoisField_two_two]; norm_num
 
 theorem mdl_ne : CFSG.Open.pCoreOf 2 mdlM1 ≠ CFSG.Open.pCoreOf 2 mdlM2 := by
   rw [CFSG.QuasithinUnique.Fin257.L3.core_V2, CFSG.QuasithinUnique.Fin257.L3.core_V1]
@@ -100,7 +101,7 @@ theorem mdl_only : ∀ E : Subgroup (projectiveSL 3 (GaloisField 2 2)),
       Nat.card ↥E = 16 → E = CFSG.Open.pCoreOf 2 mdlM1 ∨ E = CFSG.Open.pCoreOf 2 mdlM2 := by
   intro E hE hab hcard
   rw [CFSG.QuasithinUnique.Fin257.L3.core_V2, CFSG.QuasithinUnique.Fin257.L3.core_V1]
-  exact only_E16 natCard_gf4 E hE hab hcard
+  exact only_E16 card_galoisField_two_two E hE hab hcard
 
 theorem mdl_facts : L34ModelFacts mdlPSL where
   T0_le := mdl_T0_le
@@ -117,8 +118,8 @@ theorem mdl_facts : L34ModelFacts mdlPSL where
   elem2 := mdl_elem2
   card1 := mdl_card1
   card2 := mdl_card2
-  nat1 := natSec_normalizer_V2 natCard_gf4
-  nat2 := natSec_normalizer_V1 natCard_gf4
+  nat1 := natSec_normalizer_V2 card_galoisField_two_two
+  nat2 := natSec_normalizer_V1 card_galoisField_two_two
   ne := mdl_ne
   le1 := mdl_le1
   le2 := mdl_le2

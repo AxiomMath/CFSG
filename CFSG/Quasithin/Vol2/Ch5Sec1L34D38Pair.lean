@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecAShapeB45
 public import CFSG.Quasithin.Background.F918C12
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.Background.SmithB51SL3Coord
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,31 +21,12 @@ section Orders
 
 variable {V : Type} [CommGroup V]
 
-theorem three_dvd_card_statedSL_two_pow {K : Type} [Field K] [Finite K] {a : ℕ}
-    (hK : Nat.card K = 2 ^ a) : 3 ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL_two K, ← Nat.card_eq_fintype_card, hK]
-  apply Dvd.dvd.mul_left
-  rw [← pow_mul, mul_comm, pow_mul]
-  norm_num
-  have h1 : 1 ≤ 4 ^ a := Nat.one_le_pow _ _ (by norm_num)
-  have h2 : 4 ^ a % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  omega
-
-theorem three_dvd_card_of_binaryNaturalSL_two {L : Subgroup (MulAut V)} {U Z : Subgroup V}
-    {a : ℕ} (h : BinaryNaturalSL L U Z 2 a) : 3 ∣ Nat.card ↥L := by
-  obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  rw [card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ]
-  exact three_dvd_card_statedSL_two_pow hK
-
 theorem three_dvd_card_of_binaryNaturalSL_three {L : Subgroup (MulAut V)} {U Z : Subgroup V}
     (h : BinaryNaturalSL L U Z 3 1) : 3 ∣ Nat.card ↥L := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
   rw [card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ]
   show 3 ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K)
-  rw [card_statedSL 3 K, card_SL_three_pow hK]
+  rw [StatedAPI.card_statedSL 3 K, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hK]
   norm_num
 
 theorem three_dvd_card_of_binaryOrthogonalFour {L : Subgroup (MulAut V)} {U Z : Subgroup V}
@@ -49,12 +34,12 @@ theorem three_dvd_card_of_binaryOrthogonalFour {L : Subgroup (MulAut V)} {U Z : 
   obtain ⟨K, hK, hKf, hchar, hc, π, hπ⟩ := h
   rw [card_eq_of_realizesVia_faithful_sec
     (CFSG.Quasithin.Vol2.Ch10.SecA.twistTensor_faithful (F := K) a) hπ]
-  exact three_dvd_card_statedSL_two_pow hc
+  exact Vol2.Ch10.SecC.C10KH.three_dvd_card_statedSL_two hc
 
 theorem three_dvd_card_of_alternatingNatural_five {L : Subgroup (MulAut V)} {U Z : Subgroup V}
     [IsSimpleGroup ↥L] (h : AlternatingNatural L U Z 5) : 3 ∣ Nat.card ↥L := by
   obtain ⟨π, hπ⟩ := h
-  obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 5) (by norm_num)) π hπ.1
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 5) (by norm_num)) π hπ.1
   rw [← Nat.card_congr e.toEquiv, card_alt 5 (by norm_num)]
   decide
 
@@ -64,11 +49,6 @@ section B45
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem suzukiModel_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
-    (h : CFSG.Blueprint.SuzukiModel Y 2 n) : CFSG.Blueprint.SuzukiModel X 2 n := by
-  obtain ⟨hp, a, ha, K, _, _, hn, hK, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, inferInstance, inferInstance, hn, hK, ⟨e.trans e'⟩⟩
-
 theorem qhatOf_eq_two_of_table_sz {G L : Subgroup (MulAut V)}
     (hF : Facts10_1) (hB : B4Hyp G L) (ht : AsB45Table G L) [hs : IsSimpleGroup ↥L]
     (hsz : ∃ n, CFSG.Blueprint.SuzukiModel ↥L 2 n) :
@@ -76,9 +56,9 @@ theorem qhatOf_eq_two_of_table_sz {G L : Subgroup (MulAut V)}
   have hsh : IsShapeGroup ↥L := Or.inr (Or.inl hsz)
   have h3 : ¬ 3 ∣ Nat.card ↥L := by
     obtain ⟨n, hn⟩ := hsz
-    exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hn
+    exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hn
   have hcard := shapeCard_of_isShapeGroup hsh
-  have hnc := InternalSec.exists_noncomm_of_isQuasisimple hB.2.2.1
+  have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB.2.2.1
   have hnt : Nontrivial ↥L := hs.toNontrivial
   have card_false : ∀ {N : ℕ}, Nat.card ↥L = N → ¬ ShapeCard N → False :=
     fun hN hnot => hnot (hN ▸ hcard)
@@ -87,7 +67,7 @@ theorem qhatOf_eq_two_of_table_sz {G L : Subgroup (MulAut V)}
       ⟨⟨eY, heY, hw, π, hR⟩, -⟩ | ⟨⟨K, _, _, Γ₀, -, hhat, -, π, hR⟩, -⟩ |
       ⟨⟨x, y, hxy, π, hR⟩, -⟩ | ⟨⟨x, y, hxy, π, hR⟩, -⟩ | ⟨h2324, -⟩
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 7) (by norm_num)) π
       hR.1
     refine (card_false ?_ not_shapeCard_2520).elim
     rw [← Nat.card_congr e.toEquiv]
@@ -103,7 +83,7 @@ theorem qhatOf_eq_two_of_table_sz {G L : Subgroup (MulAut V)}
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3
@@ -120,7 +100,7 @@ theorem two_le_qhatOf_autSec_of_suzuki (hB45 : AsB45)
     (hsz : ∃ n, CFSG.Blueprint.SuzukiModel ↥K 2 n) (hq : qhatOf X ≤ ((2 : ℚ) : WithTop ℚ)) :
     ((2 : ℚ) : WithTop ℚ) ≤ qhatOf (autSec X ⊤ C) := by
   have hb4 := hQ.b4Hyp hV hS
-  have hsv : ∀ v : Sec (⊤ : Subgroup V) C, v ^ 2 = 1 := Bridge.sec_sq_eq_one hV ⊤ C
+  have hsv : ∀ v : Sec (⊤ : Subgroup V) C, v ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV ⊤ C
   have hqsec : qhatOf (autSec X ⊤ C) ≤ ((2 : ℚ) : WithTop ℚ) := (hQ.qhatOf_autSec_le hV).trans hq
   let e : ↥K ≃* ↥(autSec K ⊤ C) :=
     B5.secEquiv K (InternalSec.le_stabSub_top K) hQ.stabKC hQ.faithful
@@ -131,7 +111,7 @@ theorem two_le_qhatOf_autSec_of_suzuki (hB45 : AsB45)
   have hsh : IsShapeGroup ↥(autSec K ⊤ C) := Or.inr (Or.inl hsz')
   have h3 : ¬ 3 ∣ Nat.card ↥(autSec K ⊤ C) := by
     obtain ⟨n, hn⟩ := hsz'
-    exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hn
+    exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hn
   rcases hB45 _ hsv _ _ hb4 hqsec with ⟨-, ⟨A, hA'⟩, hall⟩ | ⟨-, ht⟩ | h3'
   · exfalso
     rcases b42_of_isShapeGroup hF hsv hb4 hA' (hall A hA') hsh with ⟨m, -, hn⟩ | hn3 | halt
@@ -282,7 +262,7 @@ theorem map_eq_of_mem_stabSub' {a : MulAut W} {V : Subgroup W} (h : a ∈ stabSu
 omit [Finite W] in
 theorem mem_stabSub_of_map_eq' {a : MulAut W} {V : Subgroup W} (h : V.map a.toMonoidHom = V) :
     a ∈ stabSub V :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq h
+  LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq h
 
 theorem rk_top_add_rk_inf {V V' : Subgroup W} (hsum : V ⊔ V' = ⊤) :
     rk W + rk ↥(V ⊓ V') = rk ↥V + rk ↥V' := by

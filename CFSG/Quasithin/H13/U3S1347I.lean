@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.T1531Cat
 public import CFSG.Quasithin.H13.KGFactL2
 public import CFSG.Quasithin.H13.NQS134Defs
 public import CFSG.Quasithin.H13.U3S1347G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,29 +25,6 @@ theorem card_map_pPrimeCore {I A : Subgroup G} (hAI : A ≤ I) :
       ((CFSG.pPrimeCore 3 ↥I).map I.subtype).relIndex A := by
   rw [F6.card_map_mk, ← relIndex_map_map_of_injective _ _ I.subtype_injective,
     map_subgroupOf_eq_of_le hAI]
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype {I : Subgroup G} (M : Subgroup ↥I) [hM : M.Normal] :
-    I ≤ normalizer ((M.map I.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, hM.conj_mem y hy _, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨g, hg⟩⁻¹ * y * ⟨g, hg⟩⁻¹⁻¹, hM.conj_mem y hy _, ?_⟩
-    have e : x = g⁻¹ * (y : G) * g := by
-      rw [show (y : G) = g * x * g⁻¹ from hyx]
-      group
-    rw [e]
-    simp
-
-omit [Finite G] in
-theorem commutator_subgroupOf_eq {K I : Subgroup G} (hKI : K ≤ I) (hperf : ⁅K, K⁆ = K) :
-    ⁅K.subgroupOf I, K.subgroupOf I⁆ = K.subgroupOf I := by
-  apply map_injective I.subtype_injective
-  rw [map_commutator, map_subgroupOf_eq_of_le hKI, hperf]
 
 theorem s1347_K0 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
     (h1228 : Stmt12_2_8) (hC58 : TheoremC58) (h317 : AS317Sylow) (h56 : AsB56)
@@ -81,24 +62,24 @@ theorem s1347_K0 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
   have h3 : 3 ∣ Nat.card (↥K₀ ⧸ CFSG.pCore 2 ↥K₀) := by
     rcases hcK with e | e | e <;> rw [e] <;> norm_num
   have hrel : (pCoreOf 2 K₀).relIndex K₀ = Nat.card (↥K₀ ⧸ CFSG.pCore 2 ↥K₀) := by
-    rw [relIndex, pCoreOf_subgroupOf_eq_pCore]
+    rw [relIndex, subgroupOf_pCoreOf_eq]
     rfl
   obtain ⟨N3, hN3⟩ : ∃ X : Subgroup G,
       X = (CFSG.pPrimeCore 3 ↥(H₁ ⊔ H₂)).map (H₁ ⊔ H₂).subtype := ⟨_, rfl⟩
-  have hN3n : H₁ ⊔ H₂ ≤ normalizer (N3 : Set G) := hN3 ▸ le_normalizer_map_subtype _
+  have hN3n : H₁ ⊔ H₂ ≤ normalizer (N3 : Set G) := hN3 ▸ LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype _
   have hN3c : Nat.Coprime 3 (Nat.card N3) := by
     rw [hN3, card_map_of_injective (H₁ ⊔ H₂).subtype_injective]
     exact CFSG.pPrimeCore_coprime_card
   have hKN3 : K₀ ⊓ N3 ≤ pCoreOf 2 K₀ :=
     inf_le_pCoreOf_of_coprime_three (hKH.trans hN3n) hN3c hs h3
-  have hO₀ : pCoreOf 2 K₀ ≤ pCoreOf 2 (H₁ ⊔ H₂) := pCoreOf_le_pCoreOf hKH hN
+  have hO₀ : pCoreOf 2 K₀ ≤ pCoreOf 2 (H₁ ⊔ H₂) := S1549D.pCoreOf_le_pCoreOf_of_normalizes hKH hN
   have hON3 : pCoreOf 2 (H₁ ⊔ H₂) ≤ N3 := by
     rw [hN3]
-    exact map_mono F6.pCore_le_pPrimeCore
+    exact map_mono RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three
   have hinf : K₀ ⊓ N3 = pCoreOf 2 K₀ :=
     le_antisymm hKN3 (le_inf (pCoreOf_le 2 K₀) (hO₀.trans hON3))
   have hsylK : IsSylowTwoOf (T ⊓ K₀) K₀ := A4.isSylowTwoOf_inf_normal hsyl₀ hKH hN
-  have hOT : pCoreOf 2 K₀ ≤ T ⊓ K₀ := pCoreOf_two_le_of_isSylowTwoOf hsylK
+  have hOT : pCoreOf 2 K₀ ≤ T ⊓ K₀ := F53Push.pCoreOf_le_of_sylow hsylK
   have hTK : T ⊓ K₀ ≤ H₁ ⊔ H₂ := inf_le_right.trans hKH
   have hinfT : (T ⊓ K₀) ⊓ N3 = pCoreOf 2 K₀ :=
     le_antisymm ((inf_le_inf_right N3 inf_le_right).trans hKN3) (le_inf hOT (hO₀.trans hON3))
@@ -148,7 +129,7 @@ theorem s1347_K0 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
     hsylK.2.1.of_equiv (subgroupOfEquivOfLe hTK).symm
   obtain ⟨hNO, hN60⟩ := eq_oTwoUpper_of_f618 hBig A5.factL2Three_holds hAm hconc
     (hKn.map _ (QuotientGroup.mk'_surjective _))
-    (by rw [← map_commutator, commutator_subgroupOf_eq hKH (perfect_of_mem_cComp hK₀)])
+    (by rw [← map_commutator, subgroupOf_perfect hKH (perfect_of_mem_cComp hK₀)])
     (map_mono fun x hx => mem_subgroupOf.2 ((inf_le_right : T ⊓ K₀ ≤ K₀) (mem_subgroupOf.1 hx)))
     (hP2.map _) (by rw [hcardP]; exact h4)
     (by
@@ -184,7 +165,7 @@ theorem s1347_K0 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2)
     · exact (le_oTwoRes_sup_of_isSylowTwoOf hsyl₂).trans (sup_le_sup_right hK₂ T)
   have hCn : H₁ ⊔ H₂ ≤ normalizer (((H₁ ⊔ H₂) ⊓ centralizer (v0Of T H₁ H₂ : Set G) :
       Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf_of (le_normalizer hg) (mem_normalizer_centralizer_of_mem (hred.2.1 hg))
+    mem_normalizer_inf_of (le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hred.2.1 hg))
   have hCc : Nat.Coprime 3 (Nat.card ↥((H₁ ⊔ H₂) ⊓ centralizer (v0Of T H₁ H₂ : Set G))) := by
     rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
     intro h3d

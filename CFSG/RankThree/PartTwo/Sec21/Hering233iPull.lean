@@ -133,7 +133,7 @@ theorem uniqueSixtyAt_of_data (Φ : I ≃* K) {r : G} (hr : r ∈ I)
   · have h1 : CFSG.IsComponent (Y'.map θ.symm.toMonoidHom) :=
       CFSG.LocalCores.isComponent_map_mulEquiv θ.symm hY'
     have h2 := huniq _ h1
-    have h3 := CFSG.LocalCores.map_map_symm θ.symm Y'
+    have h3 := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv θ.symm Y'
     rw [MulEquiv.symm_symm, h2] at h3
     exact h3.symm
   · rw [Subgroup.card_map_of_injective hinj]

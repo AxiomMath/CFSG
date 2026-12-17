@@ -90,19 +90,6 @@ private abbrev wB : WeylGroup TwistTag.D4.tag :=
   simple TwistTag.D4.tag n2 * simple TwistTag.D4.tag n0 *
     simple TwistTag.D4.tag n1 * simple TwistTag.D4.tag n3
 
-private theorem isRoot_B : IsRoot TwistTag.D4.tag rootB := by
-  have e : rootB = Pi.single n2 (1 : ℤ) := by decide
-  rw [e]
-  exact IsRoot.basis _
-
-private theorem isRoot_C : IsRoot TwistTag.D4.tag rootC := by
-  have e : (simple TwistTag.D4.tag n0 * simple TwistTag.D4.tag n1 *
-      simple TwistTag.D4.tag n3) • rootB = rootC := by
-    simp only [mul_smul, simple_smul]
-    decide
-  rw [← e]
-  exact IsRoot.smul isRoot_B _
-
 private theorem smul_B_eq_D : wB • rootB = rootD := by
   simp only [wB, mul_smul, simple_smul]
   decide
@@ -158,7 +145,7 @@ theorem exists_weyl_rootB_to_rootD : ∃ (n : graphFixedRootGroup TwistTag.D4 K 
       ∀ s : K, (n : ModGL TwistTag.D4.tag K) * pinnedX TwistTag.D4.tag K rootB s *
         (n : ModGL TwistTag.D4.tag K)⁻¹ = pinnedX TwistTag.D4.tag K rootD (ε * s) := by
   obtain ⟨n, hn, hfix⟩ := exists_graphFixed_canonicalRep hK σ hσ weylTwist_wB
-  obtain ⟨ε, hε, hconj⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K wB isRoot_B
+  obtain ⟨ε, hε, hconj⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K wB isRoot_rootB
   refine ⟨n, ε, hfix, mul_self_eq_one_iff.mp hε, fun s => ?_⟩
   rw [hn]
   have h := hconj s
@@ -172,7 +159,7 @@ theorem exists_weyl_rootC_to_rootD : ∃ (n : graphFixedRootGroup TwistTag.D4 K 
         (n : ModGL TwistTag.D4.tag K)⁻¹ = pinnedX TwistTag.D4.tag K rootD (ε * r) := by
   obtain ⟨n, hn, hfix⟩ := exists_graphFixed_canonicalRep hK σ hσ weylTwist_s2
   obtain ⟨ε, hε, hconj⟩ :=
-    exists_canonicalRep_mul_pinnedX_mul_inv K (simple TwistTag.D4.tag n2) isRoot_C
+    exists_canonicalRep_mul_pinnedX_mul_inv K (simple TwistTag.D4.tag n2) isRoot_rootC
   refine ⟨n, ε, hfix, mul_self_eq_one_iff.mp hε, fun r => ?_⟩
   rw [hn]
   have h := hconj r

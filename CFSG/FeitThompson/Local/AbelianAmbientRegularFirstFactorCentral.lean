@@ -28,6 +28,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -78,7 +81,7 @@ theorem FBG_abelian_ambient_regular_first_factor_central
   have hKE : K ≤ E := by
     rw [hdec.K_eq]; exact sup_le hdec.le_E_E₂ hdec.le_E_E₃
   have hEnormK : E ≤ normalizer ((K : Subgroup G) : Set G) :=
-    le_normalizer_of_normal_subgroupOf hKE hnK
+    le_normalizer_of_subgroupOf_normal hKE hnK
   have hXE : X ≤ E := hXE₁.trans hdec.le_E_E₁
   have hXM : X ≤ M := hXE.trans hEM
   have hXnormK : X ≤ normalizer ((K : Subgroup G) : Set G) := hXE.trans hEnormK
@@ -117,7 +120,7 @@ theorem FBG_abelian_ambient_regular_first_factor_central
     FTS_outside_sigma_fixed_free_line_commutator h₁ h₅ h₆ G hG8 M K X q hMc hq hqσ
       (hKE.trans hEM) hKab hKσ hqK (le_inf hXnormK hXM) hXq hSX
   set D : Subgroup G := ⁅K, X⁆ with hDdef
-  have hDK : D ≤ K := commutator_le_left_of_le_normalizer hXnormK
+  have hDK : D ≤ K := comm_le_of_le_normalizer hXnormK
   have hDM : D ≤ M := (hDK.trans hKE).trans hEM
   have hKN : K ≤ N := hKE.trans hEN
   have hXN : X ≤ N := hXE.trans hEN
@@ -127,9 +130,9 @@ theorem FBG_abelian_ambient_regular_first_factor_central
     have := hKNnormal
     have hres := normal_commutator_of_commutator_le_centralizer (D := K.subgroupOf N) hc
       (X.subgroupOf N)
-    rwa [commutator_subgroupOf hKN hXN] at hres
+    rwa [rcs_commutator_subgroupOf hKN hXN] at hres
   have hNnormD : N ≤ normalizer ((D : Subgroup G) : Set G) :=
-    le_normalizer_of_normal_subgroupOf hDN hDnormalN
+    le_normalizer_of_subgroupOf_normal hDN hDnormalN
   have hNM : ¬ N ≤ M := (h₃ G hGosm p M A E hosp ⟨hMc, hsd⟩ hAE).2.2.2.2
   have hDbot : D = ⊥ := by
     by_contra hDne

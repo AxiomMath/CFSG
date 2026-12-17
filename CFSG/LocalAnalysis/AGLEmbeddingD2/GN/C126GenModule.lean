@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDelta
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -14,16 +15,9 @@ variable {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)} {N : ℕ}
 @[expose] def vec (β : ↥(commV L) ≃* Multiplicative (evenWeight N)) (u : ↥(commV L)) :
     Fin N → ZMod 2 := ((Multiplicative.toAdd (β u) : evenWeight N) : Fin N → ZMod 2)
 
-theorem mem_commV_gen' {x : MulAut W} (hx : x ∈ L) (v : W) : x v * v⁻¹ ∈ commV L :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
 theorem act_mem_commV' {h : MulAut W} (hh : h ∈ L) {u : W} (hu : u ∈ commV L) :
     h u ∈ commV L :=
   CFSG.Quasithin.commV_apply_mem_of_mem hh hu
-
-theorem neg_vec (x : Fin N → ZMod 2) : -x = x := by
-  funext i
-  exact ZMod.neg_eq_self_mod_two _
 
 variable (θ : ↥L ≃* Perm (Fin N)) (β : ↥(commV L) ≃* Multiplicative (evenWeight N))
   (hβ : SymCoreWith L N θ β)
@@ -74,7 +68,7 @@ theorem irred_commV (hN : 5 ≤ N) (hodd : Odd N) {F : Subgroup (MulAut W)}
         exact ⟨u * u', U.mul_mem hu hu', vec_mul β u u'⟩
       neg_mem' := by
         rintro _ ⟨u, hu, rfl⟩
-        exact ⟨u, hu, (neg_vec _).symm⟩ }
+        exact ⟨u, hu, (vec_neg_self_nsbfa _).symm⟩ }
   have hUv : Uv ≤ evenWeight N := by
     rintro _ ⟨u, -, rfl⟩
     exact vec_mem_delta β u
@@ -128,7 +122,7 @@ theorem four_commutators [Finite W] (hN : 5 ≤ N) {a b p : Fin N} (hab : a ≠ 
       have := vec_mul β w w⁻¹
       rw [mul_inv_cancel, vec_one] at this
       have h3 : vec β w⁻¹ = -vec β w := eq_neg_of_add_eq_zero_right this.symm
-      rw [h3, neg_vec]
+      rw [h3, vec_neg_self_nsbfa]
     rw [h1, vec_mul, vec_act θ β hβ h w, hθ, h2]
   have hrange : Set.range (fun w : ↥(commV L) => ((h : MulAut W) (w : W)) * (w : W)⁻¹) =
       Subtype.val '' Set.range Ψ := by

@@ -101,7 +101,7 @@ omit [Finite G] in
 theorem pStar_le_normalizer (h : Hyp111R Li Lj S) :
     Li ⊔ bigB Li Lj S ≤
       Subgroup.normalizer ((pStar Li (bigB Li Lj S) : Subgroup G) : Set G) :=
-  le_normalizer_sup (le_normalizer_pCoreOf 2 _) (parabolic_le_normalizer h)
+  A1a.le_normalizer_sup (le_normalizer_pCoreOf 2 _) (parabolic_le_normalizer h)
 
 omit [Finite G] in
 theorem pStar_normal (h : Hyp111R Li Lj S) :
@@ -132,7 +132,7 @@ theorem isSylowTwoOf_sup_sup {Q L S : Subgroup G} (hSyl : IsSylowTwoOf (S ⊓ L)
     rw [sup_comm]
     exact hSyl.2.1.to_sup_of_normal_right' hQ2 hSQ
   have hTP : Q ⊔ (S ⊓ L) ≤ Q ⊔ L := sup_le_sup_left inf_le_right Q
-  obtain ⟨T', hT', hTT'⟩ := exists_isSylowTwoOf_ge hTP hT2
+  obtain ⟨T', hT', hTT'⟩ := Loc442Q.exists_sylowTwo_ge hTP hT2
   have hQT' : Q ≤ T' := le_sup_left.trans hTT'
   have hle : T' ≤ Q ⊔ (S ⊓ L) := by
     intro t ht
@@ -215,14 +215,14 @@ theorem pStar_inf_normalizer (h : Hyp111R Li Lj S) :
       ((Subgroup.normalizer _).inv_mem hqT) hxN
     have hlN' : l ∈ Subgroup.normalizer
         ((pCoreOf 2 (Li ⊔ bigB Li Lj S) ⊔ (S ⊓ Li) : Subgroup G) : Set G) := by simpa using hlN
-    have hlN2 := mem_normalizer_inf hlN' (Subgroup.le_normalizer hl)
+    have hlN2 := ABGLocalTools.mem_normalizer_inf hlN' (Subgroup.le_normalizer hl)
     rw [pCoreOf_sup_inf_left h] at hlN2
     exact (pCoreOf 2 (Li ⊔ bigB Li Lj S) ⊔ borelOf Li S).mul_mem (Subgroup.mem_sup_left hq)
       (Subgroup.mem_sup_right ⟨hl, hlN2⟩)
   · refine le_inf (sup_le le_sup_left ((borelOf_le Li S).trans le_sup_right)) ?_
     refine sup_le ((le_sup_left : pCoreOf 2 (Li ⊔ bigB Li Lj S) ≤ _).trans Subgroup.le_normalizer)
       ?_
-    exact le_normalizer_sup (((borelOf_le Li S).trans le_sup_left).trans (le_normalizer_pCoreOf 2 _))
+    exact A1a.le_normalizer_sup (((borelOf_le Li S).trans le_sup_left).trans (le_normalizer_pCoreOf 2 _))
       (borelOf_le_normalizer Li S)
 
 theorem isRankOneListed_pStar (h : Hyp111R Li Lj S) (hL : IsRankOneListed (oTwoQuot ↥Li)) :
@@ -249,13 +249,13 @@ theorem isRankOneListed_pStar (h : Hyp111R Li Lj S) (hL : IsRankOneListed (oTwoQ
       have hq1 : (QuotientGroup.mk (⟨q, Subgroup.mem_sup_left hq⟩ : ↥(pStar Li (bigB Li Lj S))) :
           ↥(pStar Li (bigB Li Lj S)) ⧸ pCore 2 ↥(pStar Li (bigB Li Lj S))) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr
-          ((mem_pCore_iff_coe (⟨q, Subgroup.mem_sup_left hq⟩ : ↥(pStar Li (bigB Li Lj S)))).mpr hqPs)
+          ((A38c8.mem_pCore_iff_coe' (⟨q, Subgroup.mem_sup_left hq⟩ : ↥(pStar Li (bigB Li Lj S)))).mpr hqPs)
       rw [e, QuotientGroup.mk_mul, hq1, one_mul]
   have hker : pCore 2 ↥Li = φ.ker := by
     ext l
-    rw [MonoidHom.mem_ker, mem_pCore_iff_coe]
+    rw [MonoidHom.mem_ker, A38c8.mem_pCore_iff_coe']
     show (l : G) ∈ pCoreOf 2 Li ↔ QuotientGroup.mk (⟨l, hLiPs l.2⟩ : ↥(pStar Li (bigB Li Lj S))) = 1
-    rw [QuotientGroup.eq_one_iff, mem_pCore_iff_coe]
+    rw [QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe']
     show (l : G) ∈ pCoreOf 2 Li ↔ (l : G) ∈ pCoreOf 2 (pStar Li (bigB Li Lj S))
     rw [pCoreOf_pStar h]
     constructor

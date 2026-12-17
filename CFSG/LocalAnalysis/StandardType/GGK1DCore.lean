@@ -29,7 +29,7 @@ theorem ggK1D_orthBlocks_plus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     Nonempty (OrthPrimaryBlocks K (CFSG.StandardType.TableBOrth.qPlusForm K r) nf p
       (ggK1DLin (x : GL (Fin r ⊕ Fin r) K))) := by
   refine ggK1D_orthBlocks_abstract (nf := nf) hp hp2 hdvd hnf hK ?_
-    (ggK1D_omegaLift_plus hp hp2 hnf hK hx)
+    (ggK1Dw_omegaLift_plus hp hp2 hnf hK hx)
   rw [Module.finrank_fintype_fun_eq_card]
   simp
   omega
@@ -42,7 +42,7 @@ theorem ggK1D_orthBlocks_minus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     Nonempty (OrthPrimaryBlocks K (CFSG.StandardType.TableBOrth.qMinusForm K (r - 1) b c) nf p
       (ggK1DLin (x : GL (LargeEvenMinusIdx (r - 1)) K))) := by
   refine ggK1D_orthBlocks_abstract (nf := nf) hp hp2 hdvd hnf hK ?_
-    (ggK1D_omegaLift_minus hp hp2 hnf hK hirr hx)
+    (ggK1Dw_omegaLift_minus hp hp2 hnf hK hirr hx)
   rw [Module.finrank_fintype_fun_eq_card]
   simp [LargeEvenMinusIdx]
   omega

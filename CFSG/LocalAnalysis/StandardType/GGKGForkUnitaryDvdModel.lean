@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearDvdModel
 public import CFSG.LocalAnalysis.StandardType.GGSuDvdRootGenAsm
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModel
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverTwo
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -275,10 +277,6 @@ theorem ggKGTum_Θ_eq_one_iff {n d p : ℕ} {K : Type} [Field K] [NeZero p]
     exact ggKGTum_eq_of_Good (hd := hd) hφs (Classical.choose_spec f.2)
       (ggKGTum_Good_one_of_const (hd := hd) (fun i j => by rw [hc]))
 
-theorem ggKGTum_card_M {d p : ℕ} :
-    Nat.card (Fin d → Multiplicative (ZMod p)) = p ^ d := by
-  rw [Nat.card_fun, Nat.card_fin, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 theorem ggKGTum_card_const {d p : ℕ} (hd : 0 < d) :
     Nat.card ↥(ggKGTum_const d p) = p := by
   have hbij : Function.Bijective
@@ -340,53 +338,6 @@ theorem ggKGTum_permAut_mem_S {n d p : ℕ} {K : Type} [Field K] {L' : Type} [Gr
   obtain ⟨a, ha⟩ := hf
   exact ⟨_, ggKGTum_Good_permSU hK hpq hd3 hφs hφker hAp hsc hdiag ha⟩
 
-theorem ggKGTum_card_sumZero {d p : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hζ : ∃ ζ : K, IsPrimitiveRoot ζ p) (hd : 1 ≤ d) :
-    Nat.card ↥(sumZero d p) = p ^ (d - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
-  obtain ⟨ζ, hζroot⟩ := hζ
-  have : NeZero p := ⟨hp.ne_zero⟩
-  let u : Kˣ := Units.mk0 ζ (hζroot.ne_zero hp.ne_zero)
-  have hu : u ^ p = 1 := by
-    ext
-    simp only [u, Units.val_pow_eq_pow_val, Units.val_one]
-    exact hζroot.pow_eq_one
-  have hζu : IsPrimitiveRoot u p := IsPrimitiveRoot.coe_units_iff.mp hζroot
-  have hord : orderOf u = p := hζu.eq_orderOf.symm
-  have hmem : ∀ f : ↥(sumZero (m + 1) p),
-      UModel.uvec hu f ∈ RankThree.PartOne.KFU.torusVec p (m + 1) K := fun f =>
-    ⟨fun k => UModel.uvec_pow_eq_one hu f k, UModel.prod_uvec hu hord f⟩
-  let F : ↥(sumZero (m + 1) p) → RankThree.PartOne.KFU.torusVec p (m + 1) K :=
-    fun f => ⟨UModel.uvec hu f, hmem f⟩
-  have hbij : Function.Bijective F := by
-    constructor
-    · intro f g h
-      exact UModel.uvec_injective hu hord (Subtype.ext_iff.mp h)
-    · intro t
-      obtain ⟨f, hf⟩ := UModel.exists_uvec_eq hu hord t.2.1 t.2.2
-      exact ⟨f, Subtype.ext hf⟩
-  calc Nat.card ↥(sumZero (m + 1) p) =
-        Nat.card ↥(RankThree.PartOne.KFU.torusVec p (m + 1) K) :=
-        Nat.card_congr (Equiv.ofBijective F hbij)
-    _ = p ^ m := RankThree.PartOne.KFU.card_torusVec_eq hp.pos ⟨u, hζu⟩ m
-
-theorem ggKGTum_card_sumZero_eq_torusVec {d p : ℕ} {K : Type} [Field K] [NeZero p]
-    {u : Kˣ} (hu : u ^ p = 1) (hord : orderOf u = p) :
-    Nat.card ↥(sumZero d p) = Nat.card ↥(RankThree.PartOne.KFU.torusVec p d K) := by
-  have hmem : ∀ f : ↥(sumZero d p),
-      UModel.uvec hu f ∈ RankThree.PartOne.KFU.torusVec p d K := fun f =>
-    ⟨fun k => UModel.uvec_pow_eq_one hu f k, UModel.prod_uvec hu hord f⟩
-  let F : ↥(sumZero d p) → RankThree.PartOne.KFU.torusVec p d K :=
-    fun f => ⟨UModel.uvec hu f, hmem f⟩
-  have hbij : Function.Bijective F := by
-    constructor
-    · intro f g h
-      exact UModel.uvec_injective hu hord (Subtype.ext_iff.mp h)
-    · intro t
-      obtain ⟨f, hf⟩ := UModel.exists_uvec_eq hu hord t.2.1 t.2.2
-      exact ⟨f, Subtype.ext hf⟩
-  exact Nat.card_congr (Equiv.ofBijective F hbij)
-
 theorem ggKGTum_S_eq_top_or_sumZero {n d p : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hd : 5 ≤ d) {L' : Type} [Group L']
     {φ : ↥(unitarySU 2 n K d) →* L'} {A : Subgroup (MulAut L')}
@@ -443,9 +394,9 @@ theorem ggKGTum_S_eq_top_or_sumZero {n d p : ℕ} {K : Type} [Field K] [Finite K
     have h1 : Nat.card ↥S * p = p ^ (d - 1) * p := by
       rw [h, show p ^ d = p ^ (d - 1) * p by rw [← pow_succ, Nat.sub_add_cancel (by omega)]]
     exact Nat.eq_of_mul_eq_mul_right hp.pos h1
-  have hVcard : Nat.card ↥(sumZero d p) = p ^ (d - 1) := ggKGTum_card_sumZero hp hζ (by omega)
+  have hVcard : Nat.card ↥(sumZero d p) = p ^ (d - 1) := TypeA.ggKGTm_card_sumZero hp hζ (by omega)
   have hVTV : Nat.card ↥(sumZero d p) = Nat.card ↥(RankThree.PartOne.KFU.torusVec p d K) :=
-    ggKGTum_card_sumZero_eq_torusVec hu hord
+    TypeA.ggKGTm_card_sumZero_eq_torusVec hu hord
   have hVindex : (sumZero d p).index = p := by
     have h := Subgroup.card_mul_index (sumZero d p)
     rw [hVcard, ggKGTum_card_M] at h
@@ -689,11 +640,11 @@ theorem ggKGTum_exists_perm_of_conj_mem_normalizer {n d p : ℕ} {K : Type} [Fie
           (MulAut.conj (φ (LineU.permSU hK σ)))⁻¹ := by
   classical
   have : Finite K := hK.finite
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hK.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hK.one_le hpq
   obtain ⟨ζ, hζ⟩ := TypeA.exists_isPrimitiveRoot (K := K) hp
     (TableBUE.dvd_card_sub_one hK.card_eq_sq hpq)
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζq : ζ ^ (2 ^ n + 1) = 1 := by
     obtain ⟨k, hk⟩ := hpq
     rw [hk, pow_mul, hζ.pow_eq_one, one_pow]
@@ -704,7 +655,7 @@ theorem ggKGTum_exists_perm_of_conj_mem_normalizer {n d p : ℕ} {K : Type} [Fie
     obtain ⟨Dij, hDijm⟩ := LineU.exists_diagSU hK (u := TypeA.ggPairVec i j ζ)
       (LineU.ggPairVec_norm_one hζq i j) (TypeA.prod_ggPairVec ζ hζ0)
     have haij : MulAut.conj (φ Dij) ∈ A :=
-      LineU.conj_mem_of_selfCent_U hsc hdiag hDijm (TypeA.pow_ggPairVec hζ.pow_eq_one)
+      UnitTB.conj_mem_of_selfCent hsc hdiag hDijm (TypeA.pow_ggPairVec hζ.pow_eq_one)
     have hbij : MulAut.conj (φ s) * MulAut.conj (φ Dij) * (MulAut.conj (φ s))⁻¹ ∈ A :=
       (Subgroup.mem_normalizer_iff.mp hs (MulAut.conj (φ Dij))).mp haij
     obtain ⟨w, hwb⟩ := hdiag _ hbij
@@ -751,7 +702,7 @@ theorem ggKGTum_exists_perm_of_conj_mem_normalizer {n d p : ℕ} {K : Type} [Fie
       funext k
       simp
     rwa [hdiag] at h
-  exact LineU.ActsDiagU.unique hφs hL hR
+  exact UnitTB.actsDiagU_unique hφs hL hR
 
 theorem ggKGTum_sumZero_le_S {n d p : ℕ} {K : Type} [Field K] [NeZero p] {L' : Type}
     [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'} (hK : UnitaryFieldData 2 n K)
@@ -767,7 +718,7 @@ theorem ggKGTum_sumZero_le_S {n d p : ℕ} {K : Type} [Field K] [NeZero p] {L' :
     simpa using congrArg (fun x : Kˣ => (x : K)) (UModel.prod_uvec hu hord f')
   obtain ⟨D, hD⟩ := LineU.exists_diagSU hK hnorm hprod
   have hDA : MulAut.conj (φ D) ∈ A :=
-    LineU.conj_mem_of_selfCent_U hsc hdiag hD fun k => by
+    UnitTB.conj_mem_of_selfCent hsc hdiag hD fun k => by
       rw [← Units.val_pow_eq_pow_val, UModel.uvec_pow_eq_one hu f' k, Units.val_one]
   refine ⟨MulAut.conj (φ D), hDA, fun k => (UModel.uvec hu f' k : K),
     LineU.actsDiagU_conj hD, 1, fun k => ?_⟩
@@ -903,7 +854,7 @@ theorem ggKGTAU_permModel
   have hSge : p ^ (d - 1) ≤ Nat.card ↥S := by
     have hVle : UCoord.sumZero d p ≤ S := ggKGTum_sumZero_le_S hUF hsc hdiag huq hord
     calc p ^ (d - 1) = Nat.card ↥(UCoord.sumZero d p) :=
-          (ggKGTum_card_sumZero hp ⟨(u : K), hζu⟩ (by omega)).symm
+          (TypeA.ggKGTm_card_sumZero hp ⟨(u : K), hζu⟩ (by omega)).symm
       _ ≤ Nat.card ↥S := Nat.card_mono (Set.toFinite _) hVle
   have hS_or : S = ⊤ ∨ S = sumZero d p :=
     ggKGTum_S_eq_top_or_sumZero hp hd hord ⟨u, hζu⟩

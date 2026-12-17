@@ -37,6 +37,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzN28X0Main
 public import CFSG.Quasithin.EmptyFaithful.SzN29Chain
 public import CFSG.Quasithin.EmptyFaithful.SzPS8FromG93
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Res
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -114,11 +115,11 @@ theorem qtfe_frontier21_partB_F4
         hE22C.toNoN iF1432)) (SzN31.g94StmtSolv_of_T SzN32.sylowGL6NoCover_proved)
 
   have hinspW2 : S143.Lemma14322InspectW2 :=
-    S143.InspW2.lemma14322InspectW2_of_list lemma115_3_List_native
+    S143.InspW2.lemma14322InspectW2_of_list QuasithinUnique.list115_proved
 
   have h14316 : StageTheorem14316 :=
     stageTheorem14316_of_inputs12
-      ⟨h11, h113, h14315, hA3.1, hA3.2.2, lemma115_3_List_native, hinsp, hinspW2⟩
+      ⟨h11, h113, h14315, hA3.1, hA3.2.2, QuasithinUnique.list115_proved, hinsp, hinspW2⟩
 
   have h146 : StageSection146_F4 :=
     stageSection146_of_inputs_thirteen_central_F4 hA3.1 hA3.2.1 hA3.2.2 h1413 h11 h113 (goldschmidtCentralAbelianBound_of_charTwoLargePair hGoldP) h14615

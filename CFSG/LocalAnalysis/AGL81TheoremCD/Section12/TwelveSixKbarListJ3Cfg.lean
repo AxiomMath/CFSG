@@ -7,6 +7,7 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.AGLEmbedding.J3InSitu
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKillAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,43 +38,6 @@ private theorem commute_facts {V W₁ W₂ W₃ : Subgroup G} {t₁ t₂ t₃ : 
   exact ⟨fun a ha b hb => hcomm a (hW₁V ha) b (hW₂V hb),
     fun a ha c hc₃ => hcomm a (hW₁V ha) c (hW₃V hc₃),
     fun b hb c hc₃ => hcomm b (hW₂V hb) c (hW₃V hc₃)⟩
-
-private theorem le_of_conj_of_mem {D W : Subgroup G} {t v a r : G}
-    (hcard : Nat.card W = 3) (ha : a ∈ W) (ha1 : a ≠ 1)
-    (hv : v = a * r) (hinv : t * a * t⁻¹ = a⁻¹) (hcent : t * r * t⁻¹ = r)
-    (hvD : v ∈ D) (htvD : t * v * t⁻¹ ∈ D) : W ≤ D := by
-  have hconj : t * v * t⁻¹ = a⁻¹ * r := by
-    rw [hv]
-    calc t * (a * r) * t⁻¹ = (t * a * t⁻¹) * (t * r * t⁻¹) := by group
-      _ = a⁻¹ * r := by rw [hinv, hcent]
-  have hsq : a ^ 2 ∈ D := by
-    have hkey : v * (t * v * t⁻¹)⁻¹ = a ^ 2 := by
-      rw [hconj, hv, pow_two]
-      group
-    have hmem : v * (t * v * t⁻¹)⁻¹ ∈ D := D.mul_mem hvD (D.inv_mem htvD)
-    rwa [hkey] at hmem
-  have : Finite W := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  have hdvd : orderOf a ∣ Nat.card W := Subgroup.orderOf_dvd_natCard W ha
-  rw [hcard] at hdvd
-  have hne1 : orderOf a ≠ 1 := fun h => ha1 (orderOf_eq_one_iff.mp h)
-  have hord : orderOf a = 3 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hdvd with h | h
-    · exact absurd h hne1
-    · exact h
-  have hpow : a ^ 3 = 1 := by
-    rw [← orderOf_dvd_iff_pow_eq_one, hord]
-  have hzle : Subgroup.zpowers a ≤ W := Subgroup.zpowers_le.mpr ha
-  have hcardz : Nat.card (Subgroup.zpowers a) = 3 := by
-    rw [Nat.card_zpowers, hord]
-  have hWeq : W = Subgroup.zpowers a :=
-    (Subgroup.eq_of_le_of_card_ge hzle (by simp [hcard, hcardz])).symm
-  have haD : a ∈ D := by
-    have h := D.pow_mem hsq 2
-    have heq : (a ^ 2) ^ 2 = a := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ, hpow, one_mul]
-    rwa [heq] at h
-  rw [hWeq]
-  exact Subgroup.zpowers_le.mpr haD
 
 theorem IsE27InvConfig.exists_centralizes_of_invariant {V W₁ W₂ W₃ : Subgroup G}
     {t₁ t₂ t₃ : G} (hc : IsE27InvConfig V W₁ W₂ W₃ t₁ t₂ t₃) {D : Subgroup G} (hDV : D ≤ V)
@@ -254,7 +218,7 @@ theorem false_of_j3 (hJS : CFSG.AGLEmbedding.KFactJ3Sylow)
       · exact ht₁
       · exact ht₂
       · exact ht₃
-    exact CFSG.AGLEmbedding.conj_mem_centerOf_of_mem_normalizer (hBN htB) hx
+    exact F112R.St84.u4q_conj_mem_centerOf (hBN htB) hx
   have hkey : ∀ {t : Y} {W : Subgroup Y}, Nat.card W = 3 → (∀ w ∈ W, t * w * t⁻¹ = w⁻¹) →
       (∀ x ∈ centerOf T', t * x = x * t) → False := by
     intro t W hW hinv hcent

@@ -4,8 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10F107E32
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10F107Model
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Notation
 public import CFSG.Sporadic.Th.KernelOrder
-public import CFSG.Sporadic.Th.KernelOrderBase
 public import CFSG.Sporadic.ThSchreier.LocalData
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -134,21 +134,21 @@ theorem isElemAbelian_secA2 (hM : Mo107.Model107 (F.imgS S S) B2 y2) {r : G} (hr
     exact ⟨isMulCommutative_iff_of_setLike.2 fun p hp q hq =>
       hM.comm p (hmem p hp) q (hmem q hq), fun p hp => by rw [pow_two]; exact hM.sq p (hmem p hp)⟩
   have hrE : CFSG.Open.IsElemAbelian 2 (zpowers r) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact hr2)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact hr2)
   have hE1 : CFSG.Open.IsElemAbelian 2 ((secQ K1 K2 ⊓ centralizer ({r} : Set G)) ⊔ zpowers r) := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute hEe hrE ?_
     intro a ha b hb
-    rcases (mem_zpowers_of_sq hr2).1 hb with hb1 | hb1
+    rcases (mem_zpowers_iff_of_sq hr2).1 hb with hb1 | hb1
     · rw [hb1, mul_one, one_mul]
     · rw [hb1]
       exact Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 ha).2
   have htE : CFSG.Open.IsElemAbelian 2 (zpowers t) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact h.t_sq)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact h.t_sq)
   refine CFSG.Open.IsElemAbelian.sup_of_commute hE1 htE ?_
   intro a ha b hb
   have haS : a ∈ S :=
     (sup_le (inf_le_left.trans hQS) (Subgroup.zpowers_le.2 hrS)) ha
-  rcases (mem_zpowers_of_sq h.t_sq).1 hb with hb1 | hb1
+  rcases (mem_zpowers_iff_of_sq h.t_sq).1 hb with hb1 | hb1
   · rw [hb1, mul_one, one_mul]
   · rw [hb1]
     exact h.t_comm a haS

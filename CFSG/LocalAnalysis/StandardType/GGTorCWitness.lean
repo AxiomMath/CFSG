@@ -79,9 +79,9 @@ theorem exists_weylB_automizer [CharP F 2] {p n : ℕ} (hp : p.Prime) (hp2 : p �
   set E := (spPlaneTorus n ζp).range with hEdef
   have hDp : Function.Injective (spPlaneTorus n ζp) := spPlaneTorus_injective hζp n
   have hcenter : Subgroup.center (StatedSp n F) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n
   have hconjG : Function.Injective (MulAut.conj : StatedSp n F →* MulAut (StatedSp n F)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   let κ0 : (Fin n → Multiplicative (ZMod p)) →* ↥(scalarA E) :=
     ((MulAut.conj : StatedSp n F →* MulAut (StatedSp n F)).comp (spPlaneTorus n ζp)).codRestrict
       (scalarA E) (fun f => ⟨spPlaneTorus n ζp f, ⟨f, rfl⟩, rfl⟩)
@@ -243,9 +243,9 @@ theorem exists_ggTorusTorWit_sp [CharP F 2] {m p n : ℕ} (hm : Odd m) (hp : p.P
     intro k z
     rw [MulEquiv.symm_apply_eq, hRdef, rootCEquiv_apply, rootC_corC]
   have hcenter : Subgroup.center (StatedSp n F) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n
   have hconjG : Function.Injective (MulAut.conj : StatedSp n F →* MulAut (StatedSp n F)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   have hE : ∀ g, g ∈ E ↔ g ^ p = 1 ∧ g ∈ φ.range := fun g => by
     rw [hφrange]
     exact mem_range_spPlaneTorus_iff n hζm hpm' hmp g

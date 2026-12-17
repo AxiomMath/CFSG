@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.NoXBlockBridgeAux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -79,7 +80,7 @@ theorem sq_eq_one_of_mem_blockU {L : Subgroup G} (hL : IsShortGroup ↥L)
         fun g => ?_
       have hmem : θ g ∈ CGT.PushingUpLit.oTwoIn L :=
         CGT.PushingUpLit.blockU_le_oTwoIn L (hZ g g.2).1
-      obtain ⟨k, hk⟩ := CGT.PushingUpLit.isPGroup_oTwoIn L ⟨θ g, hmem⟩
+      obtain ⟨k, hk⟩ := CGT.PushingUpLit.SixThree.isPGroup_oTwoIn L ⟨θ g, hmem⟩
       refine ⟨k, ?_⟩
       rw [MonoidHom.mem_ker, map_pow]
       exact congrArg Subtype.val hk
@@ -124,18 +125,6 @@ theorem isShort2_of_isShortGroup {L : Subgroup G} (hL : IsShortGroup ↥L)
     rw [blockZ_eq_lit] at hZW ⊢
     exact CGT.PushingUpLit.blockU_irred_of_short hL W hZW hWU fun g hg n hn =>
       (Subgroup.mem_normalizer_iff.mp (hLW hg) n).mp hn
-
-omit [Finite G] in
-theorem three_dvd_card_alternatingGroup {m : ℕ} (hm : 3 ≤ m) :
-    3 ∣ Nat.card (alternatingGroup (Fin m)) := by
-  have hσ : (Equiv.swap (⟨0, by omega⟩ : Fin m) ⟨1, by omega⟩ *
-      Equiv.swap (⟨0, by omega⟩ : Fin m) ⟨2, by omega⟩).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
-      (by simp [Fin.ext_iff])
-  have h3 : orderOf (⟨_, hσ.mem_alternatingGroup⟩ : alternatingGroup (Fin m)) = 3 := by
-    rw [Subgroup.orderOf_mk, hσ.orderOf]
-  rw [← h3]
-  exact orderOf_dvd_natCard _
 
 omit [Finite G] in
 theorem two_dvd_card_specialLinearGroup {F : Type} [Field F] [CharP F 2] :

@@ -47,7 +47,7 @@ theorem cls_mem {N r : ℕ} {G GI T E D S : ℕ → ℕ} {s : P45}
 theorem ord3K_of {p : ℕ} {x : P45} (hp : PRep 45 6 p x) (h3 : x * x * x = 1) (h1 : x ≠ 1) :
     ord3K p = true := by
   unfold ord3K
-  rw [strictB_eq', bAnd_eq, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, Ne,
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_eq, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, Ne,
     isIdK_iff (prep_pc hp (prep_pc hp hp)), isIdK_iff hp]
   exact ⟨by rw [← mul_assoc]; exact h3, h1⟩
 
@@ -79,7 +79,7 @@ theorem order_three_mem {x : P45} (hx : x ∈ A)
     intro y hy hy3 hy1
     obtain ⟨i, hi, hp⟩ := p3_facts.2 y hy
     have hc := allN_spec c17_p3 i hi
-    rw [strictB_eq', Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hc
+    rw [CFSG.KS.PF.strictB_eqP, Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hc
     rcases hc with ((hc | hc) | hc) | hc
     · rw [ord3K_of hp hy3 hy1] at hc
       exact absurd hc (by decide)

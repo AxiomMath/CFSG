@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndEnd
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem ThCyc.inf_centralizer_bt_eq_A (h4 : ∀ d ∈ D, d ^ 4 = theta t d) :
     have hxb : x * b = b * x := by
       calc x * b = (b * x * b⁻¹) * b := by rw [e1]
         _ = b * x := by group
-    exact W2.mem_A_of_sq_eq_one W hxAa (sq_eq_one_of_conj_eq_inv (W2.b_inv x hxAa) hxb)
+    exact W2.mem_A_of_sq_eq_one W hxAa (sq_eq_one_of_inv_comm (W2.b_inv x hxAa) hxb)
   · intro hx
     refine ⟨hD.Aa_le (W2.A_le hx), mem_centralizer_singleton_iff.2 ?_⟩
     have hbx : b * x = x * b := ((W.mem_B_iff b hbL).1 W2.b_mem x hx)

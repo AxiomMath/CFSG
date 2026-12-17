@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma410
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLiftField
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.FeitThompson.Local.FixedLineCharacteristicChainPrimeFactors
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -32,7 +36,7 @@ theorem mem_oddCore_of_mem_ker (h : Standing t L p f) {s : X}
     exact hmem
   obtain ⟨_, ⟨o, ho, rfl⟩, y, hy, rfl⟩ := hmem'
   simp only at hs ⊢
-  rcases eq_one_or_eq_of_mem_zpowers h.config.orderOf_eq hy with hy1 | hy1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.config.orderOf_eq hy with hy1 | hy1
   · rw [hy1, mul_one]
     exact ⟨o, ho, rfl⟩
   · exfalso
@@ -174,7 +178,7 @@ theorem z_mem_Dstar (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centraliz
     (hσ : Setup42 h hS w z) (i j : ℕ) :
     z ∈ S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j) := by
   obtain ⟨c, hc, hc2⟩ := hσ.exists_commutator_sq_eq_z
-  have := sq_mem_of_relIndex_two (hσ.relIndex_Dstar hFC hKC i j) (commutator_self_le _ hc)
+  have := sq_mem_of_relIndex_eq_two (hσ.relIndex_Dstar hFC hKC i j) (Subgroup.commutator_le_self _ hc)
   rwa [hc2] at this
 
 theorem dihedral_Dstar (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2CentralizerInput)
@@ -187,7 +191,7 @@ theorem dihedral_Dstar (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centra
     (h.isSylowOf_inf hS) (hσ.D_le_centralizer_beta i j)
   obtain ⟨m₀, hm₀, ⟨e⟩⟩ := hσ.dihedral
   refine ⟨m, ?_, ⟨d⟩⟩
-  have h1 := relIndex_mul_card
+  have h1 := FeitThompson.relIndex_mul_natCard
     (inf_le_left : S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j) ≤ S ⊓ L)
   rw [hσ.relIndex_Dstar hFC hKC i j, Nat.card_congr d.toEquiv, Nat.card_congr e.toEquiv,
     DihedralGroup.nat_card, DihedralGroup.nat_card] at h1

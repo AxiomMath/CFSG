@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,7 +22,7 @@ variable {L T R : Subgroup G} {q : ℕ}
 omit [Finite G] in
 theorem IsTorus.mem_normalizer_gmsW {y : G} (hy : IsTorus L T y) :
     y ∈ normalizer (gmsW L T : Set G) :=
-  mem_normalizer_sup (mem_inf.mp hy.mem).2 (Subgroup.centralizer_le_normalizer _
+  mem_normalizer_sup_of_mem (mem_inf.mp hy.mem).2 (Subgroup.centralizer_le_normalizer _
     (mem_centralizer_iff.mpr fun _ ht => (hy.commute ht).symm))
 
 omit [Finite G] in
@@ -87,7 +91,7 @@ theorem exists_torus
     have := conj_mem_gmsTrans h313 (inv_mem hyV) hu
     simpa [mul_assoc] using this
   have hRy : IsSylowOf 2 (rightConjugate R y⁻¹) (gmsTrans L T) := by
-    have := AschbacherTheorem3.isSylowOf_rightConjugate hR.sylow y⁻¹
+    have := RankTwoSporadic.J2End.isSylowOf_conj hR.sylow y⁻¹
     rwa [(rightConjugate_eq_self_iff _ y⁻¹).mpr (inv_mem hyN)] at this
   obtain ⟨k, hk, hkR⟩ := IsSylowOf.exists_map_conj hR.sylow hRy
   have hkR' : rightConjugate R y⁻¹ = rightConjugate R k⁻¹ := by
@@ -104,7 +108,7 @@ theorem exists_torus
     mul_mem (inv_mem (gmsTrans_le_normalizer hk)) hyV
   have hhW : k⁻¹ * y ∈ normalizer (gmsW L T : Set G) := by
     rw [← hWeq]
-    exact mem_normalizer_inf hhR (normalizer_le_normalizer_centralizer_gmsV hhV)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hhR (normalizer_le_normalizer_centralizer_gmsV hhV)
   have hkW : k ∈ normalizer (gmsW L T : Set G) := by
     have := mul_mem hyW (inv_mem hhW)
     simpa using this
@@ -113,7 +117,7 @@ theorem exists_torus
   have hRW := hR.le_normalizer_gmsW h hW
   have hRP : IsSylowOf 2 R P := hR.sylow.of_le (le_inf hR.le_gmsTrans hRW) inf_le_left
   have hPK : P ≤ normalizer (K : Set G) := fun x hx =>
-    mem_normalizer_inf (Subgroup.le_normalizer hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
       (AS76b.Lemma22.normalizer_le_normalizer_centralizer _ (mem_inf.mp hx).2)
   have hpow : ∀ x ∈ P, ∃ j : ℕ, x ^ 2 ^ j ∈ K := by
     intro x hx
@@ -126,7 +130,7 @@ theorem exists_torus
   have hsup := sup_eq_of_isSylowOf hRP inf_le_left hPK hpow
   have hkP : k ∈ R ⊔ K := hsup ▸ mem_inf.mpr ⟨hk, hkW⟩
   obtain ⟨r, hr, c, hc, hrc⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (hRP.le.trans hPK) hkP
+    gmh_exists_mul_of_mem_sup (hRP.le.trans hPK) hkP
   have hgW : r * (k⁻¹ * y) ∈ normalizer (gmsW L T : Set G) := mul_mem (hRW hr) hhW
   obtain ⟨d, hd, hdodd, hdy⟩ := exists_odd_of_conj_eq (W := gmsW L T) (g := r * (k⁻¹ * y))
     (y := y) hgW hy.odd (by

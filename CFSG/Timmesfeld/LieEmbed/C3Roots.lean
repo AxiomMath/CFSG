@@ -145,28 +145,9 @@ theorem natAbs_commC_one_one_long {α β : Fin 3 → ℤ}
   refine long_check r (mem_rsi3 r) s (mem_rsi3 s) t (mem_rsi3 t) ?_ (by rw [ht]; exact h4)
   rw [ht, toStd_add', hr', hs]
 
-open Steinberg.Sp in
-theorem natAbs_commC_two_one {n : ℕ} {α β : Fin n → ℤ}
-    (hα : α ∈ roots (isFiniteType_cartanC n) ∅) (hβ : β ∈ roots (isFiniteType_cartanC n) ∅)
-    (hαβ : α + β ≠ 0) (hr : 2 • α + β ∈ roots (isFiniteType_cartanC n) ∅) :
-    (commC α β (2, 1)).natAbs = 1 := by
-  obtain ⟨r, hr'⟩ := exists_stdVec_of_mem_roots hα
-  obtain ⟨s, hs⟩ := exists_stdVec_of_mem_roots hβ
-  obtain ⟨t, ht⟩ := exists_stdVec_of_mem_roots hr
-  rw [commC_two_one hαβ, Exz_eq hr', Exz_eq hs, entryAt_eq _ ht, Matrix.neg_apply,
-    Int.natAbs_neg]
-  refine coeff21_spec (r := r) (s := s) (ht.trans (by rw [toStd_add', toStd_nsmul', hr', hs])) ?_
-  rw [hr', hs]
-  exact toStd_add_ne_zero hαβ
-
 section CharTwo
 
 variable {K : Type*} [Field K] [CharP K 2]
-
-theorem intCast_eq_one_of_natAbs {z : ℤ} (h : z.natAbs = 1) : (z : K) = 1 := by
-  rcases Int.natAbs_eq_iff.1 h with h | h <;> rw [h]
-  · simp
-  · simp [CharTwo.neg_eq]
 
 theorem intCast_eq_zero_of_natAbs {z : ℤ} (h : z.natAbs = 2) : (z : K) = 0 := by
   rcases Int.natAbs_eq_iff.1 h with h | h <;> rw [h]
@@ -212,25 +193,45 @@ theorem cast_commC_eq {α β : Fin 3 → ℤ} (hα : α ∈ roots (isFiniteType_
       have hd' : ¬IsRoot .F4 (c3ToF4 β - c3ToF4 α) := by
         rw [← map_sub, isRoot_c3ToF4_iff]
         exact hd
-      rw [intCast_eq_one_of_natAbs (Steinberg.Sp.natAbs_commC_one_one hα hβ hαβ hr h2),
-        intCast_eq_one_of_natAbs (hn.trans (stringNorm_of_not_isRoot hd'))]
+      rw [LevisExtras.intCast_eq_one (Steinberg.Sp.natAbs_commC_one_one hα hβ hαβ hr h2),
+        LevisExtras.intCast_eq_one (hn.trans (stringNorm_of_not_isRoot hd'))]
   · have hr' : IsRoot .F4 (c3ToF4 α + 2 • c3ToF4 β) := by
       rw [← map_nsmul, ← map_add]
       simpa only [one_smul] using isRoot_c3ToF4 hr
-    rw [commC_12 hα' hβ' hsum, intCast_eq_one_of_natAbs
+    rw [commC_12 hα' hβ' hsum, LevisExtras.intCast_eq_one
       (natAbs_coeff12 (rootOperatorFamily .F4) f4Data_valid noG2_F4 (α := ⟨_, hα'⟩)
         (β := ⟨_, hβ'⟩) hne' hne'' hr'),
-      intCast_eq_one_of_natAbs (Steinberg.Sp.natAbs_commC_one_two hα hβ hαβ
+      LevisExtras.intCast_eq_one (Steinberg.Sp.natAbs_commC_one_two hα hβ hαβ
         (by simpa only [one_smul] using hr))]
   · have hr' : IsRoot .F4 (2 • c3ToF4 α + c3ToF4 β) := by
       rw [← map_nsmul, ← map_add]
       simpa only [one_smul] using isRoot_c3ToF4 hr
-    rw [commC_21 hα' hβ' hsum, intCast_eq_one_of_natAbs
+    rw [commC_21 hα' hβ' hsum, LevisExtras.intCast_eq_one
       (natAbs_coeff21 (rootOperatorFamily .F4) f4Data_valid noG2_F4 (α := ⟨_, hα'⟩)
         (β := ⟨_, hβ'⟩) hne' hne'' hr'),
-      intCast_eq_one_of_natAbs (natAbs_commC_two_one hα hβ hαβ
+      LevisExtras.intCast_eq_one (natAbs_commC_two_one hα hβ hαβ
         (by simpa only [one_smul] using hr))]
 
 end CharTwo
 
 end CFSG.Timmesfeld.LieEmbed
+
+end
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.Timmesfeld.LieEmbed
+set_option linter.unusedSectionVars false
+
+public theorem neg_single_mem_c3Roots_q2 (j : Fin 3) : (-Pi.single j 1 : Fin 3 → ℤ) ∈ c3Roots := by
+  fin_cases j <;> decide
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.Timmesfeld.LieEmbed
+set_option linter.unusedSectionVars false
+
+public theorem single_mem_c3Roots_q2 (j : Fin 3) : (Pi.single j 1 : Fin 3 → ℤ) ∈ c3Roots := by
+  fin_cases j <;> decide
+
+end CFSG.SeitzReduction.F4Pilot

@@ -9,6 +9,8 @@ public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -121,21 +123,6 @@ end Natural
 section Projective
 
 variable (F : Type*) [Field F] [CharP F 2]
-
-theorem center_sl_eq_bot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr - r * h2 + h2
-    have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h0
-    linear_combination this
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
 
 noncomputable def pslEquivSL :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=

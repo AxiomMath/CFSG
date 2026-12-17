@@ -55,10 +55,10 @@ private theorem cartanModel_isLiftable (hp : p ≠ 2) {ι : Type} [Fintype ι] [
       have hKij : K i j = 0 := by
         rcases mul_eq_zero.mp hprod with h | h
         · exact h
-        · exact hK.apply_eq_zero_iff.mpr h
+        · exact (hK.isGeneralizedCartan.zero_comm _ _).mpr h
       have hz : φ i (u j) = 0 := by rw [hdata i j, hKij]; norm_num
       have hz' : φ j (u i) = 0 := by
-        rw [hdata j i, hK.apply_eq_zero_iff.mp hKij]; norm_num
+        rw [hdata j i, (hK.isGeneralizedCartan.zero_comm _ _).mp hKij]; norm_num
       rw [h2]
       exact reflection_mul_reflection_pow_two (hφ i) (hφ j) hz hz'
     · have hprod : K i j * K j i = 1 := by

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIYComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -25,16 +30,9 @@ theorem hypII_of_forall_inner [Finite C] (hZ : center C = ⊥)
     (hA : commutator A = ⊤) (e : A ⧸ center A ≃* C) : HypII A :=
   hypII_of_forall_rigid hZ (fun α hα hα2 => absurd (h α hα2) hα) hA e
 
-theorem center_eq_bot_of_isSimpleGroup (hC : IsSimpleGroup C) (hnc : ¬ ∀ a b : C, a * b = b * a) :
-    center C = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center C) with h | h
-  · exact h
-  · exfalso
-    exact hnc fun a b => mem_center_iff.mp (h ▸ mem_top b) a
-
 theorem center_quotient_eq_bot {A : Type*} [Group A] (hA : commutator A = ⊤)
     (hs : IsSimpleGroup (A ⧸ center A)) : center (A ⧸ center A) = ⊥ := by
-  refine center_eq_bot_of_isSimpleGroup hs fun hcomm => ?_
+  refine center_eq_bot_of_isSimpleGroup' hs fun hcomm => ?_
   have : Group.IsPerfect A := (Group.isPerfect_def).2 hA
   have hp : Group.IsPerfect (A ⧸ center A) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (center A))
@@ -96,7 +94,7 @@ theorem rigidInvolution_of_simple [Finite C] (hZ : center C = ⊥) {η : MulAut 
     RigidInvolution (inner C) η := by
   have : Finite (MulAut C) := MulEquiv.finite_left
   set N := Γ.map (MulAut.conj : C →* MulAut C) with hN
-  let eN : Γ ≃* N := Γ.equivMapOfInjective _ (conj_injective_of_center_eq_bot hZ)
+  let eN : Γ ≃* N := Γ.equivMapOfInjective _ (conj_injective_of_center_bot hZ)
   have : IsSimpleGroup N := eN.symm.isSimpleGroup
   refine RigidInvolution.of_isSimpleGroup_of_le_zpowers hηX hη (map_conj_le_inner Γ) hNη
     ((normal_subgroupOf_iff_le_normalizer hNη).mp hNnorm) this ?_ hcent
@@ -108,7 +106,7 @@ theorem inf_centralizer_commutator_eq_bot {Γ : Subgroup C}
     (hDc : ¬ ∀ a b : ↥(⁅Γ, Γ⁆ : Subgroup C), a * b = b * a) :
     Γ ⊓ centralizer ((⁅Γ, Γ⁆ : Subgroup C) : Set C) = ⊥ := by
   set D : Subgroup C := ⁅Γ, Γ⁆ with hD
-  have hZD := center_eq_bot_of_isSimpleGroup hDs hDc
+  have hZD := center_eq_bot_of_isSimpleGroup' hDs hDc
   have hDΓ : D ≤ Γ := commutator_le_self Γ
   have hDC : ∀ x ∈ D, x ∈ centralizer (D : Set C) → x = 1 := by
     intro x hx hxc
@@ -151,7 +149,7 @@ theorem rigidInvolution_of_derived [Finite C] (hZ : center C = ⊥) {η : MulAut
         centralizer (Γ.map (MulAut.conj : C →* MulAut C) : Set (MulAut C)) ≤ zpowers η) :
     RigidInvolution (inner C) η := by
   have : Finite (MulAut C) := MulEquiv.finite_left
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set ι := (MulAut.conj : C →* MulAut C) with hι
   set N := Γ.map ι with hN
   set L := (⁅Γ, Γ⁆ : Subgroup C).map ι with hL
@@ -205,7 +203,7 @@ theorem rigidInvolution_of_derived [Finite C] (hZ : center C = ⊥) {η : MulAut
     have h3 : n = s * n * s⁻¹ := inv_mul_eq_one.mp hm
     calc n * s = s * n * s⁻¹ * s := by rw [← h3]
       _ = s * n := by group
-  exact eq_one_or_eq_of_mem_zpowers hη (hcent ⟨hs, hsN⟩)
+  exact mem_zpowers_of_sq hη (hcent ⟨hs, hsN⟩)
 
 theorem rigidInvolution_of_simple' {G : Type*} [Group G] {C J : Subgroup G} [Finite C]
     (hZ : center C = ⊥) {η : MulAut C} (hηX : η ∉ inner C) (hη : η ^ 2 = 1) (hJC : J ≤ C)
@@ -218,12 +216,6 @@ theorem rigidInvolution_of_simple' {G : Type*} [Group G] {C J : Subgroup G} [Fin
     RigidInvolution (inner C) η :=
   rigidInvolution_of_simple hZ hηX hη (subgroupOfEquivOfLe hJC).isSimpleGroup
     (by rwa [Nat.card_congr (subgroupOfEquivOfLe hJC).toEquiv]) hNη hNnorm hcent
-
-theorem commutator_subgroupOf {G : Type*} [Group G] {C J : Subgroup G} (hJC : J ≤ C) :
-    ⁅J.subgroupOf C, J.subgroupOf C⁆ = (⁅J, J⁆ : Subgroup G).subgroupOf C := by
-  apply map_injective C.subtype_injective
-  rw [map_commutator, map_subgroupOf_eq_of_le hJC,
-    map_subgroupOf_eq_of_le ((commutator_le_self J).trans hJC)]
 
 theorem rigidInvolution_of_derived' {G : Type*} [Group G] {C J : Subgroup G} [Finite C]
     (hZ : center C = ⊥) {η : MulAut C} (hη : η ^ 2 = 1) (hJC : J ≤ C)
@@ -238,7 +230,7 @@ theorem rigidInvolution_of_derived' {G : Type*} [Group G] {C J : Subgroup G} [Fi
       Set (MulAut C)) ≤ zpowers η) :
     RigidInvolution (inner C) η := by
   have hDC : (⁅J, J⁆ : Subgroup G) ≤ C := (commutator_le_self J).trans hJC
-  have hcomm := commutator_subgroupOf hJC
+  have hcomm := FeitThompson.commutator_subgroupOf_eq hJC
   let e : ↥(⁅J.subgroupOf C, J.subgroupOf C⁆ : Subgroup C) ≃* ↥(⁅J, J⁆ : Subgroup G) :=
     (MulEquiv.subgroupCongr hcomm).trans (subgroupOfEquivOfLe hDC)
   have : IsSimpleGroup ↥(⁅J, J⁆ : Subgroup G) := hDs

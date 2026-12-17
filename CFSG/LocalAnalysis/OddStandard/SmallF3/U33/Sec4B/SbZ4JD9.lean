@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD5
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,26 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y z v₁ v₂ : H}
-
-private theorem range_card_index {N α : Type*} [Group N] (K : Subgroup N) (f : N → α)
-    (hf : ∀ n m : N, f n = f m ↔ n⁻¹ * m ∈ K) : Nat.card (Set.range f) = K.index := by
-  let g : N ⧸ K → α := Quotient.lift f fun a b hab =>
-    (hf a b).mpr (QuotientGroup.leftRel_apply.mp hab)
-  have hg : Function.Injective g := by
-    intro a b hab
-    induction a using QuotientGroup.induction_on
-    induction b using QuotientGroup.induction_on
-    exact QuotientGroup.eq.mpr ((hf _ _).mp hab)
-  have hrange : Set.range f = Set.range g := by
-    ext x
-    constructor
-    · rintro ⟨n, rfl⟩
-      exact ⟨(n : N ⧸ K), rfl⟩
-    · rintro ⟨q, rfl⟩
-      induction q using QuotientGroup.induction_on with
-      | H n => exact ⟨n, rfl⟩
-  rw [hrange, Nat.card_range_of_injective hg]
-  rfl
 
 namespace ZJData
 
@@ -224,7 +205,7 @@ private theorem card_range_conj_t (hb : ZJBound t) :
     have hmul := Subgroup.index_mul_card K
     rw [hKcard, hMcCard] at hmul
     omega
-  rw [range_card_index K f hf, hidx]
+  rw [natCard_range_eq_index K f hf, hidx]
 
 theorem exists_conj_t (hb : ZJBound t) {c : H} (hc : c ∈ Q ⊓ centralizer ({t * τ} : Set H)) :
     ∃ w ∈ Mc, w * t * w⁻¹ = c * t := by

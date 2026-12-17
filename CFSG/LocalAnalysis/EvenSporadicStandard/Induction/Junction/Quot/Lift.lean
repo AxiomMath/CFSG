@@ -86,7 +86,7 @@ theorem ker_cqOn_le_center {P : Subgroup G} (hP : P ≤ M) : (cqOn M P).ker ≤ 
 
 theorem isQuasisimple_map_cq {P : Subgroup G} (hP : P ≤ M) (hq : CFSG.IsQuasisimple ↥P) :
     CFSG.IsQuasisimple ↥(P.map (cq M)) :=
-  isQuasisimple_of_cover hq (cqOn M P) (cqOn_surjective M P) (ker_cqOn_le_center M hP)
+  LocalCores.isQuasisimple_of_surjective hq (cqOn M P) (cqOn_surjective M P) (ker_cqOn_le_center M hP)
 
 theorem isQuasisimple_of_map_cq {P : Subgroup G} (hP : P ≤ M) (hPp : ⁅P, P⁆ = P)
     (hq : CFSG.IsQuasisimple ↥(P.map (cq M))) : CFSG.IsQuasisimple ↥P :=

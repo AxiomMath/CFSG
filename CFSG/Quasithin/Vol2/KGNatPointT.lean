@@ -15,7 +15,7 @@ theorem isCyclic_ringAut (K : Type) [Field K] [Finite K] [CharP K 2] : IsCyclic 
     { toFun := AlgEquiv.toRingEquiv
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
-  refine isCyclic_of_surjective e fun σ => ⟨AlgEquiv.ofRingEquiv (f := σ) (fun x => ?_), rfl⟩
+  refine isCyclic_of_surjective e fun σ => ⟨AlgEquiv.ofCommutes (e := σ) (fun x => ?_), rfl⟩
   exact congrFun (congrArg DFunLike.coe (RingHom.ext_zmod
     ((σ : K →+* K).comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))) x
 

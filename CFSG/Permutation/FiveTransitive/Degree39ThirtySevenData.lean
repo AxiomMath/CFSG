@@ -42,10 +42,10 @@ private theorem factorization_eq_one
   have hm := (fixingSubgroup P s).index_mul_card
   rw [hi] at hm
   have hn := hfree s hs
-  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',Finsupp.add_apply,
+  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',add_apply,
     Nat.factorization_eq_zero_of_not_dvd hn,add_zero]
   rw [show 69090840 = 37 * 1867320 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num),Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num),add_apply,
     (show Nat.Prime 37 by norm_num).factorization,Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num),add_zero]
 

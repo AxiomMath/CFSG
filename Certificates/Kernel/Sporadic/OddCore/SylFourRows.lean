@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.OddCore.CentGlue
 public import Certificates.Data.Kernel.Spor.FiveKE
 import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Prelude
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.G2Three.GenChecks
 public import Certificates.Kernel.G2Three.K7bFinal
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -26,7 +27,7 @@ theorem pk_mpow {a : Array ℕ} (ha : canon14 a.toList = true) (n : ℕ) :
 
 theorem ent_two {a : Array ℕ} (ha : canon14 a.toList = true) {p : ℕ} (hp : p < 196) :
     (a[p]! % 3 == 2) = Nat.testBit (pk a.toList) (196 + p) := by
-  rw [bang_eq, testBit_pk_hi (canon14_iff.1 ha).1 hp]
+  rw [get!_nat, testBit_pk_hi (canon14_iff.1 ha).1 hp]
   have h3 := getD_lt3 ha p
   generalize a.toList.getD p 0 = x at h3 ⊢
   interval_cases x <;> rfl

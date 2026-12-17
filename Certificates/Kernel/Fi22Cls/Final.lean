@@ -20,7 +20,8 @@ public import CFSG.Certificates.Kernel.Fi22Cls.Sound
 public import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22WitnessBase1
 import all CFSG.Certificates.Kernel.Fi22S0.Sound
-public import Certificates.Certificate131101Base
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -30,7 +31,7 @@ open CFSG.KC.Fi22S0 CFSG.KC.Fi22Cls CFSG.KD.Fi22S0 CFSG.KD.Fi22Cls CFSG.Sporadic
   CFSG.HardMathSupport.Foote.E27 CertificateChecks.KernelFi22S0
 
 open CFSG.Sporadic.Fi22 (J orb gs)
-open CFSG.Sporadic.Th (Rep allIn_eq_true)
+open CFSG.Sporadic.Th (Rep)
 open CFSG.Sporadic.Th.Native (Table compT)
 open CFSG.Sporadic.Fi22.Native (chainLetters orbL orbitData)
 open CFSG.KS.Fi22ClsParse (wlist)
@@ -78,8 +79,8 @@ theorem classifyOK_true : classifyOK (orbitData ()) = true := by
     have h : repC pp pj lt krep kcw 19683 81 0 = true :=
       blk_all (b := 14) (m := 9) (by norm_num) repAll 0 (by norm_num)
     unfold repC at h
-    rw [sB_eq] at h
-    simp only [bRec_and, Bool.and_eq_true] at h
+    rw [CFSG.KS.PackFld.strictB_eqP] at h
+    simp only [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     have h1 := h.1
     rw [Nat.blt_eq] at h1
     exact h1

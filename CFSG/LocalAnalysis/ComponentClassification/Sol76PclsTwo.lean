@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsAlt
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Sz8
 public import CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanksG24
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFactsModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -63,7 +67,7 @@ theorem pRank_le_one_of_L24 (hQ : IsQuasisimple Q)
 theorem pRank_le_one_of_L32 (hQ : IsQuasisimple Q) (hO : pPrimeCore 2 Q = ⊥)
     (hL : LieModel (Q ⧸ center Q) .PSL 3 2 1) {z : Q} (hzZ : z ∈ center Q)
     (hz2 : orderOf z = 2) : CFSG.pRank 2 Q ≤ 1 := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel
     (LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism _ hL) (by decide)
   have : CharP K 7 :=
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic (by norm_num) le_rfl hK
@@ -83,7 +87,7 @@ theorem exists_sp4_of_U42 (hL : LieModel (Q ⧸ center Q) .PSU 4 2 1) :
 
 theorem four_le_pRank_of_Sz8 (hL : LieModel (Q ⧸ center Q) .twistedB2 0 2 3) {z : Q}
     (hzZ : z ∈ center Q) (hz2 : orderOf z = 2) : 4 ≤ CFSG.pRank 2 Q := by
-  obtain ⟨-, -, a, -, K, _, _, hf, hK, ⟨e⟩⟩ := GriessNative.suzuki_of_lieModel hL
+  obtain ⟨-, -, a, -, K, _, _, hf, hK, ⟨e⟩⟩ := LieModel.suzukiModel hL
   obtain rfl : a = 1 := by omega
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
   exact four_le_pRank_of_e8Datum DoubleCoverRanks.sz8_e8Datum
@@ -116,10 +120,10 @@ theorem three_le_pRank_of_U62 (hQ : IsQuasisimple Q) (hO : pPrimeCore 2 Q = ⊥)
     (hL : LieModel (Q ⧸ center Q) .PSU 6 2 1) : 3 ≤ CFSG.pRank 2 Q := by
   have : Group.IsPerfect Q := hQ.1
   obtain ⟨M, -, hM2, hcard⟩ := EvenSmallLie.UnitarySix.exists_elementary_preimage
-    (isPGroup_center_of_pPrimeCore_eq_bot hO) hL
+    (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO) hL
   have hA : CFSG.IsElementaryAbelian 2 M :=
     { toIsMulCommutative :=
-        ⟨⟨fun a b => Subtype.ext (DoubleCoverLift.mul_comm_of_sq_eq_one hM2 a.2 b.2)⟩⟩
+        ⟨⟨fun a b => Subtype.ext (FooteLit.commute_of_sq_eq_one hM2 a.2 b.2)⟩⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => Subtype.ext (hM2 a a.2) }
   have hle : Nat.card (M.map (QuotientGroup.mk' (center Q))) ≤ Nat.card M :=
     Nat.card_le_card_of_surjective _ (MonoidHom.subgroupMap_surjective _ M)
@@ -129,7 +133,7 @@ theorem three_le_pRank_of_U62 (hQ : IsQuasisimple Q) (hO : pPrimeCore 2 Q = ⊥)
 
 theorem three_le_pRank_of_L34 (hL : LieModel (Q ⧸ center Q) .PSL 3 2 2) {z : Q}
     (hzZ : z ∈ center Q) (hz2 : orderOf z = 2) : 3 ≤ CFSG.pRank 2 Q := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel hL (by decide)
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel hL (by decide)
   have : CharP K 2 := GriessNative.charP_two_of_card (by norm_num) hK rfl
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   let e' : Q ⧸ center Q ≃* Assembly.RankThreeEven.projSL 3 K :=
@@ -147,7 +151,7 @@ theorem three_le_pRank_of_L34 (hL : LieModel (Q ⧸ center Q) .PSL 3 2 2) {z : Q
 
 theorem four_le_pRank_of_Sp62 (hL : LieModel (Q ⧸ center Q) .PSp 3 2 1) {z : Q}
     (hzZ : z ∈ center Q) (hz2 : orderOf z = 2) : 4 ≤ CFSG.pRank 2 Q := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel hL (by decide)
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel hL (by decide)
   have : CharP K 2 := GriessNative.charP_two_of_card le_rfl hK rfl
   have : Fintype K := Fintype.ofFinite K
   have hK2 : Fintype.card K = 2 := by rw [Fintype.card_eq_nat_card, hK, pow_one]

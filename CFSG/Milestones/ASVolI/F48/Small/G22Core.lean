@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.F48.Small.G2d
 public import Certificates.Certificate7534
 public import Certificates.Certificate7535
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankT
 open CFSG.ASVolI.ChF CFSG.CosetTable
 
 section Model
-
-theorem burnsideF48s_getD_map_lt {α β : Type*} (f : α → β) (l : List α) {i : ℕ} (hi : i < l.length)
-    (d : β) (d' : α) : (l.map f).getD i d = f (l.getD i d') := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getD_eq_getElem _ _ hi]
-  simp
 
 theorem burnsideF48s_g22_repL (hg : burnsideF48s_g22CheckGens () = true)
     (w : List (Fin 6 × Bool)) : RepL (burnsideF48s_g22EvL w) (burnsideF48s_ev burnsideF48s_g22Gen w) := by
@@ -241,7 +238,7 @@ section Cover
 theorem burnsideF48s_g22_getD_L {Ws : List String} {i : ℕ} (hi : i < Ws.length) :
     (Ws.map fun s => burnsideF48s_g22EvL (burnsideF48s_g22Word s)).getD i [] =
       burnsideF48s_g22EvL (burnsideF48s_g22Word (Ws.getD i "")) :=
-  burnsideF48s_getD_map_lt _ Ws hi [] ""
+  burnsideF48s_e_getD_map _ Ws hi [] ""
 
 theorem burnsideF48s_g22_coverT : ∀ z ∈ burnsideF48s_g22T, ∃ i < 64,
     z = burnsideF48s_ev burnsideF48s_g22L (burnsideF48s_g22Word (burnsideF48s_g22TW.getD i "")) := by
@@ -313,27 +310,6 @@ theorem burnsideF48s_g22_TW_mem {i : ℕ} (hi : i < 64) :
       exact List.getElem_mem _
     exact (burnsideF48s_g22_letters.1 _ hm l hl').2
 
-theorem burnsideF48s_g22_card_T : Nat.card ↥burnsideF48s_g22T = 64 := by
-  obtain ⟨hg, -, -, -, -⟩ := Certificates.certificate7535
-  obtain ⟨hl, -, -, -, -, -, -, -, -, hdist⟩ := burnsideF48s_g22_closed
-  let F : Fin 64 → ↥burnsideF48s_g22T := fun i => ⟨_, burnsideF48s_g22_TW_mem i.2⟩
-  have hF : Function.Bijective F := by
-    refine ⟨fun i j hij => ?_, fun z => ?_⟩
-    · have e := congrArg (fun z : ↥burnsideF48s_g22T => ((z : ↥burnsideF48s_g22X) :
-        Equiv.Perm (Fin 28))) hij
-      simp only [F, burnsideF48s_g22_coe_ev] at e
-      have e' : burnsideF48s_g22EvL (burnsideF48s_g22Word (burnsideF48s_g22TW.getD i "")) =
-          burnsideF48s_g22EvL (burnsideF48s_g22Word (burnsideF48s_g22TW.getD j "")) :=
-        repL_unique (burnsideF48s_g22_repL hg _) (e ▸ burnsideF48s_g22_repL hg _)
-      have := hdist i i.2 j j.2 (by
-        rw [burnsideF48s_g22TL, burnsideF48s_g22_getD_L (by omega),
-          burnsideF48s_g22_getD_L (by omega)]
-        exact e')
-      exact Fin.ext this
-    · obtain ⟨i, hi, hz⟩ := burnsideF48s_g22_coverT z z.2
-      exact ⟨⟨i, hi⟩, Subtype.ext hz.symm⟩
-  rw [← Nat.card_congr (Equiv.ofBijective F hF), Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem burnsideF48s_g22_cand {x y : ↥burnsideF48s_g22X} (hx : x ∈ burnsideF48s_g22P1)
     (hxT : x ∉ burnsideF48s_g22T) (hx2 : x * x = 1) (hy : y ∈ burnsideF48s_g22P2)
     (hyT : y ∉ burnsideF48s_g22T) (hy2 : y * y = 1) :
@@ -379,8 +355,8 @@ theorem burnsideF48s_g22_cand {x y : ↥burnsideF48s_g22X} (hx : x ∈ burnsideF
   · rw [burnsideF48s_g22TL, burnsideF48s_g22_getD_L (by omega)] at hteq
     exact absurd hteq (hnT wy hyT t ht)
   rw [burnsideF48s_g22TL, burnsideF48s_g22TiL, burnsideF48s_g22_getD_L (by omega)] at e1 e2
-  rw [burnsideF48s_getD_map_lt _ _ (by omega) [] ""] at e1 e2
-  rw [burnsideF48s_getD_map_lt _ _ (by simpa [burnsideF48s_g22CandV] using hk) [] ""] at e2
+  rw [burnsideF48s_e_getD_map _ _ (by omega) [] ""] at e1 e2
+  rw [burnsideF48s_e_getD_map _ _ (by simpa [burnsideF48s_g22CandV] using hk) [] ""] at e2
   refine ⟨_, burnsideF48s_g22_TW_mem ht, k, hk, ?_, ?_⟩
   · apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, burnsideF48s_g22_coe_ev,
@@ -429,11 +405,6 @@ theorem burnsideF48s_g22_sup : burnsideF48s_g22P1 ⊔ burnsideF48s_g22P2 = ⊤ :
   · subst h3
     exact Subgroup.mem_sup_right (burnsideF48s_g22_L_memP2 (by decide))
   · exact Subgroup.mem_sup_left (burnsideF48s_g22_L_memP1 h3)
-
-theorem burnsideF48s_g22_card_PG (j : ℕ) (hj : j < 4) :
-    Finite (PG 6 (burnsideF48s_g22Ws j)) ∧
-      Nat.card (PG 6 (burnsideF48s_g22Ws j)) ≤ if j = 1 then 12096 else 192 :=
-  Certificates.certificate7534 j hj
 
 theorem burnsideF48s_g22_core (hX : Nat.card ↥burnsideF48s_g22X = 12096) {Y : Type} [Group Y]
     (f₁ : ↥burnsideF48s_g22P1 →* Y) (f₂ : ↥burnsideF48s_g22P2 →* Y)
@@ -535,7 +506,7 @@ theorem burnsideF48s_g22_core (hX : Nat.card ↥burnsideF48s_g22X = 12096) {Y : 
     · exact ⟨2, burnsideF48s_g22_L_memP2 (by decide), rfl⟩
     · exact ⟨3, burnsideF48s_g22_L_memP2 (by decide), rfl⟩
     · exact ⟨5, burnsideF48s_g22_L_memP2 (by decide), rfl⟩
-  obtain ⟨hfin, hcardP⟩ := burnsideF48s_g22_card_PG k hk
+  obtain ⟨hfin, hcardP⟩ := Certificates.certificate7534 k hk
   have := hfin
   have hYle := burnsideF48s_core_card_le (L := L) (f₁ := f₁) (f₂ := f₂) h12 hgen hcov1 hcov2 hY
   have hk1 : k = 1 := by
@@ -601,7 +572,7 @@ theorem burnsideF48s_g22_qe (hX : Nat.card ↥burnsideF48s_g22X = 12096) {E : Ty
     exact ⟨z, hz, hzu⟩
   have hrange : ∀ {P : Subgroup E} {Q : Subgroup ↥burnsideF48s_g22X} (g : ↥P →* Y) (e : ↥Q ≃* ↥P),
       (g.comp e.toMonoidHom).range = g.range :=
-    fun g e => burnsideF48s_range_comp_mulEquiv_g2d g e
+    fun g e => range_comp_mulEquiv g e
   have hsq : ∀ {M : Subgroup E} {z : ↥burnsideF48s_g22X} {m : ↥M}, θ z = m → m * m = 1 →
       z * z = 1 := by
     intro M z m hzm hm

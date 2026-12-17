@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S111ATrans
 public import CFSG.LargeExtraspecial.S111CNorm
 public import CFSG.LargeExtraspecial.S111AStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,9 +24,9 @@ theorem eq_zero_of_mem_span_of_mem_span {V : Type*} [AddCommGroup V] [Module (ZM
     (h2 : w ∈ (ZMod 2) ∙ v) : w = 0 := by
   obtain ⟨r, rfl⟩ := Submodule.mem_span_singleton.mp h1
   obtain ⟨s, hs⟩ := Submodule.mem_span_singleton.mp h2
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases r with rfl | rfl
+  rcases zmod2_cases r with rfl | rfl
   · exact zero_smul _ _
-  · rcases CFSG.RankThree.Literature.FSmith.zmod2_cases s with rfl | rfl
+  · rcases zmod2_cases s with rfl | rfl
     · rw [zero_smul, one_smul] at hs
       exact absurd hs.symm hu
     · rw [one_smul, one_smul] at hs
@@ -52,7 +55,7 @@ theorem Cfg111.Lbar_inf_Ybar_ne_bot (C : Cfg111 S g A) : S.Lbar g ⊓ Ybar S A �
     fun e => hne (Lbar_eq_of_cl_eq S H.conj_mem H.conj_ne hbQ e.symm)
   have htK : t ∈ Kbar S A g := by
     refine ⟨ht, fun v hv => sub_eq_zero.mp ?_⟩
-    exact eq_zero_of_mem_span_of_mem_span (cl_conj_z_ne_zero S H.conj_mem H.conj_ne) hcl
+    exact eq_zero_of_mem_span_of_mem_span (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne) hcl
       (C.inc.apply_sub_mem_span C.mem ht hv) (C.inc.apply_sub_mem_span hbA htm hv)
   intro h
   have h1 : t ∈ S.Lbar g ⊓ Ybar S A := ⟨ht, Kbar_le_Ybar C.mem H.conj_ne htK⟩
@@ -70,7 +73,7 @@ theorem Cfg111.map_eq_of_commute (C : Cfg111 S g A)
   rcases C.inter m.2 with h | h
   · exact h
   have hj : (m : G) * g * S.z * ((m : G) * g)⁻¹ ∈ A.map (MulAut.conj (m : G)).toMonoidHom := by
-    rw [mul_conj_z S, mem_map_conj_iff]
+    rw [mul_conj_z S, mem_map_conj_iff']
     simpa [mul_assoc] using C.mem
   have hτ1 : S.ρ m * t * (S.ρ m)⁻¹ ≠ 1 := fun e => ht1 (by
     have e' := congrArg (fun x => (S.ρ m)⁻¹ * x * S.ρ m) e
@@ -99,7 +102,7 @@ theorem Cfg111.exists_shult (C : Cfg111 S g A)
     le_map_sylow_of_le_normalizer P Ybar_le_Mbar (isPGroup_Ybar C.inc) hPY
   obtain ⟨t, ht, ht1, htc⟩ := exists_ne_one_commute_of_le_normalizer (P.isPGroup.map _)
     (inf_le_right.trans hYP) C.Lbar_inf_Ybar_ne_bot
-    fun x hx => mem_normalizer_inf (hPN hx) (hPY hx)
+    fun x hx => mem_normalizer_inf_of_mem (hPN hx) (hPY hx)
   refine ⟨P, t, ht.1, ht1, fun x hx => htc x ⟨x, hx, rfl⟩, ?_⟩
   have hsub : {y : S.O | ∃ m ∈ S.Mbar, y = m * t * m⁻¹ ∧ y * t = t * y} ⊆
       ((Ybar S A ⊓ centralizer (Ybar S A : Set S.O) : Subgroup S.O) : Set S.O) := by

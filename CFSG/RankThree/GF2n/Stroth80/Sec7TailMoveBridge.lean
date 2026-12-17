@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmts
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailBarDict
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveMain
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-theorem mem_normalizer_subgroupOf_iff' {Y : Type*} [Group Y] {S T : Subgroup Y} (hTS : T ≤ S)
-    (x : S) :
-    x ∈ Subgroup.normalizer ((T.subgroupOf S : Subgroup S) : Set S) ↔
-      (x : Y) ∈ Subgroup.normalizer (T : Set Y) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hTS, Subgroup.mem_subgroupOf]
 
 @[expose] def Sec717MoveFrameStatement : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) [(Q.subgroupOf M).Normal]
@@ -53,7 +48,7 @@ theorem sec717Move_of_frame (hF : Sec717MoveFrameStatement) : Sec717MoveStatemen
     hF G M Q Z B hc n t hs hp3 Z0 hZ0 hZ0N hTI L hL hLn
   have hhM : h ∈ M := (Subgroup.mem_inf.mp hhH).1
   have hmem : QuotientGroup.mk' (Q.subgroupOf M) (⟨h, hhM⟩ : M) ∈ bar M Q (H0 M Z) :=
-    (mk_mem_bar_iff_sec4 hQH ⟨h, hhM⟩).mpr hhH
+    (mk_mem_bar_iff hQH ⟨h, hhM⟩).mpr hhH
   have hbZ : bar M Q Z0 ≤ bar M Q (H0 M Z) := bar_mono' hZ0H
   have hbL : bar M Q L ≤ bar M Q (H0 M Z) := bar_mono' hLH
   have hZ0pre : ∀ x : Mbar M Q, x ∈ bar M Q Z0 →
@@ -67,7 +62,7 @@ theorem sec717Move_of_frame (hF : Sec717MoveFrameStatement) : Sec717MoveStatemen
         Subgroup.normalizer (((bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :
           Subgroup ↥(bar M Q (H0 M Z))) : Set ↥(bar M Q (H0 M Z))) := by
     intro a ha
-    rw [mem_normalizer_subgroupOf_iff' hbZ]
+    rw [mem_normalizer_subgroupOf_iff_coe_mem hbZ]
     obtain ⟨z, hz, hza⟩ := hZ0pre a.1 (Subgroup.mem_subgroupOf.mp ha)
     have hzc : (⟨h, hhM⟩ * z * ⟨h, hhM⟩⁻¹ : M) ∈ ((NormH0 M Z Z0).subgroupOf M) := by
       have h1 : h * (z : G) * h⁻¹ ∈ conjSubgroup h Z0 :=
@@ -90,7 +85,7 @@ theorem sec717Move_of_frame (hF : Sec717MoveFrameStatement) : Sec717MoveStatemen
       have := M.mul_mem (M.mul_mem hhM hzM) (M.inv_mem hhM)
       simpa [mul_assoc] using this
     have hbz : QuotientGroup.mk' (Q.subgroupOf M) (⟨h⁻¹ * x * h, hzM⟩ : M) ∈ bar M Q Z0 :=
-      (mk_mem_bar_iff_sec4 hQZ0 _).mpr hz
+      (mk_mem_bar_iff hQZ0 _).mpr hz
     have h1 := hall ⟨_, hbZ hbz⟩ (Subgroup.mem_subgroupOf.mpr hbz)
     have h2 : QuotientGroup.mk' (Q.subgroupOf M) (⟨x, hxM⟩ : M) ∈ bar M Q (hc.CN t) := by
       have h3 := Subgroup.mem_subgroupOf.mp h1
@@ -99,17 +94,17 @@ theorem sec717Move_of_frame (hF : Sec717MoveFrameStatement) : Sec717MoveStatemen
       congr 1
       ext
       simp [mul_assoc]
-    exact (mk_mem_bar_iff_sec4 hQCN _).mp h2
+    exact (mk_mem_bar_iff hQCN _).mp h2
   obtain ⟨m, hmL, hmV⟩ := F.sec717Move_frame _ hK hN
   obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) m.1
-  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp (hy ▸ m.2)
+  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp (hy ▸ m.2)
   have hmL' : m.1 ∈ Subgroup.normalizer (bar M Q L : Set (Mbar M Q)) :=
-    (mem_normalizer_subgroupOf_iff' hbL m).mp hmL
+    (mem_normalizer_subgroupOf_iff_coe_mem hbL m).mp hmL
   have hyL : (y : G) ∈ Subgroup.normalizer (L : Set G) :=
-    mem_normalizer_of_mk_mem_normalizer_bar hQL hLM y (hy ▸ hmL')
+    mem_normalizer_of_mk_mem_normalizer hQL hLM y (hy ▸ hmL')
   have hyK : (y : G) ∈ NormH0 M Z Z0 := hLK (Subgroup.mem_inf.mpr ⟨hyH, hyL⟩)
   apply hmV
-  rw [mem_normalizer_subgroupOf_iff' hbZ]
+  rw [mem_normalizer_subgroupOf_iff_coe_mem hbZ]
   rw [← hy]
   exact mk_mem_normalizer_bar_of_normalizer hQZ0 y (Subgroup.mem_inf.mp hyK).2
 

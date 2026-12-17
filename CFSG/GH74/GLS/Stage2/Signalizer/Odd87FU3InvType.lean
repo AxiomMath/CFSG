@@ -11,7 +11,7 @@ open Matrix Subgroup CFSG CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.RankThree.SubgroupLists
   CFSG.ClassicalInvolution.ModelFacts.UnitaryAut CFSG.GH74.KGroups.L3Eps.Uni
 open CFSG.GH74.Generic.S45.Uni (class2_transpose scalar_of_comp det_unitary_norm ne_zero_of_unitary
-  two_ne_zero_of_ne mkSU coe_mkSU)
+  mkSU coe_mkSU)
 open scoped MatrixGroups commutatorElement
 
 variable {p f : ℕ} {F : Type} [Field F]
@@ -37,7 +37,7 @@ theorem involution_type_of_three_le (h : UnitaryFieldData p f F) (hp : p ≠ 2) 
   obtain ⟨hφ, hcomp⟩ := hinv (fun x => by
     have := congrArg (fun φ : MulAut K => φ x) hσ
     simpa using this)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_ne h hp
+  have h2 : (2 : F) ≠ 0 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hφφ : φ * φ = 1 := by
     rcases hφ with rfl | hb
     · ext c

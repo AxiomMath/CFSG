@@ -4,7 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanPrimDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import CFSG.RankThree.PartOne.CTP.PhanBridge
 import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
-import CFSG.ClassicalInvolution.Models.LinearPairs
+import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -14,17 +16,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universa
   CFSG.LieType.RootSystem CFSG.ClassicalInvolution.WeakCT CFSG.ClassicalInvolution.Phan
 
 open scoped MatrixGroups
-
-private theorem ggPhan_conj_presentation_simple {G : Type} [Group G] {Bs : Subgroup G}
-    {A : Subgroup (MulAut ↥Bs)} {ι : Type} {M : CoxeterMatrix ι} (e : M.Group ≃* ↥A)
-    (w s : M.Group) :
-    ((e w⁻¹ : ↥A) : MulAut ↥Bs) * ((e (w * s * w⁻¹) : ↥A) : MulAut ↥Bs) *
-      ((e w⁻¹ : ↥A) : MulAut ↥Bs)⁻¹ = ((e s : ↥A) : MulAut ↥Bs) := by
-  rw [← Subgroup.coe_inv, ← Subgroup.coe_mul, ← Subgroup.coe_mul]
-  congr 1
-  rw [← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  group
 
 theorem ggSecFivePhanSystem_of_prim
     (hL1 : GGSecFiveL1PhanInput) (hRk1 : GGSecFiveRk1PhanInput) (hGen : GGSecFiveGenPhanInput)
@@ -118,7 +109,7 @@ theorem ggSecFivePhanSystem_of_prim
     exact ⟨(e1.trans e2).trans (MulEquiv.subgroupCongr hmap)⟩
   have hm4 : 4 ≤ 2 ^ (m : ℕ) := by
     have h6 : Nat.card (ggRankOneIn L Bs r₀) ≠ 6 := hbig r₀ hr₀A hr₀C
-    rw [← hL1r₀, hcard₀, ggSL2_card F, hFcard] at h6
+    rw [← hL1r₀, hcard₀, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, hFcard] at h6
     by_contra hlt
     have hm1 : (m : ℕ) = 1 := by
       have hpos : 1 ≤ (m : ℕ) := m.pos
@@ -166,7 +157,7 @@ theorem ggSecFivePhanSystem_of_prim
     have hcardX : Nat.card (ggRankOneIn X Bs
         ((e (w * M.simple i * w⁻¹) : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs)) =
         2 ^ (m : ℕ) * ((2 ^ (m : ℕ)) ^ 2 - 1) := by
-      rw [← hL1X X hX _ hrX hrC, hcardC _ hrC, ggSL2_card F, hFcard]
+      rw [← hL1X X hX _ hrX hrC, hcardC _ hrC, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, hFcard]
     obtain ⟨W, hW⟩ := (hPair G p B Bs x L D J 𝒦 hcfg hns ι M e hpres hle3 hbig X hX (hnsX X hX) _
       hrX hrC _ hr'X hr'C hne).2 hnc K m hK hcardX
     rw [← hL1X X hX _ hrX hrC, ← hL1X X hX _ hr'X hr'C] at hW
@@ -175,8 +166,8 @@ theorem ggSecFivePhanSystem_of_prim
     have hthis := CFSG.ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     rw [ggRankOnePerf_map_conj hg, ggRankOnePerf_map_conj hg,
-      ggPhan_conj_presentation_simple e w (M.simple i),
-      ggPhan_conj_presentation_simple e w (M.simple j)] at hthis
+      ggPres_conj_inv e w (M.simple i),
+      ggPres_conj_inv e w (M.simple j)] at hthis
     exact ⟨_, hthis⟩
   · apply le_antisymm
     · refine iSup_le fun i => ?_

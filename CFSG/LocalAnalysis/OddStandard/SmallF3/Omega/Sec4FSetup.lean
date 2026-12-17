@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,30 +39,6 @@ structure Sec4FSetup {G : Type} [Group G] [Finite G] (t : G) (L S : Subgroup G) 
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G} {A B : Subgroup G}
   {φ : (Fin 7 → ZMod 2) → G}
-
-omit [Finite G] in
-theorem sec4F_mem_sup_comm {X Y : Subgroup G} (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) {x : G}
-    (hx : x ∈ X ⊔ Y) : ∃ a ∈ X, ∃ b ∈ Y, x = a * b := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ a ∈ X, ∃ b ∈ Y, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', X.mul_mem ha ha', b * b', Y.mul_mem hb hb', ?_⟩
-        have h1 : b * a' = a' * b := (hc a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [h1]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, X.one_mem, 1, Y.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, X.inv_mem ha, b⁻¹, Y.inv_mem hb, ?_⟩
-        have h1 : b * a = a * b := (hc a ha b hb).symm
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [h1]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have hle : X ⊔ Y ≤ T :=
-    sup_le (fun a ha => ⟨a, ha, 1, Y.one_mem, by simp⟩)
-      (fun b hb => ⟨1, X.one_mem, b, hb, by simp⟩)
-  exact hle hx
 
 theorem sec4FSetup_of_data (I : Sec4FInputs) (hctx : Sec4Ctx G t L S z)
     (hnot : ¬ ∃ h : G, h⁻¹ * t * h = t * z) (hD : Sec4AData t L S z A B φ) :
@@ -119,7 +96,7 @@ theorem Sec4FSetup.mem_A_cases (h : Sec4FSetup t L S z A B φ) {x : G} (hx : x �
     intro b hb c hc
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     exact (Commute.zpow_left (h.t_cent_L (h.B_le_L hb)) k).eq.symm
-  obtain ⟨b, hb, c, hc, rfl⟩ := sec4F_mem_sup_comm hcomm hx
+  obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
   refine ⟨b, hb, ?_⟩
   have ht2 : t ^ 2 = 1 := by rw [pow_two]; exact h.t_sq

@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Final.Simple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAssembly
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
 public import CFSG.LargeExtraspecial.S8CorBStatement
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -36,7 +37,7 @@ theorem outer_solvable_of_corBList {Y : Type} [Group Y] (h : CorBList Y) :
 
 theorem isSimpleGroup_of_corBList {Y : Type} [Group Y] (h : CorBList Y) : IsSimpleGroup Y := by
   rcases h with ⟨f, h⟩ | ⟨f, h⟩ | ⟨f, h⟩ | ⟨f, h⟩ | ⟨f, h⟩ | h | ⟨f, h⟩ | h | h
-  iterate 7 exact Timmesfeld.isSimpleGroup_of_lieModel h
+  iterate 7 exact Evidence.isSimpleGroup_of_lieModel h
   · obtain ⟨e⟩ := h
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup

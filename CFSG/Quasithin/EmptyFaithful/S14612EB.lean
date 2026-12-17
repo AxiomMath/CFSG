@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S151cOrbI
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeE27
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeNine
 public import CFSG.Quasithin.EmptyFaithful.S151cShapeOmega
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,50 +19,6 @@ open CFSG.QuasithinUnique (IsSylowTwoOf)
 section ClassAut
 
 variable {V : Type} [CommGroup V] [Finite V] {X Tb P : Subgroup (MulAut V)} {p : ℕ}
-
-private theorem card_le_three_14612 {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    (hexp : ∀ g : G, g ^ 3 = 1) : Nat.card G ≤ 3 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := G)
-  have h3 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one (hexp g)
-  rw [hg] at h3
-  exact Nat.le_of_dvd (by norm_num) h3
-
-omit [Finite V] in
-private theorem nonempty_equiv_conjBy_14612 {L L' : Subgroup (MulAut V)} {x : MulAut V}
-    (e : conjBy x L = L') : Nonempty (↥L ≃* ↥L') := by
-  subst e
-  exact ⟨Subgroup.equivMapOfInjective L (MulAut.conj x).toMonoidHom (MulAut.conj x).injective⟩
-
-omit [Finite V] in
-private theorem conjAut_eq_conjBy_14612 (g : MulAut V) (A : Subgroup (MulAut V)) :
-    B1.conjAut g A = conjBy g A := by
-  ext x
-  rw [B1.mem_conjAut, mem_conjBy_iff]
-
-open Classical in
-private theorem commV_pair_14612 {Xc : Subgroup (MulAut V)} (h : Setting151c X Tb Xc)
-    {I : Finset (Subgroup (MulAut V))} (hI : IsBlocks216 (Jhat X) I)
-    {L₁ L₂ : Subgroup (MulAut V)} (h1 : L₁ ∈ I) (h2 : L₂ ∈ I) (hne : L₂ ≠ L₁)
-    (hJ : Jhat X = L₁ ⊔ L₂) (hfix : fixV (Jhat X) = ⊥) :
-    commV L₁ ⊓ commV L₂ = ⊥ ∧ commV L₁ ⊔ commV L₂ = ⊤ := by
-  refine ⟨?_, ?_⟩
-  · refine le_bot_iff.mp ?_
-    rw [← hI.indepV L₁ h1]
-    exact inf_le_inf_left _ (le_iSup₂ (f := fun L' (_ : L' ∈ I.erase L₁) => commV L') L₂
-      (Finset.mem_erase.mpr ⟨hne, h2⟩))
-  · have hcop := commV_fitting_sup_fixV h.sq h.o2
-    have hFJ : fittingOf (Jhat X) ≤ Jhat X := fittingOf_le _
-    have hfix_eq : fixV (Jhat X) = fixV (fittingOf (Jhat X)) :=
-      le_antisymm (fun c hc f hf => hc f (hFJ hf)) (fun c hc j hj => h.central c hc j hj)
-    have hC0 : fixV (fittingOf (Jhat X)) = ⊥ := by rw [← hfix_eq]; exact hfix
-    have hcomm : commV (fittingOf (Jhat X)) = ⊤ := by
-      have := hcop.1
-      rwa [hC0, sup_bot_eq] at this
-    have hle : commV (Jhat X) ≤ commV L₁ ⊔ commV L₂ := by
-      rw [hJ]
-      exact commV_sup_le151c L₁ L₂
-    rw [eq_top_iff, ← hcomm]
-    exact (commV_mono216 hFJ).trans hle
 
 private def cSL14612 : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2) := ⟨!![0, 1; 1, 1], by decide⟩
 
@@ -83,15 +42,10 @@ private theorem d3hom14612_injective : Function.Injective d3hom14612 := by
   have : ∀ a b : DihedralGroup 3, d3toSL14612 a = d3toSL14612 b → a = b := by decide +kernel
   exact fun a b h => this a b h
 
-private theorem d3hom14612_card :
-    Nat.card (DihedralGroup 3) = Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) := by
-  rw [DihedralGroup.nat_card, Nat.card_eq_fintype_card]
-  decide +kernel
-
 private noncomputable def sl2EquivDihedral3_14612 :
     Matrix.SpecialLinearGroup (Fin 2) (ZMod 2) ≃* DihedralGroup 3 :=
   (MulEquiv.ofBijective d3hom14612 ((Nat.bijective_iff_injective_and_card d3hom14612).2
-    ⟨d3hom14612_injective, d3hom14612_card⟩)).symm
+    ⟨d3hom14612_injective, d3hom_card⟩)).symm
 
 theorem class_aut_O4 (h : PStr14612 X Tb P p) (hO : IsOFourPlusAct X) :
     p = 3 ∧ ∃ L₁ L₂, Blocks14612 X Tb P p L₁ L₂ ∧ rk (commV L₁) = 2 := by
@@ -107,12 +61,12 @@ theorem class_aut_O4 (h : PStr14612 X Tb P p) (hO : IsOFourPlusAct X) :
     exact (h.prime_eq_of_orderOf x.2 Nat.prime_three (by norm_num) hxo).symm
   subst hp3
   have hconj : ∀ g : MulAut V, conjBy g L₁ = B1.conjAut g L₁ := fun g =>
-    (conjAut_eq_conjBy_14612 g L₁).symm
+    (conjAut_eq_conjBy_OrbI151c g L₁).symm
   have hswap : ∀ x ∈ X, x ∉ L₁ ⊔ L₂ → conjBy x L₁ = L₂ := by
     intro x hx hxN
     have hxt : x * t ∈ L₁ ⊔ L₂ := (hS.mem_or_mul_t_mem hx).resolve_left hxN
     have hx_eq : x = (x * t) * t := by rw [mul_assoc, hS.tsq, mul_one]
-    have h1 : conjBy t L₁ = L₂ := by rw [← conjAut_eq_conjBy_14612]; exact hS.conj₁
+    have h1 : conjBy t L₁ = L₂ := by rw [← conjAut_eq_conjBy_OrbI151c]; exact hS.conj₁
     have h2 : conjBy (x * t) L₂ = L₂ :=
       conjBy_eq_of_mem_normalizer (hS.sup_le_normalizer_L₂ hxt)
     rw [hx_eq, ← conjBy_conjBy, h1, h2]
@@ -148,8 +102,8 @@ theorem class_aut_O4 (h : PStr14612 X Tb P p) (hO : IsOFourPlusAct X) :
     exact hS.odd_mem_sup (h.P_le hx) hodd
   · intro x hx
     rcases hS.perm x hx with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact Or.inl (by rw [← conjAut_eq_conjBy_14612]; exact h1)
-    · exact Or.inr (by rw [← conjAut_eq_conjBy_14612]; exact h1)
+    · exact Or.inl (by rw [← conjAut_eq_conjBy_OrbI151c]; exact h1)
+    · exact Or.inr (by rw [← conjAut_eq_conjBy_OrbI151c]; exact h1)
   · intro v hv l hl
     exact hS.L₂_fix₁ hl hv
   · intro v hv l hl
@@ -174,19 +128,6 @@ private def rotSnd14612 : Subgroup (DihedralGroup 3 × DihedralGroup 3) where
   inv_mem' := by
     rintro _ ⟨i, rfl⟩
     exact ⟨-i, rfl⟩
-
-private theorem rotFst14612_normal :
-    ∀ (g : DihedralGroup 3 × DihedralGroup 3) (i : ZMod 3),
-      ∃ j : ZMod 3, g * (DihedralGroup.r i, 1) * g⁻¹ = (DihedralGroup.r j, 1) := by
-  decide +kernel
-
-private theorem rotSnd14612_normal :
-    ∀ (g : DihedralGroup 3 × DihedralGroup 3) (i : ZMod 3),
-      ∃ j : ZMod 3, g * (1, DihedralGroup.r i) * g⁻¹ = (1, DihedralGroup.r j) := by
-  decide +kernel
-
-private theorem rot_cube14612 : ∀ i : ZMod 3, (DihedralGroup.r i : DihedralGroup 3) ^ 3 = 1 := by
-  decide +kernel
 
 private theorem false_of_d33 (h : PStr14612 X Tb P p) (hXJ : X = Jhat X)
     (e : ↥(Jhat X) ≃* DihedralGroup 3 × DihedralGroup 3) : False := by
@@ -227,19 +168,19 @@ private theorem false_of_d33 (h : PStr14612 X Tb P p) (hXJ : X = Jhat X)
   obtain ⟨hN₁P, hN₁n⟩ := key rotFst14612
     (by
       rintro g _ ⟨i, rfl⟩
-      obtain ⟨j, hj⟩ := rotFst14612_normal g i
+      obtain ⟨j, hj⟩ := rotFst_GA1_normal g i
       exact ⟨j, hj⟩)
     (by
       rintro _ ⟨i, rfl⟩
-      exact Prod.ext (rot_cube14612 i) (by simp))
+      exact Prod.ext (rot_cube_GA1 i) (by simp))
   obtain ⟨hN₂P, hN₂n⟩ := key rotSnd14612
     (by
       rintro g _ ⟨i, rfl⟩
-      obtain ⟨j, hj⟩ := rotSnd14612_normal g i
+      obtain ⟨j, hj⟩ := rotSnd_GA1_normal g i
       exact ⟨j, hj⟩)
     (by
       rintro _ ⟨i, rfl⟩
-      exact Prod.ext (by simp) (rot_cube14612 i))
+      exact Prod.ext (by simp) (rot_cube_GA1 i))
   have hN₁ne := hne rotFst14612 (DihedralGroup.r 1, 1) ⟨1, rfl⟩ (by decide)
   have hN₂ne := hne rotSnd14612 (1, DihedralGroup.r 1) ⟨1, rfl⟩ (by decide)
   have hN₁eq := (h.minimal _ hN₁P hN₁n).resolve_left hN₁ne
@@ -362,7 +303,7 @@ theorem class_aut_not_O4 (h : PStr14612 X Tb P p) (hfix : fixV P = ⊥)
     obtain ⟨hV256, -⟩ := hA6
     have hLinf := block_inf_eq_bot hI h1 h2 hne.symm
     have hcomm := hI.comm L₁ h1 L₂ h2 hne.symm
-    obtain ⟨hUinf, hUsup⟩ := commV_pair_14612 hS hI h1 h2 hne hJ' hcase.2
+    obtain ⟨hUinf, hUsup⟩ := commV_pair_OrbI151c hS hI h1 h2 hne hJ' hcase.2
     have hrk₂ : rk (commV L₂) = rk (commV L₁) := by rw [← e₂, rk_commV_conjBy]
     have hrkV : rk V = 8 := by
       have h1' := card_eq_two_pow_rk (V := V) h.sq
@@ -388,7 +329,7 @@ theorem class_aut_not_O4 (h : PStr14612 X Tb P p) (hfix : fixV P = ⊥)
       · exact ⟨3, Or.inl rfl, ⟨eY⟩⟩
       · exact ⟨5, Or.inr rfl, ⟨eY⟩⟩
       · exfalso
-        have := card_le_three_14612 (G := ↥(fittingOf (autSub L₁ (commV L₁))))
+        have := card_le_three_OrbI151c (C := ↥(fittingOf (autSub L₁ (commV L₁))))
           (fun g => Subtype.ext (hE.2 (g : MulAut (↥(commV L₁))) g.2))
         omega
       · omega
@@ -409,7 +350,7 @@ theorem class_aut_not_O4 (h : PStr14612 X Tb P p) (hfix : fixV P = ⊥)
     have eL₁p : Nonempty (↥L₁ ≃* DihedralGroup p) := by
       rw [← hqp]
       exact ⟨eL₁⟩
-    obtain ⟨iso⟩ := nonempty_equiv_conjBy_14612 e₂
+    obtain ⟨iso⟩ := nonempty_equiv_conjBy_OrbI151c e₂
     have eL₂p : Nonempty (↥L₂ ≃* DihedralGroup p) := by
       obtain ⟨e₁'⟩ := eL₁p
       exact ⟨iso.symm.trans e₁'⟩

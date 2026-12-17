@@ -63,15 +63,15 @@ theorem qGamMat_mulVec (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (γ : Determi
 
 theorem qGamMat_mul (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) (γ γ' : DeterminantIsometries K) :
     qGamMat h2 ha (γ * γ') = qGamMat h2 ha γ * qGamMat h2 ha γ' := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply,
-    Matrix.toLin'_apply, qGamMat_mulVec, qGamMat_mulVec, qGamMat_mulVec,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply,
+    Matrix.mulVecLin_apply, qGamMat_mulVec, qGamMat_mulVec, qGamMat_mulVec,
     LinearEquiv.apply_symm_apply]
   rfl
 
 theorem qGamMat_one (h2 : (2 : K) ≠ 0) {a : K} (ha : a ≠ 0) : qGamMat h2 ha 1 = 1 := by
-  refine (Matrix.toLin' (R := K)).injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, qGamMat_mulVec, Matrix.toLin'_one]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, qGamMat_mulVec, Matrix.mulVecLin_one]
   change (qEquiv h2 ha).symm (qEquiv h2 ha x) = x
   rw [LinearEquiv.symm_apply_apply]
 

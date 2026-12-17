@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseAMat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA
 open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem eq_of_orderOf_two {G : Type*} [Group G] [IsCyclic G] [Finite G] {a b : G}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  have := Fintype.ofFinite G
-  have hd : 2 ∣ Fintype.card G := by
-    rw [← ha, ← Nat.card_eq_fintype_card]
-    exact orderOf_dvd_natCard a
-  have hcard := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at hcard
-  have hmem : ∀ c : G, orderOf c = 2 → c ∈ Finset.univ.filter (fun c : G => orderOf c = 2) :=
-    fun c hc => Finset.mem_filter.2 ⟨Finset.mem_univ c, hc⟩
-  exact Finset.card_le_one.1 hcard.le a (hmem a ha) b (hmem b hb)
 
 @[expose] noncomputable def barAut {r f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData r f K) :
     K ≃+* K :=

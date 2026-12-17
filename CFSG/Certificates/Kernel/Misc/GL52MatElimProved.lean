@@ -5,18 +5,13 @@ import CFSG.Certificates.Kernel.Misc.GL52MatProved
 import CFSG.Certificates.Kernel.Misc.GL52Sol
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.Certificates.Kernel.Misc.GL52MatProved
 
 namespace CFSG.KC.Misc.GLM
 
 open CFSG.KC.Misc.GLM.Pf CFSG.KC.Misc.GLM.Ech
 
 theorem zb_val : ∀ x : ZMod 2, (if zb x = true then (1 : ZMod 2) else 0) = x := by decide
-
-theorem bvo_row (A : Mat) (i : Fin 5) : bvo 5 0 (rowK (mcode A) i) = A i := by
-  funext j
-  change (if (rowK (mcode A) i).testBit (j + 0) then (1 : ZMod 2) else 0) = A i j
-  rw [Nat.add_zero, rowK_bit, decide_eq_true j.isLt, Bool.true_and, mcode_bit]
-  exact zb_val _
 
 theorem bvo_mcode (A : Mat) : bvo 25 0 (mcode A) = vec A := by
   funext q
@@ -43,7 +38,7 @@ namespace CFSG.KC.Misc.GLM
 open CFSG.KC.Misc.GLM.Ech
 
 theorem rankK_mcode_proved (A : Mat) : rankK (mcode A) = A.rank :=
-  rankK_rows (mcode A) A (bvo_row A)
+  rankK_rows (mcode A) A (L52I.bvo_row' A)
 
 theorem solCnt_sound_proved (ps : List (Mat × Mat)) :
     Nat.card {g : GL (Fin 5) (ZMod 2) // ∀ p ∈ ps, (g : Mat) * p.1 = p.2 * (g : Mat)} =

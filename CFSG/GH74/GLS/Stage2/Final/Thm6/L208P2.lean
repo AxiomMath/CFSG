@@ -98,7 +98,7 @@ theorem map_layer_toBar (h4a : Thm4a (Cen z)) :
   have h1 : pLayer ↥(Cen z) 2 = layer ↥(Cen z) := by
     apply Subgroup.map_injective (Cen z).subtype_injective
     have h2 : pLayerOf 2 (Cen z) = Em (Cen z) := h4a
-    rw [pLayerOf_eq_map, Em_eq] at h2
+    rw [P34.pLayerOf_eq_map_P34, Em_eq] at h2
     exact h2
   rw [← h1]
   exact CFSG.ComponentClassification.LBalance.Quot.map_pLayer_eq_layer_quotient

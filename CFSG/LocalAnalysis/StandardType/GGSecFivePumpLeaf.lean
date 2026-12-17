@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRoots
 import CFSG.LocalAnalysis.StandardType.GGSimplyLacedTits
 import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -53,21 +55,21 @@ private theorem partner_pm {k : ℕ} {a b a' b' : Fin k} {s s' ε : ℤ} (hab : 
     rw [h, Pi.smul_apply, smul_eq_mul]
   have h1 := hx a'
   have h2 := hx b'
-  rw [ggDPair_apply_left hab'] at h1
+  rw [single_add_single_apply_left hab'] at h1
   rw [ggDPair_apply_right hab'] at h2
   by_cases hb : b' = b
   · subst hb
     rw [ggDPair_apply_right hab] at h2
     by_cases ha : a' = a
     · subst ha
-      rw [ggDPair_apply_left hab] at h1
+      rw [single_add_single_apply_left hab] at h1
       have : s' = s := by rcases hε with rfl | rfl <;> omega
       exact Or.inl (by rw [this])
-    · rw [ggDPair_apply_of_ne ha hab'] at h1
+    · rw [single_add_single_apply_of_ne ha hab'] at h1
       omega
   by_cases hb2 : b' = a
   · subst hb2
-    rw [ggDPair_apply_left hab] at h2
+    rw [single_add_single_apply_left hab] at h2
     by_cases ha : a' = b
     · subst ha
       rw [ggDPair_apply_right hab] at h1
@@ -78,9 +80,9 @@ private theorem partner_pm {k : ℕ} {a b a' b' : Fin k} {s s' ε : ℤ} (hab : 
       · obtain rfl : s = -1 := by omega
         obtain rfl : s' = -1 := by omega
         exact Or.inl (by simp only [Pi.single_neg, sub_neg_eq_add, add_comm])
-    · rw [ggDPair_apply_of_ne hab' ha] at h1
+    · rw [single_add_single_apply_of_ne hab' ha] at h1
       omega
-  · rw [ggDPair_apply_of_ne hb2 hb] at h2
+  · rw [single_add_single_apply_of_ne hb2 hb] at h2
     rcases hs' with rfl | rfl <;> omega
 
 private theorem disjSupp_of_three {k : ℕ} (hk : 4 ≤ k) {t t₁ t₂ : ggWeylD k}
@@ -109,7 +111,7 @@ private theorem entry_zero {n : ℕ} (hn : 4 ≤ n) {N : CoxeterMatrix (Fin n)}
   · simp only [CoxeterMatrix.B, Matrix.of_apply, Fin.ext_iff]
     split_ifs <;> omega
   · have h := ggCoxeterMatrixD_apply n i j
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at h
+    simp only [D_rev_rev_apply, Fin.ext_iff] at h
     rw [h]
     split_ifs <;> omega
 

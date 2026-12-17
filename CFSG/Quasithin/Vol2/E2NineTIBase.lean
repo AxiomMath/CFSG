@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.E2SevenPairN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -34,7 +37,7 @@ theorem Hyp28.isSylowTwoOf_M (h : Hyp28 H T M V) : IsSylowTwoOf T M := by
   exact h2
 
 theorem Hyp28.pCoreOf_M_le_T (h : Hyp28 H T M V) : pCoreOf 2 M ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf_M
+  pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf_M
 
 theorem Hyp28.conjSub_le_pCoreOf (h : Hyp28 H T M V) {m : G} (hm : m ∈ M) :
     conjSub m V ≤ pCoreOf 2 M := by
@@ -180,7 +183,7 @@ theorem solvableRadical_map_le_kerIn {Y : Subgroup G} (hYH : Y ≤ H)
   have hRY : R ≤ Y := Subgroup.map_subtype_le _
   have hRH : R ≤ H := hRY.trans hYH
   have hYR : Y ≤ Subgroup.normalizer (R : Set G) := fun y hy =>
-    le_normalizer_map_subtype (CFSG.solvableRadical ↥Y) hy
+    LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (CFSG.solvableRadical ↥Y) hy
   have hRs : Group.IsSolvable ↥(star M H R) := by
     have h1 : Group.IsSolvable ↥(CFSG.solvableRadical ↥Y) := A3.solvableRadical_isSolvable
     have h2 : Group.IsSolvable ↥R := Group.isSolvable_of_surjective
@@ -198,7 +201,7 @@ theorem solvableRadical_map_le_kerIn {Y : Subgroup G} (hYH : Y ≤ H)
   have hRL : star M H R ⊓ L = ⊥ := by
     have hnorm : ((star M H R ⊓ L).subgroupOf L).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
-      exact fun y hy => mem_normalizer_inf_of_mem (hLN hy) (Subgroup.le_normalizer hy)
+      exact fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLN hy) (Subgroup.le_normalizer hy)
     rcases hs.eq_bot_or_eq_top_of_normal ((star M H R ⊓ L).subgroupOf L) with h0 | h0
     · rw [Subgroup.subgroupOf_eq_bot] at h0
       exact eq_bot_iff.mpr fun x hx => (Subgroup.mem_bot).mpr
@@ -340,7 +343,7 @@ theorem le_nParam_of_forall_isE (hmp : MinParabolic H T M) {E : Subgroup G} (hET
   · have hodd := E1.odd_of_nParam_le_zero (H := H) (by rw [← hm, hm0]; rfl)
     have hE1 : E ≠ ⊥ := fun h0 => hEJ (h0 ▸ bot_le)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian hE)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hE)
     have hk0 : k ≠ 0 := by
       rintro rfl
       exact hE1 (Subgroup.eq_bot_of_card_eq E (by simpa using hk))

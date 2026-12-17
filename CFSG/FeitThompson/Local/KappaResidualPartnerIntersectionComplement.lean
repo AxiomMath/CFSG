@@ -16,6 +16,8 @@ import CFSG.FeitThompson.Local.KappaPrimeLineFixedEquivalence
 import CFSG.FeitThompson.Local.CompetingMaximalFittingPrimeSupport
 import CFSG.FeitThompson.OddOrder.ConjugateAffineIntersection
 import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -122,10 +124,10 @@ theorem kappa_residual_partner_intersection_complement [Finite G]
     have hVL : V ≤ H ⊓ Mstar := le_inf (inf_le_left.trans (sigmaCore_le H)) inf_le_right
     have hBL : B ≤ H ⊓ Mstar := le_inf inf_le_right (inf_le_left.trans (sigmaCore_le Mstar))
     have hVn : H ⊓ Mstar ≤ normalizer (V : Set G) := fun x hx =>
-      mem_normalizer_inf (le_normalizer_sigmaCore H (Subgroup.mem_inf.1 hx).1)
+      mem_normalizer_inf_of_mem (le_normalizer_sigmaCore H (Subgroup.mem_inf.1 hx).1)
         (Subgroup.le_normalizer (Subgroup.mem_inf.1 hx).2)
     have hBn : H ⊓ Mstar ≤ normalizer (B : Set G) := fun x hx =>
-      mem_normalizer_inf (le_normalizer_sigmaCore Mstar (Subgroup.mem_inf.1 hx).2)
+      mem_normalizer_inf_of_mem (le_normalizer_sigmaCore Mstar (Subgroup.mem_inf.1 hx).2)
         (Subgroup.le_normalizer (Subgroup.mem_inf.1 hx).1)
     have hVB : V ⊓ B = ⊥ := le_bot_iff.1 (le_trans
       (inf_le_inf inf_le_left inf_le_left) (le_of_eq hcores))
@@ -150,7 +152,7 @@ theorem kappa_residual_partner_intersection_complement [Finite G]
       exact (mem_kappaPrimes_iff_inf_centralizer_ne_bot hKprime hqσH ⟨S, hS⟩ hKH hq.symm).2 hcH
     have hrank2 : elementaryAbelianPRank q ↥H = 2 := by omega
     obtain ⟨B₀, hB₀D, hB₀plane⟩ :=
-      exists_isPlaneAt_le_of_elementaryAbelianPRank_eq_two hKprime (hrankeq.trans hrank2)
+      exists_isPlaneAt_of_elementaryAbelianPRank_eq_two hKprime (hrankeq.trans hrank2)
     exact hV (hopp G hG08 Mstar H B₀ q hP.isCoatom_Mstar hP.isCoatom_H hqσMs hqσH
       (le_inf (hB₀D.trans hDMs) (hB₀D.trans hDH)) hB₀plane)
   have hHMs : H ⊓ Mstar = D := by

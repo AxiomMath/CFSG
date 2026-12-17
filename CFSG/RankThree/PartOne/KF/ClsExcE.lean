@@ -17,11 +17,6 @@ open CFSG.Blueprint (AdjointQuotient UntwistedChevalleyModel)
   ∀ (K : Type) [Field K] [Finite K] [Finite (AdjointQuotient .F4 K)], Nat.card K = 2 →
     ∀ p : ℕ, p.Prime → 5 ≤ p → localRank p (AdjointQuotient .F4 K) ≠ 2
 
-theorem chevalleyModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ}
-    (h1 : t ∉ Blueprint.classicalTags) (h2 : t ∉ Blueprint.reeTitsTags) (h3 : t ≠ .twistedB2)
-    (h : Blueprint.LieModel X t n 2 f) : Blueprint.ChevalleyExceptionalModel X t 2 f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h (by revert h1 h2 h3; cases t <;> decide)
-
 theorem false_of_four_le_twoLocalOddRank {G : Type} [Group G] [Finite G] {p : ℕ}
     {L A₀ F : Subgroup G} (h : Table123Generic p L A₀ F)
     (hZ : ∀ r : ℕ, r.Prime → r ≠ 2 → ¬ r ∣ Nat.card (Subgroup.center ↥L)) {Y : Type} [Group Y]
@@ -86,7 +81,7 @@ theorem kf123ClassifyTag_E7
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥L ⧸ Subgroup.center ↥L) .E7 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
@@ -116,7 +111,7 @@ theorem kf123ClassifyTag_E8
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥L ⧸ Subgroup.center ↥L) .E8 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
@@ -147,7 +142,7 @@ theorem kf123ClassifyTag_F4
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ f := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hmodel
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hmodel
   have hU : UntwistedChevalleyModel (↥L ⧸ Subgroup.center ↥L) .F4 (2 ^ f) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   have hp := h.prime

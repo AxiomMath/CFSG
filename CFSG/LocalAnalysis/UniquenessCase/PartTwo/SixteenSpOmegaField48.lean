@@ -46,6 +46,7 @@ import CFSG.Quasithin.H13.A5W1622k
 import CFSG.Quasithin.H13.A5W1622p
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -126,7 +127,7 @@ private theorem false_of_component_model_rank_four
   have hle : CFSG.Open.pRank p (UC22.barImage D.M K) ≤ CFSG.Open.pRank p D.M := by
     refine (CFSG.SectionRank.pRank_mono (p := p) hp.one_lt le_top).trans ?_
     have htop : CFSG.AGLEmbedding.barM D.M D.M = ⊤ :=
-      CFSG.AGLEmbedding.barM_self_eq_top D.M
+      AGLEmbeddingD2.McLaughlin.barM_self_eq_top D.M
     rw [← htop]
     exact (CFSG.AGLEmbedding.pRank_barM_eq hp hp2 D.M D.M le_rfl).le
   have hbound : CFSG.Open.pRank p D.M ≤ CFSG.Open.evenRank G :=
@@ -160,7 +161,7 @@ private theorem s15_eq_one_of_component_model_rank_two
   obtain ⟨φ, hφM, hXeq⟩ := hXmem
   have hcompX : CFSG.Open.IsComponentOf X (Mbar D.M V₀ V hV) := by
     rw [hXeq]
-    exact CFSG.Quasithin.F918V5G.isComponentOf_map_conj hcomp hφM
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hφM
   have hconjEquiv : ↥(lBar V₀ V hV L) ≃*
       ↥((lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom) :=
     Subgroup.equivMapOfInjective (lBar V₀ V hV L) (MulAut.conj φ).toMonoidHom
@@ -226,7 +227,7 @@ private theorem s15_eq_one_of_component_model_rank_two
   have hbar : 2 + 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (Bar2 D.M)) := hsup.trans htop
   have hM : 2 + 2 ≤ CFSG.Open.pRank p D.M := by
     have htop : CFSG.AGLEmbedding.barM D.M D.M = ⊤ :=
-      CFSG.AGLEmbedding.barM_self_eq_top D.M
+      AGLEmbeddingD2.McLaughlin.barM_self_eq_top D.M
     rw [← htop] at hbar
     exact hbar.trans (le_of_eq (CFSG.AGLEmbedding.pRank_barM_eq hp hp2 D.M D.M le_rfl))
   have hbound : CFSG.Open.pRank p D.M ≤ CFSG.Open.evenRank G :=
@@ -252,8 +253,8 @@ theorem s15_eq_one_of_sp_component_field_four_eight
   have h2n := Nat.two_mul_div_two_of_even hEven
   have hr : 2 ≤ n / 2 := by omega
   have hYcenter : Subgroup.center ↥(StatedSp (n / 2) K) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two
-      (m := n / 2) (F := K) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot
+      (n := n / 2) (K := K) (by omega)
   have hspl : ∀ (E : Type) [Group E] [Finite E] (π : E →* ↥(StatedSp (n / 2) K)),
       Function.Surjective π → π.ker ≤ Subgroup.center E → Odd (Nat.card π.ker) →
       ∃ σ : ↥(StatedSp (n / 2) K) →* E, ∀ x, π (σ x) = x := by

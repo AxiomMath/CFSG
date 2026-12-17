@@ -72,7 +72,7 @@ theorem d2L34BetaResidueU_of_amalgam
     rintro _ ⟨w, hw, rfl⟩
     exact (Subgroup.mem_subgroupOf.mp (hc.esc.primeComplementCore_le_inf hw)).2
   have hT₀M : pCoreOf 2 (H ⊓ M) ≤ M :=
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 (H ⊓ M)).trans inf_le_right
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (H ⊓ M)).trans inf_le_right
   have hUM : U ≤ M := hU.2.2.1.trans (sup_le hWM hT₀M)
   have hmeet : (U ⊔ Y) ⊓ (U ⊔ Q) = U := by
     rcases hYpar.eq_or_eq (le_inf le_sup_left le_sup_left) inf_le_left with h | h
@@ -91,3 +91,25 @@ theorem d2L34BetaResidueU_of_amalgam
 
 
 end CFSG.AGLEmbeddingD2
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section12
+open CFSG.Open
+open Subgroup
+open CFSG.AGLEmbedding
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.AGL81TheoremCD.Section12.SporBar.isQuasisimple_quotient_of_isTwoPrimeComponent_self {I : Subgroup G}
+    (h : IsTwoPrimeComponent I I) : CFSG.IsQuasisimple (↥I ⧸ CFSG.pCore 2 ↥I) := by
+  have h1 := h.component.2.2
+  have htop : barM I I = ⊤ := by
+    unfold barM
+    rw [Subgroup.subgroupOf_self, Subgroup.map_top, QuotientGroup.range_mk']
+  rw [htop] at h1
+  exact CFSG.Quasithin.A3.isQuasisimple_iff_open.2
+    (CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm h1)
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W4
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -111,7 +114,7 @@ private theorem c264One_of_orb_of_three (h4 : Thm4RBelow 3 n)
       Subgroup.normalizer ((secImg Ω (t * u) (tightCore R) : Subgroup _) : Set _) := by
     obtain ⟨-, -, T', hT', hT'J, hT'N⟩ := hs.secImg_J_mem_omegaNbr
     have hT'syl : IsSylow2In T' (secImg Ω (t * u) J) :=
-      Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
+      Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
     have hTJ : T' = secImg Ω (t * u) J :=
       (hT'syl.2.2 _ le_rfl h2J hT'syl.1).symm
     rw [← hTJ]
@@ -203,8 +206,8 @@ private theorem false_of_three_labels_of_three (hs : TightStd8R 3 n R S t J P R�
       Subgroup.normalizer ((memBar γ₁ h₁ b₁ ⊔ memBar γ₂ h₂ b₂ : Subgroup (AEQ m)) :
         Set (AEQ m)) := by
     rw [Subgroup.zpowers_le]
-    have e₁ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_conj_mem hv₁)
-    have e₂ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_conj_mem hv₂)
+    have e₁ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_forall_conj_mem hv₁)
+    have e₂ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_forall_conj_mem hv₂)
     refine mem_normalizer_iff_conjSub_eq.mpr ?_
     show (memBar γ₁ h₁ b₁ ⊔ memBar γ₂ h₂ b₂).map (MulAut.conj v).toMonoidHom = _
     rw [Subgroup.map_sup]
@@ -488,7 +491,7 @@ theorem std8_false_of_aeIdent_of_three (hs : TightStd8R 3 n R S t J P R₀ T₀ 
       exists_quad (by omega : 2 ≤ γ₁.card) (by omega : 2 ≤ γ₂.card) hd.symm
     exact false_of_meet_labels_of_three hs hthree hD (by omega) I.φ I.ker_le hKX hJX hβ hlK hlJ
       (by rw [h1, Finset.card_pair hpq]) (Or.inr (by rw [h2, h1]))
-      (le_normalizer_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
+      (q_normalizes_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
       (I.label_surj β hβ true)
 
 theorem std8_false_of_e29_of_three (hs : TightStd8R 3 n R S t J P R₀ T₀ W u)
@@ -514,7 +517,7 @@ theorem std8_false_of_e29_of_three (hs : TightStd8R 3 n R S t J P R₀ T₀ W u)
   · obtain ⟨β, hβm, hc, hc₂⟩ := affinePlanes_exists_meet_compl γ₁ hγ₁ γ₂ hγ₂ hd.symm
     have hβ := SecIdE2.card_of_mem_e29Sets hβm
     exact false_of_meet_labels_of_three hs hthree hD (by norm_num) I.φ I.ker_le hKX hJX hβ hlK hlJ
-      hc (Or.inr hc₂) (le_normalizer_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
+      hc (Or.inr hc₂) (q_normalizes_of_comm (AE.comm_memBar_of_disjoint hd.symm b₁ b₂))
       (I.label_surj β hβm hβ true)
 
 theorem std8_false_of_ae5_of_sigma (hs : TightStd8R 3 n R S t J P R₀ T₀ W u)

@@ -2,12 +2,11 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.LieType.Ree
-
-theorem three_pow_odd (a : ℕ) : Odd (3 ^ a) := Odd.pow (by decide)
 
 theorem gcd_two_mul_three_pow_sub_one (a : ℕ) :
     Nat.gcd (2 * 3 ^ a - 1) (3 ^ (2 * a + 1) - 1) = 1 := by
@@ -111,3 +110,13 @@ theorem small_Ree_field_power_identities (a : ℕ) (K : Type) [Field K] [Finite 
       Nat.gcd_comm, gcd_three_pow_sub_one]
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Thm54Reach
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_Cert13_gcd_two_pow (m : ℕ) (hm : 1 ≤ m) :
+    Nat.gcd 2 (2 ^ m - 1) = 1 :=
+  Nat.coprime_two_left.mpr (odd_two_pow_sub_one' hm)
+
+end CFSG.EvenSporadicStandard.Induction.Thm54Reach

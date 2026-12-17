@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatBlockTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem natCommuteProp
   have hBLS : ∀ j, blockOf (⊤ : Subgroup G) R V hX (Lc j) ≤ LS := fun j =>
     (oddOrderSubgroup_le _).trans inf_le_left
   have hBL : ∀ j, blockOf (⊤ : Subgroup G) R V hX (Lc j) ≤ L := fun j =>
-    oddOrderSubgroup_mono le_top
+    Top.oddOrderSubgroup_mono le_top
   have hLSnB : ∀ j, LS ≤ Subgroup.normalizer
       ((blockOf (⊤ : Subgroup G) R V hX (Lc j) : Subgroup G) : Set G) := fun j =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hBLS j)).1 (hA.normal_B j)
@@ -60,7 +61,7 @@ theorem natCommuteProp
       have h1 : MulAut.conjNormal (H := V) x = 1 :=
         (Subgroup.map_eq_bot_iff _).1 hAφ hx
       rw [← hker]
-      exact ⟨hxLS, conjNormal_eq_one_iff.1 h1⟩
+      exact ⟨hxLS, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff.1 h1⟩
     have hAB : ⁅⁅Bj, Bk⁆, Bj⁆ ≤ modComm V (Lc j) :=
       ((Subgroup.commutator_mono hAQ le_rfl).trans (hA.coreComm j).2.le)
     have hAI : ⁅Bj, Bk⁆ ≤ modComm V (Lc j) :=
@@ -89,7 +90,7 @@ theorem natCommuteProp
   have hDBle : (⨆ j, blockOf (⊤ : Subgroup G) R V hX (Lc j)) ≤ L := iSup_le hBL
   have hLSnD : LS ≤ Subgroup.normalizer
       ((⨆ j, blockOf (⊤ : Subgroup G) R V hX (Lc j) : Subgroup G) : Set G) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun j => ?_
     have h1 : (blockOf (⊤ : Subgroup G) R V hX (Lc j)).map (MulAut.conj g).toMonoidHom =

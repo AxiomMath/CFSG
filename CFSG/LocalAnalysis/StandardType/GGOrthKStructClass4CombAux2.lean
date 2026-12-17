@@ -45,29 +45,6 @@ theorem okCl_flip_mem_spSignedGroup (n p : ℕ) (T : Finset (Fin n)) :
       rw [hstep]
       exact Subgroup.mul_mem _ (coordInv_mem_spSignedGroup a) ih
 
-theorem okCl_coordPerm_mul (n p : ℕ) (σ τ : Equiv.Perm (Fin n)) :
-    coordPerm n p (σ * τ) = coordPerm n p σ * coordPerm n p τ := by
-  apply Equiv.ext
-  intro v
-  funext t
-  simp only [coordPerm_apply, Equiv.Perm.mul_apply]
-  rw [Equiv.Perm.mul_def σ τ, Equiv.symm_trans_apply]
-
-theorem okCl_coordPerm_one (n p : ℕ) :
-    coordPerm n p (1 : Equiv.Perm (Fin n)) = 1 := by
-  apply Equiv.ext
-  intro v
-  funext t
-  simp only [coordPerm_apply, ← Equiv.Perm.inv_def 1, inv_one, Equiv.Perm.one_apply]
-
-theorem okCl_coordPerm_inv (n p : ℕ) (σ : Equiv.Perm (Fin n)) :
-    coordPerm n p σ⁻¹ = (coordPerm n p σ)⁻¹ := by
-  apply Equiv.ext
-  intro v
-  funext t
-  rw [coordPerm_apply, Equiv.Perm.inv_def, Equiv.symm_symm]
-  rfl
-
 theorem okCl_coordPerm_injective (n : ℕ) : Function.Injective (coordPerm n 3) := by
   intro σ τ h
   have hfun : ∀ (v : Fin n → Multiplicative (ZMod 3)) (t : Fin n),
@@ -93,7 +70,7 @@ theorem okCl_coordPerm_conj (n p : ℕ) (σ τ : Equiv.Perm (Fin n)) :
       ⟨coordPerm n p (σ * τ * σ⁻¹), coordPerm_mem_spSignedGroup _⟩ := by
   apply Subtype.ext
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [okCl_coordPerm_mul, ← okCl_coordPerm_inv, okCl_coordPerm_mul]
+  rw [SpJoin.coordPerm_mul, ← SpJoin.coordPerm_inv, SpJoin.coordPerm_mul]
 
 end CFSG.StandardType
 

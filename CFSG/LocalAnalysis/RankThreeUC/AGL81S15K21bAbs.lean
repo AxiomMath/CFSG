@@ -67,24 +67,6 @@ theorem fixed_of_orbits {G X : Type} [Group G] [MulAction G X] [Finite X] {E U :
     interval_cases q <;> omega
   · exact hA_not _ h hy
 
-theorem permutable_map {G H : Type} [Group G] [Group H] (f : G →* H) {E U : Subgroup G}
-    (h : Permutable E U) : Permutable (E.map f) (U.map f) := by
-  have h' : (E : Set G) * (U : Set G) = (U : Set G) * (E : Set G) := h
-  show ((E.map f : Subgroup H) : Set H) * ((U.map f : Subgroup H) : Set H) =
-    ((U.map f : Subgroup H) : Set H) * ((E.map f : Subgroup H) : Set H)
-  rw [Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, ← Set.image_mul, h']
-
-theorem le_normalizer_of_forward {G : Type} [Group G] (K U : Subgroup G)
-    (h : ∀ k ∈ K, ∀ u ∈ U, k * u * k⁻¹ ∈ U) : K ≤ Subgroup.normalizer (U : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h k hk x
-  · intro hx
-    have h2 := h k⁻¹ (K.inv_mem hk) _ hx
-    simpa [mul_assoc] using h2
-
 end K21bAbsProof
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

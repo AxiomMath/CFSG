@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Gen
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -11,48 +14,7 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage2.Signalizer.Ivk8 Matrix CFSG.Assembly.Low
 
 namespace C5
 
-theorem pow_ne_two {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : r ^ f ≠ 2 := by
-  intro h
-  rcases Nat.eq_zero_or_pos f with rfl | hf
-  · simp at h
-  have : r ∣ 2 := h ▸ dvd_pow_self r hf.ne'
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp this)
-
-theorem three_le_pow {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) : 3 ≤ r ^ f := by
-  have h3 : 3 ≤ r := by have := hr.two_le; omega
-  calc 3 ≤ r := h3
-    _ = r ^ 1 := (pow_one r).symm
-    _ ≤ r ^ f := Nat.pow_le_pow_right hr.pos hf
-
 theorem dvd_pow_of_one_le {r f : ℕ} (hf : 1 ≤ f) : r ∣ r ^ f := dvd_pow_self r (by omega)
-
-theorem isQuasisimple_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hn : ∃ a b : G, a * b ≠ b * a) : IsQuasisimple G ∧ center G = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hn
-  have hZ : center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-    · exact h
-    · exact absurd (mem_center_iff.mp (h ▸ mem_top b) a) hab
-  have hperf : Group.IsPerfect G := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · have := Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [← commutator_def, h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact absurd this hab
-    · exact ⟨h⟩
-  let e : G ⧸ center G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have : IsSimpleGroup (G ⧸ center G) := e.isSimpleGroup
-  refine ⟨⟨hperf, this, e.symm a, e.symm b, fun h => hab ?_⟩, hZ⟩
-  have := congrArg e h
-  simpa only [map_mul, MulEquiv.apply_symm_apply] using this
-
-theorem scalar_injective {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {K : Type}
-    [Field K] : Function.Injective (GeneralLinearGroup.scalar ι : Kˣ →* GL ι K) := by
-  intro a b h
-  obtain ⟨i⟩ := ‹Nonempty ι›
-  have := congrArg (fun g : GL ι K => (g : Matrix ι ι K) i i) h
-  simp only [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_apply_eq] at this
-  exact Units.ext this
 
 end C5
 
@@ -68,7 +30,7 @@ theorem dvd_card_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty 
       rw [← subgroupOf_map_subtype, card_map_of_injective H.subtype_injective]
     rw [e1]
     refine (card_dvd_of_le inf_le_left).trans ?_
-    rw [StatedScalars, ← Nat.card_congr (MonoidHom.ofInjective scalar_injective).toEquiv,
+    rw [StatedScalars, ← Nat.card_congr (MonoidHom.ofInjective RankThree.PartTwo.Sec4.HeringOF.scalar_gl_injective).toEquiv,
       Nat.card_units]
   have hK1 : 1 ≤ Nat.card K := Nat.card_pos
   have h3 : Nat.Coprime r (Nat.card K - 1) := by
@@ -144,7 +106,7 @@ theorem typ_su3 {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) {K : T
 
 theorem typ_simple {r : ℕ} {L : Subgroup Y} [IsSimpleGroup ↥L] (hn : ∃ a b : ↥L, a * b ≠ b * a)
     (hc : OddChev r ↥L) : IsQuasisimple ↥L ∧ OddChev r (↥L ⧸ center ↥L) := by
-  obtain ⟨hq, hZ⟩ := isQuasisimple_of_simple hn
+  obtain ⟨hq, hZ⟩ := LocalCores.isQuasisimple_of_isSimpleGroup hn
   exact ⟨hq, oddChev_congr
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hc⟩
 
@@ -152,7 +114,7 @@ theorem typ_psp4 {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) {K : 
     [Finite K] (hK : Nat.card K = r ^ f) {L : Subgroup Y}
     (e : StatedProj (StatedSp 2 K) ≃* ↥L) :
     IsQuasisimple ↥L ∧ OddChev r (↥L ⧸ center ↥L) ∧ r ∣ Nat.card L := by
-  have h3 : 3 ≤ Nat.card K := hK ▸ three_le_pow (f := f) hr hr2 hf
+  have h3 : 3 ≤ Nat.card K := hK ▸ three_le_prime_pow (f := f) hr hr2 hf
   have hK3 : (Infinite K ∨ 4 ≤ Nat.card K) ∨ (Nat.card K = 3 ∧ 2 ≤ 2) ∨
       (Nat.card K = 2 ∧ 3 ≤ 2) := by
     rcases eq_or_lt_of_le h3 with h | h

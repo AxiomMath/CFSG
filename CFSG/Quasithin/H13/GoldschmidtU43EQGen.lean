@@ -26,7 +26,7 @@ theorem u43_exists_sylow_eq {p : ℕ} [Fact p.Prime] {Y : Subgroup K} (hY : IsPG
   have : Group.IsNilpotent ↥(P : Subgroup K) := P.isPGroup.isNilpotent
   have hnc : NormalizerCondition ↥(P : Subgroup K) :=
     Group.normalizerCondition_of_isNilpotent (G := ↥(P : Subgroup K))
-  obtain ⟨x, hxN, hxn⟩ := IsConcreteLE.exists_of_lt (hnc _ hIlt)
+  obtain ⟨x, hxN, hxn⟩ := exists_mem_notMem_of_lt (hnc _ hIlt)
   have hxNorm : (x : K) ∈ Subgroup.normalizer (Y : Set K) := by
     have : x ∈ (Subgroup.normalizer (Y : Set K)).subgroupOf (P : Subgroup K) := by
       rw [Subgroup.subgroupOf_normalizer_eq hP]
@@ -180,9 +180,6 @@ theorem u43_eq_of_card_four {Q : Type} [Group Q] [Finite Q] (hQ : Nat.card Q = 4
 end Four
 
 section Four4
-
-theorem u43_pow_four {K : Type} [Group K] (g : K) : g ^ 4 = (g * g) * (g * g) := by
-  rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, pow_two, pow_two]
 
 theorem u43_mem_zpowers_of_pow_four {K : Type} [Group K] {g : K} (h : g ^ 4 = 1) {x : K}
     (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g ∨ x = g * g ∨ x = g⁻¹ := by

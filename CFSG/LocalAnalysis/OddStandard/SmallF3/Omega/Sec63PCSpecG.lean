@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1CheckSpec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCBridge
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCSpecB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCSpecC
+import CFSG.Certificates.Kernel.Spor.VOrbSound
+import CFSG.Shared.Mathlib.Data.Nat.Basic_2
 
 public section
 
@@ -36,7 +38,7 @@ theorem mulTreeOK_mulClosureH (gens : Array Table) (cap : ℕ) :
   unfold mulTreeOK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨⟨a1, by rw [a2]; exact CFSG.KS.MulH.tblEqH_self n _⟩,
-    CFSG.KS.MulH.allInH_of fun i h1 h2 => ?_⟩
+    KS.SporSch.LySyl.allIn_of fun i h1 h2 => ?_⟩
   obtain ⟨b1, b2, b3⟩ := a5 i (by omega) h2
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨⟨b1, b2⟩, ?_⟩
@@ -85,7 +87,7 @@ theorem pocket_of_facts {A₀ : Subgroup (Equiv.Perm (Fin n))} {cap : ℕ} {gs :
   have hmul : ∀ A B : SL2F3,
       tp n (rhoT n rho (A * B)) = tp n (rhoT n rho A) * tp n (rhoT n rho B) := by
     intro A B
-    exact ((tblEq_iff_eq (Rep.compT (hrep A) (hrep B)) (hrep (A * B))).1
+    exact ((KS.Tbl.tblEq_iff_eq (Rep.compT (hrep A) (hrep B)) (hrep (A * B))).1
       (hhom A (slList_complete A) B (slList_complete B))).symm
   let ρ : SL2F3 →* Equiv.Perm (Fin n) := MonoidHom.mk' (fun A => tp n (rhoT n rho A)) hmul
   have hρinj : Function.Injective ρ := by
@@ -98,7 +100,7 @@ theorem pocket_of_facts {A₀ : Subgroup (Equiv.Perm (Fin n))} {cap : ℕ} {gs :
       exact absurd h2 (by decide)
     · exact h2
   obtain ⟨A₂, -, hA₂⟩ := hany
-  have hA₂' : ρ A₂ = tg := (tblEq_iff_eq (hrep A₂) ht).1 hA₂
+  have hA₂' : ρ A₂ = tg := (KS.Tbl.tblEq_iff_eq (hrep A₂) ht).1 hA₂
   have hKset : genOf n (slList ()|>.map (rhoT n rho)) = ρ.range := by
     rw [genOf, ← Subgroup.closure_eq ρ.range, MonoidHom.coe_range]
     congr 1
@@ -163,7 +165,7 @@ theorem outerOK_fact_of_facts (hD : GroupData n A₀ pg gg sift)
     have hcA : tp n d.c ∈ A₀ := (hD.sift _ _ hc).1 hsc
     have hct : tp n d.c * tp n t₂ * (tp n d.c)⁻¹ = tp n d.b := by
       rw [mul_inv_eq_iff_eq_mul]
-      exact (tblEq_iff_eq (Rep.compT hc hRF₂.rep) (Rep.compT hb hc)).1 htb
+      exact (KS.Tbl.tblEq_iff_eq (Rep.compT hc hRF₂.rep) (Rep.compT hb hc)).1 htb
     have hpocketb : IsI4PlusIn A₀ (tp n d.b) := by
       have h1 := sec63PC_isI4PlusIn_conj hcA hpocket
       rwa [hct] at h1
@@ -250,7 +252,7 @@ theorem fbar_of_facts {P : Type} [Group P] [Finite P] (M : AutModel P n)
   have hRF₀ := hRun R hR
   have hτmem : τ ∈ A₀ ⊔ zpowers (tp n R.u) := by
     rcases hτR with ⟨h0, -⟩ | hRu
-    · exact mem_sup_left h0
+    · exact Subgroup.mem_sup_left h0
     · refine (hRF₀.memR τ).mpr (Or.inr ?_)
       have hUinv : (tp n R.u)⁻¹ = tp n R.u := by
         rw [inv_eq_iff_mul_eq_one, ← pow_two, hRF₀.u2]

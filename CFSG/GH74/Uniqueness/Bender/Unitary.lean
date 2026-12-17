@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Bender.Dickson
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineTorusCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddPrimeInvertersLinear
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -71,15 +73,12 @@ section Helpers
 
 variable {K : Type*} [Group K]
 
-theorem isPGroup_two_of_mul_self_eq_one {A : Subgroup K} (hA : ∀ x ∈ A, x * x = 1) :
-    IsPGroup 2 A := fun g => ⟨1, Subtype.ext (by simpa [sq] using hA g g.2)⟩
-
 theorem exists_sylow_eq_subgroupOf
     {n : ℕ} [Finite K] {J Z : Subgroup K} (hZJ : Z ≤ J)
     (hZ : ∀ x ∈ Z, x * x = 1) (hZcard : Nat.card Z = 2 ^ n) (hJ : BenderType J n 1 1) :
     ∃ S : Sylow 2 J, (S : Subgroup J) = Z.subgroupOf J := by
   have hZ2 : IsPGroup 2 (Z.subgroupOf J) :=
-    isPGroup_two_of_mul_self_eq_one (fun x hx => Subtype.ext (hZ x hx))
+    isPGroup_of_mul_self (fun x hx => Subtype.ext (hZ x hx))
   obtain ⟨S, hS⟩ := hZ2.exists_le_sylow
   obtain ⟨t₂, hc₂⟩ := hJ.exists_benderCore S
   refine ⟨S, (Subgroup.eq_of_le_of_card_ge hS ?_).symm⟩
@@ -89,7 +88,7 @@ theorem BenderCore.normalizer_rootCenter_le [Finite K] {q i e : ℕ} {P : Subgro
     (hc : BenderCore q i e P t) : normalizer (rootCenter P : Set K) ≤ borel P := by
   obtain ⟨z, hz, hz1⟩ := hc.exists_involution
   refine IsStronglyEmbedded.normalizer_le hc.strong (le_trans (rootCenter_le P) (le_borel P))
-    (isPGroup_two_of_mul_self_eq_one (fun x hx => hc.center_sq x hx)) ?_
+    (isPGroup_of_mul_self (fun x hx => hc.center_sq x hx)) ?_
   intro hbot
   rw [hbot] at hz
   exact hz1 (Subgroup.mem_bot.mp hz)
@@ -127,7 +126,7 @@ theorem BenderType.lemma_3_2_h_unitary
   have hZcard : Nat.card Z = 2 ^ n := hc.card_center
   obtain ⟨J₁, hZJ₁, ⟨φ₁⟩⟩ : ∃ J₁ : Subgroup K, Z ≤ J₁ ∧ Nonempty (↥J₁ ≃* PSL2Model n) := by
     obtain ⟨J₀, Q₀, ⟨φ₀⟩, hQ₀J₀, hQ₀card, -, hQ₀sq⟩ := h.exists_subline_unitary
-    have hQ₀2 : IsPGroup 2 Q₀ := isPGroup_two_of_mul_self_eq_one hQ₀sq
+    have hQ₀2 : IsPGroup 2 Q₀ := isPGroup_of_mul_self hQ₀sq
     obtain ⟨Q₁, hQ₁⟩ := hQ₀2.exists_le_sylow
     obtain ⟨t₁, hc₁⟩ := h.exists_benderCore Q₁
     have hQ₀Z₁ : Q₀ ≤ rootCenter (Q₁ : Subgroup K) := hc₁.elemAbelian_le_rootCenter hQ₁ hQ₀sq

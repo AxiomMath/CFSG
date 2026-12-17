@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.Fixed
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -138,7 +140,7 @@ theorem pRank_M_le_pRank_L_add_one {c : Counterexample4 G} (h : Case811Sylow c) 
       (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr hlL)
     rw [hker, one_mul]
   have hQrank : CFSG.pRank p (↥c.S.M ⧸ (c.L).subgroupOf c.S.M) ≤ 1 :=
-    CFSG.Quasithin.H13.Ch4.L436.pRank_le_one_of_surjective' hpp hp2 φ hφ hNrank
+    RankThree.OddKernel.pRank_le_one_of_surjective hpp hp2 φ hφ hNrank
   have hQrank' : CFSG.Open.pRank p
       (⊤ : Subgroup (↥c.S.M ⧸ (c.L).subgroupOf c.S.M)) ≤ 1 := by
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
@@ -210,7 +212,7 @@ theorem pRank_M_le_pRank_L_of_not_dvd {c : Counterexample4 G} (h : Case811Sylow 
     have hxpow : x ^ p = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
     have h1 : 1 ≤ CFSG.Open.pRank p (⊤ : Subgroup ↥N) := by
       refine CFSG.SectionRank.le_pRank hpp.one_lt le_top
-        (CFSG.Open.isElemAbelian_zpowers hxpow) ?_
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxpow) ?_
       rw [Nat.card_zpowers, hx, pow_one]
     omega
   let φ : ↥N →* (↥c.S.M ⧸ (c.L).subgroupOf c.S.M) :=
@@ -307,7 +309,7 @@ theorem false_of_pElement_not_mem_L {c : Counterexample4 G} (h : Case811Sylow c)
     obtain ⟨u, huY, huord, huCent⟩ :=
       CFSG.Quasithin.exists_orderOf_eq_of_isPGroup_normalizer
         (P := Subgroup.zpowers y) (H := Y)
-        (CFSG.Open.isElemAbelian_zpowers hy_pow).isPGroup
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy_pow).isPGroup
         (Subgroup.zpowers_le.mpr hyN) hpdvdY
     have huy : u * y = y * u :=
       (Subgroup.mem_centralizer_iff.mp huCent y (Subgroup.mem_zpowers y)).symm
@@ -331,8 +333,8 @@ theorem false_of_pElement_not_mem_L {c : Counterexample4 G} (h : Case811Sylow c)
       exact ((show Commute u y from huy).zpow_zpow m n).eq
     have hR_elem : CFSG.Open.IsElemAbelian p R :=
       CFSG.Open.IsElemAbelian.sup_of_commute
-        (CFSG.Open.isElemAbelian_zpowers hu_pow)
-        (CFSG.Open.isElemAbelian_zpowers hy_pow) hcomm_uy
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu_pow)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy_pow) hcomm_uy
     have hinf : Subgroup.zpowers u ⊓ Subgroup.zpowers y = ⊥ :=
       CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.zpowers_inf_eq_bot
         hp_prime hu_pow hu_not
@@ -356,7 +358,7 @@ theorem false_of_pElement_not_mem_L {c : Counterexample4 G} (h : Case811Sylow c)
       Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hyM, hy_cent E hEA⟩)
     have h1 : 1 ≤ CFSG.Open.pRank p (c.S.M ⊓ Subgroup.centralizer (E : Set G)) :=
       CFSG.SectionRank.le_pRank hp_prime.one_lt hle
-        (CFSG.Open.isElemAbelian_zpowers hy_pow) (by rw [Nat.card_zpowers, hyp, pow_one])
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy_pow) (by rw [Nat.card_zpowers, hyp, pow_one])
     omega
   ·
     intro E X hXE hEA hEab hEcard hXcard

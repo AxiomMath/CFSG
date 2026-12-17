@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.OrthSplitModel
 public import CFSG.RankThree.PartOne.S11d.OrthLayer
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 

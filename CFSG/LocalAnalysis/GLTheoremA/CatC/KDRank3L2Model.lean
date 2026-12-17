@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3L2
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSL
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 namespace KDRank3L2
 
 open CFSG.Open (StatedClassicalModel StatedLieTag StatedProj StatedSL)
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hna : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exact absurd ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a)) b).symm hab
 
 theorem two_le_of_dvd_numerator {p g : ℕ} (hp : p.Prime) (hg : 1 ≤ g)
     (h : p ^ 2 ∣ p ^ g * ((p ^ g) ^ 2 - 1)) : 2 ≤ g := by
@@ -43,9 +37,9 @@ theorem exists_numerator_dvd {p ℓ f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S :
     ∃ f₀ : ℕ, f = p * f₀ ∧
       p ^ 2 ∣ CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 2 (ℓ ^ f₀) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hs hna
+  have hZ : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hs hna
   have hconj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   obtain ⟨x, hxE, hxI⟩ := Set.not_subset.1 hnot
   have hxp : x ^ p = 1 := hE.2 x hxE
   obtain ⟨f₀, hff₀, hdvd⟩ :=
@@ -58,7 +52,7 @@ theorem exists_numerator_dvd {p ℓ f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S :
   have hAfix : A ≤ CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup x := by
     intro u hu
     have huE : (MulAut.conj u : MulAut S) ∈ E := (show (MulAut.conj u : MulAut S) ∈ E₀ from hu).1
-    have hcomm := isElemAbelian_commute hE hxE huE
+    have hcomm := RankThreeUC.S15.tiPair_comm hE hxE huE
     have h1 : x * MulAut.conj u * x⁻¹ = MulAut.conj (x u) := by
       ext y
       simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
@@ -74,7 +68,7 @@ theorem rank3Concl_linTwo {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} 
     (hm : StatedClassicalModel S .PSL 2 p f) {E : Subgroup (MulAut S)} (hE : IsElemAbelian p E)
     (hnot : ¬ E ≤ inner S) (hE0 : Nat.card ↥(E ⊓ inner S) = p ^ 2) : Rank3Concl p S E := by
   have : Fact p.Prime := ⟨hp⟩
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hs hna
+  have hZ : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hs hna
   have hm' := hm
   obtain ⟨⟨-, hf1, -⟩, F, hF, hFin, hFcard, ⟨e⟩⟩ := hm'
   obtain ⟨f₀, hff₀, hnum⟩ := exists_numerator_dvd hp hp2 hs hna hm hE hnot hE0
@@ -107,7 +101,7 @@ theorem rank3Concl_linTwo {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} 
     have h4 : z = 1 := by simpa using congrArg e' h3
     simp [h4]
   have hinn : (inner S).map φ = inner (CFSG.GorensteinWalter.PSL2 F) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.i196_map_innerAut_congr e'
+    HardMathSupport.Solomon.Coordinator.map_innerAut_congr e'
   have hE0' : Nat.card ↥(E.map φ ⊓ inner (CFSG.GorensteinWalter.PSL2 F)) = p ^ 2 := by
     rw [← hinn, ← Subgroup.map_inf E (inner S) φ hφinj, Subgroup.card_map_of_injective hφinj]
     exact hE0

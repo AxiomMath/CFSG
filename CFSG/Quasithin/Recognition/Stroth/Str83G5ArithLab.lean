@@ -120,3 +120,17 @@ deriving DecidableEq, Repr
 end CFSG.Quasithin.Stroth.G5
 
 end
+
+namespace CFSG.Quasithin.Stroth.G5
+variable {n : ℕ}
+
+public theorem sgn_true : sgn (n := n) true = -1 := rfl
+
+end CFSG.Quasithin.Stroth.G5
+
+namespace CFSG.Quasithin.Stroth.G5
+variable {n : ℕ}
+
+public theorem sgn_false : sgn (n := n) false = 1 := rfl
+
+end CFSG.Quasithin.Stroth.G5

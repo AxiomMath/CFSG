@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
 public import CFSG.RankThree.PartTwo.Sec13.F135LastKF135
 public import CFSG.RankThree.PartTwo.Sec13.K135K3Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,53 +23,16 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
       ∃ a ∈ V, ∃ b ∈ V,
         V ≤ Subgroup.closure ({a, b} : Set (MulAut S)) ⊔ (MulAut.conj : S →* MulAut S).range
 
-theorem g1o_aut_eq_one_of_card_lt {Q : Type*} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prime)
-    (hQ : Nat.card Q < p) (α : MulAut Q) (hα : α ^ p = 1) : α = 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hA : IsPGroup p (Subgroup.zpowers α) := by
-    intro g
-    refine ⟨1, ?_⟩
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    apply Subtype.ext
-    simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-    rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hα, one_zpow]
-  have h1 : Nat.card Q ≡ Nat.card (MulAction.fixedPoints (Subgroup.zpowers α) Q) [MOD p] :=
-    hA.card_modEq_card_fixedPoints Q
-  have hFle : Nat.card (MulAction.fixedPoints (Subgroup.zpowers α) Q) ≤ Nat.card Q :=
-    Finite.card_subtype_le (fun x => x ∈ MulAction.fixedPoints (Subgroup.zpowers α) Q)
-  have hFlt : Nat.card (MulAction.fixedPoints (Subgroup.zpowers α) Q) < p :=
-    lt_of_le_of_lt hFle hQ
-  have hcard : Nat.card (MulAction.fixedPoints (Subgroup.zpowers α) Q) = Nat.card Q :=
-    (h1.eq_of_lt_of_lt hQ hFlt).symm
-  have hall : MulAction.fixedPoints (Subgroup.zpowers α) Q = Set.univ := by
-    refine Set.eq_of_subset_of_ncard_le (Set.subset_univ _) (le_of_eq ?_)
-    rw [Set.ncard_univ, ← Nat.card_coe_set_eq, hcard]
-  refine MulEquiv.ext (fun s => ?_)
-  have hs : s ∈ MulAction.fixedPoints (Subgroup.zpowers α) Q := by
-    rw [hall]
-    exact Set.mem_univ s
-  have hfix : α s = s := (MulAction.mem_fixedPoints.mp hs) ⟨α, Subgroup.mem_zpowers α⟩
-  rw [MulAut.one_apply]
-  exact hfix
-
-lemma g1o_comm_of_sq {Q : Type*} [Group Q] (hsq : ∀ q : Q, q * q = 1) (u v : Q) :
-    u * v = v * u := by
-  have h1 : (u * v)⁻¹ = u * v := inv_eq_of_mul_eq_one_right (hsq (u * v))
-  have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right (hsq u)
-  have hv : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hsq v)
-  rw [mul_inv_rev, hu, hv] at h1
-  exact h1.symm
-
 lemma g1o_mul_four {Q : Type*} [Group Q] {a b : Q} (hsq : ∀ q : Q, q * q = 1) (x y : Q)
     (hx : x = 1 ∨ x = a ∨ x = b ∨ x = a * b) (hy : y = 1 ∨ y = a ∨ y = b ∨ y = a * b) :
     x * y = 1 ∨ x * y = a ∨ x * y = b ∨ x * y = a * b := by
   have hA : a * a = 1 := hsq a
   have hB : b * b = 1 := hsq b
-  have hBA : b * a = a * b := g1o_comm_of_sq hsq b a
+  have hBA : b * a = a * b := Quasithin.SzN31.comm_of_sq_eq_one hsq b a
   have hAAB : a * (a * b) = b := by rw [← mul_assoc, hA, one_mul]
   have hBAB : b * (a * b) = a := by rw [← mul_assoc, hBA, mul_assoc, hB, mul_one]
-  have hABA : a * b * a = b := by rw [g1o_comm_of_sq hsq (a * b) a, hAAB]
-  have hABB : a * b * b = a := by rw [g1o_comm_of_sq hsq (a * b) b, hBAB]
+  have hABA : a * b * a = b := by rw [Quasithin.SzN31.comm_of_sq_eq_one hsq (a * b) a, hAAB]
+  have hABB : a * b * b = a := by rw [Quasithin.SzN31.comm_of_sq_eq_one hsq (a * b) b, hBAB]
   have hABAB : a * b * (a * b) = 1 := hsq (a * b)
   rcases hx with h | h | h | h <;> rcases hy with h' | h' | h' | h' <;> rw [h, h'] <;>
     simp [hA, hB, hBA, hAAB, hBAB, hABA, hABB, hABAB]
@@ -164,8 +131,8 @@ theorem g1o_lift_of_V_le_inn {I : Type} [Group I] [Finite I] (hQ : IsQuasisimple
     (hVinn : V ≤ (MulAut.conj : (I ⧸ Subgroup.center I) →*
       MulAut (I ⧸ Subgroup.center I)).range) :
     ∃ T : Subgroup I, T ≠ ⊥ ∧ IsPGroup 2 T ∧ T.map f.toMonoidHom = T := by
-  have hcen := center_quot_eq_bot hQ
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hcen := EvenSporadicStandard.Induction.fi24out_center_bot hQ
+  have hinj := conj_injective_of_center_bot hcen
   refine exists_invariant_two_subgroup_of_central (QuotientGroup.mk' (Subgroup.center I))
     (QuotientGroup.mk'_surjective _) ?_ f (centerQuotMulAut I f) (fun x => rfl)
     (V.comap (MulAut.conj : (I ⧸ Subgroup.center I) →* MulAut (I ⧸ Subgroup.center I)))
@@ -271,7 +238,7 @@ theorem kFactG1_of_outTwo (hOT : KFactOutTwo) : KFactG1 := by
       have h1 : (CFSG.OrderReductions.FrattiniAutomorphisms.quotientAutomorphism
           (frattini ↥W) φ) ^ p = 1 := by
         rw [← map_pow, hφp, map_one]
-      exact g1o_aut_eq_one_of_card_lt hp (lt_of_le_of_lt hq4 (by omega)) _ h1
+      exact mulAut_eq_one_of_card_lt_of_pow_eq_one hp (lt_of_le_of_lt hq4 (by omega)) _ h1
     exact hne (CFSG.OrderReductions.FrattiniAutomorphisms.prime_order_frattini_kernel_trivial p φ
       hord hnd hker)
   have hcomm : ∀ w ∈ W, y * w = w * y := by

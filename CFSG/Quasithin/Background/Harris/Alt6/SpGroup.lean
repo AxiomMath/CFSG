@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.P4InspSpEmbed
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -63,10 +65,6 @@ theorem exists_commutator_equiv {G₁ G₂ : Type*} [Group G₁] [Group G₂] {S
       exact ⟨⟨p, hpL⟩, Subtype.ext hp⟩
   exact ⟨MulEquiv.ofBijective f hf, fun l hl => rfl⟩
 
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem eq_commutator_spSub [Finite V] {B : LinearMap.BilinForm (ZMod 2) V} (h : IsSymplectic B)
@@ -82,7 +80,7 @@ theorem eq_commutator_spSub [Finite V] {B : LinearMap.BilinForm (ZMod 2) V} (h :
   have hKP : L ≤ Subgroup.map ρ (alternatingGroup (Fin 6)) :=
     p4inspsp_perfect_le_map_alt (by norm_num) ρ (hrange' ▸ hL) hperf
   have hPcard : Nat.card (Subgroup.map ρ (alternatingGroup (Fin 6))) = 360 := by
-    rw [Subgroup.card_map_of_injective hinj, card_alt_six]
+    rw [Subgroup.card_map_of_injective hinj, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hLeq : L = Subgroup.map ρ (alternatingGroup (Fin 6)) := by
     have : Finite ↥(Subgroup.map ρ (alternatingGroup (Fin 6))) :=
       Nat.finite_of_card_ne_zero (by rw [hPcard]; norm_num)

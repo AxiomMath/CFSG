@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -117,7 +118,7 @@ theorem exists_involution_of_borelData {Tb : Sylow 3 X} {X₀ : Subgroup X}
     rw [show J = 1 from Subtype.ext h, orderOf_one] at hJ2
     omega
   have hUN : ∀ y ∈ (Tb : Subgroup X), y ∈ Subgroup.normalizer (U : Set X) := fun y hy =>
-    mem_normalizer_inf_of_mem_normalizer (Subgroup.le_normalizer hy)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       ((Subgroup.normalizer_eq_top K).symm ▸ Subgroup.mem_top y)
   have hAU : A ⊓ U = ⊥ := eq_bot_iff.mpr ((inf_le_inf_left _ inf_le_right).trans hAK.le)
   have hYP : A ⊔ U ≤ Tb := sup_le hATb inf_le_left

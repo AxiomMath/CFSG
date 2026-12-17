@@ -53,7 +53,6 @@ public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -70,12 +69,10 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
 public import CFSG.Quasithin.Background.E3Cent
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
@@ -93,11 +90,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431Main
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpTrans
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import Certificates.Certificate8026Base
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -181,7 +175,7 @@ private noncomputable def LinVertex.quotEquiv (h : LinVertex C A s vec) [(A.subg
           group
         exact (h.C_unique 1 A.one_mem _ ha' M' M hEq).2.symm
       · intro y
-        refine Quotient.inductionOn' y ?_
+        refine Quotient.inductionOn y ?_
         intro g
         obtain ⟨a, ha, M, hg⟩ := h.C_decomp (g : G) g.2
         refine ⟨M, ?_⟩
@@ -547,7 +541,7 @@ private theorem vecV1_of_mem {g : projectiveSL 3 F} (h : g ∈ (V1 : Subgroup (p
 private theorem vecV1_xP_wP (a c : F) : vecV1 (xP a * wP c) = ![a, c] := by
   have hmem : xP a * wP c ∈ (V1 : Subgroup (projectiveSL 3 F)) := mem_V1.mpr ⟨a, c, rfl⟩
   have h := vecV1_of_mem hmem
-  obtain ⟨ha, hc⟩ := xP_mul_wP_inj h.symm
+  obtain ⟨ha, hc⟩ := Fin257.L3.xP_wP_inj h.symm
   funext i
   fin_cases i
   · simpa using ha

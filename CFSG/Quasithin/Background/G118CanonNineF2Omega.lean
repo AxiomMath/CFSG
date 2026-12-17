@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G118CanonNineF2OmegaComb
 public import CFSG.Quasithin.Background.G11BridgeRestrict
 public import CFSG.Quasithin.Background.G9StmtsModels
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -38,18 +40,6 @@ theorem eK_algebraMap (x : ZMod 2) : eK (algebraMap (ZMod 2) (GaloisField 2 1) x
 theorem algebraMap_eK (k : GaloisField 2 1) : algebraMap (ZMod 2) (GaloisField 2 1) (eK k) = k :=
   (RingEquiv.ofBijective (algebraMap (ZMod 2) (GaloisField 2 1))
     algebraMap_bijective).apply_symm_apply k
-
-theorem gf21_zero_or_one (k : GaloisField 2 1) : k = 0 ∨ k = 1 := by
-  rcases (show ∀ x : ZMod 2, x = 0 ∨ x = 1 by decide) (eK k) with h0 | h1
-  · left
-    rw [← algebraMap_eK k, h0, map_zero]
-  · right
-    rw [← algebraMap_eK k, h1, map_one]
-
-theorem gf21_one_add_one : (1 : GaloisField 2 1) + 1 = 0 := by
-  apply eK.injective
-  rw [map_add, map_one, map_zero]
-  decide
 
 @[expose] noncomputable def eKlin : GaloisField 2 1 ≃ₗ[ZMod 2] ZMod 2 :=
   { eK with
@@ -358,23 +348,12 @@ theorem omegaPerm_injective (hHI : Invariant H I)
   have hres : restrictHom H I hHI h = 1 := congrArg Subtype.val hhR
   exact (restrictHom_eq_one_iff).1 hres
 
-theorem hom_perfect_trivial {G A : Type*} [Group G] [CommGroup A] (hG : Group.IsPerfect G)
-    (f : G →* A) (x : G) : f x = 1 := by
-  have hle : commutator G ≤ f.ker := by
-    refine Subgroup.commutator_le.2 fun g _ k _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm _ _
-  have hx : x ∈ commutator G := by
-    rw [Group.isPerfect_def.1 hG]
-    exact Subgroup.mem_top x
-  exact MonoidHom.mem_ker.1 (hle hx)
-
 theorem omegaPerm_sign (hHI : Invariant H I)
     (φ' : ↥(restrictRange H I hHI) ≃*
       ↥(StatedOmega (StatedQuadMinus 2 (GaloisField 2 1) 1 1)))
     (hHperf : Group.IsPerfect ↥H) (h : ↥H) :
     Equiv.Perm.sign (omegaPerm hHI φ' h) = 1 :=
-  hom_perfect_trivial hHperf (Equiv.Perm.sign.comp (omegaPerm hHI φ')) h
+  perfect_hom_eq_one hHperf (Equiv.Perm.sign.comp (omegaPerm hHI φ')) h
 
 @[expose] noncomputable def psiF2 (ψ : ↥I ≃ₗ[ZMod 2] (Ix → GaloisField 2 1)) :
     ↥I ≃ₗ[ZMod 2] (Ix → ZMod 2) :=
@@ -410,14 +389,14 @@ theorem isA5Module_of_natural {H : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
       (StatedOmega (StatedQuadMinus 2 (GaloisField 2 1) b c))) :
     IsA5Module H I := by
   have hc : c = 1 := by
-    rcases gf21_zero_or_one c with h | h
+    rcases gf2_eq_zero_or_one c with h | h
     · exfalso
       exact hirr 0 (by rw [h]; simp)
     · exact h
   have hb : b = 1 := by
-    rcases gf21_zero_or_one b with h | h
+    rcases gf2_eq_zero_or_one b with h | h
     · exfalso
-      exact hirr 1 (by rw [hc, h]; simp [gf21_one_add_one])
+      exact hirr 1 (by rw [hc, h]; simp [gf2_one_add_one])
     · exact h
   subst hb
   subst hc

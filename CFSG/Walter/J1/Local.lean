@@ -50,11 +50,6 @@ theorem normalizer_quotient (S : Sylow 2 G) :
     change _ ∈ (S : Subgroup G)
     simpa using this
 
-include h in
-theorem card_sylow_three_five {p : ℕ} (hp : p = 3 ∨ p = 5) (P : Sylow p G) :
-    Nat.card (P : Subgroup G) = p :=
-  h.card_sylow_odd hp P
-
 end JankoHyp
 
 end CFSG.Walter.J1

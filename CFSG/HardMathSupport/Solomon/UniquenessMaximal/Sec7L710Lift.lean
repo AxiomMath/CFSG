@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710Tools
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,32 +15,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_glaPPrimeCoreOf_of_inf {p : ℕ} (hp : p.Prime) {A I : Subgroup G}
-    (hAI : A ≤ Subgroup.normalizer (GLAPPrimeCoreOf p I : Set G)) :
-    A ⊓ GLAPPrimeCoreOf p I ≤ GLAPPrimeCoreOf p A := by
-  set O := GLAPPrimeCoreOf p I with hO
-  set N0 : Subgroup ↥A := O.subgroupOf A with hN0
-  have hnorm : N0.Normal := by
-    refine ⟨fun n hn h' => ?_⟩
-    show ((h' * n * h'⁻¹ : ↥A) : G) ∈ O
-    have := (Subgroup.mem_normalizer_iff.1 (hAI h'.2) (n : G)).1 hn
-    simpa using this
-  have hdvd : Nat.card N0 ∣ Nat.card O := by
-    have h1 : N0.map A.subtype = A ⊓ O := by
-      rw [hN0, ← Subgroup.inf_subgroupOf_right O A]
-      rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_right : O ⊓ A ≤ A)]
-      exact inf_comm _ _
-    have h2 : Nat.card (N0.map A.subtype) = Nat.card N0 :=
-      Subgroup.card_map_of_injective A.subtype_injective
-    rw [← h2, h1]
-    exact Subgroup.card_dvd_of_le inf_le_right
-  have hcop : Nat.Coprime p (Nat.card N0) :=
-    (Nat.Prime.coprime_iff_not_dvd hp).2 fun hd =>
-      not_dvd_card_glaPPrimeCoreOf hp I (hd.trans hdvd)
-  have hle : N0 ≤ GLAPPrimeCore p ↥A := le_sSup ⟨hnorm, hcop⟩
-  intro x hx
-  exact ⟨⟨x, hx.1⟩, hle ((Subgroup.mem_subgroupOf).2 hx.2), rfl⟩
 
 private def threePart (K : Subgroup G) : Subgroup ↥K :=
   Subgroup.closure {k : ↥K | ∃ n : ℕ, k ^ (3 ^ n) = 1}
@@ -152,7 +127,7 @@ theorem covers3_of_cover_I {B I K N' : Subgroup G} {x₀ : G} (hBel : IsElemAbel
   have hZD : Z ≤ D := inf_le_left
   have hZ3 : ¬ 3 ∣ Nat.card Z := fun h => hO3 (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   have hZn : D ≤ Subgroup.normalizer (Z : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (hOn (hDI hg))
+    i183_mem_normalizer_inf (Subgroup.le_normalizer hg) (hOn (hDI hg))
   have hmul : ∀ A : Subgroup G, A ≤ Subgroup.normalizer (O : Set G) → ∀ x ∈ A ⊔ O,
       ∃ a ∈ A, ∃ o ∈ O, x = a * o := by
     intro A hA x hx
@@ -188,7 +163,7 @@ theorem covers3_of_cover_I {B I K N' : Subgroup G} {x₀ : G} (hBel : IsElemAbel
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hx₀3 hx₀1, pow_one])
   have hx₀I : x₀ ∈ Subgroup.normalizer (I : Set G) := hBI hx₀
   have hx₀O : x₀ ∈ Subgroup.normalizer (O : Set G) :=
-    le_normalizer_glaPPrimeCoreOf_of_le' (p := 3) hBI hx₀
+    le_normalizer_glaPPrimeCoreOf_of_le_normalizer (p := 3) hBI hx₀
   have hx₀J : ∀ j ∈ J, x₀ * j * x₀⁻¹ ∈ J := fun j hj =>
     ⟨(N').mul_mem ((N').mul_mem (hBN' hx₀) hj.1) ((N').inv_mem (hBN' hx₀)),
       (Subgroup.mem_normalizer_iff.1 hx₀I j).1 hj.2⟩
@@ -220,8 +195,8 @@ theorem covers3_of_cover_I {B I K N' : Subgroup G} {x₀ : G} (hBel : IsElemAbel
       simpa [mul_assoc] using this
     obtain ⟨v, hv, hvC⟩ := exists_mul_mem_centralizer (p := 3) (d := x₀) (x := j) (V := J ⊓ O) hpg
       (fun h => hO3 (h.trans (Subgroup.card_dvd_of_le inf_le_right)))
-      (mem_normalizer_inf hx₀Jn hx₀O)
-      (mem_normalizer_inf (Subgroup.le_normalizer hj) (hOn (hJI hj))) hcomm
+      (i183_mem_normalizer_inf hx₀Jn hx₀O)
+      (i183_mem_normalizer_inf (Subgroup.le_normalizer hj) (hOn (hJI hj))) hcomm
     have heJ : j * v ∈ J := J.mul_mem hj hv.1
     have heE : j * v ∈ E := ⟨heJ, hvC⟩
     refine ⟨j * v, heE, v⁻¹ * o, ⟨?_, O.mul_mem (O.inv_mem hv.2) ho⟩, by group⟩

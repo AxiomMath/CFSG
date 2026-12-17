@@ -27,10 +27,6 @@ theorem bvec_OM : bvec 24 OM = Ω := by decide
 @[expose] def permI (p : Array ℕ) (n : ℕ) : ℕ :=
   (List.range 24).foldl (fun acc j => if n.testBit j then acc + 2 ^ p[j]! else acc) 0
 
-theorem validList_spec :
-    validList.length = 2048 ∧ validList.Nodup ∧ ∀ n ∈ validList, n < 2 ^ 23 ∧ bvec 24 n ∈ C :=
-  Certificates.certificate3015
-
 @[expose] def codeCls (n : ℕ) : C ⧸ ΩLine :=
   if h : bvec 24 n ∈ C then Submodule.Quotient.mk ⟨bvec 24 n, h⟩ else 0
 
@@ -94,7 +90,7 @@ theorem codeCls_inj {a b : ℕ} (ha : a < 2 ^ 23) (hb : b < 2 ^ 23) (hca : bvec 
 
 theorem codeCls_surj (x : C ⧸ ΩLine) : ∃ n ∈ validList, codeCls n = x
     := by
-  have hv := validList_spec
+  have hv := Certificates.certificate3015
   have hinj : Set.InjOn codeCls {n | n ∈ validList} := fun a ha b hb e =>
     codeCls_inj (hv.2.2 a ha).1 (hv.2.2 b hb).1 (hv.2.2 a ha).2 (hv.2.2 b hb).2 e
   have hcard : (codeCls '' {n | n ∈ validList}).ncard = 2 ^ 11 := by

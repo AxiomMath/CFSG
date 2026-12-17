@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25HCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25HU34
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25HEquiv
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitF5B4Four
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem isDihedral_of_fourgroup [Finite G]
       rw [this]
       exact isConj_conj g hdC
     exact hyD (hsic y hyN hyC)
-  obtain ⟨S, hS, hDS⟩ := exists_isSylowOf_ge_of_le (le_top : D ≤ ⊤) (isPGroup_of_mul_self hDexp)
+  obtain ⟨S, hS, hDS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : D ≤ ⊤) (isPGroup_two_of_sq hDexp)
   have hSN : S ≤ normalizer (D : Set G) :=
     le_normalizer_of_involutionClosed hDexp hcl hS.isPGroup hDS
   have hwcD : ∀ g : G, rightConjugate D g ≤ S → rightConjugate D g = D := by
@@ -61,7 +62,7 @@ theorem isDihedral_of_fourgroup [Finite G]
     exact conj_mem_of_mem_normalizer hDexp hcl hd' (hSN h1)
   rcases hallFusionThm32 G S D hS hDS hD4 (isElemAbelian_of_mul_self hDexp) hwcD with
     h1 | he | h1
-  · obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf h1 hP.le hP.isPGroup
+  · obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h1 hP.le hP.isPGroup
     have hle : P.map (MulAut.conj k⁻¹).toMonoidHom ≤ D := by
       rintro _ ⟨a, ha, rfl⟩
       simpa using hk a ha
@@ -95,7 +96,7 @@ theorem isDihedral_of_fourgroup [Finite G]
     have hSC : S ≤ centralizer ({z₀} : Set G) := fun s hs =>
       mem_centralizer_singleton_iff.mpr (hz₀cent s hs)
     obtain ⟨y, hxy, hy2, hSy⟩ := exists_datum hx hwc hz₀C hS.isPGroup hSC
-    have hyo : orderOf y = 4 := by rw [orderOf_eq_of_isConj hxy, hx]
+    have hyo : orderOf y = 4 := by rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj hxy, hx]
     obtain ⟨t₁, ht₁D, ht₁z, ht₁1⟩ := Hall32.exists_mem_ne_ne hD4 z₀ 1
     have ht₁C : IsConj (x ^ 2) t₁ := hd.inv_mem t₁ ht₁D (hDexp t₁ ht₁D) ht₁1
     have hnc : ¬ (t₁ * y = y * t₁) := by

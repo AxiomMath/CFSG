@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.SuzOut.T3Check
 public import Certificates.Kernel.Sporadic.OddCore.Suz2302
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -17,15 +18,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.SuzOddCore CertificateChecks.KernelSpor
 
 theorem fixL3_eq : fixL3 = fixL := by decide +kernel
 
-private theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
 theorem fixList_eq3 : fixList 3 = fixL := by
   rw [← fixL3_eq]
   unfold fixList fixL3 fixedList
   rw [(CertificateChecks.KernelSpor.OddCore.rep_facts (i := 3) (by decide)).1]
   refine List.filter_congr fun p hp => ?_
-  rw [CFSG.KC.BfsPin.unpack_get' (List.mem_range.1 hp), beq_nat]
+  rw [SporSch.unpack_getT (List.mem_range.1 hp), CFSG.KC.NatBuckets.beqN]
 
 theorem fixL_lt : ∀ x ∈ fixL, x < 1782 := by
   rw [← fixL3_eq]

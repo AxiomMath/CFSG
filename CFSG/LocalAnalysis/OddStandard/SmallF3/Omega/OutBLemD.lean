@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -10,27 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem aor_exists_mul_of_mem_sup {M W : Subgroup G}
-    (hW : ∀ w ∈ W, ∀ m ∈ M, w * m * w⁻¹ ∈ M) {x : G} (hx : x ∈ M ⊔ W) :
-    ∃ m ∈ M, ∃ w ∈ W, x = m * w := by
-  let D : Subgroup G :=
-    { carrier := {x | ∃ m ∈ M, ∃ w ∈ W, x = m * w}
-      one_mem' := ⟨1, M.one_mem, 1, W.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨m, hm, w, hw, rfl⟩ ⟨m', hm', w', hw', rfl⟩
-        refine ⟨m * (w * m' * w⁻¹), M.mul_mem hm (hW w hw m' hm'), w * w',
-          W.mul_mem hw hw', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨m, hm, w, hw, rfl⟩
-        refine ⟨w⁻¹ * m⁻¹ * (w⁻¹)⁻¹, hW w⁻¹ (W.inv_mem hw) m⁻¹ (M.inv_mem hm),
-          w⁻¹, W.inv_mem hw, ?_⟩
-        group }
-  have hle : M ⊔ W ≤ D :=
-    sup_le (fun m hm => ⟨m, hm, 1, W.one_mem, by simp⟩)
-      (fun w hw => ⟨1, M.one_mem, w, hw, by simp⟩)
-  exact hle hx
-
 theorem aor_le_of_le_sup_odd {M W P : Subgroup G}
     (hMW : ∀ w ∈ W, ∀ m ∈ M, w * m * w⁻¹ ∈ M) (hW : ∀ w ∈ W, Odd (orderOf w))
     (hP : IsPGroup 2 P) (hle : P ≤ M ⊔ W) : P ≤ M := by
@@ -38,7 +19,7 @@ theorem aor_le_of_le_sup_odd {M W P : Subgroup G}
   obtain ⟨a, ha⟩ := hP ⟨y, hy⟩
   have ha' : y ^ 2 ^ a = 1 := by
     simpa [Subgroup.coe_pow] using congrArg (fun z : P => (z : G)) ha
-  obtain ⟨m, hm, w, hw, hyw⟩ := aor_exists_mul_of_mem_sup hMW (hle hy)
+  obtain ⟨m, hm, w, hw, hyw⟩ := mem_sup_of_normalizes hMW (hle hy)
   rw [hyw] at ha'
   have hclaim : ∀ n : ℕ, ∃ m' ∈ M, (m * w) ^ n = m' * w ^ n := by
     intro n

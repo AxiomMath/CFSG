@@ -29,7 +29,7 @@ private theorem shapeModelNormAt_trialityD4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf
     S267.Gen.compNormal_trialityD4 (ℓ := ℓ) (f := f) hℓ hf hK σ hσ hp hp2 hpℓ
       (MulAut.conj x) (inner_le_innAutDerived _ ⟨x, rfl⟩)
       (by rw [← map_pow, hxp, map_one])
-      (fun h => hx1 (CFSG.mulAutConj_injective_of_center_eq_bot hZ h))
+      (fun h => hx1 (conj_injective_of_center_bot hZ h))
   exact mem_normalizer_glaPComponent_of_compNormal hxy (hPL x hx1 hxp) hCN hJ
 
 theorem triNorm_of (hL : CatLayer) (hI : ShapeModelNormIso) :

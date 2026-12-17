@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.L
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCycExc
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Orthogonal
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -11,21 +12,10 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
 open CFSG.Open
 
-theorem primePower_card_two' {q : TauCeti.PrimePower} (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have hp2 : q.p = 2 := PrimePower.p_eq_two_of_card_eq_two h
-  refine ⟨hp2, ?_⟩
-  have h1 : 2 ^ q.exponent = 2 ^ 1 := by
-    have h2 := h
-    rw [TauCeti.PrimePower.card_def, hp2] at h2
-    rw [h2]
-    norm_num
-  exact Nat.pow_right_injective (le_refl 2) h1
-
 theorem kFactOrthogonalTwoLieRank_proved : KFactOrthogonalTwoLieRank := by
   intro Y _ _ d ⟨m, q, hq, hd⟩ ⟨e⟩
   obtain ⟨d1, hv⟩ := d
-  obtain ⟨hp, hqe⟩ := primePower_card_two' hq
+  obtain ⟨hp, hqe⟩ := primePower_card_two hq
   rcases hd with rfl | rfl | ⟨rfl, rfl⟩
   · have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even m q hv hp e
     obtain ⟨⟨_, _, hm⟩, F, _, hF, hcard, ⟨e'⟩⟩ := h

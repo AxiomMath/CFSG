@@ -19,7 +19,7 @@ theorem mem_scalars_of_commutes (ρ : Representation (ZMod 2) SL(3, F) U)
     (hker : ∀ x : SL(3, F), ρ x = 1 → x ∈ scalars 3 F) {y : SL(3, F)}
     (hy : ∀ w : SL(3, F), ρ y * ρ w = ρ w * ρ y) : y ∈ scalars 3 F := by
   have : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3) le_rfl
   have hcen : ∀ w : SL(3, F), y * w * y⁻¹ * w⁻¹ ∈ Subgroup.center SL(3, F) := by
     intro w
     refine scalars_le_center 3 F (hker _ ?_)

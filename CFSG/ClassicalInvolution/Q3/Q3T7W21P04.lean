@@ -44,9 +44,9 @@ theorem Hyp21.centralizer_t_le_sigmaNorm (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W
     rwa [hgt] at this
   have h1 : conjSub g J ∈ dComp Ω J :=
     T7A.mem_dComp_of_mem_kPerp
-      (Q3T7M.mem_kPerp_of_twin (Q3T7.modU_toGen3 hΩ) (hΩ.conjInvariant g J hJΩ) hJΩ hJgt h.ht)
+      (Q3T7M.mem_kPerp_of_twin (Q3T6D.hypGen_of_modU hΩ) (hΩ.conjInvariant g J hJΩ) hJΩ hJgt h.ht)
   have h2 : conjSub g J ∈ dComp Ω K := by
-    rwa [T8.dComp_eq_of_mem hK hJd] at h1
+    rwa [T7A.dComp_eq_of_mem hK hJd] at h1
   exact T8.mem_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK hJd h2
 
 theorem Hyp21.oddCore_exactLayer_u_le_sigmaNorm (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W)

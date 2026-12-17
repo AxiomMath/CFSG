@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,28 +13,7 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_zpowers_of_sq {X : Type*} [Group X] {z : X} (h : z * z = 1) :
-    IsPGroup 2 (Subgroup.zpowers z) := by
-  have hz : z ^ 2 = 1 := by rw [sq]; exact h
-  rintro ⟨_, m, rfl⟩
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  show (z ^ m) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]
-
 variable [Finite G]
-
-theorem exists_mem_normalizer_not_mem {Q P : Subgroup G} (hP : IsPGroup 2 P) (hQP : Q ≤ P)
-    (hne : Q ≠ P) : ∃ t ∈ P, t ∈ Subgroup.normalizer (Q : Set G) ∧ t ∉ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : Q.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne ?_
-    exact le_antisymm hQP (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := P) _ hlt
-  obtain ⟨t, htN, htQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQP, Subgroup.mem_subgroupOf] at htN
-  exact ⟨t, t.2, htN, fun h => htQ (Subgroup.mem_subgroupOf.mpr h)⟩
 
 omit [Finite G] in
 theorem mem_of_isSylowTwoOf_of_central {P T : Subgroup G} {z : G} (hz2 : z * z = 1) (hzP : z ∈ P)
@@ -46,7 +26,7 @@ theorem mem_of_isSylowTwoOf_of_central {P T : Subgroup G} {z : G} (hz2 : z * z =
     rw [((hzc g).zpow_right k).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers z' k⟩
   have hP : IsPGroup 2 (Subgroup.zpowers z') :=
-    isPGroup_zpowers_of_sq (Subtype.ext hz2)
+    isPGroup_two_zpowers_of_mul_self (Subtype.ext hz2)
   have h1 : z' ∈ (S : Subgroup _) := hP.le_sylow_of_normal S (Subgroup.mem_zpowers z')
   rw [hS] at h1
   exact Subgroup.mem_subgroupOf.1 h1
@@ -72,7 +52,7 @@ theorem isSylowTwoOf_top {z : G} (hz1 : z ≠ 1) (hz2 : z * z = 1) {T : Subgroup
     rw [Subgroup.relIndex_top_right, hTeq]
     exact S.not_dvd_index
   · exfalso
-    obtain ⟨t, htS, htN, htT⟩ := exists_mem_normalizer_not_mem S.isPGroup hTS hTeq
+    obtain ⟨t, htS, htN, htT⟩ := OddStandard.ChengHeld.exists_mem_normalizer_of_lt S.isPGroup hTS hTeq
     have hconj : ∀ s ∈ T, t * s * t⁻¹ ∈ T := fun s hs => (Subgroup.mem_normalizer_iff.1 htN s).1 hs
     have hconj' : ∀ s ∈ T, t⁻¹ * s * t ∈ T := fun s hs => by
       have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ htN) s).1 hs

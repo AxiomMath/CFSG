@@ -85,7 +85,7 @@ theorem mul_card_lt_card_of_surjective {A Γ : Type*} [Group A] [Finite A] [Grou
     have h1 : Nat.card (F.comp Y.subtype).ker * Nat.card (F.comp Y.subtype).range = Nat.card Y :=
       Subgroup.card_ker_mul_card_range (F.comp Y.subtype)
     have h2 : (F.comp Y.subtype).range = Y.map F := by
-      ext z; simp [MonoidHom.mem_range, Subgroup.mem_map]
+      ext z; simp [Subgroup.mem_map]
     have h3 : Nat.card (F.comp Y.subtype).ker ≤ Nat.card F.ker := by
       have hinj : Function.Injective
           (fun x : (F.comp Y.subtype).ker => (⟨(x : Y).1, x.2⟩ : F.ker)) := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Center
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5CoverAct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Mono3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -71,7 +72,7 @@ theorem asc82Tab5_f53_of (hS : Asc82SchurU43) :
       rw [show (z' : G) = z from hz'val]
     rw [hzz]; exact hz'
   have hφz'_center : ψb zP ∈ Subgroup.center ↥Pb :=
-    t5_map_center_le_center (ψb : ↥P →* ↥Pb) hψb_surj
+    map_center_le_center_of_surjective (ψb : ↥P →* ↥Pb) hψb_surj
       (Subgroup.mem_map_of_mem (ψb : ↥P →* ↥Pb) hzP_center)
   have hφz_cent : ∀ y ∈ Pb, φz' * y = y * φz' := by
     intro y hy
@@ -140,7 +141,7 @@ theorem asc82Tab5_f53_of (hS : Asc82SchurU43) :
     · intro a ha
       obtain ⟨a', ha'c, ha'v⟩ := Subgroup.mem_map.mp ha
       have hψa_cent : ψb a' ∈ Subgroup.center ↥Pb :=
-        t5_map_center_le_center (ψb : ↥P →* ↥Pb) hψb_surj
+        map_center_le_center_of_surjective (ψb : ↥P →* ↥Pb) hψb_surj
           (Subgroup.mem_map_of_mem (ψb : ↥P →* ↥Pb) ha'c)
       have hxcent : ∀ y ∈ Pb, ((ψb a' : ↥Pb) : (omgGroup hQ)) * y =
           y * ((ψb a' : ↥Pb) : (omgGroup hQ)) := by

@@ -24,7 +24,7 @@ theorem g101Hyp_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) {T L V : Su
   obtain ⟨k, hk, hkN, hkY⟩ := L128P.exists_conjugate_eq hs.hyp hs.v1 hg hgN
   obtain ⟨hTW, hTZ⟩ := L128P.T_le_normalizer_w128_F4 h1222 h12213 hs
   rw [hkY _ hTW, hkY _ hTZ]
-  exact (twelve_three_of_eq S ⟨hk, hkN⟩ (L128P.uA_eq_F4 h1222 hs) D
+  exact (L128A.g111_of_eq S ⟨hk, hkN⟩ (L128P.uA_eq_F4 h1222 hs) D
     (L128P.four_lt_relIndex_F4 h1222 h12213 hs) ha haV₁).toG101Hyp
 
 end L14312

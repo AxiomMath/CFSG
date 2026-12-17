@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,11 +21,11 @@ theorem noSL25Norm_sub {G : Type} [Group G] [Finite G] {L T B : Subgroup G}
   have hT' : IsSylowTwoOf (T.subgroupOf L) (⊤ : Subgroup ↥L) := isSylowTwoOf_top_subgroupOf hT
   have hD' : IsSL25Group ↥(B.subgroupOf L) :=
     hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBL).symm
-  exact h _ _ hT' (subgroupOf_le_normalizer hTB) hD'
+  exact h _ _ hT' (subgroupOf_le_normalizer_subgroupOf hTB) hD'
 
 theorem not_isAlt_five_of_sl25 {X : Type} [Group X] [Finite X] (hD : IsSL25Group X)
     (h : IsAlt 5 X) : False := by
-  have h1 := A314.card_isAlt_five h
+  have h1 := H13.L32A.C.card_of_isAlt_five h
   have h2 := hD.card
   omega
 
@@ -52,7 +53,7 @@ theorem not_ext_e16_a5_of_sl25 {X : Type} [Group X] [Finite X] (hD : IsSL25Group
     (h : IsExt X (fun V _ => IsE2 4 V) (fun Y _ => IsAlt 5 Y)) : False := by
   obtain ⟨V, hVn, hV, hY⟩ := h
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-  rw [card_of_isElemAbelianOfRank hV, A314.card_isAlt_five hY, hD.card] at h1
+  rw [He16.card_isElemAbelianOfRank hV, H13.L32A.C.card_of_isAlt_five hY, hD.card] at h1
   omega
 
 theorem not_a312Case_of_sl25 {G : Type} [Group G] [Finite G] {T B L : Subgroup G}
@@ -114,7 +115,7 @@ theorem not_a312Case_of_sl25 {G : Type} [Group G] [Finite G] {T B L : Subgroup G
     subst hp5
     obtain ⟨V, hVn, hV, hY⟩ := hBext
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-    rw [card_of_isElemAbelianOfRank hV, card_isSL2_five hY, hcard] at h1
+    rw [He16.card_isElemAbelianOfRank hV, card_isSL2_five hY, hcard] at h1
     omega
   ·
     exact A314.excl_alt_self (by norm_num) (by norm_num) h.1 hA
@@ -167,7 +168,7 @@ theorem not_a312Case_of_sl25 {G : Type} [Group G] [Finite G] {T B L : Subgroup G
     · obtain ⟨V, hVn, hV, hY⟩ := hB
       obtain ⟨Z, E, hZ4, -, hE, -, -, hZE⟩ := hV
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-      rw [A314.card_isAlt_five hY, hcard] at h1
+      rw [H13.L32A.C.card_of_isAlt_five hY, hcard] at h1
       have hVc : Nat.card ↥V = 32 := by omega
       have hEc : Nat.card ↥E = 32 := by rw [hE.2]; norm_num
       have hEtop : E = ⊤ := Subgroup.eq_top_of_card_eq E (by rw [hEc, hVc])

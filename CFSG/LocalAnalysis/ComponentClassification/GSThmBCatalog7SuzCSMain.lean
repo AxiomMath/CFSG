@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.OddStandard.GlueL34
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.Sporadic.SuzOddCore.CTIComponents
 public import CFSG.Sporadic.SuzOddCore.SmallAut
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -15,23 +19,6 @@ namespace CFSG.ComponentClassification.CatFactsL4U4
 namespace SuzCS
 
 open CFSG CFSG.LocalCores CFSG.Sporadic.SuzOddCore CFSG.Monster.B.Co2 CFSG.Certificates Subgroup
-
-theorem suzAutModel :
-    CFSG.Sporadic.SmallOddCore.AutModel suzM suzT where
-  le := suzM_le_suzT
-  conj_mem := fun _ hx _ hp => suzT_conj_mem_suzM hx hp
-  surj := fun α => by
-    obtain ⟨t, ht⟩ := suzConjT_bijective.2 α
-    refine ⟨t, t.2, fun p => ?_⟩
-    rw [← ht, suzConjT_apply]
-  inj := fun x hx hc => by
-    have h1 : suzConjT ⟨x, hx⟩ = suzConjT 1 := by
-      refine MulEquiv.ext fun m => Subtype.ext ?_
-      rw [suzConjT_apply, map_one, MulAut.one_apply]
-      show x * (m : Equiv.Perm (Fin 1782)) * x⁻¹ = m
-      rw [hc m m.2]
-      group
-    exact congrArg Subtype.val (suzConjT_injective h1)
 
 theorem model
     {i : ℕ} (hi : i < 4) {G' J R : Subgroup (Equiv.Perm (Fin 1782))} {τ : Equiv.Perm (Fin 1782)}
@@ -54,7 +41,7 @@ theorem model
     exact fun x hx => ⟨hMG' hx.2, hx.1⟩
   have hB := isComponent_subgroupOf_of_le hJE hEY hJc
   have hBcard : Nat.card (J.subgroupOf (invE i) ⧸ center (J.subgroupOf (invE i))) = 20160 := by
-    rw [card_quotient_center_equiv (Subgroup.subgroupOfEquivOfLe hJE)]
+    rw [card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe hJE)]
     exact hJcard
   have hEM : invE i ≤ suzM := by
     rw [invE_eq_centM hi]
@@ -70,7 +57,7 @@ theorem model
       rw [card_invE (i := 0) (by norm_num)]
       rfl
     have hS : Nat.card S = 2 ^ 9 := by
-      rw [Sylow.card_eq_multiplicity, hE0, factorization_eq_of Nat.prime_two
+      rw [Sylow.card_eq_multiplicity, hE0, CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_two
         (show 161280 = 2 ^ 9 * 315 by norm_num) (by norm_num)]
     set S' := (S : Subgroup (invE 0)).map (invE 0).subtype
     have hS'c : Nat.card S' = 2 ^ 9 := by
@@ -110,7 +97,7 @@ theorem centerSylowSuz :
   have : N.Normal := hNn
   obtain ⟨e⟩ := hN
   set θ : N ≃* suzM := e.trans suzEquivM
-  have hM := suzAutModel
+  have hM := HardMathSupport.Dickson.LocalTwoBalance.suz_autModel
   set ι := hM.embed N θ
   have hι : Function.Injective ι := hM.embed_injective N θ hC
   have hιT : ∀ g, ι g ∈ suzT := hM.embed_mem N θ
@@ -151,8 +138,8 @@ theorem centerSylowSuz :
   have eJ : J ≃* J.map κ := J.equivMapOfInjective κ hκinj
   have hJq : IsQuasisimple (J.map κ) := isQuasisimple_of_mulEquiv eJ hstd.1
   have hJcard : Nat.card (J.map κ ⧸ center (J.map κ)) = 20160 := by
-    rw [← card_quotient_center_equiv eJ]
-    exact CFSG.OddStandard.GlueL34.card_eq_of_lieModel_psl34 hJ
+    rw [← card_quotient_center_congr eJ]
+    exact Blueprint.LieModel.card_psl_three_four hJ
   have hJY : J.map κ ≤ G' ⊓ centralizer {suzInv i} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨⟨j, rfl⟩, ?_⟩

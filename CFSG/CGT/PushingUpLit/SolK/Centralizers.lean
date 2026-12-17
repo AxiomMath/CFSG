@@ -37,7 +37,7 @@ theorem theta_eq_one_of_pCore {x : G} {l : ℕ} (hl : S.HasLen x l) (hl2 : l ≠
   let K : Subgroup ↥M := T0.subgroupOf M
   have hmemK : ∀ m : ↥M, m ∈ K ↔ (m : G) ∈ T0 := fun m => Iff.rfl
   have hK2 : IsPGroup 2 ↥K :=
-    (isPGroup_pCoreOf' C1).of_equiv (Subgroup.subgroupOfEquivOfLe hT0M).symm
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C1).of_equiv (Subgroup.subgroupOfEquivOfLe hT0M).symm
   set N : Subgroup (Perm (Fin (2 * n + 1))) := K.map S.θ with hN
   have hN2 : IsPGroup 2 N := hK2.map S.θ
   have hNI : N ≤ setStab I := by
@@ -94,7 +94,7 @@ theorem pCoreOf_centralizer_le_of_len (hT : TightData S) {x : G} {l : ℕ} (hl :
       pCoreOf 2 M := by
   intro t ht
   obtain ⟨htM, hθ⟩ := S.theta_eq_one_of_pCore hl hl2 hl4 ht
-  obtain ⟨j, hj⟩ := isPGroup_pCoreOf' (M ⊓ Subgroup.centralizer
+  obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (M ⊓ Subgroup.centralizer
     ((Subgroup.zpowers x : Subgroup G) : Set G)) ⟨t, ht⟩
   exact hT.ker_two ⟨t, htM⟩ hθ ⟨j, by simpa using congrArg Subtype.val hj⟩
 
@@ -117,7 +117,7 @@ theorem conj_le_of_len (hchar : IsCharTwoType G) (hT : TightData S) {x y g : G}
   have hY := (S.centralizer_eq_of_len hchar hT hyQ hy1 hl' hl2' hl4').1
   set H : Subgroup G := Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) with hH
   set P : Subgroup G := (pCoreOf 2 M).map (MulAut.conj g).toMonoidHom with hP
-  have hP2 : IsPGroup 2 P := (isPGroup_pCoreOf' M).map _
+  have hP2 : IsPGroup 2 P := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map _
   have hQH : ∀ q ∈ pCoreOf 2 M, q ∈ Subgroup.centralizer
       ((Subgroup.zpowers x : Subgroup G) : Set G) := fun q hq =>
     mem_centralizer_zpowers_iff.2 (mul_inv_eq_iff_eq_mul.2 (hT.abelian q hq x hxQ))

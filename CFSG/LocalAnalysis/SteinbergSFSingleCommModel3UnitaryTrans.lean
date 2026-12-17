@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherOrthogonality
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherOuterNormalizer
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -13,32 +14,6 @@ open Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFl
 open scoped Pointwise
 
 variable {m : ℕ} {F' : Type} [Field F']
-
-theorem model3U4_two_le (hF' : UnitaryFieldData 2 m F') : 2 ≤ 2 ^ m := by
-  have h1 : 2 ^ 1 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hF'.one_le
-  simpa using h1
-
-theorem model3U4_card_group {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) :
-    Nat.card (unitarySU p f K 3) = (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
-  have := h.finite
-  have hsymm : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).IsSymm :=
-    gramForm_isSymm h (by simp [Matrix.map_one])
-  have hsep : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).SeparatingLeft :=
-    gramForm_separatingLeft h (by simp)
-  have hSU := (CFSG.LinearGroups.unitary_full_group_order h hsymm hsep
-    (Module.finrank_fin_fun K) (by norm_num)).2.1
-  rw [unitarySU_eq_gramSU h, card_gramSU]
-  have hprod : ∏ i ∈ Finset.Icc 2 3, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) =
-      (((p ^ f : ℕ) : ℤ) ^ 2 - 1) * (((p ^ f : ℕ) : ℤ) ^ 3 + 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
-    ring
-  rw [hprod] at hSU
-  have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ h.prime.pos
-  have hq2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ hq
-  zify [hq2]
-  rw [hSU]
-  norm_num
-  ring
 
 theorem model3U4_trans (hF' : UnitaryFieldData 2 m F')
     (L M : isotropicLines hF' 3) : ∃ g : unitarySU 2 m F' 3, g • L = M :=
@@ -104,7 +79,7 @@ theorem model3U4_finite_omega (hF' : UnitaryFieldData 2 m F') :
 
 theorem model3U4_card_group_ne (hF' : UnitaryFieldData 2 m F') :
     Nat.card ↥(unitarySU 2 m F' 3) ≠ 0 := by
-  rw [model3U4_card_group hF']
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hF']
   have h1 : (2 ^ m) ^ 2 - 1 ≠ 0 := (model3U4_sub_pos hF').ne'
   exact mul_ne_zero (mul_ne_zero (by positivity) h1) (Nat.succ_ne_zero _)
 
@@ -135,7 +110,7 @@ theorem model3U4_card_stab (hF' : UnitaryFieldData 2 m F') {L : Submodule F' (Fi
   have hidx : (MulAction.stabilizer ↥(unitarySU 2 m F' 3) L).index = (2 ^ m) ^ 3 + 1 := by
     rw [MulAction.index_stabilizer, model3U4_orbit_omega hF' hL, model3U4_ncard_omega hF']
   have hcard := Subgroup.card_mul_index (H := MulAction.stabilizer ↥(unitarySU 2 m F' 3) L)
-  rw [hidx, model3U4_card_group hF'] at hcard
+  rw [hidx, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hF'] at hcard
   exact Nat.eq_of_mul_eq_mul_right (by positivity) hcard
 
 theorem model3U4_orbit_two {L M : Submodule F' (Fin 3 → F')} (hF' : UnitaryFieldData 2 m F')
@@ -206,7 +181,7 @@ theorem model3U4_fac (hF' : UnitaryFieldData 2 m F') :
     rcases (Nat.prime_two.dvd_mul).1 h with h1 | h1
     · exact model3U4_not_two_dvd hF' h1
     · exact model3U4_not_two_dvd_cube hF' h1
-  rw [mul_assoc, Nat.factorization_mul hq (mul_ne_zero hA hB), Finsupp.add_apply,
+  rw [mul_assoc, Nat.factorization_mul hq (mul_ne_zero hA hB), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, ← pow_mul,
     Nat.factorization_pow_self Nat.prime_two]
 
@@ -216,7 +191,7 @@ theorem model3U4_card_sylow (hF' : UnitaryFieldData 2 m F')
   have := model3U4_finite_group hF'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := Sylow.card_eq_multiplicity R
-  rw [model3U4_card_group hF', model3U4_fac hF'] at h1
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hF', model3U4_fac hF'] at h1
   refine h1.trans ?_
   rw [← pow_mul]
 
@@ -289,15 +264,6 @@ theorem model3U4_cover (hF' : UnitaryFieldData 2 m F') (R : Sylow 2 ↥(unitaryS
     exact ⟨hM', fun h => hM'L (Set.mem_singleton_iff.1 h)⟩
   obtain ⟨g, -, hg⟩ := hmem
   exact ⟨(g : ↥(unitarySU 2 m F' 3)), g.2, hg⟩
-
-theorem model3_unitary_transitive (hF' : UnitaryFieldData 2 m F')
-    (R : Sylow 2 ↥(unitarySU 2 m F' 3)) {L : Submodule F' (Fin 3 → F')}
-    (hL : L ∈ isotropicLines hF' 3)
-    (hfix : ∀ g ∈ (R : Subgroup ↥(unitarySU 2 m F' 3)), g • L = L)
-    {M M' : Submodule F' (Fin 3 → F')} (hM : M ∈ isotropicLines hF' 3)
-    (hM' : M' ∈ isotropicLines hF' 3) (hML : M ≠ L) (hM'L : M' ≠ L) :
-    ∃ g ∈ (R : Subgroup ↥(unitarySU 2 m F' 3)), g • M = M' := by
-  exact model3U4_cover hF' R hL hfix hM hM' hML hM'L
 
 end SingleCommParts
 

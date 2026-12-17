@@ -112,14 +112,14 @@ theorem exists_equiv_of_mulEquiv_alt {α β : Type*} [Fintype α] [DecidableEq �
   rw [← h4, Equiv.symm_apply_apply]
 
 theorem exists_support_of_mulEquiv_fixAlt {r k : ℕ} {τ : Perm (Fin r)} {Y : Type*} [Fintype Y]
-    [DecidableEq Y] (hk : 7 ≤ k) (hY : Fintype.card Y = k) (hτk : r - τ.support.card = k)
+    [DecidableEq Y] (hk : 7 ≤ k) (hY : Fintype.card Y = k) (hτk : r - τ.supportFinset.card = k)
     (Φ : alternatingGroup Y ≃* fixAlt τ) (DY : Finset Y) :
-    ∃ DN : Finset (Fin r), DN.card = DY.card ∧ DN ⊆ τ.supportᶜ ∧
+    ∃ DN : Finset (Fin r), DN.card = DY.card ∧ DN ⊆ τ.supportFinsetᶜ ∧
       ∀ g : alternatingGroup Y, (∀ y ∉ DY, (g : Perm Y) y = y) →
         ∀ ω ∉ DN, (((Φ g : fixAlt τ) : alternatingGroup (Fin r)) : Perm (Fin r)) ω = ω := by
   classical
   obtain ⟨φ, hφ⟩ := exists_fixAlt_equiv τ
-  have hcard : Fintype.card ↥(τ.supportᶜ : Finset (Fin r)) = k := by
+  have hcard : Fintype.card ↥(τ.supportFinsetᶜ : Finset (Fin r)) = k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hτk]
   obtain ⟨ε, hε⟩ := exists_equiv_of_mulEquiv_alt hY hcard hk (Φ.trans φ.symm)
   have hΦ : ∀ g : alternatingGroup Y,
@@ -138,7 +138,7 @@ theorem exists_support_of_mulEquiv_fixAlt {r k : ℕ} {τ : Perm (Fin r)} {Y : T
     exact w.2
   · intro g hg ω hω
     rw [hΦ]
-    by_cases hωF : ω ∈ (τ.supportᶜ : Finset (Fin r))
+    by_cases hωF : ω ∈ (τ.supportFinsetᶜ : Finset (Fin r))
     · have h1 : ε.symm ⟨ω, hωF⟩ ∉ DY := by
         intro h
         apply hω

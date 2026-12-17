@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -166,23 +167,19 @@ theorem CentralExt.toZ_one : X.toZ 1 = X.ζ := by
   have h10 : (1 : ZMod 2) ≠ 0 := by decide
   simp [CentralExt.toZ, h10]
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem CentralExt.toZ_central (a : ZMod 2) (e : E) : X.toZ a * e = e * X.toZ a := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · simp [X.toZ_zero]
   · rw [X.toZ_one]
     exact X.central e
 
 theorem CentralExt.toZ_add (a b : ZMod 2) : X.toZ (a + b) = X.toZ a * X.toZ b := by
   have h11 : (1 : ZMod 2) + 1 = 0 := by decide
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
     simp [X.toZ_zero, X.toZ_one, h11, X.sq]
 
 theorem CentralExt.toZ_inj {a b : ZMod 2} (h : X.toZ a = X.toZ b) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · rfl
   · rw [X.toZ_zero, X.toZ_one] at h
     exact absurd h.symm X.ne_one
@@ -277,7 +274,7 @@ theorem kap_eq (hT : T.Good x) (hxt : ∀ i, X.φ (xt i) = x i) {v : ℕ} (hv : 
       rw [h1] at ha
       exact (X.toZ_inj (ha.symm.trans X.toZ_zero.symm)).symm
     · simp only [h1, ↓reduceIte]
-      rcases zmod_two_cases a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · exact absurd (ha.trans X.toZ_zero) h1
       · rfl
   rw [hc]
@@ -314,9 +311,6 @@ theorem step_eq (hT : T.Good x) (hxt : ∀ i, X.φ (xt i) = x i) {v : ℕ} (hv :
     unfold kap at hk
     rw [← hk]
     group
-
-theorem step_lt_of (hT : T.Good x) {v : ℕ} (hv : v < T.nV) (l : Letter) : T.step v l < T.nV :=
-  hT.step_lt hv l
 
 theorem telescope (hT : T.Good x) (hxt : ∀ i, X.φ (xt i) = x i) {v : ℕ} (hv : v < T.nV)
     (w : List Letter) :
@@ -550,3 +544,23 @@ theorem exists_section (hT : T.Good x) (hxt : ∀ i, X.φ (xt i) = x i)
 end Sect
 
 end CFSG.QuasithinUnique.Ch1.M22Cover
+
+end
+
+namespace CFSG.KC.LQT.Cov.Eqns
+open CFSG.QuasithinUnique.Ch1.M22Cover
+
+public theorem _root_.CFSG.KC.LQT.Cov.H.eqnsH_fo_val_of_lt {i : ℕ} (hi : i < 3) : ((fo i : Fin 3) : ℕ) = i :=
+  Nat.mod_eq_of_lt hi
+
+end CFSG.KC.LQT.Cov.Eqns
+
+namespace CFSG.QuasithinUnique.Ch1.HSCover
+open CFSG.QuasithinUnique.Ch1.M22Cover
+
+public theorem _root_.CFSG.QuasithinUnique.Ch1.M22Cover.fo_val (i : Fin 3) : fo (i : ℕ) = i := by
+  ext
+  simp only [fo]
+  exact Nat.mod_eq_of_lt i.2
+
+end CFSG.QuasithinUnique.Ch1.HSCover

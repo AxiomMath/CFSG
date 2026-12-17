@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofU4Outer
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Outer
 import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofU4
 import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem outer_case_any {n : ℕ} (hn1 : 1 ≤ n) {α : MulAut (projSU 4 2 n)} (h
   have hYs : IsSimpleGroup Y :=
     (CFSG.RankThree.PartOne.KFU.projEquivOfBot
       (CFSG.RankThree.PartOne.KFU.scalars_subgroupOf_eq_bot hK₀ (by norm_num)
-        (Res417Six.gcd_four_two_pow_add_one hf₀))).symm.isSimpleGroup
+        (gcd_four_two_pow_add_one hf₀))).symm.isSimpleGroup
   set fφ := primeFormFieldHom hU hC φ
   set σS := primeFormFieldSU hU hC φ
   set cH := primeFormConjHom hU ((1 : GL (Fin 4) (GaloisField 2 (2 * n))) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S136o
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136m
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_conf1366_F4 (h1222 : Stmt12_2_2_F4)
     le_inf hKG Subgroup.le_normalizer, inf_le_right,
     S.isSylowTwoOf_Tv_inf_F4 h1222 h517 h37 h38 hK, ⟨S.a_mem_Tv, S.a_mem_Gv, haN⟩,
     ⟨hzTv, hzGv, hzN⟩, S.a_sq, S.z_sq, fun t ht => ?_, fun t ht => ?_, fun haC => ?_,
-    fun hzC => hzK (le_centralizer_of_mem hzC), S.mul_inv_not_mem_centralizer hKG hLvN hzK,
+    fun hzC => hzK (le_centralizer_of_mem_centralizer hzC), S.mul_inv_not_mem_centralizer hKG hLvN hzK,
     ⟨l, hlK, hl⟩, hLvN hyLv, hyodd, ?_, hyz⟩
   · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (S.comm_a_Tv (Subgroup.mem_inf.mp ht).1)
     rw [← hk]
@@ -98,7 +99,7 @@ theorem exists_conf1366_F4 (h1222 : Stmt12_2_2_F4)
         _ = 1 := by rw [this]; group
     rw [e]
     exact Subgroup.one_mem _
-  · exact S.not_le_centralizer_a hK (le_centralizer_of_mem haC)
+  · exact S.not_le_centralizer_a hK (le_centralizer_of_mem_centralizer haC)
   · rw [S.Lv_comm_a hyLv, mul_inv_cancel]
     exact Subgroup.one_mem _
 

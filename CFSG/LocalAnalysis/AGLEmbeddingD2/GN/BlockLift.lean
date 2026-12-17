@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.G
 public import CFSG.Quasithin.Background.B6Defs
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBlockLiftBasic
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -18,32 +25,6 @@ section OddGeneration
 
 variable {G : Type*} [Group G]
 
-private theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
-
-private theorem le_normalizer_of_forall_conj_mem {S M : Subgroup G}
-    (h : ∀ g ∈ S, ∀ x ∈ M, g * x * g⁻¹ ∈ M) : S ≤ Subgroup.normalizer (M : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h g hg y, fun hy => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
-private theorem conj_mem_closure {S : Set G} {g : G}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S) {k : G} (hk : k ∈ Subgroup.closure S) :
-    g * k * g⁻¹ ∈ Subgroup.closure S := by
-  induction hk using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]; exact (Subgroup.closure S).mul_mem hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]; exact (Subgroup.closure S).inv_mem hx
-
 theorem le_normalizer_of_closure_odd {S K : Subgroup G}
     (hK : K ≤ Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)})
     (h : ∀ g ∈ S, ∀ x ∈ K, Odd (orderOf x) → g * x * g⁻¹ ∈ K) :
@@ -51,7 +32,7 @@ theorem le_normalizer_of_closure_odd {S K : Subgroup G}
   have hcl : Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)} ≤ K :=
     (Subgroup.closure_le K).2 fun x hx => hx.1
   have key : ∀ g ∈ S, ∀ k ∈ K, g * k * g⁻¹ ∈ K := fun g hg k hk =>
-    hcl (conj_mem_closure (fun x hx => hK (h g hg x hx.1 hx.2)) (hK hk))
+    hcl (conj_mem_closure_of (fun x hx => hK (h g hg x hx.1 hx.2)) (hK hk))
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro y
@@ -59,31 +40,19 @@ theorem le_normalizer_of_closure_odd {S K : Subgroup G}
   have := key g⁻¹ (S.inv_mem hg) _ hy
   simpa [mul_assoc] using this
 
-private theorem exists_pow_two_odd [Finite G] (h : G) : ∃ a : ℕ, Odd (orderOf (h ^ 2 ^ a)) := by
-  set a := (orderOf h).factorization 2 with ha
-  refine ⟨a, ?_⟩
-  have hmodd : Odd (orderOf h / 2 ^ a) := by
-    have : ¬ 2 ∣ orderOf h / 2 ^ a := Nat.not_dvd_ordCompl Nat.prime_two (orderOf_pos h).ne'
-    exact Nat.odd_iff.mpr (by omega)
-  have : orderOf (h ^ 2 ^ a) = orderOf h / 2 ^ a := by
-    rw [orderOf_pow' _ (by positivity)]
-    have hg : Nat.gcd (orderOf h) (2 ^ a) = 2 ^ a := Nat.gcd_eq_right (Nat.ordProj_dvd _ _)
-    rw [hg]
-  rw [this]; exact hmodd
-
 theorem le_closure_odd_of_twoResidual_eq [Finite G] {K : Subgroup G} (h : twoResidual K = K) :
     K ≤ Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)} := by
   set M : Subgroup G := Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)} with hM
   have hMK : M ≤ K := (Subgroup.closure_le K).2 fun x hx => hx.1
   have hgen : ∀ g ∈ K, ∀ x ∈ {x : G | x ∈ K ∧ Odd (orderOf x)}, g * x * g⁻¹ ∈ M := fun g hg x hx =>
     Subgroup.subset_closure ⟨K.mul_mem (K.mul_mem hg hx.1) (K.inv_mem hg), by
-      rw [orderOf_conj_eq]; exact hx.2⟩
+      rw [Monster.GMS.orderOf_conj_aux]; exact hx.2⟩
   have hKM : K ≤ Subgroup.normalizer (M : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    refine ⟨fun hy => conj_mem_closure (hgen g hg) hy, fun hy => ?_⟩
-    have := conj_mem_closure (hgen g⁻¹ (K.inv_mem hg)) hy
+    refine ⟨fun hy => conj_mem_closure_of (hgen g hg) hy, fun hy => ?_⟩
+    have := conj_mem_closure_of (hgen g⁻¹ (K.inv_mem hg)) hy
     simpa [mul_assoc] using this
   have h2 : ∀ y ∈ K, ∃ k : ℕ, y ^ 2 ^ k ∈ M := by
     intro y hy
@@ -176,7 +145,7 @@ theorem commutator_le_commutator_commutator_of_odd [Finite G] {R K : Subgroup G}
             rw [IsPGroup.iff_card]
             exact ⟨e, by rw [Nat.card_zpowers, hordq]⟩
           have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent q hq
-            (Subgroup.zpowers x) R hAp (not_dvd_card_of_isPGroup_two hq hq2 hR) (hAK.trans hKR)
+            (Subgroup.zpowers x) R hAp (ggNot_dvd_card_of_isPGroup_two hq hq2 hR) (hAK.trans hKR)
           intro r hr
           have h1 : ⁅r, x⁆ ∈ (⁅R, Subgroup.zpowers x⁆ : Subgroup G) :=
             Subgroup.commutator_mem_commutator hr (Subgroup.mem_zpowers x)
@@ -242,7 +211,7 @@ theorem conj_mem_of_isSubnormal_of_pGroup {N S : Subgroup G} [N.Normal] (hN : Is
     have heM : n * x * n⁻¹ * x⁻¹ ∈ M := M.mul_mem hyM (M.inv_mem hxM)
     refine mem_of_odd_eq_two_mul (N := S) (x := n * x * n⁻¹) (o := n * x * n⁻¹ * x⁻¹) (c := x)
       (hMN hyM) (hMN heM) hx (by group) ?_ (exists_orderOf_two_pow hN heN)
-    rw [orderOf_conj_eq]; exact hodd
+    rw [Monster.GMS.orderOf_conj_aux]; exact hodd
 
 end Subnormal
 
@@ -274,10 +243,6 @@ end SubnormalSubgroup
 section Setting
 
 variable {X : Type} [Group X] {T : Subgroup X}
-
-theorem normal_pCoreOf_top : (pCoreOf 2 (⊤ : Subgroup X)).Normal :=
-  Subgroup.normalizer_eq_top_iff.1
-    (top_le_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 ⊤))
 
 theorem normal_gnV (T : Subgroup X) : (gnV T).Normal := Subgroup.normalClosure_normal
 
@@ -342,13 +307,13 @@ variable [Finite X]
 
 theorem omegaOneCenterOf_le_pCoreOf (hX : GNSetting X T) :
     omegaOneCenterOf T ≤ pCoreOf 2 (⊤ : Subgroup X) :=
-  omegaOneCenterOf_le_pCoreOf_of_le hX.charTwo (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow)
+  omegaOneCenterOf_le_pCoreOf_of_le hX.charTwo (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow)
 
 theorem gnV_le_pCoreOf (hX : GNSetting X T) : gnV T ≤ pCoreOf 2 (⊤ : Subgroup X) :=
-  gnV_le_pCoreOf_of_le hX.charTwo (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow)
+  gnV_le_pCoreOf_of_le hX.charTwo (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow)
 
 theorem pCoreOf_le_gnC (hX : GNSetting X T) : pCoreOf 2 (⊤ : Subgroup X) ≤ gnC T :=
-  pCoreOf_le_gnC_of_le (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow)
+  pCoreOf_le_gnC_of_le (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow)
 
 end Setting
 
@@ -388,7 +353,7 @@ theorem centralizer_quot_inf_le (hX : GNSetting X T) :
       exact ⟨1, by rw [Nat.card_zpowers, hxo]; simp⟩
     have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp
       (Subgroup.zpowers x) (pCoreOf 2 (⊤ : Subgroup X)) hAp
-      (not_dvd_card_of_isPGroup_two hp hp2 hQ2) Subgroup.le_normalizer_of_normal
+      (ggNot_dvd_card_of_isPGroup_two hp hp2 hQ2) Subgroup.le_normalizer_of_normal
     have hQAV := le_gnD_iff.1 (hAR.trans inf_le_left)
     have hAC : Subgroup.zpowers x ≤ gnC T := hAR.trans inf_le_right
     have hbot : ⁅pCoreOf 2 (⊤ : Subgroup X), Subgroup.zpowers x⁆ = ⊥ := by
@@ -470,7 +435,7 @@ theorem blockU_le_commutator_of_le_pCoreOf {W : Subgroup X} [W.Normal]
   have hZK : blockZ K ≤ K := inf_le_left.trans hUK
   have hW : ⁅W, K⁆ ⊔ blockZ K = blockU K := by
     rcases hshort.2.2.2.2.2 (⁅W, K⁆ ⊔ blockZ K) le_sup_right (sup_le hAU inf_le_left)
-        (fun y hy => mem_normalizer_sup (hKA hy) (hKZ hy)) with h | h
+        (fun y hy => mem_normalizer_sup' (hKA hy) (hKZ hy)) with h | h
     · exact absurd (le_sup_left.trans h.le) hAZ
     · exact h
   have hUV : ⁅blockU K, K⁆ ≤ ⁅W, K⁆ := by
@@ -564,7 +529,7 @@ theorem gnC_le_normalizer_of_isBlock2_q (hX : GNSetting X T) (hQH : pCoreOf 2 (�
   · have e : g * x * g⁻¹ = (g * x * g⁻¹ * x⁻¹) * x := by group
     rw [e]
     exact Subgroup.mul_mem _ hrN (Subgroup.le_normalizer hx)
-  · rw [orderOf_conj_eq]; exact hodd
+  · rw [Monster.GMS.orderOf_conj_aux]; exact hodd
 
 theorem le_normal_of_block_q (hX : GNSetting X T) (hQH : pCoreOf 2 (⊤ : Subgroup X) ≤ H)
     (hK : IsBlock2 H K)
@@ -575,7 +540,7 @@ theorem le_normal_of_block_q (hX : GNSetting X T) (hQH : pCoreOf 2 (⊤ : Subgro
 @[expose] def IsChiBlockGN {G : Type*} [Group G] (H L : Subgroup G) : Prop :=
   IsBlock2 H L ∧ ((∃ n : ℕ, 1 < n ∧ IsLin2Type L n) ∨ ∃ m : ℕ, Odd m ∧ 3 ≤ m ∧ IsAltType L m)
 
-private theorem isSubnormal_comap {X Y : Type*} [Group X] [Group Y] {A B : Subgroup Y}
+public theorem isSubnormal_comap {X Y : Type*} [Group X] [Group Y] {A B : Subgroup Y}
     (h : IsSubnormal A B) (f : X →* Y) : IsSubnormal (A.comap f) (B.comap f) :=
   h.comap f
 
@@ -639,7 +604,7 @@ theorem commutator_gnImg_eq_bot_q (hX : GNSetting X T) (hQH : pCoreOf 2 (⊤ : S
     let Ê : Subgroup X := K ⊓ (N ⊓ gnImg T K).comap (QuotientGroup.mk' (gnC T))
     have hÊK : Ê ≤ K := inf_le_left
     have hKÊ : K ≤ Subgroup.normalizer (Ê : Set X) := by
-      refine le_normalizer_of_forall_conj_mem fun k hk e he => ⟨K.mul_mem (K.mul_mem hk he.1)
+      refine le_normalizer_of_forall_conj fun k hk e he => ⟨K.mul_mem (K.mul_mem hk he.1)
         (K.inv_mem hk), Subgroup.mem_comap.2 ?_⟩
       rw [map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp (hPE (Subgroup.mem_map_of_mem _ hk)) _).mp
@@ -712,7 +677,7 @@ theorem commutator_eq_bot_of_pGroup_q (hX : GNSetting X T) (hQH : pCoreOf 2 (⊤
 
 theorem false_of_block_subnormal (hX : GNSetting X T) (hTH : T ≤ H) (hK : IsChiBlockGN H K)
     (hKC : ¬ K ≤ gnC T) (hsub : IsSubnormal (gnImg T K) ⊤) : False :=
-  false_of_block_subnormal_q hX ((B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans hTH) hK hKC hsub
+  false_of_block_subnormal_q hX ((Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans hTH) hK hKC hsub
 
 end Blocks
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockBase
 import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksChief
 import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockInd
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -130,7 +132,7 @@ theorem dec_aux (h : Setup28 W K S) {V₄ : Subgroup ↥(alternatingGroup (Fin 7
   have huS : s * (x : X)⁻¹ ∈ S := S.mul_mem hs (S.inv_mem hxS)
   refine ⟨huS, fun k hk => ?_⟩
   have hα : A5Ind.indHom W K S h.hN ⟨s * (x : X)⁻¹, huS⟩ = 1 := by
-    refine A5Ind.aut_eq_one (A5Base.perfect_bar h) (Z := Subgroup.center ↥(bar W K)) le_rfl _
+    refine aut_eq_one (A5Base.perfect_bar h) (Z := Subgroup.center ↥(bar W K)) le_rfl _
       fun y => ?_
     obtain ⟨k₀, rfl⟩ := BlocksChief.toBar_surjective W K y
     have hk' : (s * (x : X)⁻¹) * (k₀ : X) * (s * (x : X)⁻¹)⁻¹ ∈ K :=
@@ -183,9 +185,9 @@ theorem conj_S_le (h : Setup28 W K S) (hR : Red28 W K S) {V₄ : Subgroup ↥(al
       have : (y : X) = (k₀ : X) * (x : X) * (k₀ : X)⁻¹ := rfl
       rw [this, conj_pow, hmb]
       group
-    have ha : toBar W K t ^ (2 ^ (ma + mb)) = 1 := A5Base.pow_two_pow_add (A5Base.toBar_pow_two_pow (W := W) hma) mb
+    have ha : toBar W K t ^ (2 ^ (ma + mb)) = 1 := pow_two_pow_add (A5Base.toBar_pow_two_pow (W := W) hma) mb
     have hb : toBar W K y ^ (2 ^ (ma + mb)) = 1 := by
-      have := A5Base.pow_two_pow_add (A5Base.toBar_pow_two_pow (W := W) hyb) ma
+      have := pow_two_pow_add (A5Base.toBar_pow_two_pow (W := W) hyb) ma
       rwa [add_comm] at this
     have hcomm : Commute (toBar W K t)⁻¹ (toBar W K y) := by
       have h1 := Subgroup.mem_center_iff.1 hz (toBar W K t)⁻¹

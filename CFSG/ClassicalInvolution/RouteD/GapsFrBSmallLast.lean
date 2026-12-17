@@ -102,7 +102,7 @@ theorem false_of_bad_class_small {m : ℕ} (hm : m = 5 ∨ m = 7) (c : TCtx p f 
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by sl_idx)) (by sl_idx)
   have hmemz : ∀ a (h : a < m), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < m), 2 ≤ a →
       ∃ b, ∃ hb : b < m, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin m) ⟨b, hb⟩ := by
     intro a h ha
@@ -134,12 +134,12 @@ theorem false_of_bad_class_small {m : ℕ} (hm : m = 5 ∨ m = 7) (c : TCtx p f 
     IsLayerMember.of_not_commutes c hMz hNz (fun h => hNM h.symm) hNc
   obtain ⟨RzM, hRzM, hMR⟩ := hMlayer.exists_fund
   have hN₁z : N₁ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hN₁Ω c.hz.mem (commutes_symm hN₁K)
+    mem_centralizingMembers_of_commutes hN₁Ω c.hz.mem (Commutes.symm hN₁K)
   obtain ⟨WJ, hWJ⟩ := hN₁adj
   have hN₁layer : IsLayerMember c N₁ :=
     IsLayerMember.of_not_commutes c hN₁z (hmemz (m - 3) (by omega) (by omega))
       (fun e => ne_of_linearBlockStandardPair hWJ e.symm)
-      (fun hc' => not_commutes_of_linearBlockStandardPair hWJ (commutes_symm hc'))
+      (fun hc' => not_commutes_of_linearBlockStandardPair hWJ (Commutes.symm hc'))
   obtain ⟨RN, hRN, hN₁R⟩ := hN₁layer.exists_fund
   obtain ⟨g₀, tt, hiso, hsq, hconj, hvt, hdim⟩ := hlift
   have hcount : (Finset.univ.filter fun i : Fin m => tt i.val = 0).card = 1 := by
@@ -200,7 +200,7 @@ theorem false_of_bad_class_small {m : ℕ} (hm : m = 5 ∨ m = 7) (c : TCtx p f 
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by sl_idx)) (by sl_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hQ : (polarBilin (quadOdd m (GaloisField p f))).Nondegenerate :=
     nondegenerate_polarBilin_quadOdd m (GaloisField p f) h2
   have hdimV : Module.finrank (GaloisField p f) (Fin m ⊕ Fin m ⊕ Unit → GaloisField p f) =
@@ -272,7 +272,7 @@ theorem false_of_bad_class_small {m : ℕ} (hm : m = 5 ∨ m = 7) (c : TCtx p f 
     · exact (cq.commutes_iff (hRf (m - 1) (by omega) (by omega))).mpr
         (hMcomm (m - 1) (by omega) (by omega)).symm
     · exact (cq.commutes_iff hRN).mpr
-        ((c.commutes_iff_fund hN₁z hMz hRN hN₁R hMR).mp (commutes_symm hN₁M))
+        ((c.commutes_iff_fund hN₁z hMz hRN hN₁R hMR).mp (Commutes.symm hN₁M))
   have hD : ∀ k, ModelAdj (scalars (GaloisField p f)
       (Fin m ⊕ Fin m ⊕ Unit → GaloisField p f)) ((Rz (m - 3)).map ρ) (Y k) := by
     intro k
@@ -342,7 +342,7 @@ theorem false_of_bad_class_small {m : ℕ} (hm : m = 5 ∨ m = 7) (c : TCtx p f 
       · exact (cq.commutes_iff hRN).mpr
           ((c.commutes_iff_fund hN₁z (hmemz 3 (by omega) (by omega)) hRN hN₁R
             (hRz 3 (by omega) (by omega)).2).mp
-            (commutes_symm (hN₁c 3 (by omega) (by omega))))
+            (Commutes.symm (hN₁c 3 (by omega) (by omega))))
     have hD2Y : ∀ k, Commutes ((Rz 2).map ρ) (Y k) := by
       intro k
       fin_cases k

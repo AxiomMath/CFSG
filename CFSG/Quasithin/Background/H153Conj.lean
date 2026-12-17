@@ -43,7 +43,7 @@ theorem MY_conj {c : S24} (hc : c ∈ AutPerm) :
 theorem KY_conj {c : S24} (hc : c ∈ AutPerm) :
     KY M24g (c • S0) = (KY M24g S0).map (cjS c).toMonoidHom := by
   unfold KY
-  rw [MY_conj hc, pCoreOf_map_of_injective 2 _ (cjS c).injective]
+  rw [MY_conj hc, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 _ (cjS c).injective]
 
 theorem rImg_comp_conj {V : Type*} [CommGroup V] (ρ : ↥M24g →* MulAut V) (c : ↥M24g)
     (A : Subgroup S24) :
@@ -79,7 +79,7 @@ theorem isO23_map (φ : S24 ≃* S24) {G N : Subgroup S24} (h : IsO23' G N) :
     IsO23' (G.map φ.toMonoidHom) (N.map φ.toMonoidHom) := by
   obtain ⟨hNG, hNn, hcore, h3, hmax⟩ := h
   have hcore' : pCoreOf 2 (G.map φ.toMonoidHom) = (pCoreOf 2 G).map φ.toMonoidHom :=
-    pCoreOf_map_of_injective 2 _ φ.injective G
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 _ φ.injective G
   refine ⟨Subgroup.map_mono hNG, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨g, hg, rfl⟩ _ ⟨n, hn, rfl⟩
     exact ⟨g * n * g⁻¹, hNn g hg n hn, by simp⟩

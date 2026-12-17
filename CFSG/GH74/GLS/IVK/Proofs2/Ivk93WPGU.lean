@@ -1,8 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93CovPGU
-public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93PG
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93W
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -71,7 +72,7 @@ theorem q_eq_of_equiv_sl2 (h : Ivk93W x q B) {F : Type} [Field F] [Finite F]
     rw [← Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F]
   have h3 := h.card
   rw [hO, Subgroup.card_bot, mul_one] at h3
-  exact sl2_card_inj h5 h.five (h1.symm.trans h3)
+  exact q_eq_of_card h5 h.five (h1.symm.trans h3)
 
 theorem false_of_quaternion (h : Ivk93W x q B) {M : Type} [Group M] (e : ↥B ≃* M)
     (hM : CFSG.IsQuasisimple M) (φ : QuaternionGroup 2 →* M ⧸ center M)
@@ -165,12 +166,6 @@ theorem ivk93w_sylow_contra {q N : ℕ} (hq : Odd q) (h3 : 3 ≤ q) (hN0 : N ≠
   have := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hN0).1 hdvd
   omega
 
-theorem ivk93w_toNat_five (q : ℕ) : (((q : ℕ) : ℤ) ^ 5 - (-1) ^ 5).toNat = q ^ 5 + 1 := by
-  have : (((q : ℕ) : ℤ) ^ 5 - (-1) ^ 5) = ((q ^ 5 + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [this, Int.toNat_natCast]
-
 theorem ivk93w_dvd_card_psu {p f d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) {K : Type}
     [Field K] (hK : Nat.card K = (p ^ f) ^ 2) (hd : d = 4 ∨ d = 5) :
     ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1) ∣ Nat.card (StatedProj (StatedSU d (p ^ f) K)) := by
@@ -185,7 +180,7 @@ theorem ivk93w_dvd_card_psu {p f d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
   rcases hd with rfl | rfl
   · have hI : Finset.Icc 2 4 = {2, 3, 4} := by decide
     rw [hI, Finset.prod_insert (by simp), Finset.prod_pair (by norm_num : (3 : ℕ) ≠ 4),
-      ivk93cov_toNat_two q (by omega), ivk93cov_toNat_three q, ivk93cov_toNat_four q (by omega)]
+      toNat_sq_sub q (by omega), toNat_cube_sub q, toNat_fourth_sub q (by omega)]
     obtain ⟨c, hc⟩ := hg (Nat.gcd 4 (q + 1)) (Nat.gcd_dvd_right _ _)
     have hgpos : 0 < Nat.gcd 4 (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have : q ^ (4 * (4 - 1) / 2) * ((q ^ 2 - 1) * ((q ^ 3 + 1) * (q ^ 4 - 1))) /
@@ -198,8 +193,8 @@ theorem ivk93w_dvd_card_psu {p f d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
     exact Dvd.intro_left _ rfl
   · have hI : Finset.Icc 2 5 = {2, 3, 4, 5} := by decide
     rw [hI, Finset.prod_insert (by simp), Finset.prod_insert (by simp),
-      Finset.prod_pair (by norm_num : (4 : ℕ) ≠ 5), ivk93cov_toNat_two q (by omega),
-      ivk93cov_toNat_three q, ivk93cov_toNat_four q (by omega), ivk93w_toNat_five q]
+      Finset.prod_pair (by norm_num : (4 : ℕ) ≠ 5), toNat_sq_sub q (by omega),
+      toNat_cube_sub q, toNat_fourth_sub q (by omega), ivk93w_toNat_five q]
     obtain ⟨c, hc⟩ := hg (Nat.gcd 5 (q + 1)) (Nat.gcd_dvd_right _ _)
     have hgpos : 0 < Nat.gcd 5 (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have : q ^ (5 * (5 - 1) / 2) * ((q ^ 2 - 1) * ((q ^ 3 + 1) * ((q ^ 4 - 1) * (q ^ 5 + 1)))) /
@@ -210,15 +205,6 @@ theorem ivk93w_dvd_card_psu {p f d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
       ring
     rw [this]
     exact Dvd.intro_left _ rfl
-
-theorem ivk93w_five_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h3 : p ^ f ≠ 3) :
-    5 ≤ p ^ f := by
-  have hp3 : 3 ≤ p := by
-    have := hp.two_le
-    omega
-  have h1 : 3 ≤ p ^ f := hp3.trans (Nat.le_self_pow (by omega) p)
-  have h2 : p ^ f % 2 = 1 := Nat.odd_iff.mp ((hp.odd_of_ne_two hp2).pow)
-  omega
 
 theorem ivk93w_false_of_bound {p f d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) {K : Type}
     [Field K] (hK : Nat.card K = (p ^ f) ^ 2) (hd : d = 4 ∨ d = 5)

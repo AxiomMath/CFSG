@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2G1Seven
 public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -104,7 +105,7 @@ theorem pCore_hatK_le_center (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen 
   have hCHnormH : H ≤ Subgroup.normalizer
       ((H ⊓ centralizer (conjClosure (U ⊔ V₀) H : Set G)) : Set G) := by
     intro h hh
-    exact mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hh)
+    exact mem_N_CLE (Subgroup.le_normalizer hh)
       (le_normalizer_conjClosure (U ⊔ V₀) H hh)
   have hCHsubNormal : (((H ⊓ centralizer (conjClosure (U ⊔ V₀) H : Set G)).subgroupOf X)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (hXH.trans hCHnormH)
@@ -194,7 +195,7 @@ theorem not_comm_hat (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G) (hS :
     mem_sup_of_normalizes_conj h1 h5 h15 hS c c.g_mem c.g_not hv hn
   rw [Subgroup.mem_centralizer_iff]
   intro i hi
-  exact B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex) hi
+  exact RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex) hi
     (le_conjClosure (U ⊔ V₀) H hvsup)
 
 end NoCert

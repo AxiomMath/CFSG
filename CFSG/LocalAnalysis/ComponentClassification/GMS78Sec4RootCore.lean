@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4HomoResU
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -143,9 +144,9 @@ theorem false_of_conj_mem_A
     calc y * b * y⁻¹ * (y * a * y⁻¹) = y * (b * a) * y⁻¹ := by group
       _ = y * (a * b) * y⁻¹ := by rw [hba]
       _ = y * a * y⁻¹ * (y * b * y⁻¹) := by group
-  have hBel : IsElemAbelian 2 B := isElemAbelian_map _ (isElemAbelian_of_le hAel inf_le_left)
+  have hBel : IsElemAbelian 2 B := isElemAbelian_map _ (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hAel inf_le_left)
   have hBp : IsPGroup 2 B := fun z => ⟨1, Subtype.ext (by simpa using hBel.2 z z.2)⟩
-  obtain ⟨P, hP, hBP⟩ := AS76b.exists_isSylowOf_le hBL hBp
+  obtain ⟨P, hP, hBP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hBL hBp
   obtain ⟨b, hbB, hb1⟩ : ∃ b ∈ B, b ≠ 1 := by
     have h1 : 1 < Nat.card B := by
       have : 8 ≤ 2 ^ f := (show 8 = 2 ^ 3 by norm_num) ▸ Nat.pow_le_pow_right (by norm_num) hf
@@ -156,7 +157,7 @@ theorem false_of_conj_mem_A
   have hxN : x ∈ normalizer (L : Set G) := h.sylow.le hxT
   have hxP : ∀ z ∈ P, x * z * x⁻¹ ∈ P := by
     have hP' : IsSylowOf 2 (rightConjugate P x⁻¹) L := by
-      have := AschbacherTheorem3.isSylowOf_rightConjugate hP x⁻¹
+      have := RankTwoSporadic.J2End.isSylowOf_conj hP x⁻¹
       rwa [(rightConjugate_eq_self_iff L x⁻¹).mpr (inv_mem hxN)] at this
     have hbP' : b ∈ rightConjugate P x⁻¹ := by
       rw [mem_rightConjugate_iff, inv_inv]

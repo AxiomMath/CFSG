@@ -1,6 +1,8 @@
 module
 
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.GroupAction.Defs
 public import Mathlib.Order.BourbakiWitt
 public import Mathlib.Tactic.Bound.Init

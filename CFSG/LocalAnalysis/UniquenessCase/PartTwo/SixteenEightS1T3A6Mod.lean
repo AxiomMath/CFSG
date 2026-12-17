@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarPt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A6Trans
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A67Cyc
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3A6ModA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -198,14 +201,14 @@ theorem ThreeNat.exists_J_alt6 (h : ThreeNat A L T) (h7 : Nat.card ↥(irrSet L)
       rcases hcardN with hN | hN
       · have hT : Nat.card ↥(T ⊓ N) = 8 := by
           rw [hTNsyl.card_eq, hN, show (360 : ℕ) = 2 ^ 3 * 45 by norm_num,
-            Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+            Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
             Nat.factorization_pow_self Nat.prime_two,
             Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 45)]
           norm_num
         rw [hN, hT]
       · have hT : Nat.card ↥(T ⊓ N) = 16 := by
           rw [hTNsyl.card_eq, hN, show (720 : ℕ) = 2 ^ 4 * 45 by norm_num,
-            Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+            Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
             Nat.factorization_pow_self Nat.prime_two,
             Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 45)]
           norm_num
@@ -218,7 +221,7 @@ theorem ThreeNat.exists_J_alt6 (h : ThreeNat A L T) (h7 : Nat.card ↥(irrSet L)
     have hA := (CFSG.Walter.W67.card_sup_mul_card_inf_of_commute N K hNcomm).1
     rw [hNKsup, hNKbot, Subgroup.card_bot, mul_one] at hA
     rw [h.sylow.card_eq, hA, Nat.factorization_mul (Nat.card_pos (α := ↥N)).ne'
-        (Nat.card_pos (α := ↥K)).ne', Finsupp.add_apply, pow_add,
+        (Nat.card_pos (α := ↥K)).ne', add_apply, pow_add,
       (hTNsyl.card_eq).symm, (hTKsyl.card_eq).symm]
   have hTleJ : T ≤ J₁ ⊔ J₂ := by
     have hcomm : ∀ h ∈ T ⊓ N, ∀ k ∈ T ⊓ K, h * k = k * h :=
@@ -261,7 +264,7 @@ theorem ThreeNat.exists_J_alt6 (h : ThreeNat A L T) (h7 : Nat.card ↥(irrSet L)
     have hcomm : ∀ h ∈ J₁, ∀ k ∈ J₂, h * k = k * h :=
       fun h hh k hk => hNcomm h (hJ₁le hh) k (hJ₂le hk)
     obtain ⟨j₁, hj₁, j₂, hj₂, hgjk⟩ :=
-      s16t3_a6mod_exists_mul_of_mem_sup_of_commute hcomm hg
+      CFSG.mem_sup_of_comm hcomm hg
     obtain ⟨m, hm⟩ := (IsPGroup.iff_card (p := 3) (G := Subgroup.zpowers g)).1 hg3
     have horder : orderOf g = 3 ^ m := by rw [← Nat.card_zpowers]; exact hm
     have hgpow : g ^ 3 ^ m = 1 := (orderOf_dvd_iff_pow_eq_one).1 (by rw [horder])

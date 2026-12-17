@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FN
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,12 +67,12 @@ theorem d8_trans_ch615 : ∀ a b : Fin 5, a ≠ 4 → b ≠ 4 → ∃ i, d8_ch61
 theorem card_overgroup_perm_five_ch615 {S₀ R₀ : Subgroup (Perm (Fin 5))} (hS₀ : IsSylowTwoOf S₀ ⊤)
     (hSR : S₀ ≤ R₀) (hRS : R₀ ≠ S₀) (hR : Group.IsSolvable ↥R₀) : Nat.card R₀ = 24 := by
   have h8 := card_sylow_perm_five_ch615 hS₀
-  have hdvd : Nat.card R₀ ∣ 120 := card_perm_five_ch615 ▸ Subgroup.card_subgroup_dvd_card R₀
+  have hdvd : Nat.card R₀ ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card R₀
   have hle : Nat.card R₀ ≤ 120 := Nat.le_of_dvd (by norm_num) hdvd
   obtain ⟨m, hm⟩ := hdvd
   obtain ⟨k, hk⟩ : 8 ∣ Nat.card R₀ := h8 ▸ Subgroup.card_dvd_of_le hSR
   have hR120 : Nat.card R₀ ≠ 120 := fun h => by
-    have htop : R₀ = ⊤ := Subgroup.eq_top_of_card_eq R₀ (h.trans card_perm_five_ch615.symm)
+    have htop : R₀ = ⊤ := Subgroup.eq_top_of_card_eq R₀ (h.trans card_perm_five.symm)
     subst htop
     have := hR
     exact Equiv.Perm.not_isSolvable_fin_5 (Group.isSolvable_of_surjective
@@ -75,7 +82,7 @@ theorem card_overgroup_perm_five_ch615 {S₀ R₀ : Subgroup (Perm (Fin 5))} (hS
     hRS (Subgroup.eq_of_le_of_card_ge hSR (by omega)).symm
   have hnA : ¬ alternatingGroup (Fin 5) ≤ R₀ := fun hA => by
     obtain ⟨a, ha⟩ := Subgroup.card_dvd_of_le hA
-    rw [card_alternating_five_ch615] at ha
+    rw [card_alternatingGroup_fin_five] at ha
     have h60 : 60 * a ≤ 120 := by
       rw [← ha]
       exact hle
@@ -91,14 +98,14 @@ theorem card_overgroup_perm_five_ch615 {S₀ R₀ : Subgroup (Perm (Fin 5))} (hS
   exfalso
   have hidx : R₀.index = 3 := by
     have h := R₀.card_mul_index
-    rw [card_perm_five_ch615, hk] at h
+    rw [card_perm_five, hk] at h
     omega
   rcases eq_bot_or_le_of_normal_perm_five_ch615 (Subgroup.normalCore_normal R₀) with hb | hA
   · have hinj : Function.Injective (MulAction.toPermHom (Perm (Fin 5)) (Perm (Fin 5) ⧸ R₀)) := by
       rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hb]
     have := Nat.card_le_card_of_injective _ hinj
     rw [Nat.card_perm (α := Perm (Fin 5) ⧸ R₀), ← Subgroup.index, hidx,
-      card_perm_five_ch615] at this
+      card_perm_five] at this
     norm_num [Nat.factorial] at this
   · exact hnA (hA.trans (Subgroup.normalCore_le R₀))
 
@@ -137,7 +144,7 @@ theorem eq_of_overgroups_d8_ch615 {R₁ R₂ : Subgroup (Perm (Fin 5))} (h1 : d8
     have h' := MulAction.mem_stabilizer_iff.mp this
     exact absurd h' (by decide)
   have hdvd : Nat.card ↥(R₁ ⊔ R₂) ∣ 120 :=
-    card_perm_five_ch615 ▸ Subgroup.card_subgroup_dvd_card _
+    card_perm_five ▸ Subgroup.card_subgroup_dvd_card _
   obtain ⟨j, hj⟩ : 24 ∣ Nat.card ↥(R₁ ⊔ R₂) := hc1 ▸ Subgroup.card_dvd_of_le le_sup_left
   have hJ24 : Nat.card ↥(R₁ ⊔ R₂) = 24 := by
     obtain ⟨m, hm⟩ := hdvd
@@ -150,7 +157,7 @@ theorem eq_of_overgroups_d8_ch615 {R₁ R₂ : Subgroup (Perm (Fin 5))} (h1 : d8
     · exfalso
       apply hPtop
       have htop : R₁ ⊔ R₂ = ⊤ :=
-        Subgroup.eq_top_of_card_eq _ (by rw [hj, card_perm_five_ch615])
+        Subgroup.eq_top_of_card_eq _ (by rw [hj, card_perm_five])
       exact top_le_iff.mp (htop ▸ hJP)
   have e1 : R₁ = R₁ ⊔ R₂ := Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hJ24, hc1])
   have e2 : R₂ = R₁ ⊔ R₂ := Subgroup.eq_of_le_of_card_ge le_sup_right (by rw [hJ24, hc2])
@@ -308,12 +315,12 @@ theorem overgroup_oTwoUpper_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian
     rw [eq_bot_iff]
     refine autI_oTwoUpper_le_of_odd_ch615 hU fun y hy hyo => ?_
     have hyS : y ∈ autI hU T ⊓ F := h ▸ Subgroup.mem_sup_left hy
-    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem_l32_ch615 hS hyS hyo)
+    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem hS hyS hyo)
   · have hKs := c.isSolvable_autI_oTwoUpper_ch615 hU
     have hT2s : Group.IsSolvable ↥(autI hU T ⊓ F) := by
       have := hS.isNilpotent
       infer_instance
-    exact A3.isSolvable_sup_of_le_normalizer
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer
       (inf_le_left.trans (c.autI_le_normalizer_oTwoUpper_ch615 hU))
 
 theorem exists_overgroups_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX615 T L H))
@@ -360,7 +367,7 @@ theorem exists_overgroups_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
       (inf_le_left : autI hU (borelL T L ⊔ T) ⊓ F ≤ _))
   have hdPD : d ∈ autI hU (borelL T L ⊔ T) ⊓ F := ⟨hDY hdD, hdF⟩
   have hdS : d ∉ autI hU T ⊓ F := fun h =>
-    hd1 (eq_one_of_odd_of_mem_l32_ch615 hS.isPGroup h (hDsodd d hdD))
+    hd1 (eq_one_of_odd_of_mem hS.isPGroup h (hDsodd d hdD))
   have hTK := c.autI_le_normalizer_oTwoUpper_ch615 hU
   obtain ⟨hPKF, hPKS, hPKs⟩ := c.overgroup_oTwoUpper_ch615 hU hKF hS.isPGroup
   refine ⟨d, hdD, hd1, hdPD, le_inf (inf_le_left.trans hTY) inf_le_right,
@@ -439,11 +446,11 @@ theorem genFitting_eq_or_iso_ch615 {W : Type} [CommGroup W] [Finite W] {J : Subg
         · exact le_antisymm (heq'.le.trans le_sup_left) (sup_le (quasithinGenFitting_le J) hT₀.le)
         · exact hJ
       · rcases hrest with ⟨k, hk5, hk8, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩
-        · have hinj := FFC.injective_of_faithful_sec (FFC.symDn_faithful hk5) hπ
+        · have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful hk5) hπ
           exact Or.inl ⟨k, hk5, hk8, ⟨MulEquiv.ofBijective π ⟨hinj, hπ.1⟩⟩⟩
         · have hK2 : Nat.card K = 2 := by simpa using hK
-          have : CharP K 2 := charTwo_facts_ch615 (n := 1) (by rw [hK2, pow_one])
-          have hinj := FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ
+          have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK2, pow_one])
+          have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ
           exact Or.inr ⟨K, inferInstance, inferInstance, hK2,
             ⟨MulEquiv.ofBijective π ⟨hinj, hπ.1⟩⟩⟩
   · exact Or.inl h2.1.symm
@@ -480,9 +487,9 @@ theorem false_of_case1_sl2_eight_ch615 (c : Cx615C G T M L V H n)
       ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)) : False := by
   set e' := e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).symm
   have h4 : 4 ≤ Nat.card K := by rw [hK]; norm_num
-  have hK4 := exists_finset_four_ch615 h4
+  have hK4 := exists_finset_four h4
   have hcard : Nat.card (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) = 504 := by
-    rw [Nat.card_congr e'.toEquiv, card_sl2_field_ch615, hK]
+    rw [Nat.card_congr e'.toEquiv, card_specialLinear_two, hK]
     norm_num
   have hJ : quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H))) =
       ffJ (autI hU (borelL T L ⊔ H)) := by
@@ -518,9 +525,9 @@ theorem false_of_case1_sl2_four_ch615 (c : Cx615C G T M L V H n)
       ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)) : False := by
   set e' := e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).symm
   have h4 : 4 ≤ Nat.card K := by rw [hK]; norm_num
-  have hK4 := exists_finset_four_ch615 h4
+  have hK4 := exists_finset_four h4
   have hcard : Nat.card (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) = 60 := by
-    rw [Nat.card_congr e'.toEquiv, card_sl2_field_ch615, hK]
+    rw [Nat.card_congr e'.toEquiv, card_specialLinear_two, hK]
     norm_num
   rcases genFitting_eq_or_card_ch615 h1 with hJ | ⟨a, ha, hJc⟩
   · have hB := borelFacts_of_mulEquiv_ch615 e' (not_isSolvable_sl2_ch615 hK4)
@@ -551,7 +558,7 @@ theorem false_of_case1_sl2_four_ch615 (c : Cx615C G T M L V H n)
         Subgroup.normalizer (ffJ (autI hU (borelL T L ⊔ H)) : Set (MulAut _)) :=
       fun x hx => B6.le_normalizer_ffJ _ hx
     exact c.false_of_unique_overgroup_ch615 hU hN hFX hXF hdl
-      (center_of_mulEquiv_ch615 e₅.symm eq_one_of_central_perm_five_ch615) (c.le_ffJ_ch615 hU).2
+      (eq_one_of_equiv_central e₅.symm sym5_center) (c.le_ffJ_ch615 hU).2
       (unique_of_mulEquiv_ch615 e₅.symm unique_overgroup_perm_five_ch615
         (c.isSylowTwoOf_inf_ch615 hU hFX hXF))
   · rw [h12] at ha

@@ -19,15 +19,6 @@ theorem parrottV_five
   have h2 := (parrottV_mem_titsD_iff (i := 5) (by norm_num)).1 h
   exact h2 (by simp)
 
-theorem conj_mem_titsD_iff {a x : Equiv.Perm (Fin 1755)}
-    (ha : a ∈ titsA) (hx : x ∈ titsA) : a * x * a⁻¹ ∈ titsD ↔ x ∈ titsD := by
-  rw [mul_mem_titsD_iff (mul_mem ha hx) (inv_mem ha), mul_mem_titsD_iff ha hx]
-  have hinv : a⁻¹ ∈ titsD ↔ a ∈ titsD :=
-    ⟨fun h => by simpa using inv_mem h, fun h => inv_mem h⟩
-  rw [hinv]
-  by_cases h1 : a ∈ titsD <;> by_cases h2 : x ∈ titsD <;>
-    simp only [h1, h2, iff_self, iff_true, iff_false, not_true_eq_false]
-
 end Model
 
 namespace Data
@@ -129,7 +120,7 @@ theorem Hyp.exists_complement
     obtain ⟨h5S, h5D, h5z⟩ := Model.parrottV_five
     set v5 := Model.parrottV 5 with hv5
     have h5A : v5 ∈ titsA :=
-      (Model.twoF4S_le_twoF4H.trans Model.twoF4H_le_titsA) h5S
+      (CFSG.Quasithin.twoF4S_le_twoF4H.trans Model.twoF4H_le_titsA) h5S
     obtain ⟨a, ha⟩ := MulAction.exists_smul_eq titsA P (Q.mapSurjective hsurj)
     have hmemP : (⟨v5, h5A⟩ : titsA) ∈ (P : Subgroup titsA) := by
       rw [hP]
@@ -253,7 +244,7 @@ theorem Hyp.exists_complement
       rintro x ⟨hxTt, hxL⟩
       have hk : x ∈ centralizer (d.L : Set G) ⊓ centralizer ({d.t} : Set G) :=
         ⟨hxL, hTGC hxTt.1⟩
-      rw [Model.kernel_eq_zpowers_of_hyp hd, Model.mem_zpowers_of_orderOf_two hd.t_two] at hk
+      rw [Model.kernel_eq_zpowers_of_hyp hd, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.t_two] at hk
       rcases hk with h | h
       · exact h
       · exact absurd (h ▸ hxTt) htTt

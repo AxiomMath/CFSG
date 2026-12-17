@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Outer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsInner
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG Subgroup CFSG.PSL3Four CFSG.ComponentClassification.PSL3Four
 open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34
 open CFSG.ComponentClassification.GrSLit CFSG.ComponentClassification.GrSLit.L34Facts
-
-theorem EndB.eq_one_of_isSolvable_range {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    (f : A →* B) (hs : Group.IsSolvable f.range) (a : A) : f a = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  rcases subsingleton_or_nontrivial f.range with h | h
-  · exact congrArg Subtype.val (Subsingleton.elim (⟨f a, a, rfl⟩ : f.range) 1)
-  · exact absurd hs (Group.IsPerfect.not_isSolvable f.range)
 
 theorem EndB.eight_mul_card_inf_le
     {G : Type} [Group G]
@@ -253,14 +248,14 @@ theorem EndB.not_mem_withKernel {G : Type} [Group G] [Finite G]
       have h2 : IsPGroup 2 ↥(centralizer ({q e₀} : Set (Equiv.Perm (Fin 42))) ⊓ S) :=
         IsPGroup.of_card (n := 6) (by rw [h64]; norm_num)
       exact h2.to_le hψle
-    have hψ1 : ∀ a : ↥A, ψ a = 1 := EndB.eq_one_of_isSolvable_range ψ
+    have hψ1 : ∀ a : ↥A, ψ a = 1 := eq_one_of_isSolvable_range ψ
       (by have := hψ2.isNilpotent; infer_instance)
     set χ : ↥A →* Jhat K := (jq K).comp (Subgroup.inclusion hAK) with hχ
     have hχZ : χ.range ≤ center (Jhat K) := by
       rintro _ ⟨a, rfl⟩
       rw [← hqker, MonoidHom.mem_ker]
       exact hψ1 a
-    have hχ1 : ∀ a : ↥A, χ a = 1 := EndB.eq_one_of_isSolvable_range χ (by
+    have hχ1 : ∀ a : ↥A, χ a = 1 := eq_one_of_isSolvable_range χ (by
       have : IsMulCommutative ↥χ.range := ⟨⟨fun a b => Subtype.ext
         (mem_center_iff.mp (hχZ b.2) a)⟩⟩
       infer_instance)

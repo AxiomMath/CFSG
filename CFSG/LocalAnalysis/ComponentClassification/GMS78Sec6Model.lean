@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitarySublineTorusCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutUnitaryModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.ShultStronglyClosedTI.UnitaryAutomorphism CFSG.ShultStronglyClosedTI.T
 open CFSG.ComponentClassification.AschbacherToolkit.Bender
 open CFSG.ComponentClassification.AschbacherToolkit.Bender.UnitaryAut
 open Matrix
-
-theorem centralizer_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (A : Subgroup G) :
-    centralizer ((A.map e.toMonoidHom : Subgroup H) : Set H) =
-      (centralizer (A : Set G)).map e.toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    refine ⟨e.symm x, mem_centralizer_iff.mpr fun a ha => e.injective ?_, by simp⟩
-    have := (mem_centralizer_iff.mp hx) (e a) ⟨a, ha, rfl⟩
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact this
-  · rintro ⟨g, hg, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨a, ha, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, (mem_centralizer_iff.mp hg) a ha]
 
 variable {K : Type} [Field K] (J : HermitianForm 3 K) (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
 
@@ -64,22 +48,10 @@ theorem mem_u3TorusK {x : ProjectiveSpecialUnitaryMatrixGroup J} :
   · rintro ⟨c, rfl⟩
     exact ⟨_, ⟨c, rfl⟩, rfl⟩
 
-theorem u3_psuMk_torusHom (c : normOne J) :
-    psuMk J (torusHom J hJ c) = hermitianTorusPSU J hJ (c : Kˣ) := by
-  have hc : J.conj ((c : Kˣ) : K) = ((c : Kˣ) : K)⁻¹ := conj_eq_inv_of_mem_normOne J c.2
-  apply Subtype.ext
-  rw [coe_psuMk, hermitianTorusPSU_val]
-  congr 1
-  rw [coe_torusHom]
-  apply Units.ext
-  rw [coe_diag3, hermitianTorusGL_val, hermitianTorusMatrix_eq, hc, inv_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sq]
-
 theorem u3_torusK_le_torus : u3TorusK J hJ ≤ unitaryCoverTorus J hJ := by
   intro x hx
   obtain ⟨c, rfl⟩ := (mem_u3TorusK J hJ).mp hx
-  rw [u3_psuMk_torusHom]
+  rw [GH74.Uniqueness.Bender.psuMk_torusHom_eq_hermitianTorusPSU]
   exact ⟨_, rfl⟩
 
 theorem u3_torusK_le_normalizer :
@@ -103,7 +75,7 @@ theorem u3_mem_torusK_of_commute [CharP K 2] {k : Kˣ}
         hermitianTorusPSU J hJ k) :
     hermitianTorusPSU J hJ k ∈ u3TorusK J hJ := by
   rw [hermitianTorusPSU_mul_unipotent] at hk
-  have h := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (mul_right_cancel hk)
+  have h := BenderSuzuki.Converse.hUPSU_injective J hJ (mul_right_cancel hk)
   have h2 := congrArg (fun z : hermitianUnipotentCoord J => z.1.2) h
   simp only [hermitianTorusAction_snd, one_mul] at h2
   have hk0 : (k : K) ≠ 0 := k.ne_zero
@@ -113,7 +85,7 @@ theorem u3_mem_torusK_of_commute [CharP K 2] {k : Kˣ}
     rw [mul_comm]
     exact h2.symm
   rw [mem_u3TorusK]
-  exact ⟨⟨k, hn⟩, u3_psuMk_torusHom J hJ ⟨k, hn⟩⟩
+  exact ⟨⟨k, hn⟩, GH74.Uniqueness.Bender.psuMk_torusHom_eq_hermitianTorusPSU J hJ ⟨k, hn⟩⟩
 
 section Finite
 
@@ -126,7 +98,7 @@ theorem u3_torusK_le_centralizer :
   have hq : 2 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right two_pos hf)
   intro x hx
   obtain ⟨c, rfl⟩ := (mem_u3TorusK J hJ).mp hx
-  rw [u3_psuMk_torusHom, mem_centralizer_iff]
+  rw [GH74.Uniqueness.Bender.psuMk_torusHom_eq_hermitianTorusPSU, mem_centralizer_iff]
   intro y hy
   obtain ⟨z, rfl⟩ := (mem_sylowCenter.mp hy).1
   have hz : z.1.1 = 0 := (mem_sylowCenter_root J (2 ^ f) hcard hfixed hq hJ z).mp hy
@@ -197,7 +169,7 @@ theorem u3_centralizer_torusK :
   have hcT : ((torusHom J hJ c : J.specialSubgroup) : J.specialSubgroup ⧸ scalarCenter J) ∈
       torusL J (scalarCenter J) hJ := ⟨c, rfl⟩
   have h := centralizer_eq_sublineL_sup_torusL hJ le_rfl le_rfl hc3 hcT
-  rw [u3TorusK, centralizer_map_mulEquiv, h, Subgroup.map_sup]
+  rw [u3TorusK, centralizer_map_mulEquiv_toMonoidHom, h, Subgroup.map_sup]
   rfl
 
 theorem u3_center_root_le :

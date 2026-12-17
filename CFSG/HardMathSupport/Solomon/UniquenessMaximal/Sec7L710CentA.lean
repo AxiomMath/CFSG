@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
 public import CFSG.HardMathSupport.Solomon.Coordinator.Defs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma85Aux
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -54,25 +55,6 @@ theorem exists_conj_le_of_relIndex [Finite G] {p : ℕ} [Fact p.Prime] {H R S : 
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h3
   simpa [h4] using h3
 
-theorem mem_normalizer_of_conj_le [Finite G] {S : Subgroup G} {g : G}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  have hle : S.map (MulAut.conj g).toMonoidHom ≤ S := by
-    rintro _ ⟨s, hs, rfl⟩
-    simpa using h s hs
-  have hcard : Nat.card S ≤ Nat.card (S.map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have heq := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => ?_, fun hy => ?_⟩
-  · simpa using h y hy
-  · have : g * y * g⁻¹ ∈ S.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hy
-    obtain ⟨s, hs, hsy⟩ := this
-    have : s = y := by
-      have := congrArg (fun z => g⁻¹ * z * g) hsy
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    exact this ▸ hs
-
 theorem exists_mul_normalizer [Finite G] {p : ℕ} [Fact p.Prime] {Y P S : Subgroup G}
     (hPY : P ≤ Y) (hYP : Y ≤ Subgroup.normalizer (P : Set G)) (hSP : S ≤ P)
     (hSp : IsPGroup p S) (hSi : ¬ p ∣ S.relIndex P) {y : G} (hy : y ∈ Y) :
@@ -86,39 +68,15 @@ theorem exists_mul_normalizer [Finite G] {p : ℕ} [Fact p.Prime] {Y P S : Subgr
   have hRp : IsPGroup p (S.map f) := hSp.of_equiv (Subgroup.equivMapOfInjective S f hinj)
   obtain ⟨q, hq, hqS⟩ := exists_conj_le_of_relIndex hRP hRp hSP hSp hSi
   have hN : q * y ∈ Subgroup.normalizer (S : Set G) := by
-    refine mem_normalizer_of_conj_le fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have := hqS (y * s * y⁻¹) ⟨s, hs, by simp [hf, MulAut.conj_apply]⟩
     simpa [mul_assoc] using this
   refine ⟨q⁻¹, inv_mem hq, q * y, ⟨hN, Y.mul_mem (hPY hq) hy⟩, by simp⟩
 
-theorem mem_normalizer_commutator [Finite G] {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (H : Set G) →
-      g ∈ Subgroup.normalizer (K : Set G) → ∀ x ∈ ⁅H, K⁆, g * x * g⁻¹ ∈ ⁅H, K⁆ := by
-    intro g hH hK
-    have hle : ⁅H, K⁆ ≤ ⁅H, K⁆.comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      have h1 : g * a * g⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.1 hH a).1 ha
-      have h2 : g * b * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 hK b).1 hb
-      have := Subgroup.commutator_mem_commutator h1 h2
-      rw [Subgroup.mem_comap]
-      convert this using 1
-      simp [MulAut.conj_apply, commutatorElement_def, mul_assoc]
-    intro x hx
-    simpa using hle hx
-  have hg1 := key g hH hK
-  have hg2 := key g⁻¹ (inv_mem hH) (inv_mem hK)
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨hg1 y, fun hy => ?_⟩
-  simpa [mul_assoc] using hg2 _ hy
-
 theorem not_dvd_relIndex_inf [Finite G] {p : ℕ} {P S V : Subgroup G} (hVP : V ≤ P)
     (hVn : P ≤ Subgroup.normalizer (V : Set G)) (hSP : S ≤ P)
     (hSi : ¬ p ∣ S.relIndex P) : ¬ p ∣ (S ⊓ V).relIndex V := by
-  have hprod := Lemma85Aux.card_sup_mul_card_inf' (A := S) (N := V) (hSP.trans hVn)
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := S) (N := V) (hSP.trans hVn)
   have h1 := Subgroup.relIndex_mul_card S P
   rw [inf_eq_left.2 hSP] at h1
   have h2 := Subgroup.relIndex_mul_card (S ⊓ V) V

@@ -135,12 +135,6 @@ theorem isQuasithin_of_injective (hG : CFSG.Open.evenRank G ≤ 2) {X : Type} [G
         pRank_le_map p hp.two_le f hf _
     _ ≤ 2 := pRank_le_two_of_normalizer hG hp hp2 hPf hPf2 hNf
 
-theorem isKGroupCat_of_proper {G : Type} [Group G] [Finite G]
-    (hK : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G) {H : Subgroup G} (hH : H ≠ ⊤) :
-    CFSG.SectionRank.IsKGroupCat ↥H :=
-  CFSG.KCore.KProperNonab.kGroupAllSimple CFSG.SectionRank.catalog_isoInvariant
-    CFSG.SectionRank.catalog_containsAbelianSimple hK H hH
-
 end Ranks
 
 end CFSG.Quasithin.H13.Ch4.J4KX

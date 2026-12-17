@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.HypR
 import CFSG.RankThree.PartTwo.Late.Item2010
 public import CFSG.RankThree.PartTwo.Sec18.Statements
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Late CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec18
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_ne_top [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {a : G}
-    (ha1 : a ≠ 1) : Subgroup.centralizer ({a} : Set G) ≠ ⊤ := by
-  intro htop
-  have hac : a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ Subgroup.centralizer ({a} : Set G) := htop ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp hg
-  rcases (inferInstance : (Subgroup.center G).Normal).eq_bot_or_eq_top with h | h
-  · exact ha1 ((Subgroup.mem_bot).mp (h ▸ hac))
-  · obtain ⟨x, y, hxy⟩ := hnab
-    exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
 
 omit [Finite G] in
 theorem le_centralizer_of_mem {A : Subgroup G} (hA : IsMulCommutative A) {a : G} (ha : a ∈ A) :
@@ -38,7 +25,7 @@ theorem mem_of_le_centralizer (hst : PartTwoStanding G) (hS : partTwoS G = ∅) 
     (hEc : E ≤ Subgroup.centralizer ({c} : Set G)) : c ∈ E := by
   have hFE : partTwoF G = partTwoE G := (hst.toTheoremFourHyp.partTwoF_eq_partTwoE hS).1
   have hEF : E ∈ partTwoF G := hFE ▸ hE
-  have hab := Sec15.isElemAbelian_sup_zpowers hE.1 hc3 fun e he =>
+  have hab := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE.1 hc3 fun e he =>
     Subgroup.mem_centralizer_singleton_iff.mp (hEc he)
   have heq := hEF.2.1 _ hab le_sup_left
   exact heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers c)

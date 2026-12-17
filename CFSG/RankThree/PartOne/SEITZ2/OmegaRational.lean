@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaDescent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

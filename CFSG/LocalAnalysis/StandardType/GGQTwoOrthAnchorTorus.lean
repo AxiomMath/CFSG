@@ -34,18 +34,16 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.Mathlib.Algebra.Field.Defs
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -59,32 +57,9 @@ section Char
 
 variable {K : Type} [Field K]
 
-theorem zeta_ne_zero {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) : ζ ≠ 0 := by
-  rintro rfl
-  simp at hζ
-
-theorem zeta_pow_three {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) : ζ ^ 3 = 1 := by
-  have h : (ζ - 1) * (ζ ^ 2 + ζ + 1) = 0 := by rw [hζ, mul_zero]
-  have h' : (ζ - 1) * (ζ ^ 2 + ζ + 1) = ζ ^ 3 - 1 := by ring
-  rw [h'] at h
-  exact sub_eq_zero.mp h
-
-private theorem oaC_zeta_ne_one [CharP K 2] {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) : ζ ≠ 1 := by
-  intro h
-  rw [h] at hζ
-  have hsum : (1 : K) + 1 + 1 = 0 := by simpa using hζ
-  have h3 : (3 : K) = 0 := by
-    rw [show (3 : K) = 1 + 1 + 1 by norm_num]
-    exact hsum
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h3' : (3 : K) = 1 := by
-    rw [show (3 : K) = (2 : K) + 1 by norm_num, h2, zero_add]
-  rw [h3'] at h3
-  exact one_ne_zero h3
-
 @[expose] noncomputable def zetaChar {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) :
     Multiplicative (ZMod 3) →* Kˣ where
-  toFun a := Units.mk0 (ζ ^ (toAdd a).val) (pow_ne_zero _ (zeta_ne_zero hζ))
+  toFun a := Units.mk0 (ζ ^ (toAdd a).val) (pow_ne_zero _ (root_ne_zero hζ))
   map_one' := by
     apply Units.ext
     simp
@@ -94,7 +69,7 @@ private theorem oaC_zeta_ne_one [CharP K 2] {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0)
     simp only [Units.val_mk0, Units.val_mul]
     rw [toAdd_mul, ZMod.val_add]
     rw [← pow_eq_pow_mod (a := ζ) (n := 3)
-      (m := (toAdd a).val + (toAdd b).val) (zeta_pow_three hζ), pow_add]
+      (m := (toAdd a).val + (toAdd b).val) (omega_cube hζ), pow_add]
 
 theorem zetaChar_apply {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) (a : Multiplicative (ZMod 3)) :
     (zetaChar hζ a : K) = ζ ^ (toAdd a).val :=
@@ -102,9 +77,9 @@ theorem zetaChar_apply {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) (a : Multiplicative 
 
 theorem zetaChar_injective [CharP K 2] {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) :
     Function.Injective (zetaChar hζ) := by
-  have hζ0 : ζ ≠ 0 := zeta_ne_zero hζ
-  have hζ1 : ζ ≠ 1 := oaC_zeta_ne_one hζ
-  have hζ3 : ζ ^ 3 = 1 := zeta_pow_three hζ
+  have hζ0 : ζ ≠ 0 := root_ne_zero hζ
+  have hζ1 : ζ ≠ 1 := CFSG.omega_ne_one hζ
+  have hζ3 : ζ ^ 3 = 1 := omega_cube hζ
   let u : Kˣ := Units.mk0 ζ hζ0
   have hu3 : u ^ 3 = 1 := by
     apply Units.ext
@@ -240,9 +215,9 @@ theorem zetaTorus_normalizer {m : ℕ} (hm : 2 ≤ m) {ζ : K} (hζ : ζ ^ 2 + �
   classical
   let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let : Finite F := Finite.of_injective _ (algebraMap F K).injective
-  have hζ0 : ζ ≠ 0 := zeta_ne_zero hζ
-  have hζ1 : ζ ≠ 1 := oaC_zeta_ne_one hζ
-  have hζ3 : ζ ^ 3 = 1 := zeta_pow_three hζ
+  have hζ0 : ζ ≠ 0 := root_ne_zero hζ
+  have hζ1 : ζ ≠ 1 := CFSG.omega_ne_one hζ
+  have hζ3 : ζ ^ 3 = 1 := omega_cube hζ
   let u : Kˣ := Units.mk0 ζ hζ0
   let cE : K ≃ₗ[F] K := Units.mulLeftLinearEquiv F K u
   have hcE : ∀ x : K, cE x = ζ * x := by

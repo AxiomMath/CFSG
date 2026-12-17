@@ -133,7 +133,7 @@ theorem five_centralizes_Zv_of_two (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S
   have huS : u ∈ stab δ := (stab δ).pow_mem ht j
   have huC : u ∈ Subgroup.centralizer (Zv δ : Set G) := Subgroup.pow_mem _ htC j
   set u₁ := h * u * h⁻¹ with hu₁
-  have hu₁P : u₁ ∈ P1 L1 L2 S := by rw [← hh1]; exact mem_conjSub_of_mem' huS
+  have hu₁P : u₁ ∈ P1 L1 L2 S := by rw [← hh1]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub huS
   have hu₁Q : u₁ ∉ Q1 L1 L2 S := by
     intro hm
     rw [← hh2, hu₁, mem_conjSub] at hm
@@ -144,7 +144,7 @@ theorem five_centralizes_Zv_of_two (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S
     rw [← hh2]
     have e : u₁ * u₁ = h * (u * u) * h⁻¹ := by rw [hu₁]; group
     rw [e]
-    exact mem_conjSub_of_mem' hj2
+    exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hj2
   obtain ⟨q, hq, hinv⟩ := inv_of_involution_P1 F hu₁P hu₁2 hu₁Q hhx
   set x₀ := h⁻¹ * (h * x * h⁻¹) * h with hx₀
   have hx₀e : x₀ = x := by rw [hx₀]; group

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3Excl
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3AutClass
 import CFSG.ClassicalInvolution.Q3.TL4E3S3GenL3
 import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofGraphConj
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec20
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open scoped MatrixGroups
-
-theorem inv_transpose_eq_transpose_inv_exc {K : Type} [Field K] (X : SL(3, K)) :
-    (X⁻¹).transpose = (X.transpose)⁻¹ := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_inv, Matrix.SpecialLinearGroup.coe_transpose]
-  rw [Matrix.adjugate_transpose]
 
 theorem excl1412_projectiveSL3_of_exc {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {t : projectiveSL 3 (GaloisField p 1)} (ht : orderOf t = 2)
@@ -36,8 +31,8 @@ theorem excl1412_projectiveSL3_of_exc {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     have hβs : β = MulAut.conj g⁻¹ := by
       ext x
       rw [hg x, MulAut.conj_apply, inv_inv]
-    have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot
-      (k := GaloisField p 1) (n := 3) le_rfl
+    have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot'
+      (K := GaloisField p 1) (n := 3) le_rfl
     have hs : orderOf g⁻¹ = 2 := by
       refine orderOf_eq_prime ?_ fun h1 => ?_
       · have hc : MulAut.conj (g⁻¹ ^ 2) = 1 := by rw [map_pow, ← hβs, ← hβ, pow_orderOf_eq_one]

@@ -56,7 +56,7 @@ theorem normalized_sylow_containing (q p : ℕ) (hq : q.Prime) (hp : p.Prime)
   have hP' : IsPGroup p (P.subgroupOf H) :=
     hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
   have hinv : ∀ a : A, ∀ x ∈ P.subgroupOf H, a • x ∈ P.subgroupOf H :=
-    normalized_subgroup_invariant_subgroup A H P hH hPA
+    SignalizerFunctor.Helpers.normalized_subgroupOf_invariant A H P hH hPA
   obtain ⟨Q, hPQ, hQ⟩ := invariant_sylow_containing q p hq hp hA hcop
     (P.subgroupOf H) hP' hinv
   refine ⟨(Q : Subgroup H).map H.subtype, isSylowIn_map p H Q, ?_, ?_⟩
@@ -69,5 +69,20 @@ theorem normalized_sylow_containing (q p : ℕ) (hq : q.Prime) (hp : p.Prime)
       rw [← Sylow.pointwise_smul_def, hQ a]
     rw [← heq]
     exact Subgroup.smul_mem_pointwise_smul x a _ hx
+
+end CFSG.DihedralBlueprint
+
+end
+
+namespace CFSG.DihedralBlueprint
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSylowIn_ne_bot_of_dvd (p : ℕ) (hp : p.Prime) (P H : Subgroup G)
+    (hP : IsSylowIn p P H) (hdiv : p ∣ Nat.card H) : P ≠ ⊥ := by
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨Q, hQ⟩ := (isSylowIn_iff_exists_sylow p P H).mp hP
+  rw [← hQ]
+  exact fun hbot => Q.ne_bot_of_dvd_card hdiv
+    ((Subgroup.map_eq_bot_iff_of_injective (Q : Subgroup H) H.subtype_injective).mp hbot)
 
 end CFSG.DihedralBlueprint

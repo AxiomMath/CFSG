@@ -97,7 +97,7 @@ theorem ne_bot : L ≠ ⊥ := by
 
 theorem mem_cComp : L ∈ cComp (⊤ : Subgroup Y) := by
   refine ⟨hF.ne_bot, hF.perfect, hF.isSubnormal, fun K hKL hK hKp hKs => ?_⟩
-  have hKs' : K.IsSubnormal := A3.subnormal_top_iff.mp hKs
+  have hKs' : K.IsSubnormal := IsSubnormal.top_iff.mp hKs
   have hU : (K.subgroupOf L).IsSubnormal := hKs'.subgroupOf
   have := hF.simple
   rcases hU.eq_bot_or_top_of_isSimpleGroup this with hbot | htop
@@ -192,7 +192,7 @@ theorem centralizer_eq_bot [Finite Y] [hLn : L.Normal] : Subgroup.centralizer (L
     exact hCL _ (C.pow_mem c.2 _) hj
   have hle : C ≤ CFSG.Open.pCore 2 Y := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [← pCoreOf_top]
+    rw [← F6.GoldAmL.pCoreOf_top_eq]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_top
       (fun y _ => Subgroup.le_normalizer_of_normal (Subgroup.mem_top y)) hC2
   have h2 := hle.trans hF.minPar.pCore_le_kerIn

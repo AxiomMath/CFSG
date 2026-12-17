@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Step6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -80,7 +81,7 @@ theorem S7Config.exists_step6 (hI : S7Inputs) (h : S7Config G z L) {S : Subgroup
     exact mul_mem (inv_mem (mk_mem_center_of_mem_center hzc)) hcen
   have hCzz₁ : centralizer ({z} : Set G) ⊓ centralizer {z * z₁} =
       centralizer {z} ⊓ centralizer {z₁} := T23.centralizer_inf_mul
-  have hOodd := odd_card_pPrimeCore_two ↥L
+  have hOodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥L
   have hz' : orderOf (⟨z, h.hzL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact h.hz
   have hz₁' : orderOf (⟨z₁, hz₁L⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hz₁
   have hz₁sq : (⟨z₁, hz₁L⟩ : ↥L) * ⟨z₁, hz₁L⟩ = 1 := by rw [← sq, ← hz₁', pow_orderOf_eq_one]
@@ -141,7 +142,7 @@ theorem S7Config.exists_step6 (hI : S7Inputs) (h : S7Config G z L) {S : Subgroup
       exact .inr (.inr (hmem₃ w hw (hYeq ▸ hy)))
   obtain ⟨g₁, hg₁⟩ := h.exists_conj hI hz₁L hz₁
   have h₁ : S7Config G z₁ (L.map (MulAut.conj g₁).toMonoidHom) := hg₁ ▸ h.conj g₁
-  have hzz₁' : z ∈ centralizer ({z₁} : Set G) := mem_centralizer_comm hz₁z
+  have hzz₁' : z ∈ centralizer ({z₁} : Set G) := mem_centralizer_singleton_symm hz₁z
   have hzL₁ : z ∈ L.map (MulAut.conj g₁).toMonoidHom :=
     ((h₁.conj_iff hI hzz₁').mp ⟨g₁⁻¹, by rw [← hg₁]; group⟩).1
   have hzZ₁ : (QuotientGroup.mk (⟨z, hzL₁⟩ : ↥(L.map (MulAut.conj g₁).toMonoidHom)) :

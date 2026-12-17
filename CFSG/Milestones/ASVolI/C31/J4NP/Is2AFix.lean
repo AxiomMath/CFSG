@@ -5,7 +5,8 @@ public import CFSG.Sporadic.J4.QT2LocGenLem
 public import CFSG.Sporadic.J4.QTRankInvProof
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocDef
 public import CFSG.Sporadic.J4
-public import Certificates.Certificate7852
+import Certificates.Kernel.J4F2.Fix7852
+public import CFSG.Milestones.ASVolI.C31.J4NP.Is2ANative
 
 public section
 
@@ -47,7 +48,7 @@ theorem burnsideJ4NP_fixDim_of_rowFixOK {R : Array V2} {k : ℕ}
 
 theorem burnsideJ4NP_fixOK_spec :
     burnsideJ4NP_rowFixOK (etaR 1) 56 = true ∧ burnsideJ4NP_rowFixOK (etaR 1131) 62 = true := by
-  have h := Certificates.certificate7852
+  have h := CertificateChecks.KernelJ4F2.c7852
   unfold burnsideJ4NP_fixOK burnsideJ4NP_fixOKOf at h
   exact Bool.and_eq_true_iff.1 h
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T32
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -32,35 +33,22 @@ theorem mem_closure_threeCycle_fix {α : Type} [Fintype α] [DecidableEq α] (a 
     rw [MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨ρ, hρ, rfl⟩
     refine Subgroup.subset_closure ⟨?_, Equiv.Perm.ofSubtype_apply_of_not_mem ρ (by simp)⟩
-    rw [← _root_.card_support_eq_three_iff, Equiv.Perm.support_ofSubtype, Finset.card_map]
-    exact hρ.card_support
+    rw [← _root_.card_supportFinset_eq_three_iff, Equiv.Perm.supportFinset_ofSubtype, Finset.card_map]
+    exact hρ.card_supportFinset
   exact hle ⟨τ, hτA, rfl⟩
 
 variable {n : ℕ}
-
-theorem ofVec_add (v w : Fin n → ZMod 2) : ofVec (v + w) = ofVec v * ofVec w :=
-  Wr.ext rfl (mul_one 1).symm
 
 theorem ofVec_zero : ofVec (0 : Fin n → ZMod 2) = 1 := rfl
 
 theorem ofVec_pow (v : Fin n → ZMod 2) (m : ℕ) : ofVec v ^ m = ofVec (m • v) := by
   induction m with
   | zero => rw [pow_zero, zero_smul, ofVec_zero]
-  | succ m ih => rw [pow_succ, ih, ← ofVec_add, succ_nsmul]
+  | succ m ih => rw [pow_succ, ih, ← Mdl117.ofVec_add, succ_nsmul]
 
 theorem mkQ_ofVec_pow (v : Fin n → ZMod 2) (m : ℕ) :
     mkQ n (ofVec v) ^ m = mkQ n (ofVec (m • v)) := by
   rw [← map_pow, ofVec_pow]
-
-theorem conj_ofVec_wr (w : Wr n) (v : Fin n → ZMod 2) :
-    w * ofVec v * w⁻¹ = ofVec fun i => v (w.perm.symm i) := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · show (w.vec i + v (w.perm.symm i)) + w.vec (w.perm ((w.perm * 1).symm i)) =
-      v (w.perm.symm i)
-    rw [mul_one, Equiv.apply_symm_apply, add_comm (w.vec i), add_assoc, zmod_two_add_self,
-      add_zero]
-  · show w.perm * 1 * w.perm⁻¹ = 1
-    rw [mul_one, mul_inv_cancel]
 
 @[expose] noncomputable def ePt (n : ℕ) (p : Fin n) : AEQ n := mkQ n (ofVec (Pi.single p 1))
 
@@ -86,7 +74,7 @@ theorem ePt_mem_aeModel (hn : Odd n) (p : Fin n) : ePt n p ∈ TL4.aeModel n := 
 theorem conj_ePt (g : AEQ n) (p : Fin n) : g * ePt n p * g⁻¹ = ePt n (permQ n g p) := by
   obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective g
   show mkQ n w * mkQ n (ofVec (Pi.single p 1)) * (mkQ n w)⁻¹ = ePt n (permQ n (mkQ n w) p)
-  rw [← map_inv, ← map_mul, ← map_mul, conj_ofVec_wr, permQ_mkQ, ePt]
+  rw [← map_inv, ← map_mul, ← map_mul, PhilipHall.Frame.TwinThinPf10.conj_ofVec, permQ_mkQ, ePt]
   congr 2
   funext i
   simp only [Pi.single_apply, Equiv.symm_apply_eq]

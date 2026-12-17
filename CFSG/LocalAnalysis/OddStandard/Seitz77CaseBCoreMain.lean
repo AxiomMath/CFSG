@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseBCoreGen
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseBCoreO
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Main
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -170,14 +172,14 @@ theorem CaseB.Factors.centralOddCore_of_diagonal (F : c.Factors M₁ M₂)
     obtain ⟨y, hy, q, hq, rfl⟩ := hDmem d hd
     have : x * (y * q) * x⁻¹ = (x * y * x⁻¹) * (x * q * x⁻¹) := by group
     rw [this]
-    exact mul_mem (mem_sup_left (hCn x hx y hy)) (mem_sup_right (hQn x hx q hq))
+    exact mul_mem (Subgroup.mem_sup_left (hCn x hx y hy)) (Subgroup.mem_sup_right (hQn x hx q hq))
   have hKD : ∀ k ∈ centralizer (c.W : Set G), k ∈ c.Ninf → k ∈ C ⊔ (O₁ ⊓ c.Ninf) := by
     intro k hk hkN
     obtain ⟨w, hw, o, ho, rfl⟩ := hO.decomp k hk
     have hoN : o ∈ c.Ninf := by
       have := c.Ninf.mul_mem (c.Ninf.inv_mem (hW hw)) hkN
       simpa using this
-    exact mul_mem (mem_sup_left (hWC hw)) (mem_sup_right (mem_inf.mpr ⟨ho, hoN⟩))
+    exact mul_mem (Subgroup.mem_sup_left (hWC hw)) (Subgroup.mem_sup_right (mem_inf.mpr ⟨ho, hoN⟩))
   have hinfQ : M₁ ⊓ M₂ ≤ O₁ ⊓ c.Ninf := by
     refine hO.le_inf_of_odd_normal hW (inf_le_left.trans hM₁) ?_ F.odd_inf
     intro n hn q hq
@@ -206,7 +208,7 @@ theorem CaseB.Factors.centralOddCore_of_diagonal (F : c.Factors M₁ M₂)
     have e : m * a * m⁻¹ * a⁻¹ = (m * (a * a') * m⁻¹ * (a * a')⁻¹) *
         (a * (m * a' * m⁻¹ * a'⁻¹) * a⁻¹)⁻¹ := by group
     rw [e]
-    exact mul_mem (mem_sup_left hX) (inv_mem (mem_sup_right hY))
+    exact mul_mem (Subgroup.mem_sup_left hX) (inv_mem (Subgroup.mem_sup_right hY))
   have hcomm₂ : ∀ m ∈ M₂, m * a' * m⁻¹ * a'⁻¹ ∈ C ⊔ (O₁ ⊓ c.Ninf) := by
     intro m hm
     have hX : m * (a * a') * m⁻¹ * (a * a')⁻¹ ∈ C :=
@@ -217,12 +219,12 @@ theorem CaseB.Factors.centralOddCore_of_diagonal (F : c.Factors M₁ M₂)
       rw [D.comm]
       group
     rw [e]
-    exact mul_mem (mem_sup_left hX) (inv_mem (mem_sup_right hY))
+    exact mul_mem (Subgroup.mem_sup_left hX) (inv_mem (Subgroup.mem_sup_right hY))
   have ha'K : a' ∉ centralizer (c.W : Set G) := by
     intro h
     apply D.not_mem_K
     have htN : t⁻¹ ∈ c.N := c.N.inv_mem c.t_mem_N
-    have h1 := (mem_set_normalizer_iff.mp (normalizer_le_normalizer_centralizer_W c.W htN) a').mp h
+    have h1 := (mem_set_normalizer_iff.mp (normalizer_le_normalizer_CE c.W htN) a').mp h
     have e : t⁻¹ * a' * t⁻¹⁻¹ = a := by rw [← D.swap]; group
     rwa [e] at h1
   obtain ⟨π₁, hπ₁, hker₁⟩ := F.a5₁

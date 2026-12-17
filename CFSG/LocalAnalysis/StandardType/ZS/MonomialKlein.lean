@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.Monomial
 import CFSG.GroupTheory.SmallSymmetric
+import CFSG.Init.Core
 
 public section
 
@@ -24,7 +25,7 @@ structure IsKleinFrame (t₁ t₂ : W ≃ₗ[ZMod p] W) (a b y : W) : Prop where
 private theorem triple_eq_univ {i j l : Fin 3} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
     ({i, j, l} : Finset (Fin 3)) = Finset.univ :=
   Finset.eq_univ_of_forall fun m => by
-    rcases CFSG.GroupTheory.eq_or_eq_or_eq_of_fin_three hij hil hjl m with rfl | rfl | rfl <;> simp
+    rcases cases_three hij hil hjl m with rfl | rfl | rfl <;> simp
 
 theorem exists_fixed_of_diagMap_mul_permMap (f : Module.Basis (Fin 3) (ZMod p) W)
     {d₁ d₂ : Fin 3 → (ZMod p)ˣ} {σ₁ σ₂ : Equiv.Perm (Fin 3)}
@@ -37,18 +38,18 @@ theorem exists_fixed_of_diagMap_mul_permMap (f : Module.Basis (Fin 3) (ZMod p) W
     have h : diagMap p f (d₁ * (d₁ ∘ σ₁.symm)) * permMap p f (σ₁ * σ₁) =
         diagMap p f 1 * permMap p f 1 := by
       rw [← mul_diagMap_permMap f d₁ d₁ σ₁ σ₁, h₁, diagMap_one, permMap_one, one_mul]
-    exact (eq_of_diagMap_mul_permMap_eq f h).2
+    exact (diagMap_mul_permMap_eq f h).2
   have hσ₂ : σ₂ * σ₂ = 1 := by
     have h : diagMap p f (d₂ * (d₂ ∘ σ₂.symm)) * permMap p f (σ₂ * σ₂) =
         diagMap p f 1 * permMap p f 1 := by
       rw [← mul_diagMap_permMap f d₂ d₂ σ₂ σ₂, h₂, diagMap_one, permMap_one, one_mul]
-    exact (eq_of_diagMap_mul_permMap_eq f h).2
+    exact (diagMap_mul_permMap_eq f h).2
   have hστ : σ₁ * σ₂ = σ₂ * σ₁ := by
     have h : diagMap p f (d₁ * (d₂ ∘ σ₁.symm)) * permMap p f (σ₁ * σ₂) =
         diagMap p f (d₂ * (d₁ ∘ σ₂.symm)) * permMap p f (σ₂ * σ₁) := by
       rw [← mul_diagMap_permMap f d₁ d₂ σ₁ σ₂,
         ← mul_diagMap_permMap f d₂ d₁ σ₂ σ₁, h₁₂]
-    exact (eq_of_diagMap_mul_permMap_eq f h).2
+    exact (diagMap_mul_permMap_eq f h).2
   exact exists_fixed_of_mul_self_eq_one_of_commute hσ₁ hσ₂ hστ
 
 theorem exists_mem_gmmn_apply_eq_smul (f : Module.Basis (Fin 3) (ZMod p) W) {i₀ i₁ : Fin 3}
@@ -56,7 +57,7 @@ theorem exists_mem_gmmn_apply_eq_smul (f : Module.Basis (Fin 3) (ZMod p) W) {i�
     ∃ z ∈ gmmn p f i₀ i₁ ζ, (∀ v : W, f.repr v l = 0 → z v = (ζ : ZMod p) • v) ∧
       z (f l) = ((ζ⁻¹ * ζ⁻¹ : (ZMod p)ˣ) : ZMod p) • f l := by
   obtain ⟨i, j, hij, hil, hjl, -⟩ := exists_pair_fin_three l
-  have hall := CFSG.GroupTheory.eq_or_eq_or_eq_of_fin_three hij hil hjl
+  have hall := cases_three hij hil hjl
   refine ⟨diagMap p f (pairUnit p i l ζ) * diagMap p f (pairUnit p j l ζ), ?_, ?_, ?_⟩
   · exact Subgroup.mul_mem _
       (diagMap_pairUnit_mem_gmmn f hi hil (Subgroup.mem_zpowers ζ))
@@ -65,7 +66,7 @@ theorem exists_mem_gmmn_apply_eq_smul (f : Module.Basis (Fin 3) (ZMod p) W) {i�
     apply f.repr.injective
     ext m
     rw [mul_apply_eq_comp, repr_diagMap, repr_diagMap,
-      map_smul, Finsupp.smul_apply, smul_eq_mul]
+      map_smul, smul_apply, smul_eq_mul]
     rcases hall m with hmi | hmj | hml
     · subst m
       have h1 : (pairUnit p i l ζ i : ZMod p) = ζ := by simp [pairUnit]
@@ -78,8 +79,8 @@ theorem exists_mem_gmmn_apply_eq_smul (f : Module.Basis (Fin 3) (ZMod p) W) {i�
     · subst m
       rw [hv]
       simp
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, map_smul,
-      diagMap_apply_basis, smul_smul]
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, map_smul,
+      wMon_diagMap_apply, smul_smul]
     congr 1
     have h1 : pairUnit p j l ζ l = ζ⁻¹ := by simp [pairUnit, Ne.symm hjl]
     have h2 : pairUnit p i l ζ l = ζ⁻¹ := by simp [pairUnit, Ne.symm hil]
@@ -92,7 +93,7 @@ private theorem basisSumSq_smul_sub_eq {f : Module.Basis (Fin 3) (ZMod p) W}
   have hcoord : ∀ m : Fin 3, f.repr (u • (f i - c' • f j)) m =
       if i = m then u else if j = m then -(u * c') else 0 := by
     intro m
-    simp only [map_smul, map_sub, Finsupp.smul_apply, Finsupp.sub_apply,
+    simp only [map_smul, map_sub, smul_apply, sub_apply,
       Module.Basis.repr_self_apply, smul_eq_mul]
     by_cases hmi : m = i
     · subst m
@@ -101,7 +102,7 @@ private theorem basisSumSq_smul_sub_eq {f : Module.Basis (Fin 3) (ZMod p) W}
       · subst m
         simp [hij]
       · have hml : m = l :=
-          ((CFSG.GroupTheory.eq_or_eq_or_eq_of_fin_three hij hil hjl m).resolve_left
+          ((cases_three hij hil hjl m).resolve_left
             hmi).resolve_left hmj
         subst m
         simp [hil, hjl]
@@ -117,7 +118,7 @@ private theorem basisSumSq_smul_eq {f : Module.Basis (Fin 3) (ZMod p) W}
   rw [basisSumSq_apply f]
   have hcoord : ∀ m : Fin 3, f.repr (c • f l) m = if l = m then c else 0 := by
     intro m
-    rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self_apply, smul_eq_mul]
+    rw [map_smul, smul_apply, Module.Basis.repr_self_apply, smul_eq_mul]
     by_cases hml : m = l
     · subst m
       simp
@@ -237,9 +238,9 @@ private theorem basis_eq_smul_coeffs {f : Module.Basis (Fin 3) (ZMod p) W}
       (α = (d₂ l : ZMod p) * α ∧ -β = (d₂ l : ZMod p) * β ∧
         γ = (d₂ l : ZMod p) * γ) := by
   have hfix₁ : (diagMap p f d₁ * permMap p f σ₁) (f l) = (d₁ l : ZMod p) • f l := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, hl₁, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, hl₁, wMon_diagMap_apply]
   have hfix₂ : (diagMap p f d₂ * permMap p f σ₂) (f l) = (d₂ l : ZMod p) • f l := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, hl₂, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, hl₂, wMon_diagMap_apply]
   have hleft₁ : (diagMap p f d₁ * permMap p f σ₁) (f l) = (-α) • a + β • b + γ • y := by
     rw [hv]
     simp only [map_add, map_smul, hK.left_a, hK.left_b, hK.left_y, smul_neg, neg_smul]
@@ -283,14 +284,14 @@ private theorem basis_eq_smul_case_11 (hp : p ≠ 2) {f : Module.Basis (Fin 3) (
   · rw [hfl, smul_smul, inv_mul_cancel₀ hγne, one_smul]
   · have h := repr_apply_fix_l f d₁ σ₁ hl₁ a
     rw [hK.left_a] at h
-    simp only [map_neg, Finsupp.neg_apply, hd₁, one_mul] at h
+    simp only [map_neg, neg_apply, hd₁, one_mul] at h
     have hsum : f.repr a l + f.repr a l = 0 := by
       simpa [h] using neg_add_cancel (f.repr a l)
     have h2 : (2 : ZMod p) * f.repr a l = 0 := by rw [two_mul, hsum]
     exact (mul_eq_zero.mp h2).resolve_left (ZMod.prime_ne_zero p 2 hp)
   · have h := repr_apply_fix_l f d₂ σ₂ hl₂ b
     rw [hK.right_b] at h
-    simp only [map_neg, Finsupp.neg_apply, hd₂, one_mul] at h
+    simp only [map_neg, neg_apply, hd₂, one_mul] at h
     have hsum : f.repr b l + f.repr b l = 0 := by
       simpa [h] using neg_add_cancel (f.repr b l)
     have h2 : (2 : ZMod p) * f.repr b l = 0 := by rw [two_mul, hsum]
@@ -321,7 +322,7 @@ private theorem basis_eq_smul_case_1ne (hp : p ≠ 2) {f : Module.Basis (Fin 3) 
   · rw [hfl, smul_smul, inv_mul_cancel₀ hβne, one_smul]
   · have h := repr_apply_fix_l f d₁ σ₁ hl₁ a
     rw [hK.left_a] at h
-    simp only [map_neg, Finsupp.neg_apply, hd₁, one_mul] at h
+    simp only [map_neg, neg_apply, hd₁, one_mul] at h
     have hsum : f.repr a l + f.repr a l = 0 := by
       simpa [h] using neg_add_cancel (f.repr a l)
     have h2 : (2 : ZMod p) * f.repr a l = 0 := by rw [two_mul, hsum]
@@ -354,7 +355,7 @@ private theorem basis_eq_smul_case_ne1 (hp : p ≠ 2) {f : Module.Basis (Fin 3) 
   · rw [hfl, smul_smul, inv_mul_cancel₀ hαne, one_smul]
   · have h := repr_apply_fix_l f d₂ σ₂ hl₂ b
     rw [hK.right_b] at h
-    simp only [map_neg, Finsupp.neg_apply, hd₂, one_mul] at h
+    simp only [map_neg, neg_apply, hd₂, one_mul] at h
     have hsum : f.repr b l + f.repr b l = 0 := by
       simpa [h] using neg_add_cancel (f.repr b l)
     have h2 : (2 : ZMod p) * f.repr b l = 0 := by rw [two_mul, hsum]
@@ -408,11 +409,11 @@ theorem exists_eq_add_of_eq_smul (hK : IsKleinFrame t₁ t₂ a b y)
     ∃ α β : ZMod p, f k = α • a + β • b := by
   obtain ⟨α, β, γ, hv⟩ := hK.span (f k)
   have hys : f.repr y l = c := by
-    rw [hy, map_smul, Finsupp.smul_apply, smul_eq_mul, Module.Basis.repr_self_apply,
+    rw [hy, map_smul, smul_apply, smul_eq_mul, Module.Basis.repr_self_apply,
       ite_eq_left rfl, mul_one]
   have hcoord : f.repr (f k) l = γ * c := by
-    rw [hv, map_add, map_add, map_smul, map_smul, map_smul, Finsupp.add_apply,
-      Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply, Finsupp.smul_apply,
+    rw [hv, map_add, map_add, map_smul, map_smul, map_smul, add_apply,
+      add_apply, smul_apply, smul_apply, smul_apply,
       ha, hb, hys]
     ring
   have hrep : f.repr (f k) l = 0 := by
@@ -438,11 +439,11 @@ private theorem coeff_eq_of_span_pair {f : Module.Basis (Fin 3) (ZMod p) W} {i j
     a₁ = b₁ ∧ a₂ = b₂ := by
   constructor
   · have h' := congrArg (fun v => f.repr v i) h
-    simpa [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
+    simpa [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
       Module.Basis.repr_self_apply, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne hij] using h'
   · have h' := congrArg (fun v => f.repr v j) h
-    simpa [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
+    simpa [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
       Module.Basis.repr_self_apply, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne (Ne.symm hij)] using h'
 
@@ -468,9 +469,9 @@ private theorem fix_coeffs {f : Module.Basis (Fin 3) (ZMod p) W}
     bi * (d₂ i : ZMod p) = -bi ∧ bj * (d₂ j : ZMod p) = -bj ∧
       yi * (d₂ i : ZMod p) = yi ∧ yj * (d₂ j : ZMod p) = yj := by
   have hti : (diagMap p f d₂ * permMap p f σ₂) (f i) = (d₂ i : ZMod p) • f i := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, hfix, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, hfix, wMon_diagMap_apply]
   have htj : (diagMap p f d₂ * permMap p f σ₂) (f j) = (d₂ j : ZMod p) • f j := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, hσj, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, hσj, wMon_diagMap_apply]
   have htb : (diagMap p f d₂ * permMap p f σ₂) b =
       (bi * (d₂ i : ZMod p)) • f i + (bj * (d₂ j : ZMod p)) • f j := by
     rw [hb, map_add, map_smul, map_smul, hti, htj, smul_smul, smul_smul]
@@ -531,9 +532,9 @@ private theorem swap_coeffs {f : Module.Basis (Fin 3) (ZMod p) W}
     (hσi : σ₂ i = j) (hσj : σ₂ j = i) (hb : b = bi • f i + bj • f j) :
     bj * (d₂ i : ZMod p) = -bi ∧ bi * (d₂ j : ZMod p) = -bj := by
   have hti : (diagMap p f d₂ * permMap p f σ₂) (f i) = (d₂ j : ZMod p) • f j := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, hσi, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, hσi, wMon_diagMap_apply]
   have htj : (diagMap p f d₂ * permMap p f σ₂) (f j) = (d₂ i : ZMod p) • f i := by
-    rw [mul_apply_eq_comp, permMap_apply_basis, hσj, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, hσj, wMon_diagMap_apply]
   have htb : (diagMap p f d₂ * permMap p f σ₂) b =
       (bj * (d₂ i : ZMod p)) • f i + (bi * (d₂ j : ZMod p)) • f j := by
     rw [hb, map_add, map_smul, map_smul, hti, htj, smul_smul, smul_smul, add_comm]
@@ -598,7 +599,7 @@ theorem eq_smul_or_eq_smul_sub (hp : p ≠ 2) {f : Module.Basis (Fin 3) (ZMod p)
       ∃ i j : Fin 3, i ≠ j ∧ i ≠ l ∧ j ≠ l ∧ ∃ u c' : ZMod p, u ≠ 0 ∧ c' ≠ 0 ∧
         b = u • (f i - c' • f j) := by
   obtain ⟨i, j, hij, hil, hjl, -⟩ := exists_pair_fin_three l
-  have hall := CFSG.GroupTheory.eq_or_eq_or_eq_of_fin_three hij hil hjl
+  have hall := cases_three hij hil hjl
   obtain ⟨bi, bj, hbdec⟩ := eq_add_of_repr_eq_zero hij hil hjl hb
   obtain ⟨yi, yj, hydec⟩ := eq_add_of_repr_eq_zero hij hil hjl hy
   have hbne : b ≠ 0 := by

@@ -45,9 +45,4 @@ theorem finite_of_statedClassicalModel (G : Type) [Group G] (t : StatedLieTag) (
     exact finite_of_mulEquiv e
   | _ => exact h.elim
 
-theorem finite_of_suzukiModel' (G : Type) [Group G] (p f : ℕ) (h : SuzukiModel G p f) :
-    Finite G := by
-  obtain ⟨-, a, -, K, _, _, -, -, ⟨e⟩⟩ := h
-  exact finite_of_mulEquiv e
-
 end CFSG.HardMathSupport.Foote.Proving

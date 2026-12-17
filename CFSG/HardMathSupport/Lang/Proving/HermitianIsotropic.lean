@@ -125,8 +125,8 @@ theorem exists_ne_zero_bar_dotProduct_mulVec_eq_zero {K : Type*} [Field K] [Fini
     refine (b.repr.map_eq_zero_iff).mp ?_
     refine Finsupp.ext fun j => ?_
     rw [hH x, map_sum]
-    simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply,
-      Finsupp.smul_apply, smul_eq_mul, Finsupp.coe_zero, Pi.zero_apply]
+    simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply,
+      smul_apply, smul_eq_mul, FunLike.coe_zero, Pi.zero_apply]
     have := hxP j
     rw [hevalP] at this
     simpa [d] using this

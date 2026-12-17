@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -26,8 +27,8 @@ theorem not_isSpor_J2_of_isSp4 {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
   have hX := (CFSG.Timmesfeld.card_statedClassicalModel_two hmodel).2.2.1 rfl
   have hI : Finset.Icc 1 2 = {1, 2} := by decide
   have hg : Nat.gcd 2 (2 ^ n - 1) = 1 := by
-    have hodd := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one
-      (f := n) (n := 1) (by omega) le_rfl
+    have hodd := odd_pow_sub_one_two_pow
+      (n := n) (j := 1) (by omega) le_rfl
     rw [pow_one] at hodd
     exact (Nat.coprime_two_left).mpr hodd
   rw [ordBC, hI, Finset.prod_pair (by norm_num), hg, Nat.div_one, mul_one,

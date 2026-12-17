@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.ZCentLieCore
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Bruhat
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.SylowCenters
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Native
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -40,7 +41,7 @@ theorem conj_w₀_rootGroup_inf_S (j : Fin 6) : (MulAut.conj d.w₀ • d.rootGr
   have h1 : g ∈ d.conjB d.w₀ ⊓ d.S := by
     refine ⟨?_, (Subgroup.mem_inf.1 hg).2⟩
     change g ∈ MulAut.conj d.w₀⁻¹ • d.B
-    rw [TrialityD4Data.mem_conj_inv_smul]
+    rw [mem_conj_inv_smul]
     have h2 : g ∈ MulAut.conj d.w₀ • d.rootGroup j := (Subgroup.mem_inf.1 hg).1
     rw [mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, MulAut.smul_def, MulAut.conj_apply,
       inv_inv] at h2

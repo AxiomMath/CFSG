@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpDefs
 public import Mathlib.GroupTheory.Nilpotent
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -47,30 +49,6 @@ theorem mem_centralizer_of_commute {p : ℕ} {W X : Subgroup A} {z : A}
     (h : Setup412 p W X z) {c : A} (hc : c ∈ W) (hcz : c * z = z * c) :
     c ∈ centralizer (X : Set A) :=
   mem_centralizer_of_mem_normalizer h hc (h.Cz c hc hcz)
-
-theorem mem_normalizer_commutator {H K : Subgroup A} {g : A} (hH : g ∈ normalizer (H : Set A))
-    (hK : g ∈ normalizer (K : Set A)) : g ∈ normalizer ((⁅H, K⁆ : Subgroup A) : Set A) := by
-  have key : ∀ g : A, g ∈ normalizer (H : Set A) → g ∈ normalizer (K : Set A) →
-      ∀ c ∈ (⁅H, K⁆ : Subgroup A), g * c * g⁻¹ ∈ (⁅H, K⁆ : Subgroup A) := by
-    intro g hH hK
-    have hle : (⁅H, K⁆ : Subgroup A) ≤
-        (⁅H, K⁆ : Subgroup A).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro h hh k hk
-      show g * ⁅h, k⁆ * g⁻¹ ∈ (⁅H, K⁆ : Subgroup A)
-      have e : g * ⁅h, k⁆ * g⁻¹ = ⁅g * h * g⁻¹, g * k * g⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator ((mem_normalizer_iff.mp hH h).mp hh)
-        ((mem_normalizer_iff.mp hK k).mp hk)
-    intro c hc
-    exact hle hc
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key g hH hK c, fun hc => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hH) (Subgroup.inv_mem _ hK) _ hc
-  simpa [mul_assoc] using this
 
 theorem mem_normalizer_center {W : Subgroup A} {g : A} (hg : g ∈ normalizer (W : Set A)) :
     g ∈ normalizer ((W ⊓ centralizer (W : Set A) : Subgroup A) : Set A) := by
@@ -273,7 +251,7 @@ theorem abelian_centralized {p : ℕ} {W X : Subgroup A} {z : A} (h : Setup412 p
   have hB : (⁅U, X⁆ : Subgroup A) = ⊥ := by
     by_contra hne
     have hzB : z ∈ normalizer ((⁅U, X⁆ : Subgroup A) : Set A) :=
-      mem_normalizer_commutator hzU h.zX
+      mem_normalizer_commutator_of_mem hzU h.zX
     obtain ⟨b, hbB, hb1, hbz⟩ := exists_ne_one_commute (h.W2.to_le (hBU.trans hUW)) hne hzB h.z2
     have hbX : b ∈ centralizer (X : Set A) :=
       mem_centralizer_of_commute h (hUW (hBU hbB)) hbz.symm
@@ -359,64 +337,6 @@ theorem lowerCentralSeries_two_eq_bot {p : ℕ} {W X : Subgroup A} {z : A} (h : 
   rw [eq_bot_iff, ← hN]
   exact Subgroup.lowerCentralSeries_antitone W (Nat.le_add_left N 2)
 
-theorem le_commutator_sup_inf_centralizer {P X : Subgroup A}
-    (hXP : X ≤ normalizer (P : Set A)) (hsolv : Group.IsSolvable ↥P)
-    (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
-    P ≤ ⁅P, X⁆ ⊔ (P ⊓ centralizer (X : Set A)) := by
-  have : Subgroup.Normalizes X P := ⟨hXP⟩
-  have hsup := CFSG.fixedPointSubgroup_sup_commutatorAction_eq_top_of_solvable_coprime
-    (A := ↥X) (G := ↥P) hsolv hcop
-  have hcommMap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
-  have hfixEq : CFSG.fixedPointSubgroup ↥X ↥P =
-      (P ⊓ centralizer (X : Set A)).subgroupOf P := by
-    simpa [CFSG.subgroupCentralizerIn] using
-      CFSG.fixedPointSubgroup_subgroup_conj_eq_subgroupCentralizerIn P X hXP
-  intro x hx
-  have htop : (⟨x, hx⟩ : ↥P) ∈ CFSG.fixedPointSubgroup ↥X ↥P ⊔
-      CFSG.commutatorAction (A := ↥X) (G := ↥P) := by
-    rw [hsup]
-    exact Subgroup.mem_top _
-  have hmap := Subgroup.mem_map_of_mem P.subtype htop
-  rw [Subgroup.map_sup, hcommMap, hfixEq, Subgroup.map_subgroupOf_eq_of_le inf_le_left] at hmap
-  rw [sup_comm]
-  exact hmap
-
-omit [Finite A] in
-theorem commutator_commutator_eq_of_coprime {P X : Subgroup A}
-    (hXP : X ≤ normalizer (P : Set A)) (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
-    ⁅⁅P, X⁆, X⁆ = ⁅P, X⁆ := by
-  classical
-  have : Subgroup.Normalizes X P := ⟨hXP⟩
-  have h2 : CFSG.commutatorAction₂ (A := ↥X) (G := ↥P) =
-      CFSG.commutatorAction (A := ↥X) (G := ↥P) :=
-    CFSG.commutatorAction₂_eq_commutatorAction_of_coprime (G := ↥P) (A := ↥X) hcop
-  have hmap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
-  have hmap2 : (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype ≤ ⁅⁅P, X⁆, X⁆ := by
-    let C : Subgroup ↥P := CFSG.commutatorAction (A := ↥X) (G := ↥P)
-    let S : Set ↥P := {x : ↥P | ∃ a : ↥X, ∃ h : ↥P, h ∈ C ∧ x = h⁻¹ * (a • h)}
-    calc (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype =
-          (Subgroup.closure S).map P.subtype := rfl
-      _ = Subgroup.closure (P.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := P.subtype) S)
-      _ ≤ ⁅⁅P, X⁆, X⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅P, X⁆, X⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, h, hhC, rfl⟩
-        have hhcomm : (h : A) ∈ ⁅P, X⁆ := by
-          rw [← hmap]
-          exact Subgroup.mem_map_of_mem P.subtype hhC
-        have hcomm : ⁅(h : A)⁻¹, (a : A)⁆ ∈ ⁅⁅P, X⁆, X⁆ :=
-          Subgroup.commutator_mem_commutator ((⁅P, X⁆ : Subgroup A).inv_mem hhcomm) a.2
-        simpa [commutatorElement_def, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
-          hXP, mul_assoc] using hcomm
-  refine le_antisymm ?_ fun x hx => ?_
-  · exact (Subgroup.le_normalizer_iff_commutator_le_left).mp
-      (Subgroup.normalizer_commutator_ge_right P X)
-  · rw [← hmap, ← h2] at hx
-    exact hmap2 hx
-
 theorem center_le_centralizer {p : ℕ} {W X : Subgroup A} {z : A} (h : Setup412 p W X z) :
     W ⊓ centralizer (W : Set A) ≤ centralizer (X : Set A) := by
   have hUab : ∀ a ∈ (W ⊓ centralizer (W : Set A) : Subgroup A),
@@ -476,7 +396,7 @@ theorem reduce412 {p : ℕ} {W X : Subgroup A} {z : A} (h : Setup412 p W X z) :
   have hXn : X ≤ normalizer ((⁅W, X⁆ : Subgroup A) : Set A) :=
     Subgroup.normalizer_commutator_ge_right W X
   have hzn : z ∈ normalizer ((⁅W, X⁆ : Subgroup A) : Set A) :=
-    CoreA.mem_normalizer_commutator h.zW h.zX
+    mem_normalizer_commutator_of_mem h.zW h.zX
   have hcop := CoreA.coprime_natCard h
   have hsolv : Group.IsSolvable ↥W := by
     have := h.W2.isNilpotent
@@ -487,7 +407,7 @@ theorem reduce412 {p : ℕ} {W X : Subgroup A} {z : A} (h : Setup412 p W X z) :
     intro x hx
     obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.1 hx
     refine Subgroup.mem_inf.2 ⟨hxX, ?_⟩
-    have hfac := CoreA.le_commutator_sup_inf_centralizer h.XW hsolv hcop
+    have hfac := Quasithin.H13.S126Cop.le_comm_sup_inf h.XW hsolv hcop
     have h1 : (⁅W, X⁆ : Subgroup A) ≤ centralizer ({x} : Set A) := by
       intro c hc
       rw [Subgroup.mem_centralizer_singleton_iff]

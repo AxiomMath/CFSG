@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.VBEven.Coord
 public import CFSG.Quasithin.Recognition.Kleidman.VBEven.CaseA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem eq_empty_of_fixedW [DecidableEq (ConjSet P V)] (E : Frame P V z) (F : A5
   have hfix : ∀ g : ↥P, g • I = I := by
     intro g
     apply E.smul_eq_of_conj F g
-    have hc := eq_one_or_eq_of_mem_zpowers E.tdata.z_sq (hwP g g.2)
+    have hc := mem_zpowers_involution E.tdata.z_sq (hwP g g.2)
     have hzc : (g : G) * z * (g : G)⁻¹ = z := by
       rw [E.tdata.z_cent g g.2, mul_assoc, mul_inv_cancel, mul_one]
     rcases hI with rfl | rfl
@@ -89,7 +91,7 @@ theorem eq_empty_of_fixedW [DecidableEq (ConjSet P V)] (E : Frame P V z) (F : A5
       exact one_mem _
     · rw [h, E.prod_empty, one_mul]
       exact Subgroup.mem_zpowers z
-  obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hIne
+  obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hIne
   have hIall : ∀ U, U ∈ I := by
     intro U
     obtain ⟨g, hg⟩ := (OddAux.conjSet_isPretransitive P V).exists_smul_eq a U

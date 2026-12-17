@@ -384,3 +384,13 @@ namespace CFSG.Quasithin.H13.AS91.M24G.Native
       D.contains b))
 
 end CFSG.Quasithin.H13.AS91.M24G.Native
+
+end
+
+namespace CFSG.KC.M24G
+open CFSG.Quasithin.H13.AS91.M24G
+set_option exponentiation.threshold 4096
+
+public theorem lTabs_lt : ∀ a ∈ Native.lTabs, ∀ x ∈ a.toList, x < 24 := by decide
+
+end CFSG.KC.M24G

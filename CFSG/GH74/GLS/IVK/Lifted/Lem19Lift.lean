@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Outer19
 public import CFSG.GH74.GLS.IVK.Lifted.Lem13a52
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -108,22 +110,22 @@ theorem exists_fixed_lift {K : Subgroup G} {t : G} (htN : t ∈ normalizer (K : 
       exact mul_left_cancel this
     exact eq_inv_of_mul_eq_one_right h2
   have hodd : Odd (orderOf o) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) (Subgroup.orderOf_dvd_natCard _ ho)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) (Subgroup.orderOf_dvd_natCard _ ho)
   obtain ⟨j, hj⟩ := hodd
   have hoj : o ^ (2 * j + 1) = 1 := by rw [← hj]; exact pow_orderOf_eq_one o
   have hoj' : o * (o⁻¹) ^ (j + 1) = o ^ (j + 1) := by
     rw [inv_pow, mul_inv_eq_iff_eq_mul, ← pow_add, show j + 1 + (j + 1) = (2 * j + 1) + 1 by ring,
       pow_succ, hoj, one_mul]
   have hopow : o ^ (j + 1) ∈ pPrimeCoreOf 2 K := pow_mem ho _
-  refine ⟨x₀ * o ^ (j + 1), K.mul_mem hx₀ (TwoThin.pPrimeCoreOf_le K hopow), ?_, ?_⟩
+  refine ⟨x₀ * o ^ (j + 1), K.mul_mem hx₀ (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hopow), ?_, ?_⟩
   · have h3 : t * (x₀ * o ^ (j + 1)) * t⁻¹ = x₀ * o ^ (j + 1) := by
       calc t * (x₀ * o ^ (j + 1)) * t⁻¹ = (t * x₀ * t⁻¹) * (t * o ^ (j + 1) * t⁻¹) := by group
         _ = (t * x₀ * t⁻¹) * (t * o * t⁻¹) ^ (j + 1) := by rw [conj_pow]
         _ = x₀ * o ^ (j + 1) := by rw [hx₀o, hto, mul_assoc, hoj']
     exact mul_inv_eq_iff_eq_mul.1 h3
-  · have : (⟨x₀ * o ^ (j + 1), K.mul_mem hx₀ (TwoThin.pPrimeCoreOf_le K hopow)⟩ : ↥K) =
-        ⟨x₀, hx₀⟩ * ⟨o ^ (j + 1), TwoThin.pPrimeCoreOf_le K hopow⟩ := rfl
-    rw [this, map_mul, (hatMk_eq_one_iff K ⟨o ^ (j + 1), TwoThin.pPrimeCoreOf_le K hopow⟩).2 hopow,
+  · have : (⟨x₀ * o ^ (j + 1), K.mul_mem hx₀ (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hopow)⟩ : ↥K) =
+        ⟨x₀, hx₀⟩ * ⟨o ^ (j + 1), Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hopow⟩ := rfl
+    rw [this, map_mul, (hatMk_eq_one_iff K ⟨o ^ (j + 1), Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hopow⟩).2 hopow,
       mul_one]
 
 theorem exists_u_of_inner
@@ -138,7 +140,7 @@ theorem exists_u_of_inner
   obtain ⟨k, hk⟩ := hin
   have hφ2 : phi K t htN * phi K t htN = 1 := phi_mul_self K htN htt
   have hkk : MulAut.conj (k * k) = 1 := by rw [map_mul, hk]; exact hφ2
-  have hkc2 : k * k ∈ Subgroup.center (Hat K) := mem_center_of_conj_eq_one hkk
+  have hkc2 : k * k ∈ Subgroup.center (Hat K) := ii4_mem_center_of_conj_eq_one hkk
   have hk4 : (k * k) * (k * k) = 1 := sq_eq_one_of_card_center hOK.sl2.2 _ hkc2
   have hknc : ¬ k * k = 1 := by
     intro h
@@ -218,8 +220,8 @@ theorem semidihedral_of_outer_abs
   set P : Subgroup G := S ⊓ K with hPdef
   set T₁ : Subgroup G := P ⊔ zpowers y with hT₁
   have hzP : z ∈ P := ⟨hzS, hzK⟩
-  have hz1G : z ≠ 1 := ne_one_of_orderOf_eq_two hz2
-  have hzzG : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have hz1G : z ≠ 1 := fendel_ne_one hz2
+  have hzzG : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hT₁S : T₁ ≤ S := sup_le inf_le_left (zpowers_le.2 hyS)
   have hT₁X : T₁ ≤ K ⊔ zpowers y := sup_le (inf_le_right.trans le_sup_left) le_sup_right
   have hPT₁ : P ≤ T₁ := le_sup_left
@@ -231,7 +233,7 @@ theorem semidihedral_of_outer_abs
     exact ⟨S.mul_mem (S.mul_mem hyS hn.1) (S.inv_mem hyS), (Subgroup.mem_normalizer_iff.1 hyN n).1 hn.2⟩
   have hindex := exists_index_two_pair (P := P) (T₁ := T₁) hT₁ hyP hyy hyPn
   have hzT₁ : z ∈ T₁ := hPT₁ hzP
-  have hyT₁ : y ∈ T₁ := mem_sup_right (mem_zpowers y)
+  have hyT₁ : y ∈ T₁ := Subgroup.mem_sup_right (mem_zpowers y)
   let π : ↥T₁ →* PGL2 F := θ.comp (Subgroup.inclusion hT₁X)
   let z' : ↥T₁ := ⟨z, hzT₁⟩
   let y' : ↥T₁ := ⟨y, hyT₁⟩
@@ -265,7 +267,7 @@ theorem semidihedral_of_outer_abs
       · rw [h2]
         exact one_mem _
       · rw [h2]
-        exact mem_sup_right (mem_zpowers z)
+        exact Subgroup.mem_sup_right (mem_zpowers z)
   have hcardHat : Nat.card (Hat K) = Nat.card (PGL2 F) := by
     rw [Nat.card_congr e.toEquiv, sl2_card_formula, pgl2_card_formula]
   have hQ : Nat.card ↥(P.subgroupOf T₁) = Nat.card ↥P :=
@@ -288,7 +290,7 @@ theorem semidihedral_of_outer_abs
     · exact Or.inl hx1
     right
     have hx1' : (x : G) ≠ 1 := fun h1 => hx1 (Subtype.ext h1)
-    have hord : orderOf (x : G) = 2 := orderOf_eq_two_of_mul_self_eq_one hxx' hx1'
+    have hord : orderOf (x : G) = 2 := orderOf_eq_two' hxx' hx1'
     have hcomm : (x : G) * z = z * (x : G) :=
       Subgroup.mem_centralizer_singleton_iff.1 (hKC hxP.2)
     exact Subtype.ext (eq_of_pRank_one (hrk) hxP.2 hzK hord hz2 hcomm)

@@ -70,7 +70,7 @@ theorem sylow_ptFix (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 256)
     have : (x₁ * x₁) w = w := by rw [hxx]; rfl
     exact this
   have hxH : x₁ ∈ ptFix Mb (S.W₁ ⊓ fixV (Subgroup.zpowers x₁)) :=
-    ⟨hx₁Mb, fun z hz => mem_fixV_zpowers_iff.mp hz.2⟩
+    ⟨hx₁Mb, fun z hz => mem_fixV_zpowers_iff_apply.mp hz.2⟩
   have hxK : x₁ ∉ ptFix Mb S.W₁ := by
     intro hxK
     have h1 : x₁ = 1 := S.eq_one_of_fix_W₁_W₂ hxK.2 (fun w hw => S.fix_W₂_of_mem_A₁ hx₁A hw)

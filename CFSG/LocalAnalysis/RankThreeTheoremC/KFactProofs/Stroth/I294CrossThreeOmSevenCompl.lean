@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeOmSevenPair
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import TauCeti.LinearAlgebra.QuadraticForm.Radical
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,9 +25,9 @@ theorem polarNondegOn_span_pair (h3 : (3 : K) ≠ 0) {Q : QuadraticForm K V} {x 
   have hy' : y ∈ Submodule.span K {x, y} := Submodule.subset_span (by simp)
   have e1 := hp0 x hx'
   have e2 := hp0 y hy'
-  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_eq_two_mul,
+  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     polar_comm Q y x, hB, hxy] at e1
-  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_eq_two_mul, hB] at e2
+  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hB] at e2
   have hc : (3 : K) * Q y ≠ 0 := mul_ne_zero h3 hy
   have ha : a = 0 := by
     have : ((3 : K) * Q y) * a = 0 := by linear_combination 2 * e1 - e2

@@ -11,6 +11,8 @@ public import CFSG.Certificates.Kernel.B3S3KSound
 public import CFSG.Certificates.Kernel.Misc.ArrBind
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThreeBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzCent
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.B3S3KSound_2
 
 public section
 
@@ -106,13 +108,13 @@ theorem repFTi {k : Nat} (hk : k < 13) : RepF 4060 (iT k) (gpT k)⁻¹ :=
 theorem sift3 {k : Nat} (hk : k < 3) :
     siftA 4060 (rawLevels 4060 (ruField4060 3) (ruBaseArr 4060 ruJoinBase))
       (ruBaseArr 4060 ruJoinBase) 0 (unpack 4060 12 (R3.F k)) = true :=
-  siftK_soundR RuJ.bindsJ RuJ.permJ RuJS.hl rfl (hi_of_permOK (ok3_k hk).1) (ok3_k hk).2
+  siftK_soundR RuJ.bindsJ RuEnd.permJ RuJS.hl rfl (hi_of_permOK (ok3_k hk).1) (ok3_k hk).2
     (Orb.allN_iff.1 kSift3 k hk)
 
 theorem siftT {k : Nat} (hk : k < 13) :
     siftA 4060 (rawLevels 4060 (ruField4060 3) (ruBaseArr 4060 ruJoinBase))
       (ruBaseArr 4060 ruJoinBase) 0 (unpack 4060 12 (RT.F k)) = true :=
-  siftK_soundR RuJ.bindsJ RuJ.permJ RuJS.hl rfl (hi_of_permOK (okT_k hk).1) (okT_k hk).2
+  siftK_soundR RuJ.bindsJ RuEnd.permJ RuJS.hl rfl (hi_of_permOK (okT_k hk).1) (okT_k hk).2
     (Orb.allN_iff.1 kSiftT k hk)
 
 section Ru
@@ -138,9 +140,6 @@ theorem hF2 : ∀ x ∈ ruP, ∀ y ∈ ruP, (x ∈ ruP ↔ y ∈ ruP) →
     rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq]
     exact Fin.ext (h z hz)
   exact (inv_mul_eq_one.1 h1).symm
-
-theorem hmul : ∀ a ∈ ruP, ∀ b ∈ ruP, (a * b ∈ ruP ↔ (a ∈ ruP ↔ b ∈ ruP)) :=
-  fun _a ha _b hb => iff_of_true (ruP.mul_mem ha hb) (iff_of_true ha hb)
 
 theorem q0_iff {gpk : Nat → Equiv.Perm (Fin 4060)} {m : Nat} (h : ∀ k < m, gpk k ∈ ruP) :
     ∀ k < m, (gpk k ∈ ruP ↔ q0 k = 0) := fun k hk => iff_of_true (h k hk) rfl
@@ -253,32 +252,32 @@ theorem memC : ∀ k < 2, gpc k ∈ ruP := fun k hk => mem3 (by omega)
 
 theorem treeQ : TreeOK 2 1080 TQ.P TQ.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeQ i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem treeK : TreeOK 3 180 TK.P TK.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeK i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem treeC : TreeOK 2 2160 TC.P TC.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeC i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem edgesQ : ∀ i < 1080, ∀ k < 2, EQ i k < 1080 ∧
     treeArr 4060 ruTcD.gQ TQ.P TQ.L (EQ i k) =
       compA 4060 ruTcD.gQ[k]! (treeArr 4060 ruTcD.gQ TQ.P TQ.L i) :=
-  edges_of_edgeAtK treeQ hgQ hgsQ hmul memQ (q0_iff memQ) q0_lt bs_lt hF2
+  edges_of_edgeAtK treeQ hgQ hgsQ KernelRuFive.hmul memQ (q0_iff memQ) q0_lt bs_lt hF2
     fun i hi => Orb.allN_iff.1 kEdgeQ i hi
 
 theorem edgesK : ∀ i < 180, ∀ k < 3, EK i k < 180 ∧
     treeArr 4060 ruTcD.gK TK.P TK.L (EK i k) =
       compA 4060 ruTcD.gK[k]! (treeArr 4060 ruTcD.gK TK.P TK.L i) :=
-  edges_of_edgeAtK treeK hgK hgsK hmul memK (q0_iff memK) q0_lt bs_lt hF2
+  edges_of_edgeAtK treeK hgK hgsK KernelRuFive.hmul memK (q0_iff memK) q0_lt bs_lt hF2
     fun i hi => Orb.allN_iff.1 kEdgeK i hi
 
 theorem edgesC : ∀ i < 2160, ∀ k < 2, EC i k < 2160 ∧
     treeArr 4060 ruGs TC.P TC.L (EC i k) =
       compA 4060 ruGs[k]! (treeArr 4060 ruGs TC.P TC.L i) :=
-  edges_of_edgeAtK treeC hgC hgsC hmul memC (q0_iff memC) q0_lt bs_lt hF2
+  edges_of_edgeAtK treeC hgC hgsC KernelRuFive.hmul memC (q0_iff memC) q0_lt bs_lt hF2
     fun i hi => Orb.allN_iff.1 kEdgeC i hi
 
 theorem keyQ : ∀ a < 1080, ∀ b < 1080, keyA 4060 ruKeys (treeArr 4060 ruTcD.gQ TQ.P TQ.L a) =
@@ -338,7 +337,7 @@ theorem el_tree {ng N : Nat} {gs : Array (Array Nat)} {gpt : Nat → Equiv.Perm 
   unfold ElF
   rw [CFSG.RankThree.Native.permOfArr_eq_of_rep hr]
   exact ⟨CFSG.RankThree.Native.F2.validA_of_rep hr, repF_trV ht hg N i hi.le hi,
-    (trQ_spec ht hmul hm (q0_iff hm) q0_lt N i hi.le hi).1⟩
+    (trQ_spec ht KernelRuFive.hmul hm (q0_iff hm) q0_lt N i hi.le hi).1⟩
 
 theorem elQ : ∀ i < 1080, ElF ruP (ruTcCQ ()).pts[i]! (tq i) := fun i hi => by
   rw [ptsQ, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
@@ -352,17 +351,6 @@ theorem elC : ∀ i < 2160, ElF ruP (ruCCert ()).pts[i]! (tc i) := fun i hi => b
   rw [ptsC, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
   exact el_tree treeC hgC hgsC memC hi
 
-theorem bind_of {a : Array (Array Nat)} {m n w : Nat} {F : Nat → Nat} {g : Nat}
-    (hs : a.size = m) (hg : g = m) (h : ∀ j < m, arrBind a[j]! n w (F j) = true) :
-    BindA n w a g F := by
-  subst hg
-  exact ⟨hs, fun j hj => arrBind_sound (h j hj)⟩
-
-theorem perm_of {m n w g : Nat} {F : Nat → Nat} (hg : g = m)
-    (h : allN m (fun k => permB n w (F k)) = true) : ∀ k < g, permB n w (F k) = true := by
-  subst hg
-  exact allN_spec h
-
 theorem hkeys6 : keys6.toList = List.range 6 := by decide +kernel
 
 theorem hps6 : ∀ p ∈ keys6.toList, p < 6 := by
@@ -373,8 +361,8 @@ theorem hps6 : ∀ p ∈ keys6.toList, p < 6 := by
 theorem eS : enumOK 6 ruTcD.sig (List.range 6) (ruTcCS ()) = true ∧
     (ruTcCS ()).pts.size = ES.N := by
   have h := enum_of (fuel := 500)
-    (bind_of (by decide +kernel) (Nat.eq_of_beq_eq_true nS) bS)
-    (perm_of (Nat.eq_of_beq_eq_true nS) pS) ES.ok hps6 ES.keys (by decide +kernel)
+    (He.bind_of (by decide +kernel) (Nat.eq_of_beq_eq_true nS) bS)
+    (He.perm_of (Nat.eq_of_beq_eq_true nS) pS) ES.ok hps6 ES.keys (by decide +kernel)
   rw [hkeys6] at h
   exact ⟨h.1, h.2.1⟩
 

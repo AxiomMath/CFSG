@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45PgBase
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieTorus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

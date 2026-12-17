@@ -10,17 +10,6 @@ open CFSG CFSG.RankThree.GroupTheory CFSG.RankThree.PartOne.DegreeSixInduction
 
 universe u v
 
-theorem sq_mem_frattini_two' {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P) (x : P) :
-    x ^ 2 ∈ frattini P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hP.isNilpotent
-  unfold frattini Order.radical
-  rw [Subgroup.mem_iInf]
-  intro M
-  rw [Subgroup.mem_iInf]
-  intro hM
-  exact Subgroup.sq_mem_of_index_two ((IsPGroup.isCoatom_iff_index_eq_prime hP).mp hM) x
-
 
 structure Min32 {k : Type u} [Field k] {V : Type v} [AddCommGroup V] [Module k V]
     (R : Subgroup (Module.End k V)ˣ) (u : (Module.End k V)ˣ) : Prop where

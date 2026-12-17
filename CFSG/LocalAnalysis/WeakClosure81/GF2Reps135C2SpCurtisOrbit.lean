@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.IndepRank
+import CFSG.Mathlib.Algebra.Group.Action.Units
 
 public section
 
@@ -13,12 +14,6 @@ variable {G : Type*} [Group G] {B : Type*} {M : CoxeterMatrix B} {W : Type*} [Gr
   {cs : CoxeterSystem M W} {p : ℕ} {D : CurtisDatum G cs p}
   {k V : Type*} [Field k] [AddCommGroup V] [Module k V] {ρ : Representation k G V}
   {X : Type*} [MulAction W X]
-
-private theorem smul_eq_of_inv_mul_smul_eq_self {a b : W} {v : X}
-    (h : (a⁻¹ * b) • v = v) : b • v = a • v := by
-  calc b • v = (a * (a⁻¹ * b)) • v := by rw [mul_inv_cancel_left]
-    _ = a • (a⁻¹ * b) • v := by rw [mul_smul]
-    _ = a • v := by rw [h]
 
 theorem wordProd_smul_eq_self {v : X} {ω : List B} (h : ∀ s ∈ ω, cs.simple s • v = v) :
     cs.wordProd ω • v = v := by

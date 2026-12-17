@@ -9,6 +9,7 @@ public import CFSG.LargeExtraspecial.S14NQIrred
 public import CFSG.LargeExtraspecial.S14NQSix
 public import CFSG.LargeExtraspecial.TI75Trans
 public import CFSG.Timmesfeld.ARSInputThm
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -41,14 +42,14 @@ theorem insp4PlusInput_of_residualN (hF : DW.DW2FieldInput) (h : Insp4PlusResidu
     by_cases h7 : 7 ≤ m
     · exact (Setting.false_of_perm_ge_seven haQ hne (by omega) ht htA h7 φ hφ).elim
     obtain rfl : m = 6 := by omega
-    exact (hsx (by rw [S12Insp4.card_of_perm φ]; decide)
-      (by rw [S12Insp4.card_of_perm φ]; decide)).elim
+    exact (hsx (by rw [card_of_perm φ]; decide)
+      (by rw [card_of_perm φ]; decide)).elim
   · by_cases hm3 : 3 ≤ m
     · exact (S12Insp4.false_of_sp hm3 halt hnd hmod h2).elim
     obtain rfl : m = 2 := by omega
     obtain ⟨ψ⟩ := S12Insp4.nonempty_mulEquiv_perm_six_of_sp halt hnd hmod
-    exact (hsx (by rw [S12Insp4.card_of_perm ψ]; decide)
-      (by rw [S12Insp4.card_of_perm ψ]; decide)).elim
+    exact (hsx (by rw [card_of_perm ψ]; decide)
+      (by rw [card_of_perm ψ]; decide)).elim
   · obtain ⟨m, hm, Q, hnd, hm2, hmod⟩ := hO
     by_cases hm4 : 4 ≤ m
     · exact (S12Insp4.false_of_orth hm4 hnd hmod h2).elim

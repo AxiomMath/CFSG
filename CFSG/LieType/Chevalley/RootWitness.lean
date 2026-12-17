@@ -29,7 +29,7 @@ variable
     IsRoot.smul (isRoot_single τ (W.simple i)) _⟩
 
 theorem root_val
-    (i : Fin n) : (W.root i).1 = W.vec i := wordProd_smul _ _
+    (i : Fin n) : (W.root i).1 = W.vec i := HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' _ _
 
 @[expose] def sepWord
     (i : Fin n) : List (Fin τ.rank) :=
@@ -88,7 +88,7 @@ theorem le_pRank
     simp [height] at this
   set w : Fin n → WeylGroup τ := fun i => (coxeterSystem τ).wordProd (W.sepWord i)
   have hact : ∀ i j, (w i) • (W.root j).1 = (W.sepWord i).foldr (reflect τ) (W.vec j) :=
-    fun i j => by rw [root_val, wordProd_smul]
+    fun i j => by rw [root_val, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   have hneg : ∀ i, height ((w i) • (W.root i).1) < 0 := fun i => by
     rw [hact]
     exact (hW i).1.2
@@ -148,14 +148,12 @@ theorem witnessE6_check
 theorem witnessE7_check
     : witnessE7.check = true := by decide +kernel
 
-theorem witnessE8_codesFit : RootCode.CodesFit Tag.E8.rootCertificate = true := by decide +kernel
-
 theorem witnessE8_checkC
     : witnessE8.checkC = true := by decide +kernel
 
 theorem witnessE8_check
     : witnessE8.check = true := by
-  rw [RootWitness.check_eq_checkC witnessE8 witnessE8_codesFit]
+  rw [RootWitness.check_eq_checkC witnessE8 splitE8_codesFit]
   exact witnessE8_checkC
 
 theorem four_mul_le_pRank

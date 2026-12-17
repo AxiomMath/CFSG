@@ -75,7 +75,7 @@ theorem mem_of_three_dvd_card_center (hD : Sec13Data G A c L)
   have hz3 : (z : G) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, ← hz, pow_orderOf_eq_one, Subgroup.coe_one]
   have hzo : orderOf (z : G) = 3 := by rw [Subgroup.orderOf_coe, hz]
-  have hsup := isElemAbelian_sup hAe (isElemAbelian_zpowers hz3) (by
+  have hsup := isElemAbelian_sup hAe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz3) (by
     intro x hx y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_right (hzA' x hx) k).eq)

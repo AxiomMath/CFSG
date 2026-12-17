@@ -16,7 +16,7 @@ theorem exists_dual_of_sub_mem_span {p : ℕ} [Fact p.Prime] {V : Type*} [AddCom
   let S : V →ₗ[ZMod p] ((ZMod p) ∙ X) := LinearMap.codRestrict _ (T - LinearMap.id) fun v => hT v
   refine ⟨(LinearEquiv.coord (ZMod p) V X hX).toLinearMap ∘ₗ S, fun v => ?_⟩
   have h := LinearEquiv.coord_apply_smul (ZMod p) V X hX (S v)
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, h, LinearMap.codRestrict_apply,
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h, LinearMap.codRestrict_apply,
     LinearMap.sub_apply, LinearMap.id_apply]
   abel
 
@@ -64,20 +64,20 @@ theorem eq_of_mem_zpowers_of_noTransvection (hBs : IsElemAbelian p Bs)
   obtain ⟨f, hf⟩ := exists_dual_of_sub_mem_span hX0 (ggLin (p := p) ι (ψ⁻¹ * φ)).toLinearMap hT
   have hfX : f (ι (Additive.ofMul x)) = 0 := by
     have h := hf (ι (Additive.ofMul x))
-    rw [LinearEquiv.coe_coe, ggLin_apply_ofMul, hθx, left_eq_add, smul_eq_zero] at h
+    rw [LinearEquiv.coe_toLinearMap, ggLin_apply_ofMul, hθx, left_eq_add, smul_eq_zero] at h
     exact h.resolve_right hX0
   by_cases hf0 : f = 0
   · have hT1 : ggLin (p := p) ι (ψ⁻¹ * φ) = 1 := by
       refine LinearEquiv.ext fun v => ?_
       have h := hf v
-      rw [hf0, LinearMap.zero_apply, zero_smul, add_zero, LinearEquiv.coe_coe] at h
+      rw [hf0, LinearMap.zero_apply, zero_smul, add_zero, LinearEquiv.coe_toLinearMap] at h
       rw [h]
       rfl
     have h1 : ψ⁻¹ * φ = 1 := ggLin_injective ι (by rw [hT1, map_one])
     calc φ = ψ * (ψ⁻¹ * φ) := by group
       _ = ψ := by rw [h1, mul_one]
   · exact absurd (ggIsTransvection_of_apply ι hX0 hf0 hfX fun v => by
-      rw [← hf v, LinearEquiv.coe_coe]) (hNT _ hθ)
+      rw [← hf v, LinearEquiv.coe_toLinearMap]) (hNT _ hθ)
 
 theorem ggAutomizer_apply_eq_of_le_centralizer {H : Subgroup G} {x : ↥Bs}
     (hH : H ≤ Subgroup.centralizer ({(x : G)} : Set G)) {φ : MulAut ↥Bs}

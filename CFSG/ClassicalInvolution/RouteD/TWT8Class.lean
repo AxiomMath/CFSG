@@ -36,7 +36,7 @@ theorem negSpace_eq_plane_td5 (h2 : (2 : K) ≠ 0) (hd : Module.finrank K V = 10
     (hh₁ : ∀ x ∈ W₁, h x = x) (hh₂ : ∀ x ∈ W₂, h x = x) :
     negSpace g = hypPlane π := by
   classical
-  have hcompl := isCompl_pos_neg h2 hg2
+  have hcompl := TWE.B4.isCompl_pos_neg h2 hg2
   have hπle : hypPlane π ≤ negSpace g := fun x hx => mem_negSpace_iff'.mpr (hgπ x hx)
   have hρle : hypPlane ρ ≤ posSpace g := fun x hx => mem_posSpace_iff'.mpr (hgρ x hx)
   have hWMle : WM ≤ posSpace g := fun x hx => mem_posSpace_iff'.mpr (hgM x hx)

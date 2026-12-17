@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.A78G0.DualData
 public import CFSG.CGT.PushingUpLit.A78.BenderTI
 public import CFSG.CGT.PushingUpLit.A78G0.TLemma
 public import CFSG.CGT.PushingUpLit.A78G0.KFacts
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -36,11 +38,6 @@ theorem conj_pow_eq_one {g η : G} {n : ℕ} (hη : η ^ n = 1) : (g⁻¹ * η *
   simpa [hη] using this
 
 end Conj
-
-theorem odd_two_pow_sub_one {e : ℕ} (he : e ≠ 0) : Odd (2 ^ e - 1) := by
-  obtain ⟨k, hk⟩ := dvd_pow_self 2 he
-  have hpos : 0 < 2 ^ e := by positivity
-  exact ⟨k - 1, by omega⟩
 
 namespace G0Core
 
@@ -125,7 +122,7 @@ theorem dualBase : DualBase h := by
     obtain ⟨p, hp, hpu⟩ := h.exists_mem_cliq_rho D fr hZ' hu
     exact ⟨p, h.J_le_L (Subgroup.mem_sup_right (hZ'.2.2 hp)), hpu, hcentZ' p hp⟩
   obtain ⟨a, ha0, hact⟩ := scalar_of_odd_cent_sylow D hetL hetNZ
-    (odd_two_pow_sub_one h.pair.side₁.e_ne_zero) hetq hw₀ hcent
+    (osg_odd_two_pow_sub_one h.pair.side₁.e_ne_zero) hetq hw₀ hcent
   obtain ⟨ht₀, -⟩ := h.torus₀_of_scalar D hetM ha0 hact hcentZ
   obtain ⟨φt⟩ := ht₀.nonempty_kEquiv D
   have hZ'Kt : cs Z g⁻¹ ≤ L₁ ⊓ Subgroup.centralizer ({et} : Set G) := fun x hx =>

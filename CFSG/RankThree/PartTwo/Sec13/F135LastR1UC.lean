@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR1UB
 public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +28,7 @@ theorem u1ca_oddCore_characteristic (X : Type) [Group X] [Finite X] :
     (inferInstance : (CFSG.oddCore X).Normal).map _ σ.surjective
   have hodd : Odd (Nat.card ((CFSG.oddCore X).map σ.toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective (f := σ.toMonoidHom) σ.injective]
-    exact CFSG.ABGDGroups.odd_card_oddCore X
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   exact le_sSup ⟨hN, hodd⟩
 
 theorem u1ca_conj_oddCore {x : L} (n : u1N L) (hx : x ∈ CFSG.oddCore L) :
@@ -62,7 +64,7 @@ theorem u1R_odd : Odd (Nat.card (u1R L)) := by
   have h2 : Nat.card ((CFSG.oddCore L).map L.subtype) = Nat.card (CFSG.oddCore L) :=
     Subgroup.card_map_of_injective L.subtype_injective
   rw [h1, h2]
-  exact CFSG.ABGDGroups.odd_card_oddCore L
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
 
 abbrev u1M : Type := ↥(u1N L) ⧸ u1R L
 
@@ -118,30 +120,6 @@ theorem u1J_card_center (hcenter : Nat.card (Subgroup.center (L ⧸ CFSG.oddCore
     (u1ΛJ L) (Subgroup.map_center_eq (u1ΛJ L))).symm.trans e
 
 end CA
-
-theorem u1cb1_c_mem {G : Type} [Group G] {L : Subgroup G} {c : G}
-    (hLc : L ≤ Subgroup.centralizer ({c} : Set G)) :
-    c ∈ Subgroup.normalizer (L : Set G) := by
-  have hcomm : ∀ l ∈ L, c * l * c⁻¹ = l := by
-    intro l hl
-    have h1 : l * c = c * l := Subgroup.mem_centralizer_singleton_iff.mp (hLc hl)
-    rw [← h1, mul_assoc, mul_inv_cancel, mul_one]
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hcomm h hh]
-    exact hh
-  · intro hh
-    have h3 : c * (c * h * c⁻¹) * c⁻¹ = c * h * c⁻¹ := hcomm _ hh
-    have h4 : c * (c * h * c⁻¹) = (c * h * c⁻¹) * c := mul_inv_eq_iff_eq_mul.mp h3
-    have h5 : h = c * h * c⁻¹ := by
-      calc h = c⁻¹ * (c * h * c⁻¹) * c := by group
-        _ = c⁻¹ * ((c * h * c⁻¹) * c) := by rw [mul_assoc]
-        _ = c⁻¹ * (c * (c * h * c⁻¹)) := by rw [h4]
-        _ = c * h * c⁻¹ := by group
-    rw [h5]
-    exact hh
 
 theorem u1cb1_exists_inv {J : Type} [Group J] [Finite J] (Z : Subgroup J)
     (hZ : Nat.card Z = 2) : ∃ q : J, q ∈ Z ∧ q * q = 1 ∧ q ≠ 1 := by
@@ -317,12 +295,12 @@ theorem u1cb2_mod_eq {X : Type*} [Group X] [Finite X] (O : Subgroup X) [O.Normal
   have hnot : ∀ w : X, w * w = 1 → w ≠ 1 → (w : X ⧸ O) ≠ 1 := by
     intro w hw2 hw1 h1
     have hwO : w ∈ O := (QuotientGroup.eq_one_iff w).mp h1
-    exact hw1 (u1_eq_one_of_odd O hOodd hwO ⟨1, by rw [pow_one, pow_two, hw2]⟩)
+    exact hw1 (eq_one_of_pow_two_pow_eq_one_of_odd O hOodd hwO ⟨1, by rw [pow_one, pow_two, hw2]⟩)
   have hzZ := hcen z hzc
   have hz'Z := hcen z' hz'c
   have hz1' := hnot z hz2 hz1
   have hz'1' := hnot z' hz'2 hz'1
-  rcases CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1c_eq_one_or_eq_of_natCard_two
+  rcases eq_one_or_eq_of_card_subgroup_two
       (Subgroup.center (X ⧸ O)) hcenter hzZ hz1' hz'Z with h | h
   · exact absurd h hz'1'
   · exact h.symm
@@ -342,11 +320,11 @@ theorem u1c_core {G : Type} [Group G] [Finite G] {L : Subgroup G} {c t : G}
   obtain ⟨z', hz'2, hz'1, hz'c, u', hu'2, hu'1, hu'z, hcomm, hu'N⟩ :=
     u1c_zu hLc hc3 hcL htN htc hperf hcenter e
   have hmk : (z : L ⧸ CFSG.oddCore L) = (z' : L ⧸ CFSG.oddCore L) :=
-    u1cb2_mod_eq (CFSG.oddCore L) (CFSG.ABGDGroups.odd_card_oddCore L) hcenter hz2 hz1 hz'2 hz'1
+    u1cb2_mod_eq (CFSG.oddCore L) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L) hcenter hz2 hz1 hz'2 hz'1
       hzc hz'c
   obtain ⟨h, hhO, hh⟩ :=
     CFSG.RankThree.PartTwo.Sec13.Res7Proof.r1_exists_conj_of_two (CFSG.oddCore L)
-      (CFSG.ABGDGroups.odd_card_oddCore L) hz2 hz'2 hmk
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L) hz2 hz'2 hmk
   have hhG : (h : G) * (z : G) * (h : G)⁻¹ = (z' : G) := by
     have h' := congrArg Subtype.val hh
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h'

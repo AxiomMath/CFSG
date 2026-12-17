@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HN1408.Cent3Base
 public import Certificates.Kernel.HN1408.Cent3Rows
+import CFSG.Init.Prelude
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.KD.HN1408.Cent3
 open Subgroup CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MulH CFSG.KC.BfsPin
 open CFSG.EvenSporadicStandard.HNRecog CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
-
-theorem bAnd_true {a b : Bool} (ha : a = true) (hb : b = true) : bAnd(a, b) = true := by
-  rw [ha]
-  exact hb
-
-theorem bIf_ne_zero {k : Nat} (h : bIf(Nat.beq k 0, false, true) = true) : k ≠ 0 := by
-  rintro rfl
-  exact absurd h (by decide)
-
-theorem bIf_of_ne_zero {k : Nat} (h : k ≠ 0) : bIf(Nat.beq k 0, false, true) = true := by
-  have e : Nat.beq k 0 = false := Bool.eq_false_iff.2 fun h' => h (Nat.eq_of_beq_eq_true h')
-  rw [e]
 
 theorem ev_zero {p : Nat} (hp : p < 1408) : ev 0 p = p := by
   rw [← el_pt (k := 0) (by norm_num) hp, el_zero]
@@ -40,7 +29,7 @@ theorem invK_iff {k : Nat} (hk : k < 1440) : invK k = true ↔ el k * el k = 1 �
   constructor
   · intro h
     unfold invK at h
-    obtain ⟨h1, h2⟩ := mkA h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     obtain ⟨b0, b1⟩ := base2_parts h2
     refine ⟨?_, fun e => bIf_ne_zero h1 (el_inj hk (by norm_num) (e.trans el_zero.symm))⟩
     rw [← el_zero]
@@ -59,7 +48,7 @@ theorem invK_iff {k : Nat} (hk : k < 1440) : invK k = true ↔ el k * el k = 1 �
     unfold invK
     have e0 := hp 0 (by norm_num)
     have e1 := hp 1 (by norm_num)
-    refine bAnd_true (bIf_of_ne_zero hk0) (bAnd_true ?_ ?_)
+    refine oBandI (bIf_of_ne_zero hk0) (oBandI ?_ ?_)
     · simp only [e0, Nat.beq_refl]
     · simp only [e1, Nat.beq_refl]
 
@@ -67,7 +56,7 @@ theorem row_zero {k : Nat} (hk : k < 1440) (h0 : R k = 0) : ¬ (el k * el k = 1 
   intro hi
   have h := allN_spec ch441603_rows k hk
   unfold rowK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [h0, (invK_iff hC hk).2 hi] at h
   exact Bool.false_ne_true h
 
@@ -76,19 +65,19 @@ theorem row_conj {k : Nat} (hk : k < 1440) (h0 : R k ≠ 0) :
   have h := allN_spec ch441603_rows k hk
   unfold rowK at h
   have e0 : Nat.beq (R k) 0 = false := Bool.eq_false_iff.2 fun h' => h0 (Nat.eq_of_beq_eq_true h')
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [e0] at h
-  obtain ⟨-, h⟩ := mkA h
-  obtain ⟨hc, h⟩ := mkA h
-  obtain ⟨hc', h⟩ := mkA h
+  obtain ⟨-, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hc, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hc', h⟩ := SporSch.Pf.band_t h
   obtain ⟨b0, b1⟩ := base2_parts h
   have hc6 : (R k - 1) % 8 < 6 := Nat.blt_eq.mp hc
   have hc1 : (R k - 1) / 8 < 1440 := Nat.blt_eq.mp hc'
   refine ⟨hc6, _, hc1, ?_⟩
   have hr := (allN_spec ch441603_rep _ (by omega : (R k - 1) % 8 < 6))
   unfold repK at hr
-  simp only [strictB_app] at hr
-  have hrk : RK ((R k - 1) % 8) < 1440 := Nat.blt_eq.mp (mkA hr).1
+  simp only [CFSG.KS.Raw.strictB_eq] at hr
+  have hrk : RK ((R k - 1) % 8) < 1440 := Nat.blt_eq.mp (SporSch.Pf.band_t hr).1
   refine eq_of_base hC (mul_mem (el_mem hc1) (el_mem hrk)) (mul_mem (el_mem hk) (el_mem hc1))
     (Fin.ext ?_) (Fin.ext ?_)
   · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, el_apply hrk (by norm_num),

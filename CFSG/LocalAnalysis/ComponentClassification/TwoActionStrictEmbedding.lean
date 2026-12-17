@@ -47,7 +47,7 @@ theorem escape {G : Type*} [Group G] [Finite G] (ambient acting intersection fix
   have hnotLe : ¬ Subgroup.normalizer (localSmaller : Set product) ≤ localSmaller := by
     intro hle
     exact hnotSelf (le_antisymm hle Subgroup.le_normalizer)
-  obtain ⟨member, hmember, houtside⟩ := IsConcreteLE.not_le_iff_exists.mp hnotLe
+  obtain ⟨member, hmember, houtside⟩ := not_le_iff_exists_mem_notMem.mp hnotLe
   have hambientNormalizer : member.val ∈ Subgroup.normalizer (smaller : Set G) := by
     have hnormalizerEq := Subgroup.subgroupOf_normalizer_eq hsmallerLe
     rw [← hnormalizerEq] at hmember

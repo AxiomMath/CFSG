@@ -3,6 +3,10 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux6
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,26 +34,12 @@ structure Setup (p : ℕ) (A X D D₂ N L R X₁ X₂ W : Subgroup Γ) [(D₂.su
   sup_eq : W ⊔ X₂ = X₁
   inf_eq : W ⊓ X₂ = ⊥
 
-theorem mem_normalizer_sup {A' B' : Subgroup Γ} {x : Γ}
-    (hA : x ∈ Subgroup.normalizer (A' : Set Γ)) (hB : x ∈ Subgroup.normalizer (B' : Set Γ)) :
-    x ∈ Subgroup.normalizer ((A' ⊔ B' : Subgroup Γ) : Set Γ) :=
-  Admits.sup (Q := Subgroup.zpowers x) (Subgroup.zpowers_le.mpr hA)
-    (Subgroup.zpowers_le.mpr hB) (Subgroup.mem_zpowers x)
-
 theorem isMulCommutative_map {Δ : Type*} [Group Δ] {T : Subgroup Γ} [IsMulCommutative T]
     (f : Γ →* Δ) : IsMulCommutative ↥(T.map f) := by
   refine isMulCommutative_iff.mpr ?_
   rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
   have := congrArg (fun z : T => f (z : Γ)) (mul_comm' (⟨a, ha⟩ : T) ⟨b, hb⟩)
   exact Subtype.ext (by simpa using this)
-
-theorem comm_mem_of_mem_normalizer {K : Subgroup Γ} {x y : Γ} (hx : x ∈ K)
-    (hy : y ∈ Subgroup.normalizer (K : Set Γ)) : ⁅x, y⁆ ∈ K := by
-  rw [commutatorElement_def]
-  have h1 : y * x⁻¹ * y⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hy _).mp (inv_mem hx)
-  have : x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) := by group
-  rw [this]
-  exact mul_mem hx h1
 
 namespace Setup
 
@@ -82,7 +72,7 @@ theorem X₂_le_X₁ : X₂ ≤ X₁ := Thm33a.pair_le₂ S.pair
 
 omit [Finite Γ] in
 theorem D₂_eq : X₂ ⊓ D = D₂ := by
-  have := Thm33a.pair_inf S.pair
+  have := Thm32.inf_eq_of_mem_iPairsY S.pair
   rwa [S.cen] at this
 
 omit [Finite Γ] in
@@ -213,24 +203,24 @@ theorem D₂_normalizes
     s ∈ Subgroup.normalizer (J : Set Γ) := by
   have HW := S.lemma213Hyp
   have hSA := HW.semisimpleAction
-  have hAp : IsPGroup p A := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A
+  have hAp : IsPGroup p A := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A
     S.hyp.near.elemAbelian
   have hcop : Nat.Coprime p (Nat.card D₂) :=
     S.hyp.near.nearPSolvable.1.coprime_dvd_right (Subgroup.card_dvd_of_le S.hyp.D₂_le_X)
   have hA : ∀ g ∈ A, ∀ J' ∈ Thm210g.orbSet A J,
       J'.map (MulAut.conj g).toMonoidHom ∈ Thm210g.orbSet A J := by
     rintro g hg _ ⟨b, hb, rfl⟩
-    exact ⟨g * b, mul_mem hg hb, Thm210.map_conj_map_conj J b g⟩
+    exact ⟨g * b, mul_mem hg hb, Subgroup.map_conj_map_conj J b g⟩
   have hC : ∀ g ∈ D₂, ∀ J' ∈ Thm210g.orbSet A J,
       J'.map (MulAut.conj g).toMonoidHom ∈ Thm210g.orbSet A J := by
     rintro g hg _ ⟨b, hb, rfl⟩
     obtain ⟨c, hc, hgc⟩ := S.exists_conj_eq_of_cen (S.D₂_le_cenIn_W hg) (S.tTwo_map_conj hJ hb)
-    exact ⟨c * b, mul_mem hc hb, hgc.trans (Thm210.map_conj_map_conj J b c)⟩
+    exact ⟨c * b, mul_mem hc hb, hgc.trans (Subgroup.map_conj_map_conj J b c)⟩
   have htrans : ∀ J₁ ∈ Thm210g.orbSet A J, ∀ J₂ ∈ Thm210g.orbSet A J,
       ∃ a ∈ A, J₂ = J₁.map (MulAut.conj a).toMonoidHom := by
     rintro _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩
     exact ⟨c * b⁻¹, mul_mem hc (inv_mem hb), by
-      rw [Thm210.map_conj_map_conj, inv_mul_cancel_right]⟩
+      rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]⟩
   exact normalizes_of_isPGroup_transitive_conj S.hyp.near.prime hAp hcop S.hyp.admits_A_D₂
     (fun _ hg => Lemma212.map_conj_mem_of_mem_sup hC hA hg) htrans s hs J
     (Thm210g.self_mem_orbSet A J)
@@ -265,7 +255,7 @@ theorem comm_D₂_mem_k1
     {x s : Γ} (hx : x ∈ kOf X) (hs : s ∈ D₂) : ⁅x, s⁆ ∈ k1 X W := by
   have hdp := S.lemma213Hyp.isDirectPair
   have hx' : x ∈ k1 X W ⊔ k2 X W := by rw [hdp.sup_eq]; exact hx
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (mem_sup_iff_of_commute hdp.commute).mp hx'
+  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hdp.commute).mp hx'
   have hsN : s ∈ Subgroup.normalizer (k1 X W : Set Γ) :=
     S.admits_k1 (Subgroup.mem_sup_left (S.hyp.D₂_le_D hs))
   have h1 : s * x₂ = x₂ * s := S.D₂_comm_k2 hs hx₂
@@ -303,11 +293,11 @@ theorem comm_Ds_mem
   obtain ⟨d₂, hd₂, n, hn, rfl⟩ := hu'
   have hxN : x ∈ Subgroup.normalizer (N : Set Γ) := H.R_normalizes_N hxR
   have hE : ⁅x, n⁆ ∈ N ⊓ kOf X := by
-    refine Subgroup.mem_inf.mpr ⟨?_, comm_mem_of_mem_normalizer hxK (hXK (H.hN hn))⟩
+    refine Subgroup.mem_inf.mpr ⟨?_, commutator_mem_of_left hxK (hXK (H.hN hn))⟩
     rw [commutatorElement_def]
     exact mul_mem ((Subgroup.mem_normalizer_iff.mp hxN n).mp hn) (inv_mem hn)
   have hF : ⁅x, ℓ⁆ ∈ N ⊓ kOf X :=
-    Subgroup.mem_inf.mpr ⟨H.R_comm hxR hℓ, comm_mem_of_mem_normalizer hxK (hXK (H.hL hℓ))⟩
+    Subgroup.mem_inf.mpr ⟨H.R_comm hxR hℓ, commutator_mem_of_left hxK (hXK (H.hL hℓ))⟩
   have hc : ⁅x, d₂⁆ ∈ k1 X W := S.comm_D₂_mem_k1 hxK hd₂
   have hd₂N : d₂ ∈ Subgroup.normalizer ((N ⊓ kOf X : Subgroup Γ) : Set Γ) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hD₂N hd₂, hXK (S.hyp.D₂_le_X hd₂)⟩
@@ -337,7 +327,7 @@ theorem V_le_Ds {J : Subgroup Γ} (hJ : J ∈ lcal (kOf X)) :
     Lemma213.admits_cenIn (S.admits_K.mono_left le_sup_left) hDA
   have h2 : CFSG.fittingSubgroupOf (cenIn (kOf X) (A : Set Γ)) ≤ CFSG.fittingSubgroupOf D := by
     refine Thm210.le_fittingSubgroupOf_of_nilpotent ((Subgroup.map_subtype_le _).trans hCD) ?_
-      (Thm210.isNilpotent_fittingSubgroupOf _)
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
     intro d hd
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -346,7 +336,7 @@ theorem V_le_Ds {J : Subgroup Γ} (hJ : J ∈ lcal (kOf X)) :
       simpa [mul_assoc] using this⟩
   have h3 : CFSG.fittingSubgroupOf D ≤ fittingPre D D₂ :=
     le_fittingPre_of_nilpotent (Subgroup.map_subtype_le _)
-      (Thm210.le_normalizer_fittingSubgroupOf D) (Thm210.isNilpotent_fittingSubgroupOf D)
+      (Thm210.le_normalizer_fittingSubgroupOf D) (OddStandard.HigherRank.YamadaG23.litFit_nilpotent D)
   exact (hss.fittingSubgroupOf_smear_le hJ).trans (h2.trans h3)
 
 theorem smear_le_k2
@@ -421,7 +411,7 @@ theorem projIn_le_fProd
     fun x hx d hd => S.comm_Ds_mem (Subgroup.mem_inf.mp hx).1 (Subgroup.mem_inf.mp hx).2 hd
   have hnormX' : ∀ x ∈ R ⊓ kOf X,
       x ∈ Subgroup.normalizer (((N ⊓ kOf X) ⊔ k1 X W : Subgroup Γ) : Set Γ) := fun x hx =>
-    mem_normalizer_sup (Subgroup.inf_normalizer_le_normalizer_inf
+    mem_normalizer_sup' (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨H.R_normalizes_N (Subgroup.mem_inf.mp hx).1,
         Subgroup.le_normalizer (Subgroup.mem_inf.mp hx).2⟩)
       (S.K_le_normalizer_k1 (Subgroup.mem_inf.mp hx).2)
@@ -505,7 +495,7 @@ theorem R_normalizes_k1
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hrR, hrN'⟩
     have hconj := projIn_map_conj HW.hK (fun J' hJ'' => map_conj_mem_lcal hJ'' hrN')
       (fun J' hJ'' => map_conj_mem_lcal hJ'' (inv_mem hrN')) hJ' hrP
-    rw [Lemma212.map_conj_map_conj_inv] at hconj
+    rw [conj_conj_inv] at hconj
     have hab' : IsMulCommutative ↥(projIn (lcal (kOf X)) J (R ⊓ kOf X)) := by
       rw [hconj]
       exact isMulCommutative_map _
@@ -532,7 +522,7 @@ theorem R_normalizes_k1
 
 omit [Finite Γ] in
 theorem chief : IsChiefFactorOf (X₁ ⊔ D ⊔ A) X₁ X₂ := by
-  have := Thm33a.pair_chief S.pair
+  have := Thm32.chief_of_mem_iPairsY S.pair
   rwa [S.cen] at this
 
 theorem k1_eq_bot (hXeq : X = X₁ ⊔ R ⊔ D)
@@ -568,7 +558,7 @@ theorem tTwo_eq_lcal
     refine Set.eq_empty_of_forall_notMem fun J hJ => ?_
     have := HW.le_k1_of_mem_tOne hJ
     rw [hk1, le_bot_iff] at this
-    exact Lemma213.ne_bot_of_mem_lcal hJ.1 this
+    exact Lemma212.ne_bot_of_mem_lcal hJ.1 this
   rw [HW.tTwo_eq_diff, hemp, Set.sdiff_empty]
 
 end Setup

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.QuadraticLowDimension
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmas
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -15,14 +18,6 @@ open scoped commutatorElement
 section FiniteField
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem two_ne_zero_of_odd_card (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  have := Fintype.ofFinite K
-  refine Ring.two_ne_zero fun h => ?_
-  have h1 : Fintype.card K % 2 = 0 := FiniteField.even_card_of_char_two h
-  rw [← Nat.card_eq_fintype_card] at h1
-  have h3 := Nat.odd_iff.mp hodd
-  omega
 
 variable {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
@@ -44,8 +39,8 @@ theorem exists_map_eq_one_orthogonal (hodd : Odd (Nat.card K)) (Q : QuadraticFor
     rw [QuadraticMap.map_zero] at hu
     exact zero_ne_one hu
   have hB2 : (polarBilin Q) u u ≠ 0 := by
-    rw [polarBilin_apply_apply, polar_self_eq_two_mul, hu, mul_one]
-    exact two_ne_zero_of_odd_card hodd
+    rw [polarBilin_apply_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hu, mul_one]
+    exact two_ne_zero_of_odd_card' hodd
   have hnd : (LinearMap.BilinForm.restrict (polarBilin Q)
       (LinearMap.BilinForm.orthogonal (polarBilin Q) (Submodule.span K {u}))).Nondegenerate :=
     LinearMap.BilinForm.restrict_nondegenerate_orthogonal_spanSingleton _ hQ hrefl hB2
@@ -91,8 +86,8 @@ theorem exists_isometry_apply_eq (h2 : (2 : K) ≠ 0) (Q : QuadraticForm K V) {r
     ∃ k : V ≃ₗ[K] V, k ∈ TauCeti.QuadraticMap.orthogonalGroup Q ∧ k r = s ∧
       ∀ z, polar Q r z = 0 → polar Q s z = 0 → k z = z := by
   have hsr : polar Q s r = polar Q r s := polar_comm Q s r
-  have hrr : polar Q r r = 2 := by rw [polar_self_eq_two_mul, hr, mul_one]
-  have hss : polar Q s s = 2 := by rw [polar_self_eq_two_mul, hs, mul_one]
+  have hrr : polar Q r r = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hr, mul_one]
+  have hss : polar Q s s = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hs, mul_one]
   by_cases hd : Q (r - s) = 0
   · have hB : polar Q r s = 2 := by
       have := map_sub_of_map_eq_one Q hr hs
@@ -116,7 +111,7 @@ theorem exists_isometry_apply_eq (h2 : (2 : K) ≠ 0) (Q : QuadraticForm K V) {r
       abel
     refine ⟨reflect Q s * reflect Q (r + s), mul_mem (reflect_mem_orthogonalGroup Q s)
       (reflect_mem_orthogonalGroup Q (r + s)), ?_, fun z hz1 hz2 => ?_⟩
-    · rw [mul_apply_eq_comp, h1, map_neg, reflect_apply_self hs0, neg_neg]
+    · rw [mul_apply_eq_comp, h1, map_neg, ComponentClassification.HarrisLit.Hin.reflect_self_eq hs0, neg_neg]
     · have hz : polar Q (r + s) z = 0 := by rw [polar_add_left, hz1, hz2, add_zero]
       rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hz,
         reflect_apply_of_polar_eq_zero hz2]

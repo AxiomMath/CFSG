@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.J2Max76Fast
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -11,36 +13,12 @@ open Certificates.K76J2Max Certificates.G2ThreeMax CFSG.Monster.B.TwoA.Census CF
 theorem forceJ_eq (y : ℕ) (k : ℕ → ℕ) : forceJ y k = k y := by
   cases y <;> rfl
 
-theorem blt_land_shiftLeft (n i : ℕ) :
-    Nat.blt (nat_lit 0) (Nat.land n (Nat.shiftLeft (nat_lit 1) i)) = n.testBit i := by
-  have e : Nat.land n (Nat.shiftLeft (nat_lit 1) i) = n &&& 2 ^ i := by
-    rw [← Nat.one_shiftLeft]
-    rfl
-  have h : ∀ j, (n &&& 2 ^ i).testBit j = (n.testBit j && decide (i = j)) := fun j => by
-    rw [Nat.testBit_and, Nat.testBit_two_pow]
-  rw [e]
-  cases hb : n.testBit i
-  · have h0 : n &&& 2 ^ i = 0 := Nat.eq_of_testBit_eq fun j => by
-      rw [h, Nat.zero_testBit]
-      by_cases hij : i = j
-      · subst hij
-        rw [hb]
-        rfl
-      · simp [hij]
-    rw [h0]
-    rfl
-  · have hx : 0 < n &&& 2 ^ i := Nat.pos_of_ne_zero fun h0 => by
-      have := h i
-      rw [h0, Nat.zero_testBit, hb] at this
-      simp at this
-    simpa using hx
-
 theorem imgW_cons (n t : ℕ) (l : List ℕ) (i acc : ℕ) :
     imgW n (t :: l) i acc = imgW n l (i + 1) (if n.testBit i then acc ||| 2 ^ t else acc) := by
   change forceJ (Nat.succ i) (fun j => forceJ (Bool.rec (motive := fun _ => ℕ) acc
     (Nat.lor acc (Nat.shiftLeft (nat_lit 1) t))
     (Nat.blt (nat_lit 0) (Nat.land n (Nat.shiftLeft (nat_lit 1) i)))) fun a => imgW n l j a) = _
-  rw [forceJ_eq, forceJ_eq, blt_land_shiftLeft]
+  rw [forceJ_eq, forceJ_eq, blt_bit]
   cases n.testBit i
   · rfl
   · rw [ite_eq_left rfl, ← Nat.one_shiftLeft]

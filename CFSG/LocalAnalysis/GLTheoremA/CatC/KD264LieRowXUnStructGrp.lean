@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Defs
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,14 +20,6 @@ structure ScalarLike (Z : Subgroup G) : Prop where
   cube : ∀ z ∈ Z, z ^ 3 = 1
   card_le : Nat.card Z ≤ 3
 
-theorem commutator_mul_right_of_central {x y z : G} (hz : ⁅x, z⁆ ∈ Subgroup.center G) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have hc : y * ⁅x, z⁆ = ⁅x, z⁆ * y := Subgroup.mem_center_iff.1 hz y
-  calc ⁅x, y⁆ * y * ⁅x, z⁆ * y⁻¹ = ⁅x, y⁆ * (y * ⁅x, z⁆) * y⁻¹ := by group
-    _ = ⁅x, y⁆ * (⁅x, z⁆ * y) * y⁻¹ := by rw [hc]
-    _ = ⁅x, y⁆ * ⁅x, z⁆ := by group
-
 theorem commutator_mul_left_of_central {x y z : G} (hy : ⁅y, z⁆ ∈ Subgroup.center G)
     (hx : ⁅x, z⁆ ∈ Subgroup.center G) : ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
   rw [commutatorElement_mul_left_eq_conj_mul]
@@ -35,23 +29,6 @@ theorem commutator_mul_left_of_central {x y z : G} (hy : ⁅y, z⁆ ∈ Subgroup
     _ = (⁅y, z⁆ * x) * x⁻¹ * ⁅x, z⁆ := by rw [hc]
     _ = ⁅y, z⁆ * ⁅x, z⁆ := by group
     _ = ⁅x, z⁆ * ⁅y, z⁆ := hc'
-
-theorem pow_comm_of_central {x y d : G} (hd : ∀ g, g * d = d * g) (h : y * x = d * (x * y))
-    (k : ℕ) : y ^ k * x = d ^ k * (x * y ^ k) := by
-  have hdk : ∀ (k : ℕ) (g : G), g * d ^ k = d ^ k * g := fun k g => by
-    have hc : Commute d g := (hd g).symm
-    exact (hc.pow_left k).eq.symm
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc y ^ (k + 1) * x = y * (y ^ k * x) := by rw [pow_succ', mul_assoc]
-      _ = y * (d ^ k * (x * y ^ k)) := by rw [ih]
-      _ = d ^ k * (y * x) * y ^ k := by
-        rw [← mul_assoc y, hdk k y]; simp only [mul_assoc]
-      _ = d ^ k * (d * (x * y)) * y ^ k := by rw [h]
-      _ = d ^ (k + 1) * (x * y ^ (k + 1)) := by
-        rw [pow_succ d k, pow_succ' y k]
-        simp only [mul_assoc]
 
 theorem mul_pow_eq_of_central {x y d : G} (hd : ∀ g, g * d = d * g) (h : y * x = d * (x * y))
     (n : ℕ) : (x * y) ^ n = d ^ (n.choose 2) * (x ^ n * y ^ n) := by
@@ -108,7 +85,7 @@ theorem isPGroup_three_of_pow_nine (H : Subgroup G) (h : ∀ x ∈ H, x ^ 9 = 1)
     Q →* Z where
   toFun x := ⟨⁅g, (x : G)⁆, hQ.1 g hg x x.2⟩
   map_one' := Subtype.ext (commutatorElement_one_right g)
-  map_mul' _x y := Subtype.ext (commutator_mul_right_of_central (hQ.comm_central hZ hg y.2))
+  map_mul' _x y := Subtype.ext (commutatorElement_mul_right_of_mem_center (hQ.comm_central hZ hg y.2))
 
 @[expose] def commHomLeft (hZ : ScalarLike Z) (hQ : IsGoodIn Z Q) {h : G} (hh : h ∈ Q) :
     Q →* Z where

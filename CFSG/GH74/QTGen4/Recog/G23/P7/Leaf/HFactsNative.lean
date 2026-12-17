@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.GlueExt
 public import Certificates.Data.G23RecogHFactsInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -139,22 +140,6 @@ theorem mem_cent_iff (u s : ↥Hc) :
     s ∈ Subgroup.centralizer ({u} : Set ↥Hc) ↔ mulL (Lx u) (Lx s) = mulL (Lx s) (Lx u) :=
   Subgroup.mem_centralizer_singleton_iff.trans (comm_iff u s)
 
-theorem conj_mem_closure {G : Type*} [Group G] {S : Set G} (s : G)
-    (h : ∀ p ∈ S, s * p * s⁻¹ ∈ Subgroup.closure S) :
-    ∀ n ∈ Subgroup.closure S, s * n * s⁻¹ ∈ Subgroup.closure S := by
-  intro n hn
-  induction hn using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : s * (x * y) * s⁻¹ = (s * x * s⁻¹) * (s * y * s⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have : s * x⁻¹ * s⁻¹ = (s * x * s⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ hx
-
 theorem mem_normalizer_clsub_iff {sA : List ↥Hc} (hc : ClosedAt sA) (s : ↥Hc) :
     s ∈ Subgroup.normalizer (clsub sA : Set ↥Hc) ↔
       ∀ p ∈ sA, ∃ d ∈ cl sA, mulL (Lx s) (Lx p) = mulL d (Lx s) := by
@@ -173,7 +158,7 @@ theorem mem_normalizer_clsub_iff {sA : List ↥Hc} (hc : ClosedAt sA) (s : ↥Hc
       have hq' : s * p * s⁻¹ = q := by rw [hsp, mul_inv_cancel_right]
       rw [hq']
       exact hq
-    have hall := conj_mem_closure s hgen
+    have hall := conj_mem_closure_of_gen_mcl s hgen
     exact Subgroup.mem_normalizer_fintype (fun n hn => hall n hn)
 
 end CFSG.GH74.QTGen4.Recog.G23.P7.HFactsAux

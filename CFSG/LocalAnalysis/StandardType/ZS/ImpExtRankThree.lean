@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.InitialPair
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.ZS.ReflFrame
 public import CFSG.LocalAnalysis.StandardType.ZS.MovedAction
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelBasic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -40,16 +41,6 @@ theorem reflection_smul {v : U} {φ : Module.Dual (ZMod p) U} (hφ : φ v = 2) {
   ext x
   rw [Module.reflection_apply, Module.reflection_apply, LinearMap.smul_apply, smul_eq_mul,
     smul_smul, show l⁻¹ * φ x * l = φ x by field_simp]
-
-theorem reflection_mul_comm_of_apply_eq_zero {u v : U} {φ ψ : Module.Dual (ZMod p) U}
-    (hu : φ u = 2) (hv : ψ v = 2) (h1 : φ v = 0) (h2 : ψ u = 0) :
-    Module.reflection hu * Module.reflection hv = Module.reflection hv * Module.reflection hu := by
-  have h := reflection_mul_reflection_pow_two hu hv h1 h2
-  rw [pow_two] at h
-  calc Module.reflection hu * Module.reflection hv
-      = (Module.reflection hu * Module.reflection hv)⁻¹ := (inv_eq_of_mul_eq_one_right h).symm
-    _ = Module.reflection hv * Module.reflection hu := by
-        rw [mul_inv_rev, Module.reflection_inv, Module.reflection_inv]
 
 theorem two_smul_eq_of_reflection_eq {u v : U} {φ ψ : Module.Dual (ZMod p) U} (hu : φ u = 2)
     (hv : ψ v = 2) (h : Module.reflection hu = Module.reflection hv) :
@@ -678,7 +669,7 @@ theorem restrictHom_eq_of_basis {H : Subgroup (U ≃ₗ[ZMod p] U)} {n : ℕ}
     (h : ∀ k, x (g k) = (y (g k) : U)) :
     restrictHom H _ (fun _ hh _ hv => apply_mem_commutatorSpace hh hv) ⟨x, hx⟩ = y := by
   refine LinearEquiv.toLinearMap_injective (g.ext fun k => Subtype.ext ?_)
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, restrictHom_apply]
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, restrictHom_apply]
   exact h k
 
 theorem restrictHom_eq_of_basis3 {H : Subgroup (U ≃ₗ[ZMod p] U)}
@@ -726,7 +717,7 @@ theorem permMap_mem_of_swap {W : Type} [AddCommGroup W] [Module (ZMod p) W]
     (σ : Equiv.Perm (Fin 3)) : permMap p g σ ∈ M := by
   let φ : Equiv.Perm (Fin 3) →* (W ≃ₗ[ZMod p] W) :=
     { toFun := permMap p g
-      map_one' := g.ext' fun k => by rw [permMap_apply_basis]; rfl
+      map_one' := g.ext' fun k => by rw [HdRo7C.hdRo7CGenAux_permMap_apply]; rfl
       map_mul' := fun σ τ => (permMap_mul g σ τ).symm }
   have hσ : σ ∈ Submonoid.closure (Set.range fun i : Fin 2 =>
       Equiv.swap i.castSucc i.succ) := by
@@ -862,7 +853,7 @@ theorem movedGroup_eq_gmmn {x y z : U ≃ₗ[ZMod p] U}
       have hdiag : diagMap p g (pairUnit p 0 1 ζ) = permMap p g (Equiv.swap 0 1) *
           (permMap p g (Equiv.swap 0 1) * diagMap p g (pairUnit p 0 1 ζ)) := by
         rw [← mul_assoc, permMap_mul, Equiv.swap_mul_self]
-        rw [show permMap p g 1 = 1 from g.ext' fun k => by rw [permMap_apply_basis]; rfl, one_mul]
+        rw [show permMap p g 1 = 1 from g.ext' fun k => by rw [HdRo7C.hdRo7CGenAux_permMap_apply]; rfl, one_mul]
       rw [hdiag]
       exact Subgroup.mul_mem _ h01 hb1
 
@@ -950,15 +941,15 @@ private theorem restrictHom_433 {H : Subgroup (U ≃ₗ[ZMod p] U)} {va vb vc : 
   have hpu1 : pairUnit p (0 : Fin 3) 1 ζ 1 = ζ⁻¹ := by simp [pairUnit]
   have hpu2 : pairUnit p (0 : Fin 3) 1 ζ 2 = 1 := by simp [pairUnit]
   refine ⟨?_, ?_, ?_⟩
-  · refine restrictHom_eq_of_basis3 g ha ?_ ?_ ?_ <;> rw [permMap_apply_basis, hg, hg]
+  · refine restrictHom_eq_of_basis3 g ha ?_ ?_ ?_ <;> rw [HdRo7C.hdRo7CGenAux_permMap_apply, hg, hg]
     exacts [xa0, xa1, xa2]
   · refine restrictHom_eq_of_basis3 g hb ?_ ?_ ?_ <;>
-      rw [mul_apply_eq_comp, diagMap_apply_basis, map_smul, permMap_apply_basis,
+      rw [mul_apply_eq_comp, wMon_diagMap_apply, map_smul, HdRo7C.hdRo7CGenAux_permMap_apply,
         Submodule.coe_smul, hg, hg]
     · rw [hpu0, hζ]; exact xb0
     · rw [hpu1, hζi]; exact xb1
     · rw [hpu2, Units.val_one, one_smul]; exact xb2
-  · refine restrictHom_eq_of_basis3 g hc ?_ ?_ ?_ <;> rw [permMap_apply_basis, hg, hg]
+  · refine restrictHom_eq_of_basis3 g hc ?_ ?_ ?_ <;> rw [HdRo7C.hdRo7CGenAux_permMap_apply, hg, hg]
     exacts [xc0, xc1, xc2]
 
 private theorem pairing_434 {va vb vc : U} {φa φb φc : Module.Dual (ZMod p) U}
@@ -1104,14 +1095,14 @@ private theorem restrictHom_434 {H : Subgroup (U ≃ₗ[ZMod p] U)} {va vb vc : 
     action_434 hφa hφb hφc hab hba hac hca hbc hcb
   set d1 : Fin 3 → (ZMod p)ˣ := fun i => if i = 1 then -1 else 1
   refine ⟨?_, ?_, ?_⟩
-  · refine restrictHom_eq_of_basis3 g ha ?_ ?_ ?_ <;> rw [permMap_apply_basis, hg, hg]
+  · refine restrictHom_eq_of_basis3 g ha ?_ ?_ ?_ <;> rw [HdRo7C.hdRo7CGenAux_permMap_apply, hg, hg]
     exacts [xa0, xa1, xa2]
   · refine restrictHom_eq_of_basis3 g hb ?_ ?_ ?_ <;>
-      rw [diagMap_apply_basis, hg, Submodule.coe_smul, hg]
+      rw [wMon_diagMap_apply, hg, Submodule.coe_smul, hg]
     · rw [show d1 0 = 1 from rfl, Units.val_one, one_smul]; exact xb0
     · rw [show d1 1 = -1 from rfl, Units.val_neg, Units.val_one, neg_one_smul]; exact xb1
     · rw [show d1 2 = 1 from rfl, Units.val_one, one_smul]; exact xb2
-  · refine restrictHom_eq_of_basis3 g hc ?_ ?_ ?_ <;> rw [permMap_apply_basis, hg, hg]
+  · refine restrictHom_eq_of_basis3 g hc ?_ ?_ ?_ <;> rw [HdRo7C.hdRo7CGenAux_permMap_apply, hg, hg]
     exacts [xc0, xc1, xc2]
 
 section RankThree

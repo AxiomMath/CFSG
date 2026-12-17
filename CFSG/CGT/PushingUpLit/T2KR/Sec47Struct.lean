@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFiveD
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -63,7 +65,7 @@ theorem comm_P_mem_A (hS : IsElemAbelian 2 (T ⊓ Subgroup.centralizer (L : Set 
     have hcomm : ∀ x ∈ A ⊓ Subgroup.centralizer (L : Set G), ∀ y ∈ blockU L ⊓ A,
         x * y = y * x := fun x hx y hy =>
       (Subgroup.mem_centralizer_iff.1 hx.2 y (blockU_le L hy.1)).symm
-    obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup' hcomm haCV
+    obtain ⟨c, hc, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm haCV
     have hcS : c ∈ S := by
       have := H.inf_centralizer_L_eq hS
       rw [this] at hc
@@ -106,7 +108,7 @@ theorem comm_P_mem_A (hS : IsElemAbelian 2 (T ⊓ Subgroup.centralizer (L : Set 
     have hcommSV : ∀ x ∈ S, ∀ y ∈ blockU L, x * y = y * x := fun x hx y hy =>
       (Subgroup.mem_centralizer_iff.1 hx.2 y (blockU_le L hy)).symm
     have hbB' : b ∈ S ⊔ blockU L := by rwa [H.bGrp_eq hS] at hbB
-    obtain ⟨s, hs, v, hv, hsv⟩ := exists_mul_of_mem_sup' hcommSV hbB'
+    obtain ⟨s, hs, v, hv, hsv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommSV hbB'
     have has : a * s = s * a := H.A_comm ha (hSA hs)
     have hav : a * v = v * a := by
       have h1 : a * (s * v) = (s * v) * a := by rw [← hsv]; exact hab

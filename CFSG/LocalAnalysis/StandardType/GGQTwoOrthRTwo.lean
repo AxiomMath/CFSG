@@ -51,8 +51,8 @@ private theorem transported_frame_facts
     exact Subgroup.mem_map_of_mem _ hxBs
   have hL₃c : CFSG.Open.IsComponentOf (L.map (MulAut.conj (t (Equiv.swap 2 3))).toMonoidHom)
       (Subgroup.centralizer ({t (Equiv.swap 2 3) * x * (t (Equiv.swap 2 3))⁻¹} : Set G)) := by
-    have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj (t (Equiv.swap 2 3))) hLc
-    rw [CFSG.centralizer_singleton_map] at h
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (MulAut.conj (t (Equiv.swap 2 3))) hLc
+    rw [map_centralizer_singleton_eq] at h
     exact h
   exact ⟨hBmap, hyB, hL₃c, h₁.conj_transporter htN htAct⟩
 

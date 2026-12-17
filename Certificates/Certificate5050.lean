@@ -33,20 +33,20 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 
 set_option maxRecDepth 100000
 
-private theorem T5_pow4_chk_0 : allT5.all (fun t => decide (t * t * (t * t) = 1)) = true := by
+public theorem T5_pow4_chk_0 : allT5.all (fun t => decide (t * t * (t * t) = 1)) = true := by
   decide +kernel
 
-private theorem T5_sq_mem_R_chk_1 : allT5.all (fun t => decide (t * t ∈ Rml)) = true := by
+public theorem T5_sq_mem_R_chk_1 : allT5.all (fun t => decide (t * t ∈ Rml)) = true := by
   decide +kernel
 
-private theorem T5_cent_Z_chk_2 : allT5.all (fun z => imp (allT5.all fun t => decide (z * t = t * z))
+public theorem T5_cent_Z_chk_2 : allT5.all (fun z => imp (allT5.all fun t => decide (z * t = t * z))
     (decide (z ∈ ZTl))) = true := by
   decide +kernel
 
 private theorem ZTl_central_chk_3 : ZTl.all (fun z => allT5.all fun t => decide (z * t = t * z)) = true := by
   decide +kernel
 
-private theorem ZTl_P_chk_4 : Pml.all (fun p => imp (decide (p ∈ ZTl)) (decide (p = 1 ∨ p = e1))) = true := by
+public theorem ZTl_P_chk_4 : Pml.all (fun p => imp (decide (p ∈ ZTl)) (decide (p = 1 ∨ p = e1))) = true := by
   decide +kernel
 
 private theorem ZTl_sq_chk_5 : ZTl.all (fun z => decide (z * z = 1)) = true := by
@@ -55,12 +55,12 @@ private theorem ZTl_sq_chk_5 : ZTl.all (fun z => decide (z * z = 1)) = true := b
 private theorem ZTl_le_R_chk_6 : ZTl.all (fun z => decide (z ∈ Rml)) = true := by
   decide +kernel
 
-private theorem T5_cent_invol_Z_chk_7 : allT5.all (fun t => imp (decide (t * t ≠ 1))
+public theorem T5_cent_invol_Z_chk_7 : allT5.all (fun t => imp (decide (t * t ≠ 1))
     (allT5.all fun s => imp (decide (s * s = 1)) (imp (decide (s ≠ 1))
       (imp (decide (s * t = t * s)) (decide (s ∈ ZTl)))))) = true := by
   decide +kernel
 
-private theorem T5_JR_conj_chk_8 : allT5.all (fun u => imp (decide (u * u = 1)) (imp (decide (u ∉ Rml))
+public theorem T5_JR_conj_chk_8 : allT5.all (fun u => imp (decide (u * u = 1)) (imp (decide (u ∉ Rml))
     (allT5.all fun t => imp (decide (t * t = 1)) (imp (decide (t ∉ Rml))
       (Rml.any fun r => decide (r * u * r⁻¹ = t)))))) = true := by
   decide +kernel
@@ -74,20 +74,20 @@ private theorem T5_conj_P_chk_10 : allT5.all (fun y => imp (decide (y * y = 1)) 
     (Pml.all fun p => imp (decide (p ≠ 1 ∧ p ≠ e1)) (decide (y * p * y⁻¹ = p * e1))))) = true := by
   decide +kernel
 
-private theorem fz_chk_11 : allT5.all (fun t1 => imp (decide (t1 * t1 = f1)) (allT5.all fun X =>
+public theorem fz_chk_11 : allT5.all (fun t1 => imp (decide (t1 * t1 = f1)) (allT5.all fun X =>
     imp (decide (X * X = 1)) (imp (!mixb X) (Rml.all fun V => imp (mixb V)
       (decide (t1 * X * t1⁻¹ ≠ X * V)))))) = true := by
   decide +kernel
 
-private theorem four_F_chk_12 : Rml.all (fun a => Rml.all fun b => Rml.all fun r =>
+public theorem four_F_chk_12 : Rml.all (fun a => Rml.all fun b => Rml.all fun r =>
     imp (mixb a && mixb b && mixb (a * b) && decide (r ≠ 1) && !mixb r)
       (mixb (r * a) || mixb (r * b) || mixb (r * (a * b)))) = true := by
   decide +kernel
 
-private theorem e1_mem_Pm_check_13 : e1 ∈ Pml := by
+public theorem e1_mem_Pm_check_13 : e1 ∈ Pml := by
   decide +kernel
 
-private theorem f1_mem_Qm_check_14 : f1 ∈ Qml := by
+public theorem f1_mem_Qm_check_14 : f1 ∈ Qml := by
   decide +kernel
 
 end CertificateChecks.Batch5050

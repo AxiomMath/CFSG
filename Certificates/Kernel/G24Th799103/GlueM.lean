@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.G24Th799103.GlueBase
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Prelude
 
 public section
 
@@ -35,15 +36,15 @@ theorem mem_xyG : ∀ k < 2, toPerm 1365 11 (xyG k) ∈ twoBD := fun k hk => by
     exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 theorem card_M_le : Nat.card gM ≤ 12096 := by
-  obtain ⟨hp, hl⟩ := band ch799103_mq0
+  obtain ⟨hp, hl⟩ := CFSG.and_of ch799103_mq0
   obtain ⟨hy, h1⟩ := card_stab_le_of_pointOrbK (H := twoBD) pp_xyG mem_xyG hp
   rw [Nat.eq_of_beq_eq_true hl, CFSG.Sporadic.Co1Block.card_twoBD] at h1
   set y0 : Fin 1365 := ⟨Y0, hy⟩
   set D0 := twoBD ⊓ MulAction.stabilizer (Equiv.Perm (Fin 1365)) y0
-  obtain ⟨-, hag⟩ := band ch799103_mag
+  obtain ⟨-, hag⟩ := CFSG.and_of ch799103_mag
   have hA : ∀ k < 3, PP 1365 11 (aG k) ∧ toPerm 1365 11 (aG k) ∈ D0 := fun k hk => by
-    obtain ⟨h12, h3⟩ := band (Orb.allN_iff.1 hag k hk)
-    obtain ⟨hpb, hd⟩ := band h12
+    obtain ⟨h12, h3⟩ := CFSG.and_of (Orb.allN_iff.1 hag k hk)
+    obtain ⟨hpb, hd⟩ := CFSG.and_of h12
     have pp := pp_of hpb
     refine ⟨pp, Subgroup.mem_inf.2 ⟨mem_D_of_inDK pp hd,
       MulAction.mem_stabilizer_iff.2 (Fin.ext ?_)⟩⟩
@@ -51,9 +52,9 @@ theorem card_M_le : Nat.card gM ≤ 12096 := by
     exact Nat.eq_of_beq_eq_true h3
   have h2 := card_stab_le_of_setOrbK (H := D0) (fun k hk => (hA k hk).1) (fun k hk => (hA k hk).2)
     ch799103_mst
-  obtain ⟨hm3, hst⟩ := band ch799103_mtm
-  obtain ⟨hm2, hpop⟩ := band hm3
-  obtain ⟨hfix, hy0⟩ := band hm2
+  obtain ⟨hm3, hst⟩ := CFSG.and_of ch799103_mtm
+  obtain ⟨hm2, hpop⟩ := CFSG.and_of hm3
+  obtain ⟨hfix, hy0⟩ := CFSG.and_of hm2
   rw [Nat.eq_of_beq_eq_true hst] at h2
   have hFT := ptsM_fixMK pp_tau hfix
   set S := twoBD ⊓ MulAction.stabilizer (Equiv.Perm (Fin 1365)) (ptsM 1365 TM)
@@ -88,17 +89,17 @@ theorem card_M_le : Nat.card gM ≤ 12096 := by
   exact (Subgroup.card_le_of_le hMS).trans (h4.trans (Nat.mul_le_mul_left 63 hX))
 
 theorem mG_mem : ∀ k < 2, PP 1365 11 (mG k) ∧ toPerm 1365 11 (mG k) ∈ gM := fun k hk => by
-  obtain ⟨h12, h3⟩ := band (Orb.allN_iff.1 ch799103_mmem k hk)
-  obtain ⟨hpb, hd⟩ := band h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of (Orb.allN_iff.1 ch799103_mmem k hk)
+  obtain ⟨hpb, hd⟩ := CFSG.and_of h12
   have pp := pp_of hpb
   refine ⟨pp, Subgroup.mem_inf.2 ⟨mem_D_of_inDK pp hd,
     Subgroup.mem_centralizer_singleton_iff.2 ((commPt_iff pp pp_tau).1 h3)⟩⟩
 
 theorem o2_M : ∀ Q : Subgroup Pm, IsPGroup 2 Q → Q ≤ ⁅gM, gM⁆ →
     ⁅gM, gM⁆ ≤ Subgroup.normalizer (Q : Set Pm) → Q = ⊥ := by
-  obtain ⟨hn12, hprod⟩ := band ch799103_mn
-  obtain ⟨hn, hb⟩ := band hn12
-  obtain ⟨e0, e1⟩ := band ch799103_mdg
+  obtain ⟨hn12, hprod⟩ := CFSG.and_of ch799103_mn
+  obtain ⟨hn, hb⟩ := CFSG.and_of hn12
+  obtain ⟨e0, e1⟩ := CFSG.and_of ch799103_mdg
   have p0 := (mG_mem 0 (by norm_num)).1
   have p1 := (mG_mem 1 (by norm_num)).1
   have m0 := (mG_mem 0 (by norm_num)).2
@@ -141,17 +142,17 @@ theorem basic_facts :
   have e0 : permOfArr 1365 g24ThC1 = toPerm 1365 11 (TG.F 0) := (toPerm_TG (by norm_num) p0).symm
   have e1 : permOfArr 1365 g24ThC2 = toPerm 1365 11 (TG.F 1) := (toPerm_TG (by norm_num) p1).symm
   have pid : PP 1365 11 (pidn 1365 11) := PP.id g24sz
-  obtain ⟨h7, hc2c1sq⟩ := band ch799103_bc
-  obtain ⟨h6, hc2c1⟩ := band h7
-  obtain ⟨h5, hc2⟩ := band h6
-  obtain ⟨h4, hc1⟩ := band h5
-  obtain ⟨h3, hcomm⟩ := band h4
-  obtain ⟨hcub1, hcub2⟩ := band h3
-  obtain ⟨hw12, hw3⟩ := band ch799103_bw
-  obtain ⟨hw, hw2⟩ := band hw12
+  obtain ⟨h7, hc2c1sq⟩ := CFSG.and_of ch799103_bc
+  obtain ⟨h6, hc2c1⟩ := CFSG.and_of h7
+  obtain ⟨h5, hc2⟩ := CFSG.and_of h6
+  obtain ⟨h4, hc1⟩ := CFSG.and_of h5
+  obtain ⟨h3, hcomm⟩ := CFSG.and_of h4
+  obtain ⟨hcub1, hcub2⟩ := CFSG.and_of h3
+  obtain ⟨hw12, hw3⟩ := CFSG.and_of ch799103_bw
+  obtain ⟨hw, hw2⟩ := CFSG.and_of hw12
   have hW : ∀ k < 4, PP 1365 11 (wT k) ∧ toPerm 1365 11 (wT k) ∈ gM := fun k hk => by
-    obtain ⟨h12, h3⟩ := band (Orb.allN_iff.1 hw k hk)
-    obtain ⟨hpb, hd⟩ := band h12
+    obtain ⟨h12, h3⟩ := CFSG.and_of (Orb.allN_iff.1 hw k hk)
+    obtain ⟨hpb, hd⟩ := CFSG.and_of h12
     have pp := pp_of hpb
     exact ⟨pp, Subgroup.mem_inf.2 ⟨mem_D_of_inDK pp hd,
       Subgroup.mem_centralizer_singleton_iff.2 ((commPt_iff pp pp_tau).1 h3)⟩⟩

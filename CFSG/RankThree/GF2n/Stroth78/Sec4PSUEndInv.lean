@@ -13,6 +13,7 @@ public import CFSG.RankThree.GF2n.Stroth78.Sec3Comp
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Lbar
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Setup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,26 +29,6 @@ variable {G : Type} [Group G] [Finite G] {z : G} {E F : Subgroup G}
 attribute [local instance] Xsub_normal
 
 namespace Sec4PSUEnd
-
-private theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {Y : Type*} [Group Y] {ρ y : Y}
-    (hρ3 : ρ ^ 3 = 1) (hy : y ∈ Subgroup.zpowers ρ) : y = 1 ∨ y = ρ ∨ y = ρ⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h3 : ρ ^ (3 : ℤ) = 1 := by
-    rw [zpow_ofNat]
-    exact hρ3
-  have hk : ρ ^ k = ρ ^ (k % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 3]
-    rw [zpow_add, zpow_mul, h3, one_zpow, one_mul]
-  rw [hk]
-  obtain ⟨m, hm⟩ : ∃ m, m = k % 3 := ⟨_, rfl⟩
-  have h0 : 0 ≤ m := hm ▸ Int.emod_nonneg k (by norm_num)
-  have h1 : m < 3 := hm ▸ Int.emod_lt_of_pos k (by norm_num)
-  rw [← hm]
-  interval_cases m
-  · exact Or.inl (zpow_zero ρ)
-  · exact Or.inr (Or.inl (zpow_one ρ))
-  · refine Or.inr (Or.inr ?_)
-    rw [show (2 : ℤ) = 3 - 1 by norm_num, zpow_sub_one, h3, one_mul]
 
 theorem exists_mem_Lbar_mul_inv_eq (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
     (h217 : ∀ Y : Subgroup (Hbar z), CFSG.GroupTheory.oddOrderClosure Y = Y →

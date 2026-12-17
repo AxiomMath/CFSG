@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Interfaces
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -713,7 +714,7 @@ public theorem psu_invertedTorus_with_centralizer_of_borel
     rw [hPU]
     simpa using hnormalizerPinf.le
   obtain ⟨S, hSmap⟩ :=
-    exists_sylow_map_eq_of_normalizer_le PU hnormalizerLe
+    exists_sylow_eq_map_of_normalizer_le PU hnormalizerLe
   have hSR : (S : Subgroup G) = R := hSmap.trans hPU
   have hSnormalizer :
       Subgroup.normalizer ((S : Subgroup G) : Set G) =

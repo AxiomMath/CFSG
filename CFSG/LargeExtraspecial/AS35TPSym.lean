@@ -142,7 +142,7 @@ theorem exists_pbar_sub_of_fixSpace (hS : S.SixHyp) {g : G} (ht : g * S.z * g⁻
     have hkw : k * w * k⁻¹ ∈ V := ⟨w, hwW, by simp [mul_assoc]⟩
     have hkwM := hVM hkw
     have h1 := hle ⟨⟨_, hkwM⟩, mem_subgroupOf.mpr hkw, rfl⟩
-    rw [mem_zpowers_iff_of_mul_self (AS35T.rho_t_mul_self ht htM)] at h1
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq (AS35T.rho_t_mul_self ht htM)] at h1
     have key : ∀ u ∈ S.QG, k * u * k⁻¹ ∈ S.QG → S.cl u ∈
         commSpace ((S.ρ ⟨_, htM⟩ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
       intro u huQ hkuQ

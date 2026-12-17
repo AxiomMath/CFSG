@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec19.SimsItem316SmallModels
 import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
 import CFSG.CGT.Foote82.T66.Overgroup
 public import CFSG.CGT.Foote82.T66.BranchAOdd
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 
@@ -18,33 +20,8 @@ section Types
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 omit [Finite V] in
-theorem altNatural_of_omegaPlus {L : Subgroup (GLV V)} (h : IsOmegaPlusModule L 3) :
-    IsAltNaturalModule L 8 := by
-  obtain ⟨φ, ψ, hψ⟩ := CFSG.RankThree.PartTwo.Sec19.SimsItem316Small.omegaPlusTwo_three_model
-  obtain ⟨α, hα, β, hβ, hβk, hR⟩ := h
-  refine ⟨φ.toMonoidHom.comp α, φ.surjective.comp hα, ψ.toAddMonoidHom.comp β,
-    ψ.surjective.comp hβ, ?_, ?_⟩
-  · rw [← hβk]
-    ext w
-    simp
-  · intro ℓ w w' hw x hx
-    have h1 := hR ℓ w w' hw
-    show ψ (β w') = _
-    rw [h1]
-    exact hψ (α ℓ) (β w) x hx
-
-theorem evenWeightPerm_one {n : ℕ} (x : evenWeight n) : evenWeightPerm 1 x = x := by
-  apply Subtype.ext
-  funext i
-  rfl
-
-omit [Finite V] in
 theorem invariant_fixedSpace_self (L : Subgroup (GLV V)) : Invariant L (fixedSpace L) :=
   fun k hk u hu l hl => by rw [hu k hk]; exact hu l hl
-
-omit [Finite V] in
-theorem invariant_commSpace_self (L : Subgroup (GLV V)) : Invariant L (commSpace L ⊤) :=
-  fun _ hk _ hu => apply_mem_commSpace hk hu
 
 omit [Finite V] in
 theorem injective_of_altNatural {L : Subgroup (GLV V)} (hfaith : FaithfulTildeV L) {n : ℕ}
@@ -79,10 +56,10 @@ theorem injective_of_a7Four {L : Subgroup (GLV V)} (hq : CFSG.Open.IsQuasisimple
     (hfaith : FaithfulTildeV L) (hirr : HasIrrTildeV L)
     (α : ↥L →* alternatingGroup (Fin 7)) (hα : Function.Surjective α)
     (h4 : Module.finrank (ZMod 2) (TildeV L) = 4) : Function.Injective α := by
-  have hperf : ⁅L, L⁆ = L := commutator_eq_self_of_isQuasisimple hq
+  have hperf : ⁅L, L⁆ = L := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq
   have hLq : CFSG.IsQuasisimple ↥L :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).1 hq
-  let ρ := sectHom L (invariant_fixedSpace_self L) (invariant_commSpace_self L)
+  let ρ := sectHom L (invariant_fixedSpace_self L) (L13Aux.invariant_commSpace_top L)
   have hρ : Function.Injective ρ := by
     rw [injective_iff_map_eq_one]
     intro ℓ hℓ
@@ -162,17 +139,6 @@ variable {G L : Subgroup (GLV V)} {z : GLV V}
 
 open CFSG.EvenSmallLie.OddTranspAlt
 
-theorem isComponentOf_subgroupOf_of {Γ : Type*} [Group Γ] {Q H G : Subgroup Γ}
-    (hQ : IsComponentOf Q H) (hQG : Q ≤ G) : IsComponentOf (Q.subgroupOf G) (H.subgroupOf G) :=
-  ⟨Subgroup.comap_mono hQ.1, hQ.2.1.comap G.subtype,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQG) hQ.2.2⟩
-
-theorem isComponentOf_map_equiv {Γ Δ : Type*} [Group Γ] [Group Δ] (f : Γ ≃* Δ)
-    {Q H : Subgroup Γ} (hQ : IsComponentOf Q H) :
-    IsComponentOf (Q.map f.toMonoidHom) (H.map f.toMonoidHom) :=
-  ⟨Subgroup.map_mono hQ.1, hQ.2.1.map f.toMonoidHom,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Q.equivMapOfInjective _ f.injective).symm hQ.2.2⟩
-
 omit [Finite V] in
 theorem centralizer_subgroupOf {z : GLV V} (hz : z ∈ G) :
     (G ⊓ Subgroup.centralizer ({z} : Set (GLV V))).subgroupOf G =
@@ -233,7 +199,7 @@ theorem exists_perm_equiv (hc : OddTranspConf G L z) {n : ℕ} (hn : 7 ≤ n)
       (L.subgroupOf G).map φ.toMonoidHom = altOn {k | k ≠ 0 ∧ k ≠ 1} := by
   have h := hc.std
   have hzG := z_mem_G h
-  have hLG := L_le_G h
+  have hLG := MC2.stdForm_L_le h
   set t : ↥G := ⟨z, hzG⟩ with ht_def
   have ht : orderOf t = 2 := by rw [Subgroup.orderOf_mk]; exact h.orderOf_s
   have hot : ∀ x ∈ cls t, ∀ y ∈ cls t, Odd (orderOf (x * y)) ∨ orderOf (x * y) = 2 := by
@@ -306,7 +272,7 @@ theorem exists_perm_equiv (hc : OddTranspConf G L z) {n : ℕ} (hn : 7 ≤ n)
       apply φ.injective
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hφt]
       exact hσ
-  have hK := isComponentOf_map_equiv φ hY
+  have hK := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map φ hY
   rw [hX] at hK
   have := (CFSG.CGT.Foote82.eq_altOn_of_isComponentOf hR inf_le_right le_rfl hK).2
   rwa [fixed_zpowers_swap01] at this

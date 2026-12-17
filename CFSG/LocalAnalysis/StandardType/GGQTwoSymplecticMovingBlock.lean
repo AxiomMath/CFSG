@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoSymplecticSupport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoRationalWeyl
 public import CFSG.LieType.SeitzGeneration.SpBlockPlanes
 public import CFSG.Sporadic.Suz.Setup
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -165,34 +166,8 @@ theorem spIncl_mul_of_injective {m n p : ℕ} {σ : Fin n → Fin p} {τ : Fin m
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-theorem permSp_mul_of_injective {n : ℕ} (π ρ : Equiv.Perm (Fin n)) :
-    permSp K (π * ρ) = permSp K π * permSp K ρ := by
-  apply mat_injective
-  rw [map_mul, mat_permSp, mat_permSp, mat_permSp,
-    spIncl_mul_of_injective π.injective ρ.injective]
-  rfl
-
-theorem permSp_one_of_injective {n : ℕ} : permSp K (1 : Equiv.Perm (Fin n)) = 1 := by
-  apply mat_injective
-  rw [map_one, mat_permSp]
-  ext a b
-  by_cases h : a = b <;> simp [h, CFSG.ClassicalInvolution.Models.SymplecticPairs.spIncl_apply,
-    Matrix.one_apply]
-
-theorem permSp_inv_of_injective {n : ℕ} (π : Equiv.Perm (Fin n)) :
-    permSp K π⁻¹ = (permSp K π)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_right
-  rw [← permSp_mul_of_injective, mul_inv_cancel, permSp_one_of_injective]
-
 end PermSp
 
-
-theorem WSL_mul_self_of_char_two [CharP K 2] : (WSL : SL(2, K)) * WSL = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one,
-    CFSG.LieType.Chevalley.coe_WSL]
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
 
 section WSLConj
 
@@ -201,13 +176,13 @@ theorem WSL_conj_M [Finite K] (hK : Nat.card K = 2) {M : Matrix (Fin 2) (Fin 2) 
     ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * M *
       ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = M ^ 2 := by
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by simpa using hK)
-  have hW2 : (WSL : SL(2, K)) * WSL = 1 := WSL_mul_self_of_char_two
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK)
+  have hW2 : (WSL : SL(2, K)) * WSL = 1 := ggKGTj_WSL_sq_one
   have hWi : (WSL : SL(2, K))⁻¹ = WSL := inv_eq_of_mul_eq_one_right hW2
   have h3SL : (mkSL M hdet : SL(2, K)) ^ 3 = 1 := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_pow, coe_mkSL, Matrix.SpecialLinearGroup.coe_one]
-    exact CFSG.StandardType.SymplecticPlaneActions.pow_three_eq_one_of_sq_add_self_add_one hM
+    exact pow_three_eq_one_of_sq_add_self_add_one hM
   have hsq : (mkSL M hdet : SL(2, K)) ^ 2 = (mkSL M hdet : SL(2, K))⁻¹ := by
     have hpow : (mkSL M hdet : SL(2, K)) * (mkSL M hdet : SL(2, K)) ^ 2 =
         (mkSL M hdet : SL(2, K)) ^ 3 := by
@@ -224,11 +199,11 @@ theorem WSL_conj_M_sq [Finite K] (hK : Nat.card K = 2) {M : Matrix (Fin 2) (Fin 
     ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * M ^ 2 *
       ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = M := by
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by simpa using hK)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK)
   have hW : ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) *
       ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = 1 := by
     simpa using congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K))
-      (WSL_mul_self_of_char_two (K := K))
+      (ggKGTj_WSL_sq_one (K := K))
   have h := WSL_conj_M hK hdet hM
   calc ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * M ^ 2 *
         ((WSL : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)
@@ -267,7 +242,7 @@ theorem movingW_mul_self [CharP K 2] (j : Fin r) :
     movingW k t j * movingW k t j = 1 := by
   unfold movingW
   split_ifs
-  · exact WSL_mul_self_of_char_two
+  · exact ggKGTj_WSL_sq_one
   · simp
 
 theorem movingU_mul_self [CharP K 2] (i : Fin 4 → Fin r) (hi : Function.Injective i) :

@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P89Tools
 public import CFSG.GH74.GLS.C3.Layer1.BackBasic
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
 public import CFSG.GH74.GLS.TwoThin.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,22 +16,12 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_conj_le [Finite G] {H : Subgroup G} {c : G}
-    (h : ∀ j ∈ H, c * j * c⁻¹ ∈ H) : c ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj c).toMonoidHom ≤ H := by
-    rintro _ ⟨j, hj, rfl⟩
-    simpa [MulAut.conj_apply] using h j hj
-  have heq : H.map (MulAut.conj c).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj c).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.2 heq
-
 theorem mem_cSec_of_centralizes_layer {I J : Subgroup G} (hsup : J = I ⊔ pPrimeCoreOf 2 J) {c : G}
     (hcJ : c ∈ normalizer (J : Set G)) (hcI : ∀ i ∈ I, c * i = i * c) :
     c ∈ centralizerSection J (pPrimeCoreOf 2 J) := by
   refine ⟨hcJ, TwoThin.mem_normalizer_pPrimeCoreOf hcJ, ?_⟩
   have hNn : ∀ k ∈ J, ∀ n ∈ pPrimeCoreOf 2 J, k * n * k⁻¹ ∈ pPrimeCoreOf 2 J := fun k hk n hn =>
-    (Subgroup.mem_normalizer_iff.mp (Back.Setup91.mem_normalizer_pPrimeCoreOf_self hk) n).mp hn
+    (Subgroup.mem_normalizer_iff.mp (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hk) n).mp hn
   have hcN : ∀ n ∈ pPrimeCoreOf 2 J, c * n * c⁻¹ ∈ pPrimeCoreOf 2 J := fun n hn =>
     TwoThin.mul_mem_pPrimeCoreOf_of_mem_normalizer hcJ hn
   have hIJ : I ≤ J := le_sup_left.trans hsup.ge
@@ -56,7 +47,7 @@ theorem mem_cSec_of_centralizes_layer {I J : Subgroup G} (hsup : J = I ⊔ pPrim
     have : ⁅i, c⁆ = 1 := by
       rw [commutatorElement_def, ← hcI i hi]; group
     rw [this]; exact (pPrimeCoreOf 2 J).one_mem⟩
-  have hNS : pPrimeCoreOf 2 J ≤ S := fun n hn => ⟨Thm1.pPrimeCoreOf_le_self J hn, by
+  have hNS : pPrimeCoreOf 2 J ≤ S := fun n hn => ⟨Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J hn, by
     have h1 : ⁅n, c⁆ = n * (c * n * c⁻¹)⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [h1]
@@ -64,14 +55,6 @@ theorem mem_cSec_of_centralizes_layer {I J : Subgroup G} (hsup : J = I ⊔ pPrim
   intro k hk
   have hk' : k ∈ I ⊔ pPrimeCoreOf 2 J := by rw [← hsup]; exact hk
   exact (sup_le hIS hNS hk').2
-
-theorem card_le_of_isPGroup_of_isSylowOf [Finite G] {V C T : Subgroup G} (hV : IsPGroup 2 ↥V)
-    (hVC : V ≤ C) (hT : IsSylowOf 2 T C) : Nat.card ↥V ≤ Nat.card ↥T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hVS, hSC, hSp, hSidx⟩ := P34.exists_sylow_ge hVC hV
-  have hS : IsSylowOf 2 S C := isSylowOf_iff.2 ⟨hSC, hSp, hSidx⟩
-  calc Nat.card ↥V ≤ Nat.card ↥S := Subgroup.card_le_of_le hVS
-    _ = Nat.card ↥T := by rw [hS.card_eq, hT.card_eq]
 
 end CFSG.GH74.GLS.C3.Layer1.Thm1L3
 
@@ -108,10 +91,10 @@ theorem Cfg3.f_mem_V [Finite G] (cfg : Cfg3 x y K T V W f z) : f ∈ V :=
     (fun _ hs => mem_centralizer_singleton_iff.1 hs) cfg.hf2
 
 theorem layerI_le_K (K : Subgroup G) (f : G) : layerI K f ≤ K :=
-  (TwoThin.pLayerOf_le 2 _).trans inf_le_left
+  (Stage2.Local.P27.pLayerOf_le_P27 2 _).trans inf_le_left
 
 theorem layerI_le_centralizer (K : Subgroup G) (f : G) : layerI K f ≤ centralizer ({f} : Set G) :=
-  (TwoThin.pLayerOf_le 2 _).trans inf_le_right
+  (Stage2.Local.P27.pLayerOf_le_P27 2 _).trans inf_le_right
 
 theorem Cfg3.x_mem_secD [Finite G] (cfg : Cfg3 x y K T V W f z)
     (hsup : pumpJ K f = layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f))
@@ -120,7 +103,7 @@ theorem Cfg3.x_mem_secD [Finite G] (cfg : Cfg3 x y K T V W f z)
   refine ⟨cfg.x_mem_V, ?_⟩
   rw [← hsup]
   have hxC : x ∈ centralizer ({f} : Set G) := mem_centralizer_singleton_iff.2 cfg.hxf
-  refine C3.Layer1.Thm1L3.mem_cSec_of_centralizes_layer hsup (C3.Layer1.Thm1L3.mem_normalizer_of_conj_le (hJn x hxC)) ?_
+  refine C3.Layer1.Thm1L3.mem_cSec_of_centralizes_layer hsup (mem_normalizer_of_forall_conj_mem (hJn x hxC)) ?_
   intro i hi
   exact (mem_centralizer_singleton_iff.1 (cfg.hKx (layerI_le_K K f hi))).symm
 
@@ -131,7 +114,7 @@ theorem Cfg3.f_mem_secD [Finite G] (cfg : Cfg3 x y K T V W f z)
   refine ⟨cfg.f_mem_V, ?_⟩
   rw [← hsup]
   have hfC : f ∈ centralizer ({f} : Set G) := mem_centralizer_singleton_iff.2 rfl
-  refine C3.Layer1.Thm1L3.mem_cSec_of_centralizes_layer hsup (C3.Layer1.Thm1L3.mem_normalizer_of_conj_le (hJn f hfC)) ?_
+  refine C3.Layer1.Thm1L3.mem_cSec_of_centralizes_layer hsup (mem_normalizer_of_forall_conj_mem (hJn f hfC)) ?_
   intro i hi
   exact (mem_centralizer_singleton_iff.1 (layerI_le_centralizer K f hi)).symm
 

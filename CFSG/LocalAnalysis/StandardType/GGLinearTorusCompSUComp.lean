@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUBlock
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem offDiag_eq_zero_of_commute_blockSU (h : UnitaryFieldData 2 f K) {p : ℕ
   by_contra h0
   have hmem : b ∈ LinTorus.diagClass S δ a :=
     LinTorus.mem_diagClass.mpr fun e he => (eq_of_mem_diagCentU hz h0 he).symm
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
   obtain ⟨ζ, hζo, hζq⟩ := CFSG.RankThree.Classical2.exists_orderOf_eq_norm_one h hp hpq
   have hζ2 : ζ ≠ ζ⁻¹ := by
     intro he

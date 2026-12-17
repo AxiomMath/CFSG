@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTwoAdicBasic
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.RingTheory.Coprime.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem unitary_involution_count_two_part (f : ℕ) (hf : 2 ≤ f)
   have hdthree : 2 * q ^ 3 ∣ 3 * (n - 1) := by rwa [hfactor]
   have hcoprime : IsCoprime (2 * q ^ 3) 3 :=
     (by norm_num : IsCoprime (2 : ℤ) 3).mul_left
-      ((two_power_coprime_three f).pow_left)
+      ((isCoprime_two_pow_three f).pow_left)
   have hdiv : 2 * q ^ 3 ∣ n - 1 := hcoprime.dvd_of_dvd_mul_left hdthree
   have hnond : ¬ 4 * q ^ 3 ∣ n - 1 := by
     intro h

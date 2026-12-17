@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Par
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -35,8 +36,8 @@ private theorem Q2_zero_inf_Q2_one_le :
 omit [Finite F] [CharP F 2] in
 private theorem Q2_injective : Function.Injective (Q2 F) := by
   intro i j hij
-  rcases CFSG.QuasithinUnique.Vol2Native.A312L.fin_two_cases i with rfl | rfl <;>
-    rcases CFSG.QuasithinUnique.Vol2Native.A312L.fin_two_cases j with rfl | rfl
+  rcases fin_two_cases i with rfl | rfl <;>
+    rcases fin_two_cases j with rfl | rfl
   · rfl
   · exact absurd hij CFSG.QuasithinUnique.Setup.X7a.Q2_ne
   · exact absurd hij.symm CFSG.QuasithinUnique.Setup.X7a.Q2_ne
@@ -161,14 +162,14 @@ theorem sp4ParConcl_map_Q2 {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n)
     (hι : Function.Injective ι) (j : Fin 2) :
     Sp4ParConcl n ι.range ((Q2 F j).map ι) ((unipotent 2 F).map ι)
       (pCoreOf 2 (perfectCore ((Q2 F j).map ι))) := by
-  rcases CFSG.QuasithinUnique.Vol2Native.A312L.fin_two_cases j with rfl | rfl
+  rcases fin_two_cases j with rfl | rfl
   · have h := (CFSG.Quasithin.H13.Ch4.Sp4M.sp4ParConcl_Q0 hn hF).map ι hι
     rwa [← MonoidHom.range_eq_map,
-      ← CFSG.Quasithin.Lie2Parabolic.pCoreOf_map_of_injective ι hι,
+      ← ASVolI.burnsideB46_pCoreOf_map ι hι,
       CFSG.Quasithin.map_perfectCore] at h
   · have h := (CFSG.Quasithin.H13.Ch4.Sp4M.sp4ParConcl_Q1 hn hF).map ι hι
     rwa [← MonoidHom.range_eq_map,
-      ← CFSG.Quasithin.Lie2Parabolic.pCoreOf_map_of_injective ι hι,
+      ← ASVolI.burnsideB46_pCoreOf_map ι hι,
       CFSG.Quasithin.map_perfectCore] at h
 
 theorem sp4K₂_map_Q2_zero {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n)
@@ -179,7 +180,7 @@ theorem sp4K₂_map_Q2_zero {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n)
     (S := unipotent 2 F) (V := pCoreOf 2 (perfectCore (Q2 F 0)))
   rw [sp4K₂_Q2_zero hn hF, CFSG.Quasithin.map_perfectCore,
     ← MonoidHom.range_eq_map,
-    ← CFSG.Quasithin.Lie2Parabolic.pCoreOf_map_of_injective ι hι,
+    ← ASVolI.burnsideB46_pCoreOf_map ι hι,
     CFSG.Quasithin.map_perfectCore] at h
   exact h.symm
 
@@ -191,7 +192,7 @@ theorem sp4K₂_map_Q2_one {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n)
     (S := unipotent 2 F) (V := pCoreOf 2 (perfectCore (Q2 F 1)))
   rw [CFSG.Quasithin.H13.Ch4.Sp4M.sp4K₂_eq hn hF, CFSG.Quasithin.map_perfectCore,
     ← MonoidHom.range_eq_map,
-    ← CFSG.Quasithin.Lie2Parabolic.pCoreOf_map_of_injective ι hι,
+    ← ASVolI.burnsideB46_pCoreOf_map ι hι,
     CFSG.Quasithin.map_perfectCore] at h
   exact h.symm
 

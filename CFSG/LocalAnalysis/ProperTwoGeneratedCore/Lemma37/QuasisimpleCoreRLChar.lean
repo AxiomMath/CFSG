@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreRLCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -123,7 +124,7 @@ theorem normalizer_le_normalizer_zpowers_of_isCyclic [Finite G] (hc : PartC T Q 
     heq ▸ Subgroup.mem_zpowers _
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
   have hxu : x ∈ Subgroup.zpowers u := ⟨k, by simpa using congrArg Subtype.val hk⟩
-  refine mem_normalizer_of_conj_mem fun w hw => ?_
+  refine mem_normalizer_of_forall fun w hw => ?_
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   rw [← conj_zpow]
   exact Subgroup.zpow_mem _ hxu j

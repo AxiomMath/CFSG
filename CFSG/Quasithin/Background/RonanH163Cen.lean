@@ -47,7 +47,7 @@ theorem smul_eq_of_R_fix {Y : Finset (Fin 24)} (hY : IsOctR Y)
       ((golayC ⊓ pairKer 0 1).inv_mem hnum))).1 ?_
     rw [map_mul, map_inv, h]
     exact mul_inv_cancel _
-  rcases B5FinPerm.mem_zpowers_allOnes_iff.1 hker with h1 | h1
+  rcases H13.A6.L13825.mem_zpowers_allOnes.1 hker with h1 | h1
   · have he : eSetR ((g : P24) • Y) = eSetR Y := mul_inv_eq_one.1 h1
     ext i
     have := congrFun (congrArg Multiplicative.toAdd he) i

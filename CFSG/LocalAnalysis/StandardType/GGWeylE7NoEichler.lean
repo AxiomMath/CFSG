@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2EichlerDefs
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.E78Sylow
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 public import CFSG.LocalAnalysis.StandardType.GGFrameRouteA4Thm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,12 +61,6 @@ private lemma ggE7S_symm_mul_self {U : Type} [AddCommGroup U] [Module (ZMod 3) U
   rw [mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
   rfl
 
-private lemma ggE7S_inv_eq_pow {G : Type*} [Group G] [Finite G] (a : G) :
-    a⁻¹ = a ^ (orderOf a - 1) := by
-  have h1 : a * a ^ (orderOf a - 1) = 1 := by
-    rw [← pow_succ', Nat.sub_add_cancel (Nat.succ_le_of_lt (orderOf_pos a)), pow_orderOf_eq_one]
-  exact inv_eq_of_mul_eq_one_right h1
-
 private lemma ggE7S_eichler_pow_three {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {g : V ≃ₗ[ZMod 3] V} (hE : GGEichler g) : g ^ 3 = 1 := by
   have hkey : ∀ v : V, g (g (g v)) = v := by
@@ -100,7 +95,7 @@ private lemma ggE7S_toMatrix_refl {U : Type} [AddCommGroup U] [Module (ZMod 3) U
   rw [show (Module.reflection (hα i) : U →ₗ[ZMod 3] U) (b c) =
       b c - α i (b c) • h i from Module.reflection_apply (h := hα i) (b c)]
   rw [map_sub, map_smul]
-  simp only [Finsupp.sub_apply, Finsupp.smul_apply]
+  simp only [sub_apply, _root_.smul_apply]
   rw [hrep c, show b.repr (h i) = b.repr (b i) from by rw [hbc i], hrep i,
     Finsupp.single_apply, Finsupp.single_apply]
   rw [hbc c, hαAB i c]
@@ -131,8 +126,8 @@ theorem ggWeylE7NoEichler_holds :
   let M : CoxeterMatrix (Fin 7) := CoxeterMatrix.E₇
   have hcardM : Nat.card M.Group = 2903040 := by
     change Nat.card (CoxeterMatrix.E₇.Group) = 2903040
-    rw [FrameRoute.coxeterE7_eq]
-    exact CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7'
+    rw [pnx_hmat_E7]
+    exact NoOffExc.card_weyl_E7
   have hC : GGIntCartan M (CartanMatrix.E 7) := ggIntCartan_E₇
   let r : Fin 7 → (U ≃ₗ[ZMod 3] U) := fun i => Module.reflection (hα i)
   have hL : M.IsLiftable r := isLiftable_reflection_of_intCartan hC h α hα hαAB
@@ -248,7 +243,7 @@ theorem ggWeylE7NoEichler_holds :
       rw [map_mul]
       exact ggE7S_set_mul _ _ hy hz
     · intro y _ hy
-      rw [ggE7S_inv_eq_pow y, map_pow]
+      rw [inv_eq_pow_orderOf_sub_one y, map_pow]
       exact ggE7S_set_pow _ hy (orderOf y - 1)
   have hcover : ∀ z ∈ ggE7SylowSet, ∃ x ∈ S, Φ x = z := by
     intro z hz

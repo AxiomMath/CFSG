@@ -59,7 +59,7 @@ theorem exists_rootOfUnity_kernelComponent (F : Type) [Field F] [Finite F] {n : 
   have hqunits : q ∣ Nat.card Fˣ := by
     rw [Nat.card_units, hF2]
     refine hqdvd.trans ?_
-    rw [CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one n]
+    rw [two_pow_double_sub_one n]
     exact dvd_mul_left _ _
   obtain ⟨ζ₀, hζ₀⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) q hqunits
   have hζ₀q : ζ₀ ^ q = 1 := by rw [← hζ₀]; exact pow_orderOf_eq_one ζ₀

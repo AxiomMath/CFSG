@@ -7,6 +7,9 @@ import CFSG.Foundations.QuasisimpleMulEquiv
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113CentLift
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -18,16 +21,10 @@ open scoped commutatorElement
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-omit [Finite Ω] in
-private theorem subgroupOf_map_subtype_s4c2 {Y : Subgroup Ω} (N : Subgroup ↥Y) :
-    (N.map Y.subtype).subgroupOf Y = N := by
-  rw [← Subgroup.comap_subtype]
-  exact Subgroup.comap_map_eq_self_of_injective Y.subtype_injective N
-
 private instance pCoreOf_subgroupOf_normal_s4c2 (G : Subgroup Ω) :
     ((pCoreOf 2 G).subgroupOf G).Normal := by
   have h : (pCoreOf 2 G).subgroupOf G = pCore 2 ↥G :=
-    subgroupOf_map_subtype_s4c2 (Y := G) (pCore 2 ↥G)
+    EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq (H := G) (pCore 2 ↥G)
   rw [h]
   exact inferInstance
 
@@ -48,15 +45,6 @@ private theorem pCoreOf_eq_inf_pCoreOf_s4c2 {G X : Subgroup Ω} (hXG : X ≤ G)
     have hQ2 : IsPGroup 2 (pCoreOf 2 G) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G
     have hp : IsPGroup 2 ↥(X ⊓ pCoreOf 2 G) := hQ2.to_le inf_le_right
     exact CFSG.LieType.BorelTits.le_pCoreOf 2 hle hnorm hp
-
-omit [Finite Ω] in
-private theorem conj_le_s4c2 {G B : Subgroup Ω} (hBG : B ≤ G) {g : Ω} (hg : g ∈ G) :
-    B.map (MulAut.conj g).toMonoidHom ≤ G := by
-  have hGmap : G.map (MulAut.conj g).toMonoidHom = G :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
-  calc B.map (MulAut.conj g).toMonoidHom ≤ G.map (MulAut.conj g).toMonoidHom :=
-        Subgroup.map_mono hBG
-    _ = G := hGmap
 
 omit [Finite Ω] in
 private theorem conj_isSubnormal_s4c2 {G B : Subgroup Ω} (hBG : B ≤ G)
@@ -166,15 +154,6 @@ private theorem isSubnormal_bar_s4c2 {G B : Subgroup Ω}
     (hsub : (B.subgroupOf G).IsSubnormal) : (bar_s4c2 G B).IsSubnormal :=
   Subgroup.IsSubnormal.map (QuotientGroup.mk'_surjective ((pCoreOf 2 G).subgroupOf G)) hsub
 
-private theorem isSylowOf_map_s4c2 {X Y : Type*} [Group X] [Finite X] [Group Y]
-    {p : ℕ} [Fact p.Prime] {P K : Subgroup X}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) (f : X →* Y) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 omit [Finite Ω] in
 private theorem bar_sup_pCore_s4c2 {G N : Subgroup Ω} (hNG : N ≤ G) :
     bar_s4c2 G (N ⊔ pCoreOf 2 G) = bar_s4c2 G N := by
@@ -205,7 +184,7 @@ private theorem isSylowOf_bar_sup_s4c2 {G T N : Subgroup Ω} (hNG : N ≤ G)
     exact h
   have h1 : CFSG.ABGLocalTools.IsSylowOf 2 (bar_s4c2 G T)
       (bar_s4c2 G (N ⊔ pCoreOf 2 G)) :=
-    isSylowOf_map_s4c2 hT0 (QuotientGroup.mk' ((pCoreOf 2 G).subgroupOf G))
+    LocalAnalysis.RankThreeUC.S15.kSecLift_isSylowOf_map hT0 (QuotientGroup.mk' ((pCoreOf 2 G).subgroupOf G))
   rwa [bar_sup_pCore_s4c2 hNG] at h1
 
 private theorem oResidualTwo_eq_top_of_surjective_s4c2 {L M : Type*} [Group L] [Group M]

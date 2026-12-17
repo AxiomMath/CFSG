@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Y17
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,42 +18,6 @@ namespace S152Y
 variable {G : Type} [Group G] [Finite G]
 
 section Generic
-
-theorem pCoreOf_eq_inf_of_normalizer {Y M : Subgroup G} (hYM : Y ≤ M)
-    (hn : M ≤ Subgroup.normalizer (Y : Set G)) : pCoreOf 2 Y = Y ⊓ pCoreOf 2 M := by
-  apply le_antisymm
-  · refine le_inf (pCoreOf_le 2 Y) ?_
-    refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans hYM) ?_ (pCoreOf_isPGroup 2 Y)
-    exact hn.trans (normalizer_le_normalizer_pCoreOf 2 Y)
-  · refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-      ((pCoreOf_isPGroup 2 M).to_le inf_le_right)
-    intro g hg
-    have hgM : g ∈ Subgroup.normalizer (pCoreOf 2 M : Set G) := le_normalizer_pCoreOf 2 M (hYM hg)
-    have hgM' : g⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-      (Subgroup.normalizer (pCoreOf 2 M : Set G)).inv_mem hgM
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · rintro ⟨hxY, hxQ⟩
-      exact ⟨Y.mul_mem (Y.mul_mem hg hxY) (Y.inv_mem hg),
-        (Subgroup.mem_normalizer_iff.mp hgM x).mp hxQ⟩
-    · rintro ⟨h1, h2⟩
-      have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-      refine ⟨?_, ?_⟩
-      · have := Y.mul_mem (Y.mul_mem (Y.inv_mem hg) h1) hg
-        simpa [mul_assoc] using this
-      · have := (Subgroup.mem_normalizer_iff.mp hgM' (g * x * g⁻¹)).mp h2
-        rwa [e] at this
-
-omit [Finite G] in
-theorem mk_commute_iff_of_normal {H : Type*} [Group H] (N : Subgroup H) [N.Normal] (a b : H) :
-    (QuotientGroup.mk a : H ⧸ N) * QuotientGroup.mk b = QuotientGroup.mk b * QuotientGroup.mk a ↔
-      a * b * a⁻¹ * b⁻¹ ∈ N := by
-  have e : (QuotientGroup.mk (a * b * a⁻¹ * b⁻¹) : H ⧸ N) =
-      ⁅(QuotientGroup.mk a : H ⧸ N), (QuotientGroup.mk b : H ⧸ N)⁆ := by
-    simp [commutatorElement_def]
-  rw [← QuotientGroup.eq_one_iff, e]
-  exact commutatorElement_eq_one_iff_mul_comm.symm
 
 omit [Finite G] in
 theorem mem_oTwoZIn_iff {Y : Subgroup G} {g : G} :
@@ -65,13 +33,13 @@ theorem mem_oTwoZIn_iff {Y : Subgroup G} {g : G} :
   · rintro ⟨y, hy, rfl⟩
     refine ⟨y.2, fun w => ?_⟩
     have hy' := Subgroup.mem_center_iff.mp (Subgroup.mem_comap.mp hy) (QuotientGroup.mk w)
-    exact (hcore _).mp ((mk_commute_iff_of_normal (CFSG.pCore 2 ↥Y) y w).mp hy'.symm)
+    exact (hcore _).mp ((mk_comm_iff (CFSG.pCore 2 ↥Y) y w).mp hy'.symm)
   · rintro ⟨hg, hc⟩
     refine ⟨⟨g, hg⟩, Subgroup.mem_comap.mpr ?_, rfl⟩
     rw [Subgroup.mem_center_iff]
     intro q
     obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
-    exact ((mk_commute_iff_of_normal (CFSG.pCore 2 ↥Y) ⟨g, hg⟩ w).mpr
+    exact ((mk_comm_iff (CFSG.pCore 2 ↥Y) ⟨g, hg⟩ w).mpr
       ((hcore _).mpr (hc w))).symm
 
 theorem mem_oTwoZIn_iff_star {Y M : Subgroup G} (hYM : Y ≤ M)
@@ -127,7 +95,7 @@ theorem mem_of_mk_mem_of_odd {Y M : Subgroup G}
     have e : orderOf (⟨x, hxM⟩ : ↥M) = orderOf x := (Subgroup.orderOf_coe ⟨x, hxM⟩).symm
     rw [e]
     exact hodd
-  have hz1 : φ ⟨x, hxM⟩ = 1 := eq_one_of_odd_of_two_power hodd' hz
+  have hz1 : φ ⟨x, hxM⟩ = 1 := eq_one_of_odd_orderOf hodd' hz
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hz1
   exact hz1
 
@@ -236,7 +204,7 @@ theorem oTwoUpper_oTwoZIn_eq_theta (h : Data T Mc M)
       obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 M ⟨g ^ 3, h2⟩
       have hk' : (g ^ 3) ^ 2 ^ k = 1 := congrArg Subtype.val hk
       have hodd3 : Odd (orderOf (g ^ 3)) := Odd.of_dvd_nat hgodd (orderOf_pow_dvd 3)
-      exact eq_one_of_odd_of_two_power hodd3 hk'
+      exact eq_one_of_odd_orderOf hodd3 hk'
     by_cases hg1 : g = 1
     · rw [hg1]; exact (thetaOf _).one_mem
     · exact Subgroup.subset_closure ⟨⟨hgM, hgC⟩, orderOf_eq_prime hg3 hg1⟩
@@ -278,7 +246,7 @@ theorem oTwoUpper_oTwoZIn_eq_theta (h : Data T Mc M)
       obtain ⟨hA2, hA2card⟩ := exists_elemAbelian_sup_zpowers (p := 3) hA1 hxsord
         (fun e he => hcommY e (hA1Y he)) hxsA
       have h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot M)) :=
-        le_pRank Nat.prime_three le_top hA2 (k := 3) (by rw [hA2card, hA1card, hzcard]; norm_num)
+        HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_top hA2 (k := 3) (by rw [hA2card, hA1card, hzcard]; norm_num)
       have h4 := pRank_Mstar_le_two h Nat.prime_three (by norm_num)
       omega
     have hxY : x ∈ yOf152 T Mc M := mem_of_mk_mem_of_odd hYnorm hxM hxodd hxs.1

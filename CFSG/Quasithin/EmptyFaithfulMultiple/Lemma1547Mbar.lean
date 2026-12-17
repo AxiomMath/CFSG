@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
 public import CFSG.Quasithin.Background.I4Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +62,7 @@ theorem exists_eq_of_card_eq_two {Z : Subgroup G} (hZ2 : Nat.card Z = 2) :
     rw [hZ2, Nat.card_zpowers, hz2]
   refine ⟨z, hzZ, hz1, hz2, fun x hx => ?_⟩
   rw [← hzp] at hx
-  exact I4.eq_one_or_eq_of_mem_zpowers hz2 hx
+  exact ProperTwoGeneratedCore.involution_zpowers_elements hz2 hx
 
 theorem mbar_structure (T : Sylow 2 G) {M : Subgroup G} (hTM : (T : Subgroup G) ≤ M)
     (hF : CharTwo M) (hsolv : Group.IsSolvable M) (hM2 : IsTwoLocal M) (hrank : evenRank G ≤ 2)
@@ -89,7 +92,7 @@ theorem mbar_structure (T : Sylow 2 G) {M : Subgroup G} (hTM : (T : Subgroup G) 
   rcases hcase with ⟨hJ', -⟩ | ⟨-, I, hPsyl, hJeq, hcomm, hind, hnat, hspan, -, hcind, hperm⟩
   · exact absurd hJ' hJ
   have hMN : M ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hVT : V ≤ Tg := (le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hTsyl)
+  have hVT : V ≤ Tg := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hTsyl)
   have hTN : Tg ≤ Subgroup.normalizer (V : Set G) := hTM.trans hMN
   obtain ⟨z, hzZ, hz1, -, hZ⟩ := exists_eq_of_card_eq_two hZ2
   have hzV : z ∈ V := le_conjClosure Z M hzZ
@@ -247,13 +250,13 @@ theorem mbar_structure (T : Sylow 2 G) {M : Subgroup G} (hTM : (T : Subgroup G) 
     · left
       refine ⟨h1, ?_⟩
       rcases (hI _).mp (hperm g hg L₂ hL₂I).1 with h2 | h2
-      · exact absurd (ModData.conjAut_injective g (h1.trans h2.symm)) hne12
+      · exact absurd (L15412.conjAut_injective g (h1.trans h2.symm)) hne12
       · exact h2
     · right
       refine ⟨h1, ?_⟩
       rcases (hI _).mp (hperm g hg L₂ hL₂I).1 with h2 | h2
       · exact h2
-      · exact absurd (ModData.conjAut_injective g (h1.trans h2.symm)) hne12
+      · exact absurd (L15412.conjAut_injective g (h1.trans h2.symm)) hne12
   obtain ⟨s, hs, hsL⟩ := d.exists_swap hne12 hI
   obtain ⟨t, htT, hts⟩ := (mem_autI hU).mp hs
   refine ⟨V₁, V₂, hVi _, hVi _, ?_, ?_, ?_, ?_, ⟨t, htT, ?_⟩, ?_, ?_, ?_⟩

@@ -138,7 +138,7 @@ theorem SevenList.false_of_orth_five {e : ℕ} (he : 1 ≤ e) (hK : Nat.card K =
   let eSp := symplecticKernelEquivFin.trans (LieType.Universal.Symplectic.equivStatedSp 2 K)
   let eTot := E.trans (QuotientGroup.congr _ _ eSp (Subgroup.map_center_eq eSp))
   have hmod : LieModel (M ⧸ center M) .PSp 2 7 e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    LieModel.of_mulEquiv eTot.symm
       (Or.inl ⟨by decide,
         LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 K hadm hK⟩)
   obtain ⟨h1, -, -⟩ := eq_seven_of_lieModel_PSL_three_two hMm (by norm_num) hadm hmod
@@ -191,7 +191,7 @@ theorem SevenList.false_of_orth_nonsplit_six {e : ℕ} (he : 1 ≤ e) (hK : Nat.
     (QuotientGroup.quotientMulEquivOfEq hZ))
   have hadm : StatedLieAdmissible .PSU 4 7 e := ⟨hp, he, by norm_num, hnq⟩
   have hmod : LieModel (M ⧸ center M) .PSU 4 7 e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    LieModel.of_mulEquiv eTot.symm
       (Or.inl ⟨by decide, ⟨hadm, extension (δ : K), inferInstance, inferInstance, hF,
         ⟨MulEquiv.refl _⟩⟩⟩)
   obtain ⟨h1, -, -⟩ := eq_seven_of_lieModel_PSL_three_two hMm (by norm_num) hadm hmod
@@ -234,7 +234,7 @@ theorem sevenOrthHighWittInput_holds : SevenOrthHighWittInput := by
   obtain ⟨hq, τ', n', hne, hadm, hlie⟩ :=
     RankOne.FiveList.orthogonal_derived_lieModel_ne_PSL hp (by norm_num) he hk Q₀ hQ₀ hdim
   have hMeq := CatLeafProof.eq_commutator_of_isComponent hq hM
-  have hmod : LieModel (M ⧸ center M) τ' n' 7 e := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hmod : LieModel (M ⧸ center M) τ' n' 7 e := LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ (MulEquiv.subgroupCongr hMeq.symm) (Subgroup.map_center_eq _)) hlie
   obtain ⟨h1, -, -⟩ := eq_seven_of_lieModel_PSL_three_two hMm (by norm_num) hadm hmod
   exact hne h1
@@ -312,7 +312,7 @@ theorem lFiveSevenL47GraphInput_of_split (hsplit : LFiveSevenL47SplitInput) :
   have h' := h.of_eq heq
   obtain ⟨L, hL, hLm⟩ := h'.1
   obtain ⟨N, hN, ⟨eN⟩⟩ := RankOne.FiveList.exists_component_glSubgroup ψ hinv _ hmap hL
-  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv eN hLm
+  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieModel.of_mulEquiv eN hLm
   rcases hform with hsymm | ⟨halt, -⟩
   · have hR := transpose_inv_of_transpose_eq A hsymm
     by_cases hS : ∃ S : Submodule K (Fin 4 → K), Module.finrank K S = 2 ∧
@@ -323,7 +323,7 @@ theorem lFiveSevenL47GraphInput_of_split (hsplit : LFiveSevenL47SplitInput) :
         (isometryGroupEquiv A⁻¹).symm.trans
           (MulEquiv.subgroupCongr (orthogonalGroup_matrixQuadraticForm hodd A⁻¹ hR).symm)
       have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-      have hN'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hN'm := lieModel_quotient_center_congr
         (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
       exact SevenList.false_of_orth_nonsplit_four le_rfl hK1 (matrixQuadraticForm A⁻¹)
         (polarBilin_matrixQuadraticForm_nondegenerate hodd A⁻¹ hR)
@@ -337,7 +337,7 @@ theorem lFiveSevenL47GraphInput_of_split (hsplit : LFiveSevenL47SplitInput) :
     rw [Module.finrank_fin_fun] at hdm
     let Φ := (isometryGroupEquiv A⁻¹).symm.trans eS
     have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-    have hN'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := lieModel_quotient_center_congr
       (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
     obtain ⟨hadmS, hmodS⟩ :=
       RankOne.FiveList.lieModel_of_isComponent_statedSp hp (by norm_num) le_rfl

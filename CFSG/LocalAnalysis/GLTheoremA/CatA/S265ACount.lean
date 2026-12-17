@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,16 +23,12 @@ omit [Fintype A] in
 theorem nOut_one (h : ι → Subgroup A) (w : ι → ℕ) : nOut h w 1 = 0 := by
   simp [nOut]
 
-private theorem card_filter_mem (H : Subgroup A) [DecidablePred (· ∈ H)] :
-    #(univ.filter fun a => a ∈ H) = Nat.card H := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 private theorem three_mul_card_not_mem (H : Subgroup A) [DecidablePred (· ∈ H)]
     (h3 : H.index = 3) : 3 * #(univ.filter fun a => a ∉ H) = 2 * Fintype.card A := by
   have hc := H.card_mul_index
   rw [h3, Nat.card_eq_fintype_card (α := A)] at hc
   have hs := card_filter_add_card_filter_not (s := (univ : Finset A)) (fun a => a ∈ H)
-  rw [card_univ, card_filter_mem] at hs
+  rw [card_univ, FeitThompson.card_filter_mem] at hs
   omega
 
 private theorem nine_mul_card_inf {H K : Subgroup A} [H.Normal] (hH : H.index = 3)
@@ -62,7 +59,7 @@ private theorem nine_mul_card_not_mem_two {H K : Subgroup A} [H.Normal]
   have hu := card_union_add_card_inter (univ.filter fun a => a ∈ H) (univ.filter fun a => a ∈ K)
   rw [← filter_or, ← filter_and] at hu
   have hinf : #(univ.filter fun a => a ∈ H ∧ a ∈ K) = Nat.card ↥(H ⊓ K) := by
-    rw [← card_filter_mem (H ⊓ K)]
+    rw [← FeitThompson.card_filter_mem (H ⊓ K)]
     exact congrArg card (filter_congr fun a _ => Subgroup.mem_inf.symm)
   have hnot : #(univ.filter fun a => a ∉ H ∧ a ∉ K) =
       #(univ.filter fun a => ¬ (a ∈ H ∨ a ∈ K)) :=

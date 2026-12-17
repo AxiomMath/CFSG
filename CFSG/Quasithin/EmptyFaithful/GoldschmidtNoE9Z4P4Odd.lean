@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146R2
 public import CFSG.Quasithin.EmptyFaithful.S14612ED
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_mem_oTwoUpper_resBeta_eq
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨q, hqQ, hq1, hqz, hq3⟩ := exists_generator_of_prime_card hQ3
   obtain ⟨g, hg⟩ := hQr hqQ
-  obtain ⟨k, hk⟩ := exists_odd_orderOf_pow (g : G)
+  obtain ⟨k, hk⟩ := exists_odd_pow (g : G)
   have hgR : (g : G) ∈ HLb (resBeta (rhoH h)) Q := mem_HLb_of_mem (by rw [hg]; exact hqQ)
   have hg'H : (g : G) ^ 2 ^ k ∈ H := H.pow_mem g.2 _
   have hg'R : (g : G) ^ 2 ^ k ∈ HLb (resBeta (rhoH h)) Q := (HLb (resBeta (rhoH h)) Q).pow_mem hgR _

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructWTIRegular
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem map_conj_inv_map_conj_eq (g : G) (H : Subgroup G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id H
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    MonoidHom.id_apply]
-  group
 
 theorem closure_commute_le_normalizer (D : Set G) (a : G) :
     Subgroup.closure {x | x ∈ D ∧ Commute a x} ≤ Subgroup.normalizer (rootGroup D a : Set G) := by
@@ -55,16 +47,6 @@ theorem mul_self_mem_rootGroup_of_mem_nCore (h : Hyp G D) (hc : RootClosure D) {
 @[expose] def lineCoreGen (D : Set G) (a : G) (T : Subgroup G) : Set G :=
   {k | (∃ p ∈ D, p ∈ T ∧ p ∉ rootGroup D a ∧ k ∈ Subgroup.closure {x | x ∈ D ∧ Commute p x}) ∧
     ∀ t ∈ T, Commute k t}
-
-theorem map_conj_eq_of_forall_commute {T : Subgroup G} {g : G} (hg : ∀ t ∈ T, Commute g t) :
-    T.map (MulAut.conj g).toMonoidHom = T := by
-  refine le_antisymm ?_ fun t ht => ⟨t, ht, ?_⟩
-  · rintro _ ⟨t, ht, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [(hg t ht).eq, mul_inv_cancel_right]
-    exact ht
-  · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [(hg t ht).eq, mul_inv_cancel_right]
 
 namespace LineSetting
 
@@ -134,7 +116,7 @@ theorem map_conj_eq_of_commute {x : G} (hx : x ∈ D) (hax : Commute a x) {L : S
   have hD := hL.hyp.root
   have hx2 := hD.mul_self_eq_one hx
   by_cases hxL : x ∈ rootGroup D a ⊔ rootGroup D b
-  · exact map_conj_eq_of_mul_self_eq_one hx2 fun u hu =>
+  · exact map_conj_eq_of_forall hx2 fun u hu =>
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hxL hu) (Subgroup.inv_mem _ hxL)
   have hxa : a * x ∈ D := by
     rcases hL.mem_rootSet_or_collinear ha hx hax.symm with h' | ⟨-, h'⟩
@@ -144,7 +126,7 @@ theorem map_conj_eq_of_commute {x : G} (hx : x ∈ D) (hax : Commute a x) {L : S
     hb hab habD hbT (hL.lineTI ha hb hab habD hbT) hx hax hxL
   have hN := normalizesLine_of_special hD hL.special hL.commLambda hb ha hab.symm
     (by rw [← hab.eq]; exact habD) hx hax hxa (by rwa [orderOf_mul_comm_eq]) (mem_rootSet_self hx)
-  refine map_conj_eq_of_mul_self_eq_one hx2 fun u hu => ?_
+  refine map_conj_eq_of_forall hx2 fun u hu => ?_
   rw [sup_comm] at hu ⊢
   exact hN u hu
 
@@ -229,7 +211,7 @@ theorem lineRoot_apply_self {T : Subgroup G} (hT : T ∈ rootLines D a)
     rw [lineRoot, Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def]
-    exact Subtype.ext (map_conj_eq_of_forall_commute hg.2)
+    exact Subtype.ext (map_conj_eq_self_of_commute hg.2)
   exact (MulAction.mem_stabilizer_iff.1 (hle hσ))
 
 omit hL ha in
@@ -279,7 +261,7 @@ theorem exists_mem_lineRoot_apply_eq {T : Subgroup G} (hT : T ∈ rootLines D a)
     have hbb₁ : Commute b₁ b := commute_of_mem_rootSet hb hb₁ (mem_rootSet_self hb)
     rw [show b₁⁻¹ * (b₁ * d * b₁⁻¹) * b₁⁻¹⁻¹ = d by group, inv_inv,
       hbb₁.inv_left.eq, inv_mul_cancel_right] at h1
-    exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb)
+    exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb)
       hdb h1
   have hkN : k ∈ Subgroup.normalizer (rootGroup D a : Set G) :=
     mem_normalizer_of_forall_commute fun t ht => hkT t (Subgroup.mem_sup_left ht)
@@ -358,7 +340,7 @@ theorem lineAction_mul_self {T : Subgroup G} (hT : T ∈ rootLines D a)
 theorem lineRoot_commute {T : Subgroup G} (hT : T ∈ rootLines D a)
     {σ τ : Equiv.Perm (rootLines D a)} (hσ : σ ∈ hL.lineRoot ha T) (hτ : τ ∈ hL.lineRoot ha T) :
     Commute σ τ := by
-  refine commute_of_mem_closure (fun s hs s' hs' => ?_) hσ hτ
+  refine ComponentClassification.CatLeafProof.commute_of_mem_closure (fun s hs s' hs' => ?_) hσ hτ
   obtain ⟨g, hg, rfl⟩ := hs
   obtain ⟨g', hg', rfl⟩ := hs'
   exact hL.lineAction_commute ha hT hg hg'

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -64,7 +66,7 @@ theorem le_centralizer_of_coords_orth_aut (hset : StandardSetting G L)
   have hq₀z : q₀ * (e.symm z₀ : G) = (e.symm z₀ : G) * q₀ := by
     obtain ⟨q, hq, rfl⟩ := hq₀
     have hqc : q ∈ centralizer ({z₀} : Set C) :=
-      perfectCore_le _ (hF3 ▸ (mem_sup_left hq : q ∈ Qz ⊔ Mz))
+      perfectCore_le _ (hF3 ▸ (Subgroup.mem_sup_left hq : q ∈ Qz ⊔ Mz))
     rw [← hφz, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hqc]
   set φ'' : C →* G := (MulAut.conj q₀).toMonoidHom.comp φ' with hφ''def
   have hφ'' : Function.Injective φ'' := (MulAut.conj q₀).injective.comp hφ'
@@ -88,7 +90,7 @@ theorem le_centralizer_of_coords_orth_aut (hset : StandardSetting G L)
     group
   have hSL' := le_conjugate_of_perfect_of_le_centralizer hset hOut htC ht g hSperf hSt
   have hΛeq := EPilot.perfectCore_inf_centralizer_eq_of_inv_mul_mem hset hOut htC ht
-    (w := (e.symm z₀ : G)) (Or.inr hg) (EPilot.inv_mul_mem_centralizer_of_conj_eq hact)
+    (w := (e.symm z₀ : G)) (Or.inr hg) (StandardType.FF81.o2c_mem_centralizer_of_conj hact)
   have hRL' : R ≤ CFSG.conjugate L g := by
     have h1 : R ≤ perfectCore (L ⊓ centralizer ({(e.symm z₀ : G)} : Set G)) :=
       le_perfectCore_of_perfect (le_inf hRL hRz) hRperf

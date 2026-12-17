@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S10.NonquasisimpleMovingScalarKernelHyperplane
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -87,7 +89,7 @@ theorem scalar_of_minimal_two_action (hTwo : TwoActionInputs) {G : Type} [Group 
       hRA₀D hDq hDexp hDcl hRD hrank
     have : IsElementaryAbelian p A := hAe
     have hbA₀ : ∀ y ∈ A₀, b * y = y * b := fun y hy =>
-      mul_comm_of_isMulCommutative hb.1 (hA₀A hy)
+      suzPlane_mul_comm_of_mem hb.1 (hA₀A hy)
     obtain ⟨k, hk⟩ := scalar_action_of_plane_action hp hq hq2 hDe hDcard hRe (by omega) hRD' hA₀D
       hA₀R hfaith hA₀card hkerA₀ hirrD (hbD b hb) (hbR b hb) hbA₀
     exact ⟨k, fun d hd => hone b k d (hk d hd)⟩

@@ -14,6 +14,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.RankThree.PartTwo.Sec12.Item125Act
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofBar
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofSetup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -40,7 +43,7 @@ theorem eq_residual_sup_theta {X : Subgroup G}
     rw [hN, inSubgroup, Subgroup.card_map_of_injective X.subtype_injective]
     exact hθp
   have hNX : N ≤ X := Subgroup.map_subtype_le _
-  have hD3 : IsPGroup 3 (Subgroup.zpowers a) := isPGroup_zpowers_of_pow ha3
+  have hD3 : IsPGroup 3 (Subgroup.zpowers a) := Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow ha3
   have hDC : Subgroup.zpowers a ≤ Sec4.thetaQuotCentralizer X := Subgroup.zpowers_le.mpr haX
   have hfix : ∀ l ∈ X, ∃ n ∈ N, l * n ∈ Y := by
     intro l hl
@@ -232,7 +235,7 @@ theorem step5 (h415 : Sec4.Item4_15) (h45 : Sec4.Item4_5)
     rw [← hσn] at h1
     have h2 : g ^ m * c * (g ^ m)⁻¹ = c := by
       have := congrArg Subtype.val h1
-      rwa [Sec4.normalizerMonoidHom_apply_coe] at this
+      rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
     calc g ^ m * c = g ^ m * c * (g ^ m)⁻¹ * g ^ m := by group
       _ = c * g ^ m := by rw [h2]
   have hnmove : ∃ x ∈ A, g ^ m * x * (g ^ m)⁻¹ ≠ x := by
@@ -241,7 +244,7 @@ theorem step5 (h415 : Sec4.Item4_15) (h45 : Sec4.Item4_5)
     apply hσn1
     rw [← hσn]
     ext x
-    rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
     exact hcon x x.2
   have hSyl := exists_sylow_le_centralizer hAe hKθ h9 hcA hcK hnK hnA hgm hnc hnmove
   obtain ⟨hq, htc, hcI, -⟩ := Sec13.residual_facts h415 hKθ hcK hc1 hSyl
@@ -291,7 +294,7 @@ theorem step5 (h415 : Sec4.Item4_15) (h45 : Sec4.Item4_5)
     exact this.2
   have hZ : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
     rcases hty with hSL | hA6 | hA7 | hM22
-    · exact card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA6.1
     · exact hA7.1
     · exact hM22.1
@@ -313,7 +316,7 @@ theorem step5 (h415 : Sec4.Item4_15) (h45 : Sec4.Item4_5)
   have hJq : IsQuasisimple (J ⧸ aschbacherSolvableCore 3 J) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eJ.symm hL₀q
   have hIJ : I ≤ J := Sec6.le_inSubgroup_perfectResidual_of_isPerfect
-    (Sec6.isPerfect_inSubgroup_perfectResidual _)
+    (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
     (le_inf hIL₀ ((Subgroup.map_subtype_le _).trans (inf_le_left.trans hKa)))
   have hac' : a * c = c * a := hcomm a haA c hcA
   obtain ⟨T, hT, hTI⟩ := Sec14.exists_mem_thetaComponentsAt_of_residual hac' hK.1 hq
@@ -353,7 +356,7 @@ theorem step5 (h415 : Sec4.Item4_15) (h45 : Sec4.Item4_5)
     exact ⟨⟨j, hjC⟩, ⟨⟨⟨j, hjC⟩, hjZ⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mpr hj),
       rfl⟩, rfl⟩
   have hIJeq : I = J := le_antisymm hIJ hJI
-  exact Sec13.isTripleCover_of_mulEquiv
+  exact KFacts.KS14.isTripleCover_congr
     ((Sec14.quotThetaEquiv (MulEquiv.subgroupCongr hIJeq)).trans eJ) htc
 
 end Step5

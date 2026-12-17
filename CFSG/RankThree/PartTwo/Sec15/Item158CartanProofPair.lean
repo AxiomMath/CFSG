@@ -102,7 +102,7 @@ theorem exists_cartan_of_pair (hFE : partTwoF G = partTwoE G) {L P F U : Subgrou
   have hP'81 : Nat.card P' = 81 := by
     have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (F : Set G) :=
       Subgroup.zpowers_le.mpr hxN
-    have h1 := Sec6.card_sup_mul_card_inf hXN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hXN
     rw [Sec13.zpowers_inf_eq_bot hx3 hxF, Subgroup.card_bot, mul_one, Nat.card_zpowers, hxo,
       hF27, sup_comm] at h1
     rw [hP'def]
@@ -122,7 +122,7 @@ theorem exists_cartan_of_pair (hFE : partTwoF G = partTwoE G) {L P F U : Subgrou
   have hxP' : x ∈ P' := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   set Q := Subgroup.zpowers (φ ⟨c, hcP'⟩) ⊔ Subgroup.zpowers (φ ⟨x, hxP'⟩) with hQdef
   have hQab : CFSG.Assembly.IsElemAbelian 3 Q :=
-    Sec13.isElemAbelian_zpowers_sup (by rw [← map_pow, hpow _ hc3, map_one])
+    Sec12.Hering129C.isElemAbelian_zpowers_sup_three (by rw [← map_pow, hpow _ hc3, map_one])
       (by rw [← map_pow, hpow _ hx3, map_one])
       (by rw [← map_mul, ← map_mul]; exact congrArg φ (Subtype.ext hxc.symm))
   have hφQ : ∀ g : ↥P', φ g ∈ Q := by

@@ -41,12 +41,6 @@ private lemma l6m_conj {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs : Subgr
   rw [h1, ggLin_apply, ggLin_apply, l6m_iso_apply]
   simp
 
-private lemma l6m_conj_apply {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
-    [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V'] (τ : V ≃ₗ[ZMod p] V')
-    (g : V ≃ₗ[ZMod p] V) (v : V) : ggLinConj τ g (τ v) = τ (g v) := by
-  change τ (g (τ.symm (τ v))) = τ (g v)
-  rw [LinearEquiv.symm_apply_apply]
-
 private lemma l6m_conj_apply_symm {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V'] (τ : V ≃ₗ[ZMod p] V')
     (g : V ≃ₗ[ZMod p] V) (v : V') : τ.symm (ggLinConj τ g v) = g (τ.symm v) := by
@@ -64,7 +58,7 @@ private lemma l6m_absIrred {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup 
       intro a ha w hw
       have hw' : τ w ∈ W' := hw
       have := hW' (ggLinConj τ a) ⟨a, ha, rfl⟩ (τ w) hw'
-      rw [l6m_conj_apply] at this
+      rw [ggQ2xT_apply_apply] at this
       exact this
     rcases h.1 _ hW with h0 | h1
     · left
@@ -95,7 +89,7 @@ private lemma l6m_absIrred {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup 
       intro v
       have h1 : S (ggLinConj τ a (τ v)) = ggLinConj τ a (S (τ v)) :=
         congrArg (fun T : Module.End (ZMod p) V' => T (τ v)) hc
-      rw [l6m_conj_apply] at h1
+      rw [ggQ2xT_apply_apply] at h1
       have h2 : τ.symm (S (τ (a v))) = a (τ.symm (S (τ v))) := by
         rw [h1, l6m_conj_apply_symm]
       exact h2
@@ -133,7 +127,7 @@ theorem ggIndep_pm1_transfer {p n : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs
     obtain ⟨σ, c, hc0, hc⟩ := hmon (ggLin (p := p) ι a₀) ⟨a₀, ha₀, rfl⟩
     refine ⟨σ, c, hc0, fun i => ?_⟩
     have hf' : ∀ j, f' j = τ (f j) := fun j => by simp [f', Module.Basis.map_apply]
-    rw [hf', hf', l6m_conj (p := p) ι ι' a₀, l6m_conj_apply, hc i, map_smul]
+    rw [hf', hf', l6m_conj (p := p) ι ι' a₀, ggQ2xT_apply_apply, hc i, map_smul]
   obtain ⟨b'', hb''⟩ := h' hirr' f' hmon'
   refine ⟨b''.map τ.symm, fun a ha => ?_⟩
   obtain ⟨a₀, ha₀, rfl⟩ := Subgroup.mem_map.mp ha

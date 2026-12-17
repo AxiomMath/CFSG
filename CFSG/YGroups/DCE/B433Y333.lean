@@ -4,6 +4,8 @@ public import CFSG.YGroups.Y433.Bound
 public import CFSG.YGroups.DCE.MaximalB
 public import CFSG.YGroups.DCE.OrbitLower
 public import CFSG.YGroups.DCE.B433Check
+import Certificates.Kernel.B433Alt.Bound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -373,18 +375,10 @@ private theorem foldl_add_eq_sum (f : ℕ → ℕ) (m : ℕ) :
     | cons a l ih => intro init; rw [List.foldl_cons, ih, List.map_cons, List.sum_cons]; ring
   rw [key, zero_add]
 
-private theorem foldl_add_eq_finset_sum (f : ℕ → ℕ) (m : ℕ) :
-    (List.range m).foldl (fun a i => a + f i) 0 = ∑ i ∈ Finset.range m, f i := by
-  rw [foldl_add_eq_sum]
-  induction m with
-  | zero => simp
-  | succ m ih => rw [List.range_succ, List.map_append, List.sum_append, ih,
-      Finset.sum_range_succ]; simp
-
 theorem index_psi_ge_of_card
     (hG : 4154781481226426191177580544000000 ≤ Nat.card B433) :
     1015970529280000 ≤ psi.range.index := by
-  have := B433_finite_card_le.1
+  have := CertificateChecks.KernelB433.B433_finite_card_le.1
   have hcard := Subgroup.card_mul_index psi.range
   have hH := card_range_psi_le
   by_contra hlt
@@ -404,7 +398,7 @@ theorem card_P333_ge_of_check
     153064959367549707878400 ≤ Nat.card P333 := by
   classical
   have := finite_y432
-  have := B433_finite_card_le.1
+  have := CertificateChecks.KernelB433.B433_finite_card_le.1
   unfold b433Check at h
   unfold y333Check at hy
   dsimp only at h hy
@@ -434,7 +428,7 @@ theorem card_P333_ge_of_check
     (fun j e he => Subgroup.map_le_range psi rho432F.ker
       (conj_ker_mem (xN j) (MonoidHom.mem_ker.2 he)))
     4089470473293004800 1015970529280000 card_range_rho432F closure_psi_t (certB433 ()).prog fins
-    hfin (by rw [foldl_add_eq_finset_sum]; exact hcount.trans (index_psi_ge_of_card hG))
+    hfin (by rw [foldl_range_add]; exact hcount.trans (index_psi_ge_of_card hG))
   simp only [Bool.and_eq_true] at hy
   obtain ⟨⟨⟨hfix0, hR0⟩, hX0⟩, hex⟩ := hy
   unfold exploreOK at hex

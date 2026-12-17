@@ -44,7 +44,7 @@ theorem exists_lift_of_commute {K V : Type} [Field K] [Finite K] [AddCommGroup V
     oddOrderIsometry_of_orthDerived hp hpℓ hQ x hxord
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj a) =
       centralizerImage Q (x : V ≃ₗ[K] V) := by
-    rw [CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks.fixSubgroup_conj_eq_centralizer',
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj,
       hxcent, CFSG.RankThree.PartOne.map_centralizer_eq_centralizerImage]
   have hc : c ∈ Subgroup.centralizer ({a} : Set (ProjOrthDerived Q)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -81,7 +81,7 @@ theorem compAlgInnerAt_projOrthDerived_eight {K V : Type} [Field K] [Finite K]
     intro h
     exact hβ1 (by rw [h]; exact map_one _)
   have hac : a * c = c * a := by
-    apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_mul, map_mul]
     exact hβγ
   obtain ⟨x, y, rfl, rfl, hx, hfix, hy⟩ :=

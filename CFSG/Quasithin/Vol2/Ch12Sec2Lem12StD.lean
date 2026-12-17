@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12StA
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -143,44 +150,12 @@ theorem isRadU_conj {c c' g : Matrix (Fin n) (Fin n) F} (hcU : ∀ u ∈ U, c *�
   · rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hg.2 _ (hc'U u hu), Matrix.mulVec_mulVec,
       hcc, Matrix.one_mulVec]
 
-theorem transv_mulVec (u φ x : Fin n → F) :
-    (1 + Matrix.vecMulVec u φ) *ᵥ x = x + (φ ⬝ᵥ x) • u := by
-  rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul]
-
-theorem det_transv {u φ : Fin n → F} (h : φ ⬝ᵥ u = 0) : (1 + Matrix.vecMulVec u φ).det = 1 := by
-  rw [Matrix.vecMulVec_eq (ι := Unit), Matrix.det_one_add_replicateCol_mul_replicateRow, h,
-    add_zero]
-
 theorem isRadU_transv {u φ : Fin n → F} (hu : u ∈ U) (hφ : ∀ u' ∈ U, φ ⬝ᵥ u' = 0) :
     IsRadU U (1 + Matrix.vecMulVec u φ) := by
   refine ⟨fun x => ?_, fun u' hu' => ?_⟩
   · rw [transv_mulVec, add_sub_cancel_left]
     exact U.smul_mem _ hu
   · rw [transv_mulVec, hφ u' hu', zero_smul, add_zero]
-
-theorem exists_form_of_not_mem {y : Fin n → F} (hy : y ∉ U) :
-    ∃ φ : Fin n → F, (∀ u ∈ U, φ ⬝ᵥ u = 0) ∧ φ ⬝ᵥ y = 1 := by
-  have hq : U.mkQ y ≠ 0 := by
-    rw [Submodule.mkQ_apply, Ne, Submodule.Quotient.mk_eq_zero]
-    exact hy
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : Module.Dual F ((Fin n → F) ⧸ U), ψ (U.mkQ y) ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hq ((Module.forall_dual_apply_eq_zero_iff F _).mp hcon)
-  set φ' : Module.Dual F (Fin n → F) := ψ ∘ₗ U.mkQ with hφ'
-  set w : Fin n → F := fun i => φ' fun j => if i = j then 1 else 0 with hw
-  have hφw : ∀ x, φ' x = w ⬝ᵥ x := by
-    intro x
-    rw [LinearMap.pi_apply_eq_sum_univ φ' x, dotProduct]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [smul_eq_mul, mul_comm]
-  have hφy : φ' y ≠ 0 := hψ
-  refine ⟨(φ' y)⁻¹ • w, fun u hu => ?_, ?_⟩
-  · have hu0 : φ' u = 0 := by
-      rw [hφ', LinearMap.comp_apply, Submodule.mkQ_apply,
-        (Submodule.Quotient.mk_eq_zero U).mpr hu, map_zero]
-    rw [smul_dotProduct, ← hφw, hu0, smul_zero]
-  · rw [smul_dotProduct, ← hφw, smul_eq_mul, inv_mul_cancel₀ hφy]
 
 theorem isRadU_of_commute (hF : ∀ a : F, a = 0 ∨ a = 1) {u₀ y₀ : Fin n → F} (hu₀ : u₀ ∈ U)
     (hu₀1 : u₀ ≠ 0) (hy₀ : y₀ ∉ U) {c : Matrix (Fin n) (Fin n) F}
@@ -195,7 +170,7 @@ theorem isRadU_of_commute (hF : ∀ a : F, a = 0 ∨ a = 1) {u₀ y₀ : Fin n �
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, transv_mulVec, transv_mulVec,
       Matrix.mulVec_add, Matrix.mulVec_smul] at h
     exact add_left_cancel h
-  obtain ⟨φ₀, hφ₀U, hφ₀y⟩ := exists_form_of_not_mem hy₀
+  obtain ⟨φ₀, hφ₀U, hφ₀y⟩ := exists_dot_of_notMem hy₀
   have hcU : ∀ u ∈ U, c *ᵥ u = u := by
     intro u hu
     have h := hkey u hu φ₀ hφ₀U y₀
@@ -208,7 +183,7 @@ theorem isRadU_of_commute (hF : ∀ a : F, a = 0 ∨ a = 1) {u₀ y₀ : Fin n �
       exact h
   refine ⟨fun x => ?_, hcU⟩
   by_contra hx
-  obtain ⟨φ, hφU, hφx⟩ := exists_form_of_not_mem hx
+  obtain ⟨φ, hφU, hφx⟩ := exists_dot_of_notMem hx
   have h := hkey u₀ hu₀ φ hφU x
   rw [hcU u₀ hu₀, ← sub_eq_zero, ← sub_smul, smul_eq_zero] at h
   rcases h with h | h
@@ -297,21 +272,11 @@ theorem stab_le_normalizer (hLV : L ≤ Subgroup.normalizer (V : Set G)) {v : G}
   have hNV : L ⊓ Subgroup.centralizer ({v} : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     inf_le_left.trans hLV
   exact (stab_le_autOn hLV hv).trans
-    (autOn_le_normalizer_autOn ((oTwoUpper_le _).trans hNV) hNV (le_normalizer_oTwoUpper _))
+    (autOn_le_normalizer ((oTwoUpper_le _).trans hNV) hNV (le_normalizer_oTwoUpper _))
 
 end Stab
 
 section Natural
-
-theorem eq_zero_or_eq_one_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (a : F) : a = 0 ∨ a = 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rcases eq_or_ne a 0 with h0 | h0
-  · exact Or.inl h0
-  · right
-    have h := FiniteField.pow_card_sub_one_eq_one a h0
-    rwa [← Nat.card_eq_fintype_card, hF, show 2 - 1 = 1 from rfl, pow_one] at h
 
 theorem two_eq_zero_of_forall {F : Type*} [Field F] (hF : ∀ a : F, a = 0 ∨ a = 1) :
     (2 : F) = 0 := by
@@ -348,7 +313,7 @@ theorem false_of_natural (hLV : L ≤ Subgroup.normalizer (V : Set G)) {n : ℕ}
     (hVL : V = ⁅V, oTwoUpper (L ⊓ Subgroup.centralizer ({v} : Set G))⁆) : False := by
   classical
   obtain ⟨F, _, _, hF2, π, hπ⟩ := hbn
-  have hF : ∀ a : F, a = 0 ∨ a = 1 := eq_zero_or_eq_one_of_card_two (by rw [hF2, pow_one])
+  have hF : ∀ a : F, a = 0 ∨ a = 1 := eq_zero_or_eq_one_of_natCard_two (by rw [hF2, pow_one])
   have h2F : (2 : F) = 0 := two_eq_zero_of_forall hF
   obtain ⟨e, he⟩ := exists_natEquivTop hπ
   set b : ↥V → (Fin n → F) := fun x => Multiplicative.toAdd (e x) with hb

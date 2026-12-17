@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Lift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.ZStar
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Data
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,21 +16,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
   CFSG.EvenSporadicStandard.Solomon78
 
 variable {H : Type} [Group H] [Finite H] {N L : Subgroup H} {t u : H}
-
-omit [Finite H] in
-theorem mem_map_conj_iff (P : Subgroup H) (c x : H) :
-    x ∈ P.map (MulAut.conj c⁻¹).toMonoidHom ↔ c * x * c⁻¹ ∈ P := by
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    have : c * ((MulAut.conj c⁻¹).toMonoidHom p) * c⁻¹ = p := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [this]
-    exact hp
-  · intro h
-    refine ⟨c * x * c⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 omit [Finite H] in
 theorem act_mul_self {g : H} (hg : g ∈ normalizer (L : Set H)) (hgg : g * g = 1) :
@@ -44,13 +32,13 @@ include S
 theorem isolated_in_centralizer_u {m : H} (hm : m ∈ centralizer ({u} : Set H))
     (hc : (m * t * m⁻¹) * t = t * (m * t * m⁻¹)) : m * t * m⁻¹ = t := by
   have hmN : m ∈ normalizer (L : Set H) := S.hyp38 hm
-  have hx : m * t * m⁻¹ ∈ centralizer (L : Set H) := conj_mem_centralizer hmN S.t_mem
+  have hx : m * t * m⁻¹ ∈ centralizer (L : Set H) := ThStd.normalizer_conj_mem_centralizer hmN S.t_mem
   have hxx : (m * t * m⁻¹) * (m * t * m⁻¹) = 1 := by
     calc (m * t * m⁻¹) * (m * t * m⁻¹) = m * (t * t) * m⁻¹ := by group
       _ = 1 := by rw [S.t_mul_self]; group
   rcases S.eq_one_or_eq_t hx hxx hc with h1 | h1
   · exfalso
-    apply ne_one_of_orderOf_eq_two S.t_order
+    apply OddStandard.Solomon75.sca_ne_one S.t_order
     have : m * t * m⁻¹ = 1 := h1
     simpa using this
   · exact h1
@@ -64,7 +52,7 @@ theorem exists_oddNormal :
   have htM : t ∈ M := mem_centralizer_singleton_iff.2 S.u_comm_t.symm
   have ht1 : (⟨t, htM⟩ : M) ≠ 1 := by
     intro h
-    apply ne_one_of_orderOf_eq_two S.t_order
+    apply OddStandard.Solomon75.sca_ne_one S.t_order
     exact congrArg Subtype.val h
   have ht2 : (⟨t, htM⟩ : M) * ⟨t, htM⟩ = 1 := Subtype.ext S.t_mul_self
   have := Fintype.ofFinite M
@@ -99,19 +87,19 @@ theorem exists_oddNormal_conj (c : H) :
   · rw [Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective]
     exact hPodd
   · intro x hx
-    rw [mem_map_conj_iff] at hx
+    rw [GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv] at hx
     have := mem_centralizer_singleton_iff.1 (hPle hx)
     calc x * (c⁻¹ * u * c) = c⁻¹ * ((c * x * c⁻¹) * u) * c := by group
       _ = c⁻¹ * (u * (c * x * c⁻¹)) * c := by rw [this]
       _ = (c⁻¹ * u * c) * x := by group
   · intro m hm x hx
-    rw [mem_map_conj_iff] at hx ⊢
+    rw [GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv] at hx ⊢
     have h1 := hPnorm _ (hmu m hm) _ hx
     have e : c * (m * x * m⁻¹) * c⁻¹ = (c * m * c⁻¹) * (c * x * c⁻¹) * (c * m * c⁻¹)⁻¹ := by group
     rw [e]
     exact h1
   · intro m hm
-    rw [mem_map_conj_iff]
+    rw [GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv]
     have h1 := hPt _ (hmu m hm)
     have e : c * (m * (c⁻¹ * t * c) * m⁻¹ * (c⁻¹ * t * c)⁻¹) * c⁻¹ =
         (c * m * c⁻¹) * t * (c * m * c⁻¹)⁻¹ * t⁻¹ := by group
@@ -248,7 +236,7 @@ theorem fusion_pair (hoc : AutOddCoreTrivial (↥L ⧸ center ↥L)) {t' : H}
     have h2 : t₂ ∈ centralizer (L : Set H) :=
       (normalizerAction_eq_one_iff S.perfect ⟨t₂, ht₂N⟩).1 h1
     rcases S.eq_one_or_eq_t h2 ht₂₂ ht₂t with h3 | h3
-    · apply ne_one_of_orderOf_eq_two S.t_order
+    · apply OddStandard.Solomon75.sca_ne_one S.t_order
       have h4 : c⁻¹ * t * c = 1 := ht₂.symm.trans h3
       have h5 : t = c * (c⁻¹ * t * c) * c⁻¹ := by group
       rw [h5, h4]
@@ -355,7 +343,7 @@ theorem fusedSet_eq (hf : Sol78Fusion u t) {t' : H} (ht' : t' ∈ fusedSet u t) 
           _ = t * (w * t) := mul_assoc t w t
     rcases hf _ hmem with h3 | h3
     · have h4 : w = 1 := mul_eq_right.1 h3
-      apply ne_one_of_orderOf_eq_two S.u_order
+      apply OddStandard.Solomon75.sca_ne_one S.u_order
       have h5 : u = (y : H)⁻¹ * ((y : H) * u * (y : H)⁻¹) * y := by group
       rw [h5, ← hw, h4]
       group

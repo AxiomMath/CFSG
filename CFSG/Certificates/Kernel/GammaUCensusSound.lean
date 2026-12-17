@@ -273,7 +273,7 @@ theorem card_orbit_of_orbOK (h : orbOK G n VT PS N p E = true)
   have hf : Function.Bijective f := by
     refine ⟨fun a b hab => ?_, fun ⟨x, hx⟩ => ?_⟩
     · have h1 : fld VT a = fld VT b :=
-        vecOf_inj (CFSG.KC.IF4O.fld_lt _ _) (CFSG.KC.IF4O.fld_lt _ _) (congrArg Subtype.val hab)
+        vecOf_inj (GUS.fld_lt _ _) (GUS.fld_lt _ _) (congrArg Subtype.val hab)
       exact Fin.ext ((hps a a.2).symm.trans ((congrArg (fld PS) h1).trans (hps b b.2)))
     · obtain ⟨j, hj, rfl⟩ := (mem_orbit_iff_of_orbOK h hG x).1 hx
       exact ⟨⟨j, hj⟩, rfl⟩

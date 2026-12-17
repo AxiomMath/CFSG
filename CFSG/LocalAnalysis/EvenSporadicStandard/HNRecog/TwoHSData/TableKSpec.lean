@@ -10,9 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 
-theorem elemW_nil : elemW [] = 1 := by
-  simp only [elemW, TwoHS.wordVal, List.map_nil, List.prod_nil]
-
 theorem elemW_flatten_replicate (e : ℕ) (w : List ℕ) :
     elemW (List.replicate e w).flatten = elemW w ^ e := by
   induction e with
@@ -92,8 +89,8 @@ theorem centInPairOK_iff (hg : gensOK = true) (ws : List (List ℕ)) (hw : ws.al
     · intro h t ht
       obtain ⟨w, hwm, rfl⟩ := List.mem_map.1 ht
       exact (commTT_iff hx (rep_elemW_of_gensOK hg (List.all_eq_true.1 hw w hwm))).2 (h w hwm)
-  have h1 := tblEq_iff_eq hx (Rep.idT (by norm_num : 1408 < 2 ^ 32))
-  have h2 := tblEq_iff_eq hx hc
+  have h1 := KS.Tbl.tblEq_iff_eq hx (Rep.idT (by norm_num : 1408 < 2 ^ 32))
+  have h2 := KS.Tbl.tblEq_iff_eq hx hc
   simp only [Bool.or_eq_true, Bool.not_eq_true', h1, h2]
   constructor
   · intro h hcm
@@ -131,7 +128,7 @@ theorem prodCoverOK_iff (hL : IsEnumSet 1408 L S) (hZ : IsEnumSet 1408 Z A)
     (fun z' => ∃ q ∈ B, z' * q = g) ?_
   intro z z' hz
   exact hQ.exists_iff (fun q => tblEq 1408 (compT 1408 z q) x) (fun q' => z' * q' = g)
-    (fun q q' hq => tblEq_iff_eq (Rep.compT hz hq) hx)
+    (fun q q' hq => KS.Tbl.tblEq_iff_eq (Rep.compT hz hq) hx)
 
 theorem commInOK_iff {tc : Table} {c : Equiv.Perm (Fin 1408)} (hc : Rep 1408 tc c)
     (hL : IsEnumSet 1408 L S) :
@@ -141,8 +138,8 @@ theorem commInOK_iff {tc : Table} {c : Equiv.Perm (Fin 1408)} (hc : Rep 1408 tc 
   refine hL.forall_iff _ (fun t => s * t = t * s ∨ s * t = c * (t * s)) ?_
   intro y t hy
   simp only [Bool.or_eq_true]
-  rw [tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hy hx),
-    tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hc (Rep.compT hy hx))]
+  rw [KS.Tbl.tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hy hx),
+    KS.Tbl.tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hc (Rep.compT hy hx))]
 
 theorem sqInPairOK_iff {tc : Table} {c : Equiv.Perm (Fin 1408)} (hc : Rep 1408 tc c)
     (hL : IsEnumSet 1408 L S) :
@@ -150,7 +147,7 @@ theorem sqInPairOK_iff {tc : Table} {c : Equiv.Perm (Fin 1408)} (hc : Rep 1408 t
   refine hL.forall_iff _ (fun s => s * s = 1 ∨ s * s = c) ?_
   intro x s hx
   simp only [Bool.or_eq_true]
-  rw [tblEq_iff_eq (Rep.compT hx hx) (Rep.idT (by norm_num : 1408 < 2 ^ 32)),
-    tblEq_iff_eq (Rep.compT hx hx) hc]
+  rw [KS.Tbl.tblEq_iff_eq (Rep.compT hx hx) (Rep.idT (by norm_num : 1408 < 2 ^ 32)),
+    KS.Tbl.tblEq_iff_eq (Rep.compT hx hx) hc]
 
 end CFSG.EvenSporadicStandard.HNRecog

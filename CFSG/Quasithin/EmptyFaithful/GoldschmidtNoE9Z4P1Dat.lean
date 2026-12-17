@@ -37,16 +37,6 @@ section Dat
 
 variable {G : Type} [Group G] [Finite G] {T M H PQ : Subgroup G} {p : ℕ}
 
-omit [Finite G] in
-theorem card_tildeOf_eq_relIndex' {Z X : Subgroup G} (hZX : Z ≤ X)
-    (hXN : X ≤ Subgroup.normalizer (Z : Set G)) :
-    Nat.card (tildeOf Z X) = Z.relIndex X := by
-  have h1 := relIndex_secImg (A := Subgroup.normalizer (Z : Set G)) (B := Z) (T := Z) (H := X)
-    le_rfl hZX hXN
-  have h2 : secImg (Subgroup.normalizer (Z : Set G)) Z Z = ⊥ := tildeOf_eq_bot_of_le le_rfl
-  rw [h2, Subgroup.relIndex_bot_left] at h1
-  exact h1
-
 theorem card_Wsub_uHi (S : Setting146 G T M) (hH : IsHTM T M H)
     (h : HypF91 T (VZ T M) (yOfL22 T M) (quasithinOmegaOneCenter T) (VZ T M) H)
     {R : Subgroup G} (hRH : R ≤ H) :
@@ -56,8 +46,8 @@ theorem card_Wsub_uHi (S : Setting146 G T M) (hH : IsHTM T M H)
   have hUZ : conjClosure (VZ T M) H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     S.conjClosure_le_normalizer_Z hH
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
-  rw [card_Wsub h hi, card_tildeOf_eq_relIndex' (Z_le_uHi T M H R) (hi.trans hUZ),
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
+  rw [card_Wsub h hi, S146zU.UF3.card_tildeOf_relIndex (Z_le_uHi T M H R) (hi.trans hUZ),
     HypF98.relIndex_eq_two_pow_mIdx (hUp.to_le hi)]
 
 theorem ker_resBeta_eq

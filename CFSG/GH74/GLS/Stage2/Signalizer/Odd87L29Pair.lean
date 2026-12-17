@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29TwoNilp
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AutC
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,25 +82,12 @@ section Two
 
 variable {H : Type} [Group H] [Finite H]
 
-theorem eq_of_mem_of_card_le_two {Z : Subgroup H} (h : Nat.card Z ≤ 2) {a b : H} (ha : a ∈ Z)
-    (hb : b ∈ Z) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Fintype Z := Fintype.ofFinite Z
-  have h3 : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z).card = 3 := by
-    rw [Finset.card_eq_three]
-    exact ⟨1, ⟨a, ha⟩, ⟨b, hb⟩, fun h => ha1 (congrArg Subtype.val h).symm,
-      fun h => hb1 (congrArg Subtype.val h).symm, fun h => hab (congrArg Subtype.val h), rfl⟩
-  have h4 := Finset.card_le_univ ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z)
-  rw [h3, ← Nat.card_eq_fintype_card] at h4
-  omega
-
 theorem commute_of_mem_of_card_le_two {Z : Subgroup H} (h : Nat.card Z ≤ 2) {k d : H} (hk : k ∈ Z)
     (hdk : d * k * d⁻¹ ∈ Z) : d * k = k * d := by
   by_cases hk1 : k = 1
   · rw [hk1, mul_one, one_mul]
   · have hdk1 : d * k * d⁻¹ ≠ 1 := fun h => hk1 (by simpa using h)
-    have h1 := eq_of_mem_of_card_le_two h hdk hk hdk1 hk1
+    have h1 := eq_of_card_le_two h hdk hk hdk1 hk1
     calc d * k = (d * k * d⁻¹) * d := by group
       _ = k * d := by rw [h1]
 

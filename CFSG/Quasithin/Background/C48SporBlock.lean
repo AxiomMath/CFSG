@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.ASGroup
 public import CFSG.Quasithin.Background.C48SporCase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +22,7 @@ theorem blockQ_le_sporX (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K) :
 
 omit [Finite G] in
 theorem blockU_le_M0 (L₀ : Subgroup G) : blockU L₀ ≤ L₀ :=
-  commutator_le_of_le (CFSG.LieType.BorelTits.pCoreOf_le 2 _) le_rfl
+  commutator_le_M (CFSG.LieType.BorelTits.pCoreOf_le 2 _) le_rfl
 
 theorem blockU_le_sporX (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K) :
     blockU (conjClosure L M) ≤ sporX H K :=
@@ -37,24 +40,6 @@ theorem blockU_img (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K) :
     blockU (img (sporN H K) (conjClosure L M)) = img (sporN H K) (blockU (conjClosure L M)) := by
   unfold blockU
   rw [blockQ_img h h31, img_commutator (blockQ_le_sporX h h31) (M0_le_sporX h h31)]
-
-theorem le_normalizer_blockZ' {Y : Type} [Group Y] (L₀ : Subgroup Y) :
-    L₀ ≤ Subgroup.normalizer (blockZ L₀ : Set Y) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply le_antisymm
-  · rintro _ ⟨u, ⟨huU, huC⟩, rfl⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator_right' _ _ hl) u).mp huU,
-      ?_⟩
-    simpa using conj_mem_centralizer (Subgroup.le_normalizer hl) huC
-  · intro u ⟨huU, huC⟩
-    refine ⟨l⁻¹ * u * l, ⟨?_, ?_⟩, by simp [mul_assoc]⟩
-    · have := (Subgroup.mem_normalizer_iff.mp
-        (le_normalizer_commutator_right' _ _ (L₀.inv_mem hl)) u).mp huU
-      show l⁻¹ * u * l ∈ ⁅blockQ L₀, L₀⁆
-      simpa using this
-    · have := conj_mem_centralizer (Subgroup.le_normalizer (L₀.inv_mem hl)) huC
-      simpa using this
 
 theorem blockZ_img (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K) :
     blockZ (img (sporN H K) (conjClosure L M)) = img (sporN H K) (blockZ (conjClosure L M)) := by
@@ -101,7 +86,7 @@ theorem commutator_sup_le_of_centralizes {W Y Z' : Subgroup G}
     ⁅W ⊔ Z', Y⁆ ≤ ⁅W, Y⁆ := by
   rw [Subgroup.commutator_le]
   intro g hg y hy
-  obtain ⟨w, hw, z, hz, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer
+  obtain ⟨w, hw, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
     (hW.trans (Subgroup.centralizer_le_normalizer _))).1 hg
   have hzy : z * y = y * z := (Subgroup.mem_centralizer_iff.mp (hY hz) y hy).symm
   have : ⁅w * z, y⁆ = ⁅w, y⁆ := by
@@ -111,26 +96,6 @@ theorem commutator_sup_le_of_centralizes {W Y Z' : Subgroup G}
       _ = w * y * w⁻¹ * y⁻¹ := by group
   rw [this]
   exact Subgroup.commutator_mem_commutator hw hy
-
-omit [Finite G] in
-theorem eq_top_of_isPGroup_quotient {Y : Type*} [Group Y] [Finite Y] (hperf : commutator Y = ⊤)
-    (N' : Subgroup Y) [N'.Normal] (hp : IsPGroup 2 (Y ⧸ N')) : N' = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hperf' : commutator (Y ⧸ N') = ⊤ := by
-    rw [_root_.commutator_def, ← Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N'),
-      ← Subgroup.map_commutator, ← _root_.commutator_def, hperf]
-  have hlcs : ∀ n, (⊤ : Subgroup (Y ⧸ N')).lowerCentralSeries n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.lowerCentralSeries_succ, ih, ← _root_.commutator_def, hperf']
-  obtain ⟨n, hn⟩ := Subgroup.nilpotent_iff_lowerCentralSeries.mp hp.isNilpotent
-  rw [hlcs] at hn
-  rw [eq_top_iff]
-  intro y _
-  have : (y : Y ⧸ N') ∈ (⊤ : Subgroup (Y ⧸ N')) := Subgroup.mem_top _
-  rw [hn, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at this
-  exact this
 
 theorem blockU_eq_V (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K)
     (hS : IsShort2 (img (sporN H K) (conjClosure L M))) : blockU (conjClosure L M) = V := by
@@ -147,7 +112,7 @@ theorem blockU_eq_V (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K)
     intro l hl
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (img_le_normalizer (M0_le_normalizer_V h) hl),
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp (le_normalizer_blockZ' _ hl)]
+      Subgroup.mem_normalizer_iff_map_conj_eq.mp (H13.le_normalizer_blockZ' _ hl)]
   rcases hirr _ le_sup_right hWU hWN with hW | hW
   · exfalso
     apply img_V_ne_bot h h31
@@ -354,7 +319,7 @@ theorem isG2Block_of_img (h : HypC28 H R M L V) (h31 : C31Basic H R M L V K)
   refine ⟨isShort2_of_img h h31 hS, ?_, ?_,
     α.comp (imgHom hL0X), hα.comp (imgHom_surjective hL0X), ?_,
     β.comp (blockUHom h h31), hβ.comp (blockUHom_surjective h h31), ?_, ?_⟩
-  · exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsu
+  · exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsu
   · rw [index_blockZ_img h h31, hidx]
   · rw [← MonoidHom.comap_ker, hαk, comap_pCore_imgHom_M0 h h31]
   · rw [← MonoidHom.comap_ker, hβk, comap_blockUHom h h31]

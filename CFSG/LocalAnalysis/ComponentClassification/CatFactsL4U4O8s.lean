@@ -5,6 +5,7 @@ public import TauCeti.Algebra.Group.Units.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4O8a
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
 
 public noncomputable section
 
@@ -17,11 +18,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalLinearFixed
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 
 variable {K : Type} [Field K] {b c : K}
-
-theorem polar_isometryEquiv {V₁ V₂ : Type*} [AddCommGroup V₁] [Module K V₁] [AddCommGroup V₂]
-    [Module K V₂] {Q₁ : QuadraticForm K V₁} {Q₂ : QuadraticForm K V₂} (e : Q₁.IsometryEquiv Q₂)
-    (x y : V₁) : polar Q₂ (e x) (e y) = polar Q₁ x y := by
-  simp only [polar, ← map_add, e.map_app]
 
 @[expose] def hypQ8 (i : Fin 3) : HypPair (Q8 K b c) where
   e := coordinateMinusIsometry 4 K (by norm_num) b c

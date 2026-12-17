@@ -4,6 +4,10 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Open.GLADefs
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCNestedCoreCenters
 public import CFSG.Quasithin.SteinbergCCSylowNormalizerBootstrap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,15 +38,6 @@ theorem conj_eq_of_unique_involution_center {Q : Subgroup G} {z : G}
   · change orderOf ((Q.normalizerMonoidHom ⟨g, hg⟩ c : Q) : G) = 2
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe]
     exact hz
-
-theorem conj_mem_center_map {Q : Subgroup G} {g : G} (hg : g ∈ normalizer (Q : Set G)) {y : G}
-    (hy : y ∈ (center Q).map Q.subtype) : g * y * g⁻¹ ∈ (center Q).map Q.subtype := by
-  obtain ⟨c, hc, rfl⟩ := hy
-  refine ⟨Q.normalizerMonoidHom ⟨g, hg⟩ c, ?_, rfl⟩
-  have h := characteristic_iff_map_eq.mp (inferInstance : (center Q).Characteristic)
-    (Q.normalizerMonoidHom ⟨g, hg⟩)
-  rw [← h]
-  exact mem_map_of_mem _ hc
 
 theorem symplectic_core_central_involution_sylow [Finite G] {M : Subgroup G}
     (hM : CFSG.Open.GLAIsMaxTwoLocal M) (hchar : IsCharacteristicP 2 M)
@@ -106,7 +101,7 @@ theorem symplectic_core_central_involution_sylow [Finite G] {M : Subgroup G}
     have hy' : orderOf (⟨c', hc'⟩ : center Q) = 2 := by
       rw [Subgroup.orderOf_mk, ← Subgroup.orderOf_coe]
       exact hy
-    exact congrArg (fun w : center Q => ((w : Q) : G)) (eq_of_orderOf_eq_two_of_isCyclic hy' hc)
+    exact congrArg (fun w : center Q => ((w : Q) : G)) (Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic hy' hc)
   have hzQ : z ∈ Q := (c : Q).2
   have hz1 : z ≠ 1 := fun h => by rw [h, orderOf_one] at hzord; exact absurd hzord (by norm_num)
   have hconj : ∀ g ∈ normalizer (Q : Set G), g * z * g⁻¹ = z := fun g hg =>
@@ -117,7 +112,7 @@ theorem symplectic_core_central_involution_sylow [Finite G] {M : Subgroup G}
       _ = z * g := by rw [h]
   have hMz : M ≤ centralizer ({z} : Set G) := fun m hm => hcent m (hconj m (hMQ hm))
   have hCN : centralizer ({z} : Set G) ≤ normalizer (zpowers z : Set G) :=
-    CFSG.Quasithin.SteinbergCC.le_normalizer_of_conj_mem fun g hg y hy => by
+    le_normalizer_of_forall_conj fun g hg y hy => by
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
       have h1 : g * z * g⁻¹ = z := by
         rw [mem_centralizer_singleton_iff] at hg
@@ -132,8 +127,8 @@ theorem symplectic_core_central_involution_sylow [Finite G] {M : Subgroup G}
   have hMNQ : M = normalizer (Q : Set G) :=
     le_antisymm hMQ fun g hg => hMC ▸ hcent g (hconj g hg)
   have hMZQ : M ≤ normalizer (ZQ : Set G) :=
-    CFSG.Quasithin.SteinbergCC.le_normalizer_of_conj_mem fun m hm y hy =>
-      conj_mem_center_map (hMQ hm) hy
+    le_normalizer_of_forall_conj fun m hm y hy =>
+      conj_mem_map_center (hMQ hm) hy
   have hMNZ : M = normalizer (ZQ : Set G) := by
     refine le_antisymm hMZQ fun g hg => hMC ▸ hcent g ?_
     refine huniq _ ((mem_normalizer_iff.mp hg z).mp hzZ) ?_
@@ -200,7 +195,7 @@ theorem symplectic_core_central_involution_sylow [Finite G] {M : Subgroup G}
           _ = g * (z * (g⁻¹ * t * g)) * g⁻¹ := by rw [h2]
           _ = g * z * g⁻¹ * t := by group
       rw [hΩ] at h1
-      rcases eq_one_or_eq_of_mem_zpowers hzord h1 with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hzord h1 with h | h
       · exfalso
         apply hz1
         calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
@@ -213,7 +208,7 @@ theorem symplectic_core_central_involution_sylow [Finite G] {M : Subgroup G}
         refine lt_top_iff_ne_top.mpr fun htop => hne (le_antisymm hTS fun s hs => ?_)
         have h1 : (⟨s, hs⟩ : S) ∈ T.subgroupOf S := htop ▸ mem_top _
         exact mem_subgroupOf.mp h1
-      have h1 := CFSG.LocalAnalysis.ComponentInitial.p_group_normalizer_condition
+      have h1 := p_group_normalizer_condition
         S.isPGroup hlt
       rw [← subgroupOf_normalizer_eq hTS] at h1
       have h2 : (normalizer (T : Set G)).subgroupOf S = T.subgroupOf S := by

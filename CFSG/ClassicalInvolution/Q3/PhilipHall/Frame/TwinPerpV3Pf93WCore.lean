@@ -134,7 +134,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3CL.Thompson.Ctx.W_le_clique_sup {η
     obtain ⟨J, hJD, hUJ⟩ := hQ8.exists_mem_DSet_of_mem_eta hη hU'
     have hJD' : J ∈ DSet Ω W := by rw [hWη]; exact hJD
     have hJΩ : J ∈ Ω := (hQ8.mem_RSet_iff).mp hJD'.1
-    let ρ' : Rep Ω W := Q3CL.T8.mkRep hP c.hW hJΩ hJD' (Sec13.Q8Omega.isSylow2In_self (hQ8.two J hJΩ))
+    let ρ' : Rep Ω W := Q3CL.T8.mkRep hP c.hW hJΩ hJD' (Sec13.e15b_isSylow2In_self (hQ8.two J hJΩ))
     have hyΔ : T7D.imgQ ρ' ∈ muDelta Ω W := T7D.imgQ_mem ρ'
     have hKy : (rep (T7D.imgQ ρ')).K = J :=
       c.K_eq_of_img_eq (rep (T7D.imgQ ρ')) ρ' (hrep (T7D.imgQ ρ') hyΔ)
@@ -164,7 +164,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3CL.Thompson.Ctx.W_le_clique_sup {η
     hQ8.natCard_of_mem_USet (hQ8.mem_USet_of_mem_eta hη hKaη)
   have hw4 : orderOf w = 4 := by
     rw [← Nat.card_zpowers, hwgen', hKa4]
-  have hwsq : w * w = za := sq_eq_involution_of_orderOf_four hza hwKW.1 hw4
+  have hwsq : w * w = za := Uniform.U4.mul_self_eq_of_orderOf_four hza hwKW.1 hw4
   have hPK : ∀ i, (ρ i).K ≤ ⨆ j, (ρ j).K := fun i => le_iSup (fun j => (ρ j).K) i
   refine ⟨w, hwKW.2, ?_, ?_⟩
   · intro g' hg'
@@ -342,7 +342,7 @@ theorem v3WCore_proved (n : ℕ) : V3WCore n := by
   have hΩ : HypOmegaGen Ω := hC.hyp
   have hcard8 : ∀ L ∈ Ω, Nat.card ↥L = 8 := by
     intro L hL
-    obtain ⟨e⟩ := q8_all_of_core hC L hL L (Sec13.Q8Omega.isSylow2In_self (h2g L hL))
+    obtain ⟨e⟩ := q8_all_of_core hC L hL L (Sec13.e15b_isSylow2In_self (h2g L hL))
     rw [Nat.card_congr e.toEquiv]
     simp [Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hQ8 : Sec13.Q8Omega Ω := ⟨hΩ, h2g, hcard8, hC.aEmpty_all⟩
@@ -380,7 +380,7 @@ theorem v3WCore_proved (n : ℕ) : V3WCore n := by
       ((le_iSup₂_of_le (Ks i) (hKs i) le_rfl).trans hPS)
   let ρ : Fin 4 → Thompson.Rep Ω W := fun i =>
     Q3CL.T8.mkRep hP hWΩ (hKs i).1 (hKsD i)
-      (Sec13.Q8Omega.isSylow2In_self (h2g _ (hKs i).1))
+      (Sec13.e15b_isSylow2In_self (h2g _ (hKs i).1))
   have hρK : ∀ i, (ρ i).K = Ks i := fun i => rfl
   have hnc : ¬ DbarConnected Ω W :=
     not_dbarConnected_of_wyl' hP hd hperp hWΩ (ρ 0) rfl (hStd.wyl W hWΩ)

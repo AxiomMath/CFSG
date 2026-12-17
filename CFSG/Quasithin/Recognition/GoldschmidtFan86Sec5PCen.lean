@@ -11,16 +11,6 @@ open SimpleGraph CFSG.Quasithin.F6.GoldAmL3T
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 
-theorem closure_le_centralizer {S : Set G} {z : G} (h : ∀ s ∈ S, s * z = z * s) :
-    Subgroup.closure S ≤ Subgroup.centralizer ({z} : Set G) := by
-  rw [Subgroup.closure_le]
-  intro s hs
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro w hw
-  rw [Set.mem_singleton_iff] at hw
-  rw [hw]
-  exact (h s hs).symm
-
 namespace FanTree
 
 variable (F : FanTree Γ G)

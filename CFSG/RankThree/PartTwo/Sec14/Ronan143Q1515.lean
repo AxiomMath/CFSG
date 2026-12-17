@@ -13,6 +13,7 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofDelta
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -177,9 +178,9 @@ theorem step1515HJEndFpfRCore_of_res11Q
       exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
     have hθle : Nat.card (inSubgroup (aschbacherSolvableCore 3) X) ≤
         Nat.card (M ⊓ X : Subgroup G) :=
-      Subgroup.card_le_of_le (le_inf hθXM (Sec17.Proof171Steps.theta_le X))
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hXM
-    have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hX₀Nm
+      Subgroup.card_le_of_le (le_inf hθXM (RonanStep131b.s1gen_theta_le X))
+    have h1 := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXM
+    have h2 := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hX₀Nm
     have hinf0 : Nat.card (M ⊓ X₀ : Subgroup G) = 1 := by
       rw [inf_comm, hX₀M, Subgroup.card_bot]
     have hcardX₀ : Nat.card X₀ = 1080 := Proof15Res11.card_of_isTripleCover_a6 hX₀tc

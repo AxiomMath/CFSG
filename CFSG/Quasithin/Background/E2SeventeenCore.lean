@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2SeventeenW
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -192,7 +193,7 @@ theorem inter_conj (s : Setting17 H T M V U x z) {g g' : G} (hg : g ∈ H)
   have hg' : cjSub g' U = cjSub g (cjSub (g⁻¹ * g') U) := by
     rw [← cjSub_mul, mul_inv_cancel_left]
   have hZ : cjSub g (Z0 H V) = Z0 H V := cjSub_eq_of_mem_normalizer
-    (B6.mem_normalizer_of_forall_mem (fun ζ hζ => by rw [s.le_center hg hζ]; exact hζ)
+    (r5e_mem_normalizer_of_conj (fun ζ hζ => by rw [s.le_center hg hζ]; exact hζ)
       (fun ζ hζ => by
         have h1 := s.le_center (H.inv_mem hg) hζ
         rw [inv_inv] at h1
@@ -238,7 +239,7 @@ theorem conj_le_I (s : Setting17 H T M V U x z) {w : G} (hw : IsInv H x w) :
   have hZS : ∀ p, Z0 H V ≤ S p := by
     intro p
     have hZ : cjSub (z ^ (p.1 : ℕ) * w ^ (p.2 : ℕ)) (Z0 H V) = Z0 H V :=
-      cjSub_eq_of_mem_normalizer (B6.mem_normalizer_of_forall_mem
+      cjSub_eq_of_mem_normalizer (r5e_mem_normalizer_of_conj
         (fun ζ hζ => by rw [s.le_center (hgH p) hζ]; exact hζ)
         (fun ζ hζ => by
           have h1 := s.le_center (H.inv_mem (hgH p)) hζ

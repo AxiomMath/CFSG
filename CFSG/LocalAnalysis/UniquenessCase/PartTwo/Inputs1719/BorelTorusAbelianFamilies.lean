@@ -50,8 +50,8 @@ public import CFSG.Quasithin.Recognition.CertTwoLocalPair
 public import CFSG.Quasithin.SteinbergBICommonNormalizerTools
 public import CFSG.Quasithin.SteinbergBITwoThreeSL2
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -225,7 +225,7 @@ theorem k_BorelTorusAbelian_of_simple_of_centerTwo (t : CFSG.Open.StatedLieTag)
   have hcomm : IsMulCommutative
       (normalizerQuotient (S.map (QuotientGroup.mk' (Subgroup.center K)))) :=
     hsimple (K ⧸ Subgroup.center K) m f hadm hY _ hS'
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
     (CFSG.GroupTheory.normalizerQuotient_quotientEquiv (Subgroup.center K) S hZle).symm hcomm
 
 theorem k_BorelTorusAbelian_G2
@@ -276,7 +276,7 @@ theorem k_BorelSimple_untwisted_chevalley_aux
   let e' : Y ≃* ↥(adjointGroup τ K) :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf e' hS hU
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm
     (k_BorelSimple_chevalley_aux hU)
 
 theorem k_BorelSimple_untwisted_chevalley
@@ -340,7 +340,7 @@ theorem k_BorelSimple_suzuki_aux {a : ℕ} {K : Type} [Field K] [Finite K]
     obtain ⟨u, hu, t, ht, hut⟩ := hg
     exact ⟨u, hu, t, ht, hut.symm⟩
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_complement hTN hUH hB
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm hcommT
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm hcommT
 
 theorem k_BorelSimple_twistedB2 : KBorelSimple .twistedB2 := by
   intro Y _ _ m f hadm hY S hS
@@ -360,7 +360,7 @@ theorem k_BorelSimple_twistedB2 : KBorelSimple .twistedB2 := by
         (P : Subgroup (suzukiGroup a K)).index from Subgroup.relIndex_top_right _]
       exact P.not_dvd_index
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf e hS hUsyl
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm
     (k_BorelSimple_suzuki_aux ha hK')
 
 theorem k_BorelTorusAbelian_F4
@@ -389,8 +389,8 @@ theorem genericOrders_eq_one_of_mem_oddMultiplierFreeTags
     simp only [CFSG.Open.StatedLieAdmissible] at h
     exact h.2.1
   have h2 : Nat.gcd 2 (2 ^ f - 1) = 1 :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.ksm_gcd_two_odd
-      (CFSG.LocalAnalysis.RankThreeUC.S15.ksm_odd_two_pow_sub_one hf)
+    ksm_gcd_two_odd
+      (odd_two_pow_sub_one' hf)
   cases t
   · simp [oddMultiplierFreeTags] at ht
   · simp [oddMultiplierFreeTags] at ht
@@ -405,7 +405,7 @@ theorem genericOrders_eq_one_of_mem_oddMultiplierFreeTags
       have h := hadm
       simp only [CFSG.Open.StatedLieAdmissible] at h
       omega
-    exact CFSG.LocalAnalysis.RankThreeUC.S15.ksm_gcd_four_odd
+    exact Timmesfeld.ClassicalOrders.gcd_four_eq_one
       (by
         rw [← pow_mul]
         exact (Nat.even_pow.2 ⟨even_two, Nat.mul_ne_zero (by omega) (by omega)⟩).add_one)
@@ -439,7 +439,7 @@ theorem k_BorelTorusAbelian_centerTwo_of_griess
     rw [← hcard, ← Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess
       (K ⧸ Subgroup.center K)).toEquiv]
     exact Nat.card_congr eM.toEquiv
-  have hdvd := @CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20r_card_center_dvd_hopf
+  have hdvd := @StandardType.l05nL4s_card_center_dvd_hopfMultiplier
     K (K ⧸ Subgroup.center K) _ _ hperf (MulEquiv.refl _)
   rw [hM'] at hdvd
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
@@ -458,9 +458,9 @@ theorem k_BorelSimple_PSp_aux {Y : Type} [Group Y] [Finite Y] {m f : ℕ} {K : T
   have hU : IsSylowTwoOf
       (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.unipotent m K) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf e hS hU
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm
     (CFSG.GroupTheory.isMulCommutative_normalizerQuotient_of_borel
       (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.sylow_normalizers (K := K) 2 hm).1
       fun _ hx _ hy =>
@@ -491,7 +491,7 @@ theorem center_isPGroup_two_of_genericOrders_eq_one
     rw [← hcard, ← Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess
       (K ⧸ Subgroup.center K)).toEquiv]
     exact Nat.card_congr eM.toEquiv
-  have hdvd := @CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20r_card_center_dvd_hopf
+  have hdvd := @StandardType.l05nL4s_card_center_dvd_hopfMultiplier
     K (K ⧸ Subgroup.center K) _ _ hperf (MulEquiv.refl _)
   rw [hM'] at hdvd
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
@@ -518,9 +518,9 @@ theorem k_BorelSimple_PSL_aux {Y : Type} [Group Y] [Finite Y] {m f : ℕ} {K : T
   have hU : IsSylowTwoOf
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projUnitriangular m K) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf e hS hU
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm
     (CFSG.LocalAnalysis.ComponentInitial.isMulCommutative_normalizerQuotient_projUnitriangular hm)
 
 theorem k_BorelSimple_PSL : KBorelSimple .PSL := by
@@ -543,9 +543,9 @@ theorem k_BorelSimple_PSU_aux {Y : Type} [Group Y] [Finite Y] {m f : ℕ} {K : T
   have hU : IsSylowTwoOf
       (CFSG.ClassicalGroups.UnitaryFlag.hypProjUnitriangular h r ε) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf e hS hU
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm
     (CFSG.LocalAnalysis.ComponentInitial.isMulCommutative_normalizerQuotient_hypProjUnitriangular
       h hr hε)
 
@@ -608,7 +608,7 @@ theorem k_BorelFamily_of_odd_cover {G K : Type} [Group G] [Finite G] [Group K] [
   have hcomm0 : IsMulCommutative (normalizerQuotient (U.map α)) :=
     CFSG.GroupTheory.isMulCommutative_normalizerQuotient_of_odd_cover α hα hodd hU hNB hcomm
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf (MulEquiv.refl K) hS hP0
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm hcomm0
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm hcomm0
 
 theorem k_BorelTorusAbelian_PSL_cover_aux {K : Type} [Group K] [Finite K] {m f : ℕ}
     {F : Type} [Field F] [Finite F] [CharP F 2] (hm3 : 3 ≤ m) (hf3 : 3 ≤ f)
@@ -643,7 +643,7 @@ theorem k_BorelTorusAbelian_PSL_cover_aux {K : Type} [Group K] [Finite K] {m f :
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_scalars_dvd (by omega)
     have hoddF : Odd (Nat.card F - 1) := by
       rw [hF]
-      exact CFSG.LocalAnalysis.RankThreeUC.S15.ksm_odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     have hdvd : Nat.card α.ker ∣ Nat.card F - 1 := by
       rw [hcard]
       exact hdvd1.trans hdvd2
@@ -654,7 +654,7 @@ theorem k_BorelTorusAbelian_PSL_cover_aux {K : Type} [Group K] [Finite K] {m f :
   have hU : IsSylowTwoOf
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (m' + 1) F) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hNB : Subgroup.normalizer
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (m' + 1) F :
         Set (Matrix.SpecialLinearGroup (Fin (m' + 1)) F)) =
@@ -666,7 +666,7 @@ theorem k_BorelTorusAbelian_PSL_cover_aux {K : Type} [Group K] [Finite K] {m f :
       ∀ b' ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.upperTriangular (m' + 1) F,
         ⁅b, b'⁆ ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (m' + 1) F := by
     intro b hb b' hb'
-    have h := CFSG.Quasithin.SteinbergBI.commutator_mem_unitriangular (K := F) hb hb'
+    have h := Quasithin.H13.L32A.C.SkPf.comm_mem_unitriangular (K := F) hb hb'
     simpa [commutatorElement_def] using h
   exact k_BorelFamily_of_odd_cover α hα hkerOdd hU hNB hcomm S hS
 
@@ -709,7 +709,7 @@ theorem isMulCommutative_of_simple_of_centerTwo_at (t : CFSG.Open.StatedLieTag)
   have hcomm : IsMulCommutative
       (normalizerQuotient (S.map (QuotientGroup.mk' (Subgroup.center K)))) :=
     hsimple (K ⧸ Subgroup.center K) m f (CFSG.Blueprint.LieModel.admissible hL) hL _ hS'
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
     (CFSG.GroupTheory.normalizerQuotient_quotientEquiv (Subgroup.center K) S hZle).symm hcomm
 
 theorem k_BorelTorusAbelian_PSU_cover
@@ -759,7 +759,7 @@ theorem k_BorelTorusAbelian_PSU_cover
   have hU : IsSylowTwoOf
       (CFSG.ClassicalGroups.UnitaryFlag.hypUnitriangular h r ε) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hNB : Subgroup.normalizer
       (CFSG.ClassicalGroups.UnitaryFlag.hypUnitriangular h r ε :
         Set (CFSG.ClassicalGroups.UnitaryFlag.hypSU h r ε)) =
@@ -855,9 +855,9 @@ theorem k_BorelTorusAbelian_PSL_of_cover_or_center
         simp [CFSG.Open.StatedLieAdmissible] at h
         omega
       have hodd : Odd (2 ^ f - 1) :=
-        CFSG.LocalAnalysis.RankThreeUC.S15.ksm_odd_two_pow_sub_one hf1
+        odd_two_pow_sub_one' hf1
       simp only [CFSG.Blueprint.Multiplier.genericOrders]
-      rw [CFSG.LocalAnalysis.RankThreeUC.S15.ksm_gcd_two_odd hodd]
+      rw [ksm_gcd_two_odd hodd]
   · by_cases hm2 : m = 2
     · subst hm2
       refine hcenterPath ?_
@@ -866,9 +866,9 @@ theorem k_BorelTorusAbelian_PSL_of_cover_or_center
         simp [CFSG.Open.StatedLieAdmissible] at h
         omega
       have hodd : Odd (2 ^ f - 1) :=
-        CFSG.LocalAnalysis.RankThreeUC.S15.ksm_odd_two_pow_sub_one hf1
+        odd_two_pow_sub_one' hf1
       simp only [CFSG.Blueprint.Multiplier.genericOrders]
-      rw [CFSG.LocalAnalysis.RankThreeUC.S15.ksm_gcd_two_odd hodd]
+      rw [ksm_gcd_two_odd hodd]
     · by_cases hf1 : f = 1
       · subst hf1
         refine hcenterPath ?_
@@ -957,7 +957,7 @@ theorem k_BorelTorusAbelian_PSL_q4_cover {K : Type} [Group K] [Finite K] {n : �
   have hU : IsSylowTwoOf
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (n + 1) F) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hNB : Subgroup.normalizer
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (n + 1) F :
         Set (Matrix.SpecialLinearGroup (Fin (n + 1)) F)) =
@@ -969,7 +969,7 @@ theorem k_BorelTorusAbelian_PSL_q4_cover {K : Type} [Group K] [Finite K] {n : �
       ∀ b' ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.upperTriangular (n + 1) F,
         ⁅b, b'⁆ ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular (n + 1) F := by
     intro b hb b' hb'
-    have h := CFSG.Quasithin.SteinbergBI.commutator_mem_unitriangular (K := F) hb hb'
+    have h := Quasithin.H13.L32A.C.SkPf.comm_mem_unitriangular (K := F) hb hb'
     simpa [commutatorElement_def] using h
   exact k_BorelFamily_of_odd_cover π hπ hkerOdd hU hNB hcomm S hS
 
@@ -1014,7 +1014,7 @@ theorem k_BorelTorusAbelian_PSL
       have hU : IsSylowTwoOf
           (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 3 F) ⊤ := by
         rw [← hP]
-        exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+        exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
       have hNB : Subgroup.normalizer
           (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 3 F :
             Set (Matrix.SpecialLinearGroup (Fin 3) F)) =
@@ -1025,7 +1025,7 @@ theorem k_BorelTorusAbelian_PSL
           ∀ b' ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.upperTriangular 3 F,
             ⁅b, b'⁆ ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 3 F := by
         intro b hb b' hb'
-        have h := CFSG.Quasithin.SteinbergBI.commutator_mem_unitriangular (K := F) hb hb'
+        have h := Quasithin.H13.L32A.C.SkPf.comm_mem_unitriangular (K := F) hb hb'
         simpa [commutatorElement_def] using h
       have hS' : IsSylowTwoOf (S.map (QuotientGroup.mk' O)) ⊤ :=
         CFSG.Quasithin.A312.isSylowTwoOf_top_map (QuotientGroup.mk' O)
@@ -1034,7 +1034,7 @@ theorem k_BorelTorusAbelian_PSL
           (normalizerQuotient (S.map (QuotientGroup.mk' O))) :=
         k_BorelFamily_of_odd_cover α hα hαodd hU hNB hcomm
           (S.map (QuotientGroup.mk' O)) hS'
-      exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+      exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
         (CFSG.GroupTheory.normalizerQuotient_quotientEquiv O S
           (hS.le_of_normalizes le_top (by simp [Subgroup.normalizer_eq_top]) hO2)).symm hLcomm
 
@@ -1076,7 +1076,7 @@ theorem k_BorelTorusAbelian_PSU
       have hU : IsSylowTwoOf
           (CFSG.ClassicalGroups.UnitaryFlag.hypUnitriangular h r ε) ⊤ := by
         rw [← hP]
-        exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+        exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
       have hNB : Subgroup.normalizer
           (CFSG.ClassicalGroups.UnitaryFlag.hypUnitriangular h r ε :
             Set (CFSG.ClassicalGroups.UnitaryFlag.hypSU h r ε)) =
@@ -1096,7 +1096,7 @@ theorem k_BorelTorusAbelian_PSU
           (normalizerQuotient (S.map (QuotientGroup.mk' O))) :=
         k_BorelFamily_of_odd_cover α hα hαodd hU hNB hcomm
           (S.map (QuotientGroup.mk' O)) hS'
-      exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+      exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
         (CFSG.GroupTheory.normalizerQuotient_quotientEquiv O S
           (hS.le_of_normalizes le_top (by simp [Subgroup.normalizer_eq_top]) hO2)).symm hLcomm
 

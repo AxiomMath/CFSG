@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.H13.Statements
 public import CFSG.Quasithin.Vol2.Ch1Xi
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem inf_le_pCoreOf_of_normalizer {A P : Subgroup G} (hP : IsPGroup 2 P)
-    (hAP : A ≤ Subgroup.normalizer (P : Set G)) : A ⊓ P ≤ pCoreOf 2 A := by
-  refine CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left ⟨fun x hx a => ?_⟩
-    (hP.to_le inf_le_right)
-  rw [Subgroup.mem_subgroupOf] at hx ⊢
-  refine ⟨A.mul_mem (A.mul_mem a.2 hx.1) (A.inv_mem a.2), ?_⟩
-  exact (Subgroup.mem_normalizer_iff.mp (hAP a.2) x).mp hx.2
 
 theorem pCoreOf_le_sectionCentralizer_of_le {K H : Subgroup G} (hKH : K ≤ H)
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
@@ -58,15 +50,6 @@ theorem le_sectionCentralizer_of_le {K Y G₁ : Subgroup G} (hKG : K ≤ G₁) (
     (fun x hx => CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K (hGK (hYG hx)))
     ⟨h1, h2⟩
 
-theorem mem_normalizer_sup' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply A4.mem_normalizer_of_conj_mem
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := sup_le
-    (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
-    (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb))
-  exact fun x hx => hle hx
-
 theorem le_pCoreOf_of_mul {G₁ K Y M₁ S : Subgroup G}
     (hdec : (G₁ : Set G) = (K : Set G) * (Y : Set G) * (M₁ : Set G)) (hKG : K ≤ G₁)
     (hYG : Y ≤ G₁) (hMG : M₁ ≤ G₁) (hSG : S ≤ G₁)
@@ -77,7 +60,7 @@ theorem le_pCoreOf_of_mul {G₁ K Y M₁ S : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 (K ⊔ Y) with hQ
   have hGKY : G₁ ≤ Subgroup.normalizer ((K ⊔ Y : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_sup' (hGK hg) (hGY hg)
+    mem_normalizer_sup_of (hGK hg) (hGY hg)
   have hGQ : G₁ ≤ Subgroup.normalizer (Q : Set G) := fun g hg =>
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (hGKY hg)
   have hQG : Q ≤ G₁ := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (sup_le hKG hYG)

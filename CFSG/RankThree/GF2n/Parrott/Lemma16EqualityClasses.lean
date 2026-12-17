@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.EqualityBranchModuleV
 public import CFSG.RankThree.GF2n.Parrott.Lemma15Equality
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -159,7 +160,7 @@ theorem exists_conj_eq_mul_z_of_qH_eq_uvt (h : Tim79a.ParrottHyp z) {σ₂ : ↥
     mul_self_eq_of_mem_CJ_mul_inv_inf_commutator (z := z) D h hσ₂ hq₂ hcomm hEq hjQ hjz
   refine ⟨j, hjQ, hjj, ?_⟩
   have h1 : y * j * y⁻¹ = j⁻¹ := by
-    rw [← hj]; exact conj_commutator_eq_inv_of_mul_self_eq_one hyy
+    rw [← hj]; exact conj_comm_eq_inv hyy
   rw [h1]
   calc j⁻¹ = j⁻¹ * (z * z) := by rw [hzz, mul_one]
     _ = j⁻¹ * (j * j) * z := by rw [hjj]; group

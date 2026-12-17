@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2RowField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldModel
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2PairTables
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,7 +129,7 @@ theorem card_centralizerPerfectCore_std_field [Finite K] [CharP K 2] {t : G}
   have hεr : ε.range = perfectCore (MonoidHom.eqLocus
       (M.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom (MonoidHom.id M)) := by
     apply map_injective M.subtype_injective
-    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom htN,
+    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom_eq htN,
       perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_F4 hw e hXJ hcyc hX₀',
       ← hε₀r, MonoidHom.map_range]
     rfl
@@ -151,7 +152,7 @@ theorem card_centralizerPerfectCore_std_field [Finite K] [CharP K 2] {t : G}
       (nsTorusSp K₂ (0 : Fin 3)).map ψ'.toMonoidHom := by
     rw [hYmap]
     exact Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-  rw [subgroupToG_sup, centralizerPerfectCore_sup_eq_map hYM, hYsub,
+  rw [subgroupToG_sup_q2p, centralizerPerfectCore_sup_eq_map hYM, hYsub,
     ← map_centralizerPerfectCore ψ',
     centralizerPerfectCore_nsTorusSp_zero_of_four_le (by rw [hK₂4]),
     Subgroup.card_map_of_injective M.subtype_injective,

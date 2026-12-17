@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVOrders
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVG23
 public import CFSG.Models.PGLOrders
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowR27
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 theorem rowSEpsOf_alternating_nine_twelve {n : ℕ} (hn9 : 9 ≤ n) (hn12 : n ≤ 12) :
     RowSEpsOf (alternatingGroup (Fin n)) := by
   intro S _ _ _ _ ⟨φ⟩
-  have hS := (Nat.card_congr φ.toEquiv).trans (KS14.card_alternatingGroup_fin (n := n) (by omega))
+  have hS := (Nat.card_congr φ.toEquiv).trans (card_altGroup (m := n) (by omega))
   have hn : n = 9 ∨ n = 10 ∨ n = 11 ∨ n = 12 := by omega
   rcases hn with rfl | rfl | rfl | rfl <;>
     exact noCfgSEps_of_card (B := 3) hS.dvd (by decide +kernel) (by decide +kernel)
@@ -30,7 +31,7 @@ theorem rowSEpsOf_three :
   intro hr S _ _ _ _ ⟨e⟩
   obtain ⟨f⟩ := CFSG.AGLEmbedding.ReeModel.nonempty_reeGamma_equiv 1 le_rfl hr
   have hcard : Nat.card RonanK432.Ree27 = 10073444472 := by
-    rw [CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq RonanK432.card_ree27Field]
+    rw [SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 RonanK432.card_ree27Field]
     norm_num
   have h1 : Nat.card S = Nat.card RonanK432.Ree27 :=
     Nat.card_congr (e.toEquiv.trans f.toEquiv.symm)

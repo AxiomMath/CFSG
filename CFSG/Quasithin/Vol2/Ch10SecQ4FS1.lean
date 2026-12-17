@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4S3
 public import CFSG.Quasithin.Vol2.Ch10SecB3A5
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,7 +15,7 @@ abbrev A5 : Type := alternatingGroup (Fin 5)
 
 theorem card_le_four_of_isPGroup {P : Subgroup A5} (hP : IsPGroup 2 P) : Nat.card P ≤ 4 := by
   obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hdvd : 2 ^ k ∣ 60 := hk ▸ SecB.card_alt5 ▸ Subgroup.card_subgroup_dvd_card P
+  have hdvd : 2 ^ k ∣ 60 := hk ▸ card_alternatingGroup_fin_five ▸ Subgroup.card_subgroup_dvd_card P
   have hk2 : k ≤ 2 := by
     by_contra h
     have : 2 ^ 3 ∣ 2 ^ k := pow_dvd_pow 2 (by omega)
@@ -27,7 +29,7 @@ theorem card_of_isSylowTwoOf {P : Subgroup A5} (hP : IsSylowTwoOf P ⊤) : Nat.c
   obtain ⟨-, hp, hodd⟩ := hP
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
   have h1 := Subgroup.relIndex_mul_card P ⊤
-  rw [inf_top_eq, Subgroup.card_top, SecB.card_alt5, hk] at h1
+  rw [inf_top_eq, Subgroup.card_top, card_alternatingGroup_fin_five, hk] at h1
   have hodd' : ¬ 2 ∣ P.relIndex ⊤ := hodd
   have hk5 : k ≤ 5 := by
     by_contra h
@@ -44,7 +46,7 @@ theorem mul_self_eq_one_of_card_four {P : Subgroup A5} (hP : Nat.card P = 4) {x 
     have := pow_card_eq_one' (G := ↥P) (x := ⟨x, hx⟩)
     rw [hP] at this
     exact congrArg Subtype.val this
-  have h2 := sq_of_pow_four (x : Equiv.Perm (Fin 5)) x.2 (by
+  have h2 := pow_four_imp_pow_two (x : Equiv.Perm (Fin 5)) x.2 (by
     rw [← Subgroup.coe_pow, h4, Subgroup.coe_one])
   apply Subtype.ext
   rw [Subgroup.coe_mul, ← pow_two, h2, Subgroup.coe_one]

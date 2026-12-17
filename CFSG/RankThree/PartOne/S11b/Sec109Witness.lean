@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11b.Sec109
 import CFSG.RankThree.PartOne.S10.SectionTenFiveNormalPCoreWitness
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,14 +55,6 @@ theorem exists_hyperplane_not_commute {p : ℕ} [Fact p.Prime] {A Q : Subgroup G
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
   exact ((Commute.zpow_left (show Commute c x from (hcomm ⟨x, hx⟩).symm) k)).eq
 
-omit [Finite G] in
-theorem le_normalizer_commutator_of_le_normalizers {N X Y : Subgroup G}
-    (hX : N ≤ normalizer (X : Set G)) (hY : N ≤ normalizer (Y : Set G)) :
-    N ≤ normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    mem_normalizer_iff_map_conj_eq.mp (hX hh), mem_normalizer_iff_map_conj_eq.mp (hY hh)]
-
 theorem witnessExists : WitnessExists := by
   intro G _ _ p A c L B n hcfg
   classical
@@ -73,7 +66,7 @@ theorem witnessExists : WitnessExists := by
   have : Fact p.Prime := ⟨hp⟩
   have hcA := hcfg.c_mem
   obtain ⟨-, -, -, Q, hQ2, hAQ, -, -, hQne, -⟩ :=
-    section_ten_five_normal_p_core_two_group_witness_frontier G p A hS c hcA hcfg.c_ne_one
+    CFSG.RankThree.PartOne.section_ten_five_normal_p_core_two_group_witness_frontier_of G p A hS c hcA hcfg.c_ne_one
   have hQp : ¬ p ∣ Nat.card Q := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ2
     rw [hk]
@@ -169,7 +162,7 @@ theorem witnessExists : WitnessExists := by
         calc c * q = (q * c * q⁻¹ * c⁻¹)⁻¹ * (q * c) := by group
           _ = q * c := by rw [h1]; simp
       S_two := hQ2.to_le (hSle.trans hQ1Q)
-      S_norm := le_normalizer_commutator_of_le_normalizers hAQ1 hAz
+      S_norm := le_normalizer_commutator_of hAQ1 hAz
       S_comm := by
         have hpow : c ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian c hcA
         have : IsElementaryAbelian p (zpowers c) := IsElementaryAbelian.zpowers_of_pow_eq_one hpow

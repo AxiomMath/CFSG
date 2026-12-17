@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S45EvenN4Eig
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ExtBasis
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,18 +12,6 @@ open Matrix Module CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassificat
   CFSG.GH74.Generic.BProg.B3.S45EvenN4Eig
 
 variable {F : Type} [Field F]
-
-theorem two_ne_zero_of_card_mod [Finite F] (hF4 : Nat.card F % 4 = 3) : (2 : F) ≠ 0 := by
-  intro h0
-  have := Fintype.ofFinite F
-  have hchar : ringChar F = 2 :=
-    CharP.ringChar_of_prime_eq_zero Nat.prime_two (by exact_mod_cast h0)
-  have : CharP F 2 := by rw [← hchar]; exact ringChar.charP F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F 2
-  have h2 : Nat.card F = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have hn1 : 1 ≤ (n : ℕ) := n.pos
-  have h3 : 2 ∣ Nat.card F := by rw [h2]; exact dvd_pow_self 2 (by omega)
-  omega
 
 section Nsq
 
@@ -163,7 +152,7 @@ theorem exists_order_four_nsq [Finite F] (hF4 : Nat.card F % 4 = 3) {x : Matrix 
     {c : F} (hc : ¬ IsSquare c) (hx : x * x = c • (1 : Matrix (Fin 4) (Fin 4) F)) :
     ∃ a : Matrix.SpecialLinearGroup (Fin 4) F, (a : Matrix (Fin 4) (Fin 4) F) * x = x * a ∧
       a ^ 4 = 1 ∧ a ^ 2 ≠ 1 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_mod hF4
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_field hF4
   obtain ⟨r, hr⟩ := isSquare_neg_of_not hF4 hc
   have hc0 : c ≠ 0 := by rintro rfl; exact hc ⟨0, by simp⟩
   have hβ : (r / c) * (r / c) * c = -1 := by

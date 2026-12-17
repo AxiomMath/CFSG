@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.FinalAuxStar
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KOfKHat
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -119,7 +120,7 @@ theorem pow_six_mem_kOf
   refine mem_kOf_of_acts_inner hsol (pow_mem hx 6) fun J hJ => ?_
   obtain ⟨hJH, -, hJs, hJnc⟩ := mem_lcal_iff.mp hJ
   have hNS : NearSimple p ↥J :=
-    ⟨hθ.prime, hJs, exists_mul_ne_of_not_isMulCommutative hJnc,
+    ⟨hθ.prime, hJs, exists_mul_ne_mul hJnc,
       signalizerNearPSolvable_of_le hJH hnear⟩
   have hxJ : x ∈ Subgroup.normalizer (J : Set G) := hnorm J hJ
   let φ : MulAut ↥J := J.normalizerMonoidHom ⟨x, hxJ⟩

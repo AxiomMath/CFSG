@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigSylow
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36U
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +81,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup (S : Sig36 X t J n e E D)
     (hCT : centralizer ((zpowers a ⊔ zpowers b : Subgroup X) : Set X) ≤
       normalizer (Sol78.signalizerCompletion E E : Set X))
     {x : X} (hxT : x ∈ zpowers a ⊔ zpowers b) (hxN : x ∈ normalizer (M : Set X))
-    (hx2 : x * x = 1) (hx4 : (ρ ⟨x, hxN⟩).support.card = 4) {g : X}
+    (hx2 : x * x = 1) (hx4 : (ρ ⟨x, hxN⟩).supportFinset.card = 4) {g : X}
     (hgH : (zpowers a ⊔ zpowers b).map (MulAut.conj g).toMonoidHom ≤
       normalizer (Sol78.signalizerCompletion E E : Set X))
     (hgK : (zpowers a ⊔ zpowers b).map (MulAut.conj g).toMonoidHom ≤
@@ -90,8 +94,8 @@ theorem false_of_conj_le_coreActionKernel_of_sup (S : Sig36 X t J n e E D)
   have ha2' : IsPGroup 2 (zpowers a) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha2, pow_one])
   have hT2 : IsPGroup 2 T :=
-    IsPGroup.to_sup_of_normal_right' ha2' (isPGroup_zpowers_of_mul_self hb2)
-      (zpowers_le.mpr (mem_normalizer_zpowers_of_commute hab.symm))
+    IsPGroup.to_sup_of_normal_right' ha2' (isPGroup_two_zpowers_of_mul_self hb2)
+      (zpowers_le.mpr (mem_normalizer_zpowers_of_mul_eq_mul hab.symm))
   have hTM : T ≤ M := sup_le (zpowers_le.mpr haM) (zpowers_le.mpr hbM)
   have hTH : T ≤ H := hTM.trans hMH
   have ha1 : a ≠ 1 := by
@@ -99,7 +103,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup (S : Sig36 X t J n e E D)
     rw [orderOf_one] at ha2
     omega
   have hT1 : T ≠ ⊥ := fun h => ha1 (by
-    have h1 : a ∈ T := mem_sup_left (mem_zpowers a)
+    have h1 : a ∈ T := Subgroup.mem_sup_left (mem_zpowers a)
     rwa [h, mem_bot] at h1)
   set T' := T.map (MulAut.conj g).toMonoidHom with hT'def
   have hT'2 : IsPGroup 2 T' := hT2.map _
@@ -132,7 +136,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup (S : Sig36 X t J n e E D)
   set L := L'.map (MulAut.conj g⁻¹).toMonoidHom with hLdef
   have hCmap : (centralizer (T' : Set X)).map (MulAut.conj g⁻¹).toMonoidHom =
       centralizer (T : Set X) := by
-    rw [GSLit.map_centralizer_subgroup, hTT']
+    rw [map_centralizer_mulAut, hTT']
   have hLC : L ≤ centralizer (T : Set X) := by
     rw [← hCmap]
     exact map_mono hL'C
@@ -143,14 +147,14 @@ theorem false_of_conj_le_coreActionKernel_of_sup (S : Sig36 X t J n e E D)
   let θL : ↥L ⧸ pPrimeCore 2 ↥L ≃* alternatingGroup (Fin n) :=
     (Sol78.coreQuotCongr (L'.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom
       (MulAut.conj g⁻¹).injective)).symm.trans θ'
-  have hLperf : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hLC hLpc
+  have hLperf : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLC hLpc
   have hLx : L ≤ centralizer ({x} : Set X) :=
     hLC.trans (centralizer_le (Set.singleton_subset_iff.mpr hxT))
   have hLK : L ≤ UnbalancedLayer.coreActionKernel M :=
     le_coreActionKernel_of_le_centralizer hρ hn9 hxN hx2 hx4 (hLH.trans hHN) hLx θL hLperf
   have hCTab : centralizer (T : Set X) =
       centralizer ({a} : Set X) ⊓ centralizer ({b} : Set X) := by
-    rw [hTdef, UnbalancedCorr.centralizer_sup_zpowers, UnbalancedLayer.centralizer_zpowers_eq]
+    rw [hTdef, centralizer_sup_zpowers, UnbalancedLayer.centralizer_zpowers_eq]
   have hCabH : centralizer ({a} : Set X) ⊓ centralizer ({b} : Set X) ≤ H := hCTab ▸ hCT
   have haH : a ∈ H := hMH haM
   have hbH : b ∈ H := hMH hbM
@@ -206,7 +210,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup (S : Sig36 X t J n e E D)
   have hLKT : L ≤ KT := by
     have hLKC : L ≤ K ⊓ centralizer (T : Set X) := le_inf hLKK hLC
     have h1 : IsPComponent 2 (L.subgroupOf (K ⊓ centralizer (T : Set X))) :=
-      UnbalancedCorr.isPComponent_subgroupOf_of_le hLKC inf_le_right hLpc
+      GSThmB.B5a.isPComponent_subgroupOf_of_le hLKC inf_le_right hLpc
     have h2 : L.subgroupOf (K ⊓ centralizer (T : Set X)) ≤
         pLayer ↥(K ⊓ centralizer (T : Set X)) 2 := le_sSup h1
     intro y hy
@@ -237,7 +241,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup_zpowers (S : Sig36 X t J n e E 
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ) {x : X}
     (hxM : x ∈ M) (hxN : x ∈ normalizer (M : Set X)) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, hxN⟩).support.card = 4)
+    (hx4 : (ρ ⟨x, hxN⟩).supportFinset.card = 4)
     (hCx : centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {g : X} (hgH : (zpowers x).map (MulAut.conj g).toMonoidHom ≤
       normalizer (Sol78.signalizerCompletion E E : Set X))
@@ -246,7 +250,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup_zpowers (S : Sig36 X t J n e E 
   have hx1 : x ≠ 1 := by
     rintro rfl
     have h1 : ρ ⟨1, hxN⟩ = 1 := map_one ρ
-    rw [h1, Perm.support_one, Finset.card_empty] at hx4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hx4
     omega
   have hx2' : orderOf x = 2 := orderOf_eq_prime (by rw [sq, hx2]) hx1
   have hT : zpowers x ⊔ zpowers (1 : X) = zpowers x := by
@@ -257,7 +261,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup_zpowers (S : Sig36 X t J n e E 
     exact hCx
   exact S.false_of_conj_le_coreActionKernel_of_sup h33 h35 hT13 hML hSch hMH hMpc hHN hsup hρ
     hxM (one_mem M) hx2' (mul_one 1) (by rw [mul_one, one_mul]) hCT
-    (mem_sup_left (mem_zpowers x)) hxN hx2 hx4 (by rwa [hT]) (by rwa [hT])
+    (Subgroup.mem_sup_left (mem_zpowers x)) hxN hx2 hx4 (by rwa [hT]) (by rwa [hT])
 
 theorem false_of_conj_le_coreActionKernel_of_sup_four (S : Sig36 X t J n e E D)
     (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma35)
@@ -272,14 +276,14 @@ theorem false_of_conj_le_coreActionKernel_of_sup_four (S : Sig36 X t J n e E D)
     (hFM : F ≤ M) (hF4 : Nat.card F = 4) (hFsq : ∀ y ∈ F, y * y = 1)
     (hCF : centralizer (F : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {x : X} (hxF : x ∈ F) (hxN : x ∈ normalizer (M : Set X)) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, hxN⟩).support.card = 4) {g : X}
+    (hx4 : (ρ ⟨x, hxN⟩).supportFinset.card = 4) {g : X}
     (hgH : F.map (MulAut.conj g).toMonoidHom ≤
       normalizer (Sol78.signalizerCompletion E E : Set X))
     (hgK : F.map (MulAut.conj g).toMonoidHom ≤ UnbalancedLayer.coreActionKernel M) : False := by
   have hx1 : x ≠ 1 := by
     rintro rfl
     have h1 : ρ ⟨1, hxN⟩ = 1 := map_one ρ
-    rw [h1, Perm.support_one, Finset.card_empty] at hx4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hx4
     omega
   have hx2' : orderOf x = 2 := orderOf_eq_prime (by rw [sq, hx2]) hx1
   obtain ⟨b, hbF, hbx⟩ : ∃ b ∈ F, b ∉ zpowers x := by
@@ -306,7 +310,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup_four (S : Sig36 X t J n e E D)
       have h3 : zpowers x = zpowers x ⊔ zpowers b :=
         Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [h2, Nat.card_zpowers, hx2'])
       rw [h3]
-      exact mem_sup_right (mem_zpowers b)
+      exact Subgroup.mem_sup_right (mem_zpowers b)
     have hle : Nat.card ↥(zpowers x ⊔ zpowers b) ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
     have hpos : 0 < Nat.card ↥(zpowers x ⊔ zpowers b) := Nat.card_pos
     rw [hF4]
@@ -316,7 +320,7 @@ theorem false_of_conj_le_coreActionKernel_of_sup_four (S : Sig36 X t J n e E D)
     rw [hTeq]
     exact hCF
   exact S.false_of_conj_le_coreActionKernel_of_sup h33 h35 hT13 hML hSch hMH hMpc hHN hsup hρ
-    (hFM hxF) (hFM hbF) hx2' (hFsq b hbF) hab hCT (mem_sup_left (mem_zpowers x)) hxN hx2 hx4
+    (hFM hxF) (hFM hbF) hx2' (hFsq b hbF) hab hCT (Subgroup.mem_sup_left (mem_zpowers x)) hxN hx2 hx4
     (by rw [hTeq]; exact hgH) (by rw [hTeq]; exact hgK)
 
 end Sig36
@@ -332,7 +336,7 @@ end Sig36
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)), IsPermAction θ ρ →
     ∀ x : X, x ∈ M → ∀ hxN : x ∈ normalizer (M : Set X), x * x = 1 →
-      (ρ ⟨x, hxN⟩).support.card = 4 →
+      (ρ ⟨x, hxN⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) →
     ∀ g : X, (zpowers x).map (MulAut.conj g).toMonoidHom ≤
         normalizer (Sol78.signalizerCompletion E E : Set X) →

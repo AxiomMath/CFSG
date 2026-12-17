@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutOutdiagE6Model
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutOutdiagE6Toral
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -62,7 +64,7 @@ theorem uc22p20e_le_commutator_sylow {Q : Type} [Group Q] [Finite Q] (S : Sylow 
     calc ⁅S₀, Λ⁆ ≤ ⁅Λ, Λ⁆ := Subgroup.commutator_mono hSΛ le_rfl
       _ = Λ := hperf
   have hnorm : Λ ≤ normalizer ((⁅S₀, Λ⁆ : Subgroup Q) : Set Q) :=
-    le_sup_right.trans (CFSG.Quasithin.A3.sup_le_normalizer_commutator S₀ Λ)
+    le_sup_right.trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized S₀ Λ)
   have hN : ((⁅S₀, Λ⁆).subgroupOf Λ).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hN₀Λ).2 hnorm
   have : Group.IsPerfect ↥Λ := Subgroup.isPerfect_iff.2 hperf
@@ -173,9 +175,9 @@ theorem uc22p20e_subnormal_perfect_eq_top_or_bot {Γ : Type} [Group Γ] [Finite 
     (hperf : ⁅K, K⁆ = K) : K = ⊤ ∨ K = ⊥ := by
   have hKp : Group.IsPerfect K := Subgroup.isPerfect_iff.2 hperf
   have hmap : (K.map (QuotientGroup.mk' N)).IsSubnormal :=
-    CFSG.Quasithin.A3.subnormal_top_iff.1 (CFSG.Quasithin.A3.subnormal_top_map
-      (QuotientGroup.mk'_surjective N) (CFSG.Quasithin.A3.subnormal_top_iff.2 hsub))
-  rcases CFSG.Quasithin.A3.eq_top_or_le_center_of_subnormal hq hmap with htop | hcen
+    IsSubnormal.top_iff.1 (CFSG.Quasithin.A3.subnormal_top_map
+      (QuotientGroup.mk'_surjective N) (IsSubnormal.top_iff.2 hsub))
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hmap with htop | hcen
   · exact Or.inl (uc22p20e_eq_top_of_subnormal_map N hsub htop)
   · right
     have : Group.IsPerfect (K.map (QuotientGroup.mk' N)) := Group.IsPerfect.map _
@@ -216,7 +218,7 @@ theorem uc22p20e_cComp_of_calC {L K₀ : Subgroup G} (h : K₀ ∈ calC L) :
   have hsubΓ : (K.subgroupOf K₀).IsSubnormal := by
     have := CFSG.Quasithin.A3.subnormal_comap K₀.subtype hKK₀
     rw [show K₀.comap K₀.subtype = ⊤ from Subgroup.subgroupOf_self K₀] at this
-    exact CFSG.Quasithin.A3.subnormal_top_iff.1 this
+    exact IsSubnormal.top_iff.1 this
   have hperfΓ : ⁅K.subgroupOf K₀, K.subgroupOf K₀⁆ = K.subgroupOf K₀ := by
     apply Subgroup.map_injective K₀.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKlt.le, hKperf]
@@ -230,29 +232,6 @@ theorem uc22p20e_cComp_of_calC {L K₀ : Subgroup G} (h : K₀ ∈ calC L) :
   · exact absurd (Subgroup.subgroupOf_eq_top.1 htop) (not_le_of_gt hKlt)
   · apply hKne
     rw [← Subgroup.map_subgroupOf_eq_of_le hKlt.le, hbot, Subgroup.map_bot]
-
-theorem uc22p20e_comm_le_solvRad {X C C' : Subgroup G} (hC : C ∈ CFSG.Quasithin.cComp X)
-    (hC' : C' ∈ CFSG.Quasithin.cComp X) (hne : C ≠ C') :
-    ⁅C, C'⁆ ≤ CFSG.Quasithin.solvRad X := by
-  have hnormC' : CFSG.Quasithin.cCompSpan X ≤ normalizer (C' : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (CFSG.Quasithin.cComp_normal_span_of_le hC').1).1
-      (CFSG.Quasithin.cComp_normal_span_of_le hC').2
-  rcases CFSG.Quasithin.cComp_commutator_dichotomy_of_le hC
-      (CFSG.Quasithin.le_of_mem_cComp hC') with ⟨h1, -⟩ | h2
-  · exact h1
-  · exfalso
-    have hle : ⁅C, C'⁆ ≤ C' := by
-      refine Subgroup.commutator_le.mpr fun c' hc' k' hk' => ?_
-      have hc'N := hnormC' (CFSG.Quasithin.le_cCompSpan hC hc')
-      have : c' * k' * c'⁻¹ ∈ C' := (Subgroup.mem_normalizer_iff.1 hc'N k').1 hk'
-      exact C'.mul_mem this (C'.inv_mem hk')
-    have hCle' : C ≤ C' := (CFSG.Quasithin.le_conjClosure C C').trans (h2 ▸ hle)
-    rcases eq_or_lt_of_le hCle' with heq | hlt
-    · exact hne heq
-    · exact CFSG.Quasithin.not_subnormal_of_mem_cComp hC' hlt
-        (CFSG.Quasithin.ne_bot_of_mem_cComp hC) (CFSG.Quasithin.perfect_of_mem_cComp hC)
-        (CFSG.Quasithin.subnormal_of_mem_cComp hC)
 
 omit [Finite G] in
 theorem uc22p20e_cCompSpan_le (H : Subgroup G) : CFSG.Quasithin.cCompSpan H ≤ H :=
@@ -287,19 +266,9 @@ theorem uc22p20e_cCompSpan_le_normalizer {H C : Subgroup G} (hC : C ∈ CFSG.Qua
 @[expose] def uc22p20eW (H C : Subgroup G) : Subgroup G :=
   uc22p20eCentMod H C ⊓ CFSG.Quasithin.cCompSpan H
 
-omit [Finite G] in
-theorem uc22p20e_le_normalizer_of_conj {A B : Subgroup G} (h : ∀ y ∈ A, ∀ x ∈ B, y * x * y⁻¹ ∈ B) :
-    A ≤ normalizer (B : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h y hy x, fun hx => ?_⟩
-  have := h y⁻¹ (A.inv_mem hy) _ hx
-  simpa [mul_assoc] using this
-
 theorem uc22p20e_W_normalized {H C : Subgroup G} (hC : C ∈ CFSG.Quasithin.cComp H) :
     CFSG.Quasithin.cCompSpan H ≤ normalizer (uc22p20eW H C : Set G) := by
-  refine uc22p20e_le_normalizer_of_conj fun y hy x hx => ?_
+  refine le_normalizer_of_conj fun y hy x hx => ?_
   obtain ⟨⟨hxH, hxc⟩, hxX⟩ := hx
   have hyH : y ∈ H := uc22p20e_cCompSpan_le H hy
   refine ⟨⟨H.mul_mem (H.mul_mem hyH hxH) (H.inv_mem hyH), fun c hc => ?_⟩,
@@ -468,5 +437,26 @@ theorem s20_5_of (D : Data G) (h20_2 : S20_2 D) (h20_3 : S20_3 D) (hB : ListBNon
   obtain ⟨C, hC, hCM, hLC⟩ := uc22p20e_exists_orb D h1930 h20_3 hH hL hLH
   obtain ⟨K, hK, hCK⟩ := uc22p20b_compInCalL D h1930 h20_2 hB hS H hH C hC hCM
   exact ⟨K, hK, hLC.trans (uc22p20e_orb_le_of_invariant hK.1.1 hCK)⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem cCompSpan_le_normalizer_of_mem_calLOf (D : Data G) {H L : Subgroup G} (hTH : D.T ≤ H)
+    (hL : L ∈ calLOf D.T D.M H) : CFSG.Quasithin.cCompSpan H ≤ normalizer (L : Set G) := by
+  obtain ⟨⟨-, -, -, K, hK, hLK⟩, hsub⟩ := hL
+  have hKL : K ∈ CFSG.Quasithin.cComp L := uc22p20e_cComp_of_calC hK
+  have hKH : K ∈ CFSG.Quasithin.cComp H := CFSG.Quasithin.cComp_mem_of_subnormal hsub hKL
+  rw [hLK]
+  exact uc22p20b_le_normalizer_iSup (fun t : D.T => uc22p20bCj (t : G) K)
+    (CFSG.Quasithin.cCompSpan H) fun t =>
+      uc22p20e_cCompSpan_le_normalizer (uc22p20b_cj_mem_cComp hKH (hTH t.2))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -4,27 +4,23 @@ public import CFSG.Monster.GMS.ASegTitsTri
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
 public import Certificates.Certificate10064
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10075
 public import Certificates.Certificate10077
 public import Certificates.Certificate8955
-public import CFSG.Sporadic.Co1.Module.CoTwoData
 public import Certificates.Certificate10067
 public import Certificates.Kernel.Co1B.Tri2045
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +57,7 @@ theorem exists_inner_of_isIsoOn_centralizer_at {x t : G} (hAt : CentInvAutInnerA
     (h₂ : IsIsoOn f₂ C[x] C[x']) (hx₁ : f₁ x = x') (hx₂ : f₂ x = x') (ht₁ : f₁ t = t')
     (ht₂ : f₂ t = t') :
     ∃ h ∈ C[x] ⊓ C[t], ∀ g ∈ C[x] ⊓ C[t], f₂ g = f₁ (h * g * h⁻¹) := by
-  have hxt : x ∈ C[t] := mem_centralizer_comm.mpr htx
+  have hxt : x ∈ C[t] := cent_symm.mpr htx
   have h₁' := isIsoOn_centralizer_inf h₁ hxt
   have h₂' := isIsoOn_inf_centralizer h₂ htx
   rw [hx₁] at h₁'
@@ -157,10 +153,10 @@ theorem exists_alpha_zeta
   refine ⟨A, fun x => f (c * x * c⁻¹), A y, A z, D', hA, hZ, hAa, rfl, rfl, ?_,
     hZA y ⟨hyC, hyzC⟩, ?_, hZA⟩
   · show f (c * a * c⁻¹) = a'
-    rw [conj_eq_of_mem_centralizer (Subgroup.mem_inf.1 hc).1]
+    rw [conj_eq_self_of_mem_centralizer (Subgroup.mem_inf.1 hc).1]
     exact hfa
   · show f (c * z * c⁻¹) = A z
-    rw [conj_eq_of_mem_centralizer (Subgroup.mem_inf.1 hc).2]
+    rw [conj_eq_self_of_mem_centralizer (Subgroup.mem_inf.1 hc).2]
     exact hfz
 
 end Exists

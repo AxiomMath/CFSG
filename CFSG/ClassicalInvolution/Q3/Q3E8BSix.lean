@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3E8Facts
 public import CFSG.ClassicalInvolution.Q3.Q3EXOrthLarge
 public import CFSG.ClassicalInvolution.Q3.Q3EPQuot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.ClassicalInvolution.Q3.Q3TY10
 
 public section
 
@@ -32,7 +34,7 @@ theorem false_of_three_pairs3 (hD8 : TypeE8.D8NoThreeAdjPairs 3 .POmegaPlus 8 1)
       ((R i 1).map φ))
     (hcomm : ∀ i i', i ≠ i' → ∀ j j', Commutes (R i j) (R i' j')) : False := by
   refine hD8 R hfund (fun i => ⟨hadj i, ?_⟩) hcomm
-  exact exists_lin_of_map3 (not_three_dvd_card_center hY.cop) φ hker (hY.pow3 _ (hfund i 0))
+  exact Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center hY.cop) φ hker (hY.pow3 _ (hfund i 0))
     (hY.pow3 _ (hfund i 1)) (hstd i)
 
 theorem false_of_six3 (hD8 : TypeE8.D8NoThreeAdjPairs 3 .POmegaPlus 8 1)
@@ -74,6 +76,6 @@ theorem false_of_six3 (hD8 : TypeE8.D8NoThreeAdjPairs 3 .POmegaPlus 8 1)
       first
       | exact absurd rfl hii'
       | assumption
-      | exact commutes_symm ‹_›
+      | exact Commutes.symm ‹_›
 
 end CFSG.ClassicalInvolution.Q3.Q3W

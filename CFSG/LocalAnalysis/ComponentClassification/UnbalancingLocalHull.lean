@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSection
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalCoreSurvival
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -24,14 +26,14 @@ theorem le_hull_left (L : Subgroup G) (y : G) (D : Subgroup G) : L ≤ hull L y 
   le_sup_left.trans le_sup_left
 
 theorem mem_hull_elem (L : Subgroup G) (y : G) (D : Subgroup G) : y ∈ hull L y D :=
-  mem_sup_left (mem_sup_right (mem_zpowers y))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers y))
 
 theorem le_hull_right (L : Subgroup G) (y : G) (D : Subgroup G) : D ≤ hull L y D :=
   le_sup_right
 
 theorem le_normalizer_of_commutator_le {L X : Subgroup G} (h : ⁅L, X⁆ ≤ L) :
     X ≤ normalizer (L : Set G) := by
-  refine SmallLocal.le_normalizer_of_conj_mem fun g hg l hl => ?_
+  refine le_normalizer_of_forall_conj fun g hg l hl => ?_
   have hc : ⁅l⁻¹, g⁆ ∈ L := h (commutator_mem_commutator (inv_mem hl) hg)
   have heq : g * l * g⁻¹ = l * ⁅l⁻¹, g⁆ := by
     rw [commutatorElement_def]
@@ -59,35 +61,28 @@ theorem commutator_eq_of_map_subtype {H : Subgroup G} {A B : Subgroup H}
   apply map_injective H.subtype_injective
   rw [map_commutator, h]
 
-theorem map_subtype_subgroupOf {L H : Subgroup G} (h : L ≤ H) :
-    (L.subgroupOf H).map H.subtype = L := by
-  rw [subgroupOf_map_subtype, inf_eq_left.mpr h]
-
 theorem hull_commutator_elem {L D : Subgroup G} {y : G} (hLy : ⁅L, zpowers y⁆ = L) :
     ⁅L.subgroupOf (hull L y D), zpowers (⟨y, mem_hull_elem L y D⟩ : hull L y D)⁆ =
       L.subgroupOf (hull L y D) := by
   apply commutator_eq_of_map_subtype
-  rw [map_subtype_subgroupOf (le_hull_left L y D), MonoidHom.map_zpowers]
+  rw [Subgroup.map_subgroupOf_eq_of_le (le_hull_left L y D), MonoidHom.map_zpowers]
   exact hLy
 
 theorem hull_commutator_right {L D : Subgroup G} {y : G} (hLD : ⁅L, D⁆ = L) :
     ⁅L.subgroupOf (hull L y D), D.subgroupOf (hull L y D)⁆ = L.subgroupOf (hull L y D) := by
   apply commutator_eq_of_map_subtype
-  rw [map_subtype_subgroupOf (le_hull_left L y D), map_subtype_subgroupOf (le_hull_right L y D)]
+  rw [Subgroup.map_subgroupOf_eq_of_le (le_hull_left L y D), Subgroup.map_subgroupOf_eq_of_le (le_hull_right L y D)]
   exact hLD
-
-theorem mem_centralizer_singleton {g h : G} : h ∈ centralizer ({g} : Set G) ↔ h * g = g * h :=
-  mem_centralizer_singleton_iff
 
 theorem hull_le_centralizer {x y : G} (hxy : x * y = y * x) {L : Subgroup G}
     (hLx : L ≤ centralizer ({x} : Set G)) :
     hull L y (oddCentralizerMeet x y) ≤ centralizer ({x} : Set G) :=
-  sup_le (sup_le hLx (zpowers_le.mpr (mem_centralizer_singleton.mpr hxy.symm))) inf_le_right
+  sup_le (sup_le hLx (zpowers_le.mpr (cen_mem_iff.mpr hxy.symm))) inf_le_right
 
 theorem centralizer_lt_top {x : G} (hxZ : x ∉ center G) : centralizer ({x} : Set G) < ⊤ := by
   refine lt_top_iff_ne_top.mpr fun htop => hxZ (mem_center_iff.mpr fun g => ?_)
   have hg : g ∈ centralizer ({x} : Set G) := htop ▸ mem_top g
-  exact mem_centralizer_singleton.mp hg
+  exact cen_mem_iff.mp hg
 
 theorem oddCentralizerMeet_le (x y : G) : oddCentralizerMeet x y ≤ centralizer ({y} : Set G) :=
   inf_le_left.trans (map_subtype_le _)

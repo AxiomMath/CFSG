@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Holt.H78.Sec4FinalC3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -73,7 +75,7 @@ theorem smul_fixSet_x_of_normalizes_U (hS : Sec4Setting G Ω) (D : C.Splitting h
     have h2 := (C.x_smul hS).1
     rwa [h1, one_smul] at h2)
   have hr1 : h * C.x * h⁻¹ ≠ 1 := by
-    have := conj_ne_one (g := h⁻¹) hx1
+    have := inv_conj_ne_one (g := h⁻¹) hx1
     rwa [inv_inv] at this
   rw [← fixSet_zpowers_conj, C.fixSet_eq_of_mem_V hS D hT hUT hxv hr hr1]
 
@@ -307,13 +309,6 @@ section Lemma53
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω]
   [FaithfulSMul G Ω] {α β : Ω} {v : G} (C : FinConfig G Ω α β v)
 
-omit [Finite G] [FaithfulSMul G Ω] in
-theorem eq_one_of_odd_of_pow {g : G} (hodd : Odd (orderOf g)) {k : ℕ} (hk : g ^ 2 ^ k = 1) :
-    g = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one hk
-  have h2 := (Nat.coprime_two_right.mpr hodd).pow_right k
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
 theorem psi_eq_one_of_mem_oddCoreOf (hS : Sec4Setting G Ω) {q : G}
     (hq : q ∈ oddCoreOf (fixingSubgroup G (fixSet Ω (Subgroup.zpowers v)))) :
     C.psi ⟨q, C.fixingSubgroup_le_pair (Subgroup.map_subtype_le _ hq)⟩ = 1 := by
@@ -349,7 +344,7 @@ theorem psi_eq_one_of_mem_oddCoreOf (hS : Sec4Setting G Ω) {q : G}
     have hk' : C.psi ⟨q * y * q⁻¹ * y⁻¹, hcp⟩ ^ 2 ^ k = 1 := by
       simpa only [Subgroup.coe_pow, Subgroup.coe_mk, OneMemClass.coe_one] using
         congrArg Subtype.val hk
-    have h1 := eq_one_of_odd_of_pow (hodd hcp (FinalC.odd_orderOf_of_mem_oddCoreOf hc)) hk'
+    have h1 := Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow (hodd hcp (FinalC.odd_orderOf_of_mem_oddCoreOf hc)) hk'
     rw [hψc] at h1
     calc C.psi ⟨q, hqp⟩ * C.psi ⟨y, hyp⟩ =
         C.psi ⟨q, hqp⟩ * C.psi ⟨y, hyp⟩ * (C.psi ⟨q, hqp⟩)⁻¹ * (C.psi ⟨y, hyp⟩)⁻¹ *
@@ -360,7 +355,7 @@ theorem psi_eq_one_of_mem_oddCoreOf (hS : Sec4Setting G Ω) {q : G}
   have hk' : C.psi ⟨q, hqp⟩ ^ 2 ^ k = 1 := by
     simpa only [Subgroup.coe_pow, Subgroup.coe_mk, OneMemClass.coe_one] using
       congrArg Subtype.val hk
-  exact eq_one_of_odd_of_pow (hodd hqp (FinalC.odd_orderOf_of_mem_oddCoreOf hq)) hk'
+  exact Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow (hodd hqp (FinalC.odd_orderOf_of_mem_oddCoreOf hq)) hk'
 
 theorem exists_mem_Y_inv_mul_conj_mem (hS : Sec4Setting G Ω) {d : G}
     (hd : d ∈ fixingSubgroup G (fixSet Ω (Subgroup.zpowers v))) {y : G} (hy : y ∈ C.Y) :

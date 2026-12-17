@@ -30,7 +30,7 @@ theorem conjugate_le_sup_pCoreOf_of_sylowCenterWeaklyClosed {G : Type} [Group G]
   let mkL : ↥L →* Bar2 L := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   let f : ↥Q →* Bar2 L := mkL.comp (Subgroup.inclusion hQL)
   have hf : Function.Injective f := injective_comp_subgroupOf_mk' hQL hQO2
-  have hfrange : f.range = (Q.subgroupOf L).map mkL := range_comp_subgroupOf_mk' hQL
+  have hfrange : f.range = (Q.subgroupOf L).map mkL := UC22.uc22r3e5c_bar2_map_range hQL
   obtain ⟨Pb, hPb⟩ := exists_sylow_map_subgroupOf_mk' hQsyl
   have hPb' : (Pb : Subgroup (Bar2 L)) = f.range := hPb.trans hfrange.symm
   let Zb : Subgroup (Bar2 L) := (Z.subgroupOf L).map mkL
@@ -96,7 +96,7 @@ theorem conjugate_le_sup_pCoreOf_of_sylowCenterWeaklyClosed {G : Type} [Group G]
       (Subgroup.mem_normalizer_iff.mp hnorm) (zL : G) |>.mp hzL
     show ((Subgroup.normalizerMonoidHom L ⟨m⁻¹, hmN'⟩ wL * zL *
       (Subgroup.normalizerMonoidHom L ⟨m⁻¹, hmN'⟩ wL)⁻¹ : ↥L) : G) ∈ Z
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, UC6S846.rhoL_mk_coe]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, actN_mk_coe]
     simpa [MulAut.conj_apply] using hzmem
   have hfix : Zb.map φ.toMonoidHom = Zb :=
     map_eq_of_le_normalizer_of_sylowCenterWeaklyClosed hY Pb hZbPb hZbc hZbcard hQZb φ hφ
@@ -106,7 +106,7 @@ theorem conjugate_le_sup_pCoreOf_of_sylowCenterWeaklyClosed {G : Type} [Group G]
   let zL : ↥L := ⟨z, hzL⟩
   let yL : ↥L := Subgroup.normalizerMonoidHom L ⟨m⁻¹, hmN'⟩ zL
   have hyL : (yL : G) = y := by
-    rw [UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
     simpa [MulAut.conj_apply] using hzy
   have hzLmem : zL ∈ Z.subgroupOf L := hzZ
   have hmkz : mkL zL ∈ Zb := Subgroup.mem_map.mpr ⟨zL, hzLmem, rfl⟩

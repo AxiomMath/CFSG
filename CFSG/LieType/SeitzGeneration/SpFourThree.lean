@@ -31,7 +31,7 @@ theorem closure_centralizers_of_planeBlocks [Finite K] (h3 : (3 : K) ≠ 0)
     refine eq_one_of_spEnd_fix fun v => ?_
     have hv : v ∈ P₀ ⊔ P₁ := by rw [B.sup]; trivial
     obtain ⟨p, hp, p', hp', rfl⟩ := Submodule.mem_sup.1 hv
-    have h1 : spEnd (a * b) p = p := by rw [h, spEnd_one_apply]
+    have h1 : spEnd (a * b) p = p := by rw [h, spEnd_one_apply_aux]
     rw [spEnd_comp_apply, B.fix_b p hp] at h1
     rw [map_add, h1, B.fix_a p' hp']
   have hcube : (a * b) ^ 3 = 1 := by

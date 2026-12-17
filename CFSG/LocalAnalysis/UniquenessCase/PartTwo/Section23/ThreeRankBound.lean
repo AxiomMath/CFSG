@@ -64,7 +64,7 @@ theorem inf_conjSubgroup_eq_bot_of_irreducible {U₀ M₁ : Subgroup G} {y : G}
   · exact hbot
   · exfalso
     have hle : U₀ ≤ conjSubgroup U₀ y := inf_eq_left.mp htop
-    have hcard : Nat.card (conjSubgroup U₀ y) = Nat.card U₀ := E3.card_conjSubgroup _ _
+    have hcard : Nat.card (conjSubgroup U₀ y) = Nat.card U₀ := S153E.card_conjSubgroup153 _ _
     exact hyU₀ (Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard)).symm
 
 omit [Finite G] in
@@ -116,7 +116,7 @@ private theorem eq_conjClosure_of_inf_U_ne_bot (c : Ctx23L D Ch) {L₁ X : Subgr
   · exact absurd hbot hne
   · have hZleU0 : D.Z ≤ c.U0 := by
       rw [hU0]
-      exact uc22p22v_le_conjClosure (c.L0 ⊓ D.M) D.Z
+      exact InS3.Campbell340.le_conjClosure_self (c.L0 ⊓ D.M) D.Z
     have hZleXU : D.Z ≤ X ⊓ D.U := htop.symm ▸ hZleU0
     have hZleX : D.Z ≤ X := fun z hz => (Subgroup.mem_inf.mp (hZleXU hz)).1
     exact le_antisymm hX (uc22p22v_conjClosure_le hNX hZleX)
@@ -142,7 +142,7 @@ private theorem exists_conjSubgroup_eq_bot_of_moves (c : Ctx23L D Ch) {L₁ : Su
     intro hXeq
     have hle : conjClosure L₁ D.Z ≤ conjSubgroup (conjClosure L₁ D.Z) y := inf_eq_left.mp hXeq
     have hcard : Nat.card (conjSubgroup (conjClosure L₁ D.Z) y) =
-        Nat.card (conjClosure L₁ D.Z) := E3.card_conjSubgroup _ _
+        Nat.card (conjClosure L₁ D.Z) := S153E.card_conjSubgroup153 _ _
     exact hyV (Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard)).symm
   have hXU_bot : conjClosure L₁ D.Z ⊓ conjSubgroup (conjClosure L₁ D.Z) y ⊓ D.U = ⊥ := by
     by_contra hne
@@ -167,7 +167,7 @@ private theorem two_mul_le_rk_of_exists_conj (c : Ctx23L D Ch) {k : ℕ}
   have hcomm : ∀ x ∈ c.U0, ∀ z ∈ conjSubgroup c.U0 y, x * z = z * x := fun x hx z hz =>
     congrArg Subtype.val (hUel.1.is_comm.comm ⟨x, hlt.le hx⟩ ⟨z, hyU hz⟩)
   have hcardUy : Nat.card (conjSubgroup c.U0 y) = 2 ^ k := by
-    rw [E3.card_conjSubgroup, hcard]
+    rw [S153E.card_conjSubgroup153, hcard]
   have hcard_sup : Nat.card ↥(c.U0 ⊔ conjSubgroup c.U0 y) = 2 ^ (2 * k) := by
     have hprod :=
       (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute c.U0 (conjSubgroup c.U0 y)
@@ -214,7 +214,7 @@ private theorem exists_normalizer_data_of_fixes (c : Ctx23L D Ch) {W L₁ : Subg
       Subgroup.inf_normalizer_le_normalizer_inf
     rwa [hV1U] at hle
   have hL0M_le_conj : c.L0 ⊓ D.M ≤ conjClosure Y L₁ :=
-    (inf_le_left.trans hL01).trans (uc22p22v_le_conjClosure Y L₁)
+    (inf_le_left.trans hL01).trans (InS3.Campbell340.le_conjClosure_self Y L₁)
   have hL0M_le_M1 : c.L0 ⊓ D.M ≤ M₁ := le_inf inf_le_right hL0M_le_conj
   exact ⟨M₁, hM1_le_NU0, hL0M_le_M1,
     mem_normalizer_inf_conjClosure (M := D.M) (Y := Y) hyY.1 hyY⟩
@@ -267,7 +267,7 @@ theorem two_mul_le_rk_U (c : Ctx23L D Ch) {W L₁ N₂ : Subgroup G} {k : ℕ}
       (conjSubgroup_eq_iff_mem_normalizer).mp (hcon y hy)
     have hZleU0 : D.Z ≤ c.U0 := by
       rw [hU0]
-      exact uc22p22v_le_conjClosure (c.L0 ⊓ D.M) D.Z
+      exact InS3.Campbell340.le_conjClosure_self (c.L0 ⊓ D.M) D.Z
     have hDUle : D.U ≤ c.U0 := by
       rw [hUY]
       exact uc22p22v_conjClosure_le hYleN hZleU0

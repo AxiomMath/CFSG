@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4E2
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4AI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,15 +27,6 @@ theorem le_normalizer_iSup₂_ch614 {ι : Type*} {p : ι → Prop} {A : Subgroup
   exact iSup_congr fun hi => Subgroup.mem_normalizer_iff_map_conj_eq.mp (h i hi ha)
 
 omit [Finite G] in
-theorem le_normalizer_sup_ch614 {A B C : Subgroup G} (hB : A ≤ Subgroup.normalizer (B : Set G))
-    (hC : A ≤ Subgroup.normalizer (C : Set G)) :
-    A ≤ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hC ha)]
-
-omit [Finite G] in
 theorem le_normalizer_map_conj_ch614 {A X : Subgroup G} {t : G}
     (ht : t ∈ Subgroup.normalizer (X : Set G)) (hX : X ≤ Subgroup.normalizer (A : Set G)) :
     X ≤ Subgroup.normalizer ((A.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
@@ -40,30 +35,11 @@ theorem le_normalizer_map_conj_ch614 {A X : Subgroup G} {t : G}
     simpa using (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem ht) x).mp hx
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  rw [mem_map_conj_ch614, mem_map_conj_ch614]
+  rw [mem_conj_map, mem_conj_map]
   have e : t⁻¹ * (x * y * x⁻¹) * t = (t⁻¹ * x * t) * (t⁻¹ * y * t) * (t⁻¹ * x * t)⁻¹ := by
     group
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp (hX hx') _
-
-omit [Finite G] in
-theorem conjClosure_eq_iSup_ch614 (K T : Subgroup G) :
-    conjClosure K T = ⨆ t ∈ T, K.map (MulAut.conj t).toMonoidHom := by
-  apply le_antisymm
-  · exact conjClosure_le fun t ht k hk =>
-      (le_biSup (fun t => K.map (MulAut.conj t).toMonoidHom) ht) (conj_mem_map_conj_ch614 hk)
-  · refine iSup₂_le fun t ht x hx => ?_
-    rw [mem_map_conj_ch614] at hx
-    simpa [mul_assoc] using mem_conjClosure ht hx
-
-omit [Finite G] in
-theorem inf_mem_normalizer_ch614 {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact ⟨fun h => ⟨(hA x).mp h.1, (hB x).mp h.2⟩, fun h => ⟨(hA x).mpr h.1, (hB x).mpr h.2⟩⟩
 
 theorem eq_sup_inf_of_isSylowTwoOf_ch614 {N₁ N₂ S : Subgroup G}
     (h₁ : N₂ ≤ Subgroup.normalizer (N₁ : Set G)) (h₂ : N₁ ≤ Subgroup.normalizer (N₂ : Set G))
@@ -73,7 +49,7 @@ theorem eq_sup_inf_of_isSylowTwoOf_ch614 {N₁ N₂ S : Subgroup G}
   have hN₂ : N₁ ⊔ N₂ ≤ Subgroup.normalizer (N₂ : Set G) := sup_le h₂ Subgroup.le_normalizer
   have hN₁₂ : N₁ ⊔ N₂ ≤ Subgroup.normalizer ((N₁ ⊓ N₂ : Subgroup G) : Set G) := by
     intro y hy
-    exact inf_mem_normalizer_ch614 (hN₁ hy) (hN₂ hy)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hN₁ hy) (hN₂ hy)
   have hS₁ := A4.isSylowTwoOf_inf_normal hS le_sup_left hN₁
   have hS₂ := A4.isSylowTwoOf_inf_normal hS le_sup_right hN₂
   have hS₁₂ := A4.isSylowTwoOf_inf_normal hS (inf_le_left.trans le_sup_left) hN₁₂
@@ -84,9 +60,9 @@ theorem eq_sup_inf_of_isSylowTwoOf_ch614 {N₁ N₂ S : Subgroup G}
   have hWY : S₁ ⊔ S₂ ≤ N₁ ⊔ N₂ := hWS.trans hS.1
   have hS₂S₁ : S₂ ≤ Subgroup.normalizer (S₁ : Set G) := by
     intro s hs
-    exact inf_mem_normalizer_ch614 (Subgroup.le_normalizer hs.1) (h₁ hs.2)
-  have e1 : S₂.relIndex (S₂ ⊔ S₁) = (S₂ ⊓ S₁).relIndex S₁ := relIndex_sup_eq_inf_ch6 hS₂S₁
-  have e2 : N₂.relIndex (N₂ ⊔ N₁) = (N₂ ⊓ N₁).relIndex N₁ := relIndex_sup_eq_inf_ch6 h₁
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs.1) (h₁ hs.2)
+  have e1 : S₂.relIndex (S₂ ⊔ S₁) = (S₂ ⊓ S₁).relIndex S₁ := relIndex_sup_eq_relIndex_inf_of_normalizes hS₂S₁
+  have e2 : N₂.relIndex (N₂ ⊔ N₁) = (N₂ ⊓ N₁).relIndex N₁ := relIndex_sup_eq_relIndex_inf_of_normalizes h₁
   rw [sup_comm] at e1 e2
   have e3 : S₂.relIndex (S₁ ⊔ S₂) * (S₁ ⊔ S₂).relIndex (N₁ ⊔ N₂) = S₂.relIndex (N₁ ⊔ N₂) :=
     Subgroup.relIndex_mul_relIndex _ _ _ le_sup_right hWY
@@ -156,7 +132,7 @@ theorem inf_iSup_le_ch614 {K T S : Subgroup G}
     have h₂ : Ka ≤ Subgroup.normalizer (YF : Set G) :=
       le_normalizer_iSup₂_ch614 fun t ht => hnorm a haT t (hFT ht)
     have hK₀ : conjClosure K T = ⨆ t ∈ T, K.map (MulAut.conj t).toMonoidHom :=
-      conjClosure_eq_iSup_ch614 K T
+      ASVolI.burnsideB6a_conjClosure_eq_iSup K T
     have hKaK₀ : Ka ≤ conjClosure K T := by
       rw [hK₀]; exact le_biSup (fun t => K.map (MulAut.conj t).toMonoidHom) haT
     have hYFK₀ : YF ≤ conjClosure K T := by
@@ -164,7 +140,7 @@ theorem inf_iSup_le_ch614 {K T S : Subgroup G}
       exact iSup₂_le fun t ht => le_biSup (fun t => K.map (MulAut.conj t).toMonoidHom) (hFT ht)
     have hnormY : conjClosure K T ≤ Subgroup.normalizer ((Ka ⊔ YF : Subgroup G) : Set G) := by
       rw [hK₀]
-      refine iSup₂_le fun s hs => le_normalizer_sup_ch614 (hnorm s hs a haT) ?_
+      refine iSup₂_le fun s hs => Ch4.CentK.le_normalizer_sup_centKU5 (hnorm s hs a haT) ?_
       exact le_normalizer_iSup₂_ch614 fun t ht => hnorm s hs t (hFT ht)
     have hS' := A4.isSylowTwoOf_inf_normal hS (sup_le hKaK₀ hYFK₀) hnormY
     have key := eq_sup_inf_of_isSylowTwoOf_ch614 h₁ h₂ hS'
@@ -185,7 +161,7 @@ theorem le_normalizer_inf_conjClosure_ch614 {K T X : Subgroup G}
   set F := (Set.toFinite (T : Set G)).toFinset with hF
   have hFT : (↑F : Set G) ⊆ T := fun x hx => by simpa [hF] using hx
   have hsup : (⨆ t ∈ F, K.map (MulAut.conj t).toMonoidHom) = conjClosure K T := by
-    rw [conjClosure_eq_iSup_ch614]
+    rw [ASVolI.burnsideB6a_conjClosure_eq_iSup]
     refine iSup_congr fun t => ?_
     simp [hF]
   have hle := inf_iSup_le_ch614 hnorm hS F hFT
@@ -197,7 +173,7 @@ theorem le_normalizer_inf_conjClosure_ch614 {K T X : Subgroup G}
   refine le_normalizer_iSup₂_ch614 fun t ht => ?_
   have htT : t ∈ T := hFT ht
   have hKt : K.map (MulAut.conj t).toMonoidHom ≤ conjClosure K T := by
-    rw [conjClosure_eq_iSup_ch614]
+    rw [ASVolI.burnsideB6a_conjClosure_eq_iSup]
     exact le_biSup (fun t => K.map (MulAut.conj t).toMonoidHom) htT
   have e : T ⊓ conjClosure K T ⊓ K.map (MulAut.conj t).toMonoidHom =
       (T ⊓ K).map (MulAut.conj t).toMonoidHom := by

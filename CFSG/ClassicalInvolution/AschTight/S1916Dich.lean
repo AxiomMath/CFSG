@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911C7b
 public import CFSG.ClassicalInvolution.AschTight.S1916Ctx
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.AschTight.E2StarTargets
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -128,13 +132,13 @@ theorem Ctx12.mem_cStar_X [IsSimpleGroup G] (c : Ctx12 p f K z S W L t)
   have haX : a ∈ Subgroup.normalizer (sec19X K z : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr (conjSub_sec19X K hCz)
   have hKX : K ≤ sec19X K z := le_sec19X ht.branch.member
-  have hYX : sec19Y K z ≤ sec19X K z := sec19Y_le_sec19X K z
+  have hYX : sec19Y K z ≤ sec19X K z := Hall196.sec19Y_le_sec19X K z
   have hXz : sec19X K z ≤ Subgroup.centralizer ({z} : Set G) := sec19X_le_centralizer K z
   have hO1 : oddCoreOf (Y' ⊔ K) ≤ oddCoreOf (sec19X K z) :=
-    S1911.oddCoreOf_le_oddCoreOf (sup_le (hY'Y.trans hYX) hKX) fun x hx =>
-      mem_normalizer_sup (hY.normal (hXz hx)) ((sd_normalizer_eq hd).ge (hXz hx))
+    Hall196.oddCoreOf_le_of_le_normalizer (sup_le (hY'Y.trans hYX) hKX) fun x hx =>
+      mem_normalizer_sup_of_mem (hY.normal (hXz hx)) ((sd_normalizer_eq hd).ge (hXz hx))
   have hO2 : oddCoreOf (sec19Y K z) ≤ oddCoreOf (sec19X K z) :=
-    S1911.oddCoreOf_le_oddCoreOf hYX fun x hx => sd_centralizer_le_normalizer_Y hd (hXz hx)
+    Hall196.oddCoreOf_le_of_le_normalizer hYX fun x hx => sd_centralizer_le_normalizer_Y hd (hXz hx)
   have haQ : ∀ q ∈ (S : Subgroup G) ⊓ sec19Y K z, a * q = q * a := fun q hq =>
     commute_of_mem_centralizerModOdd ha (hY.sylow.1.trans le_sup_left)
       (S.isPGroup.to_le inf_le_left)

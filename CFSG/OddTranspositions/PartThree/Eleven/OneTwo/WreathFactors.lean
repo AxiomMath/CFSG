@@ -21,7 +21,7 @@ import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -251,28 +251,6 @@ private theorem card_centralizer_mk (a : P2) :
   have h2 : Nat.card (Subgroup.centralizer {w}) * 60 = 120 * 60 := by
     rw [hmul]
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h2
-
-private theorem card_centralizer_mulEquiv {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  have hmap : (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-    ext y
-    constructor
-    · intro hy
-      have himage : e.toMonoidHom '' ({x} : Set G) = ({e x} : Set H) := by
-        ext z
-        simp
-      simpa [himage] using Subgroup.map_centralizer_le_centralizer_image _ _ hy
-    · intro hy
-      obtain ⟨z, rfl⟩ := e.surjective y
-      refine ⟨z, ?_, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hy
-      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      apply e.injective
-      rw [map_mul, map_mul, hy]
-  rw [← hmap, Subgroup.card_map_of_injective e.injective]
 
 theorem exists_factors_l2Wreath_two {Y : Type} [Group Y] (φ : Y ≃* L2Wreath 2 2) :
     ∃ A₁ A₂ : Subgroup Y, Nonempty (A₁ ≃* CFSG.Theory.Comparator.PSL2Model 2) ∧

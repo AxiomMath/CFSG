@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCases
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -206,11 +211,11 @@ theorem conj_eq_of_eq_at {E : Subgroup G} [Finite G] (hE : Nat.card E = 4)
 
 @[expose] def transvHom {R T V₀ : Subgroup G} {r₀ : G} (hr₀ : r₀ ∈ R) :
     ↥(transvGroup (R ⊔ T) V₀) →* ↥V₀ where
-  toFun n := ⟨r₀⁻¹ * (n * r₀ * (n : G)⁻¹), n.2.2.2 r₀ (mem_sup_left hr₀)⟩
+  toFun n := ⟨r₀⁻¹ * (n * r₀ * (n : G)⁻¹), n.2.2.2 r₀ (Subgroup.mem_sup_left hr₀)⟩
   map_one' := Subtype.ext (by simp)
   map_mul' n m := by
     apply Subtype.ext
-    have hm := m.2.2.2 r₀ (mem_sup_left hr₀)
+    have hm := m.2.2.2 r₀ (Subgroup.mem_sup_left hr₀)
     have hnc := mem_centralizer_iff.mp n.2.2.1 _ hm
     simp only [coe_mul]
     calc r₀⁻¹ * ((n : G) * m * r₀ * ((n : G) * m)⁻¹) =
@@ -243,7 +248,7 @@ theorem inf_R_V₀ : R ⊓ V₀ = ⊥ := by
 theorem sup_R_V₀ : R ⊔ V₀ = R ⊔ T := by
   have hV₀N : V₀ ≤ normalizer (R : Set G) :=
     (h.V₀_le_A.trans (le_centralizer_iff.mp h.sylowR.le)).trans (centralizer_le_normalizer _)
-  have hc := card_sup_eq_mul hV₀N h.inf_R_V₀
+  have hc := inv_card_sup hV₀N h.inf_R_V₀
   rw [h.cardR, h.card_V₀] at hc
   exact eq_of_le_of_card_ge (sup_le le_sup_left h.V₀_le) (by rw [hc, h.loc.card])
 
@@ -251,7 +256,7 @@ theorem exists_mul {v : G} (hv : v ∈ R ⊔ T) : ∃ r ∈ R, ∃ w ∈ V₀, v
   have hV₀N : V₀ ≤ normalizer (R : Set G) :=
     (h.V₀_le_A.trans (le_centralizer_iff.mp h.sylowR.le)).trans (centralizer_le_normalizer _)
   rw [← h.sup_R_V₀] at hv
-  obtain ⟨r, hr, w, hw, hrw⟩ := exists_mul_of_mem_sup_of_le_normalizer hV₀N hv
+  obtain ⟨r, hr, w, hw, hrw⟩ := ABGTheoremB.exists_mul_of_mem_sup hV₀N hv
   exact ⟨r, hr, w, hw, hrw⟩
 
 theorem inf_K : (R ⊔ T) ⊓ centralizer (A : Set G) = R := by
@@ -262,7 +267,7 @@ theorem inf_K : (R ⊔ T) ⊓ centralizer (A : Set G) = R := by
 
 theorem inf_eq_bot_of_ne {x : G} (hx : rightConjugate R x ≤ R ⊔ T)
     (hne : rightConjugate R x ≠ R) : rightConjugate R x ⊓ R = ⊥ := by
-  have hKte := tightlyEmbedded_centralizer h.hyp.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer h.hyp.standard
   have hxK : x ∉ normalizer (centralizer (A : Set G) : Set G) := by
     intro hxN
     apply hne
@@ -299,7 +304,7 @@ theorem mem_centralizer_of_transv_of_eq {n : G} (hn : n ∈ transvGroup (R ⊔ T
       convert hr using 1
       group
     have h2 : r⁻¹ * (n * r * n⁻¹) ∈ R ⊓ V₀ :=
-      mem_inf.mpr ⟨mul_mem (inv_mem hr) h1, hnV r (mem_sup_left hr)⟩
+      mem_inf.mpr ⟨mul_mem (inv_mem hr) h1, hnV r (Subgroup.mem_sup_left hr)⟩
     rw [h.inf_R_V₀, mem_bot] at h2
     calc n * r * n⁻¹ = r * (r⁻¹ * (n * r * n⁻¹)) := by group
       _ = r := by rw [h2, mul_one]
@@ -423,7 +428,7 @@ theorem sup_T_V₀ : T ⊓ V₀ = ⊥ ∧ T ⊔ V₀ = R ⊔ T := by
     rwa [← hTx] at h1
   refine ⟨hTV₀, ?_⟩
   have hV₀N : V₀ ≤ normalizer (T : Set G) := le_normalizer_of_le h.loc.elem hTV h.V₀_le
-  have hc := card_sup_eq_mul hV₀N hTV₀
+  have hc := inv_card_sup hV₀N hTV₀
   rw [hTx, rightConjugate_card, h.cardR, h.card_V₀] at hc
   rw [← hTx] at hc
   exact eq_of_le_of_card_ge (sup_le hTV h.V₀_le) (by rw [hc, h.loc.card])
@@ -431,7 +436,7 @@ theorem sup_T_V₀ : T ⊓ V₀ = ⊥ ∧ T ⊔ V₀ = R ⊔ T := by
 theorem exists_mul_T {v : G} (hv : v ∈ R ⊔ T) : ∃ t ∈ T, ∃ w ∈ V₀, v = t * w := by
   have hV₀N : V₀ ≤ normalizer (T : Set G) := le_normalizer_of_le h.loc.elem le_sup_right h.V₀_le
   rw [← h.sup_T_V₀.2] at hv
-  obtain ⟨t, ht, w, hw, htw⟩ := exists_mul_of_mem_sup_of_le_normalizer hV₀N hv
+  obtain ⟨t, ht, w, hw, htw⟩ := ABGTheoremB.exists_mul_of_mem_sup hV₀N hv
   exact ⟨t, ht, w, hw, htw⟩
 
 omit [Finite G] h in
@@ -513,10 +518,10 @@ theorem exists_transv : ∃ u ∈ transvGroup (R ⊔ T) V₀,
   have hTV₀ : ∀ v ∈ R ⊔ T, ∃ q ∈ T, ∃ w ∈ V₀, v = q * w := fun v hv => h.exists_mul_T hv
   have hcV : c ∈ normalizer ((R ⊔ T : Subgroup G) : Set G) := by
     rw [← h.sup_R_V₀]
-    exact mem_normalizer_sup (centralizer_le_normalizer _ hcR) hcN
+    exact mem_normalizer_sup_of_mem (centralizer_le_normalizer _ hcR) hcN
   have hb₁V : b₁ ∈ normalizer ((R ⊔ T : Subgroup G) : Set G) := by
     rw [← h.sup_T_V₀.2]
-    exact mem_normalizer_sup (centralizer_le_normalizer _ hb₁T) hb₁N
+    exact mem_normalizer_sup_of_mem (centralizer_le_normalizer _ hb₁T) hb₁N
   refine ⟨c * b₁⁻¹, ⟨mul_mem hcV (inv_mem hb₁V), ?_, fun v hv => ?_⟩, fun hu => ?_⟩
   ·
     rw [mem_centralizer_iff]
@@ -533,7 +538,7 @@ theorem exists_transv : ∃ u ∈ transvGroup (R ⊔ T) V₀,
     have hcT : c ∈ centralizer (T : Set G) := by
       rw [mem_centralizer_iff]
       intro t ht
-      have h1 := mem_centralizer_iff.mp hu t (mem_sup_right ht)
+      have h1 := mem_centralizer_iff.mp hu t (Subgroup.mem_sup_right ht)
       have h2 := mem_centralizer_iff.mp hb₁T t ht
       calc t * c = t * (c * b₁⁻¹) * b₁ := by group
         _ = c * b₁⁻¹ * t * b₁ := by rw [h1]
@@ -612,14 +617,14 @@ theorem ker_transvHom {r₀ : G} (hr₀ : r₀ ∈ R) (hr₀1 : r₀ ≠ 1) :
       change r₀⁻¹ * ((n : G) * r₀ * (n : G)⁻¹) = 1 at h2
       calc (n : G) * r₀ * (n : G)⁻¹ = r₀ * (r₀⁻¹ * ((n : G) * r₀ * (n : G)⁻¹)) := by group
         _ = r₀ := by rw [h2, mul_one]
-    have h3 := h.mem_V₀_of_fixed n.2 hnC (mem_sup_left hr₀) h1
+    have h3 := h.mem_V₀_of_fixed n.2 hnC (Subgroup.mem_sup_left hr₀) h1
     have h4 : r₀ ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr₀, h3⟩
     rw [h.inf_R_V₀, mem_bot] at h4
     exact hr₀1 h4
   · intro hn
     apply Subtype.ext
     change r₀⁻¹ * ((n : G) * r₀ * (n : G)⁻¹) = 1
-    rw [← mem_centralizer_iff.mp hn r₀ (mem_sup_left hr₀)]
+    rw [← mem_centralizer_iff.mp hn r₀ (Subgroup.mem_sup_left hr₀)]
     group
 
 theorem exists_third {Q₁ : Subgroup G} (hQ₁ : Nat.card Q₁ = 4) :
@@ -650,7 +655,7 @@ theorem exists_third {Q₁ : Subgroup G} (hQ₁ : Nat.card Q₁ = 4) :
 theorem relIndex_transv :
     (centralizer ((R ⊔ T : Subgroup G) : Set G)).relIndex (transvGroup (R ⊔ T) V₀) = 4 := by
   classical
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   obtain ⟨r₀, hr₀, hr₀1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   set f := transvHom (T := T) (V₀ := V₀) hr₀ with hf
   have hker := h.ker_transvHom hr₀ hr₀1
@@ -683,7 +688,7 @@ theorem relIndex_transv :
     rw [this, ← rightConjugate_mul, ← rightConjugate_mul, hnR', hn2]
   have hCR : ∀ c ∈ centralizer ((R ⊔ T : Subgroup G) : Set G), rightConjugate R c = R :=
     fun c hc => (rightConjugate_eq_self_iff R c).mpr
-      (centralizer_le_normalizer _ (centralizer_le (fun r hr => mem_sup_left hr) hc))
+      (centralizer_le_normalizer _ (centralizer_le (fun r hr => Subgroup.mem_sup_left hr) hc))
   have hu'C : n⁻¹ * u * n ∉ centralizer ((R ⊔ T : Subgroup G) : Set G) := fun hc => hxR (by
     rw [← hQ₂]
     exact hCR _ (inv_mem hc))

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Assembly.GL83StatedBridge
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -21,7 +22,7 @@ theorem su3NoA1Eight_holds (f : ℕ) : SU3NoA1Eight f := by
   have hQ : CFSG.IsQuasisimple ↥(unitarySU 2 f K 3) :=
     CFSG.RankThree.PartOne.KFOUT3.isQuasisimple_unitarySU_three hU hf2
   have hCtop : C = ⊤ :=
-    CFSG.LocalAnalysis.GLTheoremA.eq_top_of_isComponentOf_of_isQuasisimple
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_comp_eq_top
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native
         ↥(unitarySU 2 f K 3)).2 hQ)
       ((CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_iff_open C ⊤).mp hcomp)

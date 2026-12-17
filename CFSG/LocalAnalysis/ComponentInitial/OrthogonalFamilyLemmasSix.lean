@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFour
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasThree
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

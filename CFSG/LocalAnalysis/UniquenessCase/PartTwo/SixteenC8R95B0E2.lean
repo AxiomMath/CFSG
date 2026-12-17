@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95B0D
 import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreFrobPair
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -97,7 +98,7 @@ theorem r95_exists_seven_normalizer {Q : Type} [Group Q] [Finite Q] {E : Subgrou
   have hX : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsLThreeTwo Qm :=
     CFSG.AGLEmbeddingD2.McLaughlin.Lie.isLThreeTwo_of_statedClassicalModel
       (CFSG.Blueprint.LieModel.statedClassicalModel hm7 (by decide))
-  have hcard : Nat.card Qm = 168 := CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_card_eq hX
+  have hcard : Nat.card Qm = 168 := RankThreeTheoremC.a6a_card_isLThreeTwo hX
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
   obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Qm) 3 (by rw [hcard]; norm_num)

@@ -75,3 +75,28 @@ omit [Finite G] in
       (hc.CN t)
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {Q : Subgroup G}
+
+omit [Finite G] in
+public theorem sec54_conj_Wt_eq {Q V : Subgroup G} {q : G} (hQ : conjSubgroup q Q = Q)
+    (hV : conjSubgroup q V = V) : conjSubgroup q (Wt Q V) = Wt Q V := by
+  unfold Wt
+  rw [conjSubgroup_inf, hQ, conjSubgroup_centralizer, hV]
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80.Om10
+
+public theorem isOppDecomp_symm {G : Type} [Group G] {P I L₁ L₂ A₁ A₂ : Subgroup G}
+    (hd : IsOppDecomp P I L₁ L₂ A₁ A₂) : IsOppDecomp P I L₂ L₁ A₂ A₁ := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hd
+  exact ⟨h3, h4, h1, h2, by rw [sup_comm]; exact h5, by rw [inf_comm]; exact h6, h7, h8, h10, h9⟩
+
+end CFSG.RankThree.GF2n.Stroth80.Om10

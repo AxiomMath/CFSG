@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.ShapeK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.DerivedOf
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 

@@ -16,7 +16,7 @@ theorem rk2_lift_elemAbelian {H S : Type} [Group H] [Finite H] [Group S] {q : �
   classical
   have : Fact q.Prime := ⟨hq⟩
   have : Finite S := Finite.of_surjective α hα
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hq hA
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hq hA
   set P : Subgroup H := A.comap α with hP
   have hcard : Nat.card P = Nat.card α.ker * Nat.card A := by
     have h1 : Nat.card P * P.index = Nat.card H := Subgroup.card_mul_index P
@@ -37,7 +37,7 @@ theorem rk2_lift_elemAbelian {H S : Type} [Group H] [Finite H] [Group S] {q : �
   set B : Subgroup H := (Sy : Subgroup P).map P.subtype with hB
   have hBcard : Nat.card B = q ^ k := by
     rw [hB, Subgroup.card_map_of_injective P.subtype_injective, Sylow.card_eq_multiplicity, hcard, hk,
-      Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ hq.ne_zero), Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ hq.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hq,
       Finsupp.single_eq_same, zero_add]
   have hBP : ∀ x ∈ B, x ∈ P := by
@@ -54,7 +54,7 @@ theorem rk2_lift_elemAbelian {H S : Type} [Group H] [Finite H] [Group S] {q : �
   refine ⟨B, ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, hBcard.trans hk.symm⟩
   · apply Subtype.ext
     change (a : H) * b = b * a
-    have hcomm : α a * α b = α b * α a := isElemAbelian_commute hA (hαB a a.2) (hαB b b.2)
+    have hcomm : α a * α b = α b * α a := RankThreeUC.S15.tiPair_comm hA (hαB a a.2) (hαB b b.2)
     have hc : ⁅(a : H), (b : H)⁆ ∈ B := by
       rw [commutatorElement_def]
       exact B.mul_mem (B.mul_mem (B.mul_mem a.2 b.2) (B.inv_mem a.2)) (B.inv_mem b.2)

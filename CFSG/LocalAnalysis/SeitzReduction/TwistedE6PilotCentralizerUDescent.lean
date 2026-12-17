@@ -301,7 +301,7 @@ theorem lieModel_uLevi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f) (hK : Nat.card K
   have := Nat.finite_of_card_ne_zero (show Nat.card k ≠ 0 by rw [hk]; positivity)
   have hk2 : (2 : k) = 0 := E6GraphHighestRoot.two_eq_zero_of_card hf hk
   have : CharP k 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero hk2
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     ((E6Pilot.yLeviF4EquivB3Levi k).symm.trans (uLeviEquiv hf hk hK hσ))
     (F4Pilot.lieModel_B3Levi hk)
 

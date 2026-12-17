@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.TAIL.Xs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.RankThree.PartOne.TAIL
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] (H : Subgroup G) {g : G}
-    (hg : ∀ a ∈ H, g * a * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  let f : H → H := fun a => ⟨g * a * g⁻¹, hg a a.2⟩
-  have hinj : Function.Injective f := fun a a' haa' => by
-    apply Subtype.ext
-    have := congrArg Subtype.val haa'
-    simpa [f] using this
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨fun ha => hg a ha, fun ha => ?_⟩
-  obtain ⟨a', ha'⟩ := hsurj ⟨g * a * g⁻¹, ha⟩
-  have h2 : g * (a' : G) * g⁻¹ = g * a * g⁻¹ := congrArg Subtype.val ha'
-  have h3 : (a' : G) = a := by simpa using h2
-  exact h3 ▸ a'.2
 
 theorem eps_conj_of_comm {c g y : G} (hgc : c * g = g * c) :
     eps c (g * y * g⁻¹) = g * eps c y * g⁻¹ := by
@@ -60,7 +45,7 @@ theorem mem_Xs_of_moves {x : G} (hxB : ∀ β ∈ B, x * β * x⁻¹ = β)
     rw [this]
     exact B.zpow_mem hxc i
   refine ⟨?_, hxB, key⟩
-  refine mem_normalizer_of_conj_mem A fun a ha => ?_
+  refine ksm_mem_normalizer_of_map_le A fun a ha => ?_
   have := B.mul_mem (key a ha) (B.one_mem)
   have e : x * a * x⁻¹ = (x * a * x⁻¹ * a⁻¹) * a := by group
   rw [e]
@@ -105,7 +90,7 @@ theorem ker_epsHom : (h.epsHom).ker = (Subgroup.centralizer (A : Set G)).subgrou
 
 theorem mem_normalizer_A_of_comm {g : G} (hgc : c * g = g * c)
     (hgN : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer (A : Set G) := by
-  refine mem_normalizer_of_conj_mem A fun a ha => ?_
+  refine ksm_mem_normalizer_of_map_le A fun a ha => ?_
   obtain ⟨i, β, hβ, rfl⟩ := h.mem_A_iff.mp ha
   have hgβ : g * β * g⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hgN β).mp hβ
   have e : g * c * g⁻¹ = c := by

@@ -24,7 +24,7 @@ theorem relIndex_borelOf_eq_three
     simpa [inf_eq_left.mpr hSL] using F1.borelOf_le_normalizer L S
   have hDN : D ≤ Subgroup.normalizer (S : Set G) := hDB.trans hBN
   calc S.relIndex (borelOf L S) = S.relIndex (D ⊔ S) := by rw [sup_comm, hsup]
-    _ = S.relIndex D := F1.relIndex_sup_eq_of_le_normalizer hDN
+    _ = S.relIndex D := Lin2.relIndex_sup_of_le_normalizer hDN
     _ = (S ⊓ D).relIndex D := (Subgroup.inf_relIndex_right (H := S) (K := D)).symm
     _ = (⊥ : Subgroup G).relIndex D := by rw [inf_comm, hDS]
     _ = Nat.card D := Subgroup.relIndex_bot_left D

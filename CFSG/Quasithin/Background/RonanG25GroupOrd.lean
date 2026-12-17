@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanG25GroupV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,14 +14,6 @@ open scoped MatrixGroups Pointwise commutatorElement
 section GroupOrd
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {V V₁ L T H : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_inf_pair {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  have h : x ∈ Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (B : Set G) :=
-    Subgroup.mem_inf.2 ⟨hA, hB⟩
-  exact Subgroup.inf_normalizer_le_normalizer_inf h
 
 omit [Finite G] in
 theorem gS_le_LU : gS V H L ≤ L ⊔ conjClosure V H := Subgroup.map_subtype_le _
@@ -58,16 +51,16 @@ theorem SU_le_normalizer_lOne (St : L3Setting n V V₁ L T H) {g h : G}
               _ = h := by group
           rw [e] at hh
           exact hh
-      exact mem_normalizer_inf_pair hsL (Subgroup.le_normalizer hsV₁)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsL (Subgroup.le_normalizer hsV₁)
     · intro u hu
-      exact mem_normalizer_inf_pair (St.U_le_normL hu)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (St.U_le_normL hu)
         (Subgroup.le_normalizer (St.hyp.base.T_le_normV₁ (St.U_le_T hu)))
   exact hN.trans (normalizer_le_normalizer_oTwoUpper _)
 
 @[expose] noncomputable def piHom (St : L3Setting n V V₁ L T H) :
     ↥(lOne L V₁) →* Matrix.GeneralLinearGroup (Fin 2) (GaloisField 2 n) :=
   ablkHom.comp ((rho St.D).codRestrict (Pt (vE (GaloisField 2 n) 0))
-    (fun x => St.theta_mem_Pt_of_normalizer ⟨x, lOne_le_L x.2⟩ (lOne_le_normalizer x.2)))
+    (fun x => St.theta_mem_Pt_of_normalizer ⟨x, lOne_le_L x.2⟩ (H13.VolI.G248.Setting.lOne_le_N x.2)))
 
 omit [Finite G] in
 theorem piHom_coe (St : L3Setting n V V₁ L T H) (x : ↥(lOne L V₁)) :
@@ -110,7 +103,7 @@ theorem piHom_ker (St : L3Setting n V V₁ L T H) {g h : G} (_hsub : SubFacts V 
   ·
     intro hblk1
     have hgPt : rho St.D x ∈ Pt (vE (GaloisField 2 n) 0) :=
-      St.theta_mem_Pt_of_normalizer ⟨(x : G), lOne_le_L x.2⟩ (lOne_le_normalizer x.2)
+      St.theta_mem_Pt_of_normalizer ⟨(x : G), lOne_le_L x.2⟩ (H13.VolI.G248.Setting.lOne_le_N x.2)
     obtain ⟨h10, h20⟩ := Pt_entries hgPt
     have e11 : (rho St.D x).1 1 1 = 1 := by
       have h := congrFun (congrFun hblk1 0) 0

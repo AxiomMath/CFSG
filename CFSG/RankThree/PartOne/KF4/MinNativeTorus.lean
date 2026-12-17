@@ -46,8 +46,8 @@ theorem Mat_conj_rootDiagUnit (b : Fin τ.rank → Kˣ) {g : ModGL τ K}
     congr 1
     ring
   ext a c
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, Mat, Matrix.of_apply, e, Finsupp.finsetSum_apply]
-  simp only [Finsupp.smul_apply, D.vec_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, Mat, Matrix.of_apply, e, sum_apply]
+  simp only [smul_apply, D.vec_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 end MinNativeData

@@ -29,23 +29,11 @@ namespace Item89Res2
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem map_conj_mem_thetaComponentsAt {a g : G} (hg : g ∈ Subgroup.centralizer ({a} : Set G))
-    {Y : Subgroup G} (hY : Y ∈ thetaComponentsAt 3 a) :
-    Y.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 a := by
-  obtain ⟨Y₀, hY₀, rfl⟩ := hY
-  let φ : Subgroup.centralizer ({a} : Set G) ≃* Subgroup.centralizer ({a} : Set G) :=
-    MulAut.conj ⟨g, hg⟩
-  refine ⟨Y₀.map φ.toMonoidHom, map_mulEquiv_mem_thetaComponents Nat.prime_three φ hY₀, ?_⟩
-  show (Y₀.map φ.toMonoidHom).map (Subgroup.centralizer ({a} : Set G)).subtype =
-    (Y₀.map (Subgroup.centralizer ({a} : Set G)).subtype).map (MulAut.conj g).toMonoidHom
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem commutator_mem_normalizer {a g β : G} (hg : g ∈ Subgroup.centralizer ({a} : Set G))
     (hβ : ∀ Z ∈ thetaComponentsAt 3 a, β ∈ Subgroup.normalizer (Z : Set G)) {Y : Subgroup G}
     (hY : Y ∈ thetaComponentsAt 3 a) : ⁅g, β⁆ ∈ Subgroup.normalizer (Y : Set G) := by
   have hg' : g⁻¹ ∈ Subgroup.centralizer ({a} : Set G) := Subgroup.inv_mem _ hg
-  have h1 := hβ _ (map_conj_mem_thetaComponentsAt hg' hY)
+  have h1 := hβ _ (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg' hY)
   have h2 : g * β * g⁻¹ ∈ Subgroup.normalizer (Y : Set G) := by
     rw [Subgroup.mem_normalizer_iff] at h1 ⊢
     have hmem : ∀ z, z ∈ Y.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * z * g⁻¹ ∈ Y := by
@@ -98,10 +86,10 @@ theorem pair87UnitaryY_of (h45 : Sec4.Item4_5) (hC : KF87UBComm) (hS : Pair87Uni
   have hAel := h.mem_partTwoF.1
   obtain ⟨hbA, -, -, -⟩ := Item87Proof.isGammaIndex_cases h.isGammaIndex
   have hAH : A ≤ Subgroup.centralizer ({a} : Set G) :=
-    Item87Proof.le_centralizer_of_isElemAbelian hAel h.a_mem
+    LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hAel h.a_mem
   have hAfix : ∀ Z ∈ thetaComponentsAt 3 a, A ≤ Subgroup.normalizer (Z : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45
-      (hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG h.a_ne_one)) hAH hAel
+      (hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG h.a_ne_one)) hAH hAel
       ⟨4, by norm_num, by rw [h.card_eq]; norm_num⟩
   have hcomm : ⁅L ⊓ Subgroup.centralizer ({a} : Set G), Subgroup.zpowers b⁆ ≤
       Subgroup.normalizer (Y : Set G) := by

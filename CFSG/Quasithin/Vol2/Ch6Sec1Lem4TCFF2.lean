@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFF1
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,46 +15,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_self (S : Subgroup G) :
-    Subgroup.centralizer (S : Set G) ≤ Subgroup.normalizer (S : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_centralizer_iff.mp hg
-  constructor
-  · intro hx
-    have e : g * x * g⁻¹ = x := by
-      have := h1 x hx
-      calc g * x * g⁻¹ = (x * g) * g⁻¹ := by rw [this]
-        _ = x := by group
-    rw [e]
-    exact hx
-  · intro hx
-    have h2 : g⁻¹ * (g * x * g⁻¹) * g = g * x * g⁻¹ := by
-      calc g⁻¹ * (g * x * g⁻¹) * g = g⁻¹ * ((g * x * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * x * g⁻¹)) := by rw [h1 _ hx]
-        _ = g * x * g⁻¹ := by group
-    have h3 : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    have e : g * x * g⁻¹ = x := h2.symm.trans h3.symm
-    rw [e] at hx
-    exact hx
-
-omit [Finite G] in
-theorem conj_mem_centralizer {S : Subgroup G} {n c : G} (hn : n ∈ Subgroup.normalizer (S : Set G))
-    (hc : c ∈ Subgroup.centralizer (S : Set G)) : n * c * n⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro r hr
-  have hr' : n⁻¹ * r * n ∈ S := by
-    refine (Subgroup.mem_normalizer_iff.mp hn _).mpr ?_
-    have e : n * (n⁻¹ * r * n) * n⁻¹ = r := by group
-    rw [e]
-    exact hr
-  have hc1 := Subgroup.mem_centralizer_iff.mp hc _ hr'
-  calc r * (n * c * n⁻¹) = n * ((n⁻¹ * r * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * r * n)) * n⁻¹ := by rw [hc1]
-    _ = n * c * n⁻¹ * r := by group
 
 noncomputable def xSet {R : Subgroup G} (hV : IsElemAbelian 2 R) (H : Subgroup G) : Subgroup G :=
   ((pCoreOf 2 (autI hV H)).comap (convI hV)).map (Subgroup.normalizer (R : Set G)).subtype ⊓ H
@@ -201,7 +163,7 @@ theorem pCoreOf_autI_eq_bot {K T R : Subgroup G} (hV : IsElemAbelian 2 R)
     obtain ⟨k, hk, t, ht, hkt⟩ := hxKT
     obtain ⟨a, ha⟩ := hsyl.2.1 ⟨t, ht⟩
     have ht' : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨k', hk', e⟩ := exists_pow_mul_eq614 hTK hk ht (2 ^ a)
+    obtain ⟨k', hk', e⟩ := mul_pow_mem_of_normalizing hTK hk ht (2 ^ a)
     have hx2a : (y : G) ^ 2 ^ a = k' := by
       rw [← hkt, e, ht', mul_one]
     have hmemX : (y : G) ^ 2 ^ a ∈ X ⊓ K :=
@@ -256,7 +218,7 @@ theorem exists_offender {K T R : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K
     by_contra hcon
     push Not at hcon
     exact hJ (iSup₂_le fun A hA => hcon A hA)
-  obtain ⟨a, haA, haCM⟩ := IsConcreteLE.not_le_iff_exists.mp hAnot
+  obtain ⟨a, haA, haCM⟩ := not_le_iff_exists_mem_notMem.mp hAnot
   have haT : a ∈ T := hA.1 haA
   have haN : a ∈ Subgroup.normalizer (K : Set G) := hTK haT
   have hu : ∃ u ∈ K, a * u * a⁻¹ * u⁻¹ ∉ pCoreOf 2 K := by
@@ -272,7 +234,7 @@ theorem exists_offender {K T R : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K
   refine ⟨haN, CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K haN, ?_⟩
   intro u' hu'
   have h1 : u' * a⁻¹ * u'⁻¹ ∈ Subgroup.centralizer (R : Set G) :=
-    conj_mem_centralizer (hKR hu') (Subgroup.inv_mem _ (hAC haA))
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKR hu') (Subgroup.inv_mem _ (hAC haA))
   have hcomm : a * u' * a⁻¹ * u'⁻¹ ∈ Subgroup.centralizer (R : Set G) := by
     have e : a * u' * a⁻¹ * u'⁻¹ = a * (u' * a⁻¹ * u'⁻¹) := by group
     rw [e]

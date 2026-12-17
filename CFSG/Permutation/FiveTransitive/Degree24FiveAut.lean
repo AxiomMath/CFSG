@@ -120,7 +120,7 @@ theorem mulAut_card_eq_four_hundred_eighty_of_subgroup_card_twenty_five
     have hpows :
         5 ^ 3 ≤
           5 ^ Module.finrank (ZMod 5) A :=
-      pow_le_pow_right' (by norm_num) hthree
+      pow_le_pow_right (by norm_num) hthree
     omega
   have hfinrank :
       Module.finrank (ZMod 5) A = 2 := by

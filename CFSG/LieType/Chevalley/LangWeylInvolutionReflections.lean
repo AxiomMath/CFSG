@@ -54,7 +54,7 @@ theorem exists_isRoot_smul_eq_neg_of_involution
     have hz : β + w • β = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [iform_eq_sum_single, Finset.sum_eq_zero fun j _ => by rw [h0 j, mul_zero]] at hpos
+      rw [StandardType.iform_eq_sum_single_basis, Finset.sum_eq_zero fun j _ => by rw [h0 j, mul_zero]] at hpos
       exact lt_irrefl 0 hpos
     exact eq_neg_of_add_eq_zero_right hz
   let P : (Fin τ.rank → ℤ) → ℤ[X] := fun β => ∑ j : Fin τ.rank, C (c β j) * X ^ (j : ℕ)
@@ -141,19 +141,6 @@ theorem invertedRoots_reflection_subset_general
   rw [h0] at this
   exact lt_irrefl 0 this
 
-
-theorem rootReflection_commute_of_iform_eq_zero
-    {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (hγ : IsRoot τ γ) (h0 : iform β γ = 0) :
-    Commute (rootReflection β) (rootReflection γ) := by
-  have e := rootReflection_smul_root (rootReflection β) hγ
-  rw [rootReflection_smul_of_iform_eq_zero hβ h0] at e
-  have e2 : rootReflection β * rootReflection γ = rootReflection γ * rootReflection β := by
-    calc rootReflection β * rootReflection γ =
-          (rootReflection β * rootReflection γ * (rootReflection β)⁻¹) * rootReflection β := by
-          group
-      _ = rootReflection γ * rootReflection β := by rw [← e]
-  exact e2
 
 @[expose] def minusSpace
     (w : WeylGroup τ) : Submodule ℝ (RootSpace τ) :=
@@ -314,7 +301,7 @@ theorem exceptional_Lang_Weyl_involution_orthogonal_reflections
     ext x
     rw [SetLike.mem_coe, mem_minusSpace, Set.mem_ofPred_eq]
   · exact hpair.imp_of_mem fun {β γ} hβ hγ h0 =>
-      rootReflection_commute_of_iform_eq_zero (hroots β hβ) (hroots γ hγ) h0
+      rootReflection_commute (hroots β hβ) (hroots γ hγ) h0
   · rintro rfl
     rcases βs with _ | ⟨β, βs⟩
     · rfl

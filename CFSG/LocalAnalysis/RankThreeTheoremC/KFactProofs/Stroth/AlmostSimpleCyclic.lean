@@ -2,16 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneTransvection
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 
 open CFSG CFSG.Open Subgroup CFSG.LocalAnalysis.RankThreeTheoremC
-
-private lemma conj_zpow_eq {X : Type} [Group X] {g d : X} {u : ℤ} (hu : d * g * d⁻¹ = g ^ u)
-    (e : ℤ) : d * g ^ e * d⁻¹ = g ^ (u * e) := by
-  rw [← conj_zpow, hu, ← zpow_mul]
 
 private lemma conj_pow_eq {X : Type} [Group X] {g d : X} {u : ℤ} (hu : d * g * d⁻¹ = g ^ u)
     (k : ℕ) : d * g ^ k * d⁻¹ = g ^ (u * k) := by
@@ -68,27 +65,6 @@ private lemma dvd_sub_one_of_conj_eq {X : Type} [Group X] {p : ℕ} (hp : p.Prim
     rw [h8, sub_self]
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp h9
 
-private lemma le_normalizer_inf_normal {X : Type} [Group X] {S L : Subgroup X} [L.Normal] :
-    S ≤ normalizer ((S ⊓ L : Subgroup X) : Set X) := by
-  intro d hd
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_inf]
-  constructor
-  · rintro ⟨hh, hhL⟩
-    exact ⟨S.mul_mem (S.mul_mem hd hh) (S.inv_mem hd),
-      (inferInstance : L.Normal).conj_mem h hhL d⟩
-  · rintro ⟨hh, hhL⟩
-    have hS1 : d⁻¹ * (d * h * d⁻¹) * d ∈ S :=
-      S.mul_mem (S.mul_mem (S.inv_mem hd) hh) hd
-    have hL1 : d⁻¹ * (d * h * d⁻¹) * d⁻¹⁻¹ ∈ L :=
-      (inferInstance : L.Normal).conj_mem _ hhL d⁻¹
-    have e1 : d⁻¹ * (d * h * d⁻¹) * d = h := by group
-    have e2 : d⁻¹ * (d * h * d⁻¹) * d⁻¹⁻¹ = h := by group
-    rw [e1] at hS1
-    rw [e2] at hL1
-    exact ⟨hS1, hL1⟩
-
 private lemma exists_pGroup_sylow_inf {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     {L D : Subgroup X} [L.Normal] (hD : IsPGroup p D) :
     ∃ S : Subgroup X, IsPGroup p S ∧ D ≤ S ∧ CFSG.ABGLocalTools.IsSylowOf p (S ⊓ L) L := by
@@ -119,7 +95,7 @@ theorem false_of_cyclic_sylow_ge_sq {X : Type} [Group X] [Finite X] {p : ℕ} {L
   have hcomm : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.elem.1.is_comm.comm (⟨a, ha⟩ : D) ⟨b, hb⟩)
   obtain ⟨S, hSp, hDS, hSL⟩ := exists_pGroup_sylow_inf (L := L) hDp
-  have hDN : D ≤ normalizer ((S ⊓ L : Subgroup X) : Set X) := hDS.trans le_normalizer_inf_normal
+  have hDN : D ≤ normalizer ((S ⊓ L : Subgroup X) : Set X) := hDS.trans TenThirteen.self_le_normalizer_inf_normal
   obtain ⟨Q₁, hQ₁⟩ := hSL
   have hcycQ : IsCyclic (Q₁ : Subgroup L) := (Sylow.equiv P₀ Q₁).isCyclic.mp hc
   have hcardQ : Nat.card (Q₁ : Subgroup L) = Nat.card (P₀ : Subgroup L) :=
@@ -210,7 +186,7 @@ theorem false_of_cyclic_sylow_ge_sq {X : Type} [Group X] [Finite X] {p : ℕ} {L
     intro d hd
     obtain ⟨t, ht⟩ := hact d hd
     refine ⟨t, fun e => ?_⟩
-    rw [conj_zpow_eq ht, ← zpow_add]
+    rw [conj_zpow_a ht, ← zpow_add]
     congr 1
     push_cast
     ring

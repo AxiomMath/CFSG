@@ -25,10 +25,6 @@ theorem one_sub_mul_eq {X Y : A} (hX : X * X = 0) :
       (1 - X) * Y - Y * (X * X) + X * Y * (X * X) := by noncomm_ring
   rw [e, hX, mul_zero, mul_zero, sub_zero, add_zero]
 
-theorem commute_mul_of_anticomm₂ {g x y : A} (hx : g * x = -(x * g)) (hy : g * y = -(y * g)) :
-    g * (x * y) = x * y * g := by
-  rw [← mul_assoc, hx, neg_mul, mul_assoc, hy, mul_neg, neg_neg, mul_assoc]
-
 theorem commute_weyl_of {E F g : A} (hE : Commute g E) (hF : Commute g F) :
     Commute g ((1 + E) * (1 - F) * (1 + E)) :=
   ((((Commute.one_right g).add_right hE).mul_right ((Commute.one_right g).sub_right hF)).mul_right

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem card_le_of_factorization_eq {K J B R : Subgroup G}
 theorem inf_eq_bot_of_le {K J T : Subgroup G}
     (hKJ : Odd (Nat.card (K ⊓ J : Subgroup G))) (hT : IsPGroup 2 T) (hTJ : T ≤ J) :
     T ⊓ K = ⊥ :=
-  two_subgroup_of_odd_eq_bot (T ⊓ K) (K ⊓ J) (hT.to_le inf_le_left) hKJ
+  two_in_odd_eq_bot (T ⊓ K) (K ⊓ J) (hT.to_le inf_le_left) hKJ
     (le_inf inf_le_right (inf_le_left.trans hTJ))
 
 omit [Finite G] in

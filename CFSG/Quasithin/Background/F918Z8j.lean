@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.F918Z8Def2
 public import CFSG.Quasithin.Background.F918N6
 public import CFSG.Quasithin.Background.F918H3
 public import CFSG.Quasithin.Background.F918N1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,39 +18,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {X : Type} [CommGroup X]
-
-theorem d391nf_cent (hexp : ∀ x : X, x ^ 2 = 1) {H : Subgroup (MulAut X)}
-    (hirr : ∀ U : Subgroup X, (∀ h ∈ H, ∀ u ∈ U, h u ∈ U) → U = ⊥ ∨ U = ⊤) {c : MulAut X}
-    (hc2 : c ^ 2 = 1) (hcomm : ∀ h ∈ H, c * h = h * c) : c = 1 := by
-  have hcc : ∀ v : X, c (c v) = v := fun v => by
-    have := congrArg (fun φ : MulAut X => φ v) hc2
-    simpa [pow_two, MulAut.mul_apply] using this
-  have hhc : ∀ h ∈ H, ∀ v : X, c (h v) = h (c v) := fun h hh v => by
-    have := congrArg (fun φ : MulAut X => φ v) (hcomm h hh)
-    simpa [MulAut.mul_apply] using this
-  let Y : Subgroup X := MonoidHom.eqLocus c.toMonoidHom (MonoidHom.id X)
-  have hY : ∀ h ∈ H, ∀ u ∈ Y, h u ∈ Y := fun h hh u hu => by
-    have hu' : c u = u := hu
-    show c (h u) = h u
-    rw [hhc h hh, hu']
-  have hfix : ∀ v : X, c v * v⁻¹ ∈ Y := fun v => by
-    have hsq : (c v * v⁻¹) * (c v * v⁻¹) = 1 := by
-      rw [← pow_two, mul_pow, hexp, inv_pow, hexp]
-      simp
-    have h2 : c (c v * v⁻¹) = v * (c v)⁻¹ := by
-      rw [map_mul, map_inv, hcc]
-    have h3 : (c v * v⁻¹)⁻¹ = c v * v⁻¹ := inv_eq_of_mul_eq_one_right hsq
-    show c (c v * v⁻¹) = c v * v⁻¹
-    rw [h2]
-    calc v * (c v)⁻¹ = (c v * v⁻¹)⁻¹ := by simp [mul_comm]
-      _ = c v * v⁻¹ := h3
-  ext v
-  rcases hirr Y hY with h0 | h0
-  · have h1 : c v * v⁻¹ ∈ Y := hfix v
-    rw [h0, Subgroup.mem_bot, mul_inv_eq_one] at h1
-    simpa using h1
-  · have : v ∈ Y := by rw [h0]; trivial
-    simpa using (show c v = v from this)
 
 theorem d391nf_pow_cent (hexp : ∀ x : X, x ^ 2 = 1) {H : Subgroup (MulAut X)}
     (hirr : ∀ U : Subgroup X, (∀ h ∈ H, ∀ u ∈ U, h u ∈ U) → U = ⊥ ∨ U = ⊤) :
@@ -63,7 +33,7 @@ theorem d391nf_pow_cent (hexp : ∀ x : X, x ^ 2 = 1) {H : Subgroup (MulAut X)}
       refine ih (c ^ 2) ?_ fun h hh => (Commute.pow_left (show Commute c h from hcomm h hh) 2).eq
       rw [← pow_mul, ← pow_succ']
       exact hc
-    exact d391nf_cent hexp hirr hc2 hcomm
+    exact eq_one_of_commute_of_irr hexp hirr hc2 hcomm
 
 theorem d391nf_pGroup_eq_bot (hexp : ∀ x : X, x ^ 2 = 1) {H N : Subgroup (MulAut X)}
     (hirr : ∀ U : Subgroup X, (∀ h ∈ H, ∀ u ∈ U, h u ∈ U) → U = ⊥ ∨ U = ⊤)
@@ -81,24 +51,6 @@ end Abstract
 section General
 
 variable {G : Type*} [Group G]
-
-theorem d391nf_mem_normalizer {H N : Subgroup G} (hN : ∀ m ∈ H, ∀ k ∈ N, m * k * m⁻¹ ∈ N)
-    {m : G} (hm : m ∈ H) : m ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨hN m hm k, fun hk => ?_⟩
-  have h1 := hN m⁻¹ (H.inv_mem hm) _ hk
-  have e : m⁻¹ * (m * k * m⁻¹) * m⁻¹⁻¹ = k := by group
-  rwa [e] at h1
-
-theorem d391nf_comm_sup {K₁ K₂ : Subgroup G} {q : G} (h₁ : ∀ k ∈ K₁, k * q = q * k)
-    (h₂ : ∀ k ∈ K₂, k * q = q * k) : ∀ m ∈ K₁ ⊔ K₂, m * q = q * m := by
-  have : K₁ ⊔ K₂ ≤ Subgroup.centralizer ({q} : Set G) := by
-    refine sup_le (fun k hk => ?_) (fun k hk => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (h₁ k hk)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (h₂ k hk)
-  intro m hm
-  exact Subgroup.mem_centralizer_singleton_iff.1 (this hm)
 
 end General
 
@@ -154,7 +106,7 @@ theorem d391nf_false (hB56 : AsB56) (hexp : ∀ x : X, x ^ 2 = 1) {G K₁ K₂ :
   have hJG : J ≤ G := B6.ffJ_le G
   have hJn : ∀ g ∈ G, ∀ j ∈ J, g * j * g⁻¹ ∈ J := fun g hg j hj =>
     (Subgroup.mem_normalizer_iff.mp (B6.le_normalizer_ffJ G hg) j).mp hj
-  have hBJ : B ≤ J := B6.le_ffJ hB
+  have hBJ : B ≤ J := B19.le_ffJ hB
   have hJne : J ≠ ⊥ := fun hJ0 => hB.2.1 (eq_bot_iff.2 (hJ0 ▸ hBJ))
   have hQ : pCoreOf 2 G = ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -172,7 +124,7 @@ theorem d391nf_false (hB56 : AsB56) (hexp : ∀ x : X, x ^ 2 = 1) {G K₁ K₂ :
         exact Group.IsPerfect.not_isNilpotent _ (hQ2.to_le hle).isNilpotent
       · exact hc k hk q hq
     refine d391nf_pGroup_eq_bot hexp hirr hQ2 fun m hm q hq => ?_
-    exact (d391nf_comm_sup (fun k hk => hcent hq₁ hK₁H hKn₁ q hq k hk)
+    exact (k2_comm_sup (fun k hk => hcent hq₁ hK₁H hKn₁ q hq k hk)
       (fun k hk => hcent hq₂ hK₂H hKn₂ q hq k hk) m hm).symm
   have hKJ : K₁ ≤ J ∨ K₂ ≤ J := by
     by_cases h1 : K₁ ≤ J
@@ -183,7 +135,7 @@ theorem d391nf_false (hB56 : AsB56) (hexp : ∀ x : X, x ^ 2 = 1) {G K₁ K₂ :
     have hc₁ := (n6_le_or_commute hq₁ hK₁H hHG hKn₁ hGn hJG hJn).resolve_left h1
     have hc₂ := (n6_le_or_commute hq₂ hK₂H hHG hKn₂ hGn hJG hJn).resolve_left h2
     refine hB.2.1 (d391nf_pGroup_eq_bot hexp hirr hB.2.2.1.isPGroup fun m hm b hb => ?_)
-    exact (d391nf_comm_sup (fun k hk => hc₁ k hk b (hBJ hb)) (fun k hk => hc₂ k hk b (hBJ hb))
+    exact (k2_comm_sup (fun k hk => hc₁ k hk b (hBJ hb)) (fun k hk => hc₂ k hk b (hBJ hb))
       m hm).symm
   have hK₂J : K₂ ≤ J := by
     rcases hKJ with h | h
@@ -205,8 +157,8 @@ theorem d391nf_false (hB56 : AsB56) (hexp : ∀ x : X, x ^ 2 = 1) {G K₁ K₂ :
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hJG).2 (B6.le_normalizer_ffJ G))
     rw [hQ] at this
     exact le_bot_iff.1 this
-  have hJsqtk : IsQuotientOfSQTKTC ↥J := n6_isQuotientOfSQTK_of_le hJG hsq
-  have hb53 : B53Hyp J := ⟨hQJ, (InternalSec.ffJ_ffJ _).symm, n6_b53_clause hJsqtk⟩
+  have hJsqtk : IsQuotientOfSQTKTC ↥J := isQuotientOfSQTK_of_le_aux hJG hsq
+  have hb53 : B53Hyp J := ⟨hQJ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm, n6_b53_clause hJsqtk⟩
   have hcases := hB56 X hexp J hJne hb53
   have hF₁ : quasithinGenFitting J = K₁ :=
     n6_genFitting_eq_of_b56Cases hq₁ hK₁H hHJ hKn₁ (fun j hj m hm => hGn j (hJG hj) m hm)
@@ -215,18 +167,13 @@ theorem d391nf_false (hB56 : AsB56) (hexp : ∀ x : X, x ^ 2 = 1) {G K₁ K₂ :
     n6_genFitting_eq_of_b56Cases hq₂ hK₂H hHJ hKn₂ (fun j hj m hm => hGn j (hJG hj) m hm)
       (hcommV hq₂ hKn₂) hcases
   have h12 : K₁ = K₂ := hF₁.symm.trans hF₂
-  exact InternalSec.not_commute_of_isQuasisimple hq₁ fun a ha b hb => hcomm a ha b (h12 ▸ hb)
+  exact not_commute_of_isQuasisimple1527d hq₁ fun a ha b hb => hcomm a ha b (h12 ▸ hb)
 
 end Main
 
 section Sec
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem d391nf_conj_mem_centSec {V Z : Subgroup W} {g k : MulAut W} (hgV : g ∈ stabSub V)
-    (hgZ : g ∈ stabSub Z) (hk : k ∈ centSec V Z) : g * k * g⁻¹ ∈ centSec V Z :=
-  CFSG.Quasithin.StabLat.conj_mem_centSec hgV hgZ hk
 
 theorem d391nf_sec (hB56 : AsB56) (hexp : ∀ w : W, w ^ 2 = 1)
     {G₀ N₁ N₂ : Subgroup (MulAut W)} {V Z : Subgroup W} (hGV : G₀ ≤ stabSub V)
@@ -291,9 +238,9 @@ theorem d391nf_sec (hB56 : AsB56) (hexp : ∀ w : W, w ^ 2 = 1)
     intro U hU
     rw [hKK, hKK'] at hU
     exact hirrSec.2 U ((isInv_iff _ _).2 hU) bot_le le_top
-  have hsq' : IsQuotientOfSQTKTC ↥ρ.range := isQuotientOfSQTK_range_aux ρ hsq
+  have hsq' : IsQuotientOfSQTKTC ↥ρ.range := n1_isQuotientOfSQTK_range ρ hsq
   rw [← B5.range_secHom G₀ hGV hGZ] at hFF
-  exact d391nf_false hB56 (Bridge.sec_sq_eq_one hexp V Z) hq₁' hq₂' hcomm'
+  exact d391nf_false hB56 (CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp V Z) hq₁' hq₂' hcomm'
     (Subgroup.map_le_range ρ _) (Subgroup.map_le_range ρ _) hGn htG' hs₁ hs₂ hirr' hsq' hFF
 
 end Sec
@@ -328,7 +275,7 @@ theorem d391NotFFTop_of_b56 (hL38 : D3L38) (hB56 : AsB56) :
     exact lt_irrefl _ (lt_of_lt_of_le hVlt h1)
   have hconj : ∀ g ∈ Mp ⊔ T, ∀ c ∈ centSec V (V ⊓ fixV Mp),
       g * c * g⁻¹ ∈ centSec V (V ⊓ fixV Mp) := fun g hg c hc =>
-    d391nf_conj_mem_centSec (hGV hg) (hGC hg) hc
+    n1_conj_mem_centSec (hGV hg) (hGC hg) hc
   have htG : t ∈ Mp ⊔ T := (le_sup_right : T ≤ Mp ⊔ T) htT
   have hLtC : L ≤ centSec V (V ⊓ fixV Mp) → conjAutSub t L ≤ centSec V (V ⊓ fixV Mp) := by
     intro h x hx

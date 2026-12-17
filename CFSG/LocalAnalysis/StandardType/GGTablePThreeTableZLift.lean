@@ -67,7 +67,7 @@ theorem tableZ_lift_cube
     simp only [e6RootParams, map_prod, map_zpow]
   have hd : baseChangeGL E.subtype (rootDiagUnit Tag.E6 (e6RootParams uE)) =
       rootDiagUnit Tag.E6 (e6RootParams u) := by
-    rw [baseChangeGL_rootDiagUnit, hpar]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hpar]
   have hxE : baseChangeGL ιE y = wE * rootDiagUnit Tag.E6 (e6RootParams uE) * wE⁻¹ := by
     apply baseChangeGL_injective (τ := Tag.E6) E.subtype
     rw [hbcι y, map_mul, map_mul, map_inv, hwEbc, hd]

@@ -69,7 +69,7 @@ theorem t_mem_TH [Finite G] : t ∈ TH := by
     sup_le hH.TH_le (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
   have := hH.TH_max _ hle hp le_sup_left
   rw [← this]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem t_mem_S [Finite G] : t ∈ S := hH.sylow.TH_le hH.t_mem_TH
 

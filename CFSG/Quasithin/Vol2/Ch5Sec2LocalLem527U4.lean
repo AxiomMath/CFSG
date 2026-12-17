@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.U4ParYAmalgam
 public import CFSG.Quasithin.Background.F1AmalgamRestrict
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Am
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -121,7 +123,7 @@ theorem stmt5_2_7_U4_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
     (U4Par.exists_embedding (Or.inr ⟨Y₀, inferInstance, ι, hY₀, hι, hidx⟩)).1
   have hψ₀ : Function.Injective (ι.comp e.toMonoidHom) := hι.comp e.injective
   have hidx₀ : (ι.comp e.toMonoidHom).range.index ≤ 2 := by
-    rw [F431.U42.Am.range_comp_mulEquiv, hidx]
+    rw [range_comp_mulEquiv, hidx]
   obtain ⟨ψ, hψ, hrange, hU⟩ := U4V.exists_adapted hK' hψ₀ hidx₀ hpair.1
   rw [← hrange] at hidx₀ hU
   have hm : 2 ≤ m := by
@@ -140,7 +142,7 @@ theorem stmt5_2_7_U4_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
         Group.isSolvable_of_surjective (f := (isoφ2 Φ).symm.toMonoidHom) (isoφ2 Φ).symm.surjective
       exact hL₂ns (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKG₂)
         (Subgroup.inclusion_injective hKG₂))
-  have hpair' := U4V.isYAmalgamPair_swap hpair
+  have hpair' := F431.yamPair_symm hpair
   have s1a : ∀ g : ↥(sec52G1 M L H B K), (g : G) ∈ L → ((isoφ1 Φ g : ↥Mh₁) : Yh) ∈ ψ.range :=
     fun g hg => perfectCore_le_of_index_le_two hidx₀ Mh₁
       ((mem_perfectCore_iff_of_equiv (isoφ1 Φ) g).mp (by rw [hG1core]; exact hg))
@@ -283,7 +285,7 @@ theorem stmt5_2_7_U4_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
     fin_cases i₁ <;> fin_cases i₂
     · exact absurd rfl hne
     · exact U4Par.isYAmalgamPair_parP_parP2 hK'
-    · exact U4V.isYAmalgamPair_swap (U4Par.isYAmalgamPair_parP_parP2 hK')
+    · exact F431.yamPair_symm (U4Par.isYAmalgamPair_parP_parP2 hK')
     · exact absurd rfl hne
   have Ψ : (RankTwoAmalgam.ofSubgroups G₁' G₂').Iso
       (RankTwoAmalgam.ofSubgroups (P i₁) (P i₂)) :=
@@ -292,7 +294,7 @@ theorem stmt5_2_7_U4_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact)
         (F431.U42.Am.ofSubgroupsCongr (hMP Mh₁ i₁ hM₁R) (hMP Mh₂ i₂ hM₂R))
         (F431.U42.Am.isoSymm (F431.U42.Am.ofSubgroupsMapInj ψ hψ (P i₁) (P i₂))))
   refine ⟨by omega, hSLK, ?_⟩
-  exact ⟨hypSU hK' 2 0, inferInstance, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hY₀,
+  exact ⟨hypSU hK' 2 0, inferInstance, LieModel.of_mulEquiv e.symm hY₀,
     hypUnitriangular hK' 2 0, P i₁, P i₂, hpairP, ⟨Ψ⟩⟩
 
 end CFSG.Quasithin.H13

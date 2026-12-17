@@ -64,11 +64,6 @@ open CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K] [Fintype K]
 
-omit [Fintype K] in
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {A : GL (Fin n) K} (hA : A ∈ StatedSL n K) :
-    (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
 end Group
 
 end CFSG.OddStandard.AltStdFaithful

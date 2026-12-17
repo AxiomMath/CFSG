@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Classification
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Extraspecial.InvariantSubgroups
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Extraspecial.PlusType
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 

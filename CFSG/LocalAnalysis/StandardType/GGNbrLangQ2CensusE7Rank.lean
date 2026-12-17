@@ -13,25 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley
 
 
-private theorem q2cE7_conj_injective {R : Type*} [Group R] (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  intro x y hxy
-  have h1 : MulAut.conj (x⁻¹ * y) = 1 := by
-    rw [map_mul, map_inv, hxy, inv_mul_cancel]
-  have hmem : x⁻¹ * y ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro r
-    have h2 : MulAut.conj (x⁻¹ * y) r = r := by
-      rw [h1]; rfl
-    rw [MulAut.conj_apply] at h2
-    calc r * (x⁻¹ * y) = ((x⁻¹ * y) * r * (x⁻¹ * y)⁻¹) * (x⁻¹ * y) := by rw [h2]
-      _ = (x⁻¹ * y) * r := by group
-  rw [hZ, Subgroup.mem_bot] at hmem
-  have hyx : y = x := by
-    calc y = x * (x⁻¹ * y) := by group
-      _ = x := by rw [hmem, mul_one]
-  exact hyx.symm
-
 theorem q2c_E7_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .E7) (hp : p.Prime)
     (hp2 : p ≠ 2) (hsplit : LargeEvenSplit p lab) (hpd : p ∣ d) :
     LargeEvenLabelAll lab (fun R _ I _ =>
@@ -53,7 +34,7 @@ theorem q2c_E7_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .E7) (h
   have hZ : Subgroup.center (TableBExc.RecipeGroup .E7 K) = ⊥ :=
     TableBExc.center_recipeGroup_eq_bot .E7 K
   let f : TableBExc.RecipeGroup .E7 K →* MulAut (TableBExc.RecipeGroup .E7 K) := MulAut.conj
-  have hf : Function.Injective f := q2cE7_conj_injective hZ
+  have hf : Function.Injective f := conj_injective_of_center_bot hZ
   have hArange : A ≤ f.range := fun a ha => TableBExc.idImage_subset_inn_E7 K (hAI a ha)
   let A₀ : Subgroup (TableBExc.RecipeGroup .E7 K) := A.comap f
   have hcardA₀ : Nat.card A₀ = Nat.card A := by

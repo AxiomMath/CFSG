@@ -1405,7 +1405,7 @@ public theorem proposition_1_c
   let F : Subgroup G := (twoPrimeResidual L).map L.subtype
   let NL : Subgroup G := N.map L.subtype
   let CX : Subgroup G := L ⊓ Q
-  rcases proposition_1_a H D Q K V W Q0 S Q1 X t s hsec hX_ne hX_le_V with
+  rcases proposition_1_a_restricted_action_obligation H D Q K V W Q0 S Q1 X t s hsec hX_ne hX_le_V with
     ⟨hA1X, hcore_mem, hNL_le⟩
   rcases proposition_4_b HX DX QX tX hA1X with ⟨pX, hpX, _hpX_unique⟩
   let sX : L := pX.1

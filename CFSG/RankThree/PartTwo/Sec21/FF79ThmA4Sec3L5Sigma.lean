@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Sigma2
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Defs
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmA4Sec3L4Data
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Esimple6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -102,7 +104,7 @@ theorem sec35_sigma_core {b : G} {U U₂ : Subgroup G} (hb : b ∈ Nor U) (hb3 :
     rw [← hπσ, h1]
     rfl
   have hord : orderOf (g' ^ m) = 2 := orderOf_eq_prime hσ2 hσne
-  have hg'nor : g' ∈ Nor (U₂.subgroupOf (CenS U)) := L41.mem_nor_of_forall hg'P
+  have hg'nor : g' ∈ Nor (U₂.subgroupOf (CenS U)) := StandardType.GGFF.mem_nor_of_conj_mem hg'P
   have hσnor : g' ^ m ∈ Nor (U₂.subgroupOf (CenS U)) := Subgroup.pow_mem _ hg'nor m
   refine ⟨((g' ^ m : ↥(CenS U)) : G), ?_, ?_, (g' ^ m).2, ?_⟩
   · rw [Subgroup.orderOf_coe]

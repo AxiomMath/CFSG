@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutFpf
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,11 +11,8 @@ open Subgroup
 
 variable {S : Type} [Group S]
 
-theorem center_map_eq (α : MulAut S) : (center S).map α.toMonoidHom = center S := by
-  simp
-
 @[expose] noncomputable def centerAut (α : MulAut S) : MulAut (S ⧸ center S) :=
-  quotAut α (center S) (center_map_eq α)
+  quotAut α (center S) (map_center_aut α)
 
 theorem centerAut_mk (α : MulAut S) (g : S) :
     centerAut α (QuotientGroup.mk g) = QuotientGroup.mk (α g) := rfl
@@ -44,6 +42,6 @@ theorem centerAut_pow (α : MulAut S) (n : ℕ) : centerAut (α ^ n) = centerAut
 
 theorem centerAut_fpf [Finite S] (ρ : MulAut S) (hρ : ρ ^ 3 = 1)
     (hfpf : ∀ g : S, ρ g = g → g = 1) (v : S ⧸ center S) (hv : centerAut ρ v = v) : v = 1 := by
-  exact quotAut_fpf ρ hρ hfpf (center S) (center_map_eq ρ) v hv
+  exact quotAut_fpf ρ hρ hfpf (center S) (map_center_aut ρ) v hv
 
 end CFSG.OddStandard.SmallF3.HarrisU33.Outside

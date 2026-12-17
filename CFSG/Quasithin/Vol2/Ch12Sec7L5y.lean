@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5x
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Vol2.Ch10SecG31H
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,7 +69,7 @@ theorem pCoreOf_Hs
 theorem V1_le_N (h1222 : Stmt12_2_2) :
     V1 T L V ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
   ((inf_le_left : V1 T L V ≤ V).trans (s.V_le_Gz h1222)).trans
-    (centralizer_le_normalizer_zpowers z)
+    (ggCentralizer_le_normalizer_zpowers z)
 
 theorem card_tilde_V1
     (h1222 : Stmt12_2_2) : Nat.card ↥(tildeOf (Subgroup.zpowers z) (V1 T L V)) = 2 := by
@@ -93,7 +94,7 @@ theorem comm_mem_V1
   obtain ⟨r, hrN, hrR, hre⟩ := S127.Mod.mem_autOn'.1 ha
   have h1 : u * v * u⁻¹ = r * v * r⁻¹ := by
     have := congrArg (fun f : MulAut ↥V => ((f ⟨v, hv⟩ : ↥V) : G)) hre
-    simp only [S127.Mod.conjAct_val] at this
+    simp only [SimsF5.tr_conjAct_apply] at this
     exact this.symm
   have h2 := s.R1_comm_mem h1222 hrR hv
   rw [← h1] at h2
@@ -102,7 +103,7 @@ theorem comm_mem_V1
   exact Subgroup.inv_mem _ h2
 
 theorem V_le_N (h1222 : Stmt12_2_2) : V ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-  (s.V_le_Gz h1222).trans (centralizer_le_normalizer_zpowers z)
+  (s.V_le_Gz h1222).trans (ggCentralizer_le_normalizer_zpowers z)
 
 theorem tmk_mem_Ht (h1222 : Stmt12_2_2) {v : G} (hv : v ∈ V) :
     tmk (Subgroup.zpowers z) ⟨v, s.V_le_N h1222 hv⟩ ∈ Ht T L V z :=
@@ -147,7 +148,7 @@ theorem mem_ker_phiV
   · intro h1
     refine ⟨V_le_H714 T L V z v.2, fun u hu => ?_⟩
     have huN : u ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-      (s.U_le_T h1222).1.trans (s.le_cent.trans (centralizer_le_normalizer_zpowers z)) hu
+      (s.U_le_T h1222).1.trans (s.le_cent.trans (ggCentralizer_le_normalizer_zpowers z)) hu
     have hw : secMk (Subgroup.normalizer (Subgroup.zpowers z : Set G)) (Subgroup.zpowers z)
         ⟨u, huN⟩ ∈ Ut T L V z := secMk_mem_secImg hu
     have h2 := congrArg (fun f : MulAut ↥(Ut T L V z) => ((f ⟨_, hw⟩ : ↥(Ut T L V z)) : Gt z)) h1

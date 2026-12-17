@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MTr
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Vol2.Ch3E213MP3B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -34,11 +37,6 @@ theorem pow_eq_one_of_pow_two_mul {y : Y} {n k : ℕ} (hn : orderOf y = n) (hodd
   have h2 : n ∣ k := Nat.Coprime.dvd_of_dvd_mul_left
     (Nat.coprime_comm.1 (Nat.coprime_two_left.2 hodd)) h1
   exact orderOf_dvd_iff_pow_eq_one.1 (hn ▸ h2)
-
-omit [Finite Y] in
-theorem isElementaryAbelian_of {A : Subgroup Y} (hc : ∀ x ∈ A, ∀ z ∈ A, x * z = z * x)
-    (h2 : ∀ x ∈ A, x * x = 1) : CFSG.IsElementaryAbelian 2 A :=
-  CFSG.IsElementaryAbelian.two_of_forall_mul_self hc h2
 
 theorem dihedral_data {K₁ S B E : Subgroup Y} {a y : Y} {ℓ b : ℕ}
     (hEc : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x) (hE2 : ∀ e ∈ E, e * e = 1) (haE : a ∈ E)
@@ -117,22 +115,22 @@ theorem dihedral_data {K₁ S B E : Subgroup Y} {a y : Y} {ℓ b : ℕ}
       intro z hz
       rcases hz with hz | hz
       · rw [hz]
-        exact mem_sup_left haE
+        exact Subgroup.mem_sup_left haE
       · rw [Set.mem_singleton_iff.mp hz]
         have h1 : y * a ∈ CFSG.conjugate E x := by
           rw [← hconj]
-          refine mem_conjugate.mpr ?_
+          refine GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_
           have e : x * ((y ^ m)⁻¹ * a * y ^ m) * x⁻¹ = a := by rw [hxm]; group
           rw [e]
           exact haE
         have h2 : y = y * a * a := by rw [mul_assoc, ha2, mul_one]
         rw [h2]
-        exact mul_mem (mem_sup_right h1) (mem_sup_left haE)
+        exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left haE)
     · intro z hz
-      have hz' : x * z * x⁻¹ ∈ E := mem_conjugate.mp hz
+      have hz' : x * z * x⁻¹ ∈ E := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hz
       have e : z = x⁻¹ * (x * z * x⁻¹) * x := by group
       rw [e]
-      have hxL : x ∈ F ⊔ A := mem_sup_left hxF
+      have hxL : x ∈ F ⊔ A := Subgroup.mem_sup_left hxF
       exact mul_mem (mul_mem (inv_mem hxL) (hEFA hz')) hxL
   have hzaF : zpowers a ≤ F := zpowers_le.mpr haF
   have hEF : E ⊓ F = zpowers a := by
@@ -148,7 +146,7 @@ theorem dihedral_data {K₁ S B E : Subgroup Y} {a y : Y} {ℓ b : ℕ}
   have hcardEAF : Nat.card ((E ⊔ A) ⊓ F : Subgroup Y) = 2 := by
     rw [sup_eq_left.mpr hAE, hEF, hza2]
   have hza2g : IsPGroup 2 (zpowers a) := fun z => ⟨1, Subtype.ext (by
-    rcases eq_one_or_eq_of_mem_zpowers ha2 z.2 with h | h <;> simp [h, ha2, pow_two])⟩
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 z.2 with h | h <;> simp [h, ha2, pow_two])⟩
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 2 (zpowers a) F := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
     refine ⟨hzaF, hza2g, ?_⟩
@@ -176,7 +174,7 @@ theorem dihedral_data {K₁ S B E : Subgroup Y} {a y : Y} {ℓ b : ℕ}
     refine le_antisymm (fun z hz => ?_)
       (sup_le (inf_le_inf_left _ le_sup_left) (le_inf hX le_sup_right))
     obtain ⟨hzX, hzL⟩ := mem_inf.1 hz
-    obtain ⟨l, hl, c, hc, rfl⟩ := H13.QRC.exists_mul_of_mem_sup_of_commute hFA hzL
+    obtain ⟨l, hl, c, hc, rfl⟩ := mem_sup_of_comm hFA hzL
     have hlX : l ∈ X := by
       have := X.mul_mem hzX (X.inv_mem (hX hc))
       rwa [mul_inv_cancel_right] at this
@@ -208,7 +206,7 @@ theorem dihedral_data {K₁ S B E : Subgroup Y} {a y : Y} {ℓ b : ℕ}
     rw [hayk, ← mul_inv_rev, ← pow_add] at hc
     exact pow_eq_one_of_pow_two_mul hy hodd
       (pow_eq_one_of_isPGroup hO2B hy hodd (by simpa using inv_mem hc))
-  refine ⟨hFA, hFAb, mem_sup_left hxF, hL, ⟨eD⟩, hcardEAF, hsyl, hzaF, hcore, hO2F, hO2a, ?_, ?_⟩
+  refine ⟨hFA, hFAb, Subgroup.mem_sup_left hxF, hL, ⟨eD⟩, hcardEAF, hsyl, hzaF, hcore, hO2F, hO2a, ?_, ?_⟩
   · rw [hsupinf S (hAE.trans hES), hSF]
   · rw [hsupinf B (hAE.trans (hEB.trans (map_subtype_le _))), hBF]
 

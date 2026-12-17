@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.J4Count.FixCEBase
 
 public import Certificates.Kernel.J4Count.FixCEEltBase1
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 @[expose] public section
 
@@ -14,7 +15,7 @@ namespace CertificateChecks.KernelJ4Count.FixCE
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier CFSG.Sporadic.J4Schreier.NoComp MulAction
 open CFSG.Sporadic.SmallF2 (toVecD)
 open CFSG.Sporadic.GLQ CFSG.KC.J4FixCE CFSG.KD.J4FixCE
-open CFSG.KC.J4FixC (nth codeL toI walkK letM sN)
+open CFSG.KC.J4FixC (nth codeL toI walkK letM)
 open CFSG.KC.J4Q (vecJ mulJ)
 open CFSG.KD.J4Q (c rm one A B Bi)
 open CertificateChecks.KernelSporSch CertificateChecks.KernelJ4Count
@@ -38,29 +39,29 @@ section W77
 theorem letter_inv_smul_ab (k s : ℕ) :
     (letter a b (codeL k))⁻¹ • toRow (toVecD 112 s) =
       toRow (toVecD 112 (vecJ rm s (letM A A B Bi k))) := by
-  have ha := rep_a matFacts
-  have hb := rep_b matFacts
+  have ha := rep_a KernelJ4Q.matFacts
+  have hb := rep_b KernelJ4Q.matFacts
   rw [letM_eq']
   rcases k with _ | _ | _ | k
   · have e : letter a b (codeL 0) = a := by simp [letter, codeL]
     rw [e, inv_smul_toRow ha]
     change toRow (toVecD 112 (CFSG.Sporadic.SmallF2.Native.vecMulN 112 An.1 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4InvP.pA.1.1, J4InvP.pA.1.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4InvP.pA.1.1, J4InvP.pA.1.2]
     rfl
   · have e : letter a b (codeL 1) = a⁻¹ := by simp [letter, codeL]
     rw [e, inv_smul_toRow (rep_invP ha)]
     change toRow (toVecD 112 (CFSG.Sporadic.SmallF2.Native.vecMulN 112 An.2 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4InvP.pA.2.1, J4InvP.pA.2.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4InvP.pA.2.1, J4InvP.pA.2.2]
     rfl
   · have e : letter a b (codeL 2) = b := by simp [letter, codeL]
     rw [e, inv_smul_toRow hb]
     change toRow (toVecD 112 (CFSG.Sporadic.SmallF2.Native.vecMulN 112 Bn.1 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4InvP.pB.1.1, J4InvP.pB.1.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4InvP.pB.1.1, J4InvP.pB.1.2]
     rfl
   · have e : letter a b (codeL (k + 3)) = b⁻¹ := by simp [letter, codeL]
     rw [e, inv_smul_toRow (rep_invP hb), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
     change toRow (toVecD 112 (CFSG.Sporadic.SmallF2.Native.vecMulN 112 Bn.2 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4InvP.pB.2.1, J4InvP.pB.2.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4InvP.pB.2.1, J4InvP.pB.2.2]
 
 theorem walk_ab : ∀ (w : List ℕ) (s : ℕ),
     (signedWord a b (toI w))⁻¹ • toRow (toVecD 112 s) =
@@ -74,7 +75,7 @@ theorem walk_ab : ∀ (w : List ℕ) (s : ℕ),
       simp [signedWord, toI]
     rw [e, mul_inv_rev, mul_smul, letter_inv_smul_ab, walk_ab w]
     change _ = toRow (toVecD 112 (CFSG.KC.Enum.strictN _ (walkK _ _ _ _ _ w)))
-    rw [sN]
+    rw [CFSG.KS.QMdlK.strictN_q]
 
 theorem ptR_77 : m77⁻¹ • v = ptR 77 := by
   rw [v, walk_ab, ptR, Nat.eq_of_beq_eq_true p77]

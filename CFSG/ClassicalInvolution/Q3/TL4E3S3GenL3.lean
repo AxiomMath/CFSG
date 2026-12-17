@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenDefs
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GL
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269Sec
 public import CFSG.Goldschmidt.Steps.Rank2List
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -33,7 +34,7 @@ end E3S3Gen
 theorem e3S3GenL3_proved : E3S3GenL3 := by
   intro X _ _ hsimp p f hp hp2 hl t s ht hs htN hsN hts hne
   have := hsimp
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   obtain ⟨K, _, _, hK, ⟨e⟩, -⟩ := E3C269.exists_psl3_equiv hl
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   exact E3S3Gen.sup_centralizer_eq_top_of_normal e

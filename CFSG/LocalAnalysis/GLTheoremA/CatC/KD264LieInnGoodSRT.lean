@@ -7,6 +7,7 @@ public import CFSG.LieType.SeitzGeneration.ExcVacuousTits
 public import CFSG.RankThree.PartOne.SEITZX.ReeSplit
 public import CFSG.Quasithin.Vol2.KGFactInspOutDer
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzCyc.ReeG2Outer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,7 +50,7 @@ theorem innGoodAt_reeG2 {m : ℕ} (hv : (TauCeti.LieTypeIndex.reeG2 m).Valid) {p
     mem_inner_of_mem_innAutDerived_of_outPNice hout (hDle hβ) (hD.2 β hβ)
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
     conj_injective_of_mulEquiv e
-      (conj_injective_of_center_eq_bot (ReeTag.center_reeGamma_G2_eq_bot hX))
+      (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (ReeTag.center_reeGamma_G2_eq_bot hX))
   exact (false_of_inner_plane_of_no_plane hinj
     (fun F hF hFc => no_plane_cat_reeG2 hv hp hp3 F hF hFc) hD hcard hDi).elim
 

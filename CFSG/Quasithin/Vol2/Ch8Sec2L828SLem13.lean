@@ -181,7 +181,7 @@ theorem s828_lemma13 {T L I _H : Subgroup G} {h : G} {k : ℕ}
     intro x hx
     have hx1 := hconj x hx
     have hx2 := hconj x⁻¹ (LU.inv_mem hx)
-    refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · rw [B6.mem_conjSub] at hy ⊢
       have h1 := (Subgroup.mem_normalizer_iff.mp (hXV hx1) _).mp hy
       have e : h⁻¹ * (x * y * x⁻¹) * h =

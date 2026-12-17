@@ -2,6 +2,7 @@ module
 
 public import CFSG.Perm.ChainSpec
 public import Certificates.Data.CFSGNative.J1.Prim
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -60,12 +61,6 @@ theorem getElem!_set!_true {D : Array Bool} {m l : ℕ} (h : (D.set! m true)[l]!
   · have hl' : ¬l < (D.set! m true).size := by simpa using hl
     rw [getElem!_neg _ l hl'] at h
     exact absurd h (by decide)
-
-theorem replicate_getElem!_false {k l : ℕ} : (Array.replicate k false)[l]! = false := by
-  by_cases hl : l < (Array.replicate k false).size
-  · rw [getElem!_pos _ l hl, Array.getElem_replicate]
-  · rw [getElem!_neg _ l hl]
-    rfl
 
 theorem derRun_sound {n k l0 i : ℕ} {lab : Array ℕ} {imgs : Array (Array ℕ)} (L : Set ℕ)
     (h0 : l0 ∈ L) (hi : i ∈ L)
@@ -126,12 +121,12 @@ theorem isPreprimitive_of_primOK [MulAction.IsPretransitive G (Fin n)] {letters 
       D.imgs[l]! = treeImg n T0 letters D.reps[l]! ∧
       (l = D.lab[0]! ∨ derOK n k D.lab[0]! l D.lab D.imgs D.ders[l]! = true) := by
     intro l hl
-    have := (allIn_eq_true.1 hper) l (Nat.zero_le _) hl
+    have := (KS.PK.mth_allIn_iff.1 hper) l (Nat.zero_le _) hl
     simpa only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Bool.or_eq_true, and_assoc]
       using this
   have hpts' : ∀ p < n, D.lab[p]! < k ∧ inTree D.subs[D.lab[p]!]! p = true := by
     intro p hp
-    have := (allIn_eq_true.1 hpts) p (Nat.zero_le _) hp
+    have := (KS.PK.mth_allIn_iff.1 hpts) p (Nat.zero_le _) hp
     simpa only [Bool.and_eq_true, decide_eq_true_eq] using this
   have hsubF : ∀ l < k, TreeFacts n D.subs[l]! lv lG D.reps[l]! := fun l hl =>
     treeOK_facts hrep (hper' l hl).2.2.2.1
@@ -198,7 +193,7 @@ theorem isPreprimitive_of_primOK [MulAction.IsPretransitive G (Fin n)] {letters 
     show D.lab[(D.imgs[j]!)[w]!]! ∈ L
     rw [← himg j hj ⟨w, hw⟩]
     exact hp) D.ders[lab y]!
-  exact hsound _ ((allIn_eq_true.1 hd.2) (lab p) (Nat.zero_le _) (hpts' p.val p.isLt).1)
+  exact hsound _ ((KS.PK.mth_allIn_iff.1 hd.2) (lab p) (Nat.zero_le _) (hpts' p.val p.isLt).1)
 
 end Cert
 

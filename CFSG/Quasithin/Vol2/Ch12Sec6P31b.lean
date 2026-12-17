@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31a
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33t
 public import CFSG.Quasithin.EmptyFaithful.S152XA5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -16,9 +19,6 @@ variable {G : Type} [Group G]
 section Simple
 
 variable {Q : Type*} [Group Q]
-
-theorem isSimpleGroup_alt5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-  alternatingGroup.isSimpleGroup (by simp)
 
 theorem not_comm_alt5 : ¬ ∀ a b : ↥(alternatingGroup (Fin 5)), a * b = b * a := fun h =>
   absurd (h ⟨swap 0 1 * swap 1 2, Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩
@@ -65,12 +65,6 @@ theorem exists_card_three {X : Subgroup Q} (e : ↥X ≃* alternatingGroup (Fin 
   · rintro _ ⟨y, -, rfl⟩
     exact (e.symm y).2
   · rw [Subgroup.card_map_of_injective hfi, Nat.card_zpowers, hc3]
-
-theorem card_mulAut_alt5 : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-      (by norm_num))), Nat.card_perm, Nat.card_fin]
-  rfl
 
 end Simple
 
@@ -191,7 +185,7 @@ theorem conjSub_mem_pair' {T L V : Subgroup G} (hH : Hyp126 G T L V) {V₁ Vp H 
   have hsK₂ := isSimple_star_conjSub e₁ (hTH ht₀)
   have hsX := isSimple_star_conjSub e₁ (hTH ht)
   have hKK₂ : K ≠ conjSub t₀ K := fun he =>
-    ht₀K (L1233.mem_normalizer_of_conjSub_eq he.symm)
+    ht₀K (mem_normalizer_of_conjSub_eq152 he.symm)
   have hc12 := L1233.commute_star hKc hK₂c hKK₂ hsK hsK₂
   have hcX1 := L1233.commute_star hXc hKc hne1 hsX hsK
   have hcX2 := L1233.commute_star hXc hK₂c hne2 hsX hsK₂
@@ -259,7 +253,7 @@ theorem commute_pair {T V L V₁ Vp H K : Subgroup G} (h918 : HypF918 T V L V₁
   have := isSimpleGroup_alt5
   have hsK : IsSimpleGroup ↥(star H K) := e₁.isSimpleGroup
   have hKK₂ : K ≠ conjSub t₀ K := fun he =>
-    ht₀K (L1233.mem_normalizer_of_conjSub_eq he.symm)
+    ht₀K (mem_normalizer_of_conjSub_eq152 he.symm)
   have hc := L1233.commute_star h918.K_cComp (L1233.conjSub_mem_cComp h918.K_cComp (hTH ht₀))
     hKK₂ hsK (isSimple_star_conjSub e₁ (hTH ht₀))
   exact ⟨hc, inf_eq_bot_of_commute hsK (not_comm_of_mulEquiv e₁) hc⟩
@@ -384,10 +378,6 @@ end Pair
 section BorelA5
 
 variable {Q : Type*} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem card_of_alt5 {X : Subgroup Q} (e : ↥X ≃* alternatingGroup (Fin 5)) : Nat.card X = 60 :=
-  (Nat.card_congr e.toEquiv).trans S152X.card_A5G
 
 theorem card_sylow_of_alt5 {X S : Subgroup Q} (e : ↥X ≃* alternatingGroup (Fin 5))
     (hS : QuasithinUnique.IsSylowTwoOf S X) : Nat.card S = 4 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJPoints
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJProj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJSyl
+import Certificates.Kernel.Fi22Flag.Sound
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_pt_of_image_mem
   have hcard : Nat.card {y : CFSG.Sporadic.Fi22.J //
       y ∈ CFSG.Sporadic.Fi22.D ∧ y ∈ (S : Subgroup CFSG.Sporadic.Fi22.J)} ≤
       Nat.card {i : Fin 23 // i ≠ 0} := by
-    refine (card_D_inter_sylow_le S).trans ?_
+    refine (CertificateChecks.KernelFi22Flag.card_D_sylow_le S).trans ?_
     rw [Nat.card_eq_fintype_card]
     exact le_of_eq (by decide)
   obtain ⟨⟨i, hi⟩, hfi⟩ := (hinj.bijective_of_nat_card_le hcard).2
@@ -166,3 +167,16 @@ theorem fi23_frame :
       exact hSi i
 
 end CFSG.EvenSporadicStandard.TwoFi22
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
+open Subgroup
+open CFSG.Sporadic.Fi23
+open CFSG.EvenSporadicStandard.TwoFi22.FrameJ
+
+public theorem piC_fjQ_mem {a : Fin 23} (ha : a ≠ 0) : piC (fjQ a) ∈ CFSG.Sporadic.Fi22.D := by
+  rw [fjQ_eq_ofStar ha]
+  exact piC_ofStar_mem_D _
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch

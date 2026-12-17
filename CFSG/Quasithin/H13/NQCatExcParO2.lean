@@ -27,6 +27,7 @@ public import CFSG.Quasithin.Background.A3Structure36BStar
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -138,7 +139,7 @@ theorem perfectCore_eq_bot_g2
       (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := K) 2).1)
   refine perfectCore_eq_bot_of_map_equiv e ?_
   refine perfectCore_eq_bot_of_parabolic hU₀ G2_residualOvergroupsAt (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine perfectCore_eq_bot_subgroupOf_of (parabolicSubgroup_le_adjointGroup _ _ _) ?_
   rcases G2.fin_two_cases (g2Index j) with h | h
   · rw [h]
@@ -187,7 +188,7 @@ theorem perfectCore_eq_bot_d4
       _ ≤ 2 ^ (3 * f) := Nat.pow_le_pow_right (by norm_num) (by omega)
   refine perfectCore_eq_bot_of_map_equiv e ?_
   refine perfectCore_eq_bot_of_parabolic hU₀ (triality_residualOvergroupsAt σ) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine perfectCore_eq_bot_subgroupOf_of (graphFixedParabolic_le _ _ _ _) ?_
   have hcases : ∀ i : Fin TwistTag.D4.foldedTag.rank, i = D4.fa0 ∨ i = D4.fa1 := by decide
   rcases hcases (d4Index j) with h | h
@@ -224,7 +225,7 @@ theorem perfectCore_eq_bot_f4
   obtain ⟨hF0, hF1⟩ := F4.largeReeParabolicFacts a K ha hK
   refine perfectCore_eq_bot_of_map_equiv e ?_
   refine perfectCore_eq_bot_of_parabolic hU₀ (large_Ree_residualOvergroupsAt hK) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine perfectCore_eq_bot_subgroupOf_of (reeParabolic_le F4 K a _) ?_
   rw [reeParabolic_singleton (t := F4) (K := K) (a := a)]
   rcases hcases (f4Index j) with h | h

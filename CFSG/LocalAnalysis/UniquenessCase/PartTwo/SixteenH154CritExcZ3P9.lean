@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGapFourConj
 import CFSG.RankThree.PartTwo.Sec14.Item148Res8ONProofImg
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -90,7 +92,7 @@ theorem s16h_z3_exists_elem_nine {W : Type} [CommGroup W] [Finite W]
     have h := pow_card_eq_one' (G := L) (x := ⟨x, hx⟩)
     rw [hL] at h
     exact congrArg (fun z : L => (z : MulAut W)) h
-  have hLy : IsElemAbelian 3 (Subgroup.zpowers y) := isElemAbelian_zpowers hy3
+  have hLy : IsElemAbelian 3 (Subgroup.zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3
   have hcomm : ∀ a ∈ L, ∀ b ∈ Subgroup.zpowers y, a * b = b * a := by
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -110,7 +112,7 @@ theorem s16h_z3_exists_elem_nine {W : Type} [CommGroup W] [Finite W]
   have hEcard : Nat.card E = 9 := by
     have h1 : Nat.card ↥(L ⊔ Subgroup.zpowers y) *
           Nat.card ↥(L ⊓ Subgroup.zpowers y) = Nat.card L * Nat.card (Subgroup.zpowers y) :=
-      CFSG.LocalAnalysis.ComponentInitial.card_sup_mul_card_inf_of_commute hcomm
+      card_sup_mul_card_inf_of_forall_commute hcomm
     rw [h_inf, hL, hzy_card] at h1
     simpa using h1
   have hEA : E ≤ A := sup_le hLA (Subgroup.zpowers_le.mpr hyA)

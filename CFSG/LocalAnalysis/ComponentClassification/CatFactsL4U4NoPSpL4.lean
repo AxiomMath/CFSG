@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4NoPSpOrth
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerTL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DarbouxL
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -75,7 +76,7 @@ theorem noPSp_L4 (h : Hyp52 H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActi
     exact hcard
   have hJ'eq : J' = J₀ F := eq_J₀ hF' hJk hJp' hcard'
   have hU : HasUnipotents J' := by rw [hJ'eq]; exact hasUnipotents_J₀ hF'
-  have hsimp : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_center_eq_bot' h.isQuasisimple_K hZ
+  have hsimp : IsSimpleGroup (OddBar h.K) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h.isQuasisimple_K hZ
   have hsK : s ∣ Nat.card (OddBar h.K) := hsJ.trans (card_subgroup_dvd_card _)
   set τ := actW h hKa ⟨w, hwW⟩ with hτdef
   have hττ : τ = oddBarConj h.K ⟨w, hw⟩ := rfl
@@ -92,11 +93,11 @@ theorem noPSp_L4 (h : Hyp52 H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActi
   set M' := M.map e'.toMonoidHom with hM'
   have hM'fix : ∀ x ∈ M', α x = x := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [hα, mulAut_congr_apply', MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply, hττ,
+    rw [hα, congr_apply', MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply, hττ,
       hMfix y hy]
   have hcardM : 2 * Nat.card M = (p ^ f) ^ 4 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1) := by
     rw [(ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hM)).2.2.1 rfl]
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hM)).2.2.1 rfl]
     exact two_mul_ordBC_two (hp.odd_of_ne_two hp2).pow
   have hcardM' : 2 * Nat.card M' =
       Nat.card F ^ 4 * (Nat.card F ^ 2 - 1) * (Nat.card F ^ 4 - 1) := by
@@ -122,7 +123,7 @@ theorem noPSp_L4 (h : Hyp52 H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActi
   have hback : ∀ z : OddBar h.K, α (e' z) = e' z → τ z = z := by
     intro z hz
     apply e'.injective
-    rw [hα, mulAut_congr_apply', MulEquiv.symm_apply_apply] at hz
+    rw [hα, congr_apply', MulEquiv.symm_apply_apply] at hz
     exact hz
   set g := e'.symm (LinearFlag.proj 4 F g₀) with hg
   set x := e'.symm (LinearFlag.proj 4 F (g₀ * h₁ * g₀⁻¹)) with hx

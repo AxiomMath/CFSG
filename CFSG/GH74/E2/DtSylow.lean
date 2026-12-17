@@ -4,6 +4,7 @@ public import CFSG.RankThree.Asc83Table.GL23
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.QuaternionCoordinateEquiv
 public meta import Mathlib
 public import Certificates.Certificate5009
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -15,9 +16,6 @@ section Q8Facts
 
 private theorem q8_center : ∀ x : QuaternionGroup 2,
     (∀ y, x * y = y * x) ↔ (x = 1 ∨ x = QuaternionGroup.a 2) := by decide
-
-private theorem q8_sq : ∀ x : QuaternionGroup 2, x ≠ 1 → x ≠ QuaternionGroup.a 2 →
-    x * x = QuaternionGroup.a 2 := by decide
 
 private theorem q8_exists_out : ∀ w : QuaternionGroup 2, w ≠ 1 → w ≠ QuaternionGroup.a 2 →
     ∃ y, y ≠ 1 ∧ y ≠ QuaternionGroup.a 2 ∧ y ≠ w ∧ y ≠ w⁻¹ := by decide

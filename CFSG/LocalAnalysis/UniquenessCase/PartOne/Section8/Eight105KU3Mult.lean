@@ -9,7 +9,6 @@ import CFSG.GH74.Generic.GKFCover
 import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -29,6 +28,7 @@ import CFSG.GH74.GLS.Classes
 import CFSG.GH74.Generic.Certificates
 import CFSG.GH74.Statements
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -135,7 +135,7 @@ theorem eq_bot_of_isU3_quotient
   have hXperf : commutator X = ⊤ :=
     commutator_eq_top_of_closure_pow_three_eq_top Z hZ3 hgen hperfQuot.commutator_eq_top
   have hgcd : Nat.gcd 3 (2 ^ f + 1) = 1 := by
-    have hmod : 2 ^ f % 3 = 1 := CFSG.two_pow_mod_three_of_even heven
+    have hmod : 2 ^ f % 3 = 1 := two_pow_mod_three_even heven
     have hnot : ¬ 3 ∣ 2 ^ f + 1 := by
       rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hmod]
       norm_num

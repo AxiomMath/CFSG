@@ -1,9 +1,11 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1AutCheck
 public import CFSG.Sporadic.Schreier.Co1Chain
 public import CFSG.Sporadic.Schreier.Co1StabFix
 public import CFSG.GroupActions.AutomorphismStabilizerPermutation
+import Certificates.Kernel.SporSch.Co1.Aut
+import Certificates.Kernel.SporSch.Co1.Full2135Base
+public import Certificates.Certificate2130
 
 public section
 
@@ -18,7 +20,7 @@ theorem stab_tower_facts :
     Native.stabDag.2.2 = true ∧ Native.stabDag.1.length = 85 ∧
     Native.vTowerOK Native.stabColsT Data.stabTowerBase Data.stabTowerGens
       Data.stabTowerSizes = true := by
-  have h := stab_tower_check
+  have h := CertificateChecks.KernelSporSch.Co1Aut.tower
   simp only [Native.stabTowerCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -56,15 +58,10 @@ theorem card_stabH_ge :
   rw [hp] at h
   exact h
 
-theorem card_GA_eq : Nat.card GA = 4157776806543360000 := by
-  have h := CFSG.Sporadic.SmallF2.card_lvl CFSG.Sporadic.Co1.co1Facts (i := 0) (Nat.zero_le _)
-  rw [CFSG.Sporadic.SmallF2.lvl_zero CFSG.Sporadic.Co1.co1Facts, Subgroup.card_top] at h
-  exact h.trans (by decide)
-
 theorem co1X_eq_kOrbit :
     co1X = kOrbit GA (stabVecOf 0) := by
   have hz := stabVecOf_mem_X (k := 0) (by norm_num)
-  rw [← gaOrbit_two] at hz ⊢
+  rw [← CFSG.Sporadic.Co1Schreier.full_orbit_two] at hz ⊢
   exact (kOrbit_eq_of_mem hz).symm
 
 theorem mem_co1X_smul
@@ -183,7 +180,7 @@ theorem stabilizer_eq :
     exact Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup GA xz)
   have horbit : Nat.card (MulAction.orbit GA xz) = 98280 := by
     rw [MulAction.orbit_eq_univ GA xz, Nat.card_coe_set_eq, Set.ncard_univ, card_co1X_type]
-  rw [horbit, card_GA_eq] at horb
+  rw [horbit, card_GA] at horb
   have hs : Nat.card (MulAction.stabilizer GA xz) = 42305421312000 := by omega
   have hH : Nat.card (stabH.subgroupOf GA) = Nat.card stabH :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe stabH_le_GA).toEquiv
@@ -284,12 +281,6 @@ theorem tauX_of_not_mem
   unfold tauX
   simp only [h, ↓reduceDIte]
 
-theorem vec24_add_self (q : Vec24) : q + q = 0 := funext fun i => by
-  show q i + q i = 0
-  generalize q i = z
-  revert z
-  decide
-
 theorem tauX_involutive :
     Function.Involutive tauX := by
   intro y
@@ -298,7 +289,7 @@ theorem tauX_involutive :
       rw [tauX_of_mem h]
       exact z_add_mem h
     apply Subtype.ext
-    rw [tauX_of_mem h', tauX_of_mem h, ← add_assoc, vec24_add_self, zero_add]
+    rw [tauX_of_mem h', tauX_of_mem h, ← add_assoc, CertificateChecks.KernelSporSch.Co1Full2135.add_self, zero_add]
   · rw [tauX_of_not_mem h, tauX_of_not_mem h]
 
 @[expose] noncomputable def tauPerm :
@@ -345,14 +336,14 @@ theorem nonlin_facts :
     Data.nonlinVecs.foldl (fun s w => s ^^^ Native.act Native.aR w) 0 = 11752856 ∧
     Native.tauOf (Native.stabOrb 3) (Native.act Native.aR (Native.stabVec 0 ^^^ Native.stabVec 3)) =
       15263478 := by
-  have h := nonlin_check
+  have h := CertificateChecks.KernelSporSch.Co1Aut.nonlin
   simp only [Native.nonlinCheck, Native.nonlinCheckOf, Bool.and_eq_true, beq_iff_eq,
     List.all_eq_true, decide_eq_true_eq, Bool.not_eq_true', and_assoc] at h
   exact h
 
 theorem co1X_eq_enum :
     co1X = enumSet (Native.fullOrb 2) (Native.fullSize 2) :=
-  gaOrbit_two.symm.trans (gaOrbit_root (k := 2) (by norm_num))
+  CFSG.Sporadic.Co1Schreier.full_orbit_two.symm.trans (gaOrbit_root (k := 2) (by norm_num))
 
 theorem mem_X61_iff
     {u : ℕ} (hu : u < 2 ^ 24) :
@@ -622,3 +613,31 @@ theorem pointwise_Co2_automorphism_stabilizer_trivial
     exact this
 
 end CFSG.Sporadic.Co1Schreier
+
+end
+
+namespace CertificateChecks.KernelCo1Seven
+open CFSG.Sporadic.Co1Schreier
+set_option maxRecDepth 400000
+
+public theorem val_seven : (Nat.card ↥GA).factorization 7 = 2 := by
+  rw [CFSG.Sporadic.Co1Schreier.card_GA]
+  have e : (4157776806543360000 : ℕ) = 7 ^ 2 * 84852587888640000 := by norm_num
+  rw [e, Nat.factorization_mul (by positivity) (by positivity), add_apply,
+    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
+
+end CertificateChecks.KernelCo1Seven
+
+namespace CertificateChecks.KernelCo1Five
+open CFSG.Sporadic.Co1Schreier
+set_option maxRecDepth 400000
+
+public theorem val_five : (Nat.card ↥GA).factorization 5 = 4 := by
+  rw [CFSG.Sporadic.Co1Schreier.card_GA]
+  have e : (4157776806543360000 : ℕ) = 5 ^ 4 * 6652442890469376 := by norm_num
+  rw [e, Nat.factorization_mul (by positivity) (by positivity), add_apply,
+    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
+
+end CertificateChecks.KernelCo1Five

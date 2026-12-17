@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4O
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114NotF
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -65,14 +70,6 @@ theorem noncentralTwoChiefFactorsInO2_of_simple (hs : IsSimpleGroup (O2Q K))
   · have hA := le_pCoreOf_of_simple hs hKf.2.1 hAK hKA fun hle => hAeq (le_antisymm hAK hle)
     exact (not_le_of_gt hBA) (hA.trans hOB)
 
-omit [Finite G] in
-theorem isSubnormal_sup_of_le_normalizer (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
-    IsSubnormal K (K ⊔ T) :=
-  IsSubnormal.step le_sup_left
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer hTK))
-    (IsSubnormal.refl _)
-
 theorem commutator_reducedAggregate_ne_bot_of_simple (hs : IsSimpleGroup (O2Q K))
     (hKf : quasithinIsFaithfulLocal T K) (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
     ⁅reducedAggregate (K ⊔ T), K⁆ ≠ ⊥ := by
@@ -85,12 +82,6 @@ theorem commutator_reducedAggregate_ne_bot_of_simple (hs : IsSimpleGroup (O2Q K)
   rw [eq_bot_iff, ← hb]
   exact Subgroup.commutator_mono (A7.le_reducedAggregate_of_isTwoReducedIn hW) le_rfl
 
-omit [Finite G] in
-theorem conjClosure_eq_of_le_normalizer' (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
-    conjClosure K T = K :=
-  le_antisymm (conjClosure_le fun _t ht k hk =>
-    (Subgroup.mem_normalizer_iff.mp (hTK ht) k).mp hk) (le_conjClosure K T)
-
 theorem exists_fsu_of_simple (hG : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b * a)
     (hqtke : quasithinIsQTKECat G) (hT : quasithinIsSylowTwo T)
     (hmax : quasithinIsMaximalLocal T K) (hKf : quasithinIsFaithfulLocal T K)
@@ -98,7 +89,7 @@ theorem exists_fsu_of_simple (hG : IsSimpleGroup G) (hna : ∃ a b : G, a * b �
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) (h323 : Stmt3_2_3) :
     ∃ V₀ : Subgroup G, IsIrrPlusIn K (reducedAggregate (K ⊔ T)) T V₀ ∧ FSU G T K V₀ := by
   obtain ⟨-, -, hI⟩ := h323 G T K hG hna hqtke hT hmax hKf hq
-  rw [conjClosure_eq_of_le_normalizer' hTK] at hI
+  rw [SBc2.conjClosure_eq_of_normalizes hTK] at hI
   obtain ⟨I, hIb⟩ := exists_irrPlusBase hKf.2.1
     (fun x hx => by rw [← pow_two]; exact (reducedAggregate_props _).1 x hx)
     (le_sup_left.trans (Lem3228.le_normalizer_reducedAggregate' _))
@@ -130,7 +121,7 @@ theorem false_of_orderFacts
     (hcardQ : Nat.card (O2Q K) = N) (hN : OrderFacts N) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨V₀, hV₀, hfsu⟩ := exists_fsu_of_simple hG hna hqtke hT hmax hKf hq hs hTK h323
-  have hKK : K = conjClosure K T := (conjClosure_eq_of_le_normalizer' hTK).symm
+  have hKK : K = conjClosure K T := (SBc2.conjClosure_eq_of_normalizes hTK).symm
   have hR : V₀ ≤ reducedAggregate (K ⊔ T) := hV₀.1
   have hKV₀ : K ≤ Subgroup.normalizer (V₀ : Set G) := hV₀.2.2.1
   have hne₀ : ¬ K ≤ Subgroup.centralizer (V₀ : Set G) := not_le_centralizer_of_isIrrPlusIn hV₀
@@ -153,17 +144,17 @@ theorem false_of_orderFacts
       · exact hN.card_SL3_ne hF ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · exact hN.card_statedSp_ne hF ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_alt 6 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
         exact hN.small.2.2.1 h1.symm
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_SL4_two] at h1
+        rw [card_SL_four_two] at h1
         exact hN.small.2.2.2.2.2.1 h1.symm
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_SL5_two] at h1
+        rw [card_sl_five_zmod_two] at h1
         exact hN.small.2.2.2.2.2.2 h1.symm
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_alt 7 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
         exact hN.small.2.2.2.2.1 h1.symm
   have hcard : Nat.card ↥(autOn K V₀) = N :=
@@ -188,36 +179,36 @@ theorem false_of_orderFacts
     · exact hN.card_statedSp_ne hF ((Nat.card_congr e.toEquiv).symm.trans hcard)
     · exact hN.card_G2_derived_ne hF ((Nat.card_congr e.toEquiv).symm.trans hcard)
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 5 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
       exact hN.small.1 h1.symm
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 7 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
       exact hN.small.2.2.2.2.1 h1.symm
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 6 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
       exact hN.small.2.2.1 h1.symm
     · have h1 := Nat.card_congr e.toEquiv
-      rw [hk, card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide] at h1
+      rw [hk, Vol2.Ch10.SecA.card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide] at h1
       exact (hN.pow k).1 h1
     · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (Subgroup.center ↥(autOn K V₀))
-      rw [hcard, hZ, Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)] at h1
+      rw [hcard, hZ, Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
       exact hN.small.2.2.2.1 h1
     · have h1 := Nat.card_congr e.toEquiv
       rcases hm with rfl | rfl
-      · rw [hk, card_SL4_two] at h1
+      · rw [hk, card_SL_four_two] at h1
         exact (hN.pow k).2.1 h1
-      · rw [hk, card_SL5_two] at h1
+      · rw [hk, card_sl_five_zmod_two] at h1
         exact (hN.pow k).2.2 h1
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_SL4_two] at h1
+      rw [card_SL_four_two] at h1
       exact hN.small.2.2.2.2.2.1 h1.symm
     · have h1 := Nat.card_congr e.toEquiv
-      rw [hk, card_SL5_two] at h1
+      rw [hk, card_sl_five_zmod_two] at h1
       exact (hN.pow k).2.2 h1
   ·
     obtain ⟨_, hcases⟩ := h329 G T K V₀ hfsu hKK hVeq ⟨hc, hFF⟩
@@ -239,7 +230,7 @@ theorem false_of_orderFacts
         inferInstance, hf, hF, ⟨e.symm⟩⟩
       obtain ⟨-, a', -, hf', hc'⟩ := CFSG.GH74.card_of_suzukiModel hSzM
       rw [hcard] at hc'
-      apply not_three_dvd_ordSuzuki (f := f) ⟨a', hf'⟩
+      apply LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow (f := f) ⟨a', hf'⟩
       rw [← hc']
       exact hN.three
     · rcases hl with hl | he

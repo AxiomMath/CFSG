@@ -75,7 +75,7 @@ theorem ggJoint_oneNode_pairing_conj {p : ℕ} [Fact p.Prime]
   intro i j
   rw [hC]
   cases i <;> cases j <;> simp only [Option.elim, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, hh', hα]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, hh', hα]
 
 theorem ggJoint_exists_added_not_mem (hExcl : LR6SmallRankExcl)
     (hJr : GGForkJr) (hPump : GGForkPumpOr) (hLB : GGLBalanceInput)
@@ -247,7 +247,7 @@ theorem ggJoint_exists_added_not_mem (hExcl : LR6SmallRankExcl)
         α (Sum.inr a) (h (Sum.inl j)) = 0 ∧ α (Sum.inl j) (h (Sum.inr a)) = 0 := by
       intro j
       have hc : CK (Sum.inr a) (Sum.inl j) = 0 :=
-        (l05nBL_cartan_eq_zero_iff hCK Sum.inr_ne_inl).mpr (hnoA j)
+        (l05nTn_cartan_eq_zero_iff hCK Sum.inr_ne_inl).mpr (hnoA j)
       have hc' : CK (Sum.inl j) (Sum.inr a) = 0 :=
         hCK.eq_zero_symm Sum.inl_ne_inr hc
       constructor

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.KGFactF618A
 public import CFSG.Quasithin.H13.KGFactF618C
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases11
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -100,7 +101,7 @@ theorem conclusion_caseThirteen
     CFSG.ComponentClassification.M12Cover.card_outer
   obtain ⟨_, -, hs⟩ := CFSG.Sporadic.Mathieu.fam_m12_simplicity
   have hnc : ∃ a b : ↥NativeSporadic.M12, a * b ≠ b * a :=
-    exists_ne_comm (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)
   have hinj : Function.Injective
       (MulAut.conj : ↥NativeSporadic.M12 →* MulAut ↥NativeSporadic.M12) := by
     rw [injective_iff_map_eq_one]

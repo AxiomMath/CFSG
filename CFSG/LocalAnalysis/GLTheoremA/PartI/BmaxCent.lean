@@ -21,14 +21,7 @@ theorem le_centralizer_of_mem {p : ℕ} {B : Subgroup G} {y : G} (hB : IsElemAbe
   Subgroup.mem_centralizer_iff.2 fun h hh => by
     rw [Set.mem_singleton_iff] at hh
     subst hh
-    exact isElemAbelian_commute hB hy hb
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {B : Subgroup G} (X : Subgroup G)
-    (hB : IsElemAbelian p B) : IsElemAbelian p (B.subgroupOf X) :=
-  isElemAbelian_of_forall (fun _a ha _b hb => Subtype.ext
-    (isElemAbelian_commute hB (Subgroup.mem_subgroupOf.1 ha) (Subgroup.mem_subgroupOf.1 hb)))
-    fun _x hx => Subtype.ext (hB.2 _ (Subgroup.mem_subgroupOf.1 hx))
+    exact RankThreeUC.S15.tiPair_comm hB hy hb
 
 theorem glaTwoLocalRank_le_pRank_of_isBmax {p : ℕ} (hp : p.Prime) {B : Subgroup G}
     (hB : GLAIsBmax p B) (X : Subgroup G) : GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B :=
@@ -43,7 +36,7 @@ theorem glaIsBmax_subgroupOf_centralizer {p : ℕ} (hp : p.Prime) {B : Subgroup 
   have hBX : B ≤ X := le_centralizer_of_mem hB.1 hy.1
   obtain ⟨T, hTX, hT2, hBT, hTB, -⟩ := hy.2.2
   have hT1 : T ≠ ⊥ := fun h => hTB (by rw [h]; exact Subgroup.commutator_bot_left B)
-  have hB'el : IsElemAbelian p (B.subgroupOf X) := isElemAbelian_subgroupOf X hB.1
+  have hB'el : IsElemAbelian p (B.subgroupOf X) := RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf X hB.1
   have hcardB' : Nat.card ↥(B.subgroupOf X) = Nat.card B :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBX).toEquiv
   have hT'ne : T.subgroupOf X ≠ ⊥ := fun h => hT1 (by
@@ -60,22 +53,6 @@ theorem glaIsBmax_subgroupOf_centralizer {p : ℕ} (hp : p.Prime) {B : Subgroup 
   have heq : GLATwoLocalRank p ↥X = GLATwoLocalRank p G :=
     le_antisymm (glaTwoLocalRank_subgroup_le hp X) (h2.trans h1)
   exact ⟨heq, hB'el, by rw [hcardB', heq]; exact hB.2.1, T.subgroupOf X, hT'ne, hT'2, hB'N⟩
-
-theorem glaPComponent_top_subgroupOf {p : ℕ} (hp : p.Prime) {X K : Subgroup G}
-    (hK : GLAPComponent p X K) : GLAPComponent p (⊤ : Subgroup ↥X) (K.subgroupOf X) := by
-  have hker : Nat.Coprime p (Nat.card ↥((⊤ : Subgroup ↥X) ⊓ X.subtype.ker)) := by
-    rw [top_inf_eq, Subgroup.ker_subtype, Subgroup.card_bot]
-    exact Nat.coprime_one_right p
-  have htop : (⊤ : Subgroup ↥X).map X.subtype = X :=
-    le_antisymm (by rintro _ ⟨y, -, rfl⟩; exact y.2) fun y hy => ⟨⟨y, hy⟩, Subgroup.mem_top _, rfl⟩
-  have hK' : GLAPComponent p ((⊤ : Subgroup ↥X).map X.subtype) K := by
-    rw [htop]
-    exact hK
-  obtain ⟨K₀, hK₀, hmap⟩ := exists_glaPComponent_map_eq hp X.subtype hker hK'
-  have hK₀eq : K₀ = K.subgroupOf X := by
-    rw [← hmap]
-    exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective K₀).symm
-  rwa [← hK₀eq]
 
 omit [Finite G] in
 theorem relIndex_normalizer_subgroupOf {X K B : Subgroup G} (hKX : K ≤ X) (hBX : B ≤ X) :

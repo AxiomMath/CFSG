@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D13
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,9 +24,9 @@ theorem exists_isSylowOf_le_of_mem (hΩ : Assumption41 Ω) {S : Subgroup G} (hS 
     {K₁ : Subgroup G} (hK₁ : K₁ ∈ Ω) : ∃ K R : Subgroup G, K ∈ Ω ∧ IsSylowOf 2 R K ∧ R ≤ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨R₁, hR₁⟩ := exists_isSylowOf 2 K₁
-  obtain ⟨S₀, hS₀, hRS₀⟩ := exists_isSylowOf_le hR₁.isPGroup (le_top : R₁ ≤ ⊤)
-  obtain ⟨k, -, hk⟩ := L26.IsSylowOf.exists_conj_mem hS hS₀
-  refine ⟨_, _, hΩ.conj_mem K₁ hK₁ k, isSylowOf_rightConjugate hR₁ k, fun y hy => ?_⟩
+  obtain ⟨S₀, hS₀, hRS₀⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hR₁.isPGroup (le_top : R₁ ≤ ⊤)
+  obtain ⟨k, -, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hS hS₀
+  refine ⟨_, _, hΩ.conj_mem K₁ hK₁ k, FourEight.isSylowOf_rightConjugate' hR₁ k, fun y hy => ?_⟩
   rw [mem_rightConjugate_iff] at hy
   have h1 := (hk _).mp (hRS₀ hy)
   have e : k⁻¹ * (k * y * k⁻¹) * k = y := by group
@@ -66,9 +67,9 @@ theorem MinCounter.mem_sec4W_of_isZInv (h22 : Asc76Lemma22) (hHall : HallDihedra
     hS.of_le (le_normalizer_sec4W hΩ.conj_mem S) le_top
   obtain ⟨J, hJ, T₀, V₀, hT₀, hV₀, htV, ht1, htt⟩ := id htZ
   have htP : IsPGroup 2 (zpowers t) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
-  obtain ⟨P, hP, htP'⟩ := exists_isSylowOf_le htP ((zpowers_le).mpr htW)
-  obtain ⟨n, hnN, hn⟩ := L26.IsSylowOf.exists_conj_mem hSN hP
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
+  obtain ⟨P, hP, htP'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le htP ((zpowers_le).mpr htW)
+  obtain ⟨n, hnN, hn⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hSN hP
   have ht'S : n⁻¹ * t * n ∈ S := (hn t).mp (htP' (mem_zpowers t))
   have ht'U : n⁻¹ * t * n ∉ U := by
     rw [← hWU]

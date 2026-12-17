@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Fi23.Tr.Orbit
+import Certificates.Kernel.Fi23T.Far
 
 public section
 
@@ -13,9 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem cs_ok :
     trCsOK orb dT biT cB tB = true := tr_parts.2.2.2.2.2.2.2.2.1
-
-theorem dom_ok' :
-    trDomOK orb dT biT cB tB trc.domW trc.ncW = true := tr_parts.2.2.2.2.2.2.2.1
 
 theorem row_ok :
     trRowOK orb trc.orb tdd tbi tB trc.rowInv = true :=
@@ -181,7 +179,7 @@ theorem exists_not_commute_idx
 theorem exists_not_commute_root
     {k : ℕ} (hk : k < 31671) (hkB : pBit tB k = false) :
     ∃ x ∈ trRoot, ¬ ((ptD23 ⟨k, hk⟩ : J) * x = x * ptD23 ⟨k, hk⟩) := by
-  obtain ⟨-, -, -, h1, h2, h3⟩ := trDomOK_spec dom_ok' hk hkB
+  obtain ⟨-, -, -, h1, h2, h3⟩ := trDomOK_spec dom_ok hk hkB
   exact exists_not_commute_idx hk h1 h2 h3
 
 theorem exists_not_commute
@@ -409,11 +407,11 @@ theorem phiT_get
     ap phiT[l]! m = trAct orb trc.orb tdd tbi xiGens[l]! m := by
   have hs : l < (xiGens.map fun g => (Array.ofFn (n := 137632) fun m =>
       UInt32.ofNat (trAct orb trc.orb tdd tbi g m.val))).size := by
-    rw [Array.size_map, xiGens_size]
+    rw [Array.size_map, CertificateChecks.KernelFi23T.xiGens_size]
     exact hl
   rw [phiT_eq, trPhi, getElem!_pos _ l hs, Array.getElem_map, ap_ofFn _ hm, UInt32.toNat_ofNat',
     Nat.mod_eq_of_lt ((trAct_lt hm).trans (by norm_num)),
-    getElem!_pos xiGens l (by rw [xiGens_size]; exact hl)]
+    getElem!_pos xiGens l (by rw [CertificateChecks.KernelFi23T.xiGens_size]; exact hl)]
 
 theorem xiConj_root
     {l : ℕ} (hl : l < 10) : xiConj (conjPt xiGens[l]!) xi24Root = xi24Root := by

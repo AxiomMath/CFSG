@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.S146C7
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
 public import CFSG.Quasithin.EmptyFaithful.S146B4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,26 +34,6 @@ theorem le_normalizer_conjSub {U : Subgroup G} (hsK : s ∈ Subgroup.normalizer 
   have e : s⁻¹ * (k * x * k⁻¹) * s = (s⁻¹ * k * s) * (s⁻¹ * x * s) * (s⁻¹ * k * s)⁻¹ := by group
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp (hKU hk') (s⁻¹ * x * s)
-
-theorem le_normalizer_of_forall_commute {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    X ≤ Subgroup.normalizer (Y : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    have : x * z * x⁻¹ = z := by rw [h x hx z hz]; group
-    rw [this]
-    exact hz
-  · intro hz
-    have h1 := h x⁻¹ (X.inv_mem hx) _ hz
-    have h3 : z = x * z * x⁻¹ := by
-      have h4 : z * x⁻¹ = (x * z * x⁻¹) * x⁻¹ := by
-        calc z * x⁻¹ = x⁻¹ * (x * z * x⁻¹) := by group
-          _ = (x * z * x⁻¹) * x⁻¹ := h1
-      exact mul_right_cancel h4
-    rw [h3]
-    exact hz
 
 theorem Sec8.mem_of_fixed_conjSub (h : Sec8 K Z U₁) (hsK : s ∈ Subgroup.normalizer (K : Set G))
     (hsZ : s ∈ Subgroup.normalizer (Z : Set G)) {u : G} (hu : u ∈ conjSub s U₁)
@@ -80,7 +64,7 @@ theorem Sec8.mem_of_fixed_sup (h : Sec8 K Z U₁) (hsK : s ∈ Subgroup.normaliz
   rcases h.irr (U₁ ⊓ U₂) (le_inf h.le hZU₂) inf_le_left hKD with hD | hD
   ·
     have hN : U₁ ≤ Subgroup.normalizer (U₂ : Set G) :=
-      le_normalizer_of_forall_commute fun x hx z hz =>
+      CFSG.q_normalizes_of_comm fun x hx z hz =>
         hcomm x (Subgroup.mem_sup_left hx) z (Subgroup.mem_sup_right hz)
     have hy' : y ∈ ((U₁ ⊔ U₂ : Subgroup G) : Set G) := hy
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at hy'
@@ -169,7 +153,7 @@ theorem Setting146.sec8_of_decomp (S : Setting146 G T M) {K U₁ U₂ : Subgroup
   have hsup : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ⊔ quasithinOmegaOneCenter T = U₁ ⊔ U₂ := hdec.sup
   have hUU : U₁ ≤ conjClosure (VZ T M) (mcOf T) ∧ U₂ ≤ conjClosure (VZ T M) (mcOf T) := by
     have h1 : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-      S145.commutator_le_of_le_normalizer hKU
+      commutator_le_left_of_le_normalizer hKU
     have h2 : U₁ ⊔ U₂ ≤ conjClosure (VZ T M) (mcOf T) := by
       rw [← hsup]
       exact sup_le h1 hZU
@@ -182,7 +166,7 @@ theorem Setting146.sec8_of_decomp (S : Setting146 G T M) {K U₁ U₂ : Subgroup
               exact Subgroup.one_mem _
             comm := fun a ha b hb => by
               have e : a * b * a⁻¹ * b⁻¹ = 1 := by
-                rw [isElemAbelian_comm hUab (hUU.1 ha) (hUU.1 hb)]
+                rw [StandardType.a8nr_comm_of_mem hUab (hUU.1 ha) (hUU.1 hb)]
                 group
               rw [e]
               exact Subgroup.one_mem _
@@ -203,7 +187,7 @@ theorem cComp_cases (h37 : A37ForSQTK) (S : Setting146 G T M)
   rcases c21 K hK with ⟨hper, -⟩ | ⟨⟨t, ht, htn, hper⟩, hL3⟩ | ⟨Kp, hKp, hKpK, -, -, hper, hL3, -⟩
   · exact Or.inl fun L hL => eq_of_le_cComp hK hL (hper ▸ hle L hL)
   · have hK' : conjSub t K ∈ cComp (mcOf T) := map_conj_mem_cComp hK (hTH ht)
-    refine Or.inr ⟨conjSub t K, hK', fun heq => htn (A38.map_conj_eq_iff.mp heq),
+    refine Or.inr ⟨conjSub t K, hK', fun heq => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp heq),
       cComp_subset_pair S.hyp.qtke S.hyp.simple S.hyp.nonabelian h37 hpc hK hK' hper, hL3⟩
   · exact Or.inr ⟨Kp, hKp, hKpK, cComp_subset_pair S.hyp.qtke S.hyp.simple S.hyp.nonabelian h37 hpc
       hK hKp hper, hL3⟩
@@ -235,7 +219,7 @@ theorem tilde_commutator_inf_eq_bot (S : Setting146 G T M) {K K' : Subgroup G}
     rw [← hdec.sup]
     exact le_sup_left
   have hcomm : ∀ x ∈ U₁ ⊔ U₂, ∀ y ∈ U₁ ⊔ U₂, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUel (sup_le hU₁ hU₂ hx) (sup_le hU₁ hU₂ hy)
+    StandardType.a8nr_comm_of_mem hUel (sup_le hU₁ hU₂ hx) (sup_le hU₁ hU₂ hy)
   have hKU₂ : K ≤ Subgroup.normalizer (U₂ : Set G) := by
     rw [hdec.conj]
     exact le_normalizer_conjSub hsK hSec.KU

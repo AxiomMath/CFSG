@@ -9,28 +9,6 @@ namespace CFSG.Quasithin.H13.Prop329.Alt7
 
 open CFSG.Quasithin CFSG.Quasithin.G6
 
-theorem toAdd_allOnes_zpow (k : ℤ) (i : Fin 7) :
-    Multiplicative.toAdd (G6.allOnes 7 ^ k) i = (k : ZMod 2) := by
-  rw [toAdd_zpow]
-  simp [G6.allOnes]
-
-theorem altDn_ker_eq_bot : (FFModel.altDn 7).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 7) ⊓ G6.coreMod 7 = ⊥
-  rw [eq_bot_iff]
-  rintro x ⟨hx1, hx2⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx1
-  have hx2 : G6.allOnes 7 ^ k ∈ G6.coreMod 7 := hx2
-  rw [G6.mem_coreMod] at hx2
-  simp only [toAdd_allOnes_zpow, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at hx2
-  have hk : (k : ZMod 2) = 0 := by
-    have h7 : (7 : ZMod 2) = 1 := by decide
-    rwa [nsmul_eq_mul, Nat.cast_ofNat, h7, one_mul] at hx2
-  rw [Subgroup.mem_bot]
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_allOnes_zpow, hk]
-  rfl
-
 @[expose] def s01 : Equiv.Perm (Fin 7) := Equiv.swap 0 1
 
 theorem s01_mul_self : s01 * s01 = 1 := Equiv.swap_mul_self 0 1
@@ -83,7 +61,7 @@ variable {W : Type*} [CommGroup W] {Λ : Subgroup (MulAut W)}
 theorem isFFModule_normalizer (h : AlternatingNatural Λ ⊤ ⊥ 7) :
     IsFFModule (Subgroup.normalizer (Λ : Set (MulAut W))) := by
   obtain ⟨π, hπ⟩ := h
-  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap altDn_ker_eq_bot hπ
+  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap QuasithinUnique.B42A57.altDn7_ker hπ
   have hfi : Function.Injective f := by
     rw [injective_iff_map_eq_one]
     intro u hu

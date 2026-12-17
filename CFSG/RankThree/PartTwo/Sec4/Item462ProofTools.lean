@@ -13,6 +13,10 @@ import CFSG.RankThree.Coprime.PlaneCoreCentralizesComponent
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.Milestones.LC_GL_local_rank_bounds
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item422Proof
 
 public section
 
@@ -26,29 +30,11 @@ section Hyperplane
 
 variable {G : Type*} [Group G]
 
-theorem disjoint_zpowers_of_pow_three {H : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
-    (hxH : x ∉ H) : Disjoint H (Subgroup.zpowers x) := by
-  rw [Subgroup.disjoint_def]
-  intro y hyH hyx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hyx
-  have hx3' : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-  rw [zpow_eq_zpow_emod k hx3'] at hyH ⊢
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk <;> rw [hk] at hyH ⊢
-  · exact zpow_zero x
-  · exact absurd (by simpa using hyH) hxH
-  · exfalso
-    apply hxH
-    have h1 : x = (x ^ (2 : ℤ)) ^ (2 : ℤ) := by
-      rw [← zpow_mul, show (2 : ℤ) * 2 = 1 + 3 by norm_num, zpow_add, hx3', mul_one, zpow_one]
-    rw [h1]
-    exact H.zpow_mem hyH 2
-
 theorem card_sup_zpowers_of_not_mem {B : Subgroup G} {a : G} (haZ : a ∈ Subgroup.center G)
     (ha3 : orderOf a = 3) (haB : a ∉ B) :
     Nat.card (B ⊔ Subgroup.zpowers a : Subgroup G) = Nat.card B * 3 := by
   have hdisj : Disjoint B (Subgroup.zpowers a) :=
-    disjoint_zpowers_of_pow_three (by rw [← ha3]; exact pow_orderOf_eq_one a) haB
+    disjoint_zpowers (by rw [← ha3]; exact pow_orderOf_eq_one a) haB
   have hN : Subgroup.zpowers a ≤ Subgroup.normalizer (B : Set G) :=
     (Subgroup.zpowers_le.mpr haZ).trans ((Subgroup.center_le_centralizer _).trans
       (Subgroup.centralizer_le_normalizer _))
@@ -122,14 +108,6 @@ end Hyperplane
 
 section Core
 
-theorem commutatorElement_mul_of_mem_center {H : Type*} [Group H] (g u w : H)
-    (hw : w ∈ Subgroup.center H) : ⁅g, u * w⁆ = ⁅g, u⁆ := by
-  have h1 := Subgroup.mem_center_iff.mp hw g⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  have h2 : g * (u * w) * g⁻¹ * (u * w)⁻¹ = g * u * (w * g⁻¹) * w⁻¹ * u⁻¹ := by group
-  rw [h2, ← h1]
-  group
-
 theorem centralizer_mul_of_mem_center {H : Type*} [Group H] (b z : H)
     (hz : z ∈ Subgroup.center H) :
     Subgroup.centralizer ({b * z} : Set H) = Subgroup.centralizer ({b} : Set H) := by
@@ -172,15 +150,6 @@ theorem mem_thetaQuotCentralizer_iff_mk {G : Type} [Group G] [Finite G] {L : Sub
     rw [h2]
     exact inv_mem h
 
-
-theorem sectionFourHyp_component_of_largePrime (h1 : Item4_1LargePrime) {G : Type} [Group G]
-    [Finite G] (hS4 : SectionFourHyp G) {K : Subgroup (G ⧸ aschbacherSolvableCore 3 G)}
-    (hK : IsComponent K) : SectionFourHyp K := by
-  set e := comapQuotientEquiv (aschbacherSolvableCore 3 G) K
-  have hq := CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hK.1
-  exact Census.sectionFourHyp_of_mulEquiv e (Item41Narrow.sectionFourHyp_section h1 hS4 _ _
-    (fun h => three_not_dvd_card_aschbacherSolvableCore
-      (h.trans (Item41Narrow.card_subgroupOf_dvd _ _))) hq)
 
 theorem exists_thetaComponent_of_le_commutator (h45 : Item4_5) (h41 : Item4_1LargePrime)
     (hKF : KFacts.OutFixCentralThreeAbelian46Rank) {G : Type} [Group G] [Finite G]
@@ -345,7 +314,7 @@ theorem exists_thetaComponent_of_le_commutator (h45 : Item4_5) (h41 : Item4_1Lar
     have hXL : ⁅inSubgroup (aschbacherSolvableCore 3)
         (Subgroup.centralizer ({ρ b'} : Set (G ⧸ N))), B'.map ρ⁆ ≤
         Subgroup.normalizer ((L.map ρ : Subgroup (G ⧸ N)) : Set (G ⧸ N)) :=
-      commutator_le_normalizer_of_components
+      PartOne.S8.commutator_normalizes_component
         (fun K hK => (Subgroup.map_mono hB'A).trans (hAK K hK)) hK
     have h := (Coprime.nonfaithful_plane_local_core_product_centralizes_component
       Nat.prime_three hBbE hBbcard (Subgroup.mem_map_of_mem ρ hb') hρb'1 hK hXL hne).1
@@ -394,7 +363,7 @@ theorem exists_thetaComponent_of_le_commutator (h45 : Item4_5) (h41 : Item4_1Lar
     ext y
     induction y using QuotientGroup.induction_on with
     | H l =>
-      rw [hact x l (L.normalizerMonoidHom ⟨x, hxN⟩ l) (normalizerMonoidHom_apply_coe hxN l),
+      rw [hact x l (L.normalizerMonoidHom ⟨x, hxN⟩ l) (StandardType.GGRootNorm.coe_normalizerMonoidHom hxN l),
         thetaQuotMulAut_mk]
   have hAut : autThetaQuot A L = act.range := by
     ext σ
@@ -443,20 +412,20 @@ theorem exists_thetaComponent_of_le_commutator (h45 : Item4_5) (h41 : Item4_1Lar
       rcases CFSG.LocalCores.distinct_components_commute hK₁ hK₂ with h | h
       · exact absurd h hK₁₂
       · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    exact hKF K₁ (sectionFourHyp_component_of_largePrime h41 hS4 hK₁) hK₁.1
+    exact hKF K₁ (Item41Narrow.sectionFourHyp_component h41 hS4 hK₁) hK₁.1
       ((pRank_top_le_localRank_of_le_centralizer hK₂.1 hKcL).trans hrankX)
   have hX := thetaAlpha_autIn_ne_bot_of_fixComm hKFX KFacts.kpSz hθX hKX hcbZ hcb3 hBb
     hBcard9 hBZX hABZX (fun u hu huC => mem_map_of_maximal hmax _
       three_not_dvd_card_aschbacherSolvableCore hu huC) hAK hK hfaith hQ
   have hα : thetaAlpha 3 ((autThetaQuot A L).subgroupOf (autThetaQuot ⊤ L)) ≠ ⊥ := by
-    rw [← thetaAlpha_subgroupOf_map_ne_bot_iff' (MulAut.congr η),
+    rw [← Sec13.thetaAlpha_subgroupOf_map_ne_bot_iff (MulAut.congr η),
       map_autThetaQuot_eq_autIn hL η hη, map_autThetaQuot_eq_autIn hL η hη,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
     exact hX
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hAiff⟩ :=
     theta_component_quotient_structure Nat.prime_three hL
   have hVN : V ≤ Subgroup.normalizer (L : Set G) :=
-    (hAiff V).mpr (hVX.trans (commutator_le_normalizer_of_components hAK hK))
+    (hAiff V).mpr (hVX.trans (PartOne.S8.commutator_normalizes_component hAK hK))
   have hVC : ¬ V ≤ thetaQuotCentralizer L := by
     intro hle
     apply hVK

@@ -78,14 +78,4 @@ theorem linear_selected_maximal_local_elimination
       · exact hK ⟨L, hmax, hf, hq, h5⟩
   exact ⟨fun h => key (Or.inl h), fun h => key (Or.inr h)⟩
 
-theorem five_large_linear_local_quotient_elimination
-    (hprod : LinearSelectedNaturalConfigurationProducer) (G : Type) [Group G] [Finite G]
-    (T L : Subgroup G) (hsimple : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a)
-    (hqtke : QuasithinUnique.quasithinIsQTKECat G) (hT : quasithinIsSylowTwo T)
-    (hex : ¬ QT13Excluded G) (hmax : quasithinIsMaximalLocal T L)
-    (hf : quasithinIsFaithfulLocal T L) (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) :
-    ¬ LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 4 2 1 ∧
-      ¬ LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 5 2 1 :=
-  linear_selected_maximal_local_elimination hprod G T L hsimple hnonab hqtke hT hex hmax hf hq
-
 end CFSG.Quasithin.H13

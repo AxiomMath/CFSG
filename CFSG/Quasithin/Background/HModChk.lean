@@ -28,10 +28,6 @@ theorem hasArr_mul {σ τ : Equiv.Perm (Fin 24)} {a b : Array ℕ} (hσ : HasArr
     (hτ : HasArr τ b) : HasArr (σ * τ) (cArr a b) := fun i => by
   rw [cArr_get a b i.2, Equiv.Perm.mul_apply, hσ, hτ]
 
-theorem perm_eq_of_hasArr {σ τ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : HasArr σ a)
-    (hτ : HasArr τ a) : σ = τ :=
-  Equiv.ext fun i => Fin.ext ((hσ i).trans (hτ i).symm)
-
 @[expose] def wArr (gs : List (Array ℕ)) : List ℕ → Array ℕ
   | [] => idArr
   | i :: w => cArr (gs.getD i idArr) (wArr gs w)
@@ -245,3 +241,49 @@ theorem card_maskSub {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, a < 2 ^ n) (hnd
     List.toFinset_card_of_nodup hinj, List.length_map, length_combos]
 
 end CFSG.Quasithin.H.ModChk
+
+end
+
+namespace CFSG.Quasithin.H153
+open scoped Matrix Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.ModChk
+
+public theorem toW_mem_maskSub_iff {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, a < 2 ^ n) {m : ℕ}
+    (hm : m < 2 ^ n) : toW n m ∈ maskSub n l ↔ m ∈ combos l := by
+  constructor
+  · rintro ⟨m', hm', e⟩
+    have : m' = m := toW_inj (combos_lt hl m' hm') hm e
+    rwa [← this]
+  · exact toW_mem_maskSub
+
+end CFSG.Quasithin.H153
+
+namespace CFSG.Quasithin.H13.Mat
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.ModChk
+
+public theorem maskSub_le_of_combos_r4s {n : ℕ} {L L' : List ℕ} (h : ∀ l ∈ L, l ∈ combos L') :
+    maskSub n L ≤ maskSub n L' := by
+  rintro _ ⟨m, hm, rfl⟩
+  exact toW_mem_maskSub (mem_of_combos (fun m => m ∈ combos L') (zero_mem_combos L')
+    (fun a b ha hb => xor_mem_combos L' ha hb) L h m hm)
+
+end CFSG.Quasithin.H13.Mat
+
+namespace CFSG.Quasithin.RonanH163
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.ModChk
+
+public theorem ch_maskSub_le (W' : Subgroup W10) (l : List ℕ) (hl : ∀ b ∈ l, toW 10 b ∈ W') :
+    maskSub 10 l ≤ W' := by
+  intro u hu
+  obtain ⟨m, hm, rfl⟩ := mem_maskSub.1 hu
+  exact mem_of_combos (fun a => toW 10 a ∈ W') (ch_zero_mem W') (ch_xor_closed W') l hl m hm
+
+end CFSG.Quasithin.RonanH163

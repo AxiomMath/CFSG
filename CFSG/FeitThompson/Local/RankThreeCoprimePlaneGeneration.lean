@@ -7,6 +7,8 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -26,11 +28,6 @@ theorem fixedPoints_comp_bot_subtype (ρ : E →* MulAut V) :
   rw [Subgroup.mem_bot] at hb
   simp [hb]
 
-theorem fixedPoints_comp_top_subtype (ρ : E →* MulAut V) :
-    FixedPoints.subgroup (ρ.comp (⊤ : Subgroup E).subtype).range V
-      = FixedPoints.subgroup ρ.range V := by
-  rw [MonoidHom.range_comp, Subgroup.range_subtype, MonoidHom.range_eq_map]
-
 theorem fixedPoints_comp_subtype_mono (ρ : E →* MulAut V) {B₁ B₂ : Subgroup E} (h : B₁ ≤ B₂) :
     FixedPoints.subgroup (ρ.comp B₂.subtype).range V
       ≤ FixedPoints.subgroup (ρ.comp B₁.subtype).range V := by
@@ -38,18 +35,10 @@ theorem fixedPoints_comp_subtype_mono (ρ : E →* MulAut V) {B₁ B₂ : Subgro
   rw [mem_fixedPoints_comp_subtype_iff] at hv ⊢
   exact fun b hb => hv b (h hb)
 
-private theorem isInvariantSubgroup_of_forall_apply_mem (h : ∀ b : E, ∀ v ∈ N, ρ b v ∈ N) :
-    IsInvariantSubgroup ρ N :=
-  isInvariantSubgroup_iff_forall_map_eq.2 fun b => le_antisymm
-    (by rintro x ⟨v, hv, rfl⟩; exact h b v hv)
-    (fun v hv => ⟨ρ b⁻¹ v, h b⁻¹ v hv, by
-      change ρ b (ρ b⁻¹ v) = v
-      rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]⟩)
-
 theorem isInvariantSubgroup_fixedPoints_comp_subtype [IsMulCommutative E] (ρ : E →* MulAut V)
     (B : Subgroup E) :
     IsInvariantSubgroup ρ (FixedPoints.subgroup (ρ.comp B.subtype).range V) := by
-  refine isInvariantSubgroup_of_forall_apply_mem fun b v hv => ?_
+  refine isInvariantSubgroup_of_forall fun b v hv => ?_
   rw [mem_fixedPoints_comp_subtype_iff] at hv ⊢
   intro d hd
   have h1 : ρ d (ρ b v) = ρ (d * b) v := by rw [map_mul]; rfl
@@ -75,21 +64,6 @@ theorem natCard_fixedPoints_restrictAut_comp_subtype_eq_natCard_inf
   rw [← hN.restrictAut_comp B.subtype, ← Subgroup.card_subtype N _,
     (hN.comp B.subtype).map_subtype_fixedPoints_restrictAut,
     fixedPoints_range_comp_subtype, ← fixedPoints_range_comp_subtype]
-
-private theorem natCard_comap_of_surjective {G H : Type*} [Group G] [Group H] [Finite G]
-    {f : G →* H} (hf : Function.Surjective f) (B : Subgroup H) :
-    Nat.card (B.comap f) = Nat.card B * Nat.card f.ker := by
-  have hfin : Finite H := Finite.of_surjective f hf
-  have hidx : B.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h1 : Nat.card (B.comap f) * B.index = Nat.card G := by
-    rw [← Subgroup.index_comap_of_surjective B hf]; exact Subgroup.card_mul_index _
-  have h2 : Nat.card f.ker * Nat.card H = Nat.card G := by
-    have h : f.ker.index = Nat.card H := by
-      rw [Subgroup.index_ker, MonoidHom.range_eq_top_of_surjective f hf, Subgroup.card_top]
-    rw [← h]; exact Subgroup.card_mul_index _
-  have h3 : Nat.card B * B.index = Nat.card H := Subgroup.card_mul_index _
-  refine Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hidx) ?_
-  rw [h1, ← h2, ← h3]; ring
 
 theorem natCard_subgroup_card_sq_mem [IsMulCommutative E] (hp : p.Prime) (hE : Nat.card E = p ^ 3)
     (hexp : ∀ x : E, x ^ p = 1) {a : E} (ha : a ≠ 1) :

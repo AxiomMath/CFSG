@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.TcK
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.TcNative
 public import CFSG.Certificates.Kernel.B3S3KSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -28,12 +29,6 @@ theorem memK_spec {N : Nat} {T : Nat → Nat} {A : Nat} (h : memK N T A = true) 
       exact ⟨i, by omega, e⟩
     · exact ⟨N, by omega, Nat.eq_of_beq_eq_true hb⟩
 
-theorem eqA_refl' (n : Nat) (t : Array Nat) : eqA n t t = true := by
-  unfold eqA
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem any_of_memK {n w N A : Nat} {c : ArrCert} {T : Nat → Nat} (hs : c.pts.size = N)
     (hp : ∀ i < N, c.pts[i]! = unpack n w (T i)) (h : memK N T A = true) :
     c.pts.toList.any (eqA n (unpack n w A)) = true := by
@@ -43,7 +38,7 @@ theorem any_of_memK {n w N A : Nat} {c : ArrCert} {T : Nat → Nat} (hs : c.pts.
   · rw [getElem!_pos c.pts i (by omega)]
     exact Array.getElem_mem_toList _
   · rw [hp i hi, ← e]
-    exact eqA_refl' _ _
+    exact B0SuzK.eqA_self _ _
 
 theorem memK_eq {n w N A : Nat} {c : ArrCert} {T : Nat → Nat} (hw : szOK n w = true)
     (hs : c.pts.size = N) (hp : ∀ i < N, c.pts[i]! = unpack n w (T i))
@@ -52,7 +47,7 @@ theorem memK_eq {n w N A : Nat} {c : ArrCert} {T : Nat → Nat} (hw : szOK n w =
   rw [toList_of hs hp, List.any_map]
   unfold memK
   rw [CFSG.KC.BfsPin.anyN_eq]
-  exact any_range_congr fun i hi => eqA_unpack' hw hA (hT i hi)
+  exact CertificateChecks.KernelS63.P4237.any_congr' fun i hi => eqA_unpack' hw hA (hT i hi)
 
 theorem tcOK_of_K {n w m ngQ ngK NQ NK NS X : Nat} {ps : List Nat} {x : Array Nat} {D : TcData}
     {cQ cK cS : ArrCert} {GQ CU CV GK R TQ TK : Nat → Nat} {sig : Nat → Nat → Nat}
@@ -91,7 +86,7 @@ theorem tcOK_of_K {n w m ngQ ngK NQ NK NS X : Nat} {ps : List Nat} {x : Array Na
     show eqA n (compA n (unpack n w (GQ i)) (unpack n w X))
       (compA n (unpack n w X) (unpack n w (GQ i))) = true
     rw [comp_unpack' hw (hGQ i hi) c2, comp_unpack' hw c2 (hGQ i hi),
-      eqA_unpack' hw (permB_pcomp hw (hGQ i hi) c2) (permB_pcomp hw c2 (hGQ i hi))]
+      eqA_unpack' hw (Wit3.permB_mul hw (hGQ i hi) c2) (Wit3.permB_mul hw c2 (hGQ i hi))]
     exact (Bool.and_eq_true_iff.1 (Orb.allN_iff.1 c5 i hi)).2
   have g7 : cQ.pts.toList.any (eqA n (unpack n w X)) = true := any_of_memK hsQ hpQ c6
   have g9 : (cK.pts.size * m == cQ.pts.size) = true := beq_iff_eq.2 (by
@@ -116,9 +111,9 @@ theorem tcOK_of_K {n w m ngQ ngK NQ NK NS X : Nat} {ps : List Nat} {x : Array Na
     intro j hj
     rw [CFSG.Monster.B.Co2.allLt_iff]
     intro k hk
-    have hc := permB_pcomp hw (permB_pinvS hw (hRp j hj)) (hRp k hk)
+    have hc := Wit3.permB_mul hw (Wit3.permB_inv hw (hRp j hj)) (hRp k hk)
     rw [hR.2 j hj, hR.2 k hk, CFSG.KC.BfsPin.invCand_PP (pp_of_permB hw (hRp j hj)),
-      comp_unpack' hw (permB_pinvS hw (hRp j hj)) (hRp k hk), memK_eq hw hsK hpK hTK hc]
+      comp_unpack' hw (Wit3.permB_inv hw (hRp j hj)) (hRp k hk), memK_eq hw hsK hpK hTK hc]
     have d := Orb.allN_iff.1 (Orb.allN_iff.1 c11 j hj) k hk
     rw [Bool.or_eq_true] at d ⊢
     rcases d with d | d
@@ -136,15 +131,15 @@ theorem tcOK_of_K {n w m ngQ ngK NQ NK NS X : Nat} {ps : List Nat} {x : Array Na
     have e := Orb.allN_iff.1 c12 i hi
     simp only [Bool.and_eq_true] at e
     obtain ⟨⟨⟨⟨u1, v1⟩, u2⟩, v2⟩, e5⟩ := e
-    have iu := permB_pinvS hw u1
-    have iv' := permB_pinvS hw v1
+    have iu := Wit3.permB_inv hw u1
+    have iv' := Wit3.permB_inv hw v1
     rw [hU.2 i hi, hV.2 i hi, hQ.2 i hi, validA_of u1, validA_of v1, any_of_memK hsQ hpQ u2,
       any_of_memK hsQ hpQ v2]
     unfold commutatorA
     rw [CFSG.KC.BfsPin.invCand_PP (pp_of_permB hw u1),
       CFSG.KC.BfsPin.invCand_PP (pp_of_permB hw v1), comp_unpack' hw u1 v1,
-      comp_unpack' hw iu iv', comp_unpack' hw (permB_pcomp hw u1 v1) (permB_pcomp hw iu iv'),
-      eqA_unpack' hw (hGQ i hi) (permB_pcomp hw (permB_pcomp hw u1 v1) (permB_pcomp hw iu iv')),
+      comp_unpack' hw iu iv', comp_unpack' hw (Wit3.permB_mul hw u1 v1) (Wit3.permB_mul hw iu iv'),
+      eqA_unpack' hw (hGQ i hi) (Wit3.permB_mul hw (Wit3.permB_mul hw u1 v1) (Wit3.permB_mul hw iu iv')),
       Bool.true_and, Bool.true_and, Bool.true_and, Bool.true_and]
     exact e5
   have g18 : (D.sig.size == D.gQ.size) = true := beq_iff_eq.2 (hsz.trans hQ.1.symm)
@@ -160,10 +155,10 @@ theorem tcOK_of_K {n w m ngQ ngK NQ NK NS X : Nat} {ps : List Nat} {x : Array Na
       rw [Nat.blt_eq] at s1
       exact s1
     have hRs := hRp _ hs
-    have hc := permB_pcomp hw (permB_pinvS hw hRs) (permB_pcomp hw (hGQ i hi) (hRp j hj))
+    have hc := Wit3.permB_mul hw (Wit3.permB_inv hw hRs) (Wit3.permB_mul hw (hGQ i hi) (hRp j hj))
     rw [hsig i hi j hj, hR.2 _ hs, hR.2 j hj, hQ.2 i hi,
       CFSG.KC.BfsPin.invCand_PP (pp_of_permB hw hRs), comp_unpack' hw (hGQ i hi) (hRp j hj),
-      comp_unpack' hw (permB_pinvS hw hRs) (permB_pcomp hw (hGQ i hi) (hRp j hj)),
+      comp_unpack' hw (Wit3.permB_inv hw hRs) (Wit3.permB_mul hw (hGQ i hi) (hRp j hj)),
       memK_eq hw hsK hpK hTK hc, decide_eq_true hs, Bool.true_and]
     exact s2
   have g21 : (cS.pts.size == m.factorial / 2) = true :=

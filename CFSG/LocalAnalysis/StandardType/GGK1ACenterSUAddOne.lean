@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQUni
 public import CFSG.LinearAlgebra.MatrixPlanes
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherInnerPlaneLift
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 public section
 
@@ -16,21 +19,6 @@ open CFSG.RankThree.PartOne.KCPrimary
 section Helpers
 
 variable {p nf N : ℕ} {K : Type} [Field K] [Finite K]
-
-private lemma cenUA_one_le_nf (hK : Nat.card K = (2 ^ nf) ^ 2) : 1 ≤ nf := by
-  rcases Nat.eq_zero_or_pos nf with h0 | hpos
-  · exfalso
-    rw [h0] at hK
-    norm_num at hK
-    have := Finite.one_lt_card (α := K)
-    omega
-  · exact hpos
-
-private lemma cenUA_charP (hK : Nat.card K = (2 ^ nf) ^ 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine charP_of_card_eq_prime_pow (f := 2 * nf) ?_
-  rw [← Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm]
 
 private lemma cenUA_prime_ne_two (hp : p.Prime) (hK : Nat.card K = (2 ^ nf) ^ 2)
     (hdvd : p ∣ 2 ^ nf + 1) : p ≠ 2 := by
@@ -103,7 +91,7 @@ private lemma cenUA_primaryFactors_linear (hp : p.Prime) (hK : Nat.card K = (2 ^
     (hdvd : p ∣ 2 ^ nf + 1) {x : GL (Fin N) K} (hxp : x ^ p = 1) :
     ∀ a ∈ primaryFactors (ggK1A_glEnd x), ∃ mu : K, mu ^ p = 1 ∧ a = X - C mu := by
   have : CharP K 2 := cenUA_charP hK
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KCUnitaryPlane.exists_primitiveRoot_of_dvd
+  obtain ⟨ζ, hζ⟩ := RankThree.PartOne.KFU.exists_isPrimitiveRoot
     (⟨Nat.prime_two, cenUA_one_le_nf hK, by rw [hK, ← pow_mul, mul_comm]⟩ :
       CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 nf K) hp hdvd
   have hfac : (X : K[X]) ^ p - 1 = ∏ z ∈ nthRootsFinset p (1 : K), (X - C z) :=
@@ -200,16 +188,6 @@ omit [Finite K] in
 private lemma cenUA_tors_pow {x : GL (Fin N) K} {t : GL (Fin N) K}
     (ht : t ∈ ggK1A_torsGL x p) : t ^ p = 1 :=
   (isElemAbelian_of_le_ggK1A_torsGL (le_refl (ggK1A_torsGL x p))).2 t ht
-
-omit [Finite K] in
-private lemma cenUA_transpose_aeval {n : ℕ} (M : Matrix (Fin n) (Fin n) K) (g : K[X]) :
-    Matrix.transpose (aeval M g) = aeval (Matrix.transpose M) g := by
-  induction g using Polynomial.induction_on' with
-  | add p q hp hq => simp [map_add, hp, hq]
-  | monomial m c =>
-      rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial]
-      simp only [Algebra.algebraMap_eq_smul_one, Matrix.transpose_smul,
-        Matrix.transpose_pow, Matrix.smul_mul, Matrix.one_mul]
 
 omit [Finite K] in
 private lemma cenUA_transpose_mapMatrix_eq_pow_sub_one {σ : K →+* K}

@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.PuigLambdaAbelianGeneratedPrimeCore
 import CFSG.FeitThompson.Local.PCoreSelfCentralizingNoNormalComplement
 import CFSG.FeitThompson.Local.MaximalPlaneDerivedNormalComplement
 import CFSG.FeitThompson.Local.PrimeFixedSylowNotNarrow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 namespace CFSG.FeitThompson
 
@@ -66,7 +68,7 @@ theorem isPGroup_centralizer_of_inf_pCore_le [Finite G] [Group.IsSolvable G] (hp
     rw [hAdef, Nat.card_zpowers, hu, hn]
     exact ((Nat.coprime_primes hqprime hp).2 hqp).pow_right n
   have hucent : u ∈ centralizer (Q : Set G) :=
-    mem_centralizer_of_conjNormal_eq_one (Q := Q)
+    mem_centralizer_of_conjNormal_eq_one (P := Q)
       (eq_one_of_coprime_of_centralizer_fixedPoints_le hp hQp φ hcop hself ⟨u, mem_zpowers u⟩)
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hQp ⟨u, hCQ hucent⟩
   rw [orderOf_mk, hu] at hk
@@ -127,7 +129,7 @@ theorem le_pCore_of_eq_closure_of_inf_pCore_le [Finite G] [Group.IsSolvable G] (
     simp only [Set.iUnion_subset_iff]
     exact fun A hA => (le_sSup hA : A ≤ sSup 𝒜)
   exact le_pCore_of_le_sSup_of_inf_pCore_le hp hGodd hp' hP hPC hcomm hAp
-    (fun A hA => le_normalizer_of_forall_conj_mem (hnorm A hA)) hXle
+    (fun A hA => le_normalizer_of_forall_conj (hnorm A hA)) hXle
 
 end
 

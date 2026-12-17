@@ -50,8 +50,8 @@ theorem imageFacts_of_isClassicalMember [Finite (V ≃ₗ[F] V)] (h2 : (2 : F) �
   have hAperf : ⁅A, A⁆ = A := by
     rw [hA_def, ← Subgroup.map_commutator, Subgroup.isPerfect_iff.mp h.perfect]
   set T := (Subgroup.centralizer ({z} : Set K)).map θ with hT_def
-  have hsub : IsSubnormal A T := isSubnormal_map θ h.subnormal
-  have hLC : L ≤ Subgroup.centralizer ({z} : Set K) := isSubnormal_le h.subnormal
+  have hsub : IsSubnormal A T := IsSubnormal.map θ h.subnormal
+  have hLC : L ≤ Subgroup.centralizer ({z} : Set K) := IsSubnormal.le h.subnormal
   have hAC : A ≤ Subgroup.centralizer ({i} : Set (V ≃ₗ[F] V)) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_iff]

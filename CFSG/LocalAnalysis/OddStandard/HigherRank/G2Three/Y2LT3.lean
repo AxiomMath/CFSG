@@ -14,7 +14,7 @@ open Subgroup CFSG.OddStandard.HigherRank.G2Three.Sec1 CFSG.OddStandard.HigherRa
 
 theorem y2l_two_part_G23 : 2 ^ (4245696 : ℕ).factorization 2 = 64 := by
   rw [show (4245696 : ℕ) = 2 ^ 6 * 66339 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 66339)]
   norm_num

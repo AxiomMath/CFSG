@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 public import CFSG.RankThree.PartOne.N143.T2LargeAll
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -34,7 +35,7 @@ theorem list42_of_simple_section {L : Type} [Group L] [Finite L] (hL : SectionFo
   have hSLB : PartOne.N143.SectionListBound :=
     PartOne.N143.sectionListBound_of_four_leaves
         (PartOne.MultRes.sec6Eight_of_griess
-            CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement)
+            CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement)
         PartOne.TCB.tauCetiCatalogBridge (PartOne.CTP.threeCatalog_of_spin PartOne.CTP.spinRankFour
             PartOne.CTP.rankFourBabyMonster)
         CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
@@ -53,7 +54,7 @@ theorem list42_of_simple_section {L : Type} [Group L] [Finite L] (hL : SectionFo
     have hq' : CFSG.IsQuasisimple (H ⧸ π.ker) := CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq
     have hl := Item41Narrow.item4_1LargeAll_of_griess
       CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds L hL H π.ker
-      (CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hq') p hp hp3
+      (WholeGroup.layer_eq_top_of_isQuasisimple hq') p hp hp3
     rwa [CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e hp] at hl
   exact list42_of_theoremThreeList_of_lt hlt PartTwo.Census.bridgeSp6Two
     PartTwo.Census.bridgeSp6Four PartTwo.Census.bridgeSp8Two PartTwo.Census.bridgeOmega8PlusTwo

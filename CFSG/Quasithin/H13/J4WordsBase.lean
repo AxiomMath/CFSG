@@ -15,15 +15,11 @@ namespace CFSG.Quasithin.H13.J4
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Quasithin.H13.J4.Native
 
-theorem wordProd_append {G : Type*} [Group G] (gs : ℕ → G) (w₁ w₂ : List ℤ) :
-    wordProd gs (w₁ ++ w₂) = wordProd gs w₁ * wordProd gs w₂ := by
-  simp only [wordProd, List.map_append, List.prod_append]
-
 theorem wordProd_replicate {G : Type*} [Group G] (gs : ℕ → G) (w : List ℤ) (n : ℕ) :
     wordProd gs (List.replicate n w).flatten = wordProd gs w ^ n := by
   induction n with
   | zero => simp [wordProd]
-  | succ n ih => rw [List.replicate_succ, List.flatten_cons, wordProd_append, ih, pow_succ']
+  | succ n ih => rw [List.replicate_succ, List.flatten_cons, KC.J4TreeN.wordProd_append, ih, pow_succ']
 
 theorem wordProd_cons {G : Type*} [Group G] (gs : ℕ → G) (l : ℤ) (w : List ℤ) :
     wordProd gs (l :: w) =
@@ -34,7 +30,7 @@ theorem wordProd_nil {G : Type*} [Group G] (gs : ℕ → G) : wordProd gs [] = 1
   simp [wordProd]
 
 theorem u_eq_wordProd : u = wordProd baseGL uLetters := by
-  rw [uLetters, wordProd_append, wordProd_append, wordProd_replicate, wordProd_replicate,
+  rw [uLetters, KC.J4TreeN.wordProd_append, KC.J4TreeN.wordProd_append, wordProd_replicate, wordProd_replicate,
     wordProd_replicate]
   simp only [wordProd_cons, wordProd_nil, baseGL]
   norm_num
@@ -42,7 +38,7 @@ theorem u_eq_wordProd : u = wordProd baseGL uLetters := by
   simp only [mul_assoc]
 
 theorem v_eq_wordProd : v = wordProd baseGL vLetters := by
-  rw [vLetters, wordProd_append, wordProd_append, wordProd_replicate, wordProd_replicate,
+  rw [vLetters, KC.J4TreeN.wordProd_append, KC.J4TreeN.wordProd_append, wordProd_replicate, wordProd_replicate,
     wordProd_replicate]
   simp only [wordProd_cons, wordProd_nil, baseGL]
   norm_num

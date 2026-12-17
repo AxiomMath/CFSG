@@ -112,7 +112,7 @@ theorem no_J_univ4 {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
 
 theorem weyl_smul_smulF
     (w : WeylGroup .F4) (A : ℤ) (x : Fin Tag.F4.rank → ℤ) : w • (A • x) = A • (w • x) := by
-  have := weyl_smul_combF w A 0 x 0
+  have := CurtisExc.weyl_smul_comb w A 0 x 0
   simpa using this
 
 theorem lamF_single (s : Fin Tag.F4.rank) (A : ℕ) :

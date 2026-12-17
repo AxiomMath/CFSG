@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2TorusGen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -117,7 +118,7 @@ theorem g2_toral_data_a1 (hodd : Odd (Nat.card F)) {a : Fin Tag.G2.rank → Fˣ}
         rootPair Tag.G2 F (g2vec 0 1) ⊔ rootPair Tag.G2 F (g2vec 2 3) ∧
       ⁅rootPair Tag.G2 F (g2vec 0 1), rootPair Tag.G2 F (g2vec 2 3)⁆ = ⊥ ∧
       iform (g2vec 0 1) (g2vec 0 1) ≠ iform (g2vec 2 3) (g2vec 2 3) := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have hne1 : (-1 : Fˣ) ≠ 1 := fun h =>
     Ring.neg_one_ne_one_of_char_ne_two hK2 (by simpa using congrArg Units.val h)
   have ha0 : a g2i0 = -1 := by rw [ha]; rfl
@@ -256,10 +257,10 @@ theorem g2ChartB_range : (g2ChartB F).range = rootPair Tag.G2 F (g2vec 2 3) :=
   rootChart_range g2WeylU_smul_single
 
 theorem g2ChartA_injective [Finite F] (hodd : Odd (Nat.card F)) : Function.Injective (g2ChartA F) :=
-  rootChart_injective (ringChar_ne_two_of_odd_nat_card hodd) 1 g2i1
+  rootChart_injective (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd) 1 g2i1
 
 theorem g2ChartB_injective [Finite F] (hodd : Odd (Nat.card F)) : Function.Injective (g2ChartB F) :=
-  rootChart_injective (ringChar_ne_two_of_odd_nat_card hodd) g2WeylU g2i0
+  rootChart_injective (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd) g2WeylU g2i0
 
 theorem g2ChartA_comm_g2ChartB [Finite F] (hodd : Odd (Nat.card F)) (A B : SL2 F) :
     g2ChartA F A * g2ChartB F B = g2ChartB F B * g2ChartA F A := by

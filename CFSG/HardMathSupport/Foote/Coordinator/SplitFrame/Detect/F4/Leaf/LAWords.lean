@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.LAData
+import CFSG.Mathlib.Algebra.Field.Subfield.Defs
 
 public noncomputable section
 
@@ -112,9 +113,6 @@ theorem mem_rootFinset_F4 (v : Fin Tag.F4.rank → ℤ) :
     funext i
     fin_cases i <;> rfl
   exact e ▸ ofCoords_mem_rootFinset _ h
-
-theorem cast_ne_zero_of_abs_eq_one {z : ℤ} (h : |z| = 1) : (z : K) ≠ 0 := by
-  rcases (abs_eq zero_le_one).1 h with rfl | rfl <;> simp
 
 theorem cast_ne_zero_of_abs_eq_two {z : ℤ} (h : |z| = 2) (h2 : (2 : K) ≠ 0) : (z : K) ≠ 0 := by
   rcases (abs_eq (by norm_num : (0 : ℤ) ≤ 2)).1 h with rfl | rfl

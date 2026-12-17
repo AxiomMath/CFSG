@@ -53,7 +53,7 @@ theorem lin31Back_holds :
     intro h
     have h1 : Nat.card B = Nat.card Z := by
       obtain ⟨g, hg⟩ := hc.conj
-      rw [hg, card_conjSubgroup]
+      rw [hg, Stroth80.natCard_conjSubgroup]
     rw [h, Subgroup.card_bot] at h1
     have := H.q4
     omega

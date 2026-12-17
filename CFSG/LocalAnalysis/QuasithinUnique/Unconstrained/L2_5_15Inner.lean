@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Common
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_inner (h : Lv2513 N t zK) (F : K33Facts N.K)
     rw [Fin.forall_fin_two]
     exact ⟨by simp, by simpa using hzR⟩
   have hbound : Nat.card ↥(centSKz N.S N.K zK) ≤ 2 * Nat.card N.SC :=
-    card_le_mul_of_cover (le_sup_left.trans hRle) ![1, zK] hg hRcover
+    suz_card_le_of_cover (le_sup_left.trans hRle) ![1, zK] hg hRcover
   have hsq : Nat.card N.SC * Nat.card N.SC ≤ Nat.card ↥(centSKz N.S N.K zK) := by
     rw [← hcard]
     exact Subgroup.card_le_of_le hRle

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.BenderH7
 public import CFSG.Quasithin.Recognition.Stroth.BenderDisplacement
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15410Section
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -25,25 +26,16 @@ private theorem pCoreOf_sup_pCoreOf_right {L1 L2 S : Subgroup G} (hF : Hyp111 L1
   have h := pCoreOf_sup_pCoreOf (L1 := L2) (L2 := L1) (S := S) hF.symm
   simpa [Q1, Q2, P1, P2, bigB_comm] using h
 
-omit [Finite G] in
-private theorem sup_eq_one_of_S_eq {L1 L2 S : Subgroup G}
-    (hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S) : L1 ⊔ S = L1 ⊔ Q1 L1 L2 S := by
-  have h1 : L1 ⊔ S = L1 ⊔ ((S ⊓ L1) ⊔ Q1 L1 L2 S) := by
-    conv_lhs => rw [hS1]
-  rw [h1]
-  conv_lhs => rw [← sup_assoc]
-  rw [show L1 ⊔ (S ⊓ L1) = L1 from le_antisymm (sup_le le_rfl inf_le_right) le_sup_left]
-
 private theorem pCoreOf_sup_one_of_S_eq {L1 L2 S : Subgroup G} (hF : Hyp111 L1 L2 S)
     (hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S) :
     pCoreOf 2 (L1 ⊔ S) = Q1 L1 L2 S := by
-  conv_lhs => rw [sup_eq_one_of_S_eq hS1]
+  conv_lhs => rw [sup_eq_of_S_eq hS1]
   exact pCoreOf_sup_pCoreOf hF
 
 private theorem isSzU3Quot_sup_one_of_S_eq {L1 L2 S : Subgroup G} {q : ℕ}
     (hF : Hyp111 L1 L2 S) (hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S)
     (hq : IsSzU3Quot (oTwoQuot ↥L1) q) : IsSzU3Quot (oTwoQuot ↥(L1 ⊔ S)) q :=
-  isSzU3Quot_oTwoQuot_congr (sup_eq_one_of_S_eq hS1).symm
+  isSzU3Quot_oTwoQuot_congr (sup_eq_of_S_eq hS1).symm
     (IsSzU3Quot.of_mulEquiv (oTwoQuotSupEquiv hF) hq)
 
 private theorem isSylowTwoOf_sup_one_of_hyp111
@@ -94,7 +86,7 @@ theorem oTwoUpper_le_of_lemmaT
     exact le_normalizer_centralizerMod hYn Subgroup.le_normalizer hQN
   have hKQH : K ⊔ Q ≤ H := sup_le hKH hQH
   have hKQn : H ≤ Subgroup.normalizer (((K ⊔ Q : Subgroup G) : Set G)) :=
-    F1.le_normalizer_sup hKHn hQN
+    A1a.le_normalizer_sup hKHn hQN
   have hsK : s ∈ K := by
     rw [hK, mem_centralizerMod]
     refine ⟨hsH, hYn hsH, ?_⟩
@@ -107,7 +99,7 @@ theorem oTwoUpper_le_of_lemmaT
     · exact htop
     · exact absurd (h2 s (Subgroup.mem_sup_left hsK) hs2) hsQ
   have hO2K : oTwoUpper H ≤ K :=
-    CFSG.Quasithin.Vol2.Ch11.SecD.oTwoUpper_le_of_le_sup'
+    SBd2.oTwoUpper_le_of_le_sup_two
       (le_of_eq htop.symm) hQ2 (fun _ hq' => hKHn (hQH hq'))
   have h5 : ⁅oTwoUpper H, Q⁆ ≤ Y := by
     rw [Subgroup.commutator_le]
@@ -127,7 +119,7 @@ theorem oTwoUpper_le_of_lemmaT
       (A := oTwoUpper H) (N := ⊥) (B := Y) (D := Q)
       (by rw [hbot]; exact le_top) (by rw [hbot]; exact le_top) hYQ hD h5 h6
   have hcentral' : ⁅oTwoUpper H, Q⁆ ≤ ⊥ := by
-    rwa [CFSG.Quasithin.EmptyFaithfulMultiple.oTwoUpper_oTwoUpper] at hcentral
+    rwa [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper'] at hcentral
   have hO2C : oTwoUpper H ≤ Subgroup.centralizer (Q : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp (le_bot_iff.mp hcentral')
   exact (le_inf (oTwoUpper_le H) hO2C).trans hCQ
@@ -198,7 +190,7 @@ theorem false_of_commutator_le_of_bender {L1 L2 S : Subgroup G}
     conv_rhs => rw [hS1]
     exact le_sup_right
   have hHS : L1 ⊔ S = oTwoUpper (L1 ⊔ S) ⊔ S :=
-    CFSG.Quasithin.H13.eq_oTwoUpper_sup_of_isSylowTwoOf
+    H13.eq_oTwoUpper_sup_of_isSylowTwoOf'
       (isSylowTwoOf_sup_one_of_hyp111 hF)
   have hL1S : L1 ≤ S := by
     have hle : L1 ⊔ S ≤ S := by

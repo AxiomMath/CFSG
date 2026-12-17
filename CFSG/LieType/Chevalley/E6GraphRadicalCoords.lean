@@ -448,7 +448,7 @@ theorem radCoord_twistHom
   rw [map_list_prod, List.map_map]
   exact congrArg List.prod (List.map_congr_left fun α hα => by
     simp only [Function.comp_apply]
-    rw [twistHom_apply, units_map_entrywiseHom_pinnedX',
+    rw [twistHom_apply, LocalAnalysis.WeakClosure81.units_map_entrywiseHom_pinnedX_E6,
       diagramMap_conj_pinnedX_of_two h2 (radList_pos hα).1])
 
 theorem radCoord_wordElt_conj

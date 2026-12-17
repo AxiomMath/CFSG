@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Blocks.CharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.ProductCharacterFormula
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFourCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -514,32 +516,6 @@ section Linear
 
 variable {S : Type*} [Group S]
 
-theorem representation_eq_character_smul (data : FiniteComplexRepresentation S)
-    (hdim : Module.finrank ℂ data.vector = 1) (g : S) :
-    data.representation g = data.character g • (1 : Module.End ℂ data.vector) := by
-  obtain ⟨c, hc, -⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim
-    (data.representation g)
-  have htr : data.character g = c := by
-    change LinearMap.trace ℂ _ (data.representation g) = c
-    rw [hc, map_smul, LinearMap.trace_id, hdim]
-    simp
-  rw [hc, htr]
-  rfl
-
-theorem isIrreducible_of_complex_line (ρ : Representation ℂ S ℂ) : ρ.IsIrreducible := by
-  change IsSimpleOrder (Subrepresentation ρ)
-  have hnontrivial : (⊥ : Subrepresentation ρ) ≠ ⊤ := by
-    intro hequal
-    have hmem : (1 : ℂ) ∈ (⊤ : Subrepresentation ρ).toSubmodule := trivial
-    rw [← hequal] at hmem
-    exact one_ne_zero hmem
-  let : Nontrivial (Subrepresentation ρ) := ⟨⟨⊥, ⊤, hnontrivial⟩⟩
-  constructor
-  intro W
-  obtain hbot | htop := eq_bot_or_eq_top W.toSubmodule
-  · exact Or.inl (Subrepresentation.ext hbot)
-  · exact Or.inr (Subrepresentation.ext htop)
-
 @[expose] noncomputable def inflateSign (Z : Subgroup S) [Z.Normal] (l : S ⧸ Z →* ℤˣ) :
     S →* ℂ :=
   signHom (l.comp (QuotientGroup.mk' Z))
@@ -587,7 +563,7 @@ theorem UnitaryFourSylowShape.exists_inflateSign (h : UnitaryFourSylowShape S)
       (basis.representation label).character = inflateSign (Subgroup.center S) l := by
   set data := basis.representation label
   have hdim := h.finrank_eq_one_of_central data (basis.irreducible label) hcc
-  have hρ := representation_eq_character_smul data hdim
+  have hρ := Semidihedral.Principal.CyclicInversion.representation_eq_character_smul_of_finrank_one data hdim
   have hdeg : data.character 1 = 1 := h.basis_degree_one basis label hcc
   have hmul : ∀ a b : S, data.character (a * b) = data.character a * data.character b := by
     intro a b
@@ -813,7 +789,7 @@ theorem unitaryFourSylowShape_of_statedClassicalModel {T : Type} [Group T]
   obtain ⟨ψ⟩ := CFSG.RankTwoShapes.nonempty_sylow_equiv_unitaryFourW hT S (GaloisField 2 4) hK
   refine ⟨hcard, hcz, hsq, hsqmem, hZ, fun x hx => ?_⟩
   have hψx : ψ x ∉ Subgroup.center (CFSG.RankTwoShapes.unitaryFourW (GaloisField 2 4) hK) := by
-    rwa [mem_center_iff_of_mulEquiv ψ x]
+    rwa [mem_center_iff_equiv ψ x]
   have hfst : CFSG.RankTwoShapes.UnitaryFourW.fst (ψ x) ≠ 0 := by
     intro h0
     apply hψx

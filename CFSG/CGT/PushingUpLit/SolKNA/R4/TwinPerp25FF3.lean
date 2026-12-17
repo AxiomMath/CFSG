@@ -43,7 +43,7 @@ theorem FBase.t_mem_core (h : FBase Ω b K t) : t ∈ coreAt b K := by
   exact Subgroup.subset_closure ⟨⟨htK, htC⟩, isPGroup_zpowers_of_mul_self_eq_one h.inv.sq h.inv.ne_one⟩
 
 theorem FBase.inv_core (h : FBase Ω b K t) : IsUniqueInvolution (coreAt b K) t :=
-  isUniqueInvolution_mono h.inv (TwinADescent.coreAt_le_left b K) h.t_mem_core
+  AscL62.isUniqueInvolution_of_le h.inv (TwinADescent.coreAt_le_left b K) h.t_mem_core
 
 theorem FBase.memberData (h : FBase Ω b K t) {c : Y} (hc : c ∈ Subgroup.centralizer ({b} : Set Y)) :
     conjSub c K ∈ Ω ∧ IsUniqueInvolution (conjSub c K) (c * t * c⁻¹) ∧
@@ -68,7 +68,7 @@ theorem FBase.clauses (h : FBase Ω b K t) : TwinEdge.Fam.Clauses (fFamY b K) :=
   · intro hcomm
     exact hnc (TwinEdge.Fam.isMulCommutative_of_conjSub c hcomm)
   · intro P' hP'
-    rw [← AscL62.natCard_conjSub c Q]
+    rw [← NDB.NDBG.card_conjSub c Q]
     exact (hS.natCard_eq hP').symm
 
 theorem fFamY_conj (b : Y) (K : Subgroup Y) {n : Y} (hn : n ∈ Subgroup.centralizer ({b} : Set Y))

@@ -97,9 +97,9 @@ theorem four_of_partialCover (h : Config G p w v L K) {n k : ℕ} (hn : 2 ≤ n)
       Blueprint.LieModel ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K)) τ (2 * n)
         p k := by
     rcases hm with hm | hm
-    · exact ⟨.PSL, Or.inl rfl, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩
-    · exact ⟨.PSU, Or.inr rfl, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩
-  have hadm := N36.admissible_of_lieModel' hmS
+    · exact ⟨.PSL, Or.inl rfl, Blueprint.LieModel.of_mulEquiv eZ hm⟩
+    · exact ⟨.PSU, Or.inr rfl, Blueprint.LieModel.of_mulEquiv eZ hm⟩
+  have hadm := Blueprint.LieModel.admissible hmS
   set F := fixedSubgroup (quotAut h.tau) with hFdef
   have hc : IsTwoComponentIn (hatOf K L) F := h.isTwoComponentIn_hat h.compLK
   have hpc := (isTwoComponentIn_iff hc.1).mp hc
@@ -117,7 +117,7 @@ theorem four_of_partialCover (h : Config G p w v L K) {n k : ℕ} (hn : 2 ≤ n)
     (subgroupOfEquivOfLe hc.1).symm.surjective.comp (hatHom_surjective h.L_le)
   obtain ⟨e⟩ := h.nonempty_centralQuot_of_quasisimple hqL g hg
   have hLm : Blueprint.LieModel (↥((hatOf K L).subgroupOf F) ⧸
-      center ↥((hatOf K L).subgroupOf F)) .PSL 2 p f := GSThmB.OddQuot.lieModel_of_equiv e hQm
+      center ↥((hatOf K L).subgroupOf F)) .PSL 2 p f := Blueprint.LieModel.of_mulEquiv e hQm
   have hgw : g ⟨w, h.w_mem_L⟩ = 1 := by
     apply (subgroupOfEquivOfLe hc.1).injective
     rw [map_one]

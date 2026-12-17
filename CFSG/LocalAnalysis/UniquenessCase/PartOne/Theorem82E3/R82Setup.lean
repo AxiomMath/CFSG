@@ -55,6 +55,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Trans
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Timmesfeld.CorollaryBOutcome
 public import Certificates.Certificate13501
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -73,7 +74,7 @@ theorem r82_dataOfSetup_of_exits
     (hS : Standing G) (hUC : CFSG.Open.rankThreeUC G) (hC : AGL81TheoremC G) (S : Setup G)
     (hMS : S.InMSigma) : UC22.F08.R82 (PartTwo.Three.dataOfSetup hS S) :=
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-  have hSE3 := StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+  have hSE3 := StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
     (StronglyEmbeddedThreeKIB_of_small hG3 KIB3Small_holds)
   r82_of_isEmpty
     (std82E3_dataOfSetup hS S hMS (UC6G.theoremCAt_dataOfSetup hS hUC hC S)

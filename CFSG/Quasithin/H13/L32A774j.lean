@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A774i
 public import CFSG.Quasithin.H13.L32A774g
 public import CFSG.Quasithin.H13.L32A774h
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_mem_v_kz_comm {c : G} (hc : c ∈ pCoreOf 2 L)
   obtain ⟨-, -, -, hV1, -⟩ := C.hMod G T L V C.hyp.hyp C.hyp.fsu
   have hUe := isElemAbelian_fsuU_of C.hyp C.hMod
   have hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe ha hb
+    StandardType.a8nr_comm_of_mem hUe ha hb
   have hTH : T ≤ hz T V := le_sup_right.trans C.hF.L₁T_le_H
   have hKH : kz T V ≤ hz T V := oTwoUpper_le _
   have hKU : kz T V ≤ Subgroup.normalizer (fsuU T V : Set G) :=
@@ -62,7 +63,7 @@ theorem exists_mem_v_kz_comm {c : G} (hc : c ∈ pCoreOf 2 L)
         ((k * q * k⁻¹) * (k * c * k⁻¹ * c⁻¹) * (k * q * k⁻¹)⁻¹ * (k * c * k⁻¹ * c⁻¹)⁻¹) *
           ((k * c * k⁻¹ * c⁻¹) * ((k * q * k⁻¹) * c * (k * q * k⁻¹)⁻¹ * c⁻¹) *
             (k * c * k⁻¹ * c⁻¹)⁻¹) by group,
-      hUc _ (hκU k hk) _ (v_le_fsuU h1), mul_inv_cancel_right]
+      hUc _ (hκU k hk) _ (L1447.V_le_U h1), mul_inv_cancel_right]
     exact mul_mem (Subgroup.mem_inf.mp h2).1 h1
   have hR1H : pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ≤ hz T V :=
     (pCoreOf_le_of_le C.hyp le_sup_right).trans hTH
@@ -89,9 +90,9 @@ theorem exists_mem_v_kz_comm {c : G} (hc : c ∈ pCoreOf 2 L)
   obtain ⟨a, haU, ha⟩ := exists_coboundary_of_odd (K := kz T V) (X := T ⊓ kz T V)
     (A := fsuU T V) (B := fsuV1 T V) C.odd_relIndex_kz hUc
     (fun a ha => by rw [← pow_two]; exact F7.isElemAbelian_pow_eq_one hUe ha)
-    (fun x hx => v_le_fsuU (Subgroup.mem_inf.mp hx).1) hKU
+    (fun x hx => L1447.V_le_U (Subgroup.mem_inf.mp hx).1) hKU
     (fun k hk => by
-      rw [normalizer_eq_centralizer_of_card_two hV1]
+      rw [CFSG.normalizer_eq_centralizer_of_card_two hV1]
       exact hKH hk)
     (fun k => k * c * k⁻¹ * c⁻¹) hκU
     (fun k hk k' hk' => by
@@ -117,7 +118,7 @@ theorem exists_mem_v_kz_comm {c : G} (hc : c ∈ pCoreOf 2 L)
     have h2 := inv_mem (hcL x hxL)
     rw [show x * a * x⁻¹ * a⁻¹ = (x * (a * c)) * c⁻¹ * x⁻¹ * a⁻¹ by group, h1,
       show a * c * x * c⁻¹ * x⁻¹ * a⁻¹ = a * (x * c * x⁻¹ * c⁻¹)⁻¹ * a⁻¹ by group,
-      hUc a haU _ (v_le_fsuU h2), mul_inv_cancel_right]
+      hUc a haU _ (L1447.V_le_U h2), mul_inv_cancel_right]
     exact h2
   exact ⟨a, haV, hKc⟩
 

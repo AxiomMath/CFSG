@@ -87,7 +87,7 @@ theorem ClsUni_holds : ClsUni := by
   intro S _ _ p α labK hfam hp hp2 _ hlab hα
   have hlab' : LargeEvenMarking S (fun lab _ _ _ _ _ => lab = labK) := hlab
   obtain ⟨hcomm, lab, hΛ, hraw⟩ := hlab'
-  obtain ⟨_, _, _, _, hQ0⟩ := rawDatum_exists hraw
+  obtain ⟨_, _, _, _, hQ0⟩ := StandardType.Canonical.largeEvenRawDatum_exists hraw
   obtain ⟨_, _, θ0, hlabEq⟩ := hQ0
   subst hlabEq
   obtain ⟨d, m, hd, hm, hq, hiff⟩ := famUni_recipe hΛ hfam

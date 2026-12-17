@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSCode
 public import CFSG.Certificates.Kernel.S1277KGmSound
 public import CFSG.Quasithin.Vol2.Ch12Sec7Orb
+import CFSG.Shared.Certificates.Kernel.S1277KGmSound
 
 public section
 

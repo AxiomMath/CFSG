@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KS.Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -85,22 +88,15 @@ theorem mem_normalizer_of_mem_R {M : Type*} [Group M] [Finite M] {P R B : Subgro
       have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) hb) hg
       simpa [mul_assoc] using this
 
-theorem map_conj_eq_self_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext z
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  have := Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * z * g)
-  simpa [mul_assoc] using this
-
 theorem card_core_conj_normalizer {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prime)
     (B : Subgroup M) {g : M} (hg : g ∈ normalizer (B : Set M)) (y' : M) :
     Nat.card (inSubgroup (aschbacherSolvableCore p) (B ⊓ centralizer ({g * y' * g⁻¹} : Set M))) =
       Nat.card (inSubgroup (aschbacherSolvableCore p) (B ⊓ centralizer ({y'} : Set M))) := by
-  have hBconj : B.map (MulAut.conj g).toMonoidHom = B := map_conj_eq_self_of_mem_normalizer hg
+  have hBconj : B.map (MulAut.conj g).toMonoidHom = B := map_conj_eq_of_mem_normalizer' hg
   have hmap : (B ⊓ centralizer ({y'} : Set M)).map (MulAut.conj g).toMonoidHom =
       B ⊓ centralizer ({g * y' * g⁻¹} : Set M) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hBconj,
-      map_centralizer_singleton_mulEquiv (MulAut.conj g) y']
+      map_centralizer_singleton_eq (MulAut.conj g) y']
     simp [MulAut.conj_apply]
   have h1 := SteinbergBY.map_inSubgroup_aschbacherSolvableCore_mulEquiv hp (MulAut.conj g)
     (B ⊓ centralizer ({y'} : Set M))
@@ -150,10 +146,10 @@ theorem core_bot_of_record_derived {M : Type*} [Group M] [Finite M] {P R C B : S
   have hDq : IsQuasisimple (⁅C, C⁆ : Subgroup M) := by
     have := hDs
     obtain ⟨g, hg, h, hh, hne⟩ := hDnab
-    exact isQuasisimple_of_isSimpleGroup ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
+    exact LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
   have hCR : R ⊓ centralizer ({x} : Set M) = C := by rw [hC, inf_comm]
   refine line_core_bot_of_normal_component Nat.prime_five (P := P) (R := R) hPB hBR hDP hDq
-    (((commutator_self_le C).trans (hC.le.trans inf_le_left))) ?_ ?_
+    (((Subgroup.commutator_le_self C).trans (hC.le.trans inf_le_left))) ?_ ?_
   · rw [hCR]
     exact le_normalizer_commutator_self C
   · rw [hCR, inf_comm]

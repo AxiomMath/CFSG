@@ -7,6 +7,7 @@ public import CFSG.GH74.KGroups.U33
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -20,15 +21,12 @@ theorem ne_of_profile {m N : ℕ} {Z : ℕ → Prop} (h : Profile m N Z) (hN : N
   have := h.ne_of_ne (a := 3) (r := 315) (by decide) hN
   simpa using this
 
-theorem three_le_of_three_le {n : ℕ} (hn : 3 ≤ n) : 6 ≤ n * (n + 1) / 2 :=
-  (Nat.le_div_iff_mul_le (by norm_num)).2 (by nlinarith)
-
 theorem ordA_ne {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) : ordA n (2 ^ f) ≠ 2520 := by
   by_cases hN : f * (n * (n + 1) / 2) = 3
   · have h3 : n * (n + 1) / 2 ≤ 3 := Nat.le_of_dvd (by norm_num) (Dvd.intro_left f hN)
     have hn2 : n ≤ 2 := by
       by_contra hlt
-      have := three_le_of_three_le (show 3 ≤ n by omega)
+      have := six_le_tri (show 3 ≤ n by omega)
       omega
     interval_cases n
     · have hf3 : f = 3 := by simpa using hN
@@ -44,7 +42,7 @@ theorem ordTwistedA_ne {n g : ℕ} (hn : 2 ≤ n) (hg : 1 ≤ g) : ordTwistedA n
   · have h3 : n * (n + 1) / 2 ≤ 3 := Nat.le_of_dvd (by norm_num) (Dvd.intro_left g hN)
     have hn2 : n ≤ 2 := by
       by_contra hlt
-      have := three_le_of_three_le (show 3 ≤ n by omega)
+      have := six_le_tri (show 3 ≤ n by omega)
       omega
     have hn2' : n = 2 := by omega
     subst hn2'

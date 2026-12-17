@@ -7,7 +7,6 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf21M20
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf23AViolA
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf3OddStand
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -54,7 +53,7 @@ theorem isPGroup {M : Subgroup G} (hM : M ∈ Ω) : IsPGroup 2 M := by
     (TC.oddCoreImg_centralizer_eq_bot h.hO hPn hP2 hmP) (h.hΩ.twoGroup M hM)
 
 theorem nonempty_quat {M : Subgroup G} (hM : M ∈ Ω) : Nonempty (↥M ≃* QuaternionGroup 2) :=
-  h.hΩ.sylow M hM M (isSylow2In_self' (h.isPGroup hM))
+  h.hΩ.sylow M hM M (Sec13.e15b_isSylow2In_self (h.isPGroup hM))
 
 theorem card_eq_eight {M : Subgroup G} (hM : M ∈ Ω) : Nat.card M = 8 := by
   obtain ⟨e⟩ := h.nonempty_quat hM

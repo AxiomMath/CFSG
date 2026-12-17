@@ -14,19 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped MatrixGroups
 
-theorem fixedSubgroup_mulAut_conj {G : Type*} [Group G] (x : G) :
-    fixedSubgroup (MulAut.conj x) = centralizer ({x} : Set G) := by
-  ext g
-  rw [mem_centralizer_singleton_iff]
-  change MulAut.conj x g = g ↔ _
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-
 theorem orderOf_mulAut_conj_of_not_mem_center {G : Type*} [Group G] {x : G}
     (hx : orderOf x = 2) (hxZ : x ∉ center G) : orderOf (MulAut.conj x) = 2 := by
   have h2 : MulAut.conj x ^ 2 = 1 := by rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one]
@@ -66,7 +53,7 @@ theorem false_of_conj_quat {X : Type} [Group X] [Finite X] {z : X}
     (hK : IsTwoComponentAt z K) (hs : IsSimpleGroup (K ⧸ pPrimeCore 2 K))
     (hF : FooteFamilyType K) : False := by
   let Θ : centralizer ({z} : Set X) ≃* fixedSubgroup (MulAut.conj z) :=
-    MulEquiv.subgroupCongr (fixedSubgroup_mulAut_conj z).symm
+    MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z).symm
   exact false_of_isTwoComponentAt_of_quat (quasisimple_pComponents_of_mulEquiv Θ hq)
     (quatComponentForm_of_mulEquiv Θ hQ) hK hs hF
 
@@ -103,8 +90,8 @@ theorem false_of_untwisted_quat
   let Θ : centralizer ({z} : Set X) ≃* fixedSubgroup (MulAut.conj y) :=
     ((centralizer ({z} : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
       ((MulEquiv.subgroupCongr
-        (LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e z)).trans
-        (MulEquiv.subgroupCongr (fixedSubgroup_mulAut_conj y).symm))
+        (Walter.map_centralizer_singleton_mulEquiv e z)).trans
+        (MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer y).symm))
   exact false_of_isTwoComponentAt_of_quat (quasisimple_pComponents_of_mulEquiv Θ hq')
     (quatComponentForm_of_mulEquiv Θ hQ') hK hs hF
 

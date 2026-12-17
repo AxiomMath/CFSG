@@ -12,15 +12,11 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 @[expose] def inU (m : Nat) : Bool := m == uMat (e2 m 0 1) (e2 m 0 2) (e2 m 0 3) (e2 m 1 2)
 
-private theorem w183finSp44_e2_lt (m i j : Nat) : e2 m i j < 4 := by
-  unfold e2
-  exact Nat.and_lt_two_pow (m >>> (2 * (4 * i + j))) (n := 2) (by norm_num)
-
-private theorem w183finSp44_inU_eq (m : Nat) :
+public theorem w183finSp44_inU_eq (m : Nat) :
     inU m = true ↔ m = uMat (e2 m 0 1) (e2 m 0 2) (e2 m 0 3) (e2 m 1 2) := by
   simp [inU, beq_iff_eq]
 
-private theorem w183finSp44_mem_Pel_iff {x : El} :
+public theorem w183finSp44_mem_Pel_iff {x : El} :
     x ∈ Pel ↔ ∃ a ∈ List.range 4, ∃ b ∈ List.range 4, ∃ c ∈ List.range 4,
       ∃ d ∈ List.range 4, ∃ j ∈ List.range 4, (uMat a b c d, j) = x := by
   simp only [Pel, List.mem_flatMap, List.mem_map]
@@ -203,7 +199,7 @@ theorem Psub_sylow : IsSylowIn 2 Psub ⊤ := by
   · rw [Subgroup.relIndex_top_right]
     have h1 : Psub.index * Nat.card Psub = Nat.card (MulAut S4) :=
       Subgroup.index_mul_card (H := Psub)
-    rw [card_Psub, card_autS4] at h1
+    rw [card_Psub, w183finSp44_card_autS4] at h1
     have h2 : Psub.index = 3825 :=
       Nat.mul_right_cancel (m := 1024) (by norm_num) (by rw [h1])
     rw [h2]

@@ -56,19 +56,14 @@ section Linear
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem heisFamA_index_statedSL_dvd (n : ℕ) : (StatedSL n K).index ∣ Nat.card K - 1 := by
-  rw [statedSL_eq_ker_det, Subgroup.index_ker, ← Nat.card_units]
-  exact Subgroup.card_subgroup_dvd_card _
-
 theorem heisFamA_factorization_statedSL {n p : ℕ} (h : ¬ p ∣ Nat.card K - 1) :
     (Nat.card (StatedSL n K)).factorization p = (Nat.card (GL (Fin n) K)).factorization p := by
   have h1 := (StatedSL n K).card_mul_index
-  have hidx : ¬ p ∣ (StatedSL n K).index := fun hd => h (hd.trans (heisFamA_index_statedSL_dvd n))
+  have hidx : ¬ p ∣ (StatedSL n K).index := fun hd => h (hd.trans (WeakClosureHeis.PSLCross.index_statedSL_dvd n))
   have hG : Nat.card (GL (Fin n) K) ≠ 0 := Nat.card_pos.ne'
   rw [← h1] at hG ⊢
   obtain ⟨ha, hb⟩ := mul_ne_zero_iff.1 hG
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx,
+  rw [Nat.factorization_mul ha hb, add_apply, Nat.factorization_eq_zero_of_not_dvd hidx,
     add_zero]
 
 theorem heisFamA_not_dvd_card_scalars {n p : ℕ} (hp : p.Prime)

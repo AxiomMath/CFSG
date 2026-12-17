@@ -11,21 +11,6 @@ namespace CFSG.Quasithin.F53
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.F7 CosetGeom Equiv CFSG.Quasithin.F53Mod
 open scoped commutatorElement
 
-theorem pow_eight_of_two_pow_perm5 {y : Perm (Fin 5)} {k : ℕ} (h : y ^ 2 ^ k = 1) : y ^ 8 = 1 := by
-  have h120 : y ^ 120 = 1 := by
-    have := pow_card_eq_one' (G := Perm (Fin 5)) (x := y)
-    rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-    exact this
-  obtain ⟨j, hjk, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  have h2 : orderOf y ∣ 120 := orderOf_dvd_of_pow_eq_one h120
-  rw [hj] at h2
-  have hj3 : j ≤ 3 := by
-    by_contra hj4
-    have : 2 ^ 4 ∣ 2 ^ j := pow_dvd_pow 2 (by omega)
-    have := this.trans h2
-    omega
-  exact orderOf_dvd_iff_pow_eq_one.mp (hj ▸ pow_dvd_pow 2 hj3)
-
 theorem sign_neg_of_comm_threeCyc :
     ∀ b : Perm (Fin 5), threeCyc012 * b = b * threeCyc012 → b ^ 8 = 1 → b ≠ 1 →
       Perm.sign b = -1 := by

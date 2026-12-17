@@ -4,6 +4,8 @@ public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 import CFSG.LocalAnalysis.SeitzReduction.Inheritance
 import CFSG.LocalAnalysis.EvenSmallLie.Setup
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,9 +30,9 @@ theorem standardComponentIsStandard_of_card_le_two {Y : Type*} [Group Y] [Finite
     rw [mem_normalizer_iff]
     intro x
     constructor
-    · exact fun hx => CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer hh hx
+    · exact fun hx => conj_mem_centralizer_of_mem_normalizer hh hx
     · intro hx
-      have h1 := CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer (inv_mem hh) hx
+      have h1 := conj_mem_centralizer_of_mem_normalizer (inv_mem hh) hx
       rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at h1
   have hNKD : normalizer (K : Set Y) ≤ normalizer (D : Set Y) := by
     intro h hh
@@ -84,16 +86,11 @@ theorem standardComponentIsStandard_of_card_le_two {Y : Type*} [Group Y] [Finite
     rw [map_eq_bot_iff_of_injective _ (MulAut.conj h).injective] at hbot
     exact SeitzReduction.ne_bot_of_isQuasisimple hDq hbot
 
-theorem isQuasisimple_center_eq_bot_of_isSimpleGroup {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : CFSG.Open.IsQuasisimple Q ∧ center Q = ⊥ := by
-  obtain ⟨h, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hQ
-  exact ⟨⟨h.1.commutator_eq_top, h.2.1⟩, hZ⟩
-
 theorem subgroupOf_normal_of_centralizer_eq {Y : Type*} [Group Y] {z : Y} {H : Subgroup Y}
     (hC : centralizer ({z} : Set Y) = H ⊔ zpowers z) (hz' : z ∈ centralizer (H : Set Y)) :
     (H.subgroupOf (centralizer ({z} : Set Y))).Normal := by
   refine (normal_subgroupOf_iff_le_normalizer
-    (SeitzReduction.le_centralizer_of_mem_centralizer hz')).2 ?_
+    (le_centralizer_singleton_of_mem hz')).2 ?_
   rw [hC]
   exact sup_le le_normalizer (zpowers_le.2 (centralizer_le_normalizer _ hz'))
 
@@ -155,7 +152,7 @@ theorem standardComponentIsStandard_of_normal {Y : Type*} [Group Y] [Finite Y] {
     standardComponentIsStandard H ∧ ∃ S : Sylow 2 (centralizer (H : Set Y)), IsCyclic S := by
   have hK2 : ∀ U : Subgroup Y, IsPGroup 2 U → U ≤ centralizer (H : Set Y) → Nat.card U ≤ 2 :=
     fun U hU hUH => SeitzReduction.card_le_two_of_forall_le_inf_centralizer
-      (SeitzReduction.mem_centralizer_of_le_centralizer_singleton hHt) hz
+      (mem_centralizer_of_le_centralizer_singleton hHt) hz
       (fun V hV hVle => hsyl V hV (le_inf (hVle.trans inf_le_right) (hVle.trans inf_le_left)))
       hU hUH
   exact ⟨standardComponentIsStandard_of_card_le_two hz hHt hHn hHq hK2,

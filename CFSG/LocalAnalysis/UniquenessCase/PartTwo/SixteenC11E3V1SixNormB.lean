@@ -2,68 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixNormA
 public import CFSG.LargeExtraspecial.S12TriG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Quasithin.G6 Equiv
-
-private theorem s1611e3_sixSwap_inv : sixSwap⁻¹ = sixSwap :=
-  inv_eq_of_mul_eq_one_right sixSwap_mul_self
-
-private theorem s1611e3_swap_conj_rho_swap (σ : Perm (Fin 6)) :
-    sixSwap * sixRho σ * sixSwap = sixRho (sixAlpha σ) := by
-  simpa [s1611e3_sixSwap_inv] using sixSwap_conj_rho σ
-
-private theorem s1611e3_mem_closure_pair_union {G : Type*} [Group G] (H : Subgroup G) {y : G}
-    (hy : y * y = 1) (hH : ∀ h ∈ H, y * h * y ∈ H) {g : G}
-    (hg : g ∈ Subgroup.closure ((H : Set G) ∪ {y})) :
-    g ∈ H ∨ ∃ h ∈ H, g = y * h := by
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hmid : ∀ a : G, y * (y * a * y) = a * y := by
-    intro a
-    rw [show y * (y * a * y) = (y * y) * (a * y) by group, hy, one_mul]
-  let S : Subgroup G :=
-    { carrier := (H : Set G) ∪ {x | ∃ h ∈ H, x = y * h}
-      one_mem' := Or.inl H.one_mem
-      mul_mem' := by
-        rintro a b (ha | ⟨a', ha', rfl⟩) (hb | ⟨b', hb', rfl⟩)
-        · exact Or.inl (H.mul_mem ha hb)
-        · refine Or.inr ⟨(y * a * y) * b', H.mul_mem (hH a ha) hb', ?_⟩
-          rw [show a * (y * b') = (a * y) * b' by group, ← hmid a]
-          group
-        · exact Or.inr ⟨a' * b, H.mul_mem ha' hb, by group⟩
-        · exact Or.inl (by
-            rw [show (y * a') * (y * b') = (y * a' * y) * b' by group]
-            exact H.mul_mem (hH a' ha') hb')
-      inv_mem' := by
-        rintro a (ha | ⟨a', ha', rfl⟩)
-        · exact Or.inl (H.inv_mem ha)
-        · refine Or.inr ⟨y * a'⁻¹ * y, hH a'⁻¹ (H.inv_mem ha'), ?_⟩
-          rw [show (y * a')⁻¹ = a'⁻¹ * y by rw [mul_inv_rev, hyinv], ← hmid a'⁻¹] }
-  have hle : Subgroup.closure ((H : Set G) ∪ {y}) ≤ S := by
-    rw [Subgroup.closure_le]
-    rintro z (hz | hz)
-    · exact Or.inl hz
-    · exact Or.inr ⟨1, H.one_mem, by rw [Set.mem_singleton_iff.mp hz, mul_one]⟩
-  exact hle hg
-
-private theorem s1611e3_mem_sixGhat {g : MulAut (SixE6 × SixE6)} (hg : g ∈ sixGhat) :
-    (∃ σ : Perm (Fin 6), sixRho σ = g) ∨
-      ∃ σ : Perm (Fin 6), sixSwap * sixRho σ = g := by
-  have hghat : sixGhat =
-      Subgroup.closure ((sixRho.range : Set (MulAut (SixE6 × SixE6))) ∪ {sixSwap}) := by
-    rw [sixGhat, ← MonoidHom.coe_range]
-  rw [hghat] at hg
-  rcases s1611e3_mem_closure_pair_union sixRho.range sixSwap_mul_self
-      (fun h hh => by
-        obtain ⟨σ, rfl⟩ := MonoidHom.mem_range.mp hh
-        exact ⟨sixAlpha σ, (s1611e3_swap_conj_rho_swap σ).symm⟩) hg with hg | ⟨h, hh, rfl⟩
-  · obtain ⟨σ, rfl⟩ := MonoidHom.mem_range.mp hg
-    exact Or.inl ⟨σ, rfl⟩
-  · obtain ⟨σ, rfl⟩ := MonoidHom.mem_range.mp hh
-    exact Or.inr ⟨σ, rfl⟩
 
 private theorem s1611e3_sixRho_mem (σ : Perm (Fin 6)) : sixRho σ ∈ sixGhat :=
   Subgroup.subset_closure (Or.inl ⟨σ, rfl⟩)
@@ -75,13 +20,6 @@ private def s1611e3_ghatMap : Perm (Fin 6) ⊕ Perm (Fin 6) → ↥sixGhat
   | Sum.inl σ => ⟨sixRho σ, s1611e3_sixRho_mem σ⟩
   | Sum.inr σ => ⟨sixSwap * sixRho σ, sixGhat.mul_mem s1611e3_sixSwap_mem
       (s1611e3_sixRho_mem σ)⟩
-
-private theorem s1611e3_sixZ_ne_one : sixZ ≠ (1 : SixE6) := by
-  intro h
-  have h1 : (allOnes 6 : PermMod 6) = 1 := by simpa [sixZ] using congrArg Subtype.val h
-  have h2 := congrFun (congrArg Multiplicative.toAdd h1) 0
-  have h3 : (1 : ZMod 2) = 0 := by simp [allOnes] at h2
-  exact one_ne_zero h3
 
 private theorem s1611e3_sixRho_ne_sixSwap (σ : Perm (Fin 6)) : sixRho σ ≠ sixSwap := by
   intro h

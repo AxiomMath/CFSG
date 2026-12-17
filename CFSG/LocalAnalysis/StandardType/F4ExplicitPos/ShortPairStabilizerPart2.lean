@@ -38,7 +38,7 @@ theorem KshortA_eq_MstarA :
       rw [he, UA_map_sigma Ω (IsRoot.neg (isRoot_highRoot Tag.F4))]
       congr 1
       show F4.dualRoot (-highRoot Tag.F4) = -F4.dualRoot (highRoot Tag.F4)
-      exact CFSG.SeitzReduction.F4Pilot.dualRoot_neg (t := .F4) (isRoot_highRoot Tag.F4)
+      exact ChevTwo.Semi.reeDualRoot_neg (t := .F4) (isRoot_highRoot Tag.F4)
     rw [h1, h2]
   have hM : (KlongA Ω).map e.toMonoidHom = MstarA Ω := by
     rw [KlongA_eq_LA, he, LA_map_sigma]

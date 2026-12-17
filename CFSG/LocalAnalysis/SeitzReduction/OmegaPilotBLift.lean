@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotBLift
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem mem_pairTorus_of_odd_of_commute (hset : SeitzSetting G L) {n f : ℕ} {K
     {D : Subgroup G} (hDe : D = ((pairPerp (K := K) k).map e.symm.toMonoidHom).map L.subtype)
     {x : G} (hx : x ∈ centralizer (X : Set G) ⊓ centralizer ({t} : Set G) ⊓ centralizer (D : Set G))
     (hxo : Odd (orderOf x)) : x ∈ X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact mem_of_odd_of_commute_pairTorus htC ht
     (CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC ht)
@@ -40,7 +41,7 @@ theorem mem_minusPairTorus_of_odd_of_commute (hset : SeitzSetting G L) {n f : �
     (hDe : D = ((minusPairPerp (K := K) (by omega) b c k).map e.symm.toMonoidHom).map L.subtype)
     {x : G} (hx : x ∈ centralizer (X : Set G) ⊓ centralizer ({t} : Set G) ⊓ centralizer (D : Set G))
     (hxo : Odd (orderOf x)) : x ∈ X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact mem_of_odd_of_commute_minusPairTorus htC ht
     (CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC ht)
@@ -86,7 +87,7 @@ theorem bLift_inputs_pairTorus :
       D = inSubgroup layer (L ⊓ centralizer (X : Set G)) ∧ CFSG.IsQuasisimple D ∧
       ∀ c ∈ centralizer (X : Set G) ⊓ centralizer ({t} : Set G) ⊓ centralizer (D : Set G),
         Odd (orderOf c) → c ∈ X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, -, -, -, -, hD, -, hDq, -⟩ := neighbour_data_pairTorus hKc hq hn k e htC hX hDe
   exact ⟨CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard
@@ -158,7 +159,7 @@ theorem bLift_inputs_minusPairTorus :
       D = inSubgroup layer (L ⊓ centralizer (X : Set G)) ∧ CFSG.IsQuasisimple D ∧
       ∀ c ∈ centralizer (X : Set G) ⊓ centralizer ({t} : Set G) ⊓ centralizer (D : Set G),
         Odd (orderOf c) → c ∈ X := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, -, -, -, -, hD, -, hDq, -⟩ :=
     neighbour_data_minusPairTorus hKc hq hn hirr k e htC hX hDe

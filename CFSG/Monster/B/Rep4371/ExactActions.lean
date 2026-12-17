@@ -6,6 +6,8 @@ public import CFSG.Monster.B.Rep4371.PacketGen
 public import CFSG.Monster.B.Rep4371.Glue
 public import CFSG.Monster.B.Rep4371.Chi
 public import CFSG.Monster.B.Gen.HRecords
+import CFSG.Certificates.Kernel.MonsterB.Rep4371XC.OctSign
+import Certificates.Kernel.BabyMonster.PktShape
 
 public section
 
@@ -42,7 +44,7 @@ theorem row_lt_of_shape {row : Array (ℕ × ℤ)} (h : Native.packetRowShapeOK 
 theorem packetRows_shape
     {i : ℕ} (hi : i < 48) {k : ℕ} (hk : k < 4371) :
     ∀ e ∈ ((Native.packetRows[i]!)[k]!).toList, e.1 < 4371 := by
-  have h := packetShapeOK_eq_true
+  have h := CertificateChecks.KernelBM.PktShape.packetShapeOK_true
   simp only [Native.packetShapeOK, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true] at h
   obtain ⟨hs, hg⟩ := h
   have hi' : i < Native.packetRows.size := by omega
@@ -124,7 +126,7 @@ theorem packetGen_Rraw
   · have hk' : k = 47 := by omega
     subst hk'
     have htau : (packetGen ⟨47, hk⟩ : SpaceB ≃ₗ[ℚ] SpaceB) = tauB := coe_packetGen_tau
-    rw [htau, tauB_Rraw octDataOK_true octSignOK_true ht, ← packetRows_tau ht, rowVec,
+    rw [htau, tauB_Rraw octDataOK_true KC.Rep4371X.C.octSign_ok ht, ← packetRows_tau ht, rowVec,
       rowSum_packet hk ht]
 
 theorem packetN_apply (k : Fin 48) (t u : Fin 4371) : packetN k t u = packetQ k t u := by
@@ -134,7 +136,7 @@ theorem chi_packetElt_apply
     (k : Fin 48) (t : Fin 4371) :
     (chi (packetElt k) : Vst →ₗ[ℚ] Vst) (Rbasis t) = ∑ u, packetQ k t u • Rbasis u := by
   apply Subtype.ext
-  rw [LinearEquiv.coe_coe, packetElt, coe_chi_kappa_apply, coe_Rbasis, packetGen_Rraw,
+  rw [LinearEquiv.coe_toLinearMap, packetElt, coe_chi_kappa_apply, coe_Rbasis, packetGen_Rraw,
     Submodule.coe_sum]
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [Submodule.coe_smul, coe_Rbasis]
@@ -165,7 +167,7 @@ theorem packetN_mul_GR
   mul_gram_transpose (fun t => Rraw t) GR bform_Rraw_GR
     (packetGen k : SpaceB ≃ₗ[ℚ] SpaceB).toLinearMap (bform_packetGen k) (packetN k)
     fun t => by
-      rw [LinearEquiv.coe_coe, packetGen_Rraw]
+      rw [LinearEquiv.coe_toLinearMap, packetGen_Rraw]
       simp only [packetN_apply]
 
 theorem det_GR_ne_zero : GR.det ≠ 0 := by
@@ -221,7 +223,7 @@ theorem labels_aux (L : Array ((ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ)))
   refine ⟨a, d, a', d', h'.2, ?_⟩
   rw [CFSG.Monster.B.Rep4371.Rraw_eq_interp, hm, CFSG.Monster.B.Rep4371.interp_pair,
     CFSG.Monster.B.Rep4371.keyVec_one, CFSG.Monster.B.Rep4371.keyVec_one]
-  exact (Griess.inX_sub _ _).symm
+  exact (Rep4371.inX_sub _ _).symm
 
 theorem packetLabels_eq {t : ℕ} (ht : t < 2300) :
     ∃ a d a' d', Native.packetLabels[t]! = ((0, a, d), (0, a', d')) ∧

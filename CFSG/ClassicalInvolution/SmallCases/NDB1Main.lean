@@ -260,7 +260,7 @@ theorem pspAxis_of_seed {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp :
     ∃ (K₂ K₃ : Subgroup G) (z₂ z₃ t₁ t₂ t₃ w₁ w₂ : G),
       PSpAxis p f Ω K K₂ K₃ z z₂ z₃ t₁ t₂ t₃ w₁ w₂ := by
   classical
-  have hzc := isCentralInvolution_of_isClassicalMember hz
+  have hzc := IsClassicalMember.isCentralInvolution hz
   have hz2 : z * z = 1 := hzc.sq
   have hc2 := ExactLayer.isPGroup_zpowers_of_sq_eq_one hz2
   have hKC : K ≤ Subgroup.centralizer ({z} : Set G) :=
@@ -348,8 +348,8 @@ theorem pspAxis_of_seed {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp :
         ⟨z, hzC⟩ * ⟨g₂ * u₂ * g₂⁻¹, h₂C⟩ := rfl
     rw [e, map_mul, hbar g₂ u₂ hg₂C hu₂C hg₂1, hbar g₃ u₃ hg₃C hu₃C hg₃1]
     exact hs.prod hzC hu₂C hu₃C
-  have hc₂ := isCentralInvolution_of_isClassicalMember hcl₂
-  have hc₃ := isCentralInvolution_of_isClassicalMember hcl₃
+  have hc₂ := IsClassicalMember.isCentralInvolution hcl₂
+  have hc₃ := IsClassicalMember.isCentralInvolution hcl₃
   have hzK : z ∈ trivialOnQuot K := mem_trivialOnQuot_of_le_centralizer hKC
   have tq₁₂ : g₂ * u₂ * g₂⁻¹ ∈ trivialOnQuot K :=
     (mem_trivialOnQuot_iff_exists_sylow hp hq hΩ (isPGroup_zpowers_of_sq_eq_one hc₂.sq) hK).mpr

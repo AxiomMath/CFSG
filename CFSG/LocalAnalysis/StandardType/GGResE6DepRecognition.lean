@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResE6DepOrthogonal
 public import CFSG.LocalAnalysis.StandardType.GGResE6DepSigned
 public import CFSG.LocalAnalysis.StandardType.GGResE6DepUnitaryTwo
 public import CFSG.LocalAnalysis.StandardType.GGResE6DepSmall
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem GGResHyp.e6_marking_of_endpoint_facts
     cases t
     case A =>
       change 1 ≤ f ∧ 1 ≤ r ∧ (r = 1 → 2 ≤ f) at hΛ
-      rcases three_dvd_two_pow_pred_or_succ f with hminus | hplus
+      rcases ltqS1_three_dvd f with hminus | hplus
       · exact False.elim (GGResHyp.not_splitLinear_of_card_automizer_E6 hH hX hcard (marked _ ⟨rfl, hminus⟩))
       · by_cases hr : 5 ≤ r
         · by_cases hr5 : r = 5
@@ -57,7 +58,7 @@ theorem GGResHyp.e6_marking_of_endpoint_facts
             (marked _ ⟨(show r ≤ 4 by omega), Or.inl ⟨rfl, hplus⟩⟩))
     case twA =>
       change 1 ≤ f ∧ 2 ≤ r ∧ (r = 2 → 2 ≤ f) at hΛ
-      rcases three_dvd_two_pow_pred_or_succ f with hminus | hplus
+      rcases ltqS1_three_dvd f with hminus | hplus
       · by_cases hr : 5 ≤ r
         · by_cases hr5 : r = 5
           · exact False.elim (hH.not_relativeA5_of_card_automizer_E6 hX hcard
@@ -94,7 +95,7 @@ theorem GGResHyp.e6_marking_of_endpoint_facts
           rw [ite_eq_left rfl] at hraw
           obtain ⟨E, _, _, hE, hs, hna, θ, hN, hind⟩ := hraw
           exact ⟨E, inferInstance, inferInstance, hE, hs, hna, θ, rfl, hN, hind⟩
-        rcases three_dvd_two_pow_pred_or_succ f with hminus | hplus
+        rcases ltqS1_three_dvd f with hminus | hplus
         · exact False.elim (GGResHyp.not_splitLinear_of_card_automizer_E6 hH hX hcard
             (GGInnerDiagOnLabel.mono_label (S := fun _ lab => lab = ⟨.A, 3, f⟩)
               (fun lab heq => heq ▸ ⟨rfl, hminus⟩) hMA))
@@ -114,7 +115,7 @@ theorem GGResHyp.e6_marking_of_endpoint_facts
             rw [ite_eq_right (by norm_num : ¬ (3 = 2)), ite_eq_left rfl] at hraw
             obtain ⟨E, _, _, hE, hs, hna, θ, hN, hind⟩ := hraw
             exact ⟨E, inferInstance, inferInstance, hE, hs, hna, θ, rfl, hN, hind⟩
-          rcases three_dvd_two_pow_pred_or_succ f with hminus | hplus
+          rcases ltqS1_three_dvd f with hminus | hplus
           · exact False.elim (GGResHyp.not_lowNonsplitClassical_of_gamma_ge_five hH hX h5
               (GGInnerDiagOnLabel.mono_label (S := fun _ lab => lab = ⟨.twA, 3, f⟩)
                 (fun lab heq => heq ▸ ⟨by norm_num, Or.inr ⟨rfl, hminus⟩⟩) hMU))
@@ -122,11 +123,11 @@ theorem GGResHyp.e6_marking_of_endpoint_facts
               (GGInnerDiagOnLabel.mono_label (S := fun _ lab => lab = ⟨.twA, 3, f⟩)
                 (fun lab heq => heq ▸ ⟨rfl, hplus, by norm_num⟩) hMU))
     case E6 =>
-      rcases three_dvd_two_pow_pred_or_succ f with hminus | hplus
+      rcases ltqS1_three_dvd f with hminus | hplus
       · exact Or.inl ⟨rfl, hminus⟩
       · exact False.elim (GGResHyp.not_oppositeE6_of_card_automizer_E6 hH hX hcard (marked _ (Or.inl ⟨rfl, hplus⟩)))
     case twE6 =>
-      rcases three_dvd_two_pow_pred_or_succ f with hminus | hplus
+      rcases ltqS1_three_dvd f with hminus | hplus
       · exact False.elim (GGResHyp.not_oppositeE6_of_card_automizer_E6 hH hX hcard (marked _ (Or.inr ⟨rfl, hminus⟩)))
       · exact Or.inr ⟨rfl, hplus⟩
     case E7 => exact False.elim (GGResHyp.not_E7_E8_of_card_bstar hH hX hcardBs (marked _ (Or.inl rfl)))

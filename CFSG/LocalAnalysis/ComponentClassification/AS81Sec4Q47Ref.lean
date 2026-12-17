@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Q47Model
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowCheck
+import CFSG.Init.GetElem
 
 public section
 
@@ -73,10 +74,6 @@ theorem tsCheck_parts {W : Array ℕ} (h : tsCheck W = true) :
   simp only [tsCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, fun a ha b hb => contains_iff'.1 (h.1.2 a ha b hb), h.2⟩
 
-theorem getElem!_mem_toList' {W : Array ℕ} {i : ℕ} (hi : i < W.size) : W[i]! ∈ W.toList := by
-  rw [getElem!_pos W i hi]
-  exact Array.getElem_mem_toList hi
-
 structure TSub (W : Array ℕ) : Prop where
   eight : eightCheck W = true
   zero : (0 : Fin 64) ∈ ptSet W
@@ -88,8 +85,8 @@ structure TSub (W : Array ℕ) : Prop where
 theorem tSub_of_tsCheck {W : Array ℕ} (h : tsCheck W = true) : TSub W := by
   obtain ⟨he, h0, hx, hq⟩ := tsCheck_parts h
   obtain ⟨hs, hlt, hnd⟩ := eightCheck_parts he
-  have h0m : W[0]! ∈ W.toList := getElem!_mem_toList' (by omega)
-  have h1m : W[1]! ∈ W.toList := getElem!_mem_toList' (by omega)
+  have h0m : W[0]! ∈ W.toList := mem_toList_get (by omega)
+  have h1m : W[1]! ∈ W.toList := mem_toList_get (by omega)
   refine ⟨he, ?_, fun u hu v hv => hx _ hu _ hv, fun v hv => hq _ hv, h1m, ?_⟩
   · show (0 : ℕ) ∈ W.toList
     rw [← h0]

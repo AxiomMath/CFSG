@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RL1
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -136,7 +140,7 @@ theorem lift_cent_dvd {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite Γ]
       2 ^ k ∣ Nat.card (Subgroup.centralizer ({η} : Set M)) →
         2 ^ k ∣ Nat.card (Subgroup.centralizer ({φ η} : Set Γ))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card N) := odd_card_of_odd_orders N hN
+  have hodd : Odd (Nat.card N) := odd_natCard_of_forall_odd_orderOf N hN
   have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
   have htN : t ∉ N := by
     intro h
@@ -157,7 +161,7 @@ theorem lift_cent_dvd {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite Γ]
     rw [hker, Subgroup.mem_sup_of_normal_left]
     constructor
     · rintro ⟨y, hy, z, hz, rfl⟩
-      rcases mem_zpowers_involution ht2 ht1 hz with h | h
+      rcases HNRecog.Simple2S5.zpowers_eq_one_or_self ht2 ht1 hz with h | h
       · left
         rw [h, mul_one]
         exact hy

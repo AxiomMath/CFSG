@@ -29,7 +29,7 @@ theorem kd291Nilp_lin (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ} {Y : 
   have hn3 : 3 ≤ p := by omega
   have : Fact p.Prime := ⟨hp⟩
   have hL := hcfg.comp
-  have hLn : L.Normal := I291.normal_of_unique hL hcfg.uniq
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hcfg.uniq
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hZp : IsPGroup p (center ↥L) := I291.isPGroup_center hY.core hL
   have hx1 : x ≠ 1 := by

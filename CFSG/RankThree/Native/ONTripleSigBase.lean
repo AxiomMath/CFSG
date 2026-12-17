@@ -1,8 +1,10 @@
 module
 
 public import CFSG.RankThree.Native.ONTripleK0
-public import CFSG.RankThree.Native.ONTripleSigCheck
-public import Certificates.Certificate8145
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Misc.Perm.A6
+public import Certificates.Certificate8146
 
 public noncomputable section
 
@@ -37,7 +39,7 @@ theorem eM_rL
     {j : ℕ} (hj : j < 2) {l : ℕ} (hl : l < 4) :
     eM ((rL.getD j []).getD l 0) = (nL j l).1 := by
   rw [wordN_val]
-  exact sig_check.1 j hj l hl
+  exact Certificates.certificate8146.1 j hj l hl
 
 theorem K0_comm
     {k : GM} (hk : k ∈ K0G) : k * xG 0 = xG 0 * k :=
@@ -85,7 +87,7 @@ theorem mem_centralizer_x0_iff
     exact mem_sup_x0 hg
   · rintro ⟨a, k, hk, rfl⟩
     rw [centralizer_x0_eq.1]
-    exact mul_mem (mem_sup_left (pow_mem (mem_zpowers _) a)) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) a)) (Subgroup.mem_sup_right hk)
 
 theorem pow_x0_mem_K0
     {a : ℕ} (ha : xG 0 ^ a ∈ K0G) : xG 0 ^ a = 1 := by
@@ -157,11 +159,11 @@ theorem mem_K0_of_blocks
     apply xG0_not_mem_blockStab
     have hmod : a % 3 = 1 ∨ a % 3 = 2 := by omega
     rcases hmod with h | h
-    · have e : xG 0 = xG 0 ^ a := by rw [← pow_mod_three xG0_cube a, h, pow_one]
+    · have e : xG 0 = xG 0 ^ a := by rw [← pow_mod3 xG0_cube a, h, pow_one]
       rw [e]
       exact hxa
     · have e : xG 0 = (xG 0 ^ a) ^ 2 := by
-        rw [← pow_mul, ← pow_mod_three xG0_cube (a * 2), Nat.mul_mod, h]
+        rw [← pow_mul, ← pow_mod3 xG0_cube (a * 2), Nat.mul_mod, h]
         norm_num
       rw [e]
       exact pow_mem hxa 2
@@ -203,7 +205,7 @@ theorem vG_sq
 theorem vG_comm_x0
     {j : ℕ} (hj : j < 2) {m : ℕ} (hm : m < 3) {i : ℕ} (hi : i < 3) :
     vG j m i * xG 0 = xG 0 * vG j m i :=
-  Subtype.ext (sig_check.2.1 j hj m hm i hi)
+  Subtype.ext (Certificates.certificate8146.2.1 j hj m hm i hi)
 
 theorem vG_mem_K0
     {j : ℕ} (hj : j < 2) {m : ℕ} (hm : m < 3) {i : ℕ} (hi : i < 3) :
@@ -230,7 +232,7 @@ theorem yG_one :
     yG 1 = xG 1 * xG 2 := by
   apply Subtype.ext
   change eM rX12 = eM (rX.getD 1 0) * eM (rX.getD 2 0)
-  exact sig_check.2.2.2
+  exact Certificates.certificate8146.2.2.2
 
 theorem yG_comm_x0
     {j : ℕ} (hj : j < 2) : yG j * xG 0 = xG 0 * yG j := by
@@ -246,7 +248,7 @@ theorem yG_comm_x0
 theorem yG_maps
     {j : ℕ} (hj : j < 2) :
     MapsB (eM (if j = 0 then rY1 else rY3)) (sYList.getD j []) := by
-  have h := sig_check.2.2.1
+  have h := Certificates.certificate8146.2.2.1
   interval_cases j
   · exact h.1
   · exact h.2
@@ -312,7 +314,7 @@ theorem two_subgroups
   right
   obtain ⟨⟨t, ht⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hT
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
-  rcases d1_check j hj t (hA t ht) (h4 t ht) ht1' with ⟨m, hm, i, hi, hti⟩ | hbad
+  rcases CertificateChecks.KernelMisc.A6.d1 j hj t (hA t ht) (h4 t ht) ht1' with ⟨m, hm, i, hi, hti⟩ | hbad
   · have hV : ∀ i' < 3, sV j m i' ∈ T := by
       intro i' hi'
       rcases dV_check j hj m hm i hi i' hi' with h | h | h <;> rw [h, ← hti]
@@ -320,7 +322,7 @@ theorem two_subgroups
     refine ⟨m, hm, fun s => ⟨fun hs => ?_, ?_⟩⟩
     · by_contra hns
       push Not at hns
-      have hbad := d2_check j hj m hm s (hA s hs) (h4 s hs) hns.1 hns.2
+      have hbad := CertificateChecks.KernelMisc.A6.d2 j hj m hm s (hA s hs) (h4 s hs) hns.1 hns.2
       rw [List.any_eq_true] at hbad
       obtain ⟨u, hu, hu4⟩ := hbad
       have huT : u ∈ T := by
@@ -358,21 +360,5 @@ theorem two_subgroups
       · exact mul_mem (mul_mem (mul_mem ht ht) ht) hct
     rw [bne_iff_ne] at hu4
     exact hu4 (h4 u huT)
-
-theorem perm_six_pow_four :
-    ∀ t : Perm (Fin 6), t ^ 16 = 1 → t ^ 4 = 1 :=
-  Certificates.certificate8145
-
-theorem perm_six_pow_four_of
-    {t : Perm (Fin 6)} {n : ℕ} (ht : t ^ (2 ^ n) = 1) : t ^ 4 = 1 := by
-  apply perm_six_pow_four
-  have h1 : orderOf t ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one ht
-  have h2 : orderOf t ∣ 720 := by
-    have := orderOf_dvd_card (x := t)
-    simpa [Fintype.card_perm, Nat.factorial] using this
-  have h3 : Nat.Coprime (orderOf t) 45 :=
-    Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.pow_left n (by norm_num))
-  have h4 : orderOf t ∣ 16 := h3.dvd_of_dvd_mul_right (by simpa using h2)
-  exact orderOf_dvd_iff_pow_eq_one.1 h4
 
 end CFSG.RankThree.Native.ONTriple

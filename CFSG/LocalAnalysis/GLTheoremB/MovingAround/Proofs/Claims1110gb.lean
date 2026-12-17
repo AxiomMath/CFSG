@@ -8,6 +8,12 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicLift
 import CFSG.Adapters.TauCetiLieModels
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04Cover
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110fb
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -53,14 +59,14 @@ theorem inputOut5Lie_holds : Claims1110f.InputOut5Lie := by
     · exact ⟨r + 1, q.card, true, ⟨.lie ⟨.A r q, hv⟩, ⟨rfl, rfl⟩, ⟨e⟩⟩, h5⟩
     · exfalso
       refine key (CFSG.Models.lieModel_A r q hv e) fun _ => ?_
-      rwa [Claims1110f.qEps_true_card'] at h5
+      rwa [GLTheoremA.qEps_card_true] at h5
   | twistedA r q =>
     by_cases h5 : 5 ∣ Nat.gcd (r + 1) (CFSG.LocalAnalysis.GLTheoremA.qEps false q.card)
     · exact ⟨r + 1, q.card, false, ⟨.lie ⟨.twistedA r q, hv⟩, ⟨rfl, rfl⟩, ⟨e⟩⟩, h5⟩
     · exfalso
-      refine key (Claims1110f.lieModel_twistedA' r q hv e) ?_
+      refine key (GLTheoremA.lieModel_twistedA_pp r q hv e) ?_
       show ¬ 5 ∣ Nat.gcd (r + 1) (q.p ^ q.exponent + 1)
-      rwa [Claims1110f.qEps_false_card'] at h5
+      rwa [GLTheoremA.qEps_card_false] at h5
   | B r q =>
     exfalso
     rcases CFSG.Models.lieModel_B r q hv e with hm | hm
@@ -406,7 +412,7 @@ theorem exists_diag_of_mk_mem {X : GL (Fin 5) L}
   obtain ⟨c, hc⟩ :=
     (CFSG.HardMathSupport.Timmesfeld.LinearRank.mem_center_iff).1 (QuotientGroup.eq.1 hd)
   refine ⟨d * fun _ => c, ?_⟩
-  rw [map_mul, diagHom_const, ← hc, mul_inv_cancel_left]
+  rw [map_mul, StandardType.ggQ2s08rN_diagHom_const, ← hc, mul_inv_cancel_left]
 
 end PGLFive
 
@@ -417,32 +423,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 open CFSG.RankThree.PerfectCover (hopfMultiplier)
-
-theorem hom_eq_of_mk_eq {H Y : Type*} [Group H] [Group Y] (hH : commutator H = ⊤) (f₁ f₂ : H →* Y)
-    (h : ∀ s, (QuotientGroup.mk (f₁ s) : Y ⧸ Subgroup.center Y) = QuotientGroup.mk (f₂ s)) :
-    f₁ = f₂ := by
-  have hc : ∀ s, (f₁ s)⁻¹ * f₂ s ∈ Subgroup.center Y := fun s => QuotientGroup.eq.1 (h s)
-  let z : H →* Subgroup.center Y :=
-    { toFun := fun s => ⟨(f₁ s)⁻¹ * f₂ s, hc s⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun s t => Subtype.ext (by
-        have ha := Subgroup.mem_center_iff.1 (hc s)
-        show (f₁ (s * t))⁻¹ * f₂ (s * t) = (f₁ s)⁻¹ * f₂ s * ((f₁ t)⁻¹ * f₂ t)
-        rw [map_mul, map_mul]
-        calc (f₁ s * f₁ t)⁻¹ * (f₂ s * f₂ t) = (f₁ t)⁻¹ * ((f₁ s)⁻¹ * f₂ s) * f₂ t := by group
-          _ = (f₁ s)⁻¹ * f₂ s * (f₁ t)⁻¹ * f₂ t := by rw [ha (f₁ t)⁻¹]
-          _ = (f₁ s)⁻¹ * f₂ s * ((f₁ t)⁻¹ * f₂ t) := by group) }
-  have hker : commutator H ≤ z.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact Subtype.ext (Subgroup.mem_center_iff.1 (z b).2 (z a : Y))
-  ext s
-  have hs : z s = 1 := by
-    have : s ∈ z.ker := hker (hH ▸ Subgroup.mem_top s)
-    exact this
-  have h1 : (f₁ s)⁻¹ * f₂ s = 1 := congrArg Subtype.val hs
-  exact (inv_mul_eq_one.1 h1)
 
 theorem exists_cover_su4 (hGA : CFSG.Open.GriessAllModelsStatement) {L : Type} [Field L] [Finite L]
     (hL : Nat.card L = (2 ^ 2) ^ 2) {n : ℕ} (hn : 3 ≤ n) (hn5 : 5 ∣ n) {K : Type} [Group K] [Finite K]
@@ -614,17 +594,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {H K : Subgroup G}
-    (hH : IsElemAbelian p H) : IsElemAbelian p (H.subgroupOf K) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    have h1 := congrArg Subtype.val
-      (hH.1.is_comm.comm (⟨((a : K) : G), a.2⟩ : H) ⟨((b : K) : G), b.2⟩)
-    exact h1
-  · apply Subtype.ext
-    exact hH.2 _ hx
-
 theorem commutator_statedSU54 {L : Type} [Field L] [Finite L] (hL : Nat.card L = (2 ^ 2) ^ 2) :
     commutator ↥(StatedSU 5 (2 ^ 2) L) = ⊤ :=
   commutator_statedSU4 hL (by norm_num)
@@ -668,7 +637,7 @@ theorem inputU5Sylow_of (hGA : CFSG.Open.GriessAllModelsStatement) : Claims1110f
     rw [h1, thetaD_apply]
   have hElem : ∀ {H : Subgroup (MulAut K)}, IsElemAbelian 5 H →
       IsElemAbelian 5 ((H.subgroupOf P).map ι) := fun hH =>
-    CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hH) ι
+    CFSG.SectionRank.isElemAbelian_map (GorensteinLyons.SteinbergBK.isElemAbelian_subgroupOf_of_le hH) ι
   have hCard : ∀ {H : Subgroup (MulAut K)}, H ≤ P →
       Nat.card ((H.subgroupOf P).map ι) = Nat.card H := by
     intro H hHP
@@ -701,7 +670,7 @@ theorem inputU5Sylow_of (hGA : CFSG.Open.GriessAllModelsStatement) : Claims1110f
       Φ (MulAut.conj (φ s₀)) := by
     rw [← conj_mk_eq h ⟨(s₀ : GL (Fin 5) L), hs₀⟩]
     show _ = MulAut.congr ε (Lemma123.autQ K (MulAut.conj (φ s₀)))
-    rw [Lemma123.autQ_conj, Inputs123a.congr_conj]
+    rw [Lemma123.autQ_conj, congr_conj_eq]
     congr 1
     show _ = BalanceLp.statedProjEquivPrimeFormP h (by norm_num : 1 ≤ 5) (e₁ (QuotientGroup.mk (φ s₀)))
     rw [hφ, BalanceLp.statedProjEquivPrimeFormP_mk]
@@ -781,10 +750,10 @@ theorem commute_of_commute_of_pow_eq_scalar {L : Type} [Field L] {A B C : Matrix
     have hcomm : ∀ q : L[X], Commute B (aeval A q) := fun q =>
       Algebra.commute_of_mem_adjoin_singleton_of_commute
         (by rw [Algebra.adjoin_singleton_eq_range_aeval]; exact ⟨q, rfl⟩) hB.symm
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun w => ?_
     obtain ⟨q, rfl⟩ := hψs w
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     change B *ᵥ (aeval A (q : L[X]) *ᵥ v) = aeval A (p : L[X]) *ᵥ (aeval A (q : L[X]) *ᵥ v)
     calc B *ᵥ (aeval A (q : L[X]) *ᵥ v) = (B * aeval A (q : L[X])) *ᵥ v := Matrix.mulVec_mulVec _ _ _
       _ = (aeval A (q : L[X]) * B) *ᵥ v := by rw [(hcomm q).eq]
@@ -823,14 +792,6 @@ theorem commHom_eq_one_iff {G : Type*} [Group G] {a : G} {N : Subgroup G}
     show a * n * a⁻¹ * (n : G)⁻¹ = 1
     rw [h1]
     group
-
-theorem not_isSolvable_alternatingGroup_five : ¬ Group.IsSolvable ↥(alternatingGroup (Fin 5)) := by
-  intro hA
-  have := hA
-  have : Group.IsSolvable ℤˣ := Group.isSolvable_of_comm fun a b => mul_comm a b
-  apply Equiv.Perm.not_isSolvable_fin_5
-  exact Group.isSolvable_of_ker_le_range (alternatingGroup (Fin 5)).subtype Equiv.Perm.sign
-    (by rw [Subgroup.range_subtype]; exact le_rfl)
 
 end Twisted
 
@@ -977,7 +938,7 @@ theorem exists_orthonormal_eigenbasis_five {n : ℕ} {L : Type} [Field L] (h : U
   classical
   have := h.finite
   have : NeZero (5 : ℕ) := ⟨by norm_num⟩
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KCUnitaryPlane.exists_primitiveRoot_of_dvd h
+  obtain ⟨ζ, hζ⟩ := RankThree.PartOne.KFU.exists_isPrimitiveRoot h
     (by norm_num : Nat.Prime 5) (by norm_num : 5 ∣ 2 ^ 2 + 1)
   set T : Module.End L (Fin n → L) := ((toLinU h n X :
       LinearMap.GeneralLinearGroup L (Fin n → L)) : Module.End L (Fin n → L)) with hT
@@ -1085,7 +1046,7 @@ theorem exists_F_of_lift {L : Type} [Field L] [Finite L] (h : UnitaryFieldData 2
   have hSU := commutator_statedSU4 hL hn
   obtain ⟨S, μ, hAS⟩ := exists_unitary_conj_diagonal h hA5
   have : NeZero (5 : ℕ) := ⟨by norm_num⟩
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KCUnitaryPlane.exists_primitiveRoot_of_dvd h
+  obtain ⟨ζ, hζ⟩ := RankThree.PartOne.KFU.exists_isPrimitiveRoot h
     (by norm_num : Nat.Prime 5) (by norm_num : 5 ∣ 2 ^ 2 + 1)
   have hμ5 : Nat.card ↥(rootsOfUnity 5 L) = 5 := hζ.card_rootsOfUnity
   have : Finite ↥(rootsOfUnity 5 L) := Nat.finite_of_card_ne_zero (by rw [hμ5]; norm_num)
@@ -1177,7 +1138,7 @@ theorem exists_F_of_lift {L : Type} [Field L] [Finite L] (h : UnitaryFieldData 2
       exact Subtype.ext (by simpa using hcn)
     · rw [conjDiag_apply]
       show (S : GL (Fin n) L) * CFSG.SectionRank.OddCover.diagHom n (fun _ => c) * (S : GL (Fin n) L)⁻¹ = _
-      rw [diagHom_const, ← Matrix.GeneralLinearGroup.scalar_commute, mul_inv_cancel_right]
+      rw [StandardType.ggQ2s08rN_diagHom_const, ← Matrix.GeneralLinearGroup.scalar_commute, mul_inv_cancel_right]
   have hZK : Subgroup.center K = Zs.map φ := by
     apply le_antisymm
     · intro z hz
@@ -1217,7 +1178,7 @@ theorem exists_F_of_lift {L : Type} [Field L] [Finite L] (h : UnitaryFieldData 2
       funext i
       exact Subtype.ext (Units.ext (by simpa using hroot (d i)))
     exact CFSG.SectionRank.isElemAbelian_map
-      (isElemAbelian_subgroupOf (CFSG.SectionRank.isElemAbelian_map hT₀el _)) φ
+      (GorensteinLyons.SteinbergBK.isElemAbelian_subgroupOf_of_le (CFSG.SectionRank.isElemAbelian_map hT₀el _)) φ
   · rw [hΩ, hZK]
     exact Subgroup.map_mono hZsF'
   · have hF'c : Nat.card F' = 5 ^ (n - 1) := by
@@ -1227,8 +1188,8 @@ theorem exists_F_of_lift {L : Type} [Field L] [Finite L] (h : UnitaryFieldData 2
       have := (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hL hn1).2.2
       rw [this]
       exact Nat.gcd_eq_right hn5
-    have h1 := Claims1110e.card_map_mul_card_inf_ker φ F'
-    have h2 := Claims1110e.card_map_mul_card_inf_ker φ Zs
+    have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker φ F'
+    have h2 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker φ Zs
     rw [inf_eq_right.2 (hkerZs.trans hZsF'), hF'c] at h1
     rw [inf_eq_right.2 hkerZs, hZsc'] at h2
     rw [hΩ, hZK]
@@ -1271,21 +1232,6 @@ theorem input30_5_of (hGA : CFSG.Open.GriessAllModelsStatement) (hLift : Input8_
 section HighTools
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-
-theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
-    ∃ i, Subgroup.derivedSeries G (i + 1) = Subgroup.derivedSeries G i := by
-  by_contra hne
-  push Not at hne
-  have hlt : ∀ i, Nat.card (Subgroup.derivedSeries G (i + 1)) < Nat.card (Subgroup.derivedSeries G i) := fun i =>
-    Subgroup.card_lt_of_lt (lt_of_le_of_ne (Subgroup.derivedSeries_antitone G (Nat.le_succ i)) (hne i))
-  have hle : ∀ i, Nat.card (Subgroup.derivedSeries G i) + i ≤ Nat.card G := by
-    intro i
-    induction i with
-    | zero => rw [Subgroup.derivedSeries_zero, Subgroup.card_top, add_zero]
-    | succ i ih => have := hlt i; omega
-  have h1 := hle (Nat.card G + 1)
-  have h2 : 0 < Nat.card (Subgroup.derivedSeries G (Nat.card G + 1)) := Nat.card_pos
-  omega
 
 theorem eq_of_perfect_subnormal {F : Type*} [Group F] {S P : Subgroup F}
     (hS : CFSG.Open.IsQuasisimple ↥S) (hPS : P ≤ S) (hsub : CFSG.Open.IsSubnormal P S)
@@ -1339,18 +1285,6 @@ theorem isQuasisimple_unitarySpecial_two {f : ℕ} {E : Type} [Field E] (hE : Un
       exact ⟨e.symm x, mem_unitarySpecial.mpr h1, e.apply_symm_apply x⟩
   exact (isQuasisimple_congr (((unitarySpecial C).equivMapOfInjective e.toMonoidHom
     e.injective).trans (MulEquiv.subgroupCongr hmap))).2 hq
-
-theorem derivedSeries_alternatingGroup_five (i : ℕ) :
-    Subgroup.derivedSeries ↥(alternatingGroup (Fin 5)) i = ⊤ := by
-  induction i with
-  | zero => exact Subgroup.derivedSeries_zero _
-  | succ i ih =>
-    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
-    have := alternatingGroup.isSimpleGroup (by simp : 5 ≤ Nat.card (Fin 5))
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥(alternatingGroup (Fin 5))) with h | h
-    · exfalso
-      exact not_isSolvable_alternatingGroup_five ⟨⟨1, by rw [Subgroup.derivedSeries_one, h]⟩⟩
-    · exact h
 
 end HighTools
 
@@ -1729,8 +1663,8 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
     refine ⟨⟨gU, hgU⟩, Units.ext ?_⟩
     show LinearMap.toMatrix' (R gQ) = ((s : GL (Fin n) L) : Matrix (Fin n) (Fin n) L)
     have h3 : R gQ = Matrix.toLin' ((s : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) :=
-      LinearMap.ext fun v => (Matrix.toLin'_apply _ v).symm
-    rw [h3, LinearMap.toMatrix'_toLin']
+      LinearMap.ext fun v => (Matrix.mulVecLin_apply _ v).symm
+    rw [h3, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   have hDgR : Dg ≤ τ.range := by
     intro d hd
     obtain ⟨s, -, rfl⟩ := hDgN hd
@@ -1786,7 +1720,7 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
   have hψ₀ : Function.Surjective ψ₀ :=
     eJ.surjective.comp ((QuotientGroup.mk'_surjective _).comp hψJ)
   have hD₀map : D₀.map ψ₀ = ⊤ := by
-    rw [hD₀, Subgroup.map_derivedSeries_eq hψ₀, derivedSeries_alternatingGroup_five]
+    rw [hD₀, Subgroup.map_derivedSeries_eq hψ₀, ComponentClassification.AS81.Sec2.alt5_derivedSeries_eq_top]
   have h60 : Nat.card (D₀.map ψ₀) = 60 := by
     rw [hD₀map, Subgroup.card_top, nat_card_alternatingGroup]
     simp [Nat.factorial]
@@ -1806,8 +1740,8 @@ theorem pow_five_eq_one_of_pumpup_high (hGA : CFSG.Open.GriessAllModelsStatement
       exact hkerZs _ (congrArg Subtype.val (hu.2 : ψJ u = 1))
     have h2 := Subgroup.card_dvd_of_le h1
     rwa [Subgroup.card_map_of_injective J₀.subtype_injective, hZsc5] at h2
-  have hW1 := Claims1110e.card_map_mul_card_inf_ker ψ₀ D₀
-  have hW2 := Claims1110e.card_map_mul_card_inf_ker ψJ W
+  have hW1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker ψ₀ D₀
+  have hW2 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker ψJ W
   rw [h60] at hW1
   have htot : Nat.card Sg = 60 * Nat.card (W.map ψJ) * Nat.card ↥(W ⊓ ψJ.ker) := by
     rw [← hcardD₀, ← hW1, ← hW2, mul_assoc]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c20C
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -31,10 +32,10 @@ theorem mem_omegaOneCenter_thompsonJ {H T : Subgroup G} (hH : CharTwo H) (hT : I
   have hVT : VZ T H ≤ T := by
     have h1 : VZ T H ≤ pCoreOf 2 H :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1
-        (B2F.isPGroup_of_isElemAbelian hV.2.2.1)
+        (G92.isPGroup_two_of_elem hV.2.2.1)
     exact h1.trans (pCoreOf_le_of_isSylowTwoOf hT)
-  obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian T
-  have hAJ : A ≤ thompsonJ T := GammaExtra.le_thompsonJ hA
+  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian T
+  have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
   have huA : u ∈ A := by
     have hB := GammaExtra.isElemAbelian_sup_zpowers (le_refl A) hA.2.1
       (fun a ha => hJu a (hAJ ha)) hu2

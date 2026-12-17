@@ -129,3 +129,132 @@ end CoreSec
 end TwinThmE
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {w : G}
+
+public theorem hullpf_mem_sylow_of_mem {S' : Sylow 2 G} {S₁ : Sylow 2 ↥(coreHull Ω w)}
+    (hS₁ : (S₁ : Subgroup ↥(coreHull Ω w)).map (secEmb Ω w) ≤ (S' : Subgroup G))
+    {x : ↥(coreHull Ω w)} (hx : secEmb Ω w x ∈ (S' : Subgroup G)) :
+    x ∈ (S₁ : Subgroup ↥(coreHull Ω w)) := by
+  have h2 : IsPGroup 2 ↥((S' : Subgroup G).comap (secEmb Ω w)) :=
+    S'.isPGroup.comap_of_injective _ secEmb_injective
+  have hle : (S₁ : Subgroup ↥(coreHull Ω w)) ≤ (S' : Subgroup G).comap (secEmb Ω w) :=
+    fun y hy => hS₁ ⟨y, hy, rfl⟩
+  have heq := le_antisymm (S₁.maximal_isPGroup.2 h2 hle) hle
+  have hx' : x ∈ (S' : Subgroup G).comap (secEmb Ω w) := hx
+  rw [heq] at hx'
+  exact hx'
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {w : G}
+
+public theorem hullpf_map_mem_USet (hc2 : IsPGroup 2 (Subgroup.zpowers w))
+    {V : Subgroup ↥(coreHull Ω w)} (hV : V ∈ USet (hullFam Ω w)) :
+    V.map (secEmb Ω w) ∈ USet Ω := by
+  have h1 := map_mem_USet_restrict hV
+  have h2 := map_mem_USet_restrict h1
+  have e : V.map (secEmb Ω w) =
+      (V.map (coreHull Ω w).subtype).map (Subgroup.centralizer ({w} : Set G)).subtype := by
+    rw [Subgroup.map_map]
+    rfl
+  rw [e]
+  exact TwinADescent.mem_USet_of_core hc2 h2
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.Q3NL
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {w : G}
+
+public theorem hullpf_map_lift {J A : Subgroup G} (hJ : J ∈ tqMembers3 Ω w)
+    (hA : A ≤ TwinADescent.coreAt w J) :
+    ((A.subgroupOf (Subgroup.centralizer ({w} : Set G))).subgroupOf (coreHull Ω w)).map
+      (secEmb Ω w) = A := by
+  have hAC : A ≤ Subgroup.centralizer ({w} : Set G) :=
+    hA.trans (TwinADescent.coreAt_le_centralizer w J)
+  have hAX : A.subgroupOf (Subgroup.centralizer ({w} : Set G)) ≤ coreHull Ω w :=
+    (Subgroup.subgroupOf_mono _ hA).trans (le_coreHull hJ)
+  unfold secEmb
+  rw [← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hAX,
+    Subgroup.map_subgroupOf_eq_of_le hAC]
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.Q3NL
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {w : G}
+
+public theorem hullpf_map_le {M : Subgroup G} (hM : M ∈ tqMembers3 Ω w)
+    {V : Subgroup ↥(coreHull Ω w)} (hV : V ≤ secOf Ω w M) :
+    V.map (secEmb Ω w) ≤ TwinADescent.coreAt w M := by
+  have := Subgroup.map_mono (f := secEmb Ω w) hV
+  rwa [map_secOf hM] at this
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.Q3NL
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {w : G}
+
+public theorem hullpf_map_mem_RSet (hc2 : IsPGroup 2 (Subgroup.zpowers w))
+    {P : Subgroup ↥(coreHull Ω w)} (hP : P ∈ RSet (hullFam Ω w)) :
+    P.map (secEmb Ω w) ∈ RSet Ω := by
+  have h1 := map_mem_RSet_restrict hP
+  have h2 := map_mem_RSet_restrict h1
+  have e : P.map (secEmb Ω w) =
+      (P.map (coreHull Ω w).subtype).map (Subgroup.centralizer ({w} : Set G)).subtype := by
+    rw [Subgroup.map_map]
+    rfl
+  rw [e]
+  obtain ⟨L, hL, hPL⟩ := exists_isSylow2In_of_mem_RSet h2
+  obtain ⟨K, hK, rfl⟩ := hL
+  exact mem_RSet_of_isSylow2In hK.1 (((TwinADescent.isSylow2In_coreAt_iff hc2 hK.2).mp hPL).1)
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.ThmE

@@ -14,12 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isSylowTwoOf_of_isSylowTwo {T H : Subgroup G} (hT : quasithinIsSylowTwo T)
-    (hTH : T ≤ H) : IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (by
-    simpa [Subgroup.relIndex] using Subgroup.relIndex_dvd_index_of_le hTH))⟩
-
-omit [Finite G] in
 theorem exists_sylow_coe_eq {T : Subgroup G} (hT : quasithinIsSylowTwo T) :
     ∃ S : Sylow 2 G, (S : Subgroup G) = T :=
   ⟨hT.1.toSylow hT.2, rfl⟩

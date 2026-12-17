@@ -2,52 +2,12 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
-
-theorem k329_quasisimple_of_simple_nonabelian {G : Type} [Group G] (hs : IsSimpleGroup G)
-    (hna : ∃ a b : G, a * b ≠ b * a) : CFSG.Open.IsQuasisimple G := by
-  have hcomm : ¬ IsMulCommutative G := by
-    rintro ⟨hc⟩
-    obtain ⟨a, b, hab⟩ := hna
-    exact hab (hc.comm a b)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exact absurd ((commutator_eq_bot_iff G).1 h) hcomm
-    · exact h
-  · have hctr : Subgroup.center G = ⊥ := by
-      rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-      · exact h
-      · exact absurd (Subgroup.center_eq_top_iff.1 h) hcomm
-    have e : (G ⧸ Subgroup.center G) ≃* G :=
-      (QuotientGroup.quotientMulEquivOfEq hctr).trans (QuotientGroup.quotientBot)
-    exact e.isSimpleGroup
-
-theorem k329_isQuasisimple_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (hG : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple G' := by
-  obtain ⟨hp, hs⟩ := hG
-  have hc : (Subgroup.center G).map (e : G →* G') = Subgroup.center G' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : G →* G') e.surjective, ← Subgroup.map_commutator,
-    hp]
-
-private theorem k329pg8_native {Q : Type} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
-
-private theorem k329pg8_not_comm {Γ : Type} [Group Γ] (h : ∀ a b : Γ, a * b = b * a) :
-    ¬ CFSG.Open.IsQuasisimple Γ := by
-  intro hq
-  have hsimple : IsSimpleGroup (Γ ⧸ Subgroup.center Γ) := hq.2
-  obtain ⟨q, hq1⟩ := exists_ne (1 : Γ ⧸ Subgroup.center Γ)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective q
-  apply hq1
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-  exact fun g => h g a
 
 private theorem k329pg8_le_normalizer {C : Type} [Group C] {ι : Type} (Lf : ι → Subgroup C)
     (hc : ∀ i j, i ≠ j → ⁅Lf i, Lf j⁆ = ⊥) (i : ι) :
@@ -65,7 +25,7 @@ private theorem k329pg8_isComponent {C : Type} [Group C] {ι : Type} (Lf : ι �
     CFSG.IsComponent ((Lf i).subgroupOf (⨆ j, Lf j)) := by
   refine ⟨?_, ?_⟩
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (Subgroup.subgroupOfEquivOfLe (le_iSup Lf i)).symm (k329pg8_native (hq i))
+      (Subgroup.subgroupOfEquivOfLe (le_iSup Lf i)).symm (Quasithin.E2.isQuasisimple_of_open (hq i))
   · exact Subgroup.Normal.isSubnormal
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (le_iSup Lf i)).2
         (k329pg8_le_normalizer Lf hc i))
@@ -86,11 +46,11 @@ theorem k329_normal_quasisimple_eq_factor {C : Type} [Group C] [Finite C] {ι : 
       CFSG.LocalCores.le_of_subgroupOf_le (K := Lf i) (H := N) (L := L) (hLf_le i) hi
     have hnorm : ((Lf i).subgroupOf N).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).2 (hNL.trans (hLf_norm i))
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups (k329pg8_native hNq) hnorm with
+    rcases CFSG.LocalCores.quasisimple_normal_subgroups (Quasithin.E2.isQuasisimple_of_open hNq) hnorm with
       htop | hcenter
     · refine ⟨i, le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hLN⟩
     · exfalso
-      refine (k329pg8_not_comm (Γ := ↥(Lf i)) ?_) (hq i)
+      refine (AGLEmbedding.LeviBlock.orthMinus_not_isQuasisimple_of_comm (S := ↥(Lf i)) ?_) (hq i)
       intro a b
       apply Subtype.ext
       have ha : (⟨(a : C), hLN a.2⟩ : ↥N) ∈ Subgroup.center ↥N :=
@@ -106,7 +66,7 @@ theorem k329_normal_quasisimple_eq_factor {C : Type} [Group C] [Finite C] {ι : 
       rwa [inf_eq_left.mpr hNL] at h
     have hle_cent : L ≤ Subgroup.centralizer (N : Set C) :=
       iSup_le fun i => Subgroup.commutator_eq_bot_iff_le_centralizer.mp (hcomm' i)
-    refine absurd hNq (k329pg8_not_comm (Γ := ↥N) ?_)
+    refine absurd hNq (AGLEmbedding.LeviBlock.orthMinus_not_isQuasisimple_of_comm (S := ↥N) ?_)
     intro a b
     apply Subtype.ext
     have ha : (a : C) ∈ Subgroup.centralizer (N : Set C) := hle_cent (hNL a.2)

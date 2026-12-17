@@ -141,8 +141,8 @@ theorem Side.sylow : IsSylowOf 2 A₁ M := by
 
 theorem Side.mem_W_of_diag {a : G} (ha : a ∈ A₁) (h : a * (t * a * t⁻¹) ∈ c.W) : a ∈ c.W := by
   have h' : a * (t * a * t⁻¹) ∈ (c.W ⊓ M) ⊔ (c.W ⊓ M') := by rw [Sd.F.W_eq]; exact h
-  obtain ⟨w₁, hw₁, w₂, hw₂, hw⟩ := mem_sup_of_forall_comm (O := c.W ⊓ M) (E := c.W ⊓ M')
-    (fun x hx y hy => comm_of_isElemAbelian_two c.W_elem hx.1 hy.1) h'
+  obtain ⟨w₁, hw₁, w₂, hw₂, hw⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := c.W ⊓ M) (C := c.W ⊓ M')
+    (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hx.1 hy.1) h'
   have := Sd.P.unique ha (Sd.W_inf_le hw₁) (Sd.P.swap₁ a ha) (Sd.W_inf_le' hw₂) hw
   rw [this.1]
   exact hw₁.1

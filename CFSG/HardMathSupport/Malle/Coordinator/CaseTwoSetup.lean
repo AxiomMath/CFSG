@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Malle.Coordinator.CaseTwoCore
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4Structure
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4CaseTwoInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.HardMathSupport.Malle.Coordinator
 open CFSG.AGLEmbedding CFSG.Quasithin
 
 variable {Y : Type} [Group Y]
-
-theorem card_map_conj (F : Subgroup Y) (c : Y) :
-    Nat.card (F.map (MulAut.conj c).toMonoidHom) = Nat.card F :=
-  Subgroup.card_map_of_injective (MulAut.conj c).injective
 
 theorem exists_caseTwo_data [Finite Y]
     (hSig : ReeF4OuterSigmaFixedOrder)
@@ -40,7 +38,7 @@ theorem exists_caseTwo_data [Finite Y]
     obtain ⟨F, _, _, _, hF, ⟨eΓ⟩⟩ := LocalAction.exists_reeGamma_model hd e
     rw [Nat.card_congr eΓ.toEquiv, LocalAction.card_reeGamma_thirtyTwo hF]
   have hrankY : 3 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup Y) :=
-    h3.trans (LocalAction.pRank_mono_of_le' (by norm_num) le_top)
+    h3.trans (SectionRank.pRank_mono (by norm_num) le_top)
   have hidx5 : K.index = 5 := (LocalAction.exists_outer_sigma K d hd e hCK hrankY).1
   have hP5 : IsPGroup 5 P := T.isPGroup.to_inf_left
   have hPidx : ¬ 5 ∣ P.relIndex K := OvergroupTransport.not_dvd_relIndex_inf_sylow K T
@@ -94,7 +92,7 @@ theorem exists_caseTwo_data [Finite Y]
       rw [hmemΩ]
       exact Subtype.ext (by simpa using hZe.2 _ hz)
     have hZcard' : Nat.card (Z.subgroupOf P) = 25 := by
-      rw [card_subgroupOf_of_le hZP, hZc]; rfl
+      rw [natCard_subgroupOf hZP, hZc]; rfl
     have heq : Z.subgroupOf P = Ω :=
       Subgroup.eq_of_le_of_card_ge hZΩ (by rw [hΩcard, hZcard'])
     have hyΩ : (⟨y, hy⟩ : P) ∈ Ω := by
@@ -136,13 +134,13 @@ theorem exists_caseTwo_data [Finite Y]
       Nat.card F ∣ 35942400 := by
     intro F hFK hFφ
     obtain ⟨h1, h2⟩ := htransfer F hFK hFφ
-    rw [← card_map_conj F c⁻¹]
+    rw [← card_map_mulAutConj F c⁻¹]
     exact hσfix _ h1 h2
   have hφ25 : ∀ F : Subgroup Y, IsPGroup 5 F → F ≤ K →
       F ≤ Subgroup.centralizer ({φ} : Set Y) → Nat.card F ≤ 25 := by
     intro F hF5 hFK hFφ
     obtain ⟨h1, h2⟩ := htransfer F hFK hFφ
-    rw [← card_map_conj F c⁻¹]
+    rw [← card_map_mulAutConj F c⁻¹]
     exact hσ25 _ (hF5.map _) h1 h2
   have hφZ : ∀ z ∈ Z, φ * z = z * φ := by
     intro z hz
@@ -185,7 +183,7 @@ theorem exists_pow_mem_conj_eq [Finite Y] {K Z : Subgroup Y} [K.Normal] (hKidx :
     have h2 : (i ^ (5 ^ k)) ^ 5 ∈ K := by
       have := K.pow_index_mem (i ^ (5 ^ k))
       rwa [hKidx] at this
-    exact mem_of_pow_mem_of_coprime hbcop h2 h1
+    exact mem_of_pow_mem_of_pow_mem hbcop h2 h1
   ·
     intro z hz
     have hmod : 5 ^ k % 4 = 1 := by

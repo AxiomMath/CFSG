@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011Parts
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -8,7 +9,7 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm6 CFSG.GH74.GLS.Stage2.Final.Thm6.L20 CFSG.GH74.GLS.Bg
-open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff bar_mem_conjugate_iff)
+open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff)
 open CFSG.GH74.GLS.Stage2.Local.P34
 open scoped commutatorElement
 
@@ -77,7 +78,7 @@ theorem compData_fix {z : G} {L₁ L₂ : Subgroup (CentralizerBar z)} {K₁ K�
     intro p hp p' hp'
     obtain ⟨k, hk, c, hc, hcE, rfl⟩ := key p hp
     obtain ⟨k', hk', c', hc', hc'E, rfl⟩ := key p' hp'
-    rw [commutator_mul_central (hK.oddcomm c hc k' (hK₁E hk')) (hK.oddcomm c hc c' hc'E)
+    rw [commutator_mul_commuting (hK.oddcomm c hc k' (hK₁E hk')) (hK.oddcomm c hc c' hc'E)
       (hK.oddcomm c' hc' k (hK₁E hk))]
     have h := commutator_mem_commutator hk hk'
     rwa [hK.perf₁] at h

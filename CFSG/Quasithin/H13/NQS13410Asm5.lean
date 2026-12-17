@@ -41,7 +41,7 @@ theorem seven_l32 (hC137 : U3.C137StatementFiveZ)
       (∃ H₂ : Subgroup G, IsHStar T (normalizer (L : Set G)) H₂ ∧ H₂ ≤ H ∧
         ∀ X : Subgroup G, IsHStar T (normalizer (L : Set G)) X → X ≤ H → X = H₂) := by
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have htop := autOn_eq_top_of_l32 hnat
   obtain ⟨C₀⟩ := exists_l3Coords hnat
   obtain ⟨C, hCB⟩ := C₀.exists_conj_eq D.Wirr.2.2.1 (S.h13.sylow.1.to_le inf_le_left)
@@ -73,7 +73,7 @@ theorem seven_nat (hC137 : U3.C137StatementFiveZ)
       (∃ H₂ : Subgroup G, IsHStar T (normalizer (L : Set G)) H₂ ∧ H₂ ≤ H ∧
         ∀ X : Subgroup G, IsHStar T (normalizer (L : Set G)) X → X ≤ H → X = H₂) := by
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨R⟩ := exists_rawData4 D.Wirr.2.2.1 h6
   obtain ⟨F⟩ := exists_frame4 R (D.normalizer_W_le h1332) S.h13.sylow.1 D.TW D.isSylowTwoOf_inf
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inr hK6))
@@ -102,7 +102,7 @@ theorem seven_core (hC137 : U3.C137StatementFiveZ)
       (∃ H₂ : Subgroup G, IsHStar T (normalizer (L : Set G)) H₂ ∧ H₂ ≤ H ∧
         ∀ X : Subgroup G, IsHStar T (normalizer (L : Set G)) X → X ≤ H → X = H₂) := by
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨R⟩ := exists_rawData6 D.Wirr.2.2.1 hc
   obtain ⟨F⟩ := exists_frame5 R (D.normalizer_W_le h1332) S.h13.sylow.1 D.TW D.isSylowTwoOf_inf
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inr hK6))

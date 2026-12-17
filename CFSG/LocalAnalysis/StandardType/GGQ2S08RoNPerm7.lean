@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNPerm6
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoNC0
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Q2ProofLift
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -225,7 +226,7 @@ theorem e6QTwoN_exists_sylow_conj
         ≤ X.map (MulAut.conj (ν : G)).toMonoidHom := Subgroup.map_mono le_sup_left
       _ = X := hXmap
   have hP₁g : IsPGroup 3 Bs :=
-    CFSG.StandardType.Line63.H5.isPGroup_three_of_isElemAbelian hBs
+    HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hBs
   have hP₂g : IsPGroup 3 (Bs.map (MulAut.conj (ν : G)).toMonoidHom) := hP₁g.map _
   have hcard' : Nat.card Bs = Nat.card ↥(Bs.map (MulAut.conj (ν : G)).toMonoidHom) :=
     (Subgroup.card_map_of_injective (MulAut.conj (ν : G)).injective).symm

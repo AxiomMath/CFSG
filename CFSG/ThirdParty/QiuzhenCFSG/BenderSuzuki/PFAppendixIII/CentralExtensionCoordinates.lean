@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 import Mathlib.LinearAlgebra.QuadraticForm.Basis
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 namespace CFSG
 end CFSG
@@ -218,72 +219,6 @@ private lemma ofAdd_zmod2_smul {W : Type*} [AddCommGroup W]
   apply Multiplicative.toAdd.injective
   change c • w = c.val • w
   rw [← Nat.cast_smul_eq_nsmul (ZMod 2), ZMod.natCast_zmod_val]
-
-private theorem exists_quadratic_refinement
-    {V W : Type*}
-    [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-    [AddCommGroup W] [Module (ZMod 2) W]
-    (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] W)
-    (hB_self : ∀ x : V, B x x = 0) :
-    ∃ f : V → W, f 0 = 0 ∧
-      ∀ x y : V, f (x + y) = f x + f y + B x y := by
-  classical
-  let d := Module.finrank (ZMod 2) V
-  let basis : Module.Basis (Fin d) (ZMod 2) V :=
-    Module.finBasis (ZMod 2) V
-  have hadd_self (z : W) : z + z = 0 := by
-    nth_rw 2 [← ZModModule.neg_eq_self z]
-    exact add_neg_cancel z
-  have hB_symm (x y : V) : B x y = B y x := by
-    have hsum : B x y + B y x = 0 := by
-      have h := hB_self (x + y)
-      simp only [map_add, LinearMap.add_apply] at h
-      rw [hB_self, hB_self] at h
-      simpa only [zero_add, add_zero, add_assoc, add_comm] using h
-    calc
-      B x y = B x y + (B y x + B y x) := by
-        rw [hadd_self, add_zero]
-      _ = (B x y + B y x) + B y x := by abel
-      _ = B y x := by rw [hsum, zero_add]
-  let A : V →ₗ[ZMod 2] V →ₗ[ZMod 2] W :=
-    basis.constr (S := ZMod 2) fun i =>
-      basis.constr (S := ZMod 2) fun j =>
-        if i < j then B (basis i) (basis j) else 0
-  have hA_basis (i j : Fin d) :
-      A (basis i) (basis j) =
-        if i < j then B (basis i) (basis j) else 0 := by
-    change
-      (basis.constr (S := ZMod 2) fun i =>
-        basis.constr (S := ZMod 2) fun j =>
-          if i < j then B (basis i) (basis j) else 0)
-        (basis i) (basis j) = _
-    rw [basis.constr_basis, basis.constr_basis]
-  have hA_polar : A + LinearMap.flip A = B := by
-    apply basis.ext
-    intro i
-    apply basis.ext
-    intro j
-    simp only [LinearMap.add_apply, LinearMap.flip_apply]
-    rw [hA_basis, hA_basis]
-    by_cases hij : i = j
-    · subst j
-      simp [hB_self]
-    · rcases lt_or_gt_of_ne hij with hij | hji
-      · have hnji : ¬j < i := not_lt_of_ge hij.le
-        simp [hij, hnji]
-      · have hnij : ¬i < j := not_lt_of_ge hji.le
-        simp [hji, hnij, hB_symm]
-  let f : V → W := fun x => A x x
-  refine ⟨f, by simp [f], ?_⟩
-  intro x y
-  have hp := LinearMap.congr_fun (LinearMap.congr_fun hA_polar x) y
-  change A x y + A y x = B x y at hp
-  change A (x + y) (x + y) = A x x + A y y + B x y
-  calc
-    A (x + y) (x + y) =
-        A x x + A y x + (A x y + A y y) := by
-          simp only [map_add, LinearMap.add_apply]
-    _ = A x x + A y y + B x y := by rw [← hp]; abel
 
 /-- A central extension of finite-dimensional binary vector spaces admits
 ordered coordinates whose multiplication defect is bilinear. -/

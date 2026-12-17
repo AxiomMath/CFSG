@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.SBc16S
 public import CFSG.Quasithin.EmptyFaithful.SBc13Pair
 public import CFSG.Quasithin.EmptyFaithful.SBc15C2Dec
 public import CFSG.Quasithin.EmptyFaithful.S146zRQFour
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Quasithin.Background.A4Four_2
 
 public section
 
@@ -16,11 +18,6 @@ open scoped Pointwise
 section Images
 
 variable {G : Type} [Group G]
-
-theorem q_image_sup {G₁ K L : Subgroup G} (hK : K ≤ G₁) (hL : L ≤ G₁) :
-    imageOTwoQuot G₁ (K ⊔ L) = imageOTwoQuot G₁ K ⊔ imageOTwoQuot G₁ L := by
-  unfold imageOTwoQuot
-  rw [Subgroup.subgroupOf_sup hK hL, Subgroup.map_sup]
 
 theorem q_image_conjSub {G₁ K : Subgroup G} {y : G} (hy : y ∈ G₁) :
     imageOTwoQuot G₁ (conjSub y K) =
@@ -93,7 +90,7 @@ theorem q_pair_comm_disjoint {G₁ K₁ K₂ : Subgroup G} (hK₁ : K₁ ∈ cCo
         by_contra hne'
         exact not_subnormal_of_mem_cComp hc₂ (lt_of_le_of_ne hle hne') (ne_bot_of_mem_cComp hc₁)
           (perfect_of_mem_cComp hc₁) (subnormal_of_mem_cComp hc₁)
-      exact hne (q_image_injOn hK₁ hK₂ heq)
+      exact hne (S146zW.eq_of_imageOTwoQuot_eq hK₁ hK₂ heq)
   refine ⟨fun a ha b hb => ?_, hdisj⟩
   have h1 : a * b * a⁻¹ * b⁻¹ ∈ N₁ ⊓ N₂ := by
     refine ⟨?_, ?_⟩
@@ -150,7 +147,7 @@ theorem q_exists_elemAbelian_pair {X : Type*} [Group X] [Finite X] {N₁ N₂ : 
     rw [hdisj, Subgroup.mem_bot] at this
     exact this
   refine ⟨_, sup_le_sup hzA hzB, zmElemAbelian_sup hZA hZB hcomm', ?_⟩
-  rw [SBc15.card_sup_eq_mul_of_commute hcomm' hdisj', Nat.card_zpowers, Nat.card_zpowers, haX, hbo]
+  rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm' hdisj', Nat.card_zpowers, Nat.card_zpowers, haX, hbo]
   ring
 
 theorem q_centreless_conj {X : Type*} [Group X] {N : Subgroup X}
@@ -227,7 +224,7 @@ theorem q_caseI_facts (h36 : A36ForSQTK) (hlist : SQTKList3Dvd) (iS : Input14614
   have hK₁G : K₁ ≤ mcOf T := le_of_mem_cComp hK₁
   have hK₂ : conjSub s K₁ ∈ cComp (mcOf T) := conjSub_mem_cComp_of_mem hK₁ hsG
   have hK₂G : conjSub s K₁ ≤ mcOf T := le_of_mem_cComp hK₂
-  have hne : K₁ ≠ conjSub s K₁ := fun h => hsN (CosetGeom.mem_normalizer_of_conjSub_eq h.symm)
+  have hne : K₁ ≠ conjSub s K₁ := fun h => hsN (SBc13.mem_normalizer_of_conjSub_eq_self h.symm)
   have h12 : conjSub s K₁ ≤ Subgroup.normalizer (K₁ : Set G) :=
     le_sup_right.trans (SBc16.sup_le_normalizer_of_mem_cComp hK₁ hK₂)
   have h21 : K₁ ≤ Subgroup.normalizer (conjSub s K₁ : Set G) :=
@@ -265,10 +262,10 @@ theorem q_caseI_facts (h36 : A36ForSQTK) (hlist : SQTKList3Dvd) (iS : Input14614
     · exact Or.inr (by rw [h])
   have hsup : imageOTwoQuot (mcOf T) K₁ ⊔ imageOTwoQuot (mcOf T) (conjSub s K₁) =
       imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)) := by
-    rw [hKz, q_image_sup hK₁G hK₂G]
+    rw [hKz, imageOTwoQuot_sup hK₁G hK₂G]
   have hnormal : (imageOTwoQuot (mcOf T) K₁ ⊔ imageOTwoQuot (mcOf T) (conjSub s K₁)).Normal := by
     rw [hsup]
-    exact q_normal_image_of_normal (SBc13.kz_le_mcOf S hred) hKzn
+    exact normal_image_of_normalizes (SBc13.kz_le_mcOf S hred) hKzn
   have hZ₁ := q_forall_comm_eq_one_of_equiv hnc (MulEquiv.refl ↥(imageOTwoQuot (mcOf T) K₁))
   have hZ₂ : ∀ n ∈ imageOTwoQuot (mcOf T) (conjSub s K₁),
       (∀ m ∈ imageOTwoQuot (mcOf T) (conjSub s K₁), n * m = m * n) → n = 1 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryCentralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,7 +33,7 @@ theorem kerImage_le : kerImage Sup φ D ≤ Sup := by
 
 theorem commutator_le_kerImage : ⁅Sup, Sup⁆ ≤ kerImage Sup φ D := by
   refine Subgroup.commutator_le.mpr fun g hg g' hg' => ?_
-  have hmem : ⁅g, g'⁆ ∈ Sup := commutator_self_le Sup (Subgroup.commutator_mem_commutator hg hg')
+  have hmem : ⁅g, g'⁆ ∈ Sup := Subgroup.commutator_le_self Sup (Subgroup.commutator_mem_commutator hg hg')
   refine (mem_kerImage Sup φ D).mpr ⟨hmem, ?_⟩
   have : (⟨⁅g, g'⁆, hmem⟩ : Sup) = ⁅(⟨g, hg⟩ : Sup), ⟨g', hg'⟩⁆ := rfl
   rw [this, map_commutatorElement, map_commutatorElement, commutatorElement_def, mul_comm (D _),
@@ -61,7 +62,7 @@ theorem kerImage_eq_commutator (hperf : Group.IsPerfect D.ker) :
   have hF : Group.IsPerfect (kerImage Sup φ D) :=
     @isPerfect_of_surjective _ _ _ _ e.symm.toMonoidHom e.symm.surjective hperf
   calc kerImage Sup φ D = ⁅kerImage Sup φ D, kerImage Sup φ D⁆ :=
-        (commutator_eq_of_isPerfect hF).symm
+        (PartTwo.Sec6.commutator_self_eq_of_isPerfect hF).symm
     _ ≤ ⁅Sup, Sup⁆ := Subgroup.commutator_mono (kerImage_le Sup φ D) (kerImage_le Sup φ D)
 
 theorem exists_mem_kerImage {δ : Ω} (hδ : D δ = 1) :

@@ -87,7 +87,7 @@ theorem kl3cl_dual_su (A : Matrix ι ι Ω) (σ : Ω ≃+* Ω) (hA : (A.map σ)�
     rw [h4] at h3
     have h5 := congrFun hAw i
     simp only [Pi.smul_apply, smul_eq_mul] at h5 ⊢
-    simp only [RingEquiv.coe_toRingHom] at h3
+    simp only [RingHom.coe_coe] at h3
     rw [h3, h5]
     simp
 

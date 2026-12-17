@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4QFrame
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -351,8 +352,8 @@ theorem frame11 (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) (
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> first | linear_combination h1 | linear_combination (-1 : K) * h1 | ring
   obtain ⟨ι, hι, -⟩ := GenLocU4Su.exists_sqrt_neg_one hK hp2
   have hσι : unitaryInvolution K p f ι = ι := by
-    rw [unitaryInvolution_apply K p f]; exact GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hι
-  obtain ⟨fp, fm, hfp, hfm, nfp, nfm, hcross⟩ := GenLocU4Su.exists_witt_pair h2 hι hσι B hB
+    rw [unitaryInvolution_apply K p f]; exact pow_eq_self_of_sq_neg_one hq hι
+  obtain ⟨fp, fm, hfp, hfm, nfp, nfm, hcross⟩ := RouteD.SCRSu4.exists_witt_pair h2 hι hσι B hB
   set σ := unitaryInvolution K p f with hσdef
   have hσσ : ∀ x : K, σ (σ x) = x := hσ.invol
   have hfp' : (!![a, b; c, -a] : Matrix (Fin 2) (Fin 2) K) *ᵥ fp = ι • fp := hfp

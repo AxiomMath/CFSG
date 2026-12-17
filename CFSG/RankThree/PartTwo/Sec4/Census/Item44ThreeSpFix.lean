@@ -41,7 +41,7 @@ theorem exists_mem_linearIndependent_pair {K V : Type*} [Field K] [AddCommGroup 
     have := Submodule.finrank_mono h
     rw [finrank_span_singleton hx] at this
     omega
-  obtain ⟨y, hyP, hy⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨y, hyP, hy⟩ := not_le_iff_exists_mem_notMem.mp hle
   refine ⟨y, hyP, linearIndependent_fin2.mpr ⟨by simpa using hx, fun a ha => hy ?_⟩⟩
   exact Submodule.mem_span_singleton.mpr ⟨a, by simpa using ha⟩
 
@@ -90,8 +90,8 @@ theorem exists_fixed_isotropic_pair {g : GL (Fin 2 ⊕ Fin 2) (ZMod 3)}
     have hT3 : LinearMap.ker (T ∘ₗ (T ∘ₗ T)) = ⊤ := by
       rw [eq_top_iff]
       intro v _
-      rw [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.comp_apply, hT, Matrix.toLin'_apply,
-        Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      rw [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.comp_apply, hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
         ← pow_three', hN3, Matrix.zero_mulVec]
     have hW2 : 2 ≤ Module.finrank (ZMod 3) (LinearMap.ker T) := by
       have h1 := finrank_ker_comp_le T (T ∘ₗ T)
@@ -101,7 +101,7 @@ theorem exists_fixed_isotropic_pair {g : GL (Fin 2 ⊕ Fin 2) (ZMod 3)}
       omega
     obtain ⟨y, hy, hli⟩ := exists_mem_linearIndependent_pair hW2 hz0
     have hy' : M *ᵥ y = y := by
-      rw [LinearMap.mem_ker, hT, Matrix.toLin'_apply, hN, sub_eq_zero] at hy
+      rw [LinearMap.mem_ker, hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hN, sub_eq_zero] at hy
       exact hy
     refine ⟨y, (M - 1) *ᵥ z, hli, hy', ?_, spForm_sub_one_mulVec_eq_zero hg hy' z⟩
     rw [← sub_eq_zero, ← hN]

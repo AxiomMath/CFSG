@@ -15,22 +15,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 
 namespace GGHalfCtx
 
-private theorem ggHalfGraphCent_centralizer_singleton_eq_of_zpowers_eq {G : Type} [Group G]
-    {a b : G} (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have key : ∀ c : G, Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) =
-      Subgroup.centralizer ({c} : Set G) := by
-    intro c
-    ext x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_iff]
-    constructor
-    · intro hx
-      exact (hx c (Subgroup.mem_zpowers c)).symm
-    · intro hx g hg
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      exact ((Commute.zpow_left (show Commute c x from hx.symm) k)).eq
-  rw [← key a, ← key b, h]
-
 private theorem ggHalfGraphCent_sZero_comm_J {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J K : Subgroup G} {m : ℕ} {y : G}
     {φ₁ φ₂ : SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2 →* G}
@@ -202,7 +186,7 @@ private theorem ggHalfGraphCent_sZero_normalizes_K {G : Type} [Group G] [Finite 
       _ = K := h.coords.range₂
   have hc : Subgroup.centralizer ({sZero φ₁ * y * (sZero φ₁)⁻¹} : Set G) =
       Subgroup.centralizer ({y} : Set G) :=
-    ggHalfGraphCent_centralizer_singleton_eq_of_zpowers_eq
+    centralizer_singleton_eq_of_zpowers_eq
       (h := ggHalfGraphCent_zpowers_conj_sZero_y (h := h))
   have hA : LargeEvenPComponent 3
       (Subgroup.centralizer ({sZero φ₁ * y * (sZero φ₁)⁻¹} : Set G))

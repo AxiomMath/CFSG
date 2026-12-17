@@ -12,8 +12,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSix
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareSplit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 
 public section
 
@@ -116,7 +114,7 @@ theorem commute_of_conjAut [Finite F] {A T : GL (Fin 3) F}
   have h1 : conjAut 3 F (A * T * A⁻¹ * T⁻¹) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, h]
     group
-  obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 h1
   have h3 : A * T * A⁻¹ = GeneralLinearGroup.scalar (Fin 3) u * T := by
     rw [← hu]
     group
@@ -169,16 +167,6 @@ variable (F) in
 variable (F) in
 @[expose] noncomputable def rA : MulAut (projectiveSL 3 F) := MulAut.conj (proj 3 F rSL)
 
-theorem conjAut_toGL_eq (s : SL(3, F)) :
-    conjAut 3 F (SpecialLinearGroup.toGL s) = MulAut.conj (proj 3 F s) := by
-  ext x
-  obtain ⟨g, rfl⟩ := proj_surjective 3 F x
-  rw [conjAut_proj, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation]
-  simp only [map_mul, map_inv]
-
 theorem eSL_sq : (eSL : SL(3, F)) ^ 2 = dNeg := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -222,7 +210,7 @@ theorem commute_of_piC [Finite F] (h2 : (2 : F) ≠ 0) {A B : ↥(CenG F)}
     simp only [Subgroup.coe_mul, coe_piC] at h'
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, h']
     group
-  obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 h1
   have hu1 : u = 1 := eq_one_of_scalar_corner h2 hu (by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_right_comm (cornerHom h2 A),
       mul_inv_cancel, one_mul, mul_inv_cancel])
@@ -236,7 +224,7 @@ theorem ker_piC_le [Finite F] (h2 : (2 : F) ≠ 0) :
   intro A hA
   rw [MonoidHom.mem_ker] at hA ⊢
   have h1 : conjAut 3 F (A : GL (Fin 3) F) = 1 := congrArg Subtype.val hA
-  obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 h1
   rw [MonoidHom.comp_apply, Matrix.ProjGenLinGroup.mk_eq_one,
     GeneralLinearGroup.center_eq_range_scalar]
   refine ⟨u, Units.ext ?_⟩

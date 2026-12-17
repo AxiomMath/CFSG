@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO5G
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -100,7 +101,7 @@ theorem mem_range_conj_of_trivial [Finite X] (hX : ⁅(⊤ : Subgroup X), (⊤ :
     intro g
     calc g * δ = g * δ * g⁻¹ * g := by group
       _ = δ * g := by rw [hcent g]
-  have h1 : τ' = 1 := O5.eq_one_of_mul_inv_mem_center τ' fun y => by
+  have h1 : τ' = 1 := aut_eq_one_of_central τ' fun y => by
     have hc := hδ y
     have e : τ' y * y⁻¹ = y * (y⁻¹ * τ' y) * y⁻¹ := by group
     rw [e, Subgroup.mem_center_iff.mp hc y, mul_inv_cancel_right]

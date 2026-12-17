@@ -12,10 +12,6 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.Fi24Net CFSG.KC.Fi24NetPt CFSG.KC
 
 variable {NW : Nat → Nat → Nat} {NT : Nat → Nat}
 
-theorem orB_eqO (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eqO (a : Bool) : notB a = !a := by cases a <;> rfl
-
 theorem rootOK_spec {we : List (List Nat × Nat)} (h : rootOK NW NT we = true) :
     ∀ e ∈ we, cP NW NT e.1 0 = e.2 := fun e he => by
   have := allL_spec h e he
@@ -70,7 +66,7 @@ theorem pairsOK_spec {s : Nat} {we : List (List Nat × Nat)} (h : pairsOK NW NT 
   have hy := mem_pv (NW := NW) (NT := NT) s we hkl hl
   have e := allL_spec (allL_spec h _ hx) _ hy
   unfold meetP tri at e
-  simp only [orB_eqO, notB_eqO, Bool.or_eq_true, Bool.not_eq_true'] at e
+  simp only [Fi24G2eS.orB_eqE, notB_eqO, Bool.or_eq_true, Bool.not_eq_true'] at e
   rw [← ptC_eq, ← ptC_eq, ← ptC_eq, ← ptC_eq]
   intro hv
   rcases e with ((e | e | e | e) | e)
@@ -136,7 +132,7 @@ theorem prodOK_spec (hV : VN NW NT) {ws : List (List Nat)} (h : prodOK NW NT ws 
   have e : fixC NW NT (prodC ws) = ptsM := Nat.eq_of_beq_eq_true h
   have hb : (fixC NW NT (prodC ws)).testBit x = true := by
     rw [e]
-    exact ptsM_bit hx
+    exact CFSG.KS.Fi24Kit.ptsM_testBit hx
   exact ((testBit_fixC hV _ x).1 hb).2
 
 theorem prodOK_of_planes {ws : List (List Nat)}
@@ -169,7 +165,7 @@ theorem prodOK_of_planes {ws : List (List Nat)}
       decide +kernel
   change Nat.beq (strictN (wkC NW NT (prodC ws) (Fi24FixP.idPl19 (nat_lit 0)))
     (fun P0 => Fi24FixP.fixAcc (wkC NW NT (prodC ws)) P0 (nat_lit 19))) ptsM = true
-  rw [CFSG.KS.Fi24FixP.strictN_eq, h0, hs 19 (Nat.le_refl _)]
+  rw [Ord.strictN_eqO, h0, hs 19 (Nat.le_refl _)]
   exact Nat.beq_refl _
 
 end CFSG.KS.Fi24Oct

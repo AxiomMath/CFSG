@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Orth28Route
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,20 +16,6 @@ variable {G : Type} [Group G]
 section Witness
 
 variable [Finite G] {M Q Z X : Subgroup G} {x : G}
-
-omit [Finite G] in
-theorem orthComm_eq_iff_conj {p z : G} (hxZ : ∀ z ∈ Z, x * z * x⁻¹ = z) (hz : z ∈ Z) :
-    ⁅p, x⁆ = z ↔ p * x * p⁻¹ = x * z := by
-  have h1 : x * z = z * x := mul_inv_eq_iff_eq_mul.mp (hxZ z hz)
-  rw [h1]
-  constructor
-  · intro h
-    rw [← h]
-    simp only [commutatorElement_def]
-    group
-  · intro h
-    rw [commutatorElement_def, h]
-    group
 
 theorem orthTheta_surj_of_root {K : Type} [Field K] [Finite K] {γ : G → K}
     {M₀ : Tim79.QuadModel Q Z K γ} (gm : GlobalModelData M Q Z γ M₀) (hs : Sit M Q Z X x)
@@ -123,7 +110,7 @@ theorem orthWitness_holds : OrthWitnessStatement := by
   obtain ⟨Γ, hΓ, hq'Γ⟩ := exists_isZConjugate_mem hz₀ (hz₀x.trans hq'c)
   obtain ⟨p, hp, hpz⟩ := orthTheta_surj_of_root gm hs hq'Q hqZ hq1 hΓ hq'Γ z' hz'
   refine ⟨p⁻¹, Q.inv_mem hp, ?_⟩
-  have := (orthComm_eq_iff_conj hxZ hz').mp hpz
+  have := (comm_eq_iff_conj hxZ hz').mp hpz
   simpa using this
 
 end Witness

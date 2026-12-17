@@ -21,12 +21,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToral.E8Plane
 
 
-private theorem triPairing_comb (c₀ c₁ : ZMod 3) (b₀ b₁ : Fin Tag.E8.rank → ZMod 3)
-    (v : Fin Tag.E8.rank → ℤ) :
-    triPairing (c₀ • b₀ + c₁ • b₁) v = c₀ * triPairing b₀ v + c₁ * triPairing b₁ v := by
-  simp only [triPairing, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul,
-    Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
-
 private theorem exists_triPairing_conj (g : WeylGroup Tag.E8) (b : Fin Tag.E8.rank → ZMod 3) :
     ∃ b' : Fin Tag.E8.rank → ZMod 3, ∀ x, triPairing b' x = triPairing b (g⁻¹ • x) := by
   let f : (Fin Tag.E8.rank → ℤ) →+ (Fin Tag.E8.rank → ℤ) :=
@@ -59,7 +53,7 @@ theorem planeOK_conj {t v : WeylGroup Tag.E8} {b b' : Fin 2 → Fin Tag.E8.rank 
         (S' := {α | IsRoot Tag.E8 α ∧ triPairing (c 0 • b' 0 + c 1 • b' 1) α = 0}) ?_]
       · exact h78 c hc
       · intro α
-        simp only [Set.mem_ofPred_eq, isRoot_smul_iff, triPairing_comb, hb, smul_inv_smul]
+        simp only [Set.mem_ofPred_eq, isRoot_smul_iff, triPairing_comb', hb, smul_inv_smul]
     · rcases h with ⟨h24, hfix, htr, horb⟩ | htri
       · left
         obtain ⟨h1, h2⟩ := orthOrbit_conj hS hfix horb
@@ -151,7 +145,7 @@ theorem e8ThreeKilledPlaneBlocks_of_QE8
         (S' := {α | IsRoot Tag.E8 α ∧ triPairing (c 0 • b 0 + c 1 • b 1) α = 0}) ?_]
       · exact h78 c hc
       · intro α
-        simp only [Set.mem_ofPred_eq, inv_inv, isRoot_smul_iff, triPairing_comb, hb,
+        simp only [Set.mem_ofPred_eq, inv_inv, isRoot_smul_iff, triPairing_comb', hb,
           inv_smul_smul]
     · rcases h with ⟨h24, hfix, htr, horb⟩ | htri
       · left

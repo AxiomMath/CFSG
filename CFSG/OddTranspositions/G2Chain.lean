@@ -2,6 +2,8 @@ module
 
 public import CFSG.OddTranspositions.FourEightBase
 public import CFSG.OddTranspositions.G2aCertificate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -111,7 +113,7 @@ theorem exists_mem_not_mem_commute_of_not_isConj {P B : Subgroup G} {z a : G}
     simpa [this] using hn
   obtain ⟨e, heB, hez, hcomm⟩ := exists_mem_not_mem_comm_mem hP hBP hBn hZn hzB
   refine ⟨e, heB, hez, ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers hz2 (hcomm a ha) with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (hcomm a ha) with h | h
   · have : a * e = e * a := by
       have := congrArg (· * e * a) h
       simpa [mul_assoc] using this
@@ -152,7 +154,7 @@ theorem exists_inv_mem_centralizer {A X : Subgroup G} (e : X ≃* alternatingGro
   have ht2 : orderOf (t : G) = 2 := by rwa [Subgroup.orderOf_coe]
   refine ⟨t, t.2.1, ht2, fun htz => ?_, t.2.2⟩
   have hz1 : z * z = 1 := by rw [← sq, ← hz2, pow_orderOf_eq_one]
-  rcases eq_one_or_eq_of_mem_zpowers hz1 htz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz1 htz with h | h
   · rw [h, orderOf_one] at ht2; norm_num at ht2
   · exact hzX (h ▸ t.2.2)
 
@@ -246,7 +248,7 @@ theorem exists_inv_centralizing (hQ : Config D u w v z a K₁ S')
     have key : ∀ r : G, Commute r a → ∀ x ∈ X₁, r * x * r⁻¹ ∈ X₁ := fun r hra =>
       conj_mem_of_conj_mem_sup eX hXa fun t ht => by
         rw [← hX] at ht ⊢; exact conj_mem_thirdK_of_commute hQ.setup.normal hra ht
-    exact mem_normalizer_of_conj (key s hsa) (key s⁻¹ hsa.inv_left)
+    exact keyRR_mem_normalizer_of (key s hsa) (key s⁻¹ hsa.inv_left)
   have hzK : z ∈ Subgroup.centralizer (thirdK D z : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro h hh

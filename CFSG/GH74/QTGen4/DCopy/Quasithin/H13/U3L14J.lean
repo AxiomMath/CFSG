@@ -45,7 +45,7 @@ theorem hyp318_K_F4 (h1332 : Stmt13_3_2_F4) {K : Subgroup G} (hfK : quasithinIsF
   exact
     { inM := ⟨hMK, hTK⟩
       nonempty := hne
-      perfect := le_antisymm (perfect_le_oTwoUpper le_rfl (Subgroup.isPerfect_iff.2 hperf))
+      perfect := le_antisymm (B1Red.perfect_le_oTwoUpper' le_rfl (Subgroup.isPerfect_iff.2 hperf))
         (oTwoUpper_le K)
       le_M := le_normalizer
       normal := le_rfl

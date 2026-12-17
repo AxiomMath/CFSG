@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.LocalQTSecLemmas
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.LocalQTSecLemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

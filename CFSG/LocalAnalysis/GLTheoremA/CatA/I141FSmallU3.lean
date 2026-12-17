@@ -6,6 +6,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FSmallRed
 public import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -38,14 +39,14 @@ theorem i141f_autRank_u3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Gr
       · exact absurd hi (by simp [onLie])
       · exact absurd hi (by simp [onLie])
       · have hc : q.card = 3 := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_three (s := 1) (by norm_num)
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_three (s := 1) (by norm_num)
           (hc.trans (by norm_num))
-        have hm := lieModel_twistedA' 2 q hv e
+        have hm := lieModel_twistedA_pp 2 q hv e
         rw [h1, h2] at hm
         obtain ⟨e'⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel
           (CFSG.Models.LieModel.toBlueprint (by simp [CFSG.Blueprint.classicalTags]) hm)
         have hR : CFSG.GH74.KGroups.ElemAb p E :=
-          ⟨fun a ha b hb => isElemAbelian_commute hE ha hb, hE.2⟩
+          ⟨fun a ha b hb => RankThreeUC.S15.tiPair_comm hE ha hb, hE.2⟩
         rcases h35 with rfl | hp5
         · have h9 := CFSG.GH74.KGroups.U33.autRank3_le_two e' E hR
           norm_num at h3

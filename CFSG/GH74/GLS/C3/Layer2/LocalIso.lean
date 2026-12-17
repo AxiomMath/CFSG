@@ -109,7 +109,7 @@ theorem exists_equiv_Fgrp_T0
       (∀ c : ↥(centralizer ({x} : Set G)), (c : G) ∈ T ↔ ((ι c : Fgrp n) : Amb n) ∈ T0 n) := by
   have hn5 : 5 ≤ n := by rcases hn with rfl | rfl <;> norm_num
   obtain ⟨ι, hι1, hι2⟩ := h.exists_equiv_Fgrp hn5 hnt
-  obtain ⟨P0, hP0⟩ := isSylow_T0 n hn
+  obtain ⟨P0, hP0⟩ := Model.isSylow_T0_aux n hn
   obtain ⟨hTle, hTp, hTidx⟩ := isSylowOf_iff.1 h.sylowT
   have hTm : IsSylowOf 2
       ((T.subgroupOf (centralizer ({x} : Set G))).map ι.toMonoidHom) (⊤ : Subgroup (Fgrp n)) := by
@@ -127,7 +127,7 @@ theorem exists_equiv_Fgrp_T0
     rw [← hP0]
     exact (Subgroup.mem_map_iff_mem (Subgroup.subtype_injective _)).symm
   refine ⟨ι.trans (MulAut.conj g), ?_, fun c => ?_, fun c => ?_⟩
-  · have hcen := x0_central n g.2
+  · have hcen := CFSG.GH74.GLS.C3.Layer2.Model.x0_central_aux n g.2
     show ((g * ι (xC x) * g⁻¹ : Fgrp n) : Amb n) = x0 n
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hι1, hcen, mul_inv_cancel_right]
   · rw [← hι2 c]

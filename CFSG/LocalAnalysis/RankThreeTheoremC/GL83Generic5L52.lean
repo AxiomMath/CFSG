@@ -18,23 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Psl
 
-omit [Finite G] in
-private theorem le_normalizer_perfectCore (N : Subgroup G) :
-    N ≤ normalizer (perfectCore N : Set G) := by
-  have key : ∀ g ∈ N, perfectCore N ≤ (perfectCore N).comap (MulAut.conj g).toMonoidHom := by
-    intro g hg
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_perfectCore ?_ ?_
-    · rintro _ ⟨k, hk, rfl⟩
-      exact N.mul_mem (N.mul_mem hg (perfectCore_le N hk)) (N.inv_mem hg)
-    · rw [← Subgroup.map_commutator, commutator_perfectCore]
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key n hn hh, fun hh => ?_⟩
-  have h1 := key n⁻¹ (N.inv_mem hn) hh
-  simpa [mul_assoc] using h1
-
 variable {p : ℕ} [Fact p.Prime]
 
 omit [Finite G] in

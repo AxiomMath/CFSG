@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.GroupTheory.CoprimeCosetFixed
 public import CFSG.GH74.GLS.C3.Layer1.Th2A7ExcLift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,39 +26,6 @@ omit [Finite Γ] in
 private lemma w172_lcs_two (S : Subgroup Γ) :
     S.lowerCentralSeries 2 = (⁅⁅S, S⁆, S⁆ : Subgroup Γ) := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.lowerCentralSeries_succ, w172_lcs_one]
-
-private lemma w172_odd_card_of_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {H : Subgroup Γ} (hH : IsPGroup p H) : Odd (Nat.card H) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hH
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
-omit [Finite Γ] in
-private lemma w172_conj_mul (p q x : Γ) :
-    (p * q) * x * (p * q)⁻¹ = p * (q * x * q⁻¹) * p⁻¹ := by
-  group
-
-omit [Finite Γ] in
-private lemma w172_conj_mem_commutator {H K : Subgroup Γ} {g : Γ}
-    (hH : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (hK : ∀ x ∈ K, g * x * g⁻¹ ∈ K) :
-    ∀ z ∈ (⁅H, K⁆ : Subgroup Γ), g * z * g⁻¹ ∈ ⁅H, K⁆ := by
-  intro z hz
-  rw [Subgroup.commutator_def] at hz
-  induction hz using Subgroup.closure_induction with
-  | mem w hw =>
-      obtain ⟨x, hx, y, hy, hxy⟩ := hw
-      rw [← hxy, conjugate_commutatorElement]
-      exact Subgroup.commutator_mem_commutator (hH x hx) (hK y hy)
-  | one => simp
-  | mul u v _ _ ihu ihv =>
-      have h : g * (u * v) * g⁻¹ = (g * u * g⁻¹) * (g * v * g⁻¹) := by group
-      rw [h]
-      exact (⁅H, K⁆).mul_mem ihu ihv
-  | inv u _ ihu =>
-      have h : g * u⁻¹ * g⁻¹ = (g * u * g⁻¹)⁻¹ := by group
-      rw [h]
-      exact (⁅H, K⁆).inv_mem ihu
 
 omit [Finite Γ] in
 private lemma w172_conj_mem_g3 {S : Subgroup Γ} {g x : Γ} (hx : x ∈ S)
@@ -250,7 +220,7 @@ theorem w172_two27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Γ} (h
   have hYp : IsPGroup p Y :=
     hX.of_injective (Subgroup.inclusion hYX) (Subgroup.inclusion_injective hYX)
   have hYnil : Group.IsNilpotent Y := IsPGroup.isNilpotent hYp
-  have hYodd : Odd (Nat.card Y) := w172_odd_card_of_isPGroup hp hp2 hYp
+  have hYodd : Odd (Nat.card Y) := odd_card_of_pgroup_ne_two hp hp2 hYp
   let c : Γ := ⁅a, b⁆
   have hc : c = ⁅a, b⁆ := rfl
   have hc1 : c ≠ 1 := by
@@ -299,17 +269,17 @@ theorem w172_two27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Γ} (h
         rw [h]
         exact Y.inv_mem ihu
   have he_g2 : ∀ z ∈ (⁅Y, Y⁆ : Subgroup Γ), e * z * e⁻¹ ∈ ⁅Y, Y⁆ :=
-    w172_conj_mem_commutator heY heY
+    normalizer_conj_commutator_mem heY heY
   have hf_g2 : ∀ z ∈ (⁅Y, Y⁆ : Subgroup Γ), f * z * f⁻¹ ∈ ⁅Y, Y⁆ :=
-    w172_conj_mem_commutator hfY hfY
+    normalizer_conj_commutator_mem hfY hfY
   have he_g3 : ∀ z ∈ Y.lowerCentralSeries 2, e * z * e⁻¹ ∈ Y.lowerCentralSeries 2 := by
     intro z hz
     rw [w172_lcs_two] at hz ⊢
-    exact w172_conj_mem_commutator he_g2 heY z hz
+    exact normalizer_conj_commutator_mem he_g2 heY z hz
   have hf_g3 : ∀ z ∈ Y.lowerCentralSeries 2, f * z * f⁻¹ ∈ Y.lowerCentralSeries 2 := by
     intro z hz
     rw [w172_lcs_two] at hz ⊢
-    exact w172_conj_mem_commutator hf_g2 hfY z hz
+    exact normalizer_conj_commutator_mem hf_g2 hfY z hz
   have hc_g2 : c ∈ Y.lowerCentralSeries 1 := by
     rw [hc, w172_lcs_one]
     exact Subgroup.commutator_mem_commutator haY hbY
@@ -364,7 +334,7 @@ theorem w172_two27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Γ} (h
   have hγ3p : IsPGroup p (Y.lowerCentralSeries 2) :=
     hX.of_injective (Subgroup.inclusion hγ3X) (Subgroup.inclusion_injective hγ3X)
   have hγ3odd : Odd (Nat.card (Y.lowerCentralSeries 2)) :=
-    w172_odd_card_of_isPGroup hp hp2 hγ3p
+    odd_card_of_pgroup_ne_two hp hp2 hγ3p
   have hcop : Nat.Coprime (orderOf (e * f)) (Nat.card (Y.lowerCentralSeries 2)) := by
     rw [hord]
     exact hγ3odd.coprime_two_left
@@ -383,7 +353,7 @@ theorem w172_two27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Γ} (h
     have := congrArg Inv.inv hbe
     simpa only [mul_inv_rev, inv_inv, mul_assoc] using this
   have hef_c : (e * f) * c * (e * f)⁻¹ = ⁅a⁻¹, b⁻¹⁆ := by
-    rw [hc, conjugate_commutatorElement, w172_conj_mul e f a, w172_conj_mul e f b,
+    rw [hc, conjugate_commutatorElement, fzb_conj_mul e f a, fzb_conj_mul e f b,
       haf, hae, hbf, hbe']
   have hm : (e * c * e⁻¹) * c ∈ Y.lowerCentralSeries 2 := by
     rw [hEc, hc]
@@ -416,7 +386,7 @@ theorem w172_two27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Γ} (h
   have hY0Y : Y₀ ≤ Y := inf_le_left.trans (Subgroup.lowerCentralSeries_le_self Y 2)
   have hY0p : IsPGroup p Y₀ :=
     hYp.of_injective (Subgroup.inclusion hY0Y) (Subgroup.inclusion_injective hY0Y)
-  have hY0odd : Odd (Nat.card Y₀) := w172_odd_card_of_isPGroup hp hp2 hY0p
+  have hY0odd : Odd (Nat.card Y₀) := odd_card_of_pgroup_ne_two hp hp2 hY0p
   have he_g_comm : e * (e * f) = (e * f) * e := by
     calc e * (e * f) = (e * e) * f := by group
       _ = f := by rw [he_mul, one_mul]

@@ -19,12 +19,13 @@ section Lattice
 theorem exists_tuple_of_char_eq {L : Type} [Field L] [IsAlgClosed L] {τ : Tag}
     (B C : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) (hB : B.det ≠ 0) (b : Fin τ.rank → Lˣ) :
     ∃ a : Fin τ.rank → Lˣ, ∀ m, rootChar a (B *ᵥ m) = rootChar b (C *ᵥ m) := by
-  let _ : DivisibleBy (Additive Lˣ) ℤ := divisibleByOfSMulRightSurj _ _ fun {n} hn y => by
-    obtain ⟨x, hx⟩ := exists_zpow_eq_of_isAlgClosed hn (Additive.toMul y)
-    refine ⟨Additive.ofMul x, ?_⟩
-    change n • Additive.ofMul x = y
-    rw [← ofMul_zpow, hx, ofMul_toMul]
-  have hBaer : Module.Baer ℤ (Additive Lˣ) := Module.Baer.of_divisible _
+  have _ : IsDivisibleBy (Additive Lˣ) ℕ := AddGroup.isDivisibleBy_int_iff_isDivisibleBy_nat.1 <|
+    (isDivisibleBy_iff_smul_surjective _ _).2 fun {n} hn y => by
+      obtain ⟨x, hx⟩ := exists_zpow_eq_of_isAlgClosed hn (Additive.toMul y)
+      refine ⟨Additive.ofMul x, ?_⟩
+      change n • Additive.ofMul x = y
+      rw [← ofMul_zpow, hx, ofMul_toMul]
+  have hBaer : Module.Baer ℤ (Additive Lˣ) := Module.Baer.of_isDivisibleBy _
   have hf : Function.Injective (Matrix.mulVecLin B) := by
     intro x y hxy
     have h1 : B.adjugate *ᵥ (B *ᵥ x) = B.adjugate *ᵥ (B *ᵥ y) := by
@@ -37,7 +38,7 @@ theorem exists_tuple_of_char_eq {L : Type} [Field L] [IsAlgClosed L] {τ : Tag}
       map_add' := fun x y => by
         rw [Matrix.mulVec_add, rootChar_add, ofMul_mul]
       map_smul' := fun c x => by
-        rw [Matrix.mulVec_smul, rootChar_zsmul, ofMul_zpow]
+        rw [Matrix.mulVec_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ofMul_zpow]
         rfl }
   obtain ⟨ψ, hψ⟩ := hBaer.extension_property (Matrix.mulVecLin B) hf ψ0
   refine ⟨fun i => Additive.toMul (ψ (Pi.single i 1)), fun m => ?_⟩
@@ -98,7 +99,7 @@ theorem d4_torus_adjust {L : Type} [Field L] [IsAlgClosed L] (Fr : L →+* L) {q
   obtain ⟨a, ha⟩ := exists_tuple_of_char_eq ((q : ℤ) • 1 - M) M hdet b
   have hkey : ∀ m, rootChar a m ^ q = rootChar a (M *ᵥ m) * rootChar b (M *ᵥ m) := fun m => by
     have h := ha m
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, rootChar_sub, rootChar_zsmul,
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
       zpow_natCast, mul_inv_eq_iff_eq_mul] at h
     rw [h, mul_comm]
   set c := canonicalRep (coxeterSystem TwistTag.D4.tag) L v with hc
@@ -125,7 +126,7 @@ theorem d4_torus_adjust {L : Type} [Field L] [IsAlgClosed L] (Fr : L →+* L) {q
   congr 1
   have hchar : ∀ u, rootChar (weylTuple v a') u = rootChar (a * b) u := fun u => by
     obtain ⟨x, rfl⟩ : ∃ x, u = v • x := ⟨v⁻¹ • u, (smul_inv_smul v u).symm⟩
-    rw [rootChar_weylTuple, inv_smul_smul, CTTorus.rootChar_mul, ha',
+    rw [rootChar_weylTuple, inv_smul_smul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ha',
       rootChar_map_tuple Fr (fun i => a (ρ.symm i)) x, ← rootChar_permLattice a ρ.symm x,
       CTTorus.map_units_eq_pow hFr, hM x]
     exact hkey _

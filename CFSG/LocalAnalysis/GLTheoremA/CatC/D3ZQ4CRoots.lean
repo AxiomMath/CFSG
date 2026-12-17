@@ -46,11 +46,8 @@ theorem eq_d4F2Theta_of_coord_two {v : Fin Tag.D4.rank → ℤ} (hv : IsRoot Tag
   rw [hv', h0, h1, h2, h3]
   rfl
 
-theorem isRoot_d4F2Theta : IsRoot Tag.D4 d4F2Theta :=
-  (d4_root_certificate.1 d4F2Theta).2 (by decide)
-
 theorem height_pos_d4F2Theta : 0 < height d4F2Theta :=
-  (IsRoot.height_pos_iff isRoot_d4F2Theta).2 (by
+  (IsRoot.height_pos_iff CFSG.LieType.SeitzGeneration.ExcWideThree.d4F2_isRoot_theta).2 (by
     have key : ∀ j : Fin Tag.D4.rank, 0 ≤ d4F2Theta j := by decide
     exact key)
 
@@ -104,6 +101,6 @@ theorem one_le_coord_two_of_mem_radical {α : Fin Tag.D4.rank → ℤ}
 
 theorem mem_radical_d4F2Theta :
     d4F2Theta ∈ parabolicRadicalRoots Tag.D4 ({0, 1, 3} : Set (Fin Tag.D4.rank)) :=
-  mem_radical_iff_d4J.2 ⟨isRoot_d4F2Theta, height_pos_d4F2Theta, by simp [d4F2Theta]⟩
+  mem_radical_iff_d4J.2 ⟨CFSG.LieType.SeitzGeneration.ExcWideThree.d4F2_isRoot_theta, height_pos_d4F2Theta, by simp [d4F2Theta]⟩
 
 end CFSG.LocalAnalysis.GLTheoremA

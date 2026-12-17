@@ -1,16 +1,20 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.Statements
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate3086
 import CFSG.RankThree.PartTwo.Sec19.Step1916Proof2
 import CFSG.RankThree.PartTwo.Sec19.Step1916Proof2Tools
 import CFSG.RankThree.PartTwo.Sec19.O2Centralizer
 import CFSG.RankThree.PartTwo.Late.GammaZero
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 
 public section
 
@@ -29,7 +33,7 @@ theorem le_M
   have hD9 : Nat.card (A ⊓ E : Subgroup G) = 9 := step1916D_of h1913 G A c L E M hctx
   have hND : Subgroup.normalizer ((A ⊓ E : Subgroup G) : Set G) ≤ M :=
     (normalizer_le_gamma inf_le_right (two_le_pRank_of_elemAbelian
-      (isElemAbelian_of_le hA.1 inf_le_left) hD9.ge)).trans hctx.mem_scriptM.2
+      (Sec5.isElemAbelian_of_le hA.1 inf_le_left) hD9.ge)).trans hctx.mem_scriptM.2
   intro a ha
   refine hND ((Subgroup.centralizer_le_normalizer _) (Subgroup.mem_centralizer_iff.mpr ?_))
   intro x hx

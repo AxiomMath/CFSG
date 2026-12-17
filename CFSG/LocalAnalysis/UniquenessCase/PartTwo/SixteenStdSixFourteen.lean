@@ -29,7 +29,6 @@ public import CFSG.LargeExtraspecial.AS35CS63F
 public import CFSG.LargeExtraspecial.AS35CS63J2
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.MonsterRows
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ExcTwistedE6
@@ -102,7 +101,7 @@ theorem hooks_of_s168e3Std {D : Data G} (s : S168e3Std D) : UC6G.Hooks D where
   three_mem_sub := fun H h => by
     exfalso
     have h1 : twoLocalPrimeRank 3 ↥H ≤ twoLocalPrimeRank 3 G :=
-      CFSG.LocalAnalysis.RankThreeUC.AGL81C.twoLocalPrimeRank_subgroup_le Nat.prime_three H
+      UCK.twoLocalPrimeRank_subgroup_le' Nat.prime_three H
     have h2 : twoLocalPrimeRank 3 G ≤ evenRank G :=
       CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank 3
         Nat.prime_three (by norm_num)
@@ -126,7 +125,7 @@ theorem r6_7_of_s168e3Std {D : Data G} (s : S168e3Std D) : UC6.R6_7 D :=
     intro q hq hq2 h3
     exfalso
     have h1 : twoLocalPrimeRank q ↥H ≤ twoLocalPrimeRank q G :=
-      CFSG.LocalAnalysis.RankThreeUC.AGL81C.twoLocalPrimeRank_subgroup_le hq H
+      UCK.twoLocalPrimeRank_subgroup_le' hq H
     have h2 : twoLocalPrimeRank q G ≤ evenRank G :=
       CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank q hq hq2
     rw [s.h3] at h2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocI
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocG
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +33,7 @@ theorem card_zpowers_sup_le (h : Ctx T M g A t d x) :
     exact (Commute.zpow_left (show Commute (wOfX d x) (u0Of d x) from hcomm.symm) j).eq
   have hprod := card_sup_mul_card_inf_of_le_centralizer hA
   have h4 : orderOf (u0Of d x) = 4 :=
-    orderOf_eq_four_of_sq (by rw [hu₀z]; exact hdd.2) (by rw [hu₀z]; exact hdd.1)
+    orderOf_eq_four_of_mul_self (by rw [hu₀z]; exact hdd.2) (by rw [hu₀z]; exact hdd.1)
   have h2 : Nat.card ↥(Subgroup.zpowers (wOfX d x)) ≤ 2 := by
     rw [Nat.card_zpowers]
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2))

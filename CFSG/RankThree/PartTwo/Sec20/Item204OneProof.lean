@@ -2,6 +2,8 @@ module
 
 import CFSG.RankThree.PartTwo.Late.Item2010
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -36,7 +38,7 @@ theorem pCoreOf_mem_maxInvariant {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hyM : y ∈ M := hNi (normalizer_le_normalizer_fourChar R i hyN)
   have hYM2 : IsPGroup 2 (Y ⊓ M : Subgroup G) := hY2.to_le inf_le_left
   have hXYM : K ⊔ T ≤ Subgroup.normalizer ((Y ⊓ M : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf_of_mem (hXY hx) (Subgroup.le_normalizer (hXM hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXY hx) (Subgroup.le_normalizer (hXM hx))
   set X' := (Y ⊓ M) ⊔ (K ⊔ T) with hX'
   have hX'M : X' ≤ M := sup_le inf_le_right hXM
   have hTX' : CFSG.ABGLocalTools.IsSylowOf 2 T X' :=

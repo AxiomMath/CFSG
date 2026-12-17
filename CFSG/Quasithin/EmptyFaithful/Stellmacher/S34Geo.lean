@@ -22,8 +22,8 @@ theorem Zv_not_le_of_bad (hG : Glob H M S) (hp : PD δ δ') {α : Geo H M} (hα 
     (hbad : ¬ Zv α ≤ Qv δ') {γ : Geo H M} (hγ : γ ∈ nbrs α) (hγδ : γ ≠ δ) :
     ¬ Zv γ ≤ Qv δ' := by
   intro hle
-  have hαv : vtype α = true := vtype_true_of_mem_nbrs_false hα hp.vδ
-  have hδα : δ ∈ nbrs α := mem_nbrs_comm hα
+  have hαv : vtype α = true := tabE_vtype_of_adj_false hα hp.vδ
+  have hδα : δ ∈ nbrs α := S42B1.nbrs_symm hα
   have hsup := (EmptyFaithful.Stellmacher.OrdinaryProofs.Zv_sup_eq_and_inf_eq_bot hG.amalg
     hαv (hG.crit α hαv) hδα hγ hγδ.symm (hG.central δ hp.vδ)).1
   exact hbad (hsup ▸ sup_le (pd_Zv_le_Qv hG hp).1 hle)
@@ -80,7 +80,7 @@ theorem mem_stab_of_comm (hG : Glob H M S) {ℓ ν : Geo H M} (hℓ : vtype ℓ 
   · exfalso
     have hinf := (EmptyFaithful.Stellmacher.OrdinaryProofs.Zv_sup_eq_and_inf_eq_bot hG.amalg
       hℓ (hG.crit ℓ hℓ) hν hgν (Ne.symm heq)
-      (hG.central ν (vtype_false_of_mem_nbrs_true hν hℓ))).2
+      (hG.central ν (F53B3.vtype_nbr_of_true hν hℓ))).2
     rw [← hZ, inf_idem] at hinf
     exact Zv_ne_bot hG.amalg _ hinf
 
@@ -90,10 +90,10 @@ theorem geo115 (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H
     {γ : Geo H M} (hγ : γ ∈ nbrs α) (hγδ : γ ≠ δ) :
     ∃ ε : Geo H M, ε ∈ nbrs δ' ∧ Vn γ ≤ Qv ε ∧ ¬ Vn γ ≤ Qv δ' := by
   have hA := hG.amalg
-  have hαv : vtype α = true := vtype_true_of_mem_nbrs_false hα hp.vδ
-  have hδα : δ ∈ nbrs α := mem_nbrs_comm hα
-  have hγα : α ∈ nbrs γ := mem_nbrs_comm hγ
-  have hγv : vtype γ = false := vtype_false_of_mem_nbrs_true hγ hαv
+  have hαv : vtype α = true := tabE_vtype_of_adj_false hα hp.vδ
+  have hδα : δ ∈ nbrs α := S42B1.nbrs_symm hα
+  have hγα : α ∈ nbrs γ := S42B1.nbrs_symm hγ
+  have hγv : vtype γ = false := F53B3.vtype_nbr_of_true hγ hαv
   have hdist : dist α δ' = bMin H M := by
     have h1 := dist_le_dist_nbr hα δ'
     have e1 : dist δ' α = dist α δ' := CosetGeom.dist_comm _ _
@@ -117,7 +117,7 @@ theorem geo115 (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H
     ((P.vtype_iff hA (j := bMin H M - 1) (by omega)).mpr (by
       obtain ⟨k, hk⟩ := hodd
       exact ⟨k, by omega⟩)).trans hαv
-  have hε2v : vtype ε2 = false := vtype_false_of_mem_nbrs_true hε2ε hεv
+  have hε2v : vtype ε2 = false := F53B3.vtype_nbr_of_true hε2ε hεv
   have hd2 : dist ε2 δ' = 2 := by
     have := P.dist_of_le (i := bMin H M - 2) (j := bMin H M) (by omega) le_rfl
     rwa [P.p_b, show bMin H M - (bMin H M - 2) = 2 by omega] at this
@@ -147,9 +147,9 @@ theorem geo115 (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG H
   refine ⟨ε, hεδ', fun x hx => ?_, fun hle => hbad
     ((Zv_le_Vn_of_mem_nbrs hγα).trans hle)⟩
   have hx2 : x ∈ stab ε2 := pCoreOf_le 2 _ (hii hx)
-  have hxε : x ∈ stab ε := Qv_le_stab_of_mem_nbrs hA (mem_nbrs_comm hε2ε) (hii hx)
-  have hxδ' : x ∈ stab δ' := mem_stab_of_comm hG hεv (mem_nbrs_comm hεδ') hxε (hi x hx)
-  refine mem_Qv_of_fixes_two_nbrs hA hεv hε2ε (mem_nbrs_comm hεδ') ?_ hxε hx2 hxδ'
+  have hxε : x ∈ stab ε := Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hε2ε) (hii hx)
+  have hxδ' : x ∈ stab δ' := mem_stab_of_comm hG hεv (S42B1.nbrs_symm hεδ') hxε (hi x hx)
+  refine mem_Qv_of_fixes_two_nbrs hA hεv hε2ε (S42B1.nbrs_symm hεδ') ?_ hxε hx2 hxδ'
   intro h
   rw [h, CosetGeom.dist_self] at hd2
   omega

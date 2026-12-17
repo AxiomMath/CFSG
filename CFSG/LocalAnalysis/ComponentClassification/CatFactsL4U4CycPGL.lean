@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2ConcreteSplitTorusCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralOddRotationCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CycArith
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

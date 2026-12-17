@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.RankThree.Classical.OrthogonalOrderThree
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -94,16 +95,11 @@ theorem invTransposeSL_two_eq_conj (B : SL(2, K)) :
 
 variable {i j : Fin n}
 
-theorem transvection_inv' (hij : i ≠ j) (t : K) :
-    (SpecialLinearGroup.transvection hij t)⁻¹ = SpecialLinearGroup.transvection hij (-t) := by
-  rw [inv_eq_iff_mul_eq_one, ← SpecialLinearGroup.transvection_add, add_neg_cancel,
-    SpecialLinearGroup.transvection_coeff_zero]
-
 theorem invTransposeSL_transvection (hij : i ≠ j) (s : K) :
     invTransposeSL (SpecialLinearGroup.transvection hij.symm s) =
       SpecialLinearGroup.transvection hij (-s) := by
   apply Subtype.ext
-  rw [coe_invTransposeSL, transvection_inv', SpecialLinearGroup.transvection_coe,
+  rw [coe_invTransposeSL, transvection_inv_eq, SpecialLinearGroup.transvection_coe,
     SpecialLinearGroup.transvection_coe, Matrix.transpose_add, Matrix.transpose_one,
     Matrix.transpose_single]
 
@@ -394,5 +390,37 @@ theorem exists_diag_conj_map_inv_transpose_of_root_hom (hn : 3 ≤ n) (φ : K �
   rw [hΦX, h2, hD', inv_inv]
 
 end RootPermuting
+
+end CFSG.RankThree.Classical2
+
+end
+
+namespace CFSG.RankThree.Classical2
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem conjSLn_toGL (B A : SL(n, K)) :
+    conjSLn (Matrix.SpecialLinearGroup.toGL B) A = B * A * B⁻¹ := by
+  apply Subtype.ext
+  rw [coe_conjSLn]
+  have h : (((Matrix.SpecialLinearGroup.toGL B)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
+      ((B⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) := by
+    rw [← map_inv]
+    rfl
+  rw [h]
+  simp only [Matrix.SpecialLinearGroup.coe_mul]
+  rfl
+
+end CFSG.RankThree.Classical2
+
+namespace CFSG.RankThree.Classical2
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
+
+end CFSG.RankThree.Classical2
+
+namespace CFSG.RankThree.Classical2
+open scoped MatrixGroups
+variable {K : Type} [Field K] {n : ℕ}
 
 end CFSG.RankThree.Classical2

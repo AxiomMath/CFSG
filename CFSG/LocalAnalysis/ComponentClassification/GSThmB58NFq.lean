@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpNotLie
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -19,22 +23,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 namespace NFPump
-
-theorem not_dvd_card_coreQuot {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (h : ¬ p ∣ Nat.card (G ⧸ Open.fusionZStar G)) :
-    ¬ p ∣ Nat.card (G ⧸ pPrimeCore 2 G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set Q := G ⧸ pPrimeCore 2 G with hQ
-  have hO : pPrimeCore 2 Q = ⊥ := pPrimeCore_quotient_eq_bot Nat.prime_two
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (Sol78.center_isPGroup_two hO)
-  have hcard : Nat.card Q = Nat.card (Q ⧸ center Q) * Nat.card (center Q) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [Nat.card_congr (Sol78.coreQuotientCenterEquiv G).toEquiv, hk] at hcard
-  intro hdvd
-  rw [hcard] at hdvd
-  rcases (Nat.Prime.dvd_mul hp).mp hdvd with h1 | h1
-  · exact h h1
-  · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))
 
 variable {H : Type*} [Group H] [Finite H]
 
@@ -61,15 +49,6 @@ theorem card_coreQuot_dvd_card_map (K : Subgroup H) :
     exact Nat.Coprime.coprime_dvd_right h1 pPrimeCore_coprime_card
   exact index_dvd_of_le hle
 
-omit [Finite H] in
-theorem card_sup_dvd_of_commute {A C : Subgroup H} (hc : ∀ x ∈ A, ∀ z ∈ C, x * z = z * x) :
-    Nat.card ↥(A ⊔ C) ∣ Nat.card A * Nat.card C := by
-  have hc' : ∀ (x : A) (z : C), Commute (A.subtype x) (C.subtype z) := fun x z => hc x x.2 z z.2
-  have hrange := MonoidHom.noncommCoprod_range A.subtype C.subtype hc'
-  rw [range_subtype, range_subtype] at hrange
-  rw [← hrange, ← Nat.card_prod]
-  exact card_range_dvd _
-
 theorem not_dvd_seven_of_swap {t : H} (ht : orderOf t = 2) {M T K : Subgroup H}
     (hM : IsPComponent 2 M) (hne : M ≠ conjugate M t)
     (hTC : T ≤ (M ⊔ conjugate M t) ⊓ centralizer ({t} : Set H))
@@ -80,7 +59,7 @@ theorem not_dvd_seven_of_swap {t : H} (ht : orderOf t = 2) {M T K : Subgroup H}
   have hp7 : Nat.Prime 7 := by norm_num
   obtain ⟨e⟩ := CatLeaf.swap_case_type ht M hM hne T hTC hT
   have hM7 : ¬ 7 ∣ Nat.card (↥M ⧸ pPrimeCore 2 ↥M) := by
-    apply not_dvd_card_coreQuot hp7 (by norm_num)
+    apply SolMax.L32.not_dvd_card_quot_pPrimeCore hp7 (by norm_num)
     rwa [← Nat.card_congr e.toEquiv]
   have hMt : IsPComponent 2 (conjugate M t) := UnbalancedLayer.isPComponent_conjugate hM t
   let eMt : ↥M ≃* ↥(conjugate M t) :=
@@ -112,7 +91,7 @@ theorem not_dvd_seven_of_swap {t : H} (ht : orderOf t = 2) {M T K : Subgroup H}
   have hdvd : Nat.card (↥K ⧸ pPrimeCore 2 ↥K) ∣
       Nat.card ↥(M.map π) * Nat.card ↥((conjugate M t).map π) :=
     (card_coreQuot_dvd_card_map K).trans ((card_dvd_of_le hKle).trans
-      (card_sup_dvd_of_commute hcπ))
+      (nb_card_sup_dvd hcπ))
   rw [card_map_mk_of_isSubnormal hMs, card_map_mk_of_isSubnormal hMts] at hdvd
   intro h7K
   rcases (Nat.Prime.dvd_mul hp7).mp (h7K.trans hdvd) with h1 | h1
@@ -127,7 +106,7 @@ variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
 
 theorem B_le_normalizer_centralizer_secB0 (hc : h.SecCond y) :
     h.B ≤ normalizer (centralizer (h.secB0 y : Set X) : Set X) := fun _ hb =>
-  B5a.mem_normalizer_centralizer (Hyp52.SecCond.B_le_G0 hc hb)
+  mem_normalizer_centralizer_of_mem (Hyp52.SecCond.B_le_G0 hc hb)
 
 theorem V_le_layerIn_centralizer_secB0 (hc : h.SecCond y) :
     h.V ≤ layerIn (centralizer (h.secB0 y : Set X)) := by
@@ -202,13 +181,13 @@ theorem mem_normalizer_of_secJ0 {M : Subgroup X} (hMY : M ≤ centralizer (h.sec
     (hJM : h.secJ0 y ≤ M) {x : X} (hxG : x ∈ h.secG0 y)
     (hxJ : x ∈ normalizer (h.secJ0 y : Set X)) : x ∈ normalizer (M : Set X) := by
   have hxY : conjugate (centralizer (h.secB0 y : Set X)) x = centralizer (h.secB0 y : Set X) :=
-    conjugate_eq_of_mem_normalizer (B5a.mem_normalizer_centralizer hxG)
+    conjugate_eq_of_mem_normalizer (mem_normalizer_centralizer_of_mem hxG)
   obtain ⟨hle, hpc⟩ := Six.isPComponent_conjugate hMY hM x
   rw [hxY] at hle hpc
   have hJx : h.secJ0 y ≤ conjugate M x := by
     rw [← conjugate_eq_of_mem_normalizer hxJ]
     exact map_mono hJM
-  exact mem_normalizer_of_conjugate_eq (eq_of_secJ0_le hMY hM hle hpc hJM hJx).symm
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (eq_of_secJ0_le hMY hM hle hpc hJM hJx).symm
 
 theorem card_secJ0_row515 (h15 : h.Row515) :
     Nat.card (↥((h.secJ0 y).subgroupOf (centralizer (h.secB0 y : Set X))) ⧸
@@ -225,7 +204,7 @@ theorem card_secJ0_row515 (h15 : h.Row515) :
     rw [SolMax.card_of_mulEquiv_alt (by norm_num) eQ]
     decide
   refine ⟨hO, ?_⟩
-  have hZ := B5a.center_eq_bot_of_equiv_alternating (by norm_num) eQ
+  have hZ := center_eq_bot_of_mulEquiv_alt (by norm_num) eQ
   rw [← Nat.card_congr (Sol78.coreQuotientCenterEquiv _).toEquiv,
     Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).toEquiv, hO]

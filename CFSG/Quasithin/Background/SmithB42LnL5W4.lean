@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Gen
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -80,14 +83,6 @@ theorem fix_q4_le : (Finset.univ.filter fun x : Fin 6 → ZMod 2 =>
 
 theorem card_q4 : (Finset.univ.filter InQ4).card = 16 := by decide
 
-theorem card_subtype_eq {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
-    Nat.card {x // p x} = (Finset.univ.filter p).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-theorem card_subtype_mono {α : Type*} [Finite α] {p q : α → Prop} (h : ∀ x, p x → q x) :
-    Nat.card {x // p x} ≤ Nat.card {x // q x} :=
-  Nat.card_le_card_of_injective (Subtype.impEmbedding p q h) (Subtype.impEmbedding p q h).2
-
 theorem card_mul_fix4_le {E : Subgroup G4} (hU : ∀ M ∈ E, IsUp4 (M : 𝕄₄))
     (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h2 : ∀ a ∈ E, a * a = 1) :
     Nat.card E * Nat.card {x : Fin 6 → ZMod 2 // ∀ M ∈ E, w4 (M : 𝕄₄) *ᵥ x = x} ≤ 64 := by
@@ -102,7 +97,7 @@ theorem card_mul_fix4_le {E : Subgroup G4} (hU : ∀ M ∈ E, IsUp4 (M : 𝕄₄
     apply Subtype.ext
     rw [← up4_code4 (hU M hM), h0, up4_zero, Matrix.SpecialLinearGroup.coe_one]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq E h2).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_two_of_forall_sq E h2).exists_card_eq
   set S : Finset (Fin 64) := Finset.univ.image fun M : ↥E => code4 (M : 𝕄₄) with hS
   have hinj : Function.Injective fun M : ↥E => code4 (M : 𝕄₄) := fun M N h =>
     Subtype.ext (Subtype.ext (code4_injective (hU M M.2) (hU N N.2) h))
@@ -131,11 +126,11 @@ theorem card_mul_fix4_le {E : Subgroup G4} (hU : ∀ M ∈ E, IsUp4 (M : 𝕄₄
         exact Nat.one_lt_two_pow (by omega)
       obtain ⟨M, hM, hM1⟩ := hex1 h1
       have h16 : Nat.card {x : Fin 6 → ZMod 2 // ∀ M ∈ E, w4 (M : 𝕄₄) *ᵥ x = x} ≤ 16 := by
-        refine (card_subtype_mono (q := fun x => w4 (up4 (code4 (M : 𝕄₄))) *ᵥ x = x)
+        refine (OddStandard.SmallF3.Omega.sec12J_card_subtype_le (Q := fun x => w4 (up4 (code4 (M : 𝕄₄))) *ᵥ x = x)
           fun x hx => ?_).trans ?_
         · rw [up4_code4 (hU M hM)]
           exact hx M hM
-        · rw [card_subtype_eq]
+        · rw [natCard_subtype_eq]
           exact fix_one_le _ (hsq M hM) (hne M hM hM1)
       have hE4 : Nat.card E ≤ 4 := by
         rw [hk]
@@ -166,11 +161,11 @@ theorem card_mul_fix4_le {E : Subgroup G4} (hU : ∀ M ∈ E, IsUp4 (M : 𝕄₄
     have hcd : code4 (M : 𝕄₄) ≠ code4 (N : 𝕄₄) := fun h =>
       hNM (Subtype.ext (code4_injective (hU N hN) (hU M hM) h.symm))
     have h8 : Nat.card {x : Fin 6 → ZMod 2 // ∀ M ∈ E, w4 (M : 𝕄₄) *ᵥ x = x} ≤ 8 := by
-      refine (card_subtype_mono (q := fun x => w4 (up4 (code4 (M : 𝕄₄))) *ᵥ x = x ∧
+      refine (OddStandard.SmallF3.Omega.sec12J_card_subtype_le (Q := fun x => w4 (up4 (code4 (M : 𝕄₄))) *ᵥ x = x ∧
         w4 (up4 (code4 (N : 𝕄₄))) *ᵥ x = x) fun x hx => ?_).trans ?_
       · rw [up4_code4 (hU M hM), up4_code4 (hU N hN)]
         exact ⟨hx M hM, hx N hN⟩
-      · rw [card_subtype_eq]
+      · rw [natCard_subtype_eq]
         refine fix_two_le _ _ (hsq M hM) (hsq N hN) (hne M hM hM1) (hne N hN hN1) hcd ?_
         rw [up4_code4 (hU M hM), up4_code4 (hU N hN), ← Matrix.SpecialLinearGroup.coe_mul,
           hc M hM N hN, Matrix.SpecialLinearGroup.coe_mul]
@@ -205,12 +200,12 @@ theorem card_mul_fix4_le {E : Subgroup G4} (hU : ∀ M ∈ E, IsUp4 (M : 𝕄₄
       obtain ⟨M, -, hMc⟩ := Finset.mem_image.1 this
       exact ⟨M, M.2, by rw [← hMc, up4_code4 (hU M M.2)]⟩
     have h4 : Nat.card {x : Fin 6 → ZMod 2 // ∀ M ∈ E, w4 (M : 𝕄₄) *ᵥ x = x} ≤ 4 := by
-      refine (card_subtype_mono (q := fun x => ∀ c : Fin 64, InQ4 c → w4 (up4 c) *ᵥ x = x)
+      refine (OddStandard.SmallF3.Omega.sec12J_card_subtype_le (Q := fun x => ∀ c : Fin 64, InQ4 c → w4 (up4 c) *ᵥ x = x)
         fun x hx c hc => ?_).trans ?_
       · obtain ⟨M, hM, hMc⟩ := hQE c hc
         rw [← hMc]
         exact hx M hM
-      · rw [card_subtype_eq]
+      · rw [natCard_subtype_eq]
         exact fix_q4_le
     calc Nat.card E * _ ≤ 16 * 4 := Nat.mul_le_mul hEle h4
       _ = 64 := by norm_num

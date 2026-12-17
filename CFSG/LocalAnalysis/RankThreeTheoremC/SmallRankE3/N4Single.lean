@@ -57,7 +57,7 @@ theorem kFactSingleW_of_gamma (hγ : N3.GammaStructureP) : KFactSingleW := by
     refine le_antisymm hpl.rank_centralizer ?_
     have h1 := CFSG.SectionRank.pRank_mono hprime.one_lt hBC
     have h2 : Open.pRank p (zpowers x ⊔ zpowers z : Subgroup X) = 2 :=
-      CFSG.LocalAnalysis.RankFourTheoremC.pRank_eq_of_isElemAbelian hprime
+      GLTheoremA.KD264Lie.X2E6.pRank_eq_of_card_eq hprime
         hpl.plane.isElemAbelian hpl.plane.card_eq
     omega
   obtain ⟨L, hLn, hLs, hLnab, hLcat, hnlu, hLC, hxL, hzL'⟩ :=
@@ -81,7 +81,7 @@ theorem kFactSingleW_of_gamma (hγ : N3.GammaStructureP) : KFactSingleW := by
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1
       (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hcfg.z_pow)
   have hBe : IsElemAbelian p (zpowers (x : X ⧸ D) ⊔ zpowers (z : X ⧸ D) : Subgroup (X ⧸ D)) :=
-    K62B.isElemAbelian_sup hXe hZe (fun a ha b hb =>
+    GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hXe hZe (fun a ha b hb =>
       hcfg.zpowers_central hb (zpowers_le.2 hcfg.x_mem ha))
   have hrankc : Open.pRank p (centralizer ({(x : X ⧸ D)} : Set (X ⧸ D))) ≤ 2 := by
     have hxp : IsPGroup p (zpowers x) := P.isPGroup.to_le (zpowers_le.mpr hxP)

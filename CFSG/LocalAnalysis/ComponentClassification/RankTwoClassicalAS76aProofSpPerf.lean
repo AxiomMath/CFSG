@@ -362,8 +362,8 @@ theorem mem_perfectCore_block (hK : ∃ s : Finset K, s.card = 4) {M : GL ι K}
     ext i j
     fin_cases i <;> fin_cases j <;> simp
     · linear_combination (mul_inv_cancel₀ hl2) + (1 - (l ^ 2 + 1)⁻¹) * CharTwo.two_eq_zero (R := K)
-  have hc₂ := commutatorElement_mem_perfectCore' (hzC T₂ hT₂) (hLcore ⟨g₂, rfl⟩)
-  have hc₁ := commutatorElement_mem_perfectCore' (hzC T₁ hT₁) (hLcore ⟨g₁, rfl⟩)
+  have hc₂ := Quasithin.F146Field.Case2b.comm_mem_perfectCore_left (hzC T₂ hT₂) (hLcore ⟨g₂, rfl⟩)
+  have hc₁ := Quasithin.F146Field.Case2b.comm_mem_perfectCore_left (hzC T₁ hT₁) (hLcore ⟨g₁, rfl⟩)
   rw [hcomm] at hc₂ hc₁
   have hprod := mul_mem hc₂ hc₁
   rw [sqZeroGL_mul _ _ (hF.frR_mul_frR _ _) (by rw [← frR_add]; exact hF.frR_mul_frR _ _)]
@@ -450,7 +450,7 @@ theorem symplecticTypeAPerfect : SymplecticTypeAPerfect := by
   intro G _ _ A D hD _ hZ hq x ℓ hx
   cases D with
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hx2, M, hxM, hM2, -, -, h0⟩ := hx
     have hK4 : ∃ s : Finset K, s.card = 4 := by
       have : Fintype K := Fintype.ofFinite K

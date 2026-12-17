@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowDefs
 public import CFSG.LocalAnalysis.StandardType.GGResidualRk1Frame
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyQSplit
 public import CFSG.LocalAnalysis.StandardType.GGTBRowTwE6Parity
-public import Certificates.Certificate709545
 public import Certificates.Certificate709548
 public import Certificates.Certificate709549
 public import Certificates.Certificate709590
@@ -41,6 +40,8 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6TwoRankOne
 import CFSG.LocalAnalysis.StandardType.GGNSJoinBaseTwE6TwoFull
 import CFSG.LocalAnalysis.StandardType.GGFrameTBHolds
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortGlueOneOuter
+public import Certificates.Certificate709545Base
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -106,9 +107,9 @@ theorem card_ggAutomizerJoin_le_of_weylE {G : Type}
     Nat.card ↥(ggAutomizerJoin L Bs 𝒦) ≤ 696729600 := by
   rw [← Nat.card_congr e.toEquiv]
   rcases hME with ⟨f, rfl⟩ | ⟨f, rfl⟩ | ⟨f, rfl⟩
-  · exact ((card_coxeterGroup_reindex _ f).trans card_coxeterE6_group).trans_le (by norm_num)
-  · exact ((card_coxeterGroup_reindex _ f).trans card_coxeterE7_group).trans_le (by norm_num)
-  · exact ((card_coxeterGroup_reindex _ f).trans card_coxeterE8_group).le
+  · exact ((card_coxeterGroup_reindex _ f).trans OrthF3.ct_od2_card_coxeterE6).trans_le (by norm_num)
+  · exact ((card_coxeterGroup_reindex _ f).trans OrthF3.ct_od2_card_coxeterE7).trans_le (by norm_num)
+  · exact ((card_coxeterGroup_reindex _ f).trans OrthF3.ct_od2_card_coxeterE8).le
 
 section Rows
 
@@ -161,7 +162,7 @@ theorem ggX_card_automizer_ge_of_TwE6Plus
     (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦) {X : Subgroup G} (hX : X = L ∨ ∃ y, GGNbr p B x D J y X)
     (hrow : GGInnerDiagOnLabel GGTBTwE6PlusLabel p Bs X) : 51840 ≤ Nat.card ↥(ggAutomizer X Bs) := by
   obtain ⟨hp, hp2⟩ := ggRouteCfg_prime hcfg
-  exact card_coxeterE6_group.symm.trans_le (ggX_card_automizer_ge_of_weylFrame hRig hcfg hX
+  exact OrthF3.ct_od2_card_coxeterE6.symm.trans_le (ggX_card_automizer_ge_of_weylFrame hRig hcfg hX
     (fun _ hΛ h => ggTwE6Row_labelAll_frame hp hp2 hΛ h) hrow)
 
 theorem ggRow_absurd_EE8 (hRig : GGLabelRigidInput) (hFix : GGTBFixInput) (hWA : GGTBFixNbrXInput) {G : Type}
@@ -179,7 +180,7 @@ theorem card_ggAutomizerJoin_le_of_E6 {G : Type}
     Nat.card ↥(ggAutomizerJoin L Bs 𝒦) ≤ 51840 := by
   rw [← Nat.card_congr e.toEquiv]
   obtain ⟨f, rfl⟩ := hE6
-  exact ((card_coxeterGroup_reindex _ f).trans card_coxeterE6_group).le
+  exact ((card_coxeterGroup_reindex _ f).trans OrthF3.ct_od2_card_coxeterE6).le
 
 theorem ggRow_absurd_TwE6Plus_of_E6
     (hRig : GGLabelRigidInput) (hFix : GGTBFixInput) (hWA : GGTBFixNbrXInput)
@@ -202,7 +203,7 @@ theorem ggRow_absurd_TwE6_L_of_E6
       (hrow.mono_label_of_hasLabel fun _ _ _ h => ⟨h.1, hp3, hp3 ▸ h.2⟩)
     refine ggRouteCfg_false_of_card_join_le hFix hWA hcfg (Or.inl rfl) le_sup_left
       ((card_ggAutomizerJoin_le_of_E6 e hE6).trans ?_)
-    rw [← Nat.card_congr w.toEquiv, card_coxeterE6_group]
+    rw [← Nat.card_congr w.toEquiv, OrthF3.ct_od2_card_coxeterE6]
   · exact ggRow_absurd_TwE6Plus_of_E6 hRig hFix hWA hcfg e hE6 (Or.inl rfl) le_sup_left
       (hrow.mono_label_of_hasLabel fun _ _ _ h => ⟨h.1, h.2, hp3⟩)
 
@@ -269,7 +270,7 @@ theorem ggRow_absurd_TwE6Two_L
   let : Field F := hFf
   let : Finite F := hFfin
   have hcard : Nat.card ↥(ggRankOneIn L Bs r) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-    rw [← hrange, ← ggSL2_card F]
+    rw [← hrange, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F]
     exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
   exact hbig r hrA hrC (by simp [hcard, hF, hn1 lab' hΛ' hhas'])
 

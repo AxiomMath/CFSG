@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4SepQuot
 public import CFSG.ClassicalInvolution.Q3.TL4SepFam
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
 
 variable {r : ℕ} {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
-
-omit [Finite G] in
-theorem mk_mem_normalizer_map {K : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (K : Set G)) :
-    QuotientGroup.mk' N c ∈
-      Subgroup.normalizer ((K.map (QuotientGroup.mk' N) : Subgroup (G ⧸ N)) : Set (G ⧸ N)) := by
-  refine mem_normalizer_of_conjSub_eq ?_
-  rw [← AscQuot.map_conjSub, conjSub_eq_of_mem_normalizer hc]
 
 omit [Finite G] in
 theorem TightFam.exists_conj_of_mk_eq {Δ : Set (Subgroup G)} (h : TightFam r G Δ)
@@ -67,7 +60,7 @@ theorem TightFam.quot {Δ : Set (Subgroup G)} (h : TightFam r G Δ) (hN : Odd (N
     have hvu : v = QuotientGroup.mk' N u := hv.eq (isUniqueInvolution_map_mk hN hu)
     rw [hvu, OddQ.centralizer_mk_eq hN hu.sq] at hc
     obtain ⟨c', hc', rfl⟩ := hc
-    exact mk_mem_normalizer_map (h.tight K hK u hu hc')
+    exact Asc77.mk_mem_normalizer_map (h.tight K hK u hu hc')
   noTwins := by
     rintro _ ⟨K, hK, rfl⟩ _ ⟨J, hJ, rfl⟩ v hvK hvJ
     obtain ⟨u, hu⟩ := h.inv K hK
@@ -83,6 +76,6 @@ theorem TightFam.t4Hyp_quot {Δ : Set (Subgroup G)} (h : TightFam r G Δ) (hr : 
     T4Hyp r (G ⧸ classicalInvolutionOddCore G) (Set.image
       (fun K : Subgroup G => K.map (QuotientGroup.mk' (classicalInvolutionOddCore G))) Δ) :=
   (h.quot (CFSG.ComponentClassification.OddCore.odd_card G)).toT4Hyp hr
-    CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+    SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
 
 end CFSG.ClassicalInvolution.Q3.TL4

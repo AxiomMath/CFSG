@@ -93,7 +93,7 @@ private theorem Ctx23L.W23_1_le_V {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D
     W23_1 c ≤ c.V :=
   uc22p22v_conjClosure_le
     (c.hL0L.trans ((le_sup_left : c.L ≤ c.L ⊔ D.T).trans (Ctx23L.sup_le_normalizer_V D Ch c)))
-    (uc22p22v_le_conjClosure c.N D.Z)
+    (InS3.Campbell340.le_conjClosure_self c.N D.Z)
 
 private theorem Ctx23L.omega_bound_of_irrL {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (h1930 : H1930 D) (h209 : S20_9 D)
@@ -246,7 +246,7 @@ private theorem Ctx23L.exists_aBar_W23_le_of_natural {D : Data G} {Ch : Choice20
       ∃ hW : IsElemAbelian 2 (W23_1 c), aBar (c.L0 ⊔ D.T) ⊥ (W23_1 c) hW ≤ k) :
     ∃ hW : IsElemAbelian 2 (W23_1 c), aBar (c.L0 ⊔ D.T) ⊥ (W23_1 c) hW ≤ k := by
   rcases hk with hk | ⟨h2k, hOm, hNat⟩
-  · have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  · have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
     have heq : c.V = conjClosure c.N (c.V ⊓ D.Z) := by
       rw [inf_eq_right.mpr hZleV]
       rfl

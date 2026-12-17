@@ -41,7 +41,7 @@ theorem orth_unitary_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) 
   have := hfin
   have : FiniteDimensional (scalarAlgebra A.toLinearMap) V := hfinE
   obtain ⟨-, hY₁, ⟨eY⟩⟩ := isComponent_operatorCentralizer hY
-  have hL' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent eU hY₁
+  have hL' := LocalCores.isComponent_map_mulEquiv eU hY₁
   let e1 := (((Y.comap (TauCeti.QuadraticMap.orthogonalGroup Q).subtype).subgroupOf
     (orthogonalOperatorCentralizer Q A.toLinearMap)).equivMapOfInjective eU.toMonoidHom
       eU.injective).symm.trans eY

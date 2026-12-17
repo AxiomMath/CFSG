@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.Open.StatedAPI
 public import CFSG.LieType.Universal.SpinOmega.Range
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -14,10 +15,6 @@ section Center
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-theorem statedScalars_subgroupOf_le_center (H : Subgroup (GL ι K)) :
-    (StatedScalars ι K).subgroupOf H ≤ Subgroup.center H :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_le_center _
-
 theorem exists_mul_ne_mul_statedProj {H : Subgroup (GL ι K)} [Group.IsPerfect H]
     [IsSimpleGroup (StatedProj H)] : ∃ a b : StatedProj H, a * b ≠ b * a := by
   by_contra hcon
@@ -28,12 +25,12 @@ theorem center_eq_statedScalars_subgroupOf {H : Subgroup (GL ι K)} [Group.IsPer
     [IsSimpleGroup (StatedProj H)] :
     Subgroup.center H = (StatedScalars ι K).subgroupOf H :=
   CFSG.LieType.CurtisTits.center_eq_of_isSimpleGroup_quotient _
-    (statedScalars_subgroupOf_le_center H) inferInstance exists_mul_ne_mul_statedProj
+    (Open.StatedAPI.statedScalars_subgroupOf_le_center H) inferInstance exists_mul_ne_mul_statedProj
 
 theorem isQuasisimple_of_isSimpleGroup_statedProj {H : Subgroup (GL ι K)}
     [hperf : Group.IsPerfect H] [IsSimpleGroup (StatedProj H)] : IsQuasisimple H :=
   CFSG.LieType.CurtisTits.isQuasisimple_of_isSimpleGroup_quotient _
-    (statedScalars_subgroupOf_le_center H) hperf inferInstance exists_mul_ne_mul_statedProj
+    (Open.StatedAPI.statedScalars_subgroupOf_le_center H) hperf inferInstance exists_mul_ne_mul_statedProj
 
 theorem isPerfect_statedOmega {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ₀ : ⇑Q = Q₀)
     (hE : ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ =

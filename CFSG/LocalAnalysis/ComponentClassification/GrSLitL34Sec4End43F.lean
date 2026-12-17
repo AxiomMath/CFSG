@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End43N2
 public import CFSG.GH74.Generic.S45.LSporHe
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,10 +38,10 @@ theorem l34Lemma43HeldNormalStep_of_factor
     fun L h1 h2 h3 => hHe ⟨a, L, ha2, h1, h2, h3⟩
   intro m hm
   by_contra hmK
-  have hK'ne : conjugate K m ≠ K := fun h => hmK (GrS4.mem_normalizer_of_conjugate_eq h)
+  have hK'ne : conjugate K m ≠ K := fun h => hmK (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h)
   set KX : Subgroup ↥M := conjugate (K.subgroupOf M) ⟨m, hm⟩ with hKX
   have hKXmap : KX.map M.subtype = conjugate K m := by
-    rw [hKX, GrS4.map_conjugate_subtype, GrS4.map_subgroupOf_subtype hKM]
+    rw [hKX, GrS4.map_conjugate_subtype, map_subgroupOf_subtype hKM]
   have hK'M : conjugate K m ≤ M := hKXmap ▸ map_subtype_le KX
   have hK'c : IsPComponent 2 ((conjugate K m).subgroupOf M) := by
     have h1 : (conjugate K m).subgroupOf M = KX := by

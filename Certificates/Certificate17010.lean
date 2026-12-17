@@ -12,20 +12,20 @@ namespace CertificateChecks.Batch17010
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.RuType CFSG.Quasithin.RuType.Sigma CFSG.QuasithinUnique
 
-private theorem no_order_fifteen_0 :  ∀ g : SigmaL2F4, g ^ 15 = 1 → g ^ 3 = 1 ∨ g ^ 5 = 1  := by
+public theorem no_order_fifteen_0 :  ∀ g : SigmaL2F4, g ^ 15 = 1 → g ^ 3 = 1 ∨ g ^ 5 = 1  := by
   decide +kernel
 
-private theorem m10_check_1 :  ∀ c ∈ A6Facts.Core.pslLit, ∀ r ∈ [A6Facts.code 1,
+public theorem m10_check_1 :  ∀ c ∈ A6Facts.Core.pslLit, ∀ r ∈ [A6Facts.code 1,
     A6Facts.code A6Models.tMulFrob],
     cpow (A6Facts.Core.cmul c r) 15 = A6Facts.Core.cid →
       cpow (A6Facts.Core.cmul c r) 3 = A6Facts.Core.cid ∨
         cpow (A6Facts.Core.cmul c r) 5 = A6Facts.Core.cid  := by
   decide +kernel
 
-private theorem x5_pow_five_2 :  x5 ^ 5 = 1  := by
+public theorem x5_pow_five_2 :  x5 ^ 5 = 1  := by
   decide +kernel
 
-private theorem x5_ne_one_3 :  x5 ≠ 1  := by
+public theorem x5_ne_one_3 :  x5 ≠ 1  := by
   decide +kernel
 
 end CertificateChecks.Batch17010

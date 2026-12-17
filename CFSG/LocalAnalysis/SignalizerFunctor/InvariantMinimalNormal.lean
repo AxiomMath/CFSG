@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantActions
 public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -65,7 +67,7 @@ theorem solvable_minimal_invariant_normal_exists [Finite GroupType] [Nontrivial 
     exact minimal.eq_of_le ⟨normal, nontrivial, first_invariant, second_invariant⟩ contained
   have derived_trivial : (commutator parent).map parent.subtype = ⊥ := by
     by_contra nontrivial
-    have equality := minimal_normal _ (Subgroup.map_subtype_le _) (normal_of_characteristic_subgroup parent _)
+    have equality := minimal_normal _ (Subgroup.map_subtype_le _) (normal_map_subtype_of_characteristic parent _)
       nontrivial (invariant_characteristic_subgroup parent minimal.prop.2.2.1 _)
       (invariant_characteristic_subgroup parent minimal.prop.2.2.2 _)
     have cardinality := congrArg (fun subgroup : Subgroup GroupType => Nat.card subgroup) equality

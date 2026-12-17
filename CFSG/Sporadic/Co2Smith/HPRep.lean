@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.HPModel
+import CFSG.Certificates.Kernel.Co2SmithS.SpinSound
 
 public section
 
@@ -49,13 +50,10 @@ theorem sRowsF_eq (T : Array (Array (Array ℕ))) (n : ℕ) :
     ((y.1.1 : Cz) : K).val.val = rowsMatrix 22 a.1 ∧
     (spinHom y.1.2 : Matrix (Fin 8) (Fin 8) ℤ) = toMatZ a.2
 
-theorem size_mulZ (A B : Array ℤ) : (Native.mulZ A B).size = 64 := by
-  simp [Native.mulZ]
-
 theorem RepOK.mul
     {y y' : FibP} {a a' : Array ℕ × Array ℤ} (h : RepOK y a) (h' : RepOK y' a') :
     RepOK (y * y') (Native.mulP a a') := by
-  refine ⟨?_, size_mulZ _ _, ?_, ?_⟩
+  refine ⟨?_, KC.Co2SmithS.mulZ_size _ _, ?_, ?_⟩
   · rw [Native.mulP, mulRowsF_eq]
     exact validM_mulRows h.1 h'.1
   · show ((y.1.1 * y'.1.1 : Cz) : K).val.val = _

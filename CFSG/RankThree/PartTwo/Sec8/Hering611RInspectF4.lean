@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item65Two
 import CFSG.GH74.GLS.C3.Layer1.Thm1L32Layer
 import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeC
 public import CFSG.RankThree.PartTwo.Sec8.Hering611RInspectA6
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -110,7 +111,7 @@ theorem simple_commutator_reeGamma {Y : Type} [Group Y] {b : ℕ} {k : Type} [Fi
     rw [← f.injective hzy]
     exact hz
   · have : IsSimpleGroup (ReeTag.F4.reeGamma k b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
+      StandardType.gff_isSimpleGroup_reeGamma hb hk
     have : IsSimpleGroup Y := e.isSimpleGroup
     have : Group.IsPerfect (ReeTag.F4.reeGamma k b) :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk⟩
@@ -132,7 +133,7 @@ theorem false_of_inner_largeRee {X : Type} [Group X] [Finite X] {a : ℕ} {F : T
   obtain ⟨hF', hFcard⟩ := Sec6.isElemAbelian_sup_zpowers_three hR hgR hg3
     (fun k hk => hgP k (hRP hk))
   have hle := Sec21.ReeF4ThreeLocalProof.card_le_nine_of_reeGamma a F hF
-    ((R ⊔ Subgroup.zpowers g).map ψ.toMonoidHom) (Sec4.isElemAbelian_map ψ.toMonoidHom hF')
+    ((R ⊔ Subgroup.zpowers g).map ψ.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom hF')
   rw [Subgroup.card_map_of_injective ψ.injective, hFcard, hR9] at hle
   omega
 
@@ -187,7 +188,7 @@ theorem largeRee611 {G : Type} [Group G] [Finite G] {K : Subgroup G} {c : G} (hc
     have hPC : P ≤ Item426.fixSub α := le_of_mem_thetaComponentsIn hP
     obtain ⟨g, hg⟩ := hin
     have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot ψ
+      GorensteinWalter.center_eq_bot_of_mulEquiv ψ
         (LieType.Ree.ReeTag.large_Ree_fixed_group_center_trivial a F hF)
     obtain ⟨hg3, hg1, hgP⟩ := inner_data hZ hα3 hα1 hg hPC
     exact false_of_inner_largeRee hF ψ hPsub hg3 hgP hg1

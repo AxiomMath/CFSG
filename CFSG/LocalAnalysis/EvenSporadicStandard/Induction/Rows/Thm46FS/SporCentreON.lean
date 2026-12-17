@@ -32,7 +32,7 @@ theorem nonempty_center_equiv_zmod_four_of_component_M {B : Subgroup onM} (hB : 
   have hLM : onL.subgroupOf onM ≤ XR.comap piR := by
     have h1 : commutator onM ≤ XR.comap piR := by
       rw [commutator_def]
-      exact Sporadic.SuzOddCore.commutator_le_of_index_two hidx
+      exact Sporadic.FischerOddCore.commutator_le_of_index_two' hidx
     rwa [commutator_M_eq] at h1
   have : Group.IsPerfect (onL.subgroupOf onM) :=
     Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe onL_le_M).symm.toMonoidHom)

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2LnLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2LnTI
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -101,41 +103,6 @@ theorem S168e3Ctx.two_le_pRank_mbar {D : Data G} {V₀ V L : Subgroup G} {hV : I
 
 section Arith
 
-private theorem s168e3_card_GL_two_dvd_six {d : ℕ} (hd : d ≤ 2) :
-    Nat.card (GL (Fin d) (ZMod 2)) ∣ 6 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  interval_cases d <;> simp [Fin.prod_univ_succ]
-
-private theorem s168e3_not_sq_dvd_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ^ 2 ∣ 6 := by
-  intro h
-  have hle : p ^ 2 ≤ 6 := Nat.le_of_dvd (by norm_num) h
-  have hp3 : 3 ≤ p := by
-    have h2 := hp.two_le
-    omega
-  have h3 : 3 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left hp3 2
-  norm_num at h3
-  omega
-
-private theorem s168e3_card_GL_two_dvd_20160 {d : ℕ} (hd : d ≤ 4) :
-    Nat.card (GL (Fin d) (ZMod 2)) ∣ 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  interval_cases d <;> simp [Fin.prod_univ_succ]
-
-private theorem s168e3_not_sq_dvd_20160 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
-    ¬ p ^ 2 ∣ 20160 := by
-  intro h
-  have hle : p ^ 2 ≤ 20160 := Nat.le_of_dvd (by norm_num) h
-  have hp_le : p ≤ 141 := by
-    by_contra hc
-    have h2 : 142 ≤ p := by omega
-    have h3 : 142 ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left h2 2
-    norm_num at h3
-    omega
-  interval_cases p <;> first
-    | (norm_num at hp; done)
-    | (norm_num at h)
-
 end Arith
 
 section Generic
@@ -156,8 +123,8 @@ theorem s168e3_pRank_lt_two_of_rk_le_two [Finite T] (hT : ∀ v : T, v ^ 2 = 1) 
   have h4 : Nat.card (MulAut T) ∣ Nat.card (GL (Fin d) (ZMod 2)) :=
     CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
       (fun a b => mul_comm a b) hT hcard
-  exact s168e3_not_sq_dvd_six hp hp2
-    (h1.trans (h2.trans (h3.trans (h4.trans (s168e3_card_GL_two_dvd_six hd)))))
+  exact w183_sq_not_dvd_six hp hp2
+    (h1.trans (h2.trans (h3.trans (h4.trans (binary_GL_two_card_dvd hd)))))
 
 theorem s168e3_pRank_lt_two_of_rk_le_four [Finite T] (hT : ∀ v : T, v ^ 2 = 1) {d : ℕ}
     (hd : d ≤ 4) (hcard : Nat.card T = 2 ^ d) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -173,8 +140,8 @@ theorem s168e3_pRank_lt_two_of_rk_le_four [Finite T] (hT : ∀ v : T, v ^ 2 = 1)
   have h4 : Nat.card (MulAut T) ∣ Nat.card (GL (Fin d) (ZMod 2)) :=
     CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
       (fun a b => mul_comm a b) hT hcard
-  exact s168e3_not_sq_dvd_20160 hp hp5
-    (h1.trans (h2.trans (h3.trans (h4.trans (s168e3_card_GL_two_dvd_20160 hd)))))
+  exact not_sq_dvd_20160 hp hp5
+    (h1.trans (h2.trans (h3.trans (h4.trans (binary_GL_small_card_dvd hd)))))
 
 end Generic
 
@@ -182,7 +149,7 @@ theorem S168e3Ctx.false_of_rk_le_two {D : Data G} {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (c : S168e3Ctx D V₀ V L hV)
     (h : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) ≤ 2) : False := by
   obtain ⟨p, hpσ⟩ := c.std.hx.sig_nonempty
-  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hlt := s168e3_pRank_lt_two_of_rk_le_two (T := Vtil V₀ V hV) hT
     (d := rk ↥(⊤ : Subgroup (Vtil V₀ V hV))) h (s16e_card_eq_two_pow_rk_top hT)
     (D.sig_prime p hpσ).1 (D.sig_prime p hpσ).2 (Mbar D.M V₀ V hV)
@@ -289,7 +256,7 @@ theorem s168e3_false_of_fix_M {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemA
     have h1 := hp.two_le
     omega
   obtain ⟨E, hEM, hEel, hEcard⟩ := c23_exists_elemAbelian_card_pow (p := p) (M := D.M) (k := 3) hp
-    (by rw [UC6.groupPRank_eq_pRank]; exact c.std.hx.three_le p hpσ)
+    (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact c.std.hx.three_le p hpσ)
   exact s16c1610_false_of_fix_noncyclic D c.std.h61 c.std.h127 (hV := hV) c.setting.hyp16
     c.m_le_stabTil hp hp3 hpσ hEM hEel hEcard hfix
 

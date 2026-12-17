@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCheck
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -67,7 +68,7 @@ theorem wordPt_eq (w : List ℕ) {x : ℕ} (hx : x < n) :
     rw [idA_get hx]
   | cons i w ih =>
     change (gens[i]!)[wordPt gens w x]! = (compA n gens[i]! (wordG n gens w))[x]!
-    rw [compA_get hx, ih]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, ih]
 
 theorem mem_closure_of_inWords {ws : List (List ℕ)}
     (hg : (allLt gens.size fun k => validA n gens[k]!) = true) {a : Array ℕ}

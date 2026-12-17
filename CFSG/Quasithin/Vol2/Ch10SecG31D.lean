@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecG31C
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -24,7 +25,7 @@ theorem not_mem_C_of_isFull {Δ : Set W} {F : W → Submodule (ZMod 2) (Dual (ZM
     (hu0 : u ≠ 0) (hv0 : v ≠ 0) (huv : u ≠ v) : v ∉ C F u := by
   intro h
   have hmem : v ∈ Submodule.span (ZMod 2) {u} := (hP u hu hu0).2 ▸ ⟨h, hv⟩
-  rcases mem_span_singleton_iff_two.1 hmem with h1 | h1
+  rcases mem_span_singleton_iff.1 hmem with h1 | h1
   · exact hv0 h1
   · exact huv h1.symm
 
@@ -57,7 +58,7 @@ theorem inf_C_le_C (hH : Hyp G Δ F) {P : Submodule (ZMod 2) W} (hP : IsFull Δ 
   rintro d ⟨hdx, hdx'⟩
   obtain ⟨e₁, he₁, e, ⟨-, he⟩, hde⟩ := Submodule.mem_sup.1
     (hH.C_le_sup hxΔ hx''Δ (not_mem_C_of_isFull hP hx hx'' h0 h0'' hxx'') hdx)
-  rcases mem_span_singleton_iff_two.1 he₁ with h1 | h1
+  rcases mem_span_singleton_iff.1 he₁ with h1 | h1
   · rw [← hde, h1, zero_add]
     exact he
   rw [h1] at hde
@@ -65,7 +66,7 @@ theorem inf_C_le_C (hH : Hyp G Δ F) {P : Submodule (ZMod 2) W} (hP : IsFull Δ 
     (hH.C_le_sup hx''Δ (hP x' hx' h0').1
       (not_mem_C_of_isFull hP hx'' hx' h0'' h0' (Ne.symm hx'x'')) he)
   exfalso
-  rcases mem_span_singleton_iff_two.1 hf₁ with h2 | h2
+  rcases mem_span_singleton_iff.1 hf₁ with h2 | h2
   ·
     rw [h2, zero_add] at hef
     refine not_mem_C_of_isFull hP hx' hx h0' h0 (Ne.symm hxx') ?_
@@ -78,7 +79,7 @@ theorem inf_C_le_C (hH : Hyp G Δ F) {P : Submodule (ZMod 2) W} (hP : IsFull Δ 
       rwa [← hde, ← hef, ← add_assoc, add_sub_cancel_right] at this
     have hs : x + x'' ∈ Submodule.span (ZMod 2) {x'} :=
       (hP x' hx' h0').2 ▸ ⟨hmem, P.add_mem hx hx''⟩
-    rcases mem_span_singleton_iff_two.1 hs with h3 | h3
+    rcases mem_span_singleton_iff.1 hs with h3 | h3
     · exact hxx'' (by rwa [two_add_eq_iff, zero_add] at h3)
     · exact hsum (by rw [← h3, ← add_assoc, two_add_self, zero_add])
 
@@ -141,7 +142,7 @@ omit [Finite W] hH in
 theorem inf_D_eq_bot : P ⊓ (C F x₁ ⊓ C F x₂) = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun w hw => ?_
   have hmem : w ∈ Submodule.span (ZMod 2) {x₁} := (hM.full x₁ hx₁ h₁).2 ▸ ⟨hw.2.1, hw.1⟩
-  rcases mem_span_singleton_iff_two.1 hmem with h | h
+  rcases mem_span_singleton_iff.1 hmem with h | h
   · exact h
   · exact absurd (h ▸ hw.2.2) (not_mem_C_of_isFull hM.full hx₂ hx₁ h₂ h₁ (Ne.symm h₁₂))
 
@@ -192,7 +193,7 @@ theorem outer (h3 : 3 ≤ finrank (ZMod 2) P) {z : W} (hz : z ∈ Δ) (hzP : z �
   have hx'0 : x' ≠ 0 := fun h => hx'S (h ▸ Submodule.zero_mem _)
   have hzx' : z ∉ C F x' := by
     intro h
-    rcases mem_span_singleton_iff_two.1 ((hcrit x' hx'P hx'0).1 h) with h' | h'
+    rcases mem_span_singleton_iff.1 ((hcrit x' hx'P hx'0).1 h) with h' | h'
     · exact hp0 h'
     · exact hx'S (h' ▸ Submodule.subset_span (Set.mem_insert _ _))
   have hCzP : ∀ u ∈ P, u ≠ 0 → z ∉ C F u → ∀ w ∈ C F z, w ∈ P →
@@ -224,7 +225,7 @@ theorem outer (h3 : 3 ≤ finrank (ZMod 2) P) {z : W} (hz : z ∈ Δ) (hzP : z �
       intro u hu hu0 hzu
       obtain ⟨a', ha', e, he, hde⟩ := Submodule.mem_sup.1 (hH.C_le_sup (hM.full u hu hu0).1 hz hzu
         (hH.D_le_C hM hx₁ hx₂ h₁ h₂ h₁₂ hu hu0 hd))
-      rcases mem_span_singleton_iff_two.1 ha' with h0 | h0
+      rcases mem_span_singleton_iff.1 ha' with h0 | h0
       · exact absurd (by rw [← hde, h0, zero_add]; exact he.2) hdz
       · rw [← hde, h0, add_comm u e, add_assoc, two_add_self, add_zero]
         exact he.2

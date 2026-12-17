@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3HullFrame
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3Local1332
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -103,7 +104,7 @@ theorem phi_z_F4
         (mem_normalizer_iff.1 (S.hTV_F4 ht) g15).1 hg15V⟩) = vecOf 15 := by
       rw [phi_conj (S.hTV_F4 ht) hst hg15V, hg, glLin_apply, coe_s0GL hi, colMat_mulVec_vecOf,
         s0c_fix_fifteen _ (by
-          rw [s0m, List.getD_eq_getElem _ _ (by rw [s0c_spec.1]; exact hi)]
+          rw [s0m, List.getD_eq_getElem _ _ (by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; exact hi)]
           exact List.getElem_mem _)]
     have h4 : t * g15 * t⁻¹ = g15 := phi_injective' _ hg15V (h2.trans hg.symm)
     calc t * g15 = t * g15 * t⁻¹ * t := by group
@@ -166,7 +167,7 @@ theorem mem_H_iff_F4
     (hk : linConj S.Φ (u3ConjLin V (normalizer (V : Set G)) le_rfl ⟨n, hn⟩) = glLin k) :
     n ∈ S.H_F4 ↔ glLin k (vecOf 15) = vecOf 15 := by
   rw [H_eq_F4, mem_centralizer_singleton_iff]
-  have h1 := phi_conj' hn hk S.hzV_F4
+  have h1 := phi_conj hn hk S.hzV_F4
   rw [S.phi_z_F4] at h1
   constructor
   · intro h
@@ -225,7 +226,7 @@ theorem uniqueM_F4 : IsUniqueM (L ⊔ T) (normalizer (L : Set G)) := by
 
 theorem pCoreOf_L_le_F4 : pCoreOf 2 L ≤ T ⊓ centralizer (V : Set G) := by
   rw [S.hF.2.2.2.2.2.2.2.2.2.2.1]
-  exact A6.pCoreOf_le_pCoreOf_sup S.hTL_F4
+  exact pCoreOf_le_pCoreOf_sup_of_le S.hTL_F4
 
 theorem isSimple_quot_F4 : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
   obtain ⟨e1⟩ := CFSG.Timmesfeld.nonempty_mulEquiv_PSU3_of_lieModel S.hU3
@@ -241,7 +242,7 @@ theorem inf_centralizer_le_F4 : L ⊓ centralizer (V : Set G) ≤ pCoreOf 2 L :=
     constructor
     intro k hk l
     rw [mem_subgroupOf] at hk ⊢
-    exact (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V (S.hLV_F4 l.2)) k).1 hk
+    exact (mem_normalizer_iff.1 (normalizer_le_normalizer_CE V (S.hLV_F4 l.2)) k).1 hk
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hmapn : (K.map π).Normal := hKn.map π (QuotientGroup.mk'_surjective _)
   have hO2C : ∀ o : ↥L, o ∈ CFSG.pCore 2 ↥L → (o : G) ∈ centralizer (V : Set G) := fun o ho =>

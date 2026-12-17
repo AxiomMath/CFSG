@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6K1.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG CFSG.Blueprint Subgroup CFSG.LocalAnalysis.EvenBN.GMSK CFSG.CGT.Pushin
 section Sylow
 
 variable {G : Type*} [Group G] [Finite G] {C : Subgroup G}
-
-theorem card_le_two_of_sylow_two (hC : ∀ S : Sylow 2 C, Nat.card S = 2) {P : Subgroup G}
-    (hPC : P ≤ C) (hP : IsPGroup 2 P) : Nat.card P ≤ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP' : IsPGroup 2 (P.subgroupOf C) := hP.of_equiv (subgroupOfEquivOfLe hPC).symm
-  obtain ⟨S, hS⟩ := hP'.exists_le_sylow
-  calc Nat.card P = Nat.card (P.subgroupOf C) :=
-        Nat.card_congr (subgroupOfEquivOfLe hPC).toEquiv.symm
-    _ ≤ Nat.card S := card_le_of_le hS
-    _ = 2 := hC S
 
 theorem exists_involution_of_sylow_two (hC : ∀ S : Sylow 2 C, Nat.card S = 2) :
     ∃ t ∈ C, orderOf t = 2 := by
@@ -57,7 +48,7 @@ theorem inner_outcome (hSel : CatSelector) (hInner : InnerSurvivorsInV) {D : Typ
   obtain ⟨hCt, -⟩ := CFSG.LocalAnalysis.ComponentInitial.standard_involution_centralizer_normality
     (hA.2.1 : CFSG.Assembly.ComponentType.IsStandardSubgroup A) htA ht
   obtain ⟨a, haA, b, hbA, hab⟩ :=
-    CFSG.ComponentClassification.AS76b.Lemma34.exists_not_commute hA.2.1.1
+    LocalAnalysis.WeakClosure81.W183K3.quasi_exists_noncomm hA.2.1.1
   obtain ⟨hn, -, -, K, _, _, hK2, ⟨φ⟩⟩ := hA
   have hnt : ∃ d ∈ (⊤ : Subgroup D), t⁻¹ * d * t ≠ d := by
     by_contra hcon
@@ -81,7 +72,7 @@ theorem inner_outcome (hSel : CatSelector) (hInner : InnerSurvivorsInV) {D : Typ
     CFSG.SectionRank.catalog_of_isKGroupCat_of_surjective hK (⊤ : Subgroup D)
       (MonoidHom.id ↥(⊤ : Subgroup D)) Function.surjective_id
   have hdat := fixedRootDatum_of_normal (D := (⊤ : Subgroup D)) (le_top : A ≤ ⊤) ht htA hCt hnt
-    (fun P hPC hP => card_le_two_of_sylow_two hS hPC hP) hn hK2 φ
+    (fun P hPC hP => card_le_two_of_sylow hS hPC hP) hn hK2 φ
   have hsurv := hSel.survivors_of_datum hDtop hcat hdat
   have hin := conjNormal_mem_range_of_mem (D := (⊤ : Subgroup D)) (t := t) (Subgroup.mem_top t)
   obtain ⟨h2, hv⟩ := hInner ↥(⊤ : Subgroup D) hDtop n K _ _ hdat hin hsurv

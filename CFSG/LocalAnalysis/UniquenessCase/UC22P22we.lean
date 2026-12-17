@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentInitial.SteinbergBISp6EvenSymplecticCore
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge4
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22c
 import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -113,7 +114,7 @@ theorem uc22p22we_compShape_of_factor {X : Type} [Group X] [Finite X]
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · exfalso
       have hn1 : n = 1 := by
-        have := P22y.one_le_of_card hF
+        have := one_le_of_card_field hF
         omega
       subst hn1
       have : Group.IsSolvable X := by

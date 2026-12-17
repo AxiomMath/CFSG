@@ -19,7 +19,7 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {f : ℕ}
 
-private theorem specialPow_commutator_eq_centerOf (hD : D4qLocalData L1 L2 S f) :
+public theorem specialPow_commutator_eq_centerOf (hD : D4qLocalData L1 L2 S f) :
     ⁅pCoreOf 2 L1, pCoreOf 2 L1⁆ = centerOf (pCoreOf 2 L1) ∧
       Nat.card (centerOf (pCoreOf 2 L1)) = 2 ^ f := by
   have h2 : 2 ≤ 2 ^ f :=
@@ -61,20 +61,6 @@ private theorem centerOf_ne_bot (hD : D4qLocalData L1 L2 S f) :
   rw [hbot, Subgroup.card_bot] at h
   have h2 : 1 < 2 ^ f := Nat.one_lt_two_pow (n := f) (by have := hD.one_le; omega)
   omega
-
-omit [Finite G] in
-private theorem conj_mem_centerOf_of_mem_normalizer {Q : Subgroup G} {h : G}
-    (hh : h ∈ Subgroup.normalizer (Q : Set G)) {z : G} (hz : z ∈ centerOf Q) :
-    h * z * h⁻¹ ∈ centerOf Q := by
-  obtain ⟨hzQ, hzC⟩ := Subgroup.mem_inf.mp hz
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hh z).mp hzQ, ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hzC ⊢
-  intro y hy
-  have hy' : h⁻¹ * y * h ∈ Q := by
-    simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hh) y).mp hy
-  calc y * (h * z * h⁻¹) = h * ((h⁻¹ * y * h) * z) * h⁻¹ := by group
-    _ = h * (z * (h⁻¹ * y * h)) * h⁻¹ := by rw [hzC (h⁻¹ * y * h) hy']
-    _ = h * z * h⁻¹ * y := by group
 
 private def commFixing (Q : Subgroup G) (h : G) : Subgroup G where
   carrier := {v | v ∈ Q ∧ ⁅h, v⁆ ∈ centerOf Q}

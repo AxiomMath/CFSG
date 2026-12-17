@@ -202,7 +202,7 @@ theorem sub_three_le_twoLocalRankU (h : UnitaryFieldData 2 f F) {p : ℕ} (hp : 
         rw [h1, ← hk, ((hc.inv_left).zpow_right k).eq, inv_mul_cancel_right]
       rw [hg']
       exact Subgroup.zpow_mem_zpowers _ k
-  have hk := TableB.le_pRank_of_le hp.one_lt hEN hEel hEcard
+  have hk := LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hEN hEel hEcard
   exact TableB.le_twoLocalRank hp.one_lt ⟨U₀, hU1, hU2, rfl⟩ hk
 
 end SURep

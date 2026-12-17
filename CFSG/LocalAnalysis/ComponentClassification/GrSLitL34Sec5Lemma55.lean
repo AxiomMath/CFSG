@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -60,7 +62,7 @@ theorem mem_oddIn_of_mem_zStarIn {K : Subgroup G} {x : G} (hx : x ∈ zStarIn K)
     (hodd : Odd (orderOf x)) : x ∈ oddIn K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨x', hx', rfl⟩ := hx
-  rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap] at hx'
+  rw [SetLike.mem_coe, GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hx'
   obtain ⟨n, hn⟩ := UnbalancedGS.SwappedCentralProduct.pow_two_pow_eq_one_of_mem_center
     (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥K) 2) hx'
   set y := QuotientGroup.mk' (pPrimeCore 2 ↥K) x' with hy
@@ -147,7 +149,7 @@ theorem wGroup_zpowers_eq_bot_of_setting (hS : SchreierFor Blueprint.Catalog)
   obtain ⟨hTL, -⟩ := gsFixedLayer_sup_oddIn hTset
   obtain ⟨eT⟩ := nonempty_fusionZStar_equiv_of_quotient_equiv φ
   have htypeT : IsL34Type (gsFixedLayer L z ⧸ Open.fusionZStar (gsFixedLayer L z)) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eT.symm htypeL
+    Blueprint.LieModel.of_mulEquiv eT.symm htypeL
   obtain ⟨W, hWT, hW, hW4, hWC⟩ := exists_four_inf_centralizer htypeT
   have hWL : W ≤ L := hWT.trans hTL
   have hWz : ∀ w ∈ W, z * w = w * z := fun w hw =>
@@ -179,7 +181,7 @@ theorem wGroup_zpowers_eq_bot_of_setting (hS : SchreierFor Blueprint.Catalog)
     have hE₁8 : 8 ≤ Nat.card ↥(zpowers t ⊔ W) := by rw [hE₁c, hW4]
     have hconn : AbelianConnected 3 (zpowers t ⊔ W) (zpowers z ⊔ (zpowers t ⊔ W)) :=
       ⟨rank3 hE₁ hE₁8, Relation.ReflTransGen.single ⟨rank3 hA (by omega),
-        fun a ha b hb => hA.1 a (mem_sup_right ha) b hb⟩⟩
+        fun a ha b hb => hA.1 a (Subgroup.mem_sup_right ha) b hb⟩⟩
     have hself : AbelianConnected 3 (zpowers z ⊔ (zpowers t ⊔ W))
         (zpowers z ⊔ (zpowers t ⊔ W)) := ⟨rank3 hA (by omega), Relation.ReflTransGen.refl⟩
     obtain ⟨hGW1, -⟩ := hGW G hGWb _ hA.1 hA.2 hA16
@@ -188,7 +190,7 @@ theorem wGroup_zpowers_eq_bot_of_setting (hS : SchreierFor Blueprint.Catalog)
     apply le_bot_iff.mp
     rw [hWeq]
     exact wGroup_mono (sup_le le_sup_left (zpowers_le.mpr
-      (mem_sup_right (mem_sup_left (mem_zpowers t)))))
+      (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers t)))))
 
 theorem conj_eq_inv_of_setting (hS : SchreierFor Blueprint.Catalog)
     (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) (hheld : KProperRelativeB.HeldInput)
@@ -243,7 +245,7 @@ theorem conj_eq_inv_of_setting (hS : SchreierFor Blueprint.Catalog)
     rw [← hWzt]
     have hzt' : z ∉ zpowers t := by
       intro h
-      rcases eq_one_or_eq_of_mem_zpowers' ht2 h with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 h with h1 | h1
       · exact hz1 h1
       · exact hzt h1
     obtain ⟨hB, hBc⟩ := elemTwo_zpowers_sup hz2 (isElemTwo_zpowers ht2) (fun y hy => by
@@ -327,7 +329,7 @@ theorem conj_eq_inv_of_setting (hS : SchreierFor Blueprint.Catalog)
   have hyT : y ∈ normalizer (T₁ : Set G) :=
     mem_normalizer_map_pLayer (H := L ⊓ centralizer ({z₁} : Set G)) (mem_inf.mpr ⟨hyL, hYz₁ hy⟩)
   have hyO : y ∈ normalizer (oddIn M₁ : Set G) := normalizer_le_normalizer_oddIn M₁
-    (mem_normalizer_of_conjugate_eq (hMn y (hYz₁ hy)))
+    (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (hMn y (hYz₁ hy)))
   have hm' : m ∈ (T₁ : Set G) * (oddIn M₁ : Set G) := by rw [hT₁set]; exact hm
   obtain ⟨τ, hτ, o, ho, rfl⟩ := hm'
   have hτy : τ * y * τ⁻¹ * y⁻¹ ∈ oddIn M₁ := by
@@ -349,16 +351,6 @@ theorem conj_eq_inv_of_setting (hS : SchreierFor Blueprint.Catalog)
     group
   rw [e]
   exact mul_mem ((mem_normalizer_iff.mp (hT₁N hτ) _).mp hoy) hτy
-
-omit [Finite G] in
-theorem mem_of_mul_self_mem_of_odd {H : Subgroup G} {x : G} (hodd : Odd (orderOf x))
-    (hx : x * x ∈ H) : x ∈ H := by
-  obtain ⟨m, hm⟩ := hodd
-  have e : x = (x * x) ^ (m + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (m + 1) = 2 * m + 1 + 1 by ring, pow_succ, ← hm,
-      pow_orderOf_eq_one, one_mul]
-  rw [e]
-  exact pow_mem hx _
 
 theorem commute_of_mem_unbalancingSet (hS : SchreierFor Blueprint.Catalog)
     (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) (hheld : KProperRelativeB.HeldInput)

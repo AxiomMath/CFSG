@@ -2,6 +2,7 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,11 +73,6 @@ theorem mem_of_mem_closure_odd_of_commutator_mem {A L : Subgroup G}
   exact mem_subgroupOf.1 (mem_of_mem_closure_odd_of_sq_eq_one (L := L.subgroupOf A)
     (fun a b => mem_subgroupOf.2 (by simpa using hcomm a a.2 b b.2)) ha2 ha)
 
-theorem mem_centralizer_of_inf_centralizer_eq_zpowers {L : Subgroup G} {t : G}
-    (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
-    t ∈ centralizer (L : Set G) :=
-  (hKt ▸ mem_zpowers t : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G)).1
-
 theorem not_mem_of_mem_centralizer_of_center_eq_bot {L : Subgroup G} {t : G}
     (htC : t ∈ centralizer (L : Set G)) (hZ : center L = ⊥) (ht1 : t ≠ 1) : t ∉ L := by
   intro htL
@@ -91,7 +87,7 @@ theorem commutator_mem_of_mem_centralizer_of_isCyclic_outer {L : Subgroup G} {t 
     {a b : G} (ha : a ∈ centralizer ({t} : Set G)) (hb : b ∈ centralizer ({t} : Set G)) :
     a * b * a⁻¹ * b⁻¹ ∈ L := by
   set A := centralizer ({t} : Set G) with hAdef
-  have htC := mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hLA : L ≤ A := fun l hl =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC l hl)
   have htA : t ∈ A := mem_centralizer_singleton_iff.2 rfl
@@ -160,7 +156,7 @@ theorem not_mem_closure_odd_centralizer {L : Subgroup G} {t : G} (ht : orderOf t
     rintro rfl
     simp at ht
   exact not_mem_of_mem_centralizer_of_center_eq_bot
-    (mem_centralizer_of_inf_centralizer_eq_zpowers hKt) hZ ht1
+    (mem_centralizer_of_inf_eq_zpowers hKt) hZ ht1
     (mem_of_mem_closure_odd_of_commutator_mem hCN (fun a ha b hb =>
       commutator_mem_of_mem_centralizer_of_isCyclic_outer hKt hCN hOut ha hb) ht2 h)
 
@@ -203,7 +199,7 @@ theorem not_mem_closure_odd_of_inner {L : Subgroup G} {t : G} (ht : orderOf t = 
     w' ∉ closure
       {x : G | x ∈ CFSG.conjugate L g ⊓ centralizer ({w'} : Set G) ∧ Odd (orderOf x)} := by
   intro h
-  have htC := mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   have hw2 : (g⁻¹ * t * g) * (g⁻¹ * t * g) = 1 := by
     calc (g⁻¹ * t * g) * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g := by group

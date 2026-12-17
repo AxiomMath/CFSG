@@ -113,22 +113,22 @@ theorem gomiChevLevi_false_of_single_factor (hIso : GomiChevIsolated)
   · obtain ⟨e⟩ := nonempty_mulEquiv_map_subgroupOf hker hKX
     obtain ⟨a, haV, haN⟩ := GomiChevIsolated.exists_not_mem_normalizer hIso hR1 hR2
       (Or.inl (IsGomiChevTwo.of_mulEquiv e.symm hchev)) (hH.comap_subtype.map ψ)
-      (map_subgroupOf_le_normalizer ψ hHK)
+      (J4L4.map_le_normalizer_map ψ hHK)
       (isSylowOf_map_subgroupOf hKX (hU.of_le hUK (hKP.trans hPL)))
-      (map_subgroupOf_le_normalizer ψ hHU) hiso
+      (J4L4.map_le_normalizer_map ψ hHU) hiso
       (gomiChevLevi_single_TQ hψ hker hU hDB hDK hKP hPD hUK hPL hBA hAK)
       (gomiChevLevi_single_QA hker hKP hDB hDK hBA hAP hPBK)
-    exact haN (map_subgroupOf_le_normalizer ψ hHAK haV)
+    exact haN (J4L4.map_le_normalizer_map ψ hHAK haV)
   · obtain ⟨f⟩ := hS6
     obtain ⟨e⟩ := nonempty_mulEquiv_map_subgroupOf hker hKX
     obtain ⟨a, haV, haN⟩ := GomiChevIsolated.exists_not_mem_normalizer hIso hR1 hR2
       (Or.inr ⟨e.trans f⟩) (hH.comap_subtype.map ψ)
-      (map_subgroupOf_le_normalizer ψ hHK)
+      (J4L4.map_le_normalizer_map ψ hHK)
       (isSylowOf_map_subgroupOf hKX (hU.of_le hUK (hKP.trans hPL)))
-      (map_subgroupOf_le_normalizer ψ hHU) hiso
+      (J4L4.map_le_normalizer_map ψ hHU) hiso
       (gomiChevLevi_single_TQ hψ hker hU hDB hDK hKP hPD hUK hPL hBA hAK)
       (gomiChevLevi_single_QA hker hKP hDB hDK hBA hAP hPBK)
-    exact haN (map_subgroupOf_le_normalizer ψ hHAK haV)
+    exact haN (J4L4.map_le_normalizer_map ψ hHAK haV)
   · exact gomiChevLevi_single_max hmax hBA hAK hAP hPBK
 
 end CFSG.GroupTheory

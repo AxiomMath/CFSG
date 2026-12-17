@@ -173,3 +173,35 @@ theorem psu_torus_three_le_pRank {K : Type} [Field K] [Finite K] {f n : ℕ}
       (by rw [torusVec_pow, hζq, torusVec_one])⟩
 
 end CFSG.SectionRank.ClassicalEven
+
+end
+
+namespace CFSG.Quasithin.A3Facts
+open CFSG.Open
+open CFSG.SectionRank
+open CFSG.SectionRank.ClassicalEven
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem torusDiag_mem_Sp {n : ℕ} {d : Fin n ⊕ Fin n → Kˣ}
+    (hd : ∀ k, (d (Sum.inl k) : K) * (d (Sum.inr k) : K) = 1) : torusDiag d ∈ StatedSp n K := by
+  refine Subgroup.subset_closure ?_
+  show (torusDiag d : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * fromBlocks 0 1 (-1) 0 *
+      (torusDiag d : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = fromBlocks 0 1 (-1) 0
+  rw [coe_torusDiag, diagonal_transpose]
+  ext (a | a) (b | b)
+  · simp [Matrix.diagonal_mul, Matrix.mul_diagonal]
+  · by_cases hab : a = b
+    · subst hab
+      simpa [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₁₂,
+        Matrix.one_apply] using hd a
+    · simp [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₁₂, hab]
+  · by_cases hab : a = b
+    · subst hab
+      simp [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₂₁]
+      rw [mul_comm]
+      exact hd a
+    · simp [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₂₁, hab]
+  · simp [Matrix.diagonal_mul, Matrix.mul_diagonal]
+
+end CFSG.Quasithin.A3Facts

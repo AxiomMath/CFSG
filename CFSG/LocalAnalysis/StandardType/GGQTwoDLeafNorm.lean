@@ -20,7 +20,8 @@ theorem ggQ2_tbwNormAmb_of_dLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
     {y : G} {K : Subgroup G} (M : GGQTwoAmbModel p Bs x y L (L ⊔ K))
     (hind : LinearIndependent (ZMod p) (fun i : {k // k ≠ M.a} => M.coroot i))
     {n : ℕ} (hn : 5 ≤ n) (f : Fin n ≃ {k // k ≠ M.a})
-    (hf : ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D n i j) {φ : MulAut ↥Bs}
+    (hf : ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+    {φ : MulAut ↥Bs}
     (hφ : φ ∈ ggAutomizer ⊤ Bs)
     (hφx : ggLin (p := p) M.model φ M.xV ∈ Submodule.span (ZMod p) {M.xV}) :
     ∃ (π : {k // k ≠ M.a} ≃ {k // k ≠ M.a}) (c : ZMod p), c ≠ 0 ∧
@@ -33,7 +34,7 @@ theorem ggQ2_tbwNormAmb_of_dLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
   have hAJS : ggAutomizer J Bs ≠ ⊥ := ggQ2_ajOfSetting hP h5 hS
   obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hφx
   have hφxg : φ ⟨x, M.hx⟩ ∈ Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) :=
-    ggQ2tbi_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
+    ggQ2x_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer L Bs : Set (MulAut ↥Bs)) :=
     ggQ2_lineStab_normalizes_L hLB hP hH hAJS M.hx hφ hφxg
   have hTnorm : (ggLin (p := 3) M.model φ : M.V ≃ₗ[ZMod 3] M.V) ∈ Subgroup.normalizer
@@ -49,7 +50,8 @@ theorem ggQ2_tbwNormNbrAmb_of_dLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPrimeI
     (M : GGQTwoAmbModel p Bs y x K (L ⊔ K))
     (hind : LinearIndependent (ZMod p) (fun i : {k // k ≠ M.a} => M.coroot i))
     {n : ℕ} (hn : 5 ≤ n) (f : Fin n ≃ {k // k ≠ M.a})
-    (hf : ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D n i j) {φ : MulAut ↥Bs}
+    (hf : ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+    {φ : MulAut ↥Bs}
     (hφ : φ ∈ ggAutomizer ⊤ Bs)
     (hφy : ggLin (p := p) M.model φ M.xV ∈ Submodule.span (ZMod p) {M.xV}) :
     ∃ (π : {k // k ≠ M.a} ≃ {k // k ≠ M.a}) (c : ZMod p), c ≠ 0 ∧
@@ -63,7 +65,7 @@ theorem ggQ2_tbwNormNbrAmb_of_dLeaf (hLB : GGLBalanceInput) (hP : GGStdSubPrimeI
   have hK1 : GGQTwoK1 3 B Bs x D J := ggQ2_K1_of_I1 hLB hP hH hI1
   obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hφy
   have hφyg : φ ⟨y, M.hx⟩ ∈ Subgroup.zpowers (⟨y, M.hx⟩ : ↥Bs) :=
-    ggQ2tbi_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
+    ggQ2x_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer K Bs : Set (MulAut ↥Bs)) :=
     ggQ2_nbrLineStab_normalizes hLB hP hH hAJS hK1 hnb M.hx hφ hφyg
   have hTnorm : (ggLin (p := 3) M.model φ : M.V ≃ₗ[ZMod 3] M.V) ∈ Subgroup.normalizer

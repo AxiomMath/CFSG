@@ -12,13 +12,6 @@ open scoped commutatorElement
 
 variable {Y : Type} [Group Y]
 
-theorem isPerfect_projectiveSL (k : Type) [Field k] : Group.IsPerfect (projectiveSL 3 k) := by
-  have := CFSG.LinearGroups.linear_projective_perfect (K := k) (n := 3) (by norm_num)
-    (Or.inl le_rfl)
-  exact Group.IsPerfect.ofSurjective
-    (f := (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k).toMonoidHom)
-    (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k).surjective
-
 section Z3
 
 variable {k : Type} [Field k] {X : Subgroup Y} (e : X ≃* Multiplicative (ZMod 3) × projectiveSL 3 k)
@@ -69,7 +62,7 @@ theorem commutator_eq_range : ⁅X, X⁆ = (inrY e).range := by
       · simp [commutatorElement_def]
     rw [inrY_apply, h1, ← map_commutatorElement, MulEquiv.symm_apply_apply]
     exact map_commutatorElement X.subtype ⟨a, ha⟩ ⟨b, hb⟩
-  · have := isPerfect_projectiveSL k
+  · have := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 k
     have h1 : (inrY e).range = ⁅(inrY e).range, (inrY e).range⁆ := by
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
         Group.IsPerfect.commutator_eq_top]
@@ -125,7 +118,7 @@ theorem outer_involution_Z3_of [Finite Y] (hk : Nat.card k = 4) (hO : CFSG.pCore
   let ψ : L ⧸ Subgroup.center L ≃* projectiveSL 3 k :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans φ)
   have hL : commutator L = ⊤ := by
-    have := isPerfect_projectiveSL k
+    have := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 k
     have : Group.IsPerfect L :=
       Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
     exact Group.IsPerfect.commutator_eq_top

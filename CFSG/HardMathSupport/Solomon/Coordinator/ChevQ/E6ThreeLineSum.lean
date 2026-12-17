@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -12,9 +13,6 @@ open Module LinearMap
 section LineSum
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-private theorem lineFix_iff {g : Module.End K V} {x : V} : x ∈ ker (g - 1) ↔ g x = x := by
-  rw [mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 private def lineNorm (g : Module.End K V) : Module.End K V := 1 + g + g ^ 2
 

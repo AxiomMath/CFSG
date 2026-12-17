@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64LagrangianCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -112,14 +117,14 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
   have hFD : F₂ ≤ D₂ := fun x hx => ((hF₂ x).1 hx).1
   have hE₂D : E₂ ≤ D₂ := hE₂F.trans hFD
   have hAD : 𝒜₂ ≤ D₂ := le_sup_left.trans hRD₂
-  have hzN₁ : z ∈ 𝒩₁ := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzN₁ : z ∈ 𝒩₁ := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hzC₁ : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁ := hC₁n z hzN₁
   have hcomm₂ : ∀ d ∈ D₂, ∀ a ∈ 𝒜₂, d * a = a * d := by
     intro d hd a ha
     obtain ⟨B, rfl⟩ := (mem_pullSub_iff φ he).1 ha
     have h := hpure d hd (Multiplicative.toAdd B) 0
     rw [zero_smul, add_zero, radHom_tau, ofAdd_toAdd] at h
-    exact comm_of_inv_mul_mul_eq h
+    exact iii_comm_of_conj h
   have hAC : 𝒜₁ ≤ C₁ := fun a ha => by
     have h : a ∈ C₁ ⊓ ℬ₁ := by
       rw [hC₁B]
@@ -158,7 +163,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
     exact ⟨x, hx, rfl⟩
   have hK₀eq := C₁_inf_D₂_eq_mul he hb φ hzC hinf hz hν₂z hpure hD₂H hγD₁ hC₁D hF₂ hgK hgν
   have hMc : ∀ m ∈ C₁ ⊓ F₂, ∀ m' ∈ C₁ ⊓ F₂, m * m' = m' * m := fun m hm m' hm' =>
-    comm_of_sq_eq_one hMsq hm hm'
+    ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hMsq hm hm'
   have hK₀c : ∀ k ∈ C₁ ⊓ D₂, ∀ k' ∈ C₁ ⊓ D₂, k * k' = k' * k := by
     intro k hk k' hk'
     have hk1 : k ∈ ((C₁ ⊓ D₂ : Subgroup G) : Set G) := hk
@@ -213,7 +218,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
       rw [hPset] at hx'
       obtain ⟨k, hk, a, ha, rfl⟩ := hx'
       have hkR : k ∈ ℛ := by
-        have h := mul_mem hxR (inv_mem (mem_sup_left ha : a ∈ ℛ))
+        have h := mul_mem hxR (inv_mem (Subgroup.mem_sup_left ha : a ∈ ℛ))
         rwa [mul_inv_cancel_right] at h
       have hkz : k ∈ centralizer ({z} : Set G) := by
         have h : k ∈ D₂ ⊓ centralizer ({z} : Set G) := by
@@ -239,7 +244,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
         rw [hKconj]
         exact Set.smul_mem_smul_set hjJ
       obtain ⟨k, hk, hkz⟩ := mem_conjClass_iff_right.1 hzj
-      refine ⟨k, mem_sup_right hk, ?_⟩
+      refine ⟨k, Subgroup.mem_sup_right hk, ?_⟩
       have h := tauHom_nu he φ hzC hz hν₂z (mem_inf.1 hk).2
       rw [hkz, inv_mul_cancel_left] at h
       exact Multiplicative.ofAdd.injective (tauHom_injective φ he h)
@@ -247,7 +252,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
       have hp' : p ∈ ((𝒜₂ ⊔ C₁ ⊓ D₂ : Subgroup G) : Set G) := hp
       rw [hPset] at hp'
       obtain ⟨k, hk, a, ha, rfl⟩ := hp'
-      have haR : a ∈ ℛ := mem_sup_left ha
+      have haR : a ∈ ℛ := Subgroup.mem_sup_left ha
       have h1 := nu_mul he φ hzC hinf hz hν₂z hpure (mem_inf.1 hk).2 (hRD₂ haR)
       rw [(nu_eq_zero_iff he φ hzC hz hν₂z hD₂H (hRD₂ haR)).2 haR, add_zero] at h1
       obtain ⟨c, y, y', hc⟩ := nu_eq_jSym he hb φ hzC hz hν₂z hγD₁ hC₁D hk
@@ -293,7 +298,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
     have hδ : symThreeDiag ((jSym 1 0 0 : ↥(binarySymMatrices 3)) : M₃) = ![1, 0, 0] :=
       symThreeDiag_jMat 1 0 0
     rw [hδ]
-    rcases zmod_two_eq_zero_or_eq_one ε with rfl | rfl
+    rcases zmod2_cases ε with rfl | rfl
     · rw [symThreeSquare_zero_left, ofAdd_zero, map_one, ZMod.val_zero, pow_zero]
     · have h1 : symThreeSquare 1 ![1, 0, 0] = jSym 1 0 0 := Subtype.ext (by
         rw [coe_symThreeSquare, one_smul]
@@ -320,7 +325,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
         change z * (z⁻¹ * (k⁻¹ * z * k)) = k⁻¹ * z * k
         group
       · rintro _ ⟨i, hi, rfl⟩
-        rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hi with rfl | rfl
+        rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hi with rfl | rfl
         · change z * 1 ∈ conjClass (C₁ ⊓ F₁) z
           rw [mul_one]
           exact self_mem_conjClass _ z
@@ -339,7 +344,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
         rw [← hC₁B]
         exact mem_inf.2 ⟨hxC, hxB⟩
       · intro a ha
-        have haB : a ∈ ℬ₁ := mem_sup_left ha
+        have haB : a ∈ ℬ₁ := Subgroup.mem_sup_left ha
         have haz : a ∈ centralizer ({z} : Set G) := by
           have h : a ∈ D₁ ⊓ centralizer ({z} : Set G) := by
             rw [hD₁H]
@@ -351,8 +356,8 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
   have hE₁C₂ : ((C₁ ⊓ F₁ ⊓ (D₂ ⊓ centralizer (E₂ : Set G)) : Subgroup G) : Set G) =
       ((𝒜₁ ⊓ 𝒜₂ : Subgroup G) : Set G) * (zpowers g : Set G) := by
     have hJE : 𝒜₁ ⊓ 𝒜₂ ≤ C₁ ⊓ F₁ ⊓ (D₂ ⊓ centralizer (E₂ : Set G)) := fun x hx =>
-      mem_inf.2 ⟨mem_inf.2 ⟨hAC (mem_inf.1 hx).1, hBF₁ (mem_sup_left (mem_inf.1 hx).1)⟩,
-        hPC (mem_sup_left (mem_inf.1 hx).2)⟩
+      mem_inf.2 ⟨mem_inf.2 ⟨hAC (mem_inf.1 hx).1, hBF₁ (Subgroup.mem_sup_left (mem_inf.1 hx).1)⟩,
+        hPC (Subgroup.mem_sup_left (mem_inf.1 hx).2)⟩
     have hgE : g ∈ C₁ ⊓ F₁ ⊓ (D₂ ⊓ centralizer (E₂ : Set G)) := mem_inf.2 ⟨hgF₁, hKC hgK⟩
     ext x
     constructor
@@ -366,7 +371,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
         rw [← hc, tauHom_nu he φ hzC hz hν₂z (mem_inf.1 hxK).2]
         exact ((hF₁ x).1 hxF).2
       have hyy : y = 0 ∧ y' = 0 := by
-        rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hI with h | h
+        rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hI with h | h
         · rw [← map_one (tauHom φ he), ← ofAdd_zero] at h
           have h1 := congrArg Subtype.val (Multiplicative.ofAdd.injective (tauHom_injective φ he h))
           exact ⟨congrFun (congrFun h1 0) 1, congrFun (congrFun h1 0) 2⟩
@@ -381,7 +386,7 @@ theorem degree64_completion_common [Finite G] {D₁ D₂ C₁ F₁ F₂ E₂ : S
           rw [hD₂H]
           exact hwR
         exact mem_inf.2 ⟨hw, (mem_inf.1 h).2⟩
-      rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · have h0 : ν₂ x = 0 := by
           rw [hc]
           exact Subtype.ext (by decide)

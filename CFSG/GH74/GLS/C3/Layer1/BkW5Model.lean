@@ -100,7 +100,7 @@ theorem iotaT_conj {g : Amb 5} (hg : g ∈ Fgrp 5) {t s : ↥T5}
   have huB : u ∈ Th2.cj (g' : G) T := ⟨c.iotaT t, c.iotaT_mem_T t, by simp [hu, MulAut.conj_apply]⟩
   obtain ⟨k, hk⟩ := exists_conj_of_coset (C := centralizer ({x} : Set G))
     (W := pPrimeCoreOf 2 (centralizer ({x} : Set G)))
-    (fun c' hc' w hw => W_norm hc' hw) (W_odd x) hsC (c.iotaT_mem_T s) hT2 huB hcjT hsuW
+    (fun c' hc' w hw => IsAConfigW.W_normal hc' hw) (W_odd x) hsC (c.iotaT_mem_T s) hT2 huB hcjT hsuW
   rw [isConj_iff]
   refine ⟨k * (g' : G), ?_⟩
   rw [← hk, hu]
@@ -146,7 +146,7 @@ theorem ModelIso.liftEl (Ψ : c.ModelIso hS M Tr yy) (i : Fin 16) :
     Subtype.ext (c.iotaT_elT i)
   rw [h2] at h1
   rw [h1]
-  exact Glue.emb48_el16 Tr yy i
+  exact CertificateChecks.Batch5051.c51_emb_E Tr yy i
 
 theorem ModelIso.conj (Ψ : c.ModelIso hS M Tr yy) {s : G} (hs : s ∈ S₁) (i : Fin 16) :
     ((Ψ.ψ ⟨s, hs⟩ : ↥M) : Perm (Fin 16)) * Tr i * ((Ψ.ψ ⟨s, hs⟩ : ↥M) : Perm (Fin 16))⁻¹ =

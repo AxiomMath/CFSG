@@ -18,7 +18,7 @@ variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] {d : ℕ
 omit [Fintype ι] [DecidableEq ι] in
 theorem reindex_apply (e : ι ≃ Fin d) (Q₀ : QuadraticForm K (ι → K)) (v : ι → K) :
     reindexQuadraticForm e Q₀ (reindexVectorEquiv e v) = Q₀ v := by
-  rw [reindexQuadraticForm, QuadraticMap.comp_apply, LinearEquiv.coe_coe,
+  rw [reindexQuadraticForm, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply]
 
 omit [Fintype ι] [DecidableEq ι] in

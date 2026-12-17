@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscSteps182
 public import CFSG.ClassicalInvolution.Asc77.AscSteps185
 public import CFSG.Goldschmidt.Steps.LemmaXBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,26 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
 section General
-
-omit [Fact p.Prime] in
-private theorem sq_eq_of_orderOf_four {J : Subgroup G} {z u : G} (hz : IsUniqueInvolution J z)
-    (hu : u ∈ J) (h4 : orderOf u = 4) : u * u = z := by
-  have h1 : (u * u) * (u * u) = 1 := by
-    have := pow_orderOf_eq_one u
-    rw [h4] at this
-    calc (u * u) * (u * u) = u ^ 4 := by simp [pow_succ, mul_assoc]
-      _ = 1 := this
-  rcases hz.unique (u * u) (J.mul_mem hu hu) h1 with h | h
-  · exfalso
-    have : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-    rw [h4] at this
-    omega
-  · exact h
-
-omit [Fact p.Prime] in
-private theorem isPGroup_zpowers_of_orderOf_four {u : G} (h4 : orderOf u = 4) :
-    IsPGroup 2 (Subgroup.zpowers u) :=
-  IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, h4]; norm_num)
 
 theorem mem_normalizer_oddCoreOf {Y : Subgroup G} {y : G} (hy : y ∈ Y) :
     y ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := by
@@ -46,12 +27,6 @@ theorem mem_normalizer_oddCoreOf {Y : Subgroup G} {y : G} (hy : y ∈ Y) :
   refine ⟨fun hx => key hy hx, fun hx => ?_⟩
   have := key (Y.inv_mem hy) hx
   simpa [mul_assoc] using this
-
-theorem odd_natCard_oddCoreOf [Finite G] (Y : Subgroup G) : Odd (Nat.card (oddCoreOf Y)) := by
-  have h : Nat.card (oddCoreOf Y) = Nat.card (classicalInvolutionOddCore ↥Y) :=
-    Subgroup.card_map_of_injective Y.subtype_injective
-  rw [h]
-  exact CFSG.ComponentClassification.OddCore.odd_card ↥Y
 
 end General
 
@@ -164,8 +139,8 @@ theorem E187C.exists_fourGroup_of
   have hR'syl : IsSylow2In R' K' := hsyl hK'Ω hR' hR'K'
   obtain ⟨u₁, ⟨hu₁K, hu₁W⟩, hu₁4, hu₁R⟩ := hfour hK hRsyl hRS
   obtain ⟨u₂, ⟨hu₂K', hu₂W⟩, hu₂4, hu₂R'⟩ := hfour hK'Ω hR'syl hR'S
-  have hsq₁ : u₁ * u₁ = z := sq_eq_of_orderOf_four hzK hu₁K hu₁4
-  have hsq₂ : u₂ * u₂ = z := sq_eq_of_orderOf_four hzK' hu₂K' hu₂4
+  have hsq₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK hu₁K hu₁4
+  have hsq₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hu₂K' hu₂4
   have hzW : z ∈ W := hsq₁ ▸ W.mul_mem hu₁W hu₁W
   have hzR : z ∈ R := hsq₁ ▸ R.mul_mem hu₁R hu₁R
   have hdisj : ∀ {u : G}, u ∈ K → u ∈ K' → orderOf u = 4 → False := by
@@ -287,7 +262,7 @@ theorem MinCex.oddCoreOf_le (c : MinCex p f Ω K S R W H) (hA : EtaAbelian Ω) (
   have : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩
   exact CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le (E := U) (N := oddCoreOf Y)
     (J := H) this (fun x hx => by rw [pow_two]; exact hsq x hx) hU4
-    (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (odd_natCard_oddCoreOf Y)
+    (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (oddCoreOf_odd_natCard Y)
     (fun e he he1 => inf_le_right.trans (hC e he he1))
 
 end MinCex

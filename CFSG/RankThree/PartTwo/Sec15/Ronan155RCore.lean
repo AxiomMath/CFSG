@@ -72,7 +72,6 @@ import CFSG.Quasithin.H13.A6S13821r
 import CFSG.Quasithin.H13.A6S13821t
 import CFSG.Quasithin.H13.A6S13825w
 import CFSG.Quasithin.H13.A7Nat1238QTabA7
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.H13.L32AC36i
 import CFSG.Quasithin.H13.L32AC36m
 import CFSG.Quasithin.H13.L32AC47p
@@ -121,10 +120,12 @@ import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 import CFSG.SignalizerFunctorTheorem.NonLocalExc.Unipotent
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Certificate7014
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -227,33 +228,6 @@ theorem mem_secCent_of_centralizes {R J V W : Subgroup G}
       _ = r * j * (r⁻¹ * (j⁻¹ * w * j⁻¹⁻¹)) * j⁻¹ := by rw [h1]
       _ = r * j * r⁻¹ * j⁻¹ * w := by group
 
-theorem le_normalizer_inf' {X H K : Subgroup G} (hH : X ≤ Subgroup.normalizer (H : Set G))
-    (hK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (hH hx) y, Subgroup.mem_normalizer_iff.mp (hK hx) y]
-
-theorem le_normalizer_centralizer' {X W : Subgroup G} (hW : X ≤ Subgroup.normalizer (W : Set G)) :
-    X ≤ Subgroup.normalizer (Subgroup.centralizer (W : Set G) : Set G) := by
-  have key : ∀ x ∈ X, ∀ c ∈ Subgroup.centralizer (W : Set G),
-      x * c * x⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-    intro x hx c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : x⁻¹ * w * x⁻¹⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp (hW (X.inv_mem hx)) w).mp hw
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hw'
-    calc w * (x * c * x⁻¹) = x * ((x⁻¹ * w * x⁻¹⁻¹) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * w * x⁻¹⁻¹)) * x⁻¹ := by rw [h1]
-      _ = x * c * x⁻¹ * w := by group
-  intro x hx
-  refine mem_normalizer_of_forall fun g hg y hy => ?_
-  rcases hg with rfl | rfl
-  · exact key g hx y hy
-  · exact key _ (X.inv_mem hx) y hy
-
 section Finite
 
 variable [Finite G]
@@ -295,7 +269,7 @@ theorem pow_twelve_mem_centralizer {Z : Subgroup G} (hZ : IsElementaryAbelian 2 
     (b * c) ^ 12 ∈ Subgroup.centralizer (Z : Set G) := by
   have : IsMulCommutative ↥Z := hZ.toIsMulCommutative
   have hW : ∀ w : ↥Z, w ^ 2 = 1 := fun w =>
-    Subtype.ext (by simpa using (isElementaryAbelian_iff.mp hZ).2 w w.2)
+    Subtype.ext (by simpa using (Sec9B.isElementaryAbelian_iff_forall.mp hZ).2 w w.2)
   set t₁ : MulAut ↥Z := Subgroup.normalizerMonoidHom Z ⟨b, hb⟩ with ht₁
   set t₂ : MulAut ↥Z := Subgroup.normalizerMonoidHom Z ⟨c, hc⟩ with ht₂
   have h₁' : ∀ v : ↥Z, t₁ v = v ∨ t₁ v = v * ⟨w₁, hw₁⟩ := fun v => by
@@ -346,10 +320,10 @@ theorem le_secCent_of_mem_elemFamilyIn {R J V : Subgroup G} (hVR : V ≤ R)
   have hRZn : R ≤ Subgroup.normalizer (Z : Set G) :=
     (le_normalizer_secCent_right hRJ hRV).trans hNZ
   obtain ⟨hAR, hAe, hAc⟩ := mem_elemFamilyIn.mp hA
-  have hAcomm := (isElementaryAbelian_iff.mp hAe).1
-  have hA2 := (isElementaryAbelian_iff.mp hAe).2
+  have hAcomm := (Sec9B.isElementaryAbelian_iff_forall.mp hAe).1
+  have hA2 := (Sec9B.isElementaryAbelian_iff_forall.mp hAe).2
   by_contra hAD
-  obtain ⟨b, hbA, hbD⟩ := IsConcreteLE.not_le_iff_exists.mp hAD
+  obtain ⟨b, hbA, hbD⟩ := not_le_iff_exists_mem_notMem.mp hAD
   have hbR : b ∈ R := hAR hbA
   have hb2 : b ^ 2 = 1 := hA2 b hbA
   set A₀ := A ⊓ D with hA₀
@@ -367,15 +341,15 @@ theorem le_secCent_of_mem_elemFamilyIn {R J V : Subgroup G} (hVR : V ≤ R)
   have hA₀Z : ∀ a ∈ A₀, ∀ z ∈ Z, a * z = z * a := fun a ha z hz =>
     (mem_omegaOneCenterIn_iff.mp hz).2.1 a ha.2
   have hA₀e : IsElementaryAbelian 2 A₀ :=
-    isElementaryAbelian_iff.mpr ⟨fun a ha c hc => hAcomm a ha.1 c hc.1, fun a ha => hA2 a ha.1⟩
+    Sec9B.isElementaryAbelian_iff_forall.mpr ⟨fun a ha c hc => hAcomm a ha.1 c hc.1, fun a ha => hA2 a ha.1⟩
   have hEe : IsElementaryAbelian 2 (A₀ ⊔ Z : Subgroup G) :=
-    isElementaryAbelian_sup_of_le_centralizer hA₀e hZE
+    LocalAnalysis.SteinbergBT.isElementaryAbelian_sup_of_centralizes hA₀e hZE
       (fun z hz => Subgroup.mem_centralizer_iff.mpr fun a ha => hA₀Z a ha z hz)
   have hER : A₀ ⊔ Z ≤ R := sup_le (inf_le_left.trans hAR) (hZD.trans hDR)
   have hcardE : Nat.card (A₀ ⊔ Z : Subgroup G) ≤ Nat.card A := by
     rw [hAc]
     exact card_le_pow_pRank_of_le hER hEe
-  have hprod := CFSG.RankThree.PartTwo.Sec3.card_sup_mul_card_inf_of_commute hA₀Z
+  have hprod := card_sup_mul_card_inf_of_forall_commute hA₀Z
   have hZ2 : Nat.card Z ≤ 2 * Nat.card (A₀ ⊓ Z : Subgroup G) := by
     have hpos : 0 < Nat.card A₀ := Nat.card_pos
     have h1 : Nat.card A₀ * Nat.card Z ≤
@@ -478,7 +452,7 @@ theorem exists_char_of_secCent {R J V : Subgroup G} (hR2 : IsPGroup 2 R) (hR1 : 
     exact (hJC.trans (Subgroup.centralizer_le hZR)).trans (Subgroup.centralizer_le_normalizer _)
   · have hJW : J ≤ Subgroup.normalizer
         ((J ⊓ Subgroup.centralizer (Z : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf' Subgroup.le_normalizer (le_normalizer_centralizer' hJZn)
+      le_normalizer_inf' Subgroup.le_normalizer (le_normalizer_centralizer_of_le_normalizer hJZn)
     have hWV : J ⊓ Subgroup.centralizer (Z : Set G) ≤ V := by
       rcases hdich _ inf_le_left hJW with h | h
       · exact h

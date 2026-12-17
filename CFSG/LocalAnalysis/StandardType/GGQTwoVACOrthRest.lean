@@ -36,12 +36,6 @@ theorem ggQ2GuardFailsOn_orthNoMarking :
       omega
   exact absurd hmark hbound
 
-theorem ggQ2GuardFailsOn_orthSmallRows :
-    GGQTwoGuardFailsOn (fun p lab => GGQ2VACLabOrth p lab ∧
-      ((lab.tag = .D ∧ lab.rank = 3) ∨ (lab.tag = .twD ∧ lab.rank = 2))) := by
-  simpa only [GGQ2VACLabOrth] using
-    ggQTwoGuardFailsOn_orthSmall
-
 theorem ggQ2GuardFailsOn_orthFullRows
     (hCav : GGQ2CavOfTBFull) :
     GGQTwoGuardFailsOn (fun p lab => GGQ2VACLabOrth p lab ∧ 4 ≤ lab.rank ∧
@@ -156,7 +150,7 @@ theorem ggQTwoGuardFailsOn_orth
   rcases hL'.elim_or with h | h
   · exact ggQ2GuardFailsOn_orthNoMarking G p B Bs x L D J hS hp h
   rcases h.elim_or with h | h
-  · exact ggQ2GuardFailsOn_orthSmallRows G p B Bs x L D J hS hp h
+  · exact CFSG.StandardType.ggQTwoGuardFailsOn_orthSmall G p B Bs x L D J hS hp h
   rcases h.elim_or with h | h
   · exact ggQ2GuardFailsOn_orthFullRows hCav G p B Bs x L D J hS hp h
   rcases h.elim_or with h | h

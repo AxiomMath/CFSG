@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddBasic
 public import CFSG.LieType.AlgebraicGroups.RationalCentralizerCocycleComponents
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedTotalComponents
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Module.LinearMap.End
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LieType.Chevalley.OrthogonalSemilinearFixedTotalComponents
 
 public noncomputable section
 
@@ -28,7 +34,7 @@ theorem torus_conj_pinnedX_of_smul {t : ModGL τ k} (ht : t ∈ torusGroup τ k)
   have h1 := rootDiag_rootVec a hγ
   change rootDiag a (rootVec τ k γ) = _ at hs
   have hne : rootVec τ k γ ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hγ]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hγ]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   exact smul_left_injective k hne (h1.symm.trans hs)
 
@@ -48,21 +54,6 @@ section Pairings
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
 
-theorem map_neg_one_sl2' {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
-    Matrix.SpecialLinearGroup.map f (-1 : SL(2, R)) = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
-
-theorem list_prod_units_act_scalar' {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {ι : Type*} (l : List ι) (g : ι → (Module.End R M)ˣ) (s : ι → R) (v : M)
-    (hg : ∀ i, ((g i : Module.End R M)) v = s i • v) :
-    (((l.map g).prod : (Module.End R M)ˣ) : Module.End R M) v = (l.map s).prod • v := by
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ih, map_smul, hg i,
-      List.map_cons, List.prod_cons, smul_smul, mul_comm]
-
 @[expose] def orbitPairing' (O : Set (Fin τ.rank → ℤ)) (δ : Fin τ.rank → ℤ) : ℤ :=
   ∑ j ∈ Finset.range (orbitCard O), corootPair (D.orbitVec O j) δ
 
@@ -75,10 +66,10 @@ theorem orbitMap_neg_one_act' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbi
       Module.End k (RootModule τ k)) (rootVec τ k δ) =
       (((-1 : kˣ) ^ corootPair (D.orbitVec O j) δ : kˣ) : k) • rootVec τ k δ := by
     intro j
-    rw [orbitFactor_apply, map_neg_one_sl2', map_neg_one_sl2', ← HSL_neg_one_eq]
+    rw [orbitFactor_apply, map_neg_one_sl2, map_neg_one_sl2, ← ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
     exact (exceptional_Lang_root_rank_one_torus_transport τ k
       (D.isRoot_orbitVec hO j)).2.2.2.2.1 (-1) |>.2 δ hδ
-  have h := list_prod_units_act_scalar' (List.range (orbitCard O))
+  have h := list_prod_units_act_scalar (List.range (orbitCard O))
     (fun j => D.orbitFactor O j (-1))
     (fun j => (((-1 : kˣ) ^ corootPair (D.orbitVec O j) δ : kˣ) : k)) (rootVec τ k δ) hfac
   rw [h]
@@ -103,49 +94,6 @@ theorem corootPair_eq_iform' {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (δ
   rw [D.iform_self_eq_two hβ] at h
   omega
 
-theorem iform_orbitVec_succ' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
-    (hO₂ : O₂ ∈ D.orbits) (j i : ℕ) :
-    iform (D.orbitVec O₁ (j + 1)) (D.orbitVec O₂ (i + 1)) =
-      iform (D.orbitVec O₁ j) (D.orbitVec O₂ i) := by
-  have h := D.isometry (toReal (D.orbitVec O₁ j)) (toReal (D.orbitVec O₂ i))
-  rw [D.theta_orbitVec hO₁, D.theta_orbitVec hO₂, rform_toReal, rform_toReal] at h
-  exact_mod_cast h
-
-theorem orbitVec_add_card' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (n : ℕ) :
-    D.orbitVec O (n + orbitCard O) = D.orbitVec O n := by
-  rw [D.orbitVec_eq_iff hO, Function.iterate_add_apply, D.orbitCard_eq_minimalPeriod hO,
-    Function.iterate_minimalPeriod]
-
-theorem sum_range_shift' (f : ℕ → ℤ) (d : ℕ) (h : f d = f 0) :
-    ∑ i ∈ Finset.range d, f (i + 1) = ∑ i ∈ Finset.range d, f i := by
-  have h1 := Finset.sum_range_succ f d
-  have h2 := Finset.sum_range_succ' f d
-  linarith
-
-theorem iform_orbitVec_eq' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) {j j' : ℕ}
-    (hj : j < orbitCard O) (hj' : j' < orbitCard O) :
-    iform (D.orbitVec O j) (D.orbitVec O j') = if j = j' then 2 else 0 := by
-  split_ifs with h
-  · subst h
-    exact D.iform_self_eq_two (D.isRoot_orbitVec hO j)
-  · have hK := D.orbitRoot_mem_kernelRoots hO
-    have hne : D.orbitVec O j ≠ D.orbitVec O j' := fun h' => h (D.orbitVec_injOn hO hj hj' h')
-    exact D.orbit_orthogonal _ hK _ (D.thetaPowVec_spec hK j).2.1 _
-      (D.thetaPowVec_spec hK j').2.1 hne
-
-theorem orbitVec_ne_of_ne' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
-    (hO₂ : O₂ ∈ D.orbits) (hne : O₁ ≠ O₂) (j i : ℕ) : D.orbitVec O₁ j ≠ D.orbitVec O₂ i := by
-  intro h
-  apply hne
-  rw [D.eq_thetaOrbit_of_mem_orbits hO₁ (D.orbitVec_mem hO₁ j),
-    D.eq_thetaOrbit_of_mem_orbits hO₂ (D.orbitVec_mem hO₂ i), h]
-
-theorem iform_orbitVec_nonpos' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
-    (hO₂ : O₂ ∈ D.orbits) (hne : O₁ ≠ O₂) (j i : ℕ) :
-    iform (D.orbitVec O₁ j) (D.orbitVec O₂ i) ≤ 0 :=
-  iform_nonpos_of_mem_unionSimpleRoots (D.orbitVec_mem_unionSimpleRoots hO₁ j)
-    (D.orbitVec_mem_unionSimpleRoots hO₂ i) (orbitVec_ne_of_ne' D hO₁ hO₂ hne j i)
-
 theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ : O₁ ∈ D.orbits)
     (hO₂ : O₂ ∈ D.orbits) (hne : O₁ ≠ O₂) (hadj : ∃ β ∈ O₁, ∃ γ ∈ O₂, iform β γ ≠ 0) :
     (∃ γ ∈ O₂, Odd (orbitPairing' D O₁ γ)) ∨ ∃ β ∈ O₁, Odd (orbitPairing' D O₂ β) := by
@@ -162,19 +110,19 @@ theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ 
   have hd₁pos : 0 < d₁ := D.orbitCard_pos hO₁
   have hd₂pos : 0 < d₂ := D.orbitCard_pos hO₂
   set M : ℕ → ℕ → ℤ := fun j i => iform (D.orbitVec O₁ j) (D.orbitVec O₂ i) with hM
-  have hMθ : ∀ j i, M (j + 1) (i + 1) = M j i := fun j i => iform_orbitVec_succ' D hO₁ hO₂ j i
+  have hMθ : ∀ j i, M (j + 1) (i + 1) = M j i := fun j i => ClassicalInvolution.Upgrade.iform_orbitVec_succ D hO₁ hO₂ j i
   have hMper₁ : ∀ j i, M (j + d₁) i = M j i := fun j i => by
     simp only [hM]
-    rw [orbitVec_add_card' D hO₁]
+    rw [ClassicalInvolution.Upgrade.orbitVec_add_card D hO₁]
   have hMper₂ : ∀ j i, M j (i + d₂) = M j i := fun j i => by
     simp only [hM]
-    rw [orbitVec_add_card' D hO₂]
+    rw [ClassicalInvolution.Upgrade.orbitVec_add_card D hO₂]
   have hrow : ∀ j, ∑ i ∈ Finset.range d₂, M j i = ∑ i ∈ Finset.range d₂, M 0 i := by
     intro j
     induction j with
     | zero => rfl
     | succ j ih =>
-      rw [← sum_range_shift' (M (j + 1)) d₂ (by simpa using hMper₂ (j + 1) 0)]
+      rw [← sum_range_shift (M (j + 1)) d₂ (by simpa using hMper₂ (j + 1) 0)]
       simp only [hMθ]
       exact ih
   have hcol : ∀ i, ∑ j ∈ Finset.range d₁, M j i = ∑ j ∈ Finset.range d₁, M j 0 := by
@@ -182,7 +130,7 @@ theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ 
     induction i with
     | zero => rfl
     | succ i ih =>
-      rw [← sum_range_shift' (fun j => M j (i + 1)) d₁ (by simpa using hMper₁ 0 (i + 1))]
+      rw [← sum_range_shift (fun j => M j (i + 1)) d₁ (by simpa using hMper₁ 0 (i + 1))]
       simp only [hMθ]
       exact ih
   have hpair₂ : ∀ j, orbitPairing' D O₂ (D.orbitVec O₁ j) = ∑ i ∈ Finset.range d₂, M j i := by
@@ -207,7 +155,7 @@ theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ 
   obtain ⟨i₀, hi₀, hγ₀eq⟩ := D.exists_orbitVec_eq hO₂ hγ₀
   have hMneg : M j₀ i₀ < 0 := by
     have h1 : M j₀ i₀ = iform β₀ γ₀ := by simp only [hM, hβ₀eq, hγ₀eq]
-    have h2 : M j₀ i₀ ≤ 0 := iform_orbitVec_nonpos' D hO₁ hO₂ hne j₀ i₀
+    have h2 : M j₀ i₀ ≤ 0 := ClassicalInvolution.Upgrade.iform_orbitVec_nonpos D hO₁ hO₂ hne j₀ i₀
     rcases h2.lt_or_eq with h | h
     · exact h
     · exact absurd (h1 ▸ h) hadj
@@ -216,7 +164,7 @@ theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ 
     have h2 : ∑ i ∈ Finset.range d₂, M j₀ i ≤ M j₀ i₀ := by
       rw [← Finset.add_sum_erase _ _ (Finset.mem_range.2 hi₀)]
       have : ∑ i ∈ (Finset.range d₂).erase i₀, M j₀ i ≤ 0 :=
-        Finset.sum_nonpos fun i _ => iform_orbitVec_nonpos' D hO₁ hO₂ hne j₀ i
+        Finset.sum_nonpos fun i _ => ClassicalInvolution.Upgrade.iform_orbitVec_nonpos D hO₁ hO₂ hne j₀ i
       linarith
     linarith
   have ha_neg : a < 0 := by
@@ -224,7 +172,7 @@ theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ 
     have h2 : ∑ j ∈ Finset.range d₁, M j i₀ ≤ M j₀ i₀ := by
       rw [← Finset.add_sum_erase _ _ (Finset.mem_range.2 hj₀)]
       have : ∑ j ∈ (Finset.range d₁).erase j₀, M j i₀ ≤ 0 :=
-        Finset.sum_nonpos fun j _ => iform_orbitVec_nonpos' D hO₁ hO₂ hne j i₀
+        Finset.sum_nonpos fun j _ => ClassicalInvolution.Upgrade.iform_orbitVec_nonpos D hO₁ hO₂ hne j i₀
       linarith
     linarith
   have hc2 : c ≤ -2 := by
@@ -255,7 +203,7 @@ theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ 
       rw [hb₁, iform_finset_sum_right, Finset.sum_eq_single j]
       · exact D.iform_self_eq_two (D.isRoot_orbitVec hO₁ j)
       · intro j' hj' hne'
-        have := iform_orbitVec_eq' D hO₁ hjlt (Finset.mem_range.1 hj' : j' < orbitCard O₁)
+        have := ClassicalInvolution.Upgrade.iform_orbitVec_eq D hO₁ hjlt (Finset.mem_range.1 hj' : j' < orbitCard O₁)
         simpa [Ne.symm hne'] using this
       · intro h
         exact absurd hj h
@@ -269,7 +217,7 @@ theorem exists_odd_orbitPairing' {O₁ O₂ : Set (Fin τ.rank → ℤ)} (hO₁ 
       rw [hb₂, iform_finset_sum_right, Finset.sum_eq_single i]
       · exact D.iform_self_eq_two (D.isRoot_orbitVec hO₂ i)
       · intro i' hi' hne'
-        have := iform_orbitVec_eq' D hO₂ hilt (Finset.mem_range.1 hi' : i' < orbitCard O₂)
+        have := ClassicalInvolution.Upgrade.iform_orbitVec_eq D hO₂ hilt (Finset.mem_range.1 hi' : i' < orbitCard O₂)
         simpa [Ne.symm hne'] using this
       · intro h
         exact absurd hi h
@@ -341,29 +289,12 @@ theorem finite_orbits' : D.orbits.Finite := by
   rw [this]
   exact (D.finite_roots.subset (t := D.simpleRootsJ) fun _ h => h.2).image _
 
-theorem orbitMap_neg_one_mem_torusGroup' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
-    D.orbitMap O (-1) ∈ torusGroup τ k := by
-  rw [← HSL_neg_one_eq]
-  exact D.orbitH_mem_torusGroup hO (-1)
-
 theorem finite_orbitField' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
     Finite (D.orbitField O) := by
   have hpos : 0 < Nat.card (D.orbitField O) := by
     rw [D.card_orbitField hO]
     exact pow_pos (by have := D.three_le_q; omega) _
   exact Nat.finite_of_card_ne_zero hpos.ne'
-
-theorem orbitMap_of_orbitCard_eq_one' {O : Set (Fin τ.rank → ℤ)} (h1 : orbitCard O = 1)
-    (A : SL2 (D.orbitField O)) :
-    D.orbitMap O A =
-      rootSL2 τ k (orbitRoot O) (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A) := by
-  rw [D.orbitMap_eq_prod, h1, show List.range 1 = [0] from rfl, List.map_singleton,
-    List.prod_singleton, D.orbitFactor_zero, D.orbitVec_zero]
-
-theorem orbitMap_injective_of_orbitCard_eq_one' {O : Set (Fin τ.rank → ℤ)}
-    (h1 : orbitCard O = 1) : Function.Injective (D.orbitMap O) := fun A A' h => by
-  rw [orbitMap_of_orbitCard_eq_one' D h1, orbitMap_of_orbitCard_eq_one' D h1] at h
-  exact D.map_subtype_injective O (D.rootSL2_injective _ h)
 
 end Pairings
 
@@ -387,13 +318,13 @@ theorem orbitPairing_orbitVec {O P : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.or
       corootPair_eq_iform' D (D.isRoot_orbitVec hO j) _
     simp only [e, e']
     have hd : D.orbitVec O (orbitCard O) = D.orbitVec O 0 := by
-      simpa using orbitVec_add_card' D hO 0
-    rw [← sum_range_shift' (fun j => iform (D.orbitVec O j) (D.orbitVec P (i + 1))) (orbitCard O)
+      simpa using ClassicalInvolution.Upgrade.orbitVec_add_card D hO 0
+    rw [← sum_range_shift (fun j => iform (D.orbitVec O j) (D.orbitVec P (i + 1))) (orbitCard O)
       (by
         show iform (D.orbitVec O (orbitCard O)) (D.orbitVec P (i + 1)) =
           iform (D.orbitVec O 0) (D.orbitVec P (i + 1))
         rw [hd])]
-    simp only [iform_orbitVec_succ' D hO hP]
+    simp only [ClassicalInvolution.Upgrade.iform_orbitVec_succ D hO hP]
 
 theorem orbitMap_neg_one_conj_orbitX {O P : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
     (hP : P ∈ D.orbits) (hodd : Odd (orbitPairing' D O (D.orbitVec P 0)))
@@ -505,43 +436,8 @@ end Datum
 
 section TwoComponents
 
-theorem eq_top_of_isPComponent_of_isQuasisimple' {G : Type*} [Group G]
-    (hG : CFSG.IsQuasisimple G) {p : ℕ} {L : Subgroup G} (hL : CFSG.IsPComponent p L) :
-    L = ⊤ := by
-  have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hL
-  have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect hL
-  rcases quasisimple_subnormal_subgroups hG hL.choose_spec.2.1 with h | h
-  · exact h
-  · exfalso
-    exact Group.IsPerfect.not_isMulCommutative L
-      ⟨⟨fun x y => Subtype.ext (Subgroup.mem_center_iff.1 (h x.2) y).symm⟩⟩
-
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
-
-theorem eq_orbitGroupC_of_isPComponent_fixedGroup' {J₀ : Subgroup (adjointGroup τ k)}
-    (hle : J₀ ≤ D.fixedGroup) (hJ₀ : CFSG.IsPComponent 2 (J₀.subgroupOf D.fixedGroup)) :
-    J₀ = D.orbitGroupC ∧ CFSG.IsQuasisimple D.orbitGroup := by
-  have := D.finite_fixedGroup
-  obtain ⟨hN, hS⟩ := normal_isSolvable_subgroupOf (A := D.orbitGroupC) (B := D.fixedGroup)
-    (fun x hx a ha => by
-      have h1 := D.orbitGroupC_normal.conj_mem ⟨a, D.orbitGroupC_le_fixedGroup ha⟩
-        (Subgroup.mem_subgroupOf.2 ha) ⟨x, hx⟩
-      exact Subgroup.mem_subgroupOf.1 h1)
-    (fun x hx y hy => D.commutator_fixedGroup_le (Subgroup.commutator_mem_commutator hx hy))
-  obtain ⟨hJN, hJ₀N⟩ := (isPComponent_subgroupOf_iff_of_isSolvable D.orbitGroupC_le_fixedGroup 2
-    Nat.prime_two J₀).1 ⟨hle, hJ₀⟩
-  have hequiv : ↥D.orbitGroupC ≃* ↥D.orbitGroup :=
-    (Subgroup.subgroupOfEquivOfLe D.orbitGroupC_le_fixedGroup).symm.trans D.orbitGroupEquiv
-  rcases D.isQuasisimple_or_isSolvable with hq | hs
-  · have hqN : CFSG.IsQuasisimple ↥D.orbitGroupC := (isQuasisimple_congr hequiv).2 hq
-    exact ⟨le_antisymm hJN (Subgroup.subgroupOf_eq_top.1
-      (eq_top_of_isPComponent_of_isQuasisimple' hqN hJ₀N)), hq⟩
-  · exfalso
-    have : Group.IsSolvable ↥D.orbitGroupC := by
-      have := hs
-      exact Group.isSolvable_of_surjective (f := hequiv.symm.toMonoidHom) hequiv.symm.surjective
-    exact CFSG.ComponentClassification.CatalogueBGeneralLinear.no_pComponent_of_solvable 2 _ hJ₀N
 
 theorem exists_eq_orbitGroupC_of_isPComponent' (hX : Finite D.totalFixedGroup)
     {J₀ : Subgroup (adjointGroup τ k)} (hle : J₀ ≤ D.totalFixedGroup)
@@ -573,7 +469,7 @@ theorem exists_eq_orbitGroupC_of_isPComponent' (hX : Finite D.totalFixedGroup)
       (D.conj_mem_fixedGroup_withOrbit (hUR g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
   have hjoin : ⨆ J' : Set.range D.classOrbit,
       (D.withOrbit J').fixedGroup.subgroupOf D.orbitFixedJoin = ⊤ :=
-    iSup_subgroupOf_iSup_eq_top (fun J' : Set.range D.classOrbit => (D.withOrbit J').fixedGroup)
+    iSup_subgroupOf_self (fun J' : Set.range D.classOrbit => (D.withOrbit J').fixedGroup)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨J', hJ'⟩ := exists_le_of_le_iSup 2 (J₀.subgroupOf D.orbitFixedJoin) hJU'
     (fun J' : Set.range D.classOrbit =>
@@ -587,7 +483,7 @@ theorem exists_eq_orbitGroupC_of_isPComponent' (hX : Finite D.totalFixedGroup)
     (isPComponent_subgroupOf_subgroupOf_iff (A := (D.withOrbit J').fixedGroup)
       (B := D.orbitFixedJoin) (L := J₀) (D.fixedGroup_withOrbit_le_orbitFixedJoin J') 2
       Nat.prime_two).1 (pComponent_restrict_overgroup 2 hJU' hJ')
-  obtain ⟨heq, hq⟩ := eq_orbitGroupC_of_isPComponent_fixedGroup' (D.withOrbit J') hJΓ hJΓ'
+  obtain ⟨heq, hq⟩ := ClassicalInvolution.ModelFacts.eq_orbitGroupC_of_isPComponent_fixedGroup (D.withOrbit J') hJΓ hJΓ'
   exact ⟨J', heq, hq⟩
 
 end TwoComponents

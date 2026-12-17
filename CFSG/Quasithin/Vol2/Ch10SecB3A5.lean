@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB3L32
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -80,7 +82,7 @@ theorem exists_coordQ
   have ht2 : t⁻¹ * t⁻¹ ∈ Subgroup.normalizer (L : Set G) := by
     have := Subgroup.inv_mem _ (SecA.mul_self_mem_normalizer h37 h38 hyp ht htn)
     simpa [mul_inv_rev] using this
-  have hLt_iff : ∀ {x : G}, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := SecA.mem_conjugate_iff
+  have hLt_iff : ∀ {x : G}, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   let α : MulAut Q := autCoordQ e ht2
   let σ : Q × Q →* Q × Q := (α.toMonoidHom.comp (MonoidHom.snd _ _)).prod (MonoidHom.fst _ _)
   refine ⟨Ψ, α, fun p => ?_, fun y => ?_, fun l hl0 hl => ?_, ?_⟩
@@ -112,10 +114,6 @@ theorem exists_coordQ
     rw [show (⟨t⁻¹ * y * t, hy⟩ : ↥(fsuL0 T L)) = conjHom (fsuL0 T L) htN y from
       Subtype.ext (by rw [conjHom_coe, inv_inv]), h]
     rfl
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
 
 theorem card_D1_of_A5 (hyp : Hyp10 G T L I)
     (hcard : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60) : Nat.card (D1 T L) = 4 := by
@@ -156,7 +154,7 @@ theorem not_four_of_A5 (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I)
   have hz₀Y : b₀ ^ 3 ∈ Y := Subgroup.pow_mem _ (show b₀ ∈ Y from ⟨hbX, hb0⟩) 3
   have hΨz₀ : Ψ ⟨b₀ ^ 3, hz₀0⟩ ≠ 1 := by
     intro h
-    have h1 : b₀ ^ 3 = 1 := eq_one_of_mem_of_odd hO ((hΨk _).mp h) (by rw [hz₀o]; decide)
+    have h1 : b₀ ^ 3 = 1 := F53Push.eq_one_of_odd_of_mem hO ((hΨk _).mp h) (by rw [hz₀o]; decide)
     rw [h1, orderOf_one] at hz₀o
     omega
   have hΨz₀5 : (Ψ ⟨b₀ ^ 3, hz₀0⟩) ^ 5 = 1 := by
@@ -196,7 +194,7 @@ theorem not_four_of_A5 (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I)
   have h4 : 4 ∣ Nat.card A₁ := by
     have := Subgroup.card_dvd_of_le hDA
     rwa [Subgroup.card_map_of_injective e.injective, card_D1_of_A5 hyp hcardL] at this
-  have hA₁ : A₁ = ⊤ := eq_top_of_card_sixty card_alt5 h4 h5
+  have hA₁ : A₁ = ⊤ := eq_top_of_card_sixty card_alternatingGroup_fin_five h4 h5
   set N₁ : Subgroup (alternatingGroup (Fin 5)) := (imgIn Ψ Y).comap (MonoidHom.inl _ _)
   have hN₁ : N₁.Normal := ⟨fun x hx g => by
     have hg : g ∈ A₁ := hA₁ ▸ Subgroup.mem_top g
@@ -241,7 +239,7 @@ theorem eq_two_of_A5
     (hB : QuasithinUnique.Lin2.IsHallTwoPrimeOf B (H ⊓ fsuM T L)) {n : ℕ} (hn2 : 2 ≤ n)
     {b₀ : G} (hb₀ : b₀ ∈ B) (ho : orderOf b₀ = 2 ^ n - 1) : n = 2 := by
   have hcardL : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
-    rw [Nat.card_congr e.toEquiv, card_alt5]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hodd : ∀ r : ℕ, r.Prime → r ≠ 2 → r ∣ Nat.card (MulAut (↥L ⧸ CFSG.pCore 2 ↥L)) →
       r ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
     intro r hr hr2 hd
@@ -260,12 +258,12 @@ theorem eq_two_of_A5
     intro p
     have h1 := pow_card_eq_one' (G := alternatingGroup (Fin 5)) (x := p.1)
     have h2 := pow_card_eq_one' (G := alternatingGroup (Fin 5)) (x := p.2)
-    rw [card_alt5] at h1 h2
+    rw [card_alternatingGroup_fin_five] at h1 h2
     exact Prod.ext h1 h2
   have h60 : b₀ ^ 60 = 1 := by
     have h1 := hp60 (Ψ ⟨b₀, hb0⟩)
     rw [← map_pow, hΨk] at h1
-    exact eq_one_of_mem_of_odd hO (by simpa using h1)
+    exact F53Push.eq_one_of_odd_of_mem hO (by simpa using h1)
       (hbodd.of_dvd_nat (orderOf_pow_dvd 60))
   have hd : 2 ^ n - 1 ∣ 60 := ho ▸ orderOf_dvd_of_pow_eq_one h60
   have h4 : 4 ≤ 2 ^ n := by

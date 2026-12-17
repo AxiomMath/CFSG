@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaRegular
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -63,13 +64,6 @@ theorem dvd_card_orthogonalGroup_of_regular {K : Type} [Field K] [Finite K] {W :
     rwa [Nat.cast_sub hq2, Nat.cast_pow, Nat.cast_one] at h3
   exact Int.natCast_dvd_natCast.mp h2
 
-theorem conj_mem_commutator_self {G : Type*} [Group G] (H : Subgroup G) {u s : G}
-    (hu : u ∈ H) (hs : s ∈ ⁅H, H⁆) : u * s * u⁻¹ ∈ ⁅H, H⁆ := by
-  rw [← Subgroup.map_subtype_commutator] at hs ⊢
-  obtain ⟨s', hs', rfl⟩ := hs
-  exact ⟨⟨u, hu⟩ * s' * ⟨u, hu⟩⁻¹,
-    (inferInstance : (_root_.commutator H).Normal).conj_mem s' hs' ⟨u, hu⟩, by simp⟩
-
 theorem isQuasisimple_commutator_of_not_split {K : Type} [Field K] [Finite K] [CharP K 2]
     {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W] {Q : QuadraticForm K W}
     (hQ : (polarBilin Q).Nondegenerate) (h3 : 3 ≤ finrank K W)
@@ -123,13 +117,13 @@ theorem isQuasisimple_commutator_of_not_split {K : Type} [Field K] [Finite K] [C
             CFSG.RankThree.PartOne.even_minus_four_actual_derived_extraction Q hQ (by omega) hts
           have := hsimple
           rw [hcomm]
-          exact ⟨isQuasisimple_of_simple_nonabelian hnonab, hodd⟩
+          exact ⟨HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab, hodd⟩
         · obtain ⟨E, _, _, D, ψ, ρ, hψ, hρψ, hinj, hmem, hcomm, hsimple, hperf, hnonab, hcard,
             hidx, hnorm, hodd⟩ :=
             CFSG.RankThree.PartOne.even_minus_six_actual_derived_extraction Q hQ (by omega) hts
           have := hsimple
           rw [hcomm]
-          exact ⟨isQuasisimple_of_simple_nonabelian hnonab, hodd⟩
+          exact ⟨HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab, hodd⟩
 
 theorem exists_subCoreFamily_orthRegular_pDiv {K : Type} [Field K] [Finite K] [CharP K 2]
     {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W] (Q : QuadraticForm K W)
@@ -147,7 +141,7 @@ theorem exists_subCoreFamily_orthRegular_pDiv {K : Type} [Field K] [Finite K] [C
         (isSolvable_of_no_prime_gt_three' (hexc hsmall)), fun c => c.elim⟩
     have hZ : ∀ z ∈ ⁅O, O⁆, (∀ y ∈ ⁅O, O⁆, z * y = y * z) → z ^ 2 = 1 → z = 1 :=
       fun z hz hzc _ => eq_one_of_commute_orthDerived hQ h3 hsmall
-        (LayerFacts.ggCommutator_self_le O hz) hzc
+        (Subgroup.commutator_le_self O hz) hzc
     have hder : LayerFacts.ggDer O 1 = ⁅O, O⁆ := by
       rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_zero]
     by_cases hsplit : finrank K W = 4 ∧ ∃ S : Submodule K W, finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0
@@ -206,9 +200,9 @@ theorem exists_subCoreFamily_orthRegular_pDiv {K : Type} [Field K] [Finite K] [C
         exact hpK.trans (sq_sub_one_dvd_card_SL (D := K) le_rfl)
     ·
       obtain ⟨hq, hodd⟩ := isQuasisimple_commutator_of_not_split hQ h3 hsplit
-      refine ⟨Unit, fun _ => ⁅O, O⁆, ⟨fun _ => LayerFacts.ggCommutator_self_le O,
-        fun _ => ggSubnormal_of_normal (LayerFacts.ggCommutator_self_le O)
-          fun u hu s hs => conj_mem_commutator_self O hu hs, fun _ => hq, ⟨1, ?_⟩,
+      refine ⟨Unit, fun _ => ⁅O, O⁆, ⟨fun _ => Subgroup.commutator_le_self O,
+        fun _ => ggSubnormal_of_normal (Subgroup.commutator_le_self O)
+          fun u hu s hs => layer_conj_mem O hu hs, fun _ => hq, ⟨1, ?_⟩,
         fun z hz hzc hz2 => ?_⟩, fun _ => ?_⟩
       · rw [hder, iSup_const]
       · rw [iSup_const] at hz hzc

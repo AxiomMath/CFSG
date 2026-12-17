@@ -64,7 +64,7 @@ theorem factorization_two_natCard_map_mk (hN : Odd (Nat.card N)) (K : Subgroup G
   have h2 : (Nat.card ↥(N ⊓ K)).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hodd)
       (even_iff_two_dvd.mpr h2))
-  rw [← hmul, Nat.factorization_mul h0 h1, Finsupp.add_apply, h2, add_zero]
+  rw [← hmul, Nat.factorization_mul h0 h1, add_apply, h2, add_zero]
 
 theorem exists_isPGroup_lift_of_mem_map {K : Subgroup G} {b : G ⧸ N}
     (hbK : b ∈ K.map (QuotientGroup.mk' N)) (hb : IsPGroup 2 (Subgroup.zpowers b)) :
@@ -329,7 +329,7 @@ theorem exists_conj_normalizer (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega
 omit [N.Normal] in
 theorem exists_conjSub_eq_of_isSylow2In {P V₁ V₂ : Subgroup G} (h₁ : IsSylow2In V₁ P)
     (h₂ : IsSylow2In V₂ P) : ∃ x ∈ P, conjSub x V₁ = V₂ := by
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow (G := ↥P) (AscQuot.sylowOfIsSylow2In' h₁)
+  obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥P) (AscQuot.sylowOfIsSylow2In' h₁)
     (AscQuot.sylowOfIsSylow2In' h₂)
   refine ⟨(x : G), x.2, ?_⟩
   have hV₁x : conjSub (x : G) V₁ ≤ P := by
@@ -539,3 +539,84 @@ theorem aEmpty_quotFamily (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p
 end Finite
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdge.Quot
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {H : Type} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
+
+public theorem exists_lift_isPGroup (hN : Odd (Nat.card N)) {K : Subgroup H} {W : Subgroup (H ⧸ N)}
+    (hW : IsPGroup 2 W) (hWK : W ≤ K.map (QuotientGroup.mk' N)) :
+    ∃ V : Subgroup H, V ≤ K ∧ IsPGroup 2 V ∧ V.map (QuotientGroup.mk' N) = W := by
+  set π := QuotientGroup.mk' N with hπ
+  set B : Subgroup H := K ⊓ W.comap π with hB
+  have hBmap : B.map π = W := by
+    apply le_antisymm
+    · rintro _ ⟨x, hx, rfl⟩
+      exact hx.2
+    · intro w hw
+      obtain ⟨k, hk, hkw⟩ := hWK hw
+      exact ⟨k, ⟨hk, show π k ∈ W by rw [hkw]; exact hw⟩, hkw⟩
+  obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (T := ⊥) (P := B) IsPGroup.of_bot bot_le
+  have hmap := isSylow2In_map_mk hN hV
+  rw [hBmap] at hmap
+  exact ⟨V, hV.1.trans inf_le_left, hV.2.1, (hmap.2.2 W le_rfl hW (by
+    rw [← hBmap]; exact Subgroup.map_mono hV.1)).symm⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdge.Quot
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {Y : Type} [Group Y] [Finite Y] {X : Subgroup Y} [X.Normal]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL.natCard_map_mk_of_isPGroup (hX : Odd (Nat.card X)) {A : Subgroup Y} (hA : IsPGroup 2 A) :
+    Nat.card ↥(A.map (QuotientGroup.mk' X)) = Nat.card A := by
+  have hAX : A ⊓ X = ⊥ :=
+    AscQuot.inf_eq_bot_of_isPGroup_of_odd X hA le_rfl (odd_natCard_inf hX A)
+  exact (Nat.card_congr (AscQuot.quotRestrictEquiv hAX).toEquiv).symm
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot
+
+namespace CFSG.ClassicalInvolution.Q3.TL4
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
+
+public theorem twoGroup_map (hN : Odd (Nat.card N)) {L : Subgroup G}
+    (h2 : IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L)) :
+    IsPGroup 2 (↥(L.map (QuotientGroup.mk' N)) ⧸
+      classicalInvolutionOddCore ↥(L.map (QuotientGroup.mk' N))) := by
+  intro gb
+  obtain ⟨xb, rfl⟩ := QuotientGroup.mk_surjective gb
+  obtain ⟨l, hl, hlx⟩ := xb.2
+  obtain ⟨k, hk⟩ := h2 (QuotientGroup.mk (⟨l, hl⟩ : ↥L))
+  refine ⟨k, ?_⟩
+  have h1 : (⟨l, hl⟩ : ↥L) ^ 2 ^ k ∈ classicalInvolutionOddCore ↥L := by
+    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
+    exact hk
+  have h2' : l ^ 2 ^ k ∈ oddCoreOf L :=
+    mem_oddCoreOf_iff.mpr ⟨L.pow_mem hl _, by simpa using h1⟩
+  have h3 : QuotientGroup.mk' N (l ^ 2 ^ k) ∈ oddCoreOf (L.map (QuotientGroup.mk' N)) := by
+    rw [oddCoreOf_map_mk_of_odd (odd_natCard_inf hN L)]
+    exact Subgroup.mem_map_of_mem _ h2'
+  obtain ⟨hmem, h4⟩ := mem_oddCoreOf_iff.mp h3
+  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
+  have e : xb ^ 2 ^ k = ⟨QuotientGroup.mk' N (l ^ 2 ^ k), hmem⟩ := by
+    apply Subtype.ext
+    rw [Subgroup.coe_pow, ← hlx]
+    exact (map_pow (QuotientGroup.mk' N) l (2 ^ k)).symm
+  rw [e]
+  exact h4
+
+end CFSG.ClassicalInvolution.Q3.TL4

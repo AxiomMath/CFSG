@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RMY
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RN
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,21 +21,6 @@ theorem ruG1_conj_mem {G : Type*} [Group G] {U : Subgroup G} {σ : G} {S : Set G
   rw [hU] at hle
   intro u hu
   exact hle hu
-
-theorem ruG1_closure_three {G : Type*} [Group G] (v ξ g : G) :
-    closure ({v, ξ, g} : Set G) = closure ({v, ξ} : Set G) ⊔ zpowers g := by
-  apply le_antisymm
-  · rw [closure_le]
-    rintro y (rfl | rfl | rfl)
-    · exact mem_sup_left (subset_closure (Set.mem_insert _ _))
-    · exact mem_sup_left (subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
-    · exact mem_sup_right (mem_zpowers _)
-  · refine sup_le (closure_mono fun x hx => ?_) ?_
-    · rcases hx with rfl | rfl
-      · exact Set.mem_insert _ _
-      · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-    · rw [zpowers_le]
-      exact subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
 
 theorem card_sup_zpowers_two {G : Type*} [Group G] [Finite G] {U : Subgroup G} {g : G}
     (hg2 : g * g = 1) (hgU : g ∉ U) (hn : ∀ u ∈ U, g * u * g⁻¹ ∈ U) :
@@ -54,14 +42,14 @@ theorem card_sup_zpowers_two {G : Type*} [Group G] [Finite G] {U : Subgroup G} {
     have hx' : x ∈ ((U : Set G) * (zpowers g : Set G)) := by
       rw [← h]; exact hx
     obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    rcases mem_zpowers_sq_eq_one hg2 hb with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hg2 hb with rfl | rfl
     · exact ⟨a, ha, Or.inl (mul_one a)⟩
     · exact ⟨a, ha, Or.inr rfl⟩
   obtain ⟨f, hf1, hf2⟩ : ∃ f : (↥U ⊕ ↥U) → ↥(U ⊔ zpowers g),
       (∀ a : ↥U, ((f (Sum.inl a) : ↥(U ⊔ zpowers g)) : G) = (a : G)) ∧
       (∀ a : ↥U, ((f (Sum.inr a) : ↥(U ⊔ zpowers g)) : G) = (a : G) * g) :=
-    ⟨Sum.elim (fun a => ⟨(a : G), mem_sup_left a.2⟩)
-      (fun a => ⟨(a : G) * g, mul_mem (mem_sup_left a.2) (mem_sup_right (mem_zpowers g))⟩),
+    ⟨Sum.elim (fun a => ⟨(a : G), Subgroup.mem_sup_left a.2⟩)
+      (fun a => ⟨(a : G) * g, mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right (mem_zpowers g))⟩),
       fun a => rfl, fun a => rfl⟩
   have hinj : Function.Injective f := by
     rintro (a | a) (b | b) h
@@ -136,12 +124,12 @@ theorem card_closure_mul_z {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t
     · rw [Set.mem_singleton_iff.1 h, hσzconj ξ hξL, hσξ]; exact mul_mem hξU htU
   have hnσ : ∀ u ∈ U, σ * u * σ⁻¹ ∈ U := ruG1_conj_mem hU hS_σ
   have hnσz : ∀ u ∈ U, σ * z * u * (σ * z)⁻¹ ∈ U := ruG1_conj_mem hU hS_σz
-  have hσU : σ ∉ U := fun h => hσnot (mem_sup_left (hUL h))
+  have hσU : σ ∉ U := fun h => hσnot (Subgroup.mem_sup_left (hUL h))
   have hσzU : σ * z ∉ U := by
     intro h
     apply hσnot
-    have h1 : σ * z ∈ L ⊔ zpowers z := mem_sup_left (hUL h)
-    have h2 : z⁻¹ ∈ L ⊔ zpowers z := inv_mem (mem_sup_right (mem_zpowers z))
+    have h1 : σ * z ∈ L ⊔ zpowers z := Subgroup.mem_sup_left (hUL h)
+    have h2 : z⁻¹ ∈ L ⊔ zpowers z := inv_mem (Subgroup.mem_sup_right (mem_zpowers z))
     have h3 := mul_mem h1 h2
     rwa [mul_inv_cancel_right] at h3
   have hgz2 : σ * z * (σ * z) = 1 := by
@@ -151,8 +139,8 @@ theorem card_closure_mul_z {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t
       _ = 1 := by rw [hσ2, hz2, one_mul]
   have h1 := card_sup_zpowers_two hσ2 hσU hnσ
   have h2 := card_sup_zpowers_two hgz2 hσzU hnσz
-  rw [ruG1_closure_three v ξ σ, hU, h1] at hcard
-  rw [ruG1_closure_three v ξ (σ * z), hU, h2]
+  rw [closure_triple_eq_sup v ξ σ, hU, h1] at hcard
+  rw [closure_triple_eq_sup v ξ (σ * z), hU, h2]
   omega
 
 namespace OuterS16Ctx
@@ -234,19 +222,19 @@ theorem exists_cent_128' {s σ' v ξ : G} (hS : S16Gen S s z t) (hvL : v ∈ L) 
     exact mem_centralizer_iff.2 fun y hy => mem_centralizer_singleton_iff.1 (hYcent hy)
   have hcard' := card_sup_commuting_two hSE hint ht2 hcfg.t_ne htS htY
   rw [Nat.card_zpowers, hS.hord, hY0card] at hcard'
-  refine ⟨zpowers s ⊔ Y0, IsPGroup.of_card (n := 7) (by omega), ?_, mem_sup_left (mem_zpowers s),
+  refine ⟨zpowers s ⊔ Y0, IsPGroup.of_card (n := 7) (by omega), ?_, Subgroup.mem_sup_left (mem_zpowers s),
     ?_, by omega⟩
   · refine sup_le ?_ ?_
     · rw [zpowers_le]
-      refine mem_normalizer_zpowers_of_conj (Or.inl ?_)
+      refine Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inl ?_)
       have := c.BS β c.hyp.outerB.beta_mem s hS.hs
       calc s * β * s⁻¹ = (β * s) * s⁻¹ := by rw [this]
         _ = β := by group
     · rw [hY0, closure_le]
       rintro g (rfl | rfl | rfl)
-      · exact mem_normalizer_zpowers_of_conj (Or.inr hvβ)
-      · exact mem_normalizer_zpowers_of_conj (Or.inr hξβ)
-      · exact mem_normalizer_zpowers_of_conj (Or.inr hσβ)
+      · exact Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hvβ)
+      · exact Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hξβ)
+      · exact Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hσβ)
   · refine sup_le ?_ hYcent
     rw [zpowers_le]
     exact mem_centralizer_singleton_iff.2 rfl

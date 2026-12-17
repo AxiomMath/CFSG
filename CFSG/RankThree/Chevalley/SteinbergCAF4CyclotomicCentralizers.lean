@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicTorus
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -99,7 +103,7 @@ theorem F4_cyclic_torus_core
     exact D.conj_frob_eq_iff_mem_torus F hF hd hu
   have hqK : ((q : ℕ) : K) = 0 := by
     rw [hq, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hdK : (d : K) = 1 := by
     have h := congrArg (Int.cast : ℤ → K) hd
     push_cast at h
@@ -176,11 +180,6 @@ theorem F4_cyclic_torus_core
   subst hz
   exact hTcomm z ht' y hy
 
-theorem natCast_zmod_ne_zero_of_pos_of_lt {p a : ℕ} (ha0 : 0 < a) (hap : a < p) :
-    ((a : ℕ) : ZMod p) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  exact fun h => absurd (Nat.le_of_dvd ha0 h) (by omega)
-
 theorem F4_not_dvd_index_of_card_eq
     (K : Type) [Field K] [Finite K] {ε : ℤ}
     (hε : ε = 0 ∨ ε = 1) (d : ℕ)
@@ -201,9 +200,9 @@ theorem F4_not_dvd_index_of_card_eq
     rw [← hT]
     exact_mod_cast Nat.card_pos.ne'
   have two : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast natCast_zmod_ne_zero_of_pos_of_lt (by norm_num) (by omega : 2 < p)
+    exact_mod_cast natCast_zmod_ne_zero (by norm_num) (by omega : 2 < p)
   have three : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast natCast_zmod_ne_zero_of_pos_of_lt (by norm_num) hp3
+    exact_mod_cast natCast_zmod_ne_zero (by norm_num) hp3
   set x : ZMod p := ((Nat.card K : ℕ) : ZMod p) with hx
   have hQx : ((Q : ℤ) : ZMod p) = x := by rw [hQ, Int.cast_natCast]
   have hxd : x ^ 4 - (ε : ZMod p) * x ^ 2 + 1 = 0 := by
@@ -251,20 +250,8 @@ theorem F4_not_dvd_index_of_card_eq
     · exact fun h => two (by linear_combination (x ^ 2 + 1) * hf - h)
     · exact fun h => one_ne_zero (by linear_combination hf - x ^ 2 * h : (1 : ZMod p) = 0)
 
-theorem odd_pow_four_sub_sq_add_one (q : ℕ) : Odd (q ^ 4 - q ^ 2 + 1) := by
-  have h : q ^ 4 - q ^ 2 = q ^ 2 * (q ^ 2 - 1) := by
-    rw [Nat.mul_sub_one, ← pow_add]
-  rw [h]
-  exact (Nat.even_mul_pred_self (q ^ 2)).add_one
-
 theorem odd_pow_four_add_one_of_even {q : ℕ} (hq : Even q) : Odd (q ^ 4 + 1) :=
   (hq.pow_of_ne_zero (by norm_num)).add_one
-
-theorem exists_odd_of_pow_four_add_one {q : ℕ} (hq : Odd q) :
-    ∃ d' : ℕ, Odd d' ∧ q ^ 4 + 1 = 2 * d' := by
-  obtain ⟨k, rfl⟩ := hq
-  exact ⟨8 * k ^ 4 + 16 * k ^ 3 + 12 * k ^ 2 + 4 * k + 1,
-    ⟨4 * k ^ 4 + 8 * k ^ 3 + 6 * k ^ 2 + 2 * k, by ring⟩, by ring⟩
 
 theorem natCard_sylow_two_of_odd {G : Type*} [Group G] [Finite G] (hG : Odd (Nat.card G))
     (S : Sylow 2 G) : Nat.card S = 1 := by
@@ -275,7 +262,7 @@ theorem natCard_sylow_two_of_eq_two_mul_odd {G : Type*} [Group G] [Finite G] {d'
     (hd' : Odd d') (hG : Nat.card G = 2 * d') (S : Sylow 2 G) : Nat.card S = 2 := by
   have hd0 : d' ≠ 0 := fun h => by simp [h] at hd'
   rw [Sylow.card_eq_multiplicity, hG, Nat.factorization_mul (by norm_num) hd0,
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+    add_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.2 hd') (even_iff_two_dvd.2 h)), add_zero, pow_one]
 
@@ -321,7 +308,7 @@ theorem F4_cyclotomic_eight_twelve_tori_and_prime_centralizers
       exact ⟨T, h1, h2, h3, F4_not_dvd_index_of_card_eq K (Or.inr rfl) _ hdZ hp hp3 hpd T h2⟩
   have hconjT : ∀ P : Subgroup (adjointGroup .F4 K), IsPGroup p P →
       ∃ g : adjointGroup .F4 K, P.map (MulAut.conj g).toMonoidHom ≤ T := fun P hP =>
-    exists_conj_map_le_of_not_dvd_index hidx hP
+    exists_conj_map_le hidx hP
   have htwo : (¬ (m = 8 ∧ Odd (Nat.card K)) → Odd (Nat.card T)) ∧
       (m = 8 → Odd (Nat.card K) → ∀ S : Sylow 2 T, Nat.card S = 2) := by
     rw [hcard]
@@ -356,7 +343,7 @@ theorem F4_cyclotomic_eight_twelve_tori_and_prime_centralizers
     have hto : orderOf (g * x * g⁻¹) = p := by
       rw [← MulAut.conj_apply, ← MulEquiv.coe_toMonoidHom,
         orderOf_injective _ (MulAut.conj g).injective x, hx]
-    exact ⟨⟨g, hxT⟩, g, by rw [map_conj_centralizer_singleton_eq, hcent _ hxT hto]⟩
+    exact ⟨⟨g, hxT⟩, g, by rw [map_conj_cen, hcent _ hxT hto]⟩
   · by_cases h8 : m = 8 ∧ Odd (Nat.card K)
     · rw [htwo.2 h8.1 h8.2 S]
     · rw [natCard_sylow_two_of_odd (htwo.1 h8) S]

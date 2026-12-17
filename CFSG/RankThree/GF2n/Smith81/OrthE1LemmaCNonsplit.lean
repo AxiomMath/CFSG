@@ -34,7 +34,7 @@ theorem stab_of_cent (hns : ¬ HasInvComplement S V Xg) {g : S.E ≃ₗ[K] S.E}
   let a : V →ₗ[K] V := D.β0 ∘ₗ (g : S.E →ₗ[K] S.E) ∘ₗ V.subtype
   obtain ⟨l, hl⟩ := D.schur a (by
     intro x v
-    simp only [a, LinearMap.comp_apply, Submodule.subtype_apply, D.act_coe, LinearEquiv.coe_coe]
+    simp only [a, LinearMap.comp_apply, Submodule.subtype_apply, D.act_coe, LinearEquiv.coe_toLinearMap]
     rw [← hcomm x x.2, D.β0_act])
   by_cases hl0 : l = 0
   · intro v hv
@@ -79,7 +79,7 @@ theorem nonsplit_cent [CharP K 2] (hns : ¬ HasInvComplement S V Xg) {g : S.E �
   obtain ⟨μ, hμ⟩ := D.schur a (by
     intro x v
     apply Subtype.ext
-    simp only [a, _root_.LinearMap.coe_restrict_apply, D.act_coe, LinearEquiv.coe_coe]
+    simp only [a, _root_.LinearMap.coe_restrict_apply, D.act_coe, LinearEquiv.coe_toLinearMap]
     exact (hcomm x x.2 v).symm)
   have hμv : ∀ v ∈ V, g v = μ • v := fun v hv => congrArg Subtype.val (hμ ⟨v, hv⟩)
   have hμ0 : μ ≠ 0 := by

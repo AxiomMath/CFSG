@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.SolvableRadical
 import CFSG.OddTranspositions.WidthSylow
 import CFSG.OddTranspositions.PartFour.ThirteenListMain
 import CFSG.Quasithin.Vol2.E2TenSeven
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,7 +35,7 @@ private theorem radicalOutcome_or_threeTransp_of_isSymplecticTransvection {Y : T
       (∀ d e : Y, IsConj t d → IsConj t e → orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) := by
   have hn0 : n ≠ 0 := by
     obtain ⟨k, -, F, hF, hFin, hcard, e, -⟩ := h
-    exact Nat.one_lt_two_pow_iff.mp (hcard ▸ @two_le_natCard_field F hF hFin)
+    exact Nat.one_lt_two_pow_iff.mp (hcard ▸ @two_le_card_field F hF hFin)
   have hn : n = 1 ∨ 2 ≤ n := by omega
   rcases hn with hn1 | hn2
   · exact Or.inr (threeTransp_of_isSymplecticTransvection_one hZ (hn1 ▸ h))
@@ -46,7 +47,7 @@ private theorem radicalOutcome_or_threeTransp_of_isUnitaryTransvection {Y : Type
       (∀ d e : Y, IsConj t d → IsConj t e → orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) := by
   have hn0 : n ≠ 0 := by
     obtain ⟨F, hF, hFin, hcard, e, -⟩ := h
-    exact ne_zero_of_two_le_two_pow_sq (hcard ▸ @two_le_natCard_field F hF hFin)
+    exact ne_zero_of_two_le_two_pow_sq (hcard ▸ @two_le_card_field F hF hFin)
   have hn : n = 1 ∨ 2 ≤ n := by omega
   rcases hn with hn1 | hn2
   · exact Or.inr (threeTransp_of_isUnitaryTransvection_one hZ (hn1 ▸ h))
@@ -59,8 +60,8 @@ private theorem radicalOutcome_or_threeTransp_of_isOrthReflection {Y : Type} [Gr
   have hn0 : n ≠ 0 := by
     rcases h with ⟨k, -, -, F, hF, hFin, hcard, e, -⟩ |
       ⟨k, -, -, F, hF, hFin, hcard, b, c, -, e, -⟩
-    · exact Nat.one_lt_two_pow_iff.mp (hcard ▸ @two_le_natCard_field F hF hFin)
-    · exact Nat.one_lt_two_pow_iff.mp (hcard ▸ @two_le_natCard_field F hF hFin)
+    · exact Nat.one_lt_two_pow_iff.mp (hcard ▸ @two_le_card_field F hF hFin)
+    · exact Nat.one_lt_two_pow_iff.mp (hcard ▸ @two_le_card_field F hF hFin)
   have hn : n = 1 ∨ 2 ≤ n := by omega
   rcases hn with hn1 | hn2
   · exact Or.inr (threeTransp_of_isOrthReflection_one hZ (hn1 ▸ h))

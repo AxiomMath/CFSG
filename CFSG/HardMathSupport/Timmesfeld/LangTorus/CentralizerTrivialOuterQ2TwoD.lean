@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterQ2
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterPassFormula
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwoDHighFixedAdj
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -98,7 +99,7 @@ theorem commute_rootSpan_of_commute_component_twoD_two_of_tableCheck
     hne (by rwa [hs1, Function.iterate_one])
   obtain ⟨hinv, horth, hR2, hR3⟩ :=
     twoD_root_facts S hsl hT i hk h5 hwW hform' hpos hmoved
-  refine commute_rootSpan_of_commute_component_outer_two_of_tableCheck S hτ hcheck i hs1 hf ?_ hz₀n hφ₁
+  refine outer_two_assembly_of_tableCheck S hτ hcheck i hs1 hf ?_ hz₀n hφ₁
     hinv horth hR2 hR3 hmem z hcomm
   simpa [hs1, hq] using hpin
 

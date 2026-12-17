@@ -21,9 +21,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import Certificates.Certificate3084
-public import Certificates.Certificate3139
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Data.CFSGNative.J3.Data
+public import Certificates.Data.CFSGNative.J2.Certificate
 
 public section
 
@@ -47,7 +47,7 @@ theorem eInvFour_G2_inner (h3 : 3 ∣ Nat.card K - 1)
   have hZ : Subgroup.center ↥(adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
   have hconjinj : Function.Injective
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)) :=
-    Item211LieProof.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   obtain ⟨ω, hω, hω1⟩ := exists_primitive_cube_root h3
   obtain ⟨ι, hι, -⟩ := CFSG.GH74.GLS.Stage2.Bender.Thm1.exists_a2Hom_injective (K := K)
   set Et : Subgroup ↥(adjointGroup .G2 K) := Ē.comap MulAut.conj with hEt
